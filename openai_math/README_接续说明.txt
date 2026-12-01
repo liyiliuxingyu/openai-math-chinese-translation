@@ -22,4 +22,4 @@ OpenAI math 全文中文翻译工程接续说明（2026-12-01）
 2026-11-19恢复基线、逐篇清单、历史审校范围和构建证据的完整说明见 historical/20261119/README_接续说明.txt；其中计数和下一篇均截至当日。
 
 第 021 篇的 13 个英文原文件已与固定目录逐个比对，见 math_translation/original/0021。
-第 021 篇中文节选 19 页，已译摘要、第 1–2 节及第 3 节至第 3.4 节末，含图 1–2、常用记号表及所引文献。下一处为 build/sections/02-transference.tex，第 3.5 节 Absolute bounds, including the adjoint measures。
+第 021 篇中文节选 28 页，已译摘要、第 1–3 节全文、图 1–2、常用记号表及所引文献。下一处为 build/sections/03-ideal-kernels.tex，第 4 节 Small ideal kernels at every frequency。
