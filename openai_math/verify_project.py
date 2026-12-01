@@ -272,14 +272,74 @@ def verify_manifest(root: Path, manifest_name: str):
             "excluded_paths": exclusions, "errors": errors}
 
 
+def check_catalog_pdf_paths(rows, records, source):
+    return [{"code": "catalog_output_pdf_mismatch", "source": source, "index": row["sequence"],
+             "expected": records[row["sequence"]].get("pdf"), "actual": row["output_pdf"]}
+            for row in rows if isinstance(row, dict) and type(row.get("sequence")) is int and row["sequence"] in records
+            and "output_pdf" in row and row["output_pdf"] != records[row["sequence"]].get("pdf")]
+
+
+def check_delivery_metadata(root, state, records):
+    """Compare current deliveries to handoff records. Historical volumes are a separate inventory."""
+    errors = []
+
+    def compare(source, entry, reference, index=None):
+        fields = {"path": "pdf", "pages": "translated_pages" if index is not None else "pages",
+                  "sha256": "pdf_sha256" if index is not None else "sha256"}
+        if not isinstance(entry, dict):
+            errors.append({"code": "invalid_delivery_entry", "source": source, "index": index})
+            return
+        for field, key in fields.items():
+            actual, expected = entry.get(field), reference.get(key)
+            if expected is None or type(actual) is not type(expected) or actual != expected:
+                errors.append({"code": "delivery_field_mismatch", "source": source, "index": index,
+                               "field": field, "expected": expected, "actual": actual})
+
+    publication = "math_translation/publication_manifest.json"
+    sources = [(publication, False)] if (root / publication).exists() else []
+    progress = state.get("progress")
+    snapshot = progress.get("delivery_snapshot") if isinstance(progress, dict) else None
+    if snapshot:
+        sources.append((snapshot, True))
+    for source, is_snapshot in sources:
+        try:
+            data = read_json(safe_path(root, source))
+            if not isinstance(data, dict):
+                raise ProjectError("Expected a delivery document")
+            if is_snapshot:
+                compare(source + "#combined_pdf", data.get("combined_pdf"), state.get("combined", {}))
+                if isinstance(data.get("papers"), list):
+                    errors.extend(check_catalog_pdf_paths(data["papers"], records, source))
+                data = data.get("deliverables")
+            if not isinstance(data, dict) or not isinstance(data.get("papers"), list):
+                raise ProjectError("Expected a current deliverables object with a papers array")
+            compare(source + "#combined", data.get("combined"), state.get("combined", {}))
+            seen = set()
+            for row in data["papers"]:
+                index = row.get("sequence") if isinstance(row, dict) else None
+                if type(index) is not int or index not in records or index in seen:
+                    errors.append({"code": "invalid_delivery_sequence", "source": source, "index": index})
+                    continue
+                seen.add(index)
+                compare(source, row, records[index], index)
+            if seen != records.keys():
+                errors.append({"code": "missing_delivery_sequences", "source": source,
+                               "indices": sorted(records.keys() - seen)})
+        except ProjectError as exc:
+            errors.append({"code": "unreadable_deliverables", "source": source, "detail": str(exc)})
+    return errors
+
+
 def check_state(root: Path, state):
     errors, warnings = [], []
     records = state_records(state)
     indices = []
+    records_by_index = {}
     for record in records:
         try:
             index = record_index(record)
             indices.append(index)
+            records_by_index[index] = record
         except ProjectError as exc:
             errors.append({"code": "invalid_record", "detail": str(exc)})
             continue
@@ -354,6 +414,8 @@ def check_state(root: Path, state):
         try:
             catalog = read_json(catalog_path)
             if isinstance(catalog, list):
+                if "_fallback_warning" not in state:
+                    errors.extend(check_catalog_pdf_paths(catalog, records_by_index, catalog_name))
                 if len(catalog) != total:
                     errors.append({"code": "canonical_catalog_count_mismatch", "actual": len(catalog), "state": total})
                 completed_catalog = sorted(r["sequence"] for r in catalog if r.get("status") == "complete")
@@ -363,6 +425,8 @@ def check_state(root: Path, state):
                 errors.append({"code": "canonical_catalog_invalid_format"})
         except ProjectError as exc:
             errors.append({"code": "canonical_catalog_unreadable", "detail": str(exc)})
+    if "_fallback_warning" not in state:
+        errors.extend(check_delivery_metadata(root, state, records_by_index))
     # Cross-check embedded hashes as well as the separate all-files manifest.
     hash_bindings = []
     for r in records:

@@ -80,6 +80,66 @@ class SnapshotTests(unittest.TestCase):
         codes = {x['code'] for x in self.check()['errors']}
         self.assertTrue({'canonical_progress_mismatch', 'canonical_completed_indices_mismatch'} <= codes)
 
+    def test_current_deliveries_match_handoff_even_after_reindexing_files(self):
+        manifest_path = self.root / 'math_translation/publication_manifest.json'
+        snapshot_name = 'output/progress.json'
+        snapshot_path = self.root / snapshot_name
+        self.state['progress']['delivery_snapshot'] = snapshot_name
+        paper_record = self.state['records'][0]
+        combined_record = self.state['combined']
+        paper_record['pdf_sha256'] = verify.sha256_file(self.root / paper_record['pdf'])
+        combined_record['sha256'] = verify.sha256_file(self.root / combined_record['pdf'])
+        self.save_state()
+
+        paper = {'sequence': 1, 'path': paper_record['pdf'], 'pages': 1, 'sha256': paper_record['pdf_sha256']}
+        combined = {'path': combined_record['pdf'], 'pages': 1, 'sha256': combined_record['sha256']}
+        publication = {'papers': [paper], 'combined': combined,
+                       'previous_combined': [{'path': '/old/volume.pdf', 'availability': 'historical_record_only'}]}
+        snapshot = {'combined_pdf': combined, 'deliverables': publication}
+        for path, data in ((manifest_path, publication), (snapshot_path, snapshot)):
+            path.write_text(json.dumps(data))
+        self.manifest()
+        self.assertEqual(self.check()['result'], 'pass')
+
+        for path, keys in ((manifest_path, ('papers', 0)), (manifest_path, ('combined',)),
+                           (snapshot_path, ('deliverables', 'papers', 0)),
+                           (snapshot_path, ('deliverables', 'combined')), (snapshot_path, ('combined_pdf',))):
+            original = path.read_text()
+            for field, wrong in (('path', '/old/output/'), ('sha256', '0' * 64), ('pages', 2)):
+                with self.subTest(file=path.name, keys=keys, field=field):
+                    data = json.loads(original)
+                    row = data
+                    for key in keys:
+                        row = row[key]
+                    row[field] = wrong + Path(row[field]).name if field == 'path' else wrong
+                    path.write_text(json.dumps(data))
+                    self.manifest()  # The file inventory itself now matches the changed metadata.
+                    result = self.check()
+                    self.assertEqual([(e['code'], e['field']) for e in result['errors']],
+                                     [('delivery_field_mismatch', field)])
+            path.write_text(original)
+
+        publication['papers'] = []
+        manifest_path.write_text(json.dumps(publication))
+        self.manifest()
+        self.assertIn('missing_delivery_sequences', {e['code'] for e in self.check()['errors']})
+
+    def test_catalog_delivery_path_and_legacy_fallback(self):
+        catalog = self.root / 'math_translation/source_catalog/catalog.json'
+        catalog.parent.mkdir()
+        catalog.write_text(json.dumps([{'sequence': 1, 'status': 'complete', 'translated_pages': 1,
+                                        'output_pdf': '/old/output/paper.pdf'},
+                                       {'sequence': 2, 'status': 'pending'}]))
+        progress = {'source_commit': self.state['source_commit'], 'completed_sequences': [1],
+                    'finished_papers': 1, 'next_sequence': 2, 'remaining_current_catalog_papers': 1,
+                    'catalog_manuscripts': 2, 'combined_pdf': {'filename': 'combined.pdf', 'pages': 1}}
+        (self.root / self.state['progress']['path']).write_text(json.dumps(progress))
+        self.manifest()
+        self.assertEqual([e['code'] for e in self.check()['errors']], ['catalog_output_pdf_mismatch'])
+        (self.root / 'handoff_state.json').unlink()
+        self.manifest()
+        self.assertEqual(self.check()['result'], 'pass')
+
     def test_unsafe_paths_rejected(self):
         for path in ['../escape', '/absolute', 'C:/absolute', 'a\\b']:
             with self.assertRaises(verify.ProjectError):
