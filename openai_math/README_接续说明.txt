@@ -2,16 +2,16 @@ OpenAI math 全文中文翻译工程接续说明（2026-12-02）
 
 固定上游为 https://github.com/openai/math，提交 4eaee87548250b2682affda7d05d947c05554bae。目录收录 721 篇现行稿件，分属 373 个成果族。
 
-已完成第 001–031 篇，剩余 690 篇。第 031 篇 49 页，最新合订本 1825 页。
-第 031 篇终审记录见 math_translation/qa/0031/release_review.json。
-第 031 篇完整译本见 output/031_正特征下可构造的驯分歧 Hecke 特征层_中文全译.pdf。
+已完成第 001–032 篇，剩余 689 篇。第 032 篇 40 页，最新合订本 1865 页。
+第 032 篇终审记录见 math_translation/qa/0032/release_review.json。
+第 032 篇完整译本见 output/032_多个标记点处的驯分歧 Hecke 特征层_中文全译.pdf。
 
 从本文件所在目录运行
     python verify_project.py --json
     python resume.py status --json
     python resume.py next --json
 
-最新合订本见 output/OpenAI_math_中文全译_第001至031篇_合订本.pdf。
+最新合订本见 output/OpenAI_math_中文全译_第001至032篇_合订本.pdf。
 目录和逐篇状态见 math_translation/source_catalog/catalog.json、math_translation/progress.json 及 handoff_state.json。
 
 使用 python portable_tex.py prepare 准备 TeX 格式，再运行 python resume.py doctor --json 检查依赖。对登记完成的篇目运行 python resume.py build 四位篇号，结果写在 runtime/build。安装 PyMuPDF 后，python tools/rebuild_combined.py 可从上一卷和新单篇重建目前的合订本，并在 runtime/combined 保存通过逐页及链接校验的结果。重打包前先核对实际改动，再用 python verify_project.py --create-manifest 冻结新清单并重新验证。
@@ -20,5 +20,5 @@ OpenAI math 全文中文翻译工程接续说明（2026-12-02）
 
 2026-11-19恢复基线、逐篇清单、历史审校范围和构建证据的完整说明见 historical/20261119/README_接续说明.txt；其中计数和下一篇均截至当日。
 
-第 032 篇的 13 个英文原文件已与固定目录逐个比对，见 math_translation/original/0032。
-第 032 篇已译摘要、第 1 节全文（包括第 1.2 节的背景文献综述），以及原稿全部 31 条参考文献题名。接续位置：build/sections/foundations.tex 第 1 行，第 2 节开头。
+第 033 篇的 11 个英文原文件已与固定目录逐个比对，见 math_translation/original/0033。
+第 033 篇已译摘要、第 1 节全文及全部 23 条参考文献的题名。接续位置：build/sections/conventions.tex 第 1 行，第 2 节开头。
