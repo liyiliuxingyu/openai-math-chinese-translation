@@ -1,0 +1,1 @@
+第 23 页已重新查看单页渲染，Jacquet–Langlands 所在行正常折行，公式、行号及上下段落未见裁切。最终 PDF SHA-256 为 `621a8f0dac7f80b1ed7ce49d2812f5c67b971ff6cf7d98b7a8fee9706f8c4e48`。其余变动页见 visual_final_changes_33_47.md，两版图像逐页对照见 render_comparison.json。
