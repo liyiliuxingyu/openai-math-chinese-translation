@@ -1,18 +1,17 @@
-OpenAI math 全文中文翻译工程接续说明（2026-12-01）
+OpenAI math 全文中文翻译工程接续说明（2026-12-02）
 
 固定上游为 https://github.com/openai/math，提交 4eaee87548250b2682affda7d05d947c05554bae。目录收录 721 篇现行稿件，分属 373 个成果族。
 
-已完成第 001–020 篇，剩余 701 篇。第 020 篇 67 页，最新合订本 1196 页。
-第 020 篇终审记录见 math_translation/qa/0020/release_review.json。下一篇为第 021 篇。
-第 020 篇完整译本见 output/020_素数2处的Fontaine–Mazur模性_中文全译.pdf。
+已完成第 001–021 篇，剩余 700 篇。第 021 篇 67 页，最新合订本 1263 页。
+第 021 篇终审记录见 math_translation/qa/0021/release_review.json。
+第 021 篇完整译本见 output/021_加权伸缩图、光滑移位素数与欧拉函数的纤维_中文全译.pdf。
 
 从本文件所在目录运行
     python verify_project.py --json
     python resume.py status --json
     python resume.py next --json
 
-最新合订本见 output/OpenAI_math_中文全译_第001至020篇_合订本.pdf。
-第020篇英文入口为 math_translation/original/0020/build/main.tex；原稿与上游的逐文件校验见 math_translation/qa/0020/source_provenance.json。
+最新合订本见 output/OpenAI_math_中文全译_第001至021篇_合订本.pdf。
 目录和逐篇状态见 math_translation/source_catalog/catalog.json、math_translation/progress.json 及 handoff_state.json。
 
 使用 python portable_tex.py prepare 准备 TeX 格式，再运行 python resume.py doctor --json 检查依赖。对登记完成的篇目运行 python resume.py build 四位篇号，结果写在 runtime/build。安装 PyMuPDF 后，python tools/rebuild_combined.py 可从上一卷和新单篇重建目前的合订本，并在 runtime/combined 保存通过逐页及链接校验的结果。重打包前先核对实际改动，再用 python verify_project.py --create-manifest 冻结新清单并重新验证。
@@ -21,5 +20,5 @@ OpenAI math 全文中文翻译工程接续说明（2026-12-01）
 
 2026-11-19恢复基线、逐篇清单、历史审校范围和构建证据的完整说明见 historical/20261119/README_接续说明.txt；其中计数和下一篇均截至当日。
 
-第 021 篇的 13 个英文原文件已与固定目录逐个比对，见 math_translation/original/0021。
-第 021 篇中文全译待终审稿 67 页，全文初译已完成，含摘要、第 1–8 节、图 1–3、常用记号表和全部 23 条参考文献；译校已至第 6 节末。下一处为 从 build/sections/06-prime-extraction.tex 第 1 行、第 7 节接续逐句译校，随后完成全篇逐页排版复核。
+第 022 篇的 16 个英文原文件已与固定目录逐个比对，见 math_translation/original/0022。
+第 022 篇已译摘要、引言开头、折棒构造及定理 1.1。接续位置：build/sections/01-introduction.tex 第 43 行，定理 1.1 后关于 Ford、Konyagin 和 Luca 猜想的段落。
