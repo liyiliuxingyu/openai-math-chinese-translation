@@ -1,0 +1,353 @@
+\section{素数统计量的提取}\label{ext:section}
+
+固定 $d\geq1$ 和 $\eps>0$。对每个 $i\leq d$，设 $\mathcal I_i$ 是下端点至少为 $x^\eps$ 的素数区间，并假设各区间上端点之积至多为 $x^{1-\eps}$。定义
+\begin{equation}\label{ext:statistic}
+ f_x(u)=\sum_{\substack{\ell_i\in\mathcal I_i\\
+                         \ell_1,\ldots,\ell_d\text{ 互异}}}
+                   \1_{\ell_1\cdots\ell_d\mid u},\qquad
+ C_x=\sum_{\substack{\ell_i\in\mathcal I_i\\
+                         \ell_1,\ldots,\ell_d\text{ 互异}}}
+                   \frac1{\ell_1\cdots\ell_d}.
+\end{equation}
+由引理~\ref{lem:prime-estimates} 有 $C_x=O_{d,\eps}(1)$。在任何固定的范围 $u\asymp x$ 上，$f_x(u)$ 也满足同一个界，因为 $u$ 中超过 $x^\eps$ 的素因子只有 $O_\eps(1)$ 个。下文的截断函数都支于 $(0,\infty)$ 的一个固定紧子集。
+
+\begin{theorem}[单纯形内部的素数统计量]\label{thm:interior}
+对每个非负函数 $\Phi\in C_c^\infty((0,\infty))$，有
+\begin{equation}\label{eq:interior}
+ \sum_{p\text{ 为素数}}\Phi((p-1)/x)
+                   \bigl(f_x(p-1)-C_x\bigr)=o(x/\log x).
+\end{equation}
+对上述各槽位区间，极限沿全体实数 $x\to\infty$ 成立。
+\end{theorem}
+
+整个证明中，记 $L=\log x$、$W=\exp(L^{.24})$ 及 $V(W)=\prod_{p\leq W}(1-1/p)$。固定 $q,q_0\in(0,1)$，例如可取 $q=q_0=1/2$。所谓\emph{标记阵列}，是指定理~\ref{thm:type-II} 中的 $K$ 个互不相交的素数带，配以权重
+\begin{equation}\label{ext:array-weight}
+ \mathcal W(u)=\prod_{i=1}^K
+          q^{\omega_i(u)-1}\frac{\omega_i(u)}{V_i},\qquad
+ V_i=\sum_{p\in\mathcal P_i}\frac1p.
+\end{equation}
+每个带包含 $\exp(L^{a_i})$ 与 $\exp(2L^{a_i})$ 之间的所有素数，其中 $.1<a_i<.2$。在每次取极限时，带数 $K$ 和各指数均固定。由于 $V_i=\log2+o(1)$ 且 $\sup_{n\geq0}nq^{n-1}<\infty$，对充分大的 $x$，这些权重有仅依赖于 $K,q$ 的常数上界。
+
+对 $u+1$ 预筛后，$\mathcal W(u)(f_x(u)-C_x)$ 的平均中仍同时含有素数项和合数项。我们分两步证明合数贡献可以忽略。首先用单侧估计将合数项中的素因子替换为粗糙数变量，然后引入额外的约数标记，以便用双侧估计控制所得的中心化和。这样就分离出带权 $\mathcal W$ 的素数平均。最后，对若干互不相交的标记阵列取平均，利用均方界消去这一权重。
+
+\subsection{等差数列与独立约数模型}
+给定有限多个互不相交的阵列，将每个带内素数对应的 $\1_{p\mid u}$ 分别换成相互独立、均值为 $1/p$ 的伯努利变量，由此定义独立约数模型。对于这些示性变量的函数 $H$，以 $M_x(H)$ 表示其在该模型中的期望。特别地，置 $m_{\mathcal W}=M_x(\mathcal W)$。存在常数 $0<c_K<C_K<\infty$ 使
+\begin{equation}\label{ext:model-bounds}
+ c_K\leq m_{\mathcal W}\leq C_K,
+ \qquad M_x(\mathcal W^2)\leq C_K.
+\end{equation}
+为得下界，注意到每个带中恰有一次命中的概率为 $\prod_p(1-1/p)\sum_p1/(p-1)$；由于素数倒数和趋于 $\log2$，而最大的 $1/p$ 趋于零，该概率有正的常数下界。在每个带均恰有一次命中时，权重取一个给定的正值。带之间的独立性给出下界，权重的有界性则给出另外两个上界。这些常数的选取与各固定指数的具体值无关。
+
+\begin{lemma}[等差数列余项之和]\label{lem:progressions}
+取 $0<c_0<\eps/2$。设 $H$ 是取自固定有限个互不相交阵列中的一个权重、两个此类权重的乘积（允许来自同一阵列）、常数，或这些函数的系数有界的线性组合。则对每个固定的 $A>0$，有
+\begin{align}\label{ext:progression}
+ \sum_{r\leq x^{c_0}}\left|
+  \sum_{\substack{u\geq1\\r\mid u+1}}
+             \Phi(u/x)f_x(u)H(u)
+  -\frac{x}{r}\left(\int_0^\infty\Phi(t)\,\dd t\right)
+                     C_x M_x(H)\right|
+  &\ll_A xL^{-A}.
+\end{align}
+将 $f_x,C_x$ 分别换为 $1,1$ 后亦有同一结论。常数可依赖于固定的阵列以及线性组合中的有界系数。
+\end{lemma}
+
+\begin{proof}
+下面给出展开式，其中包括稍后会用到的同一阵列重复出现的情形。只需处理一个权重乘积。对其中出现的每个带 $g$，设 $a_g\in\{1,2\}$ 为它在乘积中出现的次数。其因子为
+\[
+ V_g^{-a_g}q^{a_g(\omega_g(u)-1)}\omega_g(u)^{a_g}.
+\]
+将 $\omega_g^{a_g}$ 展开为对 $a_g$ 个整除该数的素数组成的有序元组的求和，允许重复。给定一个元组，以 $S_g$ 表示其不同素数组成的集合。在事件 $S_g\mid u$ 上，即 $S_g$ 中的每个素数均整除 $u$ 时，对应的贡献为
+\begin{equation}\label{ext:represented-union}
+ V_g^{-a_g}q^{a_g(|S_g|-1)}\1_{S_g\mid u}
+ \prod_{p\in\mathcal P_g\setminus S_g}
+        \bigl(1-(1-q^{a_g})\1_{p\mid u}\bigr).
+\end{equation}
+因此，当阵列重复出现时，未被选入的素数上的衰减底数变为 $q^2$。例如，当 $a_g=2$ 时，所选素数并集按乘积倒数计的总质量恰为
+\[
+ V_g^{-2}\left\{V_g+q^2\left(V_g^2-
+                                  \sum_{p\in\mathcal P_g}p^{-2}\right)\right\},
+\]
+其值有界。当 $a_g=1$ 时，这个质量等于一。将固定个数的带相乘，计入相应的非负系数及重数后，所有所选素数并集的倒数总质量为 $O(1)$。
+
+将式~\eqref{ext:represented-union} 中其余素数上的乘积展开至 $h_0=\lfloor L^{.01}\rfloor$ 次。对满足 $0\leq t_p\leq1$ 的因子 $1-t_p$，Bonferroni 不等式给出截断误差绝对值的上界，即次数为 $h_0+1$ 的非负项。若涉及的所有带中素数的倒数和合计不超过 $C_*$，则 $t$ 次项按除数倒数计的系数总质量至多为常数乘以 $C_*^t/t!$。所以截断展开式的倒数系数总质量为 $O(1)$，而误差上界的倒数质量至多为
+\begin{equation}\label{ext:bonferroni-tail}
+ O\left(\frac{C_*^{h_0+1}}{(h_0+1)!}\right)=O_A(L^{-A})
+ \quad\text{对任意固定的 }A.
+\end{equation}
+截断式或误差上界中出现的每个除数都满足
+\begin{equation}\label{ext:model-divisor-size}
+ d'\leq\exp\bigl(O_K((h_0+1)L^{.2})\bigr)
+       \leq\exp(O_K(L^{.22}))=x^{o(1)}.
+\end{equation}
+将倒数质量乘以最大的除数可知，通常的系数绝对值之和也只有 $x^{o(1)}$。这些结论同样适用于常数函数。
+
+固定长素数槽位的一个有序元组，令 $\ell=\prod_i\ell_i$，写作 $u=\ell y$。每个带内素数都与 $\ell$ 互素。此外，各槽位均有 $\ell_i>x^{c_0}$，所以对 $r\leq x^{c_0}$ 有 $(\ell,r)=1$。因此，同余条件 $r\mid\ell y+1$ 确定了 $y$ 模 $r$ 的一个既约剩余类。对于由带内素数构成的除数 $d'$，若 $(d',r)>1$，附加条件 $d'\mid y$ 便不可能成立。其余情形由中国剩余定理和单个等差数列上的光滑求和得到
+\begin{equation}\label{ext:crt-count}
+ \sum_{\substack{y\geq1\\\ell y\equiv-1\ (r)\\d'\mid y}}
+        \Phi(\ell y/x)
+ =\frac{x}{\ell r d'}\int_0^\infty\Phi(t)\,\dd t+O_\Phi(1).
+\end{equation}
+例如，将每一采样区间对应的项与其积分比较，再用 $\Phi$ 的总变差有界，即得上述误差；该误差对 $\ell,r,d'$ 一致。
+
+将展开式代入式~\eqref{ext:crt-count}，即得到强制令所有整除 $r$ 的带内素数均不命中的模型。对非负的 Bonferroni 误差上界作同样计算，可将截断误差控制在式~\eqref{ext:bonferroni-tail} 的界乘以 $x/(\ell r)$ 以内，另有 $x^{o(1)}$ 的取整误差。长素数的有序元组至多有 $d!\,x^{1-\eps}$ 个，因为一个无平方因子的乘积至多对应 $d!$ 种排列。因此，增大 $x$ 的起始阈值后，将所有取整误差对元组与 $r\leq x^{c_0}$ 求和得到
+\begin{equation}\label{ext:rounding-sum}
+ O(x^{1-\eps+c_0+o(1)})=O(x^{1-\eps/3}),
+\end{equation}
+当 $f_x=1$ 时，改取 $\ell=1$，并使用更强的界 $x^{c_0+o(1)}$。Bonferroni 误差的主项之和至多为 $O(x C_x L C_*^{h_0+1}/(h_0+1)!)$，因而可节省任意固定的对数幂次。
+
+最后，将强制若干素数不命中的模型与无条件模型耦合，由 $H$ 有界可知，两模型的期望之差的绝对值至多为
+\[
+ O\left(\sum_{\substack{p\mid r\\p\text{ 在标记阵列内}}}\frac1p\right)
+ \ll L\exp(-L^{.1}).
+\]
+对权 $1/\ell$、$1/r$ 求和后，这部分贡献小于任意固定精度 $xL^{-A}$。于是式~\eqref{ext:progression} 成立，系数有界的线性组合情形由三角不等式即得。
+\end{proof}
+
+\subsection{预筛与合数项中素数槽位的替换}
+固定一个充分大的偶整数 $h$，置
+\begin{equation}\label{ext:sieve-parameters}
+ \gamma=\frac{c_0}{4h+3},\qquad z=x^\gamma.
+\end{equation}
+对素数 $r'\leq z$，以 $r'\mid u+1$ 为要排除的条件，密度取 $g(r')=1/r'$，应用引理~\ref{lem:block-sieve} 的分块筛。分别采用两个非负权重 $\Phi(u/x)\mathcal W(u)f_x(u)$ 及 $\Phi(u/x)\mathcal W(u)$。上述密度至多为 $1/2$，且由引理~\ref{lem:prime-estimates}，每个块 $(b,b^2]$ 内的素数倒数和均有绝对常数上界。筛法余项受引理~\ref{lem:progressions} 中的和控制，因为
+\begin{equation}\label{ext:sieve-level}
+ z^{4h+2}=x^{c_0(4h+2)/(4h+3)}<x^{c_0}.
+\end{equation}
+将第二个筛法公式乘以 $C_x$，再从第一个中减去，二者主项相消，而两者各自的相对筛法误差均为 $O(e^{-h})$。由于两个主项都含有因子 $m_{\mathcal W}$ 和 $\prod_{r'\leq z}(1-1/r')\asymp1/(\gamma L)$，所以
+\begin{equation}\label{ext:presift}
+ \limsup_{x\to\infty}\frac{L}{xm_{\mathcal W}}
+ \left|\sum_{\substack{u\geq1\\P^-(u+1)>z}}
+    \Phi(u/x)\mathcal W(u)(f_x(u)-C_x)\right|
+ \ll\frac{e^{-h}}{\gamma}.
+\end{equation}
+隐常数依赖于槽位和截断函数的数据，与 $K,h$ 及所固定的阵列无关。等差数列余项中的常数可以依赖于这些选择，但归一化后其极限为零。特别地，式~\eqref{ext:presift} 最终留下的误差没有罕见标记的均值倒数这一因子。
+
+对于此和中 $u+1=p_1\cdots p_j$ 为合数的项，按该式将其写成有序素因子乘积，其中 $p_i>z$。当 $x$ 充分大时，$2\leq j\leq2/\gamma$。含有某个素数 $p>z$ 的平方因子 $p^2$ 的整数个数满足
+\[
+ \ll\sum_{p>z}\frac{x}{p^2}\ll x/z.
+\]
+固定 $\gamma,d,K$ 时，权重以及每个数的有序分解数均有界。因此，可以按 $o(x/L)$ 的误差舍去这些整数，以权 $1/j!$ 计数其余各项；在需要时，也可按同一误差补回有重复因子的项。对每个固定的 $j$，我们将证明
+\begin{equation}\label{ext:composite-vanishing}
+ \sum_{p_1,\ldots,p_j>z}
+ \Phi((p_1\cdots p_j-1)/x)
+ \mathcal W(p_1\cdots p_j-1)
+ \bigl(f_x(p_1\cdots p_j-1)-C_x\bigr)=o(x/L).
+\end{equation}
+
+令
+\begin{equation}\label{ext:proxy-weight}
+ \kappa(m)=\frac1{V(W)\log m}\quad(m\geq2),\qquad
+ a(m)=\1_{m>z}\1_{P^-(m)>W}\kappa(m).
+\end{equation}
+并置 $\kappa(1)=0$；由于有正幂阈值条件，取值为一的项总会被排除。首先，用该系数逐一替换式~\eqref{ext:composite-vanishing} 中的素数变量。逐项作差，每次替换一个变量 $m$，并以 $n$ 表示其余 $j-1$ 个变量的乘积。在 $\Phi((mn-1)/x)$ 的支集上将 $m,n$ 作二进分解，所得有 $O(L^2)$ 个盒子，其尺度满足 $H_mH_n\asymp x$，且两种尺度均至少为 $x$ 的某个固定正次幂。条件 $m>z$ 只会缩短相应的二进区间，定理~\ref{thm:type-II} 允许这样的区间。与之配对的系数 $\beta_n$ 支于 $W$-粗糙数上，是素数示性函数与替代系数的固定卷积。对某个固定指数 $C_j$，它的绝对值至多为 $L^{C_j}\tau_{j-1}(n)$。
+
+由引理~\ref{lem:moment-bounds} 的约数函数矩估计，取充分大的固定常数 $B$，便可在 $L^B$ 处截断 $\beta_n$，并使被舍去部分的 $\ell^1$ 范数获得任意指定的对数幂次节省。具体地说，对每个固定整数 $t>1$ 都有
+\[
+ \sum_{n\asymp H_n}|\beta_n|\1_{|\beta_n|>L^B}
+ \leq L^{-B(t-1)}\sum_{n\asymp H_n}|\beta_n|^t
+ \ll H_nL^{C_{j,t}-B(t-1)}.
+\]
+再乘以 $m$ 系数的个数与最大绝对值，以及有界的端点因子，可见对任何预定的 $A$，只要 $B$ 充分大，被舍去各项的总贡献即为 $O(xL^{-A})$。此截断保留了支集的粗糙数条件。
+
+将 $\Phi((mn-1)/x)$ 换成 $\Phi(mn/x)$，每个系数只产生 $O(x^{-1})$ 的误差，因此全和的误差至多为对数的某个固定幂，相对于 $x/L$ 可以忽略。将光滑函数视为 $\log(mn/x)$ 的函数并作傅里叶反演，即把两个变量分离为因子 $m^{iv}$、$n^{iv}$，其傅里叶密度快速衰减。由同样的系数界，在对数的某个固定幂以外截去傅里叶尾部，可以达到任意所需的节省。在保留的频率范围内，$m$ 槽位上的差恰为定理~\ref{thm:type-II} 中的差。
+
+为了在全域上满足该定理的不变性假设，把 $f_x(u)-C_x$ 截至一个固定区间，该区间含有所考虑支集上它的所有取值；再除以一个固定上界，使其模至多为一。所有长槽位素数均在阵列的素数带以外，因此对每个带内素数 $p$ 均有 $f_x(pu)=f_x(u)$，而取值截断保留该等式。于是可在 II 型定理中以这个经过截断、归一化的函数为 $F$。先计入二进分解、傅里叶反演及截断的全部固定损失，再选取定理中所需的对数节省精度，然后取充分大的 $K$，使其对所有 $2\leq j\leq2/\gamma$ 同时满足此精度。这个选择在给定 $h,\gamma$ 之后作出，与固定的素数带指数的具体值无关。对所有槽位逐一替换并将差相加，得到
+\begingroup\small
+\begin{align}\label{ext:proxy-replacement}
+ &\sum_{p_1,\ldots,p_j>z}
+     \Phi((p_1\cdots p_j-1)/x)
+     \mathcal W(p_1\cdots p_j-1)
+       (f_x(p_1\cdots p_j-1)-C_x)\notag\\
+ &\quad=\sum_{m_1,\ldots,m_j}
+     \Phi((m_1\cdots m_j-1)/x)
+     \mathcal W(m_1\cdots m_j-1)
+       (f_x(m_1\cdots m_j-1)-C_x)
+                         \prod_{i=1}^ja(m_i)+o(x/L).
+\end{align}
+\endgroup
+
+\subsection{去除候选素数部分}
+在上述有限范围内固定 $j$。在连续素数带 $[\exp(y),\exp(2y))$ 中取所有素数组成候选小组，从 $y=L^{.28}$ 开始，每次将 $y$ 加倍，并要求 $2y\leq L^{.35}$。以同样方法构造候选大组，从 $y=L^{.40}$ 开始并要求 $2y\leq L^{.45}$。每一类的组数都介于 $\log L$ 的两个正常数倍之间。这些组两两不交，各组的素数倒数和 $V_g$ 均有正常数上下界，而且都落在定理~\ref{thm:two-sided} 所允许的小组和大组范围内。大组包含整个区间内的全部素数。所有候选素数均大于 $W$。
+
+我们将只在候选素数分配到 $j$ 个因子的方式上有所不同的那些分解归为一组。它们的系数必须相同，因此先从 $a(m)$ 的阈值检验和对数因子中去掉所有候选素数部分。对任意整数 $m$，记 $\bar m$ 为除尽所有候选组素数的幂因子后所得之数。将 $a(m)$ 换成
+\begin{equation}\label{ext:stripped-coefficient}
+ \widetilde a(m)=\1_{P^-(m)>W}\1_{\bar m>x^\gamma}
+                              \kappa(\bar m).
+\end{equation}
+下面证明，这一替换使式~\eqref{ext:proxy-replacement} 右端的改变在绝对值意义下为 $o(x/L)$。因而在尚未利用任何抵消之前，此估计已经有效。
+
+为估计这些误差，将元组分成完整的二进乘积盒 $m_i\asymp H_i$，其中 $\prod_iH_i\asymp x$ 且 $H_i\geq x^\gamma/2$。这样的盒子共有 $O(L^{j-1})$ 个。由引理~\ref{lem:rough-counts}，每个二进区间中的 $W$-粗糙数有 $O(H_iV(W))$ 个。在一个不附加任何条件的整数二进区间上，有
+\begin{align}\label{ext:removed-log-mean}
+ \sum_{m\asymp H_i}\log(m/\bar m)
+ &\leq\sum_{p\text{ 为候选素数}}\sum_{a\geq1}
+                   (\log p)\left\lfloor\frac{2H_i}{p^a}\right\rfloor
+ \ll H_i\sum_{p\leq\exp(L^{.45})}\frac{\log p}{p-1}
+ \ll H_iL^{.45}.
+\end{align}
+因此，满足 $\log(m/\bar m)>L^{.9}$ 的整数只有 $O(H_iL^{-.45})$ 个。在所比较的任一系数的支集上，该系数的大小为 $O((LV(W))^{-1})$。对一个坐标使用上述不良整数的计数，对其余坐标使用粗糙数计数，则一个盒子内不良元组的权重之和至多为
+\begin{equation}\label{ext:large-removal-error}
+ O\left(\frac{x}{L^j}\frac{L^{-.45}}{V(W)}\right)
+ =O(xL^{-j-.21}),
+\end{equation}
+这里用到了 $V(W)\asymp L^{-.24}$。对所有盒子求和即得 $O(xL^{-1-.21})$。
+
+对于其余元组，若阈值检验的结果改变，则至少有一个坐标满足 $\gamma L<\log m_i\leq\gamma L+L^{.9}$。由于 $j\geq2$，与这样一条带状区域相交的二进乘积盒只有 $O(L^{.9}L^{j-2})$ 个，每盒的非负权重之和为 $O(x/L^j)$，总计为 $O(xL^{-1.1})$。在这些带状区域以外，两个系数的支集一致，且
+\[
+ \frac{\kappa(\bar m_i)}{\kappa(m_i)}
+ =\frac{\log m_i}{\log\bar m_i}=1+O_\gamma(L^{-.1}).
+\]
+由同样的粗糙数计数和盒子计数，全体元组的非负权重之和为 $O(x/L)$。再用 $\mathcal W(f_x-C_x)$ 的有界性，便得到所需的绝对误差 $o(x/L)$。
+
+\subsection{带符号展开前的多次成功}
+记 $v=m_1\cdots m_j$ 和 $u=v-1$。给定元组后，对各候选组 $g$ 独立地作一次伯努利试验，成功概率为
+\begin{equation}\label{ext:success-probability}
+ s_g(u,v)=c_1q_0^{\omega_g(u)-1}\frac{\omega_g(u)}{V_g}
+       (q_0/j)^{\omega_g(v)-1}\frac{\omega_g(v)}{V_g}.
+\end{equation}
+根据 $j,q_0$ 和 $V_g$ 的上下界固定充分小的常数 $c_1>0$，使这些概率至多为一。没有命中的因子解释为零。在乘积一侧的衰减底数中除以 $j$，是因为在 $v$ 的候选素数部分无平方因子时，每个候选素数在各因子之间有 $j$ 种分配方式。对分配方式求和后将恢复双侧估计所用的 $q_0$ 衰减。我们断言，存在固定的 $c_2>0$，使得两类组中至少有一类成功次数少于 $c_2\log L$ 的结果，在系数 $\prod_i\widetilde a(m_i)$ 下的非负总质量为 $o(x/L)$。
+
+在完整的粗糙数二进乘积盒上证明该断言所需的一致性。每个 $m_i$ 都独立地从其整个二进区间中的 $W$-粗糙数里均匀选取。对任意固定数目的不同候选素数，其乘积 $Q$ 满足 $\log Q=O(L^{.45})$。这些粗糙数在模 $Q$ 的每个给定剩余类中均匀分布，相对误差为 $o(1)$，对剩余类、素数及二进区间均一致。为验证此点，对被素数 $p\leq W$ 整除的条件应用深度为 $D\log L$ 的 Bonferroni 截断，其中 $D$ 是充分大的固定常数。这些素数的倒数和为 $O(\log L)$，因此增大 $D$ 即可使略去部分的倒数质量小于 $V(W)$ 乘以任意预定的对数负次幂。保留项的模数至多为
+\[
+ QW^{O(\log L)}
+ =\exp(O(L^{.45}+L^{.24}\log L))=x^{o(1)}.
+\]
+每个因子的二进区间长度至少为主参数的某个固定正次幂，所以将中国剩余定理计数中的取整误差除以对应剩余类的预期计数后，所得比值一致趋于零。以同样方法计算的粗糙数总数作归一化，即得所述断言，且在需要时可取任意固定的对数精度。
+
+在独立剩余类模型中，对一个候选素数 $p$，事件 $p\mid u$ 和 $p\mid v$ 互斥，其概率分别为
+\begin{equation}\label{ext:prime-event-probabilities}
+ a_p=\frac{(p-1)^{j-1}}{p^j},\qquad
+ b_p=1-(1-1/p)^j,
+\end{equation}
+第一个公式是因为各剩余类均须非零，且前 $j-1$ 个决定最后一个；第二个公式是因为 $j$ 个剩余类中至少有一个须为零。在此模型中，不同素数对应的随机选择独立。每组内都有 $\sum_pa_p=V_g+o(1)$、$\sum_pb_p=jV_g+o(1)$，且各单项概率的最大值趋于零。将上述一致的剩余类估计求和，可知对于任一组或任意两组，两类命中数的每个固定阶联合阶乘矩都收敛到相应的模型值，对组选取及二进乘积盒均一致。当总阶数为 $r$ 时，这些矩以 $C^r$ 为界，其中 $C$ 只依赖于固定的 $j$ 及各组倒数和的界。
+
+为说明为何只用固定阶矩即可处理式~\eqref{ext:success-probability} 中的有界概率，无须对随参数增长的矩阶数作任何假设，先将至多四个计数分别截断于固定界 $a$。由一阶矩有界，截去部分的概率一致为 $O(1/a)$。对于不超过该界的指定计数，先列出所需各次命中，再用 Bonferroni 不等式施加没有其他命中的条件。截断深度固定为 $b$ 时，由相应的阶乘矩估计，余项的上极限至多为 $C_a C^b/b!$。依次令 $x\to\infty$、$b\to\infty$、$a\to\infty$，即知单组有界检验函数的期望以及两个组的检验函数乘积的期望，都与模型值相差一致的 $o(1)$。
+
+具体而言，对计数向量 $N=(N_1,\ldots,N_r)$ 和固定的目标向量 $k$，为每一类列出所需的 $k_i$ 次命中。在逐坐标满足 $N\geq k$ 的条件下，用容斥排除其余所有命中，得到关于 $N_{\rm tot}-|k|$ 的交错二项和乘以 $\prod_i\binom{N_i}{k_i}$。深度 $b$ 的首个被略去项至多为
+\[
+ \frac{(N_{\rm tot})_{|k|+b+1}}
+             {(b+1)!\prod_i k_i!},
+\]
+其中 $(n)_r=n(n-1)\cdots(n-r+1)$。其期望的上极限至多为 $C^{|k|+b+1}/((b+1)!\prod_i k_i!)$。这就给出了固定截断后所用每个精确计数的一致余项界。
+
+在模型中，一组内两类命中各恰有一次的概率有正常数下界。事实上，该概率等于
+\[
+ \prod_{p\in g}(1-a_p-b_p)
+ \sum_{p\ne q\text{ 属于 }g}
+       \frac{a_p}{1-a_p-b_p}\frac{b_q}{1-a_q-b_q},
+\]
+由上述倒数和的界以及最大单点概率趋于零，式中的乘积因子与求和因子皆有正常数下界。在这一事件上，条件成功概率为 $c_1/V_g^2$，亦有正常数下界。模型中不同组彼此独立。因此，若以 $I_g$ 表示实际试验的成功示性变量，则存在对二进区间和组一致的 $\beta>0$ 及 $\epsilon_x\to0$，使
+\begin{equation}\label{ext:success-covariance}
+ \E I_g\geq\beta,\qquad
+ |\operatorname{Cov}(I_g,I_{g'})|\leq\epsilon_x\quad(g\ne g').
+\end{equation}
+给定元组后各次试验条件独立，故第二项所估的协方差等于相应条件成功概率的协方差。对由 $N\asymp\log L$ 个组构成的一类，Chebyshev 不等式给出
+\begin{equation}\label{ext:success-chebyshev}
+ \Prob\left(\sum_g I_g<\beta N/2\right)
+ \leq\frac{4}{\beta^2N}+\frac{4\epsilon_x}{\beta^2}=o(1).
+\end{equation}
+总共只有两类。这里有一致的 $o(1)$ 协方差界就够了，无须要求它相对于 $1/\log L$ 有某个特定的收敛速度。
+
+最后，将完整二进区间上的概率界转化为实际加权元组的估计。一个粗糙数乘积盒包含 $O(xV(W)^j)$ 个元组，且在相应支集上有 $\prod_i\widetilde a(m_i)\ll(LV(W))^{-j}$。故每个盒子中失败结果的总质量一致为 $o(x/L^j)$。共有 $O(L^{j-1})$ 个盒子，这就证明了所断言的总量 $o(x/L)$。乘以有界因子 $\Phi(u/x)\mathcal W(u)(f_x(u)-C_x)$ 不改变这个结论。趁各结果的权重还构成非负的概率分拆，此时便舍去这些失败结果。
+
+\subsection{素因子分配与双侧相关}
+令 $\mathcal C$ 为全体候选组构成的集合。各组的试验给出概率分拆
+\[
+ 1=\sum_{S\subseteq\mathcal C}
+       \prod_{g\in S}s_g\prod_{g\notin S}(1-s_g).
+\]
+只保留每一类都至少含 $c_2\log L$ 个组的 $S$，误差已在上文估计。现在展开每个保留项中的失败概率因子。展开后各项形如
+\begin{equation}\label{ext:active-term}
+ \pm\prod_{g\in P}s_g,
+ \qquad P=S\cup T,\quad T\subseteq\mathcal C\setminus S.
+\end{equation}
+项数至多为 $3^{|\mathcal C|}=L^{O(1)}$；其系数（包括 $c_1^{|P|}$）均有固定对数幂次的上界。每个活动集合 $P$ 中的两类组数，分别都介于 $\log L$ 的两个正常数倍之间，且满足定理~\ref{thm:two-sided} 对活动组的所有假设。这一步展开在舍去失败质量后才进行，因此先前的定性误差 $o(x/L)$ 不会被项数放大。
+
+固定活动集合，令 $s_P=|P|$；记 $v_*$ 为从 $v$ 中除尽全部活动素数幂后所得的数，并用 $W_{1,q_0}$ 表示衰减底数为 $q_0$ 的活动组单标记权重。可先将 $v$ 限制为不被任何候选素数的平方整除。作为整数，这些含平方因子的例外数目为
+\begin{equation}\label{ext:candidate-square-count}
+ O\left(x\sum_{p\text{ 为候选素数}}p^{-2}\right)
+ \ll x\exp(-cL^{.28}).
+\end{equation}
+即使计入所有固定的对数幂次损失，与它们对应的加权元组和仍然可以忽略。事实上，$v$ 的有序因子元组数至多为 $\tau_j(v)$；由 Cauchy–Schwarz 不等式及固定阶约数函数矩估计，在例外集合上对约数函数的任意固定次幂求和，都可获得关于 $L$ 某个正幂的指数衰减。由于组数为 $O(\log L)$ 且每组内有指数衰减，所有活动标记因子的乘积也以固定的对数幂为界。在计算结尾可以用同一论证补回这些平方因子例外项。
+
+定义核心函数
+\begin{equation}\label{ext:allocation-core}
+ G_P(v)=\sum_{e_1\cdots e_j=v_*}
+       \prod_{i=1}^j
+       \left[\1_{P^-(e_i)>W}\1_{\bar e_i>x^\gamma}
+                         \kappa(\bar e_i)\right].
+\end{equation}
+其中，上横线仍表示除尽\emph{所有}候选素数幂，也包括非活动组中的素数幂。由定义有 $G_P(v)=G_P(v_*)$ 以及
+\begin{equation}\label{ext:core-bound}
+ |G_P(v)|\leq (C/(LV(W)))^j\tau_j(v_*)
+               \leq L^{C_j}\tau(v_*)^{C_j}.
+\end{equation}
+第二个界来自逐素数应用的初等不等式 $\tau_j(n)\leq\tau(n)^{j-1}$。
+
+在平方因子例外集合以外，固定一个分解 $e_1\cdots e_j=v_*$。每个整除 $v$ 的活动素数都可独立地分配到 $j$ 个槽位中的任一个。这给出了除去活动素数部分后具有该分解的全部原分解，且它们在式~\eqref{ext:stripped-coefficient} 中的系数相同，因为活动素数均大于 $W$，而阈值检验和对数仅依赖于加横线后的数。于是共有 $j^{\omega_P(v)}$ 个相等的贡献。精确恒等式
+\begin{equation}\label{ext:allocation-identity}
+ j^{\omega_P(v)}(q_0/j)^{\omega_P(v)-s_P}
+     =j^{s_P}q_0^{\omega_P(v)-s_P}
+\end{equation}
+表明，将式~\eqref{ext:active-term} 中 $v$ 一侧的因子对分解求和，得到
+\[
+ j^{s_P}W_{1,q_0}(v)G_P(v).
+\]
+这是权重本身的恒等式，其中包括标记因子 $\prod_g\omega_g(v)/V_g$。
+
+利用式~\eqref{ext:candidate-square-count} 及相应的约数函数矩估计补回含平方因子的例外项后，每个展开项在可忽略的误差内，均等于一个大小至多为固定对数幂的常数乘以
+\begin{equation}\label{ext:correlation-to-use}
+ \sum_{u\geq1}\Phi(u/x)\mathcal W(u)(f_x(u)-C_x)
+        W_{1,q_0}(u)W_{1,q_0}(u+1)G_P(u+1).
+\end{equation}
+取 $\Psi(y)=y\Phi(y)$。由于 $\Phi(u/x)=x\Psi(u/x)/u$，定理~\ref{thm:two-sided} 给出式~\eqref{ext:correlation-to-use} 的上界 $O_A(xL^{-A})$，对每个固定的 $A$ 均成立。由式~\eqref{ext:allocation-core} 的定义恰可验证该定理关于核心函数不变的假设，式~\eqref{ext:core-bound} 则是其所需的增长界。另一端点恰为 $F_x(u)=\mathcal W(u)(f_x(u)-C_x)$。计入 $3^{|\mathcal C|}$、$j^{s_P}$ 及各系数所带来的全部固定损失后再选取 $A$，即可将其全部吸收。将展开项相加，再补回先前舍去且未经放大的质量，便得式~\eqref{ext:proxy-replacement} 中替代系数的和为 $o(x/L)$。这就证明了式~\eqref{ext:composite-vanishing}。
+
+\subsection{消去小素数带的标记}
+从式~\eqref{ext:presift} 中扣除合数的贡献。当 $x$ 充分大时，支集中的全部素数均超过 $z$，因而已得
+\begin{equation}\label{ext:weighted-primes}
+ \limsup_{x\to\infty}\frac Lx
+ \left|\sum_{p\text{ 为素数}}\Phi((p-1)/x)
+       \frac{\mathcal W(p-1)}{m_{\mathcal W}}
+                    (f_x(p-1)-C_x)\right|
+ \ll e^{-h}/\gamma.
+\end{equation}
+这里的常数仍与 $K,h$ 无关。
+
+固定上述 $h$ 及相应的充分大的固定 $K$。给定任意有限的 $b\geq1$，选取 $b$ 个互不相交的阵列，每个阵列的 $K$ 个指数各不相同，且在全部阵列中使用 $(.1,.2)$ 内两两不同的指数。对每个有限的 $b$ 都能如此选取，而为 II 型估计选定的 $K$ 对每个阵列都适用。用 $\mathcal W_a,m_a$ 分别表示这些阵列的权重及其模型均值，置
+\begin{equation}\label{ext:deweight-square}
+ Z_b(u)=\left(\frac1b\sum_{a=1}^b
+                     \frac{\mathcal W_a(u)}{m_a}-1\right)^2.
+\end{equation}
+在约数模型中，互不相交的阵列相互独立。由式~\eqref{ext:model-bounds}，归一化权重的期望为一，且二阶矩一致有界。于是有
+\begin{equation}\label{ext:deweight-model}
+ M_x(Z_b)=\frac1{b^2}\sum_{a=1}^b
+               \operatorname{Var}_M(\mathcal W_a/m_a)
+           \leq C_K/b.
+\end{equation}
+此平方及其所有交叉项都在引理~\ref{lem:progressions} 的适用范围内。固定 $b,K$ 时，由这些归一化权重构成的组合的系数一致有界。
+
+取固定深度 $h'=2$ 和 $z'=x^{c_0/20}$，对权重 $\Phi(u/x)Z_b(u)$ 应用分块筛的非负上界。其余项的范围为
+\[
+ (z')^{4h'+2}=x^{c_0/2}<x^{c_0},
+\]
+故可使用引理~\ref{lem:progressions} 中无元组因子的情形。支集内的每个素数 $u+1$ 均超过 $z'$。筛法主项至多为一个固定常数乘以 $xM_x(Z_b)/\log z'$，余项为 $o(x/L)$。因此
+\begin{equation}\label{ext:prime-deweight-square}
+ \limsup_{x\to\infty}\frac Lx
+     \sum_{p\text{ 为素数}}\Phi((p-1)/x)Z_b(p-1)
+     \ll C_K/b.
+\end{equation}
+这里的隐常数依赖于固定的 $c_0$ 和截断函数，与 $b,K$ 无关；其中对后一个参数的依赖已计入显式因子 $C_K$。
+
+将式~\eqref{ext:weighted-primes} 对 $b$ 个阵列取平均。由 Cauchy–Schwarz 不等式，这一平均后的加权和与不带权和之差的绝对值至多为
+\begin{align*}
+ &\left(\sum_p\Phi((p-1)/x)Z_b(p-1)\right)^{1/2}\\
+ &\hspace{12mm}\cdot
+ \left(\sum_p\Phi((p-1)/x)(f_x(p-1)-C_x)^2\right)^{1/2}.
+\end{align*}
+由于 $f_x-C_x$ 有界，由素数定理可知第二个因子为 $O((x/L)^{1/2})$。我们得到
+\begin{equation}\label{ext:final-limsup}
+ \limsup_{x\to\infty}\frac Lx
+ \left|\sum_p\Phi((p-1)/x)(f_x(p-1)-C_x)\right|
+ \leq C\frac{e^{-h}}\gamma+C\sqrt{C_K/b}.
+\end{equation}
+上述余项估计的常数均允许依赖于有限的 $b$，取实参数 $x$ 的极限后，这些常数已经消失。先固定 $h,K$，令 $b$ 任意增大，再令偶整数 $h$ 任意增大，每次都重新选择充分大的固定 $K$。由于 $\gamma^{-1}=(4h+3)/c_0$，最终留下的上界趋于零。这就证明了定理~\ref{thm:interior}。
+
+具体地说，参数选取的先后次序为：先固定单纯形内部的数据与 $c_0$；固定 $h$，再确定 $\gamma$ 和合数分解的有限多个因子个数；选取 II 型估计的精度和 $K$；固定有限多个指数互不重合的阵列；让实参数 $x$ 趋于无穷；最后令 $b\to\infty$ 消去阵列，再令 $h\to\infty$ 消去筛法误差。每次应用任一相关定理或等差数列引理时，阵列数均不随 $x$ 增长。
