@@ -1,1 +1,1 @@
-《整体函数域上的 Margulis–Platonov 猜想》中文阶段稿，含摘要、第 1、2 节全文，及英文原稿实际排印的全部 46 条参考文献的原题和译题。paper/references.bib 保留上游书目数据库的全部 52 条记录和各条中文译题，另 6 条原文未排印。用 XeLaTeX 连续编译 main.tex 三遍。后续章节的交叉引用沿用完整英文上游稿中的编号。下一处为 build/paper/03-approximation.tex 第 1 行。
+《整体函数域上的 Margulis–Platonov 猜想》中文阶段稿，含摘要、第 1--4 节全文，及英文原稿实际排印的全部 46 条参考文献的原题和译题。paper/references.bib 保留上游书目数据库的全部 52 条记录和各条中文译题，另 6 条原文未排印。用 XeLaTeX 连续编译 main.tex 三遍。后续章节的交叉引用沿用完整英文上游稿中的编号。下一处为 build/paper/05-quotients.tex 第 1 行。
