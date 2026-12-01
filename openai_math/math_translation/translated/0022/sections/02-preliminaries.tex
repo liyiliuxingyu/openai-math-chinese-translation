@@ -1,0 +1,155 @@
+\section{记号约定与分析工具}\label{sec:inputs}
+全文以 $x$ 为趋于无穷的实参数，并记
+\[
+ L=\log x,\qquad W=\exp(L^{0.24}),\qquad
+ V(W)=\prod_{p\le W}\left(1-\frac1p\right),\qquad
+ \e(t)=\exp(2\pi i t).
+\]
+若正整数的每个素因子均大于 $W$，便称其为\emph{粗糙整数}。约定 $P^-(1)=\infty$。凡明确写为素数和的式子，素数变量只遍历素数。函数 $\tau(n)$ 计数正约数，$\tau_j(n)$ 计数分解成 $j$ 个正整数的有序分解。狄利克雷特征在不可逆剩余类上的值为零。记号 $n\asymp H$ 表示变量位于区间 $[H,2H]$ 作固定有界倍数放大后所得的范围内。
+
+凡未明确指定的 $L$ 的指数，均在令 $x$ 趋于无穷之前固定。常数可以依赖先前已经固定的数据。若某个指数须与标记参数无关，文中将明确指出。第~\SourceRef{sec:determinant} 至~\SourceRef{sec:major-arcs} 节中行列式构造的填充槽位数随 $L$ 缓慢增长；第~\SourceRef{sec:correlations} 节另一构造中的填充参数则是充分大的固定整数。
+
+我们使用姊妹篇《加权伸缩图、光滑移位素数与欧拉函数的纤维》\cite{SmoothShifted}（记作 S）中的伸缩图定理和理想核定理。原文随本文附有 S 的全文。第~\SourceRef{sec:correlations} 节列出所用算子定理的确切假设与结论，并验证端点假设。下述长素数多项式估计和对数相位估计在附录~\SourceRef{lp:section} 中证明。本文的预筛阈值始终取上面定义的 $W$；S 中相应的阈值为 $\exp(\sqrt{\log x})$。
+
+\subsection{素数估计与均方估计}
+\begin{lemma}[素数估计]\label{lem:prime-estimates} 素数定理的相对误差小于对数的任意固定负次幂。特别地，当 $y\to\infty$ 时，
+\[
+ \sum_{p\le y}\frac1p=\log\log y+c_M+o(1),
+ \qquad
+ \prod_{p\le y}\left(1-\frac1p\right)
+       \sim\frac{e^{-\gamma_E}}{\log y},
+\]
+其中 $c_M$ 和 $\gamma_E$ 为常数。固定 $A,C>0$，则对满足 $r\le(\log y)^C$ 及 $(a,r)=1$ 的模数和剩余类，一致地有
+\[
+ \#\{p\le y:p\equiv a\pmod r\}
+ =\frac{\Li(y)}{\varphi(r)}
+     +O_{A,C}\!\left(\frac{y}{(\log y)^A}\right).
+\]
+其中的常数未必有效。\end{lemma}
+
+这些经典估计来自定量素数定理、Siegel–Walfisz 定理及 Mertens 定理，见文献\cite[推论 39 及习题 40、64]{TaoSW} 和\cite[定理 15、26]{TaoMertens}。对素数定理作分部求和也可推出上面的调和和渐近式。因此，对每个固定的 $a>0$，有
+\begin{equation}\label{eq:band-mass}
+ \sum_{\exp(L^a)\le p\le\exp(2L^a)}\frac1p
+       =\log 2+o(1).
+\end{equation}
+我们只在固定的正幂尺度上使用素数渐近式，或将其用于这类区间：对上述估计作差后，所得绝对误差符合要求。
+
+关于不依赖系数的经典均值定理，可参见文献\cite[定理 2 及推论 3]{MontgomeryVaughan1974}；该定理更强。下面直接证明本文所需的较弱估计。
+
+\begin{lemma}[约数函数的矩与狄利克雷多项式的均方]\label{lem:moment-bounds} 对每个固定的非负整数 $k$，存在 $C_k$ 使
+\[
+ \sum_{n\le Y}\tau(n)^k\ll_k Y(\log(2Y))^{C_k},\qquad
+ \sum_{n\le Y}\frac{\tau(n)^k}{n}
+       \ll_k(\log(2Y))^{C_k}.
+\]
+令 $P(t)=\sum_{n\le Y}c_n n^{it}$。在任一长度为 $T\ge0$ 的实区间 $I$ 上，有
+\begin{align}
+ \int_I|P(t)|^2\dd t
+ &\ll (T+Y\log(2Y))\sum_n|c_n|^2,\label{eq:dirichlet-mean}\\
+ \sum_{t\in\mathcal T}|P(t)|^2
+ &\ll (T+1+Y\log(2Y))(\log(2Y))^2
+                  \sum_n|c_n|^2,\label{eq:dirichlet-spaced}
+\end{align}
+其中第二式要求 $\mathcal T\subset I$ 内任意两个不同点的间距至少为一。这两个不等式中的常数都是绝对常数，与系数的构成方式无关。\end{lemma}
+
+\begin{proof} 由唯一分解及各项的非负性，约数函数的调和加权和至多为
+\[
+ \prod_{p\le Y}\sum_{a\ge0}\frac{(a+1)^k}{p^a}
+ =\prod_{p\le Y}\left(1+\frac{2^k}{p}+O_k(p^{-2})\right)
+ \ll_k (\log(2Y))^{C_k}.
+\]
+乘以 $Y$ 即得不带调和权的估计。对于连续均方，展开模平方再积分。对角项为 $T\sum_n|c_n|^2$。当 $m\ne n$ 时，相应振荡积分的绝对值至多为 $2/|\log(n/m)|\ll Y/|n-m|$。应用不等式 $2|c_nc_m|\le |c_n|^2+|c_m|^2$，再对距离 $|n-m|$ 取调和和，即得式~\eqref{eq:dirichlet-mean}。以 $\mathcal T$ 的每一点为中心取单位区间。一维 Sobolev 不等式给出 $|P(t)|^2$ 的上界，即该区间上 $|P|^2+|P'|^2$ 的积分乘以一个常数。这些单位区间重叠次数有界，且包含在一个长度为 $T+1$ 的区间内。分别对 $P$ 及其导数 $P'$ 应用连续均方估计；后者的系数为 $i(\log n)c_n$，由此即得式~\eqref{eq:dirichlet-spaced}。\end{proof}
+
+式~\eqref{eq:dirichlet-mean} 至~\eqref{eq:dirichlet-spaced} 的常数与系数无关，这一点在后文十分重要。我们将对小素数多项式取一个不断增大的幂次，并用阶乘估计单独控制其系数范数。仅有固定阶的约数函数矩估计不能直接用于这一增长的阶数。
+
+\subsection{素数多项式与对数相位}
+\begin{lemma}[长素数多项式]\label{lem:long-prime} 固定 $0<\tau<\eta<1$ 和 $C,A>0$。存在 $B_0=B_0(\tau,\eta,C,A)$，使在下列范围
+\[
+ \frac{x^\tau}{2}\le N\le x^\eta,\qquad
+ q\le L^C,\qquad L^{B_0}\le |t|\le x^2,
+\]
+内，对每个模 $q$ 的狄利克雷特征 $\chi$ 和任一区间 $I\subset[N,2N]$ 均一致地有
+\begin{equation}\label{eq:long-prime}
+ \left|\sum_{p\in I}\chi(p)p^{-1+it}\right|
+       \ll_{\tau,\eta,C,A}L^{-A}.
+\end{equation}
+\end{lemma}
+
+完整证明见附录~\SourceRef{lp:section} 的引理~\SourceRef{lp:prime-polynomial}，其中参数范围恰与上列范围相同。在二进区间上作分部求和，可将式~\eqref{eq:long-prime} 中的倒数权改为除以尺度 $N$ 的归一化。
+
+\begin{lemma}[等差数列上的对数相位]\label{lem:log-phase} 固定 $C>0$。存在绝对常数 $C_3>0$，使得当 $x$ 相对于 $C$ 充分大时，下述估计一致成立。设
+\[
+ \exp\!\left(\frac{L}{(\log L)^2}\right)\le N\le2x^5,
+ \quad q\le L^C,
+ \quad
+ \exp\!\left(\frac{L}{2(\log L)^2}\right)\le |t|\le4x^3.
+\]
+则对每个剩余类 $a\pmod q$ 和每个区间 $I\subset[N,2N]$，有
+\begin{equation}\label{eq:log-phase}
+ \left|\sum_{\substack{n\in I\\n\equiv a\pmod q}}n^{it}\right|
+ \ll \frac Nq\exp\!\left(-\frac{L}{(\log L)^{C_3}}\right).
+\end{equation}
+\end{lemma}
+
+证明见附录~\SourceRef{lp:section} 的引理~\SourceRef{lp:log-phase}。此估计对任意剩余类成立，包括不可逆的剩余类。在较低频率处，我们使用等差数列上的初等和式与积分比较。若 $N\ge x^\delta$、$q\le L^C$ 且 $1\le|t|\le\exp(L/(\log L)^2)$，则
+\begin{equation}\label{eq:moderate-phase}
+ \frac qN\left|\sum_{\substack{n\in I\\n\equiv a\pmod q}}n^{it}\right|
+ \ll \frac1{|t|}+x^{-c_\delta},
+\end{equation}
+这里必要时可减小 $c_\delta>0$。事实上，积分为 $O(N/(q|t|))$，端点和总变差带来的误差为 $O(1+|t|)$。若再乘以一个在对数坐标下有固定导数代价的光滑因子，分部求和后仍有同类估计，只须在隐含的对数幂中计入这些代价。
+
+\subsection{粗糙整数的初等计数}
+\begin{lemma}[长区间中的粗糙整数]\label{lem:rough-counts} 固定 $\delta>0$、$C>0$、$0<a<1$ 和 $A>0$。设 $x^\delta\le H\le x^C$，且 $I\subset[H,2H]$ 为区间，则
+\begin{equation}\label{eq:rough-count}
+ \#\{n\in I:P^-(n)>W\}=V(W)|I|+O(HL^{-A}).
+\end{equation}
+若 $d\le\exp(L^a)$ 且 $d$ 的每个素因子都大于 $W$，那么对于每个剩余类 $b\pmod d$，有
+\begin{equation}\label{eq:rough-off-sieve-progression}
+ \#\{n\in I:n\equiv b\pmod d,\ P^-(n)>W\}
+ =\frac{V(W)|I|}{d}+O\!\left(\frac Hd L^{-A}\right).
+\end{equation}
+对每个模 $q\le L^C$ 的特征 $\chi$，又有
+\begin{equation}\label{eq:rough-character}
+ \sum_{\substack{n\in I\\P^-(n)>W}}\chi(n)
+ =\1_{\chi\text{ 为主特征}}V(W)|I|+O(HL^{-A}).
+\end{equation}
+以上估计对所给范围内的区间和剩余类一致成立。\end{lemma}
+
+\begin{proof} 对事件 $p\mid n$（$p\le W$）使用 Bonferroni 不等式，在相邻的一偶一奇两个深度 $h$ 和 $h+1$ 截断，其中 $h\asymp C_A\log L$。截断式中出现的约数至多为
+\[
+ W^{h+1}=\exp\bigl(O_A(L^{0.24}\log L)\bigr)=x^{o(1)}.
+\]
+约数项的个数以及所有整数系数的绝对值之和也都是 $x^{o(1)}$。在每个剩余类中，用区间长度除以模数估算项数，每项的误差至多为一。记 $S_W=\sum_{p\le W}1/p=O(\log L)$，则模型的上、下界之差至多为
+\[
+ \frac{S_W^{h+1}}{(h+1)!},
+\]
+只要固定常数 $C_A$ 取得充分大，就能使此量小于 $L^{-1}$ 的任意预先指定的正次幂。未截断的模型乘积为 $V(W)$。
+
+对于式~\eqref{eq:rough-off-sieve-progression}，每个筛约数均与 $d$ 互素。由中国剩余定理，筛约数 $e$ 对应的主项为 $|I|/(de)$。上述截断后被舍去的高次项的估计须乘以 $H/d$。端点误差之和仍为 $x^{o(1)}$；由于 $d=x^{o(1)}$ 且 $H\ge x^\delta$，这一误差小于 $(H/d)L^{-A}$。这就证明了两个计数公式。
+
+对于式~\eqref{eq:rough-character}，先在模 $q$ 的一个固定可逆剩余类中计数。整除 $q$ 的素数自动排除，故这一剩余类贡献的模型密度为
+\[
+ \frac1q\prod_{\substack{p\le W\\p\nmid q}}
+        \left(1-\frac1p\right)=\frac{V(W)}{\varphi(q)}.
+\]
+当 $q\le L^C$ 时，端点误差和 Bonferroni 截断误差均可一致地达到任意预先指定的对数幂精度。先选好精度以吸收剩余类个数带来的损失，再在可逆剩余类上以特征值为权求和。由特征的正交性即得结论。\end{proof}
+
+\subsection{非负加权对象的筛法}
+\begin{lemma}[分块筛]\label{lem:block-sieve} 考虑有限多个具有非负权重的对象，并在若干指定的素数 $p\le z$ 处各给定一个坏条件。对于无平方因子的整数 $d$，假设同时满足其所有素因子对应的坏条件的对象的总权重为
+\[
+ Xg(d)+r(d),
+\]
+其中也包括 $d=1$ 的情形。设 $X\ge0$，函数 $g$ 是积性函数，且有固定常数 $\eta_0>0,C_0$ 满足
+\[
+ 0\le g(p)\le1-\eta_0,
+ \qquad \sum_{w<p\le w^2}g(p)\le C_0\quad(w>1).
+\]
+则对每个充分大的偶数 $h$，避开所有指定坏条件的对象的总权重为
+\begin{equation}\label{eq:block-sieve}
+ X\prod_{p\le z}(1-g(p))\bigl(1+O(e^{-h})\bigr)
+ +O\!\left(\sum_{\substack{d\le z^{4h+2}\\d\text{ 无平方因子}}}
+          |r(d)|\right).
+\end{equation}
+各乘积与和式仅涉及指定的素数。隐含常数仅依赖于密度界，对 $h$ 一致。当 $h=2$ 时，仍有一个上界，由主项的固定常数倍与相同的余项和组成。\end{lemma}
+
+这就是 S 的分块筛\cite[引理 2.9]{SmoothShifted}。它的上、下界多项式的系数绝对值均至多为一，支撑在无平方因子的 $d\le z^{4h+2}$ 上，且上界多项式非负。对于本文的具体权重，我们将给出所需的全部余项估计。该筛法本身并不保证单凭同余信息即可检出素数。

@@ -21,4 +21,4 @@ OpenAI math 全文中文翻译工程接续说明（2026-12-02）
 2026-11-19恢复基线、逐篇清单、历史审校范围和构建证据的完整说明见 historical/20261119/README_接续说明.txt；其中计数和下一篇均截至当日。
 
 第 022 篇的 16 个英文原文件已与固定目录逐个比对，见 math_translation/original/0022。
-第 022 篇已译摘要、引言开头、折棒构造及定理 1.1。接续位置：build/sections/01-introduction.tex 第 43 行，定理 1.1 后关于 Ford、Konyagin 和 Luca 猜想的段落。
+第 022 篇已译摘要、第 1–2 节全文、图 1 及已引 22 条文献的题名。接续位置：build/sections/03-determinant.tex 第 1 行，第 3 节开头。
