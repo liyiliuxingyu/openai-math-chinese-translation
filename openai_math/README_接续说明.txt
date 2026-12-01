@@ -3,7 +3,7 @@ OpenAI math 全文中文翻译工程接续说明（2026-11-25）
 固定上游为 https://github.com/openai/math，提交 4eaee87548250b2682affda7d05d947c05554bae。目录收录 721 篇现行稿件，分属 373 个成果族。
 
 已完成第 001–019 篇，剩余 702 篇。第019篇译本 11 页，最新合订本 1129 页。
-第020篇 Fontaine–Mazur modularity at the prime 2 的 12 个原文件已核对固定提交。译稿已开始。已译摘要、第1–3节至第3.6节末，包括图1和表1。请从第4节开头（build/sections/completed_forms.tex）继续。
+第020篇 Fontaine–Mazur modularity at the prime 2 的 12 个原文件已核对固定提交。译稿已开始。已译摘要及第1–4节，至第4.4节末，包括图1和表1。下一处为第5节（build/sections/patching.tex）。
 第020篇节选 PDF 为 output/020_素数2处的Fontaine–Mazur模性_节选.pdf，其审校范围与核验结果见 math_translation/qa/0020/partial_validation.json。
 
 从本文件所在目录运行

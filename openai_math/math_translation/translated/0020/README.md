@@ -4,7 +4,7 @@
 
 ## 已译范围与续译起点
 
-`main.tex` 包含摘要，并依次载入 `sections/introduction.tex`、`sections/preliminaries.tex` 和 `sections/deformation.tex`。第 3 节的末尾为第 3.6 小节。本节选保留原文的定理、公式、图表与引文编号，图 1 的绘图代码可以编辑。下一处从原文 `build/sections/completed_forms.tex` 开头，即第 4 节 *Completed forms and their local parameters* 接续。第 4–8 节尚未翻译。
+本节选包括摘要和第 1–4 节，保留原文的定理、公式、图表与引文编号。图 1 的绘图代码可编辑。第 4 节译至第 4.4 节“辅助级与可解基变换”末尾。第 5–8 节待译，下一处为第 5 节 *Propagation from a characteristic-two curve*（`build/sections/patching.tex`）。
 
 ## 编译与引用
 
