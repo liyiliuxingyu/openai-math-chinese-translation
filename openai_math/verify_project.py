@@ -374,6 +374,22 @@ def check_state(root: Path, state):
         if isinstance(info, dict) and info.get(path_key) and info.get("sha256"):
             hash_bindings.append((info[path_key], info["sha256"]))
     draft = state.get("next_item") or {}
+    source_files = {item["path"]: item.get("sha256")
+                    for item in draft.get("source_files", [])
+                    if isinstance(item, dict) and isinstance(item.get("path"), str)}
+    for field in ("source_entrypoint", "source_pdf"):
+        name = draft.get(field)
+        if not name:
+            continue
+        try:
+            if not safe_path(root, name).is_file():
+                errors.append({"code": "missing_next_source_file", "field": field, "path": name})
+            elif source_files and name not in source_files:
+                errors.append({"code": "next_source_file_not_in_inventory", "field": field, "path": name})
+            elif source_files.get(name):
+                hash_bindings.append((name, source_files[name]))
+        except (ProjectError, OSError) as exc:
+            errors.append({"code": "invalid_next_source_file", "field": field, "detail": str(exc)})
     if draft.get("draft_pdf"):
         try:
             draft_path = safe_path(root, draft["draft_pdf"])
