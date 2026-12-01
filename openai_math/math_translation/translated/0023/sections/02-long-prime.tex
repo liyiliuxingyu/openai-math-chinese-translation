@@ -1,0 +1,372 @@
+\section{长素数多项式}\label{lp:section}
+相关估计的论证要求素数多项式在高达 $x^2$ 的频率上仍有抵消。本节给出所需估计的证明，并说明初等均值论证中的界如何依赖于随参数增长的次数。在本节中，始终记 $L=\log x$ 和 $T=\log L$。
+
+\begin{lemma}[长素数多项式]\label{lp:prime-polynomial}
+固定 $0<\tau<\eta<1$、$C>0$ 和 $A>0$。存在常数 $B_0=B_0(\tau,\eta,C,A)$，使得在下述参数范围内
+\[
+ \frac{x^\tau}{2}\le N\le x^\eta,\qquad
+ q\le L^C,\qquad L^{B_0}\le |t|\le x^2,
+\]
+对模 $q$ 的每个狄利克雷特征 $\chi$ 和每个区间 $I\subset[N,2N]$，一致地有
+\begin{equation}\label{lp:prime-estimate}
+ \left|\sum_{p\in I}\chi(p)p^{-1+it}\right|
+ \ll_{\tau,\eta,C,A} L^{-A}.
+\end{equation}
+\end{lemma}
+
+证明从定量幂和估计出发，先推出对数相位产生的抵消，继而得到高处的无零带，最后通过 Mellin 反演得到素数上的估计。首先建立一个对次数具有足够一致性的幂和估计。对整数 $k\ge2$、$s\ge1$ 及 $M\ge1$，以 $J_{s,k}(M)$ 表示下列方程组的解数：
+\[
+ \sum_{i=1}^s u_i^j=\sum_{i=1}^s v_i^j
+ \quad(1\le j\le k),\qquad 1\le u_i,v_i\le M.
+\]
+记 $K=k(k+1)/2$ 及
+\[
+ f(\boldsymbol\alpha)=\sum_{n=1}^M
+       \e\!\left(\sum_{j=1}^k\alpha_j n^j\right),
+\]
+由正交性有 $J_{s,k}(M)=\int_{[0,1]^k}|f(\boldsymbol\alpha)|^{2s}
+\,d\boldsymbol\alpha$。
+
+我们使用 Linnik 的 $p$ 进形式的经典 Vinogradov 均值方法，相关阐述见 Wooley~\cite[第 2 节，第 1583--1585 页]{Wooley2012}。下面直接导出所需的关于次数一致的定量估计，无须调用该文中现代的高效同余法定理。
+
+\begin{lemma}[定量幂和界]\label{lp:mean-value}
+存在绝对常数 $C_1,C_2>0$，使对每个整数 $k\ge2$，均有一个满足 $k\le s\le C_1k^4$ 的整数 $s$ 使
+\begin{equation}\label{lp:mean-value-bound}
+ J_{s,k}(M)\le \exp(C_1k^{C_2})M^{2s-K+1/100}
+ \qquad(M\ge1).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+我们迭代使用如下估计：
+\begin{equation}\label{lp:inductive-bound}
+ J_{s,k}(M)\le C_s M^{E_s},\qquad
+ E_s=2s-K+\epsilon_s,
+\end{equation}
+初始参数为 $s=k$、$C_k=1$ 和 $\epsilon_k=K$。每次迭代将 $s$ 换为 $s+k$，将 $\epsilon_s$ 换为 $(1-1/k)\epsilon_s$。
+
+取充分大的绝对常数 $A_1$。若 $M^{1/k}<A_1k^6$，则 $\log M\ll k\log(2k)$，对任何拟证的、指数为 $2u-K+\epsilon$ 且 $\epsilon\ge0$ 的估计，使用平凡界 $J_{u,k}(M)\le M^{2u}$ 所损失的因子至多为
+\begin{equation}\label{lp:small-M-cost}
+ M^K\le\exp\bigl(O(k^3\log(2k))\bigr)
+\end{equation}
+因此只需处理 $M^{1/k}\ge A_1k^6$。增大 $A_1$ 后，命题~\ref{pre:primes} 的素数定理保证可在 $[M^{1/k},2M^{1/k}]$ 中固定选出 $2k^3+5$ 个素数 $r$，且都大于 $k$。
+
+在阶数为 $s+k$ 的计数中，若元组内不同坐标值少于 $k$ 个，则称之为退化元组。退化元组至多有 $k^{s+k}M^{k-1}$ 个。若 $G$ 为对它们求得的指数和，则退化元组出现在方程组一侧的贡献至多为
+\[
+ \int_{[0,1]^k}|G|\,|f|^{s+k}
+ \le k^{s+k}M^{k-1}J_{s+k,k}(M)^{1/2}.
+\]
+因此，至少一侧出现退化元组的贡献至多为此界的两倍。
+
+对于非退化解，在每一侧选出 $k$ 个互异坐标并将其移至最前面的 $k$ 个位置，计数代价至多为 $(s+k)^{2k}$。两侧的 Vandermonde 乘积相乘，所得为绝对值不超过 $M^{k(k-1)}$ 的非零整数。整除该整数且至少为 $M^{1/k}$ 的素数少于 $k^2(k-1)+1$ 个。因此，固定列表中至少有一个素数 $r$，使每一侧前 $k$ 个坐标模 $r$ 两两不同。
+
+对这样的素数，令
+\[
+ F_r(\boldsymbol\alpha)=
+ \sum_{\substack{1\le z_1,\ldots,z_k\le M\\
+                  z_i\not\equiv z_j\pmod r\ (i\ne j)}}
+ \e\!\left(\sum_{j=1}^k\alpha_j\sum_{i=1}^kz_i^j\right).
+\]
+相关解数至多为
+\[
+ (s+k)^{2k}\sum_r\int_{[0,1]^k}|F_r|^2|f|^{2s}.
+\]
+被积函数均非负。写作 $f=\sum_{a\bmod r}f_a$，其中 $f_a$ 的求和限制于 $n\equiv a\pmod r$。由 Hölder 不等式有
+\[
+ |f|^{2s}\le r^{2s-1}\sum_{a\bmod r}|f_a|^{2s}.
+\]
+
+固定 $a$。在 $\int|F_r|^2|f_a|^{2s}$ 所计数的方程组中，将所有变量平移 $-a$。由二项式公式，平移保持前 $k$ 个幂和方程。每侧其余 $s$ 个变量均为 $r$ 的倍数，因此两侧排在前面的坐标列表 $\boldsymbol z,\boldsymbol z'$ 满足
+\begin{equation}\label{lp:power-congruences}
+ \sum_{i=1}^kz_i^j\equiv\sum_{i=1}^k(z_i')^j\pmod{r^j}
+ \qquad(1\le j\le k).
+\end{equation}
+第一个列表至多有 $M^k$ 种选法。给定第一个列表后，第二个列表至多有 $k!r^{K-k}$ 种选法。事实上，将模 $r^j$ 给定的第 $j$ 个幂和提升到模 $r^k$ 的剩余类，所有幂和的提升合计有
+$\prod_{j=1}^k r^{k-j}=r^{K-k}$
+种选择。对模 $r^k$ 的每个完整幂和向量，因为 $r>k$，Newton 恒等式确定模 $r$ 的根的多重集。根的排列至多有 $k!$ 种。幂和的 Jacobi 行列式除符号外等于
+\[
+ k!\prod_{i<j}(z_j'-z_i'),
+\]
+因而模 $r$ 可逆。于是每个排列从模 $r$ 到模 $r^k$ 都可唯一提升，因为每一步的下一位数字均由模 $r$ 的相应线性方程组唯一确定。最后，由于 $M\le r^k$，含有 $M$ 个连续整数的区间中，每个模 $r^k$ 的剩余类至多有一个代表元。
+
+固定两侧排在前面的列表后，将其余变量除以 $r$。它们落在同一个至多含 $\lceil M/r\rceil$ 个整数的区间内，且两侧的幂和之差已给定。将该区间平移至从一开始的区间，只会改变这些预定的差。于是解数为在这一较短长度上构造的非负函数 $|f|^{2s}$ 的某个傅里叶系数，从而至多为 $J_{s,k}(\lceil M/r\rceil)$。再对 $a$ 求和，计入最后一个因子 $r$，便有
+\begin{equation}\label{lp:recurrence-count}
+ \begin{split}
+ J_{s+k,k}(M)
+ &\le 2k^{s+k}M^{k-1}J_{s+k,k}(M)^{1/2}\\
+ &\quad +(s+k)^{2k}(2k^3+5)k!
+       \max_r r^{2s+K-k}M^kJ_{s,k}(\lceil M/r\rceil).
+ \end{split}
+\end{equation}
+
+代入式~\eqref{lp:inductive-bound}。由于 $E_s\ge0$，取整所损失的因子至多为 $2^{E_s}$，且 $r$ 的指数变为
+\[
+ 2s+K-k-E_s=k^2-\epsilon_s\ge0.
+\]
+因此，用上界 $2M^{1/k}$ 代替 $r$ 后，对应的指数为
+\[
+ k+E_s+\frac{k^2-\epsilon_s}{k}
+ =2(s+k)-K+(1-1/k)\epsilon_s.
+\]
+由 $J\le a\sqrt J+b$ 可得 $J\le2a^2+2b$。来自 $a^2$ 的指数 $2k-2$ 也在容许范围内，因为目标指数初始为 $2k$，且每次增加 $2k-\epsilon_s/k\ge2k-K/k>0$。这就证明了所述迭代。将式~\eqref{lp:small-M-cost} 也计入后，迭代所需的常数可以选为满足
+\[
+ \log C_{s+k}\le \log(1+C_s)
+ +O\!\left((s+k)\log(2k)+k\log(s+k)+k^3\log(2k)\right),
+\]
+
+经过 $O(k\log(2k))$ 次迭代，得到 $\epsilon_s=K(1-1/k)^{(s-k)/k}\le1/100$。此时 $s=O(k^2\log(2k))\le C_1k^4$，将上述各步损失相加得到 $\log C_s\le C_1k^{C_2}$，其中的常数均为绝对常数。将指数中的 $\epsilon_s$ 增至 $1/100$，便得到引理。
+\end{proof}
+
+\begin{lemma}[等差数列上的对数相位]\label{lp:log-phase}
+固定 $C>0$。存在绝对常数 $C_3>0$，使得当 $x$ 关于 $C$ 充分大时，以下结论在下列范围中一致成立：
+\[
+ \exp(L/T^2)\le N'\le2x^5,\qquad q\le L^C,\qquad
+ \exp(L/(2T^2))\le |v|\le4x^3.
+\]
+对每个剩余类 $a\pmod q$ 及每个区间 $I\subset[N',2N']$，有
+\begin{equation}\label{lp:progression-estimate}
+ \left|\sum_{\substack{n\in I\\n\equiv a\pmod q}}n^{iv}\right|
+ \ll \frac{N'}q\exp(-L/T^{C_3}).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+令 $H=N'/q$ 和 $y=\log|v|/\log H$，则
+\begin{equation}\label{lp:phase-scales}
+ \log H\ge L/T^2-CT\gg L/T^2,\qquad y\ll T^2.
+\end{equation}
+写作 $n=q(b+a/q)$，其中 $0\le a<q$。除去一个模为一的因子，原和便化为 $\sum_{b\in\mathcal I}(b+a/q)^{iv}$，其中 $\mathcal I$ 是整数区间，且 $H\le b+a/q\le2H$。
+
+若 $y<4/5$，则 $v\log(b+a/q)/(2\pi)$ 的导数单调，其绝对值与 $|v|/H$ 同阶，且小于 $1/2$。于是命题~\ref{pre:derivatives} 的单调一阶导数估计给出该和的上界 $O(H/|v|)$。由 $|v|$ 的下界可知，这比式~\eqref{lp:progression-estimate} 所需的上界还小。
+
+现在设 $y\ge4/5$，令
+\[
+ M=\lfloor H^{3/4}\rfloor,\qquad k=\lceil4y+8\rceil.
+\]
+将原和向前平移 $1\le h\le M$ 并取平均，所引起的变化为 $O(M)$，因为平移只会在区间两端改变 $O(h)$ 个求和项。对 $b\in\mathcal I$，Taylor 展开给出
+\[
+ \frac{v}{2\pi}\log(b+h+a/q)
+ =\frac{v}{2\pi}\log(b+a/q)
+       +\sum_{j=1}^k\alpha_j(b)h^j+O(H^{-2}),
+ \qquad
+ \alpha_j(b)=\frac{(-1)^{j-1}v}{2\pi j(b+a/q)^j}.
+\]
+事实上，即使 $k$ 增长，余项仍一致为 $O(|v|(M/H)^{k+1})=O(H^{y-(k+1)/4})=O(H^{-9/4})$。于是，定义
+\[
+ S(\boldsymbol\alpha)=\sum_{h=1}^M
+                 \e\!\left(\sum_{j=1}^k\alpha_jh^j\right),
+\]
+则原和的绝对值至多为
+\begin{equation}\label{lp:shifted-phase}
+ \frac1M\sum_{b\in\mathcal I}|S(\boldsymbol\alpha(b))|
+       +O(M+H^{-1}).
+\end{equation}
+
+将系数环面 $[0,1)^k$ 分割为第 $j$ 个坐标方向边长为 $M^{-j}$ 的盒子。每个盒子包含的向量 $\boldsymbol\alpha(b)\pmod1$ 至多有
+\begin{equation}\label{lp:occupancy}
+ \exp(O(k))H^{4/5}
+\end{equation}
+个。只需考察指标 $j=\lceil y+3/20\rceil$ 的坐标，该指标介于 $1$ 和 $k$ 之间。在取模一之前，这个坐标的大小为 $O(H^{-3/20})$，且为单调函数，其导数的绝对值至少为
+\[
+ \frac{|v|}{2\pi(2H)^{j+1}}
+       \ge\exp(-O(k))H^{y-j-1}.
+\]
+环面上长为 $M^{-j}$ 的一个坐标区间，在 $b$ 轴上的原像至多由两个区间组成，总长至多为 $\exp(O(k))H^{1+j/4-y}$。这里对 $M$ 取整所损失的因子为 $\exp(O(k))$，且
+\[
+ y-\frac j4\ge\frac{3y}4-\frac{23}{80}
+       \ge\frac5{16}>\frac15.
+\]
+计算这些区间中的整数点数即得式~\eqref{lp:occupancy}。
+
+取引理~\ref{lp:mean-value} 给出的 $s$。还需用到关于各盒子 $Q$ 上确界的下述估计：
+\begin{equation}\label{lp:box-supremum}
+ \sum_Q\sup_{\boldsymbol\alpha\in Q}|S(\boldsymbol\alpha)|^{2s}
+ \le\exp(O(sk+k))M^KJ_{s,k}(M).
+\end{equation}
+为证此式，将每个盒子伸缩为 $[0,1]^k$。反复使用一维微积分基本定理，可知对该立方体上的任一光滑函数 $F$，有
+\[
+ \sup|F|\le\sum_{\boldsymbol\epsilon\in\{0,1\}^k}
+       \int_{[0,1]^k}|\partial^{\boldsymbol\epsilon}F|.
+\]
+由 Hölder 不等式，右端的 $2s$ 次幂至多为 $2^{k(2s-1)}$ 乘以相应的 $2s$ 次矩之和。对于伸缩后的 $S$，每个上述混合偏导数的系数绝对值至多为 $(2\pi)^k$，因为对第 $j$ 个坐标求导时会引入因子 $2\pi i h^j/M^j$。对各盒子求和时，变量代换贡献 $M^K$。再由正交性，各混合偏导数在整个环面上的矩至多为 $(2\pi)^{2sk}J_{s,k}(M)$。这便证明了式~\eqref{lp:box-supremum}，且即使次数增长，各常数仍得到控制。
+
+对式~\eqref{lp:shifted-phase} 中的和应用 Hölder 不等式，并使用式~\eqref{lp:occupancy}、\eqref{lp:box-supremum} 和~\eqref{lp:mean-value-bound}。由 $|\mathcal I|\ll H$ 得
+\begin{equation}\label{lp:phase-final-bound}
+ \frac1M\sum_{b\in\mathcal I}|S(\boldsymbol\alpha(b))|
+ \ll H\left(\exp(O(k^{C_4}))H^{-1/5}M^{1/100}\right)^{1/(2s)}
+\end{equation}
+其中 $C_4$ 为绝对常数。现在 $k\ll T^2$、$s\ll T^8$，而
+\[
+ -\frac15\log H+\frac1{100}\log M
+       \le-\frac{77}{400}\log H.
+\]
+$T$ 的每个固定幂均为 $o(L/T^2)$，所以当 $x$ 充分大时，对某个绝对常数 $c_1>0$，式~\eqref{lp:phase-final-bound} 的右端至多为 $H\exp(-c_1L/T^{10})$。式~\eqref{lp:shifted-phase} 中的各误差更小。将固定指数 $C_3>10$ 选得更大即可吸收 $c_1$，引理得证。
+\end{proof}
+
+我们用 $D(s,\chi)$ 表示狄利克雷 $L$-函数，以区别于 $L=\log x$。这里的特征不必是本原的。由周期性有 $\sum_{n\le u}\chi(n)=c_\chi u+O(q)$，其中 $c_\chi=q^{-1}\sum_{a\bmod q}\chi(a)$。通过分部求和，$D(s,\chi)$ 可亚纯延拓至 $\operatorname{Re}s>0$，唯一可能出现的是 $s=1$ 处的一阶极点；当 $\sigma=\operatorname{Re}s$ 在 $(0,\infty)$ 的某个固定紧子区间内时，有
+\begin{equation}\label{lp:L-tail}
+ D(s,\chi)=\sum_{n\le Y}\frac{\chi(n)}{n^s}
+       +\frac{c_\chi Y^{1-s}}{s-1}
+       +O\bigl(q(1+|s|)Y^{-\sigma}\bigr).
+\end{equation}
+
+\begin{lemma}[直线 $\operatorname{Re}s=1$ 附近的上界]\label{lp:L-upper}
+固定 $C>0$ 并置 $r_*=T^4/L$。对 $q\le L^C$ 一致地有
+\begin{equation}\label{lp:L-upper-bound}
+ \log|D(\sigma+iv,\chi)|\ll_C T^2
+ \quad\left(|\sigma-1|\le10r_*,\quad
+                   \frac12\le|v|\le3x^3\right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+先设 $|v|\le\exp(L/(2T^2))$，在式~\eqref{lp:L-tail} 中取 $Y=\exp(2L/T^2)$。取绝对值求和得到
+\[
+ \sum_{n\le Y}n^{-\sigma}
+ \ll(1+\log Y)\max(1,Y^{1-\sigma})\le\exp(O(T^2)).
+\]
+由于 $|s-1|\ge1/2$，极点项也满足相同的上界。误差至多为
+\[
+ \exp\left(-\frac{3L}{2T^2}+O(T^2+CT)\right),
+\]
+因而可以忽略。
+
+对 $\exp(L/(2T^2))<|v|\le3x^3$，取 $Y=x^5$。满足 $n\le\exp(L/T^2)$ 的项的绝对值之和仍为 $\exp(O(T^2))$。对该阈值以上的每个二进区间，将相位取为 $-v$ 的式~\eqref{lp:progression-estimate} 乘上相应的特征系数，对模 $q$ 的剩余类求和。其中的因子 $q$ 和 $1/q$ 相消。以 $n^{-\sigma}$ 为权作分部求和，得到该二进区间上贡献的上界
+\[
+ \exp(-L/T^{C_3})\exp(O(T^4)).
+\]
+共有 $O(L)$ 个二进区间，最后一个不完整区间也满足同一上界。由于 $L/T^{C_3}$ 超过 $T$ 的任意固定次幂，这些区间的总贡献可以忽略。最后，式~\eqref{lp:L-tail} 的极点项与余项分别有上界
+\[
+ \exp\left(-\frac{L}{2T^2}+O(T^4)\right),\qquad
+ \exp\bigl(-2L+O(T^4+CT)\bigr).
+\]
+这便证明了式~\eqref{lp:L-upper-bound}。
+\end{proof}
+
+\begin{lemma}[局部对数导数]\label{lp:local-log-derivative}
+固定 $C>0$，设 $q\le L^C$，置 $s_0=1+r_*+iv$，其中 $1\le|v|\le\tfrac52x^3$。存在满足 $4r_*\le R\le5r_*$ 的半径 $R$，使相应圆盘的边界不经过零点，且在零点以外有
+\begin{equation}\label{lp:local-log-derivative-formula}
+ \frac{D'}{D}(s,\chi)
+ =\sum_{|\rho-s_0|<R}\frac1{s-\rho}
+       +O_C(T^2/r_*)\qquad(|s-s_0|\le2r_*),
+\end{equation}
+求和按重数计算零点，共有 $O_C(T^2)$ 项。
+\end{lemma}
+
+\begin{proof}
+当 $x$ 充分大时，圆盘 $|s-s_0|\le8r_*$ 避开了 $s=1$ 处可能出现的极点，并且位于引理~\ref{lp:L-upper} 的适用区域内。在圆心处，欧拉乘积给出
+\[
+ |D(s_0,\chi)|\ge\prod_p(1+p^{-1-r_*})^{-1}
+       =\frac{\zeta(2+2r_*)}{\zeta(1+r_*)}\gg r_*.
+\]
+故 $\log|D(s_0,\chi)|\ge-O(T)$。对半径 $8r_*$ 应用 Jensen 公式，并使用上界 $O_C(T^2)$，可知半径 $5r_*$ 的圆盘内含有 $O_C(T^2)$ 个零点。选择 $R\in[4r_*,5r_*]$，使其边界不含零点。
+
+使用以圆心为原点的坐标 $z=s-s_0$，并对 $|z|<R$ 内的每个零点写作 $a=\rho-s_0$。将 $D(s_0+z,\chi)$ 除以圆盘 Blaschke 因子
+\[
+ B_a(z)=\frac{R(z-a)}{R^2-\overline a z},
+\]
+之积，每个因子按零点重数重复计算。所得商 $G$ 在闭圆盘上全纯且无零点，边界上的模与 $D$ 相同。由最大模原理，对某个 $M_0=O_C(T^2)$，在整个圆盘内均有 $\log|G|\le M_0$。由于 $|B_a(0)|<1$，可得 $\log|G(0)|\ge-O(T)$。
+
+令 $h$ 是 $G$ 的一个解析对数。正调和函数 $M_0-\operatorname{Re}h$ 在圆心处的值为 $O_C(T^2)$。由 Poisson 公式，或由其导数公式与同心圆盘上的 Harnack 不等式，得到
+\[
+ |h'(z)|\ll_C T^2/r_*\qquad(|z|\le2r_*).
+\]
+要恢复各 Blaschke 因子，使用
+\[
+ \frac{B_a'}{B_a}(z)=\frac1{z-a}
+       +\frac{\overline a}{R^2-\overline a z}.
+\]
+在 $|z|\le2r_*$ 上，第二项对 $|a|<R$ 一致为 $O(1/r_*)$。这样的项共有 $O_C(T^2)$ 个，正好给出式~\eqref{lp:local-log-derivative-formula}。
+\end{proof}
+
+\begin{lemma}[高处的无零带]\label{lp:zero-free}
+对每个固定的 $C>0$，存在 $c=c(C)>0$，使模数不超过 $L^C$ 的每个狄利克雷特征所对应的 L 函数在下列区域无零点：
+\begin{equation}\label{lp:zero-free-region}
+ \operatorname{Re}s\ge1-cT^2/L,\qquad
+                    1\le|\operatorname{Im}s|\le x^3.
+\end{equation}
+此外，
+\begin{equation}\label{lp:log-derivative-bound}
+ \left|\frac{D'}D(s,\chi)\right|\ll_C L
+ \quad\left(1-\frac{cT^2}{2L}\le\operatorname{Re}s\le1+\frac1L,
+       \quad2\le|\operatorname{Im}s|\le\frac{x^3}{2}\right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+当 $\sigma>1$ 时，由欧拉乘积及不等式 $3+4\cos\theta+\cos(2\theta)=2(1+\cos\theta)^2\ge0$ 得
+\begin{equation}\label{lp:trigonometric-positivity}
+ 0\le-3\frac{\zeta'}\zeta(\sigma)
+       -4\operatorname{Re}\frac{D'}D(\sigma+iv,\chi)
+       -\operatorname{Re}\frac{D'}D(\sigma+2iv,\chi^2).
+\end{equation}
+事实上，对绝对收敛的素数幂展开逐项应用上述不等式即可；整除模数的素数只贡献正的 zeta 函数项。此外，在 $1$ 附近有 $-\zeta'/\zeta(\sigma)=1/(\sigma-1)+O(1)$。
+
+假设 $\rho=\beta+iv$ 是式~\eqref{lp:zero-free-region} 所给区域中的一个零点，并置 $\sigma=1+20cT^2/L$。在高度 $v$ 和 $2v$ 分别使用引理~\ref{lp:local-log-derivative}。两个求值点分别位于相应的内圆盘，且由于 $T^2/L=o(r_*)$，零点 $\rho$ 出现在第一个零点和中。由绝对收敛的欧拉乘积，零点的实部均不大于 $1$。因此，各零点项对于对数导数实部的负值均给出非正贡献。保留 $\rho$ 对应的一项，利用 $0<\sigma-\beta\le21cT^2/L$，可将式~\eqref{lp:trigonometric-positivity} 的右端估为至多
+\[
+ \left(\frac{3}{20c}-\frac{4}{21c}+O_C(1)\right)\frac L{T^2}
+ =\left(-\frac{17}{420c}+O_C(1)\right)\frac L{T^2}.
+\]
+这里误差为 $O_C(T^2/r_*)=O_C(L/T^2)$。选取充分小的固定常数 $c>0$ 即得矛盾。
+
+对于式~\eqref{lp:log-derivative-bound} 区域内的 $s$，使用以 $1+r_*+i\operatorname{Im}s$ 为中心的局部公式。由于 $2\le|\operatorname{Im}s|\le x^3/2$ 且 $r_*=o(1)$，零点和中每个零点的虚部绝对值均介于 $1$ 与 $x^3$ 之间。由式~\eqref{lp:zero-free-region}，其与 $s$ 的水平距离至少为 $cT^2/(2L)$。所以这 $O_C(T^2)$ 个零点项与局部余项的总和为 $O_C(L)$，即得式~\eqref{lp:log-derivative-bound}。
+\end{proof}
+
+\begin{proof}[引理~\ref{lp:prime-polynomial} 的证明]
+我们先证明带 von Mangoldt 权的相应上界。令 $\delta=L^{-A-4}$。将 $I/N\subset[1,2]$ 的示性函数与一个宽度为 $\delta$ 的非负光滑核卷积以作光滑化，得到满足 $0\le g\le1$、支于 $[1/2,3]$ 的函数。它与原示性函数的差只支于距两端点 $O(\delta)$ 的范围内，且 $\|g^{(j)}\|_\infty\ll_j\delta^{-j}$。当 $I$ 短于 $\delta N$ 时，这一构造也适用。由于 $\Lambda(n)\le\log n$，用 $g(n/N)$ 代替区间示性函数所产生的误差对 $I$ 一致为
+\begin{equation}\label{lp:smoothing-error}
+ O\!\left((\delta N+1)\frac{\log(3N)}N\right)
+       =O(L^{-A-2}),
+\end{equation}
+
+定义 Mellin 变换为
+\[
+ \widehat g(z)=\int_0^\infty g(w)w^z\,\frac{dw}{w}.
+\]
+在每个实部落入固定有界区间的带状区域中，分部积分给出
+\begin{equation}\label{lp:mellin-decay}
+ |\widehat g(u+iv)|\ll_j
+       L^{(j+1)(A+5)}(1+|v|)^{-j}.
+\end{equation}
+直接按绝对值积分还可得 $|\widehat g(u+iv)|\ll1$。由 Mellin 反演及对数导数在 $\operatorname{Re}z=1/L$ 上的绝对收敛性，得到
+\begin{equation}\label{lp:mellin-inversion}
+ \sum_n\Lambda(n)\chi(n)n^{-1+it}g(n/N)
+ =\frac1{2\pi i}\int_{1/L-i\infty}^{1/L+i\infty}
+       \widehat g(z)N^z
+       \left(-\frac{D'}D(1-it+z,\chi)\right)dz.
+\end{equation}
+在整条直线上，绝对收敛性保证在任意高度 $u$ 均有
+\[
+ \left|\frac{D'}D(1+1/L+i u,\chi)\right|
+ \le\sum_n\frac{\Lambda(n)}{n^{1+1/L}}
+       =-\frac{\zeta'}\zeta(1+1/L)\ll L,
+\]
+
+固定 $C_5>A+6$ 并置 $H_0=L^{C_5}$，再选取充分大的固定分部积分阶数 $j$，使得利用式~\eqref{lp:mellin-decay} 估计式~\eqref{lp:mellin-inversion} 中满足 $|\operatorname{Im}z|>H_0$ 的两段尾部时，所得均为 $O(L^{-A-2})$。具体地说，由于 $N^{1/L}\ll1$，其上界为
+\[
+ O_j\!\left(L^{1+(j+1)(A+5)}H_0^{1-j}\right),
+\]
+固定 $B_0>C_5+2$。若 $L^{B_0}\le|t|\le x^2$，则当 $x$ 充分大时，矩形
+\[
+ -\frac{cT^2}{2L}\le\operatorname{Re}z\le\frac1L,
+       \qquad |\operatorname{Im}z|\le H_0
+\]
+中的每一点都满足
+\begin{equation}\label{lp:contour-heights}
+ 2\le|-t+\operatorname{Im}z|
+       \le x^2+H_0<\frac{x^3}{2}
+\end{equation}
+因此引理~\ref{lp:zero-free} 适用于整个矩形。该矩形内没有对数导数的零点或极点\footnote{译注：原文如此表述。所引引理排除了相应的狄利克雷 L 函数的零点，故其对数导数在矩形内无极点，已足以作下述移线。该引理并未排除对数导数本身取零值。}；特别地，主特征在 $z=it$ 处可能导致的极点在矩形以外。
+
+将截断后的积分路径平移至 $\operatorname{Re}z=-cT^2/(2L)$。由式~\eqref{lp:log-derivative-bound} 及~\eqref{lp:mellin-decay}，两个水平边的贡献为 $O(L^{-A-2})$；必要时可增大已固定的阶数 $j$。在新的竖直线段上，
+\[
+ |N^z|=\exp\left(-\frac{cT^2\log N}{2L}\right)
+       \ll\exp(-c\tau T^2/2).
+\]
+其余因子及线段长度总共至多贡献 $L$ 的一个固定幂。由于 $\exp(-c\tau T^2/2)$ 小于 $L^{-1}$ 的任意指定固定正次幂，平移后的积分为 $O(L^{-A-2})$。结合式~\eqref{lp:smoothing-error}，对所有子区间 $I\subset[N,2N]$ 一致地有
+\begin{equation}\label{lp:mangoldt-estimate}
+ \sum_{n\in I}\Lambda(n)\chi(n)n^{-1+it}\ll L^{-A-2}.
+\end{equation}
+
+指数至少为二的素数幂的贡献，其绝对值至多为 $O(N^{-1/2}(\log(3N))^2)$。事实上，满足 $N\le p^a\le2N$ 的底数和指数的组合至多有 $O(\sqrt N\log(3N))$ 种，每个求和项的大小为 $O(\log(3N)/N)$。在当前范围内，此界小于 $L^{-1}$ 的任意固定正次幂。从式~\eqref{lp:mangoldt-estimate} 中去掉这些素数幂，就得到了 $\sum_{p\in I}(\log p)\chi(p)p^{-1+it}$ 的同一一致上界。最后，以 $1/\log u$ 为权作分部求和。该函数在 $[N,2N]$ 上的值与总变差均为 $O_{\tau}(1/L)$，故可消去对数权，得到式~\eqref{lp:prime-estimate}。
+\end{proof}
