@@ -1,0 +1,527 @@
+% Modified: Chinese translation and typesetting, 2026-11-13.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see the accompanying LICENSE.
+\section{扩张空间的提取}
+\label{sec:extensions}
+
+令 $b=b_*$ 且 $R_b=k[t]/(t^b)$。我们使用\cref{def:admissible} 中的容许上同调。
+目标是从\cref{eq:reduced-hecke-congruence} 推导出一个长度至少为 $b$ 的容许 Greenberg 扩张空间。
+这将与\cref{prop:green-length} 矛盾。
+该构造使用一个由 $4\times4$ 矩阵表示的代数，分块大小始终为 $2,1,1$。
+
+\subsection{有限的极限矩阵代数}
+
+对每个 $i$，取\cref{prop:galois-package} 中遍历 $T_i$ 的所有特征零系统的 Galois 表示的乘积，
+记为 $\rho_i$。在有限多个因子中选择稳定的整格。
+令 $B_i=T_i[\rho_i]$。它是有限个整矩阵格之积的子模，因而在 $\cO$ 和 $T_i$ 上均为有限模。
+与\cref{subsec:binary-projections} 中一样，Chebotarev 逼近表明，每个群元素的迹及其特征多项式的所有系数都属于 $T_i$。
+
+我们需要对 $B_i$ 作为 $T_i$-模的生成元个数给出一个界，尽管它们在 $\cO$ 上的秩可能增长。
+基变换后，这些生成元在一个取值于 $M_4(R_b)$ 的代数映射下的像将具有共同分母。
+随后将群矩阵表示为这些生成元的线性组合，就会得到有界的有限阶段代表元；
+这一点将在\cref{lem:finite-value-admissibility} 中证明。
+
+\begin{lemma}[个数一致有界的模生成元]
+\label{lem:bounded-algebra-generators}
+存在一个与 $i$ 无关的整数 $N$，使得 $T_i$-模 $B_i$ 可由 Galois 元素之像的 $N$ 个单项式生成。
+\end{lemma}
+
+\begin{proof}
+剩余特征多项式由比较系统固定。
+在 $L$ 的一个固定有限扩张上，使这些剩余表示的半单化变为平凡后，
+每个因子中的剩余像都是幺幂的，而整个整表示的像是 pro-$p$ 的。
+所有因子在固定集合 $S$ 以及 $q_i$ 上方个数有界的素位之外均非分歧。
+此扩张上具有这种分歧的极大 pro-$p$ Galois 群，其拓扑生成元个数有界：
+最小个数等于 $H^1(-,\F_p)$ 的维数，而类域论正合列将此维数限定在
+来自 $S$、单位群和类群的固定贡献，加上每个新增素位的一项有界贡献之内。
+这就是通常的整体 Galois 有限性定理\citep[第 X 章]{NSW2008}。
+再添入该有限扩张的一组固定陪集代表元。
+由此得到，矩阵像可由个数一致有界的元素拓扑生成。
+
+这些元素的代数张成已经闭合，因为有限整矩阵格的任意 $\cO$-子模都是有限且闭合的。
+由特征方程及行列式为单位，逆元可表示为具有整系数的多项式。
+因此，同一个长度有界的元素列表将 $B_i$ 生成为代数。
+
+模去 $T_i$ 的极大理想。四阶矩阵代数满足八次标准多项式恒等式
+\citep{AmitsurLevitzki1950}，且此恒等式可传递到商中。
+Shirshov 高度定理给出了张成该商所需的幂因子个数的界，其中基本字的长度小于八；
+此界只依赖于该恒等式和生成元个数
+\citep[第~2 节，定理~1 及其证明]{Shirshov1957}。
+每个基本字在约化前都是群元素的像，并满足其在 $T_i$ 上的四次特征多项式。
+将其幂约简为指数至多为三的幂，便得到个数一致有界的一组单项式。
+这些单项式模 $T_i$ 的极大理想张成 $B_i$。
+由于 $B_i$ 在 $T_i$ 上有限，Nakayama 引理即证明了断言。
+\end{proof}
+
+选择\cref{sec:tame} 中使用的非主超滤子 $\mathcal U$，
+并构造代数超积 $A=\prod_{\mathcal U}T_i$。
+\cref{eq:reduced-hecke-congruence} 的常数项具有由紧性给出的 $p$ 进超极限，
+从而给出映射 $A\to\cO\subset k$；令 $\mathfrak q$ 为其核。
+对 $t$ 的每个系数取超极限，得到常数项为上述映射的映射 $A\to R_b$。
+$\mathfrak q$ 外每个元素在 $R_b$ 中的像都是单位，因此该映射延拓到 $A_{\mathfrak q}$。
+由于 $R_b$ 是 Hensel 环，该映射唯一延拓到 Hensel 化。令
+\begin{equation}
+ T=(A_{\mathfrak q})^h,\qquad
+ \lambda:T\longrightarrow R_b,\qquad
+ B=\left(\prod_{\mathcal U}B_i\right)\otimes_A T.
+ \label{eq:limiting-algebras}
+\end{equation}
+$T$ 的剩余域是 $k$：局部化前的像包含 $\cO$，而在核处局部化使每个非零常数都可逆。
+记 $\mathfrak m=\ker(T\to k)$。
+
+有一个有用的忠实矩阵实现。令
+\begin{equation}
+ C=\prod_{\mathcal U}\prod_{\pi\text{ 位于 }i}\overline{\Q}_p,
+ \qquad \mathcal R=C\otimes_A T.
+ \label{eq:ambient-ring}
+\end{equation}
+单射 $A\hookrightarrow C$ 及
+$\prod_{\mathcal U}B_i\hookrightarrow M_4(C)$
+在与通过平坦局部化和 Hensel 化所得的 $T$ 作张量积后仍为单射。
+因此 $T\hookrightarrow\mathcal R$ 和 $B\hookrightarrow M_4(\mathcal R)$ 都是忠实的。
+环 $C$ 绝对平坦。其剩余域是代数闭的超积，
+来自全体系统所成集合上延拓 $\mathcal U$ 的超滤子。
+到 $T$ 的基变换是局部化与 étale 操作的滤过组合。
+这些操作保持绝对平坦性和既约性，故 $\mathcal R$ 也绝对平坦且既约。
+对它在域上的检验可在这些代数闭超积中进行；有限 étale 选择在其中分裂。
+这一观察使我们能够在实际的特征零系统数组上检验有限个矩阵恒等式。
+
+令 $\Gamma$ 表示在 $Sq_i$ 之外非分歧的 Galois 群的超积，并配备指定的局部子群。
+\cref{lem:bounded-algebra-generators} 中个数有界的单项式在两次基变换后仍生成 $B$。
+这些单项式可以随 $i$ 改变，但其个数固定。
+它们是群元素之像的乘积，因此 $B$ 由 $\rho_*(\Gamma)$ 生成，且其迹取值于 $T$。
+在 $\lambda$ 下的极限迹为
+\begin{equation}
+  \tr(f\oplus x\oplus y),\qquad
+  f=V(-2)\psi^{\pm1},\quad x=\eps^{-1},\quad y=\eps^{-2}.
+ \label{eq:limiting-blocks}
+\end{equation}
+这里的符号取决于\cref{sec:conventions} 中互反映射的选择，
+而\cref{prop:green-length} 允许任一符号。
+事实上，在分裂的好素位处的多项式就是 theta 比较的多项式。
+因子 $\cC^m$ 在固定的挠分支上一致趋于一，
+且在每个有限阶段，Frobenius 逼近均可达到任意不断增长的精度。
+这就对所有元素序列证明了\cref{eq:limiting-blocks}。
+
+对应的对角表示通过 $B$ 分解。
+这里模 $\mathfrak m$ 约化后的系数域是特征为零的 $k$。
+其对角块绝对不可约且两两不同：
+由\cref{lem:auxiliary-fields} 中 $L$ 的选择，$V|_{G_L}$ 绝对不可约。
+它们的群像张成 $M_2(k)\times k\times k$，
+因而由 Nakayama 引理张成 $M_2(R_b)\times R_b\times R_b$。
+若一个关系在 $B$ 中为零，则它与每个群代数元素的乘积的迹都为零。
+迹恒等式\cref{eq:limiting-blocks} 及这个矩阵乘积代数上的完美迹配对表明，
+该关系在对角表示中的像也为零。
+
+\subsection{角与容许表示}
+
+我们详细说明这一初等矩阵代数构造，以明确有限性和系数环；
+可比较\citet[第~1.3--1.5 节]{BellaicheChenevier2009} 中的一般框架。
+选择 $B$ 的一个元素，使其在剩余对角表示上的作用具有四个指定的不同特征值。
+其特征多项式系数属于 $T$：Newton 恒等式通过迹表达这些系数，
+而整数 $1,2,3,4$ 在这个剩余域具有特征零的局部环中都是单位。
+Hensel 性使其特征多项式分裂为四个线性因子，其根的两两之差均为单位。
+相应的多项式投影算子是正交幂等元 $e_1,e_2,e_x,e_y$，其和为一。
+在每个环境域中，它们的秩均为一，因为分裂特征多项式具有四个单根。
+前两个位于 $f$ 块之上。
+
+提升该剩余 $2\times2$ 块中的两个非对角矩阵单位。
+它们在秩一角中的乘积为可逆标量；重新缩放后，
+便得到 $e_1$ 与 $e_2$ 之间互逆的矩阵单位。
+一个对角角恰为 $T e_j$：
+在忠实的秩一实现中，其每个元素均等于自身的迹乘以 $e_j$。
+利用矩阵单位来认同前两个位置，对 $u,v\in\{f,x,y\}$，
+令 $D_{uv}$ 为从 $v$ 到 $u$ 的单个矩阵元所对应的角。
+这些有限 $T$-模具有通常的复合乘积，且 $D_{uu}=T$。
+所有跨块对角回路在 $\lambda$ 下都映为零，
+因为对角表示将每个跨块矩阵元都映为零。特别地，
+\begin{equation}
+ \lambda(D_{uv}D_{vu})=0\quad(u\ne v).
+ \label{eq:crossing-cycles}
+\end{equation}
+
+最终得到的扩张模将是 $D_{fy}\otimes_{T,\lambda}R_b$。
+其上的一个泛函应保留以 $f$ 为子表示、$y$ 为商表示的扩张，
+并舍去其余跨块矩阵元。
+为了保持乘法，它还必须将从 $y$ 经 $x$ 到 $f$ 的被舍去路径映为零。
+我们先证明 $D_{xy}=D_{xf}D_{fy}$，
+从而这条路径包含一个跨块对角回路，并由\cref{eq:crossing-cycles} 映为零。
+然后我们将证明，$D_{fy}$ 在每个环境域中都非零，
+从而得到 Fitting 理想的消失，并由此推出长度下界。
+
+\begin{lemma}[有限取值的容许性]
+\label{lem:finite-value-admissibility}
+若 $\Phi:B\to M_4(R_b)$ 是标量映射为 $\lambda$ 的 $T$-线性代数同态，
+则 $\Phi\rho_*$ 具有容许矩阵系数。将 $R_b$ 换为 $k$ 时同样成立。
+在所有局部序列上成立的代数局部恒等式，
+均具有\cref{def:admissible} 中以一致递增精度成立的含义。
+\end{lemma}
+
+\begin{proof}
+设 $b_{ij}$，$1\leq j\leq N$，是\cref{lem:bounded-algebra-generators} 中的单项式生成元，
+$b_j$ 是它们在 $B$ 中的像。
+只需要固定有限个矩阵 $C_j=\Phi(b_j)$。
+一个分母即可消去所有 $C_j$ 在 $R_b$ 的固定基下的全部系数中的分母。
+
+对任意递增精度 $s_i$，紧空间上的满射 $T_i^N\to B_i$
+在模 $p^{s_i}$ 的有限商上诱导满射。
+在这个有限集合上选择一个截面。与 $\rho_i$ 复合，
+便得到局部常值的系数函数 $a_{ij}(g)\in T_i$，使得
+\[
+ \rho_i(g)\equiv\sum_{j=1}^N a_{ij}(g)b_{ij}
+                       \pmod {p^{s_i}B_i}.
+\]
+应用\cref{eq:reduced-hecke-congruence}，
+并将这些系数乘以对固定 $C_j$ 的精度逐步提高的逼近。
+所得连续矩阵函数具有已选定的共同分母，
+且由 $T$-线性，它们的极限是 $\Phi\rho_*$。
+可将精度的增长放慢至 $s_i$ 与 $M_i$ 的最小值减去这一固定损失；
+界 $M_i\leq n_i-c_b$ 已经符合温和关系。
+变动元素 $(p^{s_i})_i$ 在 $\lambda$ 下的像，其 $t$ 的每个系数均为零，因此余项消失。
+尽管常值元素 $p$ 在 $T$ 中是单位，这并不改变关于上述变动序列的断言。
+
+若某个矩阵恒等式对所有序列成立，却不能以递增精度一致成立，
+则在一个属于超滤子的阶段集合中，为每个阶段选择一个违反该恒等式的局部元素。
+这一序列将在极限中与该恒等式矛盾。
+选定有限多个分裂系数后，同一论证也适用于局部分裂。
+特别地，无需逐坐标提升 Hensel 幂等元。
+\end{proof}
+
+特征零表示的局部子空间本身未必在取角的商后保留下来。
+我们改将其秩条件作为角矩阵元中的多项式恒等式来传递。
+下面的引理使这些恒等式成为 $B$ 的内在恒等式，
+从而在下文使用的每个代数映射下都保持成立。
+\begin{lemma}[角行列式恒等式]
+\label{lem:corner-minors}
+从由 $B$ 中的 $4\times4$ 矩阵叠成的矩阵中选择四行，列指标为 $1,2,x,y$。
+若行指标由列指标将其中的 $y$ 换成 $u$ 而得，
+则其带符号行列式是 $D_{uy}$ 中一个良定义的元素。
+只要消去共同的行列指标后恰好剩下一个多出的行指标和一个多出的列指标，
+同一断言就适用于任意方形子式；若没有剩余指标，则其值位于 $T$ 中。
+若普通行列式在每个环境域中均为零，则此角元素为零。
+该恒等式在从 $B$ 出发的代数映射下保持成立。
+\end{lemma}
+
+\begin{proof}
+每个带符号的行列式单项式中，矩阵元均从其列指标指向行指标。
+除了一条从 $y$ 到 $u$ 的路径外，每个顶点的入边数与出边数相等。
+将这个有向图分解成该路径与若干回路。
+在 $D_{uy}$ 中复合该路径；每个回路都是其秩一对角角中的标量，因而位于 $T$ 中。
+需要时，互逆矩阵单位将两个 $f$ 位置认同起来。
+这就得到所声称的元素。在秩一矩阵实现中，它恰为矩阵元的通常乘积，
+且与所选的基无关，因为中间的基变换相互抵消。
+在 $M_4(\mathcal R)$ 中的忠实性及 $\mathcal R$ 的既约性证明了消失断言。
+此构造使用和与角乘积，因而在代数同态下保持不变。
+\end{proof}
+
+\subsection{消去圆分扩张角}
+
+\begin{proposition}
+\label{prop:cyclotomic-corner}
+角模块满足
+\begin{equation}
+ D_{xy}=D_{xf}D_{fy}.
+ \label{eq:xy-factorization}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+令
+\[
+ Q_{xy}=D_{xy}/(D_{xf}D_{fy}+\mathfrak mD_{xy}).
+\]
+一个 $k$-线性泛函 $Q_{xy}\to k$ 定义了一个三角表示，
+其中保留独立的 $f$ 块，以及以 $x$ 为子表示、$y$ 为商表示的扩张。
+经过 $f$ 的乘积已被置零，而其他跨块乘积由\cref{eq:crossing-cycles} 消失；
+因此，这一三角赋值是从 $B$ 出发的代数映射。
+它给出单射
+\begin{equation}
+ \Hom_k(Q_{xy},k)\hookrightarrow H^1_{\mathrm{adm}}(\Gamma,k(1)).
+ \label{eq:xy-cohomology}
+\end{equation}
+事实上，分裂的 Galois 扩张具有一个被群所生成的代数保持的分裂，因而也被 $B$ 保持。
+这些幂等元随即迫使此分裂就是对角 $y$ 直线。
+该直线的不变性使整个泛函为零。
+容许性由\cref{lem:finite-value-admissibility} 得到。
+
+我们验证\cref{eq:xy-cohomology} 中每个类所满足的严格局部条件。
+在共轭素位 $\bar w\mid p$ 处，对局部序列 $g$，
+令 $S_g=\rho_*(g)-Y_{\bar w}(g)$。
+在每个特征零系统中，由\cref{lem:two-contacts}，这些矩阵具有共同核。
+从叠成的矩阵中取类型为 $f,f,x,x$ 的四行。
+由\cref{lem:corner-minors}，此四行行列式是 $D_{xy}$ 的元素，
+且由于存在共同核而为零。因此，该恒等式在三角商中也成立。
+
+在另外三个列 $f_1,f_2,x$ 上，可以选择两个 $f$ 行和一个 $x$ 行，
+使所得 $3\times3$ 子式可逆。
+这里，$f$ 块的互逆矩阵单位将选定的坐标行移到所需的两个输出位置。
+将这些单位记为 $E_{ab}$，
+则这些行可表示为 $e_1E_{1a}S_g$ 及 $e_2E_{2b}S_h$，
+其中允许 $a,b\in\{1,2\}$ 相等。
+这些操作保持共同核及\cref{lem:corner-minors} 中的角恒等式。
+对 $f$ 部分，这由
+\[
+ \Hom_{G_{L_{\bar w}}}(y,f)
+       =H^0(L_{\bar w},V)=0;
+\]
+推出：不存在共同核，因此有限多个行张成这两列空间的对偶。
+温和特征标在这些固定素位处局部平凡。
+对 $x$ 行，使用局部群上的 $x\ne y$。
+将 $y$ 坐标归一化为一，并解这三个方程以求其余坐标。
+每个附加的 $x$ 行均与此解相容，因为相应的四行行列式为零。
+$f$ 坐标均为零，其余全部 $f$ 方程已经成立，且 $y$ 行为零。
+因此，在三角扩张中存在共同的 $y$-特征直线：
+该扩张在 $\bar w$ 处的限制分裂。
+
+在 $w\in\Sigma_p$ 处，使用\cref{lem:two-contacts} 中特征标为 $X_w$ 的共同商，
+并应用转置后的子式论证。
+利用 $V\simeq V^*(1)$，再结合 $x\ne y$，另外那些列的条件变为
+\[
+ \Hom_{G_{L_w}}(f,x)=H^0(L_w,V)=0,
+\]
+所得特征标为 $x$ 的商，使同一个以 $x$ 为子表示、$y$ 为商表示的扩张分裂。
+\Cref{eq:last-character,eq:first-character} 在所有局部元素上给出了所需特征标。
+这就证明了在 $p$ 上方每个素位处的严格性。
+
+远离 $p$ 处，该扩张非分歧，理由如下。
+在受控素位之外，这对原始表示成立。
+在一个二元控制素位处，$\Delta_v$ 的像是 $T$ 中的单位。
+因此，完整 Frobenius 多项式的互素分解在 $B$ 上定义了 $P_v^{\mathrm{bin}}$，
+且由忠实的域上检验，恒等式\cref{eq:binary-inertia-identity} 在其中成立。
+在三角表示中，此投影在 $x,y$ 块上是恒等：
+其两个 Frobenius 根都在 $A_v$ 中，且与 $f$ 的根分离。
+所以惯性在该扩张上作用平凡。这也包括变动素位 $q_i$。
+
+在一个 Steinberg 控制素位处，\cref{lem:steinberg-control} 的秩界
+给出 $\rho_*(\iota)-1$ 的行类型为 $f,x$、列类型为 $f,y$ 的二阶子式，
+它们在 $D_{xy}$ 中均为零。在三角表示中，这意味着
+\[
+  (f(\iota)-1)_{ab}\,u(\iota)=0
+\]
+对每个矩阵元和每个惯性元素成立，其中 $u$ 是表示扩张的矩阵元。
+作为比较对象的椭圆曲线 Steinberg 表示，对某个元素 $h$，
+实际惯性作用与恒等的差非零。
+因此，只要 $f(\iota)-1\ne0$，就有 $u(\iota)=0$，特别是对 $h$ 成立。
+若 $f(\iota)=1$，则将同一断言用于 $\iota h$，
+并利用余循环方程及 $x,y$ 的非分歧性，得到
+$u(\iota)=u(\iota h)-u(h)=0$。
+
+由容许性及在变动素位处的非分歧性，再由\cref{lem:admissible-specialization}，
+该类现在下降为 $L$ 上的普通连续上同调类。
+其系数为 $k(1)$，它在 $p$ 之外非分歧，且在所有 $p$ 处素位局部为零。
+Kummer 理论将这样的类与 $p$-单位群同 $k$ 的张量积中的元素对应，
+其中先要求在 $p$ 处素位的赋值为零，再要求局部对数为零。
+赋值条件使剩下的元素来自整体单位群。
+CM 双二次域 $L$ 的单位秩为一，
+而非平凡基本单位在一个分裂的 $p$ 处素位具有非零 $p$ 进对数：
+若其在 $\Q_p^\times$ 中的像的对数为零，由于它是单位，它便是单位根；
+域嵌入的单射性就会使这个整体单位成为挠元。
+因此，局部对数在这个一维空间上为单射，该类因而消失。
+我们已经证明 $Q_{xy}=0$。
+将 Nakayama 引理用于有限模 $D_{xy}/D_{xf}D_{fy}$，
+便证明了\cref{eq:xy-factorization}。
+\end{proof}
+
+\subsection{在每个特征零域中都非零的角}
+
+\begin{lemma}[排除稳定的末尾直线]
+\label{lem:no-stable-y-line}
+在 $\mathcal R$ 的每个取值于域的求值映射下，$D_{fy}$ 的像均非零。
+\end{lemma}
+
+\begin{proof}
+假设它在这样的一个域中的像为零。
+由\cref{eq:xy-factorization}，$D_{xy}$ 在该域中也为零，
+故一维的 $e_y$ 空间整体稳定。
+我们将得到一个共轭权之和为三的秩一几何特征标。
+剩余角特征标 $y=\eps^{-2}$ 的权之和为四。
+在一对固定的共轭局部单位上求值，
+将把这一差异转化为一个不得不在环境域中为零的可逆标量。
+
+首先，我们在共轭素位 $\bar w\mid p$ 处，
+将稳定的 $e_y$ 空间与\cref{lem:two-contacts} 中的第一条直线认同。
+从叠成的矩阵 $\rho_*(g)-Y_{\bar w}(g)$ 中选择上面使用的两个 $f$ 行和一个 $x$ 行，
+并将其列投影到 $e_y$ 的补空间。
+它们的 $3\times3$ 行列式是 $T$ 中的标量，且为单位：
+其约化是在 $f\oplus x\oplus y$ 中的可逆子式。
+因此，在一个属于超滤子的实际系统集合上，
+共同核是唯一的一条直线，且其 $e_y$ 坐标非零。
+一旦 $e_y$ 稳定，其列中所有其他矩阵元均为零。
+故可逆的补子式迫使这些矩阵 $\rho_*(g)-Y_{\bar w}(g)$
+已有的共同核就是 $e_y$ 直线。因此其特征标为 $Y_{\bar w}$。
+
+这里，这些断言确实是指实际特征零系统构成的数组。
+只需在\cref{lem:bounded-algebra-generators} 中个数一致有界的模生成元列表上检验稳定性。
+秩、互逆矩阵单位关系及其他列的条件，也仅使用有限多个矩阵。
+再纳入下文所选固定单位元素对应的 $\rho_*(g)$ 和 $\rho_*(g^c)$；
+这只会扩大这个有限列表。
+Hensel 化引入的元素连同它们的有限个关系，
+均可在\cref{eq:ambient-ring} 的代数闭剩余超积中表示。
+于是，这有限多个矩阵表达式中，每个表达式的为零或非零性，
+都在一个属于超滤子的实际系统集合上成立。
+因此，在几乎每个这样的系统中，其半单整体表示具有一个一维构成因子，
+该构成因子的局部特征标是指定的 $Y_{\bar w}$。
+这一过渡使用的是有限个矩阵方程，而不是关于无穷多个逐坐标投影算子的断言。
+
+将这个实际特征标记为 $\xi$。
+它在 $p$ 上方是 de Rham 的，故为 Hodge--Tate 特征标，
+并具有半单的秩一惯性作用，因而是局部代数的
+\citep[第~III 章第~1.2 节及附录~A7 定理~3]{Serre1968}。
+整体类域论与 Serre 群构造随即将它与某个代数 Hecke 特征标的 $p$ 进实现认同；
+参见\citet[第~III 章第~2.2--2.3 节（包括证明），以及第~II 章第~2.7 节]{Serre1968}。
+这里的构造是在系数域上进行的。
+它在共轭嵌入处的权之和彼此相同：
+将其无穷型应用于实子域的整体单位即可。
+将这个共同的和记为 $w(\xi)\in\Z$。
+
+该特征标出现在\cref{eq:four-dimensional-construction} 中
+一个尖点因子 $\tau[a]$ 的移位副本中。
+若 $a>1$，则同一秩一构成因子出现在它所有相继的移位中。
+于是其在 $\bar w$ 处的权 $3-h_4$，
+会在整个表示中具有一个相邻的整数权。
+这是不可能的：它是该处的最低权，
+与下一个权的间距为 $h_4-h_3$，而这一间距已被选得任意大。
+因此 $a=1$。
+在每个非分歧素位处，酉泛型尖点局部表示的根的绝对值
+严格介于 $Q^{-1/2}$ 和 $Q^{1/2}$ 之间
+\citep[定理~7.5]{Tadic1986}和\citep[定理~9.7]{Zelevinsky1980}。
+经过\cref{eq:four-dimensional-compatibility} 中的上同调移位后，
+$\xi$ 的值的绝对值严格介于 $Q$ 和 $Q^2$ 之间。
+另一方面，对于共轭权之和恒为 $w(\xi)$ 的代数 Hecke 特征标，
+其绝对值为 $Q^{w(\xi)/2}$：
+除去这一范数幂后，剩下的是酉特征标。因此
+\begin{equation}
+                    w(\xi)=3.
+ \label{eq:rank-one-weight}
+\end{equation}
+
+在 $p$ 上方的局部单位群中，存在一个统一的开子群，
+使所有这些特征标的光滑因子在其上均平凡。
+事实上，在 $p$ 处的紧开水平 $J$ 是固定的。
+Bernstein 分解定理表明，在具有 $J$-不变量的表示中，
+尖点支集的惯性等价类只有有限多个
+\citep[第~2.3 节]{BernsteinDeligneKazhdan1986}；
+因此，局部 Langlands 对应给出有限多个半单惯性型。
+秩一构成因子的光滑因子属于这个有限列表。
+这就给出了与不断增长的代数权无关的导子界。
+在这个固定开子群中选取一个满足 $\eps(g)\ne1$ 的元素 $g$，
+将它选得足够深，使 $\eps(g)$ 不是挠元，
+并使用它在另一共轭素位处的共轭 $g^c$。
+对于所考虑的每个实际构成因子，\Cref{eq:rank-one-weight} 蕴含
+\begin{equation}
+                    \xi(g)\xi(g^c)=\eps(g)^{-3}.
+ \label{eq:weight-three-unit}
+\end{equation}
+因此，它在求值所得的环境域中也蕴含同一恒等式。
+
+但是，标量角元素
+\[
+ (e_y\rho_*(g)e_y)(e_y\rho_*(g^c)e_y)
+                      -\eps(g)^{-3}e_y
+\]
+是 $T e_y$ 中的单位。其在剩余对角表示中的约化为
+$(\eps(g)^{-4}-\eps(g)^{-3})e_y\ne0$，
+因为剩余的 $y$ 是 $\eps^{-2}$，且圆分特征标在共轭下不变。
+单位不可能在取值于域的求值映射下为零，
+这与\cref{eq:weight-three-unit} 矛盾。
+所假设的 $D_{fy}$ 的消失不可能发生。
+\end{proof}
+
+\begin{corollary}
+\label{cor:fitting-vanishing}
+有
+\begin{equation}
+                       \Fitt_{0,T}(D_{fy})=0.
+ \label{eq:fitting-vanishing}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+若 $a\in T$ 零化 $D_{fy}$，
+则由\cref{lem:no-stable-y-line}，它在每个环境域中的像均为零。
+由于 $T$ 嵌入既约环 $\mathcal R$，这给出 $a=0$。
+任意交换环上的有限模，其零阶 Fitting 理想包含在零化子中：
+选择有限多个生成元，并对每个由关系构成的方阵应用伴随矩阵恒等式即可。
+这无需有限展示，因而证明了\cref{eq:fitting-vanishing}。
+\end{proof}
+
+\subsection{Greenberg 扩张模与矛盾}
+
+\begin{proposition}[扩张的提取]
+\label{prop:extension-extraction}
+存在一个单射的 $R_b$-线性映射
+\begin{equation}
+ \Hom_{R_b}(D_{fy}\otimes_{T,\lambda}R_b,R_b)
+       \hookrightarrow
+ \GrH(L,V\otimes\psi^{\pm1}).
+ \label{eq:green-injection}
+\end{equation}
+其定义域的 $R_b$-长度至少为 $b$。
+\end{proposition}
+
+\begin{proof}
+令 $M=D_{fy}\otimes_{T,\lambda}R_b$。
+一个泛函 $M\to R_b$ 给出一个以 $f$ 为子表示、$y$ 为商表示的三角扩张，
+同时保留独立的 $x$ 块。
+我们检验唯一需要额外考虑的乘积关系。
+由\cref{eq:xy-factorization}，从 $y$ 经 $x$ 到 $f$ 的路径，其像位于
+\[
+ D_{fx}D_{xy}=D_{fx}D_{xf}D_{fy}
+\]
+中。其前两个因子构成跨块对角回路，在应用 $\lambda$ 后
+由\cref{eq:crossing-cycles} 映为零。
+所有其他被舍去的乘积，均由同一个回路关系或由对角表示映为零。
+因此，该三角赋值是从 $B$ 出发的代数同态。
+与\cref{eq:xy-cohomology} 中一样，分裂扩张必须具有被 $B$ 保持的分裂，
+进而也被其幂等元保持；这迫使泛函为零。
+这就证明了到扩张上同调的单射性。此外，
+\[
+                  \Hom(y,f)=V\otimes\psi^{\pm1},
+\]
+且\cref{lem:finite-value-admissibility} 证明了以整个环 $R_b$ 为系数的容许性。
+
+在共轭的 $p$ 处素位，使用相同的具有共同核的叠置矩阵
+$S_g=\rho_*(g)-Y_{\bar w}(g)$。
+选择类型为 $f,f,x,f$ 的四行，其中最后一行可取两个 $f$ 位置中的任一个。
+由\cref{lem:corner-minors}，这些消失的四行行列式
+是在 $D_{fy}$ 相应矩阵元中的恒等式，并在三角扩张中保持成立。
+前两个 $f$ 行和一个 $x$ 行，在其余各列上给出一个 $3\times3$ 子式；
+由 $H^0(L_{\bar w},V)=0$ 及 $x\ne y$，其剩余类可逆。
+因此，它在 $R_b$ 上为单位。
+令 $y$ 坐标为一并解这些方程。
+变动最后的 $f$ 行，就证明所有其他 $f$ 方程均被满足。
+$x$ 坐标为零，且 $y$ 行消失。
+这产生了一条共同的 $y$-特征直线，并使局部扩张在整个 Artin 环上分裂，
+包括其幂零系数。
+
+在 $\Sigma_p$ 处，Greenberg 条件允许全部上同调，
+因此不要求该处分裂；在其余固定坏素位处，该条件是放宽的。
+在这些素位和变动素位之外，表示非分歧，符合容许类的要求。
+因此，前面的局部分裂恰为\cref{prop:green-length} 的单侧条件，
+并给出\cref{eq:green-injection}。
+
+有限模的 Fitting 理想与基变换可交换，
+故\cref{eq:fitting-vanishing} 给出 $\Fitt_{0,R_b}(M)=0$。
+主理想 Artin 环 $R_b$ 上的有限模 $M$ 具有初等因子分解
+\[
+              M\simeq\bigoplus_j R_b/(t^{a_j}),
+                   \qquad 1\leq a_j\leq b.
+\]
+其零阶 Fitting 理想为 $(t^{\sum_j a_j})$，
+对于自由直和项 $a_j=b$ 作自然的解释。
+此理想消失等价于 $\sum_j a_j\geq b$。
+每个直和项及其 $R_b$-对偶的长度都为 $a_j$，
+因为 $\Hom_{R_b}(R_b/(t^{a_j}),R_b)=(t^{b-a_j})$。
+因此，\cref{eq:green-injection} 中的定义域长度至少为 $b$。
+\end{proof}
+
+现在可以完成算术论证。
+在严格情形之外，$b=b_*=1$，
+而\cref{prop:green-length} 给出一个长度为零的 Greenberg 模。
+在严格情形中，$b=b_*=3$，而同一命题将其长度限定为至多二。
+两者均与\cref{prop:extension-extraction} 矛盾。
+因此，\cref{eq:torsion-assumption} 中导子为一的 Heegner 点为挠点这一可能性不能发生。
+\cref{prop:arithmetic-reduction} 的算术归约，
+以及 Gross--Zagier 和 Kolyvagin 的结果，
+随后给出\cref{thm:main} 所断言的解析阶、Mordell--Weil 秩，
+以及整个 Tate--Shafarevich 群的有限性。

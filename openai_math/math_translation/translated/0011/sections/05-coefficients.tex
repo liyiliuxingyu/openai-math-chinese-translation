@@ -1,0 +1,339 @@
+% Modified: Chinese translation and typesetting, 2026-11-14.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{检测解析秩的系数}
+\label{cs:coefficient-systems}
+
+插值定理要求立方体的非零顶点处非消失，并且其赋值具有一致上界。我们将这两个要求编码为一个二元系数：当一个模形式系数具有最小的归一化赋值时，该二元系数取一。Waldspurger 公式提供偶符号系数；属 Heegner 和的约化在有限精度下提供奇符号系数。在选定这一归一化之前，我们分别证明它们的模性与算术性质。
+
+\subsection{筛选条件与素数权重}
+
+固定 $E/\Q$，以及包含 $2N$ 的素因子和 $F=\Q(E[2])$ 的分歧集合的有限集 $S$。还可将额外的固定素数纳入其中。一个\emph{筛选条件}由一个符号 $\sigma\in\{1,-1\}$ 以及 $S$ 中各素数处的单位平方类组成，施加在与 $S$ 互素的正无平方因子整数 $D$ 上，使得
+\[
+                     h=\sigma D
+\]
+是奇基本判别式，且 $E^{(h)}$ 的函数方程符号恒定。乘以单位的平方保持这些局部条件。我们对所有 Fourier 指标施加这些条件，而不仅仅对无平方因子指标施加。到所需单位平方类的投影是二次系数扭曲与互素性投影的有限组合；它们只在 $S$ 处提高级。
+
+对于 $p\notin S$，在 $V=E[2]$ 上的作用有如下三种类型：
+\[
+\begin{array}{c|c|c}
+\text{类型}&\Fr_p|_V&\text{权重}\\ \hline
+\text{分裂型}&1&1\\
+\text{单型}&\text{一个阶为 }2\text{ 的元素}&1/2\\
+\text{根型}&\text{一个阶为 }3\text{ 的元素}&0.
+\end{array}
+\]
+因此，$w(D)=\frac12\sum_{p\mid D}\dim_{\mathbf F_2}V^{\Fr_p}=w(h)$。$w(D)$ 的小数部分在一个筛选条件内恒定：它由剩余表示的二次判别式特征标确定。对于任意无平方因子素数集合，我们使用相同的加性权重。符号由 $p^*=(-1/p)p$ 编码，因而 $h=\prod_{p\mid D}p^*$。
+
+在权 $3/2$ 下，我们使用通常 theta 乘子的三次方。有限 idele 单位特征标及其 Dirichlet 特征标按互逆约定联系：若一个有限 Schwartz 函数满足 $f(ux)=\alpha(u)f(x)$，则其作用于右下角矩阵元的标量经典特征标对应于 $\alpha^{-1}$。所有赋值均满足 $v(2)=1$。
+
+\subsection{偶系数系统}
+
+\begin{proposition}[偶系数]
+\label{prop:even-coefficients}\label{co:even}
+固定一个函数方程符号为偶的非空筛选条件。在提高相应素数的指数后，存在一个级仅支撑于 $S$ 的权 $3/2$ 全纯尖点形式
+\[
+                         g=\sum_{n\geq1}a(n)q^n
+\]
+以及阶为 $2$ 的幂的有限阶特征标 $\psi,\eta$，其中 $\psi/\eta$ 为二次特征标，并具有如下性质。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 筛选条件之外的系数为零，且对于 $p\notin S$，有
+\begin{equation}
+ a(p^2n)=\bigl(\eta(p)a_p(E)-\psi(p)(-n/p)\bigr)a(n)
+                   -p\eta(p)^2a(n/p^2).
+\label{cs:hecke-recurrence}
+\end{equation}
+按照通常约定，非整数指标处的系数为零。
+\item 在一个系数非零的无平方因子指标处归一化后，筛选条件内每个无平方因子指标处的系数都是一个有理数乘以一个阶为 $2$ 的幂的单位根。对于固定的、系数非零的无平方因子指标 $D_0$，有
+\begin{equation}
+ 2v\left(\frac{a(D)}{a(D_0)}\right)
+ =v\left(\frac{\mathcal L(\sigma D)}{\mathcal L(\sigma D_0)}\right)
+ \quad\text{只要 }a(D)\ne0.
+\label{cs:even-ratio}
+\end{equation}
+等价地，存在与 $D$ 无关的常数 $c_g$，使得
+\begin{equation}
+       2v(a(D))=v\bigl({\cal L}(h)\bigr)+c_g.
+\label{cs:even-value}
+\end{equation}
+特别地，$a(D)\ne0$ 当且仅当 $L(E^{(h)},1)\ne0$。
+\item 作出下文所述的固定辅助排除后，存在常数 $C_g$，使每个无平方因子指标处的非零系数都满足
+\begin{equation}
+           v(a(D))\geq w(D)+\tfrac12s(h)-C_g.
+\label{cs:even-lower-bound}
+\end{equation}
+这些常数依赖于固定曲线、筛选条件及辅助选择，而不依赖于 $D$ 或其素因子个数。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+我们先选择形式包成员及其局部特征标。随后证明赋值比较所需的相差一个相位的有理性，应用系数平方公式，再由插值估计推出一致下界。
+
+采用与 $E^{(-\sigma)}$ 的整权新形式相联系的 Shimura 形式包（packet）。在经典约定下，其正 Fourier 指标 $D$ 检验由 $\chi_{-D}$ 给出的扭曲，因而检验曲线 $E^{(\sigma D)}$。\citet{Waldspurger1980,Waldspurger1981} 关于形式包和 Fourier 系数的结果，适用于与一元 theta 级数正交的尖点形式包。其局部唯一性与整体重数断言概述于 \citep[第~3.1 和~5.1 节]{Waldspurger1983}。由命题~\ref{prop:rough-nonvanishing}，筛选条件内存在非零中心值。它选出一个在整体上出现的形式包成员，并使该指标处的 Fourier 泛函非零。在良约化奇素数处选择球向量；在无穷处选择权 $3/2$ 的全纯向量。
+
+下面说明 $S$ 中一个素数处的选择。令 $\lambda_D$ 为一个非零局部 Fourier 泛函，并从一个使其取值非零的向量出发。对上幺幂平移按频率 $D$ 的加性特征标的逆加权取平均。若取平均的紧子群足够大，则将其按单位尺度 $u$ 平移后，只有当 $u^2$ 充分接近 $1$ 时才可能作出贡献。因此，保留下来的尺度位于 $1$ 和 $-1$ 的小邻域内。局部常值性于是允许投影到一个与 $-1$ 的必然作用相匹配的单位特征标，同时不使 Fourier 值消失：两个邻域的贡献相加。可以将该特征标选为阶是 $2$ 的幂的特征标。事实上，只有它的奇偶性被指定，而单位群的 $2$ 部分商可实现两种可能的奇偶性。整频率处的上幺幂平均给出周期一，而在充分大的深度具有下幺幂不变性。因此，这些向量给出一个级支撑于 $S$ 的经典形式。由自守性，各奇偶条件正确地组合。随后所作的平方类投影保持其特征标。将该特征标记为 $\psi$。
+
+在 theta 乘子约定下，形式包的良素数特征值是 $\psi(p)$ 乘以 $E^{(-\sigma)}$ 的相应特征值。置 $\eta=\psi\chi_{-\sigma}$。则 $\psi/\eta$ 为二次特征标，而权 $3/2$ 的 Hecke 公式给出式~\eqref{cs:hecke-recurrence}。
+
+我们需要的不只是系数的代数性。在一个无平方因子指标处归一化后，其他无平方因子指标处非零系数的赋值必须为整数，这样即使特征标域分歧，严格赋值不等式也能多给出一个完整的因子 $2$。我们通过证明每个这样的系数在相差一个 $2$ 的幂阶相位后是有理数来得到这一点。在固定级上，具有特征标 $\psi$ 的权 $3/2$ 尖点形式空间在特征标值域上有一组基，且系数共轭将 $\psi$ 变为其共轭 \citep[第~2 节，引理~4(3)--(4)，第~658--659 页]{Shimura1981CriticalValues}。良素数 Hecke 方程及筛选条件之外系数为零的条件，都是 $\Q(\psi,\eta)$ 上的线性方程。在有限维空间中，其中有限多个方程就刻画出它们完整的公共核。所构造的复向量在筛选条件内某个无平方因子指标 $D_0$ 处的系数非零，故该系数泛函在此公共核的某个代数向量上非零。选取这样的向量。它仍与一元 theta 级数正交：在良素数处，后者特征值的绝对值为 $p+1$，而由 Hasse 界，指定特征值的绝对值至多为 $2\sqrt p$ \citep[第~2 节，引理~2.1 及推论~5.2]{Purkait2012}。
+
+我们使用 \citet[推论~2，第~483--484 页]{Waldspurger1981} 比较 Fourier 系数。由该文的命题~2，其假设 (H1) 对这里使用的每个非零经典特征空间都成立。当这些指标在级的每个素因子处属于同一个局部平方类时，该推论证明的最后一段去除了 (H2)。我们的筛选条件在~$2$ 处以及所有奇素数处均保留这一条件。
+
+令 $u$ 为 $\overline\Q$ 的一个自同构，它在 $2$ 的幂阶特征标上的作用为取某个奇数幂 $e$，并置 $\nu=\eta^{(e-1)/2}$。系数共轭 $g^u$ 与系数扭曲 $g\otimes\nu$ 具有完全相同的特征标及良素数 Hecke 系统，因为
+\[
+ \psi\nu^2=\psi\eta^{e-1}=\psi^e,
+                 \qquad \eta\nu^2=\eta^e.
+\]
+可以在一个支撑于 $S$ 的共同级上，在同一个良素数 Hecke 特征空间 $W$ 中比较它们，并且两者的 $D_0$ 系数都非零。令 $\ell_n:W\to\C$ 表示第 $n$ 个 Fourier 系数泛函。Waldspurger 的推论适用于每个 $f\in W$，并给出
+\[
+                    \ell_D(f)^2=C_D\ell_{D_0}(f)^2,
+\]
+其中 $C_D$ 与 $f$ 无关。若 $C_D=0$，则 $\ell_D=0$。否则，选择满足 $c_D^2=C_D$ 的 $c_D\in\C$，并将恒等式分解为
+\[
+       (\ell_D-c_D\ell_{D_0})(\ell_D+c_D\ell_{D_0})=0.
+\]
+$W$ 上的多项式环是整环，因此其中一个因子恒等于零。故这两个系数泛函在整个空间上成比例，包括旧向量和线性组合。特别地，两个形式的 $D$ 系数与 $D_0$ 系数之比相同。
+
+由此，对于 $\xi=a(D)/a(D_0)$，有
+\[
+                         u(\xi)=\nu(D/D_0)\xi.
+\]
+局部平方类条件意味着 $\eta(D/D_0)=z^2$，其中 $z$ 属于 $\eta$ 的值群。因此，对每个 $u$ 都有 $u(\xi/z)=\xi/z$，故 $\xi/z\in\Q$。这就证明了关于相位的断言。
+
+采用我们的特征标及周期归一化后，其\emph{系数平方}恒等式为
+\begin{equation}
+ \left(\frac{a(D)}{a(D_0)}\right)^2
+ =\psi(D/D_0)\,
+   \frac{\mathcal L(\sigma D)}{\mathcal L(\sigma D_0)}.
+ \label{cs:even-square-ratio}
+\end{equation}
+这里 $\psi(D/D_0)=\psi(D)\psi(D_0)^{-1}$ 的赋值为零；经典中心值比较中的因子 $\sqrt{D/D_0}$ 已吸收到 $\mathcal L$ 中。$S$ 处的局部单位平方类相同；在一个良素数处，无平方因子指标对应的球因子在赋值为零和一时都为一 \citep[第~I.3 节，第~377--378 页]{Waldspurger1981}。因此，不会额外出现对 $D$ 的素因子所取的乘积。取赋值得到式~\eqref{cs:even-ratio}，进而得到式~\eqref{cs:even-value}。同一恒等式通过与 $D_0$ 处的非零系数比较，给出所述消失等价性。关于中心值的相应有理平方结论是 Vign\'eras 的有理性定理，见 \citet[第~6.3 节，定理~6]{Waldspurger1983} 中的回顾。
+
+若 $E[2]$ 是平凡模的扩张，将式~\eqref{cs:even-value} 与定理~\ref{thm:cyclotomic-bound} 结合。若 $E[2]$ 不可约，选取固定的奇基本判别式 $h_*$，使其无穷位符号相反、解析秩为一，且在 $2N$ 处的局部特征标与 $h$ 的相同。命题~\ref{prop:rough-nonvanishing} 保证可以这样选择。在筛选条件中排除其素因子，并选择其支撑避开有限多个例外属域。命题~\ref{prop:heegner-comparison} 中的反向属比较及定理~\ref{thm:heegner-genus-bound} 给出相同的下界。这些排除和常数均固定，从而在两种情形下都证明了式~\eqref{cs:even-lower-bound}。
+\end{proof}
+
+\subsection{由 Heegner 迹约化得到的奇系数}
+
+奇系数构造将 Heegner 点的约化与定号四元数整序所对应的三元二次型结合起来。我们采用 Cornut--Jetchev 给出的带定向形式的 Deuring 约化对应，以及 Jetchev--Kane 对 Eichler 整序和三元型的描述 \citep{Deuring1941,CornutJetchev2013,JetchevKane2011}。下述权保留属特征标及局部定向，使所得 Fourier 系数在有限精度下恢复约化后的属和。
+
+现在固定一个函数方程符号为奇的非空筛选条件。选择无穷位符号相反的奇基本判别式 $h_*$，使 $L(E^{(h_*)},1)\ne0$，且在 $2N$ 处的局部特征标与 $h$ 的相同。排除其素因子。可以选取 $|h_*|>3$，并在其支撑中纳入一个位于例外虚二次判别式之外的素数。因此，下文所有属域都只有单位 $\{1,-1\}$，并避开 $E$ 的 CM 域。记
+\[
+          k=hh_*<0,\qquad K_D=\Q(\sqrt{k}),\qquad
+          P_D=P_1(h_*).
+\]
+点 $P_D$ 是 $K_D$ 的导子为一的 Heegner 点所给出的特征标\emph{和}。我们固定模参数化 $\varphi$，使 $\varphi(\infty)=0$，因而其 Hecke 和 Atkin--Lehner 关系中的常数为挠点。在 $E^{(h)}$ 的单零点处，它的自由直线是 $E^{(h)}$ 的自由直线，至多相差命题~\ref{prop:heegner-comparison} 中的固定次数等同。下文的乘积导数指 $L(E^{(h)},s)L(E^{(h_*)},s)$ 在 $s=1$ 处的导数。
+
+\begin{proposition}[属指数界下的奇系数]
+\label{prop:odd-coefficients}\label{co:odd}
+假设对于筛选条件内每个具有单零点的 $h$，某个常数 $C_*$ 满足
+\begin{equation}
+              j(P_D)\geq w(D)+\tfrac12s(h)-C_*
+\label{cs:odd-bound-hypothesis}
+\end{equation}
+则存在任意大的精度 $M$、固定支撑之外的良约化奇素数 $\ell$，以及级支撑于 $S\cup\{\ell\}$ 的权 $3/2$ 全纯形式 $g_M=\sum a_M(n)q^n$，具有如下性质。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 在 $\ell$ 处的附加筛选条件为
+\begin{equation}
+  (h_*/\ell)=-\sigma,\qquad (h/\ell)=\sigma,
+               \qquad \rho_T(\Fr_\ell)\equiv C\pmod{2^M},
+\label{cs:detecting-prime}
+\end{equation}
+其中 $C$ 为一个复共轭的作用。特别地，$\ell\equiv-1\pmod{2^M}$。
+\item 将工作精度无害地减小一个固定量后，这些形式模该精度满足式~\eqref{cs:hecke-recurrence}，其特征标 $\eta_M,\psi_M$ 的阶为 $2$ 的幂，且比值为二次特征标。它们在无平方因子指标处的系数模 $2^M$ 都是一个 $2$ 的幂阶相位乘以一个整数。
+\item 若一个系数可见，即 $v(a_M(D))<M$，则 $E^{(h)}$ 有单零点，且
+\begin{equation}
+                    j(P_D)\leq v(a_M(D))+C_1.
+\label{cs:odd-detection}
+\end{equation}
+对于每个容许的 $D$，当乘积导数非零时，系数下界为
+\begin{equation}
+ v(a_M(D))\geq
+       \min\{M,\,w(D)+\tfrac12s(h)-C_2\}
+\label{cs:odd-lower-bound}
+\end{equation}
+若乘积导数为零，则系数模 $2^M$ 为零。这里 $C_1,C_2$ 与 $\ell,M,D$ 无关。
+\item 原筛选条件中的一个固定无平方因子见证量 $D_w$ 在每个选定的 $\ell$ 处均容许，并且当 $M\to\infty$ 时，$v(a_M(D_w))$ 保持有界。
+\end{enumerate}
+对于不可约的 $E[2]$，该假设就是定理~\ref{thm:heegner-genus-bound}。对于有理二挠点情形，逐点论证中使用的正筛选条件由命题~\ref{prop:rational-odd-bound} 得到此界，且仅使用偶来源。先将任意扭曲吸收到固定曲线中，因此那里只需要这些正筛选条件。
+\end{proposition}
+
+\begin{proof}
+证明分为三个阶段。一个约化映射在任意高的精度检测一个固定的非零属点。随后，加权 theta 级数提供满足所需 Hecke 递推的全纯形式。最后，与属和的精确比较将点的可除性及所假设的下界转移到它们在无平方因子指标处的系数上。
+
+\paragraph{约化映射与一个检测序列。}
+选择一个满足 $bC=\sigma b$ 的非零整行向量 $b$。在式~\eqref{cs:detecting-prime} 的条件下，有限域 Kummer 理论给出
+\[
+ \kappa_M:E(\mathbf F_{\ell^2})\longrightarrow
+ H^1(\mathbf F_{\ell^2},E[2^M])
+       =E[2^M]/(\Fr_\ell^2-1)E[2^M]=E[2^M].
+\]
+最后一个等同是在算术 Frobenius 的平方处求值。置 $\lambda_M=b\kappa_M$。此映射的 Frobenius 符号为 $\sigma$。
+
+利用命题~\ref{prop:rough-nonvanishing}，在原筛选条件中选取具有单零点的 $h_w=\sigma D_w$。其属点的一个固定倍数是有理数域上的椭圆曲线 $E^{(h_w)}$ 上的非零点。即使添加固定的有限辅助域后，其除法上闭链在 Tate 作用的核上的平移像仍是开像。相关论证如下。平移像是 Tate 模的一个 Galois 稳定 $\Ztwo$ 子模。它的有理张成空间非零：否则，该点的 Kummer 类将经 Tate 像分解；该像有一个非恒等的中心标量，它消去该像的有理一次上同调，这与 Kummer 单射性矛盾。由于 $\operatorname{End}_{\Q}(E)=\Z$，由 \citet[第~IV 章，第~2.1 节，第~IV-9--IV-10 页]{Serre1968}，有理 Tate 表示不可约。这也包括具有几何复乘的曲线，其非实自同态并不定义在 $\Q$ 上。\citet[第~2 节，定理~3，第~62 页]{Bogomolov1981} 的标量 Lie 代数断言，继以局部对数和指数，提供所需的非恒等标量。因此，这个非零稳定张成空间是整个 Tate 模的有理化。平移像因而包含一个满秩格。限制到有限指数子群仍保留这一性质。
+
+选取一个元素，使其在 $T$ 上作用为 $C$，在固定二次特征标域上作用为复共轭，并用上述平移修改它。在 $h_w$ 对应的扭曲模上，它的作用为 $\sigma C$；在其平方处，上闭链含有 $1+\sigma C$。经 $b$ 投影，得到相应非零行向量的两倍。因此，可以安排非零检测且赋值为固定有限值。对这个固定相容的 Galois 元素及其除法数据，在逐级提高的有限精度下应用 Chebotarev 定理，便得到任意大的素数，满足式~\eqref{cs:detecting-prime}（包括 $h=h_w$ 时），并具有所述有界的检测赋值。所需的只是目标曲线 Frobenius 的同余。接下来使用的超奇异对象是模曲线上的点，并不是对 $E$ 附加约化假设。
+
+\paragraph{超奇异值与局部权。}
+令 $B$ 为在 $\ell$ 及无穷处分歧的四元数代数，$R$ 为级 $N$ 的 Eichler 整序。$X_0(N)$ 上的超奇异点对由下式参数化：
+\[
+                  B^\times\backslash\widehat B^\times/
+                  \widehat R^\times.
+\]
+它们定义在 $\mathbf F_{\ell^2}$ 上。约化及 Eichler 整序的描述适用于与 $\ell$ 互素的任意 $N$；参见 \citep[第~1.1--1.2 和~2.5 节]{JetchevKane2011}。
+对于一个代表元 $z$，记 $R_z=B\cap z\widehat Rz^{-1}$，并令 $P_M(z)$ 为约化后的模参数化取值再经 $\lambda_M$ 所得的值。由 \citet[第~1 节]{Drinfeld1973}，尖点之差的像为挠点。将参数化一次性乘以一个固定整数 $L$，使其消去 Hecke 与 Atkin--Lehner 关系中的尖点常数，以及属和中出现的有界次数挠点。此选择与 $D,\ell,M$ 无关。
+
+所得 $P_M$ 的良素数 Brandt 特征值为 $a_p(E)$，级处的 Atkin--Lehner 特征值为 $w_{p^e}$，其中 $p^e\Vert N$；而 $\ell$ 处右侧素元作用的特征值为 $\sigma$。这些恒等式模 $2^M$ 成立。在构造通常的特征零 theta 级数时，为其取值选取整数代表元。
+
+在迹零子空间 $B^0$ 上，采用正定二次型 $Q(x)=-x^2=\Nrd(x)$。我们的目标是，使无平方因子指标处的系数 $a_M(D)$ 模 $2^M$ 在相差一个 $2$ 的幂阶相位后，等于下式的一个固定整数倍：
+\[
+                 \lambda_M\bigl(\operatorname{red}_{\ell}(L P_D)\bigr).
+\]
+我们将其各项与 $\mathcal O_{K_D}$ 的最优嵌入相等同。它们的局部定向给出属和的若干个副本。权必须使这些副本的贡献相等，同时其单位伸缩规律必须给出标量模特征标。下文的加权迹计算将确定确切的乘子。
+
+如下定义有限、紧支撑、局部常值的权 $f=\prod f_p$；不满足所列条件时，取值为零。
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item 在 $2Nh_*\ell$ 之外，要求相对于整序的整性，并置 $f_p=1$。
+\item 在 $2$ 处，要求 $(1+x)/2$ 为整，且 $x^2$ 属于分裂的基本单位平方类。在 $p^e\Vert N$ 处，要求分裂的基本单位类型及其整序嵌入。循环 Eichler 级直线从 $x$ 的两个特征根中选定一个 $r$；用一个阶为 $2$ 的幂的单位特征标 $\eta_p(r)$ 赋权，使
+\[
+                   \eta_p(-1)=w_{p^e}\chi_{h_*}(p)^e.
+\]
+若 $p=2$，则使用 $(1+x)/2$ 的选定直和分量，它的两个特征值 $(1+r)/2$ 和 $(1-r)/2$ 相差奇单位 $r$。按奇数 $u$ 伸缩，将该算子变为 $u(1+x)/2+(1-u)/2$，并保持该直和分量；对 $ux$ 选定的根为 $ur$。因此，即使两个特征值的奇偶性互换，权也只乘以 $\eta_2(u)$。若 $2\nmid N$，则仅施加上述整性限制。
+\item 在 $p\mid h_*$ 处，要求 $x$ 为整且其行列式的赋值为一。其约化为非零幂零元。在该轨道上使用这样一个符号：它在 $u\in\GL_2(\mathbf Z_p)$ 的共轭下乘以 $(\det u/p)$。这一符号存在，因为非零幂零元的稳定子具有形式 $aI+bX$，其行列式为 $a^2$。将 $x$ 按单位 $u$ 伸缩，使此符号乘以 $(u/p)$。
+\item 在 $\ell$ 处，要求范数为整单位且具有不分歧二次类型。选择 $\mathbf F_{\ell^2}$ 中迹零直线的一组基，并按该直线上非零剩余类相对于此基的 Legendre 符号赋权。
+\end{enumerate}
+所有这些条件均可在有限深度施加。它们在单位伸缩下稳定。右侧整序单位的共轭使 $f$ 乘以 $\chi_{h_*}\circ\Nrd$ 的逆，恰好消去下文的范数特征标。在 $\ell$ 处，整序单位在剩余域上可交换，而一个素元将其迹零直线取负。由于 $\ell\equiv-1\pmod4$，后一个权随之乘以 $-1$。
+
+以 $\alpha_B=\prod_p\alpha_p$ 表示有限单位伸缩特征标，故 $f(ux)=\alpha_B(u)f(x)$。定义经典 Dirichlet 特征标 $\eta_B$，使
+\[
+ \eta_B(d)=\prod_p\alpha_p(d)
+ \qquad\text{对与支撑互素的整数 }d.
+\]
+相应的有限 idele 特征标在分歧单位群上限制为 $\alpha_B^{-1}$，与我们的互逆约定一致。这两个特征标均为偶。事实上，它们在 $-1$ 上的取值为
+\[
+ \left(\prod_{p^e\Vert N}w_{p^e}\chi_{h_*}(p)^e\right)
+                      \chi_{h_*}(-1)(-1)=1,
+\]
+这是因为 $E^{(h_*)}$ 的函数方程符号为偶。这些特征标的阶为 $2$ 的幂。
+
+\paragraph{变换规律与良素数 Hecke 关系。}
+选择一个固定正整数 $c_0$，使其被所有出现的单位群的阶整除。此选择可以一致作出：有理定号四元数整序的单位群的阶有界。构造
+\begin{equation}
+ H_M(n)=c_0\sum_z\frac{P_M(z)\chi_{h_*}(\Nrd z)}{|R_z^\times|}
+             \sum_{\substack{x\in B^0\\-x^2=n}}f(z^{-1}xz),
+ \qquad H_M(\tau)=\sum_{n\geq1}H_M(n)q^n.
+\label{cs:weighted-theta}
+\end{equation}
+范数特征标在有理点群 $B^\times$ 上平凡，因为其有理约化范数为正。刚才检验的右侧变换规律，使式~\eqref{cs:weighted-theta} 与代表元的选择无关。
+
+为证明标量模性，将 $(B^0,Q)$ 的 Weil 表示作用于 $f$ 及无穷处的 高斯函数 \citep{Weil1964}。在有限素数处，对导子为 $\Z_p$ 的加性特征标，局部公式为 \citep[第~4.3 节，第~1965--1966 页]{PalDeVeraPiquero2019}
+\[
+ \begin{aligned}
+ \omega(n(b))f_p(x)&=\mathbf e_p(bQ(x))f_p(x),\\
+ \omega(m(u))f_p(x)&=\gamma_p(u)|u|_p^{3/2}f_p(ux),
+ &\omega(w)f_p&=\gamma_p\widehat f_p.
+ \end{aligned}
+\]
+这里 $n(b)=\left(\begin{smallmatrix}1&b\\0&1\end{smallmatrix}\right)$、$m(u)=\operatorname{diag}(u,u^{-1})$，而 $w$ 为 Weyl 元素。整的 $b$ 保持 $f_p$，因为 $Q$ 在其支撑上为整。选取一个使 $f_p$ 平移不变的格；其对偶格包含 $\widehat f_p$ 的支撑。当 $a_p$ 充分大时，型 $p^{a_p}Q$ 在该对偶格上为整。因此，$n(p^{a_p}b)$ 保持 $\widehat f_p$，再经 $w$ 共轭，即得在充分深的下幺幂群作用下的不变性。这一论证在 $2$ 处及任意有限的特征标深度也都成立。
+
+采用同一个加性特征标及提升，与通常 theta 的三重参考直线比较。在表示 $B=(-a,-b)$ 下，二次型为 $aX^2+bY^2+abZ^2$。其对角 Weil 因子与参考因子的比为
+\[
+                   (a,u)_p(b,u)_p(ab,u)_p=((ab)^2,u)_p=1.
+\]
+这一计算在 $\Q_2$ 上也成立。因此，剩余的局部对角标量为 $\alpha_p(u)$。上幺幂元、对角单位及充分深的下幺幂元生成所需的局部 $\Gamma_0$ 子群：明确地，对于单位 $a$，有
+\[
+ \begin{pmatrix}a&b\\c&d\end{pmatrix}
+ =n^-(c/a)m(a)n(b/a).
+\]
+选择深度时，还须兼顾通常 theta 参考直线及特征标导子。由于两个表示具有相同的奇中心作用，亚辛提升的中心歧义在比较中抵消。在选定深度，$a$ 模特征标导子同余于 $d^{-1}$，故局部右侧特征值为 $\alpha_p(d)^{-1}$。限制到经典形式时使用有限分量的逆，因而给出特征标 $\eta_B(d)$。经 $z$ 共轭保持 $Q$，并与 Weil 作用交换，所以所有加项具有同样的级与标量特征标。在良约化奇素数处，该格为球型。高斯函数给出权 $3/2$，正定性给出每个尖点处的全纯性。因此，$H_M$ 是级支撑于 $2Nh_*\ell$ 的经典形式。
+
+在素数 $p\nmid 2Nh_*\ell$ 处，邻接关系的 Hecke 特征值为
+\[
+                         \eta_B(p)\chi_{h_*}(p)a_p(E).
+\]
+因子 $\chi_{h_*}(p)$ 来自 Brandt 邻接对象的约化范数，$\eta_B(p)$ 则来自其他素数处的伸缩。
+
+重数可直接在矩阵整序中读出。置 $y=px$。若 $y$ 本原且 $Q(y)$ 被 $p^2$ 整除，则其非零幂零约化具有唯一的不变直线；在适应该直线的基下，另一个非对角元被 $p^2$ 整除，因此恰有一个邻接对象使 $y/p$ 为整。若 $y/p$ 为整，则其约化具有 $1+(-Q(y/p)/p)$ 条不变直线，但约化为零时还多出 $p$ 条直线。这些恰为权 $3/2$ Hecke 递推的中间项与末项。因子 $|R_z^\times|^{-1}$ 是使 Brandt 转移成立的轨道—稳定子因子。由于 $P_M$ 的特征关系模 $2^M$ 成立，$H_M$ 的这一关系也模该精度成立。
+
+置 $d=|h_*|$。权迫使 $Q(x)$ 被 $d$ 整除。在最后的筛选投影之前，系数为 $a_M(n)=H_M(dn)$ 的级数，是关于 $Q/d$ 的同一个加权 theta 和。其三元行列式乘以 $d^{-3}$，该因子的平方类为 $d$；因此，标量特征标多出因子 $(d/\cdot)$。将 $dn$ 代入良素数递推，保持 $\eta_B\chi_{h_*}$ 不变。现在应用筛选投影。提取这些倍数指标处的系数，将特征标变为 $\psi_M=\eta_B( |h_*|/\cdot)$，而 $\eta_M=\eta_B\chi_{h_*}$ 是良素数特征值的特征标。它们的商为二次特征标。因此，邻接关系变为式~\eqref{cs:hecke-recurrence}。每一步操作的级都支撑于 $S\cup\{\ell\}$。
+
+\paragraph{加权迹恒等式。}
+现在已经构造出形式及其递推。接下来，将一个无平方因子指标处的系数与原属和的约化相等同，并明确保留定向的重数及单位稳定子。
+
+对于筛选条件内的无平方因子 $D$，置 $n=|h_*|D=-k$。式~\eqref{cs:weighted-theta} 中计数的每个 $x$，通过将 $\sqrt{k}$ 送到 $x$，恰对应于全整序 $\mathcal O_{K_D}$ 到 $R_z$ 的一个最优嵌入。在 $2$ 处，生成元为 $(1+\sqrt{k})/2$，这就是上文整性条件必要的原因。在一个分裂的级素数处，循环级定向有两种选择；在 $\ell$ 处，不分歧二次定向也有两种选择。在其余素数处只有一个局部轨道。分裂级处的断言由将稳定格分解为两个幂等直和分量得出：阶为 $p^e$ 的循环商迫使整个商落在一个直和分量中。除代数素数处的断言来自约化范数奇偶性所给出的两个陪集。在 $2Nh_*\ell$ 之外的素数处，稳定格是二次整序的分式理想，因而给出唯一的局部轨道。
+
+固定一组定向及一个有理嵌入 $x_0$。相应的整体最优嵌入轨道由 $\Pic(\mathcal O_{K_D})$ 参数化。明确地，一旦固定一个 阿代尔代表元 $z_0$，各代表元就为 $z_{\mathfrak a}=a z_0$，其中 $a\in\widehat K_D^\times$；将 $a$ 乘以 $K_D^\times$ 或 $\widehat{\mathcal O}_{K_D}^{\times}$ 中的元素，恰好给出同一个类。由于 $a$ 与 $x_0$ 交换，Schwartz 因子在这个类群轨道上恒定。其剩余的相对权为
+\[
+             \chi_{h_*}(\Nrd a)
+              =\chi_{h_*}(\operatorname{Norm}_{K_D/\Q}a),
+\]
+即不分歧属特征标。这个计算确立了加权恒等式，而不只是一个不带权的对应。
+
+为使论证完整，稳定子因子也必须精确计入。给定 $R_z$ 中每个嵌入轨道具有 $|R_z^\times|/|\mathcal O_{K_D}^\times|=|R_z^\times|/2$ 个元素。因此，除以 $|R_z^\times|$ 后，其贡献为相应类群项的一半。这里计数的是带定向的嵌入，而不是共轭对：$x$ 与 $-x$ 在 $\ell$ 处的定向相反，不可能被一个整序单位共轭，因为整序单位在 $\mathbf F_{\ell^2}$ 上的剩余共轭作用平凡。在惰性素数处的 CM 约化将这些项与 Heegner 点的约化相等同，并与理想作用交换；循环子群携带选定的级定向。在 $\ell$ 处固定剩余域等同，便可在 \citet{Deuring1941} 的约化与嵌入对应中保留该定向；参见 \citep[arXiv 第~1 版，定理~3.1、推论~3.2 及第~3.6 节的注~1]{CornutJetchev2013} 和 \citep[第~2.4--2.6 和~4.1 节]{JetchevKane2011}。前述注释说明，忘掉这个等同会将共轭嵌入等同。这里两种定向都保留在 theta 和中。
+
+选取初始定向，使其与定义 $P_D$ 的 Heegner 点一致。其轨道上的恒定权是一个相位 $\zeta_M(D)\in\mu_{2^\infty}$，因为所有局部权都是单位。在 $p^e\Vert N$ 处改变定向，使 Schwartz 因子乘以 $w_{p^e}\chi_{h_*}(p)^e$，也使按范数特征标加权的参数化取值乘以同一个符号。在 $\ell$ 处，两个符号都为 $-1$，因为 $\sigma\chi_{h_*}(\ell)=-1$。因此，全部 $2^{\omega(N)+1}$ 组定向中的每一组都贡献同一个项。固定乘子 $L$ 已计入 $P_M$，故比较公式为
+\begin{equation}
+ a_M(D)=c_0\,2^{\omega(N)}\zeta_M(D)\,
+           \lambda_M\bigl(\operatorname{red}_{\ell}(L P_D)\bigr)
+                           \pmod{2^M}.
+\label{cs:weighted-trace-identity}
+\end{equation}
+$\ell$ 处的初始基及初始定向只影响 $\zeta_M(D)$。式~\eqref{cs:weighted-trace-identity} 用一个特征标和确定归一化，没有类数分母。所有有理乘子都固定，与 $D$ 及 $\ell$ 无关。
+
+若乘积导数为零，Gross--Zagier 定理使 $P_D$ 成为挠点。固定乘子将其消去：属和及其扭曲比较定义在双二次域上。固定椭圆曲线在次数至多为四的扩张中的挠点群一致有界；这一点可通过在两个剩余特征不同的固定良素数处，约化其与剩余特征互素的挠点部分来说明；剩余次数至多为四。因此，系数在所述精度下为零。若导数非零，则将点写在自由扭曲直线上。在该直线上可除以 $2^{j(P_D)}$，意味着约化并应用 $\lambda_M$ 后仍有同样的可除性，至多相差固定次数比较及固定乘子。反过来，一个可见的像使 $j(P_D)$ 不超过其可见赋值加上一个固定常数。利用式~\eqref{cs:odd-bound-hypothesis}，式~\eqref{cs:weighted-trace-identity} 证明了式~\eqref{cs:odd-detection} 和~\eqref{cs:odd-lower-bound}。当系数可见时，Gross--Zagier--Kolyvagin 定理随后给出单零点及有限的 $\Sha$。针对 $D_w$ 的检测构造提供最后一个断言。固定分母或乘子仅使 $M$ 减小一个固定量；重新编号精度即可得到所述形式。
+\end{proof}
+
+\subsection{最小归一化深度}
+
+现在从系数赋值中减去素数权重 $w(D)$，并取最小值。这一归一化在选择任何素数阵列之前就固定。达到最小值将检测解析秩，并控制有限 Selmer 贡献；对于奇来源，这要通过下文的有界权重序列及有限实现来解释。
+
+对于偶来源，先重新缩放 $g$，使其在某个系数非零的无平方因子指标处满足 $a(D_0)=1$。由命题~\ref{prop:even-coefficients}，其在无平方因子指标处非零系数的赋值此时都是整数。置
+\begin{equation}
+              \delta=\min_D\{v(a(D))-w(D)\},\qquad
+ A(D)=\begin{cases}
+ 1,&v(a(D))=\delta+w(D),\\
+ 0,&\text{其他情形},
+ \end{cases}
+\label{cs:even-symbol}
+\end{equation}
+并在筛选条件之外令 $A(D)=0$。这个最小值存在：下界一致，归一化后可见赋值为整数，权重的小数部分固定，并且存在一个非零见证量。
+
+对于奇来源，在其精度序列上固定一个非主超滤子 $\mathcal U$。考虑所有容许指标序列 $D_M$，要求 $w(D_M)$ 有界，且 $v(a_M(D_M))$ 在一个属于该超滤子的大集上可见。对于每个这样的序列，其归一化深度在一个离散集合中有下界。令 $\delta$ 为能在一个超滤子大集上达到的最小深度。这个最小深度存在且能达到：一致下界使它有下界，离散性给出最小值，而固定见证量使可能的最小值有上界。对于一个有界权重的容许序列 $\mathbf D=(D_M)$，定义
+\[
+ A(\mathbf D)=1
+ \quad\Longleftrightarrow\quad
+ \{M:v(a_M(D_M))=\delta+w(D_M)\}\in\mathcal U,
+\]
+否则置 $A(\mathbf D)=0$。在讨论有限配置时，我们省略序列记号；每次应用都使用它们的同时有限实现，这一点将在下文证明。
+
+对于奇来源，支撑单位符号的最小权重，也在达到深度 $\delta$ 的同一类有界权重序列中取最小值。限制到一个超滤子大集后，这样一个序列的权重可以保持恒定，因为它属于 $\tfrac12\Z_{\ge0}$ 的一个有界子集。这些恒定权重构成的集合非空，并具有最小元素 $m$。若在一个超滤子大集的阶段上出现权重小于 $m$ 的单位符号，则在每个阶段选取一个这样的指标，就会与 $m$ 的定义矛盾。
+
+\begin{lemma}[固定权重界下的一致性]
+\label{cs:fixed-weight-uniformity}
+对于每个固定的 $W$，在一个由充分高精度组成的超滤子大集上，对于每个满足 $w(D)\leq W$ 的容许指标，都有
+\[
+                   v(a_M(D))\geq\delta+w(D)
+\]
+其中赋值截断到工作精度。任意有限组有界权重的稳定符号断言，都能在这样的精度下同时实现。该定义允许任意多个权重为零的根型因子。
+\end{lemma}
+
+\begin{proof}
+若第一个断言在一个超滤子大集上不成立，则在其中每层选取一个违反该断言的 $D_M$。其权重受 $W$ 控制，归一化深度位于一个固定的有界离散范围内。在一个超滤子大集上选定一个深度后，就与 $\delta$ 的定义矛盾。对于有限组稳定比特，取其超滤子大实现集合之交。该论证只使用权重界，而不使用素数数目或大小的界。在超过所选权重界时，只要权重充分大，命题~\ref{prop:odd-coefficients} 中的截断下界估计仍可提供任意指定的有界深度整除性检验。这里并不声称存在一个对所有无界权重都有效的有限层。
+\end{proof}
+
+\begin{proposition}[通过单位符号进行检测]
+\label{prop:unit-symbol-detection}
+对于任一种系数来源，$A(D)=1$ 蕴含指定的解析阶：偶情形为零，奇情形为一。在每个这样的指标处，
+\begin{align}
+ v({\cal L}(h))&\leq2w(D)+C &&\text{在偶情形},
+ \label{cs:even-sharp}\\
+ j(P_D)&\leq w(D)+C &&\text{在奇情形},
+ \label{cs:odd-sharp}\\
+ s(h)&\leq C,\qquad \dim_{\mathbf F_2}\Sel_2(E^{(h)}/\Q)\leq C.
+ \label{cs:unit-selmer-bound}
+\end{align}
+选定原曲线、筛选条件、系数归一化及属伴随参数后，这些常数就固定。对于奇来源，它们与检测素数及工作精度无关，也与活跃素数的数目和大小无关。关于奇来源符号的陈述，通过引理~\ref{cs:fixed-weight-uniformity} 中的有限实现来使用。
+\end{proposition}
+
+\begin{proof}
+在偶情形，将 $v(a(D))=\delta+w(D)$ 代入式~\eqref{cs:even-value} 和~\eqref{cs:even-lower-bound}。在奇情形，使用大于有限多个待检验深度的精度，并应用式~\eqref{cs:odd-detection} 和~\eqref{cs:odd-lower-bound}。常数 $\delta$ 固定，且比较常数一致，从而证明前两个不等式以及 $s(h)$ 的界。在这些指标处，解析阶已确定，因此 Gross--Zagier--Kolyvagin 定理给出相同的代数秩及有限的 $\Sha$ \citep{GrossZagier1986,Kolyvagin1990}。于是，$2$-Selmer 正合列将其维数控制在代数秩、有理 $2$ 挠点的固定界及 $\Sha$ 的 $2$ 部分长度之和内。这就在尚未检测解析阶的指标处不作任何有限性假设的情况下，证明了最后一个断言。
+\end{proof}

@@ -1,0 +1,678 @@
+% Modified: Chinese translation and typesetting, 2026-11-14.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{整数可解性的有限有理检验}
+\label{sec:reduction}
+
+我们构造引言中宣布的有限有理检验，并证明所有检验均成功就迫使存在一个普通整数零点。
+此构造具有普通整数模型。
+反过来，紧致性将把所有检验的一个模型嵌入 \(\Q\) 的初等扩张，其中对环元素取值的算术限制将迫使存在整数解。
+后续各节证明这里使用的算术结果。
+
+椭圆点数据首先给出整数指标的一个加性赋值。
+一个局部比较将从环元素的取值恢复这些指标，并确定两个局部检验条件。
+
+\subsection{椭圆指标与局部比较}
+\label{red:local-comparison-section}
+
+固定数域、对合和椭圆曲线
+\begin{equation}\label{ell:data}
+ F=\Q(\sqrt2),\qquad d=75-53\sqrt2,\qquad
+ E:\ y^2=x^3-d^2x,
+\end{equation}
+其中 \(\sigma\) 是 \(F/\Q\) 的非平凡自同构。
+以下结果在第~\ref{ell:section} 节证明，它提供所需的整数指标。
+
+\begin{proposition}\label{ell:rank}
+群 $E(F)$ 的秩为一。
+因此存在正整数 $m$ 和非挠点 $P\in E(F)$，使得
+\[
+                         mE(F)=\Z P.
+\]
+我们将这样的 $m$ 和 $P$ 一次性固定下来。
+\end{proposition}
+
+现在描述递归理论将施加的点数据。
+设 \(R\) 是特征零的整环，满足 \(\sqrt2\notin\Frac(R)\)，并记
+\[
+ R_F=R[\sqrt2],\qquad F_R=\Frac(R)(\sqrt2).
+\]
+对于每个 \(a\in R\)，考虑满足下列条件的点 \(T_a\in E(F_R)\)：
+\begin{equation}\label{red:elliptic-axioms}
+\begin{gathered}
+ T_0=O,\qquad T_1=P,\qquad
+ T_{a+a'}=T_a+T_{a'}\quad(a,a'\in R),\\
+ T_a\in mE(F_R)\quad(a\in R),\\
+ a\ne0\Longrightarrow T_a\text{ 是有限点且 }x(T_a)y(T_a)\ne0.
+\end{gathered}
+\end{equation}
+该理论将提供六个取值于环的一元函数 \(x_0,x_1,x_2,y_0,y_1,y_2\)。
+当 \(a\ne0\) 时，要求它们满足 \(x_2(a)y_2(a)\ne0\) 以及
+\begin{equation}\label{red:coordinate-functions}
+ x(T_a)=\frac{x_0(a)+x_1(a)\sqrt2}{x_2(a)},\qquad
+ y(T_a)=\frac{y_0(a)+y_1(a)\sqrt2}{y_2(a)}.
+\end{equation}
+它们在 \(a=0\) 处的值不受限制，因为 \(T_0=O\)。
+在整数模型中，我们将取 \(T_a=aP\)。
+用环元素表示坐标，还将使 \(R\) 上的一致高度界能够控制这些坐标的高度。
+
+为进行算术分析，考虑一个普通多分类结构的初等扩张，该结构包含 \(\Q,\Z,\R,F\)、素数与赋值关系、高度函数、椭圆倍乘映射以及有限乘积函数。
+我们称原结构中的元素为\emph{普通}元素；带星号的分类满足带有普通参数的相同一阶陈述。
+暂时假设 \(R\) 嵌入这样的扩张的有理数分类 \({}^*\Q\)。
+其分式域解释将 \(F_R\) 嵌入 \({}^*F\)。
+用波浪号表示环元素、域元素或点的像。
+稍后紧致性将提供一个扩张及其中具有这些性质的嵌入环。
+
+恒等式 \(mE(F)=\Z P\) 转移到此扩张中：\(mE({}^*F)\) 中的每个点都唯一地写成 \(nP\)，其中 \(n\in{}^*\Z\)。
+定义
+\begin{equation}\label{red:eta}
+                         \widetilde T_a=\eta(a)P.
+\end{equation}
+群律公理给出
+\begin{equation}\label{red:additivity}
+       \eta(a+a')=\eta(a)+\eta(a'),\qquad \eta(1)=1.
+\end{equation}
+若 \(\eta(a)=0\)，则 \(T_a=O\)，有限点公理迫使 \(a=0\)。
+因此 \(\eta:R\to{}^*\Z\) 是加性单射。
+对 \eqref{red:eta} 取共轭，得到 \(\widetilde T_a^\sigma=\eta(a)P^\sigma\)。
+我们不对 \(\eta(aa')\) 作任何假设。
+
+对于非零 \(h\in R\)，\(T_{ha}\) 与 \(T_h\) 的指标之比为 \(\eta(ha)/\eta(h)\)，它不一定等于 \(\eta(a)\)。
+我们将从点参数局部恢复此比值，并用第二个比较将其与 \(\eta(a)\) 在所需精度下认同。
+
+对于满足 \(y\ne0\) 的有限点，置 \(z=-x/y\)，并约定 \(z(O)=0\)。
+\(P\) 的每个非零倍点均避开二阶挠点，所以对每个整数 \(n\)，\(z(nP)\) 都有定义。
+记
+\[
+ \ell(Z)=Z+\sum_{t\ge2}c_tZ^t\in F[[Z]],\qquad
+ \ell_K(Z)=Z+\sum_{2\le t\le K}c_tZ^t
+\]
+分别为以此参数表示的形式对数及其截断至 \(K\) 次的多项式。
+这些截断多项式可由固定方程有效计算。
+第~\ref{ell:section} 节将对固定的 \(F\) 有理点 \(P,P^\sigma\) 的整数倍点证明以下一致断言。
+
+\begin{proposition}\label{ell:formal}
+存在一个固定的有限有理素数集 $S_E$，具有以下性质。
+设 $p\notin S_E$，$v$ 是 $F$ 中 $p$ 上方的任意位，并按 $v(p)=1$ 规范化；设 $n,n'\in\Z$，其中 $n'\ne0$。
+假设 $nP,n'P$ 在 $v$ 处约化为 $O$。
+则
+\begin{equation}\label{ell:ratio}
+           v\!\left(\frac{z(nP)}{z(n'P)}\right)=v_p(n/n').
+\end{equation}
+对于每个整数 $K\ge1$，若还满足 $p>K+1$ 和 $v_p(n/n')\ge0$，则 $\ell_K(z(n'P))\ne0$，且
+\begin{equation}\label{ell:truncation}
+ v\!\left(\frac{\ell_K(z(nP))}{\ell_K(z(n'P))}-\frac n{n'}\right)
+                         \ge K.
+\end{equation}
+将 $E,P,\ell_K$ 替换为 $E^\sigma,P^\sigma,\ell_K^\sigma$，并对共轭点施加相应的约化为 $O$ 的假设后，这两个断言在同一个位 $v$ 处也成立。
+这里及下文，零的赋值取为 $+\infty$，因此也包含 $n=0$ 的情形。
+\end{proposition}
+
+这两个估计提供不同类型的局部信息。
+式 \eqref{ell:ratio} 在不假设指标之比为整的情况下，从点参数确定该比值的赋值。
+一旦知道指标之比为整，\eqref{ell:truncation} 就用有限多项式求值之比逼近它。
+下一引理结合这两种控制。
+
+约化为 \(O\) 采用其通常的赋值含义，并转移到初等扩张中。
+所转移的只是已陈述的、关于固定的 \(F\) 有理点 \(P,P^\sigma\) 的整数倍点及有限多项式 \(\ell_K,\ell_K^\sigma\) 求值的断言；在扩张中不对任何无穷形式级数求值。
+
+\begin{samepage}
+\begin{lemma}[局部比较]\label{red:local-comparison}
+设 \(K\ge1\) 为普通整数。
+设 \(q\) 是环境整数分类 \({}^*\Z\) 中的素数，可以是非普通的，满足 \(q\notin S_E\) 和 \(q>K+1\)；设 \(v_*\) 是 \({}^*F\) 中 \(q\) 上方的一个位，并按 \(v_*(q)=1\) 规范化。
+假设存在非零 \(h,j_0\in R\)，其选择独立于 \(a\)，使得对于每个 \(a\in R\)：
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item 点 \(\widetilde T_h,\widetilde T_{ha}\) 在 \(v_*\) 处约化为 \(O\)，值 \(\ell_K(z(\widetilde T_h))\) 非零，且
+\[
+ v_*\!\left(
+ \frac{\ell_K(z(\widetilde T_{ha}))}{\ell_K(z(\widetilde T_h))}
+                   -\widetilde a\right)\ge K.
+\]
+\item 点 \(\widetilde T_{j_0}^{\sigma}\) 和 \(\widetilde T_{(h-4)a}^{\sigma}\) 在同一个位 \(v_*\) 处，在共轭曲线上约化为 \(O\)，且
+\[
+ v_*\!\left(
+ \frac{z(\widetilde T_{(h-4)a}^{\sigma})}
+      {z(\widetilde T_{j_0}^{\sigma})}\right)\ge K.
+\]
+\end{enumerate}
+则每个 \(\widetilde a\) 在 \(q\) 处为整，且
+\[
+                       v_q(\widetilde a-\eta(a))\ge K
+                       \qquad(a\in R).
+\]
+这里 \(z(O)=0\)。
+(ii) 中的分母非零，因为 \(j_0\ne0\)，且 \eqref{red:elliptic-axioms} 中的非零点具有非零的 \(x\) 坐标和 \(y\) 坐标。
+\end{lemma}
+\end{samepage}
+
+\begin{proof}
+将命题~\ref{ell:formal} 中的形式参数赋值等式转移到 \(v_*\) 处的共轭点。
+(ii) 中的比较给出
+\[
+ v_q\!\left(\frac{\eta((h-4)a)}{\eta(j_0)}\right)\ge K.
+\]
+分母是非零环境整数，所以其 \(q\) 赋值非负。
+因此
+\begin{equation}\label{red:alternate-index}
+                         v_q(\eta((h-4)a))\ge K.
+\end{equation}
+置 \(V_a=\eta(ha)\)。
+将加性应用于 \((h-4)a=ha-4a\)，并包括 \(a=1\) 的情形，得到
+\[
+              V_a\equiv4\eta(a)\pmod{q^K},\qquad
+              V_1\equiv4\pmod{q^K}.
+\]
+由于 \(q\ne2\)，\(V_1\) 是 \(q\) 单位。
+环境整数 \(V_a,\eta(a)\) 在 \(q\) 处为整，从而
+\begin{equation}\label{red:actual-slope}
+       V_a/V_1\text{ 在 \(q\) 处为整},\qquad
+       V_a/V_1\equiv\eta(a)\pmod{q^K}.
+\end{equation}
+第一组点的指标为 \(V_1\) 和 \(V_a\)。
+它们约化为 \(O\)，分母指标非零，且现在已知其比值为整。
+因此，命题~\ref{ell:formal} 中的截断对数断言给出
+\[
+ v_*\!\left(
+ \frac{\ell_K(z(\widetilde T_{ha}))}{\ell_K(z(\widetilde T_h))}
+                         -\frac{V_a}{V_1}\right)\ge K.
+\]
+(i) 中的比较将同一个对数比值与 \(\widetilde a\) 联系起来。
+将其与上一式及 \eqref{red:actual-slope} 结合，即证明所需同余，因为 \(v_*\) 在 \({}^*\Q\) 上的限制为 \(v_q\)。
+这也证明了 \(\widetilde a\) 在 \(q\) 处为整。
+分子指标为零的情形由约定 \(v_q(0)=+\infty\) 涵盖。
+
+\end{proof}
+
+同一个 \(h\) 必须适用于每个 \(a\)，因为计算同时使用了 \(a\) 和 \(1\)。
+我们将施加这些比较的环语言版本，并在高度估计检测到的素数处得到其赋值假设。
+
+\subsection{接触素数与普通整数见证量}
+\label{red:arithmetic-inputs}
+
+全文以 \(\hgt\) 表示绝对对数 Weil 高度。
+下一个结果识别出一些素数，它们的乘积控制有理点的高度。
+其证明见第~\ref{hei:section} 节。
+
+\begin{theorem}[五点高度估计]\label{hei:height}
+存在五个互不相同的点 $\mathcal C\subset\mathbf P^1(\Q)$，其中包含 $\infty$；还存在有限有理素数集 $S$ 以及常数 $H,c>0$，具有以下性质。
+对于每个 $b\in\mathcal C$，选择在 $b$ 处消失的本原整系数线性形式 $L_b(U,V)$，且 $L_\infty(U,V)=V$。
+对于 $s=(u:v)\in\mathbf P^1(\Q)\setminus\mathcal C$，令 $M_S(s)$ 为满足下述条件的素数 $q\notin S$ 的无重复乘积：整数
+\begin{equation}\label{hei:radical}
+ v_q(L_b(u,v))-\min\{v_q(u),v_q(v)\},\qquad b\in\mathcal C,
+\end{equation}
+中至少有一个为奇数。
+这里 $v_q(q)=1$ 且 $v_q(0)=+\infty$。
+则
+\begin{equation}\label{hei:height-bound}
+                    \hgt(s)\le H M_S(s)^c.
+\end{equation}
+\end{theorem}
+
+将 $(u,v)$ 乘以非零有理标量，会给 \eqref{hei:radical} 中的两项加上相同的赋值，所以每个接触阶都与所选齐次坐标无关。
+将坐标缩放至在 $q$ 处为整且本原后，该阶非负。
+固定本原整数坐标时，非零整数 $L_b(u,v)$ 只有有限多个素因子，所以定义 $M_S(s)$ 的乘积有限。
+
+对于正整数 \(K\) 及满足 \(M_S(s)^K\mid e\) 的非零整数 \(e\)，该估计给出
+\[
+                         \hgt(s)\le H|e|^{c/K}.
+\]
+在归约中，同一个多项式误差将对每个环元素的表示充当 \(e\)。
+这就是指数 \(c\) 必须固定的原因，尽管并不需要其精确值。
+以下直接推论允许再加入局部检验所需的固定排除素数。
+
+\begin{corollary}\label{hei:enlarge-exceptions}
+若 $S'\supset S$ 是任意固定有限素数集，则
+\[
+ \hgt(s)\le H\left(\prod_{q\in S'\setminus S}q\right)^c
+                      M_{S'}(s)^c
+ \qquad(s\in\mathbf P^1(\Q)\setminus\mathcal C).
+\]
+特别地，扩大例外集只改变常数，而不改变指数。
+\end{corollary}
+
+\begin{proof}
+$M_S(s)$ 所计的每个素数，要么也被 $M_{S'}(s)$ 计入，要么属于 $S'\setminus S$。
+因此 $M_S(s)\le(\prod_{q\in S'\setminus S}q)M_{S'}(s)$，应用定理~\ref{hei:height} 即可。
+\end{proof}
+
+为一致地应用此估计，该理论将把每个环元素写成三个分数之和，并对其接触形式的因子施加局部条件。
+以下普通整数结果为这些公理提供见证量。
+它是第~\ref{pri:section} 节所证明的素数模式引理与中国剩余定理计算的直接推论。
+
+\begin{corollary}[普通接触表示]\label{pri:integer-coverage}
+设 \(\mathcal K\subset\Z_{>0}\) 是第~\ref{pri:section} 节的引理~\ref{pri:pattern} 提供的有限乘子集。
+它具有以下性质。
+对于每个整数 \(K\ge1\)、每个 \(A\in\Z\) 及每个实数下界 \(Y_0>0\)，存在整数 \(u_1,u_2,v\)，其中 \(v\ne0\)，使得置 \(u_3=Av-u_1-u_2\) 后，以下条件成立。
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item \textup{表示与素数。}下列十三个数
+\begin{equation}\label{pri:coverage-list}
+ v,\qquad L_b(u_i,v)
+       \quad(1\le i\le3,\ b\in\mathcal C\setminus\{\infty\})
+\end{equation}
+各自都等于 \(\varepsilon k r\)，其中 \(\varepsilon\in\{1,-1\}\)、\(k\in\mathcal K\)，而 \(r>Y_0\) 是正有理素数。
+每个这样的 \(r\) 都在 \(F\) 中分裂，对 \(E\) 和 \(E^\sigma\) 都是良约化素数，位于 \(S_E\) 之外，并满足 \(r>K+1\)。
+
+\item \textup{每个位处的见证量。}对于此列表中每次出现的素数 \(r\) 以及 \(F\) 中其上方的两个位 \(v_r\) 各自，存在非零整数 \(h,j_0\)，其选择独立于 \(a\in\Z\)，使得每个 \(a\in\Z\) 都在普通情形下满足引理~\ref{red:local-comparison} 的条件 (i) 和 (ii)：
+取 \(R=\Z\)、它在普通结构中的恒等嵌入、\(T_a=aP\)、\(q=r\) 及 \(v_*=v_r\)，并按 \(v_r(r)=1\) 规范化。
+在这一特殊化下，波浪号消失。
+在列表中的不同出现位置以及两个位处，可以选择不同的 \(h,j_0\)。
+\end{enumerate}
+集合 \(\mathcal K\) 与 \(K,A,Y_0\) 无关。
+\end{corollary}
+
+第 (2) 项中的两个位是分裂素数上方的两个剩余分支。
+在其中任一个位处，条件 (i) 和 (ii) 使用的都是该同一位处的两条共轭曲线。
+若 \(\mathfrak p\) 是 \(\Z[\sqrt2]\) 中对应于 \(v_r\) 的素理想，则其赋值环为 \((\Z[\sqrt2])_{\mathfrak p}\)，均匀化参数为 \(r\)。
+因此，第 (2) 项中的两个赋值不等式恰好等价于属于 \(r^K(\Z[\sqrt2])_{\mathfrak p}\)；对于其中所指的有限点，约化为 \(O\) 等价于 \(1/x\in r(\Z[\sqrt2])_{\mathfrak p}\)。
+现在用对一般环也有意义的公式来编码这些普通见证量。
+
+\subsection{具有普通整数模型的递归理论}
+\label{red:theory}
+
+设 \(\mathcal T\) 是环语言的一个可数递归扩充中的理论。
+要求其环 \(R\) 为特征零的整环，并满足 \(\sqrt2\notin\Frac(R)\)。
+加入上述六个取值于环的一元函数。
+将 \(T_0\) 解释为 \(O\)；对于 \(a\ne0\)，要求 \eqref{red:coordinate-functions} 中的两个分数定义 \(T_a\in E(F_R)\) 的坐标，且两个分母均非零。
+施加点条件 \eqref{red:elliptic-axioms}。
+
+使用上述结果中的五点集 \(\mathcal C\)、本原接触形式 \(L_b\) 及有限乘子集 \(\mathcal K\)。
+对于每个普通整数 \(K\ge1\)，加入以下表示公理。
+对每个 \(A\in R\)，存在 \(u_1,u_2,v\in R\)，其中 \(v\ne0\)，使得置
+\[
+                            u_3=Av-u_1-u_2,
+\]
+之后，
+\begin{equation}\label{red:contact-list}
+ v,\qquad L_b(u_i,v)\quad
+       (1\le i\le3,\ b\in\mathcal C\setminus\{\infty\})
+\end{equation}
+中的每个成员都等于 \(\varepsilon k r\)，其中 \(\varepsilon\in\{1,-1\}\)、\(k\in\mathcal K\)，而 \(r\in R\) 具有以下性质。
+对列表的不同成员，分别选择 \(r\) 及其辅助数据。
+
+首先要求 \(r\ne0\)、\(rR\) 是真理想，且 \(R/rR\) 是域。
+要求存在 \(B_r\in R\)，满足
+\[
+ B_r^2\equiv2\pmod{rR},\qquad
+ 2B_r\text{ 在 }R/rR\text{ 中可逆}.
+\]
+这些条件定义了 \(R_F\) 的两个极大理想：
+\begin{equation}\label{red:branch-ideals}
+ \mathfrak p_\pm
+ =\ker\bigl(R_F\longrightarrow R/rR,\ \sqrt2\longmapsto\pm B_r\bigr).
+\end{equation}
+它们是要检验的两个剩余分支。
+在整数模型中，它们对应于 \(F\) 中所提供的分裂素数 \(r\) 上方的两个位。
+在一般模型中，它们由商域定义，与环境赋值无关。
+
+对于每个 \(\mathfrak p\in\{\mathfrak p_+,\mathfrak p_-\}\)，要求存在非零 \(h,j_0\in R\)，其选择在该分支处作出且独立于 \(a\)，使得以下条件对每个 \(a\in R\) 成立。
+若一个点是 \(O\)，或满足 \(1/x\in r(R_F)_{\mathfrak p}\)，则称它为\emph{此局部化的形式点}。
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item 点 \(T_h,T_{ha}\) 是此局部化的形式点，\(\ell_K(z(T_h))\ne0\)，且
+\begin{equation}\label{red:primary-test}
+ \frac{\ell_K(z(T_{ha}))}{\ell_K(z(T_h))}-a
+                            \in r^K(R_F)_{\mathfrak p}.
+\end{equation}
+\item 点 \(T_{j_0}^{\sigma},T_{(h-4)a}^{\sigma}\) 是同一局部化处共轭曲线的形式点，且
+\begin{equation}\label{red:alternate-test}
+ \frac{z(T_{(h-4)a}^{\sigma})}{z(T_{j_0}^{\sigma})}
+                            \in r^K(R_F)_{\mathfrak p}.
+\end{equation}
+\end{enumerate}
+这里 \(z(O)=0\)，且由 \(j_0\ne0\) 及 \eqref{red:elliptic-axioms}，\eqref{red:alternate-test} 中的分母非零。
+两个分支可以使用不同的数对 \(h,j_0\)。
+该公理模式包含每个普通 \(K\)；终止性证明稍后将在固定 \(f\) 后选择一个精度。
+
+所有这些条件都可以在 \(R\) 中用递归的一阶表达式表述。
+\(\Frac(R)\) 中不含 \(\sqrt2\) 由下式表达：
+\[
+       \forall a,b\in R\quad b\ne0\Longrightarrow a^2\ne2b^2.
+\]
+\(R_F\) 的元素是环元素对，而 \(F_R\) 的元素是分数 \((A+B\sqrt2)/D\)，其中 \(A,B,D\in R\) 且 \(D\ne0\)。
+因此，系数为 \(F\) 中固定元素的方程可以分离成两个坐标并消去分母。
+椭圆群律，包括单位元情形和例外的加法情形，由有限多个域方程与非等式条件给出。
+属于 \(mE(F_R)\) 通过存在量词指定一个点的坐标来表达，该点的 \(m\) 倍是所给定的点。
+在同一解释下，这些条件都是环公式。
+
+说 \(R/rR\) 是域，是指 \(1\notin rR\)，且每个不在 \(rR\) 中的元素模 \(rR\) 都有逆元。
+对于 \(D'\in F_R\)，断言
+\begin{equation}\label{red:localization-definition}
+                         D'\in r^i(R_F)_{\mathfrak p_\pm}
+\end{equation}
+意指存在 \(X,Y\in R_F\)，使 \(D'=r^iX/Y\)，且 \(Y\) 在 \(\sqrt2\mapsto\pm B_r\) 下的求值模 \(rR\) 非零，因而是该域中的单位。
+这些表示和逆元条件通过环量词表达。
+指数 \(i\) 在每条公理中固定；可变指数的幂运算和赋值函数都不是 \(\mathcal T\) 的组成部分。
+
+\begin{lemma}\label{red:standard-model}
+理论 \(\mathcal T\) 是递归的，并有一个环为 \(\Z\) 的模型。
+在此模型中，每个整数 \(a\) 都满足 \(T_a=aP\)。
+\end{lemma}
+
+\begin{proof}
+环公理和椭圆公理在 \(\Z\) 上取 \(T_a=aP\) 时成立。
+对于非零 \(a\)，坐标属于 \(F\)，并可用整数分子和分母表示；在 \(a=0\) 处为六个坐标函数任意选择整数值。
+非挠点 \(P\) 的非零倍点避开 \(O\) 和二阶挠点，所以它们的 \(x\) 坐标和 \(y\) 坐标均非零。
+
+固定 \(K\ge1\) 和 \(A\in\Z\)。
+推论~\ref{pri:integer-coverage} 提供带有所需固定乘子和正分裂素数的 \eqref{red:contact-list}。
+对于每个这样的 \(r\)，商 \(\Z/r\Z\) 是域。
+分裂性提供模 \(r\) 的 \(2\) 的一个平方根 \(B_r\)，且 \(2B_r\) 可逆，因为 \(r\) 为奇数。
+理想 \eqref{red:branch-ideals} 对应于 \(r\) 上方的两个位。
+在每一个位处，该推论提供对所有整数 \(a\) 固定的非零 \(h,j_0\)，具有所需形式点和两个赋值比较。
+其局部化解释恰好给出 \eqref{red:primary-test} 和 \eqref{red:alternate-test}。
+因此，每条表示公理均成立。
+
+\(\ell_K\) 的系数可以由固定方程计算，且上述解释和公理模式都是有效的。
+有限集、固定整数、有理系数和 \(P\) 的坐标是有限多个精确常数，可以硬编码进该理论。
+它们的存在足以保证下文构造的判定过程存在；不要求对这些固定选择进行有效搜索。
+这里没有使用所有真算术语句的列表。
+\end{proof}
+
+\subsection{有限有理检验与紧致性}
+\label{red:finite-tests}
+
+有限检验还将对每个环元素的取值施加一个正存在量词条件。
+此条件在所有整数上成立，并控制可能出现的极点的阶数奇偶性；第~\ref{par:section} 节将构造它。
+
+\begin{proposition}\label{par:pole-parity}
+存在环语言中带固定有理系数的正存在量词公式 $\Phi(b)$，以及一个有限有理素数集 $S_1$，使得：
+\begin{enumerate}
+\item 对每个 $b\in\Z$，都有 $\Q\models\Phi(b)$；
+\item 若 $b\in\Q^\times$ 且 $\Q\models\Phi(b)$，则对每个 $q\notin S_1$，不等式 $v_q(b)<0$ 蕴含 $v_q(b)\in2\Z$。
+\end{enumerate}
+\end{proposition}
+
+第二个性质并不排除偶数阶极点。
+其后续应用基于一个简单的乘积观察。
+若 $q\notin S_1$，非零 $a,c\in\Q$ 满足 $\Phi(a)$ 和 $\Phi(ac)$，且 $v_q(a)$ 与 $v_q(ac)$ 均为负，则
+\[
+                  v_q(c)=v_q(ac)-v_q(a)\in2\Z.
+\]
+当 $\Phi$ 在有限检验提供的环的每个元素上成立时，第~\ref{red:valuation} 节将应用此观察。
+
+因此，一个整数零点可以为下面施加的所有条件提供有理见证量。
+在反方向上，极点阶数的奇偶性将把环境整数结构中的接触素数与嵌入环的某个被检验的局部化联系起来。
+
+假设存在一个算法判定整系数多项式的有理可解性。
+给定 $f\in\Z[X_1,\ldots,X_n]$，常数情形可以立即处理，因此假设 $f$ 非常数。
+向 $\mathcal T$ 加入常元 $\mathbf a=(a_1,\ldots,a_n)$ 及方程 $f(\mathbf a)=0$，并对所得理论作 Skolem 化。
+这对递归一阶理论是有效的：化为前束形式后，每个存在量词都被一个以前面的全称变量为自变量的函数所替代。
+所得的所有函数符号均取值于环。
+Skolem 化后的公理是矩阵部分不含量词的全称语句。
+
+基项是没有变量的项，由命名常元通过此语言中的环运算和新增函数构成。
+给所有基项作相容的赋值，将在项值组成的环上解释新增函数。
+枚举这些项，为每一项关联一个有理变量，并枚举以下约束：
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item 常元 $0,1$ 及环运算具有其通常的值；
+\item 对每个函数符号，相等的输入元组具有相等的输出；
+\item 每条全称公理的每个基实例均成立；
+\item 每个基项的值都满足命题~\ref{par:pole-parity} 中的正存在量词公式 $\Phi$。
+\end{enumerate}
+(d) 中 $\Phi$ 的见证量是辅助有理变量。
+它们不是环的额外函数的取值，不会产生受 (d) 约束的新基项。
+仅在把有限检验翻译成多项式方程时引入的逆元变量，也作同样区分；它们不被加入由项生成的环。
+
+根据假定的有理可解性算法，此列表的每个有限初始部分都是可判定的。
+事实上，在引入 $\Phi$ 的见证量后，这个有限集合成为多项式等式与非等式条件的一个存在量词布尔组合。
+非零条件 $g\ne0$ 可以用新变量改写为 $gy=1$；有限布尔公式可以化为析取范式；而合取 $g_1=\cdots=g_s=0$ 在 $\Q$ 上等价于 $\sum_i g_i^2=0$。
+消去固定的有理分母，就得到有限多个整系数多项式查询。
+
+若有任何检验失败，就报告 $f$ 没有整数零点。
+这一回答是可靠的：一个整数零点可以扩充引理~\ref{red:standard-model} 的模型，并允许选取 Skolem 函数；其所有基项的值都是整数，因而满足 $\Phi$。
+
+\begin{lemma}\label{red:compactness}
+若每个有限有理检验都成功，则存在第~\ref{red:local-comparison-section}~节指定的多分类结构的一个环境初等扩张、\(\mathcal T\) 的一个模型 \(R\)、满足 \(f(\mathbf a)=0\) 的元组 \(\mathbf a\in R^n\)，以及到其有理数分类中的嵌入 \(R\hookrightarrow{}^*\Q\)，使像中的每个元素都满足 \(\Phi\)。
+\end{lemma}
+
+\begin{proof}
+取第~\ref{red:local-comparison-section}~节指定的普通多分类结构，带有所列的全部函数和关系。
+向此环境结构添加常元，为每个普通元素在其所属分类中命名。
+其初等图由在此扩充结构中为真的所有一阶语句组成。
+使用该初等图，并加入为 Skolem 化后的环语言的每个基项赋值的常元、环约束及函数相容性约束、所有全称基实例，以及每个项值所满足的 $\Phi$。
+每个有限子集都有模型：其有限多个约束属于某个成功的有理检验，并且可以在普通结构中解释。
+其初等图中的有限多个语句本来就在该结构中为真。
+因此，紧致性定理在一个初等扩张中给出同时满足所有条件的赋值；见 \cite{Marker2002}。
+
+令 $R$ 为所有基项的值构成的集合。
+约束 (a) 使其成为 ${}^*\Q$ 的子环。
+通过将新增函数的符号应用于代表基项，解释每个新增函数。
+约束 (b) 保证所得结果与代表的选择无关。
+$R$ 的每个元素都由某个基项表示，因此 (c) 蕴含 $R$ 中每条 Skolem 化的全称公理。
+其约化结构就是所需的 $\mathcal T$ 模型，而 (d) 给出每个元素的极点阶数奇偶性条件。
+分式域的解释将该嵌入延伸为
+$F_R\hookrightarrow{}^*F$。
+
+环境初等图只在这个存在性论证中使用。
+不要求它是递归的，有限有理检验也从不查询它。
+\end{proof}
+
+现在分析引理~\ref{red:compactness} 提供的任意模型和嵌入。
+所有带星号的对象都指其同一个环境扩张中的对象。
+点条件给出 \eqref{red:eta}--\eqref{red:additivity} 中的加性单射 \(\eta\)。
+
+\subsection{奇赋值选出被检验的分支}
+\label{red:valuation}
+
+高度根积给出的是环境整数分类中的素数，而检验是在环元素 \(r\in R\) 上方的理想处施加的。
+现在把这两类数据联系起来。
+固定普通精度 \(K\ge1\)。
+将高度估计中的有限例外集 \(S\) 扩大为有限集 \(S_K\)，使其包含：
+$\Phi$ 的例外集、$\mathcal K$ 中所有乘子的素因子支撑、为保持接触形式互异及其所需行列式为单位而必须排除的素数、椭圆数据与 $F$ 的坏素数或分歧素数，以及命题~\ref{ell:formal} 在精度 $K$ 下排除的有限多个素数。
+
+用 \(M_K(s)=M_{S_K}(s)\) 表示采用这个更大例外集的根积。
+推论~\ref{hei:enlarge-exceptions} 保持指数不变：若 \(M(s)=M_S(s)\) 是原根积，则
+\[
+ M(s)\le\left(\prod_{q\in S_K\setminus S}q\right)M_K(s),
+ \qquad \hgt(s)\le H_K M_K(s)^c
+\]
+其中 $H_K$ 是普通常数。
+必要时，将 $c$ 一次性增大为正整数。
+
+对于任意 $A\in R$，选择精度为 $K$ 的表示公理所给出的表示，并置 $\widetilde s_i=(\widetilde u_i:\widetilde v)$。
+其所有接触形式都非零，所以 $\widetilde s_i\notin\mathcal C$。
+考虑被某个 $M_K(\widetilde s_i)$ 计入的任意环境素数 $q$。
+这里及下文，带星号分类中的根积、素数或赋值，均是其普通定义转移所得的对象。
+
+令 $t=\min\{v_q(\widetilde u_i),v_q(\widetilde v)\}$。
+在 $q\notin S_K$ 处，五个接触形式的赋值的最小值等于 $t$：它们的系数均为整，且其中一对的行列式为单位。
+由于某个接触深度为奇数，这五个赋值不可能都具有相同的奇偶性。
+特别地，其中有一个是奇数。
+对于它在 \eqref{red:contact-list} 中的表达式 $\varepsilon k r$，$k$ 是 $q$ 单位，从而
+\begin{equation}\label{red:odd-r}
+                            v_q(\widetilde r)\text{ 为奇数}.
+\end{equation}
+
+奇赋值将此环元素 \(r\) 与环境素数 \(q\) 联系起来，但这并不使被检验的局部化成为环境赋值环的子环：\(R\) 可能在 \(q\) 处有分母。
+我们将值群模去由非零环元素的负赋值生成的凸子群。
+极点阶数的奇偶性保证 \(r\) 的奇赋值在此商中仍为正。
+所得赋值的中心随后将选出两个被检验分支中的一个。
+
+\begin{lemma}\label{red:coarsening}
+对于 \eqref{red:odd-r} 中的素数 $q$ 和元素 $r$，存在该表示公理的一个分支 $\mathfrak p\in\{\mathfrak p_+,\mathfrak p_-\}$，以及 ${}^*F$ 中 $q$ 上方的一个环境位 $v_*$，使得对于每个普通整数 $l\ge1$ 和每个 $D'\in F_R$，
+\begin{equation}\label{red:valuation-transfer}
+ D'\in r^l(R_F)_{\mathfrak p}
+               \quad\Longrightarrow\quad v_*(\widetilde D')\ge l.
+\end{equation}
+此被检验局部化的每个形式点，实际上都在 $v_*$ 处约化为 $O$。
+\end{lemma}
+
+\begin{proof}
+令 $J$ 为 ${}^*\Z$ 中由 $v_q$ 在 $\widetilde R\setminus\{0\}$ 上的负值生成的凸子群。
+也就是说，若 $|\gamma|$ 被这些负值的绝对值的某个有限和所界定，则 $\gamma\in J$。
+这一定义是外部的；我们只用它在嵌入环上构造赋值，不将其作为算法或转移公式的一部分。
+
+每个非零环元素的赋值，只要落在 $J$ 中，就都是偶数。
+若 $J=0$，这立即成立。
+否则，给定 $a\ne0$ 且 $v_q(\widetilde a)\in J$，对具有负赋值的环元素取有限乘积，可得 $b\in R\setminus\{0\}$，满足
+$v_q(\widetilde b)<-|v_q(\widetilde a)|$。
+$\widetilde b$ 和 $\widetilde a\widetilde b$ 的赋值均为负。
+命题~\ref{par:pole-parity} 转移所得的 $\Phi$ 的可靠性表明，这两个赋值都是偶数。
+因此它们的差 $v_q(\widetilde a)$ 也是偶数。
+
+由 \eqref{red:odd-r}，$v_q(\widetilde r)$ 不属于 $J$；它为正，因为环元素的每个负赋值都属于 $J$。
+将 $v_q$ 延拓为 ${}^*F$ 上的环境位 $v_*$。
+在固定的分歧素数之外，转移相应的普通位事实可知，它的值群仍为 ${}^*\Z$，并具有相同的规范化。
+将其粗化到有序商群 ${}^*\Z/J$，得到 $w_*$。
+这一粗化赋值在 $\widetilde R$ 上非负：所有原来的负值都变为零。
+它在 $\widetilde R_F$ 上也非负，因为 $\sqrt2$ 为整。
+
+其在嵌入的 \(R_F\) 上的中心的拉回为
+\[
+ \mathfrak p=\{x\in R_F:w_*(\widetilde x)>0\}.
+\]
+这是一个真素理想，且它包含 $r$，因为 $w_*(\widetilde r)>0$。
+另一方面，
+\[
+ R_F/rR_F\simeq(R/rR)[X]/(X^2-2)
+                         \simeq(R/rR)\times(R/rR),
+\]
+其中最后一个同构使用了 $B_r^2=2$ 和 $2B_r$ 的可逆性。
+该乘积环的素理想必为其两个极大理想之一。
+因此 $\mathfrak p$ 恰好是被检验的分支理想 $\mathfrak p_\pm$ 之一。
+
+若 $D'=r^l X/Y$ 如 \eqref{red:localization-definition} 所述，则 $Y\notin\mathfrak p$，所以其像的 $w_*$ 赋值为零。
+因此
+\[
+                       w_*(\widetilde D')\ge l w_*(\widetilde r).
+\]
+对于 $D'=0$，\eqref{red:valuation-transfer} 自动成立。
+否则，若 $J=0$，所示不等式给出 $v_*(\widetilde D')\ge l v_q(\widetilde r)\ge l$。
+若 $J\ne0$，则其凸性蕴含它包含每个普通整数。
+有序商群中的正值由一个大于 $J$ 中每个元素的环境整数代表；同一个不等式再次给出 $v_*(\widetilde D')\ge l$。
+
+最后，被检验的有限形式点满足 $1/x\in r(R_F)_{\mathfrak p}$，所以其实际的 $x$ 赋值为负。
+在良整模型上，这恰好是约化为 $O$ 的条件。
+单位元点也有该约化。
+\end{proof}
+
+\subsection{每个接触素数处的指标同余}
+\label{red:indices}
+
+\begin{proposition}\label{red:index-congruence}
+固定普通 \(K\ge1\)，并使用上述例外集 \(S_K\)。
+对于任意 \(A\in R\)，选择在精度 \(K\) 下提供的一个表示，并置 \(\widetilde s_i=(\widetilde u_i:\widetilde v)\)。
+对于被任意一个 \(M_K(\widetilde s_i)\) 计入的 \({}^*\Z\) 中的每个素数 \(q\)，以及每个 \(a\in R\)，元素 \(\widetilde a\) 在 \(q\) 处为整，且
+\begin{equation}\label{red:index-congruence-equation}
+                         v_q(\widetilde a-\eta(a))\ge K.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+奇接触论证选出一个 \(q\) 赋值为奇数的因子 \(r\)。
+引理~\ref{red:coarsening} 提供它的一个被检验分支及 \(q\) 上方的位 \(v_*\)。
+在此分支处，该理论提供对所有 \(a\in R\) 固定的非零 \(h,j_0\)。
+每个被检验的形式点在其所属曲线上都是 \(v_*\) 处真正的形式点。
+同一引理将隶属关系 \eqref{red:primary-test} 和 \eqref{red:alternate-test} 转化为引理~\ref{red:local-comparison} 中的两个赋值比较，两者均具有精度 \(K\)，且都在这个同一位处进行。
+第一组对数的分母由其公理及嵌入而非零；共轭参数的分母由 \(j_0\ne0\) 和点条件而非零。
+最后，\(q\notin S_K\) 保证 \(q\notin S_E\) 及 \(q>K+1\)。
+因此引理~\ref{red:local-comparison} 的全部假设都成立，其结论即为所需断言。
+\end{proof}
+
+\subsection{高度矛盾}
+\label{red:height-contradiction}
+
+\begin{proposition}\label{red:finite-test-success}
+设 $f\in\Z[X_1,\ldots,X_n]$ 非常数。
+若第~\ref{red:finite-tests}~节为 $f$ 构造的每个有限有理约束系统都可解，则 $f$ 在 $\Z^n$ 中有零点。
+\end{proposition}
+
+\begin{proof}
+选择引理~\ref{red:compactness} 提供的模型，带有其根元组 $\mathbf a$ 和 \eqref{red:eta}--\eqref{red:additivity} 中的加性映射 $\eta$。
+置
+\[
+             \delta=f(\eta(a_1),\ldots,\eta(a_n))\in{}^*\Z.
+\]
+若 $\delta=0$，则环境整数分类满足 $\exists\mathbf x\in\Z^n\ f(\mathbf x)=0$；由初等性，普通整数满足该语句。
+剩下只需考虑 $\delta\ne0$。
+
+记
+\begin{equation}\label{red:B-D}
+ B=\max(1,|\eta(a_1)|,\ldots,|\eta(a_n)|),\qquad
+ D=\max(1,\deg f).
+\end{equation}
+对于某个普通常数 $C_f>0$，转移初等多项式界得到
+\begin{equation}\label{red:error-bound}
+                              |\delta|\le C_f B^D.
+\end{equation}
+选择普通整数 $K\ge cD$，其中 $c$ 是高度估计中固定的正整数指数。
+下文所有例外集和常数均对应于这个固定的 $K$。
+
+图~\ref{fig:finite-test-proof} 概述了为所有 \(A\in R\) 选择的表示如何使用同一个 \(\delta\)。
+
+\input{figures/reduction-overview}
+
+对于任意 $A\in R$，取其精度为 $K$ 的表示，以及被任意一个 $M_K(\widetilde s_i)$ 计入的任意素数 $q$。
+命题~\ref{red:index-congruence} 适用于每个 $a_j$。
+嵌入后的坐标及其整数指标在 \(q\) 处均为整。
+由于在环境域中有 \(f(\widetilde{\mathbf a})=0\)，且 \(f\) 的系数是整数，逐坐标的同余给出
+\begin{equation}\label{red:error-divisibility}
+                                  v_q(\delta)\ge K.
+\end{equation}
+对于每个固定的斜率，\eqref{red:error-divisibility} 现对其根积所计的每个环境素数都成立。
+这是转移以下普通整除性事实所需的内部全称前提：若一个平方自由乘积中的每个素数都以至少 \(K\) 阶整除某个整数，则该乘积的 \(K\) 次幂整除该整数。
+使用转移后的有限乘积函数，得到
+\begin{equation}\label{red:radical-divides}
+                             M_K(\widetilde s_i)^K\mid\delta.
+\end{equation}
+这些粗化可能是在外部逐个素数选择的；进入此转移蕴含的只有刚刚建立的全称断言。
+尽管 \(A\) 及其表示都是任意的，整数 \(\delta\) 对它们全部相同。
+
+由于 $\delta\ne0$，由 \eqref{red:radical-divides} 和 \eqref{red:error-bound} 得到
+\[
+ M_K(\widetilde s_i)^c
+       \le |\delta|^{c/K}
+       \le C_f^{c/K}B^{cD/K}\ll_f B.
+\]
+因此，高度估计蕴含
+\begin{equation}\label{red:slope-height}
+                               \hgt(\widetilde s_i)\ll_f B.
+\end{equation}
+由于 $v\ne0$ 且 $u_1+u_2+u_3=Av$，将普通的三个数之和的对数高度不等式转移到环境结构，得到
+\begin{equation}\label{red:all-ring-height}
+ \hgt(\widetilde A)
+   =\hgt\!\left(\frac{\widetilde u_1}{\widetilde v}
+             +\frac{\widetilde u_2}{\widetilde v}
+             +\frac{\widetilde u_3}{\widetilde v}\right)
+       \le\sum_{i=1}^3\hgt(\widetilde s_i)+\log3
+       \ll_f B \qquad(A\in R).
+\end{equation}
+隐含常数是普通的，且与 $A$ 及根元组无关。
+对 $f$ 的依赖只来自其次数和系数，以及由此固定选定的 $K$。
+
+对于每个非零 \(a_j\)，公式 \eqref{red:coordinate-functions} 用三个环元素 \(x_0(a_j),x_1(a_j),x_2(a_j)\) 表示 \(x(T_{a_j})\)，其中 \(x_2(a_j)\ne0\)。
+对这三个元素应用 \eqref{red:all-ring-height}，并使用固定数域 \(F\) 上的对数高度不等式，得到
+\begin{equation}\label{red:elliptic-upper}
+                         \hgt(x(\eta(a_j)P))\ll_f B.
+\end{equation}
+固定椭圆曲线上的典范高度对普通整数 $n\ne0$ 给出下式，因而经转移后也对环境整数指标给出下式：
+\begin{equation}\label{red:elliptic-lower}
+             \hgt(x(nP))=2\widehat h(P)n^2+O(1),
+                         \qquad\widehat h(P)>0;
+\end{equation}
+见 \cite{Silverman2009}。
+对固定曲线和点，误差项一致有界。
+若 $B>1$，在 \eqref{red:B-D} 中选择达到最大值的非零指标。
+由 \eqref{red:elliptic-upper}--\eqref{red:elliptic-lower} 得到
+\[
+                         2\widehat h(P)B^2\le C B+C'
+\]
+其中常数是普通的，所以 $B$ 被某个普通常数所界定。
+当 $B=1$ 时这也成立。
+
+通过转移普通有限区间的有限描述，${}^*\Z$ 中处于该区间内的每个元素都是普通整数。
+因此，对每个 $j$，都有 $\eta(a_j)=n_j\in\Z$。
+由加性及 $\eta(1)=1$，有 $\eta(n_j)=n_j$；再由单射性得 $R$ 中的 $a_j=n_j$。
+所以关系 $f(\mathbf a)=0$ 给出一个普通整数解。
+在当前所考虑的情形下，这也与 $\delta\ne0$ 矛盾。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:main} 的证明]
+常数多项式可以直接判定。
+对于非常数 $f$，若每个有限有理检验都成功，则命题~\ref{red:finite-test-success} 给出一个整数零点。
+因此，当 $f$ 没有整数零点时，某个有限检验必定失败。
+并行运行有限检验搜索与整数元组枚举，交替为两者分配连续的有限步数。
+当零点存在时，枚举会终止；当零点不存在时，检验搜索会终止。
+两者的回答都是可靠的。
+因此，有理可判定性将推出整数可判定性，与 Davis--Putnam--Robinson--Matiyasevich 定理矛盾
+\cite{DavisPutnamRobinson1961,Matiyasevich1970}。
+\end{proof}

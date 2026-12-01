@@ -1,0 +1,89 @@
+% Modified: Chinese translation and typesetting, 2026-11-14.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{Turing 度与四次正规形}
+\label{red:degree-normal-form}
+
+有限检验归约确定了有理可解性的 Turing 度。
+一个单独的算术电路转换，给出两种受限输入形式的相同 Turing 度。
+
+\begin{corollary}\label{thm:degree-normal-form}
+采用通常的有效编码，令 \(\mathrm{H10}(\Q)\) 为所有具有有理零点的整系数多项式所成的集合，
+其中变量个数是输入的一部分。
+则 \(\mathrm{H10}(\Q)\) 的 Turing 度为 \(0'\)，即停机问题的度。
+对于以下每个受限输入问题，同样如此：
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item 总次数至多为四的整系数多项式的有理可解性；
+\item 给定一个非空有限列表 \(q_1,\ldots,q_s\in\Z[X_1,\ldots,X_N]\)，
+其中每个多项式的总次数都至多为二，判定 \(\sum_{i=1}^s q_i^2\) 是否在 \(\Q^N\) 中有零点。
+\end{enumerate}
+不对变量个数、(ii) 中的加项个数或系数高度施加任何上界。
+\end{corollary}
+
+\begin{proof}
+令 \(\mathrm{H10}(\Z)\) 表示由具有整数零点的整系数多项式构成的类似集合。
+第~\ref{sec:reduction} 节中定理~\ref{thm:main} 的证明所用的并行搜索，
+可以用一个 \(\mathrm{H10}(\Q)\) 预言机替代假设存在的有理数判定程序来运行。
+一旦选定固定算术数据，第~\ref{red:finite-tests} 小节的有限检验就能由 \(f\) 及检验的指标一致地计算出来，
+而每个检验只使用有限次预言机查询。
+因此，该搜索在每个输入上都会停机，证明了
+\[
+                    \mathrm{H10}(\Z)\le_{\mathrm T}\mathrm{H10}(\Q),
+\]
+其中 \(\le_{\mathrm T}\) 表示 Turing 可归约性。
+用于定义 \(\mathcal T\) 的固定选择独立于 \(f\)，所以这个构造给出一台统一的预言机图灵机。
+
+采用 \cite[定理~8.1]{Davis1973} 的形式，Davis--Putnam--Robinson--Matiyasevich 定理
+适用于停机集的正整数编码。
+按照 \cite[第~234 页]{Davis1973} 的做法，利用四平方定理，
+可以把其中的正整数见证替换为 \(1+u_1^2+u_2^2+u_3^2+u_4^2\)。
+对由此得到的固定多项式中的参数作特殊化，就给出从停机集到 \(\mathrm{H10}(\Z)\) 的一个可计算多一归约。
+通过枚举整数元组，整数可解性本身是可计算枚举的，因此它的 Turing 度为 \(0'\)。
+有理可解性也是可计算枚举的：枚举有理数元组，并精确计算输入多项式的值即可。
+每个可计算枚举集合都 Turing 可归约到停机集。
+结合上面显示的预言机归约，这就证明了 \(\mathrm{H10}(\Q)\) 的度为 \(0'\)。
+
+对于次数限制，我们在 \(\Q\) 上应用 \cite[定理~7.5]{Davis1973} 中使用的代数正规化。
+给定 \(f\in\Z[X_1,\ldots,X_n]\)，有效地构造一个计算 \(f\) 的算术电路，
+包含输入节点、整数常数节点，以及加法门和乘法门。
+给每个节点 \(v\) 配置一个新变量 \(Y_v\)。
+对于输入节点 \(X_j\) 和常数节点 \(c\)，分别施加方程
+\[
+                         Y_v-X_j=0,\qquad Y_v-c=0.
+\]
+对于入边来自节点 \(u,w\) 的加法或乘法节点 \(v\)，分别施加方程
+\[
+                    Y_v-Y_u-Y_w=0,\qquad Y_v-Y_uY_w=0.
+\]
+最后，在输出节点处施加 \(Y_{\mathrm{out}}=0\)。
+由此得到一个非空有限列表 \(q_1,\ldots,q_s\)，其中每个整系数多项式的总次数都至多为二，
+使用 \(N=n+m\) 个共同变量 \(\mathbf Z=(\mathbf X,\mathbf Y)\)，其中 \(m\) 是电路节点个数。
+这个过程也处理常数输入。
+沿电路作归纳可知，每个有理输入元组都有唯一的扩充，满足所有门方程，且输出值为 \(f(\mathbf X)\)。
+由于有理数的平方非负，得到
+\[
+\begin{gathered}
+ (\exists\mathbf x\in\Q^n)\ f(\mathbf x)=0
+ \\
+ \Longleftrightarrow\quad
+ (\exists\mathbf z\in\Q^N)\ \bigwedge_{i=1}^s \bigl(q_i(\mathbf z)=0\bigr)\\
+ \Longleftrightarrow\quad
+ (\exists\mathbf z\in\Q^N)\ \sum_{i=1}^s q_i(\mathbf z)^2=0.
+\end{gathered}
+\]
+令 \(S_2\) 表示 (ii) 中给定列表的问题，令 \(H_{\le4}\) 表示 (i) 中的问题。
+先将 \(f\) 映到列表 \((q_1,\ldots,q_s)\)，再展开其平方和，给出可计算多一归约
+\[
+                    \mathrm{H10}(\Q)\le_{\mathrm m}S_2
+                                      \le_{\mathrm m}H_{\le4}.
+\]
+展开后的多项式具有整数系数，总次数至多为四。
+通过枚举有理数元组，这两个目标集合都是可计算枚举的，
+所以这些归约与证明的第一部分表明，二者的 Turing 度均为 \(0'\)。
+
+到这些受限问题的多一归约从 \(\mathrm{H10}(\Q)\) 出发；
+从 \(\mathrm{H10}(\Z)\) 出发的归约仍是 Turing 归约。
+这个论证没有证明 \(\mathrm{H10}(\Q)\) 的多一完备性。
+(ii) 中的列表作为输入的一部分给出，因此无需识别平方和表示。
+这个构造没有给出变量个数或系数高度的上界，也没有给出在 \(\Q\) 中对 \(\Z\) 的单个存在量词定义。
+\end{proof}

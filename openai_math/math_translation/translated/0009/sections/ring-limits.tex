@@ -1,0 +1,448 @@
+% Modified: Chinese translation and typesetting, 2026-11-14.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+
+\section{环类插值与整变形}
+\label{rl:section}
+
+环类论证有两个结论：在一个已知单零点处给出 Heegner 点指数的下界，以及将非零性转移到未知基点。第一个结论在伴随域以有界分歧变化时是一致的；第二个结论则在二元族增长前固定该域。我们先陈述两个结论，再构造它们的上链映射及求值映射。其行列式证明见第~\ref{rd:section} 节。
+
+固定导子为 $N$ 的 $E/\mathbf Q$，记 $T=T_2E$ 及
+$\Lambda=\mathbf Z_2[[t]]$。虚二次域 $K=\mathbf Q(\sqrt k)$ 在 $2N$ 处满足分裂 Heegner 假设。我们排除具有额外单位的两个域，以及当 $E$ 有复乘时它的 CM 域。令 $h$ 为互异带符号良奇素数的乘积，这些素数都在 $K$ 中分裂，且 $(h,k)=1$；允许 $h=1$。整除 $h$ 的素数称为\emph{活跃导子素数}。特征标 $\chi=\chi_h$ 是相应的 $\mathbf Q$ 上二次特征标。
+
+固定满足 $\pi(\infty)=0$ 的模参数化 $\pi:X_0(N)\to E$。以 $H_c$ 表示 $K$ 的导子为 $c$ 的环类域，以 $y_c$ 表示一个导子为 $c$ 的 CM 点在 $\pi$ 下的像，并固定 CM 定向。$\chi_h$ 在 $G_K$ 上的限制通过 $\operatorname{Gal}(H_{|h|}/K)$ 分解。本原加权 Heegner 和为
+\[
+ P_h=\sum_{\sigma\in\operatorname{Gal}(H_{|h|}/K)}
+             \chi_h(\sigma)\,\sigma(y_{|h|}).
+\]
+通过二次扭曲认同，它是 $E^{(h)}(K)$ 中的点。当 $L(E^{(h)},s)$ 与 $L(E^{(hk)},s)$ 的乘积具有单零点时，Heegner 点定理使 $P_h$ 为非挠点，且 $E^{(h)}(K)$ 的秩为一。令 $j_h$ 为 $P_h$ 在秩一自由格
+$E^{(h)}(K)^\wedge_2/\mathrm{torsion}$ 中的指数的 $2$ 进赋值。量 $w(h)$、$s(h)$ 和 $s(hk)$ 具有第~\ref{sec:preliminaries} 节固定的含义；在这一单零点情形，两个 Shafarevich--Tate 群的长度均有限。
+
+\begin{corollary}[环类下界]
+\label{rd:ring-lower}
+上述数据中的每个单零点环类实例都满足
+\begin{equation}
+ 2j_h\ge 4w(h)+s(h)+s(hk)-C(E,A),
+       \qquad \omega(k)\le A.
+ \label{rd:ring-lower-equation}
+\end{equation}
+\end{corollary}
+
+对于第二个结论，固定 $K$ 及基点 $h_0=1$。二元族具有形式
+\begin{equation}
+ h_x=\prod_{q\in Q}(q^*)^{\lambda_q(x)},\qquad
+ \lambda_q:\mathbb F_2^b\longrightarrow\mathbb F_2\text{ 为线性形式},
+ \quad x\in\mathbb F_2^b.
+ \label{rd:binary-data}
+\end{equation}
+$Q$ 中所有素数都是良奇素数，不属于固定支撑，且在 $K$ 中分裂。所有顶点在 $2N$ 处具有相同局部平方类，并具有同一个所需实符号。
+
+\begin{theorem}[固定 \(K\) 的缺失顶点蕴含]
+\label{rd:missing-vertex}
+固定环类数据 \(E,K\)，满足
+\begin{equation}
+ \operatorname{corank}_{\mathbb Z_2}
+       \operatorname{Sel}_{2^\infty}(E/K)=1.
+ \label{rd:base-corank}
+\end{equation}
+假设对任意大的 \(b\) 都存在二元族 \eqref{rd:binary-data}，且对每个非零 \(x\)，乘积
+\(L(E^{(h_x)},s)L(E^{(h_xk)},s)\) 具有单零点，并且
+\begin{equation}
+ 2j_{h_x}-4w(h_x)-s(h_x)-s(h_xk)\le B
+ \label{rd:nonzero-bound}
+\end{equation}
+其中 \(B\) 与族无关。则
+\begin{equation}
+ \operatorname{ord}_{s=1}
+      \bigl(L(E,s)L(E^{(k)},s)\bigr)=1.
+ \label{rd:missing-conclusion}
+\end{equation}
+这一蕴含不假设基点处的 Mordell--Weil 秩为一或 Shafarevich--Tate 群有限。
+\end{theorem}
+
+为证明这些断言，我们将 Heegner 点指数与整 Selmer 行列式比较。本节构造极限复形，以及在新素数处检验其类所需的映射。仅对微分矩阵取极限并不足够：极限中的闭链可能只能提升为有限精度下的近似闭链，而其局部化仍须是交叉上闭链的求值。
+
+这里有两次取极限的过程。在内层构造中，固定 $K$ 及有限活跃支撑，而辅助标量导子素数 $r_i$ 与系数精度变化。额外的惰性\emph{导数素数}将实现求值并切换局部条件。在外层构造中，$K$ 和活跃支撑可以变化，但 $\omega(k)$ 和所保留导数素数的数目有界。第二次取极限给出一致下界；最终的固定 $K$ 转移则使用命题~\ref{rd:family-clearing} 中有界的清分母因子。
+
+我们使用
+\[
+ A_i=(\mathbf Z/2^i\mathbf Z)[t]/(t^i).
+\]
+同样的构造也适用于 $A_i[G]$ 及 $\Lambda[G]$，其中 $G$ 是固定的有限初等阿贝尔 $2$ 群，额外特征标取值于 $G$。关于 $G$ 的生成元数目一致的断言将单独指出；有限图表紧致性本身是针对固定 $G$ 的断言。
+
+\subsection{带有到原始上链的映射的自由模型}
+
+\begin{lemma}[有限 Artin 模型]\label{rl:finite-model}
+设 $(A,\mathfrak m,k)$ 为 Artin 局部环，$D$ 为平坦 $A$ 模组成的复形。假设 $H^*(D\otimes_A k)$ 有限维，且支撑于 $[a,b]$。则存在有界有限自由复形 $C$，满足
+\[
+ \operatorname{rank}_A C^j=\dim_k H^j(D\otimes_A k),
+\]
+并有强形变收缩
+\[
+ i:C\longrightarrow D,\qquad p:D\longrightarrow C,\qquad
+ pi=1,\qquad 1-ip=dh+hd.
+\]
+因此既可得到通向原始复形的映射，也可得到有限模型之间的映射。任何固定有限组链映射、同伦、三角及完美配对都可以转移到这些模型上。
+\end{lemma}
+
+\begin{proof}
+Artin 局部环上的平坦模是自由模，包括无限秩的模。下面给出此论证的一种有用形式。将 $M/\mathfrak mM$ 的一个基提升到平坦模 $M$ 中，并将对应的自由模映到 $M$。由于 $\mathfrak m$ 幂零，其余核为零。平坦性表明核的约化为零，再由幂零性可知核为零。
+
+将剩余复形分裂为微分为零的上同调与可缩的两项圆盘复形的直和。提升所有分次基。这些提升给出分次同构：模 $\mathfrak m$ 的逆可由有限几何级数提升为逆。令 $d_0$ 为所提升的圆盘微分，记 $d=d_0+\epsilon$。$\epsilon$ 的所有系数属于 $\mathfrak m$。对于圆盘收缩 $(i_0,p_0,h_0)$，安排
+$h_0^2=h_0i_0=p_0h_0=0$ 及
+$1-i_0p_0=d_0h_0+h_0d_0$。算子
+$1+h_0\epsilon$ 与 $1+\epsilon h_0$ 具有有限几何级数给出的逆。初等扰动恒等式在提升的剩余上同调上给出微分
+\[
+ d_C=p_0\epsilon(1+h_0\epsilon)^{-1}i_0
+\]
+并给出
+\[
+ i=(1+h_0\epsilon)^{-1}i_0,\quad
+ p=p_0(1+\epsilon h_0)^{-1},\quad
+ h=h_0(1+\epsilon h_0)^{-1}.
+\]
+代入并使用 $(d_0+\epsilon)^2=0$，就证明了所断言的收缩恒等式。这些计算对圆盘的无穷直和仍然有效：每个算子都是模同态，每个几何级数都在 $\mathfrak m$ 的幂零指数处终止。
+
+对于原始复形之间的映射，使用 $p'fi$；合成映射时插入收缩同伦。有界自由复形之间的拟同构具有可缩的锥，因此有同伦逆。这给出所述有限图表断言，包括表达三角和完美对偶的同伦。
+\end{proof}
+
+对于一个射有限群和一个 $A$ 上的有限自由系数模，连续非齐次上链是平坦的：局部常值函数是有限开闭分划上的函数模的滤过并，而这些模有限自由。其约化就是取约化系数的上链复形。同样的观察适用于限制、映射锥及由有限自由复形给出的局部条件。在下述应用中，这些群是全虚数域或非 Archimedes 局部域的 Galois 群。它们的 $2$ 上同调维数及通常的有限性定理给出引理~\ref{rl:finite-model} 所需的有界剩余上同调。
+
+\begin{lemma}[指定图表的极限]\label{rl:finite-limits}
+假设 $A_i$ 或 $A_i[G]$ 上的图表具有一致有界的上同调振幅及分次自由秩，并且包含每个所断言恒等式或等价所需的链同伦和逆。取共尾子列或非主超滤子极限后，它们的矩阵在 $\Lambda$ 或 $\Lambda[G]$ 上定义同样的完美复形图表。
+
+此外，可以保留通向原始上链的收缩，用于引理~\ref{rl:evaluation} 的求值构造。添加有限多个新对象或映射，不需要改变为旧对象已经选定的模型。
+\end{lemma}
+
+\begin{proof}
+可能的分次秩只有有限多种。在一个属于超滤子的大集上固定它们。在固定精度 $j$ 下，全部矩阵元都属于有限环 $A_j$（或 $A_j[G]$），因此具有唯一的超滤子极限。这些极限随 $j$ 变化相容。矩阵恒等式，包括同伦逆恒等式，都是有限多项式恒等式，因而传递到极限。新模型和映射可通过已固定的收缩映到旧模型。改取任意增长更慢的共尾精度，旧极限保持不变。对于下文的全序列求值断言，一次性固定此超滤子，并在每个阶段保留原始收缩。后续算术图表必须扩展这些相同的阶段。限制到属于超滤子的大集，以及改取增长更慢的共尾系数精度，都保持每个旧群序列上的每个旧求值不变。这一断言不允许之后任取子列或换用其他超滤子。注意，此论证保留指定的算术映射；它不会仅从预期性质的形式描述中产生算术映射。
+\end{proof}
+
+\paragraph{目标端数据。}
+用于构造类的环类域，其次数不必有界。它们的上链复形不是极限图表的对象。在每个有限阶段，先进行下降、Shapiro 转移、系数加权及所有陪集求和。这些运算给出固定目标域 \(K\) 上的上链及其局部提升。然后才对目标整体复形、局部复形及其 Selmer 锥应用引理~\ref{rl:finite-model}。
+
+所需的内层秩界如下。固定 \(K\)、活跃支撑、有限个导数位置，以及使用时的 \(G\)。容许分歧集 \(S_i\) 由此固定支撑及数目有界的变动素数组成。模 \(A_i\) 或 \(A_i[G]\) 的极大理想后，所有标量特征标均平凡，表示为 \(E[2]\)。置固定域 \(F=K(E[2])\)。Kummer 理论用 \(S_i\) 单位群的秩及固定群 \(\operatorname{Cl}(F)[2]\) 的维数控制
+\(H^1(G_{F,S_i},\mathbf F_2)\)。两者的界都是一致的：\(S_i\) 上方的素数数目有界，而改取 \(S_i\) 类群只会减小所需的类群界。随后固定有限群
+\(\operatorname{Gal}(F/K)\) 及膨胀—限制给出
+\(H^1(G_{K,S_i},E[2])\) 的界。零次由二所界定，整体 Euler 示性数给出二次的界；更高次为零，因为 \(K\) 是全虚的。局部上同调也有一致界：在 \(\mathbf Q\) 上的局部次数至多为二，\(2N\) 处只有有限多个固定局部条件，变动良素数复形及导数复形的秩固定。Selmer 锥正合列对下文使用的每个目标局部条件都给出相同结论。因此引理~\ref{rl:finite-model} 给出一致有界的目标秩。这个内层界可以依赖于固定活跃支撑，并非针对一列不断增长的二元族的界。在 \((2)\) 处完备化后的独立一致界由引理~\ref{rl:residual-bound} 给出；二元族的一致性只有在命题~\ref{rd:family-clearing} 中消去之后才能得到。
+
+为明确起见，令 \(D_i\) 为目标上链复形，将其收缩记为 \((\iota_i,p_i,h_i)\)。转移的闭链 \(z_i\) 以向量 \(p_i z_i\) 的形式保留。其在原始目标上链中的代表与 \(z_i\) 相差上边缘 \(d h_i z_i\)。若一个算术恒等式为
+\(z_i-z'_i=d b_i\)，则保留目标向量
+\(p_i z_i,p_i z'_i,p_i b_i\)；其恒等式是精确的。对于目标比较映射 \(f_i:D_i\to D'_i\)，保留
+\(p'_i f_i\iota_i\) 以及收缩同伦。例如，
+\[
+ p'_i f_i z_i-p'_i f_i\iota_i p_i z_i
+       =d\bigl(p'_i f_i h_i z_i\bigr).
+\]
+这也应用于 Selmer 锥中的局部提升、特殊化比较，以及表达对偶和局部切换的同伦。每个指定闭链或上边缘见证量都是某个有界秩目标项中的向量，因此仅添加有限多个坐标。上边缘见证量在转移后压缩，具有目标秩；不保留由环类陪集标记的列表。因此，该引理无需保留源上链复形或不断增长的转移矩阵，就能保留所有这些恒等式。原始目标收缩在零次、一次和二次仍可用于全序列求值。所有运算使用同样的原始阶段及超滤子；整个有限图表统一使用一个增长更慢的共尾精度以适应精度损失。添加导数位置，意味着在每个旧阶段添加有限多个目标对象，而不是对对象数目无界的图表取极限。
+
+\subsection{Kummer 条件及其导出零次部分}
+
+\begin{lemma}[整 Kummer 局部条件]\label{rl:kummer}
+设 $F$ 是特征零非 Archimedes 局部域的有限扩张，$B/F$ 为任意椭圆曲线。置
+$M_F=B(F)^\wedge_2=\varprojlim_n B(F)/2^nB(F)$。存在完美局部条件
+\[
+ U_F=M_F[-1]\longrightarrow R\Gamma(F,T_2B).
+\]
+对于每个 $n\geq1$，导出约化满足
+\[
+ H^0(U_F\otimes^{\mathbf L}\mathbf Z/2^n)=B(F)[2^n],\qquad
+ H^1(U_F\otimes^{\mathbf L}\mathbf Z/2^n)=B(F)/2^nB(F).
+\]
+其零次映射是到 $H^0(F,B[2^n])$ 的同构，一次映射是有限 Kummer 单射。在局部 Tate 对偶下，该条件恰为自身的正交补。这些断言对 $F\mid2$、所有约化类型都成立，且不要求 $B[2]$ 满足任何条件。
+\end{lemma}
+
+\begin{proof}
+$B(F)$ 的局部解析描述表明，$M_F$ 是有限生成 $\mathbf Z_2$ 模。其挠部分为有限群 $B(F)[2^\infty]$。因此 $M_F$ 有一个长度至多为一的自由消解。此外，$H^0(F,T_2B)=0$，因为 $B(F)[2^\infty]$ 的指数有界。因此，使用 $R\Gamma(F,T_2B)$ 在至多一次的截断，到 $H^1(F,T_2B)$ 的整 Kummer 单射定义了所显示的态射。
+
+将 $M_F$ 的自由消解与 $\mathbf Z/2^n$ 张量。其两个上同调群为 $M_F[2^n]$ 与 $M_F/2^nM_F$。通常 Kummer 正合列的逆极限，将它们的映射与断言中的两个映射认同。特别地，有限挠不变量并未被舍弃。
+
+对于正交性，将杯积与 Weil 配对再同局部不变量映射复合。一个态射
+\[
+ M_F[-1]\otimes^{\mathbf L}M_F[-1]
+       \longrightarrow\mathbf Z_2[-2]
+\]
+由其同态 $M_F\otimes M_F\to\mathbf Z_2$ 确定：可能出现的 $\operatorname{Tor}_1$ 位于一次，不会给出通向此目标的额外零次态射。上述同态为零，因为由局部 Tate 对偶，有限 Kummer 像在每一层都与自身配对为零 \cite[第 I 部分，第~3.2 定理及推论~3.4]{MilneADT2006}。在自由模型中选择零同伦。所诱导的态射
+\[
+ R\Gamma(F,T_2B)/U_F
+       \longrightarrow R\operatorname{Hom}_{\mathbf Z_2}
+                         (U_F,\mathbf Z_2)[-2]
+\]
+是拟同构。这可在模 $2$ 约化后核查：一次是有限 Kummer 商与 Kummer 像之间的完美配对，二次则与 $B(F)[2]$ 对偶。因此由导出 Nakayama 引理，它的完美锥为零。这证明了精确正交性，以及它与导出约化的相容性。环境局部上链的导出对偶见 \cite[命题~5.2.4]{Nekovar2006}；Kummer 条件及其正交性已在上文构造。证明中任何部分都不使用普通滤过或约化类型的分类。
+\end{proof}
+
+在标量变形平凡的地方，通过导出标量扩张将此局部条件扩张到 $A_i$ 或 $A_i[G]$。对于在良素数 $v$ 处非分歧的有限自由系数表示 $M$，使用由膨胀得到的剩余域复形
+\[
+ U_v=[\,M\xrightarrow{\operatorname{Fr}_v-1}M\,]
+ \quad\text{位于次数 }0,1.
+\]
+它在完全局部上链中的商是奇异局部复形。完全局部条件是局部上链上的恒等映射，其正交的严格条件为零。导数素数处的条件有所不同：一旦其局部上链具有引理~\ref{rd:local-model} 中构造的分裂模型，这些条件就是下述截断。将该模型写为
+\[
+ L_v=D^0\oplus(F_v\oplus S_v)[-1]\oplus D^2[-2],
+\]
+其中微分为零，$D^0$ 与 $D^2$ 对偶，有限平面及横截平面 $F_v,S_v$ 各自均为各向同性的。置
+\[
+ U_{\rm str}=D^0,\qquad
+ U_{\rm rel}=D^0\oplus(F_v\oplus S_v)[-1],\qquad
+ U_F=D^0\oplus F_v[-1],\qquad U_S=D^0\oplus S_v[-1].
+\]
+则 $U_{\rm str}^{\perp}=U_{\rm rel}$，且每个平面条件都是自身的正交补。所显示的每个条件都同构地映到局部 $H^0$，并单射地映入局部 $H^1$。因此它们恰好满足下文使用的检测假设。引理~\ref{rd:local-model} 证明其有限算术实现，并提供各向同性平面的零同伦。这些截断条件不与完全局部条件认同。
+
+对于有限容许集 $S$，Selmer 复形按定义为
+\begin{equation}\label{rl:selmer-definition}
+ C_S=\operatorname{Cone}\left(
+ R\Gamma(G_{K,S},M)\oplus\bigoplus_{v\in S}U_v
+ \longrightarrow\bigoplus_{v\in S}R\Gamma(K_v,M)
+ \right)[-1].
+\end{equation}
+在 $2N$ 处取刚构造的 Kummer 条件。限制三角和局部化三角就是此锥的三角。有限环 $A_i$ 和 $A_i[G]$ 是 Frobenius 系数环；也可以在约化到其剩余域后核查对偶映射。因此，精确局部正交性及整体对偶给出
+\begin{equation}\label{rl:global-duality}
+ C_S\simeq R\operatorname{Hom}(C_S^{\perp},A_i)[-3],
+\end{equation}
+其中取适当的对偶表示。此应用使用
+\cite[第~6.3.4 定理]{Nekovar2006} 的正交性假设；这里并不用该定理断言变动素数极限的存在。复位贡献零 Tate 复形。若 $K/\mathbf Q$ 的非平凡自同构使特征标变为其逆，则共轭转移后再使用 Weil 配对，将两个表示在同一标量环上认同。本段的所有映射及零同伦都构成有限图表，可对其应用引理~\ref{rl:finite-limits}。
+
+\subsection{变动的导子特征标}
+
+\begin{proposition}[有限精度环类特征标]\label{rl:characters}
+固定 $K$ 中有限多个位于奇有理素数上方、在 $2N$ 之外的分裂素理想，并在每对共轭素理想中为一个选定定向。存在避开所有固定数据的互异分裂有理素数 $r_i$ 以及特征标
+\[
+ \xi_i:\operatorname{Gal}(H_{r_i}/K)\longrightarrow
+                 \mathbf Z/2^{n_i}\mathbf Z,
+ \qquad n_i\longrightarrow\infty,
+\]
+使得 $\xi_i$ 在 $r_i$ 处的惯性商上为满射，在 $2N$ 上方的素理想处为零，并在每个指定的定向素理想处取奇数值。还可要求在 $\mathbf Z_2$ 中 $r_i\to1$，且
+\begin{equation}\label{rl:trace-bound}
+ v_2(2+a_{r_i}(E)),\quad v_2(2-a_{r_i}(E)),\quad
+ v_2\det(1\pm\operatorname{Fr}_{r_i}\mid T)\ \leq c_E.
+\end{equation}
+常数 $c_E$ 与列表及 $K$ 无关。
+\end{proposition}
+
+\begin{proof}
+我们先给出相容性论证，再施加 Tate 条件。选择素理想
+$\mathfrak p_1,\ldots,\mathfrak p_s$，使其共轭对两两不交，其中包括指定的定向素理想、$2N$ 上方的素理想，以及足以生成 $\operatorname{Cl}(K)$ 的额外分裂素理想。这些额外理想可避开任意固定有限集。在指定奇素理想处置权 $w_j=1$，在每个额外素理想及每个 $2N$ 上方的素理想处置 $w_j=0$。共轭权为 $-w_j$。令
+\[
+ R=\ker\bigl(\mathbf Z^s\longrightarrow\operatorname{Cl}(K)\bigr),
+\]
+选择 $R$ 的一个基 $m^{(a)}$，并选取 $\beta_a\in K^\times$ 使
+$(\beta_a)=\prod_j\mathfrak p_j^{m_j^{(a)}}$。
+
+先在 $F_\infty=K(\mu_{2^\infty})$ 上工作，添入有限多个 $\beta_a/\overline\beta_a$ 的 $2^n$ 次根。规定在这些根上的乘子为
+\begin{equation}\label{rl:kummer-prescription}
+ \zeta_{2^n}^{\,-\sum_j m_j^{(a)}w_j}.
+\end{equation}
+负号固定了环类正合列中连接映射的选择，也可在全文统一反转。这些规定与每个 Kummer 关系相容。事实上，若
+\[
+ \prod_a(\beta_a/\overline\beta_a)^{b_a}
+                         \in(F_\infty^\times)^{2^n},
+\]
+则在每个权非零的 $\mathfrak p_j$ 上方的一个素理想处取赋值。这些奇素理想在 $F_\infty/K$ 中非分歧。因此，对每个这样的 $j$，$2^n$ 整除 $\sum_a b_am_j^{(a)}$，从而证明了~\eqref{rl:kummer-prescription} 所需的相容性。$2$ 上方的素理想权为零，不要求除以分歧指数。单位不施加额外的加权关系。Kummer 对偶给出 $F_\infty$ 上根式扩张的指定自同构。
+
+在某个充分大的有限分圆子域中分裂的有理素数 $r$ 处，$\mathbf F_r^\times$ 的幂剩余特征标满射到 $\mu_{2^n}$。分裂环类正合列为
+\[
+ 1\longrightarrow
+  (\mathcal O_K/r\mathcal O_K)^\times/(\mathbf Z/r\mathbf Z)^\times
+ \longrightarrow\operatorname{Pic}(\mathbf Z+r\mathcal O_K)
+ \longrightarrow\operatorname{Cl}(K)\longrightarrow1.
+\]
+由于排除了具有额外单位的域，不存在单位修正。第一个群是 $\mathbf F_r^\times$，其中主理想关系由 $r$ 上方定向素理想处的 $\beta/\overline\beta$ 测量。因此，\eqref{rl:kummer-prescription} 恰好表明，其本原幂剩余特征标可扩张到类群，并取指定值 $w_j$。由于环类扩张在 $2N$ 处非分歧，Frobenius 上取值为零意味着所得局部特征标在该处平凡。共轭按取逆作用。
+
+现在证明，施加这些有限多个根式条件不会迫使 Tate 迹取任一个禁值。在非 CM 情形，由开像定理 \cite{Serre1972}，
+$G_{K(\mu_{2^\infty})}$ 的像是
+$\operatorname{SL}_2(\mathbf Z_2)$ 的开子群。当 $K$ 变化时，它在对应的固定 $E$ 的像中的指数至多改变二倍。其交换子子群包含 $\operatorname{SL}_2(\mathbf Z_2)$ 的一个固定开子群 $U_E$。可从固定像中的一个主同余子群出发看出一致性：每个指数二子群都包含其平方元，而所得固定同余子群的交换子子群是开的。由于 $F_\infty$ 上的根式扩张是阿贝尔的，这些交换子在其上平凡作用。因此每个容许 Tate 陪集都包含 $U_E$ 的一个平移。
+
+为完整起见，在 CM 情形令 $M$ 为 CM 域。在 $KM(\mu_{2^\infty})$ 上的像包含范数一 Cartan 群的一个固定开子群；由于 $[KM:\mathbf Q]\leq4$，该指数的变化因子有界。选择 $\gamma\in G_{KM}$，满足
+$\chi_{\rm cyc}(\gamma)=5^4=625$。这一选择可一致地进行：$G_{KM}$ 的分圆像在 $\mathbf Z_2^\times$ 中的指数至多为四，因此包含四次幂。在根式 Galois 群上，由 $\gamma$ 给出的共轭是取 $625$ 次幂，因为所有被开方的元素都在 $K$ 中。在 $KM$ 上的 Tate 像中，共轭平凡。因此
+\[
+ \gamma u\gamma^{-1}u^{-625},\qquad
+ u\in G_{KM(\mu_{2^\infty})},
+\]
+固定每个指定的根式，并在 $T$ 上按 $\rho_T(u)^{-624}$ 作用。取固定非零次幂 $624$ 将一维范数一 Cartan 群的开子群满射到一个开子群。这也在 CM 情形证明了所需的一致核断言。这里使用的开 Cartan 像是通常 $\ell$ 进像定理的 CM 部分 \cite[第~IV 章，第~2.2 节，注]{Serre1968}。
+
+在 $\operatorname{SL}_2$ 的开子群的一个陪集上，迹不恒等于 $2$ 或 $-2$。对范数一 Cartan 开子群的陪集也同样如此；在 Cartan 正规化子的另一个分量上，迹为零。相关的行列式为一的集合是紧的，并且模固定开子群只有有限多个陪集。在每个陪集中选择一个迹既不等于任一禁值的元素。所得有限多个赋值中的最大值是只依赖于 $E$ 的常数。
+
+最后，将指定的根式自同构及这样的 Tate 提升限制到一个有限 Galois 扩张，并加入所需数目的单位根。Chebotarev 定理给出无穷多个具有此 Frobenius 类的有理素数；选择该素数上方的位以实现所选代表。它们在 $K$ 中分裂，并可满足任意高的指定精度下与 $1$ 的同余。由于
+$\det(1\pm\operatorname{Fr}_r)=1\pm a_r+r$，大于固定迹界的同余精度给出~\eqref{rl:trace-bound} 中的全部断言。这在每个阶段都是有限 Chebotarev 条件，并不要求一个素数在无穷扩张中分裂。
+\end{proof}
+
+选择足够大的 $n_i$，使 $1+t$ 在 $A_i^\times$ 中的阶整除 $2^{n_i}$，并置 $\Psi_i=(1+t)^{\xi_i}$。例如 $n_i\geq2i$ 即已足够。取矩阵极限之后，变动素数处的惯性指数是 $\mathbf Z_2$ 的单位，而指定定向 Frobenius 的指数为奇数。可以为惯性生成元选择定向，使其作用恰为 $1+t$。
+
+\begin{lemma}[局部高度一检验]\label{rl:local-acyclic}
+对于单独的系数系统 $T\chi_h\Psi$，在变动素数 $r$ 及整除 $h$ 的活跃素数处使用完全局部条件，不加入来自更大二元族的素数。极限完全局部复形在 $\Lambda$ 的每个特征零高度一剩余域上都是无环的。在 $(2)$ 处，剩余域为
+$\Omega=\mathbf F_2((t))$，$r$ 处的复形无环，指定指数为奇数的活跃分裂素数处的复形也无环。因此，在所述检验上，这些完全条件与其正交条件相同。
+\end{lemma}
+
+\begin{proof}
+使用温和惯性和非分歧 Frobenius，或这两个射循环方向的 Hochschild--Serre 复形。在 $r$ 处，惯性作用减去一等于乘以 $t$ 再乘以一个单位。它在所述全部域上都可逆，唯一例外是特征零纤维 $t=0$。在该处，$r\to1$，而由~\eqref{rl:trace-bound}，余下两个 Frobenius 微分的行列式非零，包括二次扭曲的任一种符号。该界也保证这个中心纤维处的整局部挠部分长度有界。
+
+在活跃奇导子素数处，二次特征标的惯性作用为 $-1$。因此其微分为 $-2$，在特征零下可逆。在特征二下，二次特征标消失。在分裂素数处，Frobenius 作用为 $zB$，其中
+$B\in\operatorname{GL}_2(\mathbf F_2)$，且
+$z=(1+t)^a$ 的 $a\in\mathbf Z_2$ 为奇数。其 $t$ 的系数为一，所以 $z$ 非常数。有限常数域上的非零多项式不可能在 $z$ 处为零。因此，分别具有算子 $zB-1$ 和 $q^{-1}zB-1$ 的两个 Frobenius 复形在 $\Omega$ 上都可逆；这里在剩余域中 $q=1$。此论证也适用于可约剩余表示。
+
+当完全局部上链无环时，相互正交的完全条件与严格条件相同。于是式~\eqref{rl:global-duality} 给出自对偶性。整体零次断言将由引理~\ref{rl:evaluation} 中的求值映射得出。
+\end{proof}
+
+\begin{lemma}[剩余维数的一致界]\label{rl:residual-bound}
+假设 $\omega(\operatorname{disc}K)\leq A$，$2N$ 处的局部扭曲类属于一个固定有限列表，且所有活跃导子素数均分裂并具有奇数指数。在 $(2)$ 处局部化并完备化后，Selmer 复形的极小自由秩可由 $E,A$ 及保留的导数素数数目所界定。这些界与活跃导子素数的数目无关。
+\end{lemma}
+
+\begin{proof}
+先约化到 $\mathbf F_2[[t]]$ 上。此时二次特征标平凡。从容许分歧集中去掉活跃导子素数，会使整体复形相差它们的奇异局部复形。由引理~\ref{rl:local-acyclic}，这些复形以及相应非分歧局部复形在使 $t$ 可逆后都无环。所得具有较小支撑的复形及其比较映射，可以在取极限前于原始 Artin 阶段构造。其支撑由 $2N,r$ 及保留的导数素数组成。其 $\mathbf F_2((t))$ 上同调维数以 $t=0$ 处的相应维数为界：选择 $\mathbf F_2[[t]]$ 上的极小有限自由模型即可。
+
+后者的剩余上同调有如下一致界。置固定域 $F=\mathbf Q(E[2])$。则 $FK/F$ 至多为二次。把在 $K$ 中分歧的素理想加入 $F$ 的容许素理想集中。其基数由一个依赖于 $E,A$ 及导数素数数目的常数所界定。Kummer 理论利用固定单位群、固定 $2$ 类群及容许赋值，给出 $F$ 上在此集合之外非分歧的极大 pro-$2$ Galois 群的生成元数目的界。定义 $FK$ 的子群指数至多为二；初等 Schreier 界给出其生成元数目的界。$FK$ 上具有此分歧的每个有限 Galois $2$ 扩张，在 $F$ 上的 Galois 闭包的次数都是 $2$ 的幂，因此这一子群确实控制所需的 $FK$ 的 pro-$2$ 扩张。
+
+在 $FK$ 上，剩余 Tate 模平凡。因此，限制及膨胀—限制给出 $K$ 上剩余 $H^1$ 的界。$H^0$ 的界是直接的，整体 Euler 示性数或整体对偶给出 $H^2$ 的界。在余下基数有界的集合处，局部项的维数有界，而局部域在固定有理局部域上的次数至多为二。$2N$ 处只有有限多个局部二次扭曲类。同样的界适用于 Selmer 锥。现在引理~\ref{rl:finite-model} 给出极小秩的界。这些秩界不推出挠指数的界。
+\end{proof}
+
+\subsection{对每个序列求值，而非仅对选定列表求值}
+
+\begin{lemma}[全序列求值]\label{rl:evaluation}
+固定 $K$ 及上述有限上链构造的一个序列。保留通向原始整体上链的收缩映射。令
+$\Gamma_K=\prod_i G_K$ 及
+$\Gamma=\Gamma_K\rtimes\langle\tau\rangle\subset\prod_iG_{\mathbf Q}$，
+其中 $\tau$ 为同时复共轭。因此 $\Gamma_K$ 在 $\Gamma$ 中的指数为二；这里不使用更大的、无约束的有理 Galois 群乘积作诱导。矩阵极限定义 $\Gamma_K$ 在 $\Lambda^2$ 上的系数作用。对于每个带有从 $\Lambda$ 出发的映射的域 $L$，存在自然单射
+\[
+ H^1(C\otimes_\Lambda L)\longrightarrow
+ H^1_{\rm abs}(\Gamma_K,L^2),
+\]
+其中右侧表示抽象交叉同态的类。零次求值同样将
+$H^0(C\otimes_\Lambda L)$ 单射映入 $(L^2)^{\Gamma_K}$。
+这里 $C$ 可以是整体复形，也可以是局部条件映射在局部 $H^0$ 上诱导同构、在局部 $H^1$ 上诱导单射的 Selmer 复形。相同断言对 $\Gamma$ 的诱导表示也成立。
+
+求值映射定义在任意序列上，而不仅定义在用于检测上同调的有限列表上。其二次恒等式在任意系数扩张后仍然成立。
+\end{lemma}
+
+\begin{proof}
+令 $C_i$ 为有限模型，$\iota_i$ 为其选定的通向原始整体上链的映射，在适当情形下使用从 Selmer 锥出发的投影。对于每个 $g=(g_i)$ 和 $h=(h_i)$，通过在零次、一次及二次对 $\iota_i$ 求值来定义矩阵
+\[
+ e^0_i:C_i^0\to A_i^2,\quad
+ e^1_{g,i}:C_i^1\to A_i^2,\quad
+ e^2_{g,h,i}:C_i^2\to A_i^2
+\]
+其源的秩固定，矩阵元属于 $A_i$。因此，对每种 $g,h$ 的选择，每个矩阵都有逐系数的超滤子极限。不需要在群元素集合上进行对角选取：一个固定超滤子就定义了所有这些极限。同样，
+$\rho(g)=\lim_i\rho_i(g_i)$ 是表示。原始上链恒等式蕴含
+\begin{align}
+ e^1_g d&=(\rho(g)-1)e^0,\label{rl:eval-boundary}\\
+ e^2_{g,h}d&=\rho(g)e^1_h-e^1_{gh}+e^1_g.
+                         \label{rl:eval-cocycle}
+\end{align}
+所有恒等式都传递到极限，因为其矩阵表达式只有有限项。因此，一个闭链 $x\in C^1\otimes L$ 给出交叉同态 $g\mapsto e^1_g(x)$，而一个边界给出上边缘。
+
+我们以同时控制基变换的方式证明单射性。在每个有限阶段，令 $k=\mathbf F_2$ 为剩余域。选择剩余 $H^1$ 的一个代表空间。对数对 $(c,m)$ 以
+$b_c(g)-(\rho(g)-1)m$ 求值，其中 $c$ 在该空间中且 $m\in k^2$。所有这些求值的核的交恰好由 $m$ 为不变量的数对 $(0,m)$ 构成。由于向量空间有限维，至多 $\dim H^1+2$ 个元素构成的列表就已具有这个核交。对这些元素的求值是链映射
+\[
+ C_i\longrightarrow D_i=
+ [\,A_i^2\xrightarrow{((\rho_i(g_j)-1))_j}(A_i^2)^d\,]
+\]
+位于零次和一次，在剩余 $H^0$ 上诱导同构，在剩余 $H^1$ 上诱导单射。对于 Selmer 复形，这使用了~\eqref{rl:selmer-definition} 的正合列：所述局部零次同构在剩余系数下给出 $H^0(C_i)=H^0_{\rm glob}$ 及
+$H^1(C_i)\hookrightarrow H^1_{\rm glob}$。
+
+保留这些矩阵及其选定的群元素序列。极限映射 $C\to D$ 的锥在至多零次的剩余上同调为零。依次消去其可逆微分块。所得有界自由锥从一次开始。每次系数扩张后，它仍从一次开始；因此长正合列使
+$H^1(C\otimes L)\to
+H^1(D\otimes L)$ 为单射。若一个交叉上闭链在整个 $\Gamma_K$ 上为上边缘，则特别地它在检测列表上为上边缘，从而证明所需单射。同一个锥在系数扩张后给出 $H^0$ 上的同构。由于 $H^0(D\otimes L)$ 是 $L^2$ 的子空间，零次求值是单射；由 \eqref{rl:eval-boundary}，其像被 $\Gamma_K$ 的每个元素固定，而不仅被检测列表中的元素固定。对于诱导表示，同一证明中的系数秩为四，检测界为 $\dim H^1+4$。
+\end{proof}
+
+现在可以在引理~\ref{rl:local-acyclic} 的检验上排除整体不变量。在特征二下，非平凡的 $r$ 惯性标量排除了系数不变量。在特征零下，除非该标量平凡，否则同样论证成立。在后一情形，$t=0$，且 $T\otimes\mathbf Q_2$ 在 $G_K$ 上绝对不可约：对于非 CM 曲线，这来自开像；对于 CM 曲线，这来自开 Cartan 群及其非平凡正规化子分量，因为 $K$ 不是 CM 域。以 $\chi_h$ 扭曲不改变其不变子空间。因此，刚证明的零次单射使极限 Selmer 复形满足 $H^0=0$。结合 \eqref{rl:global-duality}，便只留下相互配对的一次和二次，同时也使三次为零。
+
+\begin{lemma}[精确共同核]\label{rl:kernel}
+沿用引理~\ref{rl:evaluation} 的记号，令 $H$ 为所有序列组成的群，其中每个分量都在完整 Tate 模、$K$ 的所有环类域及所使用的二次特征标上平凡作用。从该引理中的交叉同态类到 $H$ 的限制，在每个特征零检验处为单射，在剩余 $(2)$ 检验处也为单射。即使 $K$ 变化，此断言所需的特征零零化元也可选为具有只依赖于 $E$ 的固定有限 $2$ 赋值的元素。
+\end{lemma}
+
+\begin{proof}
+在 CM 和非 CM 情形，Tate 像都包含标量位似的一个开子群
+\cite[第~2 节，第~3 定理及第~7 段]{Bogomolov1981Points}。一次性选择 $g\in G_{\mathbf Q}$，使其 Tate 作用为 $u\,1$，其中
+$u\in1+4\mathbf Z_2$ 且 $u\ne1$。它的平方属于每个二次子群。置
+\[
+ z=g^2\tau g^2\tau^{-1}.
+\]
+每个环类扩张的广义二面体性质蕴含 $z$ 在环类域上平凡作用。它在每个二次特征标上也平凡，其 Tate 作用为固定标量 $u^4$。对于 $\Gamma_K$ 中的每个序列，它与常值序列 $z$ 的交换子都属于精确的群 $H$，因为其 Tate 交换子及所有阿贝尔特征标像均平凡。因此 $z$ 在 $\Gamma_K/H$ 中是中心元，并在系数上按 $u^4$ 作用。
+
+这里初等的中心标量论证就已足够。若交叉上闭链 $b$ 定义在具有这样一个中心元的群上，比较 $b(zg)$ 与 $b(gz)$ 得到
+\[
+ (u^4-1)b(g)=(g-1)b(z).
+\]
+在特征零下，这使 $b$ 成为上边缘。于是膨胀—限制给出限制到 $H$ 的单射性。$u^4-1$ 的赋值固定。
+
+在特征二下，改为在第 $i$ 阶段使用 $r_i$ 处一个映到 $\xi_i$ 的所选生成元的惯性元素。其 Tate 作用平凡，且其环类像与所有环类像交换。因此相关序列模 $H$ 为中心元，且其系数作用为 $1+t$。由于 $t$ 在 $\mathbf F_2((t))$ 中可逆，同样计算适用。这里关键在于，$H$ 由每个阶段的精确作用定义，而不仅仅由趋于恒等的作用定义。
+\end{proof}
+
+\subsection{外层特征零检验}
+
+\begin{proposition}[经过外层极限的整求值]
+\label{rl:outer-evaluation}
+设 $C_j$ 为上述极限复形的任意一个族，在
+$\mathcal O_j=\widehat{\Lambda_{(2)}}$ 上完备化，所对应的二次域 $K_j$ 可以不同。假设它们的极小秩有界。保留其实际求值矩阵，并通过整收缩将这些矩阵转移到这些极小模型。对于非主超滤子 $\mathcal U$，置
+\[
+ \mathcal O_\infty=
+ \left(\prod_{\mathcal U}\mathcal O_j\right)/\mathfrak a,
+ \qquad
+ \mathfrak a=\{(x_j):
+    \{j:v_2(x_j)\geq n\}\in\mathcal U\text{ 对每个 }n\}.
+\]
+则 $\mathcal O_\infty$ 是以 $2$ 为均匀化参数的离散赋值环，其分式域 $L_\infty$ 具有特征零。外层复形在 $L_\infty$ 上的 $H^1$ 单射映入内层序列群乘积上的交叉同态类。再限制到这些群的精确共同核的乘积，仍为单射。任意序列的全部二次求值恒等式都得到保留。在保留任意固定有限组额外整图表后，这些结论也成立。
+\end{proposition}
+
+\begin{proof}
+该商的一个非零元素有一个代表，其赋值在某个属于超滤子的大集上有界。通过有限分划，可在这样的集合上使其赋值等于单个整数 $n$。于是它等于 $2^n$ 乘以一个单位。乘积使这些有限赋值相加，因此该商是整环，每个非零理想都有一个赋值最小的元素。故它是离散赋值环。对每个 $n$，整数 $2^n$ 非零，所以其分式域具有特征零。
+
+对于每个 $j$，全序列求值映射的矩阵元原先属于 $\Lambda$。扩张到 $\mathcal O_j$ 并与一个整收缩复合后，所得矩阵仍为整。因此，在任意内层群元素序列上的求值，都逐矩阵元地在 $\mathcal O_\infty$ 中有像。对所有这样的序列，式~\eqref{rl:eval-boundary} 和 \eqref{rl:eval-cocycle} 都保留。特别地，若一个外层闭链由向量 $x_j$ 表示，且 $d_jx_j$ 的赋值趋于无穷，则 $d_jx_j$ 的求值也具有趋于无穷的赋值：二次求值矩阵是整的。这就在不将 $x_j$ 替换为真正内层闭链的情况下，证明了外层闭链的交叉恒等式。
+
+在内层剩余域 $\Omega_j$ 上，如引理~\ref{rl:evaluation} 那样选择检测列表；其长度至多为
+$\dim_{\Omega_j}H^1(C_j\otimes\Omega_j)+\operatorname{rank}M$。
+这些长度有界。在整图表中加入到该列表对应的两项复形的求值映射，以及将其锥收缩到一个从一次开始的复形的收缩。这样的收缩只使用 $\mathcal O_j$ 上的单位主元，且各次大小有界。其所有矩阵，包括逆和同伦，都是整的，并传递到商中。扩张到 $L_\infty$ 后，其锥仍从一次开始。如引理~\ref{rl:evaluation} 中一样，这证明了单射性。
+
+令 $H_j$ 为内层精确核。引理~\ref{rl:kernel} 中各中心元的乘积模 $\prod_jH_j$ 为中心元。其在每个分量中的标量都是同一个固定的 $u^4$，且 $u^4-1$ 在 $\mathcal O_\infty$ 中保持非零。显式中心标量计算及膨胀—限制给出所断言的限制单射。额外的固定有限图表可用同样的逐矩阵元运算处理。
+\end{proof}
+
+\begin{lemma}[特征零检验上的不可约性]
+\label{rl:irreducibility}
+在满足 $\Psi^2\ne1$ 的内层或外层特征零检验上，从 $T\chi\Psi$ 诱导的四维表示绝对不可约。若某个内层检验上 $\Psi^2=1$，则它分裂为两个不等价的绝对不可约二次扭曲。在外层检验中，$\Psi$ 具有无限阶。
+\end{lemma}
+
+\begin{proof}
+两个诱导直和项由 $r$ 惯性作用区分，其标量分别为 $\Psi$ 和 $\Psi^{-1}$。在任一个直和项上，将 Tate 矩阵乘以标量不改变不变子空间。在已指定的排除条件下，Tate 表示限制到 $G_K$ 后绝对不可约。当两个惯性特征标不同时，这些事实给出诱导表示的绝对不可约性。
+
+对于外层论证，这一断言需要一致的有限见证量。二次子群的像在固定紧 $2$ 进 Tate 像中的指数至多为二。紧 $2$ 进解析群在拓扑意义下有限生成，因此只有有限多个指数至多为二的闭子群。在属于超滤子的大集上选择其中一个。其绝对不可约表示中有有限多个矩阵张成
+$M_2(\mathbf Q_2)$；表达这一张成性质的行列式是固定的非零 $2$ 进数。这些 Tate 矩阵中的每一个都可通过在每个分量中选择 Galois 元素来实现。随附的特征标标量都是单位，不改变张成断言。其行列式在 $L_\infty$ 中仍然非零。这证明了该域上的绝对不可约性。此外，$1+t$ 在每个 $\Omega_j$ 中就已具有无限阶：对于非零整数 $n$，$(1+t)^n-1$ 的首个非零项出现于有限次数。在每个分量中，它模 $2$ 仍是单位，因此这样的幂在外层域中都不会变成一。
+
+若 $\Psi^2=1$，则越过共轭作扩张给出两个二次扭曲。它们不等价，因为这里 Tate 表示的二次自扭曲会使其在 $G_K$ 上的限制在代数闭包上可约。在 CM 情形，这会迫使 $K$ 为 CM 域，而该域已被排除。
+\end{proof}
+
+\begin{lemma}[同时有限 Chebotarev 实现]
+\label{rl:chebotarev-evaluation}
+对于引理~\ref{rl:kernel} 中精确核的任意元素 $u$，可以在不断提高的有限精度下选择导数素数，使其有理 Frobenius 在全部保留数据上等于 $\tau u$。它们的有限局部化是 $(\tau u)^2$ 上的求值。该断言与命题~\ref{rl:outer-evaluation} 的外层构造以及之前任意固定有限列导数运算相容。
+\end{lemma}
+
+\begin{proof}
+在一个 Artin 阶段，有限模型的像中的上链的一个坐标是局部常值函数。所使用的有限多个坐标通过绝对 Galois 群的某个有限商分解。扩大此商，使其包含所需精度下的 Tate 作用、当前使用的有限多个环类域和二次特征标，以及全部旧有限数据。Chebotarev 定理在此有限商上实现 $\tau u$ 的共轭类，并通过选择一个位来实现所需代表。它给出旧有限集之外、在 $K$ 中惰性的有理素数。由于 $u$ 在 Tate 模上的作用精确地平凡，其 Frobenius 趋于 $\rho_T(\tau)$；特别地，$a_\ell\to0$ 且 $\ell\to-1$。由于 $u$ 在环类域上的作用精确地平凡，$K$ 中该素理想处的平方 Frobenius 在每个保留的环类域上都是恒等。因此，非分歧局部坐标就是所述 Frobenius 平方的求值。
+
+在每个有限阶段提高精度并重复此过程。所有条件仍然有限，且不要求密度界或素数大小的界。对于一个外层序列，在每个内层序列中分别进行此过程，在取外层商之前保留相关的有限求值矩阵及二次恒等式。由命题~\ref{rl:outer-evaluation} 中的整性计算，近似内层闭链不会造成问题。先前施加的有限图表保持不变。
+\end{proof}
+
+用诱导模的记号表示时，到精确核的限制是加性的。对于交叉上闭链 $b$ 及精确核元素 $u$，
+\[
+ b((\tau u)^2)=(1+\tau)b(u).
+\]
+事实上，$\tau^2=1$，$u$ 在系数上平凡作用，上闭链恒等式使两处出现的 $b(\tau)$ 抵消。向任一诱导直和项的投影将 $\operatorname{im}(1+\tau)$ 与一个二维系数模认同，即使在特征二下也是如此。
+
+\begin{theorem}[极限与求值的衔接]
+\label{rl:limit-evaluation-package}
+对于本节开头固定的环类数据，按引理~\ref{rl:finite-limits} 保留有限的目标端算术图表，连同它们到原始上链的映射、同伦及对偶。于是变动特征标、局部条件和求值构造同时具有以下性质：
+\begin{enumerate}
+\item 每个指定的有限目标端算术图表都有一个有界自由模型，以及到其原始上链的映射；指定映射、同伦及对偶都保留到内层极限。
+\item 在所述高度一检验处，放松的活跃局部复形无环，Selmer 对偶配对一次和二次。$2N$ 处的整 Kummer 条件包含其全部导出零次不变量。
+\item 外层构造所需的剩余维数具有与活跃导子支撑无关的界，只依赖于 $E$、$\omega(\operatorname{disc}K)$ 的界及保留的导数素数数目。
+\item 内层和外层 $H^1$ 都由实际交叉上闭链检测，包括在精确共同核上的检测。求值及其二次恒等式可由有限 Chebotarev 条件实现，而不扰动先前的有限数据。
+\end{enumerate}
+这些断言不声称存在尚未先在有限层构造的 Euler 系统互反律或整导数类。一旦这些有限算术图表已经构造，本定理就提供它们与极限的相容性。
+\end{theorem}
+
+\begin{proof}
+结合引理~\ref{rl:finite-model} 和~\ref{rl:finite-limits}、
+引理~\ref{rl:kummer}、命题~\ref{rl:characters}、
+引理~\ref{rl:local-acyclic} 和~\ref{rl:residual-bound}、
+引理~\ref{rl:evaluation} 和~\ref{rl:kernel}、
+命题~\ref{rl:outer-evaluation} 以及引理~\ref{rl:chebotarev-evaluation} 即得。每次传递都使用大小有界的实际整矩阵；任意求值由其原始收缩映射保留，而非从有限列恒等式中推断得出。
+\end{proof}
+

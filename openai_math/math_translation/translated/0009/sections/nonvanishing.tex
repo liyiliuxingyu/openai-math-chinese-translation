@@ -1,0 +1,269 @@
+% Modified: Chinese translation and typesetting, 2026-11-14.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{具有指定局部行为的辅助扭曲}\label{sec:nonvanishing}
+
+我们需要具有指定局部行为且中心值或导数非零的辅助扭曲。对于一个固定的见证，不需要素因子个数的界。当曲线本身变化时，我们还需要素因子个数一致有界的中心值见证。在两种情况下，都可以选择其素因子，使之避开任何预先指定的有限集合。
+
+\begin{proposition}[局部见证]\label{nv:local-witness}
+固定椭圆曲线 $A/\Q$，以及一组非空的基本判别式局部筛选条件，要求判别式与 $2N_A$ 互素，并指定其实符号与在有限多个素数处的单位平方类。若该筛选条件中的根数为 $+1$，则其中存在绝对值任意大的 $d$，使 $L(A^{(d)},1)\ne0$。若根数为 $-1$，则其中存在这样的 $d$，使 $L'(A^{(d)},1)\ne0$。还可以排除任意额外给定的有限素数集合。
+\end{proposition}
+
+\begin{proposition}[素因子个数有界的补全]\label{nv:rough}
+存在具有如下性质的绝对整数 $A_0$。在命题~\ref{nv:local-witness} 的正根数情形中，可以要求 $\omega(d)\le A_0$，并要求 $d$ 的每个素因子都大于任意固定的界。所得 $d$ 的大小阈值可以依赖于曲线、局部筛选条件及被排除的素数；$A_0$ 则不依赖于这些数据。
+\end{proposition}
+
+利用非负的一阶矩和线性下界筛来获得素因子个数有界的扭曲，可追溯到 Hoffstein--Luo \cite[第~2~节]{HoffsteinLuo1997}。我们保留任意固定的等差数列，并追踪一个绝对的素因子个数界，而不对其作优化。中心值矩的处理遵循 \cite[命题~2]{RadziwillSoundararajan2015} 的模式，后者具有更精细的除数误差；导数的计算则改编自 \cite{Iwaniec1990} 的一阶矩论证。下面的证明保留这里所需的扩大的模数与绝对指数。
+
+仅凭一阶矩非零就能提供导数见证。对于中心值补全，正性使我们可以对一阶矩施筛，因此还需要针对扭曲参数的每个指定无平方因子因子的误差项。
+
+用 $f$ 表示 $A$ 对应的权二新形式，归一化使其中心点为 $1/2$，并用 $\lambda(n)$ 表示其归一化的 Hecke 特征值。因此
+\[
+L(s,f\otimes\chi)=\sum_{n\ge1}\lambda(n)\chi(n)n^{-s},
+\qquad |\lambda(n)|\le d(n).
+\]
+选择可被 $8N_A$ 整除的 $H$、一个既约剩余类 $a\bmod H$，以及满足 $\sigma a\equiv1\bmod4$ 的 $\sigma\in\{1,-1\}$。所需扭曲的判别式为 $\sigma n$，其中 $n>0$ 无平方因子且 $n\equiv a\bmod H$。一组局部筛选条件是这类等差数列的有限并，因此使用其中一个便已足够。固定一个支撑在 $(1,2)$ 中的非负、光滑且非零的 $\Phi$。
+
+\begin{lemma}[固定等差数列上的矩]\label{nv:moment}
+存在绝对常数 $\eta>0$ 和 $B>0$，使下列断言成立。对于与 $H$ 互素的无平方因子 $b$，令
+\[
+S_{j,b}(X)=
+\sum_{\substack{n>0\ \text{无平方因子}\\ n\equiv a\ (H)\\b\mid n}}
+ L^{(j)}(1/2,f\otimes\chi_{\sigma n})\Phi(n/X).
+\]
+若共同的根数为 $+1$，则
+\[
+S_{0,b}(X)=cX\prod_{p\mid b}\beta_p+
+ O_{f,H,\Phi}(b^B X^{1-\eta}),
+\qquad
+c>0,\quad 0<\beta_p<1,\quad
+\beta_p=\frac1p+O(p^{-2}).
+\]
+最后一个隐含常数是绝对的。若共同的根数为 $-1$，则
+\[
+S_{1,1}(X)=cX\log X+c_1X+
+ O_{f,H,\Phi}(X^{1-\eta}),\qquad c>0.
+\]
+\end{lemma}
+
+\begin{proof}
+我们先控制平方因子尾项，再利用 Poisson 求和，将正的主项与具有幂次节省的误差分离。追踪对于所施加的除数 $b$ 的依赖，将给出绝对指数。令 $G(z)=e^{z^2}$，并设
+\[
+ V_j(y)=\frac1{2\pi i}\int_{(2)}
+       G(z)\Gamma(1+z)y^{-z}\frac{dz}{z^{j+1}}.
+\]
+记 $Q_A=\sqrt{N_A}/(2\pi)$，在所需符号下，对称的近似函数方程为
+\begin{equation}\label{nv:afe}
+L^{(j)}(1/2,f\otimes\chi_{\sigma n})
+=2\sum_{u\ge1}\frac{\lambda(u)\chi_{\sigma n}(u)}{\sqrt u}
+ V_j\!\left(\frac{u}{Q_A n}\right).
+\end{equation}
+对于 $j=1$，对完备化求导不会贡献中心值项，因为该值为零。
+
+\par\smallskip\noindent\emph{平方因子截断。}
+二次大筛 \cite[定理~1、推论~1]{HeathBrown1995} 结合近似函数方程，对固定的 $\delta>0$ 给出
+\begin{equation}\label{nv:second}
+ \sum_{\substack{0<t\le Z\ \text{无平方因子}\\
+                 \sigma t\ \text{基本判别式}\\(t,2N_A)=1}}
+ |L(1/2+\delta+i\tau,f\otimes\chi_{\sigma t})|^2
+ \ll_{f,\rho,\delta} Z^{1+\rho}(1+|\tau|)^{C_\rho}.
+\end{equation}
+这里的多项式指数可取为与级无关的数。为了说明平方指标不会带来额外的幂次，将每个系数指标写成 $ur^2$，其中 $u$ 无平方因子。由 Minkowski 不等式与二次大筛，长度为 $U$ 的多项式之矩的平方根以
+\[
+ (ZU)^{O(\rho')}
+ \sum_{r\le\sqrt U}\frac{\sqrt{Z+U/r^2}}r
+ \ll (ZU)^{O(\rho')}(\sqrt Z+\sqrt U).
+\]
+为界。在 $r$ 处的互素限制只在取绝对值平方之后才予以舍去。为了涵盖近似函数方程的两部分，先在 $t\asymp T$ 上工作。两部分的长度均为 $U\ll_f T(1+|\tau|)^C$，且尾项快速衰减。主部分的系数含有额外因子 $n^{-\delta}$，这改善了分部求和所得的界。对偶部分的系数含有 $n^{\delta}$，所造成的损失至多为 $U^{\delta}$，而函数方程中的乘子贡献 $T^{-2\delta}$，至多还相差 $1+|\tau|$ 的一个固定幂次。所得因子至多为 $T^{-\delta}(1+|\tau|)^{C_\delta}$，不会造成 $T$ 的正幂次。Mellin 反演将光滑的 $t$ 权分离；gamma 因子控制所得积分与尾项。取辅助的大筛指数充分小，并对二进尺度区间求和，即证明式~\eqref{nv:second}。
+
+令 $\mathcal A_j(n)$ 表示式~\eqref{nv:afe} 的右端，对于非无平方因子的 $n\equiv a\bmod H$ 也如此定义。展开 $\mu^2(n)$ 并仅保留除数 $d\le Y$，所余误差为
+\begin{equation}\label{nv:tail}
+ O_{f,H,\Phi,\rho}(X^{1+\rho}/Y).
+\end{equation}
+事实上，写成 $n=tv^2$，其中 $t$ 无平方因子。被省去的项满足 $v>Y$，且其重数至多为 $v$ 的除数个数。设 $L^{(v)}(s,f\otimes\chi_{\sigma t})$ 为本原扭曲的 $L$ 函数，并删去整除 $v$ 的素数处的 Euler 因子。对于 $0<\delta_{\mathrm M}<\rho/8$，Mellin 反演给出
+\[
+ \mathcal A_j(tv^2)=\frac{2}{2\pi i}
+ \int_{(\delta_{\mathrm M})}
+ G(z)\Gamma(1+z)(Q_Atv^2)^z
+ L^{(v)}(1/2+z,f\otimes\chi_{\sigma t})
+ \frac{dz}{z^{j+1}}.
+\]
+进一步缩小大筛指数与除数估计中的指数。在这条直线上，被删去的 Euler 因子只造成 $v$ 的任意小的固定幂次的损失。由 Cauchy 不等式与式~\eqref{nv:second}，对于适当小的 $\rho'>0$，有
+\[
+ \sum_{t\le2X/v^2}^{\!*}
+ |L(1/2+\delta_{\mathrm M}+i\tau,f\otimes\chi_{\sigma t})|
+ \ll_{f,\rho',\delta_{\mathrm M}}
+ (X/v^2)^{1+\rho'}(1+|\tau|)^C,
+\]
+其中星号表示仍保留本原判别式条件。gamma 因子控制该积分。除数个数、被删去的 Euler 因子以及 $X^{\delta_{\mathrm M}}$ 均吸收到 $X^\rho$ 中，剩下 $X^{1+\rho}\sum_{v>Y}v^{-2}\ll X^{1+\rho}/Y$。因子 $z^{-2}$ 只改变常数。
+
+\par\smallskip\noindent\emph{Poisson 求和与主项。}
+由于 $n\equiv a\bmod H$ 是既约类，只会出现 $(d,H)=1$。对于 $d\le Y$，令 $J=[d^2,b]$ 以及 $c_J\equiv aJ^{-1}\bmod H$，后者因而有定义。写成 $u=u_1q$，其中 $u_1\mid H^\infty$ 且 $(q,H)=1$，并令 $\kappa(u_1)=\chi_{\sigma a}(u_1)$。定义
+\[
+ G_\nu(q)=\sum_{y\bmod q}\left(\frac yq\right)e(\nu y/q),
+\quad
+ W_j(z,R)=\int_0^\infty
+ \Phi(x)V_j\!\left(\frac z{Q_Ax}\right)e(-Rx)\,dx,
+\]
+其中 $e(x)=e^{2\pi ix}$。令
+\[
+ T_j(J)=\sum_{\substack{n>0,\ n\equiv a\ (H)\\J\mid n}}
+             \mathcal A_j(n)\Phi(n/X).
+\]
+在固定等差数列上作 Poisson 求和，得到精确恒等式
+\begin{align}\label{nv:poisson}
+ T_j(J)
+ &=\frac{2X}{HJ}
+ \sum_{u_1\mid H^\infty}\frac{\lambda(u_1)\kappa(u_1)}{\sqrt{u_1}}
+ \sum_{(q,H)=1}\frac{\lambda(q)}{q^{3/2}}
+       \left(\frac{\sigma JH}{q}\right) \\
+ &\hspace{14mm}\cdot
+ \sum_{\nu\in\Z}G_\nu(q)e(\nu c_J\bar q/H)
+ W_j\!\left(\frac{u_1q}{X},\frac{\nu X}{HJq}\right).
+ \nonumber
+\end{align}
+这里 $q\bar q\equiv1\bmod H$。该算术因子可直接对
+\[
+\sum_{\substack{x\bmod Hq\\x\equiv c_J\ (H)}}
+ \left(\frac xq\right)e(\nu x/(Hq))
+=e(\nu c_J\bar q/H)\left(\frac Hq\right)G_\nu(q).
+\]
+应用中国剩余定理而得到。当 $(q,J)>1$ 时，额外的 Jacobi 符号为零。
+
+在零频率处，只出现平方数 $q$。令
+\[
+ H_p(z)=1+(1-p^{-1})
+     \sum_{r\ge1}\lambda(p^{2r})p^{-r(1+2z)},\qquad H_p=H_p(0),
+\]
+\[
+ L_H(z)=\sum_{u_1\mid H^\infty}
+             \lambda(u_1)\kappa(u_1)u_1^{-1/2-z},
+ \qquad F_J(z)=\prod_{p\nmid HJ}H_p(z).
+\]
+零频率项为
+\[
+\frac{2X}{HJ}\frac1{2\pi i}\int_{(2)}
+G(z)\Gamma(1+z)(Q_AX)^z\widehat\Phi_0(z)L_H(z)F_J(z)
+\frac{dz}{z^{j+1}},
+\quad
+\widehat\Phi_0(z)=\int_0^\infty\Phi(x)x^z\,dx .
+\]
+对于满足 $|\alpha_p|=1$ 的 Satake 参数 $\alpha_p,\alpha_p^{-1}$，有
+\[
+ \sum_{r\ge0}\lambda(p^{2r})x^r
+   =\frac{1+x}{(1-\alpha_p^2x)(1-\alpha_p^{-2}x)}.
+\]
+因此，$F_J$ 可分解为 $L(1+2z,\operatorname{sym}^2f)$ 与一个在 $\Re z\ge-1/16$ 附近收敛的修正乘积。省略一个整除 $J$ 的素数，会移去其修正因子并插入一个对称平方 Euler 因子的逆多项式；即使 $H_p(z)$ 有零点，也不会产生极点。省略的因子至多造成 $J^{B_1}$ 的损失，其中 $B_1$ 是绝对常数。因此，对称平方的解析延拓，包括 CM 情形 \cite[定理~9.3、注~9.9]{GelbartJacquet1978}，以及由其函数方程导出的竖直带内多项式界，在将积分路径移至 $\Re z=-1/16$ 时给出误差 $O_{f,H,\Phi}(J^{B_1}X^{1-1/16})$。
+
+留数具有正的首项系数。事实上，
+\[
+ F_p^{\rm ev}=\sum_{r\ge0}\lambda(p^{2r})p^{-r}
+ =\frac{1+p^{-1}}{(1-\alpha_p^2/p)(1-\alpha_p^{-2}/p)}>0,\quad
+ H_p=p^{-1}+(1-p^{-1})F_p^{\rm ev}>p^{-1}.
+\]
+固定的 Euler 因子在中心点为正，且由 Rankin--Selberg 留数公式有 $L(1,\operatorname{sym}^2f)>0$。这对于 CM 形式也成立。对平方因子求留数之和，在 $p\nmid Hb$ 处给出因子 $H_p-p^{-2}$，在 $p\mid b$ 处给出因子 $p^{-1}-p^{-2}$。因而
+\[
+ \beta_p=\frac{p-1}{p^2H_p-1}
+        =\frac1{1+pF_p^{\rm ev}}
+        =p^{-1}+O(p^{-2}).
+\]
+对于 $j=1$，二重极点给出 $cX\log X+c_1X$，且首项系数仍为同一个正数。将留数和从 $d\le Y$ 延伸至所有 $d$，造成 $O(b^{B_2}X^{1+\rho}/Y)$ 的损失；$d^{-2+\rho}$ 尾项也容许对该和求导。
+
+\par\smallskip\noindent\emph{非零频率。}
+还需得到具有幂次节省、且对 $J$ 的依赖为多项式的估计。按照 $q\equiv1$ 或 $3\bmod4$，分别令 $\epsilon_q=1$ 或 $i$，并令 $\widetilde G_\nu(q)=\epsilon_q^{-1}G_\nu(q)$。它关于 $q$ 是乘性的。由于 $4\mid H$，可将 $\epsilon_q e(\nu c_J\bar q/H)$ 按特征标 $\psi\bmod H$ 展开。对于 $\nu\ne0$，所得 Dirichlet 级数为
+\[
+ D_{\psi,J,\nu}(s)=
+ \sum_{(q,H)=1}\frac{\lambda(q)}{q^s}
+ \frac{\widetilde G_\nu(q)}{\sqrt q}
+ \left(\frac{\sigma JH}{q}\right)\psi(q)
+ =L(s,f\otimes\xi_{\rm prim})C_{\psi,J,\nu}(s),
+\]
+其中 $\xi(q)=\psi(q)(\sigma JH\nu/q)$。在 $p\nmid2HJ\nu$ 处，其局部因子为 $1+\lambda(p)\xi(p)p^{-s}$；除以 $\mathrm{GL}_2$ 的 Euler 因子后，剩下多项式 $1+O(p^{-2\Re s})$。在整除 $\nu$ 的素数处，界的指数是绝对的。事实上，对于奇素数 $p$，令 $a=v_p(\nu)$。对模 $p$ 的一个剩余类的所有提升直接求和，得到
+\[
+G_\nu(p^r)=
+\begin{cases}
+ \varphi(p^r),&r\text{ 为偶数},\ r\le a,\\
+ -p^{r-1},&r\text{ 为偶数},\ r=a+1,\\
+ \epsilon_p p^{r-1/2}
+       \left(\dfrac{\nu/p^{r-1}}p\right),
+       &r\text{ 为奇数},\ r=a+1,\\
+ 0,&\text{其他情形}.
+\end{cases}
+\]
+当 $r$ 为偶数时，这是 Ramanujan 和；当 $r$ 为奇数时，除非 $p^{r-1}\mid\nu$，否则对提升的内层求和为零，随后本原二次 Gauss 和给出所示的值。特别地，$|\widetilde G_\nu(p^r)/p^{r/2}|\le p^{r/2}$，而在 $\Re s\ge3/4$ 上的局部多项式以 $\sum_{r\ge0}(r+1)p^{-r/4}\le C_0$ 为界，其中 $C_0$ 是绝对常数。二次 Euler 因子的逆多项式由另一个绝对常数 $C_1$ 控制。整除 $J$ 的素数只是移去该局部和，在乘以上述 Euler 因子的逆多项式之后仍具有同样的界。因此，整除 $J\nu$ 的所有素数至多造成 $(C_0C_1)^{\omega(J\nu)}\le (2J|\nu|)^C$ 的损失，其中 $C$ 是绝对常数。其余修正乘积在 $\Re s\ge3/4$ 上绝对收敛，因为其局部误差为 $O(p^{-3/2})$。因此修正项在 $\Re s>1/2$ 上全纯，且具有所声称的绝对指数多项式界。$\xi_{\rm prim}$ 的导子至多为 $4HJ|\nu|$，而扭曲后的尖点 $L$ 函数是整函数。因此，对于绝对常数 $C$，有
+\[
+ |D_{\psi,J,\nu}(3/4+i\tau)|
+ \ll_{f,H}(J|\nu|)^C(1+|\tau|)^C.
+\]
+
+对两个权变量分别分部积分，得到：对于固定的 $r,s$ 以及任意 $K>0$，
+\[
+ |(z\partial_z)^r(R\partial_R)^sW_j(z,R)|
+ \ll_{f,\Phi,r,s,K}(1+z)^{-K}(1+|R|)^{-K}(1+|\log z|).
+\]
+仅在 $j=1$ 时需要该对数，而且在实际的和式中它为 $O(\log X)$，因为此时 $z\ge X^{-1}$。因此，对于一个绝对的小量 $\rho>0$，可以将求和限制在
+\[
+ u_1q\ll X^{1+\rho},\qquad
+ 0<|\nu|\ll_H JX^{2\rho},\qquad
+ q\gg_H X^{1-\rho}/J,
+\]
+而代价可忽略，并且对 $J$ 的依赖为多项式。平凡界 $|G_\nu(q)|\le q$ 给出被舍去尾项的一个多项式上界。为确定需要移动积分路径的和式，记 $D_{\psi,J,\nu}(s)=\sum_q\gamma(q)q^{-s}$。在二进尺度范围 $q\asymp T$ 上，取一个固定的光滑截断函数 $\vartheta$，并令
+\[
+ w_T(y)=\vartheta(y)
+ W_j\!\left(\frac{u_1Ty}{X},\frac{\nu X}{HJTy}\right).
+\]
+因此，按特征标展开后的每个二进尺度 $q$ 和为
+\[
+ \sum_q\frac{\gamma(q)}q w_T(q/T)
+ =\frac1{2\pi i}\int_{(1)}
+       \widehat w_T(s)T^sD_{\psi,J,\nu}(1+s)\,ds,
+\]
+其中 $\widehat w_T(s)=\int_0^\infty w_T(y)y^{s-1}\,dy$。权的界容许将积分路径移至 $\Re s=-1/4$，得到
+\[
+ O_{f,H,\Phi}\bigl((J|\nu|)^C X^{C'\rho}T^{-1/4}\bigr).
+\]
+没有留数。对 $\nu$、各二进尺度范围以及 $u_1$ 求和（对于后者有 $\sum_{u_1\mid H^\infty}|\lambda(u_1)|/\sqrt{u_1}<\infty$），至多再相差一个 $X^{O(\rho)}$，便以
+\[
+ \frac XJ\,J^C(JX^{2\rho})^{C+1}
+       (X^{1-\rho}/J)^{-1/4}
+ =J^{2C+1/4}X^{3/4+O(\rho)}.
+\]
+为界。这给出 $O(J^{B_3}X^{3/4+C''\rho})$。选择 $\rho$ 使其为 $O(J^{B_3}X^{7/8})$。
+
+\par\smallskip\noindent\emph{截断的选择。}
+由于 $J\le bd^2$，对 $d\le Y$ 将两项移线误差求和，并加上式~\eqref{nv:tail}，得到
+\[
+ O_{f,H,\Phi}\bigl(
+ b^{B_4}Y^{2B_4+1}X^{1-\kappa}
+ +b^{B_4}X^{1+\rho}/Y\bigr)
+\]
+其中 $\kappa>0$ 与 $B_4$ 是绝对常数。取满足 $(2B_4+1)\delta<\kappa/2$ 的 $Y=X^\delta$，然后取 $\rho<\delta/4$。两项误差均具有陈述中的形式，并具有绝对的正幂次节省。这就证明了该引理。
+\end{proof}
+
+\begin{proof}[命题~\ref{nv:local-witness} 与~\ref{nv:rough} 的证明]
+对于负根数，引理~\ref{nv:moment} 在每个充分大的二进尺度区间上给出一个非零的导数和。其中至少一个导数非零，而其中心零点已由符号强制产生。
+
+对于正根数，使用非负数列
+\[
+ a_n=\mu^2(n)\mathbf1_{n\equiv a\ (H)}
+      L(1/2,f\otimes\chi_{\sigma n})\Phi(n/X).
+\]
+其非负性由 Waldspurger 公式推出 \cite{Waldspurger1981}。该引理给出一维筛密度 $\beta_p$ 以及一个绝对的分布指数：选择满足 $(B+1)\theta<\eta$ 的 $\theta>0$，并令 $D=X^\theta$。对于无平方因子的 $b\le D$，总余项为
+\[
+ O_{f,H,\Phi}(D^{B+1}X^{1-\eta})=o(X/\log X).
+\]
+密度估计还给出区间乘积条件
+\[
+ \prod_{\substack{w\le p<z\\p\nmid H}}(1-\beta_p)^{-1}
+ \le \frac{\log z}{\log w}
+       \left(1+\frac{C_{f,H}}{\log w}\right)
+ \qquad(2\le w<z).
+\]
+事实上，与 $(1-p^{-1})^{-1}$ 比较会贡献对数误差 $O(\sum_{p\ge w}p^{-2})$，而 Mertens 乘积估计给出所示的界；有限多个小素数吸收到 $C_{f,H}$ 中。同样的比较还给出
+\[
+ \prod_{\substack{p<z\\p\nmid H}}(1-\beta_p)\asymp_{f,H}(\log z)^{-1}.
+\]
+因此，取 $z=D^{1/s}$ 以及任意固定的 $s>2$，线性下界筛 \cite[定理~11.13]{FriedlanderIwaniec2010} 给出正的剩余权重。由于 $z=X^{\theta/s}$ 趋于无穷，筛后保留下来的参数最终避开所有不超过任意预先指定界的素数。每个保留下来的参数均与 $H$ 互素，其所有其他素因子均至少为 $z$。由于 $n<2X$，当 $X$ 充分大时，其素因子个数以任意大于 $2s/\theta$ 的固定整数为界。这证明了命题~\ref{nv:rough} 及命题~\ref{nv:local-witness} 中正符号的部分。扩大 $H$ 并选择一个既约的中国剩余定理提升，就能排除任意额外给定的有限素数集合。
+\end{proof}
+
+当曲线或支撑变化时，大小阈值中的常数可以变化。指数 $\theta$ 与素因子个数界则不变。特别地，可以先将此前所选的一个扭曲吸收到曲线中，再应用这个命题。

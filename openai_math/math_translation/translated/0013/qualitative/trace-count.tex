@@ -1,0 +1,329 @@
+% Modified: Chinese translation and typesetting, 2026-11-15.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{对迹求和}\label{sec:trace-count}
+
+现在证明高阶迹估计。\Cref{prop:retained-lines} 提供了固定素数在首次到访树上的活跃情况的描述。\Cref{prop:cylinder-reduction} 则将顶点删除替换为满足规定条件的本原规格的短列表。余下的任务是对所得条件平均求和，同时避免为每一次素数出现损失一个常数。关于加权子树的一个精确恒等式使这一点成为可能。
+
+继续以 $\mathscr T$、$b(v)$ 和 $r_*$ 分别表示首次到访树、其整数偏移量和返回次数。本节中的子树指 $\mathscr T$ 的连通子图；其\emph{顶部}是其中距离根最近的顶点。置
+\[
+ s(v)=\#\{v\text{ 的子顶点}\},\qquad
+ M_0=t_0(LJ+1),\qquad N_{\mathrm{exc}}=B^{1-\rho/2}.
+\]
+若一条树边 $u\longrightarrow v$ 满足 $s(u)=s(v)=1$，$u$ 不是根，且两个端点都不属于任何返回步，就称该边为\emph{好边}。以 $\mathcal G$ 表示好边集。这些条件保证：一个只出现在这样一条边上的未受污染素数，在其点亮剩余类处恰好有两个归一化因子。
+
+除去一个小的好边例外集后，我们将由核心素数受到除子区间的限制，得到因子 $B^{-1+\eta}$，或者由核心截断条件得到更强的惩罚因子。返回步也受到截断惩罚。带符号的中心素数平均给出高阶迹估计所需的进一步增益。下述加权子树恒等式将使我们能够在不损失这些增益的情况下对素数标签求和。
+
+\subsection{树的几何与加权子树}
+
+\begin{lemma}\label{lem:trace-topology}
+对于一条长度为 $\ell$、有 $r_*$ 次返回的闭线路，首次到访与返回的拓扑结构连同所有步骤符号，至多有 $4^\ell(\ell+1)^{r_*}$ 种可能。其树满足
+\begin{equation}\label{eq:trace-bad-edges}
+ |E(\mathscr T)\setminus\mathcal G|\le 10(r_*+1),\qquad
+ \ell=|E(\mathscr T)|+r_*.
+\end{equation}
+一旦指定树边的标签与这一拓扑结构，每个返回标签就随之确定。
+\end{lemma}
+
+\begin{proof}
+在每一步记录其终点是否为新顶点，并记录其符号。在每次返回时，从至多 $\ell+1$ 个已访问顶点中记录一个。这些数据给出所述上界。一条树边的标签及其符号确定了其端点偏移量之差；因此全部偏移量都被确定，而返回标签必须等于其端点差的绝对值除以 $h$。我们只保留这样的赋值：抽象顶点具有互不相同的偏移量，且所有这些返回标签均属于 $\mathcal D$。返回标签没有独立的选择自由。
+
+令 $q$ 为叶顶点数，$b$ 为具有至少两个子顶点的顶点数。添加步骤分成至多 $r_*+1$ 段连续步，每段是一条向下的路径，所以 $q\le r_*+1$。此外，$b\le q-1$，且
+\[
+ \sum_{s(v)\ge2}s(v)=q+b-1.
+\]
+因此，与叶顶点或这样的分支顶点关联的边数至多为 $4q$。返回步的端点至多有 $2r_*$ 个。一个尚未计入的端点只有一个子顶点，至多关联两条树边，因此另外贡献至多 $4r_*$ 条边。除非根已作为分支顶点计入，否则它至多再添一条边。这些上界蕴含式~\eqref{eq:trace-bad-edges}。
+\end{proof}
+
+对于 $a\in\{C,Z\}$ 和至少有一条边的子树 $Q$，定义
+\begin{equation}\label{eq:subtree-weights}
+ u_a(Q)=A_a^{|E(Q)|}\prod_{v\in V(Q)}\beta_a^{s(v)},\qquad
+ S_a(\mathscr T)=\sum_{v\in V(\mathscr T)}(1-\beta_a^{s(v)}).
+\end{equation}
+这个定义中的度数取自整棵树。
+
+\begin{lemma}\label{lem:subtree-weight}
+对于每棵有限有根树，以及每个满足 $\beta_a=(1+A_a)^{-1}$ 的 $A_a>0$，都有
+\begin{equation}\label{eq:subtree-identity}
+ \sum_{Q:\,|E(Q)|\ge1}u_a(Q)=S_a(\mathscr T)\le |V(\mathscr T)|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+从指定顶点 $v$ 出发。在每个到达的顶点，独立地以概率 $A_a\beta_a$ 纳入每条子边，并以概率 $\beta_a$ 排除它。所得连通子树的顶部为 $v$。一个特定结果 $Q$ 的概率为
+\[
+ (A_a\beta_a)^{|E(Q)|}
+ \beta_a^{\sum_{w\in V(Q)}s(w)-|E(Q)|}=u_a(Q).
+\]
+不包含任何边的结果，其概率为 $\beta_a^{s(v)}$。将其他结果的概率相加，再对所有可能的顶部 $v$ 求和，\mbox{即得结论}。
+\end{proof}
+
+式~\eqref{eq:subtree-identity} 中的精确和将抵消下文逐素数估计中的背景指数因子。为保留额外的中心素数增益，我们还使用修正权。这些权预先对应于\Cref{lem:trace-integration} 中将证明的逐素数上界：单条好边上的减小来自带符号平均，而其他单边上的增大则容许使用绝对值上界。置 $\widetilde u_C=u_C$。在中心素数带中，除非 $Q$ 只含一条边，否则保持 $\widetilde u_Z(Q)=u_Z(Q)$；对于单条好边，置 $\widetilde u_Z(Q)=\theta/2$，对于单条非好边，置 $\widetilde u_Z(Q)=u_Z(Q)+\theta$。由于好边两端的度数均为一，其原权为 $\beta_Z^2=\theta$。因此，
+\begin{equation}\label{eq:modified-subtree-sum}
+ \sum_Q\widetilde u_Z(Q)-S_Z(\mathscr T)
+ =-\frac\theta2|\mathcal G|
+       +\theta|E(\mathscr T)\setminus\mathcal G|.
+\end{equation}
+
+\subsection{记录素数标签}
+
+固定一条保留线路，以及由\Cref{prop:cylinder-reduction} 提供、附着在其顶点处且含有少于 $t_0$ 个本原规格的列表 $\mathfrak L$。以 $I_{\mathfrak L}$ 表示这些规格同时满足规定条件的指标函数。回忆\emph{树素数}是出现在某个树边标签中的素数。与前文一样，固定标签集 $\mathcal F$ 由在线路上出现的核心素数，以及在线路上至少出现两次的全部素数组成。若 $p\mid n+b(v)$，就称固定素数在 $v$ 处活跃。活跃连通分量包括孤立顶点。
+
+若一个树素数满足下列条件中的至少一个，就为它加上标记：
+\begin{enumerate}[label=(\roman*),nosep]
+ \item 它出现在 $\mathfrak L$ 所用的素数中；
+ \item 它是固定素数，并具有多个活跃连通分量，或者在线路任意位置有一次未点亮出现；
+ \item 它不是固定素数，并且在\Cref{prop:retained-lines} 的意义下受到污染。
+\end{enumerate}
+这些判定仅依赖于线路、列表和固定坐标 $n_{\mathcal F}$。
+
+我们用下述称为\emph{记录单元（token）}的有限数据来记录树标签。对于一个带标记的固定素数，为每个含有边的活跃连通分量记录一个子树单元，并为每次未点亮的树上出现记录一个单边单元。后者称为幽灵单元，并赋予权 $2$。一个属于素数带 $a$、形状为 $Q$ 的子树单元，其权为 $u_a(Q)$。对于一个带标记的非固定素数，用一个幽灵单元记录其唯一一次树上出现。将属于同一个带标记素数的记录单元归为一组，并把该素数值赋予这一组。
+
+每个未带标记的树素数获得一个单独的记录单元。若它是固定素数，则其活跃集连通，且其全部出现都点亮；该单元就是它在树上的各次出现所构成的子树。若它不是固定素数，则其单元就是它所在的那一条树边。一个属于素数带 $a$、形状为 $Q$ 的未带标记单元，其权为 $\widetilde u_a(Q)$。列表素数槽位，包括每个规格的额外模数素数，都一并记录，并记录这些槽位彼此之间以及与带标记组之间的相等关系。未带标记素数不出现在任何这样的组或槽位中。
+
+\begin{lemma}\label{lem:trace-token-record}
+对于保留数据，这些记录具有以下性质。
+\begin{enumerate}[label=(\roman*)]
+ \item 它们恢复每个树边标签。因此，结合拓扑结构和列表数据，它们恢复完整的线路与列表。
+ \item 对充分大的 $B$，带标记单元和列表素数槽位的总数至多为 $N_{\mathrm{exc}}$。
+ \item 一个未带标记的固定中心素数，其记录单元不可能是单条好边。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+若相邻顶点都对 $p$ 活跃，则其差 $\pm hd$ 可被 $p$ 整除。由于 $p\nmid h$，中间的标签包含 $p$。反之，一次点亮出现的两个端点都活跃。因此，非平凡活跃连通分量恰好记录了点亮的树上出现。幽灵单元记录其余出现；孤立活跃顶点不产生标签。将覆盖一条边的各单元的互异素数值相乘，就恢复其标签，证明了 (i)。
+
+由\Cref{prop:retained-lines}，具有多个活跃连通分量的固定素数贡献 $O(B^{1-2\rho}B^\rho)=O(B^{1-\rho})$ 个子树单元。未点亮的固定素数出现贡献 $O(t_0)$ 个幽灵单元，以及至多同样多新加标记的连通标签。受污染的非固定素数贡献 $O(B^{1-2\rho})$ 个幽灵单元。列表贡献 $O(M_0)$ 个槽位，并对每个新加标记的连通树素数至多贡献一个新单元：不连通素数以及有未点亮出现的素数都已计入。由于
+\[
+ M_0=O(B^{1-\rho+4\eps}\log B),\qquad
+ 1-\rho+4\eps<1-\rho/2,
+\]
+这些上界的和最终至多为 $N_{\mathrm{exc}}$。
+
+对于 (iii)，这样的素数在线路上重复出现，且其全部出现都点亮。若其树单元只含一条边，则其连通活跃集仅包含该边的两个端点。进一步的出现不可能是另一条树边，因此必定是接触这些端点的返回步。这与好边性质矛盾。若其他地方存在活跃的返回端点，就会产生另一个活跃连通分量，从而该素数应已带标记。
+\end{proof}
+
+我们将通过限制一个顶部为好边起点的未带标记核心单元的素数值，在该好边处利用除子区间。先搁置带标记核心单元的顶部：跳过每条起点是某个带标记核心子树单元顶部的好边。跳过的边至多有 $N_{\mathrm{exc}}$ 条。在余下的好边中，令 $\mathcal U$ 为没有未带标记核心单元以之为顶部的起点集。因此，没有核心子树单元以 $u\in\mathcal U$ 为顶部，且 $s(u)=1$。在这些起点处，我们改用截断惩罚。下一个估计保留这一惩罚；随后对素数赋值求和时，将在其他未跳过的好边起点处利用除子区间。
+
+对于固定的数值线路和列表，按完整且已赋值的单元记录，将保留的固定坐标配置分组。在一个组内，单元形状、素数值和分组方式均固定；未记录的孤立活跃情况仍可能变化。按任意确定性规则排列连通分量和单元，使这些组构成一个分划，而不是为每个剩余类配置选择一种表示。接着，我们控制每个这样分组的积分。正是在这里，图的归一化产生了抵消。
+
+\subsection{逐素数积分}
+
+对于一个已赋值记录 $R$，以 $\1_R(n_{\mathcal F})$ 表示其组指标函数。它对条件表达式的贡献为
+\[
+ \mathcal I(R)=
+ \E_{\mathcal F}\left[
+  \1_R\left|
+   \E_{\mathcal S\setminus\mathcal F}
+       K_{\boldsymbol d}(n)I_{\mathfrak L}(n)
+       \right|\right].
+\]
+空组或不相容组的贡献为零。下文对带标记单元的乘积使用刚刚定义的权，包括幽灵单元的权 $2$。
+
+\begin{lemma}\label{lem:trace-integration}
+关于保留线路、列表和已赋值记录，一致地有
+\begin{align}
+ \mathcal I(R)
+ &\le
+ \exp\left\{
+ o(1)-\kappa(v_C-T\sqrt{v_C})(r_*+|\mathcal U|)\right\}
+ \notag\\
+ &\quad\times\exp\left\{
+ -v_CS_C(\mathscr T)-v_ZS_Z(\mathscr T)
+ +v_C\beta_C(e^\kappa-1)|\mathcal U|\right\}
+ \notag\\
+ &\quad\times\prod_{\substack{p\text{ 互不相同}\\
+                  p\text{ 在树或列表中}}}\frac1p
+ \prod_{\text{带标记单元}}\text{权重}
+ \prod_{\substack{\text{未带标记单元}\\(a,Q)}}\widetilde u_a(Q).
+ \label{eq:trace-integration}
+\end{align}
+仅出现在返回步上的素数，不需要出现在树或列表素数的乘积中。固定 $h,\tau,C_0,T$ 及式~\eqref{eq:graph-constants} 中的常数时，$o(1)$ 随 $B$ 趋于无穷而趋于零，且关于线路、列表和记录一致。
+\end{lemma}
+
+\begin{proof}
+\emph{积分次序。}
+集合 $\mathcal F$ 并不包含全部核心素数。置 $\mathcal C'=\mathcal C\setminus\mathcal F$ 和 $\mathcal Z'=\mathcal Z\setminus\mathcal F$。在固定 $n_{\mathcal F}$ 后，恰好使用以下不等式：
+\begin{equation}\label{eq:trace-fubini}
+ \left|\E_{\mathcal C'}\E_{\mathcal Z'}
+             K_{\boldsymbol d}I_{\mathfrak L}\right|
+ \le \E_{\mathcal C'}
+       \left|\E_{\mathcal Z'}
+             K_{\boldsymbol d}I_{\mathfrak L}\right|.
+\end{equation}
+在内层平均中，将\emph{所有}核心坐标保持为参数。截断函数可以依赖于 $\mathcal C'$ 中的背景核心坐标，但绝不依赖于 $\mathcal Z'$。除这些截断函数之外，核与每个相容的列表柱集都按素数分离。因此，内层中心素数平均可分解为乘积，并完整保留其符号。随后将在其他坐标上使用非负上界。这不涉及扩大柱集构造中的\mbox{固定集}。
+
+\emph{计入截断条件。}
+在每个返回步使用其起点截断条件。对于每个 $u\in\mathcal U$，使用其入树边在 $u$ 处的端点截断条件；由于好边起点不是根，这条入边存在。这些所使用的截断因子出现彼此不同：$\mathcal U$ 的顶点不接触任何返回步，而一条入树边有唯一的子顶点。一个标签为 $d$、被计入的截断因子至多为
+\[
+ \exp\{-\kappa(v_C-T\sqrt{v_C})\}
+ \exp\left\{\kappa
+    \sum_{\substack{p\in\mathcal C\\p\nmid d}}
+           \1_{p\mid n+b(u)}\right\}.
+\]
+在其支撑之外，这个不等式同样成立。其他截断因子至多为一。常数部分给出式~\eqref{eq:trace-integration} 指数中的第一个负项。
+
+对于返回步，将其起点处的归一化因子分配给这个返回步。对于一个核心素数，若它出现在标签中且点亮，其乘子为 $A\beta_C$；若它出现在标签中且未点亮，乘子为零；否则乘子至多为 $\max(1,\beta_Ce^\kappa)=1$。由 $A=e^{2\kappa}$，同时有 $A\beta_C<1$ 和 $\beta_Ce^\kappa<1$。中心素数的返回乘子，其绝对值也至多为一。我们将使用这些界，但在对好边上的单现素数积分时例外；此时保留返回因子，直到完成其带符号平均。
+
+\emph{固定树素数。}
+去掉有界的返回因子后，对于一个含边的活跃连通分量 $Q$，核心树因子为
+\[
+ A^{|E(Q)|}\prod_{v\in V(Q)}\beta_C^{s(v)}=u_C(Q).
+\]
+在一个被计入的顶点 $u\in\mathcal U$ 处，这种连通分量中的活跃或者经由入边标签延续，此时该素数被排除在这次计入之外；或者在 $u$ 处开始一个子树单元，而这已被 $\mathcal U$ 的定义排除。因此，额外的 $e^\kappa$ 只能在那里的孤立活跃顶点处出现。其归一化因子为 $\beta_C^{s(u)}e^\kappa=\beta_Ce^\kappa\le1$。其他孤立活跃的贡献也至多为一。剩余上界就是核心子树权的乘积。
+
+一个核心树素数必有一次点亮出现。按照确定性规则从其单元中选择一次，并保留它的活跃指标函数。这是模 $p$ 的一个指定剩余类，积分时提供因子 $1/p$。对于固定中心树素数，同样的论证给出其活跃子树权的乘积；点亮因子 $1-\theta/p$ 至多为一，幽灵出现则用绝对值控制。若有一次点亮的树上出现，就保留一个这样的剩余类指标函数。若没有，则至少一次未点亮的树上出现直接提供 $\theta/p\le1/p$，而无需剩余类限制。幽灵权 $2$ 控制所有其余的幽灵因子。这些构造给出已赋值组上的逐素数非负上界。
+
+\emph{非固定树素数。}
+一个带标记的非固定树素数只出现一次。其绝对值积分至多为 $2/p$：点亮剩余类的贡献至多为 $1/p$，其他剩余类至多贡献 $\theta/p$。若列表固定了其剩余类，上界只会改善。一条非好边 $Q$ 上未带标记的非固定素数，其贡献至多为
+\[
+ \frac{u_Z(Q)}p+\frac\theta p
+       =\frac{\widetilde u_Z(Q)}p.
+\]
+事实上，其点亮剩余类包含两个端点的归一化因子，而任何额外的活跃只会减小它们的乘积。
+
+现在设 $p$ 是好边 $Q=(u,v)$ 上一个未带标记的非固定素数。它不在线路其他位置出现，也不出现在任何列表中。在其点亮剩余类处，未受污染性说明没有其他树顶点活跃。每个端点恰好有一次沿树边离开，并且没有关联的返回步。因此，包括返回因子在内，它的全部素数乘子恰好为
+\[
+ (1-\theta/p)\beta_Z^2=\theta(1-\theta/p).
+\]
+令 $a_0$ 为其点亮剩余类，并对 $a\in\Z/p\Z$ 定义
+\[
+ \nu_p(a)=\#\{0\le i<\ell:a+b_i\equiv0\pmod p\}.
+\]
+这按重数计数离开次数，包括返回步的离开。我们有 $\nu_p(a_0)=2$。在其他每个剩余类上，全部素数乘子恰好为 $-\theta\beta_Z^{\nu_p(a)}/p$。因此，其带符号平均恰好为
+\begin{align*}
+ &\frac\theta p(1-\theta/p)
+  -\frac\theta{p^2}\sum_{a\ne a_0}\beta_Z^{\nu_p(a)}\\
+ &\qquad=\frac\theta{p^2}\left(
+  1-\theta+
+  \sum_{\substack{a\ne a_0\\\nu_p(a)>0}}
+       (1-\beta_Z^{\nu_p(a)})\right).
+\end{align*}
+最后一个和至多有 $r_p-1$ 项，其中 $r_p\le\ell+1$ 是树顶点代表的剩余类数。所列的量非负，且对充分大的 $B$，至多为
+\[
+ \frac{\theta r_p}{p^2}
+ \le\frac{\theta(\ell+1)}{p^2}
+ \le\frac{\theta}{2p}
+ =\frac{\widetilde u_Z(Q)}p
+\]
+因此，$\theta=\beta_Z^2$ 在取任何绝对值之前抵消了 $1/p$ 阶的项。若在取这个平均之前就用绝对值估计去掉返回因子，则不足以支持在无活跃剩余类上的上述计算；这里始终保留了这些返回因子。
+
+\emph{列表素数与背景素数。}
+对于一个未出现在树上的列表素数，满足规定条件提供一个指定剩余类。所有其他因子，包括已计入的因子，都由一控制：树上的任何活跃都是孤立的，而在 $\mathcal U$ 的顶点处，其因子仍为 $\beta_Ce^\kappa\le1$。这为该素数给出 $1/p$。
+
+对于其余任一素数，利用已经证明的绝对值上界去掉返回因子。其非负树乘子为
+\[
+ \prod_{v\text{ 活跃}}\beta_a^{s(v)}
+ \exp\{\kappa\1_{a=C}\#(\mathcal U\cap\{v\text{ 活跃}\})\}
+ \le1.
+\]
+若树偏移量模 $p$ 两两不同，其积分恰好为
+\begin{equation}\label{eq:trace-background}
+ 1-\frac{S_a(\mathscr T)
+       -\1_{a=C}\beta_C(e^\kappa-1)|\mathcal U|}{p}.
+\end{equation}
+对于偏移量碰撞，使用上界一。仅在某个返回步上出现的素数，整除该返回步两个不同顶点之间的非零差，因此自动属于这些碰撞素数之一。它不产生一个独立选择的素数槽位。
+
+被略去的背景素数或者是树素数或列表素数，或者整除某个非零差；这样的差有 $O(\ell^2)$ 个，大小为 $O(\ell H)$。树槽位与列表槽位共有 $O(B\log B)$ 个。由于每个素数至少为 $P_0$，且 $\log(\ell H+2)=O(B+\log B)$，这些素数的倒数总量乘以 $\ell+1$ 后为 $o(1)$，并且关于有效赋值一致。例如，每个非零差至多有 $\log(O(\ell H)+2)/\log P_0$ 个来自 $\mathcal S$ 的素因子。在式~\eqref{eq:trace-background} 中使用 $1-x\le e^{-x}$，并恢复略去的调和总量，便得到式~\eqref{eq:trace-integration} 中余下的指数项，误差为 $o(1)$。式~\eqref{eq:trace-background} 的分子非负，因为在每个被计入的顶点处都有 $\beta_C e^\kappa\le1$。
+
+最后，这一分组并未断言条件化坐标相互独立。在式~\eqref{eq:trace-fubini} 以及带符号的自由中心坐标积分之后，在该组上使用上述非负上界。每当使用一个已用素数的概率 $1/p$ 时，都保留其选定的活跃指标函数或列表剩余类指标函数。去掉其他全部分组限制，并在余下坐标上对所得乘积积分。这扩大了一个非负积分，因此即使原组内存在依赖关系，也仍然有效。它为每个已赋值记录给出一个界，而不是为每个单独的固定坐标配置各给出一个界。结合逐素数上界，引理得证。
+\end{proof}
+
+\subsection{素数赋值、阶乘与尺度约束}
+
+我们已经用单元权与素数倒数值的乘积控制了一个记录。现在对这些乘积求和。精确子树恒等式将抵消其背景指数因子。为使这一抵消保持精确，必须保留同类记录单元所对应的阶乘。
+
+对于固定的拓扑结构，将带标记单元记录在一个有序列表中，并记录全部列表元数据：长度、符号、附着位置、后缀选择、素数带选择、素数槽位大小及相等关系。除单元形状与素数值本身之外，其代价为
+\begin{equation}\label{eq:trace-exceptional-entropy}
+ \exp(O(N_{\mathrm{exc}}\log B)).
+\end{equation}
+事实上，对象与槽位至多有 $N_{\mathrm{exc}}$ 个；每个位置指标的选择数至多为 $B$ 的一个固定次幂，而其相等模式至多有 $N_{\mathrm{exc}}^{N_{\mathrm{exc}}}$ 种可能。多个带标记单元可以共享一个素数，所得每个组具有一个素数变量。这些变量均不与未带标记单元共享。
+
+对于未带标记单元，指定各类型 $(a,Q)$ 的重数 $j_{a,Q}\ge0$。一个类型的实际素数值构成一个含有 $j_{a,Q}$ 个互异素数的无序集合。暂时用具名槽位 $1,\ldots,j_{a,Q}$ 替代它，并将和除以下列因子：
+\begin{equation}\label{eq:trace-factorial}
+ \prod_{a,Q}j_{a,Q}!.
+\end{equation}
+每个有效素数赋值恰好有这么多具名实现。同一类型内的值置换保留每个树标签，因而也保留全部返回标签、数值线路和列表。特别地，每个分箱条件都被保留。得到这个恒等式之后，可以通过去掉互异性及其他相容性条件来扩大非负和。这种扩大是对已经建立的数值上界作形式求和；并不是将\Cref{lem:trace-integration} 应用于素数槽位取值相同的新线路。
+
+\begin{lemma}\label{lem:trace-pivots}
+固定拓扑结构、单元形状、带标记单元及列表的分组，以及未带标记单元的重数。对每个未被跳过、且满足 $u\notin\mathcal U$ 的好边起点，按照确定性规则选择一个具名核心槽位，使其单元的顶部为 $u$。在对素数赋值求和时，这些边上的分箱条件为每个选定槽位给出额外因子 $O(B^{-1+\eta})$，同时为每个素数变量保留不受限制的调和因子 $v_a$。连同式~\eqref{eq:trace-integration} 中计入截断所产生的指数及其修正，这些增益由\mbox{下式控制}：
+\begin{equation}\label{eq:trace-pivot-saving}
+ B^{-100r_*}\exp(O(\ell))
+       B^{-(1-\eta)(|\mathcal G|-N_{\mathrm{exc}})}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+在每个起点，按任意固定顺序选择一个符合要求的类型，然后选择其第一个具名槽位。不同起点选择不同槽位。由于 $s(u)=1$，顶部为 $u$ 的非平凡子树必包含从 $u$ 出发的边。
+
+固定所有其他素数值，并按各单元顶部的祖先优先顺序排列所选槽位。若某个选定槽位的单元出现在从 $u$ 出发的边上，则其顶部为 $u$ 或 $u$ 的一个祖先。因此，该边的乘积包含它所选的素数，以及仅比它更早选定的素数。分箱要求具有形式
+\[
+ H<p_i D_i(p_1,\ldots,p_{i-1})\le\tau H,
+\]
+其中 $D_i$ 为正，且其全部其他因子已固定。这样的区间内核心素数的调和和为 $O(B^{-1+\eta})$，关于区间位置一致。为证明这一点，将区间写成 $(x,\tau x]$。若它与核心素数带相交，则 $x\ge \exp(B^{1-\eta})/\tau$，而素数计数上界给出
+\[
+ \sum_{\substack{x<p\le\tau x\\p\in\mathcal C}}\frac1p
+ \le\frac{\pi(\tau x)}x
+ \ll_\tau\frac1{\log x}\ll B^{-1+\eta}.
+\]
+按\emph{反向}祖先顺序消去选定变量。每个界都关于余下更早的值一致，所以归纳给出每个选定槽位对应的一个这样的因子。由于对大的 $B$ 有 $v_C\ge1$，每个界也可写为 $O(B^{-1+\eta})v_C$。所有未选定的变量保留其不受限制的调和和。这种具名主元选择不需要枚举可能的主元，而式~\eqref{eq:trace-factorial} 计入的每个槽位置换都满足分箱条件。
+
+计入截断所产生的贡献为
+\[
+ -\kappa(v_C-T\sqrt{v_C})r_*
+ -\bigl[\kappa(v_C-T\sqrt{v_C})
+           -v_C\beta_C(e^\kappa-1)\bigr]|\mathcal U|.
+\]
+对于大的 $B$，这两个括号系数均超过 $100\log B$：这是因为 $v_C=(\eta+o(1))\log B$、$\kappa\eta=400$，且 $\beta_C(e^\kappa-1)<1$。因此，每条未被跳过的好边，或者贡献其主元增益，或者由于其起点属于 $\mathcal U$ 而贡献更强的因子 $B^{-100}$。被跳过的好边至多有 $N_{\mathrm{exc}}$ 条。吸收至多 $\ell$ 个主元所对应的常数，就得到式~\eqref{eq:trace-pivot-saving}。
+\end{proof}
+
+\begin{lemma}\label{lem:trace-summation}
+对于充分大的 $B$，\Cref{prop:cylinder-reduction} 提供的条件主项总量，包括其前置因子 $\exp(O(M_0\log B))$，至多为 $B^{-(1+2c_*)\ell}$。
+\end{lemma}
+
+\begin{proof}
+先对有效的已赋值记录应用\Cref{lem:trace-integration,lem:trace-pivots}。主元界关于详细记录一致，故可对每种拓扑结构将其提出。
+
+对于带标记单元及列表的组，不受限制的素数求和代价至多为 $(1+v_C+v_Z)^{O(N_{\mathrm{exc}})}$。可用式~\eqref{eq:subtree-identity} 将带标记子树形状连同其权求和，代价至多为 $\ell+1$；一个幽灵单元至多有 $\ell$ 条可能的边，权为 $2$。忽略单元形状之间的相容性会扩大这些非负和。因此，全部这些形状代价为 $(O(\ell+1))^{O(N_{\mathrm{exc}})}$。连同式~\eqref{eq:trace-exceptional-entropy}、被跳过边所损失的增益及柱集前置因子，它们的对数为
+\begin{equation}\label{eq:trace-small-costs}
+ O(N_{\mathrm{exc}}\log B+M_0\log B)=o(\ell).
+\end{equation}
+
+对于未带标记单元，保留式~\eqref{eq:trace-factorial}，并对不受限制的重数求和。其总量至多为
+\begin{align*}
+ \prod_{a,Q}\sum_{j\ge0}
+       \frac{(v_a\widetilde u_a(Q))^j}{j!}
+ &=\exp\left\{\sum_a v_a\sum_Q\widetilde u_a(Q)\right\}.
+\end{align*}
+这些是有限个正项收敛级数的乘积。它们抵消了式~\eqref{eq:trace-integration} 中未修正的背景项 $-v_CS_C(\mathscr T)-v_ZS_Z(\mathscr T)$。由式~\eqref{eq:modified-subtree-sum}，余下的指数因子为
+\[
+ \exp\left\{-\frac\theta2v_Z|\mathcal G|
+              +\theta v_Z|E(\mathscr T)\setminus\mathcal G|\right\}
+ \le B^{-(\eps/10)|\mathcal G|
+                +\eps|E(\mathscr T)\setminus\mathcal G|}
+\]
+其中 $B$ 充分大，因为 $(\theta/2)(\eps-\eta)>\eps/10$ 且 $\theta(\eps-\eta)<\eps$。
+
+剩下要检验的是计入拓扑结构计数后的数值余量。记 $g=|\mathcal G|$、$b=|E(\mathscr T)\setminus\mathcal G|$ 及 $r=r_*$。则 $\ell=g+b+r$，且 $b\le10(r+1)$。置 $\delta=\eps/10-\eta=9\eta$。结合前述各界、式~\eqref{eq:trace-pivot-saving} 及\Cref{lem:trace-topology} 中的计数，作为 $B$ 的负幂所对应的指数至少为
+\[
+ (1+\delta)g+(99-o(1))r-\eps b-o(\ell).
+\]
+这里，$4^\ell$ 和每个主元的固定常数贡献 $O(\ell/\log B)=o(\ell)$，并且 $(\ell+1)^r=B^{(1+o(1))r}$。代入 $g=\ell-b-r$ 及 $b\le10(r+1)$，得到下界
+\[
+ (1+\delta)\ell
+ +(88-11\delta-10\eps-o(1))r
+ -10(1+\delta+\eps)-o(\ell).
+\]
+$r$ 的系数为正，且 $\delta-2c_*=7\eta>0$。这一余量吸收了固定的末项、所列的 $o(\ell)$ 项，以及对至多 $\ell+1$ 个可能的 $r$ 值的求和。所需上界得证。
+\end{proof}
+
+\begin{proof}[完成\Cref{thm:high-trace} 的证明]
+密度断言即\Cref{lem:bad-density}。应用\Cref{prop:retained-lines}，将迹和分成保留配置与舍弃配置两部分。对于保留部分，三角不等式用 $\E_{\mathcal F}R_{\boldsymbol d}
+ |\E_{\mathcal S\setminus\mathcal F}
+ K_{\boldsymbol d}\prod_j\1_Y(n+b_j)|$ 控制完整期望的绝对值。现在应用\Cref{prop:cylinder-reduction}。这些步骤所舍弃的贡献为 $O(\exp(-B^{1+\eps/2}))$。保留的条件主项由\Cref{lem:trace-summation} 控制。由于 $\ell=2\lfloor B\rfloor$，对充分大的 $B$，有
+\[
+ B^{-(1+2c_*)\ell}+O(\exp(-B^{1+\eps/2}))
+ \le B^{-(1+c_*)\ell}
+\]
+这证明了迹断言，并完成了定理的证明。
+\end{proof}

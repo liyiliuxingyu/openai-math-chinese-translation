@@ -1,0 +1,450 @@
+% Modified: Chinese translation and typesetting, 2026-11-14.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{六次筛给出的行计数}\label{sec:sextic-row-count}
+
+对于下限分箱以上的每一行，零点检测器都给出一个取大值的逆函数多项式。现在将这个下界转化为原变量行的计数。我们先在主生成元约定下，使用 Blomer、Goldmakher 和 Louvel 的范数递归方法~\cite[第 3 节]{BGL}，证明所需的平方自由六次大筛。随后，固定原变量行中素赋值至少为二的部分，再对其平方自由因子应用大筛。固定部分的大小也给出独立的行数上界；取这两个界中较好的一个，即得到所需指数。
+
+\subsection{主生成元约定下的六次大筛}
+
+继续使用固定的有限素理想集合 $S$，它包含 $6$ 上方的素理想以及所有固定导子素理想。下一引理中的所有理想指标均与 $S$ 互素，并用其主生成元表示。特别地，“平方自由”指的是 $\mathcal O=\mathbb Z[\omega]$ 中的理想，而非其有理范数。
+
+\begin{lemma}[六次大筛]\label{lem:sextic-large-sieve}
+设 $K,D\ge1$，令 $\varsigma\in\{-1,1\}$，并令 $(c_n)$ 为任意以 $S$ 之外的平方自由理想为指标的复数序列。该序列独立于行 $k$ 而固定。对于每个 $\epsilon>0$，
+\begin{equation}\label{eq:sextic-large-sieve}
+ \sum_{\substack{k\ {\rm sf}\\q_k\le K}}
+ \left|\sum_{\substack{n\ {\rm sf}\\q_n\le D}}
+       c_n\chi_n(k)^{\varsigma}\right|^2
+ \ll_{S,\epsilon}(KD)^\epsilon
+       \bigl\{K+D+(KD)^{2/3}\bigr\}
+       \sum_{\substack{n\ {\rm sf}\\q_n\le D}}|c_n|^2.
+\end{equation}
+这个公式中的每个符号在非单位处都保留原始零值。允许对行集施加固定限制。也允许通过将系数序列在支撑外延拓为零，对其支撑施加固定限制。这类限制可以依赖于行求和之前固定的某个对象，但系数不能以其他方式依赖于 $k$。
+\end{lemma}
+
+\begin{proof}
+我们遵循 Blomer、Goldmakher 和 Louvel 的高阶大筛递归 \cite[第~3~节]{BGL}，并给出当前主生成元规范化所需的局部验证。在有限 Fourier 计算中，各个剩余特征标作用于元素；它们在单位上平凡的商，则给出我们应用 Poisson 求和时所使用的理想特征标。
+
+对于以主生成元表示的良理想 $a,b$，置
+\[
+ F_b(a)=\chi_a(b),\qquad J=\{1,2,4\}.
+\]
+这里使用原始的零延拓符号，即使 $a$ 不平方自由也如此。它关于 $a$ 和 $b$ 都是乘性的。在下文的每个幂中，包括六的倍数次幂，非单位处的值仍为零。对于 $M>0$，令
+\[
+ \mathcal I_M=\{a\text{ 为良理想}:M<q_a\le2M\},\qquad
+ \mathcal A_M=\{a\in\mathcal I_M:a\text{ 平方自由}\}.
+\]
+对于支撑于 $\mathcal A_N$ 的序列，记 $\|\lambda\|_2^2=\sum_{b\in\mathcal A_N}|\lambda_b|^2$，并定义
+\begin{align*}
+ D_j(M,N)&=\sup_{\|\lambda\|_2=1}
+  \sum_{a\in\mathcal A_M}
+  \left|\sum_{b\in\mathcal A_N}\lambda_bF_b(a)^j\right|^2,\\
+ E_j(M,N)&=\sup_{\|\lambda\|_2=1}
+  \sum_{a\in\mathcal I_M}
+  \left|\sum_{b\in\mathcal A_N}\lambda_bF_b(a)^j\right|^2.
+\end{align*}
+空支撑给出零范数。这些范数包括全部有限射线类。我们将证明 $D_1$ 的对称界；引理中的矩阵是交换两个长度之后该矩阵的转置。
+
+平方自由范数 $D_j$ 是我们的目标。还需要 $E_j$，因为 Poisson 求和会产生任意的求值理想。将其定义和中的平方展开，并配对列特征标，会将行长度 $M$ 替换为量级为 $N^2/M$ 的对偶长度。随后，通过幂次分解，将不受限制的行和转回平方自由范数。该分解选择一次幂因子或二次幂因子，所以将指数 $j\in\{1,2,4\}$ 一并处理：这个集合在 $j\mapsto2j\pmod6$ 下封闭。我们将利用这个循环，改进 $D_j$ 的界中的临时指数。
+
+\medskip\noindent\emph{配对求和公式。}
+使用固定有限群
+\[
+ \mathcal T=\ker\bigl((\mathcal O/36\mathcal O)^\times
+              \longrightarrow(\mathcal O/3\mathcal O)^\times\bigr),
+ \qquad t(b)=b\bmod36\mathcal O.
+\]
+主生成元规范化将其与模 $36\mathcal O$ 的射线类认同：每个单位轨道都有唯一一个模 $3$ 等于一的代表元。特别地，$t$ 具有乘性。这一细分固定，因为 $2$ 和 $3$ 上方的素理想都属于 $S$。
+
+对于全局单位 $u$ 和良素理想 $p$，模 $p$ 约化给出 $\chi_p(u)=u^{(q_p-1)/6}$。由于 $q_p\equiv1\pmod6$，沿 $b$ 的素因子相乘可得
+\begin{equation}\label{eq:sextic-sieve-unit-class}
+ \chi_b(u)=u^{(q_b-1)/6}.
+\end{equation}
+指数按模六理解：展开形如 $1+6h$ 的整数的乘积，即证明指数相等。因此，同一个 $t$ 类在六个全局单位上的限制相同。它们模 $4$ 的剩余类也相同，而这控制引理~\ref{lem:fixed-gauss-phase} 中的互反因子 $\mathcal R$。
+
+令 $b,c$ 为满足 $t(b)=t(c)$ 的互素平方自由良理想，并令 $j\in J$。作用于元素的原始特征标
+\[
+ \Theta_{b,c}^{(j)}(z)=\chi_b(z)^j\overline{\chi_c(z)^j}
+       \quad (z\bmod bc)
+\]
+根据公式~\eqref{eq:sextic-sieve-unit-class} 在全局单位上平凡。因此，它通过
+\[
+ \Psi_{b,c}^{(j)}((z))=\Theta_{b,c}^{(j)}(z).
+\]
+定义一个理想上的有限阶射线特征标。对于与 $bc$ 互素的分式理想，剩余符号在局部单位分式上取值；相同的单位相消保证这个定义与生成元的选择无关。在每个良素理想处，由于剩余域的乘法群是循环群，六次剩余特征标的阶精确为六。因此，其 $j$ 次幂与 $-j$ 次幂均非平凡。CRT 表明 $\Theta_{b,c}^{(j)}$ 的原始导子为 $bc$，射线特征标也有同一个导子：若略去某个素理想，只改变该处的剩余类便会与上述非平凡性矛盾。将它在与 $bc$ 不互素的理想上延拓为零。对于列对 $b=c=1$，定义 $\Psi_{1,1}^{(j)}$ 为主特征标。
+
+六次互反律的因子由 $t(b)=t(c)$ 固定，并对每个良理想 $a$ 给出
+\begin{equation}\label{eq:sextic-sieve-pair-values}
+ \Psi_{b,c}^{(j)}(a)=F_b(a)^j\overline{F_c(a)^j}.
+\end{equation}
+对于互素输入，两个互反因子相消；对于其他输入，两侧均为零。使用算术预备知识中已定义的 Gauss 和，并以 $z=cv+bw$ 应用 CRT，可得
+\begin{equation}\label{eq:sextic-sieve-pair-gauss}
+ \begin{split}
+ \Gamma_{b,c}^{(j)}
+ &:=q_{bc}^{-1/2}\sum_{z\bmod bc}\Theta_{b,c}^{(j)}(z)e(z/(bc))\\
+ &=\chi_b(c)^j\overline{\chi_c(b)^j}\gamma_j(b)\gamma_{-j}(c)
+  =\eta_{t(b),j}\gamma_j(b)\gamma_{-j}(c),
+ \end{split}
+\end{equation}
+其中 $\eta_{t(b),j}=\mathcal R(b,c)^j$ 仅依赖于共同的类。由素数 Gauss 正交性及 CRT，这里的每个 $\gamma_{\pm j}$ 的绝对值均为一。公式~\eqref{eq:sextic-sieve-pair-gauss} 保留 $\gamma_{-j}$ 本身，包括其在取共轭时产生的 $-1$ 处因子。
+
+一次性选取非负的 $W\in C_c^\infty((0,\infty))$，使其在 $[1,2]$ 上满足 $W\ge1$。对于算术预备知识中的 Fourier 变换与自对偶测度，置 $w(z)=W(|z|^2)$，并通过
+\[
+ \widehat w(y)=\mathscr W(|y|^2).
+\]
+定义 $\mathscr W$。该变换是径向的，在原点光滑，并快速递减。因此，
+\begin{equation}\label{eq:sextic-sieve-transform-bounds}
+ \mathscr W(x)\ll_A(1+x)^{-A},\qquad
+ \int_{\mathbb R}|\mathcal M\mathscr W(\sigma+it)|\,dt<\infty
+       \quad(\sigma>0).
+\end{equation}
+这里 $\mathcal M$ 表示 Mellin 变换。第二项断言通过在 Mellin 积分中分部积分得到；所有对数导数在原点有界，并在无穷远处快速递减。缩放 Fourier 变换可知，$z\mapsto W(|z|^2/M)$ 的变换为 $M\mathscr W(M|y|^2)$。
+
+对于 $bc\ne1$，本原的原始特征标的有限 Fourier 反演为
+\[
+ \sum_{v\bmod bc}\Theta_{b,c}^{(j)}(v)e(vy/(bc))
+ =\overline{\Theta_{b,c}^{(j)}(y)}\sqrt{q_{bc}}\,
+       \Gamma_{b,c}^{(j)}.
+\]
+对于非单位 $y$，左端为零，因为一个非平凡局部特征标与平凡加法特征标配对求和。对所述 $e$ 与 $d\mu$，基 $(1,\omega)$ 上的迹配对矩阵为 $\left(\begin{smallmatrix}0&1\\1&-1\end{smallmatrix}\right)$，行列式为 $-1$，且 $\mathcal O$ 关于 $d\mu$ 的余体积为一。因此，$bc\mathcal O$ 的对偶为 $(bc)^{-1}\mathcal O$，而 $bc\mathcal O$ 的余体积为 $q_{bc}$。先作陪集 Poisson 求和，再除以每个理想的六个生成元数目，得到
+\begin{equation}\label{eq:sextic-sieve-pair-poisson}
+ \sum_{\mathfrak a\ne0}W(q_{\mathfrak a}/M)\Psi_{b,c}^{(j)}(\mathfrak a)
+ =\frac{M\Gamma_{b,c}^{(j)}}{\sqrt{q_{bc}}}
+   \sum_{\mathfrak a\ne0}\mathscr W(Mq_{\mathfrak a}/q_{bc})
+                 \overline{\Psi_{b,c}^{(j)}(\mathfrak a)}.
+\end{equation}
+这里两端的和均遍历所有非零整理想。除以六使用了 $\Theta_{b,c}^{(j)}$ 在单位上的平凡性以及权的径向性。由于该特征标非平凡，零频率为零。
+
+\medskip\noindent\emph{平方范数的 Poisson 变换。}
+对于支撑在 $\mathcal A_N$ 内某一个 $t$ 类上的 $\lambda$，设
+\[
+ Q_j(M,N;\lambda)=
+ \sum_{\substack{b,c\in\mathcal A_N\\(b,c)=1}}
+   \lambda_b\overline{\lambda_c}
+   \sum_{\mathfrak a\ne0}W(q_{\mathfrak a}/M)
+                         \Psi_{b,c}^{(j)}(\mathfrak a).
+\]
+我们断言，对每个 $\varepsilon>0$，
+\begin{equation}\label{eq:sextic-sieve-pair-norm}
+ \begin{split}
+ |Q_j(M,N;\lambda)|
+ &\ll_{S,\varepsilon}(2+MN)^\varepsilon\|\lambda\|_2^2\\
+ &\quad\times
+ \left\{M+\frac MN
+   \max_{\substack{1\le H\\
+       H\ll_{S,\varepsilon}(2+MN)^\varepsilon N^2/M}}
+       E_j(H,N)\right\}.
+ \end{split}
+\end{equation}
+最大值遍历二进尺度壳层；若范围为空，则定义为零。若 $N\le1$，则只有单位良理想可能出现，环带理想计数证明其中的 $M$ 项。此外，当 $M$ 低于某个固定正数时，有 $Q_j=0$，因为 $W$ 的支撑上端点固定，而非零理想的范数至少为一。
+
+假设 $N>1$，并规范化为 $\|\lambda\|_2=1$。于是，$Q_j$ 中的每个列对均非平凡，且 $q_{bc}\asymp N^2$。应用公式~\eqref{eq:sextic-sieve-pair-poisson}，并对对偶理想使用三角不等式。对于小的 $\delta>0$，置 $Z=(2+MN)^\delta$。Cauchy 不等式给出 $(\sum_b|\lambda_b|)^2\ll N$。根据公式~\eqref{eq:sextic-sieve-transform-bounds}，对任意 $A>1$，满足 $q_{\mathfrak a}>ZN^2/M$ 的部分至多为
+\[
+ M\sum_{q_{\mathfrak a}>ZN^2/M}(Mq_{\mathfrak a}/N^2)^{-A}
+ \ll N^2Z^{1-A}.
+\]
+若截断值小于一，同一个界仍成立。取足够大的 $A$，可使它成为任意负幂次的误差。
+
+在剩余的和中写成 $\mathfrak a=a_0\mathfrak s$，其中 $a_0$ 为良理想，$\mathfrak s$ 支撑于 $S$，并为每个固定的 $\mathfrak s$ 选择一个生成元 $s_0$。公式~\eqref{eq:sextic-sieve-pair-values} 和~\eqref{eq:sextic-sieve-pair-gauss} 给出分离因子
+\[
+ \overline{\Psi_{b,c}^{(j)}(a_0\mathfrak s)}
+ =\overline{F_b(a_0)^j}F_c(a_0)^j
+       \overline{\chi_b(s_0)^j}\chi_c(s_0)^j.
+\]
+所有 $\chi_b(s_0)$ 的绝对值都为一。将 $a_0$ 分到壳层 $a_0\in\mathcal I_H$ 中，其中 $H\ll ZN^2/(Mq_{\mathfrak s})$，并在 $\Re w=\delta$ 上对 $\mathscr W$ 插入 Mellin 反演。除去一个依赖于 $M,q_{a_0},q_{\mathfrak s}$ 的有界因子，两个系数序列为
+\[
+ A_b=\lambda_b\gamma_j(b)\overline{\chi_b(s_0)^j}
+                    q_b^{-1/2+\delta+it},\qquad
+ B_b=\overline{\lambda_b}\gamma_{-j}(b)\chi_b(s_0)^j
+                    q_b^{-1/2+\delta+it}.
+\]
+它们在整个 $a_0$ 求和中固定，且绝对值为 $\ll N^{-1/2+\delta}|\lambda_b|$。用 M\"obius 反演检测 $(b,c)=1$，并在 $a_0$ 中应用 Cauchy 不等式，得到
+\begin{align*}
+ &\sum_{a_0\in\mathcal I_H}
+  \left|\sum_{\substack{b,c\in\mathcal A_N\\(b,c)=1}}
+       A_bB_c\overline{F_b(a_0)^j}F_c(a_0)^j\right|\\
+ &\quad\le E_j(H,N)\sum_{\mathfrak d}
+   \left(\sum_{\mathfrak d\mid b}|A_b|^2\right)^{1/2}
+   \left(\sum_{\mathfrak d\mid b}|B_b|^2\right)^{1/2}
+ \ll N^{-1+3\delta}E_j(H,N).
+\end{align*}
+这里约数界吸收了对 $\mathfrak d$ 的求和。将整个第一个多项式取共轭，仍使用同一个 $E_j$ 范数。当 $H<1$ 时，仅有单位求值理想，相应因子满足 $E_j(H,N)\ll N$。$\mathfrak s$ 与二进尺度壳层的选择只有 $\log(2+ZN^2)$ 的一个固定幂次那么多，因为 $S$ 固定，且非零的 $Q_j$ 使 $M$ 有正的下界。公式~\eqref{eq:sextic-sieve-transform-bounds} 使 $t$ 变量可积。根据 $\varepsilon$ 将 $\delta$ 取得足够小，即证明公式~\eqref{eq:sextic-sieve-pair-norm}，包括其 $M$ 项中允许的全局损失。
+
+现在将这个配对估计应用于 $E_j$。按照 $t$ 划分其内和，插入 $W$，并展开平方。将两个平方自由指标写成 $db,dc$，其中 $d$ 为其最大公因子，$(b,c)=1$ 且 $(d,bc)=1$。由于 $t$ 具有乘性，它们的剩余类相同。指标的乘性与公式~\eqref{eq:sextic-sieve-pair-values} 对每个良理想 $a$ 给出
+\[
+ F_{db}(a)^j\overline{F_{dc}(a)^j}
+   =1_{(a,d)=1}\Psi_{b,c}^{(j)}(a).
+\]
+令 $\mathfrak s_S=\prod_{\mathfrak p\in S}\mathfrak p$。对 $(a,\mathfrak s_Sd)=1$ 作 M\"obius 反演，将 $a=\mathfrak r\mathfrak a$ 写出，其中 $\mathfrak r\mid\mathfrak s_Sd$。为每个固定的 $\mathfrak r$ 选择一个生成元 $r_0$。$\Psi$ 在 $\mathfrak r$ 处的值分离为 $\chi_b(r_0)^j\overline{\chi_c(r_0)^j}$，因此共同的剩余序列为
+\[
+ \lambda'_b=\lambda_{db}1_{(b,d)=1}\chi_b(r_0)^j,
+ \qquad |\lambda'_b|\le|\lambda_{db}|.
+\]
+它支撑于 $\mathcal A_{N/q_d}$ 的一个类中。以长度 $M/q_{\mathfrak r}$ 和 $N/q_d$ 应用公式~\eqref{eq:sextic-sieve-pair-norm}。求和后的系数质量至多为
+\[
+ \sum_d\sum_{\mathfrak r\mid\mathfrak s_Sd}\sum_b|\lambda_{db}|^2
+ \le d_{\mathcal O}(\mathfrak s_S)
+       \sum_m d_{\mathcal O}(m)^2|\lambda_m|^2
+ \ll_{S,\delta}(2+N)^\delta\|\lambda\|_2^2.
+\]
+记 $\Delta_{\mathrm r}=q_{\mathfrak r}$ 和 $\Delta_{\mathrm d}=q_d$，则有 $1\le\Delta_{\mathrm d}\le2N$ 和 $1\le\Delta_{\mathrm r}\le q_{\mathfrak s_S}\Delta_{\mathrm d}$。得到递归接口
+\begin{equation}\label{eq:sextic-sieve-norm-reflection}
+ \begin{split}
+ E_j(M,N)
+ &\ll_{S,\varepsilon}(2+MN)^\varepsilon
+ \max_{\substack{1\le\Delta_{\mathrm d}\le2N\\
+                 1\le\Delta_{\mathrm r}\le q_{\mathfrak s_S}\Delta_{\mathrm d}}}
+ \left\{\frac M{\Delta_{\mathrm r}}\right.\\
+ &\qquad\left.+
+ \frac{M\Delta_{\mathrm d}}{N\Delta_{\mathrm r}}
+ \max_{\substack{1\le H\\
+       H\ll_{S,\varepsilon}(2+MN)^\varepsilon
+              N^2\Delta_{\mathrm r}/(M\Delta_{\mathrm d}^2)}}
+       E_j(H,N/\Delta_{\mathrm d})\right\}.
+ \end{split}
+\end{equation}
+最大值可以限制在非空范围内。这是 \cite[引理~3.2--3.3]{BGL} 中最大公因子步骤与 Poisson 步骤的结合；这里使用的每个序列，在其所属范数和内部都是共同的，而且 $S$ 保持固定。
+
+\medskip\noindent\emph{初始界与幂次界。}
+由行的包含关系可得 $D_j\le E_j$。使用 Hilbert 空间对偶性与六次互反律，并按照一个矩阵变量的有限 $t$ 类将其分开，得到
+\begin{equation}\label{eq:sextic-sieve-norm-symmetry}
+ D_j(M,N)\ll_S D_j(N,M).
+\end{equation}
+相位的绝对值为一，而非互素位置的矩阵元在两种取向下均为零。我们还有初始估计
+\begin{equation}\label{eq:sextic-sieve-norm-initial}
+ D_j(M,N)\ll_S M^2+N\qquad(M,N\ge1).
+\end{equation}
+事实上，对于平方自由行 $a$，有限 Fourier 反演在每个 $b$ 处都给出下式，包括非单位在内：
+\[
+ \chi_a(b)^j=\frac1{\sqrt{q_a}\gamma_{-j}(a)}
+       \sum_{x\bmod a}\overline{\chi_a(x)^j}e(xb/a).
+\]
+Cauchy 不等式的代价至多为 $\#(\mathcal O/(a))^\times/q_a\le1$。由 $a\in\mathcal A_M$ 得到的既约分式 $x/a$ 在模 $\mathcal O$ 意义下彼此不同，且至少相隔 $1/(2M)$：$x/a-y/c-h$ 的非零分子的绝对值至少为一，而 $|ac|\le2M$；模 $\mathcal O$ 相等则强制给出同一个主生成元分母及同一个剩余类。在系数生成元位于球 $q_b\le2N$ 内的条件下，使用引理~\ref{lem:planar-additive-sieve} 的对偶形式，即证明公式~\eqref{eq:sextic-sieve-norm-initial}。
+
+我们需要以下近单调性，它也用于 \cite[引理~4.4 及注~5]{GL} 和 \cite[引理~3.1]{BGL} 的大筛递归中：
+\begin{equation}\label{eq:sextic-sieve-norm-monotone}
+ D_j(M_1,N)\ll_S D_j(M_2,N)
+ \quad\text{若 }M_2\ge C M_1\log(2M_1N),\quad M_1,M_2,N\ge1.
+\end{equation}
+下面给出直接验证。范数为零时断言立即成立。否则，为 $D_j(M_1,N)$ 选择一个达到最大值的单位系数向量，并在 $3M_1/2$ 处将行壳层分开；其中一部分承载至少一半的质量。置 $L=M_2/M_1$。对于第一部分，使用范数位于 $(L,4L/3]$ 内的良素理想；对于第二部分，使用范数位于 $(2L/3,L]$ 内的良素理想。于是，当 $p\nmid a$ 时有 $ap\in\mathcal A_{M_2}$。固定数域的素理想定理给出 $P\gg_S L/\log L$ 个这样的素理想。范数至多为 $2x$ 的一个理想，至多包含其中的 $d_x=\log(2x)/\log(2L/3)$ 个。对于 $S_a(v)=\sum_bv_bF_b(a)^j$ 和 $p\nmid a$，乘性给出
+\[
+ S_a(\lambda)=S_{ap}\bigl((\lambda_b\overline{F_b(p)^j})_b\bigr)
+                  +S_a\bigl((\lambda_b1_{p\mid b})_b\bigr).
+\]
+第一个系数在 $p\mid b$ 时为零，否则抵消 $p$ 处的因子。取平方并对所选择的行与素理想求和，可得
+\[
+ \frac{P-d_{M_1}}2D_j(M_1,N)
+ \le2P D_j(M_2,N)+2d_ND_j(M_1,N).
+\]
+对于所述阈值，当 $C$ 足够大时，有 $d_{M_1}+4d_N\le P/2$，从而证明公式~\eqref{eq:sextic-sieve-norm-monotone}。
+
+最后使用 \cite[引理~3.4--3.5]{BGL} 的幂次分解与递归。假定对所有 $j\in J$ 同时成立：对于每个正损失，当 $M,N\ge1$ 时有
+\begin{equation}\label{eq:sextic-sieve-inductive-bound}
+ D_j(M,N)\ll_{S,\varepsilon}(MN)^\varepsilon
+       \{M^\alpha+N+(MN)^{2/3}\},\qquad \alpha>4/3,
+\end{equation}
+单位壳层直接满足同一个界。初始估计在 $\alpha=2$ 时给出这一结论。将一个良求值理想唯一写成
+\[
+ a=a_1a_2^2a_3^3a_4^4a_5^5a_6^6,
+\]
+其中 $a_1,\ldots,a_5$ 两两互素且平方自由，而 $a_6$ 任意。插入 $a_i\in\mathcal I_{X_i}$ 并置 $X=\prod_iX_i$；这里 $X_i\ge1/2$ 且 $\prod_iX_i^i\asymp M$。选取 $\ell\in\{1,2\}$，使 $X_\ell=\max(X_1,X_2)$。固定其余因子后，系数
+\[
+ \lambda'_b=\lambda_b\prod_{i\ne\ell}F_b(a_i)^{ij}
+\]
+的绝对值至多为 $|\lambda_b|$，而剩余核恰为 $D_{j\ell\bmod6}(X_\ell,N)$ 的核。扩大其固定的正行限制，即得到这个范数界。这里也包含六次幂因子的零值。集合 $J$ 在 $j\mapsto j\ell\bmod6$ 下封闭。在正和中计数固定理想并去掉其互素条件，得到
+\begin{equation}\label{eq:sextic-sieve-norm-power}
+ E_j(M,N)\ll_{S,\varepsilon}(MN)^\varepsilon
+ \max_{\boldsymbol X}
+ \min\left\{M^{1/3},(M/X_\ell)^{2/3}\right\}
+             D_{j\ell\bmod6}(X_\ell,N).
+\end{equation}
+为验证其中的因子，固定选择的个数为 $O(X/X_\ell)$。当 $\ell=1$ 时，它同时至多为 $(M/X_1)^{1/2}\ll(M/X_1)^{2/3}$ 和 $(MX_2/X_1)^{1/3}\le M^{1/3}$ 的一个常数倍；当 $\ell=2$ 时，它至多为 $(MX_1^2/X_2^2)^{1/3}\le M^{1/3}\ll(M/X_2)^{2/3}$ 的一个常数倍。盒的个数是 $\log(2+M)$ 的一个固定幂次。
+
+将公式~\eqref{eq:sextic-sieve-inductive-bound} 代入公式~\eqref{eq:sextic-sieve-norm-power}，得到
+\[
+ E_j(M,N)\ll_{S,\varepsilon}(MN)^\varepsilon
+                    (M^\alpha+M^{1/3}N).
+\]
+化简前的三项分别由 $M^\alpha$、$M^{1/3}N$ 和 $(MN)^{2/3}$ 控制；根据 $N\le M$ 或 $N\ge M$，最后一项由前两项中的一项控制。将这个估计用于公式~\eqref{eq:sextic-sieve-norm-reflection}。所有辅助非空尺度都有 $2+MN$ 的固定幂次界：这里 $N/\Delta_{\mathrm d}\ge1/2$ 且 $H(N/\Delta_{\mathrm d})\ll_{S,\varepsilon}(2+MN)^{3+\varepsilon}$。单位列壳层直接满足同一个估计。因此，可以将预备损失取得更小，以得到任意指定的最终损失。两个尺度因子为
+\[
+ \Delta_{\mathrm r}^{\alpha-1}\Delta_{\mathrm d}^{1-2\alpha}
+       \ll_S\Delta_{\mathrm d}^{-\alpha}\le1,
+ \qquad (\Delta_{\mathrm r}\Delta_{\mathrm d})^{-2/3}\le1.
+\]
+所以，对于 $M,N\ge1$，
+\begin{equation}\label{eq:sextic-sieve-norm-recurrence}
+ D_j(M,N)\le E_j(M,N)\ll_{S,\varepsilon}(MN)^\varepsilon
+       \{M+N^{2\alpha-1}M^{1-\alpha}+(MN)^{2/3}\}.
+\end{equation}
+
+置 $h=2-3/(3\alpha-1)=(2\alpha-5/3)/(\alpha-1/3)$ 和 $\beta=2-2/(3\alpha-1)$。若 $M\ge N^h$，则公式~\eqref{eq:sextic-sieve-norm-recurrence} 中的中间项至多为 $(MN)^{2/3}$。若 $M<N^h$，则应用公式~\eqref{eq:sextic-sieve-norm-monotone}，用 $N^h\log(2MN)$ 的一个固定倍数替换 $M$。在该处，由于 $2(h+1)/3=\beta$ 且 $h<\beta$，公式~\eqref{eq:sextic-sieve-norm-recurrence} 给出 $(MN)^\varepsilon N^\beta$。因此，在两种情形下都有
+\[
+ D_j(M,N)\ll_{S,\varepsilon}(MN)^\varepsilon
+                   \{M+N^\beta+(MN)^{2/3}\}.
+\]
+通过对称性，用 $\beta$ 替换 $\alpha$ 即得到公式~\eqref{eq:sextic-sieve-inductive-bound}，且对每个 $j\in J$ 同时成立。从 $2$ 出发，映射 $\alpha\mapsto2-2/(3\alpha-1)$ 的迭代值递减至 $4/3$。对于一个所要求的损失，作有限次迭代，直到剩余指数间隙小于该损失的一个固定比例，再将其吸收到 $(MN)^\varepsilon$ 中。结合这个界及其对称形式，并在 $M\le N$ 时使用 $M^{4/3}\le(MN)^{2/3}$，在 $N\le M$ 时使用类似不等式，即证明
+\begin{equation}\label{eq:sextic-sieve-norm-shell}
+ D_j(M,N)\ll_{S,\varepsilon}(MN)^\varepsilon
+               \{M+N+(MN)^{2/3}\}\qquad(j\in J).
+\end{equation}
+
+对两个范数球作二进尺度细分，并在列壳层之间应用 Cauchy 不等式，将公式~\eqref{eq:sextic-sieve-norm-shell} 转化为以 $F_b(a)=\chi_a(b)$ 为矩阵元的球矩阵的同一个界。对数因子通过更小的预备损失吸收，而单位壳层直接估计。当 $\varsigma=1$ 时，公式~\eqref{eq:sextic-large-sieve} 中的矩阵是长度为 $(D,K)$ 时这个矩阵的转置。由伴随恒等式，再对整个向量取共轭，可知复矩阵与其转置的算子范数相同。该界对两个长度对称，所以恰好给出 $K+D+(KD)^{2/3}$。将整个内和取共轭，即得到 $\varsigma=-1$，且零值保持不变。最后，固定的行限制删去非负项，而固定的系数限制通过零延拓施加。这证明引理中的全部断言。
+\end{proof}
+
+\subsection{原变量行及其逆函数见证量}
+
+大筛已证，余下的工作是将其应用于检测器见证量。我们只对原变量行的平方自由因子应用该引理。平方自由行因子与幂满行因子的分离，也用于 \cite{BGL} 中推论 1.4 的证明；这里保留幂满因子的实际范数，因为它同时控制矩和行数。
+
+\begin{proposition}[六次筛行包络]\label{prop:sextic-row-count}
+固定算术数据 $\mathcal A$、有界原变量范围 $d_{\min}\le d\le d_{\max}$，以及引理~\ref{lem:buffered-bins} 和~\ref{lem:detector-dyads} 的高度与损失假设。置 $U=Z^d$，并保留这些引理中的记号 $T_1$。令 $\mathcal B$ 为任意一个所保留的六次幂自由元素行 $u$ 的集合，满足 $q_u\asymp U$，且都位于一个具有 $a>51/100$ 的分箱 $(i,a)$ 中。置 $\delta=2a-1$，于是 $1/50<\delta\le1$。
+
+对于每个 $\epsilon>0$，减小命题~\ref{prop:detector-witness} 中的预备损失后，对于所有足够大的 $Z$，有
+\begin{equation}\label{eq:sextic-row-count}
+ \#\mathcal B\ll_{\mathcal A,\epsilon}
+ U^{R(\delta)+\epsilon}(1+T_1)^{A_{\mathcal A}},
+ \qquad
+ R(\delta)=\min\left\{1,
+       \max\left(1-\frac\delta2,\frac43-\delta\right)\right\}.
+\end{equation}
+有限阶数 $A_{\mathcal A}$ 对原变量二进尺度块、分箱以及所有变动行一致。它可以在选取 $T_1=Z^\tau$ 中的正指数之前固定。该估计对于每个固定保留的外部参数元组以及原始行限制均有效。隐含常数可以依赖于固定比较常数，以及共同型函数的有限多个半范数。逐行型函数的选择，恰为命题~\ref{prop:detector-witness} 和引理~\ref{lem:smooth-calculus} 所允许的选择；不允许任意的依赖于行的系数。
+
+下限分箱 $a=51/100$ 不包含在关于见证量的断言中。对于该分箱，初等界 $\#\mathcal B\ll_{\mathcal A}U$ 适用，并与数值 $R(1/50)=1$ 一致。
+\end{proposition}
+
+\begin{proof}
+固定一个小的预备损失 $\epsilon_0>0$。在命题~\ref{prop:detector-witness} 中取 $t=1$，并对 $\mathcal B$ 中的每一行应用该命题。按照其在 $\psi_{u,\nu,\varsigma}(n)=\nu(n)\chi_n(u)^{\varsigma}$ 中的呈示标签及其多项式长度的二进尺度对作细分。呈示标签只有固定有限个，尺度对有 $O_{\mathcal A}((\log U)^2)$ 个。在这样一个细分内部，逆函数长度 $D=U^r$ 与二元组 $(\nu,\varsigma)$ 均固定。在这个细分中，记
+\[
+ M_u(D;W)=D^{-1/2}\sum_n\mu(n)\nu(n)\chi_n(u)^{\varsigma}W(q_n/D)
+\]
+为该呈示的逆函数多项式。见证量给出
+\begin{equation}\label{eq:sextic-witness-spike}
+ \frac12-O(\epsilon_0)\le r\le1+O(1/\log U),
+ \qquad |M_u(D;W_u)|^2\gg_{\mathcal A,\epsilon_0}
+       U^{\delta r-\epsilon_0}.
+\end{equation}
+记号 $W_u$ 保留了所允许的逐行范数型函数参数。这里的多项式是展示的呈示所对应的原始多项式，而不是诱导出该呈示的本原特征标对应的多项式。我们先在这些参数固定时估计它，再处理其逐行选择。
+
+对于每个六次幂自由行，将其理想唯一分解为
+\[
+ (u)=\mathfrak s\mathfrak w\mathfrak k,
+ \quad
+ \mathfrak s=\prod_{p\in S}p^{v_p(u)},\quad
+ \mathfrak w=\prod_{\substack{p\notin S\\2\le v_p(u)\le5}}p^{v_p(u)},
+ \quad
+ \mathfrak k=\prod_{\substack{p\notin S\\v_p(u)=1}}p.
+\]
+因此，$\mathfrak k$ 平方自由，$(\mathfrak k,\mathfrak w)=1$，而 $\mathfrak w$ 为幂满理想，即其每个正素赋值都至少为二。$\mathfrak s$ 只有有限种可能，因为其在固定集合 $S$ 上的赋值位于 $\{0,\ldots,5\}$ 中。为每个这样的理想选择一个生成元 $s_{\mathfrak s}$。用 $w,k$ 表示 $\mathfrak w,\mathfrak k$ 的主生成元，则存在唯一的单位 $\upsilon$，使
+\[
+ u=\upsilon s_{\mathfrak s}wk.
+\]
+每次进行行求和时，我们都固定 $\mathfrak s$ 和 $\upsilon$。
+
+插入二进尺度范围 $q_{\mathfrak w}\asymp V$，并将单位理想纳入有界范围 $V=1$。只有 $1\le V\ll_{\mathcal A}U$ 可能出现，且这样的范围有 $O_{\mathcal A}(\log U)$ 个。原始环带 $q_u\asymp U$ 给出实际的剩余环带
+\begin{equation}\label{eq:sextic-actual-row-annulus}
+ q_{\mathfrak k}=\frac{q_u}{q_{\mathfrak s}q_{\mathfrak w}}
+       \asymp_{\mathcal A}\frac UV.
+\end{equation}
+形成求和时，我们保留这个限制。只有在应用正行界时，才将其扩大到球 $q_k\ll_{\mathcal A}U/V$。令 $\mathcal U_V$ 表示当前见证量细分中、位于这个幂满部分二进尺度块内的各行，并保留全部原始的原变量限制。
+
+范数至多为 $V$ 的幂满理想个数为 $O(V^{1/2})$。事实上，每个幂满理想都具有唯一表达式 $\mathfrak v^2\mathfrak y^3$，其中 $\mathfrak y$ 平方自由；两个因子不必互素。由算术预备知识中的理想计数可得
+\[
+ \#\{\mathfrak w:q_{\mathfrak w}\le V,\ \mathfrak w\ \text{为幂满理想}\}
+ \ll V^{1/2}\sum_{\mathfrak y}q_{\mathfrak y}^{-3/2}
+ \ll V^{1/2}.
+\]
+最后一个级数根据同一个理想计数收敛。对于其二进尺度块内的每个固定 $\mathfrak w$，包含公式~\eqref{eq:sextic-actual-row-annulus} 的球内有 $O_{\mathcal A}(U/V)$ 个理想。非空环带使 $U/V$ 有一个固定的正下界，这也涵盖剩余理想为单位理想的情形。由于 $(u)$ 的分解及其单位因子唯一，这个幂满部分二进尺度块内的行数满足
+\begin{equation}\label{eq:sextic-stratum-cardinality}
+ \#\mathcal U_V\ll_{\mathcal A}U V^{-1/2}.
+\end{equation}
+在这个上界计数中，去掉任何用于定义 $\mathcal U_V$ 的限制，都只会增加行。
+
+对于固定的 $\mathfrak w,\mathfrak s,\upsilon$，置 $v=\upsilon s_{\mathfrak s}w$。关于分子的乘性给出精确恒等式
+\begin{equation}\label{eq:sextic-frozen-mask}
+ \chi_n(u)^{\varsigma}
+   =\chi_n(v)^{\varsigma}\chi_n(k)^{\varsigma}.
+\end{equation}
+它包含零延拓：若 $n$ 与任一因子有共同素因子，则两侧均为零；否则就是通常的乘性。特别地，对于固定型函数 $W$，逆函数多项式就是引理~\ref{lem:sextic-large-sieve} 中的行和，其系数为
+\[
+ c_n=D^{-1/2}\mu(n)\nu(n)\chi_n(v)^{\varsigma}W(q_n/D).
+\]
+因子 $\mu(n)$ 保证列平方自由。因子 $\chi_n(v)^{\varsigma}$ 保留 $(n,v)>1$ 处的每个原始零值，并在剩余行 $k$ 变动时保持固定。余下唯一同时依赖于 $n$ 和 $k$ 的零值，是展示的大筛核本身的零值。限制 $(k,w)=1$，以及固定外部参数后从原变量行集继承的任何限制，在本次应用中都是固定的行限制。我们不扩大 $S$ 来包含 $w$ 的素因子。因此，大筛中的常数与 $w$ 无关，尽管其固定系数掩码的范数可能很大。
+
+共同环带支撑与理想计数给出：对固定的型函数参数，一致有
+\[
+ \sum_n|c_n|^2
+ \le D^{-1}\sum_{q_n\asymp D}|W(q_n/D)|^2\ll_{\mathcal A}1.
+\]
+对于下文所用的有限多个型函数导数中的每一个，同样的断言仍成立，并带有相应的固定半范数。将正的剩余行和从实际环带扩大到 $q_k\ll_{\mathcal A}U/V$ 后，应用引理~\ref{lem:sextic-large-sieve}。一个固定倍数的扩大，使行范数上界在每个非空商范围内至少为一，并包含环带列支撑。对 $\mathfrak w$ 的 $O(V^{1/2})$ 种选择及 $\mathfrak s,\upsilon$ 的有限种选择，将结果求和，得到
+\begin{equation}\label{eq:sextic-stratum-fixed-moment}
+ \sum_{u\in\mathcal U_V}|M_u(D;W)|^2
+ \ll_{\mathcal A,\epsilon_1}(UD)^{\epsilon_1}V^{1/2}
+ \left\{\frac UV+D+\left(\frac{UD}{V}\right)^{2/3}\right\}.
+\end{equation}
+本推导中的所有系数序列，在应用大筛的各自行和内部都是固定的。它们可以随 $\mathfrak w$ 的不同冻结值而不同，但只在得到这些正上界之后才对这些值求和。
+
+现在恢复公式~\eqref{eq:sextic-witness-spike} 中 $W_u$ 的逐行选择。这里检测器使用 $t=1$，所以 $D_*=U$。固定呈示与二进尺度对之后，其逆函数型函数具有形式
+\[
+ W_{\rm dyad}(x)V_{\le}(Dx/U)x^{-\sigma-i\omega},
+ \qquad \omega=\gamma-\nu_F,
+\]
+其中 $W_{\rm dyad}$ 是固定的光滑二进尺度截断，$\nu_F$ 是来自检测器的 Fourier 频率。因子 $V_{\le}(Dx/U)$ 在整个行和中共同使用；变动参数为 $\sigma\in[51/100,1]$ 和 $|\omega|\le(3i+1)T_1$。对任一参数微分，都会插入 $\log x$ 的一个幂次，而它在固定环带上有界。用单位盒覆盖这两个参数范围。盒的个数至多为 $1+T_1$ 的一个固定幂次。引理~\ref{lem:smooth-calculus} 中的参数 Sobolev 不等式，将一个盒上的上确界控制为有限个型函数导数平方积分之和。在进行这些积分之前，先对各行求和。对每个固定参数值，微分仅改变固定的型函数系数，插入所允许的对数权或型函数导数。因此，公式~\eqref{eq:sextic-stratum-fixed-moment} 适用于每个这样的积分。这证明
+\begin{equation}\label{eq:sextic-stratum-moment}
+ \sum_{u\in\mathcal U_V}|M_u(D;W_u)|^2
+ \ll_{\mathcal A,\epsilon_1}(UD)^{\epsilon_1}(1+T_1)^{A_{\mathcal A}}
+ V^{1/2}\left\{\frac UV+D+
+       \left(\frac{UD}{V}\right)^{2/3}\right\}.
+\end{equation}
+导数阶数以及由此确定的 $A_{\mathcal A}$，在选取 $\tau$ 之前固定。高度区间与额外频率的总容许量，恰为共同检测器估计中的那些量；Sobolev 步骤不分配新的频率容许量，也不改变积分路径。它不允许针对每个 $k$ 单独选择一个系数。
+
+还需将这个矩估计与独立计数公式~\eqref{eq:sextic-stratum-cardinality} 结合。记
+\[
+ V=U^o,\qquad D=U^r,\qquad
+ e_o(r)=\frac o2+\max\left\{1-o,r,\frac{2(1-o+r)}3\right\}.
+\]
+这些是实际二进尺度块的参数。非空二进尺度块满足 $0\le o\le1+O_{\mathcal A}(1/\log U)$；单位二进尺度块满足 $o=0$。由于见证量长度保持有界，公式~\eqref{eq:sextic-stratum-moment} 中 $UD$ 的任意小幂次，可以写成 $U$ 的任意小幂次。将该公式除以公式~\eqref{eq:sextic-witness-spike} 中的大值下界，再使用公式~\eqref{eq:sextic-stratum-cardinality}，必要时减小记为 $\epsilon_1$ 的大筛损失，即对这个细分得到
+\begin{equation}\label{eq:sextic-stratum-envelope}
+ \#\mathcal U_V
+ \ll U^{\min\{1-o/2,e_o(r)-\delta r\}+O(\epsilon_0)+\epsilon_1}
+       (1+T_1)^{A_{\mathcal A}},
+\end{equation}
+
+我们先在 $0\le o\le1$ 和 $1/2\le r\le1$ 上计算该表达式的最大指数。置 $x=1-o$ 和 $A=(1+x)/2$。于是
+\[
+ e_o(r)-\delta r
+ =\max\left\{
+ A-\delta r,\quad
+ \frac{1-x}{2}+(1-\delta)r,\quad
+ \frac12+\frac x6+\left(\frac23-\delta\right)r
+ \right\}.
+\]
+$A$ 与三个实数的最大值的较小者，等于它分别与这三个数的较小者的最大值。第一个这样的较小者为 $A-\delta r\le1-\delta/2$。对于固定的 $r$，第二个是关于 $x$ 的一个递增仿射函数与一个递减仿射函数的较小者。二者在 $x=(1-\delta)r\in[0,1]$ 处相交，因此它对 $x$ 的最大值为
+\[
+ \frac{1+(1-\delta)r}{2}\le1-\frac\delta2.
+\]
+第三个较小者中的两个函数都随 $x$ 递增。因此，它对 $x$ 的最大值为
+\[
+ \min\left\{1,\frac23+\left(\frac23-\delta\right)r\right\}.
+\]
+关于 $r$ 的仿射表达式在两个端点分别取值 $1-\delta/2$ 与 $4/3-\delta$。于是得到下式，且在其中一个端点可以取到等号：
+\begin{equation}\label{eq:sextic-envelope-optimization}
+ \max_{\substack{0\le o\le1\\1/2\le r\le1}}
+ \min\{1-o/2,e_o(r)-\delta r\}
+ =\min\left\{1,\max\left(1-\frac\delta2,\frac43-\delta\right)\right\}.
+\end{equation}
+这个计算对 $0\le\delta\le1$ 一致成立。
+
+刚才所用的函数，是若干仿射函数的最大值与最小值，而这些仿射函数的斜率在这些紧范围的一个固定邻域上一致有界。根据公式~\eqref{eq:sextic-witness-spike} 及实际二进尺度界，将实际 $o$ 替换为其在 $[0,1]$ 内的最近点，并将实际见证量参数 $r$ 替换为其在 $[1/2,1]$ 内的最近点，至多使指数改变 $O_{\mathcal A}(\epsilon_0+1/\log U)$。因此，这种替换只在最终优化时进行，不在行和或其大筛应用中进行。根据预先规定的 $\epsilon$，将 $\epsilon_0$ 及预备大筛损失取得足够小。$O((\log U)^2)$ 个见证量对及 $O(\log U)$ 个幂满部分二进尺度块，仅再损失一个任意小幂次。对公式~\eqref{eq:sextic-stratum-envelope} 求和，即证明公式~\eqref{eq:sextic-row-count}。
+
+最后，分箱 $a=51/100$ 未必含有实际零点，所以在那里不使用命题~\ref{prop:detector-witness}。计数其原变量环带内的全部元素，得到 $O_{\mathcal A}(U)$ 个行。由于 $1/50<1/3$，所展示的 $R$ 公式给出 $R(1/50)=1$，与断言一致。
+\end{proof}
+
+为用于高侧估计，行包络具有显式形式
+\[
+ R(\delta)=
+ \begin{cases}
+  1,&0\le\delta\le1/3,\\
+  4/3-\delta,&1/3\le\delta\le2/3,\\
+  1-\delta/2,&2/3\le\delta\le1.
+ \end{cases}
+\]
+该论证仅使用逆函数见证量。在这个行计数中，不需要估计与普通多项式见证量的乘积。

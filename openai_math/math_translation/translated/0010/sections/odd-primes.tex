@@ -1,0 +1,655 @@
+% Modified: Chinese translation and typesetting, 2026-11-14.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{奇素数与有限位下界}
+\label{sec:odd-primes}
+
+本节始终假设 $G\in\mathbb Q$，
+所以第~\ref{sec:foundations} 节中的列 $F_j$ 均为有理列。
+我们将每个 $F_j$ 视为 $\mathbb Q^n$ 中的列向量。
+对于奇素数 $p$，模 $p$ 约化始终指对 $\mathbb Z_p$ 中的元素作约化；
+特别地，下面每个同余式都包含其两边在局部整的断言。
+
+原始矩阵有 $n+q$ 列，而滤波后的行列式大小为 $n$。
+在首先处理的大素数处，每个原始列的分母中 $p$ 的幂次至多为二。
+我们将在 $\mathbb Z_p$ 上作可逆列变换，并界定分母仍可能为 $p^2$ 或 $p$ 的列数。
+这些界控制原始矩阵的每个满阶子式，
+随后 Cauchy--Binet 公式将它们转移到整列滤波矩阵。
+第一次约化确定乘以 $p^2$ 后的剩余类；
+对于 $p>H/2$，第二次约化确定乘以 $p$ 后余下的剩余类。
+
+\subsection{有理矩的数位约化}
+
+首先证明在以下素数处所需的约化：
+\[
+  2\sqrt H<p\le H.
+\]
+可以假设 $p$ 不整除 $G$ 的分母：
+当 $N$ 趋于无穷大时，每个固定的分母素因子最终都小于 $2\sqrt H$。置
+\[
+ E(t)=(1-t^2)^{(p-1)/2}=\sum_{d=0}^{p-1}E_dt^d
+ \quad\text{在 }\mathbb F_p[t],\qquad
+ \epsilon=(-1)^{(p-1)/2}.
+\]
+在 $0\le d<p$ 以外，置 $E_d=0$。在此范围内，
+\[
+ E_d=\begin{cases}c_{d/2}\pmod p,&d\text{ 为偶数},\\0,&d\text{ 为奇数},\end{cases}
+ \qquad E_{p-1-d}=\epsilon E_d.
+\]
+第一个恒等式由
+$(-1)^k\binom{(p-1)/2}{k}\equiv4^{-k}\binom{2k}{k}$ 推出；
+第二个恒等式由将 $E$ 的系数次序反转得到。
+
+\begin{lemma}[数位约化]\label{lem:odd-digit-reductions}
+对于 $0\le i,j<H$，令
+\[
+ \ell=j\bmod p,\quad d=(j-i-1)\bmod p,
+ \qquad
+ i'=\frac{i+1+d-\ell}{p}-1,\quad j'=\left\lfloor\frac jp\right\rfloor,
+ \qquad 0\le\ell,d<p.
+\]
+则 $i'\ge-1$，并且在约定 $M^0(-1,j')=k^+_{j'+1}$ 下，有
+\begin{equation}\label{eq:digit-layers}
+ \begin{split}
+ p^2M^0(i,j)&\equiv E_dM^0(i',j')\pmod p,\\
+ p^2Z^0(i,j)&\equiv
+ \begin{cases}
+ Z^0(\lfloor i/p\rfloor,j'),&i\equiv j\pmod p,\\
+ 0,&i\not\equiv j\pmod p.
+ \end{cases}
+ \end{split}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+首先计算第~\ref{sec:foundations} 节显式公式中的因子 $H_z^*$ 的奇偶性与进位。
+写成 $z=Pp+r$，其中 $0\le r<p$，$0\le z<H$。
+由于 $H<p^2/4$，约化后指标 $P$ 处的所有因子均为 $p$-进单位。
+若 $z$ 为偶数，则
+\begin{equation}\label{eq:odd-even-H}
+ \begin{cases}
+ H_z^*\equiv H_P^*c_{r/2}\pmod p,&r\text{ 为偶数},\\
+ v_p(H_z^*)=1,&r\text{ 为奇数}.
+ \end{cases}
+\end{equation}
+事实上，当 $r$ 为偶数时，$P$ 为偶数，且 $z/2$ 的 $p$ 进制数位为 $P/2,r/2$。
+利用 $(1+x)^p=1+x^p$ 将 $(1+x)^z$ 模 $p$ 展开，
+即得第一个断言，包括其中的因子 $4^{-z/2}$。
+当 $r$ 为奇数时，$P$ 为奇数，且 $z/2$ 的低位为 $(p+r)/2$。
+$\binom z{z/2}$ 的阶乘公式中恰有一次进位：
+\[
+ \left\lfloor\frac zp\right\rfloor
+       -2\left\lfloor\frac{z/2}{p}\right\rfloor=1,
+\]
+而 $p^2$ 不产生贡献。
+因此，对于正偶数 $z$，$v_p(zH_z^*)$ 只能为零或一。
+它恰在 $r=0$ 或 $r$ 为奇数时为一。
+
+对于奇数 $z$，有
+\begin{equation}\label{eq:odd-odd-H}
+ \frac1{H_z^*}\in\mathbb Z_p,\qquad
+ pH_z^*\equiv
+ \begin{cases}
+ \epsilon c_{r/2}H_P^*,&r\text{ 为偶数},\\
+ 0,&r\text{ 为奇数}.
+ \end{cases}
+\end{equation}
+若 $r$ 为奇数，则由同样的数位计算，$z$ 与 $c_{(z-1)/2}$ 都为单位。
+若 $r$ 为偶数，则 $P$ 为奇数。
+在 $z=Pp$ 处，数位展开给出
+\[
+ c_{(Pp-1)/2}\equiv c_{(P-1)/2}c_{(p-1)/2}
+       =\epsilon c_{(P-1)/2},
+ \qquad pH_{Pp}^*\equiv\epsilon H_P^*.
+\]
+沿 $r=0,2,\ldots,p-1$ 应用递推式
+$H_{z+2}^*/H_z^*=(z+1)/(z+2)$，
+便证明式~\eqref{eq:odd-odd-H} 的非零情形。
+在此区间内，其分母均为单位。
+由于当 $z$ 为奇数时 $m_{z-1}=2H_z^*$，而当 $z$ 为偶数时它为零，
+这些公式给出
+\begin{equation}\label{eq:odd-moment-digit}
+ pm_{z-1}\equiv E_{p-1-r}m_{P-1}\pmod p.
+\end{equation}
+利用 $m_{-1}=0$，这也包括 $z=0$ 的情形。
+
+接下来约化两个初值数组。
+对于 $u=Pp+r$，$0\le u<H$，我们断言
+\begin{equation}\label{eq:odd-starting-digits}
+ p^2k^-_u\equiv E_{p-1-r}k^-_P,
+ \qquad
+ p^2k^+_{u+1}\equiv E_r k^+_{P+1}\pmod p.
+\end{equation}
+对于奇数 $u$，将第一个公式写成
+\[
+ p^2 k^-_u=(pH_u^*)
+           \sum_{\substack{1\le z\le u\\z\text{ 为奇数}}}\frac{2p}{z}.
+\]
+和中只有 $z=mp$ 且 $m$ 为奇数的项保留下来。
+若 $r$ 为奇数，则第一个因子模 $p$ 为零。
+若 $r$ 为偶数，则 $P$ 为奇数，式~\eqref{eq:odd-odd-H} 给出
+$\epsilon E_rH_P^*\sum_{m\le P,\ m\text{ 为奇数}}2/m
+ =E_{p-1-r}k^-_P$，如所需。
+
+对于偶数 $u$，当 $z\le u$ 为正偶数时，各量 $p/(zH_z^*)$ 都整。因此
+\[
+ p^2k^-_u=H_u^*
+     \sum_{\substack{1\le z\le u\\z\text{ 为偶数}}}
+                  2\left(\frac{p}{zH_z^*}\right)^2
+\]
+是整的，且当 $r$ 为奇数时模 $p$ 为零。
+若 $r$ 为偶数，则 $P$ 为偶数。
+非零加项恰好构成以下完整块：
+\[
+ z=mp-\lambda,\qquad
+ m=2,4,\ldots,P,\qquad \lambda=0,2,\ldots,p-1.
+\]
+为看出其完整性，注意 $z\bmod p$ 为奇数的指标紧邻某个偶数倍 $mp$ 的下方，
+而这个倍数本身给出 $\lambda=0$。
+上限 $u=Pp+r$ 包含以 $Pp$ 为终点的整个块，
+而下一个这样的块从 $(P+1)p+1>u$ 开始。
+不存在不完整的块。
+从 $mp$ 出发向下应用递推式，得到
+\[
+ \frac{p}{(mp-\lambda)H_{mp-\lambda}^*}
+       \equiv\frac{c_{\lambda/2}}{mH_m^*}\pmod p.
+\]
+例如，每次从 $z$ 向下到 $z-2$，都会使此量乘以 $(z-1)/(z-2)$；
+这些乘子模 $p$ 依次给出 $(2j-1)/(2j)$。
+最后，令 $s=(p-1)/2$，有
+\[
+ \sum_{j=0}^{s}c_j^2
+  \equiv\sum_{j=0}^{s}\binom{s}{j}^2
+  =\binom{2s}{s}\equiv(-1)^s=\epsilon\pmod p.
+\]
+其中的等式是由 $(1+x)^s(1+x)^s$ 得到的系数恒等式。
+将各块的和乘以 $H_u^*\equiv E_rH_P^*$，
+便证明式~\eqref{eq:odd-starting-digits} 的第一个同余式对于偶数 $u$ 也成立。
+
+对于第二个同余式，先假设 $u$ 为偶数。在
+\[
+ p^2k^+_{u+1}
+   =H_u^*\sum_{\substack{1\le z\le u\\z\equiv u\ (2)}}
+                     \frac{2p^2}{z^2H_z^*},
+\]
+中，每个满足 $p\nmid z$ 的项模 $p$ 均为零，
+因为 $v_p(H_z^*)\le1$。
+当 $z=mp$ 时，$m$ 必为偶数，且 $H_{mp}^*\equiv H_m^*$。
+当 $r$ 为偶数时，结果为 $E_r k^+_{P+1}$；当 $r$ 为奇数时，结果为零。
+对于奇数 $u$，则将表达式写成
+\[
+ (pH_u^*)\sum_{\substack{1\le z\le u\\z\text{ 为奇数}}}
+                         \frac{2p}{z^2H_z^*}.
+\]
+倒数 $1/H_z^*$ 为整。
+同样，只有倍数 $z=mp$ 可能保留下来；
+此时 $pH_{mp}^*\equiv\epsilon H_m^*$，两个 $\epsilon$ 因子相消。
+若 $r$ 为奇数，则前因子为零。
+这证明了第二个同余式在所有情形下都成立，
+也证明了式~\eqref{eq:odd-starting-digits} 所断言的局部整性。
+
+若 $i\ge j$，置 $u=i-j=Pp+r$。则 $d=p-1-r$ 且 $i'=j'+P$。
+对角约化为
+\[
+ M^0(i,j)=k^-_u-\sum_{k=1}^{j}\frac{m_{u+k-1}}k.
+\]
+乘以 $p^2$ 后，由式~\eqref{eq:odd-moment-digit}，满足 $p\nmid k$ 的项消失。
+当 $k=mp$ 时，保留下来的项为 $E_{p-1-r}m_{P+m-1}/m$。
+因此第一个初值同余式给出
+\[
+ p^2M^0(i,j)\equiv E_{p-1-r}
+       \left(k^-_P-\sum_{m=1}^{j'}\frac{m_{P+m-1}}m\right)
+       =E_dM^0(i',j').
+\]
+若 $i<j$，置 $u=j-i-1=Pp+r$，于是 $d=r$ 且 $i'=j'-P-1$。此时
+\[
+ M^0(i,j)=k^+_{u+1}-\sum_{k=u+2}^{j}\frac{m_{k-u-2}}k.
+\]
+对于和中的一个倍数 $k=mp$，
+\[
+ k-u-1=(m-P-1)p+(p-1-r).
+\]
+式~\eqref{eq:odd-moment-digit} 给出约化后的加项 $E_r m_{m-P-2}/m$。
+可能出现的第一个倍数对应于 $m=P+1$，它的贡献为零，
+因为其约化后的矩为 $m_{-1}$。
+因此约化后的求和范围为 $m=P+2,\ldots,j'$，
+与 $M^0(i',j')$ 的公式一致。
+$i'$ 的表达式也可写为 $i'=\lfloor(i-\ell)/p\rfloor$，故 $i'\ge-1$。
+当 $i'=-1$ 时，$j'=P$，求和为空，而初始项恰为
+$k^+_{j'+1}=M^0(-1,j')$。
+这证明了式~\eqref{eq:digit-layers} 的第一个断言，包括其边界约定。
+约化后数组的指标小于 $H/p<p/4$；
+即使边界指标 $j'+1$ 也小于 $p$。
+因此显式有理公式说明，其右侧的全部量在 $p$ 处均整。
+
+对于 $Z^0$，记 $I=\lfloor i/p\rfloor$ 及 $J=\lfloor j/p\rfloor$。
+因为 $i,j<p^2$，调和和满足
+\[
+ pB_i^{(1)}\equiv B_I^{(1)},\qquad
+ p^2B_i^{(2)}\equiv B_I^{(2)}\pmod p.
+\]
+对角公式立即成立。
+在对角线以外，若 $i\not\equiv j\pmod p$，
+则分母 $i-j$ 为单位，且 $p^2Z^0(i,j)$ 模 $p$ 为零。
+若剩余类相同，则 $i-j=p(I-J)$，其中 $I-J$ 为单位；
+代入第一个调和同余式，得到 $Z^0(I,J)$。
+这也证明了 $p^2Z^0(i,j)$ 的整性。
+\end{proof}
+
+\subsection{首层与成对的原始列}
+
+现在将矩的约化汇集成列向量。
+这将确定若干对原始列，使每对列之和的分母中 $p$ 的幂次至多为一。
+对于固定的剩余类 $0\le\ell<p$，如下定义 $\mathbb F_p$ 上的列向量：
+\[
+ P'_u=[t^{(u+1)p+\ell}]\,tP(t)E(t)\quad(u\ge-1),
+ \qquad
+ D'_u=[t^{up+\ell}]\,D(t)\quad(u\ge0).
+\]
+这里 $P,D$ 表示全部行多项式组成的向量；
+这些提取所得向量对 $\ell$ 的依赖略而不写。
+它们的支撑有限。
+按系数的剩余类汇集引理~\ref{lem:odd-digit-reductions} 的结果，得到
+\begin{equation}\label{eq:column-layer}
+ X_{kp+\ell}:=p^2F_{kp+\ell}\bmod p
+   =\sum_{u\ge-1}P'_uM^0(u,k)
+          -\frac32\sum_{u\ge0}D'_uZ^0(u,k).
+\end{equation}
+对于一项 $[t^i]P$，其唯一的剩余类 $d$ 满足
+$i+1+d=(i'+1)p+\ell$，
+因此它恰好对 $P'_{i'}$ 作出贡献，包括 $i'=-1$ 的情形。
+$Z^0$ 的约化仅在 $i=up+\ell$ 时保留下来，
+这正是定义 $D'_u$ 的系数提取。
+$F_j$ 中 $G$ 的系数是 $c_{(i-j)/2}$ 的整数倍之和。
+这些系数在每个奇素数处都整，因此乘以 $p^2$ 后这一项消失。
+所以每个原始列都属于 $p^{-2}\mathbb Z_p^n$。
+
+若 $\ell\ge H-2p$，则次数界 $\deg(tPE)\le H+p-1$ 和 $\deg D<H$
+说明，当 $u>1$ 时 $P'_u,D'_u$ 均为零。置
+\[
+ V_\ell=2P'_1-\frac32D'_1,
+ \qquad U_\ell=2P'_{-1}-\frac32D'_0.
+\]
+约化后数组所需的小指标值为
+\[
+ \begin{array}{c|rrr}
+ u&-1&0&1\\\hline
+ M^0(u,0)&0&0&2\\
+ M^0(u,1)&2&0&-2
+ \end{array}
+ \qquad
+ \begin{array}{c|rr}
+ u&0&1\\\hline
+ Z^0(u,0)&0&1\\
+ Z^0(u,1)&1&-1
+ \end{array}.
+\]
+因此，只要所指的列存在，就有
+\begin{equation}\label{eq:odd-paired-layer}
+ X_\ell=V_\ell,\qquad X_{p+\ell}=U_\ell-V_\ell.
+\end{equation}
+由于 $tP$ 和 $D$ 都不含次数低于 $A+1$ 的项，
+当 $\ell\le A$ 时，有 $U_\ell=0$。
+
+下面明确说明如何使用全部列中的变换。
+设 $T$ 为全部原始列组成的 $n$ 行 $(n+q)$ 列矩阵。
+若 $Q\in\operatorname{GL}_{n+q}(\mathbb Z_p)$，
+且 $TQ$ 的每个满阶子式的赋值至少为 $-D$，
+则由 Cauchy--Binet 公式，$T=(TQ)Q^{-1}$ 的每个满阶子式也满足同一界。
+该展开中的系数是整矩阵 $Q^{-1}$ 的子式。
+再对定义指定滤波的整矩阵应用一次 Cauchy--Binet 公式，得到
+$v_p(\Delta_N)\ge-D$。
+即使这些列或其首层剩余类线性相关，这一转移仍然适用。
+
+对于 $2\sqrt H<p\le H/2$，使用满足以下条件的每对列：
+\[
+ \max(b,H-2p)\le\ell<\min(p,L-p,A).
+\]
+它们的数目恰为
+\[
+ d_0=\bigl(\min(p,L-p,A)-\max(b,H-2p)\bigr)_+,
+ \qquad y_+=\max(y,0).
+\]
+将其中的高指标列替换为该对列之和，是一个整初等列变换，其逆也整。
+由式~\eqref{eq:odd-paired-layer}，每对列之和属于 $p^{-1}\mathbb Z_p^n$；
+所有其他列仍属于 $p^{-2}\mathbb Z_p^n$。
+由于 $\ell<p$，这些列对互不相交。
+从全部 $n+q$ 列中任取 $n$ 列，至少包含 $(d_0-q)_+$ 个已改进的列。
+刚才说明的转移给出
+\begin{equation}\label{eq:odd-lower-pair-range}
+ v_p(\Delta_N)\ge-2n+(d_0-q)_+.
+\end{equation}
+
+\subsection{中心层与整列消元}
+
+对于 $p>H/2$，下一个引理确定中心列乘以 $p$ 后的剩余类。
+它使用与非中心列的首层剩余类中出现的相同向量 $V_\ell$ 来表示这些剩余类。
+消元证明将保留非中心列，并用这些列的 $p$ 倍消去相应的 $V_\ell$ 项。
+\begin{lemma}[中心层]\label{lem:odd-central-layer}
+假设 $H/2<p\le H$，记 $K=L-p$ 及 $J=H-p$。
+对于每个中心列，即满足
+\[
+ b\le j<\min(p,L),\qquad j\ge J,
+\]
+的列，有
+\begin{equation}\label{eq:central-layer}
+ pF_j\in\mathbb Z_p^n,\qquad
+ pF_j\equiv-\sum_{0\le\ell<J}\frac{V_\ell}{j-\ell}\pmod p.
+\end{equation}
+这里出现的所有分母 $j-\ell$ 在 $p$ 处均为单位。
+\end{lemma}
+
+\begin{proof}
+对于每个有贡献的行次数 $0\le i<H$，
+有 $i-j\le H-1-J=p-1$ 以及 $j-i<p$。
+因此 $|i-j|<p$，
+对角约化中的初值 $k^-_{i-j}$ 或 $k^+_{j-i}$ 在 $p$ 处整。
+无论哪种情形，该约化都可写为初值减去
+\[
+ \sum_{0\le\ell<\min(i,j)}\frac{m_{i-\ell-1}}{j-\ell}.
+\]
+这里 $1\le j-\ell<p$。
+由式~\eqref{eq:odd-moment-digit}，
+乘以 $p$ 后的约化非零，要求 $p\le i-\ell<2p$，此时
+\[
+ pm_{i-\ell-1}\equiv2E_{2p+\ell-1-i}.
+\]
+这样的指标必满足 $0\le\ell<J$。
+反过来，可以对全部 $i$ 汇集其系数而无需截断，
+因为 $j\ge J>\ell$ 且 $i\ge p+\ell>\ell$。因此
+\[
+ pM^0(P,j)\equiv-\sum_{0\le\ell<J}\frac{2P'_1}{j-\ell}.
+\]
+每个加项中提取出的向量 $P'_1$，均属于该项对应的剩余类 $\ell$。
+对于 $Z^0(i,j)$，调和和仅在 $i=p+\ell$ 且 $0\le\ell<J$ 时可能有极点。
+此时分母 $i-j$ 为单位：模 $p$ 相等将要求 $j=\ell<J$。
+因此
+\[
+ pZ^0(p+\ell,j)\equiv\frac1{\ell-j}.
+\]
+所有其他 $Z^0(i,j)$ 均整。
+将这两个计算与因子 $-3/2$ 合并，便证明式~\eqref{eq:central-layer}；
+这里的 $G$ 项与先前一样为整。
+\end{proof}
+
+现在对全部列实施这些消去。
+在所得的全部列中，$R$ 将计数所保留的、分母可能为 $p^2$ 的列，
+而 $S$ 将界定其他分母可能为 $p$ 的列数；余下的每一列均整。
+证明首先利用保留的非中心列所提供的 $V_\ell$ 来修改中心列。
+随后利用这些中心列余下的缩放后剩余类的秩，
+界定在可逆列变换后分母仍可能为 $p$ 的中心列数。
+
+\begin{lemma}[局部整数环上的消元]
+\label{lem:odd-local-elimination}
+对于 $H/2<p\le H$，定义
+\begin{align*}
+ R&=K_++(K-A)_++(J-\max(b,K))_+,\\
+ S&=(\min(A,K)-b)_+
+        +(\min(b,J)-\max(0,K))_+.
+\end{align*}
+则每个原始满阶子式，从而滤波后的行列式，都满足
+\begin{equation}\label{eq:odd-two-layer-bound}
+ v_p(\Delta_N)\ge-\min(2n,n+R,2R+S).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+非中心列恰为对应于 $0\le\ell<K$ 的高指标列 $F_{p+\ell}$，
+以及对应于 $b\le\ell<J$ 的低指标列 $F_\ell$。
+允许这些范围为空。事实上，$p>b$，$J<p$，且 $K<J$。
+对于
+\[
+ b\le\ell<\min(A,K)
+\]
+保留低指标列，并将高指标列替换为 $F_{p+\ell}+F_\ell$。令
+\[
+ B=(\min(A,K)-b)_+
+\]
+为这些列对之和的数目。
+每个列对之和都属于 $p^{-1}\mathbb Z_p^n$。
+将每个其他非中心列保留为 $p^{-2}\mathbb Z_p^n$ 中的列，
+不论其首层剩余类是否依赖于其他首层剩余类。
+如此保留的列数为
+\begin{equation}\label{eq:odd-retained-count}
+ R_0=K_++(J-b)_+-B.
+\end{equation}
+它等于所述的 $R$。
+为验证这一恒等式，将 $K$ 按 $K\le0$、$0<K\le b$、$b<K\le A$ 及 $K>A$
+分情形，并在后两种情形中使用 $K<J$。
+所得公式依次为 $(J-b)_+$、$K+(J-b)_+$、$J$ 和 $K+J-A$。
+
+这些保留的列为每个满足 $0\le\ell<J$ 的向量 $V_\ell$ 提供一个代表，
+可能的例外仅在于
+\[
+ \mathcal E=\{\ell:\max(0,K)\le\ell<\min(b,J)\}.
+\]
+对于 $b\le\ell<J$，所保留的低指标列的首层剩余类为
+$p^2F_\ell\equiv V_\ell$。
+对于 $0\le\ell<\min(b,K)$，未配对的高指标列的首层剩余类为 $-V_\ell$，
+因为 $\ell<b<A$ 蕴含 $U_\ell=0$。
+这两个范围穷尽 $\mathcal E$ 的补集。
+将 $\mathcal E$ 的大小记为
+\[
+ e=|\mathcal E|=(\min(b,J)-\max(0,K))_+.
+\]
+
+对于每个有代表的剩余类，选取一个保留的列 $Y_\ell$
+及符号 $\sigma_\ell\in\{1,-1\}$，使
+$p^2Y_\ell\equiv\sigma_\ell V_\ell$。
+对于每个中心指标 $j$，
+选取约化为 $\sigma_\ell/(j-\ell)$ 的 $a_{\ell j}\in\mathbb Z_p$，
+并将该列替换为
+\[
+ C_j=F_j+p\sum_{\substack{0\le\ell<J\\\ell\notin\mathcal E}}
+                                      a_{\ell j}Y_\ell.
+\]
+这是对全部列的一次整系数剪切变换，
+其逆由将所加系数的符号取反得到。
+它保持每个保留的列及每个列对之和。
+所得中心列属于 $p^{-1}\mathbb Z_p^n$，并满足
+\[
+ pC_j\equiv-\sum_{\ell\in\mathcal E}\frac{V_\ell}{j-\ell}
+       \pmod p.
+\]
+这一步不需要知道 $Y_\ell$ 的下一个系数的任何信息。
+明确地，若 $Y_\ell=p^{-2}y_0+p^{-1}y_1+y_2$，
+其中 $y_0,y_1,y_2$ 为整提升，
+则 $pY_\ell=p^{-1}y_0+y_1+py_2$；
+其中未知的第二个系数已经是整的。
+
+设 $c$ 为中心列的数目。
+它们缩放后的剩余类定义一个线性映射
+\[
+ \varphi:\mathbb F_p^c\longrightarrow\mathbb F_p^n,
+ \qquad (a_j)_j\longmapsto\sum_j a_j(pC_j\bmod p).
+\]
+其像包含在 $e$ 个例外向量张成的空间中，
+所以 $d:=\operatorname{rank}\varphi\le\min(c,e)$。
+选取 $\mathbb F_p^c$ 的一组基，使其最后 $c-d$ 个向量组成 $\ker\varphi$ 的一组基。
+将该基矩阵任意提升为矩阵 $W\in\operatorname{Mat}_{c}(\mathbb Z_p)$。
+其行列式为单位，所以 $W\in\operatorname{GL}_c(\mathbb Z_p)$，
+且伴随矩阵公式给出 $W^{-1}\in\operatorname{Mat}_{c}(\mathbb Z_p)$。
+对中心列应用这一变换，至多留下 $d$ 个处于 $p^{-1}\mathbb Z_p^n$ 层的列；
+其他 $c-d$ 列均整，因为它们缩放后的剩余类为零，
+且它们原本就属于 $p^{-1}\mathbb Z_p^n$。
+若 $c=0$，这一步就是空的恒等变换。
+
+因此，所得全部列中，有 $R$ 列的分母可能为 $p^2$，
+至多有 $B+d\le B+e=S$ 个其他列的分母可能为 $p$，余下的列均整。
+没有丢弃任何非中心列，也没有仅凭首层线性相关就降低其分母。
+在一个满阶子式中，若 $r$ 列来自第一组，$s$ 列来自第二组，
+则损失至多为 $2r+s$。不等式
+\[
+ 2r+s\le2n,\qquad 2r+s\le n+R,\qquad 2r+s\le2R+S
+\]
+由 $r+s\le n$、$r\le R$ 及 $s\le S$ 成立。
+上面使用的全部变换及其逆均整，
+因此 Cauchy--Binet 转移证明了式~\eqref{eq:odd-two-layer-bound}
+对所有原始满阶子式及 $\Delta_N$ 都成立。
+\end{proof}
+
+略去 $\ell=A$ 处可选的列对并无妨碍：相应的实际列已计入 $R$。
+上述证明也涵盖 $K\le0$ 及 $J\le b$ 的情形。
+特别地，若 $L\le p\le H$，则不存在高指标或低指标的非中心列，
+$R=0$，且 $S=H-p$；所有原始列都是中心列。
+在形式端点 $p=H$ 处，它们全部为整。
+
+\subsection{素数处损失的求和}
+
+对于一个非零有理行列式，将赋值以 $\log p$ 加权求和，
+即得到其通常绝对值的对数。
+现在将奇素数处的估计与 $2$ 处的界合并，
+得到最终比较中使用的下界。
+
+\begin{proposition}[有限位界]\label{prop:finite-lower}
+假设 $G\in\mathbb Q$。
+沿任何满足 $\Delta_N\ne0$ 的正整数序列 $N\to\infty$，有
+\begin{equation}\label{eq:finite-lower-final}
+ \liminf_{N\to\infty}
+ \left(\frac{\log|\Delta_N|}{n^2}-\frac12\log2\right)
+ \ge -\frac{8609}{4608}
+       -\left(\frac12+\frac{505}{4608}\right)\log2
+ >-2.29084.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+首先计算完整的损失函数。
+置 $x=p/N$。
+对于 $x\le65/2$，式~\eqref{eq:odd-lower-pair-range} 中有
+\[
+ \frac{d_0}{N}
+  =\bigl(\min(x,59-x,19)-\max(7,65-2x)\bigr)_+.
+\]
+当 $0\le x\le23$ 时，此量为零；
+当 $23\le x\le29$ 时，它等于 $2x-46$；
+当 $29\le x\le65/2$ 时，它等于 $12$。
+只有超过 $q/N=4$ 的部分才能改进满阶子式的界。
+对于 $x>65/2$，引理~\ref{lem:odd-local-elimination} 的公式给出下列值；
+表中保留了计数公式发生变化的中间分界点 $52$：
+\[
+\begin{array}{c|cc}
+ x\text{ 的范围}&R/N&S/N\\\hline
+ {[65/2,40]}&105-2x&12\\
+ {[40,52]}&65-x&52-x\\
+ {[52,58]}&117-2x&x-52\\
+ {[58,59]}&59-x&6\\
+ {[59,65]}&0&65-x
+\end{array}.
+\]
+这些条目在公共端点处一致。
+取 $\min(96,48+R/N,2R/N+S/N)$，得到额外的分界点 $69/2$。
+因此，对于每个有关的素数 $p>2\sqrt H$，
+赋值均以下式为下界：$-Nd(p/N)$；
+其中 $d$ 连续，在 $x\ge65$ 时为零，并具有以下精确分段：
+\begin{equation}\label{eq:odd-loss-table}
+\begin{array}{c|c|c|c}
+ x\text{ 的范围}&d(x)&
+       \text{端点值}&\displaystyle\int_{\text{区间}}d(x)\,dx\\\hline
+ {[0,25]}&96&96,96&2400\\
+ {[25,29]}&146-2x&96,88&368\\
+ {[29,65/2]}&88&88,88&308\\
+ {[65/2,69/2]}&153-2x&88,84&172\\
+ {[69/2,40]}&222-4x&84,62&803/2\\
+ {[40,58]}&182-3x&62,8&630\\
+ {[58,59]}&124-2x&8,6&7\\
+ {[59,65]}&65-x&6,0&18
+\end{array}.
+\end{equation}
+特别地，
+\begin{equation}\label{eq:odd-loss-area}
+ \int_0^{65}d(x)\,dx=\frac{8609}{2}.
+\end{equation}
+
+为完整起见，略去的小奇素数对行列式对数造成的损失仅为 $o(n^2)$。
+在任意奇素数处，阶乘公式给出
+\[
+ 0\le v_p\binom{2l}{l}\le1+\frac{\log H}{\log p}
+ \qquad(2l\le H).
+\]
+每个阶乘取整项之差为零或一。
+于是，所列出的 $H_z^*,m_i,k_d^\pm,Z^0$ 的公式以及对角约化给出
+\[
+ v_p(F_j(r))\ge
+   -C_0\left(1+\frac{\log H}{\log p}\right)-v_p(\operatorname{den}G).
+\]
+其中 $C_0$ 为绝对常数，$\operatorname{den}G$ 表示 $G$ 的正的既约分母。
+例如，$k^-_u$ 的每个加项在分母中至多含有二次幂的 $z$ 和二次幂的 $H_z^*$；
+求和不会产生额外损失。
+全部行系数与滤波系数均为整数。
+因此，展开行列式至多将这一条目界乘以 $n$，
+再以 $\log p$ 为权对 $p\le2\sqrt H$ 求和，得到
+\[
+ O\bigl(n\sqrt H\log H+n\log(\operatorname{den}G)\bigr)
+       =o(n^2).
+\]
+这一估计只使用此类素数的个数至多为 $2\sqrt H$。
+当 $N$ 充分大时，在每个素数 $p>H$ 处，整个计算过程中的量均整：
+阶乘及次数分母仅引入至多为 $H$ 的素因子，
+而 $G$ 的固定分母没有大于 $H$ 的素因子。
+因此，这些素数不产生负贡献。
+
+我们使用如下形式的经典素数定理：
+\[
+ \theta(y):=\sum_{p\le y}\log p\sim y
+       \qquad(y\to\infty);
+\]
+参见 \cite[步骤~VI，第~707 页]{Zagier1997}，其中给出了 Newman 的解析证明。
+这里所需的加权结论可直接推出：
+\begin{equation}\label{eq:odd-weighted-primes}
+ \frac1N\sum_{p\le65N}d(p/N)\log p
+       \longrightarrow\int_0^{65}d(x)\,dx.
+\end{equation}
+下面直接说明加权情形。
+对于一个固定分割 $0=x_0<\cdots<x_m=65$，素数定理给出
+\[
+ \frac{\theta(Nx_j)-\theta(Nx_{j-1})}{N}
+       \longrightarrow x_j-x_{j-1}.
+\]
+由 $d$ 在每个区间上的上确界及下确界构成的上下阶梯函数，
+给出加权和的上下界。
+由于 $d$ 一致连续，当分割网格变细时，这两个极限之差趋于零。
+单个分割端点至多使该和改变 $O(\log N/N)$。
+这就证明了式~\eqref{eq:odd-weighted-primes}。
+利用 $\|d\|_\infty=96$ 和初等界
+$\theta(2\sqrt H)\le2\sqrt H\log(2\sqrt H)$，
+可从该和中删去素数 $2$ 及小于 $2\sqrt H$ 的素数，代价为 $o(1)$。
+
+将这些估计与式~\eqref{eq:odd-loss-area} 及 $n^2=2304N^2$ 合并，得到
+\[
+ \sum_{p\text{ 为奇数}}v_p(\Delta_N)\log p
+       \ge-\frac{8609}{4608}n^2-o(n^2).
+\]
+命题~\ref{prop:two-adic} 在 $\delta=10/48$ 时给出
+\[
+ v_2(\Delta_N)\ge
+  -\left(\frac\delta2+\frac{\delta^2}{8}\right)n^2-o(n^2)
+  =-\frac{505}{4608}n^2-o(n^2).
+\]
+对于非零有理数，其分子与分母的因式分解给出精确恒等式
+\[
+ \log|\Delta_N|=\sum_pv_p(\Delta_N)\log p.
+\]
+除以 $n^2$ 后再减去 $\tfrac12\log2$，
+即证明式~\eqref{eq:finite-lower-final} 中的非严格不等式。
+
+最后的数值比较也有一个简短的有理数核查。
+恒等式
+\[
+ \log2=2\sum_{j=0}^{\infty}\frac{3^{-(2j+1)}}{2j+1}
+\]
+及其正的几何级数尾项给出
+\[
+ \log2\le
+ 2\sum_{j=0}^{5}\frac{3^{-(2j+1)}}{2j+1}
+       +\frac{2\,3^{-13}}{13(1-3^{-2})}
+ <\frac{693149}{10^6}.
+\]
+因此，下界常数严格大于
+\[
+ -\frac{8609}{4608}-\frac{2809}{4608}\frac{693149}{10^6}
+ =-\frac{10556055541}{4608000000}>-2.29084,
+\]
+证明完毕。
+\end{proof}
+

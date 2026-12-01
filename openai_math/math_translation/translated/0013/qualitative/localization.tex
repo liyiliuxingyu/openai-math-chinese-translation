@@ -1,0 +1,119 @@
+% Modified: Chinese translation and typesetting, 2026-11-15.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{从高阶迹到图估计}\label{sec:localization}
+
+现在由\Cref{thm:high-trace}证明\Cref{prop:graph-estimate}。前者控制有限剩余类空间上的平均。本步骤把这些平均转化为长区间上任意检验序列的界，并允许复系数 $a_d$。
+
+选取一个满足下式的二的幂 $D_0$：
+\[
+ B^{10}H\le D_0<2B^{10}H,
+\]
+并将正整数划分为块 $I_k=\{kD_0+1,\ldots,(k+1)D_0\}$，$k\ge0$。
+当 $B$ 大时，$\mathcal S$ 中所有素数均为奇数，故 $\gcd(D_0,Q_B)=1$。令 $Y$ 为\Cref{thm:high-trace}中的周期顶点集。在 $I_k$ 的坐标上定义矩阵
+\[
+ M_k(x,y)=
+ \begin{cases}
+ \displaystyle\1_Y(x)\1_Y(y)
+ \frac{a_dg_d(x,y)}{\sqrt{W(x)W(y)}},
+       &y=x+hd,\quad d\in\mathcal D,\\[5pt]
+ 0,&\text{其他情形}.
+ \end{cases}
+\]
+这是一个有向矩阵，不必自伴。因此我们使用其奇异值的矩。
+
+\subsection{奇异值矩的平均}
+
+置 $m=\ell/2$。取 $y_m=y_0$，矩阵乘法精确给出
+\begin{equation}\label{eq:localization-trace}
+ \operatorname{Tr}\bigl((M_k^*M_k)^m\bigr)
+ =\sum_{y_0,\ldots,y_{m-1}\in I_k}\ 
+   \sum_{x_1,\ldots,x_m\in I_k}
+   \prod_{j=1}^m\overline{M_k(x_j,y_{j-1})}M_k(x_j,y_j).
+\end{equation}
+一个非零项描述闭合线路
+\[
+ y_0,x_1,y_1,x_2,y_2,\ldots,x_m,y_0,
+\]
+其负向和正向步交替出现，步长为 $hd_i$。其标量系数为 $\prod_{j=1}^m\overline{a_{d_{2j-1}}}a_{d_{2j}}$，模至多为一。$g_d$ 的对称性与实值性使其边分子等于式\eqref{eq:trace-kernel}中 $K_{\mathbf d}$ 的边分子。对于依次经过的顶点 $v_0,\ldots,v_\ell=v_0$，其分母满足
+\[
+ \prod_{i=1}^{\ell}\sqrt{W(v_{i-1})W(v_i)}
+       =\prod_{i=0}^{\ell-1}W(v_i).
+\]
+在这个恒等式中，重复顶点按重数计数。指示函数因子化为 $\prod_{i=0}^\ell\1_Y(v_i)$。
+
+固定初始位置 $r\in\{1,\ldots,D_0\}$，并写成 $v_i=kD_0+r+b_i$。块限制恰为对所有 $i$ 均有 $1\le r+b_i\le D_0$；这些限制仅依赖于 $r$ 和有序线路。当 $k$ 遍历模 $Q_B$ 的剩余类时，起点 $kD_0+r$ 在模 $Q_B$ 意义下均匀分布。对式\eqref{eq:localization-trace}在此周期上取平均，并在每条线路的剩余类平均之后取绝对值，得到
+\begin{align}
+ 0\le\frac1{Q_B}\sum_{k\bmod Q_B}
+ \operatorname{Tr}\bigl((M_k^*M_k)^m\bigr)
+ &\le D_0\sum_{\mathbf d}
+       \left|\E K_{\mathbf d}(n)
+             \prod_{i=0}^{\ell}\1_Y(n+b_i)\right|\notag\\
+ &\le D_0 B^{-(1+c_*)\ell}.\label{eq:localization-moment}
+\end{align}
+起始位置及其有序带符号线路确定式\eqref{eq:localization-trace}中的全部指标，因此不会产生额外重数。
+
+若 $\|M_k\|>B^{-1-c_*/2}$，则称该块为例外块，其中范数为 Euclidean 算子范数。由于 $\|M_k\|^\ell\le\operatorname{Tr}((M_k^*M_k)^m)$，例外块在一个块周期中所占的比例 $\delta$ 满足
+\begin{equation}\label{eq:exceptional-blocks}
+ \delta\le D_0B^{-c_*\ell/2}
+       =\exp\bigl(-\Omega(B\log B)\bigr).
+\end{equation}
+这里 $\log D_0\le C_0B+10\log B+O(1)$，且 $\ell\sim2B$。此估计的阈值可以依赖于 $C_0$。
+
+\subsection{舍弃的边}
+
+应用算子范数之前，必须控制被删顶点、例外块和块边界上的权重。同一个绝对度数界可处理这三者。去掉截断函数，并将求和扩大到 $\mathcal S$ 中素数的所有无平方因子乘积，对两个符号分别得到
+\begin{align}
+ \sum_{d\in\mathcal D}|g_d(x,x\pm hd)|
+ &\le\prod_{p\in\mathcal C}(1+A\1_{p\mid x})
+    \prod_{p\in\mathcal Z}
+       \left(1+\left|\1_{p\mid x}-\frac\theta p\right|\right)
+ \le W(x)e^{\theta v_Z}.\label{eq:absolute-degree}
+\end{align}
+当 $p\in\mathcal Z$ 整除 $x$ 时，其因子为 $2-\theta/p\le2$；否则至多为 $e^{\theta/p}$。同一界也适用于入边的终点，因为两个端点在除数标签中的每个素数处具有相同剩余类。
+
+现在所有参数都已固定。当 $X\to\infty$ 时，整数上的周期平均等于相应的剩余类平均。由\Cref{thm:high-trace}和式\eqref{eq:weight-moments}，与 $Y^c$ 关联的边的绝对权重总和除以 $X$ 后，其上极限至多为
+\[
+ 2e^{\theta v_Z}\E\bigl(W\1_{Y^c}\bigr)
+ \le 2e^{\theta v_Z}(\E W^2)^{1/2}\Pbb(Y^c)^{1/2}
+ \le B^{O_A(1)}P_0^{-1/2+o(1)}.
+\]
+将区间延长至 $X+\tau hH$ 这一固定延长不影响该上极限。最后一个表达式小于 $B$ 的每个固定负幂。
+
+令 $E$ 为所有例外块的并。它的周期为 $D_0Q_B$，密度为 $\delta$。在整个周期上应用 Cauchy--Schwarz \mbox{得到}
+\[
+ \lim_{X\to\infty}\frac1X\sum_{x\le X}W(x)\1_E(x)
+ \le (\E W^2)^{1/2}\delta^{1/2}.
+\]
+这里并未断言例外块事件与素数剩余类独立。由式\eqref{eq:absolute-degree}，$E$ 中的块内项经 $X$ 归一化并取上极限后，其代价至多为
+\[
+ e^{\theta v_Z}(\E W^2)^{1/2}\delta^{1/2}
+ \le B^{O_A(1)}D_0^{1/2}B^{-c_*\ell/4}
+ =\exp\bigl(-\Omega(B\log B)\bigr)
+\]
+
+跨越块边界的前向边起于所在块的最后 $\lceil\tau hH\rceil$ 个位置。在完整周期 $D_0Q_B$ 上，模 $D_0$ 的位置与模 $Q_B$ 的剩余类相互独立。因此，跨界代价至多为
+\[
+ \frac{\lceil\tau hH\rceil}{D_0}L_0e^{\theta v_Z}
+ \ll_h B^{-10}L_0e^{\theta v_Z}
+ =o\bigl(L_0B^{-1-c_*/2}\bigr).
+\]
+由于 $L_0\ge1$，前两个估计也可与这一目标比较。因此三项舍弃贡献均可忽略。
+
+\subsection{双线性估计}
+
+采用第一个变量共轭线性的标准复内积，并定义
+\[
+ u(x)=\overline{F(x)}\sqrt{W(x)}\1_{1\le x\le X},\qquad
+ v(y)=G(y)\sqrt{W(y)}\1_{1\le y\le X+\tau hH}.
+\]
+于是 $\langle u|_{I_k},M_kv|_{I_k}\rangle$ 恰为 $I_k$ 中端点在 $Y$ 内的边所对应的、所需的未归一化和。对非例外块，在块指标上应用 Cauchy--Schwarz 得到
+\begin{align*}
+ \left|\sum_{k\ \text{非例外}}
+      \langle u|_{I_k},M_kv|_{I_k}\rangle\right|
+ &\le B^{-1-c_*/2}
+       \left(\sum_{x\le X}W(x)\right)^{1/2}
+       \left(\sum_{y\le X+\tau hH}W(y)\right)^{1/2}\\
+ &=(L_0+o_{X\to\infty}(1))X B^{-1-c_*/2}.
+\end{align*}
+$u$ 中对起点的截断也处理了最后一个仅使用一部分的块。加回三类可忽略的边即证明\Cref{prop:graph-estimate}。这补足了\Cref{sec:analytic-transfer}中暂缓证明的图论输入，从而完成\Cref{thm:elliott}的证明。

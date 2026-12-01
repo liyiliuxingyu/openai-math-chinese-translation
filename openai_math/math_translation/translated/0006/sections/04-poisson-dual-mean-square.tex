@@ -1,0 +1,396 @@
+% Modified: Chinese translation and typesetting, 2026-11-14.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{Poisson 求和与对偶均方}\label{sec:initialization}
+
+现在转向命题~\ref{thm:ms} 中的均方估计。
+按照纲要中的第~3 步，我们展开平方，并对行变量 $u$ 应用 Poisson 求和。特征标的有限 Fourier 变换给出 Gauss 和。随后，算术恒等式将这些 Gauss 和与原始的 M\"obius 系数组合起来，得到 theta 函数中出现的规范化三次 Gauss 和系数。
+
+展开平方产生的列指标不必互素。我们先提取它们的公因子，再用 M\"obius 反演分离余下的互素条件。这些操作引入一个辅助扭转指标和一个排除理想。下面的比较在不改变行范围、也不改变列尺度与辅助尺度之积的情况下，去掉这一排除条件。
+
+我们先列出算术恒等式与 Poisson 恒等式，再定义这个族。命题~\ref{prop:poisson-reduction} 陈述了对该族的一个估计，它足以证明公式~\eqref{eq:ms}；本节余下部分证明这一蕴含关系。
+
+\subsection{算术恒等式}
+先列出在 M\"obius 系数与规范化三次 Gauss 和之间转换的恒等式。回顾对于满足 $(n,S)=1$ 的平方自由主元素 $n$，有
+\[
+ \alpha(n)=\frac{n}{|n|},\qquad
+ \gamma_j(n)=\frac{1}{\sqrt{\NK(n)}}
+       \sum_{x\bmod n}\chi_n(x)^j e(x/n)\quad(j\in\mathbb Z),
+\]
+其中 $e(z)=\exp(4\pi\mathrm i\,\operatorname{Im}z/\sqrt3)$，与公式~\eqref{eq:intro-gauss-sum} 中相同。令
+\[
+ a_\xi(n)=\overline{\alpha(n)}\gamma_2(n)\xi(n)
+ \qquad(n\text{ 为平方自由}),
+\]
+其中 $\xi$ 是固定射线类特征标。特征标 $\xi$ 包含原始扭转 $\nu$，以及以下恒等式中的剩余类因子。
+
+由特征标正交性 \cite[第~3.1~节]{IK04}，我们可以将固定射线类群上的函数吸收到扭转 $\xi$ 的有限和中。
+选取一个支撑于 $S$ 的固定模，使其被 $\nu$ 的导子整除，并且足够大，使下文的所有互反因子都只依赖于相应的射线类。然后，我们将这些因子按该有限群的特征标展开。
+
+下面的引理汇集了 Gauss--Jacobi 恒等式、二次 Gauss 和求值以及互反律的标准推论。
+
+\begin{lemma}\label{lem:arithmetic}
+在一个固定射线类群上，存在取值于 $\{z\in\mathbb C:|z|=1\}$ 的函数 $G$，以及一个取值于 $\{\pm1\}$ 的对称双特征标 $\mathcal R$。这意味着 $\mathcal R(a,b)=\mathcal R(b,a)$，并且 $\mathcal R$ 对每个自变量分别具有乘性：
+\[
+ \begin{aligned}
+ \mathcal R(aa',b)&=\mathcal R(a,b)\mathcal R(a',b),\\
+ \mathcal R(a,bb')&=\mathcal R(a,b)\mathcal R(a,b'),
+ \end{aligned}
+\]
+这些等式对该射线类群中的所有类 $a,a',b,b'$ 都成立。
+这些函数具有以下性质。
+设 $a,b,n$ 为与 $S$ 互素的主元素，其中 $(a,b)=1$ 且 $n$ 为平方自由。则
+\begin{align}
+ \chi_b(a)&=\mathcal R(a,b)\chi_a(b),&
+ G(ab)&=G(a)G(b)\mathcal R(a,b),                                      \label{eq:recip}\\
+ \gamma_2(n)^3&=\mu(n)\alpha(n),&
+ \gamma_1(n)\gamma_2(n)&=\mu(n)\alpha(n)G(n),                 \label{eq:gj}\\
+ G(n)&=\overline{\chi_n(4)}\gamma_3(n),&
+ \gamma_1(n)\gamma_{-1}(n)&=\chi_n(-1).                     \label{eq:g}
+\end{align}
+因此
+\begin{align}
+ \overline{\alpha(n)}\gamma_2(n)\gamma_1(n)&=\mu(n)G(n),\label{eq:convert1}\\
+ \mu(n)\gamma_{-1}(n)
+ &=\chi_n(-1)G(n)^{-1}\overline{\alpha(n)}\gamma_2(n),\label{eq:convert2}\\
+ a_\xi(ab)&=a_\xi(a)a_\xi(b)\chi_b(a)^4,                     \label{eq:crt-a}\\
+ \chi_a(-1)\overline{G(a)}G(b)\mathcal R(a,b)&=G(ba^{-1}).            \label{eq:quotient}
+\end{align}
+在公式~\eqref{eq:crt-a} 中，还要求 $a,b$ 为平方自由。
+公式~\eqref{eq:recip} 中关于 $G(ab)$ 的恒等式延伸到该固定射线类群的所有类；公式~\eqref{eq:quotient} 中的商在该群中取。
+\end{lemma}
+证明见附录~\ref{app:gauss-identities}，其中也说明了 $G$ 和 $\mathcal R$ 对固定射线类的依赖。
+在 Poisson 求和中，公式~\eqref{eq:convert2} 将 M\"obius 系数转换为 $a_\xi(n)$，允许相差固定射线类因子；公式~\eqref{eq:convert1} 则将其转换回去。
+
+\subsection{带有素数排除条件的 Poisson 求和}
+我们将应用 Poisson 求和的行和还带有一个额外的互素限制。这里把该限制包含在公式中列出，从而明确其对 Fourier 频率和规范化的影响。
+
+对于非零理想 $\mathfrak r$，用 $\rad \mathfrak r$ 表示其所有不同素因子的乘积。我们使用第~3 步中引入的加性特征标 $e$。在商和 Gauss 和中，为每个理想使用一个固定生成元；当该理想与 $3$ 互素时，将其选为主生成元。
+
+\begin{lemma}\label{lem:poisson}
+设 $\mathcal H>0$，$\mathfrak r$ 为非零理想，$\Phi(\NK(k)/\mathcal H)$ 为行格上的光滑径向 Schwartz 权函数。
+设 $\chi$ 为 $(\OO/\mathfrak m)^\times$ 的本原乘性特征标，通过模 $\mathfrak m$ 约化并在非单位上以零延拓，将其视为 $\OO$ 上的函数。
+用
+
+\[
+\gamma(\chi)=\NK(\mathfrak m)^{-1/2}
+\sum_{x\bmod\mathfrak m}\chi(x)e(x/\mathfrak m)
+\]
+表示其规范化 Gauss 和。
+由于 $\chi$ 是本原的，其模 $\mathfrak m$ 由 $\chi$ 决定，因此在记号中略去。则
+\begin{equation}\label{eq:poisson}
+ \begin{aligned}
+ &\sum_k\chi(k)\ind_{(k,\mathfrak r)=1}\Phi(\NK(k)/\mathcal{H})\\
+ &\quad=\frac{\mathcal{H}\gamma(\chi)}{\sqrt{\NK(\mathfrak m)}}
+   \sum_{d\mid\rad \mathfrak r}\frac{\mu(d)\chi(d)}{\NK(d)}
+   \sum_h\overline{\chi(h)}
+        \widehat\Phi\!\Bigl(\frac{\mathcal{H}\NK(h)}{\NK(d)\NK(\mathfrak m)}\Bigr).
+ \end{aligned}
+\end{equation}
+这里 $\widehat\Phi$ 定义为
+\[
+ \widehat\Phi(|w|^2)=\frac2{\sqrt3}\int_{\mathbb C}
+       \Phi(|z|^2)e(-zw)\,dx\,dy,\qquad z=x+\mathrm i y.
+\]
+该测度经过规范化，使得 $\OO$ 的余体积为一。
+这里 $k,h\in\OO$，且 $h$ 为 Fourier 频率。有
+\[
+ \chi\text{ 为非主特征标}\quad\Longrightarrow\quad
+ \overline{\chi(0)}=0.
+\]
+对于本原主特征标（$\chi=\mathbf1$、$\mathfrak m=1$），零频率贡献为
+\[
+ \mathcal H\widehat\Phi(0)
+   \prod_{\mathfrak p\mid \mathfrak r}\Bigl(1-\frac1{\NK(\mathfrak p)}\Bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+先使用容斥原理，再令 $k=d\ell$，得到
+\[
+ \sum_k\chi(k)\ind_{(k,\mathfrak r)=1}\Phi(\NK(k)/\mathcal{H})
+ =\sum_{d\mid\rad \mathfrak r}\mu(d)\chi(d)
+       \sum_\ell\chi(\ell)\Phi\!\Bigl(\frac{\NK(\ell)}{\mathcal{H}/\NK(d)}\Bigr).
+\]
+在模 $\mathfrak m$ 的剩余类上，以尺度 $\mathcal H/\NK(d)$ 对 $\ell$ 应用格上的 Poisson 求和公式 \cite[定理~4.5]{IK04}。
+本原 Gauss 和恒等式 \cite[(3.12)]{IK04} 将每个 $h$ 对应的有限 Fourier 变换求值为
+$\sqrt{\NK(\mathfrak m)}\gamma(\chi)\overline{\chi(h)}$，由此得到公式~\eqref{eq:poisson}。对于非主的本原特征标，$\overline{\chi(0)}=0$，故零频率项为零。
+对于主特征标，对 $d\mid\rad \mathfrak r$ 求和 $\mu(d)/\NK(d)$，即得到所列的零频率贡献。
+\end{proof}
+
+\subsection{对偶均方} 
+我们使用以下带系数 $a_\xi(n)$ 的列和的均方。
+
+\begin{definition}
+参数 $\mathcal H$、$X$ 和 $F$ 分别是 $k$、$n$ 和 $f$ 的范数尺度。这里 $k$ 遍历 $\OO$ 中的元素，而星号将求和限制于与 $S$ 互素的平方自由理想，并用它们的主生成元表示。对于 $(0,\infty)$ 上光滑紧支撑的权函数 $W$，定义\emph{对偶均方}为
+\begin{equation}\label{eq:energy}
+ \begin{aligned}
+ &\E(\mathcal{H},X,F;\xi,W)\\
+ &\qquad=\frac1{XF}
+ \sum_{\substack{F\le\NK(f)<2F\\(f,S)=1}}^*\sum_{0<\NK(k)\le \mathcal{H}}
+ \Bigl|\sum_{(n,S)=1}^*a_\xi(n)\chi_n(k)\chi_n(f)^4
+                  W(\NK(n)/X)\Bigr|^2.
+ \end{aligned}
+\end{equation}
+\end{definition}
+
+下文中，$\xi$ 遍历上述固定射线类群的所有特征标，$\nu$、$G$ 和 $\mathcal R$ 均通过该群分解。
+
+记 $\E_{\mathfrak r}$ 为增加限制 $(n,\mathfrak r)=1$ 后的同一表达式。这个记号只在 Poisson 归约中需要；以下比较将其转回 $\E$。
+
+\begin{lemma}\label{lem:remove-exclusions}
+设 $r_0$ 为 $S$ 之外所有整除 $\mathfrak r$ 的素理想的乘积。对于 $\mathcal H,X>0$、$F\ge1$ 及光滑紧支撑的 $W$，有
+\begin{equation}\label{eq:remove-exclusions}
+ \E_{\mathfrak r}(\mathcal H,X,F;\xi,W)
+ \le\tau_{\mathrm{div}}(r_0)
+ \sum_{d\mid r_0}\E\!\Bigl(\mathcal H,\frac X{\NK(d)},F\NK(d);\xi,W\Bigr).
+\end{equation}
+\end{lemma}
+\begin{proof}
+固定 $\xi,W$，用 $C_{\mathfrak r}(X;k,f)$ 表示定义 $\E_{\mathfrak r}$ 的内部列和。由容斥原理、$n=dm$ 及公式~\eqref{eq:crt-a}，得到
+\[
+ \begin{aligned}
+ C_{\mathfrak r}(X;k,f)
+ &=\sum_{d\mid r_0}\mu(d)
+   \sum_{\substack{(n,S)=1\\d\mid n}}^*
+   a_\xi(n)\chi_n(k)\chi_n(f)^4W(\NK(n)/X)\\
+ &=\sum_{\substack{d\mid r_0\\(d,f)=1}}
+   \mu(d)a_\xi(d)\chi_d(k)\chi_d(f)^4
+   C_1(X/\NK(d);k,df).
+ \end{aligned}
+\]
+事实上，$\chi_m(d)^4$ 强制施加 $(m,d)=1$，并与 $\chi_m(f)^4$ 合并；满足 $(d,f)\ne1$ 的项为零。每个外部系数的模至多为一。对 $d$ 应用 Cauchy--Schwarz 不等式，再将单射 $f\mapsto df$ 的像扩大为平方自由范围 $F\NK(d)\le\NK(df)<2F\NK(d)$。规范化所用的乘积保持不变：$(X/\NK(d))(F\NK(d))=XF$。
+\end{proof}
+
+
+\subsection{归约为对偶均方}
+下面的命题给出足以推出公式~\eqref{eq:ms} 的对偶估计。其证明直接对原始 M\"obius 和应用 Poisson 求和。
+
+\begin{proposition}\label{prop:poisson-reduction}
+固定 $0<\vartheta\le1/10$ 并令 $H=D^{1+\vartheta}$。
+对于每个固定的 $C\ge1$ 及所有实数 $B,F\ge1$，考虑以下范围
+\begin{equation}\label{eq:initial-scales}
+ X=\frac D{BF},\qquad 0<\mathcal{H}\le\frac{CD^2}{HB^2},\qquad
+ XF=\frac DB.
+\end{equation}
+假设对于每个 $\varepsilon>0$，存在整数 $J=J(\vartheta,\varepsilon)\ge1$，使得对于每个紧区间 $I\subset(0,\infty)$ 及每个支撑于 $I$ 的光滑函数 $W$，都有
+\begin{equation}\label{eq:auxiliary-target}
+ \E(\mathcal H,X,F;\xi,W)
+ \ll_{\nu,S,I,C,\vartheta,\varepsilon}\|W\|_{C^J(I)}^2D^\varepsilon XF,
+\end{equation}
+其中
+\[
+ \|W\|_{C^J(I)}=\max_{0\le j\le J}\sup_{x\in I}|W^{(j)}(x)|.
+\]
+对于多元函数，该范数使用总阶数至多为 $J$ 的所有偏导数。
+则命题~\ref{thm:ms} 中的原始均方估计成立。
+\end{proposition}
+
+\begin{proof}
+记 $I=[a_0,b_0]$。选取非负径向 Schwartz 权函数 $\Phi$，使其在 $[0,1]$ 上满足 $\Phi(x)\ge1$，并且对于某个固定的 $C_\Phi>0$，有
+$\operatorname{supp}\widehat\Phi\subset[0,C_\Phi]$。
+只需证明对于某个 $J'=J'(\vartheta,\varepsilon)$，有
+$\mathcal M_D\ll_{\nu,S,I,\vartheta,\varepsilon}
+\|W\|_{C^{J'}(I)}^2HD^\varepsilon$，其中
+\begin{equation}\label{eq:expanded-ms}
+ \mathcal M_D:=\frac1D\sum_{u\in\OO}\Phi(\NK(u)/H)
+ \Bigl|\sum_{(n,S)=1}\mu(n)\nu(n)\chi_n(u)W(\NK(n)/D)\Bigr|^2.
+\end{equation}
+将内部和取共轭，展开平方，并令 $g=(n_1,n_2)$ 及 $n_j=gz_j$。
+这些平方自由指标满足 $(z_1,z_2)=(z_1z_2,g)=1$，并且
+\[
+ \overline{\chi_{n_1}(u)}\chi_{n_2}(u)
+ =\ind_{(u,g)=1}\overline{\chi_{z_1}(u)}\chi_{z_2}(u).
+\]
+取 $\chi=\overline{\chi_{z_1}}\chi_{z_2}$ 并以 $g$ 为排除理想，应用引理~\ref{lem:poisson}：
+\begin{equation}\label{eq:initial-poisson-rows}
+ \begin{aligned}
+ &\sum_u\Phi(\NK(u)/H)\ind_{(u,g)=1}\chi(u)\\
+ &\quad=\sum_{e\mid g}
+ \frac{H\mu(e)\chi(e)\gamma(\chi)}
+      {\NK(e)\sqrt{\NK(z_1)\NK(z_2)}}
+ \sum_h\overline{\chi(h)}
+ \widehat\Phi\!\Bigl(\frac{H\NK(h)}{\NK(e)\NK(z_1)\NK(z_2)}\Bigr).
+ \end{aligned}
+\end{equation}
+零频率只在 $z_1=z_2=1$ 时出现，其贡献为
+\[
+ Z=\frac HD\widehat\Phi(0)
+ \sum_{(g,S)=1}^*|W(\NK(g)/D)|^2
+       \prod_{p\mid g}\Bigl(1-\frac1{\NK(p)}\Bigr)
+ \ll_{\Phi,I}H\|W\|_\infty^2.
+\]
+保留所有 $h\ne0$ 的项，包括 $z_1=z_2=1$ 时的那些项。
+
+将固定射线类函数展开为
+$\overline{\nu(t)}G(t^{-1})=\sum_\xi c_\xi\xi(t)$。
+中国剩余定理及公式~\eqref{eq:convert2}--\eqref{eq:quotient} 给出
+\begin{equation}\label{eq:initial-paired-gauss}
+ \mu(z_1)\mu(z_2)\overline{\nu(z_1)}\nu(z_2)
+       \gamma(\overline{\chi_{z_1}}\chi_{z_2}) =\sum_\xi c_\xi a_\xi(z_1)\overline{a_\xi(z_2)}.
+\end{equation}
+在本证明余下部分记 $N=\NK$，并令 $W_0(x)=x^{-1/2}\overline{W(x)}$。
+将公式~\eqref{eq:initial-paired-gauss} 代入公式~\eqref{eq:initial-poisson-rows}，并计入公式~\eqref{eq:expanded-ms} 中的规范化因子 $1/D$，得到
+\[
+ \mathcal M_D-Z=\sum_\xi c_\xi\mathcal S_\xi,
+ \qquad
+ |\mathcal M_D-Z|\ll\max_\xi|\mathcal S_\xi|,
+\]
+因为特征标之和是固定的有限和。固定 $\xi$。利用 $\overline{\chi_z(e)}=\chi_z(e^5)$，其贡献为
+\[
+ \begin{aligned}
+ \mathcal S_\xi
+ ={}&\frac H{D^2}
+ \sum_g^*\sum_{e\mid g}\frac{\mu(e)N(g)}{N(e)}
+ \sum_{h\ne0}
+ \sum_{\substack{z_1,z_2\\(z_1,z_2)=1\\(z_1z_2,g)=1}}^*
+ a_\xi(z_1)\overline{a_\xi(z_2)}
+ \chi_{z_1}(he^5)\overline{\chi_{z_2}(he^5)}
+ \\
+ &\quad{}\times
+ W_0\!\Bigl(\frac{N(gz_1)}D\Bigr)
+ \overline{W_0\!\Bigl(\frac{N(gz_2)}D\Bigr)}
+ \widehat\Phi\!\Bigl(
+ \frac{HN(h)}{N(e)N(z_1)N(z_2)}
+ \Bigr).
+ \end{aligned}
+\]
+在这里及下文中，每个带星号的变量都是与 $S$ 互素的平方自由主元素，而 $h,k$ 遍历 $\OO$ 的非零元素。
+我们必须证明
+$|\mathcal S_\xi|\ll_{\nu,S,I,\vartheta,\varepsilon}
+\|W\|_{C^{J'}(I)}^2HD^\varepsilon$。
+
+代入互素条件恒等式并作变量替换：
+\[
+ \ind_{(z_1,z_2)=1}
+ =\sum_{v\mid z_1,\ v\mid z_2}\mu(v),
+ \qquad z_j=vm_j.
+\]
+由公式~\eqref{eq:crt-a}，来自两列的公因子满足
+\[
+ a_\xi(vm)=a_\xi(v)a_\xi(m)\chi_m(v)^4,
+ \qquad
+ |a_\xi(v)\chi_v(he^5)|^2=\ind_{(v,h)=1},
+\]
+其中 $(v,e)=1$。因此，同一个和变为
+\[
+ \begin{aligned}
+ \mathcal S_\xi
+ ={}&\frac H{D^2}
+ \sum_{\substack{g,v\\(g,v)=1}}^*
+ \sum_{e\mid g}\frac{\mu(e)\mu(v)N(g)}{N(e)}
+ \sum_{\substack{h\ne0\\(h,v)=1}}
+ \sum_{\substack{m_1,m_2\\(m_1m_2,gv)=1}}^*
+ a_\xi(m_1)\overline{a_\xi(m_2)}
+ \\
+ &\quad{}\times
+ \chi_{m_1}(he^5v^4)\overline{\chi_{m_2}(he^5v^4)}
+ W_0\!\Bigl(\frac{N(gvm_1)}D\Bigr)
+ \overline{W_0\!\Bigl(\frac{N(gvm_2)}D\Bigr)}
+ \\
+ &\quad{}\times
+ \widehat\Phi\!\Bigl(
+ \frac{HN(h)}{N(e)N(v)^2N(m_1)N(m_2)}
+ \Bigr).
+ \end{aligned}
+\]
+现在已没有限制 $(m_1,m_2)=1$。
+作如下双射变量替换
+\[
+ \begin{gathered}
+ b=g/e,\qquad f=ev,\qquad k=eh,\\
+ e=(f,k),\qquad v=f/e,\qquad g=be,\qquad h=k/e.
+ \end{gathered}
+\]
+所得的 $b,f$ 互素且均为平方自由，$k\ne0$ 是任意的，并且
+\[
+ gv=bf,\qquad he^5v^4=kf^4,\qquad
+ \mu(e)\mu(v)=\mu(f),\qquad
+ \frac{N(g)}{N(e)}=N(b).
+\]
+因此，
+\begin{equation}\label{eq:initial-column-output}
+ \begin{aligned}
+ \mathcal S_\xi
+ ={}&\frac H{D^2}
+ \sum_{\substack{b,f\\(b,f)=1}}^*\mu(f)N(b)
+ \sum_{k\ne0}
+ \sum_{\substack{m_1,m_2\\(m_1m_2,b)=1}}^*
+ a_\xi(m_1)\overline{a_\xi(m_2)}
+ \chi_{m_1}(kf^4)\overline{\chi_{m_2}(kf^4)}
+ \\
+ &\quad{}\times
+ W_0\!\Bigl(\frac{N(bfm_1)}D\Bigr)
+ \overline{W_0\!\Bigl(\frac{N(bfm_2)}D\Bigr)}
+ \widehat\Phi\!\Bigl(
+ \frac{HN(k)}{N(f)^2N(m_1)N(m_2)}
+ \Bigr).
+ \end{aligned}
+\end{equation}
+这些特征标强制施加 $(m_j,f)=1$，只留下所列的排除条件 $(m_j,b)=1$。
+$W_0$ 和 $\widehat\Phi$ 的支撑给出
+\[
+ N(b)N(f)\le b_0D,\qquad
+ 0<N(k)\le\frac{C_\Phi b_0^2D^2}{HN(b)^2}.
+\]
+
+将范围划分为 $B\le N(b)<2B$ 和 $F\le N(f)<2F$ 的二进尺度区间。
+用 $\mathcal S_{\xi;B,F}$ 表示对公式~\eqref{eq:initial-column-output} 的相应贡献，并令
+\[
+ X=\frac D{BF},\qquad
+ \mathcal H=\frac{C_{I,\Phi}D^2}{HB^2},\qquad
+ C_{I,\Phi}=\max(2,C_\Phi b_0^2).
+\]
+它们满足公式~\eqref{eq:initial-scales}。
+用变量 $x_j=N(m_j)/X$ 表示时，耦合的光滑权函数为
+\[
+ \begin{gathered}
+ \mathcal K_{b,f,k}(x_1,x_2)
+ =W_0(r x_1)\overline{W_0(r x_2)}
+ \widehat\Phi\!\Bigl(\frac{a}{x_1x_2}\Bigr),\\
+ r=\frac{N(b)N(f)}{BF}\in[1,4),\qquad
+ a=\frac{HN(k)}{N(f)^2X^2}\le C_{I,\Phi}.
+ \end{gathered}
+\]
+对于每个整数 $q\ge0$，这些核满足
+\[
+ \sup_{b,f,k}\|\mathcal K_{b,f,k}\|_{C^q([a_0/4,b_0]^2)}
+ \ll_{I,\Phi,q}\|W\|_{C^q(I)}^2.
+\]
+对于 $U\in C_c^\infty(I_*)$，其中 $I_*=[a_0/8,2b_0]$，令
+\[
+ S_U(b,f,k)=\sum_{\substack{(n,S)=1\\(n,b)=1}}^*a_\xi(n)
+       \chi_n(k)\chi_n(f)^4U(N(n)/X).
+\]
+变换 $(X,F)\mapsto(X/N(d),FN(d))$ 保持公式~\eqref{eq:initial-scales} 不变。因此，引理~\ref{lem:remove-exclusions} 及公式~\eqref{eq:auxiliary-target} 在取 $J=J(\vartheta,\varepsilon/4)$ 时给出
+\[
+ \begin{aligned}
+ \sum_{f,k}|S_U(b,f,k)|^2
+ &=XF\,\E_{(b)}(\mathcal H,X,F;\xi,U)\\
+ &\le XF\,\tau_{\mathrm{div}}(b)
+       \sum_{d\mid b}\E(\mathcal H,X/N(d),FN(d);\xi,U)\\
+ &\ll_{\nu,S,I,\vartheta,\varepsilon}
+ D^{\varepsilon/2}(XF)^2\|U\|_{C^J(I_*)}^2.
+ \end{aligned}
+\]
+这里 $N(b)\ll_I D$，故因子个数产生的因子可吸收到 $D^{\varepsilon/4}$ 中。
+我们使用以下光滑权函数原理，其陈述与证明见引理~\ref{lem:smooth-mean-square}：若一个带 $C^J$ 范数的均方界对每个共同检验函数都成立，那么它也控制核依赖于行的相应二次和，代价由该核的 $C^{2J+4}$ 范数给出。
+对于每个固定的 $b$，以 $(f,k)$ 为行指标、$\mu(f)\ind_{(f,b)=1}$ 为系数、$\mathcal K_{b,f,k}$ 为核，应用引理~\ref{lem:smooth-mean-square}。
+扩大的行范围 $0<N(k)\le\mathcal H$ 只加入原始核为零的项。取 $q=2J+4$，得到
+\begin{equation}\label{eq:weighted}
+ \begin{aligned}
+ |\mathcal S_{\xi;B,F}|
+ &\ll_{\nu,S,I,\vartheta,\varepsilon}
+ D^{\varepsilon/2}\|W\|_{C^q(I)}^2
+ \sum_{B\le N(b)<2B}^*\frac{HN(b)}{D^2}(XF)^2\\
+ &\ll D^{\varepsilon/2}\|W\|_{C^q(I)}^2
+ \frac{HB}{D^2}\,B\,(XF)^2
+ =D^{\varepsilon/2}\|W\|_{C^q(I)}^2H,
+ \end{aligned}
+\end{equation}
+其中 $XF=D/B$，且理想计数给出 $b$ 有 $O(B)$ 种选择。
+对 $O((\log D)^2)$ 个非空二进尺度区间求和，即按要求控制了 $\mathcal S_\xi$。对固定有限集中的 $\xi$ 求和，计入 $Z$，再恢复因子 $D$，就得到公式~\eqref{eq:ms}。
+所需的导数阶数只依赖于 $\vartheta,\varepsilon$。
+
+\end{proof}
+

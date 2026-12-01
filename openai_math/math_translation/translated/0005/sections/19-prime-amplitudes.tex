@@ -1,0 +1,277 @@
+% Modified: Chinese translation and typesetting, 2026-11-14.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{素数振幅与精细行计数}\label{sec:refined-row-counts}
+
+我们使用当前第 II 部分的算术数据，以及式~\eqref{eq:compensated-probe-definition} 中原变量的槽位。用同一组固定数据具体应用第~\ref{sec:detector}~节的共同零点检测器。下文的主项与误差因子属于式~\eqref{eq:dynamic-compensated-decomposition} 中保留的动态分解；在该区域之外，不对任何单个局部商作出断言。每个保留的外部坐标都遵守式~\eqref{eq:stage-height-allocation} 中的统一高度分配。
+
+\subsection{素数振幅}\label{sec:amplitudes}
+
+对于尺度为 \(P_i=Z^{\ell_i}\) 的原变量主项槽位，将其中心因子写成
+\[
+ Q_i(u;z)=P_i^{-1/2}\sum_{p\in1_T}
+   \overline{\chi_p(u)}W_i(q_p/P_i)(q_p/P_i)^{z-1}.
+\]
+命题~\ref{prop:probe-errors} 中的主项部分 \(\mathcal Q_i\) 恰为
+\[
+ \mathcal Q_i(u;z)=-\sum_{p\in1_T}\overline{\chi_p(u)}q_p^{z-1}W_i(q_p/P_i)
+ =-P_i^{z-1/2}Q_i(u;z).
+\]
+与第~\ref{sec:compensation}~节一样，每个对 \(p\in1_T\) 的求和都保留同一容许集合 \(\mathcal P_i(Z)\)，包括其对 \(S\) 的排除。原来的零延拓也予以保留，因此整除 \(u\) 的素理想不向这一主项槽位贡献。\(z\) 的实部位于固定有界范围内，而其虚部是受共同高度限额约束的外部频率之一。
+
+\begin{lemma}[分箱内的素数界]\label{lem:bin-prime-bound}
+在引理~\ref{lem:detector-dyads} 的假设下，将素数环带的 Mellin 频率计入其累计限额后，对每个 \(\epsilon_1>0\)，有
+\[
+ |Q_i(u;z)|\ll_{\mathcal A,e,\epsilon_1}
+ U^{\epsilon_1}P_i^{a-1/2+O(e)}.
+\]
+隐含的 \(O(e)\) 对 \(51/100\le a\le1\) 及固定实参数范围一致。该界适用于行中的每个主项槽位。
+\end{lemma}
+
+\begin{proof}
+展开 \(1_{p\in1_T}=|T|^{-1}\sum_{\theta\in\widehat T}\theta(p)\)。所得每个素数特征标都属于 \(\mathcal X_u\)。将引理~\ref{lem:logarithmic-control} 用于带缓冲的圆盘，得到其在 \(\Re s=a+8e\) 上的对数导数为 \(O_{\mathcal A,e}(\log U)\)；被删去乘积的对数导数也满足同一界。对相应的光滑 von Mangoldt 环带作 Mellin 反演，并且只在保留的中心范围内移动积分路径，规范化后得到 \(U^{\epsilon_1}P_i^{a-1/2+O(e)}\)。在截断新增的 Mellin 频率之前，先将纯扭转 \((q_p/P_i)^{i\Im z}\) 平移到对数导数的自变量中。连接路径的实方向长度有界。在这些路径上，对数导数处于分配给它的缓冲区内，大小为 \(O_{\mathcal A,e}(\log U)\)；而在起始直线 \(\Re s=2\) 上，它有绝对界。对连接路径，将式~\eqref{eq:pointwise-mellin-tail} 的逐点估计用于未扭转的变换；对绝对收敛直线上的尾部，使用式~\eqref{eq:late-fourier-tail}。在固定其关于尺度与高度的多项式界之后，再选取外部阶数，就得到所述估计。
+
+要从 von Mangoldt 系数转为素数，将环带权除以 \(\log(P_i y)\)。在固定环带上，
+\[
+ (y\partial_y)^j\frac1{\log(P_i y)}
+ =\frac{(-1)^j j!}{\{\log(P_i y)\}^{j+1}},
+\]
+因此，对充分大的 \(P_i\)，这保持每个固定光滑半范数的界，而不会引入一个指数依赖于导数阶数的 \(P_i\) 幂。对于有界的 \(P_i\)，用绝对计数处理。经过中心规范化后，素数幂的贡献为 \(P_i^{o(1)}\)，因为它们在一个范数环带中的数目为 \(O(P_i^{1/2+o(1)})\)。多项式规模的穿孔及其零延拓已经计入对数导数中。这就证明了该界。
+\end{proof}
+
+下面给出精确的振幅细分。选择固定的分箱宽度 \(\vartheta>0\)。在槽位长度固定后，先减小 \(e\) 及 \(\epsilon_1\)，使前面的界对所有充分大的 \(Z\) 至多为 \(P_i^{\delta/2+\vartheta}\)。这是可行的，因为对于每个固定网格，\(\log U/\log P_i=d/\ell_i\) 都处于固定有界范围内。对于满足 \(Q_i\ne0\) 的主项槽位，置
+\[
+ g_i=\min\left\{\frac{\delta}{2},
+   \max\left(0,\vartheta
+     \left\lfloor\frac{\log|Q_i|}{\vartheta\log P_i}\right\rfloor
+   \right)\right\}.
+\]
+当 \(Q_i=0\) 时，置 \(g_i=0\)；对于式~\eqref{old-eq:5.13e} 中的误差槽位，也置 \(g_i=0\)。于是，对主项槽位，有
+\[
+ |Q_i|\le P_i^{g_i+\vartheta},\qquad
+ g_i>0\ \Longrightarrow\ |Q_i|\ge P_i^{g_i}.
+\]
+对于 \(g_i=0\) 的槽位，不作任何下界断言。有限个可能的向量 \((g_i)\)，包括可能的端点值 \(\delta/2\)，将各行划分为振幅分箱。定义其按长度加权的均值为
+\begin{equation}
+ q=\frac{\sum_i\ell_i g_i}{\ell},\qquad
+ 0\le q\le\delta/2,\qquad \ell=\sum_i\ell_i.
+ \label{old-eq:6.6}
+\end{equation}
+这里的 \(q\) 记录素数振幅；它不是辅助四阶矩中同样记作 \(q\) 的导子指数。
+
+\subsection{选定的素数槽位与行计数}\label{sec:selection}
+
+使用式~\eqref{eq:part-II-bootstrap} 中的 \(\Delta\) 和 \(\kappa\)：
+\[
+ 0<\Delta\le\frac1{24},\qquad
+ \kappa=2\beta_*-1=\frac34+2\Delta\in(3/4,5/6],\qquad
+ \alpha:=\frac56.
+\]
+参数 \(\kappa\) 仍是动态的；\(\alpha\) 是来自六次幂放大的固定斜率。由于 \(\kappa<1\) 且 \(\beta_*=(1+\kappa)/2\)，引理~\ref{lem:plain} 中正槽位的假设以等号形式满足。式~\eqref{eq:part-II-bin-ceiling} 对当前第 II 部分的分箱给出 \(\delta\le\kappa\le\alpha\)，包括可能的端点 \(\delta=\alpha\)。
+
+固定一个动态分箱和振幅分箱，并固定原变量中的外部 Mellin 参数。用 \(z_{\rm phys}\) 表示固定的第三个 Mellin 参数，因此原变量的槽位为 \(Q_i(u;z_{\rm phys})\)。现在，在相应的行求和中，所有 \(g_i\)，从而 \(q\)，均已固定。以 \(U\) 为底时，槽位 \(i\) 的长度为 \(w_i=\ell_i/d\)，总可用长度为 \(\ell/d\)。对于所需长度 \(0\le z\le\ell/d\)，将正的 \(g_i\) 按递减顺序排列，并按此顺序允许分数选取，以填满 \(z\)。所得指数收益至少为 \(qz\)：若正槽位足以填满 \(z\)，其起始部分的加权平均至少为所有槽位的平均值 \(q\)；否则，保留所有正槽位给出收益 \(q\ell/d\ge qz\)。去掉唯一可能被部分选取的槽位，损失至多为 \((\max_i w_i)\delta/2\)。因此，存在一个由完整正槽位组成、长度至多为 \(z\) 的固定子集合，满足
+\[
+ \left|\prod_{i\ \text{选定}}Q_i\right|^2
+ \ge U^{2qz-\delta\max_iw_i}.
+\]
+若需要严格的矩不等式，则先对固定的小量 \(\nu_0>0\)，将 \(z\) 换成 \(z-\nu_0\)；或者在 \(z\le\nu_0\) 时不选取任何槽位。除所述的零容量邻域外，这对上式造成的损失至多为 \(2q\nu_0+\delta\max_iw_i\)；在零容量邻域内，将使用不加权矩。这两种损失都可以小于任意指定的正幂次损失。
+
+选定因子的系数类恰好满足矩估计的要求。必要时，将两个见证因子连同其型函数都取共轭，并将其行特征标写成 \(\psi(n)=\nu(n)\overline{\chi_n(u)}\)、\(\nu\in\Theta\)。相对于该行，原变量中的素数系数为
+\[
+ \overline{\nu(p)}1_{p\in1_T}
+ =\frac1{|T|}\sum_{\theta\in\widehat T}
+       (\overline{\nu}\theta)(p).
+\]
+它是 \(\Theta\) 中元素的一个固定有限线性组合；在固定的行求和中，它与变动行无关。不要求 \(\eta(p)=1\)。因子 \((q_p/P_i)^{z_{\rm phys}-1}\) 属于其光滑型函数的一部分。施加掩码之前，底层素数支撑仍互不相交。带标记矩允许这种共同的负行取向。为应用行特征标具有正取向的引理~\ref{lem:plain}，将两个普通见证因子及所有选定素数因子的整个乘积取共轭。其绝对值平方不变，共同行特征标成为 \(\overline{\psi(n)}=\overline{\nu(n)}\chi_n(u)\)。两个见证型函数及每个选定槽位的型函数均取共轭，而每个选定槽位的系数成为 \(\nu(p)1_{p\in1_T}\)，仍是 \(\Theta\) 中元素的一个固定有限线性组合。取共轭保留所有零延拓和底层素数支撑。由于 \(\Theta\) 是一个群，它也保持诱导特征标是否属于 \(\Theta\) 这一性质。见证量的高度与原变量中的高度不必相等。固定原变量参数及所选指标后，将引理~\ref{lem:smooth-calculus} 用于逐行选取的见证参数。对这些参数求导，只会插入型函数的对数权。代价为 \(1+T_1\) 的一个固定次幂，并且对变动行与外部标签一致。每个保留的大行都由 \(\Theta\) 之外的特征标诱导，因为它在 \(S\) 之外的某个素理想处分歧。因此，引理~\ref{lem:plain} 的 \(z>0\) 族条件成立。
+
+对于一个实际普通多项式长度 \(m\le1/2\)，在有效行宽为一时，引理~\ref{lem:plain} 给出的最大零损失容量为
+\begin{equation}
+ z_P(m)=\frac{1-2m}{6\kappa}
+       =\frac{1-2m}{9/2+12\Delta}.
+ \label{eq:plain-zero-loss-capacity}
+\end{equation}
+事实上，该矩估计应用于普通见证量的两个副本，因此其条件是 \(2m+6\kappa z\le1\)。对于长度为 \(r<1\) 的逆函数见证量，置 \(z_M(r)=(1-r)/2\)。我们仅在引理~\ref{lem:marked} 的第二个严格不等式也具有固定余量时，才使用这一容量。
+
+\begin{proposition}[由见证量得到的行计数]\label{prop:detector-counts}
+令 \(\mathcal B\) 为保留下来的六次幂自由原变量行 \(q_u\asymp U=Z^d\) 的一个固定动态分箱和振幅分箱，其中 \(a>51/100\)、\(0<\delta=2a-1\le\alpha\)，且平均振幅为 \(q\in[0,\delta/2]\)。置 \(x=q/\delta\)，于是 \(0\le x\le1/2\)，并定义
+\[
+ D_x=3-\frac{17x}{9},\qquad
+ P_x=\left(2-\frac{8x}{9}\right)(1-x).
+\]
+假设总可用素数长度超过 \(7/37\) 一个固定正量。对于每个 \(t\in[1,3/2]\) 及每个 \(\epsilon>0\)，可以只根据 \(\epsilon,\Delta\) 和有界实参数范围，选取容量缩减量与槽位网格，使得
+\[
+ \#\mathcal B\ll_{\mathcal A,\epsilon}
+ U^{\max\{R_{\rm short}(t),L(t)\}+\Delta/4+\epsilon}
+ (1+T_1)^{A_{\mathcal A}},
+\]
+其中 \(A_{\mathcal A}<\infty\) 对变动行一致，并且
+\[
+ R_{\rm short}(t)=1-\delta+\frac{\delta P_x}{D_x}(3/2-t),
+ \qquad
+ L(t)=1-\delta+(\alpha-\delta)(t-1).
+\]
+该估计适用于命题~\ref{prop:detector-witness} 的逐行见证量，并带有其中的高度条件。若不选取任何素数槽位，则取 \(t=1\)，改为得到
+\[
+ \#\mathcal B\ll_{\mathcal A,\epsilon}
+ U^{1-2\delta/3+\epsilon}(1+T_1)^{A_{\mathcal A}},
+\]
+且不需要素数供给假设。逆函数容量为零时，使用引理~\ref{lem:inverse-amplification}；普通多项式容量为零时，使用引理~\ref{lem:plain} 的零槽位情形。
+\end{proposition}
+
+\begin{proof}
+按见证呈示及二进尺度对进行细分。可选情形的数目为 \(O_{\mathcal A}((\log U)^2)\)；余下逐行变化的光滑参数用前面的 Sobolev 论证处理。在一个细分中工作，仍将其记为 \(\mathcal B\)，并令 \(r,m\) 为命题~\ref{prop:detector-witness} 给出的实际长度。只要所选槽位满足相应的矩假设，且所需总容量为 \(z\)，则在减小预备损失之后，所选槽位的乘积大值下界与各个见证量的大值下界蕴含
+\[
+ \begin{array}{ll}
+ \#\mathcal B
+ \ll U^{1-\delta r-2qz+\epsilon}(1+T_1)^{A_{\mathcal A}},
+ &\text{由引理~\ref{lem:marked}},\\[2mm]
+ \#\mathcal B
+ \ll U^{1-2\delta m-2qz+\epsilon}(1+T_1)^{A_{\mathcal A}},
+ &\text{由引理~\ref{lem:plain}}.
+ \end{array}
+\]
+第二行使用 \(S_m\) 的两个副本，因此分母是 \(|S_m|^4\)，而不是 \(|S_m|^2\)。有效宽度为一，因为扭转 \(\nu\) 在行求和中固定，且没有变动的导子根理想。每个公式均包含任意小的容量、取整、矩估计及见证量损失。
+
+\paragraph{不选择素数的逆函数见证量。}
+每当没有选取逆函数槽位时，改用引理~\ref{lem:inverse-amplification} 的六次幂放大。它适用于这些原变量中的行，因为其理想赋值至多为五，且原来的零延拓没有改变。经过当前的细分后，\(U,t,D,D_*\) 是共同的，而逆函数基础型函数为
+\[
+ W_{\rm base}(y)=W_1(y)V_{\le}(Dy/D_*).
+\]
+其固定对数半范数一致有界：第二个因子的导数，支撑在其尺度化自变量落于固定紧区间的区域内。其余逐行变化的参数为固定紧区间中的 \(\sigma\)，以及绝对值至多为 \((3I+1)T_1\) 的纯扭转 \(-(\gamma-\nu)\)。因此，引理~\ref{lem:inverse-amplification} 的逐行断言适用于这一高度范围。将其中的因子 \((1+(3I+1)T_1)^A\) 换成 \((3I+2)^A(1+T_1)^A\)，只改变一个固定常数。
+
+为明确起见，即使 \(r\) 随 \(U\) 趋近于一，上述应用仍然一致成立。若 \(0\le r\le R_0\)，则带有预备损失 \(\epsilon_0\) 的公式~\eqref{eq:amplified-note} 的指数为
+\[
+ \max\left\{1,\frac{1+5(1+c)r}{6}\right\}
+       +(1+r)\epsilon_0
+ \le e(r)+\frac{5cR_0}{6}+(1+R_0)\epsilon_0,
+ \qquad e(r)=\max\left\{1,\frac{1+5r}{6}\right\}.
+\]
+对于所要求的损失 \(\epsilon_m>0\)，例如取 \(c=3\epsilon_m/(10\max\{R_0,1\})\) 和 \(\epsilon_0=\epsilon_m/(4(1+R_0))\)。这些参数在 \(U\) 之前固定，两个附加项之和至多为 \(\epsilon_m/2\)。因此，除以逆函数见证量的大值下界可得
+\begin{equation}\label{eq:no-slot-inverse-count}
+ \begin{aligned}
+ \#\mathcal B&\ll
+ U^{e(r)-\delta r+\epsilon}(1+T_1)^{A_{\mathcal A}},\\
+ e(r)-\delta r&=
+ \begin{cases}
+  1-\delta r,&0\le r\le1,\\
+  1-\alpha+(\alpha-\delta)r,&r\ge1.
+ \end{cases}
+ \end{aligned}
+\end{equation}
+特别地，这并非以不断缩小的间隔 \(1-r\) 应用严格的带标记矩估计。
+
+\paragraph{无需选取素数的情形。}
+我们先处理见证量本身已能给出所需计数、无需选取素数的情形。对于 \(r\ge1\)，公式~\eqref{eq:no-slot-inverse-count} 使用有效矩指数 \((1+5r)/6=1-\alpha+\alpha r\)。除以逆函数的大值下界后得到 \(1-\alpha+(\alpha-\delta)r\)。由于 \(\delta\le\alpha\) 且 \(r\le t+O(\epsilon)\)，除去 \(O(\epsilon)\) 的误差后，它至多为
+\begin{equation}
+ L(t)=1-\alpha+(\alpha-\delta)t
+     =1-\delta+(\alpha-\delta)(t-1)
+ \label{eq:long-count}
+\end{equation}
+这包括 \(r=1\) 的情形，此时公式~\eqref{eq:no-slot-inverse-count} 中的两个分支相等。若 \(m\ge1/2\)，则引理~\ref{lem:plain} 的零槽位情形给出计数指数 \(1-2\delta m\le1-\delta\)。由于 \(R_{\rm short}(t)\ge1-\delta\)，这也满足所述界。因此，在余下的论证中可以假定
+\[
+ r<1,\qquad m<1/2.
+\]
+于是两个容量 \(z_M(r)\) 和 \(z_P(m)\) 均为正；当其中任一容量小到无法容纳所固定的减量时，我们将在下文使用其无权估计。
+
+\paragraph{正容量的比较。}
+对于逆函数容量 \(z_M(r)\)，所得的理想指数是下文的 \(A_I(r)\)。为比较普通多项式一侧的指数，先将 \(z_P(m)\) 替换为它在 \(\Delta=0\) 时的值，即 \(2(1-2m)/9\)。由于实际的 \(m\) 至少为 \(t-r-O(\epsilon)\)，所得的理想比较指数为
+\begin{equation}
+ \begin{aligned}
+ A_I(r)&=1-\delta\{x+(1-x)r\},\\
+ S_t(r)&=1-\delta\left\{\frac{4x}{9}
+          +\left(2-\frac{8x}{9}\right)(t-r)\right\}.
+ \end{aligned}
+ \label{eq:selected-counts}
+\end{equation}
+实际的普通多项式指数 \(1-2\delta m-2q(1-2m)/(9/2+12\Delta)\) 及其基准版本都随 \(m\) 递减：它们的导数分别为
+\[
+ -2\delta+\frac{4q}{9/2+12\Delta}<0,\qquad
+ -2\delta+\frac{8q}{9}<0.
+\]
+因此，对 \(m\) 作 \(O(\epsilon)\) 大小的替换是合理的。
+
+公式~\eqref{eq:selected-counts} 中的两个仿射表达式在下述位置相交：
+\[
+ r_*(t)=
+ \frac{(2-8x/9)t-5x/9}{D_x}.
+\]
+这里 \(D_x\ge37/18>0\)。直接计算得
+\[
+ r_*(3/2)=1,\qquad
+ r_*(1)=\frac{2-13x/9}{3-17x/9}\ge\frac{23}{37},
+\]
+以及
+\[
+ t-r_*(t)=\frac{(1-x)t+5x/9}{D_x}.
+\]
+最后一个表达式随 \(t\) 递增，在 \(t=3/2\) 时等于 \(1/2\)，在 \(t=1\) 时则为 \((1-4x/9)/(3-17x/9)\ge1/3\)。因此，在所述范围内始终有
+\[
+ r_*(t)\ge\frac{23}{37},\qquad
+ \frac13\le t-r_*(t)\le\frac12,\qquad r_*(t)\le1.
+\]
+
+当 \(r\le r_*(t)\) 时使用普通多项式计数，当 \(r_*(t)\le r<1\) 时使用逆函数计数，但固定的、容量为零处的小邻域除外。在逆函数一侧，\(r\ge23/37\)。将 \(z_M(r)\) 减去 \(\nu_0\) 后，
+\[
+ 1-r-2z\ge2\nu_0>0,\qquad
+ 3-2r-8z=4(1-r-2z)+(2r-1)>0.
+\]
+第二个不等式即使不计其正的第一项，也至少有 \(9/37\) 的余量。这正是行宽度为一时引理~\ref{lem:marked} 的两个严格宽度条件。逆函数容量至多为 \((1-23/37)/2=7/37\)。在普通多项式一侧，\(m\ge1/3-O(\epsilon)\)，故其容量至多为 \(2/27+O(\epsilon)\)。当 \(d=h\) 时，可用长度为
+\[
+ \frac{\ell}{h}=\frac8{39},\qquad
+ \frac8{39}-\frac7{37}=\frac{23}{1443}>0.
+\]
+因此，所假定的正供给余量以及足够细的网格允许完成刚才的每一次选取。
+
+在普通多项式一侧，用公式~\eqref{eq:plain-zero-loss-capacity} 中的实际容量替换基准容量，会使计数指数增加
+\begin{equation}
+ \begin{split}
+ 2q(1-2m)
+ \left(\frac29-\frac1{9/2+12\Delta}\right)
+ &=\frac{24q(1-2m)\Delta}{(9/2)(9/2+12\Delta)}\\
+ &\le\frac{\Delta}{4}+O(\epsilon).
+ \end{split}
+ \label{eq:capacity-comparison}
+\end{equation}
+这个不等式使用了 \(m\ge1/3-O(\epsilon)\)、\(2q\le1\)，以及两个分母均至少为四这一事实。\(O(\epsilon)\) 项中的常数是一致的。
+
+加权平均
+\begin{equation}
+ \begin{aligned}
+ R_{\rm short}(t)
+ &=\frac{(2-8x/9)A_I(r)+(1-x)S_t(r)}{D_x}\\
+ &=1-\delta+\frac{\delta P_x}{D_x}(3/2-t)
+ \end{aligned}
+ \label{eq:short-crossing-count}
+\end{equation}
+与 \(r\) 无关：\(r\) 的系数相消，且权重之和为 \(D_x\)。它是在 \(r_*(t)\) 处的共同取值。由于 \(S_t\) 随 \(r\) 递增，而 \(A_I\) 递减，所选的短区间计数至多为 \(R_{\rm short}(t)+\Delta/4+O(\epsilon)\)。
+
+\paragraph{小容量及结论。}
+若 \(r<1\) 但 \(z_M(r)\le\nu_0\)，则利用 \(e(r)=1\)，同一个零槽位估计给出
+\[
+ 1-\delta r\le1-\delta+2\delta\nu_0.
+\]
+若 \(z_P(m)\le\nu_0\)，则 \(1-2m\le6\kappa\nu_0\le6\nu_0\)，其计数至多为 \(1-\delta+6\delta\nu_0\)。由于 \(R_{\rm short}(t)\ge1-\delta\)，在预先规定的 \(\epsilon\) 范围内选取 \(\nu_0\)，即可保持短区间界。最后，\(r=1/2-O(\epsilon)\) 与 \(t\ge1\) 强制给出 \(m\ge1/2-O(\epsilon)\)，所以仍可应用同一个无权普通多项式估计。这里从不要求负容量。结合无需选取素数的那些情形，再将有限多个细分相加，便证明了所述的选取后计数。
+
+最后，不使用任何素数槽位，并取 \(t=1\)。对于逆函数一侧，使用公式~\eqref{eq:no-slot-inverse-count}，其中对每个 \(r\le1\) 都有 \(e(r)=1\)；对于普通多项式一侧，使用引理~\ref{lem:plain} 的零槽位情形。令选取增益为零，即在两个比较式中令 \(x=0\)，同样的短区间计算给出 \(R_{\rm short}(1)=1-2\delta/3\)；长区间界为 \(L(1)=1-\delta\)。这两个输入均不需要素数供给假设，从而证明最后一项断言。
+\end{proof}
+
+\begin{remark}[超出第二部分分箱上限时的未选取逆函数见证量]
+公式~\eqref{eq:no-slot-inverse-count} 的推导仅使用命题~\ref{prop:detector-witness} 中逆函数的大值下界与引理~\ref{lem:inverse-amplification}。因此，对于满足这些假设的共同检测器的任一实例，都可以重复这一推导，而不依赖当前第二部分的分箱上限。于是，对每个固定的 \(t\in[1,3/2]\)，只要
+\[
+ a>51/100,\qquad 1/50<\delta=2a-1\le1,
+\]
+且 \(r\) 位于预先规定的有界非负范围内，公式~\eqref{eq:no-slot-inverse-count} 中的界便在下述每一个固定的呈示／二进尺度细分上成立：它属于所保留行的一个固定动态分箱，而且这些行具有该命题给出的实际见证量。此处使用共同的逆函数型函数 \(W_{\rm base}\)、逐行参数界，以及前面证明中所用的见证量损失和高度假设，但既不要求 \(\delta\le\alpha\)，也不要求素数供给假设。这个结论并不涵盖下限分箱 \(a=51/100\) 中的所有行，因为这些行未必有实际见证量。
+\end{remark}
+
+命题~\ref{prop:detector-counts} 中的公式描述了下文唯一需要的行指数。这里将基数因子 \((1+T_1)^{A_{\mathcal A}}\) 显式保留。我们验证引理~\ref{lem:late-height-closure} 所要求的、额外依赖于目标的高度上限。令 \(\epsilon_{\rm ht}>0\) 为此前随实数损失参数一同选定的有限多个检测器高度容许量中的最小值。对给定目标，在内部型函数的阶数固定后，取 \(A_{{\rm ht},\eta}\ge0\) 支配它们有限多个高度阶数。设
+\[
+ \tau_{0,\eta}:=
+ \frac{d_{\min}\epsilon_{\rm ht}}{20(A_{{\rm ht},\eta}+1)}>0.
+\]
+当 \(0<\tau\le\tau_{0,\eta}\)、\(T_1=Z^\tau\) 且 \(Z\) 足够大时，由不等式 \(U\ge Z^{d_{\min}}\) 可得
+\[
+ (1+T_1)^{A_{{\rm ht},\eta}}
+ \le 2^{A_{{\rm ht},\eta}}Z^{d_{\min}\epsilon_{\rm ht}/20}
+ \le U^{\epsilon_{\rm ht}/10}.
+\]
+因此，这个上限保证此前所有检测器高度假设成立。它在外部尾项阶数及 \(Z\) 之前固定；提高该阶数只会改变外部测试函数的半范数，而不会改变这些内部高度阶数。随后，引理~\ref{lem:late-height-closure} 在不改变正的实数余量或槽位网格的情况下，完成最终的高度选取。

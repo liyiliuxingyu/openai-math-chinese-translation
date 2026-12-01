@@ -1,0 +1,170 @@
+% Modified: Chinese translation and typesetting, 2026-11-15.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{素数供给集与定量目标}\label{q:setup}
+
+固定整数 \(h,l\ge1\) 和 \(b\in\Z\)。
+在整个第一部分中，除非声明为绝对常数，否则各估计中的常数都可以依赖于这些固定数据。
+我们将证明以下中间命题。
+
+\begin{proposition}[每个等差数列中的定量相关]
+\label{q:progression}
+存在同一个绝对常数 \(c>0\)，使得对于每组固定的 \(h,l\ge1\) 和 \(b\in\Z\)，都有
+\[
+ F(X):=\frac1X\sum_{1\le n\le X}
+   \1_{n\equiv b\pmod l}\lambda(n)\lambda(n+h)
+ \ll_{h,l}(\log X)^{-c}\qquad(X\ge3).
+\]
+该估计对每个实数 \(X\) 都成立，不对 \(\gcd(b,l)\) 施加任何条件。
+\end{proposition}
+
+因为总共只有 \(l\) 个剩余类，所以可以将隐含常数选为不依赖于代表元 \(b\) 的常数。
+只需考虑超过某个依赖于固定数据的阈值的情形：有界的 \(X\) 可吸收到该常数中。
+我们的首要任务是在短乘法区间中找到大量除数，同时保留其总倒数权重的一个固定正比例。
+这一构造将用于中心化的素数与用于提供这些除数的素数分开。
+
+证明使用两个绝对常数。首先将 \(A\ge1000\) 选得足够大，以满足 \Cref{q:finite-law} 中的有限分布比较。
+随后，在图估计的绝对常数确定之后，再选择 \(W\ge10\)。
+令
+\begin{equation}\label{q:parameters}
+ \begin{gathered}
+ L=(\log X)^{1/A},\qquad \delta=\frac1{200},\qquad
+ J=\left\lfloor\frac{\delta\log L}{6W}\right\rfloor,\\
+ Y_i=L^{1-\delta}e^{6Wi}\quad(0\le i\le J),\qquad
+ H_0=e^{L^{1-\delta}},\qquad
+ \eta=e^{-J},\qquad K=e^{4J}.
+ \end{gathered}
+\end{equation}
+可以假设 \(J\ge1\)。由于 \(6WJ\le\delta\log L\)，可知 \(Y_J\le L\)。
+
+\subsection{中心化素数与填充素数}
+
+对于 \(1\le i\le J\)，令
+\[
+ P_i=\{p:p\equiv1\pmod5,\quad Y_{i-1}\le\log p<Y_i,\quad
+                              p\nmid lh\}.
+\]
+令 \(P=\bigcup_iP_i\)，并令
+\[
+ Q=\{p:p\not\equiv1\pmod5,\quad p\le e^L,\quad p\nmid lh\}.
+\]
+这些集合互不相交，且 \(P\) 中的每个素数至少为 \(H_0\)。
+记
+\[
+ V_i=\sum_{p\in P_i}\frac1p,\qquad V_*=\prod_{i=1}^J V_i,\qquad
+ \mathcal D=\left\{\prod_{i=1}^J p_i:p_i\in P_i\right\}.
+\]
+由于各供给集两两不交，一个标签 \(d\in\mathcal D\) 就能确定其有序素数元组。
+
+对固定模数 \(5\) 使用素数定理 \cite[定理12.1]{Koukoulopoulos19}，再去掉整除 \(lh\) 的有限多个素数，便得到
+\begin{equation}\label{q:pnt}
+ \sum_{\substack{p\le x\\p\in\mathcal R}}\log p
+ =\alpha_{\mathcal R}x+
+ O_{h,l}\!\left(xe^{-c_1\sqrt{\log x}}\right),
+\end{equation}
+其中 \(\mathcal R\) 或者是与 \(1\pmod5\) 同余的素数集合，或者是与 \(1\pmod5\) 不同余的素数集合，
+两种情形都排除 \(lh\) 的素因子，而相应地有 \(\alpha_{\mathcal R}=1/4\) 或 \(3/4\)。
+这里 \(c_1>0\) 为绝对常数；阈值与隐含常数可以依赖于 \(h,l\)。
+在第二种选取中，可能出现的素数 \(5\) 只贡献一个有界项。
+
+在对数区间 \([Y_{i-1},Y_i)\) 上作分部求和可得
+\[
+ V_i=\frac14\log\frac{Y_i}{Y_{i-1}}+o(1)
+     =\frac32W+o(1),
+\]
+并且对 \(1\le i\le J\) 一致成立。
+事实上，所有这些区间的起点都至少为 \(L^{1-\delta}\)，因此 \eqref{q:pnt} 中端点误差与积分误差的累积一致趋于零。
+所以，当 \(X\) 充分大时，
+\begin{equation}\label{q:prime-masses}
+ W\le V_i\le2W,\qquad
+ \log d\le\sum_{i=1}^JY_i
+ \le \frac{L}{1-e^{-6W}}<2L\quad(d\in\mathcal D).
+\end{equation}
+
+令 \(\mathcal Q\) 为 \(Q\) 中素数的所有无平方因子乘积所构成的集合，包括 \(1\)，并令
+\begin{equation}\label{q:padding-weights}
+ u(q)=4^{\omega(q)},\qquad
+ S=\sum_{q\in\mathcal Q}\frac{u(q)}q
+   =\prod_{p\in Q}(1+4/p),\qquad
+ w(n)=\sum_{\substack{q\in\mathcal Q\\q\mid n}}u(q)
+   =5^{\omega_Q(n)}.
+\end{equation}
+这里 \(\omega\) 计数不同的素因子。
+对任意有限素数集 \(\mathcal R\)，记 \(\omega_{\mathcal R}(n)=\#\{p\in\mathcal R:p\mid n\}\)。
+因子 \(q\) 称为填充因子。无论这些有限素数集合的基数多么大，对它们所作的所有求和都是有限和。
+
+\subsection{短乘法区间}
+
+对于每个满足 \(j\eta\le100L\) 的整数 \(j\ge0\)，定义
+\begin{equation}\label{q:bins}
+ \mathcal S_j=
+ \{(d,q)\in\mathcal D\times\mathcal Q:
+    \omega(q)\le100\log L,\quad
+    j\eta\le\log(dq)<(j+1)\eta\},
+ \qquad T_j=Xe^{j\eta}.
+\end{equation}
+这样的区间共有 \(O(L/\eta)\) 个。将它们的总调和质量定义为
+\[
+ S_0=\sum_j\sum_{(d,q)\in\mathcal S_j}\frac{u(q)}{dq}.
+\]
+\begin{lemma}[区间中保留的质量]\label{q:bin-mass}
+当 \(X\) 充分大时，
+\[
+ \frac12SV_*\le S_0\le SV_*.
+\]
+\end{lemma}
+\begin{proof}
+在分布 \(u(q)/(qS)\) 下，\(Q\) 中的各个素数以概率 \(4/(p+4)\) 相互独立地被纳入。
+由 \eqref{q:pnt} 及分部求和可知，当 \(L\) 很大时，
+\[
+ \mathbb E_q\log q\le4L,\qquad
+ \mathbb E_q\omega(q)\le4\log L
+\]
+因此，Markov 不等式说明，排除 \(\log q>98L\) 的情形至多损失概率 \(4/98\)，
+排除 \(\omega(q)>100\log L\) 的情形至多损失概率 \(4/100\)。
+由 \eqref{q:prime-masses}，每个剩余的 \(q\) 与每个 \(d\in\mathcal D\) 都满足 \(\log(dq)\le100L\)，
+因而落在 \eqref{q:bins} 的某个区间中。它们的概率超过 \(1/2\)。
+对 \(d\) 的独立调和权重求和，其总量为 \(V_*\)，便得到下界。去掉两个限制则得到上界。
+\end{proof}
+
+\subsection{中心化除数和}
+
+这些分箱使我们能够在基本相同的截断点比较伸缩后的相关。对每个分箱定义
+\begin{equation}\label{q:centered-average}
+\begin{split}
+ C_j={}&\frac1{T_j}\sum_{1\le n\le T_j}
+ \sum_{(d,q)\in\mathcal S_j}
+ u(q)\1_{q\mid n}\1_{n\equiv bqd\pmod l}\\
+ &\hspace{13mm}\cdot
+ \prod_{p\mid d}\left(\1_{p\mid n}-\frac1p\right)
+ \lambda(n)\lambda(n+hqd).
+\end{split}
+\end{equation}
+对于固定的一对 $(d,q)$，这一展开中保留全部整除指示函数的项强制要求 $qd\mid n$。
+作代换 $n=qdm$，该项变为
+\[
+ \frac{u(q)}{qd}F\left(\frac{T_j}{qd}\right),
+ \qquad Xe^{-\eta}<\frac{T_j}{qd}\le X.
+\]
+这里 $qd$ 与 $l$ 互素，而完全积性使 $\lambda(qd)^2=1$ 得以消去。
+由于定义 $F$ 的各被加项的绝对值不超过一，有 $F(T_j/(qd))=F(X)+O(\eta+X^{-1})$。
+对权重求和并使用 $S_0\le SV_*$，便得到完全整除的贡献为
+\begin{equation}\label{q:full-divisibility}
+ S_0F(X)+O(SV_*(\eta+X^{-1})).
+\end{equation}
+\Cref{q:center} 将控制其余各项。
+随后，去掉总绝对权重很小的被加项，再用图论证估计中心化和本身。
+
+\subsection{独立剩余类空间}
+
+对于模 $p$ 的均匀剩余类，因子 $\1_{p\mid n}-1/p$ 的均值为零。
+为了在许多素数处同时利用这种抵消，我们引入辅助乘积分布：
+对每个 $p\in P\cup Q$，以该素数为模数取一个独立的均匀剩余类，再取一个独立的模 $l$ 均匀剩余类。
+即使 $l$ 不是无平方因子的，后者仍是单个坐标；当 $l=1$ 时它是确定的。
+选定的素数都与 $l$ 互素。用 $\E$ 和 $\Pbb$ 表示这一分布下的期望和概率。
+平移后的位置 $n+a$ 使用同一批坐标并将其平移 $a$，
+因此，无须共同的整数 $n$ 就能定义整除性、等差数列检验以及 $w(n+a)$。
+
+每个位置都满足 $\E w=S$。
+素数集合随 $X$ 增长，因此，在用这一模型估计删除代价和图的矩之前，必须先将它与有限整数平均作比较。
+下一节将对下文使用的剩余类检验和截断权重建立这种比较。

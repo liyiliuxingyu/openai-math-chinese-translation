@@ -1,0 +1,954 @@
+% Modified: Chinese translation and typesetting, 2026-11-14.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+% Modified: complete Chinese translation, 2026-11-14.
+% Source: openai/math, commit 4eaee87548250b2682affda7d05d947c05554bae; Apache-2.0.
+\section{补全后的三次反射与无标记行能量}
+\label{sec:completed-reflection}
+
+本节首先变换一个补全后的 Gauss 系数和，同时保留其特征标中的每一处零延拓。随后将这一恒等式与二次大筛结合，估计任意非零元素行上的均方。当行长度与补全长度相等时，所得界为平衡论证所需的 $Z^{1+\epsilon}$。
+
+theta 函数及其在三个固定尖点处的 Fourier 系数，是来自 Dunn 与 Radziwi{\l}{\l}~\cite[第~5 节及附录~A]{DR} 的无条件输入。最初的系数与尖点计算见 Patterson~\cite[定理~8.1 及第~7--8 节]{Patterson}；这里正式采用的输入仍是~\cite{DR} 中的公式。下文的有限变换推导出带掩码的公式，包括其局部因子与相位。后面的均方论证只在固定有限尖点分区后才使用这一相位。
+
+\subsection{补全后的反射}
+
+记
+\[
+ \check e(z)=\exp\bigl(2\pi i(z+\bar z)\bigr),
+ \qquad e(z)=\check e(z/\lambda)\qquad(z\in\mathbb C).
+\]
+在 $F$ 上，$\check e$ 中的指数为 $2\pi i\operatorname{Tr}_{F/\mathbb Q}z$。
+对于任意整数指数，剩余特征标的幂在非单位处均约定为零。特别地，$\chi_p(x)^0=1_{p\nmid x}$。
+
+\begin{proposition}[补全后的三次反射]
+\label{prop:completed-reflection}
+固定一个有限族 $\mathcal X$，由导子支撑于 $S$ 的有限射线特征标组成。选取一个固定的整模数 $\mathfrak E$，使其素支撑恰为 $S$，且被该族中每个导子整除。在主元素上，将 $\mathcal X$ 的每个成员在非 $\mathfrak E$ 单位处延拓为零。选取一个统一的 $L\in\mathcal O\setminus\{0\}$，其素支撑为 $S$，满足 $(18)\mid(L)$ 与 $\mathfrak E\mid(L)$，并充分大，使得对每个 $\Psi_0\in\mathcal X$，$\mathcal O$ 上的函数
+\[
+ \phi(x)=
+ \begin{cases}
+ \chi_x(\lambda)^2\Psi_0(x),&x\equiv1\pmod3,\ (x,\mathfrak E)=1,\\
+ 0,&\text{否则},
+ \end{cases}
+ \qquad
+ \widehat\phi(h)=q_L^{-1}\sum_{x\bmod L}\phi(x)e(-hx/L)
+\]
+是 $L$ 周期的。在零分支中，不对任何一个特征标求值。由三次补充律及射线周期性，这样的 $L$ 存在，下文将予以核查。在选择任何变动素数之前，先为整个族固定 $\mathfrak E$ 与 $L$。固定一个成员 $\Psi_0\in\mathcal X$，并令 $\mathfrak L=(L)$。设 $\mathcal P$ 为不整除 $L$ 的两两不同主素元所成的任意有限集，对每个 $p\in\mathcal P$ 选取 $j_p\in\{0,1,\ldots,5\}$，并在主元素上令
+\[
+ \Psi(n)=\Psi_0(n)\prod_{p\in\mathcal P}\chi_p(n)^{j_p}.
+\]
+在以下乘积中，不要求两个变量互素：
+\[
+ \begin{split}
+ D(s,\Psi)&=\sum_{\substack{n\equiv1\ (3)\\(n,\mathfrak E)=1}}^{\rm sf}
+       \gamma_2(n)\bar\alpha(n)\Psi(n)q_n^{-s},\\
+ L_0(s,\Psi)&=\sum_{\substack{b\equiv1\ (3)\\(b,\mathfrak E)=1}}
+       \bar\alpha(b)^3\Psi(b)^3q_b^{-3s+1/2},
+       \qquad T(s,\Psi)=L_0(s,\Psi)D(s,\Psi).
+ \end{split}
+\]
+这两个级数及其乘积在 $\Re s>1$ 时均绝对收敛。
+
+设 $X>0$。假设 $V\in C^\infty(0,\infty)$，且对每个 $C>0$ 及每个整数 $j\ge0$，$(x\partial_x)^jV(x)$ 在 $x\to0$ 时为 $O_{C,j}(x^C)$，在 $x\to\infty$ 时为 $O_{C,j}(x^{-C})$。定义
+\[
+ \widehat V(t)=\int_0^\infty V(x)x^t\,\frac{dx}{x}.
+\]
+所要变换的平滑表达式是补全后的和
+\[
+ \begin{split}
+ &\frac1{2\pi i}\int_{(a)}\widehat V(s-1/2)X^{s-1/2}T(s,\Psi)\,ds\\
+ &\quad=\sum_{\substack{n\ {\rm sf},\ b\\n,b\equiv1\ (3)\\(nb,\mathfrak E)=1}}
+ \frac{\gamma_2(n)\overline{\alpha(nb^3)}\Psi(nb^3)}
+      {\sqrt{q_n}\,q_b}
+ V\!\left(\frac{q_nq_b^3}{X}\right),\qquad a>1.
+ \end{split}
+\]
+这一等式由绝对收敛及 Mellin 反演得到。特征标作用于整个指标 $nb^3$，并保留其零值；$n$ 与 $b$ 可以具有公共素因子。
+
+反射后的检验函数定义为
+\[
+ K=\frac{(2\pi)^4}{27},\qquad
+ R(t)=\prod_{\pm}\frac{\Gamma(1+t\pm1/6)}{\Gamma(1-t\pm1/6)},
+\]
+\[
+ V^\sharp(x)=\frac1{2\pi i}\int_{(\sigma)}
+       \widehat V(-t)R(t)(Kx)^{-t}\,dt\qquad(\sigma\ge0).
+\]
+定义 $V^\sharp$ 的积分绝对收敛，且与 $\sigma\ge0$ 的选取无关。
+
+乘积 $T$ 可延拓为整函数。在每个固定竖直带中，它具有多项式增长，其中常数允许依赖于 $L,\Psi_0,\mathcal P,(j_p)$ 以及该竖直带。在证明中由 theta 展开构造出一个固定的三元组，由从 $\lambda^{-4}\mathcal O\setminus\{0\}$ 到 $\mathbb C$ 的尖点系数函数组成。对于算术数据、尺度及检验型函数的所有选择，均使用同一三元组。对上面每个固定的算术选择，都存在一个如 (1) 编号的有限项族，它与 $X$、$V$ 以及积分路径参数 $a>1$ 无关。每项中的 $d$ 从该三元组中选取，而 $\vartheta$ 是 $\mathcal O$ 模一个仅依赖于 $L$ 的固定模数的加法特征标；它们逐分区的依赖关系恰如 (3) 所述，其余数据具有性质 (1)--(3)。对于这些项及每个 $a>1$，有恒等式
+\begin{equation}\label{eq:reflection}
+ \begin{aligned}
+ &\frac1{2\pi i}\int_{(a)}\widehat V(s-1/2)X^{s-1/2}T(s,\Psi)\,ds\\
+ &\quad=\sum_{\text{各项}}\zeta
+ \sum_{0\ne\mu\in\lambda^{-4}\mathcal O}
+ \frac{d(\mu)\alpha(\mu)\vartheta(\lambda^4\mu)}{\sqrt{q_\mu}}
+ \prod_{p\ \text{活跃}}B_p(\lambda^4\mu)
+ V^\sharp\!\left(\frac{q_\mu X}{q_c^2}\right).
+ \end{aligned}
+\end{equation}
+每个内和均绝对收敛。各项具有以下精确性质。
+
+\begin{enumerate}
+\item 一项由 $h_0\bmod L$ 及一个活跃素数子集确定。凡 $j_p\ne0$ 的 $p$ 均为活跃素数，而 $j_p=0$ 的素数可以活跃，也可以不活跃。记 $r=\prod_{p\ \text{活跃}}p$。则 $c=c_Fr$，其中 $c_F$ 是 $\lambda^2h_0/L$ 的既约分母，并带一个规范化单位。因此，$c_F$ 取遍一个固定有限集，其素因子均整除 $L$。项数为 $O_{\mathfrak L}(2^{|\mathcal P|})$；若将下一式中的每个 Ramanujan 因子拆成两个加项，则项数为 $O_{\mathfrak L}(4^{|\mathcal P|})$。
+
+\item 局部列因子为
+\[
+ B_p(x)=\begin{cases}
+ \chi_p(x)^{-j_p-2},&j_p\ne0,4,\\
+ q_p^{-1/2}(-1+q_p1_{p\mid x}),&j_p=4,\\
+ q_p^{-1/2}\chi_p(x)^{-2},&j_p=0\text{ 且 }p\text{ 活跃}.
+ \end{cases}
+\]
+函数 $d$ 是三个固定尖点系数函数之一。用 $u$ 表示一个 Eisenstein 单位，则它们的支撑与大小满足
+\begin{equation}
+ \operatorname{supp}d\subset
+ \{u\lambda^k n b^3:k\ge-4,\ n,b\equiv1\pmod3,\ n\ {\rm sf}\},
+ \qquad |d(\mu)|\le27\,3^{k/6}|b|.
+ \label{old-eq:4.3}
+\end{equation}
+该界针对支撑中指标的上述表示。它允许 $n$ 与 $b$ 有公共素因子，且除式中对 $\lambda$ 的限制外，不在 $L$ 的素因子处作任何排除。特征标 $\vartheta$ 是 $\mathcal O$ 模一个仅依赖于 $L$ 的固定模数所得商上的加法特征标。
+
+\item 标量 $\zeta$ 与 $\mu$ 无关，并满足 $|\zeta|\le1/81$。其对变动素数的依赖可以精确给出。对 $m\not\equiv0\pmod6$，令
+\[
+ \tau_{p,m}^{\pm}=q_p^{-1/2}\sum_{y\bmod p}\chi_p(y)^m e(\pm y/p),
+ \qquad |\tau_{p,m}^{\pm}|=1.
+\]
+对每个活跃的 $p$，定义模 $p$ 的单位
+\[
+ \sigma_p=\lambda^2c/p,\qquad
+ \epsilon_p=-\big((\lambda^3c/p)\sigma_p\big)^{-1},
+\]
+并令
+\[
+ \omega_{p,j}=\begin{cases}
+ \tau_{p,j}^{-}\tau_{p,j+2}^{+}\chi_p(\epsilon_p)^{-j-2},&j\ne0,4,\\
+ \tau_{p,4}^{-},&j=4,\\
+ -\tau_{p,2}^{+}\chi_p(\epsilon_p)^{-2},&j=0.
+ \end{cases}
+\]
+$\tau$ 的下标按模六理解。令 $M=\lambda^{12}L^4$，则存在一个绝对值为一、仅依赖于 $h_0$ 与 $r$ 模 $M^2$ 的类的数 $\kappa_F$，使得
+\begin{equation}\label{eq:reflection-row-phase}
+ \zeta=-\frac i{81}\bar\alpha(c)^2\widehat\phi(h_0)\bar\kappa_F
+ \prod_{p\ \text{非活跃}}(1-q_p^{-1})
+ \prod_{p\ \text{活跃}}\chi_p(\sigma_p)^{-2}\omega_{p,j_p}.
+\end{equation}
+在 $h_0$ 与 $r\bmod M^2$ 的每个有限分类中，$d$ 与 $\vartheta$ 均固定。因此，它们是该分区内的共同列因子。除所显示的尺度 $q_c^2$ 外，$B_p$ 之外所有其余的变动素数依赖都包含在标量 $\zeta$ 中，而后者可以依赖于整个活跃集。
+
+对于具有相同 $L$ 与 $\Psi_0$ 的所有局部素数集，分支约定是同时作出的。特别地，若向局部集中加入一个指数为零的良素数 $p$，并宣布其不活跃，则所得分支与不含 $p$ 的分支具有相同的 $c_F,c,d,\vartheta,\kappa_F$，在每个其他活跃素数处的数据也相同，且核相同。
+其标量乘以 $1-q_p^{-1}$。这一相容性包含每个 $h_0$，而不仅是模 $L$ 的单位类。
+\end{enumerate}
+
+\emph{变换后检验函数的界。}
+对 $A\ge0$ 及整数 $B\ge0$，令
+\[
+ \mathfrak M_{A,B}(V)=
+ \sup_{-A\le\eta\le1/4}\int_{\mathbb R}
+       (1+|u|)^B|\widehat V(\eta+iu)|\,du.
+\]
+对每个整数 $j\ge0$，有
+\begin{equation}\label{eq:reflection-kernel}
+ |(x\partial_x)^jV^\sharp(x)|
+ \ll_{A,j}\min\{x^{1/4},(1+x)^{-A}\}
+       \mathfrak M_{A,\lceil4A\rceil+j+2}(V).
+\end{equation}
+若固定 $\chi\in C_c^\infty(0,\infty)$，$Y>0$，且 $J\ge0$ 为整数，则
+\begin{equation}\label{eq:reflection-annular-fourier}
+ \int_{\mathbb R}(1+|u|)^J
+ \left|\int_0^\infty\chi(y)V^\sharp(Yy)y^{-iu}\frac{dy}{y}\right|du
+ \ll_{A,J,\chi}\min\{Y^{1/4},(1+Y)^{-A}\}
+       \mathfrak M_{A,\lceil4A\rceil+J+4}(V).
+\end{equation}
+这些都是有限的光滑半范数。更精确地，
+\begin{equation}\label{eq:reflection-test-seminorm}
+ \mathfrak M_{A,B}(V)\ll_{A,B}
+ \int_0^\infty(1+x^{-A}+x^{1/4})
+       \bigl(|V(x)|+|(x\partial_x)^{B+2}V(x)|\bigr)\frac{dx}{x}.
+\end{equation}
+将 $V(x)$ 换为 $x^{iu_0}V(x)$，至多使 $\mathfrak M_{A,B}$ 乘以 $(1+|u_0|)^B$。
+\end{proposition}
+
+\begin{proof}
+我们先用有限多个平移后的 theta 值表示特征标掩码。然后变换它们的有理尖点，并计算所得的自守乘子与局部 Fourier 因子；最后的 Mellin 比较给出反射恒等式及其变换后检验函数的界。
+
+\emph{固定的 theta 输入。}
+设 $\Gamma=\mathrm{SL}_2(\mathcal O)$，
+$\Gamma_1(3)=\{g\in\Gamma:g\equiv I\pmod3\}$，以及
+$\Gamma_2=\langle\mathrm{SL}_2(\mathbb Z),\Gamma_1(3)\rangle$。
+文献~\cite[公式 (5.4)、(5.7)、(5.9) 及 (5.12)--(5.17)]{DR}
+中的无条件公式给出 $\mathbb H^3=\mathbb C\times\mathbb R_{>0}$ 上的一个光滑三次 theta 函数 $\theta$，满足
+\[
+ \theta(gw)=\kappa(g)\theta(w)\quad(g\in\Gamma_2),\qquad
+ \kappa\!\begin{pmatrix}a&b\\c&\delta'\end{pmatrix}
+   =\left(\frac ca\right)_3\quad
+   \left(\begin{pmatrix}a&b\\c&\delta'\end{pmatrix}\in\Gamma_1(3),\ c\ne0\right).
+\]
+这里，$\kappa$ 在 $\mathrm{SL}_2(\mathbb Z)$ 上为一，在 $\Gamma_1(3)$ 中左下元素为零的元素上也为一。下标 $3$ 表示通常的三次剩余符号；对良素数 $p\notin S$，有 $(x/p)_3=\chi_p(x)^2$。这些自守性与系数公式不以任何 $L$ 函数零点假设为前提。
+
+令
+\[
+ \mathsf L(t)=\begin{pmatrix}1&0\\t&1\end{pmatrix},\qquad
+ (t_0,t_1,t_2)=(0,\omega^2,\omega),\qquad
+ \Theta_b(w)=\theta(\mathsf L(t_b)w).
+\]
+若 $v\in\mathbb Z+3\mathcal O$，则 $\mathsf L(v)$ 是一个 $\mathrm{SL}_2(\mathbb Z)$ 元素与 $\Gamma_1(3)$ 中一个乘子为一的下平移的乘积。上平移也满足类似断言。因此，
+\[
+ \theta(\mathsf L(\lambda)w)=\Theta_1(w),\qquad
+ \theta(\mathsf L(-\lambda)w)=\Theta_2(w),
+\]
+因为 $\lambda-\omega^2=2+3\omega$ 且 $-\lambda-\omega=-1-3\omega$。若 $u_0=s+t\omega$，其中 $0\le s,t<3$，并令 $E=\bigl(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\bigr)$，则
+\[
+ \begin{pmatrix}u_0&-1\\1&0\end{pmatrix}=E\mathsf L(-u_0),
+ \qquad -u_0-t_t\in\mathbb Z+3\mathcal O,
+\]
+从而 $\theta\bigl(\bigl(\begin{smallmatrix}u_0&-1\\1&0\end{smallmatrix}\bigr)w\bigr)
+=\Theta_t(w)$。下文只需要这些尖点代表元。
+
+对其中任一个，由下式定义 $d_H$：
+\begin{equation}\label{eq:reflection-cusp-expansion}
+ \bar\theta(H(z,v))=C_H(v)+
+ \sum_{\mu\ne0}d_H(\mu)vK_{1/3}(4\pi|\mu|v)\check e(\mu z).
+\end{equation}
+这里 $C_H(v)$ 与 $z$ 无关。三个函数 $\Theta_0,\Theta_1,\Theta_2$ 分别是~\cite{DR} 中的 $F_1,F_{19},F_{10}$。该文附录~A 的第 $1,19,10$ 行将其系数用该文公式 (5.7)、(5.13)、(5.14) 中的 $\tau,\tau_1,\tau_2$ 表示。按其记号，共轭展开使用 $\overline{d_j(-\mu)}$，如其公式 (5.16) 所示。这些公式给出公式~\eqref{old-eq:4.3} 中的支撑包含关系。为完整起见，$\tau$ 在 $\mu=u\lambda^k n b^3$ 处的两个可能的绝对值为
+\[
+ 3^{k/6+8/3}|b|\quad\hbox{与}\quad3^{k/6+3}|b|,
+\]
+而 $\tau_1,\tau_2$ 的绝对值为 $9|b|$，且 $k=-4$。这里的 Gauss 和仅使用三次符号，在 $S$ 中的素数处也如此。为明确其定义域，对每个主的平方自由元素 $n$，按照~\cite[公式 (1.7)]{DR} 定义
+\begin{equation}\label{eq:reflection-cubic-source-gauss}
+ \widetilde g_3(n)=q_n^{-1/2}\sum_{v\bmod n}
+       \left(\frac vn\right)_3\check e(v/n),
+ \qquad \widetilde g_3(1)=1.
+\end{equation}
+通常的三次符号在 $\lambda$ 以外的每个素数处都有定义，并在非单位处延拓为零，对分母按乘法延拓。每个主元素 $n$ 均与 $\lambda$ 互素。在 $n$ 的每个素因子处，三次特征标非平凡；又因 $\lambda$ 在该处为单位，$\check e(v/n)=e(\lambda v/n)$ 是本原的。因此，由有限域 Gauss 恒等式及中国剩余定理，对每个这样的平方自由元素 $n$，均有 $|\widetilde g_3(n)|=1$。这包括范数为 $4$ 的主素元 $-2$；这里不使用以该元素为分母的六次特征标。此外，只要 $(t,n)=1$，变量替换 $y=tv$ 就给出
+\[
+ q_n^{-1/2}\sum_{v\bmod n}\left(\frac vn\right)_3\check e(tv/n)
+       =\left(\frac tn\right)_3^{-1}\widetilde g_3(n).
+\]
+这涵盖了其他源系数族中的扭转 $t=\lambda^2,\omega\lambda^2,\omega^2\lambda^2$。因此，三个尖点族中出现的未经规范化的 Gauss 和，其绝对值均为 $|n|$。由此，上述每个系数的绝对值都至多为 $27\,3^{k/6}|b|$，包括 $k=-4$ 的情形。这些公式只要求 $n$ 平方自由、$n,b$ 为主元素，并不要求 $(n,b)=1$。$nb^3$ 的素赋值还表明，一旦存在这样的 $n,b$ 表示，它就是唯一的。特别地，即使变量具有公共素因子，或含有在原和中排除的素因子，同一个界仍然成立。
+
+在无穷尖点处，条件 $x=\lambda^3\mu\equiv1\pmod3$ 恰好选出 $\mu=\lambda^{-3}nb^3$，其中 $n,b$ 为主元素，$n$ 平方自由。无穷尖点支撑满足 $\lambda^3\mu\in\mathcal O$；文献~\cite{DR} 的公式 (5.7) 中每个其他分歧指数都使 $x$ 被 $\lambda$ 整除，而余下那一对中的负号给出 $x\equiv-1\pmod3$。在选出的指标处，$\bar\theta$ 的系数为
+\begin{equation}\label{eq:reflection-infinity-coefficient}
+ d_I(\lambda^{-3}nb^3)=3^{5/2}|b|\widetilde g_3(n).
+\end{equation}
+这就是不带掩码的源公式，对每个主的平方自由元素 $n$ 及每个主元素 $b$ 均成立，不要求二者互素。只有在 $(n,S)=1$ 时，它才可用整体六次记号表示：在 $\gamma_2(n)$ 中代入 $y=\lambda v$，得到
+\begin{equation}\label{eq:reflection-cubic-sextic-conversion}
+ \widetilde g_3(n)=\left(\frac\lambda n\right)_3^{-1}\gamma_2(n)
+       =\chi_n(\lambda)^{-2}\gamma_2(n)\qquad((n,S)=1).
+\end{equation}
+文献~\cite[公式 (1.5)]{DR} 中的三次补充律使 $(\lambda/x)_3$ 在所有主元素 $x$ 上具有模 $9$ 周期性。在与 $S$ 互素的主元素上，它等于 $\chi_x(\lambda)^2$。$\mathcal X$ 中的特征标，在与 $\mathfrak E$ 互素的主元素上具有模其导子的周期性，而零条件 $(x,\mathfrak E)\ne1$ 具有模 $\mathfrak E$ 的周期性。因此，素支撑为 $S$、整除性充分强的 $L$，对固定有限族的每个成员都适用。这核实了在选择变动局部素数之前作出的选择。
+
+\emph{保留零延拓的有限 Fourier 反演。}
+对 $j\in\{0,\ldots,5\}$ 定义
+\[
+ C_{p,j}(h)=q_p^{-1}\sum_{x\bmod p}\chi_p(x)^j e(-hx/p).
+\]
+$e$ 给出的特征标配对在 $\mathcal O/(p)$ 上非退化。在 Gauss 和中作变量替换，并使用非平凡乘法特征标的正交性，得到
+\begin{equation}\label{eq:reflection-local-fourier}
+ C_{p,j}(h)=\begin{cases}
+ q_p^{-1/2}\tau_{p,j}^{-}\chi_p(h)^{-j},&j\ne0,\ h\ne0,\\
+ 0,&j\ne0,\ h=0,\\
+ -q_p^{-1},&j=0,\ h\ne0,\\
+ 1-q_p^{-1},&j=0,\ h=0.
+ \end{cases}
+\end{equation}
+这里及下文中的 $h=0$ 均指 $h\equiv0\pmod p$。$\chi_p$ 的每个非平凡幂都是模素数 $p$ 的本原特征标，因此通常的有限域 Gauss 和恒等式给出 $|\tau_{p,m}^{\pm}|=1$。
+
+现在，在 $\mathcal O/(L)$ 及每个 $\mathcal O/(p)$ 上作 Fourier 反演，得到
+\[
+ \phi(x)\prod_p\chi_p(x)^{j_p}
+  =\sum_h C(h)e\!\left(x\left(h_0/L+\sum_p h_p/p\right)\right),
+ \qquad C(h)=\widehat\phi(h_0)\prod_pC_{p,j_p}(h_p).
+\]
+这里使用每个加法频率，包括非单位 $h_0$ 与为零的局部频率。我们不调用~\cite[引理~5.2 及推论~5.1]{DR} 中的扭转公式，因为其 Fourier 支撑由单位组成的假设对这些掩码未必成立。在无穷尖点系数 $x=\lambda^3\mu\in\mathcal O$ 上带有这一乘子的 theta 函数，是有限和
+\begin{equation}\label{eq:reflection-translated-theta}
+ \mathcal F(z,v)=\sum_hC(h)\bar\theta(z+z_h,v),\qquad
+ z_h=\lambda^2\left(h_0/L+\sum_p h_p/p\right).
+\end{equation}
+对于选出的无穷尖点指标 $x=nb^3$，$\phi$ 的分段定义首先舍去所有 $(nb,\mathfrak E)\ne1$ 的项。这是作用于整个补全指标的掩码：$(nb^3,\mathfrak E)=1$ 当且仅当 $n$ 与 $b$ 都是 $\mathfrak E$ 单位。只在这个剩余定义域上，我们才使用完全乘法性，包括 $\chi_b(\lambda)^6=1$，写成
+\[
+ \phi(nb^3)\prod_p\chi_p(nb^3)^{j_p}
+ =\chi_n(\lambda)^2\Psi(n)\Psi(b)^3
+ \qquad((nb,\mathfrak E)=1).
+\]
+当 $n,b$ 共有一个变动素因子时，该式仍然成立，因为相应局部幂保留其零值，$j_p=0$ 时也包括在内。对于被舍去的项，直接将补全系数定义为零，而不在该处求 $\chi_n(\lambda)$ 的值。现在，在保留的定义域上合并公式~\eqref{eq:reflection-infinity-coefficient} 与 \eqref{eq:reflection-cubic-sextic-conversion}，就将直接的 Mellin 级数识别为乘积 $T$。对偶系数函数 $d_H$ 保留公式~\eqref{old-eq:4.3} 中完整的源支撑；不对它们施加 $S$ 掩码。
+
+固定 $h_0$，并约定 $p$ 活跃当且仅当 $h_p\ne0$。公式~\eqref{eq:reflection-local-fourier} 迫使所有 $j_p\ne0$ 的素数均活跃。对每个 $h_0\bmod L$，一次性选定一个代表元及一个既约表达式 $\lambda^2h_0/L=a_F/c_F$。将分子和分母同时乘以一个单位：若 $\lambda\mid c_F$，将分子规范化为 $1\pmod3$；否则将分母规范化为 $1\pmod3$。由于每个活跃素数均为主素元，这个单位只依赖于 $h_0$。对于 $r=\prod_{p\ \text{活跃}}p$，公式~\eqref{eq:reflection-translated-theta} 随即给出
+\begin{equation}\label{eq:reflection-cusp-fraction}
+ z_h=\frac ac,\qquad c=c_Fr,\qquad
+ a=a_Fr+\lambda^2c_F\sum_{p\mid r}(r/p)h_p.
+\end{equation}
+在整除 $c_F$ 的素数处，分子同余于 $a_Fr$，是单位。在 $p\mid r$ 处，它同余于 $\lambda^2c_F(r/p)h_p$，也为单位。因此，即使 $h_0$ 模 $L$ 非单位，这个分式仍为既约。允许空乘积 $r=1$。将任一提升换为另一提升，会使 $z_h$ 改变一个 $\lambda^2\mathcal O=3\mathcal O$ 中的元素，而它是 $\theta$ 的周期。
+
+\emph{尖点矩阵及其乘子的选择。}
+下一个构造确定每个刚得到的既约尖点分式所对应的自守乘子与反射后的加法相位。令 $M=\lambda^{12}L^4$。对每个活跃的 $p$，中国剩余定理允许将所选非零类 $h_p\bmod p$ 提升为满足 $h_p\equiv0\pmod{M^2}$ 的元素。将 $r$ 限制在一个模 $M^2$ 的类中。公式~\eqref{eq:reflection-cusp-fraction} 表明，此时 $a$ 模 $Mc_F$ 固定；事实上，其变动项均被 $M^2c_F$ 整除，且 $a_Fr$ 模 $M^2$ 固定，而前一模数被 $Mc_F$ 整除，因为 $c_F$ 至多相差单位地整除 $L$。该式还表明，若 $\lambda\mid c$，则 $a\equiv1\pmod3$；否则 $c\equiv1\pmod3$。
+
+按照以下相容局部同余选取 $\delta'$：
+\[
+ \begin{array}{ll}
+ \delta'\equiv a^{-1}\pmod{Mc_F}
+       &\text{在每个整除 }c_F\text{ 的素数处},\\
+ \delta'\equiv0\pmod M
+       &\text{在每个整除 }M\text{ 但不整除 }c_F\text{ 的素数处},\\
+ \delta'\equiv a^{-1}\pmod p& (p\mid r).
+ \end{array}
+\]
+第一行指 $Mc_F$ 中所指明的素幂部分。由于 $a/c$ 既约，所有逆元均存在。令 $b=(a\delta'-1)/c$ 及 $g=\bigl(\begin{smallmatrix}a&b\\c&\delta'\end{smallmatrix}\bigr)$。则 $g\in\Gamma$，并且将 $a\delta'-1$ 除以 $c$，得到
+\[
+ b\equiv0\pmod M\text{ 在 }c_F\text{ 的素因子处},\qquad
+ b\equiv-c^{-1}\pmod M\text{ 在 }M\text{ 的其他素因子处}.
+\]
+因此，$a,b,c,\delta'$ 在每个整除 $L$ 的素数的所需幂次处，都具有固定剩余类，与各类 $h_p$ 无关。当剩余符号计算中将出现零元素时，可以先将 $z_h$ 平移一个 $\lambda^2M^2\mathcal O$ 中的元素，然后向 $\delta'$ 加上合并后的同余模数的一个倍数。这些改变保留所有已显示的同余，并避开使某个矩阵元素为零的有限多个值。它们不改变平移后的 theta 函数。
+
+按 $v_\lambda(c)$ 区分，有三种情形。若 $3\mid c$，令 $H=I$。则 $G=g\in\Gamma_1(3)$，对主元素 $a$ 及 $r$ 的主素因子应用三次互反律，得到
+\begin{equation}\label{eq:reflection-cusp-case-zero}
+ \kappa(G)=\left(\frac{c_F}{a}\right)_3
+             \left(\frac ar\right)_3.
+\end{equation}
+若 $v_\lambda(c)=1$，取唯一满足 $u_0\equiv c\pmod3$ 的 $u_0\in\{\lambda,-\lambda\}$，并令 $H=\mathsf L(u_0)$；这就是两种可能性，因为 $\mathcal O/(\lambda)\simeq\mathbb F_3$。上述同余表明 $G=gH^{-1}\in\Gamma_1(3)$。记 $A=a-u_0b$。$A$ 与 $a$ 均为主元素，且二者互素，因为 $(a,b)=1$ 及 $(a,u_0)=1$。行列式方程给出
+\[
+ a(c-u_0\delta')=cA-u_0,
+ \qquad bc\equiv-1\pmod a.
+\]
+由 $a,A$ 的三次互反律可得
+\[
+ \begin{split}
+ \kappa(G)
+ &=\left(\frac{-u_0}{A}\right)_3
+          \left(\frac aA\right)_3^{-1}\\
+ &=\left(\frac{-u_0}{A}\right)_3
+          \left(\frac{c/u_0}{a}\right)_3
+  =\left(\frac{-u_0}{A}\right)_3
+          \left(\frac{c_F/u_0}{a}\right)_3
+          \left(\frac ar\right)_3.
+ \end{split}
+\]
+第二个等号通过将 $A$ 模 $a$ 约化，并使用 $(A/a)_3=(-u_0b/a)_3=(u_0/a)_3(c/a)_3^{-1}$ 得到；$-1$ 的三次符号为一。最后，假设 $(\lambda,c)=1$。选取 $u_0=s+t\omega\equiv a\pmod3$，其中 $0\le s,t<3$，并令 $H=\bigl(\begin{smallmatrix}u_0&-1\\1&0\end{smallmatrix}\bigr)$。此时 $c\equiv1$、$\delta'\equiv0$，且 $b\equiv-1\pmod3$，所以
+\[
+ G=gH^{-1}=\begin{pmatrix}-b&a+bu_0\\-\delta'&c+\delta'u_0\end{pmatrix}
+       \in\Gamma_1(3).
+\]
+$-b$ 与 $c$ 均为主元素。此外，$-bc=1-a\delta'\equiv1\pmod9$。分解 $\delta'=u\lambda^k\delta_0$，其中 $\delta_0$ 为主元素。补充律给出 $(u\lambda^k/(1-a\delta'))_3=1$；三次互反律给出 $(\delta_0/(1-a\delta'))_3=1$，因为互反之后的分子为 $1\pmod{\delta_0}$。因此，
+\[
+ \left(\frac{\delta'}{-bc}\right)_3=1,
+ \qquad
+ \kappa(G)=\left(\frac{\delta'}{-b}\right)_3
+          =\left(\frac{\delta'}c\right)_3^{-1}
+          =\left(\frac ac\right)_3
+          =\left(\frac a{c_F}\right)_3\left(\frac ar\right)_3.
+\]
+最后一次取逆使用 $a\delta'\equiv1\pmod c$。
+
+在全部三种情形中，我们都证明了
+\begin{equation}\label{eq:reflection-multiplier}
+ \kappa(G)=\kappa_F\prod_{p\mid r}\chi_p(a)^2,
+ \qquad |\kappa_F|=1.
+\end{equation}
+当活跃的 $h_p$ 在固定分区中变化时，因子 $\kappa_F$ 为常数。若 $3\mid c$，它就是 $(c_F/a)_3$：单位及 $\lambda$ 幂因子由 $a\bmod9$ 确定，而互反律由 $a$ 在 $c_F$ 的素因子处的剩余类确定其余固定素数因子。在中间情形，它为 $(-u_0/A)_3((c_F/u_0)/a)_3$，同样由 $A=a-u_0b$ 与 $a$ 的固定剩余类确定。在最后一种情形，它为 $(a/c_F)_3$，直接由固定分母 $c_F$ 及 $a\bmod c_F$ 确定。因此，所显示的 $a,b,c,\delta'$ 的同余，仅使用 $h_0$ 与 $r\bmod M^2$ 就能确定 $\kappa_F$。它们还确定三个函数 $\Theta_b$ 中所选的那一个。
+
+\emph{反射后的加法相位。}
+记 $x=\lambda^4\mu$ 与 $D_F=\lambda^3c_F$。在每个 $p\mid r$ 处，公式~\eqref{eq:reflection-cusp-fraction} 给出 $a\equiv\sigma_ph_p\pmod p$。故 $\delta'\equiv\sigma_p^{-1}h_p^{-1}\pmod p$。对 $D_Fr$ 的互素因子使用加法形式的中国剩余定理，得到精确恒等式
+\begin{equation}\label{eq:reflection-additive-phase}
+ \begin{split}
+ \check e(-\delta'\mu/c)
+ &=e(-\delta'x/(D_Fr))\\
+ &=\vartheta(x)\prod_{p\mid r}e(\epsilon_ph_p^{-1}x/p),
+ \qquad
+ \vartheta(x)=e(-\delta'_F r^{-1}x/D_F).
+ \end{split}
+\end{equation}
+这里，$\delta'_F$ 是 $\delta'$ 模 $D_F$ 的类，$\vartheta$ 的公式中的 $r^{-1}$ 则模 $D_F$ 取值。例如，在 $p$ 处的局部分子为 $-\delta'(D_Fr/p)^{-1}=\epsilon_ph_p^{-1}$；这核实了符号与 $\lambda$ 的幂次。所选同余固定了 $\delta'_F$，因为 $D_F$ 整除相应局部模数，而分区固定了 $r^{-1}\bmod D_F$。因此，有限多个 $D_F$ 的一个公倍数，就是所有特征标 $\vartheta$ 的固定模数。
+
+对公式~\eqref{eq:reflection-multiplier} 取共轭，贡献为 $\bar\kappa_F\prod_{p\mid r}\chi_p(\sigma_p)^{-2}\chi_p(h_p)^{-2}$。对 $j\ne0$，乘上公式~\eqref{eq:reflection-local-fourier} 后，余下局部和
+\[
+ q_p^{-1/2}\tau_{p,j}^{-}
+ \sum_{h\ne0}\chi_p(h)^{-j-2}e(\epsilon_ph^{-1}x/p).
+\]
+令 $y=h^{-1}$，该和就是指数为 $j+2$ 的 Gauss 和。若 $j\ne4$，其值为 $q_p^{1/2}\tau_{p,j+2}^{+}\chi_p(\epsilon_px)^{-j-2}$；在 $p\mid x$ 时也成立，因为此时两边均为零。若 $j=4$，它为 Ramanujan 和
+\[
+ \sum_{y\ne0}e(\epsilon_pxy/p)=-1+q_p1_{p\mid x}.
+\]
+对于活跃的 $j=0$，同样的代入给出
+\[
+ -q_p^{-1}\sum_{h\ne0}\chi_p(h)^{-2}e(\epsilon_ph^{-1}x/p)
+ =-q_p^{-1/2}\tau_{p,2}^{+}\chi_p(\epsilon_px)^{-2}.
+\]
+这些恰为 $\omega_{p,j}B_p(x)$；不活跃的零指数贡献 $1-q_p^{-1}$。这证明了每个局部因子，包括其零延拓。$h_0$ 与活跃子集的选择，至多给出 $q_L2^{\#\{p:j_p=0\}}$ 项。拆分 $j_p=4$ 的因子，至多使项数再乘以 $2^{\#\{p:j_p=4\}}$，由此证明所述项数估计。
+
+在这些局部求和之前构造的分母及固定分区数据，只通过 $h_0$ 与活跃根理想 $r$ 依赖于局部素数集；其余对活跃频率的依赖，恰好就是刚才求和的局部依赖。对每个 $h_0$，我们使用同一组代表元与规范化分式；每当相同数据再次出现时，也使用同样的固定分区选择，包括尖点函数、固定加法特征标与 $\kappa_F$。缺席的素数与不活跃的零指数素数具有相同的活跃根理想，因此其他活跃的 $\sigma_p,\epsilon_p$ 也完全相同。唯一变化是不活跃系数 $1-q_p^{-1}$。这证明了命题中的同时分支相容性。
+
+第~\ref{par:reflection-marks} 节的带标记反射，将使用以下对活跃素数对的依赖。由于
+\[
+ \epsilon_p=-\lambda^{-5}(c/p)^{-2}\pmod p,
+\]
+存在一个绝对值为一、依赖于 $p,j$ 但不依赖于任何其他活跃素数的标量 $\xi_{p,j}$，使得
+\begin{equation}\label{eq:reflection-cross-prime-phase}
+ \chi_p(\sigma_p)^{-2}\omega_{p,j}
+       =\xi_{p,j}\chi_p(c/p)^{2j+2}.
+\end{equation}
+当 $j=4$ 时，这使用 $2j+2\equiv-2\pmod6$；对其他指数，直接代入 $\epsilon_p$ 的表达式即得。因此，另一活跃素数对 $p$ 处相位的贡献，其指数模六恰为 $2j+2$。特别地，活跃指数 $j=1$ 的列耦合为 $\chi_p(x)^{-3}=\chi_p(x)^3$。
+
+\emph{Mellin 规范化与延拓。}
+令
+\[
+ J(s)=\int_0^\infty
+       \left.\partial_{\bar z}\mathcal F(z,v)\right|_{z=0}
+       v^{2s-1}\,dv.
+\]
+文献~\cite[引理~5.3]{DR} 中使用的 Bessel 恒等式为
+\[
+ \int_0^\infty K_{1/3}(y)y^{w-1}\,dy
+  =2^{w-2}\Gamma((w-1/3)/2)\Gamma((w+1/3)/2)
+       \qquad(\Re w>1/3).
+\]
+在 $\Re s>1$ 上，系数和绝对收敛，故可对其展开逐项求导与积分。由于 $\partial_{\bar z}\check e(\mu z)=2\pi i\bar\mu\check e(\mu z)$，在该恒等式中取 $w=2s+1$，得到
+\[
+ J(s)=\frac i4(2\pi)^{-2s}\Gamma(s+1/3)\Gamma(s+2/3)
+       \sum_{0\ne\mu\in\lambda^{-3}\mathcal O}d_I(\mu)\phi(\lambda^3\mu)
+          \prod_p\chi_p(\lambda^3\mu)^{j_p}
+          \bar\alpha(\mu)q_\mu^{-s}.
+\]
+先如上使用整个指标的掩码，将范围限制为 $(nb,\mathfrak E)=1$，再代入公式~\eqref{eq:reflection-infinity-coefficient} 与 \eqref{eq:reflection-cubic-sextic-conversion}。利用 $q_{\lambda^{-3}}=27^{-1}$ 及 $\bar\alpha(\lambda^{-3})=-i$，得到
+\begin{equation}\label{eq:reflection-direct-mellin}
+ J(s)=\frac{3^{5/2}}4\left(\frac{27}{(2\pi)^2}\right)^s
+       \Gamma(s+1/3)\Gamma(s+2/3)T(s,\Psi).
+\end{equation}
+
+对于一个平移项 $z_h=a/c$，使用上述构造的矩阵 $g=GH$。文献~\cite[公式 (5.1)]{DR} 给出的 $g^{-1}$ 在双曲空间上的坐标作用为
+\[
+ g^{-1}(z+a/c,v)=
+ \left(-\frac{\delta'}c-\frac{\bar z}{c^2(v^2+|z|^2)},
+               \frac{v}{q_c(v^2+|z|^2)}\right).
+\]
+在 $z=0$ 处，其第一坐标关于 $\bar z$ 的导数为 $-(cv)^{-2}$；其共轭坐标与竖直坐标关于 $\bar z$ 的导数均为零。因此，由链式法则及 $\bar\theta(gw)=\bar\kappa(G)\bar\theta(Hw)$，得到
+\[
+ \left.\partial_{\bar z}\bar\theta(z+a/c,v)\right|_{z=0}
+ =-\frac{\bar\kappa(G)}{c^2v^2}
+   \left.\partial_z\bar\theta(H(z,1/(q_cv)))\right|_{z=-\delta'/c}.
+\]
+特别地，求导会从公式~\eqref{eq:reflection-cusp-expansion} 的每个尖点展开中去掉 $C_H(v)$。代入该展开，再在积分中作 $v\mapsto1/(q_cv)$ 的替换，则对 $\Re s<0$ 得到贡献
+\begin{equation}\label{eq:reflection-reflected-mellin}
+ \begin{split}
+ -\frac i4(2\pi)^{2s-2}\bar\alpha(c)^2q_c^{1-2s}\bar\kappa(G)
+ \prod_{\pm}\Gamma(3/2-s\pm1/6)\\
+ {}
+ \times\sum_{\mu\ne0}d_H(\mu)\alpha(\mu)
+       \check e(-\delta'\mu/c)q_\mu^{-(1-s)}.
+ \end{split}
+\end{equation}
+为直接核查该标量，在应用 Bessel 积分之前，因子为 $-2\pi i c^{-2}q_c^{2-2s}$，余下积分为
+\[
+\int_0^\infty u^{2-2s}K_{1/3}(4\pi|\mu|u)\,du
+\]
+在 Bessel 恒等式中取 $w=3-2s$，再结合 $c^{-2}=\bar\alpha(c)^2/q_c$，就恰好得到上式。
+
+我们在此说明延拓及积分路径操作的正当性。公式~\eqref{old-eq:4.3} 中的系数界蕴含反射后的级数在 $\Re(1-s)>1$ 时绝对收敛：各部分的控制级数为
+\[
+ \sum_n^{\rm sf}q_n^{-(1-\Re s)},\qquad
+ \sum_b q_b^{1/2-3(1-\Re s)},\qquad
+ \sum_{k\ge-4}3^{k(1/6-(1-\Re s))}.
+\]
+每个级数都在该区域收敛。固定支撑上的 $|\mu|$ 具有正下界。$K_{1/3}$ 及其所有导数的指数衰减，结合系数界与直接展开，蕴含每个平移后的导函数的任意对数导数在 $v\to\infty$ 时都指数衰减。刚得到的链式法则公式还蕴含在 $v\to0$ 时指数衰减，其中常数依赖于固定的平移项。现在，在 $\log v$ 中反复分部积分，便知 $J$ 是整函数，且在每个固定带中，其衰减快于 $|\Im s|$ 的任意幂。
+
+将公式~\eqref{eq:reflection-direct-mellin} 改写为以倒 Gamma 函数作因子的形式，便将 $T$ 延拓为整函数。其直接级数在 $1$ 右侧的任一直线上有界。公式~\eqref{eq:reflection-reflected-mellin} 与 Stirling 公式给出 $0$ 左侧任一直线上的多项式界；两个 Gamma 乘积的指数部分相消。在这类直线之间的带中，$J$ 的快速衰减界与倒 Gamma 因子首先给出 $|T(\sigma+it)|\ll (1+|t|)^C e^{\pi|t|}$，其中 $C$ 为某个常数。将 $T$ 除以 $B+s$ 的一个充分大的幂，选取 $B$ 使 $B+s$ 在该带中没有零点，再乘以 $e^{\varepsilon s^2}$。对每个 $\varepsilon>0$，不断扩大的矩形的水平边上的值趋于零。由极大值原理，再令 $\varepsilon\to0$，便将两条竖直边上的多项式界传递到整个带。这证明了所述竖直带中的多项式增长。
+
+将公式~\eqref{eq:reflection} 左边的积分从 $\Re s=a$ 移到 $\Re s=1/2-\sigma<0$，其中 $\sigma>1/2$。整函数延拓、多项式带界及 Mellin 变换的快速衰减保证了这次移动的正当性：对 $V$ 的加权对数导数应用公式~\eqref{eq:pointwise-mellin-tail}，可使水平连接边的积分趋于零。代入公式~\eqref{eq:reflection-reflected-mellin} 除以公式~\eqref{eq:reflection-direct-mellin} 所得的表达式，并令 $t=1/2-s$，便得到 Gamma 商 $R(t)$ 与因子
+\[
+ -\frac i{81}\bar\alpha(c)^2q_\mu^{-1/2}
+       \left(\frac{Kq_\mu X}{q_c^2}\right)^{-t}.
+\]
+事实上，$(2\pi)^{4s-2}27^{-s}3^{-5/2}
+=3^{-4}K^{-t}$，且 $q_c^{1-2s}q_\mu^{s-1}
+=q_\mu^{-1/2}(q_\mu/q_c^2)^{-t}$。反射后的系数级数在这条直线上绝对收敛，因此可以与积分交换。利用公式~\eqref{eq:reflection-additive-phase} 及已算出的 Gauss 和，对其有限局部因子求和，便证明了公式~\eqref{eq:reflection} 与公式~\eqref{eq:reflection-row-phase}。由于 $|\phi|\le1$，有 $|\widehat\phi(h_0)|\le1$；标量中每个其他因子的绝对值均至多为一。这证明 $|\zeta|\le1/81$。
+
+\emph{变换后检验函数的一致估计。}
+$R(t)$ 分子的第一个负极点为 $-5/6$。分母 Gamma 函数的倒数为整函数。因此，定义 $V^\sharp$ 的被积函数在 $\Re t>-5/6$ 上全纯。在 $-1/4\le\sigma\le A$ 上，Stirling 公式给出
+\[
+ |R(\sigma+iu)|\ll_A(1+|u|)^{4\sigma}.
+\]
+该估计在有界 $u$ 上也一致，因为这一闭带内没有分子极点。公式~\eqref{eq:pointwise-mellin-tail} 使 $\widehat V$ 在每个竖直带上逐点快速衰减。因此，在 $-1/4\le\Re t\le A$ 内，矩形路径移动都是有效的，包括任意两条非负实部直线之间的移动。施加 $(x\partial_x)^j$ 会贡献 $(-t)^j$。三条直线 $-1/4,0,A$ 分别将所得积分控制在以下各式的常数倍以内：
+\[
+ x^{1/4}\mathfrak M_{A,\lceil4A\rceil+j+2}(V),\quad
+ \mathfrak M_{A,\lceil4A\rceil+j+2}(V),\quad
+ x^{-A}\mathfrak M_{A,\lceil4A\rceil+j+2}(V).
+\]
+结合这些估计即证明公式~\eqref{eq:reflection-kernel}。当用零实部直线上的积分表示 $V^\sharp$ 时，任意大的 $A$ 所给出的大 $x$ 快速衰减界，也使公式~\eqref{eq:reflection} 中每个对偶和绝对收敛。因此，移动核的积分路径不需要对一个条件收敛的 Dirichlet 级数逐项移动路径。
+
+对于公式~\eqref{eq:reflection-annular-fourier}，令 $f_Y(v)=\chi(e^v)V^\sharp(Ye^v)$。其支撑位于一个固定紧区间内。对其 Fourier 变换分部积分 $J+2$ 次，并在 $|u|\le1$ 时使用平凡界，得到
+\[
+ \int_{\mathbb R}(1+|u|)^J|\widehat f_Y(u)|\,du
+ \ll_J\sum_{j=0}^{J+2}\|f_Y^{(j)}\|_{L^1(\mathbb R)}.
+\]
+Leibniz 法则与公式~\eqref{eq:reflection-kernel} 将每个范数控制在公式~\eqref{eq:reflection-annular-fourier} 的右边以内，因为 $e^v$ 始终位于 $(0,\infty)$ 的一个固定紧子区间中。最后，对于 $|u|\ge1$，分部积分 $B+2$ 次给出
+\[
+ |\widehat V(\eta+iu)|
+ \le |\eta+iu|^{-B-2}
+       \int_0^\infty|(x\partial_x)^{B+2}V(x)|x^\eta\frac{dx}{x}.
+\]
+当 $|u|\le1$ 时，使用相应的未求导积分。在 $-A\le\eta\le1/4$ 上，$x^\eta\le1+x^{-A}+x^{1/4}$，由此证明公式~\eqref{eq:reflection-test-seminorm}。恒等式 $\widehat{x^{iu_0}V}(\eta+iu)=\widehat V(\eta+i(u+u_0))$ 及不等式 $1+|u|\le(1+|u+u_0|)(1+|u_0|)$ 给出所述范数扭转界。特别地，Gauss 检验函数 $V(x)=(2\sqrt\pi)^{-1}\exp(- (\log x)^2/4)$ 的 Mellin 变换为 $e^{t^2}$，它直接满足本命题的假设。
+\end{proof}
+
+\subsection{元素行与固定分区}
+
+为将反射应用于特征标 $A\mapsto\chi_A(m)$，我们将固定补充相位与行的良素因子分离。分离时保留每个公共良素数处的零值。
+
+\begin{lemma}[非零行的固定射线分区]
+\label{lem:reflection-row-sectors}
+设 $\Psi_{\rm base}$ 取遍一个固定有限族，该族由导子支撑于 $S$ 的有限射线特征标组成，并在与 $S$ 互素的主元素之外延拓为零。对 $\mathfrak l\in S$，使用引理~\ref{lem:fixed-numerator-ray} 中固定的生成元 $\pi_{\mathfrak l}$。对于 $0\ne m\in\mathcal O$，唯一地写成
+\[
+ m=u m_Sm_{\rm good},\qquad
+ m_S=\prod_{\mathfrak l\in S}\pi_{\mathfrak l}^{v_{\mathfrak l}(m)},\qquad
+ m_{\rm good}=\prod_{p\notin S}p^{v_p(m)},
+\]
+其中，良素数生成元均为主元素，$u$ 为单位。对每个与 $S$ 互素的主元素 $A$，有
+\begin{equation}\label{eq:reflection-row-reduction}
+ \chi_A(m)=\chi_A(u m_S)\mathcal R(A,m_{\rm good})
+       \prod_{p\mid m_{\rm good}}\chi_p(A)^{v_p(m)}.
+\end{equation}
+右边所有幂均保留其零值，包括 $v_p(m)\equiv0\pmod6$ 的情形。固定 $u$、各赋值 $v_{\mathfrak l}(m)$ 模六的值，以及 $m_{\rm good}$ 在 $\mathcal R$ 所通过的固定射线群中的类。在这样的分区中，定义
+\begin{equation}\label{eq:reflection-sector-character}
+ \Psi_0^{[m]}(A)=
+ \begin{cases}
+ \Psi_{\rm base}(A)\chi_A(u m_S)\mathcal R(A,m_{\rm good}),
+       &A\equiv1\pmod3,\ (A,S)=1,\\
+ 0,&\text{否则}.
+ \end{cases}
+\end{equation}
+非零分支属于一个固定有限族，该族由导子支撑于 $S$ 的有限射线特征标组成。因此，命题~\ref{prop:completed-reflection} 中同一组 $\mathfrak E,L$ 对所有这些分区都适用。局部素数集包含每个 $p\mid m_{\rm good}$，其指数为 $v_p(m)$ 模六的值，即使该指数为零也保留。没有任何变动良素数被吸收到 $L$ 中。
+\end{lemma}
+
+\begin{proof}
+若 $(A,m_{\rm good})=1$，则由乘法性及引理~\ref{lem:fixed-gauss-phase} 中的对称互反因子，得到公式~\eqref{eq:reflection-row-reduction}。若共有一个良素因子，则两边均为零：左边是 $\chi_A(m)$ 的零延拓，而右边相应局部因子即使在指数被六整除时也为零。这证明该恒等式在整个所述定义域上成立。
+
+在此定义域上，$\chi_A(u m_S)$ 只依赖于 $u$ 以及 $S$ 赋值模六的值，因为每个分子因子模 $A$ 都是单位。对有限多个代表元
+$d=u\prod_{\mathfrak l\in S}\pi_{\mathfrak l}^{e_{\mathfrak l}}$，
+$0\le e_{\mathfrak l}<6$，引理~\ref{lem:fixed-numerator-ray} 将 $A\mapsto\chi_A(d)$ 识别为一个有限射线特征标，其导子支撑于 $6d$ 上方的素数，全部属于 $S$。固定良部分的射线类后，$A\mapsto\mathcal R(A,m_{\rm good})$ 是一个固定有限特征标族中的成员，其支撑位于 $2,3$ 上方的素数。这些特征标与有限个基特征标相乘，便给出所断言的固定族。取其导子及 $S$ 掩码的一个公倍数，便得到共同的 $\mathfrak E$，进而得到 $L$。补全系数中额外的良局部剩余符号因子，被置于 $\mathcal P$ 中，并在公共素数处按相同的零值约定合并；它们不改变这个固定模数。该论证要求 $m\ne0$，对于行 $m=0$ 不作任何局部素数方面的断言。
+\end{proof}
+
+\subsection{共同型函数与格尾项}
+
+反射后的级数具有依赖于行的尺度。我们将这种依赖保留在一个联合光滑型函数内，直到完成 Fourier 反演之后；这为整个行范数给出一个统一的系数测度。
+
+\begin{lemma}[共同的环形核型函数]
+\label{lem:reflection-common-profile}
+设 $V$ 满足命题~\ref{prop:completed-reflection} 的假设。固定整数 $d\ge1$、紧集 $\Omega\subset\mathbb R^d$ 及实指数 $a_1,\ldots,a_d$。设 $W$ 是一个对数支撑位于 $\Omega$ 内的光滑型函数，在给定块内的所有行中共用，并设 $Y>0$ 在该块内固定。令
+\[
+ h(\boldsymbol y)=\prod_{i=1}^d y_i^{a_i},\qquad
+ F_Y(\boldsymbol y)=W(\boldsymbol y)V^\sharp(Yh(\boldsymbol y)),\qquad
+ \mathfrak m_A(Y)=\min\{Y^{1/4},(1+Y)^{-A}\}.
+\]
+对 $A\ge0$ 及整数 $j,J\ge0$，有
+\begin{align}
+ p_j(F_Y)&\ll_{A,j,d,\Omega,\boldsymbol a}
+ \mathfrak m_A(Y)p_j(W)
+ \mathfrak M_{A,\lceil4A\rceil+j+2}(V),
+ \label{eq:reflection-common-profile}\\
+ \|F_Y\|_{J,\mathrm{sep}}&\ll_{A,J,d,\Omega,\boldsymbol a}
+ \mathfrak m_A(Y)p_{J+d+2}(W)
+ \mathfrak M_{A,\lceil4A\rceil+J+d+4}(V).
+ \label{eq:reflection-common-measure}
+\end{align}
+这里 $p_j$ 是单个型函数的齐次半范数，而不是一个元组的非齐次半范数。常数与 $Y$ 以及块内的实际范数标号无关。
+\end{lemma}
+
+\begin{proof}
+在 $W$ 的支撑上，单项式 $h$ 被仅依赖于 $\Omega$ 及各指数的正常数上下控制。每个算子 $y_i\partial_{y_i}$ 作用于 $V^\sharp(Yh(\boldsymbol y))$ 时，都给出 $a_i$ 倍的 $V^\sharp$ 在 $Yh(\boldsymbol y)$ 处的 Euler 导数，不产生额外的 $Y$ 的幂。由 Leibniz 法则及公式~\eqref{eq:reflection-kernel}，得到公式~\eqref{eq:reflection-common-profile}。取 $j=J+d+2$ 应用引理~\ref{lem:smooth-calculus}，得到公式~\eqref{eq:reflection-common-measure}。
+\end{proof}
+
+下面给出范数方面的推论，并说明其操作顺序。设 $\mathcal I$ 为原行集，并假设行向量 $\mathcal U$ 对整个型函数 $F_Y$ 线性。该型函数包括其行范数变量与列范数变量的完整固定对数盒的截断。假设同时进行的对数 Fourier 反演，使用一个对每行共同的密度来表示该向量。在核查了相关算术系数的独立性之后，写成 $F_Y=\mathfrak m_A(Y)\widetilde F_Y$。Minkowski 不等式给出
+\begin{equation}\label{eq:reflection-common-minkowski}
+ \|\mathcal U\|_{\ell^2(\mathcal I)}
+ \le \frac{\mathfrak m_A(Y)}{(2\pi)^d}
+       \int_{\mathbb R^d}|\widehat{\widetilde F_Y}(\boldsymbol t)|
+       \|B(\boldsymbol t)\|_{\ell^2(\mathcal I)}\,d\boldsymbol t.
+\end{equation}
+这里 $B(\boldsymbol t)$ 为分离后的行向量，其中所有范数幂的绝对值均为一。这一不等式所依据的恒等式，是 $\ell^2(\mathcal I)$ 中的 Bochner 积分；只要分离后的范数具有所述的关于高度的多项式增长，上面的有限分离范数便保证其绝对可积。若对各行分别选择密度，即使有一致界，也不能得到这一恒等式。只有在右边的非负范数内部，才可随后扩大行集，并在新加入的行上使用同一个分离公式 $B$。对于新加入的行，并不声称核的自变量与 $Y$ 可比较。将这一不等式平方，得到因子 $\mathfrak m_A(Y)^2$。若只使用小自变量界，同一论证允许采用较弱的标量 $\min\{1,Y^{1/4}\}$，其平方为 $\min\{1,Y^{1/2}\}$。规范化型函数具有有界的元组半范数；由于元组半范数中含有常数一，并不声称它们很小。若一个核在已经展开的二次表达式中只出现一次，则它只贡献一次相应标量，而不会自动贡献该标量的平方。
+
+命题~\ref{prop:completed-reflection} 中的 Gauss 检验函数，在该命题及引理~\ref{lem:reflection-common-profile} 中都直接适用：后一个引理中只有联合因子 $W$ 需要紧对数支撑。若转而对 Gauss 函数本身应用紧支撑计算规则，则引理~\ref{lem:gaussian-annular} 给出所需的绝对可求和环形分解。
+
+\begin{lemma}[格核尾项]\label{lem:lattice-kernel-tail}
+设 $\Lambda$ 为 $\mathcal O$ 或 $\lambda^{-4}\mathcal O$。假设 $K:(0,\infty)\to\mathbb C$ 在 $x\ge1$ 时满足 $|K(x)|\le C_Ax^{-A}$，其中 $A>1$。则对 $a>0$ 与 $U\ge1$，
+\begin{equation}\label{eq:lattice-kernel-tail}
+ \sum_{\substack{0\ne\mu\in\Lambda\\a q_\mu>U}}|K(aq_\mu)|
+ \ll_A C_A(1+a^{-1})U^{1-A}.
+\end{equation}
+对于 $K=V^\sharp$，可取 $C_A\ll_A\mathfrak M_{A,\lceil4A\rceil+2}(V)$。
+\end{lemma}
+
+\begin{proof}
+壳层 $2^jU<a q_\mu\le2^{j+1}U$ 在任一固定格中均包含 $O(1+2^jU/a)$ 个点。其贡献至多为 $C_A(1+2^jU/a)(2^jU)^{-A}$。对两个等比级数求和，得到 $O_A(C_A(U^{-A}+a^{-1}U^{1-A}))$；由于 $U\ge1$，这就蕴含所示估计。最后一项断言来自公式~\eqref{eq:reflection-kernel}。
+\end{proof}
+
+\subsection{补全指标的二次范数}
+
+下一项估计控制对平方自由因子乘以立方进行反射后留下的二次特征标。我们先给出所引用的筛法。对于固定集合之外的平方自由主理想，其中该固定集合包含 \(6\) 上方的素数，二次核 \(\chi_a(b)^3\) 满足
+\begin{equation}\label{eq:quadratic-large-sieve}
+ \sum_{\substack{a\ {\rm sf}\\q_a\le U}}
+ \left|\sum_{\substack{b\ {\rm sf}\\q_b\le V}}
+             c_b\chi_a(b)^3\right|^2
+ \ll_\epsilon (UV)^\epsilon(U+V)\sum_b|c_b|^2.
+\end{equation}
+这是 Goldmakher--Louvel 的二次大筛~\cite[定义 1 及定理 1.1]{GL}。为核查其特征标族的假设，令 \(\vartheta_a((x))\) 表示在 \((x)\) 的主生成元处求值的二次剩余符号。将 \(x\) 调整为其主生成元，贡献 \(\varepsilon_\lambda(x)^{e(a)}\)，其中 \(\varepsilon_\lambda\) 是模 \(\lambda\) 的非平凡特征标，\(e(a)=(q_a-1)/2\bmod2\)。\(\omega\) 的幂不产生贡献，因为它们都是平方。因此，中国剩余定理给出精确的本原导子 \(a\lambda^{e(a)}\) 与平凡的无穷型。我们使用诱导出该特征标的本原特征标：所示公式首先规定它在 \(\lambda\) 单位上的限制，而当 \(e(a)=0\) 时，\(\lambda\) 处的因子缺席。这不改变公式~\eqref{eq:quadratic-large-sieve} 中指标上的任何值。在一个固定的模 \(4\) 主平方类中，两个指标具有相同的 \(e(a)\)；对于这样的两个互素指标，本原乘积的导子恰为它们的乘积。互反因子是公式~\eqref{eq:reciprocity-four-class} 中固定的双特征标 \(\mathcal R\)。这些恰好是所引定理中的特征标族条件。通过有限射线分区及转置对偶，便得到所示方向的公式~\eqref{eq:quadratic-large-sieve}。
+
+对行集施加固定限制会减小非负外和。对系数支撑的固定限制，可通过将舍去的系数设为零来实现。这两点都不允许任意施加同时依赖于行和列的掩码。下一步约化处理补全指标中的平方因子所产生的碰撞掩码。
+
+\begin{lemma}[补全指标的二次约化]
+\label{lem:completed-quadratic-reduction}
+设 $K,N,B\ge1$。设 $\mathcal I$ 为满足 $q_k\ll K$ 的平方自由主良理想 $k$ 所成的任意集合。设 $n$ 取遍满足 $q_n\asymp N$ 的平方自由主理想，$b$ 取遍满足 $q_b\asymp B$ 的主理想。理想 $n,b$ 可以包含 $S$ 中除 $\lambda$ 以外的素数。设 $\beta(n,b)$ 为与 $k$ 无关的任意复系数。允许对 $\mathcal I$ 及 $(n,b)$ 支撑施加固定限制。
+
+唯一地写成 $b=gt^2$，其中 $g$ 平方自由，并令 $c=(n,g)$、$n=cm$、$g=ch$。于是 $c,m,h$ 两两互素且平方自由。固定一组二进尺度范围
+\[
+ q_c\asymp C,\qquad q_g\asymp G,\qquad q_t\asymp T,
+ \qquad B\asymp GT^2,
+\]
+其中所有比较常数均固定。令 $\mathcal Q_{C,G,T}(\beta)$ 为：将 $(n,b)$ 和限制在这组范围中，被加项取为 $\beta(n,b)\chi_k(nb)^3$，再对其绝对值平方按 $k\in\mathcal I$ 求和。对平方自由良理想 $r$ 及固定的 $t$，设 $\mathcal D_r(t)$ 为所有三元组 $(c',m,h)$ 所成的集合，使得
+\[
+ c=rc',\qquad n=rc'm,\qquad b=rc'ht^2
+\]
+属于原支撑及这些范围，并满足所述 $c,m,h$ 的平方自由性与两两互素性。则
+\begin{equation}\label{eq:completed-quadratic-reduction}
+ \begin{split}
+ \mathcal Q_{C,G,T}(\beta)
+ \ll_\epsilon{}&(KNB)^\epsilon T
+ \sum_{q_t\asymp T}\ 
+ \sum_{\substack{r\ {\rm sf},\ (r,S)=1\\q_r\ll\min(K,C)}}
+ \left(\frac K{q_r}+\frac{NG}{C^2}\right)\frac C{q_r}
+ \sum_{(c',m,h)\in\mathcal D_r(t)}
+       |\beta(rc'm,rc'ht^2)|^2.
+ \end{split}
+\end{equation}
+空的商范围贡献为零；所有有界范围，包括单位理想，均由固定比较常数包含在内。允许固定射线分区与有界行标量。特别地，若 $|\beta(n,b)|\le1$，则
+\begin{equation}\label{eq:completed-quadratic-norm}
+ \sum_{k\in\mathcal I}
+ \left|\sum_{n,b}\beta(n,b)\chi_k(nb)^3\right|^2
+ \ll_\epsilon (KNB)^\epsilon(K+NB)NB.
+\end{equation}
+常数可以依赖于固定支撑比较常数及 $S$，但对系数和所允许的支撑限制一致。
+\end{lemma}
+
+\begin{proof}
+分解 $b=gt^2$ 允许 $g$ 与 $t$ 有公共素因子。由于 $nb=c^2mht^2$，零值约定给出精确恒等式
+\begin{equation}\label{eq:completed-quadratic-zero-mask}
+ \chi_k(nb)^3=\chi_k(mh)^3\,1_{(k,ct)=1}.
+\end{equation}
+事实上，在所显示的二次特征标下，平方会成为六次幂；它在单位处为一，在发生碰撞时为零。因此，当 $n$ 或 $g$ 与 $t$ 共有素因子时，该恒等式仍然成立。
+
+在选定范围内，$t$ 有 $O(T)$ 种可能。Hilbert 空间中的 Cauchy 不等式给出
+\[
+ \left\|\sum_{q_t\asymp T}F_t\right\|_2^2
+ \ll T\sum_{q_t\asymp T}\|F_t\|_2^2.
+\]
+在非负和中固定 $t$。条件 $(k,t)=1$ 现在是一个固定的行
+限制。对剩余条件，使用完整恒等式
+\[
+ 1_{(k,c)=1}=\sum_{r\mid(k,c)}\mu(r).
+\]
+对每个 $k$，可能的 $r$ 的个数至多为 $d_{\mathcal O}(k)$。逐行应用 Cauchy 不等式，再对 $k$ 求和，代价为 $(KNB)^\epsilon$，并得到关于固定平方自由良理想 $r$ 的非负和。写成 $k=rk'$ 与 $c=rc'$。平方自由性给出固定行限制 $(k',r)=1$ 及系数限制 $(c',r)=1$；$(r,t)>1$ 的项为零，否则 $(k',t)=1$ 是另一个固定行限制。在单个 $r$ 加项中，不再保留 $(k',c')$ 条件：完整碰撞掩码已经展开。一旦 $r$ 固定，$k$ 的固定射线分区就成为 $k'$ 的固定分区。
+
+因子 $\chi_r(mh)^3$ 是有界列因子。将 $m,h$ 中支撑于 $S$ 的平方自由部分与其良部分分离：$m=m_Sm_{\rm g}$ 及 $h=h_Sh_{\rm g}$。$m_S,h_S$ 只有有限种选择。它们的符号是有界行因子，而 $j=m_{\rm g}h_{\rm g}$ 平方自由且为良理想，范数为 $O(NG/C^2)$。对于固定的 $r,t,m_S,h_S$，将剩余列按 $j$ 分组。若所得系数为 $C_j$，则二次大筛给出
+\[
+ \sum_{k'}\left|\sum_j C_j\chi_{k'}(j)^3\right|^2
+ \ll_\epsilon (KNB)^\epsilon
+       \left(\frac K{q_r}+\frac{NG}{C^2}\right)\sum_j|C_j|^2.
+\]
+外和可以保留所有固定限制。在非空范围上，上一式中的两个商长度都由一个固定正常数从下方控制；将它们分别替换为与一的最大值，只会改变比较常数。
+
+对每个 $j$，将其分解为 $m_{\rm g},h_{\rm g}$ 的方式数有约数型上界。$c'$ 在其范围内有 $O(C/q_r)$ 种可能。因此，对这两种选择应用 Cauchy 不等式，得到
+\[
+ \sum_j|C_j|^2
+ \ll_\epsilon (KNB)^\epsilon\frac C{q_r}
+ \sum_{(c',m,h)\in\mathcal D_r(t)}
+          |\beta(rc'm,rc'ht^2)|^2.
+\]
+来自 $\chi_r$ 的有界列因子，只在这一非负和中才被舍去。固定坏部分的符号是模长为一的行因子，在应用筛法之前已从外部绝对值中去掉。这里的理想 $m,h$ 是从其固定 $S$ 部分重新构成的原理想；$c'$ 的 $S$ 部分不变。结合各式即证明公式~\eqref{eq:completed-quadratic-reduction}。
+
+现在假设 $|\beta|\le1$。理想计数给出
+\[
+ \#\mathcal D_r(t)\ll
+       \frac C{q_r}\frac NC\frac GC.
+\]
+对于 $q_r\asymp r_0$，它与前面的因子 $C/q_r$ 相乘后为 $O(NG/r_0^2)$。该范围内有 $O(r_0)$ 个可能的 $r$ 及 $O(T)$ 个可能的 $t$。由于 $B\asymp GT^2$，它们对公式~\eqref{eq:completed-quadratic-reduction} 的贡献至多为
+\[
+ (KNB)^\epsilon\frac{NB}{r_0}
+       \left(\frac K{r_0}+\frac{NG}{C^2}\right)
+ \ll (KNB)^\epsilon NB(K+NB).
+\]
+这里，在非空范围上 $r_0,C,T$ 均有正下界，且 $G\ll B$。$C,G,T,r_0$ 的二进尺度选择数为范数范围的对数级。对 $C,G,T$ 各块使用 Hilbert 空间三角不等式，再调整 $\epsilon$，即证明公式~\eqref{eq:completed-quadratic-norm}。
+\end{proof}
+
+\subsection{无标记的反射能量}
+
+对于固定的有限射线特征标 $\nu$，将其在与 $S$ 互素的主元素之外延拓为零；对 $m\ne0$，定义中心补全和
+\begin{equation}\label{eq:unmarked-central-completion}
+ \mathcal C_V(X;m,\nu)=
+ \sum_{\substack{c\ {\rm sf},\ n\\c,n\equiv1\ (3)\\(cn,S)=1}}
+ \frac{\gamma_2(c)\overline{\alpha(cn^3)}\nu(cn^3)\chi_{cn^3}(m)}
+      {\sqrt{q_c}\,q_n}
+ V\!\left(\frac{q_cq_n^3}{X}\right).
+\end{equation}
+这里 $c,n$ 可以共有素因子。当 $V$ 满足命题~\ref{prop:completed-reflection} 的假设时，定义级数对每个 $X>0$ 都绝对收敛。保留零值的完全乘法性给出 $\chi_{cn^3}(m)=\chi_c(m)\chi_n(m)^3$。因此，对每个 $a>1$，
+\begin{equation}\label{eq:unmarked-central-mellin}
+ \mathcal C_V(X;m,\nu)=\frac1{2\pi i}\int_{(a)}
+ \widehat V(s-1/2)X^{s-1/2}T(s,\nu\chi_\bullet(m))\,ds.
+\end{equation}
+事实上，绝对收敛允许在该直线上逐项进行 Mellin 反演。
+
+我们估计这一补全和在非零元素行上的均方。当补全尺度与行范数尺度相等时，目标是对每个固定的 $C_m\ge1$ 及 $\epsilon>0$，以适当的有限阶数 $A,J$，得到
+\[
+ \sum_{0<q_m\le C_mZ}|\mathcal C_V(Z;m,\nu)|^2
+ \ll Z^{1+\epsilon}\mathfrak M_{A,J}(V)^2
+\]
+下文引理~\ref{lem:unmarked-completed-moment} 给出更一般的估计，追踪行中的重复素因子。
+
+对于平方自由行，使用二次筛的原因已经显现。取 $m=R$ 为主的平方自由良元素，满足 $q_R\asymp Z$，并令 $X=Z$。固定一个行分区、一个尖点分区、一个对偶单位 $u$，以及对偶支撑中的一个整数 $k\ge-4$。此时没有冻结的良局部素数。$R$ 的每个素因子都以指数一进入反射，因此，对于 $\mu=u\lambda^k n b^3$，其列因子给出
+\[
+ \chi_R(\lambda^4\mu)^3
+ =\chi_R(u\lambda^{k+4})^3\chi_R(nb)^3.
+\]
+这一恒等式保留全部零值，且 $n,b$ 可以共有素因子。第一个因子只依赖于 $R$；尖点系数与加法特征标在整个分区中共用。由它们的系数界，留下列规范化 $q_n^{-1/2}q_b^{-1}$，至多相差一个依赖于固定 $k$ 的常数。因此，行与两个列指标之间唯一的算术相互作用，就是引理~\ref{lem:completed-quadratic-reduction} 中的核。
+
+在对偶二进尺度块 $q_n\asymp U$、$q_b\asymp B$ 上，反射后核的自变量与 $UB^3/Z$ 可比较。由其快速衰减，对任意固定 $\tau>0$，可以舍去满足 $UB^3>Z^{1+\tau}$ 的整个块；下文的尾项论证使这一限制在分歧指数及其他参数变化时仍然一致。在保留的块上，引理~\ref{lem:reflection-common-profile} 以一个共同系数测度分离核，同时保留实际行环带。记反射后的和的这一二进尺度部分为 $\mathcal U_{U,B,k}(R)$。对于保留的块，由二次范数及列规范化的平方，有
+\[
+ \sum_R|\mathcal U_{U,B,k}(R)|^2
+ \ll_{V,k,\tau,\epsilon}Z^\epsilon
+       \frac{(Z+UB)UB}{UB^2}
+ =Z^\epsilon\frac{Z+UB}{B}
+ \ll_{V,k,\tau,\epsilon}Z^{1+\tau+\epsilon}.
+\]
+这里，$B\ge1$ 与 $UB^3\le Z^{1+\tau}$ 给出最后一个不等式。这解释了平衡能量尺度。一般论证还必须对分歧指数求和，在不等尺度时保留核带来的节省，并处理行中的重复素因子。我们冻结行中指数至少为二的素数幂，再将同一个二次范数应用于其平方自由的剩余因子。下一个定义记录所得局部项；随后补全行引理对它们求和。
+
+\begin{definition}[无标记的反射块]
+\label{def:unmarked-reflected-block}
+固定 $Z\ge2$、$X=Z^N$，以及命题~\ref{prop:completed-reflection} 中一个固定特征标 $\Psi_0$ 和其共同模数 $L$，并令 $M_{\rm ref}=\lambda^{12}L^4$。对于当前关于 $R$ 的范数，冻结一个良素数有限集 $\mathcal F$，其指数为 $j_p\in\{0,\ldots,5\}$。令 $R$ 取遍与 $\mathcal F$ 中每个素数互素、位于一个固定模 $M_{\rm ref}^2$ 类中的平方自由主良理想，并允许附加其他固定行限制。这些限制与对偶变量无关。在与 $S$ 互素的主元素上令
+\[
+ \Psi_R(A)=\Psi_0(A)\prod_{p\in\mathcal F}\chi_p(A)^{j_p}
+                         \prod_{p\mid R}\chi_p(A).
+\]
+每个局部幂均保留其零值。在 $\Psi_R$ 的反射中，固定 $h_0$、$\mathcal F$ 中每个 $j_p=0$ 素数的活跃或不活跃选择，以及每个 $j_p=4$ 的 Ramanujan 因子的两个加项之一。$R$ 的所有素因子均活跃且指数为一。设 $F_{\rm act}$ 为 $\mathcal F$ 中活跃素数的乘积。
+
+对每个 $j_p=4$ 时所选的整除性加项，使用精确划分
+\[
+ 1_{p\mid n_0b_0^3}=1_{p\mid n_0}+1_{p\nmid n_0}1_{p\mid b_0}.
+\]
+从中选择一项。设 $N_F$ 为分配给平方自由理想 $n_0$ 的素数的乘积，$B_F$ 为分配给 $b_0$ 而不分配给 $n_0$ 的素数的乘积。写成 $n_0=N_Fn$ 及 $b_0=B_Fb$。在第一种分配中，即使 $b_0$ 也含有该素数，也只提取其在 $n_0$ 中的一次出现；在第二种分配中，恰从 $b_0$ 提取一次出现。所有其余源限制均保留在 $n,b$ 上。设 $F_{\rm sm}$ 为小的 $j_p=4$ 加项所对应的素数与活跃的 $j_p=0$ 素数的乘积，并令
+\[
+ A_0=\log_Zq_{F_{\rm act}},\qquad S_0=\log_Zq_{F_{\rm sm}},\qquad
+ N_0=\log_Zq_{N_F},\qquad B_0=\log_Zq_{B_F}.
+\]
+空乘积的对数范数为零。
+
+固定一个单位 $u$、一个整数 $k\ge-4$ 及对偶范围
+\[
+ \mu=u\lambda^kN_Fn(B_Fb)^3,\qquad
+ q_n\asymp Z^v,\quad q_b\asymp Z^{\ell_b},\quad
+ q_{\lambda^k}=Z^{e_\lambda},
+\]
+其中 $v,\ell_b\ge0$。平方自由的 $n$ 与主元素 $b$ 保留公式~\eqref{old-eq:4.3} 中完整的源支撑，包括所允许的 $S$ 中素数及公共素因子。设 $H\ge0$，并在一个固定紧对数盒上选取一个共同光滑型函数 $W_1(y_R,y_n,y_b)$，其中
+\[
+ y_R=q_R/Z^H,\qquad y_n=q_n/Z^v,\qquad y_b=q_b/Z^{\ell_b}.
+\]
+为这三个范围选择固定的光滑环形截断 $\chi_{\rm row},\chi_n,\chi_b$，并令
+\[
+ W_0(\boldsymbol y)=\chi_{\rm row}(y_R)\chi_n(y_n)\chi_b(y_b)W_1(\boldsymbol y).
+\]
+支撑及所使用的半范数在整个块上一致固定。用 $\mathcal U_{v,\ell_b,e_\lambda}(R)$ 表示公式~\eqref{eq:reflection} 右边指定的那一项，限制到这一对偶表示，并乘以 $W_0(y_R,y_n,y_b)$。原行集 $\mathcal I_H$ 由满足 $\chi_{\rm row}(q_R/Z^H)\ne0$ 的允许的 $R$ 组成。对上面每组固定选择分别作出这一定义。
+\end{definition}
+
+该定义中的冻结素数可以在不同应用中变化；它们不加入固定算术模数 $L$。这一定义只要求在取当前关于 $R$ 的范数之前将它们固定。
+
+\begin{lemma}[无标记的反射块]
+\label{lem:unmarked-reflected-block}
+对于一个无标记的反射块，令
+\[
+ T_0=2H+2A_0-N-N_0-3B_0,\qquad
+ \nu_0=\frac v2+\ell_b+\frac{e_\lambda}{3}+\frac{S_0+B_0}{2}.
+\]
+设所有这些对数长度在固定有界集中变化。令
+\[
+ Y=\frac{q_{\lambda^kN_FB_F^3}X Z^vZ^{3\ell_b}}
+          {q_{c_FF_{\rm act}}^2Z^{2H}},\qquad
+ W(\boldsymbol y)=y_n^{-1/2}y_b^{-1}W_0(\boldsymbol y),\qquad
+ F_Y(\boldsymbol y)=W(\boldsymbol y)V^\sharp(Yy_ny_b^3y_R^{-2}).
+\]
+存在函数 $\rho(R)$ 与 $\beta(n,b)$，其绝对值均至多为一，使得 $\beta$ 与 $R$ 无关，且
+\begin{equation}\label{eq:unmarked-structural-block}
+ \mathcal U_{v,\ell_b,e_\lambda}(R)
+ =\frac13 Z^{-\nu_0}\rho(R)
+       \sum_{n,b}\beta(n,b)\chi_R(nb)^3F_Y(y_R,y_n,y_b).
+\end{equation}
+该和保留定义中全部固定的对偶限制。这里唯一同时依赖于 $R$ 与对偶变量的算术因子，是所显示的零延拓二次符号。此外，
+\begin{equation}\label{eq:unmarked-actual-annuli}
+ \frac{q_\mu X}{q_c^2}=Yy_ny_b^3y_R^{-2},\qquad
+ c=c_FF_{\rm act}R.
+\end{equation}
+这是原支撑上的精确恒等式，包括 $N_F$ 与 $b$ 共有素因子的情形。
+
+对于每个 $\epsilon>0$ 及每个固定的 $A\ge0$，
+\begin{equation}\label{eq:unmarked-reflected-energy}
+ \begin{split}
+ \sum_{R\in\mathcal I_H}|\mathcal U_{v,\ell_b,e_\lambda}(R)|^2
+ &\ll_{\epsilon,A} Z^{E_0+\epsilon}p_5(W)^2
+       \mathfrak M_{A,\lceil4A\rceil+7}(V)^2,\\
+ E_0={}&\max(H,v+\ell_b)-S_0-B_0-\ell_b-\frac{2e_\lambda}{3}
+       -\frac12(T_0-v-3\ell_b-e_\lambda)_+.
+ \end{split}
+\end{equation}
+常数可以依赖于固定核阶数 $A$、固定算术
+数据、有界对数长度范围及固定支撑盒，但不依赖于变动的冻结局部集 $\mathcal F$。$W_0$ 中的范数扭转具有由其有限半范数给出的多项式代价。
+\end{lemma}
+
+\begin{proof}
+对于固定的 $h_0$ 及 $R$ 模 $M_{\rm ref}^2$ 的固定类，$F_{\rm act}R$ 的类也固定。因此，命题~\ref{prop:completed-reflection} 为整个行集给出一个共同的 $d$ 与一个共同的加法特征标 $\vartheta$。记 $x_F=u\lambda^{k+4}N_FB_F^3$，于是 $\lambda^4\mu=x_Fnb^3$。剩余局部因子恰为
+\[
+ \prod_{p\mid R}B_p(\lambda^4\mu)
+ =\chi_R(x_F)^3\chi_R(nb^3)^3
+ =\chi_R(x_F)^3\chi_R(nb)^3.
+\]
+两个等号都包含零值；没有除以任何单位符号。特别地，与 $x_F$ 的任何碰撞都是仅依赖于 $R$ 的限制。每个其余局部因子都固定且只依赖于对偶指标。反射的标量 $\zeta_R$ 依赖于 $R$，但与 $\mu$ 无关。
+
+在指定对偶支撑上定义
+\[
+ \delta(n,b)=
+ \frac{d(\mu)\alpha(\mu)\vartheta(\lambda^4\mu)}
+      {27\,3^{k/6}|B_Fb|}.
+\]
+系数界给出 $|\delta(n,b)|\le1$。其分母非零，且当分子为零时该定义仍有效。利用 $q_\mu=3^kq_{N_Fn}q_{B_Fb}^3$，得到精确分解
+\[
+ \frac{d(\mu)\alpha(\mu)\vartheta(\lambda^4\mu)}{\sqrt{q_\mu}}
+ =27\delta(n,b)q_{\lambda^k}^{-1/3}
+                  q_{N_Fn}^{-1/2}q_{B_Fb}^{-1}.
+\]
+一个小 Ramanujan 因子或一个活跃零掩码因子贡献 $q_p^{-1/2}$。一个整除性因子贡献 $q_p^{1/2}$；对于分配给 $N_F$ 的素数，它与平方自由分母中的 $q_p^{-1/2}$ 相消；对于分配给 $B_F$ 的素数，提取后留下 $q_p^{-1/2}$。当分配给 $N_F$ 的素数也整除 $b$ 时，其在 $b$ 中的全部幂次仍保留在 $q_b^{-1}$ 及 $\delta(n,b)$ 中。这些事实恰好给出共同的幂 $Z^{-\nu_0}y_n^{-1/2}y_b^{-1}$。
+
+将 $\delta$、小 Ramanujan 项的符号、有界固定局部特征标及固定对偶示性函数吸收到 $\beta(n,b)$ 中。这个函数以一为界，并与 $R$ 无关。令 $\rho(R)=81\zeta_R\chi_R(x_F)^3$；因 $|\zeta_R|\le1/81$，其绝对值至多为一。现在，因子 $27/81=1/3$ 证明了公式~\eqref{eq:unmarked-structural-block}。范数的乘法性证明公式~\eqref{eq:unmarked-actual-annuli}，其中不使用 $N_F$ 与 $b$ 之间的任何互素性。
+
+由对数范数的定义，
+\[
+ Y=q_{c_F}^{-2}Z^{v+3\ell_b+e_\lambda-T_0}.
+\]
+$c_F$ 的可能值组成的有限集只依赖于 $L$。因此，$\mathfrak m_A(Y)\ll_L Z^{-(T_0-v-3\ell_b-e_\lambda)_+/4}$。对结构恒等式，在三维情形应用引理~\ref{lem:reflection-common-profile} 及公式~\eqref{eq:reflection-common-minkowski}。由于 $W$ 将行范数及两个对偶范数都作为坐标，单个密度对所有 $R$ 共用。在每个 Fourier 模态下，范数幂的绝对值均为一，可以吸收到有界行标量与共同对偶系数中。到这一步，才将非负行范数从 $\mathcal I_H$ 扩大到满足 $q_R\ll Z^H$ 的平方自由良理想 $R$，并保留任意固定限制。在新增行上不使用核估计。
+
+在公式~\eqref{eq:completed-quadratic-norm} 中取 $K=Z^H$、$N_{\rm col}=Z^v$ 及 $B_{\rm col}=Z^{\ell_b}$，将分离后的范数平方控制为
+\[
+ Z^{\epsilon+\max(H,v+\ell_b)+v+\ell_b}.
+\]
+结构恒等式中共同系数的平方，其指数为 $-v-2\ell_b-2e_\lambda/3-S_0-B_0$。提取出的型函数标量的平方贡献 $-(T_0-v-3\ell_b-e_\lambda)_+/2$。合并这些指数及三维分离范数，即证明公式~\eqref{eq:unmarked-reflected-energy}。
+\end{proof}
+
+为便于后续求和，称一个对偶块被保留，当
+\[
+ v+3\ell_b+e_\lambda\le T_0+\tau_{\rm ref},
+ \qquad \tau_{\rm ref}>0.
+\]
+在固定支撑盒上，公式~\eqref{eq:unmarked-actual-annuli} 使核的自变量位于 $[C_{\rm ker}^{-1},C_{\rm ker}]$ 乘以 $Z^{v+3\ell_b+e_\lambda-T_0}$ 的范围内，其中 $C_{\rm ker}$ 为一个固定常数。若 $\log Z\ge2\log C_{\rm ker}/\tau_{\rm ref}$，则每个未保留的完整块在其整个支撑上的实际自变量都大于 $Z^{\tau_{\rm ref}/2}$。当其他对数长度位于有界范围时，可在 Fourier 反演之前以任意幂次节省去掉这些块。下面给出这一一致断言所需的细节。
+
+在完整源支撑上，
+\[
+ \frac{|d(\mu)|}{\sqrt{q_\mu}}
+ \le27q_{\lambda^k}^{-1/3}q_{n_0}^{-1/2}q_{b_0}^{-1}
+ \le27q_\lambda^{4/3}.
+\]
+舍去示性函数后，每个局部因子都被 $q_p^{1/2}$ 控制，对 $\mu$ 一致。当活跃对数范数有界时，这些界的乘积具有固定的多项式大小。对于固定行，令 $a=X/q_c^2$。在所述行范围与导子范围上，其因子 $1+a^{-1}$ 也有固定多项式界。有限局部选择及有界行计数还带来一个固定多项式代价；将这些范数尺度指数之和记为 $B_{\rm tail}$。固定型函数半范数及其关于高度的多项式代价，仍作为这一指数之外的乘法因子。该指数在核阶数之前选定，且不计入舍去的对偶指标。余下对偶和是引理~\ref{lem:lattice-kernel-tail} 中不受限制的格和，其中 $U=Z^{\tau_{\rm ref}/2}$。对于任意 $D>0$，选取
+\[
+ A>1+\frac{2(B_{\rm tail}+D)}{\tau_{\rm ref}}
+\]
+即可使舍去部分的贡献为 $O(Z^{-D})$ 乘以 $V$ 的一个有限半范数及固定型函数界。该断言既适用于绝对值总和，也在增大 $B_{\rm tail}$ 以包含有界行数后适用于行范数。二进尺度截断的重叠次数有界，故这一格估计控制它们的整个和。特别地，没有对舍去的对偶长度预设任何界。
+
+最后，我们对元素行的反射块求和。下面的范数观察记录支配这一求和的实际支撑。假设元素行具有理想分解 $(m)=m_{\rm pow}m_{\rm sup}R$，各因子均为整理想，且固定支撑常数给出
+\[
+ q_m\le C_mZ^M,\qquad q_{m_{\rm pow}}\ge Z^O/C_O,
+ \qquad q_R\ge Z^H/C_H.
+\]
+由于 $q_{m_{\rm sup}}\ge1$，乘法性给出
+\begin{equation}\label{eq:actual-residual-row-dyad}
+ H\le M-O+\frac{\log C_{\rm res}}{\log Z},
+ \qquad C_{\rm res}=C_HC_mC_O.
+\end{equation}
+这一不等式不要求 $m_{\rm sup}$ 的范数有界，也不一定取等号。我们将对素支撑两两不交的这三个因子使用该式，并将单位剩余理想纳入有界的 $H=0$ 二进尺度块。
+
+\begin{lemma}[无标记补全行矩]
+\label{lem:unmarked-completed-moment}
+设 $\nu$ 取遍一个固定有限族，该族由导子支撑于 $S$ 的乘法有限射线特征标组成，且全部在与 $S$ 互素的主元素之外延拓为零。固定 $M\ge0$ 与 $N\in\mathbb R$ 的有界范围、常数 $C_m\ge1$ 及固定二进尺度支撑比较常数。对非零元素 $m$，令
+\[
+ m_{\rm pow}=\prod_{v_{\mathfrak p}(m)\ge2}
+                 \mathfrak p^{v_{\mathfrak p}(m)}
+\]
+为其最大幂满理想因子。对其二进尺度范围使用非负中心 $O$，单位范围的中心取零。
+
+对于每个 $\epsilon>0$，存在有限的 $A\ge0$ 及整数 $J\ge0$，使得对满足命题~\ref{prop:completed-reflection} 的每个检验函数 $V$、每个实际的 $O$ 二进尺度块，以及所有充分大的 $Z$，
+\begin{equation}\label{eq:unmarked-completed-moment}
+ \sum_{\substack{0<q_m\le C_mZ^M\\q_{m_{\rm pow}}\asymp Z^O}}
+       |\mathcal C_V(Z^N;m,\nu)|^2
+ \ll Z^{O/2+\max\{M-O,\,2M-O-N\}+\epsilon}
+       \mathfrak M_{A,J}(V)^2.
+\end{equation}
+有限阶数、常数与下限阈值可以依赖于固定算术数据、参数范围、$C_m$、二进尺度支撑比较常数及 $\epsilon$。它们对于元素行及固定族中的 $\nu$ 一致。该估计直接包含 Gauss 检验函数；不对 $V$ 作环形支撑假设。将 $V(x)$ 换为 $x^{it_0}V(x)$，至多带来关于 $1+|t_0|$ 的固定多项式代价。
+\end{lemma}
+
+\begin{proof}
+固定一个特征标 $\nu$。在引理~\ref{lem:reflection-row-sectors} 中取 $\Psi_{\rm base}=\nu$，可为 $\nu(A)\chi_A(m)$ 的反射给出一个固定有限族，由实际的特征标组成。在任何良行素数变化之前，先选取它们共同的 $\mathfrak E,L$。按该引理将各行划分为有限多个单位分区、$S$ 赋值剩余类分区及良射线分区。这会保留每个良局部素数，包括行赋值被六整除的素数。
+
+对于指定 $O$ 二进尺度块中的一行，将其赋值为一的素数分成支撑于 $S$ 的 $m_{\rm sup}$ 与平方自由良乘积 $R$。于是 $(m)=m_{\rm pow}m_{\rm sup}R$，各因子的素支撑两两不交。冻结单位及实际理想 $m_{\rm pow},m_{\rm sup}$，然后将 $R$ 分割为实际光滑环带 $q_R\asymp Z^H$，其中 $H\ge0$，单位位于有界零尺度块中。在每个反射向量中保留这一行截断。公式~\eqref{eq:actual-residual-row-dyad} 给出
+\begin{equation}\label{eq:unmarked-row-width}
+ H\le M-O+O_{\rm fixed}(1/\log Z).
+\end{equation}
+固定行限制，包括与冻结因子互素的限制，均与对偶变量无关。
+
+在行分区转换之后，令定义~\ref{def:unmarked-reflected-block} 中的 $\mathcal F$ 为 $m_{\rm pow}$ 的良素因子，指数取其赋值模六的值。$R$ 的素因子指数为一。固定 $h_0$、$R$ 模 $M_{\rm ref}^2$ 的一个类，以及冻结素数处局部活跃性与 Ramanujan 项的选择。每个活跃的冻结良素数在 $m_{\rm pow}$ 中的指数至少为二。因此，
+\begin{equation}\label{eq:unmarked-powerful-radical}
+ q_{F_{\rm act}}^2\le q_{m_{\rm pow}},\qquad
+ 2A_0\le O+O_{\rm fixed}(1/\log Z).
+\end{equation}
+这里使用实际幂满二进尺度块的上比较界。$m_{\rm pow}$ 可能具有的 $S$ 素因子只会增大其范数。
+
+取 $X=Z^N$，将公式~\eqref{eq:reflection} 应用于公式~\eqref{eq:unmarked-central-mellin} 中的 Mellin 表示。其对偶和绝对收敛。在剩余平方自由部分的范数及立方部分的范数中插入固定光滑二进尺度分割，并固定对偶指标的单位及分歧指数。这些操作给出定义~\ref{def:unmarked-reflected-block} 中的块，且 $W$ 的半范数一致有界。不需要分割原检验函数 $V$：这里的紧支撑型函数是对偶截断、行截断及规范化倒根的乘积，而 $V^\sharp$ 仍作为核。
+
+固定一个小的 $\tau_{\rm ref}>0$。行长度 $H,O$、活跃长度 $A_0$ 及 $N$ 位于固定有界范围内。$S_0,N_0,B_0$ 也如此，因为它们对应的素数乘积都整除 $F_{\rm act}$。因此，引理~\ref{lem:unmarked-reflected-block} 后的尾项论证，能以任意预定的幂次节省去掉所有未保留的完整对偶块，代价为 $V$ 的一个有限半范数。其多项式代价包含下文的行计数与局部计数，但不包含舍去的对偶指标。先选择其核阶数，再增大命题中的 $A,J$，使 $\mathfrak M_{A,J}(V)$ 控制这个尾项半范数及块半范数。这是可能的，因为增大 $A$ 会扩大定义 $\mathfrak M_{A,J}$ 的上确界范围，增大 $J$ 会增大其权重。
+
+记 $e=e_\lambda$。源限制 $k\ge-4$ 给出 $e\ge-4\log 3/\log Z$。对于保留的块，
+\[
+ v+3\ell_b+e\le T_0+\tau_{\rm ref}.
+\]
+由于 $v,\ell_b\ge0$ 且 $T_0$ 有界，这也使每个保留的对偶长度有界。保留的对偶环带与 $k$ 的选择数仅为对数级。选取一个充分大的非负 $\epsilon_Z=O_{\rm fixed}(1/\log Z)$，以涵盖公式~\eqref{eq:unmarked-row-width} 与 \eqref{eq:unmarked-powerful-radical} 中的支撑偏移，并保证 $e\ge-\epsilon_Z$。
+
+公式~\eqref{eq:unmarked-reflected-energy} 中的指数满足
+\[
+ E_0\le\max\{H,T_0-S_0-B_0\}+\frac53\epsilon_Z+\tau_{\rm ref}.
+\]
+为看出这一点，使用 $\max(H,v+\ell_b)-\ell_b=\max(H-\ell_b,v)$，并舍去非正的核项。由于 $\ell_b,S_0,B_0\ge0$，第一个分支至多为 $H+2\epsilon_Z/3$。对于第二个分支，保留条件给出 $v\le T_0-3\ell_b-e+\tau_{\rm ref}$，故其至多为 $T_0-S_0-B_0+5\epsilon_Z/3+\tau_{\rm ref}$。此外，
+\[
+ \begin{split}
+ T_0-S_0-B_0
+ &=2H+2A_0-N-N_0-S_0-4B_0\\
+ &\le 2M-O-N+O(\epsilon_Z),
+ \end{split}
+\]
+这里使用公式~\eqref{eq:unmarked-row-width} 与 \eqref{eq:unmarked-powerful-radical}。因此，在冻结行部分固定时，每个保留块的指数都至多为
+\[
+ \max\{M-O,2M-O-N\}+\tau_{\rm ref}+O(\epsilon_Z).
+\]
+
+还须计数冻结部分与有限展开。每个幂满理想都唯一地写成 $x^2y^3$，其中 $y$ 平方自由：在每个素数处，$y$ 的指数是幂满指数的奇偶值，而正的奇指数至少为三。因此，由理想计数及 $\sum_yq_y^{-3/2}<\infty$，得到
+\[
+ \#\{m_{\rm pow}:q_{m_{\rm pow}}\ll Z^O\}\ll Z^{O/2}.
+\]
+平方自由的 $m_{\rm sup}$ 是 $S$ 的固定根理想的约数，只有有限种选择。$m_{\rm pow}$ 的良素因子处的局部分支，其重数具有约数型上界，Ramanujan 分配也如此。逐行应用约数 Cauchy 不等式，再对局部选择求和，代价为 $Z$ 的任意小幂。$h_0$、固定射线分区及单位的选择数有限，实际行环带与保留的对偶环带只带来 $\log Z$ 的幂次代价。这样，幂满贡献 $O/2$ 恰好被计入一次。
+
+将 $\tau_{\rm ref}$ 及各局部小幂损失选在给定的 $\epsilon$ 额度之内。然后增大依赖于固定数据的 $Z$ 阈值，使 $O(\epsilon_Z)$ 项也落在该额度内。由块界、上述计数及已经选定的尾项节省，证明公式~\eqref{eq:unmarked-completed-moment}。扭转断言来自命题~\ref{prop:completed-reflection} 中 $\mathfrak M_{A,J}$ 的范数扭转界。
+\end{proof}
+
+为明确等长情形使用的检验函数，令
+\[
+ V_{\rm G}(y)=\frac1{2\sqrt\pi}
+           \exp\!\left(-\frac{(\log y)^2}{4}\right).
+\]
+它直接满足命题~\ref{prop:completed-reflection} 的假设，具有 $\widehat V_{\rm G}(t)=e^{t^2}$，且对每个有限的 $A,J$，$\mathfrak M_{A,J}$ 均有限。因此，上一个引理可直接应用于它，无需额外作环形延拓。在 $X=Z$ 时，其精确 Mellin 形式为
+\[
+ \mathcal C_{V_{\rm G}}(Z;m,\nu)=\frac1{2\pi i}\int_{(4)}
+       Z^t e^{t^2}T(t+1/2,\nu\chi_\bullet(m))\,dt.
+\]
+在定义和中，系数仍以 $q_c^{-1/2}q_n^{-1}$ 规范化；尺度出现在 $V_{\rm G}(q_cq_n^3/Z)$ 中。
+
+最后取 $M=N=1$。实际 $O$ 二进尺度块中的指数为 $1-O/2+\epsilon$。非负的 $O$ 二进尺度块只有对数多个，且包含单位尺度块。先采用较小的损失，再对它们求和，得到对每个容许的 $V$ 都成立的等长结论：
+\begin{equation}\label{eq:unmarked-balanced-completed-moment}
+ \sum_{0<q_m\le C_mZ}|\mathcal C_V(Z;m,\nu)|^2
+ \ll Z^{1+\epsilon}\mathfrak M_{A,J}(V)^2.
+\end{equation}

@@ -1,0 +1,250 @@
+% Modified: Chinese translation and typesetting, 2026-11-16.
+% Original: OpenAI, https://github.com/openai/math; Apache-2.0.
+% 中文译稿：保留原文公式、标签与论证结构。
+\section{和乐与奇权的深度一取值}\label{sec:holonomy}
+
+由引理~\ref{lem:rational-descent}，一个 $x^{n-1}y$ 的系数非零的复范畴取值，会给出一个具有同样非消失性质的有理取值。我们直接从平坦联络构造这些复取值。这沿用了 \cite[命题~6.3]{Drinfeld} 中通过结合子构造奇权元素的方法；我们在此给出所需的正则化与相容性论证。本节先构造正则化输运（命题~\ref{prop:regularized-holonomy}），随后通过算子对数比较两条输运规则，最后在命题~\ref{prop:odd-depth-one} 中提取非零系数。
+
+\subsection{树端点与正则化输运}
+记 $\lambda=(2\pi i)^{-1}$，并置
+\[
+ X_I=\{(z_i)_{i\in I}\in\CC^I:z_i\ne z_j\text{ 对所有 }i\ne j\}.
+\]
+在 $X_I$ 上考虑普适对数辫联络 \cite[第~1.3~节]{Kohno}
+\begin{equation}\label{eq:holonomy-connection}
+ \Omega=\lambda\sum_{i<j}t_{ij}\,d\log(z_i-z_j),
+ \qquad dg=\Omega g.
+\end{equation}
+在每个固定权下，这是包络代数的一个有限维幂零商中的常微分方程。其解是在该商中的迭代积分的有限和，较晚时刻的微分乘在左边。
+
+该联络是平坦的。其系数均为闭形式；支撑在四个不同标签上的项相互交换；而由三标签辫关系及下式，$\Omega\wedge\Omega$ 中其余各项为零：
+\[
+ d\log(z_i-z_j)\wedge d\log(z_j-z_k)
+ +d\log(z_j-z_k)\wedge d\log(z_k-z_i)
+ +d\log(z_k-z_i)\wedge d\log(z_i-z_j)=0.
+\]
+这就是 Arnold 的对数形式关系 \cite{Arnold}。令 $u=z_i-z_j$、$v=z_j-z_k$，并使用 $z_k-z_i=-u-v$，即可得到该关系。现在，常微分方程的通常同伦变分公式表明，输运具有同伦不变性：固定端点的输运变分，等于将曲率用部分路径上的输运共轭后所得量的积分，这里该积分为零。也可以在每个权下对有限的迭代积分表达式求导来得到这一公式。由于 $\Omega$ 是本原的，输运是群状的。事实上，输运的余乘法与输运的张量平方，满足同一个以 $\Omega\otimes1+1\otimes\Omega$ 为形式、初值为 $1$ 的方程。
+
+我们先在固定尺度选择下定义端点数据。对于树 $p\in\mathcal T(I)$ 的每个内部节点 $d$，指定尺度 $s_d=\epsilon^{a_d}$，其中 $a_{\mathrm{root}}=0$，且指数沿向下的方向严格增大。将根的锚点置于 $0$。一个节点的左子节点，其锚点与该节点的锚点相同；右子节点的锚点则平移 $s_d$；沿树向下重复这一过程。因此，一个叶子的坐标显式地为
+\begin{equation}\label{eq:holonomy-tree-coordinate}
+ z_i(\epsilon)=
+ \sum_{d\text{ 位于 }i\text{ 上方}}
+ \mathbf1_{\{i\text{ 位于 }d\text{ 的右子树中}\}}\epsilon^{a_d}.
+\end{equation}
+当正数 $\epsilon$ 充分小时，这些是按指定叶序排列的互不相同的实点。曲线 $\epsilon\mapsto(z_i(\epsilon))_{i\in I}$ 称为 $p$ 的\emph{领状曲线（collar）}。例如，三叶对象 $a=((12)3)$ 和 $b=(1(23))$ 分别给出 $(0,\epsilon^u,1)$ 和 $(0,1,1+\epsilon^v)$，其中 $u,v>0$。因此，坐标 $(z_2-z_1)/(z_3-z_1)$ 从实区间内部趋向 $0$ 和 $1$，这将用于重结合。对于对象 $p$，令
+\[
+ K_d=\sum_{\substack{i\text{ 位于 }d\text{ 的左子树中}\\
+              j\text{ 位于 }d\text{ 的右子树中}}}t_{ij},
+ \qquad
+ E_p(\epsilon)=
+ \exp\left(\lambda\sum_dK_d\log s_d\right)
+\]
+固定树的所有 $K_d$ 相互交换。对于不交的节点，这直接来自不交弦关系。对于嵌套的节点，较小簇内的任一弦，都与从该簇到一个固定外部点的全部弦之和交换，因为两个相接的项给出 $[t_{ij},t_{ik}+t_{jk}]=0$；求和即证得该断言。
+
+对于这些选定的领状曲线族，极限端点之间的一条路径，是指由起始的向外领状曲线、一条连接普通构型的固定分段光滑路径，以及终止的向内领状曲线所代表的同伦类。以 $\mathcal P(I)$ 表示它们构成的群胚。不同 $\epsilon$ 处的截断通过领状曲线段来识别。将每个极限端点与其领状曲线上的一个选定点识别后，这就是通常的基本群胚。不同的容许指数系统将在下文比较，而不在这一定义中相互识别。
+
+对于 $\gamma:p\longrightarrow q$，在 $\epsilon$ 处截断领状曲线，并以 $G(\gamma_\epsilon)$ 表示通常的输运。所提出的正则化规则为
+\begin{equation}\label{eq:holonomy-regularized}
+ H_+(\gamma)=\lim_{\epsilon\to0^+}
+ E_q(\epsilon)^{-1}G(\gamma_\epsilon)E_p(\epsilon).
+\end{equation}
+我们还考虑规则 $H_-$，它通过对路径取复共轭，并将每条弦 $t_{ij}$ 替换为 $-t_{ij}$ 而得到；其端点标架为 $E_p^{-1}$。这些极限的存在性是下一个命题的一部分。
+
+两种插入运算的路径代表也同样具体。对于外插入，将一个外部坐标 $z_i(s)$ 替换为簇 $z_i(s)+\epsilon^M w_{ia}$，其中在每个 $\epsilon$ 下，$w_{ia}$ 沿外部路径固定，并给出所插入树的坐标。对于内插入，固定外部锚点，并让一个这样的簇沿缩放后的内部路径 $\epsilon^M w_{ia}(s)$ 运动。在每棵树内使用嵌套的更小尺度，并使插入尺度相对于每个外部分离距离都充分小。这些构造仅用于所得标签数至多为四的情形。下文的证明将表明，它们在延拓后的路径类上定义了协调一致的运算，且不依赖于充分分离的尺度选择。
+
+\begin{proposition}[正则化输运]\label{prop:regularized-holonomy}
+对于刚刚定义的树端点和标架，式~\eqref{eq:holonomy-regularized} 在每个权下都有极限。在对端点领状曲线作实插值所给的识别下，这一极限不依赖于容许的尺度指数。插入构造在延拓后的路径类上定义了协调一致的运算，且该极限保持重标号、外部块插入和内插入。对于 $H_-$，同样的断言成立。两条输运规则在元数为二的所有路径上一致，包括将两个实点的次序反转的路径。
+\end{proposition}
+
+\begin{proof}
+\emph{各端点处的收敛性。}
+若 $d$ 是 $i,j$ 的最低公共祖先，则式~\eqref{eq:holonomy-tree-coordinate} 给出
+\begin{equation}\label{eq:holonomy-collar-difference}
+ z_i-z_j=\sigma_{ij}\epsilon^{a_d}(1+r_{ij}(\epsilon)),
+ \qquad \sigma_{ij}\in\{1,-1\},
+\end{equation}
+其中 $r_{ij}$ 是正指数幂 $\epsilon^{a_e-a_d}$ 的一个有限带符号和。为所有这些指数差选取一个正下界 $\eta$。则
+\[
+ r_{ij}=O(\epsilon^\eta),\qquad
+ r_{ij}'=O(\epsilon^{\eta-1}),\qquad
+ \Omega=\lambda\sum_d K_d\,d\log s_d+R(\epsilon)\,d\epsilon,
+\]
+其中 $R$ 的每个系数都是 $O(\epsilon^{\eta-1})$。符号 $\sigma_{ij}$ 不贡献任何对数微分。
+
+这里以及下文的估计，都在固定的权截断 $N$ 下进行，并在模去大于 $N$ 的权所得的有限维商上使用任意范数。将 $g$ 换成 $E_p^{-1}g$ 后，奇异项被精确消去，因为各 $K_d$ 相互交换。剩余形式为 $E_p^{-1}R E_p\,d\epsilon$。在权至多为 $N$ 时，共轭只会引入 $\log\epsilon$ 的多项式幂，故其范数由下式控制：
+\begin{equation}\label{eq:holonomy-collar-bound}
+ C_N\epsilon^{\eta-1}(1+|\log\epsilon|)^N\,d\epsilon.
+\end{equation}
+它从 $0$ 到 $\epsilon$ 的积分为 $O_N(\epsilon^\eta(1+|\log\epsilon|)^N)$。因此，有限迭代积分公式，或截断代数中的微分方程，证明了收敛性，并对这些标架中的领状曲线输运与恒等元之差给出同样的界。
+
+领状曲线上的估计证明了式~\eqref{eq:holonomy-regularized} 中的极限存在；拼接、同伦不变性和群状性都传递到极限。由平坦性，同一个延拓后的同伦类的中间路径代表无论如何选择，所得结果都相同。
+
+\emph{端点尺度的独立性。}
+为核对指数独立性，用参数 $u\in[0,1]$ 对两个指数系统作线性插值。父节点与子节点指数之间的不等式始终成立，而有限多个指数差具有一致的正下界 $\eta$。在固定 $\epsilon$ 下的\mbox{这一插值上}，有
+\[
+ |r_{ij}|\leq C\epsilon^\eta,
+ \qquad |\partial_u r_{ij}|
+ \leq C\epsilon^\eta|\log\epsilon|.
+\]
+同样，换标架之前的奇异部分恰好为 $E^{-1}dE$。换标架后，插值上剩余形式的积分范数至多为 $C_N\epsilon^\eta(1+|\log\epsilon|)^{N+1}$。其输运趋于恒等元。因此，沿这些实插值路径识别端点，不改变式~\eqref{eq:holonomy-regularized}。
+
+\emph{两个插入恒等式。}
+我们已在 $\mathcal P(I)$ 上构造了不依赖于端点指数的输运。还需验证作为到第~\ref{sec:category}~节中弦范畴的函子所要求的插入运算。我们先比较每种插入的联络形式，再核对路径类上的运算。在上述形式的一条截断外部路径上，存在常数 $c,K>0$，使所有互异的外部坐标之间的距离至少为 $c\epsilon^K$。它们的总变差由一个不依赖于 $\epsilon$ 的常数控制，而其差的对数微分的积分范数为 $O(1+|\log\epsilon|)$。这些断言在领状曲线上由式~\eqref{eq:holonomy-collar-difference} 得到，在中间路径上则由紧性得到。
+
+在大小为 $O(\epsilon^M)$ 的偏移处插入固定构型，并在其中使用各自更小的嵌套尺度；选取 $M>2K$，同时使其大于所有外部尺度指数。以 $D=z_i-z_j$ 表示一个外部坐标差，以 $e$ 表示两个所插入偏移量的常数差。则
+\begin{equation}\label{eq:holonomy-outer-error}
+ d\log(D+e)-d\log D
+ =-\frac{e\,dD}{D(D+e)},
+ \qquad
+ \int\left|d\log(D+e)-d\log D\right|
+ \leq C\epsilon^{M-2K}.
+\end{equation}
+内部坐标差沿外部路径保持常数。将所有跨簇形式替换为外部形式，所得恰好是由式~\eqref{eq:holonomy-connection} 通过 $t_{ij}\mapsto t_{B_iB_j}$ 得到的联络。长度至多为 $N$ 的迭代积分之差，可通过每次改变一个因子来展开。误差界~\eqref{eq:holonomy-outer-error} 与其余因子的对数界，给出一个由 $\epsilon$ 的某个正幂乘以 $1+|\log\epsilon|$ 的某个幂所控制的误差。乘上两个端点标架后，仍保持趋于零：它们权至多为 $N$ 的系数都是 $\log\epsilon$ 的多项式。足以同时控制所有这些误差的一个界为
+\begin{equation}\label{eq:holonomy-insertion-bound}
+ C_N\epsilon^\gamma(1+|\log\epsilon|)^{3N},\qquad \gamma>0.
+\end{equation}
+
+完整的端点标架恰好分解为块代换下的外部标架，乘上所插入固定树的内部标架。后者在两个端点处相同，而且每条内弦都与每个外部块和交换，这已在第~\ref{sec:category}~节核对。因此，它们在归一化输运中相互抵消。这就证明了与外插入的相容性。
+
+对于内插入，保持外部构型固定，插入一条统一按 $\epsilon^M$ 缩放的可变内部路径 $\xi$。选取 $M>K$，其中 $c\epsilon^K$ 是其锚点与外部各点之间距离的下界。内部坐标的变差具有与上文相同的界。此时每个跨簇微分的积分范数至多为 $C\epsilon^{M-K}$；内部对数微分在统一缩放下不变。同样的迭代积分论证给出式~\eqref{eq:holonomy-insertion-bound}。另有一个额外标架因子。若 $B$ 是内部标签集，则该因子为
+\begin{equation}\label{eq:holonomy-central-scale}
+ \exp\bigl(\lambda M\log\epsilon\,T_B\bigr),
+ \qquad T_B=\sum_{\{i,j\}\subset B}t_{ij}
+          =\sum_{d\text{ 为内部节点}}K_d.
+\end{equation}
+事实上，缩放将每个内部尺度都乘以 $\epsilon^M$。对三标签关系求和可知，总弦 $T_B$ 在 $\mathfrak t_B$ 中是中心元素。所有外部标架因子也都与内弦交换。两个端点处这些共同的因子相互抵消，剩下的就是带原标签嵌入的未缩放内部输运。这一论证也包括向单个叶子插入的情形。当 $\epsilon$ 充分小时，所有以簇替换得到的路径都留在构型空间中，并随 $\epsilon$ 连续变化；因此，在通过领状曲线识别之后，它们定义同一个延拓后的同伦类。代表路径之间的一个同伦具有紧的中间部分，因此可在这一部分上一致地将插入尺度取得充分小；在整个同伦中施加同样的插入，就得到这些簇替换路径之间的同伦。增大尺度指数也给出一个始终不发生碰撞的路径同伦。因此，路径运算在延拓后的类上良定义，并与拼接相容，而极限恒等式就是这些运算的恒等式。
+
+\emph{路径运算的协调一致性。}
+对于参数为 $s,t\in[0,1]$、且满足上述一致界的截断外部路径和内部路径，使用同伦方形
+\[
+ F(s,t)_{ia}=z_i(s)+\epsilon^M w_{ia}(t).
+\]
+若 $|z_i(s)-z_j(s)|\ge c\epsilon^K$ 且 $|w_{ia}(t)|\le C$，则当 $\epsilon$ 充分小并且 $M>2K$ 时，不同簇之间的距离仍至少为 $c\epsilon^K-2C\epsilon^M>c\epsilon^K/2$；在一个簇内，坐标差为 $\epsilon^M(w_{ia}(t)-w_{ib}(t))\ne0$。因此，两条边界路线给出相同的路径类。嵌套插入在展平后相一致，因为 $z+\epsilon^M(w+\epsilon^Nv)=z+\epsilon^Mw+\epsilon^{M+N}v$。指数插值估计将其他容许尺度选择与这些选择相互识别，且归一化输运趋于恒等元。因此，上述可交换的标架因子精确地识别了这些运算。对于只有一个叶子的外树，将根尺度恢复为一，需要作一个比例为 $\rho$ 的正实伸缩；其输运为 $\exp(\lambda\log\rho\,T_B)$，并由 $T_B$ 的中心性，在两个端点的归一化输运中相互抵消。
+
+\emph{第二条输运规则与元数二。}
+对于 $H_-$，对 $\bar\gamma$ 应用同样的构造，并将 $t_{ij}$ 替换为 $-t_{ij}$，端点标架取为 $E_p^{-1}$。刚刚证明的所有估计和抵消恒等式仍然成立；对两条规则，重标号相容性都是直接的。在元数为二时，根尺度为 $1$，而两个端点坐标之差为 $1$ 或 $-1$。每条路径的坐标差的对数微分积分，都等于某个整数 $k$ 对应的 $k\pi i$，该整数的奇偶性由端点次序确定。第一条规则给出的和乐为 $\exp(kt_{12}/2)$。对路径取复共轭会使 $k$ 变号，而将弦取负又使其再次变号，因此第二条规则给出的和乐相同。这同时核对了整周转动与半周转动的情形。
+\end{proof}
+
+\subsection{完备化路径范畴的比较}
+两条输运规则现在恰好保持第~\ref{sec:category}~节要求的运算。为通过弦范畴的一个自同构比较它们，我们先证明，每条规则在完备化之后都成为同构。在 $\CC$ 上将 $\mathcal P(I)$ 线性化。在每个对象处，以增广理想的幂为其环路群代数赋予滤过；通过任意选定的参考路径，将此滤过移到每个箭头空间。更换参考路径相当于乘以一个群元素，并保持滤过的每一级。以 $\widehat{\CC\mathcal P(I)}$ 表示所得完备化，其余乘法为 $\Delta\gamma=\gamma\otimes\gamma$。
+
+下面的相伴分次比较是标准的纯辫和乐论证；参见 \cite[命题~3.6]{BarNatan}。对于刚构造的路径范畴，我们给出其中子午环路与完备化的步骤。
+
+\begin{lemma}\label{lem:holonomy-isomorphism}
+$H_+$ 和 $H_-$ 各自都延拓为完备化线性路径范畴与 $\mathcal C(I;\CC)$ 之间的同构。两者都保持余乘法及全部指定运算，且它们的相伴分次映射相同。
+\end{lemma}
+
+\begin{proof}
+固定一个对象，令 $P=\pi_1(X_I)$，并令 $I_P$ 为 $\CC[P]$ 中的增广理想。两点碰撞的子午环路正规生成 $P$。为直接看出这一点，在 $\CC^I$ 中用一个圆盘填充一条环路，并扰动其内部，使它与碰撞超平面横截相交于有限多个光滑点，同时避开这些超平面的复余维二交集。删去这些点周围的小圆盘，就将该环路表示为正向或负向子午环路的共轭之积。绕同一超平面的子午环路相互共轭，因为该超平面在其他超平面之外的光滑部分是道路连通的。因此，它们的类生成 $I_P/I_P^2$。这些类也线性无关：函数 $z_i-z_j$ 的绕数，在对应的正向子午环路上取值 $1$，在其余所有子午环路上取值 $0$。
+
+每个关于增广滤过的相伴分次代数，都由其次数一部分生成，因为 $I_P^r/I_P^{r+1}$ 由 $r$ 个来自 $I_P/I_P^2$ 的类的乘积张成。这些子午环路类满足无穷小辫关系。在两个互不相交的碰撞附近，两条局部子午环路交换。在一个三点碰撞附近，考虑将小的三点簇同时旋转 $2\pi$ 所得到的轨道环路。它与每条局部子午环路交换：圆周作用将任意这样的环路带过一个同伦，其两条边界复合恰是这两条环路的两种排列次序。它的次数一类是三个两点子午环路类之和，因为三个坐标差各绕行一周，其余所有坐标差的绕数都为零。因此，次数二的交换子给出 $[t_{ij},t_{ik}+t_{jk}]=0$（与 $t_{ij}$ 自身的交换子为零）。将这些局部环路移至基点，只会使它们发生共轭，从而其类只改变 $I_P^2$ 中的项，并不影响其次数二交换子。故存在满的分次代数映射
+\begin{equation}\label{eq:holonomy-meridian-surjection}
+ f:U(\mathfrak t_I\otimes\CC)
+ \longrightarrow\operatorname{gr}_{I_P}\CC[P].
+\end{equation}
+
+留数表明，正向两点子午环路的 $H_+$ 为 $1+t_{ij}+\text{权至少为二的项}$：对应的对数形式的积分为 $2\pi i$。对于 $H_-$，转动与弦同时变号，所得结果相同。端点归一化将环路输运用一个常数项为 $1$ 的级数作共轭，因而不改变其次数一项。因此，两种和乐都保持滤过，并且各自诱导一个分次映射
+\[
+ g:\operatorname{gr}_{I_P}\CC[P]
+ \longrightarrow U(\mathfrak t_I\otimes\CC)
+ \quad\text{其中}\quad g f(t_{ij})=t_{ij}.
+\]
+由于弦生成包络代数，有 $gf=\id$。现在，由 $f$ 的满射性可知，$f$ 与 $g$ 是互逆的同构。特别地，两种相伴分次和乐都是式~\eqref{eq:holonomy-meridian-surjection} 的同一个逆映射。
+
+相伴分次空间上的同构，可归纳提升为每个有限滤过商上的同构：先提升常数项，再逐权修正误差；单射性则由第一个非零权得到。取逆极限，就证明了关于环路代数完备化的断言。一条参考路径将每个其他箭头空间与一个环路代数挠子识别，因而同一断言在整个范畴上成立。保持余乘法来自群状性，而保持插入与重标号则来自命题~\ref{prop:regularized-holonomy}：先在路径上成立，再由连续性推广到其线性完备化。
+\end{proof}
+
+现在可以在同一个范畴上比较两个同构：
+\[
+ S=H_-H_+^{-1}:\mathcal C(I;\CC)\longrightarrow\mathcal C(I;\CC).
+\]
+它固定对象，保持余乘法及全部运算，并在元数为二时为恒等映射。其相伴分次映射为恒等映射，所以 $S-\id$ 在每个箭头空间上都提高权。算子
+\begin{equation}\label{eq:holonomy-operator-log}
+ \delta=\log S=
+ \sum_{j\geq1}\frac{(-1)^{j+1}}j(S-\id)^j
+\end{equation}
+逐权良定义，且是相容的导子与余导子。以下直接论证这两条法则。模去大于 $N$ 的权后，二项式多项式
+\[
+ S^s=\sum_{j=0}^{N}\binom{s}{j}(S-\id)^j
+\]
+对每个非负整数 $s$ 都与通常的幂一致。它保持复合、余乘法及每种插入的断言，都是关于 $s$ 的多项式恒等式。它们在所有这样的整数处成立，故恒等成立。对于余乘法，使用按总权 $N$ 截断的张量积。在 $s=0$ 处求导，恰好得到式~\eqref{eq:holonomy-operator-log} 的导子与余导子法则，以及与各运算的相容性。取齐次分量，对所有 $n>0$ 得到 $\delta_n\in\mathcal D_n(\CC)$。
+
+\subsection{一个非零的深度一取值}
+相容导子现已构造出来。我们将其齐次分量取值于重结合中系数为一的箭头，并将这个算子对数的取值与一条实路径的和乐比较。
+
+\begin{proposition}\label{prop:odd-depth-one}
+对每个奇数 $n\geq3$，存在 $\psi_n\in V_n$，使 $x^{n-1}y$ 的系数非零。等价地，它的普通 $y$-深度一部分是 $\ad_x^{n-1}y$ 的非零倍数。
+\end{proposition}
+
+\begin{proof}
+使用第~\ref{sec:category}~节中的对象 $a,b$ 及系数为一的箭头 $\alpha$。令 $\beta$ 为从 $a$ 到 $b$ 的保持次序的实重结合路径，并置
+\[
+ \Phi=H_+(\beta),\qquad U=S(\alpha),\qquad
+ \theta=S|_{\operatorname{End}(a)}.
+\]
+将 $\Phi,U$ 与箭头系数识别。由于系数为 $h$ 的箭头为 $\alpha h_a$，精确地有
+\begin{equation}\label{eq:holonomy-arrow-action}
+ S_{ab}(h)=U\theta(h).
+\end{equation}
+路径 $\beta$ 是实的，因此其复共轭就是它自身，且 $H_-(\beta)=\Phi(-t_{ij})$。故
+\begin{equation}\label{eq:holonomy-exact-comparison}
+ U\theta(\Phi)=\Phi(-t_{ij}).
+\end{equation}
+源对象处的 $x$ 和靶对象处的 $y$ 由元数为二的插入运算固定。因此，对 $\alpha y_a=y_b\alpha$ 应用 $S$，得到
+\begin{equation}\label{eq:holonomy-source-action}
+ \theta(x)=x,\qquad \theta(y)=U^{-1}yU.
+\end{equation}
+源对象处的总弦 $T$ 也保持不变。
+
+$\Phi$ 的线性项为零。沿保持次序的实路径，每个坐标差的符号恒定，所以相应的积分是端点坐标差绝对值之比的对数。用标架归一化，会减去对应最低公共祖先尺度的对数。由式~\eqref{eq:holonomy-collar-difference}，每个余下的比值都趋于 $1$。这对每条弦分别证明了该断言。由于 $\theta$ 保持滤过，式~\eqref{eq:holonomy-exact-comparison} 表明 $U$ 的线性项也为零。两个级数都是群状的。它们的对数是本原的，且权至少为二，所以由式~\eqref{eq:category-three-split}，这些对数属于 $x,y$ 上的完备自由 Lie 代数。每个这样的 Lie 单项式都使用两个字母，因为单字母上的自由 Lie 代数只有权一部分。因此，$\Phi,U$ 只依赖于 $x,y$，并且
+\begin{equation}\label{eq:holonomy-exact-xy}
+ U\theta(\Phi)=\Phi(-x,-y),\qquad
+ \Phi-1,\ U-1\in J,
+\end{equation}
+其中 $J$ 是 $\CC\langle\!\langle x,y\rangle\!\rangle$ 中由每项至少包含一个 $y$ 的级数构成的闭双边理想。
+
+式~\eqref{eq:holonomy-source-action} 中的共轭对 $y$ 的改变仅涉及 $J^2$ 中的项，因为 $U-1\in J$。因此，通过代入，在整个级数代数上得到
+\[
+ (\theta-\id)(J^r)\subseteq J^{r+1}\quad(r\geq1),
+ \qquad\theta\equiv\id\pmod{J^2}
+\]
+（它固定纯 $x$ 项）。将式~\eqref{eq:holonomy-exact-xy} 模 $J^2$ 约化，得到
+\begin{equation}\label{eq:holonomy-unit-difference}
+ U-1=\Phi(-x,-y)-\Phi(x,y)\pmod{J^2}.
+\end{equation}
+这是关于系数为一的箭头的像的陈述。为过渡到其无穷小取值，在这一箭头空间上置 $N=S_{ab}-\id$。由式~\eqref{eq:holonomy-arrow-action}，对于 $h\in J$，有
+\[
+ N(h)=(U-1)\theta(h)+(\theta(h)-h)\in J^2.
+\]
+更一般地，当 $r\geq1$ 时，有 $N(J^r)\subseteq J^{r+1}$。由于 $N(1)=U-1\in J$，所有满足 $j\geq2$ 的 $N^j(1)$ 都属于 $J^2$。因此，算子对数给出
+\begin{equation}\label{eq:holonomy-log-depth-one}
+ \delta(\alpha)=U-1
+ =\Phi(-x,-y)-\Phi(x,y)\pmod{J^2}.
+\end{equation}
+
+还需计算 $\Phi$ 的一个收敛系数。令中心元素 $T$ 为零，并使用 $s=(z_2-z_1)/(z_3-z_1)$。将三个坐标差写成一个公共因子分别乘以 $s,s-1,1$，可见公共对数微分的系数为 $T$，而余下的联络为
+\begin{equation}\label{eq:holonomy-interval-connection}
+ \lambda\left(x\frac{ds}{s}+y\frac{ds}{s-1}\right),
+ \qquad 0<s<1.
+\end{equation}
+重结合路径以正实切向从 $s=0$ 走向 $s=1$。在 $dg=\Omega g$ 的约定下，$x^{n-1}y$ 的系数中的 $y$ 对应最早的积分时刻。因此，对 $n\geq2$，该系数为
+\begin{equation}\label{eq:holonomy-zeta-integral}
+\begin{split}
+ [x^{n-1}y]\Phi
+ &=\lambda^n
+ \int_{0<s_1<\cdots<s_n<1}
+ \frac{ds_1}{s_1-1}\frac{ds_2}{s_2}\cdots\frac{ds_n}{s_n}\\
+ &=-\frac{\lambda^n}{(n-1)!}
+ \int_0^1\frac{(-\log t)^{n-1}}{1-t}\,dt
+ =-\lambda^n\sum_{q\geq1}\frac1{q^n}.
+\end{split}
+\end{equation}
+这里 $[w]$ 表示结合字 $w$ 的系数。为说明收敛性及最后一个等式，将 $(1-t)^{-1}=\sum_{q\geq0}t^q$ 展开，并对非负被积函数应用单调收敛定理；代换 $t=e^{-u}$ 给出各项积分 $(n-1)!/(q+1)^n$。该级数在 $n\geq2$ 时收敛。正则化不改变这一系数。其标架因子在左边是纯 $y$ 级数，在右边是纯 $x$ 级数；一个非常数因子会使字以 $y$ 开头或以 $x$ 结尾，而 $x^{n-1}y$ 两者都不是。
+
+将两个自变量同时取负，会把权为 $n$ 的字乘以 $(-1)^n$。因此，对于奇数 $n\geq3$，式~\eqref{eq:holonomy-log-depth-one} 和式~\eqref{eq:holonomy-zeta-integral} 给出
+\begin{equation}\label{eq:holonomy-nonzero-odd}
+ [x^{n-1}y]\delta_n(\alpha)
+ =2\lambda^n\sum_{q\geq1}\frac1{q^n}\ne0.
+\end{equation}
+这里只使用了该实级数的正性，并未作任何算术独立性断言。泛函 $[x^{n-1}y]$ 在引理~\ref{lem:rational-descent} 的有限数据上是有理的。它在 $\delta_n\in\mathcal D_n(\CC)$ 上非零，意味着它在 $\mathcal D_n(\Q)$ 的某个元素上非零，而取值映射给出所需的 $\psi_n\in V_n$。最后，Lie 消去法，或对含有一个 $y$ 的带括号字作直接归纳，表明权为 $n$、深度为一的自由 Lie 空间，是由 $\ad_x^{n-1}y$ 张成的一维空间；其 $x^{n-1}y$ 系数为 $1$。
+\end{proof}

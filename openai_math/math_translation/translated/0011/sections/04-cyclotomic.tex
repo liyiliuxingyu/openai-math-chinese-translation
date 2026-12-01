@@ -1,0 +1,348 @@
+% Modified: Chinese translation and typesetting, 2026-11-14.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{解析秩为零时的分圆插值}
+\label{sec:cy:interpolation}
+
+分圆论证在一个二元族中转移非零中心值。其输入是每个非零顶点处归一化赋值的一致上界，输出是余秩为零的基点处的非消失性。这里使用的类是 Kato 的 zeta 类，而额外变量来自 $\Q$ 的实分圆 $\Ztwo$ 扩张。
+
+沿用 $T=T_2(E)$，并置 $V_2=T\otimes_{\Ztwo}\Qtwo$。局部权、有限 Sha 长度及周期归一化均采用第~\ref{sec:preliminaries} 节的约定，$D(h)$ 则由式~\eqref{eq:transfer-normalized-value} 定义。我们证明定理~\ref{thm:cyclotomic-bound} 和~\ref{thm:cyclotomic-interpolation}，并保留其陈述中一致特殊化误差与固定基点所需维数阈值之间的区别。
+
+对于 $\F_2$ 上的二维表示，可约等价于它是平凡模的扩张。因此，这两种情形穷尽了剩余表示的可能性。证明分为三个阶段：在一个固定整格中构造类，确定其中心行列式，然后应用二元同余。剩余可约性使分圆复形在 $(2)$ 处局部化后成为自由的；不可约情形则使用引理~\ref{lem:h:pivot-clearing} 中的有界清分母因子。
+
+\subsection{正分圆复形}
+
+在系数素数 $2$ 处，上链构造必须包含实位。下文定义的正复形去除实位上链，并保留它们经连接映射产生的不变直线。我们将把这条固定直线与 zeta 类结合，形成一个行列式，其中心值检测余秩为零的基点处的非消失性。
+
+置
+\[
+ \Gamma=\Gal(\Q_\infty/\Q),\qquad
+ \Lambda=\Ztwo[[\Gamma]]=\Ztwo[[t]],\qquad
+ \mathcal O=\widehat{\Lambda_{(2)}},\qquad
+ \Omega=\mathcal O/2\mathcal O=\F_2((t)),
+\]
+其中 $\Gamma$ 的一个生成元对应于 $1+t$。这里取的是 $2$ 进完备化。$\mathcal O$ 中的元素模每个 $2^M$ 都只有有限的负次 Laurent 部分，但未必在 $t=0$ 处有值。下文的每次中心求值，都是在将系数扩张到 $\mathcal O$ 之前，对一个有理 Iwasawa 类或 $\Lambda[1/2]$ 中的元素进行的。
+
+对于式~\eqref{eq:cy:cube} 中的一个族，令 $G=(\Z/2\Z)^b$ 的特征标由 $x\in\F_2^b$ 编号，并令 $\psi:G_{\mathbb Q}\to G$ 为其泛二次特征标：在 $x$ 处求值得到 $\chi_{h_x/h_0}$。置
+\[
+ R=\Lambda[G],\qquad
+ \mathbb T=T\otimes_{\mathbb Z _2}R,
+\]
+其上带有固定扭曲 $\chi_{h_0}$、泛扭曲 $\psi$ 以及逆分圆作用。可以将 $G$ 换成 $\psi$ 的实际像，然后再扩张标量。在定理~\ref{thm:cyclotomic-interpolation} 中的族内，若某个非零特征标在这个像上平凡，就已经直接给出结论。
+
+令 $S$ 为整除 $2N h_0\prod_{q\in\mathcal Q}q$ 的素数集合。对于 $q\in\mathcal Q$，以 $g_q\in G$ 表示其惯性元素，故 $x(g_q)=(-1)^{\lambda_q(x)}$。采用具有完备化系数拓扑的连续上链，并置
+\begin{equation}\label{eq:cy:positive-complex}
+ C_S^+(\mathbb T)=
+ \operatorname{Cone}\bigl(R\Gamma(G_{\mathbb Q,S},\mathbb T)
+              \longrightarrow R\Gamma(\mathbb R,\mathbb T)\bigr)[-1].
+\end{equation}
+这里的实位复形采用非负次数上的通常上链。在有限位不施加局部条件。我们记未经修改的复形为 $C_S(\mathbb T)=R\Gamma(G_{\Q,S},\mathbb T)$。本节中，\emph{通常整体上同调}始终指这种未经修改的上同调；它不要求在~$2$ 处具有普通约化。
+
+\begin{lemma}\label{lem:cy:positive-model}
+式~\eqref{eq:cy:positive-complex} 中的复形在 $R$ 上是完美的，并计算导出系数特殊化。存在一个类 $a\in H^1(C_S^+(\mathbb T))$，其有理张成空间为实位直和分量。它在该直和分量中的整指数只依赖于 $E$ 及固定的实位符号。
+\end{lemma}
+\begin{proof}
+下面说明使用整体上链时涉及的有限性与系数问题。对于 $R$ 的一个有限系数商，连续上链是自由系数模的有限乘积所成的滤过并。加细有限分割使这些模为平坦模；在 Artin 局部系数环上，它们是自由模。对于有限剩余系数，整体上同调在每个次数上均有限，且由整体对偶的实位条款，向实位的限制在大于二的次数上为同构 \cite[第~5.7.1.7 节]{Nekovar2006}。因此，剩余纤维具有有界的振幅及有限维上同调。由组成列及上同调长正合列，同样的振幅界对每个有限系数模都成立。
+
+这按如下方式给出一个有界有限自由模型。在剩余域上，分裂出无上同调的盘形复形，只留下有限多个上同调空间。将每个可逆的盘形复形微分提升到 Artin 系数商上，并将其消去。提升所得逆的可逆性来自极大理想的幂零性。等价地，也可以在一个自由分解上进行此操作；极小自由模型不可能有一个额外项，其约化的上同调为零，因为极小模型的剩余微分为零。因此，剩余各项的秩就是有限的剩余秩，且其界与系数商无关。在 Artin 局部环上，由同伦等价对应的极小模型互相同构。因此，提升它们的基变换可使这些模型沿 $R/\mathfrak m^n$ 相容。取逆极限便得到 $R$ 上的有界有限自由模型。有限自由系数的上链构造及同样的消去也证明了导出基变换。这一论证固定 $S$；它并不声称生成元的数目在 $S$ 变化时有一致界。
+
+族中的所有特征标都有相同的实位符号，所以实位处的作用是 $T\chi_{h_0}$ 上的固定作用扩张到 $R$ 后所得的作用。在其整不变直线上选取一个非零向量。该向量在纤维中的连接像为 $a$。有理椭圆表示没有整体不变向量，因而这个连接映射在有理意义下是单射。该选择及其指数均固定。还要注意，$H^1(\mathbb R,\mathbb T)$ 被~$2$ 消去；因此，任意通常上同调类的两倍都提升到正复形。所用的实位整体对偶输入是其在~$2$ 处修正后的形式 \cite[第~5.7.1--5.7.5 节]{Nekovar2006}；不变直线及提升断言来自这个通常实位锥的长正合列。对偶表述中使用的完全实位 Tate 上链在逆转~$2$ 后变得无上同调，因而不会保留这条不变直线。
+\end{proof}
+
+\subsection{固定模形式的 zeta 类与整系数映射}
+
+为了在温和分歧支撑增大时控制分母，我们在一个固定模形式的上同调格中构造所有类。令 $f$ 为 $E$ 对应的固定权二形式，并选定其固定的整上同调格，通过 Tate 扭曲使其有理表示成为~$V_2$。对于固定符号 $\xi\in\mathrm{SL}_2(\mathbb Z)$，Kato 的类 (8.1.2)--(8.1.3) 对任意 $m$ 以及任意包含 $mN$ 所有素因子的 $S$ 都存在。第~8.9 节中的迹是一个取值于下述格的同态：
+\[
+ \mathbb Z _2[\operatorname{Gal}(\mathbb Q(\mu_m)/\mathbb Q)]
+       \otimes V_{2,\mathbb Z _2}(Y_1(N))(1).
+\]
+第~8.11 节随后将其投影到固定模形式的格中。命题~8.12 给出其范数关系。这些断言在系数素数~$2$ 处成立 \cite[第~5.1、8.1、8.9--8.12 节]{Kato2004}。特别地，用来定义迹的辅助模曲线的级，并不成为投影所得新形式的级。
+
+选定所得固定有理表示与 $V_2$ 的一个同构。单个幂 $2^{c_E}$ 将其整格送入~$T$。选择在所需周期直线上投影非零的固定符号；这些符号的存在性以及兼顾两种符号的构造，已在 \cite[第~13.6 和~13.9 节]{Kato2004} 中明确给出。如有必要，取一个固定线性组合，只会再引入一个固定分母。
+
+下述整系数映射编码这个二元族。选取 $m=|h_0|\prod_{q\in\mathcal Q}q$，它是奇数，并被族中所有温和特征标的导子整除，包括 $\chi_{h_0}$ 的导子。在足够高的分圆层，记 $A_{m,n}=\Gal(\Q(\mu_{m2^n})/\Q)$，并令 $\Gamma_n$ 为它在实分圆塔中的商。Shapiro 同构将分圆域的上同调与取诱导群环系数的整体上同调相等同。沿环同态
+\begin{equation}\label{eq:cy:coefficient-map}
+ \mathbb Z _2[A_{m,n}]\longrightarrow
+       \mathbb Z _2[\Gamma_n\times G],\qquad
+ [\sigma]\longmapsto
+       \chi_{h_0}(\sigma)[\sigma|_{\Gamma_n}][\psi(\sigma)].
+\end{equation}
+将该类前推。如果选定的 Shapiro 约定有此要求，则在两边均使用逆作用。这是整系数模之间的同态，并作用于实际的上同调类。它既不要求除以 $|G|$，也不要求上同调特殊化映射满射。素数 $2$ 属于固定省略的支撑，因此命题~8.12 给出随 $n$ 增大的精确范数相容性。故前推后的类给出一个取 $\mathbb T$ 系数的整平滑化 Iwasawa 类，至多相差单个固定幂~$2^{c_E}$。
+
+我们已将所有特征标分量放入同一个模形式的格中。接下来的归一化问题是平滑化：去除它在 $(2)$ 处局部化之后以及在中心值 $t=0$ 处都必须无害。这是两个不同的要求，下面逐一检验。
+
+现在去除平滑化。在权二且 $r=r'=1$ 时，其因子为
+\begin{equation}\label{eq:cy:smoothing}
+ (c^2-c\sigma_c)(d^2-d\sigma_d).
+\end{equation}
+这是 \cite[定理~6.6 及 (4.2.4)]{Kato2004} 的特殊化。选择固定的 $e\geq\max(2,v_2(N))$，必要时增大它以兼顾有限多个固定符号的级。由中国剩余定理，可选取与 $6Nm$ 互素的 $c,d>1$，使得
+\[
+ c,d\equiv1\pmod{3N_{\mathrm{odd}}m},\qquad
+ c,d\equiv1+2^e\pmod{2^{e+1}}.
+\]
+它们在 \eqref{eq:cy:coefficient-map} 中的温和作用平凡。若 $\sigma_c$ 在 $\Gamma$ 中的作用为 $(1+t)^{\kappa(c)}$，则 $v_2(\kappa(c))=e-2$。模 $\mathcal O[G]$ 的极大理想，其平滑化因子为
+\[
+ 1-(1+t)^{\kappa(c)}\ne0\quad\hbox{在 }\mathbb F _2((t))\text{ 中}.
+\]
+因此，它是 $\mathcal O[G]$ 中的单位。其中心值为 $c(c-1)$，赋值恰为~$e$。对于 $d$ 以及采用逆平移的约定，同样的断言也成立。因此，去除平滑化既不会在 $(2)$ 处引入 $2$ 进分母，也不会引入不断增大的中心分母。整数 $c,d$ 随 $m$ 变化；这些同余固定的是所需的赋值，而不是它们确切的分圆群元素。
+
+记所得有理通常上同调类为 $z_S$。\citet[定理~9.7]{Kato2004} 适用于 $k=2,r=r'=1$。在特征标分量 $x$ 中，其中心互反公式在值非零时写为
+\begin{equation}\label{eq:cy:reciprocity-center}
+ v_2\bigl(\exp_2^*z_{S,x}(0)\bigr)
+ =v_2(\mathcal L(h_x))+
+  \sum_{\substack{q\in\mathcal Q\,,\ q\nmid h_x}}
+       v_2\bigl(\#E^{(h_x)}(\mathbb F _q)\bigr)+O_E(1)
+\end{equation}
+而中心值为零则给出对偶指数为零。整除 $2N$ 的省略素数已计入误差。
+为检验归一化，注意 \eqref{eq:cy:coefficient-map} 中的特征标和未经归一化，与 Kato 的迹相同。其温和二次 Gauss 和给出 $\sqrt{|h_x|}$，至多相差一个单位根。温和导子及其 Gauss 和都是 $2$ 进单位。周期向量是 $f$ 的固定符号向量。更明确地说，在所需符号直线上，将 $\delta(f,1,\xi)^{\pm}$ 所表示的周期写成 $c_\xi^{\pm}\Omega_E^{\pm}$。非零标量 $c_\xi^{\pm}$ 是固定的：\cite[定理~6.6]{Kato2004} 的特征标和公式对每个温和特征标都使用同一个 $\delta(f,1,\xi)^{\pm}$。温和特征标通过其 $L$ 值及 Gauss 和进入公式，而不通过重新选择的周期向量。与 $E^{(h_x)}$ 在 $2$ 处的极小微分的比较具有有界赋值，因为该处只有有限多个局部扭曲类。在一个良约化的未使用素数处，省略的因子为
+\[
+ 1-\frac{a_q(E)\chi_{h_x}(\operatorname{Fr}_q)}q+\frac1q
+       =\frac{\#E^{(h_x)}(\mathbb F _q)}q;
+\]
+在一个良约化的分歧素数处，局部 $L$ 因子为~$1$。这些给出了 \eqref{eq:cy:reciprocity-center} 中所有变化的因子。
+
+\subsection{有理整除性与局部 Euler 修正}
+
+现在排除 zeta 行列式在 $(2)$ 之外的极点，并逐一计入所有省略的 Euler 因子。记 $A=\Lambda[1/2]$。\cite{Kato2004} 的定理~12.5(3) 是 $A$ 上高度一的整除性；其中可能出现的局部 $H^2$ 修正来自算术位~$2$。它不一定支撑在 Iwasawa 理想~$(2)$ 上。该定理中的整体群在此素数之外使用 $j_*$。我们不使用定理~12.5(4) 中更强的整性断言。对于非 CM 椭圆曲线，特征零像条件由开像定理提供，与剩余像无关。对于 CM 情形，每个素数处所需的有理断言，包括~$2$ 处的断言，由 \cite[定理~2.6 及注~2.7]{BurungaleTian2026} 提供。这两个断言均未声称二次群环中的一致整性。有理上同调的结论，包括 \citet[定理~12.4]{Kato2004}，给出一次上同调秩为一、二次上同调为挠模，且其他次数上的上同调秩均为零。实位修改添入其不变直线。因此，正复形的每个泛型特征标分量在一次上同调中秩为二，而在所有其他次数中的秩均为零。
+
+固定一个特征标分量 $h$，并记 $V_h=V_2\chi_h$。令 $C_{j_*}$ 为 Kato 表述中的有理 Iwasawa 复形，$C_S$ 为有理的完全整体复形。在奇素数处置
+\[
+ W_q=H^1(I_q,V_h).
+\]
+局部化三角形的局部锥为
+\begin{equation}\label{eq:cy:local-block}
+ Q_q=R\Gamma\bigl(G_{\mathbb F _q},
+                   W_q\otimes A(\Gamma^\iota)\bigr)[-1]
+   =\left[W_q\otimes A
+       \xrightarrow{\ 1-\gamma_q\operatorname{Fr}_{W_q}\ }
+             W_q\otimes A\right]
+\end{equation}
+其项位于一次与二次。这里 $\gamma_q$ 表示选定约定下的标量分圆 Frobenius。它的指数非零。因此，$D_q=\det(1-\gamma_q\operatorname{Fr}_{W_q})$ 是 $A$ 中的非零元素，且 \eqref{eq:cy:local-block} 中的映射为单射。在整除 $D_q$ 的一个高度一素理想处局部化后，这仍然成立：局部化并不意味着模该素理想约化。因此
+\[
+ H^1(Q_q)=0,\qquad
+ \operatorname{length}_{A_{\mathfrak p}}H^2(Q_q)_{\mathfrak p}
+       =v_{\mathfrak p}(D_q).
+\]
+长正合列给出
+\begin{equation}\label{eq:cy:local-sequence}
+ \begin{gathered}
+ H^1(C_{j_*})\simeq H^1(C_S),\\
+ 0\longrightarrow H^2(C_{j_*})\longrightarrow H^2(C_S)
+       \longrightarrow\bigoplus_{q\in S\setminus\{2\}}H^2(Q_q)
+       \longrightarrow H^3(C_{j_*}).
+ \end{gathered}
+\end{equation}
+特别地，$H^2(C_S)$ 的长度至多为 $H^2(C_{j_*})$ 的长度加上各局部长度之和。这里不需要断言 $H^3(C_{j_*})$ 为零。
+
+在一个良约化的未使用素数处，$W_q=V_h(-1)$，所以将二次 Frobenius 符号计入 $Z$ 后，有
+\begin{equation}\label{eq:cy:local-euler}
+ D_q=P_q(Z),\qquad P_q(Z)=1-\frac{a_q(E)}q Z+\frac1q Z^2.
+\end{equation}
+在一个良约化的活跃素数处，惯性在 $V_h$ 上的作用为 $-1$。其有理惯性上同调为零，故 $W_q=0$ 且 $D_q=1$。
+
+在固定坏素数处，一般表达式是 \eqref{eq:cy:local-block} 中的 $H^1(I_q,V_h)$。不加区别地将其替换为 $V_h^{I_q}(-1)$ 是错误的。例如，在分裂乘性约化处，
+\[
+ V_h^{I_q}=\mathbb Q _2(1),\qquad
+ H^1(I_q,V_h)=\mathbb Q _2(-1),
+\]
+正确的行列式是 $1-\gamma_q/q$，其中心值非零。错误的替换会给出 $1-\gamma_q$。一般而言，由局部对偶和 Weil 配对可得 $D_q(0)\ne0$：$H^2(\mathbb Q _q,V_h)=H^0(\mathbb Q _q,V_h)^*=0$，因为局部域上的椭圆曲线挠点群有限。因此，固定坏素数修正对每一种约化类型都具有非零中心值。
+
+令 $z_{\mathrm{BK},h}$ 表示有理 Kato zeta 直线在其实分圆分量中的一个生成元。与上文构造的固定模形式类的有理比较，只在取出特征标分量后进行。两个整体 Iwasawa $H^1$ 模的秩均为一。它们在分圆有限阶特征标处的互反律相同，至多相差省略的 Euler 因子、一个非零常数及一个群样单位。这由互素 Gauss 和的分解及固定周期比较得出；将导子指数限制为某个固定奇偶性，即可消去任何因子 $\chi_h(2)^n$。由分圆非消失性，这些检验中有无穷多个具有非零中心值，如 \cite[定理~13.5(2)]{Kato2004} 中所用。在清去标量比值的有限多个分母后，两者之差是一个在无穷多个有限阶特征标处为零的幂级数。Weierstrass 准备定理迫使这个差为零。这证明了泛型比较，而无须等同变化的扭曲新形式的整格。其在 $\mathbb Q _2$ 中的非零标量可以依赖于 $h$，且不必具有一致有界的 $2$ 赋值：每个这样的标量都是 $A$ 的单位，不影响 $A$ 上高度一的整除性。一致的整性界与中心界则涉及实际的固定模形式类，以及 \eqref{eq:cy:reciprocity-center} 中的固定周期向量。
+
+式~\eqref{eq:cy:local-sequence}--\eqref{eq:cy:local-euler} 现在精确说明了非本原因子如何进入整除性。在 $A$ 的任一高度一素理想 $\mathfrak p$ 处，扩大整体复形使其二次上同调长度的增量至多为 $\sum_qv_{\mathfrak p}(D_q)$，而将秩一 zeta 生成元乘以 $\prod_qD_q$，恰好使其指数增加这一数量。为兼顾 Kato 的系数素数修正，还将该类乘以固定元素 $F_2\in\Lambda$，使其在 $A$ 上被相关局部 $H^2_{\mathrm{Iw}}$ 的特征理想整除。可选取 $F_2(0)\ne0$。事实上，导出局部控制给出
+\[
+ H^2_{\mathrm{Iw}}(\mathbb Q _2,T\chi_h)_\Gamma\otimes\mathbb Q _2
+       =H^2(\mathbb Q _2,V_h)=0,
+\]
+所以该特征理想没有因子 $t$。在 $2$ 处的局部扭曲类是固定的，一个元素即可兼顾其有限集合。
+
+同样，有理比较中的任何额外固定 Euler 因子，都可利用实际的块 \eqref{eq:cy:local-block}，通过一个具有非零中心值的固定乘积来清去。记总的固定乘子为~$F_E$。乘以它只会改变 \eqref{eq:cy:reciprocity-center} 及整性界中的固定常数。对于修正后的类，仍记为 $z_S$，我们在 $A$ 的每个高度一素理想 $\mathfrak p$ 处都有
+\begin{equation}\label{eq:cy:divisibility}
+ \operatorname{length}_{A_{\mathfrak p}}H^2(C_S)_{\mathfrak p}
+ \leq
+ \operatorname{length}_{A_{\mathfrak p}}
+       \bigl(H^1(C_S)/Az_{S,h}\bigr)_{\mathfrak p}.
+\end{equation}
+
+对于变化的未使用素数，还需在整系数层面检验约定。在 $\mathcal O[G]$ 中，$P_q(Z)$ 和 $Z^2P_q(Z^{-1})$ 都是单位：其约化是非零多项式在非常值分圆 Frobenius 处的求值。恒等式
+\[
+ P_q(Z)-Z^2P_q(Z^{-1})=\frac{q-1}{q}(1-Z^2)
+\]
+表明其比值 $r_q$ 模~$2$ 为 $1$。若 $g_q$ 是泛惯性元素，则
+\begin{equation}\label{eq:cy:reciprocal-correction}
+ U_q=1+\frac{r_q-1}{2}(1+g_q)\in\mathcal O[G]^\times
+\end{equation}
+是整的。在活跃特征标处，它为 $1$；在未使用的特征标处，它为 $r_q$。其未使用情形下的中心值为 $1$，因为在那里 $Z=\pm1$。因此，可在特征标求值之前协调逆 Frobenius 约定，而不必为每个素数引入一个分母。这些单位的乘积具有相同性质。所得有理特征标坐标采用 \eqref{eq:cy:divisibility} 中的 Euler 约定。
+
+\begin{lemma}[固定格中的 zeta 类]\label{lem:cy:kato-class}
+对于每个二元族及其分歧集合 $S$，修正后的类 $z_S$ 满足中心互反公式 \eqref{eq:cy:reciprocity-center} 和有理整除性 \eqref{eq:cy:divisibility}。存在仅依赖于 $E$ 的 $c_E\ge0$，使得
+\[
+ 2^{c_E}z_S\in
+ H^1\!\left(C_S(\mathbb T)\otimes_R^{\mathbf L}\mathcal O[G]\right).
+\]
+同一个指数适用于所有 $S$、二元族以及具有指定局部类的固定因子 $h_0$。这里所显示的上同调是 Iwasawa 复形的导出标量扩张。
+\end{lemma}
+\begin{proof}
+整系数映射使用固定模形式的格，不对特征标取平均。去除平滑化及每个变化素数处的约定修正，在 $\mathcal O[G]$ 上都是单位。乘子 $F_E$ 固定。因此，上述构造以一个固定指数给出所显示的断言，同时给出所述两个比较公式。
+\end{proof}
+
+\subsection{行列式及其中心特殊化}
+
+zeta 类现在受到两种控制：有理整除性将排除其行列式坐标在 $(2)$ 之外的极点，而固定格控制该类在 $(2)$ 处的整分母。下面确定它在 $t=0$ 处的行列式坐标。这一步将这些上同调控制转化为关于 $D(h)$ 的陈述。
+
+选择可逆 $R$ 模 $\det_R^{-1}C_S^+(\mathbb T)$ 的一组基；由于 $R$ 是局部环，这样的基存在。将 $2z_S$ 提升到有理正上同调，并取它与 $a$ 的楔积。因子 $2$ 固定，而两个提升之差是一个实位类，不改变这个楔积。令 $u$ 为其泛型行列式坐标，其中包含上文的固定乘子 $F_E$。实位直和分量不在 $A$ 上引入高度一挠性。因此，\eqref{eq:cy:divisibility} 说明 $u_x$ 在 $\Lambda$ 的任何高度一素理想处都没有极点，唯一可能的例外是 $(2)$。由于 $\Lambda$ 正规，
+\begin{equation}\label{eq:cy:rational-integrality}
+ u_x\in\Lambda[1/2]\qquad\hbox{对每个 }x.
+\end{equation}
+这两个闭上链在扩张到 $\mathcal O[G]$ 后具有共同分母，其界为固定幂 $2^{C_{\mathrm{int}}}$。这来自引理~\ref{lem:cy:kato-class} 以及提升所需的因子 $2$。
+
+\begin{proposition}[中心行列式公式]\label{prop:cy:specialization}
+存在仅依赖于固定曲线及局部类的常数 $C_{\mathrm{loc}}$，具有如下性质。设 $c_2(E^{(h_x)})=0$。若 $L(E^{(h_x)},1)=0$，则 $u_x(0)=0$；若 $L(E^{(h_x)},1)\ne0$，则
+\begin{equation}\label{eq:cy:determinant-center}
+ \bigl|v_2(u_x(0))-D(h_x)\bigr|\leq C_{\mathrm{loc}}.
+\end{equation}
+$t=0$ 处的有理正复形仅在一次具有上同调，其维数为二，因此这些都是同一个行列式的特殊化。
+\end{proposition}
+\begin{proof}
+简记 $T_h=T_2E^{(h_x)}$ 和 $A_h=E^{(h_x)}[2^\infty]$。在每个有限位采用整 Kummer 子群
+\[
+ K_v=\operatorname{im}\bigl(E^{(h_x)}(\mathbb Q _v)^{\wedge}_2
+                              \longrightarrow H^1(\mathbb Q _v,T_h)\bigr)
+\]
+当 $v\ne2$ 时，它是整个 $H^1(\mathbb Q _v,T_h)$。在整系数层面说明这一点的一种方法，是使用逆极限 Kummer 正合列：其商为 $T_2H^1(\mathbb Q _v,E^{(h_x)})$，后者为零，因为局部 Tate 对偶将局部 Weil--Ch\^atelet 群的 $2$ 部分与局部点群有限的 $2$ 完备化的对偶相等同。在 $2$ 处，商
+\[
+ L_2=H^1(\mathbb Q _2,T_h)/K_2
+\]
+是秩一自由 $\mathbb Z _2$ 模。同一个 Kummer 正合列及局部 Tate 对偶，将它与 $E^{(h_x)}(\mathbb Q _2)^{\wedge}_2$ 的自由部分的 $\mathbb Z _2$ 对偶相等同。
+
+对偶指数将 $L_2\otimes\mathbb Q _2$ 与一维 de Rham 目标相等同。为明确其整格比较，置
+\[
+ B_2=E^{(h_x)}(\mathbb Q _2)^{\wedge}_2/\mathrm{tors}
+\]
+并选择极小微分 $\omega_h$。Bloch--Kato 指数与经典椭圆指数的 Kummer 像一致，后者是在一个充分小的开子群上形式对数的逆。这个比较对每种约化类型都成立 \cite[定义~3.10 及例~3.11]{BlochKato1990}。对偶指数在局部 Tate 对偶下是该指数的伴随 \cite[第~II 节及命题~II.5]{Berger2003}。将形式对数延拓到有理化的局部点群，并记 $\log_{\omega_h}(B_2)=\lambda_h\mathbb Z _2$。由整系数下的等同 $L_2=\operatorname{Hom}_{\mathbb Z _2}(B_2,\mathbb Z _2)$，得到
+\[
+ \exp_2^*(L_2)=\lambda_h^{-1}\mathbb Z _2\omega_h,
+\]
+这里利用 Weil 配对将 de Rham 目标等同于 $\mathbb Q _2\omega_h$。因此，相对格赋值由局部曲线及微分确定。由于只出现有限多个局部扭曲类，这些赋值一致有界。
+
+关于 Selmer 余秩的假设意味着，紧有限 Selmer 群为挠群，而离散有限 Selmer 群的长度为 $s(h_x)$。因此，有理 Poitou--Tate 对偶将通常整体 $H^1$ 与 $2$ 处的奇异直线相等同，并给出在有理意义下通常整体 $H^2=0$。加入实位不变直线，便得到所述一次上同调维数为二。这等于泛型秩，所以完美复形的导出基变换在不改变有理上同调秩的情况下，特殊化其行列式。
+
+下面进行整长度计算。令 $J$ 为整体 $H^1(G_{\mathbb Q,S},T_h)$ 的自由部分在 $L_2$ 中的像，并置 $i=\operatorname{length}(L_2/J)$。相互正交的 Kummer 条件对应的紧型与离散型 Poitou--Tate 正合列包含
+\[
+\begin{aligned}
+ 0\longrightarrow L_2/J
+ &\longrightarrow \operatorname{Sel}_{2^\infty}(E^{(h_x)}/\mathbb Q)^\vee
+ \longrightarrow H^2(G_{\mathbb Q,S},T_h)\\
+ &\longrightarrow \bigoplus_{q\in S}H^2(\mathbb Q _q,T_h)
+ \longrightarrow H^0(\mathbb Q,A_h)^\vee\longrightarrow0,
+\end{aligned}
+\]
+其中插入通常的实位 Tate 上同调项。这些项被 $2$ 消去，其维数由 $T$ 的固定维数控制。取长度并使用局部对偶，得到
+\begin{equation}\label{eq:cy:pt-length}
+ \operatorname{length}H^2(G_{\mathbb Q,S},T_h)
+   =s(h_x)-i+\sum_{q\in S}\operatorname{length}H^0(\mathbb Q _q,A_h)
+      +O_E(1).
+\end{equation}
+该正合列来自具有有限 Kummer 条件和实位 Tate 上同调修正的整 Poitou--Tate 对偶 \cite[第~5.7.1.6、5.7.4--5.7.5 及~6.9.1 节]{Nekovar2006}。自由的实位不变直线已由 $a$ 计入；只有有界的实位挠项进入上述误差。在坏素数处，不以不分歧条件替代 Kummer 条件。整体挠性通过其到 $E^{(h_x)}(\mathbb Q _2)[2^\infty]$ 的单射受到控制，后者的阶由固定的局部扭曲类控制。同理，在 $2$ 及固定坏素数处的有限项也有界。在通常上同调与正上同调之间转换，只改变这些有界的实位及整体挠项。
+
+先假设中心值非零。$z_{S,x}(0)$ 在自由整体直线中的坐标具有赋值
+\[
+ v_2(\exp_2^*z_{S,x}(0))-i+O_E(1).
+\]
+对于逆行列式，二次中的挠性减去其长度，而一次中的挠性加上其长度。该符号可在位于一次与二次的复形 $[\mathbb Z _2\xrightarrow{2^a}\mathbb Z _2]$ 上检验：其逆行列式格在有理行列式中映为 $2^a\mathbb Z _2$。因此，向量坐标的赋值减少~$a$。使用 \eqref{eq:cy:pt-length}，两次出现的 $i$ 抵消，剩下
+\[
+ v_2(u_x(0))=
+ v_2(\exp_2^*z_{S,x}(0))-s(h_x)
+       -\sum_{q\in S}\operatorname{length}H^0(\mathbb Q _q,A_h)+O_E(1).
+\]
+
+在一个活跃的良约化素数处，二次惯性在 Tate 模上的作用为 $-1$。因此，它在 $A_h$ 上的不变量恰为 $E[2]$，再取 Frobenius 不变量，得到长度~$t_q$。在一个未使用的良约化素数处，约化将局部挠点群的 $2$ 部分与 $E^{(h_x)}(\mathbb F _q)[2^\infty]$ 相等同，其长度为 $v_2(\#E^{(h_x)}(\mathbb F _q))$。这些未使用项恰好与 \eqref{eq:cy:reciprocity-center} 中的相应项抵消。活跃项，包括 $h_0$ 的素因子所对应的项，总和为 $2w(h_x)$。所有其他项都已得到与不断增大的支撑无关的界。这就证明了 \eqref{eq:cy:determinant-center}。
+
+若中心值为零，则互反律使对偶指数为零。于是，有理通常特殊化满足 $2$ 处的有限条件，并自动满足其他各处的有限条件。它属于有理有限 Selmer 群，而该群为零。因此，它与实位类的楔积为零。恒定秩的行列式特殊化证明 $u_x(0)=0$。
+\end{proof}
+
+\subsection{剩余自由性与下界}
+
+中心公式通过行列式赋值表达 $D(h)$。当剩余表示是平凡模的扩张时，我们可以直接控制这个赋值：正复形扩张到 $\mathcal O[G]$ 后，成为位于一次的秩二自由模。固定格中的类随即给出下界，不因不断增大的分歧支撑而产生任何损失。
+
+\begin{lemma}[剩余上同调的集中]\label{lem:cy:residual-free}
+若 $E[2]$ 是两个平凡 $\F_2$ 模的扩张，则在导出范畴中存在同构
+\[
+ C_S^+(\mathbb T)\otimes_R\mathcal O[G]
+       \simeq \mathcal O[G]^2[-1].
+\]
+\end{lemma}
+\begin{proof}
+环 $\mathcal O[G]$ 是局部环，其剩余域 $\Omega$ 由令 $2=0$ 及每个 $g=1$ 得到。因此，二次特征标消失。由于 $E[2]$ 有一个商因子均平凡的滤过，首先只需计算平凡表示的正剩余复形。
+
+令 $K_n$ 为次数 $d_n=2^n$ 的实分圆层。$K_n$ 中位于固定 $S$ 上方的有限素点数目随 $n$ 一致有界：在 $2$ 处完全分歧，而每个固定奇素数的 Frobenius 在 $\Gamma$ 中都有非零像。$K_n$ 的类群的 $2$ 秩也有界。令 $X$ 为其类群的 $2$ 部分沿范数映射所取的逆极限。位于~$2$ 上方的唯一素点在此塔中完全分歧，因此，类域论控制给出
+\[
+ X_{\Gamma^{2^n}}\simeq\Cl(K_n)[2^\infty]
+\]
+\cite[命题~3.2.11 及注~3.2.12]{SharifiIwasawa}。Ferrero--Washington 定理给出该阿贝尔塔的 $\mu(X)=0$ \cite{FerreroWashington1979}。Iwasawa 结构定理随即说明 $X$ 在 $\mathbb Z _2$ 上有限生成，故其所有余不变量的 $2$ 秩一致有界。取商得到 $S$ 类群时，这个上界仍然保持。
+
+$K_n$ 中单位的符号映射满射。对于 $n\geq1$，令 $\zeta$ 为一个本原 $2^{n+2}$ 次单位根，并置 $\epsilon=1+\zeta+\zeta^{-1}$。若 $f_1(X)=X^2-2$ 且 $f_{n+1}(X)=f_n(X^2-2)$，则 $f_n$ 是 $\zeta+\zeta^{-1}$ 的极小多项式，且 $f_n(-1)=-1$。故 $N_{K_n/\mathbb Q}(\epsilon)=-1$。其符号向量的增广为奇数。所有嵌入组成循环 $2$ 群 $\operatorname{Gal}(K_n/\mathbb Q)$ 的一个正则作用集合，而该群在 $\mathbb F _2$ 上的群代数为局部环。增广为奇数的向量是此群代数的单位，故其各平移张成所有符号向量。对于 $n=0$，该断言由单位~$-1$ 得出。
+
+符号计算给出正复形所需的实位满射性。类群项和支撑项沿塔有界。因此，我们可以确定唯一一个维数随层次数增长的上同调次数，然后在逆转 $t$ 后恢复其秩。
+
+Kummer 理论现在确定上同调的增长。以 $s_n$ 表示有限支撑位的数目，以 $c_n$ 表示 $S$ 类群的 $2$ 秩，则
+\[
+ \dim H^1(G_{K_n,S},\mu_2)=d_n+s_n+c_n.
+\]
+由符号结论，一次上同调向实位的限制满射。在二次中，Kummer 正合列具有维数为 $c_n$ 的类群项及 Brauer 项。实位和有限支撑位处的 Brauer 不变量满足唯一的总和关系。由于存在一个位于 $2$ 上方的有限支撑位，Brauer 项到实位的限制满射，其核的维数为 $s_n-1$。因此，二次上同调向无穷位限制的核有界。由整体对偶，更高次数中的限制为同构。零次限制为单射。故正纤维的上同调除一次外在所有次数均有界；其一次上同调维数为 $d_n+O_S(1)$。
+
+模 $2$ 应用引理~\ref{lem:cy:positive-model}。到第 $n$ 层的导出特殊化就是模 $t^{2^n}$ 的特殊化。对于 $\mathbb F _2[[t]]$ 上的完美复形，泛系数正合列说明，秩为 $r$ 的上同调模对这些维数贡献 $r2^n+O(1)$；挠项只贡献 $O(1)$。因此，逆转 $t$ 后，平凡分量的纤维仅在一次中维数为一，在所有其他次数中均为零。扩张保持这种集中性，故 $E[2]$ 对应的纤维在一次中维数为二。局部环 $\mathcal O[G]$ 上的极小有限自由复形的剩余微分为零。刚刚证明的集中性迫使其除一次的秩二项之外所有项都为零。这个精确的自由性结论不引入任何分母。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:cyclotomic-bound} 的证明]
+对单个判别式 $h$ 应用引理~\ref{lem:cy:residual-free}。固定格构造及自由复形给出 $2^{C_{\mathrm{int}}}u_h\in\mathcal O$，其中 $C_{\mathrm{int}}$ 仅依赖于 $E$。式~\eqref{eq:cy:rational-integrality} 还给出 $u_h\in\Lambda[1/2]$。由于 $\mathcal O\cap\Lambda[1/2]=\Lambda$，可得 $v(u_h(0))\ge-C_{\mathrm{int}}$。由 Gross--Zagier--Kolyvagin 的正向定理，解析秩为零给出 Selmer 余秩为零。命题~\ref{prop:cy:specialization} 现在给出 $D(h)\ge-C_{\mathrm{int}}-C_{\mathrm{loc}}$。所有常数均来自固定模形式、固定实周期直线，或 $2N$ 处有限多个局部扭曲类。
+\end{proof}
+
+\subsection{向基点转移}
+
+剩下的是证明缺失顶点定理。在可约情形，剩余自由性给出单个整族。在不可约情形，我们则需要在消去新增局部块之后，得到一个有界的清分母因子。$v_2(q^2-1)$ 的界恰在此处起作用：下一个引理在每个固定精度下控制这些逆块中的负次 Laurent 幂。
+
+\begin{lemma}\label{lem:cy:cyclotomic-poles}
+设 $q$ 为一个新增素数，且 $v_2(q^2-1)\le L$。在增广 $G\to1$ 处，由 $q$ 贡献的奇异 Frobenius 块的逆，模每个固定 $2^M$ 的负次 Laurent 支撑有仅依赖于 $L$ 和 $M$ 的界。这个界与 $q$ 无关。
+\end{lemma}
+
+\begin{proof}
+利用一个固定生成元，将 $\Gamma$ 与 $1+4\Ztwo$ 相等同。若 $\gamma_q=(1+t)^{\alpha_q}$ 是 $q$ 处算术 Frobenius 的像，则当生成元为 $5$ 时，
+\[
+ v_2(\alpha_q)=v_2(q^2-1)-3
+\]
+更换生成元只会将 $\alpha_q$ 乘以一个单位。特别地，$\alpha_q\ne0$。奇异商由一个大小有界的块表示，其行列式为式~\eqref{eq:cy:local-euler} 中的 Euler 多项式。模 $2$，置 $z=(1+t)^{\alpha_q}$ 后，它为
+\[
+ 1+\overline{a_q}z+z^2.
+\]
+若 $\overline{a_q}=1$，则其常数系数为 $1$。若 $\overline{a_q}=0$，则它为 $(1+z)^2$，其 $t$ 阶为 $2^{v_2(\alpha_q)+1}\le2^{L-2}$。因此，逆行列式模 $2$ 的极点阶一致有界。通过长度至多为 $M$ 的几何级数展开，将其逆提升到模 $2^M$。每项仅含有有界个逆剩余因子，且所有分子只含非负次的 $t$ 幂。伴随矩阵公式对逆块中的每一项给出同样的界。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:cyclotomic-interpolation} 的证明]
+在每个非零顶点，由正向的秩零定理，解析秩为零给出 $c_2(E^{(h_x)})=0$。因此，命题~\ref{prop:cy:specialization} 在每个顶点都适用。
+
+先假设 $E[2]$ 是平凡模的扩张。引理~\ref{lem:cy:residual-free} 及固定格构造给出 $2^{C_{\mathrm{int}}}u\in\mathcal O[G]$。此外，$u$ 的特征标坐标属于 $\Lambda[1/2]$。在有理系数下作 Fourier 反演可知 $u\in\Lambda[1/2][G]$；逐系数与 $\mathcal O[G]$ 取交，得到
+\begin{equation}\label{eq:cy:universal-integrality}
+ 2^{C_{\mathrm{int}}}u\in\Lambda[G].
+\end{equation}
+因此，$t=0$ 处的系数满足引理~\ref{lem:h:boolean-coefficients} 的有界次数布尔同余。对于任意固定精度及充分大的 $b$，存在一个非零 $x$，使 $u_x(0)$ 与 $u_0(0)$ 在该精度下相等。式~\eqref{eq:cy:universal-integrality} 中的固定乘子影响所需精度，但与 $b$ 无关。
+
+现在设 $E[2]$ 不可约。在增广处，将正复形表示为旧复形由新增素数处奇异块的直和所作的扩张，其中旧复形的分歧集合不含 $\mathcal Q$。微分为上三角形式，旧复形为子复形。引理~\ref{lem:h:finite-models} 的有限模型论证将此模型提升到 $R$ 上：稳定化有限自由模型，并提升它们的分次基变换。这些提升可逆，因为增广理想包含在 Jacobson 根中。在保留“旧部分加奇异部分”的分次之前，消去所有额外提升的微分为单位的盘形复形；其增广后的交叉项为零，故剩余部分的增广恰为指定的块模型。因此，任何用于稳定化的盘形复形都不会扩大旧复形。于是，引理~\ref{lem:h:bounded-poles} 适用于此块模型。所有新块在 $\mathcal O[G]$ 上都可逆：模其极大理想，它们的 Frobenius 行列式在 $\Omega$ 中非零。Schur 消元留下一个大小有界的复形。其增广为固定旧复形，其各项模每个固定 $2^M$ 的负次 Laurent 支撑有界。在行列式线的等同下，记
+\[
+ u=\eta u_{\mathrm{bd}},\qquad \eta\in\mathcal O[G]^\times,
+\]
+其中 $u_{\mathrm{bd}}$ 是这个有界复形上的坐标，$\eta$ 是被消去的块的行列式因子。不需要对 $\eta$ 给出一致的 Laurent 界。
+
+在不断加入素数时，极点界仍保持一致。在增广处，新块的逆是引理~\ref{lem:cy:cyclotomic-poles} 中各逆块的直和。在任意特征标处，其扰动的各项都被 $2$ 整除，且没有负次 $t$ 幂。模 $2^M$，求逆只需长度至多为 $M$ 的几何级数，与块的数目无关。因此，每个乘积只使用有界个逆矩阵项。任意多个这种项的和，都不会降低非阿基米德赋值，也不会降低共同的 Laurent 次数下界。这就是 Schur 消元所需的界。
+
+在 $t=0$ 处，由命题~\ref{prop:cy:specialization} 在 $h_0$ 处的结论，旧正复形仅在一次有有理上同调，其维数为二。其有限挠性及所有旧局部数据均固定。在那里选择边界主元，留下这两个自由坐标。其大小和赋值可以依赖于 $h_0$，但不依赖于 $b$。对剩余复形上的两个整分母有界的闭上链 $a,2z_S$ 的楔积，应用引理~\ref{lem:h:pivot-clearing} 的行列式清分母论证。该引理允许任意因子 $\eta$，从而将被消去块的因子仅放入分子。它给出
+\begin{equation}\label{eq:cy:cleared-determinant}
+ d=fu\in\mathcal O[G],\qquad f\in\mathcal O[G],\qquad
+ f_0\in\Lambda,\quad f_0(0)\ne0.
+\end{equation}
+对每个固定 $M$，$f_x\bmod2^M$ 的负次 Laurent 支撑具有与 $b$ 及 $x$ 无关的界。清分母因子是剩余有界大小矩阵的有界次数多项式，主元分母通过伴随矩阵清去。不要求被消去块的单位因子、zeta 类或 $d$ 的负次 Laurent 支撑具有一致界。
+
+式~\eqref{eq:cy:rational-integrality} 保证每个 $u_x$ 都没有负次 $t$ 幂。因此，引理~\ref{lem:h:boolean-transfer} 的所有假设对式~\eqref{eq:cy:cleared-determinant} 都成立。特别地，对于每个固定精度及充分大的 $b$，某个非零 $x$ 满足 $u_x(0)$ 与 $u_0(0)$ 之间相应的中心同余。对 $h_0$ 的依赖通过 $v(f_0(0))$ 进入所需的精度和维数，而不进入最终的赋值比较。
+
+在任一剩余情形中，令 $C$ 控制式~\eqref{eq:cy:determinant-center} 的绝对误差。非零顶点满足 $v(u_x(0))\le B+C$。若 $L(E^{(h_0)},1)=0$，则零顶点的中心坐标为零，不可能存在精度大于 $B+C$ 的同余。因此，中心值非零。若 $D(h_0)>B+2C$，则 $v(u_0(0))>B+C$，同样导致矛盾。这就以 $C_E=2C$ 证明了式~\eqref{eq:cy:transferred-bound}。只有特殊化误差决定这一最终损失；所有主元界和极点界决定的是所需立方体有多大。
+\end{proof}

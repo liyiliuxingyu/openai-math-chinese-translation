@@ -1,0 +1,355 @@
+% Modified: Chinese translation and typesetting, 2026-11-15.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{补全 L 函数的导数及其权}
+\label{sec:weights}
+
+较大的解析秩迫使补全 L 函数的一个导数为零。对于与导数阶数匹配的函数方程符号，我们将这种消失表示为一个精确的加权级数恒等式，把级数分成若干短段，并利用第~\ref{sec:analytic} 节的二阶矩控制余下的无穷部分。各短段将在第~\ref{sec:model} 节中使用磨光因子处理。
+
+固定有限族 \(\mathcal F\) 中的一条曲线 \(F\)，记 \(\lambda=\lambda_F\)，并置 \(C_F=\sqrt{q_F}/(2\pi)\)。变量 \(x\) 将在 \(\mathbb R\setminus\{0\}\) 的一个固定紧子集 \(\mathcal K\) 中变动；该紧集选取得充分大，以包含命题~\ref{analytic:comparison} 中平均权的支撑。关于 \(x\) 的导数界，是指在 \(\mathcal K\) 的一个不含零的固定紧邻域上的界。下文所有常数都可以依赖于这个紧集及固定的有限族。
+
+各项选择的次序如下。先固定命题~\ref{analytic:polynomial-moment} 中的指数，以及命题~\ref{analytic:comparison}、下文的 Mellin 反演和后续 Fourier 估计所需的全部有限求导阶数。然后选择一个充分大的固定整数 \(k_0\)。最后，为 \(X\) 选择一个下界，使它同时适用于下列范围内的所有整数：
+\begin{equation}
+ \ell=\log X,\qquad
+ k_0\le k\le \lfloor\ell^{3/5}\rfloor .
+ \label{weights:range}
+\end{equation}
+本节各估计都遵循这一选择次序。特别地，绝不允许求导次数随 \(k\) 或 \(X\) 增加。
+
+\subsection{补全 L 函数导数的精确恒等式}
+
+对于 \(k\ge1\)、\(x\ne0\) 以及实数 \(u\)，定义
+\begin{equation}
+ W_{k,x}(u)=
+ \int_0^\infty e^{-v}
+ \left(1-u+\frac{\log(C_F|x|v)}{\ell}\right)_+^k\,dv,
+ \qquad y_+=\max(y,0).
+ \label{weights:W}
+\end{equation}
+对于参数的每个固定选择，该积分均有限。下面的加权和是一个无穷的、绝对收敛的光滑化 Dirichlet 级数；其各个短段将是有限和。
+
+\begin{lemma}[补全 L 函数的导数恒等式]
+\label{weights:vanishing}
+设 \(d\) 容许，\(X\le |d|<2X\)，且 \(x=d/X\)。置
+\[
+ g_d(z)=L_{F^{(d)}}(1/2+z)(C_F|d|)^z\Gamma(1+z),
+ \qquad \epsilon_d=\operatorname{sign}(F^{(d)}).
+\]
+则 \(g_d\) 为整函数，\(g_d(-z)=\epsilon_d g_d(z)\)，且
+\begin{equation}
+ \begin{split}
+ \mathcal S_d
+ &:=
+ \sum_{n\ge1}\frac{\lambda(n)\chi_d(n)}{\sqrt n}
+                 W_{k,x}(\ell^{-1}\log n)\\
+ &=\frac{k!}{\ell^k}\frac{1}{2\pi i}
+       \int_{(2)}g_d(z)\frac{dz}{z^{k+1}}.
+ \end{split}
+ \label{weights:completed-integral}
+\end{equation}
+更准确地说，
+\begin{equation}
+ \bigl(1+\epsilon_d(-1)^k\bigr)\mathcal S_d
+       =\ell^{-k}g_d^{(k)}(0).
+ \label{weights:exact-derivative}
+\end{equation}
+因此，若 \(a(F^{(d)})>k\) 且 \(\epsilon_d=(-1)^k\)，则
+\begin{equation}
+ \sum_{n\ge1}\frac{\lambda(n)\chi_d(n)}{\sqrt n}
+                  W_{k,d/X}(\ell^{-1}\log n)=0.
+ \label{weights:zero}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+补全函数为
+\[
+ \Lambda_d(s)=(C_F|d|)^s\Gamma(s+1/2)L_{F^{(d)}}(s).
+\]
+因此 \(g_d(z)=(C_F|d|)^{-1/2}\Lambda_d(1/2+z)\)。其为整函数的性质及反射关系由 \(\Lambda_d\) 的相应性质推出。
+
+对于 \(T>0\)，Mellin 反演给出
+\[
+ \frac{1}{2\pi i}\int_{(2)}\frac{T^z}{z^{k+1}}\,dz
+       =\frac{(\log T)_+^k}{k!}.
+\]
+代入 \(L_{F^{(d)}}(1/2+z)\) 的绝对收敛 Dirichlet 级数，并使用 \(\Gamma(1+z)=\int_0^\infty e^{-v}v^z\,dv\)。在这条直线上，所有交换都具有绝对收敛性：级数以 \(\sum_n\tau(n)n^{-5/2}\) 为上界，而另外两个待积分的因子分别以 \(e^{-v}v^2\) 和 \(|2+it|^{-k-1}\) 为上界。由此得到式~\eqref{weights:completed-integral}，因为
+\[
+ \ell^{-1}\log(C_F|d|v/n)
+       =1-\ell^{-1}\log n+\ell^{-1}\log(C_F|x|v).
+\]
+这一论证，或者将系数换成其绝对值后作同样的计算，也证明了级数的绝对收敛性。
+
+令 \(I_+\) 和 \(I_-\) 分别表示 \(g_d(z)z^{-k-1}/(2\pi i)\) 沿定向向上的直线 \(\operatorname{Re}z=2\) 和 \(\operatorname{Re}z=-2\) 的积分。在两条直线之间移动积分路径时，只越过原点处的极点，并得到
+\[
+ I_+-I_-=\frac{g_d^{(k)}(0)}{k!}.
+\]
+水平边上的积分趋于零：在这个固定的竖直带中，未补全的 \(L\) 函数具有多项式增长，而 gamma 因子在趋于无穷远的水平线段上具有指数衰减。gamma 因子在实轴上的表观极点，在 \(g_d\) 中均可去。将 \(z\) 换成 \(-z\)，并计入定向，得到
+\[
+ I_-=(-1)^{k+1}\epsilon_d I_+.
+\]
+乘以 \(k!/\ell^k\)，就证明了式~\eqref{weights:exact-derivative}。最后，补全因子在原点处全纯且非零。因此，\(a(F^{(d)})>k\) 蕴含 \(g_d^{(k)}(0)=0\)，而规定的符号使式~\eqref{weights:exact-derivative} 左端的系数等于二。
+\end{proof}
+
+\subsection{分割与导数估计}
+
+固定一个 \(C^\infty\) 非减函数 \(f_*\colon\mathbb R\to[0,1]\)，使其在 \((-\infty,1/4]\) 上为零，在 \([1/2,\infty)\) 上为一。定义
+\begin{equation}
+ J=\left\lfloor\frac{\log\ell}{10\log2}\right\rfloor,\qquad
+ \delta_j=2^{-j},\qquad
+ F_j(u)=f_*((1-u)/\delta_j)\quad(0\le j\le J).
+ \label{weights:scales}
+\end{equation}
+特别地，对于充分大的 \(X\)，
+\begin{equation}
+ J\ge1,\qquad
+ \ell^{-1/10}\le\delta_J<2\ell^{-1/10},\qquad
+ \frac{k}{\ell\delta_j}\le\ell^{-3/10}
+       \quad(0\le j\le J).
+ \label{weights:scale-bounds}
+\end{equation}
+置
+\begin{equation}
+ \begin{aligned}
+ w_{0,x}(u)&=F_0(u)W_{k,x}(u),\\
+ w_{j,x}(u)&=(F_j(u)-F_{j-1}(u))W_{k,x}(u)
+                    &&(1\le j\le J),\\
+ w_{*,x}(u)&=(1-F_J(u))W_{k,x}(u).
+ \end{aligned}
+ \label{weights:partition}
+\end{equation}
+这些权的和恰好等于 \(W_{k,x}\)。对于 \(V=\chi_d,z_m\) 或 \(Z\)，记
+\begin{equation}
+ \begin{aligned}
+ S_{j,V}(x)&=\sum_{n\ge1}
+       \frac{\lambda(n)V(n)}{\sqrt n}w_{j,x}(\ell^{-1}\log n),\\
+ S_{*,V}(x)&=\sum_{n\ge1}
+       \frac{\lambda(n)V(n)}{\sqrt n}w_{*,x}(\ell^{-1}\log n).
+ \end{aligned}
+ \label{weights:S}
+\end{equation}
+第一个定义包含 \(j=0\)。这些定义中的所有形式特征标值的模均至多为一。直到 \(j=J\) 为止的各和，其长度均至多为 \(X^{1-\delta_j/4}\)，且
+\begin{equation}
+ \operatorname{supp} w_{j,x}
+       \subset[1-\delta_j,1-\delta_j/4]\quad(1\le j\le J).
+ \label{weights:short-support}
+\end{equation}
+事实上，当 \(1-u\le\delta_j/4\) 或 \(1-u\ge\delta_j\) 时，\(F_j-F_{j-1}\) 为零。末端权的支撑包含于 \(u\ge1-\delta_J/2\)。
+
+\begin{lemma}[固定阶数的权函数界]
+\label{weights:derivatives}
+固定整数 \(r\ge0\)，然后取 \(k_0\ge r+2\)。对于 \(a,b\ge0\)、\(a+b\le r\)，下列估计关于式~\eqref{weights:range} 中的范围、\(x\in\mathcal K\) 及所标明的自变量一致成立：
+\begin{align}
+ |\partial_u^a\partial_x^b w_{j,x}(u)|
+   &\le C_r(k/\delta_j)^r\delta_j^k
+                  &&(1\le j\le J,\ u\in\mathbb R), \label{weights:short-derivatives}\\
+ |\partial_u^a\partial_x^b w_{0,x}(u)|
+   &\le C_r k^r
+                  &&(u\ge-\log2/\ell). \label{weights:main-derivatives}
+\end{align}
+还存在一个不依赖于 \(r,k,X\) 的 \(c>0\)，使在 \(\delta=\delta_J\) 及 \(n=e^{\ell u}>0\) 时，
+\begin{equation}
+ |\partial_u^a\partial_x^b w_{*,x}(u)|
+       \le C_r(k/\delta)^r\delta^k e^{-cn/X}.
+ \label{weights:terminal-derivatives}
+\end{equation}
+改变 \(\mathcal K\) 的固定紧邻域只会改变这些常数。
+\end{lemma}
+
+\begin{proof}
+先使用 \(D_x=x\partial_x\) 求导较为方便。对于
+\[
+ h=1-u+\ell^{-1}\log(C_F|x|v)
+\]
+以及 \(a+b\le r\)，在积分号下求导得到
+\begin{equation}
+ \partial_u^aD_x^b h_+^k
+    =(-1)^a\ell^{-b}(k)_{a+b}h_+^{k-a-b},
+ \label{weights:power-derivative}
+\end{equation}
+其中 \((k)_t=k(k-1)\cdots(k-t+1)\)。选择 \(k\ge r+2\) 保证在 \(h=0\) 处有足够多阶的连续导数；下文的估计给出允许在积分号下求导的控制。通常的 \(x\)-导数是 \(x^{-b}D_x^i\)、\(i\le b\) 的固定线性组合，因此在所取紧集上满足相同的界。
+
+假设 \(1-u\le\delta'\)，其中 \(\delta'>0\)。对于 \(0\le t\le r\)，记 \(m=k-t>0\) 及 \(a_t=m/(\ell\delta')\)。对每个实数 \(q\) 都成立的初等不等式 \((1+q)_+^m\le e^{mq}\) 给出
+\begin{equation}
+ h_+^m
+    \le(\delta')^m(C_F|x|v)^{a_t}.
+ \label{weights:gamma-majorant}
+\end{equation}
+若 \(\delta'=\delta_j\)，则由式~\eqref{weights:scale-bounds} 有 \(0<a_t\le\ell^{-3/10}\)，所以
+\[
+ \int_0^\infty e^{-v}(C_F|x|v)^{a_t}\,dv
+       =(C_F|x|)^{a_t}\Gamma(1+a_t)\le C.
+\]
+一旦 \(X\) 充分大而使 \(a_t\le1\)，该界便一致成立。因此，在 \(1-u\le\delta_j\) 上，\(W_{k,x}\) 的至多经过 \(r\) 次求导所得的导数，以一个常数乘以 \(k^r\delta_j^{k-r}\) 为界。截断函数的 \(q\) 阶导数带来 \(O_r(\delta_j^{-q})\) 的代价。更准确地说，每个有 \(t\) 个导数作用于 \(W\)、有 \(q\) 个导数作用于截断函数的 Leibniz 项，都满足 \(t+q\le r\)，且至多为
+\[
+ C_r k^t\delta_j^{k-t-q}
+       \le C_r(k/\delta_j)^r\delta_j^k.
+\]
+这证明了式~\eqref{weights:short-derivatives}。
+
+对于 \(u\ge-\log2/\ell\)，改用 \(\delta'=1+\log2/\ell\)。此时，对于大的 \(X\)，有 \((\delta')^k\le\exp(k\log2/\ell)\le2\)，且 \(a_t\le k/\ell\le\ell^{-2/5}\)。同样的论证与 \(F_0\) 的固定导数界证明了式~\eqref{weights:main-derivatives}。
+
+在末端截断函数的支撑上，或其任何非零导数的支撑上，有 \(1-u\le\delta_J/2\le\delta_J\)。此外，\(h>0\) 蕴含
+\[
+ v>\frac{n}{C_F|x|X}.
+\]
+保留积分中指数因子的一半。在所取紧集上一致地有
+\begin{equation}
+ \begin{split}
+ \int_{\{h>0\}}e^{-v}(C_F|x|v)^{a_t}\,dv
+ &\le e^{-n/(2C_F|x|X)}
+       (C_F|x|)^{a_t}
+       \int_0^\infty e^{-v/2}v^{a_t}\,dv\\
+ &=e^{-n/(2C_F|x|X)}
+       (C_F|x|)^{a_t}2^{1+a_t}\Gamma(1+a_t)
+ \le C e^{-cn/X}.
+ \end{split}
+ \label{weights:retained-exponential}
+\end{equation}
+这里 \(a_t=(k-t)/(\ell\delta_J)\le\ell^{-3/10}\)，所以 \(2^{1+a_t}\Gamma(1+a_t)\) 有一个不依赖于 \(k\) 的界。同样的 Leibniz 计算现在证明式~\eqref{weights:terminal-derivatives}。求导时所用的全部被积函数，在紧集上都受上述可积上界函数控制，这也证明了可以在积分号下使用式~\eqref{weights:power-derivative}。
+\end{proof}
+
+\begin{corollary}[比较接口]
+\label{weights:comparison-interface}
+对于每个固定的导数阶数 \(r\)，各短段权满足命题~\ref{analytic:comparison} 的光滑性假设，导数界为 \(\ell^{C_r}\)，且关于 \(j,k,X\) 一致。它们的长度为 \(X^{1-\Delta_j}\)，其中
+\[
+ \Delta_j=\delta_j/4,\qquad
+ \tfrac14\ell^{-1/10}\le\Delta_j\le\tfrac14 .
+\]
+如下确定性项在 \(\mathcal K\) 上的每个固定阶导数均一致有界，并且它本身有正的常数上界和下界：
+\begin{equation}
+ s=k/\ell,\qquad A_x=(C_F|x|)^s\Gamma(1+s)
+ \label{weights:Ax}
+\end{equation}
+在 \(n=1\) 处的端点扩展可以在固定范围 \(n\ge1/2\) 内进行。
+\end{corollary}
+
+\begin{proof}
+界 \(k\le\ell^{3/5}\) 和 \(\delta_j^{-1}\le\ell^{1/10}\) 使式~\eqref{weights:short-derivatives} 成为关于 \(\ell\) 的多项式界。选择一个固定光滑函数 \(\chi\)，使其在 \((-\infty,-\log2]\) 上等于零，在 \([0,\infty)\) 上等于一。仅在作比较时，将实线上的 \(w_{0,x}(u)\) 替换为
+\[
+ \widetilde w_{0,x}(u)=\chi(\ell u)w_{0,x}(u).
+\]
+它在每个正整数 \(n=e^{\ell u}\) 处都与原权相同，而由式~\eqref{weights:main-derivatives}，其额外导数仅带来 \(\ell\) 的固定幂次。其左侧支撑满足 \(u\ge-\log2/\ell\)，恰好对应于扩展范围 \(n\ge1/2\)。对于 \(j\ge1\)，各权本来就在 \(u\le0\) 的一个邻域内为零。在作固定的光滑二进局部化 \(n=Ny\) 后，算子 \(y\partial_y\) 的作用等同于 \(\ell^{-1}\partial_u\)，所以相同的界给出尺度化变量中全部所需的半范数。因此，端点扩展是在 \(\log n\) 中进行的；没有把 \(u\) 延伸到一个固定负值。
+
+最后，\(0<s\le\ell^{-2/5}\)，而 \(C_F|x|\) 位于一个固定的正数紧区间中。\(A_x\) 的公式、它关于 \(x\) 的导数，以及 \(\Gamma(1+s)\) 的连续性与正性，给出关于 \(A_x\) 的各项断言。
+\end{proof}
+
+\subsection{末端均方}
+
+我们使用命题~\ref{analytic:polynomial-moment} 的下述推论。对于一般的 $X$，用至多两个高度与 $X$ 可比的二进区间块覆盖 $[X,2X)$；该命题中的归一化与多项式因子于是都只改变固定常数倍。对于 \((0,\infty)\) 上任意固定的光滑紧支撑函数 \(G\)，存在固定指数 \(A,B\)，使
+\begin{equation}
+ \frac1X\sum_{\substack{d\ \text{容许}\\X\le|d|<2X}}
+ \left|\sum_{n\ge1}\frac{\lambda(n)\chi_d(n)}{\sqrt n}\,
+                         n^{-it}G(n/N)\right|^2
+ \ll_G \ell^B(1+|t|)^A(1+N/X)^A.
+ \label{weights:moment-interface}
+\end{equation}
+其适用范围包括下文所用的固定扩展凸起函数。
+
+\begin{proposition}[末端均方]
+\label{weights:terminal}
+存在一个在 \(k_0\) 之前选定的固定指数 \(C_T\)，使下式在式~\eqref{weights:range} 的范围内一致成立：
+\begin{equation}
+ \frac1X\sum_{\substack{d\ \text{容许}\\X\le|d|<2X}}
+       |S_{*,\chi_d}(d/X)|^2
+       \ll \ell^{C_T}\delta_J^{2k}.
+ \label{weights:terminal-square}
+\end{equation}
+将求和限制到 \(\chi_d(2)\) 的任一取值后，同样的估计仍成立。
+\end{proposition}
+
+\begin{proof}
+选择一个光滑二进分割，由固定的 \(\rho\in C_c^\infty((1/2,2))\) 给出，并满足
+\[
+ \sum_{N\in\{1,2,4,\ldots\}}\rho(n/N)=1\qquad(n\ge1).
+\]
+例如，可以从一个在 \((0,1]\) 上等于一、在 \([2,\infty)\) 上等于零的光滑非增函数出发，取其在自变量 \(y\) 和 \(2y\) 处的差；令其过渡严格位于 \((1,2)\) 内，就得到所述紧支撑。另固定一个 \(G\in C_c^\infty((0,\infty))\)，使其在 \(\operatorname{supp}\rho\) 上等于一。置
+\[
+ T_N(y,x)=\rho(y)w_{*,x}(\ell^{-1}\log(Ny)),\qquad
+ \widehat T_N(t,x)=\int_0^\infty T_N(y,x)y^{it}\frac{dy}{y}.
+\]
+一次性选定整数 \(r>A/2+2\) 和 \(D>A/2+2\)，然后选择 \(k_0\ge r+2\)。若其他地方需要更高阶的导数，则先提高这个固定的 \(r\)。由引理~\ref{weights:derivatives}，在 \(y\) 尺度上求至 \(r\) 阶导数，得到
+\[
+ \left|(y\partial_y)^a T_N(y,x)\right|
+       \ll_r \ell^{C_r}\delta_J^k e^{-c'N/X}
+       \qquad(0\le a\le r),
+\]
+且关于 \(x\in\mathcal K\) 一致。对 \(\log y\) 作分部积分时没有边界项。因此，
+\begin{equation}
+ \sup_{x\in\mathcal K}|\widehat T_N(t,x)|
+   \ll_{r,D}\ell^{C_r}\delta_J^k
+       (1+N/X)^{-D}(1+|t|)^{-r}.
+ \label{weights:terminal-kernel}
+\end{equation}
+从指数衰减转为 \((1+N/X)^{-D}\) 时，常数依赖固定的 \(D\)，而不依赖于 \(k\)。
+
+Mellin 反演现在将末端和的 \(N\) 段表示为
+\[
+ \frac1{2\pi}\int_{\mathbb R}
+   \widehat T_N(t,d/X)N^{it}
+   P_d(N,t)\,dt,\qquad
+ P_d(N,t)=\sum_{n\ge1}\frac{\lambda(n)\chi_d(n)}{\sqrt n}\,
+                        n^{-it}G(n/N).
+\]
+事实上，\(G(n/N)T_N(n/N,x)=T_N(n/N,x)\)。将归一化族范数定义为
+\[
+ \|B_d\|_{2,X}
+   =\left(\frac1X\sum_{\substack{d\ \text{容许}\\X\le|d|<2X}}
+                      |B_d|^2\right)^{1/2}.
+\]
+先对核作一致估计，再应用该族的矩估计。对于每个固定的 \(t\)，
+\[
+ \|\widehat T_N(t,d/X)P_d(N,t)\|_{2,X}
+   \le \sup_{x\in\mathcal K}|\widehat T_N(t,x)|
+                           \|P_d(N,t)\|_{2,X}.
+\]
+因此，由 Minkowski 不等式，再应用式~\eqref{weights:moment-interface} 和式~\eqref{weights:terminal-kernel}，得到
+\[
+ \begin{split}
+ \|S_{*,\chi_d}(d/X)\|_{2,X}
+ &\ll \ell^{C_r+B/2}\delta_J^k
+   \sum_{N=1,2,4,\ldots}(1+N/X)^{-D+A/2}
+   \int_{\mathbb R}(1+|t|)^{-r+A/2}\,dt\\
+ &\ll \ell^{C_r+B/2+1}\delta_J^k.
+ \end{split}
+\]
+由 \(r\) 的固定选取，该积分收敛。满足 \(N\le X\) 的二进项有 \(O(\ell)\) 个，而由 \(D\) 的选取，满足 \(N>X\) 的项形成收敛的几何尾部。所有和及积分都可先作截断；上述可积上界函数允许取极限。平方后即得式~\eqref{weights:terminal-square}，例如可取 \(C_T=2C_r+B+2\)。这个指数只依赖于在 \(k_0\) 之前作出的选择。限制该族只会减小这个非负和。
+\end{proof}
+
+\begin{lemma}[一致吸收末端损失]
+\label{weights:terminal-small}
+提高固定的 \(k_0\) 后，为 \(X\) 选取一个充分大的下界，即可使下式对式~\eqref{weights:range} 中的所有 \(k\) 同时成立：
+\begin{equation}
+ \frac1X\sum_{\substack{d\ \text{容许}\\X\le|d|<2X}}
+       |S_{*,\chi_d}(d/X)|^2
+       \ll 2^{-3Jk/2}
+ \label{weights:terminal-small-square}
+\end{equation}
+此外，对于任意固定的 \(c,L>0\)，为 \(X\) 选取一个充分大的下界后，比较误差满足
+\begin{equation}
+ e^{-c\Delta_j\ell}
+       \le k^{-L}2^{-Ljk}\qquad(0\le j\le J)
+ \label{weights:comparison-absorption}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+除去固定的隐含常数，式~\eqref{weights:terminal-square} 右端与 \(2^{-3Jk/2}\) 的比为
+\[
+ \ell^{C_T}2^{-Jk/2}.
+\]
+当 \(J\ge1\) 时，这个量随 \(k\) 递减，因此在整个允许范围内，它至多等于在固定整数 \(k_0\) 处的值。\(J\) 定义中的向下取整给出
+\[
+ \ell^{C_T}2^{-Jk/2}
+       \le \ell^{C_T}2^{-Jk_0/2}
+       \le 2^{k_0/2}\ell^{C_T-k_0/20}.
+\]
+在固定 \(C_T\) 之后，选择 \(k_0>20C_T\)。于是最后一个表达式随 \(X\) 趋于无穷大而趋于零。特别地，一个 \(X\) 的下限就适用于整个 \(k\) 范围。
+
+对于第二个断言，有 \(\Delta_j\ell\ge\ell^{9/10}/4\)，而在同一范围内一致地有
+\[
+ L\log k+Ljk\log2
+       =O_L(\ell^{3/5}\log\ell)=o(\ell^{9/10}).
+\]
+取对数就证明了式~\eqref{weights:comparison-absorption}。
+\end{proof}

@@ -1,0 +1,560 @@
+% Modified: Chinese translation and typesetting, 2026-11-15.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{分块磨光因子与独立模型中的均方}
+\label{sec:model}
+\label{model:section}
+
+我们寻求多项式乘子，使第一个短段接近式~\eqref{weights:Ax} 中的正量 $A_x$，同时使后续各段保持较小。该构造有两个分别处理的任务：在大多数整数处控制这些乘子，并在整个独立模型上证明均方界。二者结合，将使第一段在加权级数恒等式中占主导。
+
+固定有限族 $\mathcal F$ 中的一个成员 $F$，以及素数 $2$ 处的一个取值 $c\in\{-1,1\}$，并记 $\lambda=\lambda_F$ 及 $\xi_p=\xi_{F,p}$。本节的常数对这两项选择一致。我们使用上文定义的整数参数特征标 $z_m$ 及独立变量 $Z$；特别地，在奇素数处，
+\[
+ \mathbb P(Z(p)=0)=p^{-1},\qquad
+ \mathbb P(Z(p)=1)=\mathbb P(Z(p)=-1)=(1-p^{-1})/2,
+ \qquad Z(2)=c.
+\]
+下文所有模型范数都是在这整个概率空间上取的范数。我们使用第~\ref{sec:weights} 节的参数与权：
+\[
+ \ell=\log X,\qquad k_0\le k\le\ell^{3/5},\qquad
+ J=\left\lfloor\frac{\log\ell}{10\log2}\right\rfloor,
+ \qquad \delta_j=2^{-j},\qquad s=k/\ell.
+\]
+这里 $k$ 为整数。我们始终取 $X$ 充分大，使 $J\ge1$ 且 $0<s\le1$。缩放变量 $x$ 在 $\mathbb R\setminus\{0\}$ 的一个固定紧子集 $\mathcal X$ 中取值，该子集包含求平均所用权的支撑。常数可以依赖于这个紧集、固定截断函数 $f_*$ 以及曲线族 $\mathcal F$。
+
+平移量 $s$ 来自第一段的权。将式~\eqref{weights:W} 中的截断幂替换为其指数参照函数，得到精确积分
+\[
+ \int_0^\infty e^{-v}
+       \exp\bigl(-ku+s\log(C_F|x|v)\bigr)\,dv
+       =A_xe^{-ku}.
+\]
+因此，在 $u=\log n/\ell$ 处，参照权为 $A_xn^{-s}$。这提示我们使用一个逼近实平移量 $s$ 处 Euler 乘积倒数的乘子。引理~\ref{model:first-Fourier-error} 及最后的 Fourier 论证将在所需范数下定量估计这一替换；仅靠参照函数的计算，并不能替代原加权级数。
+
+\subsection{初等素数估计与局部因子}
+
+我们将反复使用初等估计 $\pi(y)\ll y/\log(2y)$。一种证明从下式出发：
+\[
+ \sum_{n<p\le2n}\log p\le\log\binom{2n}{n}\le2n\log2.
+\]
+在二进区间上求和得到 $\sum_{p\le y}\log p\ll y$；再将 $p\le\sqrt y$ 的部分分离出来，即可证明所述的 $\pi(y)$ 估计。分部求和给出以下推论，其中常数均为绝对常数：
+\begin{align}
+ \sum_{p\le y}\frac1p&\ll1+\log\log(3y),\nonumber\\
+ \sum_{a<p\le b}\frac1p&\ll
+ 1+\log\frac{\log b}{\log a}\quad(2\le a\le b),
+ \label{model:prime-mass}\\
+ \sum_{p>Y}p^{-1-2a}
+ &\ll\int_{2a\log Y}^{\infty}\frac{e^{-v}}v\,dv
+ \ll 1+\log^+\frac1{a\log Y}\qquad(0<a\le1,\ Y\ge2).
+ \label{model:prime-tail}
+\end{align}
+这里 $\log^+t=\max(0,\log t)$。若 $a\log Y\ge1/2$，则还有
+\[
+ \int_{2a\log Y}^{\infty}\frac{e^{-v}}v\,dv
+ \ll\frac{e^{-2a\log Y}}{a\log Y}.
+\]
+为清楚起见，式~\eqref{model:prime-tail} 中的第一个界可通过对 $d\pi(t)$ 积分 $t^{-1-2a}$、舍去 $Y$ 处非正的边界项，并使用 $1+2a\le3$ 得到。对于 $0<a\le1$ 及 $h\ge a$，我们还需要
+\begin{equation}
+ \sum_p\frac{\min(1,h\log p)}p p^{-2a}
+ \ll 1+\log(1+h/a).
+ \label{model:prime-transition}
+\end{equation}
+下面直接验证。若 $h\le1$，则满足 $\log p\le1/h$ 的素数所作的贡献至多为
+\[
+ h\sum_{p\le e^{1/h}}\frac{\log p}{p}\ll1.
+\]
+由式~\eqref{model:prime-mass}，在对数介于 $1/h$ 与 $1/a$ 之间的素数上，素数倒数之和为 $O(1+\log(h/a))$；由式~\eqref{model:prime-tail}，大于 $e^{1/a}$ 的素数贡献 $O(1)$。空区间略去。若 $h>1$，则舍去最小值，使用相同估计可得 $O(1+\log(1/a))$，而这受式~\eqref{model:prime-transition} 右端控制。
+
+对于任意实特征标值 $V(p)\in\{-1,0,1\}$，定义
+\begin{equation}
+ D_p(b,V)=1-\lambda(p)V(p)p^{-1/2-b}
+                +\xi_p V(p)^2p^{-1-2b},\qquad \Re b\ge0.
+ \label{model:inverse-local}
+\end{equation}
+局部参数界给出分解 $D_p(b,V)=\prod_{\nu=1}^2(1-\alpha_{p,\nu}V(p)p^{-1/2-b})$，其中 $|\alpha_{p,\nu}|\le1$，参数可为零。因此，
+\begin{equation}
+ (1-p^{-1/2})^2\le |D_p(b,V)|\le(1+p^{-1/2})^2.
+ \label{model:local-bounds}
+\end{equation}
+对于实数 $b\ge0$，$D_p(b,V)$ 的值为正：在良素数处，其两个因子互为复共轭（或均为正实数），而在坏素数处，其非平凡因子为正。这些事实同样适用于 $V=Z$ 和 $V=z_m$。
+
+\subsection{构造、长度与乘积不等式同时成立的事件}
+
+Radziwi\l\l{} 与 Soundararajan 在研究二次扭曲的中心值时，使用互不相交的素数区块、截断指数多项式以及相对截断估计 \cite[第~3、8 及~9 节]{RadziwillSoundararajan2015}。这里，我们按总次数截断局部 Euler 因子倒数的乘积，并在第~\ref{sec:setup} 节定义的完整整数模型上估计平移后的范数。
+
+置
+\[
+ Y_j=X^{\delta_j^2/\sqrt k},\qquad
+ P_j^{\mathrm{eu}}(V)=\prod_{p\le Y_j}D_p(s,V)^{-1}
+ \quad(0\le j\le J).
+\]
+由于 $s\log Y_0=\sqrt k$，素数尾部估计~\eqref{model:prime-tail} 使 $\sum_{p>Y_0}p^{-1-2s}$ 指数级地小。该和将控制余下 Euler 乘积的均方。对于后续各段，当其长度接近 $X$ 时，可用的乘子长度随之减小。较小的截断值 $Y_j$ 将使截断乘积保持在比较所容许的长度 $X^{\eta\delta_j/4}$ 内。在这些后续各段的估计中，权因子 $\delta_j^k$ 将吸收关于 $k$ 和 $2^j$ 的固定多项式损失。在所述范围内有 $\log Y_J\ge\ell^{1/2}$，因此，只需为 $X$ 选定一个充分大的阈值，就能使每个 $Y_j$ 均大于 $2$。对于 $i\ge0$，令
+\[
+ I_{ji}=\{p:Y_j^{2^{-i-1}}<p\le Y_j^{2^{-i}}\},\qquad
+ m_{ji}=\lceil k^{1/4}+j+i\rceil.
+\]
+我们略去空区块。这些区块将不超过 $Y_j$ 的素数划分为互不相交的部分，并且式~\eqref{model:prime-mass} 对 $j,i,k,X$ 一致给出
+\begin{equation}
+ \sum_{p\in I_{ji}}p^{-1}\le C
+ \label{model:block-mass}
+\end{equation}
+事实上，当下端点至少为 $2$ 时，两端点的对数之比为 $2$；否则，一个非空区块的上端点小于 $4$。置
+\begin{align}
+ K_{ji}(V,z)&=\prod_{p\in I_{ji}}
+  \left(1-\lambda(p)V(p)p^{-1/2-s}z
+          +\xi_pV(p)^2p^{-1-2s}z^2\right),
+ \nonumber\\
+ T_{ji}(V)&=\sum_{b=0}^{m_{ji}}[z^b]K_{ji}(V,z),
+ &H_j(V)&=\prod_i T_{ji}(V).
+ \label{model:mollifier-definition}
+\end{align}
+在此定义中，提取系数后再令 $z=1$ 求值。
+
+\begin{lemma}[长度与系数]\label{model:mollifier-length}
+多项式 $H_j$ 具有展开
+\[
+ H_j(V)=\sum_{r\le R_j}h_j(r)V(r),\qquad
+ |h_j(r)|\le\tau(r)r^{-1/2},\qquad
+ \sum_r|h_j(r)|\ll R_j^2,
+\]
+其中，对于一个固定常数 $C_{\rm len}>0$，可取
+\begin{equation}
+ R_j=\exp\left(C_{\rm len}(k^{1/4}+j+1)
+                     \ell\delta_j^2/\sqrt k\right).
+ \label{model:length-bound}
+\end{equation}
+对每个固定的 $\eta>0$，取一个充分大的固定 $k_0$，即可保证对所有 $0\le j\le J$ 以及所述范围内所有 $k$，均有 $R_j\le X^{\eta\delta_j/4}$。因此，$H_j$ 满足命题~\ref{analytic:comparison} 中关于乘子的假设，其中 $\Delta=\delta_j/4$。
+\end{lemma}
+
+\begin{proof}
+在一个区块中，选定的单项式具有素数指数 $e_p\in\{0,1,2\}$，其总和至多为 $m_{ji}$。因此，其整数指标至多为 $\exp(m_{ji}2^{-i}\log Y_j)$。由
+\[
+ \sum_{i\ge0}m_{ji}2^{-i}
+ \le\sum_{i\ge0}(k^{1/4}+j+i+1)2^{-i}
+ =2k^{1/4}+2j+4,
+\]
+得到式~\eqref{model:length-bound}。唯一分解说明，每个指标恰好出现在一种素数指数模式中。截断只会删去模式。保留下来的系数是局部系数 $1$、$-\lambda(p)p^{-1/2-s}$ 或 $\xi_pp^{-1-2s}$ 的乘积，因此其绝对值受 $\tau(r)r^{-1/2-s}\le\tau(r)r^{-1/2}$ 控制。例如，
+\[
+ \sum_{r\le R}\tau(r)r^{-1/2}
+ =\sum_{ab\le R}(ab)^{-1/2}
+ \le2\sqrt R\sum_{a\le R}\frac1a
+ \ll\sqrt R\log(2R)\ll R^2\qquad(R\ge1).
+\]
+最后，
+\[
+ \frac{\log R_j}{\ell\delta_j/4}
+ \le4C_{\rm len}\bigl(k^{-1/4}+(j+1)2^{-j}k^{-1/2}\bigr)
+ \le8C_{\rm len}k^{-1/4}.
+\]
+这里 $(j+1)2^{-j}\le1$。因此，固定选取 $k_0\ge(8C_{\rm len}/\eta)^4$ 就同时适用于所有 $j$。系数估计及此长度界验证了命题~\ref{analytic:comparison} 中关于乘子的两个条件。
+\end{proof}
+
+\begin{lemma}[整数模型的素数和矩]
+\label{model:integer-moments}
+令 $\mathcal I$ 为任意一个由不超过 $Y_0$ 的素数组成的集合，并置
+\[
+ B_{\mathcal I}(V)=\sum_{p\in\mathcal I}
+                 \lambda(p)V(p)p^{-1/2-s}.
+\]
+若 $k_0$ 为充分大的绝对常数，则对 $\mathcal I,k,X$ 一致有
+\begin{equation}
+ \frac1X\sum_{X\le|m|<2X}|B_{\mathcal I}(z_m)|^{64}
+ \ll\left(1+\sum_{p\in\mathcal I}\frac1p\right)^{32}
+ \label{model:64th-moment}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+先略去取值确定的素数 $2$，并记 $a_p=\lambda(p)p^{-1/2-s}$。展开模型中的矩时，任何含有恰出现一次的奇素数的项，其期望均为零。将其余各项按 $64$ 个位置划分为 $q\le32$ 个大小至少为二的部分的方式分组。由于 $|a_p|\le2$，对于每个大小为 $r\ge2$ 的部分，均有 $|a_p|^r\le2^{r-2}|a_p|^2$。对互异素数的选择求和，再舍去互异性限制，就得到该矩的上界
+\[
+ C\sum_{q=1}^{32}\left(\sum_{p\in\mathcal I}|a_p|^2\right)^q
+ \ll\left(1+\sum_{p\in\mathcal I}\frac1p\right)^{32}.
+\]
+由 $|u+v|^{64}\le2^{63}(|u|^{64}+|v|^{64})$ 及 $|a_2c|\le\sqrt2$，恢复素数 $2$ 只会改变常数。
+
+为使论证完整，转到整数上的过程并不需要等差数列中的素数估计。对于每个有序素数 $64$ 元组，其特征标值的乘积以其中奇素数的乘积为模具有周期性，该模至多为 $Y_0^{64}$。其绝对值至多为一。在两个整数区间 $X\le|m|<2X$ 上的算术平均与其完全剩余系上的平均相差 $O(Y_0^{64}/X)$。由中国剩余定理及 Legendre 符号取值为 $0,1,-1$ 的个数，完全剩余系上的平均恰好等于独立模型中的平均。元组数至多为 $Y_0^{64}$，且每个系数的绝对值至多为 $2^{64}$。因此，在要求 $\sqrt{k_0}\ge256$ 后，该算术平均与模型矩之差为
+\[
+ O(Y_0^{128}/X)=O(X^{-1+128/\sqrt k})=O(X^{-1/2})
+\]
+由于这些区间中的整数个数为 $O(X)$，这就证明了以 $X$ 归一化的式~\eqref{model:64th-moment}。若端点不是整数，同一个周期计数论证只会改变其绝对常数。
+\end{proof}
+
+\begin{proposition}[乘积不等式同时成立的事件]\label{model:good-event}
+除去 $X\le|m|<2X$ 中的 $O(Xk^{-2})$ 个整数后，下列不等式同时成立：
+\begin{align}
+ \frac12\le H_j(z_m)P_j^{\mathrm{eu}}(z_m)&\le2
+                         &&(0\le j\le J),
+ \label{model:good-mollifier}\\
+ \frac{P_0^{\mathrm{eu}}(z_m)}{P_j^{\mathrm{eu}}(z_m)}
+   &\ge2^{-jk/8} &&(1\le j\le J),
+ \label{model:good-ratio}\\
+ P_0^{\mathrm{eu}}(z_m)&\ge2^{-Jk/8}.
+ \label{model:good-full-product}
+\end{align}
+隐含常数与下阈值 $k_0$ 均不依赖于 $k,j,X$。
+\end{proposition}
+
+\begin{proof}
+对于一个区块 $I=I_{ji}$，记 $B=B_I(z_m)$。在所有充分大的素数处使用初等展开 $\log(1+w)=w+O(|w|^2)$，结合式~\eqref{model:block-mass}，得到
+\begin{equation}
+ \sup_{|z|=2}|K_{ji}(z_m,z)|\le e^{2|B|+C},
+ \qquad K_{ji}(z_m,1)\ge e^{-|B|-C}.
+ \label{model:pointwise-block}
+\end{equation}
+对于有限多个较小的素数，在 $z=1$ 处使用式~\eqref{model:local-bounds}，在 $|z|=2$ 上使用直接上界 $\prod_{\nu}(1+2p^{-1/2})$，即可将其计入；它们只使 $C$ 改变一个绝对常数。因此，不需要断言在半径为二的圆上非消失。现在令 $m=m_{ji}$，Cauchy 系数估计给出
+\[
+ \frac{|T_{ji}(z_m)-K_{ji}(z_m,1)|}{K_{ji}(z_m,1)}
+ \le C2^{-m}e^{3|B|}.
+\]
+若每个区块都满足 $|B_{I_{ji}}(z_m)|\le m_{ji}/100$，则对于一个固定的 $c>0$，上一个量至多为 $Ce^{-c m_{ji}}$。对 $i$ 求和得到 $O(e^{-c(k^{1/4}+j)})$。增大 $k_0$ 后，各区块的比值 $T_{ji}(z_m)/K_{ji}(z_m,1)$ 的乘积介于 $1/2$ 与 $2$ 之间。由于 $\prod_iK_{ji}(z_m,1)=(P_j^{\mathrm{eu}}(z_m))^{-1}$，这就证明了在指定事件上成立的式~\eqref{model:good-mollifier}。由引理~\ref{model:integer-moments} 及式~\eqref{model:block-mass}，被排除的整数个数除以 $X$ 后至多为
+\[
+ C\sum_{j=0}^J\sum_{i\ge0}(k^{1/4}+j+i)^{-64}
+ \ll (k^{1/4})^{-62}=k^{-31/2}\ll k^{-2},
+\]
+求和可以扩展到所有 $i$，因为只有非空区块施加事件条件。
+
+由正性可以取实对数。同样的局部展开，将有限多个小素数单独计入后，对每个素数集 $\mathcal I$ 给出
+\begin{equation}
+ \log\prod_{p\in\mathcal I}D_p(s,z_m)^{-1}
+ =B_{\mathcal I}(z_m)+O\left(\sum_{p\in\mathcal I}p^{-1}\right).
+ \label{model:log-product}
+\end{equation}
+对于 $Y_j<p\le Y_0$，由于 $\log Y_0/\log Y_j=4^j$，式~\eqref{model:prime-mass} 将这一倒数和控制在 $C(1+j)$ 内。对于 $p\le Y_0$，它至多为 $C(1+J)$：事实上，$\log\log Y_0\le\log\ell$，且 $\log\ell<10(J+1)\log2$。要求相应素数和的绝对值分别至多为 $(\log2)jk/16$ 和 $(\log2)Jk/16$。一旦取 $k_0$ 足够大以控制式~\eqref{model:log-product} 中的固定漂移常数，这些要求就蕴含式~\eqref{model:good-ratio} 和~\eqref{model:good-full-product}。它们的例外情形所占比例之和至多为
+\[
+ C\sum_{j=1}^J\frac{(1+j)^{32}}{(jk)^{64}}
+   +C\frac{(1+J)^{32}}{(Jk)^{64}}
+ \ll k^{-64}.
+\]
+合并这些例外集合，即证明命题。
+\end{proof}
+
+\subsection{完整模型上的 Euler 乘积范数}
+
+前一个命题在大多数整数处控制了乘子。现在，我们证明算术比较所需的模型范数界，将每个事件的贡献都计入。我们先估计精确 Euler 乘积，再将每个完整区块替换为其按次数的截断，并使相对误差可求和。
+
+为避免任何极限交换，暂时固定一个有限实截断值 $Q\ge Y_0$，并置
+\begin{equation}
+ \mathcal L_Q(b)=\prod_{p\le Q}D_p(b,Z)^{-1},\qquad \Re b>0.
+ \label{model:finite-Euler}
+\end{equation}
+本小节的所有界均与 $Q$ 无关。固定 $Q$ 时，该乘积具有绝对收敛展开
+\begin{equation}
+ \mathcal L_Q(b)=
+ \sum_{\substack{n\ge1\\p\mid n\Rightarrow p\le Q}}
+       \lambda(n)Z(n)n^{-1/2-b}.
+ \label{model:finite-expansion}
+\end{equation}
+绝对收敛性可由将有限多个局部几何级数相乘得到；其绝对值和受 $\prod_{p\le Q}(1-p^{-1/2-\Re b})^{-2}$ 控制。
+
+\begin{lemma}[精确的平移乘积]\label{model:exact-shifts}
+设 $0<s,\alpha\le1$、$b=\alpha+it$ 且 $Y_j\ge2$。若 $h=\alpha+s+|t|$ 且 $a=\min(\alpha,s)$，则有以下估计：
+\begin{equation}
+ \|(P_j^{\mathrm{eu}})^{-1}\mathcal L_Q(b)\|_2
+ \ll (1+h/a)^C
+       \left(1+\frac1{\alpha\log Y_j}\right)^C.
+ \label{model:general-exact-norm}
+\end{equation}
+在实点 $b=s$ 处，取 $j=0$ 以及本节的参数，有
+\begin{equation}
+ \|(P_0^{\mathrm{eu}})^{-1}\mathcal L_Q(s)-1\|_2^2
+ \ll \frac{e^{-2\sqrt k}}{\sqrt k}.
+ \label{model:exact-distance}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+我们先给出局部抵消，并保留其对 $b$ 的依赖。记 $r=p^{-1/2}$、$u=p^{-s}$、$v=p^{-b}$ 以及 $M=\min(1,h\log p)$。指数函数的中值公式及平凡界蕴含
+\begin{equation}
+ |u-v|\ll M(u+|v|).
+ \label{model:local-difference}
+\end{equation}
+由式~\eqref{model:local-bounds}，对每个素数一致有
+\[
+ D_p(b,Z)^{-1}-1=O(r|v|).
+\]
+将两个逆因子多项式相减，并使用这个估计，得到
+\begin{equation}
+ \frac{D_p(s,Z)}{D_p(b,Z)}
+ =1+\lambda(p)Z(p)r(v-u)
+      +O\big(r^2|v-u|(u+|v|)\big).
+ \label{model:local-ratio-expansion}
+\end{equation}
+对于奇素数 $p$，所显示的一次项的期望为零。因此，展开绝对值的平方，并使用 $M^2\le M$ 及 $(u+|v|)^2\le2(u^2+|v|^2)$，得到
+\begin{equation}
+ \mathbb E\left|\frac{D_p(s,Z)}{D_p(b,Z)}\right|^2
+ \le \exp\left\{\frac Cp\min(1,h\log p)
+                    (p^{-2s}+p^{-2\alpha})\right\}.
+ \label{model:local-shift-cost}
+\end{equation}
+式~\eqref{model:local-ratio-expansion} 中误差项的常数甚至在小素数处也一致，因为 $(1-2^{-1/2})^2$ 是分母共同的正下界。在取值确定的素数 $2$ 处，局部比值由式~\eqref{model:local-bounds} 具有固定上界。
+
+对于不在磨光因子中的奇素数，由展开
+\[
+ D_p(b,Z)^{-1}=1+\lambda(p)Z(p)p^{-1/2-b}
+                       +O(p^{-1-2\alpha})
+\]
+及中心化性质，得到
+\begin{equation}
+ \mathbb E|D_p(b,Z)^{-1}|^2
+       \le \exp(Cp^{-1-2\alpha}).
+ \label{model:unmatched-local-cost}
+\end{equation}
+独立性使局部二阶矩精确地相乘。在式~\eqref{model:prime-transition} 中分别取 $a=s$ 和 $a=\alpha$，用它对式~\eqref{model:local-shift-cost} 求和，再用式~\eqref{model:prime-tail} 对式~\eqref{model:unmatched-local-cost} 求和。取平方根即证明式~\eqref{model:general-exact-norm}。
+
+对于距离估计，在 $Y_0$ 以下存在精确抵消。置
+\[
+ U=(P_0^{\mathrm{eu}})^{-1}\mathcal L_Q(s)
+       =\prod_{Y_0<p\le Q}D_p(s,Z)^{-1},\qquad
+ \Xi=\sum_{p>Y_0}p^{-1-2s}.
+\]
+这是一个正实随机变量。同样的展开给出
+\[
+ \mathbb E D_p(s,Z)^{-1}=1+O(p^{-1-2s}),\qquad
+ \mathbb E D_p(s,Z)^{-2}=1+O(p^{-1-2s}).
+\]
+第一个误差可以具有任一符号。尽管如此，初等乘积界 $|\prod(1+e_p)-1|\le\exp(\sum|e_p|)-1$ 与独立性仍说明
+\begin{equation}
+ \mathbb EU=1+O(\Xi),\qquad \mathbb EU^2=1+O(\Xi).
+ \label{model:residual-moments}
+\end{equation}
+事实上，式~\eqref{model:prime-tail} 及 $s\log Y_0=\sqrt k$ 给出
+\[
+ \Xi\ll\int_{2\sqrt k}^{\infty}e^{-v}\frac{dv}v
+       \ll e^{-2\sqrt k}/\sqrt k,
+\]
+因此，选定 $k_0$ 后，$\Xi$ 一致地小。最后，
+\[
+ \|U-1\|_2^2=\mathbb EU^2-2\mathbb EU+1\ll\Xi.
+\]
+这里使用了式~\eqref{model:residual-moments} 中的两个矩估计，并证明了式~\eqref{model:exact-distance}。
+\end{proof}
+
+\begin{lemma}[均方中的相对截断]
+\label{model:relative-truncation}
+对于每个满足 $\Re b>0$ 的 $b$，对 $Q\ge Y_0$ 一致有
+\begin{equation}
+ \|(H_j-(P_j^{\mathrm{eu}})^{-1})\mathcal L_Q(b)\|_2
+ \le \left(\exp\left(C\sum_i2^{-m_{ji}}\right)-1\right)
+       \|(P_j^{\mathrm{eu}})^{-1}\mathcal L_Q(b)\|_2.
+ \label{model:relative-error}
+\end{equation}
+特别地，该相对因子为 $O(2^{-k^{1/4}-j})$。
+\end{lemma}
+
+\begin{proof}
+对于一个区块 $I=I_{ji}$，令 $\mathcal L_I(b)=\prod_{p\in I}D_p(b,Z)^{-1}$。我们断言，存在固定正常数 $c_*,C_*$，使得
+\begin{equation}
+ \|K_{ji}(Z,1)\mathcal L_I(b)\|_2\ge c_*,\qquad
+ \sup_{|z|=2}\|K_{ji}(Z,z)\mathcal L_I(b)\|_2\le C_*.
+ \label{model:block-two-norms}
+\end{equation}
+对于第一个断言，在一个大的奇素数处，精确局部比值为
+\[
+ \frac{D_p(s,Z)}{D_p(b,Z)}
+ =1+\lambda(p)Z(p)p^{-1/2}(p^{-b}-p^{-s})+O(p^{-1}).
+\]
+中心化的一次项说明，其局部二阶矩为 $1+O(p^{-1})$；对于所有充分大的素数，它至少为 $1-C/p\ge1/2$。这些量的乘积以下式为下界：$\exp(-2C\sum_{p\in I}1/p)$，由式~\eqref{model:block-mass}，这是一个固定正常数。对于有限多个较小素数中的每一个，包括 $2$，式~\eqref{model:local-bounds} 给出逐点下界
+\[
+ \left|\frac{D_p(s,Z)}{D_p(b,Z)}\right|
+ \ge\frac{(1-p^{-1/2})^2}{(1+p^{-1/2})^2}>0.
+\]
+它们的有限乘积也有正下界。这就证明了式~\eqref{model:block-two-norms} 中的第一个断言。
+
+对于第二个断言，在 $|z|=2$ 上，在大的奇素数处，局部商对 $z$ 和 $b$ 一致满足
+\[
+ \frac{1-\lambda(p)Z(p)p^{-1/2-s}z
+                +\xi_p Z(p)^2p^{-1-2s}z^2}{D_p(b,Z)}
+ =1+\lambda(p)Z(p)p^{-1/2}(p^{-b}-zp^{-s})+O(p^{-1})
+\]
+其二阶矩为 $1+O(p^{-1})$，因此，由式~\eqref{model:block-mass}，这些二阶矩的乘积仍有上界。在小素数处，使用分子的直接上界及式~\eqref{model:local-bounds}。允许分子为零；在这个圆上只使用了上界。
+
+对取值于 $L^2$ 的多项式 $z\mapsto K_{ji}(Z,z)\mathcal L_I(b)$ 应用 Cauchy 系数公式。对于 $m=m_{ji}$，Minkowski 不等式与式~\eqref{model:block-two-norms} 给出
+\[
+ \|(T_{ji}(Z)-K_{ji}(Z,1))\mathcal L_I(b)\|_2
+ \le C_*\sum_{h>m}2^{-h}\le C_*2^{-m}.
+\]
+除以式~\eqref{model:block-two-norms} 中的正下界，就得到相对误差 $\varepsilon_i=C2^{-m_{ji}}$。
+
+为明确说明相对误差如何合并，置 $A_i=K_{ji}(Z,1)\mathcal L_I(b)$ 及 $B_i=T_{ji}(Z)\mathcal L_I(b)$。则有 $\|B_i-A_i\|_2\le\varepsilon_i\|A_i\|_2$ 及 $\|B_i\|_2\le(1+\varepsilon_i)\|A_i\|_2$。属于不同区块以及余下素数 $Y_j<p\le Q$ 的变量彼此独立。在 $\prod B_i-\prod A_i$ 的逐项相消恒等式中，不同区块上各因子的乘积的范数，等于这些因子的范数之积。因此，即使计入独立的余下乘积，其相对范数也至多为
+\[
+ \sum_i\varepsilon_i\prod_{h<i}(1+\varepsilon_h)
+   =\prod_i(1+\varepsilon_i)-1
+   \le\exp\left(\sum_i\varepsilon_i\right)-1.
+\]
+这证明了式~\eqref{model:relative-error}，且不出现一个等于区块个数的因子。最后，$\sum_i2^{-m_{ji}}\le2^{1-k^{1/4}-j}$。
+\end{proof}
+
+\begin{proposition}[平移后的范数]\label{model:shifted-norms}
+存在固定的 $C,c_0>0$，使对每个实数 $\theta$ 及每个截断值 $Q\ge Y_0$，一致有
+\begin{align}
+ \|H_0(Z)\mathcal L_Q(s/2+i\theta s)\|_2
+       &\ll(1+|\theta|)^C,
+ \label{model:half-shift}\\
+ \|H_0(Z)\mathcal L_Q(s)-1\|_2
+       &\ll e^{-c_0 k^{1/4}},
+ \label{model:mollified-distance}\\
+ \|H_j(Z)\mathcal L_Q((1+i\theta)/\ell)\|_2
+       &\ll (1+|\theta|)^C(k2^j)^C
+          \qquad(0\le j\le J).
+ \label{model:unit-shift}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+在式~\eqref{model:general-exact-norm} 中，先取 $\alpha=s/2$、$t=\theta s$ 以及 $j=0$。于是 $h/\min(\alpha,s)=3+2|\theta|$ 且 $\alpha\log Y_0=\sqrt k/2$。这证明了使用精确乘子时的式~\eqref{model:half-shift}；再用引理~\ref{model:relative-truncation} 将其替换为 $H_0$。对于式~\eqref{model:unit-shift}，取 $\alpha=1/\ell$ 及 $t=\theta/\ell$。由于 $k\ge1$，
+\[
+ h/\min(\alpha,s)=1+k+|\theta|,
+ \qquad \alpha\log Y_j=\delta_j^2/\sqrt k.
+\]
+增大固定指数 $C$ 后，该界由式~\eqref{model:general-exact-norm} 继而由相对截断得出。最后，式~\eqref{model:exact-distance} 控制了精确乘子情形下与一的距离，也控制了相应范数。三角不等式及式~\eqref{model:relative-error} 给出
+\[
+ \|H_0\mathcal L_Q(s)-1\|_2
+ \ll 2^{-k^{1/4}}+e^{-\sqrt k}k^{-1/4}
+ \ll e^{-c_0k^{1/4}}.
+\]
+\end{proof}
+
+\subsection{Fourier 表示与第一段的权}
+
+我们已经在下文所需的三个平移量处，对经过磨光处理的有限 Euler 乘积得到界。现在用 Fourier 反演将这些界转化为实际权的估计。对于第一段，主项为 $A_x$。其估计将幂函数与指数函数的比较、截断尾部以及指数级小的磨光因子误差结合起来。
+
+我们采用如下 Fourier 约定：
+\[
+ \widehat g(\theta)=\int_{\mathbb R}g(y)e^{i\theta y}\,dy,
+ \qquad
+ g(y)=\frac1{2\pi}\int_{\mathbb R}\widehat g(\theta)e^{-i\theta y}
+ \,d\theta.
+\]
+下述初等界也涵盖负实自变量；这类自变量会出现在 gamma 积分内部。
+
+\begin{lemma}[截断幂的整体逼近]
+\label{model:global-power-approximation}
+对于每个固定非负整数 $r$，若 $k\ge2r+4$，则对每个 $z\in\mathbb R$ 都有
+\begin{equation}
+ \left|\frac{d^r}{dz^r}
+           \left((1-z/k)_+^k-e^{-z}\right)\right|
+ \le\frac{C_r}{k}(1+|z|)^2e^{-z}.
+ \label{model:global-power-bound}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+当 $z<k$ 时，该幂函数的导数为
+\[
+ (-1)^r\frac{(k)_r}{k^r}(1-z/k)^{k-r},\qquad
+ (k)_r=k(k-1)\cdots(k-r+1),
+\]
+而当 $z\ge k$ 时，该导数为零。在所考虑的导数阶数下，此公式在通过 $z=k$ 时连续。当 $z<k$ 时，其绝对值与 $e^{-z}$ 之比的对数为
+\[
+ \log((k)_r/k^r)+z+(k-r)\log(1-z/k).
+\]
+最后两项之和的导数为 $(r-z)/(k-z)$，故它在 $z<k$ 上的最大值在 $z=r$ 处取得。立即可知，该绝对值之比至多为 $e^r$。对于 $|z|\ge\sqrt k$，这一界及 \mbox{$k^{-1}(1+|z|)^2\ge1$} 证明了式~\eqref{model:global-power-bound}。对于 $|z|<\sqrt k$，有 $|z/k|\le1/2$。由 $\log(1-z/k)$ 的 Taylor 公式及 $\log((k)_r/k^r)=O_r(k^{-1})$，上述对数受下式控制：
+\[
+ O_r\big(k^{-1}(1+|z|)^2\big).
+\]
+此量在该范围内有界；应用 $|e^w-1|\le |w|e^{|w|}$ 即可在此范围内也证明结论。所有估计对负的 $z$ 与正的 $z$ 都成立。
+\end{proof}
+
+\begin{lemma}[第一段的 Fourier 误差]
+\label{model:first-Fourier-error}
+定义
+\[
+ A_x=(C_F|x|)^s\Gamma(1+s),\qquad
+ E_x(y)=w_{0,x}(y/k)-A_xe^{-y}\quad(y\ge0).
+\]
+对于每个所需的固定整数 $r$，都存在 $e^{y/2}E_x(y)$ 从 $y\ge0$ 到 $\mathbb R$ 的一个延拓 $g_x$，使得
+\begin{equation}
+ |\widehat g_x(\theta)|\ll_r k^{-1}(1+|\theta|)^{-r}.
+ \label{model:first-Fourier-decay}
+\end{equation}
+按 $r$ 选定 $k_0$ 后，这些常数对 $x,k,X$ 一致。量 $A_x$ 的上界与下界均可取为固定正常数。
+\end{lemma}
+
+\begin{proof}
+记 $q=C_F|x|$，它位于 $(0,\infty)$ 的一个固定紧子区间内。权的精确定义给出
+\[
+ W_{k,x}(y/k)=\int_0^\infty e^{-v}
+ \left(1-\frac{y-s\log(qv)}k\right)_+^k\,dv,
+\]
+另一方面，
+\[
+ \int_0^\infty e^{-v}e^{-y+s\log(qv)}\,dv=A_xe^{-y}.
+\]
+对于每个固定的 $M$，有如下对 $0<s\le1$ 一致的对数矩估计：
+\begin{equation}
+ \int_0^\infty e^{-v}(qv)^s
+           (1+|s\log(qv)|)^M\,dv\le C_M
+ \label{model:gamma-log-moments}
+\end{equation}
+这是因为在 $0<v\le1$ 上，可用 $v^s\le1$ 及 $s|\log v|\le|\log v|$ 估计；在 $v\ge1$ 上，则使用 $v^s\le v$ 及指数衰减。现在，由引理~\ref{model:global-power-approximation} 以及在此受支配积分下求导，对于 $0\le h\le r$ 及 $y\ge-2$，可得
+\begin{equation}
+ \left|\frac{d^h}{dy^h}
+       \left(W_{k,x}(y/k)-A_xe^{-y}\right)\right|
+ \ll_r k^{-1}(1+y^2)e^{-y}.
+ \label{model:gamma-power-error}
+\end{equation}
+特别地，该证明使用了式~\eqref{model:global-power-bound} 在 $y-s\log(qv)$ 为负且绝对值任意大时的情形。
+
+截断函数 $F_0(y/k)$ 在 $y\le k/2$ 时为一，在 $y\ge3k/4$ 时为零，且其关于 $y$ 的 $h$ 阶导数为 $O_h(k^{-h})$。对于 $y\ge-2$，也记
+\[
+ E_x(y)=F_0(y/k)\big(W_{k,x}(y/k)-A_xe^{-y}\big)
+                    +(F_0(y/k)-1)A_xe^{-y}
+\]
+由式~\eqref{model:gamma-power-error}，乘以 $e^{y/2}$ 后，第一项及其前 $r$ 阶导数的 $L^1([-2,\infty))$ 范数均为 $O_r(k^{-1})$。第二项支撑于 $y\ge k/2$，且这些范数为 $O_r(e^{-k/4})$。选择一个固定光滑函数 $\rho$，使其在 $y\le-2$ 时为零，在 $y\ge-1$ 时为一，并按下式延拓：
+\[
+ g_x(y)=\rho(y)e^{y/2}E_x(y),
+\]
+在 $-2$ 左侧取值为零。直到 $r$ 阶的所有导数，其 $L^1(\mathbb R)$ 范数均为 $O_r(k^{-1})$。分部积分 $r$ 次，再结合不作分部积分所得的界，便给出式~\eqref{model:first-Fourier-decay}。最后，$q^s\Gamma(1+s)$ 在紧参数集 $q\in[q_-,q_+]$、$0\le s\le1$ 上的连续性与正性，给出 $A_x$ 的上下两个界。
+\end{proof}
+
+\begin{proposition}[各段权的独立模型估计]
+\label{model:main-model-estimates}
+采用第~\ref{sec:weights} 节定义的权及和 $S_{j,Z}(x)$，存在一个固定指数 $C_5$，使得
+\begin{align}
+ \|H_0(Z)S_{0,Z}(x)-A_x\|_2&\ll k^{-1},
+ \label{model:first-piece-norm}\\
+ \|H_j(Z)S_{j,Z}(x)\|_2&\ll(k2^j)^{C_5}\delta_j^k
+                    \qquad(1\le j\le J).
+ \label{model:later-piece-norm}
+\end{align}
+取一个固定的 $k_0$ 和一个充分大的 $X$ 阈值，这些界对 $x\in\mathcal X$ 及全范围 $k_0\le k\le\ell^{3/5}$ 一致成立。
+\end{proposition}
+
+\begin{proof}
+选择一个有限截断值 $Q$，使其大于 $Y_0$ 及所有短多项式 $S_{j,Z}$（$0\le j\le J$）的长度。这是对 $Q$ 的唯一要求；命题~\ref{model:shifted-norms} 对其选择一致。对于 $j\ge1$，置 $g_{j,x}(u)=e^u w_{j,x}(u)$。其支撑包含于 $[1-\delta_j,1-\delta_j/4]\subset[1/2,1]$。由引理~\ref{weights:derivatives} 中固定阶导数的界及分部积分，对每个所需的固定 $r$，得到
+\begin{equation}
+ |\widehat g_{j,x}(\theta)|
+ \ll_r (k/\delta_j)^{C_r}\delta_j^k(1+|\theta|)^{-r}.
+ \label{model:later-Fourier-decay}
+\end{equation}
+Fourier 反演及式~\eqref{model:finite-expansion} 给出精确恒等式
+\begin{equation}
+ S_{j,Z}(x)=\frac1{2\pi}\int_{\mathbb R}
+      \widehat g_{j,x}(\theta)
+      \mathcal L_Q((1+i\theta)/\ell)\,d\theta.
+ \label{model:later-Fourier-representation}
+\end{equation}
+事实上，每个非零权系数的指标都小于选定的截断值，因此出现在式~\eqref{model:finite-expansion} 中；所有其他指标在反演后的贡献都为零。对于这个固定的有限 $Q$，Dirichlet 展开的绝对收敛性与核的可积性，保证可以交换求和与积分。乘以 $H_j$，取 $r>C+2$，并使用 Minkowski 不等式、式~\eqref{model:unit-shift} 及式~\eqref{model:later-Fourier-decay}。所得积分为 $O((k/\delta_j)^{C_r}(k2^j)^C\delta_j^k)$，因此固定 $C_5$ 后，就证明了式~\eqref{model:later-piece-norm}。
+
+对于第一段，引理~\ref{model:first-Fourier-error} 与同一个有限乘积展开给出
+\begin{equation}
+ S_{0,Z}(x)-A_x\mathcal L_Q(s)
+ =\frac1{2\pi}\int_{\mathbb R}\widehat g_x(\theta)
+                    \mathcal L_Q(s/2+i\theta s)\,d\theta.
+ \label{model:first-Fourier-representation}
+\end{equation}
+为核对缩放，在整数指标 $n$ 处置 $y=k\log n/\ell=s\log n\ge0$。此时，$g_x$ 的 Fourier 反演写为
+\[
+ w_{0,x}(\log n/\ell)-A_x n^{-s}
+ =\frac1{2\pi}\int\widehat g_x(\theta)
+                          n^{-s/2-i\theta s}\,d\theta,
+\]
+这恰好是式~\eqref{model:first-Fourier-representation} 所需的系数恒等式。取 $r>C+2$，用式~\eqref{model:half-shift} 及式~\eqref{model:first-Fourier-decay}，将式~\eqref{model:first-Fourier-representation} 乘以 $H_0$ 后的范数控制为 $O(k^{-1})$。由式~\eqref{model:mollified-distance}，
+\[
+ \|H_0S_{0,Z}-A_x\|_2
+ \le \|H_0(S_{0,Z}-A_x\mathcal L_Q(s))\|_2
+        +A_x\|H_0\mathcal L_Q(s)-1\|_2
+ \ll k^{-1}+e^{-c_0k^{1/4}}\ll k^{-1}.
+\]
+这就证明了式~\eqref{model:first-piece-norm}。
+
+这里使用的所有光滑阶数，都在命题~\ref{model:shifted-norms} 中的绝对指数确定之后、选择 $k_0$ 之前固定。权的导数估计、不等式 $s\le\ell^{-2/5}$ 以及下界 $\delta_J\ge\ell^{-1/10}$，随即为整个参数范围给出一个共同的 $X$ 阈值。在这些模型范数论证中，我们从未使用命题~\ref{model:good-event} 中的事件。也不需要将 Euler 截断值趋于无穷：这些系数恒等式对每个充分大的有限 $Q$ 都成立，并且所有范数估计均对该截断值一致。
+\end{proof}

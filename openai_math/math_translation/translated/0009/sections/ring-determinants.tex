@@ -1,0 +1,1491 @@
+% Modified: Chinese translation and typesetting, 2026-11-14.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{环类切换、行列式格与转移}
+\label{rd:section}
+
+本节构造导数类，并证明行列式与转移方面的结论。算术模型、特征标 \(\Psi\) 及其求值映射，
+均取自引理~\ref{rl:finite-model}、\ref{rl:finite-limits}、\ref{rl:evaluation}、\ref{rl:kernel}
+以及命题~\ref{rl:characters}、\ref{rl:outer-evaluation}。
+本节得到两项结果。推论~\ref{rd:ring-lower} 在一个已知单零点处给出 Heegner 点指数的界，
+此界关于导子一致，且仅依赖于伴随素数个数的一个上界。
+另一方面，定理~\ref{rd:missing-vertex} 固定伴随域，从一族已知单零点恢复未知的基点导数。
+第一步是整切换：加入一个导数素数，把有限局部条件替换为相应的奇异局部条件，而不改变行列式赋值。
+反复进行这种切换便得到一致下界。处理缺失顶点还需要更多：
+这些行列式必须属于同一个群环族，并具有一致有界的清分母因子。
+我们先构造算术图表，再应用这两个论证；其特殊化与族的性质则在使用时逐一验证。
+
+固定 \(E/\mathbb Q\)，置 \(T=T_2(E)\)，并规范化为 \(v(2)=1\)。令
+\[
+ \Lambda=\mathbb Z_2[[t]],\qquad
+ \mathcal O=\widehat{\Lambda_{(2)}},\qquad
+ \Omega=\mathbb F_2((t)).
+\]
+对于完美上同调复形 \(C\)，采用逆行列式线
+\begin{equation}
+ \mathcal D(C)=\bigotimes_i(\det C^i)^{(-1)^{i+1}}.
+ \label{rd:det-convention}
+\end{equation}
+特别地，对于集中在次数一和二的复形，它等于
+\(\det C^1\otimes(\det C^2)^{-1}\)。
+每当谈到行列式坐标时，都固定这条整行列式线的一个基。
+改变这个基，只会使该坐标乘以一个整单位。
+
+环类数据包括一个在 \(2N\) 处分裂的虚二次域 \(K=\mathbb Q(\sqrt k)\)，
+一个由在 \(K\) 中分裂的带符号良奇素数组成的乘积 \(h\)，并要求 \((h,k)=1\)。
+排除具有额外单位的域，以及 \(E\) 的 CM 域。记
+\begin{equation}
+ t_p=\dim_{\mathbb F_2} E[2]^{\operatorname{Fr}_p},\qquad
+ w(h)=\frac12\sum_{p\mid h}t_p.
+\label{rd:weights}
+\end{equation}
+选取模参数化 \(\pi:X_0(N)\to E\)，规范化为 \(\pi(\infty)=0\)；
+必要时，先用有理点 \(-\pi(\infty)\) 对其作平移。
+由 Manin--Drinfeld 定理 \cite{Manin1972,Drinfeld1973}，尖点之差的像都是挠点，
+因此存在一个固定整数，消去所有尖点带来的不确定性。
+这里没有使用“任意平移在 \(\infty\) 处的值均为挠点”这样的断言。
+标量形变在 \(2N\) 处平凡，在辅助导子的惯性群上具有单位指数，
+并在所指明的分裂导子 Frobenius 元处具有奇指数。
+其辅助素数 \(r\) 可以随精度改变。
+命题~\ref{rl:characters} 中的迹界也是数据的一部分。
+
+\subsection{局部切换及其整行列式}
+\label{rd:local-subsection}
+
+\begin{lemma}[分裂局部模型]\label{rd:local-model}
+设一列惰性良素数 \(\ell\) 的有理 Frobenius 提升在 \(T\) 上趋于一个固定的复共轭 \(J\)。
+在 \(K\) 中位于 \(\ell\) 上方的唯一素位处，极限局部复形满足
+\begin{equation}
+ H^0=M,\qquad H^1=F\oplus S=M\oplus M,\qquad H^2=M,
+ \label{rd:local-cohomology}
+\end{equation}
+并且在一个自由分裂模型中微分为零。
+这里，\(M=T\otimes\Lambda\)，带有所需的标量系数结构。
+一个上闭链的两个一次坐标为
+\begin{equation}
+ f(c)=c(\gamma^2),\qquad s(c)=c(\sigma),
+ \label{rd:coordinates}
+\end{equation}
+其中 \(\gamma\) 是选定的有理 Frobenius 提升，\(\sigma\) 是一个定向的 pro-\(2\) 温和生成元。
+平面条件 \(F=\{s=0\}\) 和 \(S=\{f=0\}\) 包含 \(H^0\)，而不包含 \(H^2\)。
+对于共轭 Weil 对偶，每个平面都等于自身的正交补。
+严格条件 \(H^0\) 与放宽条件 \(H^0\oplus H^1[-1]\) 互为对偶。
+这四个包含映射均可配备相容的整对偶三角形。
+\end{lemma}
+
+\begin{proof}
+局部上链中与 \(\ell\) 互素的部分，由温和惯性方向和剩余域方向计算。
+在这两个方向，微分由“惯性减一”和“Frobenius 减一”构成，并采用 Frobenius 对温和惯性的通常作用。
+在 \(M\) 上，导数素数处的惯性作用平凡。
+有理 Frobenius 的平方在每个环类特征标上的作用平凡。
+在极限中，它在 \(T\) 上也成为恒等映射，而 \(\ell^2\) 趋于一。
+于是两个微分均变为零，得到 \eqref{rd:local-cohomology}。
+
+下面在有限精度下核对配对，这是处理 \(2\) 时所必需的。
+在一个保留下来的、被 \(2^a\) 消去的商上，除要求 Frobenius 平方在该商的系数模上作用平凡以外，
+还要求 \(q=\ell^2\equiv1\pmod{2^{a+1}}\)。
+此时，温和双生成元复形的微分为零，其坐标就是 \eqref{rd:coordinates}。
+其一次标量生成元是不分歧特征标与温和特征标。
+更明确地，采用群呈示
+\(\phi\sigma\phi^{-1}\sigma^{-q}=1\)。
+在平凡系数作用下作增广后，其 Fox 解消的各项秩为 \(1,2,1\)；
+按有限坐标、温和坐标的次序，微分为
+\(d^0=0\) 和 \(d^1=(0,1-q)\)。
+同一解消的对角映射具有零的纯有限项、为单位的混合项，以及纯温和系数
+\(\pm\binom q2\)。
+最后这个系数，来自关系式中 \(\sigma^{-q}\) 及其相邻 \(\sigma\) 的增广后二阶导数。
+在所施加的同余条件下，\(1-q\) 与 \(\binom q2\) 模 \(2^a\) 均为零。
+所以，在保留的精度下，所得确实是一个分裂复形，且在纯平面上的配对确实为零。
+该域包含 \(2^{a+1}\) 次单位根，因此 \(-1\) 是一个 \(2^a\) 次幂。
+于是，\(2^a\)-Hilbert 符号的范数剩余恒等式 \((x,x)=(x,-1)\)
+使每个标量生成元的平方为零。
+两个生成元构成一个基；局部 Tate 对偶说明它们的交叉配对为单位。
+同样的计算逐系数适用于自由 Artin 系数模，包括其中的幂零变量 \(t\) 和二次变量。
+因此，在每个保留下来的商上，配对在纯平面上的限制已经为零。
+提高精度后，可以把所有这些同余条件与导数 Frobenius 条件同时施加。
+取相容极限，便证明纯平方在整系数意义下为零。
+这里并非从特征二下的斜对称性推出这一结论。
+
+等价地，在温和群的极限呈示
+\(\phi\sigma\phi^{-1}=\sigma^q\)、\(q\to1\) 中，
+秩为 \((1,2,1)\) 的解消特殊化为两个 pro-循环方向的外代数解消。
+有限 Hilbert 符号的计算确定了分裂上同调上的杯积，并排除了潜在的平方项。
+共轭通过 \(J\) 搬运有限 Tate 坐标，通过 \(-J\) 搬运奇异坐标；
+定向可能额外带来标量单位。因此交叉配对为
+\begin{equation}
+ \beta(x,y)=\epsilon\,\langle x,Jy\rangle,\qquad
+ \epsilon\in\Lambda^\times,\quad x\in F,\ y\in S,
+ \label{rd:cross-pairing}
+\end{equation}
+其中 \(\langle\, ,\,\rangle\) 是完美交替 Weil 型。
+这证明了关于正交补的断言。
+由于这个显式配对在任一个纯平面上的限制，作为分裂复形之间的映射都是零，
+可以把它们的各向同性同伦选为零。
+只有两个一次项的乘积，才可能映到二次局部不变量所构成的目标；
+零次项不引入额外限制。
+这些零同伦在严格子复形上一致。
+这正是 Selmer 对偶构造 \cite[定理~6.3.4]{Nekovar2006} 所需的实际正交性数据；
+因此，相容性断言针对的就是上述具体复形和映射。
+应用引理~\ref{rl:finite-limits}，把这个有限图表与未改变的局部数据一并保留下来。
+\end{proof}
+
+现在利用第~\ref{rl:section} 节固定的 CM 点 \(y_m\in E(H_m)\)，
+构造具有这些局部坐标的整体类。
+对于固定的扭曲，置 \(c=|h|\)。
+若 \(I\) 是一个有限导数素数集合，置 \(n=\prod_{\ell\in I}\ell\)；
+这个集合所用的点具有导子 \(crn\)。
+
+以 \(C_I\) 表示系数为 \(T\chi_h\Psi\) 的极限 Selmer 复形。
+其局部条件在 \(2N\) 处为 Kummer 条件，
+在整除 \(h\) 的活跃素数及 \(r\) 处为完全条件，
+在 \(I\) 中的素数处为奇异条件，而在其余各处为不分歧条件。
+在一个新的导数素数 \(\ell\notin I\) 处，
+不分歧条件就是引理~\ref{rd:local-model} 中的有限平面 \(F_\ell\)。
+如该引理所述，两种平面条件都保留局部 \(H^0\)，而省去 \(H^2\)。
+下一个结果在这个复形中构造类 \(P_I\)；
+其中列出的两个局部化均取在新加入的素数 \(\ell\) 处。
+
+\begin{lemma}[下降与 \(2\) 处的切换]\label{rd:derivative}
+先完成每个有限环类构造及其加权转移，再用引理~\ref{rl:finite-limits}
+之后的构造保留目标端数据。
+存在一个整数 \(L\ne0\)，只依赖于固定的曲线、参数化和固定局部类型，
+使由该点的 \(L\) 倍的 Heegner 导数所得到的类，对每个有限切换集合 \(I\) 都满足
+\begin{equation}
+ P_I\in H^1(C_I),\qquad
+ f(P_{I\cup\{\ell\}})=0,\qquad
+ s(P_{I\cup\{\ell\}})=J f(P_I).
+ \label{rd:switch}
+\end{equation}
+无论活跃素数和导数素数有多少个，都可使用同一个 \(L\)。
+先前施加的奇异条件仍被保留。
+\end{lemma}
+
+\begin{proof}
+我们使用 Kolyvagin 的导数算子 \cite{Kolyvagin1990}，并在 $2$ 处明确保留其整下降过程。
+相容地选取定向。
+在惰性素数 \(\ell\) 处，相对环类群是阶为 \(\ell+1\) 的循环群。
+对于不同的新素数，这些群组成一个直积：
+环类正合列的核是各局部剩余单位商群的乘积，而这里的整体单位只有 \(1,-1\)，
+它们在这些商群中的像均平凡。
+选取生成元 \(\sigma_\ell\)，使其与引理~\ref{rd:local-model} 中的温和定向相容；
+在所保留的精度下，其 pro-\(2\) 分量给出坐标 \(s\)。置
+\[
+ D_\ell=\sum_{i=1}^{\ell} i\sigma_\ell^i,\qquad
+ D_I=\prod_{\ell\in I}D_\ell.
+\]
+直接相乘得到
+\begin{equation}
+ (\sigma_\ell-1)D_\ell=(\ell+1)-
+             \sum_{i=0}^{\ell}\sigma_\ell^i.
+ \label{rd:derivative-identity}
+\end{equation}
+Hecke 对应及其中 CM 同源的约化，对每个类群平移都给出
+\begin{equation}
+ \operatorname{Tr}(y_{c r n})=a_\ell y_{c r n/\ell},
+ \qquad
+ \widetilde y_{c r n}=\operatorname{Fr}_\ell
+                       \widetilde y_{c r n/\ell}.
+ \label{rd:heegner-relations}
+\end{equation}
+这些是点之间的关系，并非剩余不可约性定理的应用。
+将参数化乘以一个固定倍数即可消去尖点项。
+
+在所使用的环类域的并上，\(2\) 部分挠群具有一个一致界。
+为此，在 \(2\)-进 Tate 像中选取一个固定的非恒等标量伸缩。
+将其一个提升平方，使之属于所考虑的每个二次子群。
+再将它与其在复共轭下的共轭元相乘。
+所得元素在每个环类域上的作用平凡，因为共轭将阿贝尔环类作用变为其逆，
+而其在 \(T\) 上的作用仍是一个固定的非恒等标量。
+把这个标量减一写成 \(2^e\) 乘以一个单位。
+于是 \(2^e\) 消去上述挠群。
+这一固定标量的存在性，包括 CM 情形在内，
+正是引理~\ref{rl:kernel} 中使用的 Tate 像输入。
+
+先对模 \(2^a\) 的系数进行处理。
+要求 \(a_\ell\) 和 \(\ell+1\) 在远高于 \(a\) 的精度下为零。
+由 \eqref{rd:derivative-identity} 和 \eqref{rd:heegner-relations}，
+导数 Kummer 类在相对环类群作用下不变。
+在膨胀--限制正合列中，下降的障碍与下降的不确定性都被 \(2^e\) 消去，
+因为它们的系数模被 \(2^e\) 消去。
+因此，乘以 \(2^{2e}\) 后，下降不再依赖于这一不确定性：
+先将该类的 \(2^e\) 倍下降，再把所得提升乘以 \(2^e\)。
+无需对每个素数重复乘上这个因子；下降只从具有完整导子的域实施一次。
+
+目标系数模通过整转移得到。
+对于一个有限 Artin 系数环 \(A\)，令
+\(\Delta=\operatorname{Gal}(H_{cr}/K)\)，
+有限标量特征标和二次特征标都通过它分解。
+Shapiro 上链映射与系数同态
+\[
+ A[\Delta]\longrightarrow A,\qquad
+ [\sigma]\longmapsto\chi_h(\sigma)\Psi(\sigma)
+ \]
+将下降后的类送入系数 \(T\chi_h\Psi\) 中。
+对于一个泛二次族，把二次特征标值替换为 \(A[G]\) 中相应的群元素，并计入固定的基特征标。
+若采用相应的 Shapiro 约定，则在两边都选取逆作用。
+明确地说，这些映射是带有所指定标量权的有限陪集和；没有除以 \(\#\Delta\)。
+在这一有限阶段，所有次数中的链映射都被使用。
+限制映射与 Kummer 余限制的自然性，提供了它们的局部提升和比较同伦。
+先将这些映射作用于类及其见证数据，再过渡到有界的目标模型。
+极限图表既不保留 \(H_{cr}\) 上的复形，也不保留其诱导系数模 \(A[\Delta]\)。
+下面核对所需的目标局部条件。
+
+在 \(2N\) 上方的位处，这些下降扩张均不分歧。
+对于 Néron 模型的单位分量，不分歧下降的障碍为零。
+事实上，Lang 定理给出连通特殊纤维上的结论；
+逐次形式群商是加法剩余域模，其不分歧循环上同调由正规基与迹的计算知为零。
+取这些商的逆极限后，结论仍成立。
+剩余的障碍被几何分量群的阶消去。
+对于有限多个固定局部扭曲类型的不分歧扩张，这些阶具有一致界。
+将它们的乘积、下降因子及参数化因子都计入 \(L\)。
+于是下降后的类在 \(2N\) 处满足整 Kummer 条件。
+这里没有使用良普通约化或半稳定性条件。
+带标量特征标的转移保持该条件，因为在这些位处 \(\Psi=1\)。
+
+以下进行局部计算，并特别计入除以二的步骤。
+在 \(\ell\) 以外的所有素数处应用导数算子，
+以 \(X,Y\) 表示所得的下层点和上层点。置 \(F_\ell=\operatorname{Fr}_\ell\)。
+由于 \(K\) 的素理想 \((\ell)\) 是主理想，下层域在该素位处分裂。
+因此约化给出 \(F_\ell^2\widetilde X=\widetilde X\)。
+良约化将与 \(\ell\) 互素的挠群同一于约化曲线的相应挠群。
+在下面的坐标公式中，\(F_\ell\) 作用于约化后的点，并满足其 Frobenius 多项式。
+若 \(Q\) 是 \(LX\) 的一个 \(2^a\) 等分点，则其 Kummer 类的有限坐标为
+\begin{equation}
+ f=(F_\ell^2-1)\widetilde Q=
+       \bigl(a_\ell F_\ell-(\ell+1)\bigr)\widetilde Q.
+ \label{rd:finite-formula}
+\end{equation}
+我们用下降上闭链计算另一个坐标。
+选取满足 \(2^aZ=LD_\ell Y\) 的 \(Z\)，并选取下降后的上闭链 \(b\)，
+使它在上层域的 Galois 群上为 \(b(g)=(g-1)Z\)。
+在前面已经有界的下降不确定性范围内改变选择，不影响最终极限。
+交叉恒等式给出
+\[
+ U=(\sigma_\ell-1)Z-b(\sigma_\ell)
+                  \in E(H_{crn}).
+ \]
+对于上层域 Galois 群中的 \(g\)，比较 \(b(g\sigma_\ell)\) 的两种展开，得到 \(gU=U\)。
+此外，
+\[
+ 2^aU=L\bigl((\ell+1)Y-a_\ell X\bigr).
+ \]
+两个整数 \(\ell+1,a_\ell\) 都被 \(2^a\) 整除。因此
+\[
+ U_0=L\frac{\ell+1}{2^a}Y-
+                      L\frac{a_\ell}{2^a}X
+ \]
+是一个实际的上层域点，且它与 \(U\) 具有相同的 \(2^a\) 倍。
+于是 \(U-U_0\) 是上层域中指数有界的挠点。
+正是与这个实际整数商所定义的点的比较，使不确定性有界；
+任意等分点无法给出这一界。
+约化后 \(\sigma_\ell\) 的作用平凡，且
+\(\widetilde Y=F_\ell\widetilde X\)。
+因此，对 \(b(\sigma_\ell)=-U\) 作约化，得到其奇异坐标
+\begin{equation}
+ s=\bigl(a_\ell-(\ell+1)F_\ell\bigr)\widetilde Q
+ \label{rd:singular-formula}
+\end{equation}
+其中至多相差前述一致有界的下降挠性不确定性。
+Frobenius 多项式给出精确的算子恒等式
+\begin{equation}
+ (F_\ell-a_\ell)
+     \bigl(a_\ell F_\ell-(\ell+1)\bigr)
+       =a_\ell-(\ell+1)F_\ell.
+ \label{rd:exact-frobenius}
+\end{equation}
+所以 \(s=(F_\ell-a_\ell)f\)；
+当 \(a_\ell\) 在所保留的挠性精度下为零时，这就是 \(s=F_\ell f\)。
+取 Frobenius 极限，得到 \(s=Jf\)。
+
+对于新的有限坐标，导数点的约化为
+\begin{equation}
+ \sum_{i=1}^{\ell}iF_\ell\widetilde X
+       =\frac{\ell(\ell+1)}2F_\ell\widetilde X.
+ \label{rd:half-factor}
+\end{equation}
+在 \(\ell\) 处的导子扩张完全分歧，
+因此可以在上层域的局部 Galois 群中选取一个 Frobenius 提升。
+在该群上，下降后的上闭链限制为导数点的 Kummer 上闭链。
+若 \(v_2(\ell+1)\ge a+1\)，则上式中的约化等于一个被 \(F_\ell^2\) 固定的点的 \(2^a\) 倍。
+因此其有限 Kummer 坐标模 \(2^a\) 为零。
+额外的 \(1\) 在 \(2\) 处至关重要。
+我们在选择下一精度时施加这一要求，而不会使该类再乘上一个新的分母。
+当 \(a-m\ge e\) 时，从 \(E[2^a]\) 过渡到 \(E[2^m]\)，
+有界的挠性不确定性便消失。
+选取 \(a\) 和 Frobenius 精度，使它们依次比 \(m\) 增长得更快。
+
+这一计算与转移中的每个平移都相容：
+先搬运相应的位及其 Frobenius，再施加该平移。
+下层类与上层类的标量权相同。
+在每个 \(\ell\in I\) 处应用同一计算，也证明了先前的奇异条件。
+
+最后，在每一阶段完成加权转移，
+并保留所得目标 Selmer 锥中的上闭链及其局部提升。
+转移后的局部类相等，在目标局部复形中给出一个边界见证；
+收缩后也保留这一见证。
+例如，保留那些零次向量，其边界分别为两个切换恒等式中的差。
+一并纳入分裂局部 Fox 复形、它们的零各向同性同伦及目标比较矩阵。
+第~\ref{rl:section} 节的目标端构造说明，
+对于每个固定的活跃支撑和有限切换集合，这构成一个有界图表；
+其界独立于环类域的次数。
+选择另一个导数素数时，扩充同一个原始有限阶段图表及其收缩映射，并使用同一个内层超滤子。
+不能另行构造一个虽在上同调意义下等价、却与原来无关的旧复形。
+因此，在每次新切换之后，原有求值，包括所有二次上闭链恒等式，
+都由同一组收缩映射保留。
+引理~\ref{rl:finite-limits} 适用于这些扩充后的图表。
+它们的极限类给出 \eqref{rd:switch}。
+上述局部公式与 \cite[命题~1.7.4]{Howard2012} 所依据的计算一致；
+这里并未断言 Howard 在奇素数处的整体假设在 \(2\) 处成立。
+\end{proof}
+
+\paragraph{配对的算术行列式。}
+所有目标类和比较映射都在同一个有限图表中构造。
+在每个 Artin 精度下，使用命题~\ref{rl:characters} 的特征标、
+整体 Selmer 锥以及 \(2N\) 处的 Kummer 复形。
+在一个导数素数处，施加足以应用引理~\ref{rd:derivative} 的 Frobenius 精度；
+同时，对于每个保留下来的、被 \(2^a\) 消去的商，要求
+\(\ell^2\equiv1\pmod{2^{a+1}}\)。
+由引理~\ref{rd:local-model}，
+便得到有限、奇异、严格和放宽条件的包含映射，以及它们共同的零各向同性同伦。
+应用实际的整体对偶态射 \eqref{rl:global-duality}，
+即可构造相应的整局部化三角形和整对偶三角形。
+在每个有限阶段，完成引理~\ref{rd:derivative} 的下降与加权转移。
+应用引理~\ref{rl:finite-model} 和 \ref{rl:finite-limits} 之前，
+先将所得目标上闭链、局部 Kummer 提升和目标边界见证纳入该图表，并仅使用目标端数据。
+其余所有映射的源和目标都是有界的目标模型；环类源复形不在这些对象之中。
+
+进一步切换时，扩充的是这些原始有限阶段、它们的收缩以及固定的内层超滤子。
+因此，定理~\ref{rl:limit-evaluation-package} 保留同一组零次、一次和二次求值，
+以及精确核上的限制。
+特别地，不会用一个独立选取的等价复形上的映射替换旧求值。
+
+以下说明如何由一个类产生与之配对的泛函。
+在一个高度一局部化上进行操作，并要求活跃素数和 \(r\) 处的完整局部复形无上同调。
+由引理~\ref{rl:local-acyclic}，
+这种情形包括 \(\mathcal O\) 以及下面使用的每个特征零检验。
+这些复形具有整收缩。它们将放宽的 Selmer 复形与其正交复形同一；
+在切换素数处，平面条件已经自对偶，而在 \(2N\) 处，整 Kummer 条件自对偶。
+通过这一比较提升该类，再与保留下来的整体对偶映射复合。
+所得是一个闭的二次泛函 \(\lambda_I\)；
+除去唯一的初始乘子及任何固定旧支撑修正后，它是整的。
+因此，它并非任意选取的有理上同调对偶。
+
+若泛上同调在次数一和二的维数都是一，且在其他次数为零，
+则在分式域上，以固定的整行列式基为基，定义 \(u_I\) 为
+\[
+ [P_I]\otimes[\lambda_I]\in
+ H^1(C_I)\otimes H^2(C_I)^*
+       \simeq\mathcal D(C_I)
+\]
+的坐标。
+对于无上同调的组分，将这一类--对偶坐标置为零。
+在所有局部化处，泛函的泛纤维都由同一个导出对偶确定；
+不同局部收缩表示的是这一泛函，而不是声称某一条上链在所有地方同时整。
+当 \(I=\varnothing\) 时记为 \(u_h\)。
+算术应用所需的秩一断言，将在下面通过有理中心特殊化验证。
+
+现在必须在这些行列式格中比较算术切换。
+一个局部化后的类可能被 \(2\) 整除；
+下一个引理说明，这样的除法不会在每次切换时都损失一个因子。
+
+\begin{lemma}[离散赋值环上的精确行列式切换]\label{rd:det-switch}
+设 \(O\) 为离散赋值环，其分式域为 \(F_O\)。
+假设整完美复形 \(C_{\rm str},C_F,C_S,C_{\rm rel}\)、
+它们的局部化三角形和对偶，均由引理~\ref{rd:local-model} 中的图表经基变换得到。
+假设这四个整体复形的泛上同调集中在次数一和二，
+且 \(H^1(C_F\otimes F_O)=F_OA\)，并且切换后复形中的某个类 \(B\) 满足
+\[
+ f(A)=v_0\ne0,\qquad s(B)=Jv_0,\qquad f(B)=0
+\]
+行列式张量由各个类及其在这些相同对偶下的泛函构成。
+那么，切换后的泛上同调秩为一，由 \(B\) 张成，而且
+\begin{equation}
+ v_O(u_F)=v_O(u_S).
+ \label{rd:valuation-switch}
+\end{equation}
+两个局部化都不必是本原的。
+\end{lemma}
+
+\begin{proof}
+仅在本证明中，不标明系数环的上同调均指 \(F_O\) 上的上同调。
+\(A\) 的局部化非零，给出 \(H^1(C_{\rm str})=0\)。
+放宽局部化的像在 \(F\oplus S\) 中等于自身的零化子，因此维数为二。
+它包含相对两平面中的两个独立向量 \((v_0,0)\) 和 \((0,Jv_0)\)。
+所以，它与任一平面的交都恰为一维。
+这证明了关于泛秩的断言。
+
+置 \(V=H^1(C_{\rm rel})\)，取有序基 \(A,B\)。
+对偶将 \(H^2(C_{\rm str})\) 同一于 \(V^*\)；
+以 \(A^*,B^*\) 记对偶基。
+两个整三角形为
+\begin{equation}
+ C_{\rm str}\longrightarrow C_F\longrightarrow F[-1]\longrightarrow,
+ \qquad
+ C_{\rm str}\longrightarrow C_S\longrightarrow S[-1]\longrightarrow.
+ \label{rd:triangles}
+\end{equation}
+它们在分式域上的正合列分别为
+\[
+ 0\longrightarrow F_OA\longrightarrow F
+       \xrightarrow{\delta_F}V^*
+       \longrightarrow F_OA^*\longrightarrow0
+\]
+以及将其中 \(A,F,A^*\) 替换为 \(B,S,B^*\) 后所得的同一形式的正合列。
+边界映射是放宽局部化的对偶。
+由 \eqref{rd:cross-pairing} 和 \(s(B)=Jv_0\)，它满足
+\begin{equation}
+ \delta_F(x)=\epsilon_F\langle x,v_0\rangle B^*,
+ \qquad \epsilon_F\in O^\times.
+ \label{rd:boundary}
+\end{equation}
+选取 \(x\in F\otimes F_O\)，使 \(\delta_F(x)=B^*\)。
+那么 \(v_0\wedge x\) 在整行列式格 \(\det_O F\) 中的体积是一个单位，
+因为 \(F\) 上的交替型幺模，且 \(\langle x,v_0\rangle\) 为单位。
+尽管 \(x\) 可以不整，但关于其外积的这一断言是格之间的等式。
+类似地，选取映到 \(A^*\) 的 \(y\in S\otimes F_O\)。
+\(Jv_0\wedge y\) 在 \(\det_O S\) 中的体积为单位。
+
+两个正合列的行列式同构，分别将
+\[
+ A\otimes(A^*)^*
+ \quad\hbox{和}\quad B\otimes(B^*)^*
+\]
+送到
+\begin{equation}
+ (A^*\wedge B^*)^*\otimes(v_0\wedge x),
+ \qquad
+ (A^*\wedge B^*)^*\otimes(Jv_0\wedge y).
+ \label{rd:common-tensor}
+\end{equation}
+其中至多相差单位及无关紧要的行列式符号。
+这些比较分别在
+\(\mathcal D(C_{\rm str})\otimes\det F\) 和
+\(\mathcal D(C_{\rm str})\otimes\det S\) 中进行。
+两个平面的行列式通过一个幺模映射同一。
+因此两个坐标具有相同的赋值。
+
+这也精确说明了有限指数计入何处。
+对于位于次数一和二的两项初等直和项
+\([O\xrightarrow{\pi^d}O]\)，
+它对 \(\mathcal D\) 中坐标的贡献为 \(\pi^{-d}\)。
+这些直和项，包括由非本原局部化产生的直和项，
+都出现在整同构 \eqref{rd:triangles} 内部；
+写出 \eqref{rd:common-tensor} 时并未丢弃它们。
+所有严格条件下的挠性贡献在两边相同。
+该论证无需为 \(v_0\) 找到一个整补空间；
+例如，\(v_0=2^de_1\) 与分式向量 \(2^{-d}e_2\) 配对，
+后者与 \(v_0\) 的外积具有单位体积。
+\end{proof}
+
+\subsection{降秩与外层离散赋值环}
+\label{rd:outer-subsection}
+
+局部切换保持行列式赋值。
+现在利用它，降低任何维数较大的特殊化 Selmer 空间的维数，
+直到一个非零子式能够控制该赋值。
+第一个论证处理每个特征零的高度一素理想。
+第二个外层极限，则把假设存在的、在 $(2)$ 处损失无界的序列化为同一个降秩问题。
+
+\begin{lemma}[选取秩二求值]\label{rd:rank-two}
+设 \(\mathcal G\) 为群，\(H\) 为正规子群，
+它在域 \(F_O\) 上的绝对不可约表示 \(W\) 上作用平凡，
+并假设有关上同调类到 \(H\) 的限制是单射。
+对于两个独立的类，它们在 \(H\) 上的联合求值张成 \(W\oplus W\)。
+若有限局部化是诱导表示上由 \(1+\tau\) 提供的秩二投影，
+则存在一个实际求值，其秩为二。
+两个类中的一个可以是任意预先指定的非零类。
+\end{lemma}
+
+\begin{proof}
+在 \(H\) 上，交叉同态就是加法同态，且其像对 \(\mathcal G\) 等变。
+\(W\oplus W\) 的一个真子模，若到两个因子的投影都满射，
+就会对这两个求值施加一个非零的标量线性关系：
+这是因为两个单模的直和为半单模，且
+\(\operatorname{End}_{\mathcal G}(W)=F_O\)。
+再利用限制的单射性，该关系就与两个类的独立性矛盾。
+所以联合张成的空间是整个直和。
+通过 \(1+\tau\) 投影，得到二维有限平面中的所有向量对。
+
+还需从张成空间过渡到加法求值像 \(U\) 中的单个元素。
+若行列式二次多项式 \(Q\) 在 \(U\) 上恒为零，
+则对于 \(u,v\in U\)，其极化型
+\(Q(u+v)-Q(u)-Q(v)\) 也为零。因此
+\[
+ Q\Bigl(\sum_i a_i u_i\Bigr)
+ =\sum_i a_i^2 Q(u_i)
+  +\sum_{i<j}a_i a_j
+       \bigl(Q(u_i+u_j)-Q(u_i)-Q(u_j)\bigr)
+ =0.
+ \]
+它就会在整个域上线性张成空间上恒为零，
+但它在该空间上并不是零多项式。
+这一矛盾证明了所述断言。
+这个极化论证在特征二中同样有效。
+\end{proof}
+
+\begin{proposition}[\((2)\) 以外的非负赋值]
+\label{rd:away-two}
+假设具有引理~\ref{rl:evaluation}、\ref{rl:kernel}、
+\ref{rd:local-model} 和 \ref{rd:derivative} 中的同时图表、
+导数类以及精确核求值映射。
+对于一个本原组分，若其泛上同调在次数一和二的秩至多为一，而在其他次数为零，
+则其类--对偶行列式坐标属于 \(\Lambda[1/2]\)。
+这包括单零点组分，以及 \(2^\infty\)-Selmer 余秩为一的基点。
+\end{proposition}
+
+\begin{proof}
+坐标为零时无需论证。
+否则泛秩为一，且该类张成泛上同调。
+在高度一素理想 \(\mathfrak p\ne(2)\) 处局部化，
+以 \(F_O\) 记剩余域。它的特征为零。
+引理~\ref{rl:local-acyclic}、零次局部条件及对偶，
+给出零次和三次纤维上同调均为零。
+因此消去单位块后，得到一个位于次数一和二的自由离散赋值环模型。
+其泛核中的一个本原向量，在 \(\mathfrak p\)-纤维中的像非零：
+离散赋值环上自由模之间映射的核是饱和的。
+将这个向量纳入每个局部化检验。
+下面的双符号降秩，与 \cite[引理~1.5.3 和~1.6.4]{Howard2012} 具有相同模式；
+这里在 \(2\) 处所需的整切换和求值假设，已经在上文构造。
+
+先假设在 \(F_O\) 上 \(\Psi^2\ne1\)。
+\(r\) 处的惯性将诱导表示的两个直和项区分开。
+在特征零中，\(K\) 上的 Tate 表示绝对不可约：
+这由开放 Tate 像推出，或者在 \(K\) 不是 CM 域时由其 CM 正规化子推出。
+于是诱导表示绝对不可约。
+若检验 Selmer 空间的维数为 \(s>1\)，
+则引理~\ref{rd:rank-two} 与引理~\ref{rl:chebotarev-evaluation} 中的有限 Chebotarev 实现，
+给出一个导数素数，使有限局部化的秩为二，并且在选定的本原向量上非零。
+
+Poitou--Tate 对偶现在确定了这对纤维的作用。
+放宽局部化的像是一个等于自身零化子的平面。
+它包含整个有限平面，因而就等于该平面。
+严格核的维数为 \(s-2\)，把有限条件替换为奇异条件不会加入新的类。
+所以纤维维数下降二。
+在泛纤维的域上，局部化非零，
+因此引理~\ref{rd:derivative} 和 \ref{rd:det-switch}
+保持泛秩为一、导数类非零以及行列式赋值不变。
+
+若 \(\Psi^2=1\)，则利用共轭，包括其作用
+\((1+t)\mapsto(1+t)^{-1}\)，将纤维分解成两个符号部分。
+在分裂局部模型中，先前的所有平面条件都在这一对合下稳定。
+两个 Galois 直和项是互不同构的绝对不可约表示；
+唯一的 CM 二次自扭曲情形已经排除。
+每个符号部分都有一个有限坐标和一个奇异坐标。
+在每个符号部分中，局部配对是非退化的对称双曲配对，
+在特征零中，它仅有的各向同性直线就是有限轴和奇异轴。
+若两个符号部分在整体上都出现，则从每个部分各选一个类，
+其中包括本原向量的一个非零分量，便得到同样的秩二降秩。
+
+若只出现一个符号部分，且 \(s>1\)，
+则选取一个在该向量上非零的秩一有限局部化。
+在这一符号部分中，放宽像是有限直线。
+在另一个符号部分中，其与有限直线的交为零，
+而自对偶性迫使它等于奇异直线。
+一次切换保留维数为 \(s-1\ge1\) 的旧严格核，引入另一个符号部分，并保持总维数。
+接下来的一次秩二切换就使维数下降。
+有限次这样的操作后，纤维维数成为一。
+它不能降到一以下，因为来自泛秩一核的本原向量在每次切换后仍然保留下来。
+
+当纤维维数为一时，离散赋值环上的一个极小自对偶模型，
+在次数一和二各有一个自由项，且微分为零。
+该类及与之配对的泛函在这一高度一素理想处都整。
+所以它们的行列式坐标整。
+反向使用 \eqref{rd:valuation-switch}，即证明在 \(\mathfrak p\) 处赋值非负。
+对 \((2)\) 以外的每个高度一素理想应用此结论，
+并利用正规环 \(\Lambda\) 在其分式域内等于所有高度一赋值环的交，
+得到该坐标属于 \(\Lambda[1/2]\)。
+
+对于命题所述的算术情形，有理中心特殊化的 Selmer 维数为一，且没有不变量。
+由上半连续性，泛维数至多为一。
+若泛类非零，它就张成这一空间。
+这里使用的是未知基点处的 Selmer 余秩，并未把该余秩替换为 Mordell--Weil 秩。
+\end{proof}
+
+\begin{lemma}[终端子式估计]\label{rd:minor}
+设
+\[
+ C_i=[\,O_i^n\xrightarrow{D_i}O_i^n\,]
+\]
+是离散赋值环上的带基复形，其一致化元为 \(2\)，且泛核的秩为一。
+设 \(z_i\in\ker D_i\) 整，
+而 \(\lambda_i\in 2^{-a}(O_i^n)^*\) 在 \(\operatorname{im}D_i\) 上为零，
+其中 \(a\) 固定。
+若一个 \((n-1)\) 阶子式 \(\Delta_i\) 满足 \(v(\Delta_i)\le b\)，
+则 \(z_i\otimes\lambda_i\) 的行列式坐标 \(u_i\) 满足
+\begin{equation}
+ v(u_i)\ge-a-b.
+ \label{rd:minor-bound}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+置换行和列，使该子式对应左上块 \(A_i\)。
+写成 \(D_i=\left(\begin{smallmatrix}A_i&b_i\\c_i&d_i
+\end{smallmatrix}\right)\)。
+由于其秩为 \(n-1\)，其 Schur 补为零。
+在分式域上，使用条目为 \(A_i^{-1}b_i,c_iA_i^{-1}\) 的三角基变换，
+仅留下 \(A_i\) 和一个一阶零块。
+这些三角变换的行列式为一。
+若 \(\alpha_i\) 是 \(z_i\) 的最后一个坐标，
+\(\beta_i\) 是 \(\lambda_i\) 在最后一个目标基向量上的值，
+则消去后精确得到
+\begin{equation}
+ u_i=\pm\frac{\alpha_i\beta_i}{\det A_i}.
+ \label{rd:minor-formula}
+\end{equation}
+这里 \(\alpha_i\in O_i\)，且 \(\beta_i\in2^{-a}O_i\)。
+这就证明了 \eqref{rd:minor-bound}。
+若 \(n=1\)，空子式为 \(1\)，同一公式仍适用。
+\end{proof}
+
+\begin{proposition}[由外层降秩得到一致剩余赋值界]
+\label{rd:outer-bound}
+假设一组本原环类实例满足以下全部性质：
+\begin{enumerate}
+\item 经过任意固定次数的切换后，极小 \(\mathcal O\)-模型的大小具有一致界，
+该界独立于 \(h\)，也独立于满足 \(\omega(k)\le A\) 的 \(K\)；
+\item 命题~\ref{rl:outer-evaluation} 的全序列求值及精确核限制，
+以及引理~\ref{rl:chebotarev-evaluation} 的有限 Chebotarev 实现，
+均适用于这些模型，并保留它们的二次上闭链恒等式；
+\item 整局部化图表、整对偶图表以及引理~\ref{rd:derivative} 的导数类，
+均在同一个外层极限中保留；该类与其闭对偶泛函具有共同有界的清分母指数。
+\end{enumerate}
+那么存在 \(C(E,A)\)，使每个单零点环类实例都满足
+\begin{equation}
+ v_{(2)}(u)\ge-C(E,A)
+ \label{rd:residual-bound}
+\end{equation}
+这些假设针对的是单个同时构造。
+特别地，分别用抽象模型实现各个上同调群，并不足以证明本命题在算术上的适用性。
+\end{proposition}
+
+\begin{proof}
+在算术应用中，前面的配对图表构造提供共同的清分母指数。
+极小模型大小的界由引理~\ref{rl:residual-bound} 给出；
+特别地，剩余局部化之后，活跃导子素数不再对该大小作出贡献。
+
+假设 \(v_{(2)}(u_i)\to-\infty\)。
+这些坐标都非零。
+先把复形化为方阵两项形式。
+在剩余 \(\Omega\)-检验下，变动素数处的惯性排除了整体不变量，
+而局部零次条件将 Selmer 不变量同一于这些整体不变量。
+因此 \(H^0=0\)。
+保留下来的自对偶给出 \(H^3=0\)，并使一次与二次的维数相等。
+所以，一个极小 \(\mathcal O\)-模型只在这两个次数各有一个等秩自由项；
+所有其他项都以整盘复形的形式消去。
+固定一个非主超滤子 \(\mathcal U\)，
+并在一个属于该超滤子的集合上把有界的秩固定下来。
+将这些模型写成
+\[
+ C_i=[\,O_i^n\xrightarrow{D_i}O_i^n\,].
+\]
+
+通过这些整盘收缩，搬运该类、统一清分母后的泛函、全部求值矩阵，
+以及保留下来的有限多个比较映射和边界见证。
+它们的条目仍整，恒等式仍精确成立。
+各个活跃位处的复形，其个数可能随外层实例增加，
+但并不作为一列外层对象保留下来。
+它们的影响已经计入目标锥及其行列式；
+进入这个极限的只有有界的极小模型，以及固定个数的切换图表。
+
+对这些模型及其保留下来的整图表应用命题~\ref{rl:outer-evaluation}。
+得到一个以 \(2\) 为一致化元的离散赋值环 \(O_\infty\)，
+其分式域 \(F_\infty\) 的特征为零，并具有单射的全序列求值；
+这包括到各精确内层核之乘积的限制。
+诱导表示使用一个同时的复共轭，
+因此二次域上的序列群在有理序列群中的指数为二。
+引理~\ref{rl:irreducibility} 给出 \(F_\infty\) 上的绝对不可约性：
+变动惯性特征标具有无限阶，且有限 Tate 矩阵见证在外层商中保留下来。
+
+外层复形的上同调可以比任一个内层泛复形的上同调更大。
+其新上闭链可由满足 \(v(D_iw_i)\to+\infty\) 的向量 \(w_i\) 表示，
+而未必有精确的内层提升。
+保留下来的二次求值矩阵是整的，
+因此 \(D_iw_i\) 的求值也趋于零。
+正是命题~\ref{rl:outer-evaluation} 的这一部分，
+使这些新类可用于下面的降秩。
+
+在每个内层泛核中选取一个本原向量 \(v_i\)。
+某个坐标在一个属于 \(\mathcal U\) 的集合上为单位，
+所以其外层极限非零。
+因此外层核的维数至少为一。
+若该维数为 \(s>1\)，
+则对两个外层类应用引理~\ref{rd:rank-two}，
+其中一个取为保留下来的本原向量。
+用内层导数素数实现它们的秩二求值。
+这一实现只要求每个阶段的有限商。
+对于近似的内层上闭链，选取保留的精度低于其上边界的赋值即可；
+这里并未假设额外的外层类具有精确的内层提升。
+
+更明确地，对外层实例 \(j\)，保留原始内层指标 \(i\)、
+其超滤子 \(\mathcal U_j\)，以及外层超滤子 \(\mathcal U\)。
+把选取的核元素表示为 \(u_j=(u_{j,i})_i\)。
+在阶段 \((j,i)\)，对这个实际元素及旧的有限数据应用有限 Chebotarev，
+以选取 \(\ell_{j,i}\)。
+将该素数处的局部复形、导数上闭链及配对同伦，
+加入同一个原始阶段图表，并保留旧收缩。
+先取同一个 \(\mathcal U_j\)，再取同一个 \(\mathcal U\)。
+保留的系数精度可以增长得较慢，但仍须共尾；
+不能通过独立选取子列或模型来重新构造先前的映射及其任意求值。
+
+\(v_i\) 的局部化在一个属于 \(\mathcal U\) 的集合上泛非零，
+因为其外层像非零。
+所以，原来的内层张成类在局部化后也非零，
+即使它作为 \(v_i\) 的倍数具有很大的赋值。
+引理~\ref{rd:det-switch} 精确保持每个内层行列式赋值。
+在外层域上，放宽像就是有限平面；
+根据命题~\ref{rd:away-two} 中同样的局部化正合列，奇异切换使 \(s\) 下降二。
+新的内层泛核再次提供本原向量，因此外层秩始终至少为一。
+
+只需有限次切换：初始外层秩有界，且每次下降二。
+经过每个固定次数的切换后，所需的模型大小界仍然可用。
+当终端外层秩为一时，外层微分具有一个非零的极大边界子式。
+由 \(O_\infty\) 的定义，其内层行列式 \(\Delta_i\)
+在一个属于 \(\mathcal U\) 的集合上具有同一个有限赋值。
+于是引理~\ref{rd:minor} 给出 \(v(u_i)\) 的固定下界，产生矛盾。
+
+本证明仅在降秩之后才使用子式。
+仅有矩阵大小有界并不足够：
+矩阵 \([2^i]\) 的大小有界，而挠性长度无界。
+在这个例子中，整个矩阵在外层商中变为零；
+在使用非零终端子式之前，
+降秩和求值假设必须先提供额外的算术操作。
+\end{proof}
+
+\subsection{中心特殊化与局部指数}
+\label{rd:specialization-subsection}
+
+前面的界针对形变后的行列式。
+接下来，将它在 $t=0$ 处的值与原始 Heegner 点的指数及有限 Shafarevich--Tate 群的长度联系起来。
+这一比较保留整个整复形；
+特别地，每个活跃的分裂导子素数都有明确的局部贡献。
+
+\begin{lemma}[有理秩恒定时的导出特殊化]
+\label{rd:derived-specialization}
+设 \(C\) 为完美 \(\Lambda\)-复形，
+置 \(C_0=C\otimes_\Lambda^{\mathbf L}\mathbb Z_2\)，其中 \(t=0\)。
+假设其泛有理上同调与中心有理上同调，
+在次数一和二的维数都为一，而在其他次数为零。
+置 \(A=\Lambda_{(t)}\)，其剩余域为 \(\mathbb Q_2\)。
+在 \(C\otimes_\Lambda A\) 的一个有限自由模型中，
+设 \(z\) 为一次上闭链，\(\lambda\) 为闭的二次泛函；
+以 \(z_0,\lambda_0\) 记它们在 \(A\to\mathbb Q_2\) 下的像。
+那么，泛行列式张量 \([z]\otimes[\lambda]\) 在 \((t)\) 处正则，
+并在行列式基变换同构下特殊化为 \([z_0]\otimes[\lambda_0]\)。
+其中心赋值由整个整复形 \(C_0\) 计算，包括其中的挠上同调。
+不能用 \(H^1(C)\) 模 \(t\) 的朴素商代替导出特殊化来计算它。
+\end{lemma}
+
+\begin{proof}
+用一个有界自由复形表示 \(C\)。
+导出约化就是该复形的逐项约化，
+因此行列式线本身与特殊化可交换。
+为明确起见，上同调基变换正合列为
+\begin{equation}
+ 0\longrightarrow H^i(C)/tH^i(C)
+ \longrightarrow H^i(C_0)
+ \longrightarrow H^{i+1}(C)[t]\longrightarrow0.
+ \label{rd:tor-basechange}
+\end{equation}
+末端这些项就是有关的 \(\operatorname{Tor}_1\) 项。
+在离散赋值环 \(A\) 上，或在其完备化 \(\mathbb Q_2[[t]]\) 上，
+将复形对角化。
+一个非单位主元会在相邻的两个次数各产生一个额外的中心上同调类。
+维数恒定的假设排除了这样的主元。
+所以在 \(\mathbb Q_2[[t]]\) 上，只剩可逆盘复形及两条自由上同调线。
+因此，有理类--对偶张量特殊化为所述中心张量。
+在 \(\mathbb Z_2\) 上，\(C_0\) 的所有初等因子，
+包括 \eqref{rd:tor-basechange} 所产生的挠性，
+都保留在其行列式同构中。这就证明了断言。
+\end{proof}
+
+\begin{lemma}[良约化奇素位处的分歧扭曲]\label{rd:active-local}
+设 \(F_v/\mathbb Q_p\) 不分歧，\(p\ne2\)，并令
+\(T'=T_2(E)\otimes\chi\)，
+其中 \(E\) 具有良约化，\(\chi\) 是分歧二次特征标。
+那么
+\begin{equation}
+ H^0(F_v,T')=0,\qquad
+ H^1(F_v,T')=E^\chi(F_v)^{\wedge}_2,\qquad
+ \operatorname{length}_{\mathbb Z_2}H^2(F_v,T')
+ =\dim_{\mathbb F_2}E[2]^{\operatorname{Fr}_v}.
+ \label{rd:local-length}
+\end{equation}
+因此，完整局部复形对整 Kummer 条件取商，
+在次数二上恰好贡献最后这个长度。
+\end{lemma}
+
+\begin{proof}
+pro-\(2\) 温和惯性生成元作用为 \(-1\)。
+其复形的微分为 \(-2\)，
+故零次上同调为零，一次上同调为 \(T'/2T'\)。
+再取剩余域上同调，得到
+\[
+ H^1(F_v,T')\simeq E[2]^{\operatorname{Fr}_v},\qquad
+ H^2(F_v,T')\simeq E[2]/(\operatorname{Fr}_v-1)E[2].
+ \]
+惯性上同调上可能出现的剩余域基数因子模 \(2\) 等于一。
+有限维向量空间的一个自同态，其核与余核的维数相等，
+由此证明长度断言。
+
+整局部 Kummer 正合列将点群的 \(2\)-进完备化同一于整个 \(H^1(F_v,T')\)。
+事实上，局部 Weil--Châtelet 群的 Tate 逆极限模在这里为零：
+局部对偶将其 \(2\) 部分同一于点群的有限完备化的对偶。
+点群的这一完备化有限，因为剩余特征为奇数。
+等价地，惯性作用为 \(-1\) 意味着，
+局部 \(2\) 部分挠群恰好是被 Frobenius 固定的 \(2\)-挠群。
+如引理~\ref{rl:kummer} 所述，
+Kummer 复形在约化时包含这个有限模的导出不变量。
+所以商复形恰好具有上面列出的二次上同调。
+\end{proof}
+
+\begin{proposition}[中心行列式公式]
+\label{rd:central-formula}
+假设乘积
+\[
+ L(E^{(h)},s)L(E^{(hk)},s)
+\]
+在 \(s=1\) 处有一个单零点。
+使用第~\ref{rl:section} 节开头定义的本原 Heegner 和 \(P_h\)
+及其自由直线上的指数 \(j_h\)，并置
+\[
+ s(h)=\operatorname{length}_{\mathbb Z_2}
+             \Sha(E^{(h)}/\mathbb Q)[2^\infty].
+ \]
+使用本原 Selmer 行列式坐标 \(u_h\)，
+并带有引理~\ref{rd:derivative} 中固定的类乘子。
+对于上面构造的本原 Selmer 图表，有
+\begin{equation}
+ \begin{split}
+ v(u_h(0))
+  &=2j_h-
+    \operatorname{length}_{\mathbb Z_2}
+                  \Sha(E^{(h)}/K)[2^\infty]
+    -2\sum_{p\mid h}t_p+O_E(1)\\
+  &=2j_h-s(h)-s(hk)-4w(h)+O_{E,A}(1),
+       \qquad \omega(k)\le A .
+ \end{split}
+ \label{rd:central-value}
+\end{equation}
+第一个误差项包括辅助素数及固定参数化乘子的贡献。
+第二个误差项不依赖于整除 \(h\) 的素数个数。
+\end{proposition}
+
+\begin{proof}
+这两个有理扭曲中，一个的解析秩为零，另一个为一。
+低解析秩情形的正向定理给出它们的整个 Shafarevich--Tate 群有限；
+等价地，\(K\) 上的 Heegner 单零点定理给出该域上的秩为一，且 Shafarevich--Tate 群有限。
+因此，本证明中所有有限长度都针对已知有限的群。
+
+特殊化比较在保留目标数据之前，于每个有限阶段完成。
+置 \(c=|h|\)。
+在分裂辅助素数 \(r_i\) 处，点的分布关系为
+\[
+ \operatorname{Tr}_{H_{cr_i}/H_c}(y_{cr_i})
+       =(a_{r_i}-\sigma_{r_i}-\sigma_{\bar r_i})y_c,
+\]
+其中两个 Artin 符号的环类作用互为逆。
+在 \(t=0\) 处，标量特征标平凡，
+而有理二次特征标在两个符号上的值都为 \(\chi_h(r_i)\)。
+所以完成后的加权和精确等于 \(L m_i P_h\)，
+其中 \(m_i=a_{r_i}-2\chi_h(r_i)\)。
+
+这一点恒等式按如下方式保留在有界目标复形上。
+令 \(C_h^{\rm Kum}\) 为 \(K\) 上通常 Kummer Selmer 复形的一个固定自由模型，
+以 \(b_h\) 表示 \(P_h\) 的 Kummer 类。
+在保留的系数精度下，扩大分歧集并在活跃素数与辅助素数处放宽条件，
+给出目标比较
+\(j_i:C_h^{\rm Kum}/2^i\to C_i/(t)\)。
+每个保留下来的局部条件在次数零上是同构，在次数一上是单射，
+故 Selmer 锥的正合列将其一次上同调单射到整体上同调。
+因此，Kummer 自然性与点关系在收缩后给出一个目标零次向量 \(v_i\)，满足
+\[
+ z_i(0)-L m_i j_i(b_h)=d v_i.
+\]
+将该向量、比较矩阵及相应的局部局部化三角形纳入同一个目标图表。
+对于固定的 \(h,K\)，它们的秩有界，且独立于 \(r_i\) 与 \([H_{cr_i}:K]\)。
+必要时，将所有断言约化到同一个增长较慢但仍共尾的精度。
+引理~\ref{rl:finite-limits} 于是保留上述边界恒等式。
+迹界给出 \(v_2(m_i)\le c_E\)；
+所以，在同一个超滤子下，它们的极限 \(m\in\mathbf Z_2\) 非零，
+且满足 \(v_2(m)\le c_E\)。
+活跃局部商特殊化为引理~\ref{rd:active-local} 中的情形，
+而 \(2N\) 处的 Kummer 条件，包括微分格，都保持不变。
+因此中心点非零，泛有理上同调与中心有理上同调的秩都为一。
+
+为使配对泛函特殊化，在 \(\Lambda_{(t)}\) 上选取其代表元。
+在一个活跃分歧素数处，惯性减一为 \(-2\)，它是该环中的单位。
+在 \(r\) 处，迹界说明中心 Frobenius 行列式非零。
+因此这些局部复形在 \(\Lambda_{(t)}\) 上可收缩。
+将这些收缩与保留下来的整体对偶复合，
+在泛纤维上所得的泛函与 \(\mathcal O\) 上的收缩给出的相同，
+并特殊化为有理中心 Kummer 对偶。
+引理~\ref{rd:derived-specialization} 适用于这个代表元；
+这里并未断言表示该泛函的任意 \(\mathcal O\)-上链都正则。
+
+通常的整 Kummer 复形在次数一具有紧 Selmer 上同调。
+其二次挠性部分的长度，等于离散 Selmer 群对其极大可除子群取商所得有限群的长度。
+这由到 \(\mathbb Q_2/\mathbb Z_2\) 的导出基变换及精确局部 Kummer 条件推出；
+必须保留基变换项。
+这里，该商为 \(\Sha(E^{(h)}/K)[2^\infty]\)。
+一次与二次的自由部分通过整对偶作幺模配对。
+由整体挠群的固定标量界，一次挠性以及它在次数三的对偶贡献均具有有界长度。
+
+为完整起见，若一个大小为 \(2^d\) 的初等因子的余核位于次数 \(i\)，
+则它对逆行列式坐标的贡献为 \((-1)^{i+1}d\)。
+因此，二次 Shafarevich--Tate 挠性贡献其长度的负值。
+在自由直线上，一个指数为 \(2^{j_h}\) 的点及其泛函各贡献 \(j_h\)，
+合计为 \(2j_h\)。
+
+在活跃素数 \(p\mid h\) 处，
+\(K\) 中位于 \(p\) 上方的两个素位都由引理~\ref{rd:active-local} 控制，
+各具有长度 \(t_p\)。
+所以放宽条件精确地减去 \(2t_p\)。
+这里没有用一个界掩盖每个此类素数处的误差。
+在 \(r\) 处，中心标量特征标平凡；
+在每个分裂位处，局部二次行列式的赋值等于
+\(r+1-a_r\chi_h(r)\) 的赋值。
+迹条件
+\[
+ v_2(2-a_r),\ v_2(2+a_r)\le c_E,\qquad
+ v_2(r-1)>c_E
+ \]
+使这两个赋值都至多为 \(c_E\)。
+它也控制中心点上的迹乘子 \(a_r-2\chi_h(r)\)。
+在 \(2N\) 上方的素位，保留整 Kummer 条件。
+局部扭曲类型构成一个固定有限集，且 \(K\) 在这些位处分裂；
+因此所有比较指数，包括 \(2\) 处 Néron 微分格的指数，
+都可仅用 \(E\) 来界定。
+利用引理~\ref{rd:derived-specialization} 比较泛张量与中心张量，
+便证明第一个等式。
+
+下面明确写出第二个等式所需的二次比较。置
+\[
+ A_h=\operatorname{Res}_{K/\mathbb Q}(E^{(h)}_K),
+ \qquad B_h=E^{(h)}\times E^{(hk)}.
+ \]
+两个方向上都有同源，其复合为乘以 \(2\)。
+在 Shafarevich--Tate 群有限时，BSD 商的同源不变性恒等式为
+\begin{equation}
+ \frac{\#\Sha(A_h)\operatorname{Reg}(A_h)
+             \operatorname{Per}(A_h)\prod_p c_p(A_h)}
+      {\#A_h(\mathbb Q)_{\rm tors}
+       \#A_h^\vee(\mathbb Q)_{\rm tors}}
+ =
+ \frac{\#\Sha(B_h)\operatorname{Reg}(B_h)
+             \operatorname{Per}(B_h)\prod_p c_p(B_h)}
+      {\#B_h(\mathbb Q)_{\rm tors}
+       \#B_h^\vee(\mathbb Q)_{\rm tors}} .
+ \label{rd:isogeny-identity}
+\end{equation}
+调节子与周期采用相容的对偶规范化和 Néron 规范化。
+这就是 Cassels--Tate 同源恒等式。
+椭圆曲线的局部测度公式由 Cassels 给出 \cite[定理~1.1]{Cassels1965}。
+这里使用的一般阿贝尔簇恒等式，
+参见 \cite[第 I 部定理~7.3 的证明，尤其是 (7.3.1)，第~97--100 页]{MilneADT2006}
+及 \cite[第~4.1 节]{DokchitserDokchitser2010}。
+该恒等式要求 Shafarevich--Tate 群有限；
+这一点在这些非中心扭曲处已经建立，但它不以 BSD 猜想为前提。
+固定次数的复合映射将秩一调节子指数、挠群阶的比值，以及微分和周期指数，
+都控制在固定的 \(2\) 次幂范围内。
+这一恒等式必不可少：
+仅仅知道 Shafarevich--Tate 群之间映射的核和余核被 \(2\) 消去，
+并不能给出它们长度的一致界。
+
+在 \(K/\mathbb Q\) 的每个分裂素数处，
+\(A_h\) 和 \(B_h\) 的分量因子相同。
+特别地，这消去了所有整除 \(h\) 的素数的贡献。
+在 \(2N\) 以外的奇素数 \(p\mid k\) 处，
+该曲线在 \(K\) 上具有良约化。
+它的 Weil 限制具有连通特殊纤维：
+分歧二次扩张上的 Weil 限制约化，是良特殊纤维被一个连通加法群的扩张。
+所以其分量因子为 \(1\)。
+两个有理扭曲中，一个具有良约化，另一个是良约化原曲线的分歧二次扭曲。
+后者分量数的 \(2\) 部分等于 \(2^{t_p}\)。
+这也可由引理~\ref{rd:active-local} 的分歧温和描述推出：
+其连通约化是幺幂的，而局部 \(2\) 部分挠群是被固定的 \(2\)-挠群。
+在其他良的不分裂位，分量因子为 \(1\)；
+在 \(2N\) 处，仅有固定的局部比较。
+因此在 \eqref{rd:isogeny-identity} 中取赋值，得到
+\begin{equation}
+ \operatorname{length}\Sha(E^{(h)}/K)[2^\infty]
+ =s(h)+s(hk)+\sum_{p\mid k}t_p+O_E(1).
+ \label{rd:sha-comparison}
+\end{equation}
+由于 \(0\le t_p\le2\)，对 \(k\) 的求和至多为 \(2A\)。
+代入这个等式及 \(2\sum_{p\mid h}t_p=4w(h)\)，即得结论。
+\end{proof}
+
+\begin{proof}[推论~\ref{rd:ring-lower} 的证明]
+利用引理~\ref{rd:derivative} 构造的算术图表、
+与其配对的泛函，以及引理~\ref{rl:residual-bound} 的模型界，
+给出命题~\ref{rd:away-two} 和 \ref{rd:outer-bound} 的全部假设。
+这两个命题给出：\((2)\) 以外的高度一赋值非负，
+而在 \((2)\) 处有下界 \(-C(E,A)\)。
+由 \(\Lambda\) 的正规性，
+\(2^{C(E,A)}u_h\in\Lambda\)。
+其常数系数的赋值至少为 \(-C(E,A)\)。
+应用 \eqref{rd:central-value} 即可。
+\end{proof}
+
+\subsection{泛修正与有界清分母}
+\label{rd:clearing-subsection}
+
+为将结论转移到缺失顶点，各个行列式坐标必须属于同一个二次群环族。
+先消去在某特征标中未使用的素数处的 Euler 因子。
+再用一个因子清除其余分母，要求该因子的中心赋值和负 Laurent 支撑
+都具有独立于立方体大小的界。
+在本论证中，基曲线和伴随域都固定。
+
+固定 \(K\) 及一个以 \(h_0=1\) 为基点的二元族 \eqref{rd:binary-data}。置
+\[
+ G=(\mathbb Z/2\mathbb Z)^b,\qquad R=\Lambda[G].
+\]
+令 \(g_q\in G\) 为惯性位：
+\(g_q(x)=(-1)^{\lambda_q(x)}\)。
+增广用下标 \(0\) 表示。
+
+泛类在进行任何特征标求值之前构造。
+固定这个有限族及 \(G\)。
+在精度 \(i\) 下，取导子为 \(r_i\prod_{q\in Q}q\) 的 Heegner 点。
+令 \(\varepsilon:G_K\to G\) 为泛二次特征标。
+在引理~\ref{rd:derivative} 的有限 Shapiro 转移中，使用系数映射
+\[
+ A_i[\operatorname{Gal}(H_{r_i\prod q}/K)]
+       \longrightarrow A_i[G],\qquad
+ [\sigma]\longmapsto\Psi_i(\sigma)[\varepsilon(\sigma)],
+\]
+两边采用相同的逆作用约定。
+完成这个加权陪集和，得到 \(A_i[G]\) 上的目标 Selmer 锥上闭链，
+连同局部提升与边界见证，然后收缩这些目标数据。
+对于这个固定族，目标端秩界适用，并给出 \(\Lambda[G]\) 上的一个迹类。
+在 \(x\) 处的求值与有限系数映射及每个目标恒等式可交换，
+因此给出该特征标的完整迹。
+若标量模型已经选定，则通过原始目标上链将求值后的模型与这些标量模型比较，
+并保留所得比较矩阵与收缩同伦。
+对于固定的 \(G\)，只有有限多个特征标。
+在 \(t=0\) 处，泛分裂素数乘子为
+\[
+ a_{r_i}-2[\varepsilon(\operatorname{Fr}_{\mathfrak r_i})].
+\]
+共轭 Frobenius 值相同，因为特征标值的指数为二。
+它在 \(x\) 处的求值为 \(a_{r_i}-2\chi_{h_x}(r_i)\)，
+所以命题~\ref{rd:central-formula} 中使用的中心边界比较，
+在特征标求值之前就已保留在同一个群环图表中。
+其中包含未被 \(x\) 使用的素数处的 Euler 因子，
+下一个引理将消去这些因子。
+本构造不对不断增大的 \(G\) 或不断增大的活跃支撑取逆极限。
+
+配对的对偶泛函在 \(\mathcal O[G]\) 上构造，
+并非分别在其各个特征标上构造。
+由引理~\ref{rl:local-acyclic}，
+在每个新素数及 \(r\) 处，完整局部复形模极大理想无上同调，
+因此在这个局部环上具有整收缩。
+利用这些收缩，将该类提升到正交 Selmer 复形，再应用保留下来的整整体对偶。
+所得泛函闭且整；若包含固定旧支撑，则至多需要乘上一个固定的旧支撑 \(2\) 次幂。
+当前基点为 \(h_0=1\)。
+
+\begin{lemma}[在群环中消去未使用的素数]
+\label{rd:unused}
+假设泛放宽迹类及其对偶图表已在 \(R\) 上构造。
+那么存在 \(\eta\in\mathcal O[G]\)，使 \(\eta u_{\rm rel}\) 的每个特征标坐标，
+至多相差一个 \(\Lambda\)-单位，等于本原行列式坐标。
+该修正不存在随 \(\#Q\) 累积的分母。
+\end{lemma}
+
+\begin{proof}
+在一个未使用的分裂素数 \(q\) 处，
+以 \(z\) 记某一定向下的完整标量 Frobenius。
+共轭在另一定向下给出 \(z^{-1}\)。
+点的迹贡献
+\[
+ e_q=a_q-z-z^{-1},
+ \]
+而奇异商的放宽贡献
+\begin{equation}
+ l_q=
+ \det(1-q^{-1}z\operatorname{Fr}_q\mid T)
+ \det(1-q^{-1}z^{-1}\operatorname{Fr}_q\mid T).
+ \label{rd:unused-factors}
+\end{equation}
+采用互为倒数的 Frobenius 约定，
+只会改变配对行列式中相应的单位约定。
+局部化三角形在这一未使用素数处给出
+\(u_{\rm rel}=e_q^2u_{\rm prim}/l_q\)。
+这里必须取平方，因为点及其对偶同时出现。
+
+两个因子都是局部环 \(\mathcal O[G]\) 中的单位。
+为核对此事，只需模其由 \(2\) 和增广理想生成的极大理想约化。
+此时标量为 \((1+t)^m\)，其中 \(m\) 为奇数，
+而剩余 Frobenius 多项式在这个非常数标量处非零。
+更明确地，在特征标求值之前，模 \(2\) 有恒等式
+\begin{equation}
+ (1+a_qz+z^2)(1+a_qz^{-1}+z^{-2})
+       =a_q^2+z^2+z^{-2}
+       =(a_q+z+z^{-1})^2 .
+ \label{rd:residual-euler}
+\end{equation}
+所以 \(l_q/e_q^2-1\in2\mathcal O[G]\)，并且
+\begin{equation}
+ \eta=
+ \prod_{q\in Q}
+ \left(1+
+       \frac{l_q/e_q^2-1}{2}(1+g_q)\right)
+ \in\mathcal O[G].
+ \label{rd:eta}
+\end{equation}
+当 \(q\) 未被使用时，其对应因子的求值为 \(l_q/e_q^2\)；
+当 \(q\) 活跃时，求值为 \(1\)。
+这证明了断言。
+在取乘积之前，惯性投影算子中表面上出现的分母，
+已经在每个因子内部约去。
+\end{proof}
+
+\begin{lemma}[Laurent 展开与同时消元]
+\label{rd:schur}
+存在自然同一
+\begin{equation}
+ \mathcal O/2^M\mathcal O
+       =(\mathbb Z/2^M\mathbb Z)((t)).
+ \label{rd:laurent}
+\end{equation}
+设 \(A=\operatorname{diag}(A_1,\ldots,A_m)\) 的条目属于 \(\Lambda\)，
+各剩余行列式均非零，且
+\(\operatorname{ord}_t(\det\overline A_j)\le h\)。
+若 \(B=A+2E\)，其中 \(E\) 定义在 \(\Lambda\) 上，
+则 \(B^{-1}\bmod2^M\) 的每个条目都不含低于 \(t^{-Mh}\) 的项。
+对于 Schur 补 \(P-QB^{-1}S\)，同一界成立，
+其中 \(P,Q,S\) 的条目都是幂级数。
+该界独立于 \(m\)。
+\end{lemma}
+
+\begin{proof}
+对于分母 \(s\in\Lambda\setminus(2)\)，
+写成 \(s=t^d v+2w\)，其中 \(v\) 是幂级数单位。
+模 \(2^M\) 的逆，就是以 \(t^dv\) 为基准的有限几何展开，
+它具有有限的负支撑。
+反之，所有负支撑有限的 Laurent 级数，都在使 \(t\) 可逆后出现。
+这证明了 \eqref{rd:laurent}。
+它也说明，\(\mathcal O\) 中每个元素都有唯一的级数表示
+\(\sum a_nt^n\)，其中 \(a_n\in\mathbb Z_2\)，
+且当 \(n\to-\infty\) 时，\(v(a_n)\to+\infty\)；
+其赋值为 \(\min_n v(a_n)\)。
+
+写 \(\det A_j=t^{d_j}v_j+2w_j\)，其中 \(d_j\le h\)，并置
+\[
+ C_j=\frac{\operatorname{adj}(A_j)}{t^{d_j}v_j},
+ \qquad C=\operatorname{diag}(C_j).
+ \]
+\(C\) 的每个条目的极点阶至多为 \(h\)，
+且 \(BC=1+2F\)，其中 \(F\) 的条目具有同样的极点阶界。
+因此
+\begin{equation}
+ B^{-1}\equiv C\sum_{j=0}^{M-1}(-2F)^j
+                                  \pmod{2^M}.
+ \label{rd:inverse-expansion}
+\end{equation}
+第 \(j\) 个加项的极点阶至多为 \((j+1)h\)。
+矩阵乘积中增加参与求和的条目个数，不会使这一极点阶界变差。
+再乘以幂级数矩阵，便证明了关于 Schur 补的断言。
+
+对于 \(R\) 上一个增广为 \(A\) 的块，
+该块在 \(\mathcal O[G]\) 上可逆：
+其在局部环中的剩余行列式是单位。
+每个符号求值均为 \(A+2E_x\)，且条目是幂级数，
+所以同一估计对所有特征标都成立。
+若 \(S_0=0\)，则其 Schur 补的增广精确等于 \(P_0\)。
+\end{proof}
+
+\begin{lemma}[有界复形的清分母]\label{rd:clearing}
+设 \(D\) 为有限自由 \(\mathcal O[G]\)-模组成的带基复形，
+总分次秩至多为 \(r_0\)，且 \(D_0\) 定义在 \(\Lambda\) 上。
+假设 \(D_0\otimes_\Lambda^{\mathbf L}\mathbb Z_2\)
+的有理上同调在次数一和二的维数为一，在其他次数为零，
+并且整挠性总长度至多为 \(h_1\)。
+设 \(z\) 是一个整上闭链，\(\lambda\in2^{-a_0}(D^2)^*\) 是一个闭泛函。
+假设每个特征标组分要么泛无上同调，要么具有同样的泛秩一模式；
+在泛无上同调的情形，规定其行列式坐标为零。
+允许把这些坐标乘以任意 \(\eta\in\mathcal O[G]\)。
+那么存在 \(f,d\in\mathcal O[G]\)，使
+\begin{equation}
+ f_xu_x=d_x,\qquad
+ f_0\in\Lambda,\qquad
+ v(f_0(0))\le C(r_0,h_1,a_0)<\infty.
+ \label{rd:clearing-equations}
+\end{equation}
+若在每个精度下，\(D_x\) 的所有条目的负 Laurent 支撑均具有关于 \(b\) 一致的界，
+则 \(f_x\) 也具有同样的性质。
+对 \(d_x,z,\lambda,\eta\) 不要求这样的界。
+\end{lemma}
+
+\begin{proof}
+在 \(\mathbb Z_2\) 上，将中心整复形化到初等因子基。
+其正主元赋值之和至多为 \(h_1\)。
+提升这些常数整基变换。
+在上层形式地消去相同的主元位置，
+并记录所得有理基变换及行列式比较中的主元分子和全部分母。
+这样的操作至多有 \(r_0\) 次。
+对主元分子取充分大但有界的幂，再将它们相乘得到 \(P\)，便可清除所有分母。
+其关于微分条目的次数仅依赖于 \(r_0\) 而有界；
+其增广属于 \(\Lambda\)，且中心赋值可用 \(r_0,h_1\) 界定。
+
+在 \(P_x\ne0\) 的组分上，剩余复形在次数一和二都是一阶的。
+若其微分非零，上闭链恒等式就迫使投影后的上闭链为零，
+因此同一个有理行列式表达式给出所规定的零坐标。
+否则，该表达式就是投影后的上闭链与泛函的乘积，再乘以已消去主元的因子。
+清除分母得到
+\[
+ u_x=2^{-a_0}\eta_x Q_x/P_x,\qquad
+ Q\in\mathcal O[G].
+ \]
+取 \(f=2^{a_0}P^2\)，\(d=\eta P Q\)。
+在某个主元首次为零的组分上，\(P_x=0\)，
+所以 \(f_xu_x=d_x\) 的两边均为零。
+因此，该恒等式在每个特征标上都成立。
+由于 \(f\) 是有界微分条目的有界次数多项式，
+其中心赋值和极点性质随之得到。
+所有未使用素数的修正以及已消去块的单位，都计入 \(d\)；
+它们均不放入 \(f\)。
+\end{proof}
+
+\begin{proposition}[该族的有界清分母因子]
+\label{rd:family-clearing}
+假设已具有相容的泛 Selmer 与 Heegner 图表及其本原特殊化。
+假设泛 Selmer 复形的每个特征标组分，要么泛无上同调，
+要么其泛上同调在次数一和二的维数为一，在其他次数为零。
+若固定基点在 \(K\) 上的 \(2^\infty\)-Selmer 余秩为一，
+则引理~\ref{rd:unused} 的修正坐标具有分解 \eqref{rd:clearing-equations}，
+并且中心赋值界及固定精度下的极点阶界，都独立于 \(b\) 和 \(\#Q\)。
+\end{proposition}
+
+\begin{proof}
+使用刚刚构造的整泛类及其配对泛函。
+为了应用引理~\ref{rd:clearing}，
+还需把复形缩减到有界大小，同时保持对其负 Laurent 幂的一致控制。
+
+在增广处，局部化三角形将该复形表示为旧复形的扩张，
+所加部分是在次数一和二的奇异局部块的直和，每个新素数对应一个块。
+其微分为上三角形，旧复形是一个子复形。
+这个分次模型可提升到 \(R\) 上：
+在增广局部环上分离盘复形，同一极小部分，再提升可逆基变换。
+这是实际有限图表构造的应用，而不仅仅是 Euler 示性数相等。
+
+每个新块的行列式为 \(l_{q,0}\)。
+其剩余 \(t\)-阶具有一致界。
+在剩余表示可约的范围内，剩余 Frobenius 多项式为 \((X+1)^2\)，
+而奇数标量指数在每个分裂位给出阶二；
+因此，对于由两个位组成的块，阶四的界已经足够。
+在 \(\mathcal O[G]\) 上消去整个新块。
+由引理~\ref{rd:schur}，
+所得复形 \(D\) 具有有界的旧大小，增广等于旧复形，
+并在每个固定精度下具有一致的极点阶界。
+
+旧复形的中心上同调是固定基点的 Kummer 上同调，
+仅受有界辅助素数项的修正。
+其在次数一和二的有理维数为一。
+离散 Selmer 群对其极大可除子群取商所得的群有限，
+因为其 Pontryagin 对偶是有限生成的 \(\mathbb Z_2\)-模。
+对于固定的 \(K,E\)，
+该商的长度是一个有限常数，即便尚不知道 Shafarevich--Tate 群本身是否有限。
+再结合整体挠群以及 \(r\) 处的迹界，便可界定 \(D_0\) 的所有中心挠性长度。
+
+应用引理~\ref{rd:clearing}。
+已消去块的行列式是 \(\mathcal O[G]\) 上的单位，
+所以其逆是允许的整乘子。
+把它与 \eqref{rd:eta} 中的 \(\eta\) 一并计入该引理的分子乘子，
+即可证明断言。
+
+这里的依赖对象是固定的 \(K,E\)；
+它不同于命题~\ref{rd:outer-bound} 中一致的 \(C(E,A)\)。
+这里既不主张有限 Selmer 商的长度在 \(K\) 变化时一致有界，
+缺失顶点论证也不需要这样的界。
+\end{proof}
+
+\begin{proposition}[算术图表的组装]
+\label{rd:assembly}
+对于本节开头给定的环类数据，
+实际的有限 Heegner 和 Selmer 构造满足命题~\ref{rd:away-two}、
+\ref{rd:outer-bound} 及 \ref{rd:central-formula} 的同时图表假设。
+下界论证所需的界，仅依赖于 \(E\)、固定的局部数据，
+以及 \(\omega(k)\) 的一个上界 \(A\)。
+对于固定 \(E,K\)、基点 Selmer 余秩为一的二元数据 \eqref{rd:binary-data}，
+再假设泛 Selmer 复形的每个特征标组分要么泛无上同调，
+要么泛上同调在次数一和二的维数为一，在其他次数为零。
+那么这些构造满足命题~\ref{rd:family-clearing} 的全部假设，
+且相应的界独立于立方体维数及其新素数支撑。
+\end{proposition}
+
+\begin{proof}
+在引理~\ref{rd:derivative} 之后构造的配对算术图表，
+包含实际的加权目标类、局部 Kummer 提升、目标比较与边界见证，以及同时对偶三角形。
+对于每个固定有限导子支撑，目标端构造给出其内层秩界；
+没有把任何环类源复形传入极限。
+定理~\ref{rl:limit-evaluation-package} 保留这些对象的求值及精确核限制。
+命题~\ref{rd:outer-bound} 中在同一阶段进行的扩充，
+明确说明了每次进一步切换后，这些数据仍然相容。
+
+引理~\ref{rl:residual-bound} 用 \(E,A\) 及保留的导数素数个数来界定极小模型，
+而不依赖活跃导子支撑。
+外层降秩只使用有界次数的切换，
+因此只需这些界中的有限多个。
+配对泛函具有上面已经建立的共同清分母指数。
+这就是命题~\ref{rd:outer-bound} 的三个假设；
+特征零求值与局部无上同调性则给出命题~\ref{rd:away-two} 的假设。
+实际的中心迹、\(\Lambda_{(t)}\)-代表元，
+以及引理~\ref{rd:active-local} 的局部商，
+均已在命题~\ref{rd:central-formula} 的证明中验证。
+
+对于二元族，第~\ref{rd:clearing-subsection} 小节
+在特征标求值之前，先在群环上构造泛迹及其对偶泛函。
+随后，引理~\ref{rd:unused} 在整系数层面消去未使用素数的因子。
+命题~\ref{rd:family-clearing} 中的有界复形，
+来自实际的局部化三角形与同时 Schur 消元，
+并使用阶四的剩余局部界。
+其中心挠性由固定基点 Selmer 群的有限商以及有界辅助素数项控制。
+加上所述组分秩假设，便得到引理~\ref{rd:clearing} 的全部假设。
+
+当 \(K\) 变化时，进入剩余模型及局部比较常数的，
+只有其有界的分歧素数个数。
+在最终二元论证中，\(K\) 固定，
+所以其基点 Selmer 群的有限商可以计入清分母常数。
+在 \(2N\) 处，始终保留原来的 Kummer 条件；
+该构造不施加普通约化或半稳定性假设。
+\end{proof}
+
+\subsection{系数比较与缺失顶点}
+\label{rd:transfer-subsection}
+
+有界清分母因子将最后一步化为有限多个系数同余式。
+在一个足够大的二元立方体上，奇偶性论证使某个非零地址
+在所需精度下与基点一致。
+若基点导数为零，这一同余关系就会与每个非零地址上已经得到的上界矛盾。
+
+下面证明中的公共零点计数，
+是特征二的 Chevalley--Warning 原理
+\cite[第~1 节，公式~(1)]{HeathBrownChevalleyWarning}；
+这里给出其简短的奇偶性证明。
+
+\begin{lemma}[具有指定系数位的非零地址]
+\label{rd:bits}
+设 \(A_1(x),\ldots,A_q(x)\) 是 \(\mathcal O[G]\) 中若干元素
+经符号求值后指定的 Laurent 系数。
+对于 \(M\ge1\)，若
+\begin{equation}
+ b>q(2^M-1),
+ \label{rd:bit-threshold}
+\end{equation}
+则存在 \(x\ne0\)，使每个 \(i\) 都满足
+\(A_i(x)\equiv A_i(0)\pmod{2^M}\)。
+\end{lemma}
+
+\begin{proof}
+将提供第 \(i\) 个检验的元素写为
+\(a_i=\sum_{g\in G}a_{i,g}(t)g\)，
+以 \(n_i\) 记被检验的 Laurent 次数。
+引理~\ref{rd:schur} 给出整 Laurent 系数，所以
+\[
+ z_i=\sum_{g\in G}[t^{n_i}]a_{i,g}(t)\,g\in\mathbb Z_2[G].
+\]
+群 \(G\) 有限，因而系数提取与特征标求值可交换：
+\((z_i)_x=A_i(x)\)。
+对这 \(q\) 个整群环元素应用引理~\ref{cy:binary}。
+该引理的界恰好就是 \eqref{rd:bit-threshold}；
+本论证不需要 Laurent 次数或系数的任何界。
+\end{proof}
+
+\begin{lemma}[通过有界因子的转移]
+\label{rd:binary-transfer}
+假设 \(f,d\in\mathcal O[G]\)，\(u_x\in\Lambda[1/2]\)，
+且每个特征标都满足 \(f_xu_x=d_x\)。
+假设 \(f_0\in\Lambda\)，且
+\(c=v(f_0(0))<\infty\)。
+若每个 \(f_x\bmod2^M\) 都不含低于 \(-L(M)\) 的幂，
+那么对于
+\[
+ M>c,\qquad
+ b>(L(M)+2)(2^M-1)
+ \]
+存在 \(x\ne0\)，满足
+\begin{equation}
+ v\bigl(u_x(0)-u_0(0)\bigr)\ge M-2c.
+ \label{rd:binary-congruence}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对 \(f_x\) 在次数 \(-L(M),\ldots,0\) 的系数，
+以及 \(d_x\) 的常数系数应用引理~\ref{rd:bits}。
+在所得非零解处，\(f_x\) 的所有负次数系数都被 \(2^M\) 整除，
+而其常数系数与 \(f_0(0)\) 同余。
+因此后者的赋值为 \(c\)，且
+\(v_{\mathcal O}(f_x)\le c\)。
+由于 \(d_x\) 在 \(\mathcal O\) 上整，
+\(v_{\mathcal O}(u_x)\ge-c\)；
+\(u_0\) 也满足同样的界。
+于是，引理~\ref{rd:schur} 的 Laurent 展开说明，
+它们的所有系数都属于 \(2^{-c}\mathbb Z_2\)。
+又因它们属于 \(\Lambda[1/2]\)，所以没有负次数系数。
+
+常数项卷积在 \(2\)-进意义下收敛，并给出
+\[
+ [t^0]d_x\equiv [t^0]f_x\,u_x(0)
+                          \pmod{2^{M-c}},
+ \qquad
+ [t^0]d_0=f_0(0)u_0(0).
+ \]
+利用施加的同余关系，再除以 \(f_0(0)\)，
+便证明了 \eqref{rd:binary-congruence}。
+整个过程都没有检验 \(d_x\) 可能很大的负支撑；
+仅使用了它的常数系数。
+\end{proof}
+
+\begin{proof}[定理~\ref{rd:missing-vertex} 的证明]
+对于每个特征标，本原泛上同调的秩至多为一。
+在非零顶点处，这由单零点定理推出；
+在零顶点处，则由 \eqref{rd:base-corank} 与有理特殊化推出。
+不存在泛不变量，且对偶将次数一和二配对；
+所以每个本原组分要么无上同调，要么恰好具有秩一模式。
+由非零因子 \eqref{rd:unused-factors}，
+未使用素数的局部块在分式域上无上同调。
+泛 Selmer 复形具有同样的泛模式，
+符合命题~\ref{rd:family-clearing} 的要求。
+验证这一假设后，命题~\ref{rd:assembly} 提供相容的泛算术构造。
+由命题~\ref{rd:away-two} 和引理~\ref{rd:unused}，
+修正后的坐标属于 \(\Lambda[1/2]\)。
+命题~\ref{rd:central-formula} 给出
+\[
+ v(u_x(0))\le B_1\quad(x\ne0)
+ \]
+其中常数 \(B_1\) 仅依赖于 \(B,E,K\) 及固定的局部数据。
+
+若基点导数为零，Gross--Zagier 公式就使中心 Heegner 和成为挠点：
+其典范高度是该导数的一个固定非零倍数。
+这里仅使用固定基点 \(h=1\) 处的导子一公式，
+采用修正后的本原和以及
+\cite[定理~1.1]{CaiShuTian2014} 中的分裂 Heegner 数据。
+在基点处，这意味着 \(u_0(0)=0\)。
+事实上，若泛秩为零，则该坐标已按定义取为零。
+若泛秩为一，则由 \eqref{rd:base-corank}，中心秩也为一，
+于是引理~\ref{rd:derived-specialization}
+将其特殊化后的类同一于该挠点的零有理 Kummer 类。
+
+命题~\ref{rd:family-clearing} 提供 \(f,d\)，
+并给出 \(v(f_0(0))\) 的共同上界 \(c_*\) 以及共同极点阶界 \(L(M)\)。
+选取
+\[
+ M>\max\{c_*,B_1+2c_*\}
+ \]
+再取 \(b\) 大于引理~\ref{rd:binary-transfer} 的阈值。
+该引理给出一个非零顶点，满足
+\(v(u_x(0))\ge M-2c_*>B_1\)，产生矛盾。
+因此基点导数非零。
+经典分裂 Heegner 符号为奇，所以基点乘积具有单零点。
+\end{proof}
+
+\begin{remark}[同时算术接口]
+\label{rd:interface-status}
+只有在验证了命题~\ref{rd:assembly}
+与定理~\ref{rl:limit-evaluation-package} 中的同时算术构造之后，
+才能复用这一行列式论证。
+已发表的对偶定理以及经典 Heegner 公式，任何一个单独都不能提供这一接口。
+\end{remark}

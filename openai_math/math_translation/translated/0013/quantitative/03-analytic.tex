@@ -1,0 +1,364 @@
+% Modified: Chinese translation and typesetting, 2026-11-15.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{中心化与少量边质量的删除}\label{q:analytic}
+
+我们先将等差数列上的相关与一个和作比较，其中的素数因子在独立剩余类模型中的均值为零。短区间 Fourier 估计控制这一中心化所引入的各项。随后证明，对填充质量和素数度数的限制，加上任意适当稀少的剩余类事件，只会删除少量总质量。这两个估计为对相关应用图论证做好准备。
+
+\subsection{素数整除条件的中心化}
+
+我们先估计式~\eqref{q:centered-average} 中 $C_j$ 的展开里完全整除项以外的各项。每一项都会留下一组非空素数的乘积，作为平移量取平均。目标是得到一个在对全部 $O(L/\eta)$ 个分箱求和后仍然很小的误差。
+
+\begin{lemma}[中心化估计]\label{q:center}
+固定上述参数和素数供给集后，对于每个充分大的实数 $X$，都有
+\begin{equation}\label{q:center-estimate}
+ \left|\sum_j C_j-S_0F(X)\right|
+ \ll_{h,l}SV_*\left(
+   \eta+X^{-1}+\eta^{-1}2^JL^{-1/20}\right).
+\end{equation}
+\end{lemma}
+
+我们先证明两个 Fourier 界，再证明这个估计。第一个界涉及粗数；第二个界将它与 Matom\"aki、Radziwi\l\l 和 Tao 的短区间指数和定理结合起来。所得平移平均提供优于 $L^{-1}$ 的增益，足以补偿分箱的个数。对约数指数和的四阶矩处理沿用文献~\cite[附录~C]{Pilatte26}；这里给出粗数估计及其有限计数误差。记 $\mathrm e(t)=\exp(2\pi i t)$。
+
+\begin{lemma}[粗数的 Fourier 界]\label{q:rough-fourier}
+设 $L$ 充分大，$h\ge1$ 为整数，并假设
+\[
+ \tfrac12\exp(L^{0.995})\le D\le\exp(2L).
+\]
+设 $\mathcal Z\subset[D,2D)$ 由没有不超过 $\exp(L^{0.99})$ 的素因子的整数组成。对于
+\[
+ B(\theta)=\sum_{z\in\mathcal Z}\frac{\mathrm e(hz\theta)}z
+ \qquad(\theta\in\mathbb R/\mathbb Z)
+\]
+有以下隐含常数为绝对常数的界：
+\begin{equation}\label{q:rough-bounds}
+ \|B\|_\infty\ll L^{-0.99},\qquad
+ \int_0^1|B(\theta)|^4\,d\theta\ll D^{-1}L^{-3.96}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+置 $y=\exp(L^{0.99})$。我们需要以下两个计数的上界：$[D,2D)$ 中不被任何不超过 $y$ 的素数整除的整数个数，以及 $[D,2D)^3$ 中使下列四个形式都不被这些素数整除的三元组个数：
+\[
+ x_1,\quad x_2,\quad x_3,\quad x_1+x_2-x_3
+\]
+最后一个形式在整个整数盒子中均为正。在第一种情形置 $m=1$，在第二种情形置 $m=4$。对于每个素数 $p$，使至少一个形式为零的剩余类向量所占比例 $\nu_m(p)$ 满足
+\begin{equation}\label{q:sieve-local-density}
+ \nu_m(p)=\frac mp+O(p^{-2}).
+\end{equation}
+对于这四个形式，每一对定义超平面在每个素域上都独立，包括二元域。对各对超平面使用容斥，就证明了式~\eqref{q:sieve-local-density}。此外，对每个 $p$ 都有 $\nu_m(p)<1$：第一种情形中的剩余类 $1$ 以及第二种情形中的向量 $(1,1,1)$ 都使所有形式非零。
+
+为使论证完整，这里一个有限容斥论证便已足够。令 $r_0=2\lceil500\log L\rceil$，将坏素数事件的容斥截断到这个偶数阶。这给出避开所有事件的比例的上界。对于乘积为 $r$ 的任意选定素数集，中国剩余定理给出剩余类密度 $\prod_{p\mid r}\nu_m(p)$。当 $r\le D$ 时，它在区间或盒子中的归一化计数与此密度相差 $O(r/D)$。事实上，每个剩余类坐标出现 $D/r+O(1)$ 次；对至多 $r$ 个或 $r^3$ 个剩余类向量，将这些次数的乘积求和，即可证明断言。总计至多有 $(r_0+1)(1+\pi(y))^{r_0}$ 项，每项均满足 $r\le y^{r_0}$。因此总边界误差至多为
+\begin{equation}\label{q:sieve-boundary-error}
+ \frac1D\exp\bigl(O(L^{0.99}\log L)\bigr),
+\end{equation}
+由 $D$ 的下界，这小于 $L$ 的每个固定负次幂。
+
+在独立剩余类模型中，偶数阶截断和与完整乘积之差至多为下一个初等对称和。由素数定理作分部求和，并使用式~\eqref{q:sieve-local-density}，得到
+\[
+ \sum_{p\le y}\nu_m(p)\le(4+o(1))\log L.
+\]
+因此，该差至多为
+\[
+ \frac{\bigl(\sum_{p\le y}\nu_m(p)\bigr)^{r_0+1}}{(r_0+1)!}
+ \le
+ \left(\frac{e\sum_{p\le y}\nu_m(p)}{r_0+1}\right)^{r_0+1}
+ \ll L^{-100}.
+\]
+完整乘积满足
+\[
+ \prod_{p\le y}(1-\nu_m(p))\ll(\log y)^{-m}=L^{-0.99m};
+\]
+其中，有限多个小素数贡献一个正常数，其余因子的估计可由对式~\eqref{q:sieve-local-density} 取对数得到。结合式~\eqref{q:sieve-boundary-error}，这分别证明两个计数为 $O(DL^{-0.99})$ 和 $O(D^3L^{-3.96})$。
+
+第一个计数控制 $\sum_{z\in\mathcal Z}1/z$，从而控制 $\|B\|_\infty$。正交性将四阶矩表示为：对所有四个变量均属于 $\mathcal Z$ 且满足 $z_1+z_2=z_3+z_4$ 的情形，将 $(z_1z_2z_3z_4)^{-1}$ 求和。因子 $h$ 不改变这个等式。每个三元组确定 $z_4$，而每个权至多为 $D^{-4}$。第二个计数证明了四阶矩界。
+\end{proof}
+
+所用的解析结果在对短区间的起点取平均时，保持频率固定。
+
+\begin{theorem}[Matom\"aki--Radziwi\l\l--Tao，
+\cite{MRT15}，定理~1.3]\label{q:MRT-short}
+对于每一对实数 $10\le H\le Z$，有
+\[
+ \sup_{\alpha\in\mathbb R}
+ \int_0^Z
+ \left|\sum_{x\le n\le x+H}\lambda(n)\mathrm e(\alpha n)\right|\,dx
+ \ll HZ\left(\frac{\log\log H}{\log H}
+                  +(\log Z)^{-1/700}\right),
+\]
+其中隐含常数为绝对常数。上确界位于积分之外。
+\end{theorem}
+
+下面将这个定理与引理~\ref{q:rough-fourier} 结合。结论对粗数的任意子集一致，因而允许施加式~\eqref{q:centered-average} 中的全部分箱限制和素数供给集限制。
+
+\begin{lemma}[对粗数平移取平均的相关]\label{q:rough-shifts}
+固定整数 $h,l\ge1$ 和 $b_0\in\mathbb Z$。设 $A\ge1000$，$L$ 充分大，并假设 $Y\ge\exp(L^A/2)$。设 $D$ 为正整数，而 $\mathcal Z\subset[D,2D)$ 满足引理~\ref{q:rough-fourier} 的假设。则
+\begin{equation}\label{q:rough-correlation}
+ \left|\frac1Y\sum_{1\le v\le Y}
+       \sum_{z\in\mathcal Z}\frac1z
+       \1_{v\equiv b_0\pmod l}\lambda(v)\lambda(v+hz)\right|
+ \ll_{h,l}L^{-21/20}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对于每个整数 $1\le v\le Y$，定义
+\begin{align*}
+ F_v(\theta)&=\sum_{m=1}^D
+  \lambda(v+m)\1_{v+m\equiv b_0\pmod l}\mathrm e(\theta m),\\
+ G_v(\theta)&=\sum_{a=1}^{(2h+1)D}
+  \lambda(v+a)\mathrm e(-\theta a).
+\end{align*}
+我们先断言，下式关于 $\theta$ 一致成立：
+\begin{equation}\label{q:progression-short-sum}
+ \sum_{1\le v\le Y}|F_v(\theta)|\ll YD L^{-0.8}.
+\end{equation}
+当 $D$ 为整数时，对每个 $x\in(v,v+1)$，区间 $[x,x+D]$ 中的整数恰为 $v+1,\ldots,v+D$。以 $H=D$ 和 $Z=\lfloor Y\rfloor+1$ 应用定理~\ref{q:MRT-short}，舍去未用到的最初单位区间。剩余类限制可由下式引入：
+\[
+ \1_{n\equiv b_0\pmod l}
+   =\frac1l\sum_{a=0}^{l-1}\mathrm e\left(\frac{a(n-b_0)}l\right).
+\]
+其系数绝对值之和为一。除去因 $n=v+m$ 而产生的模为一的因子后，便是在频率 $\theta+a/l$ 处应用同一定理。特别地，无须假设 $b_0$ 与 $l$ 互素。尺度假设蕴含 $10\le D\le Z$ 以及
+\[
+ \frac{\log\log D}{\log D}+(\log Z)^{-1/700}
+ \ll L^{-0.8},
+\]
+这证明了式~\eqref{q:progression-short-sum}。
+
+在对式~\eqref{q:rough-correlation} 左端的和取绝对值之前，先对平移量 $m=1,\ldots,D$ 取平均。对于每个 $z$，每次平移至多改变 $2m$ 个初始区间项。由引理~\ref{q:rough-fourier}，归一化端点误差至多为
+\[
+ O\left(\frac D Y\sum_{z\in\mathcal Z}\frac1z\right)=O(D/Y).
+\]
+令 $B$ 为引理~\ref{q:rough-fourier} 中的多项式。正交性现在将平移后的平均表示为
+\begin{equation}\label{q:short-convolution}
+ \frac1{YD}\sum_{1\le v\le Y}
+   \int_0^1B(\theta)F_v(\theta)G_v(\theta)\,d\theta.
+\end{equation}
+事实上，展开积分就施加了条件 $a=m+hz$。由于 $1\le m\le D$ 且 $D\le z<2D$，这个 $a$ 值位于定义 $G_v$ 时所用的完整范围内。
+
+在满足 $|B|\le L^{-1.05}$ 的集合上，Parseval 等式与 Cauchy--Schwarz 不等式给出
+\[
+ \int_0^1|F_vG_v|\le\|F_v\|_2\|G_v\|_2
+ \le\sqrt{D}\sqrt{(2h+1)D}\ll_h D.
+\]
+因此，这部分对式~\eqref{q:short-convolution} 的贡献为 $O_h(L^{-1.05})$。记其补集为 $\mathcal E$，则它满足
+\[
+ |\mathcal E|\le L^{4.2}\int_0^1|B|^4
+ \ll D^{-1}L^{0.24}.
+\]
+在该集合上，使用 $\|B\|_\infty\ll L^{-0.99}$、$|G_v|\le(2h+1)D$ 以及式~\eqref{q:progression-short-sum}，可得其贡献至多为
+\[
+ \frac1{YD}|\mathcal E|\,L^{-0.99}(2h+1)D\,(YDL^{-0.8})
+ \ll_h L^{0.24-0.99-0.8}=L^{-1.55}.
+\]
+最后，$D/Y\le\exp(2L-L^A/2)$ 可以忽略。这证明了式~\eqref{q:rough-correlation}。
+\end{proof}
+
+\begin{proof}[\Cref{q:center}的证明]
+完全整除项的贡献是式~\eqref{q:full-divisibility}。对于式~\eqref{q:centered-average} 展开中的每个其他项，令 $I\subset\{1,\ldots,J\}$ 为因子已被替换为 $-1/p$ 的那些素数供给集所对应的非空指标集。置
+\[
+ z=\prod_{i\in I}p_i,\qquad d'=d/z.
+\]
+固定 $q,d',j$，代入 $n=qd'v$，并置 $Y=T_j/(qd')$。提出符号 $(-1)^{|I|}$ 和因子 $u(q)/(qd')$ 后，余下的\mbox{表达式为}
+\begin{equation}\label{q:partial-centering}
+ \frac1Y\sum_{1\le v\le Y}\sum_z\frac1z
+    \1_{v\equiv bz\pmod l}\lambda(v)\lambda(v+hz),
+\end{equation}
+其中 $z$ 遍历来自 $I$ 所标记供给集、同时满足分箱条件的乘积。由于 $qd'$ 模 $l$ 可逆，该代换在每个剩余类中都成立。
+
+允许的 $z$ 位于一个对数宽度为 $\eta<\log2$ 的区间中。按模 $l$ 的剩余类，以及与该区间相交的至多两个二进区间 $[D,2D)$，将它们分开。在所得每一部分中，剩余类 $bz\pmod l$ 都不变。素因子分解的唯一性以及各供给集的不交性说明，每个整数 $z$ 至多出现一次。由于 $I$ 非空，它的所有素因子均至少为 $H_0=\exp(L^{0.995})$，且
+\[
+ D\ge H_0/2,\qquad D\le\exp(2L).
+\]
+此外，若这一部分非空，则其分箱条件蕴含 $Y>Xe^{-\eta}z$，所以当 $L$ 较大时有 $\log Y\ge L^A/2$。因此，引理~\ref{q:rough-shifts} 将式~\eqref{q:partial-centering} 控制为 $O_{h,l}(L^{-21/20})$。
+
+对于每个固定的 $I$ 和分箱，所提出的权之和至多为
+\[
+ \sum_q\frac{u(q)}q\sum_{d'}\frac1{d'}
+ \le S\prod_{i\notin I}V_i\le SV_*,
+\]
+最后一个不等式使用了 $V_i>1$。分箱有 $O(L/\eta)$ 个，非空集合 $I$ 的个数少于 $2^J$。因此，部分中心化各项的总贡献为
+\[
+ O_{h,l}\bigl(SV_*\,2^J\eta^{-1}L^{-1/20}\bigr).
+\]
+将其与完全整除项合并，就证明了式~\eqref{q:center-estimate}。
+\end{proof}
+
+\subsection{填充约数的分布}
+
+在中心化平均中，仍偶尔会有许多填充选择对同一分箱作出贡献的位置。下面证明，删除这些位置的总代价很小。对于位置 $n$、标签 $d\in\mathcal D$ 以及一个分箱指标 $j$，定义
+\begin{equation}\label{q:rho}
+ \rho_j(n,d)=\frac1{w(n)}
+   \sum_{\substack{q\in\mathcal Q,\ q\mid n\\
+          j\eta\le\log(qd)<(j+1)\eta}}u(q).
+\end{equation}
+这里的和包含该分箱中的所有无平方因子填充约数，没有施加 $\mathcal S_j$ 中对 $\omega(q)$ 的限制。由于约数 $1$ 始终存在，分母为正。因此，$0\le\rho_j\le1$ 且 $\sum_j\rho_j\le1$。这些定义在辅助剩余类模型中也都有意义。在平移位置 $n+a$ 处，被 $p$ 整除是指 $R_p+a\equiv0\pmod p$，其中每个位置使用同一个剩余类坐标。
+
+定义单个位置处的倾斜期望为
+\[
+ \E^* H=\frac{\E(w(n)H)}S.
+\]
+这是一个概率期望，因为
+\[
+ \E w(n)=\prod_{r\in Q}(1+4/r)=S.
+\]
+倾斜保持 $Q$ 坐标的独立性，并将 $r\mid n$ 的概率从 $1/r$ 变为 $5/(r+4)$。
+
+\begin{lemma}[填充的反集中性]\label{q:padding}
+对每个 $d\in\mathcal D$ 以及分箱宽度 $\eta=e^{-J}$，有
+\begin{equation}\label{q:padding-square}
+ \E^*\sum_j\rho_j(n,d)^2\ll_{h,l}L^{-1}.
+\end{equation}
+常数不依赖于 $d$、$W$ 和各分箱的位置。
+\end{lemma}
+
+\begin{proof}
+在给定 $Q$ 中哪些素数整除 $n$ 的条件下，独立选取 $q_1,q_2$，其概率为
+\[
+ \Pbb(q_a=q\mid n)=\frac{u(q)\1_{q\mid n}}{w(n)}
+ \qquad(a=1,2).
+\]
+每个可用素数都以概率 $4/5$ 被选中。在合并后的倾斜分布下，令 $Z=\log(q_1/q_2)$。素数 $r$ 分别以概率 $4/[5(r+4)]$ 贡献 $+\log r$ 或 $-\log r$，其余情况下贡献零。各素数的贡献相互独立，因此，以 $t$ 为角频率的特征函数为
+\begin{equation}\label{q:padding-characteristic}
+ \phi(t)=\E^*e^{itZ}
+ =\prod_{r\in Q}\left(1-\frac8{5(r+4)}
+                              (1-\cos(t\log r))\right).
+\end{equation}
+每个因子均非负：即使在 $r=2$ 处，它也至少为 $7/15$。因此，不等式 $1-x\le e^{-x}$ 给出
+\[
+ 0\le\phi(t)\le
+ \exp\left(-\frac85\sum_{r\in Q}
+                     \frac{1-\cos(t\log r)}{r+4}\right).
+\]
+将 $r+4$ 替换为 $r$，只会使指数改变 $O(1)$，且关于 $t$ 一致。对于 $|t|\le2$，对式~\eqref{q:pnt} 中固定模数的素数定理作分部求和，得到
+\begin{align}
+ \sum_{r\in Q}\frac{1-\cos(t\log r)}r
+ &=\frac34\int_{\log2}^L\frac{1-\cos(ty)}y\,dy+O_{h,l}(1)
+       \notag\\
+ &=\frac34\log(1+L|t|)+O_{h,l}(1).\label{q:padding-pnt}
+\end{align}
+为使论证完整，在此分部求和中，$(1-\cos(t\log x))/(x\log x)$ 的导数对 $|t|\le2$ 一致为 $O(1/(x^2\log x))$。它与素数定理误差的乘积在 $[2,\infty)$ 上可积。删除 $lh$ 的有限多个素因子也只带来 $O_{h,l}(1)$ 的代价。为验证第二个等式，置 $u=|t|y$。在 $u\le1$ 上的积分有界，而分部积分将 $\int_1^U\cos u\,du/u$ 关于 $U\ge1$ 一致控制住。下端点 $|t|\log2$ 保持有界。这些观察也包含 $t=0$ 的情形。由此得到
+\begin{equation}\label{q:padding-decay}
+ 0\le\phi(t)\ll_{h,l}(1+L|t|)^{-6/5}\qquad(|t|\le2).
+\end{equation}
+
+给定 $n$ 后，两个约数都落在第 $j$ 个分箱中的概率为 $\rho_j(n,d)^2$。同一分箱中的约数满足 $|Z|\le\eta\le1$。因此，式~\eqref{q:padding-square} 左端至多为 $\Pbb^*(|Z|\le1)$。函数 $\kappa(x)=(\sin x/x)^2$（其中 $\kappa(0)=1$）满足
+\[
+ \1_{[-1,1]}(x)\le\frac{\kappa(x)}{\sin^2 1},\qquad
+ \kappa(x)=\frac14\int_{-2}^2(2-|t|)e^{itx}\,dt.
+\]
+取期望、使用式~\eqref{q:padding-decay} 并积分，得到
+\[
+ \Pbb^*(|Z|\le1)
+ \ll_{h,l}\int_{-2}^2(1+L|t|)^{-6/5}\,dt
+ \ll_{h,l}L^{-1}.
+\]
+两个填充对数的共同平移量 $\log d$ 从 $Z$ 中消去，这证明了所断言的一致性。
+\end{proof}
+
+\subsection{删除大度数与指定的稀少位置}
+
+我们以一族稀少位置作为明确的输入来表述删除步骤。下一节将由短路径构造该族。对于每个分箱 $j$，选择剩余类坐标的一个布尔谓词；若它在位置 $n$ 处成立，就记 $n\in\mathcal B_j$。平移协变性是指，将每个剩余类坐标加上 $a$，便由同一个谓词得到 $n+a\in\mathcal B_j$。假设
+\begin{equation}\label{q:rare-input}
+ \Pbb(n\in\mathcal B_j)\le
+           \exp\bigl(-\tfrac12L^{1-\delta}\bigr),
+\end{equation}
+并假设该事件可由深度至多为 $6$、大小至多为 $\exp(L^3)$ 的与--或--非电路表示，其输入为素数剩余类坐标和模 $l$ 坐标中的等式。该事件不使用 Liouville 函数的任何值。定义 $\sigma_j(n)=\1_{n\notin\mathcal B_j}$。对任意素数集 $R$，记 $\omega_R(n)=\#\{p\in R:p\mid n\}$。定义
+\begin{align}
+ \tau_j(n,d)&=
+ \1_{\omega_Q(n)\le400\log L}\,
+ \1_{\rho_j(n,d)\le K/L}\,\sigma_j(n),\notag\\
+ \chi_j(n,d)&=
+ \tau_j(n,d)\,\1_{\omega_P(n)\le6WJ}.
+ \label{q:tau}
+\end{align}
+函数 $\tau_j$ 省略了 $P$ 度数截断：图论证将在把这个限制作为投影施加之前，先对中心化的 $P$ 坐标积分。目前，我们在每个求和项的两端均施加全部四个截断，定义
+\begin{align}
+ C_j^\circ={}&\frac1{T_j}\sum_{1\le n\le T_j}
+ \sum_{(d,q)\in\mathcal S_j}
+ u(q)\1_{q\mid n}\1_{n\equiv bqd\pmod l}
+ \prod_{p\mid d}\left(\1_{p\mid n}-\frac1p\right)
+ \lambda(n)\lambda(n+hqd)\notag\\[-2pt]
+ &\hspace{35mm}\cdot\chi_j(n,d)\chi_j(n+hqd,d).
+ \label{q:cut-averages}
+\end{align}
+
+\begin{lemma}[删除代价]\label{q:cuts}
+假设族 $\mathcal B_j$ 满足刚刚陈述的协变性、概率及电路假设。则
+\begin{equation}\label{q:cuts-bound}
+ \frac1{SV_*}\sum_j|C_j-C_j^\circ|
+ \ll_{h,l}
+ 2^J\bigl(K^{-1}+L^{-100}+e^{-2WJ}\bigr)
+       +\exp(-L^{0.9}).
+\end{equation}
+对于每个充分大的实数 $X$，这个估计对定义 $C_j$ 和 $C_j^\circ$ 的整数平均均成立。
+\end{lemma}
+
+\begin{proof}
+我们先在辅助乘积模型中估计删除代价，舍去 Liouville 因子和等差数列示性函数，并将中心化乘积的绝对值替换为
+\[
+ a_d^+(n)=\prod_{p\mid d}\left(\1_{p\mid n}+\frac1p\right).
+\]
+在证明末尾，再利用引理~\ref{q:finite-law} 将恰好这些非负代价转移到整数平均。无须对 $w$ 的未截断整数矩作出\mbox{任何断言}。
+
+\paragraph{任一端点。}
+对固定数值对 $(d,q)$，平移 $hqd$ 保持辅助乘积分布。此外，被 $q$ 以及被 $d$ 的每个素因子整除与否，在这一平移下也不变。因此，上端点不满足条件的情形，与下端点不满足条件的情形具有相同的界。这个论证并未断言完整权 $w$ 沿每条边保持常值。只需分析一个端点，再将所得界乘以 $2$ \mbox{即可}。
+
+\paragraph{两个填充截断。}
+$P$ 坐标与 $Q$ 坐标独立，且 $\E a_d^+=2^J/d$。将符合条件的填充约数扩大为各自分箱中的所有约数。在一个端点处，对各分箱求和后，前两个截断的总代价至多为
+\begin{equation}\label{q:padding-deletion}
+ 2^JS\sum_{d\in\mathcal D}\frac1d
+ \left\{\Pbb^*(\omega_Q>400\log L)
+       +\E^*\sum_j\rho_j(n,d)
+                    \1_{\rho_j(n,d)>K/L}\right\}.
+\end{equation}
+事实上，一个分箱中的填充权之和为 $w(n)\rho_j(n,d)$，且 $\sum_j\rho_j\le1$。在倾斜分布下，当 $L$ 较大时，$\omega_Q$ 的均值至多为 $4\log L$。因此，独立性及指数形式的 Markov 不等式给出
+\[
+ \Pbb^*(\omega_Q>400\log L)
+ \le\exp\bigl((-400+4(e-1))\log L\bigr)\ll L^{-100}.
+\]
+又对 $x\ge0$ 有 $x\1_{x>K/L}\le(L/K)x^2$。应用引理~\ref{q:padding}，可将花括号内的第二项控制为 $O_{h,l}(K^{-1})$。由于 $\sum_d1/d=V_*$，这给出式~\eqref{q:cuts-bound} 的前两项。
+
+\paragraph{$P$ 度数截断。}
+固定 $d$，用 $a_d^+$ 除以其均值 $2^J/d$，对 $P$ 坐标进行倾斜。$d$ 之外的素数仍保持其独立 Bernoulli 分布，而选定的 $J$ 个素数对计数的贡献至多为 $J$。由于 $\sum_{p\in P}1/p=\sum_iV_i\le2WJ$，指数形式的 Markov 不等式给出
+\[
+ \Pbb_{d,+}(\omega_P>6WJ)
+ \le\exp\bigl(-6WJ+J+2(e-1)WJ\bigr)
+ \le e^{-2WJ}\qquad(W\ge10).
+\]
+填充坐标仍保持独立。对于每个 $d$，在全部符合条件的数值对和分箱上，将它们的权 $u(q)/q$ 求和，至多为 $S$。因此，这一删除在每个端点处的代价至多为 $2^JSV_*e^{-2WJ}$。
+
+\paragraph{稀少位置。}
+对于一个分箱，整行的绝对权之和受下式控制：
+\[
+ B(n)=w(n)\prod_{i=1}^J(\omega_{P_i}(n)+V_i).
+\]
+为看出这一点，对每个 $d$ 先将所有填充约数求和，再分别对每个素数槽位求和。独立性给出
+\[
+ \E B(n)^2
+ \le\prod_{r\in Q}(1+24/r)
+       \prod_{i=1}^J(4V_i^2+V_i)
+ \le C_{h,l}L^{C}(18W^2)^J
+ \le C_{h,l}L^{C'}.
+\]
+这里 $C,C'$ 是绝对常数：由分部求和，第一个乘积关于 $L$ 是多项式量级；而当 $W\ge10$ 时，$J\log(18W^2)\le\delta\log L\,\log(18W^2)/(6W)$ 受 $\log L$ 的一个绝对常数倍控制。因此，Cauchy--Schwarz 不等式与式~\eqref{q:rare-input} 将单个分箱的稀少位置代价控制为
+\[
+ C_{h,l}L^{C'/2}\exp\bigl(-\tfrac14L^{1-\delta}\bigr).
+\]
+分箱有 $O(L/\eta)$ 个，且 $SV_*\ge1$。当 $L$ 充分大时，它们的总贡献至多为 $\exp(-L^{0.9})$。
+
+\paragraph{转移到整数平均。}
+现在说明可以对上述代价应用引理~\ref{q:finite-law}。这也确保我们没有对任意整数函数作出独立性断言。对两个端点，以及任一端点处下列四种条件失效的情形，使用并集界：
+\[
+ \omega_Q>400\log L;\qquad
+ \omega_Q\le400\log L\text{ 且 }\rho_j>K/L;\qquad
+ n\in\mathcal B_j;\qquad \omega_P>6WJ.
+\]
+这仍是同一个删除事件，只是在通过低 $Q$ 度数截断之后，才检验填充质量条件是否失效。在乘积模型中，它的代价由已证明的估计控制，因为舍去额外的低 $Q$ 条件，只会增大一个非负代价。
+
+固定数值 $j,d,q$，将 $a_d^+$ 展开为整除示性函数之和。共有 $2^J$ 项，系数至多为 $1$。因子 $\1_{q\mid n}$ 是其各素数整除条件的合取。每个度数条件失效事件，是对具有所需基数的素数子集取或，并检验其中所有素数的剩余类都为零。由于可用素数至多有 $e^L$ 个，低 $Q$ 度数检验的大小为 $\exp(O(L\log L))$。利用 $6WJ\le\delta\log L$，$P$ 阈值检验具有相同的界。
+
+对于低 $Q$ 度数下填充质量条件失效的情形，列出 $Q$ 中至多 $400\log L$ 个整除该位置的素数所组成的所有可能精确集合。对每个集合，一个合取同时断言所指素数全部出现、其他素数全部不出现。在该状态上，$w$ 和 $\rho_j$ 都是固定数；恰在 $\rho_j>K/L$ 时保留该状态。这样的状态共有 $\exp(O(L\log L))$ 个，每个状态由至多 $e^L$ 个检验指定。其余事件 $\mathcal B_j$ 具有陈述中假设的电路表示。当 $L$ 较大时，将其中任一事件与所指素数整除条件取交，所得电路的深度至多为 $10$，大小至多为 $\exp(L^4)$。平移到上端点只改变所检验的剩余类，不改变这些界。
+
+最后，这些数值对满足 $dq\le\exp(100L+\eta)$。$d$ 与 $q$ 的素数支撑不交，因而可由其乘积确定两者，所以所有分箱中符合条件的数值对共有 $\exp(O(L))$ 个。此外，$u(q)\le4^{100\log L}$，而 $a_d^+$ 的展开中系数总质量至多为 $2^J$。因此，所有这些比较中的系数绝对值之和至多为 $\exp(O(L^4))$；即使取这个较宽松的界，也足以包含列出的所有状态展开。取平均的区间长度为 $\lfloor T_j\rfloor\ge\exp(\tfrac12L^A)$。引理~\ref{q:finite-law} 使总比较误差至多为 $\exp(-L^9)$。将按整数长度的归一化替换为 $T_j$，代价至多为 $T_j^{-1}\exp(O(L^4))$，这个量还要更小。将这些误差与乘积估计合并，就证明了式~\eqref{q:cuts-bound}。
+\end{proof}

@@ -1,0 +1,169 @@
+% Modified: Chinese translation and typesetting, 2026-11-15.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{条件柱集筛}\label{sec:cylinder-sieve}
+
+限制 $n+b_j\in Y$ 仍涉及固定集 $\mathcal F$ 之外的剩余类坐标。我们将这些限制的乘积替换为一个和，其各项条件来自本原规格的短列表。对每一项，先对余下坐标取平均，再取绝对值；这保留了迹估计所需的抵消。误差将包含许多规格，它们具有互不相同的专属素数坐标，从而提供足够多的算术约束，使\Cref{lem:triangular-saving} 得以应用。
+
+交秩及从其见证中提取约束的方法，改造自 Pilatte 的构造 \cite[定义~13.3 及引理~13.4、13.6]{Pilatte26}。相应的截断属于 \cite[第~3 节]{HR21} 和 \cite[附录~B]{Pilatte26} 所发展的复合模数筛。这里我们证明有限柱集的陈述及其应用，并计入条件化的影响。
+
+\subsection{截断交偏序集}
+
+设 $\Omega=\prod_{p\in P}\Omega_p$ 为有限乘积，且每个 $p$ 都满足 $|\Omega_p|\ge2$。一个\emph{精确柱集}在 $P$ 的某个子集内的每个坐标上指定一个值，而对其他坐标不加条件。其\emph{支撑}是被指定的坐标组成的集合，\emph{宽度}则是该支撑的大小。
+
+设 $\mathscr E$ 为非空且不等于全空间的精确柱集的有限族。将重复的柱集视为同一个。令 $\mathscr P$ 由 $\mathscr E$ 的子族的所有非空交组成，其中包括空族的交 $\widehat0=\Omega$。按反向包含关系赋予 $\mathscr P$ 偏序：$I\le J$ 表示 $I\supseteq J$。对 $I\in\mathscr P$，定义
+\begin{equation}\label{eq:cylinder-rank}
+ \operatorname{rk}(I)=
+ \max\left\{|\mathscr A|:\begin{array}{l}
+   \mathscr A\subseteq\{E\in\mathscr E:I\subseteq E\},\\
+   \text{每个 }E\in\mathscr A\text{ 都有一个支撑坐标}\\
+   \text{不出现在 }\mathscr A\text{ 的任何其他成员中}
+ \end{array}\right\}.
+\end{equation}
+取这个最大值时允许空族。式~\eqref{eq:cylinder-rank} 中的这种坐标称为 $\mathscr A$ 中相应成员的\emph{专属}坐标。这样的族中，所有事件指定的值相容，因为它们都包含非空交 $I$。
+
+以 $\mu(\widehat0,I)$ 表示这个有限偏序集的 M\"obius 系数，其特征关系为
+\[
+ \sum_{I\le J}\mu(\widehat0,I)=\1_{J=\widehat0}.
+\]
+这些系数的作用，是将具有相同交的各项合并为一项后实现容斥。这是有限偏序集的关联代数中的 M\"obius 反演；参见 \cite[第~3 节]{Rota1964}。下文使用的链展开即 \cite[第~3 节，命题~6]{Rota1964} 中的展开。
+
+\begin{lemma}[有限柱集截断]\label{lem:cylinder-truncation}
+假设 $\mathscr E$ 中柱集的宽度至多为 $w\ge1$。对整数 $t\ge1$，置 $M=tw$，并令
+\[
+ \mathscr H_t=\{J\in\mathscr P:\operatorname{rk}(J)\ge t,
+       \ J\text{ 可由至多 }t\text{ 个属于 }\mathscr E\text{ 的成员生成}\}.
+\]
+则秩在 $\mathscr P$ 上单调不减，每个 $I\in\mathscr P$ 都可由至多 $\operatorname{rk}(I)$ 个事件生成，并且
+\begin{equation}\label{eq:cylinder-width}
+ |\operatorname{supp}(I)|\le w\operatorname{rk}(I).
+\end{equation}
+对于每个 $x\in\Omega$，有
+\begin{equation}\label{eq:cylinder-truncation}
+ \left|\1_{x\notin\bigcup_{E\in\mathscr E}E}
+       -\sum_{\operatorname{rk}(I)<t}\mu(\widehat0,I)\1_I(x)\right|
+ \le 2^M\max(1,M^{M+1})\sum_{J\in\mathscr H_t}\1_J(x).
+\end{equation}
+左侧求和中保留的每个系数，其绝对值至多为 $\max(1,M^{M+1})$。右侧每个交的宽度都至多为 $M$，即使其秩大于 $t$ 也是如此。
+\end{lemma}
+
+\begin{proof}
+若 $I\le J$，则包含 $I$ 的每个事件也包含 $J$。因此，定义 $\operatorname{rk}(I)$ 的最大值时容许的每个族，在定义 $\operatorname{rk}(J)$ 时也容许，这就证明了单调性。选择一个生成 $I$、按包含关系极小的族。每个成员都必须有一个专属坐标：否则，由于所指定的值相容，该成员指定的全部值已经由其他成员推出，因而可以将它去掉。所以该族的大小至多为 $\operatorname{rk}(I)$，这也证明了式~\eqref{eq:cylinder-width}。
+
+固定 $J\in\mathscr P$，令 $m=|\operatorname{supp}(J)|$。区间 $[\widehat0,J]$ 中的一个元素由其支撑确定：其值必须是 $J$ 所指定值的相应限制。因此，这个区间至多有 $2^m$ 个元素。沿着从 $\widehat0$ 到 $J$ 的一条严格链，支撑严格增加，所以至多有 $m$ 步。记录 $\operatorname{supp}(J)$ 的每个坐标在哪一步进入，就指定了一条有 $k$ 步的链。这样的链至多有 $k^m$ 条。展开该偏序集的上三角关联矩阵的逆，或者反复应用 M\"obius 递推，都得到关于这些链的交错和。因此，对 $m\ge1$，
+\begin{equation}\label{eq:cylinder-mobius}
+ |\mu(\widehat0,J)|\le\sum_{k=1}^m k^m\le m^{m+1};
+\end{equation}
+而 $\widehat0$ 处的系数为 $1$。这就对秩低于 $t$ 的交证明了所述系数界。
+
+对于 $x\in\Omega$，令 $J_x$ 为在 $x$ 处成立的所有事件的交；若没有事件成立，则令 $J_x=\widehat0$。交 $I\in\mathscr P$ 包含 $x$，当且仅当 $I\le J_x$。事实上，此时生成 $I$ 的任一族都由在 $x$ 处成立的事件组成。因此，
+\begin{equation}\label{eq:cylinder-full-sum}
+ \sum_{I\in\mathscr P}\mu(\widehat0,I)\1_I(x)
+    =\sum_{I\le J_x}\mu(\widehat0,I)
+    =\1_{J_x=\widehat0}.
+\end{equation}
+由于没有一个禁用事件等于整个空间，最后的表达式正是式~\eqref{eq:cylinder-truncation} 中的避开指标函数。
+
+若 $\operatorname{rk}(J_x)<t$，则单调性表明截断和包含整个区间 $[\widehat0,J_x]$，所以它是精确的。转而假设 $\operatorname{rk}(J_x)\ge t$。给定任意秩低于 $t$ 的 $I\le J_x$，逐次将它与在 $x$ 处成立的事件相交，直到达到 $J_x$。令 $K$ 为首个秩至少为 $t$ 的交，令 $K^-$ 为其紧前驱。把 $K^-$ 的生成族替换为一个按包含关系极小的生成族。该族至多有 $t-1$ 个成员。再添入产生 $K$ 的那个事件，就说明 $K$ 可由至多 $t$ 个事件生成。因此，
+\[
+       I\le K\le J_x,\qquad K\in\mathscr H_t,
+       \qquad |\operatorname{supp}(K)|\le M.
+\]
+这一论证允许秩一次跃升超过一。控制生成元数目的是对前驱重新取极小生成族，而不是逐次加入的列表长度。
+
+因此，每个成立的低秩 $I$，都位于 $\mathscr H_t$ 中某个成立的成员之下。由已经证明的区间大小界，对任何一个这样的成员，可能的前驱 $I$ 至多有 $2^M$ 个。在当前情形中，精确的避开指标函数为零。现在用式~\eqref{eq:cylinder-mobius} 控制每个保留系数，就得到式~\eqref{eq:cylinder-truncation}。
+\end{proof}
+
+\subsection{在条件化之后应用截断}
+
+回到一条固定的数值线路 $\boldsymbol d$。如\Cref{sec:thinning} 所述，其固定素数集 $\mathcal F$ 由核心标签和重复标签组成。特别地，不在线路上出现的核心素数不加入 $\mathcal F$。以 $R_{\boldsymbol d}(n_{\mathcal F})$ 表示\Cref{prop:retained-lines} 中保留条件的指标函数。
+
+在满足 $R_{\boldsymbol d}=1$ 的 $n_{\mathcal F}$ 上进行条件化。在每个 $n+b_j$ 处，取与这些固定剩余类相容的本原禁用规格。去掉其固定坐标上的检验，余下的就是坐标 $\mathcal S\setminus\mathcal F$ 上的精确柱集。每个柱集的宽度至多为 $LJ+1$。其中不存在整个空间事件：这样的事件将是一个只使用固定素数、且满足规定条件的本原规格，而这已被保留条件排除。避开这些剩余事件，恰好等价于对每个 $j$ 都有 $n+b_j\in Y$。
+
+对于一个附着在线路指标 $0,\ldots,\ell$ 处的本原规格列表 $\mathfrak L$，以 $I_{\mathfrak L}(n)$ 表示其所有规格都符合条件的指标函数，其中包括固定坐标上的检验。空列表的指标函数为 $1$。以 $\mathscr L_{<t_0}(\boldsymbol d)$ 表示所有长度小于 $t_0$ 的此类有序列表。在固定的图参数下，这些都是有限族。我们将使用以下上界：
+\begin{equation}\label{eq:cylinder-budget}
+ M_0=t_0(LJ+1)=O(B^{1-\rho+4\eps}\log B),\qquad
+ M_0\log B=o(B).
+\end{equation}
+特别地，\Cref{lem:cylinder-truncation} 中的系数因子和误差因子为 $\exp(O(M_0\log B))$。
+
+一个低秩交可由少于 $t_0$ 个剩余事件生成。为每个事件选择一个实现它的本原规格。在条件化的剩余类处，这些规格的完整符合条件指标函数的合取，等于该交的指标函数。不同的交不可能具有同一个选定的生成列表，因为该列表确定其交。因此，可以用遍历 $\mathscr L_{<t_0}(\boldsymbol d)$ 的和控制这些交的和，而不会产生重数损失。
+
+对于 $\mathscr H_{t_0}$ 中的一个交，选择至多 $t_0$ 个生成事件，以及恰好 $t_0$ 个见证其秩的事件。后者可从一个更大的无冗余族中选出；去掉其他成员不会破坏它们的专属坐标。见证事件包含该交。因此，将它们加入生成列表不会改变其指标函数。选定实现它们的本原规格后，每个见证都具有一个位于 $\mathcal F$ 之外、且不出现在任何其他见证规格中的素数。这些选择可以依赖于 $n_{\mathcal F}$，但无碍于论证：上述断言和一致系数界在每个固定坐标赋值下逐点适用。
+
+由此，截断误差已归约为至多 $2t_0$ 个规格同时符合条件的列表，其中包含 $t_0$ 个具有 $\mathcal F$ 外专属素数的见证。下一个引理说明，这些误差列表对其数值素数标签施加了许多三角约束。
+
+\begin{lemma}[专属素数给出的约束]\label{lem:cylinder-witnesses}
+设 $\boldsymbol d$ 是一条数值闭线路，$\mathcal F$ 包含其核心素数标签以及在线路上至少出现两次的全部标签。假设附着在线路顶点处的 $t_0$ 个本原规格同时符合条件，并且每个规格都有一个位于 $\mathcal F$ 之外、且不出现在这个族的任何其他规格中的素数。那么，对充分大的 $B$，它们的数值标签在至少 $B^{2\eps}$ 个互不相同的选定素数变量上满足\Cref{lem:triangular-saving} 所述类型的一个三角系统。每个约束使用一个内在后缀位移，或者两个见证前缀与一个线路段的位移差。即使去掉数值标签的大小限制，其中的非零表达式也具有 $O(B\log B)$ 的对数大小。
+\end{lemma}
+
+\begin{proof}
+按附着指标 $k_1,\ldots,k_{t_0}$ 的不减顺序排列见证；相等时任意排序。对第 $j$ 个见证，选择一个专属素数 $q_j\notin\mathcal F$，以 $p_j$ 表示其额外素数，并按\Cref{lem:primitive-properties} 选择一个尾部素数 $r_j$。因此，$r_j$ 只在其末尾常标签块中出现。该引理提供了两个关于系数的事实：
+\begin{enumerate}[label=(\roman*)]
+\item 可被 $p_j$ 整除的内在后缀位移，关于一个仅在尾部出现的素数是线性的，且其系数模 $p_j$ 非零；
+\item 若一个素数在常标签尾部之前出现，则它在紧接该尾部之前的前缀位移中的系数模 $r_j$ 非零。
+\end{enumerate}
+所有专属素数 $q_j$ 互不相同。由于它们位于 $\mathcal F$ 之外，每一个在原线路上作为标签至多出现一次。我们分成三种情形，以控制对其他选定变量的每一种依赖。
+
+\paragraph{内在后缀约束中的专属素数。}
+假设至少 $t_0/10$ 个见证满足 $q_j=p_j$，或者满足 $q_j$ 只在常标签尾部中出现。在第一种情形中，$q_j$ 整除内在后缀位移；该位移由简单性而非零，且不涉及 $q_j$。在第二种情形中，把该后缀约束用作关于 $q_j$ 的模 $p_j$ 线性同余式；由 (i)，其系数非零。专属性排除了其他每个选定的 $q$ 出现在这个见证中，包括出现在其模数中。因此，这些约束不依赖于其他选定变量，构成一个\mbox{三角系统}。
+
+\paragraph{在见证中首次或末次出现的尾部素数。}
+假设至少 $t_0/10$ 个见证满足：$r_j$ 不出现在任何更早的见证中。按见证的递增顺序选择这些尾部素数。它们互不相同：若两个相等，后一个素数就会在更早的见证中出现。对每个选定的 $r_j$，使用其内在后缀同余式。由定义中的缺席性质，任何更晚选定的尾部素数都不出现在这个见证中。这也排除了更晚的选定变量出现在模数 $p_j$ 中。因此，每个约束只使用其自身变量、更早选定的变量及未选定的变量，且由 (i)，其系数模 $p_j$ 非零。若转而有至少 $t_0/10$ 个见证满足 $r_j$ 不出现在任何更晚的见证中，则按见证的递减顺序应用同样的论证。
+
+\paragraph{比较共享尾部素数的两次活跃。}
+若上述情形都不适用，则被各自的这三个条件排除的见证总数少于 $3t_0/10$。保留至少 $t_0/2$ 个见证，使其中的 $q_j$ 在尾部之前出现，而 $r_j$ 同时出现在一个更早和一个更晚的见证中。由于 $q_j$ 在原线路上至多出现一次，它或者在全部步骤 $1,\ldots,k_j$ 中不出现，或者在全部步骤 $k_j+1,\ldots,\ell$ 中不出现。保留的见证中至少有 $t_0/4$ 个满足这两种缺席条件中的同一种。
+
+先考虑在步骤 $1,\ldots,k_j$ 中缺席的族，按附着指标递增排列。对其中的见证 $j$，选择一个使用 $r_j$ 的更早见证 $i=i(j)$。在见证 $i$ 中，选择一个对 $r_j$ 活跃的顶点：若 $r_j$ 是它的额外素数，就取其起始顶点；否则取一条带有 $r_j$ 的边的起点。令 $T_i$ 为该顶点相对于此见证起点的偏移量。令 $P_j$ 为见证 $j$ 紧接其常标签尾部之前的前缀位移。同时符合条件蕴含
+\begin{equation}\label{eq:cylinder-comparison}
+ b_{k_j}-b_{k_i}+P_j-T_i\equiv0\pmod{r_j}.
+\end{equation}
+该同余式中 $q_j$ 的系数，恰好等于它在 $P_j$ 中的系数：专属性排除了它出现在见证 $i$ 中，而选定的缺席条件排除了它出现在 $k_i$ 与 $k_j$ 之间的线路段中。由 (ii)，这个系数模 $r_j$ 非零。
+
+现在取一个更晚选定的专属变量 $q_s$。由专属性，它既不出现在见证 $i$ 中，也不出现在见证 $j$ 中。此外，$k_s\ge k_j$，其自身的缺席条件排除了它出现在截至 $k_s$ 的所有线路步中，因而也排除了它出现在式~\eqref{eq:cylinder-comparison} 的线路段中。因此，任何更晚选定的变量都不出现在该同余式中。模数 $r_j$ 不等于任何选定的专属素数：由于 $q_j$ 在尾部之前出现，它不等于 $q_j$；由专属性，它也不等于所有其他的 $q_s$。这证明了递增顺序下的三角性。附着指标相等只会使相应线路段为空。
+
+对于在 $k_j$ 之后的步骤中缺席的族，按见证的递减顺序排列，并将见证 $j$ 与一个包含 $r_j$ 的更晚见证比较。式~\eqref{eq:cylinder-comparison} 具有相同的形式，但其线路段现在位于 $k_j$ 之后。这个递减顺序中更晚选定的变量，其附着位置满足 $k_s\le k_j$，且在 $k_s$ 之后的全部步骤中缺席，因此也不出现在该线路段中。专属性排除了它出现在两个见证前缀中。事实 (ii) 再次提供非零系数。由此得到递减顺序下的三角系统。所得的比较位移可能等于零；这不会造成困难，因为我们使用的是一个系数可逆的线性同余式，而不是以所选素数为模数的整除约束。
+
+计入取整后，对充分大的 $B$，每种情形都提供至少 $t_0/20$ 个选定变量。这个数大于 $B^{2\eps}$。每个标签是至多 $J$ 个不超过 $e^B$ 的素数的无平方因子乘积，所以即使没有除子分箱限制，其对数也至多为 $BJ=O(B\log B)$。上述后缀或比较使用 $O(\ell+L)$ 个这样的项。因此，每个非零表达式的对数大小均为 $O(B\log B)$。约束的选择由见证与线路位置及素数槽位指定，属于\Cref{lem:triangular-saving} 所允许的枚举范围。该引理的全部假设现已验证。
+\end{proof}
+
+\begin{proposition}[归约为短的符合条件列表]
+\label{prop:cylinder-reduction}
+对于\Cref{prop:retained-lines} 中保留的线路及固定坐标数据，存在一个因子 $\mathfrak C_B=\exp(O(M_0\log B))$，使得
+\begin{align}
+ &\sum_{\boldsymbol d}\E_{\mathcal F}
+   \left[R_{\boldsymbol d}
+     \left|\E_{\mathcal S\setminus\mathcal F}
+          K_{\boldsymbol d}(n)\prod_{j=0}^{\ell}\1_Y(n+b_j)\right|\right]
+       \notag\\
+ &\quad\le \mathfrak C_B\sum_{\boldsymbol d}\E_{\mathcal F}
+   \left[R_{\boldsymbol d}
+     \sum_{\mathfrak L\in\mathscr L_{<t_0}(\boldsymbol d)}
+       \left|\E_{\mathcal S\setminus\mathcal F}
+                      K_{\boldsymbol d}(n)I_{\mathfrak L}(n)\right|\right]
+       +O\!\left(e^{-B^{1+\eps/2}}\right).
+       \label{eq:cylinder-reduction}
+\end{align}
+这里每个和都遍历数值闭线路，$\mathcal F$ 是该线路的固定素数集，每个列表指标函数均施加其各个规格的完整判定条件。
+\end{proposition}
+
+\begin{proof}
+固定满足 $R_{\boldsymbol d}=1$ 的 $\boldsymbol d,n_{\mathcal F}$，对剩余柱集应用\Cref{lem:cylinder-truncation}，取 $t=t_0$ 和 $w=LJ+1$。将带有逐点误差界的恒等式乘以 $K_{\boldsymbol d}$，再对余下坐标积分。对于低秩和，在每次这样的积分之后取绝对值，并使用已经构造的生成列表。系数界给出式~\eqref{eq:cylinder-reduction} 右侧的主项。
+
+对于误差，在积分内部对 $K_{\boldsymbol d}$ 取绝对值，并使用上文描述的生成列表和见证列表。对固定坐标积分之后，它们的指标函数要求至多 $2t_0$ 个规格同时符合条件，其中包括 $t_0$ 个具有 $\mathcal F$ 外专属素数的见证。在这个非负上界中，可以去掉保留数据的限制。\Cref{lem:cylinder-witnesses} 为每个非零贡献提供至少 $B^{2\eps}$ 个\mbox{三角约束}。
+
+按线路上每次出现的点亮或未点亮状态细化误差计数。同时符合条件或者对规格使用的每个互异素数固定一个剩余类，或者不相容而贡献为零。对于每个细化，\Cref{lem:crude-count} 给出 $A^{\ell J}\prod_p p^{-1}$，其中乘积遍历互异的素数标签，而不会对一个共享剩余类重复计入代价。线路和列表至多具有如下数目的素数槽位：
+\[
+       \ell J+2t_0(LJ+1)=O(B\log B)
+\]
+它们的相等模式、出现状态及见证约束的全部选择，代价为 $\exp(O(B\log^2 B))$。这些恰好就是\Cref{lem:triangular-saving} 所需的非负上界及描述预算。其反向消元适用于\Cref{lem:cylinder-witnesses} 刚刚提供的系统，给出 $O(e^{-B^{1+\eps/2}})$。额外因子 $\mathfrak C_B$ 也被同一个估计吸收，因为式~\eqref{eq:cylinder-budget} 给出 $\log \mathfrak C_B=o(B)$，而在这一步最终简化之前，增益因子为 $\exp(-\Omega(B^{1+\eps}))$。命题得证。
+\end{proof}
+
+这一归约保留了在未固定坐标上的带符号平均。为在下一节中使用它，区分 $\mathcal C'=\mathcal C\setminus\mathcal F$ 与 $\mathcal Z'=\mathcal Z\setminus\mathcal F$ 是有用的。对于每个列表，
+\begin{equation}\label{eq:cylinder-core-order}
+ \left|\E_{\mathcal S\setminus\mathcal F}
+              K_{\boldsymbol d}I_{\mathfrak L}\right|
+ \le \E_{\mathcal C'}
+       \left|\E_{\mathcal Z'}K_{\boldsymbol d}I_{\mathfrak L}\right|.
+\end{equation}
+这只是 Fubini 定理与三角不等式。在内层平均中，全部核心坐标保持固定，所以截断函数在那里也固定；自由的中心坐标仍保留其符号。随后可用非负上界对核心坐标积分。特别地，式~\eqref{eq:cylinder-core-order} 既不扩大 $\mathcal F$，也不改变筛中所用的专属坐标秩。

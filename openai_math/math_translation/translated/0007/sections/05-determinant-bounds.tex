@@ -1,0 +1,103 @@
+% Modified: Chinese translation and typesetting, 2026-11-14.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{行列式的两个界}\label{sec:comparison}
+
+对于 $z\in K$，定义 $\Nm(z)=z\sigma(z)\tau(z)\sigma\tau(z)$。
+若 $z\in\cR$，则 $\Nm(z)\in\Z$：此乘积属于 $\cR$，且在 $\sigma$ 和 $\tau$ 下均不变，所以只留下其整数常数系数。
+特别地，$\Nm(\Delta)$ 是非零整数。
+我们在各个复嵌入处对其绝对值给出上界，并通过整除性给出下界。
+
+\subsection*{阿基米德上界}
+对于每个嵌入 $\nu:K\hookrightarrow\C$ 和每个 $n\in E_N$，
+\[
+ |\nu(\theta_n)|
+ \le(N-1)(1+\sqrt{|d|})(1+\sqrt2)
+ \le8N\sqrt q.
+\]
+无论 $d$ 为正还是为负，此估计都成立。
+在每个嵌入处，由 $\alpha$ 编号的每一行的欧几里得范数至多为
+$\sqrt M(8N\sqrt q)^{\alpha_1+\alpha_2+\alpha_3}$。
+由 Hadamard 不等式和四个嵌入，得到
+\begin{equation}\label{eq:upper}
+ \frac14\log|\Nm(\Delta)|
+ \le\frac M2\log M+
+ (S_1+S_2)\bigl(\log N+\tfrac12\ell+\log8\bigr).
+\end{equation}
+
+\subsection*{素数整除性}
+若素数 $p$ 满足 $p>H$、$p\nmid2q$ 及 $\chi(p)=-1$，则称其为容许素数。
+Euler 判别法在 $\cR/p\cR$ 中给出
+\[
+ a^p=a\,d^{(p-1)/2}\equiv-a,
+ \qquad b^p=b\,2^{(p-1)/2}\equiv(2/p)b.
+\]
+在特征 $p$ 下，$p$ 次幂映射是环同态，且整数系数在此映射下不变。
+因此
+\begin{equation}\label{eq:frobenius}
+ \theta^p\equiv g_p(\theta)\pmod{p\cR}
+ \quad(\theta\in\cR),\qquad
+ g_p=\begin{cases}\sigma,&(2/p)=1,\\
+                   \sigma\tau,&(2/p)=-1.
+       \end{cases}
+\end{equation}
+这是环 $\cR$ 中的 Frobenius 关系。
+
+\begin{lemma}\label{lem:divisibility}
+对于每个容许素数 $p$，
+\begin{equation}\label{eq:divisibility}
+ \Delta\in p^{E_p}\cR,
+ \qquad E_p=\sum_{\alpha\in\cP}\left\lfloor\frac{\alpha_1}{p}\right\rfloor.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+按 $g_p=\sigma$ 或 $\sigma\tau$，分别令 $j=2$ 或 $3$。
+对于一个保留指标 $\alpha$，写成 $\alpha_1=pk+r$，其中 $0\le r<p$。
+在 \eqref{eq:rows} 中，将第一个因子替换为
+\[
+ \theta_n^r\bigl(\theta_n^p-g_p(\theta_n)\bigr)^k
+\]
+并保持另外两个因子不变。
+用 $\widetilde R_\alpha$ 表示所得的行。
+展开给出精确恒等式
+\begin{equation}\label{eq:replacement}
+ \widetilde R_\alpha
+ =R_\alpha+\sum_{m=1}^k(-1)^m\binom{k}{m}
+                       R_{\alpha-pm e_1+me_j},
+\end{equation}
+其中 $e_1,e_2,e_3$ 是标准坐标向量。
+右端 $R_\alpha$ 之后的每一行的权都更小，因为其权为 $w(\alpha)-m(p-H)$。
+
+由贪心选择规则，每个在前的行都属于此前保留行的 $K$ 张成空间。
+因此，替换后各行构成的矩阵等于 $L$ 乘以保留行构成的矩阵，其中 $L$ 是 $K$ 上的下三角矩阵，其对角元均为 $1$。
+特别地，
+\begin{equation}\label{eq:det-preserved}
+ \det(\widetilde R_\alpha)_{\alpha\in\cP}=\Delta.
+\end{equation}
+另一方面，\eqref{eq:frobenius} 表明 $\widetilde R_\alpha$ 的每个元素都属于 $p^k\cR$。
+将该行的元素除以 $p^k$ 后，留下的是 $\cR$ 上的矩阵。
+从 \eqref{eq:det-preserved} 中提取这些幂，就证明了 \eqref{eq:divisibility}。
+行列式的等式是在 $K$ 上成立的；整除性来自替换后的元素本身，因此不要求 $L$ 的元素具有整性。
+\end{proof}
+
+对 \eqref{eq:divisibility} 取范数，得到 $p^{4E_p}\mid\Nm(\Delta)$。
+由于该范数是非零整数，可以合并不同容许素数所给出的整除性。
+因此
+\begin{align}
+ \frac14\log|\Nm(\Delta)|
+ &\ge\sum_{\substack{p\le U\\p\ \text{容许}}}E_p\log p\notag\\
+ &\ge S_1\sum_{\substack{p\le U\\p\ \text{容许}}}
+                          \frac{\log p}{p}
+       -M\sum_{p\le U}\log p.\label{eq:lower-primes}
+\end{align}
+第二个不等式对每一行使用了 $\lfloor x\rfloor\ge x-1$。
+当 $U\ge3$ 且 $H\ge2$ 时，由 Chebyshev 界 $\sum_{p\le U}\log p\ll U$ 和引理~\ref{lem:primebias} 得到
+\begin{equation}\label{eq:lower}
+ \frac14\log|\Nm(\Delta)|
+ \ge S_1\left(\log U-C\ell
+       -C\frac{\delta(\log U)^2}{\ell}-C_H\right)-CMU.
+\end{equation}
+这里的主项为 $S_1\log U$。
+在 \eqref{eq:upper} 中，对应项为 $(S_1+S_2)\log N$，而 $\log N=\tfrac34\log U$。
+权 $H$ 使 $S_2/S_1$ 足够小，从而保留这一差距。

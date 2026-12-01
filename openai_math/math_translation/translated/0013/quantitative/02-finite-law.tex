@@ -1,0 +1,120 @@
+% Modified: Chinese translation and typesetting, 2026-11-15.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{有限整数平均与独立剩余类的比较}
+\label{q:finite-law-section}
+
+辅助分布使各素数模下的剩余类坐标相互独立，但素数集随 $X$ 增大。因此，对它们的完整共同周期取平均，无法在所需尺度上给出有用的误差。我们转而比较证明中使用的具体剩余类检验。这一比较以布尔电路的有界独立性为基础；下面给出从整数剩余类出发的归约，包括使所有充分小的比特边缘分布精确均匀所需的微小修正。
+
+对一个由连续整数组成的区间 $I$，用 $\E_I$ 表示在 $I$ 中均匀选取原点所得的平均。符号 $\E$ 仍表示独立剩余类分布，$R_s$ 表示其模 $s$ 的坐标。偏移量为 $a$ 的平移剩余类检验是指 $R_s\equiv-a\pmod s$，其中每次平移都使用同一个坐标 $R_s$。不同位置不会获得新的独立坐标。这里的布尔电路使用扇入无界的与门、或门以及取反。其深度按与门和或门的层数计算；计算大小时，同时计入门数和输入出现次数。事件由一个以剩余类等式为输入比特的电路表示。
+
+\begin{lemma}[有限剩余类比较]\label{q:finite-law}
+存在一个绝对常数 $C_1$，具有下述性质。选择 $A>C_1+20$。固定 $l\ge1$，并设 $\mathcal R$ 是任意一个由不超过 $e^L$ 且均不整除 $l$ 的素数组成的集合。在模 $p\in\mathcal R$ 以及模 $l$ 的坐标上，令 $\mu$ 为均匀分布的乘积；模一坐标可以省略。假设事件 $\mathcal E$ 可由这些剩余类等式上的一个深度至多为 $20$、大小至多为 $\exp(L^6)$ 的电路表示。则当 $L$ 充分大（可依赖于 $l$）时，对每个满足 $|I|\ge\exp(L^A/2)$ 的连续整数区间 $I$，均有
+\begin{equation}\label{q:finite-law-bound}
+ \bigl|\E_I\1_{\mathcal E}-\mu(\mathcal E)\bigr|
+       \le e^{-L^{10}}
+\end{equation}
+该界关于 $I$ 的位置以及检验中使用的所有偏移量一致。模数 $l$ 不必无平方因子。
+\end{lemma}
+
+\begin{proof}
+我们使用 Braverman 的有界独立性定理~\cite[推论~2]{Braverman10}：对于固定深度 $d_0$，只要 $t\ge(\log(m/\varepsilon))^{C(d_0)}$，布尔比特上的每个 $t$ 元均匀分布与完全均匀分布在任意大小为 $m$ 的电路上的输出概率之差至多为 $\varepsilon$，其中适当的常数仅依赖于深度。$t$ 元均匀是指，每个至多含 $t$ 个比特的集合都具有精确的均匀联合分布。我们先将剩余类检验编码为比特，再修正整数平均中对精确独立性的微小偏离。
+
+在整数剩余类分布下，$R_s$ 表示均匀选取的原点模 $s$ 的剩余类；在 $\mu$ 下，它是独立的均匀坐标。两种情形中都用 $\{0,\ldots,s-1\}$ 中的一个整数表示 $R_s$。置 $B=\lceil L^{15}\rceil$。对每个模数 $s$，相互独立地添入一个也与原点独立的均匀随机变量 $U_s\in[0,1)$，并取下式的前 $B$ 个二进制数位：
+\[
+                   Z_s=\frac{R_s+U_s}{s}.
+\]
+在 $\mu$ 下，所有这些比特均独立且无偏。当这些比特对应的二进区间包含于某个区间 $[r/s,(r+1)/s)$ 时，从比特解码 $R_s$；对有歧义的区间作任意固定选择。给定 $R_s$ 的任意值后，解码错误的条件概率至多为 $2s2^{-B}$，因为只有两个边界小区间可能导致错误。这个界在两种原点分布下均成立。因此，当 $L$ 较大时，发生任何错误的概率至多为
+\begin{equation}\label{q:decoding-error}
+ 2^{1-B}\left(l+\sum_{p\in\mathcal R}p\right)
+                 \le e^{3L}2^{-B}
+\end{equation}
+一个坐标被正确解码，就使该坐标的所有平移等式检验同时正确。
+
+解码后的等式是 $B$ 个比特的布尔函数。其真值表的析取范式至多含 $2^B$ 个合取项，每项至多含 $B$ 个文字。将这些范式代入原电路，当 $L$ 较大时，所得电路的深度至多为 $22$，大小至多为 $\exp(L^{17})$。
+
+固定任意一个至多含 $t$ 个编码比特的集合。它涉及至多 $t$ 个剩余类坐标，其模数两两互素。这些模数的乘积 $D$ 满足 $D\le l e^{tL}$。若 $N=|I|$，则每个模 $D$ 的剩余类在 $I$ 中出现 $\lfloor N/D\rfloor$ 次或 $\lceil N/D\rceil$ 次。因此，其分布与均匀分布的全变差距离至多为 $D/N$。这里，全变差距离是各概率质量之间 $\ell^1$ 距离的一半。添入独立扰动并投影到选定的比特，不会增大该距离。因此，当 $L$ 充分大时，它们的边缘分布与均匀分布的距离至多为
+\begin{equation}\label{q:crt-bits}
+ \Delta\le \exp(2tL-L^A/2)
+\end{equation}
+这里对 $l$ 的唯一使用，是将其作为一个与选定素数互素的模数，因此 $l$ 含有重复素因子不会带来变化。
+
+比特总数至多为 $n_{\mathrm{bit}}\le e^{2L}$。设 $f$ 为这些比特的整数原点分布相对于此有限布尔立方体上均匀测度的密度。对于比特指标集合 $S$，令 $\chi_S$ 为对所有 $i\in S$ 的符号 $(-1)^{x_i}$ 取乘积，并记 $\widehat f(S)=\E_{\mathrm{unif}}f\chi_S$。由式~\eqref{q:crt-bits}，
+\[
+                  |\widehat f(S)|\le2\Delta
+       \qquad(1\le |S|\le t).
+\]
+置 $t=\lceil L^{C_1}\rceil$。只要 $A>C_1+20$ 且 $L$ 较大，这些系数绝对值之和便满足
+\begin{equation}\label{q:small-fourier-mass}
+ q:=\sum_{1\le|S|\le t}|\widehat f(S)|
+ \le 2\Delta(t+1)n_{\mathrm{bit}}^t
+ \le e^{-L^{11}},
+\end{equation}
+
+估计~\eqref{q:small-fourier-mass} 允许作一个保持非负性的修正，即使在 $f$ 为零之处也如此。这是 Alon、Goldreich 和 Mansour 的从近似独立到精确独立论证的直接 Fourier 形式~\cite[定理~2.1及第~3.1节]{AGM03}。我们按这里所需的误差预算给出计算。置 $a=e^{-L^{11}}$，并定义
+\[
+ H=\sum_{1\le|S|\le t}\widehat f(S)\chi_S,
+ \qquad g=\frac{f-H+a}{1+a}.
+\]
+由于 $|H|\le q\le a$，函数 $g$ 非负。它的积分为一，而每个阶数至多为 $t$ 的非常数 Fourier 系数都为零。在每个边缘分布上应用 Fourier 反演，说明密度为 $g$ 的分布精确地 $t$ 元均匀。此外，
+\begin{equation}\label{q:fourier-correction-tv}
+ d_{\mathrm{TV}}(f,g)
+ \le\frac{q+a\E_{\mathrm{unif}}|1-f|}{2(1+a)}
+ \le\frac{3a}{2}.
+\end{equation}
+
+选择充分大的绝对常数 $C_1$，使 Braverman 定理适用于深度 $22$、大小 $e^{L^{17}}$ 及误差 $e^{-L^{11}}$。再选择 $A>C_1+20$。对 $g$ 应用 Braverman 定理，得到至多为 $a=e^{-L^{11}}$ 的误差。在整数剩余类分布或乘积剩余类分布下，原检验与编码检验只有在解码出错的事件上才可能不同。因此，当 $L$ 充分大时，总比较误差至多为
+\[
+ 2e^{3L}2^{-B}+d_{\mathrm{TV}}(f,g)+a
+ \le 2e^{3L}2^{-B}+\tfrac52e^{-L^{11}}
+ \le e^{-L^{10}}
+\]
+这就证明了式~\eqref{q:finite-law-bound}。所有选择都是绝对的；阈值可依赖于固定模数 $l$。
+\end{proof}
+
+\begin{corollary}[标量展开]\label{q:finite-expansion}
+在\Cref{q:finite-law}的假设下，用 $\E$ 表示 $\mu$ 下的期望。假设 $\Phi=\sum_\alpha c_\alpha\1_{\mathcal E_\alpha}$，其中每个事件都满足所述电路界，且对某个固定常数 $C$ 有 $\sum_\alpha|c_\alpha|\le\exp(C L^5)$。则当 $L$ 充分大时，
+\begin{equation}\label{q:scalar-comparison}
+                 |\E_I\Phi-\E\Phi|\le e^{-L^9}.
+\end{equation}
+对于这样一族展开的误差总和，只要其系数绝对值的总和也满足同一个界，结论仍适用。
+\end{corollary}
+
+\begin{proof}
+逐项应用式~\eqref{q:finite-law-bound}，并对 $|c_\alpha|e^{-L^{10}}$ 求和。这个论证在取完每个期望后才处理绝对值，因而此前始终保留系数的符号。
+\end{proof}
+
+\subsection{低度数剩余类状态与截断权}
+
+为了将\Cref{q:finite-expansion}应用于权，我们先指定 $Q$ 中整除某个位置的素数集。当这个集合的大小有界时，它的可能取值给出一个规模可控的剩余类事件展开。
+
+对偏移量 $a$，其\emph{活跃 $Q$ 集}定义为
+\[
+             Q_a=\{p\in Q:R_p+a\equiv0\pmod p\}.
+\]
+记 $m_Q=\lfloor400\log L\rfloor$。满足 $|Q_a|\le m_Q$ 的可能活跃集个数至多为
+\begin{equation}\label{q:q-state-count}
+ \sum_{u=0}^{m_Q}\binom{|Q|}{u}
+       \le(m_Q+1)(|Q|+1)^{m_Q}
+       =\exp(O(L\log L))
+\end{equation}
+精确指定其中一个集合，是对 $Q$ 中每个素数检验其出现或不出现所得的合取。在该事件上，$w(n+a)=5^{|Q_a|}$，其中 $n$ 与辅助模型中一样表示随机原点。此时，这个活跃集的每个给定函数或谓词都成为一个标量或固定的判断。特别地，对活跃素数之积的无平方因子约数所作的任意求和，都可以在这个阶段计算；定义该标量时使用多少个这样的约数，并无限制。
+
+事件 $|Q_a|>m_Q$ 也可由一个小电路表示：对 $Q$ 的所有 $(m_Q+1)$ 元子集，取断言其全部素数均整除该位置的合取，再对这些合取取析取。定义 $\omega_P(n+a)=\#\{p\in P:R_p+a\equiv0\pmod p\}$。同样的构造适用于条件 $\omega_P(n+a)>6WJ$，因为 $6WJ\le\delta\log L$。这些电路的大小为 $\exp(O(L\log L))$，深度为二。
+
+必须先施加限制 $|Q_a|\le m_Q$，再处理活跃集的任意谓词。这个限制将该谓词化为对式~\eqref{q:q-state-count} 所计各状态的一个判断。下文遇到填充截断界和权的分母时，将使用这一表示。它最简单的推论是\mbox{下述权界}。
+
+\begin{corollary}[截断权平均]\label{q:truncated-weight}
+对于每个偏移量 $a$ 和\Cref{q:finite-law}所允许的每个区间 $I$，当 $L$ 充分大时，有
+\begin{equation}\label{q:truncated-weight-average}
+ \E_I\bigl[w(n+a)\1_{\omega_Q(n+a)\le400\log L}\bigr]
+                    \le S+e^{-L^9}\le2S
+\end{equation}
+对 $M$ 个固定偏移量的类似总和至多为 $2MS$。
+\end{corollary}
+
+\begin{proof}
+按大小至多为 $m_Q$ 的精确活跃集展开，标量系数为 $5^{|Q_a|}$。系数总和为 $\exp(O(L\log L))$，所以\Cref{q:finite-expansion}适用。由素数坐标的独立性，乘积分布下的期望至多为 $\E w=S$。最后，$S\ge1$。这个界关于偏移量一致，求和便证明最后一个断言。
+\end{proof}
+
+上述比较已经给出：对于有界剩余类检验及其显式标量展开，可以按所需方式转移到长整数区间。未受限制的权的矩，只会在辅助乘积分布内部使用；整数平均则使用\Cref{q:truncated-weight}中的截断权。

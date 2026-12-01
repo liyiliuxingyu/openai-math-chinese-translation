@@ -1,0 +1,62 @@
+% Modified: Chinese translation and typesetting, 2026-11-14.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\suppressfloats[t]
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=blue!45!black,fill=blue!2,rounded corners=1.5pt,
+              align=center,font=\small,inner sep=5.5pt,text width=6.55cm},
+  result/.style={box,text width=14.15cm,fill=blue!5},
+  line/.style={-{Stealth[length=2mm]},semithick,draw=blue!45!black}]
+\node[box,minimum height=1.72cm] (slopes)
+  {\textbf{令 $A\in R$ 变化}\\[3pt]
+   选取精度为 $K$ 的一个表示：\\[2pt]
+   $\widetilde A=\sum_{i=1}^3\widetilde u_i/\widetilde v$,
+   \quad $\widetilde s_i=(\widetilde u_i:\widetilde v)$.};
+\node[box,minimum height=1.72cm,right=0.65cm of slopes] (root)
+  {\textbf{保持根元组 $\mathbf a$ 固定}\\[3pt]
+   $f(\widetilde{\mathbf a})=0$, \quad
+   $\delta=f(\eta(\mathbf a))\ne0$,\\[2pt]
+   $|\delta|\le C_f B^D$, \quad $K\ge cD$.};
+
+\node[box,below=0.5cm of slopes] (local)
+  {对每个环境素数 $q\mid M_K(\widetilde s_i)$：\\[3pt]
+   利用极点奇偶性与粗化，
+   一个受检验分支给出实际的形式群点，
+   以及 $q$ 上方的赋值界。};
+
+\node[box,minimum height=1.72cm,below=0.5cm of local] (comparison)
+  {\textbf{成对的椭圆检验}\\[3pt]
+   $\widetilde a$ 是 $q$-整的，且
+   $v_q(\widetilde a-\eta(a))\ge K$\\[2pt]
+   对每个 $a\in R$ 成立。};
+\node[box,minimum height=1.72cm,right=0.65cm of comparison] (error)
+  {将比较应用于 $a_1,\ldots,a_n$：\\[2pt]
+   对每个这样的 $q$，有 $v_q(\delta)\ge K$。\\[3pt]
+   因此，对 $i=1,2,3$，有
+   $M_K(\widetilde s_i)^K\mid\delta$。};
+
+\node[result,minimum height=1.62cm,below=0.5cm of comparison,
+  xshift=3.8cm] (height)
+  {\textbf{对每个选定斜率应用五点高度估计}\\[3pt]
+   $\displaystyle
+   \hgt(\widetilde A)
+     \le\sum_{i=1}^3\hgt(\widetilde s_i)+\log3
+     \le 3H_K|\delta|^{c/K}+\log3
+     \ll_f B\qquad(A\in R).$};
+
+\draw[line] (slopes)--(local);
+\draw[line] (local)--(comparison);
+\draw[line] (comparison)--(error);
+\draw[line] (root)-- node[midway,fill=white,inner sep=2pt,
+  font=\small,align=center] {多项式\\求值} (error);
+\draw[line] (error.south)--(height.north -| error.south);
+\end{tikzpicture}
+\caption{对每个 $A\in R$ 使用同一个非零 $\delta$。
+图中所有斜率均来自以固定普通精度 $K$ 选定的表示，
+而 $M_K$ 使用对应于 $K$ 的固定例外集。
+比较对每个 $a\in R$ 成立，因而适用于固定的根元组。
+最终界中的隐含常数是普通常数，并且独立于 $A$ 和 $\mathbf a$。}
+\label{fig:finite-test-proof}
+\end{figure}

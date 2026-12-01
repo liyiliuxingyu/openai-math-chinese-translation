@@ -1,0 +1,333 @@
+% Modified: Chinese translation and typesetting, 2026-11-15.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{局部因子与仿射相关}
+\label{sec:affine-corollaries}
+
+现在从 \Cref{thm:elliott} 推导任意固定等差数列和仿射形式上的相关。
+关键在于：不假设完全积性，而处理整除等差数列模数或伸缩因子的素数。
+在这些素数处进行有限展开就已足够。
+
+\subsection{稳定性与有限局部展开}
+
+我们先将 \Cref{lem:finite-prime-stability} 推广到特征标扭曲和复共轭。
+
+\begin{lemma}[特征标扭曲与共轭]
+\label{lem:affine-stability}
+设 $f,G\colon\N\to\mathbb D$ 为积性函数，$\psi$ 为固定的 Dirichlet 特征标，$S$ 为有限素数集。
+若对每个 $p\notin S$ 都有 $G(p)=f(p)\psi(p)$，则对每个 Dirichlet 特征标 $\chi$、
+每个实数 $t$ 以及每个 $X\ge2$，都有
+\begin{equation}
+ \left|D(G,\chi n^{it};X)^2
+       -D(f,(\chi\overline\psi)n^{it};X)^2\right|
+ \le 2\sum_{p\in S}\frac1p.
+ \label{eq:affine-stability}
+\end{equation}
+因此，$f$ 的一致非拟似性蕴含 $G$ 的一致非拟似性。
+取复共轭也保持一致非拟似性。
+\end{lemma}
+
+\begin{proof}
+乘积 $\chi\overline\psi$ 是以两个模数的最小公倍数为模的 Dirichlet 特征标。
+在 $S$ 之外的每个素数处，
+\[
+ G(p)\overline{\chi(p)p^{it}}
+ =f(p)\overline{(\chi\overline\psi)(p)p^{it}}.
+\]
+即使在某个特征标取零值的素数处，该恒等式仍然成立。
+$S$ 中的每个素数对两个距离平方之差的贡献至多为 $2/p$，这就证明了 \eqref{eq:affine-stability}。
+在所得下界的两边，都恰好对 $|t|\le X$ 取下确界。
+对于每个固定的 $\chi$，特征标 $\chi\overline\psi$ 是固定的，而有界误差不能阻止其趋于无穷。
+对于共轭，有精确恒等式
+\[
+ D(\overline f,\chi n^{it};X)^2
+ =D(f,\overline\chi n^{-it};X)^2.
+\]
+区间 $|t|\le X$ 在变换 $t\mapsto-t$ 下保持不变。
+\end{proof}
+
+一个积性函数或者恒为零，或者在 $1$ 处取值一：对 $(1,n)$ 应用积性即可。
+零因子给出零相关，因此，在下述局部构造中可以只考虑归一化函数。
+用 $v_p(m)$ 表示 $m$ 中素因子 $p$ 的指数。
+
+\begin{lemma}[伸缩的有限展开]
+\label{lem:affine-dilation}
+设 $a\ge1$ 为整数，$f\colon\N\to\mathbb D$ 为满足 $f(1)=1$ 的积性函数。
+定义
+\begin{equation}
+ F_{a,f}(m)=
+ \begin{cases}
+ f(m/a),&a\mid m,\\
+ 0,&a\nmid m.
+ \end{cases}
+ \label{eq:affine-dilation-function}
+\end{equation}
+则 $F_{a,f}$ 是 $2^{\omega(a)}$ 个归一化的、模不超过 $1$ 的积性函数的带符号和，
+其中每个函数在底数素数不整除 $a$ 的每个素数幂处都与 $f$ 相同。
+若 $f$ 具有一致非拟似性，则此和中的每个函数都具有一致非拟似性。
+\end{lemma}
+
+\begin{proof}
+令 $P(a)$ 为 $a$ 的素因子集合。
+对 $p\in P(a)$，令 $\alpha_p=v_p(a)$，并定义
+\begin{equation}
+ A_p(k)=
+ \begin{cases}
+ 0,&0\le k<\alpha_p,\\
+ f(p^{k-\alpha_p}),&k\ge\alpha_p.
+ \end{cases}
+ \label{eq:affine-local-sequence}
+\end{equation}
+分解为两两互素的素数幂给出精确恒等式
+\begin{equation}
+ F_{a,f}(m)=
+ \prod_{p\in P(a)}A_p(v_p(m))
+ \prod_{\substack{p\mid m\\p\notin P(a)}}f(p^{v_p(m)}).
+ \label{eq:affine-local-product}
+\end{equation}
+这里没有使用 $f(p^k)$ 与 $f(p)^k$ 之间的任何恒等式。
+
+该乘积的积性所遇到的障碍是 $A_p(0)=0$。
+为解决这一问题，令
+\begin{equation}
+ B_p(0)=C_p(0)=1,\qquad
+ B_p(k)=A_p(k),\quad C_p(k)=0\quad(k\ge1).
+ \label{eq:affine-b-minus-c}
+\end{equation}
+于是，在每个非负指数处都有 $A_p=B_p-C_p$。
+对 $E\subseteq P(a)$，令
+\[
+ f_{a,E}(m)=
+ \prod_{p\in E}C_p(v_p(m))
+ \prod_{p\in P(a)\setminus E}B_p(v_p(m))
+ \prod_{\substack{p\mid m\\p\notin P(a)}}f(p^{v_p(m)}).
+\]
+所有局部因子的模都不超过一，且在指数为零时取值一。
+若 $u$ 与 $v$ 互素，则在每个素数处，$v_p(u),v_p(v)$ 中至多有一个为正；
+因此，$f_{a,E}(uv)=f_{a,E}(u)f_{a,E}(v)$。
+展开 \eqref{eq:affine-local-product} 中的有限乘积，得到
+\begin{equation}
+ F_{a,f}(m)=
+ \sum_{E\subseteq P(a)}(-1)^{|E|}f_{a,E}(m).
+ \label{eq:affine-dilation-expansion}
+\end{equation}
+每个被加项在 $P(a)$ 之外的素数所给出的素数幂处都与 $f$ 相同，
+所以 \Cref{lem:finite-prime-stability} 证明了\mbox{最后一个断言}。
+\end{proof}
+
+当 $a=1$ 时，展开只有一项，即 $f$。
+当 $a>1$ 且 $m=1$ 时，其带符号和为 $\sum_{E\subseteq P(a)}(-1)^{|E|}=0$，符合要求。
+因此，尽管每个被加项都在 $1$ 处归一化，这一展开也正确处理了该处的取值。
+
+\begin{lemma}[每个剩余类]
+\label{lem:affine-residue}
+设 $l\ge1$ 和 $0\le b<l$ 为整数，并令
+\[
+ d=\gcd(b,l),\qquad q=l/d,\qquad c=b/d.
+\]
+对每个正整数 $m$，有
+\begin{equation}
+ \1_{m\equiv b\pmod l}
+ =\frac1{\varphi(q)}\sum_{\chi\bmod q}
+       \overline{\chi(c)}F_{d,\chi}(m).
+ \label{eq:affine-character-expansion}
+\end{equation}
+每个 $F_{d,\chi}$ 都是 $2^{\omega(d)}$ 个归一化的、模不超过 $1$ 的积性函数的带符号和，
+且这些函数在底数素数不整除 $d$ 的所有素数幂处都与 $\chi$ 相同。
+当 $q=1$ 时，公式中的特征标是恒为一的函数，包括在剩余类 $c=0$ 处也是如此，并且 $\varphi(1)=1$。
+\end{lemma}
+
+\begin{proof}
+若 $d\nmid m$，则两边均为零。
+若 $d\mid m$，左边的同余式等价于 $m/d\equiv c\pmod q$。
+当 $q>1$ 时，剩余类 $c$ 是模 $q$ 的单位，因此 $(\Z/q\Z)^\times$ 上的特征标正交性给出
+\[
+ \1_{m/d\equiv c\pmod q}
+ =\frac1{\varphi(q)}\sum_{\chi\bmod q}
+       \overline{\chi(c)}\chi(m/d).
+\]
+若 $m/d$ 不是单位，则右边每个特征标都为零。
+在上述约定下，$q=1$ 的情形是平凡恒等式。
+再由 \Cref{lem:affine-dilation} 即得有限展开。
+\end{proof}
+
+特别地，若 $p\mid d$ 且 $\alpha=v_p(d)$，则这里使用的局部序列为
+\[
+ A_p(k)=0\quad(k<\alpha),\qquad
+ A_p(k)=\chi(p)^{k-\alpha}\quad(k\ge\alpha),
+ \qquad 0^0=1.
+\]
+若 $p$ 也整除 $q$，则 $\chi(p)=0$，且该序列在 $k=\alpha$ 处为一，在其他各处为零。
+整个过程没有除以任何特征标的取值。
+当 $b=0$ 时，有 $d=l$ 和 $q=1$，所以同一公式给出 $\1_{l\mid m}$ 的展开；
+它涵盖 $l=1$ 和 $m=1$ 的情形。
+
+\subsection{等差数列与仿射情形的推导}
+
+刚刚证明的两个展开，将所需平均归约为对 \Cref{thm:elliott} 的有限次应用。
+我们先纳入等差数列限制，将其权重放在一个非拟似因子的自变量处。
+
+\begin{proposition}[固定等差数列上的相关]
+\label{prop:affine-progression}
+设 $f_1,f_2\colon\N\to\mathbb D$ 为积性函数，且其中至少一个具有一致非拟似性。
+对于固定的互异非负整数 $h_1,h_2$、整数 $l\ge1$ 以及任意整数 $b$，都有
+\begin{equation}
+ \frac1X\sum_{1\le n\le X}
+ f_1(n+h_1)f_2(n+h_2)\1_{n\equiv b\pmod l}
+ \longrightarrow0
+ \qquad(X\longrightarrow\infty).
+ \label{eq:affine-progression-limit}
+\end{equation}
+该极限沿所有实数 $X$ 成立，也包括非可逆剩余类。
+\end{proposition}
+
+\begin{proof}
+可以假设两个函数均不恒为零。
+选择 $j\in\{1,2\}$，使 $f_j$ 具有一致非拟似性。
+由于
+\[
+ \1_{n\equiv b\pmod l}
+ =\1_{n+h_j\equiv b+h_j\pmod l},
+\]
+在 \Cref{lem:affine-residue} 中使用 $b+h_j$ 模 $l$ 的最小非负代表元，
+就可以把这一指示函数视为 $m=n+h_j$ 的函数，并展开为有限个有界积性函数；
+每个函数在一个固定有限素数集之外都与某个固定的 Dirichlet 特征标相同。
+由 \Cref{lem:affine-stability}，这些函数与 $f_j$ 的乘积都具有一致非拟似性。
+对每个这样的乘积在平移量 $h_j$ 处的值，以及未改变的另一个因子在其不同平移量处的值，应用 \Cref{thm:elliott}，
+然后将有限多个结论相加。
+由此在整数 $X$ 处证明了 \eqref{eq:affine-progression-limit}。
+对于实数 $X$，把归一化因子 $X$ 换成 $\lfloor X\rfloor$，平均至多改变 $1/X$，因此\mbox{断言成立}。
+\end{proof}
+
+\begin{proof}[\Cref{cor:affine}的证明]
+若有零因子，结论同样立即成立。否则，令
+\begin{equation}
+ \Delta=a_1b_2-a_2b_1,\qquad
+ l=a_1a_2,\qquad
+ c_0=\min(a_2b_1,a_1b_2),\qquad h=|\Delta|\ge1.
+ \label{eq:affine-parameters}
+\end{equation}
+当 $\Delta>0$ 时，令 $U=F_{a_2,f_1}$ 和 $V=F_{a_1,f_2}$；
+当 $\Delta<0$ 时，令 $U=F_{a_1,f_2}$ 和 $V=F_{a_2,f_1}$。
+在两种情形中，都有
+\begin{equation}
+ U(ln+c_0)V(ln+c_0+h)
+ =f_1(a_1n+b_1)f_2(a_2n+b_2).
+ \label{eq:affine-exact-identity}
+\end{equation}
+事实上，当 $\Delta>0$ 时，左边的两个自变量是 $a_2(a_1n+b_1)$ 和 $a_1(a_2n+b_2)$；
+当 $\Delta<0$ 时，两者的次序反过来。
+
+利用 \Cref{lem:affine-dilation} 展开 $U$ 和 $V$。
+每一对积性分量都含有一个一致非拟似因子，这一性质继承自对应的原始函数。
+以平移量 $0,h$ 逐项应用 \Cref{prop:affine-progression}，得到
+\begin{equation}
+ \frac1X\sum_{1\le m\le X}
+ U(m)V(m+h)\1_{m\equiv c_0\pmod l}\longrightarrow0.
+ \label{eq:affine-expanded-limit}
+\end{equation}
+令 $T(m)=U(m)V(m+h)\1_{m\equiv c_0\pmod l}$，并令 $X=lN+c_0$。
+该剩余类中满足 $c_0<m\le X$ 的整数恰好是 $ln+c_0$，其中 $1\le n\le N$。
+因此，
+\begin{align}
+ \frac1N\sum_{n=1}^N f_1(a_1n+b_1)f_2(a_2n+b_2)
+ &=\frac XN\left(\frac1X\sum_{1\le m\le X}T(m)\right)
+   -\frac1N\sum_{1\le m\le c_0}T(m).
+ \label{eq:affine-endpoints}
+\end{align}
+第一项趋于零，因为 $X/N\to l$ 且 \eqref{eq:affine-expanded-limit} 成立。
+第二项的模至多为 $c_0/N$，并在 $c_0=0$ 时为空和。
+这就证明了推论，也包括截距为零以及系数含有公因子的情形。
+\end{proof}
+
+\subsection{Liouville 与 M\"obius 相关}
+
+为了将上述结论应用于 Liouville 函数，我们在其整个不断增长的高度区间上验证非拟似性假设。
+所需的一致估计来自 Matom\"aki、Radziwi{\l}{\l} 和 Tao 对 Granville 与 Soundararajan 的一个论证所给出的版本 \cite[附录C]{MRT15}。
+
+\begin{lemma}[Liouville 函数的一致非拟似性]
+\label{lem:affine-liouville-unp}
+对于每个固定的 Dirichlet 特征标 $\chi$，有
+\begin{equation}
+ \inf_{|t|\le X}D(\lambda,\chi n^{it};X)
+ \ge \frac14\sqrt{\log\log X}-O_\chi(1)
+ \qquad(X\ge100).
+ \label{eq:affine-liouville-unp}
+\end{equation}
+特别地，$\lambda$ 具有一致非拟似性。
+\end{lemma}
+
+\begin{proof}
+对于绝对值不超过 $1$ 的实值积性函数 $f$，\cite[引理C.1]{MRT15} 给出
+\begin{equation}
+ D(f,\chi n^{it};X)
+ \ge\frac14\sqrt{\log\log X}-O_\chi(1)
+ \quad(1\le|t|\le X).
+ \label{eq:affine-real-large-height}
+\end{equation}
+当 $\chi^2$ 非主时，同样的界在整个 $|t|\le X$ 上成立。
+因此，取 $f=\lambda$ 就对非实特征标 $\chi$ 证明了断言，并对所有 $\chi$ 处理了 $1\le|t|\le X$ 的情形。
+对于实特征标 $\chi$，所引引理的另一部分给出
+\begin{equation}
+ D(\lambda,\chi n^{it};X)
+ \ge\frac13D(\lambda,\chi;X)-O(1)
+ \quad(|t|\le1).
+ \label{eq:affine-real-small-height}
+\end{equation}
+只需对这些实特征标估计 $t=0$ 处的距离。
+
+若 $\chi$ 非主，则对其固定模数应用等差数列中的素数定理，可知存在某个 $c_\chi>0$，使得
+\[
+ A_\chi(u):=\sum_{p\le u}\chi(p)\log p
+ =O_\chi\bigl(u\exp(-c_\chi\sqrt{\log u})\bigr).
+\]
+分部求和给出
+\[
+ \sum_{p\le X}\frac{\chi(p)}p
+ =\frac{A_\chi(X)}{X\log X}
+   +\int_2^X A_\chi(u)
+     \frac{\log u+1}{u^2(\log u)^2}\,du
+ =O_\chi(1),
+\]
+因为该积分在 $X\to\infty$ 时绝对收敛。
+由于 $\lambda(p)=-1$，Mertens 估计给出
+\[
+ D(\lambda,\chi;X)^2
+ =\sum_{p\le X}\frac{1+\chi(p)}p
+ =\log\log X+O_\chi(1).
+\]
+若 $\chi$ 是模 $q$ 的主特征标，则
+\[
+ D(\lambda,\chi;X)^2
+ =2\sum_{p\le X}\frac1p
+  -\sum_{\substack{p\mid q\\p\le X}}\frac1p
+ =2\log\log X+O_q(1).
+\]
+在两种情形中，\eqref{eq:affine-real-small-height} 给出的下界都至少为 $\frac13\sqrt{\log\log X}-O_\chi(1)$。
+将其与 \eqref{eq:affine-real-large-height} 结合，
+就在整个区间 $|t|\le X$ 上证明了 \eqref{eq:affine-liouville-unp}。
+\end{proof}
+
+因此，$\lambda$ 满足定性定理的精确假设。
+取 $f_1=f_2=\lambda$ 并应用 \Cref{prop:affine-progression,cor:affine}，
+可以独立地重新得到每个固定剩余类以及每一对固定的不成比例的仿射形式上的普通平均抵消。
+\Cref{q:progression,thm:q-affine} 则给出这些结论的带绝对指数的对数幂增益版本。
+
+定性定理也适用于如下定义的 M\"obius 函数：
+\[
+ \mu(n)=
+ \begin{cases}
+ \lambda(n),&n\text{ 无平方因子},\\
+ 0,&n\text{ 不是无平方因子的}.
+ \end{cases}
+\]
+该函数是积性的，并在每个素数处满足 $\mu(p)=\lambda(p)=-1$。
+由于该距离只使用素数处的取值，对于每个 Dirichlet 特征标 $\chi$、实数 $t$ 以及 $X\ge2$，都有
+\[
+ D(\mu,\chi n^{it};X)=D(\lambda,\chi n^{it};X)
+\]
+成立。因此，前面的引理证明了 $\mu$ 在同一个不断增长的扭曲范围内具有一致非拟似性。
+\Cref{prop:affine-progression,cor:affine} 的结论适用于任意选择 $f_1,f_2\in\{\lambda,\mu\}$。
+由此证明：二点 M\"obius 相关以及混合 M\"obius--Liouville 相关，在每个固定剩余类中，
+以及沿每一对固定的不成比例的仿射形式，都具有普通平均中的抵消。
+对于含有 M\"obius 因子的乘积，这一推导给出收敛，但没有定量速率。

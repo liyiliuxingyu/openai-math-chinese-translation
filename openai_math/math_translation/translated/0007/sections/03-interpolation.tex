@@ -1,0 +1,166 @@
+% Modified: Chinese translation and typesetting, 2026-11-14.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{投影整数盒上的插值}\label{sec:interpolation}
+
+本节的目的是使用各变量的次数可能相差很大的单项式，得到一个非零的求值行列式。插值引理不涉及任何算术估计。
+
+\begin{lemma}\label{lem:interpolation}
+设 $A:\C^4\to\C^3$ 为满射线性映射，$\ker A=\C c$，其中 $c$ 的四个坐标在 $\Q$ 上线性无关。
+设整数 $N\ge1$ 和 $t_1,t_2,t_3$ 满足
+\begin{equation}\label{eq:budget}
+ t_j\ge3(N-1)\quad(1\le j\le3),\qquad
+ \prod_{j=1}^3\bigl(t_j-3(N-1)+1\bigr)>(4N-3)^4.
+\end{equation}
+令 $E_N=\{0,\ldots,N-1\}^4$，并令
+\[
+ \cP_t=\{B\in\C[z_1,z_2,z_3]:\deg_{z_j}B\le t_j
+                                      \text{ 对于 }1\le j\le3\}.
+\]
+则从 $\cP_t$ 到 $\C^{E_N}$ 的求值映射 $B\mapsto(B(An))_{n\in E_N}$ 是满射。
+\end{lemma}
+
+\begin{proof}
+假设该求值映射不是满射。则存在不全为零的复数 $v_n$，使得
+\begin{equation}\label{eq:moments}
+ \sum_{n\in E_N}v_nB(An)=0\qquad(B\in\cP_t).
+\end{equation}
+令 $S=\{n:v_n\ne0\}$ 及 $P=\conv(S)\subset\R^4$。
+我们将检验多项式构造为一个乘积。一个平移后的多项式将在 $P$ 的某个支撑面之外的每个 $n\in S$ 所对应的 $An$ 处为零。第二个多项式将在该面上选出单个顶点，其总次数至多为 $3(N-1)$。
+
+令 $\cK=4P$。对于 $b_j=t_j-3(N-1)$，各变量的次数分别至多为 $b_j$ 的多项式构成一个维数为 $\prod_j(b_j+1)$ 的向量空间。由于
+\[
+ \cK\subset[0,4(N-1)]^4,\qquad
+ \#(\cK\cap\Z^4)\le(4N-3)^4<\prod_j(b_j+1),
+\]
+存在非零多项式 $R$，使得 $\deg_{z_j}R\le b_j$，并且
+\begin{equation}\label{eq:zeros}
+ R(Am)=0\qquad(m\in\cK\cap\Z^4).
+\end{equation}
+
+\smallskip\noindent
+\emph{一个支撑面。}
+由于 $A$ 是满射，多项式 $R\circ A$ 非零。
+$\C^4$ 上的非零多项式不可能在整个 $\Z^4$ 上为零：对其四个坐标依次应用一元多项式的根数上界即可得到这一点。
+选取满足 $R(Am)\ne0$ 的 $m\in\Z^4$，使其到 $\cK$ 的距离最小。这样的最小值存在，因为紧集 $\cK$ 的有界邻域只包含有限多个格点。
+令 $y\in\cK$ 为距离 $m$ 最近的点，并令 $h=m-y$。
+由公式~\eqref{eq:zeros}，有 $h\ne0$。
+
+对于 $x\in\cK$，最近点不等式 $h\cdot(x-y)\le0$ 表明 $y/4$ 属于支撑面
+\[
+ G=\{v\in P:h\cdot v=\max_{w\in P}h\cdot w\}.
+\]
+这个面的维数至多为三：若 $P$ 是四维的，则 $G$ 是真面；否则 $\dim G\le\dim P\le3$。
+从凸组合中去除仿射依赖关系，可以将 $y/4$ 表示为 $G$ 的至多四个顶点的组合。其中一个系数至少为 $1/4$。选取该系数对应的顶点 $u$，得到
+\begin{equation}\label{eq:vertex}
+ u\in S\cap G,\qquad y-u\in3P.
+\end{equation}
+事实上，从该凸组合的四倍中减去 $u$，剩下的各系数均非负，且系数之和为三。
+
+对于 $n\in S\setminus G$，定义
+\[
+ y'=y+n-u\in4P,\qquad m'=m+n-u=y'+h.
+\]
+这里的包含关系来自公式~\eqref{eq:vertex}。由于 $h\cdot(u-n)>0$，对于充分小的 $\eta>0$，点 $y'+\eta(y-y')\in\cK$ 满足
+\begin{equation}\label{eq:distance}
+ \bigl\|m'-[y'+\eta(y-y')]\bigr\|^2
+ =\|h-\eta(u-n)\|^2<\|h\|^2.
+\end{equation}
+因此，与 $m$ 相比，$m'$ 更接近 $\cK$。根据 $m$ 的选取，
+\begin{equation}\label{eq:offface}
+ R\bigl(A(m+n-u)\bigr)=0\qquad(n\in S\setminus G).
+\end{equation}
+图~\ref{fig:nearest} 示意了距离的严格减小。
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.4,>=stealth,font=\small]
+ \filldraw[fill=blue!5,draw=blue!40!black]
+ (0,0)--(3.6,0)--(3.8,1.6)--(2.1,2)--(1,1.5)--cycle;
+ \node at (2.65,.4) {$\cK=4P$};
+ \draw[densely dashed,gray] (1.4,2)--(3.4,2);
+ \coordinate (y) at (2.1,2);
+ \coordinate (m) at (2.1,3);
+ \coordinate (yp) at (.9,.7);
+ \coordinate (mp) at (.9,1.7);
+ \coordinate (z) at (1.32,1.155);
+ \draw[->,thick] (y)--node[right] {$h$}(m);
+ \draw[->,thick] (yp)--node[left] {$h$}(mp);
+ \draw[gray] (yp)--(y);
+ \draw[->,thick,blue!60!black] (yp)--(z);
+ \draw[dashed,red!65!black] (mp)--(z);
+ \fill (y) circle (1.5pt) node[right] {$y$};
+ \fill (m) circle (1.5pt) node[above] {$m$};
+ \fill (yp) circle (1.5pt) node[below] {$y'$};
+ \fill (mp) circle (1.5pt) node[above left] {$m'$};
+ \fill (z) circle (1.5pt) node[right] {$z_\eta$};
+\end{tikzpicture}
+\caption{公式~\eqref{eq:distance} 的示意图。$y$ 和 $y'$ 均位于 $\cK$ 中，且 $m-y=m'-y'=h$。移到 $z_\eta=y'+\eta(y-y')$ 会减小到 $m'$ 的距离，因为 $h\cdot(y-y')>0$。红色虚线段的长度小于 $\|h\|$；论证在 $\R^4$ 中进行。}
+\label{fig:nearest}
+\end{figure}
+
+\smallskip\noindent
+\emph{面上的插值。}
+$G$ 的整数顶点张成一个维数至多为三的仿射空间。在 $\Q$ 上求解它们的仿射线性方程并消去分母，得到一个超平面
+\[
+ \mathcal H=\{v\in\C^4:r\cdot v=k\},
+ \qquad 0\ne r\in\Z^4,\quad k\in\Z,
+\]
+它包含 $G$。有理线性无关性给出 $r\cdot c\ne0$。
+因此，限制映射 $A|_{\mathcal H}$ 是到 $\C^3$ 的仿射双射：每条平行于 $\ker A$ 的仿射直线都与 $\mathcal H$ 恰好相交一次。
+
+选取满足 $r_{i_0}\ne0$ 的 $i_0$。其余三个坐标确定 $\mathcal H$ 中的一个点。
+对于 $i\ne i_0$，令 $\lambda_i(z)$ 为 $(A|_{\mathcal H})^{-1}(z)$ 的这些仿射坐标函数。
+于是对于 $n\in\mathcal H$，有 $\lambda_i(An)=n_i$。
+Lagrange 多项式
+\[
+ Q(z)=\prod_{i\ne i_0}\ \prod_{\substack{0\le a<N\\a\ne u_i}}
+             \frac{\lambda_i(z)-a}{u_i-a}
+\]
+的总次数至多为 $3(N-1)$，并满足
+\[
+ Q(An)=\begin{cases}1,&n=u,\\0,&n\in(S\cap G)\setminus\{u\}.
+ \end{cases}
+\]
+各分母均为非零整数；空乘积为 $1$。
+
+现在令 $B(z)=Q(z)R(z+A(m-u))$。平移保持 $R$ 对各变量的次数不变，而 $Q$ 的总次数上界控制了其对每个变量的次数。因此 $B\in\cP_t$。
+公式~\eqref{eq:offface} 消去了 $G$ 之外的各项，而 $Q$ 消去了余下各项中除 $u$ 处的项以外的所有项。
+代入公式~\eqref{eq:moments}，得到矛盾
+\[
+ 0=\sum_{n\in S}v_nQ(An)R\bigl(A(m+n-u)\bigr)
+   =v_uR(Am)\ne0.\qedhere
+\]
+\end{proof}
+
+\begin{corollary}\label{cor:rectangle}
+设 $A$ 满足引理~\ref{lem:interpolation} 的假设。
+对于整数 $1\le H\le N$，令
+\[
+ U=N^{4/3},\qquad T_1=32H^{2/3}U,
+ \qquad T_2=T_3=32H^{-1/3}U.
+\]
+满足 $\alpha\in\N^3$ 及 $\alpha_j\le T_j$ 的行
+$((An)_1^{\alpha_1}(An)_2^{\alpha_2}(An)_3^{\alpha_3})_{n\in E_N}$
+张成 $\C^{E_N}$。
+常数 $32$ 与 $A$ 和 $H$ 无关。
+\end{corollary}
+
+\begin{proof}
+令 $t_j=\lfloor T_j\rfloor$。由于 $H\le N$，每个 $T_j\ge32N$，且 $T_1T_2T_3=32^3N^4$。特别地，$t_j\ge3(N-1)$，并且
+\[
+ \prod_{j=1}^3\bigl(t_j-3(N-1)+1\bigr)
+ >\prod_{j=1}^3\bigl(T_j-3(N-1)\bigr)
+ \ge\frac{T_1T_2T_3}{8}
+ =4096N^4>(4N-3)^4.
+\]
+对 $\cP_t$ 的单项式基应用引理~\ref{lem:interpolation}。
+\end{proof}
+
+\begin{remark}
+这与重数估计的联系是直接的。在 $(\C^\times)^4$ 上，记
+$D_j=\sum_i A_{ji}x_i\partial/\partial x_i$。
+对于 $x^n=x_1^{n_1}\cdots x_4^{n_4}$，有
+$(D_1^{\alpha_1}D_2^{\alpha_2}D_3^{\alpha_3}x^n)(1,1,1,1)=(An)^\alpha$。
+因此，推论~\ref{cor:rectangle} 是一个矩形重数估计。这种插值观点在本领域中是标准的；参见 \cite[第~1~节]{Fischler}。下文直接使用这些求值行。
+\end{remark}

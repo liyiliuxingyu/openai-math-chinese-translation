@@ -1,0 +1,356 @@
+% Modified: Chinese translation and typesetting, 2026-11-14.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{论证概述}\label{sec:outline}
+
+本节概述定理~\ref{thm:main} 的证明，略去若干互素条件、局部因子以及光滑化的细节。精确陈述见第~\ref{sec:reduction}--\ref{sec:transfer-proof}~节。
+
+\subsection{第一步：约化为扭转 M\"obius 和的幂次节省估计}
+
+固定 $K$ 的一个有限阶 Hecke 特征标 $\nu$。令 $L_K(s, \nu)$ 为对应的 Hecke $L$ 函数。我们将 $\nu$ 在与其导子不互素的理想上按零延拓。我们将由 $\nu$ 扭转的 M\"obius 和的幂次节省估计推出定理~\ref{thm:main}。
+
+令 $\mu$ 表示 $K$ 上的理想 M\"obius 函数。所有原始理想和均遍历非零整理想。
+与第~\ref{sec:reduction}~节相同，这些和中的理想默认与 $2$、$3$ 以及 $\nu$ 的导子互素。对于范数尺度 $D>0$，考虑
+\[
+ A_1(D)=\sum_{\mathfrak n}
+   \mu(\mathfrak n)\nu(\mathfrak n)
+   W(\NK(\mathfrak n)/D),
+\]
+其中 $W\in C_c^\infty((0,\infty);\mathbb C)$ 是光滑截断函数。因此，$A_1(D)$ 是一个光滑化的 $\nu$ 扭转 M\"obius 和，其求和理想的范数与 $D$ 同阶，大约含有 $D$ 项。我们希望相对于这一大小获得幂次节省：存在固定的 $\delta>0$，使对每个 $\varepsilon>0$，都有
+\begin{equation}\label{eq:power-savings}
+A_1(D)\ll_{\nu,W,\varepsilon}D^{1-\delta+\varepsilon} \text{ 对每个 }W\in C_c^\infty((0,\infty);\mathbb C).
+\end{equation}
+从公式~\eqref{eq:power-savings} 推出无零点半平面，是 M\"obius 和与无零点区域之间经典联系的光滑化 Hecke 版本。在 zeta 函数的情形，黎曼猜想与估计 $\sum_{n\le x}\mu(n)\ll_\varepsilon x^{1/2+\varepsilon}$ 的等价性归功于 Littlewood \cite{Lit12}；另见 \cite[\S1]{MM09}。第~\ref{sec:reduction}~节给出此处所需的完整论证。
+
+\subsection{第二步：将该和嵌入一个族}
+
+为估计 $A_1(D)$，我们引入六次扭转，将它嵌入一个由 $u\in\OO_K$ 参数化的同类和的族。
+若 $\OO$ 中的元素模 $3$ 同余于 $1$，就称它为\emph{主元素}。环 $\OO=\mathbb Z[\omega]$ 是 Euclid 环，因此具有唯一分解性质，且每个理想都是主理想；对于与 $3$ 互素的理想，将任意生成元乘以唯一的一个单位后，就得到 $n\equiv1\pmod3$，因为六个单位代表了模 $3$ 的六个可逆剩余类。
+对于主元素 $n$，记 $\mu(n)=\mu((n))$、$\nu(n)=\nu((n))$；在因子和中，使用主生成元，使每个理想因子恰好计数一次。
+对于与 $6$ 互素的理想 $\mathfrak n$，取其唯一的主生成元 $n$，并记
+\[
+ \chi_{\mathfrak n}(u)=\chi_n(u)=(u/n)_6.
+\]
+这里 $(u/n)_6$ 是六次剩余符号，在 $(u,n)\neq 1$ 时按零延拓。\footnote{对于主素元 $p\nmid6$，当 $p\nmid u$ 时，$(u/p)_6$ 是模 $p$ 同余于 $u^{(\NK(p)-1)/6}$ 的唯一六次单位根；当 $p\mid u$ 时，置 $(u/p)_6=0$。
+关于分母作乘法延拓，即可对与 $6$ 互素的主元素 $n$ 定义 $\chi_n(u)=(u/n)_6$。
+对于单位理想，对每个 $u$ 都有 $\chi_1(u)=1$，其中也包括 $u=0$。
+}
+我们还以 $(u/n)_2$ 和 $(u/n)_3$ 表示二次与三次剩余符号，它们按相同约定定义，只需分别将 $6$ 换成 $2$ 和 $3$。当 $(n,6)=1$ 时，它们分别等于 $\chi_n(u)^3$ 和 $\chi_n(u)^2$。使这些符号有定义所需的限制，即使在概述中省略，也仍默认施加。
+所考虑的族为
+\begin{equation}\label{eq:intro-family}
+ A_u(D)=\sum_{\mathfrak n}
+   \mu(\mathfrak n)\nu(\mathfrak n)\chi_{\mathfrak n}(u)
+   W(\NK(\mathfrak n)/D).
+\end{equation}
+
+固定 $0<\vartheta\le1/10$。关键估计，即命题~\ref{thm:ms}，断言
+\begin{equation}\label{eq:intro-ms}
+ \sum_{0<\NK(u)\le H}|A_u(D)|^2
+       \ll_{\nu,W,\vartheta,\varepsilon}D^{1+\varepsilon}H,
+ \qquad H=D^{1+\vartheta}.
+\end{equation}
+在均方和中，我们把外层求和变量称为\emph{行}，把内层求和变量称为\emph{列}。在公式~\eqref{eq:intro-ms} 中，它们分别是 $u$ 与 $\mathfrak n$。
+若忽略 $D^\varepsilon$ 因子，公式~\eqref{eq:intro-ms} 可以理解为：族 $\{A_u(D)\}$ 关于 $u$ 平均而言表现出“平方根相消”（以 $L^2$ 意义而言）。
+
+均方估计~\eqref{eq:intro-ms} 能给出 $A_1(D)$ 所需的幂次节省，原因在于对许多素元 $p$，都有 $A_{p^6}(D)\approx A_1(D)$。对于满足 $Y/2<\NK(p)\le Y$ 的主素元 $p$，恒等式 $\chi_n(p^6)=\ind_{p\nmid n}$ 表明，两者只有 $O_W(D/Y)$ 项不同，从而给出
+\begin{equation}\label{eq:A_u-vs-A_1}
+ A_{p^6}(D)=A_1(D)+O_W(D/Y).
+\end{equation}
+根据 Landau 素理想定理 \cite{Lan03}（见 \cite[定理~5.33]{IK04}），这样的 $p$ 有 $\asymp Y/\log Y$ 个。取 $Y=H^{1/6}$，考虑这些项对公式~\eqref{eq:intro-ms} 的贡献，并使用公式~\eqref{eq:A_u-vs-A_1}，得到
+\begin{equation}\label{eq:intro-extraction}
+|A_1(D)|^2
+\ll D^{1+\varepsilon}H^{5/6}+D^2H^{-1/3}.
+\end{equation}
+代入 $H=D^{1+\vartheta}$，可知对于每个固定的 $0<\vartheta\le1/10$，都有 $A_1(D)\ll D^{11/12+5\vartheta/12+\varepsilon}$。针对每个指定的指数损失，将 $\vartheta$ 选得足够小，就得到 $A_1(D)\ll_{\nu,W,\varepsilon}D^{11/12+\varepsilon}$。
+因此，只需建立公式~\eqref{eq:intro-ms}。
+
+\subsection{第三步：Poisson 求和}
+
+下面转向均方估计~\eqref{eq:intro-ms} 的证明。引入行变量 $u$ 之后，我们便可以对这一变量应用 Poisson 求和。这会产生六次 Gauss 和，它们来自六次特征标的 Fourier 变换。再应用 Gauss--Jacobi 恒等式，这些六次 Gauss 和便吸收 $\mu$ 因子，并变为三次 Gauss 和。我们将所得三次 Gauss 和解释为 Kubota 三次 theta 函数的系数。下一步将使用这个 theta 函数的自守性。现在先更详细地说明这些 Gauss 和如何出现。
+
+定义加法特征标
+\[
+ e(z)=\exp(4\pi\mathrm i\,\operatorname{Im}z/\sqrt3)\quad(z\in\mathbb C).
+\]
+对于与 $6$ 互素的平方自由 Eisenstein 整数 $n\equiv1\pmod3$，以及整数 $j$，定义规范化 Gauss 和
+\begin{equation}\label{eq:intro-gauss-sum}
+ \gamma_j(n)=\frac{1}{\sqrt{\NK(n)}}
+       \sum_{x\bmod n}\chi_n(x)^j e(x/n).
+\end{equation}
+当 $j=-1$ 时，我们将 $\chi_n^{-1}$ 解释为共轭特征标 $\overline{\chi_n}$。
+
+考虑经典恒等式
+\[
+ \left(\frac{-1}{m}\right)=\left(\frac{1}{\sqrt{m}}\sum_{x\bmod m}\left(\frac{x}{m}\right)e^{2\pi ix/m}\right)^2,
+\]
+其中 $m$ 为奇的平方自由正整数，式中的符号为 Jacobi 符号。我们希望对 $\mu$ 获得类似的分解，以代替这里的 $\left(\frac{-1}{m}\right)$。沿用 Hasse \cite[第~443--445~页]{Has50} 和 Heath-Brown \cite[公式~(2)]{HB00} 的工作，我们在附录~\ref{app:gauss-identities} 中推导以下恒等式；它对不含固定排除素理想集合中素因子的平方自由主元素 $n$ 成立：
+\[
+ \mu(n)\gamma_{-1}(n)=\chi_n(-1)G(n)^{-1}\overline{\alpha(n)}\gamma_2(n),
+ \qquad \alpha(n)=\frac{n}{|n|},\quad G(n)=\overline{\chi_n(4)}\gamma_3(n).
+\]
+这里 $G(n)$ 是一个固定的射线类因子。因子 $\gamma_{-1}(n)$ 来自 Poisson 求和；正如前面所述，它与 $\mu(n)$ 结合，产生三次系数 $\overline{\alpha(n)}\gamma_2(n)$，相差的仅为射线类因子。更多细节见第~\ref{sec:initialization}~节。
+
+我们将应用 Poisson 求和后得到的和称为\emph{对偶和}。\footnote{关于这一术语，见 \cite[第~440~页]{PY20}、\cite[\S2.3]{KLMS20} 及 \cite[arXiv 摘要]{FLN10}。}
+重新整理这些对偶和，可将估计 $\sum_u |A_u(D)|^2$ 的问题约化为估计下面这个列和族（为清楚起见，省略了辅助扭转和互素条件）：
+\begin{equation}\label{eq:intro-gauss-family}
+ B_h(X)=\sum_{\substack{n\in\OO\\n\equiv1\ (3)\\n\ \text{平方自由}}}
+       \overline{\alpha(n)}\gamma_2(n)\xi(n)\chi_n(h)
+       U(\NK(n)/X).
+\end{equation}
+这里 $h$ 是新的行变量，即 $u$ 的 Fourier 对偶变量，而 $U$ 为光滑权，它将列变量 $n$ 的范数限制在与 $X$ 同阶的范围内。我们选取 $\xi$ 为 $\nu\eta$ 或 $\overline{\nu}\eta$，其中 $\eta$ 遍历具有固定模数的一个有限射线类特征标集合。\footnote{模理想 $\mathfrak m$ 的射线类群，是与 $\mathfrak m$ 互素的分式理想群，模去由模 $\mathfrak m$ 同余于 $1$ 的元素生成的主理想所构成的子群。射线类特征标是这个有限群的特征标。对于与 $\mathfrak m$ 互素的元素，它的射线类指其主理想所属的类。}
+每选定一个 $\xi$，就定义了一个和的族 $B_h(X)$。
+
+处理对角项并分离光滑权之后，大致得到
+\begin{equation}\label{eq:intro-poisson-comparison}
+ \sum_{0<\NK(u)\le H}|A_u(D)|^2
+ \precbd DH+\frac HD
+       \sum_{0<\NK(h)\ll\mathcal H}|B_h(D)|^2.
+\end{equation}
+这里 $\mathcal H\asymp D^2/H$ 是对偶范数尺度。这一示意性的比较略去了展开平方时出现的公因子。因此，所需估计为
+\begin{equation}\label{eq:intro-dual-ms}
+ \sum_{0<\NK(h)\ll\mathcal H}|B_h(D)|^2\precbd D^2.
+\end{equation}
+
+\subsection{第四步：与三次 Gauss 和及 Kubota 三次 theta 函数的\texorpdfstring{联系}{联系}}
+
+为估计公式~\eqref{eq:intro-dual-ms}，我们首先将三次 Gauss 系数识别为一个 theta 函数的 Fourier 系数。它的变换律适用于带有额外立方因子的和；这些因子将在第五步移除。
+
+令 $\theta(z,v)$ 为双曲三维空间（$z\in\mathbb C$、$v \in \R_{>0}$）上的 Kubota 三次 theta 函数，它由一个三次 metaplectic Eisenstein 级数的留数得到 \cite{Kub69,Pat77}。我们使用 \cite[\S5.1，公式~(5.6)--(5.8)]{DR} 中的规范化方式，下文公式~\eqref{eq:cubic-theta-definition} 将予以回顾。
+
+置 $\lambda=1+2\omega$。对于主元素 $n,b\in\OO=\mathbb Z[\omega]$，其中 $n$ 平方自由且 $(nb,6)=1$，以 $c_\theta(nb^3)$ 表示 $\overline\theta$ 关于 $z$ 的展开中由 $\lambda^{-3}nb^3$ 索引的 Fourier 系数。Patterson 的公式 \cite[定理~8.1]{Pat77}（亦记载于 \cite[公式~(5.7)]{DR}）给出
+\begin{equation}\label{eq:intro-theta-coefficients}
+ c_\theta(nb^3)
+     =3^{5/2}|b|\,\overline{\chi_n(\lambda)^2}\gamma_2(n).
+\end{equation}
+在公式~\eqref{eq:intro-theta-coefficients} 中取 $b=1$，并代入公式~\eqref{eq:intro-gauss-family}，得到
+\begin{equation}\label{eq:intro-theta-family}
+ B_h(X)=3^{-5/2}\sum_{\substack{n\in\OO\\n\equiv1\ (3)\\n\ \text{平方自由}}}
+ c_\theta(n)\overline{\alpha(n)}\chi_n(\lambda)^2
+ \xi(n)\chi_n(h)U(\NK(n)/X).
+\end{equation}
+因此，公式~\eqref{eq:intro-theta-family} 将 $B_h(X)$ 表为 $\overline\theta$ 的平方自由指标系数的一个光滑化扭转和。Heath-Brown 和 Patterson 曾利用这一联系研究 Kummer 和 \cite{HBP79}。
+
+为使用 theta 系数的求和公式，我们加入由 $nb^3$ 索引的项，将公式~\eqref{eq:intro-theta-family} 中的和嵌入一个补全后的和。这种立方补全的用法沿袭 Dunn 和 Radziwi\l\l\ \cite[引理~5.4~与命题~5.3]{DR}，其基础 theta 系数由 Patterson \cite[定理~8.1]{Pat77} 给出。对于固定的 $h$、$\xi$ 与 $U$，定义
+\begin{equation}\label{eq:intro-completed-theta-sum}
+T_h(X):=\frac{1}{3^{5/2}\sqrt X}
+ \sum_{\substack{n,b\in\OO\\n,b\equiv1\ (3)\\n\ \text{平方自由}}}
+ c_\theta(nb^3)\overline{\alpha(nb^3)}\chi_{nb^3}(\lambda)^2
+ \xi(nb^3)\chi_{nb^3}(h)U(\NK(nb^3)/X).
+\end{equation}
+其中 $b=1$ 的项恰好组成 $X^{-1/2}B_h(X)$；其他项补入 theta 展开中的立方指标。首要目标是控制 $T_h(X)$ 关于 $h$ 的均方。
+
+$\theta$ 的自守性给出一个求和公式：保持行 $h$ 固定，将补全后的列和 $T_h(X)$ 变换为带有新光滑权及特征标扭转的 theta 系数对偶和。
+尖点由 $K\cup\{\infty\}$ 中的边界点表示。\emph{尖点展开}是指作一个把无穷远送到该点的坐标变换后，关于水平变量的 Fourier 展开。我们将其中的 Fourier 系数称为\emph{尖点系数}。
+我们的出发点是 Dunn 和 Radziwi\l\l\ \cite[\S5]{DR} 的 theta 变换的一个变体（在附录~\ref{app:fixed-ray} 中建立），它推广了 Patterson \cite{Pat77} 和 Yoshimoto \cite{Yos87} 的工作。关键在于特征标扭转如何变化。为便于说明，假设 $h$ 为平方自由主元素，且 $(h,6)=1$。那么根据命题~\ref{lem:reflection}，变换后的表达式是下列形式的和的一个有限线性组合：
+\begin{equation}\label{eq:intro-dual-theta-sum}
+ \sum_{0\ne m\in\OO}
+ \frac{d_\theta(m)\alpha(m)}{\sqrt{\NK(m)}}\,
+ \chi_h(m)^3
+ V_*^\sharp\!\Bigl(\frac{\NK(m)X}{\NK(h)^2}\Bigr).
+\end{equation}
+对偶列指标为 $m$，而 $h$ 仍为行指标。
+这里 $d_\theta(m)$ 表示 $\overline\theta$ 的一个尖点展开中 Fourier 指标 $\lambda^{-4}m$ 处的系数，$V_*^\sharp$ 则是将公式~\eqref{eq:theta-weight} 中的变换应用于 $V_*(y)=y^{1/2}U(y)$ 所得的结果。
+我们略去了对这些尖点展开的有限求和、固定的周期扭转、有界前因子及固定尺度常数。根据引理~\ref{lem:reflection-uniformity}，在 $h$ 的每个固定射线类中，系数列和变换后的权都与 $h$ 无关。
+命题~\ref{lem:reflection} 给出精确公式，其中以 $d(\ell)$ 表示 $\ell=\lambda^{-4}m$ 处的尖点系数。
+
+由于 $V_*^\sharp$ 在无穷远快速衰减，公式~\eqref{eq:intro-dual-theta-sum} 中的有效范数范围为 $\NK(m)\ll\NK(h)^2/X$，取代了原来的范围 $\NK(nb^3)\asymp X$。这些对偶和来自 theta 变换，包含变换后尺度上的 theta 系数，此时扭转它们的是二次特征标 $\chi_h^3$。这个特征标的出现，是因为在每个素因子 $p\mid h$ 处，Fourier 因子与 theta 因子结合为
+\begin{equation}\label{eq:intro-quadratic-twist}
+ \chi_p^{-1}\chi_p^{-2}=\chi_p^{-3}=\chi_p^3.
+\end{equation}
+这里的关键是：由于 $\chi_p^3$ 是二次特征标，Goldmakher 和 Louvel 的二次大筛 \cite[定理~1.1~与推论~1.2]{GL}（它将 Heath-Brown 的二次大筛 \cite{HB95} 推广到了数域）能够控制公式~\eqref{eq:intro-dual-theta-sum} 中的和随 $h$ 变动时的均方。对于行、列范数范围为 $M,L$ 的平方自由二次族，二次大筛给出的因子为 $M+L$，至多相差 $(ML)^\varepsilon$ 因子。关键的是，这避免了 Blomer、Goldmakher 和 Louvel 的一般高阶大筛 \cite[定理~1.3]{BGL} 中的附加项 $(ML)^{2/3}$。
+
+随后，我们对立方变量应用 Cauchy--Schwarz 不等式，并对平方自由列变量应用二次大筛，估计 $T_h(X)$ 的均方。细节见命题~\ref{prop:R} 的证明；该命题给出，对于 $\mathcal H,X\ge1$，有
+\begin{equation}\label{eq:intro-completed-ms}
+ \sum_{0<\NK(h)\ll\mathcal H}|T_h(X)|^2
+ \ll_{\varepsilon,\xi,U}(\mathcal H X)^\varepsilon
+       \Bigl(\mathcal H+\frac{\mathcal H^2}{X}\Bigr).
+\end{equation}
+在 $X=D$ 且 $\mathcal H\le D$ 时，启发式比较 $B_h(D)\approx\sqrt D\,T_h(D)$ 因而会给出所需的 $D^2$ 界。剩下的任务是通过移除立方因子，严格建立相应的均方界。
+
+\subsection{第五步：移除立方因子}
+
+现在，我们由 $T_h(X)$ 的均方界过渡到 $X^{-1/2}B_h(X)$ 的均方界，两者都是对 $h$ 取平均。注意，不能直接舍去 $b\ne1$ 的项，因为不同 $b$ 的贡献之间可能发生相消。我们首先用 M\"obius 反演撤销立方因子的加入。Patterson \cite[定理~6.1]{Pat77} 与 Heath-Brown \cite[\S3]{HB00} 中也出现了相关的补全；Dunn 和 Radziwi\l\l\ \cite[命题~5.3~及公式~(8.2)]{DR} 则明确通过 M\"obius 反演移除了立方因子。
+
+固定 $h$ 与 $\xi$，并以 $P_h(X)=X^{-1/2}B_h(X)$ 表示 $T_h(X)$ 中 $b=1$ 的部分。将系数公式~\eqref{eq:intro-theta-coefficients} 代入公式~\eqref{eq:intro-completed-theta-sum}，得到
+\begin{equation}\label{eq:intro-cube-completion}
+ T_h(X)=\sum_{\substack{b\in\OO\\b\equiv1\ (3)}}\frac{w_h(b)}{\NK(b)}\,
+                  P_h\!\Bigl(\frac{X}{\NK(b)^3}\Bigr),
+\end{equation}
+其中
+\begin{equation}\label{eq:intro-cube-weight}
+ w_h(b)=\overline{\alpha(b)}^{\,3}\xi(b)^3\chi_b(h)^3.
+\end{equation}
+公式~\eqref{eq:intro-cube-weight} 中的每个因子都关于 $b$ 完全乘法。因此，即使 $b,c$ 有公素因子，也仍有 $w_h(bc)=w_h(b)w_h(c)$，且 $|w_h(b)|\le1$。M\"obius 反演（参见 \cite[\S1.3]{IK04}）给出
+\begin{equation}\label{eq:intro-cube-inversion}
+ P_h(X)=\sum_{\substack{d\in\OO\\d\equiv1\ (3)}}\frac{\mu(d)w_h(d)}{\NK(d)}\,
+                  T_h\!\Bigl(\frac{X}{\NK(d)^3}\Bigr).
+\end{equation}
+事实上，将公式~\eqref{eq:intro-cube-completion} 代入公式~\eqref{eq:intro-cube-inversion}，并按总立方指标 $b$ 分组，便得到因子 $w_h(b)\sum_{d\mid b}\mu(d)$；该因子在 $b=1$ 时为 $1$，其余情形为 $0$。
+
+现在的目标是估计 $P_h$，而不是补全后的和 $T_h$。对于这一简化的族以及第三步中出现的参数范围，所需的界为
+\begin{equation}\label{eq:intro-cube-target}
+ \sum_{0<\NK(h)\ll\mathcal H}|P_h(X)|^2
+       \ll_{\varepsilon,\xi,U}(\mathcal H X)^\varepsilon X.
+\end{equation}
+由于 $B_h(X)=\sqrt X\,P_h(X)$，这等价于对 $B_h(X)$ 的均方给出大小为 $X^2$ 的界，至多相差同样的小幂次因子。
+
+对于 $1\le H_c\le X^{1/3}$，令 $P_{h,\le H_c}(X)$ 表示公式~\eqref{eq:intro-cube-inversion} 中 $\NK(d)\le H_c$ 的部分。
+对每个固定的 $h$ 应用加权 Cauchy--Schwarz 不等式，再对 $h$ 求和，并使用公式~\eqref{eq:intro-completed-ms}，得到
+\[
+ \begin{aligned}
+ &\sum_{0<\NK(h)\ll\mathcal H}|P_{h,\le H_c}(X)|^2\\
+ &\quad\le\Bigl(\sum_{\NK(e)\le H_c}\frac1{\NK(e)}\Bigr)
+       \Bigl(\sum_{\NK(d)\le H_c}\frac1{\NK(d)}
+       \sum_{0<\NK(h)\ll\mathcal H}
+       |T_h\!\bigl(X/\NK(d)^3\bigr)|^2\Bigr)\\
+ &\quad\precbd\sum_{\NK(d)\le H_c}\frac1{\NK(d)}
+       \Bigl(\mathcal H+\frac{\mathcal H^2\NK(d)^3}{X}\Bigr)
+       \precbd\mathcal H+\frac{\mathcal H^2H_c^3}{X}.
+ \end{aligned}
+\]
+因此
+\begin{equation}\label{eq:intro-short-cube-ms}
+ \sum_{0<\NK(h)\ll\mathcal H}|P_{h,\le H_c}(X)|^2
+ \ll_{\varepsilon,\xi,U}(\mathcal H X)^\varepsilon
+       \Bigl(\mathcal H+\frac{\mathcal H^2H_c^3}{X}\Bigr).
+\end{equation}
+当 $\mathcal H\le X$ 时，只要 $\mathcal H^2H_c^3/X\le X$，估计~\eqref{eq:intro-short-cube-ms} 就达到目标~\eqref{eq:intro-cube-target}。因此，我们仅在下列截断位置之前直接应用补全后的均方界：
+\begin{equation}\label{eq:intro-cube-cutoff}
+ H_c=\min\!\biggl\{X^{1/3},
+                \Bigl(\frac{X}{\mathcal H}\Bigr)^{2/3}\biggr\}.
+\end{equation}
+对于第三步中的基本尺度，有
+\[
+ X\asymp D,\qquad \mathcal H\asymp D^{1-\vartheta},
+ \qquad H_c\asymp D^{2\vartheta/3}.
+\]
+反演后的和可能一直延伸到 $\NK(d)\asymp D^{1/3}$，所以我们仍须控制较大的因子。
+
+以 $\tau_{\mathrm{div}}(b)$ 表示 $(b)$ 的非零整理想因子的个数。
+令 $P_{h,>H_c}(X)$ 表示公式~\eqref{eq:intro-cube-inversion} 中 $\NK(d)>H_c$ 的项，并置 $L_b=X/\NK(b)^3$。
+将公式~\eqref{eq:intro-cube-completion} 代入由公式~\eqref{eq:intro-cube-inversion} 得到的 $P_{h,>H_c}(X)$ 的截断反演公式，并按 $b=dc$ 分组，得到
+\[
+ \begin{aligned}
+ P_{h,>H_c}(X)
+ &=\sum_{\NK(d)>H_c}\sum_c
+   \frac{\mu(d)w_h(d)w_h(c)}{\NK(d)\NK(c)}
+   P_h\!\Bigl(\frac{X}{\NK(dc)^3}\Bigr)\\
+ &=\sum_{\NK(b)>H_c}
+   \frac{\beta_0(b)\chi_b(h)^3}{\NK(b)}P_h(L_b),
+ \end{aligned}
+\]
+其中所有指标都是主元素，且
+\[
+ \beta_0(b)=\overline{\alpha(b)}^{\,3}\xi(b)^3
+       \sum_{\substack{d\mid b\\\NK(d)>H_c}}\mu(d),
+ \qquad |\beta_0(b)|\le\tau_{\mathrm{div}}(b).
+\]
+$U$ 的支撑将范围限制为 $\NK(b)\ll_U X^{1/3}$。
+对每个 $h$ 应用加权 Cauchy--Schwarz 不等式，再求和，得到
+\begin{equation}\label{eq:intro-long-cube-ms}
+ \begin{aligned}
+ \sum_{0<\NK(h)\ll\mathcal H}|P_{h,>H_c}(X)|^2
+ &\le\Bigl(\sum_b\frac{\tau_{\mathrm{div}}(b)}{\NK(b)}\Bigr)
+ \sum_b\frac{\tau_{\mathrm{div}}(b)}{\NK(b)}
+ \sum_{0<\NK(h)\ll\mathcal H}|P_h(L_b)|^2\\
+ &\precbd\sup_b\sum_{0<\NK(h)\ll\mathcal H}|P_h(L_b)|^2.
+ \end{aligned}
+\end{equation}
+置 $a_\xi(n)=\overline{\alpha(n)}\gamma_2(n)\xi(n)$，并记
+\[
+ E(\mathcal H,X)
+ :=\frac1X\sum_{0<\NK(h)\ll\mathcal H}
+ \Bigl|\sum_n^*a_\xi(n)\chi_n(h)U(\NK(n)/X)\Bigr|^2.
+\]
+星号表示将指标限制为平方自由主元素。
+由公式~\eqref{eq:intro-gauss-family} 以及 $P_h$ 的定义，有
+\[
+ E(\mathcal H,X)
+ =\frac1X\sum_{0<\NK(h)\ll\mathcal H}|B_h(X)|^2
+ =\sum_{0<\NK(h)\ll\mathcal H}|P_h(X)|^2.
+\]
+对于第三步中的尺度，我们的目标是证明
+\begin{equation}\label{eq:intro-energy-target}
+ E(\mathcal H,X)\precbd X.
+\end{equation}
+在 $X=D$ 时，这恰好就是对 $B_h(D)$ 的均方所需的界~\eqref{eq:intro-dual-ms}。将其代入 Poisson 比较式~\eqref{eq:intro-poisson-comparison}，便得到所需的原始均方估计~\eqref{eq:intro-ms}。
+采用截断~\eqref{eq:intro-cube-cutoff}，把 $P_{h,\le H_c}$（即 $\NK(d)\le H_c$ 的项）的估计~\eqref{eq:intro-short-cube-ms} 与 $P_{h,>H_c}$（即 $\NK(d)>H_c$ 的项）的估计~\eqref{eq:intro-long-cube-ms} 结合，得到
+\[
+ E(\mathcal H,X)\precbd X + \sup_{b:\,1\le L_b\le X/H_c^3}E(\mathcal H,L_b).
+\]
+因此，只需在 $1<L_b\le X/H_c^3$ 时证明 $E(\mathcal H,L_b)\precbd X$。这里行范围 $\mathcal H$ 保持固定，虽然列尺度已经减小到 $L_b$，所需的界仍然是大小为 $X$ 的界。
+
+现在展开平方，并像前面一样对 $h$ 应用 Poisson 求和；这里用 $E(\mathcal H,L_b)$ 来表述论证。
+Gauss 和系数变为 M\"obius 系数，而新的行变量 $y$ 的范数至多约为 $L_b^2/\mathcal H$。分离权之后，示意性地得到
+\[
+ \begin{aligned}
+ E(\mathcal H,L_b)
+ &\precbd X+\frac{\mathcal H}{L_b^2}
+ \sum_{0<\NK(y)\ll L_b^2/\mathcal H}|M(y)|^2,\\
+ M(y)&=\sum_{\NK(n)\asymp L_b}^*
+ \mu(n)\xi_1(n)\overline{\chi_n(y)}U_1(\NK(n)/L_b).
+ \end{aligned}
+\]
+这里 $\xi_1$ 是另一个固定射线类特征标，$U_1$ 是分离变量所产生的光滑紧支撑权。利用 $\mathcal H\le X$，对角项和零频贡献都包含在 $X$ 项中。
+
+由于 $L_b=X/\NK(b)^3\le X$，可以将关于 $y$ 的非负和的范围扩大到
+\[
+ \NK(y)\ll Y,\qquad
+ Y=\frac{XL_b}{\mathcal H}\ge\frac{L_b^2}{\mathcal H}.
+\]
+扩大范围的目的是让第二次应用 Poisson 求和后得到更短的行范围：
+\[
+ \mathcal H'=\frac{L_b^2}{Y}=\frac{\mathcal HL_b}{X}.
+\]
+系数重新变为三次 Gauss 和系数，并且
+\[
+ \sum_{0<\NK(y)\ll Y}|M(y)|^2
+ \precbd YL_b+Y E'(\mathcal H',L_b).
+\]
+这里 $E'$ 与 $E$ 具有相同形式，但光滑权和固定特征标可能不同；$YL_b$ 计入零频贡献。因此，
+\[
+ E(\mathcal H,L_b)
+ \precbd X+\frac X{L_b} E'\!\Bigl(\frac{\mathcal HL_b}{X},L_b\Bigr),
+ \qquad
+ \frac{E(\mathcal H,L_b)}X
+ \precbd 1+\frac{E'(\mathcal HL_b/X,L_b)}{L_b}.
+\]
+于是，只需证明
+\[
+ E'\!\Bigl(\frac{\mathcal HL_b}{X},L_b\Bigr)\precbd L_b.
+\]
+这正是在较小参数下的原类型估计：
+\[
+ (\mathcal H',X')
+ =\Bigl(\frac{\mathcal H}{\NK(b)^3},
+         \frac{X}{\NK(b)^3}\Bigr),
+ \qquad
+ \frac{\mathcal H'}{X'}=\frac{\mathcal H}{X}.
+\]
+两个尺度同时减小，而它们的比值保持不变。前一不等式中的因子 $X/L_b$，恰好将新的目标界 $L_b$ 转化为所需的界 $X$。
+这两次 Poisson 求和给出\emph{转移估计}：用同一类型的新均方来控制剩余的均方。关于扩大求和范围的相关用法，可参看沿袭 Heath-Brown \cite[引理~9]{HB95} 方法的 Goldmakher--Louvel \cite[引理~4.4~及定理~4.1~的证明]{GL}。
+
+将第五步前半部分的估计~\eqref{eq:intro-short-cube-ms} 与~\eqref{eq:intro-long-cube-ms} 同上述转移估计结合，得到递推界
+\[
+ \frac{E(\mathcal H,X)}{X}
+ \precbd 1+\sup_{\substack{\NK(b)>H_c\\L_b>1}}\frac{E'(\mathcal H',X')}{X'},
+ \qquad X'=L_b,\quad \mathcal H'=\frac{\mathcal H L_b}{X}.
+\]
+对于此上确界中的每个 $b$，截断~\eqref{eq:intro-cube-cutoff} 给出 $\mathcal H'<\mathcal H(\mathcal H/X)^2\ll D^{-2\vartheta}\mathcal H$。
+由于 $\mathcal H'/X'=\mathcal H/X$，每一步都具有相同的收缩。经过 $O_\vartheta(1)$ 步后，所得每个均方或者余项为空，或者行参数至多为 $1$；在后一情形，计数便能给出减小后的尺度上所需的界。
+沿着这些步骤反向应用递推不等式，就证明了原始 $E(\mathcal H,X)$ 的目标界~\eqref{eq:intro-energy-target}，从而完成证明概述。
+
+为了说明主要思路，上述概述略去了辅助扭转和公因子。要将辅助扭转也纳入论证，我们使用如下族：
+\[
+ \mathcal E(\mathcal H,X,F)
+ =\frac1{XF}\sum_{\NK(f)\asymp F}^*
+   \sum_{0<\NK(k)\ll\mathcal H}
+ \Bigl|\sum_n^*a_\xi(n)\chi_n(k)\chi_n(f)^4
+                      U(\NK(n)/X)\Bigr|^2
+\]
+并在命题~\ref{prop:canonical} 的参数范围内证明 $\mathcal E(\mathcal H,X,F)\precbd XF$。与上述概述相比，完整论证还必须处理公因子及其产生的二进尺度范围。
+精确的族定义见公式~\eqref{eq:energy}，转移估计则在命题~\ref{prop:transfer} 中陈述。
+将它与第五步中反演后求和的两个部分的界结合，就能在每一步缩小行范围。
+第~\ref{sec:descent}~节通过有限次迭代证明所需的界，所用方法沿袭 Heath-Brown 的容许指数方法 \cite[引理~8~及~\S8]{HB95}、\cite[引理~9]{HB00}；另见 \cite[定理~4.1]{GL} 及 \cite[\S3.2]{BGL}。
+
+

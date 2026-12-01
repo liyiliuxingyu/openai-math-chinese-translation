@@ -1,0 +1,191 @@
+% Modified: Chinese translation and typesetting, 2026-11-15.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{禁用路径与算术增益}\label{sec:paths}
+
+现在证明\Cref{prop:graph-estimate} 中陈述的图估计。其主要依据，是删除一个稀疏的周期性顶点集之后对闭游走的一个上界。本节定义这个集合，并建立用于舍弃例外游走的算术估计。参数与核均采用\Cref{sec:graph-setup} 中的定义。在图估计的证明中，固定 $h,\tau,C_0,T$，令 $B$ 趋于无穷。
+
+删除承载短禁用路径的顶点，是 \cite[第~4 节]{HR21} 中整除图方法的一部分；\cite[第~7 节和第~13.1 节]{Pilatte26} 将这一方法发展到复合标签的情形。我们使用带有一个额外素数坐标的本原规格，并对当前的图证明相应的密度界与算术界。
+
+置
+\begin{equation}\label{eq:trace-parameters}
+ \ell=2\lfloor B\rfloor,\qquad
+ L=\lfloor B^{1-\rho}\rfloor,\qquad
+ t_0=\lceil B^{4\eps}\rceil.
+\end{equation}
+一条\emph{闭线路}是由符号和标签组成的列表 $\boldsymbol d=((\varepsilon_i,d_i))_{i=1}^{\ell}$，其中 $\varepsilon_i\in\{-1,1\}$、$d_i\in\mathcal D$，且偏移量
+\[
+ b_0=0,\qquad b_j=\sum_{i=1}^j\varepsilon_i h d_i
+ \quad(1\le j\le\ell)
+\]
+满足 $b_\ell=0$。允许偏移量重复。定义其归一化乘积为
+\begin{equation}\label{eq:trace-kernel}
+ K_{\boldsymbol d}(n)
+   =\prod_{i=1}^{\ell}
+     \frac{g_{d_i}(n+b_{i-1},n+b_i)}{W(n+b_{i-1})}.
+\end{equation}
+对每个 $B$，下文全部剩余类期望都在\Cref{sec:graph-setup} 的有限乘积概率空间上取值。
+
+\subsection{被删除的顶点}
+
+\begin{definition}[路径规格]\label{def:primitive-specification}
+一个规格由以下数据构成：具有互不相同的整数偏移量 $z_0=0,z_1,\ldots,z_m$ 的路径，其中 $1\le m\le L$ 且
+\[
+ z_i-z_{i-1}=\varepsilon_i h e_i,
+ \qquad e_i\in\mathcal D,\quad \varepsilon_i\in\{-1,1\},
+\]
+一个不整除任何 $e_i$ 的额外素数 $p\in\mathcal S$，以及一个满足 $p\mid z_m-z_{i_0-1}$ 的指标 $i_0\in\{1,\ldots,m\}$。若下列整除条件成立，就称该规格\emph{在 $x$ 处符合条件}：
+\[
+ p\mid x,\qquad e_i\mid x+z_{i-1}\quad(1\le i\le m).
+\]
+其素数支撑 $\Pi$ 是 $\{p\}$ 与全部边标签的素因子的并集。其\emph{柱集}是满足这些判定条件的起始整数 $x$ 的集合。该柱集或者为空，或者在 $\Pi$ 中每个素数处固定一个剩余类；在后一种情形下，其测度为 $\prod_{q\in\Pi}q^{-1}$。
+
+将一个连续子路径作为规格进行检验时，先平移其偏移量，使起点为零。若它始于 $z_a$，就在 $x+z_a$ 处检验是否符合条件。对于反向子路径，在其新的初始顶点处采用同样的约定。额外素数可以是 $\Pi$ 中任何未出现在该子路径边标签中的元素。当 $x$ 在一个非空的原柱集中变动时，所有这些检验的结果均保持不变，因为它们只用到该柱集已固定的素数坐标。
+
+若一个规格的柱集非空，并且无论采用哪个方向，都不能将任何更短的非空连续子路径配上来自 $\Pi$ 的额外素数，构成一个对该柱集中 $x$ 在其自身初始顶点处符合条件的规格，就称该规格是\emph{本原的}。置
+\[
+ Y=\{x\in\Z:\text{没有本原规格在 }x\text{ 处符合条件}\}.
+\]
+\end{definition}
+
+集合 $Y$ 以 $\prod_{p\in\mathcal S}p$ 为周期。将一条路径平移至起点 $x$ 后，若 $q\mid x+z_i$，就称素数 $q$ 在其第 $i$ 个顶点处\emph{活跃}。
+
+\begin{lemma}[下降到本原路径]\label{lem:primitive-descent}
+若一个规格符合条件，则存在一个只使用其素数支撑的本原规格，沿某一方向的一段连续子路径，在原路径的某个顶点处符合条件。
+\end{lemma}
+
+\begin{proof}
+完整的边整除条件在反向后仍成立：$e\mid x$ 和 $x'=x\pm he$ 蕴含 $e\mid x'$。对于候选子路径，全部剩余类检验在原柱集上恒定，因为它们只涉及该柱集已固定的素数坐标。若当前规格不是本原的，就取一个采用允许方向、符合条件的更短连续子路径。其支撑包含于先前的支撑中。正的长度严格递减，所以这一过程必定终止。
+\end{proof}
+
+我们将证明下面的估计。密度断言紧接着证明；闭线路的界将在\Cref{sec:trace-count} 中完成。
+
+\begin{theorem}[高阶迹]\label{thm:high-trace}
+对于\Cref{sec:graph-setup} 中的除子族、截断函数和核，\Cref{def:primitive-specification} 中的周期集 $Y$ 在 $B\to\infty$ 时满足
+\begin{align}
+ \Pbb(n\notin Y)&\le P_0^{-1+o(1)},\label{eq:deleted-density}\\
+ \sum_{\boldsymbol d}
+ \left|\E K_{\boldsymbol d}(n)
+       \prod_{j=0}^{\ell}\1_Y(n+b_j)\right|
+   &\le B^{-(1+c_*)\ell}.\label{eq:high-trace}
+\end{align}
+求和遍历所有长度为 $\ell$ 的闭线路。固定 $h,\tau,C_0,T$ 时，这些渐近界关于所有容许的除子族和截断函数一致成立。
+\end{theorem}
+
+\begin{lemma}[被删除集合的密度]\label{lem:bad-density}
+集合 $Y$ 满足式~\eqref{eq:deleted-density}。
+\end{lemma}
+
+\begin{proof}
+只需计数全部符合条件的规格。固定边标签、符号和后缀后，其位移 $D=z_m-z_{i_0-1}$ 非零，因为路径顶点互不相同；并且 $|D|\le Lh\tau H$。保持这些数值边标签固定，先对额外素数求和。由于 $p>P_0$，
+\[
+ \sum_{\substack{p\in\mathcal S\,,\ p\mid D}}
+       \frac1p
+ \le \frac{\log(|D|+2)}{P_0\log 2}
+ \ll \frac{\log(Lh\tau H+2)}{P_0}.
+\]
+余下互不相同的边素数所对应的支撑权为其倒数之积。边素数槽位至多有 $LJ$ 个。选择长度、符号、后缀、因子个数，以及将这些槽位划分为相等类的一个分划，代价为 $\exp(O(LJ\log B))$。事实上，至多 $LJ$ 个槽位的分划至多有 $(LJ)^{LJ}$ 种描述。对每个余下的类的素数取值求和，代价至多为 $v_C+v_Z$，或者用 $1+v_C+v_Z$ 作为一致上界。此时，在这些非负和中可以去掉所有分箱限制和互异性限制。所得上界为
+\[
+ \Pbb(n\notin Y)
+ \le P_0^{-1}
+    \exp\bigl(O(LJ\log B)+O(LJ\log\log B)+O(\log B)\bigr).
+\]
+由于 $LJ\log B=O(B^{1-\rho}\log^2B)=o(\log P_0)$，断言得证。
+\end{proof}
+
+这一删除还给出了关于本原路径标签的有用约束。下一个引理找出了一些系数，即使一个素数整除多个边标签，这些系数仍然可逆。
+
+\begin{lemma}[素数出现区间与末尾常标签块]
+\label{lem:primitive-properties}
+设 $B$ 充分大，一个本原规格的边标签为 $e_1,\ldots,e_m$，额外素数为 $p$，指定的后缀止于 $m$。则下列陈述成立。
+\begin{enumerate}
+\item 对每个边素数 $q$，满足 $q\mid e_i$ 的指标 $i$ 构成一个连续指标区间。
+\item 设 $b$ 是末尾极大常标签块 $e_b=\cdots=e_m$ 的第一个指标。则 $b>1$，这个块上的符号相同，并存在满足 $r\nmid e_{b-1}$ 的 $r\mid e_b$。每个这样的 $r$ 都只出现在这个常标签尾部中。在指定的后缀位移中，将它视为素数变量所得的系数模 $p$ 非零。这个关于系数的断言对任何只出现在该尾部中的边素数均成立。
+\item 若 $q$ 在 $b$ 之前出现，且 $r$ 如上一项所述，则 $q$ 在 $z_{b-1}-z_0$ 中的系数模 $r$ 非零。
+\end{enumerate}
+这里的系数通过固定所有其他互异素数的取值而得到；无平方因子性保证每个位移关于正在变化的素数均为线性的。
+\end{lemma}
+
+\begin{proof}
+假设 $q$ 的相邻两个出现块之间被不含 $q$ 的边隔开。由于相邻且符合条件的含 $q$ 边的两端都可被该素数整除，中间路径始于和终于对 $q$ 活跃的顶点。它是一条更短的、不含 $q$ 的简单路径，其总位移非零且可被 $q$ 整除。取额外素数为 $q$、后缀为整个子路径，就与本原性矛盾。这证明了第一项。
+
+在常标签块内，相邻符号若发生改变就会重复一个顶点，因此所有符号都相同。若 $b=1$，指定后缀的位移为某个 $1\le k\le L$ 对应的 $\pm khe_m$。素数 $p$ 既不整除 $e_m$ 也不整除 $h$，且 $p>L$，所以这是不可能的。因此 $b>1$。不同的无平方因子标签 $e_b,e_{b-1}$ 位于同一个端点比小于 $2$ 的分箱中。若 $e_b$ 的每个素因子都整除 $e_{b-1}$，两者之商就会是一个至少为 $2$ 的整数，产生矛盾。选择一个未出现在 $e_{b-1}$ 中的 $r\mid e_b$。由第一项，它在整个前缀中都不出现。它在后缀中的系数为
+\[
+ \pm kh\frac{e_b}{r},\qquad 1\le k\le L.
+\]
+因为 $p>h,L$ 且 $p$ 不整除任何边标签，该系数模 $p$ 非零。同样的推理适用于每个只出现在尾部中的\mbox{素数}。
+
+最后，将 $q$ 的出现区间与前缀 $1,\ldots,b-1$ 相交。所得非空区间记为 $i,\ldots,j$；特别地，若 $q$ 也在尾部中出现，则 $j=b-1$。这些前缀项之和为 $S=z_j-z_{i-1}\ne0$。若 $r\mid S$，则将从 $z_{b-1}$ 到 $z_{i-1}$ 的路径反向。其边不含 $r$，起点是对 $r$ 活跃的顶点，而从 $z_j$ 到 $z_{i-1}$ 的后缀具有可被 $r$ 整除的位移。完整的整除条件在反向后仍成立。这个更短且符合条件的规格与本原性矛盾。由于 $q\ne r$ 且 $S$ 是 $q$ 与所述系数的乘积，该系数模 $r$ 可逆。
+\end{proof}
+
+\subsection{绝对值计数与三角约束}
+
+接着记录一个有意取得粗糙的计数估计。它仅用于额外算术增益使整个类别可忽略的情形。\Cref{sec:trace-count} 中的主要贡献将需要一种代价更低的枚举。
+
+对于线路上的一个出现 $(i,p)$，其中 $p\mid d_i$，若 $p\mid n+b_{i-1}$，就称它\emph{点亮}；否则称为\emph{未点亮}。到达顶点处的条件与此相同。可以将一个规格附着在线路顶点 $n+b_j$ 处；是否符合条件便针对这个起点来判断。一个\emph{槽位模式}记录所有边标签的因子个数、符号、所属素数带、素数槽位的相等类，以及附着规格的长度、附着位置、额外素数槽位和后缀指标。不同的类代表不同的素数变量。模式还可以规定线路上各次出现的状态，以及一棵由记录下来的线路步组成、顶点为已访问顶点的树。
+
+\begin{lemma}[倒数权下的绝对值计数]\label{lem:crude-count}
+考虑一条长度为 $\ell$ 的线路，以及附着于它的至多 $2t_0$ 个符合条件的规格，每个规格的长度至多为 $L$。记录线路上每次出现的点亮或未点亮状态，以细化其槽位模式。包括符号、附着位置、出现状态和已记录的顶点识别关系在内，槽位模式共有 $\exp(O(B\log^2B))$ 种。对于每个指定的模式及其数值素数取值，以 $\mathfrak A$ 表示其附着的规格，并令 $E$ 为任何施加已记录出现状态的剩余类事件，允许附加其他限制。则
+\begin{equation}\label{eq:absolute-pattern-majorant}
+ \E\left[|K_{\boldsymbol d}(n)|\1_E(n)
+     \prod_{\sigma\in\mathfrak A}
+       \1_{\{\sigma\text{ 在其指定顶点处符合条件}\}}\right]
+ \le A^{\ell J}\prod_{p\text{ 被使用}}\frac1p.
+\end{equation}
+若已记录的状态中，在那些于线路上至少出现两次的中心素数之中，有至少 $t_0$ 次未点亮的出现，则这个上界还具有额外因子 $P_0^{-t_0/2}$。对所有模式和数值赋值求和后，这一类的总贡献为 $O(\exp(-B^{1+\eps/2}))$。
+\end{lemma}
+
+\begin{proof}
+由于 $4\eps<\rho$，槽位总数至多为
+\[
+ \ell J+2t_0(LJ+1)=O(B\log B),
+\]
+而 $R$ 个槽位的分划至多有 $R^R$ 种描述。对于每个槽位或每个已记录的顶点，其余所有指标的选择数均至多为 $B$ 的某个固定次幂，从而得到所述的熵上界。记录每一步到达至多 $\ell+1$ 个顶点中的哪个顶点，就在同一个上界内涵盖了可能的顶点识别关系，以及任意选定的由记录步骤组成的树。
+
+去掉取值位于 $[0,1]$ 中的截断函数及 $W^{-1}$。核心出现所带来的 $A$ 的幂次至多为 $A^{\ell J}$。素数 $p$ 的一次点亮出现，或者任何使用 $p$ 的附着规格符合条件，都会固定其剩余类，并提供至多 $1/p$ 的因子。若这两者都不存在，则 $p$ 只在线路上未点亮的出现中出现。未点亮的核心出现使贡献为零；每个未点亮的中心出现提供 $\theta/p$，因此仍至少可取得一个 $1/p$ 因子。在取得这些按素数逐一给出的非负上界之后，可以舍去其余条件。素数剩余类坐标的独立性证明了式~\eqref{eq:absolute-pattern-majorant}。
+
+若一个重复的中心素数有一次点亮出现，那么其每次未点亮出现都会在剩余类概率之外提供一个额外倒数。若它在线路上的全部 $m\ge2$ 次出现都未点亮，则它们提供 $p^{-m}$，相对于所列上界至少节省了 $p^{-(m-1)}$；这里 $m-1\ge m/2$。附加的符合条件要求只会改善这个估计。因此，至少 $t_0$ 次属于重复素数的未点亮出现会带来 $P_0^{-t_0/2}$ 的增益。
+
+每个不受限制的素数变量的倒数和至多为 $1+v_C+v_Z=O(1+\log B)$。因此，在计入额外增益之前，包括 $A^{\ell J}$ 在内的总量为 $\exp(O(B\log^2B))$。增益因子的对数至多为 $-\frac12 B^{1+3\eps}$，这就对充分大的 $B$ 证明了最后的断言。
+\end{proof}
+
+下一个引理给出与“存在许多未点亮出现”并列的另一种算术处理途径。其排序假设至关重要：不检查相互依赖关系，就不能独立地对所有选定素数的取值求和。
+
+\begin{lemma}[三角算术增益]\label{lem:triangular-saving}
+在\Cref{lem:crude-count} 的非负计数中，假设每个正在考虑的配置都提供至少 $B^{2\eps}$ 个互不相同的素数变量 $q_1,\ldots,q_k$，以及具有下述性质的检验。第 $j$ 个检验只使用 $q_j$、更早的变量 $q_1,\ldots,q_{j-1}$ 和未选定的变量，并且具有以下两种形式之一：
+\begin{enumerate}
+\item $q_j\mid D_j$，其中 $D_j\ne0$ 不依赖于 $q_j$，且 $\log(|D_j|+2)=O(B\log B)$；或
+\item $a_jq_j+c_j\equiv0\pmod{r_j}$，其中 $a_j,c_j,r_j$ 均不依赖于 $q_j$，$r_j$ 是一个更早的或未选定的素数变量，且 $a_j\not\equiv0\pmod{r_j}$。
+\end{enumerate}
+假设检验及其顺序的选择具有 $\exp(O(B\log^2B))$ 种描述。那么，即使允许\Cref{lem:crude-count} 中的附着规格，其总绝对贡献仍为
+\begin{equation}\label{eq:negligible-constraints}
+ O\bigl(\exp(-B^{1+\eps/2})\bigr).
+\end{equation}
+特别地，若每个检验使用沿连续线路子路径、附着路径或一棵已记录的线路步树中的路径的有界个数个位移，以及一个共同指定、大小为 $O(\ell H)$ 的整数偏移量，则上述描述数上界适用。
+\end{lemma}
+
+\begin{proof}
+固定未选定的变量。对于第一类检验，
+\[
+ \sum_{\substack{q\in\mathcal S\,,\ q\mid D_j}}\frac1q
+ \le \frac{\log(|D_j|+2)}{P_0\log 2}
+ \ll \frac{B\log B}{P_0}.
+\]
+对于第二类，可逆性只留下模 $r_j$ 的一个剩余类。与沿该等差数列的 $1/x$ 积分比较，即使把求和范围从素数扩大到整数，仍得到
+\[
+ \sum_{\substack{P_0<n\le e^B\\ n\equiv a_0\pmod{r_j}}}\frac1n
+ \le \frac1{P_0}+\frac{B-\log P_0}{r_j}
+ \le \frac{1+B}{P_0}.
+\]
+这个界包括零剩余类。
+
+按 $q_k,q_{k-1},\ldots,q_1$ 的顺序对选定变量求和。当对 $q_j$ 求和时，剩余的每个更早检验都与它无关，而它自己的检验具有上述某个一致上界。在这一消元过程中始终保留 $D_j\ne0$ 和 $a_j\not\equiv0\pmod{r_j}$ 这两个条件。若在固定的更早数据下任一条件不成立，则容许的内层和为零。数值互异性也可以保留；对于等差数列上的界，并不需要去掉它。因此，反向归纳给出因子
+\[
+ \left(\frac{O(B\log B)}{P_0}\right)^k.
+\]
+其他素数求和及全部描述的代价为 $\exp(O(B\log^2B))$。由于 $k\log P_0\ge B^{1+\eps}$，它们的乘积满足式~\eqref{eq:negligible-constraints}。
+
+我们验证最后的描述约定。槽位有 $O(B\log B)$ 个，已记录的位置或顶点的数目至多呈多项式增长。每个检验中有界个数的路径由其端点和类型，加上素数变量及顺序的选择来指定；选择至多与槽位数一样多的检验，代价为 $\exp(O(B\log^2B))$。共同的整数偏移量有 $O(\ell H+1)=\exp(O(B))$ 个可能取值。固定它之后，可以去掉原先将它等同于树偏移量之差的方程，因为我们正在取上界。在任意槽位赋值下，每个边乘积至多为 $e^{BJ}$。因此，每个所述的、由有界个数路径位移组成的和，即使在放宽原有除子分箱限制之后，仍具有 $O(B\log B)$ 的对数大小。非零和可逆性检验始终不予放宽。
+\end{proof}
+
+这些估计处理了任何具有充分多独立算术限制的类别。接下来，我们利用首次到访形成的树找出这些限制，并描述余下的情形。

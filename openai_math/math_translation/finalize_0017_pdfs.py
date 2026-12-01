@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Validate manuscript 017 and create linked standalone/cumulative PDFs."""
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+import hashlib, importlib.util, json, re, shutil
+import fitz
+
+ROOT=Path(__file__).resolve().parent
+QA=ROOT/'qa/0017';SRC=QA/'source_parts';DST=ROOT/'translated/0017';OUT=ROOT.parent/'output'
+def read(p):return json.loads(p.read_text())
+def write(p,d):p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n')
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+spec=importlib.util.spec_from_file_location('checker',ROOT/'scripts/check_translation.py')
+checker=importlib.util.module_from_spec(spec);spec.loader.exec_module(checker)
+def maths(s):return Counter(re.sub(r'\s+','',checker.body(m)) for m in checker.MATH.finditer(s))
+
+profile=read(QA/'source_structure_profile.json');mapping=read(QA/'source_mapping.json')
+assert sha(ROOT/'scripts/check_translation.py')==profile['checker_sha256']
+assert mapping['sequence']==17 and mapping['source_commit']=='4eaee87548250b2682affda7d05d947c05554bae'
+assert len(mapping['source_files'])==11
+for row in mapping['source_files']:
+    rel=row['path'][len(mapping['source_dir'])+1:];data=(ROOT/'original/0017'/rel).read_bytes()
+    assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()==row['sha']
+    if rel.startswith('build/'):assert data==(SRC/rel[len('build/'):]).read_bytes()
+results={str(p.relative_to(SRC)):checker.compare(p,DST/p.relative_to(SRC)) for p in sorted(SRC.rglob('*.tex'))}
+assert len(results)==8 and sum(r['source_math_fragments'] for r in results.values())==1190
+assert profile['sections']==7 and profile['subsections']==11 and profile['proofs']==24
+assert all(r['anchors_equal'] and r['environment_counts_equal'] for r in results.values())
+formula=read(QA/'all_math_text_translations.json')
+assert formula['result']=='pass' and formula['all_mathematical_bodies_equal_after_only_documented_text_translations_and_whitespace_normalization']
+for rel in results:
+    source=(SRC/rel).read_text();target=(DST/rel).read_text()
+    for row in formula['entries']:
+        if row['file']==rel:
+            assert source.count(row['source_math'])==target.count(row['translated_math'])==row['count']
+            source=source.replace(row['source_math'],row['translated_math'])
+    assert maths(source)==maths(target),rel
+write(QA/'full_structure_check.json',{'result':'pass','source_tex_files':8,'math_fragments':1190,'all_anchors_and_environments_equal':True,'all_math_equal_after_only_exact_language_mappings':True,'checker_sha256':sha(ROOT/'scripts/check_translation.py'),'files':results})
+for p in [*DST.rglob('*.tex'),*DST.rglob('*.bib')]:
+    header='\n'.join(p.read_text().splitlines()[:3]);assert 'Apache' in header and '2026-11-16' in header,p
+assert len(list(DST.rglob('*.tex')))==9 and len(list(DST.rglob('*.bib')))==1
+assert (DST/'LICENSE').read_bytes()==(ROOT/'source_catalog/LICENSE').read_bytes()
+
+reference=read(QA/'reference_translation_audit.json')
+assert reference['reference_entries']==20 and reference['bilingual_booktitles']==5
+assert reference['source_sha256']==sha(SRC/'references.bib') and reference['translated_sha256']==sha(DST/'references.bib')
+fieldcheck=read(QA/'bibliography_field_check.json');assert fieldcheck['result']=='pass'
+srcbib=(SRC/'references.bib').read_text();dstbib=(DST/'references.bib').read_text()
+extras=Counter()
+for row in reference['field_changes']:extras+=maths(row['translated'])-maths(row['original'])
+assert maths(dstbib)==maths(srcbib)+extras
+assert re.findall(r'https?://[^\s{}]+',srcbib)==re.findall(r'https?://[^\s{}]+',dstbib)
+entrykeys=lambda text:re.findall(r'(?m)^@\w+\{([^,]+),',text)
+assert entrykeys(srcbib)==entrykeys(dstbib) and len(entrykeys(srcbib))==20
+write(QA/'bibliography_math_check.json',{'result':'pass','entries':20,'all_original_keys_and_urls_preserved':True,'original_math_fragments_removed':0,'math_fragments_duplicated_in_bilingual_titles':sum(extras.values()),'expected_duplicates':dict(extras)})
+
+figure_pattern=r'\\begin\{tikzcd\}.*?\\end\{tikzcd\}'
+srcfigure=re.findall(figure_pattern,(SRC/'curve-recovery.tex').read_text(),re.S)
+dstfigure=re.findall(figure_pattern,(DST/'curve-recovery.tex').read_text(),re.S)
+assert len(srcfigure)==len(dstfigure)==2 and srcfigure==dstfigure
+write(QA/'native_figure_check.json',{'result':'pass','native_editable_figure_count':1,'native_editable_diagram_count':2,'geometry_and_math_labels_exactly_preserved':True,'visible_natural_language_labels':0,'caption_independently_reviewed_in':'semantic_review_a.json','file':'curve-recovery.tex','source_code':srcfigure,'translation_code':dstfigure})
+pre=(DST/'paper.tex').read_text();normal=(SRC/'paper.tex').read_text()
+names={'Theorem':'定理','Proposition':'命题','Lemma':'引理','Corollary':'推论','Definition':'定义','Remark':'注'}
+for english,chinese in names.items():normal=normal.replace('{'+english+'}','{'+chinese+'}')
+theorems=lambda text:re.findall(r'\\newtheorem\{[^\n]+',text)
+assert theorems(normal)==theorems(pre) and r'\renewcommand{\proofname}{证明}' in pre
+write(QA/'theorem_display_names_check.json',{'result':'pass','all_six_display_names_translated':True,'proof_name_translated':True,'shared_counters_and_numbering_preserved':True,'paper_sha256':sha(DST/'paper.tex')})
+
+semantic=read(QA/'semantic_review_index.json');assert semantic['result']=='pass' and semantic['all_translated_content_independently_reviewed']
+assert len(semantic['files'])==10
+for row in semantic['files']:assert sha(DST/row['file'])==row['translation_sha256']
+for row in semantic['reports']:assert sha(QA/row['file'])==row['sha256']
+assert read(QA/'final_english_review.json')['result']=='pass'
+completion=read(QA/'translation_completion.json')
+assert completion['all_sections_full_translation'] and completion['all_proofs_included'] and completion['source_proof_environments']==24
+inputs=read(QA/'compilation_input_snapshot.json');assert len(inputs['files'])==10
+for row in inputs['files']:assert sha(DST/row['file'])==row['sha256'],('Changed since compilation',row['file'])
+assert all((DST/row['file']).stat().st_mtime<=(DST/'build_pass_5.txt').stat().st_mtime for row in inputs['files'])
+log=(DST/'paper.log').read_text()
+bad=[line for line in log.splitlines() if re.search(r'^!|Overfull|Missing character|LaTeX Warning:|Package .* Warning:',line)]
+assert not bad,bad
+for n in [1,3,4,5]:assert 'Output written on paper.pdf' in (DST/f'build_pass_{n}.txt').read_text()
+assert 'error message' not in (DST/'paper.blg').read_text()
+aux=(DST/'paper.aux').read_text()
+labels=dict(re.findall(r'\\newlabel\{([^}]+)\}\{\{([^{}]*)\}',aux))
+sourcelabels=set(label for p in SRC.rglob('*.tex') for label in re.findall(r'\\label\{([^}]+)\}',p.read_text()))
+assert {name for name in labels if not name.endswith('@cref')}==sourcelabels and len(sourcelabels)==47
+assert r'\endcsname' not in aux
+label_types=Counter()
+for key in sourcelabels:
+    value=labels[key+'@cref'];match=re.fullmatch(r'\[([^]]*)\]\[[^]]*\]\[[^]]*\](.*)',value)
+    assert match and match[2]==labels[key],key
+    label_types[match[1]]+=1
+order=read(QA/'bibliography_order_check.json');assert order['original_citation_order_preserved'] and order['cited_entries']==20
+def braced_argument(text,start):
+    assert text[start]=='{'
+    depth=1;index=start+1
+    while index<len(text):
+        if text[index]=='\\':index+=2;continue
+        if text[index]=='{':depth+=1
+        elif text[index]=='}':
+            depth-=1
+            if depth==0:return text[start+1:index],index+1
+        index+=1
+    raise AssertionError('Unbalanced bibliography label')
+bibcites=[]
+for match in re.finditer(r'(?m)^\\bibcite(?=\{)',aux):
+    key,end=braced_argument(aux,match.end())
+    label,end=braced_argument(aux,end)
+    assert not aux[end:aux.find('\n',end)].strip()
+    bibcites.append((key,label))
+bbl_labels=lambda text:re.findall(r'\\bibitem\[([^\]]+)\]\{([^}]+)\}',text)
+original_pairs=bbl_labels((QA/'bibliography_order_original/original.bbl').read_text())
+translated_pairs=bbl_labels((DST/'paper.bbl').read_text())
+assert original_pairs==translated_pairs and len(original_pairs)==20
+assert bibcites==[(key,label) for label,key in original_pairs]
+assert [key for _,key in original_pairs]==order['keys']
+write(QA/'cross_reference_label_check.json',{'result':'pass','source_labels':47,'all_source_labels_present':True,'all_cleveref_labels_correctly_expanded':True,'label_types':dict(label_types),'all_bibliography_alpha_labels_match_original_order':True,'bibliography_alpha_labels':bibcites,'undefined_reference_warnings':[],'aux_sha256':sha(DST/'paper.aux')})
+rendered=read(QA/'rendered_bibliography_math_audit.json')
+assert rendered['result']=='pass' and rendered['all_rendered_entries_covered'] and rendered['rendered_entries_audited']==20
+assert rendered['pdf_sha256']==sha(DST/'paper.pdf') and rendered['bbl_sha256']==sha(DST/'paper.bbl')
+
+standalone=OUT/'017_Bogomolov-Pop重构定理_中文全译.pdf';shutil.copyfile(DST/'paper.pdf',standalone)
+manifest=read(ROOT/'publication_manifest.json');prior=[p for p in manifest['papers'] if p['sequence']<=16]
+assert [p['sequence'] for p in prior]==list(range(1,17)) and sum(p['pages'] for p in prior)==1067
+assert all(sha(Path(p['path']))==p['sha256'] for p in prior)
+assert sha(Path(manifest['combined']['path']))==manifest['combined']['sha256']=='daf8283c39c6d0657a147332d4e98fc80d840e98cf295204f11e77b0eef72d43'
+sources=[Path(p['path']) for p in prior]+[standalone]
+titles=[p['title_zh'] for p in prior]+['Bogomolov–Pop 重构定理']
+merged=fitz.open();toc=[];offset=0;inside=outside=0
+for index,(path,title) in enumerate(zip(sources,titles),1):
+    with fitz.open(path) as doc:
+        merged.insert_pdf(doc,links=False);toc.append([1,f'第 {index:03d} 篇　{title}',offset+1]);toc.extend([[level+1,text,page+offset] for level,text,page in doc.get_toc()])
+        for local,page in enumerate(doc):
+            assert '\ufffd' not in page.get_text();assert abs(page.rect.width-595.276)<1 and abs(page.rect.height-841.89)<1
+            for link in page.get_links():
+                if link['kind']==fitz.LINK_URI:
+                    new={'kind':fitz.LINK_URI,'from':link['from'],'uri':link['uri']};outside+=1
+                elif link['kind'] in (fitz.LINK_GOTO,fitz.LINK_NAMED) and link.get('page',-1)>=0:
+                    dest=link['page'];assert 0<=dest<len(doc);point=link['to']
+                    if link['kind']==fitz.LINK_NAMED:point=point*doc[dest].transformation_matrix
+                    assert -1<=point.x<=doc[dest].rect.width+1 and -1<=point.y<=doc[dest].rect.height+1
+                    new={'kind':fitz.LINK_GOTO,'from':link['from'],'page':dest+offset,'to':point};inside+=1
+                else:raise AssertionError(link)
+                merged[offset+local].insert_link(new)
+        offset+=len(doc)
+merged.set_toc(toc);merged.set_metadata({'title':'OpenAI math 中文全译：第001至017篇','author':'OpenAI','subject':'固定源版本全文中文翻译；不构成独立证明验证','creator':'XeLaTeX / PyMuPDF'})
+combined=OUT/'OpenAI_math_中文全译_第001至017篇_合订本.pdf'
+assert combined != Path(manifest['combined']['path'])
+merged.save(combined,garbage=4,deflate=True);merged.close()
+with fitz.open(combined) as doc:
+    assert len(doc)==offset;counts=Counter(link['kind'] for page in doc for link in page.get_links())
+    assert counts[fitz.LINK_GOTO]==inside and counts[fitz.LINK_URI]==outside
+    index=0
+    for path in sources:
+        with fitz.open(path) as source:
+            for page in source:assert doc[index].get_text()==page.get_text();index+=1
+    for page in doc:
+        for link in page.get_links():
+            if link['kind']==fitz.LINK_GOTO:
+                n=link['page'];assert 0<=n<len(doc);assert -1<=link['to'].x<=doc[n].rect.width+1 and -1<=link['to'].y<=doc[n].rect.height+1
+    combined_record={'path':str(combined),'filename':combined.name,'pages':len(doc),'bookmarks':len(doc.get_toc()),'internal_links':inside,'external_links':outside,'sha256':sha(combined)}
+with fitz.open(standalone) as doc:
+    counts=Counter(link['kind'] for page in doc for link in page.get_links())
+    single_record={'sequence':17,'title_zh':titles[-1],'filename':standalone.name,'path':str(standalone),'pages':len(doc),'sha256':sha(standalone),'internal_links':counts[fitz.LINK_NAMED]+counts[fitz.LINK_GOTO],'external_links':counts[fitz.LINK_URI],'bookmarks':len(doc.get_toc())}
+validation={'sequence':17,'checked_utc':datetime.now(timezone.utc).isoformat(),'source_commit':mapping['source_commit'],'source_original_pdf_pages':26,'main_sections':7,'subsections':11,'source_tex_files':8,'translated_tex_files':9,'translated_bib_files':1,'proof_environments':24,'body_math_fragments':1190,'source_labels':47,'all_anchors_and_environment_counts_equal':True,'all_body_mathematics_equal_after_documented_text_translation':True,'documented_natural_language_formula_changes':{'formulas':formula['formula_count'],'condition_words':formula['condition_count']},'references':{'database_entries':20,'cited_entries':20,'titles':20,'booktitles':5,'appendix_titles':1,'original_titles_retained':True,'chinese_titles_added':True,'original_math_fragments_removed':0,'math_fragments_duplicated_in_bilingual_titles':sum(extras.values())},'editable_figures':1,'editable_diagrams':2,'compiled_passes':{'xelatex':4,'bibtex':1},'errors_undefined_references_missing_glyphs_overfull_warnings':bad,'format':'ctexart default fonts; A4; 20 mm margins; 11 pt','combined_page_text_exactly_matches_source_pdfs':True,'combined_link_targets_valid':True,'standalone':single_record,'combined':combined_record,'visual_review':'pending complete-page reports','scope_note':'Translation, transcription and layout checks do not independently establish original mathematical claims.'}
+write(QA/'final_validation.json',validation);write(QA/'prepared_publication_records.json',{'paper':single_record,'combined':combined_record})
+print(json.dumps({'paper':single_record,'combined':combined_record,'checks':'passed'},ensure_ascii=False,indent=2))

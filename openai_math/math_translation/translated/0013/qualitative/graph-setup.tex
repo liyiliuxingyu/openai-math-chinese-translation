@@ -1,0 +1,86 @@
+% Modified: Chinese translation and typesetting, 2026-11-15.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{加权整除图}\label{sec:graph-setup}
+
+我们以一个有限尺度的图估计开始定性论证，它将排除相关的偏倚。其检验函数是任意有界序列；陈述和证明均不涉及积性。算术应用将在\Cref{sec:analytic-transfer}中给出。
+
+固定整数 $h\ge1$。在整个图构造中使用
+\begin{equation}\label{eq:graph-constants}
+ \eps=10^{-4},\quad \eta=\eps/100,\quad \rho=1/20,\quad
+ \kappa=400/\eta,\quad A=\exp(2\kappa),\quad c_*=\eps/100.
+\end{equation}
+尺度 $B$ 将取为充分大。定义两个有限素数集为
+\begin{equation}\label{eq:prime-bands}
+ \begin{split}
+ \mathcal C&=\{p:B^{1-\eta}<\log p\le B\},\\
+ \mathcal Z&=\{p:B^{1-\eps}<\log p\le B^{1-\eta}\},\qquad
+ \mathcal S=\mathcal C\cup\mathcal Z,\quad P_0=\exp(B^{1-\eps}).
+ \end{split}
+\end{equation}
+我们称 $\mathcal C$ 为核心素数带，称 $\mathcal Z$ 为中心素数带。对于 $a\in\{C,Z\}$，令 $\mathcal P_C=\mathcal C$ 和 $\mathcal P_Z=\mathcal Z$，并置
+\[
+ v_a=\sum_{p\in\mathcal P_a}\frac1p,\qquad
+ A_C=A,\quad A_Z=1,\quad \beta_a=(1+A_a)^{-1},\qquad
+ \theta=\beta_Z^2=\tfrac14.
+\]
+Mertens 的素数调和估计给出
+\[
+ v_C=(\eta+o(1))\log B,\qquad
+ v_Z=(\eps-\eta+o(1))\log B.
+\]
+
+还固定 $\tau\in(1,2)$、$C_0\ge1$ 和 $T>0$。容许除数族 $\mathcal D$ 是由 $\mathcal S$ 中素数的无平方因子乘积构成的任意集合，且满足
+\begin{equation}\label{eq:divisor-family}
+ \begin{gathered}
+ d>1,\qquad H<d\le\tau H,\qquad 1\le H\le\exp(C_0B),\\
+ \omega(d)\le J:=\lceil C_0\log B\rceil.
+ \end{gathered}
+\end{equation}
+这里 $\omega$ 计数不同的素因子。对任意整数 $x$，定义 $\omega_a(x)=\#\{p\in\mathcal P_a:p\mid x\}$，并记 $d_C=\prod_{p\mid d,\ p\in\mathcal C}p$。
+对每个 $d\in\mathcal D$，令 $w_d:\Z\to[0,1]$ 为所有剩余类 $x\bmod p$（$p\in\mathcal C$）的任意函数，其支撑受以下\mbox{条件限制}：
+\begin{equation}\label{eq:core-cutoff}
+ w_d(x)=0\quad\hbox{除非}\quad
+ k_d(x):=\#\{p\in\mathcal C:p\mid x,\ p\nmid d\}
+       \ge v_C-T\sqrt{v_C}.
+\end{equation}
+该截断函数不必按素数分解。
+
+对于 $y=x\pm hd$，定义实边权
+\begin{equation}\label{eq:graph-kernel}
+ g_d(x,y)=w_d(x)w_d(y)A^{\omega_C(d)}\1_{d_C\mid x}
+       \prod_{\substack{p\mid d\\p\in\mathcal Z}}
+             \left(\1_{p\mid x}-\frac\theta p\right).
+\end{equation}
+对每个 $p\mid d$，$x$ 和 $y$ 的模 $p$ 剩余类相同。因此 $g_d(x,y)=g_d(y,x)$。未经中心化的核心因子强制 $d_C\mid x$，而中心因子可取任一符号。
+
+顶点权及其均值为
+\begin{equation}\label{eq:graph-weights}
+ W(x)=\prod_{a\in\{C,Z\}}\beta_a^{-\omega_a(x)},\qquad
+ L_0=\prod_{a\in\{C,Z\}}\prod_{p\in\mathcal P_a}(1+A_a/p).
+\end{equation}
+令 $Q_B=\prod_{p\in\mathcal S}p$。我们使用均匀概率空间 $\Z/Q_B\Z$，并通过中国剩余定理将其等同于均匀空间 $\Z/p\Z$ 的乘积。其期望记为 $\E$；$\E_U$ 仅对以 $U\subseteq\mathcal S$ 为指标的坐标取平均。
+对于均匀剩余类 $n$，有
+\begin{equation}\label{eq:weight-moments}
+ \E W(n)=L_0,\qquad
+ \E W(n)^2
+ =\prod_a\prod_{p\in\mathcal P_a}
+        \left(1+\frac{\beta_a^{-2}-1}{p}\right)
+ \le \exp\bigl((A^2+2A)v_C+3v_Z\bigr)=B^{O_A(1)}.
+\end{equation}
+两个恒等式都由素数坐标的独立性得到。最后一个界中的指数虽大，却是固定的。
+
+\begin{proposition}[整除图估计]\label{prop:graph-estimate}
+固定 $h\ge1$、$1<\tau<2$、$C_0\ge1$ 和 $T>0$，并采用式\eqref{eq:graph-constants}--\eqref{eq:graph-weights}。对每个充分大的 $B$、每个容许族 $\mathcal D$、所有允许的截断函数 $w_d$、所有系数 $|a_d|\le1$ 以及所有函数 $F,G:\N\to\mathbb D$，有
+\begin{equation}\label{eq:graph-estimate}
+ \limsup_{X\to\infty}\frac1X
+ \left|\sum_{1\le x\le X}\sum_{d\in\mathcal D}
+ a_dF(x)G(x+hd)g_d(x,x+hd)\right|
+ \ll L_0 B^{-1-c_*/2}.
+\end{equation}
+隐含常数和 $B$ 的阈值可依赖于 $h,\tau,C_0,T$ 以及式\eqref{eq:graph-constants}中的固定常数，但不依赖于 $H,\mathcal D,w_d,a_d,F,G$。当 $X$ 趋于无穷时，所有图参数均固定。
+\end{proposition}
+
+证明见\Cref{sec:paths,sec:thinning,sec:cylinder-sieve,sec:trace-count,sec:localization}。两个素数带在证明中具有不同作用。核心权与截断函数利用短除数区间以及式\eqref{eq:core-cutoff}中 $k_d(x)$ 的下界给出增益。中心因子在闭游走乘积中提供进一步的相消；其中每条边的权都除以其出发顶点处的 $W$。关系 $\theta=\beta_Z^2$ 使中心化常数与该归一化相匹配；在定义相关游走构型后，\Cref{sec:trace-count}将说明其确切用途。
+
+比较尺度为 $L_0/B$。下一节中，$O(B)$ 个短乘法区间之一将包含足够的除数权重，把任何持续存在的相关偏倚转化为具有普通整除指示函数且大小达到这一尺度的和。在控制中心化的解析代价之后，式\eqref{eq:graph-estimate}中的额外因子 $B^{-c_*/2}$ 将与该偏倚矛盾。

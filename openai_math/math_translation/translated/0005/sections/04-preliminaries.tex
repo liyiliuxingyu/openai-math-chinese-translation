@@ -1,0 +1,624 @@
+% Modified: Chinese translation and typesetting, 2026-11-14.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{算术与解析预备知识}\label{sec:arithmetic}
+
+两部分使用相同的算术约定与解析估计。本节固定剩余符号，即使其幂成为主特征标，也仍保留它们的零值，并证明变换特征标和时所用的 Gauss 恒等式及互反恒等式。随后，建立光滑范数型函数的演算，以及在一个已知无零点的圆盘上对 Hecke $L$ 函数的一致界。这些是平衡论证的共同预备知识。
+
+\subsection{算术记号与系数类}
+
+设 $F=\mathbb Q(\sqrt{-3})$，令 $\omega=e^{2\pi i/3}$，并置
+\[
+ \mathcal O=\mathbb Z[\omega],\qquad
+ \lambda=\sqrt{-3}=\omega-\omega^2=1+2\omega.
+\]
+对于元素 $a$，记 $q_a=|a|^2=N_{F/\mathbb Q}(a)$；当 $a\ne0$ 时，记 $\alpha(a)=a/|a|$。同样的记号 $q_{\mathfrak a}$ 表示非零理想的范数。环 $\mathcal O$ 关于此范数是 Euclid 环：$\mathbb C$ 中任一点到三角格 $\mathcal O$ 的距离至多为 $1/\sqrt3<1$，由此得到 Euclid 除法。特别地，每个理想都是主理想。六个单位为 $\{\pm1,\pm\omega,\pm\omega^2\}$，它们的像恰为 $\mathcal O/3\mathcal O$ 的六个单位。因此，每个与 $3$ 互素的理想都有唯一一个满足同余式 $1\pmod3$ 的生成元；称这样的生成元为\emph{主生成元}（primary generator）。主生成元的乘积仍是主生成元。
+
+在下文的特征标多项式估计中，行是特征标多项式的外部指标，而列是其内部求和所用的理想指标或理想指标组。标签是用来区分函数族各部分的辅助指标。一个标签被取平均还是在局部固定，都是针对当前的和而言；将其固定，并不使它成为固定算术数据的一部分。
+
+对于每次应用中的算术数据，从一开始就固定一个素理想的有限集合 $S$，它包含 $6$ 上方的素理想，以及该数据中每个有限阶特征标呈示的定义模、和用来给出这些呈示的固定有限射线类群的定义模的素支撑。对于一个特征标呈示，其定义模的支撑恰由该特征标被延拓为零的那些素理想组成，其中包括非本原呈示中的任何冗余素理想。一个固定特征标包括其完整的零延拓呈示，以及给出该呈示的有限射线类群；这一切都独立于 $Z$、当前各行及被取平均的标签而固定。固定数据可以依赖于预先固定的目标。特别地，每个这样的特征标在 $S$ 之外的每个素理想处，绝对值均为一。我们也记 $\mathcal S=S$。称 $S$ 之外的素理想为良素理想；若一个理想的所有素因子都在 $S$ 之外，则称之为良理想。除非另行指定支撑，否则理想求和均排除 $S$，并使用主生成元。用 ``sf'' 表示平方自由，用 $\mu$ 表示理想 M\"obius 函数。相比之下，元素行可以含有任意素数幂和单位因子。
+
+对于 $z\in F$，定义
+\[
+ e(z)=\exp\bigl(2\pi i\operatorname{Tr}_{F/\mathbb Q}(z/\lambda)\bigr).
+\]
+它在 $\mathbb C$ 上的延拓为 $e(z)=\exp(4\pi i\operatorname{Im}z/\sqrt3)$。测度 $d\mu(z)=(2/\sqrt3)\,dx\,dy$ 使 $\mathcal O$ 关于配对 $(z,y)\mapsto e(zy)$ 自对偶。事实上，写 $y=u+v\omega$，其中 $u,v$ 为实数，则条件 $e(y)=e(\omega y)=1$ 表明 $v,u-v\in\mathbb Z$，从而 $y\in\mathcal O$；并且 $\mathcal O$ 关于 $d\mu$ 的余体积为一。在圆盘内计数格点，再除以六个单位的数目，得到不加限制的理想计数
+\[
+ \#\{\mathfrak a:q_{\mathfrak a}\le H\}
+ =\frac{\pi H}{3\sqrt3}+O(\sqrt H+1)\qquad(H\ge0).
+\]
+例如，用 $O(\sqrt H+1)$ 个固定的基本平行四边形覆盖圆盘边界，即可得到该误差项。
+
+若 $p\notin S$ 为素理想，则其剩余域的阶满足 $P=q_p\equiv1\pmod6$：六个单位根在该域中仍互不相同。定义六次剩余符号 $\chi_p(a)=(a/p)_6$ 为满足下式的唯一六次单位根：
+\[
+ \chi_p(a)\equiv a^{(P-1)/6}\pmod p\quad(p\nmid a),
+ \qquad \chi_p(a)=0\quad(p\mid a).
+\]
+对于 $S$ 之外的主元素 $c=\prod p^{v_p(c)}$，定义 $\chi_c(a)=\prod_{p\mid c}\chi_p(a)^{v_p(c)}$，并对每个 $a$ 置 $\chi_1(a)=1$。对于每个整数 $j$，包括 $j=0$ 及负的 $j$，记号 $\chi_c(a)^j$ 在 $(a,c)=1$ 时表示通常的幂，否则表示零。因此，指数能被六整除时得到的是函数 $1_{(a,c)=1}$，而不是常值函数一。平方 $\chi_c^2$ 是三次剩余符号。对于平方自由的 $c$，令
+\[
+ \gamma_j(c)=q_c^{-1/2}\sum_{v\bmod c}\chi_c(v)^j e(v/c),
+ \qquad \gamma_j(1)=1.
+\]
+
+\begin{lemma}[固定分子给出射线特征标]
+\label{lem:fixed-numerator-ray}
+固定 $0\ne a\in\mathcal O$。在素理想 $\mathfrak p\nmid6a$ 处，令 $(a/\mathfrak p)_6$ 为满足同余式 $a^{(q_{\mathfrak p}-1)/6}\pmod{\mathfrak p}$ 的唯一六次单位根；在 $S$ 之外的素理想处，它就是 $\chi_p(a)$。扩张 $F(a^{1/6})/F$ 是有限阿贝尔扩张，并且在整除 $6a$ 的素理想之外非分歧，而且
+\[
+ \frac{\operatorname{Frob}_{\mathfrak p}(a^{1/6})}{a^{1/6}}
+       =(a/\mathfrak p)_6,
+\]
+其中 $\operatorname{Frob}_{\mathfrak p}$ 是算术 Frobenius。因此，将该符号乘性延拓到与 $6a$ 互素的理想后，得到一个有限阶射线特征标，其导子支撑在整除 $6a$ 的素理想上。这里并不对这些素理想处的导子指数作出任何上界断言。这一认同只在与 $6a$ 互素的理想上成立；当良理想 $A$ 与 $a$ 有共同素因子时，它并不抹去 $\chi_A(a)$ 按约定应有的零值。
+
+特别地，为每个 $\mathfrak p\in S$ 选择一个生成元 $\pi_{\mathfrak p}$。在 $S$ 之外、以主生成元表示的理想上，特征标
+\[
+ A\longmapsto\chi_A\left(u\prod_{\mathfrak p\in S}
+                       \pi_{\mathfrak p}^{v_{\mathfrak p}}\right),
+ \qquad u\in\mathcal O^\times,\quad v_{\mathfrak p}\ge0,
+\]
+属于一个有限射线特征标族，具有共同的、支撑在 $S$ 上的模；该族由 $u$ 及剩余类 $v_{\mathfrak p}\pmod6$ 确定。
+\end{lemma}
+
+\begin{proof}
+设 $\xi^6=a$。由于 $F$ 包含全部六次单位根，$X^6-a$ 的所有根均位于 $F(\xi)$ 中，并且 $\sigma\mapsto\sigma(\xi)/\xi$ 将其 Galois 群嵌入 $\mu_6$。因此该扩张是阿贝尔的。$6a$ 之外的素理想非分歧；例如，这可由 $X^6-a$ 的判别式得到，因为该判别式支撑在 $6a$ 上。在这样的素理想处，算术 Frobenius 在剩余域上的特征是 $x\mapsto x^{q_{\mathfrak p}}$。因此，其作用于 $\xi$ 后所得元素与原元素之商，约化为 $a^{(q_{\mathfrak p}-1)/6}$。在 $6$ 之外，约化在 $\mu_6$ 上为单射，由此证明所列恒等式。Artin 映射的乘性给出关于理想的断言。Artin 互反律使这个映射通过一个射线类群分解，其模支撑在整除 $6a$ 的素理想上；这正是\cite[第 VIII 章，(5.3) 及 (5.5)]{MilneCFT}中关于幂剩余和射线类群的断言。
+
+对于最后一个断言，$S$ 之外的理想 $A$ 与每个 $\pi_{\mathfrak p}$ 及每个单位都互素。因此，它的符号在那里没有零值，而且每个 $\chi_A(\pi_{\mathfrak p})\in\mu_6$ 的幂只依赖于 $v_{\mathfrak p}\pmod6$。这样约化后，所列分子至多有 $6^{|S|+1}$ 种可能。对每一种应用第一个断言，并取其射线模的公倍数。它们的素支撑全部包含于 $S$，因为 $S$ 包含 $6$ 上方的素理想。
+\end{proof}
+
+本引理中的“固定”一词至关重要：一个含有变动良素理想的分子，并不会因此落入一个独立于 $Z$ 而固定的射线类群。它的特征标及自然零值支撑仍然是变动数据。
+
+以 $Z>1$ 为底时，实对数长度为 $n$ 的普通多项式为
+\begin{equation}
+ S_\psi(n;W)=Z^{-n/2}\sum_l\psi(l)W(q_l/Z^n),
+ \label{old-eq:1.1}
+\end{equation}
+而对数长度为 $r$、经过中心规范化的逆函数多项式为
+\begin{equation}
+ M_\psi(r;W)=Z^{-r/2}\sum_n\mu(n)\psi(n)W(q_n/Z^r).
+ \label{old-eq:1.1a}
+\end{equation}
+这两个定义都保留 $\psi$ 中的每个掩码。以 $U$ 为底时，若 $\psi(n)=\nu(n)\chi_n(u)$，也将后一个多项式记为 $M_u(U^r;W)$；当 $D=U^r$ 时，则记为 $M_u(D;W)$。
+
+环带测试函数是支撑包含于 $(0,\infty)$ 的某个固定紧子区间内的光滑函数。只使用具有固定对数支撑、且对每个所用对数导数都有一致界的环带型函数族或耦合型函数族。精确的分离范数见引理~\ref{lem:smooth-calculus}。在两个普通因子的乘积中，两个因子具有同一个行特征标，包括同一个固定有限射线扭转。在绝对值内部对整个因子取共轭，允许采用相反的取向；只对其部分系数取共轭则不允许。
+
+我们使用如下统一性约定。对数长度在固定有界集合内变动，每个估计都允许任意指定的正幂次损失。范数尺度的指数仅依赖于这些实参数范围、严格不等式的余量，以及指定的损失。用 $\mathcal A$ 表示以下固定算术数据：固定有限特征标的完整零延拓呈示、它们的定义模及给出这些呈示的固定有限射线类群、被排除的集合，以及任何固定的算术规范化。这些数据的选择独立于 $Z$、当前各行及被取平均的标签，但可以依赖于预先固定的目标。有限半范数的阶数、关于高度的多项式次数、隐含常数及下限阈值可以依赖于 $\mathcal A$。它们在所声明的变动模和外部标签的规定范围内一致，即使某个外部标签在一次行求和中被固定，也是如此。
+
+对于非零理想 $\mathfrak a$，令 $d_{\mathcal O}(\mathfrak a)=\#\{\mathfrak d:\mathfrak d\mid\mathfrak a\}$，其中计入所有整理想因子，包括与 $S$ 有公共素因子的因子；对于 $0\ne f\in\mathcal O$，置 $d_{\mathcal O}(f)=d_{\mathcal O}((f))$。只有在存在一个独立于 $Z$、当前各行及被取平均标签的固定 $C\ge1$，使得
+\[
+ w(f)\le C\,d_{\mathcal O}(f)^C
+\]
+时，才称非负重数 $w(f)$ 是\emph{由约数函数控制的}。常数 $C$ 可以依赖于 $\mathcal A$。这一约定并不放宽任何另行要求 $w$ 仅依赖于 $f$ 的条件。对每个 $\delta>0$，它一致地蕴含 $w(f)\ll_{C,\delta}q_f^\delta$。事实上，对于范数充分大的素理想 $\mathfrak p$，对每个整数 $e\ge0$ 都有 $(e+1)^C\le q_{\mathfrak p}^{\delta e}$，这是因为当 $e\ge1$ 时有 $e+1\le2^e$。对于剩余的有限个素理想中的每一个，都有 $\sup_{e\ge0}(e+1)^Cq_{\mathfrak p}^{-\delta e}<\infty$；沿 $f$ 的素因子分解将这些界相乘，即证明所述断言。
+
+\subsection{Gauss 和与有限互反相位}
+
+我们首先计算素理想处的 Gauss 和。这也固定了后续所有公式中三次剩余符号的取向。
+
+\begin{lemma}[素理想处的 Gauss 恒等式]\label{lem:prime-gauss-identities}
+令 $p$ 为 $S$ 之外某个素理想的主生成元，并置 $H=\chi_p$ 及 $P=q_p$。则
+\[
+ \gamma_2(p)^3=-\alpha(p),\qquad
+ \gamma_1(p)\gamma_2(p)
+   =\overline{H(4)}\gamma_3(p)\gamma_2(p)^3.
+\]
+当 $j\not\equiv0\pmod6$ 时，有 $|\gamma_j(p)|=1$。
+\end{lemma}
+
+\begin{proof}
+令 $k=\mathcal O/(p)$，并令 $\psi(x)=e(x/p)$ 为其非平凡加性特征标。对于 $k^\times$ 的一个乘性特征标 $A$，将其延拓为零后，置
+\[
+ \tau(A)=\sum_{x\in k}A(x)\psi(x),\qquad
+ J(A,B)=\sum_{x\in k}A(x)B(1-x).
+\]
+若 $A$ 非主，则变量替换 $x=ty$ 给出
+\[
+ |\tau(A)|^2
+ =\sum_{t\in k^\times}A(t)\sum_{y\in k^\times}\psi((t-1)y)=P.
+\]
+内层和在 $t=1$ 时为 $P-1$，否则为 $-1$，并且 $\sum_{t\in k^\times}A(t)=0$。取共轭还得到 $\tau(A)\tau(\overline A)=A(-1)P$。当 $AB$ 非主时，将乘积 $\tau(A)\tau(B)$ 按 $x+y$ 分组，得
+\[
+ \tau(A)\tau(B)=J(A,B)\tau(AB).
+\]
+由于 $AB$ 非主，$x+y=0$ 的那一组为零；当和非零时，除以 $x+y$ 就得到所列的 Jacobi 因子。特别地，若 $A,B,AB$ 均非主，则 $|J(A,B)|=\sqrt P$。
+
+方程 $4x(1-x)=y$ 的解数为 $1+H^3(1-y)$。将这一恒等式乘以 $H(y)$ 后求和，并使用 $\sum_yH(y)=0$，得到 $J(H,H^3)=H(4)J(H,H)$。记 $\tau_j=\tau(H^j)$。现在由 Gauss--Jacobi 恒等式及 $\tau_2\tau_4=P$ 得
+\[
+ \frac{\tau_1\tau_3}{\tau_4}
+   =H(4)\frac{\tau_1^2}{\tau_2},\qquad
+ \tau_1\tau_2=\overline{H(4)}\frac{\tau_3\tau_2^3}{P}.
+\]
+这里 $H^2(-1)=1$，因为 $-1$ 是一个立方。
+
+还需确定三次 Jacobi 和，包括其中的单位因子。置 $m=(P-1)/3$。由 $H^2$ 的定义，在 $k$ 中有
+\[
+ J(H^2,H^2)\equiv\sum_{x\in k}x^m(1-x)^m=0\pmod p.
+\]
+事实上，该多项式的次数为 $2m<P-1$，而每个次数小于 $P-1$ 的单项式在 $k$ 上求和，在 $k$ 中都为零（常数项情形是在 $k$ 中有 $P=0$）。该 Jacobi 和属于 $\mathcal O$，绝对值为 $\sqrt P$。
+
+对于 $x\ne0,1$，选择 $j_x\in\{0,1,2\}$，使得 $H^2(x(1-x))=\omega^{j_x}$。当 $x$ 遍历这些值时，$x$ 的乘积与 $1-x$ 的乘积都等于 $-1$，因此 $\prod_{x\ne0,1}x(1-x)=1$。于是 $\sum_{x\ne0,1}j_x\equiv0\pmod3$。由于
+\[
+ \omega^j\equiv1+j(\omega-1)\pmod{(\omega-1)^2},
+ \qquad ((\omega-1)^2)=(3),
+\]
+得到 $J(H^2,H^2)\equiv P-2\equiv-1\pmod3$。由能被 $p$ 整除以及范数相等，推出 $J(H^2,H^2)=up$，其中 $u$ 为单位。因为 $p$ 是主生成元，且六个单位模 $3$ 的剩余类互不相同，该同余式迫使 $u=-1$。最后，$\tau_2^3=J(H^2,H^2)\tau_2\tau_4=-pP$。将这两个 Gauss 恒等式分别除以 $\sqrt P$ 的适当次幂，即证明引理。
+\end{proof}
+
+剩余的相位是二次的。下面的求值公式对于既不平方自由、也不是主元素的奇元素同样成立。
+
+\begin{lemma}[二次四项公式]\label{lem:quadratic-four-term}
+对于非零奇元素 $c\in\mathcal O$，定义
+\[
+ \Gamma(c)=|c|^{-1}\sum_{x\bmod c}e(x^2/c).
+\]
+则
+\begin{equation}\label{eq:quadratic-four-term}
+ \Gamma(c)=\frac12\sum_{y\bmod2\mathcal O}e(-cy^2/4).
+\end{equation}
+当 $c=a+b\omega$ 时，右端为 $(1+i^{-b}+i^a+i^{b-a})/2$。特别地，$\Gamma$ 仅依赖于 $c\bmod4\mathcal O$，且对每个奇元素 $v$，均有 $\Gamma(cv^2)=\Gamma(c)$。模 $4$ 的单位群的平方子群为 $\{1,\omega,\omega^2\}$，平方类代表元可取 $1,-1,\lambda,-\lambda$。函数 $\Gamma$ 在这些单位上从不消失，并且 $\mathfrak r(a,b)=\Gamma(ab)/(\Gamma(a)\Gamma(b))$ 满足
+\begin{equation}\label{eq:reciprocity-four-class}
+ \begin{gathered}
+ \begin{array}{c|rrrr}
+  c&1&-1&\lambda&-\lambda\\ \hline
+  \Gamma(c)&1&1&i&-i
+ \end{array}\\
+ \mathfrak r((-1)^e\lambda^f,(-1)^g\lambda^h)
+       =(-1)^{eh+fg+fh},\qquad e,f,g,h\in\{0,1\}.
+ \end{gathered}
+\end{equation}
+因此，$|\Gamma(c)|=1$，而 $\mathfrak r$ 是平方类群上的一个取 $\{\pm1\}$ 值的对称双特征标。
+\end{lemma}
+
+\begin{proof}
+使用核为 $e(-zy)$、测度为 $d\mu$ 的 Fourier 变换。对于 $\varepsilon>0$，在 $\mathcal O$ 上对 $f_\varepsilon(z)=e(z^2/c)e^{-\pi\varepsilon|z|^2}$ 应用 Poisson 求和。直接计算 Gaussian 积分，令 $r_\varepsilon=1+3q_c\varepsilon^2/16$，得到
+\[
+ \widehat f_\varepsilon(y)
+ =\frac{|c|}{2\sqrt{r_\varepsilon}}
+    e^{-\pi\varepsilon q_c|y|^2/(4r_\varepsilon)}
+    e\bigl(-cy^2/(4r_\varepsilon)\bigr).
+\]
+为核对规范化，将 $z$ 旋转 $c$ 的辐角的一半。所得实二变量 Gaussian 函数的二次型矩阵为
+\[
+ \begin{pmatrix}
+ \varepsilon&-4i/(\sqrt3|c|)\\
+ -4i/(\sqrt3|c|)&\varepsilon
+ \end{pmatrix},
+ \qquad \det=\frac{16r_\varepsilon}{3q_c}.
+\]
+其特征值互为共轭，并且实部为正。取行列式的正平方根，计入 $d\mu$ 中的因子 $2/\sqrt3$，并配方，便得到上式。
+
+置 $I_\varepsilon=\int_{\mathbb C}e^{-\pi\varepsilon|z|^2}d\mu(z)
+=2/(\sqrt3\varepsilon)$。对于固定理想 $(b)$、固定剩余类 $v\bmod b$ 及 $a>0$，在 $b\mathcal O$ 上应用 Gaussian Poisson 求和，得到
+\[
+ \frac1{I_\varepsilon}\sum_{z\in v+b\mathcal O}
+             e^{-\pi a\varepsilon|z|^2}
+ \longrightarrow\frac1{a q_b}\qquad(\varepsilon\downarrow0).
+\]
+零对偶向量给出该极限，每个非零对偶向量的贡献则按指数衰减。相位 $e(z^2/c)$ 模 $c$ 周期。因此，Poisson 恒等式经过规范化后的左端趋于 $\Gamma(c)/|c|$。
+
+在右端可以将 $r_\varepsilon$ 换成 $1$。对固定的 $c$，相位所产生的总误差至多为
+\[
+ C_c\varepsilon^2\sum_{y\in\mathcal O}|y|^2
+                         e^{-C_c^{-1}\varepsilon|y|^2}=O_c(1),
+\]
+因为该和为 $O_c(\varepsilon^{-2})$。由同一格点估计，振幅误差为 $O_c(\varepsilon)$，阻尼误差也是如此。三者均为 $o(I_\varepsilon)$。相位 $e(-cy^2/4)$ 模 $2\mathcal O$ 周期。在前面的 Gaussian 均值中取 $b=2$ 及 $a=q_c/4$，则其四个剩余类中每一个的规范化均值都是 $1/q_c$。因此，规范化后的右端趋于 $(2|c|)^{-1}\sum_{y\bmod2}e(-cy^2/4)$，从而证明式~\eqref{eq:quadratic-four-term}。
+
+模 $2$ 的代表元 $0,1,\omega,\omega^2$ 给出所述四项表达式。乘以奇元素 $v$ 会置换这些剩余类，因此同一公式给出 $\Gamma(cv^2)=\Gamma(c)$。模 $4$ 的单位群的阶为 $12$。将模 $4$ 的一个提升平方，结果只依赖于其模 $2$ 的剩余类，三个可能的平方为 $1,\omega,\omega^2$。陈述中的四个代表元模这一子群互不相同；此外，$\lambda^2=-3\equiv1\pmod4$。在它们上计算四项表达式，就得到表格。在两个生成元 $-1,\lambda$ 上计算 $\Gamma(ab)/(\Gamma(a)\Gamma(b))$，便得到所列指数，从而证明最后的断言。
+\end{proof}
+
+\begin{lemma}[六次互反律与固定 Gauss 相位]
+\label{lem:fixed-gauss-phase}
+对于 $S$ 之外互素的主元素 $a,b$，有
+\[
+ \chi_b(a)=\mathcal R(a,b)\chi_a(b),\qquad
+ \mathcal R(a,b)=\mathfrak r(a,b).
+\]
+对于 $S$ 之外的所有主元素对，包括不互素的元素对，都用式~\eqref{eq:reciprocity-four-class} 的双特征标 $\mathfrak r$ 定义 $\mathcal R$。在 $S$ 之外的每个主元素指标上，定义
+\[
+ G(c)=\overline{\chi_c(4)}\Gamma(c).
+\]
+它的绝对值为一，并通过一个支撑在 $2,3$ 处的固定射线类群分解。对于所有这样的 $v,w$，有
+\begin{equation}\label{eq:G-quadratic-refinement}
+ G(vw)=G(v)G(w)\mathcal R(v,w),\qquad G(1)=1.
+\end{equation}
+此外，$G(v^2)=\chi_v(4)$，并且在良素理想处有
+\begin{equation}\label{eq:fixed-gauss-phases}
+ G(p^3)=\gamma_3(p),\qquad
+ \mathcal R(p,p)=\gamma_3(p)^2=\chi_p(-1).
+\end{equation}
+对于 $S$ 之外的每个主元素 $n$，有 $\chi_n(-1)=\mathcal R(n,n)$。对角映射 $t\mapsto\mathcal R(t,t)$ 是固定射线类群的一个特征标。在式~\eqref{eq:reciprocity-four-class} 的平方类记号下，它是 $\mathfrak r(-1,n)$；这里 $-1$ 表示其模 $4$ 的剩余平方类，而不是单位理想 $(-1)$ 的理想射线类。对于平方自由的 $c$，完整的 Gauss 恒等式为
+\begin{equation}\label{eq:signal}
+ \gamma_2(c)^3=\mu(c)\alpha(c),\qquad
+ \gamma_1(c)\gamma_2(c)=\mu(c)\alpha(c)G(c),\qquad
+ G(c)=\overline{\chi_c(4)}\gamma_3(c),\quad |G(c)|=1.
+\end{equation}
+非平方自由指标上出现的所有 $G$，均指刚刚定义的有限射线函数，而不是非平方自由的 Gauss 和。
+\end{lemma}
+
+\begin{proof}
+在良素理想处，对剩余域中的平方根计数，得
+\[
+ \sum_{x\bmod p}e(x^2/p)
+ =\sum_{y\bmod p}(1+\chi_p(y)^3)e(y/p)
+ =\sum_{y\bmod p}\chi_p(y)^3e(y/p).
+\]
+其中不带特征标的加性和为零。因此 $\Gamma(p)=\gamma_3(p)$；对单位 $u$，将 $x^2/p$ 换成 $ux^2/p$，会使该和乘以 $\chi_p(u)^3$。对于平方自由的 $c$，将剩余类表示为 $\sum_{p\mid c}(c/p)x_p$，在两个和中都得到
+\[
+ \Gamma(c)=\prod_{p\mid c}\chi_p(c/p)^3\Gamma(p),\qquad
+ \gamma_3(c)=\prod_{p\mid c}\chi_p(c/p)^3\gamma_3(p).
+\]
+平方中的交叉项在加性特征标内是整的。因此，对平方自由的 $c$，有 $\Gamma(c)=\gamma_3(c)$。特别地，对不同的良素理想 $p,q$，有
+\[
+ \frac{\Gamma(pq)}{\Gamma(p)\Gamma(q)}
+ =\chi_p(q)^3\chi_q(p)^3.
+\]
+
+我们使用如下精确形式的三次互反律：对于互素的主元素 $a,b$，有 $(a/b)_3=(b/a)_3$；参见\cite[式 (1.4)]{DR}。因此，商 $\chi_b(a)/\chi_a(b)$ 是一个符号。在 $p,q$ 处，其立方为 $\chi_q(p)^3\chi_p(q)^3$，所以这个符号等于 $\mathfrak r(p,q)$。利用两个变量上的乘性及双特征标性质，将等式推广到每一对互素主元素。对不互素元素对用 $\mathfrak r$ 作定义，不涉及对零值符号做除法。
+
+元素 $-2$ 是主元素，且 $-1$ 是一个立方。因此，三次互反律给出
+\[
+ \chi_c(4)=(2/c)_3=(-2/c)_3=(c/(-2))_3.
+\]
+这是 $c\bmod2$ 的一个特征标。结合 $\Gamma$ 仅依赖于 $c\bmod4$，证明 $G$ 是固定射线类群上的函数（例如，这里取模 $12$ 的射线类群就足够）。事实上，若两个主生成元表示模 $12$ 的同一个射线类，则它们的商与某个模 $12$ 同余于一的元素相差一个单位；模 $3$ 约化，迫使该单位为一。因此，这两个生成元模 $4$ 的剩余类相同。它的乘法修正因子由 $\mathfrak r$ 的定义给出。因为 $\Gamma(v^2)=1$，而 $\chi_v(4)$ 的阶整除三，所以 $G(v^2)=\overline{\chi_v(4)}^{\,2}=\chi_v(4)$。该表还给出
+\[
+ \Gamma(p)^2=(-1)^{(q_p-1)/2}=\chi_p(-1).
+\]
+最后一个等式使用 $\chi_p(-1)=(-1)^{(q_p-1)/6}$，以及这两个指数的奇偶性相同。现在 $\Gamma(p^3)=\Gamma(p)$，且 $\overline{\chi_p(4)}^{\,3}=1$，由此证明 $G(p^3)=\gamma_3(p)$。最后，由于这个平方是一个符号，有 $\mathcal R(p,p)=1/\Gamma(p)^2=\Gamma(p)^2$。
+
+对于一个取符号值的对称双特征标，其对角映射具有乘性：
+\[
+ \mathcal R(vw,vw)
+ =\mathcal R(v,v)\mathcal R(v,w)^2\mathcal R(w,w)
+ =\mathcal R(v,v)\mathcal R(w,w).
+\]
+因此，素理想处的恒等式给出：对 $S$ 之外的每个主元素 $n$，有 $\mathcal R(n,n)=\chi_n(-1)$。在平方类 $(-1)^e\lambda^f$ 上，由表可知，这个对角映射与 $\mathfrak r(-1,n)$ 的值均为 $(-1)^f$。这里的 $-1$ 用在剩余平方类群中；理想 $(-1)$ 在理想射线类群中是单位元，并没有被代入那里。
+
+对于 $S$ 之外互素、平方自由的主元素 $a,b$，中国剩余定理给出
+\[
+ \gamma_j(ab)=\chi_a(b)^j\chi_b(a)^j\gamma_j(a)\gamma_j(b).
+\]
+将一个剩余类表示为 $bx+ay$，其中 $x\bmod a$、$y\bmod b$，即可得到此式。$j=2$ 对应因子的立方为一。$j=1$ 与 $j=2$ 对应因子的乘积为 $(\chi_a(b)\chi_b(a))^3=\mathcal R(a,b)$。于是，由引理~\ref{lem:prime-gauss-identities} 的素理想处恒等式，再使用式~\eqref{eq:G-quadratic-refinement}，便可对素因子数归纳，证明式~\eqref{eq:signal}。
+\end{proof}
+
+为处理后面的元素行，固定引理~\ref{lem:fixed-numerator-ray} 中的生成元 $\pi_{\mathfrak p}$。每个 $0\ne m\in\mathcal O$ 都有唯一表达式
+\[
+ m=u m_S m_{\mathrm{good}},\qquad
+ m_S=\prod_{\mathfrak p\in S}\pi_{\mathfrak p}^{v_{\mathfrak p}(m)},
+\]
+其中 $u$ 是单位，$m_{\mathrm{good}}$ 是 $(m)$ 在 $S$ 之外部分的主生成元。对于 $S$ 之外的每个主元素 $A$，乘性与六次互反律给出保留零值的恒等式
+\begin{equation}\label{eq:row-fixed-ray-reduction}
+ \chi_A(m)=\chi_A(u m_S)\mathcal R(A,m_{\mathrm{good}})
+       \prod_{p\mid m_{\mathrm{good}}}\chi_p(A)^{v_p(m)}.
+\end{equation}
+当 $(A,m_{\mathrm{good}})=1$ 时，这就是刚才证明的互反公式；若二者有公共素因子，则两端均为零，而 $\mathcal R$ 按其单独定义的双特征标取值。一旦固定良部分在固定射线类群中的类，以及 $S$ 处赋值模六的剩余类，右端前两个因子就遍历 $A$ 的一个固定有限特征标族。对良素理想的乘积保留变动的特征标因子及其全部零值。
+
+固定有限阿贝尔射线类群上的每个函数，都可按其特征标作有限 Fourier 展开。例如，若 $\phi:T\to\mathbb C$，则
+\[
+ \phi(v)=\sum_{\theta\in\widehat T}a_\theta\theta(v),\qquad
+ a_\theta=\frac1{|T|}\sum_{u\in T}\phi(u)\overline{\theta(u)}.
+\]
+由 Parseval 等式与 Cauchy--Schwarz 不等式，$\sum_\theta|a_\theta|$ 至多为 $|T|^{1/2}\max_T|\phi|$。在 $T\times T$ 上应用同一结论，可以将 $\mathcal R(a,b)$ 分离为有限个特征标乘积之和。这些展开在不互素主元素对处仍然成立，因为此时的 $\mathcal R$ 是固定射线双特征标，而不是剩余符号的商。例如，对于良素理想 $p$ 及 $S$ 之外的每个主元素 $n$，有
+\[
+ \chi_n(p)\overline{\chi_p(n)}
+       =\mathcal R(p,n)1_{(n,p)=1}.
+\]
+在互素元素对处，这就是六次互反律；在其余元素对处，两端均为零。因此，消去变动的局部特征标后，可能同时留下一个互素性示性函数与一个固定射线相位；二者均不可丢弃。
+
+\subsection{光滑范数型函数}
+
+下列约定使特征标多项式估计中的光滑依赖具有定量含义。它们区分固定测试函数的导数与谱高度的幂次。当只能在高度范围选定之后才去掉 Fourier 尾部时，这一区分是必要的。
+
+对于 $(0,\infty)^d$ 上的型函数 $w$，若其对数支撑包含于固定紧集 $\Omega\subset\mathbb R^d$，则置
+\[
+ w_{\log}(\boldsymbol u)=w(e^{u_1},\ldots,e^{u_d}),\qquad
+ p_j(w)=\sum_{|\alpha|\le j}\sup_{\boldsymbol u\in\mathbb R^d}
+                  |\partial^\alpha w_{\log}(\boldsymbol u)|.
+\]
+我们始终约定 $w_{\log}$ 光滑，且支撑包含于 $\Omega$。定义
+\[
+ \widehat w(\boldsymbol t)=\int_{\mathbb R^d}w_{\log}(\boldsymbol u)
+                    e^{-i\boldsymbol t\cdot\boldsymbol u}\,d\boldsymbol u,
+ \qquad
+ \|w\|_{J,\mathrm{sep}}
+ =\int_{\mathbb R^d}|\widehat w(\boldsymbol t)|
+                    (1+|\boldsymbol t|)^J\,d\boldsymbol t.
+\]
+对于固定的有限函数组 $\boldsymbol w=(w_1,\ldots,w_r)$，其各个函数的固定维数可以不同，使用记号 $p_j(\boldsymbol w)=1+\sum_{i=1}^r p_j(w_i)$。
+
+\begin{lemma}[光滑演算]\label{lem:smooth-calculus}
+对于整数 $J\ge0$，有
+\[
+ \|w\|_{J,\mathrm{sep}}\ll_{J,d,\Omega}p_{J+d+2}(w).
+\]
+对数 Fourier 反演可以分离任意固定的范数单项式。更精确地，若 $x_j=c_j\prod_{\ell=1}^r y_\ell^{a_{j\ell}}$，其中 $c_j,y_\ell>0$，且实指数 $a_{j\ell}$ 固定，则
+\[
+ w(x_1,\ldots,x_d)=\frac1{(2\pi)^d}\int_{\mathbb R^d}
+ \widehat w(\boldsymbol t)\prod_j c_j^{it_j}
+       \prod_\ell y_\ell^{i\sum_j a_{j\ell}t_j}\,d\boldsymbol t.
+\]
+如果该公式中的系数测度对一组行是共同的，那么当分离后的界关于高度的增长至多为 $(1+|\boldsymbol t|)^J$ 时，Minkowski 不等式可以利用 $\|w\|_{J,\mathrm{sep}}$，将任意分离后的行 $\ell^2$ 界传过该积分。
+
+对于单位长方体 $I\subset\mathbb R^d$ 及 $I+[-1,1]^d$ 上的光滑标量函数 $F$，有
+\begin{equation}\label{eq:parameter-sobolev}
+ \sup_I|F|^2\ll_d
+ \sum_{\alpha\in\{0,1\}^d}
+ \int_{I+[-1,1]^d}|\partial^\alpha F|^2.
+\end{equation}
+因此，在相应的导数界之下，逐行从一个多项式范围中选取尺度，代价为 $\log Z$ 的若干幂次；逐行选取绝对值至多为 $T_1$ 的范数扭转高度，代价为 $1+T_1$ 的一个固定次幂。
+
+对于 $T_1\ge1$ 及整数 $J,N\ge0$，有
+\begin{equation}\label{eq:late-fourier-tail}
+ \int_{|\boldsymbol t|>T_1}|\widehat w(\boldsymbol t)|
+             (1+|\boldsymbol t|)^J\,d\boldsymbol t
+ \le T_1^{-N}\|w\|_{J+N,\mathrm{sep}}.
+\end{equation}
+采用 Mellin 约定 $\mathcal MW(s)=\int_0^\infty W(y)y^s\,dy/y$ 时，纯扭转满足
+\[
+ \mathcal M[W(y)y^{i\omega}](s)=\mathcal MW(s+i\omega).
+\]
+令 $D_y=y\partial_y$，设 $I\subset\mathbb R$ 为紧集，并令 $N\ge0$ 为整数。假设下面的积分有限，且作 $N$ 次对数分部积分时的边界项消失。则对 $\sigma\in I$ 及 $T\in\mathbb R$，一致地有
+\begin{equation}\label{eq:pointwise-mellin-tail}
+ |\mathcal MW(\sigma+iT)|
+ \ll_{I,N}(1+|T|)^{-N}
+     \sum_{j=0}^N\int_0^\infty y^\sigma|D_y^jW(y)|\,\frac{dy}{y}.
+\end{equation}
+对于环带函数 $W$，这些假设在每个这样的 $I$ 上成立。当 $W$ 在原点光滑、在无穷远处具有 Schwartz 衰减，且 $I$ 是 $(0,\infty)$ 的紧子集时，这些假设也成立。特别地，虚坐标固定的水平连接路径，应使用这个逐点界来估计，而不能仅使用式~\eqref{eq:late-fourier-tail} 中积分后的尾部界。
+
+下列联合形式也将用到。对于使右端有限的可测函数 $a(v),b(w)$，以及整数 $J,N\ge0$，有
+\begin{equation}\label{eq:joint-gaussian-slice}
+ \begin{split}
+ &\int_{\mathbb R^2}e^{-(T+v)^2}|a(v)b(w)|
+       (1+|T|+|v|+|w|)^J\,dv\,dw\\
+ &\quad\ll_{J,N}(1+|T|)^{-N}
+       \sup_v(1+|v|)^{J+N}|a(v)|
+       \int_{\mathbb R}(1+|w|)^J|b(w)|\,dw.
+ \end{split}
+\end{equation}
+因此，一个依赖两个高度之和的 Gaussian 因子，与另外两个高度上快速衰减的 Mellin 变换之积，在固定高度的切片上具有快速逐点衰减。对于积分后的尾部，线性映射 $(t_1,t_2,t_3)\mapsto(t_1+t_2,t_2,t_3)$ 可逆，所以这个乘积的所有固定加权 $L^1$ 矩也控制原高度变量中长方体的补集。再附加有限个分离频率以及这三个自变量的固定线性平移后，通过分块三角形变量替换，同样得到这一结论。
+
+在 Mellin 变量中平移掉一个纯扭转之后，如果被舍弃的分离后被积函数有界于 $Z^B(1+|\boldsymbol t|)^J$，则其绝对尾部至多为 $Z^BT_1^{-N}\|w\|_{J+N,\mathrm{sep}}$。这里 $B$ 与 $J$ 必须在选择 $N$ 之前固定。对一致光滑的分离型函数进一步求导，改变的是最后这个半范数，而不是先前固定的高度次数。在高度与 $T_1$ 可比、实方向长度有界的连接路径上，若其他因子在那里满足所述界，则对式~\eqref{eq:pointwise-mellin-tail} 取阶数 $N+\lceil J\rceil$，得到 $Z^BT_1^{-N}$ 乘以外部测试函数相应的有限加权导数范数。当这些外部范数一致有界时，这就是 $O(Z^BT_1^{-N})$。
+\end{lemma}
+
+\begin{proof}
+取满足 $2m>J+d$ 的整数 $m$，分部积分给出
+\[
+ (1+|\boldsymbol t|^2)^m\widehat w(\boldsymbol t)
+ =\int_{\mathbb R^d}(1-\Delta)^m w_{\log}(\boldsymbol u)
+                       e^{-i\boldsymbol t\cdot\boldsymbol u}\,d\boldsymbol u.
+\]
+其绝对值至多为 $\Omega$ 的体积乘以 $C_{m,d}p_{2m}(w)$。因为 $2m>J+d$，加权积分有限；可以选取 $2m\le J+d+2$。Fourier 反演给出单项式公式。对于 $\ell^2$ 中的行向量 $B(\boldsymbol t)$，这里所用的精确不等式为
+\[
+ \left\|\frac1{(2\pi)^d}\int\widehat w(\boldsymbol t)
+                 B(\boldsymbol t)\,d\boldsymbol t\right\|_{\ell^2}
+ \le\frac1{(2\pi)^d}\int|\widehat w(\boldsymbol t)|
+                 \|B(\boldsymbol t)\|_{\ell^2}\,d\boldsymbol t.
+\]
+
+在一维情形，由微积分基本定理、在扩大的区间内对基点取平均，以及 Cauchy--Schwarz 不等式，得到 $\sup_I|F|^2\ll\int_{I+[-1,1]}(|F|^2+|F'|^2)$。对每个坐标依次应用，就证明了式~\eqref{eq:parameter-sobolev}。由于所有项均非负，可以先对行求和，再进行导数积分。长度为 $O(\log Z)$ 的对数尺度范围需要 $O(\log Z)$ 个单位区间；高度范围 $[-T_1,T_1]$ 需要 $O(1+T_1)$ 个区间。关于对数尺度求导，会插入 $yW'(y)$，并产生中心规范化的常数导数。对规范化扭转 $y^{it}$ 求导，会插入 $\log y$ 的幂。这些仍是具有有限半范数界的环带型函数。例如，若固定参数的行平方界为 $O((1+|t|)^H)$，且有 $d_t$ 个高度参数，则覆盖与积分的代价至多为 $(1+T_1)^{H+d_t}$ 的某个固定倍数。
+
+在 $|\boldsymbol t|>T_1$ 上，有 $(1+|\boldsymbol t|)^{-N}\le T_1^{-N}$，从而证明式~\eqref{eq:late-fourier-tail}。Mellin 平移公式直接由定义得到。为证明式~\eqref{eq:pointwise-mellin-tail}，置 $F_\sigma(u)=e^{\sigma u}W(e^u)$。当 $|T|\ge1$ 时，分部积分给出
+\[
+ \mathcal MW(\sigma+iT)=(-iT)^{-N}
+              \int_{\mathbb R}F_\sigma^{(N)}(u)e^{iTu}\,du,
+ \qquad
+ F_\sigma^{(N)}(u)=e^{\sigma u}\sum_{j=0}^N
+       \binom Nj\sigma^{N-j}D_y^jW(e^u).
+\]
+取绝对值，就得到紧实部带状范围内的界。当 $|T|<1$ 时，在增大常数后，用绝对积分即可得到该界。所述两类 $W$ 都具有所需的端点衰减：第一种情形由紧支撑即可保证；第二种情形则由 $-\infty$ 处的 $e^{\sigma u}$ 及 $+\infty$ 处的 Schwartz 衰减保证。
+
+对于式~\eqref{eq:joint-gaussian-slice}，使用
+\[
+ 1+|T|\le(1+|T+v|)(1+|v|),\qquad
+ 1+|T|+|v|+|w|\le2(1+|T+v|)(1+|v|)(1+|w|).
+\]
+将 $(1+|T|)^N$ 移到左端，对加权后的 $a(v)$ 作逐点估计，再将余下的多项式权与 $T+v$ 中的 Gaussian 因子相乘积分。剩下的 $w$ 积分就是所列的积分。这证明了联合界，也证明了所述连接路径估计。对于积分后的断言，映射 $(t_1,t_2,t_3)\mapsto(t_1+t_2,t_2,t_3)$ 及其逆映射的算子范数都是固定的。因此，原变量中的一个固定多项式权，可由变换后变量中的一个固定多项式权控制。在长方体的补集上，插入该权的额外负次幂，并分别对 Gaussian 因子及两个 Mellin 因子积分。附加的分块三角形映射具有相同性质，因为它及其逆映射的所有系数都是固定的。
+
+依赖共同乘积（例如 $y_1y_2$）的核，在单项式公式中对两个变量给出相同的范数幂次；这保留了尺度乘积相等时的差。非光滑的算术掩码没有这种导数界，必须在应用本引理之前先将其分解处理。
+\end{proof}
+
+\begin{lemma}[Gaussian 环带分解]\label{lem:gaussian-annular}
+置
+\[
+ W_{\mathrm G}(y)=\frac1{2\sqrt\pi}
+                         \exp\bigl(-\tfrac14(\log y)^2\bigr).
+\]
+这个函数不是环带函数。选择固定的 $\chi\in C_c^\infty(\mathbb R)$，使得 $\sum_{k\in\mathbb Z}\chi(u-k)=1$，并定义
+\[
+ W_{{\mathrm G},k}(y)=W_{\mathrm G}(y)\chi(\log y-k),\qquad
+ w_k(x)=W_{\mathrm G}(e^k x)\chi(\log x).
+\]
+型函数 $w_k$ 具有同一个固定紧对数支撑，并且对于每个固定的 $A\ge0$ 及整数 $j\ge0$，有
+\begin{equation}\label{eq:gaussian-annular-sum}
+ \sum_{k\in\mathbb Z}e^{A|k|}p_j(w_k)<\infty.
+\end{equation}
+因此，在作变换 $y=e^k x$ 后，可以在每个环带上应用引理~\ref{lem:smooth-calculus}，所得加权分离范数可求和。对于固定的 $\kappa>0$、$A,B,C_0\ge0$ 及 $M>0$，还有
+\[
+ Z^B\sum_{|k|>\kappa\log Z-C_0}e^{A|k|}p_j(w_k)\ll Z^{-M}
+       \qquad(Z\to\infty).
+\]
+直接计算可得 $\mathcal MW_{\mathrm G}(s)=e^{s^2}$，并且式~\eqref{eq:pointwise-mellin-tail} 中的加权对数导数，在每个紧实部带状范围内都一致有限。
+\end{lemma}
+
+\begin{proof}
+取一个非负紧支撑光滑函数，使它在 $[-1/2,1/2]$ 上为正，再将其整数平移族规范化，即得到这样的单位分解。设 $\operatorname{supp}\chi\subset[-C,C]$。$W_{\mathrm G}(e^k x)$ 的每个对数导数，都是 $k+\log x$ 的一个多项式乘以同一个 Gaussian 因子。因此，由乘积求导法则得
+\[
+ p_j(w_k)\le C_j(1+|k|)^j
+             \exp\bigl(-\tfrac14((|k|-C)_+)^2\bigr).
+\]
+对于每个固定的 $A$，乘以 $e^{A|k|}$ 后仍可求和。由此得到第一个断言，而分离范数的结论由引理~\ref{lem:smooth-calculus} 得到。在型函数的对数 Fourier 变换中，对一个环带作尺度重标定，只会插入一个绝对值为一的相位 $e^{-ikt}$，因此不改变这些范数；外围多项式的任何实规范化因子都保持显式。在所示尾部上，将最后一个界乘以 $Z^Be^{A|k|}$ 后，其对数至多为 $-c\kappa^2(\log Z)^2+O(\log Z)$，其中 $c>0$ 固定；对 Gaussian 尾部求和，就对每个 $M$ 证明了所述估计。最后，置 $u=\log y$，并在其 Gaussian 积分中配方，得到 $\mathcal MW_{\mathrm G}(s)=e^{s^2}$。同一个 Gaussian 也控制每个 $e^{\sigma u}(d/du)^jW_{\mathrm G}(e^u)$ 的 $L^1(\mathbb R)$ 范数，且对紧区间中的 $\sigma$ 一致成立。
+\end{proof}
+
+我们记录伴随这一分离过程的两类核的显式有限阶连续性断言。这些断言本身不涉及算术变换；具体的算术变换必须提供所述的核及其可用的实部直线。
+
+\begin{lemma}[Fourier 核与 Mellin 核的有限半范数]
+\label{lem:kernel-seminorms}
+对于 $\mathbb R^d$ 上的 Schwartz 函数 $f$，置
+\[
+ s_j(f)=\sum_{|\alpha|,|\beta|\le j}
+             \|x^\alpha\partial^\beta f(x)\|_{L^1(\mathbb R^d)}.
+\]
+对每个 $A\ge0$ 及多重指标 $\beta$，通常的 Fourier 变换满足
+\[
+ \sup_\xi(1+|\xi|)^A|\partial^\beta\widehat f(\xi)|
+ \ll_{A,\beta,d}s_{\lceil A\rceil+|\beta|}(f).
+\]
+对于任意固定的非退化线性 Fourier 配对，同一结论仍然成立，只需对常数作固定的改变。对于写成 $\widehat f(\xi)=F(|\xi|^2)$ 的径向变换，任意指定的界
+\[
+ \sup_{r\ge0}(1+r)^A|(r\partial_r)^jF(r)|
+\]
+因此都可由 $f$ 的有限个 Schwartz 半范数控制。
+
+对于 Mellin 断言，设 $m(s)$ 在一个固定闭竖直带状区域上全纯，并假设在该区域内一致地有 $|m(\sigma+it)|\le C(1+|t|)^h$，其中 $h\ge0$ 固定。在该带状区域内的一条可用直线 $\Re s=\sigma$ 上，定义
+\[
+ K_W(x)=\frac1{2\pi i}\int_{(\sigma)}\mathcal MW(-s)m(s)x^{-s}\,ds,
+\]
+其中 $W$ 具有使积分绝对收敛所需的有限加权对数导数，并且对数分部积分中的边界项消失。对每个整数 $j\ge0$，有
+\[
+ |(x\partial_x)^jK_W(x)|
+ \ll x^{-\sigma}\int_{\mathbb R}
+       |\mathcal MW(-\sigma-it)|(1+|t|)^{h+j}\,dt.
+\]
+右端积分可由有限个形如 $y^{-\sigma}|(y\partial_y)^kW(y)|\,dy/y$ 的积分控制，且对固定带状区域内的 $\sigma$ 一致成立。对于 $W(y)y^{i\omega}$，同一界至多额外付出因子 $(1+|\omega|)^{h+j}$。乘以一个固定环带截断函数后，这些结论还控制 $y\mapsto K_W(Ry)$ 的每个固定对数半范数，并带有因子 $R^{-\sigma}$。
+\end{lemma}
+
+\begin{proof}
+对 $\widehat f$ 求导会插入 $x^\beta$，而乘以 $\xi$ 的一个单项式，则对应于在 Fourier 变换前对 $x^\beta f$ 求导。由 Fourier 变换的 $L^1$ 界、乘积求导法则，以及 $(1+|\xi|)^A$ 可由有限个次数至多为 $\lceil A\rceil$ 的单项式之和控制，得到第一个断言。对于径向函数，$r\partial_r$ 对应于 $(\xi\cdot\partial_\xi)/2$。展开其 $j$ 次幂，得到有限个 Fourier 导数的多项式倍数，因此第一个断言给出径向情形的结论。固定的线性坐标变换只改变常数。
+
+对于 Mellin 断言，在绝对收敛积分下求导，会插入 $(-s)^j$。在固定带状区域上，该因子可由某个常数乘以 $(1+|t|)^j$ 控制。写 $y=e^u$，并对 $e^{-\sigma u}W(e^u)$ 的 Fourier 变换作多于 $h+j+1$ 次的分部积分。由于 $\sigma$ 在固定集合内变动，乘积求导法则使所得导数的 $L^1$ 范数可由所述加权对数导数控制。对于纯扭转，Mellin 被积函数中相应的因子为 $\mathcal MW(-\sigma-it+i\omega)$。代入 $v=t-\omega$，并使用 $(1+|v+\omega|)^{h+j}\le(1+|v|)^{h+j}(1+|\omega|)^{h+j}$。最后，对固定环带截断函数应用乘积求导法则，并对 $Ry$ 应用链式法则，便得到最后的断言。
+\end{proof}
+
+\subsection{Hecke 函数的增长与对数控制}
+
+只有在已经排除某个圆盘内的零点之后，才会在该圆盘上应用圆盘估计。下面的初等增长界为复分析论证提供输入，并明确哪些常数关于导子是一致的。当 $\psi$ 为 Hecke 特征标时，$L(s,\psi)$ 是 $L_F(s,\psi)$ 的简写。在本小节中，$\Gamma(s)$ 表示 Euler gamma 函数；有限二次函数 $\Gamma(c)$ 仅用于上面的算术恒等式。
+
+\begin{lemma}[Hecke 函数在带状区域内的增长]\label{lem:hecke-strip-growth}
+设 $\psi$ 为 $F$ 的本原非主有限阶 Hecke 特征标，导子范数为 $Q$。则
+\begin{equation}\label{eq:hecke-growth}
+ |L(\sigma+it,\psi)|\ll Q^{3/5}(3+|t|)^2,
+ \qquad-1/10\le\sigma\le11/10.
+\end{equation}
+对于主特征标，取 $Q=1$ 时，同一个界适用于 $(s-1)\zeta_F(s)/(s+1)$，其中在 $s=1$ 处取其可去延拓值。
+\end{lemma}
+
+\begin{proof}
+有限阶特征标的无穷型平凡，因为 $\mathbb C^\times$ 连通。在这一情形，本原 Hecke 函数方程为
+\[
+ \Lambda(s,\psi)=(3Q)^{s/2}(2\pi)^{-s}\Gamma(s)L(s,\psi),\qquad
+ \Lambda(s,\psi)=\varepsilon(\psi)\Lambda(1-s,\overline\psi),
+ \quad |\varepsilon(\psi)|=1.
+\]
+这正是\cite[式 (1.1)]{GZ}所述的无穷型平凡的本原特征标的函数方程；非主情形的 $L(s,\psi)$ 是整函数。Euler 乘积的绝对收敛性对 $L(11/10+it,\psi)$ 给出关于 $Q,t$ 的一致界。在 $\Re s=-1/10$ 上应用函数方程与 Stirling 公式，得到
+\[
+ |L(-1/10+it,\psi)|\ll Q^{3/5}(3+|t|)^{6/5}.
+\]
+对于有界的 $t$，该估计由这条直线上 gamma 函数之商的连续性得到，因此常数在那里也是一致的。
+
+为完整起见，应用带状区域原理所需的增长假设，可直接从一个格 theta 积分得到。令 $\mathfrak f=(f)$ 为导子；在 $(a,\mathfrak f)=1$ 时，定义周期剩余特征标 $\phi(a)=\psi((a))$，其余情形取零值。对于主特征标的导子 $(1)$，对所有 $a$ 都置 $\phi(a)=1$，包括 $a=0$。由于理想类群平凡，导子为一时没有非主特征标。模 $\mathfrak f$ 的周期性由射线特征标性质得到；$\phi$ 在六个单位上平凡，因为对于单位有 $(u)=(1)$。因此，当 $\Re s>1$ 时，
+\[
+ 6\pi^{-s}\Gamma(s)L(s,\psi)
+ =\int_0^\infty\bigl(\Theta_\phi(v)-\phi(0)\bigr)v^{s-1}\,dv,
+ \qquad
+ \Theta_\phi(v)=\sum_{a\in\mathcal O}\phi(a)e^{-\pi vq_a}.
+\]
+因子六计数每个理想的生成元。若
+$\widehat\phi(h)=Q^{-1}\sum_{a\bmod f}\phi(a)e(-ha/f)$，
+则有限 Fourier 反演与 Gaussian Poisson 求和给出
+\[
+ \Theta_\phi(v)=\frac{2}{\sqrt3v}
+ \sum_{h\bmod f}\widehat\phi(h)
+ \sum_{b\in\mathcal O}
+    \exp\left(-\frac{4\pi|b-h/f|^2}{3v}\right).
+\]
+改变生成元 $f$，只会重新排列这个有限和的指标。对于每个固定导子，非零对偶向量的长度有一个正下界。令 $A_\phi=2\widehat\phi(0)/\sqrt3$，由此证明
+\[
+ \Theta_\phi(v)=A_\phi v^{-1}+O_\phi(v^{-1}e^{-c_\phi/v})\quad(0<v\le1),
+ \qquad
+ \Theta_\phi(v)=\phi(0)+O_\phi(e^{-c_\phi v})\quad(v\ge1)
+\]
+其中 $c_\phi>0$。因此，将 Mellin 积分在一处分开，得到
+\[
+ \begin{split}
+ 6\pi^{-s}\Gamma(s)L(s,\psi)
+ ={}&\frac{A_\phi}{s-1}-\frac{\phi(0)}s
+ +\int_0^1\bigl(\Theta_\phi(v)-A_\phi/v\bigr)v^{s-1}\,dv\\
+ &+\int_1^\infty\bigl(\Theta_\phi(v)-\phi(0)\bigr)v^{s-1}\,dv.
+ \end{split}
+\]
+这两个积分都是整函数，并且在每个有界实部带状范围内关于高度有界，常数可以依赖于固定导子。因此，对 $1/\Gamma(s)$ 使用 Stirling 公式，表明 $L(s,\psi)$ 在该带状区域内至多具有指数型的高度增长。在主特征标情形，乘以 $(s-1)/(s+1)$ 后，同一结论成立。带状区域原理只使用每个固定导子对应的这种定性增长。
+
+
+为明确说明固定导子对应的增长常数不会进入一致的带状区域界，置
+\[
+ H_Q(s)=Q^{-3/5}\frac{L(s,\psi)}{(s+2)^2}.
+\]
+它在闭带状区域内全纯，并且由已证明的界，在两条竖直边界线上均由同一个绝对常数 $C$ 控制。对于 $\delta>0$，在高度为 $T$ 的矩形上，对 $H_Q(s)\exp(\delta(s-1/2)^2)$ 应用最大值原理。在竖直边上，由于 $|\Re s-1/2|\le3/5$，指数因子的绝对值至多为 $e^{9\delta/25}$。在水平边上，其绝对值至多为 $e^{\delta(9/25-T^2)}$；当 $T\to\infty$ 时，这比固定 $Q$ 对应的定性指数增长衰减得更快。先对这个固定的 $Q,\delta$ 令 $T\to\infty$，再令 $\delta\downarrow0$，得到整个带状区域内都有 $|H_Q(s)|\le C$，且对每个 $Q$ 使用同一个常数。乘以 $Q^{3/5}|s+2|^2$，就证明了式~\eqref{eq:hecke-growth}。
+
+对于主特征标对应的函数，因子 $(s-1)/(s+1)$ 去掉它在带状区域内唯一的极点，并且在边界上有界。它的函数方程给出 $Q=1$ 时相同的边界估计。这个方程也可以由前面的 Poisson 公式在 $\phi=1$ 时得到：写 $v=2t/\sqrt3$ 后，theta 关系为 $\Theta_\phi(2t/\sqrt3)=t^{-1}\Theta_\phi(2/(\sqrt3t))$，其分段 Mellin 积分在 $s\mapsto1-s$ 下不变。对 $(s-1)\zeta_F(s)/((s+1)(s+2)^2)$ 应用相同的带阻尼矩形论证即可。
+\end{proof}
+
+\begin{lemma}[对数控制]\label{lem:logarithmic-control}
+令 $\psi$ 为导子范数为 $Q$ 的本原非主有限阶 Hecke 特征标，并置 $\mathcal L(s)=L(s,\psi)$。对于主特征标，置 $Q=1$ 及 $\mathcal L(s)=(s-1)\zeta_F(s)/(s+1)$，并在一处取其可去延拓值。固定 $a\in[1/2,1]$ 及 $0<e<10^{-3}$。假设 $\mathcal L$ 在以 $2+it$ 为中心、半径为 $2-a-2e$ 的开圆盘内无零点。则在半径为 $2-a-6e$ 的同心闭圆盘上，一致地有
+\begin{equation}\label{eq:disk-control}
+ |\mathcal L(s)|+|\mathcal L(s)^{-1}|
+ \ll_{e,\epsilon}\{2Q(3+|t|)^2\}^{\epsilon}.
+\end{equation}
+在半径为 $2-a-8e$ 的圆盘上，还有
+\[
+ |\mathcal L'(s)/\mathcal L(s)|\ll_e\log\{2Q(3+|t|)^2\}.
+\]
+特别地，对于每个固定的 $b\ge\beta_*$ 及 $v>0$，这些界在 $\Re s\ge b+v$ 上成立，常数依赖于 $v,\epsilon$（并以 $s$ 的高度代替 $t$）。在主特征标情形，倒数的界可传递给 $1/\zeta_F$；而上界及对数导数界则针对正则化后的函数 $\mathcal L$。
+\end{lemma}
+
+\begin{proof}
+记 $R_j=2-a-je$ 及 $\mathcal C=2Q(3+|t|)^2$。这里使用的所有圆盘均位于 $\Re s>1/2$ 内，主特征标的正则化因子在那里全纯。在无零点圆盘上选择全纯对数 $g=\log\mathcal L$，使其在中心附近的值为 Euler 对数，并在主特征标情形加上正则化因子的对数。值 $g(2+it)$ 一致有界。由引理~\ref{lem:hecke-strip-growth} 及 $11/10$ 右侧的 Euler 收敛性，得到
+\[
+ \Re g(s)=\log|\mathcal L(s)|\ll\log\mathcal C
+       \qquad(|s-(2+it)|\le R_3).
+\]
+可能出现的高度与 $t$ 至多相差 $3/2$，这一差异已包含在 $\mathcal C$ 中。现在在半径 $R_3,R_4$ 上应用 Borel--Carath\'eodory 定理，两半径之差为 $e$，得到半径 $R_4$ 的圆盘上有 $|g|\ll_e\log\mathcal C$。
+
+在固定半径 $r_0=49/100$ 的圆盘上，有 $\Re s\ge151/100>1$。绝对收敛的 Euler 对数在那里一致有界。对于主特征标对应的函数，取 $\Re s>1$ 中的分支，$(s-1)/(s+1)$ 的对数在这个圆盘上也有界。由于 $r_0<R_6<R_4$，对 $g$ 应用 Hadamard 三圆定理，得
+\[
+ \max_{|s-(2+it)|\le R_6}|g(s)|
+ \ll_e(\log\mathcal C)^\theta,
+ \qquad
+ \theta=\frac{\log(R_6/r_0)}{\log(R_4/r_0)}<1.
+\]
+固定 $e$ 后，由紧区间 $1/2\le a\le1$ 上的连续性，$\theta$ 一致严格小于一。对于每个 $\epsilon>0$，有 $\exp(C_e(\log\mathcal C)^\theta)\ll_{e,\epsilon}\mathcal C^\epsilon$。将此分别用于 $e^g$ 和 $e^{-g}$，便证明了式~\eqref{eq:disk-control}。在半径 $R_6$ 与 $R_8$ 之间应用 Cauchy 估计，就得到所述 $g'=\mathcal L'/\mathcal L$ 的界。
+
+对于整体断言，先假设 $\beta_*\le b\le1$。选取 $0<e<\min(10^{-3},v/8)$，并置 $a=b$。半径 $R_2$ 的圆盘包含于 $\Re s>b+2e>\beta_*$ 内，因此由 $\beta_*$ 的定义及实部大于一处的 Euler 绝对收敛性，该圆盘无零点。半径 $R_8$ 的圆盘覆盖与圆心同高、满足 $b+v\le\Re s\le2$ 的点；Euler 收敛性则覆盖 $\Re s\ge2$。前面的常数关于 $b$ 一致。若 $b>1$，则使用 $\Re s\ge1+v$ 上的 Euler 收敛性就足够。最后，
+\[
+ \frac1{\zeta_F(s)}=\frac{s-1}{s+1}\mathcal L(s)^{-1},
+ \qquad \left|\frac{s-1}{s+1}\right|\le1\quad(\Re s\ge0),
+\]
+这证明了主特征标情形关于倒数的断言。
+\end{proof}
+
+\begin{lemma}[删去的 Euler 因子]\label{lem:deleted-euler-factors}
+令 $R$ 为平方自由理想，并对 $p\mid R$ 假设 $|a_p|\le1$。置 $D_R(s)=\prod_{p\mid R}(1-a_pq_p^{-s})$。对于固定的 $\sigma_0>0$ 及每个 $\epsilon>0$，有
+\[
+ |D_R(s)|+|D_R(s)^{-1}|\ll_{\sigma_0,\epsilon}q_R^\epsilon
+       \qquad(\Re s\ge\sigma_0).
+\]
+在有界实部带状范围内，关于高度一致地有
+\[
+ |D_R(s)|\ll_\epsilon q_R^{(-\Re s)_++\epsilon},
+ \qquad
+ \left|\frac{D_R'(s)}{D_R(s)}\right|
+ \ll_{\sigma_0}\log(2q_R)\quad(\Re s\ge\sigma_0).
+\]
+特别地，在一个固定的正实部半平面上，满足 $q_R\le Z^B$、其中 $B$ 有界的素支撑，其代价可控制为 $Z$ 的任意指定正次幂。对于非本原函数 $L(s,\psi^*)D_R(s)$，应用对数控制时，必须同时计入本原导子与删去部分的根理想 $R$。
+\end{lemma}
+
+\begin{proof}
+每个因子在 $\Re s>0$ 内均非零。当 $\Re s\ge\sigma_0$ 时，其绝对值以及其倒数的绝对值均至多为 $(1-q_p^{-\sigma_0})^{-1}$。对于充分大的 $q_p$，其阈值依赖于 $\sigma_0,\epsilon$，有 $-\log(1-q_p^{-\sigma_0})\le\epsilon\log q_p$。有限个较小素理想只贡献一个固定常数。由此证明第一个估计。对任意实数 $\sigma$，有
+\[
+ \prod_{p\mid R}(1+q_p^{-\sigma})
+ \le q_R^{(-\sigma)_+}2^{\#\{p:p\mid R\}}
+ \ll_\epsilon q_R^{(-\sigma)_++\epsilon}.
+\]
+最后一个不等式由单独分离有限个满足 $q_p<2^{1/\epsilon}$ 的素理想得到。最后，对数求导给出
+\[
+ \left|\frac{D_R'}{D_R}(s)\right|
+ \le\sum_{p\mid R}\frac{\log q_p}{q_p^{\sigma_0}-1}
+ \ll_{\sigma_0}\log(2q_R).
+\]
+若 $q_R\le Z^B$，则在第一个估计中，选取比所需 $Z$ 的指数除以 $B$ 的有界值更小的指数；$B=0$ 的情形直接成立。由此证明了关于删去因子的所述解释。
+\end{proof}

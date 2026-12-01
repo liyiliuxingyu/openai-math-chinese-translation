@@ -130,7 +130,10 @@ def load_project_state(root: Path = ROOT, state_name: str = DEFAULT_STATE):
         "next_item": {"title_en": next_row.get("title_en"),
                       "title_zh": next_row.get("title_zh"), "source_dir": next_dir,
                       "source_prepared": prepared, "translation_started": translation_started,
-                      "catalog_status": next_row.get("status")},
+                      "catalog_status": next_row.get("status"),
+                      **({"instruction": next_row["translation_coverage"]}
+                         if next_row.get("translation_coverage") else {}),
+                      **{k: next_row[k] for k in ("next_source_location", "draft_pdf") if next_row.get(k)}},
         "records": records, "progress": {"path": "math_translation/progress.json"},
         "combined": {"pdf": "output/" + combined_name if combined_name else None,
                      "pages": combined.get("pages")},
@@ -370,6 +373,16 @@ def check_state(root: Path, state):
         info = state.get(container, {})
         if isinstance(info, dict) and info.get(path_key) and info.get("sha256"):
             hash_bindings.append((info[path_key], info["sha256"]))
+    draft = state.get("next_item") or {}
+    if draft.get("draft_pdf"):
+        try:
+            draft_path = safe_path(root, draft["draft_pdf"])
+            if not draft_path.is_file():
+                errors.append({"code": "missing_draft_pdf", "path": draft["draft_pdf"]})
+            elif draft.get("draft_pdf_sha256"):
+                hash_bindings.append((draft["draft_pdf"], draft["draft_pdf_sha256"]))
+        except (ProjectError, OSError) as exc:
+            errors.append({"code": "invalid_draft_pdf_path", "detail": str(exc)})
     for name, expected in hash_bindings:
         try:
             path = safe_path(root, name)

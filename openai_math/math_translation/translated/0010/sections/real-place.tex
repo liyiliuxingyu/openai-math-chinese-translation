@@ -1,0 +1,268 @@
+% Modified: Chinese translation and typesetting, 2026-11-14.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{实位处的行列式估计}\label{sec:real-place}
+
+我们在不作有理性假设的情况下，估计式~\eqref{eq:determinant} 定义的行列式。记
+\begin{equation}\label{eq:real-normalized-parameters}
+ \begin{gathered}
+ \alpha=\frac an=\frac{11}{48},\quad
+ \beta=\frac bn=\frac7{48},\quad
+ \gamma=\frac gn=\frac qn=\frac4{48},\quad
+ \eta=\frac hn=\frac2{48},\\
+ D_*=n-1-2g=40N-1.
+ \end{gathered}
+\end{equation}
+特别地，$0<D_*<n$ 且 $n\ge48$。对于长度为 $n$ 的实数列 $y$，令
+\[
+ V(y)=\prod_{i<j}(y_j-y_i),\qquad \mathcal V(y)=|V(y)|.
+\]
+本节估计中的所有常数均与积分变量的位置及其相互间距无关。
+
+\subsection{积分及其两个叶}
+
+在 $(-1,1)$ 上置 $d\mu(t)=|t|\,dt/f(t)$，并令
+\[
+ A_r(t)=P_r(t)-\frac32\boldsymbol 1_{\{t>0\}}\frac{f(t)}tD_r(t),
+ \qquad \psi_k(s)=s^{b+k}(1-s)^q.
+\]
+$t=0$ 处的取值无关紧要；由于 $D_r(t)/t$ 是多项式，上述表达式在该点具有有限极限。行列式的各项恰为
+\[
+ \int_{-1}^1\int_0^1 A_r(t)\frac{\psi_k(s)}{1-ts}\,ds\,d\mu(t).
+\]
+该测度的总质量为 $\mu((-1,1))=2$。标量上界 $\int\!\int(1-|t|s)^{-1}\,ds\,d\mu(t)$ 有限：对 $s$ 积分至多在 $|t|=1$ 处产生对数奇性，而该奇性关于 $(1-t^2)^{-1/2}dt$ 可积。对每个固定的 $n$，函数 $A_r$ 和 $\psi_k$ 均有界。因此，下文所有按置换作出的展开都绝对可积。
+
+我们两次应用 Andr\'eief 行列式积分恒等式
+\cite[式~(1.7) 及第~2.2 节]{Forrester2018Andreief}。
+展开行列式并重新标记积分变量，得到恒等式
+\begin{equation}\label{eq:real-double-integral}
+ \Delta_N=\frac1{(n!)^2}\int_{(-1,1)^n}\int_{(0,1)^n}
+ \det[A_r(t_i)]_{r,i}\,
+ \det\left[\frac1{1-t_i s_j}\right]_{i,j}\,
+ \det[\psi_k(s_j)]_{j,k}\,ds\,d\mu^n(t).
+\end{equation}
+这里 $0\le r,k<n$ 且 $1\le i,j\le n$。为直接看出每次应用时的因子 $1/n!$，将共用一组积分变量的两个行列式展开：该组变量的 $n!$ 个置换中的每一个，都给出同一个由单重积分组成的行列式。由上述上界可知，Fubini 定理适用，在每次按置换展开后也同样适用。
+
+乘法变量形式的 Cauchy 双交错行列式公式
+\cite[第~2.1 节，式~(2.7)]{Krattenthaler1999} 为
+\begin{equation}\label{eq:real-cauchy-determinant}
+ \det\left[\frac1{1-t_i s_j}\right]_{i,j}
+ =\frac{V(t)V(s)}{\prod_{i,j}(1-t_i s_j)}.
+\end{equation}
+为使论述完整，乘以分母后得到一个关于 $t$ 和 $s$ 分别交错的多项式，其关于每个单独变量的次数至多为 $n-1$。因此，除以 $V(t)V(s)$ 后只剩一个常数。在 $s=0$ 处展开 $(1-t_i s_j)^{-1}$，行列式的首个非零齐次部分为 $V(t)V(s)$，故该常数为一。另外，$\det[\psi_k(s_j)]_{j,k}=V(s)\prod_j s_j^b(1-s_j)^q$。
+
+采用实坐标
+\begin{equation}\label{eq:real-coordinate}
+ x_i=\frac{t_i}{1+\sqrt{1-t_i^2}},\qquad
+ t_i=\frac{2x_i}{1+x_i^2},\qquad
+ d\mu(t_i)=\frac{4|x_i|}{(1+x_i^2)^2}\,dx_i.
+\end{equation}
+该坐标将 $(-1,1)$ 双射到 $(-1,1)$。除去一个零测集，我们可以假设所有 $x_i$ 两两不同且非零。定义
+\[
+ (\xi_{\mathrm f}(x),\xi_{\mathrm n}(x))=
+ \begin{cases}(1/2,1/2),&x<0,\\(-1/4,5/4),&x>0,\end{cases}
+ \qquad
+ \mathcal R_n(x)=
+ \det\left[\xi_{\mathrm f}(x_i)x_i^{g-r}
+             +\xi_{\mathrm n}(x_i)x_i^{r-g}\right]_{r,i}.
+\]
+下标 $\mathrm n$ 和 $\mathrm f$ 分别指在单位圆内的 $x_i$ 及单位圆外的 $1/x_i$ 处所作的近端与远端求值。
+事实上，$fD_r/t=(R_r^*-R_r)/2$，故负半区间对应的行为 $(R_r+R_r^*)/2$，而正半区间对应的行为 $(5R_r-R_r^*)/4$。因此，从第 $i$ 列中提出 $(1-t_i)^ht_i^{C-1}$，得到精确恒等式
+\begin{equation}\label{eq:real-sheet-integral}
+ \Delta_N=\frac1{(n!)^2}\int\!\int
+ \mathcal R_n(x)\,
+ \frac{V(t)V(s)^2}{\prod_{i,j}(1-t_i s_j)}
+ \prod_j s_j^b(1-s_j)^q
+ \prod_i t_i^{C-1}(1-t_i)^h\,ds\,d\mu^n(t).
+\end{equation}
+特别地，这里有一个关于 $t$ 的 Vandermonde 因子和两个关于 $s$ 的 Vandermonde 因子。该公式中的所有分母均为正。
+
+\subsection{具有一致界的插值函数}
+
+插值问题来自将远叶的权提出。置 $c_i=\xi_{\mathrm n}(x_i)/\xi_{\mathrm f}(x_i)$；分母在两个半区间上均非零。对于 $0\le r<n$，有
+\begin{equation}\label{eq:real-sheet-factorization}
+ \xi_{\mathrm f}(x_i)x_i^{g-r}
+   +\xi_{\mathrm n}(x_i)x_i^{r-g}
+ =\xi_{\mathrm f}(x_i)x_i^{g-(n-1)}
+   \left(x_i^{n-1-r}+c_i x_i^{D_*}x_i^r\right).
+\end{equation}
+因此，一个满足 $h_*(x_i)=c_i x_i^{D_*}$ 的全纯函数，可将括号中的表达式写成 $x_i^{n-1-r}+h_*(x_i)x_i^r$。我们将通过控制该函数的范数，来估计所得求值行列式。第一个估计适用于以下条件成立的情形：
+\begin{equation}\label{eq:case-condition}
+ \sum_{i=1}^n\frac{1-x_i^2}{1+x_i^2}\le D_*.
+\end{equation}
+即使节点相互聚集，下述构造仍具有一致性。
+
+\begin{lemma}\label{lem:real-uniform-interpolation}
+设 $x_1,\ldots,x_n$ 是 $(-1,1)$ 中两两不同的非零实数，并满足式~\eqref{eq:case-condition}。存在一个在闭单位圆盘的某邻域上全纯的函数 $h_*$，使得
+\[
+ h_*(x_i)=c_i x_i^{D_*},\qquad
+ c_i=\begin{cases}1,&x_i<0,\\-5,&x_i>0,\end{cases}
+ \qquad
+ \sup_{|z|\le1}|h_*(z)|\le K_0 n,
+ \quad K_0=10e^{12}.
+\]
+该邻域可以依赖于节点列；上述界则不依赖于节点列。
+\end{lemma}
+
+\begin{proof}
+令
+\[
+ B(z)=\prod_i\frac{z-x_i}{1-x_i z},\qquad
+ F(z)=\frac{z^{D_*}}{B(z)}.
+\]
+对于 $0<u\le1$ 及满足 $0<|x|<1$ 的实数 $x$，虚轴直径上一个因子的对数导数为
+\[
+ \frac{d}{d\log u}\frac12\log\frac{u^2+x^2}{1+x^2u^2}
+ =\frac{(1-x^4)u^2}{(u^2+x^2)(1+x^2u^2)}
+ \le\frac{1-x^2}{1+x^2}.
+\]
+将分母除以 $u^2$，再利用 $u^2+u^{-2}\ge2$，即得该不等式。从 $u$ 到 $1$ 积分，得到
+\[
+ |B(iu)|\ge u^{\sum_i(1-x_i^2)/(1+x_i^2)}\ge u^{D_*}.
+\]
+在 $-iu$ 处也有同样的结论，且 $F(0)=0$。对于 $1\le u\le1+2/n$，每个因子的模至少为一，因为 $(u^2+x^2)-(1+x^2u^2)=(u^2-1)(1-x^2)\ge0$。因此
+\begin{equation}\label{eq:real-diameter-bound}
+ |F(iu)|\le e^2\qquad (|u|\le1+2/n).
+\end{equation}
+
+将固定线段 $\Gamma=[-i(1+2/n),i(1+2/n)]$ 定向为向上，并在线段外定义固定的 Cauchy 积分
+\[
+ \mathcal C(z)=\frac1{2\pi i}\int_\Gamma\frac{6F(w)}{w-z}\,dw.
+\]
+记 $c_-=1$、$c_+=-5$，其中符号指明左半平面或右半平面，并置
+\begin{equation}\label{eq:real-glued-interpolant}
+ h_*(z)=c_\pm z^{D_*}-B(z)\mathcal C(z)
+ \quad\text{当 }\ \pm\operatorname{Re}z>0.
+\end{equation}
+密度函数在 $\Gamma$ 上每一点的某邻域内全纯，因为它的极点 $x_i$ 均为非零实数。局部围道变形与 Cauchy 积分公式表明，$\mathcal C$ 的左侧值减去右侧值等于 $6F$。更明确地说，将 $\Gamma$ 的一小段向上线段向左移；由原线段及反向的新线段依次组成的闭围道为正向，其在 $w=z$ 处的留数为 $6F(z)$。因此，式~\eqref{eq:real-glued-interpolant} 中两个局部解析延拓之差为 $(c_--c_+)z^{D_*}-6B(z)F(z)=0$。这就证明了函数可跨过该线段全纯地粘合，包括线段与单位圆的两个交点。
+
+对每个固定的节点列，$B$ 的极点 $1/x_i$ 以及 $\Gamma$ 的端点都严格位于闭单位圆盘之外。一个足够小的外侧邻域可避开所有这些点，同样的局部粘合在该邻域内仍然成立。因此，$h_*$ 在该邻域上全纯。由于 $B(x_i)=0$，而 $\mathcal C$ 在非零实点 $x_i$ 处正则，所需的插值性质随即成立。
+
+剩下的是估计这一个固定函数。在以 $i$ 或 $-i$ 为中心、半径为 $1/4$ 的任一圆盘内，$|w|$、$|w-x_i|$ 和 $|1-x_iw|$ 均至少为 $3/4$。因此，$F$ 在这些圆盘内非零，且
+\begin{equation}\label{eq:real-logarithmic-derivative}
+ \left|\frac{F'(w)}{F(w)}\right|
+ \le\frac43D_*+\frac83n<4n.
+\end{equation}
+由于 $|F(i)|=|F(-i)|=1$，沿上述任一圆盘中的线段积分可知，只要 $|w-i|\le3/n$ 或 $|w+i|\le3/n$，就有 $|F(w)|\le e^{12}$。
+
+若 $|z|=1$ 且 $|\operatorname{Re}z|\ge1/(10n)$，则原线段与 $z$ 的距离至少为 $1/(10n)$；该线段的长度至多为 $3$。由式~\eqref{eq:real-diameter-bound} 得 $|\mathcal C(z)|\le30e^2n$。
+若反之 $0<|\operatorname{Re}z|<1/(10n)$，则 $z$ 靠近 $\pm i$ 中的一点。在 $i$ 附近，将 $\Gamma$ 从 $i(1-1/n)$ 到 $i(1+2/n)$ 的部分替换为一个矩形的另外三条边，该矩形的另一条竖边的实部为 $-\operatorname{sign}(\operatorname{Re}z)/n$。在 $-i$ 附近，对虚部从 $-1-2/n$ 到 $-1+1/n$ 的底部线段作同样的替换。扫过的矩形位于与 $z$ 相反的半平面内，并包含在以相应端点为中心、半径为 $1/4$ 的圆盘内。它既不包含 $z$，也不包含 $F$ 的极点，故该变形不改变固定积分 $\mathcal C(z)$ 的值。
+
+每条新边均位于距 $i$ 或 $-i$ 不超过 $3/n$ 的范围内。新围道的长度至多为 $3$，与 $z$ 的距离至少为 $1/(2n)$。对于后一断言，竖边的水平间距至少为 $1/n$，外侧横边的竖直间距至少为 $2/n$，而内侧横边及剩余的直径部分的间距至少为
+\[
+ \frac1n-\bigl(1-\sqrt{1-(10n)^{-2}}\bigr)>\frac1{2n}.
+\]
+因此，在此情形下有 $|\mathcal C(z)|\le6e^{12}n$。只有两个端点邻域中的围道被变形；直径的中段使用其绝对值界 \eqref{eq:real-diameter-bound}，不在零点附近使用任何导数估计。最后，在 $|z|=1$ 上有 $|B(z)|=1$，故由式~\eqref{eq:real-glued-interpolant} 得该圆周上 $|h_*(z)|\le K_0n$。在 $z=\pm i$ 处使用粘合后函数的连续性。由最大模原理即得圆盘内的界。这里没有使用外侧邻域大小的任何一致下界。
+\end{proof}
+
+\subsection{有限维 Hilbert 空间中的求值}
+
+下述论证采用有界解析插值中的核与压缩观点；参见 \cite{Sarason1967}。我们直接证明所需的有限维事实。
+
+\begin{proposition}[插值估计]\label{prop:first-sheet-bound}
+在式~\eqref{eq:case-condition} 的条件下，有
+\begin{equation}\label{eq:real-first-sheet-bound}
+ |\mathcal R_n(x)|\le(1+K_0n)^n
+       \mathcal V(1/x)\prod_i|x_i|^g.
+\end{equation}
+特别地，前置因子为 $\exp(O(n\log n))$，且这一估计对节点一致成立。
+\end{proposition}
+
+\begin{proof}
+令 $Q(z)=\prod_i(1-x_i z)$，并赋予
+\[
+ \mathcal H_Q=\{v/Q:\ v\in\mathbb C[z],\ \deg v<n\}
+\]
+从 Taylor 系数平方可和的解析函数所成的 Hilbert 空间 $H^2$ 继承的范数：
+\[
+ \|v/Q\|^2=\frac1{2\pi}\int_0^{2\pi}
+          \frac{|v(e^{i\theta})|^2}{|Q(e^{i\theta})|^2}\,d\theta.
+\]
+对每个固定的节点列，$Q$ 的零点均位于闭圆盘之外，故该范数定义良好。定义 $\widetilde v(z)=z^{n-1}v(1/z)$ 及 $R(v/Q)=\widetilde v/Q$。这是一个复线性对合，并且是等距映射：在圆周上有 $|\widetilde v(e^{i\theta})|=|v(e^{-i\theta})|$，而 $Q$ 的系数为实数，故 $|Q(e^{i\theta})|=|Q(e^{-i\theta})|$。
+
+函数 $k_i(z)=(1-x_i z)^{-1}$ 属于 $\mathcal H_Q$。由它们两两不同的极点 $1/x_i$ 可知，这些函数线性无关，因而构成一组基。对于 $u\in H^2$，Taylor 系数内积给出 $\langle u,k_i\rangle=u(x_i)$。若 $\Pi_Q$ 是从 $H^2$ 到 $\mathcal H_Q$ 的正交投影，则
+\[
+ (\Pi_Q u)(x_i)=u(x_i)\quad(1\le i\le n).
+\]
+乘以引理~\ref{lem:real-uniform-interpolation} 中函数 $h_*$ 的算子在 $H^2$ 上的算子范数至多为 $\|h_*\|_\infty$。因此
+\[
+ J=\Pi_Q M_{h_*}|_{\mathcal H_Q},\qquad L=I+JR
+ \quad\text{满足}\quad \|L\|\le1+K_0n.
+\]
+
+令 $E:\mathcal H_Q\to\mathbb C^n$ 将 $v/Q$ 映为 $(v(x_i))_i$。该映射可逆，因为次数小于 $n$ 的多项式不可能在所有两两不同的节点处都为零。对于 $u\in\mathcal H_Q$，有 $E(u)_i=Q(x_i)u(x_i)$。由于 $LR=R+J$ 且投影保持函数值，将此恒等式应用于 $LR(v/Q)$，便可在代数上消去因子 $Q(x_i)$，得到
+\begin{equation}\label{eq:real-evaluation-cancellation}
+ E L R(v/Q)=\bigl(\widetilde v(x_i)+h_*(x_i)v(x_i)\bigr)_i.
+\end{equation}
+在基 $1/Q,z/Q,\ldots,z^{n-1}/Q$ 下，有 $\det E=V(x)$，而 $R$ 的行列式绝对值为一。因此，混合求值的行列式除以 $V(x)$ 后，其绝对值为 $|\det L|\le\|L\|^n\le(1+K_0n)^n$。这是求值行列式的代数消去。特别地，论证中不需要对求值矩阵的逆作任何估计，而该矩阵可能是病态的。
+
+将此界应用于式~\eqref{eq:real-sheet-factorization} 中的混合求值。由于 $|\xi_{\mathrm f}(x_i)|\le1/2\le1$ 且 $\mathcal V(1/x)=\mathcal V(x)\prod_i|x_i|^{-(n-1)}$，式~\eqref{eq:real-first-sheet-bound} 随即成立。
+\end{proof}
+
+\begin{proposition}[Hadamard 估计]\label{prop:second-sheet-bound}
+对于 $(-1,1)$ 中任一由两两不同的非零实数组成的数列，特别是在式~\eqref{eq:case-condition} 不成立时，有
+\begin{equation}\label{eq:real-second-sheet-bound}
+ |\mathcal R_n(x)|\le
+ (3/2)^n n^{n/2}2^{-\binom n2}
+ \prod_i(1+x_i^2)^{(n-1)/2}|x_i|^{g-(n-1)}.
+\end{equation}
+因子 $(3/2)^n n^{n/2}$ 为 $\exp(O(n\log n))$；幂 $2^{-\binom n2}$ 则保留在下文的主要被积函数中。
+\end{proposition}
+
+\begin{proof}
+在每一列中选择一个叶，以此展开行列式。对于 $z_i\in\{x_i,1/x_i\}$，单项式行列式的绝对值为 $\mathcal V(z)\prod_i|z_i|^{-g}$。写成 $z_i=\tan\phi_i$，其中 $-\pi/2<\phi_i<\pi/2$。则
+\[
+ \mathcal V(z)=\prod_i(1+z_i^2)^{(n-1)/2}
+              \prod_{i<j}|\sin(\phi_j-\phi_i)|.
+\]
+最后一个乘积为单位圆上点 $e^{2i\phi_i}$ 的 Vandermonde 行列式乘以 $2^{-\binom n2}$。其单项式矩阵的列范数为 $\sqrt n$，故 Hadamard 不等式给出上界 $2^{-\binom n2}n^{n/2}$。远叶上剩余的权与近叶上相应权的比为
+\[
+ \frac{|1/x|^{-g}(1+x^{-2})^{(n-1)/2}}
+      {|x|^{-g}(1+x^2)^{(n-1)/2}}
+ =|x|^{-D_*}\ge1.
+\]
+因此，所有权均可由其在远叶上的值控制。最后，各叶系数绝对值之和至多为 $\prod_i(|\xi_{\mathrm f}(x_i)|+|\xi_{\mathrm n}(x_i)|)
+\le(3/2)^n$，结论得证。
+\end{proof}
+
+\subsection{两个主要被积函数}
+
+为精确表述实位能量估计所需的量，置 $t_i=2x_i/(1+x_i^2)$，并令
+\[
+ \mathcal J_n(x,s)=
+ \frac{\mathcal V(t)\mathcal V(s)^2}{\prod_{i,j}(1-t_i s_j)}
+ \prod_j s_j^b(1-s_j)^q
+ \prod_i |t_i|^{C-1}(1-t_i)^h.
+\]
+定义
+\begin{equation}\label{eq:real-integrand-majorants}
+ \begin{split}
+ \mathcal I_{2,n}(x,s)
+   &=\mathcal J_n(x,s)\mathcal V(1/x)\prod_i|x_i|^g,\\
+ \mathcal I_{1,n}(x,s)
+   &=\mathcal J_n(x,s)2^{-\binom n2}
+       \prod_i(1+x_i^2)^{(n-1)/2}|x_i|^{g-(n-1)}.
+ \end{split}
+\end{equation}
+令 $\Omega_{2,n}$ 为满足式~\eqref{eq:case-condition}、且 $x_i$ 两两不同并非零的内部配置所成的集合，令 $\Omega_{1,n}$ 为这类配置中与之互补的情形。我们在 $\Omega_{2,n}$ 上使用插值估计，在 $\Omega_{1,n}$ 上使用 Hadamard 估计；后一个估计在两种情形下均成立。代入 $t=2x/(1+x^2)$ 后，$\kappa$ 是相应上界函数中关于 $x$ 的 Vandermonde 绝对值的指数：插值估计对应 $\kappa=2$，Hadamard 估计对应 $\kappa=1$。$s_j$ 始终在 $(0,1)$ 中取值。
+
+由上述命题及式~\eqref{eq:real-sheet-integral} 得
+\[
+ |\Delta_N|\le\frac{2^n K_n}{(n!)^2}
+ \max_{\kappa\in\{1,2\}}\sup_{(x,s)\in\Omega_{\kappa,n}}
+      \mathcal I_{\kappa,n}(x,s),
+ \quad
+ K_n=\max\{(1+K_0n)^n,(3/2)^n n^{n/2}\}.
+\]
+事实上，$d\mu^n(t)\,ds$ 的总质量为 $2^n$，且两种情形的集合除一个零测集外将其定义域划分。取对数，并约定 $\log0=-\infty$，得到
+\begin{equation}\label{eq:real-supremum-reduction}
+ \frac{\log|\Delta_N|}{n^2}-\frac12\log2
+ \le\max_{\kappa\in\{1,2\}}
+ \sup_{(x,s)\in\Omega_{\kappa,n}}
+ \left(\frac{\log\mathcal I_{\kappa,n}(x,s)}{n^2}
+                -\frac12\log2\right)
+ +O\left(\frac{\log(n+2)}n\right).
+\end{equation}
+误差与两组积分变量均无关。阶乘、测度总质量及各叶之和均已明确计入。
+
+重复的非零 $x_i$ 使原来的按行构成的行列式为零，并且也可在第一个估计中通过连续性处理；重复的 $s_j$ 使关于 $s$ 的 Vandermonde 行列式为零。对于上述绝对连续测度，具有零节点或边界节点的集合均为零测集。在这些点上，由式~\eqref{eq:real-double-integral} 中的原表达式，而不是其提出因子后的 Laurent 表达式，给出可积的定义。在本文证明的任何一个界中，趋近这些例外集合时都不需要间距条件。特别地，任意接近这些集合的所有配置，仍然包含在式~\eqref{eq:real-supremum-reduction} 的上确界中。

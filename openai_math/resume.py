@@ -157,7 +157,7 @@ def next_item(state_name=DEFAULT_STATE):
             "status_summary_zh": ("原文已齐" if prepared else "原文尚未齐备") + "／" + ("翻译已开始" if item.get("translation_started") else "翻译未开始"),
             "source_commit": state.get("source_commit"),
             "read_only": True,
-            "instruction": "Inspect the fixed catalog entry and source provenance before starting. This command does not download, translate, update progress, or mark the next paper complete."}
+            "instruction": item.get("instruction", "Inspect the fixed catalog entry and source provenance before continuing.")}
 
 
 def resolve_paper(index: int, state_name=DEFAULT_STATE):

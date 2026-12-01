@@ -1,0 +1,326 @@
+% Modified: Chinese translation and typesetting, 2026-11-14.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section[对偶均方估计的迭代]{\texorpdfstring{对偶均方估计的迭代}{对偶均方估计的迭代}}\label{sec:descent}
+
+令 $\Sigma=XF$。对于公式~\eqref{eq:energy} 中的族，在通过引理~\ref{lem:remove-exclusions} 去掉排除条件后，我们证明以下估计。所需的两个结果将在第~\ref{sec:reflection} 节和第~\ref{sec:transfer-proof} 节证明。
+
+\begin{proposition}\label{prop:canonical}
+固定 $\kappa>0$ 和 $C_0\ge1$。假设
+\begin{equation}\label{eq:positive-gap}
+ \mathcal H,X,F\ge1,\qquad
+ \Sigma=XF\le D^{C_0},\qquad
+ \mathcal H\le\Sigma D^{-\kappa}.
+\end{equation}
+对于每个 $\varepsilon>0$，存在整数 $J=J(\kappa,C_0,\varepsilon)\ge1$，使得
+\begin{equation}\label{eq:canonical-bound}
+ \E(\mathcal H,X,F;\xi,W)
+ \ll_{I,\nu,S,\kappa,C_0,\varepsilon}
+ \|W\|_{C^J(I)}^2D^\varepsilon\Sigma
+\end{equation}
+对每个紧区间 $I\subset(0,\infty)$ 及支撑于 $I$ 的光滑函数 $W$ 都成立。
+\end{proposition}
+
+证明见第~\ref{sec:canonical-proof} 节，其中将使用引理~\ref{lem:cube-reduction} 和命题~\ref{prop:transfer}。
+
+\subsection{补全后的和}
+设 $\Psi$ 是 $\OO_K=\mathbb Z[\omega]$ 中与 $3$ 互素的非零整理想上的完全乘性 $\mathbb C$ 值函数，并且在被 $S$ 中某个素理想整除的理想上为零。
+对于主元素 $n$，记 $\Psi(n)=\Psi((n))$。
+定义
+\begin{equation}\label{eq:T}
+ T(X;\Psi)=
+ \sum_{(n,S)=1}^*\sum_{\substack{b\in\OO\\b\equiv1\ (3)\\(b,S)=1}}
+ \frac{\overline{\alpha(n)}\gamma_2(n)\Psi(n)
+       \overline{\alpha(b)}^{\,3}\Psi(b)^3}
+      {\sqrt{\NK(n)}\,\NK(b)}\,V_*(\NK(n)\NK(b)^3/X),
+\end{equation}
+其中 $V_*(y)=\sqrt y\,W(y)$。额外的指标 $b$ 提供了 Kubota theta 函数 Fourier 展开中的立方项。
+这里 $n,b$ 是 $\OO$ 的主元素；只要求 $n$ 为平方自由。
+
+$b=1$ 的部分恰好为
+$X^{-1/2}\sum_{(n,S)=1}^*\overline{\alpha(n)}\gamma_2(n)\Psi(n)W(\NK(n)/X)$。
+为将其与公式~\eqref{eq:energy} 中的规范化列和对应起来，固定一个射线类特征标 $\xi$。对于非零行 $k\in\OO$ 及与 $S$ 互素的平方自由主元素 $f$，令
+\begin{equation}\label{eq:completed-twist}
+ \Psi_k(n):=\xi(n)\chi_n(k)\chi_n(f)^4,
+ \qquad T(X;k,f):=T(X;\Psi_k).
+\end{equation}
+所列乘积定义了 $(n,S)=1$ 时的 $\Psi_k(n)$；其他情形令 $\Psi_k(n)=0$。因此，公式~\eqref{eq:T} 所要求的零延拓是这一定义的一部分。
+
+
+\subsection{补全后的均方估计}
+对于扭转~\eqref{eq:completed-twist}，theta 变换将有关的六次扭转转换为二次特征标。将其与二次大筛结合，便得到以下估计，其证明见第~\ref{sec:reflection} 节。
+
+\begin{proposition}\label{prop:R}
+固定 $\varepsilon>0$、$C_0\ge1$ 以及该固定射线类群的一个特征标 $\xi$。存在 $J=J(\varepsilon,C_0)\ge1$，使得
+\begin{equation}\label{eq:R}
+ \sum_{0<\NK(k)\ll\mathcal H}|T(X;k,f)|^2
+ \ll_{I,\xi,S,\varepsilon,C_0}
+ D^\varepsilon\|W\|_{C^J(I)}^2
+ \Bigl(\mathcal H+\frac{\mathcal H^2\NK(f)}{X}\Bigr)
+\end{equation}
+只要
+\[
+ 1\le\mathcal H,X,\NK(f)\le D^{C_0}.
+\]
+这里 $f$ 是满足 $(f,S)=1$ 的平方自由主元素，$W$ 光滑且支撑于紧区间 $I\subset(0,\infty)$，而 $T$ 由公式~\eqref{eq:completed-twist} 定义。
+\end{proposition}
+\subsection{立方反演与余下的和}
+令
+\begin{equation}\label{eq:cube-cutoff}
+ H_c^3=\min\!\Bigl(X,\frac{X^2}{\mathcal H^2}\Bigr),
+ \qquad L_b=\frac{X}{\NK(b)^3}.
+\end{equation}
+
+\begin{lemma}\label{lem:cube-reduction}
+固定 $C_0\ge1$ 和 $\varepsilon>0$。假设
+$1\le\mathcal H,X,F\le D^{C_0}$ 且 $\mathcal H\le\Sigma=XF$。
+存在整数 $J=J(\varepsilon,C_0)\ge1$，使得
+\begin{equation}\label{eq:cube-reduction}
+ \E(\mathcal H,X,F;\xi,W)
+ \ll_{I,\nu,S,C_0,\varepsilon}D^\varepsilon
+ \biggl(\Sigma\|W\|_{C^J(I)}^2+
+ \sup_{\substack{b\equiv1\ (3),\ (b,S)=1\\
+                  \NK(b)>H_c,\ L_b>1}}
+       \E(\mathcal H,L_b,F;\xi,W)\biggr)
+\end{equation}
+对每个紧区间 $I\subset(0,\infty)$ 及 $W\in C_c^\infty(I)$ 都成立。
+空集上的上确界约定为零；特别地，当 $\mathcal H^2\le X$ 时，上确界所取的集合为空。
+\end{lemma}
+
+\begin{proof}
+记 $N=\NK$ 及 $I=[u,v]$。公式~\eqref{eq:T} 中的完全乘性，包括在 $\Psi_k$ 的零点处的完全乘性，给出
+\begin{equation}\label{eq:cube-inverse}
+ \begin{aligned}
+ &X^{-1/2}\sum_{(n,S)=1}^*a_\xi(n)\chi_n(k)\chi_n(f)^4
+ W(N(n)/X)\\
+ &\qquad=\sum_{(h,S)=1}
+ \frac{\mu(h)\overline{\alpha(h)}^{\,3}\Psi_k(h)^3}{N(h)}
+ T(X/N(h)^3;k,f).
+ \end{aligned}
+\end{equation}
+事实上，代入公式~\eqref{eq:T} 后，总立方指标 $b$ 的系数含有
+$\sum_{h\mid b}\mu(h)=\ind_{b=1}$。
+这就是 M\"obius 反演；参见 \cite[(1.18)]{IK04} 及 \cite[(8.2)]{DR}。
+
+将公式~\eqref{eq:cube-inverse} 的右边分解为
+$P_{\rm short}(k,f)+P_{\rm long}(k,f)$，其中
+\[
+ \begin{aligned}
+ P_{\rm short}(k,f)&=
+ \sum_{\substack{(h,S)=1\\N(h)\le H_c}}
+ \frac{\mu(h)\overline{\alpha(h)}^{\,3}\Psi_k(h)^3}{N(h)}
+ T(X/N(h)^3;k,f),\\
+ \E_{\rm short}&=\frac1F\sum_{\substack{F\le N(f)<2F\\(f,S)=1}}^*
+ \sum_{0<N(k)\le\mathcal H}|P_{\rm short}(k,f)|^2.
+ \end{aligned}
+\]
+用 $P_{\rm long}$ 以相同方式定义 $\E_{\rm long}$。
+对于每个 $k,f$ 应用加权 Cauchy--Schwarz 不等式，再应用命题~\ref{prop:R}，得到
+\begin{equation}\label{eq:short-cube-bound}
+ \begin{aligned}
+ \E_{\rm short}
+ &\le\Bigl(\sum_{N(h)\le H_c}\frac1{N(h)}\Bigr)
+ \sum_{N(h)\le H_c}\frac1{N(h)} \frac1F\sum_{\substack{F\le N(f)<2F\\(f,S)=1}}^*
+ \sum_{0<N(k)\le\mathcal H}|T(X/N(h)^3;k,f)|^2\\
+ &\ll_{I,\nu,S,C_0,\varepsilon}
+ D^{\varepsilon/2}\|W\|_{C^J(I)}^2
+ \Bigl(\mathcal H+\frac{\mathcal H^2FH_c^3}{X}\Bigr)
+ \ll D^{\varepsilon/2}\Sigma\|W\|_{C^J(I)}^2.
+ \end{aligned}
+\end{equation}
+这里 $X/N(h)^3\ge1$，而范数倒数之和只贡献一个对数因子。
+由于 $N(f)<2D^{C_0}$，我们应用命题~\ref{prop:R} 时取指数为 $\varepsilon/4$、范围参数为 $C_0+1$。
+若 $H_c<1$，则该和为空。
+
+在余下各项中，利用公式~\eqref{eq:T} 展开 $T$，以 $c$ 为立方指标：
+\[
+ \begin{aligned}
+ P_{\rm long}(k,f)
+ ={}&\frac1{\sqrt X}
+ \sum_{\substack{(h,S)=1\\N(h)>H_c}}\sum_{(c,S)=1}
+ \mu(h)\sqrt{N(hc)}\,\overline{\alpha(hc)}^{\,3}\Psi_k(hc)^3\\
+ &\quad\times\sum_{(n,S)=1}^*a_\xi(n)\chi_n(k)\chi_n(f)^4
+ W\!\Bigl(\frac{N(n)N(hc)^3}{X}\Bigr).
+ \end{aligned}
+\]
+令 $b=hc$；给出 $b$ 的数对恰好是满足 $h\mid b$ 且 $N(h)>H_c$ 的 $(h,b/h)$。
+由于 $\Psi_k(b)^3=\xi(b)^3\chi_b(k)^3\ind_{(b,f)=1}$，这给出
+\[
+ \begin{aligned}
+ P_{\rm long}(k,f)
+ ={}&\sum_{\substack{(b,S)=1\\N(b)>H_c}}
+ \frac{\beta_0(b,f)\chi_b(k)^3}{N(b)}
+ \frac1{\sqrt{L_b}}
+ \sum_{(n,S)=1}^*a_\xi(n)\chi_n(k)\chi_n(f)^4
+ W(N(n)/L_b),\\
+ \beta_0(b,f):={}&\overline{\alpha(b)}^{\,3}\xi(b)^3
+ \ind_{(b,f)=1}\sum_{\substack{h\mid b\\N(h)>H_c}}\mu(h),
+ \qquad |\beta_0(b,f)|\le\tau_{\mathrm{div}}(b).
+ \end{aligned}
+\]
+因子个数函数 $\tau_{\mathrm{div}}(b)$ 对理想因子计数。
+所有这些指标均为与 $S$ 互素的主元素；$b$ 不必为平方自由。
+$W$ 的支撑将求和限制于 $N(b)^3\le vX$。
+此时加权 Cauchy--Schwarz 不等式给出
+\[
+ \begin{aligned}
+ \E_{\rm long}
+ &\le\Bigl(\sum_{\substack{H_c<N(b)\le(vX)^{1/3}\\(b,S)=1}}
+             \frac{\tau_{\mathrm{div}}(b)}{N(b)}\Bigr)
+       \sum_{\substack{H_c<N(b)\le(vX)^{1/3}\\(b,S)=1}}
+             \frac{\tau_{\mathrm{div}}(b)}{N(b)}
+             \E(\mathcal H,L_b,F;\xi,W).
+ \end{aligned}
+\]
+带因子个数权的范数倒数之和为 $\ll_I\log^2(2+X)$，因为
+\[
+ \sum_{N(b)\le R}\frac{\tau_{\mathrm{div}}(b)}{N(b)}
+ =\sum_{N(cd)\le R}\frac1{N(c)N(d)}
+ \le\Bigl(\sum_{N(c)\le R}\frac1{N(c)}\Bigr)^2
+ \ll\log^2(2R)\qquad(R\ge1).
+\]
+若 $L_b\le1$，则除非 $L_b\ge1/v$，否则列和为空；在非空情形下，它有 $O_I(1)$ 项，因此
+\[
+ \E(\mathcal H,L_b,F;\xi,W)
+ \ll_I\frac{\mathcal H}{L_b}\|W\|_\infty^2
+ \ll_I\Sigma\|W\|_\infty^2.
+\]
+将对数因子吸收到 $D^\varepsilon$ 中，并利用
+$\E\le2\E_{\rm short}+2\E_{\rm long}$ 合并两部分。
+这就证明了公式~\eqref{eq:cube-reduction}。若 $\mathcal H^2\le X$，则 $H_c=X^{1/3}$，故 $N(b)>H_c$ 蕴含 $L_b<1$。
+\end{proof}
+
+\subsection{转移估计}
+固定一个非负径向 Schwartz 权函数 $\Phi$，使其在 $0\le t\le1$ 时满足 $\Phi(t)\ge1$，并且
+$\operatorname{supp}\widehat\Phi\subset[0,C_\Phi]$。
+这样的权函数可以通过对一个 Fourier 变换具有紧支撑的实值径向 Schwartz 函数取平方并重新缩放而得到。
+记 $N=\NK$。对于固定的 $\mathcal H,L,F,\xi$，令
+\begin{equation}\label{eq:smoothed-energy}
+ \mathcal A(W):=\frac1{LF}
+ \sum_{\substack{F\le N(f)<2F\\(f,S)=1}}^*
+ \sum_{k\in\OO}\Phi(N(k)/\mathcal H)
+ \Bigl|\sum_{(n,S)=1}^*
+ a_\xi(n)\chi_n(k)\chi_n(f)^4W(N(n)/L)\Bigr|^2.
+\end{equation}
+因此 $\E(\mathcal H,L,F;\xi,W)\le\mathcal A(W)$。
+在下面的命题中，$\Sigma$ 是一个独立的目标尺度；我们将在列尺度 $L_b$ 处应用该命题，并取 $\Sigma=XF$。
+
+\begin{proposition}\label{prop:transfer}
+对于固定的 $C_0\ge1$，假设
+$1\le\mathcal H,L,F,\Sigma\le D^{C_0}$ 且 $\max\{\mathcal H,LF\}\le\Sigma$。
+对于每个整数 $m\ge0$ 和 $\varepsilon>0$，有
+\begin{equation}\label{eq:transfer-summary}
+ \mathcal A(W)\ll D^\varepsilon\Sigma\|W\|_{C^{4m+12}(I)}^2
+ \Bigl(1+\sup\frac{\E(\mathcal H',X',F';\xi',U)}{\Sigma'}\Bigr)
+\end{equation}
+其中上确界取遍公式~\eqref{eq:energy} 中的族，满足 $\Sigma'=X'F'$、$\mathcal H',X',F'\ge1$ 以及
+\begin{equation}\label{eq:transfer-scales}
+ \mathcal H'\le\frac{\mathcal HL}{\Sigma F},\qquad
+ \frac{\mathcal H'}{\Sigma'}\le
+ \frac{\mathcal H}{\Sigma},\qquad
+ \Sigma'\le L.
+\end{equation}
+对于 $I=[u,v]$，检验函数满足
+$U\in C_c^\infty(I')$、$I'=[u/16,4v]$ 及 $\|U\|_{C^m(I')}\le1$；空集上的上确界约定为零。
+该估计对每个紧集 $I\subset(0,\infty)$ 及 $W\in C_c^\infty(I)$ 成立，隐含常数依赖于
+$m,C_0,\varepsilon,I,\nu,S$ 及该固定射线类群。
+\end{proposition}
+
+证明见第~\ref{sec:transfer-proof} 节，由引理~\ref{lem:first-transfer} 和引理~\ref{lem:second-transfer} 合并得到。
+
+\subsection{命题~\ref{prop:canonical} 的证明}
+\label{sec:canonical-proof}
+\begin{proof}[命题~\ref{prop:canonical} 的证明]
+固定 $\kappa>0$ 和 $C_0\ge1$。我们对 $j\ge0$ 归纳，证明该命题在附加限制 $\mathcal H\le D^{j\kappa}$ 下成立，其中允许导数阶数及隐含常数依赖于 $j$。更准确地说，对于每个 $\varepsilon>0$，存在整数 $J=J(j,\kappa,C_0,\varepsilon)\ge1$，使得
+\[
+ \E(\mathcal H,X,F;\xi,W)
+ \ll_{I,\nu,S,j,\kappa,C_0,\varepsilon}
+ D^\varepsilon\Sigma\|W\|_{C^J(I)}^2
+\]
+在该命题的假设下，对每个紧区间 $I=[u,v]\subset(0,\infty)$ 及 $W\in C_c^\infty(I)$ 都成立。
+导数阶数与 $I$ 无关；因此我们可以在转移估计中扩大后的区间上应用归纳假设。
+对于基础情形 $j=0$，有 $\mathcal H\le1$。
+在公式~\eqref{eq:energy} 中，$W$ 的支撑将 $n$ 限制于满足 $\NK(n)\in[uX,vX]$ 的 $O_I(X)$ 个理想。
+因子 $a_\xi(n)$、$\chi_n(k)$ 和 $\chi_n(f)^4$ 的绝对值至多为一，因此三角不等式将每个内部和控制为 $O_I(X\|W\|_\infty)$。
+$f$ 有 $O(F)$ 种选择，$k$ 有 $O(\mathcal H)$ 种选择。
+从而，
+\[
+ \E(\mathcal H,X,F;\xi,W)
+ \ll_I\frac{F\mathcal H}{XF}
+       \bigl(X\|W\|_\infty\bigr)^2
+ =\mathcal H X\|W\|_\infty^2.
+\]
+除以 $\Sigma=XF$ 并利用 $\mathcal H\le1$ 及 $F\ge1$，就证明了 $j=0$ 时的断言，此时取 $J=1$。
+
+假设断言对 $j$ 成立，并固定 $\varepsilon>0$。
+令 $m$ 为归纳假设在指数取 $\varepsilon/3$ 时给出的导数阶数。
+对于 $\mathcal H\le D^{(j+1)\kappa}$，以指数 $\varepsilon/3$ 应用引理~\ref{lem:cube-reduction}。
+我们必须对其上确界中的均方给出关于 $b$ 一致的界。
+若该上确界所取的集合非空，则 $\mathcal H^2>X$ 且 $H_c^3=X^2/\mathcal H^2$。
+对于每个这样的 $b$，回顾 $L_b=X/\NK(b)^3>1$。
+由于 $L_b\le X$ 且 $\Sigma\ge\max\{\mathcal H,L_bF\}$，可以在列尺度 $L_b$ 处应用命题~\ref{prop:transfer}，取导数阶数为 $m$、指数为 $\varepsilon/3$。
+其估计也控制 $\E(\mathcal H,L_b,F;\xi,W)$，因为
+$\E(\mathcal H,L_b,F;\xi,W)\le\mathcal A(W)$。
+
+设 $\mathcal H',X',F'$ 为公式~\eqref{eq:transfer-summary} 的上确界中的任意一组参数，并按该命题令 $\Sigma'=X'F'$。
+由公式~\eqref{eq:transfer-scales} 及 $\NK(b)>H_c$，有
+\[
+ \begin{aligned}
+ \mathcal H'
+ &\le\frac{\mathcal H L_b}{\Sigma F}
+ =\frac{\mathcal H}{\NK(b)^3F^2}
+ <\mathcal H\Bigl(\frac{\mathcal H}{\Sigma}\Bigr)^2
+ \le D^{-2\kappa}\mathcal H\le D^{j\kappa},\\
+ \frac{\mathcal H'}{\Sigma'}
+ &\le\frac{\mathcal H}{\Sigma}\le D^{-\kappa},
+ \qquad \Sigma'\le L_b\le\Sigma\le D^{C_0}.
+ \end{aligned}
+\]
+因此，每个这样的均方都在归纳假设的适用范围内。
+其权函数 $U$ 支撑于 $[u/16,4v]$，且 $C^m$ 范数至多为一。
+在这个区间上应用归纳假设，得到
+\[
+ \frac{\E(\mathcal H',X',F';\xi',U)}{\Sigma'}
+ \ll_{I,\nu,S,j,\kappa,C_0,\varepsilon}D^{\varepsilon/3}.
+\]
+扩大后的区间由 $I$ 决定，因此隐含常数对支撑的依赖仅限于所允许的依赖。
+代入公式~\eqref{eq:transfer-summary}，得到关于 $b$ 一致的估计
+\[
+ \E(\mathcal H,L_b,F;\xi,W)
+ \ll_{I,\nu,S,j,\kappa,C_0,\varepsilon}
+ D^{2\varepsilon/3}\Sigma\|W\|_{C^{4m+12}(I)}^2.
+\]
+代入公式~\eqref{eq:cube-reduction} 后，贡献余下的因子 $D^{\varepsilon/3}$。
+选取 $J$，使其至少为 $4m+12$，并且至少达到引理~\ref{lem:cube-reduction} 所要求的导数阶数。
+由此得到
+\[
+ \E(\mathcal H,X,F;\xi,W)
+ \ll_{I,\nu,S,j,\kappa,C_0,\varepsilon}
+ D^\varepsilon\Sigma\|W\|_{C^J(I)}^2.
+\]
+$J$ 的选取只依赖于 $j,\kappa,C_0,\varepsilon$。
+若公式~\eqref{eq:cube-reduction} 中上确界所取的集合为空，则同一界直接由该引理得到。归纳完成。
+
+最后取 $j=\lceil C_0/\kappa\rceil$。
+假设 $\mathcal H\le\Sigma\le D^{C_0}$ 保证 $\mathcal H\le D^{j\kappa}$，因此由归纳得到该命题。
+\end{proof}
+
+\subsection{原始均方与指数 \texorpdfstring{$11/12$}{11/12}}
+\label{sec:completion}
+\begin{proof}[命题~\ref{thm:ms} 的证明]
+固定 $0<\vartheta\le1/10$ 并令 $H=D^{1+\vartheta}$。
+公式~\eqref{eq:initial-scales} 中的范围给出
+\begin{equation}\label{eq:initial-positive-gap}
+ \mathcal H\le\frac{CD^{1-\vartheta}}{B^2},\qquad
+ \Sigma=XF=\frac DB,\qquad
+ \frac{\mathcal H}{\Sigma}\ll D^{-\vartheta}.
+\end{equation}
+对于充分大的 $D$，可取 $\kappa=\vartheta/2$ 及 $C_0=2$ 应用命题~\ref{prop:canonical}。
+若 $X<1$，非空支撑强制要求 $X\gg_I1$，而计数给出
+$\E\ll_I\mathcal H\|W\|_\infty^2
+\ll\Sigma\|W\|_\infty^2$；若 $\mathcal H<1$，则该和为空。
+因此公式~\eqref{eq:auxiliary-target} 成立，且导数阶数只依赖于 $\vartheta,\varepsilon$，于是命题~\ref{prop:poisson-reduction} 证明了公式~\eqref{eq:ms}。
+有界的 $D$ 再次通过计数处理。
+\end{proof}
+
+

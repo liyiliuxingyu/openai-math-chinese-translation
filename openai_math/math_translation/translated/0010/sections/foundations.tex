@@ -1,0 +1,406 @@
+% Modified: Chinese translation and typesetting, 2026-11-14.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{多项式行与混合矩}\label{sec:foundations}
+
+我们构造所需的行列式，并证明在 $G\in\mathbb Q$ 的假设下，其条目均为有理数。
+这些行的设计有两个目的：Taylor 接触消去 $\zeta(2)$，而 Chebyshev 系数的整性使有限位估计成为可能。
+完成矩的计算后，我们建立 $2$ 处的估计；奇素数将在下一节处理。
+
+对于每个正整数 $N$，置
+\begin{equation}\label{eq:parameters}
+\begin{gathered}
+n=48N,\qquad a=11N,\qquad b=7N,\qquad q=g=4N,\qquad h=2N,\\
+L=n+a=n+b+q=59N,\qquad C=L+g=63N,\\
+H=C+h=65N,\qquad A=a+2g=19N.
+\end{gathered}
+\end{equation}
+记 $f(t)=\sqrt{1-t^2}$，在 $(-1,1)$ 上取正分支，并令 $w=t/(1+f)$。则
+\[
+t=\frac{2w}{1+w^2},\qquad f=\frac{1-w^2}{1+w^2}.
+\]
+用星号表示的对合将 $w$ 映到 $w^{-1}$，固定 $t$，并将 $f$ 映到 $-f$。
+对于 $0\le r<n$，定义
+\begin{equation}\label{eq:rows}
+R_r=(1-t)^h t^{C-1}w^{r-g},\qquad
+P_r=\frac{R_r+R_r^*}{2},\qquad
+D_r=\frac{t(R_r^*-R_r)}{2f}.
+\end{equation}
+这里及下文涉及 $f$ 在零附近的恒等式，均使用满足 $f(0)=1$ 的 Taylor 分支。
+
+设 $T_d,U_d$ 为 Chebyshev 多项式，其归一化由
+$T_0=1,T_1=x,U_{-1}=0,U_0=1$ 及递推式 $S_{d+1}=2xS_d-S_{d-1}$ 给定。
+相应的 Laurent 表达式是标准公式 \cite[公式~(18.5.1)--(18.5.2)]{DLMFChebyshev}。
+由于 $(w+w^{-1})/2=1/t$ 且 $(w^{-1}-w)/2=f/t$，
+令 $d=|r-g|$ 后，式~\eqref{eq:rows} 化为
+\[
+P_r=(1-t)^h t^{C-1}T_d(1/t),\qquad
+D_r=\operatorname{sgn}(r-g)(1-t)^h t^{C-1}U_{d-1}(1/t).
+\]
+特别地，它们都是整系数多项式；当 $r=g$ 时，第二个多项式为零。
+不等式 $d\le n-1-g$ 给出
+\begin{equation}\label{eq:row-support}
+\operatorname{supp}P_r\subseteq\{A,\ldots,H-1\},\qquad
+\operatorname{supp}D_r\subseteq\{A+1,\ldots,H-1\}.
+\end{equation}
+此外，$w=t/2+O(t^3)$，因此
+\begin{equation}\label{eq:contact}
+\frac{tP_r}{f}-D_r=\frac{tR_r}{f}=O(t^{C+r-g})=O(t^L).
+\end{equation}
+
+对于非负整数 $i,j$，定义
+\begin{equation}\label{eq:mixed-moments}
+\begin{split}
+M(i,j)&=\int_{-1}^1\int_0^1
+ \frac{|t|}{f(t)}\frac{t^i s^j}{1-ts}\,ds\,dt,\\
+Z(i,j)&=\int_0^1\int_0^1\frac{t^i s^j}{1-ts}\,ds\,dt.
+\end{split}
+\end{equation}
+将这些表达式按双线性方式推广到多项式自变量。
+这些积分绝对收敛。事实上，对于 $0<u<1$，
+\[
+\int_0^1\frac{ds}{1-us}=\frac{-\log(1-u)}{u},
+\]
+而 $(-\log(1-u))/\sqrt{1-u^2}$ 在 $(0,1)$ 上可积。
+这在对 $s$ 积分后控制了 $M$ 的被积函数的绝对值；对 $Z$ 的相应断言更弱。
+乘上有界的多项式因子仍保持这一控制。
+它也保证下文所用的几何级数可以逐项积分。
+
+对于每个原始列指标 $b\le j<L$，令
+\[
+F_j(r)=M(P_r,j)-\frac32 Z(D_r,j)\qquad(0\le r<n).
+\]
+整个证明中使用的行列式为
+\begin{equation}\label{eq:determinant}
+\Delta_N=\det_{0\le r,k<n}
+\left(M\bigl(P_r,s^{b+k}(1-s)^q\bigr)
+      -\frac32Z\bigl(D_r,s^{b+k}(1-s)^q\bigr)\right).
+\end{equation}
+因此，若 $\mathcal F$ 是以 $F_j$ 为列的 $n$ 行 $n+q$ 列矩阵，
+则式~\eqref{eq:determinant} 中的矩阵为 $\mathcal F\mathcal T$，
+其中整矩阵 $\mathcal T$ 的条目为
+\begin{equation}\label{eq:integer-filter}
+\mathcal T_{j,k}=(-1)^{j-b-k}\binom{q}{j-b-k},
+\qquad b\le j<L,\quad 0\le k<n.
+\end{equation}
+超出通常取值范围的二项式系数规定为零。
+特别地，滤波所需的全部原始列都位于接触范围 $j<L$ 内。
+
+\subsection{矩的求值与消去}
+
+置
+\begin{equation}\label{eq:moment-values}
+c_l=4^{-l}\binom{2l}{l}\quad(l\ge0),\qquad
+m_i=\int_{-1}^1t^i\frac{|t|}{f(t)}\,dt
+=\begin{cases}\displaystyle\frac{2}{(i+1)c_{i/2}},&i\ge0\text{ 为偶数},\\
+0,&i\ge0\text{ 为奇数},\end{cases}
+\end{equation}
+并约定 $m_{-1}=0$。
+矩公式由对称性、$m_0=2$ 及分部积分推出；
+分部积分给出对于 $i\ge1$，有 $(i+1)m_i=i m_{i-2}$。
+全文约定，除非 $z$ 是非负整数，否则 $c_z$ 表示零。
+逐项积分给出
+\begin{equation}\label{eq:moment-series}
+M(i,j)=\sum_{u\ge0}\frac{m_{i+u}}{j+u+1},\qquad
+M(i,j)-M(i+1,j+1)=\frac{m_i}{j+1}.
+\end{equation}
+
+置 $K^-_d=M(d,0)$ 和 $K^+_d=M(0,d)$。它们的边界递推式为
+\begin{equation}\label{eq:boundary-recurrences}
+\begin{aligned}
+dK^-_d&=(d-1)K^-_{d-2}+m_{d-2}+m_{d-1} &&(d\ge2),\\
+K^-_1&=2,\\
+(d-1)K^+_d&=(d-2)K^+_{d-2}+\frac{2}{d-1} &&(d\ge2).
+\end{aligned}
+\end{equation}
+对于第一个递推式，矩递推式给出逐项恒等式
+\[
+\frac{d m_{d+u}-(d-1)m_{d+u-2}}{u+1}
+=m_{d+u-2}-m_{d+u}.
+\]
+由于当 $v\to\infty$ 时 $m_v\to0$，右侧求和时逐项相消。
+在 $d=1$ 时使用同一恒等式，并略去乘有 $d-1$ 的项，
+得到 $K^-_1=m_{-1}+m_0=2$。
+对于最后一个递推式，将第一个级数的指标平移二，便留下对应于 $u\ge2$ 的项
+\[
+\frac{(d-1)m_{u-2}-(d-2)m_u}{d+u-1}=m_{u-2}-m_u.
+\]
+这些项的和为 $2$；余下的边界项为 $-2(d-2)/(d-1)$，
+从而得到所述结果。
+
+两个独立的初值为
+\begin{equation}\label{eq:boundary-starts}
+K^-_0=K^+_0=4G,\qquad K^+_1=\frac{\pi^2}{4}=\frac32\zeta(2).
+\end{equation}
+为验证第一个初值，先对 $s$ 积分，再在正半区间上令 $t=\sin\theta$。得到
+\[
+K^-_0=\int_0^{\pi/2}\log\frac{1+\sin\theta}{1-\sin\theta}\,d\theta
+=-4\int_0^{\pi/4}\log\tan v\,dv=4G.
+\]
+最后一个等式由代换 $x=\tan v$，
+并将 $(1+x^2)^{-1}$ 的几何级数乘以 $-\log x$ 后积分得到。
+对于另一个初值，式~\eqref{eq:moment-series} 和式~\eqref{eq:moment-values} 给出
+\[
+K^+_1=\sum_{k\ge1}\frac{1}{2k^2c_k}.
+\]
+微分方程 $(1-x^2)y''-xy'=2$ 连同初始条件 $y(0)=y'(0)=0$，
+确定 $y=(\arcsin x)^2$ 的 Taylor 级数为
+$\sum_{k\ge1}x^{2k}/(2k^2c_k)$。
+其系数非负，因此可用单调收敛令 $x=1$，得到 $\pi^2/4$。
+为完整起见，将
+\[
+\sum_{k\ge1}\frac{\rho^k\sin(kx)}{k}
+=\operatorname{Im}\bigl(-\log(1-\rho e^{ix})\bigr),\qquad0<\rho<1,
+\]
+在 $0<x<\pi$ 上积分，并令 $\rho\uparrow1$，得到
+$2\sum_{k\text{ 为奇数}}k^{-2}=\pi^2/4$。
+这里虚部一致有界，且趋于 $(\pi-x)/2$，所以可以应用控制收敛。
+奇数项的和为 $3\zeta(2)/4$，这就证明了式~\eqref{eq:boundary-starts} 中的最后一个等式。
+
+通过有理递推式 \eqref{eq:moment-series}--\eqref{eq:boundary-recurrences} 定义 $M^0(i,j)$，
+仅将初值 $K^-_0=K^+_0$ 及 $K^+_1$ 替换为零。
+更明确地，设 $k^-_d,k^+_d$ 满足式~\eqref{eq:boundary-recurrences}，并取
+\begin{equation}\label{eq:rational-starts}
+k^-_0=k^+_0=k^+_1=0,\qquad k^-_1=2.
+\end{equation}
+那么，以下公式无歧义地确定整个数组：
+\begin{equation}\label{eq:diagonal-reduction}
+M^0(i,j)=
+\begin{cases}
+\displaystyle k^-_{i-j}-\sum_{k=1}^{j}\frac{m_{i-j+k-1}}{k},&i\ge j,\\[6pt]
+\displaystyle k^+_{j-i}-\sum_{k=j-i+1}^{j}
+                  \frac{m_{k-(j-i)-1}}{k},&i<j.
+\end{cases}
+\end{equation}
+空和为零。我们还将使用如下代数约定
+\begin{equation}\label{eq:negative-boundary}
+M^0(-1,j)=k^+_{j+1}\qquad(j\ge0);
+\end{equation}
+它并不定义一个额外的积分。
+令 $B_i^{(d)}=\sum_{k=1}^i k^{-d}$，其中 $B_0^{(d)}=0$，并置
+\begin{equation}\label{eq:rational-z}
+Z^0(i,j)=\begin{cases}
+-B_i^{(2)},&i=j,\\[2pt]
+\displaystyle\frac{B_i^{(1)}-B_j^{(1)}}{i-j},&i\ne j.
+\end{cases}
+\end{equation}
+各矩的求值为
+\begin{equation}\label{eq:rational-decomposition}
+\begin{split}
+M(i,j)&=M^0(i,j)+4G c_{(i-j)/2}
+                      +\frac32\zeta(2)c_{(j-i-1)/2},\\
+Z(i,j)&=Z^0(i,j)+[i=j]\zeta(2).
+\end{split}
+\end{equation}
+事实上，负号与正号边界递推式的齐次部分，恰好通过这两个 $c$-核传递初值。
+对角约化保持两个指标之差。
+关于 $Z$ 的公式由
+\[
+Z(i,j)=\sum_{u\ge0}\frac{1}{(i+u+1)(j+u+1)}
+\]
+推出：在 $i\ne j$ 时作部分分式分解，在 $i=j$ 时直接计算即可。
+
+为便于后面的赋值计算，显式解出有理边界递推式很有帮助。定义
+\begin{equation}\label{eq:h-star}
+H_z^*=\begin{cases}
+c_{z/2},&z\ge0\text{ 为偶数},\\
+\displaystyle\frac{1}{z c_{(z-1)/2}},&z\ge1\text{ 为奇数}.
+\end{cases}
+\qquad\frac{H_{z+2}^*}{H_z^*}=\frac{z+1}{z+2}.
+\end{equation}
+则
+\begin{equation}\label{eq:explicit-boundary-arrays}
+\begin{split}
+k^-_u&=\begin{cases}
+\displaystyle H_u^*\sum_{\substack{1\le z\le u\\z\ \text{为偶数}}}
+            \frac{2}{z^2(H_z^*)^2},&u\text{ 为偶数},\\[6pt]
+\displaystyle H_u^*\sum_{\substack{1\le z\le u\\z\ \text{为奇数}}}
+            \frac{2}{z},&u\text{ 为奇数},
+\end{cases}\\
+k^+_{u+1}&=H_u^*\sum_{\substack{1\le z\le u\\z\equiv u\ (2)}}
+                 \frac{2}{z^2H_z^*}\qquad(u\ge0).
+\end{split}
+\end{equation}
+为看出这一点，将每个递推式除以适当的 $H^*$，
+并使用式~\eqref{eq:h-star} 中的比值。
+对于负号递推式，除法后的非齐次增量在 $z$ 为偶数时为 $2/(z^2(H_z^*)^2)$，
+在 $z$ 为奇数时为 $2/z$。
+奇数情形以 $k^-_1/H_1^*=2$ 为初值。
+对于正号递推式，增量为 $2/(z^2H_z^*)$，初值为 $k^+_1=0$ 及 $k^+_2=2$。
+这证明了全部公式，包括空和情形。
+
+\begin{proposition}\label{prop:rationality}
+每个原始条目 $F_j(r)$ 都属于 $\mathbb Q+\mathbb QG$。
+因此，若 $G\in\mathbb Q$，则对于每个正整数 $N$，有 $\Delta_N\in\mathbb Q$。
+\end{proposition}
+\begin{proof}
+由于 $f(t)^{-1}=\sum_{l\ge0}c_l t^{2l}$，
+$F_j(r)$ 中 $\zeta(2)$ 的系数为
+\[
+\frac32\left(\sum_i[t^i]P_r\,c_{(j-i-1)/2}-[t^j]D_r\right)
+=\frac32[t^j]\left(\frac{tP_r}{f}-D_r\right)=0
+\]
+这里使用了式~\eqref{eq:contact} 及 $j<L$。更明确地，
+\begin{equation}\label{eq:rational-raw-entry}
+F_j(r)=\sum_i[t^i]P_r
+       \left(M^0(i,j)+4G c_{(i-j)/2}\right)
+       -\frac32\sum_i[t^i]D_r Z^0(i,j).
+\end{equation}
+该断言由有理数组及整滤波矩阵推出。
+\end{proof}
+
+\subsection{素数二处的一致估计}
+
+我们归一化为 $v_p(p)=1$，并置 $v_p(0)=+\infty$。
+本节余下部分假设 $G\in\mathbb Q$，并也将其视为 $\mathbb Q_2$ 中的元素。
+允许依赖于这个固定有理数的常数，将带有下标 $G$。
+
+\begin{proposition}\label{prop:two-adic}
+令 $\delta=(q+g+h)/n=5/24$，则对于每个正整数 $N$，有
+\begin{equation}\label{eq:two-adic-bound}
+v_2(\Delta_N)\ge
+-\left(\frac{\delta}{2}+\frac{\delta^2}{8}\right)n^2
+-O_G\bigl(n\log(n+2)\bigr)
+=-\frac{505}{4608}n^2-O_G\bigl(n\log(n+2)\bigr).
+\end{equation}
+同一界也适用于原始列矩阵的每个满阶子式。
+\end{proposition}
+\begin{proof}
+首先构造几何矩级数的一个 $2$-进版本：
+\begin{equation}\label{eq:two-adic-smoothing}
+M_{\rm s}(i,j)=\sum_{k\ge0}\frac{m_{i+k}}{j+k+1}\quad\text{在 }\mathbb Q_2.
+\end{equation}
+对于偶数 $u$，阶乘公式给出
+\[
+v_2(m_u)=1+u-v_2\binom{u}{u/2}
+\ge u+1-\log_2(u+1).
+\]
+最后一个界，例如可由阶乘的取整公式相减得到：
+每个二进制数位对二项式系数赋值的贡献至多为一。
+奇数阶矩为零。
+因此，若 $0\le i,j<H$，则式~\eqref{eq:two-adic-smoothing} 的每个非零项的赋值至少为
+\begin{equation}\label{eq:smoothing-tail-bound}
+i+k+1-2\log_2(H+k)
+\ge i+1-2\log_2 H+k-2\log_2(k+1)
+\ge i-2\log_2 H-1.
+\end{equation}
+中间的表达式随 $k$ 趋于无穷大。
+因此无穷尾项收敛，且最后这个界对所有项及所有 $0\le i,j<H$ 都一致成立。
+特别地，$v_2(M_{\rm s}(i,j))\ge i-2\log_2H-1$。
+
+对角递推式和两个边界递推式对 $M_{\rm s}$ 同样成立。
+同样的有限逐项相消计算即可证明这一点，因为其尾项在 $2$-进意义下趋于零。
+特别地，其负号边界序列在一处的初值必为 $2$。
+因此，$M_{\rm s}$ 与有理部分 $M^0(i,j)+4G c_{(i-j)/2}$ 之间恰有两个齐次差异项。
+记
+\begin{equation}\label{eq:two-adic-discrepancies}
+e_1=4G-M_{\rm s}(0,0),\qquad e_2=-M_{\rm s}(0,1).
+\end{equation}
+它们是 $\mathbb Q_2$ 中的固定元素，独立于 $N$ 以及全部次数指标，并且
+\[
+M^0(i,j)+4G c_{(i-j)/2}
+=M_{\rm s}(i,j)+e_1c_{(i-j)/2}+e_2c_{(j-i-1)/2}.
+\]
+将最后一个核与 $P_r$ 收缩，并应用式~\eqref{eq:contact}，
+可将每个原始列表示为三个列向量之和：
+\begin{equation}\label{eq:two-adic-column-types}
+\begin{split}
+F_j(r)&=S_j(r)+E_j(r)+B_j(r),\\
+S_j(r)&=M_{\rm s}(P_r,j),\\
+E_j(r)&=e_1\sum_i[t^i]P_r\,c_{(i-j)/2},\\
+B_j(r)&=\sum_i[t^i]D_r\left(e_2[i=j]-\frac32Z^0(i,j)\right).
+\end{split}
+\end{equation}
+若任一差异项为零，则相应的加项消失；
+不需要给零常数指定有限赋值。
+
+下面给出这些列所需的系数界与分母界。
+去掉因子 $(1-t)^h$，并将所得多项式写成
+\begin{equation}\label{eq:unconvolved-coefficients}
+\frac{P_r(t)}{(1-t)^h}=\sum_{u\ge0}p_{r,u}t^{C-1-u},\qquad
+\frac{D_r(t)}{(1-t)^h}=\sum_{u\ge0}d_{r,u}t^{C-1-u}.
+\end{equation}
+这里的所有和都是有限的。
+对 Chebyshev 递推式归纳可知，$T_d$ 中 $x^u$ 的系数的赋值至少为 $u-1$，
+而 $U_d$ 中该系数的赋值至少为 $u$；
+在 $u=0$ 时，这一断言仅使用整性。因此
+\begin{equation}\label{eq:coefficient-valuation}
+v_2(p_{r,u})\ge u-1,\qquad v_2(d_{r,u})\ge u-1.
+\end{equation}
+与 $(1-t)^h$ 卷积仅使用整数系数。
+结合式~\eqref{eq:smoothing-tail-bound} 和 \eqref{eq:coefficient-valuation}，
+$S_j$ 的每个条目的赋值至少为 $C-2\log_2H-3$。
+
+置 $L_2=\lfloor\log_2H\rfloor$。式~\eqref{eq:rational-z} 给出
+\begin{equation}\label{eq:harmonic-two-adic}
+v_2(Z^0(i,j))\ge-2L_2\qquad(0\le i,j<H).
+\end{equation}
+事实上，$d$ 阶调和和的赋值至少为 $-dL_2$；
+当 $i\ne j$ 时，除以 $i-j$ 至多再损失 $L_2$。
+超度量不等式不会因这些和或多项式卷积中的项数而带来损失。
+
+选取一个固定的非负整数 $K_G$，使 $v_2(e_1),v_2(e_2)\ge-K_G$。
+令 $\mathbf p_u=(p_{r,u})_r$ 和 $\mathbf d_u=(d_{r,u})_r$。
+式~\eqref{eq:two-adic-column-types} 中的例外列具有展开
+\[
+E_j=\sum_u\mathbf p_u\,a_{u,j},\qquad
+B_j=\sum_u\mathbf d_u\,b_{u,j},
+\]
+其中
+\begin{align*}
+a_{u,j}&=e_1\sum_{v=0}^h(-1)^v\binom hv
+                    c_{(C-1-u+v-j)/2},\\
+b_{u,j}&=\sum_{v=0}^h(-1)^v\binom hv
+ \left(e_2[C-1-u+v=j]-\frac32Z^0(C-1-u+v,j)\right).
+\end{align*}
+只需计入系数向量非零的 $u$，因此这些表达式中的全部矩指标都在 $0$ 与 $H-1$ 之间。
+由于 $v_2(c_l)\ge-2l$，每个有贡献的加项都给出
+\begin{equation}\label{eq:exceptional-scalar-bounds}
+v_2(a_{u,j})\ge u+j-H+1-K_G,\qquad
+v_2(b_{u,j})\ge-2L_2-1-K_G.
+\end{equation}
+
+现在按保持交替性所需的次序应用这些界。
+首先用 Cauchy--Binet 公式展开 $\det(\mathcal F\mathcal T)$。
+每一项都是一个整数乘以一个原始满阶子式，后者的列指标 $j_1,\ldots,j_n$ 互不相同。
+固定这样一个子式，按式~\eqref{eq:two-adic-column-types} 展开每一列，
+并考虑其中含 $m$ 个 $E$ 型列、$l$ 个 $B$ 型列和 $n-m-l$ 个 $S$ 型列的一项。
+
+将 $E$ 型列按固定向量 $\mathbf p_u$ 展开，将 $B$ 型列按固定向量 $\mathbf d_u$ 展开。
+第一组内的重复指标给出相同的系数向量，因而使行列式为零；第二组内也一样。
+我们既不声称，也不需要这两组之间的指标互不相同。
+因此对于非零项，有
+\[
+\sum_{E\text{ 型列}}u\ge\frac{m(m-1)}2,\qquad
+\sum_{B\text{ 型列}}u\ge\frac{l(l-1)}2.
+\]
+已经固定且互不相同的原始列指标还给出
+\[
+\sum_{E\text{ 型列}}j\ge mb+\frac{m(m-1)}2.
+\]
+式~\eqref{eq:coefficient-valuation} 和 \eqref{eq:exceptional-scalar-bounds} 表明，
+第一组至少贡献 $2\sum u+\sum j-Hm-K_Gm$。
+第二组至少贡献 $\sum u-O_G(l\log(H+2))$；
+平滑列至少贡献 $C(n-m-l)-O((n-m-l)\log(H+2))$。
+因此，每一项、每个原始子式以及最终滤波后的行列式都满足
+\begin{equation}\label{eq:two-adic-quadratic}
+\begin{split}
+v_2(\Delta_N)\ge{}&-O_G(n\log(n+2))\\
+&+\min_{\substack{m,l\ge0\\m+l\le n}}
+\left\{-(H-b)m+\frac32m^2+\frac12l^2+C(n-m-l)\right\}.
+\end{split}
+\end{equation}
+有限求和不会使赋值再有损失。
+
+为完整起见，对实数 $m,l$ 求极小值；这只会降低整数选取所得的极小值。
+由于 $C\ge n$，当 $l$ 增大到 $n-m$ 时，表达式递减，
+所以其极小值在 $l=n-m$ 处取得。
+利用 $H-b=n(1+\delta)$，余下的表达式为
+\[
+\frac{n^2}{2}-(2+\delta)nm+2m^2
+=2\left(m-\frac{(2+\delta)n}{4}\right)^2
+ -\left(\frac\delta2+\frac{\delta^2}{8}\right)n^2.
+\]
+这就证明了式~\eqref{eq:two-adic-bound} 以及所述每个原始子式的界。
+\end{proof}
+

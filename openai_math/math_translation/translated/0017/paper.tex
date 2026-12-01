@@ -1,0 +1,108 @@
+% 原稿遵循 Apache-2.0 许可；本文件已作完整中文翻译与排版修改，2026-11-16。
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+% 保留原公式写法，以标准 OT1 数学重音字形修复 XeLaTeX 中的 acute 缺字。
+\DeclareSymbolFont{translationaccents}{OT1}{cmr}{m}{n}
+\SetSymbolFont{translationaccents}{bold}{OT1}{cmr}{bx}{n}
+\makeatletter
+\AtBeginDocument{%
+  \DeclareMathAccent{\acute}{\mathord}{translationaccents}{"13}%
+  \NewCommandCopy\translation@acute\acute
+  \renewcommand{\acute}[1]{{\def\accentclass@{0}\translation@acute{#1}}}%
+}
+\makeatother
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{microtype,tikz-cd}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Bogomolov-Pop 重构定理},pdfauthor={OpenAI}}
+\setlength{\emergencystretch}{1.5em}
+\usepackage[nameinlink,capitalise,noabbrev]{cleveref}
+\ExplSyntaxOn
+\cs_if_exist:cT { firstaid@cref@updatelabeldata }
+  { \exp_args:Nc \__ctex_cleveref_hook_aux:N { firstaid@cref@updatelabeldata } }
+\ExplSyntaxOff
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{remark}[theorem]{注}
+\AddToHook{env/theorem/begin}{\crefalias{theorem}{theorem}}
+\AddToHook{env/proposition/begin}{\crefalias{theorem}{proposition}}
+\AddToHook{env/lemma/begin}{\crefalias{theorem}{lemma}}
+\AddToHook{env/corollary/begin}{\crefalias{theorem}{corollary}}
+\AddToHook{env/definition/begin}{\crefalias{theorem}{definition}}
+\AddToHook{env/remark/begin}{\crefalias{theorem}{remark}}
+\crefname{theorem}{定理}{定理}\Crefname{theorem}{定理}{定理}
+\crefname{proposition}{命题}{命题}\Crefname{proposition}{命题}{命题}
+\crefname{lemma}{引理}{引理}\Crefname{lemma}{引理}{引理}
+\crefname{corollary}{推论}{推论}\Crefname{corollary}{推论}{推论}
+\crefname{definition}{定义}{定义}\Crefname{definition}{定义}{定义}
+\crefname{remark}{注}{注}\Crefname{remark}{注}{注}
+\crefname{equation}{式}{式}\Crefname{equation}{式}{式}
+\crefname{section}{节}{节}\Crefname{section}{节}{节}
+\crefname{subsection}{节}{节}\Crefname{subsection}{节}{节}
+\crefname{part}{部分}{部分}\Crefname{part}{部分}{部分}
+\crefname{figure}{图}{图}\Crefname{figure}{图}{图}
+\crefname{table}{表}{表}\Crefname{table}{表}{表}
+\crefformat{section}{第#2#1#3节}
+\Crefformat{section}{第#2#1#3节}
+\crefmultiformat{section}{第#2#1#3节}{和第#2#1#3节}{、第#2#1#3节}{和第#2#1#3节}
+\Crefmultiformat{section}{第#2#1#3节}{和第#2#1#3节}{、第#2#1#3节}{和第#2#1#3节}
+\crefrangeformat{section}{第#3#1#4至第#5#2#6节}
+\Crefrangeformat{section}{第#3#1#4至第#5#2#6节}
+\crefformat{subsection}{第#2#1#3节}
+\Crefformat{subsection}{第#2#1#3节}
+\crefmultiformat{subsection}{第#2#1#3节}{和第#2#1#3节}{、第#2#1#3节}{和第#2#1#3节}
+\Crefmultiformat{subsection}{第#2#1#3节}{和第#2#1#3节}{、第#2#1#3节}{和第#2#1#3节}
+\crefrangeformat{subsection}{第#3#1#4至第#5#2#6节}
+\Crefrangeformat{subsection}{第#3#1#4至第#5#2#6节}
+\newcommand{\crefpairconjunction}{和}
+\newcommand{\crefmiddleconjunction}{、}
+\newcommand{\creflastconjunction}{和}
+\newcommand{\crefrangeconjunction}{至}
+\newcommand{\crefpairgroupconjunction}{和}
+\newcommand{\crefmiddlegroupconjunction}{、}
+\newcommand{\creflastgroupconjunction}{和}
+\renewcommand{\proofname}{证明}
+\xeCJKsetup{CheckSingle=true}
+\newcommand{\Zell}{\mathbb Z_\ell}
+\newcommand{\Qell}{\mathbb Q_\ell}
+\newcommand{\Fell}{\mathbb F_\ell}
+\newcommand{\Gm}{\mathbb G_m}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Isom}{Isom}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\trdeg}{trdeg}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\Pic}{Pic}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Frob}{Frob}
+\title{Bogomolov--Pop 重构定理}
+\author{OpenAI}
+\date{原稿：2026 年 9 月 23 日\\中文译稿：2026 年 11 月 16 日}
+\begin{document}
+\maketitle
+\begin{abstract}
+我们证明 Bogomolov--Pop 重构猜想，适用于任意特征不同于 $\ell$ 的代数闭域上、超越次数至少为二的函数域。
+pro-$\ell$ 阿贝尔群的中心扩张数据决定了完美闭包及其常数域，其中恰好存在 Frobenius 歧义和 $\ell$ 进单位歧义。
+\end{abstract}
+\input{translation_note}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+\input{introduction}
+\input{preliminaries}
+\input{local-theory}
+\input{residual-tests}
+\input{pencil-bound}
+\input{curve-recovery}
+\input{reconstruction}
+\begingroup\raggedright\interlinepenalty=10000
+\bibliographystyle{alpha}
+\bibliography{references}
+\endgroup
+\end{document}

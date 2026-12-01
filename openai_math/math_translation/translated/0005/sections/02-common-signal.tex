@@ -1,0 +1,121 @@
+% Modified: Chinese translation and typesetting, 2026-11-14.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{从共同信号到无零点半平面}
+\label{sec:analytic-reduction}
+
+证明的两个部分使用同一个解析原理。我们一方面直接估计一个特征标和，另一方面把它与一个含有目标 $L$ 函数倒数的 Mellin 积分进行比较。这两项比较中的幂次节省，随后使该倒数能够延拓越过最靠右的可能零点。我们对可变边界证明这一原理，使它可以分别用于 $11/12$ 和 $7/8$，而不必重复论证。
+
+全文始终取 $F=\mathbb Q(\sqrt{-3})$。只需考虑本原目标特征标。事实上，由本原特征标 $\eta$ 诱导的特征标，其 $L$ 函数与 $L_F(s,\eta)$ 仅相差有限个因子 $1-\eta(\mathfrak p)N\mathfrak p^{-s}$，而这些因子在 $\Re s>0$ 内均非零。定义
+\begin{equation}
+ \beta_* = \sup\left(\{1/2\}\cup
+ \left\{\Re\rho:\begin{array}{l}
+  1/2\le\Re\rho\le1,\quad L_F(\rho,\eta)=0\\
+  \text{对某个本原有限阶 Hecke 特征标 }\eta
+ \end{array}\right\}\right).
+ \label{old-eq:1.1b}
+\end{equation}
+其中不计入极点。Euler 乘积的绝对收敛性排除了 $\Re s>1$ 内的零点，因此 $1/2\le\beta_*\le1$。
+
+对于素理想的一个有限集合 $\mathcal S$，上标 $\mathcal S$ 表示删去相应的 Euler 因子：
+\[
+ L_F^{\mathcal S}(s,\eta)
+ =L_F(s,\eta)\prod_{\mathfrak p\in\mathcal S}
+       (1-\eta(\mathfrak p)N\mathfrak p^{-s}).
+\]
+在分歧素理想处，局部值为零。每个所列因子在 $\Re s>0$ 内均非零，因此删去有限个因子既不会在该区域产生零点，也不会去掉零点。
+
+\begin{proposition}[由共同信号得到的延拓]
+\label{lem:continuation-criterion}
+固定 $\sigma_0\in(1/2,1)$，并假设 $\Delta_0=\beta_*-\sigma_0>0$。令 $C(s)=s+c$，其中 $c\in\mathbb R$ 固定。假设可以不依赖目标特征标地选取数 $\omega,\sigma$，使得
+\[
+ 0<\omega<\Delta_0,\qquad \sigma>0
+\]
+对于每个本原有限阶 Hecke 特征标 $\eta$，假设存在有限集合 $\mathcal S$、定义在 $\Re s>\sigma_0$ 上的全纯函数 $H_\eta$，以及对所有充分大的实数 $Z$ 定义的函数 $J_\eta(Z)$，使得
+\begin{equation}
+ \sup_{\Re s>\sigma_0}|H_\eta(s)-1|\le\frac12.
+ \label{eq:signal-euler-contract}
+\end{equation}
+对于 $Z>0$，定义
+\begin{equation}
+ f_\eta(Z)=\frac1{2\pi i}\int_{\Re s=2}
+ Z^{C(s)}e^{(s-5/6)^2}
+ \frac{H_\eta(s)}{L_F^{\mathcal S}(s,\eta)}\,ds.
+ \label{eq:common-residue}
+\end{equation}
+假设当 $Z\to\infty$ 时，
+\begin{align}
+ |J_\eta(Z)|&\ll_\eta Z^{C(\sigma_0)+\omega},
+       \label{eq:low-probe-contract}\\
+ |J_\eta(Z)-f_\eta(Z)|&\ll_\eta Z^{C(\beta_*)-\sigma}.
+       \label{eq:high-probe-contract}
+\end{align}
+隐含常数、下限阈值、被排除的集合及函数 $H_\eta$ 可以依赖于 $\eta$。则这些假设与 $\beta_*>\sigma_0$ 矛盾。
+\end{proposition}
+
+\begin{proof}
+令
+\[
+ \epsilon_*:=\min\{\Delta_0-\omega,\sigma\}>0.
+\]
+由于 $C$ 的斜率为一，由三角不等式得
+\begin{equation}
+ |f_\eta(Z)|\ll_\eta Z^{C(\beta_*)-\epsilon_*}
+ \qquad (Z\ge Z_{0,\eta}).
+ \label{eq:uniform-saving}
+\end{equation}
+此外，$\epsilon_*\le\Delta_0-\omega<\Delta_0$，故 $\beta_*-\epsilon_*>\sigma_0$。
+
+我们还需要控制 $Z\downarrow0$ 时的情形。由式~\eqref{eq:signal-euler-contract}，$H_\eta$ 在 $\Re s>\sigma_0$ 上有界。倒数 Euler 乘积在 $\Re s\ge2$ 上具有绝对且一致的界。在每个固定带状区域 $2\le\Re s\le B$ 上，式~\eqref{eq:common-residue} 中的 Gaussian 因子为 $O_B(e^{-(\Im s)^2})$。因此，在矩形上应用 Cauchy 定理，可以把积分路径移到任意固定的 $B>2$，同时水平边上的积分趋于零。于是
+\[
+ |f_\eta(Z)|\ll_{\eta,B}Z^{B+c}\qquad(0<Z\le1).
+\]
+由于 $B$ 任意，该信号在原点附近具有任意快的幂次衰减。
+
+这个界与式~\eqref{eq:uniform-saving} 表明，
+\[
+ F_\eta(s):=\int_0^\infty f_\eta(Z)Z^{-C(s)}\,\frac{dZ}{Z}
+\]
+在 $\Re s>\beta_*-\epsilon_*$ 上局部一致收敛。在每个紧子集上，对原点附近的积分，选取比出现的所有实部都大的 $B$；在无穷远处，则使用式~\eqref{eq:uniform-saving}。因此，$F_\eta$ 在该半平面上全纯。
+
+我们不把积分路径移过零点，就能识别这个 Mellin 变换。令
+\[
+ A_\eta(s)=e^{(s-5/6)^2}
+             \frac{H_\eta(s)}{L_F^{\mathcal S}(s,\eta)}
+ \qquad(\Re s>1).
+\]
+函数 $A_\eta(2+it)$ 关于 $t$ 连续且可积。写成 $Z=e^u$，则式~\eqref{eq:common-residue} 成为
+\[
+ e^{-(2+c)u}f_\eta(e^u)
+   =\frac1{2\pi}\int_{\mathbb R}e^{itu}A_\eta(2+it)\,dt.
+\]
+由两个端点估计，左端关于 $u$ 可积。因此，通常的 Fourier 反演给出：对每个实数 $t$，都有 $F_\eta(2+it)=A_\eta(2+it)$。两端在 $\Re s>1$ 上均全纯，故由恒等定理得
+\[
+ F_\eta(s)=e^{(s-5/6)^2}
+             \frac{H_\eta(s)}{L_F^{\mathcal S}(s,\eta)}
+ \qquad(\Re s>1).
+\]
+
+式~\eqref{eq:signal-euler-contract} 蕴含：在 $\Re s>\sigma_0$ 内有 $|H_\eta(s)|\ge1/2$。因此，
+\[
+ e^{-(s-5/6)^2}\frac{F_\eta(s)}{H_\eta(s)}
+ \qquad(\Re s>\beta_*-\epsilon_*)
+\]
+给出了 $1/L_F^{\mathcal S}(s,\eta)$ 的全纯延拓。数 $\epsilon_*$ 的选取与 $\eta$ 无关。根据 $\beta_*$ 的定义，某个目标具有一个零点 $\rho$，满足 $\Re\rho>\beta_*-\epsilon_*$。该目标的倒数在 $\rho$ 处有极点，而被删去的因子在那里非零。这与上述延拓矛盾。
+\end{proof}
+
+命题~\ref{lem:continuation-criterion} 中的高侧估计相对于 $C(\beta_*)$ 衡量，而不是相对于 $C(\sigma_0)$。当一个行的贡献达到低侧尺度、但相对于假设存在的最靠右零点仍具有幂次节省时，这一区别很重要。第~\ref{part:eleven-twelfths}~部分使用
+\[
+ \sigma_0=\frac{11}{12},\qquad C(s)=s-\frac23,
+ \qquad C(\sigma_0)=\frac14,
+\]
+而第~\ref{part:seven-eighths}~部分使用
+\[
+ \sigma_0=\frac78,\qquad C(s)=s-\frac{11}{16},
+ \qquad C(\sigma_0)=\frac3{16}.
+\]
+只有正的幂次余量必须对目标一致。在两次应用中，固定特征标的常数、被排除的集合，以及充分大的下限阈值，都可以依赖于目标。
+
+\clearpage
+\part{准黎曼猜想}
+\label{part:eleven-twelfths}

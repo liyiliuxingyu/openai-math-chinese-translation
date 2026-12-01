@@ -1,0 +1,462 @@
+% Modified: Chinese translation and typesetting, 2026-11-13.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{CM 周期与行列式比较}\label{sec:cm}
+
+本节证明 CM 比较，即命题~\ref{prop:cm}，以及虚二次 \(S_3\) 基准所需的配对 CM 行列式公式。这里有两个不同的秩论证。首先，在\emph{已知}解析函数具有单零点的条件下，Heegner 论证 \eqref{eq:K0} 提供 Selmer 直线，并允许进行精确的周期及对数计算。其次，仅从 \(s_2(E)=1\) 出发，一个温和 Bockstein 检验检测单零点。配对公式属于第一个论证，并独立于第二个。
+
+\subsection{CM 实现与周期规范化}
+
+设 \(L\) 为虚二次域，\(f\) 为从 \(L\) 诱导的本原权二 CM 新形式，其 nebentypus 特征标平凡，层级为 \(N\)。用 \(F\) 表示其 Hecke 域，并令 \(F_c=FL\)。我们使用以下两种实现之一：
+\begin{enumerate}[label=(\roman*)]
+\item \(A=e_fJ_0(N)\)，其中 \(e_f\) 为有理轨道投影算子，极化 \(\lambda_A\) 从 \(J_0(N)\) 限制而来，代数特征微分 \(\omega\) 拉回为 \(f\,dq/q\)；
+\item 一条 CM 椭圆曲线 \(A/\mathbb Q\)，配以其主极化、本原新形式 \(f\)、\(F=\mathbb Q\)，以及一个极小 Néron 微分 \(\omega\)。
+\end{enumerate}
+在第一种情形，投影算子及到轨道因子的映射在模同源的意义下选取。为代数数据固定相容的复嵌入与二进嵌入。必要时扩大二进系数域后，用 \(\mathcal O\) 表示其整数环，\(\pi\) 表示一个一致化元。
+
+Rosati 对合固定 \(F\)。因此，极化配对、其在对偶 Tate 模上的有理逆，以及 Poincaré 高度配对，都具有取值于 \(F\) 的版本，它们到 \(\mathbb Q\) 的迹即为通常配对。在单个系数嵌入处，可通过投影一个自变量并应用通常配对来计算该配对。
+
+\begin{lemma}[CM 实现]\label{cm:realization}
+域 \(F\) 为实域，Hecke 特征标的值域为 \(F_c\)，且每个 Hecke 嵌入处的特征零 Tate 平面在 \(\mathbb Q\) 上绝对不可约。簇 \(A\) 是 \(\mathbb Q\) 单的，自同态代数为 \(F\)；在 \(L\) 上，其自同态代数为 \(F_c\)，CM 型从 \(L\) 诱导。
+\end{lemma}
+
+\begin{proof}
+由经典 CM 理论与 theta 级数理论 \cite[定理~1.1 与~1.4]{Schuett09}，\(N\) 可被 \(L\) 中分歧的各素数整除；Hecke 特征标 \(\varphi\) 的型为 \((1,0)\)，采用在模导子接近 1 的元素上满足 \(\varphi((x))=x\) 的约定（必要时交换方向）。由纯性及该形式的平凡行列式特征标，它由源上的共轭得到的特征标等于其复共轭：对于模数以外的有理自变量 \(n\)，当 \(n\) 为正时有 \(\varphi((n))=n\chi_L(n)\)。因此，\(F\) 为实域。
+
+\(\varphi\) 在良理想上的值域为 \(F_c\)。事实上，固定 \(F,L\) 的自同构至多使它改变一个有限特征标，且保持分裂素数处的迹与乘积不变。交换某个分裂素数处的两个值，不可能产生有限阶单位根比值（取幂直到得到射线主理想即可）。因此，由 Chebotarev 定理，该有限特征标平凡，而反向的生成关系来自迹及射线主理想上的值。
+
+由 CM 定理 \cite[第~3--4 节]{Ribet77}，或由良素数处的迹及半单性，这些 Tate 实现是特征标直线的诱导。在每个 Hecke 嵌入下，\(\mathbb Q\) 上的表示绝对不可约，而 \(L\) 上的两条直线之比为无限阶特征标。对于不同嵌入，这些平面不等价，因此其中的直线在 \(L\) 上也不可能相同。
+
+Faltings 定理 \cite{Faltings83} 蕴含 \(A\) 是 \(\mathbb Q\) 单的，自同态代数为 \(F\)，而在 \(L\) 上，其自同态构成代数 \(F_c\)。事实上，后一个代数包含 \(F\)；在所有有限系数素位处的局部，其基变换是各对不同特征标的中心化子代数，由特征标值的描述，它们就是 \(F_c/F\) 的二次 平展 代数。这在整体上确定了该二次 平展 代数。\(\mathbb Q\) 上的 \(F\) Lie 代数秩为一，因此在 \(L\) 上，整个域在其上的作用给出从 \(L\) 诱导的 CM 型。
+\end{proof}
+
+记 \(V=H^1_{\rm B}(A)\)，并选择标记方向，使得
+\[
+    V\otimes_F F_c=V_\alpha\oplus c V_\alpha,\quad
+    F_c\gamma=V_\alpha,\quad [\omega]_{\rm per}=p_\gamma\,\gamma .
+\]
+这里 \(c\) 是线性作用的实对合（以及从所选复共轭得到的 平展 传输），\(\gamma\) 为一个 CM 特征直和项的系数基，最后一个等式使用所选复分量及到 Betti 上同调的通常积分。在相容的 平展 记号中，使用
+\[
+       T_\alpha=\mathcal O\gamma(1),\qquad
+       M^*=T_\alpha\oplus cT_\alpha
+              =\operatorname{Ind}_{G_L}^{G_{\mathbb Q}}T_\alpha .
+\]
+有理化后的 \(M^*\) 是对偶阿贝尔簇的 Tate 模（带投影及扩大标量的 \(T_2(A^\vee)\)）。通过逆极化 Betti 配对，令 \(\mu=\langle\gamma,c\gamma\rangle_F\)；在投影 Jacobian 的情形，它使用拉回到曲线的两个类的杯积。事实上，投影算子正交，所以限制极化的逆配对，就是通过该投影算子的拉回配对。相应的对偶 Tate 交替极化形式除以 \(\mu\) 后，在 \(M^*\) 上为幺模的（在相容扭转基中，忽略符号）。在投影新形式规范化下，有
+\[
+                   \mu p_\gamma^2=-i\,8\pi^2(f,f)_N,                 \tag{C1}\label{eq:C1}
+\]
+相应地选择杯积符号：在此分量上 \(c[\omega]=[\bar\omega]\)，而楔积的积分恰好计算所述 Petersson 配对，不带 Hecke 域迹的重数。
+
+\begin{lemma}[虚二次剩余平面的 CM 提升]\label{cm:residual-lift}
+若一个 \(S_3\) 剩余平面 \(W/\mathbb F_2\) 具有虚二次子域 \(L\)，则存在如上的形式 \(f\)，使得 \(M^*/\pi\simeq W\otimes_{\mathbb F_2}\mathcal O/\pi\)。
+\end{lemma}
+
+\begin{proof}
+从一个包含判别式的、充分大的有理共轭不变模数出发；在有理单位上指定乘性剩余特征标 \(\eta(n)=\chi_L(n)\)，在整体单位上指定 \(\eta(e)=e^{-1}\)。当模数具有充分整除性时，两个像仅在 \(\pm1\) 处相交，且相容。将其延拓到所有可逆剩余类。在素于模数的主理想 \((x)\) 所成群上指定 \(x\eta(x)\)，再通过取根延拓到素于模数的分式理想。这给出型 \((1,0)\)，其 theta 形式（在本原层级处）的行列式特征标平凡，并由共轭不变性不成立而具有尖点性。
+
+该平面的剩余诱导特征标具有奇数阶，且共轭将其变为逆。将 Grössencharacter 乘以一个有限奇数阶 Teichmüller 特征标，使新的剩余诱导特征标等于所需的三阶特征标。这里使用阿贝尔类域论，按二者之商作扭转（或根据实现取逆）。该有限特征标反分圆，并且在模数以外的正有理自变量上平凡（分裂素数对通过取逆相消，惰性素数则由取逆及奇数阶得出）。因此，它不改变行列式特征标。两个剩余方向给出同一个诱导。
+\end{proof}
+
+\subsection{椭圆单位输入}
+
+我们使用 \(L\) 的射线塔中的范数相容有理椭圆单位系统 \(z_{2^\infty\mathfrak f}\)，规范化采用 \cite[第~3--4 节]{BF23} 的约定。
+
+\begin{theorem}[单个特征标的椭圆单位比较]
+\label{cm:external-units}
+令 \(\Gamma\simeq\mathbb Z_2^2\) 为射线塔群的自由 pro-\(2\) 因子，令 \(\Lambda_{\mathcal O}=\mathcal O[[\Gamma]]\)，并使 \(\Lambda(\chi)(1)\) 具有 \cite[第~4.1 节]{BF23} 中的有限特征标作用及正则变量作用。若 \(\mathfrak f_\chi\mid\mathfrak f\)，则在一般秩一上同调中有
+\[
+ \Lambda_{\mathcal O}z_{2^\infty\mathfrak f}
+ =
+ \det_{\Lambda_{\mathcal O}}^{-1}
+ R\Gamma\bigl(\mathcal O_L[1/2\mathfrak f],\Lambda(\chi)(1)\bigr).
+\]
+对于采用引理~\ref{cm:realization} 的理想特征标约定、型为 \((1,0)\) 的特征标动机，取一个可被其导子整除的模数及相容的 Betti 向量 \(\gamma\)，椭圆单位互反律在全纯分量上给出周期方程
+\[
+ \operatorname{per}\bigl(\exp^*z(\gamma)\bigr)
+       =L_{2\mathfrak f}(\bar\varphi,1)\gamma
+\]
+其中使用 \(\varphi\) 的相应标记。该方程也包含 \(L\) 值为零的情形。
+\end{theorem}
+
+行列式断言是以 \cite[定理~4.1]{BF23} 的形式表述的 Johnson-Leung--Kings 定理，每次应用于一个有限特征标。该定理包含 \(p=2\)。周期方程是 Kato 互反律 \cite[命题~15.9]{Kato04} 的 CM 形式 \cite[命题~3.1]{BF23}。后者在其约定中使用无穷型 \((-1,0)\)；这里的理想特征标约定是在 \(x\) 模导子充分接近 \(1\) 时满足 \(\varphi((x))=x\)。在阿贝尔簇实现中，周期映射是到 Betti 上同调的通常积分，并在延拓 CM 型域所选嵌入的嵌入处作投影。该周期映射中不插入因子二，也不插入基域迹。
+
+我们还使用此椭圆单位系统的分布关系。去掉一个新的良素理想 \(Q\)，就在单位的算术作用中插入 \(1-\mathrm{Fr}_Q^{-1}\)。辅助理想算子给出整的平滑化单位；平滑化理想与 \(6\) 及所有模数互素。在整个过程中，二进导子幂都可以增大。这些是采用 \cite[第~3.2 与~4.1 节]{BF23} 的规范化的 Robert 单位／Siegel 函数分布关系。
+
+模数 \(\mathfrak f\) 始终包含 CM 导子及额外允许的支撑。单位及扭转上同调上的特征标映射，都是未规范化的系数推前。
+
+\begin{lemma}[上同调集中时的特殊化]\label{cm:specialization}
+令 \(\psi\) 为一个额外允许的有限特征标，可以是平凡特征标。假设
+\[
+ R\Gamma\bigl(\mathcal O_L[1/2\mathfrak f],T_\alpha\psi\bigr)[1/2]
+\]
+具有一维的 \(H^1\)，且其他上同调均为零。则未平滑化的椭圆单位类满足
+\[
+ \mathcal O z(T_\alpha\psi)=
+ \mathcal D\bigl(R\Gamma(\mathcal O_L[1/2\mathfrak f],
+                                      T_\alpha\psi)\bigr).
+ \tag{C2}\label{eq:C2}
+\]
+这里将行列式与有理上同调直线识别。不需要关于复 \(L\) 值的非消失假设。
+\end{lemma}
+
+\begin{proof}
+将射线塔群分解为其挠因子与自由因子。在作 Tate 扭转之前，由 \(T_\alpha\psi\) 的挠特征标选择 \(\Lambda(\chi)\)，并在剩余特征标处对自由因子求值。\(\chi\) 远离 \(2\) 的导子由有限惯性计入。利用共尾性，增大 \(\mathfrak f\) 的二进部分，直到完整的整除关系 \(\mathfrak f_\chi\mid\mathfrak f\) 成立。使用向量 \(\gamma\) 作为基，必要时扩大 \(\mathcal O\)。
+
+记
+\[
+ C_\Lambda=R\Gamma\bigl(\mathcal O_L[1/2\mathfrak f],
+                                     \Lambda(\chi)(1)\bigr).
+\]
+令 \(\mathfrak q\) 为 \(\Lambda_{\mathcal O}\) 的特征零特殊化素理想。由假设，\(\mathfrak q\) 处的剩余域复形集中在次数一的一条直线中。因此，在极小完美模型中作消去，将局部化后的复形本身识别为该次数的一个秩一自由项。从而，定理~\ref{cm:external-units} 的一般行列式生成元特殊化为其实际的上同调推前。可以先使用在 \(\mathfrak q\) 处非零的平滑化乘子作此比较，再使用有理的未平滑化类。
+
+整行列式直线通过导出基变换特殊化：
+\[
+ \mathcal D(C_{\Lambda})\otimes_{\Lambda_{\mathcal O}}\mathcal O
+ \simeq
+ \mathcal D\bigl(R\Gamma(\mathcal O_L[1/2\mathfrak f],
+                                      T_\alpha\psi)\bigr).
+\]
+所选椭圆单位行列式生成元的特殊化，在对 \(2\) 取逆后，刚已被识别为指定类 \(z(T_\alpha\psi)\)。因此，这些格的相等恰好就是 \eqref{eq:C2}。虚二次基域上的算术／平展 比较及有限模型，保证上面的上同调基变换成立。该论证使用上同调集中性，而非 \cite[命题~4.1]{BF23} 中的非零 \(L\) 值假设。
+\end{proof}
+
+\begin{lemma}[Shapiro 引理与 CM 周期方程]\label{cm:period-transfer}
+假设 \(\psi\) 来自 \(\mathbb Q\) 上的 Dirichlet 特征标，在 \(2\) 处局部平凡，且省略的因子集合对共轭稳定。允许所有分歧素数，并仍用 \(z\) 表示 \(\mathbb Q\) 上 \(M^*\psi\) 中的 Shapiro 类。在 \(2\) 处以相容的几何 Artin 基作平凡化后，有
+\[
+ \exp^*z=\frac{L_{2\mathfrak f}(f,\psi^\pm,1)}{p_\gamma}\,\omega .
+ \tag{C3}\label{eq:C3}
+\]
+符号 \(\pm\) 固定有限特征标上的互反律约定；可以在全文中将变量取逆。
+\end{lemma}
+
+\begin{proof}
+这里及下文的省略记号，表示从 \(L\) 上的特征标 \(L\) 函数中省去所指的素理想（下文省去有理素数上方的整个集合，给出本原新形式扭转中省略的因子）。
+
+对以有限扭转修改后的型 \((1,0)\) 特征标，应用定理~\ref{cm:external-units} 的互反律方程，在相容的 Betti 及 平展 比较中使用 \(\gamma\otimes e_\psi\)，其中 \(e_\psi\) 是在恒等标记处规范化的 Artin 基。事实上，\(L\) 上的这个动机带系数地出现在 \(H^1(\operatorname{Res}_{H/L}
+A_H)\) 上，其中 \(H\) 切出该有限特征标，并对 CM 因子及有限 Artin 因子作投影。
+
+与互反律中的 CM 实现比较，只需有理同构：型 \((1,0)\) 的特征标动机，通过 CM 椭圆曲线的 Weil 限制实现在同源因子上（Hecke 特征标构造），且投影后的 Tate 特征标直线相同。随后，在 \(L\) 上作投影的 Faltings 定理 \cite{Faltings83} 提供一个带扩充数域系数、在此分量上非零的代数映射（先在所选素位作张量积，再在完备化之前选择一个非零映射），从而给出周期比较的同构。
+
+单位的上同调推前恰好按所指向量扭转，因为张量扭转与取像可以复合。在互反律中将 Hecke 特征标取共轭，给出同一个模 \(L\) 级数，并带有相容的有限范数特征标扭转。在 Shapiro 引理下，限制及到 \(V_\alpha\) 的投影保持 \(\exp^*\)；限制的相容性使用局部对偶性中的迹，而不加倍。只有 2 上方的一个基域嵌入，对此分量的 \(H^0(\Omega)\) 有贡献，即与全纯周期匹配的嵌入；即使 \(2\) 不分裂，在扩张标量后也如此。
+
+在分裂域上，按此标记对 Artin de Rham 基作几何求值，得到一个非零代数因子 \(b\) 乘以 \(e_\psi\)；其复比较与二进比较使用的是同一个 \(b\) 的两个嵌入。因此，按所述局部平凡化，取相对于 \(\omega\) 的标量时，它被约去。这证明了 \eqref{eq:C3}；系数推前不作规范化。
+
+类似地，对于一个在 2 处分裂的固定二次特征标，可以考虑 \(B=A^\varepsilon\)，配以传输后的极化、基及 \(\omega\)；在这些几何识别下（必要时为 \(\omega\) 扩张基域标量），分母仍为 \(p_\gamma\)。
+\end{proof}
+
+\par\smallskip\noindent\textbf{平滑化与 Euler 因子。}\enspace 在变动序列中，在作任何有限迹之前，使用一个固定非零平滑化，在特征标求值处记为 \(\Delta\)，以得到整的有界上同调。通过使变动 Dirichlet 特征标在平滑化理想的范数上平凡，可以使其 Euler 系统乘子在 \eqref{eq:C3} 中保持恒定且非零（它是范数与辅助平移乘子之差，由 CM 纯性而非零）。若这里使用了固定的清分母整数，也将其纳入同一个 \(\Delta\)。
+
+去掉一个良素理想 \(Q\) 的范数关系，在以 \(\gamma\) 扭转后，当其在剩余有限塔中完全分裂时，使用单个因子 \(1-\rho_{T_\alpha}(\mathrm{Fr}_Q)/\mathrm NQ\)：沿逆 Frobenius 平移传输 \(\gamma\)，恰好插入其 Frobenius 标量。带有额外有限扭转时也类似。在一个良分裂有理素数 \(r\) 处，令新特征标平凡并去掉两个理想，就给出 \(1-a_r/r+1/r\)（对应于固定分支上的实际形式）。
+
+\subsection{已知单零点处的水平对数}
+
+令 \(B=A\)，或令 \(B\) 为 \(A\) 的一个在 \(2\) 处分裂的固定二次扭转。用 \(f_B\)、\(N_B\) 及 \(\lambda_B\) 表示其本原形式、层级及极化，并在扭转中传输 \(\omega\)。令 \(S_f\) 包含 \(2\) 及全部必要的坏素数与分歧素数。将省略这些因子的未平滑化 Shapiro 类记为 \(z_B\)，并令
+\[
+ e_S=\prod_{q\in S_f}L_q(f_B,1)^{-1}.
+\]
+
+\begin{lemma}[特征微分对数的非消失性]
+\label{cm:log-nonzero}
+对于每个非挠点 \(P\in B(\mathbb Q)\)，有 \(\log_\omega P\ne0\)。
+\end{lemma}
+
+\begin{proof}
+Tate 特征标与 Faltings 定理 \cite{Faltings83} 将 \(B\) 在模 \(F\) 等变同源的意义下，识别为 \(f_B\) 的轨道因子。良素数处的迹表明其 Hecke 域仍为 \(F\)。特别地，\(B\) 是 \(\mathbb Q\) 单的。
+
+将 \(P\) 乘以一个整数，使其进入 \(2\) 进对数的定义域。其完整对数非零：对数在充分小的形式邻域上为单射，所以其核中的点为挠点。若 \(\log_\omega P=0\)，则这个非零完整对数位于 Lie 代数的真代数子空间 \(\ker\omega\) 中。\(p\) 进解析子群定理 \cite[定理~2.2]{FuchsPham15} 给出一个包含 \(P\) 的该倍数的代数子群 \(H\)，并满足 \(\operatorname{Lie}H\subseteq\ker\omega\)。有理非挠点生成的子群的 Zariski 闭包定义在 \(\mathbb Q\) 上；由 \(\mathbb Q\) 单性，它就是整个 \(B\)。因此，\(H=B\)，与 \(\ker\omega\) 是真子空间矛盾。
+\end{proof}
+
+\begin{proposition}[水平 CM 对数]\label{cm:tame-log}
+假设 \(L(f_B,s)\) 在 \(1\) 处具有单零点。则所选系数嵌入处的有理紧 Selmer 群为一维，标量扩张后由任意非挠有理点 \(P\) 生成。按投影 Kummer 记号，写成 \(z_B=\alpha\lambda_{B,*}(P)\)。使用取值于 \(F\) 的绝对 Poincaré 高度配对，有
+\[
+ \alpha=\pm e_S\log_\omega P\,
+       \frac{L'(f_B,1)}{p_\gamma H_{\lambda_B,F}(P,P)}.
+ \tag{C4}\label{eq:C4}
+\]
+经高度规范化的复表达式，通过证明中的代数比较作二进解释。
+\end{proposition}
+
+\begin{proof}
+按 \eqref{eq:T1}，在层级 \(N_B\) 处选择一个中心值非零的分裂 Heegner 虚二次伴随域 \(K'\)。它不同于 \(L\)：在 \(L\) 中分歧的素数整除 \(N_B\)，而它必须在 \(K'\) 中分裂。诱导平面在 \(K'\) 上仍绝对不可约，因为其两个特征标在合成域上仍然不同。将 Heegner 论证 \eqref{eq:K0} 应用于已知的乘积单零点，得到有理 Selmer 直线。非零的有理符号 Hilbert 迹与 Kummer 单射性给出 \(\dim_F B(\mathbb Q)_{\mathbb Q}=1\)。由 \eqref{eq:C3}，类 \(z_B\) 属于该 Selmer 直线。事实上，它的对偶指数为零，而由局部 Tate 挠点的有限性及对偶性，奇素位的局部 \(H^1\) 消失。引理~\ref{cm:log-nonzero} 给出 \(\log_\omega P\ne0\)。
+
+\par\smallskip\noindent\phantomsection\label{cm:construction:exponential}%
+\textbf{素数选择与指数坐标。}\enspace
+
+取该处的辅助指标素数 \(\ell\)，使其在 \(K'\) 中惰性、在 \(L\) 中分裂，并避开算子支撑及坏素数。由射线主理想值的论证，这样的 \(\ell\) 满足 \(a_{f_B}(\ell)\ne0\)。使用素数 \(r_i\)，以及来自 \(\lambda_i:(\mathbb
+Z/r_i)^\times\to\mathbb Z/2^{m_i}\)、\(m_i\to\infty\) 的偶温和特征标，并施加水平比较的指定条件，还使其在一个固定有限正规扩张 \(F_0\) 中分裂；该扩张包含 \(L\)、扭转数据、\(K'\) 的 Hilbert 类域，以及施加固定同余所需的域。如该处那样，使它们在固定支撑、平滑化范数及额外有限素数列表上平凡。在相应群系数中取 \eqref{eq:C3} 的平滑化类（包含 \(r_i\) 处的分裂理想对），其多项式指数坐标为 \(Z_i\)，并选定变量方向，使其对特征标 \(\chi=t^{\lambda_i}\) 插值 \(\bar\chi\)。由 2 处的分裂群系数，这些类及指数多项式具有有界分母。对于 \eqref{eq:T4}–\eqref{eq:T5} 所用的本原特征标，由 \eqref{eq:C3}，它们在指数一侧的求值为 \(\Delta e_S L(f_B,\bar\chi,1)/p_\gamma\)；在 \(t=1\) 处，通常的类为 \(\Delta e_r z_B\)，其中 \(e_r=1-a_{f_B}(r_i)/r_i+1/r_i\)。特别地，\(Z_i(1)=0\)。用 \(Z(v)\) 表示所得 \(Z_i(1+v)\) 的有界分母逐系数极限，并用 \(Z'\) 表示其线性系数。
+
+\par\smallskip\noindent\phantomsection\label{cm:construction:transversality}%
+\textbf{Frobenius 与高度的横截性。}\enspace 可以指定 \(r_i\to1\) 及极限 Frobenius \(g\)，使其在任意二进分量上都没有有限阶单位根 Tate 特征值，且在每个平面上的行列式为一。事实上，将全部二幂单位根以及需要使特征标平凡的素数的二幂根式加入 \(F_0\)，得到 \(D_0\)。通过某个与一不同的固定分圆标量对平移的共轭作用，可知它在 \(F_0\) 上的极大阿贝尔部分，相对于分圆塔具有有界指数。每个 CM 特征标在 \(F_0\) 上的分圆核上都有无限像（否则，利用正规性及无限阶反分圆比值上的取逆作用，比较共轭传输）。由其在 \(F_0\) 上的阿贝尔性，其在 \(G_{D_0}\) 上的像仍然无限。
+
+同时避开有限多个特征标的挠值原像（它们为内部为空的闭集）。由 Chebotarev 定理，可以用 Frobenius 逼近这样的 \(g\in G_{D_0}\)，并使所需的根及根式在同时充分的深度下分裂；使用与前面相同的本原根／剩余指数约定。用 \(a_*\) 表示所选平面上的极限迹。
+
+还可以对这个温和极限特征标，安排非零的 \(F\) 高度 \(h_{\lambda}^{\mathbb Q}(P,P)\)，这里的记号包含极化 \(\lambda_B\) 及指定系数投影。事实上，构造前面所用的双扩张提升，首个自变量取 \(P\)（在完整 Tate 模中的 Kummer 类为 \(x\)），并通过有理 \(F\) 自同态及标量扩张，对对偶自变量取线性组合，以投影到我们的嵌入（清除固定分母）。
+
+所得块与纤维上链 \(\beta,k\) 满足 \(dk=-\beta\cup x\)，其中 \(\beta\) 在相差符号的意义下代表投影后的 \(\lambda_{B,*}(P)\)；与 \(x\) 的通常求值计算投影配对。由特征零下的有限扩张限制，以及中心位似使像上的上同调消失，投影后的 \(x\) 在 \(G_{F_0(T_2B)}\) 上仍非零。一个位似同时按非恒等标量 \(m\) 作用：取 \(F_0\) 上分圆值为 \(m\ne1\) 的元素，将其与经复共轭传输所得元素相乘。加入根式塔不能使该限制为零：其平移商上的共轭，由这个位似元素按分圆标量 \(m^2\) 作用，从而排除了这样的非零连续等变映射。共同核在 \(\mathbb Q\) 上正规；投影后的 \(x\) 值在该核上张成整个平面。其中两个元素的交换子的 \(x,\beta\) 值为零，而其 \(k\) 值在相差符号的意义下，是 \(x\) 值之投影辛配对的两倍，因而可以非零。这允许在保持前述要求的同时调整 \(g\)，使得
+\[
+                k(g)-\beta(g) g_T (g_T-1)^{-1}x(g)\ne0
+\]
+其中 \(g_T\) 为 Tate 模上的作用。\eqref{eq:T2} 的除点计算，对组合中的每个双扩张都有效，且在逼近素数处，\((g_T-1)^{-1}\) 在所有分量上有界；它给出 \(h_{\lambda}^{\mathbb Q}(P,P)\) 在相差符号的意义下等于此值。这些高度的所有回溯取迹规则只使用两个 Poincaré 法则；范数在 \(K'\) 的同一些环类域上非分歧，而下层的预先除点使用 \(B\) 的剩余群阶的二部分的一致界。
+
+\par\smallskip\noindent\textbf{上同调导数。}\enspace 如 \eqref{eq:T2} 中那样，模参数平方的杯积计算给出
+\begin{equation}\label{cm:eq:cup-derivative}
+ Z'\log_\omega P
+   =\pm\Delta(2-a_*)\alpha h_{\lambda}^{\mathbb Q}(P,P).
+\end{equation}
+事实上，乘以一个固定倍数后，上闭链的一次导数项在相差特征标方向的意义下满足 \(d
+z_1=-\lambda_i\cup z_0\)，其中 \(z_0=\pm\Delta e_r\alpha\beta\)；必要时，在带系数的完整对偶 Tate 模中作调整，上同调等式来自范数与 Selmer 直线，且挠部分有界。与 \(x\) 作杯积，并加入相应的 \(\lambda_i\cup k\)。在 2 处，杯积使用通常的微分求值（投影类与 \(x\) 配对）；在 \(r_i\) 处，通过有界分母的 Frobenius 除点将 \(x\) 平凡化，恰好给出纤维计算；其余局部项如前在极限中为零。
+
+\par\smallskip\noindent\textbf{谱导数与交数导数。}\enspace 在层级 \(N_B\) 上，对 \(f_B\) 的块使用 \eqref{eq:T3}--\eqref{eq:T6} 的全纯及交数计算。得到
+\begin{equation}\label{cm:eq:spectral-derivative}
+ \begin{split}
+ C_Bp_\gamma L(f_B\otimes\varepsilon_{K'},1)
+                 \frac{Z'}{\Delta e_S}
+       &=\pm(2-a_*)h_{\rm pr}^{K'}(P_0,P_0),\\
+ C_B&=\frac{\sqrt{|\operatorname{disc}K'|}}
+                     {8\pi^2(f_B,f_B)_{N_B}}.
+ \end{split}
+\end{equation}
+这里 \(P_0\) 是 Jacobian 轨道因子上投影后的 Hilbert 迹，该因子带有限制极化，而 \(h_{\rm pr}\) 是所选嵌入处相应的取值于 \(F\) 的温和高度。两个比较步骤如下。
+\begin{enumerate}[label=(\roman*)]
+
+\item 使用 \eqref{eq:T5} 之前具有代数系数的隔离 Hecke 多项式，并清除固定分母。在指定嵌入处，Gram 及差分计算完全相同。对于第二个 \(L\) 因子，如 \eqref{eq:C1} 那样，对本原伴随形式使用一个 Betti 周期 \(p'\)，并使用同样的加性模符号多项式。由二次扭转、同源及 CM 特征微分，它与 \(p_\gamma\) 相差一个非零代数倍数。同样，\(p_\gamma\) 与层级 \(N_B\) 处 \eqref{eq:C1} 的 Betti 周期成代数比例。因此，\(C_B p_\gamma p'\) 是代数数；由固定的相对周期格（Manin--Drinfeld 定理及 CM Betti 直线），经周期规范化的伴随模符号具有有界分母。这些事实保证了给出 \eqref{eq:T5} 的有界系数插值及求导成立，只是现在以 \(p_\gamma,\Delta e_S\) 代替 \(\Omega_0,d_0\)。
+\item 有限交数匹配在投影之前，于同一条模曲线及 \(K'\) 的有向 Hilbert 轨道上进行。在配对中插入 Hecke 投影算子，就是应用由 \(F\) 分解的限制轨道极化（在此记号中不除以映射次数）。可以在该证明中的非分歧向上拉回之后，通过对应的线性组合来作投影。随后，在下层轨道因子上对缩放后的第一个自变量除点，并在 \(K'\) 上回溯取迹，由同样的双扩张规则以及 Frobenius 选择给出的剩余挠点一致界而成立。在 \eqref{eq:T4} 中作消去后，就得到 \eqref{cm:eq:spectral-derivative}。
+\end{enumerate}
+这一谱计算使用 Hilbert 迹本身及非零伴随值。它不使用 \(P\)、Selmer 直线的识别，也不使用非零高度的指定条件。
+
+\par\smallskip\noindent\textbf{与绝对高度的比较。}\enspace 在单零点情形，\eqref{eq:GZ} 对绝对投影配对给出
+\[
+ C_B L'(f_B,1)L(f_B\otimes\varepsilon_{K'},1)
+       =2H_{\rm pr}(P_0,P_0),
+\]
+一个到 \(B\) 的 \(F\) 等变同源，在有理系数下将 \(P_0\) 映入 \(F P\)（这也来自 \eqref{eq:K0} 中的符号与秩）；它对 \(\lambda_B\) 的拉回与限制极化相差一个 \(F^\times\) 中的元素。因此，\(H_{\rm
+pr}(P_0,P_0)/H_{\lambda_B,F}(P,P)\) 是非零代数数，而由双线性、伴随关系以及从 \(\mathbb Q\) 到 \(K'\) 的扩张，\(h_{\rm pr}^{K'}(P_0,P_0)\) 是 \(h_\lambda^\mathbb Q(P,P)\) 乘以该倍数的两倍。从而，\eqref{eq:C4} 中经复高度规范化的 \(L'/p_\gamma\) 通过一个代数标量获得二进解释；将两个导数计算结合，并约去非零因子，即得到 \eqref{eq:C4}。这里使用了带绝对高度规范化的 \eqref{eq:GZ}。
+\end{proof}
+
+\begin{corollary}[挠迹蕴涵]\label{cm:torsion-trace}
+在 CM 椭圆曲线背景下，只假设函数方程符号为负。选择一个中心值非零的分裂 Heegner 伴随域 \(K'\)，并构造同样的水平指数坐标 \(Z\)。素数选择需要满足上述谱条件，但不必满足涉及有理点 \(P\) 的附加指定条件。若投影 Hilbert 迹 \(P_0\) 为挠点，则 \(Z'=0\)。
+\end{corollary}
+
+\begin{proof}
+谱计算 \eqref{cm:eq:spectral-derivative} 仍然有效：其证明既未使用 \(L(f_B,s)\) 的单零点，也未使用生成 Selmer 直线的点。对于挠点 \(P_0\)，右边的温和高度为零。左边乘在 \(Z'\) 上的所有因子都非零，包括 \(L(f_B\otimes\varepsilon_{K'},1)\)。因此，\(Z'=0\)。
+\end{proof}
+
+\subsection{已知解析秩至多为一时的中心公式}
+
+设 \(E/\mathbb Q\) 为 CM 曲线，并令 \(M=T_2(E^\vee)\otimes\mathcal O\)。使用 \eqref{eq:C2}--\eqref{eq:C4} 中具有固定支撑的未平滑化类 \(z=z_E\)。令 \(a\) 为一个本原不变 Betti 同调向量，\(a^*(1)\) 为它在对偶 Tate 模上的极化像。
+
+\begin{lemma}[精确 CM 格指数]\label{cm:lattice-index}
+若 \(E\) 的解析阶为零或一，则
+\[
+ d\bigl(C^+(M),a^*(1)\wedge z\bigr)=v_2(\gamma(a)).
+ \tag{C5}\label{eq:C5}
+\]
+\end{lemma}
+
+\begin{proof}
+\(M\)（或与其可公度的 \(M^*\)）的通常整体上同调，在有理系数下仅在次数一有一条直线。事实上，Kummer Selmer 群的秩由经典 GZK 理论给出；由秩一情形的局部对数非零，严格对偶局部化在其中的核为零，而有限素位的局部 \(H^2\) 由对偶不变量消失而为零。因此，Poitou--Tate 对偶性使整体有理 \(H^2\) 为零，再由 Euler 示性数得到各秩。由 \eqref{eq:C2} 及 Shapiro 引理，将 \(M^*\) 的正复形的行列式生成元写在一般上同调中，就是 \((\gamma-c\gamma)(1)\wedge z\)，其中第一个向量表示实边界，第二个在有理系数下提升。事实上，考虑到扭转符号，\(M^*\) 上的实作用为正则作用，其自由不变量基如上所示。
+
+我们规范化为 \(v_2(2)=1\)。为计算指数，在比较这些格时，有限商的正 Euler 长度等于其模长度的相反数。对其作剩余滤过（使用共同子格或标量倍数）；由 CM 半单化，各组成因子或者平凡，或者由 \(L\) 上一条非平凡剩余直线诱导而不可约，此时共轭直线为其逆。对于平凡组成因子，这个 Euler 计算就是整体平方类与 Brauer 互反律：正上同调的 \(h^1,h^2\) 分别为 \(|S_f|, |S_f|-1\)，其中在定义正上同调时包含通常的实限制，且不存在其他项。平方类／Brauer 的算术上同调比较与图表约定中的相同（泛覆盖包含虚二次层）。对于诱导直线，使用 Shapiro 引理及 \(L\) 上通常的 Euler 示性数 \(-1\)，并进一步去掉一条实不变直线。可加性证明了长度断言。由实际极化的幺模性，从 \(M\) 到 \(M^*\) 的模基变换的行列式具有赋值 \(v_2(\mu)\)；因此，由长度计算，在固定正张量上，从 \(M^*\) 到 \(M\) 时 \(d\) 的变化为 \(+v_2(\mu)\)。并且，在扭转之前，由求值对偶性与反不变性，有 \(a^*=\pm(\gamma(a)/\mu)(\gamma-c\gamma)\)。这证明了 \eqref{eq:C5}。
+\end{proof}
+
+\begin{corollary}[已知低秩时的 CM 首项系数]
+\label{cm:known-low-rank}
+若 \(E/\mathbb Q\) 为 CM 曲线且 \(\an(E)\le1\)，则 \(X(E)=0\)。
+\end{corollary}
+
+\begin{proof}
+在秩零情形，\eqref{eq:C3} 给出 \(\exp^*z\) 相对于 \(\omega\) 的标量为 \(e_S L(E,1)/p_\gamma\)。在秩一情形，使用任意自由 Mordell--Weil 基 \(P\)，由 \eqref{eq:C4}，在该处经周期规范化的意义下有
+\[
+ v_2\left(\frac{\log_\omega(\lambda_{E,*}^{-1}z)}{(\log_\omega P)^2}\right)
+   =v_2\left(e_S\frac{L'(E,1)}{p_\gamma H(P)}\right)
+\]
+由于 \(p_\gamma\gamma(a)=\pm\Omega_0\)（连通周期），这些恰好是给出 \eqref{eq:L5} 及 \eqref{eq:P1} 的中心正复形计算中的对数／Haar 输入，带有赋值为 \(v_2(\gamma(a))\) 的共同乘子，且没有平滑化。具体地，该处的行列式原始赋值公式使用整实边界基 \(a^*(1)\)，减去 \(\sum_{v\in S_f}\tau_v+\operatorname{length}H^1(\mathbb
+R,T_2 E)\) 及二进 \(\Sha\) 长度，加上 \(2\tau_g\)，并插入上述标量的 \(v_2\)（秩零时为指数标量），以及局部对数像的指数 \(b\)。Haar 公式吸收 \(v_2(e_S)\) 与 \(b\)，给出 Tamagawa 因子及从连通周期到\emph{整个}周期的实分量修正。因此，\(d(C^+(M),a^*(1)\wedge z)=X(E)+v_2(\gamma(a))\)。此计算通过平坦性扩张标量；若一般元素需要分母才能整提升，则先对一个倍数应用长度公式，再由齐次性得出结论。与 \eqref{eq:C5} 比较，证明 \(X(E)=0\)。这里使用的基 \(P\) 是整个 Mordell--Weil 群模挠部分的一组基；因此，计算使用了定理~\ref{thm:main} 规定的调节子。
+\end{proof}
+
+\begin{corollary}[CM 余秩零]\label{cm:corank-zero}
+若 \(E/\mathbb Q\) 为 CM 曲线且 \(s_2(E)=0\)，则 \(\an(E)=0\) 且 \(X(E)=0\)。
+\end{corollary}
+
+\begin{proof}
+Poitou--Tate 给出通常整体上同调的有理集中性：它集中在次数一的一条直线上。Selmer 群为零的假设使其到二进奇异商的映射为单射，因而非零。由 \eqref{eq:C2}，\(z\) 生成该直线；由 \eqref{eq:C3}，其非零的奇异局部化蕴含 \(L(E,1)\ne0\)。
+应用推论~\ref{cm:known-low-rank}。
+\end{proof}
+
+\subsection{在解析简单零点假设下的配对 CM 行列式}
+
+\begin{proposition}[配对 CM 比较]\label{cm:paired}
+设 \(A=e_fJ_0(N)\) 具有规范化 \eqref{eq:C1}。假设 \(K\) 的基本判别式 \(-D<-4\) 为奇数，\(2N\) 在其中分裂，且 \(L(f/K,s)\) 在 1 处有简单零点。取 \(S\) 位于在 \(K\) 中分裂的有限有理素数之上，其中包括按素因子支撑意义理解的 \(2N\)，并默认为包含无穷素位；用 \(e_S\) 表示 \(f\) 在 \(\mathbb
+Q\) 上的省略乘子。在 \(A(K)_{\mathbb Q}\) 上置 \(P=e_f P_X\)，表示 \eqref{eq:GZ} 中的 Hilbert 迹。在 \(K\) 上考虑 \(M^*\) 上的复形 \(C_*\)。固定两个素位 \(w\mid2\) 中的一个，在该处施加严格条件，并在支撑中的其他每个有限素位处施加完整条件，包括 \(\bar w\)。则 \(C_*\) 有理无上同调，且其特征行列式的赋值为
+\[
+                 -d(C_*,1)=2v_2(e_S\log_{\omega,w} P).               \tag{C-pair}\label{eq:C-pair}
+\]
+此恒等式中的微分是规范化的新形式微分，与 \eqref{eq:M3} 中相同。
+\end{proposition}
+
+\begin{proof}
+这里仅使用所假设的 \(L(f/K,s)\) 的简单零点、Heegner 秩论证 \eqref{eq:K0}，以及命题~\ref{cm:tame-log} 中在已知简单零点情况下的比较。特别地，本证明不使用下文证明的 CM 余秩一逆命题。
+
+\par\smallskip\noindent\textbf{集中性与整诱导正合列。}\enspace
+
+这里 \(K\ne L\)，且与 \eqref{eq:C4} 中一样，该平面在 \(K\) 上仍绝对不可约。
+\eqref{eq:K0} 给出 \(\mathbb
+Q\) 上函数方程符号为正、负的分支的秩分别为 \(0,1\)；后者在原 Tate 模的 Kummer 像中由 \(P\) 生成，通过解扭将其视为符号相符的曲线或簇上的一个允许有分母的有理点（共轭符号为 \(-w(f)\)）。与前面一样，该生成元的对数非零。因此，由同一 Poitou--Tate 检验，\(\mathbb Q\) 上每个分支的通常整体上同调，即 \(M^*\) 或其由 \(\varepsilon_K\) 给出的二次扭转上的上同调，有理地仅在次数一有一条直线。起初也纳入 \(D\) 的素因子，以 \(e,e'\) 表示由此得到的 \(f,f\otimes\varepsilon_K\) 的省略乘子。通过从 \(L\) 出发的 Shapiro 同构，\eqref{eq:C2} 给出这些逆行列式的生成元 \(z_0,z_1\)。整诱导正合列在对角与差上具有分支（分别作为子对象与商对象）\(M^*,M^*\varepsilon_K\)，结合从 \(K\) 出发的 Shapiro 同构，便得到 \(\operatorname{res} z_0\wedge\operatorname{res} z_1/2\) 作为 \(K\) 上通常逆行列式的生成元。事实上，与扭转限制对应的反对角嵌入在商上复合为恒等映射的两倍。
+
+\par\smallskip\noindent\textbf{局部化行列式。}\enspace 由 \eqref{eq:C3} 和 \eqref{eq:C4}，该对元素在 \(w\) 处的局部化在次数一空间上有理地为同构，因为秩零因子上的指数非零，而另一因子上的有限 Kummer 对数非零；局部上同调有理地也没有其他次数。由整局部对偶性，利用除以 \(\mu\) 的交替 Tate 形式，其逆行列式体积通过杯积和不变量映射自对偶。因此，该局部化楔积的 \(d\) 值就是两个局部化向量的交叉配对的赋值（包括将楔积除以 2）。事实上，由于有限向量为各向同性向量，该基上的行列式配对的判别式在相差一个符号的意义下等于交叉配对值的平方。因此，严格条件的三角形在移除 \(D\) 之前给出
+\[
+   -d(C_{*,{\rm big}},1)
+       =v_2\left(\frac{e e'\,(\log_{\omega,w}P)^2 L'(f/K,1)}
+                              {2\mu p_\gamma^2 H_{\lambda_A,F}(P,P)}\right).
+\]
+在除以 \(\mu\) 之前，混合杯积在 \(F\) 配对中通过 \(\lambda_A^{-1}\) 将对偶指数与原 Kummer 对数配对求值。\eqref{eq:C3} 或 \eqref{eq:C4} 中符号相符的扭转在 \(K\) 上以及 \(w\) 处作几何识别，并使用所标明的 \(\omega,p_\gamma\)，由此传递的\emph{绝对}配对保持不变。精确的周期消去为
+\[
+ \frac{L'(f/K,1)}
+      {2\mu p_\gamma^2H_{\lambda_A,F}(P,P)}
+       =\frac{\pm i}{\sqrt D},
+\]
+这是由 \eqref{eq:C1} 和 \eqref{eq:GZ} 得到的。
+由于 \(D\) 为奇数，该值是二进单位。
+
+\par\smallskip\noindent\textbf{移除判别式素因子。}\enspace 通过局部化移除 \(D\) 的素因子，只减去其 \(f\) 的 Euler 乘子的赋值（每个分歧素位上均为良好的非分歧表示，\(M^*(-1)\) 上的奇异 Frobenius 块；这些素位处的扭转 Euler 因子为 1）。其余素位由于分裂而贡献 \(e_S^2\)，从而证明
+\eqref{eq:C-pair}。这就证明了所断言的行列式公式。
+\end{proof}
+
+\subsection{椭圆单位类的水平除子}
+
+余下的 CM 逆命题需要关于椭圆单位行列式坐标的两类信息。逐特征标定理控制它在有限特征标处的取值。下面的引理控制它在二以外的除子。其关于一般位置上集中性的假设将在下一小节通过 Bockstein 论证建立。
+
+\begin{lemma}[椭圆单位的水平非负性]
+\label{cm:horizontal-nonnegative}
+设 \(E/\mathbb Q\) 具有来自 \(L\) 的 CM，特征标格为 \(T_\alpha\)，并固定包含二和所有坏素数的支撑 \(S_f\)。选取在 \(L\) 中分裂且二进地趋于一的良好素数 \(r_i\)，以及偶的满射剩余特征标
+\[
+ \lambda_i:(\mathbb Z/r_i\mathbb Z)^\times
+                      \longrightarrow\mathbb Z/2^{m_i}\mathbb Z,
+ \qquad m_i\longrightarrow\infty.
+\]
+假设这些特征标消去固定支撑和平滑化范数，且 \(r_i\) 处的 Tate Frobenius 元趋于一个行列式为一且没有有限阶单位根特征值的元素。使用上文 CM 水平构造中的相容剩余指数与有限精度极限；这里不施加任何解析秩假设。
+
+置 \(R=\mathcal O[[v]]\)，并设 \(C\) 是 \(L\) 上 \(T_\alpha\) 的极限通常整体复形，标量作用为 \((1+v)^{\lambda_i}\) 或其一致选取的逆作用，允许固定支撑以及 \(r_i\) 上方的两个素位。设 \(Y\) 是带有一个固定非零平滑化乘子的椭圆单位类，必要时还乘以一个固定整数来消去分母。假设 \(C\) 在次数一有一条一般上同调直线，且没有其他一般上同调，并且 \(Y\) 在该直线上非零。相对于 \(\mathcal D(C)\) 的一个整生成元，将 \(Y\) 的坐标记为 \(U\in\operatorname{Frac}(R)\)。
+则
+\[
+ \operatorname{ord}_{\mathfrak p}U\ge0
+ \qquad\text{对每个高度一素理想 }\mathfrak p\subset R
+                    \text{，只要 }2\notin\mathfrak p.
+\]
+\end{lemma}
+
+\begin{proof}
+对一个不包含 \(2\) 的高度一素理想 \(\mathfrak p\)，我们在离散赋值环 \(R_{\mathfrak p}\) 上工作，并通过在 \(L\) 上逐次切换直线来证明非负性。在 \(R_{\mathfrak p}\) 的纤维上，原来允许的有限素位处所有局部对偶不变量均为零：在固定素位处，这是由恒定局部 Tate 挠性的有限性得到的；在旧的移动素位处，当 \(v\ne0\) 时使用惯性作用，当 \(v=0\) 时使用 Frobenius 条件。由下文的核计算，整体不变量也为零。因此，对当前的原问题（起初施加完整条件），在新的辅助素位处取下述非分歧或横截条件，在 Tate 对偶问题上取互补条件，由 Euler 公式与 Poitou--Tate，纤维上有
+\(h=\dim H^1=1+h^*\)
+其中 \(h^*\) 是次数一的对偶 Selmer 维数，该空间也单射到整体上同调中（切换平面上包括完整的局部 \(H^0\)）。由于局部商的秩相等，Euler 断言在切换后仍然成立；非分歧膨胀恢复旧复形。
+
+若 \(h>1\)，我们安排一个当前支撑之外的新素位 \(Q=Q_i\)，它在各阶段的标量域及之前的导数域中分裂，满足 \(\mathrm N Q\to1\)，Tate Frobenius 趋于 1，而且一般原上同调直线的一个本原约化以及某个非零对偶纤维类在其 Frobenius 上的求值都非零。在 \(R_{\mathfrak
+p}\) 上，局部求值由一条分裂的有限轴（在 Frobenius 上取值）和一条奇异轴（在温和生成元上取值）组成，每条轴的秩均为一；条件包括次数零而略去次数二。每条纯轴与对侧同类轴的配对为零，混合配对则是完美的：极限作用为平凡作用，这里使用递增的有限阶单位根精度以及图表约定中的温和／不变量计算。因此，这些就是引理~\ref{lem:foundations-line} 的局部比较，其中非分歧平面为纯有限平面。
+
+\par\smallskip\noindent\textbf{辅助射线域中的类群修正。}\enspace
+以 \(B_i/L\) 表示由 \(\lambda_i\) 给出的基础循环扩张，它在 \(r_i\) 上方的两个素位处均完全分歧。之前的切换将使用阶为 \(s_Q=2^{A_i}\) 的循环扩张 \(F_Q/L\)（参数可随 \(Q\) 而异），仅在 \(Q\) 处完全分歧，在其他地方非分歧，并且每个辅助素位均在基础域和所有其他导数域中分裂。选择固定素理想 \(I_j\)，使其给出类群的循环生成元（循环因子的阶为 \(h_j\)），\(I_j^{h_j}=(x_j)\)。对旧的辅助素位 \(Q\)，选取 \((y_Q)=Q\prod
+I_j^{-n_j}\)。选择新素位时避开这些 \(I_j\)。在 \(D_i/L\) 中纳入所有 \(2\) 幂阶单位根、\(x_j,y_Q\) 的二进根式、\(B_i\) 以及所有旧的 \(F_Q\)。若新素位在这些数据的足够高有限层次上分裂，则可在该层次构造具有任意所需有限 \(2^A\) 阶的上述 \(F_{Q_{\rm new}}\)：取一个消去单位及所有 \(x_j,y_Q\) 的本原剩余指数，在主理想上按它规定取值，再通过令 \(I_j\) 的像为零将其延拓到与模互素的理想上，这与理想类幂关系相容。它消去每个旧的 \(Q\)；射线互反律给出所述结论，而完全分歧性来自剩余像。可通过有限阶单位根同余条件纳入消去有限整体单位所需的根。
+
+\par\smallskip\noindent\textbf{带一致辅助数据的求值单射性。}\enspace
+对这些问题中的整体上同调类，在 \(\prod_i G_L\) 上的乘积求值中，向逐项固定所有 \(D_i\) 和恒定 Tate 作用的精确共同核的限制为单射。事实上，令 \(K_T\) 为由特征标作用和分圆 Tate 作用确定的扩张，它在 \(L\) 上为阿贝尔扩张（这里 \(T=T_\alpha\)）。它与 \(D_i^0:=L(\mu_{2^\infty}) B_i\prod_Q F_Q\) 的交恰为 \(L(\mu_{2^\infty})\)，这是由于在这些良好奇素位处的非分歧性以及各循环因子分别完全分歧。事实上，各惯性群分别仅满射到对应的整个因子上，而由同一分歧性质，这些因子共同独立。由于一个固定的非恒等分圆作用在 \(D_i^0\) 上的根式平移子群上的作用，\(D_i\) 在 \(L\) 上的阿贝尔部分相对于 \(D_i^0\) 具有有界指数。因此，\(D_i\) 上的 Tate 像仍包含 \(L(\mu_{2^\infty})\) 上的像的固定次幂（对 \(i\) 一致）。为说明这一点，将 \(K_T\) 在后一塔上的一个自同构延拓为在 \(D_i^0\) 上恒等，再提升到与阿贝尔部分的合成域；取有界次幂会消去该部分，因而消去 \(D_i\cap K_T\)。这就给出一个固定 \(D_i\) 的提升。由 CM 特征标论证，分圆核上的 \(T\) 特征标具有无限像。因此，某个在 \(D_i\) 上平凡的序列在 \(T\) 上以一个固定的无限阶标量作用（在对偶上以其逆作用），且它在模共同核的乘积商中为中心元素。利用特征零下的中心标量检验，再结合图表约定中的有限列表求值单射性，便证明了单射性，同时证明了整体不变量为零。在该核上，所要检验的两个指定类的取值具有可加性，且两个检验都不恒为零；可使它们同时非零。
+
+\par\smallskip\noindent\textbf{Chebotarev 与精度余量。}\enspace
+保持各元素在 \(D_i\) 上平凡，用前述标量提升的任意深次幂扰动所得选择，使其趋近于 Tate 恒等作用，并使 \(\rho_T-1\) 的赋值趋于无穷但始终有限。这些幂可在递增精度下保持所有旧的有限上链同余。再将 \(A_i\) 取得远大于这些量。有限层次上的 Chebotarev 现给出 \(Q_{\rm new}\)，满足所述求值及分裂数据，包括剩余取值规定，并有
+\begin{equation}\label{cm:eq:precision}
+\begin{gathered}
+ v_2(\mathrm NQ_{\rm new}-1)>A_i,\qquad
+ A_i-v_2(F_i-1)\longrightarrow\infty,\\
+ v_2(F_i-1)\longrightarrow\infty,\qquad
+ F_i=\rho_T(\mathrm{Fr}_{Q_{\rm new}}).
+ \end{gathered}
+\end{equation}
+在选定 \(A_i\) 之后，所有域及类的规定均可按需在 \(D_i\) 中使用更深的有限精度。在新素位处作局部惯性调整，不影响用于旧求值的 Frobenius。这就归纳地证明了所需的相容性；新导子在 \(L\) 上的范数关系中每次仅增加一个素\emph{理想}。
+
+\par\smallskip\noindent\textbf{导数类与有界下降。}\enspace
+对迄今已切换素位的子集 \(I\)，使用先在 \(H_I=B_i\prod_{Q\in I}F_Q\) 上的 \(T\) 中求值的平滑化椭圆单位类，将支撑 \(Q\in I\) 加入基础支撑，并相应增大椭圆单位导子。对它们施加 \(\prod_{Q\in
+I}\mathfrak D_Q\)，\(\mathfrak D_Q=\sum_{j=1}^{s_Q-1} j\sigma_Q^j\)，其中 \(\sigma_Q\) 为 \(Q\) 处一个定向温和生成元的像。在所有其他域中完全分裂时，删去 \(Q\) 的下层范数使用 \(p_Q=1-F_i/\mathrm N Q\)（其中 \(F_i\) 对应于此 \(Q\)），因而 \(p_Q/(F_i-1)\to-1\)。这些就是 \eqref{eq:C2}–\eqref{eq:C3} 中指定的椭圆单位平滑化、扭转与素理想 Euler 分布关系。群环恒等式
+\((\sigma_Q-1)\mathfrak D_Q=s_Q-N_Q\)（\(N_Q\) 为群元素之和），结合范数关系与精度余量，给出约化上同调中在递增精度下的整体不变性。
+
+在所有 \(H_I\) 上一致地，\(T/2^n\) 中的不变量及 \(H^1(T)\) 的挠性均被一个固定非零乘子消去（由上述完全分歧性，Tate 数据互不相交）。因此，在精确范数比较中，任何有理与整之间的挠性误差均可先在整上同调中消去，而另一个固定乘子通过膨胀—限制使这些不变的约化类下降到 \(B_i\)（障碍位于指数有界的不变量的上同调中）。这些选择对各子集通用；唯一性的损失同样有界。
+
+模递增的 Artin 精度，以水平特征标为权，将下降类从 \(B_i\) 作加权余限制。将所得极限类记为 \(Y_I\)，其中 \(Y_\varnothing\) 是 \(Y\) 的共同倍数；这些类可依次使用，同时保留旧的选择，必要时放慢工作精度的增长。
+
+\par\smallskip\noindent\textbf{精确的有限—奇异互换。}\enspace
+对 \(Q\in I\)，这些类在上述整坐标轴上满足极限关系
+\begin{equation}\label{cm:eq:interchange}
+f_{\rm loc}(Y_I)=0,\qquad
+                     s_{\rm loc}(Y_I)=\pm f_{\rm loc}(Y_{I-\{Q\}})
+\end{equation}
+事实上，在下降之前，施加其他导数并默认为已乘以共同乘子后，使用上层的整上闭链 \(b_Q\) 和下层的整上闭链 \(b\)（定义在 \(H_{I-\{Q\}}\) 上，再限制到上层）。它们在 \(Q\) 上方各自的局部惯性群上为零：局部系数非分歧，剩余域基数仍为 \(\mathrm N
+Q\)，并且 \(F_i\ne\mathrm N Q\)，这排除了到无挠模 \(T\) 的任何非零惯性映射。取 \(\sigma_Q\) 在惯性群中的提升，于是 \(\rho_T(\sigma_Q)=1\) 且 \(b_Q(\sigma_Q^{s_Q})=0\)。取剩余提升 \(\mathrm{Fr}\)，使其在此处所有阶段的有限循环域上平凡（在完全分歧因子中用惯性调整）。由上同调分布关系和非分歧求值，上层整体上链上的精确范数恒等式为
+\begin{equation}\label{cm:eq:cochain-norm}
+N_Q b_Q=p_Q b+d e,\qquad
+           (F_i-1)e=s_Q b_Q(\mathrm{Fr})-p_Q b(\mathrm{Fr})
+\end{equation}
+其中 \(e\) 为某个整元素。我们可单独将 \(Q\) 放在导数的最外层来计算（次序在类上可交换）。此外，上层上链还满足 \((\sigma_Q-1)\mathfrak D_Q b_Q=s_Q b_Q-N_Q b_Q\)，因为额外的由 \(\sigma_Q^{s_Q}\) 给出的内作用固定该上闭链。将约化后的下降上闭链的上层限制与 \(\mathfrak D_Q b_Q\) 匹配至相差一个上边缘。施加 \(\sigma_Q-1\)，便将其在 \(\sigma_Q\) 处的值的上边缘模所用精度识别为 \(-d e\)（不匹配所产生的上边缘由 \(\sigma_Q\) 固定）。不变量误差只损失有界精度，因此该值以同余意义趋于 \(-e\)。在约化之前取上述精确等式，由精度余量可知，该值在极限中与 \(b(\mathrm{Fr})\) 至多相差一个符号；这也算出了该处的下层下降值（上边缘调整产生一个可被 \(F_i-1\) 整除的项）。在 \(\mathrm{Fr}\) 本身上，上层导数 \(\mathfrak D_Q b_Q\) 的值为
+\(s_Q(s_Q-1)b_Q(\mathrm{Fr})/2\)，它趋于零，下降调整也再次消失。
+由于这些循环域在 \(L\) 上为阿贝尔扩张，完全分裂使得同一论证对所有平移及其传递的生成元均成立。因此，加权迹保留这些恒等式。由支撑可知，在不属于给定子集的其他新素位处，相应类的未切换条件为非分歧条件。具有上述局部坐标的上同调类，通过局部化三角形提升到检验离散赋值环上的所述 Selmer 问题。
+
+\par\smallskip\noindent\textbf{逆转切换。}\enspace
+这就是直线切换所需的求值之间的单位直线同构，其中各类在检验离散赋值环上为整类。由非零的原侧和对偶侧检验，每次这样的切换均使纤维上的 \(h\) 减少一，同时，由较小局部条件给出的三角形保持一般直线及其非零导数。用如上选取的新素位迭代。在 \(h=1\) 时，整性给出该处导数坐标的阶非负（单直线极小复形）。逆转这些行列式等式即得 \(\operatorname{ord}_{\mathfrak p} U\ge0\)，因为共同乘子在此为单位。
+
+\end{proof}
+
+\subsection{由 Selmer 余秩一推出的 CM 逆命题}
+
+\begin{proposition}[CM 余秩一]\label{cm:corank-one}
+若 \(E/\mathbb Q\) 为 CM 曲线且 \(s_2(E)=1\)，则
+\(\an(E)=1\) 且 \(X(E)=0\)。
+\end{proposition}
+
+\begin{proof}
+\par\smallskip\noindent\textbf{抽象 Selmer 类与横截温和方向。}\enspace
+
+奇偶性给出负的函数方程符号。我们将构造一个温和指数级数 \(Z(v)\)，使得 \(Z(0)=0\)，并证明 \(Z'(0)\ne0\)。随后，推论~\ref{cm:torsion-trace} 将说明 Hilbert 迹不是挠点，因此 Gross--Zagier 将检测出解析简单零点。证明 \(Z'(0)\ne0\) 的论证分为两部分：非零的 Selmer Bockstein 给出有限 Selmer 行列式的一个简单零点，而椭圆单位比较则使通常行列式坐标在同一个特征零中心处为单位。
+
+选取一个非消失的分裂伴随域 \(K'\) 以及推论~\ref{cm:torsion-trace} 的谱数据。
+在此阶段，不假设存在解析简单零点，也不假设存在张成 Selmer 直线的有理点。在那里使用一个温和素数序列 \(r_i\)，变量为 \(v\)，阶为 \(2^{m_i}\to\infty\)，作用由 \((1+v)^{\lambda_i}\) 或其逆给出。我们额外施加 \eqref{eq:P2}。更明确地，取未知中心检验 \eqref{eq:P2}–\eqref{eq:P3} 中的 \(x,\beta,k\)，分别位于 \(\mathbb Q\) 上原侧和极化对偶侧的实际 Tate 模及标量扭转 (1) 上，在固定支撑 \(S\) 外取具有非分歧数据的上链，并在乘以固定比例因子后为整上链。这里，有理 Selmer 群中 \(x\ne0\)，\(\beta=\operatorname{pol}(x)\)，\(dk=-\beta\cup x\)；与该处一样，由 Poitou--Tate 和局部 Kummer 各向同性，这样的选择存在。延拓系数后，将对偶 Tate 模有理地识别为 \(M^*\)。在固定完整 Tate 数据、\(F_0\) 以及\hyperref[cm:construction:transversality]{Frobenius 与高度构造}中的根和素数根式的核上，\(x\) 的值张成该平面：该处的论证（\(F_0\) 上的中心位似，排除余下取值经由分圆共轭平移分解的可能性，正规性与绝对不可约性）只需要 \(x\) 的上同调类非零。
+
+与该处一样，选择 \(g\)，使其固定所需的辅助数据，行列式为一且特征值不是有限阶单位根，并用共同核中的交换子调整，使得
+\begin{equation}\label{cm:eq:transverse-selmer}
+k(g)-\beta(g)g_T(g_T-1)^{-1}x(g)\ne0 .
+\end{equation}
+同一个上链恒等式保证该调整可行。通过逼近此 \(g\) 来选取 \(r_i,\lambda_i\)，满足上述 CM 水平序列的所有要求，包括在 \(L,F_0\) 中分裂，剩余根／根式精度递增，以及消去固定支撑和平滑化范数。
+
+\par\smallskip\noindent\textbf{通常与有限极限复形。}\enspace 使用 \(R=\mathcal O[[v]]\) 上、定义于 \(L\) 上的 \(T_\alpha\) 的完美极限通常整体复形 \(C\)，赋予上述标量作用，允许固定支撑及 \(r_i\) 上方的两个素位；等价地，由 Shapiro 可使用 \(\mathbb Q\) 上的 \(M^*\)。纳入平滑化椭圆单位类 \(Y\)；它在 2 处局部的分裂变量特殊化下（即该处标量作用对整个变量均平凡）的指数坐标，是将\hyperref[cm:construction:exponential]{指数坐标构造}应用于此序列而得到的有界分母级数 \(Z\)。平滑化与该计算中一样固定且非零。这里的所有比较均使用前面指定的通常有限自由图表与杯积图表。在固定素位处变量平凡；在两个旧的移动素位处有本原惯性指数，而在 \(v=0\) 处，行列式为一的 Frobenius 规定与范数极限 1 使两个通常局部复形均有理无上同调，非分歧项也无上同调。因此，该处的非分歧膨胀在中心处有理地恢复固定支撑的整体上同调。
+
+\par\smallskip\noindent\textbf{一阶 Bockstein。}\enspace 在离散赋值环 \(R_{(v)}\) 上，进一步在 2 处对诱导表示施加恒定 Kummer 直线条件，得到 \(C_F\)。该处的局部上同调是次数一的恒定平面，其奇异商由 \(\exp^*\) 测量。在 \(v=0\) 处，由余秩一与不变量为零（奇素位的局部项无上同调），Poitou--Tate 给出 \(C_F\) 仅在次数 1 和 2 各有一条上同调直线。其唯一的极小微分的阶为一。为证明这一点，反设其阶至少为二（包括微分为零的情形）。于是 \(\beta\) 可在诱导系数上模 \(v^2\) 提升，且在 2 处的局部化为有限的。这给出与 \eqref{eq:P3} 相同的 \(\mathbb Q\) 上闭上链检验，但现在没有补充素位。具体而言，乘以一个共同乘子后，在增长较慢的共尾精度下模 \(v^2,2^{n_i}\) 的各阶段代表具有常数项 \(\beta\) 的固定倍数；其导数 \(z_1\) 使 \(z_1\cup x\) 与 \(\lambda_i\cup k\) 的相应倍数之和为闭上链。这里，通过具有有界分母的映射识别可公度的格。提升与调整如 \eqref{eq:P3} 中一样由收缩和常数项的上边缘提升给出，保留二进局部化以及在该处恒定局部模型上与 \(x\) 的杯积。因此，其不变量在 2 处趋于零；其他固定素位因上边缘分母有界而在取极限后贡献零（在无穷处允许有界挠性），支撑外的上链则非分歧。在 \(r_i\) 处，与该处一样，用有界分母的 \(w_i=(g_{i,T}-1)^{-1}x(g_i)\) 将非分歧的 \(x\) 平凡化，其中 \(g_i\) 为算术 Frobenius，便由 \(\lambda_i\cup(k-\beta\cup w_i)\) 得到所规定的非零不变量极限，至多相差定向和非零乘子。这恰好使用了本原的相容剩余指数与 Frobenius 收敛性，并与整体互反律矛盾。由此证明了关于阶的断言，而无须假设某个整体点张成该直线。
+
+\par\smallskip\noindent\textbf{在高阶特征标处特殊化。}\enspace
+设 \(J\) 为恒定二进奇异商，即次数一的一条自由直线。一阶微分使 \(C_F\) 在一般位置无上同调，因此三角形 \(C_F\to C\to J\) 将 \(C\) 的一般上同调识别为这一条直线。利用 \(\mathcal D(C)\) 的一个生成元，将 \(Y\) 的行列式坐标记为 \(U\in\operatorname{Frac}R\)。对所有固定的、二幂阶充分高的有限阶单位根 \(\zeta\)，在固定平滑化下都有
+\begin{equation}\label{cm:eq:high-character}
+v_2 U(\zeta-1)=v_2\Delta ,
+\end{equation}
+事实上，由单变量预备定理，确定一般上同调维数的非零主元在这些求值下仍然非零。在这样的一个固定有限阶单位根处，各阶段的实际特征标最终均为允许的特征标，相应矩阵在主元分母有界的条件下收敛，因此这些阶段复形具有相同的有理集中性（Euler 示性数为 \(-1\)）。随后，由 \eqref{eq:C2}，它们各自的坐标满足赋值检验，必要时增大模数中的二进幂次；由于平滑化范数被消去，它们使用相同的 \(\Delta\)。行列式基变换和系数极限现给出该断言，包括 \(U\) 在一般位置非零。这使用的是上文指定的单特征标行列式定理，并不使用横跨整个温和群的整比较。
+
+\par\smallskip\noindent\textbf{中心处的行列式坐标。}\enspace
+Bockstein 计算与 \eqref{cm:eq:high-character} 分别验证了一般位置的集中性以及 \(Y\) 非零。
+因此，引理~\ref{cm:horizontal-nonnegative} 可应用于此同一个水平序列。它给出 \(U\) 在每个不位于二之上的高度一素理想处的阶均非负。
+
+下面给出这两个比较的单变量推论。由 Weierstrass 预备定理，写成
+\[
+ U=\pi^a\varepsilon(v)\frac{P(v)}{Q(v)},
+ \qquad \varepsilon\in R^\times,
+\]
+其中 \(P,Q\) 为互素的 Weierstrass 特异多项式，且 \(a\in\mathbb Z\)。水平非负性迫使 \(Q=1\)。对二幂阶充分高的有限阶单位根，\(P\) 的首项给出
+\[
+ v_2 U(\zeta-1)
+   =a\,v_2(\pi)+\deg(P)\,v_2(\zeta-1).
+\]
+当 \(v_2(\zeta-1)\) 趋于零时，等式~\eqref{cm:eq:high-character} 使该表达式保持为常数。因此 \(\deg(P)=0\)，特别地，\(\operatorname{ord}_v U=0\)。
+
+\par\smallskip\noindent\textbf{检测简单零点。}\enspace
+在 \(R_{(v)}\) 上，利用简单微分检验与恒定奇异直线，从 \(C_F\) 到 \(C\) 的三角形现给出
+\begin{equation}\label{cm:eq:center-order}
+0=-1+\operatorname{ord}_{v} Z,
+\end{equation}
+因而 \(Z'\ne0\)。
+推论~\ref{cm:torsion-trace} 现表明投影后的 Hilbert 迹不是挠点。Gross--Zagier 公式 \eqref{eq:GZ} 结合伴随对象的非零中心值，给出 \(\an(E)=1\)。随后，推论~\ref{cm:known-low-rank} 给出 \(X(E)=0\)。
+\end{proof}
+
+推论~\ref{cm:corank-zero} 与命题~\ref{cm:corank-one} 证明了 CM 比较，即命题~\ref{prop:cm}。
+配对结论，即命题~\ref{cm:paired}，在其独立的解析简单零点假设下仍然适用。

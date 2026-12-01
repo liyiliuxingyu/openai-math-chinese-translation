@@ -1,0 +1,438 @@
+% Modified: Chinese translation and typesetting, 2026-11-14.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{转移命题的证明}\label{sec:transfer-proof}
+
+我们对 \eqref{eq:smoothed-energy} 中定义的 $\mathcal A(W)$ 证明命题~\ref{prop:transfer}。
+本节始终假设 $\mathcal H,L,F,\Sigma,\xi$ 满足该命题的假设。
+我们保留在 \eqref{eq:smoothed-energy} 之前选定的固定权 $\Phi$ 和支撑界 $C_\Phi$。
+在中间的均方中以 $\Sigma/(LF)\ge1$ 扩大范围，使第二次 Poisson 求和返回到 \eqref{eq:energy}，且行范围至多为 $\mathcal HL/(\Sigma F)$。
+引理~\ref{lem:smooth-mean-square} 分离权函数，而引理~\ref{lem:remove-exclusions} 移除剩余的排除条件。
+
+\subsection{第一次应用 Poisson 求和}
+记 $N=\NK$、$I=[u,v]$ 及 $I_*=[u/2,2v]$。
+以下所有理想指标均与 $S$ 互素，并以其主生成元表示；星号还要求平方自由。
+变量 $k,h,y$ 遍历 $\OO$。
+对于满足 $(C,t)=1$ 的平方自由 $C,t$ 以及 $d\mid C$，置
+\[
+ \ell=\frac{L}{N(C)N(t)},\qquad
+ w_{C,d}=\frac{\mathcal H N(C)}{N(d)L^2F},\qquad
+ Y_{C,d}=c_I\frac{\Sigma LFN(d)}{\mathcal H N(C)^2},
+\]
+其中 $c_I\ge\max(1,4C_\Phi v^2)$ 固定。
+仅保留 $\ell\ge1/(2v)$。
+对于 $U\in C_c^\infty(I_*)$ 和固定射线类群的特征标 $\xi_1$，定义
+\begin{equation}\label{eq:P}
+ \begin{aligned}
+ p_y(n)&=\mu(n)\xi_1(n)\ind_{(n,t)=1}
+       \overline{\chi_n(y)}\chi_n(C)^4\chi_n(d),\\
+ P_{C,d,t}(y;U)&=\sum_n^*p_y(n)U(N(n)/\ell).
+ \end{aligned}
+\end{equation}
+记号 $p_y$ 略去了它对 $C,d,t,\xi_1$ 的依赖。
+第二次 Poisson 计算所需的非负型为
+\begin{equation}\label{eq:first-transfer-forms}
+ \mathcal Q_{\xi_1}(U)=
+ \sum_{\substack{C,t\text{ 平方自由}\\(Ct,S)=1, (C,t)=1\\
+                  N(C)N(t)\le2vL}}
+ \sum_{d\mid C}w_{C,d}
+\sum_y\Phi(N(y)/Y_{C,d})|P_{C,d,t}(y;U)|^2.
+\end{equation}
+外层求和域没有来自 $\widehat\Phi$ 的支撑的额外限制。
+这里 $Y_{C,d}>0$ 可以小于 $1$；外层求和有限，而关于 $y$ 的求和绝对收敛。
+
+\begin{lemma}\label{lem:first-transfer}
+在命题~\ref{prop:transfer} 的假设下，固定整数 $j\ge0$ 和 $\varepsilon_0>0$。
+若 $M\ge0$ 对每个 $U\in C_c^\infty(I_*)$ 和每个 $\xi_1$ 满足
+$\mathcal Q_{\xi_1}(U)\le M\|U\|_{C^j(I_*)}^2$，则
+\[
+ \mathcal A(W)\ll D^{\varepsilon_0}(\Sigma+M)
+                    \|W\|_{C^{2j+4}(I)}^2.
+\]
+\end{lemma}
+\begin{proof}
+展开定义 $\mathcal A(W)$ 的平方，并写成 $n_i=Cu_i$，其中 $C=(n_1,n_2)$，且 $(u_1,u_2)=(u_1u_2,C)=1$。
+行特征标为模 $u_1u_2$ 本原的 $\chi_{u_1}\overline{\chi_{u_2}}$，并有额外限制 $(k,C)=1$。
+引理~\ref{lem:poisson} 引入 $d\mid C$ 和频率 $h$。
+用 $Z$ 表示零频率贡献。它要求 $u_1=u_2=1$，所以
+\[
+ |Z|\ll\frac{\mathcal H}{LF}
+       \sum_{F\le N(f)<2F}^*\sum_C^*|W(N(C)/L)|^2
+ \ll_I\mathcal H\|W\|_\infty^2.
+\]
+对于其他频率，中国剩余定理、\eqref{eq:convert1} 和 \eqref{eq:quotient} 给出配对恒等式
+\begin{equation}\label{eq:paired-first-gauss}
+ a_\xi(u_1)\overline{a_\xi(u_2)}
+ \gamma(\chi_{u_1}\overline{\chi_{u_2}})
+ =\mu(u_1)\mu(u_2)(\xi G)(u_1u_2^{-1}).
+\end{equation}
+在固定射线类群上展开 $(\xi G)(z)=\sum_{\xi_1}\ell_{\xi_1}\xi_1(z)$。
+插入 $\ind_{(u_1,u_2)=1}=\sum_{t\mid u_1,\ t\mid u_2}\mu(t)$，并置 $u_i=tx_i$。
+逆变换为 $x_i=u_i/t$；平方自由性要求 $(x_i,t)=1$，但不再保留条件 $(x_1,x_2)=1$。
+$C,t$ 处的因子与其共轭抵消，留下 $\mu(d)\mu(t)$ 和限制 $(f,Ct)=(h,t)=1$。
+因此
+\[
+ \begin{aligned}
+ &\mathcal A(W)-Z
+ =\sum_{\xi_1}\ell_{\xi_1}
+ \sum_{\substack{C,t\text{ 平方自由}\\(Ct,S)=1, (C,t)=1\\
+                  N(C)N(t)\le2vL}}
+ \sum_{d\mid C}\mu(d)\mu(t)w_{C,d}\\
+ &\quad\times\sum_{\substack{F\le N(f)<2F\\(f,Ct)=1}}^*
+ \sum_{\substack{h\ne0, (h,t)=1\\
+         N(h)\le C_\Phi v^2L^2N(d)/(\mathcal H N(C)^2)}} \sum_{x_1,x_2}^*
+ p_{hf^2}(x_1)\overline{p_{hf^2}(x_2)}
+ \mathscr K_h(N(x_1)/\ell,N(x_2)/\ell),
+ \end{aligned}
+\]
+其中，对于每个整数 $j_0\ge0$，
+\[
+ \begin{aligned}
+ \mathscr K_h(z_1,z_2)
+ &=(z_1z_2)^{-1/2}W(z_1)\overline{W(z_2)}
+ \widehat\Phi\!\Bigl(
+  \frac{\mathcal H N(h)N(C)^2}{L^2N(d)z_1z_2}\Bigr),\\
+ \sup_{C,d,h}\|\mathscr K_h\|_{C^{j_0}(I^2)}
+ &\ll_{I,\Phi,j_0}\|W\|_{C^{j_0}(I)}^2.
+ \end{aligned}
+\]
+这里 $\chi_{x_i}(C)^4$ 提供 $(x_i,C)=1$；其他原有零值由 $p_{hf^2}(x_i)$ 提供。
+所示的频率范围来自 $\widehat\Phi$ 的支撑。
+
+固定 $C,d,t$，映射 $(f,h)\mapsto y=hf^2$ 的重数由 $y$ 的约数函数控制。
+由于 $\Sigma/(LF)\ge1$，其非零像满足
+$N(y)\le4C_\Phi v^2L^2F^2N(d)/(\mathcal H N(C)^2)\le Y_{C,d}$。
+由于在 $[0,1]$ 上有 $\Phi\ge1$，且该函数非负，
+\[
+ \sum_{C,t}\sum_{d\mid C}w_{C,d}\sum_{f,h}|P_{C,d,t}(hf^2;U)|^2
+ \precbd\mathcal Q_{\xi_1}(U)
+ \le M\|U\|_{C^j(I_*)}^2,
+\]
+左端沿用上述范围。
+对上述 $\mathcal A(W)-Z$ 的完整表达式应用引理~\ref{lem:smooth-mean-square}。
+核函数的界给出
+\[
+ |\mathcal A(W)-Z|
+ \ll D^{\varepsilon_0/2}M\|W\|_{C^{2j+4}(I)}^2.
+\]
+结合 $\mathcal H\le\Sigma$，并将约数损失分配在 $\varepsilon_0$ 以内，即得结论。
+\end{proof}
+
+\subsection{第二次应用 Poisson 求和}
+
+设 $C,t$ 是与 $S$ 互素的两个互素平方自由主元素，并令 $d\mid C$。
+固定射线类群的一个特征标 $\xi_1$。
+对于任意尺度 $\ell,Y>0$ 及 $U\in C_c^\infty(I_*)$，其中 $I_*=[a,b]\subset(0,\infty)$，置
+\begin{equation}\label{eq:common-mobius-sum}
+ \begin{aligned}
+ P(y)&=\sum_{(n,S)=1}^*\mu(n)\xi_1(n)\ind_{(n,t)=1}
+ \overline{\chi_n(y)}\chi_n(C)^4\chi_n(d)U(N(n)/\ell),\\
+ \mathcal M&=\sum_{y\in\OO}\Phi(N(y)/Y)|P(y)|^2.
+ \end{aligned}
+\end{equation}
+这里 $P(y)$ 是 \eqref{eq:P} 中 $P_{C,d,t}(y;U)$ 的简写，但此时尺度 $\ell$ 任意。
+
+第二次 Poisson 求和将 M\"obius 系数重新变为三次 Gauss 和系数。
+为陈述该恒等式，置 $U_0(x)=x^{-1/2}U(x)$，并在固定射线类群上作如下展开：
+\[
+ \xi_1(z)G(z^{-1})=\sum_{\xi'}c_{\xi'}\xi'(z)
+\]
+
+在变换后的一侧，$g$ 是原来两列的公因子，$e\mid g$ 来自行排除条件，而 $w$ 用于移除剩余的互素条件。
+指标 $h$ 是非零 Fourier 频率。
+令 $g,w$ 遍历与 $S$ 互素的平方自由主元素，$e$ 遍历 $g$ 的因子，$h$ 遍历 $\OO\setminus\{0\}$，并满足
+\[
+ (g,Ct)=(w,gCth)=1,\qquad
+ N(gw)\le b\ell,\qquad
+ N(h)\le\frac{C_\Phi b^2\ell^2N(e)}{YN(g)^2}.
+\]
+这些条件保证 $tg/e$ 和 $Cew$ 互素且平方自由。
+对于每个这样的选择及每个特征标 $\xi'$，新的列尺度、系数及耦合光滑权为
+\begin{equation}\label{eq:common-poisson-output}
+ \begin{gathered}
+ X'=\frac{\ell}{N(gw)},\\
+ a^\sharp(n)=a_{\xi'}(n)\ind_{(n,tg/e)=1}
+                   \chi_n(deh)\chi_n(Cew)^4,\\
+ \mathscr K(x_1,x_2)=U_0(x_1)\overline{U_0(x_2)}
+               \widehat\Phi\!\Bigl(\frac{YN(h)N(g)^2}{N(e)\ell^2x_1x_2}\Bigr).
+ \end{gathered}
+\end{equation}
+这里 $\mathscr K$ 依赖于 $U,Y,\ell,g,e,h$。
+关于 $n_1,n_2$ 的求和上的星号将每个指标分别限制为平方自由主元素。
+另定义
+\[
+ Z=Y\widehat\Phi(0)
+ \sum_{\substack{(g,Ct)=1\\(g,S)=1}}^*
+ |U(N(g)/\ell)|^2\prod_{p\mid g}\Bigl(1-\frac1{N(p)}\Bigr).
+\]
+
+\begin{lemma}[第二次 Poisson 恒等式]\label{lem:arithmetic-poisson}
+沿用上述记号和指标范围，
+\begin{equation}\label{eq:arithmetic-poisson-identity}
+ \mathcal M=Z+
+ \sum_{g,e,w,h,\xi'}\frac{Y\mu(e)\mu(w)c_{\xi'}N(g)}{N(e)\ell} \sum_{(n_1n_2,S)=1}^*a^\sharp(n_1)\overline{a^\sharp(n_2)}
+       \mathscr K\!\Bigl(\frac{N(n_1)}{X'},\frac{N(n_2)}{X'}\Bigr).
+\end{equation}
+零频率项满足
+\[
+ |Z|\ll_{I_*,\Phi}Y\ell\|U\|_\infty^2.
+\]
+\end{lemma}
+
+\begin{proof}
+展开平方，置 $g=(n_1,n_2)$，并令 $n_i=gz_i$。
+非零项满足
+\[
+ (z_1,z_2)=(z_1z_2,gCt)=(g,Ct)=1,\qquad
+ \overline{\chi_{n_1}(y)}\chi_{n_2}(y)
+ =\ind_{(y,g)=1}\overline{\chi_{z_1}(y)}\chi_{z_2}(y).
+\]
+对最后这个特征标应用引理~\ref{lem:poisson}，其中排除因子为 $g$，因子为 $e\mid g$。
+其零频率恰好在 $z_1=z_2=1$ 时出现，给出所示的 $Z$；对 $g$ 计数即得其界。
+对于非零频率，\eqref{eq:convert2}--\eqref{eq:quotient} 和中国剩余定理给出
+\[
+ \mu(z_1)\mu(z_2)\xi_1(z_1)\overline{\xi_1(z_2)}
+ \gamma(\overline{\chi_{z_1}}\chi_{z_2}) =\sum_{\xi'}c_{\xi'}a_{\xi'}(z_1)\overline{a_{\xi'}(z_2)}.
+\]
+还使用
+\[
+ \begin{aligned}
+ \chi_z(dh)\overline{\chi_z(e)}\chi_z(C)^4
+ &=\chi_z(deh)\chi_z(Ce)^4,\\
+ \frac{U(N(gz_1)/\ell)\overline{U(N(gz_2)/\ell)}}
+      {\sqrt{N(z_1)N(z_2)}}
+ &=\frac{N(g)}\ell U_0(N(gz_1)/\ell)\overline{U_0(N(gz_2)/\ell)}.
+ \end{aligned}
+\]
+于是完整的非零贡献为
+\[
+ \begin{aligned}
+ \mathcal M-Z={}&\sum_{\xi'}c_{\xi'}
+ \sum_{\substack{g\\(g,Ct)=1}}^*\sum_{e\mid g}
+ \frac{Y\mu(e)N(g)}{N(e)\ell}\sum_{h\ne0}\\
+ &\quad\times\sum_{\substack{z_1,z_2\\(z_1,z_2)=1\\(z_1z_2,gCt)=1}}^*
+ a_{\xi'}(z_1)\overline{a_{\xi'}(z_2)} \chi_{z_1}(deh)\overline{\chi_{z_2}(deh)}
+ \chi_{z_1}(Ce)^4\overline{\chi_{z_2}(Ce)^4}\\
+ &\quad\times
+ U_0\!\Bigl(\frac{N(gz_1)}\ell\Bigr)
+ \overline{U_0\!\Bigl(\frac{N(gz_2)}\ell\Bigr)}
+ \widehat\Phi\!\Bigl(\frac{YN(h)}{N(e)N(z_1)N(z_2)}\Bigr).
+ \end{aligned}
+\]
+所有带星号的理想指标均与 $S$ 互素。
+插入
+\[
+ \ind_{(z_1,z_2)=1}=\sum_{w\mid z_1,\ w\mid z_2}\mu(w),
+ \qquad z_i=wn_i.
+\]
+这里 $(w,gCt)=1$。
+式~\eqref{eq:crt-a} 和零延拓的特征标给出
+\[
+ \begin{gathered}
+ a_{\xi'}(wn)=a_{\xi'}(w)a_{\xi'}(n)\chi_n(w)^4
+       \quad((w,n)=1),\\
+ |a_{\xi'}(w)\chi_w(deh)\chi_w(Ce)^4|^2=\ind_{(w,h)=1},\\
+ \ind_{(n,gCtw)=1}\chi_n(deh)\chi_n(Cew)^4
+ =\ind_{(n,tg/e)=1}\chi_n(deh)\chi_n(Cew)^4.
+ \end{gathered}
+\]
+因此，上述完整的和变为
+\[
+ \begin{aligned}
+ &\mathcal M-Z=\sum_{\xi'}c_{\xi'}
+ \sum_{\substack{g,w\\(g,Ct)=(w,gCt)=1}}^*
+ \sum_{e\mid g}\frac{Y\mu(e)\mu(w)N(g)}{N(e)\ell}
+ \sum_{\substack{h\ne0\\(h,w)=1}}\\
+ &\quad\times\sum_{(n_1n_2,S)=1}^*a^\sharp(n_1)\overline{a^\sharp(n_2)}
+ U_0\!\Bigl(\frac{N(gwn_1)}\ell\Bigr)
+ \overline{U_0\!\Bigl(\frac{N(gwn_2)}\ell\Bigr)} \widehat\Phi\!\Bigl(
+   \frac{YN(h)}{N(e)N(w)^2N(n_1)N(n_2)}\Bigr).
+ \end{aligned}
+\]
+不再有条件 $(n_1,n_2)=1$。
+列的支撑给出 $N(gw)\le b\ell$ 及 $N(z_1z_2)\le b^2\ell^2/N(g)^2$；因此 $\widehat\Phi$ 的支撑施加了所述的 $N(h)$ 的界。
+代入 \eqref{eq:common-poisson-output}，即得 \eqref{eq:arithmetic-poisson-identity}，其中只有有限多个项。
+\end{proof}
+
+\begin{lemma}\label{lem:second-transfer}
+回到 $I=[u,v]$ 和 $I_*=[u/2,2v]$。
+对于整数 $m\ge0$，令 $S_m$ 为 \eqref{eq:transfer-summary} 中的上确界。
+则对于每个 $\varepsilon_0>0$，
+\[
+ \mathcal Q_{\xi_1}(U)\ll D^{\varepsilon_0}\Sigma(1+S_m)
+       \|U\|_{C^{2m+4}(I_*)}^2
+ \qquad(U\in C_c^\infty(I_*)).
+\]
+$S_m$ 中的测试函数支撑在 $I'=[u/16,4v]$ 内，且 $C^m(I')$ 范数至多为一；空集上的上确界取为零。
+\end{lemma}
+\begin{proof}
+记 $N=\NK$。
+以输入长度 $\ell$、行尺度 $Y_{C,d}$ 和相同的 $C,d,t$，使用特征标 $\xi_1$ 应用引理~\ref{lem:arithmetic-poisson}。
+这里 $h$ 是关于 $y$ 的求和所对应的新 Fourier 变量。
+其非零输出中的 $g,w$ 平方自由，$e\mid g$，且
+\[
+ (g,Ct)=(w,gCth)=1,\qquad
+ r=tg/e,\quad f'=Cew,\quad k'=deh.
+\]
+因此 $r,f'$ 互素且平方自由，\eqref{eq:common-poisson-output} 中的系数 $a^\sharp$ 变为
+\[
+ a^\sharp(n)
+ =a_{\xi'}(n)\ind_{(n,r)=1}\chi_n(k')\chi_n(f')^4.
+\]
+用 $X'_0$ 表示 \eqref{eq:common-poisson-output} 中各项自身的列尺度 $X'$；下文中，$X'$ 将表示共同的二进尺度。
+长度、系数和 Fourier 参数化简为
+\[
+ \begin{aligned}
+ X'_0&=\frac{\ell}{N(g)N(w)}=\frac L{N(r)N(f')},\\
+ w_{C,d}\frac{Y_{C,d}N(g)}{N(e)\ell}
+ &=\frac{c_I\Sigma N(r)}{L^2},\\
+ \frac{Y_{C,d}N(h)N(g)^2}{N(e)\ell^2}
+ &=\frac{c_I\Sigma F N(k')N(r)^2}{\mathcal H L}.
+ \end{aligned}
+\]
+置 $U_0(x)=x^{-1/2}U(x)$。
+因此耦合核为
+\[
+ \mathscr K_{r,f',k'}(x_1,x_2)
+ =U_0(x_1)\overline{U_0(x_2)}
+       \widehat\Phi\!\Bigl(\frac{c_I\Sigma F N(k')N(r)^2}{\mathcal H Lx_1x_2}\Bigr),
+\]
+两列均在 $x_j=N(n_j)/X'_0$ 处取值。
+特别地，其非零支撑要求
+\[
+ N(r)N(f')\le 2vL,\qquad
+ 0<N(k')\le\frac{4C_\Phi v^2}{c_I}
+              \frac{\mathcal H L}{\Sigma F N(r)^2}
+          \le\frac{\mathcal H L}{\Sigma F N(r)^2},
+\]
+因为 $C_\Phi(2v)^2/c_I\le1$。
+
+固定 $r,f',k'$，所有原像均通过选择
+\[
+ t\mid r,\qquad f'=Cew,\qquad e\mid k',\qquad
+ (w,k')=1,\qquad d\mid(C,k'),
+\]
+并置 $g=e(r/t)$、$h=k'/(de)$ 而得到。
+分解 $f'=Cew$ 中各因子的素支撑两两不交，且均平方自由。
+所有这些原像具有相同的核：$Ctgw=rf'$，且上面所示的 Fourier 参数仅依赖于 $r,k'$。
+因此，支撑限制只舍去零核。
+选择 $t\mid r$ 贡献 $\tau_{\mathrm{div}}(r)$。
+在素数 $p\mid f'$ 处，选择 $p\mid C$、$p\mid e$ 及 $p\mid w$，分别对原像上的 $\mu(e)\mu(w)$ 之和贡献
+\[
+ \bigl(1+\ind_{p\mid k'}\bigr)
+       -\ind_{p\mid k'}-\ind_{p\nmid k'}=\ind_{p\mid k'}
+\]
+中的三个相应项；第一项内部的两种选择为 $p\nmid d$ 和 $p\mid d$。
+令 $\mathcal Z$ 为总零频率贡献：将引理~\ref{lem:arithmetic-poisson} 中的各项 $Z$ 按 \eqref{eq:first-transfer-forms} 中的外层权 $w_{C,d}$ 和范围求和。
+因此，在取绝对值之前重组各项，得到
+\[
+ \begin{aligned}
+ \mathcal Q_{\xi_1}(U)-\mathcal Z
+ ={}&\frac{c_I\Sigma}{L^2}
+ \sum_{\xi'}c_{\xi'}
+ \sum_{\substack{r,f'\ \text{平方自由}\\(r,f')=1}}
+ N(r)\tau_{\mathrm{div}}(r)\sum_{\substack{k'\ne0\\f'\mid k'}}\\
+ &\quad\times
+ \sum_{n_1,n_2}^*a^\sharp(n_1)\overline{a^\sharp(n_2)}
+ \mathscr K_{r,f',k'}\!\Bigl(\frac{N(n_1)}{X'_0},
+                            \frac{N(n_2)}{X'_0}\Bigr).
+ \end{aligned}
+\]
+
+固定二进尺度范围 $R\le N(r)<2R$、$F'\le N(f')<2F'$，并置
+\[
+ X'=\frac L{RF'},\qquad \Sigma'=X'F'=\frac LR,\qquad
+ \mathcal H'=\frac{\mathcal H L}{\Sigma F R^2}.
+\]
+仅保留在这些范围内出现非零项的那些 $r$。
+由于 $f'\mid k'$，每个这样的 $r$ 均满足
+\[
+ F'\le N(f')\le N(k')\le
+ \frac{\mathcal H L}{\Sigma F N(r)^2}.
+\]
+特别地，$\mathcal H'\ge1$。
+对每个 $j\mid r$，使用 $\mathcal H\le\Sigma$，还有
+\begin{equation}\label{eq:child-column-lower-bound}
+ \frac{X'}{N(j)}
+ \ge\frac{\Sigma F N(r)^2}{\mathcal H R N(j)}
+ \ge\frac{F\Sigma}{\mathcal H}\ge1.
+\end{equation}
+此外 $1\le X'/X'_0<4$。
+重新缩放的核
+\[
+ \mathcal K_{r,f',k'}(x_1,x_2)
+ =\mathscr K_{r,f',k'}\!\Bigl(\frac{X'}{X'_0}x_1,
+                              \frac{X'}{X'_0}x_2\Bigr)
+\]
+支撑在 $[u/8,2v]^2\subset\operatorname{int}(I'^2)$ 内，并满足
+\[
+ \sup_{r,f',k'}\|\mathcal K_{r,f',k'}\|_{C^{2m+4}(I'^2)}
+ \ll_{I_*,m,\Phi}\|U\|_{C^{2m+4}(I_*)}^2,
+\]
+其中上确界遍历该二进尺度块中保留的指标。
+这由 $\widehat\Phi$ 的 Schwartz 界得出。
+共同参数精确满足
+\[
+ \frac{\mathcal H'}{\Sigma'}=
+ \frac{\mathcal H}{\Sigma FR}\le\frac{\mathcal H}{\Sigma},\qquad
+ \Sigma'\le L,\qquad
+ \mathcal H'\le\frac{\mathcal H L}{\Sigma F}.
+\]
+
+固定 $\delta>0$，最后再根据 $\varepsilon_0$ 选定。
+对于每个保留的 $r$，由正性扩大 $f',k'$ 的范围，同时保持此 $r$ 的集合固定。
+于是引理~\ref{lem:remove-exclusions} 对 $V\in C_c^\infty(I')$ 给出
+\[
+ \begin{aligned}
+ \sum_{F'\le N(f')<2F'}^*\sum_{0<N(k')\le\mathcal H'}
+ \Bigl|\sum_n^*a^\sharp(n)V(N(n)/X')\Bigr|^2
+ &=\Sigma'\E_{(r)}(\mathcal H',X',F';\xi',V)\\
+ &\ll_\delta D^\delta(\Sigma')^2S_m
+                  \|V\|_{C^m(I')}^2.
+ \end{aligned}
+\]
+事实上，移除排除条件将 $(X',F')$ 替换为 $(X'/N(j),F'N(j))$，$j\mid r$，保持 $\mathcal H'$ 和 $\Sigma'$ 不变。
+式~\eqref{eq:child-column-lower-bound} 给出 $X'/N(j)\ge1$，而且 $F'N(j)\ge1$。
+因此，所得的每个均方都属于该定义上确界的范围。
+
+该二进尺度范围内有 $O(R)$ 个理想 $r$。
+以 $(r,f',k')$ 为行指标，使用前述均方界和一致核函数界，应用引理~\ref{lem:smooth-mean-square}。
+此二进尺度块的贡献的绝对值至多为
+\[
+ D^{2\delta}\frac{\Sigma R}{L^2}\,
+ R(\Sigma')^2S_m\|U\|_{C^{2m+4}(I_*)}^2
+ =D^{2\delta}\Sigma S_m\|U\|_{C^{2m+4}(I_*)}^2,
+\]
+因为 $(\Sigma R/L^2)R(L/R)^2=\Sigma$。
+
+最后，引理~\ref{lem:arithmetic-poisson} 中的零频率界给出
+\[
+ \begin{aligned}
+ |\mathcal Z|
+ &\ll_{I_*,\Phi}\|U\|_\infty^2
+     \sum_{N(Ct)\le 2vL}\sum_{d\mid C}w_{C,d}Y_{C,d}\ell\\
+ &\ll_{I_*}\Sigma\|U\|_\infty^2
+     \sum_C\frac{\tau_{\mathrm{div}}(C)}{N(C)^2}
+     \sum_{N(t)\le 2vL}\frac1{N(t)}
+ \ll_{I_*,\delta}D^\delta\Sigma\|U\|_\infty^2.
+ \end{aligned}
+\]
+这里只使用 $Y_{C,d}>0$，不要求 $Y_{C,d}\ge1$。
+对 $O_{I_*,C_0}((\log(2D))^2)$ 个二进尺度块及固定有限特征标集求和，并取 $\delta=\varepsilon_0/4$。
+即得所述的界，其隐含常数仅依赖于 $I_*,m,C_0,\varepsilon_0$、固定截断函数和算术数据。
+\end{proof}
+
+\begin{proof}[命题~\ref{prop:transfer} 的证明]
+使用引理~\ref{lem:second-transfer} 中的 $S_m$，其中 $m$ 如命题所述。
+取损失为 $D^{\varepsilon/4}$，引理~\ref{lem:second-transfer} 给出引理~\ref{lem:first-transfer} 的假设，其中
+$j=2m+4$，$M\ll D^{\varepsilon/4}\Sigma(1+S_m)$。
+以相同损失应用该引理，得到
+\[
+ \mathcal A(W)\ll D^{\varepsilon/2}\Sigma(1+S_m)
+       \|W\|_{C^{4m+12}(I)}^2,
+\]
+这就证明了 \eqref{eq:transfer-summary}。
+\end{proof}
+
+
+\appendix

@@ -1,0 +1,311 @@
+% Modified: Chinese translation and typesetting, 2026-11-15.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{谱转移与每个尺度上的界}
+\label{q:sec-spectral}
+
+$H$ 的矩界对每个素数供给集的倒数质量仅有平方根依赖。
+现在我们用它来控制保留下来的中心化和 $C_j^\circ$。
+首先将对 $H$ 的控制转移到投影后的边算子 $E(\sum_d A_d)E$，
+然后用带有顶点权重 $\sqrt w$ 的 Liouville 函数进行检验。
+边矩阵中的因子 $L$ 使每个分箱的估计带有因子 $1/L$，
+从而抵消 $O(L/\eta)$ 个分箱的数量中的因子 $L$。
+除以保留质量 $S_0\ge SV_*/2$ 并利用 $V_*\ge W^J$ 后，谱项的贡献将具有如下形式：
+\[
+ \frac K\eta\left(\frac C{\sqrt W}\right)^J
+\]
+其中 $C$ 为绝对常数。我们先证明转移及所需的有限区间估计，再选择 $W$。
+
+\cite[第4.2节]{Pilatte26} 中的加权 Ihara--Bass 公式展示了用非回溯算子控制邻接算子的做法。
+这里我们直接针对自伴边算子证明所需的转移；不同的边算子不必交换。
+
+\subsection{自伴边矩阵的一个转移引理}
+
+\begin{lemma}\label{q:noncommuting}
+设 $N\ge1$，$B_1,\ldots,B_N$ 是有限维复 Hilbert 空间 $\mathcal H$ 上的自伴算子，
+$P$ 是 $\mathcal H$ 上的正交投影。
+在 $\mathcal H^N$ 上定义算子 $\mathscr B$：
+\[
+ \mathscr B_{i,j}=\1_{i\ne j}B_j.
+\]
+假设 $a,b\ge0$，对每个 $i$ 都有 $\|B_i\|\le a$，并且
+\[
+ \sum_{i=1}^N\|B_i v\|^2\le b^2\|v\|^2
+ \qquad(v=Pv).
+\]
+用 $\rho(\mathscr B)$ 表示其谱半径，则有
+\begin{equation}\label{q:noncommuting-bound}
+ \left\|P\left(\sum_{i=1}^N B_i\right)P\right\|
+ \le 3\max\{a,b,\rho(\mathscr B)\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+令 $m=\max\{a,b,\rho(\mathscr B)\}$。若 $m=0$，则所有 $B_i$ 均为零。
+否则，令 $t=(2m)^{-1}$。
+对于实数 $|u|\le t$，算子 $I-u\mathscr B$ 与 $I+uB_i$ 都可逆。
+定义
+\[
+ F(u)=I-\sum_{i=1}^N uB_i(I+uB_i)^{-1}.
+\]
+由于 $B_i$ 与它自己的预解式交换，每个被加项都是自伴的。
+若 $F(u)v=0$，令 $z_i=(I+uB_i)^{-1}v$，则
+\[
+ (u\mathscr Bz)_i
+ =\sum_{j\ne i}uB_jz_j
+ =v-uB_i z_i=z_i.
+\]
+非零的 $v$ 将给出非零的 $z$，这与 $I-u\mathscr B$ 可逆矛盾。
+因此，$F(u)$ 在整个 $[-t,t]$ 上均可逆。
+由连续性以及 $F(0)=I$，它在该区间上正定。
+
+预解式恒等式给出
+\[
+ F(u)=I-u\sum_i B_i+Q(u),\qquad
+ Q(u)=u^2\sum_i B_i^2(I+uB_i)^{-1}.
+\]
+由于 $|u|\|B_i\|\le1/2$，最后一个表达式中的各逆算子都是正的，并且以 $2I$ 为上界。
+对于 $v=Pv$，
+\[
+ 0\le\langle v,Q(u)v\rangle
+ \le2u^2\sum_i\|B_i v\|^2
+ \le2u^2b^2\|v\|^2.
+\]
+于是，由 $F(t)$ 和 $F(-t)$ 的正定性得到
+\[
+ \left|\left\langle v,\sum_i B_i v\right\rangle\right|
+ \le \frac{1+2t^2b^2}{t}\|v\|^2
+ \le3m\|v\|^2.
+\]
+对 $P$ 的值域中的单位向量取上确界，便证明了 \eqref{q:noncommuting-bound}。
+没有任何一步交换两个不同的 $B_i$。
+\end{proof}
+
+\subsection{加权行界与度数投影}
+
+固定一个分箱 $j$，以及一个含有 $M$ 个位置的块，并使用迹构造中的矩阵 $A_d$、$H$ 和投影 $E$。
+定义
+\[
+ a_d(n)=\prod_{p\mid d}\left|\1_{p\mid n}-\frac1p\right|.
+\]
+若 $A_d(n,n')\ne0$，则差 $n'-n$ 是 $d$ 的倍数。
+所以，沿着 $A_d$ 的每条边都有 $a_d(n)=a_d(n')$。
+
+\begin{lemma}\label{q:weighted-rows}
+对每个块，无论在乘积模型中还是在整数模型中，都有
+\begin{align}
+ \|A_d\|&\le2K,\label{q:single-operator}\\
+ \sum_{d\in\mathcal D}\|A_d v\|^2
+ &\le4K^2(8W)^J\|v\|^2\qquad(v=Ev).
+ \label{q:square-operators}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+对于边的两个方向中的每一个，$n$ 处的加权绝对行和至多为
+\[
+ a_d(n)\sum_q\frac{Lu(q)}{w(n)}\1_{q\mid n}
+ \1_{(d,q)\in\mathcal S_j}\1_{\rho_j(n,d)\le K/L}
+ \le K a_d(n).
+\]
+事实上，不带最后一个指示函数的和至多为 $L\rho_j(n,d)$。
+对于一条入边，$q$ 整除一个端点当且仅当它整除另一个端点。
+在这一非负上界中，可以去掉其余所有边限制。
+于是，
+\begin{equation}\label{q:weighted-row}
+ \sum_{n'}|A_d(n,n')|
+       \frac{\sqrt{w(n')}}{\sqrt{w(n)}}\le2K a_d(n).
+\end{equation}
+
+将
+\[
+ 2|v_n v_{n'}|\le
+ |v_n|^2\frac{\sqrt{w(n')}}{\sqrt{w(n)}}+
+ |v_{n'}|^2\frac{\sqrt{w(n)}}{\sqrt{w(n')}}
+\]
+应用于实对称矩阵 $B$ 的二次型，即得其加权 Schur 不等式。
+在 $a_d$ 的每个等值集上对 $A_d$ 应用该不等式；这些等值集在 $A_d$ 作用下保持不变。
+所得的界为
+\begin{equation}\label{q:localized-square}
+ \|A_d v\|^2\le4K^2\sum_n a_d(n)^2|v_n|^2.
+\end{equation}
+特别地，由 $a_d(n)\le1$ 即得 \eqref{q:single-operator}。
+
+在被 $E$ 保留的位置，总 P 度数至多为 $6WJ$。
+由于 $V_i\le2W$，算术--几何平均不等式给出
+\begin{align*}
+ \sum_d a_d(n)^2
+ &\le\sum_d a_d(n)
+ \le\prod_{i=1}^J\bigl(\omega_{P_i}(n)+V_i\bigr)\\
+ &\le\left(\frac{\omega_P(n)+\sum_iV_i}{J}\right)^J
+ \le(8W)^J.
+\end{align*}
+对 $d$ 求和 \eqref{q:localized-square}，便证明了 \eqref{q:square-operators}，
+而无须要求 $E$ 与 $A_d$ 交换。
+\end{proof}
+
+\begin{proposition}\label{q:spectral}
+存在绝对常数 $C_3$，使得下述性质成立。
+对每个分箱 $j$，在任意一个满足 \Cref{q:trace} 适用条件的整数区间上，对块起点取平均。
+除去至多占比 $e^{-2k}$ 的起点后，都有
+\begin{equation}\label{q:compressed-norm}
+ \left\|E\left(\sum_d A_d\right)E\right\|
+ \le K(C_3\sqrt W)^J.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+对每个有限矩阵，都有 $\rho(H)^{2k}\le\|H^k\|_{\mathrm{HS}}^2$。
+因此，由 \Cref{q:trace} 和 Markov 不等式可知，除去至多占比 $e^{-2k}$ 的起点后，都有
+\[
+ \rho(H)\le eK(C_2\sqrt W)^J
+\]
+成立。在每个剩余的块上应用 \Cref{q:noncommuting}，取
+\[
+ a=2K,\qquad b=2K(8W)^{J/2},\qquad P=E.
+\]
+当 $J\ge1$ 且 $W\ge10$ 时，选择
+\begin{equation}\label{q:C3-choice}
+ C_3=3\max\{2,2\sqrt8,eC_2\}
+\end{equation}
+即可得到 \eqref{q:compressed-norm}。
+特别地，$C_3$ 不依赖于 $W,h,l$。
+\end{proof}
+
+\subsection{检验与对重叠块取平均}
+
+现在将 \eqref{q:compressed-norm} 转化为对 \Cref{q:cuts} 中保留相关 $C_j^\circ$ 的估计。
+其端点限制恰好与 $A_d$ 和投影 $E$ 所施加的限制相同。
+
+\begin{proposition}\label{q:testing}
+对每个分箱 $j$ 以及所有充分大的 $X$，都有
+\begin{equation}\label{q:bin-estimate}
+ |C_j^\circ|\ll \frac{S K(C_3\sqrt W)^J}{L}+e^{-L}.
+\end{equation}
+阈值可以依赖于固定的 $h,l,W$，而 $C_3$ 是 \eqref{q:C3-choice} 中的绝对常数。
+\end{proposition}
+
+\begin{proof}
+记 $T=T_j$ 和 $N=\lfloor T\rfloor$，并对块 $I_t=\{t+1,\ldots,t+M\}$、
+$0\le t<N$ 取平均。
+当 $X$ 很大时，$N\ge\exp(L^A/2)$，所以这些起点构成的区间符合 \Cref{q:finite-law,q:trace} 的适用条件。
+在每个块上令
+\[
+ f_t(n)=\sqrt{w(n)}\lambda(n)
+             \1_{\omega_Q(n)\le400\log L},\qquad g_t=Ef_t.
+\]
+我们先核对进行检验所需的平均范数：
+\begin{equation}\label{q:test-vector-norm}
+ \frac1N\sum_{t=0}^{N-1}\|g_t\|^2
+ \le\frac1N\sum_{t=0}^{N-1}\|f_t\|^2\le2MS.
+\end{equation}
+对于块中的每个位置，共 $M$ 个，将 \Cref{q:truncated-weight} 应用于相应的、由 $N$ 个起点构成的平移区间，
+便把平均截断权重控制在 $2S$ 以内。
+求和即证明了 \eqref{q:test-vector-norm}。
+这里使用的是已经建立的截断比较，而没有使用 $w$ 的未截断整数矩。
+
+在满足 \eqref{q:compressed-norm} 的块上，二次型绝对值的平均至多为 $2MSK(C_3\sqrt W)^J$。
+对每个块，包括例外块，\eqref{q:weighted-row} 都给出如下确定性界：
+\begin{equation}\label{q:deterministic-test}
+ \left|\left\langle g_t,\sum_d A_d g_t\right\rangle\right|
+ \le 2KM\,5^{400\log L}(8W)^J.
+\end{equation}
+这里先用逐项取绝对值得到的表达式控制二次型，再使用 $|g_t(n)|\le\sqrt{w(n)}$，
+最后在同时满足两个度数截断条件的位置上，对加权行界求和。
+固定 $W$ 后，右端除以 $M$ 是 $L$ 的一个固定次幂。
+乘以例外比例 $e^{-2k}$ 后，再除以 $2LM$，其贡献在 $L$ 很大时至多为 $e^{-L}$。
+因此，
+\begin{equation}\label{q:averaged-form}
+ \left|\frac1{2LMN}\sum_{t=0}^{N-1}
+       \left\langle g_t,\sum_d A_d g_t\right\rangle\right|
+ \ll \frac{S K(C_3\sqrt W)^J}{L}+e^{-L}.
+\end{equation}
+
+剩下只需将这一二次型与原来的初始区间和进行比较。
+用 $c_j(n;d,q)$ 表示 $T C_j^\circ$ 中属于 $(d,q)$ 的带符号被加项，包括其全部端点截断条件。
+用同一个公式将它定义到每个正整数 $n$，并令 $r=hqd$。
+这些截断条件是关于环境位置的判定条件，与块的选取无关；限制到一个块只会删除离开该块的边。
+对递增方向的矩阵元进行检验，会消去其两个平方根权重，并给出 $L c_j(n;d,q)$；
+由对称性，反方向给出同一项。
+因此，\eqref{q:averaged-form} 左端在取绝对值之前的二次型恰好等于
+\begin{equation}\label{q:edge-multiplicity}
+ \frac1{MN}\sum_{n,d,q}m_N(n,r)c_j(n;d,q),\qquad
+ m_N(n,r)=
+ \bigl[\min(N-1,n-1)-\max(0,n+r-M)+1\bigr]_+,
+\end{equation}
+其中 $[x]_+=\max(x,0)$。这就是同时包含两个端点的块的个数。
+所有作出贡献的 $n$ 都是正整数。
+
+令
+\[
+ R_L=h e^{100L+1},\qquad
+ D_L=\frac KL\,5^{400\log L}(8W)^J.
+\]
+每个位移都至多为 $R_L$，而单方向的行界说明，对每个 $n$ 都有 $\sum_{d,q}|c_j(n;d,q)|\le D_L$。
+当 $L$ 很大时，$N\gg M>R_L$。
+若 $M\le n\le N$，则 $m_N(n,r)=M-r$。
+下边界与额外位置 $N<n<N+M$ 合计至多含 $2M$ 个位置，并且始终有 $0\le m_N(n,r)\le M$。
+因此，\eqref{q:edge-multiplicity} 与 $C_j^\circ=T^{-1}\sum_{n\le N,d,q}c_j(n;d,q)$ 之差至多为
+\begin{equation}\label{q:prefix-error}
+ O\left(D_L\left(\frac{R_L}{M}+\frac MN+\frac1T\right)\right).
+\end{equation}
+最后一项计入将 $N^{-1}$ 替换为 $T^{-1}$ 的误差。
+由于 $M=\lceil e^{103L}\rceil$、$T\ge X=e^{L^A}$，且 $D_L$ 是 $L$ 的多项式量，
+当 $L$ 充分大时，\eqref{q:prefix-error} 为 $O(e^{-L})$。
+这一估计也控制了终点超过 $T$ 的边以及取整误差。
+结合 \eqref{q:averaged-form}，便证明了 \eqref{q:bin-estimate}。
+\end{proof}
+
+\subsection{常数的最终选择}
+
+\begin{proof}[\Cref{q:progression}的证明]
+分箱共有 $O(L/\eta)$ 个。
+对 \eqref{q:bin-estimate} 求和，使用 $S_0\ge SV_*/2$ 和 $V_*\ge W^J$，
+再应用 \Cref{q:center,q:cuts} 中的中心化估计和删除估计，得到
+\begin{align}
+ |F(X)|\ll_{h,l,W}{}&
+ \eta+\eta^{-1}2^J L^{-1/20}
+ +2^J\bigl(K^{-1}+L^{-100}+e^{-2WJ}\bigr)\notag\\
+ &+\frac K\eta\left(\frac{C_3}{\sqrt W}\right)^J
+ +e^{-L^{0.9}}+X^{-1}.
+ \label{q:finish}
+\end{align}
+\Cref{q:cuts} 中的删除误差已经对所有分箱求和。
+由 \Cref{q:testing} 新增的误差 $O((L/\eta)e^{-L})$ 可以吸收到 $e^{-L^{0.9}}$ 中，
+因为 $L/\eta$ 是 $L$ 的多项式量，且 $SV_*\ge1$。
+
+按如下顺序选择绝对常数。
+首先按照 \Cref{q:finite-law} 的要求固定 $A$；
+特别地，要求 $A\ge1000$ 且 $A>C_1+20$，其中 $C_1$ 是该比较中的绝对指数。
+迹的证明给出绝对常数 $C_2$，再由 \eqref{q:C3-choice} 得到绝对常数 $C_3$。
+现在将 $W\ge10$ 选得足够大，使得
+\begin{equation}\label{q:W-choice}
+ e^5 C_3/\sqrt W\le e^{-1}.
+\end{equation}
+只有在固定这些常数之后，我们才增大 $X$ 的阈值，并允许该阈值依赖于 $h,l,W$。
+
+回顾 $\eta=e^{-J}$、$K=e^{4J}$ 以及 $J\le\delta\log L/(6W)$，其中 $\delta=1/200$。
+由 \eqref{q:W-choice}，\eqref{q:finish} 中的谱项至多为 $e^{-J}$。
+其余各项满足
+\begin{align*}
+ 2^JK^{-1}&=e^{-(4-\log2)J}\le e^{-J},\\
+ 2^Je^{-2WJ}&=e^{-(2W-\log2)J}\le e^{-J},\\
+ e^J2^J L^{-1/20}&\le e^{-J},\qquad
+ 2^J L^{-100}\le e^{-J}.
+\end{align*}
+对于最后一行，只需注意
+\[
+ \frac{\delta(2+\log2)}{6W}<\frac1{20},\qquad
+ \frac{\delta(1+\log2)}{6W}<100.
+\]
+此外，当 $X$ 很大时，$e^{-L^{0.9}}+X^{-1}\ll e^{-J}$。
+因此，$|F(X)|\ll_{h,l}e^{-J}$。最后，
+\[
+ e^{-J}\le e L^{-\delta/(6W)}
+ =e(\log X)^{-c},\qquad c=\frac{\delta}{6WA}>0.
+\]
+三个常数 $A,W,c$ 均为绝对常数。
+这一论证适用于每个充分大的实数 $X$，没有排除任何尺度。
+在剩余的有界范围 $3\le X\le X_0(h,l)$ 上，增大隐含常数后，由 $|F(X)|\le1$ 即得所需估计。
+这就证明了 \Cref{q:progression}。
+\end{proof}

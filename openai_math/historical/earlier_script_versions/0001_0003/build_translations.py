@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Build translated manuscripts with XeLaTeX and report actionable diagnostics."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+
+ROOT = Path(__file__).resolve().parent
+PAPERS = {
+    "0001": ROOT / "translated/0001",
+    "0002": ROOT / "translated/0002/build",
+    "0003": ROOT / "translated/0003",
+}
+
+
+def build(key):
+    directory = PAPERS[key]
+    env = os.environ.copy()
+    config = ROOT / "deps/latex_env.json"
+    if config.exists():
+        env.update(json.loads(config.read_text()))
+    passes = [["xelatex", "-interaction=nonstopmode", "-halt-on-error", "main.tex"]]
+    if (directory / "references.bib").exists():
+        passes.append(["bibtex", "main"])
+    passes += [["xelatex", "-interaction=nonstopmode", "-halt-on-error", "main.tex"]] * 3
+    for index, command in enumerate(passes, 1):
+        run = subprocess.run(command, cwd=directory, env=env, text=True,
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        (directory / f"build_pass_{index}.txt").write_text(run.stdout)
+        print(json.dumps({"paper": key, "pass": index, "tool": command[0],
+                          "returncode": run.returncode}, ensure_ascii=False), flush=True)
+        if run.returncode:
+            print(run.stdout[-7000:], flush=True)
+            return False
+    log = (directory / "main.log").read_text(errors="replace")
+    findings = [line for line in log.splitlines() if re.search(
+        r"Overfull|Missing character|undefined|multiply defined|Rerun|Label\(s\)|^!", line)]
+    print(json.dumps({"paper": key, "diagnostics": findings,
+                      "pdf": str(directory / "main.pdf")}, ensure_ascii=False), flush=True)
+    return True
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("papers", nargs="+", choices=tuple(PAPERS))
+    args = parser.parse_args()
+    raise SystemExit(0 if all(build(key) for key in args.papers) else 1)

@@ -1,0 +1,269 @@
+% Modified: Chinese translation and typesetting, 2026-11-14.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+% Modified: complete Chinese translation, 2026-11-14.
+% Source: openai/math, commit 4eaee87548250b2682affda7d05d947c05554bae; Apache-2.0.
+\section{带饱和见证量的零点检测器}\label{sec:detector}
+
+高侧展开包含一个对六次幂自由行 \(u\) 的和。我们为每个非主行关联一个带缓冲的无零点矩形，供该行所确定的有限特征标呈示族共同使用。每当所得分箱的实部超过固定下限时，一个零点便产生一个逆函数多项式与一个普通多项式，二者同时满足下界。随后可用不同的平均估计来计数这些见证量。这里的解析输入为引理~\ref{lem:logarithmic-control}、引理~\ref{lem:smooth-calculus} 的光滑计算规则，以及公式~\eqref{eq:hecke-growth} 中的整体增长估计，再加上引理~\ref{lem:deleted-euler-factors} 中对删除的 Euler 因子的界。
+
+本节始终假设 \(\beta_*>51/100\)，其中 \(\beta_*\) 是公式~\eqref{old-eq:1.1b} 中的整体上确界。这一设置并未选定延拓判据中的两个边界中的任何一个。
+
+\subsection{带缓冲的矩形与逐点界}
+
+如第~\ref{sec:arithmetic} 节所述，将算术数据 \(\mathcal A\) 固定为与 \(Z\) 无关。特别地，有限群
+\[
+ \Theta=\langle\eta,\widehat T\rangle
+\]
+包含目标以及高侧行族中使用的固定射线扭转，而且 \(\Theta\) 中任一成员的每个导子素因子都属于 \(S\)。对于六次幂自由元素 \(u\)，定义有限呈示集
+\[
+ \mathcal X_u=
+ \bigl\{\psi_{u,\nu,\varsigma}(n)=\nu(n)\chi_n(u)^\varsigma:
+       \nu\in\Theta,\ \varsigma\in\{-1,1\}\bigr\}.
+\]
+在非单位处，\(\chi_n(u)^{-1}\) 的值与该符号的其他每个幂一样，都为零。\(\Theta\) 的群性质表明 \(\mathcal X_u\) 对共轭封闭。它包含分子特征标 \(\chi_\bullet(u)\)、分母特征标 \(\eta\overline{\chi_\bullet(u)}\)，以及将六次符号的任一取向乘以 \(\Theta\) 中成员所得到的每个零延拓呈示。
+
+设 \(\psi^*\) 为诱导出呈示 \(\psi\in\mathcal X_u\) 的本原特征标，\(Q_\psi\) 为其导子范数。由互反律及固定导子素数，得到
+\[
+ Q_\psi\ll_{\mathcal A}q_u,\qquad
+ L_{\rm orig}(s,\psi)
+   =L(s,\psi^*)\prod_{p\in E_u}(1-\psi^*(p)q_p^{-s}),
+ \qquad
+ E_u\subset S\cup\{p:p\mid u\}.
+\]
+删除乘积的根理想范数为 \(O_S(q_u)\)。这些恒等式保留原有零延拓；特别地，它们不会将依赖于行的掩码替换为独立选择的掩码。
+
+\phantomsection\label{par:physical-row-ramification}
+若在素数 \(p\notin S\) 处有 \(v_p(u)=j\in\{1,\ldots,5\}\)，则 \(\chi_\bullet(u)\) 在 \(p\) 处单位上的局部特征标的阶为 \(6/\gcd(6,j)>1\)。\(\Theta\) 中的特征标在该处非分歧，因此不能消去这个局部特征标。所以，\(\mathcal X_u\) 中的呈示只有在 \(u\) 支撑于 \(S\) 时才可能诱导主特征标。这样的六次幂自由行只有有限多个，包括单位因子。对于当前检测器，先将它们去掉；每次应用时都必须另外估计这些有界的原变量行。
+
+固定 \(0<d_{\min}<d_{\max}<\infty\)，并记 \(U=Z^d\)，其中 \(d_{\min}\le d\le d_{\max}\)。当前二进尺度块中的行满足 \(q_u\asymp U\)，比较常数固定。设
+\[
+ 0<\tau\le d_{\min}/100,\qquad T_1=Z^\tau>2,\qquad
+ 0<e<10^{-3},\qquad I=\lceil1/e\rceil+2.
+\]
+\(\tau\) 的值将在固定高度阶数确定之后选取。暂时将其固定为与 \(Z\) 无关。特别地，\(T_1\le U^{1/100}\)。
+
+\begin{lemma}[带缓冲的无零点分箱]\label{lem:buffered-bins}
+对每个保留行 \(u\)，存在指标 \(i\in\{1,\ldots,I-1\}\) 及网格点
+\[
+ a\in(51/100+e\mathbb Z_{\ge0})\cap[51/100,1]
+\]
+具有以下性质。对 \(j=1,\ldots,I\)，令
+\[
+ M_j(u)=\max\left(\{51/100\}\cup
+ \left\{\Re\rho:
+ \begin{array}{l}
+  \psi\in\mathcal X_u,\quad L(\rho,\psi^*)=0,\\
+  \Re\rho\ge51/100,\quad |\Im\rho|\le3jT_1
+ \end{array}\right\}\right).
+\]
+则
+\[
+ a\le M_i(u)<a+e,\qquad M_{i+1}(u)<a+2e.
+\]
+若 \(a>51/100\)，则某个 \(\psi\in\mathcal X_u\) 存在零点 \(\rho=\sigma+i\gamma\)，满足
+\[
+ a\le\sigma<a+e,\qquad |\gamma|\le3iT_1.
+\]
+对于每个 \(\epsilon_1>0\)、每个 \(\psi\in\mathcal X_u\) 及充分大的 \(Z\)，对保留行一致地有
+\[
+ |L_{\rm orig}(s,\psi)|+|L_{\rm orig}(s,\psi)^{-1}|
+ \ll_{\mathcal A,e,\epsilon_1} U^{\epsilon_1}
+ \quad
+ \left(\Re s\ge a+6e,\ |\Im s|\le(3i+2)T_1\right).
+\]
+在同一高度范围内的反射直线上，
+\[
+ |L_{\rm orig}(1-a-6e+it,\psi)|
+ \ll_{\mathcal A,e,\epsilon_1}
+ U^{a-1/2+12e+\epsilon_1}(3+T_1)^C,
+\]
+其中 \(C\) 只依赖于固定实部带及数域。可能的对 \((i,a)\) 只有 \(O_e(1)\) 个，与行及其导子无关。
+\end{lemma}
+
+\begin{proof}
+每个最大值都存在：呈示集有限，每个非主本原 \(L\) 函数的零点在紧矩形内离散，而且 Euler 乘积的绝对收敛排除了实部大于一的零点。序列 \(M_j(u)\) 单调不减，并位于 \([51/100,1]\) 中。若其 \(I-1\) 个增量每个都超过 \(e\)，则
+\[
+ M_I(u)-M_1(u)>(I-1)e>1,
+\]
+这是不可能的。选取满足 \(M_{i+1}(u)-M_i(u)\le e\) 的指标，并将 \(M_i(u)\) 向下舍入到所述网格。这给出两个不等式。当 \(a>51/100\) 时，最大值 \(M_i(u)\) 在一个实际零点处取到，从而得到 \(\rho\)。这一推理允许零点位于实部为一的直线上。
+
+对于 \(|t|\le(3i+2)T_1\)，以 \(2+it\) 为圆心、半径为 \(2-a-2e\) 的闭圆盘，其实部至少为 \(a+2e\)。其半径小于 \(3/2<T_1\)，所以其中每一点的虚部绝对值都小于 \(3(i+1)T_1\)。因此，由界 \(M_{i+1}(u)<a+2e\)，这一圆盘内没有任何本原函数的零点。引理~\ref{lem:logarithmic-control} 控制半径为 \(2-a-6e\) 的同心圆盘。以 \(2+i\Im s\) 为圆心应用该引理，并在更靠右的区域使用 Euler 乘积的绝对收敛。由于 \(Q_\psi\ll_{\mathcal A}U\) 且 \((3+|t|)^2\ll_e U^{1/50}\)，可将该引理中的任意小幂选得使其贡献为 \(U^{\epsilon_1/2}\)。该引理之后对多项式大小的删除 Euler 乘积所作的估计，提供另一个 \(U^{\epsilon_1/2}\)。
+
+对于最后一项估计，引理~\ref{lem:hecke-strip-growth} 证明中回顾的本原函数方程~\cite[公式 (1.1)]{GZ}，将 \(1-a-6e+it\) 处的值与共轭本原函数在 \(a+6e-it\) 处的值联系起来。共轭呈示属于 \(\mathcal X_u\)。导子与 Gamma 商至多贡献
+\[
+ Q_\psi^{a-1/2+6e}(3+|t|)^C.
+\]
+由前面的圆盘界，反射后的本原函数值具有任意小的 \(U\) 幂上界。最后，\(1-a-6e\ge-6e\)，所以减小预先的损失后，删除乘积的上界为 \(U^{6e+\epsilon_1}\)。这证明反射估计。由 \(i\) 与 \(a\) 的范围，得到 \(O_e(1)\) 个对。
+\end{proof}
+
+称 \((i,a)\) 为该行的分箱，并令
+\[
+ \delta=2a-1,\qquad 1/50\le\delta\le1.
+\]
+诱导出 \(\mathcal X_u\) 中某个呈示的每个本原特征标，都是有限阶 Hecke 特征标。因此，由 \(\beta_*\) 的定义及 \(\beta_*>51/100\)，有 \(M_i(u)\le\beta_*\)。特别地，该分箱满足精确不等式
+\[
+ a\le\beta_*,\qquad \delta\le2\beta_*-1.
+\]
+分箱 \(a=51/100\) 将由平凡行计数控制。当 \(a>51/100\) 时，引理~\ref{lem:buffered-bins} 中的零点产生大的多项式，可对其应用矩估计。
+
+\begin{lemma}[逐点二进尺度估计]\label{lem:detector-dyads}
+固定 \(r,m\) 的有界非负范围，并令
+\[
+ M_r=M_\psi(r;W_M),\qquad S_m=S_\psi(m;W_S)
+\]
+表示公式~\eqref{old-eq:1.1a} 与 \eqref{old-eq:1.1} 中的多项式，此处底数取 \(U\)。假设 \(\psi\in\mathcal X_u\)，未扭转的型函数在一个固定环带上具有一致有界的光滑半范数，且任意纯范数扭转的高度至多为 \((3i+1)T_1\)。要求进入同一个 \(L\) 函数自变量的所有额外 Mellin 频率，其绝对值之和至多为 \(T_1/2\)。
+
+对每个 \(\epsilon>0\)，存在仅依赖于 \(\epsilon\) 及有界长度范围的 \(e_0>0\)，以及对变动行与型函数一致的有限高度阶数 \(A_{\mathcal A}\)，使得当
+\[
+ 0<e<e_0,\qquad (1+T_1)^{A_{\mathcal A}}\le U^{\epsilon/10},
+\]
+且 \(Z\) 充分大时，以下估计成立：
+\begin{equation}
+ |M_r|^2\ll_{\mathcal A,\epsilon}U^{\delta r+\epsilon},
+ \label{old-eq:6.2}
+\end{equation}
+\begin{equation}
+ |S_m|^2\ll_{\mathcal A,\epsilon}
+       U^{\delta\min(m,1-m)+\epsilon}.
+ \label{old-eq:6.3}
+\end{equation}
+外部尾项阶数可以在正数 \(\tau\) 之后选取。它不会改变 \(A_{\mathcal A}\)。
+\end{lemma}
+
+\begin{proof}
+我们详细说明高度限制，因为分箱不足以支持移动一条完整的无穷积分路径。对于固定环带函数 \(W\)、有界实数 \(\sigma\) 及纯扭转 \(y^{i\omega}\)，在直线 \(c+\sigma>1\) 上作 Mellin 反演，得到
+\[
+ \begin{split}
+ &U^{-r/2}\sum_n\mu(n)\psi(n)
+       W(q_n/U^r)(q_n/U^r)^{-\sigma+i\omega}\\
+ &\quad=\frac1{2\pi i}\int_{(c)}
+  \mathcal MW(s)\,
+  U^{r(s+\sigma-i\omega-1/2)}
+  L_{\rm orig}(s+\sigma-i\omega,\psi)^{-1}\,ds.
+ \end{split}
+\]
+这里 \(\mathcal MW\) 是引理~\ref{lem:smooth-calculus} 中定义的 Mellin 变换。扭转出现在 \(L\) 函数的自变量中，而不在所估计尾项的变换中。只将附加频率不超过分配的 \(T_1\) 比例的那一部分，移到 \(\Re(s+\sigma)=a+6e\)。水平连接段及移后的部分始终位于引理~\ref{lem:buffered-bins} 的无零点矩形中。其界为中心部分给出 \(U^{(a-1/2+6e)r+\epsilon_1}\)。
+
+将余下尾项留在绝对收敛直线上，可取 \(\Re(s+\sigma)=2\)。在那里，倒 Euler 乘积绝对有界。在逆函数的连接段上，倒数仍处于带缓冲的矩形内。由于连接段的实部区间及长度范围有界，连接段上剩余的算术因子与尺度因子为 \(O(U^B(1+|\Im s|)^J)\)，其中固定的 \(B,J\) 在外部尾项阶数之前选定。取导数阶数 \(N+\lceil J\rceil+1\)，在该紧实部区间上应用公式~\eqref{eq:pointwise-mellin-tail} 中的逐点 Mellin 界，可将每条水平连接段的积分控制为 \(O(U^B T_1^{-N})\)。由公式~\eqref{eq:late-fourier-tail}，单独的竖直尾项也有相同界。这两个估计都作用于未扭转的型函数，并对所述族一致。由于 \(T_1=Z^\tau\)、\(\tau>0\)，且所有长度位于一个固定有界区间内，充分大的固定 \(N\) 可使这些误差小于所声称的界。在给定 \(\epsilon\) 中将 \(e\) 与 \(\epsilon_1\) 选得充分小，便证明公式~\eqref{old-eq:6.2}。
+
+对于普通多项式，同样的计算使用 \(L_{\rm orig}\) 而非其倒数。移动到 \(\Re(s+\sigma)=a+6e\)，得到
+\[
+ |S_m|\ll U^{(a-1/2+6e)m+\epsilon_1}
+          +O(U^B T_1^{-N}).
+\]
+也可以将其中心部分移到 \(\Re(s+\sigma)=1-a-6e\)。由于该行为非主行，函数是整函数。引理~\ref{lem:buffered-bins} 的反射估计给出
+\[
+ |S_m|\ll
+ U^{a-1/2+12e+\epsilon_1}
+ U^{(1/2-a-6e)m}(3+T_1)^C
+ +O(U^B T_1^{-N}).
+\]
+这里的连接段只需使用整体竖直带上界以及删除乘积在负实部带上的界，因为没有出现倒数。这些界给出如上的固定 \(B,J\)，所以逐点 Mellin 估计控制连接段，而积分 Fourier 估计控制绝对收敛直线上的尾项。取两个中心界中较好的一个，选择 \(N\) 使其还能压过 \(m>1\) 时可能出现的负指数，再使用所示高度假设，即证明公式~\eqref{old-eq:6.3}。本原导子小于 \(U\) 会减小反射后的导子因子。原有删除 Euler 因子已包含在引理~\ref{lem:buffered-bins} 中。
+
+任何一个 \(L\) 函数自变量中只有有限多个分离变量。为每个变量分配同一总额度 \(T_1/2\) 的一个固定比例；不能在连续的路径移动中重新分配一整份额度。行估计所用的型函数窗口及有限高度阶数，都在 \(N\) 之前固定。增大 \(N\) 时，引理~\ref{lem:smooth-calculus} 只对未扭转的分离型函数求导，这证明了最后一项断言。
+\end{proof}
+
+\subsection{同时饱和的见证量}
+
+在选定零点处，下文的截断逆函数构造产生一个乘积，其绝对值平方至少为 $U^{\delta(r+m)-\epsilon}$。逐点估计则将同一个乘积控制为 $U^{\delta(r+\min(m,1-m))+\epsilon}$。由于 $\delta\ge1/50$，这两个界迫使 $m\le1/2+O(\epsilon)$。于是，每个因子都在给定损失内达到其自身的逐点指数；这就是下一命题所断言的饱和性。
+
+\begin{proposition}[两个饱和见证量]\label{prop:detector-witness}
+设 \(u\) 的分箱为 \((i,a)\)，其中 \(a>51/100\)，并假设引理~\ref{lem:detector-dyads} 中关于损失与高度的假设成立。对于每个 \(t\in[1,3/2]\) 及每个给定的 \(\epsilon>0\)，减小预先的损失后，存在 \(\psi\in\mathcal X_u\)、引理~\ref{lem:buffered-bins} 中那样的零点 \(\rho=\sigma+i\gamma\)、二进尺度长度 \(D=U^r\)、\(N=U^m\)，以及对应于共同的行特征标 \(\psi\) 的两个多项式 \(M_r,S_m\)，使得
+\begin{equation}\label{eq:detector-note}
+ r\le t+O(1/\log U),\qquad
+ r+m\ge t-O(1/\log U),\qquad
+ |M_rS_m|^2\gg_{\mathcal A,\epsilon}
+ U^{\delta(r+m)-\epsilon}.
+\end{equation}
+其长度及各自的值还满足
+\begin{equation}\label{eq:saturated-witness}
+ \begin{gathered}
+ t-\tfrac12-O(\epsilon)\le r\le t+O(1/\log U),
+ \qquad 0\le m\le\tfrac12+O(\epsilon),\\
+ |M_r|^2\gg_{\mathcal A,\epsilon}U^{\delta r-\epsilon},
+ \qquad
+ |S_m|^2\gg_{\mathcal A,\epsilon}U^{\delta m-\epsilon}.
+ \end{gathered}
+\end{equation}
+在所述参数范围上，\(O(\epsilon)\) 项中的常数为绝对常数。两个多项式具有相同的扭转高度 \(\gamma-\nu\)，其中 \(|\nu|\le cT_1\)，固定的 \(c>0\) 选在累计频率额度之内。它们未扭转的型函数组成一个一致光滑的环带型函数族。对于每行，两个见证量都使用同一个呈示 \(\psi_{u,\vartheta,\varsigma}\)，由固定有限集 \(\Theta\times\{-1,1\}\) 中的标号 \((\vartheta,\varsigma)\) 选定。呈示本身随 \(u\) 变化。二进尺度对也可以对每行分别从 \(O((\log U)^2)\) 种可能性中选取。
+\end{proposition}
+
+\begin{proof}
+截断逆函数与 Gamma 积分的构造，是经典零点检测器的一种形式；可参见~\cite[附录 C]{MP} 及~\cite[第~13.1 节]{GM}。下文建立此处所需的依赖于行的带缓冲矩形及同时成立的下界。选取分箱给出的零点 \(\rho\)，并令
+\[
+ D_*=U^t,\qquad Y_*=U^{20}.
+\]
+设 \(V_{\le}\) 为一个固定光滑函数，在 \([0,1]\) 上等于一，在 \([2,\infty)\) 上等于零。定义
+\[
+ C_\psi(s)=\sum_l\mu(l)\psi(l)V_{\le}(q_l/D_*)q_l^{-s},
+ \qquad
+ J=\frac1{2\pi i}\int_{(2)}
+       Y_*^z\Gamma(z)L_{\rm orig}(\rho+z,\psi)
+       C_\psi(\rho+z)\,dz.
+\]
+行特征标非主，所以 \(L_{\rm orig}\) 是整函数。将直线移到 \(\Re z=-1/4\)，只跨过 \(\Gamma(z)\) 在零点的极点，而其留数由于 \(L_{\rm orig}(\rho,\psi)=0\) 而消失。公式~\eqref{eq:hecke-growth} 中的整体竖直带界，结合删除的 Euler 因子，将新直线上的积分控制为
+\[
+ U^{-5}U^2D_*^{\,1-\sigma+1/4+o(1)}T_1^2.
+\]
+事实上，\(\Re(\rho-1/4)\ge26/100>0\)，故删除乘积具有任意小的 \(U\) 幂上界；这里特意采用的较弱因子 \(U^2\) 包含本原导子界。利用理想计数，有限多项式由所示的 \(D_*\) 幂控制。最后，附加高度的固定多项式可相对于 \(\Gamma(-1/4+iv)\) 积分，因为 \((1+|\gamma+v|)^2\le(1+|\gamma|)^2(1+|v|)^2\)。对 \(1\le t\le3/2\) 一致地，
+\[
+ -3+t(5/4-\sigma)
+ \le-3+\frac32\left(\frac54-\frac{51}{100}\right)
+ =-\frac{189}{100}.
+\]
+因此 \(J=o(1)\)。这次 Gamma 积分只使用整体上界，不消耗任何倒数高度额度。
+
+在原直线上，由绝对收敛及指数函数的 Mellin 公式，得到
+\[
+ J=\sum_{l,k}\mu(l)\psi(lk)V_{\le}(q_l/D_*)
+       (q_lq_k)^{-\rho}e^{-q_lq_k/Y_*}.
+\]
+对于 \(1<q_n\le D_*\)，\(\psi(n)q_n^{-\rho}\) 的系数为 \(\sum_{l\mid n}\mu(l)=0\)。对于 \(n=1\)，该系数为一。当 \(q_n>D_*\) 时，\(V_{\le}(2q_n/D_*)=0\)。因此，插入 \(1-V_{\le}(2q_lq_k/D_*)\) 恰好去掉单位项贡献 \(e^{-1/Y_*}=1+o(1)\)。所得尾和的绝对值为 \(1+o(1)\)。将其乘以一个固定光滑末端截断，该截断在 \(q_lq_k\le U^{21}\) 时等于一，在 \(q_lq_k\ge2U^{21}\) 时等于零，只使其改变 \(o(1)\)；这由 \(Y_*=U^{20}\)、指数衰减及理想计数得到。
+
+用一个固定光滑二进尺度分割，将 \(q_l\asymp D\)、\(q_k\asymp N\) 分块。相关的对有 \(O((\log U)^2)\) 个，其支撑满足
+\[
+ D\ll D_*,\qquad DN\gg D_*,\qquad DN\ll U^{21}.
+\]
+令 \(x=q_l/D\)、\(y=q_k/N\)，则一对所对应的型函数为
+\[
+ W_1(x)V_{\le}(Dx/D_*)\,W_2(y)\,H_{D,N}(xy),
+\]
+其中 \(\Omega\) 为一个固定环形截断，在 \(W_1,W_2\) 的支撑的乘积上等于一，并且
+\[
+ H_{D,N}(s)=\Omega(s)
+   [1-V_{\le}(2DNs/D_*)]e^{-DNs/Y_*}
+   V_{\rm term}(DNs/U^{21}).
+\]
+每个固定阶数的对数导数都对 \(D,N,U\) 一致有界。在截断的过渡区间内，其自变量有界，而指数函数的对数导数是其自变量的多项式乘以该指数函数。因此，对数 Fourier 反演给出
+\[
+ \begin{split}
+ H_{D,N}(xy)&=\frac1{2\pi}\int_{\mathbb R}
+      \widehat H_{D,N}(\nu)x^{i\nu}y^{i\nu}\,d\nu,\\
+ \int_{|\nu|>cT_1}|\widehat H_{D,N}(\nu)|
+       (1+|\nu|)^J\,d\nu&\ll_{J,N_0,c}T_1^{-N_0}
+ \end{split}
+\]
+对每个固定的 \(J,N_0\) 都成立。整条直线上的系数 \(L^1\) 范数也一致有界。两个有限多项式的平凡界都是 \(U\) 的固定幂，因为其长度被 \(U^{21+o(1)}\) 控制。在固定 \(\tau>0\) 之后，选择 \(N_0\) 使舍去的 Fourier 尾项为 \(o(1)\)。
+
+余下积分和的绝对值具有正常数下界。二进尺度对的数目及一致的 \(L^1\) 范数表明，存在一对及一个 \(|\nu|\le cT_1\)，使两个未经规范化的块的乘积具有绝对值下界 \(\gg(\log U)^{-2}\)。两个型函数具有相同的高度 \(\gamma-\nu\)：
+\[
+ \begin{split}
+ W_M(x)&=W_1(x)V_{\le}(Dx/D_*)x^{-\sigma-i(\gamma-\nu)},\\
+ W_S(y)&=W_2(y)y^{-\sigma-i(\gamma-\nu)}.
+ \end{split}
+\]
+第一个额外截断仍是逆函数环形型函数的一部分，不产生第二个频率。通过中心规范化去掉因子 \(D^{1/2-\sigma}\) 与 \(N^{1/2-\sigma}\)，得到
+\[
+ |M_rS_m|^2\gg(\log U)^{-4}(DN)^{2\sigma-1}
+ \ge U^{\delta(r+m)-\epsilon}
+\]
+对充分大的 \(U\) 成立。支撑不等式给出公式~\eqref{eq:detector-note} 中的两个长度界。
+
+将引理~\ref{lem:detector-dyads} 应用于这些型函数，并将其损失选得小于当前的 \(\epsilon\)。将乘积下界与两个上界比较，得到
+\[
+ \delta\{m-\min(m,1-m)\}
+   =2\delta(m-1/2)_+\ll\epsilon.
+\]
+由于 \(\delta\ge1/50\)，这蕴含 \(m\le1/2+O(\epsilon)\)，其中常数为绝对常数。随后由支撑不等式得到 \(r\ge t-1/2-O(\epsilon)\)。依次将乘积下界除以各个单独上界，就得到公式~\eqref{eq:saturated-witness} 中两个单独下界。只有二进尺度支撑误差是 \(O(1/\log U)\)；所有其他损失都是任意小的固定幂。引理~\ref{lem:smooth-calculus} 允许所述逐行选择，代价为固定的多项式高度因子。
+\end{proof}

@@ -1,0 +1,615 @@
+% Modified: Chinese translation and typesetting, 2026-11-15.
+% Source: https://github.com/openai/math at commit 4eaee87548250b2682affda7d05d947c05554bae.
+% Original work licensed under Apache License 2.0; see accompanying LICENSE.
+\section{Poisson 求和与对数二阶矩}
+\label{analytic:section}
+\label{sec:analytic}
+
+我们沿用引理~\ref{setup:reduction} 和~\ref{setup:local-factors} 中的有限族 $\mathcal F$、固定集合 $S$ 及酉归一化。特别地，$|\lambda_F(n)|\leq\tau(n)$，所有局部参数的模均至多为一，且将无平方因子扭曲参数归约为容许参数不会增大其绝对值。本节所有常数均关于 $F\in\mathcal F$ 一致。
+
+我们的首要目标是给出扭曲函数及其局部化 Dirichlet 多项式的二阶矩上界，且只产生对数损失。对于 $(0,\infty)$ 上的紧支撑光滑函数 $G$，记
+\[
+ P_d(N,t;G)=\sum_{n\geq1}
+ \lambda_F(n)\chi_d(n)n^{-1/2-it}G(n/N).
+\]
+以下所有二进参数均属于 $\{1,2,4,\ldots\}$。
+
+\begin{proposition}[对数二阶矩]\label{analytic:moment}
+存在固定正整数 $A,B$，使得对每个二进参数 $M\geq1$、每个 $F\in\mathcal F$、每个 $t\in\mathbb R$ 及 $1/2\leq\sigma\leq2$，有
+\begin{equation}\label{analytic:L-moment}
+ \frac1M\sum_{\substack{d\ \text{容许}\\M\leq|d|<2M}}
+ |L_{F^{(d)}}(\sigma+it)|^2
+ \ll_{\mathcal F}\log^B(3M)(1+|t|)^A.
+\end{equation}
+对于任意带符号的无平方因子扭曲参数及 $H\geq1$，有
+\begin{equation}\label{analytic:prefix-moment}
+ \sum_{\substack{0<|h|\leq H\\h\ \text{无平方因子}}}
+ |L_{F^{(h)}}(\sigma+it)|^2
+ \ll_{\mathcal F}H\log^B(3H)(1+|t|)^A.
+\end{equation}
+\end{proposition}
+
+\begin{proposition}[Dirichlet 多项式的二阶矩]
+\label{analytic:polynomial-moment}
+取相同的固定整数 $A,B$，每个在 $(0,\infty)$ 中具有紧支撑的固定光滑函数 $G$ 都满足
+\begin{equation}\label{analytic:polynomial-bound}
+ \frac1M\sum_{\substack{d\ \text{容许}\\M\leq|d|<2M}}
+ |P_d(N,t;G)|^2
+ \ll_{\mathcal F,G}
+ \log^B(3M)(1+|t|)^A(1+N/M)^A
+ \qquad(N>0).
+\end{equation}
+对于具有共同紧支撑的固定一致光滑权函数族，该界一致成立。
+\end{proposition}
+
+我们对扭曲高度 $M$ 作归纳来证明这些估计。Poisson 求和将多项式的均方转化为在对偶无平方因子参数处的扭曲 $L$ 函数乘积之和。为使这些参数低于当前高度，先将 $d$ 替换为 $dp^2$，其中 $p\asymp P$，以扩大该族。新的平均高度为 $U=MP^2$。随后，一个具有紧 Fourier 支撑的权函数将对偶参数的大小限制为 $O(N^2/(MP^2))$，当 $P$ 充分大时，这至多为 $M/2$。恢复原无平方因子平均值的代价为 $O(P\log(2P))$。非零频率估计获得一个 $P^{-2}$ 因子，因此恢复后的递归系数包含 $N\log(2P)/(MP)$。我们选取 $P$ 为 $\log(3M)(1+N/M)(1+|t|)$ 的一个充分大的固定次幂，前面乘以一个大的固定常数，使该系数足够小。近似函数方程和一个带状区域估计随后使 $L$ 函数本身的归纳闭合。紧 Fourier 支撑的构造及素数平方膨胀与 Li 对二次扭曲的处理有关，见~\cite{Li2022}。
+
+以下算术准备使算术指数与权函数的求导次数无关。归纳闭合后，我们对所有对偶频率求和，以比较短多项式平均值与整数模型。多项式矩的界也将控制第~\ref{sec:weights} 节中未经磨光处理的末端级数。
+
+\subsection{归一化 Gauss 和}
+
+置 $e(x)=\exp(2\pi i x)$。对于正奇整数 $l$，令
+\[
+ \tau_h(l)=\sum_{a\bmod l}\left(\frac a l\right)e(ah/l),\qquad
+ \epsilon_l=\begin{cases}1&l\equiv1\pmod4,\\i&l\equiv3\pmod4,\end{cases}
+ \qquad B_h(l)=\frac{\tau_h(l)}{\epsilon_l\sqrt l}.
+\]
+我们采用 $B_h(1)=1$。平方根取正值。这些是文献~\cite[第~2.2 节，引理~2.3]{Soundararajan2000} 中的归一化二次 Gauss 和：用该文的记号，$B_h(l)=G_h(l)/\sqrt l$。我们在当前归一化下给出公式及其证明。
+
+\begin{lemma}[Gauss 和的精确公式]\label{analytic:gauss}
+对于固定 $h$，函数 $l\mapsto B_h(l)$ 在正奇整数上为积性函数，且
+\begin{equation}\label{analytic:phase}
+ B_{-h}(l)=\left(\frac{-1}{l}\right)B_h(l),\qquad
+ \epsilon_l B_h(l)=\frac{1+i}{2}B_h(l)+\frac{1-i}{2}B_{-h}(l).
+\end{equation}
+若 $h\ne0$、$p$ 为奇数、$t=v_p(h)$ 且 $v\geq1$，则
+\begin{equation}\label{analytic:prime-powers}
+ B_h(p^v)=
+ \begin{cases}
+ p^{v/2}(1-p^{-1}),&v\text{ 为偶数},\ v\leq t,\\
+ -p^{v/2-1},&v\text{ 为偶数},\ v=t+1,\\
+ p^{(v-1)/2}\left(\dfrac{h/p^{v-1}}p\right),
+       &v\text{ 为奇数},\ v=t+1,\\
+ 0,&\text{其他情形}.
+ \end{cases}
+\end{equation}
+因此，当 $v>t+1$ 时，$B_h(p^v)=0$，且 $|B_h(p^v)|\leq p^{v/2}$。若 $t=0$，则只有 $v=1$ 时可能非零，且 $B_h(p)=(h/p)$。若 $t=1$，则只有 $v=2$ 时可能非零，且 $B_h(p^2)=-1$。
+\end{lemma}
+
+\begin{proof}
+对于互素的奇数 $l_1,l_2$，先用中国剩余定理，再在各 Gauss 和中作变量代换，得到
+\[
+ \tau_h(l_1l_2)=
+ \left(\frac{l_1}{l_2}\right)\left(\frac{l_2}{l_1}\right)
+ \tau_h(l_1)\tau_h(l_2).
+\]
+二次互反律说明，上式中的符号乘积为 $\epsilon_{l_1l_2}/(\epsilon_{l_1}\epsilon_{l_2})$。这证明了积性。代换 $a\mapsto-a$ 证明式~\eqref{analytic:phase} 的第一个恒等式；考察 $l$ 模四的两个剩余类即可得到第二个。
+
+当 $v$ 为偶数时，模 $p^v$ 的 Jacobi 符号是单位集合的示性函数。因此
+\[
+ \tau_h(p^v)=\sum_{a\bmod p^v}e(ah/p^v)
+             -\sum_{b\bmod p^{v-1}}e(bh/p^{v-1}),
+\]
+当 $p^v\mid h$ 时，此式等于 $p^v-p^{v-1}$；当 $p^{v-1}\Vert h$ 时，等于 $-p^{v-1}$；其他情形则为零。这里 $\epsilon_{p^v}=1$。当 $v$ 为奇数时，写成 $a=y+pz$，其中 $y$ 取模 $p$ 的值，$z$ 取模 $p^{v-1}$ 的值。除非 $p^{v-1}\mid h$，否则对 $z$ 的和为零；若该整除关系成立，则
+\[
+ \tau_h(p^v)=p^{v-1}\sum_{y\bmod p}
+       \left(\frac yp\right)e\big(y(h/p^{v-1})/p\big).
+\]
+若 $p^v\mid h$，此式为零。否则，二次 Gauss 和公式使其等于 $p^{v-1}\epsilon_p\sqrt p\,\bigl(\frac{h/p^{v-1}}p\bigr)$。由于 $v$ 为奇数时 $\epsilon_{p^v}=\epsilon_p$，除以 $\epsilon_{p^v}p^{v/2}$ 即得式~\eqref{analytic:prime-powers}。
+\end{proof}
+
+为供后文使用，将算术指数一次固定为
+\begin{equation}\label{analytic:arithmetic-exponent}
+ C_{\rm ar}=256.
+\end{equation}
+当我们要求权函数具有更多阶导数，或要求在虚方向上有更快衰减时，此指数不会改变。
+
+\begin{lemma}[二变量 Euler 分解]\label{analytic:euler}
+设 $r$ 为正奇数，写 $h=h_1h_2^2\ne0$，其中 $h_1$ 为带符号的无平方因子整数，$h_2\geq1$。对于 $\nu\in\{1,-1\}$，级数
+\[
+ \mathcal G_{h,r}^{\nu}(s_1,s_2)=
+ \sum_{\substack{n_1,n_2\geq1\\n_1,n_2\ \text{为奇数}}}
+ \frac{\lambda_F(n_1)\lambda_F(n_2)B_{\nu h}(rn_1n_2)}
+      {n_1^{s_1}n_2^{s_2}}
+\]
+起初在某个右半平面内收敛，并以下述形式延拓到 $\Re s_1,\Re s_2>1/2$：
+\begin{equation}\label{analytic:euler-factorization}
+ \mathcal G_{h,r}^{\nu}(s_1,s_2)=
+ L_{F^{(\nu h_1)}}(s_1)L_{F^{(\nu h_1)}}(s_2)
+ \mathcal Q_{h,r}^{\nu}(s_1,s_2).
+\end{equation}
+对于 $0<b\leq1/4$ 及 $\Re s_i\geq1/2+b$，有
+\begin{equation}\label{analytic:euler-bound}
+ |\mathcal Q_{h,r}^{\nu}(s_1,s_2)|
+ \ll_{\mathcal F} b^{-C_{\rm ar}}r^{C_{\rm ar}}
+                       \tau(h_2)^{C_{\rm ar}}.
+\end{equation}
+函数 $\mathcal Q$ 在这些开半平面内全纯。
+\end{lemma}
+
+\begin{proof}
+对于奇素数，置 $e_p=v_p(r)$ 及 $t_p=v_p(h)$。由积性，该级数可写为下述局部和的乘积：
+\[
+ T_p(s_1,s_2)=\sum_{a,b'\geq0}
+ \lambda_F(p^a)\lambda_F(p^{b'})
+ B_{\nu h}(p^{e_p+a+b'})p^{-as_1-b's_2}.
+\]
+这里的符号 $b'$ 为整数指数，与实数位移 $b$ 不同。我们不除以 $B_{\nu h}(p^{e_p})$；这个量可能为零。记 $D_p^*(s)$ 为椭圆曲线 $F^{(\nu h_1)}$ 的局部因子的倒数。$p$ 处的修正因子为 $T_p(s_1,s_2)D_p^*(s_1)D_p^*(s_2)$。在二处，它仅为 $D_2^*(s_1)D_2^*(s_2)$，因为求和指标为奇数。
+
+奇素数分为三类。若 $p\notin S$ 且 $p\nmid rh$，置 $\chi=(\nu h/p)=(\nu h_1/p)$ 及 $x_i=p^{-s_i}$。局部公式精确给出
+\[
+ T_p=1+\lambda_F(p)\chi(x_1+x_2),\qquad
+ D_p^*(s_i)=1-\lambda_F(p)\chi x_i+x_i^2.
+\]
+相乘后，两个总次数为一的项均抵消。抵消之前，所有多项式系数的绝对值之和至多为 $5\cdot4\cdot4=80$。因此，该修正为 $1+O(80p^{-1-2b})$，且关于虚部一致。
+
+若 $p\notin S$、$p\nmid r$ 且 $t_p=1$，则扭曲后的曲线在 $p$ 处的局部因子为一。由式~\eqref{analytic:prime-powers}，
+\[
+ T_p=1-\lambda_F(p^2)(x_1^2+x_2^2)-\lambda_F(p)^2x_1x_2
+     =1+O(10p^{-1-2b}).
+\]
+特别地，这些素数不会对无平方因子部分 $h_1$ 的每个素因子都产生代价。
+
+剩余的奇素数属于 $S$ 或整除 $rh_2$。由式~\eqref{analytic:prime-powers} 中的支撑条件，每个非零求和项都满足 $e_p+a+b'\leq t_p+1$；唯一需要说明的是，当 $e_p=a=b'=0$ 时，$B_{\nu h}(1)=1$ 已包含在内。因此
+\[
+ |T_p|\leq p^{e_p/2}
+       \sum_{a+b'\leq t_p+1}(a+1)(b'+1)
+ \leq p^{e_p/2}(t_p+3)^4.
+\]
+每个局部因子的倒数之模至多为 $(1+p^{-1/2})^2$，故两者乘积的代价至多为 $9$。写 $u_p=v_p(h_2)$，则 $t_p\leq2u_p+1$。若 $u_p\geq1$，不等式 $9(2u_p+4)^4\leq(u_p+1)^{17}$ 将此代价吸收到除数函数的固定次幂中，而 $p^{e_p/2}$ 则由 $r$ 吸收。若 $u_p=0$ 且 $e_p\geq1$，则对于 $p\geq3$，该代价至多为 $9\cdot4^4p^{e_p/2}\leq p^{8e_p}$。若 $u_p=e_p=0$，则这是 $S$ 中的一个固定素数，其代价为固定常数。二处的因子以 $(1+2^{-1/2})^4$ 为上界。
+
+非例外部分的乘积满足上界
+\[
+ \exp\left(80\sum_p p^{-1-2b}\right)
+ \leq\zeta(1+2b)^{80}\ll b^{-80}.
+\]
+合并这些估计，即以所述 $C_{\rm ar}$ 证明式~\eqref{analytic:euler-bound}。非例外修正乘积在 $\Re s_i>1/2$ 的紧子集上正规收敛；所有例外因子均为多项式。因此，乘以整的扭曲 $L$ 函数，即得所述延拓。此论证从未除以整体 $L$ 值。
+\end{proof}
+
+\subsection{一个加权 Poisson 估计}
+
+Euler 分解确定了非零频率处出现的扭曲函数。现在将其转化为加权比较公式：零频率给出整数剩余类平均值，其余频率则由这些扭曲函数控制。这是文献~\cite[第~2.4 节，引理~2.6]{Soundararajan2000} 中采用的二次 Poisson 方法，其权函数和归一化在下文指定。
+
+为前两个缩放变量固定一个紧区间 $[a_0,a_1]\subset(0,\infty)$。第三个变量取遍 $\mathbb R$。对于整数 $D\geq0$，一个便于使用的有限半范数为
+\[
+ \|W\|_{D,*}=\max_{\alpha+\beta+\gamma\leq D}
+ \sup_{y_1,y_2,x}(1+|x|)^D
+ \left|\partial_{y_1}^{\alpha}\partial_{y_2}^{\beta}
+                    \partial_x^\gamma W(y_1,y_2,x)\right|.
+\]
+所考察的函数关于前两个变量在 $[a_0,a_1]^2$ 外为零，关于第三个变量则具有上述有限阶的衰减和光滑性。下文要求一个更大的固定 $D$ 不会改变 $C_{\rm ar}$。
+
+\begin{lemma}[Poisson 估计]\label{analytic:poisson}
+设 $U>0$，$r$ 为正奇数，并设 $N_i$ 以某个固定正常数为下界。固定 $0<b\leq1/4$。对下述表达式应用 Poisson 求和：
+\begin{equation}\label{analytic:poisson-average}
+ \frac1U\sum_{m\in\mathbb Z}
+ \sum_{\substack{n_1,n_2\geq1\\n_1,n_2\ \text{为奇数}}}
+ \frac{\lambda_F(n_1)\lambda_F(n_2)}
+ {(n_1n_2)^{1/2}n_1^{it_1}n_2^{it_2}}
+ \left(\frac m{rn_1n_2}\right)
+ W(n_1/N_1,n_2/N_2,m/U),
+\end{equation}
+可得零频率项，即完全剩余系平均值关于 $x$ 的积分，以及非零频率项。对于每个固定 $J_1>0$，取充分大的固定半范数阶数 $D$，可对频率 $h=h_1h_2^2\ne0$ 的贡献的绝对值给出以下上界：
+\begin{align}
+ &C_{J_1,\mathcal F}\|W\|_{D,*}
+ (N_1N_2)^{-1/2+b}b^{-C_{\rm ar}}r^{C_{\rm ar}}
+ \tau(h_2)^{C_{\rm ar}}
+ \left(1+\frac{|h|U}{rN_1N_2}\right)^{-J_1}
+ \nonumber\\[-2pt]
+ &\hspace{8mm}\cdot
+ \sum_{\nu=\pm1}\int_{\mathbb R^2}
+ \frac{\prod_{i=1}^2
+ |L_{F^{(\nu h_1)}}(1/2+b+i(t_i+v_i))|}
+ {(1+|v_1|+|v_2|)^{J_1}}\,dv_1\,dv_2.
+ \label{analytic:nonzero-mode}
+\end{align}
+若 $W$ 关于 $x$ 的 Fourier 变换支撑在固定区间 $[-C_W,C_W]$ 内，则满足 $|h|>C_Wa_1^2rN_1N_2/U$ 的所有频率项均精确为零。
+\end{lemma}
+
+\begin{proof}
+我们的 Fourier 约定为 $\widehat W(y_1,y_2,\xi)=\int_{\mathbb R}W(y_1,y_2,x)e(-x\xi)\,dx$。在模 $l=rn_1n_2$ 的每个剩余类中应用 Poisson 求和，精确得到
+\[
+ \frac1U\sum_m\left(\frac ml\right)W(y_1,y_2,m/U)
+ =\sum_{h\in\mathbb Z}\frac{\tau_h(l)}l
+                         \widehat W(y_1,y_2,hU/l).
+\]
+因此，归一化频率因子为
+\[
+ \frac{1}{\sqrt{n_1n_2}}\frac{\tau_h(rn_1n_2)}{rn_1n_2}
+ =\frac{\epsilon_{rn_1n_2}B_h(rn_1n_2)}
+       {\sqrt r\,n_1n_2}.
+\]
+利用式~\eqref{analytic:phase} 将分子替换为 $B_h$ 与 $B_{-h}$ 的一个固定线性组合。
+
+置 $\rho=hU/(rN_1N_2)$，并令
+\[
+ V_h(y_1,y_2)=\widehat W(y_1,y_2,\rho/(y_1y_2)),\qquad
+ \widetilde V_h(z_1,z_2)=
+ \int_0^\infty\!\int_0^\infty
+ V_h(y_1,y_2)y_1^{z_1}y_2^{z_2}
+                    \frac{dy_1dy_2}{y_1y_2}.
+\]
+在实部的任意固定有界范围内，先对 $x$ 作 Fourier 分部积分，再对 $y_1,y_2$ 作 Mellin 分部积分，得到
+\begin{equation}\label{analytic:mellin-kernel}
+ |\widetilde V_h(z_1,z_2)|
+ \ll_{J_1}\|W\|_{D,*}(1+|\rho|)^{-J_1}
+                 (1+|\Im z_1|+|\Im z_2|)^{-J_1}.
+\end{equation}
+为说明求导为何不会造成算术损失，注意在固定紧支撑上，$\rho/(y_1y_2)$ 的每阶导数都只贡献 $\rho$ 的一个有界倍数。对于任意固定次数的此类求导，关于 $x$ 相应地增加同样次数的分部积分，即可将 $\rho$ 的幂吸收到其 Fourier 衰减中。所有其他因子均为 $y_1,y_2$ 的有界函数。
+
+先在右侧直线上进行 Mellin 反演，将该频率项的 $\nu$ 部分表示为
+\[
+ \frac1{\sqrt r(2\pi i)^2}
+ \int\!\int \widetilde V_h(z_1,z_2)N_1^{z_1}N_2^{z_2}
+ \mathcal G_{h,r}^{\nu}(1+it_1+z_1,1+it_2+z_2)
+ \,dz_1\,dz_2.
+\]
+将两条直线均移至 $\Re z_i=-1/2+b$。引理~\ref{analytic:euler} 及扭曲函数的整延拓说明，不会越过任何极点。固定带状区域内的多项式增长，加上式~\eqref{analytic:mellin-kernel} 中更大的固定阶数，使水平线段上的积分趋于零。尺度因子为 $(N_1N_2)^{-1/2+b}$。应用式~\eqref{analytic:euler-bound} 和~\eqref{analytic:mellin-kernel}，并舍去 $r^{-1/2}\leq1$，即证明式~\eqref{analytic:nonzero-mode}。最后一个断言直接来自 Mellin 反演前 $\widehat W$ 的支撑。
+\end{proof}
+
+每当出现不受限制的正整数指标时，写 $n=2^a n'$，其中 $n'$ 为奇数。对于 $z_m(2)=c$，从奇数指标和中提出的因子为 $\lambda_F(2^a)c^a2^{-a(1/2+it)}$。这些因子的绝对值由下述一致收敛的级数控制：
+\begin{equation}\label{analytic:two-sum}
+ \sum_{a\geq0}(a+1)2^{-a/2}<\infty.
+\end{equation}
+新的长度为 $N/2^a$；对于非空的局部化和，这一长度以一个仅依赖于 $[a_0,a_1]$ 的常数为下界。
+
+\subsection{闭合对数二阶矩归纳}
+
+\begin{proof}[命题~\ref{analytic:moment} 和~\ref{analytic:polynomial-moment} 的证明]
+我们对所有 $F\in\mathcal F$ 同时作归纳。在较小二进高度处，归纳假设为
+\begin{equation}\label{analytic:induction-hypothesis}
+ \frac1{M'}\sum_{\substack{d\ \text{容许}\\M'\leq|d|<2M'}}
+ |L_{F^{(d)}}(\sigma+it)|^2
+ \leq K\log^B(3M')(1+|t|)^A \qquad(M'<M).
+\end{equation}
+有限族共用的常数 $K$ 将最后选定。由于引理~\ref{setup:reduction} 中的归约不增大高度且具有有界重数，此假设推出
+\begin{equation}\label{analytic:inductive-prefix}
+ \sum_{\substack{0<|h_1|\leq H\\h_1\ \text{无平方因子}}}
+ |L_{F^{(\nu h_1)}}(1/2+b+iv)|^2
+ \leq C_{\mathcal F}KH\log^B(3M)(1+|v|)^A
+ \quad(1\leq H\leq M/2).
+\end{equation}
+事实上，所有容许的像均落在较早的二进区间内，这些区间的长度总和至多为 $2H$。若 $H<1$，则该和为空。特别地，下文在 $M=1$ 时的论证不需要任何归纳输入。
+
+\smallskip
+\noindent\emph{膨胀高度处的多项式平均值。}
+首先证明一个在 $K$ 前带有小系数的多项式估计。置 $L=\log(3M)$、$T=1+|t|$，并设 $N>0$。选择充分大的 $P$，使
+\begin{equation}\label{analytic:inflation-condition}
+ P\geq C_{\mathcal F,G}(1+N/M).
+\end{equation}
+令 $\mathcal P$ 由 $S$ 之外的素数 $p\in[P,2P]$ 组成。对 $P$ 取一个充分大的固定下限后，Erd\H{o}s 的初等二进区间素数估计~\cite[第~6 节，式~(10)]{Erdos1932} 给出 $|\mathcal P|\gg P/\log(2P)$。
+
+选择固定非负 Schwartz 函数 $\Phi$，使其在 $[-8,8]$ 上至少为一，且具有紧支撑 Fourier 变换。为求完整，在频率空间中取一个非零、偶、实值的光滑隆起函数 $g$，满足 $\int g>0$。其逆 Fourier 变换 $f$ 为实值 Schwartz 函数，且在零点附近非零。取充分小的伸缩参数，使 $f(\alpha x)$ 在整个 $[-8,8]$ 上非零；则 $f(\alpha x)^2$ 的一个固定倍数具有所需性质。其 Fourier 变换为一个紧支撑卷积。
+
+置 $U=MP^2$。对于 $c=\pm1$，使用满足 $z_m(2)=c$ 的形式特征标 $z_m$，并令 $P_m^c(N',t;G)$ 为相应的多项式。我们断言，对于 $0<N'\leq N$，一致地有
+\begin{align}
+ \frac1U\sum_{m\in\mathbb Z}\Phi(m/U)|P_m^c(N',t;G)|^2
+ &\leq C_G\log^{C_0}(3M+3N)
+ \left(1+C_{A,B,\mathcal F,G}K\frac{N}{MP^2}L^BT^A\right),
+ \label{analytic:inflated-moment}
+\end{align}
+其中可固定 $C_0=512$，且其不依赖于 $A,B$ 及所需的光滑阶数。
+
+为证明该断言，先由式~\eqref{analytic:two-sum} 分离出二的幂，再对平方的展开式应用 $r=1$ 时的引理~\ref{analytic:poisson}。取 $b=1/(10\log(3M+3N))$。对于零频率项，完全剩余系平均值仅当 $n_1n_2$ 的奇数部分为平方时才可能非零，且其绝对值至多为一。以有界代价 $(C_GN)^{2b}\ll_G1$ 插入 $(n_1n_2)^{-b}$，便可用一个 Euler 乘积控制所得的和。在奇素数处，该乘积的因子为
+\[
+ \sum_{\substack{a,b'\geq0\\a+b'\ \text{为偶数}}}
+       (a+1)(b'+1)p^{-(a+b')(1/2+b)}
+ =1+O(100p^{-1-2b}).
+\]
+例如，将 $z=p^{-1/2-b}\leq3^{-1/2}$ 代入 $\tfrac12((1-z)^{-4}+(1+z)^{-4})$，再对其次数至少为二的项作估计，即可得到此式。由式~\eqref{analytic:two-sum}，素数二只产生一个有界因子。因此，零频率项为 $O_G(b^{-100})$。
+
+对于非零频率项，将两个奇数部分的长度记为 $N_1,N_2$。Fourier 支撑将频率限制为
+\[
+ 0<|h|\leq H_0=C_\Phi N_1N_2/(MP^2).
+\]
+增大式~\eqref{analytic:inflation-condition} 中的常数，可保证每一对这样的长度均满足 $H_0\leq M/2$。对于固定 $h_2$，Cauchy--Schwarz 不等式及式~\eqref{analytic:inductive-prefix} 对式~\eqref{analytic:nonzero-mode} 中关于 $h_1$ 的和给出上界
+\[
+ \ll_{\mathcal F}K\frac{H_0}{h_2^2}L^B
+ (1+|t+v_1|)^{A/2}(1+|-t+v_2|)^{A/2}.
+\]
+此公式仅在 $H_0/h_2^2\geq1$ 时使用；否则该和为空。选择 $J_1>A+4$。由于 $1+|\pm t+v|\leq T(1+|v|)$，关于 $v_1,v_2$ 的积分为 $O_A(T^A)$。此外，
+\begin{equation}\label{analytic:square-factor-sum}
+ \sum_{h_2\geq1}\frac{\tau(h_2)^{C_{\rm ar}}}{h_2^2}<\infty.
+\end{equation}
+这一收敛性可由其 Euler 乘积证明：局部因子为 $1+O_{C_{\rm ar}}(p^{-2})$，因为对于 $p\geq2$，一致地有 $\sum_{a\geq1}(a+1)^{C_{\rm ar}}p^{-2a}
+\ll_{C_{\rm ar}}p^{-2}$。因此，非零频率的贡献满足上界
+\[
+ \ll_{A,B,\mathcal F,G}b^{-C_{\rm ar}}KL^BT^A
+ (N_1N_2)^{-1/2+b}H_0
+ \ll_{A,B,\mathcal F,G}
+ \log^{C_0}(3M+3N)K\frac{N}{MP^2}L^BT^A.
+\]
+这里 $(N_1N_2)^b\ll_G1$ 且 $\sqrt{N_1N_2}\ll_GN$。由式~\eqref{analytic:two-sum}，来自二的各因子之和收敛。这证明式~\eqref{analytic:inflated-moment}。若 Fourier 支撑不包含非零频率，同一证明只需使用其零频率部分。
+
+\smallskip
+\noindent\emph{恢复无平方因子平均值。}
+现在置 $m=dp^2$，对一个容许参数作膨胀。若 $c=\chi_d(2)$，积性给出以下精确恒等式：
+\begin{equation}\label{analytic:inflation-identity}
+ P_d(N,t;G)=\sum_{a\geq0}
+ \lambda_F(p^a)\chi_d(p)^a p^{-a(1/2+it)}
+ P_{dp^2}^c(N/p^a,t;G).
+\end{equation}
+事实上，$z_{dp^2}(n)$ 删去 $p$ 的所有正次幂，并在与 $p$ 互素的整数上等于 $\chi_d(n)$；重新加入这些幂的 Euler 系数，即得原来的和。若 $p\mid d$，则 $a\geq1$ 的项均为零，因此该恒等式也包括这一情形。
+
+对满足 $M\leq|d|<2M$、$\chi_d(2)=c$ 及 $p\in\mathcal P$ 的有序对 $(d,p)$，赋予平方范数 $(M|\mathcal P|)^{-1}\sum_{d,p}|\cdot|^2$。映射 $(d,p)\mapsto dp^2$ 是单射：在其绝对值的素因子分解中，唯一大于一的指数出现在 $p$ 处，且该指数为二或三。此外，$|dp^2|<8U$。因此，$a=0$ 项的范数至多为
+\[
+ \left(\frac{U}{M|\mathcal P|}\right)^{1/2}
+ \sup_{0<N'\leq N}
+ \left(\frac1U\sum_m\Phi(m/U)|P_m^c(N',t;G)|^2\right)^{1/2}
+ \ll(P\log(2P))^{1/2}\mathcal B^{1/2},
+\]
+其中 $\mathcal B$ 表示式~\eqref{analytic:inflated-moment} 的右端。对于 $a\geq1$，先固定 $p$，再对 $d$ 求和。较弱的界 $\sum_d|P_{dp^2}^c(N/p^a,t;G)|^2\leq U\mathcal B$ 给出有序对范数至多为 $(a+1)P^{1-a/2}\mathcal B^{1/2}$。由 Minkowski 不等式及
+\[
+ \sum_{a\geq1}(a+1)P^{-a/2}\ll P^{-1/2}
+\]
+可知，这些项合在一起的范数为 $O(P^{1/2}\mathcal B^{1/2})$。对 $c$ 的两个取值求和，证明了
+\begin{align}
+ \frac1M\sum_d|P_d(N,t;G)|^2
+ &\ll_G\log^{C_0}(3M+3N)P\log(2P)
+ \left(1+C_{A,B,\mathcal F,G}K\frac{N}{MP^2}L^BT^A\right).
+ \label{analytic:deinflated-moment}
+\end{align}
+
+下面明确给出一个没有循环依赖的指数选择。令
+\begin{equation}\label{analytic:exponent-choices}
+ \begin{split}
+ C_0&=512,\qquad C_1=C_0+32,\qquad C_2=C_0+C_1+4,\\
+ R&=C_2+4,\qquad C_3=3C_2+10,\qquad
+ A=B=2(C_3+20).
+ \end{split}
+\end{equation}
+本证明中的字母 $R$ 表示固定的积分路径横坐标；它与本文后面使用的秩截断阈值无关。对于任意指定的 $\varepsilon>0$，选择
+\begin{equation}\label{analytic:choice-P}
+ P=P_0[L(1+N/M)T]^{C_1}.
+\end{equation}
+一旦选定 $A,B$ 和固定权函数族，充分大的 $P_0$ 就可保证式~\eqref{analytic:inflation-condition}，并给出
+\begin{align}
+ \frac1M\sum_d|P_d(N,t;G)|^2
+ &\leq C_*[L(1+N/M)T]^{C_2}
+ \nonumber\\
+ &\quad+\varepsilon K L^{B-10}T^{A-4}(1+N/M)^{-4}.
+ \label{analytic:small-recursion}
+\end{align}
+常数 $C_*$ 可以依赖于 $P_0$ 及选定的固定数据，但不依赖于 $K,M,N,t$。为作明确核查，置 $q=1+N/M$ 及 $D_0=LqT$。则 $\log(3M+3N)\ll Lq$，且
+\[
+ \frac{\log(2P)}P
+ \leq\frac{\log(2P_0)+C_1}{P_0}D_0^{-C_1+1}.
+\]
+因此，式~\eqref{analytic:deinflated-moment} 中递归系数的上界是下式的一个固定倍数：
+\[
+ \frac{\log(2P_0)+C_1}{P_0}
+ K L^{B+C_0-C_1+1}T^{A-C_1+1}q^{C_0-C_1+2}.
+\]
+所取的 $C_1$ 至少留出式~\eqref{analytic:small-recursion} 所示的 $10,4,4$ 损失。其前置因子可取得小于 $\varepsilon$。非递归项以 $C_*D_0^{C_0+C_1+1}$ 为上界，从而也以所述 $C_2$ 次幂为上界。特别地，$C_2$ 在 $A,B,\varepsilon,P_0,K$ 之前就已固定。
+
+\smallskip
+\noindent\emph{重构中心线上的值。}
+接下来重构中心线上的 $L$。选择一个固定的\mbox{光滑}二进分割 $G_0$，在 $(0,\infty)$ 中具有共同紧支撑，使对每个整数 $n\geq1$，都有 $\sum_{N=1,2,4,\ldots}G_0(n/N)=1$。令 $C_d=\sqrt{q_F}|d|/(2\pi)$，并定义
+\[
+ I_d(t)=\frac1{2\pi i}\int_{(R)}
+ L_{F^{(d)}}(1/2+it+w)C_d^w
+ \frac{\Gamma(1+it+w)}{\Gamma(1+it)}\frac{e^{w^2}}w\,dw.
+\]
+由于补全函数为整函数，将积分路径移至 $\Re w=-R$ 时，只越过一个留数 $L_{F^{(d)}}(1/2+it)$。在新直线上应用其函数方程，再将 $w$ 替换为 $-w$，得到精确的近似函数方程
+\begin{equation}\label{analytic:afe-identity}
+ L_{F^{(d)}}(1/2+it)=I_d(t)+\omega_d(t)I_d(-t),\qquad
+ \omega_d(t)=\epsilon_d C_d^{-2it}
+                       \frac{\Gamma(1-it)}{\Gamma(1+it)},
+ \quad |\omega_d(t)|=1.
+\end{equation}
+高斯因子保证积分路径移动合法。起初，在 $\Re w=R$ 上，Dirichlet 级数绝对收敛，因此可以插入二进分割。
+
+对于 $0\leq c\leq R$，Stirling 公式一致地给出
+\begin{equation}\label{analytic:gamma-quotient}
+ \left|\frac{\Gamma(1+c+i(t+v))}{\Gamma(1+it)}\right|
+ \ll_R T^c(1+|v|)^{R+1/2}e^{\pi|v|/2}.
+\end{equation}
+事实上，指数因子的商至多为 $e^{\pi|v|/2}$，且
+\[
+ \frac{(1+|t+v|)^{c+1/2}}{(1+|t|)^{1/2}}
+ \leq T^c(1+|v|)^{c+1/2}.
+\]
+使用 $1+|t+v|$ 的相同估计也涵盖纵坐标有界的情形，包括 $v$ 接近 $-t$ 的情形。因此，当 $c$ 趋于零时，该界仍一致成立。对于固定的二进分块，多项式是有限的，因此其积分路径可移至任意 $0<c\leq R$。将式~\eqref{analytic:gamma-quotient} 乘以 $|e^{(c+iv)^2}|$，即可将其中关于 $v$ 的因子吸收到 $O_R(e^{-v^2/2})$ 中，并得到
+\begin{equation}\label{analytic:afe-pieces}
+ |L_{F^{(d)}}(1/2+it)|
+ \ll_{R,\mathcal F}\sum_{\nu=\pm1}\sum_N
+ \int_{\mathbb R}\frac{e^{-v^2/2}}{|c_N+iv|}
+      \left(\frac{MT}N\right)^{c_N}
+ |P_d(N,\nu t+v;G_0(y)y^{-c_N})|\,dv.
+\end{equation}
+证明这一表示合法并未使用所要得到的矩估计：在起始的固定直线 $R$ 上，由于 $R>1/2$，初等界 $|P_d(N,t;G)|\ll_G\sqrt N\log(2+N)$ 使长分块之和收敛。随后，可分别移动有限个较短分块的积分路径。下文的矩估计还说明，取族范数后仍然收敛。
+
+取
+\[
+ c_N=\frac1{\log(3MT)}\quad(N\leq MT^2),\qquad
+ c_N=R\quad(N>MT^2).
+\]
+对固定光滑族 $G_0(y)y^{-c}$、$0\leq c\leq R$ 一致应用式~\eqref{analytic:small-recursion}，并在式~\eqref{analytic:afe-pieces} 中使用 Minkowski 不等式。现详述两部分贡献。对于非递归平方根项及 $N\leq MT^2$，有
+\[
+ [L(1+N/M)(1+|\nu t+v|)]^{C_2/2}
+ \ll L^{C_2/2}T^{3C_2/2}(1+|v|)^{C_2/2}.
+\]
+这样的二进分块共有 $O(\log(3MT^2))$ 个；当 $N\geq1$ 时，$(MT/N)^{c_N}\leq e$，并且 $1/|c_N+iv|\leq\log(3MT)$。由于两个对数均为 $O(LT)$，它们的总因子平方后，在均方中给出的贡献至多为 $C_{**}(LT)^{3C_2+4}$。对于长分块，置 $q'=N/M>T^2$。则
+\[
+ \sum_{q'>T^2}\left(\frac T{q'}\right)^R(q')^{C_2/2}
+ \ll_R T^{-R+C_2},
+\]
+其中 $q'$ 遍历一个二进等比数列。由式~\eqref{analytic:exponent-choices}，计入外部因子 $L^{C_2/2}T^{C_2/2}$ 后，仍可用 $C_{**}(LT)^{C_3}$ 控制。
+
+对于递归平方根项，短二进分块之和满足
+\[
+ \sum_{N\leq MT^2}(1+N/M)^{-2}\ll\log(3M)=L.
+\]
+高斯因子吸收 $(1+|v|)^{(A-4)/2}$，因而所得范数至多为
+\[
+ C_{A,R,\mathcal F}\sqrt{\varepsilon K}\,
+ L^{B/2-5}T^{A/2-2}\,L\log(3MT)
+ \ll C_{A,R,\mathcal F}\sqrt{\varepsilon K}\,
+ L^{B/2}T^{A/2}.
+\]
+对于长分块，我们有更强的估计
+\begin{equation}\label{analytic:long-recursive-sum}
+ \sum_{q'>T^2}\left(\frac T{q'}\right)^R(1+q')^{-2}
+ \ll_R T^{-R-4},
+\end{equation}
+它给出相同的界。将总范数平方，即证明
+\begin{equation}\label{analytic:central-recursion}
+ \frac1M\sum_d|L_{F^{(d)}}(1/2+it)|^2
+ \leq C_{**}(LT)^{C_3}
+       +C_{\dagger}\varepsilon K L^BT^A.
+\end{equation}
+这里 $C_{\dagger}$ 依赖于 $A,R,\mathcal F$，但不依赖于 $P_0,K,M,t$；$C_{**}$ 可以依赖于 $P_0$。选择常数时，这种独立性至关重要。
+
+\smallskip
+\noindent\emph{在带状区域内闭合归纳。}
+还需将估计推广到整个带状区域，且不引入依赖于扭曲个数的因子。在以当前二进区间内的容许参数为指标的有限维 Euclid 空间中，构造向量
+\[
+ \mathbf V_F(s)=\big(M^{-1/2}L_{F^{(d)}}(s)\big)_d
+\]
+在 $\Re s=2$ 上，其平方范数以一个绝对常数为上界：每个 $L$ 值的模至多为 $\sum_n\tau(n)n^{-2}=\zeta(2)^2$，而参数个数为 $O(M)$。在 $\Re s=1/2$ 上，式~\eqref{analytic:central-recursion} 给出所述向量范数界。
+
+对于每个常值单位向量 $u$，将标量的带状区域原理应用于
+\[
+ f_u(s)=\frac{\langle\mathbf V_F(s),u\rangle}{(1+s)^{A/2}}.
+\]
+由式~\eqref{analytic:exponent-choices}，这里 $A$ 为偶数。在两条边界上均有 $|1+s|\asymp1+|\Im s|$，其中常数与扭曲个数无关。因此，标量边界界至多为
+\[
+ C_A\big(C_{**}L^{C_3}+C_{\dagger}\varepsilon K L^B+1\big)^{1/2}.
+\]
+为说明清楚，有限阶增长已足以使用带状区域原理：将 $f_u(s)$ 乘以 $\exp\{-\rho\cos(s-5/4)\}$，其中 $\rho>0$。该乘子的模在带状区域边界上至多为一，而在水平边上的衰减快于任意有限阶增长界，因为对于 $1/2\leq\Re s\leq2$，有 $\cos(\Re s-5/4)>0$。在矩形上应用最大值原理，再令矩形高度趋于无穷，并使 $\rho$ 递减至零。在所需点处对单位向量取上确界，得到
+\begin{equation}\label{analytic:strip-recursion}
+ \|\mathbf V_F(\sigma+it)\|_2^2
+ \leq C_{\rm st}
+       \big(C_{**}L^{C_3}+C_{\dagger}\varepsilon K L^B+1\big)T^A,
+ \qquad 1/2\leq\sigma\leq2.
+\end{equation}
+此论证没有依赖于维数的损失。
+
+现在选择顺序已经明确。按上文固定该族、初等算术指数、$C_0,C_1,C_2,R,C_3,A,B$，再固定所有需要的核函数阶数。接着选择 $0<\varepsilon<(4C_{\rm st}C_{\dagger})^{-1}$，选取 $P_0$ 使式~\eqref{analytic:small-recursion} 对整个权函数族成立，最后选取充分大的 $K$，使对每个 $L\geq\log3$ 都有 $C_{\rm st}(C_{**}L^{C_3}+1)\leq K L^B/2$。这是可能的，因为 $B>C_3$，且 $C_{**}$ 与 $K$ 无关。式~\eqref{analytic:strip-recursion} 证明了高度 $M$ 处的式~\eqref{analytic:induction-hypothesis}。在 $M=1$ 时，上文所用的所有对偶和均为空，因此这也证明了初始步骤。同时归纳至此完成。
+
+刚完成的归纳使用固定权函数族 $G_0(y)y^{-c}$、$0\leq c\leq R$。对于任意其他固定光滑紧支撑函数 $G$，使用已经建立的较小高度处的 $L$ 函数界，重复多项式论证直至式~\eqref{analytic:small-recursion}。现在常数 $P_0$ 和 $C_*$ 可以依赖于 $G$，而 $K,A,B$ 保持固定。由于 $A,B>C_2$，这证明了式~\eqref{analytic:polynomial-bound}，并具有所述对于固定一致光滑权函数族的一致性。最后，利用引理~\ref{setup:reduction}、有界重数，并对总长度为 $O(H)$ 的容许二进区间求和，即得式~\eqref{analytic:prefix-moment}。该论证没有使用任何解析密度输入。
+\end{proof}
+
+\subsection{短多项式与辅助乘子}
+
+现在已得到每个高度处的二阶矩估计。我们用它们控制所有非零 Poisson 频率的总和，同时将零频率保留为精确的独立模型平均值。所得比较允许加入一个短多项式乘子，这正是下文的磨光因子所需要的。
+
+固定一个非负光滑函数 $\Psi$，其紧支撑包含在 $\{x:0<|x|<\infty\}$ 中，且当 $1\leq|x|\leq2$ 时，$\Psi(x)\geq1$。固定 $c\in\{1,-1\}$。形式特征标 $z_m$ 和独立变量 $Z$ 在二处的值始终为 $c$。它们在奇素数处的模型分布为
+\[
+ \mathbb P(Z(p)=0)=\frac1p,\qquad
+ \mathbb P(Z(p)=1)=\mathbb P(Z(p)=-1)=\frac{1-1/p}{2}.
+\]
+将它们按完全积性延伸。这是一个描述整数完全剩余系平均值的模型。
+
+\begin{lemma}[对所有对偶频率求和]\label{analytic:frequency-sum}
+对于固定 $B\geq0$、$J_1>1$ 及 $Q>0$，有
+\begin{equation}\label{analytic:dyadic-frequency-bound}
+ \sum_{T=1,2,4,\ldots}T\log^B(3T)(1+T/Q)^{-J_1}
+ \ll_{B,J_1}
+ \begin{cases}
+ Q^{J_1},&0<Q<1,\\
+ Q\log^B(3Q),&Q\geq1.
+ \end{cases}
+\end{equation}
+特别地，第一个界至多为 $Q$ 的一个常数倍。
+\end{lemma}
+
+\begin{proof}
+若 $Q<1$，则用 $(Q/T)^{J_1}$ 控制 $(1+T/Q)^{-J_1}$。剩余级数为 $\sum_{j\geq0}2^{-(J_1-1)j}\log^B(3\cdot2^j)<\infty$。对于 $Q\geq1$，$T\leq Q$ 的部分以 $\log^B(3Q)\sum_{T\leq Q}T\ll Q\log^B(3Q)$ 为上界。对于剩余部分，选择第一个二进参数 $T_0>Q$，从而 $Q<T_0\leq2Q$，并写 $T=2^jT_0$。求和项至多为
+\[
+ C_B Q\,2^{-(J_1-1)j}
+       \big(\log^B(3Q)+(j+1)^B\big).
+\]
+所得两个几何级数均收敛。这在将任何对数替换为 $\log X$ 之前，便估计了无限频率尾部。
+\end{proof}
+
+\begin{proposition}[与独立模型的比较]
+\label{analytic:comparison}
+设 $\ell=\log X$，其中 $X$ 充分大，并设对于固定 $c_1>0$，有
+\[
+ c_1\ell^{-1/10}\leq\Delta\leq\frac12
+\]
+存在固定常数 $\eta,c_2>0$，使下述结论成立。令
+\[
+ S_V(x)=\sum_{n\geq1}\frac{\lambda_F(n)V(n)}{\sqrt n}\,
+                         w_x(\ell^{-1}\log n),\qquad
+ H_V=\sum_{r'\leq R_0}h(r')V(r'),
+\]
+其中 $V=z_m$ 或 $Z$。假设 $S_V$ 的长度至多为 $X^{1-\Delta}$，并且
+\begin{equation}\label{analytic:multiplier-conditions}
+ 1\leq R_0\leq X^{\eta\Delta},\qquad
+ \sum_{r'\leq R_0}|h(r')|\leq C_H R_0^2,
+\end{equation}
+再假设 $w_x$ 及某个函数 $A(x)$ 的所有不超过某个充分大的固定阶数的导数，都以 $\ell$ 的一个固定次幂为上界。对于 $w_x$，这些界要求在关于 $n$ 作光滑二进局部化后，对缩放变量 $n/N$ 及 $\operatorname{supp}\Psi$ 的某个固定邻域内的 $x$ 成立。特别地，它们可由关于 $u=\ell^{-1}\log n\geq0$ 和 $x$ 的界推出，其中在 $n=1$ 处作光滑延拓。则
+\begin{align}
+ &\frac1X\sum_{m\in\mathbb Z}\Psi(m/X)
+       |H_{z_m}S_{z_m}(m/X)-A(m/X)|^2
+ \nonumber\\
+ &\hspace{8mm}=
+ \int_{\mathbb R}\Psi(x)\,
+       \mathbb E|H_ZS_Z(x)-A(x)|^2\,dx
+       +O\big(\exp(-c_2\Delta\ell)\big).
+ \label{analytic:model-comparison}
+\end{align}
+若所述支撑、系数及导数的界一致，则这些常数和使 $X$ 充分大的阈值也一致。它们不依赖于 $\Delta$，也不依赖于用于参数化这些权函数的指标。可以取
+\begin{equation}\label{analytic:comparison-constants}
+ C'=C_{\rm ar}+1=257,\qquad
+ \eta=\frac1{4(4+2C')},\qquad c_2=\frac12.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+置 $L=X^{1-\Delta}$。若长度假设只规定整数指标处的系数在 $n>L$ 时为零，则将插值权函数乘以 $\rho_+(n/L)$，其中 $\rho_+$ 为一个固定光滑函数，在 $(-\infty,1]$ 上等于一，在 $[2,\infty)$ 上等于零。这保持每个整数指标处的系数不变，并使实变量的支撑包含在 $n\leq2L$ 内。在与过渡区域相交的二进尺度上，$N/L$ 有界，因此 $\rho_+(Ny/L)$ 的导数只在所假设的缩放半范数界中增加固定常数。于是所有非空局部化长度均满足 $N_i\ll L$。
+
+展开式~\eqref{analytic:model-comparison} 左端的平方。涉及两个乘子指标 $r_1',r_2'$ 的项具有特征标因子 $z_m(r_1'r_2'n_1n_2)$。其乘子的奇数部分为整数 $r\leq R_0^2$。二的幂只贡献固定符号。从 $n_1,n_2$ 中分离出二的幂，并在它们的奇数部分中插入光滑二进分割。所得每一项都精确具有式~\eqref{analytic:poisson-average} 的形式，其中 $U=X$、$t_1=t_2=0$，权函数 $W$ 的所需半范数为 $O(\ell^{D_1})$，这里 $D_1$ 固定。来自二的幂的独立因子满足式~\eqref{analytic:two-sum}。对于与 $A(x)$ 的交叉项，使用一个仅在指标等于一处有支撑的项即可涵盖：选择一个支撑于 $(1/2,3/2)$、并在自变量等于一处取值为一的固定光滑函数。恒等式 $\lambda_F(1)=1$ 随后将它们化为相同形式。项 $|A|^2$ 可用两个这样的指标处理。其导数满足相同的固定多项式界。
+
+零频率项恰好就是模型表达式。事实上，对于奇素数及 $v\geq1$，有
+\[
+ \frac1{p^v}\sum_{a\bmod p^v}\left(\frac a{p^v}\right)
+ =\begin{cases}0&v\text{ 为奇数},\\1-p^{-1}&v\text{ 为偶数},\end{cases}
+ =\mathbb E Z(p)^v.
+\]
+当 $v=0$ 时，两端均为一。中国剩余定理给出不同奇素数处的独立性，而二处的值已固定。因此，零频率光滑振幅的积分就是式~\eqref{analytic:model-comparison} 右端的对应项。
+
+还需估计非零频率。固定一个奇数乘子 $r$ 及局部化的奇数部分长度 $N_1,N_2$，并置
+\[
+ b=\frac1{10\ell},\qquad Q=\frac{rN_1N_2}{X}.
+\]
+只需考察对应非空和的长度，因此 $N_i$ 以一个固定正常数为下界。此外，$N_i\ll X^{1-\Delta}$，故 $(N_1N_2)^b\ll1$。命题~\ref{analytic:moment} 对每个高度均适用。对于二进频率范围 $T\leq|h|<2T$，写 $h=h_1h_2^2$。对于固定 $h_2$，参数 $h_1$ 满足 $0<|h_1|<2T/h_2^2$。Cauchy--Schwarz 不等式与式~\eqref{analytic:prefix-moment} 推出
+\begin{align*}
+ &\sum_{\substack{T\leq|h|<2T\\h=h_1h_2^2}}
+ \tau(h_2)^{C_{\rm ar}}
+ \prod_{i=1}^2
+ |L_{F^{(\nu h_1)}}(1/2+b+iv_i)|\\
+ &\quad\ll
+ T\log^B(3T)(1+|v_1|)^{A/2}(1+|v_2|)^{A/2}
+ \sum_{h_2\leq\sqrt{2T}}\frac{\tau(h_2)^{C_{\rm ar}}}{h_2^2}\\
+ &\quad\ll T\log^B(3T)
+               (1+|v_1|)^{A/2}(1+|v_2|)^{A/2}.
+\end{align*}
+此不等式分别适用于每个 $\nu$；它包括 $h$ 的两个符号。在式~\eqref{analytic:nonzero-mode} 中选择 $J_1>A+4$，随后固定相应的光滑阶数。其竖直方向的积分收敛。由引理~\ref{analytic:frequency-sum}，剩余的和满足上界
+\[
+ \ll \ell^{D_2}r^{C_{\rm ar}}(N_1N_2)^{-1/2}
+ \begin{cases}Q^{J_1}&Q<1,\\Q\log^B(3Q)&Q\geq1.
+ \end{cases}
+\]
+当 $Q\geq1$ 时，利用 $r\leq R_0^2$、式~\eqref{analytic:multiplier-conditions} 及 $\eta<1$，可得 $Q\ll X$；因此 $\log(3Q)\ll\ell$。当 $Q<1$ 时，使用 $Q^{J_1}\leq Q$。因此，在这两种情形下，此局部化长度对的误差均为
+\begin{equation}\label{analytic:localized-comparison-error}
+ \ll\ell^{D_3}r^{C'}\frac{\sqrt{N_1N_2}}X,
+ \qquad C'=C_{\rm ar}+1.
+\end{equation}
+从 $C_{\rm ar}$ 增至 $C'$ 仅来自 $Q$ 中的因子 $r$，并非光滑性损失。注意，此论证既控制任意大的对偶频率，也涵盖 $Q<1$ 的情形。
+
+对于每个主指标，可能的非空二进分块有 $O(\ell)$ 个。它们的代价是对数的一个固定次幂。由式~\eqref{analytic:two-sum} 对来自二的幂的系数求和，只产生一个常数代价。两个乘子系数和以及界 $r\leq R_0^2$ 产生的总代价至多为
+\[
+ (1+\textstyle\sum|h(r')|)^2R_0^{2C'}\ll_{C_H}R_0^{4+2C'}.
+\]
+由于 $\sqrt{N_1N_2}/X\ll X^{-\Delta}$，计入指标等于一的项后，总误差为
+\begin{equation}\label{analytic:total-comparison-error}
+ \ll\ell^{D_4}X^{-\Delta}R_0^{4+2C'}
+ \leq\ell^{D_4}\exp(-3\Delta\ell/4).
+\end{equation}
+式~\eqref{analytic:comparison-constants} 中的选择给出最后一个不等式。幂指数 $D_4$ 在选择 $X$ 之前固定。由于 $\Delta\ell\geq c_1\ell^{9/10}$，对于某个充分大的 $X$，因子 $\ell^{D_4}$ 至多为 $\exp(\Delta\ell/4)$。这以 $c_2=1/2$ 证明了式~\eqref{analytic:model-comparison}。
+\end{proof}
+
+此命题中 $n=1$ 处的端点不需要向 $u$ 的某个固定负区间作延拓。只需将二进局部化后的权函数延拓到例如 $n\geq1/2$。在坐标 $\log n=\ell u$ 中，这对应于一个固定区间，而该处的光滑截断在关于 $u$ 的导数中至多引入 $\ell$ 的固定次幂。在二进尺度上，反复对 $w_x(\log(Ny)/\ell)$ 求导，反而会引入 $1/\ell$ 的幂及 $1/y$ 的有界次幂。因此，即使在第一个分块处，所需的有限半范数界也恰为命题中的那些界。
