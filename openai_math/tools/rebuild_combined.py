@@ -45,7 +45,9 @@ def merge(previous, paper, index, title, target):
                                         **{"from": link["from"]}))
     old.set_toc(toc)
     old.set_metadata({**old.metadata, "title":f"OpenAI math 中文全译：第 001 至 {index:03d} 篇"})
-    old.save(target, garbage=3, deflate=True)
+    # Each prior volume has already been compressed. Discard obsolete objects
+    # without comparing every object in the growing volume for duplicates.
+    old.save(target, garbage=1, deflate=True)
     old.close()
     new.close()
     with fitz.open(previous) as source, fitz.open(paper) as single, fitz.open(target) as out:
