@@ -50,32 +50,50 @@ def merge(previous, paper, index, title, target):
     old.save(target, garbage=1, deflate=True)
     old.close()
     new.close()
+    return verify_cumulative(previous, paper, index, title, target)
+
+
+def verify_cumulative(previous, paper, index, title, target):
     with fitz.open(previous) as source, fitz.open(paper) as single, fitz.open(target) as out:
-        if len(out) != len(source) + len(single) or len(out.get_toc()) != len(toc):
-            raise ValueError("Invalid cumulative page or bookmark count")
-        for doc, start in [(source, 0), (single, len(source))]:
-            for i, page in enumerate(doc):
-                merged = out[start + i]
-                if page.get_text() != merged.get_text() or page.rect != merged.rect:
-                    raise ValueError(f"Page text or size changed on cumulative page {start + i + 1}")
-                original_links = page.get_links()
-                output_links = merged.get_links()
-                if len(original_links) != len(output_links):
-                    raise ValueError(f"Link count changed on cumulative page {start + i + 1}")
-                for before, after in zip(original_links, output_links):
-                    if before["from"] != after["from"]:
-                        raise ValueError("Link rectangle changed")
-                    if before["kind"] == fitz.LINK_URI:
-                        if before["uri"] != after["uri"]:
-                            raise ValueError("External link target changed")
-                    else:
-                        point = before["to"]
-                        if before["kind"] == fitz.LINK_NAMED:
-                            point = point * doc[before["page"]].transformation_matrix
-                        if (after["kind"] != fitz.LINK_GOTO or after["page"] != before["page"] + start
-                                or abs(point - after["to"]) >= 0.1):
-                            raise ValueError("Internal link destination changed")
+        offset = len(source)
+        added_pages = len(single)
+        expected = source.get_toc() + [[1, f"第 {index:03d} 篇　{title}", offset + 1]]
+        expected.extend([level + 1, heading, page + offset] for level, heading, page in single.get_toc())
+        if len(out) != offset + added_pages or out.get_toc() != expected:
+            raise ValueError("Invalid cumulative page count or table of contents")
+    for source_path, start, count in ((previous, 0, offset), (paper, offset, added_pages)):
+        # MuPDF caches fonts and page objects as the volume grows. Reopen each
+        # batch to free those caches while checking every page and destination.
+        for first in range(0, count, 80):
+            with fitz.open(source_path) as doc, fitz.open(target) as out:
+                for i in range(first, min(first + 80, count)):
+                    verify_page(doc, i, out, start)
+            fitz.TOOLS.store_shrink(100)
     return offset + added_pages
+
+
+def verify_page(doc, i, out, start):
+    page = doc[i]
+    merged = out[start + i]
+    if page.get_text() != merged.get_text() or page.rect != merged.rect:
+        raise ValueError(f"Page text or size changed on cumulative page {start + i + 1}")
+    original_links = page.get_links()
+    output_links = merged.get_links()
+    if len(original_links) != len(output_links):
+        raise ValueError(f"Link count changed on cumulative page {start + i + 1}")
+    for before, after in zip(original_links, output_links):
+        if before["from"] != after["from"]:
+            raise ValueError("Link rectangle changed")
+        if before["kind"] == fitz.LINK_URI:
+            if before["uri"] != after["uri"]:
+                raise ValueError("External link target changed")
+        else:
+            point = before["to"]
+            if before["kind"] == fitz.LINK_NAMED:
+                point = point * doc[before["page"]].transformation_matrix
+            if (after["kind"] != fitz.LINK_GOTO or after["page"] != before["page"] + start
+                    or abs(point - after["to"]) >= 0.1):
+                raise ValueError("Internal link destination changed")
 
 
 def main():
