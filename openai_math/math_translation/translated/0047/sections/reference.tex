@@ -1,0 +1,462 @@
+\section{参考树的求值}\label{sec:reference}
+
+现在计算第~\ref{sec:functions} 节的连续基准尚未确定的边界贡献。
+在指数大于 $2$ 时，参考树遵循标准纳入规则。
+当截断值为 $2$ 时，剩余的有限多项式与线性筛基准有差异。
+第~\ref{sec:prime-paths} 节的占用估计将这一边界差异传递到根节点，其贡献的量级为 $B^{-2}$。
+
+确定符号需要另行计算。
+先与边界指数上的完整乘积比较，其带符号贡献可精确求出。
+指数低于 $2$ 时，较强的纳入规则会删去一些下筛子节点，使这一贡献减小。
+按首个被删去的子节点展开，即可控制损失，且余下的正质量足以抵消根节点处的负基准值。
+所得下界见命题~\ref{prop:reference-margin}。
+我们还将给出局部参考估计，供后文比较停止子树时使用。
+
+首先把基准中的连续因子 $1/b$ 换成相应的素数乘积，并控制由此产生的求积误差。
+剥离此误差后，只须计算截断值为 $2$ 时的差异。
+
+对于给定的可用截断值 $b$，以 $V(b)$ 表示把 $1-1/p$ 对大于 $w$ 的所有可用素数取乘积。
+根节点的截断包含上端点，若截断设在先前已选的素数处，则排除该素数。
+后一种乘积记为 $V_x$，其中新选素数的指数为 $x$。
+辅助截断值 $2$ 包含边界素数 $w<p\leq w^2$。
+由 Mertens 定理与引理~\ref{lem:prime-harmonic} 得
+\begin{equation}\label{eq:ref-product}
+ V(b)=\frac{C_w}{b}\bigl(1+O(E(b))\bigr),\qquad
+ C_w=\frac{e^{-\gamma}}{\log w\,V_0}\longrightarrow1
+ \quad(b\geq2).
+\end{equation}
+该公式对这两种端点约定一致成立，因为排除端点素数只会使乘积改变一个 $1+O(1/p)$ 的因子，其误差可由 $E(b)$ 吸收。
+
+与前文一样，取 $f_\ee=f$ 和 $f_\oo=F$，把状态的基准值设为 $V(b)f_i(r/b)$。
+如第~\ref{sec:functions} 节所述，$f$ 在 $2$ 以下的延拓仅用于起始下筛状态。
+被删去的下筛子节点的基准值一律为零，即使其形式比值低于通常筛函数的定义域也是如此。
+
+\subsection{边界以上的求积误差}
+
+定义 $g_i=f_i-1$，起始处沿用刚才说明的延拓。
+凡预备选取的下筛子节点被删去，就置 $g_\ee(t)=-1$。
+在截断值为 $b>2$ 的状态处，利用恒等式
+\[
+ V(b)=V(2)-\sum_{2<x(p)\leq b}\frac{V_{x(p)}}p
+\]
+（上端点采用实际的取舍约定）扣除常数，得到余项
+\begin{equation}\label{eq:ref-residual}
+ R_i^{(w)}(r,b)=V(2)g_i(r/2)-V(b)g_i(r/b)
+       -\sum_{2<x(p)\leq b}\frac{V_{x(p)}}p
+                          g_{i'}(r/x(p)-1).
+\end{equation}
+这里的和包括被删去的子节点，并令其偏差为 $-1$，而在其后沿路径传递时则不再计入它们。
+这一约定恰好计入了被删项的常数部分。
+
+在 \eqref{eq:ref-residual} 的连续对应式中，用 $C_w$ 除以相应指数所得的商替换 $V$，用 $dx/x$ 替换素数测度，结果为零。
+从 \eqref{eq:functions-benchmark-cutoff} 减去常数部分，起始处沿用同一延拓，被删去的子节点仍取零基准，得到
+\begin{equation}\label{eq:ref-differentiation}
+ \frac{d}{db}\left(\frac{g_i(r/b)}b\right)
+       =-\frac{g_{i'}(r/b-1)}{b^2}.
+\end{equation}
+将此恒等式从 $2$ 积分到 $b$，即得上述抵消。
+
+\begin{lemma}[求积余项的总和]\label{lem:ref-residual} 沿从根出发且满足 $x>2$ 的标准素数路径，有
+\begin{equation}\label{eq:ref-residual-sum}
+ \sum_{\mathfrak p}h(\mathfrak p)
+       \left|R_{i(\mathfrak p)}^{(w)}
+                   (r(\mathfrak p),b(\mathfrak p))\right|=o(B^{-2}).
+\end{equation}
+对于下筛起始比值属于 $[1.99,2.3]$、且起始截断值 $B$ 随 \eqref{eq:parameters} 中的参数趋于无穷的情形，此断言一致成立。
+\end{lemma}
+
+\begin{proof} 在 \eqref{eq:ref-residual} 中，下一步偏差的绝对值是 $x$ 的非减函数。
+因此，在下端点为 $u\geq2$ 的指数区间上，分部求和表明，作替换
+\[
+ \sum\frac1p\frac{g_{i'}(r/x(p)-1)}{x(p)}
+ \quad\text{替换为}\quad
+ \int\frac{g_{i'}(r/x-1)}{x^2}\,dx
+\]
+所得的误差为 $O(E(u)D/u)$，其中 $D$ 是该区间内下一步偏差绝对值的最大值。
+即使含有附加因子 $1/x$，此变差界仍成立，因为由乘积的变差不等式，总变差至多为 $D/u$ 的常数倍。
+由 \eqref{eq:ref-product}，替换乘积会引入同类的端点误差，而求和误差以 $O((\log B)E(u)D)$ 为界。
+这些估计同样适用于子区间，且相应的连续贡献由 \eqref{eq:ref-differentiation} 相消。
+
+在比值为 $s$ 的状态，所讨论的父节点偏差、边界偏差和下一步偏差的绝对值均为 $O(\phi_i(s))$。
+例如，
+\[
+ a(s)\leq\phi_\ee(s)/s,\qquad
+ c(s-1)\leq\phi_\ee(s)/s,
+\]
+而类似的不等式可由通常定义范围内的 $\phi_\oo(s)=s(c(s)+a(s-1))$ 得出。
+由单调性，后面的自变量所对应的值可以用这些最早出现的值控制。
+起始状态处采用的有界延拓也满足同样的不等式，只需乘以一个绝对常数。
+被删去的下筛子节点的偏差绝对值恰为 $1$，此时相应的上筛导数权重有严格为正的一致下界。
+
+首先只考虑所有比值均至多为 $S=(\log B)^2$ 的历史。
+若 $b\leq(\log B)^4$，则 $r\leq(\log B)^6$。
+由前面的分部求和估计可知，存在固定的 $C$，使得
+\begin{equation}\label{eq:ref-small-cutoff-error}
+ \frac{r^2|R_i^{(w)}(r,b)|}{\phi_i(s)}
+       \ll(\log B)^C E(2).
+\end{equation}
+此量小于 $\log B$ 的任意固定负幂。
+
+若 $b>(\log B)^4$，就在 $\sqrt b$ 处分割指数区间。
+在该点以上，$E(\sqrt b)$ 小于任意给定的 $B^{-A}$，因为 $\sqrt{\sqrt b\log w}\gg(\log B)^{3/2}$。
+在该点以下，下一步所有相关比值至少为 $s\sqrt b-1$，边界比值至少为 $s\sqrt b$。
+引理~\ref{lem:derivative-weights} 中的 Dickman 函数估计与反向比值界表明，这些偏差除以 $\phi_i(s)$ 后小于任意给定的 $B^{-A}$，且对 $s\leq S$ 一致。
+为说明一致性，只需将相应自变量与 $s$ 比较。
+两者相距至少为 $(\log B)^2$ 的常数倍，而在任一固定紧集以外，导数权重之比呈指数衰减，足以吸收任意固定的多项式损失。
+沿路径有 $r=O(B)$，故即使再乘以 $r^2$，结论仍成立。
+
+应用 \eqref{eq:prime-weight} 并对至多 $N=O((\log B)^3)$ 步求和。
+起始因子 $\phi_\ee(s_{\mathrm{st}})/r_{\mathrm{st}}^2$ 为 $O(B^{-2})$，而 \eqref{eq:ref-small-cutoff-error} 及其在大截断值情形下的对应估计表明，低状态对 \eqref{eq:ref-residual-sum} 的贡献为 $o(B^{-2})$。
+
+还须估计比值曾超过 $S$ 的历史。
+每个余项都有粗界 $O(\log B)$，因为定义余项的各个偏差均有界，且素数的调和和为 $O(\log B)$。
+事实上，即使不限制比值，仍有更强的界
+\begin{equation}\label{eq:ref-high-gap-error}
+ |R_i^{(w)}(r,b)|=O_A(B^{-A})\qquad(r\geq S/2)
+\end{equation}
+在前面的误差估计中，改在 $Q=(\log B)\sqrt{\log\log B}$ 处分割区间。
+当 $x\geq Q$ 时，素数定理给出的衰减指数至少为 $(\log B)(\log\log B)^{1/4}$ 的常数倍，故误差小于任意给定的 $B^{-A}$。
+当 $x\leq Q$ 时，相关自变量 $r/x$ 或 $r/x-1$ 都至少为 $\log B/\sqrt{\log\log B}$ 的常数倍。
+Dickman 界 $\rho(v)\leq\exp(-v\log v+O(v))$ 使相应偏差小于任意给定的 $B^{-A}$。
+端点误差亦可按相同方式分成这两种情形。
+这就证明了 \eqref{eq:ref-high-gap-error}。
+
+前缀总权重为 $O(B)$，故 \eqref{eq:ref-high-gap-error} 控制了历史中曾有高状态且终点间隙至少为 $S/2$ 的前缀。
+在 $x>2$ 的树上，高状态祖先的间隙大于 $2S$。
+对于余下的、终点间隙低于 $S/2$ 的前缀，该祖先处的间隙已减少一半以上。
+由引理~\ref{lem:high-states} 中关于阶乘尾和的论证，再乘以余项的粗界 $O(\log B)$，即可控制这些前缀。
+证毕。
+\end{proof}
+
+\subsection{边界偏差项}
+
+对于截断值为 $2$ 的实际离散参考树，定义
+\begin{equation}\label{eq:ref-anomaly}
+ \delta_i^{(w)}(r)=P_i(r,2)-V(2)f_i(r/2),
+ \qquad r\geq4\ (i=\ee),\quad r\geq2\ (i=\oo).
+\end{equation}
+若从根节点只沿指数 $x>2$ 迭代递推式，则所有到达的状态都在上述定义域内。
+起始比值低于 $2$ 时可能出现的第一个上筛状态，其间隙仍趋于无穷，因此也在适用范围内。
+
+令 $Q_i(r,b)$ 表示连续参考多项式，即保留相同的纳入规则，把素数和替换成关于 $dx/x$ 的有序积分，指数限制在 $1$ 以上。
+在刚才给出的定义域上，定义
+\begin{equation}\label{eq:ref-cont-anomaly}
+ \delta_i(r)=Q_i(r,2)-\tfrac12 f_i(r/2).
+\end{equation}
+
+\begin{lemma}[边界处的收敛与衰减]\label{lem:ref-anomaly} 在各自定义域的每个固定紧子集上，$\delta_i^{(w)}$ 一致收敛到连续函数 $\delta_i$。
+对充分大的 $w$，一致地有
+\begin{equation}\label{eq:ref-anomaly-decay}
+ |\delta_i^{(w)}(r)|+|\delta_i(r)|
+       \ll\exp(-c r\log(r+2)).
+\end{equation}
+
+\end{lemma}
+
+\begin{proof} 在固定的紧间隙区间内，由于每个指数都超过 $1$，获准多项式中各项的长度有界。
+对于每个这样的长度，引理~\ref{lem:prime-harmonic} 给出有序素数和向相应调和积分的收敛。
+指数相等、恰落在移动上端点及纳入条件恰取等号的情形均局限于连续测度的零测集。
+对任意收敛的间隙参数序列，同一论证也成立。
+由控制收敛定理，这些连续积分连续地依赖于参数，故紧性给出一致收敛。
+此外，由 \eqref{eq:ref-product} 有 $V(2)\to1/2$。
+
+为证衰减性，将截断多项式与完整乘积 $V(2)$ 比较。
+若经过 $m$ 个边界指数到达首个被删去的下筛叶节点，由于每个指数至多为 $2$，要使纳入条件失效，就必须有 $m>(r-4)/2$。
+总差异至多为所有这类首次删去项的权重分别乘以其后精确的筛余乘积之和，该乘积至多为 $1$。
+因此，总差异不超过
+\[
+ \sum_{m>(r-4)/2}\frac{T_2^m}{m!},\qquad
+ T_2=\sum_{w<p\leq w^2}\frac1p=\log2+o(1).
+\]
+其量级为 $O(\exp(-c r\log(r+2)))$。
+连续模型的完整乘积为 $\exp(-\int_1^2 dx/x)=1/2$，同样按首次删去项分解可得相同的上界。
+最后，由引理~\ref{lem:future-integrals}，基准偏差 $a(r/2)$ 与 $c(r/2)$ 均按要求衰减。
+合并上述比较，即证 \eqref{eq:ref-anomaly-decay}。
+\end{proof}
+
+只沿 $x>2$ 迭代参考递推式与其基准的差。
+在每个所访问的状态（包括根节点）插入其边界偏差项 \eqref{eq:ref-anomaly} 和余项 \eqref{eq:ref-residual}。
+每个插入项均按原始前缀权重传递，并在深度 $m$ 处取符号 $(-1)^m$。
+具体而言，从递推式中减去基准，所得即截断值 $2$ 处的边界偏差项，减去子节点处的差，再加上余项。
+反复代入得到
+\begin{equation}\label{eq:ref-root-decomposition}
+ P_\ee(r_0,B)=V(B)f_{\mathrm{ext}}(r_0/B)
+                  +\mathcal D_w+o(B^{-2}),
+ \qquad
+ \mathcal D_w=\sum_{\mathfrak p}(-1)^{|\mathfrak p|}
+                       h(\mathfrak p)\delta_{i(\mathfrak p)}^{(w)}
+                                             (r(\mathfrak p)),
+\end{equation}
+其中由引理~\ref{lem:ref-residual} 可控制余项绝对值之和。
+
+由引理~\ref{lem:ref-anomaly} 在紧集上的收敛、命题~\ref{prop:prime-occupation} 在紧集上的占用极限及其指数加权尾部估计，可以在 $\mathcal D_w$ 中取极限。
+极限平稳密度为 $\pi_\ee(t)=\phi_\ee(t)$ 和 $\pi_\oo(t)=(1-t^{-2})\phi_\oo(t)$，而到达状态处的截断限制为 $t<r/2$。
+此外，
+\[
+ \frac{B^2\phi_\ee(r_0/B)}{r_0^2}\longrightarrow
+                         \frac{\phi_\ee(2)}4=e^\gamma.
+\]
+从而
+\begin{align}\label{eq:ref-correction-limit}
+ \lim_{w\to\infty}\frac{B^2\mathcal D_w}{e^\gamma}
+  =\frac1{M_g}\biggl\{
+   &\int_4^\infty r^2\delta_\ee(r)
+                   \int_2^{r/2}dt\,\frac{dr}{r}\notag\\
+   -&\int_2^\infty r^2\delta_\oo(r)
+                   \int_1^{r/2}(1-t^{-2})\,dt\,\frac{dr}{r}
+                   \biggr\}.
+\end{align}
+
+\subsection{带符号的修正积分}
+
+置 $y=r/2-1$ 并定义
+\[
+ l(y)=2Q_\ee(2y+2,2)\quad(y\geq1),\qquad
+ u(y)=2Q_\oo(2y+2,2)\quad(y\geq0).
+\]
+在 \eqref{eq:ref-correction-limit} 中，偶型内层积分为 $y-1$，奇型内层积分为 $y^2/(y+1)$。
+由于 $r\,dr=4(y+1)\,dy$，该极限为 $2I/M_g$，其中
+\begin{equation}\label{eq:ref-I}
+ I=\int_1^\infty(y^2-1)\bigl(l(y)-f(y+1)\bigr)\,dy
+       -\int_0^\infty y^2\bigl(u(y)-F(y+1)\bigr)\,dy.
+\end{equation}
+由 \eqref{eq:ref-anomaly-decay}，以上积分均绝对收敛。
+
+为确定 $I$ 的符号，将边界多项式与指数位于 $[1,2]$ 内的完整筛余乘积比较。
+该乘积为 $1/2$，故这一比较相当于把 $l$ 和 $u$ 都换成 $1$。
+所得积分记为 $I_{\mathrm{full}}$。
+由于直至 $2$ 都有 $a=1$，且 $a+c=c_0$，该积分等于
+\begin{equation}\label{eq:ref-Ifull}
+ 2e^\gamma\int_0^\infty\frac{y^2\rho(y)}{y+1}\,dy
+           -\frac13-\int_2^\infty a(t)\,dt=\frac83.
+\end{equation}
+下面给出最后一个等号所用的恒等式。
+Dickman 积分方程的形式 $y\rho(y)=\int_{\max(0,y-1)}^y\rho(t)\,dt$ 在 $1$ 以下仍然成立。
+两边积分后应用 Fubini 定理，得到 $\int_0^\infty y\rho(y)\,dy=\int_0^\infty\rho(y)\,dy$。
+由微分方程又得 $\int_0^\infty\rho(y)/(y+1)\,dy=-\int_1^\infty\rho'(t)\,dt=1$。
+因此，由分解 $y^2/(y+1)=y-1+1/(y+1)$ 可知，\eqref{eq:ref-Ifull} 中的第一项积分等于 $2e^\gamma$。
+最后，在引理~\ref{lem:future-integrals} 关于 $c$ 的恒等式中取 $s=1$，得到 $\int_0^\infty a=2e^\gamma-1$。
+减去区间 $[0,2]$ 上的积分便得 $\int_2^\infty a=2e^\gamma-3$。
+
+实际的边界规则只会减小完整乘积的这一贡献。
+遇到首个被删去的下筛叶节点时，若从下筛状态出发，删去的是正项，若从上筛状态出发，删去的是负项。
+为定量估计损失，我们记录首次删去的位置。
+考虑有序边界指数
+\[
+ 2\geq x_1\geq\cdots\geq x_m\geq1,\qquad
+ A_m=\sum_{j=1}^m x_j+x_m,\qquad
+ A'=
+ \begin{cases}
+  0,&m=1,\\
+  2,&m=2,\\
+  A_{m-2},&m\geq3.
+ \end{cases}
+\]
+对边界指数，较强的纳入规则为 $r_{\mathrm{child}}\geq x+2$。
+若从间隙 $2y+2$ 出发，则对预备选取的下筛子节点，这一条件即 $2y\geq A_m$。
+在同一奇偶类内，阈值递增。
+对 $m\geq3$，在 $[1,2]$ 上两相邻同奇偶性阈值之差为 $x_{m-1}+2x_m-x_{m-2}>0$，且 $A_2>2$。
+因此，从下筛状态出发时，首个被删去的子节点出现在偶数 $m$ 处，从上筛状态出发时则出现在奇数 $m$ 处，其充要条件是
+\begin{equation}\label{eq:ref-omission-window}
+                     A'/2\leq y<A_m/2.
+\end{equation}
+对 $m=2$ 取特殊值 $A'=2$，反映的是下筛起始情形的定义域 $y\geq1$。
+对 $m=1$ 取 $A'=0$，反映的则是上型起始情形的定义域 $y\geq0$。
+
+从这一首个被删去的叶节点起，所有更小边界指数上的精确完整筛余乘积为 $1/x_m$。
+这既可由乘积恒等式推出，也可由调和强度为 $\log x_m$ 的完整容斥级数得到，该级数绝对收敛。
+删去正的偶数深度项会使下界多项式减小，删去负的奇数深度项会使上界多项式增大。
+结合这些符号、$l,u$ 中的因子 $2$，再在 \eqref{eq:ref-omission-window} 上积分，得到
+\begin{equation}\label{eq:ref-loss-series}
+ I_{\mathrm{full}}-I
+ =2\sum_{m\geq1}\int_{2\geq x_1\geq\cdots\geq x_m\geq1}
+    \frac1{x_m}
+     \left\{\frac{A_m^3-(A')^3}{24}
+             -\1_{2\mid m}\frac{A_m-A'}2\right\}
+          \prod_{j=1}^m\frac{dx_j}{x_j}.
+\end{equation}
+其中每项非负，因为花括号内的量恰为 $y^2$ 或 $y^2-1$ 在允许区间上的积分。
+下文的上界还将证明收敛性，故按首次删去项求和及积分均可由 Tonelli 定理保证。
+
+以 $L_m$ 表示 \eqref{eq:ref-loss-series} 的第 $m$ 项，并令 $\lambda=\log2$。
+第一项为 $L_1=\int_1^2(2x/3)\,dx=1$。
+为完整起见，下面将接下来的两项显式化为一维积分。
+对 $m=2$ 这一项先将 $x_1$ 积掉，得到
+\begin{align}\label{eq:ref-L2-reduction}
+ L_2=\int_1^2\biggl\{
+ &-\frac{23t}{18}+2+\frac2t-\frac{16}{9t^2}\notag\\
+ &+\left(\frac{2t}3-\frac2t+\frac4{3t^2}\right)
+                  \log\frac2t\biggr\}\,dt
+       =-\frac{35}{36}-\lambda^2+3\lambda.
+\end{align}
+事实上，此时原被积函数为
+\[
+ \frac1{x_1x_2^2}
+ \left\{\frac{(x_1+2x_2)^3-8}{12}-(x_1+2x_2-2)\right\}.
+\]
+当 $m=3$ 时，原被积函数为
+\[
+ \frac{(x_1+x_2+2x_3)^3-8x_1^3}{12x_1x_2x_3^2}.
+\]
+先对 $x_1$ 从 $x_2$ 到 $2$ 积分，再对 $x_2$ 从 $x_3$ 到 $2$ 积分，得到
+\begin{align}\label{eq:ref-L3-reduction}
+ L_3=\int_1^2\biggl\{
+ &\frac t3\log^2\frac2t
+ +\left(-\frac{23t}{18}+2+\frac1t-\frac{14}{9t^2}\right)
+                      \log\frac2t\notag\\
+ &+\frac{119t}{216}-\frac94+\frac3{2t}+\frac{43}{27t^2}
+                  \biggr\}\,dt
+       =\frac{623}{432}-\frac{19}{12}\lambda+\frac13\lambda^2.
+\end{align}
+这些等式仅涉及初等原函数。
+为明确核对最后的积分，置 $J_{j,k}=\int_1^2 t^{j-1}\log^k(2/t)\,dt$。
+所需的值为
+\[
+\begin{array}{c|rrrr}
+ j&2&1&0&-1\\ \hline
+ J_{j,0}&3/2&1&\lambda&1/2\\
+ J_{j,1}&3/4-\lambda/2&1-\lambda&\lambda^2/2&\lambda-1/2
+\end{array}
+ \qquad J_{2,2}=\frac34-\frac\lambda2-\frac{\lambda^2}2.
+\]
+代入 \eqref{eq:ref-L2-reduction} 和 \eqref{eq:ref-L3-reduction}，即精确得到上述公式。
+
+对于 $m\geq4$，由排列次序可得
+\[
+ A_m-A'=x_{m-1}+2x_m-x_{m-2}\leq2x_m,\qquad
+ A_m\leq(m+1)\overline x,\qquad
+ \overline x=\frac1m\sum_{j=1}^m x_j.
+\]
+由于 $A_m^3-(A')^3\leq3A_m^2(A_m-A')$，且丢掉偶数项中带负号的部分只会使结果增大，计入因子 $2/x_m$ 后的被积函数至多为 $A_m^2/2$。
+又可用对称函数 $(m+1)^2\overline x^{\,2}/2$ 作为这一上界的上界。
+在 $[1,2]$ 上的概率测度 $dx/(\lambda x)$ 下，
+\[
+ \E x=\lambda^{-1},\qquad \E x^2=\frac3{2\lambda},\qquad
+ \E\overline x^{\,2}=
+ \lambda^{-2}+\frac1m\left(\frac3{2\lambda}-\lambda^{-2}\right).
+\]
+在有序区域上的积分等于相应对称积分除以 $m!$。
+从而得到严格的尾和上界
+\begin{equation}\label{eq:ref-loss-tail}
+ \sum_{m\geq4}L_m\leq
+ \frac12\sum_{m\geq4}(m+1)^2\frac{\lambda^m}{m!}
+       \left\{\lambda^{-2}
+          +\frac1m\left(\frac3{2\lambda}-\lambda^{-2}\right)\right\}
+       <0.34.
+\end{equation}
+下面用粗略的数值估计作核验，各步均保留严格的有理数余量。
+由 $0.69<\lambda<0.70$，当 $m\geq4$ 时，花括号中的表达式至多为 $3/(4(0.69)^2)+3/(8(0.69))<2.14$。
+此外，
+\[
+ \sum_{m\geq4}(m+1)^2\frac{(0.70)^m}{m!}
+  =e^{0.70}\bigl((0.70)^2+3(0.70)+1\bigr)
+        -1-4(0.70)-\frac92(0.70)^2-\frac83(0.70)^3<0.313.
+\]
+例如，将泰勒级数求和，并用等比级数控制余下的正项尾和，即可得到 $e^{0.70}<2.014$，这已足以推出最后一个严格不等式。
+将上述两界的乘积再乘以 $1/2$，结果小于 $0.34$。
+前面的精确表达式也给出 $L_2<0.66$ 和 $L_3<0.52$，只须 $0.69<\lambda<0.70$。
+因此
+\begin{equation}\label{eq:ref-I-positive}
+ I>\frac83-1-0.66-0.52-0.34>0.14.
+\end{equation}
+
+\begin{proposition}[参考树的正余量]\label{prop:reference-margin} 在参考树的根节点处，有
+\begin{equation}\label{eq:ref-margin}
+ \frac{B^2P_\ee(r_0,B)}{e^\gamma}
+       \longrightarrow -a_\star+\frac{2I}{M_g}>0.02.
+\end{equation}
+特别地，存在绝对常数 $c_L>0$，使得对所有充分大的 $z$，均有 $B^2P_\ee(r_0,B)\geq c_L$。
+\end{proposition}
+
+\begin{proof} 由参数定义可得
+\[
+ r_0=2B-a_\star+2-\frac{2\log L}{\log w}+o(1)
+                  =2B-a_\star+o(1).
+\]
+由于 $f'_{\mathrm{ext}}(2)=e^\gamma$，由 \eqref{eq:ref-product} 得
+\[
+ \frac{B^2V(B)f_{\mathrm{ext}}(r_0/B)}{e^\gamma}
+                           \longrightarrow-a_\star.
+\]
+联立 \eqref{eq:ref-root-decomposition}、\eqref{eq:ref-correction-limit} 与 \eqref{eq:ref-I} 得到 \eqref{eq:ref-margin} 中的极限。
+最后，由 \eqref{eq:mg-bound} 有 $M_g\leq4e^\gamma$。
+初等界 $\gamma\leq\sum_{j=1}^6j^{-1}-\log6<0.66$ 蕴含 $e^\gamma<1.95$。
+结合 $a_\star=0.01$ 与 \eqref{eq:ref-I-positive}，得到
+\[
+ -a_\star+\frac{2I}{M_g}
+       >-0.01+\frac{0.28}{4(1.95)}>0.02.
+\]
+从而得出对充分大参数适用的正常数 $c_L$。
+\end{proof}
+
+\begin{remark}[修正积分的更精确下界]\label{rem:ref-sharper-margin} 用有理数计算同一解析上界，得 $I>0.2229793730$。
+为明确给出此界，置
+\[
+ b=\frac{693147180559946}{10^{15}},\qquad
+ J(t)=\frac{517}{432}-\frac{17t}{12}+\frac{2t^2}{3},
+\]
+
+\[
+ t_m(t)=\frac{(m+1)^2}{2m!}
+ \left[\left(1-\frac1m\right)t^{m-2}
+       +\frac{3}{2m}t^{m-1}\right].
+\]
+展开式 $\log2=2\sum_{j\ge0}((2j+1)3^{2j+1})^{-1}$ 表明 $0.69<\lambda=\log2<b$，因为 $j=15$ 之后的余项至多为 $2/(33\cdot3^{33}(1-1/9))$。
+由 $L_2,L_3$ 的精确公式和尾和上界 \eqref{eq:ref-loss-tail}，可得 $I\ge J(\lambda)-\sum_{m\ge4}t_m(\lambda)$。
+每个 $t_m$ 都递增，而 $J$ 在 $[0.69,b]$ 上递减。
+对于 $m\ge13$，有
+\[
+ \frac{t_{m+1}(b)}{t_m(b)}
+ \le b\frac{(m+2)^2}{(m+1)^3}
+ \le\frac{225b}{2744}<1.
+\]
+事实上，$t_m(b)$ 中剩余的因子为 $1+(3b/2-1)/m$，它随 $m$ 增大而减小。
+因此，对等比余项求和并计算所得的有限有理表达式，即得
+\[
+ I>J(b)-\sum_{m=4}^{12}t_m(b)
+          -\frac{t_{13}(b)}{1-225b/2744}
+   >\frac{222979373}{10^9}.
+\]
+
+\end{remark}
+
+\subsection{一致的局部比较}
+
+停止节点的论证需要从上述边界分析中导出另一结论。
+这些节点处的比值略大于 $2$，截断值落在一个取值较大但固定的窗口中。
+我们需要在该窗口内与 $f(r/b)$ 作一致的上界比较，根节点处的带符号极限并不足以给出这种比较。
+以下估计允许先选定截断窗口，再取素数极限，其中 $O(1/b)$ 的隐常数与此窗口无关。
+
+\begin{lemma}[局部参考估计]\label{lem:local-reference} 对连续参考多项式，有
+\begin{equation}\label{eq:ref-local-cont}
+ Q_\ee(r,b)=\frac{f(r/b)}b+O(b^{-2})
+ \qquad\left(b\longrightarrow\infty,\quad2\leq r/b\leq2.22\right),
+\end{equation}
+该估计对所列各比值一致。
+对任一固定的截断窗口 $[b_0,b_1]$，若 $b_0$ 足够大，则相应的离散估计为
+\begin{equation}\label{eq:ref-local-prime}
+ \frac{P_\ee(r,b)}{V(b)}
+        =f(r/b)+O(1/b)+o_{w\to\infty}(1),
+ \qquad b\in[b_0,b_1],\quad2\leq r/b\leq2.22.
+\end{equation}
+其中 $O(1/b)$ 的隐常数为绝对常数，最后一项在固定窗口上一致趋于零，且两种素数端点取舍约定均适用。
+\end{lemma}
+
+\begin{proof} 在连续模型中，基准为 $f(r/b)/b$，由 \eqref{eq:ref-differentiation}，求积余项恒为零。
+修正量是沿指数大于 $2$ 的标准路径，将边界偏差项 $\delta_i$ 按奇偶性带符号求和所得。
+由 \eqref{eq:path-weight} 的连续版本得到起始因子 $\phi_\ee(r/b)/r^2\ll b^{-2}$，对 $r/b\in[2,2.22]$ 一致成立。
+剩余收益绝对值 $R^2|\delta_i(R)|/\phi_i(s)$ 的和的期望对起始状态一致有界。
+为说明这一点，在固定的紧间隙范围内，利用访问次数有界这一事实。
+在范围以外，将引理~\ref{lem:band-bounds} 中对数宽度为一的各间隙带求和。
+约去 $\phi_i$ 后，由 \eqref{eq:ref-anomaly-decay}，间隙带 $R\leq r'\leq eR$ 的贡献至多为 $R$ 的某个固定多项式乘以 $\exp(-cR\log(R+2))$，相应级数收敛。
+空前缀和已有显式上界的第一步也满足同样的估计。
+这就证明了 \eqref{eq:ref-local-cont}。
+
+对固定的 $b\in[b_0,b_1]$ 及上述比值，起始间隙有界，有序参考多项式的项长一致有界。
+因此引理~\ref{lem:prime-harmonic} 给出离散多项式向 $Q_\ee$ 的一致收敛。
+事实上，沿任意收敛的参数序列，指数相等、恰达截断值以及纳入条件的等号成立的边界都具有零连续测度，可对每个有界长度的积分应用控制收敛定理。
+由紧性，收敛在整个窗口上一致。
+是否包含端点不影响极限。
+最后，由 \eqref{eq:ref-product}，在该窗口上一致有 $V(b)\to1/b$。
+将连续估计除以 $1/b$ 并传递到素数情形，便得 \eqref{eq:ref-local-prime}。
+\end{proof}

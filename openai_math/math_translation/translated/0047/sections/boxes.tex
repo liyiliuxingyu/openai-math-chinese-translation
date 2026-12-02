@@ -1,0 +1,244 @@
+\section{紧区间上的误差与独立素数盒}\label{sec:boxes}
+
+对于间隙较大的节点，参考树对原树的逼近已足够精确。间隙有界时，小素数筛却可能产生较大的相对误差。我们先在通向该节点的最后若干条边中找出一条能检测到这种误差的边，再将有关元组放入素数可独立选取的盒中。盒宽最后才选定，因此对各盒的测度求和所用的常数都必须与盒宽无关。
+
+对于元组 $d=p_1\cdots p_m$，总按 $p_1>\cdots>p_m>w$ 排列。记
+\[
+ x_j=x(p_j),\qquad
+ r_j=r_0-\sum_{i=1}^j x_i,\qquad
+ v_j=\log_w J_{p_1\cdots p_j}=r_j+a_\star-2.
+\]
+ 端点是第~\ref{sec:tree} 节所纳入的树中的元组，连同其长度。它的前缀是同一分支上先前经过的元组。非空元组的严格截断值为 $b_d=x_m$，根的非严格截断值为 $B$。对于端点族 $\mathcal A$，置
+\begin{equation}\label{eq:boxes-harmonic-measure}
+ \mathfrak m(\mathcal A)=\sum_{d\in\mathcal A}\frac1d.
+\end{equation}
+ 不同长度分别计数。由于 $\mu_d=YV_0/d$，这是自然的测度。
+
+以下误差估计说明这一构造的用途。设 $\mathcal S$ 是由原树停止展开的已纳入下界节点组成的任一集合，其中任一节点都不是另一节点的前缀。记 $\mathcal T$ 为保留的未停止节点。仅将参考树展开到这些停止节点，再应用原树恒等式，得到
+\begin{align}
+ S_1(B)\ &\ge YV_0 P_\ee(r_0,B)
+   +\sum_{d\in\mathcal S}
+       \bigl(S_d(b_d)-\mu_dP_\ee(r_d,b_d)\bigr)
+   -\sum_{d\in\mathcal T}|N_d-\mu_d| .
+ \label{eq:boxes-error-ledger}
+\end{align}
+ 所有停止节点的长度均为偶数，故其精确子树给出的修正项均取正号。由引理~\ref{lem:small-sieve} 和命题~\ref{prop:prime-occupation} 中的指数加权尾部估计，
+\begin{equation}\label{eq:boxes-large-gap-error}
+ \lim_{K\to\infty}\limsup_{z\to\infty}
+ \frac{B^2}{YV_0}
+ \sum_{\substack{d\text{ 已纳入}\\r_d>K}}|N_d-\mu_d|=0.
+\end{equation}
+ 对每个固定的 $K$，还有
+\begin{equation}\label{eq:boxes-small-error}
+ \sum_{\substack{d\text{ 已纳入},\ r_d\le K\\
+                   |N_d/\mu_d-1|\le\eps}}
+       |N_d-\mu_d|
+ \le C_K\eps\,\frac{YV_0}{B^2}.
+\end{equation}
+ 这些估计覆盖整棵已纳入的树，故无论怎样设置停止节点都仍然有效。余下要控制的是间隙位于紧区间内且相对误差超过 $\eps$ 的端点。对所有已纳入的端点，引理~\ref{lem:small-sieve} 还给出 $|N_d/\mu_d-1|\ll_{a_\star}1$。因此，舍去紧区间内的端点族 $\mathcal A$，在式~\eqref{eq:boxes-error-ledger} 中付出的代价为 $O_{a_\star}(YV_0\mathfrak m(\mathcal A))$。
+
+\subsection{检测误差的近端边}
+
+\begin{lemma}[见证边]\label{lem:edge-witness} 固定 $K$ 和 $0<\eps<1$。可以选定 $K_*>K+10$，使得置
+\[
+ H_e=\lceil 2K_*+10\rceil,\qquad
+ \delta=\frac{\eps}{4H_e},
+\]
+ 后，对于一切充分大的 $z$，下述结论对指定的剩余类一致成立。若某个已纳入的端点 $d$ 满足 $r_d\le K$ 及 $|N_d/\mu_d-1|>\eps$，则通向它的最后 $H_e$ 条边中至少有一条，其父节点 $d'$ 和子节点新添的素数 $u$ 满足
+\begin{equation}\label{eq:boxes-witness}
+ \left|N_{d'u}-\frac{N_{d'}}u\right|
+       >\delta\frac{\mu_{d'}}u,
+ \qquad
+ x(u),\ \log_w J_{d'}\le 2K_*+3,
+ \qquad
+ \log_w J_{d'u}\ge a_\star.
+\end{equation}
+
+\end{lemma}
+
+\begin{proof}  选择 $K_*$，使得只要 $\log_w J_e\ge K_*$，引理~\ref{lem:small-sieve} 便给出 $|N_e/\mu_e-1|<\eps/2$。沿给定分支，$v_j$ 严格递减，每步减幅均大于一。令 $i$ 为第一个使 $v_i<K_*$ 成立的下标。由 $r_d\le K$ 知该下标存在，且它不等于一，因为 $v_1\ge\log_wY-B\to\infty$。
+
+由式~\eqref{eq:admission}，每个截断值为 $b$ 的已纳入非根下界节点同时满足 $r\ge2b$ 和 $r\ge b+2$。因此其指数为 $x\le b$ 的奇数层子节点满足 $r_{\rm child}\ge x$ 和 $r_{\rm child}\ge2$。已纳入的偶数层子节点则满足 $r_{\rm child}\ge \mathcal H(x)\ge2x$。故在越过阈值的下标 $i$ 处，无论奇偶，均有
+\[
+ x_i\le r_i=v_i+2-a_\star<K_*+2,
+ \qquad v_{i-1}=v_i+x_i<2K_*+2.
+\]
+ 所有已纳入的节点均满足 $v_j\ge a_\star$。因此，从越过阈值前的父节点到 $d$ 不足 $H_e$ 条边。每条边的父节点满足 $v\le2K_*+3$，指数至多为 $2K_*+3$，子节点满足 $v\ge a_\star$。
+
+令 $e_e=N_e/\mu_e-1$。对每条对应素数 $u$ 的边，有
+\[
+ e_{d'u}-e_{d'}
+   =\frac{N_{d'u}-N_{d'}/u}{\mu_{d'}/u}.
+\]
+ 越过阈值前的父节点处，误差的绝对值小于 $\eps/2$，最终误差的绝对值却大于 $\eps$。逐项相消并用三角不等式可知，这不足 $H_e$ 个差中必有一个绝对值大于 $\eps/(2H_e)>\delta$。
+\end{proof}
+
+\subsection{分箱、素数盒与正则端点}
+
+暂时固定 $0<\xi<1$。将 $(w,z]$ 划分成若干左开右闭的分箱，各箱对数宽度相等。箱数及其在指数坐标 $x=\log_w p$ 中的宽度分别由下式给出：
+\[
+ n_{\rm bin}=\left\lceil\frac{\log(z/w)}{\log(1+\xi)}\right\rceil
+ \quad\text{个分箱},\qquad
+ h=\frac{\log(z/w)}{n_{\rm bin}\log w}
+\]
+ 因此，固定 $\xi$ 时有 $h\asymp\xi/\log w$，且任一分箱的上、下端点之比至多为 $1+\xi$。下端点为 $U$ 的分箱所含素数的个数满足
+\begin{equation}\label{eq:boxes-bin-count}
+ n(U)\asymp\frac{\xi U}{\log U}
+\end{equation}
+ 只要 $z$ 相对于固定的 $\xi$ 充分大，此估计便对 $w\le U<z$ 一致成立。这由引理~\ref{lem:prime-inputs} 得出。末箱与其他分箱的对数宽度相等，故同一结论也适用。取各箱在指数坐标下的右端点作为代表指数。
+
+一个完整盒由固定的元组长度以及各位置依次所属的分箱标签确定。若某箱出现 $m_j$ 次，就在其中任选 $m_j$ 个不同的素数，按递减次序排列。不同分箱的选择相互独立。给每个所得元组赋予权重 $1/d$，记完整盒 $\mathcal B$ 中这些权重之和为 $\mathfrak m(\mathcal B)$。等价地，除以 $\mathfrak m(\mathcal B)$ 所得的概率测度，是各已用分箱上子集测度的乘积，其中子集的权重是其元素乘积的倒数。若某位置所属的分箱在全盒中仅使用一次，则称该位置的重数为一。
+
+若某分箱在指数坐标下的左端点至少为 $w^{1/4}$，则称其为\emph{搜索分箱}。固定常数 $\alpha_{\max}=1/100$。对于下文将选择的常数 $\alpha_{\min}>0$，若某分箱在指数坐标下完全包含在 $[\alpha_{\min}B,\alpha_{\max}B]$ 中，则称它为候选孤立分箱。如果采用了至少一个这样的分箱，就将首次出现的位置指定为\emph{孤立位置}，记该位置的素数为 $p$。
+
+\begin{proposition}[正则盒]\label{prop:regular-boxes} 固定 $K$ 和 $K_*>K+10$。对任意 $\vartheta>0$，可以先选定常数 $C_{\rm len}$ 和 $\alpha_{\min}>0$，再选常数 $\xi_0>0$ 和 $C_{\rm th}<\infty$，使它们满足以下性质。所有选择都在令 $z$ 趋于无穷之前作出，并且 $C_{\rm th}$ 与 $0<\xi\le\xi_0$ 的选取无关。置
+\begin{equation}\label{eq:boxes-delta}
+ \Delta=2C_{\rm len}\xi.
+\end{equation}
+ 对每个固定的 $0<\xi\le\xi_0$，当 $z$ 充分大时，存在由满足 $r_d\le K$ 的已纳入正则端点组成的族 $\mathcal G$，使得
+\begin{equation}\label{eq:boxes-exception}
+ \mathfrak m\bigl(\{d\text{ 已纳入}:r_d\le K\}\setminus\mathcal G\bigr)
+ \le \frac{\vartheta+C_{\rm th}\Delta+o_\xi(1)}{B^2}.
+\end{equation}
+ 固定所有参数（包括 $\xi$）后，$o_\xi(1)$ 趋于零。该结论对指定的剩余类一致成立。这些正则端点及覆盖它们的完整盒还满足以下性质。
+
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item  每个正则端点的长度至多为 $C_{\rm len}\log B$，且具有孤立位置。每个已用搜索分箱（包括孤立分箱）的重数均为一。每个满足
+\[
+ x_j\le2K_*+3,\qquad r_{j-1}\le2K_*+5
+\]
+ 的位置的重数也为一。孤立位置先于引理~\ref{lem:edge-witness} 给出的每一条见证边。
+
+\item  正则端点的每个非空偶长前缀均满足
+\begin{equation}\label{eq:boxes-threshold-clearance}
+ r_j-\mathcal H(x_j)>10\Delta.
+\end{equation}
+ 在各自的固定分箱中任意改变所选素数，任一前缀的间隙变化至多为 $\Delta$，阈值表达式 $r_j-\mathcal H(x_j)$ 的变化至多为 $\Delta+2h$。特别地，每个正则盒的代表间隙和代表指数满足
+\begin{equation}\label{eq:boxes-representative-safety}
+ r_j^{\rm rep}\ge \mathcal H(x_j^{\rm rep})+3\Delta
+ \quad\text{对每个非空偶长前缀}.
+\end{equation}
+
+\item  令 $\mathfrak B$ 为包含至少一个正则端点的所有互异完整盒组成的集合。存在常数 $C_K^{\rm box}$，仅依赖于端点间隙所在紧区间的某个固定扩大以及允许的起始比值范围，使得
+\begin{equation}\label{eq:boxes-expanded-mass}
+ \sum_{\mathcal B\in\mathfrak B}\mathfrak m(\mathcal B)
+       \le\frac{C_K^{\rm box}}{B^2}.
+\end{equation}
+ 特别地，该常数与 $\xi$、$\vartheta$ 以及盒的总数均无关。这些盒中的每个元组都是从初始间隙 $r_0+1$ 出发的一条标准路径。以此为起点时，其终点间隙至多为 $K+2$，而实际终点满足 $\log_wJ\ge3a_\star/4$。
+
+\item  在正则盒中，若某条边位于最后 $H_e=\lceil2K_*+10\rceil$ 个位置之内，处于孤立位置之后，重数为一，且盒中至少一个元组能使其满足式~\eqref{eq:boxes-witness} 中的大小界，就称它为候选边。候选边至多有 $H_e$ 条，每个正则端点的见证边都在其中。对于任一候选边，记其父节点为 $d'=pq$，对应素数为 $u$，则在整个盒上均有
+\begin{equation}\label{eq:boxes-candidate-slack}
+ \log_w\frac{Y}{pq}\le2K_*+4,
+ \qquad
+ \log_w\frac{Y}{pqu}\ge\frac{3a_\star}{4}.
+\end{equation}
+ 素数 $p$ 与 $u$ 所属分箱的下端点 $R$ 与 $U$ 满足
+\begin{equation}\label{eq:boxes-prime-ranges}
+ z^{\alpha_{\min}}\le R\le z^{\alpha_{\max}},
+ \qquad w\le U\le w^{2K_*+4}.
+\end{equation}
+ 在完整盒测度下，$p$、$q$、$u$ 的选择以及此边之后的后代选择相互独立。这些部分的素因子集两两不交。若 $S_q$ 是 $q$ 的各素因子所在分箱的上端点按指定重数相乘所得之积，则
+\begin{equation}\label{eq:boxes-sq}
+ 1\le\frac{S_q}{q}\le(1+\xi)^{C_{\rm len}\log B}.
+\end{equation}
+
+\item  存在绝对常数 $c_7>0$，使得对充分大的 $z$，每个正则盒都有至少 $c_7\log w$ 个搜索位置。它们分属不同分箱。所有非搜索位置均排在全部搜索位置之后。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}  先估计为得到式~\eqref{eq:boxes-exception} 而须排除的情形。命题~\ref{prop:prime-occupation} 给出的终点落在紧区间内的路径历史估计，使我们能在倾斜素数链中估计各个几何例外。其代价不超过该事件发生概率的 $C_KB^{-2}$ 倍。由引理~\ref{lem:high-states}，曾出现比值超过 $S_*=(\log B)^2$ 的路径历史，在原测度下的代价为 $O_A(B^{-A})$。对于其余路径历史，命题~\ref{prop:prime-coupling} 可将素数链与连续链耦合比较，最多比较
+\[
+ N_*=O((\log B)^3)
+\]
+ 步。耦合失败的概率趋于零，匹配状态满足 $|s-\widetilde s|\le h_0$ 及 $|\log(r/\widetilde r)|\ll N_*h_0$，其中 $h_0$ 比 $\log B$ 的任意固定负次幂都小。下文即使对多项式数量的各次机会求和，这些误差仍可忽略。在适宜处我们使用连续链作比较，转回素数路径时则保留下述余量。
+
+\paragraph{路径长度}引理~\ref{lem:regeneration} 的独立同分布再生周期具有有限的平均长度，且平均对数减量为有限正数。其指数矩有限保证了方差有限，故将切比雪夫不等式用于各个独立同分布的周期和可得相应的弱大数定律。利用平均减量为正来反推经过的周期数，并控制末尾不完整的周期，即知每步平均对数减量依概率收敛到正数。事实上，由指数矩界，在 $O(\log B)$ 个周期中最大的周期长度依概率为 $o(\log B)$。对允许的起始比值，初始段的长度分布一致紧。选择固定常数 $C_{\rm len}$ 大于该极限速度倒数的两倍。于是累计减量超过 $\log r_0+O(1)$ 之前所用步数多于 $C_{\rm len}\log B$ 的概率趋于零。紧区间内已纳入的端点满足 $r_d\ge2$，故到达它时的累计减量至多为上述数值。耦合将这一结论传递给素数链。因此，排除的调和质量为 $o(B^{-2})$。
+
+\paragraph{孤立位置}置 $\theta=\alpha_{\max}/4$。从初始间隙走到某一固定紧区间的路径必定降至 $\theta B$ 以下。第一步以后，标准路径每次转移至少保留原间隙的一半。具体地，偶数层父节点的下一指数至多为其间隙的一半，而对于有准入偶数层子节点的奇数层父节点，下一指数至多为其间隙的三分之一。当 $z$ 足够大时，第一步还不可能越过该阈值。因此，首次越过阈值后到达的状态满足
+\[
+ .4\theta B\le r\le\theta B.
+\]
+ 考虑稍作扩大的间隙区段 $[.3\theta B,1.1\theta B]$。由引理~\ref{lem:band-bounds}，当 $T\to\infty$ 时，在此区段中到达任何比值满足 $s>T$ 的状态的概率关于 $B$ 一致趋于零。事实上，到达次数的期望受不变密度以及相应第一步密度的尾积分之和的常数倍控制，而这些尾积分均趋于零。
+
+选择 $T$，使上述概率在以 $B^{-2}$ 为单位计算的代价小于 $\vartheta/2$。当越过阈值到达的状态满足 $s\le T$ 时，其最后一个指数为 $x=r/s$，从而
+\[
+ \frac{.4\theta}{T}B\le x\le\theta B.
+\]
+ 取 $0<\alpha_{\min}<.2\theta/T$。于是当 $z$ 充分大时，即使计入耦合误差，该因子的分箱也整个包含在 $[\alpha_{\min}B,\alpha_{\max}B]$ 中。取第一个已用的此类分箱。由于 $\alpha_{\min}B\to\infty$，它的位置先于引理~\ref{lem:edge-witness} 中每一条可能的见证边。又因最终有 $\alpha_{\min}B>w^{1/4}+h$，该箱是搜索分箱。
+
+\paragraph{重复的搜索分箱}若两个位置有相同的分箱标签，则必有两个相邻位置具有该标签。记前一指数为 $x'$，后一指数为 $x$，后一边的父节点处的比值为 $s=r/x'$，下一比值为 $t=r/x-1$。则
+\begin{equation}\label{eq:boxes-repeat-width}
+ 0\le t-(s-1)=r\left(\frac1x-\frac1{x'}\right)
+       \le\frac{s h}{x}.
+\end{equation}
+ 对搜索分箱有 $x\ge w^{1/4}$。因此在比值始终较低的路径历史上，用于比较的连续链必定抽入其支撑下端点的邻域，该邻域的宽度至多为
+\[
+ O\left((S_*+1)
+       \left(\frac{h}{w^{1/4}}+N_*h_0\right)\right).
+\]
+ 由证明素数链耦合时的论证，式~\eqref{eq:tilted-kernel} 中的转移核密度在这样的区间上受 $S_*$ 的某个多项式控制。将此条件概率对至多 $N_*$ 次抽取求和，结果为 $o(1)$。这里 $\log B$ 的任意多项式与 $w^{1/4}$ 相比都可忽略，而同一多项式乘以 $h_0$ 也趋于零。我们排除所有这样的重复。
+
+\paragraph{可能的末端边处的重复分箱}接着，排除所有涉及某个满足 $x_j\le2K_*+3$ 和 $r_{j-1}\le2K_*+5$ 的位置的分箱重复。只须与同箱的相邻位置作比较。如果邻居是前一位置，就考察位置 $j$ 处的转移；如果是后一位置，就考察位置 $j+1$ 处的转移。两种情况下，父节点间隙已经落入固定紧区间。由于所用指数均大于一，该处及比较所用转移的比值均受只依赖于 $K_*$ 的常数控制。式~\eqref{eq:boxes-repeat-width} 给出宽度 $O_{K_*}(h)$，耦合后扩大为 $O_{K_*}(h+N_*h_0)$。在越过截断界之前，父节点间隙落在该紧区间内的抽取次数有界，因为每步都使间隙减少超过一。此处转移核密度有界，故这一例外的概率为 $o_\xi(1)$。这就证明了第~(i) 项中的全部重数断言。每条见证边的父节点都满足 $r\le2K_*+5$，所以其分箱确实仅出现一次。
+
+\paragraph{接近阈值的偶长前缀}排除具有满足 $0\le r_j-\mathcal H(x_j)\le10\Delta$ 的非空偶长前缀的路径。在施加长度限制前就估计这一事件，故只须证明其概率至多为 $O(\Delta)+o(1)$。设前一奇数层状态的间隙为 $R$，下一比值为 $t$。则 $x=R/(t+1)$ 且 $r_j=Rt/(t+1)$。若 $x\ge2$，则
+\[
+ r_j-\mathcal H(x)=\frac{R(t-2)}{t+1},
+\]
+ 从而允许的比值与二的距离为 $O(\Delta/R)$。若 $1<x\le2$，则
+\[
+ r_j-\mathcal H(x)=\frac{R(t-1)}{t+1}-2.
+\]
+ 对于充分小的 $\Delta$，这把 $t$ 限制在 $[2,3]$ 的一个固定邻域内。对 $t$ 求导所得的导数仍与 $R$ 同阶。因此在这一情形下允许的宽度也为 $O(\Delta/R)$。两分支在 $x=2$ 处相接时，采用单侧端点即可，两种描述均适用。
+
+在任一次这样的抽取中，前一比值至多为 $t+1$，故存在一个绝对常数上界。因此转移核的密度有界。在 $\log R$ 的任一单位区段内，具有这种有界比值的前置状态数具有确定性上界，因为每一次到达这种状态时的对数减量 $g(s)=\log(1+1/s)$ 都有一个正的常数下界。由于所有可能的父节点间隙均与零保持正距离，对各区段的条件宽度求和得到
+\[
+ O\left(\Delta\sum_{j\ge0}e^{-j}\right)=O(\Delta),
+\]
+ 耦合使各比值区间的宽度增加 $O(N_*h_0)$，对相关的 $O(\log B)$ 个区段求和给出 $o(1)$。这就证明了所需的近阈值概率估计。
+
+将上述排除与紧区间上的路径历史估计合并，增大 $C_{\rm th}$，并用 $\vartheta$ 的剩余部分吸收可以调小的固定概率代价，便得到式~\eqref{eq:boxes-exception}。所有有关密度、区段以及紧区间内路径历史的常数均已选定，与 $\xi$ 无关。
+
+\paragraph{箱内变动与代表值的安全余量}对长度已受限制的元组，由于 $\log B/\log w\to1$，当 $z$ 充分大时有
+\[
+ m h\le C_{\rm len}\log B\,
+           \frac{\log(1+\xi)}{\log w}
+       \le2C_{\rm len}\xi=\Delta
+\]
+ 这控制了每个前缀的间隙变化。函数 $\mathcal H$ 的 Lipschitz 常数为二，故得到第~(ii) 项中的阈值变化界。取 $\xi_0$ 充分小，使得对一切充分大的 $z$ 有
+\begin{equation}\label{eq:boxes-width-requirements}
+ \Delta<\min\{a_\star/4,1/4\}
+ \quad\text{且}\quad \Delta+2h<1
+\end{equation}
+ 由于还有 $h=o_\xi(\Delta)$，式~\eqref{eq:boxes-threshold-clearance} 的余量在每个偶长前缀的代表值处仍超过 $3\Delta$。这就证明了式~\eqref{eq:boxes-representative-safety}。特别地，对这些代表值的检验只依赖于盒的标签。
+
+\paragraph{扩大到完整盒后的测度}考虑一个含有原正则端点的盒，并任取该完整盒中的另一个元组。原元组在每个偶长前缀处均满足 $r_j\ge \mathcal H(x_j)\ge2x_j$。改用新元组，表达式 $r_j-2x_j$ 至多减少 $\Delta+2h$。因此将初始间隙从 $r_0$ 增至 $r_0+1$，便能使每个偶长前缀均满足标准准入条件。奇数步不另加标准准入检验。以此平移后的间隙为起点时，终点间隙至多为 $K+\Delta+1<K+2$。
+
+在实际的、未平移的端点处，$v\ge a_\star-\Delta
+\ge3a_\star/4$。因此，扩大到整盒后仍保持后文固定区间时所需的正长度余量。
+
+同一长度的不同盒所含元组集合两两不交。虽然盒测度之和分别计入不同的长度，但命题~\ref{prop:prime-occupation} 控制的正是固定紧区间内所有标准端点的原权重之和。从 $r_0+1$ 出发并取终点间隙至多为 $K+2$，即可应用该命题。对于充分大的 $z$，起始比值落在 $[1.99,2.3]$ 中，满足命题的要求。这样得到式~\eqref{eq:boxes-expanded-mass}，其中常数只依赖于这一固定紧区间以及起始范围。估计不带盒数因子，且其常数与盒宽及定义正则性的参数均无关。
+
+\paragraph{候选边与独立性}根据以上论证，正则端点的每条见证边都在最后 $H_e$ 个位置之内，处于其孤立位置之后，且所属分箱仅使用一次，因此是候选边。若一条候选边在某个元组处能满足见证边的大小界，则换成盒中另一元组后间隙变化至多为 $\Delta$。式~\eqref{eq:boxes-width-requirements} 的第一个条件和 $\Delta<1$ 给出式~\eqref{eq:boxes-candidate-slack}。相应的指数变化至多为 $h<1$，这给出式~\eqref{eq:boxes-prime-ranges} 中 $U$ 的范围；其中 $R$ 的范围则由孤立位置的定义得到。
+
+孤立分箱和候选边分箱的重数均为一。此外，标签依序排列且候选边分箱只出现一次，所以没有分箱能同时容纳该边前后的因子。从父节点中去掉孤立因子后，其余选择按 $q$、$u$ 及后代分成三组互不相交的分箱。由完整盒测度的乘积表达式，它们的归一化测度相互独立，且也独立于孤立素数。在其他分箱内排序和要求素数互异都不影响这一结论。将各因子处的比值上界 $1+\xi$ 对 $q$ 的全部因子相乘，即得不等式~\eqref{eq:boxes-sq}。
+
+\paragraph{搜索位置的数目}非搜索位置贡献的指数之和至多为
+\begin{equation}\label{eq:boxes-nonsearch-sum}
+ C_{\rm len}\log B\,(w^{1/4}+h)=o(w^{1/2}).
+\end{equation}
+ 因为分箱递减排列，它们全都位于搜索位置之后。取盒中一个正则元组，令 $m_s$ 为搜索位置数。当 $z$ 充分大时，在其最后一个搜索因子之后，间隙至多为 $K+o(w^{1/2})\le w^{1/2}$。每一步标准转移都至少保留前一间隙的三分之一；在 $z$ 充分大时，第一步也满足这一点。由于最终有 $r_0\ge B$，故
+\[
+ 3^{-m_s}B\le w^{1/2},\qquad
+ m_s\ge\frac{\log B-\tfrac12\log w}{\log3}.
+\]
+ 现在 $\log B/\log w\to1$，故存在正的绝对常数 $c_7$（例如 $c_7=1/10$），使得当 $z$ 充分大时，最后一个表达式至少为 $c_7\log w$。整个完整盒内的搜索标签固定，且重数均为一。这就证明了第~(v) 项及本命题。
+\end{proof}
+
+\begin{remark} \label{rem:boxes-order-and-sums} 命题~\ref{prop:regular-boxes} 使我们可以在最终确定盒宽之前调节例外集合。固定 $K$ 和 $K_*$ 后，先选择 $\vartheta$、$C_{\rm len}$ 和 $\alpha_{\min}$。此时完整盒的质量界和紧区间内路径历史事件的界都已确定，且与 $\xi$ 无关。因此，后面的断言若在每个完整候选盒上至多有 $\sigma$ 比例的例外，其总代价至多为
+\[
+ \sigma H_e\sum_{\mathcal B\in\mathfrak B}
+                      \mathfrak m(\mathcal B)
+ \le\sigma H_e C_K^{\rm box}B^{-2}.
+\]
+ 即使盒数随 $z$ 或 $\xi$ 变化而增长，此结论也仍成立。对于仅使用一次的分箱，按个数算的比例和按调和测度算的比例至多相差因子 $1+\xi\le2$。因此，给定其余所有因子并相对于该箱中全部素数所得的界，在求和时也有同样的解释。最后可以选 $\xi$ 足够小，使 $C_{\rm th}\Delta$ 及所需的各项变动误差都足够小。素数计数的渐近估计只在作出这一固定选择之后使用，故其生效阈值可以依赖于 $\xi$，而不改变常数的选取次序。
+\end{remark}

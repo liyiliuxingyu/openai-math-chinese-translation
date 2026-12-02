@@ -1,0 +1,283 @@
+\section{从调和路径过渡到素数}\label{sec:prime-paths}
+
+现在把路径估计转用于实际的素数。
+本节中，\emph{标准素数路径}从一个下筛状态出发，其截断值为 $B$，间隙为 $r_{\mathrm{st}}=s_{\mathrm{st}}B$，其中 $s_{\mathrm{st}}\in[1.99,2.3]$。
+第一步之后所选的素数依次严格递减。
+第一步包含上端点，其后各步均不包含上端点。
+下一个指数须大于 $\ell$，其中 $\ell\in\{1,2\}$。
+下筛状态纳入所有可选子节点，上筛状态恰好纳入满足 $r-x\geq 2x$ 的子节点。
+因此，这些路径包含 \eqref{eq:admission} 所准许的全部路径，且在指数大于 $2$ 时两者一致。
+
+对前缀 $\mathfrak p=(p_1,\ldots,p_m)$，记
+\[
+ h(\mathfrak p)=\prod_{j=1}^m\frac1{p_j},\qquad
+ r(\mathfrak p)=r_{\mathrm{st}}-\sum_{j=1}^m x(p_j),\qquad
+ s(\mathfrak p)=\frac{r(\mathfrak p)}{x(p_m)}.
+\]
+空前缀的权重为 $1$。
+下文对前缀求和时遍历所有允许的长度，因而一条路径每访问一个状态就被计数一次。
+对于非空前缀，$x(p_m)>\ell$ 等价于 $s(\mathfrak p)<r(\mathfrak p)/\ell$。
+
+由 \eqref{eq:parameters} 可直接得到
+\begin{equation}\label{eq:prime-scales}
+ \log w\sim\log B,\qquad
+ S=(\log B)^2,\qquad N=O(S\log B)=O((\log B)^3).
+\end{equation}
+特别地，给定 $S$ 和 $N$ 的任意固定幂，当参数充分大时，这些幂均小于 $\exp(c\sqrt{\log w})$，其中 $c>0$ 可任意固定。
+
+\begin{lemma}[素数调和测度]\label{lem:prime-harmonic} 存在绝对正常数 $C,c$，使得对任一下端点为 $u\geq1/2$ 的指数区间，均有
+\begin{equation}\label{eq:prime-harmonic}
+ \sum_{x(p)\ \text{位于该区间内}}\frac1p
+   =\int_{\text{该区间}}\frac{dx}{x}+O(E(u)),
+ \qquad E(u)=C\exp(-c\sqrt{u\log w}).
+\end{equation}
+误差对上端点的位置及端点的取舍方式一致。
+特别地，若指数均在 $(\ell,B]$ 内，且不施加任何纳入限制，则所有递减素数前缀的总权重为 $O(B)$。
+\end{lemma}
+
+\begin{proof} 在 $w^u$ 与上端点之间对引理~\ref{lem:prime-inputs} 中的素数定理作分部求和。
+主项为 $\int dt/(t\log t)=\int dx/x$。
+将 $c$ 适当减小后，积分误差连同下端点项至多为 $\exp(-c\sqrt{\log(w^u)})$ 的常数倍。
+若在误差积分中令上端点趋于无穷，这一界依然成立。
+改变一个端点的取舍至多引入一个素数的倒数，可由 $E(u)$ 吸收。
+最后，
+\[
+ \sum_{\mathfrak p}h(\mathfrak p)
+   =\prod_{w^\ell<p\leq w^B}(1+1/p)
+   \leq\exp\left(\sum_{w^\ell<p\leq w^B}\frac1p\right)\ll B.
+\]
+去掉端点素数或施加纳入限制只会减小此和。
+\end{proof}
+
+\begin{lemma}[剔除高状态]\label{lem:high-states} 固定 $K>0$ 和 $A>0$。
+考虑终点间隙至多为 $K$、且曾在此前或终点出现比值大于 $S$ 的前缀，其原始调和权重之和为 $O_{K,A}(B^{-A})$。
+更一般地，对任意固定的 $c'>0$，将 $h(\mathfrak p)\exp(-c'r(\mathfrak p))$ 对曾出现这种高状态的前缀求和，所得为 $O_{A,c'}(B^{-A})$。
+这两个结论在连续调和模型中也成立，且对所考虑的起始比值一致。
+\end{lemma}
+
+\begin{proof} 设前缀到达的某个状态具有间隙 $R$、截断值 $b$ 和比值 $R/b>S$。
+后续每个因子的指数至多为 $b$。
+因此，要将间隙减至 $R/2$ 以下，至少还需 $S/2$ 个因子。
+若剩余的调和强度以上界 $T=\log B+O(1)$ 控制，这些延续路径的权重之和至多为
+\[
+ \sum_{j\geq S/2}\frac{T^j}{j!}.
+\]
+由于 $S=(\log B)^2$，即使再乘以 $B$，这个尾和也小于 $B$ 的任意固定负幂。
+对所有可能的高状态祖先求和时，由引理~\ref{lem:prime-harmonic}，其前缀总权重为 $O(B)$。
+即使一个终端前缀被多次计数，上述论证仍给出上界。
+
+在高状态祖先处有 $R>Sb>S\ell$。
+因此，对于充分大的 $B$，若前缀的终点间隙至多为固定的 $K$，就必须使该祖先处的间隙减少一半以上。
+对于加权的断言，未减半的前缀具有大于 $S\ell/2$ 的终点间隙，其收益为 $O(\exp(-c'S\ell/2))$。
+它们不附加收益的前缀总质量为 $O(B)$，故贡献也小于任意给定的 $B^{-A}$。
+在连续模型中，长度为 $j$ 的有序积分以 $T^j/j!$ 为界，总和为 $e^T\ll B$，可用同一论证。
+\end{proof}
+
+在余下的离散逼近中，只保留比值至多为 $S$ 的状态。
+路径所到达的状态至多有 $N=C S\log B$ 个，这里 $C$ 是充分大的固定常数。
+事实上，一次转移若到达比值为 $t\leq S$ 的状态，就使 $\log r$ 减少 $g(t)=\log(1+1/t)\gg1/S$。
+此外，保留下来的非空状态的间隙至少为 $0.99\ell$，而起始间隙为 $O(B)$。
+这也说明，连续路径在首次不满足这些条件之前同样服从这个确定的步数上界。
+
+\begin{proposition}[倾斜路径的耦合]\label{prop:prime-coupling} 按下文的次序选取充分小的绝对正常数。
+若状态的类型为 $i$、比值为 $s$、间隙为 $r$，对其任一获准的素数子节点，置 $t=r/x(p)-1$，赋予该子节点质量
+\begin{equation}\label{eq:prime-tilt}
+ q(p\mid r,s,i)=\frac1p\left(\frac{t+1}{t}\right)^2
+                    \frac{\phi_{i'}(t)}{\phi_i(s)}.
+\end{equation}
+只保留满足 $x(p)>\ell$ 和 $t\leq S$ 的子节点。
+取 $\epsilon_w=\exp(-c_2\sqrt{\log w})$ 时，它们的总质量至多为 $1+\epsilon_w$。
+将各质量除以 $1+\epsilon_w$，并把剩余质量赋给墓地状态，就得到一个带杀死机制的马尔可夫链。
+
+可以把此链与连续链 \eqref{eq:tilted-kernel} 耦合，后者在首次抽到 $x\leq\ell$ 或 $t>S$ 时终止。
+耦合失败的概率至多为 $\exp(-c_3\sqrt{\log w})$。
+若耦合成功，则两条链所到达的状态数相同，并且同时退出。
+在相应状态处，有
+\begin{equation}\label{eq:prime-coupling-errors}
+ |s-\widetilde s|\leq h,\qquad
+ \left|\log\frac r{\widetilde r}\right|\leq C N h,\qquad
+ h=\frac1{\lceil\exp(c_4\sqrt{\log w})\rceil}.
+\end{equation}
+这些断言对 $s_{\mathrm{st}}\in[1.99,2.3]$ 及前述端点取舍方式均一致。
+对保留下来的长度为 $m$ 的前缀，以 $\mathbb P_w(\mathfrak p)$ 表示它在带杀死机制的链中出现的概率，则有精确的权重恒等式
+\begin{equation}\label{eq:prime-weight}
+ h(\mathfrak p)=\mathbb P_w(\mathfrak p)(1+\epsilon_w)^m
+ \left(\frac{r(\mathfrak p)}{r_{\mathrm{st}}}\right)^2
+ \frac{\phi_\ee(s_{\mathrm{st}})}{\phi_i(s(\mathfrak p))},
+ \qquad (1+\epsilon_w)^m=1+o(1).
+\end{equation}
+
+\end{proposition}
+
+\begin{proof} 作变换 $t=r/x-1$，得到 $|dx/x|=dt/(t+1)$。
+再乘以 \eqref{eq:prime-tilt} 中除素数倒数外的因子，就得到 $W_0(t)\phi_{i'}(t)/\phi_i(s)$，恰为连续转移密度。
+此外，$r_{\mathrm{child}}/r=t/(t+1)$，故沿前缀逐项相乘，中间各项抵消，即得 \eqref{eq:prime-weight}。
+该式的最后一个断言由 $m\leq N$ 和 \eqref{eq:prime-scales} 得出。
+
+将比值轴划分为网格区间 $[jh,(j+1)h)$。
+若某个网格区间与下一步的允许范围相交，求上界时可暂将交集扩大到整个区间。
+与其对应的 $x$ 区间，其对数宽度与 $h/(t+1)$ 同阶，且下端点至少为 $\ell/2$，只须 $w$ 充分大。
+引理~\ref{lem:derivative-weights} 用 $S$ 的固定多项式控制权重的对数导数，以及反向比较时两种类型的权重之比。
+因此，对完整落在支集内部的网格区间，其离散质量等于连续质量，允许的相对误差为
+\begin{equation}\label{eq:prime-bin-error}
+ O\left(\operatorname{poly}(S)
+             \left(h+\frac{E(1/2)}h\right)\right).
+\end{equation}
+其中第一项控制区间内的变化，第二项来自 \eqref{eq:prime-harmonic} 的误差除以相应的调和主项。
+在任何与支集相交的网格区间上，密度本身皆以 $\operatorname{poly}(S)$ 为界。
+仅部分落在支集内的网格区间个数有界，每个的质量至多为 $\operatorname{poly}(S)h$。
+偶型子节点的固定边界 $2$ 恰是网格端点。
+先后将 $c_4$、$c_2$ 取得充分小，对内区间的相对误差与不完整区间的质量上界求和，可知总质量至多为 $1+\epsilon_w$。
+
+假设直到上一次抽样，两条链均已匹配。
+它们的支集下端点分别按 $s-1$ 或 $\max(2,s-1)$ 给出，故相差至多 $h$。
+由 $x>\ell$ 限定的上端点为 $r/\ell-1$。
+只有当此端点不超过 $S$（允许一个网格误差）时才需要比较，此时 $r=O(S+1)$，上端点之差至多为 $O((S+1)Nh)$。
+因此，即使起始间隙很大，也不会进入这一支集误差。
+两密度分母之比为 $1+O(\operatorname{poly}(S)h)$。
+将不匹配的区间或不完整区间的总质量、完整区间标号分布之间的全变差距离，以及归一化后退出概率之差相加，所得至多为 $\exp(-c'\sqrt{\log w})$。
+
+在每一步，对这些区间标号连同墓地标号作最大耦合。
+在匹配成功且未退出的区间内，下一步的两个比值相差至多 $h$。
+由于 $g'(t)=-1/(t(t+1))$ 在所用范围内有界，每个匹配步使间隙对数之差改变 $O(h)$。
+迭代至多 $N$ 步即得 \eqref{eq:prime-coupling-errors}，再用并集界及 \eqref{eq:prime-scales} 便得到所述失败概率。
+一致估计 \eqref{eq:prime-harmonic} 已计及端点处可能出现的单个素数。
+引理~\ref{lem:derivative-weights} 中延拓后的导数权重恒等式也涵盖初始下筛状态比值略低于 $2$ 的情形。
+\end{proof}
+
+若收益含有 $1/\phi_i(s)$，且比值远在尾部，单靠全变差耦合还不足以控制它。
+以下逐点上界补足了所需的控制。
+
+\begin{lemma}[离散边缘概率的上界]\label{lem:discrete-marginals} 对于命题~\ref{prop:prime-coupling} 中带杀死机制的链，对以 $t$ 为左端点的非退出区间，在步数 $2\leq n\leq N$ 时落入该区间的概率有如下上界，其中常数为绝对常数：
+\begin{equation}\label{eq:prime-marginals}
+ \begin{cases}
+  C h\phi_\ee(t),&n\ \text{为偶数},\\[2mm]
+  C h\phi_\oo(t)\bigl(1-t^{-2}+3hW_0(t)\bigr),&n\ \text{为奇数}.
+ \end{cases}
+\end{equation}
+在第 $1$ 步，上界为 $C hW_0(t)\phi_\oo(t)$，适用于略加延拓的范围 $t\geq0.98$。
+这些常数对各起始比值及充分大的 $w$ 一致。
+\end{lemma}
+
+\begin{proof} 由上一证明中的网格论证，每个可行的子区间都有条件概率上界
+\begin{equation}\label{eq:prime-conditional-bin}
+ (1+\delta_w)hW_0(t)\frac{\phi_{i'}(t)}{\phi_i(s)},
+ \qquad \delta_w=\exp(-c'\sqrt{\log w}),
+\end{equation}
+除以 $1+\epsilon_w$ 不会使其增大。
+因起始分母有严格为正的一致下界，第一步的断言随即成立。
+到第二步，约去中间的导数权重后，来自前一步的和以如下量为界：
+\[
+ C\sum_{s_{\mathrm{st}}-1\leq u\leq t+1+h}hW_0(u)
+       \ll \log(t+2).
+\]
+由于 $t\geq2$，且 $W_0(t)\log(t+2)$ 有界，这就证明了第 $2$ 步的偶型上界。
+
+用归纳法。
+从状态的实际权重改用其网格区间左端点处的权重，至多引入相对因子 $1+O(\operatorname{poly}(S)h)$。
+已知偶型上界时，对左端点为 $t$ 的奇型子区间，能转移至此的前一步区间从 $2$ 起，至多到 $t+1+h$，总网格长度至多为 $t-1+3h$。
+乘以 $W_0(t)$ 得
+\[
+ W_0(t)(t-1+3h)=1-t^{-2}+3hW_0(t),
+\]
+即得所需上界。
+反过来，能转移至偶型子区间的奇型区间从 $1$ 起，对括号内各项的求和满足
+\begin{align*}
+ \sum_{1\leq u\leq t+1+h}h
+       \bigl(1-u^{-2}+3hW_0(u)\bigr)
+ &\leq\int_1^{t+1}(1-u^{-2})\,du+O(h\log(t+2))\\
+ &=\frac{t^2}{t+1}+O(h\log(t+2)).
+\end{align*}
+新的因子 $W_0(t)$ 恰与主项相消，在 $t\geq2$ 时误差为 $O(h)$。
+点 $1$ 和 $2$ 均与网格对齐，$3hW_0$ 项控制端点处那个平稳奇型因子取零的网格区间。
+每次迭代使常数增大的倍数至多为 $1+O(\delta_w+\operatorname{poly}(S)h)$。
+由 \eqref{eq:prime-scales}，经过 $N$ 步，这些倍数的乘积为 $1+o(1)$。
+证毕。
+\end{proof}
+
+\begin{proposition}[素数路径的占用估计]\label{prop:prime-occupation} 以下断言对 $s_{\mathrm{st}}\in[1.99,2.3]$ 和 $\ell\in\{1,2\}$ 一致成立。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 对固定的 $K$，终点间隙至多为 $K$ 的前缀的原始调和质量为 $O_K(B^{-2})$。
+\item 从这些终点位于紧区间的前缀中任取一批，设其仅经低状态的历史蕴含带杀死机制的素数链中的事件 $\mathcal A$。
+这些前缀的总权重至多为
+\begin{equation}\label{eq:prime-compact-event}
+ C_K B^{-2}\mathbb P_w(\mathcal A)+O_{K,A}(B^{-A})
+\end{equation}
+其中 $A>0$ 可任意固定。
+特别地，可取 $\mathcal A$ 为至少有一个所选前缀出现的事件。
+\item 对任意固定的 $c'>0$，有
+\begin{equation}\label{eq:prime-tail}
+ \lim_{K\to\infty}\limsup_{w\to\infty}
+ B^2\sum_{\substack{\mathfrak p\ \text{为标准前缀}\\r(\mathfrak p)>K}}
+       h(\mathfrak p)e^{-c'r(\mathfrak p)}=0.
+\end{equation}
+关于紧区间及尾部的上述断言，对连续模型的原始调和权重同样成立。
+\item 设 $H_i(r,s)$ 是有界连续函数，其支集限制在固定的正间隙紧区间和固定的比值紧区间内。
+与命题~\ref{prop:occupation} 一样，还允许使用固定的区间边界和条件 $s<r/\ell$ 的示性函数，在施加此条件之前要求函数可单侧连续延拓。
+于是
+\begin{align}\label{eq:prime-occupation}
+ &\frac{r_{\mathrm{st}}^2}{\phi_\ee(s_{\mathrm{st}})}
+   \sum_{\mathfrak p}h(\mathfrak p)
+        H_{i(\mathfrak p)}(r(\mathfrak p),s(\mathfrak p))\notag\\
+ &\hspace{8mm}\longrightarrow
+ \frac1{M_g}\sum_{i\in\{\ee,\oo\}}
+   \int_0^\infty\int
+    \frac{r^2\pi_i(s)}{\phi_i(s)}H_i(r,s)
+       \1_{s<r/\ell}\,ds\,\frac{dr}{r},
+\end{align}
+其中内层积分域按类型分别给出，$i=\ee$ 时为 $s\geq2$，$i=\oo$ 时为 $s\geq1$。
+此收敛对起始比值一致。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof} 由引理~\ref{lem:high-states} 剔除曾到达高状态的历史。
+对于余下的终点位于紧间隙区间的前缀，$s<r/\ell$ 将终点比值限制在固定紧集中。
+正权重 $\phi_i$ 在此有严格为正的一致下界，所以 \eqref{eq:prime-weight} 至多为 $C_K B^{-2}\mathbb P_w(\mathfrak p)$。
+一条路径访问间隙至多为 $K$ 的状态不超过 $C_K$ 次，因为每个指数都大于 $\ell$，每步使间隙减少的量便大于 $\ell$。
+求和即证 (i) 和 \eqref{eq:prime-compact-event}。
+由此也可看出，例外历史所付出的代价是其倾斜概率乘以 $B^{-2}$，并无须将其概率乘以不加限制的原始质量 $O(B)$。
+
+对于 (iii)，换测度后经缩放的收益至多为
+\begin{equation}\label{eq:prime-scaled-reward}
+ C\frac{r^2e^{-c'r}}{\phi_i(s)}.
+\end{equation}
+置 $K_B=C'\log\log B$。
+在引理~\ref{lem:discrete-marginals} 所涵盖的步数内，先对比值的网格区间求和。
+由于 $r>\ell s$ 且 $\ell\geq1$，约去 $\phi_i$ 后，来自 $r>K_B$ 的期望收益不超过下式的常数倍：
+\begin{equation}\label{eq:prime-far-tail}
+ \sum_{t=jh\geq0.97}h
+       \sup_{u\geq\max(t,K_B)}u^2e^{-c'u}
+ \ll (1+K_B)^3e^{-c'K_B}.
+\end{equation}
+将 $C'$ 取得足够大，可使此量为 $o(N^{-1})$。
+第一步的上界也给出同样的估计，因为 $W_0$ 在其延拓范围内有界。
+空前缀的贡献为 $O(B^2e^{-c''B})$。
+
+当 $K<r\leq K_B$ 时，由引理~\ref{lem:derivative-weights} 的 Dickman 下界，\eqref{eq:prime-scaled-reward} 至多为 $\exp(O(K_B\log(K_B+2)))$。
+即使再乘以 $N$，耦合失败的贡献仍可忽略，因为
+\[
+ \log N+O(K_B\log(K_B+2))=o(\sqrt{\log w}).
+\]
+若耦合成功，则收益以下式为界：
+\[
+ C\frac{\widetilde r^2e^{-c'\widetilde r/2}}
+          {\phi_i(\widetilde s)},\qquad
+ \widetilde r>K/2,\quad \widetilde s<\widetilde r/\ell.
+\]
+其中示性条件来自对未退出时所到达状态的匹配，而权重的比较则由其对数导数界及 \eqref{eq:prime-coupling-errors} 推出。
+在间隙带 $R\leq\widetilde r\leq eR$ 上，由引理~\ref{lem:band-bounds}，约去 $\phi_i$ 之后的期望和为 $O(R+1)$。
+因此，此带的贡献至多为 $C(R+1)R^2e^{-c'R/2}$。
+对 $K/2$ 以上按等比尺度排列的各带求和即证 \eqref{eq:prime-tail}。
+引理~\ref{lem:high-states} 已说明曾到达高状态的历史可以忽略。
+连续情形的证明直接使用同一间隙带估计及该引理的连续版本。
+
+最后，对 (iv)，在 \eqref{eq:prime-weight} 中使用紧支集测试函数 $r^2H_i(r,s)/\phi_i(s)$。
+修正因子一致为 $1+o(1)$，而且间隙落在该紧区间内的访问次数有界。
+因此，利用一致连续性，耦合即可将这一测试函数的估计传递过去。
+对于边界示性函数，极限连续占用测度赋予其边界的质量为零，故用连续函数从上下两侧逼近即可。
+在连续情形下，同样可以剔除高状态。
+例如，由引理~\ref{lem:regeneration} 的漂移估计，比值在每一步都有一致有界的指数矩，对低状态步数上界以内的各步取并集界得，退出前到达高状态的概率为 $O(Ne^{-S})=o(1)$。
+也可在紧集上使用引理~\ref{lem:high-states} 对连续模型原始权重的结论。
+对转移后的测试函数应用命题~\ref{prop:occupation}，并利用其对起始状态的一致性，即得 \eqref{eq:prime-occupation}。
+证毕。
+\end{proof}

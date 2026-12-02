@@ -1,0 +1,192 @@
+\section{四个辅助估计的初等形式}\label{sec:elementary-inputs}
+
+现在给出证明所需的四个经典估计的具体形式。Buchstab 函数的归一化可从其时滞方程直接推出。大筛不等式和平面曲线的界只需用到初等的积分与消元。等差数列中的上界则由引理~\ref{lem:fundamental} 与 Mertens 乘积公式推出。特别地，最后一项论证仍以筛法基本引理为前提。
+
+\subsection{连续 Buchstab 函数的归一化}
+
+引理~\ref{lem:future-integrals} 采用经典的归一化，见 \cite[第~28.9 节，第~236 页]{MontgomeryVaughanIII}。以下证明只用到连续时滞方程，独立于筛函数正性的证明。
+
+\begin{lemma}\label{lem:elementary-buchstab}
+设 $\omega:[1,\infty)\to\R$ 为下式确定的连续函数：
+\[
+ u\omega(u)=1\quad(1\le u\le2),\qquad
+ (u\omega(u))'=\omega(u-1)\quad(u>2).
+\]
+则当 $u\to\infty$ 时有 $\omega(u)\to e^{-\gamma}$，其中 $\gamma=\lim_{n\to\infty}(H_n-\log n)$，且 $H_n=\sum_{j=1}^n1/j$。
+\end{lemma}
+
+\begin{proof}
+逐个在单位区间上积分，即可构造出唯一的正连续函数；它局部绝对连续，且在每个这样的区间上具有有界的单侧导数。当 $u>2$ 时，由它满足的方程可知几乎处处有
+\begin{equation}\label{eq:elementary-buchstab-derivative}
+ u\omega'(u)=\omega(u-1)-\omega(u)
+             =-\int_{u-1}^{u}\omega'(v)\,dv.
+\end{equation}
+置 $M_n=\mathop{\rm ess\,sup}_{n<u<n+1}|\omega'(u)|$。由上述构造，这些量都有限，且 $M_1\le1$。对每个整数 $n\ge2$，式~\eqref{eq:elementary-buchstab-derivative} 蕴含
+\[
+ M_n\le\frac1n\max(M_{n-1},M_n).
+\]
+若 $M_n>M_{n-1}$，此不等式迫使 $M_n=0$，矛盾。否则由不等式得到 $M_n\le M_{n-1}/n$。因此 $M_n\le1/n!$。特别地，$\omega'$ 在 $[1,\infty)$ 上可积，故 $\omega$ 有界并有有限极限，记作 $\ell$。
+
+下面确定 $\ell$。对 $t>0$ 定义
+\[
+ W(t)=\int_1^\infty\omega(u)e^{-tu}\,du.
+\]
+由有界性可在积分号下求导并作分部积分。$u\omega(u)$ 的导数在 $(1,2)$ 上为零。在 $[1,\infty)$ 上对导数加权积分，并计入 $1$ 处的边界值，得到
+\[
+ -e^{-t}-tW'(t)
+   =\int_2^\infty\omega(u-1)e^{-tu}\,du
+   =e^{-t}W(t).
+\]
+当 $t\to\infty$ 时 $W(t)\to0$，故解此微分方程得
+\begin{equation}\label{eq:elementary-buchstab-transform}
+ 1+W(t)=\exp\!\left(\int_t^\infty\frac{e^{-s}}s\,ds\right).
+\end{equation}
+公式中的常数无需求助于 Tauber 型论证即可算出。分部积分表明
+\[
+ \int_t^\infty\frac{e^{-s}}s\,ds+\log t
+  =(1-e^{-t})\log t+\int_t^\infty e^{-s}\log s\,ds.
+\]
+此外，
+\begin{equation}\label{eq:elementary-euler-integral}
+ \int_0^\infty e^{-s}\log s\,ds=-\gamma.
+\end{equation}
+这一等式可用初等方法验证。作代换 $s=nv$ 并对几何级数的部分和积分，得到
+\[
+ \int_0^n(1-s/n)^n\log s\,ds
+   =\frac{n}{n+1}\bigl(\log n-H_{n+1}\bigr).
+\]
+事实上，
+\[
+ \int_0^1(1-v)^n\log v\,dv
+  =-\frac1{n+1}\int_0^1\frac{1-(1-v)^{n+1}}v\,dv
+  =-\frac{H_{n+1}}{n+1}.
+\]
+将前一个等式左端的各被积函数在 $s>n$ 处延拓为零，其绝对值以 $e^{-s}|\log s|$ 为上界。由控制收敛定理即得式~\eqref{eq:elementary-euler-integral}。于是由式~\eqref{eq:elementary-buchstab-transform}，当 $t\downarrow0$ 时有 $tW(t)\to e^{-\gamma}$。另一方面，代入 $v=tu$ 并利用有界收敛定理得到
+\[
+ tW(t)=\int_t^\infty\omega(v/t)e^{-v}\,dv\longrightarrow\ell.
+\]
+由此确定 $\ell=e^{-\gamma}$。
+\end{proof}
+
+上述推导经独立归一化给出一个极限，这正是引理~\ref{lem:future-integrals} 的证明为排除 $2$ 处的跳跃所需的极限。推导中没有用到辅助 Markov 链，也没有用到该引理中证明的后续积分恒等式。
+
+\subsection{所需数量级的加法大筛不等式}
+
+精确形式的大筛不等式由 Montgomery 和 Vaughan 给出 \cite{MontgomeryVaughan1973}，亦见 \cite{VaughanLargeSieve}。以下互相分离的圆弧上的论证给出式~\eqref{eq:large-sieve-input} 在逆向估计中所需的数量级。
+
+\begin{lemma}\label{lem:elementary-large-sieve}
+设 $x_1,\ldots,x_R\in\R/\Z$ 中任意两点之间的圆周距离至少为 $\delta$，其中 $0<\delta\le1$，且设 $J\ge1$ 为整数。若复系数 $b_j$ 的支集包含在 $J$ 个连续整数组成的区间内，则
+\[
+ \sum_{r=1}^{R}\left|\sum_j b_j e(jx_r)\right|^2
+   \ll (J+\delta^{-1})\sum_j|b_j|^2
+\]
+其中隐含常数为绝对常数。因此，式~\eqref{eq:large-sieve-input} 对任意实数 $Q\ge1$ 都成立。
+\end{lemma}
+
+\begin{proof}
+将频率整体平移仅使指数和乘上一个模为一的复数。因此可写 $T(x)=\sum_{j=0}^{J-1}b_j e(jx)$，并令 $f(x)=|T(x)|^2$。记 $I_r$ 为以 $x_r$ 为中心、长度为 $\delta$ 的圆弧。这些圆弧的内部两两不交。对 $t\in I_r$，沿该弧使用微积分基本定理，得
+\[
+ f(x_r)\le f(t)+\int_{I_r}|f'(x)|\,dx.
+\]
+对 $t\in I_r$ 取平均并对 $r$ 求和，得到
+\[
+ \sum_r f(x_r)
+ \le\delta^{-1}\int_0^1|T(x)|^2\,dx
+       +\int_0^1|f'(x)|\,dx.
+\]
+由于 $|f'|\le2|T'||T|$，由 Cauchy--Schwarz 不等式和 Parseval 等式得
+\[
+ \int_0^1|f'(x)|\,dx
+ \le2\|T'\|_2\|T\|_2
+ \le4\pi(J-1)\sum_{j=0}^{J-1}|b_j|^2.
+\]
+这就证明了所述估计。模一意义下相异、分母不超过 $Q$ 的既约分数之间的圆周距离至少为 $Q^{-2}$：将两个这样的分数相减，或将其差再减去某个整数，所得分数都可以两个分母之积为分母，分子是非零整数。在刚证明的估计中取 $\delta=Q^{-2}$ 即可。若只有一个分数，也可直接应用同一圆弧论证。
+\end{proof}
+
+\subsection{关于次数一致的平面曲线交点数上界}
+
+引理~\ref{lem:nonlinear-points} 使用 Bézout 定理时，所需的界必须对次数和系数均一致。我们用初等的结式方法证明所需的仿射形式。只计不同的点，无须计入重数。
+
+\begin{lemma}\label{lem:elementary-bezout}
+设 $F,G\in\mathbb C[X,Y]$ 为非零多项式，总次数分别为 $m,n\ge1$，且没有公共非常数因子。则它们在 $\mathbb C^2$ 中至多有 $mn$ 个公共零点。
+\end{lemma}
+
+\begin{proof}
+先选取线性坐标，使 $F$ 中 $Y^m$ 的系数以及 $G$ 中 $Y^n$ 的系数均为非零常数。这样的坐标确实存在：只需使 $Y$ 轴的方向不落在两个最高次齐次部分的零点上。每个齐次部分只排除射影直线上有限多个方向。将两个多项式各乘以适当的常数，便可使首项系数均为一。
+
+令 $K=\mathbb C(X)$。这两个多项式在 $K[Y]$ 中互素。事实上，若有公共因子，则将其分母清除，再将各系数的公因子约去，就会在 $\mathbb C[X,Y]$ 中得到公共多项式因子。这是初等的 Gauss 引理：若两个多项式的系数分别互素，则其乘积的系数也互素；对 $\mathbb C[X]$ 中任一不可约因子作模约化即可看出。
+
+考虑 $K$ 上的线性映射
+\begin{equation}\label{eq:elementary-sylvester-map}
+ (A,B)\longmapsto AF+BG,
+ \qquad \deg_Y A<n,\quad\deg_Y B<m,
+\end{equation}
+其目标空间由关于 $Y$ 的次数小于 $m+n$ 的多项式组成。该映射是单射：由 $AF=-BG$ 和互素性知 $F$ 整除 $B$，这迫使 $B=0$，进而 $A=0$。取单项式基，其矩阵即 Sylvester 矩阵，行列式 $R(X)$ 为非零多项式。若 $(x,y)$ 是公共零点，则将该映射在 $X=x$ 处特殊化以后，像空间中的每个多项式在 $Y=y$ 处都为零。故像为真子空间，从而 $R(x)=0$。这样的 $x$ 只有有限多个，而且由于 $F(x,Y)$ 是次数为 $m$ 的首一多项式，每个纤维也只有有限多个点。因此公共零点集有限。
+
+再次选取线性坐标，使这有限多个点的 $X$ 坐标两两不同，并使两个多项式关于 $Y$ 的首项系数仍为非零常数。第一个条件排除连接任意两个不同公共零点的有限多个方向；第二个条件排除两个最高次齐次部分中至少一个为零的那些方向。一定存在同时满足两个条件的方向。用这组坐标重复 $R$ 的构造。
+
+我们断言 $\deg R\le mn$。写作
+\[
+ F=\sum_{k=0}^{m}f_k(X)Y^k,\qquad
+ G=\sum_{k=0}^{n}g_k(X)Y^k,
+ \qquad \deg f_k\le m-k,\quad\deg g_k\le n-k.
+\]
+把 Sylvester 矩阵的各行视为 $Y^iF$（$0\le i<n$）和 $Y^jG$（$0\le j<m$）的系数向量，以 $Y^k$（$0\le k<m+n$）标记各列。$Y^iF$ 行与 $Y^k$ 列交点处的元素次数至多为 $m+i-k$，而来自 $Y^jG$ 行的相应元素次数至多为 $n+j-k$。行列式的每个非零项恰好从每行、每列各取一个元素，故其次数至多为
+\[
+ \sum_{i=0}^{n-1}(m+i)+\sum_{j=0}^{m-1}(n+j)
+       -\sum_{k=0}^{m+n-1}k=mn.
+\]
+每个公共零点给出非零多项式 $R$ 的一个根，且这些根互不相同。这就证明了所述上界。
+\end{proof}
+
+为说明清楚，现在直接检验引理~\ref{lem:nonlinear-points} 中的互素条件。次数为 $d\ge2$ 的不可约因子 $Q$ 若不是某个实系数多项式的常数倍，就与对其系数逐个取共轭得到的多项式互素。$Q$ 的两个偏导数均非零，因为 $\mathbb C$ 上的不可约多项式若与某个变量无关，必为一次多项式。由于两个偏导数的次数较低，它们都与 $Q$ 互素。故对每个偏导数，交点至多有 $d(d-1)$ 个；若某个偏导数为非零常数，则它与 $Q$ 没有公共零点。对于式~\eqref{eq:inverse-inflection} 中的拐点多项式，若它非零且不能被 $Q$ 整除，则也可应用同一引理，因为它的次数至多为 $3d-4$；非零常数拐点多项式没有零点。若它可被 $Q$ 整除，则每条非特殊的光滑实图像弧的二阶导数均为零，该弧从而位于一条直线上。把 $Q$ 限制在该直线上，便得到一个在区间上为零的一元多项式，故它恒为零；这条直线的方程将成为 $Q$ 的因子。由此排除了这样的弧，这正是该证明中所用的另一种情形。
+
+\subsection{等差数列中素数个数的数量级上界}
+
+Brun--Titchmarsh 不等式给出的常数优于此处所需的常数，见 \cite[定理~1.4.4]{GranvilleSoundararajan2014}。我们用筛法基本引理（采用 \cite[引理~2.8]{Sofos2023} 中的形式）及 Mertens 公式来推出引理~\ref{lem:prime-inputs}(iii) 的数量级上界。在等差数列的坐标中进行计算可使余项与模数无关。
+
+\begin{lemma}\label{lem:elementary-brun-titchmarsh}
+存在绝对常数 $C,J_0>0$，使得对每个整数 $q\ge1$、每个满足 $(a,q)=1$ 的整数 $a$，以及满足 $J=H/q\ge J_0$ 的任意实数 $x$ 和 $H>0$，都有
+\[
+ \#\{x<p\le x+H:p\equiv a\pmod q\}
+   \le C\frac{H}{\varphi(q)\log(H/q)}.
+\]
+\end{lemma}
+
+\begin{proof}
+将等差数列写成 $a+qj$，其中 $j$ 属于实区间
+\[
+ (x-a)/q<j\le(x+H-a)/q
+\]
+该区间长度为 $J$。固定一个充分大的绝对常数 $s\ge s_0$，使 $\theta=1/(2s)<1/2$；令 $v=J^\theta$ 及 $D=J^{1/2}=v^s$。对每个不整除 $q$ 的素数 $p\le v$，$a+qj$ 被 $p$ 整除这一条件给出 $j$ 模 $p$ 的唯一一个禁用剩余类。因此，如果 $l$ 是这些素数组成的无平方因子乘积，则由中国剩余定理，同时落在各对应禁用剩余类中的个数为
+\[
+ J/l+O(1),
+\]
+其中的误差有与 $x,a,q,l$ 无关的绝对上界。在该素数集合上取 $X=J$ 和 $g(p)=1/p$，应用引理~\ref{lem:fundamental}。若 $N$ 为筛余坐标的个数，则得到
+\begin{equation}\label{eq:elementary-bt-sieve}
+ N\ll J\prod_{\substack{p\le v\\p\nmid q}}(1-1/p)
+       +D(1+\log D)^{C_2}
+\end{equation}
+其中 $C_2$ 为绝对常数。为明确验证余项估计，令 $C_1$ 为式~\eqref{eq:fundamental-input} 中约数权的指数，并取整数 $k\ge2^{C_1}$。对于无平方因子的 $l$，有 $\tau(l)^{C_1}\le\tau_k(l)$，其中 $\tau_k(l)$ 计数将 $l$ 分解为 $k$ 个正整数之积的有序分解数。按前 $k-1$ 个因子求和即得
+\[
+ \sum_{l\le D}\tau_k(l)
+ \le D\left(\sum_{d\le D}\frac1d\right)^{k-1}
+ \le D(1+\log D)^{k-1}.
+\]
+特别地，式~\eqref{eq:elementary-bt-sieve} 中的余项与 $q$ 无关。
+
+对充分大的 $J$，Mertens 公式给出
+\[
+ \prod_{\substack{p\le v\\p\nmid q}}(1-1/p)
+ =\prod_{p\le v}(1-1/p)
+       \prod_{\substack{p\mid q\\p\le v}}(1-1/p)^{-1}
+ \ll\frac1{\log v}\frac q{\varphi(q)}
+ \ll\frac1{\log J}\frac q{\varphi(q)}.
+\]
+数列中每个超过 $v$ 的素数都包含在筛余项中。不超过 $v$ 的素数至多再贡献 $v$ 个点，这与 $q$ 无关。故所求的素数个数至多为
+\[
+ N+v\ll \frac{Jq}{\varphi(q)\log J}
+          +J^{1/2}(1+\log J)^{C_2}+J^\theta.
+\]
+当 $J$ 充分大时，末两项都是 $O(J/\log J)$，此估计对 $q$ 一致。由于 $q/\varphi(q)\ge1$，可将它们吸收到首项中。代入 $J=H/q$ 即证。
+\end{proof}

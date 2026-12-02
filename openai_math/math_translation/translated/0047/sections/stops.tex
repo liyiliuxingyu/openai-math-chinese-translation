@@ -1,0 +1,412 @@
+\section{有效大小较小的端点的停止规则}
+\label{sec:stops}
+
+逆向估计和方差估计处理后，剩下的是间隙处在紧区间中的一类端点，其大素因子全部与同一个有效大小较小的有理数对齐。现在对这类分支提前停止展开。在这些停止节点处，我们对一个大素数取平均，然后比较精确的筛余计数与相应参考子树的值。本节中所有非空节点的素数截断均不含上端点。若末素数为 $P$，局部筛余计数要求避开所有素数 $t<P$ 处的禁用剩余类。
+
+固定 \cref{cor:hard-endpoints} 给出的指数 $C_s$，也将正则盒子的参数（包括 $C_{\rm len}$）视为固定。只有在本节其余固定参数全部选定之后，才将分箱宽度 $\xi$ 取得充分小。与前文一样，以 $h\asymp\xi/\log w$ 表示分箱在指数坐标中的宽度，并令
+\[
+ \Delta=2C_{\rm len}\xi.
+\]
+取分箱在指数坐标中的右端点作为代表。由 \cref{prop:regular-boxes}，当 $z$ 充分大时，在长度至多为 $C_{\rm len}\log B$ 的盒子中，每个前缀的间隙变化量至多为 $\Delta$。
+
+\subsection{分箱的归属、标记与停止规则}
+
+\begin{definition}\label{def:stops-owner}
+对于 $D>0$ 的既约有理数 $A/D$，若满足下式，则称其\emph{符合准入条件}。
+\begin{equation}\label{eq:stops-eligible}
+ D\le w^{C_s},\qquad |A|\le Yw^{C_s+2}.
+\end{equation}
+固定常数 $\eta>0$，稍后将给它指定一个绝对上界。若有一个符合准入条件的有理数与某个搜索分箱中至少占 $1-\eta$ 的素数对齐（按素数个数计算），则称该分箱有\emph{归属有理数}，即上述有理数。沿素数递减的路径，若遇到与所在分箱的归属有理数对齐的搜索分箱因子，则称所遇到的第一个这样的因子为路径的\emph{标记素数}。称其分箱的归属有理数为路径的\emph{标记有理数}，在余下的整条路径上沿用该标记。
+\end{definition}
+
+只要 $\eta<1/2$，对一切充分大的 $z$，归属有理数就是唯一的。事实上，若 $A_1/D_1\ne A_2/D_2$ 都符合准入条件，则与两者同时对齐的每个素数都整除非零整数 $A_1D_2-A_2D_1$，其绝对值至多为
+\[
+ 2Yw^{2C_s+2}=z^{2+o(1)}.
+\]
+因而，在素数坐标下端点为 $R$ 的分箱中，同时与两者对齐的素数个数至多为
+\begin{equation}\label{eq:stops-overlap}
+ O\left(\frac{L}{\log R}+1\right).
+\end{equation}
+对搜索分箱，有 $\log R\ge w^{1/4}\log w$，其中素数的个数为 $\asymp\xi R/\log R$。式 \eqref{eq:stops-overlap} 的上界在这一个数中所占的比例一致地趋于零。两个相对大小均至少为 $1-\eta$ 的子集，其交集的相对大小至少为 $1-2\eta$，由此得到唯一性。此外，最终每个搜索分箱中的每个素数都大于所有符合准入条件的分母。
+
+选取满足 $b_1>b_0$ 的固定常数 $b_0,b_1$，使 $b_0$ 相对于 $C_s+1$ 充分大。对这些常数的进一步要求将在下文给出。对分箱代表依次为 $x_1^{\rm rep},\ldots,x_j^{\rm rep}$ 的前缀，记
+\[
+ r_j^{\rm rep}=r_0-\sum_{i=1}^j x_i^{\rm rep}.
+\]
+
+\begin{definition}\label{def:stops-rule}
+对于已纳入的非空偶数长度节点，如果它是所在分支上最先同时满足以下条件的节点，则称它为\emph{停止节点}。
+\begin{enumerate}[label=(\roman*)]
+\item 节点长度至多为 $C_{\rm len}\log B$。此时已经取得标记，其标记分箱在该前缀中只出现一次，而且前缀中的每个素数都与其标记有理数对齐。\item 对每个终止于位置 $j$ 的非空偶数长度前缀，均有
+\begin{equation}\label{eq:stops-safety}
+ r_j^{\rm rep}\ge \mathcal H(x_j^{\rm rep})+3\Delta.
+\end{equation}
+\item 在当前节点处，末项的代表指数以及用代表值算得的比值满足
+\begin{equation}\label{eq:stops-window}
+ b_0\le x_j^{\rm rep}\le b_1,
+ \qquad
+ 2.06\le r_j^{\rm rep}/x_j^{\rm rep}\le2.16.
+\end{equation}
+\end{enumerate}
+空元组对应的根节点无须满足 \eqref{eq:stops-safety}。
+\end{definition}
+
+所选下界节点彼此不成前缀。这一规则适用于整棵纳入的树。逆向估计和方差估计的例外用来划分端点的类型，并不限制此规则的适用范围。对代表值施加的安全条件保证，在各自分箱内变换素数并保持重数和互异性时，每个偶数长度前缀仍由 \eqref{eq:admission} 获准纳入。由取右端点为代表的约定即可直接看出这一点，因为实际间隙至少为代表间隙，实际末项指数至多为其代表值。也可用变化量上界和 $\mathcal H$ 的 $2$-Lipschitz 性质得到同一结论，且还有余量。下界节点的奇数长度子节点无须检验纳入条件。
+
+对充分小且固定的 $\xi$，每个停止节点的实际末项指数 $b$ 及实际比值都满足
+\begin{equation}\label{eq:stops-actual-window}
+ b_0-o(1)\le b\le b_1,
+ \qquad 2.04\le r_d/b\le2.18.
+\end{equation}
+这里以及本节下文，用来保证估计成立的起始阈值可以依赖于所有固定常数，包括 $\xi$。标记素数位于搜索分箱中，其指数趋于无穷。因此，当 $z$ 充分大时，在每个停止节点处，标记素数都与末素数 $P=w^b$ 不同。
+
+\subsection{在大素数分箱上取平均}
+
+在停止节点处，我们固定标记素数以外的所有素因子。下面的算术估计先让标记素数遍历其整个分箱，即使实际的指定类没有对齐，也暂且要求命中与给定有理数对齐的剩余类。随后利用平均值的下界和每项的绝对上界，即可去掉不对齐的那个小子集。
+
+对素数 $P$，记
+\[
+ V_{\rm all}(P)=\prod_{t<P}\left(1-\frac1t\right),
+\]
+其中 $t$ 遍历素数。
+
+\begin{lemma}[对齐等差数列族的平均]
+\label{lem:stops-aligned-average}
+固定 $C_s$。依 $C_s$ 将 $b_0$ 取得充分大，并固定 $b_1>b_0$。对每个充分小且固定的 $\xi>0$，当 $z$ 充分大时，以下结论成立。设 $A/D$ 满足准入条件 \eqref{eq:stops-eligible}。设 $P=w^b$ 是素数，且 $b\in[b_0-1,b_1]$。设 $q'$ 是由不超过 $z$ 的素数组成的无平方因子乘积，其最小素因子为 $P$，所有素因子都与 $A/D$ 对齐。设 $\mathcal P$ 是一个搜索分箱，其中没有素数整除 $q'$。假设对所有 $p\in\mathcal P$ 都有
+\begin{equation}\label{eq:stops-length-exponents}
+ J_p=\frac{Y}{pq'},\qquad 2.03\le\log_PJ_p\le2.19.
+\end{equation}
+令 $T_p$ 表示满足 $Dn\equiv A\pmod{pq'}$ 且在每个素数 $t<P$ 处都避开指定类的整数 $1\le n\le Y$ 的个数。则有
+\begin{equation}\label{eq:stops-all-primes-lower}
+ \sum_{p\in\mathcal P}T_p
+ \ge .39V_{\rm all}(P)\sum_{p\in\mathcal P}J_p.
+\end{equation}
+此外，存在一个绝对常数 $C_U$，与 $C_s,b_0,b_1$ 及充分小且固定的 $\xi$ 无关，使得
+\begin{equation}\label{eq:stops-individual-upper}
+ T_p\le C_UJ_pV_{\rm all}(P)\qquad(p\in\mathcal P).
+\end{equation}
+这两个估计对符合准入条件的有理数、所选分箱、乘积 $q'$ 及指定剩余类均一致成立。
+\end{lemma}
+
+为证下界，将同余条件写成 $Dn-A=pq'm$，并计数形如 $m=\pm d_0\ell'$ 的整数，其中 $d_0\le P^{.95}$，且 $\ell'>P$ 是素数。从小于 $P$、与所给有理数不对齐且不整除 $D$ 的素数中选取 $d_0$ 的素因子。对这样的素数 $t$，若 $t$ 整除 $d_0$，则避开指定类的条件自动成立。否则，对变化的素数，$t-1$ 个可逆剩余类中恰有一个被禁用。在证明上述算术引理之前，先单独给出由此产生的估计。对小于 $P$ 的素数的任意子集 $E$，令
+\begin{equation}\label{eq:stops-euler-weight}
+ W_E(d_0)=\prod_{\substack{t\in E\\t\nmid d_0}}
+                    \left(1-\frac1{t-1}\right).
+\end{equation}
+下一个引理对 $E$ 一致成立，包括 $2\in E$ 的情形。
+
+\begin{lemma}\label{lem:stops-euler-probability}
+对小于 $P$ 的素数的所有子集 $E$，一致地有
+\begin{equation}\label{eq:stops-euler-lower}
+ \sum_{\substack{d_0\le P^{.95}\\t\mid d_0\Rightarrow t\in E}}
+       \frac{W_E(d_0)}{d_0}
+ \ge e^{-\gamma}(.94-o(1)).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对 $t\in E$，设 $V_t$ 是相互独立的非负整值随机变量，其概率分布为
+\[
+ \Pbb(V_t=0)=\frac{t-2}{t-1},\qquad
+ \Pbb(V_t=j)=t^{-j}\quad(j\ge1).
+\]
+这些概率质量之和为一，而且 $\prod_{t\in E}t^{V_t}=d_0$ 的概率恰为 $W_E(d_0)/d_0$。这一解释也包括 $t=2$ 的情形。此时取值零的概率质量为零，而 $\sum_{j\ge1}2^{-j}=1$。特别地，\eqref{eq:stops-euler-weight} 中出现零因子不会使这种概率解释失效。
+
+再设 $U_t$ 服从通常的几何分布，对 $j\ge0$ 有 $\Pbb(U_t=j)=(1-1/t)t^{-j}$。当 $j\ge1$ 时，
+\[
+ \Pbb(V_t\ge j)=\frac{t^{1-j}}{t-1}
+ \ge t^{-j}=\Pbb(U_t\ge j).
+\]
+对 $U_t,V_t$ 作单调耦合，并使各个 $t$ 所对应的耦合彼此独立。二者之差的期望为
+\[
+ \E(V_t-U_t)
+ =\frac{t}{(t-1)^2}-\frac1{t-1}
+ =\frac1{(t-1)^2}.
+\]
+由于 $\sum_t\log t/(t-1)^2<\infty$，乘积取对数后的增量 $Z_E=\sum_{t\in E}(V_t-U_t)\log t$ 的期望有一致上界。将这族相互独立的通常几何随机变量扩充到所有素数 $t<P$。于是
+\[
+ \prod_{t\in E}t^{U_t}\le\prod_{t<P}t^{U_t}.
+\]
+右端乘积在每一个仅由小于 $P$ 的素数组成的整数 $n$ 处的概率质量为 $V_{\rm all}(P)/n$。每个 $n\le P^{.94}$ 均有此性质，因此
+\[
+ \Pbb\left(\prod_{t<P}t^{U_t}\le P^{.94}\right)
+ =V_{\rm all}(P)\sum_{n\le P^{.94}}\frac1n
+ =e^{-\gamma}(.94+o(1)).
+\]
+由 Markov 不等式，$\Pbb(Z_E>.01\log P)=O(1/\log P)$ 对 $E$ 一致成立。除去这个例外，前一事件蕴含 $\prod_{t\in E}t^{V_t}\le P^{.95}$。减去例外事件的概率便得到 \eqref{eq:stops-euler-lower}，这一步无须最后两个事件相互独立。
+\end{proof}
+
+\begin{proof}[证明\cref{lem:stops-aligned-average}]
+搜索分箱中的每个素数最终都同时大于 $D$ 和 $P$。由于 $q'$ 的素因子均对齐，故 $(D,q')=1$，进而对每个 $p\in\mathcal P$ 都有 $(D,pq')=1$。因此，假设的命中条件连同 $n$ 为整数的要求等价于
+\begin{equation}\label{eq:stops-m-coordinate}
+ Dn-A=pq'm,
+ \qquad
+ 1\le\frac{A+pq'm}{D}\le Y,
+ \qquad pq'm\equiv-A\pmod D.
+\end{equation}
+只计其中 $m$ 含有一个大于 $P$ 的素因子的那部分整数。余下须避开各指定类的条件随后通过对 $p$ 取平均来施加。
+
+\paragraph{辅助整数的公共区间。} 将 $\mathcal P$ 在素数坐标中分成 $\lceil w^{2C_s+10}\rceil$ 个等长的子分箱。对其中一个子分箱，设 $R'$ 为其左端点，$V$ 为其长度，并令
+\[
+ J^\circ=\frac{Y}{R'q'},\qquad s^\circ=\log_P J^\circ.
+\]
+对这些子分箱一致地有
+\begin{equation}\label{eq:stops-subbin-size}
+ \frac{V}{R'}\asymp\xi w^{-2C_s-10},
+ \qquad J_p=J^\circ(1+o(1)).
+\end{equation}
+让 $p$ 取遍子分箱中的实数值，令 $I$ 为 \eqref{eq:stops-m-coordinate} 的中间条件给出的相应实 $m$ 区间的交集。对每一个这样的区间，两端点分别为
+\[
+ \frac{D-A}{pq'},\qquad \frac{DY-A}{pq'}.
+\]
+相对于 $DJ^\circ$，任一端点的变化量至多为
+\[
+ O\left(\xi w^{-2C_s-10}
+       \left(1+\frac{|A|}{DY}\right)\right)=o(1),
+\]
+这里使用了 \eqref{eq:stops-eligible}。因此，
+\begin{equation}\label{eq:stops-common-interval}
+ |I|=(1-o(1))DJ^\circ.
+\end{equation}
+该区间的高度满足
+\[
+ \sup_{m\in I}|m|
+ \le (D+|A|/Y)J^\circ(1+o(1))
+ \le P^{s^\circ+.02},
+\]
+只需依 $C_s$ 将 $b_0$ 取得充分大。事实上，多出的因子至多为某个常数乘以 $w^{C_s+2}$，这样选取之后即可将它吸收到 $P^{.02}$ 中。上述结论对对齐的等差数列族、与之相应且符合准入条件的有理数以及所取子分箱均一致成立。
+
+将素数 $t<P$ 按与 $A/D$ 对齐与否区分。以 $E$ 表示没有对齐且不整除 $D$ 的素数 $t<P$ 的集合。我们仅计下列形式的整数
+\begin{equation}\label{eq:stops-factorization}
+ m=\pm d_0\ell',\qquad
+ d_0\le P^{.95},\qquad
+ t\mid d_0\Longrightarrow t\in E,\qquad
+ \ell'>P\ \text{为素数},
+\end{equation}
+其中 $m\in I$。这样的表示是唯一的，因为因子 $d_0$ 小于 $P$，而另一个指定的素因子大于 $P$。此外有 $(m,D)=1$，因为 $d_0$ 的素因子均不整除 $D$，且 $D<P<\ell'$。若 $t<P$ 与 $A/D$ 对齐，则 $t$ 既不整除 $d_0$ 也不整除 $\ell'$，故 $t\nmid m$，这恰好是在该对齐素数处避开指定类的条件。
+
+对每个允许的 $d_0$，将正负两种符号都计入后，区间 $I$ 中形如 \eqref{eq:stops-factorization} 的整数个数至少为
+\begin{equation}\label{eq:stops-prime-factor-count}
+ (1-o(1))\frac{|I|}{d_0(s^\circ+.02)\log P}.
+\end{equation}
+这里的误差对 $d_0$、$E$ 以及其余所有数据一致趋于零。为证明这一点，先将 $I$ 按正负号分段，再对两段分别取绝对值。删去 $|m|<P^{-.02}|I|$ 的部分，且若余下的某个符号段短于 $P^{-.02}|I|$，也将它舍去。删去部分的总长度为 $O(P^{-.02}|I|)$。除以 $d_0$ 后，每个保留区间的左端点至少为
+\[
+ \frac{P^{-.02}|I|}{d_0}
+ \ge(1-o(1))D P^{s^\circ-.97}>P^{1.04},
+\]
+这里用到了 \eqref{eq:stops-length-exponents} 和 \eqref{eq:stops-common-interval}。区间长度与其右端点之比至少为 $(1-o(1))DP^{-.04}$，从而至少为 $P^{-.05}$。若其右端点为 $v$，则由 $v>P^{1.04}$ 可得
+\[
+ vP^{-.05}\ge v^{9/10}.
+\]
+故可应用 \cref{lem:prime-inputs} 中一致的短区间素数定理。每个右端点的对数至多为 $(s^\circ+.02)\log P$。将保留的各符号段所得下界相加，即得 \eqref{eq:stops-prime-factor-count}。特别地，由此选出的素因子自动大于 $P$。
+
+\paragraph{对变化的素数施筛。}
+
+固定刚才计入的一个整数 $m$。由 $(A,D)=(q'm,D)=1$，式 \eqref{eq:stops-m-coordinate} 的最后一个同余条件为 $p$ 指定了模 $D$ 的一个可逆剩余类。对每个素数 $t\mid D$，若将 $p$ 增大 $D$，则整数 $n$ 增加 $q'm$，后者是模 $t$ 的单位。因此，为避开 $a_t$，须从这个基类模 $Dt$ 的 $t$ 个提升类中恰好删去一个。综合各素数的限制，模
+\[
+ Q=D\rad(D)
+\]
+的剩余类形成一个含有 $\varphi(\rad(D))$ 个可逆剩余类的集合 $\mathcal A$。由于 $\varphi(Q)=\varphi(D)\rad(D)$，这些类占模 $Q$ 的所有可逆剩余类的比例恰为
+\begin{equation}\label{eq:stops-lift-fraction}
+ \frac{|\mathcal A|}{\varphi(Q)}=\frac1D.
+\end{equation}
+当 $D=1$ 时，只剩下不加限制的唯一剩余类，上式仍然成立。
+
+对 $t\in E$，避开原有剩余类的条件等价于
+\[
+ pq'm\not\equiv Da_t-A\pmod t,
+\]
+其右端非零。若 $t\mid d_0$，此式自动成立。若 $t\nmid d_0$，则由 $\ell'>P$ 可知 $m$ 是模 $t$ 的单位，而 $p$ 在模 $t$ 的非零剩余类中恰有一类被禁用。于是，其余各素数处的筛余因子之积就是 \eqref{eq:stops-euler-weight} 中的 $W_E(d_0)$。令 $N_{\mathcal I}$ 为当前子分箱 $\mathcal I$ 中的素数个数。我们断言，对任意固定的 $\gamma_1>0$ 及所有充分大的 $z$，
+\begin{equation}\label{eq:stops-tag-prime-count}
+ \#\{p\in\mathcal I:\ p\ \text{ 使 }m\text{ 对应一个局部筛余点}\}
+ \ge(1-\gamma_1)\frac{N_{\mathcal I}}D W_E(d_0),
+\end{equation}
+且这个界对所有数据一致成立。若乘积为零，断言显然成立。其余情形下，受到限制的素数均至少为 $3$，其筛密度 $g(t)=1/(t-1)$ 满足 \cref{lem:fundamental} 的假设。
+
+现给出所需的等差数列估计与余项界。依 $\gamma_1$ 选取充分大的固定常数 $A_2$，使基本引理的相对误差充分小，取筛层 $S=P^{A_2}$。选取由受限素数组成的无平方因子交集模数 $l\le S$，并选定 $\mathcal A$ 中的一个剩余类。由于 $(l,Q)=1$，各禁用条件合起来指定模 $Ql$ 的唯一既约剩余类。由 \cref{lem:prime-inputs} 中的 Siegel--Walfisz 定理，其计数为
+\[
+ \frac{\li(R'+V)-\li(R')}{\varphi(Q)\varphi(l)}
+ +O_{M_2}\left(\frac{R'}{(\log R')^{M_2}}\right).
+\]
+指数 $M_2$ 可以是任意充分大的固定常数。为检验所需的模数范围，注意到
+\begin{equation}\label{eq:stops-sw-size-bounds}
+ Q\le w^{2C_s},\qquad |\mathcal A|\le w^{C_s},\qquad
+ S\le w^{b_1A_2},\qquad \log R'\ge w^{1/4}\log w.
+\end{equation}
+因此，模数 $Ql$、筛层以及提升类的个数都以 $\log R'$ 的某个固定幂为上界。对每个基类，主项具有所需的乘性交集密度 $1/\varphi(l)=\prod_{t\mid l}1/(t-1)$。
+
+为完整起见，设 $C$ 为 \cref{lem:fundamental} 的余项中约数权的固定指数。对各提升类求和，并用粗略估计 $\sum_{l\le S}\tau(l)^C\ll S^{C+1}$，则总余项至多为
+\[
+ O_{M_2}\left(
+ |\mathcal A|S^{C+1}\frac{R'}{(\log R')^{M_2}}
+ \right).
+\]
+当乘积非零时，对受限素数的各个子集一致地有
+\[
+ W_E(d_0)\gg\frac1{\log P}.
+\]
+事实上，由 Mertens 定理和下列恒等式中第二个因子给出的收敛正乘积，取遍所有 $3\le t<P$ 的乘积就是这个量级。
+\[
+ 1-\frac1{t-1}
+ =\left(1-\frac1t\right)
+   \left(1-\frac1{(t-1)^2}\right).
+\]
+此外，由同一个素数定理，或由模数取一的 Siegel--Walfisz 定理，一致地有 $N_{\mathcal I}\asymp V/\log R'$。记 $\kappa=2C_s+10$。于是，上述余项与 $(N_{\mathcal I}/D)W_E(d_0)$ 的比值至多为
+\[
+ O_{M_2,\xi}\left(
+ \frac{D|\mathcal A|w^\kappa S^{C+1}\log P}
+      {(\log R')^{M_2-1}}
+ \right)
+ \ll_{M_2,\xi}
+ \frac{w^{4C_s+10+(C+1)b_1A_2}\log P}
+      {(\log R')^{M_2-1}}=o(1)
+\]
+最后的估计只需依各固定常数将 $M_2$ 取得充分大。这也说明可以将短子分箱的两端点估计相减。对数积分主项可以用 $N_{\mathcal I}$ 代替，相对误差为 $o(1)$。最后应用 \eqref{eq:stops-lift-fraction}，并使基本引理的相对误差与 $\gamma_1$ 相比充分小，即得 \eqref{eq:stops-tag-prime-count}。该误差界对 $m$ 一致，$m$ 取较大的值仅会改变所需的既约剩余类。
+
+\paragraph{对下界求和及单项的上界。} 对每个 $d_0$，先用 \eqref{eq:stops-prime-factor-count} 计算整数 $m$ 的数目，再对每个这样的 $m$，用 \eqref{eq:stops-tag-prime-count} 计算其允许的可变素数的个数。由 \eqref{eq:stops-m-coordinate}，每一对 $(p,m)$ 都确定唯一的整数 $n$。因 \eqref{eq:stops-factorization} 中的分解唯一，对固定的 $p$ 不会重复计数。因此，由 \cref{lem:stops-euler-probability} 和 \eqref{eq:stops-common-interval}，在一个子分箱内有
+\[
+ \sum_{p\in\mathcal I}T_p
+ \ge (1-\gamma_1-o(1))
+       \frac{N_{\mathcal I}J^\circ}{(s^\circ+.02)\log P}
+       e^{-\gamma}(.94-o(1)).
+\]
+由 Mertens 定理，$V_{\rm all}(P)\sim e^{-\gamma}/\log P$。最终有 $s^\circ+.02\le2.22$，而且
+\[
+ \frac{.94}{2.22}>.423.
+\]
+将 $\gamma_1$ 取为充分小的绝对常数。例如取 $\gamma_1=.05$ 时，极限系数仍大于 $.402$。由于同一子分箱中一致地有 $J_p=J^\circ(1+o(1))$，对所有子分箱求和即得 \eqref{eq:stops-all-primes-lower}。这里使用的所有相对误差都是一致的，故子分箱数目的增长以及数对 $(d_0,m)$ 的个数都不会使误差额外累积。
+
+关于上界，各命中条件给出一条普通等差数列，其公差为 $pq'$，坐标长度为 $J_p+O(1)$。小于 $P$ 的每个筛素数都与此公差互素。应用 \cref{lem:fundamental} 的上界形式，筛素数取至 $P^\theta$，其中 $\theta>0$ 为固定且充分小的绝对常数，筛层例如可取 $P^{1/2}$。这时相对筛参数是充分大的绝对常数。交集计数中各个 $O(1)$ 余项之和为 $P^{1/2+o(1)}$，而 $J_p\ge P^2$。由 Mertens 定理，
+\[
+ \prod_{t<P^\theta}(1-1/t)\ll_\theta V_{\rm all}(P).
+\]
+于是得到 \eqref{eq:stops-individual-upper}，其中 $C_U$ 是绝对常数，与 $C_s,b_0,b_1$ 及充分小的 $\xi$ 无关。
+
+\end{proof}
+
+\subsection{在实际停止节点处的比较}
+
+上一引理在分箱的全部素数上取平均。为将其用于实际停止节点，须证明固定其余素因子后，整个与归属有理数对齐的素数子集仍可使用。这正是停止规则中对代表值作检验的作用。
+
+\begin{proposition}[停止节点处的比较]
+\label{prop:stopped-comparison}
+存在绝对常数 $\eta_0>0$ 具有以下性质。固定 $C_s$ 和正则盒子的参数。先取 $0<\eta\le\eta_0$，再依 $C_s$ 将 $b_0$ 取得充分大，并任意固定 $b_1>b_0$。对一切充分小且固定的 $\xi>0$，以及一切充分大的 $z$，\cref{def:stops-rule} 的停止节点满足
+\begin{equation}\label{eq:stops-comparison}
+ \sum_{d\ \text{ 为停止节点}} S_d(x(P_d))
+ \ge
+ \sum_{d\ \text{ 为停止节点}}\mu_d P_\ee(r_d,x(P_d)),
+\end{equation}
+其中 $P_d$ 为元组的末素数，不等式两侧的截断均只取严格小于 $P_d$ 的素数。
+\end{proposition}
+
+\begin{proof}
+先明确在哪个素数上取平均。按有序的分箱标签、标记位置以及标记素数 $p$ 以外各位置所选的素数，对各停止节点分组。对一个非空组，设 $A/D$ 为其标记分箱的归属有理数。则 $p$ 遍历该分箱中与 $A/D$ 对齐的整个子集。
+
+为验证这一点，将 $p$ 换成同一分箱中的任意其他对齐素数。此前的选择全部固定，因而不会出现更早的标记。在指定位置，新素数仍与同一归属有理数对齐，故标记位置与标记有理数均相同。由于其他素数固定，且替代素数与之对齐，其后对整个前缀作的每项对齐检验仍给出原来的结果。代表值检验、长度和分箱重数都只依赖于标签。由 \eqref{eq:stops-safety}，原获准纳入的节点仍会纳入。标记分箱只出现一次，故既不会改变素数次序，也不会与其他因子重合。这些论证对每个更早的前缀同样成立，因而不会引入更早的停止节点。这就证明了整个对齐子集均可使用的断言。
+
+在该组内令 $q'=d/p$。末素数 $P$ 是 $q'$ 的一个固定因子。$q'$ 的所有素因子都至少为 $P$，且都与 $A/D$ 对齐。先允许标记分箱中的\emph{所有}素数 $p$，并给 $p$ 指定一个假想的、与 $A/D$ 对齐的命中类。这些假想选择不必是实际停止节点，其局部计数仅作辅助。用 $\mathcal P$ 表示该标记分箱，并采用 \cref{lem:stops-aligned-average} 中的假想计数 $T_p$。在其对齐子集上，有 $T_p=S_{pq'}(x(P))$。
+
+对标记分箱中所有可能的 $p$，令 $b=x(P)$，并使用间隙 $r_{pq'}=\log_w(Y/(pq'))-a_\star+2$。于是
+\[
+ \log_PJ_p=\frac{r_{pq'}}b+\frac{a_\star-2}{b}.
+\]
+分箱标签与针对代表值的安全检验均已固定，因此变化量上界对这些假想选择也适用。由 \eqref{eq:stops-actual-window}，必要时增大 $b_0$，可使所有这些选择满足 \eqref{eq:stops-length-exponents}。标记分箱只出现一次，故该搜索分箱不含 $q'$ 的任何素因子。于是 \cref{lem:stops-aligned-average} 的所有假设均成立。
+
+对充分大的 $z$，实际截断值位于固定区间 $[b_0-1,b_1]$ 中。在此区间应用 \cref{lem:local-reference}，结合乘积恒等式 $V_{\rm all}(P)=V_0V(b)$，得到
+\[
+ \frac{\mu_{pq'}P_\ee(r_{pq'},b)}{J_pV_{\rm all}(P)}
+ \le f(r_{pq'}/b)+O(1/b)+o(1).
+\]
+隐含常数在固定的扩大区间 $[b_0-1,b_1]$ 及 \eqref{eq:stops-actual-window} 中的比值区间上一致。在上述比值区间内，根据 $2$ 附近的公式及 $f$ 的单调性，有
+\[
+ f(r_{pq'}/b)\le f(2.18)
+ <\frac{2(1.95)(.166)}{2.18}<.30.
+\]
+这里，例如由 $\gamma\le\sum_{j=1}^6j^{-1}-\log6<.66$ 可得 $e^\gamma<1.95$，而在 $\log(1+u)\le u-u^2/2+u^3/3$ 中取 $u=.18$ 可得 $\log(1.18)<.166$。因此，先将 $b_0$ 取得充分大，再将 $z$ 取得充分大，便有
+\begin{equation}\label{eq:stops-reference-upper}
+ \mu_{pq'}P_\ee(r_{pq'},b)\le .33 J_pV_{\rm all}(P)
+\end{equation}
+对整组及其各个假想选择一致成立。
+
+对整个标记分箱应用 \eqref{eq:stops-all-primes-lower}。令 $\mathcal G$ 为标记分箱中的对齐子集。其补集所含素数占全箱素数的比例至多为 $\eta$。由于在整个分箱内各个 $J_p$ 的最大值与最小值之比至多为 $1+\xi$，故当 $\xi\le1$ 时，有
+\[
+ \sum_{p\notin\mathcal G}T_p
+ \le 2C_U\eta V_{\rm all}(P)
+                    \sum_{p\ \text{ 在分箱内}}J_p.
+\]
+固定一个足够小的绝对常数 $\eta_0<1/2$，使 $2C_U\eta_0<.05$。若 $0<\eta\le\eta_0$，从 \eqref{eq:stops-all-primes-lower} 中减去上述上界，再用 \eqref{eq:stops-reference-upper}，得到
+\[
+ \begin{split}
+ \sum_{p\in\mathcal G}S_{pq'}(x(P))
+ &=\sum_{p\in\mathcal G}T_p\\
+ &\ge .34V_{\rm all}(P)\sum_{p\ \text{ 在分箱内}}J_p\\
+ &\ge\sum_{p\in\mathcal G}\mu_{pq'}P_\ee(r_{pq'},b).
+ \end{split}
+\]
+最后一步用了 $.34>.33$ 及 $J_p$ 的正性，无须假设筛余点在与归属有理数对齐的子集中具有某种分布。每个停止节点都恰属于所考察的一个组。将各组的不等式相加即证得 \cref{prop:stopped-comparison}。
+
+\end{proof}
+
+\subsection{几乎每个困难端点都位于某个停止节点之下}
+
+下面说明，上述同一组停止节点可以截住间隙处于紧区间的困难端点，余下端点的调和质量在缩放后可以任意小。下文中，一族元组的调和质量指 $\sum_d1/d$。
+
+\begin{proposition}[截停困难端点]
+\label{prop:hard-stopping}
+固定紧间隙区间的上界 $K$、正则盒子的参数、\cref{prop:inverse} 中长度有界的候选清单，以及 \cref{cor:hard-endpoints} 给出的指数 $C_s$。按 \cref{prop:stopped-comparison} 固定 $0<\eta\le\eta_0$。给定任意 $\delta>0$，先依 $C_s$ 和 $K$ 将 $b_0$ 取得充分大，再依所需误差将 $b_1/b_0$ 取得充分大，最后将 $\xi$ 取得充分小。固定这些选择后，在满足 $r_d\le K$、正则且已被纳入的困难端点中，所有前缀均未停止的端点的调和质量至多为
+\begin{equation}\label{eq:stops-hard-mass}
+ (\delta+o(1))B^{-2}.
+\end{equation}
+这里的 $o(1)$ 可以依赖于所有已固定的选择。特别地，$b_1$ 和 $\xi$ 都在令 $z$ 趋于无穷之前固定。
+\end{proposition}
+
+\begin{proof}
+对任一困难端点，由 \cref{cor:hard-endpoints} 可在其某一份候选清单上找到一个有理数，它满足 \eqref{eq:stops-eligible}，且与路径上指数大于 $C_s$ 的每个因子对齐。还须验证这条路径的两个性质：路径的标记必须是该有理数，而且路径在到达端点之前必须曾以偶数长度到访停止窗口。关于标记的断言在完整盒子的乘积测度下证明，关于到访的断言在未加条件的路径过程中证明，最后将两类例外的质量相加。
+
+\paragraph{确定标记。} 下面证明，除去 $o(B^{-2})$ 的质量，路径在其搜索位置上都会取得这个有理数作为标记。
+
+固定一个正则的完整候选盒子，并固定其清单上的一个符合准入条件的有理数 $A/D$。它的每个搜索分箱都只出现一次，且 \cref{prop:regular-boxes} 保证至少有 $c_7\log w$ 个这样的分箱。具体而言，这是因为所有非搜索因子合起来使间隙减少的量至多为
+\[
+ C_{\rm len}\log B\,(w^{1/4}+h)=o(w^{1/2}).
+\]
+搜索因子排在最前面，因此必须使间隙从 $r_0\asymp B\asymp w\log w$ 降到至多 $w^{1/2}$。一次标准转移至多能将间隙缩小一个有界倍数，最初在扩大的起始范围内也是如此。因而搜索因子的个数至少是 $\log w$ 的一个正常数倍。
+
+在与所选有理数对应的困难端点处，这些搜索素数都与之对齐。若没有一个相应分箱关于该有理数近乎全满，则按个数计算，每个分箱中不对齐的素数所占的比例都超过 $\eta$。对 $[R,(1+\xi)R]$ 中的素数，这对应于至少 $\eta/(1+\xi)$ 的调和质量比例。在完整的乘积盒子内，各搜索位置的选择独立，因此所有这些对齐条件同时成立的部分占该盒子调和测度的比例至多为
+\[
+ \left(1-\frac{\eta}{1+\xi}\right)^{c_7\log w}=o(1).
+\]
+这样就控制了整个盒子中有关的困难事件，无须假设以端点的困难性为条件后各选择仍独立。
+
+否则，所经过的搜索分箱中至少有一个关于该有理数近乎全满，故其归属有理数正是这个有理数。困难端点在该分箱中选择的素数与其归属有理数对齐，因而至迟在这个位置已取得标记。若最先取得的标记是另一个有理数，则在较早的标记位置，所选素数既与 $A/D$ 对齐，也与所在分箱中另一个符合准入条件的归属有理数对齐。由 \eqref{eq:stops-overlap}，这种素数占可选素数的比例一致地趋于零，即使对 $C_{\rm len}\log B$ 个位置求和仍可忽略。事实上，在一个搜索分箱中，这个比例至多为下式乘以一个依赖于固定 $\xi$ 的常数：
+\[
+ \frac{L+\log R}{R},
+\]
+而且 $R\ge\exp(w^{1/4}\log w)$。
+
+每个盒子中可选的这类有理数至多有固定的清单长度上界乘以固定的候选数目那么多个。因此，以上各类例外之并占整个候选盒子调和测度的比例为 $o(1)$。由 \cref{prop:regular-boxes}，扩大后各盒子的总质量为 $O_K(B^{-2})$，且此界不依赖于充分小的 $\xi$。对有界个候选求和，例外的总质量为 $o(B^{-2})$。除去这部分后，每个困难端点至迟在其搜索位置结束时已取得正确标记。
+
+\paragraph{在紧区间端点之前找到一次偶数步到访。} 对连续标准路径应用 \cref{lem:marked-visits}。任意给定概率误差 $\varepsilon_1>0$，并固定 $b_0$，将 $b_1/b_0$ 取得充分大，则当初始间隙趋于无穷时，从任何允许的初始比值出发，除去概率至多为 $\varepsilon_1+o(1)$ 的例外，都会出现一次偶数步到达，其比值在 $[2.08,2.14]$ 中且末项指数在 $[2b_0,b_1/2]$ 中。这一估计对起始比值一致。该引理的证明在奇数步再生后进行第一次抽样，当所得比值落在 $[2.09,2.13]$ 内时予以标记，且抽样前的间隙取自 $[10b_0,b_1]$。特别地，这次到达具有以下更强的内部余量：
+\begin{equation}\label{eq:stops-marked-slack}
+ \frac{10b_0}{3.13}\le x\le\frac{b_1}{3.09},
+ \qquad 2.09\le s\le2.13.
+\end{equation}
+$b_1$ 的选择依赖于容许的概率误差与固定的 $b_0$，与 $z$ 和 $\xi$ 无关。
+
+对指数下截断为 $1$ 的标准素数路径应用 \cref{prop:prime-coupling}。实际纳入的路径是这些标准路径的子集，当指数大于 $2$ 时，两者的规则一致。由 \cref{lem:high-states}，终止于固定紧窗口且曾出现高比值的路径历史在缩放后的质量可忽略。在其余路径历史上，耦合使状态与退出事件相匹配，其失败概率趋于零。因此，利用 \eqref{eq:stops-marked-slack} 的内部余量，在匹配的素数路径上可得到所述稍宽的到访窗口。
+
+每当与之匹配的素数路径历史终止于紧窗口时，这次到访都发生在参与比较的路径段内。事实上，到达时的间隙至少为 $b_0$ 的一个固定正倍数。依 $K$ 将 $b_0$ 取得充分大，该间隙便大于匹配的紧区间端点的间隙。间隙沿路径递减，因此原连续路径中的这次带标记到访不可能发生在该端点之后。退出事件相匹配也保证，该到访早于任何因截断而发生的退出。故即使把比较的路径段截到紧区间端点，耦合也不会因此漏掉所需的到访。
+
+现在由 \cref{prop:prime-occupation} 中关于终止于紧区间的路径历史事件的估计，未出现这类到访的紧区间端点的调和质量以如下量为上界：
+\[
+ C_K(\varepsilon_1+o(1))B^{-2}+o(B^{-2}),
+\]
+其中 $C_K$ 依赖于固定的紧窗口和起始界，与稍后选取的分箱宽度无关。依 $\delta/C_K$ 将 $\varepsilon_1$ 取得充分小，并据此选取 $b_1$。
+
+\paragraph{验证停止条件。} 考虑一个具有正确标记且有上述偶数步到访的正则困难端点。到本次到访为止，每个因子的指数至少为到访时的末项指数，而由 $b_0$ 的选择，该指数大于 $C_s$。因此，所有这些因子均与其标记有理数对齐。此时所有搜索位置均已过去，因为这些位置的指数下界至少为 $w^{1/4}$，而到访时的指数以固定的 $b_1$ 为上界。所以到访时标记已取得，其分箱只出现一次。到访前缀长度不超过正则端点的长度上界 $C_{\rm len}\log B$。
+
+由正则性，在此次到访及此前的每个非空偶数长度前缀，实际的纳入检验余量都大于 $10\Delta$。改用代表值时，间隙变化至多为 $\Delta$，而改变末项指数使 $\mathcal H$ 改变的量至多为 $2h$。因此当 $z$ 充分大时，代表值的余量至少为 $10\Delta-\Delta-2h>3\Delta$，从而满足 \eqref{eq:stops-safety}。最后，由到访窗口中比值与指数留出的余量、前缀变化量上界以及充分小且固定的 $\xi$，可推出 \eqref{eq:stops-window}。在这次到访处，所有停止条件均已成立，故该分支至迟在这里就已停止。
+
+将标记不正确的例外质量 $o(B^{-2})$ 与可以任意缩小的未到访质量上界合并，即得 \eqref{eq:stops-hard-mass}。
+\end{proof}
+
+最后说明这两个命题中参数的选择次序。式 \eqref{eq:stops-individual-upper} 中的 $C_U$ 为绝对常数，故可在选定停止窗口的任一端点之前固定归属阈值 $\eta$。选择 $b_0$ 时要同时容纳 $C_s$、局部参考误差、区间高度的余量及紧间隙区间。此后只需增大比值 $b_1/b_0$，即可将标记到访误差缩小到所需程度。随后再选取 $\xi$，以控制代表值的变化量并满足此前固定各量所需的一切条件。无论固定的 $b_1$ 有多大，这些选择都使所用的每个等差数列模数和素数筛层均以 $\log R'$ 的某个固定幂为上界。故可在最后固定 $\xi$ 后再选取相应的渐近阈值。

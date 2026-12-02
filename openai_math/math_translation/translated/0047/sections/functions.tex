@@ -1,0 +1,578 @@
+\section{滞后函数与连续路径过程}
+\label{sec:functions}
+
+我们先分析如下连续模型：按调和测度 \(dx/x\) 选取素数指数。线性筛函数给出这个模型的基准值，它们的导数则用来把路径的调和权重转换为概率权重。接着利用再生性质，在 \(B^{-2}\) 尺度上计算终点位于紧集的路径之和，并控制尾项。将参考树的边界偏差向上传播时，需要的正是这些估计。
+
+\subsection{筛函数的向前积分表示}
+
+我们采用经典线性筛的下筛函数和上筛函数，见 \cite[第~21.2.2 节]{MontgomeryVaughanII}。本节将推导后文所需的向前积分表示与路径表示。
+
+记 \(A=2e^\gamma\)。连续滞后函数 \(f,F\) 由下式定义：
+\[
+ f(s)=0\quad(0\le s\le2),\qquad sF(s)=A\quad(1\le s\le3),
+\]
+以及
+\[
+ (sf(s))'=F(s-1)\quad(s>2),\qquad
+ (sF(s))'=f(s-1)\quad(s>3).
+\]
+这些条件依次在长度为一的区间上确定两个函数。此外，在 \(0.95\le s<1\) 上也取 \(F(s)=A/s\)。仅当下界状态是起始状态以及定义其导数权重时，我们才按下式将 \(f\) 延拓至 \(2\) 以下：
+\begin{equation}\label{eq:functions-starting-extension}
+ f_{\rm ext}(s)=\frac{A\log(s-1)}s\qquad(1.98\le s<2).
+\end{equation}
+这个表达式与通常的 \(f\) 在 \(2\le s\le4\) 上的表达式相同。若一个被略去的下界子节点的比值小于 \(2\)，则其基准值始终为 \(f=0\)，在这类子节点处不使用延拓式 \eqref{eq:functions-starting-extension}。
+
+令 \(f_\ee=f\)、\(f_\oo=F\)。在类型为 \(i\)、间隙为 \(r\)、截断值为 \(b\) 的状态，连续基准值为 \(f_i(r/b)/b\)。固定 \(r\)，由滞后方程得到
+\begin{equation}\label{eq:functions-benchmark-cutoff}
+ \frac{d}{db}\left(\frac{f_i(r/b)}b\right)
+       =-\frac{f_{i'}(r/b-1)}{b^2},
+\end{equation}
+其中 \(i'\) 表示相反类型。在右边，被略去的下界子节点处的取值定义为零，即使其形式上的比值为负也如此。在通常的取值范围内，此恒等式对满足 \(r/b>2\) 的下界状态和满足 \(r/b>1\) 的上界状态成立。在上界状态，若 \(r/b-1\le2\)，右边为零，恰好符合略去下界子节点的要求。因此，对截断值积分即得指数大于 \(2\) 时的标准连续树递推式，截断值 \(2\) 处的边界值留待确定。显式给出的两个起始延拓在各自区间内部满足同一恒等式，在端点处取单侧导数。\(f\) 的延拓只用于作为父节点的下界状态，不用于被略去的子节点。
+
+根节点位于 \(r_0/B=2-a_\star/B+o(B^{-1})\)，通常的下筛函数在此为零。延拓后的基准值为
+\[
+ \frac{f_{\rm ext}(r_0/B)}B
+       =-a_\star e^\gamma B^{-2}+o(B^{-2}),
+\]
+因为 \(f'_{\rm ext}(2)=e^\gamma\)。因此，参考值若要留有正的余量，就必须依靠有限边界的贡献，即将边界偏差经所有更大的指数向上传播后所得的贡献。为求出该贡献，我们将用 \(f,F\) 的正导数权重对调和转移作归一化。首先须证明足以保证这一测度变换成立的正性与衰减性。
+
+设 \(\rho\) 为 Dickman 函数，它由下式确定：
+\[
+ \rho(u)=1\quad(0\le u\le1),\qquad
+ u\rho'(u)=-\rho(u-1)\quad(u>1).
+\]
+对未作延拓的筛函数，记
+\[
+ a(s)=1-f(s)\quad(s\ge0),\qquad
+ c(s)=F(s)-1\quad(s\ge1),\qquad
+ c_0(s)=\frac{A\rho(s-1)}s\quad(s\ge1).
+\]
+
+\begin{lemma}[向前积分]
+\label{lem:future-integrals}
+ 函数 \(a,c\) 为正，且满足下列关系，其中比较常数为绝对常数：
+\begin{align}
+ a(s)+c(s)&=c_0(s),&
+ a(s)&\asymp c_0(s),&
+ c(s)&\asymp c_0(s)\qquad(s\ge1),\label{eq:functions-deficits}\\
+ s a(s)&=\int_{s-1}^{\infty}c(t)\,dt
+       &&(s\ge2),\label{eq:functions-future-a}\\
+ s c(s)&=\int_{s-1}^{\infty}a(t)\,dt
+       &&(s\ge1).\label{eq:functions-future-c}
+\end{align}
+当 \(u\ge2\) 时，有
+\begin{equation}\label{eq:functions-dickman-ratio}
+ \frac1{4u^2}\le\frac{\rho(u)}{\rho(u-1)}\le\frac1u .
+\end{equation}
+此外，对每个固定的 \(\lambda>0\)，都存在 \(U_\lambda\) 使得
+\begin{equation}\label{eq:functions-dickman-logderivative}
+ -\frac{\rho'(u)}{\rho(u)}\ge\lambda\qquad(u\ge U_\lambda).
+\end{equation}
+
+\end{lemma}
+
+\begin{proof}
+ 由滞后方程得积分恒等式
+\begin{equation}\label{eq:functions-dickman-integral}
+ u\rho(u)=\int_{u-1}^{u}\rho(v)\,dv\qquad(u\ge1).
+\end{equation}
+事实上，两边在 \(u=1\) 处相等，并且在滞后方程适用之处导数相等。上述恒等式与滞后方程又给出正性和单调性：若 \(\rho\) 有第一个零点，则它在紧邻该零点之前的区间上积分为正，与恒等式矛盾。由单调性得到式 \eqref{eq:functions-dickman-ratio} 中的上界。在连续两次应用积分恒等式时，每次只取相应单位区间的左半段积分，得到
+\[
+ \rho(u)\ge\frac{\rho(u-\tfrac12)}{2u}
+ \ge\frac{\rho(u-1)}{4u(u-\tfrac12)}
+ \ge\frac{\rho(u-1)}{4u^2}.
+\]
+比值的上界还表明，\(\rho\) 趋于零的速度快于任意指数衰减速度。
+
+对数导数的相反数至少为 \(1\)。若它在某个尾区间上至少为 \(\lambda\)，则在更靠后的尾区间上有
+\[
+ \int_{u-1}^{u}\rho(v)\,dv
+ \le \rho(u-1)\frac{1-e^{-\lambda}}{\lambda}.
+\]
+由式 \eqref{eq:functions-dickman-integral}，下界便可改进为 \(\lambda/(1-e^{-\lambda})\)。迭代这个映射所得序列趋于无穷，因为映射值严格大于自变量，且该连续映射没有有限的正不动点。由此得到式 \eqref{eq:functions-dickman-logderivative}。
+
+由滞后方程和初值直接得到
+\begin{equation}\label{eq:functions-gap-sum}
+ F(s)-f(s)=c_0(s),\qquad
+ F(s)+f(s)=A\omega_{\rm Bu}(s)\qquad(s\ge1).
+\end{equation}
+这里，连续的 Buchstab 函数在 \([1,2]\) 上由 \(s\omega_{\rm Bu}(s)=1\) 确定，在 \(2\) 以上由 \((s\omega_{\rm Bu}(s))'=\omega_{\rm Bu}(s-1)\) 确定，其极限见第~\ref{sec:inputs} 节。第一个等式来自 \(s(F-f)\) 的方程，它正是 \(A\rho(s-1)\) 所满足的带负号滞后方程。第二个等式来自初值为 \(A/s\) 的 Buchstab 方程。下面分别证明两个偏差函数的正性及其向前积分表示；只取式 \eqref{eq:functions-gap-sum} 中的差尚不足以推出这些性质。
+
+为证这些性质，引入一条辅助吸收链。它用于证明两个偏差函数的正性，后面的调和路径链则要用导数权重来定义。对于 \(s\ge2\)，规定辅助链的转移密度为
+\begin{equation}\label{eq:functions-auxiliary-kernel}
+ \frac{c_0(t)}{s c_0(s)}\,\1_{\{t\ge s-1\}}\,dt,
+\end{equation}
+并在到达 \([1,2)\) 时将其吸收。归一化等式为
+\[
+ \int_{s-1}^{\infty}c_0(t)\,dt
+ =A\int_{s-2}^{\infty}\frac{\rho(v)}{v+1}\,dv
+ =A\rho(s-1)=s c_0(s).
+\]
+先前证明的衰减性保证无穷远处的积分运算成立。下一状态超过 \(s-1\) 的部分具有尾概率
+\[
+ \frac{\rho(s-1+h)}{\rho(s-1)}\qquad(h\ge0).
+\]
+当 \(s\) 充分大时，式 \eqref{eq:functions-dickman-logderivative} 将此尾概率控制在 \(e^{-\lambda h}\) 以内，其中 \(\lambda\) 可以任意取大。因此对 \(\lambda>1\)，有
+\[
+ \E(e^{s_{\rm next}}\mid s)
+ \le e^{s-1}\frac{\lambda}{\lambda-1}.
+\]
+取 \(\lambda=2\)，便知在某个固定紧集之外，\(V(s)=e^s\) 的条件期望按因子 \(2/e<1\) 严格收缩。对停止过程应用漂移估计可知，链几乎必然返回该紧集。从紧集内任一状态出发，若每次均抽到 \([s-1,s-1+1/4]\) 内的值，即可在有界步数内到达 \([1,2)\)。这一事件的概率存在与紧集中初始状态无关的正下界，因为所用各区间内的密度在相应紧集上有正下界。每次返回后重试，即可证明链几乎必然被吸收。
+
+每抽取一次就交替更换标签 \(a,c\)。在终止状态 \(t\)，分别赋予两个标签份额 \(1/c_0(t)\) 和 \(1-1/c_0(t)\)。由于在 \([1,2)\) 上 \(c_0(t)=A/t\)，两个终止份额都落在 \((0,1)\) 的一个固定紧子区间中。以起始时的两个标签分别求终止份额的期望，再乘以 \(c_0(s)\)，即定义了正函数 \(a^\circ(s),c^\circ(s)\)，它们满足
+\[
+ a^\circ+c^\circ=c_0,\qquad
+ a^\circ,c^\circ\asymp c_0,
+\]
+而在 \([1,2)\) 上的终止值为 \(a^\circ=1,\ c^\circ=c_0-1\)。按第一步转移分解，得到
+\[
+ s a^\circ(s)=\int_{s-1}^{\infty}c^\circ(t)\,dt,\qquad
+ s c^\circ(s)=\int_{s-1}^{\infty}a^\circ(t)\,dt
+ \qquad(s\ge2).
+\]
+特别地，这两个函数在 \(2\) 处右连续。
+
+令 \(U=(2+c^\circ-a^\circ)/A\)。由上面两式可知，在 \(2\) 以上，\((sU(s))'=U(s-1)\) 的积分形式成立，而在 \([1,2)\) 上有 \(sU(s)=1\)。又有 \(U(s)\to 2/A=e^{-\gamma}\)，因为 \(a^\circ,c^\circ\) 均以 \(c_0\) 为上界。相对于连续的 Buchstab 解，该函数在 \(2\) 处不可能出现跳跃。事实上，若 \(sU(s)\) 在此处有大小为 \(\delta\) 的跳跃，与连续解之差便为 \(\delta H(s)\)，其中在 \([2,3]\) 上 \(H(s)=1/s\)，此后满足 \((sH(s))'=H(s-1)\)。在 \([2,3]\) 上成立的界 \(H\ge1/3\) 可以归纳延续下去：若该界一直成立到整数 \(n\ge3\)，则对 \(n\le s\le n+1\) 有
+\[
+ sH(s)=nH(n)+\int_n^s H(v-1)\,dv\ge n/3+(s-n)/3.
+\]
+由引理~\ref{lem:elementary-buchstab} 独立证明的 Buchstab 函数极限，对 \(\delta\ne0\) 的任一符号，这都与 \(U(s)-\omega_{\rm Bu}(s)\to0\) 矛盾。因此 \(U=\omega_{\rm Bu}\)。结合 \(a^\circ+c^\circ=c_0\) 和式 \eqref{eq:functions-gap-sum}，可知 \(a^\circ=a,\ c^\circ=c\)，从而证明了式 \eqref{eq:functions-deficits}，并证明了 \(s\ge2\) 时的两个向前积分公式。
+
+最后，在 \(2\) 以下有 \(c(s)=A/s-1\) 且 \(a=1\)。\(s=2\) 处的方程给出 \(\int_1^\infty a=A-2\)，故对 \(1\le s\le2\) 有
+\[
+ \int_{s-1}^{\infty}a(t)\,dt=2-s+A-2=A-s=s c(s).
+\]
+式 \eqref{eq:functions-future-c} 在余下的范围内也得证。
+\end{proof}
+
+\subsection{导数权重与测度变换}
+
+偏差函数的正性与所需的衰减性业已证明。现在利用筛函数的导数对标准树的调和转移作归一化。
+
+定义
+\[
+ \phi_\ee(s)=s^2f'(s)\quad(s\ge2),\qquad
+ \phi_\oo(s)=-s^2F'(s)\quad(s\ge0.95).
+\]
+在 \(s=2\) 处取右导数，在 \(1.98\le s<2\) 上取式 \eqref{eq:functions-starting-extension} 的导数。状态权重取为 \(\phi_i(r/b)/r^2\)。在终点处，该权重的倒数正是将概率估计转回调和权重时出现的因子。对于从根出发的路径，只要终点的间隙与比值都落在固定的紧区间中，这就给出 \(B^{-2}\) 的尺度。置
+\[
+ W_0(t)=\frac{t+1}{t^2},\qquad
+ m_\ee(s)=s-1,\qquad m_\oo(s)=\max(2,s-1).
+\]
+
+\begin{lemma}[导数权重]
+\label{lem:derivative-weights}
+ 导数权重在各自指定的范围内为正且单调不增。若 \(i'\) 表示与 \(i\) 相反的类型，则
+\begin{equation}\label{eq:functions-derivative-integrals}
+ \phi_i(s)=\int_{m_i(s)}^{\infty}W_0(t)\phi_{i'}(t)\,dt.
+\end{equation}
+这在上述起始延拓的范围内也成立。在某个尾区间上有
+\begin{equation}\label{eq:functions-phi-dickman}
+ \phi_\ee(s)\asymp\rho(s-2),\qquad
+ \phi_\oo(s)\asymp\rho(s-2).
+\end{equation}
+存在绝对常数 \(C,q\)，使得在对数导数存在之处其绝对值至多为 \(C(1+s)^q\)，比值 \(\phi_{i'}(m_i(s))/\phi_i(s)\) 也至多为此值。特别地，若 \(u,v\le S\) 属于同一个权重的指定定义域且 \(S\ge3\)，则
+\[
+ |\log\phi_i(u)-\log\phi_i(v)|
+ \le C(1+S)^q|u-v|.
+\]
+对每个固定的 \(\lambda>0\)，在充分靠后的尾区间上，两个权重的对数导数的相反数均至少为 \(\lambda\)。
+\end{lemma}
+
+\begin{proof}
+ 在通常的取值范围内，由滞后方程得
+\begin{equation}\label{eq:functions-phi-deficits}
+ \phi_\ee(s)=s\bigl(a(s)+c(s-1)\bigr),\qquad
+ \phi_\oo(s)=s\bigl(c(s)+a(s-1)\bigr).
+\end{equation}
+第二式用到了 \([0,1]\) 上的 \(a=1\)。对于延拓部分，显式公式为
+\[
+ \phi_\ee(s)=A\left(\frac{s}{s-1}-\log(s-1)\right),\qquad
+ \phi_\oo(s)=A\quad(0.95\le s\le3).
+\]
+由这些公式及引理~\ref{lem:future-integrals} 可知权重为正。在可微处求导得
+\begin{align}
+ \phi_\ee'(s)&=-\frac{s}{(s-1)^2}\phi_\oo(s-1)
+       &&(s\ge1.98),\label{eq:functions-phi-e-derivative}\\
+ \phi_\oo'(s)&=-\frac{s}{(s-1)^2}\phi_\ee(s-1)
+       &&(s>3),\label{eq:functions-phi-o-derivative}
+\end{align}
+在 \(3\) 以下，奇型权重为常数。由式 \eqref{eq:functions-phi-deficits} 与式 \eqref{eq:functions-deficits} 得到式 \eqref{eq:functions-phi-dickman}，特别地，两个权重在无穷远处都趋于零。对式 \eqref{eq:functions-phi-e-derivative} 和式 \eqref{eq:functions-phi-o-derivative} 从无穷远向回积分，即得式 \eqref{eq:functions-derivative-integrals}。对于偶型权重的延拓，积分下限低于 \(1\)，奇型权重在那里显式为常数，所得恰为上述延拓式。对于满足 \(s\le3\) 的奇型状态，积分下限为 \(2\)，因而积分为所需的常数。
+
+在尾区间上，由式 \eqref{eq:functions-dickman-ratio} 和式 \eqref{eq:functions-phi-dickman} 得
+\[
+ \frac{\phi_{i'}(s-1)}{\phi_i(s)}=O(s^2).
+\]
+据此，导数公式给出了对数导数绝对值的多项式上界（在尾区间上实际上为 \(O(s)\)）。在余下的紧区间内，由显式给出的正函数及其分段导数得到固定的界。式 \eqref{eq:functions-derivative-integrals} 表明权重局部绝对连续，对其对数导数积分即得所述 Lipschitz 界。最后，同一个比较还表明，对两个权重中的任一个，在尾区间上，其对数导数的相反数至少为下式的一个正常数倍：
+\[
+ \frac{\rho(s-3)}{s\rho(s-2)}
+ =\frac{s-2}{s}\left(-\frac{\rho'(s-2)}{\rho(s-2)}\right)
+\]
+再用式 \eqref{eq:functions-dickman-logderivative} 即可。
+\end{proof}
+
+在上界节点处，以 \(r-x\ge2x\) 替换准入条件 \eqref{eq:admission}，所得路径称为\emph{标准}路径。因此原树中的每条路径均是标准路径，且当 \(x\ge2\) 时两种规则一致。在类型为 \(i\)、间隙为 \(r\)、截断值为 \(b\)、比值为 \(s=r/b\) 的状态，按以下概率密度抽取 \(t\)：
+\begin{equation}\label{eq:tilted-kernel}
+ K_i(s,dt)=
+ \frac{W_0(t)\phi_{i'}(t)}{\phi_i(s)}
+ \1_{\{t\ge m_i(s)\}}\,dt.
+\end{equation}
+引理~\ref{lem:derivative-weights} 保证这确为概率核。下一步的指数、间隙和比值分别为
+\[
+ x=\frac r{t+1},\qquad r'=\frac{rt}{t+1},\qquad s'=t.
+\]
+支集的左端点保证 \(x\le b\)，从上界状态转移到下界状态时还满足 \(s'\ge2\)。令 \(g(t)=\log(1+1/t)\)，则 \(r'=r e^{-g(t)}\)。
+
+调和转移 \(dx/x\) 经变量替换 \(t=r/x-1\) 并反转积分方向后，成为 \(dt/(t+1)\)。以它除以式 \eqref{eq:tilted-kernel} 中的概率核，得到
+\[
+ \frac{t^2}{(t+1)^2}\frac{\phi_i(s)}{\phi_{i'}(t)}
+ =\left(\frac{r'}r\right)^2
+    \frac{\phi_i(s)}{\phi_{i'}(t)}.
+\]
+因此，对路径的每个有限前缀有
+\begin{equation}\label{eq:path-weight}
+ \text{原始调和权重}
+ =
+ \text{概率权重}\,
+ \left(\frac{r_{\rm end}}{r_{\rm in}}\right)^2
+ \frac{\phi_{i_{\rm in}}(s_{\rm in})}
+      {\phi_{i_{\rm end}}(s_{\rm end})}.
+\end{equation}
+对于非空前缀，最后一个指数为 \(x=r_{\rm end}/s_{\rm end}\)。由于各步截断值单调不增，所有指数都满足 \(x>\ell\) 等价于到达状态满足单一条件
+\begin{equation}\label{eq:functions-arrival-cutoff}
+ s_{\rm end}<r_{\rm end}/\ell.
+\end{equation}
+
+本节余下部分均从偶型状态出发，并设
+\begin{equation}\label{eq:functions-start-range}
+ s_{\rm in}\in[1.99,2.3].
+\end{equation}
+记所得无穷序列为 \((i_n,s_n)\)，其中 \(n=0,1,\ldots\)，并令
+\[
+ T_0=0,\qquad T_n=\sum_{j=1}^n g(s_j),\qquad
+ r_n=r_{\rm in}e^{-T_n},\qquad x_n=r_n/s_n\quad(n\ge1).
+\]
+两步之后，偶、奇两种类型的状态空间分别为 \(\{\ee\}\times[2,\infty)\) 和 \(\{\oo\}\times[1,\infty)\)。只有第一个奇型状态才可能小于 \(1\)。
+
+\subsection{再生与不变占用测度}
+
+将满足 \(s\le3\) 的奇型状态称为再生状态，并约定再生发生在从该状态进行下一次抽取的前一刻。由于 \(\phi_\oo(s)=A\) 且 \(m_\oo(s)=2\)，离开该状态的转移分布与 \(s\) 无关。
+
+\begin{lemma}[再生]
+\label{lem:regeneration}
+ 在式 \eqref{eq:functions-start-range} 的范围内，首次再生时间一致地具有有限的指数矩。从一次再生之后起，到下一次再生为止（含该次再生），这样的周期独立同分布。其长度 \(\tau\) 有有限的指数矩。各周期的对数总减量
+\[
+ G=\sum_{j=1}^{\tau}g(s_j)
+\]
+为正，服从非格点分布，且对某个正参数有有限的指数矩。特别地，\(0<\E G<\infty\)。每个完整周期都满足 \(G\ge g(3)=\log(4/3)\)。
+\end{lemma}
+
+\begin{proof}
+ 当当前的 \(s\) 充分大时，下一状态超过 \(s-1\) 的部分具有尾概率
+\[
+ \Pbb(s_{\rm next}\ge s-1+h\mid i,s)
+ =\frac{\phi_i(s+h)}{\phi_i(s)}\qquad(h\ge0).
+\]
+此时无论类型为何，支集的左端点均为 \(s-1\)，上式由式 \eqref{eq:functions-derivative-integrals} 得出。由引理~\ref{lem:derivative-weights}，对任意固定的大 \(\lambda\)，在某个充分大的紧集之外，此尾概率至多为 \(e^{-\lambda h}\)。因此 \(V(i,s)=e^s\) 满足
+\[
+ \E(V(i_{\rm next},s_{\rm next})\mid i,s)
+ \le \kappa V(i,s)+C,\qquad \kappa<1,
+\]
+并且在更大的紧集之外可以省去常数项。在紧集上，权重的超指数衰减保证期望有限且一致有界。
+
+选取紧集 \(C_0\) 和 \(\alpha>1\)，使得 \(C_0\) 之外有 \(\E(V_{\rm next}\mid i,s)\le V(i,s)/\alpha\)。以 \(\sigma\) 表示首次进入 \(C_0\) 的时间，考虑停止后的非负上鞅 \(\alpha^{n\wedge\sigma}V(i_{n\wedge\sigma},s_{n\wedge\sigma})\)。由 Fatou 引理，从 \(C_0\) 外部出发有
+\[
+ \E_{i,s}\alpha^\sigma\le V(i,s)
+\]
+特别地，进入时间几乎必然有限。
+
+从 \(C_0\) 中出发，存在整数 \(m\) 和概率下界 \(p>0\)，使得对所有起始状态一致地，在 \(m\) 步以内到达再生状态的概率至少为 \(p\)。事实上，当 \(s>3\) 时，将下一状态选在紧靠其支集左端点右侧、宽为 \(1/4\) 的区间内，每次便使状态值至少降低 \(3/4\)。若偶型状态满足 \(s\le3\)，同样的选择就会抽到再生的奇型范围内。所有指定区间均落在同一固定紧集内，相应的转移概率有一致的正下界。
+
+作一次这样的 \(m\) 步尝试；若失败，就等到下一次进入 \(C_0\) 时再试。设 \(D\) 为一次失败尝试连同随后返回所耗的时间。由停止过程的估计以及尝试 \(m\) 步之后 \(V\) 矩的一致界可知，存在 \(\alpha_1>1\) 使得
+\[
+ \sup_{(i,s)\in C_0}\E_{i,s}
+       [\alpha_1^D\1_{\{\text{失败}\}}]<\infty.
+\]
+对于 \(0<\theta<1\)，将底数换成 \(\alpha_1^\theta\)，由 Hölder 不等式得到同一表达式的上界
+\[
+ \left(\sup_{C_0}\E[
+       \alpha_1^D\1_{\{\text{失败}\}}]\right)^\theta
+ (1-p)^{1-\theta}.
+\]
+取充分小的 \(\theta>0\)，可令此值小于 \(1\)。对相继失败的尝试求和，便证明了从 \(C_0\) 出发到达再生状态的时间具有有限的指数矩，从式 \eqref{eq:functions-start-range} 所允许的状态出发也如此。从再生状态出发后的返回时间可用同一论证，因为按共同的出发分布抽取的新状态具有有界的 \(V\) 矩。
+
+共同的出发分布保证各完整周期独立同分布。一个周期内的奇型状态均至少为 \(1\)，偶型状态均至少为 \(2\)，故每一步都有 \(g(s_j)\le\log2\)。因此，\(\tau\) 的指数矩保证 \(G\) 对充分小的参数也有有限的指数矩。终止的奇型状态属于 \([1,3]\)，故仅最后一步的减量就至少为 \(g(3)>0\)。
+
+为证非格点性，考虑一次两步返回，其中偶型状态 \(t\) 落在 \((2,3)\) 的某个固定子区间中，下一奇型状态 \(u\) 严格位于 \(t-1\) 与 \(3\) 之间。这样的状态对构成一个二维区域，其上联合密度为正。在该区域内，\(G=g(t)+g(u)\) 连续变化，且关于 \(u\) 的导数非零。因此其分布含有非零的绝对连续分量，不可能支撑于一个等距格点集上。
+\end{proof}
+
+\begin{lemma}[不变密度与周期占用测度]
+\label{lem:invariant}
+ 在通常的偶型和奇型状态空间上，相应的未归一化不变密度为
+\begin{equation}\label{eq:functions-invariant-densities}
+ \pi_\ee(s)=\phi_\ee(s)\quad(s\ge2),\qquad
+ \pi_\oo(s)=(1-s^{-2})\phi_\oo(s)\quad(s\ge1).
+\end{equation}
+二者的总质量均有限。置
+\[
+ \beta=\int_1^3\pi_\oo(s)\,ds=\frac{4A}{3}.
+\]
+对任意非负可测的状态函数 \(Q\)，有
+\begin{equation}\label{eq:functions-cycle-occupation}
+ \E\sum_{j=1}^{\tau}Q(i_j,s_j)
+ =\frac1\beta\sum_i\int Q(i,s)\pi_i(s)\,ds.
+\end{equation}
+特别地，若记
+\[
+ M_g=\sum_i\int\pi_i(s)g(s)\,ds,
+\]
+则 \(\E G=M_g/\beta\)，且
+\begin{equation}\label{eq:mg-bound}
+ 0<M_g\le4e^\gamma.
+\end{equation}
+
+\end{lemma}
+
+\begin{proof}
+ 对于新到达的偶型状态 \(t\ge2\)，在转入积分中约去原状态的导数权重，得到
+\[
+ \int_1^{t+1}(1-s^{-2})\,ds=\frac{t^2}{t+1}.
+\]
+乘以 \(W_0(t)\phi_\ee(t)\) 即得 \(\pi_\ee(t)\)。对于新到达的奇型状态 \(t\ge1\)，相应的积分为 \(\int_2^{t+1}ds=t-1\)，从而得到 \((1-t^{-2})\phi_\oo(t)\)。以上恒等式证明了不变性。总质量有限由式 \eqref{eq:functions-phi-dickman} 得出。在 \([1,3]\) 上 \(\phi_\oo=A\)，故 \(\beta=A[s+s^{-1}]_1^3=4A/3\)。
+
+为完整起见，将未归一化的测度化为平稳概率测度 \(\mu=\pi/M\)，其中 \(M=\sum_i\int\pi_i\)。令链以 \(\mu\) 为初始分布。给定有界可测状态函数 \(Q\)，按严格早于 \(n\) 的最后一个再生时刻分解 \(Q(i_n,s_n)\)。若该时刻为 \(n-k\)，其中 \(1\le k\le n\)，则由共同的出发分布可知，对应项的期望为
+\[
+ \mu(\text{再生状态})\,
+ \E[Q(i_k,s_k)\1_{\{\tau\ge k\}}],
+\]
+其中右侧的期望从一次再生之后算起。余下的事件是 \(0,\ldots,n-1\) 中没有再生时刻；由引理~\ref{lem:regeneration} 并对 \(\mu\) 使用控制收敛定理，其概率趋于零。利用平稳性并令 \(n\to\infty\)，便得
+\[
+ \mu(Q)=\frac{\beta}{M}
+       \E\sum_{j=1}^{\tau}Q(i_j,s_j).
+\]
+这就对非负有界的 \(Q\) 证明了式 \eqref{eq:functions-cycle-occupation}，截断即得一般情形。这一论证无须离散时间链非周期，类型交替不影响结论。
+
+由于 \(g(s)\le1/s\)，由式 \eqref{eq:functions-phi-deficits} 得
+\[
+ M_g\le
+ \int_2^\infty a(s)\,ds+
+ 2\int_1^\infty c(s)\,ds+
+ \int_0^\infty a(s)\,ds.
+\]
+在 \(s=2\) 处应用向前积分公式，得到 \(\int_1^\infty c=2\) 和 \(\int_1^\infty a=A-2\)。由于在 \([0,2]\) 上 \(a=1\)，上述三项贡献依次为 \(A-3,\ 4,\ A-1\)，其和为 \(2A=4e^\gamma\)。由偶型密度为正及 \(g>0\)，可知总量严格为正。在式 \eqref{eq:functions-cycle-occupation} 中取 \(Q(i,s)=g(s)\)，即得 \(\E G\) 的表达式。
+\end{proof}
+
+\subsection{更新极限与一致区带估计}
+
+我们在对数间隙坐标 \(u=\log r\) 中使用检验函数。容许的紧支集检验函数 \(F_i(u,s)\) 在延拓的状态范围内有界且连续，其支集包含在 \((u,s)\) 平面内一个固定的紧矩形中。还允许乘以关于 \(u\) 或 \(s\) 的固定区间的示性函数，以及乘以 \(\1_{\{s<e^u/\ell\}}\)，其中 \(\ell=1\) 或 \(2\)。在状态区间的左端点，可先向延拓范围作单侧连续延拓，再施加示性函数。也允许取上述检验函数的有限线性组合。特别地，若连续有界的检验函数支撑在 \(r\) 的一个正的紧区间内，并附有限制 \(s<r/\ell\)，则也属于上述情形，因为该限制本身已使 \(s\) 有界。
+
+\begin{proposition}[紧支集检验函数的占用极限]
+\label{prop:occupation}
+ 对于容许的紧支集检验函数以及满足式 \eqref{eq:functions-start-range} 的起始状态，有
+\begin{equation}\label{eq:functions-occupation-limit}
+ \lim_{v\to\infty}
+ \E_{s_{\rm in}}\sum_{n\ge0}F_{i_n}(v-T_n,s_n)
+ =
+ \frac1{M_g}\sum_i\int_{\R}\int F_i(u,s)\pi_i(s)\,ds\,du.
+\end{equation}
+收敛关于 \(s_{\rm in}\in[1.99,2.3]\) 一致。右侧状态积分在式 \eqref{eq:functions-invariant-densities} 给出的通常不变测度的取值范围上进行。
+\end{proposition}
+
+\begin{proof}
+ 首先从即将由再生状态进行下一次抽取的时刻出发，且从和式中排除该起始状态。记一个完整周期为 \((i_j,s_j)_{1\le j\le\tau}\)，在周期内置 \(S_j=\sum_{k=1}^j g(s_k)\)。该周期对检验函数的贡献为
+\begin{equation}\label{eq:functions-cycle-test}
+ H_0(v)=\E\sum_{j=1}^{\tau}F_{i_j}(v-S_j,s_j).
+\end{equation}
+若检验函数在对数间隙坐标上的支集包含于 \([a,b]\)，则当 \(v<a\) 时 \(H_0(v)=0\)，因为 \(S_j\ge0\)。又有 \(S_j\le j\log2\)，因此对 \(v>b\)，
+\[
+ |H_0(v)|\le
+ \|F\|_\infty
+ \E\!\left[\tau\,
+ \1_{\{\tau\ge(v-b)/\log2\}}\right].
+\]
+由引理~\ref{lem:regeneration} 中的指数矩可知，当 \(v\to\infty\) 时，右侧有指数衰减的上界。
+
+函数 \(H_0\) 是连续的，对允许含上述示性因子的检验函数也是如此。为验证这一点，给定第 \(j\) 次抽取前的历史以及事件 \(j\le\tau\)，该事件在此次抽取前已经确定。下一状态 \(t=s_j\) 有密度。记 \(D=e^{v-S_{j-1}}>0\)，则间隙为
+\[
+ e^{v-S_j}=\frac{Dt}{t+1}.
+\]
+因此，若等于某个固定的正间隙端点，至多对应 \(t\) 的一个取值；若状态等于某个固定的状态端点，也是如此。对于到达条件的边界，有
+\[
+ t=e^{v-S_j}/\ell
+ \quad\Longleftrightarrow\quad
+ t+1=D/\ell.
+\]
+因而每个边界的条件概率均为零。对任意固定步数，控制收敛定理给出相应周期部分的连续性。余下各步贡献的绝对值的期望一致地以 \(\|F\|_\infty\E[\tau\1_{\{\tau>N\}}]\) 为界，该界趋于零。由此得到 \(H_0\) 的连续性。再结合左尾恒为零及右尾的指数上界，可知 \(H_0\) 是直接黎曼可积的。
+
+以 \(U_G\) 表示连续各个完整周期的减量所确定的更新测度，其中计入零处的初始更新点：
+\[
+ U_G=\sum_{k\ge0}\mathcal L(G_1+\cdots+G_k).
+\]
+从再生状态出发，此后检验函数总贡献的期望为
+\begin{equation}\label{eq:functions-renewal-convolution}
+ R_F(v)=\int_{[0,\infty)}H_0(v-y)\,U_G(dy).
+\end{equation}
+由引理~\ref{lem:regeneration}，\(G\) 服从非格点分布，且均值有限并严格为正。因此由关键更新定理 \eqref{eq:renewal-input} 可得
+\[
+ R_F(v)\longrightarrow \frac1{\E G}\int_\R H_0(u)\,du.
+\]
+此处可以使用 Fubini 定理，因为检验函数有界、在对数间隙坐标上有紧支集，且 \(\E\tau<\infty\)。在每个周期内平移对数间隙的积分变量，再用式 \eqref{eq:functions-cycle-occupation}，得到
+\[
+ \int_\R H_0(u)\,du
+ =\E\sum_{j=1}^{\tau}\int_\R F_{i_j}(u,s_j)\,du
+ =\frac1\beta\sum_i\int\!\!\int F_i(u,s)\pi_i(s)\,ds\,du.
+\]
+由于 \(\E G=M_g/\beta\)，这正是式 \eqref{eq:functions-occupation-limit} 中的极限。
+
+为了将初始段加回，先给出所需的有界性。每个完整周期的减量至少为 \(g(3)>0\)。因此，在每条样本路径上，任意固定长度的区间内的周期边界数都有统一的界，且
+\begin{equation}\label{eq:functions-renewal-band}
+ \sup_{y\in\R}U_G([y,y+h])\le
+ 1+\left\lfloor\frac{h}{g(3)}\right\rfloor
+ \qquad(h>0).
+\end{equation}
+将 \(H_0\) 在紧集上的界及其尾部指数上界按单位区间求和，由式 \eqref{eq:functions-renewal-convolution} 得到 \(\sup_v|R_F(v)|<\infty\)。
+
+现从容许的偶型状态出发，设 \(\tau_0\) 为首次再生时刻，并令 \(D_0=T_{\tau_0}\)。初始阶段每一步的减量均至多为 \(c_*=\log(1+1/0.98)\)。由引理~\ref{lem:regeneration}，\(\tau_0\) 一致地具有有限的指数矩，故各起始状态对应的 \(D_0\) 构成一致紧的随机变量族，其尾概率实际上有一致的指数上界。当 \(v\to\infty\) 时，截至 \(\tau_0\) 的检验函数贡献一致趋于零，因为有贡献必须满足 \(c_*\tau_0\ge v-b\)，而该部分绝对值至多为 \(\|F\|_\infty(\tau_0+1)\)。给定初始段的历史，该状态以后各项的条件期望为 \(R_F(v-D_0)\)。由于再生状态的出发分布相同，每段历史所对应的都是同一个函数 \(R_F\)。对固定的 \(M\)，\(R_F(y)\) 在 \(y\to\infty\) 时的收敛关于 \(y=v-d,\ 0\le d\le M\) 一致。再由 \(D_0\) 的一致紧性及 \(R_F\) 的有界性，便得所述一致极限。
+\end{proof}
+
+\begin{lemma}[一致区带界]
+\label{lem:band-bounds}
+ 对每个固定的 \(h>0\)，存在 \(C_h<\infty\) 具有下列性质。对任意非负可测状态函数 \(Q\) 和任意 \(v\in\R\)，从再生状态出发，有
+\begin{equation}\label{eq:functions-band-from-regeneration}
+ \E\sum_{n\ge1}Q(i_n,s_n)
+        \1_{\{T_n\in[v,v+h]\}}
+ \le C_h\sum_i\int Q(i,s)\pi_i(s)\,ds.
+\end{equation}
+从式 \eqref{eq:functions-start-range} 中的偶型状态出发，同一个界适用于 \(n\ge2\) 的和，并关于起始比值一致。第一个奇型状态的密度至多为
+\[
+ C\,\1_{\{s\ge0.98\}}\phi_\oo(s).
+\]
+特别地，关于 \(r_{\rm in}>0\)、\(R>0\) 和 \(\ell\in\{1,2\}\) 一致地有
+\begin{equation}\label{eq:functions-inverse-phi-band}
+ \E\sum_{n\ge1}
+ \frac{\1_{\{R\le r_n\le eR,\ s_n<r_n/\ell\}}}
+      {\phi_{i_n}(s_n)}
+ \ll R+1.
+\end{equation}
+若在最后一个和中计入起始状态，至多只使上界增加一个绝对常数。
+\end{lemma}
+
+\begin{proof}
+ 从再生状态出发，给定一个新周期内部的状态序列和减量。这个周期的起点是一个与该周期独立的更新点。由 Tonelli 定理，
+\[
+ \E\sum_{n\ge1}Q(i_n,s_n)\1_{\{T_n\in[v,v+h]\}}
+ =
+ \E\sum_{j=1}^{\tau}Q(i_j,s_j)
+ U_G([v-S_j,v+h-S_j]).
+\]
+先后应用式 \eqref{eq:functions-renewal-band} 与式 \eqref{eq:functions-cycle-occupation} 即得所需界。这里允许任意非负 \(Q\)，因为论证中无需假设某步状态值与它在周期内已累积的减量独立。
+
+接着将偶型初始状态与再生状态作比较。若初始比值为 \(s_0\)，则两次抽取后的状态密度在 \(t\ge2\) 上为
+\begin{equation}\label{eq:functions-two-step-density}
+ p_{s_0,2}(t)=
+ \frac{W_0(t)\phi_\ee(t)}{\phi_\ee(s_0)}
+ \int_{s_0-1}^{t+1}W_0(u)\,du.
+\end{equation}
+从再生状态出发，三次抽取后的密度为
+\begin{equation}\label{eq:functions-three-step-density}
+ p_{{\rm reg},3}(t)=
+ \frac{W_0(t)\phi_\ee(t)}A
+ \int_1^{t+1}W_0(u)
+       \int_2^{u+1}W_0(y)\,dy\,du
+ \qquad(t\ge2).
+\end{equation}
+在相继的转移核中将中间状态的导数权重约去，即得这两个公式。当 \(u\ge2\) 时，式 \eqref{eq:functions-three-step-density} 的内层积分至少为 \(\int_2^3W_0(y)\,dy>0\)。由于 \(t+1\ge3\)，故有
+\[
+ \int_1^{t+1}W_0(u)\int_2^{u+1}W_0(y)\,dy\,du
+ \gg \int_2^{t+1}W_0(u)\,du
+ \gg \int_{s_0-1}^{t+1}W_0(u)\,du,
+\]
+对 \(s_0\in[1.99,2.3]\) 一致成立。最后一个比较用到 \([0.99,2]\) 上的积分有界，以及 \(\int_2^{t+1}W_0\) 有正下界。起始分母 \(\phi_\ee(s_0)\) 在相应紧集上也有正下界。因此
+\begin{equation}\label{eq:functions-initial-density-domination}
+ p_{s_0,2}(t)\le C p_{{\rm reg},3}(t)\qquad(t\ge2).
+\end{equation}
+
+要使用这个边缘密度比较，须显式消去与状态相关的累计减量。令 \(I=[v,v+h]\)、\(C_2=2c_*\) 和 \(C_3=3\log2\)。最初两步的减量之和至多为 \(C_2\)。因此，若在时刻 \(n\ge2\) 有总减量落入 \(I\)，则从第 \(2\) 步的状态算起，此后至该时刻的减量落入
+\[
+ I_2=[v-C_2,v+h].
+\]
+给定该状态，借助这一区间的扩大消去最初两步的减量，再用式 \eqref{eq:functions-initial-density-domination}。对于从再生状态出发的路径，最初三步的减量之和至多为 \(C_3\)；故从第 \(3\) 步的状态算起，若以后的减量落入 \(I_2\)，则总减量落入
+\[
+ [v-C_2,v+h+C_3].
+\]
+所得期望以某个常数乘从再生状态出发时在这一扩大区带内的占用和为界，而对此可用式 \eqref{eq:functions-band-from-regeneration}。因此，对偶型初始状态也证明了所需的界，其中包括第 \(2\) 步的状态，且无须假设该处的状态与已经累积的减量独立。
+
+在第 \(1\) 步，密度为
+\[
+ \frac{W_0(s)\phi_\oo(s)}{\phi_\ee(s_0)}
+ \1_{\{s\ge s_0-1\}}.
+\]
+在 \(s\ge0.99\) 上 \(W_0(s)\) 有界，而在允许的起始状态上 \(1/\phi_\ee(s_0)\) 有界。所断言的第一步估计于是成立。
+
+条件 \(R\le r_n\le eR\) 在 \(T_n\) 坐标中是一个长度为 \(1\) 的区带。对 \(n\ge2\)，将前面的结果用于
+\[
+ Q(i,s)=\frac{\1_{\{s<eR/\ell\}}}{\phi_i(s)}.
+\]
+不变密度与导数权重之比，对偶型状态为 \(1\)，对奇型状态为 \(1-s^{-2}\le1\)。将它们分别积分至 \(eR/\ell\)，均为 \(O(R+1)\)。对第一步的密度直接积分可得同一上界。最后，\(\phi_\ee(s_0)\) 在相应紧集上有正下界，因此起始状态可能贡献的量为 \(O(1)\)。
+\end{proof}
+
+\begin{remark}
+\label{rem:functions-compact-weight}
+ 以下两个推论说明稍后出现的权重尺度。在满足 \(x_n>\ell\) 且 \(r_n\le K\) 的到达点，式 \eqref{eq:functions-arrival-cutoff} 将状态限制在左端点为正的固定紧区间内。因此 \(r_n^2/\phi_{i_n}(s_n)\) 有界。此外，每次这样的转移都使间隙减少超过 \(\ell\)，所以一条路径上至多有 \(O_K(1)\) 个这样的紧区间到达点。故由式 \eqref{eq:path-weight}，终点位于该紧区间的路径前缀的原始调和总权重为 \(O_K(r_{\rm in}^{-2})\)。若所计的前缀只可能在改变测度后的路径发生事件 \(\mathcal A\) 时出现，此界就是 \(O_K(r_{\rm in}^{-2})\Pbb(\mathcal A)\)。
+
+在下面的尾部估计中保留限制 \(x_n>\ell\)，等价地，即 \(s_n<r_n/\ell\)。在乘以 \(r_{\rm in}^2/\phi_\ee(s_{\rm in})\) 之后，原调和权重下的收益 \(e^{-c r}\) 在变换后的权重下成为 \(r^2e^{-c r}/\phi_i(s)\)。对 \(R\ge K\) 的各区带 \([R,eR]\)，利用式 \eqref{eq:functions-inverse-phi-band} 求和，便得到一个收敛的上界。当 \(K\to\infty\) 时，其尾部趋于零，且关于容许的起始状态一致。上述结论也允许在收益中再乘一个固定有界的因子。
+\end{remark}
+
+\subsection{对指定偶型状态窗口的访问}
+
+\begin{lemma}[带标记的访问]
+\label{lem:marked-visits}
+ 固定 \(b_0>0\) 和 \(\eps>0\)。存在与 \(b_0\) 无关的常数 \(C_\eps>10\)，使得只要取定 \(b_1\ge C_\eps b_0\)，当 \(r_{\rm in}\to\infty\) 时，下列事件的概率至少为 \(1-\eps-o(1)\)，且关于式 \eqref{eq:functions-start-range} 所允许的起始状态一致：在某个再生的奇型状态，抽取前的间隙在 \([10b_0,b_1]\) 内，下一次抽取到达的偶型状态满足
+\[
+ s\in[2.08,2.14],\qquad x\in[2b_0,b_1/2].
+\]
+证明实际给出较小的比值区间 \([2.09,2.13]\)，因而所述比值窗口留有严格余量。到达时的间隙大于 \(6b_0\)，故若 \(6b_0>K\)，则该次访问早于路径中随后所有间隙至多为 \(K\) 的到达点。
+\end{lemma}
+
+\begin{proof}
+ 若一个完整再生周期的第一次抽取落入 \([2.09,2.13]\)，就对该周期作标记。共同的出发核给出固定的标记概率
+\[
+ p=\frac1A\int_{2.09}^{2.13}W_0(t)\phi_\ee(t)\,dt
+ \in(0,1).
+\]
+各完整周期（包含状态序列与减量）独立同分布。因此，相继两个已标记周期起点之间的间距 \(W\) 独立同分布：每段由一个以已标记为条件的周期开始，随后接入个数服从几何分布的未标记周期。具体地，中间未标记周期的个数 \(N\) 满足 \(\Pbb(N=m)=(1-p)^m p\)，其中 \(m\ge0\)；给定这些标记，各周期相互独立，且分别服从相应的条件分布。下一个已标记周期不计入前一段间距，而是开启下一段。可见，尽管标记取决于其所在周期，各段间距仍然相互独立。还得到
+\[
+ \E W=
+ \E(G\mid\text{已标记})
+ +\frac{1-p}{p}\E(G\mid\text{未标记})
+ =\frac{\E G}{p}<\infty.
+\]
+并且 \(W\ge g(3)>0\)。
+
+从任一容许的初始状态出发，到首个已标记周期起点的延迟量 \(D\) 包括首次再生之前的初始段，以及个数服从几何分布的未标记完整周期。由引理~\ref{lem:regeneration}，初始段的平均减量一致有界；根据上述关于条件周期的描述，后一部分之和的均值有限。因此 \(D\) 对所有允许的初始状态一致紧。首个已标记起点以后的间距与这段延迟独立。
+
+下面只用到 \(\E W<\infty\) 来证明所需的宽区间估计。设 \(U_W\) 为已标记周期间距的更新测度，在零处计入一个初始更新点。由 \(W\) 的下界，该测度在任意单位长度区间上的质量都有一致上界 \(C\)。对于 \(q\ge0\)，若 \([q,q+H]\) 中没有已标记的更新点，则有一个不晚于 \(q\) 的更新点，其下一段间距越过 \(q+H\)。由于每个更新时刻与紧随其后的间距独立，有
+\[
+ \Pbb([q,q+H]\text{ 内无更新点})
+ \le\int_{[0,q]}\Pbb(W>q+H-t)\,U_W(dt)
+ \le C\sum_{j\ge0}\Pbb(W>H+j).
+\]
+在按单位区间分割时改变一个端点，至多只会改变无关紧要的绝对常数，或使 \(H\) 平移 \(1\)。由于 \(W\) 的均值有限，最后的上界在 \(H\to\infty\) 时趋于零，并且关于 \(q\) 一致。对延迟过程，在 \(D\le v\) 的条件下给定延迟量，并取 \(q=v-D\) 应用同一上界。附加误差 \(\Pbb(D>v)\) 在 \(v\to\infty\) 时一致趋于零。
+
+在上述估计中取
+\[
+ v=\log(r_{\rm in}/b_1),\qquad
+ H=\log\bigl(b_1/(10b_0)\bigr).
+\]
+依 \(\eps\) 取充分大的 \(H\)，等价地，取充分大的 \(b_1/b_0\)，然后令 \(r_{\rm in}\to\infty\)。若在此对数减量区间中遇到已标记的周期起点，其抽取前的间隙满足 \(r\in[10b_0,b_1]\)。对这次已标记的抽取 \(t\in[2.09,2.13]\)，有
+\[
+ \frac{10b_0}{3.13}\le x=\frac r{t+1}
+ \le\frac{b_1}{3.09}.
+\]
+该指数落在 \([2b_0,b_1/2]\) 内，到达时的比值为 \(t\)。新间隙满足
+\[
+ r'=\frac{rt}{t+1}\ge
+ 10b_0\frac{2.09}{3.09}>6b_0.
+\]
+各步间隙沿路径严格递减，最后一个断言即得证明。
+\end{proof}
