@@ -1,1 +1,1 @@
-《整体函数域上的 Margulis–Platonov 猜想》中文阶段稿，含摘要、第 1--6 节全文（包括第 6 节嵌入的有限单群障碍定理），及英文原稿实际排印的全部 46 条参考文献的原题和译题。paper/references.bib 保留上游书目数据库的全部 52 条记录和各条中文译题，另 6 条原文未排印。用 XeLaTeX 连续编译 main.tex 三遍。后续章节的交叉引用沿用完整英文上游稿中的编号。下一处为 build/paper/07-recurrence.tex 第 1 行。
+《整体函数域上的 Margulis–Platonov 猜想》中文全译。底本为 openai/math 提交 4eaee87548250b2682affda7d05d947c05554bae 的 2026 年 10 月 5 日稿。译本包含摘要、十节正文、附录 A、图 1 的可编辑 TikZ 源码、46 条排印书目的原题与译题。paper/references.bib 保留原数据库的全部 52 条记录及中文译题。在此目录用 XeLaTeX 连续编译 main.tex 三遍。核验记录见 ../../qa/0042/release_review.json。
