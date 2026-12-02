@@ -1,0 +1,474 @@
+\section{保留指定分母}\label{sec:prescribed}
+
+要使某个整数属于 $D_k$，必须有一个分母恰等于该整数 $m$。
+用于计数的引理~\ref{lem:marked-cleanup} 只能保留所指定奇数的某个倍数，不能保证 $1/m$ 这一项保留下来。
+我们先保留 $1/m$，再进行跳过分母 $m$ 的贪心构造，得到分母互异的前缀，同时使余项小于每一个已经保留的单位分数。
+此后无论把余项怎样展开为正单位分数之和，都不会用到指定分母或前缀中的分母。
+
+我们将两次使用这一前缀。
+先用一致上界定理得到一个短尾部，随后用直接构造得到推论~\ref{cor:prescribed} 中的数值界。
+保留余项的未约形式，就保留了直接构造所需的约数。
+在两种做法中，还将用一个单独的增项论证，在任一更大的项数下继续保留 $m$。
+
+\begin{lemma}[避开一个分母的贪心前缀]\label{lem:marked-greedy-prefix} 设 $m\ge4$ 与 $T\ge2m^2$ 为整数。
+存在均不等于 $m$ 的整数 $2\le n_1<\cdots<n_j$，以及整数 $q>0$ 与 $0\le R<2m$，使得
+\[
+  1=\frac1m+\sum_{i=1}^{j}\frac1{n_i}+\frac Rq,
+  \qquad q=m\prod_{i=1}^{j}n_i,
+  \qquad
+  j<3+\log_2\log_2 T.
+\]
+记 $q_0=m$，并对 $1\le i\le j$ 记 $q_i=m\prod_{h=1}^{i}n_h$，则对每个 $1\le i\le j$ 均有 $n_i\le q_{i-1}+1$。
+若 $R>0$，则
+\[
+  q\ge T,\qquad
+  \frac Rq<\frac{2m}{T}\le\frac1m,
+  \qquad \frac Rq<\frac1{n_i}\quad(1\le i\le j).
+\]
+无论是否有正余项，都有 $q<T^2$。
+\end{lemma}
+
+\begin{proof} 从 $(R_0,q_0)=(m-1,m)$、$x_0=R_0/q_0$ 出发。
+每当 $R_i>0$ 且 $q_i<T$ 时，置
+\[
+ a=\left\lceil\frac{q_i}{R_i}\right\rceil,
+ \qquad
+ n_{i+1}=\begin{cases}a,&a\ne m,\\m+1,&a=m,\end{cases}
+ \qquad
+ (R_{i+1},q_{i+1})=(n_{i+1}R_i-q_i,n_{i+1}q_i).
+\]
+保留这对整数，不约去公因子。
+于是 $x_{i+1}=R_{i+1}/q_{i+1}=x_i-1/n_{i+1}$。
+
+对通常的一步，写 $n=n_{i+1}=a$，可得
+\[
+  \frac1n\le x_i<\frac1{n-1},\qquad
+  0\le R_{i+1}<R_i,\qquad
+  0\le x_{i+1}<\frac1{n(n-1)}\le\frac1n.
+\]
+此外，$n<1/x_i+1$，故
+\[
+ x_{i+1}<x_i-\frac{x_i}{1+x_i}
+          =\frac{x_i^2}{1+x_i}<x_i^2.
+\]
+在例外步骤 $a=m$ 中，有 $(m-1)R_i<q_i\le mR_i$。
+从而
+\[
+  0<R_i\le R_{i+1}<2R_i,
+  \qquad
+  0<x_{i+1}
+   <\frac2{(m-1)(m+1)}<\frac1{m+1},
+\]
+其中最后一个不等式用到了 $m\ge4$。
+因此，每一步所得余项都小于刚刚减去的项，下一分母（如有）必严格增大。
+例外步骤以后，所有分母都超过 $m+1$，所以例外步骤至多发生一次。
+在它之前，$R_i\le m-1$。
+在它之后，分子小于 $2(m-1)$，并在随后的每一步严格减小。
+因此始终有 $0\le R_i<2m$。
+执行一步时有 $R_i\ge1$，故 $a\le q_i$，从而 $n_{i+1}\le q_i+1$。
+
+所选分母均至少为 $2$，所以 $q_i$ 每步至少加倍。
+因此过程经有限步必停止。
+第一个分母是 $2$，且 $x_1=(m-2)/(2m)<1/2$。
+此后，除至多一步仅使余项减小外，每一步都使余项不超过其先前上界的平方。
+因此，只要 $i\ge2$ 且余项为正，就有
+\[
+ x_i\le 2^{-2^{i-2}},\qquad q_i\ge\frac1{x_i}
+                 \ge2^{2^{i-2}}.
+\]
+若最后一步的指标为 $j\ge3$，则其前一状态仍满足继续执行的条件，故
+\[
+ 2^{2^{j-3}}\le q_{j-1}<T.
+\]
+由此得出关于 $j$ 的上界。
+在 $j\le2$ 时，此界显然成立。
+由同一前一状态还有 $q_j\le q_{j-1}(q_{j-1}+1)<T^2$，因为 $T$ 是整数。
+
+将各步相加并将分母的递推式相乘，即得上文的分解及乘积公式。
+如果 $R_j=0$，则展开已经完成。
+否则，由停止规则得 $q_j\ge T$ 及 $R_j<2m$，故 $R_j/q_j<2m/T\le1/m$。
+在先前的每一步，新的余项都小于 $1/n_i$，且此后的步骤只使其进一步减小。
+因此所述的严格不等式均成立。
+\end{proof}
+
+为直接说明如何由一致上界定理得到含指定分母的展开，取 $T=2m^2$。
+由引理有 $j=O(\log\log m)$，并且或者已经得到含指定分母的完整展开，或者留下正余项 $R/q$，满足
+\[
+  1\le R<q,\qquad 2m^2\le q<4m^4.
+\]
+当 $m$ 充分大时，可对 $R/q$ 应用定理~\ref{thm:main} 的一致上界，无须将此余项约成最简分数。
+由此得到由 $O(\log\log q)=O(\log\log m)$ 项组成的互异分母展开。
+尾部的每个单位分数至多为尾部总和 $R/q$，而此和严格小于 $1/m$ 及每个 $1/n_i$。
+所以尾部避开了指定分母及前缀的全部分母。
+合并所有项，即得含有 $1/m$ 的 $1$ 的互异分母展开，项数为 $O(\log\log m)$。
+
+同一构造也能处理有限多个例外的 $m$，且不依赖于截断值 $T$。
+对每个固定的 $m\ge4$，去掉条件 $q_i<T$，继续进行直到余项为零。
+非负整数 $R_i$ 在每个通常步骤中严格减小，而例外步骤至多出现一次。
+因此过程必然终止，给出一个含 $1/m$ 的 $1$ 的互异分母展开。
+对 $m=2,3$，使用 $1=1/2+1/3+1/6$。
+
+第~\ref{sec:counting} 节的增项单射有可能删去希望保留的分母。
+下面的引理可在增大项数的同时，保留事先指定的任一分母。
+
+\begin{lemma}[增项时保留指定分母]\label{lem:exact-marker-padding} 设 $r\ge3$ 为整数，并设
+\[
+ 1=\sum_{i=1}^{r}\frac1{n_i},\qquad
+ 1\le n_1<\cdots<n_r,
+\]
+其中各分母均为整数。
+对每个 $m\in\{n_1,\ldots,n_r\}$，都存在 $1$ 的一个恰含 $r+1$ 个互异正单位分数的表示，并且其中仍有分母恰等于 $m$。
+因此 $D_r\subseteq D_{r+1}$。
+\end{lemma}
+
+\begin{proof} 这是 van Doorn 与 Tang 的增项引理~\cite[引理~2.1]{vanDoornTang2026}，这里给出证明。
+所有分母都至少为二，因为分母为一的一项就已占满整个和。
+恒等式
+\[
+ \frac1b=\frac1{b+1}+\frac1{b(b+1)}
+\]
+将一项替换为两项，其分母互异且均大于 $b$。
+若 $m\ne n_r$，就对 $n_r$ 作这一拆分。
+新分母都大于其余不变的分母，而 $m$ 得以保留。
+
+设 $m=v=n_r$，并令 $s=n_{r-1}$。
+对 $s$ 作同样的拆分即可，除非 $v=s+1$ 或 $v=s(s+1)$，因为其余不变的分母均小于 $s$。
+在任一例外情况下，如果 $s=ab$，其中 $a,b\ge2$ 为整数，就改用
+\[
+ \frac1s=\frac1{s+a}+\frac1{b(s+a)}.
+\]
+不等式
+\[
+ s+1<s+a<b(s+a)<s(s+1)
+\]
+表明，这两个新分母既不等于 $v$ 的两个例外取值，也不等于所有小于 $s$ 的不变分母。
+
+最后，如果 $s=p$ 为素数，上述两种例外情形都不可能发生。
+原先至少有三项，因此 $p>n_{r-2}\ge2$，特别地，$p$ 是奇数。
+除 $p$ 与 $v$ 外的所有分母都小于 $p$。
+将它们的倒数之和写成 $A/B$，其中 $p\nmid B$。
+两个例外选择分别给出
+\[
+ 1-\frac AB
+ =\frac1p+\frac1{p+1}
+ =\frac{2p+1}{p(p+1)},
+ \qquad\text{或}\qquad
+ 1-\frac AB
+ =\frac1p+\frac1{p(p+1)}
+ =\frac{p+2}{p(p+1)}.
+\]
+清除分母并模 $p$ 化简，两个等式分别给出 $0\equiv B\pmod p$ 和 $0\equiv2B\pmod p$，均不可能。
+因此，在每种可能的情况下，都能将一个未指定的项替换成两个不同的项，同时保留 $m$ 并将项数恰增一。
+\end{proof}
+
+\section{指定分母时的定量上界}\label{sec:prescribed-quantitative}
+
+上述含指定分母的短展开来自一致上界定理，其中关于项数的绝对常数并不显式。
+现在直接构造尾部，证明以下数值估计。
+
+\begin{proposition}\label{prop:marked-length} 对每个 $\varepsilon>0$，存在整数 $m_\varepsilon$，使得每个整数 $m\ge m_\varepsilon$ 都能恰好作为某分母，出现于 $1$ 的一个互异正单位分数展开中，其项数至多为
+\[
+ \left(\frac{257}{\log 2}+\varepsilon\right)\log\log m
+\]
+
+\end{proposition}
+
+这一构造有两个组成部分。
+借助共同的整数 $K_m$，可将每个小整数表示为少数几个正有理数的和，且这些有理数的分子都整除 $K_m$。
+另一方面，贪心余项未约去公因子的分母在每个乘法尺度上都有约数。
+两者结合即可给出短的尾部展开。
+贪心分母的约数控制所需的分组数，而由 $K_m$ 提供的有理数表示控制每组所用的单位分数个数。
+
+\subsection{以同一整数的约数为分子}
+
+我们构造一个大小适中的整数。
+利用它的约数作为分子，分别除以正整数后取和，可以用有界个加数表示指定起始区间内的每个整数。
+各个有理加数的分母不必相同。
+因此，可以先表示某个素数的正整数倍，再除以相应的整数倍数。
+
+\begin{lemma}\label{lem:rational-divisor-supply} 对每个充分大的整数 $m$，令
+\[
+ L=\log\log m,\qquad Y=m^4,\qquad
+ \ell(v)=\left\lceil\frac{4\log v}{\log 2}\right\rceil
+ \quad(v\geq2).
+\]
+以 $P(v)$ 表示前 $\ell(v)$ 个素数之积，并定义
+\[
+ K_m=P(Y)^2\,\lfloor L\rfloor!.
+\]
+则 $K_m>m$，且
+\begin{equation}\label{eq:supply-size}
+ \log K_m\leq
+ \left(\frac{32}{\log 2}+o(1)\right)\log m\log\log m
+ \qquad(m\longrightarrow\infty).
+\end{equation}
+另外，每个整数 $1\leq s\leq Y$ 均可表示为
+\begin{equation}\label{eq:rational-supply}
+ s=\sum_{i=1}^{h}\frac{e_i}{t_i},\qquad
+ h\leq16,\quad e_i\mid K_m,\quad e_i,t_i\in\mathbb Z_{>0}.
+\end{equation}
+允许加数重复。
+\end{lemma}
+
+\begin{proof} 由素数定理~\cite[第~305 页，式 (1.1)]{Selberg1949} 得
+\[
+ \log P(v)=(1+o(1))\ell(v)\log\ell(v)
+ \ll\log v\log\log v.
+\]
+因为 $\ell(Y)=16\log m/\log 2+O(1)$ 且 $\log(\lfloor L\rfloor!)=O(L\log L)$，这就证明了 \eqref{eq:supply-size}。
+又有 $P(Y)\geq2^{\ell(Y)}\geq Y^4$，故对充分大的 $m$ 有 $K_m>m$。
+
+下面证明一个阈值与 $m$ 无关的断言。
+固定充分大的奇整数 $u$，令 $A$ 为 $P(u)$ 的正约数集。
+记 $N=|A|=2^{\ell(u)}\geq u^4$。
+我们通过计数同余对估计例外素数，这也是 Gallagher 大型筛所用的机制 \cite{Gallagher1971}。
+此处只需以下粗略计数。
+对每个素数 $p\leq u$，令 $A_p$ 表示 $A$ 在 $\mathbb F_p$ 中的像。
+当 $|A_p|\leq p^{3/4}$ 时，称 $p$ 为例外素数。
+若 $c_a$ 是 $A$ 中落在剩余类 $a$ 内的元素个数，则由 Cauchy--Schwarz 不等式，对一个例外素数取模后同余的 $A$ 中不同元素的有序对之数至少为
+\[
+ \sum_{a\in\mathbb F_p}c_a^2-N
+ \geq\frac{N^2}{|A_p|}-N
+ \geq\frac{N^2}{2u^{3/4}}.
+\]
+对任意两个不同元素 $a,b\in A$，非零整数 $|a-b|<P(u)$ 至多有 $\log P(u)/\log 2$ 个不同素因子。
+对同一批点对逐素数计数，便得到例外素数个数 $B(u)$ 的上界
+\begin{equation}\label{eq:supply-exceptional}
+ B(u)\leq \frac{2u^{3/4}\log P(u)}{\log 2}
+ \ll u^{3/4}\log u\log\log u.
+\end{equation}
+
+我们使用 Vinogradov 三素数定理的定量形式。
+存在绝对常数 $c>0$，使每个充分大的奇整数 $u$ 至少有 $cu^2/(\log u)^3$ 种写成三个素数之和的有序表示。
+参见文献~\cite[式 (1)--(2)]{Kumchev1997} 的陈述及文献~\cite[定理~1 和第~3.1 节]{KumchevTolev2005} 的说明。
+为明确其对奇数 $u$ 的一致性，写出相应的奇异级数
+\[
+ \mathfrak S(u)=
+ \prod_{p\mid u}\left(1-\frac{1}{(p-1)^2}\right)
+ \prod_{p\nmid u}\left(1+\frac{1}{(p-1)^3}\right).
+\]
+当 $u$ 为奇数时，其在 $2$ 处的因子等于 $2$，并且
+\[
+ \mathfrak S(u)\geq
+ 2\prod_{p>2}\left(1-\frac{1}{(p-1)^2}\right)>0.
+\]
+该无穷乘积严格为正，因为各被减项之和收敛。
+因此，渐近公式给出绝对下界及绝对阈值，与 $u$ 的因子分解无关。
+
+和为 $u$ 且含例外素数的有序素数三元组至多有 $3uB(u)$ 个。
+事实上，选定例外素数的位置、其值以及另一项，最后一项便已确定。
+由 \eqref{eq:supply-exceptional}，有
+\[
+ 3uB(u)\ll u^{7/4}\log u\log\log u
+       =o\left(\frac{u^2}{(\log u)^3}\right).
+\]
+因此，每个充分大的奇数 $u$ 都可写成三个素数之和，且对于同一个集合 $A$，三个素数均不是例外素数。
+
+还须用 $P(u)^2$ 的约数表示三个素数中的每一个。
+固定其中的一个 $p$，置 $H=A_p$ 及 $h=|H|>p^{3/4}$。
+设 $U$ 为从 $H$ 中独立均匀地选出的两个元素之积，记 $\mathrm e_p(z)=\exp(2\pi i z/p)$。
+下面的经典双线性估计见文献~\cite[命题~1.1]{GlibichukKonyagin2007}。
+这里给出简短证明，并导出所需的五个乘积的结论。
+对每个非零 $r\in\mathbb F_p$，由正交性及 Cauchy--Schwarz 不等式，
+\begin{align*}
+ \left|\sum_{a,b\in H}\mathrm e_p(rab)\right|^2
+ &\leq h\sum_{a\in\mathbb F_p}
+       \left|\sum_{b\in H}\mathrm e_p(rab)\right|^2\\
+ &=ph^2.
+\end{align*}
+除以 $h^4$ 得
+\[
+ \left|\mathbb E\,\mathrm e_p(rU)\right|
+ \leq\frac{\sqrt p}{h}<p^{-1/4}.
+\]
+对五个独立副本 $U_1,\ldots,U_5$，由 Fourier 反演得到
+\begin{align*}
+ \Pr(U_1+\cdots+U_5=0)
+ &=\frac1p\left(1+\sum_{r\ne0}
+                   (\mathbb E\,\mathrm e_p(rU))^5\right)\\
+ &\geq\frac{1-(p-1)p^{-5/4}}p>0.
+\end{align*}
+其中的下界由控制非零频率的 Fourier 系数之和的绝对值得出。
+
+选取一组实现上述正概率事件的剩余类对，并将每个剩余类提升为 $A$ 中任一代表该类的正整数。
+所得五个整数乘积 $e_1,\ldots,e_5$ 都是 $P(u)^2$ 的正约数，且其和能被 $p$ 整除。
+因此
+\[
+ t=\frac{e_1+\cdots+e_5}{p}\in\mathbb Z_{>0},\qquad
+ p=\sum_{i=1}^{5}\frac{e_i}{t}.
+\]
+于是，借助所选的三个素数，$u$ 可表示为所需形式的十五项之和。
+
+对充分大的整数 $s$，若 $s$ 为奇数，取 $u=s$，否则取 $u=s-1$。
+在偶数情形再添上 $1=1/1$ 这一项，故总共至多用十六项。
+若 $s\leq Y$，由 $\ell$ 的单调性得 $P(u)\mid P(Y)$，故以上构造的每个分子均整除 $K_m$。
+
+最后，此前的阈值都只是对 $s$ 的要求，且均为绝对常数。
+选取超过这些阈值的整数 $S_0$。
+对于所有充分大的 $m$，有 $\lfloor L\rfloor\geq S_0$。
+于是其余各整数 $1\leq s\leq S_0$ 都整除 $\lfloor L\rfloor!$，从而也整除 $K_m$，因此均有单项表示 $s=s/1$。
+这就同时证明了所有 $1\leq s\leq Y$ 的结论。
+\end{proof}
+
+\subsection{对余下的分子分组}
+
+贪心过程中保留的分母在每个乘法尺度上都有约数。
+先证明此性质，再用它将余下的分子分解为少数几组，每组对应的小整数都位于上述有理数表示所能覆盖的范围内。
+
+\begin{lemma}\label{lem:marked-divisor-density} 设 $m\ge2$ 为整数。
+从 $m$ 出发，经有限次替换 $q\mapsto nq$ 得到 $q$，其中每次使用的 $n$ 都是满足 $n\le q+1$ 的正整数。
+则对每一个满足 $1\le w\le q$ 的实数 $w$，都存在 $q$ 的正约数 $d$，满足
+\[
+  \frac wm\le d\le w.
+\]
+
+\end{lemma}
+
+\begin{proof} 初值为 $q=m$ 时，约数 $1$ 适用于整个 $[1,m]$。
+假设此性质对 $q$ 成立，记 $q'=nq$。
+若 $1\le w\le q$，就使用 $q$ 的一个约数，它也是 $q'$ 的约数。
+若 $n\le w\le nq$，就在 $w/n$ 处应用所假设的性质，再将所得约数乘以 $n$。
+这两种情形覆盖 $[1,nq]$ 中的全部实数，除非 $q<n$ 且 $q<w<n$。
+在这一空隙内，可用约数 $q$ 本身，因为 $q<w$ 且
+\[
+  w<n\le q+1\le mq.
+\]
+这就完成了归纳，包括相邻整数之间的实点在内。
+\end{proof}
+
+\begin{lemma}\label{lem:marked-grouping} 设 $m\ge2$、$q\ge1$、$K_m\ge1$ 和 $B\ge1$ 均为整数。
+假设对每个实数 $w\in[1,q]$，整数 $q$ 都有约数落在 $[w/m,w]$ 内。
+再假设每个整数 $s\in[1,m^4]$ 均可表为至多 $B$ 个正有理数 $e/t$ 之和，其中 $e\mid K_m$，而 $t$ 为正整数。
+则对于每个满足 $1\le X\le q$ 的整数 $X$，有理数 $X/(qK_m)$ 均可表示为至多
+\[
+  B\left(\frac{\log X}{2\log m}+2\right)
+\]
+个正单位分数之和，允许重复。
+\end{lemma}
+
+\begin{proof} 写 $X_0=X$，不断从当前剩余的整数中取出一组。
+若当前整数 $X_i$ 超过 $m^4$，则 $w=X_i/m^2$ 位于 $[1,q]$ 内。
+选择 $d_i\mid q$ 满足
+\[
+  \frac{X_i}{m^3}\le d_i\le\frac{X_i}{m^2},
+  \qquad s_i=\left\lfloor\frac{X_i}{d_i}\right\rfloor.
+\]
+于是 $m^2\le s_i\le m^3\le m^4$，取出分组 $d_i s_i$ 后剩下的整数满足
+\[
+  0\le X_{i+1}=X_i-d_i s_i<d_i\le\frac{X_i}{m^2}.
+\]
+若 $0<X_i\le m^4$，则以 $d_i=1$、$s_i=X_i$ 取出最后一组。
+只要剩余整数为零就立即停止。
+
+每个满足 $X_i>m^4$ 的分组步骤都使剩余量严格小于原值除以 $m^2$ 所得的商。
+因此，这类步骤至多有 $\lceil\log X/(2\log m)\rceil$ 次，之后至多再取一个末组。
+分组数 $G$ 满足
+\[
+  G\le\left\lceil\frac{\log X}{2\log m}\right\rceil+1
+    \le\frac{\log X}{2\log m}+2.
+\]
+此界也涵盖 $X=1$ 以及在取末组之前剩余量就已为零的情形。
+
+对每个分组，使用假设给出的表示 $s_i=\sum_{a=1}^{b_i}e_{i,a}/t_{i,a}$，其中 $b_i\le B$。
+将 $X=\sum_i d_i s_i$ 除以 $qK_m$，得到
+\[
+  \frac{X}{qK_m}
+    =\sum_i\sum_{a=1}^{b_i}
+       \frac{1}{(q/d_i)(K_m/e_{i,a})t_{i,a}}.
+\]
+这里列出的每个分母都是正整数，只需利用 $d_i\mid q$ 和 $e_{i,a}\mid K_m$ 这两个整除关系，$t_{i,a}$ 与 $e_{i,a}$ 之间不需要任何整除或互素假设。
+总项数至多为 $BG$。
+\end{proof}
+
+\begin{proof}[命题~\ref{prop:marked-length} 的证明] 固定充分大的整数 $m$，置 $L=\log\log m$，并按引理~\ref{lem:rational-divisor-supply} 选取 $K_m$。
+在引理~\ref{lem:marked-greedy-prefix} 中取 $T=2mK_m$，这是一个至少为 $2m^2$ 的整数。
+由此可得
+\[
+ 1=\frac1m+\sum_{i=1}^{j}\frac1{n_i}+\frac Rq,
+ \qquad 0\le R<2m.
+\]
+前缀的各分母互异，且都避开 $m$。
+根据 \eqref{eq:supply-size}，有
+\[
+ \log\log(2mK_m)\le L+O(\log L),
+ \qquad
+ j\le\frac{L}{\log2}+O(\log L)
+   =\left(\frac1{\log2}+o(1)\right)L.
+\]
+若 $R=0$，则展开已经完成，并已满足所述项数上界。
+以下假设 $R>0$。
+
+分母 $q$ 保持未约形式，从 $m$ 出发构造，每步的乘数至多比前一步的分母大一。
+因此可对 $q$ 应用引理~\ref{lem:marked-divisor-density}。
+而且 $q\ge2mK_m$，$R<2m$，故整数 $X=RK_m$ 满足 $1\le X<q$。
+将引理~\ref{lem:marked-grouping} 与引理~\ref{lem:rational-divisor-supply} 给出的有理数表示结合，取 $B=16$，可将 $X/(qK_m)=R/q$ 表成至多 $16G$ 个单位分数之和，其中
+\[
+ G\le\frac{\log(RK_m)}{2\log m}+2
+ \le\frac{\log K_m+\log(2m)}{2\log m}+2
+ \le\left(\frac{16}{\log2}+o(1)\right)L.
+\]
+此处的计数只依赖于 $RK_m$，即使 $q$ 大得多，也不必将其大小计入。
+
+只对这个尾部使用引理~\ref{lem:distinct}。
+该引理使各分母互异，同时保持其项数。
+由引理~\ref{lem:marked-greedy-prefix}，尾部的总和严格小于 $1/m$ 及每个 $1/n_i$。
+将此和表示为正单位分数之和时，每个单位分数都至多等于总和。
+因此，所得互异尾部中的每个分母都大于 $m$ 和每个 $n_i$，将它与预留项和前缀合并就得到 $1$ 的互异分母展开。
+预留项为一项，前缀有 $j$ 项，而 $G$ 个分组中每组至多有十六项。
+因此总项数至多为
+\[
+ 1+j+16G
+ \le\left(\frac{1+16\cdot16}{\log2}+o(1)\right)L
+ =\left(\frac{257}{\log2}+o(1)\right)\log\log m.
+\]
+当 $m$ 沿正整数趋于无穷时，式中的各误差均趋于零。
+对 $R$ 的界消除了对具体停止分子的依赖，而上述有理数表示涵盖奇偶两种情形。
+将误差吸收到任意指定的 $\varepsilon>0$ 中即证命题。
+\end{proof}
+
+\subsection{每个充分大的指定项数}
+
+\begin{proof}[推论~\ref{cor:prescribed} 的证明] 置 $A=257/\log2$。
+固定满足 $0<c<1/A$ 的实数 $c$，选取 $\varepsilon>0$ 使 $c(A+\varepsilon)<1$。
+由命题~\ref{prop:marked-length}，存在整数 $M\ge4$，使每个整数 $m\ge M$ 都有一个含指定分母的互异展开，项数至多为 $(A+\varepsilon)\log\log m$。
+第~\ref{sec:prescribed} 节的构造还给出每个 $2\le m<M$ 的一个含指定分母的有限互异展开。
+对每个这样的 $m$ 固定选取一个，并以 $k_*$ 表示有限个所选展开的项数的最大值。
+
+对每个整数 $k\ge k_*$ 和每个整数 $2\le m\le\exp(\exp(ck))$，选定的展开均至多有 $k$ 项。
+对于 $m<M$ 这是显然的。
+对于 $m\ge M$，项数至多为
+\[
+ (A+\varepsilon)\log\log m
+ \le c(A+\varepsilon)k<k.
+\]
+一个含有分母 $m\ge2$ 的 $1$ 的互异展开至少有三项。
+事实上，分母为一会占满总和，而两个至少为二的不同分母的倒数之和至多为 $1/2+1/3<1$。
+故可迭代应用引理~\ref{lem:exact-marker-padding}，直到项数恰为 $k$，同时保留确切的分母 $m$。
+这就证明了
+\[
+ \{2,\ldots,\lfloor\exp(\exp(ck))\rfloor\}\subseteq D_k.
+\]
+第一个缺失的整数超过右侧的实端点，因而对每个充分大的整数 $k$ 均有 $v(k)\ge\exp(\exp(ck))$。
+由于这一结论对每个固定的 $c<\log2/257$ 都成立，可得
+\[
+ \liminf_{k\to\infty}\frac{\log\log v(k)}{k}
+ \ge\frac{\log2}{257}.
+\]
+由 $257/\log2<600$，取 $c=1/600$ 即得对充分大参数的下界 $v(k)\ge\exp(\exp(k/600))$。
+
+为得上界，推论~\ref{cor:counting} 证明中的乘积递推式给出，在每个恰含 $k$ 项的 $1$ 的互异展开中均有 $n_i\le k^{2^{i-1}}$。
+因此，任一此类展开的每个分母至多为 $k^{2^{k-1}}$。
+所以对每个 $k\ge1$，集合 $D_k$ 均有限，它在 $\{2,3,\ldots\}$ 中的补集非空，且
+\[
+ v(k)\le1+k^{2^{k-1}}.
+\]
+对 $k\ge2$，这给出 $\log\log v(k)\le k\log2+\log\log k$，从而
+\[
+ \limsup_{k\to\infty}\frac{\log\log v(k)}{k}\le\log2.
+\]
+合并两侧的界，得到 $\log\log v(k)=\Theta(k)$。
+\end{proof}
+
+上述斜率下界来自命题~\ref{prop:marked-length} 中项数上界的系数。
+误差趋于零尚不足以在端点 $c=\log2/257$ 得到对所有充分大参数成立的不等式。
+这里并未断言此端点不等式成立，也未断言存在极限斜率或该斜率已达最优。

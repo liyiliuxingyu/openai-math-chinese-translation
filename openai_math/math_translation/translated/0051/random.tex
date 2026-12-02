@@ -1,0 +1,180 @@
+\subsection{随机乘积}\label{subsec:random}
+
+对较小的模数，所需的抵消来自两个独立的抽样素数乘积。它们的整数值小于模数的一个合适约数，因此可以利用唯一分解控制它们的剩余类分布。
+
+\begin{lemma}\label{lem:random} 令 \(K=100\)、\(D_0=100000\)、\(m=\lfloor S/\log S\rfloor\)。设 \(\mathcal P\) 为 \([S^K,2S^K]\) 中的一个素数集合，且 \(P=|\mathcal P|\ge S^{K-1}\)。独立且均匀地抽取下列样本
+\[
+ p_{j,\epsilon}\qquad
+ (1\le j\le m,\ \epsilon\in\{0,1\})
+\]
+其取值均来自 \(\mathcal P\)。对 \(I\in\{0,1\}^m\)，令 \(t_I=\prod_{j=1}^m p_{j,I_j}\)。对于满足下式的每个整数 \(u\)：
+\[
+ D_0\log S\le V:=\log u\le S,
+ \qquad w=\min(m,V),
+\]
+以及每个整数 \(1\le l\le \exp(0.005w)\)，均有
+\begin{equation}\label{eq:random-second-moment}
+ \E\left|2^{-m}\sum_{I\in\{0,1\}^m}\e(lt_I/u)\right|^2
+ \le \exp(-0.01w)
+\end{equation}
+只要 \(S\) 充分大即可。其下限为绝对常数，对 \(u,l,\mathcal P\) 一致。
+\end{lemma}
+
+\begin{proof}
+展开绝对值平方得到
+\[
+ 4^{-m}\sum_{I,J\in\{0,1\}^m}
+       \E\,\e\bigl(l(t_I-t_J)/u\bigr).
+\]
+给所有有序对 \(I,J\) 赋予相同权重，则其 Hamming 距离 \(B\) 服从分布 \(\operatorname{Bin}(m,1/2)\)。指数形式的 Markov 不等式给出
+\[
+ \Prob(B<m/4)
+ \le 2^{m/4}\E\,2^{-B}
+ =2^{m/4}(3/4)^m
+ \le e^{-m/16}.
+\]
+对这部分点对使用平凡界。固定余下的任一对，置
+\[
+ s=\left\lfloor\frac{0.75V}{K\log S}\right\rfloor.
+\]
+由于 \(V/(K\log S)\ge1000\) 且 \(V\le S\)，有
+\begin{equation}\label{eq:random-product-lengths}
+ \frac{0.74V}{K\log S}\le s\le\frac{0.75V}{K\log S},
+ \qquad 2s\le m/4
+\end{equation}
+只要 \(S\) 足够大即可。
+
+将不同的坐标按递增顺序排列，选取前 \(2s\) 个，再将其分成两组，每组 \(s\) 个坐标。此选择只依赖于 \(I,J\)，与所抽到的素数无关。除上述 \(2s\) 个坐标中由 \(I\) 选中的样本外，揭示其余所有带标号素数样本的值。于是 \(t_J\) 已固定，且
+\[
+ t_I=U_0U_1U_2,
+\]
+其中 \(U_0\) 由已揭示的取值确定，\(U_1,U_2\) 是彼此独立的两个乘积，每个乘积由 \(s\) 个独立且均匀的新样本组成。抽到相同的素数值不影响论证：在两个选择向量不一致的坐标处，\(I\) 与 \(J\) 所选的变量是两个相互独立的样本。
+
+写
+\[
+ g=\gcd(lU_0,u),\qquad q=u/g.
+\]
+将系数 \(lU_0/u\) 约分后，其分母为 \(q\)。我们将证明，\(q\) 通常足够大，使每个新乘积的不同整数值模 \(q\) 后仍不相同。再由点概率较小及加性特征的正交性得到抵消。
+
+先就已揭示的变量估计事件 \(q<u^{0.9}\) 的概率。由于 \(l\le u^{0.005}\) 及 \(\gcd(lU_0,u)\le l\gcd(U_0,u)\)，此事件蕴含 \(\gcd(U_0,u)>u^{0.095}\)。在构成 \(U_0\) 的各次抽样中，若所取的素数值整除 \(u\)，便称该样本命中，命中的次数按抽样重数计算。若共有 \(B_0\) 次命中，则
+\[
+ \gcd(U_0,u)\le \prod_{\text{命中的样本 }p}p
+       \le S^{(K+1)B_0}.
+\]
+因此要发生失败事件，命中次数至少须为
+\[
+ k_0=\left\lceil\frac{0.08V}{(K+1)\log S}\right\rceil
+\]
+抽样区间中至多有 \(S\) 个素数整除 \(u\)，故每个样本命中的概率至多为 \(S/P\le S^{-(K-2)}\)。\(U_0\) 中至多有 \(m\le S\) 个独立样本。对所有由 \(k_0\) 个位置组成的集合使用并集上界，得到
+\begin{equation}\label{eq:random-gcd}
+ \Prob(q<u^{0.9})
+ \le S^{-(K-3)k_0}
+ \le \exp\left(-\frac{0.08(K-3)}{K+1}V\right)
+ \le u^{-0.05}.
+\end{equation}
+如果 \(k_0>m-2s\)，该事件为空。上述论证允许 \(u\) 含有素数幂，也允许样本中的素数重复。
+
+现在固定一种满足 \(q\ge u^{0.9}\) 的已揭示结果。两个新乘积中任一个的一切可能取值至多为
+\[
+ (2S^K)^s\le S^{(K+1)s}\le u^{0.7575}<u^{0.8}<q.
+\]
+由唯一分解定理，一个整数至多能以 \(s!\) 种方式表示为一个有序素数 \(s\) 元组的乘积。因此，对 \(i=1,2\)，\(U_i\) 的分布中每个原子的概率至多为
+\[
+ \frac{s!}{P^s}\le S^{-(K-2)s}
+      \le u^{-0.7252}\le u^{-0.7}.
+\]
+将这些整数值模 \(q\) 化简是单射，故 \(U_1,U_2\) 在 \(\Z/q\Z\) 上的概率向量 \(\alpha,\beta\) 满足
+\[
+ \|\alpha\|_2,\|\beta\|_2\le u^{-0.35}.
+\]
+
+既约分数 \(lU_0/u=c/q\) 满足 \(\gcd(c,q)=1\)。由完整加性特征系的正交性得
+\[
+ \sum_{x\bmod q}\left|\sum_{y\bmod q}\beta_y\e(cxy/q)\right|^2
+       =q\sum_{y\bmod q}|\beta_y|^2.
+\]
+事实上，若不满足 \(q\mid c(y-y')\)，即不满足模 \(q\) 的关系 \(y=y'\)，则对 \(x\) 的内层和为零。这一恒等式对于合数 \(q\) 同样成立。由 Cauchy--Schwarz 不等式得
+\[
+ \left|\sum_{x,y\bmod q}\alpha_x\beta_y\e(cxy/q)\right|
+ \le \sqrt q\,\|\alpha\|_2\|\beta\|_2
+ \le u^{-0.2}.
+\]
+给定已揭示的取值后，因子 \(\e(-lt_J/u)\) 已固定。对此条件估计取平均并利用式~\eqref{eq:random-gcd}，可知所固定点对 \(I,J\) 的贡献的绝对值至多为 \(u^{-0.05}+u^{-0.2}\)。
+
+将其与 Hamming 距离例外情形的上界结合，得到
+\[
+ \E\left|2^{-m}\sum_I\e(lt_I/u)\right|^2
+ \le e^{-m/16}+u^{-0.05}+u^{-0.2}
+ \le 3e^{-0.05w}
+ \le e^{-0.01w}.
+\]
+最后一个不等式一致成立，因为 \(\min(m,D_0\log S)\) 随 \(S\) 趋于无穷。
+\end{proof}
+
+\subsection{同时选取约数}\label{subsec:selection}
+
+现在一次选定全部随机块。在每个中间层上，除去小的例外集后，一个块便已足够；所有独立块合起来将覆盖每个末层整数。
+
+\begin{proof}[引理~\ref{lem:residues} 的证明] 对每一种样本实现，上述构造都已保证 \(M\) 具有所要求的大小及其中 2 的幂因子，且每个列表元素都整除它。下面证明两个剩余类性质。
+
+置 \(H=\lfloor e^{4\eta m}\rfloor\)。在满足 \(X_j>e^S\) 的一层，由引理~\ref{lem:deterministic} 与 Markov 不等式可知，那些使下式成立的整数 \(u\in(X_{j+1},X_j]\)
+\[
+ \left|2^{-m}\sum_{t\in T_0}\e(lCt/u)\right|>e^{-3\eta m}
+\]
+（这里要求至少有一个 \(1\le l\le H\) 满足上式）的个数至多为
+\[
+ X_j H e^{6\eta m}e^{-0.01m}
+ \le X_j e^{-0.009m}.
+\]
+取共轭会反转 Fourier 指数的符号而保持绝对值不变。因此由引理~\ref{lem:discrepancy}，取尺度 \(m\)，至少有 \(\rho|T_0|/2\) 个列表元素满足
+\[
+ h_{j,t}(u)<\rho u\le X_{j+1}
+\]
+只要所考察的整数位于上述例外集之外。对每个这样的层，这一结论分别成立，无须作概率选择。
+
+再设 \(j<d\) 且 \(X_j\le e^S\)。此时 \(X_j>e^m\)，且每个 \(u\in(X_{j+1},X_j]\) 均满足
+\[
+ (1-\eta)m<\log u\le S,\qquad
+ w=\min(m,\log u)\ge(1-\eta)m.
+\]
+当 \(S\) 足够大时，这些整数都满足引理~\ref{lem:random} 的下界。此外 \(4\eta m\le0.005w\)，所以该引理适用于所有 \(1\le l\le H\)。在块 \(1\) 中，先用 Markov 不等式，再对频率取并集上界，得到
+\begin{align*}
+ &\Prob\left(
+   \max_{1\le l\le H}
+   \left|2^{-m}\sum_{t\in T_1}\e(lt/u)\right|>e^{-3\eta m}
+ \right)\\
+ &\hspace{2em}\le
+ \exp\bigl((10\eta-0.01(1-\eta))m\bigr)
+ =e^{-0.008999m}\le e^{-0.005m}.
+\end{align*}
+记 \(B_j\) 为该层上未满足上述 Fourier 界的整数个数。由期望的线性性，再用一次 Markov 不等式，得
+\[
+ \E B_j\le X_j e^{-0.005m},
+ \qquad
+ \Prob(B_j>X_j e^{-0.001m})\le e^{-0.004m}.
+\]
+由于 \(d=O(\log S)\)，这些界同时在所考虑的各层成立的概率为 \(1-o(1)\)。这里无须不同整数或不同层之间具有独立性。此时 \(C_j=1\)，故引理~\ref{lem:discrepancy} 再次给出所需的 \(\rho|T_1|/2\) 个列表元素，对例外集以外的每个整数均成立。
+
+最后固定整数 \(S^{D_0}<u\le e^m\)。此时 \(w=\log u\)；由引理~\ref{lem:random}、Markov 不等式及对 \(1\le l\le\lfloor u^{4\eta}\rfloor\) 的并集上界可得
+\begin{align*}
+ &
+ \Prob\left(
+  \max_{1\le l\le\lfloor u^{4\eta}\rfloor}
+   \left|2^{-m}\sum_{t\in T_i}\e(lt/u)\right|>u^{-3\eta}
+ \right)\\
+ &\hspace{2em}\le u^{10\eta-0.01}
+ =u^{-0.009}\le u^{-0.005}
+\end{align*}
+这对每个块 \(i\) 均成立。若该块成功，取尺度 \(\log u\)，由引理~\ref{lem:discrepancy} 得到一个满足下式的列表元素：
+\[
+ u\lceil t/u\rceil-t<u^{1-\eta}.
+\]
+对所固定的 \(u\)，这 \(R=1000\) 个块相互独立。因此所有块均失败的概率至多为 \(u^{-5}\)。对全部末层整数取并集上界，得到
+\[
+ \Prob(\text{某个末层整数没有成功的块})
+ \le \sum_{u>S^{D_0}}u^{-5}=o(1).
+\]
+因此，以趋于一的概率，每个末层整数同时拥有一个合适的约数。
+
+上述失败概率与中间层失败概率之和为 \(o(1)\)。因此存在一种实现同时满足两组要求。固定该实现及相应的 \(M\)。由于 \(e^{-0.009m}\le e^{-0.001m}\)，同一个 \(c_*=0.001\) 对每一层均适用。这样，对固定的 \(S\) 与 \(C\)，同一个 \(M\) 同时具备上述两个性质，得证。
+\end{proof}
