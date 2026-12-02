@@ -1,0 +1,308 @@
+\section{算术系数与极限公式}\label{sec:limits}
+
+前几节已将取值的计数化为对具有共同长素数前缀的互异元组计数。现在先对最大素数求和，再用体积代替前缀的其余部分。较短的尾部仍离散处理：先将不同见证给出的区域取并，然后计算体积。本节始终先固定 $H$，继而令 $x$ 趋于无穷，最后才令 $H$ 趋于无穷。特别地，$P=\lfloor\log\log H\rfloor$、$R=m-H$ 及 $L=m-P$ 始终对应于式~\eqref{eq:cuts} 中的两个截断位置。
+
+\subsection{对最大素数求和}
+
+设 $\mathcal D_H(x)$ 为如下互异数据 $(d,p_1,\ldots,p_R)$ 所成的集合：存在素数 $p_{R+1},\ldots,p_L$ 和正整数 $a$，在略去 $p_0$ 后满足式~\eqref{eq:basic} 的基本条件，且
+\[
+ d=\varphi(w),\qquad w=p_{R+1}\cdots p_La.
+\]
+这些条件中仍约定 $u_0=B$。因此，指标为零的不等式约束上述数据及其见证，与最后如何选取 $p_0$ 无关。对任意函数 $f:[1,\infty)\to[0,1]$，定义
+\begin{equation}
+ M_f(x;H)=
+ \sum_{(d,p_1,\ldots,p_R)\in\mathcal D_H(x)}
+ \frac{f(\ell(d)/d)}{d\prod_{i=1}^R(p_i-1)}.
+ \label{eq:mass}
+\end{equation}
+无论同一组数据有多少个见证，它都只计入一次。取 $f=1$ 时，此定义与最小原像之比无关。
+
+沿用记号 $K_H=\exp(CP\rho^{-P})=H^{o(1)}$，并容许在上界中增大绝对常数 $C$。对各见证求和，由欧拉函数的不等式
+\begin{equation}
+ \frac{1}{\varphi(p_{R+1}\cdots p_La)}
+ \le \frac{1}{\varphi(a)}
+       \prod_{i=R+1}^L\frac{1}{p_i-1}
+ \label{eq:tail-reciprocal-majorant}
+\end{equation}
+及引理~\ref{lem:boxes} 可得
+\begin{equation}
+ 0\le M_f(x;H)\le M_1(x;H)\ll K_HG_m.
+ \label{eq:mass-upper}
+\end{equation}
+事实上，由式~\eqref{eq:projected-mass}，全部 $L$ 个素数坐标的倒数和为 $O(G_m)$；由式~\eqref{eq:smooth-cost}，所有容许的光滑余因子的无约束倒数和为 $O(K_H)$。式~\eqref{eq:tail-reciprocal-majorant} 中用不等式，故也涵盖 $p_L$ 整除 $a$ 的情形。
+
+\begin{proposition}[不加权的素数和]\label{prop:mass} 对每个固定的 $c>1$，$t=x$ 与 $t=x/c$ 均满足
+\begin{equation}
+ V(t)=\frac{t}{\log x}
+ \bigl(M_1(x;H)+E_H(t;x)G_m\bigr),
+ \qquad
+ \lim_{H\to\infty}\limsup_{x\to\infty}
+ \max_{t\in\{x,x/c\}}|E_H(t;x)|=0.
+ \label{eq:mass-count}
+\end{equation}
+两个公式内的参数均由同一个 $x$ 确定。
+\end{proposition}
+
+\begin{proof}
+固定 $\mathcal D_H(x)$ 中的一组数据，置
+\[
+ D=d\prod_{i=1}^R(p_i-1).
+\]
+因为 $d\le w$，由确定性的界~\eqref{eq:cofactor-size} 可得
+\[
+ 1\le D\le p_1\cdots p_La\le\exp((\log x)^{0.8}).
+\]
+可作为最大素数的恰为 $x^{0.9}\le p_0\le 1+t/D$。当 $x$ 足够大时，余下的素因子都小于 $x^{0.9}$，所以这一选择既不会使前缀出现重复的素因子，也不会带来新的排序条件。端点 $t/D$ 一致地落在 $[x^{1-o(1)}/c,x]$ 中。由于 $\log(t/D)=\log x+o(\log x)$ 一致成立，用素数定理得到
+\[
+ \#\{p_0:x^{0.9}\le p_0\le1+t/D\}
+ =\frac{t}{D\log x}\bigl(1+o_{x\to\infty;H,c}(1)\bigr).
+\]
+下端截断的相对代价为 $O(x^{-0.1+o(1)})$，对所有数据一致。对此式求和并利用式~\eqref{eq:mass-upper}，可知 $\mathcal T(t)$ 的计数主项为 $tM_1/\log x$，误差为 $o_{x\to\infty;H,c}(xG_m/\log x)$。由命题~\ref{prop:unique-prefix} 可将 $\#\mathcal T(t)$ 换为 $V(t)$，其误差归一化后的累次极限为零。由于 $t$ 为 $x$ 或 $x/c$，式~\eqref{eq:mass-count} 得证。
+\end{proof}
+
+命题~\ref{prop:mass} 中两个公式具有共同的质量，这已经足以推出固定伸缩倍数的结论，无须先将此质量与算术系数联系起来。
+
+\begin{corollary}[固定伸缩倍数]\label{cor:fixed-scaling} 对每个固定实数 \(c>0\)，有
+\[
+ \frac{V(cx)}{V(x)}\longrightarrow c.
+\]
+\end{corollary}
+
+\begin{proof}
+先设 \(c>1\)。在 \(t=x\) 与 \(t=x/c\) 两处应用命题~\ref{prop:mass}，均使用同一组 \(M_1(x;H)\) 与 \(G_m(x)\)。两式相减得到
+\[
+ \frac{(V(x)-cV(x/c))\log x}{xG_m}
+ =E_H(x;x)-E_H(x/c;x).
+\]
+由 Ford 的估计~\eqref{eq:ford-scale}，存在正常数 \(c_-\)，使 \(V(x)\log x/(xG_m)\ge c_-\) 对充分大的 \(x\) 成立。因此
+\[
+ \limsup_{x\to\infty}
+ \left|1-\frac{cV(x/c)}{V(x)}\right|
+ \le\frac1{c_-}\limsup_{x\to\infty}
+       \bigl(|E_H(x;x)|+|E_H(x/c;x)|\bigr).
+\]
+令 \(H\) 趋于无穷，再用 \(cx\) 代替 \(x\) 即得断言。这也涵盖了 \(m(x)\) 与 \(m(x/c)\) 不同的自变量，因为后一个整数从未进入比较。无须相位系数具有连续性，也无须相位区间两端的值相等。
+
+\(c=1\) 时结论显然。若 \(0<c<1\)，则对伸缩倍数 \(1/c>1\) 与自变量 \(y=cx\) 使用刚证的结果，再取倒数即得所述极限。
+\end{proof}
+
+\subsection{有限尾部与连续前缀}
+
+式~\eqref{eq:AH} 中的见证集随相位而改变，但当 $H$ 固定时，其所有可能成员均属于同一个有限集。由此可在不要求连续性的情况下得到一致极限。
+
+\begin{lemma}[尾部数据的一致有限性]\label{lem:finite-tail-data} 对每个充分大的固定 $H$，令 $0\le s<1$ 及所有 $d$ 遍历其允许值，则全部 $\mathcal W_{H,s}(d)$ 的并集有限。其中所有素数坐标、整数坐标以及欧拉函数值都有仅依赖于 $H$ 的显式上界。对于这些数据，一致地有
+\begin{equation}
+ 0\le D(h,\eta)\ll_H\log(2h)\qquad(h\ge H).
+ \label{eq:tail-D-bound}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+写 $a_*=\lambda/\rho$，于是 $\lambda\le\alpha_s<a_*$。设
+\[
+ q_H=\left\lceil\exp\exp(1.1a_*H\rho^{-H})\right\rceil,
+ \qquad
+ A_H^*=\left\lceil\exp\exp(2a_*P\rho^{-P})\right\rceil.
+\]
+每个见证都属于有限集 $\{1,\ldots,q_H\}^{H-P}\times\{1,\ldots,A_H^*\}$。其相应整数 $w$ 及欧拉函数值 $d$ 满足 $d\le w\le A_H^*q_H^{H-P}$。这些界均不涉及 $x$ 或 $s$。最后，由于 $a_j=\int_j^{j+1}\log t\,\dd t\le\log(j+1)$，定义~\eqref{eq:tail-D} 及尾部坐标有界性给出 \eqref{eq:tail-D-bound}。
+\end{proof}
+
+对 $s=\theta(x)$ 与 $\eta\in\mathcal W_{H,s}(d)$，用 $u_0=B$ 以及下列条件定义区域 $\mathcal K_\eta\subset\mathbb R^R$：
+\begin{equation}
+ u_i-\sum_{r=i+1}^Ra_{r-i}u_r\ge D(m-i,\eta)
+ \qquad(0\le i\le R).
+ \label{eq:prefix-region}
+\end{equation}
+这些不等式蕴含 $u_i\ge0$。这里的坐标 $u_i$ 取实值，已去掉素数的粗分带限制。用 $\operatorname{Vol}_R$ 表示 $R$ 维 Lebesgue 测度。
+
+\begin{lemma}[见证区域并集的体积]\label{lem:tail-volume} 存在数 $\delta_H\to0$，使得关于 $f:[1,\infty)\to[0,1]$ 一致地有
+\begin{equation}
+ \limsup_{x\to\infty}
+ \left|\frac{M_f(x;H)}{G_m}
+ -\frac1{G_m}\sum_{d:\mathcal W_{H,\theta}(d)\ne\varnothing}
+ \frac{f(\ell(d)/d)}d
+ \operatorname{Vol}_R
+ \bigcup_{\eta\in\mathcal W_{H,\theta}(d)}\mathcal K_\eta
+ \right|\le\delta_H.
+ \label{eq:mass-volume}
+\end{equation}
+此外，对每个非空有限集 $T\subseteq\mathcal W_{H,\theta}(d)$，有
+\begin{equation}
+ \operatorname{Vol}_R\bigcap_{\eta\in T}\mathcal K_\eta
+ =G_R\left(1-\frac1B\sum_{h=H}^m g_{m-h}
+       \max_{\eta\in T}D(h,\eta)\right)_+^R.
+ \label{eq:intersection-volume}
+\end{equation}
+这里 $z_+=\max(z,0)$。
+\end{lemma}
+
+\begin{proof}
+取交集时，应在每个松弛坐标上施加所有见证阈值中的最大值。
+
+\paragraph{交集的体积。} 令 $C_i=\max_{\eta\in T}D(m-i,\eta)$，引入前缀的松弛变量
+\[
+ t_i=u_i-\sum_{r=i+1}^Ra_{r-i}u_r\qquad(0\le i\le R).
+\]
+由引理~\ref{lem:simplex} 有 $\sum_{i=0}^Rg_it_i=B$，从 $(u_1,\ldots,u_R)$ 到 $(t_1,\ldots,t_R)$ 的换元行列式为一。交集由对所有 $i$ 施加的 $t_i\ge C_i$ 给出，其中也包括 $i=0$。作 $C_i$ 的平移后，剩下可用尺度为 $B-\sum_i g_iC_i$ 的单纯形。其体积为
+\[
+ \frac{(B-\sum_{i=0}^Rg_iC_i)_+^R}
+ {R!\prod_{i=1}^Rg_i},
+\]
+置 $h=m-i$ 即得式~\eqref{eq:intersection-volume}。还须将并集的体积与素数质量比较。
+
+\paragraph{从素数求和到体积。} 对 $P\le h<H$ 作对应 $Q_h=p_{m-h}$。这些正是指标为 $R+1,\ldots,L$ 的素数。固定尾部见证 $\eta$ 后，原来的前缀条件包括粗分带限制和下列不等式：
+\begin{equation}
+ \xi_i u_i-\sum_{r=i+1}^Ra_{r-i}u_r\ge D(m-i,\eta)
+ \qquad(0\le i\le R).
+ \label{eq:perturbed-prefix-region}
+\end{equation}
+此处必须对 $\eta\in\mathcal W_{H,\theta}(d)$ 取并：同一素数前缀即使容许多个见证，对 \eqref{eq:mass} 的贡献也只有一份。
+
+先将素数倒数和换成具有原分带及 $\xi_i$ 条件的上述并集的体积。在完全包含于并集的一个单位盒中，由引理~\ref{lem:boxes}，各素数倒数和的乘积与盒体积之间的相对误差为 $O(\sum_{i=1}^R e^{-c b_i})=O(e^{-c' b_R})$。随着 $i$ 减小，$b_i$ 按几何级数增长，使该估计与 $R$ 无关。换成体积之前，仿照式~\eqref{eq:tail-reciprocal-majorant} 对各见证求和，可知总质量和总体积都为 $O(K_HG_m)$。
+
+若单位盒与并集相交但不完全包含于其中，选取一个其区域与盒相交的见证。该见证的区域不可能包含整个盒。因此该盒位于某个前缀分带端点的薄壳内，或位于式~\eqref{eq:perturbed-prefix-region} 的某个不等式取等处的 $O(h_i^2)$ 邻域内。为求上界，利用 \eqref{eq:tail-reciprocal-majorant} 将这些薄壳对见证求和。将离散尾部坐标也加厚为单位盒，并对 $1/\varphi(a)$ 求和，代价为 $O(K_H)$。这样得到的全部 $L$ 坐标盒都由引理~\ref{lem:boxes} 及命题~\ref{prop:discard} 的薄壳估计覆盖，其贡献为 $o_H(1)G_m$。具体地，满足 $h=m-i$ 的指标的切片系数为 $Lg_i/B\ll\rho^h$，所以各薄壳上界之和至多为
+\[
+ O\!\left(K_H\sum_{h\ge H}
+       (h e^{-h/40}+h^3\rho^h)\right)G_m.
+\]
+使用命题~\ref{prop:discard} 中较宽的 $O(K_HH^{-2})G_m$ 薄壳估计也已足够。
+
+\paragraph{去掉松弛变量中的扰动。} 对于 $i\le R$，将 $\xi_i$ 换成 $1$，并保留分带。去掉的区域落在厚度为 $O(e^{-h_i/40}b_i)$ 的薄壳中，单位盒加厚的误差与先前相同。其归一化的贡献至多为
+\[
+ O\!\left(K_H\sum_{h\ge H}
+       (h e^{-h/40}+h^3\rho^h)\right)=o_H(1).
+\]
+两个薄壳估计都适用于并集，因为求上界时可以对各见证求和，同时有 $0\le f\le1$。
+
+\paragraph{去掉前缀的分带。} 对满足现在已去除扰动的前缀不等式的每个点，迭代递推关系得到
+\begin{equation}
+ u_i\ge g_{R+1-i}v_{H-1}\gg H\rho^{-h_i}
+ \qquad(0\le i\le R),
+ \label{eq:unbanded-prefix-lower}
+\end{equation}
+其中 $v_{H-1}=\log_2Q_{H-1}$。事实上，在每个前缀不等式中保留第一个尾部坐标的贡献，将其余非负的尾部贡献略去，再应用 $g$ 的递推关系。$v_{H-1}$ 的尾部分带与 \eqref{eq:g-asymptotic} 共同给出上述下界。将 $H-P$ 个尾部坐标加厚，使第 $i$ 个不等式改变 $O(H\log(h_i+1))$。扩大量 $C h_i^2\rho^{h_i}u_i$ 至少为 $CHh_i^2$ 的一个正常数倍，因而可吸收该误差。结合保留下来的尾部分带，整个区域遂落在引理~\ref{lem:boxes} 的扩大单纯形内。
+
+为在求和时不引入见证数的因子，使用 \eqref{eq:tail-reciprocal-majorant}，先固定 $a$。将尾部坐标划分为半开单位盒 $\mathcal C=\prod_{h=P}^{H-1}\mathcal C_h$。设 $\mathcal U_{\mathcal C}$ 为 $\mathcal K_\eta$ 对满足 $(\log_2Q_h)_h\in\mathcal C$ 的所有容许见证 $\eta=((Q_h),a)$ 所取的并集。设 $E$ 为违反至少一个已去掉的分带限制的前缀点的集合。将同一盒内的倒数权合并，得到
+\begin{align*}
+ &\sum_{\substack{\eta=((Q_h),a)\text{ 容许}\\
+                   (\log_2Q_h)_h\in\mathcal C}}
+ \frac{\operatorname{Vol}_R(\mathcal K_\eta\cap E)}
+      {\prod_h(Q_h-1)}\\
+ &\quad\le
+ \left(\prod_{h=P}^{H-1}
+       \sum_{\log_2q\in\mathcal C_h}\frac1{q-1}\right)
+       \operatorname{Vol}_R(\mathcal U_{\mathcal C}\cap E)\\
+ &\quad\ll\operatorname{Vol}_L
+       \bigl((\mathcal U_{\mathcal C}\cap E)\times\mathcal C\bigr).
+\end{align*}
+$q$ 均取素数求和。由式~\eqref{eq:mertens-box} 及各尾部坐标下端点的几何增长，该乘积关于尾部坐标个数一致地为 $O(1)$。这里 $R+(H-P)=L$，且 $\mathcal C$ 的体积为一。根据上面的扩大论证，右端各集合都包含于同一个扩大的 $L$ 单纯形中。尾部各盒互不相交，因此对其体积求和仅将该单纯形的某个子集计算一次。最后，在共同的光滑数范围内对 $1/\varphi(a)$ 求和，其代价为 $O(K_H)$。这些界在每个相位分别成立，不要求比较相邻相位的见证集。
+
+通过缩放将扩大单纯形映入真正的 $L$ 坐标单纯形。其 Jacobian 所产生的因子有界，直到指标 $R$ 为止，各坐标的缩放因子为
+\[
+ 1+O\!\left(\sum_{h\ge H}
+       (e^{-h/40}+h^2\rho^h)\right)=1+o_H(1).
+\]
+先取 $H$ 充分大，再取 $x$ 充分大，则违反一个已去掉的 $[0.9\widetilde b_i,1.1\widetilde b_i]$ 分带，就会在真正的单纯形中违反 $[0.95b_i,1.05b_i]$ 分带。引理~\ref{lem:concentration} 可用于维数 $L=m-P$，因为 $h_i\ge H$ 且 $P/H\to0$。对它的上界求和，得到单纯形体积的 $O(e^{-cH})$ 倍。再计入光滑余因子的因子后，新增体积至多为 $O(K_He^{-cH})G_m=o_H(1)G_m$。由此得证式~\eqref{eq:mass-volume}。这些估计中的常数均关于 $\theta$ 一致，因为 $\lambda\le\alpha_\theta<\lambda/\rho$ 且 $\alpha/\alpha_\theta=1+o_{x\to\infty;H}(1)$。
+
+\end{proof}
+
+\subsection{算术逼近}
+
+\begin{proposition}[以有限系数作逼近]\label{prop:tail-limit} 存在一列数 $\varepsilon_H\to0$，使得对于每个 $f:[1,\infty)\to[0,1]$，
+\begin{equation}
+ \limsup_{x\to\infty}
+ \left|\frac{M_f(x;H)}{G_m}-A_H(f;\theta(x))\right|
+ \le\varepsilon_H.
+ \label{eq:uniform-approximation}
+\end{equation}
+上界与 $f$ 和相位无关。每个 $A_H(f;s)$ 都是有限和，其中只涉及 $f$ 在显式有界的有理自变量处的取值，以及其指数权重中的绝对收敛级数。此外 $A_H(f;s)\ge0$。
+\end{proposition}
+
+\begin{proof}
+对式~\eqref{eq:mass-volume} 中的并集使用有限容斥原理，再应用式~\eqref{eq:intersection-volume}。对非空见证子集 $T$，记
+\[
+ C_T(h)=\max_{\eta\in T}D(h,\eta),\qquad
+ S_T=\sum_{h=H}^{\infty}\rho^hC_T(h),\qquad
+ q_{m,T}=\frac1B\sum_{h=H}^mg_{m-h}C_T(h).
+\]
+由式~\eqref{eq:tail-D-bound}，$S_T$ 的级数绝对收敛。对固定 $H$，引理~\ref{lem:finite-tail-data} 的有限全集给出了可能的见证及其子集个数的一致上界，也使下文的所有估计关于相位一致，即使某些见证随相位改变而进出见证集也如此。
+
+利用 $B=\alpha m\rho^{-m}$ 和 \eqref{eq:g-asymptotic}，得到
+\begin{align*}
+ q_{m,T}
+ &=\frac{\gamma}{\alpha m}
+       \sum_{h=H}^m\rho^h C_T(h)
+       +O_H\!\left(\frac{m\log(2m)}B\right)\\
+ &=\frac{\gamma}{\alpha m}S_T+o_{x\to\infty;H}(m^{-1}).
+\end{align*}
+略去的几何级数尾项为 $O_H(\rho^m\log(2m))$。特别地，有 $q_{m,T}=O_H(1/m)$，故
+\[
+ (1-q_{m,T})_+^{m-H}
+ =\exp\!\left(-\frac\gamma{\alpha_\theta}S_T\right)
+       +o_{x\to\infty;H}(1).
+\]
+这里用到了统一的尺度关系~$\alpha/\alpha_\theta=1+O(\log m/m)$ 以及 $(m-H)q_{m,T}^2=O_H(1/m)$。前置因子满足
+\begin{equation}
+ \frac{G_{m-H}}{G_m}
+ =\prod_{l=0}^{H-1}\frac{(m-l)g_{m-l}}B
+ =\left(\frac\gamma{\alpha_\theta}\right)^H
+    \rho^{H(H-1)/2}+o_{x\to\infty;H}(1).
+ \label{eq:volume-prefactor-limit}
+\end{equation}
+在 $H$ 固定时，项数有界。因此，容斥表达式与式~\eqref{eq:AH} 中 $A_H(f;\theta(x))$ 之差为 $o_{x\to\infty;H}(1)$，对相位一致，且整个推导未因见证不唯一而重复计数。结合引理~\ref{lem:tail-volume}，即得式~\eqref{eq:uniform-approximation}。
+
+由式~\eqref{eq:tail-events} 中有限并集的概率解释可得非负性：并集的概率及外层权重均非负。
+\end{proof}
+
+\subsection{一致收敛与渐近等价式}
+
+上述逼近适用于当前考察的每个有界非负权函数。要在 $H$ 增大时证明收敛，须有一个与 $H$ 无关的量可供比较。对于 $f=1$，该量是归一化的欧拉函数值计数。第~\ref{sec:companion} 节将针对每个 $f_k$ 给出另一种比较量。
+
+\begin{lemma}[由共同比较量推出收敛]\label{lem:coefficient-convergence} 固定 $f:[1,\infty)\to[0,1]$。设实函数 $C_f(x)$ 与 $H$ 无关，且存在数 $\eta_H\to0$ 满足
+\begin{equation}
+ \limsup_{x\to\infty}
+ \left|C_f(x)-\frac{M_f(x;H)}{G_m}\right|\le\eta_H.
+ \label{eq:common-comparison}
+\end{equation}
+则 $A_H(f;s)$ 关于 $0\le s<1$ 一致收敛到第~\ref{sec:statements} 节定义的极限 $A(f;s)$，并且
+\begin{equation}
+ C_f(x)=A(f;\theta(x))+o(1).
+ \label{eq:comparison-limit}
+\end{equation}
+如果对所有充分大的 $x$ 还有 $c_-\le C_f(x)\le c_+$，则对每个 $s\in[0,1)$ 都有 $c_-\le A(f;s)\le c_+$。
+\end{lemma}
+
+\begin{proof}
+由命题~\ref{prop:tail-limit}，
+\[
+ \limsup_{x\to\infty}
+ |C_f(x)-A_H(f;\theta(x))|\le\zeta_H,
+ \qquad \zeta_H=\eta_H+\varepsilon_H\longrightarrow0.
+\]
+每个相位都会在任意大的实自变量处出现。事实上，函数
+\[
+ \psi(B)=\frac{\log B-\log\log B}{\lambda}
+\]
+在 $B>e$ 上连续且严格递增，并趋于无穷。给定 $s\in[0,1)$，解方程 $\psi(B_n)=n+s$，置 $x_n=\exp(\exp B_n)$。于是严格地有 $m(x_n)=n$ 和 $\theta(x_n)=s$。沿同一列比较指标 $H$ 和 $K$，得到
+\[
+ |A_H(f;s)-A_K(f;s)|\le\zeta_H+\zeta_K.
+\]
+此界与 $s$ 无关，故这些函数构成一致 Cauchy 列。特别地，$\sup_s|A_H(f;s)-A(f;s)|\le\zeta_H$。将这一不等式与先前的上极限界结合，再令 $H$ 趋于无穷，得到式~\eqref{eq:comparison-limit}。若 $C_f$ 介于 $c_-$ 与 $c_+$ 之间，则在每列相位恰好固定的自变量上应用这些界，再令 $H$ 增大，即得所述对 $A$ 的界。这里不曾用到相位方向的连续性。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:main} 的证明] 令
+\[
+ C_1(x)=\frac{V(x)\log x}{xG_m}.
+\]
+取 $t=x$，由命题~\ref{prop:mass} 得到 \eqref{eq:common-comparison}。故引理~\ref{lem:coefficient-convergence} 证明 $A(1;s)$ 的极限一致存在，并给出 $C_1(x)=A(1;\theta(x))+o(1)$。Ford 的双边估计~\eqref{eq:ford-scale} 给出 $C_1$ 的正的绝对上下界常数 $c_-,c_+$。同一引理又给出
+\[
+ 0<c_-\le A(1;s)\le c_+<\infty\qquad(0\le s<1).
+\]
+因此，上面的加性逼近等价于
+\[
+ V(x)\sim\frac{x}{\log x}G_mA(1;\theta(x)).
+\]
+这一公式的系数已用有限算术表达式 \eqref{eq:AH} 定义。利用计数函数 $V$ 则证明了这些表达式收敛并得到上下界。
+
+对每个 \(c>0\)，定理的其余断言即由推论~\ref{cor:fixed-scaling} 得出。
+\end{proof}

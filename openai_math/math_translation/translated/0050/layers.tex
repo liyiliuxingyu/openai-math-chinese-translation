@@ -1,0 +1,363 @@
+\section{平移素数乘积的比较}\label{sec:layers}
+
+下面估计两个有序素数列给出相同平移乘积的方式数。
+这里的平移因子指素数减一所得的整数，各平移因子的最大素因子落在彼此分离的区间中。
+从最小区间出发，我们逐个区间揭示这些素因子。
+每一步只需同时施加两个或三个取素数值的条件，因此即使区间个数增加，所得常数仍可保持一致。
+
+分层分解及对两种因子分解的比较可追溯至 Maier 与 Pomerance 的工作~\cite[第~3 节]{MaierPomerance1988}，Ford 在引理~5.1 的证明中又作了发展 \cite{FordTotients2013}。
+我们证明此处需要的版本，并明确给出它对层数的依赖。
+特别地，超过最后一个截断点的部分，要求整个乘积无平方因子。
+若只要求每个平移因子分别无平方因子，则不足以推出下文的因子分配估计。
+
+\subsection{适用于两个或三个线性形式的一致筛估计}
+
+\begin{lemma}\label{lem:sieve} 存在绝对常数 $C$ 和 $y_0$，具有如下性质。
+设 $y\ge y_0$，置 $B_y=\log_2 y$，并令 $1\le A,A'\le y$ 为整数。
+考虑以下两个线性形式
+\[
+ n,\quad An+1,
+\]
+或以下三个线性形式
+\[
+ n,\quad An+1,\quad A'n+1,\qquad A\ne A'.
+\]
+对应地令 $k=2$ 或 $3$，并以 $\mathcal P$ 表示使上述各线性形式同时取素数值的正整数集合。
+则对 $X\ge3$ 一致地有
+\begin{equation}\label{eq:sieve-count}
+ \#(\mathcal P\cap[1,X])
+ \le C\frac{X B_y^k}{(\log X)^k}.
+\end{equation}
+此外，对 $3\le U\le Y$ 一致地有
+\begin{equation}\label{eq:sieve-reciprocal}
+ \sum_{\substack{n\in\mathcal P\\U\le n\le Y}}\frac1n
+ \le C\frac{B_y^k}{(\log U)^{k-1}}.
+\end{equation}
+系数无须受 $X$ 或 $U$ 的函数控制。
+\end{lemma}
+
+\begin{proof} 考虑本原、互异、可容许的整系数线性形式 $a_jn+b_j$，其首项系数为正，且下式定义的行列式量 $\Delta$ 非零。
+Ford 的一致上界筛~\cite[定理~2.5]{FordSieve2023} 给出
+\begin{equation}\label{eq:sieve-determinant}
+ \begin{gathered}
+ \#\{1\le n\le X:a_jn+b_j\text{ 为素数，对每个 }j\}
+ \ll_k\frac{X}{(\log X)^k}
+ \left(\frac{\Delta}{\varphi(\Delta)}\right)^k,\\
+ \Delta=\left|\prod_j a_j
+       \prod_{j<l}(a_jb_l-a_lb_j)\right|.
+ \end{gathered}
+\end{equation}
+这里可容许是指不存在某个素数，使得对每个整数输入，各形式的乘积都被它整除。
+即使系数变化，隐常数也只依赖于 $k$。
+本文所用的形式自动是本原的，两种情形的行列式量除符号外分别为 $A$ 和 $AA'(A-A')$。
+它们均非零，绝对值至多为 $y^3$。
+
+若所给形式不可容许，则造成障碍的某个素数至多为 $k$，因为每一本原线性形式模该素数至多有一个根。
+对于任何使各形式同时取素数值的输入，其中某一形式必等于此素数。
+每个这样的等式至多有一个解，故共有至多 $k$ 个输入，其贡献可被 \eqref{eq:sieve-count} 吸收。
+
+若形式可容许，初等估计
+\[
+ \frac{d}{\varphi(d)}\ll\log_2(d+10)\qquad(d\ge1)
+\]
+与 \eqref{eq:sieve-determinant} 一起给出 \eqref{eq:sieve-count}。
+为说明其一致性，在 $\log(d+10)$ 处分割关于 $d$ 的素因子的乘积。
+由 Mertens 乘积估计，第一部分为 $O(\log_2(d+10))$。
+对其余部分，利用 $\sum_{p\mid d}\log p\le\log d$ 控制素因子倒数和，给出有界的因子。
+由于 $k$ 只取 $2$ 和 $3$ 两个值，全部常数均为绝对常数。
+
+最后，在系数固定时对 \eqref{eq:sieve-count} 作分部求和，得到
+\[
+ \sum_{\substack{n\in\mathcal P\\U\le n\le Y}}\frac1n
+ \ll B_y^k\left(\frac1{(\log Y)^k}
+       +\int_U^Y\frac{\dd t}{t(\log t)^k}\right)
+ \ll\frac{B_y^k}{(\log U)^{k-1}}.
+\]
+这也计入了下端点可能出现的素数。
+\end{proof}
+
+\subsection{比较估计}
+
+对正整数 $n$ 及实数 $Z$，称其由大于 $Z$ 的素数支撑的部分为 $\prod_{p^a\parallel n,\ p>Z}p^a$。
+本文使用定义~\ref{def:normal} 中的 $S$-正规性。
+
+下述上界中起关键作用的是 $\log y$ 的指数。
+在应用时，一个严格的单纯形不等式确保截断参数的加权和连同其误差一起，比 $1$ 小一个可控制的量。
+因此，该指数小于 $-1$。
+即使将隐藏在光滑余因子中的元组数据恢复出来，这一额外节省也足以吸收其他因子。
+这里必须按重数估计有序对。
+只控制发生碰撞的值有多少，不能控制映到这些值上的元组个数。
+
+\begin{proposition}\label{prop:comparison} 存在绝对常数 $C$ 和 $y_0$ 使下述结论成立。
+设 $y\ge y_0$，置 $B_y=\log_2 y$，令 $b$ 为满足 $1\le b\le B_y$ 的整数。
+设实截断值满足
+\[
+ Y_0=y,\qquad \e^\e\le S\le Y_b,
+ \qquad Y_{j+1}<U_j<Y_j\quad(0\le j<b).
+\]
+置
+\[
+ \nu_j=\frac{\log_2 Y_j}{B_y}\quad(0\le j\le b),
+ \qquad
+ \mu_j=\frac{\log_2 U_j}{B_y}\quad(0\le j<b),
+ \qquad
+ \delta=\sqrt{\frac{\log_2 S}{B_y}}.
+\]
+固定一个满足 $P^+(D)\le Y_b$ 的正整数 $D$ 及一个实数 $r\ge1$。
+令 $N$ 表示有序元组
+\[
+ (p_0,\ldots,p_{b-1},q_0,\ldots,q_{b-1},D')
+\]
+的个数，其中 $D'$ 为正整数，并且满足以下条件。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $p_j,q_j$ 均为 $S$-正规素数，$p_j\ne q_j$，且
+\[
+  U_j\le P^+(p_j-1),P^+(q_j-1)\le Y_j
+  \qquad(0\le j<b).
+ \]
+
+\item $P^+(D')\le Y_b$，且
+\[
+  D\prod_{j=0}^{b-1}(p_j-1)
+  =D'\prod_{j=0}^{b-1}(q_j-1)\le\frac yr.
+ \]
+
+\item 条件 \textup{(ii)} 中的公共乘积在所有大于 $Y_b$ 的素数处无平方因子。
+\item $p_0-1$ 中由大于 $Y_1$ 的素数支撑的部分超过 $\sqrt y$。
+\end{enumerate} 则
+\begin{equation}\label{eq:comparison}
+ \begin{split}
+ N\le{}&\frac{y}{rD}(CB_y^6)^b(b+1)^{\Omega(D)}
+       (\log Y_b)^{1+3b\log(b(b+1))}\\
+ &\quad\times
+ (\log y)^{-2+\sum_{j=1}^{b-1}a_j\nu_j+E_b},
+ \end{split}
+\end{equation}
+其中
+\begin{equation}\label{eq:comparison-error}
+ E_b=2\sum_{j=1}^{b-1}(\nu_j-\mu_j)
+      +\delta\sum_{i=2}^b(i\log i+i).
+\end{equation}
+这里 $a_j$ 如 \eqref{eq:aj} 所定义。
+空和取零。
+特别地，当 $b=1$ 时，条件 \textup{(iv)} 中的截断值为 $Y_1=Y_b$。
+\end{proposition}
+
+\begin{proof} 先描述各层及将其合并的加权求和。
+随后对顶层作计数，估计一般的较低层，最后对小素因子求和。
+
+\paragraph{各层的构型} 对 $0\le i\le b$ 和 $0\le j<b$，令
+\[
+ s_{i,j}=\prod_{\substack{p^a\parallel p_j-1\\p\le Y_i}}p^a,
+ \qquad
+ s'_{i,j}=\prod_{\substack{p^a\parallel q_j-1\\p\le Y_i}}p^a.
+\]
+将条件~\textup{(ii)} 中的等式限制到不超过 $Y_i$ 的素数，所得公共乘积为
+\[
+ s_i^\#=D\prod_{j=0}^{b-1}s_{i,j}
+        =D'\prod_{j=0}^{b-1}s'_{i,j}.
+\]
+对 $1\le i\le b$，置
+\[
+ t_{i,j}=\frac{s_{i-1,j}}{s_{i,j}},\qquad
+ t'_{i,j}=\frac{s'_{i-1,j}}{s'_{i,j}},\qquad
+ t_i^\#=\frac{s_{i-1}^\#}{s_i^\#}.
+\]
+每个 $t_i^\#$ 都无平方因子，且其素因子均位于 $(Y_i,Y_{i-1}]$ 内。
+当 $j\ge i$ 时，因子 $t_{i,j}$ 和 $t'_{i,j}$ 均等于 $1$，因此
+\begin{equation}\label{eq:layer-two-allocations}
+ t_i^\#=\prod_{j=0}^{i-1}t_{i,j}
+        =\prod_{j=0}^{i-1}t'_{i,j}.
+\end{equation}
+可见，每一层都是把同一个无平方因子整数的素因子分配到 $i$ 个有标号的位置上，左右两边各分配一次。
+
+令 $\mathcal C_i$ 表示由 $N$ 所计元组产生的构型
+\[
+ \sigma_i=(D',s_{i,0},\ldots,s_{i,b-1},
+                   s'_{i,0},\ldots,s'_{i,b-1})
+\]
+的集合。
+通过限制所取素因子，$\mathcal C_{i-1}$ 映入 $\mathcal C_i$。
+\eqref{eq:layer-two-allocations} 中的两种分配唯一确定每一项延拓。
+从小素因子重构元组时，依次从 $\mathcal C_b$ 回到 $\mathcal C_0$。
+下文的加权计数则从顶层出发，沿相反方向求和。
+原来的元组与 $\mathcal C_0$ 一一对应，因为 $p_j=s_{0,j}+1$ 且 $q_j=s'_{0,j}+1$。
+对 $i\ge2$，我们将关于 $\sigma_i$ 一致地估计延拓项的倒数和
+\[
+ \sum_{\substack{\sigma_{i-1}\in\mathcal C_{i-1}\\
+                  \sigma_{i-1}\text{ 限制后为 }\sigma_i}}
+       \frac1{t_i^\#}.
+\]
+这正是所需权重，因为 $1/s_{i-1}^\#=1/(s_i^\#t_i^\#)$。
+
+这里的每个构型都能延拓为真正的解。
+因此，其部分公共乘积至多为 $y/r$，每个平移因子至多为 $y$，下文使用的每个固定系数或依赖于已给定变量的系数都至多为 $y$。
+为求上界而扩大求和范围时，对后一类系数须保留一切必要限制，直至相应的筛估计应用完毕。
+
+\paragraph{顶层} 只有第零个平移因子可能含大于 $Y_1$ 的素因子。
+因此，$t_1^\#$ 同时是 $p_0-1$ 和 $q_0-1$ 中素因子超过该截断值的部分，且 $t_1^\#>\sqrt y$。
+取端点 $p_0-1$ 应用正规性，得到
+\[
+ \Omega(p_0-1)
+ \le B_y+\log_2 S+\sqrt{B_y\log_2 S}\le3B_y.
+\]
+写成 $t_1^\#=t'Q$，其中 $Q=P^+(t_1^\#)$。
+即使只用较弱的 $\Omega(t_1^\#)\le4B_y$ 也可得
+\[
+ Q\ge y^{1/(8B_y)}.
+\]
+固定 $\sigma_1$ 和 $t'$ 后，补全所得的两个素数形如 $AQ+1,A'Q+1$。
+它们不相等，故 $A\ne A'$，这恰是三个线性形式的筛所要求的非零行列式条件。
+令
+\[
+ X=\frac{y}{r s_1^\#t'},
+\]
+若存在延拓，则 $X\ge Q\ge y^{1/(8B_y)}$。
+因此引理~\ref{lem:sieve} 给出 $Q$ 的个数以下式为界：
+\[
+ \ll\frac{X B_y^3}{(\log X)^3}
+ \ll\frac{y}{r s_1^\#t'}\frac{B_y^6}{(\log y)^3}.
+\]
+整数 $t'$ 无平方因子，其素因子均在 $(Y_1,y]$ 内。
+Mertens 估计给出
+\[
+ \sum_{t'}\frac1{t'}
+ \le\prod_{Y_1<p\le y}\left(1+\frac1p\right)
+ \ll\frac{\log y}{\log Y_1}.
+\]
+因此，对每一个 $\sigma_1$，均有
+\begin{equation}\label{eq:top-layer}
+ \#\{\sigma_0\text{ 限制后为 }\sigma_1\}
+ \le CB_y^6\frac{y}{r s_1^\#}
+       (\log y)^{-2-\nu_1}.
+\end{equation}
+
+\paragraph{中间层的素数条件} 固定 $2\le i\le b$ 与 $\sigma_i$。
+本层结束时，指标为 $i-1$ 的最后一个位置就已补全。
+设 $Q_1,Q_2$ 分别为该位置在两侧的最大素因子，二者均属于 $[U_{i-1},Y_{i-1}]$。
+
+先设 $Q_1=Q_2=Q$。
+从 $t_i^\#$ 中删去唯一一次出现的 $Q$，余下的整数记为 $t$。
+固定 $t$ 的两侧分配后，补全所得素数为 $AQ+1,A'Q+1$，且 $A\ne A'$。
+由引理~\ref{lem:sieve} 得
+\begin{equation}\label{eq:shared-layer-prime}
+ \sum_Q\frac1Q\ll\frac{B_y^3}{(\log U_{i-1})^2}.
+\end{equation}
+
+现设 $Q_1\ne Q_2$，将二者都删去，得到 $t$。
+除固定其两侧分配外，还固定 $Q_1$ 在第二侧的位置与 $Q_2$ 在第一侧的位置。
+这至多有 $i^2$ 种选择。
+若两个素数均不落在另一侧的最后一个位置，则需为素数的是 $AQ_1+1$ 及 $A'Q_2+1$，取 $k=2$ 将 \eqref{eq:sieve-reciprocal} 应用两次，得到
+\begin{equation}\label{eq:distinct-layer-primes}
+ \sum_{Q_1,Q_2}\frac1{Q_1Q_2}
+ \ll\frac{B_y^4}{(\log U_{i-1})^2}.
+\end{equation}
+若 $Q_2$ 落在第一侧的最后一个位置，则 $Q_2<Q_1$。
+素数 $Q_1$ 不可能落在第二侧的最后一个位置，因为那里最大的素因子是 $Q_2$。
+此时要求为素数的是 $AQ_2Q_1+1$ 和 $A'Q_2+1$。
+先在给定 $Q_2$ 下对 $Q_1$ 求和，所用的两个形式为 $Q_1,AQ_2Q_1+1$。
+存在可行解保证 $AQ_2\le y$，故内层倒数和一致地为 $O(B_y^2/\log U_{i-1})$。
+获得这一估计后，才扩大 $Q_2$ 的范围，并对 $Q_2,A'Q_2+1$ 应用两个形式的上界。
+这样再度得到 \eqref{eq:distinct-layer-primes}。
+互换两侧时，将求和次序反转即可。
+这两种交叉放置不能同时发生，否则将同时有 $Q_1<Q_2$ 和 $Q_2<Q_1$。
+
+\paragraph{分配方式的计数} 置 $\Delta_i=\nu_{i-1}-\nu_i$。
+由正规性，单个平移因子位于 $(Y_i,Y_{i-1}]$ 的素因子个数不超过 $(\Delta_i+\delta)B_y$。
+事实上，若该平移因子本身小于上端点 $Y_{i-1}$，只须将正规性用到它自身为止。
+若其小于下端点 $Y_i$，计数即为零。
+两种情形的误差均至多为 $\sqrt{\log_2 S\,B_y}=\delta B_y$。
+只有 $i$ 个平移因子对本层有贡献，且移除已选出的特定素数只会减小计数。
+因此
+\[
+ \Omega(t)\le I_i:=i(\Delta_i+\delta)B_y.
+\]
+由于 $t$ 无平方因子，其每个素因子均可在每一侧的 $i$ 个位置中选取一个，故两侧的分配方式不超过 $i^{2\Omega(t)}$ 种。
+记
+\[
+ M_i=\sum_{Y_i<p\le Y_{i-1}}\frac1p.
+\]
+由 Mertens 估计有 $M_i\le\Delta_i B_y+O(1)$，且对截断值一致。
+因 $\delta B_y\ge\sqrt{B_y}$，增大绝对阈值 $y_0$ 可保证 $M_i\le(\Delta_i+\delta)B_y$。
+于是
+\begin{align}
+ \sum_t\frac{i^{2\Omega(t)}}t
+ &\le\sum_{n\le I_i}\frac{(i^2M_i)^n}{n!}
+ \le i^{I_i}\exp(iM_i)\notag\\
+ &\le\exp\bigl((i\log i+i)(\Delta_i+\delta)B_y\bigr).
+ \label{eq:allocation-entropy}
+\end{align}
+中间的不等式由以下做法得到：写出 $i^{2n}=i^ni^n$，使用 $i^n\le i^{I_i}$，再将余下的指数级数延至无穷。
+此步不要求 $\Delta_i/\delta$ 有任何正下界。
+
+合并 \eqref{eq:shared-layer-prime}、\eqref{eq:distinct-layer-primes} 和 \eqref{eq:allocation-entropy}，并利用 $i\le b\le B_y$ 吸收 $i^2$ 种位置选择，得到
+\begin{equation}\label{eq:intermediate-layer}
+ \sum_{\substack{\sigma_{i-1}\text{ 限制后}\\
+                  \text{为 }\sigma_i}}\frac1{t_i^\#}
+ \le CB_y^6
+ (\log y)^{-2\mu_{i-1}+(i\log i+i)(\nu_{i-1}-\nu_i+\delta)}.
+\end{equation}
+此处无平方因子假设有两项用途：删去每个特定素数时只须删去一份，以及在 \eqref{eq:allocation-entropy} 中得到阶乘分母。
+
+\paragraph{各层估计的乘积} 从 \eqref{eq:top-layer} 出发，对 $\mathcal C_1$ 求和。
+对其后的每一层使用以下精确的加权恒等式：
+\[
+ \sum_{\sigma_{i-1}\in\mathcal C_{i-1}}\frac1{s_{i-1}^\#}
+ =\sum_{\sigma_i\in\mathcal C_i}\frac1{s_i^\#}
+   \sum_{\sigma_{i-1}\text{ 限制后为 }\sigma_i}
+          \frac1{t_i^\#}.
+\]
+\eqref{eq:intermediate-layer} 中的上界均对下层构型一致。
+因此各步的常数相乘至多为 $C^bB_y^{6b}$。
+若置 $c_i=i\log i+i$，则 $c_1=1$，从而在此过程中累计得到的 $\log y$ 的指数为
+\begin{align*}
+ &-2-\nu_1+
+   \sum_{i=2}^b\{-2\mu_{i-1}+c_i(\nu_{i-1}-\nu_i+\delta)\}\\
+ &\qquad=-2+\sum_{j=1}^{b-1}a_j\nu_j
+     +2\sum_{j=1}^{b-1}(\nu_j-\mu_j)
+     +\delta\sum_{i=2}^b c_i-c_b\nu_b.
+\end{align*}
+这里 $c_{j+1}-c_j-2=a_j$，其中也包括 $j=1$ 的情形。
+上述恒等式在 $b=1$ 时仍然成立。
+舍去非正的最后一项 $-c_b\nu_b$，只须估计 $\sum_{\sigma_b\in\mathcal C_b}1/s_b^\#$。
+
+\paragraph{光滑部分与重复因子} 写成 $s=s_b^\#/D$ 及 $L_b=\log_2Y_b$。
+对固定的 $s$，将其素因子分配到左侧 $b$ 个位置，至多有 $b^{\Omega(s)}$ 种方式。
+将 $sD$ 的素因子分配到右侧 $b$ 个位置及附加位置 $D'$，至多有 $(b+1)^{\Omega(sD)}$ 种方式。
+这些上界允许素数幂。
+若将重复素因子的各份加上标号再分配到各位置，每种可能的指数分配都至少会被计数一次。
+
+左侧的每个平移因子都有大于 $Y_b$ 的最大素因子。
+对其中不超过 $Y_b$ 的素因子数，正规性给出
+\[
+ \Omega(p_j-1,1,Y_b)
+ \le 2\log_2 S+(L_b-\log_2 S)
+       +\sqrt{L_b\log_2 S}\le3L_b.
+\]
+当 $S=Y_b$ 时，只用正规性的第一个不等式也可得到相同的界。
+因此 $\Omega(s)\le3bL_b$。
+普通的光滑数欧拉乘积包含所有素数幂，于是
+\begin{align*}
+ \sum_{\sigma_b\in\mathcal C_b}\frac1{s_b^\#}
+ &\le\frac{(b+1)^{\Omega(D)}}D
+   [b(b+1)]^{3bL_b}
+   \sum_{P^+(s)\le Y_b}\frac1s\\
+ &=\frac{(b+1)^{\Omega(D)}}D
+   [b(b+1)]^{3bL_b}
+   \prod_{p\le Y_b}\left(1-\frac1p\right)^{-1}\\
+ &\ll\frac{(b+1)^{\Omega(D)}}D
+   (\log Y_b)^{1+3b\log(b(b+1))}.
+\end{align*}
+在 $Y_b$ 以下不要求无平方因子。
+将这一估计与各层的上界合并，并适当增大绝对常数 $C$，即证 \eqref{eq:comparison}。
+\end{proof}
+
+\begin{remark}\label{rem:comparison-uniformity} \eqref{eq:comparison-error} 中的显式误差满足
+\[
+ E_b=2\sum_{j=1}^{b-1}(\nu_j-\mu_j)
+       +O\bigl(\delta b^2\log(2b)\bigr),
+\]
+而光滑因子的指数为 $O(b\log(2b))$。
+由此，增长的 $b$ 对上界的所有影响均已明确列于 \eqref{eq:comparison} 中。
+不需要施加形如 $r\le y^{1/10}$ 或 $D\le y^{1/100}$ 的限制，因为顶层部分足够大，已为实际施筛的上端点给出所需下界。
+\end{remark}
