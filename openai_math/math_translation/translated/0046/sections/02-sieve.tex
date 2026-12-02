@@ -1,0 +1,183 @@
+\section{由大素数尾项推出精确密度}
+\label{sec:sieve}
+
+对于首项系数为正的本原多项式，后面的几何论证将估计有多少个自变量使多项式值被某个大素数的指定次幂整除。我们先证明，这足以推出完整的密度结论。对有限多个素数的条件仍须施加于原多项式，因为除去其系数公因子可能改变 Euler 乘积中相应的因子。
+
+\begin{proposition}[筛法转移]\label{prop:sieve-transfer}
+设 $f\in\Z[x]$ 在 $\Q$ 上不可约，次数为 $d\ge2$，并设 $k\ge2$。假设对每个素数 $p$ 都有 $\rho_f(p^k)<p^k$。写
+\[
+ f=s c g,\qquad s\in\{-1,1\},\quad c\in\N,
+\]
+其中 $c$ 为 $f$ 各系数的最大公因数，取正值（称为多项式的内容），$g\in\Z[x]$ 为首项系数为正的本原多项式。假设
+\begin{equation}
+ T_g(X):=\#\{n\in\Z:X<n\le2X,\ p^k\mid g(n)
+                 \text{ 对某个素数 }p>X\}=o_{g,k}(X).
+ \label{eq:sieve-tail-hypothesis}
+\end{equation}
+则
+\[
+ S_{f,k}(N)=c_{f,k}N+o_{f,k}(N),\qquad
+ c_{f,k}=\prod_p\left(1-\frac{\rho_f(p^k)}{p^k}\right)>0.
+\]
+\end{proposition}
+
+\begin{proof}
+\emph{归一化与局部因子。}
+乘以 $s$ 不影响整除性。多项式 $g$ 在 $\Q$ 上不可约，且从 $f$ 继承了局部可容许性。二者的次数都至少为二，故由不可约性知均无整数根，因而所计的值都非零。
+
+对于素数 $p\mid c$，置 $e=v_p(c)$。由局部可容许性必有 $e<k$，且
+\begin{equation}
+ \rho_f(p^k)=p^e\rho_g(p^{k-e}),\qquad
+ 1-\frac{\rho_f(p^k)}{p^k}
+ =1-\frac{\rho_g(p^{k-e})}{p^{k-e}}.
+ \label{eq:sieve-content-factor}
+\end{equation}
+事实上，$p^k\mid f(a)$ 等价于 $p^{k-e}\mid g(a)$，而模 $p^{k-e}$ 的每个剩余类恰能提升为模 $p^k$ 的 $p^e$ 个剩余类。对于 $p\nmid c$，$f$ 和 $g$ 模 $p^k$ 的根数相同。因此，一旦 $X$ 超过 $c$ 的所有素因子，$f$ 和 $g$ 的大素数例外集便完全相同。
+
+令 $\mathcal B$ 为包含 $c$、$g$ 的首项系数及 $g$ 的判别式的所有素因子的有限集合。若 $p\notin\mathcal B$，则 $g$ 的约化次数为 $d$，且其根均为单根。模 $p^j$ 的每个根都可唯一提升为模 $p^{j+1}$ 的根。事实上，展开式
+\[
+ g(a+p^j u)\equiv g(a)+p^j u g'(a)\pmod{p^{j+1}}
+\]
+唯一确定 $u$ 模 $p$ 的类，因为 $g'(a)$ 在模该素数时可逆。因此
+\begin{equation}
+ \rho_f(p^k)=\rho_g(p^k)=\rho_g(p)\le d
+ \qquad(p\notin\mathcal B).
+ \label{eq:sieve-root-bound}
+\end{equation}
+
+置 $q_p=\rho_f(p^k)/p^k$。由假设，每个 $q_p<1$，而因 $k\ge2$，式~\eqref{eq:sieve-root-bound} 给出 $\sum_p q_p<\infty$。对于所有充分大的 $p$，都有 $q_p\le1/2$ 且 $-2q_p\le\log(1-q_p)\le-q_p$。因此 Euler 乘积收敛到严格正的数。对 $\mathcal B$ 中有限多个素数，其因子均按精确值保留，其中包括式~\eqref{eq:sieve-content-factor} 给出的因子。
+
+\emph{有限筛与中间范围的素数。}
+固定整数 $Y\ge2$，使其超过 $\mathcal B$ 中所有素数，并置
+\[
+ Q_Y=\prod_{p\le Y}p^k,\qquad
+ c_Y=\prod_{p\le Y}\left(1-\frac{\rho_f(p^k)}{p^k}\right).
+\]
+令 $A_Y(X)$ 表示满足以下条件的整数 $n\in(X,2X]$ 的个数：对于每个 $p\le Y$，均有 $p^k\nmid f(n)$。由中国剩余定理，模 $Q_Y$ 恰有 $Q_Yc_Y$ 个允许的剩余类。分别计算此区间内各类的元素个数，得到
+\begin{equation}
+ A_Y(X)=c_YX+O(Q_Y).
+ \label{eq:sieve-finite-crt}
+\end{equation}
+此处令 $X$ 趋于无穷时，$Y$ 保持固定。
+
+记 $A(X)$ 为自变量在 $(X,2X]$ 中且多项式值无 $k$ 次幂因子的整数个数。对 $X>Y$，由素数 $Y<p\le X$ 筛去的整数个数满足估计
+\begin{align}
+ I_Y(X)
+ &\le\sum_{Y<p\le X}\rho_f(p^k)
+                    \left(\frac{X}{p^k}+1\right)\notag\\
+ &\le dX\sum_{m>Y}\frac1{m^k}+d\pi(X)
+ \le\frac{d}{k-1}XY^{1-k}+d\pi(X).
+ \label{eq:sieve-intermediate}
+\end{align}
+这里用初等估计 $\pi(X)\ll X/\log X$ 即已足够。对于所有充分大的 $X$，剩余大素数造成的例外由 $T_g(X)$ 计数，故
+\begin{equation}
+ 0\le A_Y(X)-A(X)\le I_Y(X)+T_g(X).
+ \label{eq:sieve-sandwich}
+\end{equation}
+
+现在可以确定密度。将式~\eqref{eq:sieve-finite-crt} 至式~\eqref{eq:sieve-sandwich} 各边除以 $X$，先固定 $Y$ 令 $X\to\infty$。由对尾项的假设，
+\[
+ c_Y-\frac{d}{k-1}Y^{1-k}
+ \le\liminf_{X\to\infty}\frac{A(X)}X
+ \le\limsup_{X\to\infty}\frac{A(X)}X
+ \le c_Y.
+\]
+再令 $Y\to\infty$。由于 $c_Y\to c_{f,k}$，可得
+\begin{equation}
+ A(X)=c_{f,k}X+o_{f,k}(X).
+ \label{eq:sieve-dyadic-density}
+\end{equation}
+
+\emph{从二分区间到全部正整数自变量。}
+固定整数 $J\ge1$，对以下有限多个互不相交的区间应用式~\eqref{eq:sieve-dyadic-density}：
+\[
+ (N/2^{j+1},N/2^j],\qquad 0\le j<J.
+\]
+在 $J$ 固定时，这些区间内所求的总个数为 $c_{f,k}N(1-2^{-J})+o_{f,k,J}(N)$。区间 $[1,N/2^J]$ 至多含有 $N/2^J$ 个整数。于是
+\[
+ \begin{split}
+ c_{f,k}(1-2^{-J})
+ &\le\liminf_{N\to\infty}\frac{S_{f,k}(N)}N\\
+ &\le\limsup_{N\to\infty}\frac{S_{f,k}(N)}N
+ \le c_{f,k}(1-2^{-J})+2^{-J}.
+ \end{split}
+\]
+令 $J\to\infty$，命题得证。
+\end{proof}
+
+\begin{remark}\label{rem:sieve-congruences}
+对 $n$ 加上任意固定的有限组同余限制后，大素数估计仍然有效，因为受限制的例外集是原例外集的子集。在有限筛中，将这些限制与模 $p^k$ 的条件合并，取各模数的最小公倍数为模数。这里无须假设有重叠的同余条件相互独立。特别地，可以保留整除内容的各素数处的精确条件，同时对本原多项式使用大素数估计。
+\end{remark}
+
+若已知本原多项式的密度定理，同样可以作上述归一化。为此无须另行估计自变量取遍某个等差数列时的多项式值。
+
+\begin{lemma}[除去符号与内容]\label{lem:density-content}
+设 $f\in\Z[x]$ 在 $\Q$ 上不可约，次数至少为二，且 $k\ge2$。假设对每个素数 $p$ 均有 $\rho_f(p^k)<p^k$，并写 $f=s c g$，其中 $s\in\{-1,1\}$，$c$ 为正的内容，$g$ 为首项系数为正的本原多项式。若
+\[
+ S_{g,k}(N)=c_{g,k}N+o_{g,k}(N),\qquad
+ c_{g,k}=\prod_p\left(1-\frac{\rho_g(p^k)}{p^k}\right),
+\]
+则 $S_{f,k}(N)=c_{f,k}N+o_{f,k}(N)$，其中 $c_{f,k}>0$ 是命题~\ref{prop:sieve-transfer} 给出的 Euler 乘积。
+\end{lemma}
+
+\begin{proof}
+上面的归一化及乘积收敛论证不依赖尾项假设。因此两个 Euler 乘积均收敛，且其因子之间的关系由式~\eqref{eq:sieve-content-factor} 给出。固定一个超过 $c$ 的所有素因子的整数 $Y$。对于 $h=f,g$，记 $B_{h,Y}(N)$ 为满足以下条件的整数 $1\le n\le N$ 的个数：对每个 $p\le Y$，均不发生 $p^k\mid h(n)$。置
+\[
+ c_{h,Y}=\prod_{p\le Y}\left(1-\frac{\rho_h(p^k)}{p^k}\right).
+\]
+由有限次中国剩余定理的计算，$B_{h,Y}(N)=c_{h,Y}N+O(Q_Y)$，其中 $Q_Y=\prod_{p\le Y}p^k$。
+
+$B_{f,Y}(N)-S_{f,k}(N)$ 所计的自变量避开了使 $f$ 的值被小素数的相应幂整除的所有情形，但仍有某个 $p^k$ 整除该值，其中 $p>Y$。这个自变量也避开了 $g$ 的所有小素数幂整除条件，而且 $p\nmid c$ 蕴含 $p^k\mid g(n)$。因此
+\[
+ 0\le B_{f,Y}(N)-S_{f,k}(N)
+ \le B_{g,Y}(N)-S_{g,k}(N).
+\]
+固定 $Y$，各边除以 $N$ 并令 $N\to\infty$。由对 $g$ 的密度所作的假设，
+\[
+ c_{f,Y}-(c_{g,Y}-c_{g,k})
+ \le\liminf_{N\to\infty}\frac{S_{f,k}(N)}N
+ \le\limsup_{N\to\infty}\frac{S_{f,k}(N)}N
+ \le c_{f,Y}.
+\]
+令 $Y\to\infty$ 即得结论。
+\end{proof}
+
+\begin{proof}[推论~\ref{cor:separable-products} 的证明]
+写
+\[
+ F_i=c_i\prod_{g\in\mathcal G_i}g,\qquad c_i\in\Z\setminus\{0\},
+\]
+其中 $\mathcal G_i$ 是互不相同、首项系数为正的本原不可约多项式组成的集合。令 $\mathcal G=\bigcup_i\mathcal G_i$，使共有因子只计入一次。联合局部条件蕴含每个 $F_i$ 局部可容许，进而每个 $g\in\mathcal G$ 也局部可容许。对其中次数为 $d\le k+2$ 的因子，记 $T_{g,k}(X)$ 为满足 $X<n\le2X$ 且对某个素数 $p>X$ 有 $p^k\mid g(n)$ 的整数个数。先证明
+\begin{equation}
+ T_{g,k}(X)=o_{g,k}(X).
+ \label{eq:factorwise-tail}
+\end{equation}
+
+若 $d\le k$，略去 $g$ 的有限多个整数根，并使用 $|g(n)|\ll_g X^d$。若 $d<k$，则当 $X$ 充分大时尾项为空。若 $d=k$，则可能出现的素数均满足 $X<p\le C_gX$，其中 $C_g$ 固定。除去有限多个素数后，对每个素数，模 $p^k$ 至多有 $d$ 个根，而由于区间长度 $X<p^k$，其中每个根至多有一个代表元。因此 $T_{g,k}(X)\ll_g\pi(C_gX)=o_g(X)$。
+若 $d=k+1$，由 Reuss 对三元组的无权估计~\cite[引理~3 及其证明，以及第~6 节]{Reuss2015PowerFree}，可选取适当的固定 $\delta>0$，使得满足 $X<n\le2X$、$a>X^{1-\delta}$、$\mu^2(a)=1$ 及 $a^{d-1}b=g(n)$ 的三元组个数为 $o_g(X)$。当 $X$ 充分大时，这里的 $g(n)$ 为正，故取 $a=p$、$b=g(n)/p^k$ 即可涵盖 $T_{g,k}(X)$ 所计的全部自变量。
+若 $d=k+2\le8$，应用命题~\ref{prop:large-prime-tail}。
+最后，若 $d=k+2\ge9$，则 $k=d-2\ge(3d+1)/4$ 且 $k/d>3/4$。Xiao 在文献~\cite[第~9 节]{Xiao2017PowerFree} 中的估计为：对某个固定的 $\delta>0$，有 $E_B(B^{1-\delta})=o_g(B)$，其中
+\[
+ E_B(\xi)=\#\{1\le n\le B:\ b^k\mid g(n)
+                 \text{ 对某个无平方因子的整数 }b>\xi\}.
+\]
+取 $B=2X$。最终有 $p>X>(2X)^{1-\delta}$，故此例外集包含所需的尾项。由此在所有情形下都证明了式~\eqref{eq:factorwise-tail}。
+
+令 $\mathcal B$ 包含所有 $c_i$ 的素因子、各 $g\in\mathcal G$ 的首项系数与判别式的素因子，以及 $\mathcal G$ 中各对相异因子的结式的素因子。所有判别式和两两结式均非零，故这个集合可取为有限集。对于 $p\notin\mathcal B$，任意两个不同因子都不可能在同一模 $p$ 剩余类处同时为零，且各根均为单根。因此
+\[
+ \begin{aligned}
+ p^k\mid F_i(n)&\ \Longleftrightarrow\
+ p^k\mid g(n)\text{ 对某个 }g\in\mathcal G_i,\\
+ \#\Omega_p&\le\sum_{g\in\mathcal G}\rho_g(p^k)
+ =\sum_{g\in\mathcal G}\rho_g(p)\le D,
+ \end{aligned}
+\]
+其中 $D=\sum_{g\in\mathcal G}\deg g$。一旦 $X$ 超过 $\mathcal B$ 中所有素数，该多项式族的大素数例外集就包含于各个 $T_{g,k}(X)$ 所计集合的并中，因而其大小为 $o_{\mathbf F,k}(X)$。
+
+固定超过 $\mathcal B$ 中所有素数的 $Y$。由中国剩余定理，筛后恰好留下
+\[
+ Q_Y\prod_{p\le Y}\left(1-\frac{\#\Omega_p}{p^k}\right)
+ \quad\text{个剩余类，模数为 }Q_Y=\prod_{p\le Y}p^k.
+\]
+在估计~\eqref{eq:sieve-intermediate} 中以 $D$ 代替 $d$，即可控制 $Y<p\le X$ 的素数的贡献。再结合多项式族的尾项估计，并按式~\eqref{eq:sieve-finite-crt} 至式~\eqref{eq:sieve-dyadic-density} 中的次序两次取极限，就得到所述正整数自变量上的密度。乘积为正，因为其各局部因子均为正，且 $\sum_p\#\Omega_p/p^k<\infty$。对于 $\mathcal B$ 中的素数，保留完整的集合 $\Omega_p$。特别地，此时同一 $F_i$ 的不同因子对赋值的贡献不能拆开处理。取 $r=1$，则 $\#\Omega_p=\rho_F(p^k)$，给出第一项断言。非零常数的情形由空积涵盖，而非常数多项式的有限多个整数根不影响渐近式。
+\end{proof}
