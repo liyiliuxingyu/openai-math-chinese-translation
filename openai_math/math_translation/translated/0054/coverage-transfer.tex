@@ -1,0 +1,185 @@
+\section{从共享的续行数据推出覆盖性}\label{sec:transfer}
+几何论证给出了余类的联合熵。在安排各次几何操作之前，我们先证明一个覆盖原理，据此确定这些操作需要提供哪些估计。这一原理只涉及有限阿贝尔剩余类群，因此也适用于高斯整数以外的情形。
+
+\subsection{共享数据只产生一次条件化代价}\label{sec:entropy}
+先来看共用一个数据向量的好处。若对每个坐标分别选择数据并以之为条件，每个坐标都要付出相应的熵代价。若各坐标共享一个向量，则可以只在联合熵中计入一次代价，再把它分摊到各个坐标。
+
+设 $\Lambda$ 是一个格，即一个有限生成自由阿贝尔群，并设 $k\ge1$ 为整数。对 $1\le j\le k$ 和 $\sigma\in\{+,-\}$，设
+\[
+ \phi_{j,\sigma}:\Lambda\longrightarrow G_{j,\sigma}
+\]
+是到 $p_j$ 阶有限阿贝尔群的同态。设 $T\le p_j\le2T$ 且 $T\ge2$，记
+\[
+ \overline L=\frac1k\sum_{j=1}^k\log p_j,\qquad
+ \av_c u_c=\frac1{2k}\sum_{j=1}^k\sum_{\sigma\in\{+,-\}}u_{j,\sigma}.
+\]
+这里 $c=(j,\sigma)$ 表示一个带符号坐标，简记 $p_c=p_j$、$G_c=G_{j,\sigma}$、$\phi_c=\phi_{j,\sigma}$。给定整数 $1\le s\le k$，均匀抽取 $s$ 个不同的指标，并对每个指标独立地等概率选取一个符号。用 $S$ 表示所得的带符号子集。对取值于 $\Lambda$ 的有限值随机变量 $Y$，记 $F_S(Y)=(\phi_c(Y))_{c\in S}$。$S$ 的选取是辅助性的，独立于所有待求熵的随机变量。特别地，$\E_S H(F_S(Y))$ 指的是先对固定的 $S$ 求熵，再对 $S$ 取平均。
+
+\begin{lemma}[共享数据只产生一次条件化代价]\label{lem:conditioning}
+设 $(Y,\calH)$ 为任意一对有限值随机变量，其中 $Y$ 取值于 $\Lambda$。按上述方式独立选取 $S$。若
+\[
+ \E_S H(F_S(Y))\ge(1-\epsilon)s\overline L,
+ \qquad H(\calH)\le\kappa s\overline L,
+\]
+则
+\begin{equation}\label{eq:deficit-upper}
+ \av_c[\log p_c-H(\phi_c(Y)\mid\calH)]
+ \le(\epsilon+\kappa)\overline L.
+\end{equation}
+这里无须假定 $Y$ 与 $\calH$ 独立。
+\end{lemma}
+\begin{proof}
+对每个固定的 $S$，由链式法则与次可加性，
+\[
+ H(F_S(Y))-H(\calH)
+ \le H(F_S(Y)\mid\calH)
+ \le\sum_{c\in S}H(\phi_c(Y)\mid\calH).
+\]
+每个带符号坐标属于 $S$ 的概率为 $s/(2k)$。取平均再除以 $s$，可知各坐标的平均条件熵至少为 $(1-\epsilon-\kappa)\overline L$。各坐标的字母表所允许的最大熵的平均值为 $\overline L$，引理得证。
+\end{proof}
+
+我们将用引理~\ref{lem:list} 的短候选表估计导出与 \eqref{eq:deficit-upper} 的矛盾。候选表命中的事件可以同时依赖于余类和数据，无须假定二者独立。
+
+\subsection{由后续覆盖性推得的传递}
+现在考虑一族位移分布的混合。对于每个条件分布，除一个小的例外集合外，各点的概率都有统一下界。利用起始位置的高联合熵和共享数据的低熵代价，可以改进混合分布的例外集合大小上界。
+
+设 $A$ 为有限值随机变量，$y$ 是从其字母表到 $\Lambda$ 的映射，记 $Y=y(A)$。对 $A$ 的每个取值 $a$，在 $\Lambda$ 上指定一个有限支撑的位移分布 $\nu_a$。给定 $A$，按 $\nu_A$ 独立抽取 $h_1,\ldots,h_n$，其中 $n\ge1$ 为整数，并定义
+\[
+ \calH=(h_1,\ldots,h_n),\qquad Z=Y+h_1.
+\]
+在应用于游走时，$A$ 将记录确切的中间时刻，$Y$ 是该时刻的位置，$\nu_a$ 是从该时刻到终点的位移分布。此处 $A$ 只是决定混合成分的有限值随机变量，$Y$ 与 $\calH$ 都可以依赖它。用来度量熵的坐标子集 $S$ 独立于整个试验。
+
+对于取值于大小为 $p$ 的字母表的随机变量 $X$，称它具有 $(\tau,\beta)$ 覆盖性，是指
+\begin{equation}\label{eq:coverage-definition}
+ \#\{u:\Prb(X=u)<\tau/p\}<p^{1-\beta}.
+\end{equation}
+这里严格小于号约束的是例外余类的个数，允许例外集合非空。
+
+下面的传递把概率下界的系数从 $\tau'$ 降至 $\tau$，同时把例外集合的上界从 $p^{1-\beta'}$ 改进至 $p^{1-\beta}$，其中 $\beta\ge\beta'$。条件分布的例外集合可能随 $a$ 而变，所以单靠混合不能直接得到这个更好的上界。定理需要三个条件：每个条件分布满足相应的覆盖要求，联合熵预算足以承担共享数据的代价，且独立试验的次数足以使候选表很短。
+
+\begin{theorem}[单步覆盖传递]\label{thm:transfer}
+取上面定义的带符号坐标和试验，令 $1\le s\le k$ 与 $n\ge1$ 为整数。设
+\[
+ 0<\tau\le3/8,\quad 0<\delta\le1/64,\quad
+ \tau'=\tau+4\delta,\quad 0<\beta'\le\beta<1,
+ \quad 0<\eta\le1,\quad 0\le\eta'\le1.
+\]
+假设对 $A$ 的支撑中的每个 $a$，在给定 $A=a$ 的条件分布下，除了比例至多为 $\eta'$ 的带符号坐标外，每个坐标的 $\phi_c(y(a)+h_1)$ 都具有 $(\tau',\beta')$ 覆盖性。又设
+\begin{align}
+ \E_S H(F_S(Y))&\ge(1-\epsilon)s\overline L,
+ &H(\calH)&\le\kappa s\overline L,\label{eq:transfer-entropy}\\
+ \eta'&\le\eta\delta/100,
+ &\epsilon+\kappa&\le\eta\delta\beta'/16,\label{eq:transfer-budget}
+\end{align}
+其中 $\epsilon,\kappa\ge0$。最后，假设对各坐标群的阶 $p=p_j$ 都有
+\begin{align}
+ p\exp(-\delta^2np^{-\beta}/2)&\le\delta/100,
+ &\delta^{-1}&<p^{\beta'/2},\label{eq:transfer-size}\\
+ \log(2e/\delta)&\le(\beta'/4)\log T.\label{eq:transfer-log}
+\end{align}
+则除比例至多为 $\eta$ 的坐标外，每个坐标的 $\phi_c(Z)$ 都具有 $(\tau,\beta)$ 覆盖性。
+\end{theorem}
+
+\begin{proof}
+若终点余类 $\phi_c(Z)$ 的分布不满足 \eqref{eq:coverage-definition}，就称该坐标覆盖不足。设覆盖不足的坐标所占比例为 $\theta>\eta$。对每个覆盖不足、坐标群阶为 $p$ 的坐标，选取
+\[
+ K_c\subseteq\{u:\Prb(\phi_c(Z)=u)<\tau/p\},
+ \qquad |K_c|=u_p:=\lceil p^{1-\beta}\rceil.
+\]
+这样的集合确实存在，且 $1\le u_p\le p$。对所有坐标都使用同一份数据 $\calH$，定义
+\begin{equation}\label{eq:list-definition}
+ \calL_c(\calH)=\left\{x\in G_c:
+ \sum_{\ell=1}^n\mathbf1_{\{x+\phi_c(h_\ell)\in K_c\}}
+ \le n(\tau+\delta)u_p/p\right\}.
+\end{equation}
+我们将证明，真实余类有相当的概率出现在候选表中，而在覆盖不足的坐标上取平均时，候选表很短。
+
+\paragraph{真实余类以相当的概率出现在候选表中。}
+每个 $Y+h_\ell$ 都与 $Z$ 同分布。因此，在 $x=\phi_c(Y)$ 处，\eqref{eq:list-definition} 中的计数的期望至多为 $n\tau u_p/p$。由马尔可夫不等式，
+\begin{equation}\label{eq:true-list}
+ \Prb\{\phi_c(Y)\in\calL_c(\calH)\}
+ \ge1-\frac{\tau}{\tau+\delta}
+ =\frac\delta{\tau+\delta}\ge\delta.
+\end{equation}
+这一步只用到各次试验的单次边缘分布相同，无须各次试验在给定 $A$ 之前就已独立。
+
+\paragraph{下一检查点的覆盖性使候选表很短。}
+固定 $A=a$，并固定一个终点条件分布具有 $(\tau',\beta')$ 覆盖性的坐标。考虑平移 $\phi_c(y(a))$ 可知，对于 $\phi_c(h_\ell)$ 的条件分布，存在一个大小严格小于 $p^{1-\beta'}$ 的集合 $E_{a,c}$，在该集合之外，每一点的概率至少为 $\tau'/p$。在任意有限阿贝尔群中，都有
+\[
+ \sum_{x\in G_c}|(K_c-x)\cap E_{a,c}|=u_p|E_{a,c}|.
+\]
+因此，除至多 $|E_{a,c}|/\delta$ 个候选值 $x$ 之外，均有
+\[
+ |(K_c-x)\cap E_{a,c}|\le\delta u_p.
+\]
+对每个非例外的 $x$，每次条件试验的命中概率至少为
+\[
+ \tau'(1-\delta)u_p/p
+ \ge(\tau+2\delta)u_p/p=:\lambda.
+\]
+这是因为 $(\tau+4\delta)(1-\delta)-(\tau+2\delta)
+=\delta(2-\tau-4\delta)>0$。
+
+对这样的 $x$，其命中次数在随机序意义下支配 $\operatorname{Bin}(n,\lambda)$，因为给定这个确切的 $a$ 后，各次试验彼此独立。由标准的乘法型下尾集中不等式~\cite[第 13 页，习题 8]{Lugosi}（另见~\cite{BLM}），得到
+\[
+ \Prb\{\operatorname{Bin}(n,\lambda)
+       \le n(\lambda-\delta u_p/p)\}
+ \le\exp\!\left(-\frac{n(\delta u_p/p)^2}{2\lambda}\right)
+ \le\exp(-\delta^2np^{-\beta}/2).
+\]
+为完整起见，若 $B\sim\operatorname{Bin}(n,\lambda)$ 且 $0<v<1$，则 $\E e^{-tB}\le\exp(n\lambda(e^{-t}-1))$。取 $t=-\log(1-v)$，由马尔可夫不等式可知，$\Prb\{B\le(1-v)n\lambda\}$ 的上界为 $\exp[-n\lambda(v+(1-v)\log(1-v))]\le\exp(-n\lambda v^2/2)$。取 $v=\delta/(\tau+2\delta)$ 即可应用此式。上面所列估计的最后一步还用到了 $u_p/p\ge p^{-\beta}$ 和 $\tau+2\delta<1$。
+
+现在对至多 $p$ 个候选值应用并集界，可知以至少 $1-\delta/100$ 的条件概率，候选表中只有例外候选值。由 \eqref{eq:transfer-size}，这些例外候选值的个数严格小于
+\[
+ \delta^{-1}p^{1-\beta'}<p^{1-\beta'/2}.
+\]
+特别地，估计
+\begin{equation}\label{eq:small-list}
+ \Prb\{|\calL_c(\calH)|>p^{1-\beta'/2}\mid A=a\}
+ \le\delta/100
+\end{equation}
+对每个在 $a$ 处具有所要求的覆盖性的坐标都成立。
+
+我们只在固定了下一检查点的确切取值后才用到该处的覆盖性。现在还须对该取值取平均，同时允许当前覆盖不足的坐标在下一检查点仍不满足覆盖要求。
+
+\paragraph{取平均后得到的条件信息量超过预算。}
+对每个 $a$，不满足所需覆盖要求的坐标比例至多为 $\eta'$。先对 $A$ 取平均，再对占比为 $\theta$ 的覆盖不足坐标取平均，所得覆盖要求不成立的平均概率至多为
+\[
+ \eta'/\theta<\delta/100.
+\]
+令
+\[
+ a_c=\Prb\{\phi_c(Y)\in\calL_c(\calH),\quad
+                  |\calL_c(\calH)|\le p_c^{1-\beta'/2}\}.
+\]
+由 \eqref{eq:true-list} 和 \eqref{eq:small-list}，$a_c$ 在覆盖不足坐标上的平均值 $\overline a$ 满足
+\[
+ \overline a\ge\delta-\delta/100-\eta'/\theta\ge\delta/2.
+\]
+对每个这样的坐标，引理~\ref{lem:list} 给出
+\[
+ \log p_c-H(\phi_c(Y)\mid\calH)
+ \ge a_c(\beta'/2)\log p_c-h(a_c).
+\]
+由 $h$ 的凹性以及 $h(u)\le u\log(e/u)$，对覆盖不足的坐标取平均可得
+\[
+ \av_{c\ \mathrm{deficient}}h(a_c)
+ \le h(\overline a)
+ \le\overline a\log(2e/\delta).
+\]
+取平均并应用 \eqref{eq:transfer-log}，即得
+\[
+ \av_{c\ \mathrm{deficient}}
+ [\log p_c-H(\phi_c(Y)\mid\calH)]
+ \ge\frac{\overline a\beta'}4\log T
+ \ge\frac{\delta\beta'}8\log T.
+\]
+其余各坐标的条件熵亏损均非负。由于 $\overline L\le\log(2T)\le2\log T$ 且 $\theta>\eta$，在所有坐标上的平均值严格大于
+\[
+ \frac{\eta\delta\beta'}8\log T
+ \ge\frac{\eta\delta\beta'}{16}\overline L.
+\]
+这与引理~\ref{lem:conditioning} 和 \eqref{eq:transfer-budget} 矛盾。因此 $\theta\le\eta$。
+\end{proof}
+
+在本定理中，反复抽取位移的代价通过 $H(\calH)$ 只计入一次。所需的独立性仅指给定检查点的确切取值 $A$ 后的条件独立性。下一节将安排各次操作，使联合熵的误差和这一次数据代价都足够小，从而能在反向归纳的每一步传递覆盖性。

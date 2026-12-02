@@ -1,0 +1,313 @@
+\section{共同的抽样安排}\label{sec:schedule}
+
+传递定理说明了抽样安排需要达到的目标。在每个检查点，余数的联合熵必须接近最大值，而反复延续游走所产生的数据的熵须远小于该联合熵。只有最后一个检查点需要精度高得多的边缘熵估计，因为覆盖性的逆向归纳从这里开始。现在构造一套抽样安排，使每一批素数都具备这些估计。
+
+同一构造还给出建立覆盖性后所需的三个条件：对于 \(T\) 附近的每一批素数，保持一个与 \(T\) 同阶的联合熵；在它之前的所有批次的字母表所需的总熵预算更小；所有批次具有共同的终止时刻分布，且小幅平移后的分布在总变差距离下与原分布接近。这些条件各有作用。位移上界控制覆盖性论证中所揭示的信息量，最后的平移估计则使不同批次的信息代价可以相加。
+
+本节任意固定一条步长至多为 \(D\) 的无限自避游走，无须假设游走避开零剩余类。我们先给出具体的抽样安排并证明相应的熵估计和位移估计，再应用定理~\ref{thm:transfer} 得到覆盖性。
+
+\subsection{常数与尺度的选取}
+
+固定 \(D\ge1\)，令
+\[
+\beta_0=\frac1{200},\qquad e_0=\frac{\beta_0}{50}.
+\]
+先选定一个固定的迭代次数 \(l_0\) 和一个充分小的常数 \(0<g_0<10^{-2}\)，二者只依赖于 \(D,e_0\)。它们确定一个常数 \(c_0>0\)，随后才选取一个充分大的固定常数 \(B>2\)。下文将具体列出所需条件。所有这些常数都在引入渐近参数 \(M\) 之前固定，与游走和起始时刻无关。
+
+设正整数 \(M\) 趋于无穷，令
+\[
+X_m=100^m\quad(\lceil M/2\rceil\le m\le M).
+\]
+选取满足下列条件的所有素数批次 \(\mathcal B_T\)：
+\begin{equation}\label{eq:batches}
+T=B^j,\quad j\in\Z,\qquad
+X_m\le\log T\le1.05X_m
+\quad\text{对某个满足 }\lceil M/2\rceil\le m\le M\text{ 的 }m.
+\end{equation}
+由于 \(B>2\)，各批次互不相交。记 \(T_+=\exp(1.05X_M)\)。对给定的 \(M\)，所有上述批次的并就是定理~\ref{thm:sieve} 中要用的有限素数集。
+
+在固定的、步长至多为 \(D\) 的无限自避游走上，从时刻 \(0\) 开始，按尺度 \(U\) 递减的次序应用引理~\ref{lem:enrichment} 的转移操作。对每个 \(m\)，使用表~\ref{tab:bands} 中的三个尺度带。在参数为 \(g\) 的尺度带中，从 \(\log U\) 区间的上端点开始反复减去 \(2\log(1/g)\)，每次都要求所得尺度仍在该带内。换言之，后一个 \(U\) 与前一个 \(U\) 之比为 \(g^2\)。在给定当前游走确切时刻的条件下，每次都重新独立抽样。这些转移操作均不涉及素数子集或符号的选择。
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lll}
+\toprule
+尺度带 & \(\log U\) 的区间 & 转移参数\\
+\midrule
+上带 & \([0.8X_m,1.3X_m]\) & \(g_0\)\\
+中带 & \([0.20X_m,0.30X_m]\) & \(g_1=e^{-M^3}\)\\
+下带 & \([0.05X_m,0.10X_m]\) & \(g_2=e^{-100M^{20}}\)\\
+\bottomrule
+\end{tabular}
+\caption{每个尺度窗口中的三个尺度带。各窗口按 \(m\) 递减的次序处理，每个带内的尺度也逐次递减。}
+\label{tab:bands}
+\end{table}
+
+完成全部窗口中的所有转移操作后，再加上一个独立的均匀随机偏移量，取值于 \(\{0,\ldots,N-1\}\)，其中 \(N=\lceil T_+^{10}\rceil\)。所得随机时刻记为 \(t_*\)。因此，所有批次都在同一个时刻分布下测量。
+
+\emph{检查点}指某次指定转移操作开始前的阶段，或指终止阶段，也指该阶段的随机游走时刻。在检查点给定确切的起始时刻，是指固定该时刻，然后以新的随机抽样执行余下的安排。这样的条件实验可从任意非负整数时刻开始，无论从时刻 \(0\) 出发的实验是否以正概率到达该时刻。「确切起始时刻」指定的是一次新的延续实验，无须对可能为零概率的事件取条件。
+\begin{lemma}[后续的时间推移与平滑化]\label{lem:future-shift}
+设 \(V\) 为抽样安排中参数为 \(g\) 的某个尺度带内的尺度。对所有充分大的 \(M\)，从 \(V\) 的操作之前的检查点，到其后任一检查点（包括 \(t_*\)），时间向前推移的总量都以某个确定数 \(S_V\) 为上界，且
+\[
+\log(1+S_V)\le2gV.
+\]
+因此，对于任何起始分布，相应空间位移的熵都是 \(O_D(gV)\)。此外，在任意一个更早的检查点给定确切起始时刻后，都有
+\begin{equation}\label{eq:smoothing}
+\TV\bigl(\mathcal L(t_*),\mathcal L(t_*+a)\bigr)
+\le T_+^{-9}\qquad
+(0\le a\le T_+,\ a\in\Z).
+\end{equation}
+\end{lemma}
+\begin{proof}
+可以取如下确定性上界：
+\[
+ S_V=N-1+\sum_{U\text{ 为余下的尺度}}\lfloor\exp(g_U U)\rfloor,
+\]
+其中求和包含尺度 $V$ 处的转移操作，$g_U$ 是 $U$ 所在尺度带的参数。在选择任何确切起始时刻之前，各求和项及偏移量区间的长度 $N$ 就已由抽样安排确定。这个和给出了从每个这样的起始时刻向前推进的总量的上界。操作次数为 \(O_{g_0}(X_M)=\exp(O_{g_0}(M))\)。尺度 \(U\) 处的一次转移使时间至多推进 \(\exp(gU)\)。在同一尺度带内，后续转移长度上界的对数都至多为 \(gV\)。从一个尺度带进入下一个时，\(U\) 至少缩小 \(\exp(cX_m)\) 倍，其中 \(c>0\) 为绝对常数。从 \(m\) 的下带进入 \(m-1\) 的上带时也是如此，因为 \(0.05X_m-1.3X_{m-1}=0.037X_m\)。由于 \(\log(1/g_2)=100M^{20}=o(X_{\lceil M/2\rceil})\)，上述缩小的倍数超过各转移参数之间的任何比值。因此，当 \(M\) 充分大时，后续尺度带内的转移长度上界的对数也至多为 \(gV\)。
+
+最终偏移量的区间长度取对数后为 \(O(X_M)\)。另一方面，即使取最小的尺度和参数，也有
+\[
+\log(gV)\ge 0.05X_{\lceil M/2\rceil}-100M^{20},
+\]
+故 \(X_M=o(gV)\) 一致成立。将所有余下的长度上界相加，再取对数，至多比其中最大一项的对数多 \(O_{g_0}(M)\)。由此得到上界 \(2gV\)。再由引理~\ref{lem:displacement} 即得关于熵的结论。
+
+写作 \(t_*=\widetilde t+U_N\)，其中 \(U_N\) 是最终的均匀偏移量，与先前的所有选择独立。平移 \(a\le T_+\) 后，\(U_N\) 的分布与原分布之间的总变差距离至多为 \(a/N\)。取混合分布或作确定性平移均不会增大这个界，在更早的检查点固定确切起始时刻后亦然。这就证明了式~\eqref{eq:smoothing}。
+\end{proof}
+
+\subsection{联合熵的迭代与保持}
+
+固定一批素数，沿用第~\ref{sec:geometry} 节的记号 \(f_Z(s)\)。下文每次使用引理~\ref{lem:enrichment} 时均有 \(q\le k_T\)。每次估计熵时，都从一个满足 \(q\le k_T\) 的尺度开始，而该组操作中后续的尺度都更小。其余渐近条件也一致成立：
+\[
+\log U\ge cX_{\lceil M/2\rceil},\qquad
+\log(1/g)=O(M^{20}),\qquad
+\log\log T=O(M).
+\]
+特别地，对每个固定的 \(C>0\)，均有 \(g^CU/\log T\to\infty\)。
+
+设在同一尺度带中连续进行 \(l\) 次转移，结束时恰好到达下一尺度 \(V\) 的操作之前，并设初始子集大小至多为 \(k_T\)。每次转移的输出子集大小与下一次转移的输入子集大小均恰为 \(\lfloor g^2U/L_*\rfloor\)。用 \(d_j\) 表示归一化熵亏损，由式~\eqref{eq:enrichment} 得 \(d_{j+1}\le d_j/2+C_Dg\)。由于 \(d_0\le1\)，迭代给出 \(d_l\le2^{-l}+2C_Dg\)，故在该检查点有
+\begin{equation}\label{eq:iterate}
+\frac{f_Z(\lfloor V/L_*\rfloor)}
+     {\lfloor V/L_*\rfloor L_*}
+\ge1-2^{-l}-O_D(g)
+\end{equation}
+在此后每个检查点，增加一项 \(O_D(g)\) 的误差后，上式依然成立。事实上，由引理~\ref{lem:future-shift} 和~\ref{lem:displacement} 可知，在这个固定的子集大小下，熵损失为 \(O_D(gV)\)，而 \(M\) 充分大时有 \(\lfloor V/L_*\rfloor L_*\ge V/2\)。此论证对每种初始分布都一致成立，包括在这 \(l\) 次转移开始之前就固定确切起始时刻的情形。这里后续各时刻的熵，取的是该实验中的边缘熵。如果再给定后续的确切时刻，相应的游走位置就会完全确定。
+
+利用式~\eqref{eq:prime-count}，选取小的绝对常数 \(a_0>0\)，使得当 \(T\) 充分大时有 \(a_0T/L_*\le k_T\)。对窗口 \(m\) 中的批次 \(T\)，从上带内第一个满足 \(U\le a_0T\) 的尺度开始估计熵。该尺度介于 \(g_0^2a_0T\) 与 \(a_0T\) 之间。选择充分大的固定整数 \(l_0\)，使 \(2^{-l_0}<e_0/3\)，并将 \(g_0\) 取得充分小，使式~\eqref{eq:iterate} 中的误差及其保持到后续检查点时的附加误差之和小于 \(2e_0/3\)。这些选择可以先于 \(B\) 和 \(M\) 作出。进行 \(l_0\) 次转移，并将此时记录的子集大小记为 \(q_T=\lfloor V/L_*\rfloor\)。当 \(M\) 充分大时，这些尺度全部落在上带。在此后任一检查点，其随机位置 \(Z\) 均满足
+\begin{equation}\label{eq:global-entropy}
+f_Z(q_T)\ge(1-e_0)q_TL_*,
+\qquad q_TL_*\ge c_0T
+\end{equation}
+其中 \(c_0>0\) 只依赖于上述固定选择。例如，任何小于 \(a_0g_0^{2(l_0+1)}/2\) 的充分小的正常数都可用于第二个不等式。
+
+由式~\eqref{eq:prime-count} 有 \(k_{T'}\log(2T')\le C T'\)。由于各批次对应的尺度构成几何数列 \(B^j\) 的一个子列，现在可以将 \(B>2\) 取得充分大，使每个选用的批次都满足
+\begin{equation}\label{eq:smaller-alphabet}
+\sum_{T'<T}k_{T'}\log(2T')\le e_0c_0T.
+\end{equation}
+事实上，左端至多为 \(CT/(B-1)\)。至此已按如下次序完成各参数的选择：先固定 \(D,e_0\)，再选 \(l_0,g_0,c_0\)，然后选 \(B\)，最后才取 \(M\)。上带已经给出一个与 \(T\) 同阶的批次联合熵，且这个熵下界在余下的抽样安排中始终成立。尺度之间的几何间隔保证所有较小批次的余数字母表所需的总熵预算相对很小。下面建立覆盖性所需的更精确的条件估计。
+
+\subsection{中间检查点与近乎均匀的边缘分布}
+
+在这些检查点上，将从精确的单坐标归纳基础开始逆向传递覆盖性。检查点的间距须足以使联合熵增长，同时保证后续位移数据的熵代价很小。对每个批次 \(T\)，令
+\begin{equation}\label{eq:checkpoint-parameters}
+\beta_i=2^{-i}\beta_0,\qquad r_0=\tfrac14,\qquad
+r_{i+1}=r_i-2\beta_i.
+\end{equation}
+取使 \(\beta_J\log T\le M^{20}\) 成立的最小 \(J=J(T)\) 为停止指标。由于 \(M\) 充分大时 \(\beta_0\log T>M^{20}\)，有 \(J\ge1\)。由其最小性可得
+\begin{equation}\label{eq:checkpoint-ranges}
+J=O(M),\qquad
+M^{20}/2<\beta_J\log T\le M^{20},\qquad
+0.23<r_i\le0.25.
+\end{equation}
+最后一个断言由 \(r_i=1/4-4\beta_0(1-2^{-i})\) 得出。以 \(A_i\) 表示抽样安排中第一个满足 \(U\le T^{r_i}\) 的操作开始前的检查点。所有这些检查点都落在当前窗口 \(m\) 的中带，因为
+\[
+0.23X_m<r_i\log T\le0.2625X_m.
+\]
+与 \(A_i\) 对应的尺度落在 \((g_1^2T^{r_i},T^{r_i}]\) 中。设 \(S_i\) 是由引理~\ref{lem:future-shift} 给出的、从 \(A_i\) 出发剩余时间推移量的一个确定性上界，并定义
+\[
+ \mathcal D_i=\{v\in\Z[i]:|v|\le DS_i\}.
+\]
+此集合与确切起始时刻无关。从任意确切起始时刻 \(A_i=a\) 出发，到任何后续检查点的一切可能位移都属于 \(\mathcal D_i\)，其中包括 \(z_{t_*}-z_a\)。由于 \(A_i\) 处的尺度至多为 \(T^{r_i}\)，对格点计数可得
+\begin{equation}\label{eq:native-data}
+ \log|\mathcal D_i|\le C_D T^{r_i}.
+\end{equation}
+因此，对任何后续检查点 \(A\)，如下估计对于所有起始分布一致成立：
+\begin{equation}\label{eq:checkpoint-displacement}
+ H(z_A-z_{A_i})\le C_D T^{r_i}.
+\end{equation}
+这个共同的支撑集上界比在每个确切起始时刻分别给出一个条件熵上界更强。当下一检查点的时刻是随机的，它将控制位移数据的无条件熵。
+
+在 \(A_i\) 处固定确切起始时刻，其中 \(i<J\)，并令 \(Y=z_{A_{i+1}}\)。存在一个确定的子集大小 \(s_i\)，它依赖于批次和抽样安排，但与该起始时刻无关，且满足
+\begin{equation}\label{eq:checkpoint-entropy}
+f_Y(s_i)\ge(1-e^{-cM^3})s_iL_*,
+\qquad
+s_iL_*\ge\exp(r_i\log T-O(M^6))
+\end{equation}
+其中 \(c>0\) 为固定常数。为证此式，从 \(A_i\) 开始作 \(\lceil M^3\rceil\) 次迭代。第一个尺度的对数与 \(r_i\log T\) 相差小于 \(2M^3\)，而这些迭代总共占用 \(O(M^6)\) 的对数尺度跨度。起始子集大小至多为 \(k_T\)，因为 \(U\le T^{r_i}\le T^{1/4}=o(T)\)，且 \(k_TL_*\asymp T\)。这些迭代可在 \(A_{i+1}\) 之前完成，因为
+\[
+(r_i-r_{i+1})\log T=2\beta_i\log T>2M^{20}.
+\]
+由式~\eqref{eq:iterate}、该估计在后续检查点的保持性以及 \(g_1=e^{-M^3}\)，可得第一个不等式，记录子集大小时的尺度则给出第二个不等式。
+
+最后，在 \(A_J\) 处给定任意确切起始时刻，继续运行至当前 \(m\) 的下带。作 \(\lceil200M^{20}\rceil\) 次迭代，记录子集大小 \(s\)。从下带的第一个尺度开始，它至多为 \(\exp(0.10X_m)=o(T)\)，因此起始子集大小仍至多为 \(k_T\)。所需的对数尺度跨度为 \(O(M^{40})=o(X_m)\)，故这些迭代以及最终记录子集大小时的尺度全部落在该带内。连同保持熵下界直至 \(t_*\) 所引入的误差，熵亏损至多为
+\[
+2^{-\lceil200M^{20}\rceil}+O_D(e^{-100M^{20}})
+\le e^{-90M^{20}}.
+\]
+由 \(f\) 的凹性有 \(f(1)\ge f(s)/s\)。因此，在每个这样给定确切起始时刻的实验中，
+\begin{equation}\label{eq:terminal-entropy}
+f_{z_{t_*}}(1)\ge(1-e^{-90M^{20}})L_*.
+\end{equation}
+式~\eqref{eq:checkpoint-entropy} 与~\eqref{eq:terminal-entropy} 给出了覆盖性归纳所需的两个条件：相邻检查点之间的高联合熵，以及精度极高的单坐标归纳基础。图~\ref{fig:schedule} 概括了这里的两种次序：抽样按安排向前推进，而覆盖性将由归纳法从 $A_J$ 逆推至 $A_0$。
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  >=Latex,font=\small,
+  stage/.style={draw,align=center,inner sep=4pt,minimum height=1.05cm},
+  proof/.style={draw,align=center,inner sep=4pt,minimum height=0.85cm}]
+\node[anchor=west] at (-1.2,1.05)
+  {从一个窗口开始向前抽样};
+\node[stage,text width=2.1cm] (top) at (0,0)
+  {上带\\联合熵};
+\node[stage,text width=2.6cm] (mid) at (3.0,0)
+  {中带\\\(A_0,\ldots,A_J\)};
+\node[stage,text width=2.4cm] (bottom) at (6.0,0)
+  {下带\\边缘分布};
+\node[stage,text width=3.4cm] (rest) at (9.4,0)
+  {较小的窗口\\再加均匀偏移量};
+\node[stage,text width=0.8cm] (terminal) at (12.6,0)
+  {\(t_*\)};
+\draw[->] (top.east) -- (mid.west);
+\draw[->] (mid.east) -- (bottom.west);
+\draw[->] (bottom.east) -- (rest.west);
+\draw[->] (rest.east) -- (terminal.west);
+
+\node[anchor=west] at (-1.2,-1.05)
+  {对给定确切起始时刻的延续分布逆向归纳证明覆盖性};
+\node[proof,text width=2.8cm] (base) at (1.15,-2.02)
+  {\(A_J\) 处的覆盖性\\归纳基础};
+\node[proof,text width=2.8cm] (step) at (5.65,-2.02)
+  {由 \(A_{i+1}\) 推出 \(A_i\)\\\(i=J-1,\ldots,0\)};
+\node[proof,text width=2.8cm] (goal) at (10.65,-2.02)
+  {\(A_0\) 处的覆盖性};
+\draw[->] (base.east) -- (step.west);
+\draw[->] (step.east) -- (goal.west);
+\end{tikzpicture}
+\caption{上、下两行分别给出抽样次序和证明次序。上行略去各次转移操作，标出共同的终止时刻。下行在每个检查点，从任意给定的确切起始时刻出发，证明终止分布的覆盖性。在从 \(A_{i+1}\) 推到 \(A_i\) 的一步中，先固定 \(A_i\) 处的确切起始时刻，向前运行到 \(A_{i+1}\)，再以该下一检查点的确切时刻为条件独立抽取多次延续。归纳按检查点指标的逆序进行，所有抽取的时刻都沿固定的游走向前推进。}
+\label{fig:schedule}
+\end{figure}
+
+\subsection{从每个检查点的任意确切起始时刻出发的覆盖性}\label{sec:checkpoints}
+\label{sec:coverage}
+
+现将前面的传递定理应用于刚刚证明的估计。各坐标群为 \(\Z[i]/(\pi)\)，相应的映射是对 \(\mathcal B_T\) 中每个素数上方的两个因子分别取余，而抽象定义中的平均值 \(\overline L\) 恰为 \(L_*\)。对带符号素因子取平均时，全部 \(2k_T\) 个「素数、因子」对的权重相同。
+
+回顾 \((\tau,\beta)\) 覆盖性的定义：对大小为 \(p\) 的字母表上的一个分布，除去少于 \(p^{1-\beta}\) 个例外余数，其余各值的概率均至少为 \(\tau/p\)。在已构造的各检查点上，使用如下概率下界参数及例外比例：
+\begin{align}
+ \tau_0&=\tfrac14,& \delta_i&=2^{-i-6},&
+ \tau_{i+1}&=\tau_i+4\delta_i,
+ \label{eq:coverage-parameters}\\
+ \eta_0&=\tfrac1{100},&&&
+ \eta_{i+1}&=\eta_i\delta_i/100.\label{eq:native-eta}
+\end{align}
+其中 \(\beta_i\)、\(r_i\) 和 \(J\) 如式~\eqref{eq:checkpoint-parameters} 至~\eqref{eq:checkpoint-ranges} 所定义。特别地，
+\[
+ \tau_i=\frac38-2^{-i-3}<\frac38,\qquad
+ \eta_i=100^{-(i+1)}2^{-i(i-1)/2-6i}.
+\]
+由于 \(J=O(M)\)，由这些公式得到如下对 \(0\le i\le J\) 一致成立的估计：
+\begin{equation}\label{eq:coverage-parameter-bounds}
+ \log(1/\delta_i)=O(M),\qquad
+ \eta_i\ge\exp(-O(M^2)),
+ \qquad \eta_i\delta_i\beta_{i+1}\ge\exp(-O(M^2)).
+\end{equation}
+最后一项估计仅在 \(i<J\) 时需要。
+
+在检查点 \(A_i\) 处指定确切起始时刻 \(a\)，将延续实验中的终止余数分布记为
+\[
+ b_{i,a,\pi}(u)=
+ \Pr\{z_{t_*}\bmod\pi=u:
+       \text{余下的抽样安排从 }A_i=a\text{ 开始执行}\}.
+\]
+冒号后指定所用的实验，它也涵盖从时刻 \(0\) 开始抽样时以零概率到达的起始时刻。
+
+\begin{proposition}[终止余数的覆盖性]\label{prop:coverage}
+对所有充分大的 \(M\)，如下结论对所有批次、所有 \(0\le i\le J\) 及 \(A_i\) 处所有确切起始时刻 \(a\ge0\) 一致成立：除去比例至多为 \(\eta_i\) 的例外，所有带符号素因子都满足
+\begin{equation}\label{eq:coverage}
+ \#\{u\in\Z[i]/(\pi):b_{i,a,\pi}(u)<\tau_i/p\}
+ <p^{1-\beta_i}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+先在 \(A_J\) 处应用精度特别高的边缘熵估计，然后逐一验证定理~\ref{thm:transfer} 对从 \(A_{i+1}\) 逆推至 \(A_i\) 所要求的各个数值条件。
+
+\paragraph{终端的归纳基础}
+在 \(A_J\) 处固定任意确切起始时刻。由式~\eqref{eq:terminal-entropy}，各终止余数分布相对于各自均匀分布的相对熵，其平均值至多为 \(e^{-90M^{20}}L_*\)。如果某个带符号素因子不满足式~\eqref{eq:coverage}，则其低概率集合至少含有 \(p^{1-\beta_J}\) 个元素。均匀分布赋予该集合的质量，至少比终止余数分布赋予的质量多 \((1-\tau_J)p^{-\beta_J}\)。故总变差距离至少为
+\[
+ (1-\tau_J)p^{-\beta_J}
+ \ge c e^{-M^{20}},
+\]
+这里用到了 \(p\le2T\)、\(\tau_J<3/8\) 和 \(\beta_J\log T\le M^{20}\)。由采用自然对数的 Pinsker 不等式~\cite[引理 11.6.1]{CoverThomas}，每个这样的熵亏损都至少为 \(c'e^{-2M^{20}}\)。将不满足条件的带符号素因子的这一贡献计入平均，即知它们所占的比例至多为
+\[
+ C L_*e^{-88M^{20}}
+ =\exp(-88M^{20}+O(M))<\eta_J
+\]
+其中最后一个不等式对所有充分大的 \(M\) 成立。这就在每个确切起始时刻证明了归纳基础。终止边缘熵亏损的精度足以达到例外集合大小所要求的幂次节省。
+
+\paragraph{共用的数据及其代价}
+假设已经证明 \(i+1\) 处的覆盖性，在 \(A_i\) 处固定任意确切起始时刻 \(A_i=a\)。将抽样安排运行至下一检查点，令 \(A=A_{i+1}\)，\(Y=z_A\)。给定这个确切时刻 \(A\)，将余下的延续过程独立重复如下次数：
+\[
+ n_i=\left\lceil T^{6\beta_i/5}\right\rceil
+\]
+用 \(h_1,\ldots,h_{n_i}\) 表示这些延续相对于 \(Y\) 的空间位移，令 \(\mathcal H=(h_1,\ldots,h_{n_i})\)。每个 \(Y+h_\ell\) 都服从从固定时刻 \(A_i=a\) 出发所得的终止位置分布。这一个数据向量在选取任何辅助的带符号坐标子集之前就已构造。
+
+由式~\eqref{eq:native-data}，每个 \(h_\ell\) 都属于同一个有限集 \(\mathcal D_{i+1}\)，即使 \(A\) 的取值变化也是如此。因此，在这个固定起始时刻的实验中，该数据向量的\emph{无条件}熵满足
+\[
+ H(\mathcal H)\le n_i\log|\mathcal D_{i+1}|
+ \le C_Dn_i T^{r_{i+1}}.
+\]
+这里无须假定在给定 \(A\) 之前这些位移就已相互独立。将支撑集上界与式~\eqref{eq:checkpoint-entropy} 结合，得
+\begin{equation}\label{eq:coverage-data-cost}
+ \kappa_i:=\frac{H(\mathcal H)}{s_iL_*}
+ \le C_D\exp\left(-\frac45\beta_i\log T+O_D(M^6)\right)
+ \le e^{-M^3}.
+\end{equation}
+事实上，\(n_i\le2T^{6\beta_i/5}\)，\(r_i-r_{i+1}=2\beta_i\)，且在 \(i<J\) 时有 \(\beta_i\log T>M^{20}\)。指数 \(4\beta_i/5\) 是计入全部 \(n_i\) 次延续的代价后所余的裕量。由引理~\ref{lem:conditioning}，结合联合熵的界及这一共用数据的代价，可得
+\begin{equation}\label{eq:coverage-conditional-deficit}
+ \E_{p,\pi}\bigl[\log p-H(Y\bmod\pi\mid\mathcal H)\bigr]
+ \le \bigl(e^{-cM^3}+\kappa_i\bigr)L_*.
+\end{equation}
+
+\paragraph{验证传递不等式}
+在定理~\ref{thm:transfer} 中取
+\[
+ (\tau,\delta,\tau',\beta,\beta',\eta,\eta')
+ =(\tau_i,\delta_i,\tau_{i+1},\beta_i,\beta_{i+1},
+   \eta_i,\eta_{i+1}).
+\]
+归纳假设给出 \(A\) 取每个确切值时的条件覆盖性。式~\eqref{eq:checkpoint-entropy} 给出所需的联合熵估计，其中 \(\epsilon_i=e^{-cM^3}\)。由各参数的估计，对充分大的 \(M\) 有
+\[
+ \epsilon_i+\kappa_i
+ \le \eta_i\delta_i\beta_{i+1}/16,
+ \qquad \eta_{i+1}=\eta_i\delta_i/100,
+\]
+这正是关于熵预算的两个条件。对于集中性条件，由 \(p\le2T\) 得
+\[
+ n_i p^{-\beta_i}
+ \ge2^{-\beta_i}T^{\beta_i/5}
+ \ge\frac12\exp(M^{20}/5).
+\]
+因此 \(\delta_i^2n_i p^{-\beta_i}/2\ge\exp(M^{20}/5-O(M))\)。此量的增长快于 \(\log p\le1.05\,100^M+\log2\) 右端的上界，也快于 \(\log(100/\delta_i)=O(M)\)。从而
+\[
+ p\exp(-\delta_i^2n_i p^{-\beta_i}/2)\le\delta_i/100.
+\]
+余下的两个不等式为
+\[
+ \delta_i^{-1}<p^{\beta_{i+1}/2},\qquad
+ \log(2e/\delta_i)\le(\beta_{i+1}/4)\log T.
+\]
+它们由 \(\log(1/\delta_i)=O(M)\) 和 \(\beta_{i+1}\log T>M^{20}/2\) 得出。至此定理~\ref{thm:transfer} 的所有假设均已满足。该定理给出 \(A_i=a\) 处的覆盖性，而此起始时刻是任意的。由向下归纳可得，此命题在整套抽样安排中一致成立。
+\end{proof}
+
+在 \(A_0\) 处，从任意确切起始时刻出发，对至少 \(99\%\) 的带符号素因子，除去少于 \(p^{199/200}\) 个例外余数，终止余数取其余各值的概率均至少为 \(1/(4p)\)。下一节将在避开零剩余类的假设下，利用此覆盖性与共同的终止时刻分布检验候选的起始余数。届时，各次重复检验在给定余数向量的条件下独立，而这些余数向量的分布混合了不同的确切起始时刻。这种取条件的方式将另行处理。

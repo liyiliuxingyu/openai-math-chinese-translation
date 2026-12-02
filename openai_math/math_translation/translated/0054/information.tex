@@ -1,0 +1,251 @@
+\section{避开零剩余类的信息代价}
+\label{sec:information}
+
+前述抽样和覆盖结论适用于一切步长上界为 \(D\) 的自避游走。现在假设游走位于 \(\mathcal A(\mathcal P_M)\) 中，其中 \(\mathcal P_M\) 是 \eqref{eq:batches} 中各批素数的并集。因此，对每个选定的有理素数，游走在模其两个因子时都避开零剩余类。这一限制使得短增量词必然透露关于起点剩余类的信息。本节将量化在共同终止时刻 \(t_*\) 所透露的信息量。
+
+对每一批 \(T\)，从中均匀选取一个含 \(q_T\) 个有理素数的子集，并为每个素数独立、等概率地选取符号。各批的选取相互独立。用 \(\mathcal C\) 表示所有这些辅助选择，它们与游走抽样实验独立。下文的熵总是在固定 \(\mathcal C\) 后计算。期望 \(\E_{\mathcal C}\) 对所得的熵取平均，而这些选择本身并不计入随机数据。
+
+对非负整数时刻 \(t\)，记
+\[
+ W_L(t)=(z_{t+1}-z_t,\ldots,z_{t+L}-z_{t+L-1})
+\]
+为此后的 \(L\) 个增量组成的词。每个字母至多有 \(K_D\) 种可能的取值。我们选用如下的二幂长度
+\[
+ L_T=2^{\lfloor\log_2(T^{2/5})\rfloor},
+ \qquad \tfrac12T^{2/5}<L_T\le T^{2/5}.
+\]
+这些长度足够短，使得对范数 \(p\in[T,2T]\) 的因子取模时，一个词不能两次命中同一剩余类。同时，这些长度又足够长，使得相对于词所含的信息，从 \(A_0(T)\) 起的位移的熵可以忽略。长度为二的幂这一点，使我们能在第~\ref{sec:budget} 节将较长的词划分为较短的词。
+
+记 \(X'_T\) 为点 \(z_{t_*}\) 在第 \(T\) 批所选因子下的剩余类向量，\(O'_T\) 为同一点在所有较小批次的所选因子下的剩余类组成的向量。
+
+\begin{proposition}[单批素数的信息代价]
+\label{prop:information-rate}
+存在仅依赖于既定调度参数的常数 \(c_1>0\)，使得对所有充分大的 \(M\) 和 \eqref{eq:batches} 中的每一批，都有
+\begin{equation}
+ \frac{1}{L_T}\,
+ \E_{\mathcal C}
+ I\bigl(X'_T;W_{L_T}(t_*)\mid O'_T\bigr)
+ \ge \frac{c_1}{\log T}.
+ \label{eq:information-rate}
+\end{equation}
+\(M\) 的阈值对 \(\mathcal A(\mathcal P_M)\) 中一切步长至多为 \(D\) 的无限自避游走一致有效。
+\end{proposition}
+
+\begin{proof}
+固定一批素数，简记 \(L=L_T\)、\(q=q_T\)、\(A_0=A_0(T)\)。令 \(X\) 为该批在 \(z_{A_0}\) 处的所选剩余类向量，\(O\) 为所有较小批次在 \(z_{A_0}\) 处的所选剩余类组成的向量。它们在 \(z_{t_*}\) 处对应的向量分别为 \(X',O'\)。令
+\[
+ s=z_{t_*}-z_{A_0},\qquad W=W_L(t_*).
+\]
+我们先证明，在已知 \(O\) 之后，重复观察 \((s,W)\) 仍能揭示 \(X\) 剩余熵中的一个固定比例。随后单独计入位移的熵，再将结论转移至 \((X',O',W)\)。
+
+由 \eqref{eq:global-entropy} 和 \eqref{eq:smaller-alphabet} 得
+\begin{equation}
+ \E_{\mathcal C}H(X\mid O)\ge(1-2e_0)qL_*.
+ \label{eq:initial-conditional-entropy}
+\end{equation}
+事实上，\(H(X\mid O)\ge H(X)-H(O)\)，而 \(O\) 的字母表大小的对数至多为 \(e_0c_0T\le e_0qL_*\)。由位移估计 \eqref{eq:checkpoint-displacement} 得
+\begin{equation}
+ H(s)=O_D(T^{r_0})=O_D(T^{1/4}).
+ \label{eq:package-shift-entropy}
+\end{equation}
+这里 \(s\) 服从原调度给出的分布，该分布与 \(\mathcal C\) 独立。
+
+\paragraph{检验检查点处的候选剩余类。}
+取充分大的固定常数 \(K_0\)（具体要求见下文），令
+\[
+ m_T=\left\lceil K_0(T/L)\log T\right\rceil.
+\]
+固定 \(\mathcal C\)，先按原分布抽取 \((O,X)\)。给定其取值后，独立抽取 \((s,W)\) 的 \(m_T\) 个副本 \(P_a=(s_a,W^{(a)})\)，记 \(P=(P_1,\ldots,P_{m_T})\)。在概率为零的 \((O,X)\) 取值处可任意指定条件分布，因为这不影响本实验。任一组观测数据与 \((O,X)\) 的联合边缘分布都与原调度产生的相应分布相同。
+
+对于范数为 \(p\) 的一个所选因子 \(\pi\)，若候选值 \(x\in\Z[i]/(\pi)\) 满足
+\[
+ x+s_a+\sum_{h=0}^{l-1}W^{(a)}_h\not\equiv0\pmod\pi
+ \qquad(0\le l<L),
+\]
+则称它通过第 \(a\) 组观测数据的检验。这里词的下标从零开始，空和为零。令 \(\mathcal L_\pi(P)\) 为通过所有这些检验的候选值列表。真实坐标 \(X_\pi\) 总在此列表中，因为每组观测的确切起点具有指定剩余类 \(X_\pi\)，后续位置又都在避开零剩余类的游走上。因此，这些列表几乎必然非空，且
+\begin{equation}
+ H(X\mid O,P)
+ \le \E\sum_{\pi\text{ 为所选因子}}\log|\mathcal L_\pi(P)|.
+ \label{eq:passing-list-entropy}
+\end{equation}
+对 \((O,P)\) 的每个实际取值，\(X\) 的条件支撑集均包含在这些列表的笛卡尔积中。这里不要求 \(X\) 的各坐标相互独立。
+
+\paragraph{给定剩余类数据后的覆盖性。}
+刚构造的各组观测数据在给定 \((O,X)\) 时相互独立，而命题~\ref{prop:coverage} 中的后续过程是从确切的检查点时刻开始抽样的。为联系这两个实验，固定 \(\mathcal C\) 和 \((O,X)\) 的一个具有正概率的取值。此时，单组观测数据的条件分布是按检查点 \(A_0\) 的确切时刻 \(a\) 的后验分布混合得到的。在每一个这样的确切时刻，后续过程均服从原来的续行分布。由于该时刻决定了 \((O,X)\)，给定 \((O,X)\) 对续行过程新引入的随机性不再附加条件。
+更确切地说，若 $K_a$ 表示从确切时刻 $a$ 开始重新抽样续行过程得到的 $(s,W)$ 的分布，则对每个由观测数据对组成的集合 $E$，均有
+\begin{equation}\label{eq:posterior-kernel}
+ \Pr\{(s,W)\in E\mid O,X,\mathcal C\}
+ =\sum_a\Pr\{A_0=a\mid O,X,\mathcal C\}\,K_a(E).
+\end{equation}
+核 $K_a$ 与辅助的素数选择无关。
+
+对于这些剩余类数据，若在 \(A_0\) 的确切起点处 \eqref{eq:coverage} 成立的后验概率至少为 \(1/2\)，则称所选因子 \(\pi\) 为\emph{有利的}。令 \(\chi(a,\pi)\) 表示 \(\pi\) 在确切起点 \(a\) 处覆盖失败的指示变量。对于不利的坐标，覆盖失败的后验概率大于 \(1/2\)，所以其不利性的指示变量至多是该概率的两倍。由迭代期望公式得
+\begin{align}
+ \E_{\mathcal C}\E_{O,X}
+ \#\{\text{所选坐标中的不利坐标}\}
+ &\le 2\E_{\mathcal C}\E_{O,X}
+       \sum_{\pi\text{ 为所选因子}}
+       \E[\chi(A_0,\pi)\mid O,X,\mathcal C] \notag\\
+ &=2\E_{A_0}\E_{\mathcal C}
+       \sum_{\pi\text{ 为所选因子}}\chi(A_0,\pi)
+ \le 2\eta_0q.
+ \label{eq:unfavorable-fraction}
+\end{align}
+\(A_0\) 的先验分布与 \(\mathcal C\) 独立，其后验分布则未必如此。在每个确切时刻，由命题~\ref{prop:coverage}，覆盖失败的带符号素数所占比例至多为 \(\eta_0\)。因此，均匀抽取一个大小为 \(q\) 的带符号素数子集，平均至多含 \(\eta_0q\) 个覆盖失败的坐标。这就证明了最后一个不等式。
+
+固定一个有利坐标，令 \(\mu\) 为其确切起点的后验分布。用 \(G\) 表示覆盖成立的所有起点，因而 \(\mu(G)\ge1/2\)。对于每个 \(a\in G\)，对终点剩余类的分布按 \(z_a\bmod\pi\) 作平移即得
+\[
+ \Pr\{s\equiv-x\pmod\pi\mid A_0=a\}\ge\tau_0/p
+\]
+不满足此式的候选值 \(x\) 少于 \(p^{1-\beta_0}\) 个。定义
+\[
+ u_x=\mu\left\{a\in G:
+     \Pr\{s\equiv-x\pmod\pi\mid A_0=a\}\ge\tau_0/p\right\}.
+\]
+对例外集的大小取平均，得到
+\[
+ \sum_{x\in\Z[i]/(\pi)}(\mu(G)-u_x)<p^{1-\beta_0}.
+\]
+如果 \(u_x<1/4\)，对应的加项就超过 \(1/4\)。所以，除至多 \(4p^{1-\beta_0}\) 个候选值外，其余都满足 \(u_x\ge1/4\)。下面证明，这些候选值中的每一个通过全部检验的概率都很小。
+
+\paragraph{一个短词提供多个互斥的淘汰候选值的机会。}
+给定一个满足 \(u_x\ge1/4\) 的候选值，从 \(u_x\) 所计入的确切起点中取一个。在该起点使用平滑估计 \eqref{eq:smoothing}，可知对每个 \(0\le l<L\) 都有
+\[
+ \Pr\{z_{t_*+l}-z_{A_0}\equiv-x\pmod\pi\mid A_0=a\}
+ \ge\tau_0/(2p).
+\]
+事实上，\(l\le T_+\)，而当 \(M\) 充分大时，对所有批次均有 \(T_+^{-9}\le\tau_0/(2p)\)。按起点的后验分布作混合，得到每个偏移处的命中概率都至少为 \(\tau_0/(8p)\)。
+
+对于一组观测数据，这 \(L\) 个命中事件两两互斥。若两个偏移处都命中，则这两个游走位置模 \(\pi\) 的剩余类相同。游走自避，所以两者之差非零，其长度因而至少为 \(\sqrt p\)。另一方面，由 \(L\le T^{2/5}\) 及 \(p\ge T\)，该长度至多为 \(DL<\sqrt p\)。这一矛盾即证互斥性。因此，一组按条件分布抽取的观测数据至少以 \(cL/p\) 的概率淘汰该候选值，其中 \(c=\tau_0/8\)。
+
+由各组观测数据在给定 \((O,X)\) 时的独立性，对每个有利坐标都有
+\begin{equation}
+ \E[|\mathcal L_\pi(P)|\mid O,X]
+ \le4p^{1-\beta_0}+p\exp(-cLm_T/p)
+ \le5p^{1-\beta_0}.
+ \label{eq:passing-list-size}
+\end{equation}
+选取充分大的固定 \(K_0\)，即可使第二个不等式成立，因为 \(T\le p\le2T\) 且 \(Lm_T/p\ge(K_0/2)\log T\)。这些选择以及 \(M\) 的下限对所有剩余类数据和游走一致有效。
+
+由 Jensen 不等式，有利坐标对应的列表大小的对数期望至多为 \((1-\beta_0)\log p+\log5\)。对不利坐标使用上界 \(\log p\)。由 \eqref{eq:passing-list-entropy}--\eqref{eq:passing-list-size} 可知，当 \(M\) 充分大时，
+\[
+ \begin{aligned}
+ \E_{\mathcal C}H(X\mid O,P)
+ &\le(1-\beta_0)qL_*
+       +2\eta_0\beta_0q\log(2T)+q\log5\\
+ &\le(1-\beta_0/2)qL_*
+ \end{aligned}
+\]
+这里用了 \(\eta_0=1/100\)、\(L_*\ge\log T\) 以及 \(\log5/L_*\to0\)。从 \eqref{eq:initial-conditional-entropy} 中减去此界，并利用 \(e_0=\beta_0/50\)，得
+\begin{equation}
+ \E_{\mathcal C}I(X;P\mid O)\ge(\beta_0/3)qL_*.
+ \label{eq:package-information-lower}
+\end{equation}
+这样，重复检验已经揭示了检查点剩余类的熵中一个固定的比例。由于只有终点处的增量词会计入共同的熵预算，还须把这一代价归到终点处的增量词本身。
+
+\paragraph{将信息转移至终止时刻。}
+固定 \(\mathcal C\)，由条件独立性得
+\[
+ \begin{aligned}
+ I(X;P\mid O)
+ &=H(P\mid O)-\sum_{a=1}^{m_T}H(P_a\mid O,X)\\
+ &\le\sum_{a=1}^{m_T}I(X;P_a\mid O)
+ =m_TI(X;s,W\mid O).
+ \end{aligned}
+\]
+消去位移须付出两项代价。首先，\(I(X;s\mid O)\le H(s)\)。其次，给定完整的高斯整数位移 \(s\) 后，对各剩余类作加法给出了 \((O,X)\) 和 \((O',X')\) 之间的双射，因此
+\[
+ I(X;W\mid O,s)=I(X';W\mid O',s).
+\]
+对任意有限值变量，都有
+\[
+ I(A;B\mid C,S)-I(A;B\mid C)
+ =I(A;S\mid B,C)-I(A;S\mid C)\le H(S).
+\]
+因此，撤去关于 \(s\) 的条件至多再付出 \(H(s)\) 的代价。综上，
+\begin{equation}
+ I(X;s,W\mid O)\le I(X';W\mid O')+2H(s).
+ \label{eq:translate-information}
+\end{equation}
+单组观测数据的边缘分布就是原调度产生的相应分布。因此右端所涉及的剩余类向量和增量词正是 \(X'_T,O'_T,W_{L_T}(t_*)\)，且与其他各批使用同一个终止时刻分布。
+
+最后，当 \(T\) 充分大时，有 \(qL_*\ge c_0T\) 且 \(m_T\le2K_0(T/L)\log T\)。由 \eqref{eq:package-information-lower}、\eqref{eq:translate-information} 和 \eqref{eq:package-shift-entropy}，得到
+\[
+ \E_{\mathcal C}I(X';W\mid O')
+ \ge\frac{\beta_0c_0}{6K_0}\frac{L}{\log T}-O_D(T^{1/4}).
+\]
+由于 \(T^{1/4}=o(L/\log T)\)，这就证明了 \eqref{eq:information-rate}，例如可取 \(c_1=\beta_0c_0/(12K_0)\)。
+\end{proof}
+
+\section{同一分布下的熵预算}
+\label{sec:budget}
+
+每一批素数都迫使一个增量词透露正的信息量。尽管各个增量词的长度不同，我们仍须证明可以把这些信息代价加起来。按批次从小到大排列后，累积所得的剩余类向量彼此嵌套。知道先前的增量，就能将剩余类向量更新至每个新区块的起点；而 \(t_*\) 的平滑性使我们可以把该区块的分布与在 \(t_*\) 处的分布作比较。借助这两点，各个熵差相加时中间项便可相消。
+
+\begin{lemma}[同一分布下熵差的逐项相消]
+\label{lem:telescope}
+对素数选择的每个固定结果 \(\mathcal C\)，都有
+\begin{equation}
+ \sum_T\frac{I(X'_T;W_{L_T}(t_*)\mid O'_T)}{L_T}
+ \le\log K_D+o(1),
+ \label{eq:information-telescope}
+\end{equation}
+其中，当 \(M\to\infty\) 时，误差对所有选择和游走一致趋于零。
+\end{lemma}
+
+\begin{proof}
+将各批按 \(T_1<\cdots<T_{n_B}\) 排序，令 \(L_j=L_{T_j}\)。对每一时刻 \(t\)，令 \(Q_j(t)\) 为截至 \(T_j\) 的各批在 \(z_t\) 处的全部所选剩余类组成的向量，令 \(Q_0\) 为空。定义
+\[
+ a_j=\frac{H(W_{L_j}(t_*)\mid Q_{j-1}(t_*))}{L_j},
+ \qquad
+ b_j=\frac{H(W_{L_j}(t_*)\mid Q_j(t_*))}{L_j}.
+\]
+第 \(j\) 批的信息代价为 \(a_j-b_j\)。我们断言，在容许一个小误差的意义下，第 \(j+1\) 批的起始熵率以第 \(j\) 批之后的剩余熵率 \(b_j\) 为上界。
+
+这两个长度都是二的幂，且 \(L_j\le L_{j+1}\)，所以 \(L_j\) 整除 \(L_{j+1}\)。将较长的词划分为长度为 \(L_j\) 的区块。对于从偏移量 \(a\) 开始的区块，由 \(Q_j(t_*)\) 和先前的增量可以确定 \(Q_j(t_*+a)\)，只需在每个剩余类坐标上加上这些增量之和。先应用熵的链式法则，再去掉部分条件，得到
+\[
+ H(W_{L_{j+1}}(t_*)\mid Q_j(t_*))
+ \le\sum_{\substack{0\le a<L_{j+1}\\L_j\mid a}}
+ H(W_{L_j}(t_*+a)\mid Q_j(t_*+a)).
+\]
+
+在这条固定的游走上，区块及其起始剩余类向量都是起始时刻的确定性函数。由于 \(a<L_{j+1}\le T_+^{2/5}\le T_+\)，由 \eqref{eq:smoothing} 可知，两者在 \(t_*+a\) 处的联合分布与在 \(t_*\) 处的联合分布之间的总变差距离至多为 \(T_+^{-9}\)。这里用到的是抽样时刻分布的近似平移不变性，无须假设游走平稳。
+
+整个剩余类字母表大小的对数至多为
+\[
+ \sum_T k_T\log(2T)=O(T_+),
+\]
+其中用到了 \eqref{eq:prime-count} 以及各批按几何级数间隔排列。区块字母表至多再贡献 \(L_j\log K_D=O_D(T_+)\)。因此，由引理~\ref{lem:continuity} 可得下式，它对每个区块和每种 \(\mathcal C\) 一致成立，
+\[
+ \begin{aligned}
+ H(W_{L_j}(t_*+a)\mid Q_j(t_*+a))
+ &\le H(W_{L_j}(t_*)\mid Q_j(t_*))+\epsilon_M,\\
+ \epsilon_M&=O_D(T_+^{-7}).
+ \end{aligned}
+\]
+事实上，连续性给出的上界是 \(2h(T_+^{-9})+O_D(T_+^{-8})\)。当 \(M\) 充分大时，它小于上式所用的误差界。现在将各区块的熵之和除以 \(L_{j+1}\)，得到
+\[
+ a_{j+1}\le b_j+\epsilon_M/L_j\le b_j+\epsilon_M.
+\]
+共有 \(n_B=O(\log T_+)\) 批，因此
+\[
+ \sum_{j=1}^{n_B}(a_j-b_j)
+ \le a_1-b_{n_B}+(n_B-1)\epsilon_M
+ \le\log K_D+o(1).
+\]
+这里 \(b_{n_B}\ge0\)，而增量字母表只有 \(K_D\) 个字母，故 \(a_1\le\log K_D\)。
+\end{proof}
+
+这一逐项相消的求和论证在方法上与 Tao 的熵递减论证相关~\cite[第~3 节，式~(40) 和引理~17]{TaoEntropyDecrement}。近似平移不变性与区块条件熵的次可加性共同限制了累积的信息量。这里的信息代价来自对各层嵌套素数批次的零剩余类的回避，而上述证明给出了同一终止时刻分布下所需的界。
+
+\begin{proof}[定理~\ref{thm:sieve} 的证明]
+固定 \(D\) 和所有调度常数。假设对某个给定且充分大的 \(M\)，\(\mathcal A(\mathcal P_M)\) 中存在一条步长至多为 \(D\) 的无限自避游走。将引理~\ref{lem:telescope} 对 \(\mathcal C\) 取平均，再应用命题~\ref{prop:information-rate}，得到
+\begin{equation}
+ c_1\sum_T\frac1{\log T}\le\log K_D+o(1).
+ \label{eq:final-information-bound}
+\end{equation}
+
+对于每个满足 \(\lceil M/2\rceil\le m\le M\) 的 \(m\)，在 \(M\) 充分大时，区间 \([X_m,1.05X_m]\) 至少含有 \(cX_m/\log B\) 个形如 \(\log T=j\log B\) 的数，其中 \(c>0\) 为绝对常数。因此该区间对 \eqref{eq:final-information-bound} 中的和至少贡献 \(c/(1.05\log B)\)。这样的两两不交区间有 \(M\) 量级之多。它们的总贡献趋于无穷，而 \(c_1\)、\(B\) 和 \(K_D\) 均已固定。当 \(M\) 充分大时，这就与 \eqref{eq:final-information-bound} 矛盾。
+
+所有估计以及 \(M\) 的每个下限，都对假设存在的避零游走一致有效。选取一个这样的 \(M\)，让它仅依赖于 \(D\)，并令 \(\mathcal P_D=\mathcal P_M\)。这就给出了一个有限的有理素数集。在 \(\mathcal A(\mathcal P_D)\) 中，对每个素数的两个因子同时施加限制后，不存在无限的避零游走。辅助的带符号子集只用于对信息不等式取平均，最终的筛并不依赖于游走。这就证明了定理~\ref{thm:sieve}，也提供了第~\ref{sec:consequences} 节的周期性论证所需的结论。
+\end{proof}
