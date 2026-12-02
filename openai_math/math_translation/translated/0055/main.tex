@@ -67,11 +67,39 @@
 \author{OpenAI}
 \date{2026 年 10 月 4 日}
 
+% Preserve the source labels while formatting each referenced object in Chinese.
+\makeatletter
+\let\OriginalCref\Cref
+\def\ZhRef@sec#1{第~\ref{#1}~节}
+\let\ZhRef@subsec\ZhRef@sec
+\def\ZhRef@app#1{附录~\ref{#1}}
+\def\ZhRef@eq#1{式~\textup{(\ref{#1})}}
+\def\ZhRef@thm#1{定理~\ref{#1}}
+\def\ZhRef@lem#1{引理~\ref{#1}}
+\def\ZhRef@prop#1{命题~\ref{#1}}
+\def\ZhRef@cor#1{推论~\ref{#1}}
+\def\ZhRef@def#1{定义~\ref{#1}}
+\def\ZhRef@rem#1{注~\ref{#1}}
+\def\ZhRef@tab#1{表~\ref{#1}}
+\def\ZhRef@one#1:#2\@nil{%
+  \ifcsname ZhRef@#1\endcsname
+    \csname ZhRef@#1\endcsname{#1:#2}%
+  \else
+    \OriginalCref{#1:#2}%
+  \fi}
+\renewcommand{\Cref}[1]{%
+  \begingroup
+    \let\ZhRef@sep\@empty
+    \@for\ZhRef@key:=#1\do{%
+      \ZhRef@sep\expandafter\ZhRef@one\ZhRef@key\@nil
+      \def\ZhRef@sep{、}}%
+  \endgroup}
+\let\cref\Cref
+\makeatother
 \renewcommand{\proofname}{证明}
-\input{source_refs}
+
 \begin{document}
 \maketitle
-\begin{center}\small 中文节选：摘要、第 1 至 5 节与参考文献。文中对后续章节的引用沿用原文编号。\end{center}
 \input{sections/00-abstract}
 \tableofcontents
 \input{sections/01-introduction}
@@ -79,6 +107,15 @@
 \input{sections/02-arithmetic}
 \input{sections/02a-coefficient-family}
 \input{sections/03-theta}
+\input{sections/04-reflection}
+\input{sections/05-poisson}
+\input{sections/06-zero-free}
+\input{sections/07-splitting}
+\input{sections/08-type-ii}
+\input{sections/11-sieve}
+\input{sections/12-construction}
+\appendix
+\input{sections/10-whittaker-calculation}
 \clearpage
 \begingroup\small
 \input{references}

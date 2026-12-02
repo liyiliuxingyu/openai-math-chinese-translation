@@ -1,0 +1,179 @@
+\section{两个初等筛法结论}\label{sec:sieve}
+
+构造所需的素数要用到两个初等事实。第一个估计筛去满足局部整除条件的对象后余下的总权重，同时给出误差项所涉模数的显式上界。第二个确定选出最小素因子时扣除的密度。下面按照文献~\cite[引理~2.9 和~7.4]{BlockPaper} 中的形式给出证明。
+
+\subsection{系数有界的分块筛}
+
+下面这种形式的 Brun--Hooley 筛有一个优点：余项中不带约数权重。其依据是 Ford 与 Halberstam 的乘积不等式~\cite[第 1 节，引理~1]{FordHalberstam2000}。
+
+\begin{lemma}[分块筛]\label{lem:block}
+设 $\mathcal A$ 是赋有非负权重的有限集，$\mathcal P$ 是由不超过 $z$ 的素数组成的集合，其中 $z\ge2$。对于每个 $p\in\mathcal P$，在 $\mathcal A$ 上指定一个要筛去的条件。假设对由 $\mathcal P$ 中互异素数相乘所得的每个 $d$，同时满足所有 $p\mid d$ 处条件的对象的总权重为
+\[
+ A(d)=X'g(d)+E(d),
+\]
+其中也包括 $d=1$ 的情形，且 $X'\ge0$，$g(1)=1$，$g$ 为积性函数。设存在固定常数 $\eta_0>0$ 和 $C_0<\infty$，使得
+\begin{equation}\label{eq:block-hypotheses}
+ 0\le g(p)\le1-\eta_0,
+ \qquad
+ \sum_{\substack{v<p\le v^2\\p\in\mathcal P}}g(p)\le C_0
+ \quad(v>1).
+\end{equation}
+对于每个充分大的偶整数 $H$，避开全部待筛条件的对象的总权重 $S$ 满足
+\begin{equation}\label{eq:block-sieve}
+ S=X'\prod_{p\in\mathcal P}(1-g(p))
+       \bigl(1+O(\exp(-H))\bigr)
+   +O\left(\sum_{\substack{d\le z^{4H+2}\\d\mid\prod_{p\in\mathcal P}p}}
+                  |E(d)|\right).
+\end{equation}
+其中的常数和对 $H$ 所要求的下界仅依赖于 $\eta_0,C_0$。特别地，该估计在 $H$ 增大时仍然一致。当 $H=2$ 时，有上界
+\begin{equation}\label{eq:block-sieve-upper}
+ S\ll_{\eta_0,C_0}X'\prod_{p\in\mathcal P}(1-g(p))
+       +\sum_{\substack{d\le z^{10}\\d\mid\prod_{p\in\mathcal P}p}}
+                    |E(d)|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+用 $b_p\in\{0,1\}$ 表示 $p$ 处待筛条件的指示函数。采用如下分块
+\[
+ \mathcal B_j=\{p\in\mathcal P:
+        z^{2^{-j-1}}<p\le z^{2^{-j}}\},\qquad j\ge0,
+\]
+略去空块，保留其余各块原有的指标。置 $h_j=(j+1)H$。令 $I_j$ 为避开 $\mathcal B_j$ 中全部待筛条件的指示函数。令 $U_j$ 为截断至 $h_j$ 次的容斥多项式，并令 $T_j$ 为所有 $h_j+1$ 次容斥项去掉符号后之和，即
+\[
+ U_j=\sum_{\substack{J\subseteq\mathcal B_j\\|J|\le h_j}}
+             (-1)^{|J|}\prod_{p\in J}b_p,
+ \qquad
+ T_j=\sum_{\substack{J\subseteq\mathcal B_j\\|J|=h_j+1}}
+             \prod_{p\in J}b_p.
+\]
+若块内恰有 $t$ 个条件成立，则因 $h_j$ 为偶数，有
+\[
+ U_j=\sum_{a=0}^{h_j}(-1)^a\binom ta
+ =\begin{cases}1,&t=0,\\ \binom{t-1}{h_j},&t\ge1.
+ \end{cases}
+\]
+按通常约定，若二项式系数的下标大于其非负上标，则该系数为零。因此 $0\le I_j\le U_j$，且 $U_j-I_j\le T_j$。所有因子均非负，将两个乘积之差逐项展开，得到
+\[
+ 0\le\prod_jU_j-\prod_jI_j
+       \le\sum_jT_j\prod_{k\ne j}U_k.
+\]
+于是，多项式
+\begin{equation}\label{eq:block-polynomials}
+ U=\prod_jU_j,
+ \qquad
+ B=U-\sum_jT_j\prod_{k\ne j}U_k
+\end{equation}
+满足 $B\le\one_{\text{避开所有待筛条件}}\le U$。
+
+$U$ 中每个单项式在第 $j$ 块的次数至多为 $h_j$。第 $j$ 个修正项中的每个单项式在该块的次数恰为 $h_j+1$，在其余每块的次数都至多为相应的 $h_k$。因此各修正项的支集两两不交，且均与 $U$ 的支集不交。由此，$B$ 与 $U$ 中的每个系数的绝对值都至多为一。用来标记 $U$ 中一个单项式的素数乘积的对数至多为
+\[
+ \log z\sum_{j\ge0}(j+1)H2^{-j}=4H\log z.
+\]
+修正项使该对数增加的量至多为 $\log z$，故所用的每个单项式都对应一个无平方因子的 $d\le z^{4H+2}$。
+
+还需求出这些多项式的主项。给各个指示变量 $b_p$ 赋予相互独立、均值分别为 $g(p)$ 的 Bernoulli 分布，以 $\mathbb E$ 表示这一辅助分布下的期望。由式~\eqref{eq:block-hypotheses}，每块中各变量的均值之和至多为 $C_0$。避开该块全部待筛条件的概率满足
+\[
+ a_j:=\mathbb E I_j=\prod_{p\in\mathcal B_j}(1-g(p))
+       \ge \exp(-C_0/\eta_0)=:a_*>0,
+\]
+这是因为对 $0\le u\le1-\eta_0$ 有 $-\log(1-u)\le u/\eta_0$。此外，
+\[
+ t_j:=\mathbb E T_j\le\frac{C_0^{h_j+1}}{(h_j+1)!},
+ \qquad a_j\le\mathbb E U_j\le a_j+t_j.
+\]
+由阶乘给出的界可知
+\[
+ R_H:=\sum_j\frac{t_j}{a_j}\ll_{\eta_0,C_0}\exp(-H)
+\]
+对一切充分大的偶整数 $H$ 成立。事实上，当 $n$ 充分大时，$C_0^n/n!\le\exp(-2n)$，且 $h_j=(j+1)H$。当 $H=2$ 时，同一和式的界仅依赖于 $\eta_0,C_0$。由各块的独立性，现得
+\[
+ \prod_ja_j\le\mathbb E U\le \prod_ja_j\exp(R_H),
+ \qquad
+ \mathbb E(U-B)\le \prod_ja_j R_H\exp(R_H).
+\]
+因此，当 $H$ 充分大时，给出上下界的两个多项式的期望均为 $\prod_ja_j(1+O(\exp(-H)))$；当 $H=2$ 时，给出上界的多项式的期望为 $O(\prod_ja_j)$。
+
+最后，在原来的加权集合上对 $U$ 和 $B$ 求值。由积性，两者的主项分别为 $X'\mathbb E U$ 和 $X'\mathbb E B$。由系数和支集的界，各自的误差至多为式~\eqref{eq:block-sieve} 中的 $|E(d)|$ 之和。将 $S$ 夹在这两个多项式的加权和之间，就证明了两个结论。
+\end{proof}
+
+\subsection{粗糙数的密度}
+
+回顾式~\eqref{eq:rough-density-definition} 中的密度 $D_\gamma(s)$。它的第 $j$ 项描述 $j$ 个素数的乘积：以 $\log x$ 为单位，这些素数的对数之和为 $s$，且每个对数都至少为 $\gamma$；因子 $1/j!$ 用来归一化有序素数列表。它们正是用对数坐标写出的 Buchstab 粗糙数密度。下述恒等式对应于按最小素因子所作的分解~\cite{Buchstab1937}。第~\ref{sec:type-ii} 节已证明归一化和正则性，下面证明扣除合数权重所需的两个估计。
+
+对于式~\eqref{eq:sieve-basic-parameters} 中的乘积 $V(y)$，由 Mertens 定理有
+\begin{equation}\label{eq:mertens-product}
+ V(y)\sim\frac{\exp(-\gamma_E)}{\log y},
+\end{equation}
+其中 $\gamma_E$ 是 Euler 常数。
+
+\begin{lemma}[粗糙数密度]\label{lem:density}
+对于 $0<b<1/2$，有
+\begin{equation}\label{eq:density-identity}
+ \int_b^{1/2}D_t(1-t)\,\frac{dt}{t}=D_b(1)-1,
+\end{equation}
+其中被积函数在 $1/2$ 处的值按左极限理解。存在绝对常数 $b_0,c_d,C_d>0$，使得对于 $0<b<b_0$，有
+\begin{equation}\label{eq:density-upper}
+ D_b(1)\le\frac{\exp(-\gamma_E)}{b}
+                 \bigl(1+C_d\exp(-c_d/b)\bigr).
+\end{equation}
+其中可取 \(c_d=1/20\)。
+\end{lemma}
+
+\begin{proof}
+为证明式~\eqref{eq:density-identity}，将 $D_b(1)$ 中满足 $j\ge2$ 的一项写为以下单纯形上的积分，所用测度也一并列出：
+\[
+ t_1+\cdots+t_j=1,\qquad t_i\ge b,
+ \qquad
+ \frac1{j!}\frac{dt_1\cdots dt_{j-1}}{t_1\cdots t_j}.
+\]
+这个测度在 $j$ 个坐标的置换下不变，因为交换一个依赖坐标和一个独立坐标时，Jacobian 行列式的绝对值为一。除去零测集，最小坐标唯一。它有 $j$ 种选法，记其值为 $t$。余下的 $j-1$ 个坐标之和为 $1-t$，且都至少为 $t$。由于 $j/j!=1/(j-1)!$，选出最小坐标后对这些坐标积分的贡献为 $D_t(1-t)$ 中的 $(j-1)$ 因子项乘以 $dt/t$。必有 $t\le1/2$。对 $j\ge2$ 求和就得到恒等式；未纳入求和的 $D_b(1)$ 中单个素数的贡献等于 $1$。
+
+为证明式~\eqref{eq:density-upper}，我们先把 $D_b(1)$ 与通常的粗糙数作比较，再应用引理~\ref{lem:block}。固定 $b>0$，置 $L=\log x$，并令
+\[
+ R_b(x)=\#\{n\in\mathbb{N}:x<n\le2x,\ P^-(n)>x^b\}.
+\]
+我们先证
+\begin{equation}\label{eq:density-rough-lower}
+ D_b(1)\le\liminf_{x\to\infty}\frac{L}{x}R_b(x).
+\end{equation}
+对于 $j\ge2$ 及固定的 $\eta>0$，以权重 $1/j!$ 对有序素数列表 $(p_1,\ldots,p_j)$ 计数，要求
+\[
+ p_i>x^b\quad(i<j),\qquad
+ Q:=p_1\cdots p_{j-1}<x^{1-b-\eta},\qquad
+ x/Q<p_j\le2x/Q.
+\]
+由于 $p_j>x^{b+\eta}$，所计入的每个乘积都属于 $R_b(x)$ 所数的集合。若某个整数的不同素因子的重数为 $e_1,e_2,\ldots$，则它收到的总权重至多为 $1/\prod_i e_i!\le1$，即使素因子有重复也是如此。它的素因子总数也决定了 $j$。因此对各 $j$ 将这些计数相加，再加上单个素数的贡献，就得到 $R_b(x)$ 的一个下界。
+
+对指定范围内的 $Q$，由素数定理一致地有
+\[
+ \#\{p_j:x/Q<p_j\le2x/Q\}
+  =(1+o(1))\frac{x}{Q\log(x/Q)}.
+\]
+对固定的 $0<\alpha<\beta$，Mertens 定理给出
+\[
+ \sum_{x^\alpha<p\le x^\beta}\frac1p
+       \longrightarrow\log(\beta/\alpha).
+\]
+因此，在正的对数指数所成的任一固定紧区间上，以素数的倒数为权的测度收敛到 $dt/t$。这些测度的有限乘积也收敛。在截断单纯形 $t_i\ge b$、$\sum_{i<j}t_i<1-b-\eta$ 上，函数 $(1-\sum_{i<j}t_i)^{-1}$ 有界，且该单纯形的边界为零测集。故将上述加权计数乘以 $L/x$ 后，其极限为
+\[
+ \frac1{j!}
+ \int_{\substack{t_i\ge b\ (i<j)\\
+                       \sum_{i<j}t_i<1-b-\eta}}
+       \frac{1}{1-\sum_{i<j}t_i}\prod_{i<j}\frac{dt_i}{t_i}.
+\]
+对固定的 $b$，只有有限多个 $j$ 参与求和。单个素数的贡献趋于 $1$。先固定 $b,\eta$ 并令 $x$ 趋于无穷，再令 $\eta$ 递减到零。边界超平面均为零测集，故这些积分单调增加到 $D_b(1)$ 中的对应项，从而证明了式~\eqref{eq:density-rough-lower}。
+
+为给出 $R_b(x)$ 的上界，在 $(x,2x]$ 中的整数上应用引理~\ref{lem:block}，以 $p\le z=x^b$ 时的 $p\mid n$ 为待筛条件。这里，$X'=x$，$g(d)=1/d$，且对 $d$ 一致地有 $E(d)=O(1)$。引理的假设以绝对常数成立，因为 $g(p)\le1/2$，且 $1/p$ 在 $(v,v^2]$ 上的和有界。取
+\[
+ H=2\left\lfloor\frac{1}{40b}\right\rfloor.
+\]
+当 $b$ 充分小时，这是一个容许的偶整数，且 $H\gg1/b$，$b(4H+2)\le1/5+2b<1$。由引理~\ref{lem:block} 得到下式，其中的隐含常数均为绝对常数：
+\[
+ R_b(x)\le xV(x^b)\bigl(1+O(\exp(-c/b))\bigr)
+                +O\bigl(x^{1/5+2b}\bigr)
+\]
+其中可取 \(c=1/20\)，因为 \(\exp(-H)\le\e^2\exp(-1/(20b))\)。乘以 $L/x$，应用式~\eqref{eq:mertens-product}，再令 $x$ 趋于无穷，由式~\eqref{eq:density-rough-lower} 即得式~\eqref{eq:density-upper}。
+\end{proof}
+
+式~\eqref{eq:density-identity} 中的 $1$ 是单个素数的贡献。积分则通过选取最小素因子计入合数的贡献。下文的构造正是通过这样的消去留下正的素数权重。
