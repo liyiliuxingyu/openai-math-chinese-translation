@@ -1,5 +1,3 @@
 # 对数饭高次可加性假设下紧致 Kähler 空间的对数丰沛性
 
-本节选收录摘要、第 1、2 节及第 3.1 至 3.5 节全文，含射影归约、带标度纲领与特殊终止性的证明，以及 66 条双语书目。以 main.tex 为入口，使用 XeLaTeX 编译三遍。尚未译到的交叉引用链接至固定英文 PDF 中对应编号所在页。
-
-下一处为 build/sections/03a-program-foundations.tex 第 1 行，第 3.6 节开头。
+全本含摘要、七节正文的全部证明、交换图和 66 条双语书目。以 main.tex 为入口，使用 XeLaTeX 编译三遍。原稿与终校记录分别见 math_translation/original/0069 和 math_translation/qa/0069。
