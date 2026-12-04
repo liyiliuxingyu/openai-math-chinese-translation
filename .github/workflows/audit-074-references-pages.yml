@@ -30,7 +30,7 @@ jobs:
           root=Path.cwd()
           slug='preprints/Fourfold-nonvanishing-by-minimal-metrics-and-moving-jets-September-27-2026'
           upstream='4eaee87548250b2682affda7d05d947c05554bae'
-          pinned='fdb796dace2d545252863f0a9c591604b4ef0dd1'
+          pinned='9ecdcb6429814598ebf3c935475deb95169dc95f'
           catalog=json.loads((root/'openai_math/math_translation/source_catalog/catalog.json').read_text())
           rec=next(i for i in catalog if i['sequence']==74)
           tmp=Path(tempfile.mkdtemp())
@@ -94,12 +94,13 @@ jobs:
           assert all(new['labels'][k]['number']==v['number'] for k,v in old['labels'].items())
           label_page_disagreements={k:a for k,a in new['labels'].items() if a['pdf_page']!=a['build_page']}
           print('Chinese AUX printed page versus anchor page discrepancies:',json.dumps(label_page_disagreements,ensure_ascii=False))
+          assert not label_page_disagreements,label_page_disagreements
           logtext=(zh/'main.log').read_text(errors='replace')
           log_patterns={'overfull':r'Overfull \\[hv]box','missing_glyph':r'Missing character:','unresolved':r'There were undefined (?:references|citations)|(?:Citation|Reference) .+ undefined|multiply defined|Rerun to get cross-references right','invalid_bookmark':r'Token not allowed in a PDF string'}
           diagnostics={k:[line for line in logtext.splitlines() if re.search(pat,line)] for k,pat in log_patterns.items()}
           print('TeX final log diagnostics:',json.dumps(diagnostics,ensure_ascii=False))
           assert old['pages']==38 and new['pages']==39
-          assert new['sha256']=='db69fabcdb659cbdbe119c6a5386abe5f2b4a1778c96645c48e222e9adaa9ada'
+          assert new['sha256']=='ba5ec73cecacc4b18cbebca61a6904384ea9f003995dddeb2a280dcceeeb5e7b'
           doc=fitz.open(root/pdfrel);rebuilt=fitz.open(zh/'main.pdf')
           assert len(rebuilt)==len(doc)
           for i,p in enumerate(doc):
@@ -109,7 +110,7 @@ jobs:
            for idx in range(start,min(start+9,len(doc))):
             im=img(doc[idx],0.7); im.thumbnail((308,418)); x=((idx-start)%3)*315; y=((idx-start)//3)*445;sheet.paste(im,(x+(315-im.width)//2,y));draw.text((x+145,y+420),str(idx+1),fill='black')
            sheet.save(out/f'sheet-{start+1:02d}.jpg',quality=84)
-          pages={1,2,7,new['labels']['eq:two-slot-curve-lower-bound']['pdf_page'],new['labels']['eq:finite-determinant-classes']['pdf_page'],new['labels']['lem:rational-feasibility']['pdf_page'],new['pages']}
+          pages={1,2,7,11,12,new['labels']['eq:two-slot-curve-lower-bound']['pdf_page'],new['labels']['eq:finite-determinant-classes']['pdf_page'],new['labels']['lem:rational-feasibility']['pdf_page'],new['pages']}
           for i,pg in enumerate(doc):
            compact=''.join(pg.get_text().split());
            if ('几何情形' in compact or '几何形态' in compact or ('几何' in compact and ('排除理由' in compact or '导出矛盾' in compact))): pages.add(i+1)
