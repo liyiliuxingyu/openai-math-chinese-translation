@@ -1,0 +1,140 @@
+name: Audit 077 references and pages
+on:
+  push:
+    branches: [recovery/077-077-19c2101]
+    paths: ['.github/workflows/audit-077-references-pages.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    env:
+      SOURCE_DATE_EPOCH: '1790985600'
+      FORCE_SOURCE_DATE: '1'
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: paper-077-xelatex
+          run-id: 47280694983
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/checked077
+      - name: Install TeX and PDF tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-xetex texlive-lang-chinese texlive-latex-extra texlive-fonts-recommended lmodern
+          python -m venv /tmp/qa077tools
+          /tmp/qa077tools/bin/python -m pip install --disable-pip-version-check --only-binary=:all: pymupdf==1.26.7 pillow==11.3.0
+      - name: Map original and translated PDF targets and render every translated page
+        run: |
+          /tmp/qa077tools/bin/python - <<'PY'
+          from pathlib import Path
+          import base64, hashlib, json, os, re, shutil, subprocess, tempfile, urllib.request
+          import pymupdf as fitz
+          from PIL import Image, ImageDraw
+          root=Path.cwd()
+          slug='preprints/Uniform-log-Iitaka-fibrations-and-bounded-moduli-denominators-October-4-2026'
+          upstream='4eaee87548250b2682affda7d05d947c05554bae'
+          pinned=os.environ['GITHUB_SHA']
+          catalog=json.loads((root/'openai_math/math_translation/source_catalog/catalog.json').read_text())
+          rec=next(i for i in catalog if i['sequence']==77)
+          tmp=Path(tempfile.mkdtemp())
+          out=root/'recovery-evidence/0077'
+          out.mkdir(parents=True,exist_ok=True)
+          eng=tmp/'source';zh=tmp/'chinese'
+          pdfrel='openai_math/math_translation/translated/0077/main.pdf'
+          for entry in rec['source_files']:
+           rel=Path(entry['path']).relative_to(slug)
+           url='https://raw.githubusercontent.com/openai/math/'+upstream+'/'+entry['path']
+           raw=urllib.request.urlopen(url,timeout=90).read()
+           assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\x00'+raw).hexdigest()==entry['sha'],rel
+           path=eng/rel;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
+          shutil.copytree(root/Path(pdfrel).parent,zh,ignore=shutil.ignore_patterns('*.pdf'))
+          for d,tex in [(eng/'build','pdflatex'),(zh,'xelatex')]:
+           for i in range(3):
+            with (tmp/(tex+str(i)+'.log')).open('w') as f:
+             result=subprocess.run([tex,'-no-shell-escape','-interaction=nonstopmode','-halt-on-error','main.tex'],cwd=d,stdout=f,stderr=subprocess.STDOUT)
+            if result.returncode: raise RuntimeError((tmp/(tex+str(i)+'.log')).read_text(errors='replace')[-3500:])
+          def h(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          def raster(p,scale=1):
+           return p.get_pixmap(matrix=fitz.Matrix(scale,scale),alpha=False)
+          def img(p,scale):
+           pm=raster(p,scale);return Image.frombytes('RGB',(pm.width,pm.height),pm.samples)
+          def readaux(p):
+           result={}
+           for line in p.read_text().splitlines():
+            if not line.startswith(r'\newlabel{') or '@cref}' in line: continue
+            m=re.match(r'\\newlabel\{([^}]+)\}\{\{([^}]+)\}\{([0-9]+)\}\{.*\}\{([^}]+)\}\{[^}]*\}\}',line)
+            if not m: raise ValueError(line)
+            result[m[1]]={'number':m[2],'build_page':int(m[3]),'destination':m[4]}
+           return result
+          def analyze(label,p,aux,url):
+           doc=fitz.open(p);names=doc.resolve_names();lookup=readaux(aux);assert len(lookup)==68
+           for k,a in lookup.items(): 
+            ent=names[a['destination']];assert 0<=ent['page']<len(doc),(label,k,a,ent)
+            a['pdf_page']=ent['page']+1
+           records=[];ln=[];bad=[]
+           for i,pg in enumerate(doc):
+            w=pg.get_text('words');bounds=fitz.Rect()
+            for v in w: bounds|=fitz.Rect(v[:4])
+            for l in pg.get_links():
+             o={'page':i+1,'bbox':[round(float(c),1) for c in l['from']],'kind':l['kind']}
+             for k in ('page','uri','nameddest'):
+              if k in l:
+               value=l[k]
+               if k=='page': o['target_page']=value+1
+               else: o[k]=value
+             if o.get('target_page',1)<1 or o.get('target_page',1)>len(doc):bad.append(o)
+             ln.append(o)
+            pm=raster(pg)
+            records.append({'page':i+1,'text_words':len(w),'text_bounds':[round(float(v),2) for v in bounds],'size':[round(pg.rect.width,2),round(pg.rect.height,2)],'text_sha256':hashlib.sha256(pg.get_text().encode()).hexdigest(),'render_sha256':hashlib.sha256(pm.samples).hexdigest(),'outside_page_words':sum(1 for v in w if not (pg.rect+(-1,-1,1,1)).contains(fitz.Rect(v[:4])))})
+           assert not bad and all(x['text_words']>0 and x['outside_page_words']==0 for x in records)
+           (out/(label+'-links.json')).write_text(json.dumps(ln,ensure_ascii=False))
+           names2={k:{x:v for x,v in a.items() if x in ('page','dest','zoom')} for k,a in names.items()}
+           (out/(label+'-destinations.json')).write_text(json.dumps(names2,ensure_ascii=False))
+           shutil.copy2(aux,out/(label+'.aux'))
+           return {'file_url':url,'sha256':h(p),'pages':len(doc),'labels':lookup,'destinations':len(names),'link_occurrences':len(ln),'link_kind_counts':{str(k):sum(a['kind']==k for a in ln) for k in sorted(set(a['kind'] for a in ln))},'page_checks':records,'bookmarks':doc.get_toc()}
+          artifact=Path(os.environ['RUNNER_TEMP'])/'checked077'
+          compiled=artifact/'main.pdf'
+          published=root/pdfrel
+          if published.exists(): assert published.read_bytes()==compiled.read_bytes()
+          else: shutil.copy2(compiled,published)
+          assert readaux(artifact/'final-1.aux')==readaux(artifact/'final-2.aux')==readaux(zh/'main.aux')
+          logtext=(artifact/'final-2.log').read_text(errors='replace')
+          issues=[l for l in logtext.splitlines() if re.search(r'Overfull|Missing character|multiply defined|There were undefined|Citation .+ undefined|Reference .+ undefined',l)]
+          (out/'log-notes.json').write_text(json.dumps(issues,ensure_ascii=False))
+          old=analyze('english',eng/'uniform-log-iitaka.pdf',eng/'build/main.aux','https://github.com/openai/math/blob/'+upstream+'/'+slug+'/uniform-log-iitaka.pdf')
+          new=analyze('chinese',root/pdfrel,zh/'main.aux','https://github.com/liyiliuxingyu/openai-math-chinese-translation/blob/'+pinned+'/'+pdfrel)
+          assert all(new['labels'][k]['number']==v['number'] for k,v in old['labels'].items())
+          assert all(a['pdf_page']==a['build_page'] for a in new['labels'].values())
+          assert old['pages']==32 and new['pages']==33
+          assert new['sha256']=='510cf369b655e51c2ef9a0a930f152f3a83bf056ff76f7b1e1fb768f2e830180'
+          doc=fitz.open(root/pdfrel);rebuilt=fitz.open(zh/'main.pdf')
+          assert len(rebuilt)==len(doc)
+          for i,p in enumerate(doc):
+           assert p.get_text()==rebuilt[i].get_text() and raster(p).samples==raster(rebuilt[i]).samples,i
+          for start in range(0,len(doc),9):
+           sheet=Image.new('RGB',(3*315,3*445),'#ddd');draw=ImageDraw.Draw(sheet)
+           for idx in range(start,min(start+9,len(doc))):
+            im=img(doc[idx],0.7); im.thumbnail((308,418)); x=((idx-start)%3)*315; y=((idx-start)//3)*445;sheet.paste(im,(x+(315-im.width)//2,y));draw.text((x+145,y+420),str(idx+1),fill='black')
+           sheet.save(out/f'sheet-{start+1:02d}.jpg',quality=84)
+          pages={1,2,new['labels']['eq:block-product-form']['pdf_page'],new['labels']['eq:prepared-equality']['pdf_page'],new['labels']['lem:slice']['pdf_page'],new['labels']['eq:field-intersection']['pdf_page'],new['pages']}
+          for i in sorted(pages):
+           img(doc[i-1],1.25).save(out/f'page-{i:02d}.jpg',quality=76)
+          for path in sorted(out.glob('*.jpg')):
+           path.with_suffix('.jpg.b64').write_text(base64.b64encode(path.read_bytes()).decode()+'\n')
+           path.unlink()
+          report={'schema_version':1,'actions_run':os.environ['GITHUB_RUN_ID'],'original':old,'translation':new,'translation_build_sha256':h(zh/'main.pdf'),'translation_rebuild_all_page_renders_and_text_match':True,'sample_pages':sorted(pages)}
+          (out/'measurements.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+          print('Verified bilingual numbers for 68 labels. English and Chinese PDF pages:',old['pages'],new['pages'])
+          PY
+      - name: Store the evidence on the recovery branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --force recovery-evidence/0077 openai_math/math_translation/translated/0077/main.pdf
+          git commit -m '保存第077篇英中编号、链接及逐页版面复核依据'
+          git pull --rebase origin recovery/077-077-19c2101
+          git push origin HEAD:recovery/077-077-19c2101
