@@ -21,4 +21,6 @@ OpenAI math 全文中文翻译工程接续说明（2026-12-04）
 2026-11-19恢复基线、逐篇清单、历史审校范围和构建证据的完整说明见 historical/20261119/README_接续说明.txt；其中计数和下一篇均截至当日。
 
 第 068 篇 B-semiampleness for compact log-smooth Kähler fibrations 的 13 个英文原文件已与固定目录逐个核对，见 math_translation/original/0068。
-接续位置为 build/paper.tex 第 56 行，摘要开头。
+第 068 篇已译摘要、第 1、2 节全文（含定理 1.1、引理 2.1 和 2.2 及其证明）、交换图和 18 条双语书目。
+接续位置为 build/sections/hodge.tex 第 1 行，第 3 节开头。
+节选核验记录见 math_translation/qa/0068/partial_validation.json。
