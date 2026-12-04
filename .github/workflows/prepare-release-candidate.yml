@@ -1,0 +1,118 @@
+name: Prepare verified translation candidate
+
+on:
+  push:
+    branches:
+      - recovery/publish-from-073
+    paths:
+      - tools/release-request.json
+
+permissions:
+  contents: write
+
+concurrency:
+  group: translation-publication-candidate
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.repository == 'liyiliuxingyu/openai-math-chinese-translation' && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    outputs:
+      candidate_sha: ${{ steps.prepare.outputs.candidate_sha }}
+      candidate_ref: ${{ steps.prepare.outputs.candidate_ref }}
+      main_parent: ${{ steps.prepare.outputs.main_parent }}
+    steps:
+      - name: Install the project PDF dependency
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/release-venv"
+          "$RUNNER_TEMP/release-venv/bin/python" -m pip --disable-pip-version-check install \
+            --only-binary=:all: 'PyMuPDF==1.26.6'
+
+      - name: Fetch the request, build and verify the candidate
+        id: prepare
+        shell: bash
+        env:
+          REPOSITORY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GIT_TERMINAL_PROMPT: '0'
+          GIT_LFS_SKIP_SMUDGE: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$GITHUB_REF" == refs/heads/recovery/publish-from-073 ]]
+          repo="$RUNNER_TEMP/release-control"
+          jobdir="$RUNNER_TEMP/release-input"
+          mkdir "$jobdir"
+          git init -q "$repo"
+          git -C "$repo" remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git -C "$repo" config user.name 'github-actions[bot]'
+          git -C "$repo" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C "$repo" config remote.origin.promisor true
+          git -C "$repo" config remote.origin.partialclonefilter blob:none
+          # Only this repository receives the credential. It is never persisted in a URL or git config.
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git.extraHeader"
+          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$REPOSITORY_TOKEN" | base64 -w0)"
+          export GIT_CONFIG_VALUE_0
+          unset REPOSITORY_TOKEN
+          git -C "$repo" fetch --quiet --no-tags --depth=1 --filter=blob:none origin "$GITHUB_SHA"
+          git -C "$repo" show "$GITHUB_SHA:tools/prepare_release_candidate.py" > "$jobdir/prepare.py"
+          git -C "$repo" show "$GITHUB_SHA:tools/release-request.json" > "$jobdir/request.json"
+          # No checkout in the control directory and no sparse configuration. The script creates
+          # the one complete detached worktree needed for the full manifest and cumulative PDF.
+          "$RUNNER_TEMP/release-venv/bin/python" -B - "$repo" "$jobdir" <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import subprocess
+          import sys
+
+          repo, jobdir = map(Path, sys.argv[1:])
+          data = json.loads((jobdir / "request.json").read_text("utf-8"))
+          required = {"schema_version", "index", "title", "tex_commit", "pdf_commit", "review_commit"}
+          if not isinstance(data, dict) or not required <= data.keys() <= required | {"pdf_path"}:
+              raise ValueError("Invalid release-request fields")
+          if type(data["schema_version"]) is not int or data["schema_version"] != 1:
+              raise ValueError("Unsupported release-request version")
+          if type(data["index"]) is not int or not 1 <= data["index"] < 721:
+              raise ValueError("Invalid manuscript number")
+          if not isinstance(data["title"], str) or not data["title"].strip():
+              raise ValueError("Expected reviewed Chinese manuscript title")
+          result_file = jobdir / "candidate.json"
+          command = [sys.executable, "-B", str(jobdir / "prepare.py"), "--repo", str(repo),
+                     "--index", str(data["index"]), "--title", data["title"],
+                     "--push-candidate", "--result-json", str(result_file)]
+          for key in ("tex_commit", "pdf_commit", "review_commit"):
+              if not isinstance(data[key], str) or not re.fullmatch("[0-9a-f]{40}", data[key]):
+                  raise ValueError(f"Expected a full commit ID for {key}")
+              command.extend(["--" + key.replace("_", "-"), data[key]])
+          if "pdf_path" in data:
+              if not isinstance(data["pdf_path"], str):
+                  raise ValueError("Expected a repository-relative PDF path")
+              command.extend(["--pdf-path", data["pdf_path"]])
+          subprocess.run(command, check=True)
+          result = json.loads(result_file.read_text("utf-8"))
+          sha, base, branch = result["commit"], result["parent_main"], result["candidate"]
+          if (not re.fullmatch("[0-9a-f]{40}", sha) or not re.fullmatch("[0-9a-f]{40}", base)
+                  or branch != f"release-candidate/{data['index']:03d}-{sha[:12]}"
+                  or result["pushed_candidate"] is not True):
+              raise ValueError("Unexpected candidate identity")
+          ref = "refs/heads/" + branch
+          def git(*args):
+              return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
+          if git("ls-remote", "--exit-code", "origin", ref).split() != [sha, ref]:
+              raise ValueError("Remote candidate mismatch")
+          if git("show", "-s", "--format=%P", sha) != base:
+              raise ValueError("Candidate has unexpected parents")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"candidate_sha={sha}\ncandidate_ref={ref}\nmain_parent={base}\n")
+          link = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/commit/{sha}"
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+              out.write(f"第 {data['index']:03d} 篇发布候选已核验。\n\n"
+                        f"候选提交 [{sha}]({link})\n\n基准 main 为 {base}。\n\n候选分支为 {branch}。\n")
+          PY
