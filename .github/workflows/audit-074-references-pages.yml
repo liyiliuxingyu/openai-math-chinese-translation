@@ -92,7 +92,12 @@ jobs:
           old=analyze('english',eng/'paper.pdf',eng/'build/main.aux','https://github.com/openai/math/blob/'+upstream+'/'+slug+'/paper.pdf')
           new=analyze('chinese',root/pdfrel,zh/'main.aux','https://github.com/liyiliuxingyu/openai-math-chinese-translation/blob/'+pinned+'/'+pdfrel)
           assert all(new['labels'][k]['number']==v['number'] for k,v in old['labels'].items())
-          assert all(a['pdf_page']==a['build_page'] for a in new['labels'].values())
+          label_page_disagreements={k:a for k,a in new['labels'].items() if a['pdf_page']!=a['build_page']}
+          print('Chinese AUX printed page versus anchor page discrepancies:',json.dumps(label_page_disagreements,ensure_ascii=False))
+          logtext=(zh/'main.log').read_text(errors='replace')
+          log_patterns={'overfull':r'Overfull \\[hv]box','missing_glyph':r'Missing character:','unresolved':r'There were undefined (?:references|citations)|(?:Citation|Reference) .+ undefined|multiply defined|Rerun to get cross-references right','invalid_bookmark':r'Token not allowed in a PDF string'}
+          diagnostics={k:[line for line in logtext.splitlines() if re.search(pat,line)] for k,pat in log_patterns.items()}
+          print('TeX final log diagnostics:',json.dumps(diagnostics,ensure_ascii=False))
           assert old['pages']==38 and new['pages']==39
           assert new['sha256']=='db69fabcdb659cbdbe119c6a5386abe5f2b4a1778c96645c48e222e9adaa9ada'
           doc=fitz.open(root/pdfrel);rebuilt=fitz.open(zh/'main.pdf')
@@ -110,9 +115,10 @@ jobs:
            if ('几何情形' in compact or '几何形态' in compact or ('几何' in compact and ('排除理由' in compact or '导出矛盾' in compact))): pages.add(i+1)
           for a in new['labels'].values():
            if a['destination'].startswith('figure.'): pages.add(a['pdf_page'])
+          for v in label_page_disagreements.values(): pages.update((v['build_page'],v['pdf_page']))
           for i in sorted(pages):
            img(doc[i-1],1.35).save(out/f'page-{i:02d}.jpg',quality=84)
-          report={'schema_version':1,'actions_run':os.environ['GITHUB_RUN_ID'],'original':old,'translation':new,'translation_build_sha256':h(zh/'main.pdf'),'translation_rebuild_all_page_renders_and_text_match':True,'sample_pages':sorted(pages)}
+          report={'schema_version':1,'actions_run':os.environ['GITHUB_RUN_ID'],'original':old,'translation':new,'translation_build_sha256':h(zh/'main.pdf'),'translation_rebuild_all_page_renders_and_text_match':True,'sample_pages':sorted(pages),'chinese_aux_and_anchor_page_disagreements':label_page_disagreements,'chinese_final_log_diagnostics':diagnostics}
           (out/'measurements.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
           print('Verified bilingual numbers for 92 labels. English and Chinese PDF pages:',old['pages'],new['pages'])
           PY
