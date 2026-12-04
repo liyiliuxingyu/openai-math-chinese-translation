@@ -1,5 +1,5 @@
 # 反向对数小平不等式与可加性
 
-本节选收录作者 OpenAI 的摘要、第 1–3 节全文、第 4 节开头及第 4.1 至 4.3 小节全文，以及第 6 节原图 1 和 36 条实际排印的参考文献。可编辑的 references.bib 保留英文原库的全部 39 条记录，每条均附中文译题。图 1 的原图、图注位于英文定稿第 38 页。节选范围以外的章节和引理链接至英文定稿相应页面。
+本译本收录 OpenAI 原稿的摘要、全部七节、图 1 和 36 条排印参考文献（附中文译题）。图 1 使用可编辑的 TikZ 源码。references.bib 保留英文数据库的全部 39 条记录及中文译题。
 
-以 main.tex 为入口，在支持 ctex 的 XeLaTeX 环境下连续编译三次。固定英文版本为 openai/math 的 4eaee87548250b2682affda7d05d947c05554bae。下次从 build/sections/marked-periods.tex 第 562 行、第 4.4 小节开头接续。
+以 main.tex 为入口，在支持 ctex 的环境中使用 XeLaTeX 连续编译三遍。原文取自 openai/math 固定提交 4eaee87548250b2682affda7d05d947c05554bae。核验记录见 math_translation/qa/0066/release_review.json。
