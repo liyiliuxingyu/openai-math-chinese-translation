@@ -1,0 +1,223 @@
+\section{补全元组与相位取整}
+\label{sec:rounding}
+
+回到先前的芽序列，采用命题~\ref{prop:product} 的分层。同一层内各个次数的比值一致有界，相邻两层之间高层次数与低层次数的比值则趋于无穷。设 $m$ 是某层的末指标，$m_-$ 是前一层的末指标，对第一层约定 $m_-=0$。记 $d=d_m$。考虑命题~\ref{val:optimization} 中那样的元组及一组独立正权重，满足
+\begin{equation}\label{round:input-bounds}
+ \max\{1,m_-\}\le r\le m,\qquad
+ f_1=f_1^0,\qquad \frac12\le\frac{b_1}{d_1}\le2,
+ \qquad b_j\le B_*d_j.
+\end{equation}
+并设它有一个比值至多为 $M_*$ 的拟单项式 Gauss 延拓。界 $B_*,M_*$ 在这次应用之前就已指定。对于选定的最优顶点，由式~\eqref{val:comparison} 有
+\begin{equation}\label{round:s-bounds}
+ c\le s(w)\le2,\qquad A_\eta(w)\le2M_*,\qquad
+ c=\frac1{4nM_*}.
+\end{equation}
+事实上，代入 $f_1$ 可得 $s$ 的上界，而由 $b_1\le2nA_\eta(w)d_1\le2nM_*s(w)d_1$ 得其下界。
+
+下表说明所用的记号以及各记号适用的阶段。
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.18\textwidth}p{0.78\textwidth}@{}}
+\toprule
+记号 & 用途与适用范围 \\
+\midrule
+$v,f^0,d_i$ & 式~\eqref{val:degree-data} 中的参考赋值及次数尺度。其中所给的下界、第一次数的界和乘积界，并未给每个 $d_i$ 都设定上界。 \\
+$f,b,w,b^*$ & 选取时的独立输入权重及最优 Gauss 延拓；精确目标 $b^*$ 可以相关，并按式~\eqref{round:targets} 所示通过延拓达到。 \\
+$s,\Phi$ & 式~\eqref{val:comparison} 中的比较因子和式~\eqref{val:ratio} 中的比值，二者均依赖于赋值。 \\
+$m_h,e,g_s$ & 所选分支上的有理系数向量，定义见式~\eqref{val:coefficient-vectors}；其中的分母界针对该固定顶点。 \\
+$B_*,M_*$；$S,D_{\rm fin},\ell$ & 先指定数值界，再选取下述公共的取整及清除分母所用的整数，见式~\eqref{round:final-count-constant} 和式~\eqref{round:phase-valuation}。 \\
+\bottomrule
+\end{tabular}
+\end{center}
+固定顶点的分母及所需的约化特征下界可以依赖于固定的芽、有限多个检验函数和截断值。这里并不主张其复杂度或 Newton 折点个数有一致上界。预留的数值界及随后选取的 $S,D_{\rm fin},\ell$ 在所保留子序列上的一致性，恰如下文所证；最终截断值 $T$ 则可以依赖于函数和芽。
+
+以下估计中的常数只依赖于预先规定的界、维数、同一层内的次数可比性，以及命题~\ref{prop:cone-estimates} 和引理~\ref{val:window} 中的常数。对下文出现的每个固定截断乘数 $K\ge1$，去掉序列的有限个初项，使 $Kd$ 低于下一层的次数。令
+\begin{equation}\label{round:Dj}
+ \mathcal D_j=\prod_{i\le j}\frac d{d_i},
+\end{equation}
+由引理~\ref{val:window} 及当前一层内的可比性，得
+\begin{equation}\label{round:window-tier}
+ \mathcal H(Kd)\le C_WK^m\mathcal D_m,\qquad
+ \mathcal D_m\le C_2\mathcal D_r.
+\end{equation}
+若 $m=n$，则无须考虑来自下一层的限制。
+
+\subsection{三个一致计数估计}
+
+设命题~\ref{car:output} 中各检验函数所取的幂满足
+\begin{equation}\label{round:test-cost}
+ \sum_\nu\frac{j_\nu}{p}w(t_\nu)\le d.
+\end{equation}
+对特征充分大的约化，该命题给出的结果满足
+\begin{equation}\label{round:R-cost}
+ w(R)\le(2+rB_*)d.
+\end{equation}
+事实上，式~\eqref{car:C1} 和式~\eqref{car:C2-value} 中的首项贡献为 $(\phi g_s-e)\cdot b=0$；由固定数据产生的误差除以 $p$ 后趋于零，又有 $0\le k_i/p<1$。如下整数盒子中的函数
+\begin{equation}\label{round:basic-box}
+ Rf^\alpha,\qquad
+ 0\le\alpha_i\le d/d_i,\quad\alpha_i\in\Z,
+\end{equation}
+其权重至多为 $(2+2rB_*)d$。由式~\eqref{round:s-bounds}，固定一个统一且充分大的 $K$，使这一上界至多为 $s(w)Kd$。此盒子中至少有 $\mathcal D_r$ 个不同的指数组与特征标之对，因为 $b$ 独立。每个乘积都是正则特征函数。由截断包含式~\eqref{car:cutoff-inclusion}，那些（赋值，特征标）对不同的乘积模 $I_{Kd,p}$ 的类线性无关：若存在线性关系，按特征标分解，在同一特征标内，唯一的最低赋值至多为 $sKd$，与包含式矛盾。因此这些不同的对至多有 $\mathcal H(Kd)$ 个。结合式~\eqref{round:window-tier}，若一组这样的盒子在其（指数组，特征标）对上两两不交，则盒子数目有一个统一上界 $C_3$。此处所用的一切截断值，都在使约化特征充分大之前固定。
+
+\begin{lemma}\label{round:algebraic-counts}
+对关于 $w$ 的初始形式在 $f$ 的分次元组域上代数的正则特征函数 $t$，置
+\[
+ \Lambda_f=\left\langle(\mathbf e_i,\chi_{f_i}):1\le i\le r
+                     \right\rangle_{\Z}
+ \subset\Q^r\times\operatorname{Hom}(G,k_0^*),
+\]
+其中 $\mathbf e_i=m_{f_i}$ 是第 $i$ 个标准向量。则
+\begin{align}
+ \#\{(m_t,\chi_t)\bmod\Lambda_f\}&\le C_3,
+ \label{round:U1}\\
+ |m_{t,i}|&\le C_4\frac{w(t)}{d_i}\quad(1\le i\le r).
+ \label{round:U2}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+先证式~\eqref{round:U1}。任取有限个代表不同输入类的函数，将它们作为命题~\ref{car:output} 的检验函数。对每个检验函数，取它的幂次为一，而将其他所有幂次取为零；对这些输出使用同一个 $H$。对任意大的 $p$，式~\eqref{round:test-cost} 均成立。若有两个输出类相同，则将它们对应的式~\eqref{car:C2-value} 及式~\eqref{car:C2-character} 分别相减，便可知相应的输入类相同：含 $k$ 的各项属于 $\Lambda_f$，且 $\Lambda_f$ 的一个元素乘以 $p$ 后仍属于 $\Lambda_f$。此处无须在特征标群中除以 $p$。因此这些输出给出互不相交的盒子~\eqref{round:basic-box}，从而每组这样的有限列表至多有 $C_3$ 项。
+
+若 $w(t)=0$，则由 $b$ 的独立性得 $m_t=0$。否则仍应用同一命题，但取这一检验函数的幂满足 $0\le j/p\le d/w(t)$。输出的第 $i$ 个指数坐标为某个公共平移量加上 $(j/p)m_{t,i}$，再加一个位于 $[0,1)$ 中的误差。来自式~\eqref{car:C1} 的公共误差 $o(1)$ 不依赖于 $j$。如果 $|m_{t,i}|d/w(t)$ 超过 $d/d_i$ 的一个充分大的固定倍数，在该区间内对 $j/p$ 选取多于 $C_3$ 个等距的数值。当 $p$ 大时，可将它们取整到步长为 $1/p$ 的格点上，额外误差任意小。由于 $d/d_i\ge1$，可以使它们相应的输出坐标间距严格大于 $d/d_i$。这样得到的盒子两两不交，与它们个数的一致上界矛盾。这就证明了式~\eqref{round:U2}。
+\end{proof}
+
+\begin{lemma}\label{round:enlarge}
+若 $r<m$，则存在以所给闭点为零点的正则特征函数 $t$，满足 $w(t)\le C_5d$，且其初始形式在分次元组域上超越。添入 $t$ 后，在 $w$ 处仍具有 Gauss 性质。此后可将扩大后的元组延拓至任意接近的独立权重，使比值的增加量至多为一。
+\end{lemma}
+
+\begin{proof}
+假设所有 $w$-权重至多为 $L_*d$ 的正则特征函数都具有代数的初始形式。对每个固定的对 $(m_t,\chi_t)$，这些初始形式所张成的空间至多为一维：添入 $x$ 并作归一化后，由式~\eqref{car:constant-tests}，它们都属于 $k_0$。由式~\eqref{round:U1}，至多有 $C_3$ 个类；在每个类中，关于 $\Lambda_f$ 的平移由其整指数向量确定。由式~\eqref{round:U2}，可能的对数至多为
+\begin{equation}\label{round:upper-count}
+ C(1+L_*)^r\mathcal D_r.
+\end{equation}
+
+现在使用原元组，而非随选取改变的最优元组。固定充分大的 $D\ge1$，考虑下列单项式的线性张成：
+\[
+ (f_1^0)^{\alpha_1}\cdots(f_m^0)^{\alpha_m},
+ \qquad 0\le\alpha_j\le Dd/d_j.
+\]
+其维数至少为 $D^m\mathcal D_m$。由于原元组的初始形式代数无关，任一非零线性组合的 $v$-值至多为 $mDd$。由式~\eqref{val:comparison} 和式~\eqref{round:s-bounds}，其 $w$-值至多为 $C'Dd$。将这个有限维空间分成各特征标子空间，并分别按 $w$ 作滤过。这无须 $w$-滤过本身在群作用下不变。有限维向量空间上的赋值滤过有一组与所出现的有限多个赋值相适应的基，故各个初始空间的维数之和等于原空间的维数。如果所有这些特征函数的初始形式都代数，则在式~\eqref{round:upper-count} 中取 $L_*=C'D$，即得此维数的上界 $C(1+C'D)^r\mathcal D_r$。由于 $r<m$ 且 $\mathcal D_m\ge\mathcal D_r$，只要固定的 $D$ 充分大，这就是不可能的。因此存在满足所断言的一致上界的 $t$。
+
+这个函数不是单位，因为对以闭点为中心的赋值，单位的初始形式为非零标量。其超越的初始形式使 Gauss 元组得以扩大。由于次数 $d_{r+1}$ 属于当前层，$d/d_{r+1}$ 一致有界。最后应用引理~\ref{val:gauss-tools}，保留诸 $h_i$，即可移动到任意接近的独立权重。对数差异及 $s>0$ 在这一延拓中连续，因而为 $\Phi$ 预留至多一个单位的增量便足够。
+\end{proof}
+
+\begin{lemma}\label{round:derivative}
+若 $r=m$，则所选顶点满足
+\begin{equation}\label{round:U3}
+ \left|\frac{(e-\phi g_s)_i}{s}\right|
+       \le C_6\frac d{d_i}\quad(1\le i\le m).
+\end{equation}
+因此，在一条权重线段上的某一选定比值分支上，对于其中的独立参数，有
+\begin{equation}\label{round:derivative-bound}
+ \left|\frac{d\Phi}{dt}\right|
+ \le C_6\sum_{i\le m}\frac d{d_i}|\dot b_i|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+在没有检验函数 $t_\nu$ 时应用命题~\ref{car:output}，所得结果满足
+\[
+ m_R=\phi g_s-e+k/p+o(1),\qquad
+ w(R)\le(2+rB_*)d.
+\]
+固定充分大的整数 $D$，在约化后考虑以下各个盒子：
+\[
+ R^jf^\alpha,\qquad 0\le j\le D,\qquad
+ 0\le\alpha_i\le Dd/d_i.
+\]
+适当增大统一的 $K$ 后，这些函数的权重至多为 $sKDd$。若对某个 $i$ 有 $|m_{R,i}|>Dd/d_i$，则各个盒子在该方向上的指数坐标互不相交。在每个盒子内部，由 $b$ 的独立性，各赋值两两不同。因此至少有 $D^{m+1}\mathcal D_m$ 个不同的值。将同样的截断包含论证应用于正则特征函数的乘积 $R^jf^\alpha$，即得其个数的上界 $C_WK^mD^m\mathcal D_m$。取 $D>C_WK^m$，固定这一截断及全部数据，然后令 $p$ 任意大。遂有 $|(\phi g_s-e)_i|\le(D+1)d/d_i$，其中可略微调整常数以吸收 $o(1)$ 项。除以式~\eqref{round:s-bounds} 中 $s$ 的下界，即得式~\eqref{round:U3}。
+
+在一个固定的分支上，$A_\eta=e\cdot b$ 与 $s=g_s\cdot b$ 都是有理线性公式。二者之比的导数为 $((e-\phi g_s)/s)\cdot\dot b$。在独立参数处，其中的系数向量恰是所选顶点的系数向量，故得式~\eqref{round:derivative-bound}。
+\end{proof}
+
+\subsection{一致常数与权重相关的端点}
+
+在构造取整后的元组之前，先说明选定常数的次序。至多可添入 $n$ 个函数，共进行至多 $n$ 轮分层取整。近似延拓的次数至多为 $n$ 的某个固定倍数。为每次可能的延拓及每一层的取整各预留一个单位的比值增量，另为下文的停止论证预留一个单位的余量。选取同一个数值上界 $M_*$，使它严格大于初始比值一加上所预留的全部增量。
+
+权重的上界由一个有限的数值递推预先确定。例如从 $B_0=2$ 开始。对每次可能的元组扩大，应用已经证明的估计 $C_5(B_j,M_*)$，将它乘以 $d/d_{r+1}$ 的一致层内可比性上界，再取 $B_{j+1}$ 严格大于所得数及 $B_j$。对每次可能的小幅移动或取整，另加一项固定的移动余量。下界 $d_i\ge\delta$ 确保有界的坐标绝对改变量可以被计入这项余量。这个递推的有限深度在事先已确定，其定义无须预设未来任何元组已经构造出来。对这些预先列出的所有界计算导数估计的常数和截断乘数，并取其最大值。完成这些选择后，才选取一个统一的充分大的正整数 $S$。最后去掉序列的有限个初项，使有限多个固定的截断值都低于下一层的次数。
+
+对所选元素 $\gamma\in G$，令 $\vartheta_f=\phaseangle\bigl(\chi_f(\gamma)\bigr)\in\R/\Z$。目标权重须满足
+\begin{equation}\label{round:targets}
+ S b_j^*\equiv\vartheta_{f_j}\pmod\Z.
+\end{equation}
+对每个芽，在每次近似延拓中对每个坐标都采用移动容差
+\begin{equation}\label{round:epsilon}
+ \varepsilon=\frac{d_1}{Sd_n}
+\end{equation}
+实际移动量总可任意取得更小。
+
+现说明在某一层末指标 $m$ 处的构造。对于第一层，从其完整的原始前缀 $f_j^0$ 开始。赋值 $v$ 具有 Gauss 性质，并且 $b_j=d_j$、$s=1$、$\Phi=1$。将权重延拓到非常接近的独立权重，允许比值增加一个单位。对以后的每一层，从上一轮补全到 $m_-$ 的元组出发，取其精确目标及上一轮产生的 Gauss 延拓，再次延拓到独立权重。只要 $r<m$，就应用引理~\ref{round:enlarge}，然后在式~\eqref{round:epsilon} 的容差内作一次延拓。每一步均使用已预先确定的界。
+
+达到 $r=m$ 时，每个原有坐标（$j\le m_-$）距其上一轮目标至多为 $(n+1)\varepsilon$。这些原有目标完全保留，并为每个新坐标选取满足式~\eqref{round:targets} 的最近目标。将结果记为 $b^*$，从 $b$ 沿直线段移动至 $b^*$。该线段的加权长度满足
+\begin{equation}\label{round:movement}
+ \sum_{i\le m}\frac d{d_i}|b_i^*-b_i|\le\frac{C_7}{S}.
+\end{equation}
+对原有坐标，此式由 $d\le d_n$、$d_1\le d_i$ 和式~\eqref{round:epsilon} 推出；这样的坐标至多有 $n$ 个。对新坐标，到最近目标的距离至多为 $1/(2S)$，且在它们所在层内，$d/d_i$ 一致有界。
+
+只要公共的 $S$ 充分大，所有必需的正性及锚定条件就均可满足。锚点 $f_1=f_1^0$ 的初始权重可任意接近 $d_1$；在第一轮之后，它的精确目标不再改变，每次重新取整前累积的误差则如上所述有界。因此在整个过程中均有 $1/2\le b_1/d_1\le2$。每个新选取的函数都非常数，且由式~\eqref{val:comparison}，它的权重在取整前至少为 $s v(f_i)\ge c d_1$。由于 $d_1$ 有一致的正下界，当 $S$ 充分大时，所有目标和线段上的权重均为正。坐标改变量为 $O(n/S)$，因此预先确定的上界仍然有效。
+
+\begin{lemma}\label{round:segment}
+对上述事先固定的界，取充分大的 $S$ 使 $C_6C_7/S<1$。若在线段起点的补全前缀具有一个 Gauss 延拓，且可用的比值上界为 $M$，则其目标端点具有一个以给定闭点为中心的拟单项式 Gauss 延拓，其比值至多为 $M+1$。
+\end{lemma}
+
+\begin{proof}
+若线段为常值，无须改动。否则，权重独立的参数在线段上稠密：对每个非零有理向量，相应的有理相关性由线段参数的一个仿射方程给出，由于起始权重独立，这一方程不恒成立。采用命题~\ref{val:optimization} 给出的有限区间剖分。开始时，近似延拓给出可行的独立权重，其最优比值的极限上界为 $M$。
+
+在每个选定分支可行的开区间上，只要比值未超过所预留的界 $M+1$，就可以对式~\eqref{round:derivative-bound} 积分。该估计在稠密的独立参数处成立；由分支的有理公式的光滑性，它在整个区间上均成立。趋近任何一个比值有界区间的终端参数时，沿独立参数所选的顶点可以在固定锥复形中取收敛子列：因为 $s\le2$、$A_\eta$ 有界，对数差异在相关锥上为固有函数，而且由式~\eqref{round:s-bounds}，$s$ 有正下界。由命题~\ref{val:optimization}，所得极限赋值对该元组仍具 Gauss 性质，对这些可能相关的权重，元组所需满足的全部多项式恒等式也保持。引理~\ref{val:gauss-tools} 可将这个赋值向右延拓到邻近的独立权重，所得比值的极限上界不超过端点值。故在分支端点处既不会失去可行性，也不会发生向上跳跃。
+
+依次处理剖分的有限多个区间。在一个区间内，假设可能首次超过已预留的上界，并在该处停止；在那之前所有常数均适用。以 $0\le t\le1$ 参数化线段，积分并使用式~\eqref{round:movement}，便可沿线段保持估计
+\[
+ \Phi\le M+t\frac{C_6C_7}{S}.
+\]
+由取上极限的论证，这一界也能通过每个端点。因为 $C_6C_7/S<1$，比值不可能首次超过 $M+1$。在区间内部权重相关的参数处，可以放宽多面体顶点的选取；这不影响论证，因为在检验导数的稠密独立参数处，所选分支确实由实际赋值实现，而在端点处，通过紧性取极限可得到实际的 Gauss 延拓。在最后的端点直接取该紧性极限即可。
+\end{proof}
+
+上文的数值递推及引理~\ref{round:segment} 使该构造得以逐层归纳进行。选取 $S$ 的过程没有循环依赖：所有预定的权重上界、比值余量、导数常数、移动常数以及截断乘数都先于它确定。只须将 $S$ 一次取得足够大，就可满足全部有限多个条件。在最后一层结束时，得到 $n$ 个以给定闭点为零点的正则特征函数、正有理的精确目标权重 $b_i^*$，以及一个以该闭点为中心的拟单项式 Gauss 延拓 $w$，满足
+\begin{equation}\label{round:final-bounds}
+ S b_i^*\equiv\vartheta_{f_i}\pmod\Z,\qquad
+ s(w)\ge c,\qquad A_\eta(w)\le C,\qquad
+ b_i^*\le B_*d_i.
+\end{equation}
+各目标权重有理，因为特征标的相位角为有理数。完整元组的正有理权重 Gauss 赋值是除子赋值的正倍数：其值群的有理秩为一，剩余域的超越次数为 $n-1$。有限扩域保持这些性质；也可使用引理~\ref{val:gauss-tools} 中对光滑层的描述。因此所得 $w$ 是除子赋值的正倍数。
+
+\subsection{所有有理半不变量}
+
+\begin{proof}[定理~\ref{thm:phase} 的证明（续完）]
+尚须用一个固定的额外整数，将补全元组上已知的同余关系推广到每个有理半不变量。选取充分大的统一正整数 $D_{\rm fin}$，使
+\begin{equation}\label{round:final-count-constant}
+ (D_{\rm fin}+1)\left(\frac{c}{2nB_*}\right)^n>C_W.
+\end{equation}
+任取非零正则特征函数 $h$，取充分大的 $T\ge d_n$，考虑由下列指标标记的函数：
+\begin{equation}\label{round:all-character-box}
+ h^jf^\alpha,\qquad 0\le j\le D_{\rm fin},\qquad
+ 0\le\alpha_i\le\frac{sT}{2n b_i^*},\quad\alpha_i\in\Z.
+\end{equation}
+其指标个数至少为
+\[
+ (D_{\rm fin}+1)\left(\frac{c}{2nB_*}\right)^n
+                  \prod_{i=1}^n\frac T{d_i}
+ >\mathcal H(T).
+\]
+再将 $T$ 取得更大，使 $D_{\rm fin}w(h)\le sT/2$。于是每个所列函数的 $w$-值至多为 $sT$。它们模 $(v>T)$ 必有非平凡线性关系，即使所列函数中某些已经相同，这一结论仍成立。由于 $v$ 不变，该理想稳定，故可在同一个特征标之内选取这个关系。由式~\eqref{val:comparison}，该线性组合或为零，或其 $w$-值严格大于 $sT$。因此，在 $w$-分次环中，最低阶项之间必然发生抵消。
+
+这次抵消至少涉及两个不同的指数 $j,j'$。否则，提出 $h^j$ 的非零初始形式后，将得到关于 $f$ 的各初始形式的一个非零多项式，其值却为零。即使目标权重之间有有理关系，这仍与元组的 Gauss 性质矛盾。选取具有不同幂次的两个最低阶项。由两者权重相同、特征标相同并结合式~\eqref{round:final-bounds}，得到
+\begin{equation}\label{round:torsion}
+ (j-j')\bigl(Sw(h)-\vartheta_h\bigr)=0
+                      \quad\text{在 }\R/\Z\text{ 中},
+ \qquad 1\le|j-j'|\le D_{\rm fin}.
+\end{equation}
+置
+\begin{equation}\label{round:phase-valuation}
+ \ell=\operatorname{lcm}(1,\ldots,D_{\rm fin}),\qquad
+ w'=\ell S w.
+\end{equation}
+于是，对每个非零正则特征函数，都有
+\[
+ w'(h)\equiv\ell\,\phaseangle\bigl(\chi_h(\gamma)\bigr)\pmod\Z.
+\]
+截断值 $T$ 可依赖于 $h$ 和芽，但整数 $D_{\rm fin},\ell,S$ 与二者无关。特别地，同一个 $\ell$ 同时适用于所有这些函数。
+
+对于有理半不变量 $h$，选取正则分母 $b$，并将其替换为所有群平移的乘积。这就给出一个非零、不变的正则分母 $b_G$，且 $hb_G$ 正则，其特征标与 $h$ 相同。两式相减，已证的同余式便给出关于 $h$ 的断言。对于不变有理函数，所得赋值为整数。最后，$w'$ 以给定的闭点为中心，并为除子赋值的正倍数；其对数差异在所保留的子序列上一致地以 $\ell S C$ 为上界。这正是定理~\ref{thm:phase} 的断言。
+
+在证明中引用而尚未证明的唯一结果，是命题~\ref{prop:product} 中用到的命题~\ref{prop:integral-jump}。余下各节将证明这个命题，从而补完全部论证。
+\end{proof}
