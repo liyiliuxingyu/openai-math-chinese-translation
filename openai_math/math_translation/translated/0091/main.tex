@@ -1,0 +1,119 @@
+\documentclass[UTF8,11pt]{ctexart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{booktabs,array,flafter}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue,
+  pdftitle={藤田无基点猜想},pdfauthor={OpenAI},pdflang={zh-CN}}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\A}{A}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\mult}{mult}
+\DeclareMathOperator{\lct}{lct}
+\DeclareMathOperator{\Supp}{Supp}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\Bl}{Bl}
+\DeclareMathOperator{\codim}{codim}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\cent}{cent}
+\DeclareMathOperator{\divisor}{div}
+\setlist{nosep}
+\setlength{\emergencystretch}{1.5em}
+
+\title{藤田无基点猜想}
+\author{OpenAI}
+\date{2026 年 9 月 23 日}
+
+\ExplSyntaxOn
+\tl_new:N \l__translation_source_hashes_tl
+\clist_map_inline:nn {main.tex,sections/preliminaries.tex,sections/minimization.tex,sections/centers.tex,sections/isolation.tex,figures/proof-route.tex,references.tex}
+  { \tl_put_right:Ne \l__translation_source_hashes_tl { \file_mdfive_hash:n {#1} } }
+\tl_const:Ne \c__translation_pdf_id_tl { \str_mdfive_hash:e { \l__translation_source_hashes_tl } }
+\AtBeginDocument { \special{pdf:trailerid~[<\c__translation_pdf_id_tl><\c__translation_pdf_id_tl>]} }
+\ExplSyntaxOff
+\begin{document}
+\maketitle
+\begin{abstract}
+我们证明藤田无基点猜想。若 $X$ 为 $n$ 维光滑复射影簇，$L$ 为丰沛线丛，则对每个整数 $m\geq n+1$，线丛 $K_X+mL$ 均由整体截面生成。
+\end{abstract}
+
+\section{引言}
+本文采用线丛的加法记号。藤田无基点猜想~\cite{fujita1987} 预言，在光滑射影 $n$ 维簇上，用任一丰沛线丛的 $n+1$ 次张量幂扭转典范丛后，所得线丛由整体截面生成。这个丰沛线丛本身甚至可以没有非零截面。我们证明如下精确表述。
+
+\begin{theorem}\label{thm:main}
+设 $X$ 为 $\C$ 上维数 $n\geq 1$ 的光滑连通射影簇，$L$ 为 $X$ 上的丰沛线丛。则
+\[
+                    K_X+(n+1)L
+\]
+由其整体截面生成。
+\end{theorem}
+
+连通假设只是为了统一记号，这一断言对每个连通分支分别适用。维数为零时，每个线丛均由整体截面生成。
+
+这里的指数已是最优的。当 $X=\mathbb P^n$、$L=\cO_{\mathbb P^n}(1)$ 时，线丛 $K_X+(n+1)L$ 平凡，而 $K_X+nL$ 没有非零截面。整体生成要求对每一点都存在一个在该点非零的截面，并不蕴含分离点或切方向，也不蕴含藤田猜想中关于甚丰沛性的部分。定理~\ref{thm:main} 还蕴含对每个整数 $m\geq n+1$，线丛 $K_X+mL$ 都由整体截面生成，即使 $L$ 本身不由整体截面生成也成立，见推论~\ref{cor:all-powers}。
+
+\subsection*{沿革与方法}
+对于曲线，Riemann--Roch 定理给出最优界。曲面情形可由 Reider 定理推出，三维、四维和五维情形分别由 Ein--Lazarsfeld、Kawamata 及 Ye--Zhu 证明~\cite{reider1988,einlazarsfeld1993,kawamata1997,yezhu2020}。对于任意维数，Angehrn--Siu 证明当 $m\geq (n^2+n+2)/2$ 时可整体生成~\cite{angehrnsiu1995}。Helmke 对消失论证中出现的中心建立了重数估计~\cite{helmke1997,helmke1999}；Heier 将这些估计与 Angehrn--Siu 方法结合，得到了 $n^{4/3}$ 量级的界~\cite{heier2002}。此后 Ghidelli--Lacini 对 $n\geq2$ 得到了 $m\geq n(\log\log n+2.34)$ 的界~\cite[定理~1.1]{ghidellilacini2024}。Han 最近的预印本给出 $m\geq\lceil C_0n\rceil$，其中 $C_0=1.77629988\ldots$~\cite[定理~1.1]{han2026}。Chan 在~\cite[定理~1.3]{chan2024} 中宣布证明了交数形式的更强结论；由于局部延拓论证无法保证所需的消失阶，该预印本后来撤回。
+
+常用的消失策略是在指定点构造可控奇性，将适当的中心降为一点，再提升一个非零纤维值~\cite{einlazarsfeld1993,kawamata1997}。反复出现的困难在于，正维中心本身可能有奇点，而降低其维数要消耗正性。Angehrn--Siu 使用了移至光滑点和半连续性。藤田估计了向点爆破的例外除子限制的映射之秩，Helmke 则控制对数典范中心的重数~\cite{angehrnsiu1995,fujita1993,helmke1997,helmke1999}。我们将限制映射之像的增长与切向一阶变分比较，以此控制极小化中心。该估计对于给定维数的一切整子簇是一致的，包括次数无界的奇异子簇。最后的提升使用~\cite[\S1(1.6)]{fujita1993} 中局部的差异与消失机制；极小化构造给出适用该机制的配置。
+
+凸几何观点亦有所本。Okounkov 的工作~\cite{okounkov2003} 讨论了旗赋值、首项指数半群及其与截面空间维数的关系，Lazarsfeld--Musta\c t\u a 和 Kaveh--Khovanskii 又对此作了系统阐述~\cite{lazarsfeldmustata2009,kavehkhovanskii2012}。Boucksom--Chen 研究滤过跳跃值的渐近分布~\cite{boucksomchen2011}；Blum--Jonsson 证明丰沛丛的赋值型对数典范阈值和稳定性阈值可以达到~\cite[定理~E]{blumjonsson2020}。本文考虑的指数平均值是另一个有限次数的目标函数，我们在第~\ref{sec:min-exponential} 节证明其下确界可以达到。在关于中心的论证中，直接使用首项指数的初等计数与 Brunn--Minkowski 不等式。
+
+\subsection*{证明思路}
+第~\ref{sec:preliminaries} 节约定差异的归一化，并给出以下用到的阈值与消失定理。固定一点 $x$，并假设伴随丛在该点不由整体截面生成。首先分析等号情形，对 $H^0(X,mL)$ 中与 $x$ 处通常消失阶适配的基得到严格渐近不等式：其平均消失阶除以 $m$ 后，下极限大于 $n/(n+1)$（第~\ref{sec:min-ordinary} 节）。然后，在 $H^0(X,mL)$ 的所有基 $(s_i)$ 以及闭中心包含 $x$ 的所有带权单项式阶 $v$ 上，极小化
+\[
+ \frac{1}{h^0(X,mL)}\sum_i
+ \exp\!\left(\frac{\A(v)}{t}-\frac{v(s_i)}m\right),
+ \qquad t<n+1,
+\]
+其中 $\A(v)$ 为对数差异，采用与 $v$ 相同的标度。这一泛函联结起证明的三个环节：沿标度变化的导数可以检测通常消失阶严格超出下界；沿切方向的导数衡量一个带权一阶矩；其梯度为最终提升所用的有理除子给出正系数。
+
+这个方法有两个障碍。首先，基和模型都在变化。可用 $X$ 与 $H^0(X,mL)$ 的完全旗簇之乘积上的一个理想描述归一化截面阶的同时下界。随后，由阈值的半连续性并收缩到一个对数解消上，即得极小值可以达到，无需将全体基或全体赋值的空间紧化（第~\ref{sec:min-exponential} 节）。其次，沿正维中心的切方向作一阶变分，给出首项指数的一个带权矩的上界。对限制截面空间的一致估计结合 Brunn--Minkowski 不等式，却给出与之矛盾的下界。该一致性与变动中心的次数和奇性无关（第~\ref{sec:centers} 节）。
+
+所得以点为中心的极小化子在归一化截面阶的有限多个有理多胞体上确定一个支撑泛函。对理想作小扰动，使差异的等号条件沿 $x$ 上方的某个约化除子 $S$ 具有刚性。随后用 Kawamata--Viehweg 消失定理提升 $x$ 处的一个非零纤维值。这里只需在取等集合附近作局部控制，构造中没有假设边界整体对数典范（第~\ref{sec:isolation} 节）。图~\ref{fig:proof-route} 列出各步骤之间传递的量。
+
+\input{figures/proof-route}
+\input{sections/preliminaries}
+\input{sections/minimization}
+\input{sections/centers}
+\input{sections/isolation}
+
+\subsection{所有的伴随幂次}
+\begin{corollary}\label{cor:all-powers}
+在定理~\ref{thm:main} 的假设下，对每个整数 $m\geq n+1$，线丛 $K_X+mL$ 都由整体截面生成。
+\end{corollary}
+\begin{proof}
+置 $r=m-n-1$。将定理~\ref{thm:main} 应用于 $X\times\mathbb P^r$ 及其丰沛丛 $L\boxtimes\cO_{\mathbb P^r}(1)$。该定理中的伴随丛为
+\[
+ (K_X+mL)\boxtimes\cO_{\mathbb P^r}(n).
+\]
+它在 $X\times\{z\}$ 上的限制由整体截面生成，且同构于 $K_X+mL$。当 $r=0$ 时，这就是定理~\ref{thm:main} 本身。
+\end{proof}
+
+\begingroup
+\small\raggedright
+\setlength{\bibsep}{3pt}
+\input{references}
+\endgroup
+\end{document}
