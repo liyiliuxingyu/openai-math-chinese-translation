@@ -1,0 +1,51 @@
+name: 第075篇原版编号、PDF定位与逐页样张
+on:
+  push:
+    branches: [recovery/074-077-19c2101]
+    paths: [.github/workflows/page-audit-075.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - uses: actions/checkout@v4
+        with:
+          repository: openai/math
+          ref: 4eaee87548250b2682affda7d05d947c05554bae
+          path: upstream
+          sparse-checkout: preprints/Lifting-sections-from-the-reduced-support-of-an-adjoint-September-27-2026
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 47280692740
+          name: paper-075-xelatex
+          path: ${{ runner.temp }}/zh075
+      - name: 生成原始英文 AUX、核对双编产物并逐页渲染
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-fonts-recommended texlive-pictures lmodern
+          python -m pip install --quiet pymupdf pypdf pillow
+          src="$GITHUB_WORKSPACE/upstream/preprints/Lifting-sections-from-the-reduced-support-of-an-adjoint-September-27-2026"
+          en="$RUNNER_TEMP/en075"
+          zh="$RUNNER_TEMP/zh075"
+          cp -r "$src/build" "$en"
+          sed -i 's/\\usepackage{microtype}/\\usepackage[expansion=false]{microtype}/' "$en/preamble.tex"
+          (cd "$en"; for round in 1 2 3; do pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error main.tex > "$RUNNER_TEMP/english.log" || { tail -50 "$RUNNER_TEMP/english.log"; exit 1; }; done)
+          (cd "$zh"; sha256sum -c SHA256SUMS; cmp final-1.aux final-2.aux)
+          python .github/paper-review/check075.py "$zh/main.pdf" "$src" "$src/paper.pdf" "$zh/final-1.aux" "$en/main.aux" "$zh/final-1.log" "$RUNNER_TEMP/checked-pages-075"
+      - name: 在独立分支保存核查数据和样张
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/checked-pages-075"
+          git init -q
+          git add --all
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm '第075篇逐页样张及原文编号核查记录'
+          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "${{ secrets.GITHUB_TOKEN }}" | base64 -w0)" push "https://github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/qa-pages/075-$GITHUB_RUN_ID
