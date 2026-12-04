@@ -66,7 +66,12 @@ def obtain_commit(repo, sha, remote="origin"):
     local = subprocess.run(["git", "-C", str(repo), "cat-file", "-e", sha + "^{commit}"],
                            stderr=subprocess.DEVNULL).returncode == 0
     if not local:
-        git(repo, "fetch", "--no-tags", remote, sha)
+        options = ["--no-tags"]
+        filtered = subprocess.run(["git", "-C", str(repo), "config", "--get",
+                                   "remote." + remote + ".promisor"], capture_output=True, text=True)
+        if filtered.stdout.strip() == "true":
+            options += ["--depth=1", "--filter=blob:none"]
+        git(repo, "fetch", *options, remote, sha)
     require(git_text(repo, "rev-parse", sha + "^{commit}") == sha, "Commit mismatch")
 
 
@@ -174,23 +179,33 @@ def prepare_original(upstream, root, row):
     return provenance, f"{entry} 第 {line} 行，{where}"
 
 
-def review_and_copy(repo, root, args, original):
-    n = args.index
-    texdir, qadir = f"{MT}/translated/{n:04d}", f"{MT}/qa/{n:04d}"
-    report_name = "release_review.json"
-    qa = tree(repo, args.review_commit, f"{PROJECT}/{qadir}")
-    require(report_name in qa, "Release review missing")
-    review = json.loads(git(repo, "cat-file", "blob", qa[report_name]))
-    require(review["index"] == n and review["source_commit"] == PIN, "Review manuscript or upstream mismatch")
+def read_review(repo, args):
+    path = f"{PROJECT}/{MT}/qa/{args.index:04d}/release_review.json"
+    result = subprocess.run(["git", "-C", str(repo), "show", args.review_commit+":"+path],
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    require(result.returncode == 0, f"Final review missing at {args.review_commit}:{path}")
+    review = json.loads(result.stdout)
+    require(review["index"] == args.index and review["source_commit"] == PIN,
+            "Review manuscript or upstream mismatch")
     require(review.get("translation_commit", review.get("tex_commit")) == args.tex_commit,
             "Review must name the exact editable source commit")
-    require(review["source_pdf_sha256"] == original["source_pdf_sha256"], "Original PDF fingerprint mismatch")
     require(all(review.get(field) is True for field in ("complete", "compiled", "all_pages_visually_reviewed")),
             "Final review is incomplete")
     require(review["visual_review"]["sha256"] == review["pdf_sha256"] and HEX64.fullmatch(review["pdf_sha256"]),
             "Visual review must bind the final PDF")
     require(int(review.get("formulas_checked", 0)) > 0 and "citation_groups_checked" in review
             and "cross_reference_occurrences_checked" in review, "Expected recorded formula and reference checks")
+    return review
+
+
+def review_and_copy(repo, root, args, original):
+    n = args.index
+    texdir, qadir = f"{MT}/translated/{n:04d}", f"{MT}/qa/{n:04d}"
+    report_name = "release_review.json"
+    qa = tree(repo, args.review_commit, f"{PROJECT}/{qadir}")
+    require(report_name in qa, "Release review missing")
+    review = args.review
+    require(review["source_pdf_sha256"] == original["source_pdf_sha256"], "Original PDF fingerprint mismatch")
     files = review["translations_sha256"]
     sources = tree(repo, args.tex_commit, f"{PROJECT}/{texdir}")
     sources.pop("main.pdf", None)
@@ -393,6 +408,8 @@ def main():
     for kind in ("tex", "pdf", "review"):
         parser.add_argument("--"+kind+"-commit", required=True)
     parser.add_argument("--pdf-path", help="PDF blob path relative to the Git repository at --pdf-commit")
+    parser.add_argument("--result-json", type=Path,
+                        help="write a machine-readable result after verifying the candidate")
     parser.add_argument("--push-candidate", action="store_true", help="push only the new candidate ref")
     args = parser.parse_args()
     require(args.title.strip() == args.title and len(PurePosixPath(relpath(args.title)).parts) == 1
@@ -401,6 +418,10 @@ def main():
     args.base = remote_main(repo)
     for rev in (args.base, args.tex_commit, args.pdf_commit, args.review_commit):
         obtain_commit(repo, rev)
+    args.review = read_review(repo, args)
+    preflight = json.loads(git(repo, "show", args.base+":"+PROJECT+"/handoff_state.json"))
+    require(preflight["next_index"] == args.index and preflight["completed_count"] == args.index-1,
+            "Requested paper is not the first unpublished manuscript on main")
     with tempfile.TemporaryDirectory(prefix="math-publication-") as tmp:
         temp = Path(tmp)
         upstream = args.upstream_git.resolve() if args.upstream_git else temp / "fixed-upstream.git"
@@ -424,8 +445,11 @@ def main():
                 git(repo, "push", "origin", ref + ":" + ref)
                 require(git_text(repo, "ls-remote", "--exit-code", "origin", ref).split()[0] == sha,
                         "Remote candidate readback mismatch")
-            print(json.dumps({"candidate": branch, "commit": sha, "parent_main": args.base,
-                              "pushed_candidate": args.push_candidate}, ensure_ascii=False))
+            result = {"candidate": branch, "commit": sha, "parent_main": args.base,
+                      "pushed_candidate": args.push_candidate}
+            if args.result_json:
+                write(args.result_json.resolve(), result)
+            print(json.dumps(result, ensure_ascii=False))
         finally:
             # Only the newly created disposable worktree is removed.
             git(repo, "worktree", "remove", "--force", wt)
