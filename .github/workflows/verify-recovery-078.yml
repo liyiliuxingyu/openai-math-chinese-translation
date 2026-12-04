@@ -1,0 +1,94 @@
+name: 第078篇恢复稿双编
+on:
+  push:
+    branches:
+      - recovery/078-translation-19c2101
+    paths:
+      - .github/workflows/verify-recovery-078.yml
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      SOURCE_DATE_EPOCH: "1790985600"
+      FORCE_SOURCE_DATE: "1"
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: openai_math/math_translation/translated/0078
+          persist-credentials: false
+      - name: 安装 XeLaTeX、中文字体和 PDF 核验工具
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-xetex texlive-lang-chinese texlive-latex-extra texlive-fonts-recommended lmodern poppler-utils
+      - name: 在相同路径从干净源码独立编译两次并核对结果
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$GITHUB_WORKSPACE/openai_math/math_translation/translated/0078"
+          run="$RUNNER_TEMP/tex078"
+          out="$RUNNER_TEMP/checked078"
+          mkdir "$out"
+          for pass in 1 2; do
+            mkdir "$run"
+            cp -r "$base/." "$run/"
+            (
+              cd "$run"
+              for round in 1 2 3; do
+                xelatex -no-shell-escape -interaction=nonstopmode -halt-on-error -file-line-error main.tex > "$out/compile-$pass-$round.log" || { tail -n 80 "$out/compile-$pass-$round.log"; exit 1; }
+              done
+              if grep -E 'Missing character:|There were undefined references|There were undefined citations|multiply defined|Rerun to get cross-references right|Citation .* undefined|Reference .* undefined' main.log; then exit 1; fi
+              cp main.pdf "$out/compiled-$pass.pdf"
+              cp main.log "$out/final-$pass.log"
+            )
+            rm -r "$run"
+          done
+          cd "$out"
+          cmp compiled-1.pdf compiled-2.pdf
+          mv compiled-1.pdf main.pdf
+          rm compiled-2.pdf
+          pdfinfo main.pdf | tee pdfinfo.txt
+          pdftotext -layout main.pdf paper.txt
+          python - <<'PY'
+          from pathlib import Path
+          text = ''.join(Path('paper.txt').read_text().split())
+          for phrase in ('一致的多重典范饭高纤维化', '参考文献'):
+              assert phrase in text, phrase
+          PY
+          sha256sum main.pdf | tee SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paper-078-xelatex
+          path: ${{ runner.temp }}/checked078
+          retention-days: 30
+  preserve:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: recovery/078-translation-19c2101
+          sparse-checkout: openai_math/math_translation/translated/0078
+      - uses: actions/download-artifact@v4
+        with:
+          name: paper-078-xelatex
+          path: ${{ runner.temp }}/checked078
+      - name: 将逐字节复核通过的单篇 PDF 保存到同一恢复分支
+        shell: bash
+        run: |
+          set -euo pipefail
+          doc=openai_math/math_translation/translated/0078
+          git fetch --depth=1 origin "$GITHUB_SHA"
+          git diff --exit-code "$GITHUB_SHA" HEAD -- "$doc"
+          (cd "$RUNNER_TEMP/checked078"; sha256sum -c SHA256SUMS)
+          cp "$RUNNER_TEMP/checked078/main.pdf" "$doc/main.pdf"
+          git add -f "$doc/main.pdf"
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m '保存第078篇经独立双编核对的恢复版 PDF'
+          git push origin HEAD:refs/heads/recovery/078-translation-19c2101
