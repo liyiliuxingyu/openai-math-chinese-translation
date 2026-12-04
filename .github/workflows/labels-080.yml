@@ -1,0 +1,38 @@
+name: 核对第080篇固定原文的编号
+on:
+  push:
+    branches: [recovery/080-translation-19c2101]
+    paths: ['.github/workflows/labels-080.yml']
+permissions:
+  contents: read
+jobs:
+  labels:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: openai_math/math_translation/original/0080
+          persist-credentials: false
+      - name: 安装上游使用的 TeX 字体及宏包
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-extra texlive-fonts-recommended texlive-fonts-extra lmodern
+      - name: 逐字校核三个上游对象并编译原始 TeX
+        run: |
+          cd openai_math/math_translation/original/0080
+          echo '7805404a8837020b619bf11c220f08308cf1cc3a README.md
+          64d0f8993d862b9ee395d0536cf6b0ab9dbf14cd build/paper.tex
+          c3bd35b88709fa7baf6fba78e2bd947fc6dc3563 paper.pdf' | while read -r digest path; do test "$(git hash-object "$path")" = "$digest" || exit 1; done
+          cd build
+          for round in 1 2 3; do
+            pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error -file-line-error paper.tex > "pass-$round.txt" || { tail -50 "pass-$round.txt"; exit 1; }
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paper080-original-labels
+          path: |
+            openai_math/math_translation/original/0080/build/paper.aux
+            openai_math/math_translation/original/0080/build/paper.log
+            openai_math/math_translation/original/0080/build/paper.out
+          if-no-files-found: error
+          retention-days: 14
