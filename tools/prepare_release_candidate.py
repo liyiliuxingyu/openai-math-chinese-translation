@@ -150,7 +150,7 @@ def prepare_original(upstream, root, row):
     pdf_rel = PurePosixPath(row["pdf_path"]).relative_to(directory).as_posix()
     require(pdf_rel in expected, "Missing catalog PDF")
     entries = [name for name in expected if name.endswith(".tex")
-               and re.search(r"(?m)^\s*\\documentclass(?:\[|\{)", (root / local / name).read_text("utf-8"))]
+               and re.search(r"(?m)^\s*\\begin\{document\}", (root / local / name).read_text("utf-8"))]
     if "build/main.tex" in entries:
         entry = "build/main.tex"
     else:
