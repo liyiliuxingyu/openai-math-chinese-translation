@@ -2,16 +2,16 @@ OpenAI math 全文中文翻译工程接续说明（2026-12-10）
 
 固定上游为 https://github.com/openai/math，提交 4eaee87548250b2682affda7d05d947c05554bae。目录收录 721 篇现行稿件，分属 373 个成果族。
 
-已完成第 001–108 篇，剩余 613 篇。第 108 篇 16 页，最新合订本 5360 页。
-第 108 篇终审记录见 math_translation/qa/0108/release_review.json。
-第 108 篇完整译本见 output/108_二次曲面上不容许 Griffiths 正度量的丰沛秩二向量丛_中文全译.pdf。
+已完成第 001–109 篇，剩余 612 篇。第 109 篇 31 页，最新合订本 5391 页。
+第 109 篇终审记录见 math_translation/qa/0109/release_review.json。
+第 109 篇完整译本见 output/109_紧致双曲 Kähler 流形典范丛的丰沛性_中文全译.pdf。
 
 从本文件所在目录运行
     python verify_project.py --json
     python resume.py status --json
     python resume.py next --json
 
-最新合订本见 output/OpenAI_math_中文全译_第001至108篇_合订本.pdf。
+最新合订本见 output/OpenAI_math_中文全译_第001至109篇_合订本.pdf。
 目录和逐篇状态见 math_translation/source_catalog/catalog.json、math_translation/progress.json 及 handoff_state.json。
 
 使用 python portable_tex.py prepare 准备 TeX 格式，再运行 python resume.py doctor --json 检查依赖。对登记完成的篇目运行 python resume.py build 四位篇号，结果写在 runtime/build。安装 PyMuPDF 后，python tools/rebuild_combined.py 可从上一卷和新单篇重建目前的合订本，并在 runtime/combined 保存通过逐页及链接校验的结果。重打包前先核对实际改动，再用 python verify_project.py --create-manifest 冻结新清单并重新验证。
@@ -20,6 +20,6 @@ OpenAI math 全文中文翻译工程接续说明（2026-12-10）
 
 2026-11-19恢复基线、逐篇清单、历史审校范围和构建证据的完整说明见 historical/20261119/README_接续说明.txt；其中计数和下一篇均截至当日。
 
-第 109 篇 Canonical ampleness of compact hyperbolic Kähler manifolds 的 13 个英文原文件已与固定目录逐个核对，见 math_translation/original/0109。
+第 110 篇 Universal-cover splitting for compact Kähler manifolds 的 17 个英文原文件已与固定目录逐个核对，见 math_translation/original/0110。
 第 104 篇已译进度：第104篇的摘要、第1、2、3、6、7节及26条双语文献已保存在恢复分支；两处仿射纤维化及其非平凡性证明已译。其余章节正汇入同一分支。
-接续位置为 build/main.tex 第 45 行，摘要开头。
+接续位置为 build/main.tex 第 47 行，摘要开头。
