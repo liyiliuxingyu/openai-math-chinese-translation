@@ -2,16 +2,16 @@ OpenAI math 全文中文翻译工程接续说明（2026-12-10）
 
 固定上游为 https://github.com/openai/math，提交 4eaee87548250b2682affda7d05d947c05554bae。目录收录 721 篇现行稿件，分属 373 个成果族。
 
-已完成第 001–104 篇，剩余 617 篇。第 104 篇 23 页，最新合订本 5285 页。
-第 104 篇终审记录见 math_translation/qa/0104/release_review.json。
-第 104 篇完整译本见 output/104_复仿射空间消去律失效的一个显式例子_中文全译.pdf。
+已完成第 001–105 篇，剩余 616 篇。第 105 篇 38 页，最新合订本 5323 页。
+第 105 篇终审记录见 math_translation/qa/0105/release_review.json。
+第 105 篇完整译本见 output/105_一个切层自由的奇异正规仿射曲面_中文全译.pdf。
 
 从本文件所在目录运行
     python verify_project.py --json
     python resume.py status --json
     python resume.py next --json
 
-最新合订本见 output/OpenAI_math_中文全译_第001至104篇_合订本.pdf。
+最新合订本见 output/OpenAI_math_中文全译_第001至105篇_合订本.pdf。
 目录和逐篇状态见 math_translation/source_catalog/catalog.json、math_translation/progress.json 及 handoff_state.json。
 
 使用 python portable_tex.py prepare 准备 TeX 格式，再运行 python resume.py doctor --json 检查依赖。对登记完成的篇目运行 python resume.py build 四位篇号，结果写在 runtime/build。安装 PyMuPDF 后，python tools/rebuild_combined.py 可从上一卷和新单篇重建目前的合订本，并在 runtime/combined 保存通过逐页及链接校验的结果。重打包前先核对实际改动，再用 python verify_project.py --create-manifest 冻结新清单并重新验证。
@@ -20,6 +20,6 @@ OpenAI math 全文中文翻译工程接续说明（2026-12-10）
 
 2026-11-19恢复基线、逐篇清单、历史审校范围和构建证据的完整说明见 historical/20261119/README_接续说明.txt；其中计数和下一篇均截至当日。
 
-第 105 篇 A singular normal affine surface with free tangent sheaf 的 10 个英文原文件已与固定目录逐个核对，见 math_translation/original/0105。
+第 106 篇 A stable coordinate that is not a coordinate in four variables 的 9 个英文原文件已与固定目录逐个核对，见 math_translation/original/0106。
 第 104 篇已译进度：第104篇的摘要、第1、2、3、6、7节及26条双语文献已保存在恢复分支；两处仿射纤维化及其非平凡性证明已译。其余章节正汇入同一分支。
-接续位置为 build/paper.tex 第 68 行，正文入口。
+接续位置为 build/source/main.tex 第 36 行，摘要开头。
