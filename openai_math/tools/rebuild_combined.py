@@ -47,7 +47,7 @@ def merge(previous, paper, index, title, target):
     old.set_metadata({**old.metadata, "title":f"OpenAI math 中文全译：第 001 至 {index:03d} 篇"})
     # Each prior volume has already been compressed. Discard obsolete objects
     # without comparing every object in the growing volume for duplicates.
-    old.save(target, garbage=1, deflate=True)
+    old.save(target, garbage=1, deflate=True, use_objstms=1, compression_effort=100)
     old.close()
     new.close()
     return verify_cumulative(previous, paper, index, title, target)
