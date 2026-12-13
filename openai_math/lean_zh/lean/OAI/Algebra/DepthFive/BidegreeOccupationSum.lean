@@ -40,7 +40,7 @@ variable
   [Fintype {d : {i // ¬ isV i = true} → ℕ // ∑ i, d i = b}]
 
 /-- 均匀选取的双次数指数分解为微分坐标集和乘法坐标集上
-相互独立的均匀占用数向量。 -/
+相互独立的均匀占据数向量。 -/
 theorem sum_bidegree_occupation_products
     (s : Finset {i // isV i = true}) (t : Finset {i // ¬ isV i = true}) :
     (∑ d : {d : σ →₀ ℕ // Finsupp.weight (bidegreeWeight isV) d = (a, b)},

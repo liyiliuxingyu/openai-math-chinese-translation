@@ -43,7 +43,7 @@ theorem configured_imm_first_trace_lower {n : ℕ} (hn : 16 ≤ n) :
   simpa only [rankMomentScale, mul_assoc, neg_mul] using h
 
 /-- 证明实际的一阶矩估计后，给定配置下的秩下界
-只剩关于第二迹的矩阵假设有待验证。 -/
+只剩关于二阶迹的矩阵假设有待验证。 -/
 theorem rankData_imm_lower_of_second_trace_bound {n : ℕ} (hn : 16 ≤ n) (C : ℝ)
     (hsecond :
       (((immNormalizedMatrix n (balancedLayer (Nat.le_trans (of_decide_eq_true rfl : 4 ≤ 16) hn)) (a n) (b n)).conjTranspose *

@@ -21,7 +21,7 @@ theorem bidegree_average_eq_partitionCompositionMean
 
 namespace LocalMoments
 
-/-- 在实际采用的典范源指数子类型上给出二阶矩占用数估计，
+/-- 在实际采用的典范源指数子类型上给出二阶矩占据数估计，
 使用与四条路径相同的局部坐标。 -/
 theorem bidegree_average_layered_localProduct_le
     {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]

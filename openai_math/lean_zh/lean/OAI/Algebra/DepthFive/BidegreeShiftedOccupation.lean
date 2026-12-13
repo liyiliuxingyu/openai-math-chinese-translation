@@ -24,7 +24,7 @@ lemma bidegreeWeight_eq_of_layer_sums {ι σ : Type*} [Fintype ι] [Fintype σ]
     ∑ x : σ, N (t, x) • (if side t then (1, 0) else (0, 1) : ℕ × ℕ)
   rw [← Finset.sum_smul, ← Finset.sum_smul, h t]
 
-/-- 用典范的有限指数类型表示的自然数值平移占用数。 -/
+/-- 用典范的有限指数类型表示的自然数值平移占据数。 -/
 def sourceFinsupp {ι σ : Type*} [Fintype ι] [Fintype σ] [DecidableEq σ]
     (M : (ι × σ) →₀ ℕ) (sign : ι → ℤ) (p q : ι → σ) : (ι × σ) →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm (source M sign p q)

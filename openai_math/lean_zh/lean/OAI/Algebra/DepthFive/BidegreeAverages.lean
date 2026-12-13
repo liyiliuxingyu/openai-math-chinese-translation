@@ -16,7 +16,7 @@ abbrev Index {σ : Type*} (isV : σ → Bool) (a b : ℕ) :=
   {d : σ →₀ ℕ // Finsupp.weight (bidegreeWeight isV) d = (a, b)}
 
 /-- 在双齐次指数向量上对可分离函数求和，结果分解为两组弱有序分拆上的和
-的乘积。这体现的是两组占用数之间的独立性，
+的乘积。这体现的是两组占据数之间的独立性，
 并不意味着每组内部各个坐标之间相互独立。 -/
 theorem sum_split {σ : Type*} [Fintype σ] (isV : σ → Bool) (a b : ℕ)
     (f : ({x // isV x = true} → ℕ) → ℝ)
@@ -42,7 +42,7 @@ theorem sum_split {σ : Type*} [Fintype σ] (isV : σ → Bool) (a b : ℕ)
         (fun v : Composition {x // isV x = true} a => f v.val)
         (fun u : Composition {x // ¬ isV x = true} b => g u.val)).symm
 
-/-- `sum_split` 的归一化形式。定义域上的均匀占用数平均等于
+/-- `sum_split` 的归一化形式。定义域上的均匀占据数平均等于
 两组弱有序分拆上均匀平均的乘积。指标集为空时，
 沿用除以零得零的通常约定。 -/
 theorem average_split {σ : Type*} [Fintype σ] (isV : σ → Bool) (a b : ℕ)

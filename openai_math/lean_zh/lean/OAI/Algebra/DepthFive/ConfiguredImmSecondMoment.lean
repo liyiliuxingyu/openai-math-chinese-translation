@@ -33,7 +33,7 @@ private theorem u_fraction {n : ℕ} (hn : 4 ≤ n) :
   have hu : (u n : ℝ) ≠ 0 := by exact_mod_cast (u_pos hn).ne'
   rw [beta, div_add_one hu, div_div_div_cancel_right₀ hu]
 
-/-- 典范参数下实际第二迹的完整估计。 -/
+/-- 典范参数下实际二阶迹的完整估计。 -/
 theorem configured_imm_second_moment_upper {n : ℕ} (hn : 16 ≤ n)
     (hbeta : beta n ≤ 2 / Real.sqrt (n : ℝ)) :
     let A := immNormalizedMatrix n (balancedLayer (show 4 ≤ n by omega)) (a n) (b n)

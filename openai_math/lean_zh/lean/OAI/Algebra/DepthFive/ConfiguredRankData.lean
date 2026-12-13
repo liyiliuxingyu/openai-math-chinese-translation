@@ -15,7 +15,7 @@ namespace Problem335.LowerParameters
 def rankDimension (n : ℕ) : ℝ :=
   (homogeneousDim (v n) (a n) : ℝ) * (homogeneousDim (u n) (b n) : ℝ)
 
-/-- 两个迹矩共有的路径计数与占用数均值因子。 -/
+/-- 两个迹矩共有的路径计数与占据数均值因子。 -/
 def rankMomentScale (n : ℕ) : ℝ :=
   (n : ℝ) ^ (n - 1) * ((a n : ℝ) / (v n : ℝ)) ^ k n *
     (1 + (b n : ℝ) / (u n : ℝ)) ^ m n

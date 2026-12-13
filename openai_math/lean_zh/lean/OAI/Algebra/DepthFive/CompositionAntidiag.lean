@@ -8,7 +8,7 @@ open scoped BigOperators
 
 namespace Problem335.BidegreeAverages
 
-/-- 弱有序分拆的函数表示与占用数矩所用的有限
+/-- 弱有序分拆的函数表示与占据数矩所用的有限
 `finsuppAntidiag` 表示逐坐标一致。 -/
 def compositionAntidiagEquiv (σ : Type*) [Fintype σ] [DecidableEq σ] (a : ℕ) :
     Composition σ a ≃ (Finset.finsuppAntidiag (Finset.univ : Finset σ) a) := by
@@ -21,7 +21,7 @@ def compositionAntidiagEquiv (σ : Type*) [Fintype σ] [DecidableEq σ] (a : ℕ
     [Fintype σ] [DecidableEq σ] (a : ℕ) (d : Composition σ a) (i : σ) :
     (compositionAntidiagEquiv σ a d).val i = d.val i := rfl
 
-/-- 将对函数形式的有序分拆求和改写为对典范占用数有限集求和。 -/
+/-- 将对函数形式的有序分拆求和改写为对典范占据数有限集求和。 -/
 theorem sum_compositions_eq_antidiag {σ : Type*} [Fintype σ] [DecidableEq σ]
     (a : ℕ) (f : (σ → ℕ) → ℝ) :
     (∑' d : Composition σ a, f d.val) =
@@ -41,7 +41,7 @@ theorem card_compositions_eq_antidiag {σ : Type*} [Fintype σ] [DecidableEq σ]
   rw [Nat.card_congr (compositionAntidiagEquiv σ a), Nat.card_eq_fintype_card,
     Fintype.card_coe]
 
-/-- 函数形式的有序分拆上的平均恰等于典范占用数平均。 -/
+/-- 函数形式的有序分拆上的平均恰等于典范占据数平均。 -/
 theorem composition_average_eq_occupationAverage {σ : Type*}
     [Fintype σ] [DecidableEq σ] (a : ℕ) (f : (σ → ℕ) → ℝ) :
     (∑' d : Composition σ a, f d.val) / (Nat.card (Composition σ a) : ℝ) =
@@ -49,7 +49,7 @@ theorem composition_average_eq_occupationAverage {σ : Type*}
   rw [sum_compositions_eq_antidiag, card_compositions_eq_antidiag]
   rfl
 
-/-- 直接用典范占用数平均接口表述实际双次数定义域上的
+/-- 直接用典范占据数平均接口表述实际双次数定义域上的
 平均。这将 Fock 空间及矩阵的源指标同一阶矩和
 二阶矩不等式联系起来。 -/
 theorem bidegree_average_eq_occupationAverage {σ : Type*} [Fintype σ] [DecidableEq σ]
@@ -79,7 +79,7 @@ theorem bidegree_average_eq_occupationAverage_fintype {σ : Type*}
   simpa only [tsum_fintype, Nat.card_eq_fintype_card] using
     bidegree_average_eq_occupationAverage isV a b f g
 
-/-- 直接在实际的双次数源指数集上给出一阶占用数矩下界，
+/-- 直接在实际的双次数源指数集上给出一阶占据数矩下界，
 无须转到由有序分拆有限集组成的辅助笛卡尔积上。 -/
 theorem bidegree_first_moment_lower {σ : Type*} [Fintype σ] [DecidableEq σ]
     (isV : σ → Bool) (a b : ℕ)

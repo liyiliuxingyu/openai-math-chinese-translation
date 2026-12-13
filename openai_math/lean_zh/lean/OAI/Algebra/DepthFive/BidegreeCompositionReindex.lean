@@ -16,7 +16,7 @@ private theorem double_sum_coe_sort {α β : Type*} (s : Finset α) (t : Finset 
 
 variable {σ : Type*} [Fintype σ] [DecidableEq σ]
 
-/-- 用两个有限占用数反对角集重新标记双次数指数。 -/
+/-- 用两个有限占据数反对角集重新标记双次数指数。 -/
 def bidegreeAntidiagEquiv (side : σ → Bool) (a b : ℕ) :
     {d : σ →₀ ℕ // Finsupp.weight (bidegreeWeight side) d = (a,b)} ≃
       (Finset.finsuppAntidiag (Finset.univ : Finset {i // side i = true}) a) ×
@@ -55,7 +55,7 @@ theorem bidegree_sum_eq_double_antidiag (side : σ → Bool) (a b : ℕ)
     (fun M N =>
     f (fun i => if h : side i = true then M ⟨i,h⟩ else N ⟨i,h⟩))
 
-/-- 双次数上的均匀平均等于依次计算两组占用数的均匀平均。 -/
+/-- 双次数上的均匀平均等于依次计算两组占据数的均匀平均。 -/
 theorem bidegree_average_eq_double_antidiag (side : σ → Bool) (a b : ℕ)
     [Fintype {d : σ →₀ ℕ // Finsupp.weight (bidegreeWeight side) d = (a,b)}]
     (f : (σ → ℕ) → ℝ) :
