@@ -1,0 +1,51 @@
+# Lean 中文注释进度
+
+[返回批次说明](README.md) · [上游底本](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean)
+
+按上游源码路径分组。已收录数为含译文、无注释和仅含保留内容三列之和。保留内容包括版权声明、纯记号和工具指令。已译注释按出现次数计，其余各列按文件计。可点击已收录的目录查看副本。
+
+| 目录或文件 | 总数 | 已收录 | 含译文 | 无注释 | 仅含保留内容 | 已译注释 | 待处理 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **合计** | 211,642 | 3,369 | 1,490 | 1,878 | 1 | 7,717 | 208,273 |
+| [ComparatorChallenges](lean/ComparatorChallenges) | 715 | 715 | 465 | 249 | 1 | 3,941 | 0 |
+| [OAI.lean](lean/OAI.lean) | 1 | 1 | 1 | 0 | 0 | 1 | 0 |
+| [OAI/Algebra](lean/OAI/Algebra) | 2,155 | 1,610 | 468 | 1,142 | 0 | 2,510 | 545 |
+| [OAI/AlgebraicGeometry](lean/OAI/AlgebraicGeometry) | 26,725 | 28 | 22 | 6 | 0 | 121 | 26,697 |
+| OAI/AlgebraicTopology | 755 | 0 | 0 | 0 | 0 | 0 | 755 |
+| [OAI/Algorithms](lean/OAI/Algorithms) | 3,977 | 2 | 2 | 0 | 0 | 3 | 3,975 |
+| [OAI/Analysis](lean/OAI/Analysis) | 29,461 | 191 | 95 | 96 | 0 | 223 | 29,270 |
+| [OAI/Analysis.lean](lean/OAI/Analysis.lean) | 1 | 1 | 0 | 1 | 0 | 0 | 0 |
+| OAI/ArithmeticGeometry | 625 | 0 | 0 | 0 | 0 | 0 | 625 |
+| [OAI/CategoryTheory](lean/OAI/CategoryTheory) | 1,194 | 4 | 1 | 3 | 0 | 1 | 1,190 |
+| [OAI/Combinatorics](lean/OAI/Combinatorics) | 16,647 | 122 | 54 | 68 | 0 | 180 | 16,525 |
+| [OAI/Computability](lean/OAI/Computability) | 16,254 | 112 | 19 | 93 | 0 | 45 | 16,142 |
+| OAI/DifferentialTopology | 371 | 0 | 0 | 0 | 0 | 0 | 371 |
+| [OAI/Dynamics](lean/OAI/Dynamics) | 664 | 10 | 3 | 7 | 0 | 10 | 654 |
+| OAI/FieldTheory | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
+| [OAI/GameTheory](lean/OAI/GameTheory) | 303 | 2 | 0 | 2 | 0 | 0 | 301 |
+| OAI/GeometricTopology | 125 | 0 | 0 | 0 | 0 | 0 | 125 |
+| [OAI/Geometry](lean/OAI/Geometry) | 17,109 | 251 | 204 | 47 | 0 | 255 | 16,858 |
+| [OAI/Geometry.lean](lean/OAI/Geometry.lean) | 1 | 1 | 0 | 1 | 0 | 0 | 0 |
+| [OAI/GroupTheory](lean/OAI/GroupTheory) | 4,194 | 20 | 13 | 7 | 0 | 28 | 4,174 |
+| [OAI/Hierarchy](lean/OAI/Hierarchy) | 9,819 | 1 | 1 | 0 | 0 | 1 | 9,818 |
+| OAI/HyperbolicObstruction | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
+| [OAI/InformationTheory](lean/OAI/InformationTheory) | 339 | 11 | 6 | 5 | 0 | 6 | 328 |
+| [OAI/Internal](lean/OAI/Internal) | 1 | 1 | 1 | 0 | 0 | 2 | 0 |
+| OAI/LieTheory | 6 | 0 | 0 | 0 | 0 | 0 | 6 |
+| [OAI/LinearAlgebra](lean/OAI/LinearAlgebra) | 2,981 | 13 | 10 | 3 | 0 | 28 | 2,968 |
+| [OAI/LinearAlgebra.lean](lean/OAI/LinearAlgebra.lean) | 1 | 1 | 0 | 1 | 0 | 0 | 0 |
+| [OAI/MathematicalPhysics](lean/OAI/MathematicalPhysics) | 6,736 | 29 | 11 | 18 | 0 | 15 | 6,707 |
+| [OAI/MeasureTheory](lean/OAI/MeasureTheory) | 3,000 | 6 | 2 | 4 | 0 | 2 | 2,994 |
+| [OAI/MeasureTheory.lean](lean/OAI/MeasureTheory.lean) | 1 | 1 | 0 | 1 | 0 | 0 | 0 |
+| [OAI/ModelTheory](lean/OAI/ModelTheory) | 43 | 3 | 2 | 1 | 0 | 2 | 40 |
+| [OAI/NumberTheory](lean/OAI/NumberTheory) | 42,810 | 57 | 36 | 21 | 0 | 153 | 42,753 |
+| [OAI/Optimization](lean/OAI/Optimization) | 1,528 | 3 | 3 | 0 | 0 | 5 | 1,525 |
+| [OAI/Probability](lean/OAI/Probability) | 12,971 | 134 | 49 | 85 | 0 | 92 | 12,837 |
+| [OAI/RepresentationTheory](lean/OAI/RepresentationTheory) | 3,408 | 18 | 10 | 8 | 0 | 60 | 3,390 |
+| [OAI/RingTheory](lean/OAI/RingTheory) | 548 | 10 | 5 | 5 | 0 | 12 | 538 |
+| [OAI/SetTheory](lean/OAI/SetTheory) | 1,018 | 3 | 1 | 2 | 0 | 7 | 1,015 |
+| OAI/Tactic | 5 | 0 | 0 | 0 | 0 | 0 | 5 |
+| OAI/ThreeFlat | 1,683 | 0 | 0 | 0 | 0 | 0 | 1,683 |
+| [OAI/Topology](lean/OAI/Topology) | 1,380 | 6 | 4 | 2 | 0 | 5 | 1,374 |
+| [OAI/Yamabe](lean/OAI/Yamabe) | 2,081 | 1 | 1 | 0 | 0 | 1 | 2,080 |
+| [lakefile.lean](lean/lakefile.lean) | 1 | 1 | 1 | 0 | 0 | 8 | 0 |
