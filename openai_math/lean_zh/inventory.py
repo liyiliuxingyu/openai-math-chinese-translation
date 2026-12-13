@@ -1,0 +1,61 @@
+"""读取全库路径清单，列出待处理项或导出逐文件进度。"""
+import argparse
+from collections import Counter
+import csv
+import gzip
+from pathlib import Path
+import subprocess
+
+from verify import BASE, MANIFEST, PIN, digest, require
+
+PATHS_SHA256 = "a9c62c7c1cbba3d3047a25d33c9278d874c8f54ae891d111c39b02094eddc493"
+
+
+def inventory(repo=None):
+    raw = gzip.decompress((BASE / "paths.txt.gz").read_bytes())
+    require(digest(raw) == PATHS_SHA256, "全库清单校验失败")
+    paths = raw.decode("utf-8").splitlines()
+    require(len(paths) == len(set(paths)) == 211642, "路径数或唯一性错误")
+    if repo:
+        tree = subprocess.check_output(
+            ["git", "-C", str(repo), "ls-tree", "-rz", "--name-only", PIN]
+        )
+        names = sorted(p.decode("utf-8") for p in tree.split(b"\0") if p.endswith(b".lean"))
+        require(names == ["lean/" + p for p in paths], "上游路径与清单不一致")
+    files = MANIFEST["files"]
+    published = {p for p in files if p.endswith(".lean")}
+    require(published <= set(paths), "副本存在清单以外的路径")
+    present = {p.relative_to(BASE / "lean").as_posix() for p in (BASE / "lean").rglob("*.lean")}
+    require(present == published, "磁盘上的副本与 manifest.json 不一致")
+    for p in paths:
+        info = files.get(p)
+        if info is None:
+            yield p, "待处理", None
+            continue
+        counts = info["counts"]
+        n = counts.get("translated", 0)
+        state = "已译" if n else ("仅含保留内容" if counts else "无注释")
+        yield p, state, n
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--upstream", type=Path, help="与本地上游仓库的全部路径比对")
+    parser.add_argument("--csv", type=Path, help="写出全量 CSV，目标文件须不存在")
+    parser.add_argument("--next", type=int, default=10, help="列出前几项待处理路径")
+    parser.add_argument("--prefix", default="", help="按 lean/ 下的路径前缀筛选")
+    args = parser.parse_args()
+    rows = [r for r in inventory(args.upstream) if r[0].startswith(args.prefix)]
+    if args.csv:
+        with args.csv.open("x", encoding="utf-8-sig", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(("相对 lean/ 的路径", "状态", "已译注释数"))
+            writer.writerows(rows)
+    print("共", len(rows), "项", dict(Counter(x[1] for x in rows)))
+    print("已译注释", sum(x[2] or 0 for x in rows), "处")
+    for path in [p for p, state, n in rows if n is None][:max(args.next, 0)]:
+        print(path)
+
+
+if __name__ == "__main__":
+    main()
