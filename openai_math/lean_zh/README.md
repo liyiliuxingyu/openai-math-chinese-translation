@@ -1,6 +1,6 @@
 # OpenAI Math 的 Lean 中文注释副本
 
-[浏览源码](lean/) · [论文与声明对照](BATCH-0001.md) · [逐文件校验记录](manifest.json) · [全库路径清单](paths.txt.gz)
+[浏览源码](lean/) · [全部比较器入口](ENTRIES.md) · [论文与声明对照](BATCH-0001.md) · [逐文件校验记录](manifest.json) · [全库路径清单](paths.txt.gz)
 
 底本为 [openai/math 的固定提交 0a7d702](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean)。全库共有 **211,642** 个 Lean 文件，其中 OAI 目录下 210,925 个，ComparatorChallenges 目录下 715 个，另有 OAI.lean 与 lakefile.lean。此处按源码路径分批提交，独立于论文正文的翻译进度。
 
@@ -12,12 +12,14 @@
 | 0002 | [比较器目录](lean/ComparatorChallenges/)顶层剩余命题及配置 | 408 | 165 | 887 |
 | 0003 | [OAI.lean](lean/OAI.lean) 及其余直接导入的模块 | 921 | 464 | 887 |
 | 0004 | [CM 阿贝尔簇的 Hodge 猜想](lean/ComparatorChallenges/HodgeConjectureCMAbelianVarieties/)及配套模块 | 260 | 259 | 2,496 |
+| 0005 | [比较器与成果清单](ENTRIES.md)引用的其余入口 | 99 | 56 | 177 |
 
-已纳入 **1,690** 个文件，其中 978 个含中文译文，共译 **5,084** 处注释。另有 209,952 个待处理。711 个原文件没有注释，按原样收录。1 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **1,789** 个文件，其中 1,034 个含中文译文，共译 **5,261** 处注释。另有 209,853 个待处理。754 个原文件没有注释，按原样收录。1 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
-- [ComparatorChallenges](lean/ComparatorChallenges/) 存放供比较器使用的命题及其配置。命题中的 `sorry` 等占位符由上游保留。查看证明时请沿对应的声明链接进入 [OAI](lean/OAI/)。
+- [ComparatorChallenges](lean/ComparatorChallenges/) 存放供比较器使用的命题及其配置。命题中的 `sorry` 等占位符由上游保留。可从[总索引](ENTRIES.md)进入证明模块。
+- [OAI.lean](lean/OAI.lean) 直接导入的 928 个模块、全部 456 份比较器配置引用的入口和上游成果清单标出的 233 个声明文件均已收入。
 - 文件路径、声明所在行号、标识符和证明脚本按底本保留。含译文的文件使用原有空行加注中文副本标记。无空行时，标记与已有行注释同行。原有许可和署名照录，见 [Apache 2.0 许可](lean/LICENSE) 和 [Hodge 项目的第三方归属声明](lean/ComparatorChallenges/HodgeConjectureCMAbelianVarieties/NOTICE)。
 - 目前是逐批收入的源码副本，部分导入模块尚未收入。源文件核对不等于 Lean 内核验证。本批未运行 Lake 编译或 Comparator。
 
