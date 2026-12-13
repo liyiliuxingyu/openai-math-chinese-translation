@@ -35,6 +35,9 @@ class CommentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             compare(header, header.replace("A.", "甲。"), "x")
 
+    def test_leading_blank(self):
+        self.assertEqual(strip_notice(NOTICE + "\nimport A", True), "\nimport A")
+
     def test_notice(self):
         self.assertEqual(strip_notice("module\n" + NOTICE + "\nimport A", True),
                          "module\n\nimport A")
