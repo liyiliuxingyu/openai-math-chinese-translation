@@ -4,7 +4,7 @@ import OAI.Algebra.DepthFive.MomentLossParameters
 -- 中文注释副本。仅翻译注释，程序与证明沿用 openai/math@0a7d702。
 namespace OAI
 
-/-! 给定配置下第二迹的精确归一化与一致数值损失。
+/-! 给定配置下二阶迹的精确归一化与一致数值损失。
 这里特意将实际的迹到路径的不等式保留为显式前提。 -/
 
 noncomputable section
@@ -34,7 +34,7 @@ theorem rankMomentScale_eq_pathMean {L : ℕ} (hn : 4 ≤ L + 1) :
   simp only [rankMomentScale, Nat.add_sub_cancel, mul_assoc]
 
 /-- U 层修正和平衡字因子在指数中造成的损失至多为平方根尺度的十倍，
-无须引入占用数上界估计的损失因子。 -/
+无须引入占据数上界估计的损失因子。 -/
 theorem configured_word_loss_le_exp {n : ℕ} (hn : 16 ≤ n)
     (hbeta : beta n ≤ 2 / Real.sqrt (n : ℝ)) :
     (1 + beta n) ^ m n * Real.exp (8 * Real.sqrt (n : ℝ)) ≤

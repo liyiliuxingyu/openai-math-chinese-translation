@@ -110,7 +110,7 @@ theorem card_complement_layer_variables {n : ℕ} (s : Finset (Fin n)) :
 
 /-- 按完整矩阵层划分时维数指标的精确计数。
 特别地，两组隔板法计数都保留了不活跃的端点坐标，
-这正是占用数矩论证所要求的。 -/
+这正是占据数矩论证所要求的。 -/
 theorem card_layer_bidegree_exponents {n : ℕ} (s : Finset (Fin n)) (a b : ℕ) :
     Nat.card {d : (Fin n × Fin n × Fin n) →₀ ℕ //
       Finsupp.weight (bidegreeWeight (fun x => decide (x.1 ∈ s))) d = (a, b)} =

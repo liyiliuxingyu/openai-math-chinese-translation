@@ -3,7 +3,7 @@ import OAI.Algebra.DepthFive.LocalMomentWeights
 -- 中文注释副本。仅翻译注释，程序与证明沿用 openai/math@0a7d702。
 namespace OAI
 
-/-! 对四条路径的占用数矩的几何上界
+/-! 对四条路径的占据数矩的几何上界
 作具体的归一化与重新编号。 -/
 
 noncomputable section
@@ -77,7 +77,7 @@ theorem sum_compatible_geometricMoment_le {γ : Type*} [Fintype γ] [DecidableEq
   apply mul_le_mul_of_nonneg_left _ (sq_nonneg _)
   exact sum_compatible_pathWeight_le isV (by positivity) (by positivity) endpoint
 
-/-- 用实际的占用数比较控制每个相容四元组后，
+/-- 用实际的占据数比较控制每个相容四元组后，
 所有源与路径的求和合并起来只产生一个源大小因子。 -/
 theorem sum_sources_compatible_le {ι γ : Type*} [Fintype ι]
     [Fintype γ] [DecidableEq γ] {L : ℕ}

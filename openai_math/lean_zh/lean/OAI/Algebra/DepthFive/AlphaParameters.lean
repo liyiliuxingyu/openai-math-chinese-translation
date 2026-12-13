@@ -96,7 +96,7 @@ theorem alpha_log_error_bounds {n : ℕ} (hn : 16 ≤ n) :
   · rw [← heq]
     exact fraction_rounding_log_le_two_div hxone hv hxa hax.le
 
-/-- 微分产生的占用数矩误差为 `n^(-1/2)` 阶。 -/
+/-- 微分产生的占据数矩误差为 `n^(-1/2)` 阶。 -/
 theorem sq_div_a_le {n : ℕ} (hn : 16 ≤ n) :
     (n : ℝ) ^ 2 / (a n : ℝ) ≤ 4 / Real.sqrt (n : ℝ) := by
   have ha : (0 : ℝ) < a n := by exact_mod_cast a_pos (by omega : 4 ≤ n)
@@ -105,7 +105,7 @@ theorem sq_div_a_le {n : ℕ} (hn : 16 ≤ n) :
   have h := a_scale_lower hn
   linarith
 
-/-- 环境变量的占用数误差具有更优的阶 `1/n`。 -/
+/-- 环境变量的占据数误差具有更优的阶 `1/n`。 -/
 theorem sq_div_v_le {n : ℕ} (hn : 16 ≤ n) :
     (n : ℝ) ^ 2 / (v n : ℝ) ≤ 8 / (3 * (n : ℝ)) := by
   have hv : (0 : ℝ) < v n := by exact_mod_cast v_pos (by omega : 4 ≤ n)

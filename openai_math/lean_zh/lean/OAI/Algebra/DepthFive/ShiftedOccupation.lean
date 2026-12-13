@@ -8,13 +8,13 @@ open scoped BigOperators
 namespace Problem335
 namespace ShiftedOccupation
 
-/-- 从一条路径的平移量中减去另一条路径的平移量后所得的整数占用数。 -/
+/-- 从一条路径的平移量中减去另一条路径的平移量后所得的整数占据数。 -/
 def signedSource {ι σ : Type*} [DecidableEq σ]
     (M : ι × σ → ℕ) (sign : ι → ℤ) (p q : ι → σ) (x : ι × σ) : ℤ :=
   (M x : ℤ) + sign x.1 * ((if x.2 = p x.1 then 1 else 0) -
     (if x.2 = q x.1 then 1 else 0))
 
-/-- 转换为自然数占用数。若所有带符号分量均非负，则此转换精确无损。 -/
+/-- 转换为自然数占据数。若所有带符号分量均非负，则此转换精确无损。 -/
 def source {ι σ : Type*} [DecidableEq σ]
     (M : ι × σ → ℕ) (sign : ι → ℤ) (p q : ι → σ) : ι × σ → ℕ :=
   fun x => (signedSource M sign p q x).toNat
@@ -34,7 +34,7 @@ lemma source_unique {ι σ : Type*} [DecidableEq σ]
   rw [source, ← hN x]
   simp
 
-/-- 整数平移有效，当且仅当存在自然数值的源占用数。 -/
+/-- 整数平移有效，当且仅当存在自然数值的源占据数。 -/
 lemma exists_source_iff {ι σ : Type*} [DecidableEq σ]
     (M : ι × σ → ℕ) (sign : ι → ℤ) (p q : ι → σ) :
     (∃ N : ι × σ → ℕ, ∀ x, (N x : ℤ) = signedSource M sign p q x) ↔
@@ -52,7 +52,7 @@ lemma signedSource_layer_sum {ι σ : Type*} [Fintype σ] [DecidableEq σ]
     (∑ a : σ, signedSource M sign p q (t, a)) = ∑ a : σ, (M (t, a) : ℤ) := by
   simp [signedSource, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_sub_distrib]
 
-/-- 有效平移后的自然数占用数在每层的总和都保持不变。 -/
+/-- 有效平移后的自然数占据数在每层的总和都保持不变。 -/
 lemma source_layer_sum {ι σ : Type*} [Fintype σ] [DecidableEq σ]
     (M : ι × σ → ℕ) (sign : ι → ℤ) (p q : ι → σ)
     (h : ∀ x, 0 ≤ signedSource M sign p q x) (t : ι) :

@@ -81,7 +81,7 @@ theorem TwoNFA.pullAlphabet_language {Sigma Gamma Q : Type*} (A : TwoNFA Gamma Q
     rw [Equiv.apply_symm_apply]
     exact hrun
 
-/-- 不存在对每个自然数 n 都满足 p(n) ≥ 二的 n 次幂 的实系数多项式 p。 -/
+/-- 不存在实系数多项式 p，使得对每个自然数 n 都有 p(n) ≥ 2ⁿ。 -/
 theorem polynomial_not_bound_two_pow (p : Polynomial ℝ) :
     ¬ ∀ n : ℕ, (2 : ℝ) ^ n ≤ p.eval (n : ℝ) := by
   have hlittle (q : Polynomial ℝ) :

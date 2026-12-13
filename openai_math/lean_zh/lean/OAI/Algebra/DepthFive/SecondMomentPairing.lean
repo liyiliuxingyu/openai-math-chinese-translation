@@ -157,8 +157,8 @@ theorem sum_compatible_pathWeight_le {γ : Type*} [Fintype γ] [DecidableEq γ] 
     (fun τ x => pathWeight_nonneg isV hα hβ endpoint τ x)
 
 
-/-- 逐项的占用数矩上界可以在放宽配对的不等约束之前求和。
-这里并未假设各占用数相互独立。 -/
+/-- 逐项的占据数矩上界可以在放宽配对的不等约束之前求和。
+这里并未假设各占据数相互独立。 -/
 theorem sum_occupation_bound_le_relaxed {γ : Type*} [Fintype γ] [DecidableEq γ] {L : ℕ}
     (isV : Fin (L + 1) → Bool) {α β : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β)
     (endpoint : γ) (W : (Fin L → Labels γ) → ℝ)
