@@ -4,10 +4,21 @@ import re
 CHAR = re.compile(r"'(?:\\(?:x[\da-fA-F]{2}|u[\da-fA-F]{4}|.)|[^\\'\n])'")
 
 
+START = re.compile(r"""--|/-|["'«]|(?<![\w'])r\#+(?=")""")
+
+
 def scan(src):
     """依次返回注释内容的起止位置（右端开）和起始标记。支持嵌套块注释。"""
     i = 0
-    while i < len(src):
+    while (match := START.search(src, i)) is not None:
+        i = match.start()
+        if src[i] == "r":
+            hashes = match[0][1:]
+            stop = src.find('"' + hashes, match.end() + 1)
+            if stop == -1:
+                raise ValueError("原始字符串未闭合")
+            i = stop + len(hashes) + 1
+            continue
         if src[i] == '"':
             i += 1
             while i < len(src):
