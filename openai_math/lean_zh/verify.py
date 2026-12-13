@@ -38,24 +38,31 @@ def original_blobs(repo):
             actual[name] = info.split()[2].decode("ascii")
     for name, entry in files.items():
         require(actual.get(name) == entry["blob"], f"原文件版本不符 {name}")
-    request = "".join(t["blob"] + "\n" for t in files.values())
-    result = subprocess.check_output(
-        ["git", "-C", str(repo), "cat-file", "--batch"], input=request.encode("ascii")
-    )
-    pos = 0
-    for name, info in files.items():
-        end = result.index(b"\n", pos)
-        blob, kind, length = result[pos:end].split()
-        require(kind == b"blob" and blob.decode() == info["blob"], name)
-        pos = end + 1
-        yield name, result[pos : pos + int(length)]
-        pos += int(length) + 1
+    with subprocess.Popen(
+        ["git", "-C", str(repo), "cat-file", "--batch"],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE
+    ) as proc:
+        for name, info in files.items():
+            proc.stdin.write((info["blob"] + "\n").encode("ascii"))
+            proc.stdin.flush()
+            header = proc.stdout.readline().split()
+            require(len(header) == 3, f"缺少上游对象 {name}")
+            blob, kind, length = header
+            require(kind == b"blob" and blob.decode() == info["blob"], name)
+            raw = proc.stdout.read(int(length))
+            require(len(raw) == int(length) and proc.stdout.read(1) == b"\n", name)
+            require(hashlib.sha1(b"blob " + length + b"\0" + raw).hexdigest() == info["blob"], name)
+            yield name, raw
+        proc.stdin.close()
+        require(proc.wait() == 0, "读取 Git 对象失败")
 
 
 def strip_notice(text, changed):
     require(text.count(NOTICE) == int(changed), "译注标记不一致")
     if not changed:
         return text
+    if "\n" + NOTICE + " --" in text:
+        return text.replace("\n" + NOTICE + " --", "\n--", 1)
     require("\n" + NOTICE + "\n" in text, "译注标记必须独占原来的空行")
     return text.replace("\n" + NOTICE + "\n", "\n\n", 1)
 
@@ -72,6 +79,12 @@ def compare(original, translated, name):
         require(en.count("\n") == zh.count("\n"), f"行数变化 {name}")
         if "Copyright " in en and "Apache License" in en:
             require(en == zh, f"许可头变化 {name}")
+        if en.strip().startswith("Copyright ") and "license" in en.lower():
+            if "adapted from" in en and "Apache License" not in en:
+                require(en.strip().split("\n\n")[0] == zh.strip().split("\n\n")[0], name)
+                require("This code has been modified." in zh, name)
+            else:
+                require(en == zh, f"版权或署名变化 {name}")
         if en == zh:
             continue
         count += 1
@@ -85,16 +98,19 @@ def compare(original, translated, name):
 def verify(repo=None, directory=SOURCE):
     files = MANIFEST["files"]
     require(MANIFEST["commit"] == PIN, "底本哈希不一致")
-    upstream = dict(original_blobs(repo)) if repo else {}
+    upstream = original_blobs(repo) if repo else None
     stats = {"lean": 0, "translated": 0, "changed": 0}
     for name, entry in files.items():
+        if repo:
+            original_name, original = next(upstream)
+            require(name == original_name, name)
         path = Path(name)
         require(not path.is_absolute() and ".." not in path.parts, name)
         raw = (directory / path).read_bytes()
         require(digest(raw) == entry["sha256"], f"本地文件校验失败 {name}")
         if path.suffix != ".lean":
             if repo:
-                require(upstream[name] == raw, f"非 Lean 文件发生变化 {name}")
+                require(original == raw, f"非 Lean 文件发生变化 {name}")
             continue
         stats["lean"] += 1
         num = entry["counts"].get("translated", 0)
@@ -104,8 +120,10 @@ def verify(repo=None, directory=SOURCE):
         require(len(text.splitlines()) == entry["lines"], f"行数不符 {name}")
         require(digest(mask(text).encode()) == entry["masked_sha256"], f"代码不符 {name}")
         if repo:
-            actual = compare(upstream[name].decode("utf-8"), text, name)
+            actual = compare(original.decode("utf-8"), text, name)
             require(actual == num, f"翻译计数不符 {name}")
+    if repo:
+        require(next(upstream, None) is None, "上游对象数目异常")
     for key, value in stats.items():
         require(MANIFEST["summary"][key] == value, f"合计不符 {key}")
     mode = "已与原始 Git 对象逐项比对" if repo else "已核对本地文件与清单"

@@ -26,6 +26,15 @@ class CommentTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 compare(src, bad, "x")
 
+    def test_compact_file(self):
+        line = "import A\n" + NOTICE + " -- 中文\n"
+        self.assertEqual(strip_notice(line, True), "import A\n-- 中文\n")
+
+    def test_copyright(self):
+        header = "/- Copyright 2026 A. Released under Apache 2.0 license. -/"
+        with self.assertRaises(ValueError):
+            compare(header, header.replace("A.", "甲。"), "x")
+
     def test_notice(self):
         self.assertEqual(strip_notice("module\n" + NOTICE + "\nimport A", True),
                          "module\n\nimport A")
