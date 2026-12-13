@@ -61,6 +61,8 @@ def strip_notice(text, changed):
     require(text.count(NOTICE) == int(changed), "译注标记不一致")
     if not changed:
         return text
+    if text.startswith(NOTICE + "\n"):
+        return text.removeprefix(NOTICE)
     if "\n" + NOTICE + " --" in text:
         return text.replace("\n" + NOTICE + " --", "\n--", 1)
     require("\n" + NOTICE + "\n" in text, "译注标记必须独占原来的空行")
@@ -89,7 +91,7 @@ def compare(original, translated, name):
             continue
         count += 1
         require(re.search(r"[\u4e00-\u9fff]", zh), f"译文待核 {name}")
-        for pat in (r"\x60[^\x60]+\x60", r"\$[^$]*\$", r"https?://[^\s)]+"):
+        for pat in (r"\x60[^\x60]+\x60", r"\$[^$]*\$", r"https?://[^\s)>]+"):
             require(sorted(re.findall(pat, en)) == sorted(re.findall(pat, zh)),
                     f"行内代码、公式或链接变化 {name}")
     return count
