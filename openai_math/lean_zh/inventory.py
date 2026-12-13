@@ -38,13 +38,54 @@ def inventory(repo=None):
         yield p, state, n
 
 
+def by_directory(rows):
+    """将所有路径按一级学科归类，未查文件不计入无注释项。"""
+    groups = {}
+    total = Counter()
+    for path, state, num in rows:
+        parts = path.split("/")
+        name = "/".join(parts[:2]) if parts[0] == "OAI" else parts[0]
+        item = Counter({"总数": 1, state: 1, "注释": num or 0})
+        groups.setdefault(name, Counter()).update(item)
+        total.update(item)
+
+    def line(label, c):
+        done = c["总数"] - c["待处理"]
+        nums = (c["总数"], done, c["已译"], c["无注释"], c["仅含保留内容"], c["注释"], c["待处理"])
+        return "| " + label + " | " + " | ".join(f"{n:,}" for n in nums) + " |"
+
+    out = [
+        "# Lean 中文注释进度",
+        "",
+        f'[返回批次说明](README.md) · [上游底本](https://github.com/openai/math/tree/{PIN}/lean)',
+        "",
+        "按上游源码路径分组。已收录数为含译文、无注释和仅含保留内容三列之和。"
+        "保留内容包括版权声明、纯记号和工具指令。已译注释按出现次数计，其余各列按文件计。"
+        "可点击已收录的目录查看副本。",
+        "",
+        "| 目录或文件 | 总数 | 已收录 | 含译文 | 无注释 | 仅含保留内容 | 已译注释 | 待处理 |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        line("**合计**", total),
+    ]
+    for name, counts in sorted(groups.items()):
+        label = f"[{name}](lean/{name})" if counts["待处理"] < counts["总数"] else name
+        out.append(line(label, counts))
+    return "\n".join(out) + "\n"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream", type=Path, help="与本地上游仓库的全部路径比对")
     parser.add_argument("--csv", type=Path, help="写出全量 CSV，目标文件须不存在")
     parser.add_argument("--next", type=int, default=10, help="列出前几项待处理路径")
     parser.add_argument("--prefix", default="", help="按 lean/ 下的路径前缀筛选")
+    parser.add_argument("--report", action="store_true", help="将完整的分目录进度以 Markdown 输出")
     args = parser.parse_args()
+    if args.report:
+        if args.prefix or args.csv:
+            parser.error("--report 不与 --prefix 或 --csv 合用")
+        print(by_directory(inventory(args.upstream)), end="")
+        return
     rows = [r for r in inventory(args.upstream) if r[0].startswith(args.prefix)]
     if args.csv:
         with args.csv.open("x", encoding="utf-8-sig", newline="") as f:

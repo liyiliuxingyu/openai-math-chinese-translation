@@ -1,6 +1,6 @@
 # OpenAI Math 的 Lean 中文注释副本
 
-[浏览源码](lean/) · [全部比较器入口](ENTRIES.md) · [论文与声明对照](BATCH-0001.md) · [逐文件校验记录](manifest.json) · [全库路径清单](paths.txt.gz)
+[浏览源码](lean/) · [各目录进度](PROGRESS.md) · [全部比较器入口](ENTRIES.md) · [论文与声明对照](BATCH-0001.md) · [逐文件校验记录](manifest.json) · [全库路径清单](paths.txt.gz)
 
 底本为 [openai/math 的固定提交 0a7d702](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean)。全库共有 **211,642** 个 Lean 文件，其中 OAI 目录下 210,925 个，ComparatorChallenges 目录下 715 个，另有 OAI.lean 与 lakefile.lean。此处按源码路径分批提交，独立于论文正文的翻译进度。
 
@@ -15,8 +15,9 @@
 | 0005 | [比较器与成果清单](ENTRIES.md)引用的其余入口 | 99 | 56 | 177 |
 | 0006 | [代数](lean/OAI/Algebra/)中的仿射消去、Auslander–Reiten 理论等模块 | 1,261 | 166 | 526 |
 | 0007 | [DepthFive](lean/OAI/Algebra/DepthFive/) 的其余模块 | 197 | 193 | 1,067 |
+| 0008 | [群环](lean/OAI/Algebra/GroupRing/)的其余模块 | 122 | 97 | 863 |
 
-已纳入 **3,247** 个文件，其中 1,393 个含中文译文，共译 **6,854** 处注释。另有 208,395 个待处理。1,853 个原文件没有注释，按原样收录。1 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **3,369** 个文件，其中 1,490 个含中文译文，共译 **7,717** 处注释。另有 208,273 个待处理。1,878 个原文件没有注释，按原样收录。1 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
@@ -71,6 +72,7 @@ python3 batch.py extract --upstream /path/to/math --prefix OAI/ --limit 10 --out
 python3 batch.py apply --upstream /path/to/math --input /tmp/comments.json
 python3 verify.py --upstream /path/to/math
 python3 inventory.py --upstream /path/to/math --next 10
+python3 inventory.py --report > PROGRESS.md
 python3 -m unittest
 ```
 
