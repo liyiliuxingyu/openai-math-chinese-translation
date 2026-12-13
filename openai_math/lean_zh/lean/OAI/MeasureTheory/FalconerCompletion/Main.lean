@@ -1,0 +1,10 @@
+import OAI.MeasureTheory.FalconerCompletion.Estimates.EuclideanSourceFarRegion
+import OAI.MeasureTheory.FalconerCompletion.Estimates.SourceFullFar
+import OAI.MeasureTheory.FalconerCompletion.Graphs.GraphHFFiniteJetEstimate
+import OAI.MeasureTheory.FalconerCompletion.Graphs.LiteralDyadicPaths
+import OAI.MeasureTheory.FalconerCompletion.Measures.StartingPairCompletion
+import OAI.MeasureTheory.FalconerCompletion.Recursion.OccupiedFarCountTerminal
+import OAI.MeasureTheory.FalconerCompletion.Recursion.PrefixShellLeSourceShellSuccessor
+import OAI.MeasureTheory.FalconerCompletion.Shells.PrefixPhasedGlobalBound
+-- 中文注释副本。仅翻译注释，程序与证明沿用 openai/math@0a7d702。
+/-! 欧氏距离集问题中起始点对的条件补全。 -/
