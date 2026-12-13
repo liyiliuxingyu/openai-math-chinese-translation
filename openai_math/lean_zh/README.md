@@ -13,8 +13,9 @@
 | 0003 | [OAI.lean](lean/OAI.lean) 及其余直接导入的模块 | 921 | 464 | 887 |
 | 0004 | [CM 阿贝尔簇的 Hodge 猜想](lean/ComparatorChallenges/HodgeConjectureCMAbelianVarieties/)及配套模块 | 260 | 259 | 2,496 |
 | 0005 | [比较器与成果清单](ENTRIES.md)引用的其余入口 | 99 | 56 | 177 |
+| 0006 | [代数](lean/OAI/Algebra/)中的仿射消去、Auslander–Reiten 理论等模块 | 1,261 | 166 | 526 |
 
-已纳入 **1,789** 个文件，其中 1,034 个含中文译文，共译 **5,261** 处注释。另有 209,853 个待处理。754 个原文件没有注释，按原样收录。1 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **3,050** 个文件，其中 1,200 个含中文译文，共译 **5,787** 处注释。另有 208,592 个待处理。1,849 个原文件没有注释，按原样收录。1 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
@@ -50,3 +51,26 @@ python3 prepare.py /path/to/new-math-zh
 ```
 
 这个可选步骤会在一个新目录检出锁定版本的完整 Lean 源码，下载量较大。也可用 `--upstream` 指向已有上游仓库的绝对路径。脚本先核对译本，再覆盖新目录中已有译文的文件。未收入的模块沿用上游原文。工具链见 [lean-toolchain](lean/lean-toolchain)，依赖版本见 [lake-manifest.json](lean/lake-manifest.json)。脚本不安装依赖或执行编译。参见 [上游构建说明](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/README.md)。
+
+## 续译一批注释
+
+`batch.py` 根据全库清单选取指定前缀下尚未收录的文件，从固定提交提取原注释，逐条记录源文件和行号。可先用 `inventory.py --next 10` 确定起点。以下命令中的路径为示例。
+
+```sh
+python3 batch.py extract --upstream /path/to/math --prefix OAI/ --limit 10 --output /tmp/comments.json
+```
+
+在生成的 JSON 中填写每条注释的 `zh`。保留换行、空行、Markdown 结构、标识符、数式、链接与原有署名。遇到公式、数字或文字与声明不符时，先核对相应 Lean 代码，并记录歧义。不要改动原文或添加占位译文。
+
+- `keep` 非空时原样保留。许可头与正文混排、嵌套注释等特殊情形需单独复核。
+- 只含记号或代码的注释可以把 `zh` 留空，并在 `reason` 中填“纯公式”“纯符号”或“纯代码”。有可译正文时必须填写译文。
+- 原文件没有注释时，保留空的注释数组。写入时逐字节复制该文件。
+
+```sh
+python3 batch.py apply --upstream /path/to/math --input /tmp/comments.json
+python3 verify.py --upstream /path/to/math
+python3 inventory.py --upstream /path/to/math --next 10
+python3 -m unittest
+```
+
+脚本会重新提取同批原件，逐项比对源文件、注释、译文和批次范围，写入新副本及清单。已有副本不会被覆盖。若他人已提交同批文件，先同步最新版本后重新提取。发布前需核对变更范围、更新上方进度表并复核译意。脚本本身不向远程仓库提交。

@@ -10,6 +10,12 @@ class CommentTests(unittest.TestCase):
         self.assertEqual(mask(code), code)
         self.assertEqual(mask("def x' := '-' -- text\n"), "def x' := '-' --\n")
 
+    def test_raw(self):
+        literal = 'def s := r##"inside "# -- /- block -"##'
+        self.assertEqual(mask(literal + ' -- after'), literal + ' --')
+        with self.assertRaises(ValueError):
+            mask('def s := r##"unfinished"#')
+
     def test_nested(self):
         line = "/-! x /- y -/ z -/\n/-- a\nb -/\n-- c\n"
         self.assertEqual(mask(line), "/-!-/\n/--\n-/\n--\n")
