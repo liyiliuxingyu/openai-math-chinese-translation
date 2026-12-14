@@ -117,6 +117,7 @@ def features(s):
     # A line break followed by [2pt] is not a display delimiter.
     s = re.sub(r"\\\\\[(\d+(?:\.\d+)?pt)\]", r"\\\\", s)
     s = s.replace(r"\text{起作用}",r"\mathrm{active}")
+    s = s.replace(r"\lambda\text{ 为 }H\text{ 的优势权}",r"\lambda\text{ a dominant weight of }H")
     s = s.replace(r"\text{ 在 }S'\text{ 上伪有效}",r"\text{ is pseudo-effective on }S'")
     s = s.replace(r"\text{ 在 }S\text{ 上为双有理的}",r"\text{ is birational on }S")
     s = s.replace(r"\text{带标记}",r"\mathrm{marked}")
