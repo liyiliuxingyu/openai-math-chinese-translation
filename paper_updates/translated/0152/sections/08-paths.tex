@@ -1,0 +1,723 @@
+\section{沿平台路径的延迟变换}
+\label{sec:paths}
+
+我们将把~\Cref{sec:capture} 中的代表元用在估计实际调制时
+选取的深度区间上。因此，先在明确的振幅条件下
+证明区间估计，进而使这些估计对所有快照代表元与二进列表上限
+同时成立。
+用标量矩处理小振幅与静态平台，用保留主标号的矩
+处理活动平台上的主层级。
+
+固定一个平台 $e$，其归一化因子为 $\alpha=\alpha_e$，在它的根上采用均匀
+概率分布 $\mathbf U_e$。用 $\mathcal F_j$ 表示截至深度
+$j$ 的空间前缀及该前缀处的确定性处理
+数据。特别地，每个处理后状态、其两个待选子区间的
+处理前状态以及是否保留其跳跃的决策都是 $\mathcal F_j$ 可测的。
+符号 $r_{j+1}$ 在给定 $\mathcal F_j$ 时独立且等概率。
+乘子 $\epsilon_j$ 满足 $|\epsilon_j|\le1$ 且为
+$\mathcal F_{j+1}$ 可测。它对每个标号坐标都相同。
+因而，深度 $j$ 处形成的系数的输出乘以
+较后的符号 $r_{j+2}$。有限模型中允许的额外比特保证
+即便是最后一个作出贡献的跳跃也有这一符号可用。
+
+下文的所有矩均除以 $\alpha$。在一个跳跃片的处理后状态处，
+总质量至多为 $2$，在任一待选子区间的处理前状态处，总质量
+至多为 $4$。其间各次移除的归一化质量为 $\xi_p$，可以计入
+退出时的全部移除。用 $K_e=\sum_p\xi_p$ 表示沿整条
+平台路径的和。这些量及局部预算的陈述
+均见~\Cref{lemma:07-local-budget}。在这条均匀输出路径上，不对实际输入归属或
+带噪声的标号抽样。
+所有陈述都采用先前约定的 $d$ 充分大的假设，
+其中的常数对有限空间深度和每个整数频率截断值
+都是一致的。
+
+\subsection{可预测符号不等式}
+
+我们使用极大不等式的标准指数上鞅证明，
+它基于 Ville 的截停论证
+\cite[第~V~章第一节，定理~1，第~84--85~页]{Ville1939}。
+下面的有限深度版本还列出后面需要的条件形式
+和可预测掩蔽形式。
+
+\begin{lemma}[可预测符号]
+\label{lemma:paths-sign}
+设 $(r_{i+1})$ 是滤过 $(\mathcal F_i)$ 中的等概率符号，设
+$c_i$ 为实值 $\mathcal F_i$ 可测系数。对每个 $\theta>0$
+和 $t\ge0$，除去一个概率至多为 $e^{-t}$ 的事件，有
+\[
+ \sum_{i<n}c_i r_{i+1}
+ \le \frac{\theta}{2}\sum_{i<n}c_i^2+\frac{t}{\theta}
+ \qquad\text{对每个前缀 }n.
+\]
+在以停时为起点的条件下，以及对系数实施可预测
+截停或掩蔽时，同样的结论成立。对复数和，可以将该
+断言用于每个实分量的正负两种符号，总失败
+概率至多为 $4e^{-t}$。
+\end{lemma}
+
+\begin{proof}
+初等不等式 $\cosh x\le e^{x^2/2}$ 表明
+\[
+ \exp\left(\theta\sum_{i<n}c_i r_{i+1}
+                  -\frac{\theta^2}{2}\sum_{i<n}c_i^2\right)
+\]
+是一个初值为一的非负上鞅。在首次
+越过 $e^t$ 时截停，即得所述极大不等式。所有操作
+都在有限深度内进行，因此可选抽样无须使用极限论证。
+从给定起点的条件期望出发作同样的计算，
+即证得条件形式的断言。可预测掩码可吸收
+到 $c_i$ 中。
+\end{proof}
+
+\subsection{标量矩及其掩蔽变换}
+
+\begin{proposition}[标量平台路径]
+\label{prop:scalar-path}
+设 $0<b\le1$ 为一个标量层级，并设 $s$ 是在活动或静态平台上
+可预测的快照生成时刻选取的代表元。在跳跃片的
+处理后状态处，置
+\[
+ f_p=\frac{\mathbb E_p[a\chi_s]}{\alpha},\qquad
+ u_p=\frac{f_{p,+}-f_{p,-}}2,\qquad
+ \eta_p=\mathbf1_{\{\max(|f_{p,+}|,|f_{p,-}|)\le C_3b\}},
+\]
+其中 $C_3$ 是固定常数，$f_{p,\pm}=f_p\pm u_p$ 是待选子区间的
+处理前矩。对每个 $t\ge0$，在生成时刻以至多
+$Ce^{-t}$ 的条件失败概率，后续平台跳跃的每个连续区间 $I$
+都满足
+\begin{equation}
+ \left|\sum_{p\in I}\eta_p u_p\epsilon_{j(p)}r_{j(p)+2}\right|
+ \le C b^{1/4}(1+K_e+t).
+ \label{eq:source-15}
+\end{equation}
+各常数与深度、$s$ 和 $b$ 无关，可以依赖于
+固定的掩码常数 $C_3$。
+\end{proposition}
+
+\begin{proof}
+将复数矩视作 $\mathbb R^2$ 中的一点，并置
+\[
+ \psi(x)=b^{1/2}\big((|x|^2+b^2)^{3/4}-b^{3/2}\big).
+\]
+在 $|x|\le4$ 上，有 $0\le\psi(x)\le Cb^{1/2}$ 且
+$|\nabla\psi(x)|\le Cb^{1/2}$。更确切地说，
+\[
+ \nabla^2\psi(x)
+ =\frac32 b^{1/2}(|x|^2+b^2)^{-5/4}
+       \left((|x|^2+b^2)\operatorname{Id}-\frac12 x x^{\mathsf T}\right).
+\]
+其最小特征值至少为
+$\frac34 b^{1/2}(|x|^2+b^2)^{-1/4}$。因此，在整个球内，该最小特征值至少为
+$c b^{1/2}$，而它至少为 $c(C_3)>0$，只要
+$|x|\le C_3b$。
+
+定义非负的平均漂移和带符号的涨落如下
+\[
+ \delta_p=\frac{\psi(f_p+u_p)+\psi(f_p-u_p)}2-\psi(f_p),\qquad
+ n_p=\frac{\psi(f_p+u_p)-\psi(f_p-u_p)}2.
+\]
+在两条线段 $f_p\pm t u_p$、$0\le t\le1$ 上应用 Taylor 公式，得到
+\begin{equation}
+ \delta_p\ge c b^{1/2}|u_p|^2,
+ \qquad \delta_p\ge c(C_3)\eta_p|u_p|^2,
+ \qquad n_p^2\le Cb|u_p|^2\le Cb^{1/2}\delta_p.
+ \label{eq:paths-scalar-drift}
+\end{equation}
+对于第二个不等式，掩码选中的线段位于半径为
+$C_3b$ 的球内，因为其端点都在该球内。最后一个不等式由
+梯度界和第一个不等式推出。
+
+在实际子区间的处理前状态处，势函数恰为
+$\psi(f_p)+\delta_p+r_{j+1}n_p$。移除归一化质量为 $\xi$ 的部分，
+使复数矩的变化量至多为 $\xi$，因而使 $\psi$ 的变化量至多为
+$Cb^{1/2}\xi$。所以，从生成时刻到任一前缀末端作望远镜求和，得到
+\[
+ \sum\delta_p\le Cb^{1/2}(1+K_e)-\sum r_{j+1}n_p.
+\]
+对涨落的相反数应用~\Cref{lemma:paths-sign}，取
+$\theta=\gamma b^{-1/2}$，其中 $\gamma>0$ 是充分小的数值
+常数。由~\Cref{eq:paths-scalar-drift}，其二次项至多为
+$\frac12\sum\delta_p$。除去概率至多为 $e^{-t}$ 的事件，这就证明了在每个
+前缀上都有
+\[
+ \sum\eta_p|u_p|^2\le Cb^{1/2}(1+K_e+t).
+\]
+现在，$\eta_pu_p\epsilon_j$ 在 $\mathcal F_{j+1}$ 中已知，早于 $r_{j+2}$。
+对这一延迟变换的实部和虚部应用~\Cref{lemma:paths-sign}，
+取 $\theta=b^{-1/4}$。它们的平方和由
+上式控制。因此，除去一个例外事件，每个前缀变换的绝对值
+至多为 $Cb^{1/4}(1+K_e+t)$，例外概率至多为 $Ce^{-t}$。将
+界定任一连续区间的两个前缀所对应的变换相减，即证得
+\Cref{eq:source-15}。这次相减在区间内恰好保留固定的掩码
+$\eta_p$。
+\end{proof}
+
+\subsection{标号值矩的能量}
+
+对于主层级，我们需要一个 $L^1(dz)$ 估计，其中 Fisher 和前面带有
+绝对常系数。这使得在汇总时能够对互不相交的区间
+计入信息费用，同时对选取代表元的代价单独
+计费。标号范数控制标量变换，因为
+将变换乘以一个标号特征标再积分可恢复平移后的标量调制乘以
+一个热 Fourier 系数。主代表元的
+选取使这一恢复过程所需的系数接近一。
+\Cref{sec:assembly} 给出精确的解码及余下的空间
+相位误差。我们从标号值矩的能量恒等式入手。
+
+在活动平台上固定一个主代表元 $s$，因而其主信道 $A$
+也固定。在处理后状态 $p$ 对应的跳跃片上，设处理后密度为 $a_p$，定义
+\[
+ M(z)=\frac{\mathbb E_p[a_p(Y)K_A(z-Y)]}{\alpha},\qquad
+ f(z)=\frac{\mathbb E_p[a_p(Y)\chi_s(Y)K_A(z-Y)]}{\alpha}.
+\]
+这里观测仅由主标号组成，用来构造快照的舍入
+坐标已经积分消去。定义
+$M_\pm,f_\pm$ 时，在两个待选子区间上使用同一公式及
+同一处理后密度 $a_p$。记
+\[
+ f=Mv,\qquad f_\pm=M_\pm v_\pm,\qquad |v|,|v_\pm|\le1,
+ \qquad D=\frac{M_+-M_-}2,\qquad \mathfrak a=\frac{f_+-f_-}2.
+\]
+质量为零时令函数 $v$ 为零。定义
+\[
+ G=\int M|v|^2\,dz,\qquad J=\int\frac{D^2}{M}\,dz,
+ \qquad G_\pm=\int M_\pm|v_\pm|^2\,dz.
+\]
+特别地，$J$ 与~\Cref{eq:source-13} 中的一致。分母为零的商
+赋值为零，由非负性以及对子区间取平均的关系可知，
+它们的分子也为零。
+
+\begin{lemma}[能量漂移与新息]
+\label{lemma:paths-innovation}
+置
+\[
+ g_z=\frac12\big(M_+|v_+-v|^2+M_-|v_--v|^2\big),\qquad
+ g=\int g_z\,dz,\qquad U_p=\frac{G_+-G_-}2.
+\]
+则
+\begin{align}
+ &g_z=\frac{M_+|v_+|^2+M_-|v_-|^2}{2}-M|v|^2\ge0,
+       &|\mathfrak a-vD|^2&\le M g_z,\label{eq:paths-innovation-pointwise}\\
+ &G_{\mathrm{actual\ pre}}=G+g+r_{j+1}U_p,
+       &|U_p|^2&\le C\max(G_+,G_-)(J+g),\label{eq:paths-energy-noise}\\
+ &&\left(\int|\mathfrak a|\,dz\right)^2&\le C(GJ+g).
+       \label{eq:paths-moment-variation}
+\end{align}
+移除归一化质量为 $\xi$ 的部分，使 $G$ 的变化量的绝对值
+至多为 $3\xi$。从任一活动跳跃片的处理后状态出发，有
+\begin{equation}
+ \mathbb E\sum_{\mathrm{future}}g\le C,
+ \qquad \mathbb E\sum_{\mathrm{future}}J\le Cd,
+ \qquad \mathbb E\sum_{\mathrm{future}}\xi\le2,
+ \label{eq:paths-forward-budgets}
+\end{equation}
+其中的条件分布在该状态的空间区间上均匀。
+\end{lemma}
+
+\begin{proof}
+对子区间取平均得到
+$M_+(v_+-v)=\mathfrak a-vD$ 和 $M_-(v_--v)=-(\mathfrak a-vD)$。在 $v$ 附近展开即证得
+第一个恒等式。若两个子区间的质量均为正，还得到
+\[
+ g_z=\frac{M|\mathfrak a-vD|^2}{M^2-D^2}.
+\]
+这蕴含了新息不等式。若某个子区间的质量为零，则
+相应的矩为零且 $\mathfrak a-vD=0$，得出同一个不等式。
+记 $e=\mathfrak a-vD$。展开两个子区间能量之差，得到
+\[
+ U_p=\int D|v|^2\,dz+2\operatorname{Re}\int\overline v e\,dz+R,
+ \qquad |R|\le g.
+\]
+由 Cauchy--Schwarz 不等式，前两个积分的绝对值分别以
+$\sqrt{GJ}$ 和 $\sqrt{Gg}$ 为上界。由于
+$G+g=(G_++G_-)/2\le\max(G_+,G_-)$，平方即证得
+\Cref{eq:paths-energy-noise}。由分解 $\mathfrak a=vD+e$ 得
+\[
+ \int|\mathfrak a|\,dz\le\sqrt{GJ}+\sqrt{\left(\int M\,dz\right)g}
+                  \le\sqrt{GJ}+\sqrt{2g},
+\]
+这就证明了~\Cref{eq:paths-moment-variation}。
+
+为证关于移除的断言，注意能量有如下变分表达式
+\[
+ \int\frac{|f|^2}{M}\,dz
+ =\sup_{|\gamma(z)|\le1}
+       \int\big(2\operatorname{Re}(\overline\gamma f)-|\gamma|^2M\big)\,dz.
+\]
+移除满足条件的 $k_M\ge0$ 和 $k_f$，其中 $|k_f|\le k_M$，使这个
+上确界中的每个检验值变化至多 $3\int k_M=3\xi$。新旧两个矩与相应质量
+之比的模都至多为一，所以同一个检验函数类可以表示这两个
+能量。最后，对~\Cref{eq:paths-energy-noise} 沿未来的整条
+截停平台路径作望远镜求和。其中各鞅项的条件
+期望为零，终点的处理前能量至多为 $4$，移除的
+预期总量至多为 $2$。这给出了
+\Cref{eq:paths-forward-budgets} 中的第一个界。另外两个界见
+\Cref{lemma:07-local-budget}。
+\end{proof}
+
+\subsection{外有效连续段上的向量估计}
+
+对于一个主二进层级 $b\in[b_0,1]$，若满足下述条件，则称跳跃为例外跳跃，即
+$b<1$ 且该跳跃对层级 $2b$ 处的\emph{主}判据而言为坏跳跃。置
+\[
+ e'_p=C b_0^{-2}e_{p,2b}\mathbf1_{\{p\text{ 为例外跳跃}\}}
+       \quad(b<1),\qquad e'_p=0\quad(b=1).
+\]
+选择 $C$ 使得在每个例外跳跃上都有 $e'_p\ge1$。这是可以做到的，
+因为一个坏的主跳跃的边质量至少为 $c(2b)^2$。在
+整条平台路径上令 $E_{e,b}=\sum_p e'_p$。固定一个充分大的
+数值常数 $C_4$。对指定的 $s,b$，称一个跳跃为\emph{内有效的}，
+若它是例外跳跃或 $\max(G_+,G_-)\le C_4b^2$。称它为\emph{外有效的}，
+若它是例外跳跃或 $\max(G_+,G_-)\le2C_4b^2$。在 $b=1$ 时，选取 $C_4$
+充分大，使每个跳跃均为内有效的。
+
+\begin{lemma}[连续段上的漂移]
+\label{lemma:paths-run-drift}
+在一个外有效跳跃处可预测地启动，并在首个
+非外有效跳跃之前或平台结束时截停。对 $t\ge0$，除去一个条件
+概率至多为 $e^{-t}$ 的事件，该连续段的每个前缀 $P$ 均满足
+\begin{equation}
+ \sum_{p\in P}g_p
+ \le C\left(1+\sum_{p\in P}\xi_p+\sum_{p\in P}e'_p\right)
+       +Cb\sum_{p\in P}J_p+Cb t.
+ \label{eq:source-16}
+\end{equation}
+这里的移除包括相继跳跃之间的移除，也可以把移除之和
+放大到整个平台上的和。
+\end{lemma}
+
+\begin{proof}
+对精确能量恒等式
+\Cref{eq:paths-energy-noise} 作望远镜求和。起点和终点的能量均
+以 $4$ 为界，移除的代价至多为 $3\xi$。在例外跳跃处，
+$|U_p|\le4\le4e'_p$，故直接计入其噪声的代价。对其余跳跃，
+\Cref{eq:paths-energy-noise} 给出
+$|U_p|^2\le Cb^2(J_p+g_p)$。对这些剩余噪声的相反数应用~\Cref{lemma:paths-sign}，
+取参数 $\theta=\gamma/b$。其二次项的界为
+$C\gamma b\sum(J_p+g_p)$。选取 $\gamma$ 充分小，以便吸收
+$g$ 项，这里用到 $b\le1$。其另一项为 $Cb t$，这就证明了
+对所有前缀同时成立的断言。
+\end{proof}
+
+\begin{lemma}[连续段上的延迟范数估计]
+\label{lemma:paths-run-norm}
+沿用~\Cref{lemma:paths-run-drift} 的假设。令
+$\lambda=b^{1/2}$，并记\allowbreak{}
+$W_P(z)=\sum_{p\in P}\mathfrak a_p(z)\epsilon_{j(p)}r_{j(p)+2}$。在条件
+失败概率至多为 $Ce^{-t}$ 的意义下，对该连续段的所有前缀同时有
+\begin{equation}
+ \int|W_P(z)|\,dz
+ \le C\sum_{p\in P}J_p
+      +C\lambda^{-1}\left(1+\sum_{p\in P}\xi_p+\sum_{p\in P}e'_p\right)
+      +C\lambda t.
+ \label{eq:source-17}
+\end{equation}
+特别地，Fisher 和的系数是绝对常数，与
+$b$ 和代表元数目无关。
+\end{lemma}
+
+\begin{proof}
+我们利用一个两步块中的两个符号来证明范数估计。将
+作出贡献的深度按奇偶性分成两类。对于其中一类，从该类
+在连续段内的首个深度开始，将相继的空间跳跃分为若干块
+$j,j+1$，其中 $j$ 对这一类作出贡献。范数的望远镜求和
+只用完全落在前缀中的块。将块开始时
+这一类的累积变换记为 $W^{(0)}$，并置
+\[
+ X_0=(W^{(0)},f_0,\lambda M_0),\qquad
+ \Phi=|X_0|=\big(|W^{(0)}|^2+|f_0|^2+\lambda^2M_0^2\big)^{1/2}.
+\]
+各复坐标都视为一对实坐标。下标
+$0$ 表示第一个处理后状态。其符号 $r=r_{j+1}$ 揭示后，用
+$(\bar M,\bar f)$ 表示实际子区间的处理前状态，用 $(M_1,f_1)$ 表示其在
+移除 $(k_M,k_f)$ 后的处理后状态，其中
+\[
+ \bar M=M_0+rD_0,\quad \bar f=f_0+r\mathfrak a_0,\quad
+ M_1=\bar M-k_M,\quad f_1=\bar f-k_f,
+ \quad k_M\ge0,\quad |k_f|\le k_M.
+\]
+这里以及本证明中的这些恒等式关于 $z$ 逐点成立，特别地，
+$\int k_M=\xi_{j+1}$。在第二次跳跃结束时，尚未对它的子区间
+作处理之前，$X_0$ 的变化量恰为
+\begin{equation}
+ \Delta=\big(\mathfrak a_0\epsilon_jr',\;r\mathfrak a_0-k_f+r'\mathfrak a_1,
+                    \lambda(rD_0-k_M+r'D_1)\big),\qquad r'=r_{j+2}.
+ \label{eq:paths-two-step-increment}
+\end{equation}
+
+我们先证明所需的逐点二次估计。置
+\[
+ q=(|v_0|^2+\lambda^2)^{1/2},\qquad H=M_0q\le\Phi,
+ \qquad j_i=\frac{D_i^2}{M_i},\qquad e_i=\mathfrak a_i-v_iD_i.
+\]
+当 $M_0>0$ 时，$q\ge\lambda$ 且 $|v_0|^2/q\le1$。子区间
+质量及被移除密度的非负性给出
+\begin{equation}
+ 0\le M_1\le\bar M\le2M_0,
+ \quad 0\le k_M\le\bar M\le2M_0,
+ \quad |D_i|\le M_i,
+ \quad |e_i|^2\le M_i g_{i,z}.
+ \label{eq:paths-positive-domination}
+\end{equation}
+还可将子区间的处理后均值与起始
+均值作如下比较
+\begin{equation}
+                 M_1|v_1-v_0|^2\le4g_{0,z}+8k_M.
+ \label{eq:paths-child-mean}
+\end{equation}
+为验证该式，令 $\bar v=\bar f/\bar M$（当 $\bar M>0$ 时），其他情形下令其为零。
+实际
+子区间在 $g_{0,z}$ 的定义中对应的项给出
+$\bar M|\bar v-v_0|^2\le2g_{0,z}$。若 $M_1=0$，则
+\Cref{eq:paths-child-mean} 的左边为零。若 $0<M_1\le\bar M/2$，则
+$M_1\le k_M$，而界 $|v_1-\bar v|\le2$ 给出
+$M_1|v_1-\bar v|^2\le4k_M$。若 $M_1>\bar M/2$，则由恒等式
+\[
+ M_1(v_1-\bar v)=k_M\bar v-k_f
+\]
+可得 $M_1|v_1-\bar v|^2\le4k_M^2/M_1\le4k_M$，因为 $k_M<M_1$。
+因此，同一个界适用于中等大小乃至任意小的
+剩余质量。现在利用平方形式的三角不等式及 $M_1\le\bar M$，
+即证得~\Cref{eq:paths-child-mean}。
+
+分解 $\mathfrak a_0=v_0D_0+e_0$ 并保留因子 $q$，得到
+\begin{equation}
+ \frac{|\mathfrak a_0|^2}{H}\le2j_0+\frac{2g_{0,z}}\lambda.
+ \label{eq:paths-first-remainder}
+\end{equation}
+对子区间跳跃使用如下三项分解
+$\mathfrak a_1=v_0D_1+(v_1-v_0)D_1+e_1$。各项的平方与分母之比分别满足
+\begin{align*}
+ \frac{|v_0D_1|^2}{H}&\le2j_1,\\
+ \frac{|v_1-v_0|^2D_1^2}{H}
+   &\le\frac{2}{\lambda}M_1|v_1-v_0|^2
+       \le\frac{8g_{0,z}+16k_M}{\lambda},\\
+ \frac{|e_1|^2}{H}&\le\frac{2g_{1,z}}\lambda.
+\end{align*}
+由因子 $M_1/M_0\le2$ 得到第一和第三个界，第二个界
+用到 $|D_1|\le M_1$ 和~\Cref{eq:paths-child-mean}。特别地，我们没有
+用到 $M_1/M_0$ 的下界。故
+\begin{equation}
+ \frac{|\mathfrak a_1|^2}{H}
+ \le6j_1+\frac{24g_{0,z}+6g_{1,z}+48k_M}{\lambda}.
+ \label{eq:paths-second-remainder}
+\end{equation}
+质量坐标项和移除项满足
+\[
+ \frac{\lambda^2D_0^2}{H}\le j_0,
+ \qquad \frac{\lambda^2D_1^2}{H}\le2j_1,
+ \qquad \frac{k_M^2+|k_f|^2}{H}\le\frac{4k_M}{\lambda}.
+\]
+这些也由~\Cref{eq:paths-positive-domination} 及
+$0<\lambda\le1$ 推出。若 $M_0=0$，则由非负性，
+\Cref{eq:paths-two-step-increment} 中的所有质量、半差和移除量均为零，所以
+$\Delta=0$，无论 $W^{(0)}$ 是否为零。这样便处理了分母
+为零的所有情况，无须逼近论证。
+
+当 $\Phi>0$ 时，平方根的凹性给出整体范数界
+\[
+ |X_0+\Delta|\le\Phi+\left\langle\frac{X_0}{\Phi},\Delta\right\rangle
+                              +\frac{|\Delta|^2}{2\Phi}.
+\]
+结合上述逐点不等式并积分，即证得
+\begin{equation}
+ \int\frac{|\Delta|^2}{2\Phi}\,dz
+ \le C(J_0+J_1)+C\lambda^{-1}(g_0+g_1+\xi_{j+1}).
+ \label{eq:paths-norm-remainder}
+\end{equation}
+Fisher 项的系数为绝对常数，这是因为估计 $v_0D_i$ 时
+保留了 $q$，没有在这些项中将 $q$ 换成 $\lambda$。
+
+剩下要控制积分后的线性项并把握其时序。记
+$\Gamma_0=X_0/\Phi$，在 $\Phi=0$ 处取值为零。其范数至多为
+一。线性项为
+\[
+ r L_0+r'L_1+L_{\rm kill},
+\]
+其中 $L_{\rm kill}$ 的绝对值至多为 $2\xi_{j+1}$，且
+$L_0,L_1$ 为积分所得的实系数。具体地，$L_0$ 将
+$\Gamma_0$ 与 $(0,\mathfrak a_0,\lambda D_0)$ 配对，而 $L_1$ 将其与
+$(\mathfrak a_0\epsilon_j,\mathfrak a_1,\lambda D_1)$ 配对。由
+\Cref{eq:paths-moment-variation} 和
+$(\int|D_i|)^2\le(\int M_i)J_i\le2J_i$，它们的平方满足
+\begin{equation}
+ |L_0|^2+|L_1|^2
+ \le C\sum_{i=0,1}\big((\lambda^2+G_i)J_i+g_i\big).
+ \label{eq:paths-linear-variance}
+\end{equation}
+
+在块开始时，$W^{(0)}$ 是 $\mathcal F_j$ 可测的，因为同一奇偶类的上一次
+输出若存在，就使用了 $r_j$。因此 $L_0$ 在
+$r_{j+1}$ 之前已知。该比特揭示后，移除量、第二个处理后状态以及
+$\epsilon_j$ 均已知，故 $L_1$ 在 $r_{j+2}$ 之前已知。按如下方式组成一个
+标量符号方案，只要第一次跳跃属于该连续段，就计入 $rL_0$，
+而仅在第二次跳跃也属于该连续段时才计入 $r'L_1$。
+这两个是否计入的决策在各自的符号揭示前均已知。对任一前缀，
+截至其最后一个完整块的线性和本身就是
+此方案的一个前缀。若连续段在第一步之后停止，则不会
+事后用下一次有效性判定作为第一步系数的条件。
+
+在计入的非例外状态处，$G_i\le2C_4b^2$。在例外
+状态处，$G_i$ 和 $J_i$ 均至多为 $2$，且 $e'_i\ge1$。因此
+\[
+ G_iJ_i\le Cb^2J_i+Ce'_i.
+\]
+对线性方案应用~\Cref{lemma:paths-sign}，取参数
+$1/\lambda$。由
+\Cref{eq:paths-linear-variance}，其二次项至多为
+\[
+ C\sum J_p+C\lambda^{-1}\sum(g_p+e'_p),
+\]
+因为 $\lambda=b^{1/2}$ 且 $b\le1$。尾项为 $\lambda t$。
+这里的所有和都可以限制在前缀的完整块上。
+在第一个块处，$W^{(0)}=0$ 且 $\int\Phi\le C$。在完整的
+块之间，从处理前状态转到下一个处理后状态时，由范数的 Lipschitz 性质，
+积分后的范数变化至多 $2\xi$。
+作望远镜求和并使用~\Cref{eq:paths-norm-remainder}，即对完整
+块证得如下界
+\[
+ C\sum J_p+C\lambda^{-1}\left(1+\sum\xi_p+\sum e'_p+\sum g_p\right)
+                              +C\lambda t.
+\]
+在前缀末端，该奇偶类至多有一个作出贡献的输出
+未被配对。其代价至多为 $\int|\mathfrak a_p|\le\int M_p\le2$，即使其延迟
+符号在连续段停止后才出现也是如此。直接加上这个输出。
+对另一个奇偶类，以到达其第一次跳跃为条件启动，
+必要时推迟一步。它满足同样的界，且有同样的
+条件失败概率估计。前缀内每个跳跃至多用在两个
+完整块估计中。最后，在此
+前缀上应用~\Cref{eq:source-16}。其中 $g$ 的贡献变为
+$C\lambda^{-1}(1+\sum\xi+\sum e')+C(b/\lambda)\sum J+C(b/\lambda)t$。
+由于 $b/\lambda=\lambda\le1$，将两个奇偶类的界相加，得到
+\Cref{eq:source-17}。
+\end{proof}
+
+\subsection{可预测连续段与 Fisher 检查点}
+
+连续段估计从其起点开始对 Fisher 和计费。因此，若用两个
+前缀相减来估计较后的区间，就会对连续段的较早
+部分计费两次。我们引入可预测检查点，使这笔
+额外的 Fisher 费用以一个绝对常数为界。
+
+\begin{proposition}[任意内有效区间上的向量估计]
+\label{prop:vector-path}
+固定一个活动平台、一个主层级 $b\in[b_0,1]$，以及一个代表元 $s$，
+后者在相应快照生成时选取。存在一族可预测的估计起点，
+包含连续段的起点和下述检查点，它们的
+数目在生成时刻的条件期望至多为
+$P(d,b_0^{-1})$，其中 $P$ 是固定的绝对多项式。
+对每个 $t\ge0$，除去一个条件概率至多为
+$C P(d,b_0^{-1})e^{-t}$ 的事件，这次生成之后由内有效跳跃组成的每个连续区间 $I$
+都满足
+\begin{equation}
+ \int\left|\sum_{p\in I}\mathfrak a_p(z)\epsilon_{j(p)}r_{j(p)+2}\right|\,dz
+ \le C\sum_{p\in I}J_p
+       +Cb^{-1/2}(1+K_e+E_{e,b})+Cb^{1/2}t.
+ \label{eq:paths-inner-interval}
+\end{equation}
+Fisher 和只在 $I$ 上取。直至平台结束，
+该代表元一直适用于这些估计，即使其间另一个
+快照已经取代了它生成时的快照也是如此。
+\end{proposition}
+
+\begin{proof}
+在生成后首次遇到内有效跳跃时启动一个连续段，这可能就是
+生成时的跳跃本身。沿着连续的外有效跳跃前进，在
+首个非外有效跳跃之前或平台结束时截停。发生中断后，
+此后首次遇到内有效跳跃时即启动下一个连续段。这些都是
+可预测的规则，因为两个待选子区间的能量以及例外
+指示量在跳跃符号揭示前均已知。每个连续的内有效
+区间都包含在这样的某个外有效连续段中。
+
+我们先以生成时的前缀为条件，估计连续段起点的
+数目。若在例外跳跃处启动，则可将这次启动计在该跳跃上。
+\Cref{lemma:07-edge-charges} 给出这类启动的预期次数的上界
+$d\poly(h)$。当 $b=1$ 时不存在这种启动。在非例外启动处，
+$G_{\rm start}\le C_4b^2$。若其连续段中断，则将首个无效
+跳跃纳入一个比较区间，尽管变换的估计在它
+之前即已停止。在该跳跃处，$\max(G_+,G_-)>2C_4b^2$。给定该处
+前缀，以至少 $1/2$ 的概率，其实际子区间的处理前能量
+超过 $2C_4b^2$。给这样的中断加上标记。不同
+连续段的比较区间即使计入无效跳跃也互不相交。
+
+用 $Q$ 表示这样一个从启动到中断的比较区间，并置
+$\mathcal M_Q=\sum_{p\in Q}r_{j(p)+1}U_p$。根据精确能量恒等式
+和移除量的界，有标记的中断蕴含
+\[
+ C_4b^2\le\sum_{p\in Q}g_p+3\sum_{p\in Q}\xi_p+|\mathcal M_Q|.
+\]
+因此，取仅依赖于 $C_4$ 的数值常数，有
+\begin{equation}
+ \mathbf1_{\{Q\text{ 有标记}\}}
+ \le Cb^{-2}\sum_{p\in Q}(g_p+\xi_p)+Cb^{-4}|\mathcal M_Q|^2.
+ \label{eq:paths-marked-break}
+\end{equation}
+为了利用正交性，先计入所有这类从启动到中断的
+区间以及可能尚未完成的末尾区间，不以
+有标记为条件。启动规则和一直计入到无效比特为止的规则都是
+可预测的。因此，由截停鞅的正交性得到
+\[
+ \mathbb E\sum_Q|\mathcal M_Q|^2
+ =\mathbb E\sum_{p\in\bigcup Q}U_p^2
+ \le C\mathbb E\sum_p(J_p+g_p),
+\]
+这里使用了~\Cref{eq:paths-energy-noise} 和 $\max(G_+,G_-)\le4$。这里所有的
+期望均以生成时刻的信息为条件。每次从非例外跳跃启动后的中断
+得到标记的条件概率至少为 $1/2$，故由
+\Cref{eq:paths-marked-break,eq:paths-forward-budgets} 推得
+\[
+ \mathbb E\#\{\text{在非例外跳跃处启动且发生中断的连续段}\}
+ \le Cb^{-2}+Cdb^{-4}.
+\]
+至多只有最后一个连续段没有中断。再计入例外启动，
+就对全部启动证得了界 $P(d,b_0^{-1})$，且该界关于 $s$ 一致。
+因子 $\poly(h)$ 可吸收到 $b_0^{-1}$ 的一个固定次幂中。
+
+在每个外有效连续段内，每当从前一个起点开始
+累积的 $J$ 达到一时，也启动一次估计。更确切地说，
+计入使累积量达到这一阈值的跳跃后，将计数器清零，
+若下一个跳跃仍在该连续段内，则将它作为新的起点。每个
+这样的起点对应的估计都持续到该段的同一中断处或终点。
+在这个新起点处计数器的决策已知，无须使用将来的比特。
+额外起点的个数至多为路径上的 $J$ 总量，
+而 $J_p\le\int M_p\le2$ 控制超过阈值的部分。因此，这些起点
+个数的条件期望至多为 $Cd$，这是由
+\Cref{eq:paths-forward-budgets} 得出的。
+
+在每个起点处以条件形式应用~\Cref{lemma:paths-run-norm}，取相同的
+参数 $t$。将其条件失败概率相加时，
+按到达每个起点的概率赋予相应的权重。由刚刚证得的
+起点个数的期望界，所得概率的上界为
+$C P(d,b_0^{-1})e^{-t}$。
+在同时成功的事件上，固定任意所需区间 $I$，并
+在其所属外有效连续段中，选取不晚于该区间首次跳跃的最后一个起点 $q$，
+则 $J$ 在 $q$ 与该首次跳跃之间的总量至多为 $3$。
+事实上，在越过阈值之前计数器的值小于一，而一次
+跳跃至多增加二。区间变换是
+从 $q$ 开始的两个前缀变换之差。二者的 Fisher 和相加为
+\[
+ \sum_{p\in I}J_p+2\sum_{q\le p<\min I}J_p
+ \le\sum_{p\in I}J_p+6.
+\]
+二者移除量与例外项各自的和分别以 $K_e$ 和
+$E_{e,b}$ 的两倍为界。额外的常数可吸收进
+$b^{-1/2}(1+K_e+E_{e,b})$。于是由 $L^1(dz)$ 中的三角不等式
+证得~\Cref{eq:paths-inner-interval}。这一论证还允许
+区间在快照被替换后很久才开始。
+\end{proof}
+
+\subsection{对所有代表元同时成立的估计与随机列表上限}
+
+\begin{lemma}[一个层级上适用于所有代表元的参数]
+\label{lemma:paths-simultaneous}
+在每个平台的每个容许层级处，都存在非负随机
+参数 $t_b,H_b$，与后来实际要估计的频率
+无关，且具有以下性质。几乎必然，对路径上使用的
+快照构造中的每个代表元，\Cref{prop:scalar-path} 的标量界或
+\Cref{prop:vector-path} 的向量区间界在 $t=t_b$ 时成立。
+漏掉的跳跃所在块的长度可以按如下方式选取，
+即~\Cref{lemma:07-activation} 的激活结论在该长度取为 $H_b$ 时成立。
+此外，
+\begin{align}
+ \mathbb E_{\mathbf U_e}t_b
+   &\le Ck_{b/4}+C\log(Cd/b) &&\text{对主层级},
+       \label{eq:paths-main-parameter}\\
+ \mathbb E_{\mathbf U_e}t_b
+   &\le C\big(d_1+\log(1/b)\big) &&\text{对标量层级},
+       \label{eq:paths-scalar-parameter}\\
+ \mathbb E_{\mathbf U_e}H_b
+   &\le C\log(Cd_1/b)+C\log(1/\sigma)
+       &&\text{对任一判据}.
+       \label{eq:paths-miss-parameter}
+\end{align}
+这些断言在可数多个层级上同时成立。
+\end{lemma}
+
+\begin{proof}
+从一个确定性的二进上限 $D_{\max}=2^m$、$m\ge0$ 出发。
+宽范围列表的构造独立于这一上限。设有上限的
+快照方案只在其列表长度至多为
+$D_{\max}$ 时生成快照。对已生成代表元的估计一直持续到
+平台结束。由~\Cref{lemma:07-snapshots}，生成次数的期望
+以 $(D_{\max},d_1,1/b)$ 的一个固定多项式为界。每个快照中
+代表元的数目至多为
+\[
+ R_b^{\rm main}=\lceil e^{k_{b/2}}\rceil,
+ \qquad R_b^{\rm sc}=\exp\big(C(d_1+\log(1/b))\big),
+\]
+这一点已在该引理中证得。标量估计从这些
+生成时刻开始。对每个主代表元，\Cref{prop:vector-path} 给出
+连续段起点与检查点这两类起点总数的条件期望的上界，为
+$(d,b_0^{-1})$ 的一个固定多项式。对充分大的 $d$，这个
+因子也以 $d$ 的某个固定次幂为界，因为
+$b_0^{-1}\le2h^{16}\le d$。
+
+以下是条件并集论证，在起点
+数目为随机数时也适用。按有限树中的地址枚举可预测的
+起点，在同一地址内则按其代表元的
+指标枚举。令 $B_o$ 为到达起点 $o$ 且
+从那里开始的估计在参数取确定值 $t$ 时失败的事件，则
+\[
+ \mathbb P(B_o)
+ \le Ce^{-t}\mathbb P(o\text{ 已到达}).
+\]
+对各起点将此不等式求和，再利用其预期个数。
+因此，设有上限的方案的失败概率至多为 $Ce^{-t}$
+乘以上述代表元基数和多项式计数。这里没有
+对宽范围列表的带符号生成集取并集。
+
+选择充分大的固定常数，并定义基准参数
+\[
+ T_b^{\rm main}=Ck_{b/4}+C\log(Cd/b),\qquad
+ T_b^{\rm sc}=C(d_1+\log(1/b)).
+\]
+它们吸收了代表元基数和除上限外所有
+多项式因子的对数。再取一个充分大的
+固定常数 $C_{\rm cap}$，使用
+\[
+ t=T_b+C_{\rm cap}\log(CD_{\max})+z
+\]
+作为每个确定性设限方案的参数。其失败概率至多为
+$C2^{-2m}e^{-z}$，必要时可增大 $C_{\rm cap}$。对
+所有二进上限求和，得到 $Ce^{-z}$。这些事件随 $z$
+增大而嵌套，因为路径估计中每个右端都随之增大。
+令 $Z_b$ 为满足如下条件的最小非负整数 $z$，即所有这些设限
+方案均成功。对整数尾概率求和，得到
+\[
+ \mathbb P(Z_b>n)\le Ce^{-n},\qquad \mathbb E Z_b\le C,
+\]
+且 $Z_b$ 几乎必然有限。
+
+直到此时才根据实现的输出路径选取一个上限。令
+$\widehat D$ 为不小于本层级宽范围列表所对应的
+$1+|D|_{\rm final}$ 的最小二进整数。因此
+$1+|D|_{\rm final}\le\widehat D<2(1+|D|_{\rm final})$，且对应的设限
+方案在这条路径上始终不超过上限。由于对各确定性上限
+有同时成立的断言，故允许作这一选取，无须断言
+$\widehat D$ 是停时。置
+\[
+ t_b=T_b+C_{\rm cap}\log(C\widehat D)+Z_b.
+\]
+宽范围捕获给出 $\mathbb E|D|_{\rm final}\le Cd_1b^{-C}$，故由 Jensen
+不等式得到
+\[
+ \mathbb E\log(C\widehat D)
+ \le C+\log\big(C(1+\mathbb E|D|_{\rm final})\big)
+ \le C\log(Cd_1/b).
+\]
+这就证明了~\Cref{eq:paths-main-parameter,eq:paths-scalar-parameter}，其中对主层级用了
+$d_1=d$，对标量层级用了 $\log d_1\le d_1$。
+用相同的上限应用~\Cref{lemma:07-activation}，并置
+\[
+ H_b=C\log(C\widehat Dd_1/b)+C\log(1/\sigma).
+\]
+其期望满足~\Cref{eq:paths-miss-parameter}。在静态
+情形下，可选项 $\log(1/\sigma)=40\log h$ 至多为 $Cd\le Cd_1$，
+因而不会给下文使用的标量平台界带来损失。
+
+对每个层级，该构造都有一个概率为一的成功事件。
+它们的可数交的概率仍为一。所得参数
+依赖于平台路径和层级，与即将把其变换
+同这些代表元作比较的整数频率
+无关。
+\end{proof}
