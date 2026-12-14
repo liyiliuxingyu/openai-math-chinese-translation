@@ -114,11 +114,19 @@ if __name__=='__main__':
     root=Path(__file__).resolve().parent
     plan=json.loads((root/'progress.json').read_text())
     prior=Path(sys.argv[1]) if len(sys.argv)>1 else root.parent/'openai_math'/plan['base']['pdf']
-    target=Path(sys.argv[2]) if len(sys.argv)>2 else root/'runtime/OpenAI-math-001-123-zh.pdf'
+    target=Path(sys.argv[2]) if len(sys.argv)>2 else root/'runtime/OpenAI-math-001-127-zh.pdf'
     assert not target.exists(), '请选用新的输出文件名'
-    assert sha(prior)==plan['base']['sha256'],'第 112 篇基线校验失败'
+    report=json.loads((root/'combined-check.json').read_text())
+    digest=sha(prior)
+    if digest==plan['base']['sha256']:
+        start=plan['base']['pages']
+    elif digest==report['previous_sha256']:
+        start=report['previous_pages']
+    else:
+        raise ValueError('起始文件须是经核对的第 112 或 123 篇合订本')
     files=[]
     for r in plan['papers']:
+        if r['last']<=start: continue
         paper=root/r['pdf']
         assert sha(paper)==r['pdf_sha256']
         files.append((r['index'],r['bookmark'],paper))
