@@ -1,0 +1,199 @@
+\section{相互分离的指标窗口}\label{sec:windows}
+
+我们先给有序树的每条边指派一个由二进指标组成的
+有限块。借助各块之间的间隙，小的平移可以
+保持先前的网格单元不变。每个块还将足够长，以便
+控制相应子节点下方所需的所有分辨率。这两条性质
+在随机构造中将起不同的作用。
+
+\subsection{树与窗口长度}
+
+固定 $p\in(0,1)$。选取整数 $M\ge2$ 及 $d\ge1$，使得
+\begin{equation}
+ \frac{p(M-1)}2\ge10,
+ \qquad
+ (1-2^{1-M})^d<p.
+ \label{eq:tree-parameters}
+\end{equation}
+可按此顺序作出选择。事实上，第一个不等式对
+充分大的 $M$ 成立，而此后由 $0<1-2^{1-M}<1$ 可知能够作出第二个选择。
+设 $\mathcal T$ 为高度为 $d$ 的有序满树，其中每个
+内部顶点均有 $M$ 个子节点。它的根的高度为 $d$，叶节点的高度
+为 $0$，内部顶点 $P$ 的子节点为
+$P_1,\ldots,P_M$。用 $e=(P,i)$ 表示从 $P$ 到 $P_i$ 的边。
+边的总数有限，为
+\[
+ K=\sum_{\ell=1}^d M^\ell.
+\]
+按如下先序列出各边。对每个顶点 $P$，列出
+$(P,1)$ 及 $P_1$ 下方的所有边，然后列出 $(P,2)$ 及
+$P_2$ 下方的所有边，依此类推。这样，一条边连同其子节点下方的所有边
+在列表中构成一个连续的块。
+
+选取整数 $g\ge1$，使得
+\begin{equation}
+ K2^{2-g}<p.
+ \label{eq:gap-budget}
+\end{equation}
+这一选择仅依赖于已经固定的树。我们将在相邻窗口之间留出 $g$
+个未用的指标。
+
+一个节点的 $M-1$ 个非默认子节点对应的窗口，长度均为 $r$，它们将
+在固定尺度下合计提供 $(M-1)r$ 次随机检验，这里的尺度为 $t\in[1,2]$。
+下一个不等式中的指数因子将给出
+所有这些检验均告失败的概率的上界。其前的因子将
+控制尺度值的一个有限列表的长度，这个列表能够代表
+$t$ 变化时局部网格键的所有可能组合。使这两个因子的
+乘积足够小，就可以通过有限并集的概率上界控制所有归一化
+尺度。这两个界将在第~\ref{sec:routing}~节和第~\ref{sec:scales}~节
+证明。
+
+选取整数 $r_*\ge1$，使得对每个整数
+$r\ge r_*$ 都有
+\begin{equation}
+ 20Mr(1+2^{2r+2})
+       \exp\!\left(-\frac{p(M-1)}2r\right)<p.
+ \label{eq:entropy-budget}
+\end{equation}
+为完整起见，注意左端至多为 $100M e^{-7r}$，只要 $r\ge1$。
+这是因为有式 \eqref{eq:tree-parameters}、
+$1+2^{2r+2}\le5e^{2r}$ 以及 $r\le e^r$。
+因此，任意整数 $r_*>\log(100M/p)/7$ 均可同时适用于所有
+更大的 $r$。这种一致性将使我们能够按需增大窗口。
+
+我们把窗口长度 $r_h$ 指派给父节点高度为 $h$ 的边。
+同时计算所有窗口的跨度 $\sigma_h$，这里取的是
+高度为 $h$ 的子树中的窗口，还包括它们之间的间隙。从
+$\sigma_0=0$ 开始，对 $h=1,\ldots,d$ 依次定义
+\begin{equation}
+ \begin{split}
+ r_h&=\max\{r_*,g+\sigma_{h-1}\},\\
+ \sigma_h&=
+ \begin{cases}
+ Mr_1+(M-1)g,&h=1,\\
+ M(r_h+g+\sigma_{h-1})+(M-1)g,&h\ge2.
+ \end{cases}
+ \end{split}
+ \label{eq:window-recursion}
+\end{equation}
+这是一个自下而上的有限递归。长度 $r_h$ 仅依赖于
+在高度 $h$ 以下已经选好的长度。特别地，$g$ 的选取
+并不依赖于这些长度的大小。
+
+现在按边的先序排列具体的整数窗口，起始指标为
+$3$。若边 $e$ 从高度 $h$ 处出发，则它分得的窗口为
+$W_e=\{a_e,\ldots,b_e\}$，其中 $b_e=a_e+r_h-1$。若 $f$ 紧排在
+$e$ 之前，则置 $a_e=b_f+g+1$。令
+\[
+ \mathcal N=\bigcup_{e\in\mathcal T}W_e,
+\]
+其中的并取遍树的所有边。由归纳法可以证明式
+\eqref{eq:window-recursion} 给出的确为相应的跨度。在高度 $1$ 处
+有 $M$ 个窗口和 $M-1$ 个间隙。在高度 $h\ge2$ 处，每个子节点
+对应的块都由长度为 $r_h$ 的入边窗口、一个间隙以及一个
+跨度为 $\sigma_{h-1}$ 的子树块组成。另外还有 $M-1$ 个间隙
+隔开这些子节点对应的块。
+
+对一条边 $e=(P,i)$，令 $b_e^*$ 为如下各边的窗口末端指标的最大值，
+这些边为 $e$ 以及 $P_i$ 下方的所有边。若 $P$ 的高度为 $h=1$，则此块
+仅含 $e$，其跨度为 $r_1$。若 $h\ge2$，则其跨度为
+$r_h+g+\sigma_{h-1}$。因此两种情形下均有
+\begin{equation}
+ b_e^*-a_e+1\le r_h+g+\sigma_{h-1}\le2r_h.
+ \label{eq:padding}
+\end{equation}
+特别地，式 \eqref{eq:entropy-budget} 适用于每个长度 $r_h$，
+而式 \eqref{eq:padding} 则用入边窗口的长度控制相应子节点
+的整个块。这一构造给所有边都指派了窗口，包括子节点编号为 $M$ 的
+那些边。
+
+补长估计的具体用途是，在一个子节点所对应的块中，窗口指标
+从 $a_e$ 到 $b_e^*$ 的范围由其入边窗口的
+长度控制。间隙另有作用，我们接下来将证明，
+对大部分中心而言，以较后窗口内的指标作平移，
+可保持先前的路由决策中所用的单元不变。这
+就是路由和尺度计数论证所依据的两条确定性
+结论。
+
+\input{figures/windows}
+
+\subsection{先前的网格单元保持不变}
+
+对每个非负整数 $b$，定义周期单元键
+\begin{equation}
+ J_b(z)=\left\lfloor2^{b+2}\{z\}\right\rfloor,
+ \qquad \{z\}=z-\lfloor z\rfloor.
+ \label{eq:grid-key}
+\end{equation}
+其在实直线上的边界点组成格
+$\Gamma_b=2^{-(b+2)}\mathbb Z$。特别地，每个整数都是
+边界点。各单元左闭右开，因此边界点属于
+从该点开始的单元。网格具有嵌套性，即对 $B\ge b$，
+\begin{equation}
+ J_b(z)=\left\lfloor\frac{J_B(z)}{2^{B-b}}\right\rfloor.
+ \label{eq:grid-nesting}
+\end{equation}
+这只需写成 $2^{B+2}\{z\}=J_B(z)+\varepsilon$，其中
+$0\le\varepsilon<1$，再除以整数 $2^{B-b}$ 即得。
+
+我们要寻找这样的中心，使得以某个窗口内的指标作平移时，
+每个先前的网格键均保持不变。对非首窗口 $W_e$，令 $b'$ 为
+紧前窗口的末端指标，并置
+$\delta_e=2^{1-a_e}$。若对每个这样的窗口均有下式，则称 $x$ 是\emph{稳定的}，
+\begin{equation}
+ (x,x+\delta_e]\cap\Gamma_{b'}=\varnothing.
+ \label{eq:stable-definition}
+\end{equation}
+令 $G$ 表示稳定中心集。式
+\eqref{eq:stable-definition} 中的区间取在实直线上，因此已经包含
+越过整数的情形，无须在圆周上另作约定。
+
+\begin{lemma}\label{lem:stable}
+集合 $G$ 可测，以 $1$ 为周期，且 $\rho(G^c)<p$。
+对每个 $x\in G$、每个窗口 $W_e$、每个 $n\in W_e$、每个
+$t\in[1,2]$ 及每个窗口 $W_f$（排在 $W_e$ 之前），都有
+\begin{equation}
+ J_{b_f}(x+t2^{-n})=J_{b_f}(x).
+ \label{eq:stable-keys}
+\end{equation}
+这些断言也包括落在网格边界上的中心。
+\end{lemma}
+
+\begin{proof}
+对一个固定的非首窗口，不满足
+式 \eqref{eq:stable-definition} 的中心恰好组成集合
+\[
+ E_e=\bigcup_{\beta\in\Gamma_{b'}}[\beta-\delta_e,\beta),
+\]
+这是因为 $\beta\in(x,x+\delta_e]$ 当且仅当
+$\beta-\delta_e\le x<\beta$。这是一个可测周期集。
+由于 $a_e=b'+g+1$，
+\[
+ 2^{b'+2}\delta_e=2^{2-g}<p/K<1.
+\]
+因此，这些区间模一后的内部互不相交。每个周期内有
+$2^{b'+2}$ 个这样的区间，每个长度为 $\delta_e$，因而
+$\rho(E_e)=2^{2-g}$。集合 $G$ 的补集是对
+$K-1$ 个非首窗口取上述集合的并。因此
+\[
+ \rho(G^c)\le(K-1)2^{2-g}<p.
+\]
+这也证明了 $G$ 的可测性和周期性。
+
+现在固定式 \eqref{eq:stable-keys} 中的数据。若 $W_e$ 为首个
+窗口，则不存在更早的 $W_f$。否则，
+$0<t2^{-n}\le2^{1-a_e}=\delta_e$，由稳定性知
+区间 $(x,x+t2^{-n}]$ 不含 $\Gamma_{b'}$ 中的任何边界点。
+因此，两个端点的 $J_{b'}$ 键相同。即使
+$x$ 本身是边界点，此结论仍然成立，因为它属于其
+右侧的单元，而作正位移后落在边界上的情形已经
+被排除。整数同样不可能落在该区间内，故改用
+周期键也不会引入额外情形。最后，每个较早的
+窗口都满足 $b_f\le b'$，由式 \eqref{eq:grid-nesting} 得到
+式 \eqref{eq:stable-keys}。
+\end{proof}
+
+在作出任何随机选择之前，树、所有窗口以及 $G$ 现在均已固定。
+键的一致性只涉及较早的窗口。正是这条性质使得
+所需的先前决策保持不变，同时允许我们在
+当前窗口更细的分辨率下进行检验。

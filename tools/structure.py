@@ -1,7 +1,7 @@
 """Check a parallel LaTeX tree (paper.tex or main.tex -> main.tex).
 
 Python 3.11+. This checks structure, not translation quality or proof validity.
-Supports inline thebibliography (0128, 0129, 0132) and plain, amsplain, plainnat and alphaurl BibTeX (0130–0131, 0133–0135).
+Supports inline thebibliography (0128, 0129, 0132) and plain, amsplain, plainnat, alpha and alphaurl BibTeX (0130–0131, 0133–0135).
 For the latter, archive main.bbl from the original and append Chinese titles
 to its entries in references.tex. CI should regenerate the bbl independently.
 Source and translation must keep the same blank-line paragraph boundaries.
@@ -210,6 +210,11 @@ def features(s):
     s = s.replace(r"\hbox{for a good }", r"\hbox{for good }")
     s = s.replace(r"\text{ good off-wall in the same cell}", r"\text{ good off wall in the same cell}")
     s = s.replace(r"\mathrm{in\ the\ bin}", r"\text{在该分箱内}")
+    s = s.replace(r"R\text{'s path}", r"R\text{ path}")
+    # 0169, Fig. 2 has three labels inside draw paths.
+    s = s.replace('{先前的键稳定}', '{stable earlier keys}')
+    s = s.replace('{$y_n(t)$：选择函数 $i$ 成功\\\\排除先前的子节点}', '{$y_n(t)$: selector $i$ succeeds\\\\earlier children rejected}')
+    s = s.replace('{$x$：$M-1$ 个选择函数全为零\\\\作默认选择}', '{$x$: all $M-1$ selectors vanish\\\\default choice}')
     maths = [m.group() for m in MATH.finditer(s)]
     if re.search(r"(?<!\\)\$|(?<!\\)\\[\[\]()]", MATH.sub("", s)):
         raise ValueError("unpaired math delimiters")
@@ -275,7 +280,7 @@ def compare(original, translated, *, pending=()):
         bibfile = bib[1] + ".bib"
         styles = re.findall(r"\\bibliographystyle\{([^}]+)\}", main_source)
         if len(styles) != 1 or (styles[0],bib[1]) not in {
-            ("alphaurl","references/references"), ("amsplain","references/references"), ("amsplain","references"), ("plain","references"), ("plain","refs"), ("plainnat","references"), ("plainnat","bibliography")
+            ("alpha","references"), ("alphaurl","references/references"), ("amsplain","references/references"), ("amsplain","references"), ("plain","references"), ("plain","refs"), ("plainnat","references"), ("plainnat","bibliography")
         }:
             raise ValueError("Unexpected BibTeX style or bibliography path")
         style = styles[0]
@@ -376,6 +381,9 @@ def compare(original, translated, *, pending=()):
                         errors.append([name,"natbib options changed"])
                 if style == "amsplain" and bib[1] == "references":
                     a = a.replace(r"\bibliographystyle{amsplain}",r"\bibliographystyle{plain}")
+                if style == "alpha":
+                    a = a.replace("\\bibliographystyle{alpha}\n\\begingroup\n\\raggedright\n\\bibliography{references}\n\\endgroup",
+                                  "\\bibliographystyle{plain}\n\\bibliography{references}")
                 if style == "alphaurl":
                     a = a.replace(r"\bibliographystyle{alphaurl}", r"\bibliographystyle{amsplain}")
                 if style in {"amsplain", "alphaurl"}:
