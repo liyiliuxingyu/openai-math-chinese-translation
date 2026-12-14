@@ -1,0 +1,130 @@
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=23mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs,bm}
+\usepackage{graphicx,tikz,enumitem,booktabs,etoolbox,xurl}
+\usepackage[expansion=false]{microtype}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=green!35!black,urlcolor=blue!55!black,bookmarksdepth=2,pdfauthor={OpenAI},pdftitle={射影完全交的 Virasoro 约束}]{hyperref}
+\usepackage{bookmark}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\AddToHook{cmd/thebibliography/after}{\addcontentsline{toc}{section}{\refname}}
+\makeatletter
+\def\VirasoroThmRefstepcounter{%
+  \@ifnextchar[{\VirasoroThmRefstepcounterOpt}%
+    {\Hy@theorem@refstepcounter}}
+\def\VirasoroThmRefstepcounterOpt[#1]#2{%
+  \let\VirasoroSavedRefstepcounter\cref@old@refstepcounter
+  \let\cref@old@refstepcounter\Hy@theorem@refstepcounter
+  \refstepcounter@optarg[#1]{#2}%
+  \let\cref@old@refstepcounter\VirasoroSavedRefstepcounter}
+\patchcmd{\cref@thmnoarg}
+  {\refstepcounter}{\VirasoroThmRefstepcounter}
+  {}{\PackageError{virasoro}{Theorem anchor patch failed}{}}
+\patchcmd{\cref@thmoptarg}
+  {\refstepcounter}{\VirasoroThmRefstepcounter}
+  {}{\PackageError{virasoro}{Typed theorem anchor patch failed}{}}
+\makeatother
+\theoremstyle{plain}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{notation}[theorem]{记号}
+\newtheorem{example}[theorem]{例}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\crefname{theorem}{定理}{定理}
+\Crefname{theorem}{定理}{定理}
+\crefname{proposition}{命题}{命题}
+\Crefname{proposition}{命题}{命题}
+\crefname{lemma}{引理}{引理}
+\Crefname{lemma}{引理}{引理}
+\crefname{corollary}{推论}{推论}
+\Crefname{corollary}{推论}{推论}
+\crefname{definition}{定义}{定义}
+\Crefname{definition}{定义}{定义}
+\crefname{notation}{记号}{记号}
+\Crefname{notation}{记号}{记号}
+\crefname{remark}{注}{注}
+\Crefname{remark}{注}{注}
+\crefname{example}{例}{例}
+\Crefname{example}{例}{例}
+\crefname{section}{节}{节}
+\Crefname{section}{节}{节}
+\crefname{figure}{图}{图}
+\Crefname{figure}{图}{图}
+\AtBeginDocument{%
+\def\crefpairconjunction{和}
+\def\crefmiddleconjunction{、}
+\def\creflastconjunction{和}
+\def\crefpairgroupconjunction{和}
+\def\crefmiddlegroupconjunction{、}
+\def\creflastgroupconjunction{和}
+\def\crefrangeconjunction{至}%
+}
+\crefformat{section}{#2第~#1 节#3}
+\Crefformat{section}{#2第~#1 节#3}
+\crefmultiformat{section}{#2第~#1 节#3}{和#2第~#1 节#3}{、#2第~#1 节#3}{和#2第~#1 节#3}
+\Crefmultiformat{section}{#2第~#1 节#3}{和#2第~#1 节#3}{、#2第~#1 节#3}{和#2第~#1 节#3}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\A}{\mathbb A}
+\newcommand{\GW}{\mathrm{GW}}
+\newcommand{\vir}{\mathrm{vir}}
+\newcommand{\id}{\mathrm{id}}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\str}{str}
+\DeclareMathOperator{\ch}{ch}
+\DeclareMathOperator{\codim}{codim}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\coker}{coker}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Bl}{Bl}
+\DeclareMathOperator{\ev}{ev}
+\DeclareMathOperator{\pr}{pr}
+\newcommand{\pt}{\mathrm{pt}}
+\newcommand{\ot}{\otimes}
+\newcommand{\h}{\hbar}
+\newcommand{\HH}{H^*}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cA}{\mathcal A}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\proofname}{证明}
+\numberwithin{equation}{section}
+\setlist{itemsep=3pt,topsep=5pt}
+\setcounter{tocdepth}{1}
+\title{射影完全交的 Virasoro 约束}
+\author{OpenAI}
+\date{2026 年 9 月 24 日}
+\begin{document}
+\maketitle
+\begin{abstract}
+我们证明了射影空间中光滑完全交的通常后裔 Gromov--Witten 理论的 Virasoro 猜想，
+这一结论适用于每个亏格和每个曲线类，并允许任意上同调插入项。
+其中包括原始上同调类和奇次上同调类，无须半单性假设。
+\end{abstract}
+\tableofcontents
+\clearpage
+\input{sections/introduction}
+\input{sections/conventions}
+\input{sections/firstpage}
+\input{sections/evaluation}
+\input{sections/caps}
+\input{sections/sewing}
+\input{sections/detection}
+\input{sections/induction}
+\input{references}
+\end{document}
