@@ -1,0 +1,613 @@
+\section{初始进入、壳层求和及极限距离测度}
+\label{asm:section}
+\label{sec:assembly}
+
+图估计和双深度势函数现在给出每个频率
+壳层上的衰减。不同壳层上使用的测度具有不同的类和
+遮罩。我们先说明如何恢复它们的质量，再给出一个标量
+重构论证，允许点对筛选集递减。
+本节始终在原空间中测量所有距离，
+该空间为 $\R^d$。
+
+\subsection{进入深度}
+
+令 $S=d/2$。固定初始概率测度 $\mu_1,\mu_2$ 和数
+$\chi>0$，它们由命题~\ref{prep:starting-pairs} 给出。
+作一个共同的相似变换，将 $E$ 置于 $(1/4,3/4)^d$ 中，并沿用原有
+记号表示变换后的集合和测度。这样就将
+每个距离都乘以同一个固定的正常数，保持
+所需的正测度结论。对二进网格选取一个共同的小
+平移，使其边界对两个初始分布而言都具有零质量。
+其深度为零的立方体 $Q_0$ 的内部仍包含 $E$。
+两个类分解使用同一个网格。
+两个实际支集仍以一个固定的正距离
+相分离，其跨支集方向仍位于所准备的片内。
+在尺度
+$R=2^N$ 下，对两个概率测度应用引理~\ref{reg:regularization}，取参数 $\sigma$。
+以 $\mathcal C_{j,N}$ 表示保留下来的类，这里指的是
+第 $j$ 侧。对 $C\in\mathcal C_{j,N}$，令
+\[
+ a_{j,C}=\mu_j(C),\qquad
+ \rho_{j,C}=a_{j,C}^{-1}\mu_j|_C.
+\]
+每侧的各类互不相交，数量为 $R^{o(1)}$，且
+被舍弃的原始质量至多为 $R^{-\sigma+o(1)}$。以下所有
+$o(1)$ 项在参数固定时对这些类
+一致成立。
+每个归一化的类都支撑在同一个根立方体 $Q_0$ 上，
+且赋予它质量一。由于每个剖面都满足 $m_j(0)=0$，其根节点
+归一化因子恰为 $M_j(0)=R^{-m_j(0)}=1$。
+
+给定一对类，略去其标号并记
+\[
+ A_{j,n}=m_j(n/N)-Sn/N,\qquad
+ k_j(g,p)=A_{j,p}-\min_{g\le n\le p}A_{j,n}.
+\]
+回忆由引理~\ref{test:profile-bounds} 可得
+\begin{equation}
+ \label{asm:profile-input}
+ A_{j,0}=0,\qquad
+ |A_{j,n}-A_{j,n'}|\le d|n-n'|/N,\qquad
+ A_{j,n}\ge\chi n/N-C_d\sigma.
+\end{equation}
+这里及下文记为 $C_d$ 的常数均可增大
+有限次，并且只依赖于 $d$。
+
+我们要找一个共同的深度 $c$，使得一个进入代价 $k_j(0,c)$ 较小，
+且两个超额剖面在 $[c,N]$ 上始终高于某个正水平。
+图估计贡献两者中较小的代价。在用
+Cauchy--Schwarz 不等式将两个剖面分开之后，两个单剖面
+估计必须通过势函数节省更多的代价。
+
+\begin{lemma}[进入深度]\label{asm:entry}
+固定 $0<\beta<\min(\chi/10,1/10)$。若 $\sigma$ 相对于
+$d,\chi,\beta$ 充分小，则对所有充分大的 $N$，下列
+整数
+\begin{equation}
+ \label{asm:entry-definition}
+ c=\max\{n\in\{0,\ldots,N\}:
+                  \min(A_{1,n},A_{2,n})\le\beta\}
+\end{equation}
+有定义且满足
+\begin{align}
+ \label{asm:entry-range}
+ &\left\lfloor\frac{\beta N}{2d}\right\rfloor\le c<N/4,\\
+ \label{asm:entry-lower}
+ &A_{j,n}\ge\beta-d/N
+       \quad(j=1,2,\ c\le n\le N),\\
+ \label{asm:entry-cost}
+ &\min_{j=1,2} k_j(0,c)\le\beta+C_d\sigma.
+\end{align}
+若 $\kappa$ 充分小且 $q_0=\lceil\kappa N\rceil$，则
+区间 $[c,N]$ 未终止。它的势函数按
+定义~\ref{ledger:potential} 给出，满足
+\begin{equation}
+ \label{asm:entry-potential}
+ \mathcal V_j([c,N])
+ :=\min_{\substack{c\le u<v\le N\\v-u\ge10q_0}}
+                         (A_{j,u}+A_{j,v})
+ \ge2\beta-2d/N.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+指标 $0$ 符合式~\eqref{asm:entry-definition} 中的条件。
+对于 $n\le\beta N/(2d)$，由
+式~\eqref{asm:profile-input} 中的 Lipschitz 界得到 $A_{j,n}\le\beta/2$，这就证明了
+式~\eqref{asm:entry-range} 的下界。对于 $n\ge N/4$，
+由剖面的下界得到
+$A_{j,n}\ge\chi/4-C_d\sigma>\beta$，只要 $\sigma$ 充分
+小即可。由此证得上界。
+
+由 $c$ 的最大性，两个 $A_{j,c+1}$ 均超过 $\beta$，故
+$A_{j,c}>\beta-d/N$。在此后每个指标处，两个剖面都超过 $\beta$。
+至少对某一侧 $j_*$，我们还有
+$A_{j_*,c}\le\beta$。由于
+$\min_{0\le n\le c}A_{j_*,n}\ge-C_d\sigma$，由此得到
+式~\eqref{asm:entry-cost}。区间 $[c,N]$ 的宽度超过 $3N/4$，
+故也超过 $100q_0$，只要固定的 $\kappa$ 充分小且
+$N$ 充分大即可。参与计算该势函数的每个深度对的两个指标
+都在式~\eqref{asm:entry-lower} 的适用范围之内，因而证得
+式~\eqref{asm:entry-potential}。
+\end{proof}
+
+\subsection{正逼近测度与质量的恢复}
+
+记
+\[
+ D(x,y)=|x-y|,\qquad e(x,y)=\frac{x-y}{|x-y|},\qquad
+ W(x,y)=D(x,y)^{-(d-1)/2}.
+\]
+由固定支集的分离性得到常数 $0<d_0<d_1<\infty$，使得
+\begin{equation}
+ \label{asm:distance-range}
+ d_0\le D(x,y)\le d_1
+ \quad\hbox{在 }\supp\mu_1\times\supp\mu_2\hbox{ 上成立}.
+\end{equation}
+特别地，$W$ 在其上有正的常数上下界。
+
+对于每对类 $(C_1,C_2)$，采用它自身的进入指标 $c$，
+见式~\eqref{asm:entry-definition}。在端点 $j$ 处，取额外的
+平行描述符 $[0,c]$，并取下述列表中的每个描述符，
+即 $\mathcal M_j(c,N)$ 中的每个描述符。令
+\begin{equation}
+ \label{asm:endpoint-mask}
+ b_{j;C_1,C_2}(z,w)
+ =w^{(j)}_{0,[0,c]}(z,w)
+                  \prod_{\mathfrak t\in\mathcal M_j(c,N)}
+                         w^{(j)}_{0,\mathfrak t}(z,w).
+\end{equation}
+这里的遮罩取自引理~\ref{test:smooth-masks}，故每个因子
+都位于 $[0,1]$ 内，且当其零层级条件成立时等于一。
+由对径对称性，两个端点均可在 $e(x,y)$ 处求值。
+在下述固定的分离乘积集上定义 Borel 函数 $\Theta_N$，该乘积集为
+$E_1\times E_2$，定义式为
+\[
+ \Theta_N(x,y)=
+ b_{1;C_1,C_2}(x,e(x,y))
+ b_{2;C_1,C_2}(y,e(x,y))
+ \quad\hbox{当 }(x,y)\in C_1\times C_2\hbox{ 时},
+\]
+而只要任一端点不属于任何保留的
+类，就将其置为零。
+特别地，$0\le\Theta_N\le1$。
+
+令 $\Gamma_N$ 为递减的点对筛选集，见
+命题~\ref{prep:starting-pairs}。用 $D_\#$ 记
+标量映射 $D$ 下的推前，定义
+\begin{equation}
+ \label{asm:measures}
+ \alpha_N=D_\#\bigl(W\one_{\Gamma_N}
+                          (\mu_1\otimes\mu_2)\bigr),\qquad
+ \tau_N=D_\#\bigl(W\one_{\Gamma_N}\Theta_N
+                          (\mu_1\otimes\mu_2)\bigr).
+\end{equation}
+这些测度使用原来的类质量。只有 $\tau_N$ 依赖于
+该壳层的类分解和角向遮罩。
+
+\begin{lemma}[质量的恢复]\label{asm:retained-measures}
+存在 $\eta>0$，依赖于固定参数及初始
+测度，使得
+\begin{equation}
+ \label{asm:tv-approximation}
+ 0\le\tau_N\le\alpha_N,\qquad
+ \|\alpha_N-\tau_N\|_{\TV}\lesssim2^{-\eta N}.
+\end{equation}
+此外，$\alpha_N$ 递减到非零的有限正测度
+\begin{equation}
+ \label{asm:limit-measure}
+ \alpha_\infty=D_\#\bigl(W\one_{\Gamma_\infty}
+                               (\mu_1\otimes\mu_2)\bigr),\qquad
+ \Gamma_\infty=\bigcap_N\Gamma_N.
+\end{equation}
+所有这些测度都集中在原距离所成的紧集
+$\Delta(E)$ 上。
+\end{lemma}
+
+\begin{proof}
+应用命题~\ref{prep:starting-pairs} 中的球冠准备结论，
+令损失为 $R^\sigma$。由此得到 $\mathcal G_N\subset\Gamma_N$，使得
+\[
+ (\mu_1\otimes\mu_2)(\Gamma_N\setminus\mathcal G_N)
+       \lesssim R^{-c_*}
+ \quad\hbox{对某个 }c_*>0\hbox{ 成立}.
+\]
+对于 $\mu_1$-几乎每个第一端点 $x$，角向次概率测度
+\[
+ \xi_{N,x}=e(x,\cdot)_*
+             \bigl(\one_{\mathcal G_N}(x,\cdot)\mu_2\bigr)
+\]
+具有所需的 $S$ 阶球冠估计，损失为 $R^\sigma$，一直到尺度
+$R^{-1}$ 为止。从 $\pi_x(y)$ 改为 $e(x,y)=-\pi_x(y)$ 保持
+球冠估计，因为对径映射将球冠映为球冠。交换
+端点后，对 $\mu_2$-几乎每个第二端点有类似
+断言。
+这些估计针对的是另一侧原始概率测度的限制。
+
+固定 $C_1,C_2$ 以及第一端点处使用的一个描述符 $\mathfrak t$。
+对于 $\mu_1$-几乎每个 $x\in C_1$，由
+$\mathfrak t$ 和 $x$ 确定的锚单元被占用，且 $\xi_{N,x}$ 具有上述球冠估计。令
+$F_{C_1,C_2,\mathfrak t,x}$ 表示未通过该零层级检验的方向所成的集合。
+对于这样的 $x$，引理~\ref{test:exceptional-directions} 可直接应用于
+$\xi_{N,x}$，给出
+\begin{equation}
+ \label{asm:original-fiber-estimate}
+ \mu_2\{y\in C_2:(x,y)\in\mathcal G_N,
+       \ e(x,y)\in F_{C_1,C_2,\mathfrak t,x}\}\le R^{-\sigma}.
+\end{equation}
+将 $y$ 所在的集合限制到 $C_2$ 上只会使左端减小，这里
+没有用 $\mu_2(C_2)$ 作归一化。对 $x$ 在 $C_1$ 上
+积分，代价至多为 $a_{1,C_1}R^{-\sigma}$。先对 $C_1$ 求和，这些类
+的原始质量之和至多为一，再对 $C_2$ 和
+描述符求和。后两项的个数均为 $R^{o(1)}$，这是由
+引理~\ref{reg:regularization} 及
+引理~\ref{test:descriptor-properties} 得到的。因此，在第一端点处
+未通过检验的质量为 $R^{-\sigma+o(1)}$。交换两端的角色再作同样的论证，
+就得到第二端点处未通过检验的质量也有这个界。这里
+无须对锚单元求和，因为一个点和一个描述符就已指定了一个锚单元。
+
+若所有零层级检验都成立，则式~\eqref{asm:endpoint-mask} 中的乘积等于一。
+因此在保留的类对上，$1-\Theta_N$ 以
+未通过各检验的集合之并的示性函数为界。将
+保留的类对之外的原始质量以及
+$\Gamma_N\setminus\mathcal G_N$ 上的质量计入，就得到
+\[
+ \int_{\Gamma_N}(1-\Theta_N)\,d(\mu_1\otimes\mu_2)
+ \lesssim R^{-c_*}+R^{-\sigma+o(1)}.
+\]
+利用权重 $W$ 有界，便证得式~\eqref{asm:tv-approximation}，
+例如，可取任意固定的
+$0<\eta<\min(c_*,\sigma)/2$ 及充分大的 $N$。
+集合 $\mathcal G_N$ 只用于这个估计，它并不是
+式~\eqref{asm:measures} 中的乘子。
+
+筛选集 $\Gamma_N$ 递减，且其极限具有正的乘积
+质量。由有限测度对递减集列的连续性即证得
+式~\eqref{asm:limit-measure} 及 $\alpha_N$ 的单调性。
+由 $W$ 的正下界可知
+$\alpha_\infty(\R)>0$。最后，两个原始支集均为
+$E$ 的紧子集，且 $D$ 连续。因此上述每个推前测度都
+集中在这两个支集在距离映射下的紧像上，该像包含在
+$\Delta(E)$ 中。
+\end{proof}
+
+\subsection{壳层估计}
+
+\begin{proposition}[逼近距离测度的衰减]
+\label{asm:shell-decay}
+可以依次选取固定参数
+$\beta,\kappa,\sigma,\omega$，使得存在 $\gamma>0$ 满足
+\begin{equation}
+ \label{asm:shell-bound}
+ \int_{2^{N-1}\le |r|\le2^{N+1}}
+                   |\widehat{\tau_N}(r)|^2\,dr
+       \lesssim2^{-\gamma N}
+\end{equation}
+对所有充分大的 $N$ 都成立。
+\end{proposition}
+
+\begin{proof}
+暂时固定一对归一化的类，并固定一个乘积集
+$X_\ell\times Y_\ell$，它来自 $\Gamma_N$ 的空间分划。
+相应的分量测度 $\nu$ 是下述测度的推前
+\[
+ W(x,y)\one_{X_\ell}(x)\one_{Y_\ell}(y)
+ b_{1;C_1,C_2}(x,e(x,y))b_{2;C_1,C_2}(y,e(x,y))
+             \,d\rho_{1,C_1}(x)\,d\rho_{2,C_2}(y).
+\]
+乘积中的示性函数是振荡估计中容许的有界可测空间
+乘子。在深度零处取
+$X=Y=Q_0$，各自带有其归一化类分布。它们是被占用的
+根单元，且 $M_1(0)=M_2(0)=1$。支撑在其上的分布集中于
+固定的分离集 $E_1,E_2$，故可采用
+第~\ref{osc:section} 节的外层支集几何构型。
+式~\eqref{osc:separation} 中的单元中心分离性是对内部单元的约定，
+外层根节点使用的是支撑在各单元上的分布的分离性。特别地，
+图论证中所有根单元的空间直径都是 $O_d(1)$，而
+两支集间的实际距离有固定的正下界。
+由
+引理~\ref{test:descriptor-properties}，端点描述符的最大标称长度
+满足以下上界
+\[
+ L\le\max\bigl(c,(N-c)/2\bigr)\le N/2.
+\]
+故适用根节点壳层转换，即命题~\ref{osc:shell-conversion}，
+其中取 $a=0$、$v=N$。其权重恰为 $W$，在这个根节点处
+不对距离权重作内部归一化。对于任意
+指定的固定数 $T>0$，它给出的正频率壳层上的 Fourier 范数
+平方的上界为 $R^{o(1)}\sup\mathsf H_F(0,N)+O(R^{-T})$。取上确界时保留
+根单元、类归一化、列表和光滑化指标零。
+其中容许的符号具有固定的导数预算和共同的
+角向数值界，它们由该命题针对 $T$ 给出。
+
+应用推论~\ref{graph:separated-form}，取 $p=c$，对这个
+上确界中的每个能量作估计。所需的平行
+描述符是每侧额外加入的 $[0,c]$，此时 $g=0$。所有尺度
+条件都成立，即 $c>0$ 对充分大的 $N$ 成立，$c<N/4$，
+$L\le N/2<N-c$ 且 $N-c\ge10\sigma N$。由于 $A_{j,0}=0$，
+图估计中的因子为
+\begin{equation}
+ \label{asm:graph-factor}
+ R^{-A_{1,c}-A_{2,c}+\min_j k_j(0,c)+O_d(\sigma)+o(1)}.
+\end{equation}
+图估计给出一个一般的双剖面能量
+$\mathsf H(c,N)$，对应于一对被占用的深度为 $c$ 的单元，且仍带有
+相同的端点符号。
+
+在这些单元上，额外的 $[0,c]$ 因子在各个端点单元的
+内部就空间变量而言是常数。它以及壳层转换所产生的它的任意归一化
+导数，都可以按有界代价从
+正的独立角向能量中移除。所得的
+描述符列表恰为以 $[c,N]$ 为基区间并略去已到达的
+锚点的列表。这一移除操作是在一般的正能量
+$\mathsf H$ 中进行的，其中两个角向因子均非负。
+
+为分开这两个剖面，将它们的非负角向
+能量记为 $E_1(r),E_2(r)$，并使用共同的测度
+$d\lambda_N(r)=\Psi(r/2^N)\,dr/2^N$。由 Cauchy--Schwarz 不等式得到具有精确
+归一化的估计
+\begin{equation}
+ \label{asm:two-profile-cs}
+ \begin{split}
+ 2^{d(N-c)}\int E_1(r)E_2(r)\,d\lambda_N(r)
+ &\le
+ \left(2^{d(N-c)}\int E_1(r)^2\,d\lambda_N(r)\right)^{1/2}\\
+ &\quad\cdot
+ \left(2^{d(N-c)}\int E_2(r)^2\,d\lambda_N(r)\right)^{1/2}.
+ \end{split}
+\end{equation}
+每对括号内都是将一个端点分布、单元和符号
+各复制一份所构成的独立角向能量。带上尚未到达的
+描述符（取自 $\mathcal M_j(c,N)$）后，它就是单剖面递归
+状态 $\mathsf H_0^{[c,N]}(c,N)$，对应于剖面 $j$。记此值为
+$\mathsf H_j(c,N)$。其符号具有壳层转换所给出的固定导数预算及
+共同角向数值界，
+限制到深度为 $c$ 的单元以及复制的操作都保持这些界。
+这些状态不施加分离条件，故
+定理~\ref{ledger:bound} 对每个状态都适用，包括两个
+单元相同的情形。它给出
+\[
+ \mathsf H_j(c,N)
+ \le R^{2A_{j,c}-\mathcal V_j([c,N])
+                         +O_d(\kappa+\sigma/\kappa)+o(1)}.
+\]
+将式~\eqref{asm:graph-factor} 中的剖面项与
+这些界的几何平均结合，得到
+\begin{equation}
+ \label{asm:entry-cancellation}
+ \begin{split}
+ &-A_{1,c}-A_{2,c}+\min_j k_j(0,c)
+       +\frac12\sum_{j=1}^2
+                    \bigl(2A_{j,c}-\mathcal V_j([c,N])\bigr)\\
+ &\hspace{20mm}
+ =\min_j k_j(0,c)-\frac12
+                     \bigl(\mathcal V_1([c,N])+\mathcal V_2([c,N])\bigr)
+ \le-\beta+C_d\sigma+2d/N,
+ \end{split}
+\end{equation}
+其中最后一个不等式使用了
+引理~\ref{asm:entry} 中的代价界与势函数界。计入所述各项损失即证得，
+对每一个分量均一致地有
+\begin{equation}
+ \label{asm:component-shell}
+ \int_{2^{N-1}\le r\le2^{N+1}}|\widehat\nu(r)|^2\,dr
+ \lesssim
+ R^{-\beta+C_d(\kappa+\sigma/\kappa)+o(1)}+R^{-T}.
+\end{equation}
+这里通过选取展开和分部积分的阶数，可让 $T$ 为任意固定的
+充分大的数。项 $O_d(\sigma)$
+已计入 $O_d(\sigma/\kappa)$ 中，这里 $\kappa<1$。
+
+我们明确给出参数及误差的选法。先选取
+$\beta$，如引理~\ref{asm:entry} 所述。再取 $\kappa$ 充分小，
+使进入区间未终止，且
+$C_d\kappa<\beta/16$。然后取 $\sigma$ 充分小，使得关于
+剖面与转移的所有假设都成立，且
+$C_d\sigma/\kappa<\beta/16$。最后取 $\omega>0$ 充分小，
+使得
+\begin{equation}
+ \label{asm:omega-choice}
+ 4d\omega<\beta/8.
+\end{equation}
+准备 $\Gamma_N$ 时使用这个固定的 $\omega$ 以及
+球冠损失 $R^\sigma$。其删去指数 $c_*$ 可以依赖于这两个
+参数，只有 $c_*>0$ 这一点是
+引理~\ref{asm:retained-measures} 中所需的。
+
+为求完整，指出误差精度是在这些参数选定之后、
+$N$ 趋于无穷之前固定的。由定理~\ref{ledger:bound}，一条分支上的
+步骤数以一个常数为界，该常数依赖于
+$\kappa,\sigma$。选取一个固定的局部负幂次精度，使之充分高，
+足以控制这样一条分支上的所有祖先因子及所有
+误差，从而在根节点处留下余项 $R^{-T}$，
+见式~\eqref{asm:component-shell}，其中例如可取 $T>10+4d\omega$。
+然后固定逆向展开的阶数，由此确定一个有限的
+符号导数预算。再根据该预算及精度
+选取正向展开阶数和分部积分阶数，
+如定理~\ref{ledger:bound} 所述。图归约步骤和
+式~\eqref{asm:two-profile-cs} 都不引入需要持续保留的新
+导数阶数，而各空间示性函数的角向导数均为
+零。这些选择会影响常数和下述变量的阈值，
+即 $N$ 的阈值，但不改变上面指数
+损失中仅依赖于维数的系数。现在取 $N$ 充分大，以适用于所有这些固定的
+选择及一致的 $o(1)$ 损失。
+
+至多有 $L_N\lesssim R^{2d\omega}$ 个空间乘积集出现在
+$\Gamma_N$ 中。以 $\nu_{C_1,C_2,\ell}$ 表示上述分量。
+精确的重新组合公式为
+\[
+ \tau_N=\sum_{C_1,C_2}a_{1,C_1}a_{2,C_2}
+                    \sum_{\ell=1}^{L_N}\nu_{C_1,C_2,\ell}.
+\]
+在 Fourier $L^2$ 范数中使用三角不等式不会引入与类数有关的
+因子，因为
+\[
+ \sum_{C_1,C_2}a_{1,C_1}a_{2,C_2}
+ =\left(\sum_{C_1}a_{1,C_1}\right)
+  \left(\sum_{C_2}a_{2,C_2}\right)\le1.
+\]
+对空间乘积集，它所引入的因子至多为 $L_N$。平方后的代价因此
+为 $R^{4d\omega}$，得到
+\begin{equation}
+ \label{asm:assembled-shell}
+ \int_{2^{N-1}\le r\le2^{N+1}}
+                  |\widehat{\tau_N}(r)|^2\,dr
+ \lesssim R^{-\beta+C_d(\kappa+\sigma/\kappa)+4d\omega+o(1)}
+                       +R^{-T+4d\omega}.
+\end{equation}
+上述逐次选取保证最后的指数严格为负。
+例如，必要时增大起始的 $N$，则右端为
+$O(R^{-\beta/2})$。每个 $\tau_N$ 都是实的正测度，故
+$\widehat{\tau_N}(-r)=\overline{\widehat{\tau_N}(r)}$。相同的
+估计在负频率壳层上也成立，于是证得
+式~\eqref{asm:shell-bound} 对某个 $\gamma>0$ 成立。
+\end{proof}
+
+\subsection{单调壳层重构引理}
+
+以下标量结论单独给出最后的极限论证。其
+假设不要求递减测度以任何指定的速度趋于
+极限。证明将一个光滑的二进 Fourier 分解
+与一个递减有限测度族的可求和正增量
+结合起来。我们明确给出这一重构过程。
+
+\begin{lemma}[单调测度的壳层判据]\label{asm:monotone-shell}
+设 $(\alpha_N)_{N\ge K}$ 为定义在 $\R$ 上的有限正 Borel 测度，
+满足 $\alpha_{N+1}\le\alpha_N$，并令
+$\alpha_\infty=\lim_N\alpha_N$。设 $\tau_N$ 为有限复
+Borel 测度，满足
+\begin{equation}
+ \label{asm:criterion-hypotheses}
+ \sum_{N\ge K}\|\alpha_N-\tau_N\|_{\TV}<\infty,
+ \qquad
+ \sum_{N\ge K}
+ \left(\int_{2^{N-1}\le |r|\le2^{N+1}}
+                   |\widehat{\tau_N}(r)|^2\,dr\right)^{1/2}<\infty.
+\end{equation}
+则 $\alpha_\infty$ 关于
+Lebesgue 测度绝对连续。特别地，若这两个和的
+求和项分别为
+$O(2^{-\eta N})$ 和 $O(2^{-\gamma N/2})$，则结论成立，这里可任取
+$\eta,\gamma>0$。
+\end{lemma}
+
+\begin{proof}
+选取 $\vartheta\in C_c^\infty(\R)$，使它在 $[-1,1]$ 上等于一，
+且支集包含在 $[-2,2]$ 中。令 $Q_N$ 为卷积算子，其核为
+$\vartheta(2^{-N}r)$ 的逆 Fourier 变换，并置
+$P_N=Q_N-Q_{N-1}$。$P_N$ 的乘子的支集包含在
+$\{2^{N-1}\le|r|\le2^{N+1}\}$ 中。通过伸缩固定的 Schwartz
+核，可得常数 $C_\vartheta$，使得对每个有限
+测度 $\nu$，
+\begin{equation}
+ \label{asm:low-cutoff-bound}
+ \|Q_N\nu\|_{L^1}\le C_\vartheta\|\nu\|_{\TV},\qquad
+ \left\|\sum_{N=a}^bP_N\nu\right\|_{L^1}
+ \le2C_\vartheta\|\nu\|_{\TV}\quad(a\le b).
+\end{equation}
+第二个界是通过逐项相消得到 $Q_b-Q_{a-1}$ 而得的，
+特别地，其中的常数与频带的个数无关。
+
+采用约定 $\widehat\nu(r)=\int e^{-irt}\,d\nu(t)$，
+由 Plancherel 定理~\cite[式~(12.4)]{Mattila1995} 及一致
+有界的频带乘子得到
+\[
+ \|P_N\tau_N\|_{L^2}
+ \lesssim
+ \left(\int_{2^{N-1}\le |r|\le2^{N+1}}
+                   |\widehat{\tau_N}(r)|^2\,dr\right)^{1/2}.
+\]
+因此
+\begin{equation}
+ \label{asm:two-convergent-series}
+ G:=\sum_{N\ge K}P_N\tau_N\quad\hbox{在 }L^2\hbox{ 中收敛},
+ \qquad
+ H:=\sum_{N\ge K}P_N(\alpha_N-\tau_N)
+                         \quad\hbox{在 }L^1\hbox{ 中收敛}.
+\end{equation}
+两个级数都在所示的 Banach 空间中绝对收敛。
+
+还需处理 $\alpha_N$ 的变化。置
+$\zeta_n=\alpha_n-\alpha_{n+1}\ge0$。由单调性及有限性
+得到
+\begin{equation}
+ \label{asm:measure-telescoping}
+ \sum_{n\ge K}\|\zeta_n\|_{\TV}
+       =\alpha_K(\R)-\alpha_\infty(\R)<\infty,
+ \qquad
+ \alpha_N-\alpha_\infty=\sum_{n\ge N}\zeta_n
+                         \quad\hbox{按全变差收敛}.
+\end{equation}
+对于有限的 $M\ge K$，定义
+$Z_M=\sum_{N=K}^MP_N(\alpha_N-\alpha_\infty)$。将
+式~\eqref{asm:measure-telescoping} 代入此有限和，
+并利用从测度到 $L^1$ 的算子有界，得到精确的
+恒等式
+\begin{equation}
+ \label{asm:finite-band-identity}
+ Z_M=\sum_{n\ge K}
+             (Q_{\min(n,M)}-Q_{K-1})\zeta_n.
+\end{equation}
+对每个固定的 $M$，右端级数在 $L^1$ 中收敛。
+此外，式~\eqref{asm:low-cutoff-bound} 表明
+\[
+ Z:=\sum_{n\ge K}(Q_n-Q_{K-1})\zeta_n
+\]
+在 $L^1$ 中绝对收敛。两个级数相减时，
+所有 $n\le M$ 的项相消，得到
+\begin{equation}
+ \label{asm:variation-tail}
+ \begin{split}
+ \|Z_M-Z\|_{L^1}
+ &\le2C_\vartheta\sum_{n>M}\|\zeta_n\|_{\TV}\\
+ &=2C_\vartheta
+             \|\alpha_{M+1}-\alpha_\infty\|_{\TV}
+ \longrightarrow0.
+ \end{split}
+\end{equation}
+这正是用到单调性的地方。我们没有在缺乏收敛性依据的情况下
+对原来的二重级数作重排。
+
+最后，有限项逐项相消得到
+\begin{equation}
+ \label{asm:reconstruction}
+ Q_M\alpha_\infty
+ =Q_{K-1}\alpha_\infty
+  +\sum_{N=K}^MP_N\tau_N
+  +\sum_{N=K}^MP_N(\alpha_N-\tau_N)-Z_M.
+\end{equation}
+固定的低频项 $Q_{K-1}\alpha_\infty$ 是与 Schwartz 核卷积所得的光滑
+$L^1$ 函数。由
+式~\eqref{asm:two-convergent-series} 和
+\eqref{asm:variation-tail}，右端在
+$L^1+L^2$ 中收敛，从而也在分布意义下收敛于
+\[
+ f=Q_{K-1}\alpha_\infty+G+H-Z\in L^1_{\mathrm{loc}}(\R).
+\]
+定义 $Q_M$ 的核构成一个逼近恒等族，故
+式~\eqref{asm:reconstruction} 的左端在
+分布意义下收敛于 $\alpha_\infty$。因此
+$\alpha_\infty=f\,\cL^1$。由于 $\alpha_\infty$ 是一个有限
+正测度，这个局部可积密度几乎
+处处非负且属于 $L^1(\R)$。这就证明了绝对
+连续性。
+\end{proof}
+
+\subsection{证明的完成}
+
+\begin{proposition}\label{asm:completion}
+对于命题~\ref{prep:starting-pairs} 中的初始测度对，存在
+一个非零有限正测度，它绝对连续于
+$\cL^1$，并且集中在原距离集 $\Delta(E)$ 上。
+因而 $\cL^1(\Delta(E))>0$。
+\end{proposition}
+
+\begin{proof}
+按照命题~\ref{asm:shell-decay} 选取参数。
+引理~\ref{asm:retained-measures} 给出递减的 $\alpha_N$，
+具有非零极限 $\alpha_\infty$，以及逼近测度 $\tau_N$，
+其全变差误差可求和。命题~\ref{asm:shell-decay}
+给出第二个可求和性假设，即
+引理~\ref{asm:monotone-shell} 中的相应假设。由该引理，$\alpha_\infty$
+绝对连续。由引理~\ref{asm:retained-measures}，它
+集中在 $\Delta(E)$ 上且具有正质量，故 $\Delta(E)$ 不可能
+是 Lebesgue 零测集。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:main} 的证明]
+从所给紧集上的一个 Frostman 概率测度出发，
+其中所给紧集为 $E\subset\R^d$、$d\ge2$，且测度的指数严格大于 $d/2$。
+在奇数维的例外仿射平面情形，
+引理~\ref{prep:classical-plane} 已利用该平面内
+的原距离证明了结论。在其余所有情形，
+命题~\ref{prep:starting-pairs} 给出上文使用的相互分离的原始
+概率测度及筛选集，而
+命题~\ref{asm:completion} 证明了结论。这包括
+$d=2$ 的情形，其球冠准备就是
+引理~\ref{prep:integer-caps} 的整数情形。准备工作中使用的
+辅助投影仅用来控制方向，
+式~\eqref{asm:measures} 中的测度及其非零极限均由
+距离 $|x-y|$ 在 $\R^d$ 中推前得到。因而上述论证证明了
+原距离集具有正测度，这个结论对所有维数
+$d\ge2$ 均成立。
+\end{proof}

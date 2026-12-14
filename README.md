@@ -4,9 +4,9 @@ OpenAI math 中文全译工程与 Dot 对话全部续作工程文件，含原稿
 
 ## 论文全译进度
 
-[第 113–148 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [748 篇逐篇状态及单列旧稿](paper_updates/catalogue-748.csv) · [最新接续位置](paper_updates/progress.json)
+[第 113–149 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [748 篇逐篇状态及单列旧稿](paper_updates/catalogue-748.csv) · [最新接续位置](paper_updates/progress.json)
 
-第 001–148 篇已译完，合订本共 6,995 页。最新单行本为[第 148 篇《单叶函数的严格负一次幂界》](paper_updates/output/148_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 600 篇，另列旧稿《VP 与 VNP 不同》。下一篇为[第 149 篇《所有维数下的 Falconer 距离猜想》](paper_updates/next-149.json)。
+第 001–149 篇已译完，合订本共 7,059 页。最新单行本为[第 149 篇《所有维数下的 Falconer 距离猜想》](paper_updates/output/149_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 599 篇，另列旧稿《VP 与 VNP 不同》。下一篇为[第 150 篇《三维挂谷极大函数猜想》](paper_updates/next-150.json)。
 
 [统一术语表](paper_updates/glossary.tsv) · [检查和恢复](MAINTENANCE.md) · [已发布的版本](https://github.com/liyiliuxingyu/openai-math-chinese-translation/releases)
 

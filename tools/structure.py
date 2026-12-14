@@ -143,6 +143,8 @@ def features(s):
     s = s.replace(r"\text{一个光滑函数}", r"\text{a smooth function}")
     s = s.replace(r"\text{ 是有限极大点}", r"\text{ is a finite maximum}")
     s = s.replace(r"\text{ 是鞍点}", r"\text{ is a saddle}")
+    s = s.replace(r"\text{ 为被占用的深度 }p\text{ 单元}", r"\text{ occupied depth-}p\text{ cells}")
+    s = s.replace("node[right] {深度$/b$};", "node[right] {depth$/b$};")
     maths = [m.group() for m in MATH.finditer(s)]
     if re.search(r"(?<!\\)\$|\\[\[\]()]", MATH.sub("", s)):
         raise ValueError("unpaired math delimiters")
@@ -222,6 +224,27 @@ def compare(original, translated, *, pending=()):
     for name, target in sorted(targets.items()):
         a, ah = read(original / name)
         b, bh = read(translated / target)
+        if name in ("sections/00_introduction.tex", "sections/09_ledger.tex"):
+            # The two originals are vector PDFs with no editable figure source.
+            for fig in ("proof-map", "potential-replacement"):
+                old = r"\includegraphics[width=\textwidth]{figures/" + fig + ".pdf}"
+                if old not in a:
+                    continue
+                new = r"\resizebox{\textwidth}{!}{\input{figures/" + fig + ".tikz}}"
+                if a.count(old) != 1 or b.count(new) != 1:
+                    errors.append([name, "vector figure reference", fig])
+                    continue
+                key = "figures/" + fig
+                diagram, digest = read(translated / (key + ".tikz"))
+                if not HAN.search(diagram) or len(TIKZ.findall(diagram)) != 1:
+                    errors.append([name, "missing translated TikZ figure", fig])
+                files[key + ".pdf"] = dict(target=key + ".tikz",
+                    source_sha256=hashlib.sha256((original / (key + ".pdf")).read_bytes()).hexdigest(),
+                    translation_sha256=digest, counts=dict(redrawn_figures=1))
+                totals["redrawn_figures"] += 1
+                b = b.replace(new, old)
+        if name == "glyphtounicode.tex" and ah != bh:
+            errors.append([name, "pdfTeX glyph definitions changed"])
         if name == "companion-references.tex":
             # The companion file maps labels to numbers and theorem kinds.
             # Only the displayed kind and two diagnostics may be translated.
@@ -366,6 +389,10 @@ def compare(original, translated, *, pending=()):
             # The distribution provides this table. Its local wrapper
             # is byte-identical and only runs with pdfTeX.
             included.discard("glyphtounicode.tex")
+        if name == "preamble.tex" and "glyphtounicode.tex" in en:
+            # This other mapping is a TeX Live input, not a manuscript file.
+            if "glyphtounicode-cmex.tex" not in en:
+                included.discard("glyphtounicode-cmex.tex")
         totals.update(counts)
         files[name] = dict(target=target, source_sha256=ah, translation_sha256=bh, counts=counts)
     for what, defined, used in (("labels", labels, refs), ("bibliography", keys, cited)):

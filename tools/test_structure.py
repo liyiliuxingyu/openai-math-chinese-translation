@@ -26,6 +26,21 @@ class TableChecks(unittest.TestCase):
         self.assertNotEqual(features(a), features(b.replace("-w", "w")))
 
 
+class DepthChecks(unittest.TestCase):
+    def test_occupied_depth_variable(self):
+        a = r"\[ \#\{Q\text{ occupied depth-}p\text{ cells}\} \]"
+        b = r"\[ \#\{Q\text{ 为被占用的深度 }p\text{ 单元}\} \]"
+        self.assertEqual(features(a), features(b))
+        self.assertNotEqual(features(a), features(b.replace("}p", "}q")))
+
+    def test_tikz_axis(self):
+        a = r"\begin{tikzpicture}\draw (0,0)--(1,0) node[right] {depth$/b$};\end{tikzpicture}"
+        b = a.replace("depth", "深度")
+        self.assertEqual(features(a), features(b))
+        self.assertNotEqual(features(a), features(b.replace("/b", "/c")))
+        self.assertNotEqual(features(a), features(b.replace("1,0", "2,0")))
+
+
 class CompanionChecks(unittest.TestCase):
     def test_companion_label(self):
         a = r"\CompanionRef{uniformization}{thm:retained-tests}"
