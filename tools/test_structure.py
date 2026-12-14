@@ -93,6 +93,16 @@ class CompanionChecks(unittest.TestCase):
         self.assertEqual(features(a), features(b))
         self.assertNotEqual(features(a), features(b.replace("D_0", "D_1")))
 
+    def test_prose_inside_wave_estimates(self):
+        for en, zh in [
+            (r"\[u\text{ belongs to its label's list}\]", r"\[u\text{ 属于其标签的列表}\]"),
+            (r"\[\sum_{Q\text{ a }K^2\text{-cube}}u\]", r"\[\sum_{Q\text{ 为 }K^2\text{-立方体}}u\]"),
+            (r"\[u\text{ good off-wall in the same cell}\]", r"\[u\text{ 为同一单元内的良好墙外端点}\]"),
+        ]:
+            self.assertEqual(features(en), features(zh))
+            self.assertNotEqual(features(en), features(zh.replace("u", "v")))
+        self.assertNotEqual(features(r"$a+b$"), features(r"$b$"))
+
     def test_ae_is_required(self):
         a = r"\[f=0\text{a.e. on }G\]"
         b = r"\[f=0\text{几乎处处成立于 }G\]"
