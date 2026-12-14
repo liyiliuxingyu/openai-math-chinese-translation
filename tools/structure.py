@@ -160,7 +160,7 @@ def compare(original, translated, *, pending=()):
         bibfile = bib[1] + ".bib"
         styles = re.findall(r"\\bibliographystyle\{([^}]+)\}", main_source)
         if len(styles) != 1 or (styles[0],bib[1]) not in {
-            ("amsplain","references/references"), ("plain","references"), ("plainnat","references")
+            ("amsplain","references/references"), ("amsplain","references"), ("plain","references"), ("plainnat","references")
         }:
             raise ValueError("Unexpected BibTeX style or bibliography path")
         style = styles[0]
@@ -224,6 +224,8 @@ def compare(original, translated, *, pending=()):
                     a = a.replace(r"\bibliographystyle{plainnat}", r"\bibliographystyle{plain}")
                     if re.findall(r"\\usepackage\[[^]]*\]\{natbib\}",pa) != re.findall(r"\\usepackage\[[^]]*\]\{natbib\}",pb):
                         errors.append([name,"natbib options changed"])
+                if style == "amsplain" and bib[1] == "references":
+                    a = a.replace(r"\bibliographystyle{amsplain}",r"\bibliographystyle{plain}")
                 if style == "amsplain":
                     a = a.replace("\\bibliographystyle{amsplain}\n\\bibliography{references/references}",
                                   "\\bibliographystyle{plain}\n\\bibliography{references}")
