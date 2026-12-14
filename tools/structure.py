@@ -33,7 +33,7 @@ NOTE = re.compile(r"\\(?:text|hbox)\s*\{")
 TIKZ = re.compile(r"\\begin\{tikzpicture\}.*?\\end\{tikzpicture\}", re.S)
 PICTURE = re.compile(
     r"(?:\\setlength\{\\unitlength\}\{[^}]+\}\s*)?\\begin\{picture\}.*?\\end\{picture\}", re.S)
-NODE = re.compile(r"(\\node(?:\[[^\]]*\])?\s*at\s*\([^)]*\)\s*)\{(.*?)\};", re.S)
+NODE = re.compile(r"(\\node(?:\[[^\]]*\])?\s*(?:at\s*)?\([^)]*\)\s*)\{(.*?)\};", re.S)
 MARKER = r"\begin{document}"
 
 
@@ -102,6 +102,13 @@ def table_signature(body):
     return tuple(rows)
 
 
+def doubled_comparison(s):
+    # A comparison word followed by a leading inequality can signal that two
+    # bounds were transposed even if the list of math tokens did not change.
+    return bool(re.search(r"(?:超过|最多|小于|大于|至少|至多|低于|高于)\s*"
+                          r"(?:\\\(|\$)\s*(?:[<>]|\\(?:leq?|geq?|lt|gt)\b)", s))
+
+
 def features(s):
     # The effective-class restriction is a mathematical condition. Use
     # the same token for its two renderings, never drop this annotation.
@@ -146,6 +153,21 @@ def features(s):
     s = s.replace(r"\text{ 为被占用的深度 }p\text{ 单元}", r"\text{ occupied depth-}p\text{ cells}")
     s = s.replace("node[right] {深度$/b$};", "node[right] {depth$/b$};")
     s = s.replace(r"\gamma\text{ 为单位线段}", r"\gamma\text{ a unit line segment}")
+    s = s.replace(r"\text{存在单位测地线段 \(\gamma_x\) 经过 \(x\)}",
+                  r"\text{there is a unit geodesic segment \(\gamma_x\) through \(x\)}")
+    s = s.replace(r"p\text{ 分格中}",r"p\text{-bins}")
+    s = s.replace(r"W_p\text{ 的底单元固定为 }z_p",r"W_p\text{ over a fixed }z_p")
+    s = s.replace(r"p\text{ 条带，与给定的法向 }r",r"p\text{-strips meeting a normal }r")
+    s = s.replace(r"\text{ 区间相交}",r"\text{-interval}")
+    s = s.replace(r"s'\text{ 单元}",r"s'\text{-cell}")
+    s = s.replace(r"Q\text{ 块}",r"Q\text{-block}")
+    s = s.replace(r"\text{ 分格，坐标为 }",r"\text{-bin of }")
+    s = s.replace(r"node[above] {\(X/h\) 的累积值};",r"node[above] {accumulated \(X/h\)};")
+    s = s.replace(r"node[midway,right] {差值检测 \(\operatorname{skew}DT\)};",
+                  r"node[midway,right] {difference detects \(\operatorname{skew}DT\)};")
+    s = s.replace(r"\text{正则端点落在指定的底空间单元内}",
+                  r"\text{regular endpoint in a specified base cell}")
+    s = s.replace(r"\text{ 位于一个 }q\text{ 立方体内}",r"\text{ in a }q\text{-cube}")
     maths = [m.group() for m in MATH.finditer(s)]
     if re.search(r"(?<!\\)\$|\\[\[\]()]", MATH.sub("", s)):
         raise ValueError("unpaired math delimiters")
@@ -371,6 +393,8 @@ def compare(original, translated, *, pending=()):
                     return re.findall(r"\\(?:fbox|centering|parbox\{[^}]+\}|smallskip|par\b|textbf|quad)|\\\\(?:\[\d+pt\])?", t)
                 if geometry(x) != geometry(y):
                     errors.append([name, idx, "diagram layout"])
+            if doubled_comparison(y):
+                errors.append([name, idx, "check repeated comparison and bound placement"])
             u, v = features(x), features(y)
             for field, items in u.items():
                 counts[field] += len(items)

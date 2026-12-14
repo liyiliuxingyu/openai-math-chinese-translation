@@ -15,6 +15,15 @@ def indexes(path):
             dict(re.findall(r'\\bibcite\{([^}]+)\}\{(.+)\}', data)))
 def build(source, engine, entry, target):
     shutil.copytree(source, target)
+    # In 0151 the published PDF reads "Assumption 7.2" on page 115.
+    # Some cleveref installations lack the name. Work only on the temporary copy.
+    tex = target / (entry + ".tex")
+    if engine == "pdflatex" and hashlib.sha256(tex.read_bytes()).hexdigest() == (
+        "46d26e3b757e77d451498ceeaaf73de14b5053acc4e66e6570f852be3d4f45fd"
+    ):
+        text = read(tex).replace(r"\begin{document}",
+                                 r"\Crefname{assumption}{Assumption}{Assumptions}" + "\n" + r"\begin{document}")
+        tex.write_bytes(text.encode("utf8"))
     # A full plainnat citation list may shift the table of contents on the third pass.
     passes = 4 if r'\bibliographystyle{plainnat}' in read(source/(entry+'.tex')) else 3
     for i in range(passes):
@@ -63,7 +72,7 @@ def check_draft(plan):
         for file in spec["pending"]:
             (mixed/file).parent.mkdir(parents=True,exist_ok=True)
             shutil.copyfile(en/file,mixed/file)
-        a = build(en, "pdflatex", "main", tmp/"en")
+        a = build(en, "pdflatex", "paper" if (en/"paper.tex").is_file() else "main", tmp/"en")
         b = build(mixed, "xelatex", "main", tmp/"test")
         if n >= 135:
             from cmex import repair

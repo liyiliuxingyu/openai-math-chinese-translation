@@ -94,7 +94,7 @@ jobs:
           ref: d13f23b723b8a846827a245b89c10fc7d3f11612
           path: mathlib
           persist-credentials: false
-      - name: Compile fourteen targets in dependency order with pinned Lean and mathlib
+      - name: Compile selected targets in dependency order with pinned Lean and mathlib
         working-directory: mathlib
         run: |
           sudo apt-get update -qq
@@ -139,7 +139,7 @@ jobs:
             lake env lean -DautoImplicit=false -R "$source_root" -o "$build_root/${file%.lean}.olean" "$source_root/$file"
             echo "已编译 $file" >> "$GITHUB_STEP_SUMMARY"
           done
-          echo "仅验证以上模块，不代表全库构建或独立数学验证。" >> "$GITHUB_STEP_SUMMARY"
+          echo "本次成功编译 ${#targets[@]} 个模块。其余模块及论文数学结论不在本项验证范围内。" >> "$GITHUB_STEP_SUMMARY"
   full-batch:
     if: (github.event_name == 'workflow_dispatch' && inputs.build_batch) || github.event.schedule == '10 20 * * 6'
     runs-on: ubuntu-latest
@@ -194,5 +194,5 @@ jobs:
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$tag" ./* --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$tag" ./* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "${book%.pdf}" --notes "含合订本、逐页核验记录、续作源文件和 SHA-256。Lean 常规编译覆盖十四个模块，具体路径见 Actions 作业摘要。未独立证明论文结论。"
+            gh release create "$tag" ./* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "${book%.pdf}" --notes "含合订本、逐页核验记录、续作源文件和 SHA-256。Lean 常规编译范围见本次 Actions 作业摘要，未覆盖全部副本。未独立证明论文结论。"
           fi
