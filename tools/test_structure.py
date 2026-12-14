@@ -1,6 +1,6 @@
 """Small regression cases for the parallel manuscript checker."""
 import unittest
-from structure import features
+from structure import features, doubled_comparison
 
 
 class TableChecks(unittest.TestCase):
@@ -24,6 +24,19 @@ class TableChecks(unittest.TestCase):
         b = r"\[ -w \text{对所有整单参数子群 }\lambda \]"
         self.assertEqual(features(a), features(b))
         self.assertNotEqual(features(a), features(b.replace("-w", "w")))
+
+
+class ReferenceAndBoundChecks(unittest.TestCase):
+    def test_bound_location(self):
+        self.assertTrue(doubled_comparison(r"超过 \(>4\zeta\)"))
+        self.assertFalse(doubled_comparison(r"超过 \(\ell+\zeta\)，增益下界 \(>4\zeta\)"))
+
+    def test_named_tikz_node(self):
+        a = r"\begin{tikzpicture}\node[box] (v) {rate \(k>0\)};\end{tikzpicture}"
+        b = a.replace("rate", "速率")
+        self.assertEqual(features(a), features(b))
+        self.assertNotEqual(features(a), features(b.replace("(v)", "(w)")))
+        self.assertNotEqual(features(a), features(b.replace(">", "<")))
 
 
 class DepthChecks(unittest.TestCase):
