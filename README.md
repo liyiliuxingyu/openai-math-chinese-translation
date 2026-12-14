@@ -6,7 +6,7 @@ OpenAI math 中文全译工程与 Dot 对话全部续作工程文件，含原稿
 
 [第 113–134 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [748 篇逐篇状态及单列旧稿](paper_updates/catalogue-748.csv) · [最新接续位置](paper_updates/progress.json)
 
-第 001–134 篇已译完，合订本共 6,422 页。新增[第 134 篇《Fano 收缩的有界 klt 补》](paper_updates/output/134_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 614 篇，另列旧稿《VP 与 VNP 不同》。[第 135 篇《Fano 型收缩的一致 Cartier 截面》](paper_updates/translated/0135/)在译，已校读引言与摘要，接续 A 节。
+第 001–134 篇已译完，合订本共 6,422 页。新增[第 134 篇《Fano 收缩的有界 klt 补》](paper_updates/output/134_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 614 篇，另列旧稿《VP 与 VNP 不同》。[第 135 篇《Fano 型收缩的一致 Cartier 截面》](paper_updates/translated/0135/)在译，已校读题名、摘要、引言、A 节与参考文献，接续 B 节。
 
 [统一术语表](paper_updates/glossary.tsv) · [检查和恢复](MAINTENANCE.md) · [已发布的版本](https://github.com/liyiliuxingyu/openai-math-chinese-translation/releases)
 
