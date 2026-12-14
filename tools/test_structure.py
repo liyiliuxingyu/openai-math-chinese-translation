@@ -60,6 +60,17 @@ class LineBreakChecks(unittest.TestCase):
         self.assertEqual(len(features(src)["inline"]), 2)
         self.assertNotEqual(features(src), features(src.replace("$m$", "$n$")))
 
+    def test_tikz_inline_math_after_break(self):
+        a = r"\begin{tikzpicture}\node (time) {\(s\)\\\(\gamma_\sigma<\gamma\)};\end{tikzpicture}"
+        self.assertEqual(len(features(a)["nodes"][0]), 2)
+        self.assertNotEqual(features(a), features(a.replace("<",">")))
+
+    def test_extremal_gap(self):
+        src = r"\[\text{a fixed improvement below the time exponent \(s\) at one transition}\]"
+        zh = r"\[\text{一次过渡中比时间指数 \(s\) 有固定改进}\]"
+        self.assertEqual(features(src), features(zh))
+        self.assertNotEqual(features(src), features(zh.replace("(s", "(t")))
+
     def test_vertical_spacing_is_not_display_math(self):
         self.assertEqual(len(features(r"abc\\[3pt]$x$")["inline"]), 1)
         with self.assertRaises(ValueError):
