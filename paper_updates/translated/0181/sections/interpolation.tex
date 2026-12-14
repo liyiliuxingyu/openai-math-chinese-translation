@@ -1,0 +1,401 @@
+\section{求解插值方程}\label{sec:interpolation}
+
+方程 \eqref{fourier:coefficient-equations} 通过构造中变换后的部分，将两个系数
+列耦合起来。我们在
+$\ell^1$ 上求解，借助 Fourier 核的严格阻尼来控制
+某个固定有限集之外的每一行。
+
+令
+\[
+ X=\ell^1(\mathcal N;\RR^2),\qquad
+ \norm{x}_1=\sum_{n\in\mathcal N}\bigl(\abs{c_n}+\abs{d_n}\bigr)
+ \quad\text{其中 }x=((c_n,d_n))_{n\in\mathcal N}.
+\]
+写矩阵时，我们先排全部 $c$ 坐标，再排全部 $d$
+坐标，每组内按节点递增排列。以下所有算子
+范数均取诱导的 $\ell^1$ 范数，对于有限矩阵，这等价于
+各列绝对值和的最大值。指定某个节点集的
+下标包括每个节点处的两个坐标，星号表示所有正
+节点。
+
+对 $x\in X$，令 $p_x$ 为 \eqref{fourier:cardinal} 中的函数，其中取这些
+正节点系数，并令 $C=c_0=d_0=0$。由下式定义实线性
+算子 $S$：
+\begin{equation}\label{interpolation:S}
+ (Sx)_{c,n}=-\frac{K_{p_x}(n)}{Q_n},\qquad
+ (Sx)_{d,n}=\frac{D_nK_{p_x}(n)-K_{p_x}'(n)}{Q_n}.
+\end{equation}
+特别地，下文证明的各项界表明 $S$ 是
+$X$ 上的有界算子。
+
+我们相继对这个算子作两次分解。置
+\begin{equation}\label{interpolation:node-blocks}
+ J=\{1,3,4\},\qquad E=\mathcal N\cap[7,100],\qquad
+ I_f=J\cup E=\mathcal N\cap[1,100],\qquad D=S_{J,J}.
+\end{equation}
+用有限矩阵的逆处理 $J$ 上的坐标。随后用第一个 Schur 补
+纳入 $E$，其中分别估计节点不超过 $16$ 的行
+及超过 $16$ 的行。第二个 Schur 补纳入 $100$ 之后的无穷尾部。
+尾部的界对所有输入列一致地适用于输出行。
+最前面几行的输出需要单独使用一个较大的界，即使对
+指标为很大节点的列也如此。
+
+\subsection{Fourier 项的一致包络}
+
+我们使用下列有理数上、下界。与整个
+构造中一样，每个有限小数均表示其精确的有理数值。
+\begin{table}[htbp]
+\centering
+\begin{tabular}{c|rrr|rr}
+$j$ & $b_j^*$ & $a_j^*$ & $g_j$ & $M_j$ & $\beta_j$\\ \hline
+0 & 2.887 & 2.934 & 2.933 & --- & ---\\
+1 & 2.665 & 2.713 & 2.440 & 56 & 0\\
+2 & 2.218 & 2.269 & 1.567 & 48 & 4.8\\
+3 & 1.804 & 1.859 & .900 & 35 & 3.17\\
+4 & 1.486 & 1.548 & .482 & 25 & 1.946\\
+5 & 1.250 & 1.320 & .224 & 19 & 1.217\\
+6 & 1.073 & 1.151 & .0597 & 6.284 & .792
+\end{tabular}
+\caption{折叠 Fourier 积分的包络。}
+\label{interpolation:envelopes}
+\end{table}
+
+在每个端点 $t_j=j/6$ 处，
+\[
+ \abs{\lambda(t_j)}\le b_j^*,\qquad
+ \abs{z(t_j)}\le a_j^*,\qquad
+ \operatorname{Im}z(t_j)\ge g_j.
+\]
+在区间 $t_{j-1}\le t\le t_j$ 上，相应的界为
+\begin{equation}\label{interpolation:piece-envelopes}
+ \abs{\lambda(t)}\le b_{j-1}^*,\quad
+ \abs{z(t)}\le a_{j-1}^*,\quad
+ \operatorname{Im}z(t)\ge g_j+\beta_j(t_j-t),\quad
+ \abs{u_n(t)},\abs{v_n(t)}\le M_j.
+\end{equation}
+密度界一致地适用于
+$n\in\{0\}\cup\mathcal N$。
+
+下面给出直接验证这些估计的方法。恒等式
+\[
+ \abs{\lambda(t)}=\frac{1}{b\sqrt{t^2+h^2}},\qquad
+ \abs{z(t)}^2=h^2+\frac{B^2-2Bh^2}{t^2+h^2},\qquad
+ \operatorname{Im}z(t)=h\left(\frac{B}{t^2+h^2}-1\right)
+\]
+表明前两个量在 $[0,1]$ 上递减。非负
+量 $2hBt/(t^2+h^2)^2$ 是
+$\operatorname{Im}z$ 的导数的相反数，在六个区间中的每一个上均在
+端点处取到最小值。它在正半轴上唯一的内部临界点是
+极大点。根据这些观察，代入端点即可得到
+\eqref{interpolation:piece-envelopes} 中的前三个界。
+对于密度，$e^{i\pi t_l n}$ 仅依赖于 $n$ 模 $12$ 的剩余类，
+而在实区间上有 $\abs{e^{-i\pi tn}}=1$。
+关于 $t$ 的仿射函数的范数为凸函数。因此，两个折叠
+密度在第 $j$ 个区间上的一个上界为
+\begin{equation}\label{interpolation:density-check}
+ 2\max_{a\in A}\max\left\{
+ \pi\abs{\sum_{l=j}^6P_le^{i\pi t_la}},\quad
+ \pi^2\max_{u\in\{t_{j-1},t_j\}}
+       \abs{\sum_{l=j}^6(t_l-u)P_le^{i\pi t_la}}
+ \right\}.
+\end{equation}
+逐一代入所得的值均小于所列的 $M_j$。
+对于常数输入 $C=1$，折叠后的原子质量的绝对值为
+\[
+ (m_0^*,\ldots,m_6^*)=(5,4,4,4,2,4,2).
+\]
+
+对 $s\ge0$，置
+\begin{equation}\label{interpolation:L}
+ \begin{aligned}
+ L_j(s)&=b_{j-1}^*e^{-\pi g_js}
+       \min\left\{\frac16,\frac{1}{\pi\beta_js}\right\}
+       &&(1\le j\le6),\\
+ L_j^P(s)&=m_j^*b_j^*e^{-\pi g_js}
+       &&(0\le j\le6).
+ \end{aligned}
+\end{equation}
+当 $\beta_js=0$ 时，第一行中的最小值理解为
+$1/6$。将
+\eqref{interpolation:piece-envelopes} 中的指数包络在长度为 $1/6$ 的区间段上积分，得到
+相应的因子 $L_j(s)$。对核求导产生因子
+$(i\pi z(t))^\ell$。因此，对于每个整数 $\ell\ge0$ 及每个
+输入 $p$，若其形式为 \eqref{fourier:cardinal}，则有
+\begin{equation}\label{interpolation:moment-bound}
+ \abs{K_p^{(\ell)}(s)}
+ \le w\sum_{j=1}^6 M_jL_j(s)(\pi a_{j-1}^*)^\ell
+      +\abs C\sum_{j=0}^6L_j^P(s)(\pi a_j^*)^\ell,
+ \qquad s\ge0,
+\end{equation}
+其中 $w=\sum_{n\in\{0\}\cup\mathcal N}(\abs{c_n}+\abs{d_n})$。
+该论证先适用于有限系数列，再由
+有限测度表示与绝对可和性推广到所有这样的系数列。
+
+$Q_n$ 和 $D_n$ 在各节点上均以 $12$ 为周期。此外，
+\[
+ L_j(n+12k)\le e^{-12k\pi g_j}L_j(n)\qquad(k\ge0),
+\]
+这是因为 \eqref{interpolation:L} 中的最小值因子单调不增。
+因此，对每个实截断值 $x\ge0$，将
+\eqref{interpolation:S} 中的函数值项和导数项与
+\eqref{interpolation:moment-bound} 结合，得到
+\begin{equation}\label{interpolation:row-envelope}
+ \norm{S_{>x,*}}
+ \le
+ \sum_{n\in\mathcal N\cap(x,x+12]}
+ \sum_{j=1}^6
+ \frac{1+\abs{D_n}+\pi a_{j-1}^*}{Q_n}\,
+ \frac{M_jL_j(n)}{1-e^{-12\pi g_j}}.
+\end{equation}
+这里 $>x$ 表示行节点满足严格不等式。这是一个
+关于所有输入列一致的界。它也适用于单个输入系数
+$c_0$ 或 $d_0$。
+
+为求完整起见，我们说明这个估计也保证了算子在
+整个空间上的定义是合理的。先对单个正节点的基向量列应用这一界，
+再用有限支撑系数列的系数的绝对值加权求和。
+由 $x=0$ 的情形，得到输出范数以输入范数的一个常数倍
+为界。有限系数列在 $X$ 中稠密，所以该映射有唯一的有界
+延拓至 $X$。由
+引理~\ref{fourier:measure-lemma}，基函数测度依全变差收敛，因此 $K_{p_x}(n)$ 和 $K_{p_x}'(n)$
+在对系数列进行截断时于每个固定节点处收敛。因而延拓映射
+恰好具有 \eqref{interpolation:S} 中的坐标，而不仅仅
+得到某个辅助矩阵极限的坐标。
+
+对 $x=0,4,16,100$，
+\eqref{interpolation:row-envelope} 的右端依次小于
+\[
+ 27.7,\qquad .272,\qquad .0145,\qquad 4.7\cdot10^{-10}.
+\]
+我们将使用稍弱的界
+\begin{equation}\label{interpolation:tails}
+ \norm{S_{>0,*}}<28,\qquad
+ \norm{S_{>4,*}}<.28,\qquad
+ \norm{S_{>16,*}}<.015,\qquad
+ \norm{S_{>100,*}}<5\cdot10^{-10}.
+\end{equation}
+对输入 $C=1$，
+\eqref{interpolation:row-envelope} 的类似形式把 $M_jL_j$ 换成 $L_j^P$，
+使用 $a_j^*$ 代替 $a_{j-1}^*$，并对 $0\le j\le6$ 求和。
+对节点大于 $100$ 的行，它给出界
+\begin{equation}\label{interpolation:atom-tail}
+ \sum_{n\in\mathcal N,\ n>100}
+ \left(\frac{\abs{K_P(n)}}{Q_n}
+ +\frac{\abs{D_nK_P(n)-K_P'(n)}}{Q_n}\right)
+ <3.2\cdot10^{-8}.
+\end{equation}
+在这些包络估计中，标量代入仅使用显式给出的
+常数和节点数据。第~\ref{cert:scalar-bounds}~节记载了
+有限个标量界及所附校验程序所覆盖的确切范围。
+
+\begin{remark}[插值算子的紧性]
+\label{interpolation:compactness}
+令 $P_M$ 保留节点至多为 $M$ 的输出坐标。则 $P_MS$
+具有有限秩。\eqref{interpolation:row-envelope} 的右端
+当 $x\to\infty$ 时趋于零，这是因为任一周期内只有六个节点，
+周期量 $Q_n,D_n$ 一致有界，且 $Q_n$ 一致远离
+零，而每个 $L_j(n)$ 都含有因子 $e^{-\pi g_jn}$，其中 $g_j>0$。
+因此 $\norm{S-P_MS}\to0$。算子 $S$ 是有限秩算子
+在范数下的极限，从而是 $X$ 上的紧算子。这个性质刻画了尾部
+结构，下文的显式逆则是独立地从
+定量分块估计得出的。
+\end{remark}
+
+\subsection{有限证书}
+
+共有 $51$ 个节点属于 $I_f$，因而有 $102$ 个标量坐标。
+近似系数列 $\widetilde x_1,\widetilde x_2$ 由
+表~\ref{tab:coefficients} 给出，需乘以表中所示因子 $10^{-10}$，
+且在 $100$ 之后的正节点上为零。添上固定数据
+\eqref{fourier:fixed} 得到 $\widetilde p_i$，并记
+$\widetilde K_i=K_{\widetilde p_i}$。
+
+\begin{lemma}[有限证书]\label{interpolation:finite}
+对每个 $\eta\in\{1,-1\}$，矩阵 $I-\eta D$ 可逆，且
+\begin{equation}\label{interpolation:finite-matrices}
+ \norm{(I-\eta D)^{-1}}<32,\qquad
+ \norm{(I-\eta D)^{-1}S_{J,E}}<3.7,\qquad
+ \norm{S_{E\cap[7,16],J}}<.09.
+\end{equation}
+对于 $i=1,2$ 和 $n\in I_f$，表中数据满足
+\begin{equation}\label{interpolation:finite-residuals}
+ \begin{split}
+ \abs{\widetilde c_{i,n}+\frac{\widetilde K_{3-i}(n)}{Q_n}}
+ &<10^{-9},\\
+ \abs{\widetilde d_{i,n}+\mathbf1_{\{i=1,\ n=1\}}
+       +\frac{\widetilde K_{3-i}'(n)-D_n\widetilde K_{3-i}(n)}{Q_n}}
+ &<10^{-9}.
+ \end{split}
+\end{equation}
+对每个 $i$，表中系数列的范数（计入零节点）小于
+$2.29$，而仅在大于 $40$ 的节点上取其范数则小于 $.00002$。
+\end{lemma}
+
+\begin{proof}
+附录~\ref{sec:certificates} 中的主要区间计算证明了
+精确的界~\eqref{cert:matrix-table}、\eqref{cert:exterior-block} 和
+\eqref{cert:residual-bounds}，其中利用
+引理~\ref{cert:moment-error} 的求积断言处理解析矩余项。
+第~\ref{cert:matrix-bounds}~节的初等论证给出
+矩阵结论，而~\eqref{cert:table-norms} 给出系数列范数。
+\end{proof}
+
+\subsection{整个系数空间上的求逆}
+
+我们先证明一个逆算子界，其中分别处理有限部分的残差与
+尾部的残差。
+
+\begin{lemma}\label{interpolation:inverse}
+对每个 $\eta\in\{1,-1\}$，$I-\eta S$ 在 $X$ 上有有界逆。
+若 $r=r_f+r_t$，其中 $r_f$ 的支撑包含在 $I_f$ 中，$r_t$ 的支撑包含在
+$\mathcal N\cap(100,\infty)$ 中，则
+\begin{equation}\label{interpolation:inverse-bound}
+ \norm{(I-\eta S)^{-1}r}_1
+ \le91\norm{r_f}_1+2540\norm{r_t}_1.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+固定 $\eta$，先限制到有限块 $I_f$ 上。置
+\[
+ V=(I-\eta D)^{-1},\qquad L=S_{E,J},\qquad U=S_{J,E}.
+\]
+第一组尾部估计和有限证书给出
+\[
+ \norm L
+ \le\norm{S_{E\cap[7,16],J}}+\norm{S_{E\cap(16,100],J}}
+ <.09+.015<.11.
+\]
+消去与 $J$ 对应的坐标，所用方程为
+$(I-\eta S_{I_f,I_f})x_f=r_f$，则在 $E$ 上留下算子
+\[
+ I-\eta S_{E,E}-LVU.
+\]
+它与恒等算子之差的范数小于
+\[
+ \norm{S_{E,E}}+\norm L\norm{VU}
+ <.28+.11\cdot3.7=.687<1.
+\]
+因此，由 Neumann 级数可知它可逆。解出这一块，再
+代入 $J$ 上的方程，即可求得逆算子 $V_f$，它对应于整个
+有限压缩，且满足
+\begin{equation}\label{interpolation:finite-inverse-bound}
+ \begin{split}
+ \norm{V_f}
+ &\le\max\left\{
+ 32+\frac{(1+3.7)\cdot.11\cdot32}{1-.687},\quad
+ \frac{1+3.7}{1-.687}\right\}\\
+ &<90.
+ \end{split}
+\end{equation}
+事实上，取最大值时的两项分别控制
+$J$ 和 $E$ 上的单位输入所产生的输出范数。
+
+现在写成 $X=X_f\oplus X_t$，其中 $X_t$ 是无穷尾部空间。
+完整方程 $(I-\eta S)x=r$ 在消去
+$x_f$ 后等价于
+\begin{equation}\label{interpolation:tail-schur}
+ \bigl(I-\eta S_{t,t}-S_{t,f}V_fS_{f,t}\bigr)x_t
+ =r_t+\eta S_{t,f}V_fr_f.
+\end{equation}
+置 $\delta=5\cdot10^{-10}$。由
+\eqref{interpolation:tails} 得
+\[
+ \norm{S_{t,t}}<\delta,\qquad
+ \norm{S_{t,f}}<\delta,\qquad
+ \norm{S_{f,t}}<28.
+\]
+因而从恒等算子中减去的那个算子，即
+\eqref{interpolation:tail-schur} 中的相应部分，其范数小于
+\[
+ \delta(1+90\cdot28)=2521\delta<1.
+\]
+其 Neumann 级数在 $X_t$ 上的有界算子空间中收敛。
+结合有限部分的逆便证明了整个
+空间 $X$ 上的可逆性，无须对有限截断的解取极限。
+定量地说，
+\[
+ \norm{x_t}_1
+ \le\frac{\norm{r_t}_1+90\delta\norm{r_f}_1}{1-2521\delta},
+ \qquad
+ \norm{x_f}_1\le90\norm{r_f}_1+2520\norm{x_t}_1.
+\]
+将这些不等式相加，所得系数分别小于 $91$ 和 $2540$，
+这两个系数依次对应 $\norm{r_f}_1$ 和 $\norm{r_t}_1$，从而证得
+\eqref{interpolation:inverse-bound}。
+\end{proof}
+
+\begin{proposition}[精确插值与系数的包围区间]
+\label{interpolation:solution}
+存在唯一一对实系数列 $x_1,x_2\in X$，它们满足
+\eqref{fourier:coefficient-equations}，其中固定数据由
+\eqref{fourier:fixed} 给出。对于每个 $i=1,2$，
+\begin{equation}\label{interpolation:coefficient-error}
+ \sum_{n\in\mathcal N}
+ \bigl(\abs{c_{i,n}-\widetilde c_{i,n}}
+       +\abs{d_{i,n}-\widetilde d_{i,n}}\bigr)<.00003.
+\end{equation}
+各精确系数列的范数（计入其在零节点处的系数）
+小于 $2.3$。相应的函数满足全部
+插值条件 \eqref{fourier:interpolation}。
+\end{proposition}
+
+这里的唯一性只针对指定的系数空间，并且
+固定了零节点处的数据和常数。仅凭三角格壳层上的值和一阶
+导数，无法唯一确定任意径向 Schwartz 函数及
+其 Fourier 变换 \cite[定理~1.7]{Sardari2021}。
+
+\begin{proof}
+用 $p_i^0$ 表示 \eqref{fourier:cardinal}，其中采用固定值
+$(C_i,c_{i,0},d_{i,0})$，并将全部正节点系数置零。令
+$e\in X$ 的 $d_1$ 坐标等于一，所有其他坐标
+均为零。由下式定义 $g_i\in X$：
+\[
+ (g_i)_{c,n}=-\frac{K_{p_{3-i}^0}(n)}{Q_n},\qquad
+ (g_i)_{d,n}=
+ \frac{D_nK_{p_{3-i}^0}(n)-K_{p_{3-i}^0}'(n)}{Q_n}
+ -\mathbf1_{\{i=1\}}e_{d,n}.
+\]
+由零节点对应的列和常数列的估计可知，这些
+都是可和系数列。要求解的方程恰为
+\[
+ x_1-Sx_2=g_1,\qquad x_2-Sx_1=g_2.
+\]
+两式相加得到关于 $I-S$ 的方程，相减则得到关于
+$I+S$ 的方程。引理~\ref{interpolation:inverse} 给出唯一的实解，
+因而唯一确定 $x_1,x_2$。
+
+还需确定这些解相对于表中数值的位置。置
+\[
+ \rho_i=\widetilde x_i-S\widetilde x_{3-i}-g_i.
+\]
+有 $102$ 个标量坐标属于 $I_f$，故由
+\eqref{interpolation:finite-residuals} 得
+\[
+ \norm{(\rho_i)_f}_1<1.1\cdot10^{-7}=:R_f.
+\]
+在尾部，表中所列的正节点系数列与向量 $e$
+均为零。由此时计入了零节点的密度列估计以及
+\eqref{interpolation:atom-tail} 得
+\[
+ \norm{(\rho_i)_t}_1
+ <2.29\cdot5\cdot10^{-10}+.017\cdot3.2\cdot10^{-8}=:R_t.
+\]
+这里 $2.29$ 控制表中所列的整个系数列，而 $.017$
+控制两个固定常数的绝对值。
+
+误差 $x_i-\widetilde x_i$ 可通过分别取两个解的和的一半
+及差的一半来恢复，这两个解所对应的残差为
+$-(\rho_1+\rho_2)$ 和 $-(\rho_1-\rho_2)$。对二者应用
+\eqref{interpolation:inverse-bound}，则对每个系数列得到
+\[
+ \norm{x_i-\widetilde x_i}_1
+ \le2(91R_f+2540R_t)
+ =.00002860012<.00003.
+\]
+这就证明了 \eqref{interpolation:coefficient-error}。由于固定的
+零节点处的系数一致，精确系数的总范数
+小于 $2.29+.00003<2.3$。最后，
+\eqref{fourier:coefficient-equations} 等价于
+\eqref{fourier:interpolation}，这由引理~\ref{fourier:equivalence} 得出。
+\end{proof}

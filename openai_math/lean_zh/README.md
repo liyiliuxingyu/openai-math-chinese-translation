@@ -31,8 +31,9 @@
 | [0021](batches/0021.json) | [光滑纤维、截面态射、茎与结构层基变换](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/) | 20 | 20 | 43 |
 | [0022](batches/0022.json) | [张量图表、Zariski 消失与仿射开集](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 48 |
 | [0023](batches/0023.json) | [拟凝聚层、射影坐标与理想粘合](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 42 |
+| [0024](batches/0024.json) | [代数谱、外积配对与丰沛性](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 43 |
 
-已纳入 **4,256** 个文件，其中 2,263 个含中文译文，共译 **9,995** 处注释。另有 207,386 个待处理。1,992 个原文件没有注释，按原样收录。1 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **4,276** 个文件，其中 2,283 个含中文译文，共译 **10,038** 处注释。另有 207,366 个待处理。1,992 个原文件没有注释，按原样收录。1 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
@@ -51,7 +52,8 @@
 - 第 0020 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/)，共翻译 41 处注释。全部 4,196 份副本均与上游 Git 对象逐项比对，去除注释后的代码相同。复查 169 份随库原件，13 项单元测试通过。本批 20 个文件提交时均未在本地按固定版本编译，未运行 Comparator。将只依赖 mathlib 的 RestrictionRingPushout 加入逐次 CI，实际编译结果以对应提交的 Lean 作业为准。其余 19 个模块编译未验证。
 - 第 0021 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/)，共翻译 43 处注释。全部 4,216 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 189 份随库原件，13 项单元测试通过。提交时本批 20 份均未在本地用固定版本编译，未运行 Comparator。只依赖 mathlib 的 SmoothFiberAlgebra 已加入逐次 CI，实际编译结果见对应提交的 Lean 作业。本批其余 19 个模块编译未验证。
 - 第 0022 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，共翻译 48 处注释。全部 4,236 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 209 份随库原件，13 项单元测试通过。提交时本批 20 份均未在本地用固定版本编译，未运行 Comparator。仅依赖 mathlib 的 TestGluing 已加入逐次 CI，实际编译结果见该提交的 Lean 作业。本批其余 19 个模块编译未验证。
-- 第 0023 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，共翻译 42 处注释。全部 4,256 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 229 份随库原件，13 项单元测试通过。提交时本批 20 份均未在本地用固定版本编译，未运行 Comparator。仅依赖 mathlib 的 ResidueDetection 已加入逐次 CI，实际编译结果见该提交的 Lean 作业。本批其余 19 个模块编译未验证。下次从 HilbertConstruction/AlgebraSectionModules.lean 开始。
+- 第 0023 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，共翻译 42 处注释。全部 4,256 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 229 份随库原件，13 项单元测试通过。提交时本批 20 份均未在本地用固定版本编译，未运行 Comparator。仅依赖 mathlib 的 ResidueDetection 已加入逐次 CI，实际编译结果见该提交的 Lean 作业。本批其余 19 个模块编译未验证。
+- 第 0024 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，共翻译 43 处注释。全部 4,276 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 249 份随库原件，13 项单元测试通过。提交时本批 20 份均未在本地用固定版本编译，未运行 Comparator。仅依赖 mathlib 的 AlgebraTensorFunctor、AlgebraicallyClosedConstants、AlternatingConeSums 已加入逐次 CI，实际编译结果见该提交的 Lean 作业。本批其余 17 个模块编译未验证。下次从 HilbertConstruction/Ample/FiniteMorphism.lean 开始。
 
 ## 编译实测
 

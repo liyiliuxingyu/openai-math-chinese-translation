@@ -1,0 +1,794 @@
+\section{有限标量验证}\label{sec:computation}
+
+几何论证要求两个不等式
+\eqref{cal:scalar-bounds} 对精确函数 $G$ 和 $g_d$ 成立。
+现在我们给出一个能推出这两个不等式的有限计算。其输入
+为径向数据~\eqref{cal:radial-data}、公式
+\eqref{cal:f0-e} 以及由积分
+\eqref{cal:constants} 定义的常数。其输出为这些常数的区间
+界、一个紧矩形上的两个严格界，以及精确
+驻点附近 Hessian 矩阵的正下界。
+第~\ref{tail:section} 节的估计将有限径向计算与
+无穷级数联系起来。
+
+本节的每个有限小数都表示一个精确的有理
+数。包围区间总是包含所考察的精确
+数学量。特别地，常数 $\lambda,\mu,K$
+并未被舍入后选定的数值所替代。在后续所有运算中都使用
+它们的包围区间，而
+引理~\ref{cal:stationarity} 则给出关于它们的精确值
+的驻点性质。
+
+\subsection{向外舍入算术与导数区间}
+\label{comp:arithmetic}
+
+计算遵循区间包含原理。每一次
+运算都包围其精确结果，解析余项则显式
+加上。Revol 和 Rouillier~\cite{RevolRouillier2005} 讨论了这一
+原理以及包围区间的宽度如何依赖表达式与
+细分方式。这里我们给出具体的整数运算，以明确证明中
+所用的算术假设和舍入规则。
+
+令 $q=2^{144}$。用整数
+$u\le v$ 表示标量区间 $[u/q,v/q]$。有理数输入在
+下端点处向下舍入，在上端点处向上舍入。以此为分母时，加法和
+取相反数都是精确的。乘法先取四个
+端点乘积中的最小值和最大值，再除以
+$q$ 并向外舍入。若 $0<u\le v$，则取倒数得到
+\[
+ \left[\frac{\lfloor q^2/v\rfloor}{q},
+       \frac{\lceil q^2/u\rceil}{q}\right];
+\]
+负区间通过取相反数来处理，且禁止除以
+含零的区间。整数幂通过反复
+相乘求得。对正区间，整数平方根给出
+包围区间
+\[
+ \left[\frac{\lfloor\sqrt{uq}\rfloor}{q},
+       \frac{\lfloor\sqrt{vq}\rfloor+1}{q}\right].
+\]
+当上端点对应的平方根是整数时，上端点多加
+一个单位也无妨。
+
+对数运算先提出二的一个整数次幂，将
+自变量化到 $[1/4,1]$ 中。下文用到的自变量是表中
+的正区间或固定正常数的包围区间，它们的宽度
+允许进行这样的归约。令 $z=(v-1)/(v+1)$，计算
+\begin{equation}\label{comp:logarithm}
+ \log v=2\sum_{j=0}^{199}\frac{z^{2j+1}}{2j+1}+\mathcal R,
+ \qquad |\mathcal R|
+ \le\frac{2(3/5)^{401}}{401(1-(3/5)^2)}<q^{-1}.
+\end{equation}
+用同一级数在 $z=1/3$ 处的值包围 $\log2$，以便还原
+所提出的幂。所有求和误差都已由
+向外舍入算术包围，上式所示的余项另行加上。
+类似地，使用
+\begin{equation}\label{comp:pi}
+ \pi=16\arctan(1/5)-4\arctan(1/239),\qquad
+ \arctan(1/v)=\sum_{j=0}^{149}
+             \frac{(-1)^jv^{-2j-1}}{2j+1}+\mathcal R_v.
+\end{equation}
+交错级数估计给出
+$|\mathcal R_v|\le v^{-301}/301<q^{-1}$，对 $v$ 的两个取值均成立。
+在线性组合之前，给每个反正切值的包围区间加上 $[-2q^{-1},2q^{-1}]$
+就已足够。通过这些步骤，还可按
+$p,R_0,x_0,l$ 的精确定义式求出它们的包围区间。
+
+为给出导数界，我们使用区间喷射
+\[
+ (F_0,F_1,F_2,F_3),\qquad F_j\supseteq F^{(j)}(t)/j!.
+\]
+把加法、乘法、取倒数、取对数和开平方
+都作为形式幂级数运算进行，算至三次项。
+例如，乘积的系数为
+$\sum_{r=0}^jF_rG_{j-r}$，而倒数的系数则由
+两者之积为一这一条件递推得到。径向
+区间 $T$ 上的变量表示为 $(T,1,0,0)$，所得的系数
+包围所选样条段上 $T$ 的每一点处
+的相应导数。在单点处，首项区间包围该点，
+并使用相同的导数分量。求导后
+只使用现有导数阶数能够
+确定的系数。下文的计算从不需要样条的四阶导数。
+仅用 $B,D_i$ 的三阶导数就足以处理
+$f_0,e$ 的二阶导数和径向求积误差。
+
+对于微分方程 $Y'=F(t,Y)$，若已知求值点处
+函数值的包围区间，
+则按阶数递增的顺序重构其喷射系数，公式为
+\begin{equation}\label{comp:jet-ode}
+ Y_{j+1}=\frac{[F(t,Y)]_j}{j+1},\qquad 0\le j\le2.
+\end{equation}
+这样，由函数值的包围区间和已知微分方程
+即可给出导数，无须数值微分。
+
+样条多项式通过区间 Horner 算法求值。
+可以先将多项式 $P(t)=\sum_{\ell=0}^Na_\ell
+t^\ell$ 平移到其首项区间的中点 $m$，即
+\begin{equation}\label{comp:polynomial-shift}
+ P(m+h)=\sum_{j=0}^N
+   \left(\sum_{\ell=j}^N\binom{\ell}{j}a_\ell m^{\ell-j}\right)h^j.
+\end{equation}
+这是一个精确的多项式恒等式，对喷射也成立。它能缩小
+区间宽度，既不改变样条，也不引入
+近似。直接用 Horner 算法求值仍能给出有效的包围区间。
+
+\subsection{系数与径向表}
+\label{comp:radial-table}
+
+保留辅助模态 $0$ 以及模态 $1\le m\le38$。
+在涉及
+$D_i$ 的和式中，指数为六的两个模态仍分别处理。为包围每个 $c_m$，先在
+$|n|,|r|\le D$ 上求和，其中取 $D=256$（当 $m=1$ 时），其余情形取 $D=48$，
+再加上
+式~\eqref{tail:coefficient-square} 中的对称误差乘以 $a^{-k_m}/k_m$ 所得的量。
+在乘以最后这个因子之前，求和项可以只用整数
+来计算。若 $k=k_m$、$A=2n+r$ 且 $N=n^2+nr+r^2$，则
+\begin{equation}\label{comp:coefficient-summand}
+ \operatorname{Re}(n+r/2+i\sqrt3r/2)^{-k}
+ =\frac{\displaystyle\sum_{j=0}^{k/2}(-1)^j
+       \binom{k}{2j}A^{k-2j}(3r^2)^j}{2^kN^k}.
+\end{equation}
+点对 $(0,0)$ 略去。还用所得的包围区间检验
+$|c_1|<1$。
+
+径向分点为
+\begin{equation}\label{comp:breakpoints}
+ b,\quad p-.06,\quad p,\quad R_0,\quad R_0+.001,
+       \quad R_0+.075,\quad l=R_0+.076.
+\end{equation}
+在相邻分点之间的每个区间上，对精确端点作仿射
+插值以进行细分。对第一个区间，取
+$n=\lfloor8000(u-v)\rfloor+1$ 个子区间，对后续所有
+区间，取 $n=\lfloor24000(u-v)\rfloor+1$，其中 $v,u$ 是该区间的
+两个端点。实际执行时，使用乘积的一个向外舍入的上界
+来选取 $n$，这只会增加细分次数。所有真实节点的
+位置均由相应的区间算术包围。
+计算中对每个实际子区间的长度都给出
+上界，并在所有误差估计中使用这些上界。
+
+对固定的表，用 $[u_i/q,v_i/q]$ 表示其
+第 $i$ 个节点的有效向外包围区间，$0\le i\le m$。区间
+构造函数强制满足 $u_i\le v_i$，而节点算术保持
+这个不变式。追加最后一个节点后，在传播
+任何积分状态之前，程序要求
+\begin{equation}\label{comp:node-separation}
+                    v_i<u_{i+1}\qquad(0\le i<m);
+\end{equation}
+若有一次比较失败，就抛出异常。因此，
+完成表的构造后有
+$u_i\le v_i<u_{i+1}\le v_{i+1}$。两个端点数组都严格
+递增，存储的步长区间为
+\[
+ H_i=[(u_{i+1}-v_i)/q,(v_{i+1}-u_i)/q]
+\]
+且下端点为正。这也说明了下文中每次以
+$H_i$ 为除数的运算都是合理的。这些事实针对初始化后的表，以及
+在固定计算过程中保持不变、彼此对齐的节点数组、点数组和单元数组。
+
+在 $0<t\le p-.06$ 上，截断函数具有如下单项式形式
+\[
+ \widetilde B(t)=-\log t+\pi t^2/2
+       +\sum_{m=1}^{38}a_mt^{k_m},\qquad
+ \widetilde B_1(t)=\pi t+\sum_{m=1}^{38}k_ma_mt^{k_m-1},
+ \qquad a_m=(-1)^mc_m.
+\]
+为使公式紧凑，引入有限列表
+\[
+ (e_0,v_0)=(2,\pi),\qquad
+ (e_m,v_m)=(k_m,k_ma_m)\quad(1\le m\le38).
+\]
+这份列表给 $\widetilde B_1$ 的各个单项式编号，并非给
+扇形模态编号。它的指数 $e_0=2$ 与 $k_0=6$ 无关。
+起始积分及其导数由
+以下精确恒等式得到
+\begin{equation}\label{comp:initial-integrals}
+ \begin{split}
+ \widetilde S_1(t)&=\frac{t^2}{2}\left(\frac12-\log t\right)
+            +\frac\pi8t^4+
+                  \sum_{m=1}^{38}\frac{a_mt^{k_m+2}}{k_m+2},\\
+ \widetilde S_2(t)&=-2\sum_{i=0}^{38}\frac{v_it^{e_i}}{e_i}
+            +\sum_{i,j=0}^{38}\frac{v_iv_jt^{e_i+e_j}}{e_i+e_j},\\
+ \widetilde H_k(t)&=\sum_{i=0}^{38}\frac{v_it^{e_i}}{e_i+k}.
+ \end{split}
+\end{equation}
+特别地，表中从精确节点
+$p-.06$ 处的这些数值开始传播，先前的节点和单元则直接
+使用式~\eqref{comp:initial-integrals}。
+
+在第一个区间上，扇形函数有一个
+有用的精确简化。由于 $b_m(t)=0$、$D_m(t)=-a_mt^{k_m}$ 且
+$D_0(t)=0$，代入式~\eqref{cal:trial-potential} 后，所有
+非常值模态都抵消，从而有 $H(r,\varphi)=\gamma(r)$，其中 $r\le t$。
+等价地，每个 $Q_i$ 都为零。直接作径向积分得到
+\begin{equation}\label{comp:inner-exact}
+ f_0(t)=(\pi t^2-\tfrac12)\log t-\frac{3\pi^2t^4}{8},
+ \qquad e(t)=0,\qquad 0<t\le p-.06.
+\end{equation}
+事实上，
+\[
+ \int_0^t\gamma(r)r\,\mathrm dr
+ =-\frac{t^2}{2}\log t+\frac{t^2}{4}+\frac{\pi t^4}{8},
+ \qquad
+ \int_0^t{}^{\rm ren}\gamma'(r)^2r\,\mathrm dr
+ =\log t-\pi t^2+\frac{\pi^2t^4}{4}.
+\]
+将这些等式与扇形公式中的源项因子和能量因子
+结合即证得式~\eqref{comp:inner-exact}。这一恒等式对
+完整的无穷级数和每个有限截断均成立。
+因此，在第一个区间上计算 $f_0,e$
+及其前两阶导数时，可以用它代替模态求和，从而得到
+更紧的包围区间。对于全部有限模态，仍需用
+式~\eqref{comp:initial-integrals} 在 $p-.06$ 处给出的值
+作为继续计算 $S_1,S_2,H_k$ 的起始值。
+
+对后续径向步 $[v,u]$，按下式传播积分
+\begin{equation}\label{comp:propagation}
+ \begin{split}
+ \widetilde S_1(u)&=\widetilde S_1(v)+
+                         \int_v^u r\widetilde B(r)\,\mathrm dr,\\
+ \widetilde S_2(u)&=\widetilde S_2(v)+
+             \int_v^u\bigl(-2\widetilde B_1(r)
+                            +r\widetilde B_1(r)^2\bigr)\,\mathrm dr,\\
+ \widetilde H_k(u)&=(v/u)^k\widetilde H_k(v)
+              +\int_v^u(r/u)^k\widetilde B_1(r)\,\mathrm dr.
+ \end{split}
+\end{equation}
+对于每个被积函数 $Y$，中点公式给出如下严格的包围区间
+\begin{equation}\label{comp:midpoint}
+ \int_v^uY(r)\,\mathrm dr
+ \in (u-v)Y((v+u)/2)
+   +\left[-\frac{(u-v)^3}{24}\sup_{[v,u]}|Y''|,
+           \frac{(u-v)^3}{24}\sup_{[v,u]}|Y''|\right].
+\end{equation}
+计算中点值使用点喷射，估计二阶导数则用
+首项区间包含 $[v,u]$ 的喷射。上述公式也适用于
+几乎处处有界的二阶弱导数。
+
+对于一步之内的值，使用积分方程，
+不用中点近似。若 $T=[v,u]$ 且 $h=u-v$，则
+\begin{equation}\label{comp:cell-integrals}
+ \begin{split}
+ \widetilde S_j(T)&\subseteq \widetilde S_j(v)
+                                  +[0,h]\,\operatorname{range}_T Y_j,
+                         \qquad j=1,2,\\
+ \widetilde H_k(T)&\subseteq (v/T)^k\widetilde H_k(v)
+                  +[-h\|\widetilde B_1\|_{0,T},
+                     h\|\widetilde B_1\|_{0,T}],
+ \end{split}
+\end{equation}
+其中 $Y_1=r\widetilde B$ 且
+$Y_2=-2\widetilde B_1+r\widetilde B_1^2$。
+对于最后一个包含关系，只需注意 $(r/t)^k\le1$ 在 $v\le r\le t\le u$ 时总是成立。
+利用下式恢复喷射的正阶分量
+\begin{equation}\label{comp:radial-odes}
+ \widetilde S_1'=t\widetilde B,\qquad
+ \widetilde S_2'=-2\widetilde B_1+t\widetilde B_1^2,\qquad
+ \widetilde H_k'=\widetilde B_1-k\widetilde H_k/t.
+\end{equation}
+代入式~\eqref{cal:f0-e} 后，便得到如下有序六元组在节点和
+单元上的包围区间
+\begin{equation}\label{comp:table-tuple}
+ (\widetilde f_0,\widetilde f_0',\widetilde f_0'',
+          \widetilde e,\widetilde e',\widetilde e'').
+\end{equation}
+没有对表值进行数值微分。
+
+另外，把式
+\eqref{comp:breakpoints} 中的每个区间细分成长度至多为 $.00022$ 的步。
+用 $\widetilde B_1$ 和 $\widetilde D_i$ 的区间喷射直接
+检验两个有限核心不等式
+\eqref{tail:finite-core-premise}。这些不等式与 $|c_1|<1$
+一起构成截断分析的有限前提。验证它们
+不使用任何无穷模态误差界。只有通过这些检验之后
+才使用式~\eqref{tail:uniform-error}。
+
+样条数据具有 $C^2$ 正则性，且单侧三阶
+导数有界。相应地，$f_0,e$ 属于 $C^1$，且在
+$(b,\infty)$ 上有局部有界的二阶弱导数。径向单元在端点处采用自身的样条
+公式，相应的单侧二阶导数可用于
+其内部。当查询区间遇到节点时，区间包包含
+两侧相邻单元。这样就不会在二阶导数有跳跃时误以为
+函数在全局具有相应的经典可微性。
+
+\subsection{无穷模态函数的查询}
+\label{comp:lookup}
+
+令 $\epsilon=[-10^{-11},10^{-11}]$，并设 $T$ 是被查询的真实半径的有效
+向外包围区间。在固定的正式计算调用中，
+每个这样的半径至少为 $b$，尽管 $T$ 的下端可能小于 $b$。
+对于导数，考察有序六元组
+\eqref{comp:table-tuple}，在所有与 $T$ 相交的径向单元上逐分量取区间包，再给每一分量加上
+$\epsilon$。由式~\eqref{tail:uniform-error}，这样就包围了
+完整的无穷模态六元组 $(f_0,f_0',f_0'',e,e',e'')$
+在 $T\cap[b,l]$ 内每个被查询的真实半径处的值。下述精确延拓
+覆盖被查询的所有至少为 $l$ 的真实半径。
+下面给出实现中选择单元的论证。用整数端点
+为单位，将有效查询区间记为 $[a,b']$，令 $j$ 为
+首个满足 $v_j\ge a$ 的指标，并令 $k$ 为首个满足
+$u_k>b'$ 的指标。若某个指标不存在，就用 $m+1$ 代替。单元
+$i$ 的闭包络为 $[u_i,v_{i+1}]$。它与 $[a,b']$ 相交当且仅当
+$v_{i+1}\ge a$ 且 $u_i\le b'$。根据上文证明的有序性，这两个
+条件等价于 $i\ge j-1$ 且 $i<k$。因此，在
+上端点数组和下端点数组中进行的二分查找选出的恰为
+\[
+ \mathrm{im}=\max(0,j-1)\le i<\min(m,k)=\mathrm{ix}.
+\]
+判断相交的非严格不等式在共用端点处
+将两个单元都包括进来。每个与查询区间相交的真实单元都包含在自身的
+包络中，因而都会入选。任何额外入选的单元只会使
+区间包变宽。这一论述针对固定的已初始化的表，并非针对
+通用查询接口。
+
+对于只需要函数值的查询，通过对端点值作线性
+插值来改进包围区间。在径向单元 $[v,u]$ 上令
+\[
+ X=[0,1]\cap\frac{T-v}{u-v},\qquad
+ L_Y(T)=Y(v)+X\bigl(Y(u)-Y(v)\bigr),
+ \quad Y=\widetilde f_0,\widetilde e.
+\]
+交集为空时即舍去。插值误差满足
+\begin{equation}\label{comp:radial-interpolation}
+ |Y(t)-L_Y(t)|\le\frac{(u-v)^2}{8}
+                                   \sup_{[v,u]}|Y''|.
+\end{equation}
+单元上的包围区间给出导数界。加上这一
+对称误差和 $\epsilon$，然后在所有相关
+单元上取区间包。共用系数的不确定性无须相互独立。
+区间运算包围了它们所有可能的值，因而
+也包围了它们彼此相关的精确值。
+特别地，存储的正区间 $H_i$ 包含真实
+步长 $u-v$，所以对定义 $X$ 的商作向外舍入求值，
+所得结果包含该单元中每个真实查询点的
+归一化坐标。与 $[0,1]$ 取交集不会舍去这样的点。
+
+与 $[l,\infty)$ 相交的查询还包括精确延拓
+\eqref{tail:exterior-formula}。为包围其中的两个常数，
+分别使用最后一个节点的值加上 $\epsilon$ 以及
+\begin{equation}\label{comp:constant-B}
+ B(l)\in-\log R_0+\pi R_0^2/2+
+                    \sum_{m=1}^{38}V_m(R_0)+\epsilon.
+\end{equation}
+因此，延拓部分贡献的六元组为
+\begin{equation}\label{comp:tail-tuple}
+ \bigl(f_0(l)-\pi B(l)(T^2-l^2),\,
+       -2\pi B(l)T,\,-2\pi B(l),\,0,0,0\bigr).
+\end{equation}
+在此表达式中使用整个查询区间，即使它的下端
+小于 $l$，也仍是保守的做法，因为相关的外部子集
+包含在它里面。这条规则通过精确公式传播常数的
+不确定性，并未断言在无界尾部上存在
+与半径无关的误差界。
+
+\subsection{校准常数的包围区间}
+\label{comp:constants}
+
+我们计算定义 $\lambda$ 的精确积分，见式
+\eqref{cal:constants}。令 $s_0=.01$ 且
+$t(s)=\sqrt{p^2+s^2}$。在 $p$ 处用 Taylor 公式可以消去第一个积分中
+表面上除以零的情形。具体而言，
+\begin{equation}\label{comp:lambda-origin}
+ \begin{split}
+ \int_0^{s_0}p\frac{f_0(t(s))-f_0(p)}{s^2}\,\mathrm ds
+ \in{}& f_0'(p)\left(\frac{s_0}{2}
+           -\frac{s_0^3}{24p^2}
+                      +\left[0,\frac{s_0^5}{80p^4}\right]\right)\\
+ &+\frac{s_0^3}{6}
+   \left[\frac{p}{(\sqrt{p^2+s_0^2}+p)^2},\frac1{4p}\right]
+          \operatorname{range}_{[p,t(s_0)]} f_0''.
+ \end{split}
+\end{equation}
+事实上，$t-p=s^2/(t+p)$，而
+\[
+ \frac{p}{t+p}=\frac12-\frac{s^2}{8p^2}
+                         +\left[0,\frac{s^4}{16p^4}\right].
+\]
+$f_0$ 的二次 Taylor 余项给出
+式~\eqref{comp:lambda-origin} 的第二行。导数的值域由
+径向单元的结果加上无穷模态误差得到。
+
+在实现中，通过直接扫描
+$[p,t(s_0)]$ 上的单元得到这个值域，再通过第二次
+直接扫描 $[p,R_0]$ 得到下述导数界。两次扫描都采用同样的闭单元选择
+规则，使用向外舍入的端点界，但均不加入外部
+公式。这样在此处已足够。由 $p^4=1/12$ 得 $p>1/2>b$，
+又有 $x_0=R_0/2>s_0$，且
+\[
+              t(x_0)=\sqrt{p^2+(R_0/2)^2}=R_0<l.
+\]
+因此两个真实扫描区域都包含在有限表
+$[b,l]$ 中。仅凭扫描结果非空，还不足以保证超出该表范围的查询
+是合理的。
+
+在 $[s_0,x_0]$ 上，对
+$p(f_0(t(s))-f_0(p))/s^2$ 采用 $45000$ 个等长步的中点和
+进行积分。对 $e(t(s))/p$ 在 $[0,x_0]$ 上另用
+$45000$ 个等长步的中点和进行积分。可得整数上界
+\[
+ C\ge\sup_{[p,R_0]}|f_0'|,\quad
+ C'\ge\sup_{[p,R_0]}|f_0''|,\quad
+ E\ge\sup_{[p,R_0]}|e'|,\quad
+ E'\ge\sup_{[p,R_0]}|e''|
+\]
+这些界由单元包围区间加上 $\epsilon$ 得到。两个被积函数的
+二阶导数分别以如下两式为界
+\begin{equation}\label{comp:lambda-derivatives}
+ \frac{C'}p+\frac{8C}{s_0^2},\qquad
+ \frac{E'}p+\frac E{p^2}.
+\end{equation}
+为证明第一个界，令 $V=f_0(t(s))-f_0(p)$，则
+\[
+ |V|\le Cs^2/(2p),\qquad
+ V''=f_0''(t)(s/t)^2+f_0'(t)p^2/t^3,
+\]
+再对 $pV/s^2$ 求两次导数。所得各项为
+$p(V''/s^2-4V'/s^3+6V/s^4)$，以
+式~\eqref{comp:lambda-derivatives} 的第一个表达式为界。第二个界由
+对 $e(t(s))/p$ 求两次导数得到。
+对于长度为 $L$ 的区间，若均匀步长为 $h$，则给每个
+完整中点和加上对称误差 $Lh^2\sup|Y''|/24$。
+将此与式~\eqref{comp:lambda-origin}、端点项以及
+式~\eqref{cal:constants} 中的因子结合起来，就包围了 $\lambda$。
+再由同一公式包围 $\mu$。
+
+为包围 $K=2\int_0^{x_0}G(p,s)\,\mathrm ds$，选取一个整数
+$n$，取等长步，步长为 $h=x_0/n\le.0001$，使用相应的
+中点和。另外，独立地包围
+$G_{ss}(p,s)$，所用分划的步长至多为 $.0002$。
+若 $h$ 为中点法的步长，$L_K$ 为这一二阶
+导数的界，则包围区间为
+\begin{equation}\label{comp:K-quadrature}
+ K\in2\left(\sum_jhG(p,s_j)
+                   +[-x_0h^2L_K/24,x_0h^2L_K/24]\right).
+\end{equation}
+因子二同时乘在和式及其误差上。
+
+首先进行如下符号检验
+\begin{equation}\label{comp:tail-signs}
+ \begin{gathered}
+ -6.731<\lambda<-6.729,\qquad K<0,\\
+ f_0(l)-\lambda l^2/2-\mu>0,\qquad
+                  -\pi B(l)-\lambda/2>0.
+ \end{gathered}
+\end{equation}
+每个严格不等式仅在相应区间的
+端点能证明它时才被接受。关于 $\lambda$ 的界还用于
+检查归一化。由最后两个符号条件及
+式~\eqref{tail:exterior-formula} 得到
+\begin{equation}\label{comp:positive-tail}
+ f(t)=f(l)+\bigl(-\pi B(l)-\lambda/2\bigr)(t^2-l^2)>0,
+ \qquad G(d,s)>0\quad\text{若 }t=\sqrt{d^2+s^2}\ge l.
+\end{equation}
+这里 $e(t)=0$ 且 $d/t^2>0$。
+
+\subsection{紧矩形及其上的导数界}
+\label{comp:rectangle}
+
+由于 $l<.697$ 且 $\sqrt{b^2+.65^2}>l$，符号条件
+\eqref{comp:positive-tail} 将剩余工作归约到
+\begin{equation}\label{comp:domain}
+ \mathcal D=[b,.697]\times[0,.65].
+\end{equation}
+当 $d\ge.697$ 时，$G(d,s)>0$ 对每个 $s\ge0$ 成立，且 $g_d(x)\ge0$。
+当 $d\ge b$ 且 $x\ge.65$ 时，原函数关于 $x$ 递增。
+$G$ 的负部在 $s\ge.65$ 时为零。
+
+对定义 $G$ 的公式求导，
+并使用完整的径向查询包围区间，即可得到其导数。下面的
+恒等式给出所有需要的因子。令
+\[
+ t=\sqrt{d^2+s^2},\quad A=d/t^2,\quad
+ Z=-s^2/(dt^2)=A-1/d,\quad r_d=d/t,\quad r_s=s/t,
+\]
+并记 $f'=f_0'-\lambda t$、$f''=f_0''-\lambda$。
+则
+\begin{equation}\label{comp:rational-derivatives}
+ \begin{aligned}
+ A_d&=(1-2d^2/t^2)/t^2,&Z_d&=A_d+1/d^2,\\
+ A_s&=-2ds/t^4,&Z_s&=A_s,\\
+ A_{dd}&=2d(d^2-3s^2)/t^6,&Z_{dd}&=A_{dd}-2/d^3,\\
+ A_{ss}&=-2d/t^4+8ds^2/t^6,&Z_{ss}&=A_{ss}.
+ \end{aligned}
+\end{equation}
+对 $v=d$ 或 $v=s$，令 $r_v$ 具有上文的含义。导数
+公式为
+\begin{equation}\label{comp:G-derivatives}
+ \begin{split}
+ G_v={}&A_vf+Af'r_v+Z_ve+Ze'r_v,\\
+ G_{vv}={}&A_{vv}f+2A_vf'r_v
+       +A\bigl(f''r_v^2+f'(1-r_v^2)/t\bigr)\\
+ &+Z_{vv}e+2Z_ve'r_v
+       +Z\bigl(e''r_v^2+e'(1-r_v^2)/t\bigr).
+ \end{split}
+\end{equation}
+这些公式在每个光滑段上都成立，跨越径向节点时也几乎
+处处成立。无须使用 $G$ 的混合
+二阶导数。
+
+将式~\eqref{comp:domain} 中矩形的两条边分别分成长度
+至多为 $.0008$ 的区间。在每个闭矩形上向
+式~\eqref{comp:G-derivatives} 中代入区间，就得到
+全局上界
+\begin{equation}\label{comp:global-derivative-bounds}
+ L_1\ge\|G_d\|_{\infty,\mathcal D},\quad
+ L_2\ge\|G_s\|_{\infty,\mathcal D},\quad
+ L_3\ge\|G_{dd}\|_{\infty,\mathcal D},\quad
+ L_4\ge\|G_{ss}\|_{\infty,\mathcal D}.
+\end{equation}
+求这些导数界时没有使用仅查询函数值时所用的
+插值法。
+
+\subsection{远离驻点时的原函数}
+\label{comp:outer-grid}
+
+令
+\begin{equation}\label{comp:inner-domain}
+ \mathcal D_0=[.52528,.54930]\times[.29420,.32621].
+\end{equation}
+其内部包含 $(p,x_0)$。为在
+内部的补集上验证原函数的界，在 $d$ 区间内以
+$\mathcal D_0$ 的两条竖边为界分段，并在 $s$ 区间内以它的两条
+横边为界分段。把这些段再细分，各步的最大
+长度满足
+\[
+ D_h\le.00019,\qquad S_h\le.00018.
+\]
+于是每个单元要么位于 $\mathcal D_0$ 中，要么位于其内部
+之外。对每个 $d$ 节点，按实际步长依次计算从
+$0$ 到每个 $x$ 节点的中点和
+\[
+ Q(d,x)=\sum_{[s_j,s_{j+1}]\subseteq[0,x]}
+          (s_{j+1}-s_j)
+                     G\left(d,\frac{s_j+s_{j+1}}2\right).
+\]
+在 $x=0$ 处和为零，也要进行检验。这里可使用
+第~\ref{comp:lookup} 节的函数值查询。对每个不在
+$\mathcal D_0$ 内部的节点，包围 $2Q(d,x)-K$，令
+$m_*$ 为所有这些包围区间的下界。
+
+网格节点处的求积误差以 $E_0$ 为界，节点间的
+额外插值误差以 $E_I$ 为界，其中
+\begin{equation}\label{comp:outer-errors}
+ E_0=\frac{2(.65)S_h^2L_4}{24},\qquad
+ E_I=\frac{2\bigl(D_h^2(.65)L_3+S_h^2L_2\bigr)}8,
+\end{equation}
+事实上，双线性插值估计来自
+\[
+ \partial_d^2(2g_d(x)-K)=2\int_0^xG_{dd}(d,s)\,\mathrm ds,
+ \qquad \partial_x^2(2g_d(x)-K)=2G_s(d,x).
+\]
+依次对每个变量应用一维插值误差估计，
+将所得的界相加即可，无须使用混合
+导数。因此，有限断言
+\begin{equation}\label{comp:outer-assertion}
+                         m_*-E_0-E_I>0
+\end{equation}
+证明了 $2g_d(x)>K$ 在
+$\mathcal D\setminus\operatorname{int}\mathcal D_0$ 上处处成立。
+所有导数估计都是弱导数估计，所以
+当求积线段或矩形跨越径向节点时，
+同一结论仍成立。
+
+\subsection{整个矩形上的负部}
+\label{comp:negative-part}
+
+在每个 $d$ 节点处（包括位于
+$\mathcal D_0$ 的两条竖边之间的节点），用同一个 $s$ 分划来包围
+\[
+ N(d)=\sum_j(s_{j+1}-s_j)
+       \max\left\{0,-G\left(d,\frac{s_j+s_{j+1}}2\right)\right\}.
+\]
+令 $N_*$ 是所有这些和的一个上界。函数
+$y\mapsto\max\{0,-y\}$ 是 $1$-Lipschitz 的。因此在长度为
+$h$ 的子区间上，中点误差至多为 $L_2h^2/4$，
+只需对 $L_2|s-s_{\rm mid}|$ 积分即可。误差求和至多为
+$.65S_hL_2/4$。每个 $d$ 到某个节点的距离都不超过 $D_h/2$。将
+$d$ 换成那个节点时，积分的变化量至多为
+$.65D_hL_1/2$。因此，断言
+\begin{equation}\label{comp:negative-assertion}
+ N_*+K+.65\left(\frac{S_hL_2}{4}+\frac{D_hL_1}{2}\right)<0
+\end{equation}
+证明了
+\[
+ \int_0^{.65}\max\{0,-G(d,s)\}\,\mathrm ds<-K
+                   \qquad(b\le d\le.697).
+\]
+结合式~\eqref{comp:positive-tail}，这就完整地给出了
+式~\eqref{cal:scalar-bounds} 中的负部不等式。
+
+\subsection{驻点所在矩形中的凸性}
+\label{comp:hessian}
+
+还需证明 $\mathcal D_0$ 上的原函数不等式。
+将其 $d$ 区间分成步长至多为 $.00004$ 的小段。
+将 $[0,.32621]$ 分成步长至多为 $.00008$ 的小段，
+并将 $.29420$ 列为节点。关于 $s$ 的累加必须
+从零开始，尽管仅在 $.29420$ 以上检验 Hessian 矩阵。
+
+对于 $d$ 区间 $D$ 和 $s$ 区间 $S_j$，采用完整的
+导数查询来求包围区间
+\[
+ F_1(D,S_j)\supseteq G_{dd}(D,S_j),\quad
+ F_2(D,S_j)\supseteq G_d(D,S_j),\quad
+ F_3(D,S_j)\supseteq G_s(D,S_j).
+\]
+对于单元 $D\times S_j$，若它与 $\mathcal D_0$ 相交，则下式给出
+映射 $(d,x)\mapsto g_d(x)$ 的 Hessian 矩阵三个元素的包围区间
+\begin{equation}\label{comp:hessian-entries}
+ \begin{split}
+ A_j&=\sum_{i<j}|S_i|F_1(D,S_i)
+                             +[0,|S_j|]F_1(D,S_j),\\
+ B_j&=F_2(D,S_j),\qquad C_j=F_3(D,S_j).
+ \end{split}
+\end{equation}
+第一行是直接的区间积分，并非中点
+求积。它既估计了完整的各子区间上的积分，也估计了
+最后一个子区间某一部分上的积分。在每个这样的单元上检验
+\begin{equation}\label{comp:hessian-assertions}
+ \inf A_j>0,\qquad \inf C_j>0,\qquad
+                         \inf(A_jC_j-B_j^2)>0.
+\end{equation}
+即使各因子相互关联，区间乘法也能包围
+行列式。这些不等式推出
+Hessian 矩阵在
+$\mathcal D_0$ 上几乎处处正定，因而特别地是半正定的。
+
+函数 $(d,x)\mapsto g_d(x)$ 属于
+该矩形某个邻域上的 $W^{2,\infty}$。为了说明
+从 Hessian 矩阵的界到凸性的过渡，在每个
+更小的内部矩形上作磨光。磨光后的 Hessian 矩阵是
+半正定的，所以磨光后的函数是凸的。局部
+一致收敛证明内部的凸性，再由
+连续性即可将边界包括进来。由
+引理~\ref{cal:stationarity}，$(p,x_0)$ 是一个内部
+驻点。因此
+\begin{equation}\label{comp:inner-conclusion}
+          2g_d(x)\ge2g_p(x_0)=K\qquad((d,x)\in\mathcal D_0).
+\end{equation}
+这一步使用了精确驻点，并未从函数的采样值
+推断凸性或驻点性质。
+
+\subsection{有限断言与标量结论}
+\label{comp:conclusion}
+
+为清楚起见，下面列出有限过程中的固定
+参数和待验证事项。
+\begin{center}
+\begin{tabular}{ll}
+\hline
+量 & 参数或所要求的断言\\
+\hline
+算术 & 分母 $2^{144}$，喷射阶数 $3$\\
+保留模态 & $i=0,1,\ldots,38$\\
+系数求和正方形 & $D=256$（当 $m=1$ 时），其余情形 $D=48$\\
+核心网格 & 每个样条区间上至多为 $.00022$\\
+核心断言 & $|c_1|<1$ 和式~\eqref{tail:finite-core-premise}\\
+径向表 & 如上所述，密度为 $8000$ 和 $24000$\\
+径向节点次序 & 严格分离条件~\eqref{comp:node-separation}
+                       对每对相邻节点均成立\\
+$\lambda$ 的积分 & 每个积分均用 $45000$ 个中点步，$s_0=.01$\\
+$K$ 的积分 & 步长至多为 $.0001$，导数网格步长为 $.0002$\\
+外部符号 & 式~\eqref{comp:tail-signs} 的所有断言\\
+全局导数网格 & 两个坐标的步长都至多为 $.0008$\\
+外部与负部网格 & $D_h\le.00019$，$S_h\le.00018$\\
+外部与负部断言 & 式~\eqref{comp:outer-assertion}、
+                                      \eqref{comp:negative-assertion}\\
+Hessian 矩阵网格 & $d$ 步长至多为 $.00004$，$s$ 步长至多为 $.00008$\\
+Hessian 矩阵断言 & 式~\eqref{comp:hessian-assertions} 在每个单元上均成立\\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{proposition}[有限断言的含义]
+\label{comp:finite-soundness}
+将本节给出的向外舍入区间运算过程应用于
+径向数据~\eqref{cal:radial-data}，保留从 $0$ 到
+$38$ 的模态，使用表中参数。若列出的每条断言
+都成立，则该过程的包围区间便证得有限核心前提
+\eqref{tail:finite-core-premise}、外部正性
+\eqref{comp:positive-tail}、在
+$\mathcal D_0$ 内部之外的原函数界、对每个 $d\ge b$ 成立的负部界，以及
+凸性界~\eqref{comp:inner-conclusion}，它们针对的都是精确的
+无穷模态函数。
+\end{proposition}
+\begin{proof}
+系数和及其在格上的尾项包围每个保留
+系数。直接的核心检验仅涉及有限多个
+模态，因而能推出
+式~\eqref{tail:uniform-error} 所需的前提。由式
+\eqref{comp:initial-integrals}--\eqref{comp:radial-odes} 以及
+中点公式的界，对每个径向步作归纳，即可证明
+表中节点和单元上的包围区间。节点分离性检查保证了
+建表和查询论证所用的步长为正、搜索数组
+有序。查询规则进而包围
+精确的无穷模态函数及其前两阶导数，
+包括常值区域的延拓。
+
+原点处的展开与中点误差证明了
+$\lambda,\mu,K$ 的包围区间有效。符号条件~\eqref{comp:tail-signs} 推出
+尾部为正。导数界、求积误差以及
+双线性插值证明外部的原函数断言。
+Lipschitz 估计证明负部断言。
+最后，式~\eqref{comp:hessian-entries} 包围了整个
+Hessian 矩阵，它的正定性和精确驻点条件给出
+式~\eqref{comp:inner-conclusion}。每个阶段都只使用在
+该阶段之前已经确立的包围区间。
+\end{proof}
+
+\paragraph{有限界。}
+程序 \texttt{certificate.cpp} 借助
+\texttt{core.hpp} 和 \texttt{grids.hpp} 实现了这一过程。三个文件和一个
+运行封装脚本都包含在 \texttt{verification} 目录中。
+一次已完成且带有防护检查的运行记录在
+\texttt{verification/README.md} 中，该文件将代码和公式的哈希值、
+运行元数据、保存的整数对及其下述解释关联起来。
+封装脚本编译并运行计算程序，不读取 TeX
+文稿。原稿到代码的对应关系和解析上的对应关系需要另作
+论证。
+区间分母为 $2^{144}$。下表给出向外舍入的
+投影值，区间断言则使用未经粗化的端点。
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+量 & 记录的投影值\\
+\midrule
+$\lambda$ & $[-6.7300312,-6.7300275]$\\
+$\mu$ & $[.4138830,.4138838]$\\
+$K$ & $[-.0034823,-.0034809]$\\
+$B(l)$ & $[1.0464643,1.0464644]$\\
+$f_0(l)$ & $[-1.2135966,-1.2135965]$\\
+$f(l)$ & $[.0044755,.0044772]$\\
+$-\pi B(l)-\lambda/2$ & $[.0774490,.0774509]$\\
+$m_*-E_0-E_I$ & $\ge .0000120$\\
+负部断言~\eqref{comp:negative-assertion} 的左端
+ & $\le -.0004585$\\
+$g_{dd}$ 在 $\mathcal D_0$ 上 & $\ge1.0529222$\\
+$g_{xx}$ 在 $\mathcal D_0$ 上 & $\ge .0128335$\\
+$\det\nabla^2g$ 在 $\mathcal D_0$ 上 & $\ge .0086252$\\
+\bottomrule
+\end{tabular}
+\end{center}
+这里先在各个矩形上分别包围行列式，然后
+才合并各个界。行列式并非用分别合并后的矩阵
+元素值域算出。全局导数界为便于
+展示而向外舍入如下
+\[
+ L_1\le7.4636170,\qquad L_2\le2.5091315,\qquad
+ L_3\le143.7890461,\qquad L_4\le315.1489689.
+\]
+这些导数数值是计算所得区间包的投影，
+并非另行执行的阈值断言。对于已标明的源文件，
+在记录的运行时假设下，已完成的运行使用未经粗化的区间端点
+验证了所列的有限断言。
+命题~\ref{comp:finite-soundness} 解释了这些断言为何
+能推出精确无穷模态函数所需的界。
+区间公式和值域覆盖论证确定了所包围的
+量，而解析截断估计则补上
+略去的模态。单靠舍入后的表或运行记录都不足以
+给出这些数学对应关系。
+
+\begin{theorem}[由有限验证得到的标量不等式]
+\label{comp:scalar}
+精确的常数与函数（见式
+\eqref{cal:constants} 和~\eqref{cal:primitive}）满足
+\[
+ K<0,\qquad 2g_d(x)\ge K\quad(d\ge b,\ x\ge0),\qquad
+ \int_0^\infty\max\{0,-G(d,s)\}\,\mathrm ds\le-K
+                                             \quad(d\ge b).
+\]
+\end{theorem}
+\begin{proof}
+已有记录的有限验证以及刚刚确立的对应
+关系给出了
+命题~\ref{comp:finite-soundness} 的假设。第一条断言是
+式~\eqref{comp:tail-signs} 的一部分。
+外部网格断言以及式~\eqref{comp:inner-conclusion}
+覆盖整个 $\mathcal D$。对于 $d\in[b,.697]$，尾部为正
+使得原函数在 $x=.65$ 之后递增，所以
+原函数的界可以推广到每个 $x\ge0$。对于 $d\ge.697$，
+$G(d,s)>0$ 对所有 $s\ge0$ 成立，因而 $g_d(x)\ge0>K/2$。
+负部估计在矩形上由
+式~\eqref{comp:negative-assertion} 得到，其被积函数在矩形外
+为零，这是由
+式~\eqref{comp:positive-tail} 推出的。以上恰好就是
+式~\eqref{cal:scalar-bounds}。
+\end{proof}

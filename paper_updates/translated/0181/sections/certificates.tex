@@ -1,0 +1,572 @@
+\section{有限证书}\label{sec:certificates}
+
+本附录补全下列两个引理所用的有限验证依据，即
+引理~\ref{interpolation:finite} 和引理~\ref{signs:bernstein}。
+我们给出精确输入，证明有限
+求积和的一致误差界，并列出对矩阵、
+残差和 Bernstein 系数的区间比较。最后一小节记录
+无穷尾部及连续范围内的符号论证所用的标量代入计算。
+所有有限小数均表示精确的有理数。
+
+主要计算用区间算术对 $N=256$ 的求积
+和求值，再利用下文证明的解析矩余项扩大区间。这就
+把所需的数值验证化归为有界有限和，无须
+假设某个数值积分或最优化过程收敛。
+无穷维情形下的求逆，以及插值节点之间和以外的符号结论，
+仍由正文中的分析论证推出。
+附录~\ref{ind:section} 给出备选的有理数方法，
+并分别说明其适用范围。
+
+\subsection{精确输入系数列与矩阵}\label{cert:inputs}
+
+表~\ref{tab:coefficients} 给出了每个节点处的系数，节点取遍
+$I_f=\mathcal N\cap[1,100]$。表中四个系数列均已乘以
+$10^{10}$，即表中的整数 $a$ 表示系数
+$a\,10^{-10}$。在所有节点 $n>100$ 处，两个近似系数列都为零。
+零点处的数据和常数项的精确值为
+\begin{equation}\label{cert:fixed-inputs}
+ (\widetilde c_{1,0},\widetilde d_{1,0},C_1)
+   =(1,.44,-.013),\qquad
+ (\widetilde c_{2,0},\widetilde d_{2,0},C_2)
+   =(0,-.368,.017).
+\end{equation}
+对表中函数求值时，一律计入零节点数据。
+构造算子 $S$ 的列时则不计入它们。
+直接作整数加法得到
+\begin{equation}\label{cert:table-norms}
+\begin{aligned}
+ \sum_{n\ge0}(|\widetilde c_{1,n}|+|\widetilde d_{1,n}|)
+   &=2.2516666247<2.29,\\
+ \sum_{n\ge0}(|\widetilde c_{2,n}|+|\widetilde d_{2,n}|)
+   &=.8927477314<2.29,\\
+ \sum_{n>40}(|\widetilde c_{1,n}|+|\widetilde d_{1,n}|)
+   &=.0000197471<.00002,\\
+ \sum_{n>40}(|\widetilde c_{2,n}|+|\widetilde d_{2,n}|)
+   &=.0000161623<.00002.
+\end{aligned}
+\end{equation}
+这里和下文系数和中的指标 $n\ge0$ 均遍历
+$\{0\}\cup\mathcal N$。
+
+\begingroup
+\small
+\setlength{\tabcolsep}{7pt}
+\begin{longtable}{r r r r r}
+\caption{系数的有理数逼近。四个系数列中的每一列都已
+乘以 $10^{10}$。}\label{tab:coefficients}\\
+\toprule
+$n$ & $10^{10}\widetilde c_{1,n}$ & $10^{10}\widetilde d_{1,n}$
+ & $10^{10}\widetilde c_{2,n}$ & $10^{10}\widetilde d_{2,n}$\\
+\midrule
+\endfirsthead
+\multicolumn{5}{c}{表~\thetable\ （续）}\\
+\toprule
+$n$ & $10^{10}\widetilde c_{1,n}$ & $10^{10}\widetilde d_{1,n}$
+ & $10^{10}\widetilde c_{2,n}$ & $10^{10}\widetilde d_{2,n}$\\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r}{下页续表}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\input{data/coefficients.tex}
+\end{longtable}
+\endgroup
+
+记 $J=\{1,3,4\}$ 及 $E=I_f\setminus J$。矩阵中对应于
+节点集的行与列总是先列出所有 $c$ 项，再列出所有 $d$ 项，
+每组内按节点递增的顺序排列。特别地，$J$ 上的次序为
+$(c_1,c_3,c_4,d_1,d_3,d_4)$。用来验证
+小规模矩阵之逆的两个有理矩阵为
+\begin{equation}\label{cert:Wplus}
+ W_+=10^{-4}\begin{pmatrix}
+ \input{data/W_plus.tex}
+ \end{pmatrix},
+\end{equation}
+\begin{equation}\label{cert:Wminus}
+ W_-=10^{-4}\begin{pmatrix}
+ \input{data/W_minus.tex}
+ \end{pmatrix}.
+\end{equation}
+这些矩阵是精确输入。下文利用 $W$ 论证求逆时
+只用到它们的乘积与列和，无须实际算出
+逆矩阵。随附的程序另作的求逆
+检验将在第~\ref{cert:evaluation}~节介绍。
+
+\subsection{矩和求积公式}\label{cert:quadrature}
+
+对支撑在节点上的有限输入 $p=PR$，若这些节点至多为 $100$，置
+\begin{equation}\label{cert:moments}
+ U_{p,l}(m,y)=\frac{y^l p^{(l)}(m)}{l!},\qquad
+ X_{p,l}(m,y)=\frac{y^l K_p^{(l)}(m)}{l!}.
+\end{equation}
+求积误差估计的适用范围将在
+引理~\ref{cert:moment-error} 中明确给出。
+
+我们使用第一 Fej\'er 求积公式，其余弦和权重
+见 \cite[第~2~节，公式~(2.3)]{Waldvogel2006}。本文权重
+为该文总质量为二的权重的一半，按区间平均值作了归一化。
+对于偶数 $N=256$，该公式末尾的余弦项为零。
+我们来证明所需的精确性、正性和误差界。
+置 $N=256$，并对 $0\le v<N$ 定义
+\begin{equation}\label{cert:rule}
+\begin{aligned}
+ \alpha_v&=\frac{v+1/2}{N},\qquad
+ o_v=\frac1N\left(1-2\sum_{a=1}^{127}
+             \frac{\cos(2a\pi\alpha_v)}{4a^2-1}\right),\\
+ \tau_{jv}&=\frac{2j-1+\cos(\pi\alpha_v)}{12}
+       \qquad(1\le j\le6).
+\end{aligned}
+\end{equation}
+将 $(t_{j-1},t_j)$ 上的积分换为在 $\tau_{jv}$ 处的求值，
+相应的权重为 $o_v/6$。为检验精确性，将一个多项式按
+Chebyshev 基 $T_k(\cos\theta)=\cos(k\theta)$ 展开。由
+$\theta_v=\pi\alpha_v$ 处的离散余弦正交性，可恢复它直到
+$255$ 次的系数。此基在 $[-1,1]$ 上的积分平均值为零
+（当 $k$ 为奇数时）或 $1/(1-k^2)$（当 $k$ 为偶数时）。这些正是
+式~\eqref{cert:rule} 中的系数，故求积公式对次数至多为 $255$ 的多项式精确。
+此外，
+\[
+ o_v\ge\frac1{256}\left(1-\sum_{a=1}^{127}\frac2{4a^2-1}\right)
+     =\frac1{256\cdot255}>0,\qquad \sum_v o_v=1.
+\]
+因此，六段合计的总权重为一。
+
+为清晰起见，本附录所用的第 $j$ 段上的完整密度为
+\begin{equation}\label{cert:density}
+ f_j(t)=2\pi\sum_n e^{-i\pi tn}
+ \left\{-\pi c_n\sum_{l=j}^6(t_l-t)P_l e^{i\pi t_ln}
+       +i d_n\sum_{l=j}^6 P_l e^{i\pi t_ln}\right\}.
+\end{equation}
+当零节点系数为输入的一部分时，计入节点 $0$。
+折叠原子的质量为 $e_jCP_j$，位置为 $t_j$，其中 $e_0=1$，且
+$e_j=2$（当 $j>0$ 时）。将这一密度和这些质量乘以相应因子，
+对于 $U$ 和 $X$，所乘的因子分别是
+\begin{equation}\label{cert:analytic-factors}
+ e^{i\pi tm}\frac{(i\pi ty)^l}{l!},\qquad
+ \lambda(t)e^{i\pi z(t)m}\frac{(i\pi z(t)y)^l}{l!}.
+\end{equation}
+求和之后再取实部。
+
+\begin{lemma}[矩的求积误差]\label{cert:moment-error}
+设 $p=PR$ 具有一个实系数列，支撑包含于 $\{0\}\cup I_f$，
+且 $\|(c,d)\|_1\le3$，并设 $C\in\RR$ 满足 $|C|\le1$。
+令 $m,y\in\RR$ 及 $l\in\{0,\ldots,30\}$ 满足
+$0\le m\le100$ 且 $|y|\le3/2$。
+采用求积公式~\eqref{cert:rule}，在求积节点和原子处
+精确求值，则误差小于 $10^{-22}$，这对每个矩
+$U_{p,l}(m,y)$ 和 $X_{p,l}(m,y)$ 都成立。
+\end{lemma}
+
+这一范围包含下文所用的所有基向量输入以及表中给出的两个输入。
+
+\begin{proof}
+置 $\rho=1/6$、$c_j=(2j-1)/12$、$a_j=c_j+ih$ 及
+$\Delta_j=|a_j|^2-\rho^2$。最后这些量从
+$\Delta_1=167/1200$ 递增到 $\Delta_6=389/400$，故圆盘
+$|t-c_j|\le\rho$ 不含极点 $-ih$。式
+\eqref{cert:density} 和~\eqref{cert:analytic-factors} 中的所有因子在其上均解析。
+对圆盘取倒数的计算是精确的，即对 $\zeta=1/(t+ih)$，
+\[
+ |1-a_j\zeta|^2-\rho^2|\zeta|^2
+ =\Delta_j\left|\zeta-\frac{\overline a_j}{\Delta_j}\right|^2
+   -\frac{\rho^2}{\Delta_j}.
+\]
+因此，取倒数将 $t+ih$ 所在的圆盘映满圆心为
+$(c_j-ih)/\Delta_j$、半径为 $\rho/\Delta_j$ 的圆盘。特别地，
+\[
+ |\zeta|\le\frac{|a_j|+\rho}{\Delta_j}
+       =\frac1{|a_j|-\rho}.
+\]
+右端随 $c_j$ 增大而减小，且 $|a_1|=\sqrt{601}/60$。
+因此，在每个圆盘上均有如下解析界：
+\[
+\begin{aligned}
+ |t|&\le\frac{13}{12}<1.1,\\
+ |\lambda(t)|&\le\frac{120}{\sqrt3(\sqrt{601}-10)}<4.774<5,\\
+ |z(t)|&\le\frac{80}{\sqrt{601}-10}+\frac25<5.912<6.2.
+\end{aligned}
+\]
+对于两个较精细的比较，只需将作为下界的有理数
+平方，得到 $1.732^2=2.999824<3$ 和 $24.515^2=600.985225<601$，再利用
+\[
+\begin{gathered}
+ 4.774(1.732)(24.515-10)=120.01826452>120,\\
+ (5.912-.4)(24.515-10)=80.00668>80.
+\end{gathered}
+\]
+变换 $z=-B\zeta-ih$ 对应的像圆盘的圆心为
+$-B(c_j-ih)/\Delta_j-ih$，半径为 $B\rho/\Delta_j$。因此，其最小
+虚部为 $B(h-\rho)/\Delta_j-h$。由于 $h>\rho$，
+它随 $\Delta_j$ 增大而减小，得到
+\begin{equation}\label{cert:disk-imaginary}
+ \operatorname{Im}z(t)\ge
+ B\frac{h-1/6}{c_j^2+h^2-(1/6)^2}-h
+ \ge-\frac{1402}{17505}>-.081.
+\end{equation}
+由于 $\sum_{l=1}^6|P_l|=10$，且 $|t_l-t|\le13/12$ 对 $l\ge j$ 成立，
+式~\eqref{cert:density} 在这个圆盘上的解析延拓具有
+如下上界：
+\[
+ 3\max\{2\pi^2\cdot10\cdot13/12,\,2\pi\cdot10\}
+       e^{100\pi/6}<1000e^{100\pi/6}.
+\]
+对除幂使用 $|a^l/l!|\le e^{|a|}$。计入所有因子后，
+直接被积函数及变换后被积函数的上界分别为
+\[
+\begin{aligned}
+ 1000e^{200\pi/6+1.5\pi\cdot1.1}&<5.38\cdot10^{50},\\
+ 5000e^{100\pi/6+100\pi\cdot.081+1.5\pi\cdot6.2}
+       &<1.51\cdot10^{50}.
+\end{aligned}
+\]
+因此可用共同的界 $M=10^{53}$。
+实区间半长为 $1/12$，即圆盘半径的一半。
+由 Cauchy 系数估计，Taylor 展开截到
+$255$ 次多项式后，其尾部以 $M\sum_{k=256}^{\infty}2^{-k}=M2^{-255}$ 为界。
+利用求积公式的精确性、积分与求积公式的正性及二者的总质量均为一，
+可知偏差至多为
+\begin{equation}\label{cert:quadrature-error}
+ 2^{-254}10^{53}<3.455\cdot10^{-24}<10^{-22}.
+\end{equation}
+原子另行求值，不产生求积误差。
+\end{proof}
+
+\subsection{区间求值}\label{cert:evaluation}
+
+对有限输入 $p$，其取值范围为
+引理~\ref{cert:moment-error} 的实有限输入域，再取一个节点行 $m\in I_f$，构造如下两个实数：
+\begin{equation}\label{cert:pair}
+ \mathcal S_m(p)=
+ \left(-\frac{X_{p,0}(m,1)}{Q_m},\;
+ \frac{D_mX_{p,0}(m,1)-X_{p,1}(m,1)}{Q_m}\right).
+\end{equation}
+当输入为 $c_n=1$ 或 $d_n=1$ 且其余数据均为零时，这两个数就是
+$S$ 的相应列在行节点 $m$ 处的元素。
+
+令 $D=S_{J,J}$ 及 $U=S_{J,E}$。
+
+对于 Bernstein 证书，我们严格采用三元组 $(i,m,y)$ 和
+阶数 $\nu$，它们由引理~\ref{signs:bernstein} 指定。特别地，$y$
+带符号，而且在 $m=1$ 处向左的区间不用于指标 $1$。
+用矩将其幂基系数表示为
+\begin{equation}\label{cert:power-from-moments}
+ T_r=\sigma_i y^{-\nu}
+ \left(U_{\widetilde p_i,r+\nu}(m,y)
+             +X_{\widetilde p_{3-i},r+\nu}(m,y)\right).
+\end{equation}
+带符号的缩放是精确的。由定义~\eqref{cert:moments}，
+$U_{p,l}(m,y)=y^lU_{p,l}(m,1)$，对 $X$ 也有同样的恒等式。
+因此，无论 $y$ 为正或为负，都有
+\[
+ T_r=\sigma_i y^r\left(U_{\widetilde p_i,r+\nu}(m,1)
+                 +X_{\widetilde p_{3-i},r+\nu}(m,1)\right).
+\]
+这就是程序在缓存未缩放的矩时所用的恒等式，
+此时 $y=1$，它保留了半间隙的方向。
+
+式~\eqref{cert:rule}、\eqref{cert:density}、
+\eqref{cert:analytic-factors}、\eqref{cert:pair} 和
+\eqref{cert:power-from-moments} 已经确定了
+下文有限证书中的全部和式。以下伪代码记录了这些和式的
+代数组织方式。一个测度是一个由数对 $(t,g)$ 组成的列表，排列次序
+与随附的区间算法实现一致，即先列出 $6\cdot256$ 个
+求积数对 $(\tau_{jv},o_v f_j(\tau_{jv})/6)$，其中
+$j=1,\ldots,6$ 位于最外层，$v=0,\ldots,255$ 位于最内层，然后列出七个
+原子数对 $(t_j,e_jCP_j)$，其中 $j=0,\ldots,6$。对于
+基向量输入，原子质量为零。伪代码并不逐字节记录执行过程。
+随附的源程序确定了一次实际区间计算中的具体算术运算与
+求和顺序，包括下面介绍的因子提取与缓存。
+
+\noindent
+\begin{minipage}{\linewidth}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+Moments(measure, m, y, L):
+    U[0..L] = 0; X[0..L] = 0
+    for (t,g) in measure:
+        lam = i/(b*(t+i*h))
+        z = -B/(t+i*h)-i*h
+        u = g*exp(i*pi*t*m)
+        v = g*lam*exp(i*pi*z*m)
+        for r = 0..L:
+            U[r] += real(u); X[r] += real(v)
+            u *= (i*pi*t*y)/(r+1)
+            v *= (i*pi*z*y)/(r+1)
+    return U,X
+
+Pair(measure,m):
+    U,X = Moments(measure,m,1,1)
+    return -X[0]/Q[m], (D[m]*X[0]-X[1])/Q[m]
+
+for 基向量列 c[n] or d[n], n in I_f:
+    measure = Measure(基向量列; 其余数据全为零)
+    column = stack Pair(measure,m), m in J
+    if n in J:
+        另构造行 m in E intersect [7,16]
+    test W[eta] 及缺陷矩阵和乘积矩阵的列和
+
+for i in {1,2}, m in I_f:
+    c,d = Pair(Measure(表中完整输入 3-i),m)
+    test abs(table_c[i,m]-c)
+    test abs(table_d[i,m]+indicator(i==1 and m==1)-d)
+
+for (i,m,y,nu) in 指定的各个半间隙情形:
+    U,X = 对表中两个完整输入求 Moments，直至 L=30
+    T[r] = sigma[i]*(U[i,r+nu]+X[3-i,r+nu])/y**nu
+    for k = 0..28:
+        Bk = T[0]; a = 1
+        for r = 1..k:
+            a *= (k+1-r)/(29-r)
+            Bk += a*T[r]
+        test Bk 的相应下界
+\end{lstlisting}
+\end{minipage}
+
+这里 \texttt{stack} 表示先列所有第一项，再列所有第二项。
+递推得到的 $a$ 等于 $\binom{k}{r}/\binom{28}{r}$。
+\texttt{Measure} 表示这个有限列表，没有引入额外的
+逼近。零点处的固定数据只用于表中的两个完整
+输入。复用一个测度就是复用它的整个有限列表。
+
+在随附的认证求值过程中，使用区间算术包围这些和式中的每个实数
+或复数。计算数对时，
+得到 $y=1$ 处的矩。计算 Bernstein 系数时，程序
+也在 $y=1$ 处计算并缓存未缩放的矩，再
+使用带符号的 $y^r$ 恒等式，见式~\eqref{cert:power-from-moments} 之后。
+将每个未缩放实矩的包围区间加上
+$[-10^{-22},10^{-22}]$，其依据是引理~\ref{cert:moment-error}。
+因此，解析余项对 Bernstein 系数
+包围半径的贡献以下式为界：
+\[
+\begin{aligned}
+ 2\cdot10^{-22}\sum_{r=0}^k
+   \frac{\binom{k}{r}}{\binom{28}{r}}|y|^r
+ &\le2\cdot10^{-22}\sum_{r=0}^{28}(3/2)^r\\
+ &=4\cdot10^{-22}\bigl((3/2)^{29}-1\bigr)<5.2\cdot10^{-17}.
+\end{aligned}
+\]
+最后一个不等式是精确的有理数比较。不能
+将 $10^{-22}$ 当作每个 Bernstein 系数未放大就可直接使用的误差。
+Arb 的舍入及依赖性效应可能使球进一步扩大，这些效应
+都会经过后续的乘积、取绝对值、列
+求和及 Bernstein 组合而传播。只有当
+整个包围区间都严格低于所断言的有理数界时，才接受该上界，
+而对下界则要求整个区间都严格高于它。此过程采用
+精确积分的包围区间，无须从观测到的数值吻合程度
+推断求积误差。
+
+球算术的包含方法见
+\cite{Johansson2017}。随附的实现通过
+python-flint 使用精度为 $192$ 位的 Arb。仅凭所引文献并不能
+认证此处的本地环境、各次调用的定义域或某次运行。
+入口程序 \path{verification/verify_all.py} 运行
+同一目录下的两个验证程序 \path{interval_certificate.py} 和
+\path{interval_bounds.py}。二者的输出记录 \path{finite.json} 和
+\path{scalar.json}，连同汇总记录 \path{summary.json}，
+都存入其 \path{results/} 子目录。
+第一个验证程序检验式~\eqref{cert:matrix-table}、
+\eqref{cert:exterior-block}、\eqref{cert:residual-bounds} 和
+\eqref{cert:bernstein-table} 中的精确界，以及全部 2436 个单独的 Bernstein
+不等式，见引理~\ref{signs:bernstein}。它还对
+四个有限夹逼区间作断言，即两个缺陷夹逼区间、外部块夹逼区间以及
+$(2,16,-1/2,28)$ 对应的夹逼区间。其全部比较与极值计算都采用
+完整的包围区间。
+
+下一小节中关于 $W$ 的数学论证只使用乘积
+与列和。随附的程序还调用经过认证的求逆例程，
+求出 $I-\eta D$ 的逆矩阵，并检验其逆矩阵与交叉乘积的范数，
+作为附加检验。关于 $W$ 的推导无须这些调用。
+
+\subsection{矩阵及残差证书}\label{cert:matrix-bounds}
+
+下面给出所列各个列范数的
+严格上界。最后三列只使用
+节点落在指定范围中的各列。这些界针对式
+\eqref{cert:pair} 中的精确算子元素。
+\begin{equation}\label{cert:matrix-table}
+\begin{array}{c|cc|ccc}
+ \eta&
+ \|W_\eta\|&
+ \|I-W_\eta(I-\eta D)\|&
+ \|W_\eta U_{7:9}\|&
+ \|W_\eta U_{12:16}\|&
+ \|W_\eta U_{19:100}\|\\ \hline
+ +1&30.84&.001&3.54&.44&.25\\
+ -1&1.83&.001&.73&.32&.17
+\end{array}
+\end{equation}
+未作乘法的外部块还满足
+\begin{equation}\label{cert:exterior-block}
+ \|S_{E\cap[7,16],J}\|<.088.
+\end{equation}
+这些不等式由
+第~\ref{cert:evaluation}~节介绍的认证包围计算证明。
+例如，两个缺陷范数分别位于下列包围区间中：
+\[
+\begin{gathered}
+ [.00025422624910652544,\ .00025422624910652546],\\
+ [.00042288165102553355,\ .00042288165102553357],
+\end{gathered}
+\]
+而外部块的范数位于包围区间
+$[.08688748182289641591,\ .08688748182289641592]$ 中。
+这些区间的端点均为经过向外舍入的有理数。
+
+列出的三个乘积范围构成 $E$ 的一个划分，故 $\|W_\eta U\|$ 是
+三组乘积范数中的最大值。由
+\eqref{cert:matrix-table} 和~\eqref{cert:exterior-block} 中的精确界直接得到
+主要的矩阵结论。置 $A_\eta=I-\eta D$。
+由于 $\|I-W_\eta A_\eta\|<.001$，由几何级数知有限方
+阵 $W_\eta A_\eta$ 可逆，因此
+$A_\eta$ 也可逆，且
+\[
+ A_\eta^{-1}=(W_\eta A_\eta)^{-1}W_\eta.
+\]
+由式~\eqref{cert:matrix-table} 得
+\[
+ \|A_\eta^{-1}\|<\frac{30.84}{1-.001}<32,\qquad
+ \|A_\eta^{-1}U\|<\frac{3.54}{1-.001}<3.7.
+\]
+式~\eqref{cert:exterior-block} 给出了余下的界 $<.09$，
+见引理~\ref{interpolation:finite}。
+
+对于表中的两个完整输入，包括式~\eqref{cert:fixed-inputs}，
+残差证书为
+\begin{equation}\label{cert:residual-bounds}
+\begin{aligned}
+ \left|\widetilde c_{i,m}+\frac{X_{\widetilde p_{3-i},0}(m,1)}{Q_m}\right|
+      &<3\cdot10^{-10},\\
+ \left|\widetilde d_{i,m}+\mathbf1_{\{i=1,\ m=1\}}
+       +\frac{X_{\widetilde p_{3-i},1}(m,1)
+                  -D_mX_{\widetilde p_{3-i},0}(m,1)}{Q_m}\right|
+      &<3\cdot10^{-10}
+       \qquad(i=1,2,\ m\in I_f).
+\end{aligned}
+\end{equation}
+第~\ref{cert:evaluation}~节的主要求值方案对这些精确残差证明了
+\eqref{cert:residual-bounds}。由于
+$3\cdot10^{-10}<10^{-9}$，将这些不等式、前述主要
+矩阵结论及式~\eqref{cert:table-norms} 结合，即可证明
+引理~\ref{interpolation:finite} 中的全部有限断言。
+
+\subsection{Bernstein 系数证书}\label{cert:bernstein-bounds}
+
+\begin{samepage}
+令 $B_{i,m,y,k}$ 表示和式 $B_k$，其定义见
+\eqref{signs:bernstein-bound}。下表每个表项均为
+其所在行中每个相应和式的严格下界，这对所有 $0\le k\le28$ 以及适用时半间隙的两个
+方向均成立。
+\begin{equation}\label{cert:bernstein-table}
+\begin{array}{c|cc}
+ m& i=1&i=2\\ \hline
+ 0&\text{---}&.762\\
+ 1&.314&.191\\
+ 3,4&.028&.024\\
+ 7,9&.114&.112\\
+ 12,13,15,16&.0105&.0094\\
+ 19,21&.123&.113\\
+ 24,25,27,28&.0111&.0113\\
+ 31,33&.121&.126\\
+ 36,37,39,40&.0107&.0115
+\end{array}
+\end{equation}
+\end{samepage}
+这些界针对表中函数的精确导数，
+没有对导数作舍入来使之满足插值恒等式。
+例如，$(i,m,y,k)=(2,16,-1/2,28)$ 处的系数位于包围区间
+\[
+ [.00951875955680,\ .00951875955684].
+\]
+对于表中函数的精确导数，第~\ref{cert:evaluation}~节的主要求值方案证明了
+分组界~\eqref{cert:bernstein-table}。
+列出的每个下界都强于
+\eqref{signs:bernstein-bound} 中相应的阈值。因此，这些精确的分组
+界蕴涵引理~\ref{signs:bernstein}。
+
+\subsection{标量包络与符号界}\label{cert:scalar-bounds}
+
+余下的有限次代入计算涉及初等实表达式。
+对于前述端点包络和密度包络，即
+\eqref{interpolation:piece-envelopes} 中的包络，只需检验其中指定的
+有限个端点和剩余类。对于
+$|\lambda|$、$|z|$ 和 $\operatorname{Im}z$，端点公式使用有理数与
+平方根。密度表达式还用到正弦与余弦，
+其自变量为 $\pi$ 的有理数倍。端点检验由
+前面用过的同一套初等包围区间认证，借助单调性和
+凸性将其推广到整个区间的论证已在
+第~\ref{sec:interpolation}~节给出。
+
+对于式~\eqref{interpolation:row-envelope} 中的行包络，经过认证的
+向外舍入界为
+\begin{equation}\label{cert:row-substitutions}
+\begin{array}{c|c}
+ \text{行截断值 }x&\text{有限包络和的上界}\\ \hline
+ 0&27.618723\\
+ 4&.269094\\
+ 16&.014122\\
+ 100&4.617010\cdot10^{-10}
+\end{array}
+\end{equation}
+对于截断值 $100$，原子列的相应量小于
+$3.131186\cdot10^{-8}$。由这些界可推出全部行尾部常数，
+即第~\ref{sec:interpolation}~节中用到的那些常数。
+
+在符号证明中，以下向外舍入界记录了相关的
+代入计算。表达式本身，以及它们能控制
+整个区间或尾部的原因，可在引用的各式处找到。
+\begin{center}
+\begin{tabular}{p{.65\linewidth}r}
+\toprule
+表达式 & 经认证的界\\
+\midrule
+\eqref{signs:rational-lower-sum}，指标 $1$ & $>.01206834$\\
+\eqref{signs:rational-lower-sum}，指标 $2$ & $>.01656468$\\
+$\sum_{j=1}^6 M_j(\pi t_j)^2/6$ & $<76.043$\\
+式 \eqref{signs:tail-second-derivative} 的右端，
+取最后一次比较之前的表达式 & $<.005303$\\
+式 \eqref{signs:perturbation-envelope} 除以 $\nu!$，
+$(s_*,\nu)=(0,0)$ & $<.003189$\\
+同一表达式，$(s_*,\nu)=(1/2,1)$ & $<.003736$\\
+同一表达式，$(s_*,\nu)=(1/2,2)$ & $<.009146$\\
+同一表达式，$(s_*,\nu)=(2,2)$ & $<.001796$\\
+$2.29\sum_{j=1}^6M_j/6+.017\sum_{j=0}^6m_j^*$ & $<72.669$\\
+\bottomrule
+\end{tabular}
+\end{center}
+在第四行中，表达式指含有
+$.00005\cdot77$ 的显式和，而非其左边的导数上确界。
+对于式~\eqref{signs:taylor-representatives} 的五个情形，
+$\mathcal E(m,Y,\nu)$ 的相应界
+（见式 \eqref{signs:taylor-bound}）为
+\begin{equation}\label{cert:taylor-substitutions}
+\begin{array}{c|c}
+ (m,Y,\nu)&\text{上界}\\ \hline
+ (0,1/2,0)&1.578\cdot10^{-10}\\
+ (1,1,1)&2.007\cdot10^{-5}\\
+ (1,1,2)&5.735\cdot10^{-6}\\
+ (3,1,2)&9.581\cdot10^{-11}\\
+ (4,3/2,2)&6.133\cdot10^{-7}
+\end{array}
+\end{equation}
+前两个关于有理部分的界只需作精确的分数
+加法即可得到。其余列出的标量界均通过
+代入显式的指数、三角和有理表达式并
+向外取包围区间得到。标量验证程序记录了
+22 个具名的严格比较，即四个行代入计算、原子尾部、
+符号表中的九行、五个 Taylor 代表情形及三个
+涉及圆盘上被积函数和求积的比较。它还检验端点
+和剩余类包络、较粗的行尾部比较、有限块之逆的
+代入计算（所得界小于 $90$），
+以及使用 $91$ 和 $2540$ 的距离代入计算。由
+Schur 估计导出这些全空间系数的过程，仍是
+第~\ref{sec:interpolation}~节中的分析论证。
+程序对圆盘的断言采用较粗的界 $5$ 和 $6.2$，对应的量分别为
+$|\lambda|$ 和 $|z|$。更精细的界 $4.774$ 和 $5.912$ 在上文已通过
+分析论证证明，标量程序并未逐字写出这些断言。
+在六个间隙中点处，程序计算定义 $P$ 的乘积，
+检验每个商都大于 $.68$，但没有对
+这些值的符号根式恒等式作断言。这里没有对
+插值节点之间的某个未知函数作任何抽样。
+利用对数凹性的论证和精确中点值，
+引理~\ref{signs:P-lower-bound} 给出了 $P$ 的全局下界。

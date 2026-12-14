@@ -40,6 +40,43 @@ jobs:
           name: upstream
           path: runtime/upstream.json
           if-no-files-found: error
+  certificate-182:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            tools
+            paper_updates/original/0182
+      - name: Check formula and source hashes
+        run: python3 -I -B tools/certificate182.py
+      - name: Select full recomputation
+        id: select
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] ||
+             ! git diff --quiet HEAD^ HEAD -- tools/certificate182.py paper_updates/original/0182; then
+            echo 'compute=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Recompute six stages and compare 22 integer pairs
+        if: steps.select.outputs.compute == 'true'
+        run: |
+          if ! test -f /usr/include/boost/multiprecision/cpp_int.hpp || ! command -v g++; then
+            sudo apt-get -o Acquire::Retries=3 update -qq
+            sudo apt-get -o Acquire::Retries=3 install -y g++ libboost-dev
+          fi
+          python3 -I -B tools/certificate182.py --run "$RUNNER_TEMP/certificate-182"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.select.outputs.compute == 'true'
+        with:
+          name: certificate-182
+          path: |
+            ${{ runner.temp }}/certificate-182/run-receipt.json
+            ${{ runner.temp }}/certificate-182/*.log
+          if-no-files-found: error
   papers:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
@@ -70,6 +107,7 @@ jobs:
           sudo apt-get "${opts[@]}" install -y --no-install-recommends "${packages[@]}"
           python -m pip install PyMuPDF==1.26.6
       - run: python tools/test_structure.py
+      - run: python -m unittest discover -s tools -p test_certificate182.py
       - run: python tools/check.py
       - name: Rebuild and compare every page
         run: |
@@ -140,6 +178,9 @@ jobs:
             "$hilbert/Affine/SmoothFiberAlgebra.lean"
             "$hilbert/Affine/TestGluing.lean"
             "$hilbert/AffineOpen/ResidueDetection.lean"
+            "$hilbert/AlgebraTensorFunctor.lean"
+            "$hilbert/AlgebraicallyClosedConstants.lean"
+            "$hilbert/AlternatingConeSums.lean"
           )
           inputs=(Mathlib/Util/AliasIn.lean)
           for file in "${targets[@]}"; do

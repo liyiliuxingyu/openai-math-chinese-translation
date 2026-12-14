@@ -1,0 +1,379 @@
+\section{补充的系数估计与尾部估计}
+\label{sec:scientific-support}
+
+证明使用了系数包围区间和略去模态的估计，
+见第~\ref{tail:section} 节和第~\ref{sec:computation} 节。本附录
+为相同的有限系数和给出一个独立的整数递推式，
+并为相同的略去模态级数给出其他精确界。这些
+论证是补充性的，既不为标量定理增添
+假设，也不取代其中使用的导数解析界与有限个保留模态
+所满足的前提条件。
+
+\subsection{格系数的独立递推式}
+\label{supp:coefficient-recurrence}
+
+固定整数对 $(n,q)\ne(0,0)$，记
+\[
+ A=2n+q,\qquad N=n^2+nq+q^2,\qquad
+ \zeta=A+i\sqrt3q,\qquad w=\frac{\zeta}{2}.
+\]
+于是 $w=n+q/2+i\sqrt3q/2$，$N=|w|^2>0$ 且
+$|\zeta|^2=4N$。余体积为一的三角格上的点为
+$aw$，其中 $a=\sqrt{2/\sqrt3}$。对于 $m\geq0$，置
+\[
+ r_m(n,q)=\operatorname{Re}(\zeta^{6m}).
+\]
+两个数 $u=\zeta^6$ 和 $v=\overline{\zeta}^{6}$ 满足
+\[
+ u+v=2r_1,\qquad uv=(4N)^6,
+\]
+从而满足 $X^2-2r_1X+(4N)^6=0$。将该方程分别
+乘以 $u^{m-1}$ 和 $v^{m-1}$，再相加，即得整数
+递推式
+\begin{equation}
+ \begin{split}
+ r_0&=1,\\
+ r_1&=A^6-45A^4q^2+135A^2q^4-27q^6,\\
+ r_{m+1}&=2r_1r_m-(4N)^6r_{m-1}\qquad(m\geq1).
+ \end{split}
+ \label{supp:real-recurrence}
+\end{equation}
+这里右端所有量均为整数。这就对
+每个格点都证明了递推式，无须对复数的幂进行数值
+逼近。
+
+由二项式定理可精确确定其分子。由于只有
+$i\sqrt3q$ 的偶次幂才可能具有非零的实部，故
+\begin{equation}
+ r_m(n,q)=\sum_{j=0}^{3m}(-1)^j\binom{6m}{2j}
+                 A^{6m-2j}(3q^2)^j.
+ \label{supp:binomial-numerator}
+\end{equation}
+这就是式~\eqref{comp:coefficient-summand} 中的分子，其中用
+$q$ 表示第二个整数坐标。事实上，
+$w^{-6m}=\overline{w}^{6m}/N^{6m}$，所以
+\begin{equation}
+ \operatorname{Re}(w^{-6m})
+ =\frac{r_m(n,q)}{2^{6m}N^{6m}}
+ =\frac{r_m(n,q)}{(64N^6)^m}.
+ \label{supp:reciprocal-power}
+\end{equation}
+因此，递推式与二项式表达式对每个点和每个模态都一致，
+其适用范围不限于选定的有限多个比较。
+
+\paragraph{按范数分组。}
+对于正整数 $D$，令
+\[
+ \mathcal Q_D=\{(n,q)\in\Z^2:\ |n|,|q|\leq D,\ (n,q)\ne(0,0)\},
+ \qquad
+ R_{m,N}(D)=\sum_{\substack{(n,q)\in\mathcal Q_D\\n^2+nq+q^2=N}}
+                         r_m(n,q).
+\]
+逐点算出分子之后，可在式
+\eqref{supp:reciprocal-power} 中合并同分母的项，即
+\begin{equation}
+ \sum_{(n,q)\in\mathcal Q_D}\operatorname{Re}(w^{-6m})
+ =\sum_{N\geq1}\frac{R_{m,N}(D)}{(64N^6)^m}.
+ \label{supp:norm-grouping}
+\end{equation}
+只有有限多个正的范数出现。重要的是，
+递推先于这种分组。固定 $D$，将式
+\eqref{supp:real-recurrence} 在一个范数壳层上求和得
+\[
+ R_{m+1,N}(D)
+ =2\sum_{\substack{(n,q)\in\mathcal Q_D\\n^2+nq+q^2=N}}
+       r_1(n,q)r_m(n,q)-(4N)^6R_{m-1,N}(D).
+\]
+一般而言，第一个和不能用 $r_1$ 的某一个值乘以
+$R_{m,N}(D)$ 代替。例如，$(7,0)$ 和 $(5,3)$ 都有 $N=49$，但
+它们的 $r_1$ 的值分别为 $7\,529\,536$ 和 $-4\,912\,064$。
+可逐点应用递推式，也可在具有同一数对
+$(N,r_1)$ 的组内应用递推式，然后才能将范数相同的各项全部合并。
+
+对于有限系数的包围区间，取 $D=256$（当 $m=1$ 时）以及 $D=48$
+（当 $2\leq m\leq38$ 时）。略去的无量纲和的绝对值
+至多为
+\[
+ E_{m,D}=8(4/3)^{3m}\frac{D^{2-6m}}{6m-2}
+\]
+这是由式~\eqref{tail:coefficient-square} 得到的。因此，要得到系数 $c_m$ 的
+包围区间，只需把 $[-E_{m,D},E_{m,D}]$ 加到式
+\eqref{supp:norm-grouping} 中的有限和上，再乘以正因子
+$a^{-6m}/(6m)$。分组不会改变正方形和略去的尾部。
+
+\paragraph{复数的数对表示与区间包含关系。}
+有限计算也可以保留两个实分量。记
+\[
+ \zeta^6=r_1+i\sqrt3\,s_1,\qquad
+ s_1=6A^5q-60A^3q^3+54Aq^5.
+\]
+乘法法则
+\[
+ (x+i\sqrt3y)(x'+i\sqrt3y')
+ =(xx'-3yy')+i\sqrt3(xy'+yx')
+\]
+表明，从 $(x_0,y_0)=(1,0)$ 出发，
+\[
+ (x_{m+1},y_{m+1})
+ =(x_mr_1-3y_ms_1,\ x_ms_1+y_mr_1)
+\]
+恰好表示 $\zeta^{6(m+1)}$。特别地，$x_m=r_m$，且相应的实
+分量满足式~\eqref{supp:real-recurrence}。这就是有限计算中使用的复数数对
+递推，同样先逐点应用它，再
+按范数分组。由 $n>0$ 或者 $n=0$ 且 $q>0$ 确定的半个正方形，恰好包含
+每对 $(n,q),(-n,-q)$ 中的一个点。由于 $6m$ 为偶数，两个实
+分子相同，因此把半个正方形中各点的贡献乘以二是合理的。
+
+为完整起见，分组还能解释一个区间包含关系。
+固定分母 $Q=2^{144}$，令
+\[
+ \mathcal I_Q(x)=
+ \left[\frac{\lfloor Qx\rfloor}{Q},
+       \frac{\lceil Qx\rceil}{Q}\right]
+ \qquad(x\in\mathbb Q).
+\]
+对任意有限有理数列 $x_1,\ldots,x_h$，由初等不等式
+\[
+ \left\lfloor\sum_jQx_j\right\rfloor\geq\sum_j\lfloor Qx_j\rfloor,
+ \qquad
+ \left\lceil\sum_jQx_j\right\rceil\leq\sum_j\lceil Qx_j\rceil
+\]
+得到
+\begin{equation}
+ \mathcal I_Q\left(\sum_jx_j\right)
+       \subseteq\sum_j\mathcal I_Q(x_j).
+ \label{supp:interval-grouping}
+\end{equation}
+将此用于每个范数壳层中的精确有理数。对每个壳层
+的和只转换一次，再对壳层求和，所得结果包含在
+对每个点分别转换所得到的包围区间内。加上相同的向外舍入尾部区间
+再乘以同一个正缩放因子的包围区间仍保持包含关系，
+因为区间加法、区间乘法及向外舍入都关于
+包含关系单调。此断言假设两边采用相同的基本舍入规则、
+尾部包围区间及缩放因子的包围区间。若对这些包围区间作不同的
+选取，仅凭精确代数运算并不能断言端点相同
+或存在包含关系。
+
+\subsection{略去模态的其他精确界}
+\label{supp:tail-bounds}
+
+对于允许的指标 $k=234,240,\ldots$，将加权求和项
+$(k+1)^4w_k$（见式~\eqref{tail:w-definition}）拆成四个正有理数，
+\begin{align*}
+ t_1(k)&=10^6\,30(k+1)^4k^2(13/20)^k,\\
+ t_2(k)&=10^6(3\cdot10^6)(k+1)^4k^3(1/2)^k,\\
+ t_3(k)&=10^6\,5600(k+1)^4k^5(3/5)^k,\\
+ t_4(k)&=10^6(7\cdot10^{11})(k+1)^4k^2(289/500)^k.
+\end{align*}
+则
+\[
+ \mathfrak a=\sum_{j=0}^{\infty}\sum_{i=1}^4t_i(234+6j).
+\]
+这里的 $\mathfrak a$ 与式~\eqref{tail:weighted-sum} 中相同，应与
+格的尺度 $a$ 区分。若
+\[
+ (p_i,\beta_i)=(2,13/20),(3,1/2),(5,3/5),(2,289/500),
+\]
+按 $i=1,2,3,4$ 的顺序取值，则相邻两项的精确比值为
+\begin{equation}
+ \rho_i(k)=\frac{t_i(k+6)}{t_i(k)}
+ =\left(\frac{k+7}{k+1}\right)^4
+  \left(\frac{k+6}{k}\right)^{p_i}\beta_i^6.
+ \label{supp:component-ratios}
+\end{equation}
+两个有理因子在 $k>0$ 时都递减，故每个 $\rho_i(k)$ 都递减。
+四个未经舍入的初始比值为
+\[
+ \begin{array}{c|c}
+ i&\rho_i(234)\\ \hline
+ 1&(241/235)^4(40/39)^2(13/20)^6\\
+ 2&(241/235)^4(40/39)^3(1/2)^6\\
+ 3&(241/235)^4(40/39)^5(3/5)^6\\
+ 4&(241/235)^4(40/39)^2(289/500)^6.
+ \end{array}
+\]
+下面同时精确检验这四个比值均小于 $1/10$。
+由整数比较
+\begin{align*}
+ 9\cdot241^4=30\,360\,623\,049
+   &<30\,498\,006\,250=10\cdot235^4,\\
+ 7\cdot40^5=716\,800\,000
+   &<721\,793\,592=8\cdot39^5,\\
+ 800\cdot13^6=3\,861\,447\,200
+   &<4\,032\,000\,000=63\cdot20^6
+\end{align*}
+并利用 $p_i\leq5$ 和 $0<\beta_i\leq13/20$，可得
+\begin{equation}
+ \rho_i(234)
+ \leq(241/235)^4(40/39)^5(13/20)^6
+ <\frac{10}{9}\frac87(13/20)^6<\frac1{10}
+ \quad(1\leq i\leq4).
+ \label{supp:initial-ratio-bound}
+\end{equation}
+
+\paragraph{三个几何级数界。}
+置 $T_0=\sum_{i=1}^4t_i(234)$。为便于将其精确比较
+完全写成整数形式，令
+\begin{align*}
+ C_{234}={}&30\cdot234^2\cdot325^{234}
+ +3\cdot10^6\cdot234^3\cdot250^{234}\\
+ &+5600\cdot234^5\cdot300^{234}
+ +7\cdot10^{11}\cdot234^2\cdot289^{234}.
+\end{align*}
+取公分母 $500^{234}$ 得
+\[
+ T_0=\frac{10^6\,235^4 C_{234}}{500^{234}},\qquad
+ 10^{29}235^4 C_{234}<156\cdot500^{234}.
+\]
+上面的整数不等式恰好就是
+$T_0<156/10^{23}$。特别地，
+\begin{equation}
+ \frac{10}{9}T_0<\frac{1560}{9\cdot10^{23}}
+       <\frac2{10^{21}},
+ \label{supp:first-sum-bound}
+\end{equation}
+其中最后一个比较归结为 $1560<1800$。
+
+令 $\rho_{\max}=\max_{1\leq i\leq4}\rho_i(234)$，并定义三个
+精确的有理数上界
+\[
+ A_{\rm coarse}=\frac{10}{9}T_0,\qquad
+ A_{\rm common}=\frac{T_0}{1-\rho_{\max}},\qquad
+ A_{\rm component}=\sum_{i=1}^4
+                \frac{t_i(234)}{1-\rho_i(234)}.
+\]
+由比值的递减性可知
+$t_i(234+6j)\leq t_i(234)\rho_i(234)^j$。对这些几何级数形式的
+控制量求和，再用式~\eqref{supp:initial-ratio-bound}，就证得
+\begin{equation}
+ \mathfrak a\leq A_{\rm component}
+ \leq A_{\rm common}<A_{\rm coarse}<\frac2{10^{21}}.
+ \label{supp:geometric-bounds}
+\end{equation}
+第二个不等式成立是因为
+$1-\rho_i(234)\geq1-\rho_{\max}>0$。采用公比的估计
+只保留最大的初始比值，而逐分量的估计则保留
+每个初始比值。两者均改进了粗略的因子 $10/9$。
+
+\paragraph{精确部分和与正的余项界。}
+恰有 $62$ 个允许的指标，从 $234$ 直到 $600$，因为
+$600=234+6\cdot61$。定义有限有理数和
+\begin{equation}
+ P_{600}=\sum_{i=1}^4\sum_{j=0}^{61}t_i(234+6j)
+ \label{supp:partial-600}
+\end{equation}
+及正有理数
+\begin{equation}
+ R_{606}=\sum_{i=1}^4\frac{t_i(606)}{1-\rho_i(606)},\qquad
+ \rho_i(606)=\left(\frac{613}{607}\right)^4
+             \left(\frac{102}{101}\right)^{p_i}\beta_i^6.
+ \label{supp:remainder-606}
+\end{equation}
+每个分子都为正，且
+$0<\rho_i(606)<\rho_i(234)<1/10$，所以 $R_{606}>0$。从
+下一个模态 $606$ 开始几何级数估计，而不从最后一个已计入的
+模态 $600$ 开始，即得
+\begin{equation}
+ P_{600}<\mathfrak a\leq P_{600}+R_{606}.
+ \label{supp:partial-tail-bound}
+\end{equation}
+第一个不等式严格成立，因为后续各项均为
+正数。数 $R_{606}$ 是余项的一个上界，这里没有
+断言余项就等于它。
+
+这一改进后的界不超过逐分量的界。对
+第 $i$ 个分量，置 $r=\rho_i(234)$。则
+$t_i(606)\leq t_i(234)r^{62}$ 且 $\rho_i(606)\leq r$，而其部分和的每一项
+至多为 $t_i(234)r^j$。因此
+\[
+ \sum_{j=0}^{61}t_i(234+6j)
+       +\frac{t_i(606)}{1-\rho_i(606)}
+ \leq t_i(234)\left(\sum_{j=0}^{61}r^j+
+                         \frac{r^{62}}{1-r}\right)
+ =\frac{t_i(234)}{1-r}.
+\]
+对 $i$ 求和可知，$P_{600}+R_{606}$ 不超过
+$A_{\rm component}$（见式~\eqref{supp:geometric-bounds}）。这些有限界均
+为精确有理数。即使经过舍入的数值显示使
+$P_{600}$ 和 $P_{600}+R_{606}$ 看起来相等，也不会改变
+式~\eqref{supp:partial-tail-bound}。
+
+\paragraph{用有理数运算传播至径向误差。}
+可以将改进后的界直接代入传播
+估计，见第~\ref{tail:propagation} 节。它们不取代该节的模态
+解析界或有限情形的前提条件
+式~\eqref{tail:finite-core-premise}。保留部分的二阶 $B_1$ 范数
+仍以 $6000$ 为界，而加权三阶 $D_i$ 范数以
+$2\cdot10^6$ 为界。再回顾
+\begin{equation}
+ W_*=4\sum_{k=234,240,\ldots}w_k
+ \leq4\sum_{k=234,240,\ldots}(k+1)^4w_k=4\mathfrak a,
+ \label{supp:W-bound}
+\end{equation}
+因此将 $W_*$ 替换为 $4\mathfrak a$ 得到的是上界，并无恒等关系。
+汇集式
+\eqref{tail:f-estimate} 中积分与模态范数的贡献，再利用 $\pi<22/7$，得到如下有理
+表达式，其中 $A,W\geq0$，
+\begin{align}
+ \mathcal F(A,W)={}&2\frac{22}{7}(3W+16A)\notag\\
+ &+\frac12\bigl(60000W+8A+12(2\cdot10^6)W
+       +48(6000+W)A\notag\\
+ &\hspace{30mm}+8(2\cdot10^6)A+16A^2\bigr).
+ \label{supp:rational-error-expression}
+\end{align}
+各项依次为源项积分、$S_2$ 的误差、
+线性项 $D_i$ 的误差、保留及略去的混合项 $D_iH_{k_i}$ 的误差，
+以及二次项 $D_iD_j$ 的误差。由界 $\pi<22/7$ 和
+式~\eqref{tail:f-estimate} 得
+$|f_0-\widetilde f_0|_{2,t}\leq\mathcal F(\mathfrak a,W_*)$。
+$\mathcal F$ 的每个系数均非负。因此以上任意一个
+有理数上界 $A$，只要 $\mathfrak a\leq A$，就满足
+\[
+ |f_0-\widetilde f_0|_{2,t}
+ \leq\mathcal F(\mathfrak a,W_*)\leq\mathcal F(A,4A).
+\]
+直接合并有理项，得到精确恒等式
+\begin{equation}
+ \mathcal F(A,4A)=A\bigl(56\,264\,180+104A\bigr).
+ \label{supp:rational-error-coefficient}
+\end{equation}
+例如，源项贡献 $176A$，其余一次
+项贡献 $56\,264\,004A$，二次项贡献
+$104A^2$。
+
+置 $A_0=2/10^{21}$。上文 $\mathfrak a$ 的每个有理数上界均
+小于 $A_0$，而式
+\eqref{supp:rational-error-coefficient} 中的系数随 $A$ 递增。
+因而由精确比较
+\[
+ 56\,264\,180+\frac{208}{10^{21}}
+ <56\,264\,181<6\cdot10^7
+\]
+即得所断言的系数界。更具体地说，
+\[
+ \mathcal F(A_0,4A_0)
+ =\frac{112\,528\,360}{10^{21}}+\frac{416}{10^{42}}
+ <\frac{12}{10^{14}}.
+\]
+二阶范数为
+$|F|_{2,t}=|F(t)|+|F'(t)|+|F''(t)|/2$。因此，在估计二阶导数时，
+与估计函数值和一阶导数不同，需计入因子 $2$，
+\[
+ |f_0''-\widetilde f_0''|
+ \leq2|f_0-\widetilde f_0|_{2,t}
+ <\frac{24}{10^{14}}=2.4\cdot10^{-13}.
+\]
+对于角向函数，式~\eqref{tail:e-estimate} 同样给出
+完全用有理数进行的比较
+\[
+ |e''-\widetilde e''|
+ \leq2\bigl(16(2\cdot10^6)A_0+32A_0^2\bigr)
+ =\frac{128\,000\,000}{10^{21}}+\frac{256}{10^{42}}
+ <\frac{13}{10^{14}}=1.3\cdot10^{-13}.
+\]
+函数值与一阶导数可直接用相应的范数估计，无须这个
+因子。因此，这些有理数备选方法仍保证误差阈值
+$10^{-11}$ 对式~\eqref{tail:uniform-error} 中的全部六个量在 $[b,l]$ 上均成立。
+对于 $t\geq l$，仍应采用精确延拓公式~\eqref{tail:exterior-formula}，
+而不对无界半径主张存在一致的
+绝对误差界。

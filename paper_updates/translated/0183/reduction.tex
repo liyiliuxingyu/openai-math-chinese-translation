@@ -1,0 +1,120 @@
+\section{从方差界到体积}
+\label{sec:reduction}
+
+我们先由下面的方差界推出定理~\ref{thm:main}。
+对概率测度 $\mu$，记
+$\E_\mu f=\int f\,d\mu$ 及
+$\Var_\mu(f)=\E_\mu(f-\E_\mu f)^2$。
+
+\begin{proposition}[方差界]\label{prop:variance}
+设 $n\ge2$，$N\ge1$，$q\ge2$ 为偶整数，且 $\eps>0$。
+设 $p_1,\ldots,p_N\in\R^n\setminus\{0\}$ 且 $h_1,\ldots,h_N>0$。
+置
+\begin{equation}\label{eq:potential}
+ \psi_i(x)=\left(\frac{\langle p_i,x\rangle}{h_i}\right)^q,
+ \qquad V(x)=\frac{\eps}{2}|x|^2+\sum_{i=1}^N\psi_i(x),
+ \qquad d\mu=Z^{-1}e^{-V(x)}\,dx,
+\end{equation}
+其中 $Z=\int_{\R^n}e^{-V(x)}\,dx$。对所有实数 $b_1,\ldots,b_N$，有
+\begin{equation}\label{eq:variance}
+ \Var_\mu\left(\sum_{i=1}^N b_i\psi_i\right)
+ \le\sum_{i=1}^N b_i^2\E_\mu\psi_i.
+\end{equation}
+\end{proposition}
+
+这里的高斯项使 $Z$ 有限，即使向量 $p_i$
+没有张成 $\R^n$ 也是如此。所有多项式矩均有限。
+命题~\ref{prop:variance} 的证明见第~\ref{sec:moment}--\ref{sec:variance} 节。
+
+
+证明中将建立对偶估计
+\[
+ \sum_{i=1}^N\frac{(\E_\mu u\psi_i)^2}{\E_\mu\psi_i}
+ \le \E_\mu u^2
+ \qquad\text{对每个中心化偶函数 }u\in L^2(\mu).
+\]
+这里，中心化是指 $\E_\mu u=0$。分母均为正，
+因为每个 $p_i\ne0$，且 $\mu$ 具有正的密度。
+对 $u=\sum_i b_i\psi_i-\E_\mu\sum_i b_i\psi_i$ 应用这一估计，
+由此得到式~\eqref{eq:variance}，这里用到了 Cauchy--Schwarz 不等式。我们先对
+一类光滑紧支撑检验函数证明对偶估计，再利用稠密性将其
+推广到每个这样的 $u$。这就解释了稠密性引理与
+张量引理在分析证明中的作用。
+
+\begin{proof}[定理~\ref{thm:main} 的证明（利用命题~\ref{prop:variance}）]
+先设 $n\ge2$。固定一组张成全空间的非零向量
+$p_1,\ldots,p_N$ 和正的端点宽度 $h_i^0,h_i^1$。对
+$t\in[0,1]$，定义
+\[
+ h_i(t)=(h_i^0)^{1-t}(h_i^1)^t,\qquad
+ P(t)=\{x:|\langle p_i,x\rangle|\le h_i(t)\text{ 对所有 }i\}.
+\]
+张成条件使每个 $P(t)$ 有界，而宽度
+为正使其内部非空。在式~\eqref{eq:potential} 中使用这些宽度，
+将所得积分记为 $Z_{q,\eps}(t)$。
+固定 $q,\eps$ 时，前两阶导数可以在积分号下求出。
+事实上，在 $t$ 的任意紧区间上，求导后的被积函数都以
+一个多项式与 $e^{-\eps|x|^2/2}$ 的乘积为界。
+取 $b_i=-q\log(h_i^1/h_i^0)$，则
+\[
+ \dot V=\sum_i b_i\psi_i,\qquad
+ \ddot V=\sum_i b_i^2\psi_i,
+\]
+从而
+\[
+ \frac{d^2}{dt^2}\log Z_{q,\eps}(t)
+ =\Var_{\mu_t}(\dot V)-\E_{\mu_t}\ddot V\le0
+\]
+这里利用了命题~\ref{prop:variance}。因此
+\begin{equation}\label{eq:partition-concavity}
+ Z_{q,\eps}(\lambda)\ge
+ Z_{q,\eps}(0)^{1-\lambda}Z_{q,\eps}(1)^\lambda.
+\end{equation}
+
+固定 $\eps>0$ 并令 $q$ 沿偶整数趋于无穷大。
+对每个固定的 $t$，被积函数几乎处处收敛到
+$e^{-\eps|x|^2/2}\mathbf1_{P(t)}$。例外集包含在
+有限多个超平面 $\langle p_i,x\rangle=\pm h_i(t)$ 中，
+因而测度为零。由共同的可积上界
+$e^{-\eps|x|^2/2}$ 可得
+\[
+ Z_{q,\eps}(t)\longrightarrow
+ \int_{P(t)}e^{-\eps|x|^2/2}\,dx.
+\]
+在 $t=0,\lambda,1$ 处将这一结果用于式~\eqref{eq:partition-concavity}，然后
+令 $\eps\downarrow0$。由单调收敛定理得
+\begin{equation}\label{eq:slabs}
+ |P(\lambda)|\ge |P(0)|^{1-\lambda}|P(1)|^\lambda.
+\end{equation}
+
+\input{figure-slabs}
+
+图~\ref{fig:slab-exhaustion} 展示了如何通过增加平行板
+方向来细化外逼近。为了过渡到所有方向，
+设 $K,L$ 如定理~\ref{thm:main} 所述。选取一列嵌套的有限
+集 $D_m\subset S^{n-1}$，使每个集合都包含坐标向量，且
+它们的并在球面上稠密。定义
+\[
+ P_m(t)=\bigcap_{p\in D_m}
+ \{x:|\langle p,x\rangle|\le h_K(p)^{1-t}h_L(p)^t\}.
+\]
+凸体 $P_m(t)$ 随 $m$ 递减，且都包含在有界
+凸体 $P_1(t)$ 中。由支撑函数的连续性及其
+偶性可知
+\[
+ \bigcap_m P_m(t)=\mathcal W[h_K^{1-t}h_L^t].
+\]
+事实上，由关于方向的连续性，满足稠密方向集上各个不等式的点
+必然满足全部不等式。反过来，由偶性，Wulff
+不等式蕴含带绝对值的约束。
+在 $t=0,1$ 时，这些交集分别为 $K,L$，这可由凸体的
+支撑半空间刻画得到。
+把测度的从上连续性用于 $0,\lambda,1$ 处的
+式~\eqref{eq:slabs}，即证得式~\eqref{eq:main}。
+
+最后，在一维情形下，写成 $K=[-a,a]$ 和 $L=[-b,b]$，其中
+$a,b>0$。它们的 Wulff 插值是半径为
+$a^{1-\lambda}b^\lambda$ 的区间，长度为
+$(2a)^{1-\lambda}(2b)^\lambda$。因此式~\eqref{eq:main} 取等号。
+在端点 $\lambda=0,1$ 处，任意维数都取等号。
+\end{proof}

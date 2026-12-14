@@ -1,0 +1,401 @@
+\section{高斯基函数}\label{sec:fourier}
+
+构造使用一个整函数族，其函数值和一阶
+导数可以在一个周期节点集上指定。将这些函数乘以
+一个固定的高斯函数，就得到径向 Schwartz 函数。它们的
+Fourier 变换具有严格更强的高斯衰减，这使得
+耦合插值方程便于处理。
+
+置
+\begin{equation}\label{fourier:parameters}
+ b=\frac{\sqrt3}{2},\qquad h=\frac25,\qquad B=b^{-2}=\frac43,
+ \qquad s=b\abs{x}^2.
+\end{equation}
+在 Fourier 一侧使用相同的坐标 \(s=b\abs{\xi}^2\)。
+为说明这一选择背后的格几何，设 \(\Lambda\) 具有基
+\begin{equation}\label{fourier:lattice}
+ u=\frac{1}{\sqrt b}(1,0),\qquad
+ v=\frac{1}{\sqrt b}(1/2,b).
+\end{equation}
+这组定向基的行列式为一。如果 \(\mathcal R\) 表示
+沿逆时针旋转 \(90\) 度，那么这组基的对偶基为
+\(-\mathcal R v,\mathcal R u\)。故
+\(\Lambda^*=\mathcal R\Lambda\)，即原格及其对偶格具有相同的
+壳层半径。对于 \(a=ju+kv\)，其中 \(j,k\in\ZZ\)，其半径平方在
+公共坐标下为
+\begin{equation}\label{fourier:shell-coordinate}
+ s_a:=b\abs{a}^2=j^2+jk+k^2.
+\end{equation}
+
+我们在一个周期集合的正节点处施加插值条件：
+\begin{equation}\label{fourier:nodes}
+ A=\{0,1,3,4,7,9\},\qquad
+ \mathcal N=(12\ZZ+A)\cap(0,\infty).
+\end{equation}
+集合 \(\mathcal N\) 包含 \(j^2+jk+k^2\) 的每一个正值。
+事实上，
+\(j^2+jk+k^2\equiv(j-k)^2\pmod3\)，故其值不可能为 \(2\pmod3\)。
+模 \(4\) 时，它等于 \(0\) 的条件是 \(j,k\) 都是偶数，其他情形下则为奇数。
+将这些限制合在一起，得到的容许剩余类恰为
+\(A\) 中的六个。这一包含关系是严格的，例如 \(15\in\mathcal N\)，但
+\(j^2+jk+k^2=15\) 将推出
+\((2j+k)^2\equiv2k^2\pmod5\)。由于 \(2\) 不是模 \(5\) 的平方，
+这就迫使 \(5\mid k\)，进而有 \(5\mid j\)，从而 \(25\) 将
+整除 \(15\)。因此，我们要求函数在一些并非格壳层
+坐标的节点处也为零。
+这样有意扩大集合，是为了使用一种周期性的剩余类模式，它对应着
+一个在该集合上为零的初等三角函数。用周期集合覆盖平面壳层的取值
+也见于 Sardari 的 Fourier 插值构造
+\cite[第~6.1~节]{Sardari2021}。这里所需的高斯变换与
+耦合求逆将在下文直接证明。
+
+\subsection{基函数族}
+
+函数值和一阶导数将用二阶极点项与
+一阶极点项乘以一个公共的消失因子来编码。这与
+高斯 Beurling--Selberg 插值中的基函数模式相同
+\cite[公式~(1.2)--(1.3)]{CarneiroLittmannVaaler2013}。
+这里的节点与同时施加的 Fourier 约束有所不同。
+
+对于 \(-6\le j\le6\)，置 \(t_j=j/6\)，并定义
+\begin{equation}\label{fourier:polynomial}
+ P(s)=\prod_{a\in A}\left(2\sin\frac{\pi(s-a)}{12}\right)^2
+     =\sum_{j=-6}^{6}P_j e^{i\pi t_js}.
+\end{equation}
+这里 \(P_{-j}=\overline{P_j}\)，且
+\begin{equation}\label{fourier:coefficients}
+ (P_0,P_1,\ldots,P_6)
+ =\left(5,-1+2ib,1+2ib,-2,-\frac12+ib,-1-2ib,1\right).
+\end{equation}
+例如，令 \(w=e^{i\pi s/6}\) 及 \(\rho=e^{i\pi/6}\)，则每个因子为
+\[
+ \left(2\sin\frac{\pi(s-a)}{12}\right)^2
+ =-\rho^{-a}w^{-1}(w-\rho^a)^2.
+\]
+六个负号抵消，且 \(\rho^{-\sum_{a\in A}a}=\rho^{-24}=1\)。
+因而 \eqref{fourier:polynomial} 中的乘积等于
+\[
+ w^{-6}\prod_{a\in A}(w-\rho^a)^2.
+\]
+展开这个 Laurent 多项式即得
+\eqref{fourier:coefficients}。
+
+每个零点 \(n\in12\ZZ+A\) 都是 \(P\) 的二重零点。由下式定义 \(Q_n,D_n\)：
+\begin{equation}\label{fourier:node-expansion}
+ P(n+u)=Q_nu^2\bigl(1+D_nu+O(u^2)\bigr).
+\end{equation}
+若 \(a\in A\) 是 \(n\) 模 \(12\) 的余数，则
+\begin{equation}\label{fourier:node-data}
+ \begin{split}
+ Q_n&=\left(\frac\pi6\right)^2
+       \prod_{\substack{a'\in A\\a'\ne a}}
+       \left(2\sin\frac{\pi(a-a')}{12}\right)^2,\\
+ D_n&=\frac\pi6\sum_{\substack{a'\in A\\a'\ne a}}
+             \cot\frac{\pi(a-a')}{12}.
+ \end{split}
+\end{equation}
+因而 \(Q_n,D_n\) 关于 \(n\) 是周期的，其精确值为
+\[
+\begin{array}{c|c|c}
+ a&Q_n&D_n\\\hline
+ 0&\pi^2/3&-7\pi\sqrt3/18\\
+ 1&(2\pi^2/3)(2-\sqrt3)&\pi(3+\sqrt3)/18\\
+ 3&(2\pi^2/3)(2-\sqrt3)&-\pi(3+\sqrt3)/18\\
+ 4&\pi^2/3&7\pi\sqrt3/18\\
+ 7&(2\pi^2/3)(2+\sqrt3)&-\pi(3-\sqrt3)/18\\
+ 9&(2\pi^2/3)(2+\sqrt3)&\pi(3-\sqrt3)/18
+\end{array}
+\]
+将取值为零的正弦因子单独提出，即可得到这一展开。对其余因子的乘积
+作对数微分给出 \(D_n\)。再利用
+\(\pi/12\) 的各个整数倍处的初等三角函数值便得上表。
+特别地，
+\begin{equation}\label{fourier:node-bounds}
+ Q_n>\frac74=1.75,\qquad \abs{D_n}<\frac{53}{25}=2.12.
+\end{equation}
+用有理数界检验这些不等式时，可用
+\(157/50<\pi<22/7\) 和 \(\sqrt3<26/15\)。其中 \(Q_n\) 的最小值
+大于 \(197192/112500>7/4\)，而 \(\abs{D_n}\) 的最大值
+小于 \(286/135<53/25\)。
+
+设 \(C\in\RR\)，并设 \((c_n,d_n)_{n\in\{0\}\cup\mathcal N}\) 是
+实系数列，满足
+\begin{equation}\label{fourier:list-norm}
+ \norm{(c,d)}_1
+ :=\sum_{n\in\{0\}\cup\mathcal N}(\abs{c_n}+\abs{d_n})<\infty.
+\end{equation}
+在节点以外，定义
+\begin{equation}\label{fourier:cardinal}
+ p(s)=P(s)R(s),\qquad
+ R(s)=C+\sum_{n\in\{0\}\cup\mathcal N}
+       \left(\frac{c_n}{(s-n)^2}+\frac{d_n}{s-n}\right).
+\end{equation}
+下面我们证明，表观奇点是可去的，并可对所得的整函数
+作一致控制。
+
+\begin{lemma}[有限测度表示]\label{fourier:measure-lemma}
+\eqref{fourier:cardinal} 中的函数可延拓为一个整函数，具有
+表示
+\begin{equation}\label{fourier:measure}
+ p(s)=\int_{-1}^{1}e^{i\pi ts}\,\dd\mu(t),\qquad s\in\CC,
+\end{equation}
+其中 \(\mu\) 为支撑包含在 \([-1,1]\) 中的有限复测度，并且
+\(\mu(-E)=\overline{\mu(E)}\) 对每个 Borel 集 \(E\) 成立。
+其全变差满足
+\begin{equation}\label{fourier:variation}
+ \norm{\mu}_{\mathrm{TV}}
+ \le25\abs C+\frac{65\pi^2}{18}\sum_n\abs{c_n}
+                 +\frac{32\pi}{3}\sum_n\abs{d_n}.
+\end{equation}
+\(\mu\) 的原子质量为 \(CP_j\)，原子位于 \(t_j\)，其中 \(-6\le j\le6\)。
+为了在实轴上求值，可将余下的测度折叠到
+\([0,1]\) 上。在 \(t_{j-1}<t<t_j\) 上，其折叠后的密度为
+\(\sum_n(c_nu_n(t)+d_nv_n(t))\)，其中
+\begin{equation}\label{fourier:folded}
+ \begin{split}
+ u_n(t)&=-2\pi^2e^{-i\pi tn}
+              \sum_{l=j}^{6}(t_l-t)P_l e^{i\pi t_ln},\\
+ v_n(t)&=2i\pi e^{-i\pi tn}
+              \sum_{l=j}^{6}P_l e^{i\pi t_ln}.
+ \end{split}
+\end{equation}
+折叠后的原子质量为 \(CP_0\)（位于 \(0\) 处）和 \(2CP_j\)（位于 \(t_j\) 处，
+\(1\le j\le6\)）。关于这一折叠测度积分并取实
+部，即可得到 \(p(s)\) 对实数 \(s\) 的值，或其在实轴上的任意阶导数。
+\end{lemma}
+
+\begin{proof}
+固定一个节点 \(n\)，记 \(u=s-n\)。对实数 \(\tau\)，恒等式
+\begin{equation}\label{fourier:division-identities}
+ \begin{split}
+ \frac{e^{i\pi\tau u}-1}{u}
+   &=i\pi\int_0^\tau e^{i\pi tu}\,\dd t,\\
+ \frac{e^{i\pi\tau u}-1-i\pi\tau u}{u^2}
+   &=-\pi^2\int_0^\tau(\tau-t)e^{i\pi tu}\,\dd t
+ \end{split}
+\end{equation}
+对复数 \(u\) 成立，其中零点处的值由连续性给出。
+当 \(\tau<0\) 时，这些积分是有向积分。代入
+\(\tau=t_l\) 并乘以 \(P_le^{i\pi t_ln}\) 后，所减去的
+各项之和为零，因为 \(P(n)=P'(n)=0\)。在正频率区间
+\((t_{j-1},t_j)\) 上，只有满足 \(l\ge j\) 的频率有贡献。
+这样得到的 \(P(s)/(s-n)^2\) 所对应的密度为 \(u_n/2\)，
+\(P(s)/(s-n)\) 所对应的密度为 \(v_n/2\)。
+负频率部分的密度是它们的共轭反射，这就证明了
+\eqref{fourier:folded}，也说明了其中因子二的来源。
+
+所有涉及 \(n\) 的相位因子在实积分
+区间上的模均为一。因此，对应于这两个基函数各自的测度满足
+\[
+ \begin{split}
+ \int_0^1\abs{u_n(t)}\,\dd t
+ &\le2\pi^2\sum_{l=1}^{6}\abs{P_l}
+                      \int_0^{t_l}(t_l-t)\,\dd t
+ =\pi^2\sum_{l=1}^{6}\abs{P_l}t_l^2
+ =\frac{65\pi^2}{18},\\
+ \int_0^1\abs{v_n(t)}\,\dd t
+ &\le2\pi\sum_{l=1}^{6}\abs{P_l}t_l
+ =\frac{32\pi}{3}.
+ \end{split}
+\]
+这些也是
+\([-1,1]\) 上完整测度的全变差的界。与 \(CP\) 对应的原子测度具有全变差
+\(\abs C\sum_{j=-6}^{6}\abs{P_j}=25\abs C\)。因此，由系数的
+可和性得到各基函数测度的和按
+全变差收敛，从而证明 \eqref{fourier:variation}。
+
+在 \(\CC\) 的任意紧子集上，
+\eqref{fourier:measure} 中的被积函数及其关于 \(s\) 的各阶导数
+都关于 \(t\in[-1,1]\) 一致有界。因此该积分为
+整函数，且有限基函数和局部一致收敛到它。
+在节点以外，\eqref{fourier:cardinal} 中的级数局部
+一致收敛，且具有相同的极限。于是该积分给出了它的
+整函数延拓。由测度的共轭对称性，这个延拓
+在实轴上取实值。
+\end{proof}
+
+特别地，对于每个整数 \(k\ge0\)，
+\begin{equation}\label{fourier:derivative-bound}
+ \abs{p^{(k)}(s)}\le\pi^k\norm{\mu}_{\mathrm{TV}}
+ \qquad(s\in\RR).
+\end{equation}
+有限基函数和及其导数局部一致收敛。
+关于导数的断言既可直接由测度的界推出，
+也可由在稍大紧集上的 Cauchy 积分公式推出。
+在 \eqref{fourier:node-expansion} 中将它们在节点处的函数值和导数
+取极限，得到基函数恒等式
+\begin{equation}\label{fourier:node-values}
+ p(n)=Q_nc_n,\qquad p'(n)=Q_n(d_n+D_nc_n)
+ \qquad(n\in\{0\}\cup\mathcal N).
+\end{equation}
+\eqref{fourier:cardinal} 中其余各项在
+\(n\) 处都至少二阶消失，这解释了这些恒等式为何只涉及该节点自身的
+一对系数。
+
+\subsection{Fourier 变换}
+
+对于基函数 \(p\)，令
+\[
+ q_p(x)=e^{-\pi hs}p(s),\qquad s=b\abs{x}^2.
+\]
+对实数 \(-1\le t\le1\)，定义
+\begin{equation}\label{fourier:frequencies}
+ \lambda(t)=\frac{i}{b(t+ih)},\qquad
+ z(t)=-\frac{B}{t+ih}-ih,
+\end{equation}
+并用引理~\ref{fourier:measure-lemma} 中的测度，置
+\begin{equation}\label{fourier:kernel}
+ K_p(s)=\int_{-1}^{1}\lambda(t)e^{i\pi z(t)s}\,\dd\mu(t).
+\end{equation}
+
+\begin{proposition}[高斯 Fourier 配对]\label{fourier:transform}
+函数 \(q_p\) 是定义在 \(\RR^2\) 上的实值径向 Schwartz 函数，且
+\[
+ \widehat{q_p}(\xi)=e^{-\pi hs}K_p(s),\qquad s=b\abs{\xi}^2.
+\]
+函数 \(K_p\) 为在实轴上取实值的整函数。此外，
+\begin{equation}\label{fourier:damping}
+ \operatorname{Im}z(t)
+   =h\left(\frac{B}{t^2+h^2}-1\right)
+   \ge\frac{26}{435}>0\qquad(-1\le t\le1).
+\end{equation}
+因此，\(K_p(s)\) 的各阶导数都在
+\(s\to+\infty\) 时指数衰减。
+\end{proposition}
+
+\begin{proof}
+由 \eqref{fourier:measure} 得
+\[
+ q_p(x)=\int_{-1}^{1}e^{-\pi b(h-it)\abs{x}^2}\,\dd\mu(t).
+\]
+被积函数的每个空间导数都是一个关于 \(x\) 的多项式，其
+系数关于 \(t\in[-1,1]\) 一致有界，再乘以一个模为
+\(e^{-\pi bh\abs{x}^2}\) 的高斯函数。由于 \(\mu\) 的变差有限，
+可以在积分号下求导，且每个 Schwartz
+半范数都有界。实值性由 \(p\) 在实轴上取实值得出，
+而径向性则由于函数仅依赖于 \(\abs{x}^2\)。
+
+当 \(\operatorname{Re}a>0\) 时，在本文的 Fourier 变换约定下，二维高斯变换
+为
+\[
+ \widehat{e^{-\pi a\abs{x}^2}}(\xi)
+   =a^{-1}e^{-\pi\abs{\xi}^2/a}.
+\]
+由一维高斯积分取乘积，再关于
+\(a\) 解析延拓至右半平面，即得此式。
+在其中取 \(a=b(h-it)\)。由于各个被积函数
+有公共的可积高斯控制函数，可以应用 Fubini 定理。我们有
+\[
+ a^{-1}=\lambda(t),\qquad
+ -\frac{\pi\abs{\xi}^2}{a}+\pi hs=i\pi z(t)s,
+\]
+这给出 \eqref{fourier:kernel} 和所断言的 Fourier 变换。
+曲线 \(z([-1,1])\) 为紧集，因此在定义 \(K_p\) 的
+积分号下求导即知该函数为整函数。此外，
+\[
+ \lambda(-t)=\overline{\lambda(t)},\qquad
+ z(-t)=-\overline{z(t)}.
+\]
+于是，与
+引理~\ref{fourier:measure-lemma} 相同的折叠测度和取实部约定适用于 \(K_p\) 及其在实轴上的
+导数。
+
+最后，\eqref{fourier:damping} 中的虚部在
+\(\abs t=1\) 处最小，其值为 \(26/435\)。对
+\eqref{fourier:kernel} 求导，则在 \(s\ge0\) 时得到
+\[
+ \abs{K_p^{(k)}(s)}
+ \le\norm{\mu}_{\mathrm{TV}}
+     \max_{\abs t\le1}\bigl(\abs{\lambda(t)}\,
+                              (\pi\abs{z(t)})^k\bigr)
+     e^{-26\pi s/435}.
+\]
+这就证明了关于衰减的断言。
+\end{proof}
+
+这里未假定 \(K_p\) 有基函数表示。插值方程中只将用到它的整性、函数值及
+导数，还有从 \eqref{fourier:kernel} 得到的估计。
+特别地，该公式中的测度
+支撑于实区间 \([-1,1]\) 上。后文的复圆盘
+估计针对指定的有限被积函数，不涉及
+任意 \(\ell^1\) 密度关于积分变量的解析延拓。
+
+\begin{remark}[实半径的 Hankel 表示]\label{fourier:hankel}
+对实数 \(s\ge0\)，同一个变换具有表示
+\begin{equation}\label{fourier:hankel-formula}
+ K_p(s)=e^{\pi hs}\frac{\pi}{b}\int_0^\infty
+       e^{-\pi hu}p(u)
+       J_0\!\left(\frac{2\pi\sqrt{us}}{b}\right)\,\dd u,
+\end{equation}
+其中
+\(J_0(v)=(2\pi)^{-1}\int_0^{2\pi}e^{-iv\cos\theta}\,\dd\theta\)
+对实数 \(v\) 成立。为证明此式，在
+\(q_p\) 的 Fourier 积分中用极坐标，先作角向积分，再置 \(u=b r^2\)。
+所得的径向积分为
+\(\widehat q_p(\xi)=(\pi/b)\int_0^\infty e^{-\pi hu}p(u)
+J_0(2\pi\sqrt{us}/b)\,\dd u\)，其中 \(s=b\abs{\xi}^2\)。
+绝对收敛性由 \(\abs{p(u)}\le\norm{\mu}_{\mathrm{TV}}\)
+和 \(\abs{J_0(v)}\le1\) 得到。乘以 \(e^{\pi hs}\) 即得
+\eqref{fourier:hankel-formula}。这是非负实
+轴上的一个恒等式，下文不将其用作数值符号证书。
+\end{remark}
+
+\subsection{耦合插值条件}
+
+我们使用两个基函数 \(p_1,p_2\)，其系数记为
+\(c_{i,n},d_{i,n},C_i\)，其中函数指标为 \(i\in\{1,2\}\)。它们在
+正节点处的系数将在稍后确定，先固定
+\begin{equation}\label{fourier:fixed}
+ (c_{1,0},d_{1,0},C_1)=(1,0.44,-0.013),\qquad
+ (c_{2,0},d_{2,0},C_2)=(0,-0.368,0.017).
+\end{equation}
+本构造中的所有有限小数均表示精确的有理数。
+记 \(K_i=K_{p_i}\) 和 \(H_i=p_i+K_{3-i}\)。相应的函数对为
+\begin{equation}\label{fourier:pair}
+ F(x)=e^{-\pi hs}H_1(s),\qquad
+ \widehat F(\xi)=e^{-\pi hs}H_2(s),
+ \quad s=b\abs{x}^2\ \text{或}\ b\abs{\xi}^2,
+\end{equation}
+其中两个坐标分别对应前后两个函数。事实上，\(F=q_{p_1}+\widehat{q_{p_2}}\)，并且由 Fourier
+反演得 \(\widehat F=\widehat{q_{p_1}}+q_{p_2}\)，这是由于
+所涉及的函数均为偶函数。因此，\eqref{fourier:pair} 中的两个函数都是实值
+径向 Schwartz 函数，这对任意一对容许的系数列都成立。
+
+所要求的插值条件为
+\begin{equation}\label{fourier:interpolation}
+ \begin{split}
+ H_1(n)&=H_2(n)=0,\\
+ H_2'(n)&=0,\qquad H_1'(n)=-Q_n\mathbf1_{\{n=1\}}
+ \qquad(n\in\mathcal N).
+ \end{split}
+\end{equation}
+这里撇号表示关于 \(s\) 的导数。
+由此两个函数在每个正节点处的零点阶数都至少为二，
+只有一个例外，即 \(H_1\) 在 \(1\) 处有指定的单零点。
+
+\begin{lemma}[插值的系数形式]\label{fourier:equivalence}
+对于两个实 \(\ell^1\) 系数列，条件
+\eqref{fourier:interpolation} 等价于
+\begin{equation}\label{fourier:coefficient-equations}
+ \begin{split}
+ c_{i,n}&=-\frac{K_{3-i}(n)}{Q_n},\\
+ d_{i,n}&=\frac{D_nK_{3-i}(n)-K_{3-i}'(n)}{Q_n}
+          -\mathbf1_{\{i=1,\ n=1\}}
+ \qquad(i=1,2,\ n\in\mathcal N).
+ \end{split}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+由 \eqref{fourier:node-values}，
+\[
+ H_i(n)=Q_nc_{i,n}+K_{3-i}(n),\qquad
+ H_i'(n)=Q_n(d_{i,n}+D_nc_{i,n})+K_{3-i}'(n).
+\]
+因此，\eqref{fourier:coefficient-equations} 中的第一个方程
+等价于 \(H_i(n)=0\)。将其代入上列第二个
+恒等式，所得结果给出
+\eqref{fourier:interpolation} 中的导数条件，当且仅当第二个系数方程
+成立。除以 \(Q_n\) 是合法的，见
+\eqref{fourier:node-bounds}。
+\end{proof}
