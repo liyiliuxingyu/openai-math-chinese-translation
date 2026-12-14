@@ -20,8 +20,9 @@
 | 0010 | [Finitistic](lean/OAI/Algebra/Finitistic/) 的其余模块 | 545 | 528 | 1,703 |
 | [0011](batches/0011.json) | [阿贝尔概形](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Abelian/)的反对角线、基变换、特征标平均、整性和自同态环 | 6 | 6 | 16 |
 | [0012](batches/0012.json) | [阿贝尔概形的映射刚性、群对象、乘积、结构层上同调界以及零截面处的规范化](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Abelian/) | 13 | 13 | 40 |
+| [0013](batches/0013.json) | [无环消解、加法图像的多项式和加性层的 Čech 上同调比较](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 15 | 15 | 35 |
 
-已纳入 **4,046** 个文件，其中 2,053 个含中文译文，共译 **9,522** 处注释。另有 207,596 个待处理。1,992 个原文件没有注释，按原样收录。1 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **4,061** 个文件，其中 2,068 个含中文译文，共译 **9,557** 处注释。另有 207,581 个待处理。1,992 个原文件没有注释，按原样收录。1 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
@@ -29,7 +30,12 @@
 - [OAI.lean](lean/OAI.lean) 直接导入的 928 个模块、全部 456 份比较器配置引用的入口和上游成果清单标出的 233 个声明文件均已收入。
 - 文件路径、声明所在行号、标识符和证明脚本按底本保留。含译文的文件使用原有空行加注中文副本标记。无空行时，标记与已有行注释同行。原有许可和署名照录，见 [Apache 2.0 许可](lean/LICENSE) 和 [Hodge 项目的第三方归属声明](lean/ComparatorChallenges/HodgeConjectureCMAbelianVarieties/NOTICE)。
 - 目前是逐批收入的源码副本，部分导入模块尚未收入。源文件核对不等于 Lean 内核验证。第 0011 批的[英文原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Abelian/)与副本已逐项核对 Git 对象、注释边界和非注释文本。该批六个模块未编译，未运行 Comparator。
-- 最新批次为 0012（2026-12-14）。本批 13 份[英文原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Abelian/)与中文副本已逐一核对 Git 对象、SHA-256、行数、注释边界和非注释文本。本批未编译，未运行 Comparator，下一文件为 `OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/AcyclicCoverTotalVanishing.lean`。
+- 第 0012 批（2026-12-14）的 13 份[英文原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Abelian/)与中文副本已逐一核对 Git 对象、SHA-256、行数、注释边界和非注释文本。该批的 Schemes.lean 已编译，其余 12 个模块未验证，未运行 Comparator。
+- 最新批次为 0013（2026-12-14）。本批 15 份[英文原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)与中文副本已逐一核对 Git 对象、SHA-256、行数、注释边界和非注释文本。本批的 ComplexExtension.lean 已编译，其余 14 个模块未验证，未运行 Comparator。下一文件为 `OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Additive/FunctorBiproductDimension.lean`。
+
+## 编译实测
+
+2026 年 12 月 14 日的 [Actions 作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49259590562/job/151549897370) 在锁定的 Lean 4.34.1、mathlib 和 Linux 环境下分别编译了 RootAlias.lean、Schemes.lean 和 ComplexExtension.lean。[逐文件摘要、工具链及提交](validation/0013.json)可用于复核。第 0011–0013 批的 34 个模块中，这次编译通过 2 个，其余 32 个待验证。先前本地 Windows 下载锁定工具链超时，以上结果取自 Actions。未运行 Comparator。
 
 ## 核对与接续
 

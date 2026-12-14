@@ -1,7 +1,7 @@
 """Check a parallel LaTeX tree (paper.tex or main.tex -> main.tex).
 
 Python 3.11+. This checks structure, not translation quality or proof validity.
-Supports inline thebibliography (0128, 0129, 0132) and plain BibTeX (0130–0131, 0133).
+Supports inline thebibliography (0128, 0129, 0132) and plain and amsplain BibTeX (0130–0131, 0133–0134).
 For the latter, archive main.bbl from the original and append Chinese titles
 to its entries in references.tex. CI should regenerate the bbl independently.
 Source and translation must keep the same blank-line paragraph boundaries.
@@ -90,6 +90,17 @@ def features(s):
     s = s.replace(r"\text{尾}", r"\mathrm{tails}")
     s = s.replace(r"\text{直线}", r"\mathrm{line}")
     s = s.replace(r"\text{纤维中的直线}", r"\text{fiber line}")
+    s = s.replace(r"\text{为坏素除子}", r"{\rm bad}")
+    # A line break followed by [2pt] is not a display delimiter.
+    s = re.sub(r"\\\\\[(\d+(?:\.\d+)?pt)\]", r"\\\\", s)
+    s = s.replace(r"\text{起作用}",r"\mathrm{active}")
+    s = s.replace(r"\text{ 在 }S'\text{ 上伪有效}",r"\text{ is pseudo-effective on }S'")
+    s = s.replace(r"\text{ 在 }S\text{ 上为双有理的}",r"\text{ is birational on }S")
+    s = s.replace(r"\text{带标记}",r"\mathrm{marked}")
+    s = s.replace(r"\text{带标记}",r"\mathrm{marked}")
+    s = s.replace(r"\text{对投影到标记 }P\text{ 的每一行}", r"\text{for every row projecting to a mark }P")
+    s = s.replace(r"\text{对满足 }c=0\text{ 的每一行}",r"\text{for every row with }c=0")
+    s = s.replace(r"\text{对如下严格变换标记，其在 }F\text{ 上对应的素除子不包含于 }\Sigma",r"\text{at marks strict over primes of }F\text{ outside }\Sigma")
     maths = [m.group() for m in MATH.finditer(s)]
     if re.search(r"(?<!\\)\$|\\[\[\]()]", MATH.sub("", s)):
         raise ValueError("unpaired math delimiters")
@@ -99,6 +110,7 @@ def features(s):
         inline=sorted(math_tokens(x) for x in maths if x not in display),
         display=[math_tokens(x) for x in display],
         env=ENV.findall(s), labels=LABEL.findall(s), references=sorted(REF.findall(s)),
+        hyperrefs=sorted(re.findall(r"\\hyperref\[([^]]+)\]",s)),
         stacks_tags=sorted(re.findall(r"\\stacksTag\{([^}]+)\}", s)),
         citations=sorted(citations(s)), structural_commands=COMMAND.findall(s),
         inputs=INPUT.findall(s), bibitems=BIB.findall(s),
@@ -130,11 +142,16 @@ def compare(original, translated):
     targets = {x: ("main.tex" if x == entry else x) for x in en}
     # Retain the original bibliography ordering and every printed field.
     # The .bib source has additional metadata not emitted by plain.bst.
-    bibtex = r"\bibliography{references}" in read(original / entry)[0]
+    main_source = read(original / entry)[0]
+    bib = re.search(r"\\bibliography\{(references(?:/references)?)\}", main_source)
+    bibtex = bool(bib)
+    if bibtex:
+        bibfile = bib[1] + ".bib"
+        style = "amsplain" if bib[1] == "references/references" else "plain"
     if bibtex:
         if "references.tex" in en:
             raise ValueError("Unexpected mixture of BibTeX and references.tex")
-        data, bibhash = read(original / "references.bib")
+        data, bibhash = read(original / bibfile)
         dbkeys = re.findall(r"(?im)^@\w+\s*\{\s*([^,}\s]+)\s*,", data)
         if not dbkeys or len(dbkeys) != len(set(dbkeys)):
             errors.append(["references.bib", "empty bibliography or duplicate key"])
@@ -144,7 +161,10 @@ def compare(original, translated):
     for name, target in sorted(targets.items()):
         a, ah = read(original / name)
         b, bh = read(translated / target)
-        if name == "macros.tex":
+        if name == "preamble.tex":
+            if re.findall(r"^\\renewcommand\{\\AA\}.*$",a,re.M) != re.findall(r"^\\renewcommand\{\\AA\}.*$",b,re.M):
+                errors.append([name, "affine space macro"])
+        if name in {"macros.tex", "preamble.tex"}:
             if preamble(a) != preamble(b):
                 errors.append([name, "math macros, theorem or equation numbering"])
             for heading in re.findall(r"\\newtheorem\{[^}]*\}(?:\[[^]]*\])?\{([^}]*)\}", b):
@@ -164,13 +184,29 @@ def compare(original, translated):
             a = "".join(r"\input{" + path + "}" for path in modules(pa)) + a
             b = "".join(r"\input{" + path + "}" for path in modules(pb)) + b
             if bibtex:
-                # Normalize only the canonical plain-style loading commands.
+                # Check style and path separately; only normalize the citation loader.
+                if style == "amsplain":
+                    a = a.replace("\\bibliographystyle{amsplain}\n\\bibliography{references/references}",
+                                  "\\bibliographystyle{plain}\n\\bibliography{references}")
                 a = a.replace(r"{\raggedright\bibliography{references}}", r"\bibliography{references}")
                 a, n = re.subn(r"\\bibliographystyle\{plain\}\s*\\bibliography\{references\}",
                                lambda _: r"\input{references}", a)
                 if n != 1 or r"\bibliography{" in b:
                     errors.append([name, "expected one plain BibTeX source and one translated input"])
                 b = b.replace(r"\input{references.tex}", r"\input{references}")
+            if r"\documentclass[11pt]{amsart}" in pa and r"\subjclass" in pa:
+                # amsart prints the title after collecting the abstract,
+                # ctexart emits it before the abstract. Check both positions.
+                if not re.search(r"\\end\{abstract\}\s*\\maketitle", a) or not re.search(
+                        r"\\maketitle.*?\\begin\{abstract\}", b, re.S):
+                    errors.append([name, "title/abstract placement"])
+                a = a.replace("\\end{abstract}\n\\maketitle", r"\end{abstract}").replace(
+                    r"\begin{abstract}", r"\maketitle\begin{abstract}")
+                msc = re.search(r"\\subjclass\[(\d+)\]\{([^}]+)\}", pa)
+                if not msc or not all(v in b for v in (msc[1], *re.findall(r"\d+[A-Z]\d+",msc[2]))):
+                    errors.append([name, "MSC codes"])
+                if "关键词" not in b or "数学主题分类" not in b:
+                    errors.append([name, "missing keywords or MSC"])
             when = re.search(r"\\date\{([A-Za-z]+) (\d+), (\d{4})\}", pa)
             if when:
                 month, day, year = when.groups()
@@ -214,6 +250,11 @@ def compare(original, translated):
                 errors.append([name, idx, "untranslated TikZ node"])
             if any(not HAN.search(c) for c in re.findall(r"\\caption\{([^\n]*)", y)):
                 errors.append([name, idx, "untranslated caption"])
+            if name == "figures/trace-survival.tex":
+                def geometry(t):
+                    return re.findall(r"\\(?:fbox|centering|parbox\{[^}]+\}|smallskip|par\b|textbf|quad)|\\\\(?:\[\d+pt\])?", t)
+                if geometry(x) != geometry(y):
+                    errors.append([name, idx, "diagram layout"])
             u, v = features(x), features(y)
             for field, items in u.items():
                 counts[field] += len(items)
@@ -225,6 +266,7 @@ def compare(original, translated):
                 # order and the full group for bilingual comparison above.
                 keys_in_group = group.split(",") if command in ("cref", "Cref") else [group]
                 refs.update(k.strip() for k in keys_in_group)
+            refs.update(v["hyperrefs"])
             keys.extend(v["bibitems"])
             cited.update(key for _, _, group in v["citations"] for key in group)
             included.update(k if k.endswith(".tex") else k+".tex" for k in v["inputs"])
@@ -236,7 +278,7 @@ def compare(original, translated):
         if duplicates := sorted(k for k, n in Counter(defined).items() if n > 1):
             errors.append(["duplicate", what, duplicates])
     if bibtex:
-        files["references.bib"] = dict(source_sha256=bibhash, entries=len(dbkeys))
+        files[bibfile] = dict(source_sha256=bibhash, entries=len(dbkeys))
         missing = sorted(set(keys) - set(dbkeys))
         if missing:
             errors.append(["BibTeX keys not found in references.bib", missing])
