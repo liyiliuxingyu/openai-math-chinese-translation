@@ -42,6 +42,8 @@
 2026 年 12 月 14 日的 [Actions 作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49259590562/job/151549897370) 在锁定的 Lean 4.34.1、mathlib 和 Linux 环境下分别编译了 RootAlias.lean、Schemes.lean 和 ComplexExtension.lean。[逐文件摘要、工具链及提交](validation/0013.json)可用于复核。第 0011–0013 批的 34 个模块中，这次编译通过 2 个，其余 32 个待验证。先前本地 Windows 下载锁定工具链超时，以上结果取自 Actions。未运行 Comparator。
 - [锁定版编译记录](validation/0014.json)及 [Actions 日志](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49271658269/job/151591194842)对应提交 944aeba。第 0011–0014 批共 49 份，其中 11 份在 Lean 4.34.1 和匹配的 mathlib 下编译通过，另 38 份未验证。第 0014 批通过 4 份，11 份未验证。RootAlias 另外通过。Comparator 未运行。批次文件保留入库时的状态。
 
+- [第 0015 批编译记录](validation/0015.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49283250598/job/151631219670)。锁定 Lean 4.34.1 和 mathlib 后，14 个目标全部通过，包括本批 BasisInteriorWitness、CommonChartPointEquality。其余 18 份未验证。第 0011–0015 批共 69 份，13 份通过，56 份未验证。未运行 Comparator。
+
 ## 核对与接续
 
 在本目录中用 Python 3.10 或更高版本运行。前三条命令无需联网。压缩清单解压后每行是一个相对 `lean/` 的 UTF-8 路径。CSV 的待处理项留空注释数，避免将未检查文件误作没有注释的文件。

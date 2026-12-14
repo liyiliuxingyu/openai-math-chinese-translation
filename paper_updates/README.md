@@ -47,7 +47,7 @@
 
 逐篇比对 PDF 路径后，[固定版](https://github.com/openai/math/tree/4eaee87548250b2682affda7d05d947c05554bae) 的 721 篇都能在[扩充版](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/CONTENTS.md) 的 748 篇中找到，前 128 篇的目录位置相同。前 134 篇按固定版底稿核译。按固定目录还剩 587 篇，按扩充目录还剩 614 篇。第 712–748 篇共 37 篇均在计划内，已有的提要和节选不计作全文。另列旧稿《VP 与 VNP 不同》已有摘要，尚待译正文，不计入 748 篇。目录统计按稿件，未将同一成果的不同版本合并计数。
 
-第 135 篇《Fano 型收缩的一致 Cartier 截面》已译[题名、摘要、引言、A 节和参考文献](translated/0135/)，尚未计入合订本。续译从 [B 节第 1 行标题和第 3–7 行首段](original/0135/build/sections/B-phase-nonvanishing.tex#L1-L7)开始。[分段校读记录](qa/0135/notes.md)列出已核范围。第 712–748 篇选译进度另存，选译线从第 737 篇第 2 节接续，先对照定理 2.1。
+第 135 篇《Fano 型收缩的一致 Cartier 截面》已译[题名、摘要、引言、A–C 节和参考文献](translated/0135/)，尚未计入合订本。续译从 [D 节第 1 行标题和第 3–6 行首段](original/0135/build/sections/D-cone-characters.tex#L1-L6)开始。[分段校读记录](qa/0135/notes.md)列出已核范围。第 712–748 篇选译进度另存，选译线从第 737 篇第 2 节接续，先对照定理 2.1。
 
 ## 编译与核验
 

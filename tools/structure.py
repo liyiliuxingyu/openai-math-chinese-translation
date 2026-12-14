@@ -64,7 +64,7 @@ def math_tokens(s):
         note = s[start:j]
         # "a unit" is prose in a local equation. Preserve standalone a
         # and every variable inside inline math (including $a$).
-        if note.strip() in {"a unit", "a scalar"}:
+        if note.strip() in {"a unit", "a scalar", "a primitive prime order"}:
             note = note.split()[1]
         note = note.replace(r"\'etale","étale")
         for token in re.findall(r"\$[^$]*\$|\\[a-zA-Z]+|[A-Za-z]+|\d+|[+\-<>=_^]", note):
@@ -79,6 +79,10 @@ def math_tokens(s):
 def citations(s):
     for cmd, note, keys in CITE.findall(s):
         note = re.sub(r"\\stacksTag\{[^}]+\}|\\S(?=\d)", "", note)
+        # The Fujino preprint date changes order in Chinese. Normalize
+        # only this exact date and key, retaining all location numbers.
+        if keys == "FujinoVanishing":
+            note = note.replace("2023 年 10 月 9 日", "9 October 2023")
         loc = tuple(re.findall(r"\d+(?:\.\d+)*[a-z]?|\([ivxlcdm]+\)|--|(?<![A-Za-z])(?:[IVXLCDM]+|[A-Z])(?![A-Za-z])", note))
         yield cmd, loc, tuple(k.strip() for k in keys.split(","))
 
