@@ -1,0 +1,482 @@
+\section{折叠高斯块}
+\label{sec:blocks}
+
+接下来，我们将一致布尔采样器转化为适合
+高斯权重的分布。折叠高斯与有偏比特的描述沿用
+Li 和 Liu~\cite[第~3~节]{LL} 及
+\cite[第~2~节]{LLC} 的设定。层级结构所需的所有估计
+均在这里证明。本节中，包括整数
+块大小 $b$ 的下阈值在内的所有常数都是绝对常数。对于有限
+集或有限群，若期望符号的下标未加说明，则表示
+均匀平均。
+
+对单位立方体中每个点，其每个坐标都有两个相邻的整数修正值，
+即零和一。我们赋予由此得到的每个比特向量一个
+高斯权重。对这些权重求和就把高斯分布折叠到立方体上，而它们
+归一化后的值则在各个比特上形成乘积分布。我们保留立方体中
+这一和式具有典型大小、且任一比特向量所占权重都不
+太大的位置。将立方体离散化后，借助一个直线子群，可以
+在每个陪集中至多选取一个可用位置，同时保留几乎全部的
+平均权重。
+该子群的原像是单个格。下一节将把
+这些块格结合起来使用。
+
+\subsection{折叠分布及其网格}
+
+置
+\begin{equation}
+ h_b=\sqrt{\frac94\log b},\qquad
+ f_b(t)=h_b\gamma_1(h_bt)+h_b\gamma_1(h_b(t-1)),\qquad
+ F_b(t)=\prod_{j=1}^b f_b(t_j),
+ \label{eq:folded-density}
+\end{equation}
+其中 $0\le t\le1$ 是 $f_b$ 定义中的取值范围，而
+$t\in[0,1]^b$ 是 $F_b$ 定义中的取值范围。在 $t\in[0,1]^b$ 处，令 $P_{b,t}$ 为
+$\{0,1\}^b$ 上的乘积概率分布，其第 $j$ 个坐标取各值的
+概率为
+\[
+ P_{b,t}(\eps_j=e)
+   =\frac{h_b\gamma_1(h_b(t_j-e))}{f_b(t_j)},\qquad e\in\{0,1\}.
+\]
+因而，对每个比特向量都有以下恒等式：
+\begin{equation}
+ h_b^b\gamma_b\bigl(h_b(t-\eps)\bigr)
+       =F_b(t)P_{b,t}(\eps).
+ \label{eq:folded-identity}
+\end{equation}
+记
+\[
+ a_b=\int_0^1 f_b(t)\,dt,\qquad
+ \mu_b=\frac1{a_b}\int_0^1f_b(t)\log f_b(t)\,dt.
+\]
+
+\begin{lemma}[折叠高斯网格]
+\label{lem:folded-grid}
+对每个充分大的 $b$，都存在素数 $p_b$ 满足
+\begin{equation}
+ b\mu_b-4b^{0.56}\le\log p_b\le b\mu_b-3b^{0.56}.
+ \label{eq:block-prime}
+\end{equation}
+令 $G_b=\F_{p_b}^b$，给 $z\in G_b$ 配以锚点
+$t_z=z/p_b\in[0,1)^b$，其中每个坐标都采用代表元
+$0,\ldots,p_b-1$。用以下两个条件定义合格集
+$E_b\subset G_b$：
+\begin{equation}
+ \left|\log F_b(t_z)-b\mu_b\right|\le b^{0.56},\qquad
+ \#\left\{j:\left|t_{z,j}-\frac12\right|\le h_b^{-2}\right\}
+       \ge b^{0.70}.
+ \label{eq:block-eligible}
+\end{equation}
+则
+\begin{equation}
+ \E_{z\in G_b}F_b(t_z)=1+O(b^{-1/20}),\qquad
+ \E_{z\in G_b}F_b(t_z)\ind_{E_b}(z)=1+O(b^{-1/20}).
+ \label{eq:block-mass}
+\end{equation}
+此外，$\mu_b=\log h_b+O(1)$。置
+$\eta_b=bh_b^2/p_b$。若 $t$ 属于网格单元
+$Q_z=t_z+[0,p_b^{-1})^b$，则对每个 $\eps\in\{0,1\}^b$，都有
+\begin{equation}
+ \begin{split}
+ e^{-\eta_b}F_b(t_z)&\le F_b(t)\le e^{\eta_b}F_b(t_z),\\
+ e^{-\eta_b}\frac{F_b(t_z)}{p_b}P_{b,t_z}(\eps)
+ &\le\frac{h_b^b}{p_b}\gamma_b\bigl(h_b(t-\eps)\bigr)
+ \le e^{\eta_b}\frac{F_b(t_z)}{p_b}P_{b,t_z}(\eps).
+ \end{split}
+ \label{eq:block-rounding}
+\end{equation}
+存在绝对常数 $c>0$，使得对每个合格的 $z$、
+每个 $t\in Q_z$ 及每个 $\eps\in\{0,1\}^b$，都有
+\begin{equation}
+ \frac{F_b(t_z)}{p_b}P_{b,t_z}(\eps)\le e^{-c b^{0.70}},
+ \qquad
+ \frac{h_b^b}{p_b}\gamma_b\bigl(h_b(t-\eps)\bigr)
+       \le e^{-c b^{0.70}}.
+ \label{eq:block-atom}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+首先，若 $X$ 是标准正态随机变量，则
+$a_b=\Prob(|X|\le h_b)$。映射
+\[
+ X\longmapsto
+ \begin{cases}
+ X/h_b,&X\ge0,\\
+ 1+X/h_b,&X<0
+ \end{cases}
+\]
+将它在 $[-h_b,h_b]$ 上的条件分布推前为密度为
+$f_b/a_b$ 的分布，该分布定义在 $[0,1]$ 上。在所得的点 $t$ 处，
+$f_b(t)$ 中有一项等于 $h_b\gamma_1(X)$，而
+$f_b(t)\le2h_b/\sqrt{2\pi}$ 处处成立。因此
+\[
+ \log h_b-\frac12\log(2\pi)
+       -\frac12\E[X^2\mid |X|\le h_b]
+ \le\mu_b\le\log h_b+\log\frac2{\sqrt{2\pi}}.
+\]
+条件二阶矩以一个绝对常数为界，从而证得
+$\mu_b=\log h_b+O(1)$。初等高斯尾估计还给出
+\begin{equation}
+ 1-a_b\le C h_b^{-1}e^{-h_b^2/2}
+       =C h_b^{-1}b^{-9/8},\qquad
+ \int_{[0,1]^b}F_b(t)\,dt=a_b^b=1-O(b^{-1/8}).
+ \label{eq:folded-total-mass}
+\end{equation}
+
+以下给出选取该素数的一个初等方法，避免使用任何定量的
+素数间隙结果。由于 $\mu_b\ge\log h_b-C\to\infty$，
+$T=b\mu_b-3b^{0.56}$ 在 $b$ 充分大时为正。置
+$l=\lfloor e^T/2\rfloor$。对素数 $q$，由阶乘的赋值公式
+得
+\[
+ v_q\binom{2l}{l}
+  =\sum_{k\ge1}\left(\left\lfloor\frac{2l}{q^k}\right\rfloor
+                -2\left\lfloor\frac l{q^k}\right\rfloor\right)
+  \le\lfloor\log_q(2l)\rfloor.
+\]
+因此，分解该二项式系数所得的每个素数幂因子都至多为 $2l$。
+若其所有素因子都至多为 $l/\log(2l)$，则其个数
+至多为 $l/\log(2l)$，从而
+$\log\binom{2l}{l}\le l$。这与
+$\binom{2l}{l}\ge4^l/(2l+1)>e^l$ 在 $l$ 充分大时成立相矛盾。
+因此存在素因子 $p_b$，满足
+\[
+ \frac l{\log(2l)}<p_b\le2l.
+\]
+于是 $T-O(\log T)\le\log p_b\le T$。由于
+$\mu_b=O(\log\log b)$，有 $\log T=O(\log b)=o(b^{0.56})$，
+这就证明了式~\eqref{eq:block-prime}。特别地，$p_b$ 的增长
+快于 $b$ 的任意固定次幂，$1/\eta_b$ 也是如此。
+
+为证明关于质量的断言，先在连续立方体上考虑
+概率密度 $F_b/a_b^b$。各个坐标独立，且
+$\log F_b$ 的均值为 $b\mu_b$。函数 $\log f_b$ 的值落在一个
+长度为 $O(1+h_b^2)$ 的区间内。上界已经给出，而
+对应于最近端点的加项给出
+$f_b(t)\ge h_b(2\pi)^{-1/2}e^{-h_b^2/8}$。
+因此
+\[
+ \operatorname{Var}(\log F_b)\le Cb(\log b)^2,
+ \qquad
+ \Prob\left(\left|\log F_b-b\mu_b\right|>
+                    \frac12b^{0.56}\right)
+       \le C b^{-0.12}(\log b)^2=O(b^{-1/20}).
+\]
+对于单个坐标，在区间
+$|t-1/2|\le(2h_b^2)^{-1}$ 上有
+$f_b(t)\ge c h_b e^{-h_b^2/8}$，其中 $c>0$ 是绝对常数。
+故该区间在 $f_b/a_b$ 下的概率至少为
+$c h_b^{-1}b^{-9/32}$。落在该区间内的坐标数 $N$ 服从
+二项分布，其均值满足
+\[
+ \E N\ge c h_b^{-1}b^{23/32}\ge2b^{0.70}
+\]
+对所有充分大的 $b$ 成立，这是因为 $23/32>0.70$。它的方差至多为
+其均值，故
+\[
+ \Prob(N<b^{0.70})
+       \le\frac4{\E N}
+       \le C h_b b^{-23/32}=O(b^{-1/20}).
+\]
+因此，存在一个集合，其连续 $F_b$ 质量为 $1-O(b^{-1/20})$，它既满足
+将容差减半后的对数合格条件，又满足
+将区间宽度减半后的平衡坐标条件。
+
+对每个 $e\in\{0,1\}$ 和 $u\in[0,1]$，
+\[
+ \left|\frac{d}{du}\log\bigl(h_b\gamma_1(h_b(u-e))\bigr)\right|
+        =h_b^2|u-e|\le h_b^2.
+\]
+同一界对 $|(\log f_b)'|$ 也成立，因为相应的导数为
+上述两个对数导数的加权平均。沿一个网格单元的各个
+坐标积分，即可证得
+式~\eqref{eq:block-rounding}。将一个连续点向下舍入到
+它的锚点时，$\log F_b$ 的变化至多为 $\eta_b$，且每个坐标的变化
+小于 $p_b^{-1}$。由于
+$\eta_b<\frac12b^{0.56}$ 及 $p_b^{-1}<(2h_b^2)^{-1}$ 在 $b$ 充分大时成立，
+刚刚考察的较严格的连续事件经舍入后落入 $E_b$。
+此外，对所有单元求和，利用
+式~\eqref{eq:block-rounding} 中的第一个界得到
+\[
+ e^{-\eta_b}\E_zF_b(t_z)
+ \le\int_{[0,1]^b}F_b(t)\,dt
+ \le e^{\eta_b}\E_zF_b(t_z).
+\]
+在锚点属于
+$E_b$ 的单元上作相应比较，便得到它们的加权网格质量的下界。其上界
+则为总网格质量。现在由式~\eqref{eq:folded-total-mass} 即证得
+式~\eqref{eq:block-mass} 中的两个断言。
+
+最后，$t$ 处一个坐标比特的两种取值之概率比为
+\begin{equation}
+ \frac{P_{b,t}(\eps_j=0)}{P_{b,t}(\eps_j=1)}
+       =\exp\bigl(h_b^2(1/2-t_j)\bigr).
+ \label{eq:block-bit-odds}
+\end{equation}
+在一个合格锚点的平衡坐标上，该比特取每个值的
+概率都至少为 $\alpha=(1+e)^{-1}$。因此
+$P_{b,t_z}(\eps)\le(1-\alpha)^{b^{0.70}}$ 对每个 $\eps$ 成立。
+由式~\eqref{eq:block-prime} 及~\eqref{eq:block-eligible} 得
+$F_b(t_z)/p_b\le e^{5b^{0.56}}$。由于 $0.56<0.70$，二者的乘积
+至多为 $e^{-c b^{0.70}}$，只需将绝对常数 $c>0$ 减小并增大
+绝对阈值即可。由式~\eqref{eq:block-rounding} 可知，单元内所有点处
+均有同样的结论，必要时再减小 $c$。
+\end{proof}
+
+指数的选择是为了在四个不同的估计之间留出余地：
+\[
+ \frac12<0.56,\qquad
+ \frac{0.56}{0.9}<0.65<0.69<0.70<\frac{23}{32}.
+\]
+信息窗口大于平方根量级的涨落尺度，
+前一个块的权重上界符合采样器的要求，而平衡
+坐标数超过所需的等概率比特数。第一个块的
+大小约为 $(\log\log n)^2$，所以 $2(0.70)>1$ 也使其原子
+界足以克服最后的对数损失。这里的值
+均未力求最优。
+
+\subsection{可用锚点与稀疏直线最大值}
+
+下一个引理有两个作用。大部分折叠高斯质量保留在
+这样一些锚点上，它们的有偏比特能对一个指定的前置块采样，且
+关于该块的基点一致。然后利用新网格中一条适当的直线，
+就可以在每个陪集中选取一个锚点来代表这些质量。
+
+\begin{lemma}[可用锚点]
+\label{lem:usable}
+存在绝对常数 $A,B>0$，具有如下性质。
+设 $b\ge B$ 为整数，并采用
+引理~\ref{lem:folded-grid} 中的对象。假设 $H$ 是有限阿贝尔群，
+$\log|H|\le b^4$，且 $g_0:H\to[0,\infty)$ 满足
+\[
+ \frac12\le\bar g_0:=\E_{x\in H}g_0(x)\le2,\qquad
+ g_0(x)\le\exp(5a^{0.56})\quad(x\in H)
+\]
+其中 $1\le a\le b^{1/0.9}$。则可选取平移
+$w_1,\ldots,w_b\in H$、可用集 $U_b\subset E_b$ 和一个
+一维线性子空间 $C_b\subset G_b$，使得若记
+$W\eps=\sum_{j=1}^b\eps_jw_j$，则
+\begin{equation}
+ \sum_{\eps\in\{0,1\}^b}P_{b,t_z}(\eps)g_0(x-W\eps)
+       \ge(1-A b^{-1/100})\bar g_0
+       \qquad(z\in U_b,\ x\in H).
+ \label{eq:block-biased-sampler}
+\end{equation}
+定义
+\begin{equation}
+ v_b(z)=\frac{F_b(t_z)}{p_b}\ind_{U_b}(z),\qquad
+ g_b(x)=\max_{c\in C_b}v_b(x-c),\qquad
+ \bar g_b=\E_{x\in G_b}g_b(x).
+ \label{eq:block-line-weight}
+\end{equation}
+这些选择满足
+\begin{equation}
+ |\bar g_b-1|\le A b^{-1/100},\qquad
+ 0\le g_b(x)\le\exp(5b^{0.56})\quad(x\in G_b),\qquad
+ \left|\E_z F_b(t_z)\ind_{U_b}(z)-1\right|
+       \le A b^{-1/20}.
+ \label{eq:block-usable-bounds}
+\end{equation}
+还有一个不涉及 $H$、$g_0$ 或 $W$ 的起始版本：取 $U_b=E_b$
+并选取 $C_b$，使得关于 $g_b$ 的结论
+在式~\eqref{eq:block-usable-bounds} 中成立。
+\end{lemma}
+
+\begin{proof}
+在已给定前置数据时，我们先选取 $W$ 和 $U_b$。
+对充分大的 $b$，由 $a$ 的界得
+\[
+ 5a^{0.56}\le5b^{0.56/0.9}\le b^{0.65},
+\]
+这是因为 $0.56/0.9<0.65$。所以 $g_0$ 满足
+引理~\ref{lem:sampler} 中的上界要求。选取各列 $w_j$，使之独立且
+均匀分布于 $H$。
+
+固定一个合格锚点 $z$。对于一个取 $1$ 的概率为 $q$ 的比特，
+有如下精确混合表示：以概率
+$2\min(q,1-q)$ 采用等概率比特，否则采用较可能出现的值。
+在 $b$ 个坐标上独立作出混合选择。用
+$S\subset\{1,\ldots,b\}$ 表示被选作等概率比特的坐标集，用
+$d_j$ 表示坐标 $j\notin S$ 上的确定值。
+给定这些选择后，所得向量在
+$S$ 上具有相互独立的等概率比特，在其他坐标上取值 $d_j$。对这些条件
+分布取平均，恰好恢复 $P_{b,t_z}$。
+
+根据式~\eqref{eq:block-bit-odds}，至少有 $b^{0.70}$ 个坐标
+各自被选入 $S$ 的概率至少为 $2\alpha$，其中
+$\alpha=(1+e)^{-1}$。对这些坐标中被选中的个数应用 Chebyshev 不等式。
+它的均值至少为 $2\alpha b^{0.70}$，
+方差至多为均值，且 $b^{0.69}$ 至多为均值的一半，
+只要 $b$ 充分大即可。因此
+\begin{equation}
+ \Prob\bigl(|S|<b^{0.69}\bigr)=O(b^{-0.70})=O(b^{-1/2}).
+ \label{eq:block-fair-count}
+\end{equation}
+对任意固定的 $S$，只要 $b^{0.69}\le|S|\le b$，其对应各列仍为
+$H$ 中独立均匀分布的元素。因此由引理~\ref{lem:sampler}
+可知，以 $O(b^{-1/2})$ 的失败概率（关于 $W$），有
+\[
+ 2^{-|S|}\sum_{\eps\in\{0,1\}^S}
+      g_0\left(y-\sum_{j\in S}\eps_jw_j\right)
+       \ge(1-Cb^{-1/10})\bar g_0\qquad(y\in H).
+\]
+该结论对每个 $y$ 同时成立。特别地，可取
+$y=x-\sum_{j\notin S}d_jw_j$，即使这个偏移量涉及其余
+各列（属于 $W$）也无妨。将采样器用于选中的列时，
+未对其余这些列取条件。
+
+用 $q_W(z)$ 表示发生下列任一情形的混合概率：$|S|<b^{0.69}$，或
+上述一致采样器结论对选中的列不成立。
+式~\eqref{eq:block-fair-count} 与引理~\ref{lem:sampler} 蕴含
+$\E_W q_W(z)\le Cb^{-1/2}$ 对每个合格的 $z$ 成立。因而加权平均
+满足
+\[
+ \E_W\E_{z\in G_b}
+       F_b(t_z)\ind_{E_b}(z)q_W(z)
+       \le Cb^{-1/2}\E_zF_b(t_z)\ind_{E_b}(z)
+       \le C' b^{-1/2}.
+\]
+固定一个 $W$，使其中的内层期望至多为最后这个界，
+并置
+\[
+ U_b=\{z\in E_b:q_W(z)\le b^{-1/20}\}.
+\]
+由加权 Markov 不等式得被舍弃质量的显式界
+\begin{equation}
+ \E_zF_b(t_z)\ind_{E_b\setminus U_b}(z)
+       \le C' b^{-1/2+1/20}=C'b^{-9/20}.
+ \label{eq:block-discarded-mass}
+\end{equation}
+将此式与式~\eqref{eq:block-mass} 结合，即证得
+式~\eqref{eq:block-usable-bounds} 的最后一个断言。对余下的每个
+锚点，在成功的混合分量上对一致采样器的结论取平均，
+而在其他分量上利用非负性。对所有 $x\in H$，所得
+结果至少为
+\[
+ (1-b^{-1/20})(1-Cb^{-1/10})\bar g_0
+       \ge(1-A b^{-1/100})\bar g_0,
+\]
+这就证明了式~\eqref{eq:block-biased-sampler}。
+
+还需选取 $C_b$。以下论证既适用于这里的
+$U_b$，也适用于起始版本中的 $U_b=E_b$。置
+\[
+ M=\E_zF_b(t_z)\ind_{U_b}(z)=1+O(b^{-1/20}),\qquad
+ d=\frac{|U_b|}{p_b^b}.
+\]
+合格权重的下界给出
+\begin{equation}
+ d\le M e^{-b\mu_b+b^{0.56}}
+       \le2e^{-b\mu_b+b^{0.56}}.
+ \label{eq:block-sparse-density}
+\end{equation}
+从所有一维线性子空间中均匀地选取一条直线 $C\subset G_b$。
+对任意固定的非零元素 $u\in G_b$，有
+\[
+ \Prob_C(u\in C)=\frac{p_b-1}{p_b^b-1}.
+\]
+因而，对每个 $z\in U_b$，令 $\mathcal C_C(z)$ 表示事件
+“$z+C$ 含有 $U_b$ 中的另一个点”，则其概率满足
+\begin{equation}
+ \Prob_C(\mathcal C_C(z))
+       \le(|U_b|-1)\frac{p_b-1}{p_b^b-1}
+       \le2p_b d\le4e^{-2b^{0.56}}.
+ \label{eq:block-collision-probability}
+\end{equation}
+最后一个不等式使用了
+式~\eqref{eq:block-prime} 中的上界。
+
+对一条固定的直线，记
+$S_C(x)=\sum_{c\in C}v_b(x-c)$ 及
+$g_C(x)=\max_{c\in C}v_b(x-c)$。
+式~\eqref{eq:block-line-weight} 中的归一化保证
+\[
+ \E_x S_C(x)=p_b\E_z v_b(z)=M.
+\]
+若一个陪集至多含有一个可用锚点，则其和与最大值相等。
+否则，用该陪集中所有可用权重之和控制二者的差。
+这就给出逐点界
+\[
+ 0\le S_C(x)-g_C(x)
+       \le\sum_{c\in C}v_b(x-c)\ind_{\mathcal C_C(x-c)}.
+\]
+先对 $x$ 再对 $C$ 取平均，得到
+\begin{align}
+ \E_C\E_x(S_C(x)-g_C(x))
+ &\le\E_C\left[p_b\E_z v_b(z)\ind_{\mathcal C_C(z)}\right]\notag\\
+ &=\E_zF_b(t_z)\ind_{U_b}(z)\Prob_C(\mathcal C_C(z))\notag\\
+ &\le4M e^{-2b^{0.56}}.
+ \label{eq:block-weighted-collision}
+\end{align}
+特别地，$p_b^{-1}$ 这一因子出现在 $v_b$ 中，它与陪集求和中的 $p_b$ 个平移
+相抵消。该估计控制的是损失的权重，而不限于
+发生碰撞的陪集数目。因此，存在某条直线 $C_b$ 满足
+\[
+ M-4M e^{-2b^{0.56}}\le\bar g_b\le M.
+\]
+这就证明了关于均值的断言，实际上还给出更强的误差界
+$O(b^{-1/20})$。最后，每个可用锚点都是合格的，故
+$v_b(z)\le e^{5b^{0.56}}$，这是由
+式~\eqref{eq:block-prime} 和~\eqref{eq:block-eligible} 得出的。相同的
+界对其陪集最大值也成立。增大绝对常数
+$A,B$ 即完成了对本引理两个版本的证明。
+\end{proof}
+
+\begin{remark}
+函数 $g_b$ 未必在每个点处都有正的下界：
+许多陪集可能不含可用锚点。它的均值接近一，而
+式~\eqref{eq:block-biased-sampler} 正是在下一阶段
+一致地恢复该均值的关键。组装各个块时，
+这一区别至关重要。
+\end{remark}
+
+为在组装时使用，我们给出网格构造在格中如下精确的
+解释。我们将 $C_b$ 的元素与其
+整数代表元等同，以便书写 $C_b/p_b$。
+
+\begin{lemma}[从陪集到高斯单元]
+\label{lem:block-cell}
+令 $L_b=\Z^b+C_b/p_b$。对 $t\in\R^b$ 置
+$k=\lfloor p_b t\rfloor\in\Z^b$ 和 $x=k\pmod{p_b}\in G_b$。
+向下取整和取小数部分都逐坐标进行。
+若 $g_b(x)>0$，选取使其达到最大值的 $c\in C_b$，并令
+$z=x-c\in U_b$，这里仍使用标准代表元。则
+\begin{equation}
+ \lambda=\frac{k-z}{p_b}\in L_b,\qquad
+ \tau=t-\lambda=\frac{z+\{p_b t\}}{p_b}\in Q_z,\qquad
+ g_b(x)=\frac{F_b(t_z)}{p_b}.
+ \label{eq:block-cell-identity}
+\end{equation}
+对所有 $\eps\in\{0,1\}^b$，点 $\lambda+\eps$ 属于 $L_b$，
+其残差 $t-\lambda-\eps=\tau-\eps$ 的各个坐标都属于 $[-1,1]$，
+且
+\begin{equation}
+ \frac{h_b^b}{p_b}\gamma_b\bigl(h_b(t-\lambda-\eps)\bigr)
+       \ge e^{-\eta_b}g_b(x)P_{b,t_z}(\eps).
+ \label{eq:block-cell-lower}
+\end{equation}
+对应的单个权重至多为 $e^{-c b^{0.70}}$。
+\end{lemma}
+
+\begin{proof}
+整数向量 $k-z$ 的剩余类为 $c$，这里取模 $p_b$，从而证得
+$\lambda\in L_b$。而
+式~\eqref{eq:block-cell-identity} 的其他恒等式由
+$p_b t=k+\{p_b t\}$ 和所选的使权重最大的锚点得到。加上一个整数
+比特向量保持 $L_b$ 不变。由于 $\tau\in[0,1)^b$，便得残差
+坐标的界。将
+式~\eqref{eq:block-rounding} 和~\eqref{eq:block-atom} 应用于
+$\tau\in Q_z$，即得到所述的下界和上界。
+\end{proof}
+
+在下面的层级结构中，前一个群为 $H=G_a$，其中
+$a\le b^{1/0.9}$。它的大小满足
+引理~\ref{lem:usable} 中余下的假设，这是因为
+\[
+ \log|G_a|=a\log p_a=O(a^2\log\log a)
+       \le O(b^{2/0.9}\log\log b)\le b^4
+\]
+对充分大的 $b$ 成立。这个界和证明中对权重上界的
+比较都在指数上留有严格的余量。因此，同一绝对截断值
+对每一层都适用，而与块的个数无关。

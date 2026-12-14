@@ -1,0 +1,1493 @@
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\usepackage{xurl}
+\usepackage{booktabs,array,longtable,enumitem}
+\usepackage{tikz}
+\usepackage{listings,graphicx,needspace,flafter,placeins}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
+\usepackage[unicode,bookmarksnumbered=true,bookmarksdepth=3,hypertexnames=false,colorlinks=true,linkcolor=blue!45!black,
+  citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Lp 中的次多项式降维},
+  pdfauthor={OpenAI}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{1em}
+\setlength{\parskip}{0.2em}
+\widowpenalty=10000
+\clubpenalty=10000
+
+\raggedbottom
+\allowdisplaybreaks[2]
+\usepackage[expansion=false]{microtype}
+\usepackage{bookmark}
+\renewcommand{\proofname}{证明}
+\setlength{\emergencystretch}{2em}
+\title{$L_p$ 中的次多项式降维}
+\author{OpenAI}
+\date{2026 年 9 月 23 日}
+\begin{document}
+\maketitle
+\begin{abstract}
+对任意固定的 $1<p<\infty$ 和 $D>1$，实 $L_p$ 空间的
+每个 $n$ 点子集都能嵌入 $\ell_p^d$，失真至多为 $D$，
+维数为次多项式量级 $d=n^{o(1)}$。目标空间具有相同的
+指数 $p$，且嵌入不必是线性的。
+\end{abstract}
+\tableofcontents
+
+\section{引言}
+
+Johnson--Lindenstrauss 引理使得 Hilbert 空间中任意含 $n$ 个点的子集
+都可以置于 $O_D(\log n)$ 维的欧氏空间中，且失真可任意预先
+指定为 $D>1$~\cite[引理~1]{JohnsonLindenstrauss1984}。
+Johnson 和 Lindenstrauss 还提出了一个问题，即他们的引理在
+其他 Banach 空间中有哪些类似的结论~\cite[问题~3]{JohnsonLindenstrauss1984}。
+对其他 $L_p$ 空间而言，相应的有限度量问题既要
+与对整个线性子空间作离散化相区别，也要
+与要求嵌入本身为线性的情形相区别。我们研究的是
+以坐标空间为目标的问题版本。各点的位置可以自由调整，但
+其像必须落在 $\ell_p^d$ 中，且指数 $p$ 保持不变。
+关于更广泛的降维研究概况，以及
+坐标空间目标与任意子空间目标的区别，见
+Naor~\cite{Naor2018}。
+
+本文的空间和映射均在实数域上考虑。对 $1<p<\infty$、整数
+$n\ge2$ 和 $D\ge1$，令 $d_p(n,D)$ 为满足如下条件的最小整数 $d$，即
+任意含 $n$ 个点的子集 $\{x_1,\ldots,x_n\}$，无论取自哪个 $L_p$ 空间，都存在
+像点 $y_1,\ldots,y_n\in\ell_p^d$ 和数 $s>0$ 满足
+\begin{equation}\label{eq:distortion}
+ s\|x_i-x_j\|_p\le \|y_i-y_j\|_p
+ \le Ds\|x_i-x_j\|_p\qquad(i,j\in\{1,\ldots,n\}).
+\end{equation}
+对映射不加限制。特别地，不要求它们能线性延拓到
+环境空间上。下文的引理~\ref{lem:exact-upper} 表明，即使把输入集合
+限制在有限维坐标空间
+$\ell_p^m$ 中，所得的量也相同。
+
+\begin{theorem}\label{thm:main}
+固定 $1<p<\infty$，$p\ne2$，并置
+\[
+ \gamma(p)=
+ \begin{cases}
+  2-p,&1<p<2,\\
+  1-2/p,&2<p<\infty.
+ \end{cases}
+\]
+对每个 $D>1$，都存在常数 $C_{p,D}<\infty$，使得对
+每个整数 $n\ge2$，
+\begin{equation}\label{eq:main-bounds}
+ \frac{\log n}{\log(1+2D)}
+ \le d_p(n,D)
+ \le \exp\!\bigl(C_{p,D}(\log n)^{\gamma(p)}\bigr).
+\end{equation}
+对于精确嵌入，
+\begin{equation}\label{eq:exact-bounds}
+ \left\lfloor\frac{n-1}{4}\right\rfloor^2
+ \le d_p(n,1)\le\binom n2\qquad(n\ge9).
+\end{equation}
+因此，
+\[
+ \lim_{n\to\infty}\frac{\log d_p(n,D)}{\log n}
+ =\begin{cases}0,&D>1,\\2,&D=1.\end{cases}
+\]
+\end{theorem}
+
+上界中的常数依赖于固定的参数 $p,D$。
+当 $p$ 趋近于某一端点或 $D$ 趋近于 $1$ 时，
+我们不主张有任何一致性。对 $p=2$，经典的 Hilbert 空间结论给出更强的
+界 $d_2(n,D)=O_D(\log n)$，它对每个固定的 $D>1$ 成立。
+本定理是存在性结论，不声称给出了高效的嵌入
+算法。
+
+\subsection{已有结果及与精确嵌入情形的对比}
+
+Ball 证明了精确嵌入的坐标数上界 $\binom n2$，
+以及该上界对于 $1\le p<2$ 在二次增长阶意义下的尖锐性~\cite{Ball1990}。
+引理~\ref{lem:exact-upper} 回顾了利用距离锥及
+Carath\'eodory 定理证明该上界的论证。
+式~\eqref{eq:exact-bounds} 中的下界使用一种由对跖点组成的行列构型。
+其中的支撑不交检验是经典的等号判据，即关于
+$p$-平行四边形缺陷的等号判据~\cite[推论~2.1]{Lamperti1958}。特别地，
+该论证包括 $p>2$ 为偶整数的情形。
+
+有限集近似嵌入的界与线性子空间离散化的界具有
+不同的维数参数。当指数小于 $2$ 时，Schechtman 对有限集
+所需坐标数的估计从 $O_D(n\log n)$ 改进到
+$O_{p,D}(n)$~\cite{Schechtman1987,Schechtman2011}。
+Bourgain--Lindenstrauss--Milman 和 Talagrand 的子空间结果
+则用一个线性映射同时保持给定的 $r$ 维子空间中的
+所有向量~\cite{BourgainLindenstraussMilman1989,Talagrand1995}。
+将这样的定理用于平移后的数据所张成的空间，可得
+$r\le n-1$，
+由此得不到本文关于基数的次多项式界。
+Bourgain 给出的从任意有限度量空间到 Hilbert 空间的嵌入
+允许失真随 $n$ 增长~\cite{Bourgain1985}，这又是
+另一种保证。
+
+不要求线性这一点至关重要，因为对于某些
+$L_p$ 构型，当失真固定时，线性映射所需的维数
+可能与构型的基数成正比，这里的条件是 $p\ne2$
+\cite[第~3~节]{LeeMendelNaor2005}。
+在端点 $p=1$ 处，Brinkman--Charikar 的障碍
+甚至对非线性映射也适用，另见 Lee--Naor 的证明
+\cite{BrinkmanCharikar2005,LeeNaor2004}。
+当 $p>2$ 时，Naor--Ren 最近给出的下界
+\cite[第~1.1~节，式~(2)]{NaorRen2026Threshold} 排除了
+$O_{p,D}(\log n)$ 的坐标维数。事实上，存在任意大
+的基数，使得在固定失真下所需的维数
+至少具有 $(\log n/(\log\log n)^2)^{p/2}$ 的量级。
+这与式~\eqref{eq:main-bounds} 相容。我们既不声称该式中上界的
+指数最优，也不声称其初等对数下界
+最优。
+
+对基数的依赖还使本问题区别于将
+一个无限空间嵌入固定的有限维目标空间的问题。如果一个度量空间中的
+每个球都能用固定数目的半径减半的球覆盖，就称该空间具有
+\emph{倍增性}。另有一个构造给出实 Hilbert 空间的一个无限倍增子集，
+它在任何有限失真下都不能双 Lipschitz 嵌入
+任何有限维欧氏空间
+\cite{OpenAI2026DoublingHilbert}。这与有限集的
+降维相容，我们的证明不使用这一结果。
+
+\subsection{方法与文章结构}
+
+我们的出发点是输入点的标量像所服从的一个
+有界分布。将每个增量除以相应的
+原始距离后，我们希望每对点的 $p$ 阶矩都近乎相等。
+引理~\ref{lem:weighted} 将这一同时性要求归约为
+对点对上的每个严格正的概率分布分别满足一个
+加权平均条件。关键在于，公共矩 $b$ 和量值上界 $K$
+对这些概率分布一致。通过凸分离可得到一个
+对所有点对都适用的分布，随后独立采样便给出
+有限嵌入的各个坐标。
+这一采样步骤属于 Maurey 的经验方法，参见
+Pisier~\cite{Pisier1981} 的介绍。就距离矩阵而言，一个密切相关的先例
+是 Eskenazis 将该方法用于不可压缩集
+\cite[第~1.3~和~2.1~节]{Eskenazis2024}。该定理控制
+加性误差，其上界依赖于数据的
+不可压缩性。本文的加权矩构造则给出
+任意构型所需的一致相对控制。
+
+第~\ref{sec:projection}~节所用的几何工具是到一个归一化增量空间的投影，
+该空间由各点的标量标号所产生的
+归一化增量组成。适当选取点对的权重后，它在 $L_2$ 上为
+范数不超过一的算子，且其 $L_\infty$ 范数为 $O(\log n)$。
+我们通过对以下电流局部化估计作不动点重加权
+来获得后一个性质，该估计由 Gurel-Gurevich、Nachmias
+和 Sachdeva~\cite[定理~1.3]{GGNS} 给出。
+他们的估计改进了早先的 $O(\log^2 n)$ 局部化界，
+该界由 Schild--Rao--Srivastava~\cite[预印本版，定理~1.5]{SRS18} 给出。
+附录~\ref{app:localization} 用本文的记号给出
+文献~\cite[第~2--4~节]{GGNS} 中利用热核与熵的证明。
+
+在建立共同的齐次增量与带符号 Poisson 采样框架后，
+两个参数范围需要使用不同的随机增量。
+第~\ref{sec:below}~节构造对称 $p$ 稳定边缘分布，
+对其作裁剪，再投影回相容的增量。
+稳定投影和重尾分布的截断矩在几何中早有
+应用，包括 Indyk 的工作~\cite{Indyk06}。
+本文将给出所需边缘分布的构造并证明尾界。
+当 $p>2$ 时，第~\ref{sec:above}~节先采用相互重叠的量值
+截断，再进行带符号 Poisson 采样。截断之间的重叠
+增大了输入能量相对于投影误差的比值。
+矩的比较属于 Rosenthal 型
+\cite{Rosenthal70,Pinelis15}。附录~\ref{app:poisson} 证明了
+首项系数可取为所需的特定值 $1+\epsilon$，从而使失真
+可任意接近一。正文最后一节将所得的
+$b,K$ 代入采样估计，并证明装填下界及精确
+嵌入的下界。
+
+我们使用有限维凸性、Brouwer 不动点定理
+及标准的概率论知识。关于电流局部化和
+Poisson 矩的专门论证见附录。
+
+全文中的对数均为自然对数。常数 $C,c>0$ 是绝对常数，
+下标表示常数可能依赖的参数。
+各常数的值可逐行变化。
+
+\section{有限坐标与归一化增量}
+
+\begin{lemma}[精确离散化]\label{lem:exact-upper}
+任一含 $n$ 个点的集合，只要取自实 $L_p$ 空间，就能等距嵌入
+$\ell_p^{\binom n2}$。这对每个 $1\le p<\infty$ 都成立。
+\end{lemma}
+
+\begin{proof}
+设所给各点为 $x_1,\ldots,x_n\in L_p(\mu)$，并令 $E$ 为
+不同指标组成的无序对的集合。记 $N=|E|$。选取
+在同一零测集之外取有限值的可测代表元，并置
+\[
+ q(t)=\bigl(|x_i(t)-x_j(t)|^p\bigr)_{ij\in E},\qquad
+ s(t)=\sum_{e\in E}q_e(t),\qquad S=\int s\,d\mu.
+\]
+各点互异，故 $0<S<\infty$。考虑紧集
+\[
+ \mathcal K=\left\{
+  \bigl(|z_i-z_j|^p\bigr)_{ij\in E}:
+  z\in\R^n,\ z_n=0,\ \sum_{ij\in E}|z_i-z_j|^p=1
+ \right\}\subset\R^E.
+\]
+紧性来自以下事实，即定义它的标号集合是闭的，且
+$|z_i|\le1$ 对每个 $i$ 都成立。当 $s(t)>0$ 时，向量 $q(t)/s(t)$ 属于
+$\mathcal K$。因此
+\[
+ \frac1S\int q(t)\,d\mu(t)
+ =\int_{\{s>0\}}\frac{q(t)}{s(t)}\,\frac{s(t)}S\,d\mu(t)
+ \in\operatorname{conv}(\mathcal K).
+\]
+这里重心属于凸包，是因为该凸包为紧集。等价地，
+这可由有限维分离定理推出
+\cite[定理~11.3~和~17.2]{Rockafellar1970}。
+集合 $\mathcal K$ 位于各坐标之和
+为一的仿射超平面上。根据 Carath\'eodory 定理
+\cite[定理~17.1]{Rockafellar1970}，上式中的向量是
+至多 $N$ 个点的凸组合，这些点属于 $\mathcal K$。选取
+相应的标号 $z^{(a)}$ 及系数 $\theta_a\ge0$，满足
+$\sum_a\theta_a=1$。于是
+\[
+ y_i=\bigl((S\theta_a)^{1/p}z_i^{(a)}\bigr)_a
+\]
+对每个点对都满足 $\|y_i-y_j\|_p^p=\|x_i-x_j\|_p^p$。
+\end{proof}
+
+因此，为证明式~\eqref{eq:main-bounds} 中的上界，我们可以固定
+互异的点 $x_1,\ldots,x_n\in\ell_p^m$，其中 $m$ 有限。
+给 $\{1,\ldots,n\}$ 上的完全图任取一个定向，
+并用 $e=ij$ 表示按该次序定向的边。置
+\[
+ \delta_e=\|x_i-x_j\|_p>0,\qquad
+ V=\left\{\left(\frac{z_i-z_j}{\delta_e}\right)_{e=ij\in E}:
+ z\in\R^n\right\}\subset\R^E.
+\]
+我们称 $V$ 的元素为\emph{归一化梯度}。每个这样的向量都能
+唯一确定标量标号 $z_i$，只要要求 $z_n=0$。
+这样选取的标号线性地依赖于该向量。因此，总可将一族归一化
+梯度用来给出定义在这些点上的同一个映射的
+各个坐标。
+
+对严格正的概率向量 $\sigma=(\sigma_e)_{e\in E}$，
+记
+\[
+ \|f\|_{2,\sigma}^2=\sum_{e\in E}\sigma_e|f_e|^2.
+\]
+我们先陈述随机梯度必须满足的矩判据。
+
+\section{从加权矩到嵌入}
+
+随机归一化梯度给出候选的标量坐标。我们要找
+一个有界分布，使其 $p$ 阶矩在每条
+边上都近乎相等。下一个引理表明，只需分别满足每个加权检验
+即可，此时允许分布随检验所用的
+概率而变化。公共矩和量值上界则必须保持不变。
+
+下面的公共矩 $b$ 允许增长，因为将所有
+距离乘以同一因子不会改变失真。这一自由度
+将使我们能够吸收矩估计中的一项加性误差。
+
+\begin{lemma}[加权矩判据]\label{lem:weighted}
+设 $0<\eta<1/3$ 且 $b,K\ge1$。假设对于每个严格
+正的概率向量 $\lambda$（定义在 $E$ 上），均存在随机
+归一化梯度 $F\in V$，使得
+\begin{equation}\label{eq:weighted-target}
+ \|F\|_\infty\le K\quad\text{几乎必然成立},\qquad
+ \sum_{e\in E}\lambda_e\left|\E|F_e|^p-b\right|\le\eta b.
+\end{equation}
+数 $b$ 和 $K$ 对所有 $\lambda$ 都相同。则这些点
+可以嵌入 $\ell_p^d$，且失真至多为
+\[
+ \left(\frac{1+3\eta}{1-3\eta}\right)^{1/p},
+\]
+其中
+\begin{equation}\label{eq:sampling-dimension}
+ d\le\left\lceil
+ C\max\left\{1,\frac{K^{2p}}{\eta^2b^2}\right\}\log(2n)
+ \right\rceil
+\end{equation}
+这里 $C$ 为绝对常数。
+\end{lemma}
+
+\begin{proof}
+令 $\mathcal C$ 为以下紧集的凸包：
+\[
+ \left\{\bigl(|f_e|^p\bigr)_{e\in E}: f\in V,\ \|f\|_\infty\le K\right\}.
+\]
+它是紧集，且恰由这类梯度所服从的分布的矩向量
+组成。由 Carath\'eodory 定理，只需考虑有限混合
+即可。我们断言 $\mathcal C$ 与以下开盒相交：
+\[
+ \mathcal B=\{m\in\R^E: |m_e-b|<2\eta b\text{ 对所有 }e\text{ 成立}\}.
+\]
+否则，由有限维分离定理
+\cite[定理~11.3]{Rockafellar1970} 可得一个向量 $a\ne0$，使得在作
+归一化 $\sum_e|a_e|=1$ 之后，
+\[
+ \sum_e a_e(m_e-b)\ge2\eta b\qquad(m\in\mathcal C).
+\]
+取以下权重应用假设：
+$\lambda_e=\frac34|a_e|+\frac1{4|E|}$。所得矩向量 $m\in\mathcal C$
+满足
+\[
+ \sum_e a_e(m_e-b)
+ \le\sum_e|a_e||m_e-b|
+ \le\frac43\sum_e\lambda_e|m_e-b|
+ \le\frac43\eta b,
+\]
+矛盾。因此存在一个梯度分布，
+其量值仍以 $K$ 为界，且每条边上量值的 $p$ 次幂的期望
+与 $b$ 相差小于 $2\eta b$。
+
+为求完整，我们对采样步骤证明一条 Hoeffding 型的
+有界随机变量之和的估计，其常数弱于下述文献中的经典上界：
+\cite[定理~2，第~16~页，式~(2.6)]{Hoeffding1963}。
+若 $0\le X\le K^p$ 且 $X'$ 为其独立副本，则由 Jensen
+不等式及对称性得
+\[
+ \E e^{t(X-\E X)}
+ \le\E e^{t(X-X')}
+ =\E\cosh\bigl(t(X-X')\bigr)
+ \le e^{t^2K^{2p}/2},
+\]
+这里用到了 $\cosh u\le e^{u^2/2}$。从前述分布中抽取 $d$ 个独立样本
+$F^{(1)},\ldots,F^{(d)}$。将此界
+用于 $X=|F_e|^p$，将矩母函数相乘，并取
+$t=\eta b/K^{2p}$ 应用 Markov 不等式。对下尾使用相同的论证
+得到
+\[
+ \Prob\left(
+ \left|\frac1d\sum_{a=1}^d|F_e^{(a)}|^p-\E|F_e|^p\right|>\eta b
+ \right)
+ \le2\exp\left(-\frac{d\eta^2b^2}{2K^{2p}}\right).
+\]
+取式~\eqref{eq:sampling-dimension} 中的值，并令 $C$ 充分大，
+则对 $|E|<n^2/2$ 条边使用并集界，所得上界小于一。选取
+一个样本结果，使得所有经验矩都属于
+$[(1-3\eta)b,(1+3\eta)b]$。利用标量标号实现每个 $F^{(a)}$，
+记这些标号为 $z_i^{(a)}$，并置
+\[
+ y_i=d^{-1/p}\bigl(z_i^{(1)},\ldots,z_i^{(d)}\bigr).
+\]
+则
+\[
+ \frac{\|y_i-y_j\|_p^p}{\delta_{ij}^p}
+ =\frac1d\sum_{a=1}^d|F_{ij}^{(a)}|^p.
+\]
+这就证明了断言，其中尺度为 $s=((1-3\eta)b)^{1/p}$。
+\end{proof}
+
+\section{行和受控的投影}
+\label{sec:projection}
+
+投影估计由以下电流局部化定理推出，
+该定理由 Gurel-Gurevich、Nachmias 和 Sachdeva~\cite[定理~1.3]{GGNS} 给出。
+对矩阵 $T$，用 $|T|$ 表示其逐项取绝对值所得的矩阵。
+
+\begin{lemma}[电流局部化]\label{lem:localization}
+设 $G$ 是有 $n\ge2$ 个顶点的连通无自环图，令 $B$ 为以边为行、
+顶点为列的定向关联矩阵，并令 $C=\operatorname{diag}(c_e)$，其中
+$c_e>0$。若 $Q$ 是到
+$\operatorname{im}(C^{1/2}B)$ 的欧氏正交投影，则
+\begin{equation}\label{eq:localization}
+  \bigl\|\,|Q|\,\bigr\|_{2\to2}\le 2\log n.
+\end{equation}
+\end{lemma}
+
+证明见附录~\ref{app:localization}。
+
+
+现在将这一估计用于归一化梯度空间 $V$。置
+\begin{equation}\label{eq:H}
+ H=4\log(2n).
+\end{equation}
+
+\begin{lemma}[加权投影]\label{lem:projection}
+对每个严格正的概率向量 $\lambda$（定义在 $E$ 上），都存在
+概率向量 $\sigma$ 满足 $\sigma_e\ge\lambda_e/2$，使得
+正交投影 $P$（投影到 $V$，内积取自 $\ell_2(\sigma)$）满足
+\begin{equation}\label{eq:projection-row-sums}
+ \max_{e\in E}\sum_{f\in E}|P_{ef}|\le H.
+\end{equation}
+特别地，$\|P\|_{\infty\to\infty}\le H$，且 $P$ 与
+$I-P$ 均为 $\ell_2(\sigma)$ 上的范数不超过一的算子。
+\end{lemma}
+
+\begin{proof}
+令 $B$ 为前面固定的定向完全图的关联矩阵。
+对严格正的概率向量 $\sigma$，将加权
+正交投影记为 $P(\sigma)$，并置
+\[
+ D_\sigma=\operatorname{diag}(\sqrt{\sigma_e}),\qquad
+ C_\sigma=\operatorname{diag}(\sigma_e/\delta_e^2).
+\]
+则 $Q(\sigma)=D_\sigma P(\sigma)D_\sigma^{-1}$ 是到
+$\operatorname{im}(C_\sigma^{1/2}B)$ 的欧氏正交投影。
+定义 $R_e(\sigma)=\sum_f|P(\sigma)_{ef}|$。由于
+$\|\sqrt\sigma\|_2=1$，引理~\ref{lem:localization} 给出
+\begin{equation}\label{eq:average-row-sums}
+ \sum_e\sigma_e R_e(\sigma)^2
+   =\bigl\|\,|Q(\sigma)|\sqrt\sigma\,\bigr\|_2^2
+   \le (2\log n)^2.
+\end{equation}
+
+为了控制每一行，我们选取权重，给
+绝对值之和大的行分配更多质量。考虑紧凸集
+\[
+ \Sigma=\left\{\sigma:\ \sum_e\sigma_e=1,
+                         \ \sigma_e\ge\lambda_e/2\right\}.
+\]
+加权投影以及由此得到的每个 $R_e$ 都连续地依赖于
+$\sigma\in\Sigma$，这是因为在 $V$ 的一个固定基下，投影的表达式中用到
+一个正定 Gram 矩阵的逆。置
+\[
+ u_e(\sigma)=\frac{\sigma_eR_e(\sigma)^2}{2(2\log n)^2},
+ \qquad
+ \Phi_e(\sigma)=u_e(\sigma)
+       +\left(1-\sum_f u_f(\sigma)\right)\lambda_e.
+\]
+由式~\eqref{eq:average-row-sums}，$\sum_eu_e(\sigma)\le1/2$。
+因此 $\Phi$ 是 $\Sigma$ 上的连续自映射，由 Brouwer 定理
+\cite[推论~2.15]{Hatcher2002} 可得一个不动点。
+在该不动点处，$u_e(\sigma)\le\sigma_e$。
+由于 $\sigma_e>0$，可得
+\[
+ R_e(\sigma)\le2\sqrt2\log n\le H.
+\]
+其余断言可由行和公式及正交性推出，前者针对
+$\ell_\infty$ 算子范数，后者指 $\ell_2(\sigma)$ 中的正交性。
+\end{proof}
+
+在上界论证的余下部分中，固定 $D>1$，并选取
+$0<\eta<1/6$ 使得
+\begin{equation}\label{eq:eta-choice}
+ \left(\frac{1+3\eta}{1-3\eta}\right)^{1/p}\le D.
+\end{equation}
+对每个严格正的检验概率 $\lambda$，我们将使用
+$\sigma$ 和 $P$，它们由引理~\ref{lem:projection} 给出。只需
+构造 $F$ 使其加权误差至多为 $\eta b/2$，这里权重取 $\sigma$，
+因为 $\lambda\le2\sigma$ 逐坐标成立。参数 $b$ 和 $K$
+将只依赖于 $p,\eta,n$。
+
+\section{齐次增量与带符号 Poisson 采样}
+
+以下测度使每个归一化增量的量值都服从相同的
+分布。在
+$\Omega=(0,\infty)\times\{1,\ldots,m\}$ 上，令
+\[
+ d\nu(r,t)=p r^{-p-1}\,dr
+ \quad\text{在每个副本上，副本的指标为 }t,
+ \qquad
+ g_e(t)=\frac{x_i(t)-x_j(t)}{\delta_e},\qquad v_e(r,t)=r g_e(t).
+\]
+对每个 $(r,t)$，向量 $v(r,t)$ 均属于 $V$。由于
+$\sum_{t=1}^m|g_e(t)|^p=1$，直接积分得到
+\begin{equation}\label{eq:powerlaw}
+ \nu(|v_e|>a)=a^{-p}\qquad(a>0).
+\end{equation}
+更一般地，对每个非负可测函数
+$\phi:(0,\infty)\to[0,\infty]$，有
+\begin{equation}\label{eq:magnitude-density}
+ \int_{\{v_e\ne0\}}\phi(|v_e|)\,d\nu
+ =p\int_0^\infty\phi(u)u^{-p-1}\,du.
+\end{equation}
+特别地，$\nu(\max_e|v_e|>a)\le|E|a^{-p}$。测度 $\nu$
+并非概率测度。小跳跃的二阶矩
+有限当且仅当 $p<2$。对于 $p>2$，我们用到的有限二阶
+矩则来自大跳跃。因此，对于同一组齐次增量，
+我们将采用两种不同的处理方法。
+
+我们列出在两个范围内都会用到的基本采样事实。在一个
+质量 $M$ 有限的可测区域上，所谓\emph{带符号 Poisson 采样}
+（对向量函数 $h$ 而言），是指
+\[
+ W=\sum_{j=1}^{N}\varepsilon_j h(\omega_j),
+\]
+其中 $N$ 服从均值为 $M$ 的 Poisson 分布，各个 $\omega_j$ 相互独立，
+其分布为 $\nu/M$ 在该区域上的限制，而各个 $\varepsilon_j$
+为独立的等概率随机符号。所有这些选取相互独立。
+当 $M=0$ 时，和为零。在互不相交的区域上采样彼此独立。
+事实上，将数目服从 Poisson 分布的独立样本分组，
+得到相互独立的 Poisson 计数，由其联合概率
+母函数即可看出这一点。特别地，对取值于 $V$ 的函数采样，
+会得到一个属于 $V$ 的向量。
+
+\begin{lemma}[带符号 Poisson 和的公式]\label{lem:poisson}
+设 $h$ 为有界实函数，其支撑包含在
+$\nu$ 测度有限的区域中，设 $S$ 为其带符号 Poisson 和。则
+\begin{align}
+ \E e^{itS}
+ &=\exp\left(\int(\cos(th)-1)\,d\nu\right),\label{eq:poisson-cf}\\
+ \E e^{tS}
+ &=\exp\left(\int(\cosh(th)-1)\,d\nu\right),\label{eq:poisson-mgf}\\
+ \E S&=0,\qquad \E S^2=\int h^2\,d\nu.\label{eq:poisson-variance}
+\end{align}
+特征函数恒等式也适用于无界函数 $h$，
+只要相应区域的测度有限。
+\end{lemma}
+
+\begin{proof}
+给定 Poisson 计数作条件计算即可证明前两个公式。
+对于单个带符号样本，相应的期望分别是
+$\cos(th)$ 或 $\cosh(th)$ 的平均，而 Poisson 分布的概率母函数为
+$\E z^N=\exp(M(z-1))$。方差公式同样可以通过
+取条件期望得到。
+\end{proof}
+
+\section{\texorpdfstring{$1<p<2$}{1 < p < 2} 的情形}\label{sec:below}
+
+固定 $1<p<2$。我们来构造
+引理~\ref{lem:weighted} 所需的随机归一化梯度，其中 $\eta$ 如式~\eqref{eq:eta-choice} 所选。
+
+\subsection{公共的重尾边缘分布}
+
+我们先用对称 Poisson 采样构造随机向量 $Y\in V$，
+即对向量 $v$ 按强度 $\nu$ 采样。在区域
+$\{\|v\|_\infty>1\}$ 上，这就是通常的带符号复合 Poisson 和，
+因为由式~\eqref{eq:powerlaw} 可知该区域的测度至多为 $|E|$。对每个
+$j\ge0$，独立地在下述区域上采样：
+\[
+ A_j=\{2^{-j-1}<\|v\|_\infty\le2^{-j}\},
+\]
+并用 $Y^{(j)}$ 表示相应的带符号复合 Poisson 和。
+每个 $A_j$ 的测度均有限，至多为 $|E|2^{p(j+1)}$。
+所得向量相互独立，且均已中心化。对每条边 $e$，
+\[
+ \sum_{j\ge0}\E|Y^{(j)}_e|^2
+ =\int_{0<\|v\|_\infty\le1}|v_e|^2\,d\nu
+ \le\int_{0<|v_e|\le1}|v_e|^2\,d\nu
+ =\frac{p}{2-p}.
+\]
+因此 $\sum_{j\ge0}Y^{(j)}$ 在 $L_2$ 中收敛，其取值属于
+有限维空间 $\R^E$。再加上区域
+$\{\|v\|_\infty>1\}$ 上的和，就定义了 $Y$。每个部分和都属于 $V$，
+而 $V$ 是闭的，故几乎必然有 $Y\in V$。
+
+由复合 Poisson 公式及依概率收敛性得到
+\begin{equation}\label{eq:below-characteristic}
+ \E e^{i\theta Y_e}
+ =\exp\left(\int\bigl(\cos(\theta v_e)-1\bigr)\,d\nu\right)
+ =\exp\left(p\int_0^\infty
+       \bigl(\cos(\theta u)-1\bigr)u^{-p-1}\,du\right).
+\end{equation}
+这些积分绝对收敛，因为被积函数在零附近为
+$O_\theta(u^{1-p})$，在无穷远处为 $O(u^{-p-1})$。
+第二个等号来自式~\eqref{eq:magnitude-density} 和余弦函数的
+偶性。特别地，由特征函数的唯一性
+\cite[定理~3.3.11]{Durrett2019} 可知，所有的 $Y_e$ 都服从
+只依赖于 $p$ 的同一分布。
+
+为备后用，我们直接证明
+\begin{equation}\label{eq:below-tail}
+ c_p a^{-p}\le\Prob(|Y_e|>a)\le C_p a^{-p}
+ \qquad(a\ge1).
+\end{equation}
+固定 $e$ 和 $a\ge1$。由 Poisson 分裂性质，或由特征
+函数~\eqref{eq:below-characteristic}，$Y_e$ 与
+独立随机变量之和 $B_a+S_a$ 同分布。这里 $B_a$ 是下述区域上的带符号复合
+Poisson 和，该区域为 $\{|v_e|>a\}$，其中的跳跃次数 $N_a$ 服从 Poisson
+分布，其均值为 $a^{-p}$，而 $S_a$ 是小跳跃之和的 $L_2$ 极限，
+这里小跳跃对应的区域为 $\{0<|v_e|\le a\}$。于是
+\[
+ \E S_a=0,
+ \qquad
+ \E|S_a|^2=\int_{0<|v_e|\le a}|v_e|^2\,d\nu
+ =\frac{p}{2-p}a^{2-p}.
+\]
+由 Chebyshev 不等式得
+\[
+ \Prob(|Y_e|>a)
+ \le\Prob(N_a\ge1)+\Prob(|S_a|>a)
+ \le\left(1+\frac{p}{2-p}\right)a^{-p}.
+\]
+为证明反向不等式，给定 $N_a=1$、该次跳跃的量值 $u>a$
+以及 $S_a=s$。在 $|s+u|$ 和 $|s-u|$ 中至少有一个大于
+$a$，而跳跃的两种符号等可能。因此
+\[
+ \Prob(|Y_e|>a)
+ \ge\frac12\Prob(N_a=1)
+ =\frac12 a^{-p}e^{-a^{-p}}
+ \ge\frac{1}{2e}a^{-p}.
+\]
+这就证明了式~\eqref{eq:below-tail}。
+
+\subsection{裁剪与投影}
+
+设 $\lambda$ 是 $E$ 上严格正的概率，选取
+$\sigma$ 和 $P$，如引理~\ref{lem:projection} 所述。于是
+$\sigma\ge\lambda/2$，且 $P$ 的各行元素的绝对值之和至多为 $H$。
+对 $T>1$，用 $[Y]_T$ 表示逐坐标裁剪
+到 $[-T,T]$ 的结果，并置
+\[
+ F=P[Y]_T.
+\]
+则几乎必然有 $F\in V$ 且 $\|F\|_\infty\le HT$。
+由于 $Y=PY$ 且 $p>1$，对式~\eqref{eq:below-tail} 积分得到
+\begin{align}
+ \E|Y_e-F_e|
+ &\le\sum_{f\in E}|P_{ef}|\,
+             \E\bigl(|Y_f|-T\bigr)_+ \notag\\
+ &\le C_p H T^{1-p}.
+ \label{eq:below-first-error}
+\end{align}
+由正交投影的压缩性以及同一尾估计得到
+\begin{align}
+ \sum_e\sigma_e\E|F_e|^2
+ &\le\sum_e\sigma_e\E\min\{|Y_e|,T\}^2 \notag\\
+ &\le C_p T^{2-p}.
+ \label{eq:below-second-moment}
+\end{align}
+
+我们在另一个阈值 $a$ 以下比较矩。Lipschitz 比较
+的代价为 $H(a/T)^{p-1}$，而对剩余尾部作二次
+估计的代价为 $(T/a)^{2-p}$。平衡这二者得到 $a=T/H$。
+假设 $a\ge2$，定义带上限的公共矩
+\[
+ b=\E\min\{|Y_e|,a\}^p.
+\]
+由公共边缘分布可知 $b$ 与 $e$ 及 $\lambda$ 无关。
+此外，由分层积分公式及式~\eqref{eq:below-tail} 得到
+\begin{equation}\label{eq:below-b}
+ b=p\int_0^a t^{p-1}\Prob(|Y_e|>t)\,dt
+ \ge c_p\log a.
+\end{equation}
+函数 $h_a(t)=\min\{|t|,a\}^p$ 的 Lipschitz 常数为 $pa^{p-1}$。
+因此，由式~\eqref{eq:below-first-error} 可知，对每个 $e$，
+\[
+ \bigl|\E h_a(F_e)-b\bigr|
+ \le C_p a^{p-1}HT^{1-p}
+ =C_p H^{2-p}.
+\]
+对超出这一上限的部分，我们控制其加权平均。由于
+$p<2$，对每个实数 $t$ 均有
+\[
+ 0\le |t|^p-h_a(t)\le a^{p-2}|t|^2.
+\]
+利用式~\eqref{eq:below-second-moment}，得到
+\[
+ \sum_e\sigma_e\E\bigl(|F_e|^p-h_a(F_e)\bigr)
+ \le C_p a^{p-2}T^{2-p}
+ =C_p H^{2-p}.
+\]
+将两个估计相结合即证得
+\begin{equation}\label{eq:below-weighted-error}
+ \sum_e\sigma_e\bigl|\E|F_e|^p-b\bigr|
+ \le C_p H^{2-p}.
+\end{equation}
+
+选取
+\[
+ T=\exp\bigl(A_{p,\eta}H^{2-p}\bigr),
+ \qquad K=HT,
+\]
+其中 $A_{p,\eta}$ 充分大。由于
+$\log H=o(H^{2-p})$，对所有充分大的 $n$，均有
+$a\ge2$ 且
+\[
+ b\ge c_p\log(T/H)
+ \ge\frac{c_pA_{p,\eta}}2 H^{2-p}\ge1.
+\]
+由式~\eqref{eq:below-weighted-error} 及 $\lambda\le2\sigma$，必要时将
+$A_{p,\eta}$ 取得更大即可保证
+\[
+ \sum_e\lambda_e\bigl|\E|F_e|^p-b\bigr|\le\eta b.
+\]
+$b$ 和 $K$ 都与检验概率 $\lambda$ 无关。
+最后，
+\[
+ \log K=\log H+A_{p,\eta}H^{2-p}
+ =O_{p,\eta}\bigl((\log n)^{2-p}\bigr).
+\]
+这些正是引理~\ref{lem:weighted} 在这一范围内所要求的参数。
+
+\section{\texorpdfstring{$2<p<\infty$}{2 < p < ∞} 的情形}
+\label{sec:above}
+
+固定 $p>2$，其中 $\eta$ 如式~\eqref{eq:eta-choice} 所选。对于严格
+正的检验概率 $\lambda$，选取 $\sigma\ge\lambda/2$ 和
+$P$，如引理~\ref{lem:projection} 所述。记
+\[
+ \gamma=1-\frac2p,\qquad \rho=\sigma\otimes\nu.
+\]
+除非另行指明测度，下文中所有函数范数均关于 $\rho$ 计算。
+投影只作用于边变量。
+
+\subsection{截断斜坡}
+
+以下相互重叠的截断产生了一个三角形的重数
+剖面，其高度为 $\ell$。我们将证明其 $p$ 能量的量级为
+$\ell^{p+1}$，而投影误差的 $p$ 次幂至
+多为 $C_pH^{p-2}\ell$。这一增益决定了 $\ell$ 的选取。
+
+对 $a>0$，用 $v_{\le a}$ 表示这样得到的向量，即在每条边上
+将 $v_e$ 替换为 $v_e\mathbf 1_{\{|v_e|\le a\}}$。置
+$v_{>a}=v-v_{\le a}$。对将在下文中选取的整数 $\ell\ge1$，置
+\begin{equation}
+ u=\sum_{k=0}^{\ell-1}
+       \bigl(v_{\le 2^{k+\ell}}-v_{\le 2^k}\bigr),
+ \qquad Z=Pu.
+ \label{eq:above-ramp}
+\end{equation}
+因此，$u_e$ 等于 $v_e$ 乘以如下区间的个数，即在
+$(2^k,2^{k+\ell}]$（$0\le k<\ell$）中包含 $|v_e|$ 的那些区间的个数。
+在各二进量值区间上，非零重数依次
+为
+\[
+ 1,2,\ldots,\ell-1,\ell,\ell-1,\ldots,2,1.
+\]
+因此，由量值密度恒等式~\eqref{eq:magnitude-density} 可知，
+各边的 $p$ 能量都相同：
+\begin{equation}
+ b:=\int |u_e|^p\,d\nu
+   =p\log2\left(\ell^p+2\sum_{j=1}^{\ell-1}j^p\right),
+ \qquad
+ c_p\ell^{p+1}\le b\le C_p\ell^{p+1}.
+ \label{eq:above-energy}
+\end{equation}
+特别地，$b\ge p\log2>1$，且 $b$ 既不依赖于
+输入点，也不依赖于 $\lambda$。
+图~\ref{fig:truncation-ramp} 展示了四个重叠区间
+情形下的这一能量计算。
+
+\begin{figure}[htbp]
+\centering
+\input{figures/truncation-ramp.tex}
+\caption{当 $\ell=4$ 时的重叠截断。
+区间 $I_k=(2^k,2^{k+4}]$（$0\le k<4$）给出重数
+$1,2,3,4,3,2,1$，它们分别对应于 $(2^j,2^{j+1}]$（$j=0,\ldots,6$），而在
+$(1,128]$ 之外重数为零。因此，投影前有 $u_e=m_4(|v_e|)v_e$。
+由量值密度恒等式，一个重数为 $m$ 的分箱
+贡献了 $p\log 2\,m^p$，这里考虑的积分为 $\int|u_e|^p\,d\nu$。}
+\label{fig:truncation-ramp}
+\end{figure}
+
+由同一恒等式得到
+\[
+ \int |v_e|^2\mathbf 1_{\{|v_e|>a\}}\,d\nu
+   =\frac{p}{p-2}a^{2-p}.
+\]
+因此，将 $L_2(\nu)$ 中的三角不等式用于
+式~\eqref{eq:above-ramp} 可得
+\[
+ \left(\int |u_e|^2\,d\nu\right)^{1/2}
+ \le \left(\frac{p}{p-2}\right)^{1/2}
+       \sum_{k=0}^{\ell-1}2^{(1-p/2)k}
+ \le C_p.
+\]
+利用 $P$ 在 $\ell_2(\sigma)$ 中的压缩性及其行和界，
+得到
+\begin{equation}
+ \|Z\|_{L_2(\rho)}^2\le C_p,
+ \qquad
+ \sup_e\int |Z_e|^2\,d\nu\le C_pH^2,
+ \qquad
+ \sup_{e,r,t}|Z_e(r,t)|\le H2^{2\ell}.
+\label{eq:above-basic-bounds}
+\end{equation}
+特别地，逐坐标的二次估计来自
+\[
+ \left(\int|Z_e|^2\,d\nu\right)^{1/2}
+ \le\sum_f|P_{ef}|\left(\int|u_f|^2\,d\nu\right)^{1/2}
+ \le C_pH.
+\]
+为得到式~\eqref{eq:above-basic-bounds} 中的上确界估计，注意
+定义 $u_e$ 的各个加项的量值至
+多为 $2^{k+\ell}$，这些上界之和小于 $2^{2\ell}$。
+
+\subsection{投影误差}
+
+我们断言
+\begin{equation}
+ \|Z-u\|_{L_p(\rho)}^p
+       \le C_p H^{p-2}(\ell+1).
+ \label{eq:above-projection-error}
+\end{equation}
+对 $0\le k<2\ell$，逐点定义向量函数
+\[
+ A_k=(P-I)v_{\le2^k}.
+\]
+虽然 $v_{\le2^k}$ 未必属于 $L_2(\rho)$，但恒等式
+$Pv=v$ 逐点成立，给出
+$A_k=-(P-I)v_{>2^k}$。因此 $A_k$ 的确属于 $L_2(\rho)$，且
+\begin{equation}
+ \|A_k\|_\infty\le 2H2^k,
+ \qquad
+ \|A_k\|_{L_2(\rho)}\le C_p2^{(1-p/2)k}.
+ \label{eq:above-cutoff-bounds}
+\end{equation}
+这里第二个不等式用到了如下事实：在 $\ell_2(\sigma)$ 中，
+$I-P$ 是范数不超过一的算子。我们还用到了前面的尾积分。此外，
+\[
+ Z-u=\sum_{k=\ell}^{2\ell-1}A_k-\sum_{k=0}^{\ell-1}A_k.
+\]
+分别对式~\eqref{eq:above-cutoff-bounds} 中的两个界求和，可知
+这一带符号的和的 $L_2(\rho)$ 范数至多为 $C_p$，
+上确界范数至多为 $CH2^{2\ell}$。
+
+对于阈值 $\tau\ge16H$，按条件
+$2^k\le\tau/(16H)$ 将和式分成两部分。满足这一条件的较小各项
+的上确界范数之和至多为 $\tau/2$。由几何衰减可知，剩余各项
+的 $L_2(\rho)$ 范数之和至多为
+$C_p(\tau/H)^{1-p/2}$。由 Chebyshev 不等式，再对较小的
+阈值使用全局 $L_2$ 界，得到
+\[
+ \rho\bigl(|Z-u|>\tau\bigr)\le
+ \begin{cases}
+ C_p\tau^{-2},&0<\tau<16H,\\
+ C_pH^{p-2}\tau^{-p},&\tau\ge16H.
+ \end{cases}
+\]
+当 $\tau>CH2^{2\ell}$ 时，该尾部为零。将它关于
+$p\tau^{p-1}\,d\tau$ 积分便证明了式~\eqref{eq:above-projection-error}。
+较小阈值的贡献为 $C_pH^{p-2}$，而较大阈值
+的贡献至多为 $C_pH^{p-2}(\ell+1)$。
+
+由于 $\|u\|_{L_p(\rho)}^p=b$，由逐点的幂差
+不等式及 H\"older 不等式可得
+\begin{align}
+ \sum_e\sigma_e\left|\int|Z_e|^p\,d\nu-b\right|
+ &\le p\|Z-u\|_{L_p(\rho)}
+       \bigl(\|u\|_{L_p(\rho)}+
+                    \|Z-u\|_{L_p(\rho)}\bigr)^{p-1}.
+ \label{eq:above-energy-error}
+\end{align}
+根据式~\eqref{eq:above-energy} 和~\eqref{eq:above-projection-error}，
+\begin{equation}
+ \frac{\|Z-u\|_{L_p(\rho)}}{b^{1/p}}
+       \le C_p\frac{H^\gamma}{\ell}.
+ \label{eq:above-relative-error}
+\end{equation}
+选取
+\begin{equation}
+ \ell=\left\lceil L H^\gamma\right\rceil,
+ \label{eq:above-length}
+\end{equation}
+其中 $L\ge1$ 只依赖于 $p,\eta$，且将在下文中再增大
+一次。先将它取得充分大，使
+式~\eqref{eq:above-energy-error} 中的量至多为 $\eta b/8$。
+
+\subsection{Poisson 采样}
+
+我们要求下一个估计的首项系数可以任意
+接近一，因为所需的失真 $D$ 可以任意
+接近一。
+
+\begin{lemma}[Poisson 和的矩的近似可加性]\label{lem:poisson-moments}
+设 $h$ 为有界实函数，其支撑包含在
+$\nu$ 测度有限的区域中，设 $S$ 为其带符号 Poisson 和。
+对 $q>2$ 和 $\epsilon>0$，
+\begin{equation}\label{eq:poisson-moments}
+ \int|h|^q\,d\nu
+ \le\E|S|^q
+ \le(1+\epsilon)\int|h|^q\,d\nu
+   +C_{q,\epsilon}\left(\int h^2\,d\nu\right)^{q/2}.
+\end{equation}
+\end{lemma}
+
+利用独立对称随机变量之和的证明见
+附录~\ref{app:poisson}。
+
+函数 $Z$ 在以下集合之外为零：
+\[
+ S=\{(r,t):\max_e|v_e(r,t)|>1\},
+ \qquad \nu(S)\le |E|,
+\]
+这是因为 $u$ 在该集合之外为零。因此，在这个有限测度区域上可取带符号 Poisson 和
+$W$，其对应的函数为 $Z$。由于每个加项都在 $V$ 中，
+故几乎必然有 $W\in V$。
+
+记
+$m_e=\int|Z_e|^p\,d\nu$ 及 $a_e=\int|Z_e|^2\,d\nu$。
+由引理~\ref{lem:poisson-moments} 可知，对每个 $\epsilon>0$，
+\[
+ 0\le \E|W_e|^p-m_e
+      \le \epsilon m_e+C_{p,\epsilon}a_e^{p/2}.
+\]
+式~\eqref{eq:above-basic-bounds} 中的两个二次估计蕴含
+\begin{equation}
+ \sum_e\sigma_e a_e^{p/2}
+ \le \left(\max_e a_e\right)^{p/2-1}\sum_e\sigma_e a_e
+ \le C_pH^{p-2}.
+ \label{eq:above-variance-error}
+\end{equation}
+置 $\epsilon=\eta/32$。投影估计给出
+$\sum_e\sigma_e m_e\le(1+\eta/8)b$，故将
+$\epsilon m_e$ 这一项取平均后得到的量至多为 $\eta b/16$。此外，
+\[
+ \frac{H^{p-2}}{b}
+ \le C_p\frac{H^{p-2}}{\ell^{p+1}}
+ \le C_pL^{-(p+1)}H^{-\gamma}
+ \le C_pL^{-(p+1)}.
+\]
+增大 $L$，使其仍只依赖于 $p,\eta$，直到
+式~\eqref{eq:above-variance-error} 的贡献（包括其中的常数
+$C_{p,\epsilon}$）至多为 $\eta b/16$。我们已经证明
+\begin{equation}
+ \sum_e\sigma_e\left|\E|W_e|^p-b\right|
+   \le \frac{\eta b}{8}+\frac{\eta b}{16}
+                         +\frac{\eta b}{16}
+   =\frac{\eta b}{4}.
+ \label{eq:above-poisson-error}
+\end{equation}
+
+\subsection{有界随机梯度}
+
+选取常数 $C_p'$，使得
+\[
+ J=C_p'H2^{2\ell}\ge1
+\]
+同时不小于 $\sup_{e,r,t}|Z_e(r,t)|$ 及
+$\sup_e a_e^{1/2}$。由带符号 Poisson 和的指数
+矩公式得到
+\[
+ \E\exp(\pm W_e/J)
+ =\exp\left(\int\bigl(\cosh(Z_e/J)-1\bigr)\,d\nu\right)
+ \le e^{C_0},
+\]
+其中 $C_0$ 为绝对常数。这里用到了不等式
+$\cosh s-1\le C_0s^2$（当 $|s|\le1$ 时）及 $a_e\le J^2$。
+因此，对 $z\ge0$，
+\begin{equation}
+ \Prob(|W_e|>Jz)\le2e^{C_0-z},
+ \qquad \E|W_e|^{2p}\le C_pJ^{2p}.
+ \label{eq:above-poisson-tail}
+\end{equation}
+置
+\[
+ K=8J\log(2n),\qquad
+ \mathcal B=\{\max_e|W_e|>K\},\qquad
+ F=W\mathbf 1_{\mathcal B^c}.
+\]
+在坏事件上舍弃整个向量，所得向量仍属于
+$V$，故 $F\in V$ 且 $\|F\|_\infty\le K$。由并集界及
+式~\eqref{eq:above-poisson-tail}，
+\[
+ \Prob(\mathcal B)
+ \le2|E|e^{C_0}(2n)^{-8}\le Cn^{-6}.
+\]
+因此对每条边，由 Cauchy--Schwarz 不等式得到
+\begin{equation}
+ 0\le\E|W_e|^p-\E|F_e|^p
+   \le (\E|W_e|^{2p})^{1/2}\Prob(\mathcal B)^{1/2}
+   \le C_pJ^pn^{-3}.
+ \label{eq:above-truncation-error}
+\end{equation}
+由式~\eqref{eq:above-length}，
+\[
+ \log J=O_{p,\eta}(H^\gamma)=o(\log n).
+\]
+因而，式~\eqref{eq:above-truncation-error} 中最后一个界趋于
+零，且关于输入点和 $\lambda$ 一致。由于 $b\ge1$，
+该界至多为 $\eta b/4$，这对所有充分大的 $n$ 成立，其中
+阈值只依赖于 $p,\eta$。将此式与
+式~\eqref{eq:above-poisson-error} 及 $\lambda\le2\sigma$ 相结合，得到
+\[
+ \sum_e\lambda_e\left|\E|F_e|^p-b\right|
+ \le2\sum_e\sigma_e\left|\E|F_e|^p-b\right|
+ \le\eta b.
+\]
+参数 $b\ge1$ 和 $K\ge1$ 既不依赖于 $\lambda$，
+也不依赖于输入点，满足引理~\ref{lem:weighted} 的要求。
+最后，
+\[
+ \log K=O_{p,\eta}(H^\gamma)
+         =O_{p,\eta}\bigl((\log n)^{1-2/p}\bigr).
+\]
+这些正是引理~\ref{lem:weighted} 在这一范围内所要求的参数。
+
+\section{维数界与精确嵌入}
+
+表~\ref{tab:moment-contract} 汇总了两种构造所给出的
+公共参数。目标矩和量值上界在
+检验概率 $\lambda$ 变化之前即已固定，而投影算子以及随机梯度各分量的联合
+分布都可以依赖于该概率。
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{ccl}
+范围 & 公共矩 $b$ & 量值上界 $K$ \\
+\hline
+$1<p<2$ & $\E\min\{|Y_e|,T/H\}^p$ & $HT$ \\
+$p>2$ & $p\log2\bigl(\ell^p+2\sum_{1\le j<\ell}j^p\bigr)$
+       & $8J\log(2n)$
+\end{tabular}
+\caption{当 $n$ 充分大时的加权矩条件。
+这里，$T=\exp(A_{p,\eta}H^{2-p})$ 和 $\ell=\lceil LH^{1-2/p}\rceil$
+分别在各自的范围内取上述值，且 $J=C'_pH2^{2\ell}$。
+所有这些选取都与输入点和点对权重无关。}
+\label{tab:moment-contract}
+\end{table}
+
+\subsection{上界证明的完成}
+
+在第~\ref{sec:below} 节和第~\ref{sec:above} 节中，所构造的
+参数满足 $b,K\ge1$、加权矩条件
+\eqref{eq:weighted-target} 以及
+\[
+ \log K\le C_{p,\eta}(\log n)^{\gamma(p)}
+\]
+，这些关系对所有充分大的 $n$ 都成立，阈值仅依赖于
+$p,\eta$。由引理~\ref{lem:weighted} 和式~\eqref{eq:eta-choice} 可得
+一个失真至多为 $D$ 的嵌入。由于 $b\ge1$，其维数
+满足
+\[
+ \log d\le C_{p,\eta}+2p\log K+\log\log(2n)
+ \le C_{p,D}(\log n)^{\gamma(p)}.
+\]
+这就证明了式~\eqref{eq:main-bounds} 中的上界对充分
+大的 $n$ 成立。对于 $n$ 其余有限多个取值，增大
+$C_{p,D}$ 并应用引理~\ref{lem:exact-upper} 即可。
+
+\subsection{装填界}
+
+$\ell_p^n$ 中的坐标单位向量构成一个等边集。
+将其以失真 $D$ 嵌入 $\ell_p^d$，对所得的任意像作适当的平移和伸缩后，
+其各点彼此 $1$ 分离，且位于以第一个点为球心、半径为 $D$ 的
+球内。以这些点为球心、半径为 $1/2$ 的开球两两不交，且
+位于以第一个点为球心、半径为 $D+1/2$ 的球内。比较
+$d$ 维 Lebesgue 体积可得
+\[
+ n(1/2)^d\le(D+1/2)^d,
+ \qquad\text{从而}\qquad n\le(1+2D)^d.
+\]
+这就证明了式~\eqref{eq:main-bounds} 中的下界。
+
+\subsection{精确嵌入的二次量级障碍}
+
+对实数 $a,b$，定义
+\[
+ \Delta_p(a,b)=|a+b|^p+|a-b|^p-2|a|^p-2|b|^p.
+\]
+若 $ab=0$，则此量为零。若 $ab\ne0$，则此量严格地与
+$p-2$ 同号。为验证这一点，在 $p>2$ 时利用凸性，在
+$p<2$ 时利用凹性，具体是对 $(a+b)^2$ 和 $(a-b)^2$ 这两个数应用指数为
+$p/2$ 的幂函数的凸性或凹性。这两个数的平均值为 $a^2+b^2$。再利用严格不等式
+\[
+ (a^2+b^2)^{p/2}
+ \begin{cases}
+  >|a|^p+|b|^p,&p>2,\\
+  <|a|^p+|b|^p,&p<2.
+ \end{cases}
+\]
+因此，对 $u,v\in\ell_p^d$ 和 $p\ne2$，有
+\begin{equation}\label{eq:disjointness}
+ \|u+v\|_p^p+\|u-v\|_p^p
+ =2\|u\|_p^p+2\|v\|_p^p
+ \quad\Longleftrightarrow\quad
+ \operatorname{supp}(u)\cap\operatorname{supp}(v)=\varnothing.
+\end{equation}
+事实上，等式两边之差为
+$\sum_{a=1}^d\Delta_p(u_a,v_a)$，其中所有非零加数的符号
+都相同。
+
+固定 $k\ge2$。将 $\ell_p^{k^2}$ 的坐标用
+$\{1,\ldots,k\}^2$ 标记。令 $r_i$ 为第 $i$ 行的示性函数，$c_j$ 为
+第 $j$ 列的示性函数。考虑以下 $4k+1$ 个不同的点
+\[
+ \mathcal X_k=\{0\}\cup\{r_i,-r_i:1\le i\le k\}
+                    \cup\{c_j,-c_j:1\le j\le k\}.
+\]
+假设 $\mathcal X_k$ 能以失真为一的方式嵌入
+$\ell_p^d$。通过平移和重标度得到等距映射 $f$，使得
+$f(0)=0$。由 $\ell_p^d$ 的严格凸性可知
+\begin{equation}\label{eq:antipodes}
+ f(-x)=-f(x)\qquad(x\in\mathcal X_k).
+\end{equation}
+事实上，$\|f(x)-f(-x)\|_p=2\|x\|_p$，且 $\|f(x)\|_p$ 和
+$\|f(-x)\|_p$ 都等于 $\|x\|_p$，因此三角不等式中的等号条件
+迫使向量 $f(x)$ 和 $-f(-x)$ 重合。
+
+由式~\eqref{eq:antipodes} 可知，式~\eqref{eq:disjointness} 中的表达式
+由给定各点之间的距离确定，并且在
+$f$ 下保持不变。不同的行有互不相交的支撑，因此
+$f(r_1),\ldots,f(r_k)$ 的支撑两两不交。对
+$f(c_1),\ldots,f(c_k)$ 也同样如此。另一方面，每一行和每一列恰好
+在一个坐标处相交。它们的缺陷为
+\[
+ \|r_i+c_j\|_p^p+\|r_i-c_j\|_p^p
+ -2\|r_i\|_p^p-2\|c_j\|_p^p=2^p-4\ne0.
+\]
+因此，$\operatorname{supp}(f(r_i))$ 与
+$\operatorname{supp}(f(c_j))$ 对每个 $(i,j)$ 均相交。一个坐标
+至多属于一行的支撑和一列的支撑，
+因而在这 $k^2$ 个交集中至多属于一个。
+由此得到 $d\ge k^2$。
+
+对 $n\ge9$，取 $k=\lfloor(n-1)/4\rfloor$，必要时添加若干不同的点，
+从而得到一个 $n$ 点集。该集合的任意精确嵌入
+限制后都给出 $\mathcal X_k$ 的一个精确嵌入，这就证明了
+式~\eqref{eq:exact-bounds} 中的下界。上界即
+引理~\ref{lem:exact-upper}。最后，$0<\gamma(p)<1$，所以
+定理~\ref{thm:main} 中的对数极限可由所述各界
+推出。
+
+
+\appendix
+\section{电流局部化}\label{app:localization}
+
+以下证明沿用
+Gurel-Gurevich、Nachmias 和 Sachdeva~\cite[第~2--4~节]{GGNS} 的热核与熵论证，
+并采用本文的对称投影记号。
+
+\begin{proof}[引理~\ref{lem:localization} 的证明]
+固定一个严格正的边向量 $w$，定义顶点上的概率
+测度及其对角矩阵如下，
+\[
+  \mu_i=\frac{\sum_{e\ni i}w_e^2}{2\|w\|_2^2},
+  \qquad M=\operatorname{diag}(\mu_i).
+\]
+由连通性可知 $\mu_i>0$。令
+\[
+  L=B^TCB,\qquad S=M^{-1/2}LM^{-1/2},\qquad
+  K_t=M^{-1/2}e^{-tS}M^{-1/2}.
+\]
+记 $A=C^{1/2}BM^{-1/2}$，则 $S=A^TA$ 且
+$\operatorname{im}A=\operatorname{im}(C^{1/2}B)$。因此，由谱分解
+得到如下收敛的矩阵积分
+\begin{equation}\label{eq:projection-heat-integral}
+ Q=\int_0^\infty C^{1/2}BK_tB^TC^{1/2}\,dt.
+\end{equation}
+事实上，被积函数为 $Ae^{-tA^TA}A^T$，其积分就是到
+$\operatorname{im}A$ 上的正交投影。
+
+对顶点 $v$，令 $h_s=K_s\mathbf e_v$，其中 $\mathbf e_v$ 为
+第 $v$ 个坐标向量。恒等式
+\[
+ K_s=e^{-sM^{-1}L}M^{-1}
+\]
+表明 $h_s$ 在 $s>0$ 时各坐标都严格为正，
+这是因为矩阵 $-M^{-1}L$ 的非对角元素非负，而在
+加上单位矩阵的一个充分大的倍数后，由连通性
+以及指数函数的幂级数展开可知，该矩阵的指数
+各元素都严格为正。此外，
+\[
+ \mu^Th_s=1,\qquad
+ h_s\longrightarrow\mathbf 1\quad(s\to\infty),\qquad
+ h_0=\mu_v^{-1}\mathbf e_v.
+\]
+质量守恒由 $\mathbf 1^TL=0$ 推出，而极限
+可由 $S$ 的谱分解得到，其核由
+$M^{1/2}\mathbf 1$ 这个单位向量张成。
+
+对正的顶点向量 $h$，定义
+\[
+ \mathcal I(h)=\sum_{e=ij}c_e(h(i)-h(j))
+                    (\log h(i)-\log h(j)).
+\]
+利用 $\partial_sh_s=-M^{-1}Lh_s$ 和质量守恒，得到
+\[
+ \frac{d}{ds}\sum_i\mu_i h_s(i)\log h_s(i)
+   =-h_s^TL\log h_s=-\mathcal I(h_s).
+\]
+先在 $(0,\infty)$ 的一个紧子区间上积分，再
+令两端点分别趋于 $0$ 和 $\infty$，得到
+\begin{equation}\label{eq:heat-entropy}
+ \int_0^\infty\mathcal I(h_s)\,ds=\log(1/\mu_v).
+\end{equation}
+这里取 $0\log0=0$，因此由连续性可知，时刻 $0$ 的熵为
+$\log(1/\mu_v)$，而在无穷远处的极限为 $0$。
+
+对 $a,b>0$，在 $a=b$ 时按连续性解释，有
+\[
+ \frac{a-b}{\log a-\log b}
+   =\int_0^1a^ub^{1-u}\,du\le\frac{a+b}{2}.
+\]
+于是由 Cauchy--Schwarz 不等式和 $\mu^Th_s=1$ 得到
+\begin{align}
+ \bigl(w^TC^{1/2}|Bh_s|\bigr)^2
+ &\le \mathcal I(h_s)
+          \sum_{e=ij}w_e^2\frac{h_s(i)+h_s(j)}2 \notag\\
+ &=\mathcal I(h_s)\|w\|_2^2.
+ \label{eq:heat-cauchy-schwarz}
+\end{align}
+由于 $K_{2s}=K_sMK_s$，将 $t=2s$ 代入
+式~\eqref{eq:projection-heat-integral}，将 $K_sMK_s$ 展开为列向量的
+外积之和，并应用三角不等式，便得到
+\begin{align*}
+ w^T|Q|w
+ &\le 2\sum_v\mu_v\int_0^\infty
+       \bigl(w^TC^{1/2}|BK_s\mathbf e_v|\bigr)^2\,ds\\
+ &\le 2\|w\|_2^2\sum_v\mu_v\log(1/\mu_v)
+ \le 2\|w\|_2^2\log n,
+\end{align*}
+这里用到了式~\eqref{eq:heat-entropy} 和式~\eqref{eq:heat-cauchy-schwarz}。
+由连续性，此界可推广到非负的 $w$。最后，$|Q|$ 是
+对称矩阵且逐项非负，因此对每个实向量 $x$，有
+\[
+ \bigl|x^T|Q|x\bigr|
+ \le |x|^T|Q||x|\le 2\log n\,\|x\|_2^2.
+\]
+这就证明了式~\eqref{eq:localization}。
+\end{proof}
+
+\section{Poisson 矩不等式}\label{app:poisson}
+
+\begin{proof}[引理~\ref{lem:poisson-moments} 的证明]
+我们先对一组相互独立、分布对称的
+实随机变量 $X_1,\ldots,X_N$ 的和证明矩界，其中各变量的 $q$ 阶矩有限。
+对实数 $a,b$，有
+\begin{equation}\label{eq:scalar-lower}
+ \frac{|a+b|^q+|a-b|^q}{2}\ge|a|^q+|b|^q.
+\end{equation}
+事实上，首先由 $u\mapsto u^{q/2}$ 的凸性可知，左端
+不小于 $(a^2+b^2)^{q/2}$，而此量至少为 $|a|^q+|b|^q$。
+迭代使用式~\eqref{eq:scalar-lower} 即证得矩的下界。
+
+对每个 $\epsilon'>0$，都存在 $C_{q,\epsilon'}$ 使得
+\begin{equation}\label{eq:scalar-upper}
+ \frac{|a+b|^q+|a-b|^q}{2}
+ \le |a|^q+(1+\epsilon')|b|^q
+    +C_{q,\epsilon'}|a|^{q-2}|b|^2.
+\end{equation}
+为说明这一点，$a=0$ 的情形显然成立。在其余情形下，两边除以 $|a|^q$
+并令 $u=b/a$。在 $u=0$ 附近，由 Taylor 定理可知，所得不等式的左端
+减去 $1$ 后至多为 $C_qu^2$。对充分大的 $|u|$，左端
+除以 $|u|^q$ 后至多为 $1+\epsilon'$。在剩下的紧集上，
+增大 $u^2$ 的系数即可。
+
+令 $S_j=X_1+\cdots+X_j$ 和 $M_q=\E|S_N|^q$。每个 $S_j$ 都是
+$S_N$ 在给定 $X_1,\ldots,X_j$ 下的条件期望，因此
+$\E|S_j|^q\le M_q$。利用独立性、对称性和
+式~\eqref{eq:scalar-upper}，可得
+\[
+ M_q\le(1+\epsilon')\sum_{j=1}^N\E|X_j|^q
+  +C_{q,\epsilon'}M_q^{1-2/q}\sum_{j=1}^N\E|X_j|^2.
+\]
+由 Young 不等式可知，最后一项至多为
+$\theta M_q+C_{q,\epsilon',\theta}(\sum_j\E|X_j|^2)^{q/2}$。
+选取 $\epsilon',\theta>0$ 使得
+$(1+\epsilon')/(1-\theta)\le1+\epsilon$，并将 $\theta M_q$ 吸收到左端。
+这就证明了所述的独立随机变量之和的界。
+
+为过渡到质量为 $M>0$ 的区域上的 Poisson 和，进行 $N>M$ 次
+独立试验，每次试验以
+概率 $M/N$ 取一个独立的带符号样本，否则取零。它们的 $q$ 阶矩之和与
+二阶矩之和分别恰为 $\int|h|^q\,d\nu$ 和 $\int h^2\,d\nu$。
+激活次数依分布收敛到一个均值为
+$M$ 的 Poisson 随机变量。给定该次数，它们的非零样本具有
+所需的分布。若以 $B_N$ 记激活次数，则
+\[
+ \E e^{B_N}=\left(1+\frac{M(e-1)}N\right)^N\le e^{M(e-1)}.
+\]
+由于 $h$ 有界，这些指数界保证了
+各和的 $q$ 次幂一致可积。因而先利用弱收敛再
+作截断，即得其 $q$ 阶矩收敛；
+关于这些标准的收敛原理，另见~\cite[第~3.2~节和第~4.6~节]{Durrett2019}。
+因此，独立随机变量之和的界蕴含
+式~\eqref{eq:poisson-moments}。$M=0$ 的情形显然成立。
+\end{proof}
+
+
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{参考文献}
+\bibitem{Ball1990}
+Keith Ball.
+\newblock Isometric embedding in $l_p$-spaces.
+\newblock \emph{European Journal of Combinatorics}, 11(4):305--311, 1990.
+\newblock \href{https://doi.org/10.1016/S0195-6698(13)80131-X}
+{doi:10.1016/S0195-6698(13)80131-X}.
+译名《$l_p$ 空间中的等距嵌入》。
+
+\bibitem{Bourgain1985}
+Jean Bourgain.
+\newblock On Lipschitz embedding of finite metric spaces in Hilbert space.
+\newblock \emph{Israel Journal of Mathematics}, 52(1--2):46--52, 1985.
+\newblock \href{https://doi.org/10.1007/BF02776078}{doi:10.1007/BF02776078}.
+译名《论有限度量空间到 Hilbert 空间的 Lipschitz 嵌入》。
+
+\bibitem{BourgainLindenstraussMilman1989}
+Jean Bourgain, Joram Lindenstrauss, and Vitali Milman.
+\newblock Approximation of zonoids by zonotopes.
+\newblock \emph{Acta Mathematica}, 162:73--141, 1989.
+\newblock \href{https://doi.org/10.1007/BF02392835}{doi:10.1007/BF02392835}.
+译名《用带状多胞体逼近带状体》。
+
+\bibitem{BrinkmanCharikar2005}
+Bo Brinkman and Moses Charikar.
+\newblock On the impossibility of dimension reduction in $\ell_1$.
+\newblock \emph{Journal of the ACM}, 52(5):766--788, 2005.
+\newblock \href{https://doi.org/10.1145/1089023.1089026}
+{doi:10.1145/1089023.1089026}.
+译名《论 $\ell_1$ 中降维的不可能性》。
+
+\bibitem{Durrett2019}
+Rick Durrett.
+\newblock \emph{Probability: Theory and Examples}.
+\newblock Author-posted manuscript, Version 5, January 11, 2019.
+\newblock \url{https://sites.math.duke.edu/~rtd/PTE/PTE5_011119.pdf}.
+译名《概率论与实例》。
+
+\bibitem{Eskenazis2024}
+Alexandros Eskenazis.
+\newblock $\varepsilon$-isometric dimension reduction for incompressible
+subsets of $\ell_p$.
+\newblock \emph{Discrete \& Computational Geometry}, 71:160--176, 2024.
+\newblock \href{https://doi.org/10.1007/s00454-023-00587-w}
+{doi:10.1007/s00454-023-00587-w}.
+译名《$\ell_p$ 的不可压缩子集的 $\varepsilon$ 等距降维》。
+
+\bibitem{GGNS}
+Ori Gurel-Gurevich, Asaf Nachmias, and Sushant Sachdeva.
+\newblock \emph{A Tight Bound on Localization of Electrical Flows}.
+\newblock arXiv:2605.24130v1, 2026.
+\newblock \href{https://arxiv.org/abs/2605.24130v1}{arxiv.org/abs/2605.24130v1}.
+译名《电流局部化的紧界》。
+
+\bibitem{Hatcher2002}
+Allen Hatcher.
+\newblock \emph{Algebraic Topology}.
+\newblock Cambridge University Press, Cambridge, 2002.
+\newblock \url{https://pi.math.cornell.edu/~hatcher/AT/AT.pdf}.
+译名《代数拓扑》。
+
+\bibitem{Hoeffding1963}
+Wassily Hoeffding.
+\newblock Probability inequalities for sums of bounded random variables.
+\newblock \emph{Journal of the American Statistical Association},
+58(301):13--30, 1963.
+\newblock \href{https://doi.org/10.1080/01621459.1963.10500830}
+{doi:10.1080/01621459.1963.10500830}.
+译名《有界随机变量之和的概率不等式》。
+
+\bibitem{Indyk06}
+Piotr Indyk.
+\newblock Stable distributions, pseudorandom generators, embeddings,
+and data stream computation.
+\newblock \emph{Journal of the ACM}, 53(3):307--323, 2006.
+译名《稳定分布、伪随机生成器、嵌入与数据流计算》。
+
+\bibitem{JohnsonLindenstrauss1984}
+William B. Johnson and Joram Lindenstrauss.
+\newblock Extensions of Lipschitz mappings into a Hilbert space.
+\newblock In \emph{Conference in Modern Analysis and Probability},
+Contemporary Mathematics, volume 26, pages 189--206.
+American Mathematical Society, Providence, RI, 1984.
+\newblock \href{https://doi.org/10.1090/conm/026/737400}
+{doi:10.1090/conm/026/737400}.
+译名《取值于 Hilbert 空间的 Lipschitz 映射的延拓》。
+
+\bibitem{Lamperti1958}
+John Lamperti.
+\newblock On the isometries of certain function-spaces.
+\newblock \emph{Pacific Journal of Mathematics}, 8(3):459--466, 1958.
+\newblock \href{https://doi.org/10.2140/pjm.1958.8.459}
+{doi:10.2140/pjm.1958.8.459}.
+译名《论某些函数空间的等距映射》。
+
+\bibitem{LeeMendelNaor2005}
+James R. Lee, Manor Mendel, and Assaf Naor.
+\newblock Metric structures in $L_1$: dimension, snowflakes, and average
+distortion.
+\newblock \emph{European Journal of Combinatorics}, 26(8):1180--1190, 2005.
+\newblock \href{https://doi.org/10.1016/j.ejc.2004.07.002}
+{doi:10.1016/j.ejc.2004.07.002}.
+译名《$L_1$ 中的度量结构——维数、雪花化与平均失真》。
+
+\bibitem{LeeNaor2004}
+James R. Lee and Assaf Naor.
+\newblock Embedding the diamond graph in $L_p$ and dimension reduction
+in $L_1$.
+\newblock \emph{Geometric and Functional Analysis}, 14(4):745--747, 2004.
+\newblock \href{https://doi.org/10.1007/s00039-004-0473-8}
+{doi:10.1007/s00039-004-0473-8}.
+译名《将菱形图嵌入 $L_p$ 及 $L_1$ 中的降维》。
+
+\bibitem{Naor2018}
+Assaf Naor.
+\newblock Metric dimension reduction: a snapshot of the Ribe program.
+\newblock In \emph{Proceedings of the International Congress of
+Mathematicians---Rio de Janeiro 2018}, volume I, pages 759--837.
+World Scientific, 2018.
+\newblock \href{https://arxiv.org/abs/1809.02376v1}{arXiv:1809.02376v1}.
+译名《度量降维——Ribe 纲领一瞥》。
+
+\bibitem{NaorRen2026Threshold}
+Assaf Naor and Kevin Ren.
+\newblock \emph{A threshold phenomenon for embeddings of Euclidean
+snowflakes and impossibility of dimension reduction}.
+\newblock arXiv:2609.01079v1, 2026.
+\newblock \href{https://arxiv.org/abs/2609.01079v1}{arxiv.org/abs/2609.01079v1}.
+译名《欧氏雪花空间嵌入的阈值现象与降维的不可能性》。
+
+\bibitem{OpenAI2026DoublingHilbert}
+OpenAI.
+\newblock \emph{A doubling Hilbert subset with no finite-dimensional
+bi-Lipschitz embedding}.
+\newblock OpenAI Math Release preprint
+\href{https://github.com/openai/math/blob/main/preprints/A-doubling-Hilbert-subset-with-no-finite-dimensional-bi-Lipschitz-embedding-September-25-2026/main.pdf}{OAI:A-doubling-Hilbert-subset-with-no-finite-dimensional-bi-Lipschitz-embedding-September-25-2026},
+2026.
+译名《不存在有限维双 Lipschitz 嵌入的 Hilbert 空间倍增子集》。
+
+\bibitem{Pinelis15}
+Iosif Pinelis.
+\newblock Exact Rosenthal-type bounds.
+\newblock \emph{The Annals of Probability}, 43(5):2511--2544, 2015.
+\newblock \href{https://doi.org/10.1214/14-AOP942}{doi:10.1214/14-AOP942}.
+译名《精确的 Rosenthal 型界》。
+
+\bibitem{Pisier1981}
+Gilles Pisier.
+\newblock Remarques sur un r\'esultat non publi\'e de B. Maurey.
+\newblock \emph{S\'eminaire d'analyse fonctionnelle}, 1980--1981,
+Expos\'e no.~5, pages 1--12. \'Ecole Polytechnique, Palaiseau, 1981.
+\newblock \url{https://numdam.org/item/SAF_1980-1981____A5_0/}.
+译名《关于 B. Maurey 一项未发表结果的注记》。
+
+\bibitem{Rockafellar1970}
+R. Tyrrell Rockafellar.
+\newblock \emph{Convex Analysis}.
+\newblock Princeton Mathematical Series, volume 28.
+Princeton University Press, Princeton, NJ, 1970; second printing, 1972.
+译名《凸分析》。
+
+\bibitem{Rosenthal70}
+Haskell P. Rosenthal.
+\newblock On the subspaces of $L^p$ $(p>2)$ spanned by sequences of
+independent random variables.
+\newblock \emph{Israel Journal of Mathematics}, 8:273--303, 1970.
+\newblock \href{https://doi.org/10.1007/BF02771562}{doi:10.1007/BF02771562}.
+译名《论由独立随机变量序列张成的 $L^p$ $(p>2)$ 子空间》。
+
+\bibitem{Schechtman1987}
+Gideon Schechtman.
+\newblock More on embedding subspaces of $L_p$ in $l_r^n$.
+\newblock \emph{Compositio Mathematica}, 61(2):159--169, 1987.
+\newblock \url{https://numdam.org/item/CM_1987__61_2_159_0/}.
+译名《再论将 $L_p$ 的子空间嵌入 $l_r^n$》。
+
+\bibitem{Schechtman2011}
+Gideon Schechtman.
+\newblock \emph{Dimension reduction in $L_p$, $0<p<2$}.
+\newblock arXiv:1110.2148v1, 2011.
+\newblock \href{https://arxiv.org/abs/1110.2148v1}{arxiv.org/abs/1110.2148v1}.
+译名《$L_p$ 中的降维，$0<p<2$》。
+
+\bibitem{SRS18}
+Aaron Schild, Satish Rao, and Nikhil Srivastava.
+\newblock Localization of electrical flows.
+\newblock In \emph{Proceedings of the Twenty-Ninth Annual ACM-SIAM
+Symposium on Discrete Algorithms}, pages 1577--1584, 2018.
+\newblock \href{https://doi.org/10.1137/1.9781611975031.103}
+{doi:10.1137/1.9781611975031.103}.
+\newblock Preprint version: \href{https://arxiv.org/abs/1708.01632v1}
+{arXiv:1708.01632v1}.
+译名《电流局部化》。
+
+\bibitem{Talagrand1995}
+Michel Talagrand.
+\newblock Embedding subspaces of $L_p$ in $\ell_p^N$.
+\newblock In \emph{Geometric Aspects of Functional Analysis},
+Operator Theory: Advances and Applications, volume 77, pages 311--326.
+Birkh\"auser, Basel, 1995.
+\newblock \href{https://doi.org/10.1007/978-3-0348-9090-8_26}
+{doi:10.1007/978-3-0348-9090-8\_26}.
+译名《将 $L_p$ 的子空间嵌入 $\ell_p^N$》。
+\end{thebibliography}
+\end{document}

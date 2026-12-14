@@ -32,8 +32,9 @@
 | [0022](batches/0022.json) | [张量图表、Zariski 消失与仿射开集](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 48 |
 | [0023](batches/0023.json) | [拟凝聚层、射影坐标与理想粘合](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 42 |
 | [0024](batches/0024.json) | [代数谱、外积配对与丰沛性](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 43 |
+| [0025](batches/0025.json) | [丰沛线丛、上同调消没与平移商](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Ample/) | 20 | 20 | 61 |
 
-已纳入 **4,276** 个文件，其中 2,283 个含中文译文，共译 **10,038** 处注释。另有 207,366 个待处理。1,992 个原文件没有注释，按原样收录。1 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **4,296** 个文件，其中 2,303 个含中文译文，共译 **10,099** 处注释。另有 207,346 个待处理。1,992 个原文件没有注释，按原样收录。1 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
@@ -53,7 +54,8 @@
 - 第 0021 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/)，共翻译 43 处注释。全部 4,216 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 189 份随库原件，13 项单元测试通过。提交时本批 20 份均未在本地用固定版本编译，未运行 Comparator。只依赖 mathlib 的 SmoothFiberAlgebra 已加入逐次 CI，实际编译结果见对应提交的 Lean 作业。本批其余 19 个模块编译未验证。
 - 第 0022 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，共翻译 48 处注释。全部 4,236 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 209 份随库原件，13 项单元测试通过。提交时本批 20 份均未在本地用固定版本编译，未运行 Comparator。仅依赖 mathlib 的 TestGluing 已加入逐次 CI，实际编译结果见该提交的 Lean 作业。本批其余 19 个模块编译未验证。
 - 第 0023 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，共翻译 42 处注释。全部 4,256 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 229 份随库原件，13 项单元测试通过。提交时本批 20 份均未在本地用固定版本编译，未运行 Comparator。仅依赖 mathlib 的 ResidueDetection 已加入逐次 CI，实际编译结果见该提交的 Lean 作业。本批其余 19 个模块编译未验证。
-- 第 0024 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，共翻译 43 处注释。全部 4,276 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 249 份随库原件，13 项单元测试通过。提交时本批 20 份均未在本地用固定版本编译，未运行 Comparator。仅依赖 mathlib 的 AlgebraTensorFunctor、AlgebraicallyClosedConstants、AlternatingConeSums 已加入逐次 CI，实际编译结果见该提交的 Lean 作业。本批其余 17 个模块编译未验证。下次从 HilbertConstruction/Ample/FiniteMorphism.lean 开始。
+- 第 0024 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，共翻译 43 处注释。全部 4,276 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 249 份随库原件，13 项单元测试通过。提交时本批 20 份均未在本地用固定版本编译，未运行 Comparator。仅依赖 mathlib 的 AlgebraTensorFunctor、AlgebraicallyClosedConstants、AlternatingConeSums 已加入逐次 CI，实际编译结果见该提交的 Lean 作业。本批其余 17 个模块编译未验证。
+- 第 0025 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Ample/)，共翻译 61 处注释。全部 4,296 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 269 份随库原件，13 项单元测试通过。本批 20 份均依赖其他 OAI 模块，未在本地用锁定环境编译，未运行 Comparator。下次从 HilbertConstruction/Ample/TranslationQuotientLine.lean 开始。
 
 ## 编译实测
 
@@ -67,6 +69,7 @@
 - [第 0021 批编译记录](validation/0021.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49340775465/job/151835125371)。锁定环境下 19 个目标全部通过，包括第 0021 批的 SmoothFiberAlgebra。本批其余 19 份未验证。第 0011–0021 批共 189 份，18 份编译通过，171 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0022 批编译记录](validation/0022.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49354168346/job/151883360265)。锁定环境下 20 个目标全部通过，包括第 0022 批的 TestGluing。本批其余 19 份未验证。第 0011–0022 批共 209 份，19 份编译通过，190 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0023 批编译记录](validation/0023.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49359607561/job/151902740400)。锁定环境下 21 个目标全部通过，包括第 0023 批的 ResidueDetection。本批其余 19 份未验证。第 0011–0023 批共 229 份，20 份编译通过，209 份未验证。另有 RootAlias 通过。未运行 Comparator。
+- [第 0024 批编译记录](validation/0024.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49366980462/job/151929252855)。锁定环境下 24 个目标全部通过，包括第 0024 批的 AlgebraTensorFunctor、AlgebraicallyClosedConstants、AlternatingConeSums。本批其余 17 份未验证。第 0011–0024 批共 249 份，23 份编译通过，226 份未验证。另有 RootAlias 通过。未运行 Comparator。
 
 ## 核对与接续
 

@@ -1,0 +1,376 @@
+\section{曲率、扩散与熵的运算}\label{sec:calculus}
+
+我们先确立证明中构造和研究概率测度所需的
+分析事实。下文将区分两种时间
+约定。与方差为 $r$ 的高斯测度作卷积时，生成元为
+$\Delta/2$，而平稳扩散的生成元为 $-A$，噪声
+系数为 $\sqrt2$。这些约定决定了下文各个熵
+耗散因子。
+
+对满足绝对连续条件的概率测度 $p,\pi$，即 $p\ll\pi$，定义它们的相对熵为
+\[
+ H(p\mid\pi)=\int\log\frac{dp}{d\pi}\,dp.
+\]
+当绝对连续性不成立时，置 $H(p\mid\pi)=+\infty$。用
+$\gamma$ 表示相应维数下的标准高斯测度，并置
+\[
+ \Ical(p\mid\pi)=4\int\left|D\sqrt{\frac{dp}{d\pi}}\right|^2d\pi.
+\]
+除非密度存在且其平方根属于加权 Sobolev 空间，否则该值为 $+\infty$。
+若各密度为正
+且光滑，则该量等于 $\int|D\log(dp/d\pi)|^2dp$。我们采用的约定为
+\[
+ \Ent_\pi(f^2)\le 2R(\pi)\int|Df|^2d\pi,
+ \qquad 2H(p\mid\pi)\le R(\pi)\Ical(p\mid\pi).
+\]
+Poincar\'e 常数 $R^P(\pi)$ 采用如下约定
+\[
+ \Var_\pi(f)=\int f^2d\pi-\left(\int f\,d\pi\right)^2
+ \le R^P(\pi)\int|Df|^2d\pi.
+\]
+将熵不等式线性化，得到 $R^P(\pi)\le R(\pi)$。
+
+对光滑的正密度，Sobolev 空间是
+$C_c^\infty$ 关于平方为 $\int(f^2+|Df|^2)d\pi$ 的范数的完备化。
+利用截断函数、对函数值的截断以及紧集上的光滑化可知，
+这一空间也正是具有弱梯度且具有有限
+范数的函数所成的空间。同样的逼近与熵的下半连续性
+将紧支撑检验函数的对数 Sobolev 不等式推广到这个空间。
+证明上述下半连续性的一个方便方法是使用公式
+\begin{equation}\label{eq:calculus-entropy-duality}
+ H(p\mid\pi)=\sup_{g\ \text{有界}}
+ \left\{\int g\,dp-\log\int e^g d\pi\right\}.
+\end{equation}
+Jensen 不等式给出上界。对
+$\log(dp/d\pi)$ 作有界截断即得等号。由同一公式，利用条件
+Jensen 不等式，还可推出可测映射或 Markov 核下的
+数据处理不等式。下文的条件熵恒等式总是关于
+条件变量取平均。特别地，对联合密度作测度分解
+并拆分其对数，就得到链式法则
+\[
+ H(P_{U,Z}\mid Q_U\otimes\nu)
+ =H(P_U\mid Q_U)+\E_{P_U}H(P_{Z\mid U}\mid\nu).
+\]
+通过截断可知，它在广义非负数的意义下成立。互
+信息为 $\MI(U;Z)=H(P_{U,Z}\mid P_U\otimes P_Z)$。
+取 $g(z)=v\cdot z$（代入式~\eqref{eq:calculus-entropy-duality}），
+并对 $v$ 作最优化，还可得到
+$H(p\mid\gamma)\ge|\E_pZ|^2/2$，这里假设均值存在。
+
+下面是各向异性的 Bakry--\'Emery 曲率判据
+\cite{BakryEmery1985}。我们给出它的半群证明以及处理支撑
+不光滑的高斯后验分布所需的凸逼近。
+
+\begin{lemma}[正曲率]\label{lem:curvature}
+设 $S$ 为 $\R^n$ 上的正定矩阵，并设 $U$ 是
+真下半连续凸函数，允许取值
+$+\infty$。假设
+\[
+ d\pi(x)=Z^{-1}\exp\{-\tfrac12\langle x,Sx\rangle-U(x)\}\,dx
+\]
+是具有满维支撑的概率测度。则
+\[
+ \Ent_\pi(f^2)\le2\E_\pi\langle Df,S^{-1}Df\rangle,
+ \qquad
+ \Var_\pi(f)\le\E_\pi\langle Df,S^{-1}Df\rangle.
+\]
+这些不等式首先对紧支撑光滑检验函数成立，进而对
+通过有限能量逼近得到的函数成立。
+\end{lemma}
+
+\begin{proof}
+通过线性变量代换，可把断言归约到 $S=\Id$ 的情形。
+先假设 $V(x)=|x|^2/2+U(x)$ 光滑且 Hessian 矩阵有界。
+以 $L=\Delta-DV\cdot D$ 为生成元的扩散具有全局
+Lipschitz 的漂移和不变分布 $\pi$。若 $J_t$ 表示其轨迹
+关于初始点的导数，则
+$\dot J_t=-D^2V(X_t)J_t$，从而 $\|J_t\|_{\op}\le e^{-t}$。
+对光滑、有界且有正下界的正函数 $q$，
+加权 Cauchy--Schwarz 不等式给出
+\[
+ \frac{|DP_tq|^2}{P_tq}
+ \le e^{-2t}P_t\left(\frac{|Dq|^2}{q}\right).
+\]
+分部积分得到
+\[
+ \frac{d}{dt}\int (P_tq)\log(P_tq)\,d\pi
+ =-\int\frac{|DP_tq|^2}{P_tq}\,d\pi.
+\]
+将从 $x$ 出发的轨迹与从一个独立的平稳初始点出发的轨迹
+耦合，用同一布朗运动驱动两条轨迹。它们间的距离
+至多为初始距离的 $e^{-t}$ 倍。由于 $\pi$ 具有
+高斯尾部，这就证明了 $P_tq$ 收敛到 $\E_\pi q$，
+这里 $q$ 为有界 Lipschitz 函数，因而其熵收敛到
+零。对前面两式积分得到
+$\Ent_\pi(q)\le\frac12\int|Dq|^2/q\,d\pi$。将其应用于
+$q=f^2+\varepsilon$，再令 $\varepsilon\downarrow0$。
+
+对一般的 $U$，取其二次下确界卷积
+\[
+ U_j(x)=\inf_z\{U(z)+j|x-z|^2\}.
+\]
+极小点唯一，且由 $U$ 的次梯度的单调性
+可知 $DU_j$ 是 Lipschitz 的。函数 $U_j$ 是凸的，且
+递增到 $U$。一个固定的仿射下界 $U(z)\ge\ell\cdot z+c$
+给出 $U_j(x)\ge\ell\cdot x+c-|\ell|^2/(4j)$。
+用光滑的紧支撑核对 $U_j$ 作磨光，所取的半径
+趋于零。所得函数光滑、凸，
+且 Hessian 矩阵有界。容许一个一致的加性
+误差后，上述仿射下界仍成立。因此，它们的归一化密度
+几乎处处收敛且在 $L^1$ 中收敛，共同受一个可积的
+高斯函数与线性函数的指数之积控制。紧支撑检验函数的
+不等式可传递到极限。$U$ 的边界值无关紧要，
+因为满维凸支撑的边界具有
+零 Lebesgue 测度。最后，代入 $f=1+\varepsilon g$，
+对常数采用有限能量截断，并比较
+$\varepsilon^2$ 的系数，即得方差不等式。
+\end{proof}
+
+我们还将用到两个直接推论以及其中的常数。
+若独立的分布分别满足能量二次型为
+$Q_1,Q_2$ 的不等式，则它们的乘积满足能量为
+$Q_1+Q_2$ 的不等式。事实上，将熵分解为条件熵与
+纤维积分的熵之和，并利用
+\[
+ \left|D_x\left(\int f(x,y)^2d\pi_2(y)\right)^{1/2}\right|^2
+ \le\int|D_xf(x,y)|^2d\pi_2(y).
+\]
+通过逼近可以消除纤维范数为零的情形。方差版本
+使用条件方差和纤维均值的微分。
+特别地，独立相加给出
+\begin{equation}\label{eq:calculus-convolution}
+ R(\Law(X+Z))\le R(\Law(X))+R(\Law(Z)).
+\end{equation}
+其次，Herbst 的论证（见文献~\cite[第~2.3 节]{Ledoux1999}）
+表明，若 $R(\pi)\le R$，则每个可积的 $1$-Lipschitz 函数
+$u$ 都满足
+\begin{equation}\label{eq:calculus-herbst}
+ \log\E_\pi e^{t(u-\E_\pi u)}\le Rt^2/2.
+\end{equation}
+对于有界光滑的 $u$，将不等式应用于 $e^{tu/2}$，
+并记 $\psi(t)=\log\E e^{tu}$，得到
+$t\psi'(t)-\psi(t)\le Rt^2/2$。从零开始对
+$\psi(t)/t$ 的导数积分。利用有界 Lipschitz 截断和 Fatou
+引理即可证明一般情形的断言。特别地，只要一阶矩
+有限，这一结论就适用于线性形式。
+
+\begin{lemma}[Dirichlet 算子与平稳扩散]
+\label{lem:dirichlet-core}
+设 $\pi$ 为光滑且严格为正的概率密度，定义在
+$\R^n$ 上。在 $C_c^\infty(\R^n)$ 上定义
+\[
+ A_\pi=-\Delta-D\log\pi\cdot D.
+\]
+这个非负对称算子在
+$L^2(\pi)$ 中本质自伴，且 $C_c^\infty$ 是其闭包的一个核心。特别地，
+若 $f\in L^2(\pi)$ 且分布 $A_\pi f$
+属于 $L^2(\pi)$，则 $f\in\Dom(A_\pi)$。它的半群
+$P_u=e^{-uA_\pi}$ 保持常数，并由以下平稳扩散
+实现
+\begin{equation}\label{eq:calculus-diffusion}
+ dY_u=\sqrt2\,dB_u+D\log\pi(Y_u)\,du,
+ \qquad Y_0\sim\pi.
+\end{equation}
+对 $f\in\Dom(A_\pi)$，平稳 It\^o 公式在 $L^2$ 中成立，
+漂移为 $-A_\pi f$，鞅的被积函数为 $\sqrt2\,Df$。
+\end{lemma}
+
+\begin{proof}
+分部积分得到
+$\langle f,A_\pi g\rangle=\int Df\cdot Dg\,d\pi$。
+若 $v\in L^2(\pi)$ 正交于
+$(1+A_\pi)C_c^\infty$，则 $(1+A_\pi)v=0$
+在分布意义下成立。用 $\sqrt\pi$ 作共轭变换，将其化为
+一个具有光滑局部势的 Poisson 方程。由局部 Newton
+势估计和自举法可知 $v$ 光滑，见
+\cite[第~24 讲，第~2 页，第~16 讲，第~2 页]{Viaclovsky2004}。取紧支撑截断函数 $\chi_R$，使其在半径
+为 $R$ 的球上等于一，且 $|D\chi_R|\le C/R$。以
+$\chi_R^2v$ 作为检验函数，再用 $2ab\le a^2/2+2b^2$，得到
+\[
+ \int\chi_R^2v^2d\pi+\tfrac12\int\chi_R^2|Dv|^2d\pi
+ \le2\int|D\chi_R|^2v^2d\pi.
+\]
+因此 $v=0$。算子 $1+A_\pi$ 的值域稠密。由非负性
+可得 $\|(1+A_\pi)f\|_2\ge\|f\|_2$，故其闭包的值域
+还是闭的，从而等于 $L^2$。该闭包
+自伴。事实上，对其伴随算子的定义域中的 $g$，求解方程
+$(1+\overline A)h=(1+A^*)g$，则 $g-h$ 在
+$1+A$ 的值域的正交补中，因而为零。这也证明了
+所断言的分布意义下最大定义域的刻画。
+
+截断函数 $\chi_R$ 在型范数下收敛到 $1$，且能量
+趋于零。因此 $1$ 属于闭二次型
+的零空间，且 $P_u1=1$。为确定相应的扩散，局部求解随机
+方程，并在离开每个球时杀死过程。其核
+对称且为次 Markov 核，这可由 Dirichlet
+热方程或分部积分得到。使球递增便得到
+极小次 Markov 半群。将停时 It\^o 公式应用于
+紧支撑检验函数，表明其生成元是 $-A_\pi$ 的一个扩张。
+由本质自伴性，这一半群就是 $P_u$，它
+不损失质量。从分布 $\pi$ 出发时，所得扩散是平稳的
+且不爆炸。最后，在图范数下用紧支撑光滑函数逼近 $f$。
+这些函数的梯度在 $L^2(\pi)$ 中收敛，因为
+$\|Dg\|_2^2=\langle g,Ag\rangle$。由平稳性和
+It\^o 等距性，它们的公式中的每一项都可传递到极限。
+\end{proof}
+
+\begin{lemma}[熵耗散]\label{lem:entropy-calculus}
+对引理~\ref{lem:dirichlet-core} 中的半群，若
+$p_0=q_0\pi$ 具有有限相对熵，且
+$p_u=(P_uq_0)\pi$，则对 $0\le a\le b$ 有
+\begin{equation}\label{eq:calculus-stationary-entropy}
+ H(p_a\mid\pi)-H(p_b\mid\pi)
+ \ge\int_a^b\Ical(p_u\mid\pi)\,du.
+\end{equation}
+若两个概率测度均按高斯卷积演化，
+即 $p_r=p_0*\gamma_r$ 及 $q_r=q_0*\gamma_r$，则
+\begin{equation}\label{eq:calculus-heat-entropy}
+ H(p_a\mid q_a)-H(p_b\mid q_b)
+ \ge\frac12\int_a^b\Ical(p_r\mid q_r)\,dr
+\end{equation}
+只要左端在时刻 $a$ 的熵有限即可。这里
+$\gamma_r$ 是协方差为 $r\Id$ 的中心化高斯测度，
+且允许时刻为零。对于标准高斯
+Ornstein--Uhlenbeck 半群，式~\eqref{eq:calculus-stationary-entropy}
+为等式。当初始熵有限时，时刻为零也包括
+在内。将各断言关于条件标号积分后，它们仍成立，
+这里要求给定这些标号后，相应的噪声条件独立。
+\end{lemma}
+
+\begin{proof}
+对有正下界的有界密度 $q$，使用二次型的链式
+法则，先对光滑函数应用，再通过二次型逼近，
+得到
+\[
+ \frac{d}{du}\int(P_uq)\log(P_uq)\,d\pi
+ =-\int\frac{|DP_uq|^2}{P_uq}\,d\pi.
+\]
+谱光滑化使 $P_uq$ 在 $u>0$ 时属于算子定义域。
+值域有界使我们可以用 $1+\log(P_uq)$ 作为二次型的检验函数。
+将任意具有有限熵的密度从上、下两端截断
+并归一化，以此逼近原密度。初始熵收敛。
+半群在 $L^1$ 中为压缩映射，因此密度在
+其后每个时刻都收敛。利用熵与
+$4\int|D\sqrt q|^2d\pi$ 的下半连续性，再对时间使用 Fatou 引理，
+得到以时刻零为起点的式~\eqref{eq:calculus-stationary-entropy}。
+从其他时刻重新开始论证即可得到任意 $a$ 的情形。
+
+对于同时进行的热演化，置 $z=p_r/q_r$。直接
+求导，利用 $\partial_r p_r=\Delta p_r/2$ 以及
+$q_r$ 所满足的相同方程，得到
+\begin{equation}\label{eq:calculus-heat-chain}
+ (\partial_r-\tfrac12\Delta)\{q_r\Phi(z)\}
+ =-\tfrac12q_r\Phi''(z)|Dz|^2.
+\end{equation}
+这里选用光滑凸函数 $\Phi_k$，使得
+$\Phi_k(1)=\Phi_k'(1)=0$，其二阶导数递增到
+$1/z$，且二阶导数的支撑包含于
+$(0,\infty)$ 的紧子集。这些函数至多线性增长，且
+递增到 $z\log z-z+1$。将
+式~\eqref{eq:calculus-heat-chain} 乘以 $\chi_R$ 后积分，其中
+$|\Delta\chi_R|\le C/R^2$。固定 $k$ 时，截断误差
+趋于零，因为 $q_r\Phi_k(p_r/q_r)\le C_k(p_r+q_r)$。
+先令 $R\to\infty$，再令 $k\to\infty$。由单调收敛定理
+得到熵项与信息量项，特别地，得到
+正时间区间上所述的不等式。数据处理不等式
+给出 $H(p_\varepsilon\mid q_\varepsilon)\le H(p_0\mid q_0)$。
+令 $\varepsilon\downarrow0$ 即可将初始时刻包括进来。
+
+对相对于 $\gamma$ 的 Ornstein--Uhlenbeck 演化，将
+相同的凸截断用于密度之比。其生成元为
+$\Delta-x\cdot D$。对支撑不断扩大的径向截断函数作用生成元，
+所得函数有界且逐点趋于零，故固定
+$k$ 时由控制收敛定理可知误差趋于零。这就得到正时间
+区间上的等式。相对熵在时刻零连续。数据
+处理不等式给出上界，而弱收敛下的
+下半连续性给出下界。对非负的时间积分应用单调收敛定理
+即可将零时刻包括进来。Tonelli 定理
+证明了所有条件版本。
+\end{proof}
+
+我们采用高斯信道恒等式的相对熵形式，这一恒等式来自
+Guo、Shamai 和 Verd\'u~\cite[定理~5，式~(66)]{GuoShamaiVerdu2005}。
+证明中明确给出其条件积分形式。
+
+\begin{lemma}[高斯信号]\label{lem:gaussian-signals}
+设 $S$ 为取值于 $\R^d$ 且具有有限二阶
+矩的随机向量，设 $U$ 为任意辅助信息，设 $G$ 为独立于
+$(S,U)$ 的标准高斯向量。记 $Z_t=\sqrt tS+G$，并记
+\[
+ d(t)=\E_U H(\Law(Z_t\mid U)\mid\gamma).
+\]
+则 $d(0)=0$、$d(t)\le t\E|S|^2/2$，且
+\begin{equation}\label{eq:calculus-gaussian-signal}
+ d(t)=\frac12\int_0^t
+ \E\left|\E[S\mid Z_v,U]\right|^2dv.
+\end{equation}
+被积函数关于 $v$ 单调不减。令辅助
+信息 $U$ 为常量，即得无辅助信息的公式。
+\end{lemma}
+
+\begin{proof}
+利用相对熵的条件凸性及
+$H(\gamma(\cdot-\sqrt t s)\mid\gamma)=t|s|^2/2$
+即得上界。对高斯核求导得到
+\[
+ D_z\log\frac{d\Law(Z_t\mid U)}{d\gamma}(z)
+ =\sqrt t\,\E[S\mid Z_t=z,U].
+\]
+由高斯核的性质和有限二阶矩可知，在每个正的 $t$ 处
+都可以求导。另一种说明方法是先截断
+$S$，再在局部以及条件范数的平方意义下取极限。
+作时长为 $u$ 的 Ornstein--Uhlenbeck 演化会将 $t$
+替换为 $te^{-2u}$。由其熵耗散恒等式以及
+$dt/du=-2t$，可得 $d'(t)=\frac12\E|\E[S\mid Z_t,U]|^2$
+在 $(0,\infty)$ 上几乎处处成立。由上界可知
+$d(t)\to0$ 在趋近零时成立，从而证得积分恒等式。对
+$0<v<t$，时刻 $v$ 的信道可由时刻 $t$ 的信道得到，
+只需将其输出乘以 $\sqrt{v/t}$，再加上新的
+协方差为 $(1-v/t)\Id$ 的高斯噪声。利用条件 Jensen 不等式，
+即证得预测能量的单调性。
+\end{proof}
+
+\subsection{输运--熵推论}
+\label{sec:transport-consequence}
+
+\begin{proof}[推论~\ref{cor:intro-transport} 的证明]
+在每个坐标上使用 Jensen 不等式得到
+$\int|x|^2d\mu\le na^2\log2$，故 $\mu\in\mathcal P_2(\R^n)$。
+只需证明 $H(\nu\mid\mu)<\infty$ 的情形。对 $s>0$，置
+$\gamma_s=N(0,s\Id)$、$\mu_s=\mu*\gamma_s$ 及
+$\nu_s=\nu*\gamma_s$。$\mu_s$ 的密度光滑且严格
+为正。对 $X\sim\mu$ 和与其独立的标准高斯向量 $G$，
+该密度的势函数 $V_s$ 满足
+\[
+ D^2V_s(y)=s^{-1}\Id-s^{-2}\Cov(X\mid X+\sqrt sG=y)\ge0.
+\]
+事实上，后验分布的势是原来的凸势加上
+$|x-y|^2/(2s)$，所以引理~\ref{lem:curvature} 给出其协方差的上界
+为 $s\Id$。高斯微分并不要求紧支撑。
+因此 $\mu_s$ 是中心化的、对数凹的，且具有光滑凸势。
+
+置 $\beta_s=\sqrt{8s/3}$ 和 $a_s=a+\beta_s$。对标量标准
+高斯随机变量 $Z$，有 $\E\exp(sZ^2/\beta_s^2)=2$。由不等式
+\[
+ \frac{(u+t)^2}{(a+\beta_s)^2}
+ \le\frac{a}{a+\beta_s}\frac{u^2}{a^2}
+     +\frac{\beta_s}{a+\beta_s}\frac{t^2}{\beta_s^2}
+\]
+以及 H\"older 不等式可知，$\mu_s$ 满足
+式~\eqref{eq:intro-subgaussian}，其中参数为 $a_s$。
+由定理~\ref{thm:main} 结合
+第~\ref{sec:calculus} 节中向 Sobolev 空间的推广，得到熵系数 $Ca_s^2$。
+按文献~\cite[定义~1--2]{OttoVillani2000} 的约定，
+$\Ent(f^2)\le L\int|Df|^2$ 即 $\mathrm{LSI}(2/L)$，相应的
+输运结论为 $W_2^2\le LH$。该文定理~1 适用于
+$\mu_s$ 的光滑凸势，故
+\[
+ W_2(\nu_s,\mu_s)^2\le Ca_s^2H(\nu_s\mid\mu_s)
+ \le Ca_s^2H(\nu\mid\mu).
+\]
+最后一个不等式是对同一个高斯核使用数据处理不等式
+得到的，见第~\ref{sec:calculus} 节。将一个向量与该向量
+加上独立高斯噪声所得的向量耦合，即得
+$W_2(\mu_s,\mu),W_2(\nu_s,\nu)\le\sqrt{ns}$。
+令 $s\downarrow0$，其中 $n$ 固定，且 $a_s\to a$，即证得断言。
+\end{proof}

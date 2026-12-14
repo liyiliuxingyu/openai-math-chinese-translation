@@ -1,0 +1,451 @@
+\section{Poisson 见证及其下尾}
+\label{sec:poisson}
+
+命题~\ref{prop:blocks} 中构造的块给出了平行板法向量的可测
+集，每个剩余向量块对应一个集合。从每个集合中选取一个
+Poisson 点，使所选各点互异，就能证实所有剩余向量都被
+截切。现在我们要估计这样一个概率，即有限多个
+目标点中没有一个具有这样的凭证。下尾不等式源自
+Janson 的工作~\cite{Janson1990LargeDeviations}。下述连续版本
+与图方法遵循 Li--Liu 的工作
+\cite[引理~6.4、式~(6.16) 及引理~9.6]{LiLiu2026Lattice}。
+这里我们给出有限
+不等式、从它到可测槽位的过渡以及匹配估计，
+以明确所有重数和对角项。
+
+\subsection{有限不等式}
+
+有限逼近中的事件以单元的有序选取方式
+为指标。不同的选取方式可能使用同一组单元，因此即使
+底层子集重复出现，也必须保留不同的指标。
+
+\begin{lemma}[带指标的有限 Janson 不等式]
+\label{lem:finite-janson}
+设 $(X_v)_{v\in V}$ 是以有限集
+$V$ 为指标的独立 Bernoulli 变量，并设 $(H_i)_{i=1}^N$ 是由
+$V$ 的非空子集组成的带指标的族，允许重复。置
+\[
+ I_i=\prod_{v\in H_i}X_v,\qquad Y=\sum_{i=1}^NI_i,\qquad m=\mathbb{E}Y,
+ \qquad
+ \Delta^*=\sum_{\substack{1\le i,j\le N\\H_i\cap H_j\ne\varnothing}}
+                  \mathbb{E}(I_iI_j).
+\]
+若 $m>0$，则 $\Delta^*\ge m$，且
+\begin{equation}
+ \mathbb{P}(Y=0)\le \exp\left(-\frac{m^2}{2\Delta^*}\right).
+ \label{eq:finite-janson}
+\end{equation}
+依赖和按有序对求和，且包含对角项。
+\end{lemma}
+
+\begin{proof}
+我们先回顾乘积 Bernoulli 测度的 Harris 相关
+不等式~\cite{Harris1960Correlation} 及其初等证明。
+独立 Bernoulli 变量的递增函数之间具有非负的
+协方差。事实上，对变量数作归纳，并以
+最后一个变量为条件，可将额外的协方差项化为
+$p(1-p)(f_1-f_0)(g_1-g_0)\ge0$，其中 $f_b,g_b$ 是相应的
+条件均值。因此，递增事件 $B$ 和递减事件
+$F$ 满足
+\begin{equation}
+ \mathbb{P}(B\mid F)\le\mathbb{P}(B)
+ \quad\text{只要 }\mathbb{P}(F)>0.
+ \label{eq:harris-opposite}
+\end{equation}
+
+记 $B_i=\{I_i=1\}$、$p_i=\mathbb{P}(B_i)$ 和
+$p_{ij}=\mathbb{P}(B_i\cap B_j)$。对每个 $i$，令 $F_i$ 为下述事件，
+即在先前的事件 $B_j$ 中，满足 $H_i\cap H_j=\varnothing$ 的那些事件均不发生，
+并令 $G_i$ 排除先前其余的事件。若先前某个
+避免事件的概率为零，结论立即成立。
+否则，下面的所有条件概率都有定义。
+由于 $F_i$ 只用到 $H_i$ 之外的坐标，所以它独立于
+$B_i$。它还是递减的。因此由条件并集界和
+式~\eqref{eq:harris-opposite} 得
+\[
+ \begin{aligned}
+ \mathbb{P}(B_i\mid F_i\cap G_i)
+ &\ge\mathbb{P}(B_i\cap G_i\mid F_i)\\
+ &\ge p_i-
+       \sum_{\substack{j<i\\H_i\cap H_j\ne\varnothing}}p_{ij}.
+ \end{aligned}
+\]
+第一个不等式用到了 $\mathbb{P}(G_i\mid F_i)\le1$。
+将相继的避免概率相乘，再利用
+$1-x\le e^{-x}$，得到
+\begin{equation}
+ \mathbb{P}(Y=0)\le\exp(-m+\Delta_{\mathrm{off}}/2),
+ \qquad
+ \Delta_{\mathrm{off}}=
+ \sum_{\substack{i\ne j\\H_i\cap H_j\ne\varnothing}}p_{ij}.
+ \label{eq:janson-first}
+\end{equation}
+即使上面的某个中间下界为负，此式仍然成立。
+
+给每个指标 $i$ 附加一个专属于它的独立 Bernoulli 变量，
+参数为 $q$，并要求它取一，作为事件 $B_i$ 的一项条件。新的均值为 $qm$，
+相应的有序非对角和为 $q^2\Delta_{\mathrm{off}}$。
+原来的取零事件蕴含新的取零事件，所以
+式~\eqref{eq:janson-first} 给出其概率的上界为
+$\exp(-qm+q^2\Delta_{\mathrm{off}}/2)$。由于
+$\Delta^*=m+\Delta_{\mathrm{off}}$，取 $q=m/\Delta^*\in(0,1]$
+即证得式~\eqref{eq:finite-janson}。即使两个支撑重合，
+证明也保留每个指标。
+\end{proof}
+
+Janson--Warnke~\cite[式~(2)]{JansonWarnke2016LowerTail} 在这一
+带指标的表述中给出了更强的常数。这里
+引理~\ref{lem:finite-janson} 中的常数已经足够。
+
+\subsection{可测槽位与匹配图}
+
+设 $(\Omega,\mu)$ 是一个有限无原子的标准 Borel 测度空间，
+并设 $\Pi$ 是强度为 $\mu$ 的 Poisson 过程。考虑以
+$\alpha\in\mathcal A$ 为指标的有限非空见证类型族。
+应用于覆盖时，每种类型就是一个目标点，其槽位则是
+剩余向量块。对每个 $\alpha$，设 $I_\alpha$ 为有限非空的带标号
+槽位集，并有可测集 $E_{\alpha i}\subseteq\Omega$，满足
+$\lambda_{\alpha i}:=\mu(E_{\alpha i})>0$。定义其\emph{活动度}为
+\[
+ \nu_\alpha=\prod_{i\in I_\alpha}\lambda_{\alpha i},
+\]
+并令 $Z_\alpha$ 计数将 Poisson 点指派给各个槽位的
+单射指派方式数，要求指派给 $i$ 的点属于 $E_{\alpha i}$。这里
+按有序方式计数。槽位集合相同并不会使其标号等同。
+
+$I_\alpha$ 和 $I_\beta$ 之间的一个\emph{部分匹配}是由
+数对 $(i,j)$ 组成的集合，其中第一坐标互不重复，第二坐标也互不重复。置
+\begin{equation}
+ D_{\alpha\beta}=
+ \nu_\alpha\nu_\beta
+ \sum_{\substack{M\text{ 为部分匹配}\\M\ne\varnothing}}
+ \prod_{(i,j)\in M}
+ \frac{\mu(E_{\alpha i}\cap E_{\beta j})}
+      {\lambda_{\alpha i}\lambda_{\beta j}}.
+ \label{eq:diagram-definition}
+\end{equation}
+Poisson 过程的阶乘矩公式给出
+\[
+ \mathbb E Z_\alpha=\nu_\alpha,\qquad
+ \mathbb E[Z_\alpha Z_\beta]
+       =\nu_\alpha\nu_\beta+D_{\alpha\beta}.
+\]
+为证明第二个恒等式，按被同一个点占据的槽位所构成的
+部分匹配，对单射指派的有序对分组。空匹配
+贡献 $\nu_\alpha\nu_\beta$，非空匹配恰好给出
+式~\eqref{eq:diagram-definition} 中的各项。因此 $D_{\alpha\beta}$ 是
+$Z_\alpha$ 与 $Z_\beta$ 的协方差。
+
+\begin{proposition}[Poisson 下尾]
+\label{prop:poisson}
+设 $\Pi$ 是一个有限无原子的标准 Borel 测度空间上的
+Poisson 过程。对某个有限非空族的每个成员，取一个由
+具有正强度的可测槽位组成的有限非空带标号列表。
+用 $Z_\alpha$ 表示其单射指派数，令 $\nu_\alpha$ 为
+这些槽位的强度之积，并令 $D_{\alpha\beta}$ 由式
+\eqref{eq:diagram-definition} 定义。则 $\mathbb{E}Z_\alpha=\nu_\alpha$，
+且有
+\begin{equation}
+ \mathbb{P}(Z_\alpha=0\text{ 对所有 }\alpha\in\mathcal A)
+ \le\exp\left[-\frac{(\sum_\alpha\nu_\alpha)^2}
+                        {2\sum_{\alpha,\beta}D_{\alpha\beta}}\right].
+ \label{eq:poisson-janson}
+\end{equation}
+分母为正，因为
+$D_{\alpha\alpha}$ 中的完全恒等匹配贡献 $\nu_\alpha$。
+\end{proposition}
+
+\begin{proof}
+记 $\tau=\mu(\Omega)>0$。给定 $N=\Pi(\Omega)$ 后，各个
+点相互独立，服从分布 $\mu/\tau$，且几乎必然
+互异。若 $k=|I_\alpha|$，由 Poisson 阶乘矩
+$\mathbb{E}(N)_k=\tau^k$ 可得
+\[
+ \mathbb{E}Z_\alpha
+ =\mathbb{E}(N)_k\,\tau^{-k}\prod_i\lambda_{\alpha i}
+ =\nu_\alpha.
+\]
+特别地，即使槽位集合重复出现，计算活动度也无须除以
+任何阶乘。
+
+我们将引理~\ref{lem:finite-janson} 应用于表示单元是否被占据的示性变量。
+固定 $\delta>0$。取所有槽位集合生成的布尔原子，
+利用无原子性将每个正测度原子细分为有限多个测度
+至多为 $\delta$ 的可测单元。略去
+零测单元后，便得到与每个槽位都相容的有限分划 $\mathcal P_\delta$。
+在公共零测集上作修改不会影响
+Poisson 过程。对 $C\in\mathcal P_\delta$，置
+\[
+ a_C=\mu(C),\qquad X_C=\mathbf1_{\{\Pi(C)>0\}},\qquad
+ p_C=\mathbb{E}X_C=1-e^{-a_C}.
+\]
+这些变量独立，且
+\begin{equation}
+ 0\le a_C-p_C\le\tfrac12a_C^2\le\tfrac\delta2a_C.
+ \label{eq:cell-occupation-error}
+\end{equation}
+
+对每个 $\alpha$，保留所有单元的单射指派
+$f:I_\alpha\to\mathcal P_\delta$，其中 $f(i)\subseteq E_{\alpha i}$。
+相应的示性变量为 $\prod_iX_{f(i)}$。令 $Y_\delta$ 为对
+这些带指标的指派所取的和。即使底层单元集合相同，
+不同指派对应的指标仍然不同。
+
+下面的估计控制所有单元碰撞。固定一个由单元的并所构成的列表
+$F_1,\ldots,F_r$，令 $Q_\delta(F_1,\ldots,F_r)$
+为 $\prod_{v=1}^rp_{C_v}$ 对所有互异的单元
+$C_v\subseteq F_v$ 所取的和。则
+\begin{equation}
+ \begin{split}
+ 0\le\prod_v\mu(F_v)-Q_\delta(F_1,\ldots,F_r)
+ \le\delta\bigg[&\frac r2\prod_v\mu(F_v)\\
+ &+\sum_{v<w}\mu(F_v\cap F_w)
+                      \prod_{u\ne v,w}\mu(F_u)\bigg].
+ \end{split}
+ \label{eq:cell-collision-error}
+\end{equation}
+事实上，不加约束的和可按槽位分解成乘积。先用
+式~\eqref{eq:cell-occupation-error}，再对乘积作望远镜求和，
+可知该和与 $\prod_v\mu(F_v)$ 之差以第一项为界。
+满足 $C_v=C_w$ 的指派的权重至多为
+\[
+ \sum_{C\subseteq F_v\cap F_w}p_C^2
+       \prod_{u\ne v,w}\mu(F_u)
+ \le\delta\mu(F_v\cap F_w)\prod_{u\ne v,w}\mu(F_u).
+\]
+使用并集界即证得式~\eqref{eq:cell-collision-error}。空积
+为 1，即使有集合的测度为零，这一估计也成立。
+对每个槽位列表应用这一估计得到
+\begin{equation}
+ m_\delta:=\mathbb{E}Y_\delta\longrightarrow\sum_\alpha\nu_\alpha.
+ \label{eq:cell-mean-limit}
+\end{equation}
+
+还需确定有限依赖和以及极限事件。
+对各自为单射的两个指派 $f$ 和 $g$，所有
+等式 $f(i)=g(j)$ 构成唯一的部分匹配 $M$。
+它们各自依赖的 Bernoulli 变量的指标集相交当且仅当 $M\ne\varnothing$。
+固定 $\alpha,\beta,M$，将 $M$ 所配对的槽位等同，
+其余槽位各自成为单元素类。对所得的每个类，赋予它相应的
+槽位集合，或其中两个槽位集合的交集。将这些集合
+记为 $(F_v)_v$。要求各类所用的单元互异，就恰好排除了
+不在该匹配中的等式。因此，匹配恰为
+$M$ 时的贡献是 $Q_\delta((F_v)_v)$，其极限为
+\[
+ \prod_v\mu(F_v)=\nu_\alpha\nu_\beta
+ \prod_{(i,j)\in M}
+ \frac{\mu(E_{\alpha i}\cap E_{\beta j})}
+      {\lambda_{\alpha i}\lambda_{\beta j}}.
+\]
+所有的和均为有限和。因此，估计式~\eqref{eq:cell-collision-error}
+表明，包含两个指派相同的情形在内的有序
+依赖和满足
+\begin{equation}
+ \Delta^*_\delta\longrightarrow\sum_{\alpha,\beta}D_{\alpha\beta}.
+ \label{eq:cell-diagram-limit}
+\end{equation}
+相同的指派给出完全恒等匹配。由重复槽位引起的其他
+完全匹配仍分别计为不同项。
+
+最后，将单元变量与原过程耦合。存在
+某个单元含有两个或更多点的概率至多为
+\[
+ \frac12\sum_C\mathbb{E}[\Pi(C)(\Pi(C)-1)]
+ =\frac12\sum_Ca_C^2\le\frac{\delta\tau}{2}.
+\]
+在这一事件之外，对所有见证类型，点的单射指派与
+被占据单元的单射指派同时一一对应。故
+\[
+ \left|\mathbb{P}(Y_\delta=0)-
+       \mathbb{P}(Z_\alpha=0\text{ 对所有 }\alpha)\right|
+ \le\frac{\delta\tau}{2}.
+\]
+应用引理~\ref{lem:finite-janson} 并令 $\delta\downarrow0$，
+利用式~\eqref{eq:cell-mean-limit} 和~\eqref{eq:cell-diagram-limit}。
+恒等匹配的贡献使极限分母
+为正。这就证明了式~\eqref{eq:poisson-janson}。
+\end{proof}
+
+对每个固定的有限族分别作上述逼近。族的大小
+和总强度可以随维数增长。在取单元极限之前，
+无须关于这些量的一致估计。空的
+槽位列表有一个空单射，应将其作为确定性凭证处理，
+这一步在应用命题~\ref{prop:poisson} 之前进行。
+
+\subsection{自重叠图和交叉重叠图}
+
+现在，命题~\ref{prop:blocks} 中的两项预算给出了
+自重叠图之和的控制。因子 $1+\lambda_i^{-1}$ 计入了将
+一个见证的两个副本中同一槽位等同起来的代价。
+
+\begin{lemma}[匹配界]
+\label{lem:diagrams}
+对于各槽位测度为正的列表以及
+式~\eqref{eq:diagram-definition} 中的重叠图，有下列界。
+对一种见证类型，省略其标号并置
+\[
+ \delta_i=1+\lambda_i^{-1},\qquad
+ w_{ij}=\frac{\mu(E_i\cap E_j)}
+ {\sqrt{\lambda_i(1+\lambda_i)\lambda_j(1+\lambda_j)}}
+ \quad(i\ne j).
+\]
+则
+\begin{equation}
+ 1+\frac{D_{\alpha\alpha}}{\nu_\alpha^2}
+ \le\prod_i\delta_i\prod_i\left(1+\sum_{j\ne i}w_{ij}\right).
+ \label{eq:self-diagram-product}
+\end{equation}
+对两种见证类型，置
+\[
+ \rho_{\alpha\beta}=
+ \sum_{i\in I_\alpha,j\in I_\beta}
+ \frac{\mu(E_{\alpha i}\cap E_{\beta j})}
+      {\lambda_{\alpha i}\lambda_{\beta j}}.
+\]
+则
+\begin{equation}
+ D_{\alpha\beta}\le\nu_\alpha\nu_\beta
+                         (e^{\rho_{\alpha\beta}}-1).
+ \label{eq:cross-diagram-product}
+\end{equation}
+特别地，若每个跨列表槽位交集的测度都为零，
+则 $D_{\alpha\beta}=0$。
+\end{lemma}
+
+\begin{proof}
+记 $h_{ij}=\mu(E_i\cap E_j)/(\lambda_i\lambda_j)$。
+对于自重叠图之和，固定一个部分匹配的非对角边集 $P$，所取的匹配
+位于槽位列表的两个副本之间。将 $P$ 视为
+公共标号集上的有向图。每个顶点的总度数为
+$d_P(i)\in\{0,1,2\}$，因为其入度和出度都至多为
+一。恰好在度数为零的顶点处可以添加对角
+自环。由于 $h_{ii}=\lambda_i^{-1}$，对相容的自环
+选取方式求和得到
+\[
+ \left(\prod_i\delta_i\right)
+ \left(\prod_{(i,j)\in P}h_{ij}\right)
+ \left(\prod_{i:d_P(i)>0}\delta_i^{-1}\right)
+ \le\left(\prod_i\delta_i\right)\prod_{(i,j)\in P}w_{ij}.
+\]
+这里在每个有关联边的顶点处都有 $\delta_i^{-1}\le \delta_i^{-d_P(i)/2}$。
+这包括有向路和有向圈。图~\ref{fig:self-matching}
+展示了允许的关联关系。对 $P$ 求和，再去掉
+右端点互异的要求，可知剩下的和
+以 $\prod_i(1+\sum_{j\ne i}w_{ij})$ 为界。空匹配贡献
+1，从而证明了式~\eqref{eq:self-diagram-product}。
+
+对于两个列表，去掉所有匹配限制，对所有非空的
+交叉边子集求和。使用类似的非负权重 $h_{ij}$，
+所得结果至多为
+$\prod_{i,j}(1+h_{ij})-1\le e^{\sum_{i,j}h_{ij}}-1$。
+这就证明了式~\eqref{eq:cross-diagram-product}。
+\end{proof}
+
+\input{figures/self-matching}
+
+\subsection{对剩余球冠的应用}
+
+我们回到前文的固定参数和球面强度 $\mu$，
+见第~\ref{sec:construction} 节。下面的推论汇集了下一节选择目标点
+所需的各项条件。
+
+\begin{corollary}[剩余向量列表的见证]
+\label{cor:witnesses}
+固定 $A_0>0$。存在常数 $A,C_*,H>0$，使得对所有
+充分大的 $n$，下述结论成立。设 $R\ge1$，并设
+$(x_{\alpha i})_{i=1}^{m_\alpha}$（$\alpha\in\mathcal A$）是任意
+有限非空的确定性列表族，满足
+\[
+ 1\le m_\alpha\le n^2,\qquad
+ r_--3\eta\le |x_{\alpha i}|\le b+3\eta.
+\]
+定义
+\[
+ C_{\alpha i}=\{u\in S^{n-1}:|u\cdot x_{\alpha i}|>1+3\eta\},
+ \qquad
+ s_{\alpha i}=-\log\min\{\mu(C_{\alpha i}),1/2\},
+\]
+并假设 $m_\alpha+\sum_i s_{\alpha i}\le A_0R$。
+对每个列表，存在一个非空的分块以及可测槽位
+$E_{\alpha S}\subseteq\bigcap_{i\in S}C_{\alpha i}$，选取它们时
+不依赖于 $\Pi$，其强度为正且至多为 $1/2$。
+相应的活动度和重叠图满足
+\begin{equation}
+ e^{-AR}\le\nu_\alpha\le1,\qquad
+ D_{\alpha\alpha}\le\nu_\alpha^2e^{C_*R}.
+ \label{eq:witness-self}
+\end{equation}
+对互异的 $\alpha,\beta$，若两列表中剩余向量之间的所有交叉夹角均超过
+$H\sqrt{\log n/n}$，则
+\begin{equation}
+ D_{\alpha\beta}\le n^{-3}\nu_\alpha\nu_\beta.
+ \label{eq:witness-cross}
+\end{equation}
+若所有这些角度都超过 $4\sqrt\varepsilon$，则
+$D_{\alpha\beta}=0$。一个列表的单射指派数为正，意味着
+该列表的每个球冠都被 $\Pi$ 命中。
+\end{corollary}
+
+\begin{proof}
+应用引理~\ref{lem:caps}，其中壳层参数取 $10$，扰动
+界取 $3$。其中的亲和度估计与公共交集估计给出
+命题~\ref{prop:blocks} 的假设。公共交集估计中的
+常数可以在固定该命题中的半径倍数
+之前确定。对每个列表分别应用该命题，并在
+抽样 $\Pi$ 之前作出所有选择。预算
+\eqref{eq:block-first-budget} 给出
+\[
+ -\log\nu_\alpha
+ \le\sum_S\log(1+\lambda_{\alpha S}^{-1})\le AR.
+\]
+再结合式~\eqref{eq:block-row-budget} 及
+式~\eqref{eq:self-diagram-product}，还可得到
+式~\eqref{eq:witness-self} 中的自重叠界，其中 $C_*$ 取适当值。
+
+为验证交叉估计，记
+$\bar c_{\alpha i}=\min\{\mu(C_{\alpha i}),1/2\}$，并令
+$i(S)$ 为一个块的锚点。引理~\ref{lem:caps} 和
+命题~\ref{prop:blocks} 给出固定的指数 $P_0,P_1>0$，
+使得
+\[
+ \bar c_{\alpha i}\ge n^{-P_0},\qquad
+ \lambda_{\alpha S}\ge n^{-P_1}\bar c_{\alpha,i(S)},\qquad
+ E_{\alpha S}\subseteq C_{\alpha,i(S)}.
+\]
+对由两个锚点处的剩余向量组成的每个列表应用亲和度估计。
+这并不要求两个完整列表的并至多含有
+$n^2$ 个条目。由此得到
+\[
+ \frac{\mu(E_{\alpha S}\cap E_{\beta T})}
+      {\lambda_{\alpha S}\lambda_{\beta T}}
+ \le Cn^{2P_1+P_0}
+       e^{-c n\angle(x_{\alpha,i(S)},x_{\beta,i(T)})^2}.
+\]
+块对至多有 $n^4$ 个。在确定这些常数后选取 $H$，
+使 $cH^2>9+2P_1+P_0$。对充分大的 $n$，角度
+假设给出 $\rho_{\alpha\beta}\le n^{-4}$。现在，由式
+\eqref{eq:cross-diagram-product} 得到
+$D_{\alpha\beta}\le2n^{-4}\nu_\alpha\nu_\beta$，从而推出
+式~\eqref{eq:witness-cross}。当交叉夹角大于
+$4\sqrt\varepsilon$ 时，推论~\ref{cor:caps-disjoint}
+表明所有跨列表的槽位交集均为空，因而重叠图为零。
+
+最后，指派给某个块的点属于该块的每一个
+球冠。因此，单射指派数为正时，每个剩余球冠都被命中。
+\end{proof}
+
+给定有限中心列表 $(p_i)$ 和目标点 $y$，取所有满足
+$x_i=y-p_i$ 且 $|x_i|\le b+3\eta$ 的剩余向量。若这一列表满足
+推论~\ref{cor:witnesses} 的假设，则有见证存在就能借助
+严格的平行板不等式从 $K^+$ 中排除每个这样的剩余向量。其余所有
+剩余向量均由外球排除。因此
+\begin{equation}
+ Z_y>0\quad\Longrightarrow\quad
+ y\notin\bigcup_i(p_i+K^+).
+ \label{eq:witness-hole}
+\end{equation}
+若相关列表为空，则目标点已经是一个空洞。
+命题~\ref{prop:poisson} 给出所有选定目标点都没有见证这一事件的
+概率的指数上界。仅有二阶矩界
+无法给出最终论证中对有限模式取并集
+所需的衰减。
