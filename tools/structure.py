@@ -82,8 +82,12 @@ def math_tokens(s):
         note = s[start:j]
         # "a unit" is prose in a local equation. Preserve standalone a
         # and every variable inside inline math (including $a$).
-        if note.strip() in {"a unit", "a local unit", "a scalar", "a primitive prime order"}:
-            note = note.split()[1]
+        if note.strip() in {"a unit", "a local unit", "a scalar", "a primitive prime order", "a larger rational",
+                            "is a clean singleton at position", "projected to a singleton",
+                            "on a NO input", "is a feedback vertex set of"}:
+            note = note.replace("a ", "", 1)
+        if note.strip() in {"$U$-prover:", "$O$-prover:"}:
+            note = note.replace("-prover:", "")
         note = note.replace(r"\'etale","étale")
         for token in re.findall(r"\$[^$]*\$|\\[a-zA-Z]+|[A-Za-z]+|\d+|[+\-<>=_^]", note):
             if token.isalpha() and len(token) > 1:
@@ -101,6 +105,8 @@ def citations(s):
         # only this exact date and key, retaining all location numbers.
         if keys == "FujinoVanishing":
             note = note.replace("2023 年 10 月 9 日", "9 October 2023")
+        if keys == "Friedgut1998" and note == "作者手稿（1998 年 2 月 3 日）中的定理~1.1":
+            note = "Theorem~1.1 in the February 3, 1998 author manuscript"
         loc = tuple(re.findall(r"\d+(?:\.\d+)*[a-z]?|\([ivxlcdm]+\)|--|(?<![A-Za-z])(?:[IVXLCDM]+|[A-Z])(?![A-Za-z])", note))
         yield cmd, loc, tuple(k.strip() for k in keys.split(","))
 
@@ -175,6 +181,9 @@ def features(s):
     s = s.replace(r"\text{ 是有限极大点}", r"\text{ is a finite maximum}")
     s = s.replace(r"\text{ 是鞍点}", r"\text{ is a saddle}")
     s = s.replace(r"\text{ 为被占用的深度 }p\text{ 单元}", r"\text{ occupied depth-}p\text{ cells}")
+    s = s.replace(r"node[above] {共享行 $r_0$}", r"node[above] {shared row $r_0$}")
+    s = s.replace(r"node[below] {共享行 $r_1$}", r"node[below] {shared row $r_1$}")
+    s = s.replace(r"{舍入与细分\\平行重复} (ugc);", r"{Rounding and subdivision;\\parallel repetition} (ugc);")
     s = s.replace("node[above, align=center] {矩阵界}", "node[above, align=center] {matrix bounds}")
     s = s.replace("node[above, align=center] {熵界}", "node[above, align=center] {entropy bound}")
     s = s.replace("node[right] {深度$/b$};", "node[right] {depth$/b$};")
@@ -536,6 +545,8 @@ def compare(original, translated, *, pending=()):
                     b = b.replace(sep, "")
                 a = a.replace("\\bibliographystyle{plain}\n\\begingroup\n\\raggedright\n\\bibliography{references}",
                               "\\begingroup\n\\raggedright\n\\bibliographystyle{plain}\n\\bibliography{references}")
+                a = a.replace("\\bibliographystyle{plain}\n\\par\n\\begingroup\n\\small\n\\bibliography{references}",
+                              "\\par\n\\begingroup\n\\small\n\\bibliographystyle{plain}\n\\bibliography{references}")
                 a, n = re.subn(r"\\bibliographystyle\{plain\}\s*\\bibliography\{references\}",
                                lambda _: r"\input{references}", a)
                 if n != 1 or r"\bibliography{" in b:

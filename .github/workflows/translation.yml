@@ -108,7 +108,7 @@ jobs:
           python -m pip install PyMuPDF==1.26.6
       - run: python tools/test_structure.py
       - run: python -m unittest discover -s tools -p test_certificate182.py
-      - name: Recheck finite arithmetic in papers 188, 191 and 197
+      - name: Recheck finite arithmetic in papers 188, 191, 197 and 201
         working-directory: paper_updates
         run: |
           python -I -B qa/0188/recheck.py original/0188/build/source/appendix-certificate.tex translated/0188/appendix-certificate.tex > "$RUNNER_TEMP/ranks.json"
@@ -117,6 +117,9 @@ jobs:
           python -I -B qa/0191/recheck.py translated/0191
           python -I -B qa/0197/recheck.py > "$RUNNER_TEMP/area197.txt"
           diff -u qa/0197/results.txt "$RUNNER_TEMP/area197.txt"
+          python -I -B original/0201/verification/verify_scalar.py > "$RUNNER_TEMP/scalar201.txt"
+          diff -u qa/0201/results.txt "$RUNNER_TEMP/scalar201.txt"
+          python -I -B qa/0201/recheck.py
       - run: python tools/check.py
       - name: Rebuild and compare every page
         run: |

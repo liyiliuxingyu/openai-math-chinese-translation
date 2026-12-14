@@ -1,0 +1,213 @@
+\section{复合与比特比较的可靠性}
+\label{sec:composition}
+
+现在将内层检验与外层游戏复合。主要问题在于
+第一名玩家的 Fourier 截断依赖于共享背景。
+引理~\ref{lem:smoothness} 采用联合形式，旨在保留这种依赖关系。
+
+\begin{proposition}[比特比较的间隙]\label{prop:bit-gap}
+对每个固定整数 $J\ge20$，有效地选取常数即可得到一个
+具有以下性质的四检验比较系统。它由
+定理~\ref{thm:max3lin} 中的均匀方程列表构造而成，其中固定的
+完备性误差 $\zeta>0$ 由该构造选定。每项检验比较
+折叠证明表中的两个比特，它对代价的贡献等于其失败
+概率除以正有理数预算 $b_j$。
+在 YES 情形中，存在代价至多为 $4$ 的证明表，而在 NO 情形中，
+每组证明表的代价均大于 $J$。
+字母表大小有仅依赖于 $J$ 的有效常数上界，
+并且所有局部数值参数均仅依赖于 $J$。
+\end{proposition}
+
+\begin{proof}
+以 $J$ 应用定理~\ref{thm:inner}，必要时减小其中的原子常数 $p,\theta$，
+使它们为正有理数。令
+\[
+ M=mn^{m-1},\qquad q=M-1,\qquad M_*=\frac{\sqrt N}{\sigma}.
+\]
+外层游戏的次数 $t_0\le t$ 将在下文选取。为第一名玩家的每个实际
+问题 $U$ 配备一个定义在相应字母表上的折叠比特证明 $f_U$，该字母表为 $A_U$，并为第二名玩家的每个实际
+问题 $V$ 配备一个折叠比特证明 $f_V$，其定义域为 $A_V$。相同的问题总是使用
+相同的证明，而对于隐藏变量的每次出现，绝不以
+其未揭示的方程或位置单独编制指标。
+
+前三项检验就是定理~\ref{thm:inner} 中的检验，将它们应用于 $f_V$，
+所用分布是 $V$ 的边缘分布。对于第四项检验，采样一条完整的
+外层边 $e$、一个独立的均匀面数组 $B$（其取值在 $D(A_V)$ 中），以及
+公共码上的高斯查询表 $P=P_{c+\sigma g,\eta\lambda}$，这里公共码为 $\C$。
+比较
+\begin{equation}\label{eq:fourth-test}
+ f_U\bigl(P(\pi_e^*B)\bigr)
+ \quad\hbox{与}\quad
+ f_V\bigl(P(B)\bigr).
+\end{equation}
+这里 $\pi_e^*$ 作用在 $B$ 的每个表项上。定义在 $\C$ 上的高斯表在
+两侧完全相同，即使不同码字在某个字母表上
+具有相同的拉回也是如此。令 $b_4>0$ 为一个稍后将固定的小有理数预算，
+并定义
+\[
+ \Cost(f)=\sum_{j=1}^4\frac{\Prob[\text{第 $j$ 项检验失败}]}{b_j}.
+\]
+
+在 NO 情形中，为导出矛盾，假设 $\Cost(f)\le J$。
+此时，定理~\ref{thm:inner} 对前三项失败概率要求的上界
+均成立，其中也计入了随机指标 $V$。抽取一条外层边 $e$，均匀抽取
+$i\in[m]$ 和 $x\in X$，并独立抽取 $c$。另有 $q$ 行，即除
+$B^i_{x_{-i}}$ 之外的各行，将作为
+引理~\ref{lem:hint-soundness} 允许使用的独立均匀背景型。将它们按仅依赖于
+公开的 $i,x$ 的固定顺序排列。两名玩家在各自的字母表上收到这些行，
+并将 $c,i,x$ 用作与游戏独立的额外公共随机性。
+根据各自的信息，他们构造单行函数
+\begin{align}
+ H_V(b)&=h_{x,V}\bigl(B[B^i_{x_{-i}}\leftarrow b],c\bigr),
+      &&b\in D(A_V),\label{eq:HV}\\
+ H_U(a')&=h_{x,U}\bigl((\pi_e^*B)
+                 [B^i_{x_{-i}}\leftarrow a'],c\bigr),
+      &&a'\in D(A_U).\label{eq:HU}
+\end{align}
+式 \eqref{eq:HU} 中的记号仅表示用一个自由变量填入
+所收到的数组中缺失的表项。第一名玩家无须知道
+$e$ 或 $V$ 即可定义 $H_U$。两个函数的绝对值均以
+$M_*$ 为上界。
+
+\paragraph{两个行函数彼此接近。}
+固定 $e,B,c$，将式 \eqref{eq:gaussian-derivative} 应用于
+式 \eqref{eq:fourth-test} 中两个比特的差，使用相同的 $g,\lambda$。
+对标准正交函数系 $g_x$ 应用 Bessel 不等式可得
+\[
+ \frac1N\sum_x
+ \abs{h_{x,V}(B,c)-h_{x,U}(\pi_e^*B,c)}^2
+ \le\frac1{\sigma^2}\E_{g,\lambda}
+ \abs{f_V(P(B))-f_U(P(\pi_e^*B))}^2.
+\]
+对 $e,B,c$ 取平均可得右端的上界 $4Jb_4/\sigma^2$。
+对式 \eqref{eq:HV} 中缺失的行积分，就恢复了一个各表项完全独立的
+均匀数组 $B$，这与 $i,x$ 的取值无关。因此
+\begin{equation}\label{eq:row-comparison}
+ \E\norm{H_V-H_U\circ\pi_e^*}_{L^2(D(A_V))}^2
+ \le\frac{4Jb_4}{\sigma^2}.
+\end{equation}
+选取充分小的正有理数 $b_4$，使得
+\begin{equation}\label{eq:budget-choice}
+ \frac{64Jb_4}{\sigma^2\theta^2}<\frac p4.
+\end{equation}
+于是由 Markov 不等式，式 \eqref{eq:row-comparison} 中的范数
+小于 $\theta/4$，除去一个概率小于 $p/4$ 的事件。
+
+\paragraph{第一侧分散的频率在拉回后仍然很小。}
+选取一个正有理数 $u<1$。在第一名玩家的每个信息状态下，
+令 $r_U$ 为从 $H_U$ 中删去所有绝对值至少为 $u$ 的 Fourier 项所得的函数。
+由 Parseval 恒等式和界 $\abs{H_U}\le M_*$ 得到
+\begin{equation}\label{eq:remainder-bounds}
+ \#\{\alpha:\abs{\widehat H_U(\alpha)}\ge u\}
+ \le\frac{M_*^2}{u^2},\qquad
+ \sum_\alpha\abs{\widehat r_U(\alpha)}^4\le u^2M_*^2,
+ \qquad
+ \norm{r_U}_\infty\le M_r:=M_*+\frac{M_*^2}{u}.
+\end{equation}
+对于最后一个界，注意每个被删去的系数均满足
+$\abs{a}\le\abs{a}^2/u$。
+
+我们断言，若引理~\ref{lem:smoothness} 中的全变差上界在
+$d=q+3$ 时至多为 $\Delta$，则
+\begin{equation}\label{eq:restricted-fourth}
+ \E\sum_{\beta\in D(A_V)^*}
+       \abs{\widehat{r_U\circ\pi_e^*}(\beta)}^4
+ \le u^2M_*^2+2\Delta M_r^4.
+\end{equation}
+为证明这一点，固定 $U$ 及独立的公共随机性 $c,i,x$。
+固定背景和 $e$ 后，恒等式 \eqref{eq:fourth-moment} 将左端的
+Fourier 和表示成下式的平均值，
+\[
+ r_U(\pi_e^*a)r_U(\pi_e^*b)r_U(\pi_e^*c')
+ r_U\bigl(\pi_e^*(a+b+c')\bigr),
+\]
+其中 $a,b,c'$ 是 $A_V$ 上相互独立的均匀型。拉回在
+仿射型空间上是线性的，所以第四个自变量由
+前三个确定。整个表达式，包括对 $r_U$ 的选取，都
+仅依赖于 $U,c,i,x$ 及 $q+3$ 个拉回后的型，后者由背景
+和这三个额外的自变量组成。整个表达式的绝对值以 $M_r^4$
+为上界。将它们的联合分布替换成相互独立的均匀型的分布，所用的字母表为
+$A_U$。由引理~\ref{lem:smoothness}，期望的改变量至多为
+$2\Delta M_r^4$。替换之后，给定背景就固定了
+$r_U$，而式 \eqref{eq:fourth-moment} 与 \eqref{eq:remainder-bounds} 给出其
+期望的上界 $u^2M_*^2$。取平均就证明了
+式 \eqref{eq:restricted-fourth}。这个论证用的是联合分布的全变差，未曾
+在固定一个非均匀背景的条件下对缺失的行
+进行替换。
+
+先选取充分小的有理数 $u>0$，再要求正有理数
+$\Delta$ 充分小，使得
+\begin{equation}\label{eq:remainder-choice}
+ \frac{256\bigl(u^2M_*^2+2\Delta M_r^4\bigr)}{\theta^4}<\frac p4.
+\end{equation}
+由式 \eqref{eq:restricted-fourth} 和 Markov 不等式，
+$r_U\circ\pi_e^*$ 没有任何绝对值至少为 $\theta/4$ 的 Fourier 系数，
+除去一个概率小于 $p/4$ 的事件。
+
+\paragraph{局部列表给出外层游戏的一个策略。}
+由定理~\ref{thm:inner}，存在一个奇频率 $\beta$，使得 $H_V$ 在该频率处的系数的
+绝对值至少为 $\theta$，这一事件的概率至少为 $p$。将这一
+事件与前面两个估计结合，所余事件的概率至少为 $p/2$。
+在此事件上，$H_U\circ\pi_e^*$ 在 $\beta$ 处的系数的绝对值
+大于 $3\theta/4$，因为函数的每个系数都以该函数的 $L^2$
+范数为界。其余项的相应系数的绝对值小于
+$\theta/4$。因此，被删去的部分的拉回有一个非零
+系数，其所在频率为 $\beta$。故至少有一个被删去的频率 $\alpha$
+满足
+\[
+ (\pi_e^*)^*\alpha=\beta.
+\]
+这个结论允许多个频率具有相同的像，因为
+非零的和至少有一个非零加项。由于 $\pi_e^*(1)=1$ 且
+$\beta$ 为奇频率，这样的 $\alpha$ 也为奇频率。
+
+第一名玩家列出 $H_U$ 中系数绝对值至少为
+$u$ 的奇频率，第二名玩家列出 $H_V$ 中系数绝对值至少为
+$\theta$ 的奇频率。这些列表都是各自所掌握信息的函数。由
+引理~\ref{lem:odd-labels}，它们都是标号列表，且在刚才
+所述的事件上，其中包含一对在 $\pi_e$ 下相符的标号。它们的大小分别
+至多为 $M_*^2/u^2$ 和 $M_*^2/\theta^2$。从非空列表中均匀选取，
+若列表为空则选取任意一个固定标号。使用相互独立的私有
+随机性，所得策略的成功概率至少为
+\begin{equation}\label{eq:decoder-success}
+ s_*:=\frac{p/2}{(1+M_*^2/u^2)(1+M_*^2/\theta^2)}>0.
+\end{equation}
+使用这一策略只是为了给出有限游戏的值的界。它所涉及的 Fourier
+计算无须高效，而它所用的独立连续公共
+随机性也不会使游戏的值超过确定性策略能达到的最大
+值。
+
+\paragraph{参数的选取顺序与矛盾。}
+到目前为止，所有量都仅依赖于内层常数和 $J$。
+有效地选取 $t_0$，使得
+引理~\ref{lem:hint-soundness} 中的上界严格小于 $s_*$，这里取固定的 $q$。
+然后选取充分大的 $t\ge t_0$，使得引理~\ref{lem:smoothness} 给出
+所需的 $\Delta$，这里取 $d=q+3$。式 \eqref{eq:decoder-success}
+与带提示游戏的上界矛盾，这就证明了 NO 情形中没有
+代价至多为 $J$ 的证明。
+
+最后选取正有理数 $\zeta$ 使得 $t\zeta\le b_4$，并应用
+定理~\ref{thm:max3lin}。其中 NO 情形的上界始终为 $3/4$，与
+$\zeta$ 无关，所以这最后一步选择不影响重复常数。
+在 YES 情形中，设有一个全局赋值满足至少 $1-\zeta$ 比例的
+方程。给每个 $V$ 赋予该赋值在所有要求的槽位上的值。对于 $U$，若其
+所有方程都得到满足，就赋予这些值，否则就在
+$A_U$ 中任选一个标号。第一名玩家的标号位于规定的仿射字母表中，
+并且两名玩家的标号在 $\pi_e$ 下相符，除去一个概率至多为
+$t\zeta$ 的事件。在这些标号处使用求值证明。由引理~\ref{lem:honest}，
+前三项归一化代价均至多为一，而标号相符时
+第四项比较必然成功，故其归一化代价也至多为
+一。这就证明了 YES 情形的界。
+
+具体而言，选取的顺序为
+\[
+ J\ \longrightarrow\ \text{内层常数}
+ \longrightarrow\ b_4,u,\Delta,s_*
+ \longrightarrow\ t_0\ \longrightarrow\ t\ \longrightarrow\zeta.
+\]
+利用所列的界，通过有理数裕量和整数
+搜索可以满足所有严格不等式。在这些搜索中，$M_*^2=N/\sigma^2$
+为有理数，而可能为无理数的量 $M_r$ 在选取下一参数之前可用
+有理数 $N/\sigma+N/(\sigma^2u)$ 从上方估计，该参数为 $\Delta$。因此，整个构造
+采用的都是与输入长度无关的有效常数。
+\end{proof}

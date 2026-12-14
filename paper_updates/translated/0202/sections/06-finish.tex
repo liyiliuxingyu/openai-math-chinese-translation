@@ -1,0 +1,241 @@
+\section{完成归约}
+\label{sec:finish}
+
+矩阵游戏具有固定的可靠性间隙和任意小的
+完备性误差。现在我们得到
+定理~\ref{thm:ugc} 所要求的形式，即无权简单二分图上的游戏，误差可以
+任意指定。对约束项的权重作舍入并细分
+每个约束项后，仍有固定的间隙。再应用一次与
+字母表无关的重复即可完成证明。
+
+\subsection{去掉权重与重边}
+
+我们对加权置换约束使用如下初等
+构造。在这个中间阶段，约束项可以是
+自环，也可以有多个约束项连接相同的顶点。
+
+\begin{lemma}[舍入与细分]
+\label{lem:unweighted-subdivision}
+设 $H$ 为有限置换约束游戏，其 $h\ge1$ 个约束项的权重为正
+有理数，总和为一。对每个正
+有理数 $\tau$，令 $Q=\lceil h/\tau\rceil$。可以确定性地
+构造一个无权简单二分图上的游戏 $B$，
+它具有 $4Q$ 条边，字母表与原来相同，且满足
+\begin{equation}
+ \left|\val(B)-\left(1-\frac{1-\val(H)}4\right)\right|
+ \le\frac{\tau}{4}.
+ \label{eq:rounded-subdivision-value}
+\end{equation}
+若 $H$ 的约束是有限二元向量空间上的
+平移，则 $B$ 的约束也是如此。对固定的 $\tau$，若 $H$ 以列出
+顶点、约束项、置换表和二进制编码的有理权重的方式给出，
+则该构造所需的时间为其编码长度的多项式量级。
+\end{lemma}
+
+\begin{proof}
+记各约束项的权重为 $w_1,\ldots,w_h$。先取
+$n_e=\lfloor Qw_e\rfloor$，再对
+$Q-\sum_e\lfloor Qw_e\rfloor$ 个小数部分最大的条目分别加一，
+出现相等情形时按固定顺序选取。于是
+\[
+ n_e\ge0,\qquad \sum_e n_e=Q,\qquad
+ |w_e-n_e/Q|\le1/Q.
+\]
+权重之差的和为零。因此，对每个标号赋值，
+它所满足的约束项的总权重改变量至多为
+\[
+ \frac12\sum_{e=1}^h|w_e-n_e/Q|
+ \le\frac{h}{2Q}\le\tau.
+\]
+将每个约束项 $e$ 替换为 $n_e$ 个副本，当 $n_e=0$ 时将其略去。
+所得无权多重图 $H'$ 具有 $Q$ 个约束项，且
+$|\val(H')-\val(H)|\le\tau$。
+
+将每个约束项 $e$（属于 $H'$）定向为从 $u$ 到 $v$，将其
+约束写成 $a_v=\rho_e(a_u)$。用如下路径替换这一项，
+\[
+ u\;--\;p_e\;--\;q_e\;--\;r_e\;--\;v,
+\]
+对\emph{每个约束项}都使用三个新的内部顶点。
+将所有原顶点和所有 $q_e$ 放在左侧，所有
+$p_e,r_e$ 放在右侧。沿从 $u$ 到 $v$ 的方向，在前三条边上放置恒等
+置换，在最后一条边上放置 $\rho_e$。
+将一条边改为从左到右的取向来表示时，必要时对其
+置换取逆。赋予全部 $4Q$ 条边相等的权重。
+
+固定原顶点处的标号。一个得到满足的约束项可以延拓，
+使四条边都得到满足。一个未得到满足的约束项无法延拓成四条都满足的边，
+但沿前三条边传播标号，恰可使其中的
+三条得到满足。由于各条路径的内部互不相交，这些延拓可以
+独立选取。对原顶点的标号取最大值，得到
+精确恒等式
+\begin{equation}
+ \val(B)=1-\frac{1-\val(H')}{4}.
+ \label{eq:bipartization-value}
+\end{equation}
+这就证明了式~\eqref{eq:rounded-subdivision-value}。
+
+一个自环变成一个含有三个互不相同的新顶点的四边形回路。
+平行约束项对应的路径的内部互不相交。因此，每对分属左右两侧的
+顶点之间至多有一条边，故 $B$ 是简单图。一个二元
+平移的逆仍为同一个平移，而恒等映射就是
+按零向量平移，故所断言的约束形式得以保留。
+
+最后，$Q\le h/\tau+1$ 对固定的 $\tau$ 有多项式上界。
+利用整数除法和有理余数的精确比较即可算出
+各个 $n_e$，时间和比特复杂度均为多项式量级。因而列出这 $Q$ 个
+副本和 $3Q$ 个新顶点也只需多项式时间。
+\end{proof}
+
+\subsection{最终归约}
+
+\begin{proof}[定理~\ref{thm:ugc} 的证明]
+固定 $\eps,\delta\in(0,1/2)$。选取正有理数
+$\eps_0\le\eps$ 和 $\delta_0\le\delta$。我们将取
+$\tau\le1/200$ 来应用舍入与细分引理。
+对满足 NO 情形的界的任意矩阵游戏 $H$，
+即 $\val(H)\le99/100$，所得游戏 $B$ 于是满足
+\begin{equation}
+ \val(B)\le1-\frac{1/100-\tau}{4}\le1-\frac1{800}.
+ \label{eq:post-subdivision-gap}
+\end{equation}
+这一间隙与字母表无关。因此可以利用
+与字母表无关的重复，在
+潜在构造固定字母表之前选择重复指数。取整数 $t\ge1$，
+使得
+\begin{equation}
+ \left(1-\frac1{10240000}\right)^t\le\delta_0.
+ \label{eq:final-repetition-gap}
+\end{equation}
+例如，取 $t\ge\lceil10240000\log(1/\delta_0)\rceil$ 就足够了。
+由定理~\ref{thm:repetition}，使用这个指数可以将任意值至多为
+$1-1/800$ 的投影游戏的值降至至多 $\delta_0$。
+
+选取正有理参数
+\begin{equation}
+ p_*\le\frac{\eps_0}{t},\qquad
+ \tau\le\min\left\{\frac1{200},\frac{\eps_0}{t}\right\}.
+ \label{eq:final-errors}
+\end{equation}
+选取潜在秩阈值 $r_*$，取法见引理~\ref{lem:latent}，
+置 $\eta=2^{-r_*}/16$，并选取相应的短码
+参数 $\alpha,r_{\rm s}$，其间使用一个正有理数作为
+$\alpha$ 的下界。再选取充分大的 $\ell$，具体要求见
+式~\eqref{eq:matrix-parameters}，并固定相应的
+潜在数据 $(\mathcal V,K,C,\mu)$ 和一个分解
+$\mathcal V=K\oplus W$，其中 $K=\F_2^\ell$。
+
+一旦固定这些有理数预算，上述各项选取就都可以有效地进行。
+对有理数 $p_*$，引理~\ref{lem:latent} 中关于有效性的断言
+通过一个能够终止的确定性构造提供全部有限潜在数据，包括可计算的有理
+噪声分布。
+定理~\ref{thm:shortcode} 后所述的有效界给出了 $\alpha$ 的有理值选法及
+各维数阈值，其中包括 $m_0(\eta,\ell)$，后者在 $\ell$
+固定之后给出。
+
+接着，选取充分大的完全立方数 $k\ge8$，使之适用于
+命题~\ref{prop:matrix-gap}。
+检验命题证明中用到的各个估计，就能找到这样的完全立方数。
+记 $m=1+2k$ 和 $\beta=k^{-2/3}$。由于 $k$ 是完全立方数，$\beta$ 是
+有理数。要求 $m\ge m_0(\eta,\ell)$ 且
+\[
+ \frac{\alpha^2}{32}\,2^{(\ell-r_{\rm s})(m-r_{\rm s})}
+ >(2r_{\rm s}+1)(\ell+m).
+\]
+后一个条件是一个只涉及有理数的充分条件，可保证
+引理~\ref{lem:good-row-advice} 中的并集界小于一。对于
+引理~\ref{lem:projected-witness} 中的见证转移，要求
+\[
+ \frac14\left[
+ \left(1+\frac{|\mathcal V|-1}{3}\beta^2\right)^k-1\right]
+ <\frac{\gamma_1^2}{(1+\alpha/4)^2},
+\]
+其中 $\gamma_1$ 取自
+式~\eqref{eq:projected-witness-mass}。左端是
+全变差界的平方。为得到最后的矛盾，
+要求
+\[
+ \left(1-\frac{\beta\,2^{-\dim W-r_{\rm s}}}{3600}\right)^k
+ <\gamma,
+\]
+其中 $\gamma$ 取自命题~\ref{prop:matrix-decoding}。所有这些
+条件都只涉及有理数，且对充分大的完全立方数 $k$ 都成立。
+因此，枚举完全立方数直到这些条件均成立即可找到适当的 $k$。
+搜索代价只依赖于两个预先给定的误差，并且
+搜索在使用输入公式之前进行。
+
+最后，在固定 $k$ 之后，选取正有理数
+\begin{equation}
+ \xi<\min\left\{\frac1{100},\frac{\eps_0}{2kt}\right\}.
+ \label{eq:final-parity-error}
+\end{equation}
+每一项选择只依赖于两个预先给定的误差。特别
+地，$r_*$ 先于 $\ell$ 固定，建议维数先于
+$k$ 固定，$k$ 先于奇偶性误差 $\xi$ 固定。
+
+给定一个 3SAT 公式，应用定理~\ref{thm:parity} 和
+引理~\ref{lem:distinct-parity}，并构造矩阵游戏 $H$，
+其定义见第~\ref{sec:game} 节。命题~\ref{prop:matrix-gap} 给出
+\[
+ \begin{array}{ll}
+ \text{YES:}&\val(H)\ge1-d,
+       \quad d=k\xi+p_*/2\le\eps_0/t,\\[2pt]
+ \text{NO:}&\val(H)\le99/100.
+ \end{array}
+\]
+应用引理~\ref{lem:unweighted-subdivision}，取参数 $\tau$，得到
+无权简单二分图上的游戏 $B$。它满足
+\[
+ \begin{array}{ll}
+ \text{YES:}&\val(B)\ge1-(d+\tau)/4,\\[2pt]
+ \text{NO:}&\val(B)\le1-1/800,
+ \end{array}
+\]
+其中 NO 情形的界即式~\eqref{eq:post-subdivision-gap}。
+最终输出为 $G=B^{\otimes t}$。其 NO 情形的值至多为
+$\delta_0\le\delta$，这是由式~\eqref{eq:projection-repetition}
+及式~\eqref{eq:final-repetition-gap} 得到的。对于 YES 输入，逐坐标地使用
+$B$ 的一个标号赋值。由并集界得到
+\[
+ \val(G)\ge1-\frac{t(d+\tau)}4
+ \ge1-\eps_0/2\ge1-\eps.
+\]
+
+输出具有所断言的图及约束形式。其两个顶点集
+分别是 $t$ 重乘积，对应的因子为 $B$ 的两侧顶点集。一对
+乘积顶点在每个坐标上至多确定一条边，
+这是因为 $B$ 为简单图，因此至多确定一条乘积边。独立
+均匀地采样边就得到这些乘积边上的均匀分布。
+$H$ 的约束为 $K$ 上的平移，见
+第~\ref{sec:game} 节。舍入与细分保持这种约束形式。
+偏移量为 $c_1,\ldots,c_t$ 的平移的乘积是
+按 $(c_1,\ldots,c_t)$ 的平移，定义在 $K^t=\F_2^{\ell t}$ 上。这正是
+定理中的字母表 $\F_2^s$，其中 $s=\ell t\ge1$ 由
+预先给定的误差确定。
+
+\paragraph{多项式规模的编码。}
+设预处理后的奇偶性实例有 $N_{\mathcal E}$ 个正权重
+方程项。方程元组共有 $N_{\mathcal E}^k$ 个。
+每个元组对应的表、噪声结果和扰动向量的
+数目在上述参数选定后即固定，所以所列出的矩阵检验约束项的数目 $h$ 为
+某个固定常数乘以
+$N_{\mathcal E}^k$。略去
+概率为零的结果，分开保留重复的约束项。
+每个权重都是 $k$ 个奇偶方程权重、一个固定有理
+噪声概率及若干固定的均匀采样因子的乘积。它的
+二进制长度为多项式量级。
+
+利用固定维数下的线性代数计算精确的表键及折叠后的
+代表元，保留原变量及
+约束项的标识。至多出现 $2h$ 个端点。即使比较每一
+对键以识别相等的顶点，也只需多项式时间。将
+所得的不同顶点依次编号。
+最大余数舍入使用 $Q=\lceil h/\tau\rceil=O(h)$ 个副本，
+细分产生 $3Q$ 个新顶点和 $4Q$ 条边。最终的
+乘积具有 $(4Q)^t$ 条边，顶点数为多项式量级，因为
+$t$ 是固定的。固定字母表
+$\F_2^{\ell t}$ 上的完整置换表具有常数规模，而端点指标具有
+$O(t\log(h+1))$ 个比特。由此可知，整个过程给出了确定性
+多项式时间的显式构造，从而完成了
+证明。
+\end{proof}

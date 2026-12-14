@@ -1,0 +1,767 @@
+\section{矩阵提取与 Fourier 译码}
+\label{sec:matrix}
+
+我们将矩阵检验的高接受概率转化为两个
+策略在稀疏投影问题 $U,O$ 上的一致性。每个策略
+仅使用自己的问题和有界行数的矩阵建议。
+所得的一致概率具有与元组
+长度 $k$ 以及奇偶性实例无关的正下界。表函数仅通过
+其折叠与共享恒等式及接受概率界参与论证，故该证明
+适用于具有这些性质的任何函数族。每种顶点
+标号赋值的还原函数都是这样的例子。下文在
+固定参数并定义建议实验之后，将给出精确假设。
+
+\subsection{短码逆定理}
+
+所需的结构性结果刻画了在均匀秩一扰动下经常保持
+其值不变的函数。这样的函数在固定有界多个行、列的
+线性组合后得到的集合上与一个仿射
+求值映射具有一致性。
+
+记 $\operatorname{Mat}_{\ell,m}=\Hom(\F_2^m,\F_2^\ell)$。
+称由如下方程指定的非空集合为\emph{行列切片}，
+\begin{equation}
+ \mathcal S=
+ \{M:d_i^\top M=s_i^\top\ (1\le i\le n_r),\quad
+          Mq_j=t_j\ (1\le j\le n_c)\},
+ \label{eq:shortcode-slice}
+\end{equation}
+其中 $d_i\in\F_2^\ell$、$s_i\in\F_2^m$、$q_j\in\F_2^m$ 及
+$t_j\in\F_2^\ell$。方程数目 $n_r,n_c$ 不一定是
+各自方程组的秩。
+
+\begin{theorem}[二次短码的相等性检验的可靠性]
+\label{thm:shortcode}
+对每个 $\eta\in(0,1)$，存在 $\alpha\in(0,1]$、整数
+$r_{\rm s}\ge1$ 及整数 $\ell_0$，它们仅依赖于 $\eta$，
+且具有如下性质。对每个 $\ell\ge\ell_0$，存在
+$m_0=m_0(\eta,\ell)$，使得对每个 $m\ge m_0$ 及每个函数
+$f:\operatorname{Mat}_{\ell,m}\to\F_2^\ell$，若
+\begin{equation}
+ \Pr_{M,a,l}\bigl[f(M)=f(M+a l^\top)\bigr]\ge\eta,
+ \label{eq:shortcode-acceptance}
+\end{equation}
+则存在某个切片 $\mathcal S$，形如式~\eqref{eq:shortcode-slice}，
+其中 $n_r,n_c\le r_{\rm s}$，并存在某个 $z\in\F_2^m$ 及 $u\in\F_2^\ell$，
+满足
+\begin{equation}
+ \Pr_{M\mid\mathcal S}[f(M)=Mz+u]\ge\alpha.
+ \label{eq:shortcode-conclusion}
+\end{equation}
+这里 $M$、$a\in\F_2^\ell$ 以及 $l\in\F_2^m$ 相互独立且
+均匀，而 $M\mid\mathcal S$ 在该切片上均匀分布。我们不对
+$f$ 施加折叠条件。
+\end{theorem}
+
+\begin{proof}
+我们由下述 Grassmann 扩张定理推出这个结论，该定理由
+Khot--Minzer--Safra 给出 \cite[定理~1.12，见 2018 年修订版]{KMS23}，
+并用到 Barak--Kothari--Steurer 的矩阵坐标图
+\cite[定义~3.2 和引理~3.3--3.7]{BKS18}。
+
+以二元空间 $E$ 为环境空间的 Grassmann 图，以其
+$\ell$ 维子空间为顶点，两个顶点相邻的条件是
+其交的维数为 $\ell-1$。非空顶点集的\emph{留存率}
+是指在该集合中均匀选取一个顶点后，该顶点的均匀随机
+邻点仍在集合中的概率。上述定理断言，若一个集合
+的留存率至少为某个固定的 $\zeta>0$，则它在如下某个区间中具有正的相对
+密度，
+\[
+ \{L:A_0\subseteq L\subseteq B_0\},
+ \qquad \dim A_0+\operatorname{codim}_E B_0\le r.
+\]
+密度界和 $r$ 仅依赖于 $\zeta$。该定理对
+所有充分大的 $\ell$，以及随后所有充分大的
+$\dim E$ 成立。
+
+相等性检验的接受概率是矩阵更新一步时，各个
+非空纤维 $f^{-1}(y)$ 的留存概率以其
+均匀测度下的质量为权重所得的平均值。因此，某个纤维 $S$ 的留存率至少为 $\eta$。
+两个扰动因子中至少有一个为零的概率为
+\[
+ p_0=2^{-\ell}+2^{-m}-2^{-\ell-m}.
+\]
+选取维数阈值使得 $p_0\le\eta/2$。以
+两个因子都非零为条件，$S$ 的留存率至少为
+$(\eta-p_0)/(1-p_0)\ge\eta/2$。
+
+对每个矩阵，置
+\[
+ L_M=\{(x,M^\top x):x\in\F_2^\ell\}
+ \subseteq E:=\F_2^\ell\oplus\F_2^m.
+\]
+映射 $M\mapsto L_M$ 是到坐标图 $\mathcal C$ 上的双射，该坐标图由
+投影到第一个直和分量的映射可逆的各个子空间组成。由于
+\[
+ \dim(L_M\cap L_N)=\ell-\rank(M-N),
+\]
+坐标图内的相邻关系恰好对应于矩阵之差非零且
+秩为一。坐标图中每个顶点都有
+$(2^\ell-1)(2^m-1)$ 个这样的邻点，而它在整个 Grassmann 图中的度数为
+$(2^\ell-1)(2^{m+1}-2)$。事实上，先在这个顶点中选一个超平面，再在
+对此超平面取商的空间中选取一个一维扩张，排除
+原顶点本身。因此它的邻点恰好有
+一半位于该坐标图中。在 $\F_2$ 上，每个非零
+秩一矩阵都有唯一的分解 $a l^\top$，其中两个因子都
+非零。于是提升后的集合 $\widetilde S=\{L_M:M\in S\}$ 的
+Grassmann 留存率至少为 $\eta/4$。
+
+取 $\zeta=\eta/4$ 应用扩张定理，得到密度
+$\alpha$，对应的区间满足
+$\dim A_0+\operatorname{codim}_E B_0\le r_{\rm s}$。将该区间
+与 $\mathcal C$ 相交只会使
+$\widetilde S$ 的相对密度提高或保持不变，因为 $\widetilde S\subseteq\mathcal C$，且
+交集非空。取一组基 $(d_i,s_i)$，它是 $A_0$ 的基，
+则 $A_0\subseteq L_M$ 这一条件由方程 $d_i^\top M=s_i^\top$ 指定。
+对于 $E$ 上的标准点积，取一组基 $(t_j,q_j)$，它是
+$B_0^\perp$ 的基，则 $L_M\subseteq B_0$ 这一条件由方程
+$Mq_j=t_j$ 指定。这些方程的公共解集就是所需
+形式的一个切片，每类方程至多有 $r_{\rm s}$ 个。在该切片上至少
+$\alpha$ 比例的点处，$f$ 等于用来定义 $S$ 的值。
+令 $z=0$ 并令 $u$ 等于这个值，就证明了所述结论。
+
+常数 $\alpha,r_{\rm s}$ 的选择仅用到 $\eta$。
+由于 $\dim E=\ell+m$，固定 $\ell$ 后，余下的维数
+阈值可并入 $m_0(\eta,\ell)$。这里没有使用任何折叠条件。
+上述纤维论证正是
+\cite[引理~2.3]{BKS18} 中有关相等性的推论，本文引用该文的编号时采用其
+arXiv 第~1 版。
+\end{proof}
+
+定理~\ref{thm:shortcode} 中的常数与维数阈值
+可以有效选取，且 $\alpha$ 在 $\eta$ 为有理数时也可取为有理数。
+这是由如下文献中的定量界
+\cite[定理~2.13 和第~2.4~节]{KMS23} 以及比较估计
+\cite[引理~2.7--2.8]{KMS23} 推出的，定理编号仍取自
+2018 年修订版。
+
+现在固定下文所需的参数。选取 $p_*>0$ 和相应的
+$r_*$，见引理~\ref{lem:latent}。置
+\begin{equation}
+ \eta=2^{-r_*}/16,
+ \qquad
+ 2^{-(\ell-r_{\rm s})}<\alpha/8,
+ \qquad
+ 2^{-\ell}<\eta/4,
+ \label{eq:matrix-parameters}
+\end{equation}
+其中先由定理~\ref{thm:shortcode} 得到 $\alpha,r_{\rm s}$，
+再取 $\ell$ 充分大，使其满足该定理、
+潜在部件引理和所列不等式的要求。取潜在数据
+$(\mathcal V,K,C,\mu)$，它对应于此时的 $\ell$，并固定线性分解
+$\mathcal V=K\oplus W$。这些对象都在 $k$ 增大之前固定。
+特别地，$\ell>r_{\rm s}$。我们将表写成 $P=(M,T)$，其中
+$M:L_U\to K$ 且 $T:L_U\to W$。
+
+\subsection{建议实验与译码结论}
+
+我们先指定两个策略的局部输入，这两个策略的答案一致性
+将与外层游戏的间隙矛盾。这一实验对每个正整数 $k$
+和每个 $0<\beta<1$ 都有定义。令 $\mathcal Q_k$ 由所有方程
+问题 $U\in\mathcal E^k$ 以及所有容许投影问题 $O$ 组成，
+后者通过第~\ref{sec:game} 节的坐标投影从前者得到。
+问题 $U,O$ 及投影
+$\bar\pi:L_U\to L_O$ 服从第~\ref{sec:game} 节中的分布，即各块中独立地
+以概率 $1-\beta$ 保留方程，以概率
+$\beta$ 保留一个均匀选取的变量位置。
+
+\begin{definition}[投影建议实验]
+\label{def:projected-advice}
+采样 $U,O,\pi$，再独立地均匀采样映射
+$A:K\to\F_2^{r_{\rm s}}$ 以及相互独立的均匀映射
+\[
+ T_O:L_O\to W,\qquad M_O:L_O\to K.
+\]
+置 $S_O=AM_O$，向两个证明者发送如下输入，
+\begin{equation}
+ \begin{aligned}
+  &\text{$U$ 证明者}&& (U,A,T_O\bar\pi,S_O\bar\pi),\\
+  &\text{$O$ 证明者}&& (O,A,T_O,S_O).
+ \end{aligned}
+ \label{eq:projected-advice}
+\end{equation}
+映射 $M_O$ 中超出上述建议的信息是隐藏的。每个证明者都返回一个
+实际答案，即其齐次答案空间中首比特为一的
+向量。当他们的答案 $a_U,a_O$ 满足
+$\bar\pi a_U=a_O$ 时，他们就成功。
+\end{definition}
+
+$U$ 消息包含映射
+$(T_U,S_U)=(T_O\bar\pi,S_O\bar\pi)$，它们通过对
+$O$ 上采样得到的映射进行填充而得到。我们将先在另一种分布下找到有用的建议，这种分布
+取不受限制的均匀表 $(M,T)$，它定义在 $U$ 上，并令 $S_U=AM$。稍后
+我们在对投影选择取平均后，比较填充后的完整表 $(M_O\bar\pi,T_O\bar\pi)$ 和这个
+不受限制的表。通过这一
+比较，就能将提取论证与实验联系起来。
+
+\begin{proposition}[矩阵译码]
+\label{prop:matrix-decoding}
+按前文指定的顺序选取潜在参数与短码参数，见
+式~\eqref{eq:matrix-parameters}，即先固定 $\mathcal V=K\oplus W$，
+再选取 $k$。存在常数 $\gamma>0$ 和整数 $k_0\ge8$，仅依赖于
+这些固定参数，具有如下性质。
+
+对每个完全立方数 $k\ge k_0$ 及每个奇偶性实例，假设函数
+\[
+ F_Q:\Hom(L_Q,\mathcal V)\longrightarrow K
+\]
+已对每个 $Q\in\mathcal Q_k$ 给定。假设折叠恒等式对每个这样的
+$Q$、每个 $P\in\Hom(L_Q,\mathcal V)$ 以及每个 $c\in K$ 成立，并假设
+共享恒等式对每个容许投影 $\bar\pi:L_U\to L_O$ 和每个
+$P'\in\Hom(L_O,\mathcal V)$ 成立，即
+\begin{equation}
+ \begin{aligned}
+ F_Q(P+c e_0^\top)&=F_Q(P)+c,\\
+ F_U(P'\bar\pi)&=F_O(P').
+ \end{aligned}
+ \label{eq:matrix-family-identities}
+\end{equation}
+若该函数族通过式~\eqref{eq:matrix-test} 的表检验的
+概率至少为 $0.99$，则在投影建议实验中，
+当 $\beta=k^{-2/3}$ 时，存在局部策略，使完整
+答案一致的概率至少为 $\gamma$。
+\end{proposition}
+
+$\mathcal G$ 的每个顶点标号赋值都给出这样一个函数族，
+其还原函数满足式~\eqref{eq:matrix-family-identities}，
+这是由式~\eqref{eq:table-folding} 和式~\eqref{eq:key-sharing} 推出的。这一
+抽象表述表明，顶点构造的其他性质均未
+用在译码论证中。该函数族在
+定义两条应答规则时已固定，因而可以内置于这些规则中。
+
+接下来两个小节适用于任意正整数 $k$，并固定一个
+满足式~\eqref{eq:matrix-family-identities} 的函数族。其中使用
+$U$ 上不受限制的均匀表，暂不限制 $\beta$。
+我们将在比较该分布与投影实验时再具体选取 $k$ 和 $\beta$ 的
+值。
+
+\subsection{两种矩阵扰动的比较}
+
+均匀矩阵扰动具有按秩索引的 Fourier 谱，该谱已在
+\cite[引理~2.10，见 2018 年修订版]{KMS23} 中算出。我们将
+这一谱与潜在部件提供的噪声作比较。
+
+\begin{lemma}[谱比较]
+\label{lem:matrix-spectral}
+若表族通过式~\eqref{eq:matrix-test} 的概率
+至少为 $0.99$，则
+\begin{equation}
+ \E_{U,T}\Pr_{M,a,l}
+   [F_U(M,T)=F_U(M+a l^\top,T)]
+ \ge 0.9\,2^{-r_*},
+ \label{eq:surrogate-acceptance}
+\end{equation}
+其中 $a$ 均匀分布在 $K$ 中，其他矩阵和向量样本也都
+均匀分布在各自的空间中。因此，至少有 $10\eta$ 比例的
+二元组 $(U,T)$ 使得内层概率至少为 $4\eta$。
+\end{lemma}
+
+\begin{proof}
+对 $\sigma\in K^*$ 定义符号函数
+$f_{U,\sigma}(P)=(-1)^{\sigma(F_U(P))}$。矩阵
+定义域上的频率是一个元组 $g=(g_i)_{i=0}^{m-1}$，其中各项均是 $\mathcal V^*$ 中的泛函。
+其特征标在 $P$ 处为 $(-1)^{\sum_i g_i(Pe_i)}$。所有 Fourier
+系数都采用均匀概率测度。平移 $a l^\top$
+使这一特征标乘以 $(-1)^{\sum_i l_i g_i(a)}$。因此对
+均匀的 $l$ 取平均得到特征值
+\[
+ \Lambda_g=\Pr_{a\sim\mu}[g_i(a)=0\text{ 对每个 }i\text{ 成立}].
+\]
+它在 $[0,1]$ 内。由引理~\ref{lem:latent}，它至多为 $7/8$，
+只要
+\[
+ \dim\Span\{g_i|_K:0\le i<m\}\ge r_*.
+\]
+事实上，$g_i$ 张成的空间是 $\mathcal V^*$ 的一个子空间，
+可对其应用该引理。
+
+利用均匀的输出特征标展开相等性，再利用 Fourier
+正交性，可将检验的接受概率写成
+\[
+ \E_{U,\sigma}\sum_g
+      \abs{\widehat f_{U,\sigma}(g)}^2\Lambda_g.
+\]
+由 Parseval 恒等式，每个符号函数的平方质量之和为一。若 $B$ 是
+限制秩至少为 $r_*$ 的部分上的平均平方质量，则
+$0.99\le1-B/8$，故 $B\le0.08$。特别地，至少有 $0.9$ 比例的
+平均质量位于小于 $r_*$ 的秩上。
+
+当 $a$ 改为均匀分布在 $K$ 上时，$g$ 处的特征值为
+$2^{-\dim\Span\{g_i|_K\}}$。于是利用上面得到的质量就可得出
+式~\eqref{eq:surrogate-acceptance} 中的下界。此扰动
+保持 $T$ 不变，故其中的表达式恰好是
+固定 $(U,T)$ 时的普通短码相等性检验的接受概率的平均值。这个平均值的下界为
+$14.4\eta$。若 $q$ 是内层接受概率
+至少为 $4\eta$ 的概率，则平均值至多为 $4\eta+q$。因此
+$q\ge10.4\eta\ge10\eta$。
+\end{proof}
+
+\subsection{得到大量有用的行纤维}
+
+逆定理在每个合格的
+$(U,T)$ 纤维上给出一个结构化切片。$U$ 证明者关于取值于 $K$ 的矩阵
+所具有的信息是二元组 $(A,AM)$。我们需要以正的概率使这些观测到的行确定
+一个有用的切片。我们还将找出
+该切片给出的一个大小受限的有效答案集。下面的擦除论证会证明概率
+界，而折叠随后将保证答案集非空。
+
+在这一步提取中，如前采样 $U$，并取相互独立的均匀
+映射 $T:L_U\to W$、$A:K\to\F_2^{r_{\rm s}}$ 和 $M:L_U\to K$。
+对于固定的 $U,T,A$ 和一个映射
+$S_0:L_U\to\F_2^{r_{\rm s}}$，集合 $\{M:AM=S_0\}$ 是其
+\emph{行纤维}。称行建议 $(U,T,A,S_0)$ 为\emph{良好的}，如果存在
+至多 $r_{\rm s}$ 个列方程和一个目标 $Mz+u$，使得
+这些列方程与 $AM=S_0$ 的公共解集
+非空，且 $F_U(M,T)=Mz+u$ 成立的概率至少为 $\alpha/2$，
+这里采用该集合上的均匀测度。
+
+这是关于行纤维的一个分析条件。目标向量 $z$
+起初未必是实际答案。固定列值使得
+$z$ 可以相差由相应列方向张成的空间中的元素，只须对
+$u$ 作相应改变。因此切片自然给出了一个可能的
+目标向量的陪集。其中的有效部分将是用于采样的答案集，
+采样者为 $U$ 证明者。
+
+\begin{lemma}[良好行建议及其大小受限的答案集]
+\label{lem:good-row-advice}
+对所有充分大的 $k$，矩阵检验接受概率
+至少为 $0.99$ 的表族满足
+\begin{equation}
+ \Pr_{U,T,A,M}[(U,T,A,AM)\text{ 良好}]
+ \ge g_0,
+ \qquad
+ g_0=10\eta^2\,2^{-\ell r_{\rm s}}>0.
+ \label{eq:good-advice-mass}
+\end{equation}
+这个下界和对 $k$ 充分大的要求均不依赖于
+奇偶性实例和函数族。
+
+对每个正整数 $k$ 以及每个满足
+式~\eqref{eq:matrix-family-identities} 的函数族，可以确定性地
+为每个良好行建议选出至多 $r_{\rm s}$ 个列方程
+$Mq_j=t_j$，其中 $q_j\in L_U$、$t_j\in K$，并选出一个目标 $Mz+u$，
+其中 $z\in L_U$、$u\in K$ 且 $e_0^\top z=1$，使之满足
+良好性的定义。
+记 $Z=\Span\{q_j\}$，所选的见证确定答案集
+\begin{equation}
+ \mathcal A=(z+Z)\cap\{v\in L_U:e_0^\top v=1\},
+ \qquad 1\le |\mathcal A|\le 2^{r_{\rm s}}.
+ \label{eq:row-answer-set}
+\end{equation}
+见证及 $\mathcal A$ 仅依赖于 $(U,T,A,S_0)$ 和固定的
+表族。切片及其目标仍然满足
+良好性定义中的一致率保证。
+\end{lemma}
+
+\begin{proof}
+固定 $(U,T)$，使替代检验的接受概率至少为 $4\eta$，并
+记 $f(M)=F_U(M,T)$。令 $B$ 为矩阵定义域中所有
+良好行纤维的并集，其中遍历一切可能的 $A,S_0$。假设其均匀
+测度小于 $\eta$。修改 $f$ 在 $B$ 各点处的值，将
+每一个值替换为 $K$ 中独立选取的均匀随机元。对每个矩阵只作
+一次替换，即使有多个良好行纤维在该处重叠也是如此。
+短码更新一步的两个端点都是均匀矩阵。因此每种这样的修改
+使接受概率至多改变 $2\Pr[B]$，修改后函数的
+接受概率至少为 $2\eta$。
+
+我们将证明，可以选取随机替换，使得对每个行列联立切片，
+这些替换所贡献的匹配数小于该切片大小的 $\alpha/4$，
+对每个目标 $Mz+u$ 都是如此。置 $r=r_{\rm s}$。由
+至多 $r$ 个行方程与 $r$ 个列方程指定的非空切片具有如下齐次
+空间，
+\[
+ \Hom\bigl(\F_2^m/\Span\{q_j\},\ \bigcap_i\ker d_i^\top\bigr).
+\]
+因此其大小 $n_{\mathcal S}$ 至少为
+$2^{(\ell-r)(m-r)}$。用零方程补齐各个方程
+列表，则切片与目标的描述数至多为
+$2^{(2r+1)(\ell+m)}$。
+
+对固定的描述，只计随机化位置处的匹配，
+并规定其他位置的贡献恒为零。这些是
+取值于 $[0,1]$ 的独立变量，其均值之和至多为
+$2^{-\ell}n_{\mathcal S}<\alpha n_{\mathcal S}/8$。由 Hoeffding
+不等式 \cite[定理~2，式~(2.6)]{Hoeffding1963} 可知，
+这类匹配的数目至少为
+$\alpha n_{\mathcal S}/4$ 的概率至多为
+$\exp(-\alpha^2 n_{\mathcal S}/32)$。因此对所有
+描述应用并集界，所得上界至多为
+\[
+ \exp\left((2r+1)(\ell+m)\log2
+       -\frac{\alpha^2}{32}2^{(\ell-r)(m-r)}\right),
+\]
+当 $m=1+2k$ 增大时，这一上界趋于零。固定满足所述性质的
+替换。
+
+考虑任一容许类型的切片。若其行纤维是良好的，则该
+纤维的每个元素都属于 $B$，且修改后的一致率小于
+$\alpha/4$。若该行纤维并非良好的，则在该切片上原来
+与各个目标的一致率都小于 $\alpha/2$。未作修改的
+匹配构成原有匹配的一个子集，而随机化后的
+匹配所增添的比例小于 $\alpha/4$。因此，修改后的一致率小于
+$3\alpha/4$。将较短的行方程组用零补齐可知，这
+两种情形涵盖了定理~\ref{thm:shortcode} 中的每一个切片。这就使该定理
+与修改后函数的接受概率至少为 $2\eta$ 相矛盾。
+应用该定理无须修改保持折叠性。
+
+由此可知 $\Pr[B]\ge\eta$。对每个 $M\in B$，至少有一个
+矩阵 $A$ 具有包含 $M$ 的良好行纤维。均匀选取 $A$ 时，
+选中该特定矩阵的概率为 $2^{-\ell r_{\rm s}}$。
+故对这个固定的 $(U,T)$，数据良好的概率至少为
+$\eta2^{-\ell r_{\rm s}}$。引理~\ref{lem:matrix-spectral} 给出了
+至少 $10\eta$ 比例的这样的二元组 $(U,T)$，从而证明了
+式~\eqref{eq:good-advice-mass}。所有计数和集中性
+估计仅依赖于固定参数和 $m$，符合要求。
+
+余下的断言既不要求检验的接受概率高，也不要求
+$k$ 充分大。固定任意正整数 $k$、一个满足
+式~\eqref{eq:matrix-family-identities} 的函数族以及任意良好行建议。
+固定一个见证，将其列方程记为 $Mq_j=t_j$，并置
+$Z=\Span\{q_j\}$。切片非空意味着指定的值
+相容，即它们确定一个线性映射 $t:Z\to K$，满足 $t(w)=Mw$，
+对整个切片都是如此。因此，将 $z$ 替换为 $z+w$ 并将 $u$ 替换为 $u+t(w)$（其中
+$w\in Z$），就能保持目标不变。只需证明
+陪集 $z+Z$ 含有一个首比特为一的向量。
+
+否则，$z$ 及 $Z$ 中的每个向量的首比特均为零。置 $H=\ker A$。
+对每个 $h\in H$，平移 $M\mapsto M+h e_0^\top$ 保持
+行纤维、列方程和目标不变。由折叠性，这一平移使
+$F_U(M,T)$ 平移 $h$。这个作用是自由的，且在它的每条
+$H$ 轨道中至多有一个矩阵满足目标等式。因此
+一致率至多为
+\[
+ |H|^{-1}=2^{-\ell+\rank A}
+ \le2^{-(\ell-r_{\rm s})}<\alpha/8,
+\]
+这与良好性矛盾。选取 $w\in Z$ 使 $z+w$ 首比特为一，
+并相应地改变 $z$ 和 $u$。这些改变保持
+原有的一致比例。对有限多个可能的选择规定固定的次序，
+按此次序选取一个见证和一个这样的代表元。这一选择仅用到
+行建议和固定的表族。所得向量 $z$ 属于
+$\mathcal A$，故该集合非空。由于 $\dim Z\le r_{\rm s}$，
+其大小至多为 $2^{r_{\rm s}}$。
+\end{proof}
+
+\subsection{转移所选切片}
+
+与稀疏投影问题作比较时，我们遵循
+Khot--Safra~\cite[第~3~节和引理~3.1]{KS13} 的光滑外层游戏方法，
+并按 Khot--Minzer--Safra~\cite[第~3.3--3.4~节]{KMS17} 的做法使用共享的线性建议。
+引理~\ref{lem:good-row-advice} 表明，有正的概率得到这样的行建议，
+它在不受限制的采样下确定一个切片和一个大小受限的有效答案集，
+这里的采样在 $U$ 上进行。在实际实验中，映射在 $O$ 上采样
+并填充到 $U$ 上。我们将填充后的完整表与
+不受限制的表作比较，其中包括仿射截距，并对投影选择
+取平均，然后将所选切片转移到 $O$。
+
+从现在起令 $k$ 取大于一的完全立方数，并在
+定义~\ref{def:projected-advice} 中置 $\beta=k^{-2/3}$。
+
+取 $\beta=k^{-2/3}$ 有两个目的。其一，$k\beta^2\to0$ 使得
+填充后的表的分布趋近于不受限制的分布，见
+引理~\ref{lem:projected-tv}。其二，$k\beta\to\infty$ 使得单变量
+坐标数目的期望发散。一旦建议空间
+固定，对每个单变量坐标，都有一致的正概率使得
+所有可见建议行在其变量比特上的系数为零。
+引理~\ref{lem:clean} 利用这些坐标估计一致率。
+
+\begin{lemma}[填充后的矩阵渐近均匀]
+\label{lem:projected-tv}
+以任意给定的 $U$ 为条件，下述二元组的分布
+\[
+ (M,T)=(M_O\bar\pi,T_O\bar\pi)
+\]
+与不受限制的均匀分布之间的全变差距离为 $o(1)$，
+这里的分布定义在 $\Hom(L_U,K)\times\Hom(L_U,W)$ 上，且 $k$ 沿
+立方数趋于无穷。此界关于 $U$ 以及奇偶性实例一致。
+这项比较中对投影选择取了平均。
+\end{lemma}
+
+\begin{proof}
+将两个分量合并成取值于 $\mathcal V$ 的表，并置
+$n=|\mathcal V|$。在未作投影的方程块上，两个斜率是
+$\mathcal V$ 中相互独立的均匀随机元。在单变量块上，
+填充后的斜率对服从下述三种分布的等权混合，
+\[
+ (a,0),\qquad (0,a),\qquad (a,a),
+ \qquad a\text{ 均匀取自 }\mathcal V.
+\]
+将这两种斜率对的分布分别称为 $P_0$ 和 $Q_0$。似然比
+$dQ_0/dP_0$ 在原点处为 $n$，即在 $(0,0)$ 处取此值，在三条所示直线的其余点处为 $n/3$，这样的点有 $3(n-1)$ 个，
+在其他地方则为零。因此
+\[
+ \chi^2(Q_0\Vert P_0)
+ :=\E_{P_0}\left[\left(\frac{dQ_0}{dP_0}-1\right)^2\right]
+ =\frac{n-1}{3}.
+\]
+于是，单个块上的混合分布 $(1-\beta)P_0+\beta Q_0$ 的
+卡方散度为 $\beta^2(n-1)/3$，这里参照分布为 $P_0$。各块独立
+采样，即便其问题标识相同也是如此。将
+它们的似然比相乘得到散度
+\begin{equation}
+ \left(1+\frac{n-1}{3}\beta^2\right)^k-1=o(1),
+ \label{eq:projected-chi-square}
+\end{equation}
+这是因为 $n$ 固定且 $k\beta^2=k^{-1/3}$ 趋于零。全
+变差至多为该表达式平方根的一半。
+
+对于投影到方程 $e$ 的第三个比特的情形，填充后的截距
+增加一项 $b_e a$，其中 $a$ 是该单变量块的斜率。
+原截距独立且均匀分布在 $\mathcal V$ 中。即使给定所有
+投影选择及斜率，加上这些项的和后，它依然均匀
+且独立。所以上述斜率估计
+证明了对于整个表的断言。无论斜率的
+分布还是式~\eqref{eq:projected-chi-square} 中的界都不依赖于
+方程的标识或方程的右端。
+\end{proof}
+
+暂时固定一个良好的 $U$ 建议，连同选定的见证和答案集
+$\mathcal A$，见引理~\ref{lem:good-row-advice}。对一个容许
+投影置 $z'=\bar\pi z$ 及 $Z'=\bar\pi Z$。由于 $\bar\pi$
+保持首坐标，
+\begin{equation}
+ \bar\pi\mathcal A
+ =(z'+Z')\cap\{v\in L_O:e_0^\top v=1\}.
+ \label{eq:projected-answer-set}
+\end{equation}
+事实上，右侧陪集中的每个向量都在 $z+Z$ 中有原像，
+而原像具有相同的首坐标。我们将证明，
+$O$ 证明者的私有 Fourier 采样能够命中这个投影后的答案集。
+
+提供凭证的切片在投影后不一定保留下来。例如，
+一个列条件 $Mq=t$ 变为 $M_O\bar\pi q=t$。若
+$\bar\pi q=0$ 而 $t\ne0$，它便不相容。更一般地，投影后的
+列方向之间可能出现新的相关关系。下面的论证将利用对
+完整的表的分布所作的比较，找出一个概率为正的样本集合，
+在其上所选切片仍非空且保有足够高的一致率。
+
+为此分析，记
+$D=(U,O,\pi,A,T_O,S_O)$ 为决定两位证明者的
+消息及投影的联合数据。这些数据对 $M_O$ 的限定只在于
+约束 $AM_O=S_O$。
+
+\begin{lemma}[转移所选见证]
+\label{lem:projected-witness}
+假设矩阵检验的接受概率至少为 $0.99$。对每个充分
+大的立方数 $k$，存在一个集合，其概率至少为
+\begin{equation}
+ \gamma_1=\frac{\alpha g_0}{8}\,2^{-\ell r_{\rm s}}>0
+ \label{eq:projected-witness-mass}
+\end{equation}
+它由联合数据 $D$ 构成，这里的联合数据见
+定义~\ref{def:projected-advice}，并具有如下性质。
+填充后的 $U$ 建议是良好的，带有选定的答案集 $\mathcal A$ 以及相应的
+见证。记 $z'=\bar\pi z$，则该见证转移到如下
+非空切片，
+\[
+ AM_O=S_O,\qquad M_O\bar\pi q_j=t_j,
+\]
+且在此切片上有
+\begin{equation}
+ \Pr\bigl[F_O(M_O,T_O)=M_Oz'+u\mid
+           AM_O=S_O,\ M_O\bar\pi q_j=t_j\text{ 对所有 }j\text{ 成立}\bigr]
+ \ge\alpha/4.
+ \label{eq:transferred-witness}
+\end{equation}
+式中的概率是关于指定切片中均匀选取的一个矩阵
+计算的。
+\end{lemma}
+
+\begin{proof}
+首先不加限制地采样 $U,A,M,T$，置 $S_0=AM$。令
+$\mathcal J$ 为如下事件，即 $(U,T,A,S_0)$ 良好且 $M$ 满足
+为该建议选定的列方程。令 $\mathcal M$ 表示与选定目标
+相等这一事件，并规定数据不良好时该事件不发生。在
+良好行纤维内，非空列切片
+至多增添 $\ell r_{\rm s}$ 个标量线性方程。
+因此引理~\ref{lem:good-row-advice} 给出
+\[
+ \Pr[\mathcal J]\ge g_0\,2^{-\ell r_{\rm s}},
+ \qquad
+ \Pr[\mathcal J\cap\mathcal M]\ge(\alpha/2)\Pr[\mathcal J].
+\]
+由此可得
+\begin{equation}
+ \Pr[\mathcal J\cap\mathcal M]
+       -(\alpha/4)\Pr[\mathcal J]
+ \ge\frac{\alpha g_0}{4}\,2^{-\ell r_{\rm s}}.
+ \label{eq:witness-positive-difference}
+\end{equation}
+
+这个表达式中的两个事件都仅依赖于 $(U,A,M,T)$。将独立的
+$A$ 加入引理~\ref{lem:projected-tv}，其变差界
+保持不变。因此可以比较这两个事件的概率与它们
+在填充实验中的相应值。若全变差距离为
+$v_k=o(1)$，则式~\eqref{eq:witness-positive-difference} 中的差
+至多改变 $(1+\alpha/4)v_k$。对所有充分大的 $k$，
+填充后的差至少为 $\gamma_1$。
+
+现在以 $D$ 为条件。剩下的 $M_O$ 均匀分布在行纤维
+$AM_O=S_O$ 上。填充后的
+$U$ 建议以及相应选出的见证和答案集都已经固定。
+对于良好数据，令 $p_D$ 为投影后的
+列切片的条件概率，并在 $p_D>0$ 时令 $q_D$ 为该切片上的条件相等
+比例。对于不良好的数据，置 $p_D=0$，并置 $q_D=0$，只要
+$p_D=0$。共享恒等式给出
+$F_U(M_O\bar\pi,T_O\bar\pi)=F_O(M_O,T_O)$，故填充后的差
+恰为
+\[
+ \E_D\bigl[p_D(q_D-\alpha/4)\bigr]\ge\gamma_1.
+\]
+在由数据良好、
+$p_D>0$ 和 $q_D\ge\alpha/4$ 构成的事件之外，被积函数非正，且它处处至多为一。
+因此，该事件的概率至少为 $\gamma_1$，并恰好具有
+所断言的性质。分布比较所应用的事件仅依赖于
+$(U,A,M,T)$。这里以 $D$ 为条件只是为了确定
+在投影实验中的哪些情形下得到它们的正差值。
+\end{proof}
+
+\subsection{行建议的译码}
+
+从 Fourier 质量提取外层策略的做法沿用了
+H\aa stad~\cite[第~1.1~节]{Hastad01} 的思路和
+Khot--Safra~\cite[第~1.1~节]{KS13} 的 Fourier 列表方法。这里，投影问题一侧的证明者在
+自己的行纤维上按 Fourier 系数的平方质量采样。利用转移后的切片可
+说明这一私有采样能命中投影后的答案集
+$\bar\pi\mathcal A$，且命中概率为正。
+
+现在用各自的消息定义两种策略。联合
+数据与转移后的见证仅用于分析二者的
+一致性，$O$ 证明者不使用 $U$ 证明者的见证或答案集。
+
+$U$ 证明者利用自己可见的行建议作出确定性选择，
+见引理~\ref{lem:good-row-advice}。若建议是良好的，就
+采样 $a_U$，均匀取自 $\mathcal A$。
+这是一个非空集合，含有至多 $2^{r_{\rm s}}$ 个实际答案。对
+其他输入，证明者返回任一实际答案。
+
+$O$ 证明者从自己的行纤维出发。给定 $(O,A,T_O,S_O)$，置
+$H=\ker A$，按一个固定规则选取代表元 $M_0$，使其满足
+$AM_0=S_O$。对于实验中的
+每个输入，这样的代表元都存在。将行纤维写成 $M_0+X$，其中
+$X=\Hom(L_O,H)$。均匀采样 $\sigma\in K^*$，构造符号
+函数
+\[
+ f_\sigma(N)=(-1)^{\sigma(F_O(M_0+N,T_O))},\qquad N\in X.
+\]
+采样 Fourier 频率 $\Phi\in X^*$，所用概率为
+$|\widehat f_\sigma(\Phi)|^2$。作如下等同，
+$X^*=H^*\otimes L_O$，其中配对在纯张量上定义为
+\[
+ \langle\varphi\otimes v,N\rangle=\varphi(Nv).
+\]
+对于 $h\in H$，缩并将 $\Phi$ 映为向量 $\Phi(h)\in L_O$。
+若 $\sigma|_H\ne0$，则按一个固定规则选择 $h\in H$，使 $\sigma(h)=1$ 成立，并
+返回 $\Phi(h)$。若该限制平凡，则返回任一实际
+答案。
+
+对于质量为正的频率，该规则总能返回一个实际
+答案。事实上，由前面给出的折叠恒等式，
+见式~\eqref{eq:matrix-family-identities}，得到
+\[
+ f_\sigma(N+h e_0^\top)=-f_\sigma(N)
+ \qquad\text{当 }\sigma(h)=1\text{ 时}.
+\]
+在一个 Fourier 系数中作变量代换可知，该系数非零
+要求
+$(-1)^{\langle\Phi,h e_0^\top\rangle}=-1$，等价地，
+$e_0^\top\Phi(h)=1$。
+
+图~\ref{fig:advice} 汇总了两个译码器掌握的信息及各自的私有
+选择。转移后的切片将只用于分析
+二者的一致概率。
+\input{figures/advice}
+\FloatBarrier
+
+\begin{lemma}[转移后的切片给出一致性]
+\label{lem:fourier-coset-decoding}
+固定满足引理~\ref{lem:projected-witness} 的联合数据。以
+这些数据为条件，刚才定义的两条规则使用独立的随机性，
+其结果在 $\bar\pi$ 下的一致概率至少为
+\begin{equation}
+ 2^{-\ell r_{\rm s}}(\alpha/8)^2\,2^{-r_{\rm s}}.
+ \label{eq:conditional-decoding}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+置 $Z'=\bar\pi Z$，则 $\dim Z'\le r_{\rm s}$。行纤维内
+投影后的列方程将限制 $N|_{Z'}$ 固定为一个线性
+映射 $b:Z'\to H$。所得仿射切片非空，从中选取一个
+$N_*$。对每个 $\sigma\in K^*$ 定义
+\[
+ C_\sigma=\E\bigl[f_\sigma(N)(-1)^{\sigma(Nz')}
+                       \mid N|_{Z'}=b\bigr].
+\]
+将式~\eqref{eq:transferred-witness} 作特征标展开，得到
+\[
+ \E_\sigma\bigl[(-1)^{\sigma(M_0z'+u)}C_\sigma\bigr]
+ \ge\alpha/4,
+ \qquad\text{故}\qquad
+ \E_\sigma|C_\sigma|\ge\alpha/4.
+\]
+恰好有 $2^{-\dim H}$ 比例的特征标在
+$H$ 上的限制平凡。由于 $\dim H\ge\ell-r_{\rm s}$ 且
+$|C_\sigma|\le1$，由式~\eqref{eq:matrix-parameters} 推出
+\begin{equation}
+ \E_\sigma\bigl[\mathbf 1_{\{\sigma|_H\ne0\}}|C_\sigma|\bigr]
+ \ge\alpha/8.
+ \label{eq:nontrivial-correlation}
+\end{equation}
+
+在 $X^*$ 中，所有在 $Z'$ 上为零的矩阵组成的空间的零化子为 $H^*\otimes Z'$。
+对 $\theta_\sigma=(\sigma|_H)\otimes z'$，在仿射切片上作 Fourier 展开
+即得
+\[
+ C_\sigma
+ =\sum_{\Phi\in\theta_\sigma+H^*\otimes Z'}
+       \widehat f_\sigma(\Phi)
+       (-1)^{\langle\Phi+\theta_\sigma,N_*\rangle}.
+\]
+这个和有 $2^{\dim H\dim Z'}\le2^{\ell r_{\rm s}}$ 项。
+先对每个和，再对关于 $\sigma$ 的平均值使用 Cauchy--Schwarz 不等式，
+由式~\eqref{eq:nontrivial-correlation} 可知
+\begin{align*}
+ &\E_\sigma\left[
+   \mathbf 1_{\{\sigma|_H\ne0\}}
+   \sum_{\Phi\in\theta_\sigma+H^*\otimes Z'}
+             |\widehat f_\sigma(\Phi)|^2\right]\\
+ &\hspace{15mm}\ge
+ 2^{-\ell r_{\rm s}}
+ \E_\sigma\bigl[\mathbf 1_{\{\sigma|_H\ne0\}}C_\sigma^2\bigr]
+ \ge 2^{-\ell r_{\rm s}}(\alpha/8)^2.
+\end{align*}
+这就是 $O$ 译码器采样得到一个
+非平凡限制以及所示陪集中的一个频率的概率下界。
+
+每个这样的频率均具有如下形式，
+$\Phi=(\sigma|_H)\otimes z'+\Psi$，其中 $\Psi\in H^*\otimes Z'$。
+对于译码器选取的 $h$，它满足
+\[
+ \Phi(h)=z'+\Psi(h)\in z'+Z'.
+\]
+如前所证，质量为正的频率给出的首比特为一。
+因此，由式~\eqref{eq:projected-answer-set} 可知，所返回的
+向量属于 $\bar\pi\mathcal A$。独立地，$U$ 译码器
+从 $\mathcal A$ 中均匀采样，选中一个原像的概率
+至少为 $1/|\mathcal A|\ge2^{-r_{\rm s}}$。将这些界相乘便证明了
+式~\eqref{eq:conditional-decoding}。
+\end{proof}
+
+\begin{proof}[命题~\ref{prop:matrix-decoding} 的证明]
+使用上面的两个译码器。引理~\ref{lem:projected-witness} 给出了
+一个概率至少为 $\gamma_1$ 的联合数据集合，而
+引理~\ref{lem:fourier-coset-decoding} 给出了在该集合上所述的条件
+一致概率界。因此可以取
+\[
+ \gamma=\gamma_1\,2^{-\ell r_{\rm s}}(\alpha/8)^2\,2^{-r_{\rm s}}>0.
+\]
+对 $k$ 充分大的要求仅来自
+定理~\ref{thm:shortcode}、
+引理~\ref{lem:good-row-advice} 中的集中性估计以及
+引理~\ref{lem:projected-tv} 中的全变差估计。它们关于奇偶性实例
+和表族是一致的。见证选择和 Fourier 采样无须高效，
+因为它们在可靠性论证中用来定义一个有限游戏中的策略。
+最后，对证明者各自独立的随机带取平均，还可以得到
+一致概率至少同样高的确定性策略。
+\end{proof}

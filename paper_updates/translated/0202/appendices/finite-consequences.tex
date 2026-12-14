@@ -1,0 +1,988 @@
+\section{各项推论的有限表述}
+\label{app:finite-consequences}
+
+第~\ref{sec:consequences}~节中的一些归约使用二分图上的
+唯一游戏实例，其中一个几乎满足全部约束的标号赋值满足
+大多数左顶点所关联的所有约束。我们先得到具有这种
+性质的简单图，且其共同的左顶点度具有预先指定的
+下界。然后，利用这个图给出
+排序推论的有限有理数表述。局部排序构造沿用
+Guruswami、H\aa stad、Manokaran、Raghavendra 和
+Charikar~\cite{GuruswamiEtAl2011OrderingCSP} 的方法，并使用
+下面引用的低影响度结果。复合构造明确给出了图、
+邻点的独立选取方式及如何转化为互异
+变量上的约束。
+
+\subsection{唯一游戏的简单左强形式}
+
+将二分图游戏的约束从左侧向
+右侧定向。若某标号赋值满足一个左顶点所关联的
+每条边，就称它\emph{强满足}该左顶点。
+
+\begin{lemma}[简单左强游戏]\label{lem:simple-strong-left}
+固定 \(0<\zeta,\nu<1\) 和整数 \(d,H\ge1\)。存在整数
+\(h,R\ge1\)，满足 \(h\ge H\) 和 \(d\mid h\)，并且存在从
+\(\mathrm{3SAT}\) 到非空的显式
+无权简单二分图唯一游戏实例的确定性多项式时间归约，
+所得实例 \(\Phi_\varphi=(A,B,E)\) 的字母表为 \([R]\)，具有以下性质。
+每个左顶点的度为 \(h\)。若 \(\varphi\) 可满足，则存在一个
+标号赋值，能强满足至少 \(1-\zeta\) 比例的左顶点（取自 \(A\)）。
+若 \(\varphi\) 不可满足，则 \(\val(\Phi_\varphi)<\nu\)。
+顶点度 \(h\) 和
+定理~\ref{thm:ugc} 中所用的两个误差可以由 \(\zeta,\nu,d,H\) 选定，此时该定理尚
+未给出字母表 \(R\)。
+\end{lemma}
+
+\begin{proof}
+我们对 Khot 和 Regev 的归一化及序列构造
+\cite[引理~3.3、3.4 和~3.6]{KhotRegev2008} 略作调整。下面使用的
+右顶点的额外副本确保最终得到简单图。
+
+选取 \(h\)，使其为 \(d\) 的倍数且满足
+\[
+ h\ge\max\{H,2\},\qquad \frac1h<\frac{\nu}{4}.
+\]
+记 \((T)_h=T(T-1)\cdots(T-h+1)\)，选取一个固定整数 \(T\ge h\)
+使得
+\[
+ p_{\mathrm{graph}}:=\frac{(T)_h}{T^h}>\frac34.
+\]
+这样的选取是可能的，因为 \(1-(T)_h/T^h\le\binom h2/T\)。
+选取正有理数 \(\beta,\gamma,u\) 及正整数
+\(L_2\)，使得
+\[
+ \beta<\frac{\nu}{4},\qquad
+ h^2\gamma<\frac{\nu}{4},\qquad
+ (h+1)u<\frac{\zeta}{2},\qquad
+ \frac1{L_2}<\min\left\{\frac{\beta\gamma}{2},
+                            \frac{\zeta}{2h}\right\}.
+\]
+最后选取正有理数 \(\gamma_0,\zeta_0<1/2\)，使得
+\[
+ 2\gamma_0<\frac{\beta\gamma}{2},
+ \qquad \sqrt{2\zeta_0}<u.
+\]
+这些选择都先于以下操作，即
+应用定理~\ref{thm:ugc}，其中完备性误差为 \(\zeta_0\)，可靠性
+误差为 \(\gamma_0\)。
+
+将其输出写作 \(\Phi_0=(X_0,Y,E_0)\)，把每个置换从左向右
+定向，并将固定字母表重新编号为 \([R]\)。
+置 \(M_0=|E_0|>0\)，赋予每条边权重 \(1/M_0\)，并记 \(w_x\)
+为 \(x\) 处所有关联边的总权重。由图的简单性，每个正权
+顶点对上只有一个置换。构造
+\[
+ n_x=\lfloor 2|X_0|w_x\rfloor
+\]
+个 \(x\) 的副本，每个副本的局部边权重为 \(w_{xy}/w_x\)。
+只有满足 \(w_x>0\) 的顶点才有副本。若以 \(X_1\) 表示副本集，
+则
+\[
+ |X_0|\le |X_1|=\sum_x n_x\le2|X_0|,
+\]
+且每个副本处所有关联边的总权重为一。
+
+此处及下文中，局部满足权重均用相应左
+顶点和共用的右顶点上的标号计算。给定副本
+游戏的任意标号赋值，保留右标号，并给每个 \(x\) 的所有副本赋予
+一个使其共同的局部目标达到最大值的标号。相应的
+标号赋值 \(L\)（对 \(\Phi_0\) 而言）满足
+\[
+ \sum_{x'\in X_1} w_{\mathrm{sat}}(x')
+ \le
+ \sum_{x:n_x>0}\frac{n_x}{w_x}w_{\mathrm{sat},L}(x)
+ \le 2|X_0|\,w_{\mathrm{sat},L}(\Phi_0).
+\]
+因此，副本游戏的归一化值至多为
+\(2\gamma_0\)，这里输入为 NO 实例。对 YES 输入，提升
+\(\Phi_0\) 的一个未满足权重至多为 \(\zeta_0\) 的标号赋值。对未满足权重
+作同样的计算，可知局部损失的均值至多为
+\(2\zeta_0<u^2\)。由 Markov 不等式可知，占比超过 \(1-u\) 的
+\(X_1\) 中的顶点具有至少为 \(1-u\) 的局部满足权重。
+
+为去掉权重，置 \(\alpha=L_2|Y|\)。在每个 \(x\in X_1\) 处，
+记 \(\widetilde w_{xy}\) 为其归一化局部权重。
+选取一个局部权重为正的邻点 \(y_0\)，将
+\(\alpha\widetilde w_{xy}\) 对每个 \(y\ne y_0\) 向下取整，并把剩余
+的约束项分配给 \(y_0\)。每个顶点对上的所有约束项都保留该顶点对
+的置换。这样便得到一个无权多重图
+\(\Phi_{\mathrm{occ}}\)，其左顶点度为 \(\alpha\)。对邻点集的任一
+子集，它原有的权重与新的约束项
+占比之差的绝对值至多为
+\(|Y|/\alpha=1/L_2\)。若该子集不含
+\(y_0\)，对该子集求和累加舍入损失，否则对其补集求和即可。以上结论适用于每个
+标号赋值所满足的那个子集。因而有
+\begin{equation}
+ \val(\Phi_{\mathrm{occ}})\le 2\gamma_0+\frac1{L_2}<\beta\gamma
+ \quad\text{对 NO 输入}.
+\label{eq:strong-left-base-soundness}
+\end{equation}
+对 YES 输入，上述标号赋值所满足的约束项的占比
+至少为 \(1-a\)，其中 \(a=u+1/L_2\)，这一点对超过 \(1-u\)
+比例的 \(X_1\) 中的顶点成立。
+
+将 \(\alpha\) 个位于 \(x\) 处的约束项用 \(j\) 编号，记相应的右端点为
+\(y_j\)，置换为 \(\pi_j\)。将每个 \(y\in Y\) 替换为
+\((y,t)\)，其中 \(t\in[T]\)，并将第 \(j\) 个约束项替换为所有 \(T\) 个
+从 \(x\) 到 \((y_j,t)\) 且置换为 \(\pi_j\) 的约束项。
+称所得的左侧 \(\alpha T\) 正则多重图为
+\(\Phi_{\mathrm{tag}}\)。对 \(\Phi_{\mathrm{tag}}\) 的任一标号赋值，
+保留其左标号，并独立地对每个原来的 \(y\)，给
+\(y\) 赋予均匀选取的一个副本 \((y,t)\) 的标号。
+\(\Phi_{\mathrm{occ}}\) 的边值按约束项计数时，其期望
+恰为给定的 \(\Phi_{\mathrm{tag}}\) 的边值。因此
+\begin{equation}
+ \val(\Phi_{\mathrm{tag}})\le\val(\Phi_{\mathrm{occ}})<\beta\gamma
+ \quad\text{对 NO 输入}.
+\label{eq:strong-left-tag-value}
+\end{equation}
+将 YES 标号赋值作不依赖标签的提升，便能保持每个局部的
+满足比例。
+
+考虑完整序列图，其左顶点为
+\[
+ \bigl(x,(j_1,t_1),\ldots,(j_h,t_h)\bigr),
+ \qquad j_i\in[\alpha],\quad t_i\in[T],
+\]
+其中位置 \(i\) 与 \((y_{j_i},t_i)\) 相连，相应置换为 \(\pi_{j_i}\)。
+这就是 Khot 和 Regev 的序列构造。其左顶点
+标识符包含整个有序约束项序列。我们给出的
+可靠性估计允许左标号依赖于
+这一整个序列。
+每个 \(x\) 恰好贡献 \((\alpha T)^h\) 个完整序列顶点，
+度均为 \(h\)。因此，均匀边值是如下选取下的平均满足
+比例，即均匀选取 \(x\)，再选取一个有序 \(h\) 元组，其各分量为
+在 \(x\) 处独立均匀选取的约束项，最后在该元组中均匀选取一个位置。
+
+固定 \(\Phi_{\mathrm{tag}}\) 中任意的右标号。每个
+位于 \(x\) 处的约束项都确定一个满足它的唯一左标号。记 \(p_x(\ell)\)
+为确定了标号 \(\ell\) 的约束项所占的比例。各 \(p_x(\ell)\) 之和为
+一，并且在每个 \(x\) 处选取最优的左标号便得
+\[
+ \mathbb E_x\max_\ell p_x(\ell)\le\val(\Phi_{\mathrm{tag}})<\beta\gamma.
+\]
+因此，不到 \(\beta\) 比例的 \(x\) 满足
+\(\max_\ell p_x(\ell)\ge\gamma\)。在每个其余的 \(x\) 处，
+由 \(h\) 个独立的约束项确定的标号中有两个相同的概率
+至多为
+\[
+ \binom h2\sum_\ell p_x(\ell)^2
+ \le \binom h2\max_\ell p_x(\ell)<h^2\gamma.
+\]
+若所确定的标号两两不同，则无论给序列顶点赋予哪个标号，
+都至多满足其 \(h\) 条边中的一条。对于剩下的序列，
+满足比例至多为一。先对序列取平均，
+再对 \(x\) 取平均，并利用 \(1/h+h^2\gamma<1\)，可知完整
+序列图的值以下式为上界，
+\begin{equation}
+ s:=\beta+\frac1h+(1-\beta)h^2\gamma<\frac{3\nu}{4}.
+\label{eq:strong-left-full-value}
+\end{equation}
+此估计对右标号的每种选取方式以及左标号的每种
+依赖于序列的选取方式都成立。
+
+仅保留 \(t_1,\ldots,t_h\) 两两
+不同的序列顶点。对每个 \(x\) 及每个基础序列
+\((j_1,\ldots,j_h)\)，恰好剩下 \((T)_h\) 个标签序列。
+因而每个 \(x\) 贡献 \(\alpha^h(T)_h\) 个保留的顶点，占其
+全部顶点的比例为 \(p_{\mathrm{graph}}\)。每个保留顶点的 \(h\) 个右
+邻点互异，因为它们的标签
+互异。不同的约束项序列仍然对应不同的左
+顶点，所以这个保留下来的图是简单图，且共同的左顶点度为
+\(h\)。
+
+给每个以 \(x\) 为基础的序列顶点赋予 \(x\) 的原标号，
+并保留不依赖标签的右标号。对这个提升后的 YES 标号赋值，
+位置 \(i\) 处是否满足仅依赖于 \(j_i\)。以
+标签互异为条件时，基础约束项序列中的各项仍相互独立且服从
+均匀分布。若 \(x\) 处的满足比例
+（在 \(\Phi_{\mathrm{occ}}\) 中）为 \(f_x\)，则相应的保留序列顶点中恰有 \(f_x^h\) 的比例
+得到强满足。
+由于每个 \(x\) 的贡献相等，强满足的比例
+至少为
+\[
+ (1-u)(1-a)^h
+ \ge 1-u-ha
+ =1-(h+1)u-\frac h{L_2}>1-\zeta.
+\]
+这里 \(0<a<1\) 由参数的选取得到。
+
+对 NO 情形，将保留图的任意标号赋值扩张到完整图，方法是给
+舍去的左顶点赋予任意标号，并保留所有右
+标号。所有左顶点的度均为 \(h\)，故其在完整图上的边值至少为
+\(p_{\mathrm{graph}}\) 乘以其在保留图上的边值。由式
+\eqref{eq:strong-left-full-value}，后一个边值至多为
+\[
+ \frac{s}{p_{\mathrm{graph}}}<\frac{3\nu/4}{3/4}=\nu.
+\]
+作此扩张时，保留的左
+标号可以任意依赖于其标签。
+
+所有操作都是有限且确定性的。若 \(N\) 是
+\(\Phi_0\) 的显式规模的上界，则 \(|X_1|=O(N)\) 且
+\(\alpha=L_2|Y|=O(N)\)。保留图有
+\(|X_1|\alpha^h(T)_h=O(N^{h+1})\) 个左顶点，每个左顶点有 \(h\) 条
+边。其标识符和舍入所用的有理数运算的
+比特长度均为多项式量级，其置换表使用
+从 \(\Phi_0\) 继承的固定字母表。这就证明了所断言的
+多项式界，完成了归约。
+\end{proof}
+
+\subsection{有限排序问题的传递}
+
+Guruswami 等人的排序定理使用一个多尺度局部
+实例及一个低影响度舍入估计。他们在描述一般的
+外层复合时，指出它与该文第~7~节的双查询
+构造类似。以下命题给出
+有理权重约束项列表模型中的复合构造，模型见
+第~\ref{sec:consequences}~节。该命题将为得到
+排序间隙而选取的常数与随后选取的唯一游戏
+字母表区分开来。
+
+\begin{proposition}[有限排序问题的传递]
+\label{prop:finite-ordering-transfer}
+固定 \(k\ge2\) 和 \(\varnothing\ne\Pi\subsetneq S_k\)，置
+\(\rho_\Pi=|\Pi|/k!\)，并固定
+\(0<\delta<(1-\rho_\Pi)/2\)。存在整数
+\(q,H\ge1\) 和正有理数 \(\zeta,\nu<1\)，它们只依赖
+于 \(k,\Pi,\delta\)，且对每个固定的
+整数 \(R\ge1\) 具有下述性质。
+
+设 \(\Phi=(A,B,E)\) 为一个非空的显式无权简单
+二分图唯一游戏实例，字母表为 \([R]\)，从 \(A\) 向
+\(B\) 定向，共同的左顶点度 \(h\) 满足 \(h\ge H\) 且
+\(q\mid h\)。存在一种确定性变换，其运行时间是
+\(\Phi\) 的显式规模的多项式（当 \(R\) 固定时），它生成一份显式的
+\(\Pi\) 排序约束列表，每个约束内的变量互异，
+权重为非负有理数，每个权重都由
+二进制分子和二进制正分母编码，且权重之和为一。
+若有一个标号赋值强满足至少
+\((1-\zeta)|A|\) 个左顶点，则 \(\OPT_\Pi(I)\ge1-\delta\)。
+若 \(\val(\Phi)\le\nu\)，则
+\(\OPT_\Pi(I)\le\rho_\Pi+\delta\)。
+常数 \(q,H,\zeta,\nu\) 既不依赖于 \(R\)，也不依赖于
+\(h\)。
+\end{proposition}
+
+输出变量将为 \((b,z)\in B\times[m]^R\)，这里使用的固定
+局部符号集 \([m]\) 在下面选取。在每个 \(a\in A\) 处，将一个
+全局次序限制到 \(N(a)\times[m]^R\) 上，并把这一局部有序列表
+划分成 \(q\) 个大小相等的连续块。让邻点所对应的边置换作用在
+\(z\) 上，再对邻点取块归属的平均，就得到一个
+以 \(z\) 为自变量、在单纯形中取值的函数，其各分量均值为 \(1/q\)
+（当 \(z\) 均匀分布时）。对固定的 \(a\)，给定局部查询
+串后，独立选取邻点使各块的秩相互独立，
+其概率由这个函数给出。在影响度较小时，局部估计给出
+粗化后收益期望的上界。碰撞
+估计允许各串相关，并给出同属一个
+块的概率上界，因为此时粗化可能改变诱导出的次序。相反，
+若某个取平均后的秩区间具有大的影响度，就会得到一个游戏标号，而这样的
+顶点很多就与边值低相矛盾。然后以邻点互异为条件，
+得到有效约束，并将完备性论证中用到的粗略
+映射细化成一个严格序。
+
+对 \(P=\mathbf1_\Pi\)，选取 \(\pi_0\in\Pi\) 并置
+\[
+ P_0(\sigma)=P(\pi_0\circ\sigma),\qquad \sigma\in S_k.
+\]
+于是 \(P_0(\mathrm{id})=1\)，且其平均值为 \(\rho_\Pi\)。
+对一个整数秩向量 \(r=(r_1,\ldots,r_k)\)，记
+\(\operatorname{Ref}(r)\) 为与其弱序相符的所有置换
+所成的集合。这些置换按秩递增的顺序列出各位置，且可将
+秩相同的位置任意排列。定义
+\begin{equation}
+ \overline{P_0}(r)=
+ \frac1{|\operatorname{Ref}(r)|}
+ \sum_{\sigma\in\operatorname{Ref}(r)}P_0(\sigma).
+\label{eq:ordering-tie-payoff}
+\end{equation}
+这是下列文献中使用的均匀处理并列情形的延拓，
+见 \cite[第~8.2~节]{GuruswamiEtAl2011OrderingCSP}。它的取值属于
+\([0,1]\)，且在各秩互异时与 \(P_0\) 相同。
+
+经过一次元组位置的置换之后，归一化保持谓词
+不变。给定原始元组 \(w=(w_1,\ldots,w_k)\)，由下式定义
+输出元组 \(v\)，
+\begin{equation}
+ v_{\pi_0(j)}=w_j\qquad(j\in[k]).
+\label{eq:ordering-slot-permutation}
+\end{equation}
+若严格序诱导出置换 \(\sigma\)（作用于 \(w\)），则它诱导出
+\(\pi_0\circ\sigma\)，后者作用在 \(v\) 上。更一般地，给各位置重新赋标号
+得到如下双射，
+\[
+ \operatorname{Ref}\bigl(f(v_1),\ldots,f(v_k)\bigr)
+ =
+ \{\pi_0\circ\sigma:
+       \sigma\in\operatorname{Ref}(f(w_1),\ldots,f(w_k))\}
+\]
+这里 \(f\) 为任意秩映射。因此，在这些集合上取均匀平均，
+所得 \(P\) 收益和 \(P_0\) 收益相等，在有并列时也成立。式
+\eqref{eq:ordering-slot-permutation} 中的位置置换保持
+互异性及权重不变。
+
+对有限局部实例 \(J=(U,\mathcal C,\omega)\)，记
+\(t_c=(u_{c,1},\ldots,u_{c,k})\) 为约束项
+\(c\in\mathcal C\) 的元组，\(\omega_c\) 为其概率权重。
+它的 \(q\) 排序值为
+\[
+ \operatorname{opt}_q(J)=
+ \max_{g:U\to[q]}
+ \sum_{c\in\mathcal C}\omega_c\,
+ \overline{P_0}\bigl(g(u_{c,1}),\ldots,g(u_{c,k})\bigr).
+\]
+
+\begin{lemma}[有理局部排序数据]\label{lem:ordering-local-data}
+对每个整数 \(q\ge1\) 和有理数 \(\eta>0\)，存在
+有限局部实例 \(J=(U,\mathcal C,\omega)\)，
+其中 \(|U|=m\ge2\)，还存在概率分布 \(\mu_c\)，定义在 \([m]^k\) 上，具有
+如下性质。每个元组 \(c\) 都有 \(k\) 个互异变量，
+权重 \(\omega_c\) 以及 \(\mu_c\) 的所有原子概率都是有理数。
+\(\mu_c\) 的每个单位置边缘分布都是 \([m]\) 上的均匀分布，且
+存在固定的 \(0<\alpha\le1/2\)，使得
+\(\mu_c(x)>\alpha\) 对每个 \(c,x\) 均成立。此外，
+\begin{equation}
+ \operatorname{opt}_q(J)\le\rho_\Pi+\eta,\qquad
+ v_{\mathrm{loc}}:=
+ \sum_c\omega_c\mathbb E_{X\sim\mu_c}\overline{P_0}(X)
+ \ge1-\eta.
+\label{eq:ordering-local-gap}
+\end{equation}
+对于文献
+\cite[第~8.3~节]{GuruswamiEtAl2011OrderingCSP} 中的松弛，这些局部分布具有共同的可行 Gram 数据，即存在单位
+向量 \(I\) 以及向量 \(b_{u,j}\)（\(u\in U,j\in[m]\)），使得
+\[
+ \sum_j b_{u,j}=I,\quad
+ \langle b_{u,i},b_{u,j}\rangle=0\ (i\ne j),\quad
+ \|b_{u,j}\|^2=\frac1m,
+\]
+且对任意两个位置 \(r,s\)（属于约束项 \(c\)），有
+\begin{equation}
+ \langle b_{u_{c,r},i},b_{u_{c,s},j}\rangle
+ =\Pr_{X\sim\mu_c}[X_r=i,\ X_s=j].
+\label{eq:ordering-local-moments}
+\end{equation}
+所有这些数据都由 \(k,\Pi,q,\eta\) 固定下来。
+\end{lemma}
+
+\begin{proof}
+将下述文献中的显式递增元组构造，
+见 \cite[定理~11.1、定义~11.2 及
+定理~2.5 的证明]{GuruswamiEtAl2011OrderingCSP}，应用于 \(P_0\)，
+即得到有限实例 \(J^*\)，满足
+\(\operatorname{opt}_q(J^*)\le\rho_\Pi+\eta\)，并且存在一个线性序
+满足所有约束。其分布只用到了在有限集上的均匀
+选取，所以权重是有理数。所得元组的各个
+位置落在依次排列的互不相交区间中，因而两两
+不同。
+
+使用文献
+\cite[引理~8.9]{GuruswamiEtAl2011OrderingCSP} 证明中的有限副本光滑化方法，将其用于这个
+满足全部约束的次序。取 \(L\) 个互不相交的 \(J^*\) 的副本，每个权重为
+\(1/L\)，将各副本中满足全部约束的次序依次串接，得到一个次序
+\(\sigma:U\to[m]\)，其中 \(m=L|U^*|\)。所得实例 \(J\)
+仍满足 \(\operatorname{opt}_q(J)\le\rho_\Pi+\eta\)，因为
+每个 \(q\) 赋值的值是它在各副本上的值的平均。
+选取 \(L\) 及正有理数 \(s_0<1\)，使得
+\(1/L+s_0<\eta\)。如下定义随机赋值 \(X:U\to[m]\)。
+以概率 \(1-s_0\)，均匀选取一个循环移位，
+将它作用于 \(\sigma\) 的各个秩。以概率 \(s_0\)，给各
+变量独立地从 \([m]\) 中均匀赋值。
+
+混合的两个部分中，每个变量都服从均匀分布。作一次循环
+切分至多将连续排列的 \(L\) 个副本中的一个拆开，因而每个
+移位的收益都至少为 \(1-1/L\)。故混合后的收益
+至少为
+\((1-s_0)(1-1/L)>1-\eta\)。记 \(\mu_c\) 为它在
+\(c\) 的变量上的限制。若 \(n_c(x)\) 表示 \(m\) 个循环
+移位中限制为 \(x\) 的移位数，则
+\[
+ \mu_c(x)=(1-s_0)\frac{n_c(x)}m+\frac{s_0}{m^k}.
+\]
+这些原子概率都是有理数，且大于
+\(\alpha:=s_0/(2m^k)\)。此处分母可取 \(m^k\)，因为
+\(c\) 中的变量互异。
+
+最后，将有限混合分布视为一个概率空间，取
+\(I=\mathbf1\) 和 \(b_{u,j}=\mathbf1_{\{X(u)=j\}}\) 为其
+\(L^2\) 空间的元素。利用均匀边缘分布、同一变量的不同
+标号所对应的事件互不相交这一事实以及对每个 \(c\) 的限制，可得到上述
+全部 Gram 恒等式。这就为这个特定的局部实例构造出了所需的可行
+数据。
+\end{proof}
+
+对均匀乘积空间 \([m]^R\) 上的标量函数，采用记号
+\[
+ \operatorname{Inf}_\ell(F)
+ =\mathbb E\!\left[\operatorname{Var}_{z_\ell}
+       (F\mid z_{-\ell})\right].
+\]
+噪声算子 \(T_\theta\)（\(0\le\theta\le1\)）对各坐标独立进行如下操作，
+以概率 \(\theta\) 保留该坐标，否则
+均匀重抽该坐标，然后对函数取平均。用标准正交
+乘积展开表示，便有
+\begin{equation}
+ T_\theta F=\sum_\sigma\theta^{|\sigma|}\widehat F(\sigma)\chi_\sigma,
+ \qquad
+ \operatorname{Inf}_\ell(F)
+ =\sum_{\sigma:\sigma_\ell\ne0}\widehat F(\sigma)^2.
+\label{eq:ordering-noise-influence}
+\end{equation}
+特别地，进一步光滑化使每个影响度不增。
+
+\begin{lemma}[一致碰撞估计]\label{lem:ordering-collision}
+对每个 \(0<\kappa<1/2\)，存在 \(\mu_0(\kappa)>0\)。对
+每个 \(m\ge2\)，存在一个非负函数，满足
+\(r_c^{m,\kappa}(t)\to0\)（当 \(t\downarrow0\) 时），且具有如下
+性质，该性质对所有 \(R\ge1\) 一致成立。设
+\(F,G:[m]^R\to[0,1]\) 具有相同的均值
+\(0<\mu\le\mu_0(\kappa)\)，且满足
+\[
+ \operatorname{Inf}_\ell(T_{1-\kappa}F)\le t,\qquad
+ \operatorname{Inf}_\ell(T_{1-\kappa}G)\le t
+ \quad(\ell\in[R]).
+\]
+则对于两个边缘分布均为均匀分布的任意耦合 \((Z,Z')\)
+（均匀分布取在 \([m]^R\) 上），有
+\begin{equation}
+ \mathbb E\bigl[
+   (T_{1-2\kappa}F)(Z)(T_{1-2\kappa}G)(Z')\bigr]
+ \le \mu^{1+\kappa/2}+r_c^{m,\kappa}(t).
+\label{eq:ordering-collision}
+\end{equation}
+函数 \(r_c^{m,\kappa}\) 既不依赖于 \(R,\mu,F,G\)，
+也不依赖于所取的耦合。
+\end{lemma}
+
+\begin{proof}
+这是文献
+\cite[引理~3.4 和~3.5]{GuruswamiEtAl2011OrderingCSP} 中的结果在此处所需的关于维数一致的形式。
+对 \(H=T_{1-\kappa}F\)，由 Fourier 公式得
+\[
+ \|T_{1-2\kappa}F\|_2^2
+ \le \operatorname{Stab}_{1-\kappa}(H),
+\]
+其中 \(\operatorname{Stab}_\theta(H)
+=\sum_\sigma\theta^{|\sigma|}\widehat H(\sigma)^2\)。
+事实上，
+\((1-\kappa)^3-(1-2\kappa)^2
+=\kappa(1-\kappa-\kappa^2)>0\)。
+\(H\) 的每个坐标的全次数影响度界都蕴含相应的
+低次影响度界，见 Mossel、O'Donnell 和
+Oleszkiewicz~\cite{MOO10} 的定理~4.4。应用该定理，取乘积空间维数为
+\(R\)，单坐标原子概率界为 \(1/m\)，相关系数为 \(1-\kappa\)。
+对所有充分小的 \(t\)，它给出
+\[
+ \operatorname{Stab}_{1-\kappa}(H)
+ \le \Gamma_{1-\kappa}(\mu)
+ +C\frac{\log(2m)}{\kappa}
+       \frac{\log\log(1/t)}{\log(1/t)}.
+\]
+这里的截断值及误差都不依赖于 \(R\) 和 \(\mu\)。
+其中 \(\Gamma_\theta(\mu)\) 表示高斯半空间的噪声稳定性，
+该半空间的高斯测度为 \(\mu\)。
+
+对固定的 \(\kappa\)，同一文献中的定理~B.5 给出
+\(\Gamma_{1-\kappa}(\mu)=\mu^{2/(2-\kappa)+o(1)}\)，其中
+\(\mu\downarrow0\)。由于
+\[
+ \frac{2}{2-\kappa}-\left(1+\frac{\kappa}{2}\right)
+ =\frac{\kappa^2}{2(2-\kappa)}>0,
+\]
+存在与下述参数无关的截断值 \(\mu_0(\kappa)>0\)，这些参数为 \(m,R\)，在该截断值
+以下有 \(\Gamma_{1-\kappa}(\mu)\le\mu^{1+\kappa/2}\)。
+这证明了相应的 \(L^2\) 范数平方界，对 \(F\)
+和 \(G\) 都成立，其中误差 \(r_c^{m,\kappa}(t)\to0\) 不依赖于
+所述变量。在上述界的适用范围内选取一个截断值 \(t_0<e^{-e}\)，
+并在如下范围内使用该界给出的非负误差，即
+\(0<t<t_0\)，另置 \(r_c^{m,\kappa}(t)=1\)，当 \(t\ge t_0\) 时使用此值。
+后一范围内的结论由乘积至多为一这一事实显然可得。
+在边缘分布如前所述的任意耦合下应用
+Cauchy--Schwarz 不等式便证明了式 \eqref{eq:ordering-collision}。
+\end{proof}
+
+记
+\(\mathcal S_q=\{p\in[0,1]^q:\sum_jp_j=1\}\)，并将
+\(\overline{P_0}\)（定义在 \([q]^k\) 上）的多线性延拓定义为
+\begin{equation}
+ P_0^{\mathrm{ml}}(p_1,\ldots,p_k)
+ =\sum_{r\in[q]^k}\overline{P_0}(r)
+       \prod_{i=1}^k p_i^{r_i},
+ \qquad p_i\in\mathcal S_q.
+\label{eq:ordering-multilinear}
+\end{equation}
+
+\begin{lemma}[单纯形值函数的局部估计]\label{lem:ordering-rounding}
+设 \(J,\mu_c,\alpha\) 为
+引理~\ref{lem:ordering-local-data} 中的数据，并固定 \(0<\lambda<1\)。
+对整数 \(R\ge1\)，选取约束项 \(c\)，相应的概率为 \(\omega_c\)。
+给定这一次选取的 \(c\)，独立选取 \(R\) 个坐标
+元组，使它们都服从 \(\mu_c\)，由此得到串
+\(Z_1,\ldots,Z_k\in[m]^R\)。
+然后按如下方式得到 \(\widetilde Z_i\)，即对每个
+位置上的每个坐标独立地以概率 \(\lambda\) 进行均匀重抽。
+对同一个函数 \(F=(F^1,\ldots,F^q):[m]^R\to\mathcal S_q\)，
+将它用于每个 \(c\) 及每个位置，假设
+\(0<t<1/(kq)\) 且
+\[
+ \operatorname{Inf}_\ell(T_{1-\lambda}F^j)\le t
+ \quad(\ell\in[R],\ j\in[q]).
+\]
+则
+\begin{equation}
+ \mathbb E_{c,Z,\widetilde Z}
+ P_0^{\mathrm{ml}}\bigl(F(\widetilde Z_1),\ldots,
+                         F(\widetilde Z_k)\bigr)
+ \le \operatorname{opt}_q(J)+r_s(kqt),
+\label{eq:ordering-rounding}
+\end{equation}
+其中 \(r_s(u)\to0\)（当 \(u\downarrow0\) 时），这一收敛与 \(R\) 无关。
+函数 \(r_s\) 只依赖于固定的局部数据及
+\(k,q,\lambda\)。
+\end{lemma}
+
+\begin{proof}
+这是文献
+\cite[引理~10.5]{GuruswamiEtAl2011OrderingCSP} 中的单纯形值函数估计，我们明确给出足以保证该估计的
+标量影响度界及其依赖关系。置
+\(H=T_{1-\lambda}F\)。由不同位置之间噪声的独立性
+及多线性，可将式
+\eqref{eq:ordering-rounding} 的左端化为
+\begin{equation}
+ \mathbb E_c\mathbb E_{Z\sim\mu_c^{\otimes R}}
+ P_0^{\mathrm{ml}}\bigl(H(Z_1),\ldots,H(Z_k)\bigr).
+\label{eq:ordering-noise-factorization}
+\end{equation}
+
+对每个坐标，整数值随机变量族由示性函数
+\(\mathbf1_{\{X_i=j\}}\) 构成，所用分布为 \(\mu_c\)，其中各原子的概率均
+大于 \(\alpha\)。利用共同的 Gram 数据
+\eqref{eq:ordering-local-moments}，可为
+\(J\) 的全部变量给出同一个高斯随机变量族，使其在每个约束上都具有相同的一阶矩和
+二阶矩，见 \cite[引理~10.4]{GuruswamiEtAl2011OrderingCSP}。
+具体而言，令 \(g\) 为
+Gram 向量张成的空间中的标准高斯向量，则随机变量
+\[
+ G_{u,j}=\langle I,b_{u,j}\rangle+
+   \langle b_{u,j}-\langle I,b_{u,j}\rangle I,g\rangle
+\]
+具有这些矩。在
+\(R\) 个坐标上使用该随机变量族的独立副本。每个 \(H^j\) 都通过其多线性
+乘积展开在这些随机变量族上求值。等价地，可将
+\([m]\) 上的一组标准正交基表示为符号
+示性函数的线性组合，再对整数值随机变量族和高斯随机变量族使用同一个
+多项式。
+
+对固定的 \(c\)，令 \(\mathcal T_\theta^c\) 按如下方式作用，保留每个完整
+坐标元组的概率为 \(\theta\)，否则对它
+按 \(\mu_c\) 重抽。由单位置边缘分布的均匀性，逐分量有
+\[
+ \mathcal T_{1-\lambda}^c[F^j(Z_i)]
+ =(T_{1-\lambda}F^j)(Z_i)=H^j(Z_i).
+\]
+因此，这些正是在元组随机变量族的乘积上应用不变性
+定理所需的光滑化分量。同样的边缘分布
+还给出如下精确的影响度恒等式，其中上标表示
+用来计算影响度的乘积测度，
+\begin{equation}
+ \operatorname{Inf}^{\mu_c^{\otimes R}}_\ell
+       \bigl(H^j(Z_i)\bigr)
+ =
+ \operatorname{Inf}^{[m]^R}_\ell(H^j).
+\label{eq:ordering-vector-influence}
+\end{equation}
+事实上，给定除第 \(\ell\) 个之外的所有坐标元组后，
+第 \(\ell\) 个符号（在位置 \(i\) 处）仍服从均匀分布，而该位置的其余
+符号服从均匀乘积分布。对向量而言，
+影响度是各分量影响度之和
+\cite[定义~2.6]{IsakssonMossel2009}。因此向量
+\((H^j(Z_i))_{i\in[k],j\in[q]}\) 的每个坐标影响度
+至多为 \(kqt\)，每个分量的方差至多为一。
+
+为验证余下的尾部假设，记 \((F^j(Z_i))_S\)
+（\(S\subseteq[R]\)）为元组乘积测度
+\(\mu_c^{\otimes R}\) 上的 Hoeffding 分量，并以上标 \(>d\) 表示保留满足
+\(|S|>d\) 的项。由上面的元组噪声恒等式，分量
+\(S\) 被乘以 \((1-\lambda)^{|S|}\)。由于未经光滑化的 \(F^j\) 取值
+于 \([0,1]\)，故对每个实数 \(d>0\)，
+\[
+\begin{aligned}
+ \operatorname{Var}\bigl((H^j(Z_i))^{>d}\bigr)
+ &=\sum_{|S|>d}(1-\lambda)^{2|S|}
+       \bigl\|(F^j(Z_i))_S\bigr\|_2^2\\
+ &\le (1-\lambda)^{2d}\operatorname{Var}(F^j(Z_i))
+ \le (1-\lambda)^{2d}.
+\end{aligned}
+\]
+这里的范数和方差都使用 \(\mu_c^{\otimes R}\)。这就给出了
+文献 \cite[定理~3.6]{IsakssonMossel2009} 中的尾部界。
+这些假设足以保证下述文献中陈述的
+向量值不变性估计成立，见
+\cite[定理~10.1]{GuruswamiEtAl2011OrderingCSP}。
+
+设 \(\mathsf p:\mathbb R^q\to\mathcal S_q\) 为欧氏投影。
+它是非扩张的。函数
+\[
+ \Psi(x_1,\ldots,x_k)=
+ P_0^{\mathrm{ml}}(\mathsf p(x_1),\ldots,\mathsf p(x_k))
+\]
+是 Lipschitz 的，常数至多为 \(\sqrt{kq}\)。事实上，在单纯形上，
+逐位置作望远镜求和可知，收益之差至多为
+\(\sum_i\|x_i-y_i\|_1\)，再利用投影及 Cauchy--Schwarz 不等式即得
+结论。对这个函数应用所引用的不变性估计，分别
+对每个 \(c\) 取向量维数为 \(kq\)，影响度阈值为
+\(kqt\)。该估计给出的误差至多为
+\[
+ r_s(kqt),\qquad
+ r_s(u)=C_{kq}\sqrt{kq}\,
+             u^{\lambda/(18\log(1/\alpha))}.
+\]
+特别地，误差与 \(R\) 无关。
+
+在整数值随机变量族上，\(H(Z_i)\in\mathcal S_q\)，故 \(\Psi\)
+等于式 \eqref{eq:ordering-noise-factorization} 中的收益。
+在共同的高斯随机变量族上，将 \(H(G_u)\) 投影到
+\(\mathcal S_q\) 上，对每个 \(u\in U\) 都这样做，并按所得到的概率独立地
+抽取一个 \(q\) 标号赋给每个 \(u\)。这样得到
+\(J\) 的一个随机赋值。由于每个局部元组中的变量
+互异，该赋值在此元组上的条件收益期望就是
+多线性收益 \(\Psi\)。每个实际得到的赋值的值
+至多为 \(\operatorname{opt}_q(J)\)。将利用不变性作出的比较
+对 \(c\) 取平均，即证明了式 \eqref{eq:ordering-rounding}。
+\end{proof}
+
+\begin{proof}[命题~\ref{prop:finite-ordering-transfer} 的证明]
+我们先推导对每个 \(R\) 都成立的估计，然后选取其中的
+数值参数，使之不依赖于 \(R\)。暂时固定
+\(0<\kappa<1/2\)、\(q\)（满足 \(1/q\le\mu_0(\kappa)\)）以及
+引理~\ref{lem:ordering-local-data} 给出的局部数据。采用
+引理~\ref{lem:ordering-rounding} 的局部实验，实际的重抽概率为
+\(\lambda=2\kappa\)。另固定辅助常数
+\(0<t<1/(kq)\) 和 \(\chi>0\)。
+
+对输入图 \(\Phi\)，记 \(\pi_{a\to b}\) 为
+边 \(ab\) 上的置换。它在串上的作用由下式确定，
+\[
+ (\pi_{a\to b}z)_{\pi_{a\to b}(\ell)}=z_\ell
+ \qquad(\ell\in[R]).
+\]
+输出变量集将为
+\(\mathcal V=B\times[m]^R\)。考虑以下独立选取
+邻点的实验。选取 \(a\)，使之在 \(A\) 上均匀分布，选取
+\(b_1,\ldots,b_k\)，使之在 \(N(a)\) 上独立均匀分布，并且
+独立地进行局部实验，得到
+\(\widetilde Z_1,\ldots,\widetilde Z_k\)。其实验输出的原始位置为
+\begin{equation}
+ w_i=(b_i,\pi_{a\to b_i}\widetilde Z_i)\in\mathcal V.
+\label{eq:ordering-iid-queries}
+\end{equation}
+对任意秩映射 \(f:\mathcal V\to\mathbb Z\)，定义
+\[
+ V(f)=\mathbb E\,
+   \overline{P_0}\bigl(f(w_1),\ldots,f(w_k)\bigr),
+ \qquad V_a(f)=\mathbb E[
+   \overline{P_0}(f(w_1),\ldots,f(w_k))\mid a].
+\]
+即使实验中有重复的输出标识符，也使用式 \eqref{eq:ordering-tie-payoff} 中的有界
+收益。我们将对一个粗
+秩映射给出下界，对每个单射序给出上界，然后
+将这两个界都传递到变量互异的约束上。
+
+假设标号赋值 \(L\) 强满足至少 \(1-\zeta\)
+比例的左顶点。定义粗秩映射
+\(f(b,z)=z_{L(b)}\)。在每个得到强满足的 \(a\) 及其每个
+邻点 \(b\) 处，
+\[
+ f(b,\pi_{a\to b}z)=z_{\pi_{a\to b}^{-1}(L(b))}=z_{L(a)}.
+\]
+因此，无论如何选取邻点，全体 \(k\) 个位置
+都读取同一个标号坐标。以概率 \((1-2\kappa)^k\)，这
+\(k\) 个符号都未被重抽。以该事件为条件时，它们构成的
+元组服从分布 \(\mu_c\)。由收益的非负性可得
+\begin{equation}
+ V(f)\ge (1-\zeta)(1-2\kappa)^k v_{\mathrm{loc}}.
+\label{eq:ordering-iid-completeness}
+\end{equation}
+
+为证明可靠性，固定一个单射序 \(O:\mathcal V\to[|\mathcal V|]\)。
+在一个固定的 \(a\) 处，局部集合 \(N(a)\times[m]^R\) 恰有
+\(M=hm^R\) 个互异的标识符。按 \(O\) 将这个集合排序，再将有序
+列表划分成 \(q\) 个连续块 \(C_{a,1},\ldots,C_{a,q}\)，
+大小均为 \(M/q\)。由于 \(q\mid h\)，这些大小均为整数。
+每个块都是局部集合与某个全局秩
+区间的交集。定义
+\begin{equation}
+ F_a^j(z)=\frac1h\sum_{b\in N(a)}
+  \mathbf1_{\{(b,\pi_{a\to b}z)\in C_{a,j}\}},
+ \qquad F_a=(F_a^1,\ldots,F_a^q).
+\label{eq:ordering-block-functions}
+\end{equation}
+对每个 \(z\)，都有 \(F_a(z)\in\mathcal S_q\)。每条边的置换
+在串上都是双射，故
+\begin{equation}
+ \mathbb E_z F_a^j(z)=\frac{|C_{a,j}|}{hm^R}=\frac1q.
+\label{eq:ordering-block-mass}
+\end{equation}
+
+对任意整数秩区间 \(I\)，置
+\[
+ F_a^I(z)=\frac1h\sum_{b\in N(a)}
+   \mathbf1_{\{O(b,\pi_{a\to b}z)\in I\}}.
+\]
+称 \(a\) \emph{在阈值 \(t\) 下具有伪随机性}，如果
+\(\operatorname{Inf}_\ell(T_{1-\kappa}F_a^I)\le t\) 对每个
+\(I\) 及每个 \(\ell\in[R]\) 成立。在这样的 \(a\) 处，此界
+对每个块函数 \(F_a^j\) 均成立。
+
+记 \(j_a(w)\) 为局部标识符 \(w\) 的块指标。以
+局部查询串为条件时，由邻点选取的独立性
+得到精确恒等式
+\begin{equation}
+ \mathbb E_{b_1,\ldots,b_k}
+ \overline{P_0}\bigl(j_a(w_1),\ldots,j_a(w_k)\bigr)
+ =
+ P_0^{\mathrm{ml}}\bigl(F_a(\widetilde Z_1),\ldots,
+                         F_a(\widetilde Z_k)\bigr).
+\label{eq:ordering-neighbor-factorization}
+\end{equation}
+该恒等式包括邻点相同的结果。进一步
+光滑化使块影响度不增，故
+\(\operatorname{Inf}_\ell(T_{1-2\kappa}F_a^j)\le t\)。
+对同一个函数应用引理~\ref{lem:ordering-rounding}，
+取这个函数为 \(F_a\)，可知式
+\eqref{eq:ordering-neighbor-factorization} 中的粗收益的期望至多为
+\(\operatorname{opt}_q(J)+r_s(kqt)\)。
+
+当 \(k\) 个粗秩互异时，它们所诱导的置换
+与精细秩 \(O(w_i)\) 所诱导的置换相同。否则，两种
+收益之差至多为一。这也包含输出标识符重复的情形，
+此时粗秩必有并列。对两个位置 \(i\ne i'\)，
+由相应的噪声及邻点选取的独立性，可知其粗秩
+并列的概率为
+\[
+ \sum_{j=1}^q
+ \mathbb E_c\mathbb E_{Z\sim\mu_c^{\otimes R}}
+ \bigl[
+  (T_{1-2\kappa}F_a^j)(Z_i)
+  (T_{1-2\kappa}F_a^j)(Z_{i'})
+ \bigr].
+\]
+给定 \(c\) 时，两个串的边缘分布都是均匀乘积分布。
+它们之间的相关性在
+引理~\ref{lem:ordering-collision} 的允许范围内。应用该引理，使用
+均值 \(1/q\)（来自式 \eqref{eq:ordering-block-mass}），并记
+\(r_c=r_c^{m,\kappa}\)。上式至多为
+\(q^{-\kappa/2}+q r_c(t)\)。因此，对所有位置对应用并集界，可得
+在每个具有伪随机性的 \(a\) 处，
+\begin{equation}
+ V_a(O)\le
+ S_{\mathrm{loc}}:=\operatorname{opt}_q(J)
+ +\binom{k}{2}\bigl(q^{-\kappa/2}+q r_c(t)\bigr)
+ +r_s(kqt).
+\label{eq:ordering-pseudorandom-bound}
+\end{equation}
+
+下面把超出该界的量转化为 \(\Phi\) 的一个标号赋值。
+对每个 \(b\in B\)，将 \(O\) 限制到
+\(\{b\}\times[m]^R\) 上，并将其秩压缩，得到严格序
+\(o_b\)，其定义域为 \([m]^R\)。令
+\[
+ \mathcal L_b=\left\{\ell\in[R]:
+   \operatorname{Inf}_\ell
+    \bigl(T_{1-\kappa}\mathbf1_{\{o_b(z)\in I\}}\bigr)>t/2
+   \text{ 对某个秩区间 }I\right\}.
+\]
+具有大影响度的坐标数目很少这一引理
+\cite[定义~4.2 和引理~4.3]{GuruswamiEtAl2011OrderingCSP}
+给出
+\begin{equation}
+ |\mathcal L_b|\le\frac{400}{\kappa(t/2)^3}
+ =\frac{3200}{\kappa t^3}.
+\label{eq:ordering-right-candidates}
+\end{equation}
+这个界对 \(R\) 一致成立。
+
+若 \(a\) 不具有伪随机性，则选取一个见证区间 \(I_a\)
+及坐标 \(\ell_a\)，使得
+\(\operatorname{Inf}_{\ell_a}(T_{1-\kappa}F_a^{I_a})>t\)。
+加噪与坐标置换和取平均均可交换，且
+影响度是一个范数的平方，因而是凸的。故
+\begin{equation}
+ \operatorname{Inf}_{\ell_a}(T_{1-\kappa}F_a^{I_a})
+ \le\frac1h\sum_{b\in N(a)}
+ \operatorname{Inf}_{\pi_{a\to b}(\ell_a)}
+ \left(T_{1-\kappa}
+       \mathbf1_{\{O(b,z)\in I_a\}}\right).
+\label{eq:ordering-influence-average}
+\end{equation}
+每一项至多为一。平均值大于 \(t\) 迫使占比超过
+\(t/2\) 的项大于 \(t/2\)。
+将一个全局秩区间限制到右侧的一个码上，便得到
+它的相对次序中的一个区间，所以这些邻点满足
+\(\pi_{a\to b}(\ell_a)\in\mathcal L_b\)。
+
+给每个这样的 \(a\) 赋予标号 \(\ell_a\)，对其余左
+顶点任意赋予标号。对各右顶点独立地按如下方式赋标号，若
+\(\mathcal L_b\ne\varnothing\)，则均匀选取一个标号，使之取自
+\(\mathcal L_b\)，若此集为空，则取任意标号。由式
+\eqref{eq:ordering-right-candidates}，对每个
+不具有伪随机性的 \(a\)，其关联边的满足比例的期望大于
+\[
+ \frac t2\,\frac{\kappa t^3}{3200}
+ =\frac{\kappa t^4}{6400}.
+\]
+对所有左顶点都使用同一个随机右标号赋值。由期望的线性性
+及所有左顶点度相同这一事实，所得的
+平均值就是按边均匀计算的通常满足比例。
+
+若 \(V(O)>S_{\mathrm{loc}}+\chi\)，则有超过 \(\chi\) 比例的
+左顶点不具有伪随机性。事实上，若此比例为 \(g\)，则由界
+\(0\le V_a(O)\le1\) 和式 \eqref{eq:ordering-pseudorandom-bound} 得
+\(V(O)\le(1-g)S_{\mathrm{loc}}+g\le S_{\mathrm{loc}}+g\)。这样，
+前述译码器就会给出一个标号赋值，使边值大于
+\(\chi\kappa t^4/6400\)。
+因此
+\begin{equation}
+ \val(\Phi)\le\nu<\frac{\chi\kappa t^4}{6400}
+ \quad\Longrightarrow\quad
+ V(O)\le S_{\mathrm{loc}}+\chi\quad\text{对每个单射 }O.
+\label{eq:ordering-iid-soundness}
+\end{equation}
+
+剩下要做的是将独立实验转化为严格排序
+约束。令 \(D\) 表示 \(b_1,\ldots,b_k\) 两两
+不同这一事件。当 \(h\ge k\) 时，
+\begin{equation}
+ p_D:=\Pr(D)=\frac{(h)_k}{h^k},\qquad
+ \delta_h:=1-p_D\le\frac{\binom{k}{2}}h.
+\label{eq:ordering-distinct-probability}
+\end{equation}
+该概率在每个 \(a\) 处都相同，且 \(D\) 与局部实验
+相互独立。给定 \(D\) 时，\(a\) 仍服从均匀分布，
+其有序互异邻点元组在全部
+\((h)_k\) 种可能中均匀分布。此时所有输出标识符都互异，因为
+它们的第一坐标 \(b_i\) 互异。记 \(I_0\) 为这一有限
+的严格 \(P_0\) 约束的加权分布，记
+\(\OPT_{P_0}(I_0)\) 为其最大严格收益。
+
+记 \(V_D(f)\) 为在上述条件下将并列情形也包括在内的延拓
+收益的期望，用 \(V_{\neg D}(f)\) 表示以该事件的
+补事件为条件时的相应期望。对于任意秩映射 \(f\)，无论它是粗映射还是单射，都有
+\begin{equation}
+ V(f)=p_DV_D(f)+(1-p_D)V_{\neg D}(f),
+ \qquad |V_D(f)-V(f)|\le\delta_h,
+\label{eq:ordering-conditioning}
+\end{equation}
+因为所有收益都属于 \([0,1]\)。先将此式应用于
+式 \eqref{eq:ordering-iid-completeness} 中的粗映射。在该映射的每条有限纤维内，
+对互异的标识符选取一个均匀随机置换，
+各纤维之间独立，然后将各纤维按
+秩的次序串接起来。对条件分布中的每个元组，将这些
+置换限制到其标识符上，所得置换在每个秩并列类内均服从均匀分布。
+因此，这同一个随机全局次序的严格 \(P_0\) 收益的
+期望等于 \(V_D(f)\)。存在一个全局次序，其收益至少达到这个
+值。对于可靠性，单射 \(O\) 在条件分布中的每个
+元组上给出的秩都互异，故其并列延拓收益就是严格
+\(P_0\) 收益。因而，由式 \eqref{eq:ordering-iid-completeness}、
+\eqref{eq:ordering-iid-soundness} 和 \eqref{eq:ordering-conditioning}
+得到关于严格排序的界
+\begin{equation}
+\begin{aligned}
+ \mathrm{YES}:\quad&
+ \OPT_{P_0}(I_0)\ge(1-\zeta)(1-2\kappa)^k v_{\mathrm{loc}}-\delta_h,\\
+ \mathrm{NO}:\quad&
+ \OPT_{P_0}(I_0)\le S_{\mathrm{loc}}+\chi+\delta_h
+ \quad\text{若 }\nu<\chi\kappa t^4/6400.
+\end{aligned}
+\label{eq:ordering-conditioned-gap}
+\end{equation}
+这些界适用于条件分布中的 \(P_0\) 元组。应用式
+\eqref{eq:ordering-slot-permutation} 可使每个约束项都使用
+原谓词 \(\Pi\)，且各值完全不变。记这个
+输出实例为 \(I\)。
+
+现在针对指定的 \(\delta\) 选取各参数。选取
+正有理数 \(\eta\)，使得 \(10\eta<\delta\)，再选取有理数
+\(0<\kappa<1/2\)，使得 \(2\kappa k<\eta\)。置 \(K=\binom{k}{2}\)。
+取整数 \(q\) 充分大，使得
+\[
+ \frac1q\le\mu_0(\kappa),\qquad Kq^{-\kappa/2}<\eta.
+\]
+选取数据 \(J,m,\alpha\)，方法是
+在引理~\ref{lem:ordering-local-data} 中取误差为 \(\eta\)。此时两个
+解析误差函数都具有固定的参数，且对
+\(R\) 一致成立。取正有理数 \(t<1/(kq)\) 充分小，使得
+\[
+ Kq r_c(t)<\eta,\qquad r_s(kqt)<\eta.
+\]
+置 \(\chi=\eta\)。选取正有理数 \(\zeta,\nu<1\)，使得
+\[
+ \zeta<\eta,\qquad
+ \nu<\frac{\eta\kappa t^4}{6400},
+\]
+并选取整数 \(H\ge\max\{k,q\}\)，使得 \(K/H<\eta\)。
+这些选择只依赖于 \(k,\Pi,\delta\)。特别地，这些选择
+都先于 \(h\) 的选取，
+后者见引理~\ref{lem:simple-strong-left}，也先于
+定理~\ref{thm:ugc} 给出字母表。
+
+对每个 \(h\ge H\)，有 \(\delta_h<\eta\)。由局部间隙
+\eqref{eq:ordering-local-gap}、Bernoulli 不等式及式
+\eqref{eq:ordering-conditioned-gap} 得
+\[
+ \mathrm{YES}:\quad
+ \OPT_\Pi(I)\ge1-\zeta-2\kappa k-\eta-\delta_h
+ >1-4\eta>1-\delta,
+\]
+而式 \eqref{eq:ordering-pseudorandom-bound} 给出
+\[
+ \mathrm{NO}:\quad
+ \OPT_\Pi(I)\le S_{\mathrm{loc}}+\chi+\delta_h
+ <\rho_\Pi+6\eta<\rho_\Pi+\delta.
+\]
+这就对每个 \(R\) 同时证明了关于数值的断言。
+
+最后，我们明确给出编码形式的变换。一旦固定 \(R\)，
+\(c\) 的选取、乘积 \(\mu_c^{\otimes R}\) 以及
+独立的有理参数 \(2\kappa\) 噪声就构成一个固定的有限有理
+分布 \(\theta_R\)，定义在局部结果 \(\xi\) 上。这些正是上述
+局部实验的实际结果，用于解析
+比较的高斯变量不属于输出。将 \(B\) 重新编号为
+\([|B|]\)，并显式列出 \(\mathcal V=B\times[m]^R\)。
+对每个 \(a\in A\)、每个有序的
+互异邻点元组以及每个 \(\xi\in\operatorname{supp}\theta_R\)，
+列出式 \eqref{eq:ordering-iid-queries} 中的元组，并按式
+\eqref{eq:ordering-slot-permutation} 将它置换，赋予权重
+\begin{equation}
+ \frac{\theta_R(\xi)}{|A|(h)_k}.
+\label{eq:ordering-rational-weight}
+\end{equation}
+这些权重是和为一的非负有理数。列出的每个
+元组内部的标识符互异，同一元组可以出现在若干条目中。
+共有 \(|B|m^R\) 个变量，条目数至多为
+\(|A|(h)_k|\operatorname{supp}\theta_R|\)。对固定的
+\(k,m,R,\theta_R\)，这些计数都是图的显式规模的多项式量级，
+即使 \(h\) 变化时也如此。由于可为
+\(\theta_R\) 选取一个固定的公分母，每个权重的
+比特数为 \(O(\log|A|+k\log h)\) 加一个固定常数。标识符的
+比特数为 \(O(\log|B|)\) 加一个固定常数。因此，
+当下列参数固定时，可在确定性多项式时间内精确枚举这些条目，这个参数就是
+\(R\)，正如所断言。
+\end{proof}
+
+同样的约束项列表编码也说明，可以用确定性算法达到
+第~\ref{sec:consequences}~节中的随机排序保证。每次给出下一个
+变量，由此构建一个次序。若某约束中恰有 \(s\) 个
+变量已经给出，则其条件成功
+概率按如下方式计算。在 \(\Pi\) 中计算满足下列要求的置换数，即其前
+\(s\) 个位置按已给出的次序列出那些变量在约束中所占的位置，再将该计数除以
+\((k-s)!\)。检视固定集合 \(S_k\) 即可算出这个概率。
+对下一个变量的每种选法，按列出的有理权重对这些概率
+加权求和，并选取下一个变量，使所得的条件
+期望至少为所有选法的平均值。
+这就使期望保持不低于初始值 \(|\Pi|/k!\)。所有比较
+都是精确的，且所需时间是输入比特长度的多项式。各
+权重分母之积的比特长度至多为这些分母的编码总长度，
+而阶乘分母在 \(k\) 固定时具有常数规模。
+变量列表是显式的，所以前缀构造的步数及
+候选选法数也都是多项式量级。

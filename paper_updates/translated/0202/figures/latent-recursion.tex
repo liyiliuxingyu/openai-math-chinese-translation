@@ -1,0 +1,35 @@
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+ every node/.style={font=\small,align=center},
+ block/.style={draw=linkblue!80!black,rounded corners=2pt,
+ text width=3.3cm,inner sep=7pt,minimum height=14mm},
+ flow/.style={-{Latex[length=2mm]},thick}]
+\node[block] (left) at (0,0)
+ {一个子节点的输入\\$u_{AJ}\in P_{t-1}$\\$J C_{t-1}(u_{AJ})$};
+\node[block,draw=red!70!black] (selected) at (4.8,0)
+ {所选子节点的输入\\$u_{A_*J_*}+\xi_{t-1}$\\$J_*C_{t-1}(u_{A_*J_*}+\xi_{t-1})$};
+\node[block] (right) at (9.6,0)
+ {其他子节点的输入\\$u_{AJ}\in P_{t-1}$\\$J C_{t-1}(u_{AJ})$};
+\node at (2.4,0) {$\cdots$};
+\node at (7.2,0) {$\cdots$};
+\node[block,text width=7cm] (sum) at (4.8,-2)
+ {对所有子节点 $(A,J)\in\mathcal I$ 求和\\
+ 带噪声的聚合值 $(x',y')=(x,y)+J_*\Delta$};
+\draw[flow] (left.south) -- (sum.north west);
+\draw[flow,draw=red!70!black] (selected) -- (sum);
+\draw[flow] (right.south) -- (sum.north east);
+\node[block,text width=7cm] (out) at (4.8,-3.8)
+ {带噪声的父节点输出 $y'+Q(x')\in B$};
+\draw[flow] (sum) -- (out);
+\end{tikzpicture}
+\caption{加性噪声下潜在递归中的一层。
+输入空间是以所有子节点的指标 $(A,J)$ 为下标的乘积，只有一个
+均匀选中的子节点受到扰动。将每个子节点的输出嵌入
+$U_A\le X\oplus B$，将所有嵌入后的输出相加，再在父节点处应用一次二次
+映射。这里 $(x,y)$ 是初始聚合值，
+而 $\Delta$ 是所选子节点的输出差，所以带噪声的
+聚合值为 $(x',y')=(x,y)+J_*\Delta$。图中省略的子节点遵循
+相同的规则。图中突出显示的扰动在父节点处可能会消失。}
+\label{fig:latent-recursion}
+\end{figure}

@@ -1,0 +1,344 @@
+\section{秩展布与保留下来的次序}
+\label{sec:ranks}
+
+构造中所用的秩嵌入分布使得在不同
+位置三元组处的比较几乎无法区分。我们先证明
+这一断言，再说明它如何把保留下来的拓扑序转化为
+相容的单调布尔函数。
+
+\subsection{递增嵌入上的分布}
+
+对有限集 $S$，以 $\binom{S}{3}$ 表示其所有三元子集组成的集合，
+当 $S$ 有序时，每个子集都按递增顺序表示。对于概率
+测度 $\mu,\mu'$，设它们定义在同一个有限空间 $\Omega$ 上，我们采用如下约定
+\[
+  \TV(\mu,\mu')=\max_{\mathcal A\subseteq\Omega}
+     \abs{\mu(\mathcal A)-\mu'(\mathcal A)}.
+\]
+
+\begin{lemma}[秩展布]
+\label{lem:rank-spreading}
+对每个整数 $L\ge3$ 及每个 $\eta>0$，存在整数 $N\ge L$
+以及递增映射
+$\psi\colon[L]\hookrightarrow[N]$ 上的一个有理概率分布，使得对所有
+$I,I'\in\binom{[L]}{3}$，
+\begin{equation}
+\label{eq:rank-spreading-tv}
+  \TV\bigl(\mathcal L(\psi(I)),\mathcal L(\psi(I'))\bigr)\le\eta.
+\end{equation}
+这里 $\mathcal L$ 表示随机变量的分布，
+式~\eqref{eq:rank-spreading-tv} 中的所有分布都使用同一个随机映射 $\psi$。
+\end{lemma}
+
+\begin{proof}
+选取正数 $\delta<\eta/2$。令
+$\mathcal I=\binom{[L]}{3}$。将 $[0,1]$ 划分为有限个（$b$ 个）
+区间，每个区间的直径至多为 $\delta$，边界点归入其
+相邻区间中的一个。由关于三元组的有限 Ramsey 定理
+\cite[定理~B]{Ramsey1930}，存在 $N$，使得
+$\binom{[N]}{3}$ 的任何至多使用 $b^{\abs{\mathcal I}^2}$ 种颜色的着色，都有一个
+大小为 $L$ 的单色集。
+
+考虑以下有限零和游戏。极小化方选取
+递增映射 $\psi\colon[L]\hookrightarrow[N]$。极大化方
+选取三元组 $(I,I',\mathcal A)$，其中 $I,I'\in\mathcal I$ 且
+$\mathcal A\subseteq\binom{[N]}{3}$。极大化方的收益为
+\[
+  \ind{\psi(I)\in\mathcal A}-\ind{\psi(I')\in\mathcal A}.
+\]
+固定极大化方的任意混合策略 $\tau$。令
+$w_{I,I'}$ 为其中有序对 $(I,I')$ 的边缘概率。当
+$w_{I,I'}>0$ 时，对 $Z\in\binom{[N]}{3}$ 定义
+\[
+  q_{I,I'}(Z)=\Pr_{\tau}[Z\in\mathcal A\mid I,I'];
+\]
+令 $q_{I,I'}(Z)=0$，若 $w_{I,I'}=0$。
+按照包含下述概率值的区间组成的向量给 $Z$ 着色，其中概率值为 $q_{I,I'}(Z)$，
+每个有序对 $(I,I')\in\mathcal I^2$ 对应一个区间。可能的
+颜色数至多为 $b^{\abs{\mathcal I}^2}$，所以存在一个单色的
+$L$ 元集。以 $\psi$ 表示它的递增枚举。对每个
+有序对 $(I,I')$，$\psi(I)$ 与 $\psi(I')$ 都是这个
+集合中的三元组，因而
+\[
+  \abs{q_{I,I'}(\psi(I))-q_{I,I'}(\psi(I'))}\le\delta.
+\]
+所以对抗 $\tau$ 时的期望收益至多为
+\[
+  \sum_{I,I'\in\mathcal I}w_{I,I'}\,
+   \bigl(q_{I,I'}(\psi(I))-q_{I,I'}(\psi(I'))\bigr)
+  \le\delta.
+\]
+数 $N$ 根据颜色数的一个上界选定，这个上界
+不依赖于 $\tau$。因此对极大化方的每个混合策略，都有一个
+纯策略作为应对，使收益至多为 $\delta$。
+
+由有限极小极大定理 \cite[第~II.3 节]{vonNeumann1928}，存在
+递增映射上的一个概率分布 $\mu$，使得对抗
+每个纯检验时的期望收益至多为 $\delta$。在同一个有限空间上选取有理概率
+分布 $\widehat\mu$，使得
+\[
+  \sum_{\psi}\abs{\widehat\mu(\psi)-\mu(\psi)}<\eta/2.
+\]
+这样的分布在有限概率单纯形中稠密。由于
+每个收益都落在 $[-1,1]$ 内，这一替换使任意期望收益的
+改变量的绝对值小于 $\eta/2$。因此，每个纯检验的期望收益都小于
+$\delta+\eta/2<\eta$，这里所用分布为 $\widehat\mu$。所取有序对既包括
+$(I,I')$ 也包括 $(I',I)$，且 $\mathcal A$ 遍历
+$\binom{[N]}{3}$ 的全部子集。由所得不等式即得
+式~\eqref{eq:rank-spreading-tv}。
+\end{proof}
+
+\subsection{由秩比较得到的布尔函数}
+
+在本节余下部分以及
+第~\ref{sec:prefix}--\ref{sec:soundness} 节中，假设所构造的
+加权有向图有反馈顶点集 $F$，其代价至多为 $D$。
+固定保留下来的顶点的一个全拓扑序 $\prec$。每个
+秩顶点都被保留，因为它的权重为 $D+1$。特别地，各
+常值顶点满足
+\[
+  o_1\prec o_2\prec\cdots\prec o_N.
+\]
+在固定 $F$ 及这一次序之后才抽取
+后续的所有随机数据。在总质量为 $W$ 的一族检验中，$F$
+在这一族中支付的删除代价恰好为 $W$ 乘以该族采样得到的检验
+顶点属于 $F$ 的概率。
+
+对允许的元组 $\mathbf d$、子集 $E\subseteq\Lambda_{\mathbf d}$、
+指标 $1\le a<c<h\le L$，定义
+\begin{equation}
+\label{eq:rank-comparison-bits}
+  G_{\mathbf d}(E;a,c,h)
+   =\ind{b_{\mathbf d}^{\psi}(E;a,h)\prec o_{\psi(c)}},
+  \qquad
+  g_{\mathbf d}(E)=G_{\mathbf d}(E;2,15,L-1).
+\end{equation}
+在记号中略去这些函数对所抽取的嵌入 $\psi$ 的
+依赖性。
+
+\begin{definition}[良好元组]
+\label{def:good-tuple}
+称三元组 $(a,c,h)$ \emph{可用}，若
+\begin{equation}
+\label{eq:usable-triples}
+  5\le c\le L-5,\qquad 2\le a<c,\qquad c+2\le h\le L.
+\end{equation}
+称元组 $\mathbf d$ \emph{在 $\psi$ 处良好}，若
+\[
+  G_{\mathbf d}(E;a,c,h)=g_{\mathbf d}(E)
+\]
+对每个 $E\subseteq\Lambda_{\mathbf d}$ 及每个可用三元组都成立。
+否则称它\emph{在 $\psi$ 处不良}。
+\end{definition}
+
+\begin{lemma}[良好的概率]
+\label{lem:goodness}
+对每个固定的允许元组 $\mathbf d$，
+\begin{equation}
+\label{eq:goodness-probability}
+  \Pr_{\psi}[\mathbf d\text{ 在 }\psi\text{ 处不良}]
+  \le 3\eta L^3 2^{\abs{\Lambda_{\mathbf d}}}
+  \le\rho.
+\end{equation}
+同一上界 $\rho$ 在 $\mathbf d$ 的抽取独立于
+$\psi$ 时也成立。
+\end{lemma}
+
+\begin{proof}
+固定 $\mathbf d$ 及 $E\subseteq\Lambda_{\mathbf d}$。对整数
+$r_1<r_2<r_3$，设它们属于 $[N]$，令 $x_{r_1,r_3}$ 为如下剖面，其值
+为 $r_1$（在 $E$ 上）及 $r_3$（在其补集上）。一旦固定保留下来的
+次序，函数
+\[
+  (r_1,r_2,r_3)\longmapsto
+    \ind{b_{\mathbf d}(x_{r_1,r_3})\prec o_{r_2}}
+\]
+就是仅依赖于该三元组的确定性布尔函数。对它应用
+引理~\ref{lem:rank-spreading} 可知，
+\begin{equation}
+\label{eq:comparison-expectations}
+  \abs{\E_{\psi}G_{\mathbf d}(E;a,c,h)
+       -\E_{\psi}G_{\mathbf d}(E;a',c',h')}\le\eta
+\end{equation}
+对于任意两个递增位置三元组都成立，无论它们是否可用。
+
+式~\eqref{eq:comparison-expectations} 比较的是期望，单靠它
+并不能控制同一个嵌入下的不一致性。我们通过逐点有序的比特对
+得到这样的控制，因为对这类比特对，
+不一致的概率等于期望之差的绝对值。
+固定可用三元组 $(a,c,h)$，简记
+\[
+\begin{split}
+  A_0&=G_{\mathbf d}(E;2,15,L-1),\\
+  A_1&=G_{\mathbf d}(E;2,c,L-1),\\
+  A_2&=G_{\mathbf d}(E;1,c,c+1),\\
+  A_3&=G_{\mathbf d}(E;a,c,h).
+\end{split}
+\]
+比特 $A_0$ 及 $A_1$ 将同一个秩顶点与两个常值
+顶点作比较。它们逐点有序，即 $A_0\le A_1$（若 $c\ge15$），而
+$A_1\le A_0$（若 $c\le15$）。因此式~\eqref{eq:comparison-expectations}
+给出 $\Pr[A_0\ne A_1]\le\eta$。
+
+顶点 $b_{\mathbf d}^{\psi}(E;1,c+1)$ 的剖面在
+每个坐标处都严格小于下述顶点的剖面，即
+$b_{\mathbf d}^{\psi}(E;2,L-1)$。在 $E$ 上使用 $1<2$，在其
+补集上使用 $c+1<L-1$。从前一个顶点到
+后一个顶点的严格秩弧迫使 $A_2\ge A_1$。类似地，$1<a$ 及 $c+1<h$ 蕴含
+$A_2\ge A_3$。将式~\eqref{eq:comparison-expectations}
+应用于上述有序对得到
+\[
+  \Pr[A_1\ne A_2]\le\eta,
+  \qquad \Pr[A_2\ne A_3]\le\eta.
+\]
+并集界给出
+\[
+  \Pr\bigl[G_{\mathbf d}(E;a,c,h)\ne g_{\mathbf d}(E)\bigr]
+  \le3\eta.
+\]
+共有至多 $L^3$ 个可用三元组和
+$2^{\abs{\Lambda_{\mathbf d}}}$ 个子集 $E$。再次使用并集界即证得
+式~\eqref{eq:goodness-probability} 的第一个不等式。
+每个允许元组的长度至多为 $T$，且每个槽位的字母表
+大小至多为 $m$，故 $\abs{\Lambda_{\mathbf d}}\le m^T$。由选取条件
+$3\eta L^3 2^{m^T}\le\rho$ 便证得第二个不等式。最后，
+对任意元组分布将逐点界取平均，只要求该分布独立于
+$\psi$，即得最后一个断言。
+\end{proof}
+
+引理~\ref{lem:goodness} 中的次序可以依赖于整个加权
+构造，包括其中的秩分布。论证只用到
+在重新抽取 $\psi$ 前已经固定了这一次序这一事实。此外，
+式~\eqref{eq:goodness-probability} 也没有断言
+所有元组同时良好。在后续估计中，我们对采样所得的
+元组使用该式给出的界。
+
+\begin{lemma}[单调性]
+\label{lem:monotonicity}
+若 $\mathbf d$ 在 $\psi$ 处良好，则
+$g_{\mathbf d}\colon2^{\Lambda_{\mathbf d}}\to\{0,1\}$ 单调，即
+\[
+  E\subseteq E'\quad\Longrightarrow\quad
+  g_{\mathbf d}(E)\le g_{\mathbf d}(E').
+\]
+此外，
+\[
+  g_{\mathbf d}(\varnothing)=0,
+  \qquad g_{\mathbf d}(\Lambda_{\mathbf d})=1.
+\]
+\end{lemma}
+
+\begin{proof}
+对 $E\subseteq E'$，比较
+\[
+  b_{\mathbf d}^{\psi}(E';2,17)
+  \quad\text{与}\quad
+  b_{\mathbf d}^{\psi}(E;3,18).
+\]
+第一个剖面处处严格较小，因为在
+$E$、$E'\setminus E$ 及 $\Lambda_{\mathbf d}\setminus E'$ 中的指标对
+依次为 $(2,3)$、$(2,18)$ 及 $(17,18)$。因此由秩弧
+可知
+\[
+  G_{\mathbf d}(E';2,15,17)
+  \ge G_{\mathbf d}(E;3,15,18).
+\]
+两个三元组都可用，因而由良好性知这两个比特分别是
+$g_{\mathbf d}(E')$ 和 $g_{\mathbf d}(E)$。对于两个极端集合，
+参照剖面是 $o_{\psi(L-1)}$（当 $E=\varnothing$ 时）及
+$o_{\psi(2)}$（当 $E=\Lambda_{\mathbf d}$ 时）。它们相对于
+$o_{\psi(15)}$ 的位置给出了所断言的值。
+\end{proof}
+
+\begin{lemma}[前缀相容性]
+\label{lem:compatibility}
+设 $\mathbf s w$ 是 $\mathbf s$ 的一个允许的扩充。对每个
+$E\subseteq\Lambda_{\mathbf s}$ 和每个递增三元组 $(a,c,h)$，
+\begin{equation}
+\label{eq:prefix-lift-bits}
+  G_{\mathbf s w}(E\times\Lambda_w;a,c,h)
+  =G_{\mathbf s}(E;a,c,h).
+\end{equation}
+特别地，
+$g_{\mathbf s w}(E\times\Lambda_w)=g_{\mathbf s}(E)$。
+若 $\mathbf s w$ 在 $\psi$ 处良好，则 $\mathbf s$ 也如此。
+对于删去末尾若干槽位所得的前缀，同样的结论也
+成立。
+\end{lemma}
+
+\begin{proof}
+在 $\Lambda_{\mathbf s w}$ 上考虑如下剖面，它取值 $\psi(a)$ 于
+$E\times\Lambda_w$ 上，在其他位置取值 $\psi(h)$。这一剖面是
+$\Lambda_{\mathbf s}$ 上的相应剖面在
+略去最后一个槽位的投影下的拉回。定义~\ref{def:rank-graph} 将这
+两个秩顶点认同。它们与同一个常值标记的比较
+完全相同，从而证得式~\eqref{eq:prefix-lift-bits}。将此
+恒等式分别应用于参照三元组及每个可用三元组，由
+扩充的良好性可知较短的元组对每个子集 $E$ 也良好。
+迭代便证得最后一个断言。即使一个游戏顶点出现在
+多个槽位中，在形式乘积字母表上也仍然成立上述
+投影恒等式。
+\end{proof}
+
+\subsection{何时必须删除通配符检验}
+
+\begin{lemma}[通配符的强制作用]
+\label{lem:wildcard-forcing}
+考虑通配符检验顶点 $v_{\mathrm{test}}$，其定义见
+定义~\ref{def:wildcard}，相应的元组为 $\mathbf d$，嵌入为 $\psi$，
+有序单元为 $C_1,\ldots,C_k$，标星集为 $Z$。假设
+$\mathbf d$ 在 $\psi$ 处良好。对整数 $d$，设 $0\le d\le k$，
+置
+\[
+  E=\Bigl(\bigcup_{\ell=1}^{d}C_\ell\Bigr)\setminus Z.
+\]
+若
+\begin{equation}
+\label{eq:wildcard-forcing-criterion}
+  g_{\mathbf d}(E)=0,
+  \qquad g_{\mathbf d}(E\cup Z)=1,
+\end{equation}
+则 $v_{\mathrm{test}}\in F$。
+\end{lemma}
+
+\begin{proof}
+置 $c=10d+15$，并定义秩顶点
+\[
+  v^-=b_{\mathbf d}^{\psi}(E;2,c+2),
+  \qquad
+  v^+=b_{\mathbf d}^{\psi}(E\cup Z;c-2,L-1).
+\]
+我们先检验通配符顶点的关联弧。若
+$\lambda\in C_\ell\setminus Z$ 且 $\ell\le d$，则
+$\lambda\in E$，故两个剖面的取值分别为 $\psi(2)$ 及
+$\psi(c-2)$。不等式
+\[
+  2<10\ell+10\le10d+10<c-2
+\]
+表明这两个值分别严格小于及严格大于
+$z_\ell=\psi(10\ell+10)$。若改为 $\ell>d$，则
+$\lambda\notin E\cup Z$，故两个剖面的取值为 $\psi(c+2)$ 及
+$\psi(L-1)$。此时
+\[
+  c+2=10d+17<10\ell+10
+  \le10k_{\max}+10=L-20<L-1,
+\]
+这也给出了所需的严格不等式。因此所构造的
+有向图含有弧
+\[
+  v^-\longrightarrow v_{\mathrm{test}}\longrightarrow v^+.
+\]
+空单元在这些检验中不施加任何条件。当
+$d=0$ 时没有第一种情形，当 $d=k$ 时没有第二种情形。
+
+由于 $0\le d\le k\le k_{\max}$ 及 $L=10k_{\max}+30$，
+\[
+  15\le c\le L-15.
+\]
+所以 $(2,c,c+2)$ 及 $(c-2,c,L-1)$ 都是可用三元组。
+由良好性及式~\eqref{eq:wildcard-forcing-criterion} 可知，
+$v^-$ 不排在 $o_{\psi(c)}$ 之前，而 $v^+$ 排在它之前。
+若 $v_{\mathrm{test}}$ 被保留，则所示路径将给出
+$v^-\prec v_{\mathrm{test}}\prec v^+\prec o_{\psi(c)}$，矛盾。
+故 $v_{\mathrm{test}}\in F$。
+\end{proof}

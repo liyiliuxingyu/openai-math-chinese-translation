@@ -1,0 +1,355 @@
+\section{保留自身问题方差的限制}
+\label{sec:restriction}
+
+上一节的函数具有量级为 \(d\) 的方差，
+但用于提取标号的函数必须仅依赖于一个
+位置自身的问题和权重。我们将冻结除一个批次以外的所有位置，
+该批次含有 \(h\) 个位置，并在恰好具有这种依赖关系的条件平均中保留量级为 \(h\) 的
+方差。不同位置的问题
+因共享位置对的种子而相关，因此我们的正交分解
+使用相互独立的种子和权重本身。
+
+设 \(d\geq4\) 及 \(r,M\geq1\) 为整数，置
+\(\mathcal E=\binom{[d]}2\)。对每个 \(e\in\mathcal E\)，抽取
+\(c_e\)，使之均匀分布在 \([M]\) 上，各个 \(e\) 对应的抽样相互独立。在每个
+端点 \(j\in e\) 处，这个种子揭示一个问题
+\(Q_{e,j}(c_e)\)，其中 \(Q_{e,j}\) 是一个取值于有限集的固定映射。
+我们不假设来自同一种子的两个问题相互独立。
+在构造中，对 \(e=\{j,k\}\)，其中 \(j<k\)，这些映射为
+\(Q_{e,j}(c)=x_c\) 和 \(Q_{e,k}(c)=y_c\)。
+独立于所有种子，抽取 \(s_j\)，使之均匀分布在 \([-1,1]^r\) 上，
+对每个 \(j\in[d]\) 都如此，不同 \(j\) 的抽样相互独立。本节中的所有期望和
+\(L^2\) 范数最初都是针对由此得到的乘积分布而言的，
+该分布定义在
+\[
+ \Omega=[M]^{\mathcal E}\times([-1,1]^r)^d.
+\]
+
+我们先明确给出引理中的限制和条件平均。
+给定一个有界的 Borel 可测函数 \(f(\mathbf c,\mathbf s)\) 及一个集合
+\(J\subseteq[d]\)，相应的\emph{冻结数据}为
+\begin{equation}\label{res:frozen-data}
+ \mathbf a=
+ \bigl((c_e)_{e\notin\binom J2},(s_k)_{k\notin J}\bigr).
+\end{equation}
+固定这些值后，就得到一个函数 \(f^*\)，其自变量为隐藏种子
+\((c_e)_{e\in\binom J2}\) 以及权重 \((s_j)_{j\in J}\)，它们服从
+原来的乘积分布。对 \(j\in J\)，记
+\[
+ u_j=\bigl(Q_{\{j,k\},j}(c_{\{j,k\}})\bigr)_{k\in J\setminus\{j\}},
+\]
+其中各项按 \(k\) 的递增顺序排列。如下定义
+\(H_j^{J,\mathbf a}(u,s)\)，将 \(s_j=s\) 代入 \(f^*\)，
+再以 \(u_j=u\) 为条件对余下的变量取平均。具体来说，
+每个关联的隐藏种子 \(c_{\{j,k\}}\) 都均匀地从
+\(Q_{\{j,k\},j}\) 的纤维中抽取，所用纤维由
+\(u\) 的相应分量指定。这些抽样相互独立。其他隐藏种子以及其他
+权重保持其原来的独立分布。对概率为零的
+问题元组，置 \(H_j^{J,\mathbf a}=0\)。这一定义采用
+代入冻结值之后的普通有限平均与立方体上的
+积分，所以即使 \(\mathbf a\) 含有连续的
+坐标，也能据此定义相应的平均。将 \(H_j^{J,\mathbf a}\) 简记为 \(H_j\)，
+这里假定限制已固定。
+
+\begin{lemma}[限制下的自身问题方差]
+\label{res:private-variance}
+设 \(\nu>0\)，设 \(h\) 为整数且 \(2\leq h\leq d\)。
+假设有界 Borel 可测函数 \(f\) 定义在 \(\Omega\) 上，满足
+\begin{equation}\label{res:variance-hypotheses}
+ \E_{\mathbf s}f(\mathbf c,\mathbf s)=0
+       \quad\text{对每个 }\mathbf c\text{ 成立},
+ \qquad \E f^2\geq\nu d.
+\end{equation}
+另假设在所有未提及的坐标均
+保持固定时，以下振荡界成立，
+\begin{enumerate}[label=\textup{(\roman*)}]
+ \item 改变一个权重块 \(s_j\)，则 \(f\) 的改变量至多为 \(2\)。
+ \item 改变一个种子 \(c_e\)，则 \(f\) 的改变量至多为 \(4\)。
+ \item 对任意 \(k\in[d]\)，同时改变关联于
+ \(k\) 的种子，而保持 \(Q_{\{k,j\},j}(c_{\{k,j\}})\) 不变，对每个
+ \(j\ne k\) 都如此，则 \(f\) 的改变量至多为 \(2\)。
+\end{enumerate}
+若
+\begin{equation}\label{res:scale}
+ 16h+32h^2\leq\frac{\nu d}{2},
+\end{equation}
+则存在一个固定的 \(h\) 元集合 \(J\) 以及固定的冻结数据
+\(\mathbf a\)，使得
+\begin{equation}\label{res:variance}
+ \sum_{j\in J}\E_{u_j}\Var_{s_j}H_j(u_j,s_j)
+       \geq\frac{\nu h}{4}.
+\end{equation}
+式 \eqref{res:variance} 中的分布是上面所述余下隐藏
+种子和批次权重的乘积分布。特别地，它不以
+涉及余下这些变量的一次抽样的事件为条件。
+\end{lemma}
+
+\begin{proof}
+条件均值 \(H_j\) 对除下述权重块以外的所有未冻结权重取平均，该权重块是
+\(s_j\)。它还对每个不含 \(j\) 的位置对上的隐藏种子取平均，
+而只保留 \(j\) 在每个关联于 \(j\) 的隐藏位置对上的问题。
+这就是取平均可能损失信息的三种方式。
+我们使用与
+Efron--Stein 方法~\cite[第~2~节]{EfronStein1981} 相关的乘积空间正交分解，显式给出所需的
+投影恒等式。我们将每个分量指派给一个
+它所依赖的权重块，并考察一个随机批次在何种情形下能在
+所指派的条件均值中保留这一分量。振荡
+界控制通过每种平均方式损失的能量。
+
+\paragraph{平均投影及权重支撑。}
+令 \(W_j^0\) 对权重块 \(s_j\) 取平均，保留所有其他
+坐标，并置 \(W_j^1=\operatorname{Id}-W_j^0\)。令 \(P_e^0\)
+对种子 \(c_e\) 取平均。对 \(j\in e\)，令 \(O_{e,j}\) 以
+该种子的问题 \(Q_{e,j}(c_e)\) 为条件，对该种子取平均，并保留
+所有其他坐标。每次取平均都是一个正交投影，所在空间为
+\(L^2(\Omega)\)。事实上，取两次平均得到同一个函数，而对
+保留的数据积分即可看出自伴性。此外，
+\[
+ \operatorname{ran}(P_e^0)\subseteq\operatorname{ran}(O_{e,j}),
+ \qquad P_e^0O_{e,j}=O_{e,j}P_e^0=P_e^0.
+\]
+由乘积分布及 Fubini 定理，不同坐标上的算子可交换。
+同一个种子上的两个端点投影 \(O_{e,j},O_{e,k}\)
+未必可交换，我们也不假设它们可交换。
+
+对 \(S\subseteq[d]\)，置
+\[
+ \Pi_S=\prod_{j\in S}W_j^1\prod_{j\notin S}W_j^0,
+ \qquad f_S=\Pi_Sf.
+\]
+展开 \(\prod_j(W_j^0+W_j^1)\) 可得 \(f=\sum_Sf_S\)。
+不同的 \(S\) 给出正交的分量，因为其投影
+在某个位置上有因子 \(W_j^0W_j^1=0\)。第一个条件
+见式 \eqref{res:variance-hypotheses}，它表明 \(f_\varnothing=0\)。
+此外，
+\(f-W_j^0f=\sum_{S\ni j}f_S\)，从而
+\begin{equation}\label{res:weight-degree}
+ \sum_{S\ne\varnothing}|S|\|f_S\|_2^2
+   =\sum_{j=1}^d\|f-W_j^0f\|_2^2
+   \leq4d.
+\end{equation}
+事实上，在固定其他坐标所得到的每条纤维上，由
+单个权重块的振荡界可知 \(|f-W_j^0f|\leq2\)。
+
+\paragraph{细化种子坐标。}
+对每个非空的 \(S\)，选取一个指定位置 \(j(S)\in S\)，
+所用规则固定，例如 \(j(S)=\min S\)。这个选择仅依赖于
+支撑 \(S\)。令 \(j=j(S)\)，按如下投影对各个种子坐标
+作分解，
+\[
+ \begin{array}{ll}
+ j\notin e:
+   &P_e^0,\quad\operatorname{Id}-P_e^0,\\[3pt]
+ j\in e:
+   &P_e^0,\quad O_{e,j}-P_e^0,\quad\operatorname{Id}-O_{e,j}.
+ \end{array}
+\]
+由刚才证明的值域嵌套关系，第二行中的三个投影
+两两正交，且其和为恒等算子。在每个种子处作出从所示投影中选取一个的
+选择 \(\omega\)，令
+\(f_{S,\omega}\) 为将这些投影的乘积作用到 \(f_S\) 上的结果。对固定的
+\(S\)，这些分量给出 \(f_S\) 的一个正交分解。
+种子投影与所有权重投影都可交换，所以每个
+\(f_{S,\omega}\) 仍属于 \(\operatorname{ran}(\Pi_S)\)。
+因此，对应于不同 \(S\) 的分量也正交，
+即使细化种子时所用的端点可能随 \(S\) 而变。
+于是
+\begin{equation}\label{res:component-energy}
+ \sum_{S,\omega}\|f_{S,\omega}\|_2^2=\|f\|_2^2,
+\end{equation}
+此处及下文，这些求和均遍历非空的 \(S\) 及其容许的
+选择 \(\omega\)。
+
+令 \(T_{S,\omega}\subseteq\mathcal E\) 表示所选投影
+不是 \(P_e^0\) 的种子组成的集合。令
+\(N_{S,\omega}\subseteq[d]\setminus\{j(S)\}\) 表示下述位置组成的集合，即
+满足如下条件的位置 \(k\)，在 \(e=\{j(S),k\}\) 处的投影为
+\(\operatorname{Id}-O_{e,j(S)}\)。这些就是
+指定位置的自身问题未保留的关联分量。
+对每个固定的 \(e\)，应用 \(\operatorname{Id}-P_e^0\) 恰好保留
+满足 \(e\in T_{S,\omega}\) 的分量。因此，由正交性及
+单个种子的振荡界得到
+\begin{equation}\label{res:seed-degree}
+ \sum_{S,\omega}|T_{S,\omega}|\|f_{S,\omega}\|_2^2
+  =\sum_{e\in\mathcal E}\|f-P_e^0f\|_2^2
+  \leq16\binom d2\leq8d^2.
+\end{equation}
+这里 \(|f-P_e^0f|\leq4\) 可以通过对振荡至多
+为 \(4\) 的各值取平均得到。
+
+到此为止，普通的种子能量界的量级为 \(d^2\)。
+对于避开指定位置的隐藏位置对，这已经足够，
+因为两个端点都必须进入小批次。但这还不足以处理
+隐藏的关联种子，因为这样的种子只需要再有一个端点进入
+批次。下一项估计通过一次对整个星形进行重采样，将相关的关联能量
+降到 \(d\) 的量级。
+
+\paragraph{将剩余分量计入各星形。}
+对每个 \(k\in[d]\)，定义
+\[
+ D_k=\prod_{j\ne k}O_{\{k,j\},j}.
+\]
+这些因子作用在互异的种子坐标上，故这是一个正交
+投影。更具体地说，它保留了所有权重、所有不
+关联于 \(k\) 的种子，以及在另一端点收到的问题，后者来自每个关联于
+\(k\) 的种子。给定这些数据后，各关联种子在各自的纤维上具有相互独立的
+条件分布，它们的乘积恰好给出了
+上列算子。\Cref{fig:star} 展示了该操作保留的信息。
+假设~\textup{(iii)} 给出如下振荡界，即
+\(f\) 在每条这样的纤维上的振荡至多为 \(2\)。由此可得
+\begin{equation}\label{res:star-energy}
+ \|f-D_kf\|_2^2\leq4.
+\end{equation}
+\input{figures/star}
+
+对指定位置为 \(j\) 的分量，我们将
+\(\{j,k\}\) 上不可见的信息计入以 \(k\) 为中心的星形，因为该星形保留了
+\(j\) 在这一位置对上的问题。对每个 \(j\ne k\)，
+\(D_k\) 的值域都包含于
+\(O_{\{k,j\},j}\) 的值域中。到较大闭子空间的距离
+不超过到较小闭子空间的距离。因此对每个 \(v\in L^2\)，
+\[
+ \|(\operatorname{Id}-O_{\{k,j\},j})v\|_2^2
+       \leq\|(\operatorname{Id}-D_k)v\|_2^2.
+\]
+对固定的 \(S\) 和 \(k\ne j(S)\)，由相应的种子分解可知，
+\((\operatorname{Id}-O_{\{k,j(S)\},j(S)})f_S\) 恰好是
+满足 \(k\in N_{S,\omega}\) 的分量之和。因此
+\begin{align}
+ \sum_{S,\omega}|N_{S,\omega}|\|f_{S,\omega}\|_2^2
+  &=\sum_{S\ne\varnothing}\sum_{k\ne j(S)}
+    \|(\operatorname{Id}-O_{\{k,j(S)\},j(S)})f_S\|_2^2
+       \notag\\
+  &\leq\sum_{k=1}^d\sum_{S\ne\varnothing}
+       \|(\operatorname{Id}-D_k)f_S\|_2^2
+       \notag\\
+  &=\sum_{k=1}^d\|(\operatorname{Id}-D_k)f\|_2^2
+    \leq4d.\label{res:residual-degree}
+\end{align}
+这里的不等式应用了前面的投影界，并加上了满足
+\(j(S)=k\) 的各个非负项。接下来的
+等号利用了 \(D_k\) 与权重投影可交换这一事实，
+故不同的 \(f_S\) 的像仍然正交。这个论证
+既没有用到不同的 \(D_k\) 的乘积，也没有用到
+同一个种子上两个相对端点投影的可交换性。
+
+现在已经得到了三个能量预算，权重相互作用的代价
+至多为 \(4d\)，所有非常数种子的代价至多为 \(8d^2\)，而在指定问题下
+隐藏的关联信息的代价至多为 \(4d\)。
+接下来精确检验一个限制保留了这些分量中的哪些分量。
+
+\paragraph{限制所保留的分量。}
+对固定的 \(J\) 和 \(j\in J\)，定义投影
+\begin{equation}\label{res:restriction-operator}
+ K_{J,j}=
+ W_j^1\prod_{k\in J\setminus\{j\}}W_k^0
+ \prod_{e\in\binom{J\setminus\{j\}}2}P_e^0
+ \prod_{k\in J\setminus\{j\}}O_{\{j,k\},j}.
+\end{equation}
+这里所有种子因子均作用在互异的坐标上。在应用
+\(W_j^1\) 之前，这些算子恰好对未冻结数据中除
+自身问题 \(u_j\) 和自身权重 \(s_j\) 之外的全部数据取平均。它们将
+冻结数据 \(\mathbf a\) 作为变量保留。最后的中心化
+\(W_j^1\) 减去关于 \(s_j\) 的均值，这个权重块独立于
+保留的种子信息。因此，
+\[
+ K_{J,j}f
+  =H_j^{J,\mathbf a}(u_j,s_j)
+    -\E_{s'_j}H_j^{J,\mathbf a}(u_j,s'_j)
+\]
+成立，这里两边都是原乘积空间上的函数。若
+\[
+ \mathcal V(J,\mathbf a)=
+     \sum_{j\in J}\E_{u_j}\Var_{s_j}H_j^{J,\mathbf a}(u_j,s_j),
+\]
+则对最初随机的冻结数据积分得到
+\begin{equation}\label{res:restriction-variance}
+ \E_{\mathbf a}\mathcal V(J,\mathbf a)
+     =\sum_{j\in J}\|K_{J,j}f\|_2^2.
+\end{equation}
+该恒等式仅使用独立的种子坐标。以
+自身问题为条件，将每个关联的隐藏种子限制到它自身的纤维上，
+如 \(H_j\) 的定义所示。
+
+考虑 \(f_{S,\omega}\) 及其指定位置 \(j=j(S)\)。
+只要满足下列条件，该分量就被 \(K_{J,j}\) 这一项保留，
+\begin{equation}\label{res:survival}
+ S\cap J=\{j\},\qquad
+ N_{S,\omega}\cap J=\varnothing,\qquad
+ T_{S,\omega}\cap\binom{J\setminus\{j\}}2=\varnothing.
+\end{equation}
+为了验证可以把其范数平方计入
+式 \eqref{res:restriction-variance}，先注意 \(K_{J,j}\) 与
+每个 \(\Pi_S\) 可交换。因此，它作用于不同权重支撑上的分量时，
+所得结果彼此正交，且
+\(\|K_{J,j}f\|_2^2=\sum_S\|K_{J,j}f_S\|_2^2\)。
+\(K_{J,j}\) 中的权重因子保留 \(f_S\) 当且仅当
+\(S\cap J=\{j\}\)。对那些 \(S\)，若它们的指定位置恰为
+此 \(j\)，则种子因子在所选的种子
+分解下对角作用。对不关联的隐藏种子，\(P_e^0\) 只保留其
+常数分量，而对关联的隐藏种子，\(O_{e,j}\) 保留
+其常数分量及自身问题分量。其他种子坐标
+不受影响。因此，它们恰好保留满足
+式 \eqref{res:survival} 最后两个条件的分量，各分量之间
+没有相消。我们可以舍弃
+式 \eqref{res:restriction-variance} 中其余的非负范数平方，并只在每个分量的
+指定项中计入该分量。于是得到
+\begin{equation}\label{res:surviving-energy}
+ \E_{\mathbf a}\mathcal V(J,\mathbf a)
+   \geq\sum_{S,\omega}
+       \mathbf1_{\{\text{条件 \eqref{res:survival} 成立}\}}
+       \|f_{S,\omega}\|_2^2.
+\end{equation}
+
+\paragraph{对限制取平均。}
+均匀选取 \(J\)，所选对象是所有 \(h\) 元子集，底集为 \([d]\)。
+对固定的分量，指定位置属于 \(J\) 的
+概率为 \(h/d\)。以包含该指定位置为条件，另一个给定的
+位置属于 \(J\) 的概率为
+\[
+ p_1=\frac{h-1}{d-1},
+\]
+而避开指定位置的一对给定位置都属于 \(J\) 的
+概率为
+\[
+ p_2=\frac{(h-1)(h-2)}{(d-1)(d-2)}.
+\]
+式 \eqref{res:survival} 中的前两个条件只有在下述集合之一有元素被选入时才可能失效，
+这两个集合是 \(S\setminus\{j(S)\}\) 和 \(N_{S,\omega}\)。第三个条件
+只有在 \(T_{S,\omega}\) 中避开 \(j(S)\) 的位置对上才可能失效。
+因此并集界给出条件留存概率至少为
+\begin{equation}\label{res:survival-probability}
+ 1-p_1\bigl(|S|-1+|N_{S,\omega}|\bigr)-p_2|T_{S,\omega}|.
+\end{equation}
+将整个 \(T_{S,\omega}\) 都计入只会降低这个下界。
+即使所列的表达式为负，这个界依然成立。
+
+由式 \eqref{res:weight-degree}、\eqref{res:residual-degree} 以及
+每个 \(f_S\) 的正交细化可得
+\[
+ \sum_{S,\omega}\bigl(|S|-1+|N_{S,\omega}|\bigr)
+             \|f_{S,\omega}\|_2^2\leq8d.
+\]
+结合式 \eqref{res:component-energy}、\eqref{res:seed-degree}、
+\eqref{res:surviving-energy} 和 \eqref{res:survival-probability}，
+现在得到
+\begin{align}
+ \E_{J,\mathbf a}\mathcal V(J,\mathbf a)
+   &\geq\frac hd\bigl(\|f\|_2^2-8dp_1-8d^2p_2\bigr)\notag\\
+   &\geq\frac hd\bigl(\nu d-16h-32h^2\bigr)
+    \geq\frac{\nu h}{2}.\label{res:averaged-variance}
+\end{align}
+对于第二个不等式，\(d\geq4\) 给出
+\(p_1\leq2h/d\) 和 \(p_2\leq4h^2/d^2\)。最后一个不等式
+即式 \eqref{res:scale}。
+
+非负可测的量 \(\mathcal V(J,\mathbf a)\)
+有界，因为 \(f\) 有界。由其均值的估计
+式 \eqref{res:averaged-variance} 可知，存在一个正概率的选择集合，
+其中的选择 \((J,\mathbf a)\) 满足
+\(\mathcal V(J,\mathbf a)\geq\nu h/4\)。选定一个这样的限制。
+相应的条件平均已通过代入冻结坐标后作
+显式积分来定义。然后，所有隐藏种子及批次权重都按
+原来的乘积分布抽取，这就证明了
+按所述含义解释的式 \eqref{res:variance}。
+\end{proof}

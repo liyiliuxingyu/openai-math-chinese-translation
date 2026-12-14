@@ -1,0 +1,463 @@
+\section{加权归约}
+\label{sec:construction}
+
+我们先构造一个顶点代价为正有理数的有向图。用
+$w_v$ 表示顶点 $v$ 的代价，用 $w(F)=\sum_{v\in F}w_v$ 表示
+顶点集 $F$ 的代价。对每个
+固定整数 $A\ge 1$，在定理~\ref{thm:games} 的完备性情形下，所构造的图存在
+代价至多为 $4$ 的反馈顶点集，而
+在可靠性情形下每个反馈顶点集的代价都大于 $D=10A$。
+第~\ref{sec:unweighting} 节将这一间隙转化为无权情形下的间隙。
+
+\subsection{参数的选取}
+\label{sec:parameters}
+
+固定整数 $A\ge 1$ 并置 $D=10A$。各常数的作用
+如下。共有 $M$ 个偏置尺度，至多有 $T$ 个前缀槽位。
+全前缀检验与比较检验的总代价分别是 $H$ 与 $K$。
+少变量函数的规模以 $J$ 为界，与游戏的字母表无关。
+$\theta$ 是所要求的游戏精度。最后，$L$ 与 $N$ 指定
+有限有序秩集，而 $\psi:[L]\hookrightarrow[N]$ 是一个
+递增的随机嵌入。其目的是使次序
+比较不受精确秩层级的显著影响，证明见
+引理~\ref{lem:rank-spreading}。
+按以下顺序选取各常数。
+\begin{enumerate}[label=\arabic*.]
+  \item 置
+  \[
+    M=128(D+1),\qquad
+    p_i=2^{-(i+1)},\qquad q_i=2p_i\quad (i\in[M]),
+    \qquad \gamma=\frac{p_M}{1000}.
+  \]
+  \item 置 $H=8(D+1)$。选取整数 $T\ge 1$ 充分大，使得
+  \begin{equation}
+    HM\exp\left(-\frac{p_MT}{8M}\right)\le 1,
+    \label{eq:prefix-length-choice}
+  \end{equation}
+  并选取整数
+  \begin{equation}
+    K\ge \frac{M2^T D}{\gamma}.
+    \label{eq:comparison-mass-choice}
+  \end{equation}
+  \item 令 $B_0=(D+1)/\gamma$。由推论~\ref{cor:dyadic-junta}，存在
+  整数 $J\ge 1$，使得下述每个函数都有规模不超过该整数、
+  误差至多为 $\gamma$ 的少变量函数逼近，即总影响度至多为 $B_0$ 的每个函数，
+  其中偏置可取任意 $p_i,q_i$（$i\in[M]$）。选取正有理数
+  $\theta$ 充分小，使得定理~\ref{thm:games} 适用且
+  \begin{equation}
+    K\theta\le 1,\qquad J^2\theta\le\gamma.
+    \label{eq:game-accuracy-choice}
+  \end{equation}
+  用这一固定的 $\theta$ 应用该定理，令 $X,Y$ 为其中的
+  字母表，其中 $m=\abs{X}=2\abs{Y}$。
+  \item 令
+  \[
+    k_{\max}=2^Tm,\qquad L=10k_{\max}+30,
+    \qquad \rho=\min\{\gamma,1/m\}.
+  \]
+  选取正有理数 $\eta$ 满足
+  \begin{equation}
+    3\eta L^3 2^{m^T}\le\rho.
+    \label{eq:rank-accuracy-choice}
+  \end{equation}
+  对 $L,\eta$ 应用引理~\ref{lem:rank-spreading}，得到有限的 $N$
+  以及递增映射
+  $\psi:[L]\hookrightarrow[N]$ 上的一个有理概率分布。在构造中固定这一分布。
+\end{enumerate}
+
+所有这些量都仅依赖于 $A$。特别地，少变量函数的规模上界
+$J$ 在字母表大小 $m$ 确定\emph{之前}就已固定。它的存在性
+不需要对字母表大小作出限制。因此，后面选取 $\rho,\eta,N$
+不会反过来在 $\theta$ 的选取中引入任何依赖性。
+
+设输入游戏的二分划为 $U,V$，边分布为 $\nu$，
+两端点的边缘分布为 $\nu_U,\nu_V$。对边 $e=(u,v)$，用
+$\pi_e:X\to Y$ 表示其二对一投影。下文所有概率分布
+都是有限的有理分布。在描述采样过程时，每个正概率
+结果都对应一个单独的顶点，其代价中有一个因子为所给出的
+概率。归约枚举这些结果，
+不会通过采样得到一个随机输出图。
+
+\subsection{秩顶点及其认同}
+
+\begin{definition}[秩图]
+\label{def:rank-graph}
+对 $w\in U\cup V$，令 $\Lambda_w=X$（若 $w\in U$），令 $\Lambda_w=Y$（若
+$w\in V$），并置 $m_w=\abs{\Lambda_w}$。允许的顶点元组为
+\[
+  \bigcup_{t=0}^{T}U^t
+  \quad\cup\quad
+  \bigcup_{t=0}^{T-1}(U^t\times V).
+\]
+元组是有序序列，其中顶点可以重复出现。对一个
+允许的元组 $\mathbf d=(w_1,\ldots,w_t)$，令
+$\Lambda_{\mathbf d}=\prod_{j=1}^t\Lambda_{w_j}$，空元组的
+乘积为单点集。在所有情形下均有
+\begin{equation}
+  \abs{\Lambda_{\mathbf d}}\le m^T.
+  \label{eq:tuple-domain-bound}
+\end{equation}
+对每个函数 $x:\Lambda_{\mathbf d}\to[N]$，引入一个形式秩
+顶点 $b_{\mathbf d}(x)$。在每个元组内，引入弧
+$b_{\mathbf d}(x)\to b_{\mathbf d}(y)$，只要满足
+\[
+  x(\lambda)<y(\lambda)
+  \qquad\text{对每个 }\lambda\in\Lambda_{\mathbf d}.
+\]
+只要 $\mathbf s w$ 是 $\mathbf s$ 的一个允许的扩充，就作认同
+\begin{equation}
+  b_{\mathbf s}(x)
+  \equiv b_{\mathbf s w}(x\circ\operatorname{proj}),
+  \label{eq:prefix-identification}
+\end{equation}
+其中 $\operatorname{proj}:\Lambda_{\mathbf s w}\to\Lambda_{\mathbf s}$
+略去最后一个坐标。取由所有这些
+认同生成的等价关系，保留其等价类之间诱导出的弧。由此
+得到的每个秩顶点的代价为 $D+1$，与它的
+形式代表元的数目无关。形式顶点及其
+等价类采用相同记号。由常值剖面表示的顶点，
+若该常值为 $j$，则记为 $o_j$，其中 $j\in[N]$。
+\end{definition}
+
+\begin{lemma}[求值不变量]
+\label{lem:evaluation-invariant}
+每个全局游戏标号赋值 $\ell$ 在秩顶点上给出一个良定义的
+实数值，具体为
+\[
+  b_{\mathbf d}(x)\longmapsto x(\ell(\mathbf d)),
+\]
+其中 $\ell(\mathbf d)$ 是由 $\ell$ 给出的标号元组。沿每条
+秩弧，这个值都严格递增。因此，秩图中
+没有自环，且 $o_1,\ldots,o_N$ 是互异的顶点，并且存在弧
+$o_j\to o_{j'}$，只要 $j<j'$。
+\end{lemma}
+
+\begin{proof}
+对每个生成认同，按
+式~\eqref{eq:prefix-identification}，
+\[
+  (x\circ\operatorname{proj})(\ell(\mathbf s),\ell(w))
+  =x(\ell(\mathbf s)).
+\]
+因此求值结果在每个等价类上恒定。即使
+某些顶点在一个元组中重复出现，这仍然成立，因为重复的坐标都
+在同一个全局标号处求值。秩弧在每个标号
+元组处都严格递增，因而在 $\ell$ 给出的特定元组处也如此。它的两个
+端点不能变成同一个等价类。最后，各常值
+剖面都与其在空元组处的代表元认同，且
+求值结果为互异的整数 $1,\ldots,N$。
+\end{proof}
+
+这种划分为受保护的秩顶点及可删除的检验顶点的方式，与
+下述文献中的比特顶点和检验顶点的结构有关，见
+\cite[第~3.1.1 节]{Svensson2013}。这里秩剖面及前缀
+认同保证了下文所需的一致性。
+其他所有顶点均为检验顶点，既与秩顶点不同，
+也彼此不同。它们的弧的另一端只可能是秩顶点。
+对 $E\subseteq\Lambda_{\mathbf d}$ 及 $1\le a<h\le L$，记
+\[
+  b_{\mathbf d}^{\psi}(E;a,h)=b_{\mathbf d}(x),\qquad
+  x(\lambda)=
+  \begin{cases}
+    \psi(a),&\lambda\in E,\\
+    \psi(h),&\lambda\notin E.
+  \end{cases}
+\]
+
+\subsection{通配符顶点与前缀数据}
+
+\begin{definition}[通配符顶点]
+\label{def:wildcard}
+固定一个允许的元组 $\mathbf d$、一个递增映射 $\psi$、一个有序
+划分 $C_1,\ldots,C_k$（其底集为 $\Lambda_{\mathbf d}$），满足
+$1\le k\le k_{\max}$，以及一个集合 $Z\subseteq\Lambda_{\mathbf d}$，称为
+标星集。划分中允许出现空单元。置
+$z_\ell=\psi(10\ell+10)$，其中 $\ell\in[k]$。相应的通配符
+顶点从每个满足下述条件的秩顶点 $b_{\mathbf d}(x)$ 接收一条入弧，
+条件为
+\begin{equation}
+  x(\lambda)<z_\ell
+  \quad\text{对所有 }\ell\in[k]
+  \text{ 及 }\lambda\in C_\ell\setminus Z,
+  \label{eq:wildcard-incoming}
+\end{equation}
+并向每个 $b_{\mathbf d}(x)$ 发出一条出弧，只要它满足严格的
+反向不等式
+\begin{equation}
+  x(\lambda)>z_\ell
+  \quad\text{对所有 }\ell\in[k]
+  \text{ 及 }\lambda\in C_\ell\setminus Z.
+  \label{eq:wildcard-outgoing}
+\end{equation}
+对 $x$ 在 $Z$ 上的取值没有任何限制。
+\end{definition}
+
+在任意全局标号赋值下，通配符不等式都可以直观地
+解释。若相应的求值元组落在 $C_r\setminus Z$ 中，则阈值
+$z_r$ 严格介于每个入弧秩顶点与每个
+出弧秩顶点的求值结果之间。因此将该阈值赋给这一检验顶点，
+便使递增的求值延伸到与其关联的弧上。在标星元组处，
+弧条件不对这些求值结果施加任何限制，
+完备性论证将会删除相应的检验顶点。
+
+\begin{definition}[前缀数据]
+\label{def:prefix-data}
+对 $t\in\{0,\ldots,T\}$，抽取
+$\mathbf s=(u_1,\ldots,u_t)$，其中各个槽位均独立地从 $\nu_U$ 中抽取。
+再独立地抽取 $i_1,\ldots,i_t$，其在 $[M]$ 中均匀分布。给定
+这些指标后，抽取 $P_j\subseteq X$，所用的隶属比特相互独立，服从参数为
+$p_{i_j}$ 的 Bernoulli 分布，不同槽位 $j$ 的抽样也相互独立。
+按以下隶属模式划分 $\Lambda_{\mathbf s}$
+\[
+  \bigl(\ind{\lambda_j\in P_j}\bigr)_{j=1}^t,
+  \qquad \lambda\in\Lambda_{\mathbf s}.
+\]
+将这 $2^t$ 个单元按字典序排列，其中 $1$ 在 $0$ 之前，保留碰巧
+为空的单元，依次记为 $C_1,\ldots,C_{2^t}$。置
+\[
+  C_{<r}=\bigcup_{\ell<r}C_\ell,
+  \qquad C_{\le r}=\bigcup_{\ell\le r}C_\ell.
+\]
+在 $t=0$ 时，这是单点乘积域的单单元划分。
+\end{definition}
+
+\subsection{三族检验}
+
+\begin{definition}[检验族]
+\label{def:tests}
+将下列各族检验顶点加入秩图。在每一
+族中，从固定的秩分布中独立地抽取 $\psi$。每个
+结果都对应一个单独的顶点，代价等于其概率乘以
+所指明的总质量。即使不同结果产生
+相同的关联弧，它们仍然分开处理。
+\begin{enumerate}[label=\arabic*.,leftmargin=*]
+  \item \textbf{全前缀检验，总质量为 $H$。}
+  \label{item:full-prefix-test}
+  抽取长度为 $T$ 的前缀数据，并在元组
+  $\mathbf s$ 中使用具有这 $2^T$ 个单元的通配符顶点。其标星集为
+  \begin{equation}
+    Z=\left\{\lambda\in\Lambda_{\mathbf s}:
+      \text{存在 }i\in[M]\text{ 使得 }
+      \#\{j:i_j=i,\ \lambda_j\in P_j\}
+      <\frac{p_iT}{2M}\right\}.
+    \label{eq:full-prefix-stars}
+  \end{equation}
+
+  \item \textbf{单标号检验，两侧各一族。}
+  \label{item:single-label-test}
+  大侧一族的总质量为 $\abs{X}$，小侧一族的
+  总质量为 $\abs{Y}$。均匀选取 $t$，取值于
+  $\{0,\ldots,T-1\}$，并抽取长度为 $t$ 的前缀数据。另独立地
+  从所选一侧的端点边缘分布中抽取 $w$，并均匀随机地抽取
+  标号 $j_0\in\Lambda_w$ 及均匀随机排列
+  $(\sigma(1),\ldots,\sigma(m_w))$（所排列的集合为 $\Lambda_w$）。在
+  元组 $\mathbf s w$ 中使用一个通配符顶点。其单元按次序依次为
+  \[
+    C_\ell\times\{\sigma(a)\},
+    \qquad \ell=1,\ldots,2^t,\quad a=1,\ldots,m_w,
+  \]
+  以前缀单元指标为第一排序依据。因此每个前缀单元中
+  都使用相同的标号排列。其标星集为
+  $Z=\Lambda_{\mathbf s}\times\{j_0\}$。
+
+  \item \textbf{比较检验，总质量为 $K$。}
+  \label{item:comparison-test}
+  均匀选取 $t$，其取值于 $\{0,\ldots,T-1\}$，再抽取该
+  长度的前缀数据。另独立地抽取一条边 $e=(u,v)$，其分布为 $\nu$，并抽取一个
+  指标 $i$，使其在 $[M]$ 上均匀分布。给定 $t$ 后，均匀选取 $r$
+  于 $[2^t]$ 中，使之与其他所有选择独立。
+
+  通过下述耦合抽取 $R_u\subseteq X$ 及 $R_v\subseteq Y$。
+  对按 $y\in Y$ 编号的各个块，相互独立地进行如下抽样。在
+  $\pi_e^{-1}(y)$ 上独立抽取两个比特，每个比特取一的概率为 $p_i$。若
+  其中有一个为一，则将 $y$ 处的比特置为一。若二者都为零，则将其置为
+  一的概率为
+  \begin{equation}
+    \frac{p_i^2}{(1-p_i)^2}.
+    \label{eq:coupling-residual}
+  \end{equation}
+  由于 $p_i\le 1/4$，这是一个有效的概率。于是
+  $y$ 处的比特为一的边缘概率为
+  \[
+    1-(1-p_i)^2+(1-p_i)^2\frac{p_i^2}{(1-p_i)^2}
+    =2p_i=q_i.
+  \]
+  因此两个完整的边缘分布分别是偏置为
+  $p_i$ 和 $q_i$ 的乘积测度。不同投影块
+  相互独立，且
+  \begin{equation}
+    R_u\subseteq\pi_e^{-1}(R_v)
+    \label{eq:coupling-inclusion}
+  \end{equation}
+  对每个结果均成立。这些比特是新抽取的，与
+  前缀子集相互独立。
+
+  对 $w\in\{u,v\}$ 及 $R\subseteq\Lambda_w$，定义
+  \begin{equation}
+    E_w^r(R)=
+      (C_{<r}\times\Lambda_w)\cup(C_r\times R).
+    \label{eq:comparison-sets}
+  \end{equation}
+  此检验顶点只有下述路径中的入弧与出弧
+  \begin{equation}
+    b_{\mathbf s v}^{\psi}(E_v^r(R_v);2,17)
+    \ \longrightarrow\ \text{检验}\ \longrightarrow\
+    b_{\mathbf s u}^{\psi}(E_u^r(R_u);3,18).
+    \label{eq:comparison-path}
+  \end{equation}
+\end{enumerate}
+\end{definition}
+
+所有通配符划分的规模都符合要求。全前缀检验族具有
+$2^T\le k_{\max}$ 个单元，一个单标号检验具有
+$2^tm_w\le 2^{T-1}m\le k_{\max}$ 个单元。它们的元组以及
+比较检验中的两个元组都包含于
+定义~\ref{def:rank-graph} 所列的元组中。$L$ 中预留的空间可容纳上文用到的每个秩
+指标。
+
+\subsection{完备性}
+
+\begin{proposition}
+\label{prop:completeness}
+若输入游戏存在一个标号赋值，满足至少 $1-\theta$ 比例
+的约束（相对于 $\nu$ 而言），则所构造的有向图存在
+代价至多为 $4$ 的反馈顶点集。
+\end{proposition}
+
+\begin{proof}
+固定一个这样的标号赋值 $\ell$。删除所有求值
+元组 $\ell(\mathbf d)$ 落在其标星集中的通配符检验，还要删除所有
+对应的边未被 $\ell$ 满足的比较检验。将这一删除集记为
+$F_{\mathrm{yes}}$。不删除任何秩顶点。
+
+先估计它的代价。在全前缀检验中，给定任意固定
+顶点元组 $\mathbf s$，则计数
+\[
+  \#\{j:i_j=i,\ \ell(u_j)\in P_j\}
+\]
+服从二项分布，均值为 $\mu_i=p_iT/M$。事实上，不同槽位的指标和子集
+彼此独立，所以每个槽位都贡献一个独立的
+Bernoulli 变量，其参数为 $p_i/M$。即使
+同一个游戏顶点出现在多个槽位中，此论证也适用。对二项随机
+变量 $Z$，设其均值为 $\mu$，由指数 Markov 不等式得到
+\[
+  \Pr[Z<\mu/2]
+  \le e^{\mu/2}\E[e^{-Z}]
+  \le\exp\bigl(-(1/2-e^{-1})\mu\bigr)
+  \le\exp(-\mu/8).
+\]
+这里中间的不等式可由下式推出
+$\E[e^{-Z}]=(1-a+ae^{-1})^T\le\exp(-Ta(1-e^{-1}))$，
+其中 $Z$ 的参数为 $T,a$。将此界应用于每个尺度，再
+对 $i\in[M]$ 取并集界，可知
+全前缀检验的删除概率至多为
+\[
+  \sum_{i=1}^{M}\exp(-\mu_i/8)
+  \le M\exp\left(-\frac{p_MT}{8M}\right).
+\]
+将它乘以质量 $H$ 后，所得结果至多为一，见
+式~\eqref{eq:prefix-length-choice}。在单标号检验中，求值元组
+属于标星集恰好是事件
+$j_0=\ell(w)$。其概率为 $1/m_w$，所以两族
+各贡献代价一。比较检验被删除的概率至
+多为 $\theta$，因此贡献至多为 $K\theta\le1$，见
+式~\eqref{eq:game-accuracy-choice}。于是
+\[
+  w(F_{\mathrm{yes}})\le 1+1+1+1=4.
+\]
+
+为证明这一删除集是反馈顶点集，给每个
+秩顶点赋予它在 $\ell$ 下的求值结果，如
+引理~\ref{lem:evaluation-invariant} 所述。沿每条秩弧，赋予的值都严格
+递增。对保留的通配符顶点，令 $C_r$ 为
+包含其求值元组的单元，给该检验顶点赋值 $z_r$。
+求值元组位于标星集之外。因此，在该元组处，
+式~\eqref{eq:wildcard-incoming} 及~\eqref{eq:wildcard-outgoing}
+使每个入弧秩值都严格小于 $z_r$，并使每个
+出弧秩值都严格大于它。
+
+对保留下来的比较检验，两侧求值所得的前缀
+相同，且 $\pi_e(\ell(u))=\ell(v)$。由
+式~\eqref{eq:coupling-inclusion}，
+\[
+  \ell(\mathbf s u)\in E_u^r(R_u)
+  \quad\Longrightarrow\quad
+  \ell(\mathbf s v)\in E_v^r(R_v).
+\]
+因此，在
+式~\eqref{eq:comparison-path} 的起点与终点处，可能的秩指标对为 $(2,3)$、$(2,18)$ 及
+$(17,18)$。每一对都是递增的，所以相应的求值结果也
+严格递增。给这一检验顶点赋予任意一个严格介于两个端点的
+值之间的实数。
+
+由于检验顶点之间没有弧，这些赋值可以同时成立。
+删除 $F_{\mathrm{yes}}$ 后剩下的每条弧都使所赋实数值严格
+递增。若有有向圈，就会迫使值在严格
+递增后回到起始值，这是不可能的。因此剩下的
+有向图无圈。
+\end{proof}
+
+\subsection{确定性实现}
+
+\begin{proposition}[确定性多项式时间构造]
+\label{prop:polynomial}
+对每个固定的 $A$，上述构造在确定性多项式时间内产生一个
+具有正有理顶点代价的无自环有向图，时间复杂度按游戏
+输入规模计。各顶点的代价以仅依赖于
+$A$ 的常数为上界。
+\end{proposition}
+
+\begin{proof}
+置 $n=1+\abs{U}+\abs{V}+\abs{E}$，必要时把平行约束按
+不同边计数。允许的元组个数至多为
+$(2T+1)n^T$。由式~\eqref{eq:tuple-domain-bound}，每个元组至多有
+$N^{m^T}$ 个形式秩顶点。除 $n^T$ 以外的两个因子在固定
+$A$ 后都是常数。
+
+每个槽位至多有 $M2^m$ 种指标与子集的选择。
+秩分布的支撑大小、两个字母表各自的排列数
+以及单个标号的所有选择数也都有常数上界。
+全前缀检验使用 $T$ 个游戏顶点槽位，因此这一族有
+$O_A(n^T)$ 个结果。单标号检验至多有 $T-1$ 个前缀顶点及一个
+端点，因而也给出 $O_A(n^T)$ 个结果。比较检验至多有
+$T-1$ 个前缀顶点及一条输入边。其余选择，包括
+耦合的子集及候选单元，都在大小为常数的有限集内取值。
+因此也有 $O_A(n^T)$ 个比较结果。这里 $O_A$ 允许
+隐含常数依赖于 $A$。
+
+一个元组内至多有 $N^{2m^T}$ 条形式秩弧，而一个通配符
+顶点至多有 $2N^{m^T}$ 条关联弧。每个比较检验各有两条
+弧。因此形式顶点和弧的总数均为
+$O_A(n^T)$。计算
+式~\eqref{eq:prefix-identification} 中的等价关系及舍去重复的弧均
+不会增加这些计数。引理~\ref{lem:evaluation-invariant} 排除了
+秩顶点上的自环，其他每条弧都把一个秩顶点与一个不同的
+检验顶点相连。
+
+还须计入数值表示的代价。端点的边缘
+概率是输入中有理边概率之和。可以用
+多项式比特长度算出它们，因为可以用
+输入中各分母之积作公分母，该积的比特长度至多为
+它们的总编码长度。每个结果的概率都是
+至多 $T+1$ 个依赖于输入的边概率或端点概率，与固定
+数目的仅依赖于 $A$ 的有理因子的乘积。因此其比特长度
+是输入编码长度的多项式量级。概率为零的
+结果略去。由
+引理~\ref{lem:rank-spreading} 给出的秩分布是一张固定的有限有理数表，
+对固定的 $A$ 可以将其直接写入归约。也可利用
+可计算的有限 Ramsey 界并在有限有理概率表中作穷举
+搜索来得到这样的分布，因为每个全变差约束
+都是一个精确的有理数不等式，而
+引理~\ref{lem:rank-spreading} 证明中的严格裕量保证搜索会终止。
+这一预处理仅依赖于 $A$，与输入游戏无关。
+
+最后，每个结果的概率至多为一。因此每个检验的代价
+至多为其所属族的总质量，而每个秩顶点的代价为 $D+1$。
+所有代价均以下式为界
+\[
+  C_A=\max\{D+1,H,m,\abs{Y},K\},
+\]
+它仅依赖于 $A$。这些估计同时给出了所断言的
+运行时间和代价界。我们并不声称对可变
+参数 $A$ 的依赖是高效的。
+\end{proof}

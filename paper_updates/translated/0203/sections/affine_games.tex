@@ -1,0 +1,572 @@
+\section{二对一游戏定理给出的仿射游戏}
+\label{sec:affine-games}
+
+最大割归约除了通常的二对一游戏的数值间隙以外，
+还需要两个性质。投影必须在 $\F$ 上是仿射的，且
+必须在选取完备性误差之前就固定字母表。
+我们从下列文献中的构造和可靠性分析推出这两个性质，
+见 \cite[第~4--5 节]{DKKMS25}。该文的 Grassmann 一致性假设
+可由 Khot、Minzer 和 Safra 的扩张定理~\cite{KMS23}
+以及 Barak、Kothari 和
+Steurer 关于由扩张性推出一致性的结果~\cite[定理~9--11]{BKS19} 保证。
+文献~\cite{DKKMS25} 正式发表版本的引言记载了这一补全工作。
+
+我们先描述折叠后的游戏及其仿射投影。
+原文的顶点定义排除了其所列采样器可能
+产生的某些子空间。我们明确说明由此引出的条件化处理，补全
+其可靠性证明中使用的表，并给出不变列表论证以及
+所需的例外子空间估计。对第二名参与者，
+我们使用商空间上的有界列表，将在
+建议空间上的每个限制分开处理。最后再选取初始
+3Lin 误差，便可得到完备性。
+
+\subsection{折叠游戏及其边分布}
+
+\paragraph{初始实例。}
+文献~\cite{DKKMS25} 的定理~4.1 由 H\aa stad
+定理~\cite{Hastad01} 推出，它给出绝对常数 $s_*<1$，使得
+对每个充分小的 $\varepsilon>0$，区分以下两类正则二元
+3Lin 实例是 NP 困难的，一类的值至少为 $1-\varepsilon$，另一类的值至
+多为 $s_*$。正则性包括变量出现次数有界、每个方程含有三个
+互不相同的变量，以及两个不同的方程至多共用一个
+变量。
+
+暂且固定 $\ell\ge2$、$k_0\ge\ell$ 和 $\beta\in(0,1)$ 这三个
+参数，其中 $\beta$ 为有理数。两个字母表的维数将分别为
+$\ell$ 和 $\ell-1$，因此 \Cref{prop:affine-games} 中的维数为
+$n=\ell-1$。下面的可靠性论证仅依据给定的参数来选取 $\ell,k_0,\beta$，
+所依据的参数只有 $b$ 与绝对常数 $s_*$。
+
+\paragraph{空间、标号与折叠。}
+设 $\mathcal Z$ 为 3Lin 实例的变量集，令
+$V_0=\F^{\mathcal Z}$，并将每个方程 $e$ 写为
+\[
+  \langle x_e,\alpha\rangle=b_e,
+  \qquad x_e\in V_0,\quad b_e\in\F,
+\]
+其中 $x_e$ 在该方程三个变量对应的坐标上均为一。一个
+\emph{合法}元组 $U$ 由 $k_0$ 个变量集两两不交的方程组成，并
+满足以下附加分离条件，该条件取自
+\cite[第~4.2 节]{DKKMS25}，即来自 $U$ 中不同方程的变量
+不会同时出现在任何一个输入方程中。置
+\[
+  V_U=\F^{\operatorname{var}(U)},
+  \qquad H_U=\operatorname{span}\{x_e:e\in U\}.
+\]
+向量 $x_e$（$e\in U$）线性无关，故 $\dim V_U=3k_0$，
+$\dim H_U=k_0$，并且存在唯一的线性函数
+$h_U:H_U\to\F$ 满足 $h_U(x_e)=b_e$。
+
+折叠之前，左侧问题为 $(U,L)$，其中
+\[
+  L\leq V_U,\qquad \dim L=\ell,\qquad L\cap H_U=\{0\}.
+\]
+对变量子集 $V\subseteq\mathcal Z$，记 $V_V=\F^V\le V_0$。
+采样 $V$ 的规则将在下文给出。右侧问题为 $(V,L')$，
+其中 $L'\leq V_V$ 且
+$\dim L'=\ell-1$。对一对相互关联的问题，有 $L'\leq L$。
+相应的答案分别是 $L$ 和 $L'$ 上的线性函数，而
+约束是取限制。因此，选定基后就可将
+未折叠的字母表分别与 $\F^\ell$ 和 $\F^{\ell-1}$ 等同。
+
+文献~\cite[第~4.2 节]{DKKMS25} 中的折叠将 $(U,L)$ 和 $(U_1,L_1)$
+归入同一类，条件为
+\[
+ L+H_U+H_{U_1}=L_1+H_U+H_{U_1}.
+\]
+该文引理~4.2 证明这是一个等价关系，并且对
+每个等价类 $\mathcal C$，
+给出一个固定的 $\ell$ 维空间 $R_{\mathcal C}$，使得
+\begin{equation}
+  R_{\mathcal C}+H_U=L+H_U
+  \quad\text{对每个 }(U,L)\in\mathcal C.
+  \label{eq:affine-complements}
+\end{equation}
+等式两边的维数都是 $\ell+k_0$，因而
+$R_{\mathcal C}\cap H_U=\{0\}$ 也成立。折叠后的答案是线性
+函数 $\sigma:R_{\mathcal C}\to\F$。它在 $(U,L)$ 上的展开为
+以下唯一延拓在 $L$ 上的限制，
+\begin{equation}
+  \widetilde\sigma_U(r+h)=\sigma(r)+h_U(h),
+  \qquad r\in R_{\mathcal C},\quad h\in H_U.
+  \label{eq:affine-unfolding}
+\end{equation}
+
+为清楚起见，这里的仿射性是
+\emph{答案空间}之间映射的性质。对 $z\in L$，唯一地写成
+$z=A_Uz+B_Uz$，其中 $A_Uz\in R_{\mathcal C}$ 且 $B_Uz\in H_U$。
+映射 $A_U:L\to R_{\mathcal C}$ 是线性同构，这可由
+式~\eqref{eq:affine-complements} 看出。因此展开映射为
+\[
+  \sigma\longmapsto\sigma\circ A_U+h_U\circ B_U,
+\]
+这是从 $R_{\mathcal C}^*$ 到 $L^*$ 的仿射双射。
+将它与满射限制映射 $L^*\to(L')^*$ 复合，得到一个
+满射仿射映射，其线性部分的核是
+一维的。每条纤维都恰有两个元素。这样就证明了固定
+基后所需的仿射承诺。文献~\cite{DKKMS25} 的断言~4.4
+表明，若将多条展开后的边合并成同一条折叠后的边，
+则它们的投影一致。等价地，也可以将这些边
+按各自的权重分开保留。
+
+\paragraph{边采样的有效性。}
+我们明确说明原文所列采样器未提及的
+不合要求样本的处理方式。独立采样 $k_0$ 个方程时，得到
+不合法元组的概率为
+$O(k_0^2/|\mathcal Z|)$，这是由出现次数有界推出的。对于固定的 $k_0$，此概率
+可以取得任意小。必要时，可取足够多的
+输入实例的不交副本，这会保持实例的值和
+正则性不变。
+
+给定合法的 $U$，对每个方程独立地按如下规则确定右侧
+变量集 $V$ 所包含的变量，以概率 $1-\beta$ 包含全部三个变量，
+否则包含一个均匀选取的变量。
+若有 $f_0$ 个方程贡献了全部三个变量，则
+\[
+  \dim V_V=k_0+2f_0,
+  \qquad \dim(V_V\cap H_U)=f_0.
+\]
+对均匀选取的 $(\ell-1)$ 维空间 $L'\leq V_V$，通过计数
+非零向量可得
+\begin{align*}
+  \Pr[L'\cap H_U\ne\{0\}]
+  &\leq
+  \frac{(2^{f_0}-1)(2^{\ell-1}-1)}{2^{k_0+2f_0}-1}
+  \leq 2^{\ell-k_0}.
+\end{align*}
+若 $L'\cap H_U=\{0\}$，则均匀选取包含下述子空间的 $\ell$ 维空间 $L\leq V_U$，
+该子空间为 $L'$，只须均匀选取 $V_U/L'$ 的一个非零向量。
+所得空间与 $H_U$ 有非平凡的交集当且仅当该向量属于
+$(H_U+L')/L'$。因此
+\[
+  \Pr[L\cap H_U\ne\{0\}\mid L']
+  =\frac{2^{k_0}-1}{2^{3k_0-\ell+1}-1}
+  \leq 2^{\ell-2k_0}.
+\]
+我们将合法性及 $L\cap H_U=\{0\}$ 作为采样的条件。
+舍弃的概率至多为
+\begin{equation}
+  \kappa=O(k_0^2/|\mathcal Z|)
+          +2^{\ell-k_0}+2^{\ell-2k_0}.
+  \label{eq:affine-invalid-probability}
+\end{equation}
+这两个几何项可通过增大
+$k_0$ 而取得任意小，这里先固定 $\ell$。我们使二者之和至多为 $1/4$，
+并在需要时利用输入的不交副本，使不合法的
+概率至多为 $1/4$。因此，保留样本的概率 $q_{\rm all}$
+（这里从原来的独立方程采样器抽取样本）
+至少为 $1/2$。我们将这个总保留概率同
+已经施加合法性条件后的归一化因子区分开。
+
+记 $P$ 为对该采样器施加条件，即要求 $U$ 合法后得到的分布，并置
+$E=\{L\cap H_U=\{0\}\}$ 及
+$\eta=2^{\ell-k_0}+2^{\ell-2k_0}$。我们的边分布为 $R=P(\,\cdot\mid E)$，
+故 $\TV(P,R)=P(E^c)\leq\eta$。在原文的有效边集上定义
+次概率权重
+\[
+ w(e)=\sum_{\substack{\omega\in E\\\omega\mapsto e}}P(\omega),
+ \qquad q_{\rm edge}=\sum_e w(e)=P(E)\geq1-\eta.
+\]
+于是 $R(e)=w(e)/q_{\rm edge}$。对任意折叠后的标号赋值，它在
+$R$ 下的接受率等于其原始有效接受率除以 $q_{\rm edge}$。原始
+有效接受率采用上述分布 $P$，要求 $U$ 合法，
+但不以 $E$ 为条件，无效结果的收益为零。接下来我们利用
+已发表的可靠性分析中的补全表来估计这个量。
+
+\subsection{补全的表及由其列表编码的方程}
+
+可靠性证明用到定义在所有 $\ell$ 维子空间上的表，
+尽管折叠后的标号赋值只对有效顶点指定答案。
+我们先延拓这些答案，同时保持定义在
+$V_U$ 和 $V_V$ 上的两张表之间的一致性。然后证明，从这些表
+译码得到的线性函数仍满足 $U$ 中的方程。
+
+\paragraph{补全各表。}
+对于与某个合法元组同时出现的右侧变量集 $V$，记该元组为 $U$，定义
+\[
+  H(V)=\operatorname{span}\{x_e:e\text{ 是输入方程且 }
+                                     \operatorname{var}(e)\subseteq V\}.
+\]
+每个支撑包含于 $\operatorname{var}(U)$ 中的输入方程都属于
+$U$，因为使用两个元组块中变量的方程会违反合法性，而
+同一块内的另一个不同方程则会与
+该块的方程共用三个变量。由于 $U$ 中各方程的支撑互不相交，
+这就证明了
+\begin{equation}
+  H_U\cap V_V=H(V).
+  \label{eq:affine-validity-common-side-space}
+\end{equation}
+特别地，对 $L\subseteq V_V$，$(U,L)$ 是否有效与
+包含相应变量集的合法元组 $U$ 的选取无关。
+
+固定折叠后的一个标号赋值。以 $F_U[L]$ 表示它在每个
+有效的 $(U,L)$ 处的展开答案，而在
+$L\cap H_U\ne\{0\}$ 时取零线性函数。对每个 $V$，在定义 $F_V[L]$ 时，任取一个
+包含相应变量集的 $U$（当 $L\cap H(V)=\{0\}$ 时），其他情形取零。
+对有效的 $L$，所有顶点 $(U,L)$，只要其 $L$ 相同，就都属于同一个
+折叠类。它们的展开答案一致，这是由
+\cite[断言~4.4]{DKKMS25} 得到的。式~\eqref{eq:affine-validity-common-side-space}
+对无效的 $L$ 给出相同的独立性。因此，补全的表
+满足
+\begin{equation}
+  F_U[L]=F_V[L]\qquad(L\subseteq V_V,\ \dim L=\ell).
+  \label{eq:affine-validity-completed-consistency}
+\end{equation}
+辅助表 $F_V$ 定义在 $\ell$ 维空间上，它与
+游戏中定义在 $(\ell-1)$ 维空间上的右侧答案表不同。
+
+补全后的 $F_U$ 还有第二个性质。固定
+$K\supseteq H_U$，其维数为 $\ell+k_0$。所有满足下列条件的有效 $L$，即
+$L+H_U=K$，都属于同一个折叠类。共同的折叠标号和
+它的 $(H_U,h_U)$ 延拓给出同一个线性函数 $f_K:K\to\F$，
+满足 $f_K|_{H_U}=h_U$ 且 $F_U[L]=f_K|_L$，后式对每个这样的 $L$ 均成立。
+这一条件对无效表项不作任何限制。
+
+\paragraph{一致率与列表参数。}
+表 $F$ 的 Grassmann 一致性检验先均匀选取一个
+$(\ell-1)$ 维空间，再独立均匀地选取两个包含它的 $\ell$ 维空间，
+如果这两个空间的表项在公共的
+$(\ell-1)$ 维空间上一致，就接受。以 $\operatorname{agreement}(F)$ 表示其
+接受概率。
+
+固定可靠性参数 $\delta\in(0,1)$。一致性引理
+\cite[引理~3.7]{DKKMS25} 给出常数
+$q,r,C$ 和正函数 $\alpha(\ell)$，所取的一致率阈值为
+$\delta^2/8$，如该文引理~5.3 的证明中所述。设定如下阈值
+\[
+  \tau_r=\min\{C/2,1/2\},\qquad
+  \tau_i=10^{-9}\tau_{i+1}^{12}\quad(0\le i<r).
+\]
+于是 $0<\tau_i\le1/2$，且一致性引理给出的配对
+的一致率严格高于相应的阈值。
+我们还固定第二组列表阈值
+\[
+ \zeta_r=\tau_0/2,\qquad
+ \zeta_i=10^{-9}\zeta_{i+1}^{12}\quad(0\le i<r).
+\]
+两个向量均在选取 $\ell$ 之前固定。
+函数 $\alpha(\ell)$ 在固定 $\ell$ 之后取正值。
+我们将 $\ell$ 选得充分大，使上述一致性引理和
+普通列表界~\cite[引理~3.12]{DKKMS25} 都适用，后者用于
+$(\ell-q)$ 维空间，阈值为 $(\zeta_i)$。还要求
+$q\le\ell-1$ 且
+\begin{equation}
+  2^{q-\ell}\le\tau_0/4.
+  \label{eq:affine-validity-ell-margin}
+\end{equation}
+随后选取重复参数 $k_0$，使其充分大，从而使所引文献中
+对环境维数的要求对介于
+$k_0$ 和 $3k_0$ 之间的每个维数的空间及其模去一个 $q$ 维空间所得的商空间都成立。
+
+对固定的 $q$ 维空间 $Q$，列表记录定义在
+余维至多为 $r$ 的空间上的线性函数，它们的限制在
+$\ell$ 维空间（要求包含 $Q$）中与表一致的比例超过指定比例。
+只保留没有出现任何真延拓的配对。下一个引理
+表明，对上述补全后的各表，这些极大配对
+满足原方程，只要 $Q$ 与方程所张成的空间仅交于零。
+
+\begin{lemma}[容许建议空间上的不变列表断言]
+\label{lem:affine-validity-invariance}
+设 $X$ 的维数为 $3k_0$，$H\le X$ 的维数为 $k_0$，
+且 $h:H\to\F$ 为线性映射。假设表 $F$ 对每个
+$\ell$ 维空间指定一个线性函数，且对每个
+$(\ell+k_0)$ 维空间 $K\supseteq H$ 均存在一个线性函数
+$f_K:K\to\F$，使得 $f_K|_H=h$，且
+$F[L]=f_K|_L$ 在 $L+H=K$ 时成立。
+固定一个 $q$ 维空间 $Q$，满足 $Q\cap H=\{0\}$，并置
+\[
+  e_{k_0}=2^{\ell+r-2k_0+1}.
+\]
+假设 $q\le\ell$、$3k_0-r>\ell$、式~\eqref{eq:affine-validity-ell-margin}
+及 $e_{k_0}\le\tau_0/4$ 均成立。
+对 $Q\subseteq W\subseteq X$，设其余维为 $i\le r$，若
+$(g,W)$ 中的 $g:W\to\F$ 是线性的，且
+\[
+  \Pr_{Q\subseteq L\subseteq W,\ \dim L=\ell}
+       [F[L]=g|_L]>\tau_i.
+\]
+就称该配对出现。若它在任何严格更大的空间上的延拓都不出现，
+则称其为极大的。每个出现的极大配对均满足 $H\subseteq W$ 及
+$g|_H=h$。
+\end{lemma}
+
+\begin{proof}
+置 $H'=H\cap W$。在 $W/Q$ 中，像 $(H'+Q)/Q$ 的维数为
+$\dim H'$，这是因为 $Q\cap H=\{0\}$。计数均匀选取的
+$(\ell-q)$ 维空间中的非零向量得到
+\begin{align*}
+ d_W&:=\Pr_{Q\subseteq L\subseteq W}[L\cap H\ne\{0\}]\\
+ &\le
+ \frac{(2^{\dim H'}-1)(2^{\ell-q}-1)}{2^{\dim W-q}-1}
+ \le 2^{\ell+\dim H'-\dim W+1}
+ \le e_{k_0}.
+\end{align*}
+将 $W$ 换成包含它的任意余维至多为
+$r$ 的空间，同样的界仍然成立。
+
+对满足如下条件的有效空间 $L$，即 $Q\subseteq L\subseteq W$，按照
+$Y=L+H'$ 分类。在一个固定的类内，各表项都是
+同一个定义在 $Y$ 上且与 $h|_{H'}$ 相符的线性函数的限制，这可由限制
+$f_{L+H}$ 得到。若 $g|_{H'}\ne h|_{H'}$，则这两个
+函数之差在 $H'$ 上不恒为零。子空间 $H'$ 在 $Y$ 中的一个包含
+$Q$ 的补空间是一个线性映射的图像，相应的商空间维数为 $(\ell-q)$。
+对于其中 $\ell-q$ 个独立的提升选择，每个都必须满足一个
+非平凡线性方程，才能使两个函数一致。
+因此，该类内的一致率至多为 $2^{q-\ell}$（若两函数在
+$Q$ 上已经不一致，则一致率为零）。总一致率至多为
+\[
+  d_W+(1-d_W)2^{q-\ell}
+  \le e_{k_0}+2^{q-\ell}\le\tau_0/2<\tau_i,
+\]
+这就产生矛盾。因此 $g|_{H'}=h|_{H'}$。
+
+从而存在唯一的延拓 $\widetilde g$，它定义在
+$\widetilde W=W+H$ 上且与 $h$ 相符。考虑两种均匀
+分布，均在包含给定子空间的有效 $\ell$ 维空间上取均匀分布，所给子空间是 $Q$，环境分别为 $W$ 与
+$\widetilde W$。在这两种分布下，$L$ 在
+\[
+  W/(W\cap H)\simeq\widetilde W/H
+\]
+中的像都在包含指定子空间之像的 $\ell$ 维空间中均匀分布，这里指定的子空间为 $Q$。
+事实上，对于每个这样的像，包含
+$Q$ 的补空间个数都相等，即有 $2^{(\ell-q)\dim(H\cap W)}$ 个位于 $W$ 中，
+有 $2^{(\ell-q)\dim H}$ 个位于 $\widetilde W$ 中。
+此外，一致性只依赖于这个像，因为 $f_{L+H}$
+与 $\widetilde g$ 在 $H$ 上一致，所以它们之差在某一
+补空间上恒为零当且仅当它在每个补空间上都恒为零。
+因此，给定空间有效时的条件一致率在
+这两个环境空间中相同。由于 $W$ 中的一致率至少为 $\tau_i$，
+故 $\widetilde W$ 中的一致率至少为
+\[
+  (1-d_{\widetilde W})\frac{\tau_i-d_W}{1-d_W}
+  \ge(1-e_{k_0})(\tau_i-e_{k_0})
+  \ge\tau_i-2e_{k_0}\ge\tau_i/2.
+\]
+若 $H\not\subseteq W$，则余维 $j$（指 $\widetilde W$ 的余维）
+严格小于 $i$，且 $\tau_j\le\tau_{i-1}<\tau_i/2$。
+这就给出了一个出现的延拓，与极大性矛盾。
+\end{proof}
+
+将这个引理用于 $X=V_U$、$H=H_U$ 和 $h=h_U$ 可知，
+从 $F_U$ 译码得到的每个极大配对都满足 $U$ 中的全部方程，
+只要 $Q\cap H_U=\{0\}$。接下来我们要估计
+原文的可靠性证明中所用的分布下这一条件
+成立的概率。
+
+\subsection{可靠性、完备性与参数顺序}
+
+\paragraph{建议的分布。}
+文献~\cite[第~5.2 节]{DKKMS25} 中的外层游戏先采样 $(U,V)$，
+再均匀选取 $Q$，选取范围是 $q$ 维子空间的集合，环境空间为 $V_V$。它将
+$(U,Q)$ 和 $(V,Q)$ 分别发给两名参与者，并分别要求给出
+$\operatorname{var}(U)$ 和 $V$ 上的赋值。当这些
+赋值在 $V$ 上一致，且第一个赋值满足 $U$ 的每个方程时，就接受。
+若有 $f_0$ 个方程贡献了全部三个变量，则
+$\dim V_V=k_0+2f_0$ 且 $\dim H(V)=f_0$。因此，在这一
+实际分布下，对 $U,V$ 一致地有
+\begin{equation}
+ \Pr[Q\cap H_U\ne\{0\}\mid U,V]
+ \le\frac{(2^{f_0}-1)(2^q-1)}{2^{k_0+2f_0}-1}
+ \le2^{q-k_0}.
+ \label{eq:affine-validity-advice-loss}
+\end{equation}
+我们进一步增大 $k_0$，直至
+\begin{equation}
+ e_{k_0}\le\tau_0/4,
+ \qquad 2^{q-k_0}\le\delta\alpha(\ell)/8.
+ \label{eq:affine-validity-k-margins}
+\end{equation}
+
+\paragraph{从游戏接受率到非空列表。}
+假设一个折叠后的标号赋值的原始有效接受率大于
+$\delta$，这里采用分布 $P$，即以 $U$ 合法为条件但不以
+$L$ 有效为条件的采样器。将补全后的 $F_U[L]$ 与
+$(V,L')$ 上原来的右侧答案作比较检验，这个接受率只会增大或保持不变，
+因为有效表项未变，而无效结果原先的收益
+为零。因此，我们可以
+应用以下文献中的一致性、列表和覆盖论证，
+见 \cite[引理~5.3、断言~5.6 及式~(5.1)]{DKKMS25}，将其用于
+补全后的表。在用到不变性之前，这些论证所使用的是处处有定义的
+线性表、它们的一致率以及
+式~\eqref{eq:affine-validity-completed-consistency}。所有这些现在都已在
+每个采样子空间上有了定义。
+
+对固定的 $U,Q$，设 $\mathcal L_{U,Q}$ 为下述空间上的均匀分布，即
+$\ell$ 维子空间，它们位于 $V_U$ 中且包含 $Q$。设 $\mathcal L'_{U,Q}$ 是按如下方式所得的分布，
+先采样 $V$，以外层问题 $(U,Q)$ 为条件，然后
+均匀选取一个 $\ell$ 维子空间，要求它位于 $V_V$ 中且包含 $Q$。
+这就是文献~\cite[引理~4.11]{DKKMS25} 中的条件分布。
+事实上，若 $N_q(d)$ 表示维数为 $q$ 的子空间在 $\F^d$ 中的个数，则
+当 $Q\subseteq V_V$ 时，均匀选取的 $\ell$ 维空间 $L\le V_V$ 满足
+\[
+ \Pr[Q\subseteq L\mid V]=\frac{N_q(\ell)}{N_q(\dim V_V)}.
+\]
+因此，将原文中的 $V,L$ 采样器以 $Q\subseteq L$ 为条件，
+则赋予每个 $V$ 的权重正比于
+$\Pr[V\mid U]/N_q(\dim V_V)$，这与外层游戏完全相同。
+
+设 $E_1$ 为事件
+$\operatorname{agreement}(F_U)>\delta^2/8$，设 $E_2$ 为事件
+\[
+ \TV(\mathcal L_{U,Q},\mathcal L'_{U,Q})
+ \le 2^{\ell+5}\sqrt\beta\,k_0^{1/4},
+\]
+并设 $E_3$ 表示如下事件，即 $Q$ 列表非空，这里对 $F_U$ 所用的阈值为
+$(\tau_i)$。事件 $E_2$ 恰好是
+原文式~(4.3) 中的光滑性条件。
+对于 $E_3$，原文引理~3.7 给出，在均匀选取时，
+占比为 $\alpha(\ell)$ 的 $Q$ 均有一个出现的配对，只要 $E_1$ 成立。任何这样的
+配对都有一个出现的极大延拓。这里只用到
+第一个列表的存在性，无须对其大小作估计。
+所引论证表明，这些事件同时发生的概率至少为
+$\delta\alpha(\ell)/4$。
+再与 $E_4=\{Q\cap H_U=\{0\}\}$ 取交集后，余下的概率
+至少为 $\delta\alpha(\ell)/8$，这是由
+式~\eqref{eq:affine-validity-advice-loss}--\eqref{eq:affine-validity-k-margins} 得到的。
+事件 $E_4$ 仅依赖于 $U,Q$。因此它不会改变
+随后 $V$ 的条件分布，因为此时 $U,Q$ 已经固定。
+
+\paragraph{第二名参与者的商空间列表。}
+对每个问题 $(V,Q)$ 及每个线性型 $\gamma:Q\to\F$，
+固定一个线性延拓 $p_\gamma:V_V\to\F$。
+设 $\nu:V_V\to V_V/Q$ 为商映射。引入一张处处有定义的表
+$T_\gamma$，其定义域为 $(\ell-q)$ 维子空间的集合，环境空间为 $V_V/Q$，定义如下
+\[
+ T_\gamma[L/Q]=
+ \begin{cases}
+  \overline{F_V[L]-p_\gamma|_L},&F_V[L]|_Q=\gamma,\\
+  0,&F_V[L]|_Q\ne\gamma.
+ \end{cases}
+\]
+这里 $Q\subseteq L\subseteq V_V$，$\dim L=\ell$，上划线
+表示 $L/Q$ 上诱导的线性型。第一种情形下该线性型
+有定义，因为所取的差在 $Q$ 上为零。
+
+对这张处处有定义的表，采用普通极大列表，阈值为
+$(\zeta_i)$。称配对 $(g,S)$ 出现，若 $S\le V_V/Q$ 的余维为
+$i\le r$，且 $T_\gamma$ 与 $g$ 的一致率超过 $\zeta_i$，
+这里在 $(\ell-q)$ 维子空间上计算一致率，环境空间为 $S$。
+由文献~\cite[引理~3.12]{DKKMS25}，每个这样的列表大小至多为
+$M_0=M_0(\ell-q,r,\zeta_r)$，与 $k_0$ 无关。
+第二名参与者均匀选取一个 $\gamma\in Q^*$，再从这个列表中均匀
+选取一个配对 $(g,S)$。他将 $g$ 提升为线性型
+$g\circ\nu+p_\gamma$，定义在 $\nu^{-1}(S)$ 上，再将其均匀延拓到
+$V_V$，并输出相应的赋值。若所选列表
+为空，就采用任意赋值。整个过程仅使用
+$(V,Q)$ 以及固定的表。
+
+补零可能会使辅助表中出现更多的
+延拓。这不会造成困难，因为以下证明只需要
+指定线性型的一个延拓，无须把这些
+辅助极大配对与 $F_V$ 的极大配对等同。
+
+\paragraph{两个策略的成功概率。}
+第一名参与者均匀选取一个极大配对 $(f,W)$，所用的是
+$\tau$ 列表，它对应于 $F_U$，再将 $f$ 均匀延拓到 $V_U$，若
+其列表为空则使用任意赋值。这个有限列表的大小无须具有
+与 $k_0$ 无关的上界，因为成功概率的估计对该列表中的
+每个元素都成立。第二名参与者使用刚刚构造的商
+空间列表。
+
+固定属于下述事件的 $U,Q$，即 $E_1\cap E_2\cap E_3\cap E_4$，并固定第一名参与者的
+任意选择 $(f,W)$，其中 $i=\operatorname{codim}_{V_U}W\le r$。
+由 \Cref{lem:affine-validity-invariance}，$H_U\subseteq W$ 且
+$f|_{H_U}=h_U$。因此，第一名参与者选取的每个延拓都
+满足 $U$ 中的所有方程。这是原文译码论证中唯一用到
+不变列表断言之处。
+
+文献~\cite[引理~4.11 和~5.5 及
+引理~5.3 的证明]{DKKMS25} 中的覆盖步骤利用
+式~\eqref{eq:affine-validity-completed-consistency} 给出以下事件的概率
+至少为 $0.3\tau_i\ge0.3\tau_0$，这里对 $V$ 取概率，事件为
+\[
+ \operatorname{codim}_{V_V}(W\cap V_V)=i,
+ \qquad
+ \Pr_{Q\subseteq L\subseteq W\cap V_V}
+       [F_V[L]=f|_L]>\tau_i/2.
+\]
+这里 $L$ 的维数为 $\ell$。令 $S_0=W\cap V_V$ 且
+$\gamma=f|_Q$。上式中的每个等式 $F_V[L]=f|_L$ 在
+$T_\gamma$ 中均得到保留。由于
+$\zeta_i\le\tau_0/2\le\tau_i/2$，商空间中的配对
+\[
+ \bigl(\overline{f|_{S_0}-p_\gamma|_{S_0}},\ S_0/Q\bigr)
+\]
+对 $T_\gamma$ 出现，因而在该辅助表中有一个出现的
+极大延拓。用同一个
+$p_\gamma$ 提升任一这样的延拓，可得一个与 $f$ 一致的函数，一致性成立于整个 $S_0$ 上。
+这个结论涉及函数的延拓，不受
+补零可能导致的额外一致性的影响。
+
+第二名参与者选中这一标签和一个这样的极大延拓
+的概率至少为 $1/M$，其中
+$M:=2^qM_0$ 与 $k_0$ 无关。
+于是他最终的答案与 $f$ 在 $W\cap V_V$ 上一致。
+第一名参与者选取的均匀延拓与这个
+答案在整个 $V_V$ 上一致的概率为 $2^{-i}\ge2^{-r}$，
+因为商空间 $V_V/(W\cap V_V)$ 的维数为 $i$。
+因此，给定 $E_1\cap E_2\cap E_3\cap E_4$，该策略
+获胜的概率至少为
+\[
+ c_*:=2^{-r}\frac{0.3\tau_0}{M}>0.
+\]
+总成功概率至少为
+$\delta\alpha(\ell)c_*/8$，这是一个与 $k_0$ 无关的正常数。
+文献~\cite[引理~5.4]{DKKMS25} 中的上界趋于零，只要
+$\beta k_0\to\infty$。选取 $k_0$ 充分大，就得到
+与原文相同的矛盾，证明了原始有效
+接受率至多为 $\delta$。
+
+\paragraph{先固定可靠性，再固定完备性。}
+对于 \Cref{prop:affine-games} 中的游戏，取 $\delta=b/4$，并保留
+有效的原始权重。由前面对舍弃概率的估计，其总质量 $q_{\rm edge}$ 至少为
+$1/2$。因此，归一化后
+得到
+\[
+  \Val\le\delta/q_{\rm edge}\le b/2<b.
+\]
+上述每项限制仅涉及 $b$ 和由它固定的参数。
+选取 $\ell$ 之后，取 $k_0=j^4$ 和 $\beta=j^{-3}$，其中 $j$
+充分大。则 $\beta k_0\to\infty$、
+$\beta\sqrt{k_0}\to0$ 且 $\sqrt\beta\,k_0^{1/4}\to0$。
+这些极限满足外层游戏的可靠性要求及覆盖要求，
+包括 $2^\ell\beta\le1/8$，并满足以上所列的所有裕量要求。
+特别地，字母表的维数 $n=\ell-1$ 已经固定，所用的参数
+只有 $b$。
+
+\paragraph{字母表固定时的完备性。}
+设 $\alpha:\mathcal Z\to\F$ 满足输入方程中除占比为 $\varepsilon$ 的部分以外的所有方程，
+并且也用 $\alpha:V_0\to\F$ 表示它的线性
+延拓。给折叠后的左侧问题 $\mathcal C$ 赋予答案
+$\alpha|_{R_{\mathcal C}}$，给 $(V,L')$ 赋予答案 $\alpha|_{L'}$。
+只要采样所得的 $U$ 中每个方程均得到满足，就有
+$h_U=\alpha|_{H_U}$，所以式~\eqref{eq:affine-unfolding} 恰好就是
+$\alpha|_{R_{\mathcal C}+H_U}$。因此该边得到满足。
+这一论证针对采样得到的边，无须
+其折叠类的每个成员所涉及的方程都得到满足。
+
+在两次条件化之前，由并集界可知，以至多
+$k_0\varepsilon$ 的概率会采样到某个未得到满足的方程。由于
+总保留概率 $q_{\rm all}$ 至少为 $1/2$，故
+条件化后的游戏值至少为
+$1-k_0\varepsilon/q_{\rm all}\ge1-2k_0\varepsilon$。
+将 $\ell,k_0$ 固定以保证
+可靠性后，在初始 3Lin 间隙中取 $\varepsilon\leq a/(2k_0)$。
+这样就得到了所断言的完备性，无须改变 $n$。
+
+\paragraph{有效性与规模。}
+每个问题中的所有空间的维数都有界。
+由输入方程组成的 $k_0$ 元组有多项式个，每个元组
+都只有常数个子空间、基及局部采样
+结果。折叠等价关系可以通过线性代数显式
+检验。为了有效地找到 $R_{\mathcal C}$，任选一个
+$(U,L)\in\mathcal C$，并枚举所有 $\ell$ 维子空间，环境空间为
+$L+H_U$，其维数是固定常数 $\ell+k_0$。对每个
+候选空间，逐一检验式~\eqref{eq:affine-complements} 对该等价类的每个
+成员是否成立。引理~4.2 保证有成功的候选空间。再通过高斯
+消元算出各个基及边上的仿射映射。
+有限采样分布、对其施加条件后的分布以及
+平行边的合并均使用有理权重，其比特长度为多项式
+量级。以上事实给出了该命题中所断言的确定性多项式时间
+归约。
+至此，\Cref{prop:affine-games} 的证明完毕。

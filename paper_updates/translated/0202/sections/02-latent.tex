@@ -1,0 +1,760 @@
+\section{一种潜在字母表部件}\label{sec:latent}
+
+本节的构造在相同的加性噪声下，将一个非线性观测量
+与各个线性观测量族区分开来。本节中所有向量空间及其
+对偶空间均定义在 $\F_2$ 上，另有说明者除外。
+对偶空间的子空间的限制，是指它在限制映射下的像。
+
+\begin{lemma}[潜在字母表部件]\label{lem:latent}
+对每个 $p_*>0$，存在整数 $r_*$，使得对每个充分
+大的整数 $\ell$，都存在如下对象，即有限维二元线性
+空间 $\mathcal V$，其中指定了一个子空间 $K=\F_2^\ell$，映射
+$C:\mathcal V\to K$，以及有理概率分布 $\mu$，它定义在
+$\mathcal V$ 上。它们满足
+\begin{equation}\label{eq:latent-equivariance}
+ C(x+k)=C(x)+k
+ \qquad(x\in\mathcal V,\ k\in K),
+\end{equation}
+且对均匀随机元 $x\in\mathcal V$ 和与之独立的 $a\sim\mu$，有
+\begin{equation}\label{eq:latent-small-change}
+ \Pr[C(x+a)\ne C(x)]\le p_*.
+\end{equation}
+此外，每个线性子空间 $G\le\mathcal V^*$ 只要满足
+$\dim(G|_K)\ge r_*$，就有
+\begin{equation}\label{eq:latent-detection}
+ \Pr_{a\sim\mu}[\text{存在 }g\in G\text{ 使得 }g(a)\ne0]
+ \ge\frac18.
+\end{equation}
+特别地，$r_*$ 在选取 $\ell$ 之前就已固定。
+当 $p_*$ 为有理数时，可以用一个会停机的
+确定性算法求出阈值和所有有限数据。
+\end{lemma}
+
+我们先构造一个具有固定的较小输出空间 $B$ 的部件，其中
+位移在 $B$ 上诱导平移。将诱导
+同一平移的位移等同起来后，该部件将能检测每个
+限制后充满 $B^*$ 的线性族。然后，我们将以单射
+$B\to K$ 为指标的各个副本组合起来。在 $K$ 上秩充分高的族在大多数副本上的限制充满
+$B^*$。这第二步允许
+$K$ 具有任意充分大的维数，同时保持秩阈值固定。
+
+固定 $B$ 的构造从一个二次块出发。对于独立的
+均匀输入，在该块的某个更新空间中施加均匀非零扰动，
+则非线性输出保持不变的概率为 $\theta$。一个
+满足适当一般性条件的秩为 $r$ 的线性观测族在同一更新空间上至多损失一个
+维数，而均匀选取该空间时
+发生损失的概率
+至多为 $3r\theta$。一个调和势函数将此转化为
+每层至多 $3\theta$ 的期望损失。随机坐标变换
+使得在向下递进时，不满足一般性条件的族很少出现，即使后续线性映射
+依赖于先前的选择也是如此。
+因此，串接使非线性输出发生改变的概率变小，同时
+仍有常数概率保持正秩。在最终的叶节点处，
+一个留存的族以常数概率检测到一个独立的
+均匀符号。
+
+\subsection{二次块}
+
+固定整数 $r_0\ge1$，其大小最终将只依赖于 $p_*$。
+记 $H_0=0$ 和 $H_r=\sum_{j=1}^r 1/j$。令
+$F=\F_{2^d}$，$q=2^d$，并将 $X=B=F^3$ 视为二元线性空间，二者的
+维数均为 $b=3d$。整数 $d$ 将根据
+$r_0$ 选得充分大。
+
+利用迹配对将 $X^*$ 和 $B^*$ 都与 $F^3$ 等同起来，
+即向量 $z\in F^3$ 表示特征标
+$y\mapsto\operatorname{Tr}_{F/\F_2}(z\cdot y)$，其中圆点表示
+域上的点积。我们将迹简记为 $\operatorname{Tr}$。
+迹配对非退化，并且
+$\operatorname{Tr}(t^2)=\operatorname{Tr}(t)$。$F$ 的每个元素都有
+唯一的平方根。
+
+定义
+\begin{equation}\label{eq:latent-quadratic}
+ Q(x_1,x_2,x_3)=(x_2x_3,x_1x_3,x_1x_2),
+ \qquad
+ D(x,a)=Q(x+a)+Q(x)+Q(a).
+\end{equation}
+块观测量为
+\[
+ C_{\mathrm{blk}}:X\oplus B\longrightarrow B,
+ \qquad C_{\mathrm{blk}}(x,y)=y+Q(x).
+\]
+它关于 $B$ 的竖直副本等变，即
+$C_{\mathrm{blk}}(x,y+k)=C_{\mathrm{blk}}(x,y)+k$。
+对 $z\in B^*$，标量观测量 $z\circ C_{\mathrm{blk}}$ 在这一位移下的变化量
+为 $z(k)$。我们将它与那些限制到
+竖直的 $B$ 上也为 $z$ 的线性泛函作比较。
+
+对于一维 $F$-子空间 $A=Fv$，这里的环境空间为 $F^3$，令
+\begin{equation}\label{eq:latent-block-subspaces}
+ D_A=\{y\in B:v\cdot y=0\},
+ \qquad
+ U_A=\{(a,Q(a)+w):a\in A,\ w\in D_A\}\subseteq X\oplus B.
+\end{equation}
+这些定义与所选的非零生成元 $v$ 无关。
+这样的直线有 $q^2+q+1$ 条。置
+\begin{equation}\label{eq:latent-theta}
+ \theta=\frac{1}{q^2+q+1}.
+\end{equation}
+
+\begin{lemma}\label{lem:latent-block}
+对每条直线 $A$，空间 $U_A$ 是维数为 $b$ 的二元线性空间。
+对 $a\in A$ 和 $x\in X$，有 $D(x,a)\in D_A$。对 $a,a'\in A$，
+有 $D(a,a')=0$。子空间 $D_A$ 在 $B^*=F^3$ 中关于迹配对的零化子为 $A$，
+且各空间 $U_A$ 一起张成 $X\oplus B$。
+\end{lemma}
+
+\begin{proof}
+$D(x,a)$ 的三个坐标为
+\[
+ x_2a_3+a_2x_3,\qquad
+ x_1a_3+a_1x_3,\qquad
+ x_1a_2+a_1x_2.
+\]
+当 $a=tv$ 时，$v\cdot D(x,a)$ 中每一项都出现两次，故其和为
+零。当两个自变量均为 $v$ 的倍数时，
+极化表达式的每个坐标都为零。因此 $Q|_A$ 在二元域上可加，且
+以 $U_A$ 为对象、以 $A\oplus D_A$ 为参数空间的上述参数化是二元线性双射。
+其维数为 $d+2d=b$。
+
+每个 $z\in A$ 都在迹配对下零化 $D_A$。该零化子
+的二元维数为 $3d-2d=d$，故它恰好是 $A$。
+最后，对每条坐标直线 $A=Fe_i$，空间 $U_A$ 包含
+$(Fe_i,0)$（因为 $Q(te_i)=0$），也包含 $\{0\}\oplus D_A$。
+这三条坐标直线及其竖直超平面张成
+$X\oplus B$。
+\end{proof}
+
+\paragraph{非线性响应。}
+$U_A$ 的形式使更新的二次项相消。对
+$(a,Q(a)+w)\in U_A$，有
+\[
+ C_{\mathrm{blk}}\bigl((x,y)+(a,Q(a)+w)\bigr)
+       +C_{\mathrm{blk}}(x,y)
+ =w+D(x,a).
+\]
+由引理~\ref{lem:latent-block}，右端属于 $D_A$。
+下列计算给出递归中将用到的精确分布。
+
+\begin{lemma}[对一次块更新的响应]\label{lem:latent-block-noise}
+固定直线 $A$。对相互独立的均匀随机元 $(x,y)\in X\oplus B$ 和
+$\zeta\in U_A\setminus\{0\}$，有
+\[
+ \Pr\bigl[C_{\mathrm{blk}}((x,y)+\zeta)
+             \ne C_{\mathrm{blk}}(x,y)\bigr]=1-\theta.
+\]
+\end{lemma}
+
+\begin{proof}
+先取 $\zeta$ 均匀分布在整个 $U_A$ 上，且仍与
+均匀聚合值独立。在参数化表示
+$(a,Q(a)+w)$ 中，$a\in A$ 和 $w\in D_A$ 相互独立且均匀。
+对任意固定的 $x,a$，输出差 $w+D(x,a)$ 均匀分布在
+$D_A$ 中，故以概率 $1-q^{-2}$ 非零。零
+扰动的概率质量为 $q^{-3}$，它绝不会改变输出。因此，以
+扰动非零为条件得到
+\[
+ \frac{1-q^{-2}}{1-q^{-3}}
+ =\frac{q(q+1)}{q^2+q+1}=1-\theta.
+\]
+\end{proof}
+
+该引理涉及相互独立的均匀聚合值和均匀非零
+更新。当更新来自递归的更低层时，我们将
+在应用引理之前验证这一条件分布。
+
+\paragraph{线性限制。}
+固定二元子空间 $S\le B^*$。定义在 $X\oplus B$ 上的线性泛函
+若在竖直的 $B$ 上的限制为 $z\in S$，则它有唯一的形式
+$(\gamma_z,z)\in X^*\oplus B^*$。因此，按照二元线性方式
+为每个 $z\in S$ 选取这样的一个延拓，可由二元线性映射
+$\gamma:S\to X^*$ 指定。我们要问，所选的这些延拓中哪些在
+限制到 $U_A$ 上时为零。限制导致秩损失，当且仅当其核
+含有非零元素。
+
+\begin{lemma}[块限制映射的核]\label{lem:latent-block-kernel}
+设 $S\le B^*$，又设 $\gamma:S\to X^*$ 是二元线性映射。对每条直线
+$A$，定义
+\[
+ \kappa_{A,\gamma}:S\longrightarrow U_A^*,
+ \qquad \kappa_{A,\gamma}(z)=(\gamma_z,z)|_{U_A}.
+\]
+在借助迹所作的等同下，写成
+$\gamma_z(x)=\operatorname{Tr}(g(z)\cdot x)$，其中相应的二元
+线性映射为 $g:S\to F^3$。对每个非零的 $z\in S$，有
+\[
+ \kappa_{A,\gamma}(z)=0
+ \quad\Longleftrightarrow\quad
+ A=Fz
+ \quad\text{且}\quad
+ z\cdot g(z)=\sqrt{z_1z_2z_3}.
+\]
+\end{lemma}
+
+\begin{proof}
+若 $z$ 属于核，则它零化每个竖直向量
+$(0,w)$，其中 $w\in D_A$。因此由引理~\ref{lem:latent-block} 得到
+$z\in A$，而在 $z\ne0$ 时，这意味着 $A=Fz$。在其余向量
+$(tz,Q(tz))$（$t\in F$）上，该泛函的值为
+\begin{equation}\label{eq:latent-kernel-trace}
+ \operatorname{Tr}\bigl(t\,g(z)\cdot z+t^2z_1z_2z_3\bigr).
+\end{equation}
+$z\cdot Q(tz)$ 的三个加项彼此相等，而在特征二的域中三等于一。
+此外，
+\[
+ \operatorname{Tr}(t^2c)=\operatorname{Tr}(t\sqrt c).
+\]
+由迹配对的非退化性可知，
+式~\eqref{eq:latent-kernel-trace} 对每个 $t$ 都为零当且仅当
+$z\cdot g(z)=\sqrt{z_1z_2z_3}$。将这个条件与 $z\in A$ 合在一起，
+也就得到了充分条件，因为竖直部分已经被零化。
+\end{proof}
+
+\subsection{一般位置的特征标空间}
+
+核的判别准则给出了两个足够的控制条件。我们将使用一个
+特征标族，其中任何域直线都不含两个非零特征标，且对于任意给定的延拓选择，
+只有少数特征标满足对齐方程。
+关于这种选择的一致性将在后文允许提升依赖于先前的
+随机坐标变换。
+
+\begin{definition}
+称二元子空间 $S\le F^3$（维数为 $r\ge1$）处于\emph{一般位置}，如果
+$S$ 中任意两个不同的非零元素在 $F$ 上不成比例，且
+对每个二元线性映射 $g:S\to F^3$，至多有 $3r$ 个非零的 $z\in S$
+满足
+\begin{equation}\label{eq:latent-alignment}
+ z\cdot g(z)=\sqrt{z_1z_2z_3}.
+\end{equation}
+\end{definition}
+
+先固定一个映射 $\gamma:S\to X^*$，再均匀选取直线 $A$，令
+$r_A=\dim\im\kappa_{A,\gamma}$，其中 $r=\dim S>0$。
+现在可以利用引理~\ref{lem:latent-block-kernel} 估计损失。若 $S$ 处于一般位置，
+则每条域直线至多含有 $S$ 的一个非零元素，故核的
+维数至多为一。考察固定的映射 $g$，它与
+$\gamma$ 对应，至多有 $3r$ 个特征标满足式~\eqref{eq:latent-alignment}。
+因此至多 $3r$ 条直线会引起秩损失。于是
+\begin{equation}\label{eq:latent-generic-rank-loss}
+ r-r_A\le1,\qquad
+ \Pr_A[r_A<r]\le3r\theta,\qquad
+ \E_A[H_r-H_{r_A}]\le3\theta.
+\end{equation}
+最后一个界用到了 $H_r-H_{r-1}=1/r$。
+对任意秩为 $r$ 的空间，发生损失仍要求 $A=Fz$ 对某个
+非零的 $z\in S$ 成立。因此
+\begin{equation}\label{eq:latent-arbitrary-rank-loss}
+ \Pr_A[r_A<r]\le(2^r-1)\theta\le2^r\theta,
+ \qquad H_r-H_{r_A}\le H_r.
+\end{equation}
+这些估计涉及限制时的秩。只有在一个正秩族
+到达叶节点后，才能推出对最终噪声的检测结论。
+
+还需说明处于所述一般位置的空间有很多。
+
+\begin{lemma}\label{lem:latent-generic}
+对每个固定的 $r\ge1$，均匀随机选取的二元 $r$ 维子空间
+（取自 $F^3$）处于一般位置的概率在 $d\to\infty$ 时趋于一。
+\end{lemma}
+
+\begin{proof}
+相互独立且均匀地选取 $x_{ij}\in F$，其中 $1\le i\le3$ 且
+$1\le j\le r$，并将一个二元线性映射参数化为
+\[
+ z_i(t)=\sum_{j=1}^r x_{ij}t_j,
+ \qquad t\in\F_2^r.
+\]
+每个非零输入的像都均匀分布在 $F^3$ 中，故该
+映射不是单射的概率至多为 $(2^r-1)q^{-3}$。以该映射
+为单射为条件，其像是均匀的二元 $r$ 维子空间，因为每个这样的
+子空间都有相同数目的有序二元基。任意两个不同的非零
+二元输入在 $F$ 上也线性无关，故它们的像是
+$F^3$ 中相互独立的均匀随机元。因此，由并集界可知，
+不成比例条件失效的概率为 $O_r(q^{-2})$，
+这里不计非单射事件。
+
+还需同时对所有 $g$ 证明对齐条件。
+固定集合 $E$，它由多于 $3r$ 个不同的非零输入组成，这些输入取自 $\F_2^r$。
+当参数化为单射时，二元线性映射 $g$ 在一组
+基上的值可以是 $F^3$ 中的任意向量。因此，在 $E$ 上处处对齐
+意味着向量
+\[
+ c=\bigl(\sqrt{z_1(t)z_2(t)z_3(t)}\bigr)_{t\in E}
+\]
+属于下述矩阵在 $F$ 上的列张成空间，矩阵具有 $3r$ 列，
+\[
+ M_{t,(i,j)}=t_jz_i(t),
+ \qquad t\in E,\quad 1\le i\le3,\quad 1\le j\le r.
+\]
+反之，该向量属于此空间就给出了这样的 $g$ 在基上的取值。
+特别地，属于此列空间的条件已经涵盖所有
+可能的映射 $g$。
+
+首先将 $x_{ij}$ 视为相互独立的未定元，置
+$L=\F_2(x_{ij})$。我们断言，$c$ 不在 $M$ 的列张成空间中，
+即使将标量扩张到代数闭包 $\overline L$ 也是如此。
+下列 $r^3$ 个元素在 $L$ 上线性无关，
+\[
+ \sqrt{x_{1j}x_{2k}x_{3l}},
+ \qquad 1\le j,k,l\le r.
+\]
+事实上，清除分母后，一个线性相关关系将成为关于
+这些未定元的平方根的多项式
+恒等式。上列单项式具有不同的奇偶向量，
+而作为 $x_{ij}$ 的多项式的系数中，
+这些平方根的指数都是偶数。来自不同奇偶向量的项不可能相消。
+
+$c$ 按这些线性无关元素展开时的系数向量为
+\[
+ v_{jkl}=(t_jt_kt_l)_{t\in E}.
+\]
+假设 $c$ 属于 $\overline L$ 上的列张成空间。
+则 $L$ 上每个零化 $M$ 的行向量必零化 $c$。
+由刚刚证明的线性无关性，它必零化每个
+$v_{jkl}$。由有限维空间
+$L^E$ 中的二次零化子性质，每个 $v_{jkl}$ 都将属于 $L$ 本身上的列张成空间。
+
+对 $h\ge1$，令 $V_h\le L^E$ 为下述单项式的求值向量张成的空间，即
+二元坐标 $t_1,\ldots,t_r$ 的所有正次数单项式中
+次数至多为 $h$ 的那些。$v_{jkl}$ 中允许出现重复指标，因此除了三次单项式，
+还能得到所有一次和二次单项式，因为在求值集合上 $t_i^2=t_i$
+成立。因此，由上面的结论和矩阵各列的形式
+可知
+\[
+ V_3\subseteq\operatorname{col}_L(M)\subseteq V_2\subseteq V_3.
+\]
+这三个空间相等。乘以任意 $t_i$ 都将 $V_2$
+映入 $V_3$，因而保持三者共有的空间不变。由于这个空间包含
+一次单项式，它也包含每个正次数
+单项式的求值向量。这些向量张成整个 $L^E$。事实上，对于任一非零二元
+点，其通常的指示多项式是因子 $t_i$ 和
+$1+t_i$ 的乘积，其中至少有一个因子 $t_i$，所以没有常数项。
+将其限制到 $E$ 上即得相应的点指示函数。
+于是列张成空间的维数将为 $|E|>3r$，
+矛盾。
+
+为了从这一代数结论过渡到有限域，将
+$M$ 和 $c$ 的各个元素分别平方。所得矩阵的元素都是多项式，
+且附加列的元素为 $z_1(t)z_2(t)z_3(t)$。
+令 $h=\rank_L M\le3r$。在 $\overline L$ 上，逐项平方保持秩，
+故逐项平方后所得的增广矩阵有一个非零的 $h+1$ 阶子式。
+该子式是次数至多为 $2h+3\le6r+3$ 的非零多项式。
+未增广时，所有 $h+1$ 阶子式都恒为零，故
+未增广矩阵的秩在特化时不可能增加。因此，
+特化后若属于列空间，则这一特定的非零多项式
+必取零值。对均匀独立的 $x_{ij}\in F$，由多项式零点界
+可知此事件的概率至多为 $(6r+3)/q$，见~\cite[推论~1]{Schwartz80}。
+另见文献~\cite[第~3.1~节]{Zippel79} 中更早的稀疏多项式表述。
+
+若对齐条件失效，则它必在某个集合 $E$ 上失效，该集合的大小为
+$3r+1$。这样的集合只有有限多个，其数目仅依赖于 $r$。若
+$2^r-1\le3r$，则不存在这样的集合，条件自然成立。先用
+并集界，再以映射为单射为条件，即证得引理。
+\end{proof}
+
+因此一般位置条件可以控制每个可能的映射 $g$。现在我们固定一个
+域，使得直到 $r_0$ 为止的每个秩上，不处于一般位置的空间都很少见。此时无须选取
+任何线性映射。取正数 $\eps_0$ 满足
+\begin{equation}\label{eq:latent-generic-error}
+ H_{r_0}2^{r_0}\eps_0\le1,
+ \qquad \eps_0<1.
+\end{equation}
+由引理~\ref{lem:latent-generic}，可将 $d$ 固定得充分大，使得
+$b=3d\ge r_0$，且对每个 $1\le r\le r_0$，均匀选取的秩为 $r$ 的
+$B^*$ 的子空间不处于一般位置的概率至多为 $\eps_0$。
+特别地，存在一个处于一般位置的秩为 $r_0$ 的子空间，今后将它
+固定下来。
+
+\subsection{串接及其噪声}
+
+我们在串接二次块时保持输出空间 $B$ 固定。
+在每一层将选取一个带噪声的分支。下一个引理计算
+非线性输出发生改变的概率的衰减速度，随后我们将沿同一分支跟踪
+线性限制的秩。
+
+我们构造二元输入空间 $P_t$、位移子空间 $R_t\le P_t$、
+线性满射 $\lambda_t:R_t\to B$ 和映射 $C_t:P_t\to B$，使得
+\begin{equation}\label{eq:latent-recursive-equivariance}
+ C_t(u+h)=C_t(u)+\lambda_t(h)
+ \qquad(h\in R_t).
+\end{equation}
+因此，位移 $h\in R_t$ 表示输出平移 $\lambda_t(h)$。
+不同位移可以表示同一个平移。这种形式的
+位移作用在聚合下保持不变。最后，对
+取值为零的位移取商，便可将输出平移变为输入空间的一个
+实际子空间。
+
+在高度零处取 $P_0=R_0=B$ 及 $C_0=\lambda_0=\operatorname{id}_B$。
+令 $\mathcal I$ 由所有二元组 $(A,J)$ 组成，其中 $A$ 是
+$F^3$ 中的一条直线，而 $J:B\to U_A$ 是二元线性同构。每条直线都有
+相同数目的这种同构。
+
+在一个固定的父节点映射中，我们为每个 $(A,J)$ 引入一个子节点。
+此时，均匀选取一个带噪声的子节点，就会采样到一条均匀的直线和一个重新均匀采样的
+同构。
+对 $t\ge1$，取 $P_t=\prod_{(A,J)\in\mathcal I}P_{t-1}$ 并置
+\begin{equation}\label{eq:latent-recursive-output}
+ (x,y)=\sum_{A,J}J C_{t-1}(u_{AJ}),
+ \qquad C_t(u)=C_{\mathrm{blk}}(x,y)=y+Q(x).
+\end{equation}
+一个子节点位移元组使这一聚合值的变化量等于相应
+输出平移嵌入后的和。为了使父节点的改变是纯粹的输出平移，
+我们要求此和的 $X$ 分量为零。因此定义
+\begin{equation}\label{eq:latent-recursive-shifts}
+ R_t=\left\{(h_{AJ})\in\prod_{A,J}R_{t-1}:
+       \sum_{A,J}J\lambda_{t-1}(h_{AJ})\in\{0\}\oplus B\right\},
+\end{equation}
+并令 $\lambda_t(h)=k$，其中上述聚合值写为 $(0,k)$。
+这些都是线性定义，而式~\eqref{eq:latent-recursive-equivariance}
+立即由式~\eqref{eq:latent-recursive-output} 推出。
+由引理~\ref{lem:latent-block} 可归纳得到满射性，因为
+子节点输出的平移可以任意选取，而它们的聚合映射
+满射到 $X\oplus B$。
+式~\eqref{eq:latent-recursive-equivariance} 和满射性还表明，
+$C_t$ 将均匀输入映为 $B$ 的均匀随机元。
+
+令 $\xi_t$ 为 $P_t$ 中如下的加性噪声。
+在高度零处，它均匀分布在 $B$ 中。在正高度处，均匀选取一个
+子节点 $(A,J)$ 并将 $\xi_{t-1}$ 的一个独立副本嵌入
+这个子节点，在所有其他子节点中取零。等价地，在
+乘积树中均匀选取一个叶节点，并在该叶节点上加上 $B$ 的一个均匀
+符号。选取路径的每一步都可以先均匀采样 $A$ 再均匀
+采样 $J$，相继各层的采样独立进行。这些分布
+都是有理分布。图~\ref{fig:latent-recursion} 展示了递归的一层
+和所选的带噪声分支。
+\input{figures/latent-recursion}
+\FloatBarrier
+
+\begin{lemma}\label{lem:latent-noise}
+对均匀随机元 $u\in P_t$ 和与之独立的噪声 $\xi_t$，有
+\begin{equation}\label{eq:latent-change-probability}
+ p_t:=\Pr[C_t(u+\xi_t)\ne C_t(u)]
+     =(1-q^{-3})(1-\theta)^t.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+恒等式在高度零处显然成立。考虑更高的一层，
+并以选中的子节点 $(A,J)$ 为条件。用 $\Delta$ 表示它的输出
+差。所有子节点副本都有相同的函数以及相同的内部
+噪声分布，故 $\Delta$ 的分布与选中的指标无关。
+
+我们还需要子节点初始输出的条件分布。
+对于任意固定的子节点扰动 $a$，式~\eqref{eq:latent-recursive-equivariance}
+给出
+\[
+ C_{t-1}(u+a+h)+C_{t-1}(u+h)
+ =C_{t-1}(u+a)+C_{t-1}(u)
+ \qquad(h\in R_{t-1}).
+\]
+因此，输出差在这些位移下不变，而初始
+输出则可按 $B$ 的任意元素平移。在均匀输入下，
+以输出差为条件时，其初始输出仍均匀分布，即使
+内部扰动也已给定，结论依然成立。所有其他子节点的初始输出
+仍相互独立且均匀。由于聚合映射满射到
+$X\oplus B$，因此初始聚合值 $(x,y)$
+在以 $(A,J,\Delta)$ 为条件时均匀分布。特别地，它独立于
+聚合扰动 $J\Delta$。
+
+以 $\Delta\ne0$ 和 $A$ 为条件时，同构 $J$ 仍均匀分布，
+因为 $\Delta$ 的分布与所选子节点的指标无关。
+因此 $J\Delta$ 均匀分布在 $U_A\setminus\{0\}$ 中。由刚刚证明的条件
+均匀性，初始聚合值与这个更新独立。
+因此，由引理~\ref{lem:latent-block-noise} 得到父节点输出改变的
+概率为 $1-\theta$，条件是子节点输出差非零。当
+$\Delta=0$ 时，聚合值不变。于是
+$p_t=p_{t-1}(1-\theta)$，恒等式得证。
+\end{proof}
+
+\subsection{线性提升与秩损失}
+
+现在，非线性输出发生改变的概率随高度而衰减。对于
+固定 $B$ 的部件，我们还需要实现如下目标，即只要某个族的
+限制充满 $B^*$，它就能检测到噪声。为此，我们将通过位移作用跟踪这些输出特征标的
+延拓的每一种二元线性选择。
+
+对 $S\le B^*$，$P_t$ 上的一个\emph{提升}是指一个二元线性映射
+$z\mapsto\psi_z$，其定义域为 $S$，到达空间为 $P_t^*$，并且满足
+\begin{equation}\label{eq:latent-lift-definition}
+ \psi_z|_{R_t}=z\circ\lambda_t.
+\end{equation}
+若一个提升的定义域为 $B^*$，则称它是\emph{完全的}。接下来我们刻画
+父节点处的每一个可能的提升，而不对其选取方式作
+任何假设。
+
+\begin{lemma}\label{lem:latent-lift-factorization}
+设已给定一个定义域为 $S$ 的提升，所在输入空间为 $P_t$，其中 $t\ge1$。
+对每个子节点 $(A,J)$，该提升在该子节点位移空间上的限制可经由
+$\lambda_{t-1}$ 分解。由此在子节点输出
+空间 $B$ 上得到的特征标具有如下形式，
+\begin{equation}\label{eq:latent-child-characters}
+ \phi_{AJ}(z)=J^*\bigl((\gamma_z,z)|_{U_A}\bigr)\in B^*,
+\end{equation}
+其中 $\gamma:S\to X^*$ 是所有
+子节点共用的同一个二元线性映射。
+\end{lemma}
+
+\begin{proof}
+若一个位移的支撑仅在一个子节点上且该位移属于 $\ker\lambda_{t-1}$，则它是
+输出平移为零的父节点位移。每个 $\psi_z$ 在它上面的取值都为零，
+这就证明了第一个断言。
+
+令 $T=\prod_{A,J}B$ 为子节点输出平移的空间，其聚合
+映射为 $\mathcal A:T\to X\oplus B$。此映射是满射。各
+子节点特征标之和减去 $z$ 作用于
+$\mathcal A$ 的第二个分量所得的结果，只要 $\mathcal A$ 的第一个分量为
+零，该差即为零。这是因为每个这样的平移元组都可以由子节点位移给出，
+从而得到一个父节点位移。因此该差可以唯一地经由
+$\mathcal A$ 的第一个分量分解，而此分量满射到 $X$。将所得特征标记作
+$\gamma_z$。由唯一性可知，$\gamma_z$ 线性依赖于 $z$。
+在支撑仅位于一个子节点上的元组上求值即得
+式~\eqref{eq:latent-child-characters}。
+\end{proof}
+
+选取子节点后，令 $S'=\im\phi_{AJ}$，再选取一个线性截面
+$\iota:S'\to S$，它是 $\phi_{AJ}$ 的截面。将 $\psi_{\iota(z')}$ 限制到该
+子节点的输入上，就得到一个定义域为 $S'$ 的提升，所在输入空间为 $P_{t-1}$。
+对所有这些截面，我们可以固定确定性的选取规则。特别地，它们
+仅依赖于已经选出的路径，绝不依赖于未来的路径指标
+或最终的噪声符号。沿树向下时，每个留存的
+泛函都是原线性族某个成员的限制。
+
+现在，这一分解将递归与局部限制问题
+联系起来。对于固定的父节点提升，只有一个映射 $\gamma$，它是
+所有出发直线 $A$ 所共用的，并且
+$\phi_{AJ}=J^*\kappa_{A,\gamma}$。由于 $J^*$ 是同构，它不
+改变核或秩。因此，在均匀选取出发直线时，可以应用
+式~\eqref{eq:latent-generic-rank-loss}
+和式~\eqref{eq:latent-arbitrary-rank-loss}。
+下面的证明将说明，进入节点时所用的同构使得
+此后在各个正秩下，处于一般位置成为典型情形，即使提升
+本身依赖于先前的路径也是如此。
+
+\begin{proposition}\label{prop:latent-full-lift-detection}
+置
+\begin{equation}\label{eq:latent-depth}
+ s=\left\lfloor\frac{H_{r_0}}{8\theta}\right\rfloor.
+\end{equation}
+$P_s$ 上的每个完全提升都能检测到 $\xi_s$，概率至少为 $1/4$，即
+\begin{equation}\label{eq:latent-full-lift-detection}
+ \Pr[\text{存在 }z\in B^*\text{ 使得 }\psi_z(\xi_s)\ne0]
+ \ge\frac14.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+将顶层的完全提升限制到固定的一般位置子空间上，该空间的
+维数为 $r_0$。沿随机选取的叶节点路径前进，在每个
+选中的子节点处把提升替换为刚才描述的像上的提升。令 $S_j$ 为
+经过 $j$ 步之后的定义域，令 $r_j=\dim S_j$，故开始时 $r_j=r_0$，此时 $j=0$。
+秩降至零后，继续使用零空间。
+
+我们详细说明为什么可以通过取条件分布使得一般位置条件在每
+一层都能应用。令 $\mathcal F_j$ 为如下信息，即在
+选择出发指标 $(A_j,J_j)$（第 $j$ 步）之前所有路径选择的信息。当前的空间、提升
+和映射 $\gamma_j$ 都是 $\mathcal F_j$-可测的。
+以 $\mathcal F_j$ 和 $A_j$ 为条件，子空间
+\[
+ E_{j,A_j}
+ =\im\bigl[z\mapsto(\gamma_{j,z},z)|_{U_{A_j}}\bigr]
+ \le U_{A_j}^*
+\]
+就固定了。下一个定义域及其秩为
+\[
+ S_{j+1}=J_j^*E_{j,A_j},
+ \qquad r_{j+1}=\dim E_{j,A_j}.
+\]
+在揭示 $J_j$ 之前，秩就已固定。一个均匀的二元
+同构 $J_j:B\to U_{A_j}$ 使得 $S_{j+1}$ 成为一个均匀随机的
+$B^*$ 的子空间，其秩如上。因此，若 $B_j$ 为如下事件的示性函数，
+即 $r_j>0$ 且 $S_j$ 不处于一般位置，则
+\begin{equation}\label{eq:latent-fresh-orientation}
+ \E[B_{j+1}\mid\mathcal F_j,A_j]\le\eps_0.
+\end{equation}
+下一个提升可能依赖于 $J_j$。这对论证
+并不构成限制，因为一般位置条件控制每个二元线性映射 $g$，
+这里考虑的是所选子空间上的映射，包括由该提升给出的映射。
+
+令 $\Delta_j=H_{r_j}-H_{r_{j+1}}\ge0$。
+以 $\mathcal F_j$ 为条件，出发直线 $A_j$ 独立且
+均匀，以上秩损失估计适用于固定的当前
+提升。因此
+\begin{equation}\label{eq:latent-conditional-harmonic}
+ \E[\Delta_j\mid\mathcal F_j]
+ \le3\theta+H_{r_0}2^{r_0}\theta B_j.
+\end{equation}
+对 $j=0$，空间处于一般位置，故其期望降幅至多为
+$3\theta$。对 $j\ge1$，将式~\eqref{eq:latent-conditional-harmonic}
+就上一步的同构取平均，所用的是
+式~\eqref{eq:latent-fresh-orientation}。这给出无条件
+估计
+\[
+ \E\Delta_j
+ \le\bigl(3+H_{r_0}2^{r_0}\eps_0\bigr)\theta
+ \le4\theta.
+\]
+这里没有假设进入节点时所用的定向和随后选取的提升之间
+具有独立性。
+
+将期望降幅相加并使用式~\eqref{eq:latent-depth}，得到
+\[
+ \E[H_{r_0}-H_{r_s}]\le4s\theta\le\frac{H_{r_0}}2.
+\]
+秩降至零要求总降幅为 $H_{r_0}$，故
+$\Pr[r_s=0]\le1/2$。在叶节点处，$P_0=R_0=B$，其提升由
+特征标本身构成。给定任意留存的正秩 $r_s>0$，
+一个独立的均匀符号取自 $B$，它被检测到的概率为
+$1-2^{-r_s}\ge1/2$。每个留存的泛函都是
+原来的族沿所选叶节点的限制，所以这种检测意味着该族
+检测到了嵌入的噪声 $\xi_s$。将两个
+界相乘便证明了式~\eqref{eq:latent-full-lift-detection}。
+\end{proof}
+
+\subsection{取商与扩充}
+
+固定 $B$ 的构造只需再将位移作用实现为
+实际子空间的作用即告完成。置
+\[
+ V_0=P_s/\ker\lambda_s,
+\]
+其中的核是在 $R_s\le P_s$ 内取的，并令
+$q_0:P_s\to V_0$ 为商映射。
+式~\eqref{eq:latent-recursive-equivariance} 使得 $C_s$ 在
+此核的作用下不变，故可下降为映射 $\overline C:V_0\to B$。
+商空间 $R_s/\ker\lambda_s$ 与 $B$ 等同起来，所用的映射为 $\lambda_s$，
+从而给出嵌入 $i_B:B\to V_0$，它满足
+\[
+ q_0(h)=i_B(\lambda_s h)\qquad(h\in R_s).
+\]
+从今往后，我们将这个子空间与 $B$ 等同起来。其位移作用满足
+\[
+ \overline C(x+b')=\overline C(x)+b'
+ \qquad(b'\in B).
+\]
+令 $\nu$ 为噪声 $\xi_s$ 的分布的推前。
+$P_s$ 上的均匀输入被推前为 $V_0$ 上的均匀输入，故输出
+改变的概率仍为 $p_s$。
+
+每个线性子空间 $G_0\le V_0^*$，只要限制后得到整个 $B^*$，
+都满足
+\begin{equation}\label{eq:latent-base-detection}
+ \Pr_{a\sim\nu}[\text{存在 }g\in G_0\text{ 使得 }g(a)\ne0]
+ \ge\frac14.
+\end{equation}
+事实上，选取限制映射的一个线性截面 $\sigma:B^*\to G_0$，并
+定义 $\psi_z=q_0^*\sigma(z)=\sigma(z)\circ q_0$。对 $h\in R_s$，有
+\[
+ \psi_z(h)=\sigma(z)(q_0h)=z(\lambda_s h).
+\]
+因此这个拉回是一个完全提升。此外，
+$\psi_z(\xi_s)=\sigma(z)(q_0\xi_s)$，故提升检测到噪声就等同于
+所选截面检测到推前的噪声。
+命题~\ref{prop:latent-full-lift-detection} 给出了所需的界，而
+截面能检测到噪声意味着 $G_0$ 也能检测到噪声。
+
+\begin{proof}[引理~\ref{lem:latent} 的证明]
+取 $r_0$ 充分大，使得
+\[
+ \exp(1-H_{r_0}/8)\le p_*.
+\]
+然后按式~\eqref{eq:latent-generic-error} 选取 $\eps_0$，并
+固定 $d$，从而也固定 $b=3d$ 和 $\theta$，这里使用
+引理~\ref{lem:latent-generic}。构造高度 $s$，其定义见
+式~\eqref{eq:latent-depth}，并构造上面的商 $(V_0,B,\overline C,\nu)$。
+由引理~\ref{lem:latent-noise} 得到
+\begin{equation}\label{eq:latent-small-base-change}
+ p_s\le(1-\theta)^s
+ \le\exp(-\theta s)
+ \le\exp(\theta-H_{r_0}/8)
+ \le p_*.
+\end{equation}
+置 $r_*=b+2$。到此为止的所有选择都仅依赖于 $p_*$。
+
+现在扩充输出空间。使用随机单射
+$B\to K$ 的关键在于，限制秩至少为 $b+2$ 的族（在 $K$ 上取限制）
+沿大多数单射作限制后都会充满 $B^*$。因此，为每个单射
+配置一个基础部件的副本，就能将它在限制后充满全空间时的
+检测概率界转化为所需的高秩情形下的界。
+
+固定 $\ell\ge b+2$ 并记 $K=\F_2^\ell$。
+令 $\mathcal L$ 为所有二元线性单射
+$L:B\to K$ 组成的有限集合。取乘积 $P=\prod_{L\in\mathcal L}V_0$ 并定义
+\[
+ \widetilde C((x_L)_L)=\sum_{L\in\mathcal L}L\overline C(x_L).
+\]
+位移子空间的乘积 $T=\prod_L B\le P$ 通过如下
+线性映射作用在这一输出上，
+\[
+ \Lambda:T\longrightarrow K,
+ \qquad \Lambda((b_L)_L)=\sum_L Lb_L.
+\]
+该映射是满射，因为 $K$ 的每个非零向量都在
+某个单射 $B\to K$ 的像中。对它在 $T$ 中的核取商，
+\[
+ \mathcal V=P/\ker\Lambda.
+\]
+映射 $\widetilde C$ 下降为 $C:\mathcal V\to K$，且
+$T/\ker\Lambda$ 与所需的位移子空间 $K$ 等同。
+这就证明了式~\eqref{eq:latent-equivariance}。
+
+在 $P$ 上，均匀选取 $L\in\mathcal L$，仅用
+来自 $\nu$ 的一个独立样本更新该副本。令 $\mu$ 为
+取商后所得的分布。在均匀乘积输入下，输出之和改变当且仅当
+所选副本的输出改变，因为 $L$ 是单射。
+均匀输入推前为商空间上的均匀输入，所以发生改变的
+概率仍为 $p_s$。由式~\eqref{eq:latent-small-base-change}
+即证得式~\eqref{eq:latent-small-change}。这里用到的每个噪声分布
+均由有限集合上的均匀选择经推前得到，
+因而都是有理分布。
+
+还需对任意的
+$G\le\mathcal V^*$ 建立检测结论。令 $S=G|_K\le K^*$，其维数为 $r\ge r_*$。
+将 $G$ 拉回到 $P$，再限制于其中的 $V_0$ 的副本，该副本的指标为
+$L$，将所得的 $V_0^*$ 的子空间记为 $G_L$。
+它在该副本的位移子空间 $B$ 上的限制恰为
+\[
+ G_L|_B=L^*S.
+\]
+要说明这一点，注意位移 $b'\in B$ 若支撑于副本 $L$，就在商空间中
+表示位移 $Lb'\in K$，故限制后为
+$z\in S$ 的特征标在该处的值为 $z(Lb')$。
+
+映射 $L^*:S\to B^*$ 不是满射，当且仅当存在
+非零的 $b'\in B$ 满足 $Lb'\in S^\perp$。对每个这样的固定 $b'$，
+均匀选取单射 $L$ 使得 $Lb'$ 均匀分布在
+$K$ 的非零向量之中。因此
+\[
+ \Pr_L[Lb'\in S^\perp]
+ =\frac{2^{\ell-r}-1}{2^\ell-1}
+ \le2^{-r}.
+\]
+由并集界得到
+\[
+ \Pr_L[L^*S\ne B^*]
+ \le(2^b-1)2^{-r}
+ \le2^{b-r}\le\frac14.
+\]
+在其余的每个副本上，
+由式~\eqref{eq:latent-base-detection} 可知，检测概率至少
+为 $1/4$，这里先由 $G_L$ 进行检测，因而 $G$ 也能检测到嵌入的噪声。
+对所选副本取平均，得到检测概率至少为
+$\frac34\cdot\frac14=\frac{3}{16}\ge\frac18$，从而证明了
+式~\eqref{eq:latent-detection}。
+该构造对每个 $\ell\ge b+2$ 都适用，其中用的是早已固定的
+$r_*=b+2$，符合要求。
+
+为完整起见，说明当 $p_*$ 为有理数时，所有选择都能有效实现。
+选取整数 $m\ge0$ 满足 $2^{-m}\le p_*$，再取 $r_0$ 满足
+$H_{r_0}\ge8(m+1)$。由于 $e^{-m}\le2^{-m}$，这就保证了最初对
+$r_0$ 的要求。选择有理数 $\eps_0$ 满足
+式~\eqref{eq:latent-generic-error}。依次考虑各整数 $d$，使得
+$3d\ge r_0$，枚举 $\F_{2^d}^3$ 的二元子空间以及
+一般位置定义中的线性映射。这样可以精确检验一般位置条件，
+并算出每个秩 $1,\ldots,r_0$ 下不处于一般位置的空间所占的比例。
+引理~\ref{lem:latent-generic} 保证最终所有这些比例
+都至多为 $\eps_0$。固定首个这样的域和一个处于一般位置的秩为 $r_0$ 的
+空间。其余的乘积、同构、单射、商空间、函数
+表及有理噪声分布，均由有限枚举和
+二元线性代数算出。这就给出了所断言的会停机的构造。
+\end{proof}

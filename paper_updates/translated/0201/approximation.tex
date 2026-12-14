@@ -1,0 +1,206 @@
+\section{对数凹密度的逼近}\label{geo:section}
+
+定理~\ref{mat:entropy-smooth} 的光滑情形估计要求
+势函数具有正定且有界的 Hessian 矩阵。我们将去掉这些限制，
+同时使熵、协方差和一阶矩分别收敛到原有的值。同一
+逼近方法也将使我们能够研究等号情形，具体做法是对
+熵间隙趋于零的光滑密度应用严格余项估计。
+
+\subsection{熵收敛的凸逼近}
+
+我们使用取广义实值的凸势函数。称 $V:\R^m\to(-\infty,+\infty]$ 为
+真函数，如果它在某处取有限值且从不取值 $-\infty$。
+约定 $e^{-\infty}=0$，这使得支撑可以有界。
+下面的初等尾部估计为逼近过程提供一个共同的可积控制函数，
+也适用于熵的被积函数。
+
+\begin{lemma}\label{geo:coercivity}
+设 $V:\R^m\to(-\infty,+\infty]$ 为真下半连续凸函数，
+且
+\[
+  0<\int_{\R^m}e^{-V(x)}\,\dd x<\infty.
+\]
+则存在 $a>0$ 和 $b\geq0$，使得
+\begin{equation}\label{geo:linear-coercivity}
+  V(x)\geq a|x|-b\qquad(x\in\R^m).
+\end{equation}
+特别地，$e^{-V}$ 具有任意阶矩，且
+$\int |V|e^{-V}<\infty$，其中约定 $|V|e^{-V}$ 在
+$V=+\infty$ 时等于零。
+\end{lemma}
+
+\begin{proof}
+凸集 $\{V<\infty\}$ 具有正测度，从而具有非空的
+内部，否则其仿射包将是真仿射子空间。
+取一个所有顶点都在该集合中且内部非空的单纯形。
+由凸性，$V$ 在整个单纯形上都不超过其在各顶点的
+函数值中的最大值。因此，某个球 $B(x_0,r)$ 包含在
+次水平集 $\{V\leq M\}$ 中，其中 $M\geq V(x_0)$。
+
+闭凸集 $A=\{V\leq M+1\}$ 的体积有限，因为
+\[
+  |A|\leq e^{M+1}\int e^{-V}.
+\]
+此集合有界。事实上，$B(x_0,r)$ 与一点 $z\in A$ 的凸包
+包含一个锥体，其底面为一个 $(m-1)$ 维圆盘，半径为 $r$，
+过 $x_0$，垂直于 $z-x_0$，锥高为 $|z-x_0|$。该锥体的体积
+随 $|z-x_0|$ 趋于无穷而趋于无穷。在一维情形，同一结论可由
+连接 $x_0$ 与 $z$ 的区间的长度得出。
+
+取 $R>r$ 充分大，使得 $A\subset B(x_0,R)$。若
+$d=|x-x_0|\geq R$ 且 $V(x)<\infty$，令
+$y=x_0+(R/d)(x-x_0)$。于是 $y\notin A$，由凸性得到
+\[
+  M+1<V(y)\leq \left(1-\frac Rd\right)V(x_0)+\frac RdV(x).
+\]
+因此 $V(x)>V(x_0)+d/R$。若 $V(x)=+\infty$，这一不等式自然成立。
+在紧球 $\overline B(x_0,R)$ 上，由下半连续性和真函数的性质可知函数
+有有限下界。否则，函数值趋于 $-\infty$ 的点列
+将有收敛子列，这与下半连续性矛盾。
+结合这两个界便得到式 \eqref{geo:linear-coercivity}，只需
+适当增大 $b$。
+
+关于矩的断言可由 $e^{-V(x)}\leq e^b e^{-a|x|}$ 推出。
+对于关于熵的断言，初等估计
+\begin{equation}\label{geo:entropy-domination}
+  |u|e^{-u}\leq C_b e^{-u/2}\qquad(u\geq-b)
+\end{equation}
+成立，因为 $|u|e^{-u/2}$ 在 $[-b,\infty)$ 上有界。
+代入 $u=V(x)$ 并利用式 \eqref{geo:linear-coercivity} 即可。
+\end{proof}
+
+\begin{lemma}\label{geo:approximation}
+设 $f=e^{-V}$ 是 $\R^m$ 上的对数凹概率密度，其表示式
+中的 $V$ 为真下半连续凸势函数。存在光滑
+凸势函数 $V_j$ 及概率密度
+\[
+  f_j=Z_j^{-1}e^{-V_j},\qquad Z_j=\int_{\R^m}e^{-V_j},
+\]
+使得
+\begin{equation}\label{geo:hessian-bounds}
+  \frac2j\Id\preceq D^2V_j\preceq\left(j+\frac2j\right)\Id
+  \qquad(j\geq1),
+\end{equation}
+且
+\begin{equation}\label{geo:approximation-limits}
+  Z_j\longrightarrow1,\qquad \norm{f_j-f}_{L^1}\longrightarrow0,\qquad
+  h(f_j)\longrightarrow h(f),\qquad
+  \Cov(f_j)\longrightarrow\Cov(f).
+\end{equation}
+这里协方差逐元素收敛，$f_j$ 的均值收敛到
+$f$ 的均值，所有这些量都是有限的。
+\end{lemma}
+
+\begin{proof}
+固定引理~\ref{geo:coercivity} 中的 $a,b$。对每个正整数 $j$，
+定义 Moreau 包络 \cite[第~7~节]{Moreau1965}
+\begin{equation}\label{geo:moreau}
+  Q_j(x)=\inf_{y\in\R^m}\left\{V(y)+\frac j2|x-y|^2\right\}.
+\end{equation}
+花括号中的表达式下半连续，在其有效域上
+严格凸，且当 $|y|\to\infty$ 时趋于无穷。因此该表达式
+有唯一极小点 $p_j(x)$，并且 $Q_j$ 处处有限。此外，
+\begin{equation}\label{geo:envelope-lower}
+  Q_j(x)\geq a|x|-b-\frac{a^2}{2j}.
+\end{equation}
+事实上，$V(y)\geq a|x|-a|x-y|-b$，将
+$jr^2/2-ar$ 在 $r\geq0$ 上极小化便得所述界。
+
+为完整起见，说明 $Q_j$ 所需的正则性可直接从
+极小化推出。最优性条件是
+$j(x-p_j(x))\in\partial V(p_j(x))$，其中 $\partial V$ 表示凸函数的
+次微分。为得到此条件，将 $p=p_j(x)$ 处的极小值与
+$p+s(z-p)$ 处的函数值比较，利用凸性给出 $V(p+s(z-p))$ 的上界，再除以 $s>0$，
+并令 $s\downarrow0$。所得不等式为
+$V(z)\geq V(p)+j\langle x-p,z-p\rangle$。
+将 $p_j(x)$ 和
+$p_j(x')$ 处的两个次梯度不等式相加，即得
+\[
+  \langle x-x',p_j(x)-p_j(x')\rangle
+  \geq |p_j(x)-p_j(x')|^2.
+\]
+因此 $p_j$ 和 $x\mapsto x-p_j(x)$ 都是 $1$-Lipschitz 的。
+在 $p_j(x)$ 处对下确界作估计，再反过来在
+$p_j(x+h)$ 处作估计，可得
+\[
+  \nabla Q_j(x)=j(x-p_j(x)).
+\]
+例如，第一次比较给出误差上界 $j|h|^2/2$，
+这里已减去了 $j\langle x-p_j(x),h\rangle$，第二次比较则由刚证明的 Lipschitz 估计
+给出量级为 $j|h|^2$ 的误差下界。
+因此 $Q_j$ 连续可微，梯度是 $j$-Lipschitz 的。
+该函数是凸的，因为式 \eqref{geo:moreau} 中被极小化的函数关于
+$(x,y)$ 联合凸。
+
+接下来检验光滑化之前的收敛性。函数 $Q_j$ 随
+$j$ 递增，而且 $Q_j(x)\leq V(x)$ 在 $V(x)$ 有限时成立。若 $Q_j(x)$
+在 $j\to\infty$ 时保持上方有界，则极小点处的恒等式和 $V\geq-b$
+意味着
+\[
+  |x-p_j(x)|^2\leq\frac{2(Q_j(x)+b)}j\longrightarrow0.
+\]
+于是下半连续性给出
+$V(x)\leq\liminf_j V(p_j(x))\leq\lim_jQ_j(x)$。
+这就证明了
+\begin{equation}\label{geo:envelope-limit}
+  Q_j(x)\longrightarrow V(x)\quad\hbox{对每个 }x\hbox{ 成立},
+\end{equation}
+其中包括取值 $+\infty$ 的情形。
+
+取非负光滑偶函数 $\eta$，其支撑包含在单位球中，
+积分为一，并令 $\eta_\varepsilon(x)=\varepsilon^{-m}
+\eta(x/\varepsilon)$。定义
+\begin{equation}\label{geo:smooth-potentials}
+  V_j=Q_j*\eta_{1/j}+\frac{|x|^2}j.
+\end{equation}
+卷积保持凸性和梯度的 Lipschitz 界，
+因此式 \eqref{geo:hessian-bounds} 成立。由偶性知
+$\int z\eta(z)\,\dd z=0$，故由 Jensen 不等式和
+式 \eqref{geo:envelope-lower} 得到共同的界
+\begin{equation}\label{geo:common-tail}
+  V_j(x)\geq Q_j(x)\geq a|x|-B,
+  \qquad B=b+\frac{a^2}2.
+\end{equation}
+
+在这一尺度上光滑化不影响极限。梯度的 $j$-Lipschitz
+估计给出
+\[
+  Q_j(x-z)\leq Q_j(x)-\langle\nabla Q_j(x),z\rangle+\frac j2|z|^2.
+\]
+乘以 $\eta_{1/j}$ 后积分，线性项消去，故
+\[
+  0\leq (Q_j*\eta_{1/j})(x)-Q_j(x)\leq\frac1{2j}
+  \qquad(x\in\R^m).
+\]
+结合式 \eqref{geo:envelope-limit}，这就证明了
+$V_j(x)\to V(x)$ 处处成立。
+
+现在由式 \eqref{geo:common-tail} 可知，$(1+|x|^2)e^{-V_j(x)}$ 由一个
+与 $j$ 无关的可积函数控制。应用
+式 \eqref{geo:entropy-domination}，用 $B$ 代替 $b$，还可得到
+\[
+  |V_j(x)|e^{-V_j(x)}\leq C e^{-a|x|/2}.
+\]
+在 $V=+\infty$ 的点处，$e^{-V_j}$ 和 $V_je^{-V_j}$ 都趋于
+零。因此，由控制收敛定理可证
+归一化常数、一阶矩、二阶矩以及积分
+$\int V_je^{-V_j}$ 均收敛。最后，
+\[
+  h(f_j)=\frac1{Z_j}\int V_je^{-V_j}+\log Z_j,
+\]
+这就证明了式 \eqref{geo:approximation-limits} 中的全部结论。
+\end{proof}
+
+\begin{proof}[定理~\ref{intro:entropy} 中不等式的证明]
+将定理~\ref{mat:entropy-smooth} 应用于归一化势函数
+$V_j+\log Z_j$，见引理~\ref{geo:approximation}。它们的 Hessian 矩阵满足
+式 \eqref{geo:hessian-bounds}，故
+\[
+  h(f_j)\geq m+\frac12\log\det\Cov(f_j).
+\]
+密度 $f$ 的协方差矩阵正定，因为若在某个非零方向上的方差为零，
+则此 Lebesgue 密度将集中在一个仿射超平面上。
+因此，利用式 \eqref{geo:approximation-limits} 可以在两边取极限，
+从而证明所述不等式。
+\end{proof}
+

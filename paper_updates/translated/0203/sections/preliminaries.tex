@@ -1,0 +1,171 @@
+\section{预备知识}\label{sec:preliminaries}
+
+证明使用两种 Fourier 展开。仿射行的特征标编码
+候选标号，布尔表项的特征标则用来检测
+多数函数最稳定定理所涉及的影响度。我们先介绍这两种
+约定，再陈述所需的精确仿射游戏结果。
+
+所有以 $\F$ 为底域的向量空间都是有限维的。在
+有限向量空间或布尔立方体上取期望均采用均匀概率测度，
+除非指定其他分布。所有 Fourier 系数都采用
+这种概率归一化。$L^2$ 范数总是对其
+下标中列出的变量积分。声明为固定的变量不参与
+积分。
+
+\subsection{仿射行与标号}
+
+设 $\mathcal A$ 为 $\F$ 上的一个非空仿射空间，配有固定的仿射
+坐标系，并令
+\[
+ H=\Aff(\mathcal A,\F).
+\]
+这是一个向量空间，包含常值型 $\one$。
+对 $q\in H^*$，定义 $\chi_q(h)=(-1)^{q(h)}$。
+求值将 $\mathcal A$ 与下列集合等同，
+\begin{equation}\label{eq:labels-dual}
+ \{q\in H^*:q(\one)=1\}.
+\end{equation}
+事实上，若 $h(a)=h_0+\sum_i h_i a_i$，则在
+$\one$ 上取值为一的泛函有唯一的表示形式 $q(h)=h_0+\sum_i h_i a_i$。
+我们把这些且仅这些泛函称为\emph{标号}。
+属于 $H^*$ 的一般非零泛函未必是标号。
+
+对 $f:H^k\to\mathbb R$ 及 $C=(q_1,\ldots,q_k)\in(H^*)^k$，置
+\[
+ \widehat f(C)=\E_R f(R)\prod_{i=1}^k\chi_{q_i}(R_i),\qquad
+ |C|=\#\{i:q_i\ne0\}.
+\]
+由 Parseval 恒等式得 $\sum_C\widehat f(C)^2=\E_R f(R)^2$。
+对还含有其他变量的函数也使用相同的记号，这些
+变量在所指的 Fourier 展开中保持固定。
+
+对 $0\le r\le1$，设 $T_r$ 为行噪声算子，即在每个
+坐标上独立地以概率 $r$ 保留原行，否则将其替换为
+一个独立的均匀随机行。则
+\begin{equation}\label{eq:row-noise}
+ \widehat{T_rf}(C)=r^{|C|}\widehat f(C).
+\end{equation}
+该算子保持取值于 $[-1,1]$ 的性质。它也相当于对一个
+独立增量 $E\in H^k$ 的分布作卷积，该增量的各坐标以
+概率 $r$ 取零，以概率 $1-r$ 取独立的均匀随机行。
+卷积与对各行的任意固定平移可交换。
+
+\subsection{布尔 Fourier 分析}
+
+对有限集 $\Omega$ 及 $h:\bits^\Omega\to\mathbb R$，记
+\[
+ h(x)=\sum_{S\subseteq\Omega}\widehat h(S)\prod_{a\in S}x_a.
+\]
+其影响度与次数至多为 $K$ 的影响度在 $a\in\Omega$ 处分别为
+\[
+ \Inf_a(h)=\sum_{S\ni a}\widehat h(S)^2,\qquad
+ \Inf_a^{\le K}(h)=\sum_{\substack{S\ni a\\|S|\le K}}
+ \widehat h(S)^2.
+\]
+记 $P_{\le K}$ 为到 Fourier 次数至多为
+$K$ 的子空间上的正交投影。特别地，
+\begin{equation}\label{eq:degree-influence}
+ \sum_{a\in\Omega}\Inf_a(P_{\le K}h)
+ \le K\norm{h}_2^2.
+\end{equation}
+对相关系数为 $t$ 的均匀比特 $x,y$，各坐标上的耦合
+相互独立，则
+\begin{equation}\label{eq:stability}
+ \Stab_t(h)=\E[h(x)h(y)]
+ =\sum_{S\subseteq\Omega}t^{|S|}\widehat h(S)^2.
+\end{equation}
+因此，当 $t\ge0$ 时，稳定性非负。若 $h\in[-1,1]$，则稳定性至多为
+一。
+
+\begin{lemma}[具有次数截断的多数函数最稳定定理]\label{lem:mis}
+固定 $0<t<1$ 和 $\xi>0$。存在整数 $K\ge1$ 和正数 $\tau>0$，
+仅依赖于 $t,\xi$，使得每个
+$h:\bits^\Omega\to[-1,1]$，只要 $\E h=0$，就满足
+\[
+ \bigl(\Inf_a^{\le K}(h)<\tau\text{ 对所有 }a\in\Omega\bigr)
+ \quad\Longrightarrow\quad
+ \Stab_t(h)\le B(t)+\xi.
+\]
+\end{lemma}
+
+\begin{proof}
+不作截断的断言可由多数函数最稳定定理
+\cite[定理~4.4]{MOO10} 推出。为配合该定理的 $[0,1]$ 约定，令
+$g=(h+1)/2$。则 $\E g=1/2$，每个非常数项的 Fourier 系数都
+减半，且 $\Stab_t(h)=4\Stab_t(g)-1$。高斯半空间的相应数值
+对于 $g$ 为 $1/4+\arcsin(t)/(2\pi)$，在我们的归一化下变成 $B(t)$，
+见 \cite[定理~4.1 和推论~4.3]{MOO10} 及
+\cite{Borell85}。下面把具有次数截断的情形归约到不作截断的
+断言。对立方体上的噪声
+参数 $u<1$，置 $h_u=T_u h$，本段
+使用通常的比特噪声。取值范围的界及均值均保持不变。对所有 $h$，只要其范数
+至多为一，就一致地有
+\[
+ 0\le\Stab_t(h)-\Stab_t(h_u)
+ \le\sup_{j\ge0}t^j(1-u^{2j})\longrightarrow0
+ \quad(u\uparrow1).
+\]
+这一收敛性可如下看出，先选取有限的次数截断来控制
+尾部的 $t^j$，再对其余次数取 $u$ 接近一。
+选取 $u$ 使该误差至多为 $\xi/2$。设 $\delta>0$ 为
+不作截断时对应于误差 $\xi/2$ 的影响度阈值。选取 $K$ 使
+$u^{2(K+1)}\le\delta/2$，并取 $\tau=\delta/2$。则
+\[
+ \Inf_a(h_u)
+ \le\Inf_a^{\le K}(h)+u^{2(K+1)}\norm{h}_2^2
+ <\delta.
+\]
+对 $h_u$ 应用不作截断的定理，再加上稳定性误差即可。
+\end{proof}
+
+\subsection{仿射投影游戏}
+
+构成一个加权二分投影游戏的有有限集 $X,Y$、
+有理概率分布 $\lambda$（定义在有限边集
+$E$ 上，该边集有到 $X$ 和 $Y$ 的端点映射，允许平行边）、有限字母表，
+以及对应于每条边的投影 $\pi_e$。它的值为
+\[
+ \Val(\mathcal G)=
+ \max_{\ell_X,\ell_Y}\Pr_{e=(x,y)\sim\lambda}
+ [\pi_e(\ell_X(x))=\ell_Y(y)].
+\]
+本文中的字母表是 $\F^{n+1}$ 和 $\F^n$，且每个
+$\pi_e:\F^{n+1}\to\F^n$ 都是满射仿射映射。
+\Cref{prop:affine-games} 给出了具有这一结构的 NP 困难间隙。
+只要用到边的条件分布，我们就舍弃边缘
+概率为零的端点。
+
+作为起点的定理具有如下量词顺序
+\[
+ \forall b\in(0,1)\quad \exists n=n(b)\ge1\quad
+ \forall a\in(0,1-b).
+\]
+确切的承诺如下，如何从已发表的构造
+推导出这一承诺见 \Cref{sec:affine-games}。
+
+\begin{proposition}[仿射二对一游戏定理]
+\label{prop:affine-games}
+对每个常数 $b\in(0,1)$，存在整数 $n\geq 1$，使得
+对每个常数 $a\in(0,1-b)$，以下承诺问题都是 NP 困难的。
+输入为一个
+加权二分游戏，其顶点集为 $X,Y$，相应的标号集分别为
+$\F^{n+1},\F^n$，并且配有满射仿射映射
+\[
+  \pi_e:\F^{n+1}\longrightarrow\F^n
+\]
+每条边 $e=(x,y)$ 对应一个这样的映射。边得到满足的条件是
+$\pi_e(\lambda_X(x))=\lambda_Y(y)$。所承诺的两种情形为
+\[
+  \mathrm{YES}:\quad \Val(\mathcal G)\geq 1-a,
+  \qquad
+  \mathrm{NO}:\quad \Val(\mathcal G)\leq b.
+\]
+整数 $n$ 仅依赖于 $b$。对固定的 $a,b$，该归约是
+确定性的，且运行时间与输出规模均为多项式量级。
+\end{proposition}
+
+同样地，加权图由无序边上的有理分布
+指定，允许自环。一个割给各顶点赋予符号，
+若一条边两端的符号不同，它就满足该边。其值为满足边的
+概率。自环的割权重为零。
+\Cref{lem:unweighted} 中的转换即使删去自环也保持统一的尺度。

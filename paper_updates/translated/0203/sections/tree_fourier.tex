@@ -1,0 +1,239 @@
+\section{树码的 Fourier 结构}\label{sec:tree-fourier}
+
+割依赖于生成的字，所以每个保持该字不变的变换
+也都会对割的行 Fourier 系数施加约束。
+在每个门处，这些约束给出所有子节点对共有的
+一个 Fourier 指标。将门表取负可以判别这个
+指标是否为求值标号。然后我们证明，在随机切片处，
+将公共指标完整保留在每对子节点中的一个上，只会损失很少的
+光滑化后的 Fourier 质量。最后，我们用如下行坐标来表示保留下来的
+指标，即在其他行固定之后仍然自由的
+行坐标。这就是 \Cref{sec:extraction} 中所用的局部形式。
+本节始终设 $f$ 为码的函数，含义见式
+\eqref{eq:function-of-code}。
+
+\subsection{行 Fourier 支撑}
+
+对每个节点 $v$，定义其\emph{生成集} $P(v)$ 为递归给出的叶节点集。
+在叶节点处取 $P(v)=\{v\}$，并令
+$P(v)=P(v_{1,0})\cup P(v_{1,1})$ 在内部节点处成立。
+因此，生成集总是沿第一对的两个子节点前进，
+它与切片的区别在于不涉及随机选择。
+将同一个 $h\in H$ 加到 $P(v)$ 中的所有行上，会使
+子树在 $a$ 处的输出乘以 $(-1)^{h(a)}$。这个结论可由式
+\eqref{eq:gate-rule} 归纳得出。将一对中的两个子节点的符号
+都乘以同一个符号，所有门输入 $z_g$ 都保持不变，
+而前面的因子则乘上这个符号。
+
+对行 Fourier 指标 $C=(q_i)_{i=1}^k\in(H^*)^k$，置
+\[
+ \chi_C(R)=\prod_i\chi_{q_i}(R_i),\qquad
+ |C|=|\{i:q_i\ne0\}|,\qquad
+ q_v=\sum_{i\in P(v)}q_i.
+\]
+记 $q_{v,gb}$ 为子节点 $(g,b)$（属于节点 $v$）的指标。
+因此由定义可知，$q_v=q_{v,10}+q_{v,11}$。
+在各表固定时，行展开及其光滑化形式为
+\begin{equation}
+ f(R,F)=\sum_C\widehat f_C(F)\chi_C(R),\qquad
+ \widehat{\bar f}_C(F)=r^{|C|}\widehat f_C(F).
+ \label{eq:row-smoothing}
+\end{equation}
+
+\begin{lemma}[行的对称性]
+\label{lem:row-symmetry}
+设 $f$ 为码的函数。则每个非零的行 Fourier
+系数（取自 $f$）都在每个内部节点 $v$ 处满足
+\begin{equation}
+ q_{v,g0}+q_{v,g1}=q_v\qquad(g\in[s]).
+ \label{eq:row-relations}
+\end{equation}
+对一组表 $F$，令 $F^{v,-}$ 表示仅将 $F_v$ 取负的结果，
+并令 $F^{v,z}$ 表示将 $F_v(u)$ 替换为 $F_v(u+z)$、使
+其余各表保持不变的结果。则
+\begin{align}
+ \widehat f_C(F^{v,-})
+   &=(-1)^{q_v(\one)}\widehat f_C(F),
+   \label{eq:table-flip-action}\\
+ \widehat f_C(F^{v,z})
+   &=(-1)^{\sum_g z_g q_{v,g1}(\one)}\widehat f_C(F).
+   \label{eq:table-translation-action}
+\end{align}
+以上断言在行光滑化之后依然成立。
+行 Fourier 投影也保持这些断言。对于指定的一组完整门表，
+将函数投影到关于这些表项的总 Fourier 次数处于任意给定范围内
+的子空间上，也保持这些断言。
+\end{lemma}
+
+\begin{proof}
+对每个 $g$，将第
+$g$ 对中两个子节点的生成集中的行都平移 $h$，对以 $v$ 为根的子树所产生的作用
+与将 $P(v)$ 中的行平移 $h$ 完全相同。因而这两种行平移
+对整个字的作用相同。取行 Fourier
+系数得
+\[
+ \chi_{q_{v,g0}+q_{v,g1}}(h)\widehat f_C(F)
+   =\chi_{q_v}(h)\widehat f_C(F)\qquad(h\in H).
+\]
+不同的特征标是不同的函数，由此证得
+式~\eqref{eq:row-relations}。
+
+将 $F_v$ 取负，对该字的作用与把
+$\one$ 加到 $P(v)$ 中的所有行上相同。由此证得
+式~\eqref{eq:table-flip-action}。要将
+$F_v$ 的输入平移 $z$，只须把 $\one$ 加到如下各对的第二个子节点的生成集中的所有行上，
+即对满足 $z_g=1$ 的每一对都这样做。此操作恰好改变相应的门输入
+比特，同时保持前面的因子不变。作 Fourier 变换
+得式~\eqref{eq:table-translation-action}。
+
+行光滑化及行 Fourier 投影在指标
+$C$ 上都对角地作用，因而保持全部三个恒等式。在
+表项符号的立方体上，定义域的平移置换各坐标，
+而将门表取负会使每个单项式乘以其
+奇偶性符号。这两个操作均保持关于任意
+指定的一组完整门表的总次数，因此
+与所述的次数投影可交换。
+\end{proof}
+
+\subsection{随机切片上的未拆分投影}
+
+式~\eqref{eq:row-relations} 赋予每对子节点一个公共和 $q_v$。
+于是，式~\eqref{eq:table-flip-action} 有如下有用的
+解释。对将 $F_v$ 取负这一操作呈奇性的系数满足
+$q_v(\one)=1$，因此其公共指标为标号，见式
+\eqref{eq:labels-dual}。然而，各个子节点的指标仍可为
+任意的泛函，只要它们的和为 $q_v$ 即可。
+
+我们对这最后一点自由度作简化，每次处理一个门。将 $q_v$ 保留在
+每一对的一个子节点上，就只需选取这个子节点，
+而无须选取两个和为指定值的任意泛函。
+称 $C$ \emph{在 $v$ 处未拆分}，若对每个 $g$，有序对
+$(q_{v,g0},q_{v,g1})$ 或为 $(q_v,0)$，或为 $(0,q_v)$。
+令 $S_v$ 为到这种指标所对应的子空间上的
+行 Fourier 正交投影。当 $q_v=0$ 时，这一条件要求每个子节点的指标为零。
+下一个界对切片深度取平均来估计代价。它并不
+要求一个指标在树上的每个门处都未拆分。
+
+\begin{lemma}[未拆分投影的平均代价]
+\label{lem:unsplit}
+设 $f$ 为码的函数，且 $|f|\le1$。令
+$r=1-\mu/d$，其中 $0<\mu<1/2$，并令 $\bar f=T_rf$。
+独立于 $f$ 选取随机切片。则
+\begin{equation}
+ \E_{J_0,\mathcal D}\sum_{v\in\mathcal D}
+       \norm{(I-S_v)\bar f}_{2,R,F}^{2}
+       \le \frac{s}{2e m\mu}.
+ \label{eq:unsplit-bound}
+\end{equation}
+若对决定
+$f$ 的额外背景数据取平均，同一个界仍然成立，条件是切片的选取独立
+于这些数据。
+\end{lemma}
+
+\begin{proof}
+固定满足式~\eqref{eq:row-relations} 的指标 $C$，
+令 $N_j$ 为深度 $j$ 上具有非零
+指标 $q_v$ 的节点数。若 $q_v\ne0$，每对子节点中至少含有
+一个非零指标。在这样的节点处，若未拆分条件不
+成立，就至少多出一个非零指标的子节点。若 $q_v=0$，
+这个条件不成立就至少给出两个具有非零指标的子节点，而该节点的
+最小贡献为零。因此，以 $B_j$ 表示
+深度 $j$ 上不满足条件的节点数，则
+\[
+ B_j\le N_{j+1}-sN_j.
+\]
+利用切片的包含概率及望远镜求和得
+\begin{align*}
+ \E_{J_0,\mathcal D}\sum_{v\in\mathcal D}
+          \one_{\{C\text{ 拆分于 }v\}}
+ &\le \frac1m\sum_{j=0}^{m-1}
+          \frac{N_{j+1}-sN_j}{s^j}\\
+ &=\frac{s}{m}\left(\frac{N_m}{s^m}-N_0\right)
+ \le\frac{s|C|}{md}.
+\end{align*}
+这里 $N_m=|C|$。由式~\eqref{eq:row-smoothing} 和
+Parseval 恒等式，式~\eqref{eq:unsplit-bound} 的左端
+至多为
+\[
+ \frac{s}{m}\sum_C
+   \left(r^{2|C|}\frac{|C|}{d}\right)
+           \E_F|\widehat f_C(F)|^2.
+\]
+对 $x\ge0$，有 $xe^{-2\mu x}\le(2e\mu)^{-1}$，且
+$\log r\le-\mu/d$。因此，括号内的每个因子
+至多为 $(2e\mu)^{-1}$，而
+$\sum_C\E_F|\widehat f_C(F)|^2=\norm f_2^2\le1$。
+这就证明了所需的界。这个证明对背景
+数据逐点成立，因而取平均后也满足同一个不等式。
+\end{proof}
+
+\subsection{自由位移及其余行坐标}
+
+提取论证必须在固定大多数行之后使用公共
+指标。因此，我们选取如下坐标，使得将一个子节点的生成集中的行平移
+会改变一个自由行，且使其他所有坐标
+保持固定。于是未拆分投影在每个固定的上下文中分别
+起作用，保留下来的特征标将具有显式形式。
+
+固定一个切片 $\mathcal D$ 和一个节点 $v\in\mathcal D$。
+这 $2s$ 个集合 $P(v_{g,b})$ 非空且两两不交。
+依据仅依赖于树的规则，从每个集合选取一个代表叶节点 $i_{g,b}$，
+并置
+$L_{g,b}=R_{i_{g,b}}$。对这个生成集中的其他每个叶节点 $i$，
+将 $R_i$ 替换为 $R_i+L_{g,b}$。使这些生成集
+以外的所有行保持原状。将所得的 $k-2s$ 个
+剩余坐标记为 $\Gamma\in H^{k-2s}$。
+
+\begin{lemma}[自由位移坐标]
+\label{lem:shift-coordinates}
+坐标变换
+\[
+ H^k\longrightarrow H^{2s}\times H^{k-2s},\qquad
+ R\longmapsto((L_{g,b}),\Gamma)
+\]
+是线性双射。特别地，行均匀分布时，
+各自由位移在给定 $\Gamma$ 的条件下相互独立且均匀分布。
+对于 $L_{g,b}$，与完整的行
+指标 $C$ 相对应的 Fourier 指标为 $Q_{g,b}=q_{v,g b}$。
+
+因此，在每个固定的 $\Gamma$ 处，算子 $S_v$ 的作用
+是关于 $2s$ 个位移的 Fourier 投影，投影目标恰为
+未拆分的位移指标所对应的子空间。对于码的函数或它的行
+光滑化，位移系数为零，除非各个和
+$Q_{g,0}+Q_{g,1}$ 对所有 $g$ 都相同。描述表作用的
+式~\eqref{eq:table-flip-action} 和
+\eqref{eq:table-translation-action} 在此固定的上下文中对每个位移
+系数都成立，其中
+$q_v=Q_{1,0}+Q_{1,1}$ 且 $q_{v,g1}=Q_{g,1}$。
+\end{lemma}
+
+\begin{proof}
+逆映射将代表行置为 $L_{g,b}$，
+并用记录的差加上
+$L_{g,b}$ 来复原其生成集中的其他各行。这就证明了双射性。
+在行特征标中，$L_{g,b}$ 的系数恰为
+$\sum_{i\in P(v_{g,b})}q_i=q_{v,g b}$。
+因此，定义 $S_v$ 的条件只依赖于位移
+指标 $Q$，与 $\Gamma$ 的任何 Fourier 指标无关。将完整的
+Fourier 展开按 $Q$ 分组即证得其在每条固定纤维上
+的上述作用。同样的分组也证明了支撑和
+表作用的恒等式，因为所有具有
+给定 $Q$ 的完整行系数都满足相同的恒等式，且具有相同的符号。
+\end{proof}
+
+于是，对非零公共指标 $q$，保留下来的位移指标
+由子节点对所成的子集 $I\subseteq[s]$ 指定，其中的每一对都使 $q$
+出现在第二个子节点上。相应的特征标为
+\[
+ \prod_{g\notin I}\chi_q(L_{g0})
+ \prod_{g\in I}\chi_q(L_{g1}).
+\]
+若 $q=0$，则未拆分指标仅有全零指标，其特征标为 $1$。
+将 $F_v$ 取负使相应的系数乘以
+$(-1)^{q(\one)}$。因此，在关于 $F_v$ 的奇部中，$q$ 是标号，
+从而非零，故用 $q$ 和 $I$ 所作的描述是唯一的。
+对这样的标号，将 $F_v$ 的自变量平移 $z\in\F^s$
+会使其系数乘以 $(-1)^{\sum_{g\in I}z_g}$。
+因此，同一个子集 $I$ 同时记录行特征标和表的
+平移特征标。这就是
+\Cref{sec:extraction} 中所用的局部 Fourier 描述，对每个固定的上下文都有效。

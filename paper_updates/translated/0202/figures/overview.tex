@@ -1,0 +1,54 @@
+\begin{figure}[htbp]
+\centering
+\tikzset{every picture/.append style={yscale=1.25}}
+\begin{tikzpicture}[
+  x=1cm,y=1cm,
+  every node/.style={font=\small},
+  box/.style={draw=linkblue!80!black,rounded corners=2pt,
+    text width=5.9cm,align=center,inner sep=8pt,minimum height=11mm},
+  branch/.style={box,text width=2.70cm,inner sep=6pt,minimum height=15mm},
+  heading/.style={font=\small\bfseries,align=center},
+  reduction/.style={-{Latex[length=2.1mm]},thick,draw=linkblue!80!black},
+  implication/.style={-{Latex[length=2.1mm]},thick,dashed,draw=black!70}
+]
+\node[heading] at (0,0) {归约};
+\node[heading] at (7.4,0) {NO 输入上的可靠性};
+
+\node[box] (parity) at (0,-1.0)
+  {$\mathrm{3SAT}$\\$\longrightarrow$ 加权奇偶性间隙实例};
+\node[box] (matrix) at (0,-2.8)
+  {潜在矩阵检验\\
+   稳定非线性映射，见引理~\ref{lem:latent}};
+\node[box] (ugc) at (0,-6.2)
+  {无权简单二分图上的\\唯一游戏\\
+   定理~\ref{thm:ugc}};
+\draw[reduction] (parity) -- (matrix);
+\draw[reduction] (matrix) -- node[midway,fill=white,inner sep=4pt,
+    text width=5.0cm,align=center]
+  {舍入与细分\\平行重复} (ugc);
+
+\node[branch] (assumption) at (5.65,-1.0)
+  {设检验接受率\\至少为 $0.99$};
+\node[branch] (no) at (9.15,-1.0)
+  {NO 奇偶性\\实例};
+\node[branch] (decoding) at (5.65,-3.3)
+  {译码给出建议策略\\一致率\\至少为 $\gamma>0$\\
+   命题~\ref{prop:matrix-decoding}};
+\node[branch] (clean) at (9.15,-3.3)
+  {任意一对策略\\的一致率\\至多为\\$\exp(-c k^{1/3})$\\
+   引理~\ref{lem:clean}};
+\node[box] (contradiction) at (7.4,-6.2)
+  {当 $k$ 充分大时矛盾\\
+   $\exp(-c k^{1/3})<\gamma$};
+\draw[implication] (assumption) -- (decoding);
+\draw[implication] (no) -- (clean);
+\draw[implication] (decoding) -- (contradiction);
+\draw[implication] (clean) -- (contradiction);
+\end{tikzpicture}
+\caption{实线箭头表示归约，虚线箭头表示
+其可靠性论证。译码下界由高检验
+接受率推出，干净坐标上界则由 NO
+奇偶性间隙推出，适用于每个建议策略。常数
+$c,\gamma>0$ 在元组长度 $k$ 增大之前固定。}
+\label{fig:overview}
+\end{figure}

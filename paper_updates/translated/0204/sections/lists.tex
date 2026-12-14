@@ -1,0 +1,406 @@
+\section{由自身问题的条件均值得到列表}
+\label{ana:private-section}
+
+限制引理使方差保留在这样的条件均值中，即只能看到
+某个位置自身的问题和权重的条件均值。我们用这些方差
+产生局部标号的短列表。置
+\begin{equation}
+ \beta=\frac\nu8,\qquad \ell=\frac2\beta,\qquad h=2\ell.
+ \label{src:list-parameters}
+\end{equation}
+由于 \(\nu=1/(2^7m^3)\)，故 \(\ell\) 和 \(h\) 都是
+仅依赖于 \(m\) 的正整数。以下假设
+图的位置数 \(d\) 还满足
+\begin{equation}
+ h<d,\qquad 16h+32h^2\leq\frac{\nu d}{2}.
+ \label{src:restriction-budget}
+\end{equation}
+\Cref{sec:conclusion} 中对参数的联合选取将保证
+这些条件成立。将 \Cref{res:private-variance} 应用于
+\Cref{ana:function} 中的函数，得到一个固定集合
+\(J\subset[d]\)，其大小为 \(h\)，以及固定数据 \(\boldsymbol a\)，
+它由 \(J\) 外的权重和全部位于
+\(\mathcal E_J=\binom J2\) 以外的种子组成。记
+\(f^*(\boldsymbol c_J,\boldsymbol s_J)\) 为将这些值代入 \(f\)
+后所得的函数。在本节余下部分，所用概率分布
+为如下独立均匀隐藏种子
+\((c_e)_{e\in\mathcal E_J}\) 与独立均匀权重块
+\((s_j)_{j\in J}\)（取值于 \([-1,1]^r\)）的乘积分布。对固定数据所作的选择
+并未让这些剩下的抽样以任何成功事件为条件。
+
+对 \(j\in J\)，记
+\(u_j=(q_{jk})_{k\in J\setminus\{j\}}\)，按
+\(k\) 的递增顺序排列，它是 \(j\) 从与之关联的
+隐藏种子接收到的问题元组。它与 \(\boldsymbol a\) 一起
+确定整个查询 \(i_j\)，将补全的查询记为
+\(i_j(u_j)\)。限制引理给出的条件平均
+满足
+\begin{equation}
+ \sum_{j\in J}\E_{u_j}\Var_{s_j}H_j(u_j,s_j)
+       \geq\nu h/4.
+ \label{ana:restricted-variance}
+\end{equation}
+其中 \(H_j(u,s)\) 是 \(f^*\) 在给定自身问题
+\(u_j=u\) 及自身权重块 \(s_j=s\) 的条件下的均值。
+我们的目标是将这个方差转化为仅依赖于自身输入、大小至多为
+\(\ell\) 的列表，且其最大相容命中数的期望
+至少为二。
+
+为对这些均值求导，我们使用
+\Cref{sec:restriction} 中的显式积分。对元组 \(u\)，设它属于
+\(\supp u_j\)，记 \(\kappa_j(u)\) 为
+给定 \(u_j=u\) 时所有隐藏种子的条件分布。在关联的位置对
+\(\{j,k\}\) 处，这是能产生
+\(j\) 处指定问题的那些约束项指标上的均匀分布。在不关联的隐藏位置对处，它
+是 \([M]\) 上的均匀分布。这些条件种子坐标全部
+相互独立。这是由原来各个种子的独立性
+以及每个条件固定的都是单个
+种子的函数这一事实推出的。因此
+\begin{equation}
+ H_j(u,s)=
+  \E_{\boldsymbol c_J\sim\kappa_j(u),\,(s_k)_{k\in J\setminus\{j\}}}
+            f^*(\boldsymbol c_J,\boldsymbol s_J)
+               \big|_{s_j=s},
+ \label{ana:own-mean}
+\end{equation}
+其中其他权重块具有原来的独立
+均匀分布。此式中的种子分布不依赖于
+\(s\)。对于支撑以外的自身问题元组，\(H_j\) 默认
+取零。始终固定的数据为 \(\Phi,F,J\) 和
+\(\boldsymbol a\)。
+
+\subsection{适用于每个元组的同一梯度规则}
+
+在 \(J\) 外的各个位置上，增量是固定的，因为它们的查询
+不使用 \(\mathcal E_J\) 中的种子。置
+\[
+ c_0=\sum_{k\notin J}z(i_k,s_k).
+\]
+对固定的批次查询元组 \(\boldsymbol i=(i_j)_{j\in J}\)，
+考虑定义在整个实权重空间上的函数
+\[
+ \psi_{\boldsymbol i}(\boldsymbol s_J)
+       =F\left(c_0+\sum_{j\in J}z(i_j,s_j)\right).
+\]
+对 \(I\in\mathcal I\)，令
+\(v_I(\boldsymbol i)\in\R^{J\times[r]}\) 在以下位置取值一，
+即在 \((j,\operatorname{slot}_{i_j}(\lambda))\) 处取值一，条件是
+\((i_j,\lambda)\in I\)，其他分量均为零。它在每个块
+\(j\) 中至多有一个非零分量。
+我们将用这些关联向量表示梯度。在
+导数未必存在的例外权重处，梯度规则的一个预先指定的值
+也具有相同的表示。
+
+\begin{lemma}[相容凸包中的梯度规则]
+\label{ana:gradient}
+存在一个确定性的可测规则
+\(g=(g_j)_{j\in J}\in\R^{J\times[r]}\)，在每个批次
+查询与实权重元组处都有定义，且等于
+\(\nabla\psi_{\boldsymbol i}\)，这里要除去有限个真
+仿射超平面的并，所述例外集相对于每组固定的查询元组及固定的冻结
+数据而言。对每个元组，
+\begin{equation}
+ g\in\conv\{\pm v_I(\boldsymbol i):I\in\mathcal I\}.
+ \label{ana:hull}
+\end{equation}
+因而
+\begin{equation}
+ \|g_j\|_1\leq1,
+ \qquad
+ g_{j,t'}=0\quad\hbox{若 }t'\notin
+                   \operatorname{slot}_{i_j}(\Lambda_{i_j}).
+ \label{ana:block-bound}
+\end{equation}
+该规则使用 \(F\) 的固定公式、冻结增量
+以及所给的批次查询和权重。它并不考察
+究竟是哪些隐藏种子所代表的约束项产生了这些查询。
+\end{lemma}
+
+\begin{proof}
+令 \(\ind_I\in\R^{\mathcal P}\) 为
+\(I\) 的示性向量。对 \(\zeta\in A_*\cup(-A_*)\)、
+\(I\in\mathcal I\) 以及 \(\varepsilon\in\{-1,1\}\)，构造以下
+有限个仿射表达式，
+\begin{equation}
+ L_{\zeta,I,\varepsilon}(\boldsymbol s_J)
+    =\varepsilon\langle\ind_I,c_0-\zeta\rangle
+       +\varepsilon\langle v_I(\boldsymbol i),\boldsymbol s_J\rangle.
+ \label{ana:affine-candidates}
+\end{equation}
+无论取 \(\mathcal C=A_*\) 还是 \(\mathcal C=-A_*\)，都有
+\[
+ \dist_*\left(c_0+\sum_{j\in J}z(i_j,s_j),\mathcal C\right)
+   =\min_{\zeta\in\mathcal C}
+       \max_{I\in\mathcal I,\,\varepsilon\in\{-1,1\}}
+                    L_{\zeta,I,\varepsilon}(\boldsymbol s_J).
+\]
+特别地，\(\psi_{\boldsymbol i}\) 是连续分片
+仿射函数，且分片个数有限。
+
+比较式 \eqref{ana:affine-candidates} 中的所有候选对。
+若两个关于未冻结权重的斜率向量不同的候选
+取值相等，就置 \(g=0\)。否则取
+\(\psi_{\boldsymbol i}\) 的有限公式所给出的实际梯度。后一种
+选择是良定义的。两个斜率相同的候选要么
+从不取相同的值，要么是相同的仿射函数。其余所有比较
+在这样的点处都是严格的，且在某个邻域内仍然成立。在该邻域内，每个
+极小值和极大值都选出一个仿射函数，
+相同的副本视为相同。因此所得公式在这个
+邻域内是仿射的。固定一个确定性的候选顺序，就可解决
+相同副本之间的选择问题，且不改变梯度。
+
+每个被舍弃的等式在未冻结的
+坐标中都有非零法向量，因而定义一个真仿射超平面。无论如何选取
+冻结权重，都不会改变这个事实，因为冻结权重会改变
+偏移量，却不改变斜率。允许由于端点问题重复
+或其他巧合而出现相同斜率。有限次
+比较保证了可测性，且该规则甚至在不可能
+由隐藏种子分布产生的查询元组处也有定义。其公式
+使用查询本身，不使用额外的种子信息。
+
+在一个未被舍弃的点处，从每个距离公式中选取
+一个实际起作用的仿射表达式。将它们的斜率记为
+\(\varepsilon_-v_{I_-}(\boldsymbol i)\)，对应于至
+\(-A_*\) 的距离，以及 \(\varepsilon_+v_{I_+}(\boldsymbol i)\)，对应于
+至 \(A_*\) 的距离。由于 \(F\) 是
+这两个距离之差的一半，
+\[
+ g=\frac12\bigl(\varepsilon_-v_{I_-}(\boldsymbol i)
+                  -\varepsilon_+v_{I_+}(\boldsymbol i)\bigr).
+\]
+此平均中的两个向量都是带符号的相容关联
+向量，这就证明了式 \eqref{ana:hull}。在被舍弃的点处，所选的
+值零也属于这个对称凸包。每个带符号的
+关联向量的各块的 \(\ell^1\) 范数至多为一，且在
+未用槽位上的分量为零，故由凸性可知
+式 \eqref{ana:block-bound} 在每个元组处都成立。
+\end{proof}
+
+\subsection{自身问题的条件梯度}
+
+对支撑中的 \(u\) 及任意 \(s\in\R^r\)，定义
+\begin{equation}
+ \bar g_j(u,s)=
+   \E_{\boldsymbol c_J\sim\kappa_j(u),\,(s_k)_{k\in J\setminus\{j\}}}
+               g_j(\boldsymbol c_J,\boldsymbol s_J)\big|_{s_j=s}.
+ \label{ana:conditional-gradient}
+\end{equation}
+这里 \(g_j\) 的记号表示，种子元组仅用于
+构成提供给如下规则的查询，该规则见
+\Cref{ana:gradient}。置 \(\bar g_j(u,s)=0\)，这里考虑的是支撑
+以外的自身元组。对支撑中的 \(u\)，相应查询 \(i_j(u)\) 在
+整个积分中固定不变。由凸性和式 \eqref{ana:block-bound} 可得，
+在每个自身输入处均有
+\begin{equation}
+ \|\bar g_j(u,s)\|_1\leq1,
+ \qquad
+ \bar g_{j,t'}(u,s)=0\quad\hbox{在 }i_j(u)\hbox{ 的未用槽位上}.
+ \label{ana:mean-block-bound}
+\end{equation}
+
+\begin{lemma}[立方体上的条件方差]
+\label{ana:cube}
+对每个 \(j\in J\) 和支撑中的自身元组 \(u\)，函数
+\(H_j(u,\cdot)\) 是 \(1\)-Lipschitz 的，这里所取的范数为
+\(\|\cdot\|_\infty\)。对几乎处处的自身权重块
+\(s\in[-1,1]^r\)，
+\begin{equation}
+ \partial_{s^{(t')}}H_j(u,s)=\bar g_{j,t'}(u,s),
+ \qquad t'\in[r].
+ \label{ana:conditional-derivative}
+\end{equation}
+其方差满足与维数无关的界
+\begin{equation}
+ \Var_s H_j(u,s)
+       \leq2\E_s\|\bar g_j(u,s)\|_2^2.
+ \label{ana:cube-variance}
+\end{equation}
+因此，在固定的限制分布下，
+\begin{equation}
+ \sum_{j\in J}\E\|\bar g_j(u_j,s_j)\|_2^2
+      \geq\nu h/8=\beta h.
+ \label{ana:energy}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+将自身权重块 \(s\) 替换为 \(s'\)，并保持种子配置
+及其他权重不变，则式
+\eqref{ana:own-mean} 中被积函数的变化量的绝对值至多为 \(\|s-s'\|_\infty\)。取平均后同样
+的界仍然成立。特别地，被积函数的每个标量坐标
+差商的绝对值都
+至多为一。
+
+对于每个固定的隐藏种子元组，
+\Cref{ana:gradient} 给出的全梯度刻画在全部批次权重空间的某个零测集外成立。
+由 Fubini 定理可知，对几乎处处的自身权重 \(s\)，它对几乎
+所有其他权重块成立。条件种子分布 \(\kappa_j(u)\) 具有
+有限支撑，且不依赖于 \(s\)，所以可以在其支撑上
+及有限多个权重
+坐标上将这些例外集取并。对剩余的自身权重取值，各坐标差
+商几乎必然收敛到 \(g_{j,t'}\)。由控制
+收敛定理得式 \eqref{ana:conditional-derivative}，这里立方体的边界
+具有零测度。
+
+将 \(H_j(u,\cdot)\) 限制在每条坐标直线上都得到
+Lipschitz 函数，因而绝对连续。对式
+\eqref{ana:conditional-derivative} 应用 Fubini 定理可知，对几乎所有固定的
+其他自身坐标，该函数的导数几乎处处等于
+\(\bar g_j\) 的相应分量。因此，微积分基本
+定理将这样一条直线上的任意两个函数值之差
+表示为该分量的积分。
+
+令 \(w_0\) 为 \(H_j(u,\cdot)\) 在这样一条
+直线上的限制。对 \(x,y\in[-1,1]\)，由 Cauchy--Schwarz 不等式得
+\[
+ |w_0(x)-w_0(y)|^2
+    \leq |x-y|\int_{\min(x,y)}^{\max(x,y)}|w_0'(z)|^2\,dz
+    \leq2\int_{-1}^1|w_0'(z)|^2\,dz.
+\]
+对相互独立且均匀分布的 \(X,Y\in[-1,1]\)，由此得到
+\[
+ \Var(w_0(X))=\tfrac12\E|w_0(X)-w_0(Y)|^2
+      \leq\int_{-1}^1|w_0'(z)|^2\,dz
+      =2\E|w_0'(X)|^2.
+\]
+由 Efron 和
+Stein~\cite[第~2~节]{EfronStein1981} 的乘积分解，方差以各个
+单坐标条件方差的平均值之和为上界。为直接看出这个
+推论，
+将每个标量坐标上的恒等算子分解成取平均的
+投影及其正交补投影。由此得到的正交
+分量以坐标子集为指标。总方差中
+每个非常数分量的平方只计入一次，而在
+单坐标条件方差之和中，它的非空指标子集中的每个元素
+都使它计入一次。应用直线上的估计，
+对其他坐标积分并求和，即证得式
+\eqref{ana:cube-variance}。将此界对自身问题元组取平均
+并对 \(j\) 求和，再利用式
+\eqref{ana:restricted-variance}，就证明了式 \eqref{ana:energy}。
+\end{proof}
+
+某个特定的自身权重取值可能使其他权重的整个切片
+都成为例外。导数恒等式只断言
+几乎处处成立，式 \eqref{ana:energy} 则对
+限制分布作了积分。另一方面，式
+\eqref{ana:hull}、\eqref{ana:block-bound} 及
+\eqref{ana:mean-block-bound} 在各自的规则的每个输入处
+都成立，包括例外权重。
+
+\subsection{对条件梯度作阈值筛选}
+
+现在，各条件均值保留下来的梯度平方总能量
+至少为 \(\beta h\)，且每个块的 \(\ell^1\) 范数至多为一。
+因此，保留达到某个固定阈值的坐标就能得到不含
+字母表大小因子的短列表。余下的任务是
+将它们的质量传递回同一个全梯度，利用后者的相容
+关联向量表示来确认同时命中。
+
+对支撑中的 \(u\)，定义如下按槽位排列的列表，
+\begin{equation}
+ \mathcal L_j(u,s)=
+  \left\{\lambda\in\Lambda_{i_j(u)}:
+    \left|\bar g_{j,\operatorname{slot}_{i_j(u)}(\lambda)}(u,s)\right|
+       \geq\frac\beta2\right\}.
+ \label{ana:list-definition}
+\end{equation}
+对支撑以外的自身问题元组，令列表为空。
+在一次实际抽样中，记 \(L_j=\mathcal L_j(u_j,s_j)\)，并定义
+\begin{equation}
+ Z=\max_{I\in\mathcal I}
+       \#\{j\in J:\exists\lambda\in L_j\text{ 使得 }(i_j,\lambda)\in I\}.
+ \label{ana:hit-count}
+\end{equation}
+
+\begin{proposition}[局部列表与相容命中]
+\label{ana:lists}
+函数 \(\mathcal L_j\) 是处处有定义的确定性可测映射，
+返回至多 \(\ell\) 个有效标号。一旦
+\(\Phi,F,J,\boldsymbol a\) 和上述条件核都已
+固定，每个列表只使用自身问题 \(u_j\) 及权重
+\(s_j\)。特别地，它不会获得
+实际隐藏种子所代表的约束项或任何其他实际批次输入的额外信息。
+在固定的限制乘积分布下，
+\begin{equation}
+ \E Z\geq\frac{\beta h}{2}=2.
+ \label{ana:list-hits}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+由均值的分块界得到
+\[
+ \frac\beta2|\mathcal L_j(u,s)|\leq\|\bar g_j(u,s)\|_1\leq1,
+ \qquad |\mathcal L_j(u,s)|\leq2/\beta=\ell.
+\]
+它还表明虚设分量为零，故阈值筛选只会返回有效
+标号。对可测函数进行有限次阈值比较，并以
+空列表作为默认值，保证了映射处处有定义且可测。
+
+我们先将自身条件均值保留的质量传递到
+全梯度规则 \(g\)，再应用其逐点的凸包界。
+对实际的自身输入，记 \(T_j\subset[r]\) 为槽位集，
+它对应于 \(L_j\)，并记 \(\mathcal G_j\) 为
+\((u_j,s_j)\) 所给出的信息。式
+\eqref{ana:conditional-gradient} 中的条件均值是
+\(\E[g_j\mid\mathcal G_j]\) 的一个版本，即使
+自身输入取值的概率为零，也由上式中的核定义。对 \(T_j\) 以外的槽位，
+由式 \eqref{ana:mean-block-bound} 及阈值得到
+\[
+ \sum_{t'\notin T_j}|\bar g_{j,t'}|^2
+       \leq\frac\beta2\sum_{t'\notin T_j}|\bar g_{j,t'}|
+       \leq\frac\beta2.
+\]
+对列表中的槽位，均值的每个分量的绝对值至多为一，且
+由条件 Jensen 不等式可得
+\[
+ \sum_{t'\in T_j}|\bar g_{j,t'}|^2
+   \leq\sum_{t'\in T_j}|\bar g_{j,t'}|
+   \leq\E\left[\sum_{t'\in T_j}|g_{j,t'}|
+                         \,\middle|\,\mathcal G_j\right].
+\]
+最后一个不等式利用了 \(T_j\) 由
+\(\mathcal G_j\) 所确定这一事实。因此，取期望、求和并应用
+式 \eqref{ana:energy}，得到
+\begin{equation}
+ \E\sum_{j\in J}\sum_{\lambda\in L_j}
+        |g_{j,\operatorname{slot}_{i_j}(\lambda)}|
+       \geq\beta h-\frac\beta2h=\frac{\beta h}{2}.
+ \label{ana:retained-mass}
+\end{equation}
+
+对任意固定的查询及任意有效标号列表，
+在相应的槽位集上求绝对值之和，这是
+完整向量的凸函数，其定义域为 \(\R^{J\times[r]}\)。在带符号的
+生成元 \(\pm v_I(\boldsymbol i)\) 上，这个和等于
+被该选择 \(I\) 命中的位置数，因为每块至多包含
+一个选中的槽位。因此它在式
+\eqref{ana:hull} 的凸包中任一点的值都至多为这样的最大命中
+数。对每个实际得到的元组，将此确定性断言
+用于实际得到的列表和完整向量 \(g\)，得
+\begin{equation}
+ \sum_{j\in J}\sum_{\lambda\in L_j}
+        |g_{j,\operatorname{slot}_{i_j}(\lambda)}|\leq Z.
+ \label{ana:pointwise-hits}
+\end{equation}
+这里无须假设列表与梯度之间或各位置之间具有
+独立性。结合式 \eqref{ana:retained-mass} 及
+\eqref{ana:pointwise-hits} 即证得式 \eqref{ana:list-hits}，其中
+\(\beta h/2=2\) 来自式 \eqref{src:list-parameters}。
+
+最后，式 \eqref{ana:own-mean} 及
+\eqref{ana:conditional-gradient} 对隐藏种子按
+固定分布 \(\kappa_j(u)\) 积分，对其他权重则按
+其固定的立方体分布积分。它们的实际取值并不作为所得
+均值函数的输入。因此式 \eqref{ana:list-definition}
+恰好具有所述的仅依赖于自身输入的性质。可靠性论证
+对这条规则的计算效率没有要求。
+\end{proof}
+
+在后续论证中，本节的核及列表映射始终保持
+固定。随后以其他隐藏种子或以所有权重为条件
+会改变这些映射的输入
+分布，却不重新计算其条件平均。局部性、
+有效性和列表大小界对每个固定的
+权重选择都继续成立。下界 \eqref{ana:list-hits} 针对的是
+原来的限制乘积分布。
