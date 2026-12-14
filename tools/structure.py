@@ -1,7 +1,7 @@
 """Check a parallel LaTeX tree (paper.tex or main.tex -> main.tex).
 
 Python 3.11+. This checks structure, not translation quality or proof validity.
-Supports inline thebibliography (0128, 0129, 0132) and plain, amsplain and plainnat BibTeX (0130–0131, 0133–0135).
+Supports inline thebibliography (0128, 0129, 0132) and plain, amsplain, plainnat and alphaurl BibTeX (0130–0131, 0133–0135).
 For the latter, archive main.bbl from the original and append Chinese titles
 to its entries in references.tex. CI should regenerate the bbl independently.
 Source and translation must keep the same blank-line paragraph boundaries.
@@ -140,6 +140,9 @@ def features(s):
     for locus in ("B", "G"):
         s = s.replace(r"\text{共同访问 }U\cap " + locus + r"\text{ 中的某点}",
                       r"\text{a common visit in }U\cap " + locus)
+    s = s.replace(r"\text{一个光滑函数}", r"\text{a smooth function}")
+    s = s.replace(r"\text{ 是有限极大点}", r"\text{ is a finite maximum}")
+    s = s.replace(r"\text{ 是鞍点}", r"\text{ is a saddle}")
     maths = [m.group() for m in MATH.finditer(s)]
     if re.search(r"(?<!\\)\$|\\[\[\]()]", MATH.sub("", s)):
         raise ValueError("unpaired math delimiters")
@@ -192,7 +195,7 @@ def compare(original, translated, *, pending=()):
         bibfile = bib[1] + ".bib"
         styles = re.findall(r"\\bibliographystyle\{([^}]+)\}", main_source)
         if len(styles) != 1 or (styles[0],bib[1]) not in {
-            ("amsplain","references/references"), ("amsplain","references"), ("plain","references"), ("plainnat","references")
+            ("alphaurl","references/references"), ("amsplain","references/references"), ("amsplain","references"), ("plain","references"), ("plainnat","references")
         }:
             raise ValueError("Unexpected BibTeX style or bibliography path")
         style = styles[0]
@@ -267,7 +270,9 @@ def compare(original, translated, *, pending=()):
                         errors.append([name,"natbib options changed"])
                 if style == "amsplain" and bib[1] == "references":
                     a = a.replace(r"\bibliographystyle{amsplain}",r"\bibliographystyle{plain}")
-                if style == "amsplain":
+                if style == "alphaurl":
+                    a = a.replace(r"\bibliographystyle{alphaurl}", r"\bibliographystyle{amsplain}")
+                if style in {"amsplain", "alphaurl"}:
                     a = a.replace("\\bibliographystyle{amsplain}\n\\bibliography{references/references}",
                                   "\\bibliographystyle{plain}\n\\bibliography{references}")
                 a = a.replace(r"{\raggedright\bibliography{references}}", r"\bibliography{references}")

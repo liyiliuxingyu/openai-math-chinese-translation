@@ -22,6 +22,9 @@ def build(source, engine, entry, target):
                                  '-interaction=nonstopmode', entry+'.tex'],
                                 cwd=target, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         if i == 0 and any(target.rglob('*.bib')):
+            if r'\bibliographystyle{alphaurl}' in read(source/(entry+'.tex')):
+                from title_links import prepare
+                prepare(target, entry)
             run('bibtex',entry,cwd=target)
             if read(target/(entry+'.bbl')) != read(source/(entry+'.bbl')):
                 raise ValueError('BibTeX 著录变化')
@@ -69,6 +72,27 @@ def check_draft(plan):
             raise ValueError("在译稿标签、编号或引文变化")
         print(f"在译 {n}，{len(spec['pending'])} 节仅以英文原文试编，不计入全文。")
 
+def compare_printed_source(original, rebuilt, translation):
+    """Check releases with title-linked citations against the actual upstream PDF."""
+    import fitz
+    def urls(d):
+        return {x["uri"] for page in d for x in page.get_links() if x["kind"] == fitz.LINK_URI}
+    def words(d):
+        return [re.sub(r"\s+", "", page.get_text()) for page in d]
+    with fitz.open(original) as source, fitz.open(rebuilt) as check, fitz.open(translation) as zh:
+        if not urls(source) == urls(check) == urls(zh):
+            raise ValueError("英中 PDF 外链目标不同")
+        # Page breaks and math glyph extraction depend on TeX Live and fonts.
+        # Check the printed citation order across releases in every environment.
+        def order(doc):
+            refs = "\n".join(page.get_text() for page in doc).rsplit("References\n", 1)[-1]
+            return re.findall(r"(?m)^\[([A-Za-z]+[0-9][0-9][a-z]?)\]", refs)
+        if not order(source) or order(source) != order(check) or order(source) != order(zh):
+            raise ValueError("参考文献标号顺序变化")
+        print(f"英文逐页文本去空白后相同 {words(source) == words(check)}，"
+              f"英中外链目标 {len(urls(source))} 个，文献标签 {len(order(source))} 个")
+
+
 def check(row):
     en = ROOT/row['original']
     zh = ROOT/row['entrypoint']
@@ -90,6 +114,8 @@ def check(row):
             shutil.copytree(en.parent/'verification', en_out.parent/'verification')
         a = build(build_dir, 'pdflatex', review.get('english_entry','paper'), en_out)
         b = build(zh.parent, 'xelatex', 'main', zh_out)
+        if row["index"] in {147, 148}:
+            compare_printed_source(en, en_out/'main.pdf', zh_out/'main.pdf')
         if row["index"] >= 135:
             from cmex import repair
             repair(zh_out/"main.pdf",base/"copyable.pdf")
