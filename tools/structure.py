@@ -178,6 +178,8 @@ def features(s):
     s = s.replace(r"\text{在非例外跳跃处启动且发生中断的连续段}",
                   r"\text{nonexceptional-start runs that break}")
     s = s.replace(r"\text{若存在坏的标量层级}",r"\text{if a bad scalar level exists}")
+    s = s.replace(r"z\text{ 为过渡端点}",r"z\text{ is a transition endpoint}")
+    s = s.replace(r"node[midway,below=2pt] {中间段};",r"node[midway,below=2pt] {middle piece};")
     maths = [m.group() for m in MATH.finditer(s)]
     if re.search(r"(?<!\\)\$|(?<!\\)\\[\[\]()]", MATH.sub("", s)):
         raise ValueError("unpaired math delimiters")
@@ -224,13 +226,13 @@ def compare(original, translated, *, pending=()):
     # Retain the original bibliography ordering and every printed field.
     # The .bib source has additional metadata not emitted by plain.bst.
     main_source = read(original / entry)[0]
-    bib = re.search(r"\\bibliography\{(references(?:/references)?)\}", main_source)
+    bib = re.search(r"\\bibliography\{(references(?:/references)?|refs)\}", main_source)
     bibtex = bool(bib)
     if bibtex:
         bibfile = bib[1] + ".bib"
         styles = re.findall(r"\\bibliographystyle\{([^}]+)\}", main_source)
         if len(styles) != 1 or (styles[0],bib[1]) not in {
-            ("alphaurl","references/references"), ("amsplain","references/references"), ("amsplain","references"), ("plain","references"), ("plainnat","references")
+            ("alphaurl","references/references"), ("amsplain","references/references"), ("amsplain","references"), ("plain","references"), ("plain","refs"), ("plainnat","references")
         }:
             raise ValueError("Unexpected BibTeX style or bibliography path")
         style = styles[0]
@@ -321,6 +323,8 @@ def compare(original, translated, *, pending=()):
             b = "".join(r"\input{" + path + "}" for path in modules(pb)) + b
             if bibtex:
                 # Check style and path separately; only normalize the citation loader.
+                if bib[1] == "refs":
+                    a = a.replace(r"\bibliography{refs}", r"\bibliography{references}")
                 if style == "plainnat":
                     a = a.replace(r"\bibliographystyle{plainnat}", r"\bibliographystyle{plain}")
                     if re.findall(r"\\usepackage\[[^]]*\]\{natbib\}",pa) != re.findall(r"\\usepackage\[[^]]*\]\{natbib\}",pb):

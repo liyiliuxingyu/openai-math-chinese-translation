@@ -1,0 +1,236 @@
+\section{小缺陷质量下的舍入}\label{sec:rounding}
+
+一致舍入误差给出了最小模的损失及
+最大模的增量的上界。下述估计用
+放宽约束后的各系数与符号之间的总距离控制这一
+误差。我们给出
+\cite[第~6 节]{OpenAIMinimal} 中的完整论证。论证用到的偏差结果属于
+Spencer 的部分着色法 \cite{Spencer1985}，下面使用的
+具体实向量定理由 Lovett 和 Meka 给出
+\cite[定理~4，见 arXiv:1203.5747v2]{LovettMeka2015}。
+
+\begin{lemma}[缺陷较小时的舍入]\label{lem:rounding}
+存在具有以下性质的绝对常数 $C$。
+设 $N\ge1$ 为整数，且
+$X=(X_0,\ldots,X_{N-1})\in[-1,1]^N$。置
+\[
+ \mu(X)=\frac12\sum_{k=0}^{N-1}(1-|X_k|).
+\]
+则存在符号 $\varepsilon_0,\ldots,\varepsilon_{N-1}$ 满足
+\begin{equation}\label{eq:defect-rounding}
+ \max_{t\in\T}\left|\sum_{k=0}^{N-1}(\varepsilon_k-X_k)\e(kt)\right|
+ \le C\left(1+\sqrt{\mu(X)\log\frac{80N}{\mu(X)}}\right).
+\end{equation}
+当 $\mu(X)=0$ 时，根号项定义为零。
+此时可取 $\varepsilon=X$，因而误差为零。
+\end{lemma}
+
+我们先对任意实矩阵给出一个偏差估计。
+然后在逐次变粗的二进网格上对系数缺陷作
+舍入。在每个尺度上，同时反转偏差估计中的各个符号
+可使总缺陷质量不增。由此可控制
+能够发生变化的坐标数，并得到对 $\mu(X)$ 的依赖关系。
+
+\subsection{实矩阵的偏差界}
+
+\begin{lemma}\label{lem:rounding-matrix}
+存在绝对常数 $C_0$，使得对整数 $1\le s\le R$
+和实矩阵 $B\in[-1,1]^{R\times s}$，都存在向量
+$\xi\in\{-1,1\}^s$ 满足
+\[
+ \norm{B\xi}_\infty\le C_0\sqrt{s\log(2R/s)}.
+\]
+\end{lemma}
+
+\begin{proof}
+我们用到 Lovett--Meka 定理
+\cite[定理~4，见 arXiv:1203.5747v2]{LovettMeka2015} 的如下存在性推论。
+给定向量 $v_1,\ldots,v_R\in\R^u$、起点
+$x_0\in[-1,1]^u$，以及
+满足下式的非负数 $c_1,\ldots,c_R$
+\[
+ \sum_{i=1}^R\exp(-c_i^2/16)\le u/16,
+\]
+则对每个充分小的 $\eta>0$，都存在一点
+$x\in[-1,1]^u$ 满足
+\[
+ |\langle v_i,x-x_0\rangle|\le c_i\norm{v_i}_2
+ \quad(1\le i\le R),
+ \qquad
+ |x_k|\ge1-\eta\quad\text{对至少 }u/2\text{ 个坐标 }k\text{ 成立}.
+\]
+所引定理以正概率找到这样的点。我们
+只用到它的存在性断言。让 $\eta$ 趋于零，并在
+紧立方体中取一个收敛子列，即得
+一点，其至少 $\lceil u/2\rceil$ 个坐标等于符号，且满足
+相同的偏差界。事实上，这些坐标只有有限种
+选择，且上列全部不等式在取极限下
+封闭。
+
+从 $[-1,1]^s$ 中的零点出发。在还有 $u$ 个坐标尚未
+等于符号的阶段，将 $B$ 的各行限制到这些坐标上，将相应坐标
+的当前值组成的向量取作 $x_0$，并选取
+\[
+ c_i=4\sqrt{\log(16R/u)}\qquad(1\le i\le R).
+\]
+阈值和恰为 $u/16$，限制后的每行的
+欧几里得范数至多为 $\sqrt u$。因此这一步使每行之和
+至多改变 $4\sqrt{u\log(16R/u)}$，且至少固定一半的剩余
+坐标。保持已固定的坐标不变，重复上述过程。
+零行不施加任何限制。过程终止时得到一个符号
+向量。
+
+若 $u_h$ 是第 $h$ 步之前尚未固定的坐标数，从
+$h=0$ 开始计数，则 $u_h\le2^{-h}s$。函数
+$u\log(16R/u)$ 在 $0<u\le R$ 时单调递增。令
+$L=\log(16R/s)\ge\log16$，则每行的误差之和至多为
+\[
+ \begin{aligned}
+ 4\sum_h\sqrt{u_h\log(16R/u_h)}
+ &\le4\sqrt{sL}\sum_{h=0}^{\infty}2^{-h/2}
+       \sqrt{1+\frac{h\log2}{L}}\\
+ &\le4\sqrt{sL}\sum_{h=0}^{\infty}2^{-h/2}\sqrt{1+h/4}.
+ \end{aligned}
+\]
+最后一个级数收敛，且 $\log(16R/s)\le4\log(2R/s)$ 对 $s\le R$ 成立。
+这就以绝对常数证明了引理，也包括 $s=R$ 的情形。
+\end{proof}
+
+\subsection{二进舍入与 Fourier 误差}
+
+将矩阵估计应用于网格上 Fourier 求值的实部和虚部，
+该网格含有 $20N$ 个点。二进舍入之后，利用
+误差多项式的导数界，将这一估计转移到整个圆周上。
+
+\begin{proof}[引理~\ref{lem:rounding} 的证明]
+设 $X=(X_0,\ldots,X_{N-1})\in[-1,1]^N$，并令
+$\mu=\frac12\sum_k(1-|X_k|)$。若 $\mu=0$，则每个 $X_k$ 都已经是
+符号，取 $\varepsilon_k=X_k$。下文设
+$0<\mu\le N/2$。置
+\[
+ \sigma_k=\begin{cases}1,&X_k\ge0,\\-1,&X_k<0,\end{cases}
+ \qquad p_k=\frac{1-|X_k|}{2}.
+\]
+则 $X_k=\sigma_k(1-2p_k)$、$0\le p_k\le1/2$，且
+$\sum_kp_k=\mu$。特别地，这一定义包括 $X_k=0$ 的情形。
+
+置 $M=20N$ 及 $R=2M=40N$。对于网格点
+$t_\ell=\ell/M$（$0\le\ell<M$），定义实 $R\times N$ 矩阵 $A$，令
+\[
+ A_{2\ell,k}=\sigma_k\cos(2\pi kt_\ell),\qquad
+ A_{2\ell+1,k}=\sigma_k\sin(2\pi kt_\ell)
+ \quad(0\le k<N).
+\]
+其元素均属于 $[-1,1]$，且从中任意选取一组列，
+列数至多为 $N\le R$。
+
+选取整数 $J\ge1$ 使得 $N2^{-J}\le1$，先向下舍入
+\[
+ p^{(J)}_k=2^{-J}\lfloor2^Jp_k\rfloor.
+\]
+这样做不会增加质量，且
+\begin{equation}\label{eq:rounding-initial}
+ \norm{A(p^{(J)}-p)}_\infty
+ \le\sum_k|p^{(J)}_k-p_k|\le N2^{-J}\le1.
+\end{equation}
+接下来依次构造 $p^{(j-1)}$，每一步从 $p^{(j)}$ 出发，其中 $j=J,J-1,\ldots,1$。
+中间得到的各个分量可能超过 $1/2$，只须使它们保持在
+$[0,1]$ 内即可，两个端点分别代表最终符号的两种选择。我们
+保持以下两个性质
+\[
+ p^{(j)}\in([0,1]\cap2^{-j}\Z)^N,
+ \qquad \sum_kp^{(j)}_k\le\mu.
+\]
+令 $S_j$ 为使 $2^jp^{(j)}_k$ 为奇数的坐标所成的集合，
+并令 $s_j=|S_j|$。若 $s_j=0$，则无须改动。否则，应用
+引理~\ref{lem:rounding-matrix}，取由 $S_j$ 中的指标指定的各列，得
+符号 $\xi_k$。必要时将这些符号全部取反，
+使 $\sum_{k\in S_j}\xi_k\le0$，定义
+\[
+ p^{(j-1)}_k=
+ \begin{cases}
+ p^{(j)}_k+2^{-j}\xi_k,&k\in S_j,\\
+ p^{(j)}_k,&k\notin S_j.
+ \end{cases}
+\]
+$[0,2^j]$ 中的奇整数介于 $1$ 和 $2^j-1$ 之间，因此无论加上哪个
+符号，所得结果都是仍在 $[0,2^j]$ 内的偶整数。因此
+新向量属于 $([0,1]\cap2^{-(j-1)}\Z)^N$。其质量不
+增加，且同时反转符号使偏差保持
+不变。因此该步的误差至多为
+\begin{equation}\label{eq:rounding-step}
+ \norm{A(p^{(j-1)}-p^{(j)})}_\infty
+ \le C_0\,2^{-j}\sqrt{s_j\log(80N/s_j)}
+ \qquad(s_j>0).
+\end{equation}
+
+$S_j$ 中的每个坐标至少为 $2^{-j}$，故质量界给出
+\[
+ s_j\le\min(N,2^j\mu).
+\]
+这正是总缺陷进入估计之处。置
+$U_j=2^j\mu$ 及 $L_\mu=\log(80N/\mu)$。函数
+$f(s)=s\log(80N/s)$ 在 $(0,N]$ 上单调递增。若 $U_j\le N$，则
+\[
+ f(s_j)\le f(U_j)
+ =U_j\log(80N/U_j)\le U_jL_\mu.
+\]
+若 $U_j>N$，则由 $\mu\le N/2$ 得到
+\[
+ f(s_j)\le N\log80\le U_jL_\mu.
+\]
+这些估计适用于每个非空阶段。因此，将
+\eqref{eq:rounding-step} 和 \eqref{eq:rounding-initial} 相加，得到
+对 $p'=p^{(0)}\in\{0,1\}^N$ 有
+\begin{equation}\label{eq:rounding-matrix-error}
+ \begin{aligned}
+ \norm{A(p'-p)}_\infty
+ &\le1+C_0\sqrt{\mu L_\mu}\sum_{j=1}^{\infty}2^{-j/2}\\
+ &=1+\frac{C_0}{\sqrt2-1}\sqrt{\mu\log(80N/\mu)}.
+ \end{aligned}
+\end{equation}
+空阶段的贡献为零，无须在列数为零时
+调用偏差界。
+
+现在置 $\varepsilon_k=\sigma_k(1-2p'_k)\in\{-1,1\}$，并定义
+误差多项式
+\[
+ Q(z)=\sum_{k=0}^{N-1}(\varepsilon_k-X_k)z^k
+     =-2\sum_{k=0}^{N-1}\sigma_k(p'_k-p_k)z^k.
+\]
+由 $A$ 的定义，
+$Q(\e(t_\ell))$ 的实部和虚部的绝对值都至多为
+$2\norm{A(p'-p)}_\infty$。因此
+\begin{equation}\label{eq:rounding-grid}
+ G:=\max_{0\le\ell<M}|Q(\e(t_\ell))|
+ \le2\sqrt2\,\norm{A(p'-p)}_\infty.
+\end{equation}
+还须把这个网格上的估计推广到整个圆周。我们
+只对 $Q$，即舍入误差，应用这一步。
+
+记 $S=\max_{|z|=1}|Q(z)|$。若 $Q=0$，则无须证明。
+否则，设 $d\le N-1$ 为其次数。应用最大值原理，
+对单位圆盘上的 $Q$ 和反序多项式 $z^dQ(1/z)$ 得到
+\[
+ |Q(z)|\le S\max(1,|z|^d),
+ \qquad
+ \max_{|z|\le1+1/N}|Q(z)|\le \exp(1)S.
+\]
+在以单位圆周上的点为中心、半径为 $1/N$ 的圆盘上
+使用 Cauchy 估计，得到圆心处 $|Q'(z)|\le\exp(1)NS$。因此
+\[
+ \left|\frac{d}{dt}Q(\e(t))\right|
+ \le2\pi\exp(1)NS.
+\]
+$\T$ 上每一点到网格的圆周距离至多为 $1/(2M)$。
+沿较短的弧对上述导数积分，得到
+\[
+ S\le G+\frac{\pi\exp(1)}{20}S,
+ \qquad
+ S\le\frac{G}{1-\pi\exp(1)/20}.
+\]
+分母为正。将此不等式与
+\eqref{eq:rounding-grid} 和 \eqref{eq:rounding-matrix-error} 结合，即以
+一个绝对常数证明了引理~\ref{lem:rounding}。同一论证
+适用于 $N=1$ 的情形，此时误差多项式为常数。
+\end{proof}

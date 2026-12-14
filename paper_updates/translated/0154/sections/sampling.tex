@@ -1,0 +1,334 @@
+\section{抽样与小值区域的几何}
+\label{sec:sampling}
+
+现在沿二次路径对命题~\ref{prop:auxiliary} 中的多项式作
+抽样。带符号装填使主导波占据圆周上
+互不相交的弧。因此，它们的模与
+抽样长度无关，使我们可以在构造修正项
+之前确定模较小的位置。抽样论证来自
+\cite[第~5 节]{OpenAIMinimal}，下面对间隙的描述给出了
+获得下界所需的额外结构。
+
+回顾一下，对于实向量 $Y=(Y_0,\ldots,Y_{N-1})$，我们记
+\[
+ U_Y(t)=\frac1{\sqrt N}\sum_{k=0}^{N-1}Y_k\e(kt).
+\]
+
+\begin{proposition}[具有特定结构的初始构造]
+\label{prop:starting}
+设 $0<\delta<1/100$，置
+\[
+ K_\delta=\sqrt{\frac{(1+\delta)^3}{1-\delta}},
+ \qquad b=\frac18.
+\]
+存在光滑偶函数 $B:\T\to[0,K_\delta]$，且对每个
+正整数 $N$，都存在实数 $Y_{N,k}\in[-1,1]$ $(0\le k<N)$
+和光滑函数 $B_N:\T\to\C$，使得
+\begin{gather}
+ B_N(-t)=\overline{B_N(t)},\qquad |B_N(t)|=B(t),
+ \qquad \norm{U_{Y_N}-B_N}_\infty=O_\delta(N^{-1}),
+ \label{eq:starting-approximation}\\
+ \int_\T B(t)^2\,dt\ge1-7\delta,
+ \qquad
+ \frac1N\sum_{k=0}^{N-1}Y_{N,k}^2\ge1-8\delta
+ \quad\text{对一切充分大的 }N.
+ \label{eq:starting-mass}
+\end{gather}
+函数 $B$ 在 $0$ 和 $1/2$ 附近为零。它的上水平集
+$\{t\in[0,1/2]:B(t)\ge b\}$ 是非空的有限个两两
+不交的正长度闭区间的并，包含在 $(0,1/2)$ 内。
+用 $J_j=[u_j,v_j]$（$1\le j\le M$）表示该上水平集
+相对于 $[0,1/2]$ 的各个补区间的闭包，置
+\begin{equation}
+ \label{eq:starting-gaps}
+ l_j=v_j-u_j>0,\qquad
+ L=\sum_{j=1}^M l_j,\qquad 0<L\le C_0\delta,
+ \qquad C_0=10.
+\end{equation}
+于是 $B\le b$ 在各间隙 $J_j$ 上成立，在这些间隙的并之外则有 $B\ge b$。
+
+间隙的端点 $z$ 若不同于 $0$ 和 $1/2$，则称为
+\emph{过渡端点}。在每个这样的 $z$ 处有 $B(z)=b$，并且在某个
+邻域 $V_z\subset(0,1/2)$ 上存在实常数 $\alpha_z$
+和实二次多项式 $\psi_z$，使得对每个 $N$ 均有
+\begin{equation}
+ \label{eq:starting-endpoint-phase}
+ B_N(t)=B(t)\e\bigl(\alpha_z+N\psi_z(t)\bigr)
+ \quad(t\in V_z),\qquad
+ x_z:=\psi_z'(z)\in(0,1).
+\end{equation}
+除 $Y_N$ 和 $B_N$ 以外的所有对象均固定，与 $N$ 无关。
+记作 $O_\delta$ 的隐含常数可依赖于对这个固定的
+$\delta$ 选取的全部数据。
+\end{proposition}
+
+\subsection{二次和的一致公式}
+
+\eqref{eq:starting-approximation} 中的逼近必须在
+每个角度成立，包括驻点进入或离开截断函数
+支集的位置。引理~\ref{lem:quadratic} 给出了这种一致性，
+而 Poisson 求和公式将其转化为如下离散公式。
+
+\begin{lemma}[二次抽样]
+\label{lem:sampling-poisson}
+设 $\chi\in C_c^\infty(\R)$、$x_*\in\R$ 及
+$\lambda\in\R\setminus\{0\}$，并设 $J\subset\R$ 为紧集。
+对 $\beta\in J$ 和 $\ell\in\Z$，置
+\[
+ x_{\beta,\ell}=x_*+\frac{\ell-\beta}{\lambda},
+ \qquad
+ \omega_{\beta,\ell}=(\beta-\ell)x_*
+                  -\frac{(\beta-\ell)^2}{2\lambda}.
+\]
+当 $N$ 沿正整数趋于无穷时，对
+$\beta\in J$ 一致地有
+\begin{align}
+ &\frac1{\sqrt N}\sum_{k\in\Z}\chi(k/N)
+   \e\!\left(\beta k+\frac{N\lambda}{2}(k/N-x_*)^2\right)
+ \notag\\
+ &\qquad=
+ \frac1{\sqrt{|\lambda|}}
+ \sum_{\ell\in\Z}\chi(x_{\beta,\ell})
+ \e\!\left(\frac{\operatorname{sgn}\lambda}{8}
+                      +N\omega_{\beta,\ell}\right)
+ +O(N^{-1}).
+ \label{eq:sampling-poisson}
+\end{align}
+右端和式中的非零项的指标都在同一个固定的有限集中，
+这一点对所有 $\beta\in J$ 都成立。误差常数只依赖于
+$\chi,x_*,\lambda,J$。
+\end{lemma}
+
+\begin{proof}
+对 $\beta\in J$ 和 $\ell\in\Z$，定义
+\[
+ \phi_{\beta,\ell}(x)
+   =\frac{\lambda}{2}(x-x_*)^2+(\beta-\ell)x.
+\]
+对一个光滑紧支撑函数应用 Poisson 求和公式，
+得到
+\begin{align}
+ &\frac1{\sqrt N}\sum_{k\in\Z}\chi(k/N)
+   \e\!\left(\beta k+\frac{N\lambda}{2}(k/N-x_*)^2\right)
+ \notag\\
+ &\hspace{30mm}=
+ \sqrt N\sum_{\ell\in\Z}
+       \int_\R\chi(x)\e\!\left(N\phi_{\beta,\ell}(x)\right)\,dx.
+ \label{eq:sampling-poisson-identity}
+\end{align}
+尺度变换产生的因子 $N$ 与原来的因子
+$N^{-1/2}$ 合在一起给出 $\sqrt N$。
+
+选取一个固定的充分大的整数 $Q$，使得当 $|\ell|>Q$ 时，有
+\[
+ |\phi'_{\beta,\ell}(x)|
+   =|\lambda(x-x_*)+\beta-\ell|\ge |\ell|/2
+ \qquad(x\in\operatorname{supp}\chi,\ \beta\in J).
+\]
+作两次分部积分，没有边界项，得到
+\begin{align*}
+ \int\chi\,\e(N\phi_{\beta,\ell})
+  =\frac1{(2\pi iN)^2}\int
+  \left(
+   \frac{\chi''}{(\phi'_{\beta,\ell})^2}
+   -\frac{3\lambda\chi'}{(\phi'_{\beta,\ell})^3}
+   +\frac{3\lambda^2\chi}{(\phi'_{\beta,\ell})^4}
+  \right)\e(N\phi_{\beta,\ell}).
+\end{align*}
+每个积分都是 $O(N^{-2}|\ell|^{-2})$。因此，
+\eqref{eq:sampling-poisson-identity} 中的整个尾项为 $O(N^{-3/2})$，
+关于 $\beta$ 一致。在将驻相误差相加之前，
+需要这个可求和的界。
+
+对有限多个指标 $|\ell|\le Q$ 中的每一个，展开
+\[
+ N\phi_{\beta,\ell}(x)
+ =\frac{N\lambda x^2}{2}
+   -N(\ell-\beta+\lambda x_*)x+\frac{N\lambda x_*^2}{2}.
+\]
+应用引理~\ref{lem:quadratic}，取 $T=N$、曲率 $\lambda$ 及
+$u=N(\ell-\beta+\lambda x_*)$。相应的驻点为
+$x_{\beta,\ell}$，且
+$\phi_{\beta,\ell}(x_{\beta,\ell})=\omega_{\beta,\ell}$。
+乘以 $\sqrt N$ 后，误差为 $O(N^{-1})$，
+关于 $\beta$ 一致。必要时增大 $Q$，使得
+$\chi(x_{\beta,\ell})=0$ 在 $|\ell|>Q$ 且 $\beta\in J$ 时成立。
+将有限多个主项和误差相加，即证得所述公式。
+\end{proof}
+
+\subsection{互不相交的波及其质量}
+
+\begin{proof}[命题~\ref{prop:starting} 的证明]
+固定 $\delta$，取 $F$、$\mathcal A=\{\pm a_i:1\le i\le r\}$
+及 $v$ 如命题~\ref{prop:auxiliary} 所给。记
+\[
+ F(y)=\sum_{a\in\mathcal A}c_a\e(a\cdot y),
+ \qquad c_a=\widehat F(a),\qquad \lambda_a=a\cdot v.
+\]
+宽度 $w_i=|\lambda_{a_i}|$ 满足
+$2\sum_iw_i<1$。应用引理~\ref{lem:signed-packing}，将所有中心
+取反，得到 $H\ge1$ 及 $\theta_1,\ldots,\theta_H\in\T^m$，
+使得下列闭弧
+\begin{equation}
+ \label{eq:sampling-packed-intervals}
+ I_{a,h}=-a\cdot\theta_h+
+ \left[-\frac{|\lambda_a|}{2H},\frac{|\lambda_a|}{2H}\right]
+ \pmod1,
+ \qquad a\in\mathcal A,\quad 1\le h\le H,
+\end{equation}
+两两不交。它们的长度均小于一，且不经过
+$0$ 和 $1/2$，因为若某条弧包含这两点之一，它就会在那里与另一条弧
+即其反射弧 $I_{-a,h}$ 相交。
+
+置 $x_h^*=(h-1/2)/H$。选取
+\begin{equation}
+ \label{eq:sampling-cutoffs}
+ \chi_h\in C_c^\infty\!\left((h-1)/H,h/H\right),\qquad
+ 0\le\chi_h\le1,\qquad
+ \sum_{h=1}^H\int_\R\chi_h^2\ge1-\delta.
+\end{equation}
+要求每个 $\chi_h$ 恰好在一个区间上为正，在此
+区间上，它先严格递增至高度为一的平台，并在平台之后严格
+递减。平台具有正长度。在每个块内，均存在边界层
+任意短的这种截断函数，从而能够满足
+\eqref{eq:sampling-cutoffs} 中最后一个不等式。
+选取 $\theta_h$ 的实提升，并置
+\begin{equation}
+ \label{eq:sampling-coefficients}
+ Y_{N,k}=\sum_{h=1}^H\chi_h(k/N)
+ F\!\left(k\theta_h+
+       \frac N2v(k/N-x_h^*)^2\right),\qquad 0\le k<N.
+\end{equation}
+对每个 $k$，至多有一个截断函数非零。由于 $F$ 是实值函数，且
+$\norm F_\infty\le1$，所以这些数是 $[-1,1]$ 内的实数。
+
+对于 $a\in\mathcal A$、$1\le h\le H$ 和 $\ell\in\Z$，对
+$t\in\R$ 定义
+\begin{equation}
+ \label{eq:sampling-phases}
+ \begin{split}
+ u_{a,h,\ell}(t)&=t+a\cdot\theta_h-\ell,\\
+ x_{a,h,\ell}(t)&=x_h^*-
+                      \frac{u_{a,h,\ell}(t)}{\lambda_a},\\
+ \psi_{a,h,\ell}(t)&=u_{a,h,\ell}(t)x_h^*
+                      -\frac{u_{a,h,\ell}(t)^2}{2\lambda_a}.
+ \end{split}
+\end{equation}
+定义主导波如下
+\begin{equation}
+ \label{eq:sampling-leading-waves}
+ B_N(t)=\sum_{a,h,\ell}
+ \frac{c_a}{\sqrt{|\lambda_a|}}\,
+ \chi_h\bigl(x_{a,h,\ell}(t)\bigr)
+ \e\!\left(\frac{\operatorname{sgn}\lambda_a}{8}
+                  +N\psi_{a,h,\ell}(t)\right).
+\end{equation}
+这一和式局部有限，将 $t$ 平移一个整数只会使
+$\ell$ 的指标重新排列。它在 $\T$ 上定义了一个光滑函数。
+
+将 \eqref{eq:sampling-coefficients} 中的 $F$ 展开，并应用
+引理~\ref{lem:sampling-poisson}，取
+$\beta=t+a\cdot\theta_h$、$\lambda=\lambda_a$、$x_*=x_h^*$
+及 $\chi=\chi_h$。对 $k$ 的求和可扩展到 $\Z$，因为各
+截断函数的支集严格包含在 $(0,1)$ 内。当 $t$ 遍历一个
+基本区间时，所有线性频率 $\beta$ 均落在一个固定的
+紧区间内。由于 $(a,h)$ 只有有限多对，故
+\begin{equation}
+ \label{eq:sampling-uniform-approximation}
+ \norm{U_{Y_N}-B_N}_\infty=O_\delta(N^{-1}).
+\end{equation}
+
+要使 \eqref{eq:sampling-leading-waves} 中某一项非零，
+$x_{a,h,\ell}(t)$ 必须落在第 $h$ 个块内。因此
+\[
+ |t+a\cdot\theta_h-\ell|<\frac{|\lambda_a|}{2H},
+\]
+于是 $t\pmod1$ 落在 $I_{a,h}$ 内。由两两不交性可知，至多
+有一对 $(a,h)$ 符合条件，而其对应的弧长小于一，故至多有一个
+整数 $\ell$ 作出贡献。因此 $|B_N(t)|$ 不依赖于
+$N$。它等于如下光滑非负函数
+\begin{equation}
+ \label{eq:sampling-modulus}
+ B(t)=\sum_{a,h,\ell}
+ \frac{|c_a|}{\sqrt{|\lambda_a|}}\,
+                 \chi_h\bigl(x_{a,h,\ell}(t)\bigr),
+ \qquad 0\le B(t)\le K_\delta.
+\end{equation}
+该函数在 $0$ 和 $1/2$ 附近为零，因为所有支撑它的弧都避开了
+这些点。由于 $F$ 是实值函数，故 $c_{-a}=\overline{c_a}$ 且
+$\lambda_{-a}=-\lambda_a$。在
+\eqref{eq:sampling-leading-waves} 中，将 $(t,a,\ell)$ 替换为
+$(-t,-a,-\ell)$，就会使 $u$ 变为 $-u$，保持 $x$ 不变，并使
+$\psi$ 和 $\operatorname{sgn}\lambda_a$ 分别变为其相反数。因此
+$B_N(-t)=\overline{B_N(t)}$，且 $B$ 为偶函数。
+
+不交性也使得质量可以精确计算。在由
+$(a,h)$ 标引的弧上，从 $x$ 到 $t$ 的变量代换的
+雅可比行列式的绝对值为 $|\lambda_a|$。因此
+\begin{align}
+ \int_\T B^2
+ &=\sum_{a\in\mathcal A}\sum_{h=1}^H
+                  |c_a|^2\int_\R\chi_h(x)^2\,dx
+ \notag\\
+ &=\norm F_2^2\sum_{h=1}^H\int_\R\chi_h^2
+ \ge(1-3\delta)^2(1-\delta)\ge1-7\delta.
+ \label{eq:sampling-mass-identity}
+\end{align}
+若 $E_N=\norm{U_{Y_N}-B_N}_\infty$，则
+\[
+ \left|\int_\T|U_{Y_N}|^2-\int_\T B^2\right|
+ \le E_N(2K_\delta+E_N)=O_\delta(N^{-1}).
+\]
+于是由 Parseval 恒等式得到 \eqref{eq:starting-mass} 中的第二个不等式，
+它对一切充分大的 $N$ 成立。这一计算也适用于
+$\lambda_a$ 有重复值的情形，因为分离发生在角度变量上。
+
+\paragraph{间隙及其端点相位。}
+还须确定固定函数 $B$ 取小值的位置。
+每条弧都支撑一个高度为 $|c_a|/\sqrt{|\lambda_a|}$ 的隆起函数。
+若其高度至少为 $b$，则该隆起函数取值至少为
+$b$ 的点构成一个正长度的闭区间。由于平台
+具有正长度，即使高度恰好等于 $b$ 时，这一结论也成立。更低的隆起函数，
+包括 $c_a=0$ 的情形，都不给出这样的区间。
+各支撑弧两两不交并避开 $0,1/2$，因此得到所述的
+上水平集的刻画。这个集合非空，因为
+\eqref{eq:sampling-mass-identity} 给出 $\int B^2>b^2$，而偶性
+保证每个半圆内都有非空的部分。因此，补区间的
+闭包恰好就是命题中的各间隙 $J_j$，
+且每个间隙都有正长度。
+
+令 $E=\{t\in\T:B(t)<b\}$。有限多个区间的
+端点组成的集合测度为零，由偶性得 $|E|=2L$。
+利用 $B\le K_\delta$ 和 \eqref{eq:sampling-mass-identity}，有
+\[
+ 1-7\delta\le\int_\T B^2
+ \le b^2|E|+K_\delta^2(1-|E|).
+\]
+因此
+\begin{equation}
+ \label{eq:sampling-gap-measure}
+ L\le\frac{K_\delta^2-1+7\delta}
+              {2(K_\delta^2-b^2)}\le10\delta.
+\end{equation}
+最后一个不等式利用了 $K_\delta^2-1\le5\delta$ 在
+$\delta<1/100$ 时成立，以及 $K_\delta^2-b^2\ge1-1/64$。
+另有 $L>0$，这是由于 $B$ 在 $0$ 和 $1/2$ 的邻域上为零。
+
+最后，在过渡端点 $z$ 处，由连续性得 $B(z)=b>0$。
+存在 $z$ 的一个邻域，在其上
+\eqref{eq:sampling-leading-waves} 中恰有一项非零。对于这一项固定的指标
+$(a,h,\ell)$，选取 $\alpha_z\in\R$ 满足
+\[
+ \e(\alpha_z)=\frac{c_a}{|c_a|}
+                 \e\!\left(\frac{\operatorname{sgn}\lambda_a}{8}\right),
+ \qquad \psi_z=\psi_{a,h,\ell}.
+\]
+这就得到 \eqref{eq:starting-endpoint-phase}。对
+\eqref{eq:sampling-phases} 求导，得到
+\[
+ \psi_z'(z)=x_{a,h,\ell}(z)\in((h-1)/H,h/H)\subset(0,1),
+\]
+因为截断函数在那里为正。所有数据在
+$N$ 变化之前就已经固定，而且每个正整数 $N$ 在上述构造中
+都是允许的。证明完毕。
+\end{proof}
