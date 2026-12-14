@@ -84,7 +84,8 @@ def math_tokens(s):
         # and every variable inside inline math (including $a$).
         if note.strip() in {"a unit", "a local unit", "a scalar", "a primitive prime order", "a larger rational",
                             "is a clean singleton at position", "projected to a singleton",
-                            "on a NO input", "is a feedback vertex set of"}:
+                            "on a NO input", "is a feedback vertex set of",
+                            "is a frame", "a group slack"}:
             note = note.replace("a ", "", 1)
         if note.strip() in {"$U$-prover:", "$O$-prover:"}:
             note = note.replace("-prover:", "")
@@ -181,6 +182,11 @@ def features(s):
     s = s.replace(r"\text{ 是有限极大点}", r"\text{ is a finite maximum}")
     s = s.replace(r"\text{ 是鞍点}", r"\text{ is a saddle}")
     s = s.replace(r"\text{ 为被占用的深度 }p\text{ 单元}", r"\text{ occupied depth-}p\text{ cells}")
+    for side, text, source in (("above", "读取", "read"), ("below", "比特", "bit"), ("above", "扫描", "scan")):
+        prefix = r"node[midway," + side + r",font=\footnotesize] {"
+        s = s.replace(prefix + text + "};", prefix + source + "};")
+    s = s.replace(r"node[midway,right=3pt,font=\scriptsize] {不透明调用时追加};",
+                  r"node[midway,right=3pt,font=\scriptsize] {append on opaque call};")
     s = s.replace(r"node[above] {共享行 $r_0$}", r"node[above] {shared row $r_0$}")
     s = s.replace(r"node[below] {共享行 $r_1$}", r"node[below] {shared row $r_1$}")
     s = s.replace(r"{舍入与细分\\平行重复} (ugc);", r"{Rounding and subdivision;\\parallel repetition} (ugc);")
@@ -244,6 +250,21 @@ def features(s):
     s = s.replace(r"\text{ good off-wall in the same cell}", r"\text{ good off wall in the same cell}")
     s = s.replace(r"\mathrm{in\ the\ bin}", r"\text{在该分箱内}")
     s = s.replace(r"R\text{'s path}", r"R\text{ path}")
+    # 0208: "a" is an article. Preserve the witness and the signed index set.
+    for witness, sign in (("z", "-"), ("y", "+")):
+        claim = rf"\text{{if ${witness}$ has a claim outside $I_{sign}$}}"
+        s = s.replace(claim, claim.replace("has a claim", "has claim"))
+    s = s.replace(r"\text{ has a claim outside }", r"\text{ has claim outside }")
+    # 0209: the same article in two definitions of a dominion.
+    for claim in (r"\text{ is a $J$-dominion in $H$ and }",
+                  r"\text{ is a $Q$-dominion in the current arena }"):
+        s = s.replace(claim, claim.replace("is a ", "is "))
+    # 0210-0211: hyphenated prose within math, and recursion edge labels.
+    s = s.replace(r"\text{there is a Max strategy }",r"\text{there is Max strategy }")
+    for word in (r"\text{ is energy-winning in }",r"\text{lower-bound rows}",r"\text{upper-bound rows}"):
+        s = s.replace(word, word.replace("-", " "))
+    s = s.replace(r"{一次主调用\\未放大}", r"{one main call\\unamplified}")
+    s = s.replace(r"{放大后的\\调用}", r"{amplified\\calls}")
     # 0169, Fig. 2 has three labels inside draw paths.
     s = s.replace('{先前的键稳定}', '{stable earlier keys}')
     s = s.replace('{$y_n(t)$：选择函数 $i$ 成功\\\\排除先前的子节点}', '{$y_n(t)$: selector $i$ succeeds\\\\earlier children rejected}')

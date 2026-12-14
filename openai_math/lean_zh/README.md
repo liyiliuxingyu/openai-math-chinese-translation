@@ -36,8 +36,9 @@
 | [0026](batches/0026.json) | [平移商、相伴素理想与平衡行列式](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 40 |
 | [0027](batches/0027.json) | [平衡标架坐标图、单项式代数与构型轨道](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 40 |
 | [0028](batches/0028.json) | [构型轨道、基变换、限制与局部化](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 40 |
+| [0029](batches/0029.json) | [求值、层化与双线性配对](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 45 |
 
-已纳入 **4,356** 个文件，其中 2,363 个含中文译文，共译 **10,219** 处注释。另有 207,286 个待处理。1,992 个原文件没有注释，按原样收录。1 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **4,376** 个文件，其中 2,383 个含中文译文，共译 **10,264** 处注释。另有 207,266 个待处理。1,992 个原文件没有注释，按原样收录。1 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
@@ -61,7 +62,8 @@
 - 第 0025 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Ample/)，共翻译 61 处注释。全部 4,296 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 269 份随库原件，13 项单元测试通过。本批 20 份均依赖其他 OAI 模块，未在本地用锁定环境编译，未运行 Comparator。
 - 第 0026 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，共翻译 40 处注释。全部 4,316 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 289 份随库原件，13 项单元测试通过。本批 20 份未在本地用固定版本编译，未运行 Comparator。已把只依赖 mathlib 的 AssociatedPrimeScalarInjectivity、AugmentedComplexZeroComparison、AuxiliaryLevelFrameBounds 加入 CI。以实际作业为准，其余 17 份未验证。
 - 第 0027 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，共翻译 40 处注释。全部 4,336 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 309 份随库原件，13 项单元测试通过。本批均依赖其他 OAI 模块，20 份的固定版本编译均未验证，未运行 Comparator。
-- 第 0028 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，共翻译 40 处注释。全部 4,356 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 329 份随库原件，13 项单元测试通过。本批均依赖其他 OAI 模块，20 份的固定版本编译均未验证，未运行 Comparator。下次从 HilbertConstruction/BasisEvaluationMatrices.lean 开始。
+- 第 0028 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，共翻译 40 处注释。全部 4,356 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 329 份随库原件，13 项单元测试通过。本批均依赖其他 OAI 模块，20 份的固定版本编译均未验证，未运行 Comparator。
+- 第 0029 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，共翻译 45 处注释。全部 4,376 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 349 份随库原件，13 项单元测试通过。新增两个基坐标模块和前批 TestGluingRecognition 为 CI 编译目标。固定版本编译待验证，未运行 Comparator。下次从 HilbertConstruction/Bilinear/Sheaves.lean 开始。
 
 ## 编译实测
 

@@ -1,0 +1,698 @@
+\section{定向保证}
+\label{sec:orientation}
+
+求解器借助定向选择要截断哪一侧边界。
+选择 \(Z\) 会降低上界，可能排除一个下解。
+选择 \(Y\) 会提高下界，可能排除一个上解。
+当某个固定比较向量的支撑在受影响边界附近
+具有足够大的权重时，下述二择一结论适用。以高概率，
+过程或者选择另一个方向，或者返回一个集合，使
+该支撑在其中足够集中，因而可以重赋权。
+第~\ref{sec:solving} 节表明，每当截断威胁到比较向量时，
+收紧操作都能保证这一假设成立。
+
+固定整数秩 \(r\geq1\)。本节始终假定
+式~\eqref{eq:comparison-guarantees} 对 \(\Solve\) 的每个秩
+小于 \(r\) 的输入成立，并考虑 \(\Orient\) 的秩为 \(r\) 的输入。
+在定向过程的递归调用中，支撑参数保持不变，
+因此该调用的秩仍为 \(r\)。我们对
+参考宽度作归纳来证明其保证。另一方面，从中心循环对
+\(\Ask\) 的调用会降低秩，因而可以使用假设的
+比较保证。与式~\eqref{eq:global-parameters} 一样，记
+\[
+  \varepsilon=2^{-J}.
+\]
+这一误差参数仅用于证明。
+
+对于盒 \([a,b]\)，设其参考宽度为 \(B\)，定义
+下解 \(y\) 和上解 \(z\) 的极端核心如下，
+\begin{equation}
+\label{eq:orientation-cores}
+  I_y=\{i:y_i\geq a_i+B-hB\},
+  \qquad
+  I_z=\{i:z_i\leq b_i-B+hB\}.
+\end{equation}
+由不等式 \(B>0\) 和 \(h<1\) 可得
+\(I_y\subseteq S_y\) 及 \(I_z\subseteq S_z\)。
+
+\begin{proposition}[定向]
+\label{prop:orientation}
+假设本节开头所述的较低秩比较
+保证成立。固定一个允许的输入
+\((a,b;B,\alpha,\beta,k,m)\)，其秩为 \(r\)，令
+\((\chi,\mathcal H)\) 为 \(\Orient\) 的输出。
+对每个固定的容许下解 \(y\)，若它属于 \([a,b]\)，且其在
+式~\eqref{eq:orientation-cores} 中的核心满足
+\(\alpha(I_y)>\eta k\)，则
+\begin{equation}
+\label{ori:positive-alternative}
+  \Pr\left(
+     \chi=Y
+     \ \text{或}\
+     \exists H\in\mathcal H:
+          \alpha(S_y\cap H)>\eta k
+  \right)\geq 1-\frac1{16}.
+\end{equation}
+另对每个固定的容许上解 \(z\)，若它属于
+\([a,b]\)，且 \(\beta(I_z)>\eta m\)，则
+\begin{equation}
+\label{ori:negative-alternative}
+  \Pr\left(
+     \chi=Z
+     \ \text{或}\
+     \exists H\in\mathcal H:
+          \beta(S_z\cap H)>\eta m
+  \right)\geq 1-\frac1{16}.
+\end{equation}
+对每条随机带，\(\mathcal H\) 中的每个集合的 \(\mu\)-测度
+至多为 \(1/2\)。如果以调用前的历史为条件，且该历史
+确定了输入和合格的比较向量，那么只要调用使用
+新的随机比特，每个概率断言就仍然成立。
+\end{proposition}
+
+这两个断言分别给出逐点保证，无须
+有一个适用于所有比较向量的事件。每个返回的集合
+\(H\) 的 \(\mu\)-测度都至多为 \(1/2\)，所以与支撑的交集权重
+足够大恰是引理~\ref{lem:reweighting} 所需的条件，使得能够
+在降低秩的同时保持该比较。我们先对
+一次定向试验证明该命题，再放大其中的二择一保证，
+用于 \(\OrientPlus\)。
+
+证明中跟踪一个固定比较向量相对于过程所产生的
+各中心的偏差。可靠的较低秩比较使这一
+偏差不增。每当投影的支撑满足
+缩减后的预算时，两项检验就都合格，并迫使偏差有明确的减少。
+若这样的时刻很多，整个极端核心就会进入一个记录下来的
+位移集。若合格的时刻很少，则重新抽样得到的中心通常
+具有权重较大的投影支撑。我们会把这一支撑放入
+较小的递归盒的极端核心中。在对宽度作归纳证明之前，
+接下来的引理先确立这两条论证途径。
+
+\subsection{整向量放大}
+
+\begin{lemma}[放大后的比较]
+\label{lem:ask-amplification}
+设 \(\Ask\) 的输入秩小于 \(r\)，并设 \(p\) 为
+它返回的向量。对输入盒中每个固定的容许下解 \(y\) 和
+每个固定的容许上解 \(z\)，分别有
+\[
+  \Pr(p\not\geq y)\leq\varepsilon,
+  \qquad
+  \Pr(p\not\leq z)\leq\varepsilon.
+\]
+若以确定输入及所述容许比较向量的任意调用前历史
+为条件，只要调用使用新的随机性，
+两个结论也都成立。
+\end{lemma}
+
+\begin{proof}
+固定输入及 \(y\)。仅当一次试验的
+整个输出支配 \(y\) 时才计为成功。若 \(J\) 次
+试验中有严格过半数成功，则在每个坐标处都有严格过半数的
+分量至少为 \(y\) 的相应坐标值。因此
+逐坐标取中位数所得向量支配 \(y\)。
+所以，要使它失败，至少需要
+\(t=(J+1)/2\) 次不成功的试验。由较低秩假设和
+独立性可知，任意指定的 \(t\) 次试验
+全部失败的概率至多为 \(16^{-t}\)。对至多 \(2^J\) 种
+选取这些试验的方式使用并集界可得
+\[
+  \Pr(p\not\geq y)
+  \leq 2^J16^{-t}
+  \leq 2^J16^{-J/2}
+  =2^{-J}.
+\]
+固定 \(z\)，当一次试验的整个输出
+都至多为 \(z\) 时，计该试验为成功。只要成功试验严格过半，中位数
+向量就在每个坐标上都不超过 \(z\)，同样的计数给出所求的界。
+
+要在条件概率下应用任一论证，先固定
+调用之前的历史。它确定了一个确定性的输入及一个确定性的
+比较向量。只要该比较向量对指定
+输入是容许的，新的独立试验比特就恰好给出
+刚才分析的实验。对这些条件界取平均即得
+无条件断言。证明中使用的是关于整个向量的试验事件，
+既不要求各坐标相互独立，也不要求一个事件对
+不同比较向量同时有效。
+\end{proof}
+
+\subsection{中心与投影的几何性质}
+
+循环在半径为 \(D\) 的盒中检验比较，一次递归
+定向调用则使用更大的半径 \(E_0\)。两种投影
+都必须是容许的，而且在半径 \(D\) 下检验的支撑必须位于
+半径为 \(E_0\) 的盒的极端核心中。下面的估计
+给出这些事实。偏差对于两种投影都足够大，且
+较大盒的边界层宽度至少为 \(2D\)。这里只要求
+核心非空，估计对每条随机带都成立。
+
+\begin{lemma}[中心估计]
+\label{ori:center-estimates}
+设 \(B>128s\)，并设 \(q_0,\ldots,q_s\) 为
+步骤~\ref{alg:orient-loop}（过程 \(\Orient\)）中的中心。令
+\[
+  D=\left\lfloor\frac{B}{32s}\right\rfloor,
+  \qquad
+  E_0=\left\lfloor\frac B8\right\rfloor.
+\]
+则 \(q_j\in[a,b]\)，且
+\(\lvert q_{j+1,i}-q_{j,i}\rvert\leq D\)，这对一切适用的
+\(i,j\) 和每条随机带都成立。此外，
+\begin{equation}
+\label{ori:radius-estimates}
+  D\geq\frac{B}{64s}>0,
+  \qquad
+  sD\leq E_0,
+  \qquad
+  2D\leq h(2E_0).
+\end{equation}
+对满足核心非空条件的下解 \(y\)（即 \(I_y\ne\varnothing\)），置
+\(d_j=\max_i(y_i-q_{j,i})\)。则
+\begin{align}
+  d_j&\geq B/2-hB-sD-1\geq 2E_0
+       &&(0\leq j\leq s), \label{ori:positive-deviation}\\
+  d_0-(y_i-q_{0,i})&\leq hB+1
+       &&(i\in I_y). \label{ori:positive-deficit}
+\end{align}
+对满足核心非空条件的上解 \(z\)（即 \(I_z\ne\varnothing\)），置
+\(e_j=\max_i(q_{j,i}-z_i)\)。则
+\begin{align}
+  e_j&\geq B/2-hB-sD-1\geq 2E_0
+       &&(0\leq j\leq s), \label{ori:negative-deviation}\\
+  e_0-(q_{0,i}-z_i)&\leq hB+1
+       &&(i\in I_z). \label{ori:negative-deficit}
+\end{align}
+各坐标的宽度可以不等，也可以为零。
+\end{lemma}
+
+\begin{proof}
+由命题~\ref{prop:termination} 关于输出类型的断言可知，
+时刻 \(j\) 的两个回答以及它们的平均值向下取整后的结果
+都位于 \([q_j-D,q_j+D]\) 内。由于 \(q_j\in[a,b]\)，将这个平均值裁剪
+到 \([a,b]\) 中，不会使任何坐标进一步远离 \(q_j\)。
+从 \(q_0\in[a,b]\) 开始，利用归纳可证明包含关系及
+步长界，无须假设任何比较成功。
+
+关于半径估计，有 \(B/(32s)>4\)，故向下取整的结果至少为
+原值的一半。此外，
+\[
+  sD\leq \frac{B}{32}
+       \leq \frac B8-1
+       \leq E_0.
+\]
+这里，\(B>128s\) 和全局界 \(s\geq16\) 保证了
+中间的不等式。将所得不等式 \(sD\leq E_0\)
+除以 \(s\) 即得
+式~\eqref{ori:radius-estimates} 中最后一个不等式。
+
+为了比较核心坐标与初始中心，记
+\(\ell_i=b_i-a_i\)。则 \(0\leq\ell_i\leq B\)，且
+\[
+  q_{0,i}=a_i+\left\lfloor\frac{\ell_i}{2}\right\rfloor.
+\]
+对于下解，由 \(y_i\leq b_i\) 可得
+\[
+  d_0\leq\max_i\left\lceil\frac{\ell_i}{2}\right\rceil
+      \leq\left\lceil\frac B2\right\rceil.
+\]
+另一方面，高端核心中的坐标满足
+\[
+  y_i-q_{0,i}
+  \geq B-hB-\left\lfloor\frac{\ell_i}{2}\right\rfloor
+  \geq \frac B2-hB.
+\]
+这两个界之差至多为 \(hB+1/2\)，
+这就证明了式~\eqref{ori:positive-deficit}。循环期间
+每个坐标总共至多移动 \(sD\)。因此，只要在
+定义 \(d_j\) 的最大值中保留任意一个高端核心坐标，就有
+\(d_j\geq B/2-hB-sD\)，特别地，这就给出
+式~\eqref{ori:positive-deviation} 中的第一个不等式。
+
+对于上解，由 \(z_i\geq a_i\) 则得
+\[
+  e_0\leq\max_i\left\lfloor\frac{\ell_i}{2}\right\rfloor
+      \leq\left\lfloor\frac B2\right\rfloor.
+\]
+在低端核心中的坐标处，有
+\[
+  q_{0,i}-z_i
+  \geq B-hB-\left\lceil\frac{\ell_i}{2}\right\rceil
+  \geq \frac B2-hB-\frac12.
+\]
+这就证明了初始亏损界
+\eqref{ori:negative-deficit}。再减去可能的移动量
+\(sD\) 就得到
+式~\eqref{ori:negative-deviation} 中的第一个不等式。
+
+最后要证明两个偏差均大于子盒宽度。利用
+\(sD\leq B/32\) 及 \(2E_0\leq B/4\)，得到
+\[
+  \left(\frac B2-hB-sD-1\right)-2E_0
+  \geq B\left(\frac7{32}-\frac1s\right)-1
+  >0.
+\]
+最后一个不等式由 \(s\geq16\) 和 \(B>128s\) 得到。
+两个偏差估计均得证。
+\end{proof}
+
+利用这些估计即可对算法所需的两种半径都使用
+引理~\ref{lem:center-projections} 中的居中投影，这两种
+半径分别为循环中的 \(D\) 与递归调用中的 \(E_0\)。
+只要相应核心非空，就将这些投影记为
+\begin{equation}
+\label{ori:projected-comparisons}
+  y^{j,A}=\max(y-d_j+A,q_j-A),
+  \qquad
+  z^{j,A}=\min(z+e_j-A,q_j+A).
+\end{equation}
+对 \(A\in\{D,E_0\}\)，它们都是
+\([q_j-A,q_j+A]\) 中的比较向量，其支撑精确地为
+\begin{equation}
+\label{ori:projected-supports}
+  S_{y^{j,A}}=\{i:y_i-q_{j,i}>d_j-2A\}\subseteq S_y,
+  \qquad
+  S_{z^{j,A}}=\{i:q_{j,i}-z_i>e_j-2A\}\subseteq S_z.
+\end{equation}
+因此，支撑权重及预算不变时，每个投影都保持父比较向量的
+容许性。论证使用了 \(q_j\in[a,b]\) 及
+偏差下界，不要求居中子
+盒包含在 \([a,b]\) 内。
+
+\subsection{缩减预算迫使偏差减小}
+
+考虑这些固定的容许比较向量中的一个。在每个时刻，它的
+投影对于 \(\Ask\) 调用中保留其自身
+预算的那一次都是合格的。有时它也符合缩减该
+预算的那次调用的要求。我们称这些时刻为\emph{轻时刻}，其中“轻”指的是
+投影支撑的权重。对于 \(y\)，条件为
+\begin{equation}
+\label{ori:bad-positive}
+  \alpha\bigl(\{i:y_i-q_{j,i}>d_j-2D\}\bigr)\leq\eta k.
+\end{equation}
+对于 \(z\)，条件为
+\begin{equation}
+\label{ori:bad-negative}
+  \beta\bigl(\{i:q_{j,i}-z_i>e_j-2D\}\bigr)\leq\eta m.
+\end{equation}
+以上条件是分别对两个比较向量定义的。
+每个条件均由时刻 \(j\) 两次调用之前的历史确定。
+下面证明轻时刻为何必然使相应的固定比较取得进展。
+
+\begin{lemma}[偏差下降]
+\label{ori:deviation-drops}
+对每个高端核心非空的固定容许下解 \(y\)，
+以至少 \(1-2s\varepsilon\) 的概率，循环的每一步都满足
+\[
+  d_{j+1}\leq d_j,
+  \qquad
+  d_{j+1}\leq d_j-D\quad\hbox{在 \(y\) 的每个轻时刻}.
+\]
+另对每个固定的容许上解 \(z\)，只要低端核心非空，
+则以至少 \(1-2s\varepsilon\) 的概率，每一步都满足
+\[
+  e_{j+1}\leq e_j,
+  \qquad
+  e_{j+1}\leq e_j-D\quad\hbox{在 \(z\) 的每个轻时刻}.
+\]
+\end{lemma}
+
+\begin{proof}
+我们先考虑 \(y\)，以时刻
+\(j\) 之前的历史为条件。此时投影 \(y^{j,D}\) 已经固定，对
+第二次调用是容许的，因为该次调用保持下解预算 \(k\) 不变，
+并缩减 \(m\)。这次调用的秩小于 \(r\)，所以
+由引理~\ref{lem:ask-amplification} 知，除去条件错误概率至
+多为 \(\varepsilon\) 的情形，有
+\[
+  r_2\geq y^{j,D}\geq y-d_j+D.
+\]
+即使不假设正确性，第一个回答也满足
+\[
+  r_1\geq q_j-D\geq y-d_j-D.
+\]
+取平均得到整数下界 \(y-d_j\)，向下取整
+保持这一下界。由于 \(b\geq y\geq y-d_j\)，上方裁剪也
+保持它，而下方裁剪只会有利于这个界。因此，下一个中心满足
+\(q_{j+1}\geq y-d_j\)，等价地，\(d_{j+1}\leq d_j\)。
+
+在轻时刻，精确的支撑公式
+\eqref{ori:projected-supports} 和合格条件
+\eqref{ori:bad-positive} 还使得 \(y^{j,D}\) 对
+第一次调用也容许，这次调用的预算为 \(\eta k\)。再容许至多为
+\(\varepsilon\) 的条件错误概率，则两个回答都至少为
+\(y-d_j+D\)。将二者的平均值向下取整后，仍保持这个整数下界。
+此外，\(d_j\geq2E_0\geq2D\)，故
+\(y-d_j+D\leq y\leq b\)，裁剪也保持该界。由此得到
+\(q_{j+1}\geq y-d_j+D\)，即 \(d_{j+1}\leq d_j-D\)。
+
+对于单独的上解论证，以同样类型的
+步前历史为条件。第一次调用保持全部上解
+预算，所以由它与 \(z^{j,D}\) 的比较可知，除去
+条件概率至多为 \(\varepsilon\) 的例外情形，有
+\[
+  r_1\leq z^{j,D}\leq z+e_j-D.
+\]
+第二个回答总是满足
+\[
+  r_2\leq q_j+D\leq z+e_j+D.
+\]
+二者的平均值至多为 \(z+e_j\)，而向下取整保持
+上界。下方裁剪也保持该界，因为
+\(a\leq z\leq z+e_j\)。上方裁剪只会有利于这个界。我们得到
+\(q_{j+1}\leq z+e_j\)，从而 \(e_{j+1}\leq e_j\)。
+
+在 \(z\) 的轻时刻，由式~\eqref{ori:bad-negative}，
+我们也可以要求第二次调用与 \(z^{j,D}\) 作比较。
+再容许至多为 \(\varepsilon\) 的条件错误概率，
+则两个回答至多为 \(z+e_j-D\)。向下取整保持这一界，
+且由 \(e_j\geq2D\) 可知 \(z+e_j-D\geq z\geq a\)，所以
+下方裁剪也保持这一界。故 \(e_{j+1}\leq e_j-D\)。
+
+无论选定哪一侧，每步至多请求两次
+放大后的比较。比较向量及任何缩减预算下的合格条件
+都在相应的新调用之前确定。应用
+引理~\ref{lem:ask-amplification} 的条件概率断言，并在
+\(s\) 步上求和，可得任一所需比较发生失败的概率至多为
+\(2s\varepsilon\)。
+\end{proof}
+
+最大偏差的减少会转化为极端核心中每个
+坐标的位移，因为该核心上的初始亏损有界。
+回顾算法中的两个位移集，
+\[
+  P=\{i:q_{s,i}-q_{0,i}>2hB\},
+  \qquad
+  N=\{i:q_{s,i}-q_{0,i}<-2hB\}.
+\]
+
+\begin{lemma}[核心位移]
+\label{ori:core-displacement}
+在引理~\ref{ori:deviation-drops} 中针对下解的事件上，
+\(I_y\cap N=\varnothing\)。若有超过 \(256\) 个轻时刻
+属于 \(y\)，则 \(I_y\subseteq P\)。
+在单独考虑的上解事件上，
+\(I_z\cap P=\varnothing\)。若有超过 \(256\) 个轻时刻属于 \(z\)，
+则 \(I_z\subseteq N\)。
+\end{lemma}
+
+\begin{proof}
+对 \(i\in I_y\)，将 \(d_s\) 的定义与
+初始亏损估计 \eqref{ori:positive-deficit} 相比较，得到
+\begin{align*}
+  q_{s,i}-q_{0,i}
+  &\geq y_i-d_s-q_{0,i}\\
+  &=(d_0-d_s)-\bigl(d_0-(y_i-q_{0,i})\bigr)\\
+  &\geq(d_0-d_s)-(hB+1).
+\end{align*}
+在指定事件上，\(d_0-d_s\geq0\)。由于 \(hB=B/s>128\)，
+最后一个表达式大于 \(-2hB\)，从而排除了 \(N\)。
+轻时刻超过 \(256\) 个意味着至少有 \(257\) 次下降，因而
+\[
+  d_0-d_s\geq257D\geq\frac{257}{64}hB.
+\]
+代入这个更强的界得
+\[
+  q_{s,i}-q_{0,i}-2hB
+  \geq \left(\frac{257}{64}-3\right)hB-1
+  =\frac{65}{64}hB-1
+  >0.
+\]
+上述严格不等式恰好给出 \(i\in P\) 所需的条件。
+
+对 \(i\in I_z\)，由式 \eqref{ori:negative-deficit} 得
+\begin{align*}
+  q_{s,i}-q_{0,i}
+  &\leq z_i+e_s-q_{0,i}\\
+  &=\bigl(e_0-(q_{0,i}-z_i)\bigr)-(e_0-e_s)\\
+  &\leq(hB+1)-(e_0-e_s).
+\end{align*}
+由于 \(e_j\) 不增，上式严格小于 \(2hB\)，
+从而排除了 \(P\)。若至少有 \(257\) 个轻时刻，
+则 \(e_0-e_s\geq257D\)，故同样的计算给出
+\[
+  q_{s,i}-q_{0,i}+2hB
+  \leq 1-\frac{65}{64}hB<0.
+\]
+因而 \(i\in N\)，如所断言。
+\end{proof}
+
+\subsection{定向二择一结论的证明}
+
+位移引理处理了所有提前返回的情形。当过程
+进行递归调用时，若轻时刻很多，该引理也能处理这一情形，因为它将权重较大的核心
+置于一个追加的集合内。余下的情形中，新的抽样通常会
+选中一个支撑权重足够大的投影，从而能在
+较小宽度下应用同一个二择一结论。
+
+\begin{proof}[命题~\ref{prop:orientation} 的证明]
+我们对宽度作归纳，证明每个逐点断言的一个
+定量版本。定义每个非终止层的误差额度为
+\[
+  \gamma=\frac{256}{s}+2s\varepsilon,
+\]
+并递归定义这类层的数目为
+\[
+  \lambda(B)=
+  \begin{cases}
+    0,&B\leq128s,\\
+    1+\lambda\bigl(2\lfloor B/8\rfloor\bigr),&B>128s.
+  \end{cases}
+\]
+递归调用的宽度至多为 \(B/4\)，故 \(\lambda(B)\leq g+1\)。
+我们将证明，对每个固定的合格比较向量，
+失败概率至多为 \(\lambda(B)\gamma\)。
+
+\paragraph{小宽度时的精确定向。}
+当 \(B\leq128s\) 时，过程计算盒解 \(p\)
+并使用
+\[
+  P=\{i:p_i\geq a_i+B/2\}.
+\]
+由引理~\ref{lem:box-comparison} 得 \(y\leq p\leq z\)。对高端核心中的
+坐标，有
+\(p_i\geq y_i\geq a_i+(1-h)B>a_i+B/2\)，故 \(I_y\subseteq P\)。
+对低端核心中的坐标，由参考宽度界得
+\[
+  p_i\leq z_i\leq b_i-B+hB\leq a_i+hB<a_i+B/2,
+\]
+所以 \(I_z\subseteq V\setminus P\)。
+若 \(\mu(P)>1/2\)，则返回的选择 \(Y\) 保护了
+下解，而返回的集合 \(V\setminus P\) 包含低端
+核心。否则，选择 \(Z\) 保护了上解，且
+返回的集合 \(P\) 包含高端核心。由于核心包含在
+支撑之中，假定的严格权重界也传递到所指的
+例外集上。无论在哪个分支中，该集合的测度都至多为
+\(1/2\)。因此，两个二择一结论都无误差地成立。
+
+\paragraph{固定一个下解，由移动说明返回结果。}
+现在设 \(B>128s\)，并固定 \(y\)，使得 \(\alpha(I_y)>\eta k\)。
+核心非空。对于偏差结论失效的事件，计入至多 \(2s\varepsilon\)
+的误差，先考虑
+引理~\ref{ori:deviation-drops} 中相应的余事件。
+此时引理~\ref{ori:core-displacement} 对这个 \(y\) 适用。
+
+若 \(\mu(P)>1/2\)，则过程返回 \(Y\)，这就直接证明了
+二择一结论。若过程在第二次检验时返回，即
+\(\mu(N)>1/2\)，则它给出 \(V\setminus N\)。由于
+\(I_y\cap N=\varnothing\)，故
+\[
+  \alpha(S_y\cap(V\setminus N))
+  \geq\alpha(I_y)>\eta k.
+\]
+因此在第二种提前返回的情形中，也能由这个例外集证明
+二择一结论。
+
+假设两次检验均未返回。此时 \(P\) 和 \(N\) 的测度
+都至多为 \(1/2\)，二者都会追加到子调用的列表中。
+若有超过 \(256\) 个轻时刻属于 \(y\)，则由位移
+引理得 \(I_y\subseteq P\)。所以
+\(\alpha(S_y\cap P)>\eta k\)，无论递归调用的情形如何，仅由追加的集合
+就已证明父调用的断言。
+
+\paragraph{固定一个下解，在选中的迭代点作传递。}
+还须处理循环已完成且轻时刻至多有 \(256\) 个的
+情形。固定循环的全部历史。直到此时才选取指标 \(j\)，
+所用的是新的随机比特，故其条件分布为
+\(\{0,\ldots,s-1\}\) 上的均匀分布。它为轻时刻的概率至多为
+\(256/s\)。即使在所有必需的循环比较均成功的历史上，
+这条结论依然成立，因为该事件在抽样之前
+就已经确定。
+
+对抽样得到的非轻时刻指标，记
+\[
+  T_y=\{i:y_i-q_{j,i}>d_j-2D\},
+  \qquad
+  B'=2E_0,
+  \qquad
+  a'=q_j-E_0,\quad b'=q_j+E_0.
+\]
+则 \(\alpha(T_y)>\eta k\)。在子盒中使用比较向量
+\[
+  y'=y^{j,E_0}=\max(y-d_j+E_0,q_j-E_0).
+\]
+由投影公式 \eqref{ori:projected-supports} 可知 \(y'\)
+容许，且有 \(S_{y'}\subseteq S_y\)。对 \(i\in T_y\)，
+\begin{align*}
+  y'_i
+  &\geq y_i-d_j+E_0\\
+  &>q_{j,i}+E_0-2D\\
+  &\geq q_{j,i}+E_0-hB'
+   =a'_i+B'-hB'.
+\end{align*}
+最后一个不等式用到了 \(2D\leq hB'\)，见
+式~\eqref{ori:radius-estimates}。它表明整个 \(T_y\)
+都在子盒的高端核心内，故 \(\alpha(I_{y'})>\eta k\)。
+特别地，前一行的严格不等式与该
+核心定义中包含等号的阈值条件相容。
+
+已完成的循环与抽样所得指标一起确定子调用的
+输入和 \(y'\)。在抽取子调用的新随机比特之前，先固定
+这些信息。此时可在上述条件下应用宽度归纳，失败
+概率至多为 \(\lambda(B')\gamma\)。
+成功时，子调用要么返回 \(Y\)，由父调用照用，
+要么给出集合 \(H\)，满足
+\[
+  \alpha(S_{y'}\cap H)>\eta k.
+\]
+父调用保留 \(H\)。由于 \(S_{y'}\subseteq S_y\)，且
+支撑权重和预算都没有改变，
+便可推出 \(\alpha(S_y\cap H)>\eta k\)，其中严格阈值不变。
+
+移动论证已经处理了所有循环成功且
+轻时刻超过 \(256\) 个的历史。对于其余循环成功的
+历史，条件抽样误差至多为 \(256/s\)，
+子调用的条件误差至多为 \(\lambda(B')\gamma\)。
+将这些条件界取平均，并加上循环误差，可得
+对固定的 \(y\)，总失败概率至多为
+\[
+  2s\varepsilon+\frac{256}{s}+\lambda(B')\gamma
+  =\lambda(B)\gamma.
+\]
+
+\paragraph{固定一个上解，由移动说明返回结果。}
+现在固定 \(z\)，使得 \(\beta(I_z)>\eta m\)，另行分析。
+其核心非空。在概率至多为
+\(2s\varepsilon\) 的错误事件之外，相应的偏差和位移
+结论都成立。特别地，\(I_z\cap P=\varnothing\)。
+若第一次检验返回 \(Y\)，则同时给出 \(V\setminus P\)，它
+包含 \(I_z\)，所以满足
+\(\beta(S_z\cap(V\setminus P))>\eta m\)。
+若第二次检验返回，则选取 \(Z\)，从而直接证明二择一结论。
+
+若两次均未返回，则两个位移集的测度都至多为
+\(1/2\)。此时，轻时刻超过 \(256\) 个就能推出 \(I_z\subseteq N\)。
+于是，追加的集合 \(N\) 满足
+\(\beta(S_z\cap N)>\eta m\)，这与子调用的结果无关。
+
+\paragraph{固定一个上解，在选中的迭代点作传递。}
+若至多有 \(256\) 个轻时刻，仍和前面一样以完成的
+循环为条件。新抽取的均匀指标为轻时刻的概率至多为
+\(256/s\)。对不属于轻时刻的指标，置
+\[
+  T_z=\{i:q_{j,i}-z_i>e_j-2D\},
+  \qquad
+  z'=z^{j,E_0}=\min(z+e_j-E_0,q_j+E_0).
+\]
+这里 \(\beta(T_z)>\eta m\)。投影 \(z'\) 是容许的
+上解，位于 \([a',b']=[q_j-E_0,q_j+E_0]\) 内，其参考宽度为
+\(B'=2E_0\)，且 \(S_{z'}\subseteq S_z\)。对 \(i\in T_z\)，
+\begin{align*}
+  z'_i
+  &\leq z_i+e_j-E_0\\
+  &<q_{j,i}-E_0+2D\\
+  &\leq q_{j,i}-E_0+hB'
+   =b'_i-B'+hB'.
+\end{align*}
+因此 \(T_z\) 位于子盒的低端核心中，从而有
+\(\beta(I_{z'})>\eta m\)。一旦循环历史和 \(j\) 已经
+固定，这就是一个在使用递归所需随机性之前便已确定的
+合格比较向量。因此可应用归纳假设。
+成功的子调用返回 \(Z\)，由父调用照用，或是返回一个要保留的
+集合 \(H\)，满足 \(\beta(S_{z'}\cap H)>\eta m\)。由支撑的包含关系
+即得 \(\beta(S_z\cap H)>\eta m\)。将循环误差、抽样误差
+及子调用误差相加，就能证明相同的界 \(\lambda(B)\gamma\) 对
+这一固定上解成立。
+
+\paragraph{测度、总误差与条件化。}
+测度断言不依赖于上述两个比较事件中的任何一个。
+每次提前返回都使用一个测度至多为 \(1/2\) 的集合，或者
+一个测度大于 \(1/2\) 的集合的补集。递归
+返回只追加 \(P,N\)，二者的测度至多为 \(1/2\)。
+子调用保持 \(\alpha,\beta,k,m\) 不变，因而测度也仍为
+\(\mu\)。对子调用中各集合的测度界可原样传递。
+由此通过宽度归纳证明了断言，这也与
+命题~\ref{prop:termination} 一致。
+
+累积误差满足
+\[
+  \lambda(B)\gamma
+  \leq(g+1)\left(\frac{256}{s}+2s\,2^{-J}\right)
+  \leq\frac1{512}+J\,2^{-J}
+  <\frac1{16}.
+\]
+事实上，\(s\geq2^{17}(g+1)\) 控制了抽样项，而
+\(2s(g+1)\leq s^2\leq J\) 控制了循环项。最后，
+由 \(J\geq16\) 得 \(J2^{-J}\leq16\,2^{-16}=1/4096\)。
+两个宽度归纳至此完成。
+
+在每个涉及概率的步骤中，我们都先固定有关的输入和一个
+合格比较向量，再揭示新的随机比特。因此，若固定初始
+调用之前任一能确定其输入和合格比较向量的历史，
+上述一系列论证仍然适用。
+这就同时证明了条件概率断言。
+\end{proof}
+
+\subsection{放大定向二择一保证}
+
+一次试验可以通过它的选择或它的列表取得成功。
+对各次选择使用多数表决，而拼接列表则
+保留每次试验可能给出的证书。以下
+论证用到的正是这一输出规则，包括保留投少数票的
+各次试验的列表。
+
+\begin{lemma}[放大后的定向]
+\label{lem:orient-plus}
+在本节较低秩假设下，
+\(\OrientPlus\) 的输出满足式~\eqref{ori:positive-alternative}，
+这对每个固定的合格下解成立。另有
+式~\eqref{ori:negative-alternative} 对每个固定的合格
+上解成立，失败概率至多为 \(\varepsilon\)，
+这对两种情形都成立。若以某段历史为条件，且该历史在调用使用新随机性之前
+确定了输入和比较向量，则同样的界也成立。
+对每条随机带，其列表的长度都至多为 \(J(2g+2)\)，且所列的每个
+集合的测度都至多为 \(1/2\)。
+\end{lemma}
+
+\begin{proof}
+固定一个输入和一个合格的 \(y\)。放大后的
+二择一结论失效意味着多数选择为 \(Z\)，且
+拼接而成的列表中没有一个集合满足
+\(\alpha(S_y\cap H)>\eta k\)。
+因此，每个投票给 \(Z\) 的试验各自的二择一结论都失效，
+因为它既没有选择 \(Y\)，也没有返回合格的集合。至少有
+\((J+1)/2\) 次这样的试验。由
+命题~\ref{prop:orientation}，每次试验的失败概率
+至多为 \(1/16\)。由独立性及与放大中位数保证时相同的
+子集计数可得
+\[
+  \Pr(\text{放大后失败，所涉下解为 }y)
+  \leq 2^J(1/16)^{J/2}
+  =\varepsilon.
+\]
+对固定的合格上解 \(z\)，失败则意味着多数
+选择为 \(Y\)，且没有集合与 \(S_z\) 的交集具有足够大的权重。
+此时每个投票给 \(Y\) 的试验都未能满足上解的二择一结论。
+同样，至少有 \((J+1)/2\) 次这样的试验，因而得到相同的
+概率界。
+
+因为所有列表都被保留，包括投少数票的试验的列表，
+所以放大后的列表中没有合格集合就意味着
+每次试验的列表中都没有合格集合。保留的每一项的测度
+至多为 \(1/2\)，见命题~\ref{prop:orientation}。每次试验至多有
+\(2g+2\) 项，这是由
+命题~\ref{prop:termination} 得到的，故拼接 \(J\) 个列表后，
+即使有重复的条目，长度也满足所述的界。
+最后，固定调用之前的历史就固定了试验输入和
+选中的比较向量。试验比特仍然是新的且相互独立，
+因而同一个放大证明给出条件概率界。
+\end{proof}

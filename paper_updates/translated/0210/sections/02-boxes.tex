@@ -1,0 +1,238 @@
+\section{从势函数比较到标号问题}
+\label{sec:boxes}
+
+本节先明确我们从配套论文中采用的有限盒结论，
+再针对本文递归所需的宽度证明博弈归约。
+所得结果是一个标号问题，其中必须满足的要求由
+势向量表述。后面各节将求解这个问题，无须找出
+可用来证实获胜划分的势函数。
+
+\subsection{公共的有限盒接口}
+
+始终固定输入图及其所有权划分。沿用
+Bj\"orklund 和 Vorobyov 的整数圈扰动法，
+见 \cite[第~9~节]{BjorklundVorobyov2007}，令
+\begin{equation}
+ \widehat w(e)=(n+1)w(e)+1,
+ \qquad W=\max_{e\in E}|\widehat w(e)|.
+ \label{eq:bias}
+\end{equation}
+边集非空。每个变换后的权重都是非零整数，
+因而 $W\ge1$。若一个简单有向圈的长度为 $\ell$，
+原权重和为 $c$，则
+\begin{equation}
+ \widehat w(C)=(n+1)c+\ell,\qquad 1\le\ell\le n.
+ \label{eq:cycle-signs}
+\end{equation}
+当 $c\ge0$ 时，变换后的和为正。当 $c\le-1$ 时，变换后的和为
+负。因此，没有简单圈的变换后权重和为零，且变换后的和
+为正恰好对应于原来的和非负。
+对自环有 $\ell=1$，而在存在平行边时，该计算适用于
+每个实际的边序列。
+
+对所有 $z\in\Z^V$，定义
+\begin{equation}
+ F_i(z)=
+ \begin{cases}
+  \displaystyle\max_{e:i\to j}(\widehat w(e)+z_j),&i\in V_{\mathrm{Max}},\\[2mm]
+  \displaystyle\min_{e:i\to j}(\widehat w(e)+z_j),&i\in V_{\mathrm{Min}}.
+ \end{cases}
+ \label{eq:operator}
+\end{equation}
+非空且有限的出边集保证了这些极值都可以
+取到。采用逐坐标的向量序，并对各坐标作相同的标量平移，有
+\begin{equation}
+ z\le z'\ \Longrightarrow\ F(z)\le F(z'),
+ \qquad F(z+t)=F(z)+t\quad(t\in\Z).
+ \label{eq:operator-properties}
+\end{equation}
+对整数向量 $A\le u$，记号 $[A,u]$ 表示其间的全部
+整数向量。称一个完整向量为\emph{下解}，如果它
+满足 $x\in[A,u]$，且不等式 $x_i\le F_i(x)$ 在每个符合下述条件的坐标处成立，
+条件即为 $x_i>A_i$。称一个完整向量 $y\in[A,u]$ 为\emph{上解}，如果
+$y_i\ge F_i(y)$ 在每个满足 $y_i<u_i$ 的坐标处成立。在各自
+排除的边界上不要求任何不等式。这些约定与
+配套论文的定义~2.2~\cite{OpenAI2026Randomized} 一致。
+
+\begin{lemma}[有限盒比较与基本迭代]
+\label{lem:accepted-box}
+对于式~\eqref{eq:operator} 中的算子及任意有限的
+整数边界 $A\le u$，每个下解 $x$ 与每个上解
+$y$（均在 $[A,u]$ 中）都满足 $x_i\le y_i$，其中 $i\in V$ 任意。存在
+唯一的 $h\in[A,u]$ 既是下解又是上解。
+它恰好是下述映射的唯一不动点，
+\[
+ T_{A,u}(z)=\min\{u,\max\{A,F(z)\}\}.
+\]
+因此每一对这样的向量都满足 $x\le h\le y$。
+
+下列同步迭代可求得 $h$。从 $p=A$ 开始，
+计算 $q=T_{A,u}(p)$。返回 $p$ 的条件是 $q=p$，否则令
+$p=q$ 并重复。所需的求值次数至多为
+\[
+                         1+\sum_{i\in V}(u_i-A_i)
+\]
+这里求值对象为 $T_{A,u}$，且计入最后的稳定性检验。
+\end{lemma}
+
+我们采用的是 9 月 25 日完整版配套论文的这一结论，
+见引理~2.3--2.4~\cite{OpenAI2026Randomized}。其中允许端点为负，
+也允许坐标退化，即 $A_i=u_i$。特别地，其中的
+比较结论涉及所有顶点，虽然每个
+假设只在所述支撑上施加。关于算子和
+整数的假设与上文完全一致，且
+式~\eqref{eq:cycle-signs} 验证了所需条件，即简单圈的权重和均不为
+零。夹逼不等式只需在两侧分别与
+$h$ 作比较即可得到。我们称 $h$ 为\emph{盒解}，称上述
+迭代为 $\Basic$。算法调用 $\Basic$ 的前提是
+盒的宽度以绝对常数为界。
+
+\subsection{宽盒的两个带}
+
+选取初始二进宽度
+\begin{equation}
+ D_0=\min\{2^d:d\in\Z_{\ge0},\ 2^d\ge64(n+1)(W+1)\}.
+ \label{eq:initial-width}
+\end{equation}
+下一个命题针对这一宽度建立博弈归约。
+配套论文在自身的归约中使用宽度 $8nW$，本文的证明
+不以那种不同的选择为前提。
+
+\begin{proposition}[由宽盒得到获胜划分]
+\label{prop:game-reduction}
+设 $h$ 为 $[0,D_0]^V$ 中的盒解。则
+\[
+ V_{\lo}=\{i:h_i\le nW\},\qquad
+ V_{\hi}=\{i:h_i\ge D_0-nW\}
+\]
+构成 $V$ 的划分。存在一个 Max 的位置策略，使得在此策略下，
+从 $V_{\hi}$ 出发的每场对局的原平均收益都至少为零。
+存在一个 Min 的位置策略，使得在此策略下，每场对局只要从
+$V_{\lo}$ 出发，其原平均值的上极限就至多为 $-1/n$。
+两个断言都允许对手采用依赖历史的任意策略。
+\end{proposition}
+
+\begin{proof}
+我们先确定 $h$ 各坐标的位置，然后构造这两个
+策略。若 $0<h_i<D_0$，则盒的两个不等式均适用，并给出
+$h_i=F_i(h)$。沿着使该等式成立的一条边前进，
+并从其终点继续，只要当前坐标在内部就重复这一步。第一次
+出现重复顶点时，就会得到一个简单圈，圈上各边都满足等式
+$h_i=\widehat w(e)+h_j$，故变换后的权重和为零。这是
+不可能的，见式~\eqref{eq:cycle-signs}。因此至多经过
+$n$ 条边就会到达边界。每条边上势函数的改变量
+至多为 $W$。计入从边界坐标出发的零长度路径，
+可见每个坐标在距离不超过 $nW$ 的范围内都能找到 $0$ 或
+$D_0$。因为 $D_0>2nW$，上述两个带互不相交且穷尽 $V$。
+
+每个高带坐标都高于下边界。在高带中的 Max
+顶点处，选取一条出边，使得
+\begin{equation}
+                         h_i\le\widehat w(e)+h_j;
+ \label{eq:high-edge}
+\end{equation}
+由下解不等式知，这样的边存在。在高带中的 Min
+顶点处，每条出边都满足这个不等式。对每一条这样的
+容许边，都有
+\[
+                  h_j\ge D_0-(n+1)W>nW,
+\]
+所以由刚刚证明的划分知，其终点也在高带中。固定 Max
+的选择，并将其任意延拓到高带之外，就得到一个
+位置策略，使所有从高带顶点出发且与之
+一致的对局都留在高带中。
+
+在由容许边组成的简单圈上，
+式~\eqref{eq:high-edge} 经望远镜求和得到变换后的权重和
+非负。因而原来的权重和也非负。令
+$W_0=\max_e|w(e)|$。从任意有限的对局前缀中依次删去
+简单圈，直至剩下的边少于 $n$ 条。所删去的
+圈的原权重和非负，且剩下的游走具有
+至少为 $-(n-1)W_0$ 的权重。因此每场与该策略一致的
+对局的每个前缀的权重都至少为此值。除以前缀长度，再取
+下极限，即证明了关于 Max 的断言。
+
+对另一个带，每个低带坐标都低于上边界。
+在低带中的 Min 顶点处，固定一条在 $F_i(h)$ 中取到最小值的边，
+在低带中的 Max 顶点处则允许所有出边。上解
+不等式给出
+\begin{equation}
+                         h_i\ge\widehat w(e)+h_j
+ \label{eq:low-edge}
+\end{equation}
+这对每条容许边成立。其终点满足
+$h_j\le(n+1)W<D_0-nW$，因而在低带中。将这些选择任意延拓
+到其余各处，便得到 Min 的一个使对局保持在
+低带内的位置策略。
+
+现在每个由容许边组成的简单圈的变换后权重和均
+非正，因而原来的整数权重和至多为 $-1$。
+从长度为 $T$ 的前缀中删去简单圈后，剩下至多
+$n-1$ 条边。每个删去的圈至多有 $n$ 条边，故
+删去的圈数至少为 $(T-(n-1))/n$。原前缀的
+权重至多为
+\[
+                       -\frac{T-(n-1)}n+(n-1)W_0.
+\]
+其平均值的上极限至多为 $-1/n$。两侧的前缀估计
+适用于每个与相应策略一致的边序列，与
+对手如何利用历史无关。
+\end{proof}
+
+\subsection{须同时满足的边界要求}
+
+递归以如下数据为输入，
+\begin{equation}
+ A\in\Z^V,\qquad D=2^d\ (d\in\Z_{\ge0}),\qquad
+ a,b\in\Q_{>0}^V.
+ \label{eq:recursive-input}
+\end{equation}
+其盒为 $[A,u]$，其中 $u=A+D$，申领裕量为
+$P=D/32$。对 $S\subseteq V$，令
+$a(S)=\sum_{i\in S}a_i$ 及 $b(S)=\sum_{i\in S}b_i$。
+称正有理向量 $a,b$ 为\emph{质量}。
+
+\begin{definition}[见证与申领]
+\label{def:witnesses}
+对于 $(A,D,a,b)$，一个 \emph{Max 见证}是一个下解
+$x\in[A,u]$，其支撑为 $S_x=\{i:x_i>A_i\}$，且满足
+$a(S_x)\le1$。它\emph{申领}每个如下指标 $i$，即 $x_i\ge u_i-P$。
+一个 \emph{Min 见证}是一个上解 $y\in[A,u]$，其支撑为
+$S_y=\{i:y_i<u_i\}$，且满足 $b(S_y)\le1$。它申领每个指标 $i$，
+只要 $y_i\le A_i+P$。若一个见证至少申领
+一个指标，则称它是\emph{相关的}。
+\end{definition}
+
+因为 $P<D$，每个申领指标都属于其见证的支撑。类型
+相反的申领不可能重合，否则由盒比较可得
+$u_i-P\le x_i\le y_i\le A_i+P$，与 $2P<D$ 矛盾。
+质量限定了一项要求所涵盖的见证范围，图本身则
+始终保留每个顶点和每条边。
+
+\begin{theorem}[同时标号]
+\label{thm:labelling}
+对式~\eqref{eq:recursive-input} 中的每个输入，
+过程 $\Label(A,D,a,b)$（见第~\ref{sec:algorithm} 节）
+都会终止并返回 $\{+,-\}^V$ 中的一个向量。它将 $+$
+赋给任一 Max 见证所申领的每个指标，并将 $-$ 赋给
+任一 Min 见证所申领的每个指标。
+\end{theorem}
+
+一次调用的所有见证都由这一个输出涵盖。过程既不
+枚举见证，也不接收见证作为输入。对于
+无人申领的顶点，定理允许任一标号。
+
+将这一保证应用于
+\begin{equation}
+                  A=0,\qquad D=D_0,\qquad a_i=b_i=1/n.
+ \label{eq:main-call}
+\end{equation}
+此时每个支撑的质量都至多为一。因此盒解 $h$
+同时是两种类型的见证。此外，
+$P=D_0/32\ge nW$，因此它的 Max 申领包括所有高带顶点，
+它的 Min 申领包括所有低带顶点。由
+命题~\ref{prop:game-reduction} 可知，对于满足
+定理~\ref{thm:labelling} 的标号，取
+正标号顶点就能得到精确的获胜集。这只用到了
+$h$ 的存在性及其靠近边界的位置，无须在较宽的初始盒上执行 $\Basic$
+迭代。

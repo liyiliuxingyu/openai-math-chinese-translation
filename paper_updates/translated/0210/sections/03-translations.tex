@@ -1,0 +1,133 @@
+\section{将见证移至较窄的盒中}
+\label{sec:translations}
+
+递归子调用将接收一个以枢轴 $k$ 为中心的盒，枢轴靠近
+父盒的中心。为了把父调用的要求传给这个
+子调用，我们按同一个标量平移见证，再在一侧边界处裁剪。
+本节精确确定平移所得向量的支撑和它所
+申领的指标。这是论证中的几何部分，仅用到
+单调性、各坐标同时平移的不变性以及见证的定义。
+
+考虑输入 $(A,D,a,b)$，其中二进宽度满足 $D\ge4096$。除了
+$u=A+D$ 和 $P=D/32$，另固定
+\begin{equation}
+ c=A+D/2,\qquad M=D/8,\qquad q=D/128,\qquad
+ p=q/32=D/4096.
+ \label{eq:pivot-parameters}
+\end{equation}
+向量 $c$ 为中心，$M$ 是枢轴位移的上界，
+$q$ 为较窄的子盒宽度，$p$ 将是枢轴的一步步长。
+所有这些量以及 $q/2$ 和 $D/4$ 都为整数。我们
+考虑整数枢轴 $c-M\le k\le c+M$。
+
+对相关的 Max 见证 $x$，令
+\begin{equation}
+ s_x(k)=\max_{i\in V}(x_i-k_i),\qquad
+ g_i^x(k)=s_x(k)-(x_i-k_i).
+ \label{eq:max-gaps}
+\end{equation}
+称 $s_x(k)$ 为它的\emph{峰值}，$g_i^x(k)$ 为它在 $i$ 处的间隙。
+对相关的 Min 见证 $y$，对偶定义为
+\begin{equation}
+ s_y(k)=\max_{i\in V}(k_i-y_i),\qquad
+ g_i^y(k)=s_y(k)-(k_i-y_i).
+ \label{eq:min-gaps}
+\end{equation}
+每个间隙都是非负整数。下述引理处理递归所要用的
+两种宽度。
+
+\begin{lemma}[平移后的支撑与申领]
+\label{lem:translation}
+设 $(A,D,a,b)$ 为满足 $D\ge4096$ 的输入，取
+整数枢轴 $c-M\le k\le c+M$，并设 $r\in\{q,D/2\}$。
+对任意相关的 Max 见证 $x$，向量
+\begin{equation}
+ x_i'=\max\{k_i-r/2,\ x_i-s_x(k)+r/2\}
+ \label{eq:max-translation}
+\end{equation}
+是 $[k-r/2,k+r/2]$ 中的整数下解。它的支撑为
+\[
+                  S_{x'}=\{i:g_i^x(k)<r\}\subseteq S_x.
+\]
+对任意取正值的新 Max 质量 $a'$，只要 $a'(S_{x'})\le1$，
+它就是 Max 见证，且申领每个如下指标 $i$，即 $g_i^x(k)\le r/32$。
+
+对任意相关的 Min 见证 $y$，向量
+\begin{equation}
+ y_i'=\min\{k_i+r/2,\ y_i+s_y(k)-r/2\}
+ \label{eq:min-translation}
+\end{equation}
+是同一个盒中的整数上解，其支撑为
+\[
+                  S_{y'}=\{i:g_i^y(k)<r\}\subseteq S_y.
+\]
+对任意取正值的新 Min 质量 $b'$，只要 $b'(S_{y'})\le1$，
+它就是 Min 见证，且申领每个如下指标 $i$，即 $g_i^y(k)\le r/32$。
+特别地，相应质量 $a$ 和 $b$ 若保持不变，就总能使
+这些平移所得向量成为见证。
+\end{lemma}
+
+\begin{proof}
+要证明关于支撑的断言，须知道哪些坐标可能在
+裁剪后保留下来。相关性提供了这一信息。若 Max 见证申领
+$j$，则 $x_j\ge A_j+D-P$，而 $k_j\le A_j+D/2+M$，
+故
+\begin{equation}
+                         s_x(k)\ge D/2-M-P.
+ \label{eq:peak-lower}
+\end{equation}
+若 $i\notin S_x$，则 $x_i=A_i$，并且
+$x_i-k_i\le-D/2+M$。合并两个不等式可得
+\begin{equation}
+                  g_i^x(k)\ge D-2M-P=23D/32>D/2.
+ \label{eq:outside-gap}
+\end{equation}
+式~\eqref{eq:max-translation} 中未截断的项为
+\[
+                   k_i+r/2-g_i^x(k).
+\]
+它位于新的上边界下方或恰在边界上。取它与
+下边界中的最大值，便使 $x'$ 落入新盒内，其
+支撑恰为满足 $g_i^x(k)<r$ 的坐标集。由于 $r\le D/2$，
+由式~\eqref{eq:outside-gap} 可知这一支撑包含在
+$S_x$ 中。整性则由半宽及峰值的整性得到。
+
+记 $t=-s_x(k)+r/2$。整体上有 $x'\ge x+t$，在新
+支撑上有 $x_i'=x_i+t$，且可应用父盒中的下解
+不等式。因此由式~\eqref{eq:operator-properties} 得
+\[
+                 F_i(x')\ge F_i(x+t)=F_i(x)+t
+                                \ge x_i+t=x_i'.
+\]
+因而 $x'$ 是下解。它成为见证的条件恰为
+所述质量界。若 $g_i^x(k)\le r/32$，则其未经截断的分量
+至少为 $k_i+r/2-r/32$，即新的 Max 申领阈值。取该分量
+与下边界中的最大值不会破坏这一申领。
+
+对于 Min，由相关性同样得到 $s_y(k)\ge D/2-M-P$。
+在 $S_y$ 之外，有 $y_i=A_i+D$，故
+$k_i-y_i\le-D/2+M$。其间隙也至少为 $23D/32>D/2$。
+此时，裁剪之前的平移项为
+\[
+                   k_i-r/2+g_i^y(k).
+\]
+它位于下边界上方或恰在边界上，取它与
+上边界中的最小值后，支撑恰好位于间隙 $<r$ 的坐标处。由同样的
+支撑外估计知，这一支撑包含在 $S_y$ 中。令
+$t=s_y(k)-r/2$。由向量不等式 $y'\le y+t$ 以及在新支撑上的等式
+$y_i'=y_i+t$ 得到
+\[
+                 F_i(y')\le F_i(y+t)=F_i(y)+t
+                                \le y_i+t=y_i'.
+\]
+这正是所需的上解不等式。由质量条件
+可知 $y'$ 是见证，而间隙至多为 $r/32$ 时，对应分量高出新下边界
+至多 $r/32$，从而得到所述申领。
+最后，由支撑间的包含关系和正性可知
+$a(S_{x'})\le a(S_x)\le1$，且
+$b(S_{y'})\le b(S_y)\le1$，这里取的是原封不动的质量。
+\end{proof}
+
+两个阈值各有用处。严格小于 $r$ 的间隙
+刻画留下的支撑，而至多为 $r/32$ 的间隙则给出
+申领。

@@ -1,0 +1,215 @@
+\section{对有界大小的支配域提供保证的递归}
+\label{sec:algorithm}
+
+借助上一节的结构性结果，我们可以改编
+Parys~\cite{Parys2019} 针对奇偶博弈提出的降低精度的递归法。
+递归的输出按两种标号给出一个划分。在中间
+调用中，其保证仅涉及大小不超过规定上界
+的支配域。必须明确这一区别，因为一个顶点
+即便标上了某位玩家的标号，也未必已经是该玩家的获胜顶点。
+
+\providecommand{\Solve}{\operatorname{Solve}}
+\providecommand{\Phase}{\operatorname{Phase}}
+设 $n$ 是原博弈场的顶点数。对于子博弈场
+$H$ 和一对整数上界
+$\mathbf b=(b_{\Max},b_{\Min})\in\{0,\ldots,n\}^2$，过程
+$\Solve(H,\mathbf b)$ 返回一个划分
+$(\Lambda_{\Max},\Lambda_{\Min})$，所划分的集合是 $H$。我们将证明，对每个
+$J\in\{\Max,\Min\}$，
+\begin{equation}
+\label{eq:label-guarantee}
+ D\text{ 是一个 $J$-支配域，位于 $H$ 中，且 }|D|\le b_J
+ \quad\Longrightarrow\quad D\subseteq\Lambda_J.
+\end{equation}
+因此，当两个上界都等于 $n$ 时，该调用将精确确定
+获胜区域。利用较小的上界，在递归过程中可以使
+大部分调用都将其中一个上界减半。
+
+\subsection{过程}
+
+有三种可直接处理的情形。若 $H=\varnothing$，则返回两个空
+集。若 $b_{\Max}=0$，则给每个顶点都标上 $\Min$。这一约定也
+涵盖两个上界均为零的情形。若 $b_{\Max}>0$ 且
+$b_{\Min}=0$，则给每个顶点都标上 $\Max$。
+
+在其余所有情形下，定义
+\[
+ d=\min_{v\in H}p(v),\qquad
+ P=\begin{cases}\Max,&d\text{ 为偶数},\\ \Min,&d\text{ 为奇数},\end{cases}
+ \qquad Q\ne P,
+\]
+其中 $Q$ 是另一位玩家。记
+\[
+ b=b_Q,\qquad b'=\lfloor b/2\rfloor,
+ \qquad b^-_P=b_P,\quad b^-_Q=b',
+\]
+也就是说，$\mathbf b^-$ 由 $\mathbf b$ 将其中
+$Q$ 的上界减半得到。各值 $d,P,Q,\mathbf b,\mathbf b^-$ 保持不变，直到
+本次调用返回。博弈场 $U$ 初始为 $H$，随着
+删除操作而变化。对它的每一个当前取值，置
+\begin{equation}
+\label{eq:current-residual}
+ S_U=\{v\in U:p(v)=d\},\qquad
+ R_U=U\setminus\Attr_P^U(S_U).
+\end{equation}
+特别地，$R_U=U$ 在 $S_U=\varnothing$ 时成立。
+
+命题~\ref{prop:mp-interface} 的子程序计算
+$U_{\mathrm{mp}}(U)$，即 $\Max$ 在
+$U$ 中的普通平均收益博弈获胜集。接着定义局部过程 $\Phase(U)$，它使用
+外层调用的固定参数，并返回其
+输入博弈场的一个子集。
+
+\begin{quote}
+\textbf{过程 $\Phase(U)$。}
+只要 $U\ne\varnothing$，就执行以下步骤。
+\begin{enumerate}
+\item 若 $d$ 为偶数，则计算 $X=U\setminus U_{\mathrm{mp}}(U)$。
+      若 $X\ne\varnothing$，则将
+      $U$ 替换为 $U\setminus\Attr_Q^U(X)$，并重新开始上述循环。
+\item 构造 $R_U$，所用公式为式~\eqref{eq:current-residual}。调用
+      $\Solve(R_U,\mathbf b^-)$，令 $C$ 为其标上 $Q$ 的顶点集。
+      若 $C=\varnothing$，则返回当前的 $U$。
+\item 将 $U$ 替换为 $U\setminus\Attr_Q^U(C)$，并重新开始上述循环。
+\end{enumerate}
+若循环因 $U=\varnothing$ 而结束，则返回 $\varnothing$。
+\end{quote}
+
+外层调用使用两个降低上界的阶段，在两者之间作一次
+上界保持不变的调用。第一阶段排除了小的 $Q$-支配域，
+这里考虑的是 $R_U$ 中的支配域。若一个 $Q$-支配域的大小至多为 $b$ 且仍然留存在 $U$ 中，
+则由引理~\ref{lem:extract} 可知，其中有多于 $b'$ 个
+顶点属于一个 $Q$-支配域，后者位于 $R_U$ 中。中间的那次上界不变的
+调用将删除这些顶点。这时原支配域中至多还剩 $b'$ 个
+顶点，因而最后再执行一次降低上界的阶段就足够了。
+
+\noindent\begin{minipage}{\linewidth}
+下面精确描述过程 $\Solve(H,\mathbf b)$。
+\begin{enumerate}
+\renewcommand{\labelenumi}{\textnormal{(\roman{enumi})}}
+\item 令 $U=H$，然后将 $U$ 替换为 $\Phase(U)$。
+\item 若 $U\ne\varnothing$，则构造 $R_U$，并作唯一一次
+      $\Solve(R_U,\mathbf b)$ 调用，其中两个上界均保持不变。令 $C$ 为其
+      标上 $Q$ 的顶点集，并将 $U$ 替换为
+      $U\setminus\Attr_Q^U(C)$。
+\item 再将 $U$ 替换为 $\Phase(U)$。
+\item 返回 $\Lambda_P=U$ 和 $\Lambda_Q=H\setminus U$。
+\end{enumerate}
+\end{minipage}\par\medskip
+对空博弈场执行上述阶段没有任何作用。每次删除的都是
+一个吸引域，因而这里所用的每个限制都是一个博弈场，这是由
+第~\ref{sec:arenas} 节中关于吸引域之补的性质得到的。
+
+现在来证明前面所述的两个结论，即移除 $Q$-支配域和
+保留 $P$-支配域。
+
+\subsection{终止性和正确性}
+
+\begin{theorem}[关于有界大小支配域的保证]
+\label{thm:labels}
+对于原博弈的每个子博弈场 $H$ 及每个
+$\mathbf b\in\{0,\ldots,n\}^2$，过程
+$\Solve(H,\mathbf b)$ 都会终止，并返回一个划分，使得
+式 \eqref{eq:label-guarantee} 对两位玩家都成立。
+\end{theorem}
+
+\begin{proof}
+我们对 $H$ 中不同优先级的数目作归纳。空博弈场
+和零上界两种情形都会立即终止，并且具有所述
+保证，因为受零大小上界约束的支配域只能是空集，
+而另一位玩家得到整个博弈场。
+
+考虑一次满足 $H\ne\varnothing$ 且两个上界均为正的调用。其
+固定值 $d$ 在 $H$ 中出现。每个子博弈场 $R_U$ 都排除了所有
+优先级为 $d$ 的顶点，且为 $H$ 的子集。因此，它所含
+不同优先级的数目严格少于 $H$，故归纳假设
+适用于每个子调用。即使 $d$ 在形成子博弈场之前就已从
+$U$ 中消失，结论仍然成立，因为此处的严格减少是相对于
+父调用的输入 $H$ 而言的，即使 $R_U=U$ 也是如此。每当一个阶段中的循环继续时，
+都会删除一个非空集。因此，由归纳假设可知其子调用均终止，它的
+循环至多能继续 $|H|$ 次，故外层调用终止。
+
+\emph{保留 $P$-支配域。}
+固定一个 $P$-支配域 $D$，它位于 $H$ 中且满足 $|D|\le b_P$。我们将证明，每次
+删除后，$D$ 的全部顶点都仍在当前博弈场内，且该集合在其中仍为
+一个 $P$-支配域。假设紧接某次删除之前此结论成立。
+若删除发生在平均收益步骤，则 $P=\Max$。始终
+留在 $D$ 中的获胜策略在仅计平均收益时也能在 $U$ 中获胜，故
+$D\cap X=\varnothing$。由于 $D$ 在 $Q$ 的顶点处封闭，
+由引理~\ref{lem:arena-facts} 可知，
+$\Attr_Q^U(X)$ 与 $D$ 不交，且删除该吸引域后，后者在
+剩余博弈场中仍为支配域。
+
+对于递归调用产生的删除，限制 $R_U$
+在 $P$ 的顶点处封闭。因而由同一引理，
+$D\cap R_U$ 是一个 $P$-支配域，所在博弈场为 $R_U$。其大小至多为 $b_P$，而
+两种子调用都为 $P$ 保留这一上界。由归纳
+假设，子调用给 $D\cap R_U$ 的每个顶点都标上 $P$。
+所以其标上 $Q$ 的顶点集 $C\subseteq R_U$ 不交于
+$D$。同样，$\Attr_Q^U(C)$ 与 $D$ 不交，且删除该吸引域保持后者的支配域性质。
+这一论证适用于两个阶段的删除，也适用于
+上界不变时的删除。因此 $D$ 包含在返回的集合 $\Lambda_P$ 中。
+特别地，这一推理只利用了子调用对小
+支配域的保证，并不要求 $C$ 的每个顶点实际上都是
+$Q$ 的获胜顶点。
+
+\emph{移除 $Q$-支配域。}
+固定一个 $Q$-支配域 $D$，它位于 $H$ 中且满足 $|D|\le b$。每个当前博弈场都是
+从前一个博弈场中移除一个 $Q$-吸引域得到的。每个这样的
+限制都在 $Q$ 的顶点处封闭。每次删除后应用
+引理~\ref{lem:arena-facts} 中关于交集的部分，得到
+\begin{equation}
+\label{eq:surviving-q-dominion}
+ D\cap U\text{ 是一个 $Q$-支配域，所在的当前博弈场为 }U.
+\end{equation}
+与前面的保留论证不同，这一断言允许
+$D$ 的一些顶点已经被删除。
+
+假设某一阶段返回非空博弈场 $U$。这是因为
+其最后一次降低上界的子调用没有返回任何标上 $Q$ 的顶点。
+这时由归纳假设可得
+\begin{equation}
+\label{eq:phase-end}
+ R_U\text{ 不含满足以下条件的非空 $Q$-支配域，即其大小至多为 }b'.
+\end{equation}
+此外，当 $d$ 为偶数时，紧接该子调用之前的平均收益
+步骤证实了 $U_{\mathrm{mp}}(U)=U$。因此，当一个阶段返回非空博弈场
+时，引理~\ref{lem:extract} 的全部假设在 $U$ 中成立，即每个优先级
+至少为 $d$，而且在 $d$ 为偶数时，所要求的平均收益
+条件成立。无须优先级 $d$ 在当前的 $U$ 中出现。
+
+令 $U_1$ 为第一阶段返回的博弈场。若 $D\cap U_1$
+非空，则它在其中是一个 $Q$-支配域，见
+式 \eqref{eq:surviving-q-dominion}。引理~\ref{lem:extract} 给出一个
+非空的 $Q$-支配域 $E$，它属于 $R_{U_1}$ 上的博弈，并且满足
+\[
+ E\subseteq D\cap U_1,\qquad b'<|E|\le b.
+\]
+这里的严格下界来自式~\eqref{eq:phase-end}。
+上界不变的子调用对 $Q$ 的上界为 $b$，故它给 $E$ 的所有顶点
+都标上 $Q$。因此，随后删除吸引域的操作至少移除
+$b'+1$ 个属于 $D$ 的顶点，至多留下
+$|D|-(b'+1)\le b-b'-1\le b'$ 个顶点。若 $D\cap U_1$ 原先
+就为空，则 $D$ 中没有顶点留存。因此，无论哪种情形，
+最后一个阶段开始时的博弈场 $U$ 都满足
+\begin{equation}
+\label{eq:half-remainder}
+ |D\cap U|\le b'.
+\end{equation}
+
+令 $U_2$ 为最后一个阶段返回的博弈场。若 $D\cap U_2$
+非空，则它是一个 $Q$-支配域，位于 $U_2$ 中，大小至多为 $b'$，
+见式~\eqref{eq:surviving-q-dominion} 和式~\eqref{eq:half-remainder}。
+再次应用引理~\ref{lem:extract}，将得到一个非空的
+$Q$-支配域，位于 $R_{U_2}$ 中，大小至多为 $b'$，这与
+式 \eqref{eq:phase-end} 矛盾。因此 $D\cap U_2=\varnothing$，且
+$D$ 的每个顶点都得到标号 $Q$。以上两个论证
+为两位玩家分别证明了归纳步骤。
+\end{proof}
+
+为求解原博弈场 $G$，调用 $\Solve(G,(n,n))$，并返回其中
+标上 $\Max$ 的顶点集。由定理~\ref{thm:determinacy}，两个获胜
+区域构成 $G$ 的划分，并且根据
+第~\ref{sec:arenas} 节中关于获胜区域的观察，二者都是支配域。其大小均至多为
+$n$，故定理~\ref{thm:labels} 给这两个区域的标号均正确。还需
+估计计算该划分的代价。

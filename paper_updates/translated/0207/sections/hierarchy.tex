@@ -1,0 +1,740 @@
+\section{精确的修正与副本层级}
+\label{sec:hierarchy}
+
+在每个阶段，我们减小转移表项，并将其
+贡献转移到奖励中。支撑这一转移的代数关系很简单。给定转移
+矩阵 $C$ 及非负修正 $E$，置
+\[
+ D=C-E+EC.
+\]
+则 $I-D=(I+E)(I-C)$。由此，关系 $W=(I-C)p$ 变为
+$(I+E)W=(I-D)p$，即用新的转移和更新后的奖励表示同一个向量 $p$。
+修正必须使 $D$ 非负且保持
+各行之和至多为一。它还必须足够快地减小表项，
+使得在有控制地增加活动顶点数之后，
+剩余的转移贡献变小。该构造仅使用
+上述模型归约，不要求单侧接受概率承诺。
+
+一个阶段的输入是有限有序集 $V$、采样率 $0<f\le1$，
+后者取自第~\ref{sec:env} 节的网格，以及非负矩阵 $C$，满足
+\begin{equation}
+ C(x,y)=0\quad\text{除非 }x<y,\qquad
+ C\mathbf1\le\mathbf1,\qquad C(x,y)\le f.
+ \label{eq:hier-input}
+\end{equation}
+所有矩阵和向量不等式均逐项理解。记
+\[
+ \mathcal R(C)=\{x:\text{存在 }C(x,y)>0\},\quad
+ \mathcal T(C)=\{y:\text{存在 }C(x,y)>0\},\quad
+ \mathcal A(C)=\mathcal R(C)\cup\mathcal T(C).
+\]
+本阶段将把表项上界从 $f$ 降到 $f/2^H$，并使
+$|\mathcal A(C)|$ 至多增至原来的两倍。我们先分析
+列乘子任意固定时的修正。然后通过有限的
+检测器计算选定该乘子，再用副本分摊
+修正未完全启用的各列中的表项。
+
+\subsection{固定列乘子下的修正}
+
+置 $q=2^H$。固定有理数
+$0<\theta_1<\theta_2<q^{-1}/32$ 和非降 Lipschitz 函数
+$Q:[0,\infty)\to[0,\infty)$，满足
+\begin{equation}
+ (t-\theta_2)_+\leq Q(t)\leq(t-\theta_1)_+.
+ \label{eq:hier-Q}
+\end{equation}
+要求其八次方根在有界区间上具有 Lipschitz 性。
+这里及下文的标量截断函数都可以选为有理系数的
+分段多项式。为了显式说明这一点，令 $\beta$ 为
+$t^7(1-t)^7$ 在 $[0,1]$ 上的归一化积分函数，在左侧以零
+延拓，在右侧以一延拓。函数 $\beta^{1/8}$ 及
+$(1-\beta)^{1/8}$ 都是 Lipschitz 函数，因为在它们为零的端点附近，
+相应的被开方函数为八阶无穷小，而在远离这些
+端点处，对其求导即可得到结论。例如，
+\[
+ Q(t)=(t-\theta_1)_+
+       \beta\left(\frac{t-\theta_1}{\theta_2-\theta_1}\right)
+\]
+就具有所有上述性质。在 $\theta_1$ 附近，其八次方根的
+量级为 $(t-\theta_1)_+^{9/8}$。在其他位置，其八次方根在每个有界区间上都有
+有界导数。令 $L_Q$ 为
+$Q$ 的一个固定 Lipschitz 常数。对于实自变量，将 $Q$ 延拓为 $Q(t)=0$（在 $t<0$ 时）。
+这一延拓保持它及其八次方根的 Lipschitz 性，且
+允许在实数近似值处求值。精确层级本身
+只使用非负自变量。
+
+固定列乘子 $g:V\to[0,1]$。从零开始，定义
+\begin{equation}
+ E_0=0,\qquad G'_i=C+E_{i-1}C,\qquad
+ E_i(x,y)=fQ(G'_i(x,y)/f)g(y)\quad(i\ge1).
+ \label{eq:hier-fixed-g-iteration}
+\end{equation}
+截断函数在每个被修正的表项处都留下正的剩余项。保持
+$g$ 固定可使更新映射单调。接下来我们证明，对任意这样的乘子，
+进行固定次数的迭代就足够了，其次数与
+$V$ 的大小无关。对这一递推的一个非负不动点 $E_*$，置
+$T=C-E_*+E_*C$。在满足 $g(y)=1$ 的列中，由 $Q$ 的下界
+可得 $T(x,y)\le\theta_2f$。下述截断估计将把
+这一表项界转移到有限次修正上，只附加一项小误差。
+该不动点只用作比较对象，层级构造将采用
+有限次迭代。
+
+\begin{lemma}[不动点与阶乘型截断]
+\label{lem:hier-fixed-point}
+对每个固定的列乘子 $0\leq g\leq1$，下式有唯一
+的严格向前的非负解，
+\begin{equation}
+ E_*(x,y)=fQ((C+E_*C)(x,y)/f)g(y).
+ \label{eq:hier-fixed-point}
+\end{equation}
+对式~\eqref{eq:hier-fixed-g-iteration} 中的递推，有 $0\leq E_i\leq E_*$，且对每个 $k\geq0$ 有
+\begin{equation}
+ \max_{x,y}\frac{E_*(x,y)-E_k(x,y)}f
+ \leq
+ e^{1/\theta_1}\frac{(L_Q/\theta_1)^k}{k!}.
+ \label{eq:hier-factorial}
+\end{equation}
+特别地，可将 $k_*$ 选为一个固定整数，使得
+式~\eqref{eq:hier-factorial} 的右端在 $k=k_*$ 时至多为
+$q^{-1}/32$，这关于 $C,f,V$ 及 $g$ 一致成立。
+\end{lemma}
+
+\begin{proof}
+按与严格向前关系相容的方式排列各顶点。对
+固定的一行 $x$，表项 $(E_*C)(x,y)$ 只涉及满足下述条件的 $E_*(x,z)$，
+即 $z<y$。因此式~\eqref{eq:hier-fixed-point} 按列的递增次序
+依次定义了这一行。位于 $x$ 或其之前的各列
+取值为零。这就证明了所述类别中的存在性与唯一性，
+而无须假设收缩性。更新映射的单调性证明了
+$E_i\leq E_*$ 及各差的非负性。
+
+置 $T=C-E_*+E_*C$。若 $a=(C+E_*C)(x,y)$，则
+式~\eqref{eq:hier-Q} 蕴含
+\[
+ 0\leq E_*(x,y)\leq(a-\theta_1f)_+.
+\]
+因此 $T\geq0$，且在 $E_*$ 的每个正表项的位置都有
+$T(x,y)\geq\theta_1f$。此外，
+\begin{equation}
+ T\mathbf 1=C\mathbf 1-E_*(\mathbf 1-C\mathbf 1)
+       \leq C\mathbf 1\leq\mathbf 1.
+ \label{eq:hier-fixed-residual-mass}
+\end{equation}
+于是，对每个固定的行 $x$，其集合
+$A_x=\{y:E_*(x,y)>0\}$ 的基数为
+$m_x\leq1/(\theta_1f)$。
+
+沿这一行的支撑逐次展开不等式 $E_*\leq C+E_*C$。
+展开后，$E_*(x,y)$ 的每一项都是 $C$ 中
+沿下列序列的表项的乘积，
+\[
+ x<z_1<\cdots<z_j<y,
+ \qquad z_1,\ldots,z_j\in A_x.
+\]
+每次代入都保持源点坐标等于 $x$，即
+递归因子为 $E_*(x,z)$，只有其终点坐标
+改变。因此，所有中间顶点都属于同一个集合
+$A_x$。因次序严格递增，选定中间顶点后至多确定
+一个这样的序列。
+这样的序列至多有 $\binom{m_x}{j}$ 个，每个乘积
+至多为 $f^{j+1}$。由于每个序列严格递增，展开过程
+必定终止。因此
+\begin{equation}
+ E_*(x,y)\leq
+ f\sum_{j=0}^{m_x}\binom{m_x}{j}f^j
+ =f(1+f)^{m_x}\leq fe^{1/\theta_1}.
+ \label{eq:hier-fixed-entry}
+\end{equation}
+这里只用到了固定的单独一行 $x$ 的支撑，整个图的顶点数
+没有出现在指数中。
+
+令 $\Delta_i=E_*-E_i$。这些矩阵非负，且其
+第 $x$ 行的支撑都包含在 $A_x$ 中。由 Lipschitz 界得
+\[
+ \Delta_i(x,y)\leq
+ L_Q\sum_{z<y}\Delta_{i-1}(x,z)C(z,y).
+\]
+在 $A_x$ 之外，左端为零，因此在逐次展开这一不等式时，
+每一步都只须使用 $A_x$ 中的中间顶点。
+经过 $k$ 步后，至多有 $\binom{m_x}{k}$ 个严格递增的
+中间顶点序列。它们的初始差值至
+多为 $fe^{1/\theta_1}$，见式~\eqref{eq:hier-fixed-entry}，而其
+$k$ 个转移因子之积至多为 $f^k$。于是
+\[
+ \Delta_k(x,y)
+ \leq fe^{1/\theta_1}L_Q^kf^k\binom{m_x}{k}
+ \leq fe^{1/\theta_1}\frac{(L_Q/\theta_1)^k}{k!}.
+\]
+对 $k>m_x$，第一个上界等于零。这就证明了
+式~\eqref{eq:hier-factorial}。阶乘最终胜过
+固定的指数因子，从而可如上所述固定选取 $k_*$。
+\end{proof}
+
+现在，迭代次数 $k_*$ 已固定，且独立于检测器的选取。
+接下来，我们选取 $g$，使得修正仅支撑在
+显著表项数有界的各列上。预备计算选出这一乘子，
+随后的实际递推在全部 $k_*$ 步中都使用同一个乘子。
+
+\subsection{通过有限的预备计算选取列乘子}
+
+定义检测器的所有期望都是真实期望，绝不
+使用估计值来定义它自身的目标。
+
+检测器使用相互独立的信道 $X,Y$，取自
+第~\ref{sec:env} 节。记二者在采样率
+$f$ 下共同的保留概率为 $\pi_f$。引理~\ref{lem:env-ranks} 在这里所需的
+推论可用固定的正常数写成
+\begin{align}
+ c_\pi f\leq\pi_f\leq C_\pi f,\qquad
+ &\Pr\{Y_f(w)=1\mid Y_f(y)=1\}\leq C_{\rm pair} f
+       &&(w\ne y), \label{eq:hier-sampling-pair}\\
+ &\Pr\left\{\sum_{x\in A}X_f(x)<\tfrac12|A|\pi_f\right\}
+       \leq\frac{C_{\rm var}}{|A|\pi_f}
+       &&(\varnothing\ne A\subseteq V\text{ 为确定性集合}).
+       \label{eq:hier-sampling-tail}
+\end{align}
+这些常数关于阶段、容许的模数和共同的
+固定填充后缀均一致。我们不假设一次
+检测器试验中不同行之间的任何独立性。
+
+下文的所有阈值选取及秩都是固定常数。预备计算
+采用引理~\ref{lem:hier-fixed-point} 给出的迭代次数。选取
+\[
+ 0<\delta_0<\delta_1<\theta_1/100,
+ \qquad 0<\eta_-<\eta_+<\delta_0/3.
+\]
+若其他行得分要求更小的检测器阈值，就在固定秩
+之前完成这些选取。令 $\phi$ 为非降截断函数，
+它在自变量不超过 $\delta_0$ 时为零，从 $\delta_1$ 开始为一。令 $\rho$
+为非增截断函数，在不超过 $\eta_-$ 时为一，从
+$\eta_+$ 开始为零。最后，令 $\gamma:[0,1]\to[0,1]$ 非增，
+在 $[0,1/2]$ 上为一，在 $[4/5,1]$ 上为零。用到的这些函数及其
+补函数都具有刚才所述的开方后的正则性。
+
+对由非负数组成的有限多重集，$\operatorname{rank}_j$
+表示其中第 $j$ 大的元素，补入足够多个零，使这一记号始终
+有定义。从 $\widehat E_0=0$ 开始，进行 $k_*$ 步预备
+计算。在第 $i$ 步，先置
+\begin{equation}
+ G_i=C+\widehat E_{i-1}C.
+ \label{eq:hier-pilot-input}
+\end{equation}
+对终点信道的一次抽样，置
+\begin{equation}
+ R_i(x)=\rho\left(\operatorname{rank}_K
+       \{G_i(x,w)/f:Y_f(w)=1\}\right).
+ \label{eq:hier-pilot-row-gate}
+\end{equation}
+定义确定性的列数值
+\begin{equation}
+ U_i(y)=\mathbb E\left[
+    \operatorname{rank}_J
+       \{\phi(G_i(x,y)/f)R_i(x):X_f(x)=1\}
+       \,\middle|\,Y_f(y)=1\right].
+ \label{eq:hier-detector}
+\end{equation}
+然后置
+\begin{equation}
+ \widehat g_i(y)=\gamma\left(\max_{1\leq r\leq i}U_r(y)\right),
+ \qquad
+ \widehat E_i(x,y)=fQ(G_i(x,y)/f)\widehat g_i(y).
+ \label{eq:hier-pilot-correction}
+\end{equation}
+这些量的定义次序至关重要，因为在构造其检测器时，$G_i$ 已经
+是确定性的，且 $U_i$ 的定义先于
+$\widehat E_i$。截至当前的最大值使 $\widehat g_i$ 非增。
+因此，其最终值不大于先前任一步预备计算的乘子。
+借助 $Q$ 的单调性，我们将用预备计算中的
+修正来控制实际修正。
+
+预备计算完成后，置 $g=\widehat g_{k_*}$，将固定乘子的
+递推式~\eqref{eq:hier-fixed-g-iteration} 具体用于实际修正，
+\begin{equation}
+ E_0=0,\qquad G'_i=C+E_{i-1}C,\qquad
+ E_i(x,y)=fQ(G'_i(x,y)/f)g(y)\quad(1\leq i\leq k_*).
+ \label{eq:hier-actual-iteration}
+\end{equation}
+记
+\begin{equation}
+ E=E_{k_*},\qquad D=C-E+EC.
+ \label{eq:hier-residual-definition}
+\end{equation}
+
+\begin{lemma}[预备计算的初等界]
+\label{lem:hier-pilot-bounds}
+预备计算及实际计算中的所有输入与修正均非负且严格
+向前。对 $1\leq i\leq k_*$，
+\begin{align*}
+ G_i\mathbf 1,\ \widehat E_i\mathbf 1,
+     \ G'_i\mathbf 1,\ E_i\mathbf 1&\leq i\mathbf 1,\\
+ G_i(x,y),\ \widehat E_i(x,y),
+     \ G'_i(x,y),\ E_i(x,y)&\leq if.
+\end{align*}
+此外，
+\[
+ E_{i-1}\leq E_i\leq\widehat E_i,
+ \qquad G'_i\leq G_i.
+\]
+本断言中每个矩阵的行支撑和列支撑分别
+包含在 $\mathcal R(C)$ 和 $\mathcal T(C)$ 中。
+\end{lemma}
+
+\begin{proof}
+式~\eqref{eq:hier-Q} 给出 $Q(0)=0$ 以及
+$0\leq Q(t)\leq t$（当 $t\ge0$ 时）。
+所以 $\widehat E_i\leq G_i$。若
+$\widehat E_{i-1}\mathbf 1\leq(i-1)\mathbf 1$，则
+\[
+ G_i\mathbf 1=C\mathbf 1+\widehat E_{i-1}C\mathbf 1
+       \leq\mathbf 1+\widehat E_{i-1}\mathbf 1
+       \leq i\mathbf 1.
+\]
+对于单个表项，
+\[
+ G_i(x,y)\leq f+f\sum_z\widehat E_{i-1}(x,z)\leq if.
+\]
+由归纳法即证得关于预备计算的界。
+
+序列 $\widehat g_i$ 非增，因此
+$g\leq\widehat g_i$ 对每个 $i$ 都成立。在
+式~\eqref{eq:hier-pilot-input} 至式~\eqref{eq:hier-actual-iteration} 中进行归纳，
+利用 $Q$ 的单调性，证得 $E_i\leq\widehat E_i$ 和
+$G'_i\leq G_i$。映射
+$F\mapsto fQ((C+FC)/f)g$ 在形成矩阵乘积后逐项
+作用，它是单调的。因此，从零开始的迭代序列
+非降。实际计算的界由预备计算的界得出。
+
+严格向前的矩阵的乘积仍严格向前。若某行
+在 $C$ 中为零行，则由从零修正开始的归纳可知，该行
+在所有这些公式中仍为零行。矩阵 $C$ 的零列在每个形如
+$FC$ 的乘积中也是零列，从而在所有输入和修正中均为零列。这就证明了
+其余断言。
+\end{proof}
+
+\begin{lemma}[检测器控制过载列]
+\label{lem:hier-column-test}
+令
+\[
+ D_{\rm row}=1+C_{\rm pair}k_*/\eta_-.
+\]
+选取整数 $K\geq160D_{\rm row}$，必要时将其增大，
+以满足其他有限多个行门估计的要求。对任意固定正
+整数 $J$，选取
+\begin{equation}
+ R_*\geq c_\pi^{-1}\max(4J,40C_{\rm var}).
+ \label{eq:hier-column-constants}
+\end{equation}
+则预备计算具有下列性质。
+\begin{enumerate}
+\item 若
+$\#\{x:G_i(x,y)\geq\delta_1f\}>R_*/f$，则
+$U_i(y)\geq19/20>9/10$。
+\item 若 $U_i(y)>1/4$，则
+\[
+ \#\{x:G_i(x,y)>\delta_0f\}
+       >\frac{J}{4C_\pi f}.
+\]
+\item 对于乘子满足下式的每个预备修正，
+$\widehat g_i(y)>0$，
+\[
+ \#\{x:G_i(x,y)\geq\delta_1f\}\leq R_*/f.
+\]
+对于每个实际修正，$g(y)>0$ 蕴含
+\[
+ \#\{x:G'_i(x,y)\geq\delta_1f\}\leq R_*/f.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+固定 $i,y$，以 $Y_f(y)=1$ 为条件。在固定的一行内，集合
+$\{w:G_i(x,w)>\eta_-f\}$ 的基数至多为
+$k_*/(\eta_-f)$，见引理~\ref{lem:hier-pilot-bounds}。
+其中被保留的元素数目的期望至多为 $D_{\rm row}$，
+因为指定的终点 $y$ 若在该集合中，其贡献至多为一，
+而式~\eqref{eq:hier-sampling-pair} 适用于每个其他元素。
+若行门未满开，则至少有 $K$ 个这样的元素已被保留。
+因此由 Markov 不等式得到
+\begin{equation}
+ \Pr\{R_i(x)<1\mid Y_f(y)=1\}\leq D_{\rm row}/K.
+ \label{eq:hier-row-failure}
+\end{equation}
+
+令 $A=\{x:G_i(x,y)\geq\delta_1f\}$ 和 $n=|A|$。
+令 $N_A$ 为其中保留的起点数，令 $L_A$ 为其中保留且
+行门未满开的起点数。由两条信道的独立性
+和式~\eqref{eq:hier-row-failure} 可得
+\[
+ \mathbb E[L_A\mid Y_f(y)=1]\leq n\pi_fD_{\rm row}/K.
+\]
+因此
+\[
+ \Pr\{L_A>n\pi_f/4\mid Y_f(y)=1\}\leq1/40.
+\]
+条件化不改变起点信道的分布，故
+式~\eqref{eq:hier-sampling-tail} 给出
+\[
+ \Pr\{N_A<n\pi_f/2\mid Y_f(y)=1\}
+       \leq C_{\rm var}/(n\pi_f).
+\]
+若 $n>R_*/f$，则式~\eqref{eq:hier-column-constants} 保证
+$n\pi_f\geq\max(4J,40C_{\rm var})$。除去概率
+至多为 $1/20$ 的事件，至少有 $J$ 个高值行被保留且其行门
+满开。每一行的得分恰好为一，所以此次试验中第 $J$ 大的得分
+为一。所有试验得分均在 $[0,1]$ 内，故第一个断言成立。
+此论证未使用各行门失效事件之间的任何独立性。
+
+对于第二个断言，令
+$A_0=\{x:G_i(x,y)>\delta_0f\}$，并令 $N_0$ 为其中
+保留的起点数。正得分必须来自 $A_0$。逐点而言，
+试验的结果至多为 $\mathbf 1_{\{N_0\geq J\}}$，从而至多为
+$N_0/J$。其条件期望至多为
+$|A_0|\pi_f/J\leq |A_0|C_\pi f/J$。由此即得
+$|A_0|$ 的上述下界。
+
+最后，$\widehat g_i(y)$ 为正蕴含 $U_i(y)<4/5$，所以由
+第一个断言，高值表项的数目不可能大于 $R_*/f$。
+若 $g(y)>0$，则 $y$ 处的所有预备乘子均为正。对
+每个 $G_i$ 应用同一界，再利用 $G'_i\leq G_i$，见
+引理~\ref{lem:hier-pilot-bounds}。
+\end{proof}
+
+\subsection{有限次修正的剩余项}
+
+阶乘估计给出了固定的迭代次数。现在回到
+有限次修正 $E=E_{k_*}$，证明其剩余项为
+次随机矩阵，并且在修正完全
+启用的各列上具有小表项。我们还将用剩余项本身控制其定义
+表达式中各组成项的绝对值，这是对该表达式
+逐项估计时所需要的。
+
+\begin{lemma}[剩余项的界与对各项绝对值的控制]
+\label{lem:hier-residual}
+对 $k_*$，按引理~\ref{lem:hier-fixed-point} 中的选法，置
+\[
+ K_*=k_*+1,\qquad
+ \varepsilon_{\rm good}=\theta_2+q^{-1}/32<q^{-1}/16,
+ \qquad c_{\rm dom}=\theta_1/(2k_*).
+\]
+矩阵 $D$ 由式~\eqref{eq:hier-residual-definition} 定义，它
+非负、严格向前且次随机。其表项满足
+\begin{equation}
+ D(x,y)\leq K_*f,
+ \qquad
+ g(y)=1\ \Longrightarrow\ D(x,y)\leq\varepsilon_{\rm good}f.
+ \label{eq:hier-residual-entry-bounds}
+\end{equation}
+此外，
+\begin{equation}
+ D\geq c_{\rm dom}(C+E+EC).
+ \label{eq:hier-domination}
+\end{equation}
+因此，$C-E+EC$ 中每一项的绝对值都以
+$D$ 的某个固定倍数为界。在公式 $G_i=C+\widehat E_{i-1}C$ 和
+$G'_i=C+E_{i-1}C$ 中，每一项的绝对值都以相应
+输入本身为界。此外，
+$\mathcal R(D)\subseteq\mathcal R(C)$ 且
+$\mathcal T(D)\subseteq\mathcal T(C)$。
+\end{lemma}
+
+\begin{proof}
+置 $A=G'_{k_*}$ 以及
+$\delta=(E-E_{k_*-1})C\geq0$。则
+\begin{equation}
+ D=A-E+\delta,
+ \qquad A-E\geq\min(A,\theta_1f).
+ \label{eq:hier-subsolution-residual}
+\end{equation}
+这里以及最小值表达式中，标量 $\theta_1f$ 表示恒定的逐
+项界。第二个不等式来自
+$E\leq(A-\theta_1f)_+$。由此证得 $D\geq0$。
+由于 $C\mathbf 1\leq\mathbf 1$ 及 $E\geq0$，
+\[
+ D\mathbf 1=C\mathbf 1-E(\mathbf 1-C\mathbf 1)
+       \leq C\mathbf 1\leq\mathbf 1.
+\]
+又有 $D\leq C+EC$，而右端各表项至多为
+$f+f\sum_z E(x,z)\leq(k_*+1)f$，见
+引理~\ref{lem:hier-pilot-bounds}。严格向前性与有关支撑的
+断言均由相同的公式得出。
+
+由于 $A(x,y)\leq k_*f$，由式~\eqref{eq:hier-subsolution-residual}
+得到 $A-E\geq(\theta_1/k_*)A$。另一方面，
+\[
+ C+E+EC=A+E+\delta\leq2A+\delta.
+\]
+由于 $\theta_1/k_*<1$，这两个不等式证明了
+式~\eqref{eq:hier-domination}。关于各项绝对值的其他
+断言直接来自两个输入公式中各个加项的
+非负性。
+
+为证明良好列的界，使用具有同一乘子
+$g$ 的不动点，并置 $\Delta=E_*-E$。令 $T=C-E_*+E_*C$，则
+\[
+ D=T+\Delta-\Delta C\leq T+\Delta.
+\]
+若 $g(y)=1$，由式~\eqref{eq:hier-Q} 中的下界得
+$T(x,y)\leq\theta_2f$。式~\eqref{eq:hier-factorial} 给出
+$\Delta(x,y)\leq q^{-1}f/32$。这就证明了
+式~\eqref{eq:hier-residual-entry-bounds}。
+\end{proof}
+
+式~\eqref{eq:hier-domination} 中的控制关系也是
+估计误差的一个界。它允许我们分别将三个不带符号的贡献
+$C$、$E$ 和 $EC$ 与各自的估计值比较，并相对于
+同一个非负目标 $D$ 度量每项误差。随后通过
+三角不等式将带符号的各项合并，见
+引理~\ref{lem:est-mean-comparison}。估计得到的原始数组可能有
+负表项，这里的正性是精确目标的性质。
+
+\subsection{利用副本降低密度并控制活动顶点}
+
+剩余项在满足 $g(y)=1$ 的列中已有小表项。
+我们将尚存的大表项分配到其
+目标顶点的各个副本上。检测器关联数的界将限制
+具有额外活动副本的父顶点的数目，而一个加权投影将把
+新转移与剩余项联系起来。
+
+选取整数 $D_0>K_*q$，并令
+$\tau_0=q^{-1}/8$，$\tau_1=q^{-1}/4$。
+选取非降截断函数 $\chi$，在不超过 $\tau_0$ 时为零，
+从 $\tau_1$ 开始为一。对 $0\leq j<D_0$ 置
+\begin{equation}
+ s_0(t)=1-(1-D_0^{-1})\chi(t),\qquad
+ s_j(t)=D_0^{-1}\chi(t)\quad(j>0).
+ \label{eq:hier-routing-fractions}
+\end{equation}
+它们非负，和为一，且在有界范围内其八次方根具有 Lipschitz
+性。定义 $U^{\max}(x)=\max_{1\leq i\leq k_*}U_i(x)$。
+令 $\kappa$ 为非降截断函数，在不超过 $1/4$ 时为零，从
+$1/2$ 开始为一，并置
+\begin{equation}
+ r_0(x)=1,\qquad r_j(x)=\kappa(U^{\max}(x))\quad(j>0).
+ \label{eq:hier-copy-row-factors}
+\end{equation}
+在 $V^+=V\times\{0,\ldots,D_0-1\}$ 上记 $x_i=(x,i)$，并置
+\begin{equation}
+ C^+(x_i,y_j)=r_i(x)D(x,y)s_j(D(x,y)/f).
+ \label{eq:hier-copy-transition}
+\end{equation}
+各副本先按父顶点排序，再按其副本符号排序。
+
+\begin{proposition}[单阶段的密度降低与活动顶点计数控制]
+\label{prop:hier-copy-step}
+选取充分大的检测器秩 $J$，使得
+\begin{equation}
+ J\geq\frac{2C_\pi(D_0-1)k_*(k_*+1)}{\delta_0},
+ \label{eq:hier-active-J}
+\end{equation}
+然后选取 $R_*$，如式~\eqref{eq:hier-column-constants} 所示。
+矩阵 $C^+$ 严格向前且次随机，并有
+\[
+ C^+(x_i,y_j)\leq f/q,
+ \qquad |\mathcal A(C^+)|\leq2|\mathcal A(C)|.
+\]
+若 $P^r$ 为从 $V^+$ 到 $V$ 的矩阵，定义为
+\begin{equation}
+ P^r(x_i,x)=r_i(x),\qquad
+ P^r(x_i,z)=0\quad(z\ne x),
+ \label{eq:hier-projection}
+\end{equation}
+则
+\begin{equation}
+ C^+P^r=P^rD.
+ \label{eq:hier-one-step-intertwining}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+在 $x_i$ 处的行和为 $r_i(x)\sum_yD(x,y)\leq1$。严格
+向前性由 $D$ 的相应性质推出。置 $t=D(x,y)/f$。若
+$t<\tau_1$，则分配后的每个表项至多为 $ft<f/q$。若
+$t\geq\tau_1$，则所有分配比例均等于 $1/D_0$，故每个表项至
+多为 $K_*f/D_0<f/q$。这就证明了密度界。
+
+若某正表项处有一个非主副本的分配比例 $s_j(D(x,y)/f)$ 为
+正，则 $D(x,y)/f>\tau_0>\varepsilon_{\rm good}$。
+因此引理~\ref{lem:hier-residual} 蕴含 $g(y)<1$。
+由于 $\gamma$ 在自变量不超过 $1/2$ 时等于一，这就给出
+$U^{\max}(y)>1/2$，从而 $r_j(y)=1$。主副本的因子
+始终为一。因此，对 $D$ 的每个正表项，
+\begin{equation}
+ \sum_{j=0}^{D_0-1}s_j(D(x,y)/f)r_j(y)=1.
+ \label{eq:hier-routing-projects}
+\end{equation}
+对于零表项，无须其分配比例满足任何恒等式。将
+式~\eqref{eq:hier-copy-transition} 右乘 $P^r$ 并利用
+式~\eqref{eq:hier-routing-projects}，便逐项证明了
+式~\eqref{eq:hier-one-step-intertwining}。
+
+还需计算活动顶点数。置
+\[
+ \mathcal O=\{y:U^{\max}(y)>1/4\},\qquad
+ n'=|\mathcal A(C)|.
+\]
+对每个 $y\in\mathcal O$，都存在某个预备步骤 $i$，使得有多于
+$J/(4C_\pi f)$ 个表项满足 $G_i(x,y)>\delta_0f$，见
+引理~\ref{lem:hier-column-test}。对所有步骤及所有活动行
+统计这些关联的总数，再利用
+引理~\ref{lem:hier-pilot-bounds}，即得
+\begin{align*}
+ |\mathcal O|\frac{J}{4C_\pi f}
+ &\leq\sum_{i=1}^{k_*}\#\{(x,y):G_i(x,y)>\delta_0f\}\\
+ &\leq\frac{n'}{\delta_0f}\sum_{i=1}^{k_*}i
+   =\frac{n'k_*(k_*+1)}{2\delta_0f}.
+\end{align*}
+当 $n'=0$ 时该断言也成立，因为此时所有矩阵和
+检测器均为零。因此
+\[
+ |\mathcal O|\leq
+       \frac{2C_\pi n'k_*(k_*+1)}{\delta_0J}.
+\]
+
+每个活动子顶点都有活动父顶点，这是由
+引理~\ref{lem:hier-residual} 关于支撑的结论得出的。若一个非主子顶点作为行是活动的，则
+$r_i(x)>0$，故其父顶点属于 $\mathcal O$。作为列活动的非主
+子顶点具有正的额外分配比例，且如上所证，
+其父顶点满足 $U^{\max}>1/2$，故同样属于
+$\mathcal O$。因此
+\[
+ |\mathcal A(C^+)|\leq n'+(D_0-1)|\mathcal O|\leq2n',
+\]
+其中最后一个不等式来自式~\eqref{eq:hier-active-J}。
+\end{proof}
+
+\begin{remark}[单阶段中常数的选取次序]
+\label{rem:hier-constant-order}
+用于选取 $k_*$ 的各个界，见
+引理~\ref{lem:hier-fixed-point}，对每个取值于 $[0,1]$ 的乘子都成立。
+因此，$\theta_1,\theta_2,Q,k_*,K_*$ 和 $D_0$ 可以在任何
+检测器秩之前固定。接下来，固定用于修正、检测器和
+访问得分的有限多组分级阈值，按要求将 $\delta_0,\delta_1$ 取在
+修正支撑阈值以下。选取充分大的 $K$，使其满足
+相应的行估计。选取 $J$，见
+式~\eqref{eq:hier-active-J}，然后选取 $R_*$，见
+式~\eqref{eq:hier-column-constants}。后面用到的入向秩
+可以在 $R_*$ 之后选取，因为相应的门满开的概率由
+引理~\ref{lem:hier-column-test} 的列界控制，与
+辅助行门无关。因此，无须针对这个入向秩
+再次增大 $K$。后续的估计器
+常数可以依赖于这些已经固定的秩及阈值。
+\end{remark}
+
+\subsection{奖励的输运与最终确定性目标}
+
+复制步骤控制转移表项及活动顶点。现在
+迭代这一步骤，并通过同样的加权
+投影输运终点奖励。所得奖励将逼近原来的
+接受概率，包括严格介于零
+与一之间的概率。
+
+从 $C_0=S$ 开始，它定义在 $V_0$ 上，按下式重复单阶段构造，
+\[
+ f_l=q^{-l},\qquad
+ V_{l+1}=V_l\times\{0,\ldots,D_0-1\},\qquad C_{l+1}=C_l^+.
+\]
+令 $E_l,D_l,P_l^r$ 分别表示
+阶段 $l$ 的修正、剩余项及投影。按下式定义从 $V_l$ 到 $V_0$ 的矩阵，
+\begin{equation}
+ P_0^c=I,\qquad P_{l+1}^c=P_l^rP_l^c,
+ \qquad B_0=I,\qquad B_{l+1}=P_l^r(I+E_l)B_l.
+ \label{eq:hier-cumulative-matrices}
+\end{equation}
+这里的上标 $c$ 表示累积投影，并非
+转置。设 $e$ 为基础层最终成功时的奖励，且
+$p_0=(I-S)^{-1}e$，则由模型归约可知 $0\leq p_0\leq1$。
+
+\begin{proposition}[奖励恒等式与浅层目标]
+\label{prop:hier-reward-target}
+对每个阶段，
+\begin{equation}
+ C_lP_l^c=P_l^c-B_l(I-S).
+ \label{eq:hier-reward-algebra}
+\end{equation}
+向量 $W_l=B_le$ 满足
+\begin{equation}
+ 0\leq W_l\leq1,\qquad
+ W_l=P_l^cp_0-C_lP_l^cp_0,
+ \label{eq:hier-reward-bound}
+\end{equation}
+其更新公式为
+\begin{equation}
+ W_{l+1}(x_i)=r_i(x)\bigl(W_l(x)+(E_lW_l)(x)\bigr).
+ \label{eq:hier-reward-update}
+\end{equation}
+若 $\bar x_l$ 是基础顶点 $x$ 的全主副本，即每一步都选主副本所得的副本，则
+\begin{equation}
+ 0\leq p_0(x)-W_l(\bar x_l)
+       \leq |V_0|\,2^{-(H-1)l}.
+ \label{eq:hier-final-error}
+\end{equation}
+因此，存在 $L=O(B)$，使得最后一个上界
+严格小于 $1/16$，这对每个基础顶点 $x$ 都成立。
+特别地，$p_0(x)=0$ 蕴含 $W_L(\bar x_L)=0$，而
+$p_0(x)\ge1/2$ 蕴含 $W_L(\bar x_L)>7/16$。
+每个完整阶段的定义域大小为 $2^{O(B)}$，并且可以用 $O(B)$
+比特寻址。
+\end{proposition}
+
+\begin{proof}
+在 $l=0$ 时，所述断言即 $S=I-(I-S)$。剩余项恒等式可
+写为
+\[
+ D_l=I-(I+E_l)(I-C_l).
+\]
+先利用式~\eqref{eq:hier-one-step-intertwining}，再利用
+归纳假设，得到
+\begin{align*}
+ C_{l+1}P_{l+1}^c
+ &=P_l^rD_lP_l^c\\
+ &=P_l^r\bigl(P_l^c-(I+E_l)(P_l^c-C_lP_l^c)\bigr)\\
+ &=P_{l+1}^c-P_l^r(I+E_l)B_l(I-S)\\
+ &=P_{l+1}^c-B_{l+1}(I-S).
+\end{align*}
+这就证明了式~\eqref{eq:hier-reward-algebra}。
+
+每个 $B_l$ 均非负。每个 $P_l^r$ 每行至多有一个非零
+表项，其值属于 $[0,1]$，因而 $P_l^c$ 是
+次随机矩阵。将式~\eqref{eq:hier-reward-algebra} 作用于
+$p_0$，并利用 $(I-S)p_0=e$。由此得到
+式~\eqref{eq:hier-reward-bound} 中的恒等式。其中下界来自
+$B_le\geq0$，上界来自
+$W_l\leq P_l^cp_0\leq1$。式~\eqref{eq:hier-reward-update}
+就是将式~\eqref{eq:hier-cumulative-matrices} 作用于 $e$ 所得。
+
+由命题~\ref{prop:hier-copy-step}，利用归纳法得
+\[
+ |\mathcal A(C_l)|\leq2^l|\mathcal A(S)|\leq2^l|V_0|,
+ \qquad C_l(x,y)\leq q^{-l}.
+\]
+含正表项的列至多有 $|\mathcal A(C_l)|$ 列，
+因而 $C_l$ 的每个行和至多为
+$|V_0|2^lq^{-l}=|V_0|2^{-(H-1)l}$。
+全主副本对应的投影中，每个行因子都等于一，因而
+$(P_l^cp_0)(\bar x_l)=p_0(x)$。现在，由
+式~\eqref{eq:hier-reward-bound} 中的恒等式以及
+$0\leq P_l^cp_0\leq1$ 就证明了
+式~\eqref{eq:hier-final-error}。
+
+选取整数 $L$ 使得
+$(H-1)L>\log_2(16|V_0|)$。由于 $\log_2|V_0|=O(B)$，可以使其为
+$O(B)$。若 $p_0(x)=0$，则由非负性必有
+$W_L(\bar x_L)=0$。若 $p_0(x)\geq1/2$，则由严格的误差界
+得到 $W_L(\bar x_L)>7/16$。最后，
+\[
+ |V_l|=|V_0|D_0^l=2^{O(B)}\qquad(0\leq l\leq L),
+\]
+这是因为 $D_0$ 是固定的。投影到父顶点会删去一个进制数位，
+而追加一个指定符号是数值标识符上的仿射变换。因此
+这些定义域的改变保持了采样器及后续实现
+所要求的地址约定。
+\end{proof}
+
+证明的其余部分将估计刚构造的
+有限目标。特别地，每个阶段只需实现 $k_*$ 次预备更新、
+$k_*$ 次实际更新，以及奖励更新，见
+式~\eqref{eq:hier-reward-update}，无须计算 $E_*$。
+式~\eqref{eq:hier-final-error} 中的同一误差界可以达到任意
+固定的逆多项式精度，只须增大
+$L=O(B)$ 中的常数。第~\ref{sec:conclusion} 节将把该常数与
+统计精度及数值精度一并选定。

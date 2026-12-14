@@ -1,0 +1,792 @@
+\section{随机原子及其接口}
+\label{sec:atom}
+
+精确层级使用矩阵表项、修正乘积及列
+检测器期望。我们用依赖于样本的表来表示每一项，
+其中分箱表示转移和剩余项的表项，
+修正表表示预备修正和实际修正，得分
+表表示检测器试验。每个归一化表都有一个在它之前的
+预备表，用来提供分母。
+
+我们先证明精确的条件均值恒等式。随后把
+同一批行公式推广到计算得到的原始数组，并证明即使这些数组
+不准确也成立的支撑界和访问界。最后，我们估计
+入端门和列乘子的误差所造成的影响。后面的
+实现给出由此产生的端口的枚举和
+配对。
+
+精确的条件均值恒等式仅涉及此处定义的
+真实表。把同一批公式应用于近似原始信号会得到
+近似表，其归一化未必无偏。
+
+加权伪随机性提供了一种相关方法，可以用很少的随机比特来表示
+期望，参见 Braverman、Cohen 和 Garg~\cite{BravermanCohenGarg2020}
+以及 Cohen、Doron、Renard、Sberlo 和
+Ta-Shma~\cite{CohenDoronRenardSberloTaShma2021} 关于减小误差的工作。下面的表具有
+精确的条件均值恒等式。它们的估计使用公共
+环境，因而对于乘积及随后的归一化，我们通过
+联合误差界来分析，不采用独立采样。
+
+\subsection{表的定义域和归一化原理}
+
+本节始终取 $s=8$。固定一个阶段，记 $f=b_l$，并设 $G$ 为
+该阶段的一个非负原始矩阵输入。由层级可知，存在绝对
+常数 $M_G,K_G$ 使得
+\begin{equation}
+ \sum_y G(x,y)\le M_G,\qquad G(x,y)\le K_G f.
+ \label{eq:atom-input-bounds}
+\end{equation}
+这些界既适用于预备输入和实际输入，也适用于剩余项 $D$，见
+引理~\ref{lem:hier-pilot-bounds} 和~\ref{lem:hier-residual}。
+对于修正 $F=fQ(G/f)g_0$，另一个输入条件是
+\begin{equation}
+ g_0(y)>0\quad\Longrightarrow\quad
+ \#\{x:G(x,y)\ge\delta_1 f\}\le R_*/f,
+ \label{eq:atom-column-input}
+\end{equation}
+它来自引理~\ref{lem:hier-column-test}。
+
+行任务有起点采样率 $u\le f$、终点尺度 $a$，并且在需要时还有
+使用采样率 $t\le a$，这些量都在采样率网格上。它的定义域为
+$X_u(x)=Y_a(y)=1$，起点信道和终点信道互异。我们采用
+$a\le K_f f$，其中 $K_f$ 是绝对常数，并取 $a=f$ 用于修正和
+检测器得分。此处及估计与压缩两节中，
+$t$ 表示采样率，数值时钟 $t$ 则在
+第~\ref{sec:arith} 节中另行引入。真实的第一个原始信号为
+\begin{equation}
+ d_y=G(x,y)/a.
+ \label{eq:atom-first-signal}
+\end{equation}
+可选的第二个原始信号为
+$\zeta\mathbf1_{\{Y_t(y)=1\}}q_y$，其中 $q_y=q(x,y)\in[0,1]$ 是
+确定性的条件均值，$\zeta>0$ 是固定的充分小的
+常数。我们将针对每一个归一化任务分别指定该均值。
+
+下列各参数在整张表上是公共的，即表的阶段和
+迭代次数、任务类型、信道角色、信道填充后缀、采样率
+$u,a,t$，以及后面要用的预算和数值约定。这些参数
+不依赖于查询这张表时所在的行或列。
+
+用 $\operatorname{rk}_k$ 表示第 $k$ 大的值，允许无限
+补零。对于同一补零指标集上的两个数组，有
+\begin{equation}
+ |\operatorname{rk}_k(v)-\operatorname{rk}_k(w)|
+ \le\sup_z|v_z-w_z|.
+ \label{eq:atom-rank-lipschitz}
+\end{equation}
+事实上，若每个坐标至多改变 $\epsilon$，则至少有 $k$ 个
+原本不小于旧的第 $k$ 大值的坐标，改变后仍不小于该值
+减去 $\epsilon$ 的结果。沿两个方向应用这一论证即可。
+
+在选择行函数之前就可以看出归一化的原理。固定
+处于其条件切片上的一对点 $(x,y)$、一个确定性的非负值
+$k(d_y)$ 和一个随机行门 $R\in[0,1]$。选择一个预备因子
+$h$，使其在 $k$ 为正的各处等于一。若
+\[
+ q(x,y)=\mathbb E[h(d_y)R\mid X_u(x)=Y_t(y)=1]\ge\tfrac12
+\]
+在该支撑上成立，则 $k(d_y)R/q(x,y)$ 在那里具有条件均值 $k(d_y)$。
+对分母作裁剪可保证公式在所有其他
+位置及对计算得到的输入均有界。以下构造使该
+均值具有一致的正下界，同时行门限制
+保留的非零表项数。修正还用到一个入端
+门，所用的归一化原理相同。
+
+对实数 $\alpha<\beta$，令 $\chi_{\alpha,\beta}$ 为固定的递增
+开关函数，在 $(-\infty,\alpha]$ 上为零，在 $[\beta,\infty)$ 上为一。
+选取这个函数的方法是，将
+$z^{s-1}(1-z)^{s-1}$ 在 $[0,1]$ 上的归一化积分重标度。
+$\chi_{\alpha,\beta}^{1/s}$ 和
+$(1-\chi_{\alpha,\beta})^{1/s}$ 均为 Lipschitz 函数，因为在任一端点处，
+取零值的那个函数有 $s$ 阶零点，而在内部可作通常的
+微分。若若干有界函数的
+$s$ 次根为 Lipschitz 函数，则其乘积的 $s$ 次根仍为 Lipschitz 函数。
+
+下文中的所有标量饱和处理都采用固定的最小值与最大值裁剪，
+\[
+ \operatorname{clip}_{[\alpha,\beta]}(v)
+   =\min\{\beta,\max\{\alpha,v\}\},
+\]
+这是 $1$-Lipschitz 的。我们在定义函数时指定其界。
+最初对非负的第一个表项定义的函数，在零以下均用
+零延拓，因为每个函数在一个正的支撑阈值以下
+本来就为零。这些约定仅适用于行
+函数的求值。秩值和访问检验始终使用标量
+裁剪前规定的完整原始数组。
+
+下面给出后文所用的一组显式裕量。设 $\vartheta>0$ 是
+某主行函数的固定支撑下阈值，并记
+$\rho=\operatorname{rk}_K(v)$，其中第一个原始行是 $v$。定义
+\begin{align}
+ h_{\vartheta}(v)
+   &=\chi_{\vartheta/2,\,3\vartheta/4}(v),\notag\\
+ R_{\vartheta}(\rho)
+   &=1-\chi_{\vartheta/1000,\,\vartheta/500}(\rho),\notag\\
+ I_{\vartheta}(v,\rho)
+   &=\chi_{\vartheta/8,\,\vartheta/4}(v)
+       \bigl(1-\chi_{\vartheta/100,\,\vartheta/50}(\rho)\bigr).
+ \label{eq:atom-threshold-template}
+\end{align}
+对修正取 $\vartheta=\theta_1$，对稠密分箱取 $\vartheta=1/2$，
+对检测器得分取 $\vartheta=\delta_0$。对于该检测器，
+我们在层级允许的范围内作如下选择，
+\[
+ \eta_-=\delta_0/1000,\qquad \eta_+=\delta_0/500,\qquad
+ \rho(t)=1-\chi_{\delta_0/1000,\,\delta_0/500}(t)
+          =R_{\delta_0}(t).
+\]
+这里 $\rho$ 表示层级中的截断函数，两处使用同一个开关函数
+$\chi$。这些选择满足
+$0<\eta_-<\eta_+<\delta_0/3$。因此，此处的检测器行门恰好是
+$R_i$，见式~\eqref{eq:hier-pilot-row-gate}。
+检测器无须使用 $h_{\vartheta}$。
+层级中的选择可以并且确实满足
+$\delta_1<\theta_1/100$ 和 $0<\delta_0<\delta_1$。
+因此，修正的辅助得分 $I_{\theta_1}$ 只有在
+$G(x,y)>\delta_1 f$ 时才可能为正。
+
+\subsection{稠密分箱和预备归一化}
+
+我们先把一个原始表项拆成采样率网格各尺度上的贡献。
+在每个尺度上，一个行门限制保留的表项数，而一个
+精确的预备条件均值校正该门造成的损失。
+
+置 $q_*=2^H$，并令 $\chi=\chi_{1/2,1}$。对 $w\ge0$ 定义
+\begin{align}
+ \omega_0(w)&=\chi(w),\notag\\
+ \omega_k(w)&=\chi(w/b_k)-\chi(w/b_{k-1})\qquad(k\ge1).
+ \label{eq:atom-bin-weights}
+\end{align}
+最高分箱没有在先的开关函数。各权重非负，且
+当 $w>0$ 时其和为一，因为其部分和相消化为
+$\chi(w/b_k)\to1$。因此
+\begin{equation}
+ w=\sum_{k\ge0}w\omega_k(w).
+ \label{eq:atom-bin-partition}
+\end{equation}
+在尺度 $a=b_k$ 下，以原子为单位的分箱为
+\begin{equation}
+ k_a(d)=d\omega_k(ad).
+ \label{eq:atom-bin-function}
+\end{equation}
+对 $k\ge1$，其支撑包含在 $1/2<d<q_*$ 内。
+它的两个开关过渡区间不相交，并且
+\[
+ \chi(d)-\chi(d/q_*)=\chi(d)(1-\chi(d/q_*)),
+\]
+由此可直接证明它的 $s$ 次根为 Lipschitz 函数。
+对 $k=0$，固定 $B_{\rm top}>\max\{K_G,1\}$，并将定义
+表达式在 $\operatorname{clip}_{[0,B_{\rm top}]}(d)$ 处求值。
+这样就使最高分箱函数有界且具有 Lipschitz 根。它
+保留每一个真实值，因为 $a=b_0=1$ 且
+$G(x,y)\le K_G f\le K_G$。对 $k\ge1$，在
+支撑 $(1/2,q_*)$ 之外仍用零延拓，不让上端裁剪改变零分箱
+值。在真实输入上，满足 $a>2K_G f$ 的分箱为零，故取固定的
+$K_f\ge2K_G$ 就足以覆盖允许的尺度范围。
+
+对于经分配的剩余项分箱，改用
+\begin{equation}
+ k_a^{(j)}(d)=k_a(d)s_j(ad/f).
+ \label{eq:atom-routed-bin}
+\end{equation}
+分配比例的根是有界 Lipschitz 函数。由于 $a/f\le K_f$
+且分箱在自变量超出固定范围时为零（或已对最高分箱作裁剪），
+这些函数的根也一致有界且为 Lipschitz 函数。对经分配的
+分箱采用相同的零延拓和裁剪约定。
+将式~\eqref{eq:atom-routed-bin} 对各尺度求和，就能在每个真实输入上精确得到
+经分配的剩余项贡献。
+
+选取 $R_{1/2}$ 和 $h=h_{1/2}$，
+如式~\eqref{eq:atom-threshold-template} 所示。对于真实行，置
+\[
+ \rho_x=\operatorname{rk}_K
+   \{G(x,z)/a:Y_a(z)=1\},\qquad R=R_{1/2}(\rho_x).
+\]
+记
+\begin{equation}
+ q_y=\mathbb E\bigl[h(d_y)R\mid X_u(x)=Y_t(y)=1\bigr],
+ \qquad
+ c(q)=\min\{1,\max\{1/2,q\}\}.
+ \label{eq:atom-dense-denominator}
+\end{equation}
+数值 $q_y$ 是指定点对处的
+确定性条件均值。第二个原始信号携带 $Y_t$ 的隶属遮罩。
+此外，$q_y=0$ 在 $d_y\le1/4$ 时成立。
+在较宽的终点定义域
+$Y_a$ 上，真实预备表是未归一化的值 $h(d_y)R$。它仅使用
+第一个原始信号。它在较窄切片上的条件均值
+恰好是 $q_y$，见式~\eqref{eq:atom-dense-denominator}。
+使用采样率 $t$ 是固定任务元组的一部分，若改变
+求该均值时所用的切片，一般也会改变分母。
+因此，较宽的预备定义域和较窄的归一化切片
+必须作为接口的两个独立部分予以保留。
+
+\begin{lemma}[稠密原子恒等式]
+\label{lem:atom-dense}
+对充分大的固定 $K$，表
+\begin{equation}
+ \mathcal B_a(x,y)=
+  \mathbf1_{\{Y_t(y)=1\}}\frac{k_a(d_y)R}{c(q_y)}
+ \label{eq:atom-dense-table}
+\end{equation}
+在保留的起点上取值有界且行支撑有界。在切片
+$X_u(x)=Y_t(y)=1$ 上，其条件期望乘以 $a$ 就等于
+$G(x,y)\omega_k(G(x,y))$。同一断言也适用于
+$\mathcal B_a^{(j)}$，其中计入了分配比例。
+除起点的隶属关系外，其真实值仅使用终点
+信道。
+\end{lemma}
+
+\begin{proof}
+仅当至少有 $K$ 个被采样的列
+满足 $G(x,z)/a>r$ 时，行门才可能未满开，其中 $r=(1/2)/1000$ 固定。
+这样的确定性列至多有 $M_G/(ar)$ 个。
+在 $Y_t(y)=1$ 的条件下，指定的列至多贡献一次
+命中，其他列中的每一列被 $Y_a$ 命中的概率至多为 $C a$，这是由
+引理~\ref{lem:env-ranks} 得到的。因此命中数的期望至多为
+$1+CM_G/r$。再对独立的源点信道作条件化
+不改变这个界。由 Markov 不等式可知，失效概率
+至多为 $1/8$，只须取充分大的 $K$。
+
+在 $k_a(d_y)>0$ 的地方，有 $h(d_y)=1$。因此
+那里有 $q_y=\mathbb E[R\mid Y_t(y)=1]\in[7/8,1]$，裁剪
+不起作用。于是式~\eqref{eq:atom-dense-table} 的条件均值
+为 $k_a(d_y)$。在该支撑之外两边均为零。
+若某行输出为正，则其第一个表项超过 $1/2$，且其
+第一个原始行的第 $K$ 大值小于 $1/1000$。因此，至多有 $K-1$ 个
+正表项。有界性由经裁剪的分母得出。分配
+比例在真实输入下是确定性的，可作同样的论证。
+\end{proof}
+
+对于修正和确定性分箱贡献的乘积，我们
+将用到以下各界。
+
+\begin{lemma}[细尺度乘积贡献的界]
+\label{lem:hier-bin-products}
+令 $C$ 为当前阶段的转移矩阵，令 $F$ 为
+该阶段的任意有限预备修正或实际修正。若矩阵 $A_b\geq0$
+定义在同一顶点集上，满足 $A_b\mathbf 1\leq\mathbf 1$，且
+$A_b(x,y)\leq c_b b$ 对某个 $b>0$ 成立，则
+\[
+ (FA_b)\mathbf 1\leq k_*\mathbf 1,
+ \qquad (FA_b)(x,y)\leq k_*c_b b.
+\]
+若还有 $A_b\leq C$，则 $FA_b\leq FC$。这些估计中的常数
+与分箱尺度 $b$ 无关。
+\end{lemma}
+
+\begin{proof}
+利用 $F\mathbf 1\leq k_*\mathbf 1$，见
+引理~\ref{lem:hier-pilot-bounds}，有
+$(FA_b)\mathbf 1\leq F\mathbf 1$，并且
+$(FA_b)(x,y)\leq c_b b\sum_zF(x,z)$。最后一个断言可由
+$A_b\leq C$ 两边左乘非负矩阵 $F$ 得出。
+\end{proof}
+
+\subsection{带入端门的修正}
+
+修正还需要入度界。由其确定性的
+列支撑界，可增加一个入端门，同时使
+两个门均满开的概率具有正的一致下界。
+
+考虑 $F=fQ(G/f)g_0(y)$，并置 $a=f$、$\vartheta=\theta_1$。
+固定 $B_Q>\max\{K_G,\theta_2\}$，定义原子截断函数
+\[
+ Q_{\rm at}(d)=Q\bigl(\operatorname{clip}_{[0,B_Q]}(d)\bigr).
+\]
+它有界，在实直线上具有 Lipschitz 的 $s$ 次根，且
+与 $Q(d)$ 在每个真实自变量 $d=G(x,y)/f$ 处一致。它的
+负半轴延拓为零。精确层级继续使用
+不设上限的 $Q$。令 $R=R_{\theta_1}(\rho_x)$、$h=h_{\theta_1}$ 和
+$I=I_{\theta_1}$ 为
+式~\eqref{eq:atom-threshold-template} 中的函数，其中真实行的秩值为
+$\rho_x=\operatorname{rk}_K\{G(x,z)/f:Y_f(z)=1\}$。
+对于真实或计算得到的原始表，构造 $I(x,y)$ 时采用该表自身的行
+表项和秩值。
+沿用上面的 $\chi_{1/4,1/2}$，定义
+\begin{equation}
+ T_y=1-\chi_{1/4,1/2}\left(
+       \operatorname{rk}_{K_c}\{I(x,y):X_u(x)=1\}\right).
+ \label{eq:atom-incoming-gate}
+\end{equation}
+于是，$T_y=1$ 在秩值不超过 $1/4$ 时成立，$T_y=0$ 在秩值不小于 $1/2$ 时成立。
+这个秩值是在任何入端口筛选之前对固定的保留源点集
+取的，其指标集不随门的变化而改变。
+真实修正的预备值为 $h(d_y)R T_y$，定义域为 $Y_a$。
+将其条件均值定义为
+\begin{equation}
+ q_y=\mathbb E\bigl[h(d_y)R T_y\mid X_u(x)=Y_t(y)=1\bigr].
+ \label{eq:atom-correction-denominator}
+\end{equation}
+数值 $q_y$ 是确定性的。和前面一样，其第二个原始信号
+携带 $Y_t$ 的隶属遮罩。定义归一化的真实修正时，
+处处采用以下经裁剪的表达式，
+\begin{equation}
+ \mathcal F(x,y)=\mathbf1_{\{Y_t(y)=1\}}
+     \frac{Q_{\rm at}(d_y)R T_y}{c(q_y)}\,g_0(y).
+ \label{eq:atom-correction-table}
+\end{equation}
+这里 $q_y=0$ 在 $d_y\le\theta_1/2$ 时成立。因此两种第二
+信号都支撑在第一个信号超过某固定正阈值的地方。
+选取 $\zeta\le10^{-6}\min\{\theta_1,\delta_0,1/2\}$，若后面某个固定的压缩裕量
+有此需要，再将它减小。如此一来，在第一个信号
+的阈值尺度上，第二个信号一致地极小。
+
+\begin{lemma}[包含零乘子情形的修正原子恒等式]
+\label{lem:atom-correction}
+依次取充分大的固定 $K$ 和 $K_c$，则
+$f\mathcal F(x,y)$ 在 $X_u(x)=Y_t(y)=1$ 上的条件均值恰为 $F(x,y)$。
+在满足 $Q(d_y)>0$ 和 $g_0(y)>0$ 的真实位置上，
+\begin{equation}
+ q_y=\alpha(x,y):=
+  \mathbb E[R T_y\mid X_u(x)=Y_t(y)=1]\ge3/4.
+ \label{eq:atom-alpha-bound}
+\end{equation}
+对 $q_y$ 或 $\alpha(x,y)$ 的下界，在 $g_0(y)=0$ 时均无要求。
+真实门和归一化仅使用两个角色信道 $X,Y$，
+$g_0$ 是确定性的。
+\end{lemma}
+
+\begin{proof}
+在引理~\ref{lem:atom-dense} 的行计数论证中使用修正
+阈值，得到 $\Pr(R\ne1\mid\text{两处均命中})\le1/8$。
+若 $g_0(y)>0$，则满足 $I(x',y)>0$ 的每个源点都属于
+式~\eqref{eq:atom-column-input} 中的确定性集合。在 $X_u(x)=1$ 的条件下，
+该集合中被采样的成员数的期望至多为
+\[
+ 1+C uR_*/f\le1+C R_*.
+\]
+再以独立的终点命中为条件时，此界仍
+成立。它忽略辅助行门，因此不需要各行之间
+具有额外的独立性。若采样到的此类源点少于 $K_c$ 个，
+则辅助得分中第 $K_c$ 大的值为零，且 $T_y=1$。取
+$K_c\ge8(1+C R_*)$ 以使 $\Pr(T_y\ne1\mid\text{两处均命中})\le1/8$。
+无须假定两个门独立，利用并集界即得
+$\mathbb E[RT_y\mid\text{两处均命中}]\ge3/4$。
+
+由于 $h(d_y)=1$ 在 $Q$ 的支撑上成立，故式~\eqref{eq:atom-alpha-bound}
+以及该处的等式 $c(q_y)=q_y$ 都在 $g_0(y)>0$ 时成立。所述条件
+恒等式由除以这个精确的条件均值得出。若
+$Q(d_y)=0$ 或 $g_0(y)=0$，恒等式两边都为零。在后一种
+情况下，入端处理前的量 $Q_{\rm at}(d_y)R/c(q_y)$ 仍是良定义的
+有界比较目标，即使未经裁剪的均值为零也是如此。
+\end{proof}
+
+\subsection{检测器得分}
+
+未归一化的检测器表为
+\begin{equation}
+ \mathcal S_i(x,y)=\phi(G_i(x,y)/f)
+ R_{\delta_0}\!\left(\operatorname{rk}_K
+       \{G_i(x,w)/f:Y_f(w)=1\}\right)
+ \quad\text{其中 }X_f(x)=Y_f(y)=1.
+ \label{eq:atom-detector-table}
+\end{equation}
+其列试验是保留的起点上这类得分中的第 $J$ 大值。
+由于截断函数的选择相同，在给定 $Y_f(y)=1$ 时，其条件均值
+恰好是 $U_i(y)$，见式~\eqref{eq:hier-detector}。
+该试验是对一张行有界的表作逆向秩值访问，无须
+入度界。
+
+\subsection{实际端口与估计的组装}
+
+条件均值恒等式现在给出了真实贡献。
+乘积估计将先在 $(x,z)$ 处查询一项修正，再在
+$(z,y)$ 处查询一个分箱。出度有界限制了可能的中间点，而
+当我们把新源点 $z$ 处的误差对
+旧源点 $x$ 求和时，需要入度有界。因此，除
+非零表项的支撑外，我们还要指定访问关系。访问关系可以包含权重
+为零的表项。
+
+通过一次副本投影的过程按照固定的源点符号和
+目标点符号划分。在每一部分内，继承的哈希自变量
+把该符号加在继承的后缀之前。此时由引理~\ref{lem:env-ranks}
+得到与未填充信道相同的分布。任务元组
+记录这些固定的符号和后缀。按照定义，无论是右
+因子的任务参数还是列向量的任务参数，都不保留
+先前的源点地址。
+表中所有表项共用提供给该表的环境。
+顶点 $x,y$ 是该表的自变量，并非额外的
+参数。因此，在该环境中找到同一表项的两条路径会
+查询到同一个值。找到该表项所经的路径不属于
+其数学定义。
+
+我们将把这些行函数用于如下方式表示的数组，即用有限的
+例外值列表及所有略去的端点处的一个公共值来表示。
+称该公共值为\emph{默认值}。添入任意多个具有
+相同默认值的虚设坐标，每次取秩值都计入这些坐标，但它们
+从来都不是矩阵表项或端口。对真实行数组，虚设值
+为零。第~\ref{sec:buf-compression} 节给出有限列表
+表示的构造。利用下面的初等秩值约定，我们可在
+选定该构造之前证明支撑界和访问界。
+
+\begin{remark}[具有公共默认值的数组的秩值]
+\label{rem:atom-finite-ranks}
+假设一个行数组在有限列表之外等于某个公共默认值，
+且有任意多个具有相同默认值的虚设坐标。该数组中
+第 $k$ 大的值可由列出的坐标和默认值的 $k$ 个副本
+按规定补零后计算得到。事实上，每个略去的
+坐标只不过增加了某个已有值的一个副本，而该值已有的
+重数至少为 $k$。因此，额外列出等于默认值的实际坐标
+不会改变秩值。当每个略去的表项
+具有相同的默认向量时，同一观察也适用于对表项大小
+取秩值的情形。
+
+这是对某个指定的完整数组而言的秩值相等关系。虚设
+坐标从来都不是矩阵表项或端口。对各表项及其默认值
+共同进行逐分量钳位仍保持这种表示，
+因为略去的位置仍等于钳位后的默认值。无须
+断言不同的计算会选出完全相同的列表或端口。
+\end{remark}
+
+\begin{lemma}[支撑裕量和显露的行类]
+\label{lem:atom-margins}
+假设有界非负主函数 $k(v)$ 在
+$v\le\vartheta$ 时为零。其乘积 $k(v)R_{\vartheta}(\rho)$ 和
+预备乘积 $h_{\vartheta}(v)R_{\vartheta}(\rho)$ 在一行中至多有
+$K-1$ 个非零的实际表项。它们具有公共的显露类
+$A$，其中至多有 $K-1$ 个实际表项，该类包含它们的支撑，且
+$I_{\vartheta}=1$ 在整个 $A$ 上成立。这些断言适用于任意
+实值原始估计，无须符号或精度假设。
+
+辅助得分 $I_{\vartheta}$ 也至多有 $K-1$ 个非零实际
+表项，且具有显露的行类及一个支撑有界的光滑
+见证，该见证在这个类上等于一。
+\end{lemma}
+
+\begin{proof}
+对于主乘积和预备乘积，非零表项满足
+$v>\vartheta/2$ 和 $\rho<\vartheta/500$。这样的表项不可能有 $K$ 个，
+因为否则第 $K$ 大值将超过 $\vartheta/2$。
+
+为显式给出一个类，选取按一致方式计算的近似值
+$\widetilde v,\widetilde\rho$，使其绝对误差至多为
+$\eta=\vartheta/10000$，并置
+\begin{equation}
+ A=\{y:Y_a(y)=1,\quad
+       \widetilde v_y>3\vartheta/8,\quad
+       \widetilde\rho<\vartheta/200\}.
+ \label{eq:atom-exposed-class}
+\end{equation}
+每个正的主表项或预备表项都属于 $A$。属于
+$A$ 的表项满足 $v_y>(3/8-1/10000)\vartheta>\vartheta/4$ 以及
+$\rho<(1/200+1/10000)\vartheta<\vartheta/100$，故其见证
+$I_{\vartheta}$ 等于一。其表项阈值超过其秩值
+阈值，从而证得 $|A|\le K-1$。
+
+$I_{\vartheta}$ 的支撑要求 $v>\vartheta/8$ 且
+$\rho<\vartheta/50$，再次给出相同的行界。为了访问该
+得分本身，取如下的类
+\[
+ A_I=\{y:Y_a(y)=1,\quad
+       \widetilde v_y>\vartheta/10,\quad
+       \widetilde\rho<\vartheta/40\}
+\]
+它包含该得分的支撑，且至多有 $K-1$ 个表项。一个在
+$A_I$ 上等于一的光滑见证为
+\[
+ J_{\vartheta}(v,\rho)=
+  \chi_{82\vartheta/1000,\,90\vartheta/1000}(v)
+  \bigl(1-\chi_{26\vartheta/1000,\,27\vartheta/1000}(\rho)\bigr).
+\]
+近似裕量蕴含 $A_I\subseteq\{J_{\vartheta}=1\}$。
+此外 $82/1000>3(27/1000)$，故这个见证的行支撑也
+有界，且表项与秩值之间具有所需的分离性。该见证是
+用于分析的输出，无须递归地扩大其支撑。
+
+这些论证用到指定的整个原始数组的秩值。
+特别地，若至少 $K$ 个虚设位置具有公共的虚拟
+默认值 $\beta$，则 $\rho\ge\beta$。仍等于该默认值的实际位置
+不可能属于上述任一显露类，因为对
+$v=\beta$ 要求的下界超过对 $\rho$ 要求的上界。因此，略去的
+默认位置不会产生未列出的端口。
+\end{proof}
+
+这个引理中固定精度的近似是访问
+接口的一部分，不检验精确实数是否相等。实现时
+每当查询同一张表，都必须采用相同的近似和
+同值处理约定。严格的裕量保证每种这样的选择都
+正确。仅供辅助用途的访问类需要行界，但无须
+入度界。
+特别地，不同的计算版本可能显露不同的
+零权重表项。这些断言适用于每个版本各自的
+最终原始数组和可重复的近似约定，它们并不
+要求这些类重合。原始数组的精度用于
+后面的误差估计，在此支撑论证中并未用到。
+
+
+估计表把前面的有界行函数应用于它的
+\emph{最终}原始行数组。在归一化任务中，其第二个输入是一个
+计算得到的值，近似于 $\zeta\mathbf1_{\{Y_t(y)=1\}}q_y$。计算器
+把该输入除以 $\zeta$，再应用 $c$。它不会在选定端点后再启动一次求平均
+运算。它的辅助入端得分
+由它自己的最终第一信号行构成，其入端门
+为对这些得分应用式~\eqref{eq:atom-incoming-gate} 所得的门。预备
+任务是更早执行的独立任务，有自己的原始数组、得分和门，
+其目标是前面指定的未归一化
+预备表。修正还要乘以一个经裁剪的向量估计，
+它估计的是指定的 $U$ 截断函数 $g_0(y)$，查询时使用公共的较宽的
+$Y_f$ 定义域元组。未归一化的预备值 $hR$ 和 $hRT$
+仍定义在它们较宽的 $Y_a$ 定义域上，其使用参数 $t$ 指定
+对它们求平均所用的条件切片。所得的
+第二个原始信号和归一化主输出均带有 $Y_t$ 遮罩。
+稠密分箱及其预备表以及检测器表都没有
+额外的入端乘子。
+由于 $c$ 取值于 $[1/2,1]$，每个这样的入端处理前的行
+函数都具有全局 Lipschitz 的 $s$ 次根，这里将其视为
+饱和处理后的第一个表项、第一个秩值及经缩放的第二个表项的函数。常数
+可以依赖于固定的 $\zeta$，但与阶段、采样率或预算无关。
+
+为清楚起见，表~\ref{tab:atom-compression-thresholds} 列出
+压缩论证所需的阈值。对于入端处理前的行
+函数 $H$，其表项因子在不超过 $e_H$ 时为零，其行门
+从秩值 $g_H$ 起为零。表中列出的每一对阈值都满足
+$3g_H<e_H$，包括范围最宽的见证，此时有
+$82\vartheta/1000-3(27\vartheta/1000)=\vartheta/1000>0$。
+所有门在秩值零的某个邻域内都满开。表中的修正
+预备项是其入端处理前的因子 $hR$，其入端
+门在此之后组装。
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+入端处理前的行函数 & $e_H$ & $g_H$ \\
+\midrule
+稠密分箱（含经分配的分箱） & $1/2$ & $1/1000$ \\
+稠密预备项 $hR$ & $1/4$ & $1/1000$ \\
+修正的裁剪比值函数 & $\theta_1$ & $\theta_1/500$ \\
+修正预备项 $hR$ & $\theta_1/2$ & $\theta_1/500$ \\
+检测器得分 & $\delta_0$ & $\delta_0/500$ \\
+辅助得分 $I_{\vartheta}$ & $\vartheta/8$ & $\vartheta/50$ \\
+见证 $J_{\vartheta}$ & $82\vartheta/1000$ & $27\vartheta/1000$ \\
+\bottomrule
+\end{tabular}
+\caption{表项阈值与行门阈值。表项因子在不超过
+$e_H$ 时为零，而行门从秩值 $g_H$ 起为零。这里
+$\vartheta\in\{1/2,\theta_1,\delta_0\}$，视相应情形而定。}
+\label{tab:atom-compression-thresholds}
+\end{table}
+
+前面规定的第一个表项的有界范围和门的过渡区间
+为这些函数给出了固定的敏感范围。若 $w$
+是计算得到的第二个原始表项，则它只通过 $c(w/\zeta)$ 起作用，
+将 $w$ 裁剪到 $[\zeta/2,\zeta]$ 不改变这个量。
+即使输入为负或不准确，分母也始终在 $[1/2,1]$ 内。
+使用遮罩只会移除表项，不会改变以上任何
+支撑界或连续性界。
+
+\begin{lemma}[端口约定]
+\label{lem:atom-ports}
+所有主行表和预备行表、辅助得分以及刚构造的光滑
+见证均取值有界，且行支撑有界。
+用于主输出、预备输出或
+访问其辅助得分的每个行访问类的大小都有界，且有一个光滑见证，
+它在每个显露的表项上都等于一，包括权重
+为零的显露表项。见证本身是分析所需的行函数，
+不再额外要求通过另一个
+见证显露它的支撑。对于修正或其预备表，令 $A$ 为其
+入端处理前的类，见式~\eqref{eq:atom-exposed-class}。仅当
+下式成立时，才保留显露的表项 $(x,y)\in A$，
+\begin{equation}
+ \#\{x':X_u(x')=1,\ (x',y)\in A\}\le K_c.
+ \label{eq:atom-port-cap}
+\end{equation}
+这样的删除保持表中所有值不变，并使显露的表项中出向的至多有 $K-1$ 个，
+入向的至多有 $K_c$ 个。
+
+这些断言分别对每个计算版本成立，只要
+该版本的值、秩值、得分和访问类使用同一组最终
+原始数组和公共任务元组。访问端口表示互异的表项，
+实现时必须使每个点对至多显露一次，并对其
+入端口和出端口作一致的配对。仅访问辅助得分
+时，只有所述行界。
+\end{lemma}
+
+\begin{proof}
+关于行和见证的断言即引理~\ref{lem:atom-margins}。裁剪及
+乘以有界因子都不会扩大支撑。
+若某列有超过 $K_c$ 个表项属于 $A$，则其辅助得分在
+所有这些表项处都为一，故其辅助得分的第 $K_c$ 大值为一。
+由式~\eqref{eq:atom-incoming-gate} 可知，在该处 $T_y=0$。因此
+按式~\eqref{eq:atom-port-cap} 删除的每个值本来就是零。
+即使保留零权重，留存的关系也具有所述的两个
+度数界。此论证适用于任意原始数组，因此
+同样适用于估计版本和真实版本。
+
+上限规则移除过满列处的所有前驱端口，不会从中
+选出 $K_c$ 个。即使相应表项的
+权重为零，也要应用这条规则。每个留存的端口仍在 $A$ 内，因而其
+入端处理前的见证 $I$ 等于一，不受使用遮罩、
+入端门或列乘子为零的影响。范围更宽的辅助类
+$A_I$ 用于枚举计算入端秩值所需的得分。它并非乘积中
+用作配对左因子、受上限约束的修正关系。
+
+这些类是行、列标识符上的关系，并非路径的多重集。
+为关系的每个元素选取一个端口即可得到所述的
+组合接口。在空间界之内实现单地址枚举
+和端口配对是具体实现的任务，
+度数论证本身并不提供对两个标识符的随机访问。
+\end{proof}
+
+为便于后文引用，此处给出完整的接口约定。
+每个任务有固定的公共参数。第一个秩值的计算包括规定的
+虚设坐标。显露的端口是互异的实际表项，且位于
+见证等于一的地方。稀疏主端口和稀疏预备端口遵守实际的入端
+上限。值、辅助得分、入端秩值和列乘子
+均在提供的同一个环境和元组下查询。找到某个
+表项所经的路径不得改变组装该表项所用的环境或元组。
+只有已完成的先前输出类型，或对这些类型指定的固定局部
+函数和聚合，才可用作后续任务的原始输入。
+任何仍待组装的前缀都不是这样的输出。
+这些要求区分了分析中的有限支撑界与
+后续实现中用到的访问性质。
+这里，完成原始数组是指根据允许使用的
+先前输出定义其表项，并不要求同时存储整个数组。其
+辅助得分和前驱类是在其入端
+门和上限之前定义的，因而其定义不会调用这同一个门或上限。
+
+这些约定直接适用于经过压缩和钳位后的每个计算
+数组。后面引理~\ref{lem:buf-clamping} 中的比较
+在所述的公共增量假设下保持相关的行函数
+值。它无须保持两次计算的有限精度访问描述符
+不变。每次计算使用自身一致的类，
+而引理~\ref{lem:atom-ports} 分别给出这些类的支撑界和
+度数界。
+
+\subsection{积分损失与组装界}
+
+还需控制行函数、入端得分
+和检测器向量中的误差如何影响组装后的表。利用入度
+界可以按列对这些误差求和，无须乘以
+可能的源顶点数。
+
+对于实值行数组 $Z$，定义
+\begin{equation}
+ \|Z\|_{u,a;s}^s=
+ \frac1N\mathbb E_\sigma\sum_x\frac{X_u(x)}u
+                 \sum_{y:Y_a(y)=1}|Z(x,y)|^s,
+ \qquad
+ \mathfrak d_{u,a}(H,H')=
+   \|H^{1/s}-(H')^{1/s}\|_{u,a;s}.
+ \label{eq:atom-row-norm}
+\end{equation}
+这里 $\sigma$ 服从秩信道与独立
+辅助比特的乘积分布，见第~\ref{sec:env} 节。所有表值都
+在其隶属定义域之外用零延拓。分母 $u$
+是标称采样率。利用
+引理~\ref{lem:env-ranks} 中实际采样率的可比性，可以吸收由此产生的绝对常数。
+对采样率为 $u$ 的信道上的顶点数组，记
+\begin{equation}
+ \|v\|_{u;s}^s=
+    \frac1N\mathbb E_\sigma\sum_x\frac{X_u(x)}u|v(x)|^s;
+ \label{eq:atom-vertex-norm}
+\end{equation}
+必要时用指定的角色信道代替 $X$。这些也用作
+两个依赖样本的版本之间的比较范数。所有必需的
+入端处理前的函数和光滑支撑见证均计入
+需要估计差异的行输出。
+
+由于行支撑和取值范围有界，这些行输出范数有一致
+上界，因为 $|V_l|\le N$ 且 $\mathbb E X_u/u=O(1)$。有界顶点
+数组有类似的一致界。对有界非负输出，普通误差可由
+根式误差控制，因为
+\begin{equation}
+ |z-w|\le s C^{(s-1)/s}|z^{1/s}-w^{1/s}|
+ \quad(0\le z,w\le C).
+ \label{eq:atom-ordinary-from-root}
+\end{equation}
+
+\begin{lemma}[组装比较]
+\label{lem:atom-assembly}
+比较环境、采样率和任务元组相同的两个版本。
+对于稀疏归一化输出，记 $H=P T g$ 及
+$H'=P'T'g'$，其中 $P,P'$ 是入端处理前的裁剪比值行
+函数（包括各自的使用遮罩），$I,I'$ 为其辅助
+得分，$g,g'$ 为其列乘子。若 $g,g'$ 是
+对有界顶点数组 $U_i,U_i'$ 所作的指定光滑截断，则
+\begin{equation}
+ \mathfrak d_{u,f}(H,H')^s
+ \le C\mathfrak d_{u,f}(P,P')^s
+    +C\mathfrak d_{u,f}(I,I')^s
+    +C\frac fu\sum_i\|U_i-U_i'\|_{f;s}^s.
+ \label{eq:atom-assembly-bound}
+\end{equation}
+对于稀疏预备项，略去最后一项，并使用其未归一化的
+入端处理前的行函数。相应的稠密行函数和检测器行
+函数没有入端或列乘子的组装代价。
+
+若 $V_y,V_y'$ 为由
+$\mathcal S_i,\mathcal S_i'$ 的列序统计量构成的检测器试验，则
+\begin{equation}
+ \|V-V'\|_{f;s}^s
+   \le C\mathfrak d_{f,f}(\mathcal S_i,\mathcal S_i')^s.
+ \label{eq:atom-detector-comparison}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+所有因子均有界。在两个最终非零支撑的并集 $E$ 上，
+对各 $s$ 次根的乘积应用三角不等式，得到
+\[
+ |H^{1/s}-(H')^{1/s}|
+ \le C|P^{1/s}-(P')^{1/s}|
+     +C|T^{1/s}-(T')^{1/s}|
+     +C|g^{1/s}-(g')^{1/s}|.
+\]
+在 $E$ 之外，左边为零。入端处理前的差异可在其
+整个行定义域上计入，无须入端上限。每列
+至多有 $2K_c$ 条边属于 $E$，这是由引理~\ref{lem:atom-ports} 得到的。
+根据式~\eqref{eq:atom-rank-lipschitz}、具有 Lipschitz 根的入端
+截断函数及式~\eqref{eq:atom-ordinary-from-root}，
+\[
+ |T_y^{1/s}-(T_y')^{1/s}|^s
+ \le C\sup_{x:X_u(x)=1}
+            |I(x,y)^{1/s}-I'(x,y)^{1/s}|^s.
+\]
+因此，其积分贡献至多为
+\[
+ \frac C{Nu}\mathbb E\sum_{y:Y_f(y)=1}
+              \sum_{x:X_u(x)=1}
+              |I(x,y)^{1/s}-I'(x,y)^{1/s}|^s,
+\]
+即 $C\mathfrak d_{u,f}(I,I')^s$。
+
+对固定个数的 $U_i$ 值取最大值是 Lipschitz 运算，且
+乘子的截断函数具有 Lipschitz 根。因此，最后一个差异的
+$s$ 次幂以 $C\sum_i|U_i(y)-U_i'(y)|^s$ 为界。
+在 $E$ 上求和，每个保留列的代价至多为 $2K_c/u$。顶点
+度量的权重则为 $1/f$，这就恰好给出了因子 $f/u$，见
+式~\eqref{eq:atom-assembly-bound}。这次比较所涉及的所有列
+均在公共的 $Y_f$ 定义域内，包括最终值携带
+较窄使用遮罩的那些列。公共元组条件保证了
+$y$ 处的顶点差异对于每个旧起点都是同一个量。
+明确地说，若 $m_E(y)$ 表示 $E$ 中进入 $y$ 的边数，则对
+每个 $i$，它的贡献满足
+\[
+ \frac1{Nu}\mathbb E\sum_{y:Y_f(y)=1}
+       m_E(y)|U_i(y)-U_i'(y)|^s
+ \le 2K_c\frac fu\|U_i-U_i'\|_{f;s}^s.
+\]
+这就是按列计数的步骤。它没有用到两张行表
+与向量估计之间的任何独立性。
+
+对检测器试验，根据式~\eqref{eq:atom-rank-lipschitz}，可用
+各保留起点上的输入得分差异的上确界来控制试验
+差异。该差异的 $s$ 次幂至多为各输入得分差异的 $s$ 次幂之和。
+顶点度量中的因子 $Y_f(y)/f$ 恰好是
+在 $u=a=f$ 时交换行度量中的两个求和次序所得的因子。
+由式~\eqref{eq:atom-ordinary-from-root} 即得
+式~\eqref{eq:atom-detector-comparison}。
+\end{proof}
+
+因此所需的任务类型为稠密分箱 $\mathcal B_b$（对应于
+$C_l$）、经分配的分箱 $\mathcal B_b^{(j)}$（对应于 $D_l$）、检测器得分
+$\mathcal S_i$、预备修正表及实际修正表 $\mathcal F$，
+以及每种归一化类型各自对应的一个在先的未归一化
+预备项。它们的真实条件均值恒等式见
+引理~\ref{lem:atom-dense} 和~\ref{lem:atom-correction}。其计算
+版本使用相同的有界行函数以及上述组装约定。
+接下来的几节将通过加性调度估计它们的
+差异，并在不存储两个不受限制的顶点地址的
+情况下实现对它们的访问。
