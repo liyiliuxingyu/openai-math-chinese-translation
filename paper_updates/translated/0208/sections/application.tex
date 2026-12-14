@@ -1,0 +1,278 @@
+\section{从标号到精确判定}
+\label{sec:application}
+
+现在将定理~\ref{thm:labeling} 应用于一个缩放后的折扣映射。
+这些标号无须直接确定其不动点的位置。我们在该点的两侧
+各构造一个整数比较向量。它们的
+逐坐标距离很小，因此，若一个标号能将一个向量排除在
+某个边界条带之外，则该标号还允许我们移动该边界，使之越过一个较窄的条带，
+而不排除这两个向量中的任何一个。重复这一操作即可达到
+定理~\ref{thm:discount} 要求的精度。
+
+\subsection{两个彼此接近的整数比较向量}
+
+采用整数 $W,Q,A_0,H$（见第~\ref{sec:discount} 节），并置
+\begin{equation}
+\begin{gathered}
+ N=32H^2,\qquad \lambda=1/N=\lambda_0,\qquad \gamma=1-1/N,\\
+ K=256(N+1),\qquad S=16HK,\qquad J=SW+N+1.
+\end{gathered}
+\label{eq:application-parameters}
+\end{equation}
+令
+\[
+ F(t)=S f_\lambda(t/S),\qquad x=S v(\lambda).
+\]
+则 $F(x)=x$，映射 $F$ 单调，且
+\begin{equation}
+ F(t+c\one)=F(t)+\gamma c\one\qquad(t\in\R^n,\ c\in\R).
+\label{eq:application-shift}
+\end{equation}
+因此 $F$ 具有第~\ref{sec:labeling} 节所用的性质。
+定义整数向量
+\begin{equation}
+ Y=\lfloor x\rfloor-N\one,
+ \qquad Z=\lceil x\rceil+N\one.
+\label{eq:comparison-vectors}
+\end{equation}
+向下取整和向上取整都逐坐标进行。特别地，负数的
+向下取整沿负无穷方向进行。这些向量
+仅用于证明，算法并不计算它们。
+
+\begin{lemma}
+\label{lem:comparison-vectors}
+式~\eqref{eq:comparison-vectors} 中的向量满足
+\[
+ F(Y)\ge Y,\qquad F(Z)\le Z,\qquad Y\le x\le Z,
+ \qquad \|Y\|_\infty,\|Z\|_\infty\le J.
+\]
+对每个坐标 $i$，
+\begin{equation}
+ Z_i-Y_i\le 2(N+1)=K/128.
+\label{eq:comparison-gap}
+\end{equation}
+\end{lemma}
+\begin{proof}
+由不等式
+$x-(N+1)\one\le Y\le x-N\one$ 和
+$x+N\one\le Z\le x+(N+1)\one$，结合
+$\gamma(N+1)=N-1/N\le N$，得到
+\[
+ F(Y)\ge x-\gamma(N+1)\one\ge x-N\one\ge Y
+\]
+和
+\[
+ F(Z)\le x+\gamma(N+1)\one\le x+N\one\le Z.
+\]
+这里用到了单调性和式~\eqref{eq:application-shift}。
+其余结论由定义给出的这些界以及下式得出，
+$\|x\|_\infty\le SW$。
+\end{proof}
+
+\subsection{缩小盒}
+
+回顾容许的宽度形如 $D=h2^d$，其中
+$128\le h\le255$ 且 $d\ge0$ 是整数。从以下参数开始，
+\begin{equation}
+ A=-J\one,\qquad D=D_0=128\cdot2^{d_0},
+ \label{eq:initial-box}
+\end{equation}
+其中 $d_0$ 为使得 $D_0\ge2J$ 的最小非负整数。
+盒 $[A,A+D\one]$ 包含 $Y$ 和 $Z$。
+
+只要 $D>K$，就调用 $\cL(A,D,a,b)$，其中
+$a_i=b_i=1/n$ 对所有 $i$ 成立。置 $u=A+D\one$ 及 $P=D/32$。
+在当前盒内，$Y$ 是下解，$Z$ 是
+上解，且它们的支撑质量至多为一。因此，
+标号保证有如下逆否形式，
+\begin{equation}
+ \begin{aligned}
+ \text{标号 }+\text{ 位于 }i&\quad\Longrightarrow\quad Z_i>A_i+P,\\
+ \text{标号 }-\text{ 位于 }i&\quad\Longrightarrow\quad Y_i<u_i-P.
+ \end{aligned}
+ \label{eq:label-exclusions}
+\end{equation}
+例如，$Z_i\le A_i+P$ 将构成一个负申领，从而要求
+给出负标号。
+
+令 $D'$ 为紧接着的下一个更小的容许宽度。具体地，
+\begin{equation}
+ D'=\begin{cases}
+ (h-1)2^d,&h>128,\\
+ 255\cdot2^{d-1},&h=128.
+ \end{cases}
+ \label{eq:next-width}
+\end{equation}
+第二种情形下有 $d\ge1$，因为循环条件蕴含
+$D>K>255$。置 $\delta=D-D'$。在第一种情形下，
+$\delta/D=1/h\le1/128$，在第二种情形下，该比值为 $1/256$。
+因此
+\begin{equation}
+ 0<\delta\le D/128,
+ \qquad Z_i-Y_i\le K/128<D/128.
+ \label{eq:shrink-slack}
+\end{equation}
+定义
+\[
+ A'_i=\begin{cases}
+ A_i+\delta,&\text{若标号为 }+,\\
+ A_i,&\text{若标号为 }-.
+ \end{cases}
+\]
+将 $(A,D)$ 替换为 $(A',D')$。
+
+\begin{lemma}
+\label{lem:box-invariant}
+这次迭代中的每个盒都包含 $Y$ 和 $Z$。迭代
+至多调用 $128(d_0+1)$ 次 $\cL$，并以 $D\le K$ 结束。
+\end{lemma}
+\begin{proof}
+上文已经证明初始盒的包含关系。在标号为正号的坐标处，
+由式~\eqref{eq:label-exclusions} 和~\eqref{eq:shrink-slack} 可得
+\[
+ Y_i>Z_i-D/128>A_i+D/32-D/128
+       =A_i+3D/128\ge A_i+\delta.
+\]
+因此，下端点可增大 $\delta$，上端点
+保持不变。在标号为负号的坐标处，由相同的不等式
+得到
+\[
+ Z_i<Y_i+D/128<u_i-D/32+D/128
+       =u_i-3D/128\le u_i-\delta.
+\]
+上端点可减小 $\delta$，下端点保持
+不变。这就对两个比较向量证明了归纳步骤。
+
+在每个指数下，容许的尾数只有 $128$ 个，且
+指数从不增大。因此，严格递减的宽度序列
+在到达停止范围之前至多有 $128(d_0+1)$ 项，
+停止范围包含指数为零时的所有容许宽度。
+\end{proof}
+
+终止时，由 $Y\le x\le Z$ 和上述不变量可得
+$A_i\le x_i\le A_i+D$。因此
+\begin{equation}
+ \left|\frac{A_i}{S}-v_i(\lambda)\right|
+ \le\frac KS=\frac1{16H}.
+ \label{eq:fixedpoint-error}
+\end{equation}
+此时由定理~\ref{thm:discount} 得
+\begin{equation}
+ \left|\frac{A_i}{S}-\val(i)\right|\le\frac1{8H}.
+ \label{eq:final-error}
+\end{equation}
+恰好输出满足下式的那些指标，
+\begin{equation}
+ \frac{A_i}{S}\ge-\frac1{2H},
+ \quad\text{等价地}\quad A_i\ge-8K.
+ \label{eq:output-test}
+\end{equation}
+若 $\val(i)=0$，则由式~\eqref{eq:final-error} 知 $A_i/S$ 至少为
+$-1/(8H)$，所以该指标包括在内。若 $\val(i)>0$，也有同样的结论。
+若 $\val(i)<0$，则由定理~\ref{thm:discount} 中的价值间隙
+得 $A_i/S\le-1/H+1/(8H)=-7/(8H)$，故该指标被排除。
+这就证明了结果的精确正确性，包括价值恰为零的情形。
+
+\subsection{比特复杂度与统一性}
+\label{subsec:bit-complexity}
+
+还须证明，可能很大的整数宽度不会
+产生很大的递归树，而且每项局部计算都只有
+多项式比特代价。第一点用到了
+第~\ref{sec:labeling} 节的质量乘积秩，第二点则用到了显式的二进制编码。
+
+由于每个顶点都有出边，且输入是显式给出的，所以
+$n,|E|=O(L+1)$。由概率和报酬的二进制长度可知
+\[
+ \log_2 Q=O(L+1),\qquad \log_2 W=O(L+1),\qquad
+ \log_2 A_0=O((L+2)^2).
+\]
+特别地，式~\eqref{eq:application-parameters} 及
+式~\eqref{eq:initial-box} 中的整数都只有 $O((L+2)^2)$ 个比特，且
+$d_0=O((L+2)^2)$。读取输入并用通常的精确算术
+构造这些整数只需要多项式时间。每个递归盒都包含在其
+父盒内，每个外层盒都包含在初始盒内。因此，所有盒的
+端点、枢轴坐标及 $F$ 的整数自变量都具有
+多项式量级的二进制长度。
+
+对整数向量 $t$，计算 $F_i(t)$ 所用的量为
+\begin{equation}
+ \frac{S w(e)+(N-1)t_j}{N},\qquad e:i\longrightarrow j.
+ \label{eq:exact-evaluation}
+\end{equation}
+Max 和 Min 取精确的极值。在机会顶点处，将编码的
+概率写为 $p(e)=c_e/d_e$，其中 $d_e>0$。相应的加权和可用
+公分母 $QN$ 和下列整数分子构成，
+\[
+ \sum_{e:i\to j}c_e\frac{Q}{d_e}
+           \bigl(Sw(e)+(N-1)t_j\bigr).
+\]
+每个 $d_e$ 都整除 $Q$，即使输入分数未约分也是如此。
+由此公式可知，进行一次求值及对其逐坐标向下取整
+都只有多项式比特长度和多项式比特代价。零概率和
+平行边不需要特殊处理。
+
+考虑一次外层调用，其初始质量为 $a_i=b_i=1/n$。
+对于递归调用，置
+\[
+ \mu=\min_i a_i b_i,\qquad \rho=\frac{32}{25},\qquad
+ B(\mu)=\min\{j\in\Z_{\ge0}:\rho^j\mu>1\}.
+\]
+初值 $B_0=B(1/n^2)$ 为 $O(\log(n+1))$，这包括
+$n=1$ 的情形，此时 $B_0=1$。每条递归边都使 $d+B$ 减小。
+只有给出暂定标号的子调用可能使 $B$ 保持不变，而它使
+$d$ 减少一。其他每个子调用都使 $B$ 至少减少一，且
+不使 $d$ 增加。因此深度至多为
+\[
+ \Lambda=d_0+B_0,
+\]
+且任意一条从根到某节点的路径至多含有 $B_0$ 条使 $B$ 减小的边。
+在每个节点处，至多有一个保持 $B$ 不变的子调用，并至多有
+\[
+ s_*=2(1024n+1)+1=2048n+3
+\]
+个其他子调用，其中第一项对应两遍枢轴扫描，
+最后一项对应重赋权调用。
+
+一条长度为 $\ell$、含有 $j$ 条使 $B$ 减小的边的路径由
+这 $j$ 条边的位置以及在每个这样的位置所作的至多 $s_*$ 种选择之一确定，
+另一种子调用若存在就是唯一的。因此，节点总数
+至多为
+\begin{align}
+ \sum_{\ell=0}^{\Lambda}\sum_{j=0}^{\min(\ell,B_0)}
+       \binom{\ell}{j}s_*^j
+ &\le (\Lambda+1)(B_0+1)(1+\Lambda s_*)^{B_0} \\
+ &=2^{O((\log_2(L+2))^2)}.
+ \label{eq:tree-bound}
+\end{align}
+区分这两类子调用至关重要，
+因为尽管深度可能是 $L$ 的多项式量级，在任一条路径上
+却只会有 $O(\log(n+1))$ 次分支选择。
+
+所有质量都可以作为未约分的正分数存储。一条改变
+质量的边将每个质量乘以某个固定的有理常数集合中的
+一个常数，所以其分子和分母的长度
+至多增加一个常数。另一种边不改变质量。因此，
+质量的编码长度是多项式量级的（实际上是 $O(\log(n+1))$），每一次比较、
+更新及不依赖于支撑的基本情形检验都只有多项式比特代价。
+算法不计算 $B$，该量只用于这里的分析。
+
+除各子调用外，一次非基本调用进行 $O(n+1)$ 次枢轴更新
+及相应的向量运算，这些操作都只有多项式比特代价。在
+宽度基本情形中，由 $d<12$ 可得 $D\le255\cdot2^{11}$，是绝对
+常数，所以经裁剪的向下取整迭代至多使用 $1+nD$ 次
+多项式代价的求值。质量基本情形也只需多项式时间。
+因此，在略去多项式因子的意义下，式~\eqref{eq:tree-bound} 给出一次外层
+调用的比特代价的上界。由引理~\ref{lem:box-invariant} 可知
+外层调用的次数也以多项式为界。
+
+最后，所有循环、同值处理规则、整数运算及递归调用
+均由不依赖于输入的有限算法指定。采用
+深度优先实现时，存储一个深度为多项式量级的栈，其中
+每条记录的长度也是多项式量级。在确定性图灵机上，扫描这样的栈或
+复制一条记录至多使每次局部操作的代价
+增加一个多项式因子。最后的整数检验
+式~\eqref{eq:output-test} 及输出都只需多项式时间。
+把这些因子吸收到式~\eqref{eq:tree-bound} 中即得上界
+$2^{C(\log_2(L+2))^2}$，其中 $C$ 为某个绝对常数。至此
+定理~\ref{thm:main} 得证。

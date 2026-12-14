@@ -1,0 +1,608 @@
+\section{折扣单调映射的同时标号}
+\label{sec:labeling}
+
+现在构造一组标号，使我们可以缩小盒，
+同时仍将折扣不动点周围的整数比较向量
+保留在盒内。这一构造只依赖于序以及映射在所有坐标
+同时作相同平移时的变化规律。因此，我们采用如下抽象
+设定。设 $n\ge1$，且 $F:\R^n\to\R^n$ 满足
+\begin{equation}
+ t\le t'\ \Longrightarrow\ F(t)\le F(t'),\qquad
+ F(t+c\one)=F(t)+\gamma c\one
+ \quad(t\in\R^n,\ c\in\R),\qquad 0<\gamma<1.
+ \label{eq:label-map}
+\end{equation}
+本节所有向量不等式、最小值、最大值以及向下取整运算
+都按坐标理解。算法使用 $F$ 的唯一方式是计算
+$\lfloor F(t)\rfloor$ 的值，这里 $t$ 为整数向量。
+
+两次枢轴扫描及随后的质量调整，是对
+以下文献中同时标号构造的改编，参见
+\cite[第~4--5~节]{OpenAI2026Deterministic}。本文的算子具有
+式~\eqref{eq:label-map} 中的折扣平移规律。
+以下证明直接建立所需的标号定理。
+使上述改编成为可能的，正是各个见证所作平移的
+符号。
+
+\subsection{见证与标号保证}
+
+输入由 $A\in\Z^n$、宽度
+\begin{equation}
+ D=h2^d,\qquad 128\le h\le255,\quad h,d\in\Z,\quad d\ge0,
+ \label{eq:label-width}
+\end{equation}
+以及正有理质量向量 $a,b\in\mathbb Q_{>0}^n$ 组成。
+记 $u=A+D\one$、$P=D/32$，并记
+$a(S)=\sum_{i\in S}a_i$、$b(S)=\sum_{i\in S}b_i$，其中
+$S\subseteq\{1,\ldots,n\}$。式
+\eqref{eq:label-width} 中的表示是唯一的。尾数的取值范围
+很短，这使我们在后面可以按较小的相对幅度减小宽度。
+
+\begin{definition}[见证与申领]
+\label{def:label-witness}
+称整数向量 $y\in[A,u]$ 为\emph{盒中的下解}，如果
+\[
+ F_i(y)\ge y_i\quad\text{对每个 }i\in S_y,
+ \qquad S_y=\{i:y_i>A_i\}.
+\]
+若还有 $a(S_y)\le1$，则称它是一个\emph{正见证}。它申领
+满足如下条件的指标 $i$，即 $y_i\ge u_i-P$。
+
+称整数向量 $z\in[A,u]$ 为\emph{盒中的上解}，如果
+\[
+ F_i(z)\le z_i\quad\text{对每个 }i\in S_z,
+ \qquad S_z=\{i:z_i<u_i\}.
+\]
+若还有 $b(S_z)\le1$，则称它是一个\emph{负见证}。它申领
+满足如下条件的指标 $i$，即 $z_i\le A_i+P$。
+集合 $S_y,S_z$ 分别是二者的支撑。若一个见证至少
+申领一个指标，则称它是\emph{相关的}。
+\end{definition}
+
+由于 $0<P<D$，每个申领指标都属于相应见证的支撑。
+输出必须同时满足所有这些申领要求，尽管
+算法并未收到任何见证作为输入，也不会搜索见证。
+
+\begin{theorem}[递归同时标号]
+\label{thm:labeling}
+设 $F:\R^n\to\R^n$ 满足式~\eqref{eq:label-map}。
+存在一个必定终止的确定性过程 $\cL(A,D,a,b)$，
+它使用 $\lfloor F(t)\rfloor$ 的精确求值（其中 $t\in\Z^n$）
+以及整数和有理数运算，并具有以下保证。
+对于符合式~\eqref{eq:label-width} 以及
+定义~\ref{def:label-witness} 的每个输入，其输出
+$\ell\in\{+,-\}^n$ 满足
+\[
+ \begin{aligned}
+ y_i\ge A_i+D-P&\ \Longrightarrow\ \ell_i=+
+       &&\text{对每个正见证 }y,\\
+ z_i\le A_i+P&\ \Longrightarrow\ \ell_i=-
+       &&\text{对每个负见证 }z.
+ \end{aligned}
+\]
+\end{theorem}
+
+只用下面的有限盒迭代就可推出
+标号的存在性。递归构造的目的是
+在获得这些标号的同时，使分支数可控且秩递减，
+如引理~\ref{lem:label-rank} 所述，从而将对宽度数值的依赖
+转化为对其指数的依赖。
+
+\begin{lemma}[比较与有限盒迭代]
+\label{lem:label-comparison}
+同一盒中的任意下解 $y$ 和上解 $z$ 都满足
+$y\le z$。从 $t^0=u$ 开始，迭代
+\begin{equation}
+ t^{m+1}=T(t^m),\qquad
+ T(t)=\min\{u,\max\{A,\lfloor F(t)\rfloor\}\},
+ \label{eq:label-floor}
+\end{equation}
+将在向量 $t^*$ 处停止，至多需要 $nD+1$ 次 $T$ 的求值。
+对每一对这样的 $y,z$ 都有 $y\le t^*\le z$。
+\end{lemma}
+
+\begin{proof}
+若 $m=\max_j(y_j-z_j)>0$，则选取 $i$ 使得 $y_i-z_i=m$。
+由于 $y_i>z_i\ge A_i$ 且 $z_i<y_i\le u_i$，定义中的两个
+不等式在 $i$ 处都成立。由单调性及各坐标同时作相同平移的
+规律得到
+\[
+ m\le F_i(y)-F_i(z)
+   \le F_i(z+m\one)-F_i(z)=\gamma m,
+\]
+矛盾。
+
+映射 $T$ 将该有限整数盒映入自身且单调。
+又有 $T(u)\le u$，故由归纳得 $t^{m+1}\le t^m$。
+每个发生变化的步骤都使非负整数
+$\sum_i(t_i^m-A_i)$ 至少减少一。其初值为 $nD$，
+这就证明了终止步数的上界，最后的无变化步骤也已
+计入其中。
+
+对整数向量 $y\in[A,u]$，下解条件等价于
+$y\le T(y)$。事实上，若 $y_i>A_i$，则后一个不等式在该坐标上
+等价于 $y_i\le\lfloor F_i(y)\rfloor$，在其余
+坐标上则自动成立。若 $y$ 是下解，归纳
+可得 $y\le t^m$，因为由 $y\le t^m$ 可推出
+$y\le T(y)\le T(t^m)=t^{m+1}$。因此 $y\le t^*$。
+不动点 $t^*=T(t^*)$ 本身是下解，而
+由比较原理，$t^*\le z$ 对每个上解 $z$ 都成立。
+\end{proof}
+
+\subsection{递归过程}
+
+在整数枢轴处作偶数宽度 $r$ 的\emph{居中调用}（枢轴为 $k$），
+是指使用所示质量作调用 $\cL(k-(r/2)\one,r,a',b')$。
+所有调用均使用同一映射 $F$。在非基本调用中，令
+\begin{equation}
+ c=A+\frac D2\one,\qquad M=\frac D8,\qquad
+ q=\frac D{128},\qquad p=\frac q{32}=\frac D{4096}.
+ \label{eq:label-scales}
+\end{equation}
+枢轴将保持在 $c-M\one$ 与 $c+M\one$ 之间。
+两次扫描都使用较窄的居中盒，以直接确定部分标号，
+并对其余见证作出安排，使得随后的质量
+调整保持其容许性。向下扫描保持
+正号质量不变，向上扫描保持负号质量不变。
+最后一次较宽的居中调用给出用于改变两个
+质量向量的符号。
+
+\medskip
+\noindent\textbf{过程 $\cL(A,D,a,b)$。}
+执行首个适用的基本情形。如果两个基本情形都不适用，则依次
+执行步骤~3--6。
+\begin{enumerate}
+\item \textbf{质量基本情形。}
+若 $a_i b_i>1$ 对每个 $i$ 都成立，则返回 $+$ 作为坐标 $i$ 处的标号，条件是 $b_i>1$，
+否则返回 $-$。
+
+\item \textbf{宽度基本情形。}
+若 $d<12$，则计算 $t^*$，所用公式为式~\eqref{eq:label-floor}。
+返回 $+$ 作为坐标 $i$ 处的标号，条件是 $t_i^*>A_i+D/2$，否则返回 $-$。
+
+\item \textbf{向下扫描。}
+初始化 $k=c$。作宽度为 $q$、以 $k$ 为中心的调用，
+质量取 $(a,\frac43 b)$，再使用所得标号，按下式
+同时更新所有坐标，
+\begin{equation}
+ k_i^{\mathrm{new}}=
+ \begin{cases}
+  \max\{c_i-M,k_i-p\},&\text{若子调用给 }i\text{ 的标号为 }-,\\
+  k_i,&\text{若子调用给 }i\text{ 的标号为 }+.
+ \end{cases}
+ \label{eq:label-down-update}
+\end{equation}
+将 $k$ 换为 $k^{\mathrm{new}}$，重复上述操作，直至某次更新使
+枢轴保持不变。将最后这个枢轴记为 $k^{\downarrow}$，并令
+\begin{equation}
+ I_- =\{i:k_i^{\downarrow}<c_i-P\}.
+ \label{eq:label-minus-override}
+\end{equation}
+
+\item \textbf{向上扫描。}
+从 $k=k^{\downarrow}$ 出发。作宽度为 $q$、以 $k$ 为中心的调用，
+质量取 $(\frac43 a,b)$，并按下式同时更新，
+\begin{equation}
+ k_i^{\mathrm{new}}=
+ \begin{cases}
+  \min\{c_i+M,k_i+p\},&\text{若子调用给 }i\text{ 的标号为 }+,\\
+  k_i,&\text{若子调用给 }i\text{ 的标号为 }-.
+ \end{cases}
+ \label{eq:label-up-update}
+\end{equation}
+将 $k$ 换为 $k^{\mathrm{new}}$，重复上述操作，直至某次更新
+不产生变化。将最后的枢轴记为 $k^f$，并令
+\begin{equation}
+ I_+ =\{i:k_i^f>c_i+P\}.
+ \label{eq:label-plus-override}
+\end{equation}
+
+\item \textbf{暂定标号与新质量。}
+作宽度为 $D/2$、以 $k^f$ 为中心的调用，质量取 $(a,b)$。
+根据其输出 $\ell^0$，定义
+\begin{equation}
+ (\bar a_i,\bar b_i)=
+ \begin{cases}
+  (\frac45 a_i,\frac85 b_i),&\ell_i^0=+,\\[1mm]
+  (\frac85 a_i,\frac45 b_i),&\ell_i^0=-.
+ \end{cases}
+ \label{eq:label-reweight}
+\end{equation}
+
+\item \textbf{后续调用与标号覆写。}
+调用 $\cL(A,D,\bar a,\bar b)$。将其输出中
+$I_-$ 上的符号改为 $-$，将 $I_+\setminus I_-$ 上的符号改为 $+$。
+返回这一标号向量。
+\end{enumerate}
+
+每次扫描都包含最后一次子调用，即更新不产生变化的那次调用。
+该调用将在停止时的枢轴处证实一个质量不等式。同一次
+更新中的全部坐标都使用相同的旧枢轴及相同的子调用
+输出，坐标的更新与次序无关。
+
+扫描的目的是实现如下质量性质。考虑任意
+在自身的覆写集之外有申领的见证，其中 $I_+$ 为正
+见证的覆写集，$I_-$ 为负见证的覆写集。在其支撑中，
+暂定标号与其符号一致的坐标的总质量将大于
+$3/4$。这里，质量对正见证指 $a$-质量，对负见证指 $b$-质量。
+该见证原先的总质量至多为一，故
+步骤~5 将使其新总质量小于
+\[
+                  \frac85-\frac45\cdot\frac34=1.
+\]
+因此，在保持原盒不变的后续调用中，它将仍然
+是见证。与此同时，每个乘积 $a_i b_i$ 都乘以
+$32/25$。我们先利用这种乘积增长来证明终止性，
+随后通过对见证的分析证明上述质量性质，
+从而证明正确性。
+
+\begin{lemma}[有效的盒与有界的扫描次数]
+\label{lem:label-mechanics}
+每个子输入都有效，且相应盒包含在其父盒内。
+若各次子调用均终止，则每次枢轴扫描至多进行
+$1024n+1$ 次调用。宽度基本情形至多进行
+$522240n+1$ 次 $\lfloor F\rfloor$ 的求值。
+\end{lemma}
+
+\begin{proof}
+在非基本调用中 $d\ge12$，所以 $c,M,q,p$ 及半宽
+$q/2,D/4$ 都是整数。各居中盒的宽度具有容许的
+表示 $q=h2^{d-7}$ 和 $D/2=h2^{d-1}$。
+枢轴的限幅使得 $c-M\one\le k\le c+M\one$ 成立，而居中
+盒的宽度为 $r\le D/2$。其边界满足
+\[
+ k-\frac r2\one\ge A+\frac D8\one\ge A,
+ \qquad
+ k+\frac r2\one\le A+\frac{7D}8\one\le u.
+\]
+后续调用使用同一个盒。所有质量都仍是正
+有理数。
+
+每个枢轴坐标都落在间距为 $p$ 且经过
+$c_i$ 的网格上，因为 $M/p=512$ 是整数。每当更新产生变化时，
+就有某个坐标移动了 $p$。每个坐标在一次扫描中都单调
+变化，总共至多移动 $2M$ 的距离，因而至多移动 $1024$ 次。
+产生变化的更新至多有 $1024n$ 次，最后再作一次
+不产生变化的更新。最后，由 $d<12$ 可知
+$D\le255\cdot2^{11}=522240$，所以宽度基本情形的界由
+引理~\ref{lem:label-comparison} 得到。
+\end{proof}
+
+后续调用保持宽度不变，所以仅靠宽度减小
+无法证明终止性。质量乘积提供了所缺的
+度量。定义
+\begin{equation}
+ \mu(a,b)=\min_i a_i b_i,\qquad \rho=\frac{32}{25},\qquad
+ B(\mu)=\min\{j\in\Z_{\ge0}:\rho^j\mu>1\}.
+ \label{eq:label-budget}
+\end{equation}
+这个整数只在证明中使用，过程不计算它。
+
+\begin{lemma}[秩与分支]
+\label{lem:label-rank}
+该过程必定终止。对于非基本调用，每个子调用的
+秩 $d+B(\mu(a,b))$ 都变小。恰有一个子调用保持 $B$ 不变，
+即暂定调用，它将 $d$ 减小一。其余子调用至多有
+$2048n+3$ 个，每个都使 $B$ 至少减小一，且
+不增大 $d$。
+\end{lemma}
+
+\begin{proof}
+在非基本调用中 $B(\mu)>0$，否则质量基本情形
+就会适用。只要 $\mu'\ge\rho\mu$，由定义就有
+$B(\mu')\le B(\mu)-1$。两次枢轴扫描都将每个质量
+乘积乘以 $4/3\ge\rho$。后续调用将每个质量
+乘积乘以 $(4/5)(8/5)=\rho$，与暂定
+标号无关。这些子调用使 $B$ 减小，使 $d$ 保持不变或减小。
+只有暂定调用保持质量不变。它将宽度减半，
+将 $d$ 减小一。这就证明了关于秩的断言。
+
+对非负的秩作归纳即可证明终止性。基本情形
+由其定义及引理~\ref{lem:label-mechanics} 可知均在有限步内终止。
+在非基本调用中，由归纳假设可知每个子调用都终止，于是每次
+枢轴扫描的界都适用。使
+$B$ 减小的子调用至多有 $2(1024n+1)+1=2048n+3$ 个。
+\end{proof}
+
+\subsection{将见证平移至居中盒内}
+
+为了分析标号，我们跟踪任意一个父见证在
+各次居中调用中的变化。平移使它相对于
+枢轴的最大偏差落在子盒的一侧边界上，裁剪则去掉
+了偏差远低于这一最大值的坐标。利用剩余的支撑，
+可以确定当一次枢轴扫描停止时，
+必然集中在最大偏差附近的质量。
+
+固定一个非基本输入及一个枢轴 $k\in[c-M\one,c+M\one]$。
+对相关正见证 $y$，定义其\emph{峰值}及
+\emph{间隙}如下，
+\begin{equation}
+ s_y(k)=\max_i(y_i-k_i),\qquad
+ g_i^y(k)=s_y(k)-(y_i-k_i).
+ \label{eq:label-plus-gaps}
+\end{equation}
+对相关负见证 $z$，令
+\begin{equation}
+ s_z(k)=\max_i(k_i-z_i),\qquad
+ g_i^z(k)=s_z(k)-(k_i-z_i).
+ \label{eq:label-minus-gaps}
+\end{equation}
+间隙均为非负整数，且至少有一个间隙为零。
+以下引理同时处理两种符号，包括由
+折扣因子带来的不等式。
+
+\begin{lemma}[平移与裁剪]
+\label{lem:label-translation}
+设 $r\in\{q,D/2\}$，并设 $y$ 或 $z$ 为父盒的一个相关
+见证。根据它的符号，分别定义
+\begin{equation}
+ \begin{aligned}
+ y'_i&=\max\{k_i-r/2,\ y_i-s_y(k)+r/2\},\\
+ z'_i&=\min\{k_i+r/2,\ z_i+s_z(k)-r/2\}.
+ \end{aligned}
+ \label{eq:label-translation}
+\end{equation}
+所得向量分别是整数下解或整数上解，
+所在的居中盒宽度为 $r$。其支撑恰为
+$\{i:g_i(k)<r\}$，包含在父见证的支撑内。
+它申领满足 $g_i(k)\le r/32$ 的每个指标。只要
+其支撑相对于子调用中对应符号的质量向量具有
+至多为一的质量，它就是该子调用的见证。
+\end{lemma}
+
+\begin{proof}
+在两种情形下，父见证的一个申领都给出
+\begin{equation}
+ s(k)\ge D/2-M-P=11D/32.
+ \label{eq:label-peak-lower}
+\end{equation}
+在父见证的支撑之外，有 $y_i=A_i$ 或 $z_i=u_i$。
+相应的偏差至多为 $-D/2+M=-3D/8$，
+所以其间隙至少为 $23D/32>D/2$。这样的指标不可能
+属于 $\{i:g_i(k)<r\}$。
+
+在裁剪之前，
+式~\eqref{eq:label-translation} 右端的两个表达式分别为
+\[
+ k_i+r/2-g_i^y(k),\qquad
+ k_i-r/2+g_i^z(k),
+\]
+它们位于远端边界的正确一侧，
+在另一侧边界处进行裁剪后，向量就落在子盒内。
+由这些表达式还可直接看出，支撑恰好是
+间隙严格小于 $r$ 的指标集，每个至多为
+$r/32$ 的间隙都给出一个申领。
+
+对正号情形，令 $t=-s_y(k)+r/2<0$，其中严格不等式
+由式~\eqref{eq:label-peak-lower} 及 $r/2\le D/4$ 得到。
+有 $y'\ge y+t\one$。对于子支撑中的指标，
+上式在该坐标处取等号，且父盒中的下解
+不等式适用。因此
+\[
+ F_i(y')\ge F_i(y+t\one)=F_i(y)+\gamma t
+          \ge y_i+t=y'_i,
+\]
+这里利用了 $\gamma t\ge t$。对负号情形，令
+$t=s_z(k)-r/2>0$。此时 $z'\le z+t\one$，在子支撑上逐坐标
+取等号，且有
+\[
+ F_i(z')\le F_i(z+t\one)=F_i(z)+\gamma t
+          \le z_i+t=z'_i,
+\]
+这里利用了 $\gamma t\le t$。这样，所需的不等式在
+平移和裁剪后依然成立。所述质量条件正是
+成为子见证还须具备的条件。
+\end{proof}
+
+\subsection{两次枢轴扫描所保证的性质}
+
+我们对前面引理中的秩作归纳来证明正确性，见
+引理~\ref{lem:label-rank}。在本小节的余下部分，
+固定一个非基本调用，假设其所有子调用均满足
+定理~\ref{thm:labeling}。除非另有说明，见证、支撑及申领
+均指父输入的相应对象。
+
+在每次扫描中，质量保持不变的符号会保护自身的
+峰值，也就是说，充分接近该峰值的坐标一定会得到相应符号，
+并保持不动。相反符号的各个质量则乘以
+$4/3$。于是在最后一次不产生变化的更新时，该相反符号的任何一个
+在自身覆写集之外有申领的见证，在其峰值附近的质量都必然大于
+$3/4$。下面两个引理将精确表述
+这些结论。
+
+\begin{lemma}[向下扫描]
+\label{lem:label-down}
+对每个相关正见证 $y$，峰值 $s_y(k)$ 在整个
+向下扫描过程中恒定，且至多为 $D/2$。没有正见证
+申领 $I_-$ 中的指标。任一负见证 $z$，只要在
+$I_-$ 之外有申领，就满足
+\begin{equation}
+ b\bigl(\{i:g_i^z(k^{\downarrow})<q\}\bigr)>3/4.
+ \label{eq:label-down-mass}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+固定相关正见证 $y$，考虑从 $k$ 开始的一次更新。
+取宽度为 $q$ 的平移，如引理~\ref{lem:label-translation} 所述，所得向量
+是子调用的正见证，因为正号质量未变，
+且其支撑包含在 $S_y$ 中。其申领包括所有
+满足 $g_i^y(k)\le q/32=p$ 的指标。子调用给它们的标号
+均为 $+$，故它们不动。特别地，每个达到峰值的坐标
+继续达到原来的峰值。
+
+对任意其他坐标，令 $\delta_i=k_i-k_i^{\mathrm{new}}$。
+则 $0\le\delta_i\le p$，并且
+\[
+ y_i-k_i^{\mathrm{new}}
+   =s_y(k)-g_i^y(k)+\delta_i<s_y(k).
+\]
+因此，即使有多个坐标同时移动，也没有一个
+移动的坐标达到原来的峰值。故峰值不变。在
+初始枢轴 $c$ 处，由 $y\le u$ 可知 $s_y(c)\le D/2$。若 $y$
+申领 $i$，则可得
+\[
+ k_i^{\downarrow}\ge y_i-D/2
+    \ge A_i+D/2-P=c_i-P,
+\]
+所以 $i\notin I_-$。
+
+关于质量的断言，设 $z$ 申领 $j\notin I_-$。则
+$k_j^{\downarrow}\ge c_j-P$ 且 $z_j\le A_j+P$，于是
+\begin{equation}
+ s_z(k^{\downarrow})\ge D/2-2P=7D/16>D/2-M.
+ \label{eq:label-down-uncapped}
+\end{equation}
+而在达到下限的坐标 $k_i^{\downarrow}=c_i-M$ 处，
+有 $k_i^{\downarrow}-z_i\le D/2-M$，因为 $z_i\ge A_i$。
+因此，每个达到峰值的坐标都严格高于下限。
+
+若式~\eqref{eq:label-down-mass} 中的质量至多为
+$3/4$，则宽度为 $q$ 时 $z$ 经平移所得向量的支撑质量
+在最后一次子调用的负号质量 $\frac43 b$ 下至多为一。
+它将是负见证，且会申领每个达到峰值的坐标。
+子调用会将这样的坐标标为 $-$，而该坐标高于下限，
+因而必须向下移动。这与此次更新
+不产生变化矛盾。因此该质量严格大于
+$3/4$。
+\end{proof}
+
+\begin{lemma}[向上扫描]
+\label{lem:label-up}
+对每个相关负见证 $z$，峰值 $s_z(k)$ 在整个
+向上扫描过程中恒定，且至多为 $D/2$。没有负见证
+申领 $I_+$ 中的指标。在最终枢轴处，以下质量
+不等式成立，
+\begin{align}
+ b\bigl(\{i:g_i^z(k^f)<q\}\bigr)&>3/4
+ &&\text{若 $z$ 在 $I_-$ 之外有申领},
+ \label{eq:label-final-minus-mass}\\
+ a\bigl(\{i:g_i^y(k^f)<q\}\bigr)&>3/4
+ &&\text{若 $y$ 在 $I_+$ 之外有申领}.
+ \label{eq:label-final-plus-mass}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+固定相关负见证 $z$。在宽度为 $q$ 时，平移所得向量是
+本次扫描中每个子调用的负见证，因为负号质量
+未变。所有满足 $g_i^z(k)\le p$ 的坐标一定得到
+$-$ 且保持不动。特别地，达到峰值的坐标保持不动。
+在满足 $g_i^z(k)>p$ 的坐标处，记
+$\delta_i=k_i^{\mathrm{new}}-k_i\in[0,p]$。则
+\[
+ k_i^{\mathrm{new}}-z_i
+    =s_z(k)-g_i^z(k)+\delta_i<s_z(k).
+\]
+没有坐标超过峰值，故峰值恒定。在
+起始枢轴处，$k^{\downarrow}\le c$ 且 $z\ge A$，故峰值至多为
+$D/2$。因此，若负见证申领 $i$，则有
+\[
+ k_i^f\le z_i+D/2\le A_i+P+D/2=c_i+P,
+\]
+这就将 $i$ 排除在 $I_+$ 之外。由于峰值恒定，且 $k$
+在本次扫描中只增不减，故每个间隙 $g_i^z(k)$ 都
+不增。因此，间隙小于 $q$ 的指标集只会扩大，
+故由式~\eqref{eq:label-down-mass} 可推出
+式~\eqref{eq:label-final-minus-mass}。
+
+现在设正见证 $y$ 申领 $j\notin I_+$。在最终
+枢轴处，$k_j^f\le c_j+P$ 且 $y_j\ge A_j+D-P$，所以
+\[
+ s_y(k^f)\ge D/2-2P=7D/16>D/2-M.
+\]
+在达到上限的坐标 $k_i^f=c_i+M$ 处，有
+$y_i-k_i^f\le D/2-M$，因为 $y_i\le u_i$。每个达到峰值的
+坐标都严格低于上限。若
+式~\eqref{eq:label-final-plus-mass} 中的质量至多为 $3/4$，
+则在宽度为 $q$ 时，平移所得向量将是最后一次子调用的
+正见证，因为该子调用的正号质量为 $\frac43 a$。每个达到峰值的坐标
+都会被标为 $+$ 并向上移动，这与最后一次更新
+不产生变化矛盾。余下的不等式得证。
+\end{proof}
+
+至此，两次扫描已将申领分为两类，一类可以
+安全地接受标号覆写，另一类的见证则有相当多的
+质量位于 $k^f$ 处的峰值附近。较宽的暂定调用把
+这些质量都标上见证的符号。于是，减小该符号对应的质量
+就能使其余每个见证在后续调用中仍然容许。
+图~\ref{fig:labeling-passes} 概括了两次扫描如何提供
+这最后一步所用的信息。
+
+\begin{figure}[!htb]
+ \centering
+ \input{figures/labeling}
+ \caption{两次扫描各自保持一个符号的峰值不变，并得到相反符号的
+ 质量不等式。剩余见证指的是在自身
+ 覆写集之外有申领的见证，正见证的覆写集为 $I_+$，负见证的为 $I_-$。
+ 向上扫描保持了向下扫描
+ 所得到的质量不等式。}
+ \label{fig:labeling-passes}
+\end{figure}
+
+\subsection{质量重赋权及证明的完成}
+
+\begin{proof}[定理~\ref{thm:labeling} 的证明]
+终止性由引理~\ref{lem:label-rank} 得到。我们对同一个秩
+作归纳来证明标号保证。在质量
+基本情形中，标号为 $+$ 的指标满足 $b_i>1$，因而没有负见证
+能使其支撑包含该指标，更不能申领它。对于
+标号为 $-$ 的指标，有 $b_i\le1$ 且 $a_i b_i>1$，故 $a_i>1$，
+没有正见证能申领它。两个保证均得证。
+
+在宽度基本情形中，由引理~\ref{lem:label-comparison} 可知
+$y\le t^*\le z$ 对所有见证都成立。正申领必然给出
+$t_i^*\ge u_i-P>A_i+D/2$，负申领必然给出
+$t_i^*\le A_i+P<A_i+D/2$。所以返回的符号正确。
+
+对于非基本调用，假设其所有子调用都正确。令
+$Q_+=\{i:\ell_i^0=+\}$ 及 $Q_-=\{i:\ell_i^0=-\}$ 为
+暂定符号集。考虑一个正见证 $y$，它在
+$I_+$ 之外有申领。由式~\eqref{eq:label-final-plus-mass}，
+集合 $G_y=\{i:g_i^y(k^f)<q\}$ 的 $a$-质量大于
+$3/4$。它包含在 $S_y$ 中，见引理~\ref{lem:label-translation}。
+取宽度 $r=D/2$，对暂定调用应用该引理。
+由于正号质量不变，故平移所得向量是
+正见证。由于
+\[
+ q=D/128<D/64=r/32,
+\]
+$G_y$ 中的每个指标都被这一平移后的见证申领。
+由子调用的保证，这些指标都属于 $Q_+$。
+因此
+\begin{equation}
+ \bar a(S_y)
+   =\frac85 a(S_y)-\frac45 a(S_y\cap Q_+)
+   <\frac85-\frac45\cdot\frac34=1.
+ \label{eq:label-plus-survives}
+\end{equation}
+父向量 $y$ 仍是未改变的盒中的下解，
+所以它是后续调用的正见证。
+
+对于在覆写集之外有申领的负见证 $z$（这里覆写集为 $I_-$），集合
+$G_z=\{i:g_i^z(k^f)<q\}$ 的 $b$-质量大于 $3/4$，这是由
+式~\eqref{eq:label-final-minus-mass} 得到的。该集合包含在 $S_z$ 中。
+宽度为 $D/2$ 时的负号平移给出暂定调用的
+一个见证，因为负号质量不变。$G_z$ 中的每个指标
+都被该见证申领，因而属于 $Q_-$。所以
+\begin{equation}
+ \bar b(S_z)
+   =\frac85 b(S_z)-\frac45 b(S_z\cap Q_-)
+   <\frac85-\frac45\cdot\frac34=1.
+ \label{eq:label-minus-survives}
+\end{equation}
+同一个向量 $z$ 是后续调用的负见证。
+
+最后需要检查标号覆写后的所有申领。设 $y$
+申领 $i$。由引理~\ref{lem:label-down} 得 $i\notin I_-$。
+若 $i\in I_+$，则将其标号覆写为正号。若 $i\notin I_+$，
+则式~\eqref{eq:label-plus-survives} 对 $y$ 适用，
+后续调用将 $i$ 标为 $+$，且覆写不会改变该标号。
+现在设 $z$ 申领 $i$。由引理~\ref{lem:label-up} 得
+$i\notin I_+$。若 $i\in I_-$，则将其标号覆写为负号。
+否则，式~\eqref{eq:label-minus-survives} 对 $z$ 适用，
+而后续调用给出的负号标记不变。特别地，
+$I_-\cap I_+$ 中没有任何一种符号的申领，故所规定的
+标号覆写优先次序不会引起冲突。归纳
+完成。
+\end{proof}

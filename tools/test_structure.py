@@ -194,6 +194,25 @@ class CompanionChecks(unittest.TestCase):
         self.assertNotEqual(features(a), features(b.replace("几乎处处", "")))
 
 
+class GameAnnotations(unittest.TestCase):
+    def test_witness_and_index_sign(self):
+        en = r"\[b(S)>3/4\text{if $z$ has a claim outside $I_-$}\]"
+        zh = r"\[b(S)>3/4\text{若 $z$ 在 $I_-$ 之外有申领}\]"
+        self.assertEqual(features(en), features(zh))
+        for x, y in [("$z$", "$y$"), ("I_-", "I_+"), (">", "<"), ("3/4", "4/3")]:
+            self.assertNotEqual(features(en), features(zh.replace(x, y)))
+
+    def test_dominion_and_hyphen(self):
+        en = r"\[D\text{ is a $J$-dominion in $H$ and }|D|\le b_J\]"
+        zh = r"\[D\text{ 是一个 $J$-支配域，位于 $H$ 中，且 }|D|\le b_J\]"
+        self.assertEqual(features(en), features(zh))
+        self.assertNotEqual(features(en), features(zh.replace("$J$", "$Q$")))
+        en = r"\[(v,c)\text{ is energy-winning in }G \iff c-a>0\]"
+        zh = r"\[(v,c)\text{ 在 }G\text{ 的能量博弈中获胜} \iff c-a>0\]"
+        self.assertEqual(features(en), features(zh))
+        self.assertNotEqual(features(en), features(zh.replace("c-a", "c+a")))
+
+
 class ManuscriptTitleChecks(unittest.TestCase):
     def test_nested_and_multiline(self):
         title = r"\texorpdfstring{$n\log n$}{n log n}" + "\n阶的单格覆盖界"

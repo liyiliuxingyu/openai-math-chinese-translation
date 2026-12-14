@@ -1,0 +1,378 @@
+\section{定量折扣归约}
+\label{sec:discount}
+
+我们首先把确定各个平均收益博弈价值的符号归约为逼近
+一个折扣不动点。该归约需要两个定量事实。
+其一，非零价值与零之间有间隔。其二，取比特长度为多项式量级的折扣
+因子即可使每个价值的逼近误差都小于这一间隔。
+我们将直接证明这两个事实，包括证明折扣价值的极限
+等于逐路径平均值的下极限的期望。
+
+折扣不动点方法源于 Shapley 的工作
+\cite{Shapley1953}。我们证明有同一对位置策略对所有充分小的
+折扣因子都适用。这是 Blackwell 针对有限 Markov 决策过程
+提出的最终最优性原理的定量版本
+\cite{Blackwell1962}。对于以极限平均值为收益的完美信息
+随机博弈，平稳策略的最优性由 Liggett
+和 Lippman \cite{LiggettLippman1969} 确立。关于小折扣因子下
+最优性的定量阈值，进一步的研究见
+\cite{GaubertGrandClementKatz2025}。下文将给出本文所需的估计，并在
+本文采用的收益约定下给出证明。
+
+令 $n=|V|$，并定义
+\begin{equation}
+\begin{split}
+ W&=\max\bigl(1,\max_{e\in E}|w(e)|\bigr),\\
+ Q&=\prod_{\substack{e\text{ 为出边，起点为}\\i\in V_{\mathrm{ch}}}}
+       \operatorname{den}(p_i(e)),\\
+ A_0&=n!\,[Q(3+W)]^n,
+ \qquad H=(W+4)A_0,
+ \qquad \lambda_0=\frac1{32H^2}.
+\end{split}
+\label{eq:discount-parameters}
+\end{equation}
+这里 $W,Q,A_0,H$ 均为正整数。在定义
+$Q$ 的乘积中，分母取输入中给定的正分母，
+各个分数无须约分。空积为一。
+由显式输入可知 $n=O(L)$ 且 $\log Q,\log W=O(L)$，因为
+分母和报酬的比特数均计入 $L$。因此
+\[
+ \log H=O\!\left(n\bigl(\log(n+1)+\log Q+\log(W+3)\bigr)\right)
+        =O((L+2)^2),
+\]
+故 $\lambda_0$ 的比特长度为多项式量级。
+
+对于 $0<u<1$，定义 $f_u:\R^V\to\R^V$，方法是在顶点 $i$ 处取
+下列表达式的最大值、最小值或按规定机会分布所取的平均值，
+\begin{equation}
+                 u w(e)+(1-u)t_j,
+                 \qquad e:i\longrightarrow j,
+\label{eq:discount-edge}
+\end{equation}
+具体取法依 $i$ 分别属于 Max、Min 还是机会顶点集而定。该映射单调，
+并在最大范数下为压缩映射，压缩常数为 $1-u$。事实上，
+式 \eqref{eq:discount-edge} 中每个表达式的变化至多为
+$(1-u)\|t-t'\|_\infty$，而取极值或平均值都保持
+这一界。从零开始的迭代收敛，因为相邻两次迭代的
+差按几何级数衰减。其极限是唯一的
+不动点，记为 $v(u)$。由于 $f_u$ 保持 $[-W,W]^V$ 不变，
+\begin{equation}
+                       \|v(u)\|_\infty\le W.
+\label{eq:discount-bound}
+\end{equation}
+
+\begin{theorem}[定量折扣归约]
+\label{thm:discount}
+对于输入类中的每个博弈，都存在向量 $G,\psi\in\R^V$
+和一对纯位置策略 $(\sigma^*,\tau^*)$，使得它们选出的
+边实现定义 $f_u(v(u))$ 的极值，这对每个
+$0<u\le1/(2H)$ 都成立。此外，
+\begin{equation}
+                 v_i(u)=G_i+u\psi_i+O(u^2)
+                 \qquad(u\downarrow0).
+\label{eq:gain-bias-expansion}
+\end{equation}
+对于每个起点 $i$ 和对手的每个行为策略，
+\begin{equation}
+ \E_{i,\sigma^*,\tau}[\operatorname{MP}_w]\ge G_i,
+ \qquad
+ \E_{i,\sigma,\tau^*}[\operatorname{MP}_w]\le G_i.
+\label{eq:gain-strategy-bounds}
+\end{equation}
+因此 $G_i=\val(i)$。每个 $G_i$ 都是有理数，且存在一种表示，
+其分母的绝对值至多为 $A_0$，并且
+\begin{equation}
+ \begin{gathered}
+ |G_i|\le W,
+ \qquad G_i\ne0\ \Longrightarrow\ |G_i|\ge\frac1H,\\
+ |v_i(\lambda_0)-G_i|\le\frac1{16H}.
+ \end{gathered}
+\label{eq:discount-gap-error}
+\end{equation}
+\end{theorem}
+
+证明分为代数和概率两个部分。我们先利用有理
+函数给出在所有充分小的折扣因子下都适用的一对
+策略，同时得到相应的极限增益 $G$ 和一阶项
+$\psi$。然后利用这两个向量控制与采用任意行为策略的
+对手进行的每一局博弈。
+
+\subsection{对所有充分小的折扣因子均适用的一对位置策略}
+
+暂且固定一对纯位置策略，即在每个 Max
+顶点和 Min 顶点各选一条出边。令 $P$ 为它们对应的行随机转移矩阵，令
+$r_i$ 为在顶点 $i$ 处的单步报酬期望。在机会顶点处，
+平行边的转移概率在 $P$ 中相加，
+而它们可能互不相同的报酬则在 $r$ 中取加权平均。这对策略的
+折扣方程为
+\begin{equation}
+                       x(u)=u r+(1-u)P x(u).
+\label{eq:pair-discount-equations}
+\end{equation}
+矩阵 $I-(1-u)P$ 在 $0<u<1$ 时可逆，因为其核中的向量
+必满足 $\|x\|_\infty\le(1-u)\|x\|_\infty$。相应的
+仿射压缩映射保持 $[-W,W]^V$ 不变，因而其解满足
+$\|x(u)\|_\infty\le W$。
+
+行列式论证沿用 Andersson 和 Miltersen
+的有理函数符号法 \cite[引理~1]{AnderssonMiltersen2009}。
+我们用上文的输入参数推导所有系数界。
+对多项式 $a$，用 $\|a\|_{\mathrm{coef}}$ 表示其各项
+系数绝对值之和。此范数具有次可加性和
+次可乘性。矩阵 $QP$ 和向量 $Qr$ 的每个表项都是整数。因此由 Cramer
+法则，存在整系数多项式 $N_i,D$，使得
+\begin{equation}
+ x_i(u)=\frac{N_i(u)}{D(u)},
+ \qquad D(u)=\det\bigl(Q(I-(1-u)P)\bigr).
+\label{eq:discount-cramer}
+\end{equation}
+定义 $D$ 的矩阵中，每个表项的系数范数至多为 $3Q$。
+定义 $N_i$ 时用来替换的列是 $Qu r$，其各表项的
+系数范数至多为 $QW$。按全部 $n!$
+个排列展开每个行列式，得到
+\begin{equation}
+ \|D\|_{\mathrm{coef}}\le A_0,
+ \qquad \|N_i\|_{\mathrm{coef}}\le A_0.
+\label{eq:discount-polynomial-bound}
+\end{equation}
+
+在玩家顶点 $i$ 处，这对策略所选的边是否最优，
+由它同每条出边 $e:i\to j$ 的比较决定。每次
+比较就是确定下式的符号，
+\begin{equation}
+ x_i(u)-u w(e)-(1-u)x_j(u)
+   =\frac{N_i(u)-u w(e)D(u)-(1-u)N_j(u)}{D(u)}.
+\label{eq:discount-edge-comparison}
+\end{equation}
+该分子的系数范数至多为 $(3+W)A_0\le H$。
+
+为控制这些符号，令 $a$ 为任意一个非零整系数多项式，满足
+$\|a\|_{\mathrm{coef}}\le H$。提取其中 $u$ 的最低次幂，得到
+$a(u)=u^\ell(c+u q(u))$，其中 $c$ 为非零整数。对于
+$0<u\le1/(2H)$，
+\[
+                   |u q(u)|\le Hu\le\tfrac12<|c|.
+\]
+因此，在整个区间内，$a(u)$ 的符号就是其
+最低次非零系数的符号。这个观察同时适用于
+式 \eqref{eq:discount-edge-comparison} 中的分子和分母，
+其中分母由可逆性可知在此区间内非零。因此，每条边对应的比较式
+在该区间上或者符号恒定，或者恒为零。
+
+现在选取实现最大值和最小值的边，其中这两个极值用于定义
+$f_{\lambda_0}(v(\lambda_0))$。这些边给出一对纯位置策略
+$(\sigma^*,\tau^*)$，且其在 $\lambda_0$ 处的线性方程组的解等于
+$v(\lambda_0)$。由于 $\lambda_0\le1/(2H)$，所有在
+$\lambda_0$ 处成立的边不等式对每个 $0<u\le1/(2H)$ 仍然成立。
+因此，对每个这样的 $u$，这对策略的线性方程组的解都是
+$f_u$ 的不动点，故等于 $v(u)$。证明中需要用到这对策略，
+但算法无须计算它们。
+
+\subsection{有理增益及其逼近误差}
+
+使用刚才选定的策略对对应的多项式。令 $\ell$ 为
+$D$ 的最低非零项次数。由于 $N_i(u)/D(u)$ 在 $u\downarrow0$ 时有界，
+可知 $u^\ell$ 也整除每个 $N_i$。定义
+$\widehat D=D/u^\ell$ 和 $\widehat N_i=N_i/u^\ell$。
+它们的系数范数满足式 \eqref{eq:discount-polynomial-bound}，
+且 $\widehat D(0)$ 是非零整数。该商在零处解析，
+故具有展开式 \eqref{eq:gain-bias-expansion}，其中
+\begin{equation}
+                         G_i=\frac{\widehat N_i(0)}{\widehat D(0)}.
+\label{eq:rational-gain}
+\end{equation}
+由界 \eqref{eq:discount-bound} 得 $|G_i|\le W$。上式中的
+分母的绝对值至多为 $A_0$，而分子为
+整数。因此 $G_i\ne0$ 蕴含 $|G_i|\ge1/A_0\ge1/H$。
+
+同样的系数界也能控制逼近误差。
+多项式 $\widehat N_i-G_i\widehat D$ 的常数项为
+零，系数范数至多为 $(1+W)A_0$。对于
+$0<u\le1/(2H)$，多项式 $\widehat D$ 的非常数项之和的绝对值至多为
+$A_0u\le1/2$，故 $|\widehat D(u)|\ge1/2$。由此得
+\begin{equation}
+ |v_i(u)-G_i|
+   \le 2(1+W)A_0u
+   \le 2Hu.
+\label{eq:uniform-discount-error}
+\end{equation}
+当 $u=\lambda_0$ 时，这恰好是前述误差界，见式
+\eqref{eq:discount-gap-error}。
+
+还需证明 $G_i$ 就是平均收益博弈的价值。增益
+控制哪些转移能够持续出现，系数 $\psi$
+进而控制这些转移上的报酬。对一条选定的玩家
+边 $e:i\to j$，将展开式 \eqref{eq:gain-bias-expansion} 代入
+折扣方程，得到
+\begin{equation}
+               G_i=G_j,
+               \qquad \psi_i=w(e)+\psi_j-G_j.
+\label{eq:selected-gain-bias}
+\end{equation}
+在机会顶点处，相应的恒等式为
+\begin{equation}
+ \begin{split}
+ G_i&=\sum_{e:i\to j}p_i(e)G_j,\\
+ \psi_i&=\sum_{e:i\to j}p_i(e)\bigl(w(e)+\psi_j-G_j\bigr).
+ \end{split}
+\label{eq:chance-gain-bias}
+\end{equation}
+在 Min 顶点处，对于任意出边，由不等式
+$v_i(u)\le u w(e)+(1-u)v_j(u)$ 首先
+得到 $G_i\le G_j$。若 $G_i=G_j$，则减去这一公共常数，
+再除以 $u$，并令 $u\downarrow0$，得到
+\begin{equation}
+                  \psi_i\le w(e)+\psi_j-G_j.
+\label{eq:min-gain-bias}
+\end{equation}
+在 Max 顶点处，增益不等式以及当增益相等时的
+偏差不等式均反向。
+
+\subsection{从单步不等式到逐路径收益}
+
+我们利用适应过程的两个初等事实。固定一方所选
+的策略后，沿一局博弈的增益具有单侧条件漂移。
+第一个引理表明，此时增益最终变为常数，因此只有
+保持增益不变的玩家行动才可能持续出现，从而可用偏差
+不等式。第二个引理表明，机会
+顶点处的中心化贡献的平均值趋于零。
+
+\begin{lemma}[有限值下鞅]
+\label{lem:finite-submartingale}
+设 $(Z_t)_{t\ge0}$ 适应于滤过 $(\mathcal F_t)_{t\ge0}$，
+取值于 $\R$ 的一个固定有限子集。若
+$\E[Z_{t+1}\mid\mathcal F_t]\ge Z_t$ 对每个 $t$ 都成立，则 $Z_t$
+几乎必然最终为常数。其最终值 $Z_\infty$
+满足 $\E Z_\infty\ge\E Z_0$。
+\end{lemma}
+
+\begin{proof}
+加上一个常数，使 $Y_t=Z_t+c$ 非负。由条件期望
+与所假设的漂移条件得
+\[
+ \begin{split}
+ \E[Y_{t+1}^2-Y_t^2]
+ &=\E[(Y_{t+1}-Y_t)^2]
+   +2\E\!\left[Y_t\,\E[Y_{t+1}-Y_t\mid\mathcal F_t]\right]\\
+ &\ge\E[(Y_{t+1}-Y_t)^2].
+ \end{split}
+\]
+求和并利用有界性得到
+$\E\sum_{t\ge0}(Y_{t+1}-Y_t)^2<\infty$。因此该和几乎必然
+有限。若可能的取值多于一个，令 $\Delta>0$
+为不同取值间的最小距离。每次变化对该和的贡献
+至少为 $\Delta^2$，所以只会发生有限多次变化。
+单点集的情形显然成立。最后，$\E Z_t\ge\E Z_0$ 对所有
+$t$ 成立，由有界收敛定理即得所述期望不等式。
+\end{proof}
+
+\begin{lemma}[有界鞅差的平均值]
+\label{lem:bounded-martingale-average}
+设 $(\mathcal F_t)_{t\ge0}$ 为滤过。假设 $D_t$ 是
+$\mathcal F_{t+1}$ 可测的，
+$\E[D_t\mid\mathcal F_t]=0$，且 $|D_t|\le c$，其中有一个固定的有限
+常数 $c$。则 $T^{-1}\sum_{t<T}D_t\to0$ 几乎必然成立。
+\end{lemma}
+
+\begin{proof}
+对于 $s<t$，以 $\mathcal F_t$ 为条件得到 $\E[D_sD_t]=0$。
+因此 $\E[(\sum_{t<T}D_t)^2]\le Tc^2$。在
+$T=j^2$ 时利用 Chebyshev 不等式，对每个 $\varepsilon>0$ 都有
+\[
+ \mathbb P\!\left(\left|\frac1{j^2}\sum_{t<j^2}D_t\right|>
+          \varepsilon\right)
+ \le\frac{c^2}{\varepsilon^2j^2}.
+\]
+对 $j$ 求和所得级数收敛。在指标
+$m$ 之后发生这些事件中至少一个的概率至多为该级数的尾和，后者趋于
+零。对 $\varepsilon=1,1/2,1/3,\ldots$ 应用此论证，即证明在
+同一个概率为一的事件上，沿平方数子序列收敛。
+对于 $j^2\le T<(j+1)^2$，额外的部分和的绝对值至
+多为 $c(2j+1)$。除以 $T\ge j^2$，即可将收敛性推广到所有
+$T$。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:discount} 的证明（续）]
+固定起点 $i$，固定 Max 采用 $\sigma^*$，令 Min 采用
+任意行为策略。用 $X_t$ 表示沿
+边 $e_t$ 行进之前所在的顶点，令 $\mathcal F_t$ 为
+截至 $X_t$ 的完整观测历史生成的 \ensuremath{\sigma} 代数。在机会
+顶点处，$e_t$ 的条件分布为给定的分布。
+在玩家顶点处，它就是该玩家
+的策略所诱导的分布，其中包括一切私有的
+随机性。
+
+过程 $G_{X_t}$ 具有非负条件漂移。选定的 Max
+边保持 $G$ 不变，见式 \eqref{eq:selected-gain-bias}。每条 Min 边
+都使 $G$ 不减。而
+式 \eqref{eq:chance-gain-bias} 中的第一个恒等式给出机会顶点处的漂移为零。
+由引理~\ref{lem:finite-submartingale} 得到最终值
+$G_\infty$，满足
+\begin{equation}
+                         \E G_\infty\ge G_i.
+\label{eq:gain-limit-expectation}
+\end{equation}
+
+定义单步剩余项及其中来自机会顶点的部分，令
+\[
+ R_t=w(e_t)+\psi_{X_{t+1}}-\psi_{X_t}-G_{X_t},
+ \qquad
+ D_t=\mathbf 1_{\{X_t\in V_{\mathrm{ch}}\}}R_t.
+\]
+这些随机变量一致有界，因为博弈场是
+有限的。在机会顶点处，由
+式 \eqref{eq:chance-gain-bias} 中的两个恒等式可得
+\[
+ \E[R_t\mid\mathcal F_t]
+   =\sum_{e:X_t\to j}p_{X_t}(e)(w(e)+\psi_j)
+      -\psi_{X_t}-G_{X_t}=0.
+\]
+在机会顶点之外，$D_t=0$。因此
+$\E[D_t\mid\mathcal F_t]=0$，并由
+引理~\ref{lem:bounded-martingale-average} 得
+$T^{-1}\sum_{t<T}D_t\to0$ 几乎必然成立。
+
+在 $G_{X_t}$ 成为常数之后，经过的每一条非机会边
+都保持 $G$ 不变。其剩余项在 Max 顶点处为零，见
+式 \eqref{eq:selected-gain-bias}，在 Min 顶点处非负，见
+式 \eqref{eq:min-gain-bias}。因此，非机会顶点的剩余项
+除开一个有限初段外均非负。于是
+\[
+                    \liminf_{T\to\infty}\frac1T\sum_{t<T}R_t\ge0
+                    \qquad\text{几乎必然成立}.
+\]
+将偏差项作望远镜求和，得到
+\begin{equation}
+ \frac1T\sum_{t<T}w(e_t)
+   =\frac1T\sum_{t<T}G_{X_t}
+     +\frac1T\sum_{t<T}R_t
+     +\frac{\psi_{X_0}-\psi_{X_T}}{T}.
+\label{eq:gain-bias-telescoping}
+\end{equation}
+第一个平均值趋于 $G_\infty$，最后一项趋于零。
+因此 $\operatorname{MP}_w\ge G_\infty$ 几乎必然成立。取
+期望并利用式 \eqref{eq:gain-limit-expectation}，即证得
+式 \eqref{eq:gain-strategy-bounds} 中的第一个不等式。
+
+对第二个不等式，固定 Min 采用 $\tau^*$，而让 Max 任意选择策略。
+现在 $-G_{X_t}$ 具有非负条件漂移。由同一个有限值
+下鞅引理得到最终增益 $G_\infty$，满足 $\E G_\infty\le G_i$。
+机会顶点的剩余项的平均值仍趋于零。在 Min 顶点处，
+选定的边的剩余项为零。在 Max 顶点处，对于保持
+$G$ 不变的边，其剩余项非正，这是由
+式 \eqref{eq:min-gain-bias} 的反向不等式得到的。因此，非机会顶点的剩余项最终
+非正，且由式 \eqref{eq:gain-bias-telescoping} 得
+\[
+             \limsup_{T\to\infty}\frac1T\sum_{t<T}w(e_t)
+                    \le G_\infty
+                    \qquad\text{几乎必然成立}.
+\]
+这也给出了逐路径平均值的下极限的上界。取期望即证得
+式 \eqref{eq:gain-strategy-bounds} 中的第二个不等式。
+
+因此，Max 可以保证收益至少为 $G_i$，Min 则可保证收益
+至多为 $G_i$，所以 $\val(i)=G_i$。在这些期望比较中，收益
+和增益极限均有界。这一论证允许对手采用任意
+依赖于历史的分布，并直接在取下极限的期望这一
+约定下确立了结论。
+\end{proof}

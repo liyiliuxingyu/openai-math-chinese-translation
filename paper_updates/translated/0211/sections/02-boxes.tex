@@ -1,0 +1,249 @@
+\section{整数盒与获胜集归约}
+\label{sec:boxes}
+
+我们将通过恢复一个整数势函数来求解博弈。先
+构造相应的算子，并在任意有限盒中证明一个
+比较原理。该原理既给出裁剪后唯一的不动点，也给出一种
+精确但可能很慢的迭代。接着，我们利用
+一个特定宽盒中的不动点确定获胜集。这样的顺序使可重复使用的
+比较结果与博弈归约所需的宽度分开。
+
+势函数变换源于循环博弈算法
+\cite{GurvichKarzanovKhachiyan1988}。有界单调整数更新也是
+能量进度度量的基础
+\cite[定义~1--2 及引理~4--6]{BrimEtAl2011}。
+下面直接证明关于盒的各项对称形式的结论。
+
+\subsection{变换后的算子}
+
+始终按坐标比较大小、取最大值和最小值。向量加上一个标量
+是指在每个坐标上都加此标量。对于整数向量 $a\le b$，置
+\[
+ [a,b]=\{p\in\Z^V:a_i\le p_i\le b_i\text{ 对所有 }i\in V\},
+ \qquad
+ (\clip_{[a,b]}p)_i=\min\{b_i,\max\{a_i,p_i\}\}.
+\]
+称正整数 $B$ 为\emph{参考宽度}，若 $b_i-a_i\le B$ 对
+所有 $i$ 都成立。端点可以为负或随 $i$ 变化，区间可以
+退化为单个整数。
+
+采用 Bj\"orklund 和
+Vorobyov~\cite[第~9 节]{BjorklundVorobyov2007} 所用的圈的整数扰动，并定义
+\begin{equation}
+ t(e)=(n+1)w(e)+1,\qquad
+ W=\max\bigl\{1,\max_{e\in E}|t(e)|\bigr\},\qquad B_*=8nW.
+ \label{eq:transformed}
+\end{equation}
+简单有向圈除首尾顶点外没有重复顶点，
+因此自环的长度为一。
+
+\begin{lemma}[圈的符号]\label{box:cycle-signs}
+每个简单有向圈的 $t$ 权重和都非零。其 $t$ 权重和为正
+当且仅当其 $w$ 权重和非负，而它为负当且仅当其
+$w$ 权重和为负。
+\end{lemma}
+
+\begin{proof}
+对于一个长度为 $\ell\in\{1,\ldots,n\}$ 且 $w$ 权重和为整数 $c$ 的圈，
+新的权重和为 $(n+1)c+\ell$。若 $c\ge0$，则新和至少为一。若 $c<0$，
+则 $c\le-1$，新和至多为 $-(n+1)+n=-1$。
+这一计算针对圈的实际边，因而也涵盖
+平行边。
+\end{proof}
+
+在整个空间 $\Z^V$ 上定义
+\begin{equation}\label{eq:operator}
+ F_i(p)=
+ \begin{cases}
+  \displaystyle\max_{e:i\to j}(t(e)+p_j),&i\in V_{\mathrm{Max}},\\[2mm]
+  \displaystyle\min_{e:i\to j}(t(e)+p_j),&i\in V_{\mathrm{Min}}.
+ \end{cases}
+\end{equation}
+图是有限的且没有汇点，因此这些极值都存在且能够
+达到。我们将反复使用两条性质，
+\begin{equation}\label{box:operator-properties}
+ p\le q\ \Longrightarrow\ F(p)\le F(q),\qquad
+ F(p+c)=F(p)+c\quad(c\in\Z).
+\end{equation}
+必须在任一给定盒之外也定义 $F$，因为后面将先平移比较向量，
+再将其裁剪到新的盒内。
+
+\subsection{比较与精确迭代}
+
+\begin{definition}[盒中的比较向量]\label{def:box-comparisons}
+对有限整数盒 $[a,b]$，称一个完整向量为\emph{下解}，若它属于该盒，即
+$y\in[a,b]$，且满足
+\[
+ y_i\le F_i(y)\quad(i\in S_y),\qquad S_y=\{i\in V:y_i>a_i\}.
+\]
+称完整向量 $z\in[a,b]$ 为\emph{上解}，若它满足
+\[
+ z_i\ge F_i(z)\quad(i\in S_z),\qquad S_z=\{i\in V:z_i<b_i\}.
+\]
+称 $S_y$ 和 $S_z$ 分别为它们的\emph{支撑}，始终相对于
+指定的盒而言。对于退化坐标 $a_i=b_i$，两个支撑都
+不含 $i$，两个不等式都无须施加。
+\end{definition}
+
+比较不等式只在各自的支撑上
+施加。不过，它们的结论确定了向量在所有坐标上的序关系。
+
+\begin{lemma}[比较原理]\label{lem:box-comparison}
+令 $F$ 为式~\eqref{eq:operator} 中变换后的算子。
+对于任意整数界 $a\le b$，每个下解 $y\in[a,b]$
+和每个上解 $z\in[a,b]$ 都满足 $y_i\le z_i$，这对\emph{所有}
+$i\in V$ 都成立。这也包括坐标区间为负、随坐标变化或退化
+的盒。
+\end{lemma}
+
+\begin{proof}
+假设 $d=\max_i(y_i-z_i)>0$，取达到这一
+最大值的一个顶点。在该处，$y_i>z_i\ge a_i$ 且 $z_i<y_i\le b_i$，所以两个定义
+不等式都适用。由于 $y\le z+d$，由单调性与平移性质得
+\[
+ d=y_i-z_i\le F_i(y)-F_i(z)\le d.
+\]
+取等号迫使两个比较不等式的松弛量均为零，
+\begin{equation}\label{box:comparison-equalities}
+ y_i=F_i(y),\qquad z_i=F_i(z).
+\end{equation}
+我们断言，有一条共同的紧边通向另一个达到 $d$ 的顶点。
+在 Max 顶点处选取边 $e:i\to j$ 使之达到 $F_i(y)$，在 Min
+顶点处则选取达到 $F_i(z)$ 的边。不论哪种情形，均有
+\[
+ d=F_i(y)-F_i(z)
+ \le (t(e)+y_j)-(t(e)+z_j)=y_j-z_j\le d.
+\]
+所以每个不等式都取等号。这条边对于两个
+向量都是紧的，且其终点也达到最大差值。
+
+按此方式继续选边。由有限性，必有某个顶点
+重复出现。在首次出现重复顶点时停止，即得到一个简单圈，
+其中各条边都满足 $y_i=t(e)+y_j$。将这些等式相加，得到
+$t$ 权重和为零，这与引理~\ref{box:cycle-signs} 矛盾。因此，不可能有正的
+最大差值，从而证明所述断言对所有坐标均成立。
+\end{proof}
+
+\begin{lemma}[盒解与基本迭代]\label{lem:box-solution}
+对同一个算子 $F$ 和任意有限整数盒 $[a,b]$，恰有
+一个向量 $x\in[a,b]$ 既是下解又是
+上解。它恰好是下述映射的唯一不动点，
+\[
+ T_{a,b}(p)=\clip_{[a,b]}F(p).
+\]
+同步过程 $\Basic(a,b)$ 先置 $p=a$，再计算
+$q=T_{a,b}(p)$，返回 $p$ 的条件是 $q=p$，否则将 $p$ 替换为 $q$
+并重复上述操作。返回 $x$ 所需的算子求值次数至多为
+\[
+ 1+\sum_{i\in V}(b_i-a_i)\le1+nB
+\]
+其中包括最后的稳定性检验。这对任意
+参考宽度 $B$ 都成立。我们未假设坐标区间均为正或
+非退化。
+\end{lemma}
+
+\begin{proof}
+先考察一个坐标上的不动点条件。在严格
+内部，它要求 $F_i(p)=p_i$，这正是两个比较
+不等式的合取。当 $p_i=a_i<b_i$ 时，裁剪后保持 $p_i$ 不变当且仅当
+$F_i(p)\le p_i$，即此处应满足的上解不等式。当
+$a_i<p_i=b_i$ 时，裁剪后保持 $p_i$ 不变当且仅当 $F_i(p)\ge p_i$，即此处应满足
+的下解不等式。退化坐标在裁剪后总是不变，
+而且在该处无须施加任何一个比较不等式。因此，不动点恰好
+就是同时具有两种比较性质的向量。
+
+映射 $T_{a,b}$ 单调，且将该盒映入自身。第一次
+迭代的结果至少为 $a$，故从 $a$ 开始的所有相继迭代值
+构成非降序列。每次严格更新都使坐标的整数
+和至少增大一，而可用的总增量为
+$\sum_i(b_i-a_i)$。这就证明了存在性、终止性及求值次数界，
+其中多计一次求值以判定稳定性。若 $x,x'$ 为不动
+点，则以两种次序对它们应用引理~\ref{lem:box-comparison}，
+得到 $x\le x'$ 和 $x'\le x$。故 $x=x'$。
+\end{proof}
+
+称 $x$ 为\emph{盒解}。对二进制编码的端点，上述求值次数可能
+极大。我们的递归求解器仅在参考宽度较小时使用 $\Basic$。
+下面的结果说明为什么只需恢复一个宽得多的盒的
+解即可。
+
+\subsection{两个势函数带}
+
+\begin{proposition}[归约到求盒解]\label{prop:game-reduction}
+设 $x$ 为常值盒 $[0,B_*]$ 的解，其中 $B_*=8nW$，见
+式~\eqref{eq:transformed}。则原博弈的精确
+零阈值获胜集为
+\[
+ U=\{i\in V:x_i>B_*/2\}.
+\]
+存在一个 Max 位置策略，保证从
+$U$ 的每个顶点出发时原平均收益都至少为零。在 $U$ 之外，存在一个 Min 位置策略，
+保证每个与之相符的对局在原权重下的上极限平均收益至多为
+$-1/n$，即使面对任意依赖于历史的 Max 策略也如此。
+\end{proposition}
+
+\begin{proof}
+我们先确定 $x$ 的所有坐标的位置。在内部坐标处，
+$x_i=F_i(x)$，故实现该极值的边为紧边，即 $x_i=t(e)+x_j$。只要
+顶点仍在内部，就沿这样的边前进。若有重复顶点，就会得到
+一个 $t$ 权重和为零的简单圈，而引理~\ref{box:cycle-signs} 排除了这种情形。
+因此，至多经过 $n-1$ 条边就会达到某侧边界。若一个坐标
+本来就在边界上，则路径长度为零。作望远镜求和可知，
+每个坐标与某侧边界相距不超过 $nW$，由此得到划分
+\begin{equation}\label{box:bands}
+ V_{\mathrm{lo}}=\{i:0\le x_i\le nW\},\qquad
+ V_{\mathrm{hi}}=\{i:7nW\le x_i\le8nW\}.
+\end{equation}
+中点 $B_*/2=4nW$ 将这两个带分开。
+
+在高带上需要施加下解不等式。在高带中的 Max
+顶点处选取达到极值的边，在高带中的 Min 顶点处保留所有边。
+所有这些允许的边均满足
+\begin{equation}\label{box:high-edge}
+ x_i\le t(e)+x_j.
+\end{equation}
+它们的终点也必在高带上，因为若终点在低带上，就会得到
+\[
+ 7nW\le x_i\le t(e)+x_j\le(n+1)W<7nW
+\]
+这里 $n\ge1$。在低带顶点处任意延拓先前选定的 Max 边，
+就得到一个位置策略，它能保持对局位于高带之内，无论
+Min 如何选择。
+
+在这些允许的边构成的图中，每个简单圈都具有非负的 $t$ 权重和，见
+式~\eqref{box:high-edge}。因此其 $w$ 权重和非负，见
+引理~\ref{box:cycle-signs}。置 $M=\max_e|w(e)|$。将任一与策略一致的对局中
+任一长度为 $T$ 的前缀分解为若干简单圈和一条
+剩余游走。具体地，反复删除截至首次
+重复顶点的圈段。剩余游走至多有 $n-1$ 条边，而
+删去的圈都具有非负的原权重和。前缀权重至
+少为 $-(n-1)M$。除以 $T$ 并取下极限，便证得
+关于 Max 的断言，且无须限制 Min 对过往历史的依赖。
+
+在低带上需要施加上解不等式。在低带中的 Min
+顶点处选取达到极值的边，在低带中的 Max 顶点处保留所有边。
+这些边满足
+\begin{equation}\label{box:low-edge}
+ x_i\ge t(e)+x_j.
+\end{equation}
+若终点在高带上，就会得到
+\[
+ nW\ge x_i\ge t(e)+x_j\ge(7n-1)W>nW,
+\]
+故由这些允许的边构成的图始终位于低带内。将选出的 Min 边延拓为
+所有顶点上的位置策略。每个允许的简单圈都具有
+非正的 $t$ 权重和，因而其 $w$ 权重和为严格负整数，
+至多为 $-1$。将一个长度为 $T$ 的前缀分解成 $r$ 个简单
+圈和一条剩余游走时，各圈长度至多为 $n$，
+剩余游走长度至多为 $n-1$。因此
+\[
+ r\ge\frac{T-(n-1)}n,
+ \qquad
+ \sum_{j<T}w(e_j)\le-r+(n-1)M
+ \le-\frac{T-(n-1)}n+(n-1)M.
+\]
+上极限平均收益至多为 $-1/n$。该估计对
+选定的 Min 策略所允许的每个对局都成立，包括
+Max 依赖于历史的对局。由上述两个带构成的划分即证得
+精确的获胜集公式。
+\end{proof}

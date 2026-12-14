@@ -1,0 +1,326 @@
+\section{加权支撑与比较向量的输运}
+\label{sec:budgets}
+
+直接迭代求精确盒解的代价很高。
+递归求解器转而保持它相对于
+支撑受限的比较向量的序关系。本节规定这种限制，并
+证明使这种限制发挥作用的两种机制，即减少加权
+支撑预算，以及在上下界或中心变化时输运
+比较向量。我们不要求计算出的答案本身为下解或
+上解。
+
+两侧分别设置的预算对应于
+Parys 的递归~\cite[算法~2]{Parys2019} 及 Lehtinen、Parys、Schewe 和
+Wojtczak 提出的递归改进
+\cite[第~3--4 节]{LehtinenParysScheweWojtczak2022} 中对支配域大小的两种精度。
+这里受约束的对象是完整比较向量的加权
+支撑，我们将直接证明递减规则。
+
+选取正有理权重
+$\alpha,\beta\in\mathbb Q_{>0}^V$ 和正有理预算 $k,m$。
+对顶点集 $S$，记
+\[
+ \alpha(S)=\sum_{i\in S}\alpha_i,\qquad
+ \beta(S)=\sum_{i\in S}\beta_i.
+\]
+\begin{definition}[容许比较向量]\label{def:admissible-comparison}
+称下解 $y$（所在盒为 $[a,b]$）是\emph{容许的}，若
+$\alpha(S_y)\le k$。称该盒的上解 $z$ 是容许的，若
+$\beta(S_z)\le m$。支撑是相对于 $[a,b]$ 而言的，所用的
+边界约定见定义~\ref{def:box-comparisons}。
+\end{definition}
+
+给定这些参数及参考宽度 $1\le B\le B_*$，
+过程 $\Solve$ 总是返回整数向量 $p\in[a,b]$。
+其目标比较关系为
+\begin{equation}\label{eq:comparison-guarantees}
+ \Prb(p\not\ge y)\le\frac1{16},\qquad
+ \Prb(p\not\le z)\le\frac1{16},
+\end{equation}
+这两式分别针对每个固定的容许 $y$ 和每个固定的容许 $z$。
+事件 $p\not\ge y$ 表示至少有一个坐标上的不等式
+不成立。因此，每次成功都是涉及整个向量的事件，但比较向量
+是在取概率之前固定的。第~\ref{sec:solving} 节证明这一
+逐点断言，并不声称对所有容许比较向量
+同时成功。
+
+\subsection{随支撑参数减小的秩}
+
+定义正有理参数 $R$，以及概率测度
+$\mu$（定义在 $V$ 上）如下，
+\begin{equation}\label{eq:rank-parameter}
+ R=km\sum_{i\in V}\frac1{\alpha_i\beta_i},\qquad
+ \mu(S)=
+ \frac{\displaystyle\sum_{i\in S}1/(\alpha_i\beta_i)}
+      {\displaystyle\sum_{i\in V}1/(\alpha_i\beta_i)}.
+\end{equation}
+证明将对下列整数作归纳，
+\[
+ d(R)=\min\{d\in\Z_{\ge0}:(9/10)^dR<1\}.
+\]
+算法本身只须比较有理数。只要
+$R\ge1$ 且 $R'\le(9/10)R$，便有
+\[
+ (9/10)^{d(R)-1}R'\le(9/10)^{d(R)}R<1,
+\]
+故整数秩至少减小一。
+
+\begin{lemma}[小秩]\label{lem:small-rank}
+若 $R<1$，则向量
+\[
+ p_i=\begin{cases}b_i,&\beta_i>m,\\a_i,&\beta_i\le m\end{cases}
+\]
+满足 $y\le p\le z$，其中 $y$ 是任一容许下解，
+$z$ 是任一容许上解，两者所在的盒为 $[a,b]$。
+\end{lemma}
+
+\begin{proof}
+每个加项 $km/(\alpha_i\beta_i)$ 都小于一。故
+$\alpha_i\beta_i>km$，因而两个条件 $\alpha_i\le k$ 和
+$\beta_i\le m$ 不可能同时成立。若 $\beta_i>m$，则容许
+上解的支撑不含 $i$，在该处必等于 $b_i=p_i$，这个值
+也至少为 $y_i$。否则 $\alpha_i>k$，所以每个容许
+下解在该处都等于 $a_i=p_i$，这个值至多为 $z_i$。
+这一逐坐标论证也包括退化区间，因而证得了
+全部断言。
+\end{proof}
+
+置 $\eta=4/5$。将任一预算乘以 $\eta$，都会使 $R$ 按
+同一比例减小。当支撑集中在一个
+$\mu$ 测度较小的集合上时，我们也将降低秩。
+
+\begin{lemma}[重赋权]\label{lem:reweighting}
+设 $H\subseteq V$ 满足 $\mu(H)\le1/2$，并保持盒 $[a,b]$
+固定。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 置 $\alpha'_i=\alpha_i/2$（在 $H$ 上），置 $\alpha'_i=\alpha_i$（在
+$H$ 之外），并置 $k'=3k/5$，保持 $\beta,m$ 不变。每个容许
+下解 $y$，只要满足 $\alpha(S_y\cap H)>\eta k$，就仍然容许。
+原来容许的每个上解也仍然容许。
+\item 置 $\beta'_i=\beta_i/2$（在 $H$ 上），置 $\beta'_i=\beta_i$（在 $H$ 之外），
+并置 $m'=3m/5$，保持 $\alpha,k$ 不变。每个容许
+上解 $z$，只要满足 $\beta(S_z\cap H)>\eta m$，就仍然容许，
+原来容许的每个下解也如此。
+\end{enumerate}
+无论哪种情形，都有
+\[
+ R'=\frac35(1+\mu(H))R\le\frac9{10}R.
+\]
+\end{lemma}
+
+\begin{proof}
+对第一种改动，新的支撑权重为
+\[
+ \alpha'(S_y)=\alpha(S_y)-\tfrac12\alpha(S_y\cap H)
+ <k-\tfrac12\eta k=\tfrac35k=k'.
+\]
+上解的各参数均未改变。记
+$A=\sum_i1/(\alpha_i\beta_i)$。将 $\alpha$ 在 $H$ 上减半，就把这个
+和替换为
+\[
+ A+\sum_{i\in H}\frac1{\alpha_i\beta_i}=A(1+\mu(H)).
+\]
+乘以新的预算乘积 $3km/5$，即得
+$R'$ 的公式。对第二种改动，同样的支撑计算为
+\[
+ \beta'(S_z)=\beta(S_z)-\tfrac12\beta(S_z\cap H)
+ <m-\tfrac12\eta m=\tfrac35m=m'.
+\]
+现在下解参数不变，而乘积倒数
+之和也同样乘以因子 $1+\mu(H)$。最后，由 $\mu(H)\le1/2$ 得到
+秩参数的收缩关系，包括端点处取等号的情形。
+\end{proof}
+
+\subsection{移动边界和重定中心}
+
+改变盒时，除了需要新的区间，还需要新的
+比较向量。下述构造验证其不等式并给出
+精确的支撑。由于支撑之间的包含关系，即使居中的子盒伸出父盒，
+也将保持每一项相关的预算约束。
+
+\begin{lemma}[边界投影]\label{lem:boundary-projections}
+设 $y$ 为下解，$z$ 为上解，所在的盒为 $[a,b]$。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 若 $a\le a'\le b$，则 $y'=\max(y,a')$ 是盒
+$[a',b]$ 的下解，且 $S_{y'}=\{i:y_i>a'_i\}\subseteq S_y$。
+\item 若 $a\le b'\le b$，则 $z'=\min(z,b')$ 是盒
+$[a,b']$ 的上解，且 $S_{z'}=\{i:z_i<b'_i\}\subseteq S_z$。
+\end{enumerate}
+若权重和预算不变，这些投影就保持
+容许性。仅降低上界也会保留任何
+仍在盒中的下解，且其支撑不变。仅提高下界则
+保留任何仍在盒中的上解，且其支撑不变。
+无须新的上下界满足涉及 $F$ 的不等式。
+\end{lemma}
+
+\begin{proof}
+对于第一个投影，$a'\le y'\le b$。恰在满足下述条件的坐标处相应比较生效，
+即 $y_i>a'_i$。在这样的坐标处，$y'_i=y_i>a'_i\ge a_i$，所以
+\[
+ y'_i=y_i\le F_i(y)\le F_i(y').
+\]
+第一个不等式是原来的有效比较不等式，第二个利用了
+$y'\ge y$。由此同时证明了新的比较不等式及支撑之间的包含关系。
+在非活动坐标处，无须施加任何不等式。
+
+对于第二个投影，$a\le z'\le b'$。其活动坐标恰为
+满足 $z_i<b'_i$ 的那些坐标，且在其中每个坐标处都有 $z'_i=z_i<b'_i\le b_i$。
+因此
+\[
+ z'_i=z_i\ge F_i(z)\ge F_i(z'),
+\]
+这里利用了原来的上解不等式和 $z'\le z$。同样，支撑
+只能缩小。再由权重的正性即得两侧的容许性。
+最后，下解的支撑仅由下界定义，
+上解的支撑仅由上界定义。改变另一侧
+的界只影响向量是否仍在盒中，这就证明了其余的断言，
+也包括新区间退化的情形。
+\end{proof}
+
+\begin{lemma}[居中投影]\label{lem:center-projections}
+设 $q\in[a,b]$ 为整数向量，$A$ 为正整数。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 对下解 $y$（所在盒为 $[a,b]$），若
+$d=\max_i(y_i-q_i)\ge2A$，则
+\[
+ y'=\max(y-d+A,q-A)
+\]
+是 $[q-A,q+A]$ 的下解，其支撑为
+\[
+ S_{y'}=\{i:y_i-q_i>d-2A\}\subseteq S_y.
+\]
+\item 对上解 $z$（所在盒为 $[a,b]$），若
+$e=\max_i(q_i-z_i)\ge2A$，则
+\[
+ z'=\min(z+e-A,q+A)
+\]
+是 $[q-A,q+A]$ 的上解，其支撑为
+\[
+ S_{z'}=\{i:q_i-z_i>e-2A\}\subseteq S_z.
+\]
+\end{enumerate}
+若父调用的比较向量容许，且支撑权重与预算不变，
+则每个投影得到的比较向量也容许。
+\end{lemma}
+
+\begin{proof}
+由 $d$ 的定义得 $y-d+A\le q+A$，故 $y'$ 位于
+居中盒中。其活动坐标的判别条件为
+\[
+ y'_i>q_i-A\quad\Longleftrightarrow\quad y_i-q_i>d-2A.
+\]
+由于 $d-2A\ge0$，每个活动坐标都满足 $y_i>q_i\ge a_i$，
+故属于原来的支撑。在这样的坐标处，由平移性质与
+单调性可得
+\[
+ y'_i=y_i-d+A\le F_i(y)-d+A
+       =F_i(y-d+A)\le F_i(y').
+\]
+虽然 $y-d+A$ 未必在父盒中，但 $F$ 在所有整数向量上
+均有定义，而且我们仅在原来的支撑坐标处使用了原来的
+比较不等式。
+
+\begin{samepage}
+同样，$z+e-A\ge q-A$，故 $z'$ 在新盒中。活动坐标的判别条件为
+\[
+ z'_i<q_i+A\quad\Longleftrightarrow\quad q_i-z_i>e-2A.
+\]
+\end{samepage}
+这样的坐标满足 $z_i<q_i\le b_i$，且属于 $S_z$。在该处
+\[
+ z'_i=z_i+e-A\ge F_i(z)+e-A
+       =F_i(z+e-A)\ge F_i(z').
+\]
+这就证明了两个支撑公式及相应的比较性质。再由权重的正性
+即可将预算约束传递过去。
+\end{proof}
+
+支撑之间的包含关系还有第二个推论，将在
+定向时用到。对每个 $H\subseteq V$，
+\[
+ \alpha(S_y\cap H)\ge\alpha(S_{y'}\cap H),\qquad
+ \beta(S_z\cap H)\ge\beta(S_{z'}\cap H).
+\]
+因此，对投影所得比较向量证明的严格支撑权重
+下界对其父比较向量也成立。若参数不变，
+$\mu(H)$ 也不变。这两个结论均不要求一个居中盒
+位于另一个之内，也不要求它们的边界高度接近。
+
+\subsection{检测可能受截断影响的比较向量}
+
+在截断一个盒之前，算法先检验能否用减小后的预算
+处理靠近该边界的比较向量。利用平移后的
+比较向量作此检验。若检验成功，就会迫使向量充分移动，从而
+继续收紧上下界。在此引理中取任意整数 $s\ge1$，置 $h=1/s$，
+并令 $B$ 为参考宽度。它们在算法中的取值确定于
+第~\ref{sec:algorithm} 节。
+
+\begin{lemma}[收紧投影]\label{lem:tightening-projection}
+设 $B>128s$，并定义
+\[
+ \delta=\floor{B/(4s)},\qquad C=B-\delta,\qquad h=1/s.
+\]
+则 $\delta>0$，且下列断言对 $[a,b]$ 成立。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 若 $y$ 是满足 $d=\max_i(y_i-a_i)>C$ 的下解，则
+$u=\max(y-d+\delta,a)$ 是同一盒中的下解，$u\le y$，且
+\begin{align*}
+ S_u&=\{i:y_i-a_i>d-\delta\}
+       \subseteq\{i:y_i\ge a_i+B-hB\},\\
+ \max_i(u_i-a_i)&=\delta.
+\end{align*}
+\item 若 $z$ 是满足 $e=\max_i(b_i-z_i)>C$ 的上解，则
+$v=\min(z+e-\delta,b)$ 是同一盒中的上解，$v\ge z$，且
+\begin{align*}
+ S_v&=\{i:b_i-z_i>e-\delta\}
+       \subseteq\{i:z_i\le b_i-B+hB\},\\
+ \max_i(b_i-v_i)&=\delta.
+\end{align*}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+我们有 $B/(4s)>32$，故 $\delta\ge32$，同时 $\delta\le B/4$。
+特别地，$B-2\delta\ge B/2>0$ 且 $2\delta\le B/(2s)\le hB$。
+对于第 (i) 部分，置 $c=d-\delta$。由面临截断的条件 $d>B-\delta$ 可得
+\begin{equation}\label{bud:tightening-shift}
+ c>B-2\delta\ge B-hB,\qquad c>0.
+\end{equation}
+因而 $a\le u=\max(y-c,a)\le y\le b$。一个坐标为
+活动坐标当且仅当 $y_i-a_i>c$。在这样的坐标处，$u_i=y_i-c$
+且 $y_i>a_i$，故
+\[
+ u_i=y_i-c\le F_i(y)-c=F_i(y-c)\le F_i(u).
+\]
+式~\eqref{bud:tightening-shift} 还表明，每个活动坐标处的原值都
+严格大于 $a_i+B-hB$，故相应指标属于断言中用非严格不等式定义的
+集合，并未对该实数阈值作任何舍入。最后，
+\[
+ u_i-a_i=\max\{y_i-a_i-d+\delta,0\}\le\delta,
+\]
+在达到 $d$ 的坐标处取等号。
+
+对于第 (ii) 部分，置 $c=e-\delta$。同样的不等式给出
+$c>B-2\delta\ge B-hB$ 及 $c>0$，所以 $a\le z\le v=\min(z+c,b)\le b$。
+其活动坐标的判别条件为 $b_i-z_i>c$。在活动坐标处 $z_i<b_i$，
+且
+\[
+ v_i=z_i+c\ge F_i(z)+c=F_i(z+c)\ge F_i(v).
+\]
+活动坐标处的原值严格小于 $b_i-B+hB$，因而得到
+断言中的低值集。此外，
+\[
+ b_i-v_i=\max\{b_i-z_i-e+\delta,0\}\le\delta,
+\]
+在每个达到 $e$ 的坐标处都取等号。这就证明了第二部分。
+\end{proof}
+
+若第 (i) 部分中高值集的 $\alpha$ 权重至多为 $\eta k$，则
+$u$ 符合这一减小后的预算。任何答案 $r\ge u$ 都会在某一坐标处满足
+$r_i-a_i\ge\delta$，因而触发下界
+更新。对偶断言适用于 $v$，这里假设低值集的
+$\beta$ 权重至多为 $\eta m$，此时，答案 $r\le v$ 将迫使
+上界至少更新 $\delta$。这些见证仅依赖于
+当前的盒及受保护的比较向量。因此，可以
+在为检验调用生成新的随机比特之前就固定它们，正如
+第~\ref{sec:solving} 节中使用条件概率的证明所要求的那样。

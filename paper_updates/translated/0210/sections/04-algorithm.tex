@@ -1,0 +1,202 @@
+\section{关于宽度与质量的确定性递归}
+\label{sec:algorithm}
+
+现在给出一个过程，其输出同时满足
+定理~\ref{thm:labelling} 中的各项要求。每一步都使用精确的
+整数或有理数以及子调用返回的标号向量。上一节中的见证
+只用在证明中，执行过程时从不搜索
+或检验它们。
+
+给定整数枢轴 $k$ 和偶数宽度 $r$，以给定质量作\emph{居中
+调用}（质量为 $(a',b')$）是指
+$\Label(k-r/2,r,a',b')$，其中的盒为 $[k-r/2,k+r/2]$。
+只在半宽为整数时才会使用这一记号。
+
+每次枢轴扫描都保持一方的质量不变。这一方经过平移的
+见证强制确定所有间隙至多为 $p=q/32$ 的坐标的标号，这些标号
+在枢轴移动时将使这些坐标保持不动。随后
+宽度为 $D/2$ 的调用保持双方的质量不变，并将所有间隙
+小于 $q$ 的坐标都纳入申领之列，从而提供重赋权所用的标号。
+
+\begin{procedure}[$\Label(A,D,a,b)$]
+\label{alg:label}
+置 $u=A+D$ 且 $P=D/32$。执行首个适用的基本情形，
+若两者均不适用，则依次执行步骤~3--6。
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
+\item\label{step:mass-base}\textbf{质量基本情形。}
+若 $a_i b_i>1$ 对所有 $i\in V$ 成立，则返回 $+$ 的位置是满足 $b_i>1$ 的顶点，
+返回 $-$ 的位置是其余顶点。
+
+\item\label{step:width-base}\textbf{宽度基本情形。}
+若 $D<4096$，则计算盒解 $z$，所用过程为 $\Basic$。
+返回 $+$ 作为 $i$ 处的标号，条件是 $z_i>A_i+D/2$，否则返回 $-$。
+
+\item\label{step:down}\textbf{向下扫描。}
+使用 $c,M,q,p$（见式~\eqref{eq:pivot-parameters}），并
+初始化 $k=c$。反复作宽度为 $q$ 的居中调用，
+质量取 $(a,\frac43 b)$，根据所得标号同时令
+\[
+ k_i^{\mathrm{new}}=
+ \begin{cases}
+   \max\{c_i-M,k_i-p\},&\text{若 }i\text{ 处的标号为 }-,\\
+   k_i,&\text{若 }i\text{ 处的标号为 }+.
+ \end{cases}
+\]
+将 $k$ 换成 $k^{\mathrm{new}}$。若更新使
+$k$ 保持不变，则停止。将最后这个枢轴记为 $k^{\downarrow}$，并
+记录
+\[
+                       I_- =\{i:k_i^{\downarrow}<c_i-P\}.
+\]
+
+\item\label{step:up}\textbf{向上扫描。}
+从 $k=k^{\downarrow}$ 开始。反复作宽度为 $q$ 的
+居中调用，质量取 $(\frac43 a,b)$，同时令
+\[
+ k_i^{\mathrm{new}}=
+ \begin{cases}
+   \min\{c_i+M,k_i+p\},&\text{若 }i\text{ 处的标号为 }+,\\
+   k_i,&\text{若 }i\text{ 处的标号为 }-.
+ \end{cases}
+\]
+将 $k$ 换成 $k^{\mathrm{new}}$。若没有变化则停止，
+用 $k^f$ 表示最终枢轴，并记录
+\[
+                       I_+=\{i:k_i^f>c_i+P\}.
+\]
+
+\item\label{step:provisional}\textbf{暂定标号与新质量。}
+作一次宽度为 $D/2$、以 $k^f$ 为中心的调用，质量取 $(a,b)$。
+根据其返回的向量 $\lambda^0\in\{+,-\}^V$，定义
+\begin{equation}
+ (\bar a_i,\bar b_i)=
+ \begin{cases}
+  (\frac45 a_i,\frac85 b_i),&\lambda_i^0=+,\\[1mm]
+  (\frac85 a_i,\frac45 b_i),&\lambda_i^0=-.
+ \end{cases}
+ \label{eq:reweighting}
+\end{equation}
+
+\item\label{step:continuation}\textbf{后续调用与标号覆写。}
+调用 $\Label(A,D,\bar a,\bar b)$。在这个子调用的输出中，将
+$-$ 赋给 $I_-$ 中各指标，将 $+$ 赋给 $I_+\setminus I_-$ 中各指标，其余
+标号保持不变。返回所得向量。
+\end{enumerate}
+\end{procedure}
+
+每次扫描都含有一次最后的子调用，此时更新不改变任何
+坐标。正确性证明将把该调用的保证与这次
+不产生变化的更新结合起来使用。两次扫描依所述顺序执行，
+在同一次更新中，每个坐标都使用相同的返回标号向量
+及相同的旧枢轴。
+
+\subsection{整数嵌套盒与有界的扫描次数}
+
+接下来的事实只依赖于过程的运行方式，与
+返回标号的含义无关。
+
+\begin{lemma}
+\label{lem:well-formed}
+每个递归子调用都是一个有效输入，形式如
+式~\eqref{eq:recursive-input} 所示，且其盒包含于
+父盒之中。在非基本调用中，枢轴满足
+\[
+ \begin{aligned}
+ c-M\le k\le c&\qquad\text{在向下扫描期间},\\
+ c-M\le k\le c+M&\qquad\text{在向上扫描期间}.
+ \end{aligned}
+\]
+若各子调用终止，则每次扫描至多进行 $1024n+1$ 次调用。
+\end{lemma}
+
+\begin{proof}
+在递归情形中，$D\ge4096$ 且为二的幂，因而
+式~\eqref{eq:pivot-parameters} 中的所有参数、两个子盒的半宽
+及枢轴的每个坐标都是整数。子盒宽度 $D/128$
+和 $D/2$ 都是二的正整数次幂。更新时的限幅给出
+所述枢轴界。居中子盒的宽度为 $r\le D/2$，
+其端点满足
+\[
+ c-M-r/2\ge A+D/8\ge A,
+ \qquad c+M+r/2\le A+7D/8\le A+D.
+\]
+后续调用的盒与父盒相同。所有质量乘子
+都保持正性和有理性。
+
+枢轴落在间距为 $p$ 且经过 $c$ 的网格上，因为
+$M/p=512$ 是整数，且上下限都属于这一网格。在每次
+产生变化的更新中，至少有一个坐标移动至少 $p$。
+每次扫描在每个坐标上均单调变化，范围至多为 $2M$，
+故每个坐标至多移动 $2M/p=1024$ 次。至多有 $1024n$ 次
+更新会改变枢轴。再作一次子调用即证实
+更新不产生变化，此时扫描停止。
+\end{proof}
+
+\subsection{每个子调用都会降低的秩}
+
+对取正值的质量，定义
+\begin{equation}
+ \mu(a,b)=\min_{i\in V}a_i b_i,
+ \qquad \rho=\frac{32}{25},
+ \qquad
+ B(\mu)=
+ \begin{cases}
+  0,&\mu>1,\\
+  1+\lfloor\log_{\rho}(1/\mu)\rfloor,&0<\mu\le1.
+ \end{cases}
+ \label{eq:budget}
+\end{equation}
+整数 $B$ 衡量在进入质量基本情形之前，最小
+质量乘积可以经历多少次有保证的增大。它只用于
+分析，实际执行的过程不计算对数。
+
+\begin{lemma}[良基递归]
+\label{lem:termination}
+该过程对每个如下形式的输入都会终止，见
+式~\eqref{eq:recursive-input}。记 $D=2^d$，则非基本调用的
+每个子调用都有更小的秩
+\[
+                            R=d+B(\mu(a,b)).
+\]
+步骤~5 中的暂定子调用是唯一保持 $B$ 不变的子调用。
+其余每个子调用都将 $B$ 至少减小一。
+\end{lemma}
+
+\begin{proof}
+若 $\mu>1$，则适用质量基本情形。否则，将
+$\mu$ 乘以至少为 $\rho$ 的因子会使 $B$ 至少减小
+一。事实上，要么新值超过一，要么
+式~\eqref{eq:budget} 中的对数在向下取整之前
+至少减小一。
+
+在两次枢轴扫描中的任一次，每个乘积 $a_i b_i$ 都乘以
+$4/3\ge\rho$。在后续调用中，每个乘积都乘以
+$(4/5)(8/5)=\rho$，与暂定标号无关。因此，
+这些子调用使 $B$ 减小，且不使 $d$ 增大。
+暂定子调用保持质量不变，将宽度减半，使
+$d$ 减小一。每个子调用的非负秩 $R$ 都严格变小。
+
+现在对 $R$ 作归纳即可证明终止性。在基本情形中只需
+有限次算术运算，宽度情形还要用到
+引理~\ref{lem:accepted-box} 的有限迭代。在非基本节点处，每个子调用
+由归纳假设都终止。此时由引理~\ref{lem:well-formed} 可得到
+两次扫描的界。其余两个子调用以及局部操作也都是
+有限的。这一推理无须假设任何标号的
+正确性。
+\end{proof}
+
+宽度减小与预算减小的区别见
+图~\ref{fig:recursion}。借此可以归纳证明正确性，
+还可以得到比一般分支界更尖锐的计数结果，因为无论宽度如何，
+只有一个子调用能保持质量预算不变。
+
+\begin{figure}[htbp]
+ \centering
+ \input{figures/recursion}
+ \caption{非基本调用的各个子调用。两次扫描合计产生
+ 至多 $2(1024n+1)$ 个窄子调用，每一个都使 $B$ 减小。
+ 暂定子调用保持 $B$ 不变，并将宽度减半。
+ 后续调用保持盒不变，并使 $B$ 减小。图中的边表示
+ 递归树结构，不表示执行次序。}
+ \label{fig:recursion}
+\end{figure}

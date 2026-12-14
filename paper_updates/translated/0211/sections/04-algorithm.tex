@@ -1,0 +1,211 @@
+\section{递归过程与无条件终止性}
+\label{sec:algorithm}
+
+有四个相互递归的过程。主过程
+$\Solve$ 通过反复作较低秩的求解来缩窄盒，其调用途径是
+$\Ask$。它选择最后一次缩窄的方向，所用过程为
+$\OrientPlus$，该过程反复执行 $\Orient$。我们先给出全部指令，
+然后证明这一递归在每条随机带上均会终止。
+后文的正确性论证将对这些已经定义好的计算
+给出概率保证。
+
+图、变换后的算子 $F$ 以及数 $B_*$ 在整个运行
+过程中固定不变。所有向量运算都按坐标进行。标量平移
+如 $a+C$ 在每个坐标上使用相同的标量，有理数的向下取整
+（包括负值的向下取整）均朝负无穷方向进行。
+令
+\begin{equation}\label{eq:global-parameters}
+\begin{gathered}
+ \eta=\frac45,\qquad
+ g=1+\left\lceil\log_2(B_*+1)\right\rceil,\qquad
+ s=\min\{2^j:j\in\N,\ 2^j\ge2^{17}(g+1)\},\qquad h=\frac1s,\\
+ J=2[s(n+1)]^6+1,\qquad \varepsilon=2^{-J}.
+\end{gathered}
+\end{equation}
+重复次数 $J$ 是奇数。只有分析中用到 $\varepsilon$，
+算法从不构造其分母 $2^J$。
+
+求解器允许的输入为
+\[
+ (a,b;B,\alpha,\beta,k,m),\qquad
+ a,b\in\Z^V,\quad a\le b,\quad1\le B\le B_*,\quad b-a\le B,
+\]
+其中支撑权重和预算均为正有理数。子调用
+继承所有未提及的参数。变更后的参数只属于
+该子调用，绝不会改变调用方的参数。
+每个子调用都使用新的等概率比特，它们独立于调用前的历史。
+在固定输入上的各次重复相互独立。
+
+确定性子程序 $\Basic(a,b)$ 正是引理
+~\ref{lem:box-solution} 中的子程序。从 $p=a$ 开始，同步计算
+$p'=\clip_{[a,b]}F(p)$，返回 $p$ 的条件为 $p'=p$，
+否则将 $p$ 换成 $p'$。仅在参考宽度较小
+时才会调用它。
+
+\subsection{两个封装重复执行的过程}
+
+以下两个封装过程引用了紧接着说明的几个过程。
+它们与相互递归的其余部分的终止性
+将一并在命题~\ref{prop:termination} 中证明。
+
+\begin{procedure}[重复比较]\label{proc:ask}
+对于给定的求解器输入，$\Ask$ 独立运行 $J$ 次
+$\Solve$，并返回所得各向量按坐标取的中位数。
+\end{procedure}
+
+\begin{procedure}[重复定向]\label{proc:orient-plus}
+对于给定的定向输入，$\OrientPlus$ 独立运行 $J$ 次
+$\Orient$。它返回在 $\{Y,Z\}$ 中占多数的选择，
+以及将所有例外集列表按试验顺序拼接而得的列表。
+它保留少数派试验的列表以及重复条目。
+\end{procedure}
+
+下文每个 $\Ask$ 都会缩减某项预算或应用
+引理~\ref{lem:reweighting}。而 $\Solve$ 的主后续调用是
+单次未放大的调用。只有当 $R\ge1$ 时才使用定向，
+其自身关于宽度的递归保持所有支撑参数不变。
+
+\subsection{缩窄盒}
+
+每当某次重复求解使某个坐标移动至少指定距离时，收紧循环
+便提高下界或降低上界，这个距离为 $\delta$。
+循环停止后，选择 $Z$ 就限制上边界，而选择 $Y$ 就限制
+下边界。例外集调用作为这一次主后续调用的
+补充。
+
+\begin{procedure}[求解器]\label{proc:solve}
+给定 $(a,b;B,\alpha,\beta,k,m)$，计算 $R,\mu$，所用公式为
+式~\eqref{eq:rank-parameter}，并执行以下步骤。
+\begin{enumerate}[label=\textbf{S\arabic*.},ref=S\arabic*,leftmargin=*]
+\item\label{alg:solve-base}
+若 $R<1$，则返回如下向量，其坐标为 $b_i$（当 $\beta_i>m$ 时），
+否则为 $a_i$。若 $R\ge1$ 但 $B\le128s$，则返回 $\Basic(a,b)$。
+
+\item\label{alg:solve-tighten}
+定义 $\delta=\lfloor B/(4s)\rfloor$ 和 $C=B-\delta$。
+运行以下循环，固定 $B,\alpha,\beta,k,m$ 并不断改变
+两界，仍将它们记为 $a,b$。
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item 计算
+\[
+ r=\Ask(a,b;B,\alpha,\beta,\eta k,m).
+\]
+若 $r_i-a_i\ge\delta$ 对某个 $i$ 成立，就将整个下界
+向量 $a$ 换成 $r$ 并重新开始循环。否则继续执行，
+不改变 $a$。
+\item 计算
+\[
+ r=\Ask(a,b;B,\alpha,\beta,k,\eta m).
+\]
+若 $b_i-r_i\ge\delta$ 对某个 $i$ 成立，就将整个上界
+向量 $b$ 换成 $r$ 并重新开始。否则停止循环，本轮扫描中
+两界均不变。
+\end{enumerate}
+
+\item\label{alg:solve-orient}
+用收紧后的最终盒计算
+\[
+ (\chi,\mathcal H)=\OrientPlus(a,b;B,\alpha,\beta,k,m),
+\]
+其中 $\chi\in\{Y,Z\}$ 且 $\mathcal H$ 是由 $V$ 的子集组成的列表。
+
+\item\label{alg:solve-z}
+当 $\chi=Z$ 时，
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item 对每个条目 $H$（取自 $\mathcal H$），构造
+\[
+ \alpha_i^H=\begin{cases}\alpha_i/2,&i\in H,\\\alpha_i,&i\notin H,\end{cases}
+ \qquad r_H=\Ask(a,b;B,\alpha^H,\beta,3k/5,m).
+\]
+\item 执行主后续调用
+\[
+ p=\Solve\bigl(a,\min(b,a+C);C,\alpha,\beta,k,m\bigr),
+\]
+并返回 $p$ 与所有 $r_H$ 按坐标取的最大值。
+\end{enumerate}
+
+\item\label{alg:solve-y}
+当 $\chi=Y$ 时，
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item 对每个条目 $H$（取自 $\mathcal H$），构造
+\[
+ \beta_i^H=\begin{cases}\beta_i/2,&i\in H,\\\beta_i,&i\notin H,\end{cases}
+ \qquad r_H=\Ask(a,b;B,\alpha,\beta^H,k,3m/5).
+\]
+\item 执行主后续调用
+\[
+ p=\Solve\bigl(\max(a,b-C),b;C,\alpha,\beta,k,m\bigr),
+\]
+并返回 $p$ 与所有 $r_H$ 按坐标取的最小值。
+\end{enumerate}
+\end{enumerate}
+\end{procedure}
+
+对列表条目的调用总是使用收紧后的最终盒，与此前所有
+列表条目调用的输出无关。重复条目会引发不同的调用。由于
+取最大值或最小值时总是包括 $p$，因而允许空列表。
+
+\subsection{利用移动的中心选择方向}
+
+一次定向试验反复对分别缩减两项预算所得的
+结果取平均。较大的最终位移可以立即确定这次试验的选择。
+否则，新抽取的一个迭代向量就提供了一次更小的
+定向调用的中心。
+
+\begin{procedure}[定向]\label{proc:orient}
+对于输入 $(a,b;B,\alpha,\beta,k,m)$（其中 $R\ge1$），计算 $\mu$，并进行
+以下操作。
+\begin{enumerate}[label=\textbf{O\arabic*.},ref=O\arabic*,leftmargin=*]
+\item\label{alg:orient-base}
+若 $B\le128s$，则计算 $p=\Basic(a,b)$ 并令
+\[
+ P=\{i:p_i\ge a_i+B/2\}.
+\]
+返回 $Y$ 和只含一个条目的列表 $(V\setminus P)$ 的条件是 $\mu(P)>1/2$，
+否则返回 $Z$ 和 $(P)$。
+
+\item\label{alg:orient-loop}
+初始化为
+\[
+ q_0=\left\lfloor\frac{a+b}{2}\right\rfloor,\qquad
+ D=\left\lfloor\frac{B}{32s}\right\rfloor,\qquad
+ E_0=\left\lfloor\frac B8\right\rfloor.
+\]
+对 $j=0,\ldots,s-1$，进行独立调用
+\[
+\begin{aligned}
+ r_1&=\Ask(q_j-D,q_j+D;2D,\alpha,\beta,\eta k,m),\\
+ r_2&=\Ask(q_j-D,q_j+D;2D,\alpha,\beta,k,\eta m),
+\end{aligned}
+\]
+并令
+\[
+ q_{j+1}=\clip_{[a,b]}\left(\left\lfloor\frac{r_1+r_2}{2}\right\rfloor\right).
+\]
+
+\item\label{alg:orient-motion}
+构造互不相交的位移集
+\[
+ P=\{i:(q_s)_i-(q_0)_i>2hB\},\qquad
+ N=\{i:(q_s)_i-(q_0)_i<-2hB\}.
+\]
+若 $\mu(P)>1/2$，则返回 $Y$ 和 $(V\setminus P)$。
+若这一检验未通过但 $\mu(N)>1/2$，则返回 $Z$ 和 $(V\setminus N)$。
+
+\item\label{alg:orient-child}
+若两项检验均未返回结果，则抽取 $j$，它在 $\{0,\ldots,s-1\}$ 上均匀分布，
+为此使用 $\log_2s$ 个新比特。计算
+\[
+ (\chi,\mathcal H)=
+ \Orient(q_j-E_0,q_j+E_0;2E_0,\alpha,\beta,k,m).
+\]
+返回 $\chi$ 以及在列表 $\mathcal H$ 末尾添加 $P,N$ 后得到的列表。
+\end{enumerate}
+\end{procedure}
+
+在生成各个迭代向量 $q_0,\ldots,q_{s-1}$ 时将其存储起来，以备
+抽取时使用。这只需有限的局部存储空间，其开销将计入
+第~\ref{sec:complexity} 节的分析。算法从不计算用来分析
+这些过程的比较核心。
+
+\input{sections/04a-termination}

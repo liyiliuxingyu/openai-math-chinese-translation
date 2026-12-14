@@ -4,9 +4,9 @@ OpenAI math 中文全译工程与 Dot 对话全部续作工程文件，含原稿
 
 ## 论文全译进度
 
-[第 113–206 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [748 篇逐篇状态及单列旧稿](paper_updates/catalogue-748.csv) · [最新接续位置](paper_updates/progress.json)
+[第 113–211 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [748 篇逐篇状态及单列旧稿](paper_updates/catalogue-748.csv) · [最新接续位置](paper_updates/progress.json)
 
-第 001–206 篇已译完，合订本共 9,299 页。最新单行本为[第 206 篇《有向反馈顶点集的常数因子近似困难性》](paper_updates/output/206_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 542 篇，另列旧稿《VP 与 VNP 不同》。下一篇为[第 207 篇《对数空间的精确去随机化——L = RL = BPL》](paper_updates/next-207.json)。
+第 001–211 篇已译完，合订本共 9,479 页。最新单行本为[第 211 篇《平均收益博弈的随机化拟多项式时间算法》](paper_updates/output/211_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 537 篇，另列旧稿《VP 与 VNP 不同》。下一篇为[第 212 篇《二对一游戏的完美完备性》](paper_updates/next-212.json)。
 
 [统一术语表](paper_updates/glossary.tsv) · [检查和恢复](MAINTENANCE.md) · [已发布的版本](https://github.com/liyiliuxingyu/openai-math-chinese-translation/releases)
 
