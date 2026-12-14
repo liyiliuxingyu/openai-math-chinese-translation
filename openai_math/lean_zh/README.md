@@ -58,6 +58,7 @@
 - [第 0016 批编译记录](validation/0016.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49302471689/job/151698099122)。固定版本的 15 项编译均通过，其中本批 FactorThroughConstants 通过，另外 19 份未验证。第 0011–0016 批合计 89 份，14 份通过，75 份未验证。未运行 Comparator。
 - [第 0019 批编译记录](validation/0019.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49328904382/job/151792321898)。锁定环境下 17 个目标全部通过，包括第 0019 批的 OverPullbackProperties 与 ProductProjections。本批其余 18 份未验证。第 0011–0019 批共 149 份，16 份编译通过，133 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0020 批编译记录](validation/0020.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49335844090/job/151817313195)。锁定环境下 18 个目标全部通过，包括第 0020 批的 RestrictionRingPushout。本批其余 19 份未验证。第 0011–0020 批共 169 份，17 份编译通过，152 份未验证。另有 RootAlias 通过。未运行 Comparator。
+- [第 0021 批编译记录](validation/0021.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49340775465/job/151835125371)。锁定环境下 19 个目标全部通过，包括第 0021 批的 SmoothFiberAlgebra。本批其余 19 份未验证。第 0011–0021 批共 189 份，18 份编译通过，171 份未验证。另有 RootAlias 通过。未运行 Comparator。
 
 ## 核对与接续
 
