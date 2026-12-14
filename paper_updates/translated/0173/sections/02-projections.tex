@@ -1,0 +1,333 @@
+\section{偏置投影与同时归一化}\label{sec:02-projections}
+
+现在构造一族投影，使其均值沿锥内的一条预定曲线变化。这族投影的导数场将同时给出熵论证中的雅可比行列式和二次估计中的矩阵场。本节的最后一步同时选取坐标和高斯协方差。
+
+\subsection{偏置投影场}
+暂且固定满足第~\ref{sec:01-cones} 节常设假定的锥数据，以及一个满足所述约束的对称矩阵 \(T\)，该约束为 \(t_-I\le T\le t_+I\)。置
+\[
+\Sigma=I+T,\qquad Z=\Sigma^{1/2}G,
+\]
+其中 \(G\) 是 \(\mathbb R^m\) 中的标准高斯向量。于是 \(\Sigma\) 的每个特征值都属于 \([.978,1.064]\)。除非另行指定变量，期望均针对 \(G\) 而取。对矩阵场使用记号
+\[
+\tau B=\frac1m\mathbb E\operatorname{tr}B,\qquad
+\tau_\Lambda B=\tau(\Lambda B),\qquad
+\langle B,E\rangle_\Lambda=\tau_\Lambda(B\circ E),\qquad
+B\circ E=\tfrac12(BE+EB).
+\]
+这里 \(B,E\) 是对称的，\(\Lambda\) 是确定性的对称权重。同样的记号也适用于确定性矩阵。由转置和迹的循环性得到 \(\operatorname{tr}(\Lambda BE)=\operatorname{tr}(\Lambda EB)\)。下标 \(I\) 将予以省略。对于任意方阵值的矩阵场，记 \(\|B\|_2^2=\tau(B^{\mathsf T}B)\)，并置 \([B,E]=BE-EB\)。
+
+令 \(\Pi_C\) 表示到 \(C\) 上的欧氏最近点投影，并置 \(a(z)=\phi(z)+zp(z)\)，于是 \(a>0\) 且 \(a'=p\)。
+
+\begin{lemma}[偏置投影]\label{lem:biased-projections}
+对于每个 \(z\in\mathbb R\)，存在唯一的向量 \(\xi_z\)，使得
+\[
+X_z=\Pi_C(Z+\xi_z),\qquad Y_z=\Pi_D(-Z-\xi_z),\qquad
+\mathbb EX_z=a(z)U.\tag{5}\label{eq:5}
+\]
+映射 \(z\mapsto\xi_z\) 光滑。几乎处处存在的导数
+\(P_z=D\Pi_C(Z+\xi_z)\) 是对称正压缩算子，且
+\[
+X_z-Y_z=Z+\xi_z,\qquad X_z\cdot Y_z=0,\qquad
+(\mathbb EP_z)\xi_z'=p(z)U.
+\]
+定义
+\[
+B(z)=\frac1m U\cdot\mathbb EY_z,\quad r_1(z)=-B'(z),\quad
+h(z)=\tau_\Sigma P_z,\quad s_0=\tau\Sigma.
+\]
+则
+\[
+\begin{gathered}
+h(z)=\frac1m\mathbb E(X_z\cdot Z)
+=\frac1m\mathbb E|X_z-\mathbb EX_z|^2+a(z)B(z),\\
+h'=pB+ar_1,\qquad r_1>0.
+\end{gathered}\tag{6}\label{eq:6}
+\]
+\end{lemma}
+\begin{proof}
+按照正对偶的约定，Moreau 锥分解给出
+\(\Pi_C(w)-\Pi_D(-w)=w\)，且两项正交
+\cite{Moreau1962,Soltan2019}。下面直接说明符号约定。
+记 $x=\Pi_C(w)$，则投影的变分不等式为
+$\langle w-x,c-x\rangle\le0$，其中 $c\in C$。取 $c=0,2x$ 得到
+$\langle w-x,x\rangle=0$，再由同一不等式得到 $y=x-w\in D$。
+对于 $d\in D$，有 $\langle-w-y,d-y\rangle=-\langle x,d\rangle\le0$，
+所以 $y=\Pi_D(-w)$。将投影不等式用于两个输入
+还可得到
+$|\Pi_C(w)-\Pi_C(w')|^2\le\langle\Pi_C(w)-\Pi_C(w'),w-w'\rangle$，
+故投影是 Lipschitz 常数为一的映射。它是下列凸函数的梯度
+\[
+\Phi(w)=\tfrac12|\Pi_C(w)|^2
+=\sup_{x\in C}\bigl(\langle w,x\rangle-\tfrac12|x|^2\bigr).
+\]
+由 Rademacher 定理可知该投影几乎处处可微
+\cite{Rademacher1919,NekvindaZajicek1988}。Lipschitz 函数沿
+坐标直线绝对连续。由一维分部积分和
+Fubini 定理可知，这些导数就是相应的弱
+导数。因此，凸函数梯度表示保证了
+几乎处处的导数对称且半正定，而 Lipschitz
+界保证它至多为 \(I\)。同样地，对称性也可由弱混合导数的可交换性看出。
+
+对固定的 \(a>0\)，求下列函数的最小值
+\(\Psi_a(\xi)=\mathbb E\Phi(Z+\xi)-aU\cdot\xi\)。
+将 \(\xi\) 的正交锥分解写成 \(\xi=x-y\)。由于 \(U\) 位于 \(C\) 的内部，存在 \(c>0\)，使得 \(U\cdot y\ge c|y|\) 对 \(y\in D\) 成立。Jensen 不等式给出
+\[
+\Psi_a(\xi)\ge\tfrac12|x|^2-a|U||x|+ac|y|.
+\]
+此下界具有强制性。高斯卷积使 \(\Psi_a\) 光滑，且其 Hessian 矩阵为 \(\mathbb E D\Pi_C(Z+\xi)\)。这个 Hessian 矩阵严格介于 \(0\) 和 \(I\) 之间，因为非退化高斯分布在 \(\operatorname{int}C\) 的各非空开子集上赋予正概率，而在那里导数为 \(I\)，同样也在 \(-\operatorname{int}D\) 的各非空开子集上赋予正概率，而在那里导数为零。因此极小值点唯一，且其驻点条件为 \(\mathbb EX=aU\)。由隐函数定理可证它光滑地依赖于 \(z\)，并得到上述 \(\xi_z'\) 的公式。
+
+在导数无定义的地方，为它选取一个可测有界的对称压缩算子作为代表。对于每一层，这些例外输入构成高斯零测集。由 Fubini 定理可知，这一选取不影响任何层积分。通过使用投影的差商，可以选取联合可测的代表。
+
+由高斯分部积分得 \(\mathbb E(X_z\cdot Z)=\mathbb E\operatorname{tr}(\Sigma P_z)\)。由于 \(\mathbb EY_z=aU-\xi_z\)，正交性给出
+\[
+\mathbb E(X_z\cdot Z)=\mathbb E|X_z|^2-aU\cdot\xi_z.
+\]
+减去 \(|\mathbb EX_z|^2\) 即证明了式~\eqref{eq:6} 中的方差表达式。此外，\(\nabla|\Pi_C|^2=2\Pi_C\)，所以
+\[
+\frac d{dz}\mathbb E|X_z|^2=2aU\cdot\xi_z',\qquad
+h'=\frac1m(aU\cdot\xi_z'-pU\cdot\xi_z)=pB+ar_1.
+\]
+最后，
+\[
+r_1=\frac p m U\cdot\bigl((\mathbb EP_z)^{-1}-I\bigr)U>0.
+\]
+这里没有用到 \(\Sigma\) 和 \(\mathbb EP_z\) 可交换。
+\end{proof}
+
+\subsection{尾部与层积分}
+尽管锥的边界可能不光滑，我们仍需要能在所有层上进行积分的估计。在引理~\ref{lem:projection-tails} 中，常数关于固定锥数据的可逆线性变换局部一致，且在 \(T\) 的谱盒上完全一致。它们可以依赖于维数。
+
+\begin{lemma}[高斯层尾部]\label{lem:projection-tails}
+对每个有限的 \(r\ge1\)，存在 \(c_r,C_r>0\)，使得
+\[
+\begin{aligned}
+\|P_z\|_{L^r}+\|X_z\|_{L^r}&\le C_re^{-c_rz^2}&& (z\le0),\\
+\|I-P_z\|_{L^r}+\|Y_z\|_{L^r}&\le C_re^{-c_rz^2}&& (z\ge0).
+\end{aligned}
+\]
+这里可以使用任意固定的有限维矩阵范数。另外，\(B(z)\le C(1+|z|)\) 在 \(z\le0\) 时成立。正测度 \(\mu=h'(z)\,dz\) 的总质量为 \(s_0\)，且具有所有多项式矩。密度为 \(ar_1\) 和 \(pr_1\) 的测度同样具有所有多项式矩。
+\end{lemma}
+\begin{proof}
+由内点条件和式~\eqref{eq:5} 得
+\[
+\mathbb E|X_z|\le Ca(z),\qquad \mathbb E|Y_z|\le CB(z).
+\]
+对任意 Lipschitz 常数为一的向量函数 \(F\)，有
+\(|F(Z)|\le\mathbb E|F(Z)|+\mathbb E|Z|+|Z|\)。将此结论用于两个投影。对于 \(s\ge0\)，
+\[
+a(-s)=\phi(s)\int_0^\infty t e^{-st-t^2/2}\,dt
+\asymp\frac{\phi(s)}{(1+s)^2},\qquad
+p(-s)\le C\frac{\phi(s)}{1+s}.
+\]
+将积分限制在 \([0,(1+s)^{-1}]\) 上即得下界。求上界时去掉两个指数因子中的一个或另一个。在 \([0,\infty)\) 上有 \(a(z)\asymp1+z\)。
+
+当 \(z\) 为负时，在 \(\mathbb E(X_z\cdot Z)\) 中以 \(|Z|=C_0(1+|z|)\) 为界分成两部分。第一部分以 \(C(1+|z|)a(z)\) 为界。对于第二部分，当 \(C_0\) 充分大时，逐点 Lipschitz 界和高斯尾部给出相同的界。因此
+\[
+0\le h(z)\le C(1+|z|)a(z),\qquad B(z)\le h(z)/a(z)\le C(1+|z|).
+\]
+由于 \(0\le P_z\le I\) 且 \(\Sigma\ge.978I\)，可知 \(P_z\) 的每个有限阶矩都呈高斯衰减。\(X_z\) 的一阶矩具有高斯衰减，而 Lipschitz 界给出负半轴上任意高阶矩的有界性。由插值得到所述的 \(L^r\) 范数的衰减。
+
+当 \(z\) 为正时，式~\eqref{eq:6} 给出 \(aB\le h\le s_0\)，于是
+\[
+|\mathbb EY_z|\le Cs_0/a(z),\qquad \xi_z=a(z)U-\mathbb EY_z.
+\]
+考虑以 \(U\) 为中心的某个固定内含球，可知 \(\xi_z\) 到补集的距离至少为 \(cz\)，这里取的是 \(C\) 的补集，且 \(z\) 充分大。在 \(|Z|<cz\) 上，投影为恒等映射，故几乎必然有 \(Y_z=0\) 和 \(P_z=I\)。由高斯尾部和逐点 Lipschitz 界得其余估计。
+
+单调函数 \(h\) 在两端分别趋于 \(0\) 和 \(s_0\)，且具有高斯尾部。对这些尾函数积分便证明了关于 \(\mu\) 的质量和矩的断言。最后，\(ar_1\le h'\)，而 \(p/a\) 具有多项式增长，因而另外两个密度的相应断言也成立。
+\end{proof}
+
+对于第~\ref{sec:01-cones} 节所说的光滑标量检验函数 \(f\)，定义
+\[
+\begin{gathered}
+H_f=\int_{\mathbb R}(p(z)I-P_z)f'(z)\,dz,\qquad \iota(z)=z,\\
+A=H_\iota,\qquad M_i=\mathbb E G_iA,\qquad
+L=\sum_{i=1}^mG_iM_i,\qquad R=A-L.
+\end{gathered}\tag{7}\label{eq:7}
+\]
+引理~\ref{lem:projection-tails} 保证这些层积分在每个有限指数的 \(L^r\) 中收敛，且所列的矩阵场均具有任意有限阶矩。
+
+\begin{lemma}[与高斯 Sobolev 空间的联系]\label{lem:projection-sobolev}
+对于各阶导数均以多项式为界的任意光滑函数 \(f\)，中心化的向量场
+\[
+W_f=\int_{\mathbb R}(p(z)Z-X_z+\mathbb EX_z)f'(z)\,dz
+\]
+在高斯 \(W^{1,2}\) 中收敛，且它关于 \(G\) 的弱雅可比矩阵为
+\(D_GW_f=H_f\Sigma^{1/2}\)。
+\end{lemma}
+\begin{proof}
+在负层，被积函数在 \(L^2\) 中以高斯速率趋于零。在正层，利用
+\[
+X_z-\mathbb EX_z=Z+Y_z-\mathbb EY_z
+\]
+将它写成 \((p(z)-1)Z-Y_z+\mathbb EY_z\)，同样具有上述衰减。被积函数的弱雅可比矩阵为 \((p(z)I-P_z)\Sigma^{1/2}\)，其 \(L^2\) 范数也具有可积的高斯尾部。因此截断积分及其弱导数在 \(L^2\) 中都是 Cauchy 列。由弱导数的闭性即得结论。每个被积函数都是中心化的。这里求导的对象是 Lipschitz 投影，并未对其导数场 \(P_z\) 求导。
+\end{proof}
+
+作为比较，当 \(C\) 为非负正交象限、\(U\) 为全一向量且 \(T=0\) 时，有 \(\xi_z=zU\) 以及
+\[
+P_z=\operatorname{diag}(1_{\{-G_i\le z\}}),\qquad
+A=L=\operatorname{diag}(-G_i).
+\]
+事实上，\(\int_{\mathbb R}(p(z)-1_{\{v_0\le z\}})\,dz=v_0\)。在一般情形下，既不假设族 \(P_z\) 嵌套，也不假设它由投影组成。场 \(L\) 是与之比较的、系数确定的一次高斯场。
+
+\subsection{选取坐标和协方差}
+剩下的任务是同时安排 \(A\) 的均值平衡和 \(T\) 的一个矩阵方程。
+
+\begin{proposition}[同时归一化]\label{prop:normalization}
+可以选取锥数据的一个线性变换和指定谱盒中的一个对称矩阵 \(T\)，使得
+\[
+\begin{gathered}
+\mathbb EA=0,\qquad \lambda T^2+\mathbf C\circ T+\mathbf K=0,\qquad
+\mathbf H:=-\mathbf C-2\lambda T\ge m_*I,\\
+\mathbf C=\mathbb E\mathsf C(L),\qquad \mathbf K=\mathbb E\mathsf K(L).
+\end{gathered}\tag{8}\label{eq:8}
+\]
+这里和下文的矩阵函数均采用对称矩阵的谱演算。
+\end{proposition}
+\begin{proof}
+我们使用命题~\ref{prop:scalar-input} 中的标量界。对于
+对称矩阵 \(Q\)，将原数据作如下变换
+\[
+ C_Q=e^QC_{\rm in},\qquad D_Q=e^{-Q}D_{\rm in},\qquad
+ U_Q=e^QU_{\rm in},\qquad V_Q=e^{-Q}V_{\rm in}.
+\]
+由引理~\ref{lem:cone-reduction} 可知，Laplace 乘积不变，且
+\(U_Q\cdot V_Q=m\) 仍成立。令 \(T\) 在其谱盒上变化。对每
+一对 \((Q,T)\)，按上述方法构造偏置与各场。记号中略去
+它们对 \(Q,T\) 的依赖。我们先证明
+连续性，再构造一个连续自映射，并排除它在充分大的
+\(Q\) 球面上有不动点的可能性。
+
+\paragraph{连续性。}
+当可逆变换收敛时，锥投影在紧集上一致收敛。为了说明这一点，注意投影点的范数以输入的范数为界。子列极限属于极限锥，并使极限距离达到最小，故由唯一性确定极限。由等度连续性可将该结论加强为紧集上的一致收敛。引理~\ref{lem:biased-projections} 中具有强制性的下界局部一致，故偏置在每个固定层也收敛。
+
+无须断言这些投影的导数逐点收敛。这里由高斯分部积分得到
+\[
+\begin{aligned}
+(\mathbb EP_z)\Sigma^{1/2}&=\mathbb E X_zG^{\mathsf T},\\
+(\mathbb E G_iP_z)\Sigma^{1/2}
+&=\mathbb E X_z(G_iG^{\mathsf T}-e_i^{\mathsf T}),
+\end{aligned}
+\]
+其中 \(e_i\) 是第 \(i\) 个坐标向量。逐点 Lipschitz 界对这些期望给出关于参数局部一致的控制。由引理~\ref{lem:projection-tails} 可对各层积分，借助 H\"older 不等式，带有一个高斯因子 \(G_i\) 时也可以这样做。故 \(\mathbb EA\) 和所有 \(M_i\) 均连续。再由它们的局部有界性及剖面的多项式增长性，得到 \(\mathbf C,\mathbf K\) 的连续性。
+
+\paragraph{协方差的更新。}
+置 \(\Delta=\mathbf C^2-4\lambda\mathbf K\)，令
+\[
+T_{\rm new}=\frac{-\mathbf C-\sqrt\Delta}{2\lambda}.
+\]
+由标量不等式、谱演算及取期望可得
+\[
+\begin{gathered}
+\Delta\ge m_*^2I,\\
+(\mathbf C+2\lambda t_+I)^2\le\Delta
+\le(\mathbf C+2\lambda t_-I)^2.
+\end{gathered}
+\]
+对于第一个不等式，使用 \((\mathbf C+.37I)^2\ge0\)。对于另外两个，展开平方并使用命题~\ref{prop:scalar-input} 中相应的端点不等式。此外，\(\mathbf C+2\lambda t_\pm I<0\)，因为 \(\mathbf C\le-.341I\) 且 \(2\lambda t_+=.0832\)。
+
+L\"owner--Heinz 不等式指出，取正平方根是保序的，
+即使矩阵不交换也成立
+\cite[定理~2.3]{Chansangiam2013}。事实上，其积分表示使用了保序的矩阵函数 \(B(B+tI)^{-1}\)。因此，对上述双边不等式取平方根得到
+\[
+-\mathbf C-2\lambda t_+I\le\sqrt\Delta
+\le-\mathbf C-2\lambda t_-I,
+\]
+故 \(t_-I\le T_{\rm new}\le t_+I\)。判别式与零之间的正间隙还给出这次更新的连续性。
+
+\paragraph{一致的向内估计。}
+我们断言，
+\(\operatorname{tr}(Q\mathbb EA)<0\) 在 \(\sigma=\|Q\|_{\rm Frob}\) 充分大时成立，这关于其特征基和盒中的 \(T\) 是一致的。本段所有常数只依赖于原始锥数据和固定的维数，与 \(Q,T\) 无关。
+
+将 \(Q\) 对角化，把它的特征值记为 \(d_j\)，置 \(h_j(z)=\mathbb E(P_z)_{jj}\)。将原来的内点向量估计用于 \(e^{-Q}X_z\) 和 \(e^QY_z\)，得到
+\[
+\mathbb E|(X_z)_j|\le Ca(z)e^{d_j},\qquad
+\mathbb E|(Y_z)_j|\le CB(z)e^{-d_j}.
+\]
+在这组基下作高斯分部积分给出
+\(h_j=\mathbb E[(X_z)_j(\Sigma^{-1}Z)_j]\)，而关于 \(1-h_j\) 的类似恒等式使用 \(-Y_z\)。由协方差界和各坐标的 Lipschitz 常数为一这一点，对每个截断值 \(J\ge1\) 均有
+\[
+\begin{aligned}
+h_j&\le CJ\mathbb E|(X_z)_j|+Ce^{-cJ^2},\\
+1-h_j&\le CJ\mathbb E|(Y_z)_j|+Ce^{-cJ^2}.
+\end{aligned}
+\]
+例如，以 \(|(X_z)_j|\) 的绝对值均值加上 \(\mathbb E|Z|+|Z|\) 作为它的上界，并在 \(|Z|=J\) 处分割高斯积分。含有绝对值均值的尾项可吸收到第一项中。这些界并不要求 \(Q\) 和 \(\Sigma\) 可交换。
+
+置 \(A_j=\int_{\mathbb R}(p-h_j)\,dz\) 及
+\(\varepsilon=1/\sqrt m\)。要使之为负的量为
+\(\operatorname{tr}(Q\mathbb EA)=\sum_jd_jA_j\)。
+因此，对于负特征值，需要 \(A_j\) 的一个下界，而
+对于正特征值，则需要一个上界。我们先分别对两种符号给出一致的界，
+再在 \(|d_j|\ge\varepsilon\sigma\) 时予以改进。
+
+若 \(d_j\le0\)，在负半轴上取 \(J=1+|z|\)，代入
+\(h_j\) 的估计。界
+\(\mathbb E|(X_z)_j|\le Ca(z)e^{d_j}\le Ca(z)\) 使其积分
+一致有界，与 \(Q,T\) 无关。在正半轴上，
+\(p-h_j\ge p-1\)，而右端的积分有限。结合可得
+\(A_j\ge-C\)。
+
+若还有 \(d_j\le-\varepsilon\sigma\)，则在相同的估计中使用
+一个充分大的固定截断值，得到 \(h_j\le1/4\) 在
+\([0,e^{\varepsilon\sigma/2}]\) 上成立，这里 \(\sigma\) 充分大。事实上，
+\(a(z)e^{d_j}\le C(1+e^{\varepsilon\sigma/2})e^{-\varepsilon\sigma}\)
+趋于零。在这个区间上 \(p-h_j\ge1/4\)。其余
+部分的积分仍有一致下界，因此
+\[
+A_j\ge\tfrac14e^{\varepsilon\sigma/2}-C.
+\]
+
+对于正特征值，先注意到如下的一致积分界
+\[
+\int_0^\infty B\,dz\le2\int_0^\infty pB\,dz
+\le2\int_0^\infty h'\,dz\le2s_0.
+\]
+在 \([0,e^{2\sigma}]\) 上取 \(J=C_1\sqrt\sigma\)，其中 \(C_1\) 充分大，使积分后的高斯误差可忽略。这就将 \(1-h_j\) 在该区间的积分控制在 \(C\sqrt\sigma e^{-d_j}+o(1)\) 以内。
+
+尽管锥在变化，我们仍须控制余下的尾部。以原来的 \(U\) 为中心的一个固定内含球经变换和缩放后，其像包含一个以 \(aU_Q\) 为中心、半径至少为 \(cae^{-\sigma}\) 的球。另一方面，
+\[
+|\mathbb EY_z|\le Ce^\sigma B(z)\le Ce^\sigma/a(z).
+\]
+对于 \(z\ge e^{2\sigma}\)，相对于这个半径，该误差可以忽略。因此，\(\xi_z=aU_Q-\mathbb EY_z\) 到锥的补集的距离至少为 \(cze^{-\sigma}\)，且
+\[
+1-h_j(z)\le C e^{-cz^2e^{-2\sigma}},\qquad
+\int_{e^{2\sigma}}^\infty(1-h_j)\,dz
+\le Ce^\sigma\int_{e^\sigma}^\infty e^{-cu^2}\,du=o(1).
+\]
+将这些界与 \(\int_{-\infty}^0p<\infty\) 相结合，得到对每个 \(d_j\ge0\) 都有
+\[
+A_j\le C+C\sqrt\sigma e^{-d_j}.
+\]
+若 \(d_j\ge\varepsilon\sigma\)，则取 \(\rho>0\) 使得 \(\rho^2/2<\varepsilon\)。由 \(a\) 的下界得到
+\[
+\sup_{-\rho\sqrt\sigma\le z\le0}\frac{e^{-d_j}}{a(z)}
+\le C(1+\sigma)e^{-(\varepsilon-\rho^2/2)\sigma}\longrightarrow0.
+\]
+对于每个实数 \(z\)，由界 \(aB\le h\le s_0\) 得
+\(B(z)\le s_0/a(z)\)。因此，在
+\(1-h_j\) 的估计中使用一个大的固定截断值，即得
+\(h_j\ge3/4\) 在整个区间上成立。此区间对 \(A_j\) 的贡献
+至多为 \(-\rho\sqrt\sigma/4\)，因为在那里 \(p\le1/2\)。
+在负半轴的剩余部分，使用 \(p-h_j\le p\)，其
+积分以 \(\int_{-\infty}^0p\) 为界。在正
+半轴上，使用 \(p-h_j\le1-h_j\) 以及前述界
+\(C\sqrt\sigma e^{-d_j}+o(1)\)，后者在
+\(d_j\ge\varepsilon\sigma\) 时有界。因此
+\(A_j\le-c\sqrt\sigma+C\)。
+
+至少有一个特征值满足 \(|d_j|\ge\varepsilon\sigma\)。这样的正特征值的贡献至多为 \(-c\sigma^{3/2}+O(\sigma)\)，这里考察的是对 \(\sum_jd_jA_j\) 的贡献。这样的负特征值给出的负贡献的绝对值则更大。其余每个负特征值的贡献至多为 \(C|d_j|\)，其余每个正特征值的贡献至多为
+\(Cd_j+C\sqrt\sigma d_je^{-d_j}=O(\sigma)\)。
+只有 \(m\) 项。因此，\(\operatorname{tr}(Q\mathbb EA)=\sum_jd_jA_j<0\) 对所有充分大的 \(\sigma\) 都成立，断言得证。
+
+\paragraph{不动点。}
+取一个具有上述半径的 Frobenius 闭球以及 \(T\) 的闭谱盒。在它们的乘积上按上法更新 \(T\)，并更新 \(Q\)，方法是将 \(Q+\mathbb EA\) 通过最近点投影映回该球。这给出一个有限维紧凸集的连续自映射。Brouwer 不动点定理~\cite{Brouwer1911} 适用。若在 \(Q\) 球面上有不动点，就要求 \(\mathbb EA\) 为 \(Q\) 的非负倍数，这与向内估计矛盾。在内部不动点处，有 \(\mathbb EA=0\)。
+
+最后，记 \(S=\sqrt\Delta\)。在不动点处，\(T=(-\mathbf C-S)/(2\lambda)\)，且直接展开得
+\[
+\lambda T^2+\mathbf C\circ T+\mathbf K
+=\frac{S^2-\mathbf C^2}{4\lambda}+\mathbf K=0.
+\]
+混合乘积相互抵消，无须任何可交换性假设。另外，\(\mathbf H=S\ge m_*I\)，从而证明了式~\eqref{eq:8}。
+\end{proof}
+
+今后使用命题~\ref{prop:normalization} 中的固定选取。特别地，作为高斯输入的函数，\(T\) 和所有 \(M_i\) 均为确定性的。平衡条件 \(\mathbb EA=0\) 使 \(R=A-L\) 与高斯零次项和一次项正交。

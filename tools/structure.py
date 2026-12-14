@@ -33,7 +33,7 @@ NOTE = re.compile(r"\\(?:text|hbox)\s*\{")
 TIKZ = re.compile(r"\\begin\{tikzpicture\}.*?\\end\{tikzpicture\}", re.S)
 PICTURE = re.compile(
     r"(?:\\setlength\{\\unitlength\}\{[^}]+\}\s*)?\\begin\{picture\}.*?\\end\{picture\}", re.S)
-NODE = re.compile(r"(\\node(?:\[[^\]]*\])?\s*(?:\([^\)]*\)\s*)?(?:at\s*\([^)]*\)\s*)?)\{(.*?)\};", re.S)
+NODE = re.compile(r"(\\node(?:\[[^\]]*\])?\s*(?:\([^\)]*\)\s*)?(?:at\s*\([^)]*\)\s*)?)\{(.*?)\};(?!\\\\)", re.S)
 MARKER = r"\begin{document}"
 
 
@@ -244,6 +244,8 @@ def features(s):
     ):
         s = s.replace(zh, en)
     s = s.replace(r"\text{ 拓扑收敛，所取固定闭环域包含 }S", r"\text{ on a fixed closed annulus containing }S")
+    s = s.replace(r"\text{ 且属于尾部情形}", r"\text{ and a tail case}")
+    s = s.replace(r"\text{对每个关于原点对称的凸体 }", r"\text{for every origin-symmetric convex body }")
     maths = [m.group() for m in MATH.finditer(s)]
     if re.search(r"(?<!\\)\$|(?<!\\)\\[\[\]()]", MATH.sub("", s)):
         raise ValueError("unpaired math delimiters")
@@ -344,6 +346,7 @@ def compare(original, translated, *, pending=()):
             "sections/09_ledger.tex": (("proof-map", r"\textwidth"), ("potential-replacement", r"\textwidth")),
             "sections/linearization.tex": (("depth-blocks", r".95\linewidth"),),
             "sections/counting.tex": (("counting-blocks", r"\linewidth"),),
+            "figures/lens-slices.tex": (("lens-slices", r"\linewidth"),),
             "sections/lens.tex": (("lens-boundary-law", r"\textwidth"),),
             "sections/simplex.tex": (("feasible-simplex-deficit", r"\textwidth"),),
         }

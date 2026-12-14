@@ -1,0 +1,303 @@
+\section{熵不等式}\label{sec:03-entropy}
+
+我们使用高斯向量的两个锥值映射来估计对偶的 Laplace
+积分。通过变量代换，利用这些映射的雅可比行列式之
+对数的期望与线性代价来估计上述积分。与一维
+高斯模型比较，可将剩余的标量项化为
+二次论证所需的形式。
+我们先证明变量代换及
+Jensen 不等式所需的对数可积性，再借助
+光滑化的映射完成这一论证。
+
+\subsection{投影映射及其雅可比矩阵}
+在第~\ref{sec:02-projections} 节的正交象限例子中，
+坐标映射 $-\log p(-G_i)$ 和 $-\log p(G_i)$ 在
+正半直线上取值。由于 $p(G_i)$ 在 $(0,1)$ 上服从均匀分布，二者都服从
+标准指数分布。以下权重将
+这些映射表示为偏置投影的积分，并把这一
+构造推广到任意锥。
+
+定义正标量权重
+\[
+\begin{gathered}
+c_X(z)=\frac{\phi(z)}{p(z)},\qquad j_X(z)=z+c_X(z),\qquad
+W_X(z)=-c_X'(z)=j_X(z)c_X(z),\\
+c_Y(z)=c_X(-z),\qquad W_Y(z)=W_X(-z)=c_Y'(z),
+\end{gathered}
+\]
+以及随机半正定矩阵
+\[
+\mathcal J_X=\int_{\mathbb R}W_X(z)P_z\,dz,\qquad
+\mathcal J_Y=\int_{\mathbb R}W_Y(z)(I-P_z)\,dz.
+\]
+这些权重都以多项式为界，\(W_X\) 在正无穷端以高斯速率衰减，\(W_Y\) 在负无穷端也如此。因此这些矩阵的迹的期望有限。
+
+
+考虑形式上的锥值映射
+\[
+ \mathcal T_X(G)=\int_{\mathbb R}W_X(z)X_z\,dz,
+ \qquad
+ \mathcal T_Y(G)=\int_{\mathbb R}W_Y(z)Y_z\,dz.
+\]
+它们形式上的雅可比矩阵因子为
+$\mathcal J_X\Sigma^{1/2}$ 和 $-\mathcal J_Y\Sigma^{1/2}$。在正交象限模型中，
+分部积分恰好给出上述坐标映射。为在不对锥边界施加
+正则性要求的情形下说明变量代换的合理性，我们
+将对这些映射作截断和高斯光滑化。
+第一个任务是控制两个矩阵
+$\mathcal J_X$ 和 $\mathcal J_Y$ 的行列式的对数。
+
+定义对称非负核
+\[
+ \operatorname{nt}(x,z)
+ =\tau\bigl(P_{\min(x,z)}\circ(I-P_{\max(x,z)})\bigr),
+ \qquad
+ N=\iint\operatorname{nt}(x,z)\,dx\,dz.
+\]
+它的非负性来自两个
+半正定矩阵乘积的迹非负这一事实。相对于任意多项式权重，
+它都可积。在 $x\le z$ 上，分成
+$x\le z\le0$、$x\le0\le z$ 和 $0\le x\le z$ 三种情形。
+引理~\ref{lem:projection-tails} 给出 $P_x$ 在负无穷端的
+高斯衰减以及 $I-P_z$ 在正无穷端的高斯衰减。
+在异号区域，H\"older 不等式给出关于两个
+变量的衰减。在每个同号区域，内层区间的长度
+为多项式量级。另一有序半平面上的结论由对称性得到。
+
+\subsection{雅可比行列式的对数估计}
+\begin{lemma}[雅可比行列式对数的增益]\label{lem:log-jacobian}
+矩阵 \(\mathcal J_X,\mathcal J_Y\) 几乎必然正定，它们的行列式的对数可积，且
+\[
+\tau(\log\mathcal J_X+\log\mathcal J_Y)
+\ge-\gamma v-\tau H_v+\tfrac18N.
+\tag{9}\label{eq:11}
+\]
+\end{lemma}
+\begin{proof}
+先证明可积性，并就 \(\mathcal J_X\) 的贡献建立一个精确公式。置
+\[
+J(z)=\int_{-\infty}^zW_X(l)P_l\,dl,\qquad
+S_z=J(z)/c_X(z),\qquad F_X(z)=\tau\log(c_X(z)I+J(z)).
+\]
+对于有限的 \(z\)，对数中的矩阵以 \(c_X(z)I\) 为下界，且迹的期望有限。因此其行列式的对数可积。该矩阵的导数为 \(-W_X(z)(I-P_z)\)，故此矩阵和 \(F_X\) 均随 \(z\) 递减。由迹的求导公式，几乎处处有
+\[
+F_X'(z)=-j_X(z)(1-h_1(z))+\beta_X(z),\qquad
+h_1(z)=\tau P_z,
+\]
+其中
+\[
+\beta_X(z)=j_X(z)\tau\bigl[S_z(I+S_z)^{-1}(I-P_z)\bigr]\ge0.
+\]
+归一化后，导数局部有界，且关于高斯输入一致，因而可以在紧区间上把求导移入期望内。非负性用到了取迹后的正性，无须任何可交换性。
+
+将 \(F_X\) 与如下函数比较
+\[
+F_0(z)=\int\log c_X(\min(z,x))\,d\gamma(x),\qquad
+F_0'=-j_X(1-p).
+\]
+两个函数在负无穷处都等于 \(\log c_X(z)+o(1)\)。对于 \(F_X\)，这是由
+\(0\le\tau\log(I+S_z)\le\tau S_z=o(1)\) 得到的，其中使用了层尾部估计。对于 \(F_0\)，则由高斯尾部和 \(\log c_X\) 的多项式增长性得到。因此
+\[
+(F_X-F_0)'=j_X(h_1-p)+\beta_X,
+\]
+而带符号的第一项绝对可积。从一个有限的下端点开始积分，再令其趋于负无穷，便证明了 \(\beta_X\) 在每个左半直线上可积。在正无穷处，\(F_0\) 趋于有限数 \(\gamma\log c_X\)。若 \(\beta_X\) 的剩余积分为无穷，则上一个恒等式将迫使 \(F_X\) 趋于正无穷，与其递减性矛盾。同一恒等式还给出了 \(F_X\) 的下界。因此，极限期望有限，且
+\[
+\lim_{z\to\infty}F_X(z)
+=\gamma\log c_X+\int j_X(h_1-p)\,dz+\int\beta_X(z)\,dz.
+\]
+这些矩阵递减趋于 \(\mathcal J_X\)。减去任一有限层上可积的行列式对数后，就可以应用单调收敛定理取极限，即便起初允许极限矩阵有零特征值也如此。极限期望有限几乎必然排除了这种可能。有限的迹期望控制极限矩阵的行列式对数的正部，所以其负部也可积。由此证明了
+\[
+\tau\log\mathcal J_X
+=\gamma\log c_X+\int j_X(h_1-p)\,dz+\int\beta_X(z)\,dz.
+\]
+利用反射，将 \(P_z\) 换成 \(I-P_{-z}\)，便得到 \(\mathcal J_Y\) 的相应恒等式。
+
+还需估计非负的盈余项。对 \(l\le z\)，置
+\(D_{l,z}=c_X(z)^{-1}\int_l^zW_X(y)P_y\,dy\)。则
+\[
+0\le D_{l,z}\le S_z,\qquad
+D_{l,z}\le\bigl(c_X(l)/c_X(z)-1\bigr)I.
+\]
+矩阵函数 \(D\mapsto D(I+D)^{-1}=I-(I+D)^{-1}\) 保序。利用这一事实，再对 \(D_{l,z}\) 使用标量谱演算，得到
+\[
+S_z(I+S_z)^{-1}
+\ge D_{l,z}(I+D_{l,z})^{-1}
+\ge\frac1{c_X(l)}\int_l^zW_X(y)P_y\,dy.
+\]
+
+我们将对 \(l\) 平均这一不等式。首先，\(W_X\) 递减。为证明这一点，令 \(g_1\) 服从标准正态分布，并以 \(g_1\le z\) 为条件。非负随机变量 \(z-g_1\) 的均值为 \(j_X(z)\)，方差为
+\(j_X'(z)=1-c_X(z)j_X(z)>0\)。其生存函数
+\[
+H_*(s)=p(z-s)/p(z),\qquad s\ge0,
+\]
+是对数凹的，因为 \((\log p)''=-j_Xc_X\)。由于 \(H_*(0)=1\)，由其对数的凹性可知
+\(H_*(s+t)\le H_*(s)H_*(t)\)。在正象限上积分得到
+\[
+\tfrac12\mathbb E[(z-g_1)^2\mid g_1\le z]
+=\int_0^\infty\!\int_0^\infty H_*(s+t)\,ds\,dt
+\le j_X(z)^2.
+\]
+因此 \(j_X'\le j_X^2\)，且 \(W_X'=c_X(j_X'-j_X^2)\le0\)。
+
+对 \(z\ge0\)，选取正测度 \(\omega_z\)，它定义在 \([-z,z]\) 上，由下式指定
+\[
+\int_{[-z,y]}\frac{d\omega_z(l)}{c_X(l)}
+=\frac1{4j_X(z)W_X(y)},\qquad -z\le y\le z.
+\]
+其存在性由 \(1/W_X\) 的单调性得到，在 \(-z\) 处有上式所指定的初始原子。分部积分得
+\[
+\omega_z([-z,z])
+=\frac1{4j_X(z)^2}+\frac{z}{2j_X(z)}
+\le\frac\pi8+\frac12<1,
+\]
+因为 \(j_X\) 递增，\(j_X(0)=\sqrt{2/\pi}\)，且 \(j_X(z)\ge z\)。对矩阵不等式关于该次概率测度积分，再利用正性，得到
+\[
+\beta_X(z)\ge\frac14\int_{-z}^z\operatorname{nt}(y,z)\,dy\qquad(z\ge0).
+\]
+通过反射论证可得有序区域 \(y\le z\) 的另一半上的相应估计。两个区域分别由 \(y+z\ge0\) 和 \(y+z\le0\) 区分。它们的公共边界的测度为零。由于 \(N\) 是对称核在整个平面上的积分，两个盈余项的积分之和至少为 \(N/8\)。
+
+最后，两个标量比较项之和为 \(-\gamma v\)，因为 \(c_Xc_Y=1/(XY)\)。线性项之和为
+\[
+\int\bigl(j_X(z)-j_X(-z)\bigr)(h_1(z)-p(z))\,dz=-\tau H_v,
+\]
+这里用到了 \(j_X(z)-j_X(-z)=v'(z)\)。这就证明了式~\eqref{eq:11}。
+\end{proof}
+
+\subsection{锥值映射与变量代换}
+\begin{lemma}[由投影映射得到的熵估计]\label{lem:cone-entropy-maps}
+记 \(C_Y=\int W_YB=\int c_Yr_1\)，有
+\[
+\frac1m\log\bigl(\chi_C(V)\chi_D(U)\bigr)
+\ge\log(2\pi e)+\tau\log\Sigma
++\tau(\log\mathcal J_X+\log\mathcal J_Y)-1-C_Y.
+\]
+\end{lemma}
+\begin{proof}
+令 \(Z'\) 为 \(Z\) 的独立副本，固定 \(0<\zeta<1\)，并置
+\(\widetilde Z=\zeta Z+\sqrt{1-\zeta^2}Z'\)。\(\widetilde Z\) 与 \(Z\) 同分布。暂用 \(X_z(h),Y_z(h),P_z(h)\) 表示这些场在 \(Z=h\) 时的取值。对于整数 \(j\ge1\)，定义关于 \(G\) 的映射
+\[
+\begin{aligned}
+\mathcal T_{X,j}(G)&=\int_{-j}^jW_X(z)\mathbb E_{Z'}X_z(\widetilde Z)\,dz,\\
+\mathcal T_{Y,j}(G)&=\int_{-j}^jW_Y(z)\mathbb E_{Z'}Y_z(\widetilde Z)\,dz.
+\end{aligned}
+\]
+它们的雅可比矩阵为 \(J_{X,j}\zeta\Sigma^{1/2}\) 和 \(-J_{Y,j}\zeta\Sigma^{1/2}\)，其中
+\[
+\begin{aligned}
+J_{X,j}&=\int_{-j}^jW_X(z)\mathbb E_{Z'}P_z(\widetilde Z)\,dz,\\
+J_{Y,j}&=\int_{-j}^jW_Y(z)\mathbb E_{Z'}(I-P_z(\widetilde Z))\,dz.
+\end{aligned}
+\]
+高斯光滑化使映射光滑。两个因子都正定，因为在相关投影的导数等于恒等矩阵的某个开集上，条件高斯分布赋予正概率。视为 \(Z\) 的函数时，这两个映射的导数分别为对称正定和对称负定矩阵。沿线段积分可证适当调整符号后的严格单调性，从而得到单射性。它们的值分别属于 \(C\) 和 \(D\)。由于其导数非奇异，像是开集，且位于相应锥的内部。由逆函数定理，每个像上都有光滑的逆映射。
+
+固定 \(j,\zeta\) 后，各因子的行列式的对数可积。事实上，将层积分限制到 \([-1,1]\) 的一个固定紧子区间。其偏置有界。对于位于 \(\operatorname{int}C\) 或 \(-\operatorname{int}D\) 中的一个固定球，在作相应的平移后，它的条件高斯概率至少为 \(c\exp[-C(1+|Z|)^2]\)。因此，每个因子的下界均为这个标量乘以 \(I\)。上界是确定性的，因为 \(0\le P_z\le I\) 且层区间有限。由 Lipschitz 界，映射值也有有限一阶矩。
+
+为求完整，令 \(\rho\) 为 \(\mathbb R^m\) 上的标准高斯密度。在 \(\mathcal T_{X,j}\) 的像上作变量代换，再应用 Jensen 不等式，得到
+\[
+\begin{aligned}
+\log\chi_C(V)
+&\ge\log\mathbb E\frac{e^{-V\cdot\mathcal T_{X,j}(G)}
+ |\det D_G\mathcal T_{X,j}(G)|}{\rho(G)}\\
+&\ge\tfrac m2\log(2\pi e)
++\mathbb E\log|\det D_G\mathcal T_{X,j}|-\mathbb E[V\cdot\mathcal T_{X,j}].
+\end{aligned}
+\]
+这一步由刚证明的可积性保证。同样的论证适用于 \(\mathcal T_{Y,j}\) 和 \(\chi_D(U)\)。这里仅用到各像包含在相应的锥中，无须满射性。
+
+当 \(j\to\infty\) 时，两个因子按矩阵序分别递增趋于
+\(\mathbb E_{Z'}\mathcal J_X(\widetilde Z)\) 和
+\(\mathbb E_{Z'}\mathcal J_Y(\widetilde Z)\)。
+由边缘分布相同可知，它们的迹的期望有限。减去 \(j=1\) 时可积的行列式对数，就可以使用单调收敛定理，而正部由迹的期望控制。再由行列式对数的凹性~\cite{BoydVandenberghe2004}，对条件期望可得
+\[
+\mathbb E\log\det\mathbb E_{Z'}\mathcal J_X(\widetilde Z)
+\ge\mathbb E\log\det\mathcal J_X(Z),
+\]
+对 \(Y\) 也同样成立。引理~\ref{lem:log-jacobian} 给出这一条件 Jensen 不等式所需的双侧可积性。
+
+将两个界之和除以 \(m\) 后，右侧两个雅可比矩阵因子贡献 \(2\log\zeta+\tau\log\Sigma\)。由 \(\widetilde Z\) 的边缘分布、式~\eqref{eq:5} 以及 \(U\cdot V=m\)，可知代价项分别收敛到 \(\int W_Xa\) 和 \(\int W_YB\)。这两个极限都由层尾部估计保证。分部积分得
+\[
+\int W_Xa=\int c_Xp=\int\phi=1,\qquad
+\int W_YB=\int c_Yr_1=C_Y.
+\]
+由同样的尾部估计，边界乘积为零。令 \(\zeta\uparrow1\) 即可消去 \(2\log\zeta\) 这一项，从而完成证明。对于未经光滑化的映射，无须在极限中作变量代换。
+\end{proof}
+
+\subsection{确定标量项}
+结合引理~\ref{lem:log-jacobian} 和引理~\ref{lem:cone-entropy-maps}，得到
+\[
+\frac1m\log\bigl(\chi_C(V)\chi_D(U)\bigr)
+\ge1+\tau\log\Sigma-\tau H_v-C_Y+\tfrac18N.
+\]
+这里 \(\gamma v=\log(2\pi)-1\)，因为在 \(\gamma\) 下，\(p\) 在 \((0,1)\) 上服从均匀分布，所以 \(\gamma\log p\) 和 \(\gamma\log(1-p)\) 都等于 \(-1\)，而 \(\gamma(-2\log\phi)=\log(2\pi)+1\)。
+
+现在将 $B,r_1,h$ 以及 $\mu$ 与相应的高斯参考量作比较。
+这将用剖面 $d$ 表示标量代价。
+
+高斯参考函数为
+\[
+B_0(z)=a(-z),\qquad q_0(z)=1-p(z).
+\]
+置
+\[
+\Delta B=B-s_0B_0,\quad \Delta r=r_1-s_0q_0,\quad
+h_\delta=h-s_0p,\quad \Delta_\mu=\mu-s_0\gamma.
+\]
+恒等式 \(pB_0+aq_0=\phi\) 表明 \(\Delta_\mu\) 的密度为 \(p\Delta B+a\Delta r=h_\delta'\)，另外，\((\Delta B)'=-\Delta r\)。如同对 \(\gamma\) 的处理一样，我们将测度视作积分泛函。对于光滑标量检验函数 \(j\)，定义
+\[
+\delta[j]=-
+\int_{\mathbb R}\bigl[2p\Delta B\,j+(p\Delta r+h_\delta)(2zj-j')\bigr]\,dz.
+\tag{10}\label{eq:9}
+\]
+这一积分绝对收敛。特别地，\(\Delta B\) 在负无穷端至多线性增长，而 \(p\Delta B\) 和 \(h_\delta\) 具有高斯尾部。\(p\Delta r\) 的加权可积性由引理~\ref{lem:projection-tails} 得到。
+
+\begin{proposition}[熵不等式]\label{prop:entropy}
+对于锥数据与第~\ref{sec:02-projections} 节中构造的固定投影场，有
+\[
+\frac1m\log\bigl(\chi_C(V)\chi_D(U)\bigr)
+\ge \tau(\log\Sigma-T)+\tau_T H_v-\delta[d]+\tfrac18N.
+\tag{11}\label{eq:10}
+\]
+\end{proposition}
+
+\begin{proof}[命题~\ref{prop:entropy} 的证明]
+分部积分得到
+\[
+\tau_\Sigma H_v=-\int h_\delta v'\,dz=\Delta_\mu v.
+\]
+我们将证明 \(C_Y-s_0+\Delta_\mu v=\delta[d]\)。首先，
+\(\int p\Delta B=\int a\Delta r\)，这是对 \(a\Delta B\) 的导数积分得到的。这两个积分之和是 \(\Delta_\mu\) 的总质量，即为零。因此两个积分均为零。由于 \(\int c_Yq_0=1\) 且 \(c_Y=2a-pv'\)，
+\[
+C_Y-s_0+\Delta_\mu v=-\int(p\Delta r+h_\delta)v'\,dz.
+\]
+
+对于任意具有多项式增长的光滑检验函数 \(w_0\)，有
+\[
+\int\bigl[p\Delta B(2+\mathcal N)w_0
+ +(p\Delta r+h_\delta)w_0'\bigr]\,dz=0.
+\tag{12}\label{eq:12}
+\]
+事实上，对含 \(w_0''\) 的项作一次分部积分，并使用
+\((\Delta B)'=-\Delta r\)、\(h_\delta'=p\Delta B+a\Delta r\) 和 \(a-\phi=zp\)，原式就变为
+\[
+\int\bigl[2p\Delta B\,w_0+(a\Delta B+h_\delta)w_0'\bigr]\,dz,
+\]
+此式为零，因为 \((a\Delta B+h_\delta)'=2p\Delta B\)。各边界乘积为零，因为在负无穷端 \(\Delta B=O(1+|z|)\)，且 \(a,p\) 具有高斯衰减，而在正无穷端，\(B,h-s_0\) 具有高斯衰减。由引理~\ref{lem:projection-tails}，涉及 \(\Delta r\) 的密度具有所有所需的多项式矩。
+
+将式~\eqref{eq:12} 用于 \(w_0=g\)。式~\eqref{eq:2} 给出
+\[
+\int\bigl[p\Delta B\,d+(p\Delta r+h_\delta)g'\bigr]\,dz=0.
+\]
+现在将 \(2zd-d'=v'+2g'\) 代入 \(\delta[d]\) 的定义，就证明了所需的标量恒等式。最后，
+\[
+\tau H_v=\Delta_\mu v-\tau_T H_v,\qquad s_0=1+\tau T.
+\]
+将这些恒等式代入熵的界中，恰得式~\eqref{eq:10}。
+\end{proof}
+
+定义
+\[
+ \mathcal E=\delta[d]-\tau_T H_v+\tau(T-\log\Sigma)-\frac18N.
+\]
+式~\eqref{eq:10} 给出 Laplace 积分的乘积的
+归一化对数的下界 $-\mathcal E$。因此还只需
+证明 $\mathcal E\le0$。
