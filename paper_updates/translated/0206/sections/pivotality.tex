@@ -1,0 +1,213 @@
+\section{关键标号的预算}
+\label{sec:pivotality}
+
+我们为每个条件函数关联一个量，同时控制它在每个偏置下的
+影响度和接受概率。单标号
+检验给出了该量在公共分布下的期望的界，这里用的分布
+取自第~\ref{sec:prefix} 节。
+同一个检验顶点可能有多个分界迫使其被删除，但只为它
+支付一次代价。因此，我们记录的是标号是否在
+某个排列的某处起关键作用，无须统计作为见证的前缀数目。
+
+\begin{definition}[关键性预算]
+\label{def:pivotal-budget}
+设 $S$ 为非空有限集，并设
+$f:2^S\to\{0,1\}$ 单调，且 $f(\varnothing)=0$ 和 $f(S)=1$。
+对每个 $j\in S$，令 $\sigma_j$ 为
+$S\setminus\{j\}$ 的一个均匀随机排列。用 $R_a(\sigma_j)$ 表示其前 $a$
+个元素组成的集合，其中 $0\le a\le |S|-1$。定义
+\[
+ B(f)=\sum_{j\in S}
+ \Pr_{\sigma_j}\!\left[
+ \begin{gathered}
+   \text{存在 }a\in\{0,\ldots,|S|-1\}\text{ 使得}\\
+   f(R_a(\sigma_j))=0,\quad
+   f(R_a(\sigma_j)\cup\{j\})=1
+ \end{gathered}
+ \right].
+\]
+因此，既允许空前缀，也允许完整前缀 $S\setminus\{j\}$。
+对给定的 $j$，即使同一排列中有多个
+前缀见证了关键性，也只计入一次。特别地，
+$0\le B(f)\le |S|$。
+\end{definition}
+
+\begin{lemma}[到达时刻不等式]
+\label{lem:pivotal-inequalities}
+对定义~\ref{def:pivotal-budget} 中的每个函数及每个
+$0<p<1$，
+\[
+ I_p(f)\le B(f),
+ \qquad
+ \mathbb E_{R\sim\mu_p^S} f(R)\le pB(f).
+\]
+\end{lemma}
+
+\begin{proof}
+为每个 $j\in S$ 赋予一个独立均匀的到达时刻 $T_j\in[0,1]$。
+这些时刻以概率一互不相同。对每个 $j$，令
+$\sigma_j$ 为其他元素的到达顺序，并令
+$\mathcal A_j$ 为如下事件，即 $\sigma_j$ 的某个前缀见证了
+$j$ 在定义~\ref{def:pivotal-budget} 意义下的关键性。排列
+$\sigma_j$ 是均匀随机的，故
+\[
+ \sum_{j\in S}\Pr(\mathcal A_j)=B(f).
+\]
+此外，$\mathcal A_j$ 完全由
+$j$ 以外的元素的到达时刻确定，因而独立于 $T_j$。
+
+对于影响度不等式，置
+\[
+ R_{-j}(p)=\{k\in S\setminus\{j\}:T_k\le p\}.
+\]
+此集合服从分布 $\mu_p^{S\setminus\{j\}}$，且是
+$\sigma_j$ 的一个前缀。由单调性，定义 $I_{p,j}(f)$ 的事件恰为
+\[
+ \{f(R_{-j}(p))=0,\ f(R_{-j}(p)\cup\{j\})=1\},
+\]
+该事件包含于 $\mathcal A_j$。将
+$I_{p,j}(f)\le\Pr(\mathcal A_j)$ 对 $j$ 求和即证得 $I_p(f)\le B(f)$。
+
+对于接受概率不等式，置 $R(p)=\{j\in S:T_j\le p\}$，
+它服从分布 $\mu_p^S$。沿着完整的到达序列，函数
+$f$ 的值从零开始，以一结束，且从不减小。因此，
+恰有一个元素在到达时使该值从零变成一。若
+$f(R(p))=1$ 且这个元素为 $j$，则 $T_j\le p$，且
+先于 $j$ 到达的元素构成 $\sigma_j$ 的一个前缀，见证了
+$\mathcal A_j$。因此，略去到达时刻相同的零概率事件后，
+\[
+ \{f(R(p))=1\}
+ \subseteq\bigcup_{j\in S}\bigl(\{T_j\le p\}\cap\mathcal A_j\bigr).
+\]
+由并集界和上述独立性可得
+\[
+ \mathbb E_{R\sim\mu_p^S} f(R)
+ \le\sum_{j\in S}\Pr(T_j\le p,\mathcal A_j)
+ =p\sum_{j\in S}\Pr(\mathcal A_j)
+ =pB(f).
+\]
+这里只断言可能存在见证这一事件 $\mathcal A_j$
+独立于 $T_j$，无须假定实际引起切换的元素具有任何
+独立性。
+\end{proof}
+
+回到固定的反馈顶点集 $F$（其代价至多为 $D$）及其
+固定的拓扑序。对
+定义~\ref{def:conditioned-functions} 中的函数，置
+\[
+ B_w=B(f_w)\qquad(w\in U\cup V).
+\]
+这些变量依赖于共享数据 $\mathcal D$ 及指定的
+顶点 $w$。它们的定义不涉及新抽取的受检边或
+偏置指标。由引理~\ref{lem:pivotal-inequalities}，对上述
+数据的每个实现及每个 $0<p<1$，都有
+\[
+ I_p(f_w)\le B_w,
+ \qquad h_w(p)\le pB_w.
+\]
+
+\begin{proposition}[单标号检验的预算]
+\label{prop:pivotal-budget}
+在 $\mathcal D$ 与一条独立的边
+$e=(u,v)\sim\nu$ 所服从的公共分布下，
+\begin{equation}
+ \mathbb E B_u\le D+1,
+ \qquad
+ \mathbb E B_v\le D+1.
+ \label{eq:pivotal-budget}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+固定游戏的任意一侧，从该侧的端点边缘分布中抽取 $w$，使之独立于
+$\mathcal D$。它的字母表大小
+$m_w$ 在所选的一侧为常数。这恰好是
+相应单标号检验族中共享数据与端点的
+边缘分布，该族见定义~\ref{def:tests}。
+
+先固定 $\mathcal D,w$，使得扩充 $\mathbf s w$ 良好。
+此时条件函数 $f_w$ 使用转变单元 $C_{r_*}$。
+单标号检验中剩下的随机性由均匀抽取的
+标号 $j_0\in\Lambda_w$ 与独立的均匀随机排列 $\sigma$
+组成，后者是 $\Lambda_w$ 的排列。其标星集为
+\[
+ Z=\Lambda_{\mathbf s}\times\{j_0\},
+\]
+其有序单元为 $C_\ell\times\{j\}$，先按
+$\ell$ 再按 $\sigma$ 排序。假设有某个前缀 $R$，它来自排列 $\sigma$
+中略去 $j_0$ 后的序列，且满足
+\[
+ f_w(R)=0,
+ \qquad f_w(R\cup\{j_0\})=1.
+\]
+
+在属于 $C_{r_*}$ 的各细化单元间选一个分界，必要时
+可以取这一块的任一边界，使得在该块内
+已经越过的未标星标号恰为 $R$ 中的标号。这样的分界
+一定存在，因为删去 $j_0$ 时，序列 $\sigma$ 中其余
+标号的顺序保持不变。当 $R=\varnothing$ 时，可在这一块
+之前分界，当 $R=\Lambda_w\setminus\{j_0\}$ 时，可在这一块之后
+分界。令 $E$ 为分界之前的全部细化单元的并集再
+去掉所有标星部分所得的集合。此时恰有
+\[
+ E=\bigl((C_{<r_*}\times\Lambda_w)\setminus Z\bigr)
+       \cup(C_{r_*}\times R).
+\]
+特别地，
+\[
+ E\subseteq E_w^{r_*}(R),
+ \qquad
+ E\cup Z\supseteq E_w^{r_*}(R\cup\{j_0\}).
+\]
+在第二个包含关系中，前面各前缀单元的标星部分都已恢复，
+后面各单元中额外的标星部分只会扩大这一集合。由
+$g_{\mathbf s w}$ 的单调性及 $f_w$ 的定义，现可得
+\[
+ g_{\mathbf s w}(E)=0,
+ \qquad g_{\mathbf s w}(E\cup Z)=1.
+\]
+因此，引理~\ref{lem:wildcard-forcing} 迫使该检验顶点
+属于 $F$。
+
+这里的论证使用保留空单元的有序划分，
+即使其中有些单元为空，集合恒等式仍然有效。
+当 $w$ 或其他某个游戏顶点
+在元组中重复出现时，这些恒等式在形式乘积标号域上也仍成立。我们无须假设
+重复槽位上的标号独立，而使用 $f_w$ 的依据仅为
+引理~\ref{lem:compatibility} 中的前缀认同。
+
+对每个固定的 $j_0$，将 $j_0$ 从
+$\Lambda_w$ 的均匀随机排列中删去，就得到
+$\Lambda_w\setminus\{j_0\}$ 的均匀随机排列。因此，对被迫删除这一事件的概率
+按均匀选取的 $j_0$ 取平均，便得到，当 $\mathbf s w$
+良好时，
+\[
+ \Pr[\text{抽取的检验顶点}\in F\mid\mathcal D,w]
+ \ge \frac{B_w}{m_w}.
+\]
+这里，只要存在一个见证前缀，就对该检验计一次代价，
+无论有多少个前缀见证了同一标号的关键性。
+
+用 $\mathcal G_w$ 表示 $\mathbf s w$ 良好这一事件。
+所选的检验族的总质量为 $m_w$，其中各顶点的权重等于
+其采样概率乘以此质量。因此，取
+期望可知，$F$ 在这个族中付出的代价至少为
+$\mathbb E[B_w\mathbf 1_{\mathcal G_w}]$。由于
+$F$ 的总代价至多为 $D$，故
+\[
+ \mathbb E[B_w\mathbf 1_{\mathcal G_w}]\le D.
+\]
+在补事件上，备用函数仍然单调，
+在最小元处为零，在最大元处为一，因而定义~\ref{def:pivotal-budget}
+给出 $B_w\le m_w$。由
+式~\eqref{eq:sampled-extension-bad} 中关于所采样扩充的界得到
+$\Pr(\mathcal G_w^c)\le\rho$。等价地，也可在
+固定所抽取的顶点元组之后应用引理~\ref{lem:goodness}，因为该元组
+独立于 $\psi$。由于 $m_w\le m$ 且 $\rho\le1/m$，故
+\[
+ \mathbb E[B_w\mathbf 1_{\mathcal G_w^c}]
+ \le m_w\rho\le1.
+\]
+将这两个界相加，即证得 $\mathbb E B_w\le D+1$ 对任一
+端点边缘分布都成立，从而证明了式~\eqref{eq:pivotal-budget}。
+\end{proof}

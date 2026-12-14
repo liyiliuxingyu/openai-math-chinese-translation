@@ -1,0 +1,612 @@
+\section{标量估计的验证}\label{cert:verification}
+
+本附录证明输运论证和标量论证中使用的
+高斯估计。本附录中的所有有限小数均表示精确的有理
+数。以下有限证书适用于整个区间，其
+有效性由系数界和多项式的正性推出，不依赖任何
+采样假设。
+在负尾部，$k$ 及其前三阶导数都很小，
+可以用高斯超额矩来逼近。在正尾部，
+$k\sim a/2$，所以我们减去这一首项，控制
+余下的对数修正项的导数。在紧区间上，我们
+沿各自的稳定方向推进微分方程，即从
+$q(10)$ 开始反向推进，从 $k(-6)$ 开始正向推进，然后用精确运算
+验证多项式的正性。
+
+\begin{proof}[引理~\ref{sc:bounds} 和引理~\ref{tr:scalar-basic} 的证明]
+我们采用输运一节中 $q,k,d,b,l$ 的定义，而
+$p,h_0,\mathsf D,\mathsf L,\mathsf E,K_0,J_0,A_*,\eta_*,\nu_*$
+的定义取自标量一节。下文所需的微分恒等式为
+\begin{equation}\label{cert:identities}
+ q'=qd,\qquad k'=b=1-kd,\qquad
+ l=k-q+ab,\qquad l'=2b-qd+al.
+\end{equation}
+特别地，
+\begin{equation}\label{cert:derived}
+ \begin{split}
+ p&=b+kl-l^2/\alpha,\\
+ \mathsf E&=p+b(.75-b)-l^2/\alpha,\\
+ h_0&=k(b-.5)-2(b-.28)l/\alpha,\\
+ \frac{d\log M}{d\log q}
+ &=\frac{2(1-qd)}{d^2}
+       -\frac{2bl}{d(1-b^2)},\qquad M=d^{-2}(1-b^2).
+ \end{split}
+\end{equation}
+我们分别在 $a\le-6$、$a\ge10$ 以及
+$[-6,10]$ 上验证这些估计。中间区间上的计算也在
+\texttt{verification/\allowbreak verify\_scalar.py} 中给出，它仅使用有理数运算。
+
+\subsection*{负尾部}
+令 $r=-a\ge6$、$u=r^{-2}$，并令
+\[
+ I_j(r)=\int_0^\infty v^j e^{-rv-v^2/2}\,dv\qquad(j\ge0).
+\]
+以 $\varphi$ 表示标准高斯密度，则高斯下尾概率
+为 $P=\Phi(-r)=\varphi(r)I_0(r)$。因此
+\[
+ q=\frac{\varphi(r)}{1-P},\qquad
+ k=\frac{(1-P)(-\log(1-P))}{\varphi(r)}.
+\]
+分部积分得到
+\[
+ I_1=1-rI_0,\qquad I_2=I_0-rI_1,\qquad I_3=2I_1-rI_2.
+\]
+由不等式 $0\le1-(1-P)(-\log(1-P))/P\le2P$ 得
+$|k-I_0|\le2P/r$。由于 $P\le\varphi(r)/r$ 且
+$\varphi(6)<7\cdot10^{-9}$，有 $q\le1.01\varphi(r)$。
+因此，逐次应用式~\eqref{cert:identities} 得到
+\[
+ |b-I_1|\le4\varphi(r)/r,\quad
+ |l-I_2|\le6\varphi(r),\quad
+ |l'-I_3|\le9r\varphi(r).
+\]
+每个高斯误差都比相应要求的负幂衰减得更快，这里
+$r\ge6$。事实上，$r^N\varphi(r)$ 在此范围内对 $N\le7$ 是递减的。
+在 $r=6$ 处检验即得下式，其中 $g_0=k,g_1=b,g_2=l,g_3=l'$，
+\begin{equation}\label{cert:left-errors}
+ |g_j-I_j|\le .01u\frac{j!}{r^{j+1}}\qquad(0\le j\le3).
+\end{equation}
+由初等界 $1-v^2/2\le e^{-v^2/2}\le1$ 还可得
+\begin{equation}\label{cert:integral-errors}
+ 1-\frac{(j+1)(j+2)}2u
+ \le \frac{I_j}{j!/r^{j+1}}\le1.
+\end{equation}
+对 $\zeta=1+.01u$，我们将用到如下推论
+\[
+ \begin{array}{c}
+ 0<k\le\zeta/r,\quad
+ u(1-3.01u)\le b\le u\zeta<.028,\\
+ 2r^{-3}(1-6.01u)\le l\le2\zeta r^{-3},\quad
+ 0<l'\le6\zeta r^{-4}.
+ \end{array}
+\]
+特别地，$0<b<1/2$ 且 $l>0$。此外，
+\[
+ p\ge u(1-3.01u)-4\zeta^2u^3/\alpha
+       \ge u(1-4.54u)\ge\frac1{7+r^2}.
+\]
+最后两个不等式由代入 $u\le1/36$ 得到，除以
+正因子后，它们化为
+$3.01+4\zeta^2u/\alpha<4.54$ 和
+$(1-4.54u)(1+7u)\ge1$。
+$h_0$ 在式~\eqref{cert:derived} 中的两个加项符号相反，
+其绝对值分别至多为 $.501/r$ 和 $.43/r$。因此
+\[
+ h_0^2\le .501^2u<.67^2u(1-4.54u)\le .67^2p.
+\]
+这就得到了本尾部中 $p,h_0$ 所需的界。
+
+为清楚起见，余下的代入运算可利用下列
+比值进行，以避免 $p$ 中的相消，即
+\begin{equation}\label{cert:left-ratios}
+ \frac{kl}{b}\le\frac{2u\zeta^2}{1-3.01u},\qquad
+ \frac{l^2}{\alpha b}\le\frac{4u^2\zeta^2}{\alpha(1-3.01u)},
+ \qquad .93<\frac bp<1.05.
+\end{equation}
+它们给出了系数表的 $O$ 行，该表见引理~\ref{sc:bounds}。
+例如，$\mathsf D\le D_*(7+r^2)<.295(7+r^2)$，
+$\mathsf L\le2\zeta/(\alpha r^3)<.60$，
+\[
+ .37<K_0=D_*\left(1+( .75-b)\frac bp-
+              \frac{l^2}{\alpha b}\frac bp\right)<.56,
+ \qquad J_0=D_*c\frac bp<.72.
+\]
+$z=l'/l$、$h_*=1+3b+kz$ 和 $\chi=l/d$ 的界由下式得到
+\[
+ 0<z\le\frac{3\zeta}{r(1-6.01u)}<.61,\qquad
+ 1<h_*<1+3(.028)+\zeta(.61)/6<1.77,
+ \qquad \chi\le2\zeta u^2<.070,
+\]
+其中 $d=r+q\ge r$。由于 $d'<0$，故 $d^{-1}(1+b)$ 和
+$d^{-1}(1-b)=k$ 均递增。二者的乘积为 $M$，这就证明了
+所需的对数斜率界 $m_0=0$。
+
+还须检验本尾部中的矩阵不等式。以 $N$ 表示
+该不等式中从 $Q$ 减去的矩阵，则
+\begin{equation}\label{cert:N}
+ N=\begin{pmatrix}
+ A_*b^2-\eta_*b+\nu_*/4+l^2/\alpha&\nu_*/2-\eta_*b\\
+ \nu_*/2-\eta_*b&\nu_*
+ \end{pmatrix}
+ +\mathsf D\binom{\mathsf E}{cb}
+                  \begin{pmatrix}\mathsf E&cb\end{pmatrix}.
+\end{equation}
+由式~\eqref{cert:left-ratios} 可得 $\mathsf E<.05072$。
+将 $b<.028$、$K_0<.56$ 和 $J_0<.72$ 用于式~\eqref{cert:N} 得到
+\[
+ N_{11}<.224,\qquad N_{22}<.802,\qquad .34<N_{12}<.386.
+\]
+由于 $Q_{11}=.43$、$Q_{12}=.13$ 且 $Q_{22}=2.72$，故
+$Q-N-\operatorname{diag}(.13,.75)$ 的一阶顺序主子式为正，且其
+行列式至少为
+\[
+ (.43-.224-.13)(2.72-.802-.75)-(.13-.386)^2
+ =.023232>0.
+\]
+这就证明了 $a\le-6$ 上的局部矩阵界。
+
+\subsection*{正尾部}
+对 $r=a\ge10$，令 $u=r^{-2}$ 且
+$\theta=\log(r\sqrt{2\pi})$。对高斯尾部积分得到
+\[
+ F(u)=\int_0^\infty e^{-v-uv^2/2}\,dv,\qquad
+ \Phi(-r)=\frac{\varphi(r)}r F(u),\qquad
+ k=\frac r2+\frac{C(u,\theta)}r,
+\]
+其中
+\begin{equation}\label{cert:C}
+ C=F\theta+G,\qquad
+ G=\frac{F-1}{2u}-F\log F.
+\end{equation}
+令 $\mathcal U=u\partial_u$，这里保持 $\theta$ 固定，并令
+$\mathcal D=r\,d/dr=\partial_\theta-2\mathcal U$。定义
+\[
+ B=(1-\mathcal D)C,\qquad J=(2-\mathcal D)B,\qquad
+ R=(3-\mathcal D)J.
+\]
+这里 $B,J,R$ 是仅在本附录中使用的辅助标量函数。
+对 $k$ 求导得到
+\begin{equation}\label{cert:right-derivatives}
+ b=.5-uB,\qquad l=J/r^3,\qquad l'=-R/r^4.
+\end{equation}
+我们先为这三个导数建立一致界
+\begin{equation}\label{cert:right-errors}
+ |B-(\theta-1.5)|<.04,\qquad
+ |J-(2\theta-4)|<.13,\qquad
+ |R-(6\theta-14)|<.75.
+\end{equation}
+
+在积分号下求导得到，对 $0\le u\le.01$，
+\[
+ 1-u\le F\le1,\qquad |F'|\le1,\qquad
+ |F''|\le6,\qquad |F'''|\le90,\qquad |F^{(4)}|\le2520.
+\]
+事实上，第 $j$ 阶导数的绝对值不超过
+$(2j)!/2^j$。为了控制 $G$ 中看似奇异的商，利用
+$(F(u)-1)/u=\int_0^1F'(tu)\,dt$。由于 $F\ge.99$ 且
+$|1+\log F|\le1$，对式~\eqref{cert:C} 求导得到
+\[
+ |G''|\le15+6+1/.99<23,\qquad
+ |G'''|\le315+90+18/.99+1/.99^2<435.
+\]
+因此，由 $F(0)=1$、$F'(0)=-1$、$G(0)=-1/2$ 和 $G'(0)=5/2$
+可得
+\[
+ C=\theta-.5+(2.5-\theta)u+R_0,\qquad
+ g=11.5+3\theta,\qquad c_0=435+90\theta,
+\]
+其中
+\begin{equation}\label{cert:Euler-remainder}
+ |\mathcal U^jR_0|\le2^jg u^2+c_0u^3\mathbf1_{\{j=3\}}
+       \qquad(0\le j\le3).
+\end{equation}
+同样的界也适用于 $\partial_\theta R_0$，此时取 $g=3,c_0=90$。
+所有关于 $\theta$ 的更高阶导数都为零。例如，
+$\mathcal U^2R_0=uR_0'+u^2R_0''$ 且
+$\mathcal U^3R_0=uR_0'+3u^2R_0''+u^3R_0'''$，因此这些断言
+直接由 Taylor 定理和刚给出的导数界推出。
+
+展开式~\eqref{cert:right-derivatives} 中的三个算子，
+关于 $u$ 的一次误差项分别为
+\[
+ (8.5-3\theta)u,\qquad (37-12\theta)u,\qquad
+ (197-60\theta)u.
+\]
+由 $R_0$ 产生的误差分别以下列各量为上界
+\begin{equation}\label{cert:operator-errors}
+ (5g+3)u^2,\qquad(30g+33)u^2,\qquad
+ (210g+321+8c_0u)u^2.
+\end{equation}
+例如，第二个算子为
+$2-3\mathcal D+\mathcal D^2$，第三个为
+$6-11\mathcal D+6\mathcal D^2-\mathcal D^3$。将
+$\mathcal D=\partial_\theta-2\mathcal U$ 代入
+式~\eqref{cert:Euler-remainder} 即恰好得到上列各常数。
+
+下面给出一种用有理数运算检验无界区间上一致性的方法。
+记 $x=\log(r/10)\ge0$，则 $u=.01e^{-2x}$ 且
+$\theta=\theta_0+x$，其中 $3.221<\theta_0<3.222$。
+式~\eqref{cert:operator-errors} 中的各项随 $x$ 递减。对于
+关于 $u$ 的一次项，在端点或驻点处求一个一次函数与 $e^{-2x}$ 之积的最大值，
+其间利用 $e^{-t}\le1/(1+t)$ 对 $t\ge0$ 成立这一事实。
+更具体地，令
+\[
+ \begin{aligned}
+ g_+&=11.5+3(3.222),& c_+&=435+90(3.222),\\
+ a_B&=3(3.222)-8.5,& a_J&=12(3.222)-37,\\
+ a_R&=197-60(3.222).
+ \end{aligned}
+\]
+总误差的上界为
+\[
+ \begin{array}{c|l|c}
+ &\text{有理上界}&\text{更大的有理数}\\\hline
+ B&\displaystyle\frac{.015}{2-2a_B/3}
+                  +\frac{5g_++3}{10^4}&.024\\[2mm]
+ J&\displaystyle\frac{.06}{2-a_J/6}
+                  +\frac{30g_++33}{10^4}&.102\\[2mm]
+ R&\displaystyle\max\left\{\frac{197-60(3.221)}{100},
+                    \frac{.3}{2+a_R/30}\right\}
+       +\frac{210g_++321}{10^4}+\frac{8c_+}{10^6}&.624
+ \end{array}
+\]
+这就证明了式~\eqref{cert:right-errors}。对 $\theta_0$ 本身的界
+可用下列对数级数加以检验，
+\[
+ \log y=2\sum_{j=0}^{N}\frac{z^{2j+1}}{2j+1}+\mathcal R_N,\qquad
+ z=\frac{y-1}{y+1},\qquad
+ |\mathcal R_N|\le
+ \frac{2|z|^{2N+3}}{(2N+3)(1-z^2)},
+\]
+将其用于 $\theta_0=\tfrac12\log(200\pi)$ 即可。为了给出完全
+明确的包围区间，使用 Machin 恒等式
+$\pi=16\arctan(1/5)-4\arctan(1/239)$ 和反正切交错
+级数截至 $47$ 次和 $49$ 次的部分和。使用对数级数时，先将
+自变量除以二的某个幂，使其落入 $[1,2)$，并取 $N=35$，
+对该自变量和计算 $\log2$ 都如此。这些有理数运算给出
+$3.221523626198<\theta_0<3.221523626199$。
+
+将式~\eqref{cert:right-errors} 与前面利用 Taylor 公式得到的
+$C$ 的界合并，便得到各引理中所需的如下估计
+\begin{equation}\label{cert:right-consequences}
+ 1.7<R/J\le3,\quad .482<b<.5,\quad 0<l<.0026,\quad
+ .5<k/r<.528,\quad .493<p<.5.
+\end{equation}
+要直接看出比值的界，注意 $J>2\theta-4.13>0$、
+$R-1.7J>2.6\theta-8.171>0$ 且 $3J-R>.86$。
+对于涉及 $k$ 和 $p$ 的界，有
+$C\ge .99\theta-.5>0$，这是由式~\eqref{cert:C} 得到的，而其 Taylor 展开给出
+\[
+ C-(\theta-.5)\le
+ u\{2.5-\theta+.01(11.5+3\theta)\}<0.
+\]
+因此 $0<C<\theta-.5<\theta-.475$，且 $0<uCJ<.075$。特别地，
+\[
+ p=.5+u\{-B+(.5+uC)J\}-l^2/\alpha,\qquad
+ -.605<-B+.5J<-.395,
+\]
+这就证明了 $.493<p<.5$。为推出这些结论所用的负幂控制函数均在 $r=10$ 处达到最大值，
+只须求下述乘积的导数即可看出这一点，即一个以
+$\log(r/10)$ 为变量的一次或二次多项式乘以 $r$ 的相应负幂。例如，
+$u(\theta-.475)(2\theta-3.87)$ 递减，这是因为
+$1/(\theta-.475)+2/(2\theta-3.87)<2$ 在 $\theta=3.221$ 处成立，因而
+对每个更大的 $\theta$ 也成立。同理有 $B/r<.18$，从而
+\[
+ |h_0|\le .528(.18)+2(.22)(.0026)/\alpha<.14<.67\sqrt p.
+\]
+这些界证明了所断言的关于 $p,h_0$ 的估计以及系数表中 $T_1$ 行
+的结果。例如，
+\[
+ .367<K_0<.4,\qquad \mathsf D<D_*/.493<.640,\qquad
+ J_0<D_*c(.5)/.493<.48,\qquad \mathsf L<.0026/\alpha<.20.
+\]
+它们还给出 $-.3<z<0$ 和
+\[
+ .8<1+3(.482)-3(.528)\le h_*
+       \le1+3(.5)-1.7(.5)<1.77.
+\]
+
+为检验其余涉及 $d$ 的估计，设 $V$ 的密度为
+$F(u)^{-1}e^{-v-uv^2/2}$，定义在 $v>0$ 上。高斯变量超过 $r$ 的
+超额量为 $V/r$，因而
+\[
+ rd=\mathbb EV,\qquad 1-qd=r^{-2}\operatorname{Var}V.
+\]
+在分子中使用 Taylor 下界并利用 $F\le1$ 得到
+$\mathbb EV\ge1-3u$ 及 $\mathbb EV^2\ge2(1-6u)$。
+对指数密度作单调加权可得
+$\mathbb EV\le1$。因此 $d\ge.97/r$、
+$\operatorname{Var}V\ge.88$，并且
+\[
+ \chi\le\frac{J}{.97r^2}<.027<.097.
+\]
+现在由式~\eqref{cert:derived} 可得
+\[
+ \frac{d\log M}{d\log q}
+ \ge2(.88)-\frac{.027}{1-.5^2}>.68.
+\]
+这就验证了引理~\ref{tr:scalar-basic} 所要求的对数斜率。
+
+对于矩阵不等式，将 $\mathsf E\le p+.482(.75-.482)$
+用于式~\eqref{cert:N}。$N_{11}$ 的第一部分随 $b$ 递增，
+这里取值范围为 $[.482,.5]$，而 $(p+v)^2/p$ 随 $p$ 递增，条件是
+$0<v<p$。因此
+\[
+ \begin{split}
+ N_{11}&\le A_*/4-\eta_*/2+\nu_*/4+.0026^2/\alpha
+       +D_*\frac{(.5+.482(.75-.482))^2}{.5}<.403,\\
+ N_{22}&\le\nu_*+D_*\frac{(c/2)^2}{.493}<1.12,
+ \qquad .080<N_{12}<.13.
+ \end{split}
+\]
+对于非对角元的估计，利用
+$N_{12}=\nu_*/2+b(cK_0-\eta_*)$ 和 $.367<K_0<.4$。
+所以 $Q-N-\operatorname{diag}(.022,.75)$ 具有正的一阶顺序主子式，
+且其行列式至少为
+\[
+ (.43-.403-.022)(2.72-1.12-.75)-.05^2=.00175>0.
+\]
+正尾部的论证至此完成。
+
+\subsection*{中间区间上的多项式包围}
+接下来给出 $[-6,10]$ 上的有限证书所用的全部数据和规则。
+对表~\ref{cert:centers} 的每一行，写成 $a=w+rx$，其中 $-1\le x\le1$。
+相应的闭区间依次相接，覆盖 $[-6,10]$。
+表列常数是作为初值的有理数，我们不假设它们是
+高斯函数值。微分残差以及两个解析
+锚点 $q(10)$ 和 $k(-6)$ 将验证整个分段多项式
+族，包括它的所有初始系数。
+从表列的常数项出发，构造多项式 $P,\widehat k$，次数为 $14$，
+所用的递推式为
+\begin{equation}\label{cert:recurrence}
+ D=P-a,\qquad
+ P_{i+1}=\frac r{i+1}(PD)_i,\qquad
+ \widehat k_{i+1}=\frac r{i+1}(1-\widehat k D)_i\quad(0\le i<14).
+\end{equation}
+下标表示系数，因此常数 $1$ 仅在
+$i=0$ 时有贡献。每一步的右端只出现已经算出的
+系数。在中间区间的整个计算中，字母 $P,\widehat k,D$ 均表示 $q,k,d$ 的
+相应多项式逼近。
+
+\begin{table}[htbp]
+\centering
+\caption{中间区间上的多项式证书的有理数输入数据。}
+\label{cert:centers}
+\begin{tabular}{r r l l}
+\hline
+$w$&$r$&$P_0$&$\widehat k_0$\\\hline
+$-5.25$&$.75$&$.0000004128471303$&$.1842076703035094$\\
+$-3.75$&$.75$&$.0003526268606772$&$.2507500253088710$\\
+$-2.5$&$.5$&$.0176378254869167$&$.3531628936050266$\\
+$-1.5$&$.5$&$.1387897504588508$&$.4981884857033017$\\
+$-.5$&$.5$&$.5091604338370335$&$.7246172144765372$\\
+$.25$&$.25$&$.9635539794164037$&$.9475979387933716$\\
+$1.25$&$.75$&$1.7288166273310539$&$1.3000948982566192$\\
+$3$&$1$&$3.2830986549304364$&$2.0126493036044195$\\
+$5$&$1$&$5.1865039671258417$&$2.9046537878842420$\\
+$7$&$1$&$7.1375456132265036$&$3.8366560415481663$\\
+$9$&$1$&$9.1085231050028685$&$4.7898159350739631$\\\hline
+\end{tabular}
+\end{table}
+
+对多项式 $A$，以 $[A]$ 表示
+它的系数的绝对值之和。直接使用式~\eqref{cert:recurrence} 得到
+\begin{equation}\label{cert:residuals}
+ r[(PD)_{\deg\ge14}]<
+ \begin{cases}2\cdot10^{-9},&w=-3.75,\\7\cdot10^{-11},&\text{其他情形},\end{cases}
+ \qquad r[(\widehat k D)_{\deg\ge14}]<2\cdot10^{-10}.
+\end{equation}
+对每对相邻区间，$P$ 和 $\widehat k$ 在公共
+端点处的值各自相差均小于 $2\cdot10^{-10}$。此外，
+\begin{equation}\label{cert:additional-poly}
+ D>.09,\qquad [\widehat k]<\begin{cases}2,&w\le.25,\\5.6,&w>.25,
+ \end{cases}
+\end{equation}
+且第一行的 $\widehat k(-1)$ 与 $.16237766$ 之差的绝对值小于
+$3\cdot10^{-9}$，而最后一行的 $P(1)$ 与
+$10.098093234$ 之差的绝对值小于 $2\cdot10^{-10}$。
+这些都是有理系数检验。例如，第一个残差的
+上界为
+\[
+ r\sum_{i=14}^{28}\left|\sum_{j=0}^{14}P_jD_{i-j}\right|,
+\]
+其中未出现的系数视为零。关于 $D$ 的界可由
+下面的四次多项式下界规则~\eqref{cert:Bernstein} 得到，只须将
+舍弃的系数计入余项即可。
+
+以下给出这些系数检验所需的解析锚点。对任意 $r>0$，
+在积分号下使用 Taylor 公式，就可得到交替出现的上界和下界，
+它们针对 $I_0(r)$，具体为
+\begin{equation}\label{cert:Mills}
+ S_N(r)=\sum_{i=0}^{N}\frac{(-1)^i(2i-1)!!}{r^{2i+1}},
+ \qquad S_{2j+1}(r)\le I_0(r)\le S_{2j}(r),
+\end{equation}
+其中 $(-1)!!=1$。当 $r=10$ 时，使用 $S_{11},S_{12}$ 和 $q(10)=1/I_0(10)$。
+当 $r=6$ 时，使用 $S_{13},S_{14}$ 以及
+$|k(-6)-I_0(6)|\le2\varphi(6)/36$。精确代入得到
+\[
+ |q(10)-10.098093234|<4\cdot10^{-10},\qquad
+ |k(-6)-.16237766|<4\cdot10^{-8}.
+\]
+这里用到的粗略界 $\varphi(6)<7\cdot10^{-9}$ 例如可以
+由 $\sqrt{2\pi}>12/5$ 和
+$e^{18}>\sum_{i=0}^{59}18^i/i!$ 推出，相除即得
+$(5/12)/\sum_{i=0}^{59}18^i/i!<7\cdot10^{-9}$。
+
+这些锚点和残差给出如下
+一致误差，适用于整个区间而不局限于端点，
+\begin{equation}\label{cert:global-errors}
+ |q-P|\le e_q=10^{-8},\qquad |k-\widehat k|\le e_k=8\cdot10^{-7}.
+\end{equation}
+事实上，$q-P$ 的方程中乘子为 $r(q+P-a)>0$，故反向
+积分从 $a=10$ 开始是稳定的。其绝对误差的增量至多为
+式~\eqref{cert:residuals} 中各界的两倍加上各个拼接误差。
+所得上界为
+\[
+ 6\cdot10^{-10}+2(2\cdot10^{-9}+10\cdot7\cdot10^{-11})
+       +10\cdot2\cdot10^{-10}=8\cdot10^{-9}<e_q.
+\]
+$k-\widehat k$ 的方程中乘子为 $-rd<0$，故正向积分
+从 $a=-6$ 开始是稳定的。附加强迫项的上界为 $r[\widehat k]e_q$。
+满足 $[\widehat k]<2$ 和 $[\widehat k]<5.6$ 的两部分的总长度分别为 $6.5$ 和
+$9.5$。因此，其累积误差的一个上界为
+\[
+ 4.3\cdot10^{-8}+22\cdot10^{-10}\cdot2
+       +20\cdot10^{-10}
+       +10^{-8}(6.5\cdot2+9.5\cdot5.6)
+ =7.114\cdot10^{-7}<e_k.
+\]
+
+在截断任何一个多项式之前，先构造如下\emph{完整}
+多项式，
+\begin{equation}\label{cert:aux-polys}
+ B=1-\widehat k D,\qquad J=\widehat k-P+aB,\qquad Y=2B-PD+aJ.
+\end{equation}
+它们分别逼近 $b,l,l'$。由
+式~\eqref{cert:identities} 和式~\eqref{cert:global-errors} 直接得到其误差界为
+\begin{equation}\label{cert:aux-errors}
+ \begin{split}
+ E_b&=[\widehat k]e_q+e_k(e_q+[D]),\\
+ E_l&=e_q+e_k+[a]E_b,\\
+ E_{l'}&=2E_b+([P]+[D]+e_q)e_q+[a]E_l.
+ \end{split}
+\end{equation}
+式~\eqref{cert:aux-polys} 中的运算顺序对证书的强度有
+影响。构造 $B,J,Y$ 时使用完整的 $14$ 次多项式作为输入，之后
+才应用接下来介绍的四次多项式运算。
+
+\subsection*{正性的有理数证书}
+包围对 $(A,e)$ 意指所考察的函数与
+$A(x)$ 的差的绝对值至多为 $e$，这里取值范围为 $[-1,1]$。用一个多项式的
+所有次数至多为四的项之和代替该多项式，并将所有舍弃的系数的
+绝对值之和加到 $e$ 上。作加减法时将误差界相加。对于
+乘法，采用系数卷积并取误差
+\begin{equation}\label{cert:product-error}
+ [A]e_B+[B]e_A+e_Ae_B,
+\end{equation}
+然后如前截断，并计入舍弃的系数。作数乘
+时，误差乘以标量的绝对值。
+作如下初始化来进行这些运算，
+\[
+ (q,k,d,b,l,l')\longleftrightarrow
+ (P,\widehat k,D,B,J,Y),\qquad
+ (e_q,e_k,e_q,E_b,E_l,E_{l'}),
+\]
+其中使用式~\eqref{cert:aux-polys} 中的完整多项式。在计算
+下面各组表达式之前，先将这六个初始包围对中的多项式分别截断至四次，并把舍弃的系数
+计入各自的误差。
+对于得到的四次多项式 $A(x)=\sum_{j=0}^4A_jx^j$，一个有理下界为
+\begin{equation}\label{cert:Bernstein}
+ \min_{\substack{\sigma=\pm1\\0\le i\le4}}
+       \sum_{j=0}^i\frac{\binom ij}{\binom4j}\sigma^jA_j-e.
+\end{equation}
+这是分别在 $[0,1]$ 和 $[-1,0]$ 上使用的 Bernstein 系数界，
+因为取 $x=\sigma t$ 时，式中所示的系数恰好是
+四次 Bernstein 基下的系数，而这些基函数均非负，
+且其和为一。
+
+下面列出应用此规则的全部多项式。对给定的一行，
+利用引理~\ref{sc:bounds} 中相应的分区定义各界
+\[
+ b_{\min},\ b_{\max},\ \mathsf L_{\max},\ \mathsf D_{\max},\qquad
+ K_{\min},\ K_{\max},\ J_{\max},\ \ell_1.
+\]
+常数 $m_0$ 取自引理~\ref{tr:scalar-basic}。
+三元组 $(z_{\min},z_{\max},\chi_{\max})$ 的取值如下，
+$(-.08,.70,.070)$ 用于 $-1$ 左侧的各行，
+$(-.475,0,.097)$ 用于右侧的各行。在四次多项式运算中令
+\[
+ \begin{aligned}
+ p&=b+kl-l^2/\alpha,&
+ \mathsf E&=p+b(.75-b)-l^2/\alpha,\\
+ H&=l+3bl+kl',& f_1&=cb,
+ \end{aligned}
+\]
+\[
+ \begin{aligned}
+ h&=.43-\ell_1-A_*b^2+\eta_*b-\nu_*/4-l^2/\alpha,\\
+ v&=1.97-\nu_*,\qquad o=.13-\nu_*/2+\eta_*b.
+ \end{aligned}
+\]
+四组表达式如下，
+\begin{align*}
+ \mathcal G_1:\quad& b-b_{\min},\ b_{\max}-b,\ l,\
+       \alpha\mathsf L_{\max}-l,\\
+ &p(7+a^2)-1\quad\text{当该行满足 }w<0,\\
+ &p-.25\quad\text{当该行满足 }0<w<4,\qquad
+   p-.46\quad\text{当该行满足 }w>4,\\
+ &.67^2p-\{k(b-.5)-2(b-.28)l/\alpha\}^2;\\[1mm]
+ \mathcal G_2:\quad& l'-z_{\min}l,\ z_{\max}l-l',\
+       H-.8l,\ 1.77l-H,\ \chi_{\max}d-l,\\
+ &2(1-qd)(1-b^2)-2bld-m_0d^2(1-b^2);\\[1mm]
+ \mathcal G_3:\quad& p-D_*/\mathsf D_{\max}\quad
+                         \text{(略去此项的分区为 }O\text{)},\\
+ &D_*\mathsf E-K_{\min}p,\ K_{\max}p-D_*\mathsf E,\
+       J_{\max}p-D_*f_1;\\[1mm]
+ \mathcal G_4:\quad& hp-D_*\mathsf E^2,\\
+ &p(hv-o^2)-D_*(\mathsf E^2v-2\mathsf E\,o\,f_1+h f_1 f_1).
+\end{align*}
+乘积从左向右计算，幂用重复相乘
+来计算。在最后一个表达式中，中间的乘积为
+$2\mathsf E\,o\,f_1$。下面的界取一组中所有成员的下界的
+最小值，故其正性可证明该组列出的每个不等式。
+
+\begin{table}[htbp]
+\centering
+\caption{四组多项式的下界，以 $10^{-3}$ 为单位。}
+\label{cert:group-bounds}
+\begin{tabular}{r r r r r}
+\hline
+$w$&$\mathcal G_1$&$\mathcal G_2$&$\mathcal G_3$&$\mathcal G_4$\\\hline
+$-5.25$&$7$&$1$&$1$&$1$\\
+$-3.75$&$1$&$1$&$2$&$2$\\
+$-2.5$&$2$&$2$&$2$&$5$\\
+$-1.5$&$2$&$2$&$2$&$8$\\
+$-.5$&$2$&$3$&$5$&$14$\\
+$.25$&$2$&$2$&$8$&$11$\\
+$1.25$&$2$&$.8$&$8$&$20$\\
+$3$&$2$&$.8$&$8$&$7$\\
+$5$&$1$&$.8$&$10$&$15$\\
+$7$&$3$&$.6$&$11$&$11$\\
+$9$&$2$&$.35$&$12$&$9$\\\hline
+\end{tabular}
+\end{table}
+
+表~\ref{cert:group-bounds} 可由下列有理数运算得到，即
+式~\eqref{cert:recurrence}、式~\eqref{cert:aux-polys}、
+式~\eqref{cert:aux-errors}、式~\eqref{cert:product-error} 和
+式~\eqref{cert:Bernstein}，无须再计算其他函数值。
+所附检验程序可复现全部 $44$ 个界、全部 $22$ 个
+微分残差界、$20$ 个拼接界、锚点检验和
+推导式~\eqref{cert:global-errors} 所用的
+系数范数界。同样的端点包围区间给出
+$q(-1)>.287$、$q(-2)<.056$、$q(-3)<.005$ 及 $q(4)>4$，这些界已用于
+割线论证。上面的对数级数还验证了
+\[
+ \log\frac{q(-1)}{q(-2)}>1.62,\quad
+ \log\frac{q(-1)}{q(-3)}>4,\quad
+ \log\frac{q(4)}{q(-2)}>4,\quad
+ \log\frac{q(4)}{q(-3)}>6.5.
+\]
+
+我们说明为何这些有限检验能完成证明。第 $\mathcal G_1$ 组
+给出 $0<b<1/2$、$l>0$、$p,h_0$ 的界以及
+$b,\mathsf L$ 的界。其中严格为正的裕量给出 $p>0$。
+第 $\mathcal G_2$ 组给出 $z,h_*,\chi$ 的界，只须分别除以
+$l$ 或 $d$ 即可，而对数斜率界则由除以
+$d^2(1-b^2)$ 得到。第 $\mathcal G_3$ 组给出其余的系数界，
+只须除以 $p$ 即可。至于 $O$ 分区中 $\mathsf D$ 的界，则由
+$D_*<.295$ 及 $p$ 的下界得到。
+最后，
+\[
+ Q-N-\operatorname{diag}(\ell_1,.75)
+ =\begin{pmatrix}h&o\\o&v\end{pmatrix}
+     -\frac{D_*}{p}\binom{\mathsf E}{f_1}
+                             \begin{pmatrix}\mathsf E&f_1\end{pmatrix}.
+\]
+其一阶顺序主子式和行列式分别乘以 $p$，恰好是
+$\mathcal G_4$ 中的两个表达式。二者的正性证明了矩阵
+不等式。由连续性可得各分区端点处的结论，包括相邻两个
+对数斜率界中较强的一个。结合两个尾部的论证，
+这就证明了两个引理在整条实轴上成立。
+\end{proof}

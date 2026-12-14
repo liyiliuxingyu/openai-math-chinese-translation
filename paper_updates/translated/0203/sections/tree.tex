@@ -1,0 +1,162 @@
+\section{具有互补遍历的树码}
+\label{sec:tree}
+
+我们使用仿射标号空间 $\mathcal A$ 和行空间
+$H=\Aff(\mathcal A,\F)$，定义见 \Cref{sec:preliminaries}。
+下面的码将仿射行和布尔门表转化为以标号
+为指标的字。它的两种互补遍历控制着
+在单个标号处对字求值的割所观测到的相关性。
+
+\begin{definition}[树码]
+\label{def:tree-code}
+固定整数 $s\ge2$ 和 $m\ge1$，并置
+\[
+ k=(2s)^m,\qquad d=s^m.
+\]
+令 $\mathcal T$ 为完全有根 $2s$ 叉树，深度为 $m$。
+每个内部节点 $v$ 的子节点以
+$(g,b)\in[s]\times\{0,1\}$ 为指标。该树的叶节点以 $[k]$ 为指标。
+给每个内部节点赋予一张表
+$F_v:\F^s\to\{-1,1\}$，并给每个叶节点赋予一行 $R_i\in H$。
+字 $W(R,F)\in\{-1,1\}^{\mathcal A}$ 逐点定义
+如下。在 $a\in\mathcal A$ 处，叶节点 $i$ 具有符号 $(-1)^{R_i(a)}$。
+若某个内部节点的子节点符号为 $(Z_{g,b})$，则它输出
+\begin{equation}
+ \left(\prod_{g=1}^s Z_{g,0}\right)F_v(z),
+ \qquad (-1)^{z_g}=Z_{g,0}Z_{g,1}.
+ \label{eq:gate-rule}
+\end{equation}
+根节点的输出为 $W(R,F)(a)$。
+\end{definition}
+
+我们通过树的第二种遍历来选取将要加噪的表。
+为得到一个\emph{随机切片}，首先选取
+$J_0$，使之在 $\{0,\ldots,m-1\}$ 中均匀分布。从根节点出发，
+在每个到达的深度小于 $J_0$ 的节点处，从它的 $s$ 对
+子节点中独立均匀地选取一对，沿该对中的两个
+子节点继续前进。令 $\mathcal D$ 为按此规则到达的所有
+深度为 $J_0$ 的节点构成的集合，这就是所求切片。
+
+给定 $J_0=j$ 时，切片有 $2^j$ 个节点，而每个固定的
+深度为 $j$ 的节点属于该切片的概率为 $s^{-j}$。
+记 $F_{\rm out}=(F_u)_{u\notin\mathcal D}$ 为切片
+以外的各张表。
+
+下面使用的树的两种遍历互为补充。
+构造切片时选取一对子节点，并保留其中的两个子节点。
+门的 Walsh 展开则从每对子节点中保留一个。
+因而二者的交集沿单一路径延伸。图~\ref{fig:traversals}
+展示了局部规则，迭代应用此规则，在每个切片深度都得到一个共同节点。
+
+\begin{figure}[ht]
+\centering
+\input{figures/complementary-traversals}
+\caption{一个门处的互补选择，以 $s=3$ 为例。
+单项式遍历（实线）从每对子节点中选取一个，切片
+探索（虚线）则选取某一对中的两个子节点。两者恰好有一个子节点
+是共同的，图中以紫色表示。这里只画出这一局部选择，
+在选定的切片上方反复应用同一规则。}
+\label{fig:traversals}
+\end{figure}
+
+\begin{lemma}[互补遍历与相关性]
+\label{lem:tree-correlation}
+对于任意固定的一组表 $F$，将根节点的输出视为关于
+$k$ 个叶节点符号的多线性多项式时，它只含次数为 $d$
+的单项式。每个这样的单项式在到达的每个节点处，都从每对
+子节点中选取一个。由此得到的每种遍历与
+每个可能的切片 $\mathcal D$ 都恰好交于一个节点。
+因此，将一个切片上的所有表都取负就会使 $W$ 取负。
+
+设 $0<t<1$ 和 $0<r<1$。均匀抽取 $F$，并按如下方式构造 $F'$。
+使切片 $\mathcal D$ 外的表保持不变，将
+$\mathcal D$ 上的每一对相应表项耦合为
+相关系数为 $t$ 的均匀随机符号，各表项之间相互独立。
+另独立地均匀抽取
+$R\in H^k$，并按如下方式构造 $R^1,R^2$，对
+$R$ 的每一行都以概率 $r$ 保留，若不保留就将它替换为一个
+独立的均匀随机行，在两个副本中独立地进行此操作。
+则对每个 $a\in\mathcal A$ 和每个固定的切片，
+\begin{equation}
+ \E\bigl[W(R^1,F)(a)W(R^2,F')(a)\mid\mathcal D\bigr]
+       =t r^{2d}.
+ \label{eq:tree-correlation}
+\end{equation}
+特别地，若 $r=1-\mu/d$，其中 $0<\mu<1/2$，则
+$r^{2d}\ge1-2\mu$。
+\end{lemma}
+
+\begin{proof}
+对一张固定的门表，关于其自变量 $z$ 展开，
+$F_v(z)=\sum_{I\subseteq[s]}\widehat F_v(I)(-1)^{\sum_{g\in I}z_g}$。
+代入式~\eqref{eq:gate-rule}，则指标
+为 $I$ 的项是
+\[
+ \widehat F_v(I)
+ \prod_{g\notin I}Z_{g,0}\prod_{g\in I}Z_{g,1}.
+\]
+迭代这一展开可得
+\begin{equation}
+ W_F(x)=\sum_{P\in\mathscr P}a_P(F)\prod_{i\in P}x_i,
+ \qquad |P|=d,
+ \label{eq:tree-polynomial}
+\end{equation}
+其中 $\mathscr P$ 表示由下述方式产生的叶节点集的全体，即在每个到达的
+内部节点处从每对子节点中选取一个。叶节点集
+决定所有这些选择。事实上，被选中的子节点所对应的子树与
+该叶节点集有非空交集，未被选中的子节点所对应的子树则
+没有。因此，不同遍历给出不同单项式，且
+$a_P(F)$ 是如下乘积，即每到达一个内部节点便从其 $F_v$ 取一个 Walsh 系数，
+将遍历所取的全部系数相乘。
+
+单项式遍历和切片探索都从根节点
+出发。在切片深度以上的每个共同节点处，恰好
+有一个子节点被两种探索同时选中。由归纳法可知
+在切片所在深度恰有一个共同节点。因此，每个 $a_P$
+恰含一个来自 $\mathcal D$ 上某张表的因子。
+将每张这样的表取负，就将
+式~\eqref{eq:tree-polynomial} 中的每个系数取负，因而使该字取负。
+此外，切片上的表的每个 Walsh 系数都满足
+\[
+ \E[\widehat F'_v(I)\mid F_v]=t\widehat F_v(I).
+\]
+因此，由各表之间的条件独立性得
+$\E[a_P(F')\mid F,\mathcal D]=t a_P(F)$。
+
+对固定的 $a$，各符号
+$x_i^b=(-1)^{R_i^b(a)}$ 均匀分布，对不同 $i$ 相互独立，且
+$\E[x_i^1x_i^2]=r^2$。因此，对于式
+\eqref{eq:tree-polynomial} 中的两个单项式，除非
+二者的叶节点集一致，否则乘积的期望为零，而在一致时为 $r^{2d}$。
+由于 $W_F$ 是布尔函数，由 Parseval 恒等式得 $\sum_P a_P(F)^2=1$。
+先对行取平均，再对 $F'$ 取平均，即证得
+式~\eqref{eq:tree-correlation}。最后一个断言即
+Bernoulli 不等式，
+$(1-\mu/d)^{2d}\ge1-2\mu$。
+\end{proof}
+
+上述相关性恒等式描述的是在单个标号处
+对字求值的割。为分析任意的割，我们还需要考虑能够
+依赖整个字、却看不到生成该字的行或表的函数。
+称 $f$ 为\emph{码的函数}，如果
+\begin{equation}
+ f(R,F)=\phi(W(R,F))
+ \label{eq:function-of-code}
+\end{equation}
+其中 $\phi$ 是定义在字上的某个固定函数。对此函数类，
+在若干固定的 $\phi$ 选法上取平均，结果仍属于该类，所取的选法还可以是
+先通过一个固定的仿射映射将字拉回。
+对 $r\in[0,1]$，记 $T_r$ 为逐行独立重采样算子，
+保留概率为 $r$，并记 $\bar f=T_rf$。
+该算子保持 $f$ 的取值上下界。
+若 $\phi$ 为奇函数，则由引理~\ref{lem:tree-correlation} 可知，
+$f$ 和 $\bar f$ 在对切片上的表同时取负这一操作下
+均为奇函数。特别地，它们关于这些表项的均值为零，
+这里固定所有行和切片以外的表。
+
+固定这些数据后，余下的随机输入为含有
+$|\mathcal D|2^s$ 个独立表项的立方体，其指标为
+$(v,z)\in\mathcal D\times\F^s$。此立方体上的 Fourier 次数和影响度
+都是对\emph{表项}的子集而言的。这与证明相关性时
+对固定门的 $s$ 比特自变量 $z$ 所作的 Walsh
+展开不同。

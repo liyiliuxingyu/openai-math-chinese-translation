@@ -1,0 +1,90 @@
+\section{转换为简单无权图}\label{sec:unweighted}
+
+我们给出一个显式的确定性转换，使有理边
+权重和自环不引入额外的复杂性假设。
+比较时使用原来的、未经归一化的权重尺度。
+我们将每个顶点替换为一个簇，用一个二分图逼近每条加权边，
+使得对于每个矩形，其中的边数均能以一致的绝对误差逼近
+加权密度给出的预测值。
+任意一个割可能将各个簇分开。这时，各簇所分成的两部分的比例
+描述了原图的一个随机割，因而矩形估计能控制
+扩大后的图中的所有割，包括在各簇上并非常值的割。
+
+\begin{lemma}\label{lem:unweighted}
+设 $G$ 为一个有 $N$ 个顶点的图，不同顶点组成的无序对上具有非负有理权重
+$w_{uv}$，且
+$\sum_{u<v}w_{uv}\le1$。对于每个固定的 $\epsilon'>0$，都能
+在确定性多项式时间内构造一个简单无权图 $G'$ 和一个
+整数尺度 $Q$，使得
+\[
+ \left|\frac{\operatorname{MaxCut}(G')}{Q}
+             -\operatorname{MaxCut}(G)\right|\le\epsilon'.
+\]
+输入图有自环时，将其删去且不对其他权重
+重新归一化后，同一结论也成立。
+\end{lemma}
+
+\begin{proof}
+取素数 $p>\max\{2,2N^2/\epsilon'\}$。可以通过依次检验各个整数，确定性地找到一个大小为多项式量级的素数。
+由 Bertrand 公设可对搜索范围给出
+上界。将每个顶点替换为由 $\mathbb F_p^6$ 索引的一个簇。
+对每个 $u<v$，令 $I_{uv}\subseteq\mathbb F_p$ 为任意固定的
+$\lfloor p w_{uv}\rfloor$ 个剩余类组成的集合，例如取通常
+次序下的前若干个这样的剩余类。将 $x$（属于簇 $u$）与 $y$（属于簇 $v$）连接，
+当且仅当
+\[
+ x\cdot y\in I_{uv}.
+\]
+簇的内部没有边。这就定义了一个简单图，它有
+$Np^6$ 个顶点，通过枚举所有可能的顶点对即可构造出来。
+取 $Q=p^{12}$。
+
+首先估计两个簇之间任意矩形中的
+边数。固定剩余类集合 $I$ 及子集 $S,T\subseteq\mathbb F_p^6$。
+记 $\psi(a)=\exp(2\pi i a/p)$，由 Fourier 反演得到
+\[
+ \one_I(a)=\sum_{h\in\mathbb F_p}\beta_h\psi(ha),\qquad
+ \beta_h=\frac1p\sum_{a\in I}\psi(-ha),\qquad
+ |\beta_h|\le1.
+\]
+对 $h\ne0$，矩阵 $M_h(x,y)=\psi(hx\cdot y)$ 满足
+\[
+ M_hM_h^*=p^6 I,
+\]
+这是由特征标的正交性得到的，故其算子范数为 $p^3$。于是
+\begin{align*}
+ \left|\#\{(x,y)\in S\times T:x\cdot y\in I\}
+                -\frac{|I|}{p}|S||T|\right|
+ &\le\sum_{h\ne0}|\beta_h|p^3\sqrt{|S||T|}\\
+ &\le p^{10}.
+\end{align*}
+对 $I=I_{uv}$，除以 $p^{12}$ 并利用
+$\bigl||I|/p-w_{uv}\bigr|\le1/p$ 可知
+\begin{equation}\label{eq:rectangle-discrepancy}
+ \left|\frac{e_{uv}(S,T)}{p^{12}}
+       -w_{uv}\frac{|S|}{p^6}\frac{|T|}{p^6}\right|
+ \le\frac1p+\frac1{p^2}.
+\end{equation}
+
+现在固定 $G'$ 的任意一个割，令 $a_u\in[0,1]$ 为
+簇 $u$ 中位于该割正侧的顶点所占的比例。该割在
+簇 $u,v$ 之间的跨边形成两个矩形。因此，式~\eqref{eq:rectangle-discrepancy}
+给出这些边的数目按比例缩放后与下式的比较，
+\[
+ w_{uv}\bigl(a_u(1-a_v)+(1-a_u)a_v\bigr)
+\]
+误差至多为 $2/p+2/p^2$。
+对至多 $N(N-1)/2$ 对簇求和，误差至多为
+$N(N-1)(1/p+1/p^2)$。将上列加权表达式对
+簇对求和，结果等于按如下方式得到的期望割权重，即相互独立地
+给顶点 $u$ 以概率 $a_u$ 赋正号。该期望至多为
+$\operatorname{MaxCut}(G)$。这就对
+$G'$ 的每个割都证明了所需的上界。
+
+反过来，给每个簇中的所有顶点都赋予一个最大割的相应符号，
+所用的是 $G$ 的最大割。由同样的矩形界，该割缩放后的权重与
+$\operatorname{MaxCut}(G)$ 之差的绝对值至多为同样的误差，从而给出反向
+不等式。我们对 $p$ 的选取保证
+$N(N-1)(1/p+1/p^2)<\epsilon'$，这就证明了所述断言。
+自环对每个割的贡献都是零，可以从一开始就将其删去。
+\end{proof}

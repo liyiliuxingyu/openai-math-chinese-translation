@@ -1,0 +1,351 @@
+\section{图与完备性}\label{graph:section}
+
+固定一个源实例和前述构造参数，见
+\Cref{sec:source}。每个顶点将指定各位置对上的
+源约束（共有 \(d\) 个位置）以及每个位置
+可用标号上的权重。我们首先定义局部标号何时相容，并利用其
+坐标和定义一个范数。这样，源问题的一个满足标号赋值将
+给出一个线性泛函，该泛函取值大于 \(t\) 的点构成一个
+独立集。
+
+\subsection{查询与相容标号}
+
+设 $\mathcal E=\binom{[d]}2$ 为所有由不同位置组成的无序
+位置对的集合。类型为 $j\in[d]$ 的查询形如
+\[
+ i=\bigl(j,(q_{jk})_{k\in[d]\setminus\{j\}}\bigr),
+ \qquad
+ q_{jk}\in
+ \begin{cases}
+  V,&k<j,\\
+  U,&k>j.
+ \end{cases}
+\]
+该元组按 $k$ 递增的次序排列。设 $\mathcal Q$ 为
+各种类型的所有此类查询的集合，设 $P(i)\subseteq U\cup V$ 为
+出现在 $i$ 中的互异变量的集合。每个变量
+所在的侧是其标识的一部分，因为 $U$ 和 $V$ 不相交。
+元组中重复的条目只向 $P(i)$ 贡献一个变量，
+故 $|P(i)|\leq d-1$。
+
+标号 $\lambda$ 若对应于查询 $i$，就给
+$P(i)$ 的每个变量赋予适当字母表中的一个符号，并满足所有
+两个端点均属于 $P(i)$ 的源约束项。记
+$\Lambda_i$ 为这些标号的集合。这个集合可能为空，例如
+当作用域内部的约束不相容时就是如此。
+标号至多有 $q^{|P(i)|}\leq r$ 个。固定变量和
+字母表符号各自的次序，按字典序列出有效
+赋值，从而定义一个单射
+\[
+ \operatorname{slot}_i:\Lambda_i\longrightarrow[r].
+\]
+当 $\Lambda_i=\varnothing$ 时，它是空映射。其像以外的槽位
+在增量中不起作用。
+
+定义有限坐标集
+\[
+ \mathcal P=\{(i,\lambda):i\in\mathcal Q,\ \lambda\in\Lambda_i\}.
+\]
+称子集 $I\subseteq\mathcal P$ 为一个\emph{相容选择}，如果
+每个查询至多有一个标号，所选标号在重叠处
+一致，并且由它们诱导的标号赋值满足两个端点均位于下列
+集合中的每个源约束，
+\[
+ P(I)=\bigcup_{(i,\lambda)\in I}P(i).
+\]
+记 $\mathcal I$ 为相容选择组成的族，其中包括
+空选择。仅在重叠处一致还不够，
+连接属于不同所选作用域的变量的约束
+也必须得到满足。因此，任意两个所选查询上的标号满足各自作用域之间的每个源
+约束。
+对于有端点位于
+$P(I)$ 以外的约束，相容性不施加任何条件，诱导的标号赋值也未必能延拓为
+整个实例的满足标号赋值。
+
+对 $z\in\R^{\mathcal P}$，定义
+\begin{equation}\label{graph:norm-definition}
+ \norm{z}=\max_{I\in\mathcal I}
+       \left|\sum_{(i,\lambda)\in I}z_{i,\lambda}\right|.
+\end{equation}
+给定一个查询 $i$ 和一个向量 $s\in\R^r$，令 $z(i,s)$ 支撑在
+该查询块上，并满足
+\[
+ z(i,s)_{i,\lambda}=s_{\operatorname{slot}_i(\lambda)}
+ \quad\text{其中 }\lambda\in\Lambda_i.
+\]
+其他查询块中的所有坐标均为零。特别地，
+$z(i,s)=0$ 对没有有效标号的查询成立。
+
+\begin{lemma}[相容性范数]\label{graph:norm}
+族 $\mathcal I$ 具有遗传性，并包含每个坐标
+单点集。式~\eqref{graph:norm-definition} 定义了一个范数。
+对每个固定的查询 $i$，增量关于 $s$ 是线性的，且满足
+\begin{equation}\label{graph:increment}
+ \norm{z(i,s)}\leq\|s\|_\infty.
+\end{equation}
+\end{lemma}
+\begin{proof}
+删去标号保持一致性，并且只可能缩小作用域的
+并集。因此，较小并集内部的每个约束在删除之前就已
+得到满足。这就证明了遗传性。由有效查询标号的定义，每个单点集都
+属于 $\mathcal I$。
+线性型绝对值的最大值是绝对齐次的，并
+满足三角不等式，而来自单点集的线性型确保
+它只在零点为零。若坐标集是空集，这就是
+零维空间上唯一的范数。最后，一个相容
+选择至多包含 $i$ 块的一个坐标，从而证明了
+式~\eqref{graph:increment}。线性性由坐标公式得出。
+\end{proof}
+
+\subsection{顶点与边}
+
+种子元组是一个带指标的族
+$\mathbf c=(c_e)_{e\in\mathcal E}\in[M]^{\mathcal E}$。
+设 $e=\{j,k\}$，其中 $j<k$，则种子 $c_e$ 将端点 $x_{c_e}$ 给
+位置 $j$，将端点 $y_{c_e}$ 给位置 $k$。这样，它通过
+下式指定查询 $i_j(\mathbf c)$，
+\[
+ q_{jk}=x_{c_{\{j,k\}}},\qquad
+ q_{kj}=y_{c_{\{j,k\}}}\qquad(j<k).
+\]
+一个查询保留其类型及按序排列的端点问题。它
+不保留采样所得的约束项指标、采样所得的投影
+映射，也不保留任何位置对中的另一端点。不同的种子元组
+可以给出相同的查询。但位置类型不同的查询
+必定不同，即使某些端点值重合也是如此。
+用来定义标号和槽位的源实例是固定的，查询中
+依赖种子的数据只有其端点问题。
+
+使用对称网格
+\begin{equation}\label{graph:grid}
+ \mathcal T=\left\{\frac{2u}{p}:u=-d,-d+1,\ldots,d\right\},
+ \qquad p=2d+1.
+\end{equation}
+这些点是将下列区间等分为 $p$ 个相邻子区间所得的中点，该区间为
+$[-1,1]$。顶点集由以下所有二元组组成，
+\[
+ v=(\mathbf c,\mathbf s),\qquad
+ \mathbf c\in[M]^{\mathcal E},\quad
+ \mathbf s=(s_1,\ldots,s_d)\in(\mathcal T^r)^d.
+\]
+每个带指标的二元组都是一个顶点，即便另一个二元组产生
+相同的查询或相同的向量
+\begin{equation}\label{graph:sum-vector}
+ S_v=\sum_{j=1}^d z(i_j(\mathbf c),s_j).
+\end{equation}
+对两个不同的顶点，规定
+\begin{equation}\label{graph:edge}
+ \{v,w\}\in E(G)
+ \quad\Longleftrightarrow\quad
+ \norm{S_v+S_w}\leq2t.
+\end{equation}
+这就定义了一个有限简单无向无权图。它的阶为
+\begin{equation}\label{graph:size}
+ n=|V(G)|=M^{\binom d2}p^{rd}\geq p>2m,
+\end{equation}
+其中不等式用到了 $M,r\geq1$ 和
+\Cref{src:dimension-bounds,src:construction-parameters}。均匀选取一个顶点恰好相当于
+从 $[M]$ 中相互独立地均匀选取所有种子，并
+从 $\mathcal T$ 中相互独立地均匀选取所有权重分量。
+在这一概率分布中，不将相等的向量合并。
+
+\begin{lemma}[范数的局部求值]\label{graph:local-norm}
+设 $\mathcal B\subseteq\mathcal Q$ 为一组查询块，
+且 $z\in\R^{\mathcal P}$ 支撑在这些块上。则
+\begin{equation}\label{graph:local-formula}
+ \norm{z}=\max_{\substack{I\in\mathcal I:\\
+                          (i,\lambda)\in I\ \Longrightarrow\ i\in\mathcal B}}
+       \left|\sum_{(i,\lambda)\in I}z_{i,\lambda}\right|.
+\end{equation}
+当 $z=S_v+S_w$ 时，至多考察
+$(1+r)^{2d}$ 种选择即可算出该最大值，每种选择只须扫描一遍源约束就能检验。
+\end{lemma}
+\begin{proof}
+将任意一个相容选择与 $\mathcal B$ 中各块的并集相交。
+由遗传性，相容性保持不变，并且和也不变，因为
+$z$ 的其他各块均为零。反之，
+式~\eqref{graph:local-formula} 右端的每个选择均在求
+全局最大值时予以考虑。这就证明了等式。
+
+对一对顶点，至多有 $2d$ 个不同的查询块。
+首先，将每个重复查询的所有出现所贡献的坐标值
+合并。对于每个不同的查询 $i$，枚举在其
+作用域上的至多 $q^{d-1}\leq r$ 个赋值，只保留
+满足该作用域内部每个源约束的赋值。这样
+便计算出了 $\Lambda_i$ 及其各个槽位。接下来，在每个块中可以不选标号，
+也可以从这些标号中选取一个。至多有 $(1+r)^{2d}$
+种选择。对于每种选择，检验重复变量上的一致性，并
+扫描源列表以检验所选作用域的并集
+内部的每个约束。这个并集至多有 $2d(d-1)$ 个变量。
+保留下来的选择恰好是
+式~\eqref{graph:local-formula} 右端的那些选择，相应的坐标和的绝对值给出
+所求的最大值。无论标号本身还是相容性检验
+都不要求满足所示作用域并集外的任何约束。
+\end{proof}
+
+\begin{proposition}[确定性多项式时间构造]
+\label{graph:polynomial}
+固定整数 $m\geq4$，再固定一个为偶数的完全平方数 $d$，使得
+\Cref{src:dimension-bounds} 成立，并固定源字母表，
+则图 $G$ 可以在关于源问题比特长度的确定性多项式
+时间内显式输出。每次边检验都是精确的。
+\end{proposition}
+\begin{proof}
+设 $L$ 为源问题的比特长度。固定的整数 $m,d$ 确定
+$p$ 以及有理数 $t$，见 \Cref{src:construction-parameters}。
+固定的字母表确定 $q$ 及 $r=q^{d-1}$。因此所有这些
+量都是与 $L$ 无关的可计算常数。
+由于
+约束列表是显式的，故 $M=O(L)$，并且
+式~\eqref{graph:size} 给出 $n=O(L^{\binom d2})$。顶点描述
+含固定个数的源问题指标和网格条目。因此可枚举
+所有顶点，并赋予它们长度为
+$O(1+\log n)$ 比特的标识符。
+
+将 \Cref{graph:local-norm} 应用于每个由不同顶点组成的无序
+顶点对。标号与选择的所有枚举都只有固定数目
+的选项。变量比较、排序、约束扫描以及
+投影映射求值所需的比特运算时间都是 $L$ 的多项式量级。
+边检验中的算术运算只用到有理数网格条目。
+事实上，$S_v+S_w$ 的每个坐标都可以写成以 $p$ 为分母的分数，这里已
+将所有重复块的贡献相加。故局部最大值
+形如 $\zeta/p$，其中 $\zeta$ 为非负整数。由
+式~\eqref{graph:increment} 及三角不等式，
+$\zeta/p\leq2d$，故其分子及分母的比特长度
+都有仅依赖于固定参数的上界。因为
+$t=\sqrt d/(4m)$ 且 $\sqrt d$ 为整数，边检验恰好是检验
+\[
+ 2m\zeta\leq p\sqrt d.
+\]
+两端都是整数，因此检验无须对实数
+作任何近似。
+
+检查所有顶点对并写出每条合格的边，需要
+\[
+ O\bigl((1+n^2)\operatorname{poly}(L+\log n)\bigr)
+\]
+次比特运算，其中常数仅依赖于固定的参数
+及字母表。利用式~\eqref{graph:size} 也可通过整数运算算出 $n$，
+输出占 $O(1+\log n)$ 比特。因此，该构造具有
+多项式比特复杂度，这包括显式列出顶点和边的
+开销。它可以在具有这些字母表的每个源实例上运行，
+无论间隙承诺是否成立。
+\end{proof}
+
+\subsection{完备性}
+
+源问题的一个满足赋值将给出一个线性泛函，它
+在一个独立集上取值大于 \(t\)。为了说明这一集合
+占据近一半的顶点，我们先估计独立均匀网格变量之和
+相应的尾概率。
+
+\begin{lemma}[中点网格的尾概率]\label{graph:anticoncentration}
+若 $T_1,\ldots,T_d$ 相互独立且均匀分布在 $\mathcal T$ 上，
+则
+\begin{equation}\label{graph:tail}
+ \Pr\left[\sum_{j=1}^dT_j>t\right]
+ >\frac12-\sqrt2\left(a+\frac1{\sqrt d}\right)
+ >\frac12-\frac1m.
+\end{equation}
+\end{lemma}
+\begin{proof}
+取相互独立的均匀随机变量 $C_1,\ldots,C_d$，取值于 $[-1,1]$，将每个变量
+舍入到其所在子区间的中点，所用划分正是定义
+$\mathcal T$ 的划分。取到边界的概率为零。舍入后的
+变量具有所需的独立分布，且
+\[
+ \left|\sum_jT_j-\sum_jC_j\right|\leq\frac dp<\frac12.
+\]
+置 $A=t+d/p=a\sqrt d+d/p$。我们来估计中央概率
+$\Pr[|\sum_jC_j|\leq A]$。
+
+每个 $C_j$ 均可生成为 $(L_j+U_j)/2$，其中 $L_j$ 是等概率
+符号，$U_j$ 均匀分布在 $[-1,1]$ 上，所有这些变量相互独立。两种符号
+选择分别给出下列区间的两个半区间上的均匀分布，该区间为
+$[-1,1]$，因此这确实是整个区间上的均匀
+分布。给定 $(U_1,\ldots,U_d)$ 后，事件
+$|\sum_jC_j|\leq A$ 使 $\sum_jL_j$ 落入一个区间，其长度为
+\[
+ 4A=4a\sqrt d+4d/p<4a\sqrt d+2.
+\]
+可能的符号和的间距为二。一个长度为
+$D$ 的区间至多包含这种格中的 $D/2+1$ 个值，故该
+区间含有的可能的符号和的个数小于 $2a\sqrt d+2$。
+
+写成 $d=2d_0$。符号和各取值的概率为
+$4^{-d_0}\binom{2d_0}{v}$，其中 $0\leq v\leq2d_0$。
+由相邻项之比 $(2d_0-v)/(v+1)$ 可知，最大的是
+中间项。它满足
+\[
+ 4^{-d_0}\binom{2d_0}{d_0}
+ =\prod_{u=1}^{d_0}\left(1-\frac1{2u}\right)
+ \leq\frac1{\sqrt{d_0+1}}
+ <\frac{\sqrt2}{\sqrt d}.
+\]
+为了证明中间的不等式，将乘积平方并利用
+\[
+ \left(1-\frac1{2u}\right)^2\leq\frac{u}{u+1}
+ \qquad(u\geq1);
+\]
+事实上，右端减去左端为
+$(3u-1)/(4u^2(u+1))>0$，而所得乘积可逐项相消。
+于是可对条件中央概率进而对其平均值
+给出下列上界，
+\[
+ \Pr\left[\left|\sum_jC_j\right|\leq A\right]
+ <\sqrt2\left(2a+\frac2{\sqrt d}\right).
+\]
+由对称性得
+\[
+ \Pr\left[\sum_jC_j>A\right]
+ =\frac12\left(1-
+    \Pr\left[\left|\sum_jC_j\right|\leq A\right]\right)
+ >\frac12-\sqrt2\left(a+\frac1{\sqrt d}\right).
+\]
+在这一事件上，舍入后仍有 $\sum_jT_j>t$。最后，
+$\sqrt d>4m=1/a$，这是由 \Cref{src:dimension-bounds} 得到的，因而
+\[
+ \sqrt2\left(a+\frac1{\sqrt d}\right)
+ <2\sqrt2\,a<3a=\frac3{4m}<\frac1m.
+\]
+这就证明了式~\eqref{graph:tail} 中的两个不等式。
+\end{proof}
+
+\begin{proposition}[完备性]\label{graph:completeness}
+若 $\val(\Phi)=1$，则 $G$ 有一个独立集，其顶点数
+大于 $(1/2-1/m)n$。因此，
+\[
+ \tau(G)<\left(\frac12+\frac1m\right)n.
+\]
+\end{proposition}
+\begin{proof}
+设 $A$ 为满足每个源约束的一个标号赋值。它的
+限制 $\lambda_{A,i}$（限制到 $P(i)$ 上）属于 $\Lambda_i$，这对
+每个查询 $i$ 都成立。选择
+\[
+ I_A=\{(i,\lambda_{A,i}):i\in\mathcal Q\}
+\]
+属于 $\mathcal I$，因为这些标号在重叠处一致，而且
+其作用域并集内部的每个约束均被 $A$ 满足。
+只保留满足下式的所有顶点，
+\begin{equation}\label{graph:keep-rule}
+ \sum_{j=1}^d
+ s_{j,\operatorname{slot}_{i_j(\mathbf c)}
+                  (\lambda_{A,i_j(\mathbf c)})}>t.
+\end{equation}
+对于均匀选取的顶点，给定种子元组后，每个权重向量中所选的
+槽位就固定了。这些槽位的值相互独立，
+均匀分布在 $\mathcal T$ 上，每个独立的 $s_j$ 各提供一个值。
+端点问题或槽位编号重合不会改变这一
+独立性。由 \Cref{graph:anticoncentration}，保留的顶点比例
+大于 $(1/2-1/m)$。
+
+对保留下来的两个不同顶点 $v,w$，将 $S_v+S_w$ 在 $I_A$ 上求值，
+所得恰为这两个顶点各自在
+式~\eqref{graph:keep-rule} 中的表达式之和。即使
+同一个查询出现在这两个顶点中，上述和也包括了所有贡献。该和大于 $2t$，故
+式~\eqref{graph:norm-definition} 排除了
+式~\eqref{graph:edge} 所定义的边。因此，保留下来的顶点构成独立集。
+其补集是一个顶点覆盖，大小小于
+$(1/2+1/m)n$。
+\end{proof}

@@ -1,0 +1,169 @@
+\section{最大割归约}\label{sec:reduction}
+
+固定有理数 $t\in(0,1)$、树参数 $s,m$、有理数
+$0<\mu<1/2$ 以及 $r=1-\mu/d$。这些参数将在
+\Cref{sec:completion} 中选取。设 $\mathcal G$ 为一个仿射游戏，如
+\Cref{prop:affine-games} 所述，其边分布为 $\lambda$，字母表维数为
+$n+1,n$。设 $T\ge1$ 为整数。我们使用乘积标号空间
+\[
+ \mathcal B=(\F^{n+1})^T,\qquad
+ \mathcal A=(\F^n)^T,
+\]
+以及行空间 $H=\Aff(\mathcal A,\F)$。
+
+\subsection{顶点与边分布}
+
+对每个 $\underline x\in X^T$，构造图的顶点
+$(\underline x,w)$，每个字 $w\in\bits^{\mathcal B}$ 对应一个顶点。
+这是标准的长码字域~\cite{BGS98,Hastad01}，
+树构造指定检验如何采样查询。
+因此，任意一个割恰好就是一个函数族
+\[
+ \sigma_{\underline x}:\bits^{\mathcal B}\longrightarrow\bits.
+\]
+这些函数只接收产生的字，并不接收生成这些字的
+行、门表、切片或采样所得的游戏边。
+
+该图的边分布由以下检验给出。
+\begin{enumerate}
+\item 采样 $\underline y\in Y^T$，所用分布是右端点边缘分布的乘积，原边分布
+为 $\lambda$。独立地采样两个边元组
+$\underline e,\underline e'$，所用分布是给定
+$\underline y$ 时的条件边分布的乘积。分别记 $\underline x,\underline x'$ 为它们的左
+端点元组，并记
+$\pi_{\underline e},\pi_{\underline e'}:\mathcal B\to\mathcal A$
+为它们的逐坐标投影。
+
+\item 与所有游戏数据独立地抽取一个随机切片 $\mathcal D$。
+采样 $F,F'$，方法见 \Cref{lem:tree-correlation}。对应表项构成相互独立的均匀随机对，
+相关系数为 $t$ 的情形出现在 $\mathcal D$ 上，而在
+$\mathcal D$ 外，随机对的两个分量相同。
+
+\item 采样一个均匀的公共行数组 $R\in H^k$。在两个副本中，
+各行分别独立地以概率 $r$ 保留，否则对它
+重新均匀采样，得到 $R^1,R^2$。
+
+\item 输出由如下两个端点确定的无向边，
+\begin{equation}\label{eq:test-queries}
+ \bigl(\underline x,W(R^1,F)\circ\pi_{\underline e}\bigr),
+ \qquad
+ \bigl(\underline x',-W(R^2,F')\circ\pi_{\underline e'}\bigr).
+\end{equation}
+\end{enumerate}
+所有边的权重都是这些结果的概率，计算时将
+无序端点对相同的结果合并。
+
+\begin{lemma}[完备性]\label{lem:completeness}
+若 $\Val(\mathcal G)\ge1-a$，则该图存在一个割，其值至少为
+\begin{equation}\label{eq:completeness}
+ (1-2Ta)\frac{1+t r^{2d}}2
+ \ge\frac{1+t}{2}-t\mu-2Ta.
+\end{equation}
+第一个下界在 $2Ta\le1$ 时有用，下文采用的正是
+这种参数范围。
+\end{lemma}
+
+\begin{proof}
+选取游戏的标号赋值 $\ell_X,\ell_Y$，使边得到满足的概率
+至少为 $1-a$。对每个字顶点，在左侧标号元组处求值作为其
+标号，即
+\[
+ \sigma_{\underline x}(w)=
+ w\bigl(\ell_X(x_1),\ldots,\ell_X(x_T)\bigr).
+\]
+两个采样得到的边元组的每个坐标都服从原边分布。
+由并集界可知，所采样的 $2T$ 个约束全都满足，例外事件
+的概率至多为 $2Ta$。当所有这些约束都满足时，
+被查询的两个元组
+投影到同一个标号
+$l=(\ell_Y(y_1),\ldots,\ell_Y(y_T))\in\mathcal A$。
+此时两个割符号的乘积为
+$-W(R^1,F)(l)W(R^2,F')(l)$。字的生成数据与
+游戏边相互独立，故 \Cref{lem:tree-correlation} 给出的条件割边
+概率为 $(1+t r^{2d})/2$。在余下事件上，割边概率
+非负。这就证明了在 $2Ta\le1$ 时的第一个界。若 $2Ta>1$，
+该界为负，因而自然成立。最后，
+$r^{2d}\ge1-2\mu$，而由前面的因子造成的损失至多为 $2Ta$，
+从而得到第二个界。
+\end{proof}
+
+\subsection{大的割产生超额稳定性}
+
+任意一个割在其查询字取负时未必改变符号。
+我们将它的奇偶两部分分开处理，因为第二次查询取了负号，
+奇依赖性使割值增大，偶依赖性使割值减小。
+对每个割表，定义其偶部和奇部为
+\[
+ \sigma^{\mathrm{even}}(w)=\frac{\sigma(w)+\sigma(-w)}2,
+ \qquad
+ \sigma^o(w)=\frac{\sigma(w)-\sigma(-w)}2.
+\]
+对一个边元组和一个右端点元组，置
+\begin{align}
+ G_{\underline e}(R,F)
+ &=\sigma^o_{\underline x(\underline e)}
+       (W(R,F)\circ\pi_{\underline e}),\label{eq:edge-function}\\
+ G_{\underline y}(R,F)
+ &=\E_{\underline e\mid\underline y}G_{\underline e}(R,F),
+ \qquad \bar G_{\underline y}=T_rG_{\underline y}.
+ \label{eq:average-function}
+\end{align}
+记 $A_{\underline y}$ 和 $\bar A_{\underline y}=T_rA_{\underline y}$
+为用 $\sigma^{\mathrm{even}}$ 类似地取平均所得的函数。
+这些函数的绝对值都以一为上界。
+此外，
+\[
+ G_{\underline y}(R,F)=\phi_{\underline y}(W(R,F)),\qquad
+ \phi_{\underline y}(w)=\E_{\underline e\mid\underline y}
+ \sigma^o_{\underline x(\underline e)}(w\circ\pi_{\underline e}),
+\]
+其中 $\phi_{\underline y}$ 为奇函数，不依赖于任何切片或行数据。
+因此，$\bar G_{\underline y}$ 关于切片内表项的均值为零，
+这对任意固定的 $\underline y,\mathcal D,R,F_{\mathrm{out}}$ 都成立，所用的是
+\Cref{lem:tree-correlation} 后的观察结果。
+后面的提取论证，即 \Cref{prop:extraction}，恰好适用于
+所生成的字的这种有界奇函数。
+
+\begin{lemma}[稳定性恒等式]\label{lem:cut-stability}
+对所构造的图的每个割，有
+\begin{equation}\label{eq:cut-stability}
+ \cut(\sigma)=\frac12+
+ \frac12\E\Stab_t^{F_{\mathcal D}}(\bar G_{\underline y})
+ -\frac12\E\Stab_t^{F_{\mathcal D}}(\bar A_{\underline y}),
+\end{equation}
+其中两个期望都对
+$\underline y,\mathcal D,R,F_{\mathrm{out}}$ 计算。
+特别地，
+\begin{equation}\label{eq:cut-upper-stability}
+ \cut(\sigma)\le\frac12+
+ \frac12\E\Stab_t^{F_{\mathcal D}}(\bar G_{\underline y}).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+以 $\underline y,\mathcal D,R,F_{\mathrm{out}}$ 为条件。
+所采样的边元组以及两次行重采样在两个副本之间相互
+独立。对它们取平均后，第一个符号的期望作为
+$F_{\mathcal D}$ 的函数是 $\bar A_{\underline y}+\bar G_{\underline y}$。
+第二个被查询的字中的负号使第二个符号的期望为
+$\bar A_{\underline y}-\bar G_{\underline y}$ 在 $F'_{\mathcal D}$ 处的值。
+两个切片输入是相关系数为 $t$ 的普通均匀立方体输入。
+这些函数中的行来自公共的潜在数组 $R$，两次
+独立的行重采样已经吸收到 $T_r$ 中。
+将切片的每个表项取负，$\bar A_{\underline y}$ 保持不变，而
+$\bar G_{\underline y}$ 变为其相反数。因此二者的 Fourier 支撑具有
+相反的总奇偶性，故交叉项为零。符号乘积的期望
+为
+$\Stab_t(\bar A_{\underline y})-\Stab_t(\bar G_{\underline y})$。
+一条边被割开的概率为一减去符号乘积后所得差的一半，
+从而得到式 \eqref{eq:cut-stability}。由 $t>0$ 时稳定性的非负性
+得到式 \eqref{eq:cut-upper-stability}。
+\end{proof}
+
+若一个割的值至少为 $(1+B(t))/2+\delta/2$，则其奇部的平均函数
+具有至少为 $B(t)+\delta$ 的切片稳定性期望。
+接下来的三节将说明，利用这一超额稳定性可以得到一个
+携带可观 Fourier 质量的标号，其中常数与游戏
+维数及重复次数无关。精确表述见
+\Cref{prop:extraction}。随后 \Cref{sec:decoding} 将这一质量转化为
+原游戏单个副本的一个标号赋值。

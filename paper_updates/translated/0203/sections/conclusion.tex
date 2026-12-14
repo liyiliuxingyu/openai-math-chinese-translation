@@ -1,0 +1,89 @@
+\section{完成困难性证明}\label{sec:completion}
+
+选取参数的顺序为
+\[
+ (t,\eps,\mu)\longrightarrow(s,m,p_*,\theta)
+ \longrightarrow b\longrightarrow n\longrightarrow T\longrightarrow a.
+\]
+提取步骤中的常数确定所需的游戏可靠性 $b$，此时还不知道
+字母表维数 $n$。然后选择重复次数以隐藏
+预置坐标，最后选取游戏的完备性误差 $a$。
+
+\begin{proof}[\Cref{thm:gap} 的证明]
+按定理中的条件固定 $t$ 和 $\eps$。取 $\delta=\eps$。此时满足 $0<\delta<1-B(t)$，因为
+$\eps<(t-B(t))/4<(1-B(t))/4$。选取
+有理数 $0<\mu<1/2$，使 $t\mu\le\eps/4$。
+应用 \Cref{prop:extraction}，取参数 $t,\delta,\mu$，固定
+$s,m,p_*,\theta$，进而固定 $k,d,r$。选取有理数
+\[
+ 0<b<2^{-2s}\frac{p_*\theta}{2}.
+\]
+由 \Cref{prop:affine-games}，这就确定了一个字母表维数 $n$，
+在该维数下游戏的完备性误差可任意小。取
+整数 $T$ 满足
+\[
+ T\ge\frac{2^{n(2k-2s)}}{(p_*\theta)^2}.
+\]
+最后选取充分小的正有理数 $a<1-b$，使
+$2Ta\le\eps/4$，并以如下 NP 困难的游戏间隙为起点，
+即区分 $\Val(\mathcal G)\ge1-a$ 与 $\Val(\mathcal G)\le b$。
+
+在 YES 情形下，由 \Cref{lem:completeness} 得到割值至少为
+$(1+t)/2-\eps/2$，这比要求的更强。
+在 NO 情形下，假设有一个割的值至少为
+$(1+B(t))/2+\eps/2$。由 \Cref{lem:cut-stability}，其奇部的平均所具有的
+切片稳定性的期望至少为 $B(t)+\eps$。
+于是 \Cref{prop:extraction,prop:decoding} 将推出
+$\Val(\mathcal G)\ge2^{-2s}p_*\theta/2>b$，矛盾。
+故每个割的值均小于 $(1+B(t))/2+\eps/2$。
+
+为完整起见，说明这一检验能确定性地构造多项式规模的图。
+顶点集中有
+\[
+ |X|^T\,2^{|\mathcal B|}
+ =|X|^T\,2^{2^{(n+1)T}}
+\]
+个顶点。除 $|X|$ 外，所有因子在 $t,\eps$ 固定时都是常数。
+端点元组及边元组的数目为多项式量级，而且所有
+字生成过程的样本空间都具有常数规模。枚举检验的每个
+结果，将其概率加到相应的边权重上。
+初始游戏的权重、$t$ 和 $r$ 都是有理数，所以这些边权重
+具有多项式比特复杂度。边的条件概率也
+具有多项式比特复杂度。相对于输入规模，枚举全部字母表和字
+只须常数时间。因此，所得的图可在
+确定性多项式时间内算出。它具有有理的
+边分布，且满足所断言的较弱的、损失为 $\eps$ 的界。
+\end{proof}
+
+\begin{proof}[\Cref{thm:main} 的证明]
+将 $\rho=-t$ 代入式~\eqref{eq:gw-constant} 得
+\begin{equation}\label{eq:gw-ratio}
+ \GW=\min_{-1<t\le1}\frac{1+B(t)}{1+t},
+\end{equation}
+其中同一公式 $B(t)=2\arcsin(t)/\pi$ 对负的 $t$ 也给出了定义。
+当 $-1<t\le0$ 时，这一比值至少为一，而当 $0<t<1$ 时，它
+小于一。在 $t=1$ 处它等于一，当 $t\downarrow-1$ 时它
+发散。故其最小值在 $(0,1)$ 内取得。
+
+固定 $\GW<\alpha\le1$。由连续性及有理数的稠密性，
+可以选取有理数 $t\in(0,1)$ 使得
+\[
+ \alpha\frac{1+t}{2}>\frac{1+B(t)}{2}.
+\]
+选取充分小的正有理数 $\eps$ 和 $\epsilon'$，使得
+$\eps<(t-B(t))/4$ 且
+\begin{equation}\label{eq:strict-final-gap}
+ \alpha\left(\frac{1+t}{2}-\eps-\epsilon'\right)
+ >\frac{1+B(t)}{2}+\eps+\epsilon'.
+\end{equation}
+应用 \Cref{thm:gap}。删去自环，同时保留原权重
+尺度，使剩余权重之和至多为一。应用
+\Cref{lem:unweighted}，取误差为 $\epsilon'$，得到一个简单
+无权图。该图的最大割在统一尺度 $Q$ 下的值，
+与原来的最大割权重之差的绝对值至多为 $\epsilon'$。
+在此图上，近似比为 $\alpha$ 的算法在 YES
+情形下返回一个割，其缩放后的值至少为
+式~\eqref{eq:strict-final-gap} 的左端。在 NO 情形下，没有割的缩放值
+超过该式的右端。因此，在两端之间严格选取一个固定有理阈值，就能
+区分这两种 NP 困难的承诺情形。这就证明了定理。
+\end{proof}

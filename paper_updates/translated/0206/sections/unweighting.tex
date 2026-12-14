@@ -1,0 +1,196 @@
+\section{去除顶点代价}
+\label{sec:unweighting}
+
+将加权间隙转化为无权间隙，无须为所有顶点代价取一个
+公分母。按顶点数确定的尺度
+向上舍入，可以控制加性损失。用独立副本
+扩充图的做法也见于早期的 DFVS 困难性归约
+\cite[第~2~节]{GuruswamiLee2016}。下述舍入允许使用任意
+具有多项式比特长度的有理代价，而无须按公分母
+进行扩充。
+
+\begin{lemma}[舍入与克隆]
+\label{lem:round-and-clone}
+设 $G$ 是有 $S\ge1$ 个顶点的无自环有向图，具有正有理数
+顶点代价 $w_v\le C$。置 $c_v=\lceil Sw_v\rceil$。将每个顶点
+$v$ 替换为独立集 $\mathcal C_v$，其中含 $c_v$ 个无权顶点，并将
+每条弧 $u\to v$ 替换为从 $\mathcal C_u$ 到
+$\mathcal C_v$ 的所有弧。记所得有向图为 $\widehat G$。则
+\begin{equation}
+  \DFVS(\widehat G)
+  =\min\left\{\sum_{v\in F}c_v:
+      F\text{ 是反馈顶点集，所在图为 }G\right\}.
+  \label{eq:clone-exact-optimum}
+\end{equation}
+图 $\widehat G$ 的顶点数至多为 $CS^2+S$。固定
+$C$ 后，这是一个确定性的构造，运行时间是
+$G$ 及其代价的编码规模的多项式。此外，
+\begin{enumerate}[label=(\roman*)]
+  \item 若 $G$ 有代价至多为 $a$ 的反馈
+  顶点集，则可得到 $\widehat G$ 的一个大小至多为 $S(a+1)$ 的反馈顶点集，
+  \item 若 $G$ 的每个反馈顶点集的代价都大于 $b$，
+  则 $\DFVS(\widehat G)>Sb$。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+设 $F$ 为 $G$ 的一个反馈顶点集。删除所有簇
+$\mathcal C_v$（$v\in F$）后，只剩下对应于无环有向图
+$G-F$ 的各簇。将 $G-F$ 的一个拓扑序提升，做法是将每个
+簇的所有顶点连续放置。由于每个簇本身是独立集，这就给出
+$\widehat G$ 中剩余顶点的一个拓扑序。由此得到一个
+大小为 $\sum_{v\in F}c_v$ 的反馈顶点集。
+
+反之，设 $Q$ 为 $\widehat G$ 的任一反馈顶点集，定义
+\[
+  F_Q=\{v\in V(G):\mathcal C_v\subseteq Q\}.
+\]
+若 $G-F_Q$ 含有一个有向圈，则对应于该圈的每个簇都
+含有一个剩余顶点。从每个簇中选取一个这样的顶点
+就能将原来的圈提升为 $\widehat G-Q$ 的一个有向圈，
+因为所需方向上的所有簇间弧都存在。
+这是不可能的。因此 $F_Q$ 是 $G$ 的一个反馈顶点集，且
+\[
+  \sum_{v\in F_Q}c_v\le\abs{Q}.
+\]
+结合前面的构造，这就证明了
+式~\eqref{eq:clone-exact-optimum}。特别地，从某个簇中只删除部分
+顶点，并不会比仅删除那些整个被删去的
+簇得到更小的目标值。
+
+对每个 $v$，有
+\[
+  Sw_v\le c_v<Sw_v+1.
+\]
+对任一反馈顶点集 $F$ 求和可得
+\[
+  S\sum_{v\in F}w_v
+  \le\sum_{v\in F}c_v
+  \le S\sum_{v\in F}w_v+S.
+\]
+结合
+式~\eqref{eq:clone-exact-optimum}，这就证明了关于间隙的两个蕴含关系。等价地，舍入后的代价
+$c_v/S$ 使任何删除集的代价至多增加一。
+
+最后，
+\[
+  \abs{V(\widehat G)}=\sum_vc_v\le CS^2+S.
+\]
+弧数至多为这一数目的平方。每个 $c_v$ 均
+通过对输入的有理代价作整数运算精确算出。
+固定 $C$ 后，因而可以在
+多项式时间内列出各顶点及弧。由于各代价都是正数，每个簇在
+删除之前均非空。图 $G$ 无自环的假设保证
+独立簇精确实现了规定的构造。
+\end{proof}
+
+\begin{remark}[避免反向弧对]
+\label{rem:no-opposite-arcs}
+以上构造已经给出了无自环有向图，而一般的
+DFVS 允许有反向弧对。若要排除反向弧对，可在
+每条加权弧上用一个不同的专属顶点作细分，该顶点代价为 $D+1$，然后
+再应用引理~\ref{lem:round-and-clone}。原图中代价至
+多为 $4$ 的反馈顶点集在细分后的图中仍然有效，因为
+与该集合不相交的圈会投影成有向闭游走，从而在
+原图的剩余部分中给出有向圈。另一方面，
+代价至多为 $D$ 的删除集不可能包含任何细分顶点。
+每个保留下来的原有圈于是都能经其专属
+细分顶点提升，因此加权可靠性界也得以保持。
+对无自环有向图的每条弧作细分后，不再有任何
+反向弧对，接下来的独立簇构造保持了这一
+性质。增加的顶点的代价为常数，数目为多项式
+量级，故舍入所需的规模界仍然成立。
+\end{remark}
+
+\begin{proof}[定理~\ref{thm:main} 的证明]
+只须对每个固定整数 $A\ge1$ 证明该断言，因为给定任意
+固定实因子，选取一个不小于它的整数即可。对这个整数
+$A$，选取第~\ref{sec:parameters} 节的参数，并以
+定理~\ref{thm:games} 中的 NP 困难承诺问题为起点，其中使用由此得到的
+固定的 $\theta$。
+
+由命题~\ref{prop:polynomial}，加权归约是
+确定性的，运行时间是游戏输入规模的多项式，而且全部代价都以
+常数 $C_A$ 为上界。命题~\ref{prop:completeness} 在
+YES 情形中给出一个代价至多为 $4$ 的反馈顶点集，而
+命题~\ref{prop:weighted-soundness} 说明在 NO 情形中，每个反馈顶点
+集的代价均大于 $D=10A$。设 $S$ 为
+加权顶点数。由引理~\ref{lem:round-and-clone} 得到一个无权
+有向图 $\widehat G$，具有如下间隙，
+\[
+  \begin{array}{ll}
+    \text{YES:}&\DFVS(\widehat G)\le5S,\\[2pt]
+    \text{NO:}&\DFVS(\widehat G)>DS.
+  \end{array}
+\]
+最后这一步变换只需多项式时间，因为 $C_A$ 是固定的。置
+$k=5S$ 并输出二元组 $(\widehat G,k)$。在 YES 情形中，
+$\DFVS(\widehat G)\le k$，而在 NO 情形中，
+\[
+  \DFVS(\widehat G)>DS=10AS>5AS=Ak.
+\]
+因此，这一二元组具有定理~\ref{thm:main} 所承诺的间隙。
+
+确定性多项式时间 $A$ 近似算法将在每个 YES 实例上返回一个可行的
+反馈顶点集，其大小至多为 $5AS<DS$。而在
+NO 实例上，每个可行的反馈顶点集的大小都大于
+$DS$。因此，将返回结果的大小与已知阈值 $DS$ 比较，
+就可以在多项式时间内区分该 NP 困难承诺问题的两种情形。
+这就证明了所断言的关于每个固定常数因子的 NP 困难性，
+以及在 $\mathrm P\ne\mathrm{NP}$ 时有关确定性算法的推论。
+\end{proof}
+
+
+一个\emph{有向反馈弧集}是指这样的弧集，删除它之后剩下
+一个无环有向图。记 $\operatorname{DFAS}(H)$ 为其最小
+基数。
+
+\begin{corollary}[有向反馈弧集]
+\label{cor:feedback-arc}
+对每个固定实数 $A\ge1$，在无权简单无自环有向图上以
+因子 $A$ 近似有向反馈弧集是 NP 困难的。
+更确切地说，存在一个确定性多项式时间归约，产生
+一个这样的有向图 $H$ 和一个正整数 $k$，具有如下承诺间隙，
+\[
+  \begin{array}{ll}
+    \text{YES:}&\operatorname{DFAS}(H)\le k,\\[2pt]
+    \text{NO:}&\operatorname{DFAS}(H)>Ak.
+  \end{array}
+\]
+\end{corollary}
+
+\begin{proof}
+设 $G=(V,E)$ 为无权无自环有向图，其中 $n=\abs{V}$ 且
+$m=\abs{E}$。将每个顶点 $v$ 拆成 $v^-,v^+$，并插入弧
+$a_v:v^-\to v^+$。对每条原有弧 $e=(u,v)$，引入 $n+1$ 个
+新的专属顶点 $w_{e,j}$ 以及路径
+\[
+  u^+\longrightarrow w_{e,j}\longrightarrow v^-\qquad(1\le j\le n+1).
+\]
+记所得无权有向图为 $H$。所有专属顶点都
+互异，故 $H$ 没有自环或重弧，即使 $G$ 有反向
+弧对也是如此。它有 $2n+(n+1)m$ 个顶点及 $n+2(n+1)m$ 条弧，且可在多项式时间内
+显式构造。
+
+若 $S$ 为 $G$ 的一个反馈顶点集，则删除弧 $a_v$，其中
+$v\in S$，就能破坏 $H$ 的每个有向圈，因为一个剩余的圈必定
+交替经过指定弧与连接路径，从而投影到
+$G-S$ 中的一条有向闭游走。因此
+$\operatorname{DFAS}(H)\le\DFVS(G)\le n$。
+
+反之，设 $F$ 为 $H$ 的任一反馈弧集。若 $\abs{F}\ge n$，
+则返回 $S=V$，这是一个大小至多为 $\abs{F}$ 的反馈顶点集。
+若 $\abs{F}<n$，则返回 $S=\{v:a_v\in F\}$，其大小仍然至多为
+$\abs{F}$。假如 $G-S$ 中有一个有向圈，
+则提升该圈所需的每条指定弧都保留下来。对该圈的每条原有弧，
+其 $n+1$ 条连接路径两两没有公共边，故至少有一条
+在删除 $F$ 后仍然存在。选取这样的路径就能将该圈提升到
+$H-F$，矛盾。因此，所返回的 $S$ 总是一个反馈
+顶点集，且此恢复过程只需多项式时间。
+
+这两个映射给出 $\operatorname{DFAS}(H)=\DFVS(G)$。它们还保持
+近似解，因为 $A$ 近似解 $F$ 给出
+$\abs{S}\le\abs{F}\le A\operatorname{DFAS}(H)=A\DFVS(G)$。
+将此构造与定理~\ref{thm:main} 复合并保留其中的
+正整数阈值 $k$ 即可证明所述间隙。
+\end{proof}

@@ -1,0 +1,81 @@
+\section{近似阈值}
+\label{sec:conclusion}
+
+给出上述构造及可靠性分析时，我们已明确说明
+对各常数的要求。现在同时选取这些常数，
+然后再要求给出源字母表。
+
+对于给定整数 \(m\geq4\)，
+\Cref{src:construction-parameters,src:variance-parameters,src:list-parameters,src:decoding-soundness}
+中的定义在选取 \(d=2^{38}m^{10}\) 后就完整了。因此
+\begin{equation}
+\begin{aligned}
+ a&=\frac1{4m},& b_0&=\frac1{2m},
+ &\nu&=\frac1{2^7m^3},\\
+ \beta&=\frac1{2^{10}m^3},&\ell&=2^{11}m^3,
+ &h&=2^{12}m^3,\\
+ d&=2^{38}m^{10},&\sigma&=\frac1{2^{46}m^{12}},
+ &p&=2d+1,\\
+ t&=2^{17}m^4.
+\end{aligned}
+\label{src:parameters}
+\end{equation}
+构造条件 \eqref{src:dimension-bounds} 成立，因为
+\(d\) 为偶数且 \(\sqrt d=2^{19}m^5>4m\)。至于限制
+条件 \eqref{src:restriction-budget}，有 \(h<d\) 且
+\[
+ 16h+32h^2=2^{16}m^3+2^{29}m^6
+ \leq2^{30}m^7=\frac{\nu d}{2}.
+\]
+上列不等式在 \(m\geq1\) 时就已成立。
+余下的列表与译码恒等式为
+\[
+ \frac{\beta h}{2}=2,\qquad
+ \binom h2\ell^2\sigma=\frac{h-1}{2h}<\frac12.
+\]
+所有选择都仅依赖于 \(m\)，均未涉及标号字母表。
+它们的大小会影响多项式运行时间中的常数以及多项式的
+次数，但对每个固定的 \(m\) 都给出一个固定的归约。
+
+\begin{proof}[\Cref{thm:gap,thm:hardness} 的证明]
+固定 \(m\geq4\) 及 \Cref{src:parameters} 中的常数。
+应用 \Cref{src:hardness}，取上述 \(\sigma\)，得到固定的
+源字母表和从 \(\mathrm{3SAT}\) 出发的多项式时间归约。
+现在用这些字母表定义 \(q,r\) 并构造图。
+由 \Cref{graph:polynomial} 可以在确定性多项式时间内显式列出该图的
+顶点及边。上文已经验证了
+\Cref{graph:completeness,dec:soundness} 中的全部假设，故
+这些结果给出了 \Cref{thm:gap} 中的两个覆盖界。
+
+对固定的实数 \(\alpha\in[1,2)\)，选取固定的整数
+\(m\geq4\)，使得
+\begin{equation}
+ \alpha<R_m:=\frac{1-1/m}{1/2+1/m}
+       =2-\frac6{m+2}.
+\label{eq:gap-ratio}
+\end{equation}
+假设一个算法总能返回一个顶点覆盖，大小至多为
+\(\alpha\tau(G)\)。对于完备性实例，其输出的
+大小严格小于
+\[
+ \alpha\left(\frac12+\frac1m\right)n
+ <\left(1-\frac1m\right)n,
+\]
+而对于可靠性实例，每个覆盖的大小都严格大于
+\((1-1/m)n\)。将输出的基数与这一
+有理阈值比较，就能区分源问题的两种情形。这一比较
+只用整数运算，即将基数乘以 \(m\)
+再与 \((m-1)n\) 比较。实数 \(\alpha\) 仅用于
+选取固定整数 \(m\)，它不是
+归约的输入。这就证明了 \Cref{thm:hardness}。
+\end{proof}
+
+为完整起见，与之匹配的近似因子上界有一个
+初等证明。找出一个极大匹配，返回其
+所有端点的集合。由极大性，该集合是一个顶点覆盖，因为一条
+两个端点均未选中的边可以加入该匹配。
+每个顶点覆盖都包含每条匹配边的一个端点，而
+这些边互不相交。因此所返回覆盖的大小
+至多为最优值的两倍。结合 \Cref{thm:hardness}，即得
+常数近似阈值 \(2\)，除非
+\(\mathrm P=\mathrm{NP}\)。

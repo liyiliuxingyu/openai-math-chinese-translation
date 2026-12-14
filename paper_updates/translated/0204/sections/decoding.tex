@@ -1,0 +1,182 @@
+\section{位置对的译码与可靠性}
+\label{dec:section}
+
+置
+\begin{equation}
+ \sigma=\frac1{h^2\ell^2},
+ \label{src:decoding-soundness}
+\end{equation}
+并在本节中始终假设 \(\val(\Phi)\leq\sigma\)。
+源承诺对 \(U\cup V\) 的每个标号赋值都给出界，所以下面的
+译码器可以使用任意固定的、依赖于实例的数据。
+其关键限制在于，在一个变量处返回的标号
+不得额外依赖于采样得到的约束项。
+
+固定集合 \(J\subseteq[d]\)，其大小为 \(h\)，并固定冻结数据
+\(\mathbf a\)，如 \Cref{res:private-variance} 中所述。剩下的
+种子 \(c_e\)（\(e\in\binom J2\)）是相互独立的均匀随机元，
+取值于 \([M]\)。权重块 \(s_j\)（\(j\in J\)）
+在 \([-1,1]^r\) 上独立均匀分布，且与种子
+独立。记 \(u_j\) 为位置 \(j\) 从与之关联的
+隐藏种子所接收的问题元组。它与 \(\mathbf a\) 一起
+确定了该位置的查询 \(i_j\)。
+
+考虑任意固定的处处有定义的可测映射
+\begin{equation}
+ L_j=\mathcal L_j(u_j,s_j)\subseteq\Lambda_{i_j},
+ \qquad |L_j|\leq\ell.
+ \label{dec:local_lists}
+\end{equation}
+每个映射仅接收前面指定的自身问题和权重，
+对支撑以外的自身问题元组，它返回空列表。
+将每个列表按槽位排序。\Cref{ana:lists} 中的列表
+恰好具有这些性质。
+
+对互异的 \(j,k\in J\)，记 \(E_{jk}\) 为如下事件，即
+存在 \(I\in\mathcal I\) 同时命中两个列表，也就是说它包含
+\((i_j,\lambda_j)\) 和 \((i_k,\lambda_k)\)，其中标号满足
+\(\lambda_j\in L_j\)、\(\lambda_k\in L_k\)。定义
+\begin{equation}
+ Z=\max_{I\in\mathcal I}
+       \#\{j\in J:\text{ 存在 }\lambda\in L_j
+                              \text{ 使得 }(i_j,\lambda)\in I\}.
+ \label{dec:hits}
+\end{equation}
+
+\begin{lemma}[一个位置对的译码]
+\label{dec:pair}
+对每组固定的 \(J,\mathbf a\) 及满足
+\Cref{dec:local_lists} 的固定列表映射，
+\begin{equation}
+ \Pr(E_{jk})\leq\ell^2\sigma
+ \quad(j,k\in J,\ j<k),
+ \qquad
+ \E Z\leq1+\binom h2\ell^2\sigma
+       =\frac32-\frac1{2h}<\frac32.
+ \label{dec:pair_bound}
+\end{equation}
+\end{lemma}
+\begin{proof}
+固定 \(j<k\)，记 \(e=\{j,k\}\)。固定所有批次权重
+及除 \(c_e\) 以外的所有隐藏种子。由独立性，剩下的
+约束项 \(c_e\) 仍在 \([M]\) 上均匀分布。
+位置 \(j\) 上唯一变化的问题是 \(x_{c_e}\in U\)，
+位置 \(k\) 上唯一变化的问题是 \(y_{c_e}\in V\)。
+每个列表映射的其他各个自变量现在都是常数，而
+映射本身也保持固定。对于
+\Cref{ana:lists} 中构造的映射，不重新计算其条件平均，
+也就是不将刚才固定的实际取值作为新的自变量提供给
+那些平均。
+
+对 \(x\in U\)，构造元组 \(u_j^{x}\)，方法是将 \(x\)
+填入指定的 \(e\) 坐标（属于 \(u_j\)），并保留
+其余已经固定的坐标。以同样的方式定义 \(u_k^{y}\)，
+其中 \(y\in V\)。选取默认符号
+\(a_U\in\Sigma_U\) 和 \(a_V\in\Sigma_V\)。对每一对
+序位 \(\rho,\tau\in[\ell]\)，定义整个源实例的标号赋值
+\(A_{\rho,\tau}\) 如下。
+在变量 \(x\in U\) 处，求出
+\(\mathcal L_j(u_j^{x},s_j)\)。若其中有序位为 \(\rho\) 的标号，
+就将 \(x\) 在该标号中的值赋给它，否则赋给它 \(a_U\)。
+在变量 \(y\in V\) 处，使用它在序位为
+\(\tau\) 的标号中的值，所取列表为 \(\mathcal L_k(u_k^{y},s_k)\)，若该序位不存在，则用 \(a_V\)
+作为默认符号。
+
+这样便给每个源变量赋予了一个符号。若替换后得到的
+元组的概率为零，其空列表就会触发同样的
+默认处理。即使该变量已经出现在查询的另一个坐标
+中，它在某个已有标号中的值仍是唯一的，因为局部
+标号是对作用域中的互异变量所成集合的一个
+赋值。因此，重复变量、空的有效标号集以及缺失
+的序位都不会引起歧义。在 \(U\) 上所赋予的符号只依赖于
+\(x\)，而在 \(V\) 上所赋予的符号只依赖于 \(y\)，
+这里还允许依赖固定数据。所赋符号不使用约束项指标或相应的
+投影映射。因此，由源承诺得
+\begin{equation}
+ \Pr_{c\text{ 在 }[M]\text{ 上均匀分布}}
+ \bigl[\pi_c(A_{\rho,\tau}(x_c))
+                    =A_{\rho,\tau}(y_c)\bigr]\leq\sigma.
+ \label{dec:rank_soundness}
+\end{equation}
+
+对每个实际剩下的约束项 \(c_e\)，重构的
+元组 \(u_j^{x_{c_e}},u_k^{y_{c_e}}\) 都在原来的
+隐藏种子分布所诱导的支撑内。事实上，由其余固定的
+种子及这个约束项组成的完整种子元组，在该
+乘积分布下具有正概率。这些元组恰好是计算实际
+列表时使用的自身元组。
+
+假设 \(E_{jk}\) 发生，选取作为其见证的标号的序位 \(\rho,\tau\)。
+端点 \(x_{c_e}\) 属于
+\(P(i_j)\)，而 \(y_{c_e}\) 属于 \(P(i_k)\)。相容性
+要求所诱导的标号赋值满足每个两端点
+都在选中作用域的并集内的源约束。
+特别地，它满足采样得到的约束项 \(c_e\)。它的
+端点标号恰好就是
+\(A_{\rho,\tau}\) 所用的标号，故
+\[
+ \pi_{c_e}(A_{\rho,\tau}(x_{c_e}))
+                 =A_{\rho,\tau}(y_{c_e}).
+\]
+即使有其他约束项具有相同的端点，这里所用的仍然是
+采样得到的那个约束项。将 \Cref{dec:rank_soundness} 对
+\(\ell^2\) 个序位对应用并集界，就证明了固定权重
+及其他种子时的位置对估计。这一估计关于这些固定值一致成立，故
+取平均就证明了 \(\Pr(E_{jk})\leq\ell^2\sigma\)。这里没有
+将相容标号或成功的序位作为条件。
+
+对每个整数 \(z\geq0\)，有
+\(z\leq1+\binom z2\)，因为右端与左端之差为
+\((z-1)(z-2)/2\geq0\)。取一个达到
+\Cref{dec:hits} 中最大值的选择。它所命中的 \(Z\) 个
+位置中的每一对都见证相应的事件 \(E_{jk}\)。
+因此，逐点有
+\begin{equation}
+ Z\leq1+\binom Z2
+   \leq1+\sum_{\{j,k\}\in\binom J2}\ind_{E_{jk}}.
+ \label{dec:pair_count}
+\end{equation}
+取期望，应用位置对估计，并代入
+\(\sigma=1/(h^2\ell^2)\)，即得 \Cref{dec:pair_bound}。
+\end{proof}
+
+\begin{corollary}[可靠性]
+\label{dec:soundness}
+对 \Cref{graph:section} 构造的图，假设
+式 \eqref{src:restriction-budget} 成立。
+若 \(\val(\Phi)\leq\sigma\)，则每个独立集的大小均
+严格小于 \(n/m\)。
+因此 \(\tau(G)>(1-1/m)n\)。
+\end{corollary}
+\begin{proof}
+假设有一个独立集 \(\mathcal A\)，其大小至少为
+\(n/m=2b_0n\)。由
+\Cref{ana:section} 开头关于小范数顶点构成团的观察，\(\mathcal A\) 中至多有一个顶点满足
+\(\norm{S_v}\leq t\)。由于 \(n\geq p>1/b_0\)，其中
+大范数顶点的数目至少为
+\[
+ 2b_0n-1>b_0n.
+\]
+
+因此，\Cref{ana:function} 给出同一个固定的奇函数，
+即 Lipschitz 函数 \(F\)，并给出它的方差下界。应用
+\Cref{res:private-variance}，再用
+\Cref{ana:lists,ana:list-hits} 中的列表构造，得到固定的 \(J,\mathbf a\) 及
+满足下式的局部列表，
+\[
+ \E Z\geq\frac{\beta h}{2}=2.
+\]
+这与 \Cref{dec:pair} 矛盾，后者给出 \(\E Z<3/2\)，
+这里使用的仍是余下的同一个乘积分布。
+
+刚刚使用的下界对隐藏种子及
+连续批次权重取了平均，这里 \(J,\mathbf a\) 固定。
+证明上界时进一步固定权重和种子，只是为了对
+单个约束项译码，随后就重新取平均。无须
+在每次这样进一步固定后都得到能量下界
+或者导数恒等式。
+
+我们已经排除了任何大小至少为 \(n/m\) 的独立集。
+任一顶点覆盖的补集都是独立集，故每个覆盖的大小
+都严格大于 \(n-n/m\)，正如所断言。
+\end{proof}

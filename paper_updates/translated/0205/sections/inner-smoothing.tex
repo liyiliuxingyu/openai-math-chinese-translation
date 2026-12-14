@@ -1,0 +1,473 @@
+\section{比特检验及其光滑化后的相关性}
+\label{sec:inner-smoothing}
+
+我们先定义内层检验，并给出其查询的分布。
+其可靠性结论关于仿射字母表的大小一致成立。
+这一致性将使我们能够先选取内层参数，再选取
+外层重复参数。
+
+\subsection{折叠证明、面数组与查询}
+
+对非空仿射字母表 $A$，称下列形式的函数为\emph{折叠比特证明}：
+\[
+ f:\{P:A\to\{1,-1\}\}\longrightarrow\{1,-1\},
+ \qquad f(-P)=-f(P).
+\]
+查询就是布尔函数 $P$ 本身，若两种描述给出
+同一个定义在 $A$ 上的函数，则必须得到相同的答案。对应于
+$a\in A$ 的预期证明是求值证明，即 $f(P)=P(a)$。这一求值编码正是
+标号的长码，上述反对称性即标准的
+折叠关系~\cite{BGS1998,Hastad2001}。由于 $A$ 非空，
+故 $P\ne-P$，因而折叠要求是相容的。
+
+我们允许通过一个具有任意概率权重的有限随机指标 $\xi$ 来
+选取一个字母表 $A_\xi$ 及一个折叠证明 $f_\xi$。给定 $\xi$ 后，
+以下所有采样均在它所指定的字母表上进行。除非明确给出条件，
+期望都包括对 $\xi$ 取平均。因此，我们不会把平均检验
+失败概率的界替换成对每个指标分别成立的界。
+通常我们略去 $\xi$，简记为 $A,f$。
+
+设 $m,n\ge2$ 为整数，具体数值将在后面选取。记
+\[
+ X=[n]^m,\qquad N=n^m,\qquad
+ \mathcal R=\{(i,y):i\in[m],\ y\in[n]^{[m]\setminus\{i\}}\},
+ \qquad M=|\mathcal R|=mn^{m-1}.
+\]
+这里 $[n]^S$ 表示以 $S$ 为指标集的坐标元组。若 $x\in X$，则
+$x_{-i}$ 是删去坐标 $i$ 所得的元组，而 $x_{-ij}$
+同时删去 $i$ 和 $j$。称数组中的一个元素为一\emph{行}，
+该数组记为 $(B^i_y)_{(i,y)\in\mathcal R}$。我们相互独立地
+从 $D(A)$ 中均匀选取这些元素，并令
+\begin{equation}\label{eq:face-array}
+ B(x)=\sum_{i=1}^m B^i_{x_{-i}}\in D(A),
+ \qquad B(a)=(B(x)(a))_{x\in X}.
+\end{equation}
+仿射函数或二元数组的所有求和都在 $\F_2$ 上进行。
+\emph{面码}是下列子空间
+\begin{equation}\label{eq:face-code}
+ \C=\left\{z\in\F_2^X:
+ z_x=\sum_{i=1}^m z^i_{x_{-i}}
+ \text{ 对某些 }z^i\in\F_2^{[n]^{[m]\setminus\{i\}}}\right\}.
+\end{equation}
+特别地，$B(a)\in\C$ 对每个 $a\in A$ 均成立。此码仅依赖于
+$m,n$，即使指标 $\xi$ 改变了字母表也是如此。
+
+对 $u\in\R^X$ 和 $d\in\R^{\C}$，按下式在 $\C$ 上定义一个表
+\begin{equation}\label{eq:inner-query}
+ P_{u,d}(z)=\sgn\left(\frac1{\sqrt N}
+                  \sum_{x\in X}u_x(-1)^{z_x}+d_z\right).
+\end{equation}
+在零点处采用固定的约定。其拉回是布尔查询
+$P_{u,d}(B):a\mapsto P_{u,d}(B(a))$。若 $P$ 为 $\C$ 上的表，且
+$z\in\C$，则分别用 $P^{z,+}$ 和 $P^{z,-}$ 表示将该表中
+$z$ 处的表项强制设为 $1$ 和 $-1$ 后所得的表。各标号中出现
+重复码字也无妨，此操作会改变
+具有该码字的每个标号处的查询值。
+
+设 $0<\eta\le\sigma<1$ 且 $0<\delta<1$。抽取相互独立的标准
+高斯向量 $c,g\in\R^X$ 及 $\lambda\in\R^{\C}$，并令它们独立于
+$\xi,B$，置
+\[
+ P=P_{c+\sigma g,\eta\lambda}.
+\]
+以下各项检验恰在所给的两个证明答案
+不相等时失败。分母是归一化权重所用的正数，
+它本身不必是失败概率。
+\begin{enumerate}[label=\textup{(T\arabic*)},leftmargin=*]
+\item 比较 $f(P_{c,0}(B))$ 与 $f(P(B))$，分母为
+      $b_1=10\sigma$。
+\item 对每一行相互独立地进行如下操作，将 $B^i_y$ 替换为从
+      $D(A)$ 中重新均匀抽取的元素，替换概率为 $\delta^2/m$，所得数组记为 $B'$。
+      比较 $f(P(B))$ 和 $f(P(B'))$，两边使用相同的 $c,g,\lambda$ 及
+      相同的表 $P$。分母为
+      $b_2=10(\delta+\eta)$。
+\item 抽取 $z$，其在 $\C$ 中均匀分布，且独立于其他随机
+      选择，并比较 $f(P^{z,+}(B))$ 和 $f(P^{z,-}(B))$。
+      分母为 $b_3=|\C|^{-1}$。
+\end{enumerate}
+用 $\eps_j$ 表示检验 \textup{(T$j$)} 的失败概率。
+虽然在恰好达到阈值时也对表作了定义，但这里凡未经强制赋值的阈值判定，
+输入都是具有正方差的连续高斯随机变量，故在恰好达到阈值时的选择
+不影响任何一个上述概率。
+
+\begin{lemma}[诚实证明的预算]\label{lem:honest}
+对任意选取的标号 $a_\xi\in A_\xi$，求值证明
+$f_\xi(P)=P(a_\xi)$ 满足 $\eps_j\le b_j$，其中 $j=1,2,3$。
+事实上，
+\[
+ \eps_1\le 2\sigma,\qquad
+ \eps_2\le2\delta+2\eta,\qquad
+ \eps_3=|\C|^{-1}.
+\]
+\end{lemma}
+\begin{proof}
+给定指标及其标号 $a$。对任意 $z\in\C$，令
+\[
+ v_z=N^{-1/2}\bigl((-1)^{z_x}\bigr)_{x\in X};
+ \qquad \norm{v_z}_{\R^X}=1.
+\]
+对第一项检验，给定 $B$ 后，输入
+$\ip{c}{v_{B(a)}}$ 服从标准高斯分布，而对它施加的扰动
+$\sigma\ip{g}{v_{B(a)}}+\eta\lambda_{B(a)}$ 是独立的高斯随机变量，
+标准差为 $\sqrt{\sigma^2+\eta^2}$。由符号恒等式
+\eqref{eq:gaussian-signs} 得到符号不同的概率为
+\[
+ \frac1\pi\arctan\sqrt{\sigma^2+\eta^2}
+ \le\sqrt{\sigma^2+\eta^2}\le2\sigma.
+\]
+
+对第二项检验，令 $D$ 为
+$B(a)$ 与 $B'(a)$ 之间的相对 Hamming 距离。对每个 $x$，求值结果 $B(x)(a)$ 只有
+在它的 $m$ 行中至少有一行被选中重采样时才可能改变。因而由并集界
+得到 $\E D\le\delta^2$。于是
+\[
+ \E\norm{v_{B(a)}-v_{B'(a)}}_{\R^X}
+ =2\E\sqrt D\le2\delta.
+\]
+给定 $B,B'$ 后，将 \eqref{eq:gaussian-signs} 应用于各向同性
+高斯向量 $c+\sigma g$，暂不计表的扰动。相应的
+两个符号不同的概率至多为
+$\norm{v_{B(a)}-v_{B'(a)}}$。逐个恢复扰动
+$\eta\lambda_{B(a)}$ 或 $\eta\lambda_{B'(a)}$ 时，相应
+符号改变的概率至多为
+$\eta/\sqrt{1+\sigma^2}\le\eta$。由并集界得到
+$\eps_2\le2\delta+2\eta$。此处无须两个表扰动相互独立，
+所以上述推理也涵盖 $B(a)=B'(a)$ 的情形。
+
+在第三项检验中，两个求值答案不同当且仅当
+$z=B(a)$。均匀抽取 $z$ 给出的概率恰为 $|\C|^{-1}$。所有这些界
+在给定所选标号的条件下都成立，因而可以对 $\xi$ 取平均。
+\end{proof}
+
+\subsection{译码结论}
+
+对每个折叠证明定义
+\begin{equation}\label{eq:smoothed-gradient}
+ F_B(c)=\E_{g,\lambda} f(P_{c+\sigma g,\eta\lambda}(B)),
+ \qquad h_x(B,c)=\sqrt N\,\partial_{c_x}F_B(c).
+\end{equation}
+由高斯卷积可知，这些导数处处存在，下面也会
+验证这一点。对 $X$ 上的实数组采用下列约定
+\[
+ \ip{v}{w}_x=\frac1N\sum_{x\in X}v_xw_x,
+ \qquad \norm{v}_{2,x}^2=\frac1N\sum_{x\in X}|v_x|^2.
+\]
+若移去一行 $(i,x_{-i})$，则称其余各行为该行的
+\emph{背景}。对任意背景，以
+$B[B^i_{x_{-i}}\leftarrow b]$ 表示将该行填入
+$b\in D(A)$ 所得的数组。
+
+\begin{theorem}[内层译码]\label{thm:inner}
+对每个有理数 $J\ge1$，存在可有效选取的整数
+$m,n\ge2$ 及正有理常数 $\sigma,\delta,\eta,p,\theta<1$，
+满足 $\eta\le\sigma$，仅依赖于 $J$，并具有如下性质。
+对任意由非空仿射字母表和折叠比特证明组成的有限加权族，
+假设
+\[
+ \eps_j\le Jb_j\qquad(j=1,2,3).
+\]
+抽取 $\xi$、标准高斯向量 $c\in\R^X$、相互独立且均匀分布的
+$x\in X$ 与 $i\in[m]$，并将所有背景行相互独立地
+从 $D(A_\xi)$ 中均匀抽取。以至少为 $p$ 的概率，函数
+\[
+ b\longmapsto h_x(B[B^i_{x_{-i}}\leftarrow b],c)
+\]
+有一个绝对值至少为 $\theta$ 的 Fourier 系数，其对应频率是
+$D(A_\xi)$ 的一个奇频率。等价地，这一事件为
+\begin{equation}\label{eq:inner-atom-event}
+ \max_{\alpha\in D(A_\xi)^*: \alpha(1)=1}
+ \left|\E_{b\in D(A_\xi)}
+ h_x(B[B^i_{x_{-i}}\leftarrow b],c)(-1)^{\alpha(b)}\right|
+ \ge\theta.
+\end{equation}
+对每个折叠证明，无须对检验作任何假设，都逐点有
+\begin{equation}\label{eq:gradient-bounds}
+ \norm{h(B,c)}_{2,x}\le\sigma^{-1},\qquad
+ |h_x(B,c)|\le\sqrt N/\sigma.
+\end{equation}
+\end{theorem}
+
+本节余下部分将证明一个低次相关性估计。
+第~\ref{sec:inner-box} 节把该估计转化为
+\eqref{eq:inner-atom-event}。通过
+第~\ref{sec:inner-completion} 节的参数选取即完成
+定理~\ref{thm:inner} 的证明。
+
+\subsection{定量光滑化与次数投影}
+
+本节余下部分固定下列参数，并在此之后才选取
+$m,n$：
+\begin{equation}\label{eq:smoothing-parameters}
+ \sigma=\frac1{2560J},\qquad
+ \delta=\eta=\frac{\sigma^2}{2560J},\qquad
+ R=\lceil\delta^{-2}\rceil,\qquad
+ T=\left\lceil\frac{32J}{\eta\sigma^4}\right\rceil.
+\end{equation}
+选取整数 $s\ge1$ 使得
+\begin{equation}\label{eq:hermite-cutoff-choice}
+ s+2>\sigma^{-2},\qquad
+ (s+2)(1+\sigma^2)^{-(s+2)}\le\frac1{16}.
+\end{equation}
+通过依次递增地考察整数并检验有理数不等式即可找到这样的 $s$。
+数列 $k(1+\sigma^2)^{-k}$ 趋于零，并且
+一旦 $k>\sigma^{-2}$ 就递减，因为其下一项与
+当前项之比为 $(1+1/k)/(1+\sigma^2)<1$。因此这些选择可以有效作出，
+且可推出
+\begin{equation}\label{eq:hermite-tail-choice}
+ \sup_{k\ge s+2} k(1+\sigma^2)^{-k}\le\frac1{16}.
+\end{equation}
+\eqref{eq:smoothing-parameters}--\eqref{eq:hermite-cutoff-choice} 中的所有常数
+都独立于字母表、相应的证明及整数 $m,n$。
+
+关于 $B$ 的函数的 Fourier 次数是它关于各个独立
+\emph{行}的次数。确切地说，乘积特征标形如
+\[
+ \chi_{\boldsymbol\alpha}(B)
+ =\prod_{(i,y)\in\mathcal R}(-1)^{\alpha^i_y(B^i_y)},
+ \qquad \alpha^i_y\in D(A)^*,
+\]
+其次数是非零的 $\alpha^i_y$ 的个数。这里计的是非零
+行数，与各行的向量空间的维数无关。高斯
+次数是指总次数 $|I|$，所用的是乘积 Hermite 基 $\psi_I(c)$。
+给定每个 $\xi$，令 $\Pi_B$ 投影到 Fourier 行次数
+至多为 $Rm$ 的子空间，令 $\Pi_c$ 投影到 Hermite 次数至多为 $s$ 的子空间。
+它们作用在不同变量上，因而可交换。定义
+\begin{equation}\label{eq:low-degree-field}
+ L=\Pi_B\Pi_c h.
+\end{equation}
+这一定义按坐标 $x$ 逐一给出。这两个投影在按
+任意指定的权重对指标
+$\xi$ 取平均所得的 Hilbert 空间中也是正交投影。
+
+\begin{lemma}[梯度能量与两个截断]\label{lem:smoothing-cutoffs}
+假设 $\eps_1\le Jb_1$ 及 $\eps_2\le Jb_2$，并采用
+\eqref{eq:smoothing-parameters}--\eqref{eq:hermite-cutoff-choice}。
+对每个 $m,n\ge2$，
+\begin{align}
+ \E\norm{h}_{2,x}^2&\ge\frac34,\label{eq:gradient-lower}\\
+ \E\norm{(I-\Pi_c)h}_{2,x}^2&\le\frac1{16},\label{eq:c-tail}\\
+ \E\norm{(I-\Pi_B)h}_{2,x}^2&\le\frac1{32},\label{eq:B-tail}\\
+ \E\ip{L}{h}_x=\E\norm{L}_{2,x}^2&\ge\frac12,
+ \qquad \E\norm{L}_{2,x}^2\le\sigma^{-2}.
+ \label{eq:L-energy}
+\end{align}
+\end{lemma}
+\begin{proof}
+置
+$Q_B(u)=\E_\lambda f(P_{u,\eta\lambda}(B))$。
+这是 $u$ 的有界可测函数，因为它通过有限
+个阈值符号再复合有限集上的函数得到。由高斯
+卷积及 \eqref{eq:gaussian-derivative} 可得恒等式
+\begin{equation}\label{eq:h-convolution}
+ h_x(B,c)=\frac{\sqrt N}{\sigma}
+ \E_{g,\lambda}g_xf(P_{c+\sigma g,\eta\lambda}(B)).
+\end{equation}
+固定 $\xi,B,c$ 后，函数 $g_x$ 在
+$(g,\lambda)$ 的联合概率空间中构成标准正交族。由 Bessel 不等式得到
+\[
+ \norm{h}_{2,x}^2
+ =\frac1{\sigma^2}\sum_x
+ \left|\E_{g,\lambda}g_xf(P(B))\right|^2
+ \le\frac1{\sigma^2}\E_{g,\lambda}|f(P(B))|^2
+ =\sigma^{-2}.
+\]
+\eqref{eq:gradient-bounds} 中的单坐标界也随之
+成立。特别地，这里用到的所有梯度都是平方可积的。
+
+将 $u$ 取负并将 $\lambda$ 换成 $-\lambda$，就会使每个表项
+几乎必然取负。事实上，给定 $u$ 后，每个表项都带有
+独立的连续扰动，方差为 $\eta^2>0$。因此由折叠
+可知 $Q_B(-u)=-Q_B(u)$。由 $g$ 的对称性可知
+$F_B(-c)=-F_B(c)$，从而 $\E_c F_B(c)=0$ 对每个 $\xi,B$ 都成立。
+令 $f_0(B,c)=f(P_{c,0}(B))$，其绝对值为一。由 Jensen
+不等式及第一项检验得到
+\[
+ \E|F_B(c)-f_0(B,c)|^2
+ \le\E_{\xi,B,c,g,\lambda}|f(P(B))-f_0(B,c)|^2
+ =4\eps_1\le40J\sigma\le\frac1{64}.
+\]
+于是，由联合 $L^2$ 空间中的三角不等式得到
+$\norm{F}_2\ge1-1/8=7/8$ 及 $\E F^2\ge49/64>3/4$。
+由零均值的高斯能量恒等式 \eqref{eq:hermite-energy}，
+\[
+ \E\norm{h}_{2,x}^2=\E\sum_x|\partial_{c_x}F_B(c)|^2
+ \ge\E|F_B(c)|^2\ge\frac34,
+\]
+这就证明了 \eqref{eq:gradient-lower}。此论证仅用到了平均
+失败概率的界。
+
+为处理高斯截断，令
+\[
+ \rho=(1+\sigma^2)^{-1/2},\qquad
+ G_B(v)=Q_B(\sqrt{1+\sigma^2}\,v).
+\]
+则 $F_B=T_\rho G_B$ 且 $|G_B|\le1$。若
+$G_B=\sum_I a_I(B)\psi_I$，则其噪声平均的系数为
+$\rho^{|I|}a_I(B)$。为精确说明导数情形，由高斯
+分部积分及 Hermite 递推关系得到
+\[
+ \int\partial_{c_x}F_B(c)\psi_J(c)\dd\gamma_N(c)
+ =\sqrt{J_x+1}\int F_B(c)\psi_{J+e_x}(c)\dd\gamma_N(c).
+\]
+由于 $F_B$ 及其一阶
+导数有界，且高斯函数与任意多项式之积的
+尾部可积，故分部积分是合法的。这表明实际的导数系数
+与对 Hermite 展开形式求导所得的系数一致。
+现在，由 Parseval 等式及 $\sum_I|a_I(B)|^2\le1$ 得到，对每个 $\xi,B$，
+\[
+ \E_c\norm{(I-\Pi_c)h}_{2,x}^2
+ =\sum_{|I|\ge s+2}|I|\rho^{2|I|}|a_I(B)|^2
+ \le\sup_{k\ge s+2} k(1+\sigma^2)^{-k}\le\frac1{16}.
+\]
+从 $s+1$ 移到 $s+2$ 的原因是，对一个
+$k$ 次 Hermite 多项式求导将得到 $k-1$ 次多项式。这就证明了 \eqref{eq:c-tail}
+关于 $N$ 一致成立。
+
+对于行截断，对两个表示式
+\eqref{eq:h-convolution} 之差应用 Bessel 不等式，两式采用相同的 $g,\lambda$：
+\begin{align}
+ \E\norm{h(B,c)-h(B',c)}_{2,x}^2
+ &\le\sigma^{-2}\E|f(P(B))-f(P(B'))|^2\notag\\
+ &=4\eps_2/\sigma^2\le4Jb_2/\sigma^2=\frac1{32}.
+ \label{eq:gradient-row-comparison}
+\end{align}
+记 $a=\delta^2/m$。对行重采样
+信道取条件期望，会把一行上的常值特征标乘以 $1$，而将
+非常值特征标乘以 $1-a$，这是因为重新采样时后者的均匀平均值为
+零。因此，由各行的独立性得到特征值 $(1-a)^k$，相应的
+行次数为 $k$。由信道的平稳性和 Parseval 等式可知，
+$k$ 次部分的 Fourier 范数的平方，以
+\[
+ 2\bigl(1-(1-a)^k\bigr)
+\]
+为乘数，计入
+\eqref{eq:gradient-row-comparison} 的左端。若 $k>Rm$，则
+$ka>R\delta^2\ge1$。初等不等式
+$(1-a)^k\le(1+ka)^{-1}$ 可由对
+$(1-a)^{-k}$ 应用二项式不等式并利用 $(1-a)^{-1}\ge1+a$ 推出。因此 $(1-a)^k<1/2$，而
+上式中的乘数超过一。对应于
+行次数 $k>Rm$ 的 Fourier 范数的平方之和至多为 $1/32$，从而证得 \eqref{eq:B-tail}。
+
+最后，由正交投影的可交换性得到
+$\E\ip{L}{h}_x=\E\norm{L}_{2,x}^2$。两投影舍去的部分满足
+\[
+ \E\norm{h-L}_{2,x}^2
+ \le\E\norm{(I-\Pi_B)h}_{2,x}^2
+     +\E\norm{(I-\Pi_c)h}_{2,x}^2
+ \le\frac1{32}+\frac1{16}.
+\]
+将此式与 \eqref{eq:gradient-lower} 结合得到
+$\E\norm{L}_{2,x}^2\ge21/32>1/2$。由正交投影的性质与
+\eqref{eq:gradient-bounds} 可得
+\eqref{eq:L-energy} 中的上界。
+\end{proof}
+
+\subsection{真值表求导与面函数乘积的相关性}
+
+对实数组 $v$（定义在 $X$ 上），定义
+\begin{equation}\label{eq:face-correlation}
+ \mathfrak d_X(v)
+ =\max_{z\in\C}\left|\frac1N\sum_{x\in X}v_x(-1)^{z_x}\right|
+ =\max_{z^1,\ldots,z^m}
+ \left|\E_{x\in X}v_x\prod_{i=1}^m(-1)^{z^i_{x_{-i}}}\right|.
+\end{equation}
+第二个最大值是在
+\eqref{eq:face-code} 中出现的二元面数组上取的。两个最大值相等是该定义的直接推论。
+特别地，$\mathfrak d_X(v)\le\norm{v}_{2,x}$。
+
+\begin{proposition}[低次相关性]\label{prop:correlation}
+固定 $J$ 及常数
+\eqref{eq:smoothing-parameters}--\eqref{eq:hermite-cutoff-choice}。
+对任意 $m,n\ge2$ 及任意有限的折叠证明加权族，若
+$\eps_j\le Jb_j$ 对 $j=1,2,3$ 成立，则场 $L$（定义见
+\eqref{eq:low-degree-field}）的 Fourier 行次数至多为 $Rm$，
+高斯次数至多为 $s$，且它满足 \eqref{eq:L-energy} 及
+\begin{equation}\label{eq:correlation-lower}
+ \E\mathfrak d_X(L)\ge\frac1{4T}.
+\end{equation}
+在 $m,n$ 之前选取的所有常数关于这两个参数的取值及
+仿射字母表都是一致的。
+\end{proposition}
+\begin{proof}
+只须证明 \eqref{eq:correlation-lower}。对固定的 $B$ 定义
+$\R^{\C}$ 上的有界函数
+\[
+ \Phi_B(t)=f\bigl(a\mapsto\sgn(t_{B(a)})\bigr),\qquad
+ \Psi_B(t)=\E_\lambda\Phi_B(t+\eta\lambda).
+\]
+关于独立的真值表坐标作高斯微分
+得到
+\[
+ \partial_{t_z}\Psi_B(t)
+ =\eta^{-1}\E_\lambda\lambda_z\Phi_B(t+\eta\lambda).
+\]
+在 \eqref{eq:smoothed-gradient} 中，此函数的输入为
+$t_z=N^{-1/2}\sum_x(c_x+\sigma g_x)(-1)^{z_x}$。因此由链式法则
+得到精确表示
+\begin{equation}\label{eq:truth-table-representation}
+ h_x(B,c)=\sum_{z\in\C}\mu_z(B,c)(-1)^{z_x},\qquad
+ \mu_z(B,c)=\eta^{-1}\E_{g,\lambda}\lambda_zf(P(B)).
+\end{equation}
+表的坐标只有有限多个，而且
+$|\partial_{t_z}\Psi_B|\le\eta^{-1}\E|\lambda_z|$ 关于 $t$ 一致成立，
+所以可以交换求导与对 $g$ 取期望的次序。
+
+我们用第三项比特检验来控制系数的绝对值。给定
+$\xi,B,c,g$ 以及 $\lambda$ 中除 $\lambda_z$ 外的所有坐标。
+两个数
+\[
+ f_+=f(P^{z,+}(B)),\qquad f_-=f(P^{z,-}(B))
+\]
+均不依赖于 $\lambda_z$。若
+$t_z=N^{-1/2}\sum_x(c_x+\sigma g_x)(-1)^{z_x}$ 且
+$\varphi(u)=(2\pi)^{-1/2}e^{-u^2/2}$，则对
+一维高斯密度作初等积分得到
+\begin{align*}
+ \E_{\lambda_z}\lambda_zf(P(B))
+ &=f_+\int_{-t_z/\eta}^{\infty}u\varphi(u)\dd u
+   +f_-\int_{-\infty}^{-t_z/\eta}u\varphi(u)\dd u\\
+ &=(f_+-f_-)\varphi(t_z/\eta).
+\end{align*}
+其绝对值至多为
+$2\mathbf1_{\{f_+\ne f_-\}}$。此计算只依赖于
+$z$ 处两个可能的表值，无须 $B:A\to\C$ 为
+单射。取完其余的平均后再取绝对值，并
+对 $z$ 求和，记 $W=\sum_{z\in\C}|\mu_z|$，得到
+\begin{equation}\label{eq:truth-table-mass}
+ \E W\le\frac2\eta\sum_{z\in\C}
+       \Prob[f(P^{z,+}(B))\ne f(P^{z,-}(B))]
+ =\frac{2|\C|}\eta\eps_3\le\frac{2J}\eta.
+\end{equation}
+因此 \eqref{eq:truth-table-representation} 表明，$h$ 落在某个凸包的 $W$ 倍伸缩中，
+这里取凸包的对象为带符号码字数组
+$\{\pm((-1)^{z_x})_{x\in X}:z\in\C\}$（其中 $h=0$ 在 $W=0$ 时成立）。
+从而对每个实现都有
+\begin{equation}\label{eq:convex-hull-correlation}
+ |\ip{L}{h}_x|\le W\mathfrak d_X(L).
+\end{equation}
+
+在 $W$ 很大时，即使没有
+$L$ 的逐点界也能控制相应的贡献。由 \eqref{eq:gradient-bounds}、Cauchy--Schwarz 不等式、Markov
+不等式及 \eqref{eq:L-energy} 得到
+\begin{align*}
+ \E\bigl[\mathbf1_{\{W>T\}}|\ip{L}{h}_x|\bigr]
+ &\le\sigma^{-1}\E\bigl[\mathbf1_{\{W>T\}}\norm{L}_{2,x}\bigr]\\
+ &\le\sigma^{-1}(\E\norm{L}_{2,x}^2)^{1/2}
+                 \Prob[W>T]^{1/2}\\
+ &\le\sigma^{-2}\sqrt{\frac{2J}{\eta T}}\le\frac14.
+\end{align*}
+由于 $\E\ip{L}{h}_x\ge1/2$，我们得到
+\[
+ \frac14
+ \le\E\bigl[\mathbf1_{\{W\le T\}}\ip{L}{h}_x\bigr]
+ \le T\E\mathfrak d_X(L),
+\]
+这就是 \eqref{eq:correlation-lower}。低次与能量方面的
+断言已在引理~\ref{lem:smoothing-cutoffs} 中证得。
+\end{proof}
+
+到这里 $m,n$ 仍可自由选取。下一节将选取 $m$，其值由
+$R,s$ 确定，再选局部化尺度和 $n$，最后选取 $p,\theta$。
+该节利用 \eqref{eq:correlation-lower} 来证明所断言的单行
+Fourier 原子的存在性。特别地，可能很大的真值表截断
+常数 $T$ 已在这些后续参数中的任意一个之前选定。

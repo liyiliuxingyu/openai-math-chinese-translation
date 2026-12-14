@@ -40,6 +40,32 @@ class ReferenceAndBoundChecks(unittest.TestCase):
         self.assertEqual(features(a), features(b))
         self.assertNotEqual(features(a), features(b.replace("T_l", "T_j")))
 
+    def test_feedback_article_and_variables(self):
+        a = r"\[F\text{ is a feedback vertex set of }G\]"
+        b = r"\[F\text{ 是反馈顶点集，所在图为 }G\]"
+        self.assertEqual(features(a), features(b))
+        self.assertNotEqual(features(a), features(b.replace("}G", "}H")))
+        self.assertNotEqual(features(a), features(a.replace(" a ", " $a$ ")))
+
+    def test_prover_label(self):
+        a = r"\[\text{$U$-prover:}\quad x\]"
+        b = r"\[\text{$U$ 证明者}\quad x\]"
+        self.assertEqual(features(a), features(b))
+        self.assertNotEqual(features(a), features(b.replace("$U$", "$O$")))
+
+    def test_friedgut_date_and_locator(self):
+        a = r"\cite[Theorem~1.1 in the February 3, 1998 author manuscript]{Friedgut1998}"
+        b = r"\cite[作者手稿（1998 年 2 月 3 日）中的定理~1.1]{Friedgut1998}"
+        self.assertEqual(features(a), features(b))
+        for bad in (b.replace("3 日", "4 日"), b.replace("1.1", "4.1")):
+            self.assertNotEqual(features(a), features(bad))
+
+    def test_shared_row_in_figure(self):
+        a = r"\begin{tikzpicture}\draw (a) -- node[above] {shared row $r_0$} (b);\end{tikzpicture}"
+        b = a.replace("shared row", "共享行")
+        self.assertEqual(features(a), features(b))
+        self.assertNotEqual(features(a), features(b.replace("r_0", "r_1")))
+
     def test_bound_location(self):
         self.assertTrue(doubled_comparison(r"超过 \(>4\zeta\)"))
         self.assertFalse(doubled_comparison(r"超过 \(\ell+\zeta\)，增益下界 \(>4\zeta\)"))

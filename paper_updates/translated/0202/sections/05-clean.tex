@@ -1,0 +1,282 @@
+\section{干净坐标与可靠性间隙}
+\label{sec:clean}
+
+命题~\ref{prop:matrix-decoding} 将矩阵检验的高接受率
+转化为获得相关线性建议的两个局部
+策略之间的一致率。现在我们要估计这个建议
+实验在 NO 奇偶性实例上的值。使用取零值的建议是
+光滑外层游戏框架的一部分，见
+\cite[第~3.3--3.4 节]{KMS17}。我们对这里按约束项索引的问题给出完整的局部重构
+论证。关键在于
+找出两个建议斜率均为零的单变量坐标。
+固定这些坐标以外的数据之后，位于这些坐标的问题对
+服从普通的独立方程与变量配对分布。于是每一侧都可以
+根据自己余下的问题及已固定的数据，重构自己
+原来的建议输入。这样就定义了普通平行重复的
+策略，相应的游戏值为原来的一致率给出上界。
+
+\subsection{经典投影游戏的重复}
+
+我们使用 Dinur 和 Steurer 的平行重复定理的
+如下形式。这里的值是普通经典值，
+即每个证明者只用自己的问题作答。一个投影
+约束将一侧的每个答案映到它所要求的
+另一侧的答案。
+
+\begin{theorem}[投影游戏的重复]
+\label{thm:repetition}
+设 $G$ 是有限二分投影游戏，在其约束项上赋予任意
+概率分布。问题集
+和答案字母表可以是任意有限集，并且允许平行的
+约束项。游戏 $G^{\otimes n}$ 采样
+$n$ 个相互独立的约束项，向每个证明者发送其问题元组，
+并在全部 $n$ 个投影约束都成立时接受。对每个整数
+$n\ge1$ 和每个 $0<g<1$，有
+\begin{equation}
+ \val(G)\le 1-g
+ \quad\Longrightarrow\quad
+ \val(G^{\otimes n})\le (1-g^2/16)^n.
+ \label{eq:projection-repetition}
+\end{equation}
+该界与问题集和字母表的大小无关。
+\end{theorem}
+
+这就是推论~1.2，见文献 \cite{DS14}。该文第~2.1 节允许
+非负的边权重及
+平行边，第~2.2 节定义了此处所用的
+独立乘积。因此，该定理适用于我们构造中的任意有限加权问题
+分布。必要时可交换两名证明者的角色，
+使之与投影方向一致。私有
+随机化以及与问题独立的共享随机性均不能
+增大经典值，理由是在问题到达之前，就可利用这些随机性
+采样完整的确定性答案表，再对这些表的
+成功概率取平均。
+
+\subsection{干净坐标上取零值的建议}
+
+设 $\mathcal E$ 为第~\ref{sec:game} 节中的奇偶性实例，
+其每个方程项都具有三个互不相同的变量标识。回顾
+相应的普通方程与变量游戏 $G_{\mathcal E}$，第一个
+证明者收到一个方程，用一个满足该方程的三元组作答。
+第二个证明者收到从该方程中均匀选取的一个变量，
+用一个比特作答。在 NO 实例上，
+由式~\eqref{eq:base-game-gap} 得到
+$\val(G_{\mathcal E})\le14/15$。
+
+回顾第~\ref{sec:matrix} 节的建议实验，令 $k$
+取遍大于一的完全立方数，并置 $\beta=k^{-2/3}$。
+一个有序元组 $U$ 由 $k$ 个独立的方程样本组成。
+各块相互独立地以概率 $\beta$ 保留一个均匀
+选取的变量位置，否则保留整个方程。
+这样就得到 $O$ 和答案投影 $\bar\pi:L_U\to L_O$，
+见式~\eqref{eq:outer-projection}。相互独立地选取
+\[
+ A:K\to\F_2^{r_{\rm s}},\qquad
+ T_O:L_O\to W,\qquad M_O:L_O\to K
+\]
+所用分布均为均匀分布，并置 $S_O=AM_O$。两个输入分别是
+\begin{equation}
+ (U,A,T_O\bar\pi,S_O\bar\pi)
+ \quad\text{和}\quad
+ (O,A,T_O,S_O).
+ \label{eq:clean-advice-inputs}
+\end{equation}
+矩阵 $M_O$ 中除 $S_O$ 所给出的信息外，其余信息均不属于这两个输入。每个证明者
+必须返回一个实际答案，等价地，返回其相应答案空间中第一个
+坐标为一的向量。
+
+\begin{lemma}[干净坐标界]
+\label{lem:clean}
+若 $\OPT(\mathcal E)\le 4/5$，则建议实验中的每对局部随机化策略
+都满足
+\begin{equation}
+ \Pr\bigl[\bar\pi(a_U)=a_O\bigr]
+ \le \left(1-\frac{\beta\,2^{-\dim W-r_{\rm s}}}{3600}\right)^k
+ \le
+ \exp\!\left(
+ -\frac{2^{-\dim W-r_{\rm s}}}{3600}\,k^{1/3}
+ \right).
+ \label{eq:clean-agreement-bound}
+\end{equation}
+特别地，该上界趋于零，且收敛对所有奇偶性
+实例一致，这里令 $k$ 沿完全立方数趋于无穷，并保持各建议空间
+固定。
+\end{lemma}
+
+\begin{proof}
+在建议实验中固定任意一对局部随机化
+策略。我们首先以 $A$ 为条件，将两个可见的
+建议映射合并为
+\[
+ D_O=(T_O,S_O):L_O\longrightarrow E_A,
+ \qquad E_A=W\oplus\im A.
+\]
+给定问题和投影选择后，截距
+$c_O$ 及 $D_O$ 的所有块的斜率列均为独立且均匀分布的
+$E_A$ 中的元素。事实上，$T_O$ 和 $M_O$ 的各列
+相互独立且均匀分布，而将 $A$ 作用于均匀分布的一列，就得到
+$\im A$ 中均匀分布的元素。这一系数分布只依赖于
+块是方程还是单变量，与任何方程
+标识、变量标识或选定的位置无关。特别地，$c_O$ 与
+所有块数据独立。
+
+若坐标 $i$ 被投影到单变量，
+且其唯一的建议斜率 $d_i\in E_A$ 为零，就称它是\emph{干净的}。给定 $A$，
+各坐标是否干净的示性变量相互独立，具有相同的概率
+\begin{equation}
+ p_A=\frac{\beta}{\abs{E_A}}
+     =\beta\,2^{-\dim W-\rank A}.
+ \label{eq:clean-probability}
+\end{equation}
+更确切地说，对每个方程项 $e$ 和位置
+$j\in[3]$，
+\begin{equation}
+ \Pr[e_i=e,\ i\text{ 是干净的单变量坐标，所选位置为 }j\mid A]
+ =\omega_e\,\frac{\beta}{3\abs{E_A}}.
+ \label{eq:clean-joint-law}
+\end{equation}
+因此，在一个坐标干净的条件下，该坐标恰好服从
+普通的方程与变量分布。
+
+设 $I\subseteq[k]$ 为干净坐标集。为便于分析，令 $R$ 由
+$A$、$I$、原截距 $c_O$ 以及以下各项数据组成，其中对
+每个 $i\notin I$ 记录其方程项、该块
+是保留还是投影、若为后者则记录所选的位置，并记录
+该块的建议斜率列。任何见证、译码器输出、一致事件
+或作答时所用的随机性都不纳入 $R$。
+
+对每个具有正概率的取值 $R=r$，将干净坐标集
+$I$（记录在 $r$ 中）视为固定的。当 $I$ 非空时，我们将 $r$
+作为常量数据，用来为下列游戏定义两个策略，即
+$G_{\mathcal E}^{\otimes\abs{I}}$。
+每个策略都将用自己在乘积游戏中收到的问题重构一个原来的
+建议输入，应用相应的原作答规则，
+并保留干净位置上的答案。
+
+给定 $R=r$，各对
+\[
+ (e_i,v_{e_i,j_i}),\qquad i\in I,
+\]
+是 $G_{\mathcal E}$ 中相互独立的问题对。事实上，给定
+$A$，各坐标的数据相互独立，而由
+式~\eqref{eq:clean-joint-law} 可知，以干净坐标掩码为条件，
+每个干净坐标仍保持普通分布。其他
+坐标的数据以及独立的截距并未对这些问题对施加任何额外的
+条件。
+
+现在验证两种重构，其中包括各块共享的仿射截距。
+右端为 $b_e$ 的方程具有实际
+比特 $x,y,b_e t_0+x+y$。因此，拉回单变量斜率 $d_i$，
+所得到的两个斜率为
+\begin{equation}
+ (d_i,0),\quad (0,d_i),\quad (d_i,d_i)
+ \label{eq:clean-padded-slopes}
+\end{equation}
+这三种情形分别对应位置一、二和三。
+$D_U=D_O\bar\pi$ 的截距为
+\begin{equation}
+ c_U=c_O+
+ \sum_{\substack{i\text{ 投影到单变量}\\j_i=3}}
+ b_{e_i}d_i.
+ \label{eq:clean-intercept}
+\end{equation}
+对干净坐标，
+式~\eqref{eq:clean-padded-slopes} 中的每个斜率都为零，所以该坐标对
+式~\eqref{eq:clean-intercept} 的贡献也为零。式中所有
+其余的项均由 $r$ 确定。
+
+方程一侧收到各个方程项 $e_i$，其中 $i\in I$。
+这些项与 $r$ 一起完全确定 $U$。它在
+每个干净块中的两个建议斜率均为零，而 $r$ 确定所有其他斜率以及
+完整的截距。由这些系数即可重构两个填充后的建议
+映射，无须用到干净坐标上选出的位置或变量问题。
+变量一侧收到每个 $i\in I$ 对应的变量问题。
+这些问题与 $r$ 一起完全确定 $O$。其干净的单变量
+斜率为零，且 $r$ 提供所有其他斜率以及原来的
+截距。由这些系数即可重构该侧的两个建议映射，无须
+用到任何干净坐标上的方程。不同块间重复出现的标识不造成
+额外限制，因为问题是独立地有放回
+采样得到的，而答案使用的是局部副本，其定义见
+第~\ref{sec:game} 节。
+
+利用这些重构就能定义前面所说的乘积游戏策略。
+每一侧将其原来的作答规则应用于重构的
+输入，再按原顺序保留位置 $I$ 上的
+答案。由于原来的答案是有效的，因此其中的
+方程答案都是满足相应方程的三元组。对于干净
+坐标上的问题和作答随机性的每个实现，只要建议实验中的答案
+完全一致，每个干净位置便都会接受。若 $I=\varnothing$，
+则条件成功概率至多为一。否则，
+\[
+ \Pr[\bar\pi a_U=a_O\mid R=r]
+ \le \val(G_{\mathcal E}^{\otimes\abs{I}})
+ \le \left(1-\frac{1}{3600}\right)^{\abs{I}}.
+\]
+第一个不等式利用了刚构造的策略以及
+条件乘积分布。第二个不等式利用了
+定理~\ref{thm:repetition} 和式~\eqref{eq:base-game-gap}。
+我们只在原来的局部输入处应用原来的
+作答规则。$r$ 用来索引辅助的乘积游戏策略。
+因此最后的界对每个 $r$ 都成立，其中包括 $I=\varnothing$ 的
+情形，此时将右端解释为一。
+
+最后，给定 $A$，集合 $I$ 的大小服从分布
+$\operatorname{Binomial}(k,p_A)$。对前一个不等式取平均，
+先对 $R$ 取给定 $A$ 的条件平均，再对 $A$ 取平均，得到
+\begin{align*}
+ \Pr\bigl[\bar\pi(a_U)=a_O\bigr]
+ &\le \E_A\left(1-\frac{p_A}{3600}\right)^k\\
+ &\le\left(1-\frac{\beta\,2^{-\dim W-r_{\rm s}}}{3600}\right)^k\\
+ &\le \exp\!\left(
+ -\frac{k\beta\,2^{-\dim W-r_{\rm s}}}{3600}
+ \right),
+\end{align*}
+这是因为 $\rank A\le r_{\rm s}$。代入
+$k\beta=k^{1/3}$ 即证得式~\eqref{eq:clean-agreement-bound}。
+\end{proof}
+
+\subsection{矩阵游戏的间隙}
+
+现在可以将适用于每个建议策略的上界与
+从具有高接受率的矩阵标号赋值中提取出的策略作比较。
+
+\begin{proposition}[具有可调完备性的固定间隙]
+\label{prop:matrix-gap}
+固定 $p_*>0$，并按指定顺序选取潜在数据和短码数据，见
+式~\eqref{eq:matrix-parameters}。对每个充分大的
+完全立方数 $k$，矩阵游戏 $\mathcal G$ 由加权
+奇偶性实例 $\mathcal E$ 构造而成，该实例具有互不相同的位置，此时有
+\[
+ \begin{aligned}
+ \OPT(\mathcal E)\ge1-\xi
+ &\quad\Longrightarrow\quad
+ \val(\mathcal G)\ge1-k\xi-p_*/2,\\
+ \OPT(\mathcal E)\le4/5
+ &\quad\Longrightarrow\quad
+ \val(\mathcal G)\le99/100.
+ \end{aligned}
+\]
+对 $k$ 的下限只依赖于固定的潜在数据和
+短码数据，与 $\mathcal E$ 或 $\xi$ 无关。
+\end{proposition}
+
+\begin{proof}
+完备性即引理~\ref{lem:outer-completeness}。为证明可靠性，
+固定 $\mathcal G$ 的一个标号赋值。相应的还原表函数满足
+第~\ref{sec:game} 节的折叠恒等式和共享恒等式。
+命题~\ref{prop:matrix-decoding} 给出常数 $\gamma>0$，
+并对每个充分大的完全立方数 $k$ 给出局部建议
+策略，它们的一致率至少为 $\gamma$，条件是那些函数
+的矩阵检验接受率至少为 $0.99$。对所有充分大的
+完全立方数 $k$，
+式~\eqref{eq:clean-agreement-bound} 中的上界都小于
+$\gamma$。
+由引理~\ref{lem:clean} 可知，这些策略的存在会导致矛盾，
+只要 $\OPT(\mathcal E)\le4/5$。所有阈值对各个奇偶性
+实例一致。
+\end{proof}
+
+这里的顺序很重要。在固定部件的参数之前，可将 $p_*$ 取为任意
+小的正数，而 $\xi$ 也可取为任意小的正数，
+只须在固定 $k$ 之后选取。因此，同一个 NO 间隙与任意
+预先给定的小完备性误差均相容。

@@ -33,6 +33,14 @@ def build(source, engine, entry, target):
         text = read(tex).replace(r"\begin{document}",
                                  r"\Crefname{assumption}{Assumption}{Assumptions}" + "\n" + r"\begin{document}")
         tex.write_bytes(text.encode("utf8"))
+    # 0203 has a slightly overfull English bibliography. Adjust paragraph
+    # breaking only in the scratch copy, leaving the source and .bbl intact.
+    if engine == "pdflatex" and hashlib.sha256(tex.read_bytes()).hexdigest() == (
+        "d49baf95730c158392614de4142ae7a5553b22a0da9464d5c332c5777dbdaffe"
+    ):
+        text = read(tex).replace(r"\bibliographystyle{plain}",
+                                 r"\raggedright" + "\n" + r"\bibliographystyle{plain}")
+        tex.write_bytes(text.encode("utf8"))
     # A full plainnat citation list may shift the table of contents on the third pass.
     passes = 4 if r'\bibliographystyle{plainnat}' in read(source/(entry+'.tex')) else 3
     for i in range(passes):
@@ -129,6 +137,8 @@ def check(row):
         build_dir = build_dir/'source'
     if (build_dir / 'latex' / (review.get('english_entry', 'paper') + '.tex')).is_file():
         build_dir = build_dir / 'latex'
+    if (build_dir/'manuscript/main.tex').is_file():
+        build_dir = build_dir/'manuscript'
     cmd = [sys.executable, 'tools/structure.py', str(build_dir), str(zh.parent)]
     structural = json.loads(subprocess.check_output(cmd))
     if not structural['ok'] or {k:v for k,v in structural['counts'].items() if v} != {k:v for k,v in review['structure'].items() if v}:

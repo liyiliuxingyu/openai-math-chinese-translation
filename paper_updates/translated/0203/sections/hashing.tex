@@ -1,0 +1,251 @@
+\section{一个向量值散列引理}\label{sec:hashing}
+
+下述引理把特征标之间的分散性转化为
+表项之间的分散性。其常数与特征标空间的维数
+及被散列向量的维数无关。在应用中，
+$q$ 将索引候选标号，$z$ 将索引门表的表项。
+散列所得的向量将汇集
+对某一表项的影响度有贡献的 Fourier 系数，因此其范数的平方就等于该影响度。所以
+我们需要向量值的结论，仅有标量估计还不够。
+
+\begin{lemma}[向量值散列]\label{lem:hashing}
+设 $H$ 为域 $\F$ 上的有限维向量空间，记
+$\chi_q(u)=(-1)^{q(u)}$，其中 $q\in H^*$ 且 $u\in H$，设 $\mathcal V$ 为
+实 Hilbert 空间，设 $s\ge1$ 为整数，并设
+\[
+ c(q,z)\in\mathcal V,
+ \qquad q\in H^*,\quad z\in\F^s.
+\]
+置
+\[
+ w_q=\sum_{z\in\F^s}\norm{c(q,z)}^2,
+ \qquad M=\sum_{q\in H^*}w_q.
+\]
+相互独立且均匀地选取 $L,J_1,\ldots,J_s$，取值于 $H$，并定义
+\[
+ \mathbf J(q)=(q(J_1),\ldots,q(J_s)),
+ \qquad
+ U(z)=\sum_{q\in H^*}\chi_q(L)c(q,z+\mathbf J(q)).
+\]
+则
+\begin{equation}\label{eq:hashing-total-mass}
+ \E\sum_{z\in\F^s}\norm{U(z)}^2=M.
+\end{equation}
+对每个 $\zeta>0$，存在 $\gamma>0$ 和 $s_0\in\mathbb N$，仅依赖于
+$\zeta$，使得对每个 $s\ge s_0$，
+\begin{equation}\label{eq:hashing-dispersion}
+ \max_{q\in H^*}w_q\le\gamma M
+ \quad\Longrightarrow\quad
+ \E\max_{z\in\F^s}\norm{U(z)}^2\le\zeta M.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+下面关于 $H$ 和 $\F^s$ 的所有期望均采用均匀概率测度，
+而定义 $w_q$ 及 $M$ 的上述求和未作归一化。以
+各个 $J_g$ 为条件，由 $L$ 的特征标的正交性得到
+\[
+ \E_L\norm{U(z)}^2
+ =\sum_q\norm{c(q,z+\mathbf J(q))}^2.
+\]
+对 $z$ 求和即证明了式 \eqref{eq:hashing-total-mass}。若 $M=0$，则每个向量
+$c(q,z)$ 都为零，式 \eqref{eq:hashing-dispersion} 显然成立。下文
+假设 $M>0$。
+
+置 $h=2^s$ 及 $\rho=\max_q w_q/M$。我们将先证明下面的定量
+界对每个 $C,D>0$ 都成立，再选取其中的参数。
+主要的估计是以各范数的四次幂之和的平方根
+来控制最大的范数平方。作 Fourier 变量代换后，该四阶矩
+中的大部分项都迫使四个因子中的特征标 $q$ 相同，
+它们的总和由各特征标质量的分散性控制。
+我们将通过两次截断控制其余各项以及
+对数组作这种改变的代价，从而得到
+\begin{equation}\label{eq:hashing-quantitative}
+ \E\max_z\norm{U(z)}^2
+ \le 2M\left[
+ \sqrt{2\rho+\frac{2C^2}{D^2}+\frac{3D^4}{h}}
+ +\left(\frac1{\sqrt C}+\frac1D\right)^2+\frac1h
+ \right].
+\end{equation}
+
+
+\paragraph{Fourier 表示。}
+对 $p\in\F^s$ 和 $u\in H$，定义
+\[
+ \alpha_q(p)=\sum_{z\in\F^s}(-1)^{p\cdot z}c(q,z),
+ \qquad
+ A_p(u)=\sum_{q\in H^*}\chi_q(u)\alpha_q(p),
+ \qquad
+ S_p=L+\sum_{g=1}^s p_gJ_g.
+\]
+关于 $z$ 的 Fourier 反演给出
+\begin{equation}\label{eq:hashing-inversion}
+ U(z)=\E_p(-1)^{p\cdot z}A_p(S_p).
+\end{equation}
+记 $m_p=\E_u\norm{A_p(u)}^2$，对两个群应用 Parseval 恒等式得到
+\begin{equation}\label{eq:hashing-parseval}
+ m_p=\sum_q\norm{\alpha_q(p)}^2,
+ \qquad \E_p m_p=M,
+ \qquad \E_p\norm{\alpha_q(p)}^2=w_q.
+\end{equation}
+对互异的 $p,p'$，变量 $S_p,S_{p'}$ 相互独立且均匀分布在
+$H$ 上，因为系数向量 $(1,p),(1,p')$ 线性无关，
+此处的底域为 $\F$。类似地，任意三个互异的 $p_1,p_2,p_3$ 给出三个
+相互独立的均匀随机变量 $S_{p_1},S_{p_2},S_{p_3}$。事实上，若这些
+系数向量的任一非空子集之和为零，
+其基数就必须为偶数，从而它将由两个相等的向量组成。
+
+\paragraph{两次截断。}
+首先，舍弃均方范数异常大的指标 $p$，这里的均方范数为
+$m_p$，然后在余下的指标上舍弃 $A_p(u)$ 的
+异常大值。第一次截断保证在第二次
+截断下，每个特征标系数的变化都一致地小。第二
+次截断则给出了四阶矩指标重合时所需的逐点
+上界。我们将利用一阶矩估计和
+由样本 $S_p$ 的两两独立性得到的方差估计来控制所舍弃的部分。
+定义
+\[
+ A'_p(u)=
+ \begin{cases}
+ A_p(u),&m_p\le CM\text{ 且 }\norm{A_p(u)}\le D\sqrt M,\\
+ 0,&\text{其他情形},
+ \end{cases}
+\]
+并置
+\[
+ \alpha'_q(p)=\E_u\chi_q(u)A'_p(u),
+ \qquad w'_q=\E_p\norm{\alpha'_q(p)}^2,
+ \qquad U'(z)=\E_p(-1)^{p\cdot z}A'_p(S_p).
+\]
+逐点截断不增加范数平方之和，故由 Parseval 恒等式
+得到 $\sum_qw'_q\le M$。若 $m_p\le CM$，则
+\[
+ \norm{\alpha_q(p)-\alpha'_q(p)}
+ \le\E_u\norm{A_p(u)}
+       \one_{\{\norm{A_p(u)}>D\sqrt M\}}
+ \le\frac{m_p}{D\sqrt M}
+ \le\frac{C\sqrt M}{D}.
+\]
+若 $m_p>CM$，则 $\alpha'_q(p)=0$。因此，
+\begin{equation}\label{eq:hashing-truncated-mass}
+ \sum_qw'_q\le M,
+ \qquad
+ w'_q\le 2w_q+\frac{2C^2M}{D^2}.
+\end{equation}
+
+令
+\[
+ X_p=\norm{(A_p-A'_p)(S_p)},\qquad X=\E_pX_p.
+\]
+由式~\eqref{eq:hashing-inversion} 和三角不等式可知
+$\max_z\norm{U(z)-U'(z)}\le X$。对于 $\E X$，来自
+满足 $m_p>CM$ 的指标的贡献至多为
+\[
+ \E_p\one_{\{m_p>CM\}}\sqrt{m_p}
+ \le\frac{\E_p m_p}{\sqrt{CM}}=\sqrt{M/C}.
+\]
+余下指标的贡献至多为
+$\E_p m_p/(D\sqrt M)=\sqrt M/D$。此外，$X_p$ 两两
+独立，这是因为 $S_p$ 两两独立。由于
+$A_p-A'_p$ 在每一点处要么等于 $A_p$，要么为零，
+\[
+ \operatorname{Var}(X)
+ =h^{-2}\sum_p\operatorname{Var}(X_p)
+ \le h^{-2}\sum_p\E_u\norm{A_p(u)-A'_p(u)}^2
+ \le\frac Mh.
+\]
+我们就证明了
+\begin{equation}\label{eq:hashing-truncation-error}
+ \E\max_z\norm{U(z)-U'(z)}^2
+ \le M\left[\left(\frac1{\sqrt C}+\frac1D\right)^2+\frac1h\right].
+\end{equation}
+
+\paragraph{四阶矩。}
+为简便起见，记 $B_p=A'_p(S_p)$。展开范数的四次幂，
+再对 $z$ 求特征标之和，得到精确恒等式
+\begin{align}
+ \E\sum_z\norm{U'(z)}^4
+ &=h^{-3}\sum_{p_1,p_2,p_3}
+   \E\bigl[\ip{B_{p_1}}{B_{p_2}}
+                  \ip{B_{p_3}}{B_{p_1+p_2+p_3}}\bigr]\notag\\
+ &=\E_{p_1,p_2,p_3}\E
+   \bigl[\ip{B_{p_1}}{B_{p_2}}\ip{B_{p_3}}{B_{p_4}}\bigr],
+ \qquad p_4=p_1+p_2+p_3.
+ \label{eq:hashing-fourth-expansion}
+\end{align}
+这里第二行的 $p_1,p_2,p_3$ 为相互独立的均匀随机指标。
+第一行的因子 $h^{-3}$ 来自 Fourier 反演中的四个因子 $h^{-1}$
+以及关于 $h$ 个特征标的求和，其中求和变量为 $z$。
+
+若 $p_1,p_2,p_3,p_4$ 中任意两个重合，则
+$p_1,p_2,p_3$ 中必有两个重合。该事件的概率至多为 $3/h$。
+由于 $\norm{B_p}\le D\sqrt M$，它对
+式 \eqref{eq:hashing-fourth-expansion} 的贡献的绝对值至多为 $3D^4M^2/h$。
+
+现在固定四个互异的指标，满足 $p_4=p_1+p_2+p_3$。前三个
+$S_{p_i}$ 是相互独立的均匀随机元，取值于 $H$，且
+$S_{p_4}=S_{p_1}+S_{p_2}+S_{p_3}$。将四个 $A'_{p_i}$ 作特征标
+展开，并对这三个独立随机元取平均，得到
+\begin{equation}\label{eq:hashing-common-character}
+ \E\bigl[\ip{B_{p_1}}{B_{p_2}}\ip{B_{p_3}}{B_{p_4}}\bigr]
+ =\sum_q
+   \ip{\alpha'_q(p_1)}{\alpha'_q(p_2)}
+   \ip{\alpha'_q(p_3)}{\alpha'_q(p_4)}.
+\end{equation}
+具体而言，以 $q_1,q_2,q_3,q_4$ 为指标的特征标产生因子
+\[
+ \prod_{i=1}^3\chi_{q_i+q_4}(S_{p_i}),
+\]
+除非 $q_1=q_2=q_3=q_4$，否则其期望为零。
+
+式 \eqref{eq:hashing-common-character} 的右端未必
+非负。为了求上界，将每个加项替换为
+$\prod_{i=1}^4\norm{\alpha'_q(p_i)}$，这是非负的，然后
+去掉四个指标互异这一限制。对每个固定的
+$q$，由 Cauchy--Schwarz 不等式得到
+\begin{align*}
+ \E_{p_1,p_2,p_3}\prod_{i=1}^4\norm{\alpha'_q(p_i)}
+ &\le
+ \left(\E\norm{\alpha'_q(p_1)}^2
+             \norm{\alpha'_q(p_2)}^2\right)^{1/2}
+ \left(\E\norm{\alpha'_q(p_3)}^2
+             \norm{\alpha'_q(p_4)}^2\right)^{1/2}\\
+ &=(w'_q)^2.
+\end{align*}
+最后一个等号使用了下述两对变量各自的无条件独立均匀分布，
+即 $(p_1,p_2)$ 和 $(p_3,p_4)$。这里并未断言在
+以互异性为条件后仍然独立。因此，四阶矩的非退化部分
+以 $\sum_q(w'_q)^2$ 为上界，此时特征标之间的分散性控制了
+表项之间的集中性。将这些估计与
+式 \eqref{eq:hashing-truncated-mass} 结合便证明了
+\begin{align*}
+ \E\sum_z\norm{U'(z)}^4
+ &\le \sum_q(w'_q)^2+\frac{3D^4M^2}{h}\\
+ &\le M^2\left(2\rho+\frac{2C^2}{D^2}+\frac{3D^4}{h}\right).
+\end{align*}
+因此，再用一次 Cauchy--Schwarz 不等式可得
+\begin{equation}\label{eq:hashing-truncated-maximum}
+ \E\max_z\norm{U'(z)}^2
+ \le\left(\E\sum_z\norm{U'(z)}^4\right)^{1/2}
+ \le M\sqrt{2\rho+\frac{2C^2}{D^2}+\frac{3D^4}{h}}.
+\end{equation}
+由不等式 $(a+b)^2\le2a^2+2b^2$ 以及
+式 \eqref{eq:hashing-truncation-error} 和
+式 \eqref{eq:hashing-truncated-maximum}，得到
+式 \eqref{eq:hashing-quantitative}。
+
+最后，令 $\varepsilon=\min\{\zeta,1\}$，选取
+\[
+ C=\frac{64}{\varepsilon},\qquad
+ D=\frac{8C}{\varepsilon},\qquad
+ \gamma=\frac{\varepsilon^2}{128},\qquad
+ 2^{s_0}\ge
+ \max\left\{\frac{192D^4}{\varepsilon^2},\frac{16}{\varepsilon}\right\}.
+\]
+若 $s\ge s_0$ 且 $\rho\le\gamma$，则
+式 \eqref{eq:hashing-quantitative} 中的平方根项至多为 $\varepsilon/4$。
+又有 $D\ge\sqrt C$，故其方括号内的另外两项分别至多为
+$\varepsilon/16$。所得上界为
+$3\varepsilon M/4\le\zeta M$，由此证得
+式 \eqref{eq:hashing-dispersion}，其中常数仅依赖于 $\zeta$。
+\end{proof}

@@ -1,0 +1,295 @@
+\section{通过共享前缀进行条件化}
+\label{sec:prefix}
+
+继续固定反馈顶点集 $F$（其代价至多为 $D$）及
+拓扑序 $\prec$，二者取自第~\ref{sec:ranks} 节。以下对图的检验
+或定义这些检验的数据进行采样时，我们采用定义该
+图所用的有限分布。特别地，拓扑序在这些
+抽取之前就已经固定，嵌入的分布不以任何
+检验顶点是否留存为条件。
+
+我们先指定一个将在每个偏置尺度上使用的分布。
+按秩展布的分布抽取 $\psi$。独立地均匀选取 $t$，
+取值范围为 $\{0,\ldots,T-1\}$，并抽取长度为 $t$ 的前缀数据，抽法如
+定义~\ref{def:prefix-data} 所述。于是
+$\mathbf s=(u_1,\ldots,u_t)$ 的坐标相互独立且服从分布 $\nu_U$，
+指标 $i_1,\ldots,i_t$ 相互独立且均匀分布在 $[M]$ 中，并且
+给定这些指标后，各集合 $P_j$ 相互独立，分别服从分布
+$\mu_{p_{i_j}}^X$。用
+\begin{equation}
+  \mathcal D
+  =\bigl(\psi,t,\mathbf s,(i_j,P_j)_{j=1}^t\bigr)
+  \label{eq:common-conditioning}
+\end{equation}
+表示这些共享数据。独立地抽取一条边 $e=(u,v)$，其分布为
+$\nu$。除非明确指定其他实验，涉及所采样端点的期望
+和概率都以这一联合分布为准，亦即
+$(\mathcal D,e)$ 的分布。特别地，其中 $(\mathcal D,u)$ 的边缘分布
+可通过抽取 $u\sim\nu_U$ 得到，并使该抽取独立于 $\mathcal D$。对
+$v\sim\nu_V$，相应结论也成立。
+
+\begin{definition}[条件函数]
+\label{def:conditioned-functions}
+对每个游戏顶点 $w$，固定一个标号
+$\lambda_w^\circ\in\Lambda_w$，使之独立于所有采样数据。
+给定 $\mathcal D$，设 $C_1,\ldots,C_{2^t}$ 为相应的有序前缀
+划分。若 $\mathbf s$ 良好，则定义其转变指标为
+\[
+  r_*=\min\{r:g_{\mathbf s}(C_{\le r})=1\}.
+\]
+对每个 $w\in U\cup V$，按下式定义一个以 $2^{\Lambda_w}$ 为定义域的函数，
+\[
+  f_w(R)=
+  \begin{cases}
+    g_{\mathbf s w}\bigl(E_w^{r_*}(R)\bigr),
+      &\text{若 $\mathbf s w$ 良好},\\
+    \ind{\lambda_w^\circ\in R},
+      &\text{否则},
+  \end{cases}
+\]
+其中，与式~\eqref{eq:comparison-sets} 一样，
+\[
+  E_w^r(R)
+  =(C_{<r}\times\Lambda_w)\cup(C_r\times R).
+\]
+当需要显式表示对共享数据的依赖时，就用
+$f_{w,\mathcal D}$ 代替 $f_w$。对 $0<p<1$，令
+\[
+  h_w(p)
+  =\E_{R\sim\mu_p^{\Lambda_w}} f_w(R),
+\]
+必要时类似地记作 $h_{w,\mathcal D}(p)$。这个期望
+是在固定该函数的条件下取的。
+\end{definition}
+
+即使有些前缀单元为空，这些定义仍然有效。
+事实上，在良好元组上，累积集合的比特是单调的，从
+$0$ 开始，以 $1$ 结束，见引理~\ref{lem:monotonicity}。因此存在
+唯一的转变，其特征为
+\begin{equation}
+  g_{\mathbf s}(C_{<r_*})=0,
+  \qquad g_{\mathbf s}(C_{\le r_*})=1.
+  \label{eq:prefix-transition}
+\end{equation}
+转变单元非空，因为加进一个空单元不可能改变
+比特。若 $\mathbf s w$ 良好，则 $\mathbf s$ 也良好，这是由
+引理~\ref{lem:compatibility} 得到的，因此
+定义~\ref{def:conditioned-functions} 中第一种情形只使用已有定义的 $r_*$。
+若 $\mathbf s$ 不良，则其所有扩充都不良，因而每个函数都
+采用第二种情形。
+
+对于良好扩充，由相容性与
+式~\eqref{eq:prefix-transition} 得到
+\[
+  f_w(\varnothing)=g_{\mathbf s}(C_{<r_*})=0,
+  \qquad
+  f_w(\Lambda_w)=g_{\mathbf s}(C_{\le r_*})=1.
+\]
+集合 $E_w^{r_*}(R)$ 随 $R$ 单调增大，因而此时 $f_w$ 单调。
+备用函数也具有相同的性质。因此，对于
+$\mathcal D$ 的\emph{每个}实现以及每个顶点 $w$，
+函数 $f_w$ 都单调，且在最小元处的值为 $0$，在最大元处的值为 $1$。整个
+函数族 $(f_w)_{w\in U\cup V}$ 由 $\mathcal D$ 确定，无须
+使用新抽取的边或尺度指标。
+
+我们将反复使用以下边缘概率界，
+\begin{equation}
+  \Pr[\mathbf s u\text{ 不良}]\le\rho,
+  \qquad
+  \Pr[\mathbf s v\text{ 不良}]\le\rho.
+  \label{eq:sampled-extension-bad}
+\end{equation}
+要得到这些界，只须以抽取的元组为条件应用
+引理~\ref{lem:goodness}，因为每个元组都与 $\psi$ 独立。
+这个论证并未断言所有扩充会同时
+良好。
+
+我们的目标是证明 $\E h_u(p_i)\ge p_i/4$ 对每个 $i\in[M]$
+在这同一分布下成立。为将接受概率与全前缀检验联系起来，
+我们在相继细化的过程中跟踪转变单元。对于
+良好的完整元组，每一步的隶属比特都将等于
+相应的条件函数值。由删除代价的界
+可知，以正概率，隶属比特为一的步数
+很大。然后对均匀选取的前缀长度取平均，
+便会得到所需的接受概率界。
+
+\begin{lemma}[转变单元的细化]
+\label{lem:prefix-refinement}
+抽取长度为 $T$ 的前缀数据及一个独立的嵌入 $\psi$。
+记 $\mathbf s_j=(u_1,\ldots,u_j)$，并设
+$C^{(j)}_1,\ldots,C^{(j)}_{2^j}$ 为深度 $j$ 处的划分。
+当 $j=0$ 时，该划分仅含一个单元 $\Lambda_{\varnothing}$。
+假设 $\mathbf s_T$ 良好，令 $\tau_j$ 为
+深度 $j$ 处的转变指标。则完整转变单元
+非空，并且对每个 $0\le j\le T$，
+\[
+  C^{(T)}_{\tau_T}
+  \subseteq C^{(j)}_{\tau_j}\times X^{T-j}.
+\]
+用 $\mathcal D_{j-1}$ 表示由同一嵌入、
+前 $j-1$ 个前缀槽位及确定的长度
+$j-1$ 组成的共享数据。对每个 $1\le j\le T$，槽位 $j$
+在整个完整转变单元中的隶属比特为
+\begin{equation}
+  \ind{\lambda_j\in P_j}
+  =f_{u_j,\mathcal D_{j-1}}(P_j)
+  \qquad
+  \text{对每个 }
+  (\lambda_1,\ldots,\lambda_T)\in C^{(T)}_{\tau_T}\text{ 成立}.
+  \label{eq:transition-membership}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+所有前缀都继承良好性。将深度为
+$j$ 的划分中若干单元的累积并集提升至完整乘积字母表后，就得到
+深度为 $T$ 的划分中某个分界处的累积并集。这是
+字典序排列的结果，因为较早单元的所有
+细化单元都排在较晚单元的所有细化单元之前。由
+引理~\ref{lem:compatibility}，在提升后的分界处，累积集合
+的比特就是它在深度 $j$ 处的比特。特别地，
+$C^{(j)}_{\tau_j}$ 两侧分界处的比特分别为 $0$ 和 $1$。
+由单调性可知，完整转变位于这两个分界之间，
+这就证明了所述包含关系。转变单元非空，
+因为空单元不能改变累积集合的比特。
+
+在第 $j$ 步，深度为 $(j-1)$ 的转变单元有两个子单元，
+隶属比特为 $1$ 的子单元排在前面，随后是隶属比特为 $0$ 的
+子单元。在两个子单元之间的分界处，累积并集
+恰好为
+\[
+  \bigl(C^{(j-1)}_{<\tau_{j-1}}\times X\bigr)
+  \cup
+  \bigl(C^{(j-1)}_{\tau_{j-1}}\times P_j\bigr).
+\]
+该集合在 $g_{\mathbf s_j}$ 下的比特为
+$f_{u_j,\mathcal D_{j-1}}(P_j)$。这里扩充
+$\mathbf s_{j-1}u_j=\mathbf s_j$ 良好，因而不会使用
+备用规则。两个子单元之前的比特为 $0$，两个子单元之后的比特
+为 $1$。因此转变落在第一个子单元中，当且
+仅当中间的比特为 $1$。若其中某个子单元为
+空，由它两侧分界处的两个集合相等
+也能得到相同的结论。完整转变是对选中子单元的细化，
+这就给出了式~\eqref{eq:transition-membership}。
+\end{proof}
+
+图~\ref{fig:prefix-refinement} 展示了两步
+细化的情形。图中每个单元都是标号元组的集合，其比特是
+$g$ 在以该单元为末项的累积并集上的值。
+\input{figures/prefix-refinement}
+
+该引理使用形式乘积字母表及严格成立的前缀提升
+恒等式。它不要求前缀中的游戏顶点
+互不相同。特别地，重复的顶点仍占据单独的
+槽位，有各自独立抽取的指标和
+隶属集。
+
+\begin{proposition}[每个尺度上的平均接受概率]
+\label{prop:prefix-lower-bound}
+在 $(\mathcal D,e)$ 的公共分布下，对每个 $i\in[M]$，
+\begin{equation}
+  \E h_u(p_i)\ge\frac{p_i}{4}.
+  \label{eq:prefix-lower-bound}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+考察
+定义~\ref{def:tests} 中的全前缀实验，取长度为 $T$ 的数据及
+一个独立的嵌入。将该实验中的概率与期望分别
+记为 $\Pr_{\mathrm{full}}$ 和 $\E_{\mathrm{full}}$。
+令 $Z_T$ 为其通配符检验顶点的标星集，令
+$\mathcal A$ 为如下事件，即 $\mathbf s_T$ 良好且其
+转变单元未标星。
+
+在每个完整单元上，标星谓词为常值，因为该单元中的所有标号
+元组都有相同的隶属向量，因而在各个尺度上的
+计数相同。设 $\mathbf s_T$
+良好且其转变单元被标星。在紧接该单元
+之前的分界处，令
+\[
+  E=C^{(T)}_{<\tau_T}\setminus Z_T.
+\]
+这恰好是分界之前各单元的未标星部分的
+并集。它包含在 $C^{(T)}_{<\tau_T}$ 中，而后者的
+比特为 $0$。此外，$E\cup Z_T$ 包含
+$C^{(T)}_{\le\tau_T}$，其比特为 $1$，因为把标星部分加进来后，
+之前所有被标星的单元都得以恢复，并且还包括整个
+被标星的转变单元。由单调性得
+\[
+  g_{\mathbf s_T}(E)=0,
+  \qquad g_{\mathbf s_T}(E\cup Z_T)=1.
+\]
+引理~\ref{lem:wildcard-forcing} 迫使我们删除这一检验
+顶点。
+
+全前缀族的总质量为 $H$，故其删除
+概率至多为 $D/H$。完整元组与
+嵌入相互独立，由引理~\ref{lem:goodness}，该元组不良的
+概率以 $\rho$ 为界。由此得到
+\begin{equation}
+  \Pr_{\mathrm{full}}(\mathcal A)
+  \ge 1-\rho-\frac{D}{H}
+  \ge\frac12.
+  \label{eq:full-prefix-favorable}
+\end{equation}
+最后一个不等式来自如下参数选择，
+$\rho\le\gamma\le1/4000$ 且 $D/H<1/8$。
+
+从该实验出发，定义 $\mathcal D_{j-1}$，定义方式与
+引理~\ref{lem:prefix-refinement} 相同。固定 $i\in[M]$，置
+\[
+  Y_i=\sum_{j=1}^T
+    \ind{i_j=i}\,
+    f_{u_j,\mathcal D_{j-1}}(P_j).
+\]
+在 $\mathcal A$ 上，转变单元未被标星，因而
+由 $Z_T$ 的定义及
+式~\eqref{eq:transition-membership} 可得
+$Y_i\ge p_iT/(2M)$。在其他所有结果上都有 $Y_i\ge0$，
+其中也包括某些条件函数使用
+备用规则的结果。因此，由
+式~\eqref{eq:full-prefix-favorable} 得到
+\begin{equation}
+  \E_{\mathrm{full}}Y_i\ge\frac{p_iT}{4M}.
+  \label{eq:full-prefix-count-lower}
+\end{equation}
+
+下面计算这一期望，计算时不以
+$\mathcal A$ 为条件。对每个 $j$，给定嵌入、
+前 $j-1$ 个前缀槽位及其中的所有数据，还有新
+顶点 $u_j$。函数
+$f_{u_j,\mathcal D_{j-1}}$ 由这些选择确定，
+因为对 $\mathbf s_j$ 的良好性检验以及任何备用
+选择均独立于新抽取的 $i_j$ 和 $P_j$。
+由于 $i_j$ 在 $[M]$ 中均匀分布，且 $P_j$ 的分布
+为 $\mu_{p_i}^X$，这里以 $i_j=i$ 为条件，故
+\[
+  \E_{\mathrm{full}}\!\left[
+    \ind{i_j=i} f_{u_j,\mathcal D_{j-1}}(P_j)
+    \,\middle|\,
+    \psi,(u_\ell,i_\ell,P_\ell)_{\ell<j},u_j
+  \right]
+  =\frac1M h_{u_j,\mathcal D_{j-1}}(p_i).
+\]
+条件数据及 $u_j$ 的边缘分布是
+$(\mathcal D,u)$ 在给定 $t=j-1$ 后的公共分布。
+事实上，新顶点服从分布 $\nu_U$，且独立于
+先前的槽位，这与独立抽取的边的
+大侧端点一样。因此
+\begin{align*}
+  \E_{\mathrm{full}}Y_i
+  &=\frac1M\sum_{j=1}^T
+      \E\bigl[h_u(p_i)\mid t=j-1\bigr]\\
+  &=\frac TM\E h_u(p_i).
+\end{align*}
+结合式~\eqref{eq:full-prefix-count-lower}，
+即证得式~\eqref{eq:prefix-lower-bound}。
+\end{proof}
+
+上述共享分布，即
+式~\eqref{eq:common-conditioning} 中的分布，并不随
+$i$ 改变。对整条链有利的事件只用于给出
+一个非负随机和的下界，并未被用作
+计算期望时的条件，而该期望正是将此和与
+$\E h_u(p_i)$ 联系起来的依据。

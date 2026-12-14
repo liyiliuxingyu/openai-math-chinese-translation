@@ -1,0 +1,374 @@
+\section{利用隐藏坐标译码}
+\label{sec:decoding}
+
+现在将命题~\ref{prop:extraction} 给出的 Fourier 质量
+转化为原仿射游戏的一个标号赋值。困难在于，这一
+质量是在固定行上下文后度量的。位于 $X$ 侧顶点处的标号赋值者
+不知道其关联边上的投影，因此通常无法
+将这一上下文提升到自己的标号空间。为了解决这一问题，
+我们重复游戏坐标，预置其中一个坐标，使得
+上下文以及潜在重采样行在该坐标上的线性系数为零。
+隐藏预置的坐标就能使所得
+分布与原分布接近。
+此时通过未知投影进行的比较只涉及 $2s$ 个
+自由位移，故其损失与 $n$ 和 $T$ 无关。
+
+本节始终固定各割表。我们使用前面各节的树
+参数和行坐标。对于每一种
+切片 $\mathcal D$ 和节点 $v\in\mathcal D$ 的选择，固定如下
+坐标变换，
+\[
+ R\longleftrightarrow (L,\Gamma),\qquad
+ L=(L_{gb})_{g\in[s],\,b\in\{0,1\}}\in H^{2s},
+ \quad \Gamma\in H^{k-2s},
+\]
+具体做法是按确定性的顺序选取相应的代表叶节点。
+该变换只用行坐标的加法，仅依赖于
+树和 $v$。特别地，它与仿射型的拉回可交换。
+质量 $m_q$ 始终是针对这些坐标以及
+式~\eqref{eq:mass} 中对切片上的表取均匀平均而言的。
+
+\subsection{去掉行光滑化}
+
+令 $R^{\mathrm{new}}_1,\ldots,R^{\mathrm{new}}_k$ 为相互独立的均匀随机
+元，取值于 $H$，另独立地令 $B_1,\ldots,B_k$ 为 Bernoulli
+变量，满足 $\Pr(B_i=1)=1-r$。置
+\[
+ E_i=B_iR^{\mathrm{new}}_i,
+ \qquad E=(E_1,\ldots,E_k).
+\]
+对任意固定行数组 $R$，数组 $R+E$ 的分布是
+检验所用的单个副本中行重采样的分布。用 $(E_L,E_\Gamma)$
+表示 $E$ 在上述线性变量代换下的坐标。
+
+\begin{lemma}[去掉光滑化]\label{lem:unsmooth}
+对每组固定的 $\underline y$、$\mathcal D$、$v$、$\Gamma$、
+$F_{\mathrm{out}}$ 及标号 $q\in\mathcal A$，有
+\begin{equation}\label{eq:unsmooth}
+ m_q(\bar G_{\underline y};\Gamma,F_{\mathrm{out}})
+ \leq
+ \E_{E,\,\underline e\mid\underline y}
+ m_q(G_{\underline e};\Gamma+E_\Gamma,F_{\mathrm{out}}).
+\end{equation}
+这里噪声 $E$ 与按条件分布采样的边
+元组 $\underline e$ 相互独立。
+\end{lemma}
+
+\begin{proof}
+在固定的上下文中，将 $(L,F_{\mathcal D})$ 的函数视为一个
+实 Hilbert 空间中的元素，这个空间采用均匀概率测度。
+令 $\Pi_q$ 为投到如下位移 Fourier 指标上的正交投影，
+即指标 $Q$ 满足 $Q_{g0}+Q_{g1}=q$ 对每个 $g$ 成立。此时相应的
+质量就是该投影的范数平方。由恒等式
+\[
+ \bar G_{\underline y}(L,\Gamma,F)
+ =\E_{E,\,\underline e\mid\underline y}
+ G_{\underline e}(L+E_L,\Gamma+E_\Gamma,F)
+\]
+以及 Hilbert 空间的范数平方的凸性即得所需
+不等式。事实上，平移 $E_L$ 与 $\Pi_q$ 可交换，而且
+保持其范数不变，因为对每个位移 Fourier 系数，它只是
+乘上一个符号。
+\end{proof}
+
+在每个标号空间上选定一个次序，此后始终固定它，并定义
+\begin{equation}\label{eq:decoder-choice}
+ q^*=q^*(\underline y,\mathcal D,v,\Gamma,F_{\mathrm{out}})
+ \in\operatorname*{arg\,max}_{q\in\mathcal A}
+ m_q(\bar G_{\underline y};\Gamma,F_{\mathrm{out}})
+\end{equation}
+其中出现并列时用该次序作出选择。这一定义使用原来的
+条件边平均以及原来的行光滑化算子。
+下文修改行数据的分布时，这个定义
+保持不变。
+
+采样 $\underline y$、切片、在切片中均匀选取的节点、上下文及
+外部各表，采样方式见命题~\ref{prop:extraction}，随后
+采样 $R^{\mathrm{new}}$、$B$ 和 $\underline e\mid\underline y$。
+将该命题与引理~\ref{lem:unsmooth} 结合得到
+\begin{equation}\label{eq:unplanted-score}
+ \E\,m_{q^*}(G_{\underline e};
+              \Gamma+E_\Gamma,F_{\mathrm{out}})
+ \geq p_*\theta.
+\end{equation}
+此期望中的质量位于 $[0,1]$ 内，因为 $G_{\underline e}$ 的
+绝对值至多为一。
+
+\subsection{预置一个坐标}
+
+将每个仿射行用下列空间上的坐标写出，
+$\mathcal A=(\F^n)^T$。除了唯一的常数项外，该行
+还有由 $n$ 个线性系数组成的块，对 $T$ 个槽位中的每一个都有这样一个块。
+对槽位 $a\in[T]$，令 $Z_a$ 为下述事件，即第 $a$ 个槽位上的块
+在全部 $k-2s$ 个上下文行以及全部 $k$ 个潜在行
+$R^{\mathrm{new}}_i$ 中都为零。我们不对任何常数
+项施加条件。在原来的未预置分布下，
+\begin{equation}\label{eq:zero-slot-probability}
+ p_0:=\Pr(Z_a)=2^{-n(2k-2s)}.
+\end{equation}
+给定深度、切片与节点后，各事件 $Z_a$ 相互
+独立，因为它们涉及相互独立且均匀的系数所组成的
+互不相交的块。
+
+\emph{预置实验}均匀选取一个标记 $a_*\in[T]$，并
+将 $a_*$ 处的这些块设为零。所有其他行系数、
+噪声掩码、外部各表以及游戏边都保持
+原来的分布。等价地，给定 $a_*=a$ 后，
+这就是以 $Z_a$ 为条件的未预置分布。
+
+\begin{lemma}[隐藏预置的坐标]\label{lem:planting}
+设 $\mathsf U$ 为未预置分布，设 $\mathsf P$ 为预置后
+忘掉标记所得的分布。这两个分布都取在如下完整数据上，
+\[
+ \bigl(\underline e,J_0,\mathcal D,v,F_{\mathrm{out}},
+        \Gamma,R^{\mathrm{new}},B\bigr).
+\]
+则
+\begin{equation}\label{eq:planting-tv}
+ \TV(\mathsf P,\mathsf U)
+ \leq \frac12\sqrt{\frac{1-p_0}{Tp_0}}
+ \leq \frac{1}{2\sqrt{Tp_0}}.
+\end{equation}
+因此，若
+\begin{equation}\label{eq:decoder-repetition}
+ T\geq\frac{1}{p_0(p_*\theta)^2},
+\end{equation}
+则在预置分布下有
+\begin{equation}\label{eq:planted-score}
+ \E_{\mathsf P}\,m_{q^*}(G_{\underline e};
+               \Gamma+E_\Gamma,F_{\mathrm{out}})
+ \geq \frac{p_*\theta}{2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+令 $Z=\sum_{a=1}^T\one_{Z_a}$。对均匀标记取条件密度的
+平均，得到
+\[
+ \frac{d\mathsf P}{d\mathsf U}=\frac{Z}{Tp_0}.
+\]
+给定树数据后，$Z$ 服从二项分布，其
+参数为 $T,p_0$，这些参数不依赖于树数据。
+因此，由 Cauchy--Schwarz 不等式可得
+\[
+ \TV(\mathsf P,\mathsf U)
+ =\frac12\E_{\mathsf U}\abs{\frac{Z}{Tp_0}-1}
+ \leq\frac12\sqrt{\frac{1-p_0}{Tp_0}}.
+\]
+式~\eqref{eq:unplanted-score} 的分值是一个取值于 $[0,1]$ 的
+函数，自变量为不含标记的上述数据。特别地，
+$q^*$ 是式~\eqref{eq:decoder-choice} 中定义的固定函数。
+它不使用标记，对于所采样的关联边也只使用其
+$Y$ 侧的端点，且不使用采样的噪声。它与
+零值槽位之间的统计依赖没有造成困难。该分值在
+两个分布下的期望之差的绝对值至多为二者的全变差距离。
+因此，由式~\eqref{eq:unplanted-score} 和
+式 \eqref{eq:decoder-repetition} 推出
+式~\eqref{eq:planted-score}。
+\end{proof}
+
+\subsection{仿射限制下的 Fourier 质量}
+
+下一个初等观察结果说明译码中的损失来自何处。
+设 $\rho:\widetilde{\mathcal A}\to\mathcal A$ 为仿射满射，
+其每个纤维有两个元素，记
+\[
+ \widetilde H=\Aff(\widetilde{\mathcal A},\F),\qquad
+ \iota=\rho^*:H\hookrightarrow\widetilde H.
+\]
+在仿射型向量空间上，拉回是线性的，即使
+$\rho$ 具有非零的平移部分也是如此。$\iota$ 的像
+余维为一，且 $\iota(\one)=\one$。
+相应的对偶限制映射
+$\iota^*:\widetilde H^*\to H^*$ 的每个纤维都有两个元素，且它在
+求值泛函上与 $\rho$ 一致。
+
+\begin{lemma}[位移质量的限制]\label{lem:restriction}
+固定上下文及外部各表。设
+$\widetilde f(\widetilde L,F_{\mathcal D})$ 为一个函数，它的自变量取自
+$\widetilde H^{2s}$ 和切片上的表。假设其位移 Fourier
+支撑满足各对的和相同这一性质，即
+\[
+ \widetilde Q_{g0}+\widetilde Q_{g1}
+ =\widetilde Q_{h0}+\widetilde Q_{h1}
+ \quad\text{对所有 }g,h\in[s]\text{ 成立}.
+\]
+置 $f(L,F_{\mathcal D})=
+\widetilde f(\iota L,F_{\mathcal D})$，其中 $\iota$ 作用于每个
+位移。对每个标号 $q\in\mathcal A$，有
+\begin{equation}\label{eq:restriction-mass}
+ m_q(f)\leq 2^{2s}
+       \sum_{\substack{\widetilde q\in\widetilde{\mathcal A}\\
+                       \rho(\widetilde q)=q}}
+          \widetilde m_{\widetilde q}(\widetilde f).
+\end{equation}
+两端的质量都采用公共和的定义，见
+式~\eqref{eq:mass}，其中分别使用各自的仿射行空间。
+\end{lemma}
+
+\begin{proof}
+对切片上各表的任一固定选法，由 Fourier 反演和
+特征标的正交性得到
+\[
+ \widehat f(Q)=
+ \sum_{\substack{\widetilde Q\\
+                  \iota^*\widetilde Q_{gb}=Q_{gb}\ \forall g,b}}
+       \widehat{\widetilde f}(\widetilde Q).
+\]
+该和有 $2^{2s}$ 个指标。因此其绝对值的平方至多
+为 $2^{2s}$ 乘以各加项的
+绝对值的平方之和。现在对所有 $Q$ 求和，其中各对的和为 $q$。右端每个非零
+系数都有一个公共和 $\widetilde q$，它的
+限制为 $q$。此外，
+\[
+ \widetilde q(\one)=\widetilde q(\iota(\one))=q(\one)=1,
+\]
+故 $\widetilde q$ 是求值泛函，从而是标号，属于
+$\widetilde{\mathcal A}$，并且 $\rho(\widetilde q)=q$。
+每个提升后的指标仅被计数一次。对切片上的各表取
+平均，即证得式~\eqref{eq:restriction-mass}。
+\end{proof}
+
+\subsection{端点标号赋值者}
+
+式~\eqref{eq:planted-score} 是关于完整边元组的平均。
+为了将其转化为原游戏的一个标号赋值，我们把输入边
+放在预置坐标处，并公开所有其他边。零
+系数保证所需的上下文提升无须知道
+输入边上的投影。
+
+\begin{proposition}[译码]\label{prop:decoding}
+假设命题~\ref{prop:extraction} 的提取结论
+对常数 $p_*,\theta>0$ 成立。若 $T$ 满足
+式~\eqref{eq:decoder-repetition}，则原仿射
+游戏的值具有如下下界，
+\begin{equation}\label{eq:decoded-value}
+ \Val(\mathcal G)\geq 2^{-2s}\frac{p_*\theta}{2}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+我们构造随机化的标号赋值者，它们仅使用自己的端点
+及共享随机性。整个游戏及固定的割表
+都可作为背景数据使用。为了给出游戏值的下界，
+我们无须对标号赋值者的效率作任何断言。
+
+\paragraph{共享数据和 $Y$ 侧标号赋值者。}
+给定一个按原边分布取得的随机输入边 $e=(x,y)$，
+均匀选取一个公开标记 $a_*\in[T]$。在每个其他槽位，
+公开采样一条独立的边，包括其端点及
+投影。将输入边插到带标记的槽位。它的
+投影只用于分析，不会向任一
+标号赋值者透露。给定任意标记后，所得的完整边
+元组服从乘积边分布，故该元组独立于
+标记。每个标号赋值者知道自己的端点元组，双方都知道
+带标记槽位以外的所有边。
+
+按上述预置实验公开采样深度、切片、节点、外部各表、上下文、
+潜在行和掩码。
+行采样使用固定的字母表维数、公开的
+树坐标和标记，且独立于输入边。
+这些数据连同边元组恰好服从预置
+分布，即式~\eqref{eq:planted-score} 中使用的分布。$Y$ 侧标号赋值者
+组成其端点元组 $\underline y$，计算标号 $q^*$，
+所用公式为式~\eqref{eq:decoder-choice}，并输出带标记的
+分量 $q^*_{a_*}$。计算所用的所有量都是
+该标号赋值者可以获得的，特别地，定义
+$\bar G_{\underline y}$ 的条件平均可以利用游戏和
+割这些固定背景数据计算出来。它不使用实际带标记的
+边或其投影。
+
+\paragraph{$X$ 侧标号赋值者。}
+为了定义 $X$ 侧标号赋值者，将 $\mathcal A$ 中带标记的因子
+替换为 $X$ 侧的字母表，
+\[
+ \widetilde{\mathcal A}
+ =\prod_{a\ne a_*}\F^n\ \times\ \F^{n+1},
+\]
+其中各因子按原来槽位的次序排列。令
+$\mathcal B=(\F^{n+1})^T$。完整的投影分解为
+\[
+ \mathcal B\xrightarrow{\ \kappa\ }
+ \widetilde{\mathcal A}\xrightarrow{\ \rho\ }\mathcal A.
+\]
+这里 $\kappa$ 在每个无标记槽位处为公开的边投影，
+在带标记槽位处为恒等映射。而 $\rho$ 在
+每个无标记槽位处为恒等映射，在带标记槽位处为未知的映射 $\pi_e$。
+因此，$\kappa$ 为 $X$ 侧标号赋值者所知，而 $\rho$ 仅在
+分析中使用。
+
+预置的零系数意味着，$\Gamma$ 及
+$R^{\mathrm{new}}$ 中的每一行在带标记槽位处的线性系数块都为零。
+同一结论也适用于 $E$、$E_\Gamma$ 以及
+$\Gamma'=\Gamma+E_\Gamma$，因为噪声掩码和上下文变换
+只涉及数乘和行相加。因此，
+$\widetilde\Gamma'=\rho^*\Gamma'$ 为 $X$ 侧标号赋值者所知，
+它可通过保持每个无标记的系数以及常数项
+不变，并将所有带标记的系数置零而得到。
+这种描述无须知道 $\pi_e$，也无须知道其仿射
+平移部分。
+
+$X$ 侧标号赋值者构造如下有界原始函数，
+\[
+ \widetilde G(\widetilde R,F)
+ =\sigma^o_{\underline x}
+   \bigl(W_{\widetilde{\mathcal A}}(\widetilde R,F)
+                \circ\kappa\bigr),
+ \qquad \widetilde R\in\widetilde H^k.
+\]
+将其上下文固定为 $\widetilde\Gamma'$，将其外部各表固定为
+公开的 $F_{\mathrm{out}}$，使全部 $2s$ 个位移在
+$\widetilde H$ 中保持自由。令
+$\widetilde m_{\widetilde q}$ 为它的各个质量。这些质量非负，
+且对所有标号的和至多为一，这是由 Parseval 恒等式及
+$\abs{\widetilde G}\leq1$ 得到的。标号赋值者采样标号
+$\widetilde q$，对每个标号，以至少为
+$\widetilde m_{\widetilde q}$ 的概率采样到它，将一切剩余的
+概率分配给一个固定标号。它使用额外的独立
+公开均匀随机数，按该分布采样，并
+输出 $\widetilde q$ 的带标记分量。这一采样
+不使用 $q^*$。
+
+\paragraph{在采样边上比较。}
+下面验证限制引理的假设，以便将这些
+概率与分值作比较。对任意 $h\in\widetilde H$，将一对
+子节点的两个生成集中的行都平移 $h$，就会使
+门 $v$ 的输出乘以 $(-1)^{h(\widetilde l)}$，这里考虑的是每个标号
+$\widetilde l$ 处的值。在两个不同的子节点对上施加这一位移，
+该输出将保持不变，从而整个字也不变。这些操作
+只平移自由位移，并保持上下文不变。
+因此，由特征标的正交性可知，每个位移 Fourier
+指标（属于 $\widetilde G$）都具有公共和。此论证对
+所有门表的每一种固定选法均成立。
+
+字生成与行的拉回可交换，这对每个
+标号逐点成立。由于 $\pi_{\underline e}=\rho\circ\kappa$，将
+$\widetilde G$ 的每个自由位移限制到 $\rho^*H$，恰好得到
+$G_{\underline e}$，其上下文为 $\Gamma'$，各表与原来相同。
+映射 $\rho$ 的每个纤维都有两个元素，故可应用引理~\ref{lem:restriction}
+得到
+\[
+ \sum_{\rho(\widetilde q)=q^*}\widetilde m_{\widetilde q}
+ \geq 2^{-2s}
+ m_{q^*}(G_{\underline e};\Gamma',F_{\mathrm{out}}).
+\]
+以全部预置数据为条件，左端给出了
+采样得到的完整标号投影到 $q^*$ 的概率下界。
+特别地，该事件意味着带标记的输入边
+得到满足。取平均并利用式~\eqref{eq:planted-score}，
+得到成功概率至少为 $2^{-2s}p_*\theta/2$。
+
+最后，固定所有共享随机性，包括用于
+采样 $X$ 侧标号的均匀随机数。同一组固定数据在
+每个端点处定义这两个策略，故它们给出原游戏的一个确定性
+标号赋值。它们关于共享随机性所取的平均值
+具有刚证明的下界，所以某个固定选择
+可以达到这个下界。这就证明了式~\eqref{eq:decoded-value}。
+\end{proof}
+
+译码损失依赖于 $s,p_*,\theta$，从而依赖于目标
+割值间隙，但与字母表维数及重复
+长度无关。因此，在将游戏的可靠性选得小于
+式~\eqref{eq:decoded-value} 的右端后，就可以固定
+字母表维数，再选取 $T$，取法见
+式~\eqref{eq:decoder-repetition}。
