@@ -1,0 +1,586 @@
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\usepackage{xurl}
+\usepackage{booktabs,array,longtable,enumitem}
+\usepackage{tikz}
+\usepackage{listings,graphicx,needspace,flafter,placeins}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
+\usepackage[unicode,bookmarksnumbered=true,bookmarksdepth=3,hypertexnames=false,colorlinks=true,linkcolor=blue!45!black,
+  citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={不存在有限维双 Lipschitz 嵌入的 Hilbert 空间倍增子集},
+  pdfauthor={OpenAI}}
+\newtheorem{theorem}{定理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{remark}[theorem]{注}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\av}[2]{\frac{1}{|#1|}\int_{#1} #2}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\inner}[2]{\langle #1,#2\rangle}
+\DeclareMathOperator{\diam}{diam}
+\raggedbottom
+\allowdisplaybreaks[2]
+\usepackage[expansion=false]{microtype}
+\usepackage{bookmark}
+\renewcommand{\proofname}{证明}
+\setlength{\emergencystretch}{2em}
+\title{不存在有限维双 Lipschitz 嵌入的 Hilbert 空间倍增子集}
+\author{OpenAI}
+\date{2026 年 9 月 25 日}
+\begin{document}
+\maketitle
+\begin{abstract}
+每个无穷维实 Banach 空间都含有一个紧的倍增子集，它不能双 Lipschitz 嵌入任何有限维实赋范空间。倍增常数有一个与环境 Banach 空间无关的普适上界。这就否定地回答了 Lang--Plaut 问题，即使仅考虑 Hilbert 空间的紧子集也是如此。
+\end{abstract}
+\tableofcontents
+
+\section{引言}
+\label{sec:introduction}
+称度量空间 $(X,d)$ \emph{具有倍增性且倍增常数至多为 $\lambda$}，是指 $X$ 中的每个球都能用至多 $\lambda$ 个半径为其一半、球心在 $X$ 中的球覆盖。称映射 $f:X\to\R^k$ 为\emph{失真至多为 $D$ 的双 Lipschitz 嵌入}，是指存在尺度 $a>0$ 使得
+\[
+ a\,d(x,y)\le\norm{f(x)-f(y)}\le Da\,d(x,y)
+ \qquad(x,y\in X).
+\]
+我们要求目标维数 $k$ 和失真 $D$ 均有限。
+
+有限维欧氏空间的每个子集都具有倍增性。Lang 和 Plaut 提出，Hilbert 空间的每个倍增子集是否都能双 Lipschitz 嵌入某个有限维欧氏空间，见 \cite[问题 2.4]{LP}，该问题在 \cite[问题 1]{NN} 中重述。Gupta、Krauthgamer 和 Lee 在算法降维的背景下独立提出了这个问题 \cite[第 6 节，问题 1]{GKL}。假设中已经给出了一个 Hilbert 空间中的实现，因而问题在于，有了度量覆盖复杂度的界，能否将坐标数降至有限个欧氏坐标，同时使所有距离的变化都限于一个固定倍数之内。
+
+改变度量后，Assouad 定理给出了肯定的结论。每个倍增度量空间在采用距离 $d^\alpha$ 时都容许这样的嵌入，其中 $0<\alpha<1$ \cite{Assouad}。这一操作称为\emph{雪花化}。Naor 和 Neiman 证明，当 $\alpha$ 接近 $1$ 时，目标维数可以只用倍增常数来控制，与 $\alpha$ 无关 \cite[定理 1.2]{NN}。失真界仍依赖于雪花化指数。对 Hilbert 空间的有限子集，Gottlieb 和 Krauthgamer 在雪花化后得到了失真任意接近一的嵌入，维数依赖于倍增常数、指数以及所允许的失真 \cite[定理 1.2]{GK}。Lang--Plaut 问题关注的是原来的距离 $d$，即使允许任意有限的维数和失真也是如此。
+
+对于指数 $p>2$，Lafforgue 和 Naor 构造了 $L_p$ 的倍增子集，它们无法双 Lipschitz 嵌入任何有限维欧氏空间 \cite[定理 1.1]{LN}。Bartal、Gottlieb 和 Neiman 独立地利用细薄的 Laakso 构型得到了 $\ell_p$ 的倍增子集的降维障碍 \cite{BGN}。Baudier、\'Swi\k{e}cicki 和 Swift 随后给出了 $\ell_q$（$q>2$）中相应的固定集定理的初等证明 \cite[定理 1]{BSS}。这些结果涉及的环境空间指数严格大于二，并未解决 Hilbert 空间的情形。Schioppa 在 \cite{Schioppa} 中宣布得到了否定答案，但在指出其中的对偶性论证可能存在问题后撤回了预印本。
+
+我们给出这个问题的否定答案。
+\begin{theorem}\label{thm:main}
+存在一个固定子集 $S$，它位于实空间 $\ell_2$ 中，配备诱导的 Hilbert 距离，倍增常数至多为 $76800$，且无法以任何有限失真双 Lipschitz 嵌入 $\R^k$，其中 $k$ 为任意正整数。
+\end{theorem}
+特别地，单靠倍增常数给出的维数界和失真界不可能对 Hilbert 空间的所有倍增子集都成立。
+
+利用归一化的高斯级数，同一个度量空间在 $L_p([0,1];\R)$ 中有等距实现，这对每个 $1\le p<\infty$ 都成立。第~\ref{sec:lp} 节给出这一推论及其与以往 $L_p$ 中的障碍之间的关系。第~\ref{sec:banach} 节在每个无穷维实 Banach 空间中，包括在 Hilbert 空间中，构造了一个构成障碍的紧集，它的倍增常数有普适界，且无法双 Lipschitz 嵌入任何有限维实赋范空间。
+
+\subsection{构造与证明策略}
+证明将覆盖论证与导数给出的障碍结合起来。用微分法排除欧氏嵌入已有相当长的历史。在测度具有倍增性且 Poincar\'e 不等式成立的假设下，Cheeger 的框架给出了这样的障碍 \cite[第 14 节，定理 14.3]{Cheeger}。Laakso 的不可嵌入性论证给出了一个相关的分离与伸长原理，即分支彼此分离会迫使某个子线段上的伸长率增大 \cite[第 4 节，定理 4.1]{Laakso}。本文的分析步骤用到了在 $\R^2$ 的开子集上对 Lipschitz 映射作普通的欧氏微分，以及一个二次方差恒等式。我们利用字典序极值依次处理导数矩阵的两列，再利用交点将这两列的小幅变化转化为装填障碍。我们先描述几何构造。
+
+\paragraph{稀疏尺度与公共片。}
+在每个尺度 $r_j=1000^{-j}$ 上，我们给宽度为 $r_j$ 的水平条带和宽度为 $W_jr_j$ 的竖直条带周期性地涂上 $N_j$ 种颜色。这里 $N_j,W_j$ 为预先固定的正整数，使得每个正整数对都出现无穷多次。选取单位向量 $e_{j,i}$，每一层的每种颜色各对应一个，这些向量两两正交且均与底平面正交。对底点 $p\in\R^2$，颜色 $i$ 所对应的位移 $r_je_{j,i}$ 在下述条件下是允许的，即 $p$ 位于该颜色的某个水平条带或竖直条带内。$S$ 中的点带有有限多个这样的位移。第~\ref{sec:construction} 节定义这个集合并证明倍增界。对任意观测半径，较粗尺度的坐标固定，较细尺度的坐标的总直径很小，至多有一个中间层为覆盖提供标号。
+
+现在假设存在嵌入 $f$，将其归一化，使 Lipschitz 下界常数为一，上界常数为 $D$。固定一组有限支撑的位移坐标并让 $p$ 变化，得到从底平面的一个开子集到 $\R^k$ 的映射，我们称这个映射为一个\emph{片}。若 $F$ 是一个片，$F_i$ 是在某个未使用的层上添加颜色 $i$ 的位移而得到的片，该层的尺度为 $r$，则在允许添加该位移的每一点都有
+\[
+ \norm{F_i(p)-F(p)}\le Dr
+\]
+这里水平和竖直两个方向上的限制属于同一个映射 $F_i$。我们的目标是对每种颜色各找出一条水平线和一条竖直线，使得沿着这些线的相对偏移量 $(F_i-F)/r$ 几乎为常数。
+
+\paragraph{两个导数极值和两种不同的误差界。}
+每个片的导数都有水平和竖直两列。第~\ref{sec:extrema} 节将这两列的范数平方所组成的所有数对取闭包，选出最大的第一坐标 $A$，再选出最大的第二坐标 $B$，后一步仅在第一坐标为 $A$ 的数对中进行。在这个极值数对附近，导数的平均值接近参考向量就会迫使均方变差很小。分析中用到的就是这种初等的刚性。
+
+固定嵌入参数 $k,D$，再固定颜色数 $N$，使之大于半径为 $D$ 的球在 $\R^k$ 中所能容纳的两两距离大于一的点的最大个数。对每个正整数 $n$，在近极值片的一个充分小的区域内，使用满足 $(N_j,W_j)=(N,n)$ 的某个反复出现的层。记其位移尺度为 $r$，则一个周期块中每种颜色各有一行和一列，块的宽度为 $Nnr$，高度为 $Nr$。在第~\ref{sec:energy} 节中，由第一个极值得到的水平导数误差，其均方乘以 $n^2$ 后趋于零。这个因子补偿了水平线段更长所带来的影响。宽的竖直条带首先迫使沿竖直方向选出的那些片的水平导数的范数平方的平均值趋于 $A$。然后第二个极值给出趋于零的竖直方向均方误差，这里无须引入增长的因子。对于后一估计，紧性就已足够，无须给出第二个极值的定量模。
+
+\paragraph{利用交点从小幅变化导出矛盾。}
+第~\ref{sec:crossings} 节选定一个周期块，并在每个方向上对每种颜色各选一条线，使误差达到所要求的小量。绝对连续性将导数估计转化为这些线上的相对偏移量近乎恒定这一性质。在颜色 $i$ 的行与颜色 $m$ 的列的交点处，若 $i\ne m$，则两种位移均被允许，且相应的源点相距 $\sqrt2\,r$。因此，将相对偏移量传递到选定的同色交点，就得到 $N$ 个彼此分离的向量，它们都位于半径为 $D$ 的同一个球中，所在空间为 $\R^k$。欧氏体积比较与 $N$ 的选取相矛盾。整个论证中所用的集合始终固定，只有片、局部矩形及所用的反复出现的层随 $n$ 变化。
+
+\subsection{约定}
+记 $\N=\{1,2,\ldots\}$。在定理~\ref{thm:main} 的证明中，所有范数都是欧氏范数或 Hilbert 范数。设 Lipschitz 映射 $F$ 定义在 $\R^2$ 的一个开子集上，用 $F_x,F_y$ 表示其几乎处处有定义的导数矩阵的两列。对可积函数 $h$，若其定义域 $E$ 的面积为正且有限，记
+\[
+ \langle h\rangle_E=\frac{1}{|E|}\int_E h.
+\]
+平均所取的区域已明确时，在记号 $\langle h\rangle$ 中省去 $E$。
+
+\section{子集及其倍增界}
+\label{sec:construction}
+我们先构造该集合，构造过程不依赖于任何目标映射。尽管颜色数无界，位移尺度之间的迅速分离仍将给出一致的覆盖界。
+
+选定一个序列 $(N_j,W_j)_{j\ge1}$，它由 $\N^2$ 中的数对组成，每个数对都出现无穷多次，选定后不再改变。例如，可将有限列表 $\{1,\ldots,m\}^2$ 按 $m=1,2,\ldots$ 的顺序依次拼接。置 $r_j=1000^{-j}$，并令
+\[
+ \mathcal H=\R^2\oplus\bigoplus_{j\ge1}\R^{N_j}
+\]
+为 Hilbert 直和。它与实空间 $\ell_2$ 等距。用 $e_{j,i}$（$1\le i\le N_j$）表示第 $j$ 个直和项中的坐标向量。
+
+在第 $j$ 层，给水平条带
+\[
+ \{(x,y):qr_j<y<(q+1)r_j\},\qquad q\in\mathbb Z,
+\]
+按剩余类着色，颜色 $i\in\{1,\ldots,N_j\}$ 由 $q\equiv i-1\pmod{N_j}$ 确定。对竖直条带
+\[
+ \{(x,y):qW_jr_j<x<(q+1)W_jr_j\}
+\]
+采用相同的周期性着色。将颜色为 $i$ 的水平条带与竖直条带各自的并集分别记作 $H_{j,i}$ 和 $V_{j,i}$，并置
+\[
+ U_{j,i}=H_{j,i}\cup V_{j,i}.
+\]
+特别地，$U_{j,i}$ 为开集。
+
+定义 $S\subset\mathcal H$，使其由如下各点组成
+\begin{equation}\label{eq:set}
+ (p,w),\qquad p\in\R^2,\quad w=(w_j)_{j\ge1},
+\end{equation}
+其中 $w$ 具有有限支撑，且各层可相互独立地选取
+\[
+ w_j=0\quad\text{或}\quad w_j=r_je_{j,i}\text{，其中某个 }i\text{ 满足 }p\in U_{j,i}.
+\]
+总是允许取零，即使在条带边界上也是如此。在下文中，$S$ 及其定义中所用的参数都不依赖于所考虑的嵌入。
+
+\begin{proposition}\label{prop:doubling}
+$S$ 的倍增常数至多为 $300\cdot16^2=76800$。
+\end{proposition}
+\begin{proof}
+固定一个半径为 $t>0$、球心在 $S$ 中的球。$w_j$ 的任意两个不同取值之间的距离至少为 $r_j$。因此，在满足 $r_j>t$ 的每一层，球中各点的相应坐标都与球心相同。
+
+满足 $t/64<r_j\le t$ 的中间层至多有一个，因为相邻半径之比为 $1000$。该球在每个底坐标轴上的投影都包含在长为 $2t$ 的某个区间内。这样一个区间至多与 $\lfloor2t/r_j\rfloor+2\le129$ 个宽为 $r_j$ 的条带相交，同一上界也适用于宽为 $W_jr_j\ge r_j$ 的条带。因此，在中间层上，连同零在内，可用标号少于 $300$ 个。
+
+对球中任意两点，细尺度坐标之间的距离满足如下估计
+\begin{equation}\label{eq:tail}
+ \sum_{r_j\le t/64}\norm{w_j-w'_j}^2
+ \le 2\sum_{r_j\le t/64}r_j^2
+ \le\frac{2}{1-10^{-6}}\left(\frac{t}{64}\right)^2
+ <\left(\frac{t}{32}\right)^2.
+\end{equation}
+在底平面上取一个边长为 $2t$ 且包含上述投影的正方形，将其划分为 $16^2$ 个边长为 $t/8$ 的单元，边界任意分配。根据球中各点所属的单元及其中间层坐标（若存在）对它们分组。在同一组内，粗尺度坐标和中间层坐标分别相同，在底平面上投影的直径至多为 $\sqrt2\,t/8$，而细尺度坐标由式 \eqref{eq:tail} 控制。因此每一组的直径都小于
+\[
+ t\sqrt{\frac{2}{64}+\frac{1}{1024}}=\frac{\sqrt{33}}{32}t<\frac t2.
+\]
+从每个非空组各选一点作为球心，就得到了所需的用 $S$ 中的球构成的覆盖。
+\end{proof}
+
+\section{片与极值导数}
+\label{sec:extrema}
+现在假设存在一个嵌入，并从它的所有片中提取一个由导数数据组成的紧集。依次最大化两个坐标将分别限制两个方向上的变差。
+
+由于 $S$ 包含所有位移坐标都为零的底平面，它不可能嵌入 $\R^0$。为求矛盾，假设对某个有限的 $k\ge1$ 和有限的 $D\ge1$，存在映射 $f:S\to\R^k$ 满足
+\begin{equation}\label{eq:bilip}
+ \norm{z-z'}\le\norm{f(z)-f(z')}\le D\norm{z-z'}
+ \qquad(z,z'\in S).
+\end{equation}
+将各坐标的选择固定为一个有限支撑的元组 $w$，令
+\[
+ \Omega_w=\{p:(p,w)\in S\}.
+\]
+若在各个非零层上有 $w_j=r_je_{j,i_j}$，则
+\[
+ \Omega_w=\bigcap_{j:w_j\ne0}U_{j,i_j}.
+\]
+这是有限多个开集的交。对零元组，相应的空族之交为 $\R^2$。只要定义域非空，就将映射
+\[
+ F_w:\Omega_w\to\R^k,\qquad F_w(p)=f(p,w),
+\]
+称为一个\emph{片}。它是 $D$-Lipschitz 的，因为相应的源点只有底坐标不同。即使其定义域不连通，这一点仍然成立。
+
+由 Rademacher 定理，每个片在其定义域上几乎处处可微 \cite[定理 3.1]{Heinonen}。其导数矩阵的各列的范数至多为 $D$。由 Lebesgue 微分定理，几乎每个点 $p$ 也都是这两列的 Lebesgue 点，见 \cite[定理 32 和习题 33]{Tao}。在这样的点处，记 $u=F_x(p)$ 和 $v=F_y(p)$，则均方误差满足
+\begin{equation}\label{eq:good}
+ \lim_{l\downarrow0}\left\langle\norm{F_x-u}^2+\norm{F_y-v}^2\right\rangle_{Q(p,l)}=0,
+\end{equation}
+其中 $Q(p,l)$ 为以该点为中心、边长为 $l$ 的正方形。事实上，由有界性可将 Lebesgue 微分定理给出的范数的平均收敛加强为均方收敛，而通过比较面积可以用正方形代替球。称这些既是可微点又是 Lebesgue 点的点为\emph{良好点}，它们在每个片的定义域中构成满测度集。
+
+令 $K$ 为下述所有数对在 $[0,D^2]^2$ 中的闭包
+\[
+ (\norm{F_x(p)}^2,\norm{F_y(p)}^2)
+\]
+其中遍取所有片及其良好点。这是一个非空紧集。定义
+\begin{equation}\label{eq:AB}
+ A=\max\{s:(s,t)\in K\},\qquad
+ B=\max\{t:(A,t)\in K\}.
+\end{equation}
+于是 $(A,B)\in K$。这个紧集及这两个数在整个论证中保持固定。下一个引理说明按此次序最大化坐标的好处。若第一坐标相对于 $A$ 的平均亏损趋于零，则第二坐标的平均值在极限中不能超过 $B$。
+
+\begin{lemma}[字典序最大值附近的性质]\label{lem:compact}
+设 $D>0$，设 $K\subseteq[0,D^2]^2$ 为非空紧集，并定义
+$A=\max\{s:(s,t)\in K\}$ 和 $B=\max\{t:(A,t)\in K\}$。
+对每个 $\varepsilon>0$，存在 $\delta>0$ 使得
+\[
+ (s,t)\in K,\quad s>A-\delta\quad\Longrightarrow\quad t\le B+\varepsilon.
+\]
+因此，若定义在概率空间上的可测数对 $(s_n,t_n)$ 取值于 $K$ 且 $\mathbb E(A-s_n)\to0$，则
+$\limsup_n\mathbb E t_n\le B$。
+\end{lemma}
+\begin{proof}
+若第一个断言不成立，就能在 $K$ 中找到一个序列，其第一坐标趋于 $A$，第二坐标大于 $B+\varepsilon$。取一个收敛子列就会与 $B$ 的定义矛盾。对于第二个断言，由 Markov 不等式得到
+\[
+ \mathbb P\{A-s_n\ge\delta\}\le\frac{\mathbb E(A-s_n)}{\delta},
+ \qquad
+ \mathbb E t_n\le B+\varepsilon+
+ D^2\frac{\mathbb E(A-s_n)}{\delta}.
+\]
+先令 $n\to\infty$，再令 $\varepsilon\downarrow0$。
+\end{proof}
+
+这个引理给出了范数平方的平均值的上界。为了利用这个界证明相对于参考向量的变差很小，我们还将控制平均向量，并利用初等恒等式
+\begin{equation}\label{eq:variance}
+ \left\langle\norm{G-a}^2\right\rangle
+ =\left\langle\norm{G}^2\right\rangle-\norm a^2
+       -2\inner{a}{\langle G\rangle-a}.
+\end{equation}
+我们还将用到沿线段的积分。区间上的 Lipschitz 映射绝对连续，其增量逐分量等于其导数的积分 \cite[定理 3.3]{Heinonen}。由 Fubini 定理，在片的开定义域内几乎每条水平或竖直线段上，这些沿直线的导数几乎处处等于相应的偏导数。对于未包括在内的端点，我们取该 Lipschitz 映射在线段上限制的唯一单侧极限。映射所满足的界在这些极限下仍然成立。
+
+\section{近极值矩形与两个能量估计}
+\label{sec:energy}
+本节将证明新增片的偏移量变化很小，给出的水平估计足以处理越来越长的行，竖直估计则适用于归一化高度固定的列。紧集 $K$ 及嵌入都已固定。
+
+固定一个整数
+\begin{equation}\label{eq:N}
+ N>(1+2D)^k.
+\end{equation}
+对每个正整数 $n$，选取一个片 $F$ 和该片上的一个良好点，设此点处导数的两列为 $u,v$，要求
+\begin{equation}\label{eq:nearmax}
+ 0\le A-\norm u^2<n^{-4},\qquad
+ |B-\norm v^2|<n^{-4}.
+\end{equation}
+由于 $(A,B)\in K$ 属于由实际良好点给出的数对所成集合的闭包，可以作出这样的选取。选取正方形 $Q^0$，使其边长为 $l$，中心为该点，闭包包含在片的定义域内，并且
+\begin{equation}\label{eq:baseerror}
+ \left\langle\norm{F_x-u}^2+\norm{F_y-v}^2\right\rangle_{Q^0}<n^{-8}.
+\end{equation}
+这个片、这些向量及 $l$ 都可以依赖于 $n$。
+
+选取第 $j$ 层，使之高于该片的有限支撑所涉及的所有层，且满足
+\begin{equation}\label{eq:fine}
+ (N_j,W_j)=(N,n),\qquad Nnr_j<\frac{l n^{-8}}{100}.
+\end{equation}
+由于每个数对都会重复出现无穷多次，这样的选取是可能的。置 $r=r_j$。第 $j$ 层的周期块宽为 $Nnr$，高为 $Nr$，顶点为 $(aNnr,bNr)$，这里 $a,b$ 为整数。在 $Q^0$ 内选取一个矩形 $Q$，使其除边界线外由完整的周期块铺成。为与网格对齐，每个坐标区间至多截去两个周期的长度，故该矩形的边长 $L_x,L_y$ 满足 $L_x,L_y\ge l/2$。特别地，
+\begin{align}
+ \left\langle\norm{F_x-u}^2+\norm{F_y-v}^2\right\rangle_Q&<4n^{-8},\label{eq:Qerror}\\
+ \frac r{L_x},\frac r{L_y}&<\frac{n^{-9}}{50N}.\label{eq:ratio}
+\end{align}
+
+对每个 $1\le i\le N$，令 $F_i$ 表示从 $F$ 出发，添加 $re_{j,i}$（位于第 $j$ 层）所得的片。用 $w$ 表示 $F$ 对应的元组，则添加后得到的元组具有有限支撑，符合要求，且相应的定义域恰为 $\Omega_w\cap U_{j,i}$。特别地，同一个映射 $F_i$ 在 $H_{j,i}$ 和 $V_{j,i}$ 落入 $Q$ 的部分上均有定义。由式 \eqref{eq:bilip}，
+\begin{equation}\label{eq:offset}
+ \norm{F_i-F}\le Dr
+ \quad\text{在 }Q\cap(H_{j,i}\cup V_{j,i})\text{ 上}.
+\end{equation}
+
+在网格边界以外，按如下方式定义 $G_H^x$，即选取 $(F_i)_x$，其指标由水平条带的颜色 $i$ 确定。类似地，定义 $G_V^x,G_V^y$ 时按竖直条带的颜色选取 $(F_i)_x,(F_i)_y$。在 $Q$ 上几乎处处有
+\begin{equation}\label{eq:Kbounds}
+ \norm{G_H^x}^2\le A,\qquad
+ (\norm{G_V^x}^2,\norm{G_V^y}^2)\in K.
+\end{equation}
+事实上，对这里用到的有限多个片中的每一个，良好点都构成满测度集。映射 $f$、它的目标参数 $k,D$、集合 $K$ 以及各数 $A,B,N$ 始终保持固定。
+
+\begin{proposition}[各向异性能量估计]\label{prop:energy}
+对每个 $n\in\N$，按上述方式选取 $F,F_i,Q,u,v,r$ 及相应的导数场，使之满足式 \eqref{eq:nearmax}--\eqref{eq:ratio}。则当 $n\to\infty$ 时，
+\begin{align}
+ n^2\left\langle\norm{G_H^x-F_x}^2\right\rangle_Q&\longrightarrow0,\label{eq:horizontal}\\
+ \left\langle\norm{G_V^y-F_y}^2\right\rangle_Q&\longrightarrow0.\label{eq:vertical}
+\end{align}
+\end{proposition}
+因子 $n^2$ 用以补偿水平线段长达 $Nnr$ 所带来的影响，而竖直线段的长度为 $Nr$。
+\begin{proof}
+本证明中的所有平均都在 $Q$ 上取。
+
+\paragraph{按水平条带选取。}
+在颜色为 $i$ 的水平条带内部，片 $F_i$ 横跨 $Q$ 的整个宽度。沿水平线段积分 $(F_i-F)_x$ 并使用式 \eqref{eq:offset}，所得的两端函数值之差的范数至多为 $2Dr$。关于 $y$ 取平均，再对式 \eqref{eq:Qerror} 应用 Cauchy--Schwarz 不等式，得到
+\begin{equation}\label{eq:Hmean}
+ \norm{\langle G_H^x\rangle-u}
+ \le\frac{2Dr}{L_x}+2n^{-4}.
+\end{equation}
+因此，由式 \eqref{eq:variance}、\eqref{eq:nearmax} 及 \eqref{eq:Kbounds} 可得
+\begin{align*}
+ \left\langle\norm{G_H^x-u}^2\right\rangle
+ &\le A-\norm u^2+2\norm u\norm{\langle G_H^x\rangle-u}\\
+ &\le(1+4D)n^{-4}+4D^2r/L_x.
+\end{align*}
+利用式 \eqref{eq:Qerror} 及 \eqref{eq:ratio} 得到显式估计
+\begin{equation}\label{eq:Hrate}
+ n^2\left\langle\norm{G_H^x-F_x}^2\right\rangle
+ \le 2(1+4D)n^{-2}+\frac{4D^2}{25N}n^{-7}+8n^{-6},
+\end{equation}
+这就证明了式 \eqref{eq:horizontal}。
+
+对于按竖直条带的选取，我们先在宽度为 $nr$ 的条带上对水平导数取平均。将同样的端点误差 $2Dr$ 除以这一较大的条带宽度，就会使选出的水平导数的平均值趋于 $u$。所选导数的范数平方几乎处处至多为 $A$，因而其范数平方的平均值必定趋于 $A$。引理~\ref{lem:compact} 将给出对竖直导数的范数平方的平均值的控制，而无须给定收敛速率。
+
+\paragraph{按竖直条带选取时导数的第一列。}
+关于 $x$ 积分，对宽度为 $nr$ 的各个完整竖直条带分别进行。在每个条带内，$F_i-F$ 的端点误差至多为 $2Dr$。因此
+\begin{equation}\label{eq:Vxmean}
+ \norm{\langle G_V^x\rangle-u}\le\frac{2D}{n}+2n^{-4}.
+\end{equation}
+这一估计将各条带上的积分分别算出再求和，因而允许所选取的函数在条带边界发生跳跃。
+
+置 $\eta_n=\langle A-\norm{G_V^x}^2\rangle$。由式 \eqref{eq:Kbounds}，此量非负。在恒等式 \eqref{eq:variance} 中舍去非负的左端，得到
+\begin{align}
+ 0\le\eta_n
+ &\le A-\norm u^2+2\norm u\norm{\langle G_V^x\rangle-u}\notag\\
+ &\le (1+4D)n^{-4}+\frac{4D^2}{n}\longrightarrow0.\label{eq:eta}
+\end{align}
+对式 \eqref{eq:Kbounds} 中的数对应用引理~\ref{lem:compact}，所用测度为 $Q$ 上的归一化面积测度。得到
+\begin{equation}\label{eq:Vynorm}
+ \limsup_{n\to\infty}\left\langle\norm{G_V^y}^2\right\rangle\le B.
+\end{equation}
+
+\paragraph{按竖直条带选取时导数的第二列。}
+每个竖直条带的内部都纵贯 $Q$ 的整个高度。关于 $y$ 积分，然后使用式 \eqref{eq:Qerror}，得到
+\begin{equation}\label{eq:Vymean}
+ \norm{\langle G_V^y\rangle-v}\le\frac{2Dr}{L_y}+2n^{-4}\longrightarrow0.
+\end{equation}
+由于 $\norm v\le D$ 且 $\norm v^2\to B$，由式 \eqref{eq:variance}、\eqref{eq:Vynorm} 及 \eqref{eq:Vymean} 可得
+\[
+ 0\le\left\langle\norm{G_V^y-v}^2\right\rangle
+ \le\left\langle\norm{G_V^y}^2\right\rangle-\norm v^2
+       +2D\norm{\langle G_V^y\rangle-v}.
+\]
+此上界的上极限至多为零，因而非负的方差趋于零。特别地，无须向量 $v$ 本身收敛。将这一点与式 \eqref{eq:Qerror} 结合，即证得式 \eqref{eq:vertical}。
+\end{proof}
+
+\section{由交点推出违反装填界的矛盾}
+\label{sec:crossings}
+我们利用这两个能量估计，在同一个周期块上沿两个方向分别为每种颜色找出一条线。这些线的交点将给出应用欧氏装填界所需的彼此分离的向量。
+
+选取一个完整的周期块 $P\subset Q$，使得非负的组合能量
+\[
+ n^2\norm{G_H^x-F_x}^2+\norm{G_V^y-F_y}^2
+\]
+在该块上的平均值不大于它在 $Q$ 上的平均值。将其在 $P$ 上的平均值记为 $\varepsilon_n$。命题~\ref{prop:energy} 给出 $\varepsilon_n\to0$。这个块宽为 $Nnr$，高为 $Nr$，且每种颜色在其中恰占一行和一列。
+
+对每种颜色 $i$，其对应行的面积为 $|P|/N$。因此由 Fubini 定理，在该行内部可以选取一条水平线段 $y=y_i$，使之横跨 $P$，且满足
+\begin{equation}\label{eq:rowline}
+ \frac{1}{Nnr}\int_{\text{行线段}}
+ n^2\norm{(F_i-F)_x}^2\,dx\le2N\varepsilon_n.
+\end{equation}
+同样，选取 $x=x_i$，使它位于颜色为 $i$ 的列的内部，并使
+\begin{equation}\label{eq:colline}
+ \frac{1}{Nr}\int_{\text{列线段}}
+ \norm{(F_i-F)_y}^2\,dy\le2N\varepsilon_n.
+\end{equation}
+这些线可以同时从使偏导数与沿线导数相符的满测度集中选取。若 $\varepsilon_n=0$，则选取能量为零的线。水平坐标和竖直坐标可以独立选取。
+
+在相应的定义域上记 $h_i=(F_i-F)/r$，这里将定义域限制在 $P$ 中。由绝对连续性和 Cauchy--Schwarz 不等式，在每条选定的水平线段上有
+\[
+ \diam h_i(\text{线段})
+ \le\frac{Nnr}{r}\left(\frac{1}{Nnr}\int\norm{(F_i-F)_x}^2\,dx\right)^{1/2}
+ \le N\sqrt{2N\varepsilon_n}.
+\]
+对每条选定的竖直线段，利用式 \eqref{eq:colline} 和线段长度 $Nr$ 得到完全相同的界。置
+\begin{equation}\label{eq:omega}
+ \omega_n=N\sqrt{2N\varepsilon_n}\longrightarrow0,
+ \qquad z_i=h_i(x_i,y_i).
+\end{equation}
+由式 \eqref{eq:offset}，$\norm{z_i}\le D$。沿线限制为 Lipschitz 映射时，其在每一点处的振荡都可由其导数的积分控制，因而无须断言它在交点处可微。
+
+\begin{figure}[!hb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex]
+ \fill[blue!10] (0,0.7) rectangle (6,1.4);
+ \fill[orange!15] (3.7,0) rectangle (5.1,3.2);
+ \draw[gray!65] (0,0) rectangle (6,3.2);
+ \draw[gray!45,dashed] (0,0.7)--(6,0.7) (0,1.4)--(6,1.4);
+ \draw[gray!45,dashed] (3.7,0)--(3.7,3.2) (5.1,0)--(5.1,3.2);
+ \draw[blue!70!black,thick,->] (1.0,1.05)--(4.4,1.05);
+ \draw[orange!80!black,thick,->] (4.4,2.6)--(4.4,1.05);
+ \fill (1.0,1.05) circle (2pt) node[above=3pt,fill=white,inner sep=1.5pt] {$p_i=(x_i,y_i)$};
+ \fill (4.4,2.6) circle (2pt) node[above left] {$p_m=(x_m,y_m)$};
+ \fill (4.4,1.05) circle (2pt) node[below left=3pt and 3pt,fill=white,inner sep=1.3pt] {$c=(x_m,y_i)$};
+ \node[blue!70!black,left] at (0,1.05) {行 $i$};
+ \node[orange!80!black,above] at (4.4,3.2) {列 $m$};
+ \draw[<->] (0,-.5)--node[below] {$Nnr$}(6,-.5);
+ \draw[<->] (6.5,0)--node[right] {$Nr$}(6.5,3.2);
+\end{tikzpicture}
+\caption{$i\ne m$ 时的周期块示意图。在 $c$ 处两个标号均被允许，行允许标号 $i$，列允许标号 $m$。二者归一化偏移量之间的距离至少为 $\sqrt2$。沿箭头传递时，$h_i$ 和 $h_m$ 的改变量各至多为 $\omega_n$，所以 $z_i=h_i(p_i)$ 和 $z_m=h_m(p_m)$ 之间的距离至少为 $\sqrt2-2\omega_n$。图中块与条带的比例仅作示意。}
+\label{fig:crossing}
+\end{figure}
+
+对 $i\ne m$，两个新增标号 $re_{j,i}$ 及 $re_{j,m}$ 在 $(x_m,y_i)$ 处均被允许，前者由颜色为 $i$ 的行允许，后者由颜色为 $m$ 的列允许。相应的源点间距离恰为 $\sqrt2\,r$，因而由式 \eqref{eq:bilip} 得
+\[
+ \norm{h_i(x_m,y_i)-h_m(x_m,y_i)}\ge\sqrt2.
+\]
+如图~\ref{fig:crossing} 所示，沿颜色为 $i$ 的行和颜色为 $m$ 的列传递，得到下式。
+\[
+ \norm{z_i-z_m}\ge\sqrt2-2\omega_n>1
+\]
+只要 $n$ 充分大，此式就对所有数对都成立。由于 $N$ 固定，这些不等式可以同时成立。
+
+我们得到了 $N$ 个点，它们在半径为 $D$ 的球内，所在空间为 $\R^k$，且两两间的距离大于一。以它们为中心、半径为 $1/2$ 的开球两两不交，且都包含在半径为 $(D+1/2)$ 的球内。比较欧氏体积，得到
+\[
+ N(1/2)^k\le(D+1/2)^k,\qquad N\le(1+2D)^k,
+\]
+这与式 \eqref{eq:N} 矛盾。因此不存在满足式 \eqref{eq:bilip} 的映射。结合命题~\ref{prop:doubling}，便证明了定理~\ref{thm:main}。\qed
+
+\section{关于有限 \texorpdfstring{$p$}{p} 的函数空间的一个推论}
+\label{sec:lp}
+利用归一化的高斯级数，可以在实函数空间 $L_p[0,1]$ 中等距实现同一个固定的度量空间，这对每个有限的 $p\ge1$ 都成立。
+
+\begin{corollary}[有限 $p$ 时的函数空间中的障碍]\label{cor:lp}
+对每个实数 $1\le p<\infty$，固定的度量空间 $S$（见定理~\ref{thm:main}）与某个子集 $S_p$ 等距，该子集所在的空间为 $L_p([0,1];\R)$，这里 $[0,1]$ 配备 Lebesgue 测度。赋予诱导的 $L_p$ 度量后，$S_p$ 的倍增常数至多为 $76800$，且无论允许多大的有限失真，它都不能双 Lipschitz 嵌入任何有限维实赋范空间。
+\end{corollary}
+\begin{proof}
+固定 $p$，选取相互独立的标准实高斯随机变量 $(g_i)_{i\ge1}$，其定义域为配备 Lebesgue 测度的 $[0,1]$。置 $c_p=(\mathbb E|g_1|^p)^{1/p}\in(0,\infty)$。对每个具有有限支撑的实数序列 $a$，其相应的和 $\sum_i a_i g_i$ 是中心化的高斯随机变量，方差为 $\sum_i a_i^2$，因而
+\[
+ \norm{\sum_i a_i g_i}_{L_p}=c_p\left(\sum_i a_i^2\right)^{1/2}.
+\]
+对 $x\in\ell_2$，将同一恒等式应用于尾和，可知部分和在 $L_p$ 中构成 Cauchy 列。因此，由完备性（也包括 $p=1$ 的情形），可定义
+\[
+ J_p x=c_p^{-1}\lim_{m\to\infty}\sum_{i=1}^m x_i g_i
+ \quad\text{在 }L_p([0,1];\R)\text{ 中}.
+\]
+取极限可证 $J_p$ 为线性映射，且
+$\norm{J_p x-J_p y}_{L_p}=\norm{x-y}_2$。于是 $S_p=J_p(S)$ 与 $S$ 等距，因而其倍增常数保持不变。
+
+零维目标空间不可能容纳 $S_p$ 的单射像。若 $f:S_p\to Y$ 为到某个实赋范空间中的双 Lipschitz 嵌入，且该空间的维数为有限正整数 $k$，则选取线性同构 $T:Y\to\R^k$。由有限维空间上范数的等价性，$T$ 是具有有限失真的双 Lipschitz 映射。于是复合映射 $T\circ f\circ J_p|_S$ 将与定理~\ref{thm:main} 矛盾。
+\end{proof}
+
+Lafforgue 和 Naor 在 $p>2$ 时证明了以欧氏空间为目标空间的定性固定集障碍，并在其定理~1.1 后面的一段中记述，$1<p\le2$ 时的相应问题在当时尚未解决，同时指出 $p=1$ 时已有更强的结果，见文献~\cite[定理 1.1 及其后一段]{LN}。定理~\ref{thm:main} 处理了 $p=2$ 的情形，而推论~\ref{cor:lp} 则在 $1<p<2$ 时回答了以有限维欧氏空间为目标空间的上述定性固定集问题。这一传递没有引入新的度量构造。推论~\ref{cor:lp} 所涉及的源空间是函数空间 $L_p[0,1]$，并非坐标空间 $\ell_p$。下文关于紧集的结果则是另一次传递，适用于任意无穷维 Banach 源空间。
+
+在 $L_p$ 中对有限集降维时，若 $1<p<\infty$ 且 $p\ne2$，
+则允许目标维数依赖于集合的基数~\cite[定理~1.1]{OpenAI2026LpReduction}，
+这与推论~\ref{cor:lp} 中固定的无穷集所给出的障碍有所不同。
+
+\section{无穷维 Banach 空间中的紧集障碍}
+\label{sec:banach}
+借助经典的 Dvoretzky 定理，可以将定理~\ref{thm:main} 的有限见证集放入任意无穷维实 Banach 空间中。将这些有限点簇按等比速率缩小后取并集，再添上其极限点，所得集合是紧集，且仍有一致的倍增常数上界。
+
+\begin{corollary}[Banach 空间中的紧集障碍]\label{cor:banach}
+存在普适常数 $\Lambda$，使得每个无穷维实 Banach 空间 $B$ 都包含一个紧子集 $K_B$，其倍增常数至多为 $\Lambda$，且无论允许多大的有限失真，它都不能双 Lipschitz 嵌入任何有限维实赋范空间。子集 $K_B$ 可以依赖于 $B$，但其选取与目标维数及失真无关。
+\end{corollary}
+\begin{proof}
+记 $d_S$ 为 $S$ 上诱导的 Hilbert 距离，置 $\lambda=76800$。下文采用闭球，同样的估计也适用于开球。
+
+\paragraph{有限见证集。}
+对每个 $k\in\N$ 和每个有限的 $A\ge1$，都存在一个有限集，它是 $S$ 的子集，且不存在到 $\R^k$ 中失真至多为 $A$ 的嵌入。事实上，假设每个有限子集都存在这样的嵌入，并固定 $o\in S$。对每个 $x\in S$，令
+\[
+ Q_x=\{u\in\R^k:\norm u\le A d_S(o,x)\}.
+\]
+乘积 $\prod_{x\in S}Q_x$ 是紧的。在这个乘积中，每个约束
+\[
+ d_S(x,y)\le\norm{f(x)-f(y)}\le A d_S(x,y)
+\]
+都定义了一个闭集。这些闭集具有有限交性质。有限多个约束只涉及有限多个点，将这些点连同 $o$ 一起嵌入，平移使 $o$ 映到零点，再将所得映射除以它的尺度下界，便满足这些约束，且各点的像落在相应的 $Q_x$ 中。将所有其余坐标置为零。由乘积的紧性便得到一个满足全部约束的映射，与定理~\ref{thm:main} 矛盾。
+
+对每个 $j\in\N$，选取有限集 $X_j\subset S$，使它不存在到 $\R^j$ 中失真至多为 $j$ 的嵌入。每个 $X_j$ 至少含有两个点。这些选取在考虑 $K_B$ 的任何目标空间之前就已作出。
+
+\paragraph{配置与点簇的倍增性。}
+固定一个无穷维实 Banach 空间 $B$。经典的有限维 Dvoretzky 定理~\cite[第~7~节]{Dvoretzky} 按文献~\cite[定理~1.1]{COO} 中重述的形式，给出一个线性嵌入 $T_j$，它将 $X_j$ 张成的有限维 Hilbert 空间嵌入 $B$，其失真严格小于二。一维情形是显然的。对 $T_j$ 作重标度后，可采用如下估计
+\[
+ d_S(x,y)\le\norm{T_jx-T_jy}_B\le2d_S(x,y)
+ \qquad(x,y\in X_j).
+\]
+我们只用到了 Dvoretzky 定理的这一定性有限维形式。
+
+每个 $Y_j=T_j(X_j)$ 的倍增常数都至多为 $\lambda_0=\lambda^4$，该界对 $j$ 和 $B$ 一致成立。为说明这一点，考虑原像 $E$，它对应于 $Y_j$ 中半径为 $R$、中心为 $T_jx$ 的球。此原像包含在 $S$ 中半径为 $R$、中心为 $x$ 的球内。连续四次将半径减半，便可将这个 $S$ 中的球用至多 $\lambda^4$ 个 $S$ 中半径为 $R/16$ 的球覆盖。在其中每个与 $E$ 相交的球内选取 $x_0\in E$。同一球内任意其他的 $x'\in E$ 均满足
+\[
+ \norm{T_jx'-T_jx_0}_B
+ \le2d_S(x',x_0)
+ \le2\left(\frac R{16}+\frac R{16}\right)
+ =\frac R4\le\frac R2.
+\]
+因此，以选出的点 $T_jx_0$ 为中心便得到所需的覆盖，且中心都在 $Y_j$ 中。
+
+\paragraph{紧集的组装及其覆盖估计。}
+固定单位向量 $v\in B$，置 $a_j=2^{-j}$ 及 $\eta=1/100$。由于 $Y_j$ 有限，通过平移和正比例缩放，可将它配置为一个点簇
+\[
+ C_j\subset B_B(a_jv,\eta a_j).
+\]
+将上述配置视为从 $X_j$ 出发的映射时，其失真严格小于二，且 $C_j$ 的倍增常数仍至多为 $\lambda_0$。置
+\[
+ K_B=\{0\}\cup\bigcup_{j\ge1}C_j.
+\]
+对 $z\in C_j$，有 $\norm z_B\le(1+\eta)a_j$。因此，$K_B$ 中的每个序列或者在 $0$ 和有限多个点簇构成的集合内有一个常值子列，或者有一个子列，其点簇指标趋于无穷且该子列收敛到 $0$。故 $K_B$ 是紧的。
+
+固定 $x\in K_B$ 和 $r>0$。所有满足 $a_j\le r/4$ 的点簇连同 $0$ 一起，都被 $K_B$ 中的一个球 $B_{K_B}(0,r/2)$ 覆盖，因为
+\[
+ \norm z_B\le(1+\eta)a_j\le\frac{101}{400}r<\frac r2
+ \qquad(z\in C_j,\ a_j\le r/4).
+\]
+中心 $0$ 不必属于被覆盖的球。令
+\[
+ I=\{j:C_j\cap B_{K_B}(x,r)\ne\varnothing,\ a_j>r/4\}.
+\]
+这是一个有限集。若 $i<j$、$p\in C_i$ 且 $q\in C_j$，则 $a_j\le a_i/2$，且
+\[
+ \norm{p-q}_B
+ \ge(a_i-a_j)-\eta(a_i+a_j)
+ \ge\left(\frac12-\frac{3\eta}{2}\right)a_i
+ =\frac{97}{200}a_i.
+\]
+若 $|I|\ge2$，取其中最小的指标 $i$ 和任意另一个指标 $j\in I$。从这两个点簇与 $B_{K_B}(x,r)$ 的交集中各取一点，两点间的距离至多为 $2r$，故 $a_i\le400r/97$。于是由 $I$ 索引的全部尺度都落在 $(r/4,(400/97)r]$ 内。其中最大尺度与最小尺度之比严格小于 $1600/97<32$，故这样的二进尺度至多有五个。若 $|I|=1$，其唯一的尺度可以任意大，但我们无须对该尺度作任何估计。
+
+对每个 $j\in I$，选取 $y_j\in C_j\cap B_{K_B}(x,r)$。该交集包含在 $C_j$ 的内蕴球 $B_{C_j}(y_j,2r)$ 中。两次应用点簇的倍增性，便可用至多 $\lambda_0^2$ 个 $C_j$ 中半径为 $r/2$ 的球覆盖此内蕴球。在 $K_B$ 中取球心和半径分别与上述各球相同的球，也能覆盖该交集。包括只有一个点簇的情形在内，需覆盖的点簇至多有五个，因此，覆盖尾部的那个球连同这些覆盖，总共用到的球数至多为
+\[
+ 1+5\lambda_0^2\le1+6\lambda^8
+\]
+，这些球的球心全在 $K_B$ 中。这就证明了一个普适的倍增常数上界，可取 $\Lambda=1+6\lambda^8$。
+
+\paragraph{对每个有限维目标空间的障碍。}
+假设 $K_B$ 存在到一个有限维实赋范空间中的有限失真双 Lipschitz 嵌入。由于 $K_B$ 不止一个点，零维情形不可能发生。在正维情形下，选取从目标空间到 $\R^k$ 上的一个线性同构。由有限维空间上范数的等价性，这个同构是双 Lipschitz 的，故通过复合可得一个嵌入 $f:K_B\to\R^k$，其失真为某个有限值 $D$。选取整数 $j\ge k$，使得 $j\ge2D$。将从 $X_j$ 到 $C_j$ 上失真小于二的配置映射、$f$ 的限制以及等距包含映射 $\R^k\hookrightarrow\R^j$ 依次复合，便得到一个从 $X_j$ 到 $\R^j$ 中的嵌入，其失真严格小于 $2D\le j$。这与 $X_j$ 的选取矛盾。
+\end{proof}
+
+\begin{thebibliography}{99}
+\bibitem{Assouad}
+P. Assouad, \emph{Plongements lipschitziens dans $\R^n$},
+Bulletin de la Soci\'et\'e Math\'ematique de France \textbf{111} (1983), 429--448.
+\href{https://doi.org/10.24033/bsmf.1997}{doi:10.24033/bsmf.1997}.
+译名《到 $\R^n$ 中的 Lipschitz 嵌入》。
+\bibitem{BGN}
+Y. Bartal, L.-A. Gottlieb, and O. Neiman, \emph{On the impossibility of dimension reduction for doubling subsets of $\ell_p$},
+SIAM Journal on Discrete Mathematics \textbf{29} (2015), 1207--1222.
+\href{https://doi.org/10.1137/140977655}{doi:10.1137/140977655}.
+译名《论 $\ell_p$ 的倍增子集降维的不可能性》。
+\bibitem{BSS}
+F. P. Baudier, K. \'Swi\k{e}cicki, and A. Swift, \emph{No dimension reduction for doubling subsets of $\ell_q$ when $q>2$ revisited},
+Journal of Mathematical Analysis and Applications \textbf{504} (2021), no.~2, 125407.
+\href{https://doi.org/10.1016/j.jmaa.2021.125407}{doi:10.1016/j.jmaa.2021.125407}.
+译名《再论 $q>2$ 时 $\ell_q$ 的倍增子集不能降维》。
+\bibitem{COO}
+F. Catrina, S. Ostrovska, and M. I. Ostrovskii, \emph{Dvoretzky-type theorem for locally finite subsets of a Hilbert space},
+Annales de l'Institut Fourier \textbf{75} (2025), no.~6, 2565--2607.
+\href{https://doi.org/10.5802/aif.3672}{doi:10.5802/aif.3672}.
+译名《Hilbert 空间的局部有限子集的 Dvoretzky 型定理》。
+\bibitem{Cheeger}
+J. Cheeger, \emph{Differentiability of Lipschitz functions on metric measure spaces},
+Geometric and Functional Analysis \textbf{9} (1999), no.~3, 428--517.
+\href{https://doi.org/10.1007/s000390050094}{doi:10.1007/s000390050094}.
+译名《度量测度空间上 Lipschitz 函数的可微性》。
+\bibitem{Dvoretzky}
+A. Dvoretzky, \emph{Some results on convex bodies and Banach spaces},
+in Proceedings of the International Symposium on Linear Spaces
+(Jerusalem, 1960), Jerusalem Academic Press, Jerusalem;
+Pergamon Press, Oxford, 1961, 123--160.
+译名《关于凸体与 Banach 空间的若干结果》。
+\bibitem{GK}
+L.-A. Gottlieb and R. Krauthgamer, \emph{A nonlinear approach to dimension reduction},
+Discrete \& Computational Geometry \textbf{54} (2015), no.~2, 291--315.
+\href{https://doi.org/10.1007/s00454-015-9707-9}{doi:10.1007/s00454-015-9707-9}.
+译名《降维的一种非线性方法》。
+\bibitem{GKL}
+A. Gupta, R. Krauthgamer, and J. R. Lee, \emph{Bounded geometries, fractals, and low-distortion embeddings},
+Proceedings of the 44th Annual IEEE Symposium on Foundations of Computer Science (2003), 534--543.
+\href{https://doi.org/10.1109/SFCS.2003.1238226}{doi:10.1109/SFCS.2003.1238226}.
+译名《有界几何、分形与低失真嵌入》。
+\bibitem{Heinonen}
+J. Heinonen, \emph{Lectures on Lipschitz Analysis},
+Report 100, Department of Mathematics and Statistics, University of Jyv\"askyl\"a, 2005.
+译名《Lipschitz 分析讲义》。
+\bibitem{Laakso}
+T. J. Laakso, \emph{Ahlfors $Q$-regular spaces with arbitrary $Q>1$ admitting weak Poincar\'e inequality},
+Geometric and Functional Analysis \textbf{10} (2000), no.~1, 111--123.
+\href{https://doi.org/10.1007/s000390050003}{doi:10.1007/s000390050003}.
+Erratum: ibid.\ \textbf{12} (2002), no.~3, 650.
+译名《对任意 $Q>1$，满足弱 Poincar\'e 不等式的 Ahlfors $Q$ 正则空间》。
+\bibitem{LN}
+V. Lafforgue and A. Naor, \emph{A doubling subset of $L_p$ for $p>2$ that is inherently infinite dimensional},
+Geometriae Dedicata \textbf{172} (2014), 387--398.
+\href{https://doi.org/10.1007/s10711-013-9924-4}{doi:10.1007/s10711-013-9924-4}.
+译名《$p>2$ 时 $L_p$ 的一个本质上为无穷维的倍增子集》。
+\bibitem{LP}
+U. Lang and C. Plaut, \emph{Bilipschitz embeddings of metric spaces into space forms},
+Geometriae Dedicata \textbf{87} (2001), 285--307.
+\href{https://doi.org/10.1023/A:1012093209450}{doi:10.1023/A:1012093209450}.
+译名《度量空间到空间形式中的双 Lipschitz 嵌入》。
+\bibitem{NN}
+A. Naor and O. Neiman, \emph{Assouad's theorem with dimension independent of the snowflaking},
+Revista Matem\'atica Iberoamericana \textbf{28} (2012), no.~4, 1123--1142.
+\href{https://doi.org/10.4171/RMI/706}{doi:10.4171/RMI/706}.
+译名《维数与雪花化无关的 Assouad 定理》。
+\bibitem{OpenAI2026LpReduction}
+OpenAI, \emph{Subpolynomial dimension reduction in $L_p$},
+OpenAI Math Release preprint
+\href{https://github.com/openai/math/blob/main/preprints/Subpolynomial-dimension-reduction-in-Lp-September-23-2026/paper.pdf}{OAI:Subpolynomial-dimension-reduction-in-Lp-September-23-2026},
+2026.
+译名《$L_p$ 中的次多项式降维》。
+\bibitem{Schioppa}
+A. Schioppa, \emph{An example of a doubling ``inherently'' infinite-dimensional subset of $l_2$},
+withdrawn preprint, 2017; withdrawal posted April 22, 2017.
+\href{https://arxiv.org/abs/1703.10265}{arXiv:1703.10265}.
+译名《$l_2$ 的一个“本质上”为无穷维的倍增子集的例子》。
+\bibitem{Tao}
+T. Tao, \emph{245A, Notes 5: Differentiation theorems}, 16 October 2010,
+\url{https://terrytao.wordpress.com/2010/10/16/245a-notes-5-differentiation-theorems/}.
+译名《245A 第五讲笔记——微分定理》。
+\end{thebibliography}
+\end{document}

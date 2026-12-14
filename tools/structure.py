@@ -275,6 +275,10 @@ def features(s):
     s = s.replace("node[above] {在 $H_e=4$ 处等同}", "node[above] {identify at $H_e=4$}")
     s = s.replace("at (1.05,1.10) {顶尖 $e$（$H_e$）};", "at (1.05,1.05) {顶尖 $e$ 在 $H_e$ 处};")
     s = s.replace("at (-.25,-2.45) {(b) 在一个检验袋 $B$ 处的保护};", "at (-.25,-2.65) {(b) 在一个检验袋 $B$ 处的保护};")
+    s = s.replace(r"\fill (4.4,1.05) circle (2pt) node[below left=3pt and 3pt,fill=white,inner sep=1.3pt] {$c=(x_m,y_i)$};",
+                  r"\fill (4.4,1.05) circle (2pt) node[below left] {$c=(x_m,y_i)$};")
+    s = s.replace(r"\fill (1.0,1.05) circle (2pt) node[above=3pt,fill=white,inner sep=1.5pt] {$p_i=(x_i,y_i)$};",
+                  r"\fill (1.0,1.05) circle (2pt) node[above,fill=white,inner sep=1.5pt] {$p_i=(x_i,y_i)$};")
     s = s.replace(r"\fill (0,0) circle (.035) node[below right] {$0$};", r"\fill (0,0) circle (.035) node[below left] {$0$};")
     s = s.replace(r"\makebox(0,0)[l]{\small 一个半间隙}", r"\makebox(0,0)[l]{\small one half-gap}")
     s = s.replace(r"(1.36,-.26) {$-\alpha$};", r"(.94,-.27) {$-\alpha$};")
@@ -311,6 +315,25 @@ def features(s):
 
 
 # A title may begin with nested math or span multiple lines.
+def paragraphs(src):
+    """Separate adjacent bibliography items even in a single source paragraph."""
+    blocks = []
+    for block in re.split(r"\n\s*\n", src.strip()):
+        # Keep the opening commands with the first entry as in the source.
+        cuts = [m.start() for m in BIB.finditer(block)][1:]
+        bounds = [0, *cuts, len(block)]
+        blocks.extend(block[a:b].strip("\n") for a, b in zip(bounds, bounds[1:]))
+    return blocks
+
+
+def tikz_prose(src):
+    """Remove drawing keys that look like prose, retaining text and coordinates."""
+    src = re.sub(r"\\begin\{tikzpicture\}\[(?:[^\[\]]|\[[^\[\]]*\])*\]", "", src)
+    src = re.sub(r"(\\draw\[[^\]\n]*)\bline width=", r"\1width=", src)
+    src = re.sub(r"(\barc\[)\s*start angle=([^]\n]*?)end angle=", r"\1start=\2end=", src)
+    return re.sub(r"(\\node\[[^\]\n]*anchor=)(north|south) (east|west)\b", r"\1\2\3", src)
+
+
 def manuscript_title(src):
     match = re.search(r"^\\title(?:\[[^]]*\])?\{", src, re.M)
     if not match:
@@ -549,7 +572,7 @@ def compare(original, translated, *, pending=()):
                 pair = tuple(hashlib.sha256(code.encode()).hexdigest() for code in (src, tr))
                 if pair not in REVIEWED_LISTINGS:
                     errors.append([name, j, "unreviewed pseudocode or caption change"])
-        left, right = [re.split(r"\n\s*\n", x.strip()) for x in (a, b)]
+        left, right = map(paragraphs, (a, b))
         counts = Counter(blocks=len(left))
         if source_code:
             counts["pseudocode"] = len(source_code)
@@ -581,7 +604,7 @@ def compare(original, translated, *, pending=()):
                 r"\b[a-zA-Z]{3,}\s+[a-zA-Z]{3,}\b",
                 # Standalone drawing options include "line width" and "inner sep".
                 # Skip only the options, not the nodes or any caption.
-                re.sub(r"\\begin\{tikzpicture\}\[(?:[^\[\]]|\[[^\[\]]*\])*\]", "", re.sub(r"(\\draw\[[^\]\n]*)\bline width=", r"\1width=", x))):
+                tikz_prose(x)):
                 errors.append([name, idx, "untranslated block"])
             if any(re.search(r"[A-Za-z]{3}", re.sub(r"\\(?:quad|qquad|strut)\b", "", MATH.sub("", label))) and not HAN.search(tr)
                    for (_, label), (_, tr) in zip(NODE.findall(x), NODE.findall(y))):

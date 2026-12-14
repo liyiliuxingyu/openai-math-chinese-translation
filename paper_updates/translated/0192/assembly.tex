@@ -1,0 +1,278 @@
+\section{构造带符号游走}\label{sec:construction}
+
+我们将在一个更大的系数空间中，用某个凸体中的一点来编码
+带符号游走。该凸体控制每个前缀和经过收缩后得到的量。
+我们将选取额外的坐标，使其贡献恰好
+恢复被收缩消去的部分。本节陈述两项
+分析结果，并据此证明定理~\ref{thm:signing}。
+
+\subsection{两项分析结果}
+
+设 $D\subset\R^m$ 为非空有界开凸集，设 $Q$ 为
+正定对角 $m\times m$ 矩阵。定义相应的对角 Dirichlet
+能量为
+\begin{equation}\label{eq:dirichlet-energy}
+ \lambda_Q(D)=
+ \inf_{0\ne g\in H^1_0(D)}
+ \frac{\displaystyle\int_D\langle Q\nabla g,\nabla g\rangle\,dx}
+      {\displaystyle\int_Dg^2\,dx}.
+\end{equation}
+这里 $H^1_0(D)$ 是 $C_c^\infty(D)$ 在 Sobolev 范数下的闭包，
+导数均为弱导数。这一归一化对应于
+协方差率为 $2Q$ 的布朗运动。中心对称始终
+指关于原点对称。固定
+\begin{equation}\label{eq:signing-constants}
+ \kappa=\frac1{100},\qquad \delta=\frac14.
+\end{equation}
+
+第一项结果从较小的坐标能量得到赋号，并允许
+每一步有一个有界偏移量。偏移量可以依赖于此前已经赋值的
+坐标。
+
+\begin{proposition}[带自适应偏移的赋号]\label{prop:adaptive}
+设 $K\subset\R^m$ 为非空、有界且中心
+对称的开凸集。假设
+\begin{equation}\label{eq:all-diagonal-energy}
+ \lambda_Q(K)\le\kappa^2\tr Q
+ \quad\text{对每个正定对角矩阵 }Q\text{ 均成立}.
+\end{equation}
+设 $j_1,\ldots,j_s$ 是 $\{1,\ldots,m\}$ 中互异的元素，而
+$q_i:\R^{i-1}\to[-\delta,\delta]$ 是任意函数，其中
+$1\le i\le s$。存在符号 $\varepsilon_1,\ldots,\varepsilon_s$，
+使得递推式
+\[
+ x^{(0)}=0,\qquad
+ x^{(i)}=x^{(i-1)}+
+ \bigl(q_i(x^{(i-1)}_{j_1},\ldots,x^{(i-1)}_{j_{i-1}})
+       +\varepsilon_i\bigr)e_{j_i}
+\]
+给出 $x^{(s)}\in K$。对于 $i=1$，函数 $q_1$ 的定义域是单点集。
+\end{proposition}
+
+这是一个存在性结论。符号的选取可以依赖于整个
+凸体 $K$ 和全部给定的函数。证明中先
+对 $K$ 作反向变换，再正向选取符号。
+
+第二项结果给出一个满足一致能量界的凸体。相应的
+线性映射保留一个 $d$ 维状态，并在每一步读取一个
+新坐标。
+
+\begin{proposition}[滤波路径凸体的能量]\label{prop:filtered}
+存在正的绝对常数 $A_0,B_0,H_0$，具有如下
+性质。设 $d\ge1$ 和 $n\ge0$ 为整数，置 $m=d+n$。对
+$1\le t\le n$，令 $C_t$ 为可逆的实 $d\times d$ 矩阵，且令
+$b_t\in\R^d$ 满足
+\[
+ C_tC_t^T+b_tb_t^T=I_d.
+\]
+由下式定义线性映射 $R_t:\R^m\to\R^d$
+\begin{equation}\label{eq:filter-recursion}
+ R_0x=(x_1,\ldots,x_d),\qquad
+ R_tx=C_tR_{t-1}x+b_tx_{d+t}\quad(1\le t\le n).
+\end{equation}
+则有界、开、凸且中心对称的集合
+\begin{equation}\label{eq:filtered-body}
+ \mathcal D=
+ \left\{x\in\R^m:
+ \begin{array}{ll}
+ |x_j|<B_0 & (1\le j\le m),\\
+ \lVert R_tx\rVert_2<A_0\sqrt d & (0\le t\le n)
+ \end{array}\right\}
+\end{equation}
+满足
+\[
+ \lambda_Q(\mathcal D)\le H_0\tr Q
+ \quad\text{对每个正定对角矩阵 }Q\text{ 均成立}.
+\]
+\end{proposition}
+
+这些常数与映射的个数及 $Q$ 无关。这种
+一致性至关重要，因为在应用中，$n$ 将取为
+向量个数。为补偿收缩，我们还将对系数施加线性
+约束。以下估计给出这部分额外能量代价的
+上界。我们将在完成构造之后证明它。
+
+\begin{lemma}[添加平行板]\label{lem:slab-energy}
+设 $D\subset\R^m$ 为有界、非空且中心
+对称的开凸集。设 $D_*>0$、$\delta>0$，令 $m_1,\ldots,m_n$ 为长度
+为 $m$ 的实数行向量。置
+\[
+ K=(2D_*D)\cap\bigcap_{i=1}^n\{x:|m_i x|<\delta\}.
+\]
+对每个正定对角矩阵 $Q$，均有
+\begin{equation}\label{eq:slab-energy}
+ \lambda_Q(K)
+ \le D_*^{-2}\lambda_Q(D)
+     +\pi^2\delta^{-2}\sum_{i=1}^n m_iQm_i^T.
+\end{equation}
+\end{lemma}
+
+\subsection{滤波器、偏移及其抵消}
+
+现在用
+命题~\ref{prop:adaptive} 和命题~\ref{prop:filtered} 证明带符号前缀和定理。后续各节对这两个命题
+的证明不依赖于这里的应用。
+
+\begin{proof}[定理~\ref{thm:signing} 的证明]
+将给定序列记为 $v_1,\ldots,v_n\in\R^d$，其中
+$\lVert v_i\rVert_2\le1$。根据假设，$d,n\ge1$。
+
+\paragraph{对称收缩算子。}
+设 $\sigma<1$ 是一个正的绝对常数，其值稍后选定，置
+\begin{equation}\label{eq:symmetric-filter}
+ b_i=\sigma v_i,\qquad
+ \eta_i=\frac1{1+\sqrt{1-\lVert b_i\rVert_2^2}},\qquad
+ C_i=I-\eta_ib_ib_i^T.
+\end{equation}
+在 $b_i$ 张成的空间上，矩阵 $C_i$ 的特征值为
+$\sqrt{1-\lVert b_i\rVert_2^2}$，在其正交补上则为
+恒等映射。这包括 $b_i=0$ 的情形，此时 $\eta_i=1/2$ 且 $C_i=I$。
+因此
+\[
+ C_i=(I-b_ib_i^T)^{1/2}=C_i^T\succ0,
+ \qquad C_i^2+b_ib_i^T=I,
+ \qquad \frac12\le\eta_i\le1.
+\]
+将这些矩阵用于式~\eqref{eq:filter-recursion}，并令 $\mathcal D$ 为
+命题~\ref{prop:filtered} 中的凸体。
+
+对 $x\in\R^{d+n}$，记 $x^0$ 为将其前 $d$ 个坐标
+置零所得的向量。定义行向量 $m_i$ 如下，
+\begin{equation}\label{eq:predictor-rows}
+ m_ix=\eta_i b_i^TR_{i-1}x^0.
+\end{equation}
+每一行 $m_i$ 仅支撑在噪声坐标
+$d+1,\ldots,d+i-1$ 上。特别地，它不受
+第 $i$ 步或此后各步赋值的任何坐标影响。
+
+\paragraph{预测器约束的代价。}
+令 $M$ 为以 $m_i$ 为各行的矩阵。我们断言，$M$ 每一列的
+欧氏范数平方至多为 $\sigma^2$。其前 $d$ 列
+为零。对噪声坐标 $d+j$，考察它对状态的贡献，
+\[
+ r_j=b_j,\qquad r_i=C_ir_{i-1}\quad(j<i\le n).
+\]
+这个坐标在 $m_i$ 中的系数为零（当 $i\le j$ 时）或
+$\eta_i b_i^Tr_{i-1}$（当 $i>j$ 时）。由 $C_i$ 的对称性可得精确的损失
+恒等式
+\[
+ \lVert r_{i-1}\rVert_2^2-\lVert r_i\rVert_2^2
+ =(b_i^Tr_{i-1})^2.
+\]
+因此对这些损失作望远镜求和可得
+\begin{equation}\label{eq:predictor-columns}
+ \begin{aligned}
+ \lVert Me_{d+j}\rVert_2^2
+ &=\sum_{i=j+1}^n\eta_i^2(b_i^Tr_{i-1})^2\\
+ &\le\sum_{i=j+1}^n
+       \bigl(\lVert r_{i-1}\rVert_2^2-\lVert r_i\rVert_2^2\bigr)
+ \le\lVert b_j\rVert_2^2\le\sigma^2.
+ \end{aligned}
+\end{equation}
+特别地，对每个正定对角矩阵 $Q$，均有
+\begin{equation}\label{eq:predictor-weighted-cost}
+ \sum_{i=1}^n m_iQm_i^T
+ =\sum_{j=1}^{d+n}Q_{jj}\lVert Me_j\rVert_2^2
+ \le\sigma^2\tr Q.
+\end{equation}
+
+选取绝对伸缩因子 $D_*>0$，定义
+\begin{equation}\label{eq:application-body}
+ K=(2D_*\mathcal D)\cap
+   \{x:|m_ix|<\delta\text{ 对 }1\le i\le n\text{ 均成立}\}.
+\end{equation}
+这是一个有界、开、凸且中心对称的集合，包含零点的一个
+邻域。由引理~\ref{lem:slab-energy}、
+命题~\ref{prop:filtered} 和式~\eqref{eq:predictor-weighted-cost} 得到
+\begin{equation}\label{eq:application-energy}
+ \lambda_Q(K)
+ \le\left(H_0D_*^{-2}+\pi^2\delta^{-2}\sigma^2\right)\tr Q.
+\end{equation}
+因此我们可以将参数一次性固定为
+\begin{equation}\label{eq:absolute-parameters}
+ D_*\ge\max\{1,\sqrt{2H_0}/\kappa\},\qquad
+ \sigma=\min\{1/2,\kappa\delta/(\sqrt2\pi)\}.
+\end{equation}
+此时同一凸体 $K$ 满足式~\eqref{eq:all-diagonal-energy}，这对每个
+正定对角矩阵 $Q$ 都成立。这些选取与 $d$、$n$
+及所给向量无关。
+
+\paragraph{选取系数。}
+对 $u\in\R$，记
+$\operatorname{clip}_\delta(u)=\max\{-\delta,\min\{u,\delta\}\}$。
+将命题~\ref{prop:adaptive} 用于互异的坐标轴方向
+$e_{d+1},\ldots,e_{d+n}$。在第 $i$ 步指定偏移量
+\[
+ q_i=\operatorname{clip}_\delta(m_ix^{(i-1)}).
+\]
+由 $m_i$ 的支撑可知，这是已经赋值的坐标的
+函数，符合要求。该命题给出所需符号及最终点
+$x=x^{(n)}\in K$。其前 $d$ 个坐标始终为零。并且，
+第 $i$ 步以前已经赋值的坐标以后不再变化，因此
+\[
+ m_ix^{(i-1)}=m_ix.
+\]
+最终点满足 $x\in K$，故 $|m_ix|<\delta$。所以每个偏移量
+原本就落在允许的区间内，裁剪没有起作用，并且
+\begin{equation}\label{eq:unclipped-coordinates}
+ x_{d+i}=m_ix+\varepsilon_i
+ =\eta_i b_i^TR_{i-1}x+\varepsilon_i.
+\end{equation}
+这里 $x^0=x$，这是因为初始块为零。使用裁剪只是为了
+能够无条件地应用命题~\ref{prop:adaptive}，
+随后借助因果性与最终约束就可去掉裁剪。
+
+图~\ref{fig:cancellation} 示意了完成这一构造所需的
+恒等式。
+
+\paragraph{抵消。}
+对同一个最终系数向量，有 $R_0x=0$，并且
+\begin{align*}
+ R_tx
+ &=C_tR_{t-1}x+b_tx_{d+t}\\
+ &=(I-\eta_tb_tb_t^T)R_{t-1}x
+   +b_t(\eta_tb_t^TR_{t-1}x+\varepsilon_t)\\
+ &=R_{t-1}x+\varepsilon_tb_t.
+\end{align*}
+因此对每个 $0\le t\le n$ 同时有
+\begin{equation}\label{eq:feedback-cancellation}
+ R_tx=\sum_{i=1}^t\varepsilon_ib_i.
+\end{equation}
+由于 $x\in2D_*\mathcal D$，所有这些状态的范数都小于
+$2D_*A_0\sqrt d$。将式~\eqref{eq:feedback-cancellation} 除以 $\sigma$
+就证明了定理~\ref{thm:signing}，其中绝对常数为
+$C=2D_*A_0/\sigma$。
+\end{proof}
+
+\begin{figure}[htbp]
+ \centering
+ \resizebox{0.96\textwidth}{!}{%
+ \begin{tikzpicture}[
+   >=stealth,
+   every node/.style={font=\small},
+   state/.style={draw,rounded corners,align=center,minimum height=9mm}]
+  \node[state] (r) at (0,0) {$r$};
+  \node[state] (contract) at (3.7,0)
+    {$C_tr=r-\eta_tb_tb_t^Tr$};
+  \node[draw,circle,inner sep=2pt] (sum) at (7.5,0) {$+$};
+  \node[state] (out) at (10.5,0) {$r+\varepsilon_tb_t$};
+  \node[state] (incoming) at (3.7,-1.5)
+    {$b_tx_{d+t}=b_t(\eta_tb_t^Tr+\varepsilon_t)$};
+  \draw[->] (r) -- (contract);
+  \draw[->] (contract) -- (sum);
+  \draw[->] (sum) -- (out);
+  \draw[->] (r.south) -- (0,-1.5) -- (incoming.west);
+  \draw[->] (incoming.east) -- (7.5,-1.5) -- (sum.south);
+ \end{tikzpicture}}
+ \caption{对最终系数向量，置 $r=R_{t-1}x$。
+ 新到坐标中的预测项恰好恢复了被
+ $C_t$ 消去的分量，留下带符号增量
+ $\varepsilon_tb_t$。}
+ \label{fig:cancellation}
+\end{figure}
+
+\input{brownian}
+
+现在还需证明上述两项分析结果。我们先构造
+命题~\ref{prop:adaptive} 所依据的区域变换，然后建立
+命题~\ref{prop:filtered} 中的一致能量界。

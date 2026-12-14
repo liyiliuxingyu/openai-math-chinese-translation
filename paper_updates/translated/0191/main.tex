@@ -1,0 +1,308 @@
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\usepackage{xurl}
+\usepackage{booktabs,array,longtable,enumitem}
+\usepackage{tikz}
+\usepackage{listings,graphicx,needspace,flafter,placeins}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
+\usepackage[unicode,bookmarksnumbered=true,bookmarksdepth=3,hypertexnames=false,colorlinks=true,linkcolor=blue!45!black,
+  citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={任意维数下的高斯螺旋桨界},
+  pdfauthor={OpenAI}}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\newcommand{\Clust}{\operatorname{Clust}}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\OBJ}{\operatorname{OBJ}}
+\newcommand{\Inf}{\operatorname{Inf}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\N}{\mathbb N}
+\raggedbottom
+\allowdisplaybreaks[2]
+\usepackage[expansion=false]{microtype}
+\usepackage{bookmark}
+\renewcommand{\proofname}{证明}
+\setlength{\emergencystretch}{2em}
+\title{任意维数下的高斯螺旋桨界}
+\author{OpenAI}
+\date{2026 年 9 月 24 日}
+\begin{document}
+\maketitle
+\begin{abstract}
+我们证明高斯螺旋桨猜想。对欧氏空间的任意有限可测
+划分，各胞腔的高斯一阶矩的长度的平方和
+至多为 $9/(8\pi)$。
+当维数至少为二且胞腔数至少为三时，将三个
+角度为 $2\pi/3$ 的平面扇形沿正交欧氏因子延拓，
+即可达到此界。
+\end{abstract}
+\tableofcontents
+
+\section{引言}
+\label{sec:introduction}
+记 $\gamma_n$ 为定义在
+$\mathbb R^n$ 上的标准高斯概率测度，其密度为
+$(2\pi)^{-n/2}\exp(-\|x\|^2/2)$。
+对可测集 $A\subseteq\mathbb R^n$，其高斯一阶矩为
+$z(A)=\int_A x\,d\gamma_n(x)$。我们称这个未经归一化的向量为该集合的
+\emph{质心}。因此，计算质心时不除以相应胞腔的
+测度。对正整数 $d,k$ 和可测划分
+$\mathcal A=(A_1,\ldots,A_k)$（划分 $\mathbb R^d$），定义
+\[
+ \mathcal F(\mathcal A)=\sum_{i=1}^k\|z(A_i)\|^2.
+\]
+相差高斯零测集的划分视为相同，并且允许空
+胞腔。各胞腔的概率不受限制。下文所有范数和内积
+都是欧氏的。
+
+螺旋桨猜想问的是，将三个相接且张角均为
+$2\pi/3$ 的平面扇形与一个正交的欧氏因子作直积，是否就能使
+该泛函在 $d\ge2$ 且 $k\ge3$ 时取得最大值。这一猜想源于 Khot 和
+Naor 对近似核聚类的研究~\cite{KhotNaor}，其中
+高斯一阶矩决定了近似性能与唯一游戏困难性。
+他们的表述使用 $k$ 个胞腔，所在空间为 $\mathbb R^{k-1}$，允许某些
+胞腔闲置。他们证明，可以选取一个取得最大值的
+划分，使它在其质心所张成的空间中为锥形划分，并确定了
+三个胞腔时的最大值~\cite[定理~1.2 和推论~3.4]{KhotNaor}。
+
+Heilman、Jagannath 和 Naor 证明了该界对
+$\mathbb R^3$ 的每个有限划分都成立~\cite[定理~1.1]{HJN}。他们的计算机辅助
+证明通过球面几何与有限次验证，处理了
+剩下的四胞腔锥形构型。我们将该定理作为
+已知结果使用。下文给出的新估计表明，具有五个或更多
+活跃胞腔的极值划分的值不可能大于 $9/(8\pi)$。这里称
+高斯测度为正的胞腔为活跃胞腔。这就证明了所有
+其余维数下的猜想。
+
+\begin{theorem}\label{thm:main}
+对任意正整数 $d$ 和 $k$，每个可测划分
+$(A_1,\ldots,A_k)$（所划分的空间为 $\mathbb R^d$）都满足
+\[
+ \sum_{i=1}^k\left\|\int_{A_i}x\,d\gamma_d(x)\right\|^2
+ \le\frac9{8\pi}.
+\]
+允许有空胞腔。只要 $d\ge2$ 且
+$k\ge3$，这个常数就是尖锐的。将三个张角均为 $2\pi/3$ 的平面扇形分别与
+所在平面的正交补作直积，其余胞腔均
+取为空集，即可达到等号。
+\end{theorem}
+
+\subsection{达到上界的螺旋桨划分}
+\label{sec:example}
+达到上界的划分揭示了这个问题的一个重要特点，
+即在任意不小于二的维数下，
+只要有至少三个可用标号，就只需要三个胞腔。
+
+考虑扇形 $P$，它位于 $\mathbb R^2$ 中，张角为
+$2\alpha$，并关于第一坐标轴对称。在极坐标下
+积分得到
+\[
+ \int_P x\,d\gamma_2(x)
+ =\frac1{2\pi}\left(\int_0^\infty r^2e^{-r^2/2}\,dr\right)
+      \left(\int_{-\alpha}^{\alpha}(\cos\theta,\sin\theta)\,d\theta\right)
+ =\frac{\sin\alpha}{\sqrt{2\pi}}(1,0).
+\]
+当 $\alpha=\pi/3$ 时，三个这样的扇形组成平面的一个划分，其
+质心长度的平方之和为
+$3\sin^2(\pi/3)/(2\pi)=9/(8\pi)$。
+正交的高斯因子对每个质心的贡献为零，所以
+该构造在每个不小于二的维数下都有相同的值。
+此构造证明了
+定理~\ref{thm:main} 中关于达到上界的断言。
+图~\ref{fig:propeller-sectors} 给出了该平面划分及其
+质心方向。
+\input{figures/propeller}
+
+
+\subsection{分析背景及相关划分问题}
+Khot 和 Naor 工作中的几何归约也是本文的
+出发点。我们重新证明了所需形式的归约，包括最优值的达到、
+利用最高得分对胞腔的刻画以及有效维数。
+该归约中用到的高斯最大值对偶性是他们的引理~3.7 的归一化
+向量形式。在随后的估计中，我们把删除
+一个得分时的损失和与两个残余得分竞争时的界结合起来。
+
+单个得分的估计用到了 Ehrhard 针对凸集引入的
+高斯 Minkowski 不等式~\cite{Ehrhard}。Lata\l a 将这一
+不等式推广到仅要求其中一个集合为凸集的情形~\cite{Latala}，Borell 证明了
+Borel 集情形的版本~\cite[定理~1.1]{Borell}。Van Handel 后来给出了
+随机博弈证明~\cite{vanHandel}。我们只需要凸集的情形。
+将此不等式用于一个胞腔的各个平移副本，可知将标准正态分布函数的反函数
+作用于其高斯测度，所得结果是平移参数的凹函数。
+平移方向、导数以及由此得到的删除估计
+将在第~\ref{sc:section} 节推导。
+
+一个相关的问题是，哪种划分能使两个相关的
+高斯向量属于同一胞腔的概率最大，通常还会
+规定各胞腔的概率相等。这一噪声稳定性目标
+与本文研究的无约束一阶矩泛函不同。
+Heilman~\cite[定理~1.7]{HeilmanHyper} 给出了一种有条件的证明方法，
+可在任意维数下推出三个或四个胞腔的螺旋桨界，
+所假设的是等体积划分中使噪声稳定性达到最大的划分
+还具有一种额外的稳定性。该结果既保留了稳定性
+假设，也保留了胞腔至多为四个的限制。本文的
+论证适用于任意有限数目的胞腔，且不对胞腔的质量施加任何
+约束。
+
+\subsection{对核聚类的推论}
+这一高斯常数还确定了以单位矩阵为目标的
+核聚类阈值。给定有理对称半正定
+矩阵 $A=(a_{pq})_{p,q=1}^N$，满足 $A\one=0$，该问题
+要求找出一个指派 $\sigma:[N]\to[k]$，使下式达到最大值
+\[
+ \sum_{p,q=1}^N a_{pq}\one_{\{\sigma(p)=\sigma(q)\}}.
+\]
+这里 $[N]=\{1,\ldots,N\}$，$\one$ 为全一向量，当两个
+下标具有相同的标号时示性函数取值为一。允许
+空簇。损失因子 $\alpha$ 是指返回一个
+指派，其值至少为最大值的 $1/\alpha$ 倍。
+对固定的 $k\ge3$，Khot 和 Naor 的高斯舍入的期望保证
+\cite[定理~2.1]{KhotNaor} 所对应的损失因子为
+\[
+ \alpha_k=\frac{8\pi}{9}\left(1-\frac1k\right).
+\]
+定理~\ref{thm:main} 求出了他们在困难性分析中用到的
+高斯划分参数。结合他们的低影响度定理和
+配套论文\emph{《唯一游戏定理》}
+\cite[定理~1.1]{UniqueGamesTheorem}，可以推出，凡是固定损失因子
+小于 $\alpha_k$ 的确定性近似问题，均为 NP 困难的。
+第~\ref{kc:section} 节对有理输入证明了这一应用，
+并说明了在端点处采用的理想舍入约定。单独引用的
+唯一游戏结果只用于困难性断言。
+
+\subsection{证明思路}
+困难在于，要在允许形状与概率同时变化的情形下
+控制所有可测划分。我们首先将
+这个无穷维优化问题转化为一列有限个高斯
+线性得分的优化问题。接着，最优性产生两条不同的推论，对这列得分施加
+约束。其一，删除一个得分会使最大值的期望有一定的
+损失。其二，与两个得分的竞争会对一个协方差矩阵的
+行列式产生约束。
+
+第~\ref{ext:section} 节给出完整的归约证明。由范数对偶性，
+所有可能的划分值中的最大值的平方根
+等于最大得分的期望在所有范数平方和为一的
+向量列上所能取到的最大值。由紧性可得极值划分。在所有极值划分中，选取
+正测度胞腔最少的一个。通过合并两个胞腔可以看出，
+其非零质心 $z_1,\ldots,z_m$ 的两两内积均
+严格为负。各胞腔几乎处处等于
+相应得分 $\langle z_i,x\rangle$ 取最大值的锥。
+这些质心张成一个维数为 $m-1$ 的空间。因此，由
+Heilman、Jagannath 和 Naor 的定理可知，$m\le4$ 的情形
+不可能给出所求上界的反例。
+
+对剩余情形 $m\ge5$，令 $C$ 为最优值，令
+$r_i=\|z_i\|/\sqrt C$ 为归一化质心长度，并令
+$P_i$ 为各胞腔的概率。则 $\sum_i r_i^2=\sum_iP_i=1$。
+第~\ref{sc:section} 节给出了每个 $P_i$ 用 $r_i$ 表示的下界。
+半空间重排给出了一个这样的估计。当 $m=5$ 时，在
+质心张成的四维空间内作球面重排可改进这一估计。
+另一个界来自删除一个得分并将其余
+向量重新中心化。极值得分不等式给出了
+损失的下界。对被删除得分的胜出锥作平移，
+再结合 Ehrhard 不等式，就得到一个上界。比较二者
+便得到关于 $P_i$ 和 $r_i$ 的一个标量约束。
+
+第~\ref{geo:section} 节使用归一化
+质心长度最小的胞腔。将其余得分向量正交投影到该胞腔质心的正交补上，得到
+与该质心方向上的得分独立的残余高斯得分。
+这些残余得分在所选胞腔上的积分均为零。对于两个残余得分，
+有了这些恒等式，就可以用联合密度的最大值
+代替联合密度，从而估计一个正部的积分。这个
+二维高斯密度界的分母为
+残余得分的协方差矩阵的行列式的平方根。所得的
+两两估计给出两个不等式，涉及三个最大的
+归一化质心长度和最小的归一化质心长度。
+
+最后，第~\ref{elim:section} 节将标量概率
+界与恒等式 $\sum_iP_i=1$ 结合起来。可用的概率质量
+迫使第三大的长度平方相对于
+最小长度而言过大，这与行列式界矛盾。因此可以排除
+最优值超过 $9/(8\pi)$ 的情形。附录~\ref{cert:arithmetic}
+为每项有限数值比较给出了精确的有理包围区间，
+包括标量约束所需的完整区间覆盖。
+几何证明引用的外部定理是三维螺旋桨界和
+Ehrhard 不等式，其余的
+几何估计均在本文中证明。第~\ref{kc:section} 节另给出一项
+核聚类应用。其中的归约改编自 Khot 和
+Naor 的构造，并额外用到两个定理，即他们的
+离散 Fourier 估计和独立成文的唯一游戏定理，后者见
+文献~\cite{UniqueGamesTheorem}。
+
+\input{sections/extremizers}
+\input{sections/scalars}
+\input{sections/geometry}
+\input{sections/elimination}
+
+\begin{proof}[定理~\ref{thm:main} 证明的完成]
+第~\ref{elim:section} 节排除了 $C>9/(8\pi)$ 的可能性，这里的上确界
+定义于第~\ref{ext:section} 节。该节开头利用直积和添加空胞腔所作的归约
+将此界推广到任意维数和
+任意有限数目的胞腔。第~\ref{sec:example} 节中的构造
+在 $d\ge2$ 且 $k\ge3$ 时达到该界。
+\end{proof}
+
+\subsection{高斯最大值}
+划分界还给出了一个关于高斯最大值的尖锐不等式。
+四个得分的版本见 Heilman、Jagannath 和
+Naor~\cite[定理~1.2]{HJN}，而高斯划分对偶性则由
+Khot 和 Naor~\cite[引理~3.7]{KhotNaor} 给出。减去公共的平均
+得分，便在任意维数下得到如下中心化形式。
+
+\begin{corollary}[高斯最大值]\label{cor:gaussian-maxima}
+设 $d,k$ 为正整数，设 $g$ 为
+$\mathbb R^d$ 中的标准高斯向量，且 $v_1,\ldots,v_k\in\mathbb R^d$，记
+$\bar v=k^{-1}\sum_{i=1}^k v_i$。则
+\[
+ \mathbb E\max_{1\le i\le k}\langle v_i,g\rangle
+ \le\frac{3}{2\sqrt{2\pi}}
+       \left(\sum_{i=1}^k\|v_i-\bar v\|^2\right)^{1/2}.
+\]
+即使只考虑平面中的三个向量，这个常数也已经是尖锐的。
+\end{corollary}
+\begin{proof}
+置 $u_i=v_i-\bar v$。减去公共得分
+$\langle\bar v,g\rangle$ 不改变最大值的期望。
+将 $\mathbb R^d$ 按得分
+$\langle u_i,x\rangle$ 最大的指标划分，并列时取最小指标。令
+$z_i$ 为这些胞腔的高斯一阶矩。于是，
+由定理~\ref{thm:main} 和 Cauchy--Schwarz 不等式得到
+\[
+ \mathbb E\max_i\langle v_i,g\rangle
+ =\sum_i\langle u_i,z_i\rangle
+ \le\left(\sum_i\|u_i\|^2\right)^{1/2}
+      \left(\sum_i\|z_i\|^2\right)^{1/2}
+ \le\frac{3}{2\sqrt{2\pi}}
+      \left(\sum_i\|u_i\|^2\right)^{1/2}.
+\]
+为了说明常数的尖锐性，取平面螺旋桨划分的三个质心向量，
+见第~\ref{sec:example} 节。它们的和为零，得分所确定的胞腔就是
+螺旋桨的各个扇形，且两个不等式均取等号。
+\end{proof}
+
+每个有限维中心化联合高斯向量 $(X_1,\ldots,X_k)$ 都可以
+写成 $(\langle v_i,g\rangle)_{i=1}^k$，即使其
+协方差矩阵奇异也如此。因此，推论还给出其最大值的期望的上界为
+$3/(2\sqrt{2\pi})$ 乘以
+$\bigl(\sum_i\operatorname{Var}(X_i-\bar X)\bigr)^{1/2}$，其中
+$\bar X=k^{-1}\sum_iX_i$。
+
+\input{sections/kernel-application}
+
+\appendix
+\input{sections/certificates}
+
+\input{sources/references}
+\end{document}

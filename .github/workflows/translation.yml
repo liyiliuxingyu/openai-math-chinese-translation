@@ -108,6 +108,13 @@ jobs:
           python -m pip install PyMuPDF==1.26.6
       - run: python tools/test_structure.py
       - run: python -m unittest discover -s tools -p test_certificate182.py
+      - name: Recheck finite arithmetic in papers 188 and 191
+        working-directory: paper_updates
+        run: |
+          python -I -B qa/0188/recheck.py original/0188/build/source/appendix-certificate.tex translated/0188/appendix-certificate.tex > "$RUNNER_TEMP/ranks.json"
+          python -I -c 'import json,sys; sys.exit(json.load(open(sys.argv[1])) != json.load(open("qa/0188/results.json")))' "$RUNNER_TEMP/ranks.json"
+          python -I -B qa/0191/recheck.py original/0191/build
+          python -I -B qa/0191/recheck.py translated/0191
       - run: python tools/check.py
       - name: Rebuild and compare every page
         run: |
@@ -181,6 +188,9 @@ jobs:
             "$hilbert/AlgebraTensorFunctor.lean"
             "$hilbert/AlgebraicallyClosedConstants.lean"
             "$hilbert/AlternatingConeSums.lean"
+            "$hilbert/AssociatedPrimeScalarInjectivity.lean"
+            "$hilbert/AugmentedComplexZeroComparison.lean"
+            "$hilbert/AuxiliaryLevelFrameBounds.lean"
           )
           inputs=(Mathlib/Util/AliasIn.lean)
           for file in "${targets[@]}"; do
