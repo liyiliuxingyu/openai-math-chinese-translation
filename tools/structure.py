@@ -1,7 +1,7 @@
 """Check a parallel LaTeX tree (paper.tex or main.tex -> main.tex).
 
 Python 3.11+. This checks structure, not translation quality or proof validity.
-Supports inline thebibliography (0128, 0129, 0132) and plain, amsplain, plainnat, alpha and alphaurl BibTeX (0130–0131, 0133–0135).
+Supports inline thebibliography (0128, 0129, 0132) and plain, abbrv, amsplain, plainnat, alpha and alphaurl BibTeX (0130–0131, 0133–0135).
 For the latter, archive main.bbl from the original and append Chinese titles
 to its entries in references.tex. CI should regenerate the bbl independently.
 Source and translation must keep the same blank-line paragraph boundaries.
@@ -171,6 +171,8 @@ def features(s):
     s = s.replace(r"\text{ 是有限极大点}", r"\text{ is a finite maximum}")
     s = s.replace(r"\text{ 是鞍点}", r"\text{ is a saddle}")
     s = s.replace(r"\text{ 为被占用的深度 }p\text{ 单元}", r"\text{ occupied depth-}p\text{ cells}")
+    s = s.replace("node[above, align=center] {矩阵界}", "node[above, align=center] {matrix bounds}")
+    s = s.replace("node[above, align=center] {熵界}", "node[above, align=center] {entropy bound}")
     s = s.replace("node[right] {深度$/b$};", "node[right] {depth$/b$};")
     s = s.replace(r"\gamma\text{ 为单位线段}", r"\gamma\text{ a unit line segment}")
     s = s.replace(r"\text{存在单位测地线段 \(\gamma_x\) 经过 \(x\)}",
@@ -277,6 +279,11 @@ def features(s):
     s = s.replace(r"\makebox(0,0)[l]{\small 一个半间隙}", r"\makebox(0,0)[l]{\small one half-gap}")
     s = s.replace(r"(1.36,-.26) {$-\alpha$};", r"(.94,-.27) {$-\alpha$};")
     s = s.replace(r"(1.04,-.38) {$-\alpha>0$};", r"(.78,-.18) {$-\alpha>0$};")
+    s = s.replace(r"\Lambda\text{ 是满秩格且 }", r"\Lambda\text{ is a full-rank lattice and }")
+    s = s.replace(r"Y\text{ 为 Hankel 矩阵，作用于 }H", r"Y\text{ a Hankel matrix on }H")
+    s = s.replace(r"M\text{ 为部分匹配}", r"M\text{ a partial matching}")
+    s = s.replace(r"g\ \text{有界}", r"g\ \mathrm{bounded}")
+    s = s.replace(r"\Pi^*\ \text{确定性}", r"\Pi^*\ \mathrm{deterministic}")
     s = s.replace(r"\text{ 且属于尾部情形}", r"\text{ and a tail case}")
     s = s.replace(r"\text{对每个关于原点对称的凸体 }", r"\text{for every origin-symmetric convex body }")
     maths = [m.group() for m in MATH.finditer(s)]
@@ -301,6 +308,22 @@ def features(s):
             r"\\begin\{tabular\}(.*?)\\end\{tabular\}", s, re.S)],
         footnotes=re.findall(r"\\footnote\b", s),
     )
+
+
+# A title may begin with nested math or span multiple lines.
+def manuscript_title(src):
+    match = re.search(r"^\\title(?:\[[^]]*\])?\{", src, re.M)
+    if not match:
+        return ""
+    depth = 1
+    for token in re.finditer(r"\\.|[{}]", src[match.end():]):
+        if token[0] == "{":
+            depth += 1
+        elif token[0] == "}":
+            depth -= 1
+            if not depth:
+                return src[match.end():match.end() + token.start()]
+    return ""
 
 
 def preamble(s):
@@ -344,7 +367,7 @@ def compare(original, translated, *, pending=()):
         bibfile = bib[1] + ".bib"
         styles = re.findall(r"\\bibliographystyle\{([^}]+)\}", main_source)
         if len(styles) != 1 or (styles[0],bib[1]) not in {
-            ("alpha","references"), ("alphaurl","references/references"), ("amsplain","references/references"), ("amsplain","references"), ("plain","references"), ("plain","refs"), ("plainnat","references"), ("plainnat","bibliography")
+            ("alpha","references"), ("alphaurl","references/references"), ("amsplain","references/references"), ("amsplain","references"), ("abbrv","references"), ("plain","references"), ("plain","refs"), ("plainnat","references"), ("plainnat","bibliography")
         }:
             raise ValueError("Unexpected BibTeX style or bibliography path")
         style = styles[0]
@@ -412,7 +435,7 @@ def compare(original, translated, *, pending=()):
                         .replace("Regenerate the shipped numeric map.", "请重新生成随文的编号表。"))
             if expected != b:
                 errors.append([name, "companion number or kind changed"])
-        if name == "glyph-unicode.tex" and ah != bh:
+        if name in {"glyph-unicode.tex", "glyph-mappings.tex"} and ah != bh:
             errors.append([name, "glyph mapping changed"])
         if name == "sections/08-certificate.tex":
             listing = r"\lstinputlisting[language=Python]"
@@ -456,11 +479,14 @@ def compare(original, translated, *, pending=()):
                     a = a.replace(r"\bibliographystyle{plainnat}", r"\bibliographystyle{plain}")
                     if re.findall(r"\\usepackage\[[^]]*\]\{natbib\}",pa) != re.findall(r"\\usepackage\[[^]]*\]\{natbib\}",pb):
                         errors.append([name,"natbib options changed"])
+                if style == "abbrv" and bib[1] == "references":
+                    a = a.replace(r"\bibliographystyle{abbrv}", r"\bibliographystyle{plain}")
                 if style == "amsplain" and bib[1] == "references":
                     a = a.replace(r"\bibliographystyle{amsplain}",r"\bibliographystyle{plain}")
                 if style == "alpha":
                     a = a.replace("\\bibliographystyle{alpha}\n\\begingroup\n\\raggedright\n\\bibliography{references}\n\\endgroup",
                                   "\\bibliographystyle{plain}\n\\bibliography{references}")
+                    a = a.replace(r"\bibliographystyle{alpha}", r"\bibliographystyle{plain}")
                 if style == "alphaurl":
                     a = a.replace(r"\bibliographystyle{alphaurl}", r"\bibliographystyle{amsplain}")
                 if style in {"amsplain", "alphaurl"}:
@@ -475,6 +501,8 @@ def compare(original, translated, *, pending=()):
                 if sep in a and sep in b:
                     a = a.replace(sep, "")
                     b = b.replace(sep, "")
+                a = a.replace("\\bibliographystyle{plain}\n\\begingroup\n\\raggedright\n\\bibliography{references}",
+                              "\\begingroup\n\\raggedright\n\\bibliographystyle{plain}\n\\bibliography{references}")
                 a, n = re.subn(r"\\bibliographystyle\{plain\}\s*\\bibliography\{references\}",
                                lambda _: r"\input{references}", a)
                 if n != 1 or r"\bibliography{" in b:
@@ -501,14 +529,12 @@ def compare(original, translated, *, pending=()):
                 date = f"{year}年{months.index(month)+1}月{int(day)}日"
                 if r"\date{" + date + "}" not in re.sub(r"\s+", "", pb):
                     errors.append([name, "date mismatch"])
-            # In these papers titles are single lines. Preserve their math, too.
-            title_math = [features("".join(re.findall(r"^\\title(?:\[[^]]*\])?\{.*$", p, re.M)))["inline"]
-                          for p in (pa, pb)]
+            title_math = [features(manuscript_title(p))["inline"] for p in (pa, pb)]
             if title_math[0] != title_math[1]:
                 errors.append([name, "title math differs"])
             if preamble(pa) != preamble(pb):
                 errors.append([name, "author, math macros, theorem or equation numbering"])
-            if not re.search(r"\\title(?:\[[^]]*\])?\{[^}]*[\u3400-\u9fff]", pb) or not re.search(r"\\date\{[^}]+\}", pb):
+            if not HAN.search(manuscript_title(pb)) or not re.search(r"\\date\{[^}]+\}", pb):
                 errors.append([name, "Chinese title or date absent"])
         if name == entry and "\n\n" not in a.strip():
             # Make typesetting-only blanks around title / abstract / table of contents
@@ -536,7 +562,10 @@ def compare(original, translated, *, pending=()):
                     errors.append([name, idx, "missing Chinese bibliography title"])
                 elif name.endswith(".bbl") and features(titles[0])["inline"] != features(x)["inline"]:
                     errors.append([name, idx, "bibliography title math differs"])
-                y = TITLE.sub("", y).strip()
+                y = re.sub(TITLE.pattern + r"\n?", "", y).strip()
+                if x.startswith(r"\begin{thebibliography}"):
+                    y = y.replace(r"\addcontentsline{toc}{section}{参考文献}",
+                                  r"\addcontentsline{toc}{section}{References}", 1)
                 if x.strip() != y:
                     errors.append([name, idx, "original citation altered"])
             elif name.endswith(".bbl") and idx == 1 and style == "plainnat":
@@ -581,7 +610,7 @@ def compare(original, translated, *, pending=()):
             keys.extend(v["bibitems"])
             cited.update(key for _, _, group in v["citations"] for key in group)
             included.update(k if k.endswith(".tex") else k+".tex" for k in v["inputs"])
-        if name == "glyph-unicode.tex" and ah == bh:
+        if name in {"glyph-unicode.tex", "glyph-mappings.tex"} and ah == bh:
             # The distribution provides this table. Its local wrapper
             # is byte-identical and only runs with pdfTeX.
             included.discard("glyphtounicode.tex")

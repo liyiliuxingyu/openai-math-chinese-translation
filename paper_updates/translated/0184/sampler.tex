@@ -1,0 +1,198 @@
+\section{一致布尔采样器}
+\label{sec:sampler}
+
+接下来用随机子集和构造平均算子。
+指数势函数论证发展了
+Li 和 Liu~\cite[定理~4.1]{LLC} 的有限群二元修正。我们证明下文所用的带
+随机平移的加权估计，包括全部所需的定量界。仅用二阶
+矩估计，便可在大多数基点处得到良好逼近。借助
+第二组随机平移，可将其提升为在\emph{每个}
+基点处都成立的下界。这一区别将使后面的块即使在基点
+依赖于格的其他选择时，也能对前面的块采样。
+
+\begin{lemma}[一致布尔采样]
+\label{lem:sampler}
+存在绝对常数 $b_0$，具有以下性质。设
+$b\ge b_0$，$H$ 是一个用加法记号表示的有限阿贝尔群，并假设
+有
+\[
+  \log |H|\le b^4,
+  \qquad 0\le g\le \exp(b^{0.65}),
+  \qquad \bar g:=\E_{x\in H}g(x)\in[1/2,2].
+\]
+设 $s$ 为满足 $b^{0.69}\le s\le b$ 的整数，并选取
+$w_1,\ldots,w_s$，使其相互独立且在 $H$ 上均匀分布。取
+$c_*=(\log 2)/8$，则下式
+\begin{equation}
+\label{eq:sampler-conclusion}
+  2^{-s}\sum_{\eps\in\{0,1\}^s}
+  g\left(x-\sum_{i=1}^s\eps_iw_i\right)
+  \ge (1-3b^{-1/10})\bar g
+  \qquad\text{对每个 }x\in H
+\end{equation}
+成立的概率至少为
+\begin{equation}
+\label{eq:sampler-probability}
+  1-\exp(-c_*b^{0.69})
+    -b\exp\left(-\frac{c_*}{2}b^{0.59}\right).
+\end{equation}
+特别地，失败概率至多为 $b^{-1/2}$，只需将
+$b_0$ 增大即可。
+\end{lemma}
+
+\begin{proof}
+置 $\delta=b^{-1/10}$、$k=\lfloor s/2\rfloor$ 及 $j_*=s-k$。
+我们用前 $k$ 个平移定义
+\[
+ A(x)=2^{-k}\sum_{\eps\in\{0,1\}^k}
+       g\left(x-\sum_{i=1}^k\eps_iw_i\right).
+\]
+暂且独立地取 $x$ 在 $H$ 中均匀分布。对两个不同的比特
+向量 $\eps,\eps'$，它们在此平均式中对应的自变量是独立
+均匀分布的点。为说明这一点，选取一个比特不同的指标，并
+对所有其他平移取条件。从 $x$ 与剩下的那个平移
+到两个自变量的映射是 $H\times H$ 上的双射。因为将
+两个自变量相减就能以系数 $1$ 或 $-1$ 确定该平移，从而
+确定 $x$。这个论证对每个有限阿贝尔群都适用，
+对其阶没有限制。因此，
+\begin{equation}
+\label{eq:sampler-second-moment}
+ \E_{w_1,\ldots,w_k,x}(A(x)-\bar g)^2
+ =2^{-k}\left(\E_xg(x)^2-\bar g^2\right)
+ \le 2^{-k}\exp(2b^{0.65}).
+\end{equation}
+
+固定第一阶段的各个平移，令
+\[
+ \mathcal G=\{x\in H:A(x)\ge(1-\delta)\bar g\},
+ \qquad \beta=1-\frac{|\mathcal G|}{|H|}.
+\]
+由 Chebyshev 不等式、$\bar g\ge1/2$ 及
+式~\eqref{eq:sampler-second-moment} 得
+\[
+ \E_{w_1,\ldots,w_k}\beta
+ \le 4b^{1/5}2^{-k}\exp(2b^{0.65})
+ \le \exp(-2c_*s).
+\]
+对所有充分大的 $b$，最后一个不等式关于
+$s\ge b^{0.69}$ 一致成立。事实上，取对数后至多为
+\[
+ \log 8+\tfrac15\log b+2b^{0.65}-\tfrac12s\log 2,
+\]
+且前三项之和至多为 $s\log 2/4$，只要 $b$ 足够大即可。
+因此由 Markov 不等式得
+\begin{equation}
+\label{eq:sampler-small-bad-set}
+ \Prob\{\beta>\exp(-c_*s)\}\le\exp(-c_*s).
+\end{equation}
+任意固定一组第一阶段的平移，使得
+$\beta\le\exp(-c_*s)$。
+
+对于 $0\le j\le j_*$，令
+\[
+ N_j(x)=
+ \sum_{\eta\in\{0,1\}^j}
+ \ind_{\mathcal G}\left(x-\sum_{i=1}^j\eta_iw_{k+i}\right).
+\]
+这里对比特标号计入重数，即使它们的子集和
+重合也如此。于是，对一个新的平移 $w=w_{k+j+1}$，有
+\[
+ N_{j+1}(x)=N_j(x)+N_j(x-w).
+\]
+置 $\theta=c_*s/2$，并引入势函数
+\[
+ \Phi_j=\E_{x\in H}\exp(-\theta N_j(x)).
+\]
+由于 $N_0=\ind_{\mathcal G}$，利用 $\beta$ 的界得到
+\[
+ \Phi_0=\beta+(1-\beta)e^{-\theta}
+ \le e^{-2\theta}+e^{-\theta},
+ \qquad \log\Phi_0\le-\theta+1.
+\]
+最重要的是，以此前选取的全部平移为条件，有
+\begin{equation}
+\label{eq:sampler-potential-square}
+ \E_w\Phi_{j+1}
+ =\E_{x,w}e^{-\theta N_j(x)}e^{-\theta N_j(x-w)}
+ =\Phi_j^2.
+\end{equation}
+最后一个等号用到双射 $(x,w)\mapsto(x,x-w)$，它定义在
+$H\times H$ 上。这里并未对子集和的
+标号本身作独立性假设。
+
+将条件 Markov 不等式用于
+式~\eqref{eq:sampler-potential-square} 可知
+\[
+ \Prob\left\{
+    \log\Phi_{j+1}>2\log\Phi_j+\theta\delta
+    \,\middle|\,\text{此前的平移}
+ \right\}
+ \le e^{-\theta\delta}.
+\]
+共需 $j_*\le b$ 步。除去一个条件概率
+至多为 $b e^{-\theta\delta}$ 的事件，递推不等式在每一步都成立，给出
+\begin{equation}
+\label{eq:sampler-potential-iterate}
+ \log\Phi_j
+ \le 2^j(-\theta+1)+(2^j-1)\theta\delta
+ \qquad(0\le j\le j_*).
+\end{equation}
+对每个 $x$，仅由势函数中对应的那一项就能推出
+\[
+ \Phi_j\ge |H|^{-1}e^{-\theta N_j(x)}.
+\]
+将此式与式~\eqref{eq:sampler-potential-iterate} 结合，得到
+\begin{equation}
+\label{eq:sampler-uniform-good-fraction}
+ \frac{N_{j_*}(x)}{2^{j_*}}
+ \ge 1-\delta-\frac1\theta
+             -\frac{\log|H|}{\theta 2^{j_*}}
+ \ge 1-2\delta
+ \qquad(x\in H).
+\end{equation}
+对最后一个不等式，使用
+$\theta\ge(c_*/2)b^{0.69}$、$j_*\ge b^{0.69}/2$ 及
+$\log|H|\le b^4$。在这些界之下，
+$1/\theta\le\delta/2$ 和
+$\log|H|/(\theta2^{j_*})\le\delta/2$ 一致成立，只要 $b_0$ 充分大即可。
+
+最后，完整的平均式可分解为
+\[
+ 2^{-s}\sum_{\eps\in\{0,1\}^s}
+ g\left(x-\sum_{i=1}^s\eps_iw_i\right)
+ =2^{-j_*}\sum_{\eta\in\{0,1\}^{j_*}}
+ A\left(x-\sum_{i=1}^{j_*}\eta_iw_{k+i}\right).
+\]
+对于 $N_{j_*}(x)$ 所计数的标号，相应的加项至少为
+$(1-\delta)\bar g$，其余各项均非负。因此由
+式~\eqref{eq:sampler-uniform-good-fraction} 可得这一表达式的
+下界为
+\[
+ (1-2\delta)(1-\delta)\bar g
+ \ge(1-3\delta)\bar g,
+\]
+对每个 $x$ 同时成立。由
+式~\eqref{eq:sampler-small-bad-set}，总失败概率
+至多为
+\[
+ e^{-c_*s}+b e^{-\theta\delta}
+ \le e^{-c_*b^{0.69}}
+      +b e^{-(c_*/2)b^{0.59}},
+\]
+这正是所断言的结论。以上使用的所有阈值均为绝对常数。
+\end{proof}
+
+\begin{remark}[一致性与偏移量]
+第一阶段只控制不良基点的比例。在容许的界下，对整个
+$H$ 直接使用并集界并不足够，这里的界是
+$\log|H|\le b^4$。而在第二阶段，势函数在
+式~\eqref{eq:sampler-uniform-good-fraction} 中只需付出 $\log|H|$ 再除以
+一个指数级大的标号数目的代价。一旦结论成立，
+基点就可以换成 $H$ 的任意元素，包括由
+其他随机列确定的偏移量。特别地，设所选的一个子集
+与各列取值独立，且其大小落在
+引理~\ref{lem:sampler} 的适用范围内。可以对此子集取条件，将
+引理应用于其中各列，再加入由
+其余各列形成的任意偏移量。此观察将为下文的有偏比特
+混合提供依据。
+\end{remark}

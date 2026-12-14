@@ -1,0 +1,1016 @@
+\section{协方差观测与矛盾}
+\label{sec:observations}
+
+第~\ref{sec:matrices} 节构造的矩阵描述了一些涨落，
+其信息量与平稳分布的对数 Sobolev
+不等式不相容。我们比较同一种
+高斯协方差观测的两个界。第一个界由对数
+Sobolev 不等式推出，在对观测尺度积分后成为普适界。第二个界
+利用冻结矩阵恢复一个标量对数正态协方差
+实验。对尺度积分至关重要，因为它为每个
+谱块赋予的权重都恰好是迹极限所用的权重，而不论
+其特征值的大小如何。
+
+本节中的极限均沿反例序列来取。
+所有观测时刻、上限、紧参数区间和多项式
+次数都在取该极限之前固定。我们略去序列指标。
+回顾 $Y_t$ 是平稳的，分布为 $\eta$，
+$R(\eta)\le\lambda^{-1}$ 且 $\lambda\to1$，而 $R$ 不带
+测度变元时表示正矩阵场。特别地，
+由式~\eqref{eq:matrix-normalization}
+和式~\eqref{eq:matrix-saturation} 得到
+\begin{equation}\label{eq:obs-energy-input}
+ \E\tr R^2\longrightarrow1,
+ \qquad \E|DR|^2\longrightarrow1.
+\end{equation}
+为了将原始的 Sylvester 矩阵与随后
+修改过的分块矩阵区分开，将前者记为 $\widehat H_i$。由式
+\eqref{eq:matrix-sylvester} 和式~\eqref{eq:matrix-saturation} 有
+\begin{equation}\label{eq:obs-sylvester-input}
+ D_iR=\tfrac12(\widehat H_iR+R\widehat H_i),
+ \qquad
+ \sum_i\E\|[\widehat H_i,R]\|_{\HS}^2=o(1).
+\end{equation}
+只有下面的上界才用到这些原始矩阵。
+
+固定 $L\ge1$ 并定义
+\begin{equation}\label{eq:obs-covariance-definition}
+ f_L(q)=\frac{q}{1+q/L},\qquad
+ C_T(y)=\Id+f_L(TR(y)^2),\qquad
+ Z_T=C_T(Y_t)^{1/2}G,\quad T>0,
+\end{equation}
+其中 $G$ 是独立的标准高斯向量。因此
+$\Id\le C_T\le(1+L)\Id$。我们用 $H(P\mid Q)$ 表示相对熵，
+用 $\MI(U;V)$ 表示互信息，若写出了条件变量，
+则包括通常取过平均的条件互信息。
+
+\subsection{信息量的积分上界}
+
+\begin{lemma}[积分谱乘子]
+\label{lem:obs-multipliers}
+对不同时为零的 $v,w\ge0$，令
+\begin{equation}\label{eq:obs-multiplier}
+ M_L(v,w)=(v+w)^2\int_0^\infty
+ \frac{dT}{
+ (1+Tv^2/L)(1+Tw^2/L)
+ (1+(1+1/L)Tv^2)(1+(1+1/L)Tw^2)}.
+\end{equation}
+定义 $M_L(0,0)=0$。则
+\begin{equation}\label{eq:obs-multiplier-bounds}
+ M_L(v,w)\le4\log(1+L)
+ \quad\hbox{对所有 }v,w\ge0,
+ \qquad
+ M_L(v,w)\le9
+ \quad\hbox{若 }\tfrac12\le v/w\le2.
+\end{equation}
+第二个界针对正数 $v,w$，且与 $L$ 无关。
+\end{lemma}
+
+\begin{proof}
+记 $a=1/L$ 和 $b=1+1/L$，于是 $b-a=1$。若
+$r=\max(v,w)>0$，略去分母中与较小特征值相应的两个
+因子，并作代换 $q=Tr^2$。这给出
+\[
+ M_L(v,w)\le4\int_0^\infty
+ \frac{dq}{(1+aq)(1+bq)}
+ =4\log(b/a)=4\log(1+L).
+\]
+关于中间的等号，积分到 $Q$ 得
+$\log(1+bQ)-\log(1+aQ)$，它趋于 $\log(b/a)$。
+若 $v,w$ 为正且如引理所述彼此相当，令
+$r_0=\min(v,w)$。略去两个系数为 $a$ 的因子，并
+利用 $b\ge1$。剩余的积分至多为
+$\int_0^\infty(1+Tr_0^2)^{-2}\,dT=r_0^{-2}$。
+由于 $v+w\le3r_0$，由此即得第二个界。
+\end{proof}
+
+\begin{proposition}[普适积分上界]
+\label{prop:information-upper}
+存在绝对常数 $C_0$，使得对每组固定的 $t>0$
+和 $L\ge1$，由
+式~\eqref{eq:obs-covariance-definition} 定义的观测满足
+\begin{equation}\label{eq:obs-information-upper}
+ \limsup\int_0^\infty\MI(Y_t;Z_T)\,\frac{dT}{T^2}\le C_0.
+\end{equation}
+特别地，可以取 $C_0=9/4$。
+\end{proposition}
+
+\begin{proof}
+令 $p_T(z\mid y)$ 表示中心化高斯分布的密度，其
+协方差为 $C_T(y)$，令 $p_T(z)$ 为相应的边缘密度。
+对每个输出 $z$，相对于 $\eta$ 的后验密度为
+$q_z(y)=p_T(z\mid y)/p_T(z)$。将 $2\lambda H\le\Ical$ 应用于
+该密度后再对 $z$ 取平均，得到
+\begin{equation}\label{eq:obs-likelihood-lsi}
+ 2\lambda\MI(Y_t;Z_T)
+ \le\E\big|D_y\log p_T(Z_T\mid Y_t)\big|^2.
+\end{equation}
+这里和下文中，右端的期望都包括观测噪声。
+后验密度的归一化因子与 $y$ 无关，因而
+对导数没有贡献。
+
+我们显式算出这一导数。对任意正定协方差矩阵
+$C$ 及其导数 $D_iC$，对行列式和
+逆矩阵求导得到
+\[
+ D_i\log p(z\mid y)
+ =\tfrac12\left(
+ z^*C^{-1}(D_iC)C^{-1}z-\tr(C^{-1}D_iC)\right).
+\]
+给定 $y$ 后，令 $B_i=C^{-1/2}(D_iC)C^{-1/2}$ 以及
+$g=C^{-1/2}z$。向量 $g$ 为标准高斯向量。展开其
+四阶矩得到
+$\E(g^*B_ig-\tr B_i)^2=2\tr B_i^2$。事实上，在减去均值之前，三个高斯
+配对给出 $(\tr B_i)^2+2\tr B_i^2$。
+因此式~\eqref{eq:obs-likelihood-lsi} 化为
+\begin{equation}\label{eq:obs-gaussian-fisher}
+ \MI(Y_t;Z_T)\le\frac1{4\lambda}
+ \E\sum_i\tr\big(C_T^{-1}D_iC_T\,C_T^{-1}D_iC_T\big).
+\end{equation}
+
+这些计算对 Sobolev 矩阵场 $R$ 也适用。为了在不假设
+额外正则性的条件下说明这一点，固定 $T,L$ 以及序列中某一项的有限
+维数。映射
+$R\mapsto C_T$ 在半正定矩阵上有有界的
+导数，其取值的特征值都位于 $[1,1+L]$ 中。对每个固定的 $z$，
+映射 $C\mapsto p(z\mid C)^{1/2}$ 在这个
+协方差区间上导数有界。因此由 Sobolev 链式法则可知
+$q_z^{1/2}$ 属于型域。由于 $p_T(z)>0$，这个固定的归一化因子
+不影响论证。利用
+第~\ref{sec:calculus} 节开头的 Sobolev 逼近，可将对数 Sobolev 不等式
+推广到这个型域中的函数。各导数的平方
+关于 $z$ 积分后，得到
+式~\eqref{eq:obs-gaussian-fisher} 中非负且有限的表达式。因此，由型域中的
+逼近及 Tonelli 定理可知该式及随后对
+尺度积分的步骤均是合理的。用于证明函数属于型域的那些有限维
+估计不影响其中的数值系数。
+
+在 $R$ 的一组特征基中，记 $v,w$ 分别为行、列对应的
+特征值。协方差函数为
+\[
+ c_T(v)=1+f_L(Tv^2)
+       =\frac{1+bTv^2}{1+aTv^2},
+ \qquad a=1/L,\quad b=1+1/L.
+\]
+其差商（在 $v=w$ 处取导数）为
+\[
+ \frac{c_T(v)-c_T(w)}{v-w}
+ =\frac{T(v+w)}{(1+aTv^2)(1+aTw^2)}.
+\]
+将其平方乘以 $c_T(v)^{-1}c_T(w)^{-1}$，再关于
+$dT/T^2$ 积分，对应的乘子就恰好是
+式~\eqref{eq:obs-multiplier} 中的乘子，它乘在矩阵元素的平方
+$|(D_iR)_{vw}|^2$ 上。当 $v=w=0$ 时，协方差的导数为零，
+这就解释了对 $M_L(0,0)$ 的赋值。
+
+还需得到一个与所固定的上限无关的界。对于
+两个特征值大小不相当且至少有一个为正的特征值对，
+由式~\eqref{eq:obs-sylvester-input} 逐元素得到
+\[
+ |(D_iR)_{vw}|^2
+ =\frac{(v+w)^2}{4(v-w)^2}
+       |[\widehat H_i,R]_{vw}|^2
+ \le\frac94|[\widehat H_i,R]_{vw}|^2.
+\]
+这也包括恰有一个特征值为零的情形。因此，上述各对的
+导数能量的期望总和为 $o(1)$。在行和列都对应于核的分块上，
+正如在 Sylvester 构造中已经证明的那样，导数几乎处处为零，
+而且无论如何，其协方差乘子均为零。
+现在由引理~\ref{lem:obs-multipliers} 得到
+\[
+ \int_0^\infty\MI(Y_t;Z_T)\,\frac{dT}{T^2}
+ \le\frac1{4\lambda}
+ \left(9\E|DR|^2+4\log(1+L)\,o(1)\right).
+\]
+在固定 $L$ 的条件下沿序列取极限，并使用
+式~\eqref{eq:obs-energy-input}。由平稳性知该界
+与 $t$ 无关。命题得证。特别地，对大小不相当的特征值对，
+那个依赖于上限的界只在消去趋零
+误差之前用到。
+\end{proof}
+
+\subsection{整个尺度区间上的稳定性}
+
+下面将观测传递到
+命题~\ref{prop:frozen-law} 的冻结协方差上。仅在
+$T$ 的紧区间上给出界是不够的，因为每个块的有效尺度取决于
+它的特征值。以下比较对所有正
+尺度都成立。
+
+\begin{samepage}
+\begin{lemma}[协方差的积分稳定性]
+\label{lem:obs-integrated-stability}
+对 $T>0$，令 $h_T(v)=\sqrt{1+f_L(Tv^2)}$，其中 $v\ge0$，并置
+\[
+ K_L=\int_0^\infty
+ \frac{dq}{(1+q/L)^3(1+(1+1/L)q)}.
+\]
+则 $0<K_L\le\log(1+L)$，且对于大小相同的任意半正定
+矩阵 $A,B$，有
+\begin{equation}\label{eq:obs-matrix-stability}
+ \int_0^\infty\|h_T(A)-h_T(B)\|_{\HS}^2\,\frac{dT}{T^2}
+ \le K_L\|A-B\|_{\HS}^2.
+\end{equation}
+令 $\sigma$ 为
+命题~\ref{prop:frozen-law} 中的冻结协方差，并将
+\[
+ \widetilde Z_T=(\Id+f_L(T\sigma))^{1/2}G
+\]
+与 $Z_T$ 通过使用同一个独立高斯向量耦合。对每组固定的 $t,L$，有
+\begin{equation}\label{eq:obs-observation-stability}
+ \int_0^\infty\E|Z_T-\widetilde Z_T|^2\,\frac{dT}{T^2}=o(1).
+\end{equation}
+\end{lemma}
+\end{samepage}
+
+\begin{proof}
+直接求导得到
+\[
+ h_T'(v)=\frac{Tv}
+ {(1+Tv^2/L)^{3/2}(1+(1+1/L)Tv^2)^{1/2}}.
+\]
+对 $v>0$，作代换 $q=Tv^2$，由此可见
+\[
+ \int_0^\infty|h_T'(v)|^2\,\frac{dT}{T^2}=K_L.
+\]
+略去三个 $1+q/L$ 因子中的两个，可将 $K_L$ 控制在
+引理~\ref{lem:obs-multipliers} 中已计算过的积分值以内，即
+$\log(1+L)$。若 $v\ge w\ge0$，则由微积分基本定理
+和 Cauchy--Schwarz 不等式得到
+\[
+ |h_T(v)-h_T(w)|^2
+ \le(v-w)\int_w^v|h_T'(r)|^2\,dr.
+\]
+对 $T$ 积分并利用 Tonelli 定理即得标量情形的界
+$K_L(v-w)^2$。导数积分在单个
+端点 $r=0$ 处的值不影响这一论证，因此它也涵盖 $w=0$ 的情形。
+
+选一组标准正交基 $(e_a)$，使其为 $A$ 的特征基，特征值为 $v_a$，
+再选一组标准正交基 $(f_b)$，使其为 $B$ 的特征基，特征值为 $w_b$。
+利用函数演算所得两矩阵之差在这两组基之间的
+矩阵元素为
+\[
+ \langle e_a,(h_T(A)-h_T(B))f_b\rangle
+   =(h_T(v_a)-h_T(w_b))\langle e_a,f_b\rangle.
+\]
+将标量情形的界乘以 $|\langle e_a,f_b\rangle|^2$，再对
+$a,b$ 求和。右端的和为
+$K_L\|A-B\|_{\HS}^2$，这就证明了
+式~\eqref{eq:obs-matrix-stability}。最后，以
+$G$ 以外的所有数据为条件，由高斯等距性得到
+\[
+ \E_G|Z_T-\widetilde Z_T|^2
+ =\|h_T(R(Y_t))-h_T(\sigma^{1/2})\|_{\HS}^2.
+\]
+应用矩阵界以及
+命题~\ref{prop:frozen-law} 中的均方收敛性即可。所得的因子 $K_L$ 在
+沿序列取极限时保持固定。
+\end{proof}
+
+\subsection{条件信息量与分块检验}
+
+以 $\mathcal D$ 表示初始位置、随机谱划分、
+所选的标准正交标架以及
+命题~\ref{prop:frozen-law} 中的冻结分块矩阵。以下分块公式使用的分量
+都是在这个关于 $\mathcal D$ 可测的标架中取的。每个信息量项
+$\MI(Y_t;Z_T)$ 仍针对
+环境坐标中的原始观测。给定 $\mathcal D$ 后，
+向分块坐标的变换是可逆的。由正交不变性知，
+新高斯噪声的各分量在给定条件下均为标准正态变量，
+且独立于扩散数据。给定 $\mathcal D$ 后，
+$N=B_t/\sqrt t$ 为标准高斯向量。在一个舍入后的特征值
+为 $\beta$ 的正块上，记 $H[v]=\sum_{i\in\beta}v_iH_i$。
+冻结协方差为
+\begin{equation}\label{eq:obs-frozen-covariance}
+ \sigma_\beta=\beta^2
+       \exp\big(\sqrt{8t}\,H[N]-4t\Id\big).
+\end{equation}
+这里的 $H_i$ 全部是修改过的矩阵，支撑在各自的初始
+块上。我们将把它们在
+式~\eqref{eq:flattening-bound} 和式~\eqref{eq:matrix-tracial-defects} 中的界
+写成如下形式使用，
+\begin{align}
+ &S=\sum_iH_i^2\le C\Id,
+ \qquad \|H[v]\|_{\HS}^2\le C_1|v|^2,
+ \label{eq:obs-block-bounds}\\
+ &\tau(\Id)\longrightarrow1,
+ \qquad\tau((S-\Id)^2)=o(1),
+ \qquad\sum_{i,j}\tau(|[H_i,H_j]|^2)=o(1).
+ \label{eq:obs-block-defects}
+\end{align}
+其中 $C,C_1\ge1$ 是绝对常数。三指标
+数组 $(H_i)_{ab}$ 的元素在加权平方范数下关于三个
+指标也具有渐近对称性。如前所述，
+\[
+ \tau(U)=\E\sum_\beta\beta^2\tr_\beta U_\beta,
+\]
+这里的期望计入了 $U$ 中出现的所有高斯变量。
+这一定义和
+式~\eqref{eq:obs-block-bounds} 中的迹都没有按块维数归一化。
+
+\begin{lemma}[条件 Ornstein--Uhlenbeck 得分]
+\label{lem:obs-ou-score}
+设 $N$ 在给定 $\mathcal D$ 后为标准高斯向量，
+设 $Z$ 是任意满足
+$\MI(N;Z\mid\mathcal D)<\infty$ 的观测。取独立的标准
+高斯向量 $G'$，令
+\[
+ N_u=\alpha N+\sqrt{1-\alpha^2}\,G',\qquad \alpha=e^{-u},\quad u>0.
+\]
+其后验分布相对于标准高斯
+边缘分布的相对得分为
+\begin{equation}\label{eq:obs-ou-score}
+ D\log\frac{p_{N_u\mid Z,\mathcal D}}{\gamma}(N_u)
+ =\frac{\alpha}{1-\alpha^2}
+   \E[N-\alpha N_u\mid N_u,Z,\mathcal D].
+\end{equation}
+对每个紧区间 $\mathcal J\subset(0,\infty)$，有
+\begin{equation}\label{eq:obs-ou-information}
+ \MI(N;Z\mid\mathcal D)
+ \ge\int_{\mathcal J}\frac{\alpha^2}{(1-\alpha^2)^2}
+ \E\left|\E[N-\alpha N_u\mid N_u,Z,\mathcal D]\right|^2\,du.
+\end{equation}
+对于
+式~\eqref{eq:obs-covariance-definition} 中的协方差观测，有
+\begin{equation}\label{eq:obs-data-processing}
+ \MI(Y_t;Z_T)\ge\MI(N;Z_T\mid\mathcal D).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+令 $q=1-\alpha^2$。给定后验分布 $\pi(dn)$，它是 $N$ 在
+固定 $(Z,\mathcal D)$ 时的后验分布。加入 Ornstein--Uhlenbeck（OU）噪声后在 $y$ 处的密度
+为以下核的积分，即将
+$(2\pi q)^{-d/2}\exp(-|y-\alpha n|^2/(2q))$ 关于 $\pi$ 积分。
+对该核求导，并将所得积分除以原核的积分，得到
+\[
+ D\log p(y\mid Z,\mathcal D)
+ =-\frac{y-\alpha\E[N\mid N_u=y,Z,\mathcal D]}q.
+\]
+标准高斯分布的得分为 $-y$。减去它即证得
+式~\eqref{eq:obs-ou-score}。核的求导先在
+$N$ 截断时得到论证。在正时间的紧区间上，其
+导数以高斯核与多项式之积为界，
+因而可借助条件二阶矩去掉截断。
+
+OU 半群的生成元为 $\Delta-y\cdot D$。对于正的
+后验密度 $r_u$，这里以 $\gamma$ 为参照测度，分部积分
+给出
+\[
+ \frac{d}{du}\int r_u\log r_u\,d\gamma
+ =-\int\frac{|Dr_u|^2}{r_u}\,d\gamma.
+\]
+这就是
+引理~\ref{lem:entropy-calculus} 中的熵耗散计算。借助正时间的光滑化、密度的截断
+以及空间截断函数，可论证该计算对有限熵
+的后验分布也成立。对 $(Z,\mathcal D)$ 取平均并在
+$\mathcal J$ 上积分，便可用初始
+条件信息量控制其非负的右端。代入得分公式即证得
+式~\eqref{eq:obs-ou-information}。
+
+对最后一个断言，观测噪声独立于
+初始数据和扩散路径，其分布仅通过
+$Y_t$ 依赖于它们。因此
+$(\mathcal D,N)\longrightarrow Y_t\longrightarrow Z_T$ 是 Markov
+链。由链式法则和数据处理不等式得到
+\[
+ \MI(N;Z_T\mid\mathcal D)
+ \le\MI(\mathcal D,N;Z_T)\le\MI(Y_t;Z_T).
+\]
+对序列中的每一项，这些信息量均为有限值。
+协方差区间 $[\Id,(1+L)\Id]$ 确保输出熵
+不超过协方差为 $(1+L)\Id$ 的高斯分布的熵，
+还保证其条件熵不低于标准
+高斯分布的熵。故 $\MI(Y_t;Z_T)\le(d/2)\log(1+L)$ 在 $d$ 维情形下成立。
+这里的有限性断言只用于论证恒等式的合理性。
+\end{proof}
+
+\begin{lemma}[分块检验与尺度变换的雅可比]
+\label{lem:obs-block-tests}
+固定紧区间 $\mathcal J,\mathcal X\subset(0,\infty)$，并
+记 $\kappa(u)=\alpha^2/(1-\alpha^2)^2$，其中 $\alpha=e^{-u}$。
+设 $P(u,x,a,b)$ 为实多项式，在矩阵上求值时，对每个
+单项式任取一个固定的次序。在每个正块上定义
+\[
+ A_\beta=H_\beta[N_\beta],\qquad
+ A_{u,\beta}=H_\beta[(N_u)_\beta],\qquad
+ B_{\beta,x}=H_\beta[(Z_{x/\beta^2})_\beta],
+\]
+并令 $P_{\beta,u,x}=P(u,x,A_{u,\beta},B_{\beta,x})$。则
+\begin{align}
+ \int_0^\infty\MI(Y_t;Z_T)\,\frac{dT}{T^2}
+ \ge{}&\int_{\mathcal J}\int_{\mathcal X}\kappa(u)
+ \E\sum_\beta\beta^2\tr_\beta
+ \bigl(2(A_\beta-\alpha A_{u,\beta})P_{\beta,u,x}
+ \notag\\[-2pt]
+ &\hspace{43mm}-C_1P_{\beta,u,x}^*P_{\beta,u,x}\bigr)
+ \,\frac{dx}{x^2}\,du.
+ \label{eq:obs-block-test-bound}
+\end{align}
+这里常数 $C_1$ 是
+式~\eqref{eq:obs-block-bounds} 中的绝对常数。
+\end{lemma}
+
+\begin{proof}
+对一个块，考虑线性映射
+$\mathcal H:v\mapsto H[v]$，它从该块的欧氏坐标空间映到
+配备通常 Hilbert--Schmidt 范数的矩阵空间。
+其伴随为
+\[
+ (\mathcal H^*Q)_i=\tr(H_iQ),
+\]
+因为 $H_i$ 是实对称的。对
+式~\eqref{eq:obs-block-bounds} 取伴随，得到
+\begin{equation}\label{eq:obs-adjoint-bound}
+ \sum_i|\tr(H_iQ)|^2\le C_1\tr(Q^*Q).
+\end{equation}
+这一步没有任何涉及块维数的因子。
+
+固定 $u,T$，恰好选取满足
+$x=T\beta^2\in\mathcal X$ 的那些正块。在每个选定的块上令
+\[
+ V_i=\tr_\beta
+ \bigl(H_iP(u,T\beta^2,H[(N_u)_\beta],H[(Z_T)_\beta])\bigr),
+ \qquad i\in\beta,
+\]
+并将所有其余分量，包括核中的分量，
+置为零。这一向量关于
+$(N_u,Z_T,\mathcal D)$ 可测。若
+$m=\E[N-\alpha N_u\mid N_u,Z_T,\mathcal D]$，则配方
+得到
+\[
+ \E|m|^2\ge2\E(N-\alpha N_u)\cdot V-\E|V|^2.
+\]
+不同选定块的坐标彼此正交。因此
+其代价相加，且由式~\eqref{eq:obs-adjoint-bound} 可将
+代价控制在 $C_1$ 乘以相应的未归一化矩阵范数
+平方和以内。其线性项恰好缩并为
+\[
+ (N-\alpha N_u)\cdot V
+ =\sum_{\beta\text{ 被选中}}\tr_\beta
+ \bigl((H[N_\beta]-\alpha H[(N_u)_\beta])P\bigr).
+\]
+将这两个结论代入
+引理~\ref{lem:obs-ou-score}，再对 $T$ 积分。
+
+对每个实现的正块分别考虑，变量代换
+$x=T\beta^2$ 的雅可比精确地给出
+\begin{equation}\label{eq:obs-scale-jacobian}
+ T=\frac{x}{\beta^2},\qquad dT=\frac{dx}{\beta^2},\qquad
+ \boxed{\displaystyle\frac{dT}{T^2}=\beta^2\frac{dx}{x^2}}.
+\end{equation}
+因此，块的选取条件变为 $x\in\mathcal X$，而
+各块的迹的系数恰好变为 $\beta^2$。
+这就证明了式~\eqref{eq:obs-block-test-bound}。
+
+为使论证完整，我们说明其中所有多项式项在紧的
+参数矩形上都可积。
+引理~\ref{lem:matrix-gaussian-moments} 中的矩估计在加权迹下控制 $A_\beta$ 和
+$A_{u,\beta}$。给定
+初始数据、扩散路径和 OU 噪声后，$B_{\beta,x}$ 为
+高斯矩阵级数，相应向量的协方差至多为
+$(1+L)\Id$。若将它的系数写为 $K_j=\sum_i Q_{ij}H_i$，
+其中 $Q$ 是该协方差的一个平方根，则对每个向量 $v$，
+\[
+ \sum_j|K_jv|^2\le(1+L)\sum_i|H_iv|^2\le C(1+L)|v|^2.
+\]
+因此，用同样的高斯偶数阶矩证明可得，对每个固定的
+整数 $p\ge1$，有
+\begin{equation}\label{eq:obs-gaussian-moment-bound}
+ \E_G\tr_\beta|B_{\beta,x}|^{2p}
+ \le[C(1+L)]^p(2p-1)!!\tr_\beta\Id.
+\end{equation}
+由迹的 H\"older 不等式，可用各因子的矩控制每个混合乘积串。
+乘以 $\beta^2$ 再求和后，右端是
+$\tau(\Id)$ 的一个常数倍，该量有限且沿
+序列有界。测度 $\kappa(u)\,du\,dx/x^2$ 在选定的
+矩形上有限。对平方项可使用 Tonelli 定理，而对于线性项，
+上述矩界保证可使用 Fubini 定理。等价地，也可
+先在条件均值不等式中对 $V$ 作截断，
+再在这一积分平方范数下去掉截断。
+\end{proof}
+
+\subsection{将多项式检验传递到标量观测}
+
+通过尺度代换，现在已得到矩阵极限所用的
+迹权重。我们接着为含有观测量的矩阵确定
+这一极限。需要作两次替换，先在整个尺度区间上把 $Z_T$
+换为其冻结版本，再利用
+三指标数组的近似对称性，将一个有界
+矩阵函数移过 $H[\,\cdot\,]$。
+
+\begin{lemma}[积分多项式检验中的替换]
+\label{lem:obs-polynomial-replacement}
+采用引理~\ref{lem:obs-block-tests} 的记号，令
+$\widetilde B_{\beta,x}
+=H_\beta[(\widetilde Z_{x/\beta^2})_\beta]$。
+对以
+$u,x,A_\beta,A_{u,\beta},B_{\beta,x}$ 及其伴随为变元的每个固定多项式，
+其在 $\mathcal J\times\mathcal X$ 上的加权迹积分的变化量
+为 $o(1)$，这里所作的替换是将 $B_{\beta,x}$ 换为
+$\widetilde B_{\beta,x}$。
+\end{lemma}
+
+\begin{proof}
+利用展平估计和
+式~\eqref{eq:obs-scale-jacobian} 中的逆代换得到
+\begin{align*}
+ &\E\sum_\beta\beta^2\int_{\mathcal X}
+ \|B_{\beta,x}-\widetilde B_{\beta,x}\|_{\HS}^2\,\frac{dx}{x^2}
+ \\
+ &\quad=\int_0^\infty\E\sum_{\beta:T\beta^2\in\mathcal X}
+ \|H_\beta[(Z_T-\widetilde Z_T)_\beta]\|_{\HS}^2\,\frac{dT}{T^2}
+ \\
+ &\quad\le C_1\int_0^\infty
+ \E|Z_T-\widetilde Z_T|^2\,\frac{dT}{T^2}=o(1),
+\end{align*}
+其中最后一步使用了引理~\ref{lem:obs-integrated-stability}。所有投影后的误差
+都在作这一比较前相加，因而无须除以任何小的块
+权重。乘以有界权重 $\kappa(u)$，再在
+紧区间 $\mathcal J$ 上积分，仍得到 $o(1)$。
+
+为了从这一平方范数过渡到任意固定的乘积，将
+参数积分计入有限迹泛函
+\[
+ \mathcal T(U)=\int_{\mathcal J}\int_{\mathcal X}
+ \kappa(u)\E\sum_\beta\beta^2\tr_\beta U_{\beta,u,x}
+ \,\frac{dx}{x^2}\,du.
+\]
+引理中的每个矩阵的 $L^p(\mathcal T)$ 范数都有界，
+这里 $p$ 是任意固定有限指数。对于 $B$，这已由
+式~\eqref{eq:obs-gaussian-moment-bound} 证明。对于 $\widetilde B$，
+同样的证明适用，因为其协方差也至多为
+$(1+L)\Id$。其余矩阵的情形由高斯
+矩引理涵盖。对任意 $q>p\ge2$，用
+$1/p=\theta/2+(1-\theta)/q$ 作插值得到
+\[
+ \|B-\widetilde B\|_{L^p(\mathcal T)}
+ \le\|B-\widetilde B\|_{L^2(\mathcal T)}^\theta
+       \|B-\widetilde B\|_{L^q(\mathcal T)}^{1-\theta}=o(1).
+\]
+对于较低的幂次，利用 H\"older 不等式和
+$\mathcal T(\Id)$ 的有界性可得同样结论。将两个
+长度为 $r$ 的乘积串之差按每次替换一个因子的方式展开。
+在迹的 H\"older 不等式中将所有指数取为 $r$，即可用各因子的
+$L^r(\mathcal T)$ 范数之积控制展开后每一项的迹。发生变化的
+因子之差趋于零，其余因子保持有界。这类
+项只有有限个。断言得证，其中也包括
+多项式的范数平方项和含有 $A-\alpha A_u$ 的线性项。
+\end{proof}
+
+固定 $t,L$，定义标量函数
+\begin{equation}\label{eq:obs-g-function}
+ g_x(v)=\sqrt{1+f_L\big(xe^{\sqrt{8t}\,v-4t}\big)},
+ \qquad x>0,\ v\in\R.
+\end{equation}
+则 $1\le g_x\le\sqrt{1+L}$。由
+式~\eqref{eq:obs-frozen-covariance}，在一个块上，
+当 $T=x/\beta^2$ 时，冻结观测恰好为
+$g_x(A_\beta)G_\beta$。因此
+$\widetilde B_{\beta,x}=H_\beta[g_x(A_\beta)G_\beta]$。
+
+\begin{lemma}[指数矩条件下多项式的稠密性]
+\label{lem:obs-polynomial-density}
+设 $\nu$ 是 $\R^k$ 上的有限正测度，满足
+$\int e^{a|w|}\,d\nu(w)<\infty$ 对每个 $a>0$ 成立。则多项式
+在 $L^p(\nu)$ 中稠密，这对每个 $1\le p<\infty$ 都成立。
+\end{lemma}
+
+\begin{proof}
+设 $L^p(\nu)$ 上的一个连续线性泛函在
+所有多项式上都为零。表示这一泛函的密度 $F$ 属于
+$L^{p'}(\nu)$，其中 $p'=p/(p-1)$，约定 $p'=\infty$（当 $p=1$ 时）。
+由 H\"older 不等式和假设可知，有限带符号测度
+$F\,d\nu$ 在任意线性增长速率下都具有指数矩。
+对每个 $\xi\in\R^k$，函数
+\[
+ z\longmapsto\int e^{z\xi\cdot w}F(w)\,d\nu(w)
+\]
+是整函数。事实上，在复变量 $z$ 的每个紧集上，它的各阶导数
+都可以在积分号下求出，因为被积函数的相应导数以一个可积的指数函数为界。它在零点的各阶导数
+都为零，因为 $(\xi\cdot w)^j$ 是多项式。
+其 Taylor 级数为零，故整函数本身也恒为零。
+在 $z=\mathrm i$ 处求值就证明了测度
+$F\,d\nu$ 的 Fourier 变换为零。这里有限测度的 Fourier 唯一性
+可通过与中心化高斯分布卷积看出。卷积的
+Fourier 变换为零，且 Fourier 反演公式中的函数可积，
+故无论高斯方差取何正值，该卷积均为零。再令
+该方差趋于零，就知道原测度为零。
+因此 $F=0$ 几乎处处成立。由对偶性，或等价地，通过分离
+一个真闭子空间，即证得稠密性的断言。
+\end{proof}
+
+\begin{lemma}[非线性混合迹规律]
+\label{lem:obs-nonlinear-trace-law}
+设 $n,g',g$ 为相互独立的标量标准高斯变量，并令
+$n_u=\alpha n+\sqrt{1-\alpha^2}\,g'$。对每个固定的混合
+多项式，下列三元组的加权迹矩
+\[
+ \big(A_\beta,A_{u,\beta},\widetilde B_{\beta,x}\big)
+\]
+收敛到相应的标量矩，其中标量三元组为
+\[
+ \big(n,n_u,g_x(n)g\big).
+\]
+若在 $u,x$ 各自的正半轴上的紧区间内
+关于 $\kappa(u)\,du\,dx/x^2$ 积分，断言依然成立，且允许多项式对
+$u,x$ 有固定的多项式依赖。矩阵乘积串中各因子的伴随
+在极限中变为与相应因子相同的实标量。
+\end{lemma}
+
+\begin{proof}
+我们先证明矩阵比较式
+\begin{equation}\label{eq:obs-index-swap-comparison}
+ H[g_x(A)G]-g_x(A)H[G]\longrightarrow0
+ \quad\hbox{在加权 Hilbert--Schmidt 范数的平方意义下}.
+\end{equation}
+这一计算中的记号都针对单个块。定义
+\[
+ J(v)_{ab}=(H_bv)_a,
+ \qquad D(v)=H[v]-J(v),
+ \qquad \Delta_{abi}=(H_i)_{ab}-(H_b)_{ai}.
+\]
+令 $q=g_x(A)$ 和 $B=H[G]$。逐列有如下精确恒等式，
+\begin{equation}\label{eq:obs-index-swap-identity}
+ H[qG]-qB=D(qG)+K-qD(G),
+ \qquad K_{\cdot b}=[H_b,q]G.
+\end{equation}
+事实上，第 $b$ 列在 $J(qG)-qJ(G)$ 中等于
+$H_bqG-qH_bG$。因此，通过取条件高斯平均可将
+左端的范数平方控制在下式以内，
+\begin{equation}\label{eq:obs-index-swap-error}
+ 6(1+L)\sum_{a,b,i}|\Delta_{abi}|^2
+       +3\sum_b\|[H_b,g_x(A)]\|_{\HS}^2.
+\end{equation}
+对
+式~\eqref{eq:obs-index-swap-identity} 中的首项和末项，我们使用了
+$\|q\|_{\op}\le\sqrt{1+L}$ 以及
+线性映射 $D$ 的高斯等距性。
+
+函数 $g_x$ 是 Lipschitz 的，相应常数的界只依赖于
+$t,L$，且对所有 $x>0$ 一致。事实上，令
+$a=\sqrt{8t}$ 及 $r=xe^{av-4t}/L$，求导得到
+\[
+ |g_x'(v)|
+ =\frac{aLr}{2(1+r)^2g_x(v)}\le\frac{aL}{8}.
+\]
+在 $A$ 的一组特征基中，记特征值为 $r_a$，则
+交换子范数的平方为
+\[
+ \|[H_b,g_x(A)]\|_{\HS}^2
+ =\sum_{a,c}|(H_b)_{ac}|^2|g_x(r_c)-g_x(r_a)|^2
+ \le\operatorname{Lip}(g_x)^2\|[H_b,A]\|_{\HS}^2.
+\]
+这是 Hilbert--Schmidt 范数下矩阵元素的
+标量 Lipschitz 估计。将 $A=\sum_iN_iH_i$ 关于 $N$ 取平均可得
+\[
+ \E_N\sum_b\|[H_b,A]\|_{\HS}^2
+ =\sum_{b,i}\|[H_b,H_i]\|_{\HS}^2.
+\]
+将式~\eqref{eq:obs-index-swap-error} 乘以块
+权重，再求和并取平均。由完全对称性缺陷和
+式~\eqref{eq:obs-block-defects} 可证得
+式~\eqref{eq:obs-index-swap-comparison}，且关于 $x$ 一致，
+这里固定 $t,L$。
+
+这一比较中两边的每个固定高阶矩
+都有界。给定 $A$ 和初始数据后，
+$H[g_x(A)G]$ 为高斯矩阵级数，其系数的平方
+和至多为 $(1+L)S$，这可由
+式~\eqref{eq:obs-gaussian-moment-bound} 所用的二次型论证得到。此外，由 Schatten
+理想不等式有
+\[
+ \|g_x(A)H[G]\|_{p}\le\sqrt{1+L}\,\|H[G]\|_{p}
+\]
+这对每个块都成立。完全仿照
+引理~\ref{lem:obs-polynomial-replacement}，通过插值和对乘积作望远镜求和可知，
+在每个固定的多项式的迹中都可以将这两个矩阵互换。
+
+还需确定含 $g_x(A)H[G]$ 的迹。
+引理~\ref{lem:matrix-gaussian-moments} 给出标量高斯联合
+矩规律，适用于 $A=H[N]$、$H[G']$ 和 $H[G]$。
+特别地，$A_u=\alpha A+\sqrt{1-\alpha^2}H[G']$ 与它们一起具有
+所要求的联合分布。为了将有界连续
+函数 $g_x(A)$ 包括进来，固定 $x$ 和一个长度为 $r$ 的混合乘积串。
+选取多项式 $p$ 来逼近 $g_x$，采用足够高的有限阶
+$L^q(\gamma_1)$ 范数，其中 $\gamma_1$ 为标量
+标准高斯分布。选取 $q$ 大于这个固定乘积串所需的全部 H\"older
+指数，并使逼近
+误差至多为 $1$，则 $\|p\|_{L^q(\gamma_1)}
+\le\sqrt{1+L}+1$。这类逼近的存在性可由
+多项式稠密性的论证得到，即将
+引理~\ref{lem:obs-polynomial-density} 应用于一个高斯
+坐标。矩阵 $A$ 在 $\tau$ 下的标量谱测度
+收敛到 $\gamma_1$，这是由
+引理~\ref{lem:matrix-gaussian-moments} 中的矩界及指数矩界得到的。其高阶矩
+一致有界。因此，对偶数 $q$，有
+\begin{equation}\label{eq:obs-functional-approximation}
+ \tau\bigl(|g_x(A)-p(A)|^q\bigr)
+ \longrightarrow\E|g_x(n)-p(n)|^q.
+\end{equation}
+为直接说明上述取极限的合理性，先把标量谱
+变量截断到 $|v|\le M$，在此范围内对有界
+连续的被积函数使用弱收敛，再用
+$A$ 的一致高阶矩界控制补集部分。由于 $g_x$ 有界而 $p$ 的次数
+固定，故尾部随 $M\to\infty$ 而趋于零。
+
+将每处出现的 $g_x(A)$ 都换为 $p(A)$。对乘积串
+作望远镜求和并应用迹的 H\"older 不等式，便可将替换误差控制为
+至多是如下 $L^q$ 误差的常数倍，见
+式~\eqref{eq:obs-functional-approximation}，其中其余
+因子都由固定阶的高阶矩控制。对形如 $p(A)$ 的因子，
+先前的 $L^q$ 界和矩收敛性给出的界
+与 $p$ 逼近 $g_x$ 的精度无关。
+因此，随着逼近精度的提高，误差常数
+保持有界。剩下的乘积串
+是三个独立高斯矩阵级数的多项式，
+故它的迹有相应的标量高斯极限。再令标量
+逼近误差趋于零。这样就证明了对每组
+固定的 $u,x$ 所述的极限，其中标量第三坐标为
+$g_x(n)g$。
+
+最后，原来的有界函数
+$g_x$ 所对应的矩界在紧参数矩形上一致，关于
+$u,x$ 的多项式的系数界以及 $\alpha$ 的界也是如此。
+由这些界，每个混合迹都以一个可积常数为界。
+因此由控制收敛定理可进行参数积分。这
+最后一步用到的是 $g_x$ 本身的一致界，
+无须为所有 $x$ 统一选取一个逼近多项式。
+\end{proof}
+
+前面的引理将实际观测的多项式检验与
+标量方差混合分布的多项式检验联系起来。现在可以
+对检验进行优化，并对标量 OU 耗散量积分。
+由此所得比较中的常数恰好是
+未归一化的展平估计中的常数。
+
+\begin{proposition}[标量信息量下界]
+\label{prop:information-lower}
+对每组固定的 $t>0$ 和 $L\ge1$，设 $g_x$ 由
+式~\eqref{eq:obs-g-function} 定义，设 $n,g$ 为独立的
+标量标准高斯变量。则
+\begin{equation}\label{eq:obs-information-lower}
+ \liminf\int_0^\infty\MI(Y_t;Z_T)\,\frac{dT}{T^2}
+ \ge C_1^{-1}\int_0^\infty
+       \MI\big(n;g_x(n)g\big)\,\frac{dx}{x^2}.
+\end{equation}
+常数 $C_1$ 是普适常数，与 $t,L$ 无关。
+\end{proposition}
+
+\begin{proof}
+固定正半轴上的紧区间 $\mathcal J,\mathcal X$，设
+$n,g',g$ 是相互独立的标量标准高斯变量。记
+$n_u=\alpha n+\sqrt{1-\alpha^2}\,g'$，并固定一个标量多项式
+$P(u,x,a,b)$。对它的矩阵版本，在每个
+单项式中为各因子任取一个固定的次序。依次应用引理
+\ref{lem:obs-block-tests}、\ref{lem:obs-polynomial-replacement}
+和~\ref{lem:obs-nonlinear-trace-law}，可得
+\begin{align}
+ &\liminf\int_0^\infty\MI(Y_t;Z_T)\,\frac{dT}{T^2}
+ \notag\\
+ &\quad\ge\int_{\mathcal J}\int_{\mathcal X}\kappa(u)
+ \E\big[2(n-\alpha n_u)P(u,x,n_u,g_x(n)g)
+ \notag\\[-2pt]
+ &\hspace{58mm}-C_1P(u,x,n_u,g_x(n)g)^2\big]
+       \,\frac{dx}{x^2}\,du.
+ \label{eq:obs-scalar-test-bound}
+\end{align}
+若矩阵多项式不对称，其取极限前的代价为
+$\tr(P^*P)$，如式~\eqref{eq:obs-block-test-bound} 所示。
+混合迹规律把这一代价转化为实标量 $P^2$，
+因此所选次序无须具有对称性。
+
+式~\eqref{eq:obs-scalar-test-bound}
+中的序列极限是对每个固定多项式取的。现在我们在
+一个包含紧参数的均方空间中对检验进行优化。
+赋予 $(u,x)$ 有限测度 $\kappa(u)\,du\,dx/x^2$，其定义域为
+$\mathcal J\times\mathcal X$，且与标量高斯变量
+$n,g',g$ 独立，并令
+\begin{equation}\label{eq:obs-scalar-observed-vector}
+ W=(u,x,n_u,g_x(n)g),\qquad r=n-\alpha n_u.
+\end{equation}
+$W$ 的前两个坐标有界。对每组固定的
+$u,x$，变量 $n_u$ 是标准高斯变量，且
+$|g_x(n)g|\le\sqrt{1+L}|g|$。
+因此由 Cauchy--Schwarz 不等式可知，其有限分布具有所有线性指数矩，
+且在紧参数矩形上一致有界。
+引理~\ref{lem:obs-polynomial-density} 表明，关于
+$W$ 的四个坐标的多项式在这一 $L^2$ 空间中稠密。
+
+由于 $\E[r^2\mid u,x]=1-\alpha^2\le1$，条件均值
+$m(W)=\E[r\mid W]$ 属于同一空间。对刚才定义的有限
+联合测度，配方得到
+\[
+ \int\big(2rP(W)-C_1P(W)^2\big)
+ =C_1^{-1}\int m^2-C_1\int(P-m/C_1)^2.
+\]
+由稠密性知，最后一项的平方误差下确界为零，这里在
+积分空间中每次只用一个四元多项式。
+对这些多项式取上确界，然后关于
+$(u,x)$ 作测度分解，即将
+式~\eqref{eq:obs-scalar-test-bound} 的右端化为
+\begin{equation}\label{eq:obs-scalar-score-lower}
+ C_1^{-1}\int_{\mathcal J}\int_{\mathcal X}
+ \frac{\alpha^2}{(1-\alpha^2)^2}
+ \E\left|\E[n-\alpha n_u\mid n_u,g_x(n)g]\right|^2
+ \,\frac{dx}{x^2}\,du.
+\end{equation}
+这里的条件期望是对每组固定的 $u,x$ 取的。
+这一步优化前所用的所有逼近常数都可以
+依赖于固定的多项式、$t,L$ 及所取的紧区间。
+系数 $C_1$ 只依赖于
+式~\eqref{eq:obs-adjoint-bound}。
+
+我们验证标量信息量恒等式，包括端点情形。
+固定 $x>0$ 并记 $z_x=g_x(n)g$。其信息量有限，
+这是因为条件方差落在 $[1,1+L]$ 中，故由高斯熵
+比较得到
+\begin{equation}\label{eq:obs-scalar-information-finite}
+ 0\le\MI(n;z_x)\le\tfrac12\log(1+L).
+\end{equation}
+事实上，由 $\E z_x^2\le1+L$ 可知其熵的上界为
+$\frac12\log(2\pi e(1+L))$，而其条件熵为
+$\frac12\log(2\pi e)+\E\log g_x(n)$，至少为
+$\frac12\log(2\pi e)$。
+应用引理~\ref{lem:obs-ou-score} 的标量版本及相应的
+熵耗散恒等式，考虑时刻 $a$ 到 $b$ 之间的情形，其中
+$0<a<b<\infty$。由此得到
+\begin{align*}
+ \MI(n_a;z_x)-\MI(n_b;z_x)
+ =\int_a^b\frac{\alpha^2}{(1-\alpha^2)^2}
+ \E\left|\E[n-\alpha n_u\mid n_u,z_x]\right|^2\,du.
+\end{align*}
+当 $a\downarrow0$ 时，随机变量对 $(n_a,z_x)$ 依分布收敛
+到 $(n,z_x)$。将相对熵的下半连续性应用于
+联合分布及其边缘分布的乘积，得到
+$\MI(n;z_x)\le\liminf_{a\downarrow0}\MI(n_a;z_x)$。
+反向不等式由 Markov 链
+$z_x\longrightarrow n\longrightarrow n_a$ 和数据处理不等式得到。
+因此起始端点的值恰好为 $\MI(n;z_x)$。
+在另一端点，同一条链给出
+\[
+ 0\le\MI(n_u;z_x)\le\MI(n_u;n)
+       =-\tfrac12\log(1-\alpha^2)\longrightarrow0.
+\]
+这里的等号可由将标准高斯边缘分布的熵减去
+方差为 $1-\alpha^2$ 的条件高斯分布的熵
+得到。我们已经证明
+\begin{equation}\label{eq:obs-scalar-ou-identity}
+ \MI(n;z_x)=\int_0^\infty
+ \frac{\alpha^2}{(1-\alpha^2)^2}
+ \E\left|\E[n-\alpha n_u\mid n_u,z_x]\right|^2\,du.
+\end{equation}
+
+最后，在
+式~\eqref{eq:obs-scalar-score-lower} 中，用紧区间分别穷竭两个参数的正半轴。其被积函数
+非负。由单调收敛定理和
+式~\eqref{eq:obs-scalar-ou-identity} 即证得
+式~\eqref{eq:obs-information-lower}。特别地，
+多项式优化和穷竭都在沿反例序列取极限
+之后进行，因此都无须在无界的参数范围内作
+一致逼近。
+\end{proof}
+
+\subsection{标量情形下尺度积分的发散性}
+
+现在，上、下两个比较估计采用相同的信息量
+单位，并具有普适常数 $C_0,C_1$。为了导出矛盾，
+只须让固定的扩散时间和固定的协方差
+上限一起增大。下面的初等检验可检测出
+标量对数正态方差的大值。
+
+\begin{lemma}[标量信息量的发散性]
+\label{lem:scalar-divergence}
+设 $n,g$ 为独立的标量标准高斯变量，对
+$t\ge1$，定义
+\[
+ \ell=\exp(\sqrt{8t}\,n-4t),\qquad
+ z_x=\sqrt{1+f_t(x\ell)}\,g.
+\]
+存在绝对常数 $c>0$ 和 $h_0\ge1$，使得对
+所有 $t\ge h_0$，都有
+\begin{equation}\label{eq:obs-scalar-divergence}
+ \int_0^\infty\MI(n;z_x)\,\frac{dx}{x^2}
+ \ge c\E\big[\ell\1_{\{\ell\ge e^{2t}\}}\big]
+                  \log(t/h_0)
+ \ge\frac c2\log(t/h_0).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+由高斯矩母函数公式得到 $\E\ell=1$。
+设 $P_{x,n}$ 为 $z_x$ 在给定 $n$ 时的条件分布，
+设 $Q_x$ 为其边缘分布。于是
+\[
+ \MI(n;z_x)=\E_n H(P_{x,n}\mid Q_x).
+\]
+令 $p_0=\Prob\{|g|\ge\sqrt2\}>0$。先设
+$\ell\ge e^{2t}$，并选取一个尺度，使
+$h=x\ell\in[h_0,t]$。由于 $h\le t$，
+\[
+ \Var(z_x\mid n)=1+\frac{h}{1+h/t}\ge h/2.
+\]
+由此可见，事件 $A_h=\{|z|\ge\sqrt h\}$ 的
+条件概率满足 $p=P_{x,n}(A_h)\ge p_0$。
+
+为给出该事件边缘概率的上界，引入独立变量
+$\ell'$，其分布与 $\ell$ 相同。在 $x\ell'\le1$ 时，
+混合分布中相应分量的条件方差至多为 $2$，
+所以 $A_h$ 的概率至多为 $2e^{-h/4}$，这是由
+高斯指数界得到的。对于补事件，
+利用 Markov 不等式和 $\E\ell'=1$ 可知，概率至多为
+$x$。因此
+\begin{equation}\label{eq:obs-binary-marginal-bound}
+ q=Q_x(A_h)\le2e^{-h/4}+x
+       \le2e^{-h/4}+te^{-2t}\le3e^{-h/4}.
+\end{equation}
+最后一个不等式对 $t\ge1$ 且 $h\le t$ 的情形成立，因为
+$te^{-2t}\le e^{-t/4}\le e^{-h/4}$。
+
+对事件的示性变量应用数据处理不等式。二元
+相对熵具有以下下界，
+\begin{align*}
+ H(P_{x,n}\mid Q_x)
+ &\ge p\log(p/q)+(1-p)\log\big((1-p)/(1-q)\big)\\
+ &\ge p\log(1/q)-\log2\\
+ &\ge p_0(h/4-\log3)-\log2.
+\end{align*}
+一次性选定
+\[
+ h_0\ge\max\{1,\,8\log3+8\log2/p_0\},
+ \qquad c=p_0/8.
+\]
+则前面的表达式至少为 $ch$，其中
+$h\in[h_0,t]$。这个熵估计分别对
+每个条件分布 $P_{x,n}$ 进行，因此所选事件
+可以依赖于 $n$，这种依赖通过 $h=x\ell$ 体现。
+
+由相对熵的非负性，可将尺度
+积分限制在上述 $n$ 和 $x$ 的取值范围内。由 Tonelli 定理及
+变量代换 $x=h/\ell$ 得到
+\begin{align*}
+ \int_0^\infty\MI(n;z_x)\,\frac{dx}{x^2}
+ &\ge\E\left[\1_{\{\ell\ge e^{2t}\}}
+       \int_{h_0/\ell}^{t/\ell}
+           H(P_{x,n}\mid Q_x)\,\frac{dx}{x^2}\right]\\
+ &\ge c\E\left[\ell\1_{\{\ell\ge e^{2t}\}}
+                         \int_{h_0}^t\frac{dh}{h}\right]\\
+ &=c\E\big[\ell\1_{\{\ell\ge e^{2t}\}}\big]\log(t/h_0).
+\end{align*}
+用密度 $\ell$ 作概率测度变换后，
+由配方可知 $n$ 服从均值为
+$\sqrt{8t}$、方差为 $1$ 的高斯分布。因此 $\log\ell$ 在这一
+测度下服从均值为 $4t$、方差为 $8t$ 的高斯分布。若 $\Phi$
+为标准高斯分布函数，则
+\[
+ \E\big[\ell\1_{\{\ell\ge e^{2t}\}}\big]
+   =\Phi(\sqrt{t/2})\ge\tfrac12.
+\]
+这就证明了
+式~\eqref{eq:obs-scalar-divergence} 中的两个不等式。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:main} 的证明]
+假设所述的无维数界不成立。
+由引理~\ref{lem:critical-normalization} 得到紧支撑的中心化
+反例，其对数 Sobolev 常数归一化为 $1$，
+且线性次高斯参数趋于零。
+命题~\ref{prop:regularized-constants} 表明，这些反例的
+正时间正则化常数收敛到 $1$。
+命题~\ref{prop:critical-sequence} 给出平稳
+分布和近似特征函数场，这里固定正则化
+时间 $s=1/8$，且可能处于严格熵分支或谱隙
+分支。对这两种情形，命题~\ref{prop:prediction} 都给出精确的
+预测曲线。随后，命题~\ref{prop:hierarchy}
+给出对称张量层级，而
+命题~\ref{prop:frozen-law} 构造出相应的矩阵平方
+根和冻结分块描述。这些恰好就是
+本节所用的条件。
+
+对每组固定的 $t>0$ 和 $L\ge1$，结合
+命题~\ref{prop:information-upper}
+及命题~\ref{prop:information-lower}，得到
+\begin{equation}\label{eq:obs-final-scalar-bound}
+ \int_0^\infty
+ \MI\left(n;
+ \sqrt{1+f_L(xe^{\sqrt{8t}\,n-4t})}\,g\right)
+       \,\frac{dx}{x^2}\le C_0C_1,
+\end{equation}
+其中 $C_0C_1$ 与这两个固定参数均无关。
+选取任意大但有限的 $t\ge h_0$，并取
+固定上限 $L=t$。由引理~\ref{lem:scalar-divergence}，
+左端至少为 $(c/2)\log(t/h_0)$，这个量超过 $C_0C_1$，
+只要 $t$ 选得充分大。这就产生矛盾。
+
+在为得到
+式~\eqref{eq:obs-final-scalar-bound} 而沿反例序列取的所有极限中，
+$t,L$ 都是固定的。只有在取完极限后，才选取它们的具体数值。
+因此，对于中间误差，无须在
+$t,L\to\infty$ 时作一致估计。上述矛盾排除了
+比值 $R(\mu)/a^2$ 在定理所述测度类上无界的可能性。
+最后，按照约定
+$\Ent_\mu(f^2)\le2R(\mu)\int|Df|^2\,d\mu$
+将因子 $2$ 吸收到一个普适常数中，即得
+对每个光滑紧支撑实值检验函数所断言的
+不等式。
+\end{proof}

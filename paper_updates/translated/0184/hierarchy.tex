@@ -1,0 +1,341 @@
+\section{格点的分支层级}
+\label{sec:hierarchy}
+
+前面的块估计产生了一个均值接近一的函数，
+尽管该函数可能在许多目标点处为零。现在我们按照
+大小递减的次序排列各块。每个块中的比特用于采样前一块
+的均值，最后一个大小有界的块提供起点。正是由于保留了所有
+中间分支，才得以保持它们的总权重。
+选取数据时从最大的块开始，直到最小的块。每个新
+块都对其前一块中已经固定的函数进行采样。给定一个
+目标点后，按相反次序选取格点，从
+终止块开始，再以已经选定的后缀为条件
+选取前面的块。
+
+\subsection{各块的大小与格}
+
+固定一个充分大的绝对整数常数 $B$，其须满足的要求将在
+下文中指明。从整数 $b_1\ge B$ 出发，按如下规则生成一个有限列表。
+按下式计算下一项，
+\[
+ b_{i+1}=\lceil b_i^{0.9}\rceil
+\]
+若这个数至少为 $B$，就将它加入列表，否则停止。记 $r$ 为
+最后一个指标。增大 $B$ 可保证
+\begin{equation}
+ b_{i+1}\le \tfrac12 b_i,\qquad
+ B\le b_r<B^{1/0.9},\qquad
+ \sum_{i=1}^r b_i\le 2b_1.
+ \label{eq:hierarchy-sizes}
+\end{equation}
+对大小为 $b_i$ 的块沿用上一节的记号，
+即 $h_i=h_{b_i}$、$p_i=p_{b_i}$、$G_i=\F_{p_i}^{b_i}$、$F_i=F_{b_i}$ 和
+$P_{i,t}=P_{b_i,t}$。合格锚点和可用锚点一律用
+$t_z=z/p_i\in[0,1)^{b_i}$ 表示。
+
+依次应用引理~\ref{lem:usable}。对于第一块，没有
+前一块的函数。对于此后的每一块，将引理应用于 $g_{i-1}$，它定义在
+$G_{i-1}$ 上。当 $B$ 充分大时，引理的假设成立。事实上，若 $b=b_i$，
+则 $b_{i-1}\le b^{1/0.9}$ 且
+\[
+ 5b_{i-1}^{0.56}\le b^{0.65},\qquad
+ \log|G_{i-1}|=b_{i-1}\log p_{i-1}
+       =O(b_{i-1}^2\log b_{i-1})\le b^4.
+\]
+第一个不等式利用了 $0.56/0.9<0.65$，第二个不等式的裕量来自
+$2/0.9<4$。所有均值都属于 $[1/2,2]$，这里把 $B$ 再增大一次。
+这样便得到可用集 $U_i\subset G_i$、直线 $C_i\subset G_i$，还对
+$i<r$ 得到矩阵 $W_i$，其大小为 $b_i$ 行 $b_{i+1}$ 列，元素属于 $\F_{p_i}$。
+于是
+\begin{equation}
+ \begin{split}
+ g_i(x)&=\max_{c\in C_i}
+       \frac{F_i(t_{x-c})}{p_i}\ind_{U_i}(x-c),\\
+ |\bar g_i-1|&\le A b_i^{-1/100},\qquad
+ 0\le g_i\le \exp(5b_i^{0.56}),
+ \end{split}
+ \label{eq:hierarchy-functions}
+\end{equation}
+其中 $\bar g_i=\E_{x\in G_i}g_i(x)$，且 $A$ 是绝对常数。此外，每个
+$z\in U_i$ 在 $i>1$ 时都满足
+\begin{equation}
+ \sum_{\epsilon\in\{0,1\}^{b_i}} P_{i,t_z}(\epsilon)
+       g_{i-1}(x-W_{i-1}\epsilon)
+ \ge (1-A b_i^{-1/100})\bar g_{i-1}
+ \quad (x\in G_{i-1}).
+ \label{eq:hierarchy-biased-sampler}
+\end{equation}
+这些估计中的所有常数都与块数无关。
+
+对 $i\le r$，定义原始坐标格
+\begin{equation}
+ L_i=\Z^{b_i}+p_i^{-1}C_i.
+ \label{eq:hierarchy-raw-lattice}
+\end{equation}
+这里右端指将标准代表元除以
+$p_i$ 后所得集合的所有整数平移的并。它与代表元的
+选取无关。这是一个行列式为 $p_i^{-1}$ 的格。事实上，
+选取 $c$ 作为 $C_i$ 的生成元，使其第 $j$ 个坐标等于 $1$。
+向量 $c/p_i$ 以及向量 $e_k$（$k\ne j$）构成一组基，
+因为它们生成 $e_j=p_i(c/p_i)-\sum_{k\ne j}c_k e_k$ 以及整个 $L_i$，
+且其行列式的绝对值为 $1/p_i$。
+
+添加一个终止块，其大小及相应参数为
+\[
+ T=b_{r+1}=b_r\lceil\log_2 p_r\rceil,
+ \qquad h_{r+1}=1,\qquad L_{r+1}=\Z^T.
+\]
+它的大小以一个仅依赖于固定截断值 $B$ 的常数为界。
+定义矩阵 $W_r$，大小为 $b_r$ 行 $T$ 列，以向量
+$2^k e_j\pmod {p_r}$ 为列，其中 $1\le j\le b_r$，
+$0\le k<\lceil\log_2 p_r\rceil$。因此
+\begin{equation}
+ \{W_r\epsilon:\epsilon\in\{0,1\}^T\}=G_r.
+ \label{eq:hierarchy-terminal-exhaustion}
+\end{equation}
+对每个 $W_i$ 取标准整数代表元，并令
+\[
+ A_i=p_i^{-1}W_i\quad (1\le i\le r),\qquad
+ L=\prod_{i=1}^{r+1}L_i,\qquad D=\sum_{i=1}^{r+1}b_i.
+\]
+$A_i$ 的每个元素都属于 $[0,1)$，且是
+$1/p_i$ 的整数倍。在原始块坐标 $\ell=(\ell_1,\ldots,\ell_{r+1})$ 上，
+用下式定义可逆的分块上三角映射 $M$，
+\begin{equation}
+ (M\ell)_i=h_i(\ell_i+A_i\ell_{i+1})\quad (i\le r),
+ \qquad (M\ell)_{r+1}=\ell_{r+1}.
+ \label{eq:hierarchy-map}
+\end{equation}
+特别地，$\Lambda_v=ML$ 是单个满秩格，且
+\begin{equation}
+ D_v=\det\Lambda_v=\prod_{i=1}^r\frac{h_i^{b_i}}{p_i}.
+ \label{eq:hierarchy-determinant}
+\end{equation}
+非对角位置出现的分数不会改变这一结论，因为 $M$ 是
+作用在乘积格 $L$ 上的一个可逆线性映射。
+
+\begin{proposition}[加权竖直模式]
+\label{prop:vertical}
+存在绝对常数 $B,C,c,\kappa>0$，使得对每个整数
+$b_1\ge B$，上述构造满足
+\begin{equation}
+ D\le C(b_1+1),\qquad
+ R^2:=\sum_{i=1}^{r+1}b_i h_i^2
+       \le C\bigl(b_1\log(b_1+1)+1\bigr).
+ \label{eq:hierarchy-dimension-radius}
+\end{equation}
+对每个 $y\in\R^D$，存在一个非空有限模式
+$\mathcal P_y\subset L$，使得
+\begin{align}
+ \|(y-M\ell)_i\|_\infty&\le h_i
+       \qquad(\ell\in\mathcal P_y,\ 1\le i\le r+1),
+       \label{eq:hierarchy-residual}\\
+ \sum_{\ell\in\mathcal P_y}D_v\gamma_D(y-M\ell)&\ge\kappa,
+       \label{eq:hierarchy-total}\\
+ \max_{\ell\in\mathcal P_y}D_v\gamma_D(y-M\ell)
+       &\le \exp(-c b_1^{0.70}).
+       \label{eq:hierarchy-cap}
+\end{align}
+终止块在该模式上取常值。对于每个普通块
+$i$ 和每个固定的后缀 $(\ell_{i+1},\ldots,\ell_{r+1})$，该块保留的
+取值都属于 $\lambda_i+\{0,1\}^{b_i}$，其中
+$\lambda_i\in L_i$ 依赖于该后缀。特别地，
+$|\mathcal P_y|\le 2^D$。
+
+按块指标递增的次序排列各标量坐标，并将它们记为
+$\ell[1],\ldots,\ell[D]$。给定任一固定的标量后缀
+$\ell[j+1],\ldots,\ell[D]$，下一个坐标 $\ell[j]$ 的可能取值至多有
+两个。若有两个，则其差为 $1$。从模式中
+删去任意子集仍然保持这一性质。
+
+若 $y\in M[0,1)^D$，还可将所有原始坐标限制在
+以下固定的有限字母表中，
+\begin{equation}
+ \begin{aligned}
+ \ell_i&\in\bigl(p_i^{-1}\Z\cap[-Q_{\rm raw},Q_{\rm raw}]\bigr)^{b_i}
+         &&(i\le r),\\
+ \ell_{r+1}&\in\bigl(\Z\cap[-Q_{\rm raw},Q_{\rm raw}]\bigr)^T,
+         &&Q_{\rm raw}=1+(D+2)^D.
+ \end{aligned}
+ \label{eq:hierarchy-alphabets}
+\end{equation}
+对于普通块，每个标量字母表的大小的对数为
+$O(D\log(D+2)+b_i\log b_i)$。对于终止块，则去掉第二项。
+所有隐含常数都是绝对常数。
+\end{proposition}
+
+\begin{proof}
+大小和半径的界由式~\eqref{eq:hierarchy-sizes}、
+公式 $h_i^2=(9/4)\log b_i$ 和 $T$ 的绝对上界得到。我们将用
+归纳法证明权重估计，其间允许
+中间模式为空。
+
+\paragraph{截断模式。}
+只保留普通块 $1,\ldots,i$，略去
+第 $i$ 块与下一块的相互作用。将该截断映射记为 $M^{[i]}$，
+记 $d_i=\sum_{j\le i}b_j$，并记
+$D_v^{[i]}=\prod_{j\le i}h_j^{b_j}/p_j$。我们断言，对每个
+$y=(y_1,\ldots,y_i)\in\R^{d_i}$，都存在一个模式，其总权重满足
+以下下界，
+\begin{equation}
+ \sum_{\ell\in\mathcal P^{[i]}_y}
+      D_v^{[i]}\gamma_{d_i}(y-M^{[i]}\ell)
+ \ge a_i g_i(x_i),\qquad
+ x_i=\lfloor p_i y_i/h_i\rfloor\pmod {p_i},
+ \label{eq:hierarchy-induction}
+\end{equation}
+其中
+\begin{equation}
+ a_i\ge\prod_{j=1}^i(1-C_0 b_j^{-1/100})
+ \label{eq:hierarchy-product}
+\end{equation}
+这里 $C_0$ 为绝对常数。归纳命题还包括
+本命题中的残差性质和块分支性质。若
+$g_i(x_i)=0$，则允许模式为空。
+
+在每个有限群的标准代表元上固定字典序。
+若有多个锚点达到最大值，则选取其中最小的一个。
+设 $g_i(x_i)>0$。选取一个可用锚点 $z\in x_i-C_i$，使其达到
+式~\eqref{eq:hierarchy-functions} 中的最大值。由
+引理~\ref{lem:block-cell}，存在 $\lambda_i\in L_i$，使得
+\[
+ t=y_i/h_i-\lambda_i\in t_z+[0,1/p_i)^{b_i}.
+\]
+考虑所有形如 $\ell_i=\lambda_i+\epsilon$ 的选取，其中
+$\epsilon\in\{0,1\}^{b_i}$。这些选取各自的块权重满足
+\begin{equation}
+ \frac{h_i^{b_i}}{p_i}\gamma_{b_i}(h_i(t-\epsilon))
+ \ge e^{-\delta_i}\frac{F_i(t_z)}{p_i}P_{i,t_z}(\epsilon),
+ \qquad \delta_i=\frac{b_i h_i^2}{p_i},
+ \label{eq:hierarchy-rounded-weight}
+\end{equation}
+这由式~\eqref{eq:block-rounding} 得到。由于 $t$ 的每个坐标都属于
+$[0,1)$，相应残差的绝对值至多为 $h_i$。
+当 $i=1$ 时，将式~\eqref{eq:hierarchy-rounded-weight} 对所有
+比特求和即证得式~\eqref{eq:hierarchy-induction}，其中 $a_1=e^{-\delta_1}$。
+
+当 $i>1$ 时，对每一种比特选取，都附上前一步归纳所得的模式，
+这里使用修改后的目标点，其最后一块为
+\[
+ \widetilde y_{i-1}
+    =y_{i-1}-h_{i-1}A_{i-1}(\lambda_i+\epsilon),
+\]
+而更早的各块保持不变。即使相应的
+前一步模式为空，也允许这样做。前一块的新网格指标恰好为
+$x-W_{i-1}\epsilon$，其中
+\begin{equation}
+ x=\left\lfloor p_{i-1}y_{i-1}/h_{i-1}
+                    -W_{i-1}\lambda_i\right\rfloor\pmod {p_{i-1}}.
+ \label{eq:hierarchy-grid-shift}
+\end{equation}
+事实上，向量 $W_{i-1}\epsilon$ 是整数向量，因而由它给出的平移与
+逐坐标向下取整可交换。固定向量
+$W_{i-1}\lambda_i$ 无须是整数向量。特别地，相邻的素数
+之间无须满足任何相容性条件。
+
+不同的比特向量所附的模式互不相交，因为它们的
+最后一块不同。由于 $F_i(t_z)/p_i=g_i(x_i)$，将这些模式的
+权重乘以式~\eqref{eq:hierarchy-rounded-weight} 给出的相应块权重并对
+所有比特向量求和，得到的总权重至少为
+\[
+ a_{i-1}e^{-\delta_i}g_i(x_i)
+ \sum_{\epsilon\in\{0,1\}^{b_i}}
+ P_{i,t_z}(\epsilon)g_{i-1}(x-W_{i-1}\epsilon).
+\]
+由式~\eqref{eq:hierarchy-biased-sampler} 可从这个和中恢复前一块的均值。
+因此可以取
+\[
+ \begin{aligned}
+ a_i&=a_{i-1}e^{-\delta_i}(1-A b_i^{-1/100})\bar g_{i-1}\\
+    &\ge a_{i-1}e^{-\delta_i}
+       (1-A b_i^{-1/100})(1-A b_{i-1}^{-1/100}),
+ \end{aligned}
+\]
+其中第二行利用了
+式~\eqref{eq:hierarchy-functions} 中的均值界。由素数估计可知，
+$\delta_i$ 的衰减快于 $b_i$ 的任意固定负次幂。由于
+$b_{i-1}\ge b_i$，增大一个绝对常数 $C_0$，即可得到新
+乘子的下界 $1-C_0b_i^{-1/100}$，并由此得到
+式~\eqref{eq:hierarchy-product}，其中包括归纳起始情形。此步骤
+用到了对全部比特的加权求和，并未只选取一个满足要求的比特。
+
+\paragraph{可求和的损失。}
+令 $a=1/100$。由式~\eqref{eq:hierarchy-sizes} 得到显式界
+\begin{equation}
+ \sum_{j=1}^r b_j^{-a}
+ \le b_r^{-a}\sum_{k=0}^{r-1}2^{-ak}
+ \le \frac{B^{-a}}{1-2^{-a}}.
+ \label{eq:hierarchy-summability}
+\end{equation}
+选取 $B$ 使得 $C_0B^{-a}\le1/2$。利用
+不等式 $\log(1-u)\ge-2u$（对 $0\le u\le1/2$ 成立），可知
+式~\eqref{eq:hierarchy-product} 中各乘积均以如下正的
+绝对常数为下界，
+\[
+ a_*:=\exp\left(-\frac{2C_0B^{-a}}{1-2^{-a}}\right).
+\]
+这个下界与 $r$ 和 $b_1$ 无关。
+
+\paragraph{终止块的修正。}
+对于完整的目标点 $y$，选取终止块的原始点，令其形如
+$\ell_{r+1}=\lfloor y_{r+1}\rfloor+\epsilon$。
+计入其整数部分后，改变 $\epsilon$ 会使最后一个
+普通块的网格指标平移 $-W_r\epsilon$。由
+式~\eqref{eq:hierarchy-terminal-exhaustion}，可以将该指标置于
+$G_r$ 的任意一点。由于 $\bar g_r\ge1/2$，可将它选在满足
+$g_r\ge1/2$ 的一点上。将式~\eqref{eq:hierarchy-induction} 应用于前 $r$ 个
+块，其中从 $y_r$ 中减去这一固定的终止块贡献。
+终止块的残差各坐标的绝对值至多为一，
+因此其高斯因子至少为 $(2\pi e)^{-T/2}$。
+若 $T_*(B)$ 是所有可能的终止块维数的上界，则
+所得完整模式的总权重至少为
+\[
+ \kappa:=\tfrac12 a_*(2\pi e)^{-T_*(B)/2}>0.
+\]
+现在截断值 $B$ 已固定，故 $\kappa$ 为绝对常数。由此证得
+式~\eqref{eq:hierarchy-total}，特别地也证明了非空性。
+
+\paragraph{单点权重与分支。}
+每个保留的点在每个普通块中都来自一个可用锚点。
+先用式~\eqref{eq:block-atom} 中的原子估计，再用
+式~\eqref{eq:block-rounding} 中的舍入上界，便可将它的
+单点归一化块权重控制在
+\[
+ e^{\delta_i}\exp(-c_0 b_i^{0.70})
+ \le \exp(-c b_i^{0.70}),
+\]
+以内，这里增大了 $B$ 并减小了绝对常数 $c>0$。
+终止块的高斯因子至多为 $(2\pi)^{-T/2}\le1$。
+对所有块相乘即证得式~\eqref{eq:hierarchy-cap}。
+前面的构造已证明了所有残差界。
+
+在任一递归步骤中，不同的比特向量对应不同的最后一块。
+因此，固定由后来各块构成的后缀就能确定唯一的递归分支。
+在该分支上，构造先选定一个基值 $\lambda_i$，再
+枚举所有比特向量，并保留以它为平移向量的布尔立方体的一个子集。
+不同分支对应不同的原始格点。一旦固定标量后缀，
+下一个坐标就只能取基值
+$\lambda_i$ 的相应坐标或该坐标加一。进一步删去点
+也不会破坏这一断言。这就证明了所述的标量后缀
+规则和基数界。
+
+\paragraph{有限字母表。}
+最后，设 $y=Mz$，其中 $z\in[0,1)^D$，并令 $e_i=z_i-\ell_i$。
+由式~\eqref{eq:hierarchy-residual} 以及 $A_i$ 的元素界得到
+\[
+ \|e_{r+1}\|_\infty\le1,\qquad
+ \|e_i\|_\infty\le1+b_{i+1}\|e_{i+1}\|_\infty
+                   \le1+D\|e_{i+1}\|_\infty.
+\]
+反向迭代可知，$\ell$ 的所有坐标的绝对值均以
+$1+(D+2)^D$ 为界。此外，$L_i\subset p_i^{-1}\Z^{b_i}$，且终止块的
+格为整数格。由这些事实得到式~\eqref{eq:hierarchy-alphabets}。
+每个普通块的标量字母表至多有 $2Q_{\rm raw}p_i+1$ 个元素。
+由 $\log p_i=O(b_i\log b_i)$ 即得所述的对数界。
+\end{proof}
+
+在覆盖构造中，我们取
+$b_1=\lceil(\log\log n)^2\rceil$，这里 $n$ 充分大。
+于是命题~\ref{prop:vertical} 中有
+$D=O((\log\log n)^2+1)$，且 $D$ 和 $R$ 都满足
+引理~\ref{lem:sections} 所要求的多项式界。

@@ -19,4 +19,6 @@
 
 [首轮 Linux 运行](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49365847204/job/151925172813)使用 G++ 13.3.0、Boost 1.83、OpenMP 32 线程、144 位、38 个模态。编译、原程序、原包装器退出码均为零，六阶段及三项网格检查通过，证书耗时 173.972 秒。原程序在 OK 后打印总计时，首轮作业因译库解析器误把 OK 当作末行而失败。已依照原包装器修正末两行校验，加入逆序、重复、截断及尾随输出反例。用日志回放核对 SHA-256 为 021f03e699c59a49c6e2ce50269e628e1d78fc05b6856776099ba567b02f1cd4，与该次回执一致，四组 7、5、6、4 对整数均与原记录逐项相符。此次复算仅涉及有限区间计算。
 
+[修正后的第二次完整复算](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49366990995/job/151929291759)从源码重新编译，运行 221.055 秒。六阶段及 22 对整数全部通过，日志 SHA-256 为 329d578100ff612894ae120192fbc733bc380cced4fb2e9644afc6f991d901e1。
+
 未独立验证数学证明，未编译与本文对应的 Lean 证明。

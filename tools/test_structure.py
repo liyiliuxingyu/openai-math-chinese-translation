@@ -1,6 +1,6 @@
 """Small regression cases for the parallel manuscript checker."""
 import unittest
-from structure import features, doubled_comparison
+from structure import features, doubled_comparison, manuscript_title
 
 
 class TableChecks(unittest.TestCase):
@@ -157,3 +157,22 @@ class CompanionChecks(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ManuscriptTitleChecks(unittest.TestCase):
+    def test_nested_and_multiline(self):
+        title = r"\texorpdfstring{$n\log n$}{n log n}" + "\n阶的单格覆盖界"
+        src = "\\title[short]{" + title + "}\n" + r"\author{作者}"
+        self.assertEqual(manuscript_title(src), title)
+        self.assertNotEqual(features(title), features(manuscript_title(src.replace("log n$", "log m$"))))
+        self.assertEqual(manuscript_title(src.replace("界}", "界")), "")
+
+    def test_escaped_braces(self):
+        title = r"集合 $\{x\}$ 与符号 $\}$"
+        self.assertEqual(manuscript_title(r"\title{" + title + "}"), title)
+
+    def test_hankel(self):
+        a = r"\[Y\text{ a Hankel matrix on }H\]"
+        b = r"\[Y\text{ 为 Hankel 矩阵，作用于 }H\]"
+        self.assertEqual(features(a), features(b))
+        self.assertNotEqual(features(a), features(b.replace("}H", "}K")))
