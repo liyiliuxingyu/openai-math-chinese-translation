@@ -135,6 +135,11 @@ def features(s):
     s = s.replace(r"\text{几乎处处成立于 }", r"\text{a.e. on }")
     s = s.replace(r"\text{ 是圆域}", r"\text{ is a circle domain}")
     s = s.replace(r"\text{ 在 }\partial D_{D_0}\text{ 的一个固定领形邻域上}",r"\text{ on a fixed collar of }\partial D_{D_0}")
+    s = s.replace(r"\text{ 是单点集}", r"\text{ is a singleton}")
+    s = s.replace(r"i\text{ 为既有标号}", r"i\text{ a prior label}")
+    for locus in ("B", "G"):
+        s = s.replace(r"\text{共同访问 }U\cap " + locus + r"\text{ 中的某点}",
+                      r"\text{a common visit in }U\cap " + locus)
     maths = [m.group() for m in MATH.finditer(s)]
     if re.search(r"(?<!\\)\$|\\[\[\]()]", MATH.sub("", s)):
         raise ValueError("unpaired math delimiters")
