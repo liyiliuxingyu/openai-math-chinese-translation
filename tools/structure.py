@@ -1,7 +1,7 @@
 """Check a parallel LaTeX tree (paper.tex or main.tex -> main.tex).
 
 Python 3.11+. This checks structure, not translation quality or proof validity.
-Supports inline thebibliography (0128, 0129) and plain BibTeX (0130).
+Supports inline thebibliography (0128, 0129) and plain BibTeX (0130–0131).
 For the latter, archive main.bbl from the original and append Chinese titles
 to its entries in references.tex. CI should regenerate the bbl independently.
 Source and translation must keep the same blank-line paragraph boundaries.
@@ -31,6 +31,8 @@ COMMAND = re.compile(
     r"\*?(?:\[[^]]*\])?\{[^}]*\}")
 NOTE = re.compile(r"\\(?:text|hbox)\s*\{")
 TIKZ = re.compile(r"\\begin\{tikzpicture\}.*?\\end\{tikzpicture\}", re.S)
+PICTURE = re.compile(
+    r"(?:\\setlength\{\\unitlength\}\{[^}]+\}\s*)?\\begin\{picture\}.*?\\end\{picture\}", re.S)
 NODE = re.compile(r"(\\node(?:\[[^\]]*\])?\s*at\s*\([^)]*\)\s*)\{(.*?)\};", re.S)
 MARKER = r"\begin{document}"
 
@@ -60,6 +62,10 @@ def math_tokens(s):
         if depth:
             raise ValueError("unclosed math annotation")
         note = s[start:j]
+        # "a unit" is prose in a local equation. Preserve standalone a
+        # and every variable inside inline math (including $a$).
+        if note.strip() == "a unit":
+            note = "unit"
         note = note.replace(r"\'etale","étale")
         for token in re.findall(r"\$[^$]*\$|\\[a-zA-Z]+|[A-Za-z]+|\d+|[+\-<>=_^]", note):
             if token.isalpha() and len(token) > 1:
@@ -93,6 +99,7 @@ def features(s):
         nodes=[sorted(math_tokens(m.group()) for m in MATH.finditer(label))
                for _, label in NODE.findall(s)],
         tikz_geometry=[tokens(NODE.sub(r"\1{};", x)) for x in TIKZ.findall(s)],
+        picture_geometry=[tokens(p) for p in PICTURE.findall(s)],
         table_rows=[(x.count(r"\\"), x.count("&")) for x in re.findall(
             r"\\begin\{tabular\}(.*?)\\end\{tabular\}", s, re.S)],
         footnotes=re.findall(r"\\footnote\b", s),
@@ -136,6 +143,7 @@ def compare(original, translated):
             pb, b = b.split(MARKER)
             if bibtex:
                 # Normalize only the canonical plain-style loading commands.
+                a = a.replace(r"{\raggedright\bibliography{references}}", r"\bibliography{references}")
                 a, n = re.subn(r"\\bibliographystyle\{plain\}\s*\\bibliography\{references\}",
                                lambda _: r"\input{references}", a)
                 if n != 1 or r"\bibliography{" in b:
@@ -148,6 +156,11 @@ def compare(original, translated):
                 date = f"{year}年{months.index(month)+1}月{int(day)}日"
                 if r"\date{" + date + "}" not in re.sub(r"\s+", "", pb):
                     errors.append([name, "date mismatch"])
+            # In these papers titles are single lines. Preserve their math, too.
+            title_math = [features("".join(re.findall(r"^\\title\{.*$", p, re.M)))["inline"]
+                          for p in (pa, pb)]
+            if title_math[0] != title_math[1]:
+                errors.append([name, "title math differs"])
             if preamble(pa) != preamble(pb):
                 errors.append([name, "author, math macros, theorem or equation numbering"])
             if not re.search(r"\\title\{[^}]*[\u3400-\u9fff]", pb) or not re.search(r"\\date\{[^}]+\}", pb):
