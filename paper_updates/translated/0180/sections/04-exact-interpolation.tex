@@ -1,0 +1,345 @@
+\section{可和系数空间中的精确插值}
+\label{sec:interpolation}
+
+第~\ref{sec:finite}~节的有限列近似满足插值
+方程，但辅助函数必须使用真正的谱
+积分。我们在一个无权 \(\ell^1\) 空间中修正有限系数列，
+同时保持其附加坐标固定。这里有用的小量并非
+整个变换后喷射算子的范数，而是其在
+远处节点上输出的范数。这使得我们可以先对有限块求逆，再作一个微小的尾部
+修正。
+
+这一消元方法改用了
+OpenAI~\citep[第~3~节]{SharpPlanar2026} 中关于有限块与尾部的论证。下述算子、目标数据及定量
+估计均针对本文的高斯问题。
+
+令
+\[
+ \mathcal E=\ell^1(\mathcal N;\R^2),\qquad
+ \mathcal T=\mathcal N\setminus\mathcal F,
+\]
+其中 \(\mathcal F=\mathcal N\cap[1,168]\) 为
+第~\ref{sec:finite}~节中的有限节点集。每个节点处的两个坐标是相应的 \(c\) 系数和
+\(d\) 系数。对一对系数列，我们使用二者的范数之和。
+下标 \(\mathcal F\) 或 \(\mathcal T\) 对相应的输入
+或输出作限制，配对的有限块有 336 个坐标。所有算子范数
+均由这些无权范数诱导。
+
+\begin{proposition}[精确插值]
+\label{prop:exact-interpolation}
+对每个实数 \(k\ge2.36\)，存在唯一一对正节点系数列，属于
+\(\mathcal E\)，配以附加坐标 \(e_i=E_iq(k)\) 后，所得的完整系数列
+\(\ell_i\) 给出
+\begin{equation}
+ \begin{aligned}
+ H_1(n)&=T_k(n),& H_1'(n)&=T_k'(n),\\
+ H_2(n)&=0,& H_2'(n)&=0
+ \end{aligned}
+ \qquad(n\in\mathcal N),
+ \label{eq:exact-jets}
+\end{equation}
+其中 \(H_1=p_{\ell_1}+K_{p_{\ell_2}}\) 且
+\(H_2=p_{\ell_2}+K_{p_{\ell_1}}\)。令 \(\ell_i^{\mathrm{ref}}=X_iq(k)\)，
+在 \(\mathcal T\) 上用零延拓。则有
+\begin{equation}
+ \sum_{i=1}^2\norm{\ell_i^{\mathrm{ref}}}_1<4.8,\qquad
+ \sum_{i=1}^2\norm{\ell_i-\ell_i^{\mathrm{ref}}}_1<2\cdot10^{-8},\qquad
+ \sum_{i=1}^2\norm{\ell_i}_1<5.
+ \label{eq:exact-list-bounds}
+\end{equation}
+函数 \(H_1,H_2\) 是在实轴上取实值的整函数。特
+别地，\(H_1-T_k\) 和 \(H_2\) 在每个
+正节点处都有阶数至少为二的零点，包括那些不对应于格半径的节点。对它们
+施加高斯阻尼后，得到
+引理~\ref{lem:fourier-pair} 中的实值径向 Schwartz 函数的 Fourier 对。
+\end{proposition}
+
+对于附加坐标固定、在较大的周期节点集
+上指定了喷射的可和系数列，下面的有界逆给出唯一性，这里的节点集为
+\(\mathcal N\)。这与只使用实际的
+三角格壳层进行重构有所不同。Talebizadeh Sardari~\citep[定理~1.7]{Sardari2021} 构造了无穷多个
+线性无关的径向 Schwartz 函数，使得它们及其 Fourier 变换的函数值和径向
+导数均在上述全部
+壳层上为零。
+
+\begin{proof}
+我们先在整个空间上求解精确的算子方程。随后估计
+有限参考系数列的大小与残差，并利用同样的分块
+方程估计其修正项。
+
+\paragraph{耦合喷射方程。}
+用 \(a_i\in\mathcal E\) 表示 \(\ell_i\) 的正节点部分。由
+\eqref{eq:cardinal-jets} 和 \eqref{eq:jet-operator} 知，所求方程为
+\begin{equation}
+ \mathcal L\binom{a_1}{a_2}
+ :=\begin{pmatrix}I&-S\\-S&I\end{pmatrix}\binom{a_1}{a_2}
+ =\binom{\mathcal JT_k+S_e e_2}{S_e e_1}.
+ \label{eq:infinite-interpolation-system}
+\end{equation}
+这里 \(S\) 作用于正节点输入，而 \(S_e\) 作用于三个
+附加坐标。由引理~\ref{lem:kernel-bounds}，二者均有界。
+目标也属于 \(\mathcal E\)。事实上，
+\(T_k'(n)=-e^{-k(n-1)}\)，且由 \eqref{eq:node-constant-bounds} 得
+\begin{equation}
+ \left|\frac{T_k(n)}{Q_n}\right|
+ +\left|\frac{T_k'(n)-D_nT_k(n)}{Q_n}\right|
+ \le\frac{1+(1+2.12)/k}{1.75}\,e^{-k(n-1)}.
+ \label{eq:target-jet-bound}
+\end{equation}
+右端可和，将 \(k\) 换成 2.36 即得一致的可和上界。我们
+将使用精确常数
+\[
+ c_*:=\frac{1+(1+2.12)/2.36}{1.75}=\frac{548}{413}<\frac43.
+\]
+
+\paragraph{有限块。}
+令 \(D=\widetilde S_{\mathcal F\mathcal F}\)，构造配对的求积
+块
+\[
+ \mathcal L_D=\begin{pmatrix}I&-D\\-D&I\end{pmatrix}.
+\]
+取 \(\eta=.004^8\)，由次乘性和
+命题~\ref{prop:finite-certificate} 得
+\(\norm{D^{512}}=\norm{(D^{64})^8}<\eta\)。对
+矩阵 \(V_+,V_-\)（见 \eqref{eq:finite-columns}）利用有限等比和恒等式，得到
+\[
+ R_+=(I-D)^{-1}=V_+(I-D^{512})^{-1},\qquad
+ R_-=(I+D)^{-1}=V_-(I-D^{512})^{-1}.
+\]
+剩下的逆矩阵由其依范数收敛的 Neumann 级数给出。将
+两个系数列组成的块按和与差对角化，得到
+\[
+ \mathcal L_D^{-1}=\frac12
+ \begin{pmatrix}
+ R_++R_-&R_+-R_-\\
+ R_+-R_-&R_++R_-
+ \end{pmatrix}.
+\]
+对每列中的两个输出块作估计，并使用有限和的范数
+界，得到
+\begin{equation}
+ \norm{\mathcal L_D^{-1}}
+ \le\norm{R_+}+\norm{R_-}
+ \le\frac{\norm{V_+}+\norm{V_-}}{1-\eta}
+ <\frac{36}{1-\eta}<37.
+ \label{eq:finite-quadrature-inverse}
+\end{equation}
+
+现在将这个求积块换成精确的块。取
+引理~\ref{lem:quadrature-error} 中的 \(y=1\)，将该引理用于零阶和一阶。
+对每个基向量输入，两个变换后的矩的误差都小于~\(10^{-31}\)。
+在喷射投影中，其乘子分别以
+\(1/Q_n\) 和 \((1+|D_n|)/Q_n\) 为界，二者都小于 2。特别地，
+\(S_{\mathcal F\mathcal F}-D\) 的每个元素以及
+\(S_{\mathcal F e}-\widetilde S_{\mathcal F e}\) 的每个元素的绝对值都小于
+\(10^{-29}\)。共有 168 个输出坐标。配对块在
+非对角位置上，故其列范数中没有额外的因子二。因此
+\begin{equation}
+ \norm{\mathcal L_{\mathcal F\mathcal F}-\mathcal L_D}
+ <2\cdot10^{-27}.
+ \label{eq:finite-operator-perturbation}
+\end{equation}
+将 \(\mathcal L_{\mathcal F\mathcal F}\) 以 \(\mathcal L_D\) 为因子作分解，再
+应用一次 Neumann 级数，得到
+\begin{equation}
+ \norm{\mathcal L_{\mathcal F\mathcal F}^{-1}}
+ <\frac{37}{1-37\cdot2\cdot10^{-27}}<40.
+ \label{eq:finite-exact-inverse}
+\end{equation}
+此界适用于精确的有限块，尚未给出整个逆算子的界。
+
+\paragraph{消去有限块后求解。}
+标量界 \eqref{eq:scalar-error-budgets} 给出
+\[
+ U_{168}(1,0)<1.1\cdot10^{-14}=:\delta.
+\]
+由于 \eqref{eq:tail-bound} 关于输入节点的位置一致，它
+控制了 \(\mathcal T\) 上来自有限或无穷正节点
+输入的输出。两个非对角块同样不会给合并后的
+\(\ell^1\) 范数带来额外因子。于是得到
+\begin{equation}
+ \norm{\mathcal L_{\mathcal T\mathcal F}}<\delta,\qquad
+ \norm{\mathcal L_{\mathcal T\mathcal T}-I}<\delta,\qquad
+ \norm{\mathcal L_{\mathcal F\mathcal T}}<4000.
+ \label{eq:tail-operator-blocks}
+\end{equation}
+最后一个界不必很小。先求解有限方程，用
+尾部未知量表示其中的有限部分未知量。将该解
+代入尾部方程，留下 Schur 补
+\[
+ \mathcal Q=\mathcal L_{\mathcal T\mathcal T}
+ -\mathcal L_{\mathcal T\mathcal F}
+  \mathcal L_{\mathcal F\mathcal F}^{-1}
+  \mathcal L_{\mathcal F\mathcal T}.
+\]
+它满足
+\[
+ \norm{\mathcal Q-I}
+ <\delta(1+40\cdot4000)=1.760011\cdot10^{-9}<1,
+\]
+故其 Neumann 级数收敛。更明确地说，对任意右端
+\(\psi=(\psi_{\mathcal F},\psi_{\mathcal T})\)，可按如下公式
+重构解：
+\begin{align*}
+ a_{\mathcal T}
+ &=\mathcal Q^{-1}\bigl(\psi_{\mathcal T}
+   -\mathcal L_{\mathcal T\mathcal F}
+    \mathcal L_{\mathcal F\mathcal F}^{-1}\psi_{\mathcal F}\bigr),\\
+ a_{\mathcal F}
+ &=\mathcal L_{\mathcal F\mathcal F}^{-1}
+   \bigl(\psi_{\mathcal F}-\mathcal L_{\mathcal F\mathcal T}a_{\mathcal T}\bigr).
+\end{align*}
+这些公式中的每个算子都有界。因此，\(\mathcal L\) 是
+整个系数列对空间 \(\mathcal E^2\) 上的有界可逆算子，并非
+只在截断空间上如此。将此结论用于 \eqref{eq:infinite-interpolation-system}，
+就证明了对指定附加坐标的解的存在唯一性。
+以下记该解为 \(a=(a_1,a_2)\)。
+
+\paragraph{参考系数列的大小。}
+将命题~\ref{prop:finite-certificate} 中对同一列给出的界用于
+\(q(k)\) 的非负元素，得到
+\begin{align}
+ \sum_i\norm{\ell_i^{\mathrm{ref}}}_1
+ &\le\left(2.3+\frac{5.6}{k}\right)
+       \left(1+e^{-2k}+e^{-3k}+e^{-6k}+e^{-8k}\right)\notag\\
+ &\le\left(2.3+\frac{5.6}{2.36}\right)
+       \left(1+e^{-4.72}+e^{-7.08}+e^{-14.16}+e^{-18.88}\right)
+ <4.8.
+ \label{eq:reference-norm}
+\end{align}
+最后一个比较是
+\eqref{eq:scalar-error-budgets} 中相应的标量界。该范数包括全部附加坐标，故
+\(\norm{e_1}_1+\norm{e_2}_1<4.8\)。而
+\eqref{eq:extra-data} 中的常数坐标满足更精确的界
+\begin{equation}
+ |C_1|+|C_2|
+ =\left|-.0074+\frac{.0115}{k}\right|
+  +\left|.0096-\frac{.017}{k}\right|<.02.
+ \label{eq:extra-constant-bound}
+\end{equation}
+事实上，对 \(k\ge2.36\)，第一个绝对值内的表达式为
+负，第二个为正，它们的绝对值分别小于
+\(.0074\) 和 \(.0096\)。精确系数列具有同样的
+常数，因为其附加坐标已固定。
+
+\paragraph{有限部分的三个残差项。}
+令 \(a^{\mathrm{ref}}\) 为参考系数列中配对的正节点
+部分，令 \(r\) 为
+\eqref{eq:infinite-interpolation-system} 的右端减去 \(\mathcal L a^{\mathrm{ref}}\) 所得的差。
+置 \(\gamma_i=g_iq(k)\)，其中 \(g_i\) 如
+\eqref{eq:finite-columns} 中所示，并定义
+\[
+ \Delta S_{\mathcal F}
+ =\bigl(S_{\mathcal F\mathcal F}-D,\,
+        S_{\mathcal F e}-\widetilde S_{\mathcal F e}\bigr).
+\]
+该映射作用于有限正节点坐标以及接在它们之后的三个
+附加坐标，参考系数列的支撑包含在这些坐标中。有限
+等比和恒等式 \((I-D)V_+=(I+D)V_-=I-D^{512}\) 给出精确
+分解
+\begin{equation}\label{eq:finite-residual-decomposition}
+ r_{\mathcal F}
+ =\binom{\mathcal J_{\mathcal F}T_k-Yq(k)}{0}
+  +\binom{\Delta S_{\mathcal F}\ell_2^{\mathrm{ref}}}
+         {\Delta S_{\mathcal F}\ell_1^{\mathrm{ref}}}
+  +\binom{D^{512}\gamma_1}{D^{512}\gamma_2}.
+\end{equation}
+这三项依次为略去的目标数据、对
+完整参考系数列求积产生的误差及有限等比和的残差。
+
+向量 \(Yq(k)\) 再现了 \(1,3,4,7,9\) 处的目标喷射，并在
+其余有限节点处为零。对 \eqref{eq:target-jet-bound} 在从 12 开始的所有
+整数上求和，这些整数构成所略去节点集的超集，再用
+\eqref{eq:scalar-error-budgets} 中的标量界，得到
+\begin{equation}
+ \frac{1+(1+2.12)/2.36}{1.75}
+ \sum_{n=12}^{\infty}e^{-2.36(n-1)}<8\cdot10^{-12}.
+ \label{eq:omitted-target-jets}
+\end{equation}
+对于求积替换，每个基向量列在有限部分的输出误差
+小于 \(168\cdot10^{-29}\)。因此，乘以
+\eqref{eq:reference-norm} 中合并后的参考范数，所付出的代价小于 \(10^{-24}\)，
+其中计入了附加输入。
+
+对于第三项，可以估计 \(\gamma_i\) 而无须进一步的矩阵
+估计。由初等
+界 \(e^{-2.36}<2/21\)（见
+\eqref{eq:target-tail-168} 之前的局部计算）和 \eqref{eq:target-jet-bound}，可知
+前五个目标喷射的范数之和至多为
+\[
+ c_*\left(1+(2/21)^2+(2/21)^3+(2/21)^6+(2/21)^8\right)<1.35.
+\]
+作用于附加输入的精确算子的范数小于 4000，其有限
+求积替代与之相差不到 \(2\cdot10^{-27}\)。由于
+附加坐标合并后的范数小于 4.8，
+\[
+ \norm{\gamma_1}_1+\norm{\gamma_2}_1
+ <1.35+(4000+2\cdot10^{-27})4.8<20000.
+\]
+因而等比和残差小于
+\(20000\eta=1.31072\cdot10^{-15}<1.4\cdot10^{-15}\)。将三个
+有限部分的误差相加，得到
+\begin{equation}
+ \norm{r_{\mathcal F}}_1<10^{-11}.
+ \label{eq:finite-reference-residual}
+\end{equation}
+
+\paragraph{尾部残差。}
+正节点参考系数列在 \(\mathcal T\) 上为零。将附加坐标也计入时，
+它们在该处变换后的输出以下式为界：
+\(U_{168}(5,.02)\)，这里用了 \eqref{eq:reference-norm} 和
+\eqref{eq:extra-constant-bound}。对目标部分，\(\mathcal T\) 是
+大于 168 的整数集的子集，故由 \eqref{eq:target-jet-bound} 得
+\[
+ \sum_{n\in\mathcal T}
+ \left(\left|\frac{T_k(n)}{Q_n}\right|
+ +\left|\frac{T_k'(n)-D_nT_k(n)}{Q_n}\right|\right)
+ \le c_*\frac{e^{-2.36\cdot168}}{1-e^{-2.36}}
+ <10^{-170}.
+\]
+最后一个不等式来自局部的目标尾部计算
+\eqref{eq:target-tail-168}。标量界
+\eqref{eq:scalar-error-budgets} 另行保留严格的余量
+\(U_{168}(5,.02)<8.3\cdot10^{-14}-10^{-170}\)。因此
+\begin{equation}
+ \norm{r_{\mathcal T}}_1
+ \le U_{168}(5,.02)+10^{-170}<8.3\cdot10^{-14}.
+ \label{eq:tail-reference-residual}
+\end{equation}
+
+\paragraph{修正项的大小与精确喷射。}
+置 \(u_{\mathcal F}=\norm{(a-a^{\mathrm{ref}})_{\mathcal F}}_1\) 和
+\(u_{\mathcal T}=\norm{(a-a^{\mathrm{ref}})_{\mathcal T}}_1\)。分别取
+方程 \(\mathcal L(a-a^{\mathrm{ref}})=r\) 的有限块与尾部块。利用
+\eqref{eq:finite-exact-inverse}、\eqref{eq:tail-operator-blocks}、
+\eqref{eq:finite-reference-residual} 和 \eqref{eq:tail-reference-residual}
+得
+\begin{equation}
+ \begin{aligned}
+ u_{\mathcal F}&\le40\bigl(10^{-11}+4000u_{\mathcal T}\bigr),\\
+ u_{\mathcal T}&\le8.3\cdot10^{-14}
+       +1.1\cdot10^{-14}(u_{\mathcal F}+u_{\mathcal T}).
+ \end{aligned}
+ \label{eq:correction-system}
+\end{equation}
+将第一个不等式代入第二个得
+\[
+ u_{\mathcal T}
+ \le\frac{8.3\cdot10^{-14}+4.4\cdot10^{-24}}
+          {1-1.760011\cdot10^{-9}}
+ <8.31\cdot10^{-14},\qquad
+ u_{\mathcal F}<1.37\cdot10^{-8}.
+\]
+二者之和小于 \(2\cdot10^{-8}\)。附加坐标未变，故这
+就是 \eqref{eq:exact-list-bounds} 中的完整系数列的修正量。加上
+\eqref{eq:reference-norm} 即得，精确系数列的范数之和小于 5。
+
+最后，\eqref{eq:infinite-interpolation-system} 恰好就是
+\(\mathcal JH_1=\mathcal JT_k\) 和 \(\mathcal JH_2=0\)。根据
+\(\mathcal J\) 的定义可恢复每个节点处的函数值与一阶导数，这些节点属于
+\(\mathcal N\)，从而证明 \eqref{eq:exact-jets}。函数 \(p_{\ell_i}\)
+和 \(K_{p_{\ell_i}}\) 均为整函数，且在实轴上取实值，这由
+第~\ref{sec:fourier}~节可知。\(T_k\) 也是整函数。因此，喷射恒等式
+确实给出二重零点。引理~\ref{lem:fourier-pair} 给出了所求的
+Schwartz 函数的 Fourier 对。
+\end{proof}

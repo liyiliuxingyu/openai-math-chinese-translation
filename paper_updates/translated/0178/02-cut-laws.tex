@@ -1,0 +1,468 @@
+\section{割测度与沿分解的输运}
+\label{sec:cuts}
+
+我们的构造将在每个袋的二元赋值集上
+指定一个测度。我们的第一项任务是把这些测度合并成一个全局
+割度量。第二项任务是证明，沿一条路径的每个袋分布中都含有的割测度
+可以迫使粘合所得的度量产生分离，即使这两个
+顶点并不在同一个袋中也是如此。
+
+固定整数 $k\geq 2$。
+设 $G=(V,E)$ 为有限连通简单无向图，其
+顶点集非空，边长 $\ell:E\to(0,\infty)$ 为正。
+其最短路度量 $d(u,v)$ 为
+从 $u$ 到 $v$ 的路径上各边长度之和的最小值，且 $d(u,u)=0$。
+对于非空集 $A\subseteq V$，置
+\[
+ d(x,A)=\min_{a\in A}d(x,a),
+ \qquad
+ \Delta=\operatorname{diam}(V,d).
+\]
+树分解由一棵有限树 $T$ 及一族袋
+$B_t\subseteq V$ 组成，后者以 $t\in V(T)$ 为指标，满足这些袋覆盖 $V$，
+图的每条边的两个端点都在某个袋中，且
+\[
+ T_v=\{t\in V(T):v\in B_t\}
+\]
+对每个 $v\in V$ 都诱导一棵连通子树。
+$G$ 的树宽是遍历其全部树分解所得的 $\max_t|B_t|-1$ 的
+最小值。我们假设 $|B_t|\leq k$，因而该图的
+树宽至多为 $k-1$。
+即使两个袋具有相同的顶点集，也将它们视为依各自指标
+出现的不同袋。
+
+我们可假定所有袋都非空。
+事实上，删去一个空袋会将分解树分成若干
+连通分支，各分支内所有袋的并集两两不交，且这些并集
+之间没有图中的边。由 $G$ 的连通性可知，其中恰有一个
+分支含有图的顶点，其余分支都可舍弃。
+重复这一操作即可去掉所有空袋。
+
+\subsection{分隔集与相容的袋分布}
+
+\begin{lemma}[分隔集的性质]\label{lem:separator}
+对于连通图的树分解，下列命题成立。
+\begin{enumerate}
+ \item 若袋 $B$ 位于袋 $A$ 与 $C$ 之间的树路径上，则图中每条
+ 从 $A$ 中的顶点到 $C$ 中的顶点的路径均与 $B$ 相交。
+ \item 对于相邻袋 $A,C$，其交集将相应树边两侧
+ 各自所有袋的并集分隔开。特别地，
+ 相邻的非空袋具有非空交集。
+ \item 若 $A_0,\ldots,A_r$ 按此顺序出现在一条树路径上，且
+ $x\in A_r$，则 $d(x,A_i)$ 关于 $i$ 单调不增。
+ 此外，若 $B$ 位于 $A$ 与一个包含 $x$ 的袋之间，则存在
+ $v\in B$，它在从 $A$ 到 $x$ 的一条最短路上，且满足
+ \begin{equation}\label{eq:separator-geodesic}
+  d(x,A)-d(v,A)=d(x,v).
+ \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+删去袋 $B$ 在 $T$ 中对应的节点。
+每个不属于 $B$ 的顶点的出现子树都落在所得的某一个
+分支中。图中两个不属于 $B$ 的相邻顶点落在同一
+分支中，因为某个袋同时包含它们。
+因此，避开 $B$ 的图路径始终留在一个分支内。
+这就证明了第一条断言，若 $B$ 是端点袋，则这条断言
+显然成立。
+
+对于端点袋为 $A,C$ 的树边，由图中顶点的出现子树
+的连通性可知，该顶点在两侧都出现当且仅当它属于 $A\cap C$。
+若有一条边避开这个交集而连接两侧，
+就不会有任何袋同时包含其两个端点。
+这就证明了第二条断言。若 $A\cap C$ 为空，则非空袋
+$A$ 和 $C$ 将分别位于 $G$ 的不同非空分支中。
+
+对于第三条断言，由第一条断言可知，从 $A_i$ 到 $x$ 的一条最短路与
+$A_{i+1}$ 相交，故
+$d(x,A_{i+1})\leq d(x,A_i)$。
+最后，选取从 $A$ 到 $x$ 的一条最短路，令 $v$ 为该路径上
+属于 $B$ 的任意顶点。其起始段的长度为 $d(v,A)$，因为若存在一条较短的路径
+从 $A$ 到 $v$，就能缩短所选的通往 $x$ 的路径。
+剩余段的长度为 $d(x,v)$，从而得到
+\eqref{eq:separator-geodesic}。
+\end{proof}
+
+对有限集 $S$，记 $\Omega_S=\{0,1\}^S$。
+$S$ 上的\emph{带标号割测度}是
+$\Omega_S$ 上的有限非负测度。对于 $R\subseteq S$，其\emph{迹} $\nu|_R$ 为
+在到 $R$ 的限制映射下的推前测度。
+全局取补映射为 $\omega\mapsto 1-\omega$，以 $\nu^c$ 表示
+该映射下的推前测度，并以
+\[
+ \nu^{\mathrm{sym}}=\frac{\nu+\nu^c}{2}
+\]
+表示对称化。若 $\nu=\nu^c$，则称该测度是\emph{对称的}。
+$\nu$ 所表示的割伪度量为
+\begin{equation}\label{eq:cut-metric}
+ D_\nu(u,v)=\nu\{\omega:\omega(u)\ne\omega(v)\}.
+\end{equation}
+对称化不改变这一伪度量。
+
+若一族袋测度 $\mu=(\mu_t)_{t\in V(T)}$ 中的
+所有测度都有相同的质量 $m>0$，且
+\[
+ \mu_t|_{B_t\cap B_s}=\mu_s|_{B_t\cap B_s}
+ \qquad(ts\in E(T)).
+\]
+则称该族袋测度是\emph{相容的}。交集 $S=B_t\cap B_s$ 上的公共迹记为
+$\mu_S$。
+
+在与前一个袋的重叠部分给定的条件下，对每个袋进行抽样，
+所用的 Markov 抽样原理与 Chlamt\'a\v{c}、
+Krauthgamer 和 Raghavendra 在其舍入过程中采用的相同，
+见 \cite[第~3.2~节，引理~3.3--3.4]{CKR}。我们记下这一原理的有限测度
+形式，包括下文所需的确切边缘分布。
+
+\begin{lemma}[Markov 粘合]\label{lem:gluing}
+每一族相容的袋测度都具有典范的 Markov 粘合
+$\rho_\mu$，它定义在 $\Omega_V$ 上，质量为 $m$，在每个袋上的迹为 $\mu_t$。
+它与根的选取无关，并且当每个袋测度都对称时，
+它也是对称的。
+沿一条袋路径，各个相继交集上的赋值，再在
+两端各加上相应端点袋中的一个顶点标号，就在
+$\rho_\mu/m$ 下构成一条 Markov 链。
+相应的伪度量
+\[
+ D_\mu(u,v)=\rho_\mu\{\omega:\omega(u)\ne\omega(v)\}
+\]
+可以在有限维实 $L_1$ 空间中实现。
+\end{lemma}
+
+\begin{proof}
+给 $T$ 指定根，并按分布 $\mu_t/m$ 抽取根的赋值。
+对于子袋 $B_s$，设其父袋为 $B_t$，保留
+$S=B_t\cap B_s$ 上的标号，并按
+$\mu_s$ 在给定 $S$ 上该赋值时的条件分布抽取其余标号。
+在 $B_s$ 中，先前已赋值的顶点恰好是 $S$ 中的顶点，因为
+任一这样的顶点先前出现的位置到 $s$ 的路径都经过 $t$。
+因此，该抽样定义了整个 $V$ 上的一个赋值。
+利用在 $S$ 上的相容性，对有根树作归纳，即证得
+每个袋的边缘分布为 $\mu_s/m$。
+将所得的概率测度乘以 $m$ 即得 $\rho_\mu$。
+
+对于每个完整赋值 $\omega$，若其所有分隔集因子均为
+正，则其质量为
+\begin{equation}\label{eq:gluing-product}
+ \rho_\mu(\omega)
+ =\frac{\displaystyle\prod_{t\in V(T)}\mu_t(\omega|_{B_t})}
+        {\displaystyle\prod_{ts\in E(T)}
+          \mu_{B_t\cap B_s}(\omega|_{B_t\cap B_s})}.
+\end{equation}
+若某个分隔集上的赋值质量为零，则由已经得到的边缘分布可知，
+完整赋值的质量也为零。
+公式~\eqref{eq:gluing-product} 与根无关，且当
+袋测度对称时在取补下不变。
+
+以路径上的第一个袋为根，并将各分支积分消去，可知
+每次对下一个交集抽样时只使用上一个
+交集上的赋值。这也允许以端点处的一个顶点作为
+首层或末层，相应地，只需以该顶点的标号为条件取端点袋分布的条件分布，
+或将端点袋分布限制在该顶点上。
+最后，在有限测度空间 $(\Omega_V,\rho_\mu)$ 上，函数
+$F_v(\omega)=\omega(v)$ 满足
+$\|F_u-F_v\|_1=D_\mu(u,v)$。
+\end{proof}
+
+我们将反复使用两个直接推论。
+第一，若对图的每条边，
+在包含该边 $uv$ 的某个袋中的分离质量至多为 $U\ell(uv)$，则由袋的边缘分布和三角
+不等式得
+\begin{equation}\label{eq:edge-extension}
+ D_\mu(u,v)\leq U d(u,v)\qquad(u,v\in V).
+\end{equation}
+第二，当所准备的分布可测地依赖于辅助随机性，
+且有可积的公共质量时，$\rho_\mu$ 的平均仍为
+一个有限割测度。因此，将所得的伪度量取平均
+会保持其 $L_1$ 表示。
+
+\subsection{公共子测度的输运不等式}
+
+粘合所得的测度未必能在袋外保持任何一个
+函数的贡献。下一个结果提供了一种替代办法，即若
+同一个割测度在某段路径的每个袋中都仍然存在，
+则其在末端顶点处的不确定性就会迫使粘合所得的
+度量产生分离。已有文献中的流定理给出了与
+路径长度无关的界，我们将证明如何由公共子测度得到
+可行流。
+
+本小节用到的外部结果是
+Chlamt\'a\v{c}、Krauthgamer 和 Raghavendra 的一个定理。
+有限 Markov 链
+$X_0,\ldots,X_r$ 的状态集为 $L_0,\ldots,L_r$，其 \emph{Markov 流图}中只有从
+$L_{i-1}$ 到 $L_i$ 的弧，容量为
+\[
+ c_i(a,b)=\Pr[X_{i-1}=a,\ X_i=b].
+\]
+我们使用对称情形，即每层都有一个无不动点的对合
+$\theta_i$，且 $(\theta_i(X_i))_{i=0}^r$ 的联合分布等于
+$(X_i)_{i=0}^r$ 的联合分布。
+
+\begin{theorem}[对称 Markov 流界 {
+\cite[定理~4.4]{CKR}}]\label{thm:markov-flow}
+对每个整数 $w\geq2$，存在有限常数 $C(w)\geq1$
+具有如下性质。
+假设某个对称 Markov 流图每层至多有 $w$ 个状态，
+首层为 $\{s_0,s_1\}$，末层为 $\{t_0,t_1\}$，且其
+对合在每个端点层上交换其中的两个状态。
+每个满足容量约束的从 $s_0$ 到 $t_1$ 的流的流值至多为
+\[
+ C(w)\Pr[X_0=s_0,\ X_r=t_1].
+\]
+此常数与层数以及所有
+转移概率均无关。
+\end{theorem}
+
+可以成对地删去互补的零概率状态，因为与它们
+关联的弧的容量为零，所以可行流和端点
+概率均不改变。允许确定性转移。
+
+在余下的证明中，固定
+\begin{equation}\label{eq:bk-definition}
+ b_k=C(2^k)^{-1}>0.
+\end{equation}
+对于带标号割测度 $\nu$（定义在 $V$ 上）、集合 $P\subseteq V$ 以及
+$z\in V$，定义
+其\emph{在 $z$ 处给定 $P$ 时的不确定性}为
+\begin{equation}\label{eq:uncertainty-definition}
+ E_\nu(z\mid P)
+ =\sum_{b\in\Omega_P}
+   \min\bigl\{\nu(\omega|_P=b,\omega(z)=0),
+              \nu(\omega|_P=b,\omega(z)=1)\bigr\}.
+\end{equation}
+因此，$E_\nu(z\mid P)$ 是出现频率较低的标号在
+$z$ 处的质量对 $P$ 上各个可能赋值求和所得的总量。它度量的是
+$z$ 处的标号中无法从该赋值预测的部分。
+这一泛函关于 $\nu$ 单调不减、正齐次且
+为凹。对全部标号同时取补不改变该泛函，故
+\begin{equation}\label{eq:uncertainty-symmetrization}
+ E_{\nu^{\mathrm{sym}}}(z\mid P)\geq E_\nu(z\mid P).
+\end{equation}
+这些性质可直接由两个非负坐标的
+最小值的相应性质推出，至于取补不变性，
+只需按 $b\mapsto1-b$ 对和式重新编号。
+
+\begin{proposition}[不确定性的输运]\label{prop:uncertainty}
+设 $\mu$ 为一族相容的对称袋测度，各袋的
+大小至多为 $k$。考虑路径 $B_0,\ldots,B_r$，其起点袋
+包含 $y$，终点袋包含 $z$，并设 $P=B_j$ 位于这条路径上。
+假设带标号割测度 $\nu$ 定义在 $V$ 上，满足
+\[
+ \nu|_{B_i}\leq\mu_{B_i}\qquad(j\leq i\leq r).
+\]
+则经 Markov 粘合得到的伪度量满足
+\begin{equation}\label{eq:uncertainty-transport}
+ D_\mu(y,z)\geq b_k E_\nu(z\mid P).
+\end{equation}
+测度 $\nu$ 不必对称。
+\end{proposition}
+
+\begin{proof}
+我们将把从粘合所得分布中抽取的前缀接到一个从
+$\nu$ 中抽取的后缀上。只需逐一支配相邻两层的联合边缘分布即可，
+这里并未断言 $\nu$ 受整个粘合测度支配。我们将
+$P$ 上的完整赋值作为一层插入，使这一拼接恰好使用
+不确定性泛函中的信息。
+
+记 $\rho=\rho_\mu$，以 $m$ 表示其质量。
+若 $z\in P$，则 $P$ 上每个赋值都确定 $z$ 处的标号，故
+$E_\nu(z\mid P)=0$，断言显然成立。
+否则，用顶点集
+\[
+ \{y\},\ B_0\cap B_1,\ldots,B_{r-1}\cap B_r,\ \{z\},
+\]
+作为各层的指标，以集合 $R$ 为指标的层中
+的状态就是 $\Omega_R$ 中的赋值。再插入一层，
+由 $P$ 上的完整赋值组成。将这一层放在
+$P$ 处的入交集和出交集之间，当 $P=B_0$ 时，就紧接在 $y$ 层之后。
+作为相邻两层指标的顶点集都包含在同一个袋中。
+
+在 $\rho/m$ 下，这些层构成一条 Markov 链。
+事实上，新增的一层在给定入交集上的赋值后，对 $P$ 的其余部分
+作条件抽样，随后的出交集上的赋值是
+$P$ 上完整赋值的限制。对新增的
+各坐标求和，恰好得到原先的交集转移。
+每层至多有 $2^k$ 个状态。
+由引理~\ref{lem:separator}，作为指标的顶点集都非空，所以
+取补在其赋值空间上的作用没有不动点。
+由袋分布的对称性可知，该作用保持链的分布不变。
+每对相邻层上按质量 $m$ 计算的容量正是某个
+袋测度的相应投影。
+
+我们在这些层中的路径上构造一个测度 $\lambda$。
+取从完整的 $P$ 层开始的后缀测度为
+$\nu$ 的投影。对于其赋值 $b$（定义在 $P$ 上），独立地拼接
+一个前缀，其分布为
+$\rho/m$ 在给定同一个完整赋值时的条件概率分布。
+置
+\[
+ m_b=\rho(\omega|_P=b),\qquad n_b=\nu(\omega|_P=b).
+\]
+由在 $P$ 处假设的支配关系可得 $0\leq n_b\leq m_b$。
+对任意前缀事件 $F$，
+\[
+ \lambda(F)
+ =\sum_{b:m_b>0}n_b\Pr_\rho[F\mid\omega|_P=b]
+ \leq\sum_{b:m_b>0}m_b\Pr_\rho[F\mid\omega|_P=b]
+ =\rho(F).
+\]
+这里和下文中，$\rho$ 下的条件概率均指
+$\rho/m$ 下的条件概率。对于 $m_b=0$ 的赋值，有 $n_b=0$，因而无须
+规定条件分布。
+于是，每条前缀边都满足其原有的容量约束。
+在后缀上，分布为 $\nu$ 的相应投影，
+由于作为相邻两层指标的顶点集都在同一个后缀袋内，其
+各条边也都满足容量约束。
+该拼接在所有重叠的顶点标号上都相容，因为
+在 $P$ 两侧都出现的顶点必在 $P$ 中出现，这由
+其出现子树的连通性可知。
+
+对 $i\in\{0,1\}$ 和 $b\in\Omega_P$，置
+\[
+ a_i(b)=\nu(\omega|_P=b,\omega(z)=i),
+ \qquad
+ q_b=\Pr_\rho[\omega(y)=0\mid\omega|_P=b].
+\]
+当 $m_b=0$ 时，置 $q_b=0$，这时两个 $a_i(b)$ 均为零。
+由构造可得
+\begin{align*}
+ \lambda(\omega(y)\ne\omega(z))
+ &=\sum_b\bigl(q_ba_1(b)+(1-q_b)a_0(b)\bigr)\\
+ &\geq\sum_b\min\{a_0(b),a_1(b)\}
+ =E_\nu(z\mid P).
+\end{align*}
+先把 $\lambda$ 限制在端点标号为 $(0,1)$ 的路径上，
+再另行限制在端点标号为 $(1,0)$ 的路径上。
+每个限制都定义了一个可行流，因为其弧质量在
+中间状态处满足守恒条件，且受原来的
+弧容量支配。
+将所有质量归一化后，对第一个流和
+取补后的第二个流应用定理~\ref{thm:markov-flow}，其中归一化所除的量为 $m$。
+再乘回 $m$ 并相加，得到
+\[
+ \lambda(\omega(y)\ne\omega(z))
+ \leq C(2^k)\rho(\omega(y)\ne\omega(z))
+ =C(2^k)D_\mu(y,z).
+\]
+结合前面的下界与
+\eqref{eq:bk-definition}，即证得本命题。
+\end{proof}
+
+\subsection{阈值扫掠与高度检验}
+
+我们现在将实函数转化为
+命题~\ref{prop:uncertainty} 所需的公共子测度。下面两个检验分别使用
+函数值之间的间隙，或是在检验集上
+一致的一对相反扰动。
+
+固定一个截断值 $M>0$。
+对于函数 $F:V\to[-M,M]$，令 $\sigma_F^M$ 为带标号割
+测度，它由将 $[-M,M]$ 上的 Lebesgue 测度按如下映射推前得到：
+\[
+ t\longmapsto\omega_t,
+ \qquad \omega_t(v)=\mathbf{1}_{\{F(v)>t\}}.
+\]
+其总质量为 $2M$。其对称形式为
+$(\sigma_F^M)^{\mathrm{sym}}$，两种形式的分离质量均为
+\begin{equation}\label{eq:sweep-separation}
+ D_{\sigma_F^M}(u,v)=|F(u)-F(v)|.
+\end{equation}
+我们称 $F$ 具有至少为 $a>0$ 的\emph{扫掠余量}，如果
+$|F(v)|\leq M-a$ 对每个 $v\in V$ 都成立。
+由两个截断值附近产生的常值赋值均保留，
+作为测度的一部分。
+
+\begin{lemma}[高度间隙检验]\label{lem:height-gap}
+设 $P\subseteq V$、$z\in V$ 且 $t>0$。
+假设 $F(z)$ 的值与下述区间的两个端点的距离均至少为 $t$，该区间为
+$[-M,M]$，且有
+\[
+ |F(z)-F(s)|\geq t\qquad(s\in P).
+\]
+对于 $\nu=(\sigma_F^M)^{\mathrm{sym}}$，有
+\[
+ E_\nu(z\mid P)\geq t.
+\]
+\end{lemma}
+
+\begin{proof}
+没有任何一个函数值 $F(s)$（$s\in P$）落在开区间
+$(F(z)-t,F(z)+t)$ 内。
+因而在整个阈值区间上，$P$ 上的赋值
+保持不变。该区间的两半各有长度 $t$，且 $z$ 处的标号
+在这两半上相反。对于 $P$ 上这一固定赋值，
+未对称化的扫掠给出的质量至少为 $t$，这对 $z$ 处的每个标号均成立。
+于是 $E_{\sigma_F^M}(z\mid P)\geq t$，再由
+\eqref{eq:uncertainty-symmetrization} 即得所证。
+\end{proof}
+
+\begin{lemma}[成对启动时的不确定性]\label{lem:launch-gap}
+设 $A\subseteq V$，并设 $f,g:V\to\mathbb R$ 满足 $g|_A=0$ 及
+$f+g,f-g\in[-M,M]^V$。
+置
+\[
+ \nu=(\sigma_{f+g}^M)^{\mathrm{sym}}
+       +(\sigma_{f-g}^M)^{\mathrm{sym}}.
+\]
+则对每个 $z\in V$，
+\begin{equation}\label{eq:launch-uncertainty}
+ E_\nu(z\mid A)\geq2|g(z)|.
+\end{equation}
+此外，对每个 $u,v\in V$，
+\begin{equation}\label{eq:paired-separation}
+ \begin{split}
+ D_\nu(u,v)
+ &=|f(u)-f(v)+g(u)-g(v)|\\
+ &\quad+|f(u)-f(v)-g(u)+g(v)|
+ \geq2|g(u)-g(v)|.
+ \end{split}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+两个高度函数在 $A$ 上一致。
+对严格介于 $f(z)-g(z)$ 与 $f(z)+g(z)$ 之间的每个阈值，
+它们在 $A$ 上的赋值因而一致，在 $z$ 处的标号
+则相反。
+对每个 $b\in\Omega_A$，令 $I_b$ 为该
+区间内给出赋值 $b$（定义在 $A$ 上）的阈值的集合。
+在两个未经对称化的扫掠之和中，两个可能标号中的任意一个
+在 $z$ 处与赋值 $b$（定义在 $A$ 上）一同出现的质量，至少为
+$I_b$ 的 Lebesgue 测度。
+对 $b$ 求和，所得不确定性至少等于整个
+区间的长度，即 $2|g(z)|$。
+两个对称扫掠之和是二者相加后再对称化的结果，
+因此 \eqref{eq:uncertainty-symmetrization} 给出
+\eqref{eq:launch-uncertainty}。
+公式~\eqref{eq:sweep-separation} 证明了
+\eqref{eq:paired-separation} 中的等式，最后一个不等式则由
+$|a+b|+|a-b|\geq2|b|$ 推出。
+\end{proof}
+
+这两个检验对粘合所得的度量有如下推论。
+假设 $g|_A=0$，且 $f+g$ 和 $f-g$ 的对称扫掠测度
+之和 $\nu$ 在下述路段的每个袋处都满足 $\nu|_B\leq\mu_B$，
+该路段从袋 $A$ 到一个包含 $z$ 的袋。若 $A$ 位于
+从包含 $y$ 的某个袋到该终点袋的路径上，则
+由命题~\ref{prop:uncertainty} 和引理~\ref{lem:launch-gap} 得
+\begin{equation}\label{eq:launch-transport}
+ D_\mu(y,z)\geq2b_k|g(z)|.
+\end{equation}
+特别地，由 $|g(z)|\geq d(z,A)/2$ 得
+$D_\mu(y,z)\geq b_kd(z,A)$。
+
+类似地，假设单个函数的对称扫掠之迹受一段路径上
+的袋分布支配，该路段起始于检验袋 $P$，终止
+于一个包含 $z$ 的袋，其中 $P$ 位于从一个包含
+$y$ 的袋到该终点袋的路径上。若辅助随机性产生高度间隙
+$t$（如引理~\ref{lem:height-gap} 中所述）的概率至少为 $p$，
+且在该事件上迹的支配关系成立，就对该事件中
+的每个实现应用这两个估计。将逐点不等式取平均，得到
+\begin{equation}\label{eq:averaged-height-test}
+ \mathbb E D_\mu(y,z)\geq b_kpt.
+\end{equation}
+间隙事件可以依赖于函数值，所要求的
+是在该事件上，受检验的扫掠在整个指定
+路段上始终是公共子测度。第~\ref{sec:particles}~节将构造
+恰好具有这一持续性质的袋分布。

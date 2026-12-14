@@ -1,0 +1,517 @@
+\section{另一种有理数验证过程}
+\label{app:floor-certificate}
+
+本附录证明一种有条件的替代方法，可替代
+命题~\ref{prop:finite-certificate} 中对精确数组所作的区间验证。若
+下述有理数过程通过第
+\ref{sec:finite} 节中更强的表格检验，那么即使计入允许的舍入误差，精确求积
+数组仍满足该命题中较宽松的界。所提供的程序并未执行完整的向下舍入
+矩阵过程，所选用的
+有限证书直接对精确数组使用 Arb 包围区间。
+
+我们采用 $\epsilon=10^{-80}$ 和十进制夹逼值 $p_*,b_*$，后者见式
+\eqref{eq:rational-pi-b}（附录~\ref{sec:arithmetic}）。先定义
+舍入方式并证明其误差界。随后用完整的程序清单规定
+每个有限循环，所有没有明确进行舍入的运算都保持精确。
+
+\subsection{逐分量舍入及其误差}
+
+对实数 $x$，令 $R(x)=\epsilon\lfloor x/\epsilon\rfloor$。将 $R$
+分别作用于复数的实部和虚部，对矩阵则
+逐项作用。对于实部和虚部均为有理数的复数 $w$，定义
+\begin{equation}\label{eq:rational-exponential}
+\begin{gathered}
+ u=R(w/4096),\qquad d_0=1,\qquad
+ d_j=R(d_{j-1}u/j)\quad(1\le j\le60),\\
+ x_0=\sum_{j=0}^{60}d_j,\qquad
+ x_{j+1}=R(x_j^2)\quad(0\le j<12),\qquad e_*(w)=x_{12}.
+\end{gathered}
+\end{equation}
+这里用到一个 $60$ 次、含 $61$ 项的多项式，随后作十二次
+平方。各个量的分量均为有理数。按向下舍入规则，
+将 $\pi,b,\sqrt3$ 替换为 $p_*,b_*,2b_*$，余弦的计算取
+$\Rea e_*(iw)$，其中 $w$ 为相应的有理相位，而 $B,h$ 保持
+精确。
+
+除在 $e_*$ 内部作向下舍入以外，该规则还对
+求积点和权重、质量条目以及 $z$ 和 $\lambda$ 的值作舍入。
+它对变换后的零阶矩因子作舍入，并在每个更高阶矩
+因子按除幂更新后作舍入。它还对投影后的喷射
+条目、$Y$ 的各条目、幂与部分和更新中
+的每个乘积以及最终两个正节点系数矩阵作舍入。附加
+坐标和其余所有运算都采用精确的有理数算术，
+特别是构成 Bernstein 行和尾部行所用的乘积都不再
+作向下舍入。下面的程序清单固定了这些运算的顺序。
+
+上标 $\#$ 表示这种向下舍入规则的输出。它的
+误差是以第
+\ref{sec:finite} 节中相应的精确求积数组为基准度量的。例如，将
+$S^\#_{\mathcal F\mathcal F}$ 与
+$\widetilde S_{\mathcal F\mathcal F}$、$S^\#_{\mathcal F e}$ 与
+$\widetilde S_{\mathcal F e}$、$Y^\#,X_i^\#$ 与 $Y,X_i$ 分别作比较。
+求积与精确谱积分之间的误差是另一个
+量，引理~\ref{lem:quadrature-error} 已给出了其界。
+
+\Needspace{6\baselineskip}
+\begin{lemma}[有理数验证的舍入误差界]
+\label{lem:rational-roundoff}
+下面的向下舍入规则具有以下性质。
+\begin{enumerate}
+\item 若 $|w|<1700$ 且 $\Rea w<7$，则 $|e_*(w)-e^w|<10^{-68}$。
+该规则中每个指数函数的自变量都落在这个区域内。
+\item 计算所得的单列求积矩，若其阶数至多为 $42$，
+且按 $y^a/a!$ 缩放（其中 $|y|\le3/2$），则它与精确求积
+矩之差的绝对值小于 $10^{-48}$。初始算子范数误差对于
+$S^\#_{\mathcal F\mathcal F}$、$S^\#_{\mathcal F e}$ 和 $Y^\#$ 都
+小于 $10^{-44}$。
+\item 假设精确计算或舍入计算两者之一满足
+下列包络界，即九步中更新前的每个幂的范数都
+小于 $3$，每个中间部分和矩阵的范数都小于 $34$，并且
+每一对相应的 $X_1,X_2$ 列的合计范数都小于 $5.6$。
+那么，
+$X_1^\#,X_2^\#$ 的一对相应列的合计误差小于 $10^{-29}$。
+Bernstein 行 $L_{i,d}^\#$ 的每个条目与
+$L_{i,d}$ 在式~\eqref{eq:bernstein-rows} 中的对应条目之差的绝对值均小于
+$10^{-16}$。式~\eqref{eq:bernstein-certificate} 中每次下界计算
+及式~\eqref{eq:tail-certificate} 中每个尾部表达式的误差都小
+于 $10^{-6}$。
+\end{enumerate}
+最后一项中各阶段的包络界可由更强的幂表和
+列界表得到，无论这些检验是通过区间对精确数组
+完成的，还是通过下述规则对舍入数组完成的。
+\end{lemma}
+
+\begin{proof}
+先控制初等函数，再依次控制单个矩、
+矩阵乘积，最后控制标量下界计算。这一次序使得
+由系数列导致的误差与
+基本矩的误差保持分离。
+
+\paragraph{指数函数逼近。}
+逐分量向下舍入使复数的改变量的模小于 $2\epsilon$。
+令 $r=w/4096$，则 $|r|$ 与 $|u|$ 均小于 $.416$。若以 $\delta_j$
+为 $|d_j-r^j/j!|$ 的上界，则
+\[
+ \delta_0=0,\qquad
+ \delta_j\le\frac{.416}{j}\delta_{j-1}
+ +\frac{2\epsilon\,.416^{j-1}}{j!}+2\epsilon.
+\]
+第一项传播上一步的误差，第二项将 $r$ 换为
+$u$，最后一项来自本次向下舍入。求和至 $j=60$，再加上
+指数级数的尾部，得到
+\[
+ |x_0-e^{w/4096}|
+ \le\sum_{j=0}^{60}\delta_j+\frac{e^{.416}.416^{61}}{61!}
+ <1.263\cdot10^{-78}<4\cdot10^{-78}.
+\]
+单独的阶乘尾部小于 $4\cdot10^{-107}$。使用
+$e^{.416}<e<2719/1000$ 后，这些都是有限的有理数比较。
+
+在第 $j$ 次平方时，精确值的模至多为
+$e^{7/2^{12-j}}$。只要累计误差小于一，其
+放大因子就至多为 $2e^{7/2^{12-j}}+1$。
+由于 $2e^a+1\le3e^a$ 在 $a\ge0$ 时成立，全部十二个因子的乘积
+至多为 $3^{12}e^7$。计入所有十二次新的向下舍入，得到
+\begin{equation}\label{eq:exponential-roundoff-budget}
+ (4\cdot10^{-78}+24\epsilon)3^{12}e^7
+ <2.472\cdot10^{-69}<10^{-68}.
+\end{equation}
+同一上界在此前的每个阶段都小于一，从而验证了
+放大估计所用的假设。
+
+该规则所用的自变量在指定区域内有充足的余量。
+密度的相位在有理扰动之前模至多为 $\pi\cdot168$。
+权重余弦项的相位的模小于
+$2\pi\cdot191$。变换后的相位的模至多为
+$\pi(44/15)168<1549$，且实部非正，见
+引理~\ref{lem:kernel-bounds}。代入后它们仍落在左半平面中，
+因为在实积分区间上有 $\Ima z>.187/\pi$，
+而下文中 $z$ 的扰动小于 $10^{-65}$。
+仅有的正实标量相位为 $K\le6$，出现在 $m=0$ 处的支撑函数中。
+其余每个有限标量相位均非正，且模至多为 $48$。
+无穷端点处通过取极限来求值，不传入 $e_*$。
+因此每次调用都满足 $|w|<1700$ 和 $\Rea w<7$。
+
+\paragraph{基本质量与基本矩。}
+中间各步的绝对误差容许值为
+\begin{equation}\label{eq:primitive-roundoff-budgets}
+\begin{array}{c|c}
+\text{量}&\text{绝对误差界}\\ \hline
+ \tau_{jv}&10^{-67}\\
+ o_v&10^{-65}/384\\
+ z(t),\ \lambda(t)&10^{-65}\\
+ \text{一个密度值}&10^{-60}\\
+ \text{一个质量列，绝对误差之和}&10^{-59}\\
+ F_0(t),\ G_0(t)&10^{-60}\\
+ F_a(t),\ G_a(t),\quad0\le a\le42&10^{-52}\\
+ Q_n,\ D_n&10^{-75}.
+\end{array}
+\end{equation}
+这里的比较值采用精确求积点和精确
+常数 $\pi,b$。我们逐个阶段给出论证，不依赖十进制
+表示的一致性作推断。
+
+对权重的相位，替换 $\pi$ 导致的相位变化小于
+$382\epsilon$。加上 $10^{-68}$ 的指数函数误差，并使用
+$2\sum_{a=1}^{191}(4a^2-1)^{-1}<1$。再计入最后的向下舍入就得到
+所述的 $\tau$ 和 $o$ 的界。在实轴上，$|t+ih|\ge h$，
+于是由导数界
+\[
+ |z'(t)|\le B/h^2<9,\qquad
+ |\partial_t\lambda(t)|<8,\qquad |\partial_b\lambda(t)|<4
+\]
+得到 $z$ 和 $\lambda$ 的误差。密度的相位误差
+小于 $10^{-63}$，因为 $n\le168$。将其代入六项
+密度公式，利用 $\sum_{l>0}|P_l|=10$，得到密度的误差容许值
+$10^{-60}$。加权密度误差之和至多为 $10^{-60}$，因为
+六个正求积公式的总权重为一。权重误差、
+密度误差、$2311$ 次逐分量的质量向下舍入以及原子系数
+误差的总贡献小于 $10^{-59}$，
+这里计入的是一个质量列中绝对误差之和。
+
+每个精确质量列的绝对值之和都小于 $230$。事实上，
+实区间上逐点的密度界为
+$2\pi^2\sum_{l>0}t_l|P_l|<106$（对 $c_n$ 列）及 $20\pi<63$（对
+$d_n$ 列），而常数列的原子变差为 $25$。由正性
+及密度总权重为一（见式~\eqref{eq:positive-quadrature-weights}），
+可取 $230$ 为共同的界。
+
+直接的零阶核相位误差小于 $10^{-63}$。变换后的
+零阶相位误差小于 $6\cdot10^{-63}$，再乘以
+$|\lambda|<3$ 后误差仍小于 $10^{-60}$。除幂的
+自变量 $i\pi yt$ 和 $i\pi yz$ 的模小于 $15$，误差小于
+$10^{-63}$。为明确说明这些误差怎样进入高阶矩，将
+任一精确因子写成 $H_a=H_0v^a/a!$，将其舍入更新写成
+$H_a^\#=R(H_{a-1}^\#v^\#/a)$。这里
+\[
+ |H_0|<3,\qquad |H_0^\#-H_0|<10^{-60},\qquad
+ |v|,|v^\#|<15,\qquad |v^\#-v|<10^{-63}.
+\]
+改变初值所付出的代价至多为 $e^{15}10^{-60}$，而改变
+$v$ 的代价至多为 $3e^{15}10^{-63}$，这是由 $v^a/a!$ 的导数得出的。
+第 $j$ 步引入的向下舍入误差会乘以
+$(v^\#)^{a-j}j!/a!$。由于 $j!/a!\le1/(a-j)!$，所有向下舍入的
+总代价至多为
+\[
+ 2\epsilon\sum_{j=1}^a15^{a-j}\frac{j!}{a!}\le2\epsilon e^{15}.
+\]
+因此对 $0\le a\le42$，因子的总误差满足
+\[
+ |H_a^\#-H_a|
+ <e^{15}\bigl(10^{-60}+3\cdot10^{-63}+2\epsilon\bigr)<10^{-52}.
+\]
+最后的比较仅由 $e<3$ 即可得出。
+用舍入后的质量列展开矩之差，注意该质量列的范数
+小于 $230+10^{-59}$，
+这样也保留了两个基本误差的乘积。总量至多为
+\[
+ (230+10^{-59})10^{-52}+3e^{15}\cdot10^{-59}<10^{-48}.
+\]
+最后，式~\eqref{eq:node-constants} 和式~\eqref{eq:rational-pi-b-error}
+给出小于 $10^{-75}$ 的误差界，对应的量为 $Q_n,D_n$。喷射投影用到
+$Q_n>1.75$、$|D_n|<2.12$ 和 $168$ 个输出坐标。计入其中的
+向下舍入，所得初始算子误差小于 $10^{-44}$。
+同一估计适用于 $Y^\#$。
+
+\paragraph{幂与系数列。}
+对具有 $168$ 行的实矩阵作向下舍入，在算子范数下贡献至多
+$168\epsilon<10^{-77}$。设 $e_r$ 为
+$U$ 在第 $r$ 步之前的误差界，设 $v_r$ 为任一部分和
+矩阵在 $r$ 步之后的误差界，其中 $v_0=0$。由假设的逐阶段包络界得
+$\norm{U}<3$ 且部分和的范数小于 $34$。比较乘积
+后再加上向下舍入误差，得到
+\begin{equation}\label{eq:matrix-roundoff-recurrence}
+ e_0<10^{-44},\qquad
+ e_{r+1}\le7e_r+10^{-77},\qquad
+ v_{r+1}\le5v_r+34e_r+10^{-77}.
+\end{equation}
+更确切地说，平方误差至多为 $(6+e_r)e_r+10^{-77}$，
+而部分和中 $v_r$ 的系数至多为 $4+e_r$。
+归纳可得 $e_r<1$，从而验证了上述递推式。对其作
+有限的有理数求解，得到
+\[
+ \max_{0\le r\le8}e_r<5.765\cdot10^{-38}<10^{-36},
+ \qquad v_9<6.529\cdot10^{-36}<10^{-34}.
+\]
+若已知的粗略范数界对应舍入因子而非精确因子，
+则在乘积之差中交换两者的角色。由此得出同样的两个不等式。
+因此，这一论证没有循环论证之虞，也无须
+对矩阵求逆后作舍入。
+
+$E_1,E_2$ 的最大合计列范数为 $3.3505$。
+由 $Y$ 的公式得 $\norm{Y}<2$，而变换界给出
+更精细的数据估计
+$2+(4000+2\cdot10^{-27})3.3505<13405$。
+其有理扰动小于 $10^{-43}$。因此，对于每一列 $j$，
+$\norm{(g_1)_j}_1+\norm{(g_2)_j}_1<20000$ 对精确数据和舍入数据均成立。
+应用式
+\eqref{eq:finite-columns} 中的两个和差公式，并计入两个最终列中各自 $168$ 次
+实数向下舍入，得到完整的界
+\[
+ 40000v_9+72\cdot10^{-43}+336\epsilon
+ <2.612\cdot10^{-31}<10^{-29}.
+\]
+追加的附加坐标是精确的。特别地，$336\epsilon$ 项虽在数值上
+可忽略不计，但也属于列误差。
+
+\paragraph{Bernstein 误差与下界计算误差。}
+对单位系数列计算的缩放矩的绝对值至多为
+$230\cdot3e^{15}$。又有 $|y|^{-\nu}\le4$ 和
+$0\le\omega_{dr}\le1$。因此，系数列误差
+对一个 Bernstein 行条目的贡献至多为
+\[
+ 41\cdot4\cdot230\cdot3e^{15}\cdot10^{-29}
+ <3.700\cdot10^{-18}.
+\]
+在此分解中，用精确矩计算系数列之差的影响，
+用舍入后的列计算基本量之差的影响。
+因此，基本矩的贡献另计。相关的合计
+列范数小于 $6$，这可直接由舍入后的阈值得出，也可
+由精确阈值 $5.6$ 与列误差得出。因此，它们的贡献
+至多为
+\[
+ 41\cdot4\cdot6\cdot10^{-48}<10^{-44}.
+\]
+这两项贡献之和小于 $10^{-16}$，正如所断言的那样。
+这里明确计入了基本矩的附加误差。
+
+为完整起见，后续的极小化不会将此界放大
+到接近 $10^{-6}$ 的程度。对合计
+列范数 $6$ 使用同一矩界，可见每个精确 Bernstein 行条目的模小于 $10^{14}$。
+若条目误差为 $\delta=10^{-16}$，则对
+$x\in\{1/K,1/J\}\subset[0,1]$，$a_j+xb_j$ 的误差小于 $2\delta$。
+有限端点处指数函数值的误差小于 $10^{-68}$，且模至
+多为一。无穷端点处的值是精确的。因此，式
+\eqref{eq:box-lower} 中的每个乘积的误差小于
+$2\delta+(2\cdot10^{14}+2\delta)10^{-68}$。这样的乘积共有四个，
+另有一个未乘因子的项。取最小值关于最大值范数非扩张，
+所以行下界计算的总误差小于 $2\cdot10^{-15}$。
+
+只有 $m=0$ 和 $m=3$ 处的目标支撑函数使用舍入的指数函数值。
+在 $m=0$ 处，$|Ky|\le3$，$1/K<1$，且
+$\sum_{r=0}^{40}3^r/r!<e^3<27$，所以它们的加权误差之和小于
+$27\cdot10^{-68}$。在 $m=3$ 处，由 $J/2\le3$ 得误差小于
+$3\cdot10^{-68}$。$m=1$ 处的支撑函数是有理且精确的。这些
+附加误差仍使总界远小于 $10^{-6}$。
+
+对来自 $X_i$ 的尾部行，条目误差小于 $10^{-29}$，且
+条目的模小于 $6$。对低节点
+$d_n$ 各行求和得到的行也有同一性质，因为合计列范数控制该
+和。由前面的五项论证，每个这样的行的下界计算误差小于
+$2\cdot10^{-28}$。取 $\min(0,\cdot)$ 不会
+增大误差。式~\eqref{eq:tail-certificate} 中有一个常数行、
+一个求和行，以及 $46$ 个低节点中每个节点对应的两行，共 $94$ 项。
+它们的非负倒数因子至多为一，因为 $s_0-n\ge1.5$。
+因此尾部误差小于 $94(2\cdot10^{-28})<2\cdot10^{-26}$，
+特别地小于 $10^{-6}$。
+\end{proof}
+
+\subsection{采用向下舍入的完整有限计算规则}
+
+现在详细说明这一备选的有理数计算。每个循环都有
+包含两端的有限范围。五个壳层与两个系数列的指标从一开始，
+求积和导数的指标则如所示从零开始。乘积
+为普通的矩阵乘积或行向量乘积，不取共轭。未标记
+$R$ 的运算为精确有理数运算。虚数单位为
+\texttt{i}，系数列的下标绝不表示该单位。符号
+$P_l,Q_n,D_n$ 表示对式~\eqref{eq:periodic-coefficients} 和
+式~\eqref{eq:node-constants} 作上述有理替换后得到的公式。
+
+输入次序为所有 $c_n$（按 $n\in\mathcal F$ 递增的顺序），随后为所有
+$d_n$，再接 $c_0,d_0,C$。这 $2311$ 个质量行先按字典序列出 $6\cdot384$
+个求积点，再接七个原子。
+
+\Needspace{12\baselineskip}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,columns=fullflexible,
+breaklines=true,frame=single,caption={向下舍入验证中的质量和矩因子},label=alg:finite-verification]
+eps = 1/10^80
+R(x) = eps * floor(x/eps)  # 对复数的实部和虚部分别计算
+# pstar,bStar 是文中列出的两个 80 位十进制有理数。
+# e_star 使用上述 60 次 Taylor 多项式和 12 次平方。
+
+F_nodes = [n for n=1..168 if n mod 12 in {0,1,3,4,7,9}]
+t_l = l/6 for l=0..6
+for v=0..383:
+    a0 = (v+1/2)/384
+    o[v] = R((1-2*sum(Re(e_star(2*d*i*pstar*a0))/(4*d*d-1)
+                          for d=1..191))/384)
+    for j=1..6:
+        tau[j,v] = R((2*j-1+Re(e_star(i*pstar*a0)))/12)
+
+W = 2311 行 171 列的复零矩阵
+for j=1..6:
+  for v=0..383:
+    t = tau[j,v]
+    for n in F_nodes 后接 [0]:
+      for l=j..6:
+        A[l] = (o[v]/6)*2*pstar*e_star(-i*pstar*t*n)
+                            *P[l]*e_star(i*pstar*t_l*n)
+      W[(j,v),c(n)] = R(-pstar*sum((t_l-t)*A[l] for l=j..6))
+      W[(j,v),d(n)] = R(i*sum(A[l] for l=j..6))
+for j=0..6:
+    W[atom(j),C] = R((1 if j==0 else 2)*P[j])
+
+function factors(m,y,end_degree):
+    points = 所有 tau[j,v]，后接 t_0,...,t_6
+    for 每个点 t:
+        z[t] = R(-B/(t+i*h)-i*h)
+        lam[t] = R(i/(bStar*(t+i*h)))
+        F[0,t] = e_star(i*pstar*t*m)
+        G[0,t] = R(lam[t]*e_star(i*pstar*z[t]*m))
+        for a=1..end_degree:
+            F[a,t] = R(F[a-1,t]*i*pstar*t*y/a)
+            G[a,t] = R(G[a-1,t]*i*pstar*z[t]*y/a)
+    return F,G
+\end{lstlisting}
+
+这些矩按 $y^a/a!$ 缩放，这就解释了后续半间隙行中要
+除以 $y^\nu$ 的原因。向下舍入约定本身可以用
+整数实现。令 $S=10^{80}$。对 $w=w_r+iw_i$，初始化为
+$u_r=\lfloor Sw_r/4096\rfloor$ 和
+$u_i=\lfloor Sw_i/4096\rfloor$。将舍入后的复数表示为
+乘以 $S$ 后得到的两个整数。Taylor 更新为
+\[
+ (d_r,d_i)\longmapsto
+ \left(
+ \left\lfloor\frac{d_ru_r-d_iu_i}{Sj}\right\rfloor,
+ \left\lfloor\frac{d_ru_i+d_iu_r}{Sj}\right\rfloor
+ \right),
+\]
+其中在替换之前先计算右端的两个值。平方更新为
+\[
+ (x_r,x_i)\longmapsto
+ \left(
+ \left\lfloor\frac{x_r^2-x_i^2}{S}\right\rfloor,
+ \left\lfloor\frac{2x_rx_i}{S}\right\rfloor
+ \right).
+\]
+每次向下舍入都朝负无穷大方向进行，包括分子为负的情形。
+这些公式恰为式~\eqref{eq:rational-exponential}。
+
+\Needspace{12\baselineskip}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,columns=fullflexible,
+breaklines=true,frame=single,caption={向下舍入验证中的投影矩阵和列},label=alg:finite-columns]
+Ssharp = 168 行 171 列的零矩阵
+Ysharp = 168 行 10 列的零矩阵
+for m in F_nodes:
+    F,G = factors(m,1,1)
+    a = Re(G[0,:] * W)
+    d = Re(G[1,:] * W)
+    Ssharp[c(m),:] = R(-a/Q_m)
+    Ssharp[d(m),:] = R((D_m*a-d)/Q_m)
+for j=1..5:
+    n = [1,3,4,7,9][j]
+    Ysharp[d(n),j]   = R(-1/Q_n)
+    Ysharp[c(n),j+5] = R(1/Q_n)
+    Ysharp[d(n),j+5] = R(-D_n/Q_n)
+
+E = 6 行 10 列的零矩阵
+E[:,1] = [.567,.250,-.0074,0,-.209,.0096]
+E[:,6] = [-.976,.408,.0115,1,.938,-.017]
+E1 = E 的前三行
+E2 = E 的后三行
+U = Ssharp 的正坐标列
+vp = 168 阶单位矩阵
+vm = 168 阶单位矩阵
+for r=0..8:
+    vp = vp + R(vp*U)
+    vm = vm + R((-1 if r==0 else 1)*vm*U)
+    记录 U,vp,vm 各自的最大列绝对值和
+    if r<8: U = R(U*U)
+# 将每个记录值与幂表的第 r 行比较。
+
+Se = Ssharp 的后三列
+g1 = Ysharp + Se*E2
+g2 = Se*E1
+X[1] = stack(R((vp*(g1+g2)+vm*(g1-g2))/2), E1)
+X[2] = stack(R((vp*(g1+g2)-vm*(g1-g2))/2), E2)
+# 对每个单列以及同列合计的列绝对值和，
+# 按照列界表中的相应界进行检验。
+\end{lstlisting}
+
+由命题
+\ref{prop:finite-certificate} 证明中的乘积恒等式得到规定的 $512$ 项
+级数。在每个阶段，\texttt{vp} 和 \texttt{vm} 的条目均为
+$\epsilon$ 的整数倍。因此
+$V+R(VU)=R(V(I+U))$，初始的负号也有类似的
+恒等式。因此，程序清单与式
+\eqref{eq:matrix-roundoff-recurrence} 中使用的舍入乘积更新执行的是同一运算。
+
+\Needspace{12\baselineskip}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,columns=fullflexible,
+breaklines=true,frame=single,caption={对每个半间隙和尾部不等式的向下舍入验证},label=alg:finite-signs]
+nodes5 = [1,3,4,7,9]
+endpoints = [2.36,2.65,3.2,4,6,infinity]
+sigma = [-1,1]
+
+function low(row,K,J):
+    exK = [e_star(-K*(n-1)) for n in nodes5]
+    exJ = ([e_star(-J*(n-1)) for n in nodes5]
+                   if J<infinity else [1,0,0,0,0])
+    answers = []
+    for x in [1/K, (1/J if J<infinity else 0)]:
+        v = row[1..5] + x*row[6..10]
+        answers.append(v[1] + sum(min(v[a]*exK[a],v[a]*exJ[a])
+                                                     for a=2..5))
+    return min(answers)
+
+low_nodes = [0] 后接 F_nodes 中所有满足 n<=88 的 n
+for m in low_nodes:
+    # 后继与前驱均在 {0} 与正节点集的并集中。
+    ys = [(successor(m)-m)/2]
+    if m>0: 将 (predecessor(m)-m)/2 追加至 ys
+    for y in ys:
+        nu = (0 if m==0 else 2)
+        F,G = factors(m,y,40+nu)
+        for fn=1..2:
+            for a=0..40:
+                l[a] = sigma[fn]/y^nu * Re(
+                    F[a+nu,:]*(W*X[fn])
+                    +G[a+nu,:]*(W*X[3-fn]))
+            for 相邻的 K,J in endpoints:
+                tc = 长度为 41 的零行
+                if m==0:
+                    tc[r] = e_star(K)/K * (-K*y)^r/r! for r=0..40
+                if m==1:
+                    tc[r] = K*(-K*y)^r/(r+2)! for r=0..40
+                if m==3 and J<infinity:
+                    tc[0] = (J/2)*e_star(-13*J/6)
+                for d=0..40:
+                    lsum = 长度为 10 的零行
+                    tsum = 0
+                    w = 1
+                    for r=0..d:
+                        lsum = lsum + w*l[r]
+                        if fn==1: tsum = tsum + w*tc[r]
+                        if r<d: w = w*(d-r)/(40-r)
+                    value = low(lsum,K,J) + tsum
+                    # 将每个值与半间隙表的 m 组、K 行
+                    # 作严格比较。
+
+s0 = 89.5
+for 相邻的 K,J in endpoints:
+    for fn=1..2:
+        signedX = sigma[fn]*X[fn]
+        neg(row) = min(0,low(row,K,J))
+        value = low(signedX[C,:],K,J)
+        value += neg(sum(signedX[d(n),:] for n in low_nodes))/s0
+        for n in low_nodes:
+            value += neg(signedX[c(n),:])/(s0-n)^2
+            value += n*neg(signedX[d(n),:])/(s0*(s0-n))
+        # 与此 K 行的尾部列作严格比较。
+\end{lstlisting}
+
+这些程序清单对表格的三处引用分别指
+表~\ref{table:power-bounds}、表~\ref{table:column-bounds} 和
+表~\ref{table:sign-bounds}。所有比较都是严格的，且都采用
+有理数。半间隙比较共有 $37310$ 次，尾部比较共有十次。
+报告极值不能代替对每个指标的检验。
+
+若向下舍入计算通过所有这些检验，舍入误差引理便将
+它们转化为
+命题~\ref{prop:finite-certificate} 中较宽松的精确数组界。例如，
+$.00116-10^{-6}>.001$ 且 $.0022-10^{-6}>.0021$。
+列阈值 $2.20,5.40$ 计入列误差后仍低于 $2.3,5.6$，
+而幂误差远小于从 $.0031$
+到 $.004$ 及从 $32.12+1.85$ 到 $36$ 的间隙。
+

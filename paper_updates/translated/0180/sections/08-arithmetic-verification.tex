@@ -1,0 +1,1399 @@
+\section{高斯构造所用的标量界}
+\label{sec:arithmetic}
+
+下面的初等不等式和标量误差预算是
+插值论证和符号论证所需的数值输入，这些论证见
+第~\ref{sec:interpolation}~节和第~\ref{sec:signs}~节。我们用有理数
+运算证明这些界。随附的程序
+\path{verification/arithmetic_bounds.py} 核查这些标量预算以及
+附录~\ref{app:floor-certificate} 中关于数值误差传播的控制量，所用工具为 $512$ 位 Arb 球、精确有理数
+运算和舍入指数函数例程的精确整数样本。
+它未实现下文用 $2000$ 次多项式为指数函数求有理包围区间的方法。
+
+有限矩阵证书另行验证。程序
+\path{verification/numeric_balls.py} 包围精确求积数组，
+精度为 $256$ 位，并逐一检验
+表~\ref{table:power-bounds}--\ref{table:sign-bounds} 中的严格比较。这就是
+命题~\ref{prop:finite-certificate} 所用的有限方法，它与
+精确谱积分的关系由引理~\ref{lem:quadrature-error} 给出。
+
+附录~\ref{app:floor-certificate} 另外给出一种有条件的
+向下舍入有理数算法，列出其全部误差估计与有限
+循环。随附的程序没有执行那个完整的矩阵
+构造。两个程序的命令与依赖项列在
+\path{verification/README.md} 中。
+
+\subsection{初等常数的有理包围区间}
+
+凡用来指定参数或比较阈值的有限小数，均为
+精确的有理数。置 $\epsilon=10^{-80}$ 并定义
+\begingroup\small
+\begin{equation}\label{eq:rational-pi-b}
+\begin{split}
+ p_*={}&3.14159265358979323846264338327950288419716939937510582097494459230781640628620899,\\
+ b_*={}&0.86602540378443864676372317075293618347140262690519031402790348972596650845440001.
+\end{split}
+\end{equation}
+\endgroup
+
+\begin{lemma}[十进制包围区间]\label{lem:rational-pi-b}
+对于 $b=\sqrt3/2$，这些有理数满足
+\begin{equation}\label{eq:rational-pi-b-error}
+ p_*<\pi<p_*+\epsilon,\qquad b_*<b<b_*+\epsilon.
+\end{equation}
+\end{lemma}
+\begin{proof}
+置
+\[
+ A(x)=\sum_{j=0}^{65}\frac{(-1)^jx^{2j+1}}{2j+1}.
+\]
+当 $0<x<1$ 时，对 $1/(1+x^2)$ 的有限几何级数展开式积分。
+根据其余项的符号与大小可得
+$A(x)<\arctan x<A(x)+x^{133}/133$。正切加法公式给出
+$\tan(4\arctan(1/5))=120/119$，减去一个正切为 $1/239$ 的角后，
+所得角的正切为一，且该角属于 $(0,\pi/2)$。因此
+$\pi/4=4\arctan(1/5)-\arctan(1/239)$。所需的两个有理数比较
+为
+\[
+\begin{split}
+ p_*&<16A(1/5)-4\bigl(A(1/239)+239^{-133}/133\bigr),\\
+ 16\bigl(A(1/5)+5^{-133}/133\bigr)-4A(1/239)&<p_*+\epsilon.
+\end{split}
+\]
+将正分母消去，即得这两个不等式。同样，第二组夹逼不等式
+正好归结为如下两个整数平方的比较，即
+$b_*^2<3/4<(b_*+\epsilon)^2$。
+\end{proof}
+
+引理~\ref{lem:gaussian-duality} 中的阈值只需更简短的
+有理数比较。平方即知 $\sqrt3<1733/1000$。利用
+上面证明的 Machin 恒等式，由反正切函数的交错级数得
+\[
+ \pi>16\left(\frac15-\frac1{3\cdot5^3}\right)-\frac4{239}
+ =\frac{281476}{89625}>\frac{157}{50}.
+\]
+因此
+\[
+ \pi(2/\sqrt3-2/5)
+ >\frac{157}{50}\left(\frac{2000}{1733}-\frac25\right)
+ =\frac{1025838}{433250}>\frac{59}{25}=2.36.
+\]
+
+我们还将使用实指数函数的一个有理包围区间。对有理数
+$a\ge0$ 和整数 $q\ge0$，置 $P_q(a)=\sum_{j=0}^qa^j/j!$。
+若 $a>0$ 且 $q+2>a$，则比较正项尾部的相邻两项
+得到
+\begin{equation}\label{eq:scalar-rational-enclosure}
+\begin{gathered}
+ P_q(a)<e^a<
+ P_q(a)+\frac{a^{q+1}}{(q+1)!}\frac1{1-a/(q+2)},\\
+ \frac1{P_q(a)+\frac{a^{q+1}}{(q+1)!}\frac1{1-a/(q+2)}}
+ <e^{-a}<\frac1{P_q(a)}.
+\end{gathered}
+\end{equation}
+事实上，首个略去的项是 $a^{q+1}/(q+1)!$，其后每个相邻项
+之比至多为 $a/(q+2)<1$。下界是正的部分和，
+而取倒数会使两个正的界交换次序。当 $a=0$ 时，两个
+指数函数值都等于一。引理~\ref{lem:quadrature-error} 只用了
+$a=1,q=6$ 的情形来证明 $e<2719/1000$，其中最后三个数值
+容许量已在那里证得。
+
+\subsection{插值和符号所用的标量界}
+
+现在计算
+第~\ref{sec:interpolation}~节和第~\ref{sec:signs}~节导出的标量控制量。首先是
+引理~\ref{lem:kernel-bounds} 中的尾部界，其中 $r$ 为正整数：
+\[
+ U_r(w,c)=
+ \frac{800(w+c)e^{-.70r}}{1-e^{-.70}}
+ +\frac{5.3(2.54w/r+2c)e^{-.187r}}{1-e^{-.187}}.
+\]
+每次应用时，$w$ 给出各节点系数绝对值之和的上界，
+$c$ 给出常数坐标绝对值的上界，若有两个输入系数列，
+则对二者求和。于是由引理~\ref{lem:kernel-bounds}，在
+所有输出节点 $n\ge r$ 上变换后的喷射坐标的绝对值之和
+以 $U_r(w,c)$ 为界。
+
+\Needspace{8\baselineskip}
+下面这些严格的向外舍入界汇集了
+插值和最初的符号估计所需的数值输入：
+\begin{equation}\label{eq:scalar-error-budgets}
+\begin{array}{c|c|c}
+\text{量}&\text{向外舍入上界}&\text{所用容许量}\\ \hline
+ U_{168}(1,0)&1.0670\cdot10^{-14}&1.1\cdot10^{-14}\\
+ U_{168}(5,.02)&8.1575\cdot10^{-14}&8.3\cdot10^{-14}-10^{-170}\\
+ U_{91}(5,.02)&2.2711\cdot10^{-7}&2.4\cdot10^{-7}\\
+ \displaystyle\frac{1+(1+2.12)/2.36}{1.75}
+       \frac{e^{-2.36\cdot11}}{1-e^{-2.36}}
+       &7.7915\cdot10^{-12}&8\cdot10^{-12}\\[2pt]
+ \displaystyle(2.3+5.6/2.36)
+       \sum_{n\in\{1,3,4,7,9\}}e^{-2.36(n-1)}
+       &4.7185&4.8\\[2pt]
+ \displaystyle\frac{36}{2}(2\cdot10^{-8})3(3\pi)^2
+       &9.5933\cdot10^{-5}&.00011
+\end{array}
+\end{equation}
+第一个尾部残差特意留出了更精细的余量：
+$8.3\cdot10^{-14}-8.1575\cdot10^{-14}
+=1.425\cdot10^{-15}>10^{-170}$。对高节点系数列，在加上目标喷射前
+保留更精细的界 $2.2711\cdot10^{-7}$。
+
+\paragraph{目标尾部的局部估计与插值的算术计算。}
+记
+\[
+ c_{\mathrm{jet}}=\frac{1+(1+2.12)/2.36}{1.75}
+ =\frac{548}{413},\qquad \rho=e^{-2.36}.
+\]
+由目标喷射估计 \eqref{eq:target-jet-bound}、关于
+$k\ge2.36$ 的单调性以及计入所有整数所得的偏大估计，可知
+节点 $n\ge r+1$ 产生的目标代价至多为
+$c_{\mathrm{jet}}\rho^r/(1-\rho)$。即使对于十分遥远的尾部，
+也只需一个简单的有理数检验：
+\[
+ P_7(59/25)>1+2.36+2.78+2.19+1.29+.61+.239+.08
+ =10.549>21/2.
+\]
+逐项给出下界时所作的每个比较都是有理数比较。于是
+$\rho<2/21$。还有
+\[
+ \frac{548}{413}\frac{21}{19}<\frac32,\qquad
+ (21/20)^{168}>(21/20)^{160}>
+ (3/2)^{16}>150.
+\]
+中间的不等式由
+$(1+1/20)^{10}>1+10/20=3/2$ 得到，最后一个不等式来自
+$3^{16}$ 与 $150\cdot2^{16}$ 的比较。因此，超过 $168$
+的目标尾部满足如下显式局部界
+\begin{equation}\label{eq:target-tail-168}
+ c_{\mathrm{jet}}\frac{\rho^{168}}{1-\rho}
+ <\frac{548}{413}\frac{21}{19}(2/21)^{168}
+ <\frac{3}{2}\frac{10^{-168}}{150}=10^{-170}.
+\end{equation}
+将它与更精细的 $U_{168}(5,.02)$ 一行（见式
+\eqref{eq:scalar-error-budgets}）结合，便证得尾部容许量的估计
+$U_{168}(5,.02)+10^{-170}<8.3\cdot10^{-14}$。
+这个直接的有理数界处理了指数
+$2.36\cdot168=396.48$，它超出了下文
+用 $2000$ 次多项式作比较时所用的指数范围。
+
+对于第一个高节点 $91$，同样的局部估计给出
+\begin{equation}\label{eq:target-tail-91}
+ c_{\mathrm{jet}}\frac{e^{-2.36\cdot90}}{1-e^{-2.36}}
+ <\frac32\,10^{-90}<10^{-89}.
+\end{equation}
+因此，变换项与目标项对高节点系数列范数的贡献满足
+$U_{91}(5,.02)+10^{-89}<2.4\cdot10^{-7}$。更精细的 $U_{91}$ 界
+留出了计入目标喷射所需的余量。
+
+同一个不等式 $\rho<2/21$ 直接给出了前五个目标喷射的界：
+\[
+ \frac{548}{413}\left(1+(2/21)^2+(2/21)^3+(2/21)^6+(2/21)^8\right)
+ <1.35.
+\]
+式 \eqref{eq:scalar-error-budgets} 中的参考系数列的界计入了
+附加坐标，故它们的合并范数小于 $4.8$。其常数坐标
+也保有更强的界。当 $k\ge2.36$ 时，下面第一个表达式
+为负而第二个为正，从而
+\[
+ |-.0074+.0115/k|+|.0096-.017/k|
+ =.017-.0285/k<.02.
+\]
+由前五个喷射的界与求积算子的界可知，
+$1.35+(4000+2\cdot10^{-27})4.8<20000$ 给出了合并数据范数的上界，
+这个范数用于几何级数残差。
+
+为清晰起见，将局部求逆和残差的其余算术计算列出如下：
+\[
+\begin{gathered}
+ \frac{36}{1-.004^8}<37,\qquad
+ \frac{37}{1-37(2\cdot10^{-27})}<40,\\
+ (1.1\cdot10^{-14})(1+40\cdot4000)
+ =1.760011\cdot10^{-9}<1,\\
+ 20000(.004)^8=1.31072\cdot10^{-15}<1.4\cdot10^{-15}.
+\end{gathered}
+\]
+因此，有限残差的上界为
+$8\cdot10^{-12}+10^{-24}+1.4\cdot10^{-15}<10^{-11}$，其中三项
+已在第~\ref{sec:interpolation}~节导出。
+对于修正不等式 \eqref{eq:correction-system}，置
+$\beta=1.1\cdot10^{-14}$。通过有理数运算求解得到如下界
+\[
+ u_{\mathcal T}\le
+ \frac{8.3\cdot10^{-14}+40\beta\cdot10^{-11}}
+ {1-\beta(1+40\cdot4000)},\qquad
+ u_{\mathcal F}\le40(10^{-11}+4000u_{\mathcal T}).
+\]
+由前面的 Schur 界，分母为正，而两个
+右端给出
+$u_{\mathcal F}+u_{\mathcal T}<1.3681\cdot10^{-8}<2\cdot10^{-8}$。
+将它与由算子导出的不等式
+\eqref{eq:correction-system} 结合，即证得修正界。再由
+参考系数列的范数可知，合并后的
+精确系数列范数小于 $4.8+2\cdot10^{-8}<5$，固定的常数
+坐标仍以 $.02$ 为界。
+
+\paragraph{半间隙与尾部符号的算术计算。}
+对于 \eqref{eq:half-gap-series-tail} 中的 Taylor 余项，置
+\[
+ \mathcal R(m,Y,\nu)=
+ \frac{Y^{-\nu}36\cdot5}
+ {(41+\nu)!\bigl(1-3\pi Y/(42+\nu)\bigr)}
+ \left((\pi Y)^{41+\nu}
+ +3\sum_{j=1}^6e^{-\pi\Ima z(t_j)m}
+       (\pi|z(t_{j-1})|Y)^{41+\nu}\right).
+\]
+\begin{samepage}
+对下面四组取值，分母都为正。例如，
+$3\pi Y/(42+\nu)\le(9\pi/2)/42<1$。六个非负候选量
+之和支配解析余项中的最大值。严格的
+向外舍入界为
+\[
+\begin{array}{c|c}
+(m,Y,\nu)&\mathcal R(m,Y,\nu)\text{ 小于}\\ \hline
+(0,1/2,0)&1.8\cdot10^{-19}\\
+(1,1,2)&1.0\cdot10^{-11}\\
+(3,1,2)&3.0\cdot10^{-16}\\
+(4,3/2,2)&2.0\cdot10^{-11}.
+\end{array}
+\]
+\end{samepage}
+另外，所计入各矩的求积代价至多为
+$41\cdot4\cdot5\cdot10^{-31}=8.2\cdot10^{-29}$。
+将它加到列出的每个余项上，所得结果仍小于 $10^{-8}$。
+由 \eqref{eq:half-gap-series-tail} 后所证，若
+$m$ 增大或 $Y$ 减小，此界就减小，故这四组取值涵盖所有半间隙。
+
+目标支撑函数的两个 Taylor 尾部满足
+\[
+ \frac{e^6}{6}\frac{3^{41}}{41!}\frac1{1-3/42}
+ <8\cdot10^{-29}<10^{-6},\qquad
+ 6\frac{6^{41}}{43!}\frac1{1-6/44}
+ <10^{-20}<10^{-6}.
+\]
+在讨论过参数的单调性和带符号半间隙的各情形之后，
+再应用这些估计，见引理~\ref{lem:exponential-support}。特别地，
+$K\le6$ 在最后一个无界参数盒中也成立。
+
+当 $s_0=89.5$ 时，尾部二阶导数的控制量中的四项满足
+\begin{align*}
+ &36\pi^2(2.4\cdot10^{-7})
+ +3(3\pi)^2\,36\cdot5\,e^{-.70s_0}\\
+ &\quad
+ +1.25(1.32\pi)^2(2.54\cdot5/s_0+.04)e^{-.187s_0}
+ +2.36e^{-2.36(s_0-1)}
+ <8.5485\cdot10^{-5}<.0002.
+\end{align*}
+最后一项是 $ke^{-k(s_0-1)}$ 在 $k\ge2.36$ 时的上确界，
+因为在这个范围内其对数导数为 $1/k-(s_0-1)<0$。
+将周期乘积作除法后所得的最小端点比值满足
+$12-8\sqrt2>.6862>.68$。由
+引理~\ref{lem:sine-product-barrier} 中的中点恒等式和对数凹性，此端点界推广到每个
+最近节点半间隙上。
+
+分别证明各误差项和屏障的估计后，
+最后的数值推论都是初等的：
+\[
+ .001-.00011-.000001-.000001=.000888>0,\qquad
+ .0021-2\cdot10^{-8}>.002,\qquad
+ .68\cdot.002>.0001.
+\]
+它们分别给出了有界范围内商的余量、低节点处精确的
+有理部分的余量以及与尾部余项的比较。
+
+\paragraph{不用矩阵而以有理数计算这些标量的方法。}
+对于上述三次 $U_r$ 求值，以及对参考系数列、略去的喷射、
+减去函数值与斜率后的商、四个半间隙余项、两个目标支撑函数尾部、
+二阶导数与乘积
+端点所作的比较，均在 \eqref{eq:scalar-rational-enclosure} 中取
+$q=2000$。若存在平方根，就将其夹在两个正有理数
+之间，二者相距 $10^{-80}$，其平方从两侧夹住被开方数。
+具体地，将被开方数写成 $A_{\mathrm{num}}/A_{\mathrm{den}}$，其中
+$A_{\mathrm{num}},A_{\mathrm{den}}$ 为正整数。在整数范围
+$0\le m<3\cdot10^{80}$ 内搜索，找到 $m$ 使得
+$m^2A_{\mathrm{den}}\le10^{160}A_{\mathrm{num}}<(m+1)^2A_{\mathrm{den}}$。
+于是 $m/10^{80}\le\sqrt{A_{\mathrm{num}}/A_{\mathrm{den}}}<(m+1)/10^{80}$，
+若在下端点取等号，则保留该精确值。这里所用的被开方数均大于
+一，故两个夹逼端点都为正。
+尾部与插值的比较只需用有理数运算与
+指数函数的包围区间，所用几何级数的分母均为正。
+对减去函数值与斜率后的商、半间隙余项和二阶导数的比较，
+还用到 $\pi$ 的估计（见引理~\ref{lem:rational-pi-b}），但不需要
+它对 $b$ 的估计。对于半间隙余项，有
+\[
+ \Ima z(t)=\frac{Bh}{t^2+h^2}-h,\qquad
+ |z(t)|^2=h^2+\frac{B(B-2h^2)}{t^2+h^2}
+\]
+其中 $t=t_j$ 为有理数，因此只有第二式中那个正有理被开方数才需要
+给出平方根的夹逼区间。当 $0\le t\le1$ 时，
+$1<4/25+304/261\le |z(t)|^2<9$，这是由此式和 $|z|<3$ 得到的。
+端点比值用到 $\sqrt2$ 的夹逼区间，其被开方数同样位于
+一和九之间。
+因此，这些标量比较都无须构造矩阵。
+
+这组计算中的指数绝对值均小于 $250$，最大的
+显式目标相位为 $2.36(s_0-1)=208.86$，最大的尾部相位
+为 $.70\cdot168=117.6$，而四个半间隙相位均小于
+$\pi\cdot3\cdot4<38$，这是因为 $|z|<3$。采用
+$q=2000$ 及上述平方根夹逼区间作有限次有理数运算，便得到列出的向外舍入
+余量。对于两个更远的目标喷射尾部，改用上面
+$P_7(59/25)$ 的计算，而求积证明使用 $q=6$。
+
+\section{场能量的周期逼近}
+\label{app:normalized-periodic-approximation}
+
+固定 $s$ 和指数 $p$，其取法同第~\ref{sec:renormalized}~节。
+在本附录中，我们始终省略下标 $s$，所涉及的记号为
+$g_s,w_s,\kappa_s,f_{s,\eta},\mathcal W_{s,\eta},\mathcal W_s$ 和 $V_s$，
+极限的次序保持不变。
+于是 $L=-\operatorname{div}(w\nabla\cdot)$，
+$Lg=\kappa\delta_0$，且平面对数核对应 $\kappa=2\pi$，
+而 $\kappa=4\pi$ 对应于 $g(X)=|X|^{-s}$，其中 $0<s<2$，此时
+$k=1$、$\gamma=s-1$，且 $w=|y|^\gamma$，这在整个延拓
+空间上成立。对数核情形则置 $k=0$、$\gamma=0$ 和 $w=1$。
+相容场还
+满足 $wE\in L^1_{\rm loc}$，其方程通过有限的
+弱形式积分 $\int wE\cdot\nabla\varphi$ 来理解。
+只要某个截断具有有限的局部加权能量，
+这一要求就自动满足。记 $K_R=[-R/2,R/2]^2$ 以及
+\[
+ Q_\eta(E,R)=\int_{K_R\times\mathbb R^k}w|E_\eta|^2,
+ \qquad
+ F_\eta=\int_{\mathbb R^2}f_\eta(x,0)\,dx
+ =\begin{cases}\pi\eta^2/2,&s=0,\\
+ \pi s\eta^{2-s}/(2-s),&s>0.
+ \end{cases}
+\]
+
+\begin{proposition}[归一化的正方形周期逼近]
+\label{prop:normalized-cubic-approximation}
+设 $0\le s<2$，并固定指数如下：
+取 $1<p<2$（若 $s=0$），或取
+$1<p<\min(2,2/s,3/(s+1))$（若 $s>0$）。
+令 $\mathcal A_1$ 为满足如下条件的相容梯度场的全体：属于上述固定的
+$L^p_{\rm loc}$ 类，构型局部有限且无重点，
+背景密度为一。则极限
+\[
+ \mathcal W(E)=\lim_{\eta\downarrow0}
+ \left[\limsup_{R\to\infty}R^{-2}Q_\eta(E,R)
+                    -\kappa g(\eta)\right]
+\]
+在 $\mathbb R\cup\{+\infty\}$ 中存在，且在
+$\mathcal A_1$ 上有一致下界。其下确界 $m$ 有限。
+存在整数 $R_j\to\infty$ 与无重点构型
+$\mathcal C_j$，它们以 $2R_j\mathbb Z^2$ 为周期，
+每个周期单元有 $4R_j^2$ 个点，其典范周期值满足
+\[
+                   V(\mathcal C_j)\longrightarrow m.
+\]
+因此，逼近场可选为
+同一固定 $p$ 类中的典范周期梯度场。
+\end{proposition}
+
+证明用到三部分结果，即截断控制、取极小值的平稳分布
+和屏蔽构造。先由下述引理建立这些结果，
+再将屏蔽后的场作反射和投影来证明命题。
+
+仅凭截断能量估计无法控制重整化能量，
+因为去掉截断后可能出现任意接近的点对。首先得到一个
+支撑在极小场上的平稳分布，其近点对缺陷的期望
+随截断参数趋于零而趋于零。然后选取一个实现进行屏蔽，
+不产生新的近点对，再将它反射，得到周期
+构型。下文的周期缺陷恒等式将其截断能量界
+转化为重整化能量界。
+
+屏蔽场不必是梯度场。在这一步，我们保持
+散度方程成立，使外法向通量为零，并给出
+截断能量的界。反射之后，投影到典范周期
+梯度场上既保留了电荷又降低了该能量。
+为作截断估计及证明紧性，暂时允许整数
+重数。有关平稳分布的引理将在使用无重点构型上的下确界前
+排除碰撞。
+令 $B_\eta$ 为半径为 $\eta$、中心在原点的球，所在空间为
+$\R^{2+k}$。球面上的单位正测度为
+\[
+ d\delta_0^{(\eta)}
+   =\kappa^{-1}[-g'(\eta)]w\,d\sigma_{\partial B_\eta},
+ \qquad Lf_\eta=\kappa(\delta_0-\delta_0^{(\eta)}).
+\]
+测度 $\delta_p^{(\eta)}$ 是它平移到 $(p,0)$ 所得的测度。
+符号由核的递减性确定。
+记 $\nu=\sum_pN_p\delta_p$、$\nu_\eta=\sum_pN_p\delta_p^{(\eta)}$
+及 $N_B=\nu(B)$。
+固定如下几何常数
+\[
+ a_0=\frac14\sqrt{\frac23},\qquad a_1=4\sqrt2,
+ \qquad \eta_0=\min\left\{\frac18,\frac{a_0}{16}\right\}.
+\]
+这些常数与截断参数、实现、
+$\varepsilon$ 和 $R$ 无关。事实上，
+Petrache 和 Serfaty~\citep[引理~6.3]{PetracheSerfaty2017} 的平面剖分给出的边长位于
+$[\frac14\widetilde m^{-1/2},4\widetilde m^{-1/2}]$ 内，
+当 $\widetilde m\in[1/2,3/2]$ 时，这一区间包含于
+$[a_0,a_1]$。为估计局部计数，一次性固定二进辅助截断参数
+$\eta'\in(0,\eta_0)$，并将它纳入
+由平稳分布控制的截断参数之中。平稳逼近所用的
+截断参数将遍历二进值 $0<\eta<\eta'$。
+
+
+\subsection{截断控制与空间密度}
+
+\begin{lemma}[截断控制]\label{lem:field-cutoff-control}
+对给定的固定 $p$ 类中的相容梯度场，即使允许
+整数重数，截断极限 $\mathcal W(E)$ 也在
+$\R\cup\{+\infty\}$ 中存在。存在与场无关的常数 $C_s$，
+使得
+\[
+ -C_s\le\mathcal W_\eta(E)\le\mathcal W(E)+2\kappa F_\eta
+ \qquad(0<\eta<\eta_0).
+\]
+若 $Q_\eta(E,R)=O(R^2)$ 在某个固定截断参数下成立，则 $Q_\rho(E,R)=O(R^2)$ 对每个
+固定截断参数 $\rho$ 均成立，且 $\nu(K_R)/R^2\to1$。特别地，下确界 $m$
+（见命题~\ref{prop:normalized-cubic-approximation}）为有限实数。
+\end{lemma}
+
+\begin{proof}
+取一个非负光滑函数，
+使它在球心位于某个固定单位单元内的全部球面附近
+均等于一。用它检验平滑化的场方程，得到
+\begin{equation}
+ N_B^2\le C_{B,\eta}\left(1+
+          \int_{B'\times[-h,h]^k}w|E_\eta|^2\right).
+ \label{eq:normalized-local-count}
+\end{equation}
+这里 $B'$ 和 $h$ 给出固定的放大范围。对单位单元铺砌而言，
+这些放大区域具有有界重叠性。另有
+\[
+ \int w|\nabla(f_\alpha-f_\eta)|^2
+       =\kappa[g(\alpha)-g(\eta)],\qquad 0<\alpha<\eta.
+\]
+因此，若 $Q_\alpha(E,R)=O(R^2)$ 在某个固定截断参数下成立，则
+$Q_\eta(E,R)=O(R^2)$ 在每个固定截断参数下成立，只需把
+\eqref{eq:normalized-local-count} 应用于有限作用范围的差
+$\sum_pN_p\nabla(f_\alpha-f_\eta)(\cdot-p)$。
+
+由平滑化的 Gauss 方程还可知，
+$\nu(K_R)/R^2\to1$，只要某个截断下的能量与体积同阶。
+为完整起见，选取一个侧边界，它
+距 $\partial K_R$ 至多为一，且通量的平方能量为 $O(R^2)$。
+当 $k=1$ 时，选取高度 $L\in[1,\sqrt R]$，使顶面与底面的
+平方能量为 $O(R^{3/2})$。由加权 Cauchy--Schwarz 不等式，总
+通量的上界为
+\[
+ C L^{(\gamma+1)/2}R^{3/2}
+       +C L^{\gamma/2}R^{7/4}=o(R^2),
+\]
+因为 $-1<\gamma<1$（当 $\gamma$ 为负时，使用 $L^{\gamma/2}\le1$）。
+平滑化计数介于两个正方形中的计数之间，这两个正方形的边长
+与 $R$ 相差一个固定常数。将这些不等式用于
+相应平移后的半径，即证明了密度随半径趋于无穷
+的收敛性。对数情形只需侧面项。
+这就是 Petrache 和 Serfaty~\citep[引理~2.1]{PetracheSerfaty2017} 的论证，
+这里采用了弱方程中的实际通量。
+
+置 $S=\sum_pN_p(f_\alpha-f_\eta)(\cdot-p)\le0$。
+对于水平截断函数 $\chi$，分部积分得
+\begin{align*}
+ \int\chi w(|E_\eta|^2-|E_\alpha|^2)
+  &=\kappa\int\chi S(\nu_\eta+\nu_\alpha-2\delta_{\mathbb R^2})\\
+  &\quad-\int S w(E_\alpha+E_\eta)\cdot\nabla\chi.
+\end{align*}
+不同电荷之间的项均非正。内部的一个自相互作用项是
+$-\kappa[g(\alpha)-g(\eta)]N_p^2$，其上界为在同一表达式中
+以 $N_p$ 代替 $N_p^2$ 所得的量。背景对每个粒子的贡献
+至多为 $2\kappa F_\eta$。交换子项和过渡项
+可用固定宽度壳层中的两项能量与计数之和来控制，
+这里用到了 \eqref{eq:normalized-local-count}。
+
+为去掉这个壳层，选取 $r_j$ 实现截断参数为 $\eta$ 时的上极限。
+将两个固定截断参数下的壳层能量在
+$t\in[r_j+b_0,r_j+\sqrt{r_j}]$ 上取平均，其中 $b_0$ 大于
+壳层宽度的两倍，便得到一个半径 $t_j$，在那里二者之和为
+$O(r_j^{3/2})=o(r_j^2)$。
+由于 $t_j/r_j\to1$ 且 $Q_\eta$ 非负递增，
+\[
+ \frac{Q_\eta(E,t_j)}{t_j^2}
+   \ge\frac{r_j^2}{t_j^2}\frac{Q_\eta(E,r_j)}{r_j^2}.
+\]
+所以这些半径仍实现截断参数为 $\eta$ 时的上极限。对于
+$Q_\alpha(E,t_j)/t_j^2$，只需上极限的一个上界。
+由密度结论，壳层中的计数为 $o(t_j^2)$。从而
+\begin{equation}
+ \mathcal W_\eta(E)\le\mathcal W_\alpha(E)+2\kappa F_\eta,
+ \qquad 0<\alpha<\eta<\eta_0.
+ \label{eq:normalized-almost-monotonicity}
+\end{equation}
+这些选定的半径已足以比较上极限。
+与某个固定截断参数作比较，就能证明一致下界。
+再由 \eqref{eq:normalized-almost-monotonicity} 即得完整的
+截断极限存在，并有
+\begin{equation}
+ -C_s\le\mathcal W_\eta(E)\le\mathcal W(E)+2\kappa F_\eta.
+ \label{eq:normalized-cutoff-bound}
+\end{equation}
+若每个截断下的能量都无穷大，则结论显然成立。
+这些论证在允许整数重数时也成立。
+典范的单位格场具有有限的重整化能量，故
+$-\infty<m<\infty$。
+
+\end{proof}
+
+\subsection{取极小值的平稳分布及其近点对缺陷}
+
+截断估计不能排除偶尔出现的点簇。现在利用平移
+平均得到一个平稳分布，在该分布下可精确度量这些点簇的
+贡献。固定单位正方形 $Q=[-1/2,1/2)^2$ 和一个递减的
+二进序列 $\eta_\ell\downarrow0$，其首项为 $\eta_1=\eta'$。
+对于不同位置定义非负核
+\[
+ q_\eta(p-q)=f_\eta(p-q,0)
+             +\int f_\eta(X-(p,0))\,d\delta_q^{(\eta)}(X).
+\]
+它在 $|p-q|\ge2\eta$ 时为零。
+以每个有序对的第一个点为锚点，定义测度
+\[
+ \mu_\eta=\kappa\sum_{p\in\mathcal C}
+          \left(\sum_{q\in\mathcal C\setminus\{p\}}q_\eta(p-q)\right)\delta_p.
+\]
+
+\begin{lemma}[缺陷趋于零的平稳极小场]
+\label{lem:stationary-field-minimizers}
+存在一个水平平稳的概率分布 $P$，定义在固定
+$p$ 类中与无重点构型相容的梯度场上，其支撑包含于
+$\mathcal W(E)=m$。对选定的二进截断参数，置
+\[
+ a_\eta=\mathbb E_P\mathcal W_\eta(E),\qquad
+ D_\eta=\mathbb E_P\mu_\eta(Q).
+\]
+则 $a_\eta\to m$ 且 $0\le D_\eta\le m-a_\eta+2\kappa F_\eta\to0$。
+对每个选定的 $\eta$，可选取一个实现，使
+每个选定截断参数下能量的空间平均都有有限的极限，密度
+$d_\eta=\lim_{R\to\infty}R^{-2}\mu_\eta(K_R)$ 满足
+$d_\eta\le2D_\eta$，且当 $k=1$ 时，对每个固定的 $\varepsilon>0$，有
+\[
+ \frac1{\varepsilon^4R^2}
+ \int_{K_R\times\{|y|>\varepsilon^2R/4\}}w|E|^2\longrightarrow0.
+\]
+\end{lemma}
+
+\begin{proof}
+选取无重点构型对应的场 $E^j$，使 $\mathcal W(E^j)\le m+1/j$。
+对每个 $j$ 选取一个半径 $S_j$，使 $S_j/j\to\infty$，
+且半径充分大，从而对 $E^j$ 的上极限上界估计
+可对 $\eta_1,\ldots,\eta_j$ 同时在 $K_{S_j+2j}$ 上成立。
+这一放大处理了包含在中心穷竭正方形
+$K_{2j}$ 内的所有观测窗口。
+由于每一步只有有限个估计，
+这样的选取是可行的。令 $P_j$ 为下列随机变量的分布：
+$(E^j(\cdot+(x,0)),\nu_j(\cdot+x))$，其中 $x$ 在 $K_{S_j}$ 上均匀分布。
+对于上面固定的单位正方形 $Q$，由 Tonelli 定理，
+结合边长增大 $2j$ 后的正方形，可得极限界
+\begin{equation}
+ \limsup_j\int\Gamma_{\eta_\ell}\,dP_j
+ \le m+2\kappa F_{\eta_\ell}+\kappa g(\eta_\ell),
+ \qquad
+ \Gamma_\eta(E)=\int_{Q\times\mathbb R^k}w|E_\eta|^2.
+ \label{eq:normalized-orbit-bound}
+\end{equation}
+每个固定的底面正方形上都有类似的界。
+
+下面给出紧性论证的细节。选取 $H^{-r}_{\rm loc}$ 作为 $E$ 所在的空间，
+其中 $r>(2+k)/2+1$，并给正电荷测度
+赋予模糊拓扑。局部 $L^p$ 中的有界集在第一个空间
+中相对紧。式
+\eqref{eq:normalized-local-count} 给出局部
+计数的二阶矩的界。由加权 H\"older 不等式可知，$E_\eta$ 在局部无权 $L^p$ 中有界，
+只要 $p<\min(2,2/s)$。奇性修正项属于局部 $L^p$，
+只要 $p<3/(s+1)$。对数情形下，两个要求都简化为
+$p<2$。因此，利用 Markov 不等式和可数穷竭即得
+紧性。允许所得的整数值点测度
+具有重数。
+
+在局部计数有界的集合上，由模糊收敛性可以在分布意义下确定每个
+固定奇性修正项的极限（实际上在允许的
+局部 $L^p$ 拓扑下也可以）。在能量有界的子列上，截断
+场有弱 $L^2(w)$ 极限，可由该修正项确定。
+正是这一加权收敛性使得平滑化的散度
+方程可传递到极限，因为检验函数的梯度属于 $L^2(w)$。
+加回奇性修正项即可恢复未平滑化的方程。
+由加权 Cauchy--Schwarz 不等式和奇性通量的局部可积性得
+$wE\in L^1_{\rm loc}$。分布意义下的旋度仍为零，局部
+$L^p$ 界仍然成立，故极限是给定类中的
+梯度场。将 Markov 界作可和的分配，可使这些结论在
+概率任意接近一的紧集上成立。
+因此，它们适用于极限分布，也就不限于构型的某个确定性
+子列。
+
+加权二次能量在该拓扑下是下半连续的。
+在有界柱体上，这一点也可由下式推出：
+\[
+ \int w|F|^2
+ =\sup_{\psi\in C_c^\infty}
+       \left(2\langle F,\psi\rangle-\int w^{-1}|\psi|^2\right).
+\]
+对柱体高度取递增的上确界，就得到整个
+延拓空间上的积分。因此，某个子列的极限分布 $P$ 满足
+\eqref{eq:normalized-orbit-bound}，其中用 $P$ 代替 $P_j$。
+至此，极限分布支撑在相容梯度场上，具有
+所需的能量界，但它仍可能有重合电荷。
+它是水平平稳的，因为对固定平移 $z$，
+轨道分布与其平移之间的全变差距离
+至多为 $|K_{S_j}\mathbin\triangle(K_{S_j}+z)|/S_j^2\to0$。
+
+考虑 $L^1$ 逐点遍历定理和平均遍历定理，所沿的序列是温和
+F\o lner 序列，见 \citep[第~1~节]{Lindenstrauss1999}。
+对 $\mathbb Z^2$ 中的中心正方形序列，这两个定理适用于每个
+可积观测量 $\Gamma_{\eta_\ell}$。
+将这个观测量按铺砌求和，恰好得到整数边长正方形上的原始能量，
+而由非负性及正方形的嵌套性，可将极限推广到任意实半径。
+每个极限均为相应观测量对
+$\mathbb Z^2$ 不变 sigma-代数的条件期望。它可能依赖于具体实现，
+这里没有假设 $P$ 具有遍历性。它的期望等于该
+观测量的均值。因此，对所有选定的截断参数，在同一个概率为一的事件上，
+\[
+ a_{\eta_\ell}:=\mathbb E_P\mathcal W_{\eta_\ell}
+       =\mathbb E_P\Gamma_{\eta_\ell}-\kappa g(\eta_\ell)
+       \le m+2\kappa F_{\eta_\ell}.
+\]
+由 Fatou 引理和一致下界得 $\mathbb E_P\mathcal W\le m$。
+这里尚未使用极小性，因为极限可能具有
+重数。由此可知，$\mathcal W$ 有限且可积。
+于是式 \eqref{eq:normalized-cutoff-bound} 使我们能用控制收敛定理，
+得到 $a_{\eta_\ell}\to\mathbb E_P\mathcal W$。
+
+\emph{单位强度与无重点性。}
+由局部计数界可知，点强度 $\rho$ 有限。
+在对数情形下，对平滑化的偏微分方程取期望，利用水平平稳性立即得到
+$\rho=1$。在延拓的情形下，令
+$b_\eta(y)=\mathbb E_P(E_\eta)_y$，并令 $\mu_{\eta,y}$ 为
+一个平滑化电荷的竖直方向边缘概率分布。由 Jensen 不等式得到
+$\int |y|^\gamma|b_\eta|^2<\infty$，而平均偏微分方程为
+\[
+ -\partial_y(|y|^\gamma b_\eta)
+       =\kappa(\rho\mu_{\eta,y}-\delta_0).
+\]
+在 $[-\eta,\eta]$ 之外，加权通量在两端各为常数。
+二者都必须为零，因为 $\int_1^\infty y^{-\gamma}\,dy=\infty$。
+对方程积分，证得 $\rho=1$。
+
+对选定二进序列中的截断参数 $0<\alpha<\eta$，置
+$d=\sum_p(f_\eta-f_\alpha)(\cdot-p)$，其中对带标号粒子计数。则
+\begin{equation}
+ w(|E_\alpha|^2-|E_\eta|^2)
+  =\operatorname{div}[wd(E_\alpha+E_\eta)]
+     +\kappa d(\nu_\alpha+\nu_\eta-2\delta_{\mathbb R^2}).
+ \label{eq:normalized-two-cutoff-local}
+\end{equation}
+在正截断参数下，$d$ 中的核有界且具有有限
+作用范围。计数的二阶矩与 Cauchy--Schwarz 不等式保证所有局部
+乘积的期望都有意义。用积分为一的光滑水平函数作检验，
+必要时再乘以在 $|y|\le\eta$ 上等于一的竖直截断函数。
+平稳性使水平散度的期望为零，
+竖直截断函数只在 $d$ 的支集之外发生变化。把自相互作用项、
+标号不同的点对项和背景项分别列出，恰好得到
+\begin{equation}
+ D_{\alpha,\eta}=a_\alpha-a_\eta+2\kappa(F_\eta-F_\alpha),
+ \qquad D_{\alpha,\eta}\ge0.
+ \label{eq:normalized-two-cutoff-mean}
+\end{equation}
+这里 $D_{\alpha,\eta}$ 是下列核的有序对强度：
+\[
+ \kappa\int(f_\eta-f_\alpha)(X-(p,0))
+                (d\delta_q^{(\alpha)}+d\delta_q^{(\eta)})(X),
+ \qquad p\ne q\text{（视为带标号粒子）}.
+\]
+一对重合粒子的贡献为 $\kappa[g(\alpha)-g(\eta)]$。
+若 $c_{\rm coll}=\mathbb E_P\sum_{p\in Q}N_p(N_p-1)$，则
+\[
+ 0\le\kappa[g(\alpha)-g(\eta)]c_{\rm coll}
+       \le D_{\alpha,\eta}.
+\]
+当 $\alpha\downarrow0$ 时，右端保持有界，而
+$g(\alpha)\to\infty$。因此 $c_{\rm coll}=0$，再由平稳性及
+可数铺砌可知，几乎必然没有重点。直到此时才用
+$\mathcal W\ge m$，从而证明几乎必然有 $\mathcal W=m$，且
+$a_{\eta_\ell}\to m$。
+
+我们已经得到了与无重点构型相容的极小场。余下的任务是选出
+一个在屏蔽期间近点对与竖直尾部仍受控制的极小场。
+
+\emph{缺陷趋于零与实现的选取。}
+在 \eqref{eq:normalized-two-cutoff-mean} 中应用 Fatou 引理，仅令
+$\alpha\downarrow0$ 得
+\begin{equation}
+ 0\le D_\eta:=\kappa\mathbb E_P
+           \sum_{p\in Q}\sum_{q\ne p}q_\eta(p-q)
+       \le m-a_\eta+2\kappa F_\eta\longrightarrow0.
+ \label{eq:normalized-defect-small}
+\end{equation}
+因此，测度 $\mu_\eta$ 具有有限的平均强度 $D_\eta$。
+于是由遍历定理，它的空间密度满足
+\[
+ d_\eta(E)=\lim_{R\to\infty}\frac{\mu_\eta(K_R)}{R^2},
+ \qquad \mathbb E_Pd_\eta=D_\eta
+\]
+这几乎必然成立。当 $k=1$ 时，对每个固定整数高度
+上方的原始能量，即 $|y|>z>1$ 的部分，应用同一遍历定理。
+这些可积观测量递减趋于零，故其空间
+密度也几乎必然递减趋于零。将所有能量、
+尾部和选定的缺陷所对应的事件取交集，这些事件构成可数个满测度
+事件。对每个选定的 $\eta$，选取一个实现 $(E,\mathcal C)$，
+使它在该交集中且 $d_\eta\le2D_\eta$。若 $D_\eta=0$，则选取满足
+$d_\eta=0$ 的实现。该实现可依赖于 $\eta$。
+对每个固定的 $\varepsilon>0$，定义
+\begin{equation}
+ e_{\varepsilon,R}:=\frac1{\varepsilon^4R^2}
+ \int_{K_R\times\{|y|>\frac14\varepsilon^2R\}}w|E|^2
+                         \longrightarrow0.
+ \label{eq:normalized-moving-tail}
+\end{equation}
+这一阈值中的系数 $\frac14$ 固定不变，独立于
+截断参数与实现。
+事实上，将移动高度与每个固定整数高度比较，
+再令该固定高度趋于无穷即可。无须收敛速率关于
+$\varepsilon$ 一致。
+
+\end{proof}
+
+\subsection{固定截断参数下的屏蔽}
+
+我们使用
+Petrache 和 Serfaty~\citep[第~6.2~节]{PetracheSerfaty2017} 的矩形壳层构造。下一个引理明确列出
+这里所需的输入与输出，其证明给出了在当前归一化下的局部场
+方程及其中的常数。
+
+\begin{lemma}[不产生新近点对的屏蔽]\label{lem:field-screening}
+固定上面选取的辅助截断参数 $\eta'$ 及 $0<\eta<\eta'$。
+设 $E$ 为与无重点构型相容的梯度场，使得
+\[
+ M_{R,\rho}:=R^{-2}Q_\rho(E,R)
+\]
+在 $\rho=\eta,\eta'$ 时有有限的极限。若 $k=1$，还假设
+量 $e_{\varepsilon,R}$（定义见式 \eqref{eq:normalized-moving-tail}）趋于
+零，这对每个固定的 $\varepsilon>0$ 都成立。置 $e_{\varepsilon,R}=0$（若 $k=0$）。
+对每个 $0<\varepsilon<1/8$ 和每个充分大的整数 $R$，
+存在恰好 $R^2$ 个不同点组成的集合 $\widehat\Lambda\subset K_R$，
+以及外法向通量为零的场 $\widehat E$，满足
+\[
+ -\operatorname{div}(w\widehat E)
+ =\kappa\left(\sum_{p\in\widehat\Lambda}\delta_{(p,0)}
+                 -\mathbf1_{K_R}\delta_{\R^2}\right).
+\]
+其截断具有有限的加权能量，且满足
+\begin{align*}
+ R^{-2}\int_{K_R\times\R^k}w|\widehat E_\eta|^2
+ &\le M_{R,\eta}
+ +C_{s,\eta'}\varepsilon(1+g(\eta))
+                     (1+M_{R,\eta}+M_{R,\eta'})+o_R(1)\\
+ &\quad+C_s e_{\varepsilon,R}
+                     \varepsilon^{1+\min(2\gamma,0)}.
+\end{align*}
+$\widehat\Lambda$ 中距离小于 $2\eta$ 的每个点对都是
+原构型在 $K_R$ 中保留下来的一个点对，且每个点都与外边界相距
+至少 $a_0/2$，这里的外边界为 $\partial K_R$。场 $\widehat E$ 未必是
+梯度场。所有常数均与 $R$ 和具体实现无关。
+$R$ 选在 $\eta',\eta$、场与 $\varepsilon$ 选定之后。
+\end{lemma}
+
+\begin{proof}
+固定场和两个截断参数。先选取内部柱体，
+在其中保留截断场，然后构造壳层与顶盖、底盖。
+由余面积公式得到一个内矩形 $K'_R$，其各面
+到外边界相应面的距离均介于 $\varepsilon R$ 与 $2\varepsilon R$
+之间，且
+\[
+ \int_{\partial K'_R\times\mathbb R^k}w|E_\eta|^2
+       \le C M_{R,\eta}\varepsilon^{-1}R,
+ \quad
+ \int_{(\partial K'_R)_b\times\mathbb R^k}w|E_{\eta'}|^2
+       \le C M_{R,\eta'}\varepsilon^{-1}R,
+\]
+其中 $b$ 是一个固定的充分大的壳层宽度，且
+$M_{R,\rho}=R^{-2}Q_\rho(E,R)$。
+当 $k=1$ 时，选取
+$\ell\in[\frac12\varepsilon^2R,\varepsilon^2R]$。
+存在具有所需迹界的这样的高度，这是因为
+\begin{align*}
+ \int_{\frac12\varepsilon^2R}^{\varepsilon^2R}
+   \left(\int_{K'_R\times\{\pm t\}}w|E|^2\right)\,dt
+ &\le \int_{K_R\times\{|y|>\frac14\varepsilon^2R\}}w|E|^2\\
+ &=\varepsilon^4R^2e_{\varepsilon,R}.
+\end{align*}
+除以区间长度 $\frac12\varepsilon^2R$ 得
+\[
+ \int_{K'_R\times\{\pm\ell\}}w|E|^2
+                    \le2\varepsilon^2R e_{\varepsilon,R}.
+\]
+当 $k=0$ 时，仍取 $\ell=\varepsilon^2R$。
+在这两种情形中，接着都取 $R$ 充分大，使得 $\ell>2\sqrt2$。
+固定截断参数下的能量极限使两个 $M$ 在 $R\to\infty$ 时保持有界。
+
+令 $D_0=K'_R\times[-\ell,\ell]^k$、$A_{\rm sh}=|K_R|-|K'_R|$，并在
+$k=1$ 时，
+令 $T_\pm$ 为旧场通过
+$D_0$ 的顶面与底面的向外加权通量。顶盖与底盖的常数必须为
+\begin{equation}
+ C^\pm=-\frac{T_\pm}{A_{\rm sh}\ell^\gamma}.
+ \label{eq:normalized-two-caps}
+\end{equation}
+它们使不连通的顶盖与
+底盖 $K_R\times(\ell,R)$、$K_R\times(-R,-\ell)$ 分别满足相容条件。
+当 $k=0$ 时，所有 $T_\pm,C^\pm$ 及与顶盖和底盖有关的项都略去。
+令 $\Lambda_0=\{p\in\mathcal C:\operatorname{dist}(p,\partial K'_R)\le\eta\}$
+为保留的跨界中心，
+$\rho_0=\sum_{p\in\Lambda_0}N_p\delta_p^{(\eta)}$ 为其完整的
+平滑化测度。保留的原有中心为
+$\Lambda_{\rm old}=(\mathcal C\cap K'_R)\cup\Lambda_0$，
+$N_{\rm old}$ 给出其总数，若有重数则计入。
+下文拼装的所有部分都是
+\emph{截断}场的有限能量分量。特别地，新电荷分量使用
+平滑化的源，只有在各部分拼装完毕后
+才恢复点奇性。
+对于壳层单元 $H_i$，将旧场的侧面通量记作
+$B_i=\int_{(\partial K'_R\cap\partial H_i)\times[-\ell,\ell]^k}wE_\eta\cdot\nu_0$，
+其中 $\nu_0$ 从 $D_0$ 指向外侧。
+截断后的壳层场是以下将要构造的五个分量之和：
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+场 & 在壳层中的作用\\
+\midrule
+$E_{\rm cross}$ & 补全跨越内边界的保留平滑化电荷。\\
+$E_{\rm vert}$ & 匹配顶盖与底盖的数据。\\
+$E_{\rm side}$ & 匹配旧场的侧面通量及理想背景密度。\\
+$E_{\rm round}$ & 将单元质量舍入到整数时修正密度。\\
+$E_{\rm new}$ & 在舍入后的背景中放置新的平滑化电荷。\\
+\bottomrule
+\end{tabular}
+\end{center}
+若 $k=0$，则 $E_{\rm vert}=0$，也没有顶盖和底盖。
+我们对壳层使用两个相互独立的固定剖分，使得角部
+补全和整数电荷计数都不需要移动壳层的各面。
+
+对于大单元，在每条坐标轴上都以各个内侧面和外侧面
+的坐标为分点。将所得的每个区间
+细分成长度在 $[\ell,2\ell]$ 中的区间，然后去掉位于
+$K'_R$ 内的乘积单元。余下的矩形 $H_i$ 构成连通的环形
+网格。相邻矩形共用长度至少为 $\ell$ 的整条边，
+矩形的个数为 $O_\varepsilon(1)$，这里 $\varepsilon$ 固定。
+所有一维区间的长度都大于 $\ell$，只要
+$R$ 充分大且 $\varepsilon$ 按前述方式取得充分小。
+
+我们详细说明这一构造所需的场估计。
+先考虑固定单元 $\Omega=S\times[-1,1]^k$，其中 $S$ 是
+边长在 $[1,2]$ 中的矩形，当 $k=0$ 时，取 $\Omega=S$。
+假设单元承载着平滑化电荷的限制 $\nu$，其总
+质量为 $Q$。某个选定侧面上的常值外法向分量 $b_F$，
+设该侧面为 $F$，恰好在以下条件成立时与 $Lh=\kappa\nu$ 相容：
+\[
+                 b_F\int_Fw=-\kappa Q.
+\]
+取单元加权平均值为零的代表元 $u$，相容性
+允许这样选取，因为 Neumann 泛函在常数上为零。
+这些单元上的加权 Poincar\'e 估计和迹估计可
+直接得到。先在水平变量上使用普通 Poincar\'e 不等式和迹估计，
+再对 $|y|^\gamma$ 积分。在竖直变量上使用
+\[
+ |v(y)-v(z)|^2
+ \le\left(\int_{-1}^1|t|^\gamma|v'(t)|^2\,dt\right)
+     \left(\int_{-1}^1|t|^{-\gamma}\,dt\right).
+\]
+在该区间上，$w$ 与 $w^{-1}$ 都可积，这是因为
+$-1<\gamma<1$。对这一不等式取平均，即证得加权 Poincar\'e 不等式
+及 $y=0$ 处的迹界。由水平方向的迹估计得到侧面
+上的界。这些常数对所述边长一致。
+
+作延拓时，关于底面矩形 $S$ 的各坐标面反射，这
+保持 $w$ 不变。若 $k=1$，则在 $y$ 方向上只延拓到 $[-3/2,3/2]$，将
+添加的每个领形邻域反射到 $1/2<|y|<1$ 内，在那里原权重与反射后的
+权重可比。再乘以一个光滑截断函数，使它在
+$\Omega$ 上等于一且支撑包含在这一固定放大区域中。由 Poincar\'e 不等式控制
+相乘产生的 $u\nabla\chi$ 项，便得到延拓
+$Tu$，满足
+\[
+ \|\nabla Tu\|_{L^2(w)}
+       \le C_\gamma\|\nabla u\|_{L^2(w;\Omega)}.
+\]
+当 $k=0$ 时，同一构造只用到水平反射。
+
+置 $g_\eta=g-f_\eta$，即在 $g(\eta)$ 处封顶的基本解。
+对这个单元有贡献的保留中心位于该单元的某个固定放大
+区域内。在 $Tu$ 的支集上，沿径向对基本解的
+通量积分，得到
+\[
+ \int_{\operatorname{supp}(Tu)}w
+                  |\nabla g_\eta(X-(p,0))|^2\,dX
+       \le C_s(1+g(\eta)).
+\]
+当 $s>0$ 时，全空间上的积分为 $\kappa g(\eta)$。对于
+对数核，在固定半径的球上积分得到
+$\kappa\log(1/\eta)+O(1)$。这里只用到这个局部积分。
+再由平滑化测度的正性得
+\[
+ \left|\int_\Omega u\,d\delta_p^{(\eta)}\right|
+ \le\int |Tu|\,d\delta_p^{(\eta)}
+ =\kappa^{-1}\left|\int w\nabla g_\eta(\cdot-p)
+                                      \cdot\nabla|Tu|\right|
+ \le C\sqrt{1+g(\eta)}\,\|\nabla u\|_{L^2(w)}.
+\]
+Neumann 泛函在常数上为零。因此由 Lax--Milgram 定理，
+能量至多为 $C N^2(1+g(\eta))$，只要至多有 $N$ 个带标号的
+电荷作出贡献，且各面上指定的通量的绝对值之和
+至多为 $C\kappa N$。同样的证明还允许多个面上给出常值
+数据，其总和为 $-\kappa Q$，只需对每个面应用迹界。
+这就证明了所需的局部估计，它来自
+Petrache 和 Serfaty~\citep[引理~6.6]{PetracheSerfaty2017}，其中向外通量由
+$Lh=\kappa\nu$ 确定。
+
+为补全跨界电荷，另建一个张量积网格，其
+边长在 $[1,2]$ 内，也包含全部内侧面和外侧面的
+坐标。将 $\rho_0$ 限制在其外部单元与
+$[-1,1]^k$ 的乘积上。它在外部的支集到内边界的距离不超过 $2\eta$，
+这里的内边界指 $\partial K'_R$。由于 $2\eta<1/2$，每个这样的单元或者位于
+恰好一个内部坐标面外的第一层，并且与
+$K'_R$ 共用一个整面，或者是四个对角位置的角单元之一。
+把每个角单元沿共用的整面转送至
+一个相邻的第一层单元。这样得到的树的大小一致有界，
+没有接收角单元贡献的单元各自构成单个单元的树。
+
+以下构造中的所有面数据均为常值法向
+导数，即指定加权通量的积分为 $F_0$，就是在相应面上指定其值为
+$F_0/\int_Fw$。在叶节点上，规定通过通向根节点的面向外的加权通量为 $-\kappa$ 乘以
+该叶节点的受限源质量。在
+根节点上，对每个子节点共用面指定方向相反的传入通量，
+并通过完整内侧面输出 $-\kappa$ 乘以整棵树的
+总质量。其他面数据均为零。更一般地，树中顶点的输出
+通量为 $-\kappa$ 乘以其子树内的质量。
+其所有向外通量之和正好是 $-\kappa$ 乘以它自身的
+源质量，因此各单元问题相容。内部法向
+通量相消。由此得到一个整体补全场 $E_{\rm cross}$，
+它在外部的源为 $\kappa\rho_0$，且有非负的
+出口密度
+\[
+ j=-E_{\rm cross}\cdot\nu_{\rm shell}
+   =\sum_{F\ {\rm outlet}}\mathbf1_F
+                   \frac{\kappa Q_F}{\int_Fw}
+       \quad\hbox{在壳层内边界上}.
+\]
+这里 $Q_F$ 是整棵树的总质量，并且 $\nu_{\rm shell}=-\nu_0$。
+图~\ref{fig:normalized-corner-routing} 展示了角部的局部转送过程。
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[
+  x=1.8cm,y=1.8cm,
+  >=Latex,
+  line cap=round,
+  font=\small
+]
+  \fill[black!7] (0,0) rectangle (1.5,1.5);
+  \draw[black!45,line width=.4pt] (-1.5,-1.5) rectangle (1.5,1.5);
+  \draw[black!45,line width=.4pt] (0,-1.5) -- (0,0);
+  \draw[line width=.65pt] (-1.5,0) -- (0,0);
+  \draw[line width=1pt] (0,1.5) -- (0,0) -- (1.5,0);
+
+  \node at (.83,1.05) {$K'_R$};
+  \node at (-.85,1.26) {侧边根单元};
+  \node at (-.78,-1.12) {角单元};
+  \node[align=center] at (.80,-.98) {另一\\侧边单元};
+
+  \draw[->,line width=.85pt] (-.82,-.65) -- (-.82,.52)
+    node[pos=.42,left=3pt] {$Q_{\rm d}$};
+  \draw[->,line width=.85pt] (-.74,.68) -- (0,.68);
+  \node at (-.75,.95) {$Q_{\rm d}+Q_{\rm r}$};
+
+  \draw[line width=.65pt] (.08,.08) circle[radius=.22];
+  \fill (.08,.08) circle[radius=1.25pt];
+  \draw[black!65,line width=.4pt] (.11,.11) -- (.43,.34);
+  \node[anchor=west,inner sep=2pt] at (.43,.34) {$p$};
+  \draw[black!65,line width=.4pt] (.25,-.06) -- (.53,-.29);
+  \node[anchor=west,inner sep=2pt] at (.53,-.29) {$\eta$ 球};
+\end{tikzpicture}
+\caption{内角附近辅助单元的转送（底平面视图）。
+角单元与 $K'_R$ 没有共用整面，故将其受限
+平滑化质量 $Q_{\rm d}$ 转送至侧边根单元，后者自身的受限
+质量为 $Q_{\rm r}$。箭头表示质量的转送。在每个输出
+面上，指定的向外通量积分为 $-\kappa$ 乘以标示的
+质量，内部面的通量相消。
+图中还标出了一个保留中心及其 $\eta$ 球的截面。
+这些辅助单元独立于大单元 $H_i$ 以及
+安置新粒子所用的矩形。将补全场
+$E_{\rm cross}$ 加到壳层的其他场上。}
+\label{fig:normalized-corner-routing}
+\end{figure}
+
+补全场不在大单元
+$H_i$ 的边界处切开，因而无须考虑沿任意这种切口的迹。
+由局部计数估计及单位尺度的树的有界重叠性得
+\[
+ \int w|E_{\rm cross}|^2
+       \le C(1+g(\eta))\sum_{\rm trees}N_{\rm tree}^2,
+ \qquad
+ \int_{\partial K'_R\times\mathbb R^k}w j^2
+       \le C\sum_{\rm trees}N_{\rm tree}^2
+       \le C(1+M_{R,\eta'})\varepsilon^{-1}R.
+\]
+计数平方界中的加项 $1$ 是必需的。
+
+现在，跨界场补全了保留下来的每个平滑化电荷，并给出
+它在内边界处的实际出口通量。接着将该通量
+与背景平衡，再选择整数个新粒子。
+
+对每个大单元置
+$Q_i=\int_{(\partial K'_R\cap\partial H_i)\times[-\ell,\ell]^k}w j$，
+这就是它在内侧面上的实际出口通量。它未必等于受限
+源质量 $\kappa\rho_0(H_i\times[-\ell,\ell]^k)$，因为
+补全场可能将该源输运到大单元边界的另一侧。
+按下式定义理想密度：
+\begin{equation}
+ \kappa(m_i-1)|H_i|
+       =B_i-\ell^\gamma(C^++C^-)|H_i|-Q_i.
+ \label{eq:normalized-shell-density}
+\end{equation}
+由于 $\sum_iQ_i=\kappa\rho_0(D_0^c)$，由 Gauss 方程与
+\eqref{eq:normalized-two-caps} 得
+$\sum_i m_i|H_i|=R^2-N_{\rm old}=:N_{\rm new}\in\mathbb N$。
+在参数固定时，侧面通量、顶盖与底盖通量及出口通量的界使得
+$\max_i|m_i-1|\to0$（当 $R\to\infty$ 时）。取此最大值小于 $1/4$。
+例如，出口项除以 $|H_i|$ 后的上界为
+$C(1+M_{R,\eta'})\varepsilon^{-5}R^{-1}$。
+
+置 $r_i=m_i|H_i|$。将各 $r_i$ 向下舍入，再将所需
+数目的项各加一，得到整数 $n_i$，满足
+$\sum_i n_i=N_{\rm new}$ 及 $|n_i-r_i|\le1$。
+置 $\widetilde m_i=n_i/|H_i|$。当 $R$ 足够大时，这些密度位于
+$[1/2,3/2]$ 中。为了补偿此次舍入，记
+$\delta_i=n_i-r_i$，于是各项之和为零。再选取大单元邻接图的
+一棵有根生成树。在子
+单元 $i$ 通向父单元的面上，指定向外加权通量为
+$-\kappa\sum_{a\text{ 属于以 }i\text{ 为根的子树}}\delta_a$，并在相邻单元上指定
+反向通量。单元 $i$ 的向外总通量为
+$-\kappa\delta_i$。因此存在相容的 Neumann 场
+$E_{{\rm round},i}$，其源为
+$\kappa\delta_i|H_i|^{-1}\delta_{\mathbb R^2}$，上述面通量如前，
+其余所有面（包括顶盖和底盖）上通量均为零。
+成对的通量使各场的合并 $E_{\rm round}$ 成为整体场。
+它在壳层的内外边界上均无通量。
+按 $\ell$ 作伸缩，再在长宽比有界的矩形上应用加权迹估计和 Poincar\'e 不等式，
+得到
+\[
+ \int w|E_{\rm round}|^2\le
+ \begin{cases}C_{s,\varepsilon}\ell^{-s},&s>0,\\
+ C_\varepsilon,&s=0.
+ \end{cases}
+\]
+事实上，共有 $O_\varepsilon(1)$ 个单元，每个树通量均为
+$O_\varepsilon(1)$。单位尺度上的变分问题具有有界
+能量，而伸缩使能量乘以 $\ell^{-s}$（对 Riesz 核）
+或一（对对数核）。参数固定时，这就是 $o(R^2)$。
+当 $R$ 足够大时，$H_i$ 的每条边长至少为
+$\ell>2\sqrt2\ge2\widetilde m_i^{-1/2}$，且
+$\widetilde m_i|H_i|=n_i\in\mathbb N$。
+因此，由 Petrache 和 Serfaty~\citep[引理~6.3]{PetracheSerfaty2017} 可将 $H_i$ 剖分为
+$n_i$ 个面积为 $1/\widetilde m_i$ 的矩形，每条边长
+均位于
+\[
+ \left[\frac14\widetilde m_i^{-1/2},
+                      4\widetilde m_i^{-1/2}\right]
+                  \subset[a_0,a_1].
+\]
+特别地，在开头固定的下界 $a_0$ 对
+每个新电荷矩形都适用，且与随后的一切选取无关。
+
+每个壳层单元上的竖直修正都是下列函数的梯度：
+\[
+ h_2(y)=\frac{\ell^\gamma}{1-\gamma}
+ \begin{cases}C^+y^{1-\gamma},&y\ge0,\\
+ C^-|y|^{1-\gamma},&y\le0.
+ \end{cases}
+\]
+它的源为 $-\ell^\gamma(C^++C^-)\delta_{\mathbb R^2}$。
+侧面通量修正的源是相反的顶盖与底盖源加上
+$\kappa(m_i-1)\delta_{\mathbb R^2}$，其边界数据
+为 $-E_\eta\cdot\nu_0+j$（在
+内侧面上），其余各处数据为零。式
+\eqref{eq:normalized-shell-density} 恰好就是它的相容条件。
+
+这一修正所用的大单元估计如下。
+设 $H$ 的边长在 $[\ell,2\ell]$ 内，置
+$\Omega=H\times[-\ell,\ell]$ 与
+$\Sigma=\partial H\times[-\ell,\ell]$，且设 $-1<\gamma<1$。
+对于常数 $a$ 以及 $b\in L^2(\Sigma,|y|^\gamma)$，若满足
+\[
+              a|H|=-\int_\Sigma |y|^\gamma b,
+\]
+则弱 Neumann 问题
+\[
+ -\operatorname{div}(|y|^\gamma\nabla h)
+                  =a\delta_{\mathbb R^2}\quad\hbox{在 }\Omega\hbox{ 中},
+ \qquad \partial_\nu h=b\quad\hbox{在 }\Sigma\hbox{ 上},
+ \qquad \partial_\nu h=0\quad\hbox{在 }H\times\{\pm\ell\}\hbox{ 上}
+\]
+有模常数意义下的解，且满足
+\begin{equation}
+ \int_\Omega |y|^\gamma|\nabla h|^2
+ \le C_\gamma\left(a^2\ell^{3-\gamma}
+              +\ell\int_\Sigma |y|^\gamma|b|^2\right)
+ \le C_\gamma\ell\int_\Sigma |y|^\gamma|b|^2.
+ \label{eq:large-cell-side-estimate}
+\end{equation}
+常数仅依赖于 $\gamma$ 及给定的长宽比
+界。为了看清其中的尺度关系，选取加权平均值为零的
+代表元。利用加权 Poincar\'e 不等式和一维迹
+不等式，按 $\ell$ 伸缩后得到
+\[
+ \int_H|h(x,0)|^2\le C_\gamma\ell^{1-\gamma}
+                              \int_\Omega |y|^\gamma|\nabla h|^2,
+ \qquad
+ \int_\Sigma |y|^\gamma|h|^2
+          \le C_\gamma\ell\int_\Omega |y|^\gamma|\nabla h|^2.
+\]
+检验弱方程即得式
+\eqref{eq:large-cell-side-estimate} 中的第一个不等式。
+由相容性、$|H|\asymp\ell^2$ 以及
+$\int_\Sigma|y|^\gamma\asymp\ell^{\gamma+2}$ 得
+$a^2\ell^{3-\gamma}\le C_\gamma\ell\int_\Sigma|y|^\gamma|b|^2$，
+从而证得第二个不等式。这就是
+Petrache 和 Serfaty~\citep[引理~6.4]{PetracheSerfaty2017} 的常数源情形，这里明确
+写出了源项系数。对数情形下，取 $\Omega=H$，
+$-\Delta h=a$，并令 $\partial_\nu h=b$ 在 $\partial H$ 上成立。
+用普通 Poincar\'e 不等式、迹估计及相容性，就得到相同的最终
+界 $C\ell\int_{\partial H}|b|^2$。
+
+对 $H_i$ 上的侧面场，取
+\[
+ a_i=\kappa(m_i-1)+\ell^\gamma(C^++C^-),\qquad
+ b_i=-E_\eta\cdot\nu_0+j
+       \quad\hbox{在其内侧面上，}
+\]
+并令 $b_i=0$ 在其他侧面上成立。顶盖和底盖项在
+$k=0$ 时略去。密度方程精确给出
+$a_i|H_i|=B_i-Q_i=-\int_{\Sigma_i}w b_i$，因此顶盖与底盖对常数
+源的贡献已计入相容性
+估计。内侧面将旧场的侧边界剖分。
+因此，由旧场的余面积界与出口界得到
+\begin{align*}
+ \int w|E_{\rm side}|^2
+ &\le C_s\ell\sum_i\int_{\Sigma_i}w|b_i|^2\\
+ &\le C_s\ell\left(
+      \int_{\partial K'_R\times[-\ell,\ell]^k}w|E_\eta|^2
+          +\int_{\partial K'_R\times\mathbb R^k}wj^2\right)\\
+ &\le C_{s,\eta'}(\varepsilon^2R)(\varepsilon^{-1}R)
+                    (M_{R,\eta}+1+M_{R,\eta'})\\
+ &=C_{s,\eta'}\varepsilon R^2(M_{R,\eta}+1+M_{R,\eta'}).
+\end{align*}
+这里 $\Sigma_i=\partial H_i\times[-\ell,\ell]^k$。
+这一计算给出了壳层能量估计中侧面场那一行里的
+长度因子。其中的常数可以依赖于唯一固定的
+辅助截断参数 $\eta'$，但不依赖于 $\eta$、$\varepsilon$、
+$R$ 或具体实现。
+
+最后，令 $S\subset H_i$ 为面积等于 $1/\widetilde m_i$ 的
+矩形之一，其重心为 $p$，并在固定柱体
+$\Omega_S=S\times(-1,1)^k$（或 $\Omega_S=S$，当 $k=0$ 时）上讨论。
+取中性 Neumann 场的 $\eta$ 截断，该场的源为
+$\kappa(\delta_{(p,0)}-\widetilde m_i\mathbf1_S\delta_{\mathbb R^2})$，
+整个边界上的法向分量均为零。截断后的源为
+$\kappa(\delta_p^{(\eta)}-\widetilde m_i\mathbf1_S\delta_{\mathbb R^2})$。
+将这一截断场以零延拓至 $H_i\times[-\ell,\ell]^k$
+和壳层上。由边长界 $[a_0,a_1]$、固定高度以及
+$\eta<a_0/16$ 可知，电荷一致远离单元边界。
+为核实其能量，将点源势写成
+$g(\cdot-(p,0))+v$。其中的修正项满足
+\[
+ Lv=-\kappa\widetilde m_i\mathbf1_S\delta_{\R^2},\qquad
+ \partial_\nu v=-\partial_\nu g(\cdot-(p,0))
+                       \quad\hbox{在 }\partial\Omega_S\hbox{ 上}.
+\]
+由加权迹估计和 Poincar\'e 估计可以给出
+$\int_{\Omega_S}w|\nabla v|^2$ 的一致界，无须假设穿过 $y=0$ 时仍光滑。
+取 $g_\eta(\cdot-(p,0))$ 检验这个满足相容条件的弱方程。
+因为 $s<2$，所得的平面积分一致有界，且由于
+边界与极点保持一定距离，边界项也一致有界。
+所以 $\int_{\Omega_S}w\nabla v\cdot\nabla g_\eta=O_s(1)$。
+封顶的基本解本身的能量为
+$\kappa g(\eta)+O_s(1)$（在 $\Omega_S$ 中），故截断后的单元场也具有
+同样的能量渐近式，这对所允许的矩形一致成立。
+除了前述 $o(R^2)$ 界（针对 $E_{\rm round}$），
+各壳层场还满足
+\begin{align*}
+ \int w|E_{\rm cross}|^2
+   &\le C(1+g(\eta))(1+M_{R,\eta'})\varepsilon^{-1}R,\\
+ \int w|E_{\rm vert}|^2
+   &\le C e_{\varepsilon,R}\varepsilon^3R^2,\\
+ \int w|E_{\rm side}|^2
+   &\le C_{s,\eta'}\varepsilon(M_{R,\eta}+1+M_{R,\eta'})R^2,\\
+ \int w|E_{\rm new}|^2
+   &\le C(1+g(\eta))N_{\rm new},
+\end{align*}
+其中参数固定时 $N_{\rm new}=O(\varepsilon R^2)+o(R^2)$。
+第一个界用到了树中粒子数的平方和，第三个界
+使用了高度为 $\ell$ 的矩形上的加权迹估计。
+记 $\nu_{{\rm new},\eta}=\sum_{p\ {\rm new}}\delta_p^{(\eta)}$。
+五个壳层场合起来的源为
+\[
+ \kappa\rho_0
+ -\ell^\gamma(C^++C^-)\delta_{\mathbb R^2}
+ +\bigl[\kappa(m_i-1)+\ell^\gamma(C^++C^-)\bigr]\delta_{\mathbb R^2}
+ +\kappa(\widetilde m_i-m_i)\delta_{\mathbb R^2}
+ +\kappa(\nu_{{\rm new},\eta}-\widetilde m_i\delta_{\mathbb R^2}),
+\]
+也就是 $\kappa(\rho_0+\nu_{{\rm new},\eta}-\delta_{\mathbb R^2})$。
+在壳层内边界处，跨界场与侧面场的数据之和为
+$-j+(-E_\eta\cdot\nu_0+j)=-E_\eta\cdot\nu_0$。
+舍入场的内侧数据为零，内部数据成对，
+补全场跨越大单元边界仍为整体场。
+因此，所有交界面通量相消。我们仅在
+壳层内将各项平方能量相加，在那里多出固定因子五无妨。旧场
+在 $D_0$ 内原样保留，在能量界中对应的系数为一，
+没有引入任何乘在该能量上的全局因子。
+
+壳层现在具有所需的源和侧面通量。还需封闭
+竖直方向的两端，同时不改变这些源。
+
+分别求解顶盖和底盖的加权调和问题。
+在顶盖或底盖的水平内表面上，规定
+外法向导数为 $-E_\eta(x,\pm\ell)\cdot(\pm e_y)$（当
+$x\in K'_R$ 时）或 $-C^\pm$（当 $x\in K_R\setminus K'_R$ 时）。这里 $e_y$
+是竖直向上的单位向量。在其余各面上规定法向导数
+为零。由 \eqref{eq:normalized-two-caps}，这些数据的加权
+积分为
+$-T_\pm-A_{\rm sh}\ell^\gamma C^\pm=0$，所以每个盖上的问题都
+满足相容条件。若 $u$ 减去其在一个盖上的普通平均值，
+应用普通迹估计与 Poincar\'e 不等式，再比较权重，可得
+\[
+ \int_{K_R\times\{\ell\}}w|u|^2
+   \le CR\max\{1,(\ell/R)^\gamma\}
+                              \int_{\rm cap}w|\nabla u|^2.
+\]
+用检验函数检验满足相容条件的盖上问题，所得顶盖和底盖总能量至多为
+\[
+       C e_{\varepsilon,R}
+                     \varepsilon^{1+\min(2\gamma,0)}R^2.
+\]
+保留了 $\gamma<0$ 时额外的因子。当
+$\varepsilon$ 固定时，由 \eqref{eq:normalized-moving-tail} 可知这一项趋于零。
+当 $k=0$ 时，没有顶盖和底盖项。
+
+保留 $E_\eta$ 在 $D_0$ 中的部分，在壳层中使用五个有限能量
+分量之和，上下则使用顶盖和底盖的
+调和场。将这一拼装场 $\widehat F_\eta$ 以零延拓到外正方形
+之外及顶盖、底盖高度之外。它的外法向通量为零，
+源为 $\kappa(\sum_{p\in\widehat\Lambda}\delta_p^{(\eta)}
+-\mathbf1_{K_R}\delta_{\mathbb R^2})$，其中
+$\widehat\Lambda$ 由保留下来的旧电荷与重心处的
+新电荷组成，恰有 $R^2$ 个点。现定义
+\[
+ \widehat E=\widehat F_\eta+
+               \sum_{p\in\widehat\Lambda}\nabla f_\eta(\cdot-(p,0)).
+\]
+由于留有间距，奇性修正项的支集位于外正方形内。
+因此精确地有 $\widehat E_\eta=\widehat F_\eta$，基本解
+恒等式则给出了所需的未平滑化散度方程，
+且外法向通量为零。固定截断参数时，由前面的界
+得到
+\begin{align}
+ R^{-2}\int_{K_R\times\mathbb R^k}w|\widehat E_\eta|^2
+ &\le M_{R,\eta}
+   +C_{s,\eta'}\varepsilon(1+g(\eta))
+                 (1+M_{R,\eta}+M_{R,\eta'})+o_R(1)\notag\\
+ &\quad+C_s e_{\varepsilon,R}
+                       \varepsilon^{1+\min(2\gamma,0)}.
+ \label{eq:normalized-screen-estimate}
+\end{align}
+这里 $R$ 在 $\eta,\eta',\varepsilon$ 选定之后选取。
+例如，只要 $R\gg(1+M_{R,\eta'})\varepsilon^{-5}$，计数估计就受到控制。
+
+每个新重心到其所在矩形的各个面的距离至少为 $a_0/2$。
+保留下来的旧点位于 $K'_R$ 内或距其边界至多 $\eta$
+的范围内。由于 $\eta<\eta_0\le a_0/16$ 在选取实现之前就已固定，
+故任意新点与旧点的距离都至少为
+$a_0/2-\eta>2\eta$。
+取整数半径充分大，使
+$\varepsilon R-\eta\ge a_0/2$，从而在外边界处也有同样的
+间距，在每条反射接缝处也一样。
+新点之间的距离以及跨越反射接缝的所有距离都大于 $2\eta$。
+所以屏蔽后的每个近点对原本就是旧近点对。
+
+\end{proof}
+
+\subsection{反射、投影与截断的去除}
+
+\begin{proof}[命题~\ref{prop:normalized-cubic-approximation} 的证明]
+引理~\ref{lem:field-cutoff-control} 证明了截断极限的存在性及其一致下界，
+也证明了 $m$ 有限。为逼近 $m$，
+在选定的二进截断参数中取一个 $\eta$，再取一个由
+引理~\ref{lem:stationary-field-minimizers} 给出的实现。应用
+引理~\ref{lem:field-screening} 时，先选取 $\varepsilon$，然后
+选取其中的整数半径 $R$。现在将屏蔽后的场转化为
+典范周期梯度场，并估计去掉
+截断后的能量。
+
+将屏蔽后的正方形沿两个坐标方向反射，并按
+周期 $2R\mathbb Z^2$ 重复。反射后的向量分量具有
+相互匹配的零法向通量，因此不存在交界面电荷。
+周期单元有 $4R^2$ 个点，面积为 $4R^2$。
+反射使能量和缺陷都变为四倍。所得构型的非负
+缺陷至多为原先锚定在
+$K_R$ 内的缺陷除以 $R^2$，因而其极限至多为
+$d_\eta(E)\le2D_\eta$。
+
+用 $E^{\rm per}$ 表示反射后的场，它不一定无旋，
+并令 $E^{\rm can}$ 为与它的电荷和背景完全一致的典范周期
+梯度场。当截断参数固定时，
+$D=E^{\rm per}-E^{\rm can}=E^{\rm per}_\eta-E^{\rm can}_\eta$
+在整个周期柱体上属于 $L^2(w)$，且其加权
+散度为零。用典范截断势作检验，同时
+令竖直截断高度趋于无穷。该势的非常数 Fourier 模态
+沿竖直方向衰减，零模态的导数具有紧支集。
+交叉项为零，所以
+\[
+ \int_{T\times\mathbb R^k}w|E^{\rm per}_\eta|^2
+  =\int_{T\times\mathbb R^k}w|E^{\rm can}_\eta|^2
+                       +\int_{T\times\mathbb R^k}w|D|^2.
+\]
+因此，典范投影降低截断能量，而构型
+缺陷保持不变。它还使场回到指定的
+容许类中。当 $s>0$ 时，由有限的截断 $L^2(w)$ 能量，
+利用加权 H\"older 不等式得到局部无权 $L^p$ 可积性，只要 $p<\min(2,2/s)$，而
+局部的有限个奇性修正项均属于 $L^p$，只要
+$p<3/(s+1)$。
+对数情形下两个界都简化成 $p<2$。由加权 Cauchy--Schwarz 不等式
+和奇性通量的局部可积性得 $wE^{\rm can}\in
+L^1_{\rm loc}$。于是，典范梯度场属于
+$\mathcal A_1$，其中的指数是开始时固定的那个，尽管对中间的
+屏蔽场并不要求它是梯度场。
+
+对于有限无重点周期构型，在其周期单元上对
+\eqref{eq:normalized-two-cutoff-local} 积分，并令
+辅助截断参数趋于零。得到
+\begin{equation}
+ V(\mathcal C)-\mathcal W_\eta(E^{\rm can}_{\mathcal C})
+   =\frac{\kappa}{|T|}\sum_{p\in T}\sum_{q\ne p}q_\eta(p-q)
+                        -2\kappa F_\eta.
+ \label{eq:normalized-periodic-defect}
+\end{equation}
+第二个和式包括周期像，唯一略去的
+粒子是零位移处的自身像。
+
+让辅助截断参数 $\eta'$ 保持最初的固定值，同时令 $\eta$
+趋于零。对每个选定的 $\eta$，取上面选出的实现，
+再选取 $\varepsilon$，使
+\eqref{eq:normalized-screen-estimate} 的中间项任意小。
+然后选择任意大的整数 $R$，使所有能量和
+缺陷的极限、移动尾部估计、大小条件以及
+接缝处的间距条件同时成立。减去 $\kappa g(\eta)$，
+作典范投影并应用 \eqref{eq:normalized-periodic-defect}。
+由式 \eqref{eq:normalized-cutoff-bound} 和
+\eqref{eq:normalized-defect-small} 得
+\[
+ V(\mathcal C_{\eta,R})
+   \le m+2\kappa F_\eta+o(1)+2D_\eta-2\kappa F_\eta
+   =m+2D_\eta+o(1).
+\]
+令选定的截断参数趋于零，对每个截断参数，依次选取屏蔽层厚度
+和整数半径。典范
+周期梯度场属于 $\mathcal A_1$，故其对应的值也
+至少为 $m$。这就证明了所述正方形周期的极小化序列的存在性。
+所有盒子极限都在去掉截断之前使用，
+没有交换两个极限的次序。
+\end{proof}

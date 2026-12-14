@@ -1,0 +1,641 @@
+\section{正求积与有限数据}\label{sec:finite}
+
+第~\ref{sec:fourier}~节的谱公式将系数列
+转化为真正的 Fourier 对。现在我们构造十对有限系数
+列。它们的线性
+组合将逼近耦合喷射方程所需的两个
+系数列。各列固定不变，仅组合中的系数
+随高斯参数变化。我们从两方面控制这一构造，
+一方面，用一致求积估计控制将六个密度
+积分换成有限和所产生的误差，另一方面，通过有限次区间比较确立各列的范数
+界和符号界。随后，第~\ref{sec:interpolation}~节修正
+系数列以实现精确插值，第~\ref{sec:signs}~节则利用这些
+界证明符号结论。
+
+本节所有有限小数均表示精确的有理数。
+对于实矩阵，$\norm{A}$ 为各列绝对值和的最大值。一个列向量
+取其 $\ell^1$ 范数，记为 $\norm{v}_1$。下文的矩阵乘法是普通的
+乘法，不取复共轭。
+
+\subsection{六个密度积分的正求积公式}
+
+置
+\[
+ M=168,\qquad \mathcal F=\mathcal N\cap[1,M],\qquad N=384.
+\]
+共有 $84$ 个节点属于 $\mathcal F$，因为将相继的正整数每十二个分为一块，
+所得的十四个块中每个都包含六个容许的剩余类。有限的
+正节点系数列有 $168$ 个坐标，先列出所有 $c_n$，再列出所有 $d_n$，
+每组内按 $n$ 递增的顺序排列。然后依序添上附加坐标
+$e=(c_0,d_0,C)$。这样，完整的有限输入空间共有
+$171$ 个坐标。
+
+引理~\ref{lem:cardinal-measure} 中的折叠谱测度在
+每个区间 $((j-1)/6,j/6)$ 上有密度，在 $t_j=j/6$ 处有七个原子。我们保持
+各原子不变。在每个密度区间上定义
+\begin{equation}\label{eq:quadrature-rule}
+\begin{aligned}
+ \alpha_v&=\frac{v+1/2}{N},&
+ \tau_{jv}&=\frac{2j-1+\cos(\pi\alpha_v)}{12},\\
+ o_v&=\frac1N\left(1-2\sum_{a=1}^{N/2-1}
+             \frac{\cos(2a\pi\alpha_v)}{4a^2-1}\right),
+ &0&\le v<N,\quad 1\le j\le6.
+\end{aligned}
+\end{equation}
+用质量
+$o_vd_j(\tau_{jv})/6$ 之和替代密度积分。由于 $0<\pi\alpha_v<\pi$，每个求积
+点均位于其频率区间内部。这是第一 Fej\'er 求积公式，
+见 Waldvogel~\citep[第~2~节]{Waldvogel2006}，这里将其除以二，使
+$[-1,1]$ 上的权重逼近平均值，而非总质量为二的积分。
+我们来证明该归一化所需的精确性和正性。
+
+置 $\theta_v=\pi(v+1/2)/N$。对 $1\le l\le2N-1$，有限恒等式
+\[
+ \sum_{v=0}^{N-1}\cos((v+1/2)t)=\frac{\sin(Nt)}{2\sin(t/2)}
+\]
+在 $t=l\pi/N$ 处给出 $N^{-1}\sum_v\cos(l\theta_v)=0$。利用
+积化和差公式，对 $1\le l\le N-1$ 及 $1\le a\le N/2-1$ 可得
+\[
+ \frac1N\sum_{v=0}^{N-1}\cos(l\theta_v)\cos(2a\theta_v)
+ =\begin{cases}1/2,&l=2a,\\0,&l\ne2a.\end{cases}
+\]
+因此
+\[
+ \sum_{v=0}^{N-1}o_v\cos(l\theta_v)
+ =\begin{cases}
+ 1,&l=0,\\
+ 0,&l\text{ 为奇数},\\
+ 1/(1-l^2),&l>0\text{ 为偶数},
+ \end{cases}
+ \qquad 0\le l\le N-1.
+\]
+令 $C_l$ 为由下式定义的 Chebyshev 多项式：
+$C_l(\cos\theta)=\cos(l\theta)$。这些值等于
+$\frac12\int_{-1}^1C_l(x)\,\dd x$，代入
+$x=\cos\theta$ 即可得出这一点。多项式 $C_0,\ldots,C_{N-1}$ 张成全体次数至多为
+$N-1$ 的多项式，因此求积公式对次数不超过 $383$ 的多项式精确。此外，
+\[
+ \sum_{a=1}^{N/2-1}\frac{2}{4a^2-1}=1-\frac1{N-1}
+\]
+这是通过望远镜求和得到的。由于每个余弦都至多为一，由此恒等式及
+上面的 $l=0$ 情形可证得
+\begin{equation}\label{eq:positive-quadrature-weights}
+ o_v\ge\frac1{N(N-1)}>0,\qquad \sum_{v=0}^{N-1}o_v=1.
+\end{equation}
+代换 $t=(2j-1+x)/12$ 将 $[-1,1]$ 上的平均值求积公式
+变为权重 $o_v/6$，对应于第 $j$ 个频率区间。因此，每个区间
+的总权重为 $1/6$，六个区间合计的总权重为一。
+
+我们用波浪号表示这样替换密度积分。特别地，
+$\widetilde p$ 和 $\widetilde K_p$ 为有限和。最终在
+Fourier 对中所用的函数仍是 $p$ 和 $K_p$，它们采用精确的谱
+积分。下面的引理将差异定量化。
+
+\begin{lemma}[缩放矩的求积误差]\label{lem:quadrature-error}
+令 $p$ 和 $K_p$ 分别为对应于一个基向量输入的精确直接函数和变换后函数，
+该输入取自 $171$ 个坐标 $(\mathcal F,e)$。对于每个整数
+$a\ge0$、实数 $0\le m\le168$ 和实数 $|y|\le3/2$，用
+\eqref{eq:quadrature-rule} 作替换并精确保留所有原子，则下列各量
+\[
+ \frac{y^a}{a!}p^{(a)}(m),\qquad
+ \frac{y^a}{a!}K_p^{(a)}(m)
+\]
+的变化的绝对值均小于 $10^{-31}$。
+\end{lemma}
+
+\begin{proof}
+我们先在直径为实积分区间长度两倍的圆盘上对每个解析被积函数
+作估计。再利用多项式精确性与正性，
+把一个 Taylor 余项界转化为求积误差界。这些估计
+关于导数阶数一致。
+
+对 \eqref{eq:folded-density} 中第 $j$ 段密度，置
+$u=(2j-1)/12$ 并考虑 $|t-u|\le1/6$。在此圆盘上，
+$|t|\le13/12<1.1$。极点 $-ih$ 为 $z$ 和 $\lambda$ 共有，位于该圆盘外，且
+\[
+ |\lambda(t)|\le\frac1{b(h-1/6)}<5,
+ \qquad
+ |z(t)|\le\frac{B}{h-1/6}+h=\frac{214}{35}<6.2.
+\]
+取倒数将圆心为 $u+ih$、半径为 $1/6$ 的圆盘映为圆盘，
+其圆心为 $(u-ih)/(u^2+h^2-1/36)$，半径为
+$(1/6)/(u^2+h^2-1/36)$。因此
+\begin{equation}\label{eq:complex-kernel-disk}
+ \Ima z(t)\ge
+ \frac{B(h-1/6)}{u^2+h^2-1/36}-h
+ \ge-\frac{1402}{17505}>-.081.
+\end{equation}
+中间的表达式随 $u$ 增大而减小，故在六个
+圆盘中，它在 $u=11/12$ 时达到最小值。
+
+对于正指标，
+\eqref{eq:periodic-coefficients} 中各系数的模为 $(2,2,2,1,2,1)$。故
+\[
+ \sum_{l=1}^6|P_l|=10,\qquad
+ \sum_{l=1}^6t_l|P_l|=\frac{16}{3}.
+\]
+对 $c_n$ 所对应的基向量列，密度在该圆盘上的模至多为
+\[
+ 2\pi^2e^{\pi n/6}\sum_{l=j}^6|P_l|(t_l-u+1/6)
+ \le\frac{37\pi^2}{3}e^{\pi M/6}<220e^{\pi M/6}.
+\]
+最后一个和以 $16/3+(1/12)10=37/6$ 为上界，第一个圆盘给出
+可能的最大附加项。对于 $d_n$ 所对应的列，用更小的界
+$20\pi e^{\pi M/6}$ 就已足够。这些论证涵盖 $n=0$ 的情形。
+常数列仅有原子，所以没有求积误差。
+
+直接核经缩放后的因子满足
+\[
+ |e^{i\pi tm}|\frac{|i\pi ty|^a}{a!}
+ \le e^{\pi M/6}e^{1.65\pi},
+\]
+变换后的因子满足
+\[
+ |\lambda(t)e^{i\pi z(t)m}|\frac{|i\pi z(t)y|^a}{a!}
+ \le5e^{.081\pi M}e^{9.3\pi}.
+\]
+这里利用 $x^a/a!\le e^x$ 在 $x\ge0$ 时成立，消去对 $a$ 的一切依赖。
+所得的直接被积函数和变换后被积函数的界分别为
+\[
+ 220e^{\pi M/3+1.65\pi},\qquad
+ 1100e^{\pi M/6+.081\pi M+9.3\pi}.
+\]
+为完整起见，说明用于控制这两个数的初等估计
+无须矩阵或区间计算。多项式除法给出
+\[
+ 0<\int_0^1\frac{x^4(1-x)^4}{1+x^2}\,\dd x=\frac{22}{7}-\pi.
+\]
+正项的指数级数在六次项之后的尾部可以用
+公比为 $1/8$ 的等比级数控制，故
+\[
+ e<\sum_{j=0}^6\frac1{j!}+\frac1{7!(1-1/8)}
+   =\frac{95901}{35280}<\frac{2719}{1000}.
+\]
+取 $M=168$ 时，上面两个指数分别小于 $182$ 和 $160$，
+这里用到了 $\pi<22/7$。因此，由精确的有理数比较
+\[
+ 220(2719/1000)^{182}<10^{83},\qquad
+ 1100(2719/1000)^{160}<10^{83}
+\]
+可知两个解析被积函数均以 $10^{83}$ 为界。这是用
+六次展开得到本项误差限额的初等方法，它与
+附录~\ref{sec:arithmetic} 中给出的标量方法彼此独立。
+
+实际区间为 $|t-u|\le1/12$，其半长为圆盘半径的一半。由 Cauchy
+系数估计，该区间上 $383$ 次项之后的 Taylor 尾部以下式为界：
+\[
+ 10^{83}\sum_{r=384}^{\infty}2^{-r}
+ =2\cdot10^{83}2^{-384}.
+\]
+$383$ 次多项式可被精确积分。将六个区间合并时，积分和
+求积都是总质量为一的正泛函，
+这是由 \eqref{eq:positive-quadrature-weights} 得到的。将二者分别应用于
+尾部，就可将其差的绝对值控制为
+\[
+ 4\cdot10^{83}2^{-384}<10^{-31};
+\]
+最后一个比较即整数不等式 $4\cdot10^{114}<2^{384}$。
+取实部不会放大误差，且没有改变任何原子。
+\end{proof}
+
+\subsection{质量与变换后的喷射}
+
+至此，我们已明确规定求积公式，并控制了其误差。下面将它表示为
+矩阵乘法，使有限构造的每一个元素
+都由已经给出的公式确定。质量矩阵 $W$ 有 $6N=2304$ 个
+求积行，按 $(j,v)$ 的字典序排列，后接按
+$j$ 递增排列的七个原子行。其 $171$ 列采用
+上面指定的坐标顺序。对 $t=\tau_{jv}$ 和 $n\in\mathcal F\cup\{0\}$，置
+\begin{align*}
+ W_{(j,v),c_n}
+ &=-\frac{2\pi^2o_v}{6}e^{-i\pi tn}
+       \sum_{l=j}^6(t_l-t)P_le^{i\pi t_ln},\\
+ W_{(j,v),d_n}
+ &=\frac{2\pi i o_v}{6}e^{-i\pi tn}
+       \sum_{l=j}^6P_le^{i\pi t_ln},&
+ W_{(j,v),C}&=0.
+\end{align*}
+在原子 $j$ 处，只有常数列非零，
+即 $W_{\mathrm{atom}(j),C}=e_jP_j$，其中 $e_0=1$，且 $e_j=2$ 对 $j>0$ 成立。
+这些恰好是引理~\ref{lem:cardinal-measure} 中折叠后的质量。
+
+对于元组 $t$，它由全部 $2311$ 个质量点组成，定义行向量
+\begin{equation}\label{eq:quadrature-moments}
+\begin{aligned}
+ F_a(m,y;t)&=e^{i\pi tm}\frac{(i\pi yt)^a}{a!},\\
+ G_a(m,y;t)&=\lambda(t)e^{i\pi z(t)m}
+                  \frac{(i\pi yz(t))^a}{a!}.
+\end{aligned}
+\end{equation}
+对于实系数列 $A$，$F_aWA$ 和 $G_aWA$ 的实部
+是相应直接有限和及变换后有限和的 $a$ 阶导数在 $m$ 处
+的值乘以 $y^a/a!$。对每个有限指数和
+求导即可得出这一点。特别地，这也说明了在
+这些乘积中不取共轭的原因。
+
+对变换后的和应用 \eqref{eq:jet-projection} 中的喷射
+投影，记
+\[
+ (\widetilde S_{\mathcal F\mathcal F},\widetilde S_{\mathcal F e})
+ =-\mathcal J_{\mathcal F}\widetilde K,
+ \qquad D=\widetilde S_{\mathcal F\mathcal F}.
+\]
+因而 $D$ 是一个 $168\times168$ 矩阵，它与标量节点
+常数 $D_n$ 不同。具体而言，若
+$a_n=\Rea(G_0(n,1)W)$ 且 $b_n=\Rea(G_1(n,1)W)$，则对应于 $c_n$ 和 $d_n$ 的
+整个投影矩阵的两行是
+\[
+ -a_n/Q_n,\qquad (D_na_n-b_n)/Q_n,
+\]
+两个表达式分别与上述两个坐标对应。\eqref{eq:node-constant-bounds} 中的界保证
+这些分母为正。
+
+\subsection{目标数据与有限参考列}
+
+十个数据坐标对前五个正节点处的目标喷射进行
+编码。定义
+\[
+ (n_1,\ldots,n_5)=(1,3,4,7,9),\qquad
+ v_j=e^{-k(n_j-1)},\qquad
+ q(k)=(v_1,\ldots,v_5,v_1/k,\ldots,v_5/k)^t.
+\]
+前五个坐标是 $-T_k'(n_j)$，后五个坐标是
+$T_k(n_j)$。我们将利用喷射投影把这些函数值和斜率转化为基函数坐标，
+该投影为 $\mathcal J$。
+在基函数公式中，$c_0,d_0$ 确定直接
+剖面 $p$ 在原点处的值和斜率，而 $C$ 乘以 $P$，提供
+后续有理尾部比较中的常数项。这三个坐标
+不改变正节点处的任何直接喷射，但会改变变换后的
+贡献。我们先将它们固定，第~\ref{sec:interpolation}~节将修正
+正节点系数，以施加耦合函数对的全部接触条件。
+我们选取如下数值，下文的
+范数和符号估计将说明其合适性。按系数列 1 在前、系数列 2 在后的顺序，
+这些值为
+\begin{equation}\label{eq:extra-data}
+ E(k)=
+ \begin{pmatrix}.567\\.250\\-.0074\\0\\-.209\\.0096\end{pmatrix}
+ +\frac1k
+ \begin{pmatrix}-.976\\.408\\.0115\\1\\.938\\-.017\end{pmatrix}.
+\end{equation}
+设 $E_1,E_2$ 为 $3\times10$ 矩阵。其第一列分别由
+第一个向量的前三个和后三个元素组成，这个向量
+见 \eqref{eq:extra-data}。其第六列取
+第二个向量的相应元素，其他列全为零。由于 $v_1=1$，将
+$E_1q(k)$ 和 $E_2q(k)$ 上下拼接恰得 $E(k)$。
+
+定义 $168\times10$ 矩阵 $Y$，其非零元素如下，其中
+$1\le j\le5$：
+\[
+ Y_{d_{n_j},j}=-\frac1{Q_{n_j}},\qquad
+ Y_{c_{n_j},j+5}=\frac1{Q_{n_j}},\qquad
+ Y_{d_{n_j},j+5}=-\frac{D_{n_j}}{Q_{n_j}}.
+\]
+于是 $Yq(k)$ 在这五个节点上等于 $T_k$ 的喷射投影，在
+$\mathcal F$ 的其他节点上等于零。其余的目标喷射很小，
+第~\ref{sec:interpolation}~节将把它们纳入修正。
+
+为看清有限列必须逼近哪些方程，用
+$A_1,A_2$ 表示它们未知的正节点部分，各为一个 $168\times10$ 矩阵。
+在第~\ref{sec:fourier}~节的耦合喷射恒等式中，将积分
+换成求积、目标数据换成 $Y$，得到
+\[
+ A_1-DA_2=Y+\widetilde S_{\mathcal F e}E_2,
+ \qquad
+ A_2-DA_1=\widetilde S_{\mathcal F e}E_1.
+\]
+每个右端都含有另一个系数列的附加坐标，因为变换后的
+函数在 $H_i$ 中来自另一个系数列。将这两个右端记为
+$g_1,g_2$。将方程相加和相减得
+\[
+ (I-D)(A_1+A_2)=g_1+g_2,
+ \qquad
+ (I+D)(A_1-A_2)=g_1-g_2.
+\]
+我们用有限等比和代替这两个逆矩阵，并定义
+\begin{equation}\label{eq:finite-columns}
+\begin{aligned}
+ g_1&=Y+\widetilde S_{\mathcal F e}E_2,&
+ g_2&=\widetilde S_{\mathcal F e}E_1,\\
+ V_+&=\sum_{j=0}^{511}D^j,&
+ V_-&=\sum_{j=0}^{511}(-D)^j,\\
+ X_{1\mathcal F}
+ &=\tfrac12\bigl(V_+(g_1+g_2)+V_-(g_1-g_2)\bigr),\\
+ X_{2\mathcal F}
+ &=\tfrac12\bigl(V_+(g_1+g_2)-V_-(g_1-g_2)\bigr),&
+ X_i&=\begin{pmatrix}X_{i\mathcal F}\\E_i\end{pmatrix}\quad(i=1,2).
+\end{aligned}
+\end{equation}
+恒等式 $(I-D)V_+=(I+D)V_-=I-D^{512}$ 表明，上述
+方程中的误差由 $D^{512}$ 控制。对它的估计以及如何过渡
+回精确积分，见第~\ref{sec:interpolation}~节的证明。
+每个 $X_i$ 有 $171$ 行和十列。对给定的
+$k$，参考系数列将为 $X_iq(k)$。每列在 $M$ 之后补零，
+从而可视为一个完整的系数列。对任何这样的矩阵 $X$，行
+函数 $p_X$ 及 $K_X$ 的第 $j$ 个分量分别为 $p_{(X)_j}$ 和
+$K_{p_{(X)_j}}$。有限和及各阶导数也采用相同约定。
+参考系数列虽有有限支撑，但其剖面 $p_{X_iq(k)}$
+和 $K_{p_{X_iq(k)}}$ 采用精确谱积分。带波浪号的剖面
+在构造有限的矩行时，将这些积分换成上述求积
+公式。
+
+其余有限界有三个作用。对 $D$ 的各次幂以及
+和式 $V_+,V_-$ 的界将在
+第~\ref{sec:interpolation}~节控制有限块的逆，而列范数将控制
+参考系数列及其插值残差的大小。由参考列构造的半间隙和尾部
+不等式，将为证明
+$T_k-H_1\ge0$ 和 $H_2\ge0$ 提供定量的余量。
+第~\ref{sec:signs}~节将计及插值修正与逼近误差，
+把这些不等式与精确函数对作比较。
+接下来构造这些符号不等式所用的行。
+
+\subsection{参数包络盒}
+
+数据向量 $q(k)$ 位于一条一维曲线上。为了得到
+关于 $k$ 一致的下界，我们将这条曲线的每一段都放入一个矩形盒内。
+端点为
+\[
+ 2.36,\quad2.65,\quad3.2,\quad4,\quad6,\quad\infty.
+\]
+对于实数行向量 $l=(a_1,\ldots,a_5,b_1,\ldots,b_5)$ 和相邻的两个
+端点 $K,J$，定义
+\begin{equation}\label{eq:box-lower}
+ [l]_{K,J}=\min_{x\in\{1/K,1/J\}}\left(
+ a_1+xb_1+\sum_{j=2}^5
+ \min_{H\in\{K,J\}}\{(a_j+xb_j)e^{-H(n_j-1)}\}\right).
+\end{equation}
+当 $J=\infty$ 时，约定 $1/J=0$，且
+$e^{-J(n_j-1)}=0$ 对 $j>1$ 成立。
+
+\begin{lemma}[参数包络盒]\label{lem:parameter-box}
+设 $K,J$ 为上述列表中相邻的两个端点。对如上的每个实数
+行向量 $l$ 和每个有限的 $k$，若 $K\le k\le J$，
+其中当 $J=\infty$ 时略去上界不等式，则有
+$lq(k)\ge[l]_{K,J}$。
+\end{lemma}
+\begin{proof}
+记 $x=1/k$ 及 $w_j=e^{-k(n_j-1)}$，其中 $j=2,\ldots,5$。
+实际向量位于下述盒内：
+\[
+ x\in[1/J,1/K],\qquad
+ w_j\in[e^{-J(n_j-1)},e^{-K(n_j-1)}].
+\]
+在这个更大的盒内，表达式
+$a_1+xb_1+\sum_{j=2}^5(a_j+xb_j)w_j$ 在其余变量固定时
+关于每个变量都是仿射的。因此，其最小值在某个顶点处取得。先
+对各个 $w_j$ 分别取最小，再对唯一的公共变量 $x$ 取最小，恰好得到
+\eqref{eq:box-lower}。这是一个包络盒界，无须对曲线
+$q(k)$ 抽样。
+\end{proof}
+
+\subsection{半间隙上的多项式行}
+
+现在构造将要应用包络盒界的行。
+它们是多项式的 Bernstein 系数，这些多项式将控制节点
+之间的符号。所需的不等式是 $T_k-H_1\ge0$ 和
+$H_2\ge0$，因此置 $\sigma_1=-1$ 以及 $\sigma_2=1$。
+对于每个中心
+$m\in\mathcal N_0\cap[0,88]$，取朝向其后继的半间隙，并在
+$m>0$ 时取朝向它在 $\mathcal N_0$ 中的前驱的半间隙。若 $m'$
+为该相邻节点，置 $y=(m'-m)/2$。该半间隙由
+$s=m+yx$（$0\le x\le1$）构成，其中 $y$ 带符号。
+
+在中心为正的情形下，所要求的函数值和导数接触将使
+$T_k-H_1$ 与 $H_2$ 至少二阶消失。因此，在作逼近之前，
+我们先从每个分量中减去这两个 Taylor 项。对于
+整函数 $u$，定义
+\[
+ \mathcal D_{m,2}u(s)
+ =\frac{u(s)-u(m)-(s-m)u'(m)}{(s-m)^2},
+ \qquad \mathcal D_{m,2}u(m)=\frac{u''(m)}2.
+\]
+若 $u(m)=u'(m)=0$，则
+\[
+ u(s)=(s-m)^2\mathcal D_{m,2}u(s).
+\]
+一旦施加精确的插值条件，这一恒等式在每个取正值的中心处都适用于
+$u=T_k-H_1$ 与 $u=H_2$。这样就将二者的符号
+不等式归结为一些商的下界，而这些商在节点处仍然正则。
+在原点处用 $\mathcal D_{0,0}u=u$。在那里置 $\nu=0$，而置 $\nu=2$
+于每个取正值的中心处。Taylor 展开给出
+\[
+ \mathcal D_{m,\nu}u(m+yx)
+ =\sum_{r=0}^\infty\frac{y^r}{(r+\nu)!}u^{(r+\nu)}(m)x^r.
+\]
+即使参考函数没有实现精确插值，这种减法也有
+定义。对于由各列 $X_i$ 形成的参考函数对，
+我们保留前 41 个系数，并将每个谱矩换成相应的
+求积和。所得的十个分量的行向量为
+\begin{equation}\label{eq:bernstein-rows}
+\begin{aligned}
+ l_{i,r}&=\sigma_i\frac{y^r}{(r+\nu)!}
+ \left(\widetilde p_{X_i}^{(r+\nu)}(m)
+      +\widetilde K_{X_{3-i}}^{(r+\nu)}(m)\right),&&0\le r\le40,\\
+ L_{i,d}&=\sum_{r=0}^d\omega_{dr}l_{i,r},&
+ \omega_{dr}&=\frac{\binom dr}{\binom{40}r},\qquad0\le d\le40.
+\end{aligned}
+\end{equation}
+等价地，第一行为
+\[
+ l_{i,r}=\sigma_i y^{-\nu}\Rea\bigl(
+ F_{r+\nu}(m,y)WX_i+G_{r+\nu}(m,y)WX_{3-i}\bigr).
+\]
+这里没有奇异情形，每个所选半间隙都满足 $y\ne0$。
+
+各行 $L_{i,d}$ 恰好是以下多项式在 $40$ 次 Bernstein 基下的系数：
+$\sum_{r=0}^{40}l_{i,r}x^r$。事实上，二项式定理给出
+\[
+ x^r=\sum_{d=r}^{40}\frac{\binom dr}{\binom{40}r}
+       \binom{40}d x^d(1-x)^{40-d}.
+\]
+在 $[0,1]$ 上，整个函数族
+$\binom{40}d x^d(1-x)^{40-d}$（$0\le d\le40$）都非负，且和
+为一。因此，多项式的值介于它的最小和最大
+Bernstein 系数之间，这就是
+Titi 和 Garloff~\citep[第~3~节]{TitiGarloff2019} 讨论的标准系数值域包围方法。刚证得的恒等式确定了
+本文所用的行，局部余项与参数的估计则另行处理。
+
+第一个不等式还包含目标商
+$\mathcal D_{m,\nu}T_k$。为在同一半间隙和同一
+参数盒上给出它的下界，定义
+\begin{equation}\label{eq:target-support}
+ (a_r^*)_{r=0}^{40}=
+ \begin{cases}
+ \bigl((e^K/K)(-Ky)^r/r!\bigr)_{r=0}^{40},&m=0,\\
+ \bigl(K(-Ky)^r/(r+2)!\bigr)_{r=0}^{40},&m=1,\\
+ \bigl((J/2)e^{-13J/6},0,\ldots,0\bigr),&m=3,\ J<\infty,\\
+ (0,\ldots,0),&\text{其他情形}.
+ \end{cases}
+\end{equation}
+引理~\ref{lem:exponential-support} 证明了如下精确下界：
+\[
+ \mathcal D_{m,\nu}T_k(m+yx)
+ \ge\sum_{r=0}^{40}a_r^*x^r-.000001\qquad(0\le x\le1).
+\]
+因此，目标多项式与参考
+多项式针对同一个商给出支撑，其截断误差单独保留。
+
+\subsection{完整的有限证书}
+
+当 $s$ 很大时，我们将使用基函数公式中的低节点项，
+无须将公式作 Taylor 展开。置
+\[
+ s_0=89.5,\qquad \mathcal N_{\le88}=\mathcal N_0\cap[0,88].
+\]
+分别用 $u_{i,n}$ 和 $d^*_{i,n}$ 表示对应于 $c_n$ 和 $d_n$ 的行，
+这些行取自 $\sigma_iX_i$，并用 $C_i^*$ 表示其常数行。对于参考系数列
+$X_iq(k)$，来自这些行的带符号有理部分为
+\[
+ \sigma_iR_{i,0}^{\mathrm{ref}}(s)
+ =C_i^*q(k)+\sum_{n\in\mathcal N_{\le88}}
+ \left(\frac{u_{i,n}q(k)}{(s-n)^2}
+       +\frac{d^*_{i,n}q(k)}{s-n}\right).
+\]
+恒等式
+\[
+ \frac1{s-n}=\frac1s+\frac{n}{s(s-n)}
+\]
+将一阶极点行分组成 $1/s$ 的系数和一个剩余
+和式。对固定的参数盒，置
+$\eta_{K,J}(l)=\min(0,[l]_{K,J})$。这给出
+分子 $lq(k)$ 的一个非正下界。在 $s\ge s_0$ 上，各倒数因子
+都为正并随 $s$ 递减，所以它们与上述下界的乘积
+在 $s_0$ 处最小。对常数行保留完整的下界表达式，
+就得到下面命题中的尾部表达式。在
+第~\ref{sec:signs}~节中，其正余量将吸收从参考系数列到精确
+系数列的修正项以及所略去的高节点项和变换项。
+
+\begin{proposition}[有限证书]\label{prop:finite-certificate}
+本节定义的精确数组满足
+\begin{equation}\label{eq:finite-norms}
+\begin{gathered}
+ \norm{D^{64}}<.004,\qquad \norm{V_+}+\norm{V_-}<36,\\
+ \sum_{i=1}^2\norm{(X_i)_j}_1<
+ \begin{cases}2.3,&1\le j\le5,\\5.6,&6\le j\le10.\end{cases}
+\end{gathered}
+\end{equation}
+对每个指定的半间隙、$i=1,2$、相邻参数端点
+$K,J$ 及 $0\le d\le40$，有
+\begin{equation}\label{eq:bernstein-certificate}
+ [L_{i,d}]_{K,J}
+ +\mathbf1_{i=1}\sum_{r=0}^d\omega_{dr}a_r^*>.001.
+\end{equation}
+对每个盒及 $i=1,2$，有
+\begin{equation}\label{eq:tail-certificate}
+\begin{split}
+ [C_i^*]_{K,J}
+ &+\frac{\eta_{K,J}\bigl(\sum_{n\in\mathcal N_{\le88}}d^*_{i,n}\bigr)}{s_0}\\
+ &+\sum_{n\in\mathcal N_{\le88}}\left(
+ \frac{\eta_{K,J}(u_{i,n})}{(s_0-n)^2}
+ +\frac{n\,\eta_{K,J}(d^*_{i,n})}{s_0(s_0-n)}\right)>.0021.
+\end{split}
+\end{equation}
+\end{proposition}
+
+\begin{proof}[有限验证]
+我们在
+表~\ref{table:power-bounds}--\ref{table:sign-bounds} 中列出精确数组的全部更强比较，并指明
+每个比较的检验途径。从中得出的较宽松的推论即为本命题的
+结论，它们在分析上的应用另行讨论。输入不包含任何预先算好的系数列或近似辅助函数，
+所有数组均由 \eqref{eq:quadrature-rule}--
+\eqref{eq:finite-columns} 重新构造。
+
+幂和的计算使用九次倍增。从 $U=D$ 及 $V_+=V_-=I$ 开始。
+在第 $r=0,\ldots,8$ 步，将 $V_+$ 换为 $V_+(I+U)$，将 $V_-$ 换为
+$V_-(I+\epsilon_rU)$，其中 $\epsilon_0=-1$，且 $\epsilon_r=1$ 对 $r>0$ 成立。
+进入下一步之前对 $U$ 作平方。第 $r$ 步之前有 $U=D^{2^r}$，且
+\[
+ \prod_{r=0}^8(I+D^{2^r})=\sum_{j=0}^{511}D^j,
+ \qquad
+ (I-D)\prod_{r=1}^8(I+D^{2^r})=\sum_{j=0}^{511}(-D)^j.
+\]
+因而最终的和恰好就是 \eqref{eq:finite-columns} 中的和。
+表~\ref{table:power-bounds} 给出 $U$ 在每次
+更新前及两个和式在更新后的严格上界。因此第 6 行给出了 $D^{64}$ 的界。
+
+\begin{table}[tb]
+\centering
+\caption{九步幂计算中的严格上界。}
+\label{table:power-bounds}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+步骤 $r$&$\norm{U}$&$\norm{V_+}$&$\norm{V_-}$\\
+\midrule
+0&1.74&2.74&2.1\\
+1&2.09&6.94&2.2\\
+2&2.27&15.32&2.13\\
+3&1.75&25.3&1.97\\
+4&.75&31.1&1.88\\
+5&.12&32.09&1.85\\
+6&.0031&32.12&1.85\\
+7&.000002&32.12&1.85\\
+8&.000000000001&32.12&1.85\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tb]
+\centering
+\caption{列范数的严格上界。最后一行中，先对同一列的两个
+范数求和，再取最大值。}
+\label{table:column-bounds}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+所求量&第 $1$--$5$ 列&第 $6$--$10$ 列\\
+\midrule
+$\max_j\norm{(X_1)_j}_1$&1.29&2.65\\
+$\max_j\norm{(X_2)_j}_1$&1.01&3.03\\
+$\max_j\sum_i\norm{(X_i)_j}_1$&2.20&5.40\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[tb]
+\centering
+\caption{下列两式左端的严格下界：
+\eqref{eq:bernstein-certificate} 和 \eqref{eq:tail-certificate}。
+半间隙的每个表项都涵盖两个函数、所有指定的中心和带符号的
+半间隙以及全部 Bernstein 指标。右端点 $J$ 紧接在 $K$ 之后，
+这里按端点列表的顺序排列。}
+\label{table:sign-bounds}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+&\multicolumn{4}{c}{半间隙证书}&\\
+\cmidrule(lr){2-5}
+$K$&$m=0$&$m=1$&$m=3,4$&$7\le m\le88$&尾部\\
+\midrule
+2.36&.33&.019&.0033&.00116&.0022\\
+2.65&.34&.017&.0037&.0018&.0029\\
+3.2&.35&.033&.0061&.0026&.0036\\
+4&.36&.036&.0085&.0031&.0043\\
+6&.38&.011&.0105&.0037&.0052\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+共有 $46$ 个中心，其中 $[0,83]$ 内的七个完整剩余类块
+贡献 $42$ 个，而 $84,85,87,88$ 又贡献四个。每个中心都有
+右半间隙，且除零以外的每个中心还有左半间隙，共 $91$ 个半间隙。
+因此，符号表包含 $91\cdot2\cdot5\cdot41=37310$ 个
+单独的实数下界比较，尾部列则有十个。
+对矩阵幂和列所作的检验同样比较每一个所列范数，包括
+同一列的每个配对范数。
+
+所选的有限验证方法用 Arb 球算术直接给出数学上精确的求积数组的
+包围区间，其包含原理见
+Johansson~\citep{Johansson2017}。本地源文件
+\path{verification/numeric_balls.py} 以 $256$ 位的
+精度实现这些公式。对上界比较，要求整个球
+位于表中的截断值之下。对下界比较，则要求整个球
+位于其上。程序对刚才计数的所有指标都执行这些检验。
+表~\ref{table:power-bounds}--\ref{table:sign-bounds} 中的所有比较
+均通过这些严格包含检验。
+包络盒引理、Bernstein 值域性质和解析余项
+保证覆盖 $s$ 和 $k$ 的连续取值范围。
+
+最后，更强的截断值蕴涵上列命题中的界，具体为
+$.0031<.004$、$32.12+1.85<36$、$2.20<2.3$、$5.40<5.6$、
+$.00116>.001$ 以及 $.0022>.0021$。附录~\ref{app:floor-certificate} 给出
+第二套完整规定的向下舍入有理数计算方法，并证明
+若使用相同的更强截断值比较成功，则计入该方法的舍入误差限后，
+仍可推出命题中较宽松的界。
+\end{proof}

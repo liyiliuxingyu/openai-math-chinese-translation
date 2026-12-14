@@ -1,0 +1,219 @@
+\section{从高斯函数对到能量比较}
+\label{sec:energy}
+
+前几节构造了定理
+\ref{thm:normalized-pair} 中的 Fourier 变换对。现在我们将这对函数转化为每个高斯函数的尖锐
+能量界。这需要两个步骤。首先，由 Fourier 变换的非负性
+得到任意具有所述中心密度的局部有限
+构型的下界。其次，通过缩放与 Fourier 取补将
+归一化的函数对转化为每个正高斯参数对应的下界函数。
+随后第~\ref{sec:mixtures} 节借助正混合完成
+普适能量定理的证明。关于重整化能量与均匀背景模型能量的推论
+另见第~\ref{sec:renormalized} 节。
+
+\subsection{中心密度条件下的面积比较}
+
+回顾 $B_R$ 是以原点为中心的闭圆盘，
+$\mathcal C_R=\mathcal C\cap B_R$，且 $N_R=\#\mathcal C_R$。
+下文只用到一个几何极限 $N_R/(\pi R^2)\to1$。
+只用密度的线性规划论证由
+Cohn 和 de~Courcy-Ireland~\citep[命题~2.2]{CohnDeCourcyIreland2018} 给出，他们的背景测度
+比较沿用了 Cohn 和 Zhao~\citep[定理~3.3]{CohnZhao2014} 的方法。后者是一个装填
+定理，此处无须假设其中的排斥距离条件。
+我们对本文所用的具体辅助函数类给出这一论证。
+
+\begin{proposition}[中心圆盘密度条件下的线性规划]
+\label{prop:density-lp}
+设 $f$ 是定义在 $\R^2$ 上的实值偶 Schwartz 函数，且其 Fourier 变换
+非负。每个局部有限构型 $\mathcal C\subset\R^2$，
+只要中心圆盘密度为一，就满足
+\begin{equation}\label{eq:density-lp}
+ \liminf_{R\to\infty}\frac1{N_R}
+ \sum_{\substack{x,y\in\mathcal C_R\\x\ne y}}f(x-y)
+ \ge \widehat f(0)-f(0).
+\end{equation}
+将 $f(x-y)$ 换成 $\Phi(x-y)$ 后，同一下界仍然成立，其中
+$\Phi:\R^2\setminus\{0\}\to[0,\infty)$ 满足 $\Phi(z)\ge f(z)$。
+\end{proposition}
+
+\begin{proof}
+设有限实符号测度 $\mu,\nu$ 定义在 $\R^2$ 上，定义
+\[
+ Q(\mu,\nu)=\iint f(x-y)\,\dd\mu(x)\,\dd\nu(y),
+ \qquad
+ \widehat\mu(\xi)=\int e^{-2\pi i x\cdot\xi}\,\dd\mu(x).
+\]
+由 Fourier 反演和 Fubini 定理得
+\[
+ Q(\mu,\nu)=\int_{\R^2}\widehat f(\xi)
+       \overline{\widehat\mu(\xi)}\widehat\nu(\xi)\,\dd\xi.
+\]
+事实上，$\widehat f$ 可积，且有限测度的变换有
+界。由于 $\widehat f\ge0$，这是一个半正定型，
+因而满足 Cauchy--Schwarz 不等式。
+
+令 $a=\widehat f(0)=\int f\ge0$ 以及
+$\mu_R=\sum_{x\in\mathcal C_R}\delta_x$。若 $a=0$，则由正性知，
+$Q(\mu_R,\mu_R)/N_R\ge a$ 在 $N_R>0$ 时成立。现设 $a>0$。
+固定 $\varepsilon>0$，并令
+\[
+ \nu_R=1_{B_{(1+\varepsilon)R}}\,\dd x,
+ \qquad V_R=\pi(1+\varepsilon)^2R^2.
+\]
+对每个 $x\in B_R$，圆盘 $B_{(1+\varepsilon)R}-x$ 包含
+$B_{\varepsilon R}$。因此
+\begin{equation}\label{eq:uniform-cross-term}
+ \bigl|Q(\mu_R,\nu_R)-N_Ra\bigr|
+ \le N_R\int_{|z|\ge\varepsilon R}|f(z)|\,\dd z=o(N_R).
+\end{equation}
+该估计关于 $\mathcal C_R$ 中所有点的位置是一致的，
+它没有用到任何更小圆盘内的点数界。
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[scale=.91]
+ \fill[black!4] (0,0) circle (2.7);
+ \fill[black!10] (0,0) circle (1.8);
+ \fill[white] (1.35,.55) circle (.9);
+ \draw[thick] (0,0) circle (2.7);
+ \draw (0,0) circle (1.8);
+ \draw[dashed,thick] (1.35,.55) circle (.9);
+ \foreach \p in {(-.95,.35),(-.85,.4),(-.75,.37),(-.5,-1.1),
+                  (.15,.95),(.45,-.6),(.5,-.68),(.65,-.63),(-.2,.1)}
+   \fill \p circle (.035);
+ \fill (0,0) circle (.035) node[below right] {$0$};
+ \fill (1.35,.55) circle (.045) node[below left] {$x$};
+ \draw[->] (0,0)--(-1.56,-.9)
+   node[midway,above left] {$R$};
+ \draw[->] (1.35,.55)--(2.25,.55)
+   node[midway,above,fill=white,inner sep=1pt] {$\varepsilon R$};
+ \node at (0,3.04) {$B_{(1+\varepsilon)R}$};
+ \node at (-1.05,1.85) {$B_R$};
+ \node[align=left,anchor=west] at (3.15,.35)
+   {$x\in B_R$\quad$\Longrightarrow$\\[4pt]
+    $B_{\varepsilon R}(x)\subset B_{(1+\varepsilon)R}$.};
+\end{tikzpicture}
+\caption{比较圆盘包含半径为 $\varepsilon R$、
+ 分别以各个 $x\in\mathcal C_R$ 为中心的圆盘。这一包含关系给出了
+ 式~\eqref{eq:uniform-cross-term} 中的一致尾部误差，对成簇的点也成立。}
+\label{fig:larger-disk}
+\end{figure}
+
+\Needspace{12\baselineskip}
+面积测度的自作用项具有如下极限
+\[
+ \frac{Q(\nu_R,\nu_R)}{V_R}
+ =\int_{\R^2}f(z)
+   \frac{|B_{(1+\varepsilon)R}\cap(B_{(1+\varepsilon)R}-z)|}{V_R}
+   \,\dd z
+ \longrightarrow a.
+\]
+对每个固定的 $z$，重叠比例趋于一，且介于零
+和一之间。因此可用 $|f|$ 作为控制函数应用控制收敛定理。
+特别地，$Q(\nu_R,\nu_R)>0$ 对一切充分大的 $R$ 成立。
+由 Cauchy--Schwarz 不等式和式~\eqref{eq:uniform-cross-term} 即得
+\[
+ \frac{Q(\mu_R,\mu_R)}{N_R}
+ \ge\frac{|Q(\mu_R,\nu_R)|^2}{N_RQ(\nu_R,\nu_R)}
+ =\frac{N_R}{V_R}\frac{(a+o(1))^2}{a+o(1)}.
+\]
+由于 $N_R/V_R\to(1+\varepsilon)^{-2}$，先对 $R$ 取下极限，
+再令 $\varepsilon\downarrow0$，就证得
+\[
+ \liminf_{R\to\infty}\frac{Q(\mu_R,\mu_R)}{N_R}\ge a.
+\]
+恰有 $N_R$ 个对角项，每项都等于 $f(0)$，故去掉
+这些项即证得式~\eqref{eq:density-lp}。对 $\Phi$ 的断言可由
+每个有限非对角和的逐项比较得到。
+\end{proof}
+
+\FloatBarrier
+
+\subsection{每个高斯参数对应的尖锐函数对}
+
+归一化定理直接涵盖 $\alpha\ge1$ 的情形。
+Fourier 取补则处理 $0<\alpha<1$ 的情形。这是
+Cohn 和 Miller~\citep[第~6 节]{CohnMiller2016} 中对偶性的高斯形式。为确定
+二维情形下的因子和两个接触集，我们给出计算。
+
+\begin{lemma}[高斯对偶性]\label{lem:gaussian-duality}
+对于每个 $\alpha>0$，令 $G_\alpha(x)=e^{-\pi\alpha|x|^2}$。
+存在实值径向 Schwartz 函数 $f_\alpha$，使得逐点有
+\begin{equation}\label{eq:gaussian-sharp-pair}
+ \begin{gathered}
+ f_\alpha\le G_\alpha,\qquad \widehat f_\alpha\ge0,\\
+ f_\alpha(a)=G_\alpha(a)\quad(a\in A\setminus\{0\}),\qquad
+ \widehat f_\alpha(w)=0\quad(w\in A^*\setminus\{0\}).
+ \end{gathered}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对于 $\alpha\ge1$，取
+\[
+ k=\pi(\alpha/b-h)\ge\pi(2/\sqrt3-2/5)>2.36.
+\]
+这一初等比较在附录~\ref{sec:arithmetic} 中证明。
+设 $f$ 为定理~\ref{thm:normalized-pair} 对应于
+这个 $k$ 给出的函数，定义 $f_\alpha=ke^{-k}f$。乘因子为正，
+故 $\widehat f_\alpha\ge0$。令 $s=b|x|^2$，则
+$f_\alpha$ 的上界化为
+\[
+ ke^{-k}e^{-\pi hs}T_k(s)
+ =e^{-(\pi h+k)s}=e^{-\pi\alpha|x|^2}.
+\]
+由壳层的包含关系以及 $A^*=JA$（见第~\ref{sec:fourier} 节），每个
+非零的原格壳层和对偶格壳层都落在 $\mathcal N$ 中。因而
+式~\eqref{eq:normalized-jets} 的函数值接触条件给出式~\eqref{eq:gaussian-sharp-pair}。
+
+对于 $0<\alpha<1$，令 $\beta=1/\alpha$，使用此前
+对 $\beta>1$ 构造的函数。定义其非负的径向 Schwartz 松弛量
+\[
+ q_\beta=G_\beta-f_\beta,\qquad r_\beta=\widehat f_\beta.
+\]
+连续两次应用 Fourier 变换等于反射，而反射对
+这些径向函数没有影响。因此 $G_\beta=q_\beta+\widehat r_\beta$。
+由式
+\eqref{eq:complex-gaussian-transform} 中的二维高斯变换得
+\[
+ \beta^{-1}G_\alpha=\widehat G_\beta
+ =\widehat q_\beta+r_\beta.
+\]
+令
+\begin{equation}\label{eq:reciprocal-minorant}
+ f_\alpha=\beta\widehat q_\beta.
+\end{equation}
+则 $G_\alpha-f_\alpha=\beta r_\beta\ge0$ 且
+$\widehat f_\alpha=\beta q_\beta\ge0$。已知的接触条件表明，
+$q_\beta$ 在 $A\setminus\{0\}$ 上为零，且 $r_\beta$ 在
+$A^*\setminus\{0\}$ 上为零。由于 $A^*$ 是 $A$ 旋转所得，且两个函数
+均为径向函数，故 $q_\beta$ 在非零的对偶格壳层上也为零，
+$r_\beta$ 在非零的原格壳层上也为零。上面两个松弛量恒等式
+给出了 $f_\alpha$ 所需的接触条件。
+\end{proof}
+
+还需证明该下界等于高斯格点和。
+将固定的 Schwartz 函数 $f_\alpha$ 关于 $A$ 周期化。由 Schwartz 衰减
+知周期化所得函数光滑，在一个面积为一的
+基本单元上逐项积分得到 Fourier 系数 $\widehat f_\alpha(w)$，其中
+$w\in A^*$。这些系数绝对可和。将
+Fourier 级数在零点求值给出
+$\sum_{a\in A}f_\alpha(a)=\sum_{w\in A^*}\widehat f_\alpha(w)$。
+利用式~\eqref{eq:gaussian-sharp-pair} 并去掉原点，得到
+\begin{equation}\label{eq:gaussian-lattice-value}
+ \sum_{a\in A\setminus\{0\}}G_\alpha(a)
+ =\widehat f_\alpha(0)-f_\alpha(0).
+\end{equation}
+这里只对格作了周期化，并未假设
+竞争构型具有周期性。因此在命题~\ref{prop:density-lp} 中取 $\Phi=G_\alpha$ 即
+证得，对每个中心圆盘密度为一的局部有限构型 $\mathcal C$
+和每个 $\alpha>0$ 都有
+\begin{equation}\label{eq:gaussian-energy}
+ \liminf_{R\to\infty}\frac1{N_R}
+ \sum_{\substack{x,y\in\mathcal C_R\\x\ne y}}
+ e^{-\pi\alpha|x-y|^2}
+ \ge\sum_{a\in A\setminus\{0\}}e^{-\pi\alpha|a|^2}.
+\end{equation}
+这个标量不等式是下一节正混合论证的
+出发点。届时无须对函数 $f_\alpha$ 作
+可测选取。
