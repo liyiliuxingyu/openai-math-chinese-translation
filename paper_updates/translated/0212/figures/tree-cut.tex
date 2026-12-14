@@ -1,0 +1,79 @@
+\begin{figure}[p]
+\centering
+\begin{tikzpicture}[
+  >=Latex, font=\small,
+  cut/.style={dashed,draw=black!50},
+  treebox/.style={draw=blue!45!black,rounded corners=2pt,fill=blue!3,
+    align=center,inner sep=5pt},
+  inputbox/.style={draw=black!65,rounded corners=2pt,fill=yellow!4,
+    align=left,text width=6.7cm,inner sep=7pt}]
+\node[font=\small\bfseries] at (3.2,0) {潜在抽样结构};
+\node[font=\small\bfseries,align=center] at (11.1,0.1) {原始抽样器\\同一节点上的独立调用};
+\node at (3.2,-0.55) {祖先};
+\node[treebox] (upper) at (3.2,-1.25) {$D_j$ 的上层矩阵 $M$};
+\draw[->] (3.2,-0.78)--(upper);
+\draw[cut] (0,-1.25)--(1.0,-1.25);
+\draw[cut] (5.4,-1.25)--(6.6,-1.25);
+\node[align=left,font=\footnotesize] at (0.6,-1.78) {上层\\切分};
+\node[align=center] (middle) at (3.2,-2.05) {$\vdots$};
+\node[align=left,font=\footnotesize] at (5.45,-2.0) {$j>i$，两层\\未必相邻};
+\node[treebox] (lower) at (3.2,-2.85) {$D_i$ 的下层矩阵 $S$};
+\draw (upper)--(middle);
+\draw (middle)--(lower);
+\draw[cut] (0,-2.85)--(1.0,-2.85);
+\draw[cut] (5.4,-2.85)--(6.6,-2.85);
+\node[align=left,font=\footnotesize] at (0.6,-3.38) {下层\\切分};
+\node (ordinary) at (1.65,-3.95) {普通子节点 $C$};
+\node (special) at (4.7,-3.95) {$C_* = D_{i-1}$};
+\draw (lower)--(ordinary);
+\draw[thick,->] (lower)--(special);
+\node[align=center,text width=6.5cm,font=\footnotesize] at (3.2,-4.65)
+  {$C_*$ 是原始抽样器的潜在子节点。\\
+   第 $i$ 层修正分布不用 $D_i$ 下方的路径。};
+\node[treebox,text width=5.2cm] (own) at (11.1,-1.45)
+  {节点 $D_p$ 自身的桶\\$h_{p,v}\sim\nu_{D_p}$};
+\node[treebox,text width=5.2cm] (call) at (11.1,-3.35)
+  {截停于 $D_p$ 的祖先调用\\$h'\sim\nu_{D_p}$};
+\draw[->] (11.1,-0.5)--node[right,font=\footnotesize]
+  {新随机带}(own.north);
+\draw[->] (11.1,-2.4)--node[right,font=\footnotesize]
+  {新随机带}(call.north);
+\node[align=center,text width=5.8cm,font=\footnotesize] at (11.1,-4.65)
+  {给定各定义域及共享路径时相互独立，\\
+   任一次调用都不在另一个数组中复用。};
+\node[inputbox,anchor=north west] (left) at (-0.2,-5.35) {
+  \textbf{左侧译码器使用 $E$ 上的函数}\\[4pt]
+  $E$、直到 $D_i$ 的路径及 $A$\\[3pt]
+  完整的 $S$\\[3pt]
+  $(M_D)_{D\ne D_j,D_i}$（在 $E$ 上）\\[3pt]
+  $(h_v)_{Av\ne0}$（在 $E$ 上）\\[4pt]
+  \footnotesize 不提供 $a_i$ 或投影元数据。
+};
+\node[inputbox,anchor=north east] (right) at (14.5,-5.35) {
+  \textbf{右侧译码器使用 $O$ 上的函数}\\[4pt]
+  $O$、直到 $D_i$ 的路径、$A$ 及 $a_i$\\[3pt]
+  只有 $S\bmod\langle a_i\rangle$\\[3pt]
+  $(M_D)_{D\ne D_j,D_i}$（在 $O$ 上）\\[3pt]
+  $(h_v)_{Av\ne0}$（在 $O$ 上）\\[4pt]
+  \footnotesize 不提供 $S$ 的缺失分量。
+};
+\node[fit=(left)(right),inner sep=0pt] (cards) {};
+\node[align=center,text width=14cm,below=5mm of cards.south]
+  {两个译码器均不会收到上层隐藏和
+   $X=\sum_{0\ne v\in\ker A}v\otimes h_v$。};
+\end{tikzpicture}
+\caption{切分及提供给译码器的信息。
+选出的层满足 $j>i$。树表示潜在的抽样
+选择，上层切分比较忘掉了 $D_j$ 下方的路径。
+调用示意图显示的是原始抽样器。在修正切分处，这些调用
+都换成切分空间中的独立均匀抽样。
+同一节点自身的桶与在该节点截停的祖先调用使用不同的
+随机带，给定各定义域及共享路径时，它们相互独立。
+两个方框概述了用于分析的输入，见式
+~\eqref{eq:upper-left-input}--\eqref{eq:upper-right-input}，其中 $W=\ker A$。
+左侧收到完整的 $S$，但不收到 $a_i$。右侧收到 $a_i$，
+而对于 $S$ 则只收到其商。两侧均收到满足 $Av\ne0$ 的上层桶，
+分别在各自的定义域上给出。这些分析记录不同于
+原始游戏的典范划分键。}
+\label{fig:tree-cut}
+\end{figure}
