@@ -12,10 +12,12 @@ def run(*args, cwd=None):
 def indexes(path):
     data = read(path)
     return (dict(re.findall(r'\\newlabel\{([^}]+)\}\{\{([^}]*)\}', data)),
-            dict(re.findall(r'\\bibcite\{([^}]+)\}\{([^}]*)\}', data)))
+            dict(re.findall(r'\\bibcite\{([^}]+)\}\{(.+)\}', data)))
 def build(source, engine, entry, target):
     shutil.copytree(source, target)
-    for i in range(3):
+    # A full plainnat citation list may shift the table of contents on the third pass.
+    passes = 4 if r'\bibliographystyle{plainnat}' in read(source/(entry+'.tex')) else 3
+    for i in range(passes):
         result = subprocess.run([engine, '-no-shell-escape', '-halt-on-error',
                                  '-interaction=nonstopmode', entry+'.tex'],
                                 cwd=target, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -31,6 +33,40 @@ def build(source, engine, entry, target):
     if issues:
         raise ValueError(issues)
     return indexes(target/(entry+'.aux'))
+def check_draft(plan):
+    """Check a partial manuscript, never package the mixed test output."""
+    from structure import compare
+    spec = plan["draft"]
+    n = plan["next_index"]
+    if spec["index"] != n or not spec["pending"] or n <= plan["completed_count"]:
+        raise ValueError("无效的在译断点")
+    en = ROOT/f"original/{n:04d}/build"
+    zh = ROOT/f"translated/{n:04d}"
+    listing = json.loads(read(ROOT/f"next-{n}.json"))
+    for item in listing["source_files"]:
+        path = en.parent/item["path"].removeprefix(listing["source_dir"]+"/")
+        data = path.read_bytes()
+        if hashlib.sha1(b"blob %d\0"%len(data)+data).hexdigest() != item["sha"]:
+            raise ValueError(f"原稿对象不符 {path}")
+    report = compare(en, zh, pending=spec["pending"])
+    if not report["ok"] or report != json.loads(read(ROOT/spec["report"])):
+        raise ValueError(f"在译部分结构不一致 {report['errors'][:10]}")
+    with TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        mixed = tmp/"inputs"
+        shutil.copytree(zh, mixed)
+        for file in spec["pending"]:
+            (mixed/file).parent.mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(en/file,mixed/file)
+        a = build(en, "pdflatex", "main", tmp/"en")
+        b = build(mixed, "xelatex", "main", tmp/"test")
+        if n == 135:
+            from cmex import repair
+            repair(tmp/"test/main.pdf",tmp/"copyable.pdf")
+        if a != b or (len(a[0]),len(a[1])) != (spec["numbered_labels"],spec["bibcite_count"]):
+            raise ValueError("在译稿标签、编号或引文变化")
+        print(f"在译 {n}，{len(spec['pending'])} 节仅以英文原文试编，不计入全文。")
+
 def check(row):
     en = ROOT/row['original']
     zh = ROOT/row['entrypoint']
@@ -42,6 +78,9 @@ def check(row):
     with TemporaryDirectory() as tmp:
         a = build(en.parent/'build', 'pdflatex', review.get('english_entry','paper'), Path(tmp)/'en')
         b = build(zh.parent, 'xelatex', 'main', Path(tmp)/'zh')
+        if row["index"] == 135:
+            from cmex import repair
+            repair(Path(tmp)/"zh/main.pdf",Path(tmp)/"copyable.pdf")
         if a != b or (len(a[0]), len(a[1])) != (review['numbered_labels'], review['bibcite_count']):
             raise ValueError('标签、编号或文献引用变化')
         print(row['index'], structural['counts'], 'aux OK')
@@ -62,3 +101,6 @@ if __name__ == '__main__':
     for row in plan['papers']:
         if row['index'] >= 128:
             check(row)
+
+    if "draft" in plan:
+        check_draft(plan)

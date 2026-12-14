@@ -1,7 +1,7 @@
 """Check a parallel LaTeX tree (paper.tex or main.tex -> main.tex).
 
 Python 3.11+. This checks structure, not translation quality or proof validity.
-Supports inline thebibliography (0128, 0129, 0132) and plain and amsplain BibTeX (0130–0131, 0133–0134).
+Supports inline thebibliography (0128, 0129, 0132) and plain, amsplain and plainnat BibTeX (0130–0131, 0133–0135).
 For the latter, archive main.bbl from the original and append Chinese titles
 to its entries in references.tex. CI should regenerate the bbl independently.
 Source and translation must keep the same blank-line paragraph boundaries.
@@ -125,13 +125,13 @@ def features(s):
 
 
 def preamble(s):
-    decl = re.findall(r"^\\(?:newcommand|DeclareMathOperator|numberwithin|theoremstyle|author).*$", s, re.M)
+    decl = re.findall(r"^\\(?:newcommand|DeclareMathOperator|numberwithin|theoremstyle|author|renewcommand\{\\thesection\}).*$", s, re.M)
     decl = [x for x in decl if not x.startswith(r"\newcommand{\DoNotLoadEpstopdf}")]
     theorem = re.sub(r"(\\newtheorem\{[^}]*\}(?:\[[^]]*\])?)\{[^}]*\}", r"\1{}", s)
     return [tokens(v) for v in decl + re.findall(r"^\\newtheorem.*$", theorem, re.M)]
 
 
-def compare(original, translated):
+def compare(original, translated, *, pending=()):
     errors, files, totals = [], {}, Counter()
     labels, keys, refs, cited, included = [], [], set(), set(), set()
     en = {x.relative_to(original).as_posix() for x in original.rglob("*.tex")}
@@ -147,7 +147,12 @@ def compare(original, translated):
     bibtex = bool(bib)
     if bibtex:
         bibfile = bib[1] + ".bib"
-        style = "amsplain" if bib[1] == "references/references" else "plain"
+        styles = re.findall(r"\\bibliographystyle\{([^}]+)\}", main_source)
+        if len(styles) != 1 or (styles[0],bib[1]) not in {
+            ("amsplain","references/references"), ("plain","references"), ("plainnat","references")
+        }:
+            raise ValueError("Unexpected BibTeX style or bibliography path")
+        style = styles[0]
     if bibtex:
         if "references.tex" in en:
             raise ValueError("Unexpected mixture of BibTeX and references.tex")
@@ -156,6 +161,16 @@ def compare(original, translated):
         if not dbkeys or len(dbkeys) != len(set(dbkeys)):
             errors.append(["references.bib", "empty bibliography or duplicate key"])
         targets[Path(entry).with_suffix(".bbl").name] = "references.tex"
+    # For a checkpoint, read future labels and citations from the original.
+    # No untranslated section may be present in the translated tree.
+    # The command line used for publication never permits pending sections.
+    for name in pending:
+        if name not in en or not name.startswith("sections/") or name in zh:
+            raise ValueError(f"Invalid pending section {name}")
+        src = read(original / name)[0]
+        labels.extend(LABEL.findall(src))
+        cited.update(key for _, _, group in citations(src) for key in group)
+        del targets[name]
     if set(targets.values()) != zh:
         raise ValueError(f"TeX inventory mismatch: {sorted(set(targets.values()) ^ zh)}")
     for name, target in sorted(targets.items()):
@@ -185,6 +200,10 @@ def compare(original, translated):
             b = "".join(r"\input{" + path + "}" for path in modules(pb)) + b
             if bibtex:
                 # Check style and path separately; only normalize the citation loader.
+                if style == "plainnat":
+                    a = a.replace(r"\bibliographystyle{plainnat}", r"\bibliographystyle{plain}")
+                    if re.findall(r"\\usepackage\[[^]]*\]\{natbib\}",pa) != re.findall(r"\\usepackage\[[^]]*\]\{natbib\}",pb):
+                        errors.append([name,"natbib options changed"])
                 if style == "amsplain":
                     a = a.replace("\\bibliographystyle{amsplain}\n\\bibliography{references/references}",
                                   "\\bibliographystyle{plain}\n\\bibliography{references}")
@@ -192,7 +211,7 @@ def compare(original, translated):
                 a, n = re.subn(r"\\bibliographystyle\{plain\}\s*\\bibliography\{references\}",
                                lambda _: r"\input{references}", a)
                 if n != 1 or r"\bibliography{" in b:
-                    errors.append([name, "expected one plain BibTeX source and one translated input"])
+                    errors.append([name, "expected one BibTeX source and one translated input"])
                 b = b.replace(r"\input{references.tex}", r"\input{references}")
             if r"\documentclass[11pt]{amsart}" in pa and r"\subjclass" in pa:
                 # amsart prints the title after collecting the abstract,
@@ -241,6 +260,10 @@ def compare(original, translated):
                 y = TITLE.sub("", y).strip()
                 if x.strip() != y:
                     errors.append([name, idx, "original citation altered"])
+            elif name.endswith(".bbl") and idx == 1 and style == "plainnat":
+                # plainnat supplies the URL/DOI definitions before item 1.
+                if x != y or not x.startswith(r"\begin{thebibliography}"):
+                    errors.append([name, idx, "plainnat bibliography preamble altered"])
             elif not HAN.search(y) and x.strip() != y.strip() and re.search(r"[A-Za-z]{4}", x):
                 errors.append([name, idx, "missing Chinese prose"])
             elif not HAN.search(y) and re.search(r"\b[a-zA-Z]{3,}\s+[a-zA-Z]{3,}\b", x):
@@ -284,9 +307,9 @@ def compare(original, translated):
             errors.append(["BibTeX keys not found in references.bib", missing])
         if unused := sorted(set(keys) - cited):
             errors.append(["uncited BibTeX entries", unused])
-    if mismatch := included ^ (zh - {"main.tex"}):
+    if mismatch := included ^ ((zh - {"main.tex"}) | set(pending)):
         errors.append(["input inventory", sorted(mismatch)])
-    return dict(ok=not errors, scope="Parallel TeX structure only, not semantic or mathematical verification",
+    return dict(ok=not errors, scope=("Draft modules only" if pending else "Parallel TeX structure only, not semantic or mathematical verification"),
                 files=files, counts=totals, errors=errors)
 
 

@@ -30,14 +30,15 @@
 - [ComparatorChallenges](lean/ComparatorChallenges/) 存放供比较器使用的命题及其配置。命题中的 `sorry` 等占位符由上游保留。可从[总索引](ENTRIES.md)进入证明模块。
 - [OAI.lean](lean/OAI.lean) 直接导入的 928 个模块、全部 456 份比较器配置引用的入口和上游成果清单标出的 233 个声明文件均已收入。
 - 文件路径、声明所在行号、标识符和证明脚本按底本保留。含译文的文件使用原有空行加注中文副本标记。无空行时，标记与已有行注释同行。原有许可和署名照录，见 [Apache 2.0 许可](lean/LICENSE) 和 [Hodge 项目的第三方归属声明](lean/ComparatorChallenges/HodgeConjectureCMAbelianVarieties/NOTICE)。
-- 目前是逐批收入的源码副本，部分导入模块尚未收入。源文件核对不等于 Lean 内核验证。第 0011 批的[英文原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Abelian/)与副本已逐项核对 Git 对象、注释边界和非注释文本。该批六个模块未编译，未运行 Comparator。
-- 第 0012 批（2026-12-14）的 13 份[英文原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Abelian/)与中文副本已逐一核对 Git 对象、SHA-256、行数、注释边界和非注释文本。该批的 Schemes.lean 已编译，其余 12 个模块未验证，未运行 Comparator。
+- 目前是逐批收入的源码副本，部分导入模块尚未收入。源文件核对不等于 Lean 内核验证。第 0011 批的[英文原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Abelian/)与副本已逐项核对 Git 对象、注释边界和非注释文本。该批 2 个模块已编译，4 个未验证，未运行 Comparator。
+- 第 0012 批（2026-12-14）的 13 份[英文原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Abelian/)与中文副本已逐一核对 Git 对象、SHA-256、行数、注释边界和非注释文本。该批的 Schemes.lean 等 4 个模块已编译，其余 9 个模块未验证，未运行 Comparator。
 - 第 0013 批（2026-12-14）的 15 份[英文原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)与中文副本已逐一核对 Git 对象、SHA-256、行数、注释边界和非注释文本。该批的 ComplexExtension.lean 已编译，其余 14 个模块未验证，未运行 Comparator。
-- 最新批次为 0014（2026-12-14）。本批 15 份[英文原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)与中文副本已逐一核对 Git 对象、SHA-256、行数、注释边界和非注释文本。本批未编译，未运行 Comparator，下一文件为 `OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/BasisEmbeddingFieldCriterion.lean`。
+- 最新批次为 0014（2026-12-14）。本批 15 份[英文原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)与中文副本已逐一核对 Git 对象、SHA-256、行数、注释边界和非注释文本。本批 4 个模块已编译，11 个未验证，未运行 Comparator，下一文件为 `OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/BasisEmbeddingFieldCriterion.lean`。
 
 ## 编译实测
 
 2026 年 12 月 14 日的 [Actions 作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49259590562/job/151549897370) 在锁定的 Lean 4.34.1、mathlib 和 Linux 环境下分别编译了 RootAlias.lean、Schemes.lean 和 ComplexExtension.lean。[逐文件摘要、工具链及提交](validation/0013.json)可用于复核。第 0011–0013 批的 34 个模块中，这次编译通过 2 个，其余 32 个待验证。先前本地 Windows 下载锁定工具链超时，以上结果取自 Actions。未运行 Comparator。
+- [锁定版编译记录](validation/0014.json)及 [Actions 日志](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49271658269/job/151591194842)对应提交 944aeba。第 0011–0014 批共 49 份，其中 11 份在 Lean 4.34.1 和匹配的 mathlib 下编译通过，另 38 份未验证。第 0014 批通过 4 份，11 份未验证。RootAlias 另外通过。Comparator 未运行。批次文件保留入库时的状态。
 
 ## 核对与接续
 
