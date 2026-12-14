@@ -18,15 +18,16 @@
 | 0008 | [群环](lean/OAI/Algebra/GroupRing/)的其余模块 | 122 | 97 | 863 |
 | 0009 | 域论、李理论、平行直线、幺半范畴策略及矩阵赋号的算术模块 | 113 | 16 | 46 |
 | 0010 | [Finitistic](lean/OAI/Algebra/Finitistic/) 的其余模块 | 545 | 528 | 1,703 |
+| [0011](batches/0011.json) | [阿贝尔概形](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Abelian/)的反对角线、基变换、特征标平均、整性和自同态环 | 6 | 6 | 16 |
 
-已纳入 **4,027** 个文件，其中 2,034 个含中文译文，共译 **9,466** 处注释。另有 207,615 个待处理。1,992 个原文件没有注释，按原样收录。1 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **4,033** 个文件，其中 2,040 个含中文译文，共译 **9,482** 处注释。另有 207,609 个待处理。1,992 个原文件没有注释，按原样收录。1 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
 - [ComparatorChallenges](lean/ComparatorChallenges/) 存放供比较器使用的命题及其配置。命题中的 `sorry` 等占位符由上游保留。可从[总索引](ENTRIES.md)进入证明模块。
 - [OAI.lean](lean/OAI.lean) 直接导入的 928 个模块、全部 456 份比较器配置引用的入口和上游成果清单标出的 233 个声明文件均已收入。
 - 文件路径、声明所在行号、标识符和证明脚本按底本保留。含译文的文件使用原有空行加注中文副本标记。无空行时，标记与已有行注释同行。原有许可和署名照录，见 [Apache 2.0 许可](lean/LICENSE) 和 [Hodge 项目的第三方归属声明](lean/ComparatorChallenges/HodgeConjectureCMAbelianVarieties/NOTICE)。
-- 目前是逐批收入的源码副本，部分导入模块尚未收入。源文件核对不等于 Lean 内核验证。本批未运行 Lake 编译或 Comparator。
+- 目前是逐批收入的源码副本，部分导入模块尚未收入。源文件核对不等于 Lean 内核验证。第 0011 批的[英文原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Abelian/)与副本已逐项核对 Git 对象、注释边界和非注释文本。本批六个模块未编译，未运行 Comparator，下一文件为同一目录内的 FamilyMapRigidity.lean。
 
 ## 核对与接续
 

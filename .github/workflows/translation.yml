@@ -1,0 +1,162 @@
+name: Translation checks
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  schedule:
+    - cron: '26 21 * * *'
+  workflow_dispatch:
+    inputs:
+      build_batch:
+        description: '另在完整上游源码中构建最近批次的 Lean 目标'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: math-zh-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: false
+env:
+  PYTHONUTF8: '1'
+  SOURCE_DATE_EPOCH: '1790208000'
+jobs:
+  upstream:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools
+            paper_updates
+      - run: python3 tools/upstream.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upstream
+          path: runtime/upstream.json
+          if-no-files-found: error
+  papers:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install TeX and PDF tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-xetex texlive-lang-chinese texlive-latex-extra texlive-fonts-recommended texlive-science lmodern
+          python -m pip install PyMuPDF==1.26.6
+      - run: python tools/check.py
+      - name: Rebuild and compare every page
+        run: |
+          python paper_updates/combine.py
+          mkdir -p runtime/release
+          cp paper_updates/runtime/OpenAI-math-001-*-zh.{pdf,json} runtime/release/
+          python tools/package.py
+          (cd runtime/release && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-books
+          path: runtime/release/
+          retention-days: 7
+          if-no-files-found: error
+          compression-level: 0
+  lean:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: openai_math/lean_zh
+      - name: Check comments and non-comment digests
+        working-directory: openai_math/lean_zh
+        run: |
+          python3 -m unittest
+          python3 verify.py
+          python3 check_batch.py
+          python3 inventory.py --next 5
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: d13f23b723b8a846827a245b89c10fc7d3f11612
+          path: mathlib
+          persist-credentials: false
+      - name: Compile RootAlias with the pinned toolchain and mathlib
+        working-directory: mathlib
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y elan zstd
+          source_root="$GITHUB_WORKSPACE/openai_math/lean_zh/lean"
+          pin=$(cat "$source_root/lean-toolchain")
+          test "$pin" = "$(cat lean-toolchain)"
+          elan toolchain install "$pin"
+          lake env lean --version
+          lake exe cache get Mathlib/Util/AliasIn.lean
+          lake env lean -DautoImplicit=false "$source_root/OAI/Internal/RootAlias.lean"
+          echo "仅编译 RootAlias.lean，工具链 $pin。其余模块不计为编译通过。" >> "$GITHUB_STEP_SUMMARY"
+  full-batch:
+    if: github.event_name == 'workflow_dispatch' && inputs.build_batch
+    runs-on: ubuntu-latest
+    timeout-minutes: 245
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: openai_math/lean_zh
+      - uses: actions/checkout@v4
+        with:
+          repository: openai/math
+          ref: 0a7d702ba75db81ba09de7600adeefcd637588c1
+          path: upstream
+          persist-credentials: false
+          sparse-checkout: lean
+      - name: Compare upstream Git blobs and build the newest translation batch
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y elan zstd
+          python3 openai_math/lean_zh/verify.py --upstream upstream
+          cp -R openai_math/lean_zh/lean/. upstream/lean/
+          batch=$(ls openai_math/lean_zh/batches/*.json | sort | tail -1)
+          jq -r '.files[].path | sub("\\.lean$";"") | gsub("/";".") | "+" + .' "$batch" > "$RUNNER_TEMP/targets"
+          cd upstream/lean
+          elan toolchain install "$(cat lean-toolchain)"
+          lake exe cache get
+          mapfile -t modules < "$RUNNER_TEMP/targets"
+          test "${#modules[@]}" -gt 0
+          lake build "${modules[@]}"
+          cat "$RUNNER_TEMP/targets" >> "$GITHUB_STEP_SUMMARY"
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'liyiliuxingyu/openai-math-chinese-translation'
+    needs: [papers, lean, upstream]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-books
+          path: release
+      - working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          book=$(ls OpenAI-math-001-*-zh.pdf)
+          tag="zh-${book:16:3}-${GITHUB_SHA:0:12}"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" ./* --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" ./* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "${book%.pdf}" --notes "含合订本、逐页核验记录、续作源文件和 SHA-256。Lean 常规编译限于 RootAlias。未独立证明论文结论。"
+          fi

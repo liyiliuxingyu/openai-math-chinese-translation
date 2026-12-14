@@ -1,0 +1,30 @@
+# 中文全译工程的校验和恢复
+
+以 [progress.json](paper_updates/progress.json) 和 [逐篇清单](paper_updates/catalogue-748.csv) 为准。旧的 openai_math/handoff_state.json 只记载第 112 篇时的状态。VP 旧稿、独立附稿和同题异版各自登记。第 712–748 篇都在全文计划中。
+
+## 接续翻译
+
+1. 对照 main 和未合并的 PR。新建分支，从 next_source 的 next_line 开始，核对 next-编号.json 中的 Git 对象。按主文件的输入顺序保留全部原稿与译文，更新 [术语表](paper_updates/glossary.tsv)。
+2. 逐段独立校读，按篇记录原稿疑点、图表和文献译名。中文使用 ctexart，编译三次。渲染每一页，核对跳转和页边界。人工审校及数值复算须另记范围。编译和公式比对不能证明定理。
+3. 将单行本、可编辑文件、结构记录和校读报告归档。先从第 112 篇基线重建并逐页校验，再更新逐篇页码、报告、两级说明、清单及 SHA256SUMS。未完成的章节只记录断点，不计入全文数字。不同 TeX 环境的 PDF 字节可能不同，已发布文件的摘要以对应版本为准。
+4. 推送并发起 PR，等待校验，合并后复核主分支、发布页及下一篇原稿。无需在仓库写入凭据。
+
+## 在仓库根目录检查
+
+使用 Python 3.12、TeX Live（XeLaTeX、pdfLaTeX、ctex、Fandol）及 PyMuPDF 1.26.6。Windows 运行时启用 Python UTF-8 模式。命令在干净检出中执行，重建目标应尚不存在。
+
+~~~sh
+python tools/check.py
+python tools/upstream.py
+(cd openai_math/lean_zh && python -m unittest && python verify.py && python check_batch.py && python inventory.py --next 10)
+python paper_updates/combine.py
+mkdir -p runtime/release
+cp paper_updates/runtime/OpenAI-math-001-*-zh.{pdf,json} runtime/release/
+python tools/package.py
+~~~
+
+[工作流](.github/workflows/translation.yml) 对分支推送和 PR 执行构建。第 128 篇起逐篇重编中英文并核对结构、标签和文献编号。早期各篇采用存档构建证据，第 113 篇起复核文件摘要。合订本逐页比对文本、尺寸、链接及书签。每日上午 05:26（北京时间）检查上游路径、题名和 Git 对象，结果见 upstream 构件。发现新增、撤列、同题或修订时保留旧版，人工核对后再调整计划。2026-12-14 实测上游 0a7d702，目录 748 篇，另列 VP，未发现相对于扩充版的变更。
+
+Lean 常规检查覆盖已登记副本去除注释后的摘要，第 0011 批起附带原件的批次还逐项比较。常规编译用锁定工具链和 mathlib 编译 RootAlias。手动勾选 build_batch 可检出完整上游 Lean 目录，对照所有原件并构建最新批次目标。不能把单个模块的结果计作全库通过。本机在非锁定版本 4.37.0-rc2 上单独编译过 RootAlias，新增的六个模块仍待锁定版验证。工具链及依赖见 [lean-toolchain](openai_math/lean_zh/lean/lean-toolchain) 和 [lake-manifest.json](openai_math/lean_zh/lean/lake-manifest.json)。
+
+主分支推送通过常规检查后，发布任务以该提交为目标创建独立标签及 Release。仅该任务需要写权限。发布包包含合订本、该次重建的检查记录、续作 ZIP 和摘要。ZIP 略去可再生缓存、历史合订本和会话存档。按 SOURCE_COMMIT.txt 的提交从公开仓库补取 openai_math/output 中的第 112 篇合订本即可重建，基线 SHA-256 见 progress.json。旧原件及历史工程可从同一提交恢复。不要以本地重建摘要覆盖旧发布记录。
