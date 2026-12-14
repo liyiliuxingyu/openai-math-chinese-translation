@@ -1,0 +1,207 @@
+\section{正则化与纤维估计的相乘}\label{reg:section}
+
+首先记录关于有限树的两个事实。两者都不要求对原测度作密度
+下界估计。二进立方体取半开形式，因而
+它们确实构成可测分划。通过固定的平移和
+伸缩，可将每个所考虑的测度置于一个单位立方体中。
+将测度分解为二进正则测度的相关做法见
+\cite[推论~3.5]{KS2019}。这里证明我们所需的版本。
+
+\begin{lemma}[正则类]\label{reg:regularization}
+设 $n\ge1$，令 $\rho$ 为定义在一个单位二进立方体上的概率测度，该立方体位于
+$\R^n$ 中，并置 $R=2^N$。对于每个固定的 $0<\lambda<1$ 以及所有
+充分大的 $N$，存在两两不交的集合 $E_\alpha$，
+每个集合都是深度为 $N$ 的立方体的并，且具有以下性质。
+\begin{enumerate}
+\item 这些集合的数目至多为 $N^{C_n/\lambda}$，每个都满足
+      $\rho(E_\alpha)\ge R^{-\lambda}$，且
+      \[
+      \rho\Bigl(\R^n\setminus\bigcup_\alpha E_\alpha\Bigr)
+      \le R^{-2}+N^{C_n/\lambda}R^{-\lambda}
+      =R^{-\lambda+o(1)}.
+      \]
+\item 对于 $\rho_\alpha=\rho|_{E_\alpha}/\rho(E_\alpha)$，存在
+      一个不减的 $n$-Lipschitz 函数 $m_\alpha:[0,1]\to[0,n]$，
+      它满足 $m_\alpha(0)=0$，且使每个深度为 $j$ 的被占用立方体
+      均满足
+      \begin{equation}\label{reg:cell-mass}
+      R^{-m_\alpha(j/N)-C_n\lambda}
+      \le\rho_\alpha(Q)\le
+      R^{-m_\alpha(j/N)+C_n\lambda},\qquad 0\le j\le N.
+      \end{equation}
+\item 若 $\rho(B(x,r))\le Kr^s$ 对 $R^{-1}\le r\le1$ 成立，其中
+      $0\le s\le n$ 且 $K\ge1$，则
+      \begin{equation}\label{reg:profile-lower-bound}
+      m_\alpha(u)\ge su-C_n\lambda-\log_R K,
+      \qquad 0\le u\le1.
+      \end{equation}
+\end{enumerate}
+这里及下文中的被占用立方体指对
+指定类有正质量的立方体。特别地，对于被占用的立方体 $P\subset Q$，若其深度分别为
+$b\ge a$，则
+\begin{equation}\label{reg:conditional-mass}
+\frac{\rho_\alpha(P)}{\rho_\alpha(Q)}
+ =R^{-[m_\alpha(b/N)-m_\alpha(a/N)]\pm C_n\lambda}.
+\end{equation}
+各常数只依赖于 $n$，而 $N$ 的阈值可以依赖于
+$\lambda$。
+\end{lemma}
+
+\begin{proof}
+舍去深度为 $N$ 且质量小于 $R^{-n-2}$ 的立方体。这样的立方体至多有
+$R^n$ 个，故损失的质量至多为 $R^{-2}$。选取深度
+\[
+0=j_0<j_1<\cdots<j_J=N,
+\qquad j_i-j_{i-1}\le\lambda N+1,
+\qquad J\le C/\lambda.
+\]
+按每个剩余叶节点的质量所在的二进区间给它赋予初始标号。可能的
+初始标号有 $O_n(N)$ 个。沿选定的深度逐次向上
+处理。若 $\ell$ 为深度 $j_i$ 处的一个标号，则在每个
+深度为 $j_{i-1}$ 的父节点内，计算深度为 $j_i$ 且带有标号 $\ell$ 的子节点数。将
+$\ell$ 以该正计数所在的二进区间加以扩展。把这一扩展后的标号
+赋予该父节点中标号为 $\ell$ 的所有叶节点。一个父节点可带有
+多个标号，但标号不同的叶节点集
+互不相交。每次扩展时，计数所在的二进区间至多有 $O_n(N)$ 种
+可能。因而最终标号的数目至多为
+$N^{C_n/\lambda}$，这里对充分大的 $N$ 作了常数调整。
+
+固定一个最终标号。对每个 $i$，存在正整数 $b_i$，
+它是二的幂，使得每个深度为 $j_{i-1}$ 的被占用父节点中，
+属于此标号的被占用子节点数介于 $b_i$ 和 $2b_i$ 之间，这些子节点的深度为 $j_i$。
+为核实这些比较在后面的扩展中依然成立，固定一个
+部分标号以及当前选定深度上的一个节点。该节点中带有
+这个标号的所有叶节点都得到同一扩展，它由该节点的
+父节点和旧标号确定。在后来继续向上的每一步，扩展
+在整个组上仍保持一致。因此沿选定深度
+作逆向归纳可知，对任一最终标号，先前的各组子节点
+都是整组保留或整组删去的，从不会把同一组拆开。
+所以各次分支数的比较同时成立。此外，
+\[
+1\le b_i\le 2^{n(j_i-j_{i-1})}.
+\]
+所有叶节点的质量都位于同一二进区间内。因此，在选定
+节点下方对叶节点计数，再对最终的类作归一化，可得
+\[
+\rho_\alpha(Q)=2^{\pm C J}
+                  \Bigl(\prod_{h\le i}b_h\Bigr)^{-1}
+\quad\text{在深度 }j_i.
+\]
+定义
+\[
+m_\alpha(j_i/N)=\frac1N\sum_{h\le i}\log_2b_h
+\]
+并作线性插值。所得函数的斜率确实位于闭区间 $[0,n]$ 内。在
+中间深度处，一个被占用立方体包含在它的上一个
+选定深度的父立方体中，并包含下一个
+选定深度的某个被占用后代立方体。跨过这段间隔时，质量可能的变化以及
+剖面的变化均至多为 $R^{n\lambda+O_n(1/N)}$。
+其余比较误差为 $2^{O(J)}$，它以 $R$ 为底的
+对数为 $O(1/(\lambda N))$。对于固定的 $\lambda$ 和充分
+大的 $N$，由这些误差即得式~\eqref{reg:cell-mass}。
+
+将原质量小于 $R^{-\lambda}$ 的最终各类舍去。
+其总质量不超过标号个数乘以
+$R^{-\lambda}$，如所断言的那样。对任一保留的类，归一化
+至多使原有球估计的上界乘以 $R^\lambda$。
+用有界多个球覆盖深度为 $j$ 的立方体，球的半径为
+$2^{-j}$，得到
+\[
+\rho_\alpha(Q)\le C_nKR^\lambda2^{-sj}.
+\]
+与式~\eqref{reg:cell-mass} 中的下界比较，
+即证得式~\eqref{reg:profile-lower-bound} 在整数深度处成立，
+其中增大了只依赖于维数的常数。由线性插值，对
+每个 $u$ 该式均成立。将式~\eqref{reg:cell-mass} 的两个实例相除，
+即得式~\eqref{reg:conditional-mass}。
+\end{proof}
+
+为在关于尺度的紧性论证中使用，上述证明还给出了
+次幂级正则性的如下确切解释。若
+$\lambda=\lambda_N\to0$ 的速度足够慢，使得
+$\lambda_N^2N/\log N\to\infty$，则类的数目、质量比较中的所有
+损失以及保留下来的各类的归一化损失
+均为 $R^{o(1)}$，同时舍去的质量趋于零。它们的
+剖面严格保持 $n$-Lipschitz 性。仅由这项
+观察并不能断言舍去的质量按固定幂次衰减。
+要得到固定的正删除指数，须在相关紧性论证之后
+选取一个固定的小
+正则化参数。
+
+\begin{lemma}[密度剪枝与相乘]\label{reg:pruning-multiplication}
+设 $\rho$ 为源概率测度，$\nu$ 为有限的固定点测度，
+二者都定义在 $\R^n$ 上。
+设 $0\le a_0<\cdots<a_J\le N$ 为一组固定的有限多个
+二进深度。假设在所考察的集合上，固定点与源点之间的距离
+介于两个固定的正常数之间。令 $G'$ 为可测
+点对集。对每个 $j<J$，设存在一个可测集
+$E_j\supset G'$ 和一个数 $f_j\ge0$，使得每个
+$(x,z)\in G'$，其中 $z\in Q$ 且立方体的深度为 $a_j$，都满足
+\begin{equation}\label{reg:local-fibre}
+\rho\{z'\in Q\cap(E_j)_x:
+     |\pi_x(z')-\pi_x(z)|\le C2^{-a_{j+1}}\}
+ \le f_j\rho(Q).
+\end{equation}
+常数 $C$ 可以取为任一充分大的固定常数，
+它依赖于几何性质以及下文将使用的固定
+角宽。对每个 $e>0$，可以删去质量至多为
+$(J+1)R^{-e}\nu(\R^n)$ 的点对（从 $G'$ 中删去），得到 $G''$，使得对每个
+固定点 $x$、每个初始立方体 $Q_0$（深度为 $a_0$）和每个球面上的
+球 $B$（半径为 $C_12^{-a_J}$），
+\begin{equation}\label{reg:multiplied-fibre}
+\rho\{z\in Q_0\cap G''_x:\pi_x(z)\in B\}
+ \le R^{eJ}\Bigl(\prod_{j=0}^{J-1}f_j\Bigr)\rho(Q_0).
+\end{equation}
+即使固定点和源点之间没有正的距离下界，也有完全相同的结论，
+条件是式~\eqref{reg:local-fibre} 改为检验到
+整条直线 $x+\R(z-x)$ 的垂直距离，宽度取 $C2^{-a_{j+1}}$，
+且固定点集与源集仍有界，并已去掉对角线上的
+点对。
+\end{lemma}
+
+\begin{proof}
+对每个端点深度，删去满足下列条件的点对 $(x,z)\in G'$，即相应的源
+立方体 $Q$ 满足
+\[
+\rho(Q\cap G'_x)<R^{-e}\rho(Q).
+\]
+对固定的投影中心，在一个深度删去的源总质量至多为
+$R^{-e}$，这只要对不交的立方体求和即可。再对固定点
+积分并用并集估计就证明了删去量的界。注意
+该密度条件涉及的是最后这次删去以前的 $G'$。无须对
+$G''$ 作密度断言。
+
+固定 $x,Q_0,B$。若某个端点深度的立方体含有
+$Q_0\cap G''_x$ 中的一个点，且该点的方向位于 $B$ 中，就称这一立方体被命中。在被命中的父立方体
+$Q$ 内，其深度为 $a_j$，选取一个这样的点 $z_Q$。若子立方体 $P$
+在深度 $a_{j+1}$ 处被命中，则选取相应的一点 $z_P$。映射
+$\pi_x$ 在与固定点分离的源集上一致 Lipschitz，故每个
+$z'\in P\cap G'_x$ 都满足
+\[
+|\pi_x(z')-\pi_x(z_Q)|
+ \le C_22^{-a_{j+1}}+2C_12^{-a_J}
+ \le C2^{-a_{j+1}}.
+\]
+由于 $G'\subset E_j$，由式~\eqref{reg:local-fibre} 以及
+每个被命中子立方体在删去前的密度可得
+\[
+\sum_{\substack{P\subset Q\\P\text{ 被命中的深度为 }a_{j+1}}}\rho(P)
+ \le R^e\sum_{P\text{ 被命中}}\rho(P\cap G'_x)
+ \le R^ef_j\rho(Q).
+\]
+将此不等式从 $Q_0$ 迭代到深度 $a_J$。
+式~\eqref{reg:multiplied-fibre} 左边的质量至多为
+最终被命中的各立方体的总质量之和，从而证得该式。
+
+对使用直线宽度的变式，两处命中的见证点的方向
+之差至多为 $2C_12^{-a_J}$。利用固定点与源点之间的距离有上界，可知
+$z_P$ 与相应直线的距离至多为 $O(2^{-a_J})$，这里直线经过 $x,z_Q$，
+因此 $P$ 的每个点距该直线至多为 $O(2^{-a_{j+1}})$。
+上述论证原样适用。这一步没有用到
+径向映射在其固定点附近的任何 Lipschitz 界。
+\end{proof}
+
+上述选取均可以可测地进行，因为立方体分划及
+标号集都是有限的，且纤维积分可测。
+增大固定的检验宽度，就可使用闭球冠或闭
+管而无须改变任何指数。
