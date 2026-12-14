@@ -215,6 +215,35 @@ def features(s):
     s = s.replace('{先前的键稳定}', '{stable earlier keys}')
     s = s.replace('{$y_n(t)$：选择函数 $i$ 成功\\\\排除先前的子节点}', '{$y_n(t)$: selector $i$ succeeds\\\\earlier children rejected}')
     s = s.replace('{$x$：$M-1$ 个选择函数全为零\\\\作默认选择}', '{$x$: all $M-1$ selectors vanish\\\\default choice}')
+    s = s.replace(r"\text{ 为游程}", r"\text{ a run}")
+    s = s.replace(r"\text{几乎处处。}", r"\text{a.e.}")
+    # Labels attached to the summation indices in 0171.
+    for zh, en in (
+        (r"I\text{ 为求和单元}", r"I\text{ a summation cell}"),
+        (r"I'\text{ 是 }I\text{ 的子节点。}", r"I'\text{ is a child of }I."),
+        (r"J\text{ 为标号对出生根}", r"J\text{ pair-birth root}"),
+        (r"\text{为活动单元}", r"\mathrm{active}"),
+        (r"\text{为当前组}", r"\mathrm{current}"),
+        (r"\text{对应于}", r"\mathrm{relevant\ to}"),
+        (r"\text{用于}", r"\mathrm{used\ at}"),
+        (r"\text{长为指定值}", r"\mathrm{at\ a\ fixed\ length}"),
+        (r"\text{位于其包中}", r"\mathrm{in\ its\ hull}"),
+        (r"\text{匹配于}", r"{\rm matched\ at}"),
+        (r"\text{已使用}", r"{\rm used}"),
+        (r"\text{为核心模式}", r"{\rm core}"),
+        (r"{\text{顶单元}}", r"{\rm tops}"),
+        (r"\text{已选}", r"\mathrm{selected}"),
+        (r"\text{为核心且属于}", r"\mathrm{core\ in}"),
+        (r"\text{为核心}", r"\mathrm{core}"),
+        (r"\text{被使用}", r"\mathrm{used}"),
+        (r"\text{属于该三元组}", r"\mathrm{in\ the\ triple}"),
+        (r"\text{构型}", r"\mathrm{configurations}"),
+        (r"\text{对核心角色}", r"\text{for a core role}"),
+        (r"\text{对侧项角色}", r"\text{for a side role}"),
+        (r"I\text{ 处的主贡献}", r"\text{principal contribution at }I"),
+    ):
+        s = s.replace(zh, en)
+    s = s.replace(r"\text{ 拓扑收敛，所取固定闭环域包含 }S", r"\text{ on a fixed closed annulus containing }S")
     maths = [m.group() for m in MATH.finditer(s)]
     if re.search(r"(?<!\\)\$|(?<!\\)\\[\[\]()]", MATH.sub("", s)):
         raise ValueError("unpaired math delimiters")
@@ -308,13 +337,22 @@ def compare(original, translated, *, pending=()):
     for name, target in sorted(targets.items()):
         a, ah = read(original / name)
         b, bh = read(translated / target)
-        if name in ("sections/00_introduction.tex", "sections/09_ledger.tex"):
-            # The two originals are vector PDFs with no editable figure source.
-            for fig in ("proof-map", "potential-replacement"):
-                old = r"\includegraphics[width=\textwidth]{figures/" + fig + ".pdf}"
+        # Standalone PDF originals redrawn as editable TikZ. Preserve
+        # the placement, source width, figure caption and reference target.
+        figures = {
+            "sections/00_introduction.tex": (("proof-map", r"\textwidth"), ("potential-replacement", r"\textwidth")),
+            "sections/09_ledger.tex": (("proof-map", r"\textwidth"), ("potential-replacement", r"\textwidth")),
+            "sections/linearization.tex": (("depth-blocks", r".95\linewidth"),),
+            "sections/counting.tex": (("counting-blocks", r"\linewidth"),),
+            "sections/lens.tex": (("lens-boundary-law", r"\textwidth"),),
+            "sections/simplex.tex": (("feasible-simplex-deficit", r"\textwidth"),),
+        }
+        if name in figures:
+            for fig, width in figures[name]:
+                old = r"\includegraphics[width=" + width + "]{figures/" + fig + ".pdf}"
                 if old not in a:
                     continue
-                new = r"\resizebox{\textwidth}{!}{\input{figures/" + fig + ".tikz}}"
+                new = r"\resizebox{" + width + r"}{!}{\input{figures/" + fig + ".tikz}}"
                 if a.count(old) != 1 or b.count(new) != 1:
                     errors.append([name, "vector figure reference", fig])
                     continue
@@ -348,6 +386,9 @@ def compare(original, translated, *, pending=()):
             b = b.replace(listing + "{../../original/0136/verification/verify.py}",
                           listing + "{../verification/verify.py}")
         if name == "preamble.tex":
+            # A system pdfTeX character map has no XeTeX counterpart.
+            if "glyphtounicode.tex" not in en and a.rstrip().endswith("\\pdfgentounicode=1\n\\input{glyphtounicode}"):
+                a = a.rstrip().removesuffix("\\pdfgentounicode=1\n\\input{glyphtounicode}")
             if re.findall(r"^\\renewcommand\{\\AA\}.*$",a,re.M) != re.findall(r"^\\renewcommand\{\\AA\}.*$",b,re.M):
                 errors.append([name, "affine space macro"])
         if name in {"macros.tex", "preamble.tex"}:
@@ -403,7 +444,7 @@ def compare(original, translated, *, pending=()):
                     errors.append([name, "title/abstract placement"])
                 a = a.replace("\\end{abstract}\n\\maketitle", r"\end{abstract}").replace(
                     r"\begin{abstract}", r"\maketitle\begin{abstract}")
-            if r"\documentclass[11pt]{amsart}" in pa and r"\subjclass" in pa:
+            if re.search(r"\\documentclass\[(?:11pt|11pt,reqno)\]\{amsart\}", pa) and r"\subjclass" in pa:
                 msc = re.search(r"\\subjclass\[(\d+)\]\{([^}]+)\}", pa)
                 if not msc or not all(v in b for v in (msc[1], *re.findall(r"\d+[A-Z]\d+",msc[2]))):
                     errors.append([name, "MSC codes"])
@@ -423,7 +464,7 @@ def compare(original, translated, *, pending=()):
                 errors.append([name, "title math differs"])
             if preamble(pa) != preamble(pb):
                 errors.append([name, "author, math macros, theorem or equation numbering"])
-            if not re.search(r"\\title\{[^}]*[\u3400-\u9fff]", pb) or not re.search(r"\\date\{[^}]+\}", pb):
+            if not re.search(r"\\title(?:\[[^]]*\])?\{[^}]*[\u3400-\u9fff]", pb) or not re.search(r"\\date\{[^}]+\}", pb):
                 errors.append([name, "Chinese title or date absent"])
         if name == entry and "\n\n" not in a.strip():
             # Make typesetting-only blanks around title / abstract / table of contents
