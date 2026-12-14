@@ -1,0 +1,257 @@
+\section{圆周相位树}\label{sec:torus-construction}
+
+第二个构造仍将有序的子节点字拼接成
+行，但此时每个叶记录一个量化的圆周相位。我们将选取
+行间增量，使所有叶相位同时作半周转动后，
+所得的字与原字保持分离。选取过程是随机的，其结果则是一个
+固定的字映射，在每个基相位处都具有分离性。
+
+\subsection{素数分组与行间增量}
+
+固定一个充分大的整数 $k$，并置
+\begin{equation}\label{eq:torus-parameters}
+ g=16k,\qquad m=gk^2=16k^3,\qquad
+ R=k^{8k},\qquad T=k^{52k}.
+\end{equation}
+令 $\T=\R/\Z$，用 $|t|_{\T}$ 表示在圆周上从
+$t$ 到零的距离。取一棵有序的满 $m$ 叉树，深度为 $k$，并将
+每个内部节点的子节点分成 $g$ 组，每组 $k^2$ 个子节点。
+用 $R$ 个区间量化每个叶相位，每个内部
+节点的字包含 $T$ 行。
+
+令 $\mathcal P_k$ 为 $[k^2,k^3]$ 中的素数集。
+由引理~\ref{lem:primes} 得 $|\mathcal P_k|>100g$，这里 $k$ 充分大。
+在每个内部节点 $v$ 处，均匀无放回地选取一个
+有序列表 $r_{v,1},\ldots,r_{v,g}$，其中的元素两两互异，均来自
+$\mathcal P_k$，各节点之间独立选取。置
+\[
+ P_v=\prod_{j=1}^g r_{v,j}\leq k^{48k}.
+\]
+为确定子节点 $vi$（属于第 $j$ 组）的增量，均匀选取 $z_{vi}$
+于 $\{0,\ldots,r_{v,j}-1\}$ 中，并定义
+\begin{equation}\label{eq:torus-coefficients}
+ c_{vi}=1+z_{vi}\frac{P_v}{r_{v,j}}.
+\end{equation}
+给定所有素数列表后，这些剩余类全都相互独立。
+增量 $c_{vi}/P_v$ 可分解为
+\[
+ \frac{c_{vi}}{P_v}=\frac1{P_v}+\frac{z_{vi}}{r_{v,j}}.
+\]
+因此每个子节点都有一个共同的漂移量 $1/P_v$，以及一个在
+该组素数网格上独立选取的步进。同一公式
+还从算术上区分了各组。若 $\ell\ne j$，则
+$c_{vi}\equiv1\pmod{r_{v,\ell}}$。模每一个选定的素数时，只有
+它自己所在组的系数可能不等于一。
+
+将相位 $w_u\in\T$ 与每个叶 $u$ 关联，用
+$w\in\T^{m^k}$ 表示完整向量。对子树向量 $\omega$，
+记号 $\omega+t$ 表示将 $t$ 加到
+该向量的每个坐标上。在叶处，置
+\[
+ X_u(w_u)=\bigl(u,\lfloor Rw_u\rfloor\bigr),
+\]
+这里使用 $w_u$ 在 $[0,1)$ 中的代表元。在内部节点处，
+定义
+\begin{equation}\label{eq:torus-word}
+ X_v(\omega)=\prod_{a=0}^{T-1}
+ \left(
+ X_{v1}\!\left(\omega_{v1}+\frac{a c_{v1}}{P_v}\right)
+ \cdots
+ X_{vm}\!\left(\omega_{vm}+\frac{a c_{vm}}{P_v}\right)
+ \right),
+\end{equation}
+其中 $\omega_{vi}$ 为对应于 $vi$ 下方各叶的子向量。
+乘积表示按 $a$ 递增的次序拼接各行。
+在高度 $h$ 处，字长为 $(mT)^h$。根映射 $X=X_o$ 的输出
+长度为
+\begin{equation}\label{eq:torus-length}
+ N=(mT)^k
+\end{equation}
+所用字母表为
+$\Gamma=\{(u,b):u\text{ 为一片叶},\ b\in\{0,\ldots,R-1\}\}$，
+其大小为 $m^kR$。
+固定构造数据后，这个字的每一位置都对一个
+叶相位加上一个固定偏移量后的结果作量化。因此 $X$ 的值域有限，且
+$X$ 可测。
+
+\subsection{良好移位在每个相位处都给出分离性}
+
+考察 $X_v(\omega)$ 与 $X_v(\omega+t)$，其中标量 $t$ 被
+加到 $v$ 下方的每个叶相位上。在比较源行
+$a$ 与目标行 $a'$ 时，子节点 $vi$ 得到的相对移位为
+\[
+ t+(a'-a)\frac{c_{vi}}{P_v}.
+\]
+若对每一对行都有足够多的子节点具有分离性，则带标签的行引理将
+给出这两个字的分离性。由于每个 $c_{vi}$ 都是整数，
+上式中的移位仅依赖于 $a'-a$ 模 $P_v$ 的剩余类。由此引出
+一个只涉及 $t$ 的递归条件，它与基相位无关。
+置
+\[
+ \epsilon=R^{-1},\qquad \delta=1/64,\qquad
+ \gamma=1/128=\delta/2.
+\]
+若移位 $t$ 满足 $|t|_{\T}\geq\epsilon$，就称它合格。
+
+\begin{definition}[良好移位]\label{def:good}
+在叶处，若 $t\in\T$ 满足 $|t|_{\T}\geq\epsilon$，就称这个移位是良好的。
+在内部节点 $v$ 处，称该移位是良好的，条件是对每个整数 $a$（按模
+$P_v$ 取值），都至少有 $\delta m$ 个子节点 $vi$ 使得
+移位 $t+a c_{vi}/P_v$ 在 $vi$ 处是良好的。
+\end{definition}
+
+这一条件要求至少有 $\delta m$ 个子节点，其中子节点个数为整数，
+而阈值按实数理解。由此可得到如下确定性的
+分离估计。
+
+\begin{lemma}[条件分离性]\label{lem:torus-good-separation}
+固定构造数据。若移位 $t$ 在节点 $v$ 处是良好的，该节点的
+高度为 $h$，则对其子树上的每个相位向量 $\omega$，都有
+\[
+ r_{(mT)^h}\bigl(X_v(\omega),X_v(\omega+t)\bigr)
+ \geq\gamma^h(mT)^h.
+\]
+\end{lemma}
+\begin{proof}
+在叶处，考虑将圆周划分成半开区间所得的划分，
+其中共有 $R$ 个区间。同一区间内两点的圆周距离严格小于 $1/R$。
+因此，良好移位对每个相位都会改变符号，即使
+它的距离恰为 $1/R$ 也如此。
+
+设 $h\geq1$，且在各个子节点处断言成立。它们的共同
+字长为 $B=(mT)^{h-1}$。比较任意一个源行 $a$ 与目标
+行 $a'$。在子节点 $vi$ 处，相对移位为
+$t+(a'-a)c_{vi}/P_v$。它仅依赖于 $a'-a$ 模 $P_v$ 的剩余类，因为
+$c_{vi}$ 是整数。良好性保证至少有 $\delta m$ 个子节点
+适用归纳假设，所以比较各个子节点所得的亏损
+之和至少为
+$d=\delta m\gamma^{h-1}B$。
+
+叶标签使得各子节点的字母表两两不交，且各子块
+长度相等、次序固定。由于
+$d\leq mB/64\leq(m-1)B$，由引理~\ref{lem:tagged} 得
+\[
+ r_{(mT)^h}\bigl(X_v(\omega),X_v(\omega+t)\bigr)
+ \geq\frac{Td}{2}
+ =\frac{\delta}{2}\gamma^{h-1}(mT)^h
+ =\gamma^h(mT)^h.
+\]
+这就对每个 $\omega$ 逐点完成了归纳证明。
+\end{proof}
+
+还需使根节点处的一个移位 $t=1/2$ 成为良好移位。我们对
+每个固定的合格移位证明一个能从子节点传递到
+父节点的断言。所有相位上的结论随后将由
+上述确定性引理得出。
+
+\subsection{固定移位为良好移位的概率}
+
+\begin{proposition}[固定移位的良好性]\label{prop:good-probability}
+对所有充分大的 $k$、每个节点 $v$ 及每个固定的
+$t\in\T$，只要 $|t|_{\T}\geq\epsilon$，就有
+\[
+ \Prb[t\text{ 在 }v\text{ 处是良好的}]\geq9/10,
+\]
+其中概率是对 $v$ 下方子树中的构造取的。
+因此，存在整棵树的一个实现，使得
+\begin{equation}\label{eq:torus-separation}
+ r_N(X(w),X(w+1/2))\geq\gamma^kN
+ \qquad\text{对每个 }w\in\T^{m^k}\text{ 均成立}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+在叶处，断言显然成立。假设它在某个内部节点
+$v$ 的各个子节点处成立。固定一个合格移位 $t$，这个选取先于
+$v$ 处的任何数据的选取，再从素数记号中省略 $v$。对行剩余类
+$a$（按模 $P_v$ 取值），令
+\[
+ S_a=\{j:a\not\equiv0\pmod{r_j}\}.
+\]
+
+在第 $j$ 组中，相对移位具有如下形式
+\[
+ t+\frac{a c_{vi}}{P_v}
+ =t+\frac a{P_v}+\frac{a z_{vi}}{r_j}\pmod1.
+\]
+当 $j\notin S_a$ 时，最后一项为零。当 $j\in S_a$ 时，
+它均匀遍历含 $r_j$ 个点的网格。因此，我们通过选取素数列表处理较小的
+集合 $S_a$，处理较大的集合 $S_a$ 时则
+利用各个子节点相互独立的剩余类。
+
+对第一种情形，我们证明，父节点的列表至少以
+$1-g/|\mathcal P_k|$ 的概率满足
+\begin{equation}\label{eq:prime-list-event}
+ |t+a/P_v|_{\T}\geq\epsilon
+ \quad\text{对每个 }a\text{ 只要 }|S_a|\leq k\text{ 便成立}.
+\end{equation}
+由于 $P_v$ 无平方因子，这样的分数
+$a/P_v$ 约分后的分母为至多 $k$ 个选定素数的乘积，因此
+至多为 $K_0=k^{3k}$。圆周上分母
+至多为 $K_0$ 的两个不同有理数之间的圆周距离至少为 $1/K_0^2$。由于
+$2\epsilon=2k^{-8k}<1/K_0^2$，在所有这样的有理数中，至多有一个有理数满足
+它与给定点的距离严格小于 $\epsilon$，这里给定点为 $-t$。
+
+这个候选有理数若存在，则由 $t$ 决定，
+在抽取列表之前就已确定。它非零，因为 $|t|_{\T}\geq\epsilon$，
+所以其约分后的分母有一个素因子。固定一个这样的素因子。
+除非该素数属于抽取的列表，否则候选有理数不可能
+等于所考察的任何一个分数。在
+$\mathcal P_k$ 之外的素数永远不会被选中，集合内的素数被选中的
+概率恰为 $g/|\mathcal P_k|$。这就证明了所断言的
+式 \eqref{eq:prime-list-event} 成立的概率界。
+
+现在固定父节点的一个满足式 \eqref{eq:prime-list-event} 的素数列表。
+不同子节点余下的随机数据相互独立，
+每个子节点的数据包括其剩余类 $z_{vi}$ 及以它为根的整棵子树。
+固定一个行剩余类 $a$，这里按模 $P_v$ 取值。
+
+若 $|S_a|\leq k$，则属于组 $j\notin S_a$ 的子节点所对应的移位为
+\[
+ t+\frac{a c_{vi}}{P_v}
+ =t+\frac a{P_v}\pmod1,
+\]
+因为 $r_j\mid a$。由式 \eqref{eq:prime-list-event}，它是合格的。
+由归纳假设，这些组中各子节点相互独立地以至少
+$9/10$ 的概率具有所需的良好性。这样的子节点至少有
+$(g-k)k^2$ 个。
+
+若 $|S_a|>k$，则使用满足 $j\in S_a$ 的各组中的子节点，这样的子节点
+至少有 $k^3=m/16$ 个。乘以 $a$ 给出模
+$r_j$ 的剩余类的一个置换，因此每个相对移位都均匀分布在
+含 $r_j$ 个点的网格的一个平移上。长度为 $2\epsilon$ 的弧至多包含
+该网格中比例为 $2\epsilon+1/r_j$ 的点。因此该移位合格的
+概率至少为 $1-2\epsilon-1/r_j$。给定任一
+合格值，相互独立的子树使该移位为良好移位的概率
+至少为 $9/10$。因此每个所述子节点的成功概率
+至少为 $4/5$，这里 $k$ 充分大，且这些成功事件相互独立。
+
+在这两种情形中的任一种下，都选取 $n=m/16$ 个上述相互独立的子节点。
+每个子节点的成功概率至少为 $4/5$，且
+$\delta m=m/64=n/4$。由独立有界随机变量的 Hoeffding
+不等式 \cite[定理~2]{Hoeffding1963} 得
+\[
+ \Prb[\text{不足 }\delta m\text{ 次成功}]
+ \leq\exp\!\left(-2n\left(\frac45-\frac14\right)^2\right)
+ =\exp(-121m/3200).
+\]
+这些随机变量不必同分布。利用并集界，
+对 $P_v\leq k^{48k}$ 种可能的 $a$ 值求和，再加上
+父节点处的事件失败的概率，得到
+\[
+ \Prb[t\text{ 在 }v\text{ 处不是良好的}]
+ \leq\frac{g}{|\mathcal P_k|}
+ +\exp(48k\log k-121m/3200)<\frac1{10}
+\]
+对所有充分大的 $k$ 成立。不要求不同的
+剩余类 $a$ 之间相互独立。归纳证明完成。
+
+将该断言应用于根节点处唯一考虑的固定移位 $t=1/2$，
+在 $k$ 充分大时，它是合格的。选取一个使它良好的实现。
+于是引理~\ref{lem:torus-good-separation} 对每个基相位都给出
+式 \eqref{eq:torus-separation}。这里并不声称存在一种对所有合格移位
+同时适用的随机选取。
+\end{proof}
+
+在余下的环面论证中，固定这一实现。此时各个素数
+列表和系数都已取固定值。下文只会用到前面陈述的关于它们的大小和
+同余性质。

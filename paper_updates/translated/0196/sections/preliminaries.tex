@@ -1,0 +1,245 @@
+\section{编辑亏损、有序行与二进制转化}
+\label{sec:preliminaries}
+
+两棵树都需要四种初等工具。子序列亏损和一个
+对齐引理把子块的分离性转化为
+整个字的分离性，即使匹配跨越行边界也是如此。割
+表示使后面的 Fourier 估计成为可能，素数计数
+则提供所需的周期。最后，一个短二进制码将任一棵
+树给出的障碍转移到二进制字上，块宽造成的损失可控。
+
+\subsection{子序列匹配}
+
+字 $x=x_1\cdots x_a$ 与
+$y=y_1\cdots y_b$ 的一个公共子序列匹配是一个数对列表
+$(i_1,j_1),\ldots,(i_s,j_s)$，其中两个指标列表都严格
+递增，且 $x_{i_t}=y_{j_t}$ 对每个 $t$ 成立。它可能达到的
+最大规模为 $\LCS(x,y)$。插入删除距离为
+\[
+ \Delta(x,y)=|x|+|y|-2\LCS(x,y).
+\]
+事实上，在一个插入删除脚本执行后，$x$ 中保留下来的符号构成
+一个公共子序列。反过来，保留一个最长公共子序列
+并删除和插入其余符号，就达到这个值。
+将每次替换改为一次删除和一次插入，得到
+\begin{equation}\label{eq:metric-conversion}
+ \ED(x,y)\leq\Delta(x,y)\leq2\ED(x,y).
+\end{equation}
+对长度同为 $n$ 的字，置 $r_n(x,y)=n-\LCS(x,y)$。于是
+\begin{equation}\label{eq:deficit}
+ r_n(x,y)\leq\ED(x,y)\leq2r_n(x,y).
+\end{equation}
+在一个规模为 $n-E$ 的匹配中，两个长度为 $n$ 的字每一侧恰有
+$E$ 个位置未匹配。
+
+\subsection{两个构造共用的对齐引理}
+
+设有若干两两不交的字母表，每行从每个字母表各取一个块，
+按同样的顺序排列而成。于是，相同符号之间的匹配必定
+连接指标相同的块，尽管它们的行指标可以不同。
+下面引理中字的乘积表示按指标递增的
+次序拼接。
+
+\Needspace{15\baselineskip}
+\begin{lemma}[标签有序的行]\label{lem:tagged}
+设 $T,B\geq1$ 和 $m\geq2$ 为整数，并设
+$\Gamma_1,\ldots,\Gamma_m$ 为两两不交的字母表。对
+$1\leq a,b\leq T$ 以及 $1\leq i\leq m$，取
+$X_{a,i},Y_{b,i}\in\Gamma_i^B$，并定义
+\[
+ X=\prod_{a=1}^T(X_{a,1}\cdots X_{a,m}),\qquad
+ Y=\prod_{b=1}^T(Y_{b,1}\cdots Y_{b,m}),\qquad N=TmB.
+\]
+假设 $d\geq0$ 为实数，且
+\begin{equation}\label{eq:local-tagged}
+ \sum_{i=1}^m r_B(X_{a,i},Y_{b,i})\geq d
+ \qquad(1\leq a,b\leq T).
+\end{equation}
+置 $g=(m-1)B$，则
+\begin{equation}\label{eq:tagged-result}
+ r_N(X,Y)\geq\frac{Tdg}{d+g}
+ \geq\frac T2\min(d,g).
+\end{equation}
+特别地，若 $d\leq g$，则 $r_N(X,Y)\geq Td/2$。
+\end{lemma}
+
+\begin{proof}
+固定一个递增匹配，用 $E$ 表示任一
+侧的未匹配位置数。若某个源行在至少两个目标行中都有匹配，
+则称该源行被拆分。令 $s$ 为被拆分的源行数。
+
+一个未被拆分且有匹配的源行，其全部匹配都落在同一个
+目标行中，设为第 $b$ 行。由于字母表不交，其
+第 $i$ 块只能与该目标行的第 $i$ 块匹配。将匹配限制到
+这两个块后，规模至多为它们的 $\LCS$，即使
+其他源行也用到这个目标块，仍是如此。因此，由条件
+\eqref{eq:local-tagged} 可知，此行中至少有 $d$ 个未匹配的源
+位置。没有匹配的源行会损失全部 $mB$ 个
+位置，此数也至少为 $d$，因为式~\eqref{eq:local-tagged} 蕴含
+$d\leq mB$。未被拆分的各行互不相交，故
+\begin{equation}\label{eq:tagged-unsplit}
+ E\geq d(T-s).
+\end{equation}
+
+对于一个被拆分的源行，按次序列出其匹配，在目标行发生变化之处
+选取相继的两项。它们在整个匹配中也
+相继出现，因为它们之间的所有源位置都
+在这个源行内，故若全局匹配中有居间的匹配，它也会
+出现在这个列表中。设 $i,i'$ 为这两项的源块指标。由
+次序有 $i\leq i'$，由字母表不交可知，对应的两个目标块
+指标分别与源块指标相同。在这两项的目标位置之间至少有
+\[
+ (m-i+i'-1)B\geq(m-1)B=g
+\]
+个位置属于完整的块。这个计数对应于相邻的目标
+行，若中间还有别的行，数目只会增加。在目标串的这个开
+区间内，所有位置都未匹配，因为所选的两个匹配
+在全局相继出现。由匹配的严格单调性，为不同源行选取的区间
+互不相交。因此
+\begin{equation}\label{eq:tagged-split}
+ E\geq sg.
+\end{equation}
+
+由于 $g>0$，由式~\eqref{eq:tagged-split} 得 $s\leq E/g$。将它代入
+式~\eqref{eq:tagged-unsplit}，得到
+$E\geq d(T-E/g)$，整理得
+$E\geq Tdg/(d+g)$。若 $d\leq g$，则 $dg/(d+g)\geq d/2$。若
+$g\leq d$，则它至少为 $g/2$。这些界对每个匹配都成立，
+包括 $d=0$ 或 $T=1$ 的情形，因而对最长匹配也成立。
+\end{proof}
+
+证明中的两个不等式用不同的字控制了同一个数 $E$。
+未被拆分的行给出源字中的损失，被拆分的行给出
+目标字中的损失。两个字的总长度相等，因而未匹配位置数也相等。
+固定的次序、相等的块长和互不相交的标签保证了
+目标串中的间隙，无须假设行边界对齐。
+图~\ref{fig:tagged-gap} 展示了一个被拆分的行所产生的间隙。
+
+\input{figures/tagged-row-gap}
+
+\subsection{割与素数计数}
+
+我们记下两种构造都要用到的两个基本事实。第一个事实将
+有限集上的 $\ellone$ 距离化为若干二元分离
+检验的非负加权和。这个标准的割表述可见
+Linial、London 和 Rabinovich 一文的第~4~节
+\cite{LinialLondonRabinovich1995}。以下证明包括一个
+针对具有无穷多个坐标的映射的可和性估计。
+
+\begin{lemma}[有限割表示]\label{lem:cuts}
+设 $S$ 为有限集，且 $f:S\to\ellone$。存在非负有限
+权重 $a_C$，以非空真子集 $C\subset S$ 为指标，使得
+\[
+ \|f(x)-f(y)\|_1
+ =\sum_{\varnothing\ne C\subsetneq S}
+ a_C|\one_C(x)-\one_C(y)|.
+\]
+此外，
+\[
+ \sum_{\varnothing\ne C\subsetneq S}a_C
+ \leq\sum_{\{x,y\}\subset S,\ x\ne y}\|f(x)-f(y)\|_1,
+\]
+其中右端对无序对求和。
+\end{lemma}
+\begin{proof}
+对每个实坐标 $f_j$，
+\[
+ |f_j(x)-f_j(y)|
+ =\int_{\R}|\one_{\{f_j>t\}}(x)-\one_{\{f_j>t\}}(y)|\,dt.
+\]
+舍去等于空集或全集的超水平集，它们的贡献为零。然后对
+各坐标求和，按余下超水平集所给出的 $S$ 的子集分组。
+所有项均非负，故由单调收敛定理可知这样
+分组是允许的。每个非平凡割都至少分离一个无序对。
+将恒等式对这些点对求和，就得到
+非平凡割的总权重以上述有限和为上界。
+\end{proof}
+
+第二个事实给出下文所需的全部素数。我们仿照
+经典的素数乘积法，采用初等的二项式系数论证，
+例如可参见 Erd\H{o}s \cite{Erdos1932}。用 $\pi(x)$
+表示不超过 $x$ 的素数个数。
+
+\begin{lemma}[素数数量的保证]\label{lem:primes}
+存在绝对常数 $c>0$ 使得
+$\pi(x)\geq cx/\log x$ 对所有充分大的实数 $x$ 成立。
+因此，对所有充分大的整数 $k$，区间
+$[k^4,k^5]$ 至少含有 $20k^2$ 个素数，而 $[k^2,k^3]$ 含有
+多于 $1600k$ 个素数。
+\end{lemma}
+\begin{proof}
+对整数 $a\geq1$，考虑
+$(1+1)^{2a}$ 的展开式，其中最大的系数是中央项的系数，因而
+$\binom{2a}{a}\geq4^a/(2a+1)$。在此系数中，素数 $p$ 的
+指数为
+\[
+ \sum_{s\geq1}
+ \left(\left\lfloor\frac{2a}{p^s}\right\rfloor
+ -2\left\lfloor\frac a{p^s}\right\rfloor\right).
+\]
+每个加数为零或一，并且在 $p^s>2a$ 时为零。因此，
+$p$ 的幂中能整除 $\binom{2a}{a}$ 的最高幂至多为 $2a$，且
+$\binom{2a}{a}\leq(2a)^{\pi(2a)}$。取对数可知，
+$\pi(2a)\geq c(2a)/\log(2a)$ 对充分大的 $a$ 成立。取
+$a=\lfloor x/2\rfloor$ 就得到所断言的关于实数 $x$ 的下界。
+最后，利用 $\pi(k^4)\leq k^4$，从 $k^5$ 处的下界中减去这一上界，
+并利用 $\pi(k^2)\leq k^2$，从 $k^3$ 处的下界中减去这一上界。所得两个
+差最终分别超过 $20k^2$ 和 $1600k$。
+\end{proof}
+
+\subsection{一种短二进制码}
+
+两棵树起初都使用叶标签，因而字母表不断增大。
+下面的编码足以证明两个二进制下界。它从下方
+控制子序列亏损，同时扩张因子至多为其
+块宽。对于树所用的字母表，该块宽为 $O(k\log k)$，
+与最终得到的失真下界相比很小。
+
+\begin{lemma}[分隔符转化]\label{lem:delimiter}
+设 $\Gamma$ 为大小为 $A\geq2$ 的有限字母表，设
+$t\geq\lceil\log_2A\rceil$ 为整数，并置 $B=2t+3$。
+给 $\Gamma$ 的各个符号分配互异的
+标签 $(a_1,\ldots,a_t)\in\{0,1\}^t$。令 $c(a)$ 由前缀
+$110$ 及其后顺次排列的双比特字 $a_j0$ 组成，其中
+$j=1,\ldots,t$。
+将 $\mathcal B$ 定义为 $c$ 通过拼接得到的延拓。对每个整数
+$n\geq0$ 和所有 $x,y\in\Gamma^n$，有
+\begin{equation}\label{eq:delimiter}
+ \frac12r_n(x,y)
+ \leq\ED(\mathcal B(x),\mathcal B(y))
+ \leq B\ED(x,y).
+\end{equation}
+\end{lemma}
+\begin{proof}
+模式 $11$ 在拼接所得的串中只出现于块的起点。
+每个块最后的零使得该模式不会跨越边界
+而额外出现。固定编码后的字的一个最长
+公共子序列匹配，令 $l$ 为每一侧的
+未匹配位置数。
+
+至多有 $l$ 个源块含有未匹配的源比特。在
+完全匹配的源块中，考虑一个像在目标串中不构成
+连续区间的源块。该源块中有两个相邻比特，
+它们所匹配的目标位置之间有非空的间隙。间隙中没有任何目标
+位置被匹配，因为在这两个相邻的
+源比特之间没有源位置。由单调性，为不同源块选取的
+间隙互不相交。因此，此外至多还有 $l$ 个
+源块在目标串中的像不连续。
+
+余下的每个源块都匹配到一个连续的目标
+区间，长度为 $B$。其起始的 $11$ 对应于目标块的
+起始位置，故整个块与该目标块相同。这些目标
+块各不相同，且按递增次序出现。它们对应的原始
+字母构成 $x,y$ 的一个公共子序列，含有至少 $n-2l$ 个
+字母。因此 $r_n(x,y)\leq2l$。由式~\eqref{eq:deficit}，编码后的编辑
+距离至少为其单侧亏损 $l$，这就证明了
+下界。用至多 $B$ 次比特编辑模拟对每个原始符号的一次编辑，
+便得到上界，这里不限制中间长度。
+当 $n=0$ 时，两边均为零。
+\end{proof}
+
+由式~\eqref{eq:deficit}，式~\eqref{eq:delimiter} 中的下界
+至少为 $\ED(x,y)/4$。因此，如果一个有限的等长字集
+的 $\ellone$ 失真至少为 $D_0$，则编码后的像集的
+失真至少为 $D_0/(4B)$。事实上，将编码后像集的一个嵌入
+与 $\mathcal B$ 复合，至多引入因子 $4B$。

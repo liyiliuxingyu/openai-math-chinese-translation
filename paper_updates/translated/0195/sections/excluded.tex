@@ -1,0 +1,560 @@
+\section{有限圆周上的排除坐标平移}
+\label{sec:excluded-coordinate}\label{sec:excluded}
+
+现在构造第二族难嵌入的二进制字。参数取为一个
+充分大的整数 $m$，最终的失真至少为
+$m^{m/4}$，而字长的对数为 $O(m^2\log m)$。
+在每一层，$m$ 个子节点指标各自对应一个素数。
+与该素数关联的平移作用于除它自己的子节点外的所有子节点。
+这样排除一个坐标有两个
+用处。较小的相位代价将迫使大多数平移坐标为零，
+而零化所有平移并能检测出半周转动的频率，
+其叶频率绝对值之和必定很大。为了证明这个
+频率界，我们假设该总和很小，进而迫使分支经过
+过多的子节点。我们先证明相位断言，随后用字实现它，
+并将它与频率断言进行比较。
+
+\subsection{平移模式及其相位代价}
+
+记 $\mathbb T=\mathbb R/\mathbb Z$ 为周长为一的圆周，
+用 $\|z\|_{\mathbb T}$ 表示 $z$ 到零的距离。置 $h=m$。
+我们需要 $hm=m^2$ 个素数，所有层的素数两两互异，且满足
+\begin{equation}\label{eq:exc-primes}
+ m^3<p_{\ell,i}\le m^5,
+ \qquad 1\le\ell\le h,\quad 1\le i\le m.
+\end{equation}
+下面按照 Erd\H{o}s 的方法，利用中心二项式系数及 Legendre
+阶乘赋值公式来计数 \cite{Erdos1932}。
+Erd\H{o}s 将其基本思想归功于 Landau。中心项在
+$2n+1$ 个和为 $4^n$ 的二项式系数中最大，故
+\[
+ \binom{2n}{n}\ge\frac{4^n}{2n+1}.
+\]
+在 $\binom{2n}{n}$ 的赋值公式中，每一项
+$\lfloor2n/p^j\rfloor-2\lfloor n/p^j\rfloor$ 都是零或一。因此
+$p$ 的指数至多为 $\lfloor\log_p(2n)\rfloor$，而每个素数
+贡献的因子至多为 $2n$。用 $\pi(x)$ 表示
+不超过 $x$ 的素数个数，得到
+\[
+ \binom{2n}{n}\le (2n)^{\pi(2n)}.
+\]
+先取对数，再令 $n=\lfloor m^5/2\rfloor$，得到
+$\pi(m^5)\ge c m^5/\log m$，其中 $c>0$ 是绝对常数，上式对所有充分
+大的 $m$ 都成立。由于 $\pi(m^3)\le m^3$，区间 $(m^3,m^5]$ 内
+至少有 $m^2$ 个素数，只要 $m$ 充分大。固定这样一种选取。
+
+在每一层，置
+\begin{equation}\label{eq:exc-translations}
+ P_\ell=\prod_{i=1}^m p_{\ell,i},\qquad
+ u_{\ell,i}(s)=\frac{s}{p_{\ell,i}}\pmod1,\qquad
+ c_{\ell,i}(s)=\sum_{j\ne i}u_{\ell,j}(s).
+\end{equation}
+参数 $s$ 按模 $P_\ell$ 取值。由中国剩余
+定理，$(u_{\ell,i}(s))_{i=1}^m$ 遍历所有相应
+素数阶子群的直积。特别地，可以指定一个坐标的值，
+同时令其他坐标全为零。每个 $c_{\ell,i}$ 都是同态。
+若仅 $u_{\ell,i}$ 非零，则把它的值加到除
+子节点 $i$ 之外的所有子节点上。
+
+一个相位经过 $\ell$ 层后的标量代价为
+\begin{equation}\label{eq:exc-rho}
+ \rho_0(z)=\|z\|_{\mathbb T},\qquad
+ \rho_\ell(z)=\min_{s\bmod P_\ell}
+       \frac1m\sum_{i=1}^m
+          \rho_{\ell-1}\bigl(z+c_{\ell,i}(s)\bigr)
+       \quad(1\le\ell\le h).
+\end{equation}
+这些函数在整个 $\mathbb T$ 上都有定义。每个最小值都是对
+有限集取的。
+它们具有对称性及次可加性。将达到最小值的参数取负即得
+对称性。将两个输入各自达到最小值的参数相加，再逐项使用前一层的
+次可加性，即得次可加性。取零参数并运用归纳法可知，对
+$1\le\ell\le h$，均有
+\[
+ \rho_\ell(0)=0,\qquad
+ 0\le \rho_\ell(z)\le \rho_{\ell-1}(z)
+       \le\|z\|_{\mathbb T}\le\frac12.
+\]
+
+下一个引理定量说明排除一个坐标能阻止何种情形发生。其输入
+相位的阶较小，且与递推中仍可使用的各个素数
+互素。证明过程中所追踪的各相位，
+其阶则可能大得多。
+
+\begin{lemma}[小阶相位的代价仍然很高]\label{lem:exc-small-cost}
+对 $0\le\ell\le h$，置
+\[
+ F_\ell=m^{-\ell/4-100m^{3/4}}.
+\]
+对一切充分大的 $m$，以下结论对每个
+$0\le\ell\le h$ 成立。若 $z\in\mathbb T$ 非零，其有限阶
+$q\le m^{10}$ 满足
+$\gcd(q,\prod_{a=1}^{\ell}P_a)=1$，则
+\begin{equation}\label{eq:exc-phase-lower}
+ \rho_\ell(z)\ge F_\ell.
+\end{equation}
+在 $\ell=0$ 的情形，空乘积为一。
+\end{lemma}
+
+\begin{proof}
+在高度为零时，阶为 $q$ 的非零点到零的距离至少为
+$1/q\ge m^{-10}\ge F_0$，这里 $m$ 充分大。假设已经知道引理在所有
+低于 $\ell\ge1$ 的高度成立。为求矛盾，假设有一个
+如引理所述的输入满足 $\rho_\ell(z)<F_\ell$。
+
+先记下几个界，以便控制沿递推式下降的过程。
+令 $a=m^{-1/4}$，并置 $b_t=4a^{t+1}$，其中 $t\ge0$。当
+$m\ge32^4$ 时，所有项均满足 $b_t<1$，且
+\begin{align}
+ \log\prod_{t\ge0}(1-b_t)^{-1}
+ &\le \sum_{t\ge0}\frac{b_t}{1-b_t}
+ \le \frac{4a}{(1-a)(1-4a)}<\log2,
+ \label{eq:exc-product-cost}\\
+ m\sum_{t\ge0}b_t
+ &=\frac{4m^{3/4}}{1-m^{-1/4}}\le5m^{3/4}.
+ \label{eq:exc-support-budget}
+\end{align}
+我们将选取相位 $z_0=z,z_1,\ldots,z_\ell$，使得在时刻 $t$ 有
+\begin{equation}\label{eq:exc-path-invariant}
+ \rho_{\ell-t}(z_t)
+ <F_\ell\prod_{j<t}(1-b_j)^{-1}<2F_\ell .
+\end{equation}
+当 $t=0$ 时，第一个不等式由假设成立。
+
+设 $t<\ell$，记 $r=\ell-t$ 为剩余高度。选取一个
+使 $\rho_r(z_t)$ 取得最小值的参数，简记
+$u_i=u_{r,i}(s)$，再置 $U=\sum_i u_i$。称指标 $i$ 为小指标的条件是
+\[
+ \rho_{r-1}(z_t+U-u_i)<F_{r-1}/2.
+\]
+这 $m$ 项代价的平均值小于 $2F_\ell$，这是由
+式 \eqref{eq:exc-path-invariant} 得到的。因此，不是小指标的
+指标个数至多为
+\begin{equation}\label{eq:exc-exception-count}
+ \frac{4mF_\ell}{F_{r-1}}
+   =4m^{1-(t+1)/4}=mb_t.
+\end{equation}
+此量至多为 $4m^{3/4}$，所以对所有充分
+大的 $m$，至少有两个小指标。
+
+若有两个小指标 $i,j$ 满足 $u_i\ne u_j$，则由对称性及次可加性
+可得
+\[
+ \rho_{r-1}(u_i-u_j)
+ \le \rho_{r-1}(z_t+U-u_i)+\rho_{r-1}(z_t+U-u_j)
+ <F_{r-1}.
+\]
+该差非零，其阶整除
+$p_{r,i}p_{r,j}\le m^{10}$。该阶与
+$\prod_{a<r}P_a$ 互素，因为所有层的素数两两互异。在高度
+$r-1$ 处的归纳假设排除了上述不等式。因此
+所有小指标对应的 $u_i$ 都相同。两个互异的素数阶子群
+在 $\mathbb T$ 中仅交于零点。于是由至少有两个小指标
+可知，每个小指标都满足 $u_i=0$。
+
+令 $k_t=\#\{i:u_i\ne0\}$。有 $k_t\le mb_t<m$。每个为零的坐标
+都给出同一个子节点相位 $z_t+U$，故取
+$z_{t+1}=z_t+U$。其他代价均非负，故
+\begin{equation}\label{eq:exc-path-cost}
+ \rho_{r-1}(z_{t+1})
+ \le\frac{\rho_r(z_t)}{1-k_t/m}
+ \le\frac{\rho_r(z_t)}{1-b_t}.
+\end{equation}
+这就证明了式 \eqref{eq:exc-path-invariant} 的第一个不等式在时刻
+$t+1$ 成立，其中的第二个不等式由式 \eqref{eq:exc-product-cost} 得出。
+因此下降过程的每一步都有依据。它所用的分数涉及各层的素数，
+其中互异的至多有
+\begin{equation}\label{eq:exc-denominator-count}
+ \sum_{t=0}^{\ell-1}k_t
+ \le m\sum_{t\ge0}b_t\le5m^{3/4}
+\end{equation}
+个，这可由式 \eqref{eq:exc-support-budget} 看出。
+
+还需将终止相位与其代价作比较。令 $Q$ 为
+下降中实际用到的素数之积。于是 $z_\ell-z$ 的
+阶整除 $Q$，且
+\[
+ qQ\le m^{10+25m^{3/4}}.
+\]
+相位 $z_\ell$ 非零。否则，整数 $q>1$ 作为 $z$ 的阶将
+整除 $Q$，与 $\gcd(q,Q)=1$ 矛盾。由于 $z_\ell$ 的阶
+整除 $qQ$，我们得到
+\[
+ \rho_0(z_\ell)=\|z_\ell\|_{\mathbb T}
+ \ge m^{-10-25m^{3/4}}.
+\]
+但由式 \eqref{eq:exc-path-invariant} 得到
+\[
+ \rho_0(z_\ell)<2F_\ell
+   =2m^{-\ell/4-100m^{3/4}}
+   <m^{-10-25m^{3/4}}
+\]
+其中最后一个不等式对充分大的 $m$ 成立，矛盾。归纳假设
+仅用于差 $u_i-u_j$。对于选出的各相位 $z_t$，
+我们通过累积的分母加以控制，并没有假设它们的阶
+很小。
+\end{proof}
+
+\subsection{标签保持子节点指标的字}
+
+现在我们将标量代价转化为编辑距离下的分离性。置
+\begin{equation}\label{eq:exc-size-parameters}
+ L=2\prod_{\ell=1}^hP_\ell,\qquad R=m^{2h},\qquad
+ \Lambda=[m]^h,\qquad
+ G=(L^{-1}\mathbb Z/\mathbb Z)^\Lambda .
+\end{equation}
+集合 $\Lambda$ 用来标记一棵 $m$ 叉树的叶子，树高为 $h$。
+高度为 $\ell$ 的节点是前缀 $a\in[m]^{h-\ell}$，用 $ai$ 表示
+通过在末尾添加 $i$ 得到的子节点。字母表为
+\[
+ \mathcal A=\Lambda\times\{0,\ldots,L-1\}\times\{0,1\},
+ \qquad J=|\mathcal A|=2Lm^h.
+\]
+前两个坐标是符号标签。$L$ 中的因子二使
+半周转动属于相位群，而每个平移
+$c_{\ell,i}(s)$ 也属于该群。
+
+给定状态 $v\in G$ 及辅助相位
+$\theta\in L^{-1}\mathbb Z/\mathbb Z$，递归定义 $W_a(v,\theta)$。
+在叶子 $a$ 处，它是长度为 $L$ 的字
+\begin{equation}\label{eq:exc-leaf-word}
+ W_a(v,\theta)=
+ \bigl(a,b,\mathbf1_{[0,1/2)}(b/L-v_a-\theta)\bigr)_{b=0}^{L-1},
+\end{equation}
+其中半开区间在 $\mathbb T$ 上理解。当高度为
+$\ell\ge1$ 时，拼接下述各行，每行由 $m$ 个子节点的
+字组成，
+\begin{equation}\label{eq:exc-internal-word}
+ W_a(v,\theta)=
+ \mathop{\Vert}_{s=0}^{RP_\ell-1}
+ \mathop{\Vert}_{i=1}^{m}
+ W_{ai}\bigl(v,\theta+c_{\ell,i}(s)\bigr).
+\end{equation}
+符号 $\Vert$ 表示按上式给出的次序拼接。所有
+高度为 $\ell$ 的字都有相同的长度，
+\begin{equation}\label{eq:exc-length-recurrence}
+ N_0=L,\qquad N_\ell=mRP_\ell N_{\ell-1}.
+\end{equation}
+记 $N=N_h$ 及 $W(v)=W_{\varnothing}(v,0)$。将相位 $z$ 加到
+某节点下方的每个状态坐标上，对该节点的字产生的效果与
+将 $\theta$ 换成 $\theta+z$ 所产生的效果相同。在叶子处，这由
+式 \eqref{eq:exc-leaf-word} 得出，随后通过拼接在每个高度都成立。
+
+\begin{lemma}[任意对齐下的分离性]\label{lem:exc-alignment}
+对每个节点 $a$（高度为 $0\le\ell\le h$）、每个 $v\in G$ 和每个
+$\theta,z\in L^{-1}\mathbb Z/\mathbb Z$，均有
+\begin{equation}\label{eq:exc-word-separation}
+ r_{N_\ell}\bigl(W_a(v,\theta),W_a(v,\theta+z)\bigr)
+ \ge N_\ell 3^{-\ell}\rho_\ell(z).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+在叶子处，位置标签 $b$ 迫使匹配的符号在两侧处于相同的
+位置。两个半圆周的示性函数在
+恰好 $2L\|z\|_{\mathbb T}$ 个位置上不同。因此它们的亏损
+恰为这个数，因而至少为 $L\rho_0(z)$。
+
+假设引理在高度 $\ell-1$ 成立，并在高度
+$\ell$ 固定一个最长公共子序列，记亏损为 $E$。在
+式 \eqref{eq:exc-internal-word} 中，每行有 $m$ 个长度为 $N_{\ell-1}$ 的子块。
+由于每个符号都带有其叶标签，这两个节点字
+之间的匹配保持子节点指标 $i$ 不变。下面验证
+引理~\ref{pre:tagged-rows} 中关于未分裂行的假设。
+
+假设来自参数为 $s$ 的某个源行的全部匹配都落在参数
+为 $s'$ 的一个目标行中。在子节点 $i$ 内，它们构成两个完整
+子节点字的一个匹配，其相位差为
+$z+c_{\ell,i}(s'-s)$。根据归纳假设，在该子节点中未匹配的源
+位置数至少为
+\[
+ N_{\ell-1}3^{-(\ell-1)}
+       \rho_{\ell-1}\bigl(z+c_{\ell,i}(s'-s)\bigr).
+\]
+对 $i$ 求和并使用式 \eqref{eq:exc-rho}，可知源行损失的位置数
+所占比例以下式为下界。
+\[
+ A=3^{-(\ell-1)}\rho_\ell(z)
+\]
+若一行没有任何匹配，则损失所有位置，满足
+同样的估计。这里 $0\le A\le1/2$。现在，在引理~\ref{pre:tagged-rows} 中
+取 $t=m$，子块长度为 $N_{\ell-1}$，可得
+\[
+ E\ge\frac{A N_\ell}{1+mA/(m-1)}
+   \ge \frac{A N_\ell}{3}.
+\]
+最后一个不等式用到了 $m/(m-1)\le2$ 及 $A\le1$。这就得到
+式 \eqref{eq:exc-word-separation}。引理~\ref{pre:tagged-rows} 适用于
+任意选取的匹配，特别地，它允许不同的未分裂
+源行使用同一个目标行。
+\end{proof}
+
+令 $w_*\in G$ 的每一个坐标都等于 $1/2$。式
+\eqref{eq:exc-primes} 中的素数均为奇数。相位 $1/2$ 的阶为二，故
+由引理~\ref{lem:exc-small-cost} 和~\ref{lem:exc-alignment}，
+再结合节点字的相位恒等式，得到逐点估计
+\begin{equation}\label{eq:exc-halfturn}
+ r_N\bigl(W(v),W(v+w_*)\bigr)\ge N3^{-h}F_h
+ \qquad(v\in G).
+\end{equation}
+
+\subsection{低代价平移与二进制转化}
+
+对每个节点 $a$（高度为 $\ell\ge1$）及每个 $s\bmod P_\ell$，如下
+定义 $\tau_{a,s}\in G$
+\[
+ (\tau_{a,s})_b=
+ \begin{cases}
+ c_{\ell,i}(s),&\text{若叶子 $b$ 有前缀 $ai$},\\
+ 0,&\text{若 $b$ 在 $a$ 下方的子树之外}.
+ \end{cases}
+\]
+令 $H\le G$ 为遍及所有内部节点的这些向量生成的
+子群。在每个固定节点处，$s\mapsto\tau_{a,s}$ 为同态。
+
+固定一个高度 $\ell$，对该高度的每个节点
+选取一个平移。对 $W_a(v,\theta)$ 的一次出现，加上 $\tau_{a,s}$ 就是将
+行参数 $t$ 换成 $t+s$，见式 \eqref{eq:exc-internal-word}。行列表的
+周期为 $P_\ell$，该周期重复 $R$ 次。取 $0\le s<P_\ell$。
+从未移位的列表中删除开头的 $s$ 行，从移位后的列表中删除末尾的 $s$ 行，
+剩下的字完全相同。因此对这一次出现的字，编辑代价
+至多为
+\[
+ 2s\,mN_{\ell-1}\le \frac{2N_\ell}{R}.
+\]
+对于固定的高度，该高度上各节点的字的所有出现构成根节点字的一个划分。因此
+该高度所有节点的合并代价至多为 $2N/R$。
+$H$ 的每个元素都是至多 $h$ 个这种单一高度的
+平移之和。这是因为 $G$ 为交换群，同一个节点处的和可以合并成一个参数，
+然后可将各节点按高度分组。这一编辑估计对
+每个状态和每个祖先相位都成立。在各个中间
+状态应用此估计，再利用三角不等式，便得到
+\begin{equation}\label{eq:exc-cheap-subgroup}
+ \operatorname{ED}\bigl(W(v),W(v+u)\bigr)
+ \le\frac{2hN}{R}
+ \qquad(v\in G,\ u\in H).
+\end{equation}
+
+对叶子 $a\in\Lambda$，用 $ze_a$ 表示一个状态向量，其值为 $z$
+的坐标是 $a$，其余坐标都为零。这种移位使该叶子的字每出现一次就恰有 $2L\|z\|_{\mathbb T}$ 个符号
+发生改变。每次分支都有 $m$ 个等长子块，所以固定叶子的
+字在根节点字中各次出现所占的总比例为 $m^{-h}$。
+只替换发生变化的符号，就得到
+\begin{equation}\label{eq:exc-cheap-coordinate}
+ \operatorname{ED}\bigl(W(v),W(v+ze_a)\bigr)
+ \le\frac{2N}{m^h}\|z\|_{\mathbb T}.
+\end{equation}
+这对每个 $v\in G$、$z\in L^{-1}\mathbb Z/\mathbb Z$ 以及
+$a\in\Lambda$ 都成立。
+
+采用定理~\ref{code:two-proofs} 的第二个构造，
+它在第~\ref{p2:sec:code-anchor} 节中借助相等相对指标处的锚点得到证明。将它用于
+$\mathcal A$，得到一个编码
+$\mathcal C:\mathcal A\to\{0,1\}^{w}$，其中
+$w\le C_{\rm code}\log(2J)$，并得到一个绝对常数 $\eta>0$。其精确估计
+如下
+\begin{equation}\label{eq:exc-code-interface}
+ \begin{aligned}
+ r_{wq}(\mathcal Cx,\mathcal Cy)&\ge\eta w r_q(x,y)
+       &&(x,y\in\mathcal A^q),\\
+ \operatorname{ED}(\mathcal Cx,\mathcal Cy)
+       &\le w\operatorname{ED}(x,y).
+ \end{aligned}
+\end{equation}
+下界估计对每个共同长度 $q\ge0$ 同时成立，
+其中编码在选取 $q$ 之前就已固定。上界估计则适用于
+任意有限字。这里我们只在共同长度为
+$N$ 时使用下界估计。
+
+置 $X(v)=\mathcal C W(v)$ 及 $n_*=wN$。由度量比较
+$r_{n_*}\le\operatorname{ED}$（见引理~\ref{pre:metric}）、上述编码
+估计以及式 \eqref{eq:exc-halfturn}--\eqref{eq:exc-cheap-coordinate}
+得
+\begin{align}
+ \frac{\operatorname{ED}(X(v),X(v+w_*))}{n_*}
+ &\ge\eta3^{-h}F_h,
+ \label{eq:exc-binary-far}\\
+ \frac{\operatorname{ED}(X(v),X(v+u))}{n_*}
+ &\le\frac{2h}{R},
+ \label{eq:exc-binary-subgroup}\\
+ \frac{\operatorname{ED}(X(v),X(v+ze_a))}{n_*}
+ &\le\frac{2}{m^h}\|z\|_{\mathbb T}.
+ \label{eq:exc-binary-coordinate}
+\end{align}
+这三个不等式对每个 $v\in G$ 都成立。第二式适用于每个
+$u\in H$，第三式适用于每个 $z\in L^{-1}\mathbb Z/\mathbb Z$ 和
+$a\in\Lambda$。特别地，每个半周转动对都由两个不同的
+字组成。除此之外，允许各个状态的像出现重复。
+
+\subsection{总叶频率很大}
+
+还需证明，低代价平移阻止 $\ell_1$ 映射
+保持半周转动距离。将 $G$ 的特征标写为
+\[
+ \chi_\xi(v)=\exp\!\left(2\pi\mathrm i\sum_{a\in\Lambda}\xi_a v_a\right),
+ \qquad
+ \xi\in(\mathbb Z/L\mathbb Z)^\Lambda .
+\]
+对每个坐标选取绝对值最小的整数代表元，
+若有两个选择则正负号均可，并置
+\begin{equation}\label{eq:exc-frequency-size}
+ T(\xi)=\sum_{a\in\Lambda}|\xi_a|.
+\end{equation}
+因此，$T$ 记录叶频率的绝对值之和。令
+$H^\perp=\{\xi:\chi_\xi(u)=1\text{ 对每个 }u\in H\}$。
+
+\begin{lemma}[零化子中能检测出半周转动的频率]
+\label{lem:exc-annihilator}
+若 $\xi\in H^\perp$ 且 $\chi_\xi(w_*)\ne1$，则
+\begin{equation}\label{eq:exc-annihilator-threshold}
+ T(\xi)\ge K,\qquad K=m^{3h/4}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对每个节点 $a$，令 $t_a$ 为选定的整数
+代表元在 $a$ 下方所有叶子上的总和。因此在叶子处有 $t_a=\xi_a$，
+在内部节点处有 $t_a=\sum_i t_{ai}$。在高度 $\ell$，由中国
+剩余定理可以选取这样的参数，使得
+$u_{\ell,i}=1/p_{\ell,i}$，其余的 $u_{\ell,j}=0$。相应的节点
+平移把 $1/p_{\ell,i}$ 加到除 $i$ 之外的每个子节点上。由于
+$\xi$ 零化此平移，
+\begin{equation}\label{eq:exc-annihilator-congruence}
+ t_a-t_{ai}\equiv0\pmod{p_{\ell,i}}
+ \qquad(1\le i\le m).
+\end{equation}
+这个同余式与整数提升的选择无关，因为每个
+$p_{\ell,i}$ 都整除 $L$。
+
+半周转动满足 $\chi_\xi(w_*)=(-1)^{t_{\varnothing}}$。
+因此根节点处的和为奇数，从而非零。假设 $T(\xi)<K$。
+每个节点处的和的绝对值至多为 $T(\xi)$，因而小于 $K$。
+在满足 $t_a\ne0$ 的节点处，令 $q$ 为当前层的素数中
+整除 $t_a$ 的个数。若 $q>0$，则由互异性及式 \eqref{eq:exc-primes} 得到
+\[
+ m^{3q}
+ <\prod_{p_{\ell,i}\mid t_a}p_{\ell,i}
+ \le |t_a|<m^{3h/4}.
+\]
+于是 $q<h/4$。若 $q=0$，同一不等式显然成立。
+对其他每个子节点，式 \eqref{eq:exc-annihilator-congruence} 迫使
+$t_{ai}\ne0$。由于 $h=m$，每个非零内部节点都有至少
+$3m/4$ 个非零子节点。从根节点出发，便得到至少
+$(3m/4)^h$ 个非零叶系数。这些系数都是非零整数，所以
+\[
+ T(\xi)\ge(3m/4)^h\ge m^{3h/4}=K
+\]
+对一切充分大的 $m$ 成立，矛盾。
+\end{proof}
+
+\subsection{失真与长度估计}
+
+设 $f$ 为有限集 $X(G)$ 到 $\ell_1$ 中的任意单射，
+其失真为 $D$。按其收缩因子重标度，使得
+\begin{equation}\label{eq:exc-normalization}
+ \operatorname{ED}(x,y)\le\|f(x)-f(y)\|_1
+       \le D\operatorname{ED}(x,y)
+ \qquad(x,y\in X(G)).
+\end{equation}
+这适用于每一个单射。置 $g(v)=f(X(v))/n_*$
+并利用 $G$ 上的均匀测度，定义
+\[
+ \mathcal E(u)=\mathbb E_{v\in G}\|g(v+u)-g(v)\|_1 .
+\]
+引理~\ref{pre:weighted-circle} 中的割与 Fourier 表示
+给出非负权重 $\omega_\xi$，使得
+\begin{equation}\label{eq:exc-fourier-energy}
+ \mathcal E(u)=\sum_\xi\omega_\xi|1-\chi_\xi(u)|^2 .
+\end{equation}
+应用该引理时，取周期为 $L$、坐标数为 $m^h$、子群为 $H$，
+再根据引理~\ref{lem:exc-annihilator} 取阈值为 $K$。其中的表示
+和中间步骤的权重估计均使用归一化计数测度，
+在目标空间 $\ell_1$ 有无穷多个坐标时也适用。
+
+下面明确写出由此得到的两个频率质量界。令
+$\mathcal D_L=\{1,2,4,\ldots\}\cap[1,L/2]$。对每个 $s\in\mathcal D_L$，
+由式 \eqref{eq:exc-normalization} 和 \eqref{eq:exc-binary-coordinate} 得
+\[
+ \frac Ls\sum_{a\in\Lambda}\mathcal E((s/L)e_a)
+ \le \frac Ls\,m^h\frac{2D}{m^h}\frac{s}{L}=2D.
+\]
+因此，引理~\ref{pre:weighted-circle} 中的加权估计
+给出
+\begin{equation}\label{eq:exc-weighted-mass}
+ \begin{aligned}
+ 4\sum_\xi\omega_\xi T(\xi)
+ &\le\sum_{s\in\mathcal D_L}\frac Ls
+           \sum_{a\in\Lambda}\mathcal E((s/L)e_a)\\
+ &\le 2D|\mathcal D_L|
+ \le C D\log(L+1).
+ \end{aligned}
+\end{equation}
+特别地，$\sum_\xi\omega_\xi T(\xi)\le C D\log(L+1)$，其中已适当调整
+绝对常数。将该引理中的子群恒等式
+与式 \eqref{eq:exc-binary-subgroup} 结合，得到
+\begin{equation}\label{eq:exc-off-annihilator}
+ \sum_{\xi\notin H^\perp}\omega_\xi
+ =\frac12\mathbb E_{u\in H}\mathcal E(u)
+ \le \frac{Dh}{R}.
+\end{equation}
+这里取的是有限子群 $H$ 本身上的均匀平均。
+
+在式 \eqref{eq:exc-fourier-energy} 中，半周转动乘子的取值如下。
+当 $t_{\varnothing}$ 为奇数时，取值为四，否则为零。若能检测到该转动的频率
+属于 $H^\perp$，则 $T(\xi)\ge K$，而
+式 \eqref{eq:exc-off-annihilator} 控制着所有不属于
+$H^\perp$ 的频率。再利用不收缩性以及
+式 \eqref{eq:exc-binary-far} 中的半周转动界，得到
+\begin{align}
+ \eta3^{-h}F_h
+ &\le \mathcal E(w_*) \notag\\
+ &\le 4\sum_{\xi\notin H^\perp}\omega_\xi
+       +\frac4K\sum_\xi\omega_\xi T(\xi) \notag\\
+ &\le C D\left(\frac hR+\frac{\log(L+1)}K\right).
+ \label{eq:exc-final-energy}
+\end{align}
+这样就通过同一个有限子群比较了
+字的度量下的分离性与频率的分支。
+
+由素数的界得到
+\begin{equation}\label{eq:exc-logL}
+ \log L\le\log2+5hm\log m.
+\end{equation}
+取 $h=m$、$R=m^{2h}$ 及 $K=m^{3h/4}$ 后，项 $h/R$（见
+式 \eqref{eq:exc-final-energy}）以 $\log(L+1)/K$ 为上界，这对所有充分大的 $m$ 都成立。
+由于 $F_h=m^{-h/4-100m^{3/4}}$，可得
+\begin{equation}\label{eq:exc-distortion-explicit}
+ D\ge c\eta\,
+       \frac{3^{-m}m^{m/2-100m^{3/4}}}{\log(L+1)}
+\end{equation}
+其中 $c>0$ 为绝对常数。将右端的对数除以
+$m\log m$，所得结果趋于 $1/2$。这是因为各项损失的贡献为
+$100m^{-1/4}$、$\log3/\log m$ 以及一个由
+式 \eqref{eq:exc-logL} 可知趋于零的项。因此，增大一个绝对阈值之后，便有
+\begin{equation}\label{eq:exc-distortion-power}
+ D\ge m^{m/4}\qquad(m\ge m_0).
+\end{equation}
+由于 $f$ 任意，这是有限
+集 $X(G)$ 的失真下界。
+
+最后，由式 \eqref{eq:exc-size-parameters} 及
+式 \eqref{eq:exc-length-recurrence} 得到根节点处的精确字长
+\[
+ N=L\prod_{\ell=1}^h(mRP_\ell)
+   =\frac{L^2}{2}(mR)^h.
+\]
+因此
+\[
+ \log N\le12m^2\log m+m\log m+\log2.
+\]
+另有 $J=2Lm^h$ 及 $w\le C_{\rm code}\log(2J)$，故
+$\log w=O(\log m)$。因此存在绝对常数 $C_0$，使得
+\begin{equation}\label{eq:exc-binary-length}
+ \log n_*=\log(wN)\le C_0m^2\log m
+ \qquad(m\ge m_0).
+\end{equation}
+我们对每个充分大的整数
+$m$ 都得到了这样的等长二进制字见证集。第~\ref{sec:assembly} 节将其适用于所有长度的直接
+反演方法应用于式 \eqref{eq:exc-distortion-power} 和
+式 \eqref{eq:exc-binary-length}，由此对每个充分大的长度上限都得到一个
+见证集，其中的字长度相同且不超过该上限。

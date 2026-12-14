@@ -1,0 +1,231 @@
+\section{对齐与一个位移不等式}\label{sec:displacement}
+
+我们将先用插入删除距离度量构造出的字。
+它的优点在于，每一种可能的比较都有明确的
+递增匹配表述。随后，我们陈述
+将在构造的每一层使用的分析不等式。
+
+\subsection{由递增匹配给出的距离}
+
+记 $\ID(x,y)$ 为仅通过单符号插入和删除
+将 $x$ 变为 $y$ 所需的最少操作次数。递增匹配是由
+相同符号的位置对组成的列表，其两个坐标都严格递增。
+记 $\LCS(x,y)$ 为此类匹配的最大规模。这就是串纠错问题中
+经典的迹与子序列表述
+\cite[第~3~节和第~5~节]{WagnerFischer1974}。
+
+\begin{lemma}\label{lem:alignments}
+对任意有限串（包括空串），有
+\begin{equation}\label{eq:metric-comparison}
+ \ED(x,y)\le\ID(x,y)\le2\ED(x,y),
+ \qquad
+ \ID(x,y)=|x|+|y|-2\LCS(x,y).
+\end{equation}
+对长度同为 $n$ 的两个串，定义其单侧亏损为
+\[
+ r_n(x,y)=n-\LCS(x,y)=\tfrac12\ID(x,y).
+\]
+一个大小为 $n-E$ 的匹配恰好在每一侧留下 $E$ 个
+未匹配的位置。
+\end{lemma}
+
+\begin{proof}
+插入删除脚本也是编辑脚本，且每次
+替换可用一次删除和一次插入代替，由此得到这两个
+不等式。对一个递增匹配，删除源串中未匹配的
+位置，再插入目标串中未匹配的位置，就实现了它的
+总损失 $|x|+|y|-2|M|$。反过来，在插入删除脚本执行后
+保留下来的原有位置构成一个递增匹配，其
+损失至多为操作次数。将损失最小化，便得到上述
+恒等式。关于等长情形的断言可直接得出。
+\end{proof}
+
+\subsection{待证的比较结果}
+
+对有限阿贝尔群 $G$ 及映射 $H:G\to\ell_1$，置
+\begin{equation}\label{eq:variation}
+ V_H(g)=\E_{z\in G}\norm{H(z+g)-H(z)}.
+\end{equation}
+在有限集上取期望时一律采用均匀概率测度。
+下面的命题将一个分量上的移位与
+同步移位以及在各分量
+内部取平均的移位进行比较。在字的构造中，同步移位将使
+行列表移动一行，而各分量的平均值可在
+前一层得到控制。
+
+\begin{proposition}[素数乘积位移不等式]
+\label{prop:displacement}\label{fourier:displacement}
+设 $b,h\ge1$ 为整数，设 $P\ge1$，并设 $G_1,\ldots,G_b$ 为有限
+阿贝尔群。假设 $v_j\in G_j$ 的阶为 $p_j$，其中
+$p_1,\ldots,p_b$ 为 $[P,2P]$ 内互异的素数。在
+$G=\prod_{j=1}^bG_j$ 中，仍用记号 $v_j$ 表示仅作用于
+第 $j$ 个坐标的元素，并置 $\tau=\sum_{j=1}^b v_j$。则每个
+$H:G\to\ell_1$ 和每个整数 $u$ 都满足
+\begin{equation}\label{eq:prime-product-bound}
+ V_H(uv_1)
+ \le (2P)^{2h}V_H(\tau)
+ +\frac2h\sum_{j=1}^b\E_{a\in\Z/p_j\Z}V_H(av_j).
+\end{equation}
+\end{proposition}
+
+我们先记下割方法和 Fourier 方法的两种初等形式，
+然后证明该命题。割表示是一个标准结果
+\cite[第~4~节]{LinialLondonRabinovich1995}。下文关于可和性的结论
+使得作为目标空间的序列空间无须受维数限制。
+
+\begin{lemma}[有限割分解]\label{lem:cuts}
+设 $X$ 为有限集，且 $H:X\to\ell_1$。存在有限实数 $c_A\ge0$，
+以 $X$ 的非空真子集为指标，使得
+\begin{equation}\label{eq:cuts}
+ \norm{H(x)-H(y)}
+ =\sum_{\varnothing\ne A\subsetneq X}
+ c_A|\mathbf1_A(x)-\mathbf1_A(y)|
+ \qquad(x,y\in X).
+\end{equation}
+此外，
+\[
+ \sum_{\varnothing\ne A\subsetneq X}c_A
+ \le\sum_{\{x,y\}\subset X,\ x\ne y}\norm{H(x)-H(y)},
+\]
+其中右侧对无序对求和。
+\end{lemma}
+
+\begin{proof}
+当 $|X|\le1$ 时，所有求和都是空和。否则，对第 $n$ 个坐标，
+考虑 $H$ 在该坐标上的取值，将其在 $X$ 上的不同取值列为
+$t_{n,1}<\cdots<t_{n,k_n}$。置
+\[
+ A_{n,r}=\{x:H_n(x)>t_{n,r}\},\qquad
+ a_{n,r}=t_{n,r+1}-t_{n,r}\quad(1\le r<k_n).
+\]
+将相邻差值作望远镜求和，得到
+\[
+ |H_n(x)-H_n(y)|
+ =\sum_{r=1}^{k_n-1}a_{n,r}
+ |\mathbf1_{A_{n,r}}(x)-\mathbf1_{A_{n,r}}(y)|.
+\]
+为合并具有相同割的所有项，置
+$c_A=\sum_{n,r:\,A_{n,r}=A}a_{n,r}$，暂且允许取值
+$+\infty$。由非负性，可以交换坐标级数与
+对无序对的有限求和。因此
+\[
+ \sum_{\varnothing\ne A\subsetneq X}c_A|A|\,|X\setminus A|
+ =\sum_{\{x,y\}\subset X,\ x\ne y}\sum_{n=1}^{\infty}
+ |H_n(x)-H_n(y)|
+ =\sum_{\{x,y\}\subset X,\ x\ne y}\norm{H(x)-H(y)}<\infty.
+\]
+指标所对应的每个割都至少分开一对点，故
+$|A|\,|X\setminus A|\ge1$。上述等式证明所有
+权重均有限，且给出了其总和的上界。现在对坐标
+恒等式求和，再合并其中的非负项，便得到式~\eqref{eq:cuts}。
+\end{proof}
+
+\begin{lemma}[有限 Fourier 位移恒等式]\label{lem:fourier}
+令 $T=\prod_{j=1}^b\Z/p_j\Z$，其中各整数 $p_j$ 均至少为二。
+对 $\lambda\in T$，置
+\[
+ \chi_\lambda(t)=
+ \exp\!\left(2\pi\mathrm i\sum_{j=1}^b\frac{\lambda_jt_j}{p_j}\right),
+ \qquad
+ \widehat F(\lambda)=\E_{t\in T}F(t)\overline{\chi_\lambda(t)}.
+\]
+对每个 $F:T\to\mathbb C$ 和 $l\in T$，均有
+\begin{equation}\label{eq:fourier-displacement}
+ \E_{t\in T}|F(t+l)-F(t)|^2
+ =\sum_{\lambda\in T}|\widehat F(\lambda)|^2
+ 4\sin^2\!\left(\pi\sum_{j=1}^b\frac{l_j\lambda_j}{p_j}\right).
+\end{equation}
+正弦的平方与所选取的整数代表元无关。
+\end{lemma}
+
+\begin{proof}
+由等比级数恒等式
+\[
+ \frac1p\sum_{a=0}^{p-1}e^{2\pi\mathrm iqa/p}
+ =\begin{cases}
+ 1,&p\mid q,\\
+ 0,&p\nmid q
+ \end{cases}
+\]
+逐坐标可知，这 $|T|$ 个特征标
+关于如下内积构成标准正交系，即内积取
+$\langle F_1,F_2\rangle=\E_tF_1(t)\overline{F_2(t)}$。
+由于函数空间的维数为 $|T|$，它们构成一组基。
+因此 $F(t)=\sum_\lambda\widehat F(\lambda)\chi_\lambda(t)$，且
+范数的平方等于各 Fourier 系数的模平方之和。将这一结论
+用于
+\[
+ F(t+l)-F(t)
+ =\sum_\lambda\widehat F(\lambda)
+       (\chi_\lambda(l)-1)\chi_\lambda(t)
+\]
+并利用 $|e^{2\pi\mathrm i\theta}-1|^2=4\sin^2(\pi\theta)$ 即可。
+\end{proof}
+
+\begin{proof}[命题~\ref{prop:displacement} 的证明]
+由引理~\ref{lem:cuts}，$H$ 的每个位移都是布尔割映射的位移的非负
+线性组合。因此，只须对一个这样的映射
+证明式~\eqref{eq:prime-product-bound}，即取
+$H=\mathbf1_A$。
+
+令 $K=\prod_j\langle v_j\rangle\subseteq G$。待证不等式中的每一个移位
+都保持 $K$ 的每个陪集不变。在一个固定的陪集中选取
+代表元 $c$，并将
+$T=\prod_j\Z/p_j\Z$ 与该陪集等同起来，所用映射为
+$t\mapsto c+\sum_jt_jv_j$。此时割变为
+$F(t)=\mathbf1_A(c+\sum_jt_jv_j)$。对布尔值，差的
+绝对值等于差的平方。令
+$D_F(l)=\E_t|F(t+l)-F(t)|^2$，只需证明
+\begin{equation}\label{eq:coset-bound}
+ D_F(ue_1)\le(2P)^{2h}D_F(\mathbf1)
+ +\frac2h\sum_{j=1}^b\E_{a\in\Z/p_j\Z}D_F(ae_j),
+\end{equation}
+其中 $\mathbf1=(1,\ldots,1)$，$e_j$ 为第 $j$ 个坐标向量。
+
+我们逐个频率比较引理~\ref{lem:fourier} 中的
+乘子。固定 $\lambda\in T$，记
+$S=\{j:\lambda_j\ne0\}$ 及 $r=|S|$。若 $\lambda_1=0$，则
+左侧乘子为零。因此可以假定 $\lambda_1\ne0$。
+左侧乘子至多为四。
+
+先设 $r<h$。选取 $0\le\lambda_j<p_j$，并置
+\[
+ q=\prod_{j\in S}p_j,\qquad
+ \theta=\sum_{j\in S}\frac{\lambda_j}{p_j}.
+\]
+对任何 $i\in S$，由各素数互异得到
+$q\theta\equiv\lambda_i(q/p_i)\not\equiv0\pmod{p_i}$。
+因此 $\theta$ 不是整数。由于它的分母整除 $q$，
+它到最近整数的距离 $\delta$ 满足
+\[
+ \frac12\ge\delta\ge\frac1q
+ \ge(2P)^{-r}\ge(2P)^{-h}.
+\]
+由正弦函数在 $[0,\pi/2]$ 上的凹性得到
+$\sin(\pi\delta)\ge2\delta$。因此，式
+~\eqref{eq:coset-bound} 右侧同步移位对应的乘子至少为
+\[
+ (2P)^{2h}4\sin^2(\pi\theta)
+ =(2P)^{2h}4\sin^2(\pi\delta)\ge16,
+\]
+从而控制了左侧乘子。
+
+现设 $r\ge h$。在每个坐标上利用同一个等比级数
+恒等式，得到
+\[
+ \E_{a\in\Z/p_j\Z}4\sin^2(\pi a\lambda_j/p_j)
+ =2-2\operatorname{Re}\E_a e^{2\pi\mathrm ia\lambda_j/p_j}
+ =\begin{cases}2,&j\in S,\\0,&j\notin S.\end{cases}
+\]
+因此，右侧各分量项合起来的乘子为
+$(2/h)2r\ge4$，同样控制了左侧。这种情形包括 $h=1$。
+乘以 $|\widehat F(\lambda)|^2$ 并对
+$\lambda$ 求和，便证明了式~\eqref{eq:coset-bound}。在大小相同的各个
+陪集上取平均，就得到 $G$ 上的均匀平均。最后，以各割的
+非负权重作加权求和，即得关于 $H$ 的命题。
+\end{proof}
+
+这两种情形解释了互异周期的作用。支撑较小的
+频率使同步相位不是整数，从而产生代价。支撑较大的
+频率则因许多分量发生变化而产生代价。下一节将把
+这两种代价转化为迭代的障碍。

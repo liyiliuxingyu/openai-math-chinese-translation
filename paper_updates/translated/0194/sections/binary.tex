@@ -1,0 +1,193 @@
+\section{二进制编码与下界}\label{sec:binary}
+
+我们将每个字母替换为一个二进制块，块宽为
+字母表大小的对数量级。对于插入删除距离，下面给出的编码的扩张
+因子至多为其块宽，收缩因子至多为一个绝对常数，因而
+将上述障碍转移到二进制字只需付出
+块宽乘以一个绝对常数的代价。分隔符保证，如果一个编码块的
+所有比特都与连续的位置匹配，那么与之匹配的一定是同样的一个
+编码块。我们还将证明上界所需的
+变长串填充结论。
+
+\begin{lemma}[二进制分隔符编码]\label{lem:binary-code}
+设 $\mathcal A$ 的大小为 $A\ge2$，令
+$t=\lceil\log_2A\rceil$，并置 $w=2t+3$。将互异的标签
+$(a_1,\ldots,a_t)\in\{0,1\}^t$ 分配给各个字母。令 $c(a)$ 由
+前缀 $110$ 及其后顺次排列的双比特字 $a_j0$ 组成，其中
+$j=1,\ldots,t$。
+通过拼接将 $c$ 扩展到所有有限串上，并令
+$c(\eps)=\eps$。则
+\begin{equation}\label{eq:code-unpadded}
+ \tfrac12\ID(x,y)\le\ID(c(x),c(y))\le w\ID(x,y)
+ \qquad(x,y\in\mathcal A^*).
+\end{equation}
+对整数 $D\ge0$ 和满足 $|x|\le D$ 的串，置
+$c_D(x)=c(x)0^{w(D-|x|)}\in\{0,1\}^{wD}$。则
+\begin{equation}\label{eq:code-padded}
+ \tfrac12\ID(x,y)\le\ID(c_D(x),c_D(y))\le2w\ID(x,y)
+ \qquad(|x|,|y|\le D).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+我们同时证明这两个下界，所考虑的串为
+$U=c(x)0^r$ 和 $V=c(y)0^s$，其中 $r,s\ge0$ 是任意整数。
+模式 $11$ 恰好出现在每个真正的字母块的起始处，
+这是因为各标签比特之间用零隔开，每个块以零结尾，且所添加的
+后缀只含零。
+
+固定一个递增的比特匹配。设 $a_U,a_V$ 为它在
+两侧未匹配的比特数，并置 $a=a_U+a_V$。若一个真正的字母块的所有
+比特都被匹配，且与之配对的比特占据连续的位置，就称它为良好块。
+任一侧真正的字母块中，不良块都至多有 $a$ 个。对
+$U$ 侧而言，若一个块含有未匹配的比特，就将该块计到一个
+这样的比特上，不同的块计到不同的比特上。这样计入的
+块至多有 $a_U$ 个。其余不良块的所有比特都被匹配，
+但块内有两个相邻位置所对应的匹配位置之间隔着
+一个非空开区间，位于 $V$ 中。该区间内每个比特都未被匹配，
+因为与它配对的比特必须位于两个相邻位置之间，而这在
+$U$ 中不可能。将该块计到区间中的一个比特上。由单调性，不同块对应的区间
+互不相交，故这样又计入至多 $a_V$ 个
+块。这一论证包括跳过的区间含有整个块
+或填充部分的情形。交换两个串，就在另一侧，即
+$V$ 侧，得到同样的界。
+
+良好块以已匹配的比特 $11$ 开始。因此，与它配对的一系列连续比特
+在另一侧恰好从一个真正的字母块的边界开始。与它配对的比特
+恰有 $w$ 个，因此构成整个字母块。这两个
+块相同且编码同一字母，目标块本身也是
+良好块。反向应用同一论证可知，两侧的良好块
+按递增次序一一配对。由此得到一个字母
+匹配，它将 $x$ 与 $y$ 匹配起来，其损失为两侧真正的字母块中
+不良块的总数，至多为 $2a$。由引理~\ref{lem:alignments} 得
+$\ID(x,y)\le2a$。将比特损失最小化便证明了下界，
+其中包括空串以及独立选取全零后缀的情形。
+
+对于不填充时的上界，只需将每次插入或删除一个字母的
+操作用 $w$ 次比特操作来实现。对于填充情形，置
+$r=w(D-|x|)$ 和 $s=w(D-|y|)$。保留后缀的同时对编码前缀进行
+变换，然后调整后缀的长度，得
+\[
+ \ID(c(x)0^r,c(y)0^s)
+ \le\ID(c(x),c(y))+|r-s|
+ \le w\ID(x,y)+w\bigl||x|-|y|\bigr|
+ \le2w\ID(x,y).
+\]
+最后一个不等式成立，是因为一次插入或删除使
+长度改变一。
+\end{proof}
+
+\subsection{定量障碍}
+
+先估计命题~\ref{prop:family} 中的递推式。对
+充分大的 $k$，有 $2P\le P^{3/2}$，且
+\[
+ \eta:=\frac{2(2P)^{2h}}L
+ \le2P^{3h-b/2}=2P^{-b/5}
+ \le P^{-b/6}\le h^{-k}.
+\]
+为说明最后一个不等式，注意
+$P^{b/6}=b^{b/3}=b^{(100/3)k}\ge(b/10)^k=h^k$。
+由于 $h\ge2$，解递推式~\eqref{eq:recurrences} 得到
+\begin{equation}\label{eq:Q-small}
+ Q_k=2h^{-k}+\eta\sum_{j=0}^{k-1}h^{-j}
+ \le2h^{-k}+2\eta\le4h^{-k}.
+\end{equation}
+
+字母表大小的递推式给出
+$A_s\le(2P+1)(2b)^s$，因为初始情形是显然的，且
+$1+(2b-1)A_{s-1}\le2bA_{s-1}$。因此
+$\log A_k=O(k\log k)$。固定素数 $p\in\mathcal P$，将
+引理~\ref{lem:binary-code} 用于 $W_{k,p}$ 的字母表，不作
+填充。用 $\enc$ 表示所得的拼接编码。其块宽
+为 $w=O(k\log k)$，所有编码后的字长度相同，为
+\begin{equation}\label{eq:encoded-length}
+ N_k=wn_k=w\bigl(2(2b-1)P^{b/2}\bigr)^k,
+ \qquad
+ \log N_k\le C_{\mathrm{len}}k^2\log k
+\end{equation}
+其中 $C_{\mathrm{len}}$ 为绝对常数，估计对所有充分大的 $k$ 成立。
+
+\begin{proposition}\label{prop:binary-lower}
+对所有充分大的 $k$，考虑如下集合到 $\ell_1$ 中的任意嵌入，
+\[
+ \mathcal W_k=\{\enc(W_{k,p}(z)):z\in G_{k,p}\}
+ \subseteq\{0,1\}^{N_k}
+\]
+其失真至少为
+\begin{equation}\label{eq:distortion-k}
+ \frac{(h/24)^k}{16w}\ge\exp(c_0k\log k)
+\end{equation}
+其中 $c_0>0$ 为绝对常数。
+\end{proposition}
+
+\begin{proof}
+设 $f$ 为 $\mathcal W_k$ 的一个单射嵌入，其失真为
+$D$。将其重标度，使得
+\[
+ \frac{\ED(x,y)}D\le\norm{f(x)-f(y)}\le\ED(x,y)
+ \qquad(x,y\in\mathcal W_k),
+\]
+并定义 $H(z)=f(\enc(W_{k,p}(z)))/(wn_k)$。
+对所列的每个步进 $(e,r)$，由编码的上界和
+式~\eqref{eq:step-property}，在每个状态处均有
+\begin{align*}
+ \norm{H(z+e)-H(z)}
+ &\le\frac{\ED(\enc(W_{k,p}(z+e)),\enc(W_{k,p}(z)))}{wn_k}\\
+ &\le\frac{w\ID(W_{k,p}(z+e),W_{k,p}(z))}{wn_k}\le r.
+\end{align*}
+因此 $H$ 满足命题~\ref{prop:family} 中关于平均值的假设。
+
+对 $v=v_{k,p}$，由下界，在每个状态处同样有
+\begin{align*}
+ \norm{H(z+v)-H(z)}
+ &\ge\frac{\ED(\enc(W_{k,p}(z+v)),\enc(W_{k,p}(z)))}{Dwn_k}\\
+ &\ge\frac{\ID(\enc(W_{k,p}(z+v)),\enc(W_{k,p}(z)))}{2Dwn_k}\\
+ &\ge\frac{\ID(W_{k,p}(z+v),W_{k,p}(z))}{4Dwn_k}
+ \ge\frac{24^{-k}}{4Dw}.
+\end{align*}
+特别地，这些指定的状态对中的两个状态代表不同的字，
+尽管其他状态对中两个状态对应的字可能相同。取平均并利用
+式~\eqref{eq:l1-property} 和式~\eqref{eq:Q-small}，得到
+\[
+ \frac{24^{-k}}{4Dw}\le V_H(v)\le4h^{-k},
+ \qquad
+ D\ge\frac{(h/24)^k}{16w}.
+\]
+由于 $h=10k$ 且 $w=O(k\log k)$，最后一个表达式的对数
+为 $k\log k-O(k)-O(\log k)$。其值至少为 $c_0k\log k$，这对所有
+充分大的 $k$ 成立。
+\end{proof}
+
+\subsection{每个充分大的长度上限都有见证}
+
+置 $t=\log d$，并固定充分小的 $a>0$ 使得
+$C_{\mathrm{len}}a^2\le1/2$。选取
+\[
+ k=\left\lfloor a\sqrt{\frac{t}{\log t}}\right\rfloor.
+\]
+当 $d$ 充分大时，构造可以取这个深度，且
+$\log k\le\log t$。由式~\eqref{eq:encoded-length} 得到
+\[
+ \log N_k\le C_{\mathrm{len}}k^2\log k
+ \le C_{\mathrm{len}}a^2t\le t,
+\]
+因而 $N_k\le d$。增大对 $d$ 的阈值后，有
+\[
+ k\ge\frac a2\sqrt{\frac{t}{\log t}},\qquad
+ \log k\ge\frac13\log t,\qquad
+ k\log k\ge\frac a6\sqrt{t\log t}.
+\]
+因此，命题~\ref{prop:binary-lower} 对二进制串证明了
+式~\eqref{eq:main} 中的下界。这样直接选取 $k$
+不需要估计相邻长度 $N_k$ 之间的间隙。
+
+最后，在任意有限字母表 $\Sigma$ 中选取两个字母，这里要求字母表的大小
+至少为二。它们构成的串给出了二进制编辑距离的等距副本。
+一个方向的不等式成立，是因为每个二进制编辑脚本
+也都是一个 $\Sigma$ 上的编辑脚本。为证明反向不等式，将其他所有
+字母投影到选定的两个字母之一。这样，每次操作（在
+$\Sigma$ 上的脚本中）都变成至多一次二进制编辑。将嵌入
+限制在此子空间上，便得到
+$E_\Sigma(d)\ge E_{\{0,1\}}(d)$，从而完成
+定理~\ref{thm:main} 中下界的证明。

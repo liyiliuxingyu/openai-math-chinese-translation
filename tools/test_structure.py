@@ -1,6 +1,6 @@
 """Small regression cases for the parallel manuscript checker."""
 import unittest
-from structure import features, doubled_comparison, manuscript_title, paragraphs, tikz_prose
+from structure import features, doubled_comparison, manuscript_title, paragraphs, preamble, tikz_prose
 
 
 class TableChecks(unittest.TestCase):
@@ -27,6 +27,19 @@ class TableChecks(unittest.TestCase):
 
 
 class ReferenceAndBoundChecks(unittest.TestCase):
+    def test_translated_reference_in_preamble(self):
+        a = r"\newcommand{\BScaling}{Theorem~1.2 of~\cite{RuledApproximation2026}}"
+        b = r"\newcommand{\BScaling}{文献\cite{RuledApproximation2026}的定理~1.2}"
+        self.assertEqual(preamble(a), preamble(b))
+        for old, changed in (("1.2", "4.1"), ("定理", "推论"), ("2026", "2027")):
+            self.assertNotEqual(preamble(a), preamble(b.replace(old, changed)))
+
+    def test_retained_indices(self):
+        a = r"\[\sum_{l\ \mathrm{retained}} |T_l|\]"
+        b = r"\[\sum_{l\ \text{被保留}} |T_l|\]"
+        self.assertEqual(features(a), features(b))
+        self.assertNotEqual(features(a), features(b.replace("T_l", "T_j")))
+
     def test_bound_location(self):
         self.assertTrue(doubled_comparison(r"超过 \(>4\zeta\)"))
         self.assertFalse(doubled_comparison(r"超过 \(\ell+\zeta\)，增益下界 \(>4\zeta\)"))
