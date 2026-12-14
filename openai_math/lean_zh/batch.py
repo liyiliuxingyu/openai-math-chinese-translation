@@ -139,7 +139,7 @@ def apply(repo, data):
     # 独占临时清单，所有检查通过后才创建新文件。写入失败时只清理本次新建的文件。
     pending = CATALOG.with_suffix(".json.tmp")
     created = []
-    stream = pending.open("x", encoding="utf-8")
+    stream = pending.open("x", encoding="utf-8", newline="\n")
     try:
         with stream:
             require(json.loads(CATALOG.read_text(encoding="utf-8")) == MANIFEST, "清单已更新")

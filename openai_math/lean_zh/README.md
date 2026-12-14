@@ -22,8 +22,9 @@
 | [0012](batches/0012.json) | [阿贝尔概形的映射刚性、群对象、乘积、结构层上同调界以及零截面处的规范化](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Abelian/) | 13 | 13 | 40 |
 | [0013](batches/0013.json) | [无环消解、加法图像的多项式和加性层的 Čech 上同调比较](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 15 | 15 | 35 |
 | [0014](batches/0014.json) | [加性函子与双积、伴随与标架、仿射基上的丰沛性与消没](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 15 | 15 | 33 |
+| [0015](batches/0015.json) | [仿射坐标图、截面基、覆盖模与紧化](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/) | 20 | 20 | 49 |
 
-已纳入 **4,076** 个文件，其中 2,083 个含中文译文，共译 **9,590** 处注释。另有 207,566 个待处理。1,992 个原文件没有注释，按原样收录。1 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **4,096** 个文件，其中 2,103 个含中文译文，共译 **9,639** 处注释。另有 207,546 个待处理。1,992 个原文件没有注释，按原样收录。1 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
@@ -33,7 +34,8 @@
 - 目前是逐批收入的源码副本，部分导入模块尚未收入。源文件核对不等于 Lean 内核验证。第 0011 批的[英文原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Abelian/)与副本已逐项核对 Git 对象、注释边界和非注释文本。该批 2 个模块已编译，4 个未验证，未运行 Comparator。
 - 第 0012 批（2026-12-14）的 13 份[英文原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Abelian/)与中文副本已逐一核对 Git 对象、SHA-256、行数、注释边界和非注释文本。该批的 Schemes.lean 等 4 个模块已编译，其余 9 个模块未验证，未运行 Comparator。
 - 第 0013 批（2026-12-14）的 15 份[英文原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)与中文副本已逐一核对 Git 对象、SHA-256、行数、注释边界和非注释文本。该批的 ComplexExtension.lean 已编译，其余 14 个模块未验证，未运行 Comparator。
-- 最新批次为 0014（2026-12-14）。本批 15 份[英文原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)与中文副本已逐一核对 Git 对象、SHA-256、行数、注释边界和非注释文本。本批 4 个模块已编译，11 个未验证，未运行 Comparator，下一文件为 `OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/BasisEmbeddingFieldCriterion.lean`。
+- 第 0014 批（2026-12-14）。本批 15 份[英文原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)与中文副本已逐一核对 Git 对象、SHA-256、行数、注释边界和非注释文本。本批 4 个模块已编译，11 个未验证，未运行 Comparator。
+- 第 0015 批（2026-12-14）保留 [20 份英文原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/)。本地已对全部 4,096 份副本复核上游对象、非注释文本和注释边界。入库时本批 20 份均未验证编译。本机只有 Lean 4.37.0-rc2，未使用它替代锁定版本。尚未运行 Comparator。下次从 `OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/CoordinateFiniteType.lean` 开始。
 
 ## 编译实测
 
