@@ -4,9 +4,9 @@ OpenAI math 中文全译工程与 Dot 对话全部续作工程文件，含原稿
 
 ## 论文全译进度
 
-[第 113–137 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [748 篇逐篇状态及单列旧稿](paper_updates/catalogue-748.csv) · [最新接续位置](paper_updates/progress.json)
+[第 113–138 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [748 篇逐篇状态及单列旧稿](paper_updates/catalogue-748.csv) · [最新接续位置](paper_updates/progress.json)
 
-第 001–137 篇已译完，合订本共 6,563 页。最新单行本为[第 137 篇《由光滑半正性得到反典范非消失性》](paper_updates/output/137_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 611 篇，另列旧稿《VP 与 VNP 不同》。下一篇为[第 138 篇《不变反典范指标与扭曲微分形式的转换》](paper_updates/next-138.json)。
+第 001–138 篇已译完，合订本共 6,580 页。最新单行本为[第 138 篇《不变反典范指标与扭曲微分形式的转换》](paper_updates/output/138_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 610 篇，另列旧稿《VP 与 VNP 不同》。下一篇为[第 139 篇《klt 对上的有界反典范度量与环面商》](paper_updates/next-139.json)。
 
 [统一术语表](paper_updates/glossary.tsv) · [检查和恢复](MAINTENANCE.md) · [已发布的版本](https://github.com/liyiliuxingyu/openai-math-chinese-translation/releases)
 
