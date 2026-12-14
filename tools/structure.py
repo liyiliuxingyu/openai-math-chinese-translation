@@ -49,6 +49,9 @@ REVIEWED_LISTINGS = {
     # 180 09-conditional-floor-verification.tex
     ("a6539702d0c37d48cc8bb1ba10f4e7cb6b5fa8abf63840043a4b430799f62448",
      "a1fd6d059ec030ce5b490d0760b96f793005c820737f932bdef4ed9848e496da"),
+    # 181 certificates.tex
+    ("f711ab72f12aea040828877bada287ef1d0071d40190767aa9828aee357672b6",
+     "39f4199be37987cb73e0136c0f3c69afed275d357cd1dbc11fffd080d398f6f4"),
 }
 
 
@@ -271,6 +274,9 @@ def features(s):
     s = s.replace("at (1.05,1.10) {顶尖 $e$（$H_e$）};", "at (1.05,1.05) {顶尖 $e$ 在 $H_e$ 处};")
     s = s.replace("at (-.25,-2.45) {(b) 在一个检验袋 $B$ 处的保护};", "at (-.25,-2.65) {(b) 在一个检验袋 $B$ 处的保护};")
     s = s.replace(r"\fill (0,0) circle (.035) node[below right] {$0$};", r"\fill (0,0) circle (.035) node[below left] {$0$};")
+    s = s.replace(r"\makebox(0,0)[l]{\small 一个半间隙}", r"\makebox(0,0)[l]{\small one half-gap}")
+    s = s.replace(r"(1.36,-.26) {$-\alpha$};", r"(.94,-.27) {$-\alpha$};")
+    s = s.replace(r"(1.04,-.38) {$-\alpha>0$};", r"(.78,-.18) {$-\alpha>0$};")
     s = s.replace(r"\text{ 且属于尾部情形}", r"\text{ and a tail case}")
     s = s.replace(r"\text{对每个关于原点对称的凸体 }", r"\text{for every origin-symmetric convex body }")
     maths = [m.group() for m in MATH.finditer(s)]
@@ -461,6 +467,10 @@ def compare(original, translated, *, pending=()):
                     a = a.replace("\\bibliographystyle{amsplain}\n\\bibliography{references/references}",
                                   "\\bibliographystyle{plain}\n\\bibliography{references}")
                 a = a.replace(r"{\raggedright\bibliography{references}}", r"\bibliography{references}")
+                heading = "\\let\\packingbibsection\\bibsection\n\\renewcommand{\\bibsection}{\n  \\packingbibsection\n  \\addcontentsline{toc}{section}{\\refname}\n}"
+                if heading in a and heading in b:
+                    a = a.replace(heading, "")
+                    b = b.replace(heading, "")
                 sep = r"\setlength{\bibsep}{4pt plus 1pt minus 1pt}"
                 if sep in a and sep in b:
                     a = a.replace(sep, "")

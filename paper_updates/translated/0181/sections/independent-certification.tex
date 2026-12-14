@@ -1,0 +1,863 @@
+\section{备选的认证方法}\label{ind:section}
+
+主要证书没有用到本附录中的方法。
+我们给出几种评估或复现其中有限量的方法。
+第一种方法以固定的有理数算法对 $N=256$ 时的每个矩求值，并
+证明一个一致误差定理。另一个精确有理数
+程序对第一个 $6\times6$ 块使用 $N=64$ 的求积公式进行检验。
+以有理数为中心的 Taylor 积分给出了另一种可任意细化的
+包围方法，最后的命题则给出
+直接基函数导数的局部公式。
+
+所有有限小数均表示精确的有理数。完整的
+$N=256$ 有理数算法与 Taylor 方法规定了计算过程及
+误差界，并未对没有报告的有限数值作出任何断言。
+$N=64$ 程序的适用范围较窄，将在给出其证明时一并说明。
+
+\subsection{指数函数的有理数基本运算}\label{cert:rational-primitives}
+
+下文规定的固定算法只使用有理数运算，其中
+复数用一对有理数表示。置
+\[
+ \begin{aligned}
+ p_*&=3.141592653589793238462643383279502884,\\
+ b_*&=.866025403784438646763723170752936183,
+ \end{aligned}
+\]
+并精确保留 $B=4/3$ 和 $h=2/5$。这里 $|p_*-\pi|$ 和 $|b_*-b|$
+均小于 $10^{-36}$。例如，由恒等式
+$\pi/4=4\arctan(1/5)-\arctan(1/239)$ 及取到
+$57$ 次幂的交错级数可认证第一个断言，而比较 $(b_*\pm10^{-36})^2$
+与 $3/4$ 即可认证第二个断言。
+定义
+\[
+ [w]_{40}=10^{-40}\lfloor10^{40}w\rfloor
+\]
+其中 $w$ 为实数，对复数则逐分量应用此运算。定义
+$e_*(u)$ 作为 $e^{i\pi u}$ 的逼近，具体采用如下有限递推：
+\begin{equation}\label{cert:estar}
+ v_0=\left[\sum_{q=0}^{32}\frac{(ip_*u/1024)^q}{q!}\right]_{40},
+ \qquad v_{a+1}=[v_a^2]_{40}\ (0\le a<10),\qquad e_*(u)=v_{10}.
+\end{equation}
+取 $e_*(u)$ 的实部和虚部，就分别得到余弦和正弦
+的替代值，这里 $u$ 为实数。
+
+\begin{lemma}[舍入后的指数函数]\label{cert:rounded-exponential}
+对每个 $u\in\mathbb Q(i)$，若其满足
+$\Re(ip_*u)\le0$ 和 $|p_*u|\le1000$，则递推式
+\eqref{cert:estar} 满足
+\[
+ |e_*(u)-e^{ip_*u}|<3.542\cdot10^{-34}<10^{-32}.
+\]
+\end{lemma}
+
+\begin{proof}
+缩减后的自变量的模小于一，故
+式~\eqref{cert:estar} 第一步中的 Taylor 余项小于 $3/33!$。
+逐分量向下舍入所造成的复数误差的模小于 $2\cdot10^{-40}$。
+随后每个将要平方的精确指数函数值的模
+都至多为一。于是递推式
+\[
+ e_0=3/33!+2\cdot10^{-40},\qquad
+ e_{a+1}=2e_a+e_a^2+2\cdot10^{-40}
+\]
+给出了累积误差的上界。用精确有理数求值得
+$e_{10}<3.542\cdot10^{-34}$，即所要证明的结论。
+\end{proof}
+
+\paragraph{正指数的上界。}
+对 $x\ge0$ 和整数 $n\ge0$，若 $x<n+2$，定义
+\begin{equation}\label{ind:positive-exponential}
+ \mathcal T_n(x)=\frac{x^{n+1}}{(n+1)!}\frac1{1-x/(n+2)},\qquad
+ \mathcal E_n(x)=\sum_{k=0}^n\frac{x^k}{k!}+\mathcal T_n(x).
+\end{equation}
+从第一个略去的项之后开始，每项与前一项的比值
+至多为 $x/(n+2)<1$，故 $e^x\le\mathcal E_n(x)$。当
+$x$ 为有理数时，这些都是有理上界。下文在用固定算法
+检验第一块时和使用可任意细化的 Taylor 方法时都要用到它们。
+
+\subsection{一种固定的有理数求值法}\label{cert:rational}
+
+现在将固定的基本运算用于整个 $N=256$ 求积公式，采用有理
+系数和有理数 $C,m,y$，取值限于
+引理~\ref{cert:moment-error} 的有限范围。定义经过舍入的和式后，我们给出
+其一致逼近误差的证明。该误差定理对矩阵、残差和 Bernstein
+系数的具体数值均不作断言。
+
+在式~\eqref{cert:rule} 中，将每个余弦 $\cos(\pi u)$ 换为 $\Re e_*(u)$，
+其中酌情取 $u=\alpha_v$ 或 $u=2a\alpha_v$，然后应用
+$[\ ]_{40}$，仅对最终权重 $o_v$ 作这一运算。所得结果记为
+$o_v^{\#},\tau_{jv}^{\#}$。在已列出的 $P_l$ 的系数列中，
+将 $b$ 换为 $b_*$，所得的数记为 $P_l^{\#}$。
+计算式~\eqref{cert:density} 时，将 $\pi$ 换为 $p_*$，将 $P_l$ 换为
+$P_l^{\#}$，将每个指数函数换为 $e_*$，并在近似点
+$t=\tau_{jv}^{\#}$ 处求值。所得的密度记为 $f_j^{\#}(t)$。
+对于这些点或精确原子位置 $t=t_j$，采用
+\begin{equation}\label{cert:lambda-z-star}
+ \lambda_*=[i/(b_*(t+ih))]_{40},\qquad
+ z_*=[-B/(t+ih)-ih]_{40},
+\end{equation}
+并置
+\begin{equation}\label{cert:rational-factors}
+ E_l(t)=e_*(tm)\frac{(ip_*ty)^l}{l!},\qquad
+ G_l(t)=\lambda_*e_*(z_*m)\frac{(ip_*z_*y)^l}{l!}.
+\end{equation}
+于是，有理数矩和为
+\begin{equation}\label{cert:rational-moment-sums}
+\begin{aligned}
+ U_{p,l}^{\#}
+ &=\Re\left\{\frac16\sum_{j=1}^6\sum_{v=0}^{255}
+    o_v^{\#}f_j^{\#}(\tau_{jv}^{\#})E_l(\tau_{jv}^{\#})
+       +C\sum_{j=0}^6e_jP_j^{\#}E_l(t_j)\right\},\\
+ X_{p,l}^{\#}
+ &=\Re\left\{\frac16\sum_{j=1}^6\sum_{v=0}^{255}
+    o_v^{\#}f_j^{\#}(\tau_{jv}^{\#})G_l(\tau_{jv}^{\#})
+       +C\sum_{j=0}^6e_jP_j^{\#}G_l(t_j)\right\}.
+\end{aligned}
+\end{equation}
+不再作其他向下舍入。计算 $Q_n^{\#},D_n^{\#}$ 时，使用定义
+$Q_n,D_n$ 的乘积公式和余切公式，同样地替换正弦和余弦，
+并采用剩余类 $a=n\bmod12\in A$。这里余切指
+替换后的余弦与替换后的正弦之比。
+
+
+对于第~\ref{cert:evaluation}~节中的有限伪代码，有理数
+算法使用相同的测度顺序，即先列 $6\cdot256$ 个求积数对，
+再列七个原子数对。给指定的量加上 $\#$，
+严格按上文进行替换，不作其他舍入。
+
+\begin{lemma}[有理数计算中的矩误差和节点误差]\label{cert:rational-moment-error}
+设 $p=PR$ 具有一列有理系数，其支撑包含在
+$\{0\}\cup I_f$ 中，且 $\|(c,d)\|_1\le3$。设 $C\in\mathbb Q$
+满足 $|C|\le1$。设 $m,y\in\mathbb Q$ 与
+$l\in\{0,\ldots,30\}$ 满足 $0\le m\le100$ 且 $|y|\le3/2$。
+第~\ref{cert:rational}~节的算法给出有理数
+$U_{p,l}^{\#}$ 和 $X_{p,l}^{\#}$，满足
+\[
+ |U_{p,l}^{\#}-U_{p,l}|<10^{-14},\qquad
+ |X_{p,l}^{\#}-X_{p,l}|<10^{-14}.
+\]
+另外，对每个节点 $n\in12\ZZ+A$，用它的剩余类 $a\in A$
+代入式~\eqref{fourier:node-data}，所得指定的有理数值满足
+\[
+ |Q_n^{\#}-Q_n|<10^{-25},\qquad |D_n^{\#}-D_n|<10^{-25}.
+\]
+\end{lemma}
+
+\begin{proof}
+在使用引理~\ref{cert:rounded-exponential}
+的误差界之前，先核实它的调用条件，然后将误差沿
+有限和传播。定义节点和权重时调用的余弦函数具有实自变量
+$u=\alpha_v$ 或 $u=2a\alpha_v$，其中 $|u|<254$，故
+$|p_*u|<3.142\cdot254<1000$ 且 $\Re(ip_*u)=0$。
+对实数 $u$，将 $p_*$ 换为 $\pi$ 至多增加 $|u|10^{-36}$ 的误差。
+权重中的望远镜系数和小于一，故
+\[
+\begin{aligned}
+ |\tau_{jv}^{\#}-\tau_{jv}|
+  &<\frac{3.542\cdot10^{-34}+10^{-36}}{12}<9\cdot10^{-34},\\
+ |o_v^{\#}-o_v|
+  &<\frac{3.542\cdot10^{-34}+254\cdot10^{-36}}{256}
+       +10^{-40}<\frac{10^{-29}}{256}.
+\end{aligned}
+\]
+精确节点到其所在分段的端点具有一致的距离下界：
+\[
+\begin{aligned}
+ \min\{\tau_{jv}-t_{j-1},t_j-\tau_{jv}\}
+ &\ge\frac{1-\cos(\pi/512)}{12}
+  =\frac{\sin^2(\pi/1024)}6\\
+ &\ge\frac1{6\cdot512^2}=\frac1{1572864}>9\cdot10^{-34}.
+\end{aligned}
+\]
+这里 $\sin x\ge2x/\pi$ 在 $[0,\pi/2]$ 上成立，这由凹性推出。
+因此，每个舍入后的实节点 $\tau_{jv}^{\#}$ 仍严格位于
+$(t_{j-1},t_j)$ 内。于是密度在其规定的
+分段上求值，所有舍入后的节点和精确原子都位于 $[0,1]$ 内。
+现在，密度与直接因子中其余各次以实自变量调用指数函数时
+均有 $|u|\le100$，而 $Q_n,D_n$ 对应的剩余类自变量满足 $|u|<1$。
+它们也都符合调用条件。
+
+对于实数 $t\in[0,1]$，精确恒等式与不等式
+\[
+\begin{gathered}
+ |\lambda(t)|\le\frac5{\sqrt3}<3,\\
+ |z(t)|^2=h^2+\frac{B^2-2Bh^2}{t^2+h^2}\le\left(\frac{44}{15}\right)^2,\\
+ \operatorname{Im}z(t)=h\left(\frac B{t^2+h^2}-1\right)
+       \ge\frac{26}{435}>.0597
+\end{gathered}
+\]
+用到了 $B^2-2Bh^2=304/225>0$。特别地，在式~\eqref{cert:lambda-z-star}
+中的向下舍入之前，它们对每个舍入节点都成立。该舍入使
+虚部减小的量小于 $10^{-40}$，且使复数值改变的量
+小于 $2\cdot10^{-40}$。于是
+\[
+ \operatorname{Im}z_*\ge\frac{26}{435}-10^{-40}>0,
+ \qquad |z_*|<\frac{44}{15}+2\cdot10^{-40}<3.
+\]
+对于精确的变换后自变量，$100\pi|z(t)|<922$。对于舍入后
+的自变量，$|p_*z_*m|<100(3.142)(3)<1000$ 且
+$\Re(ip_*z_*m)=-p_*m\operatorname{Im}z_*\le0$。
+因此，已证得的指数函数估计也适用于变换后的
+全部调用。
+
+对求积节点，记 $t=\tau_{jv}$ 和 $t^{\#}=\tau_{jv}^{\#}$，
+在原子处置 $t=t^{\#}=t_j$。在二者之间的实线段上，
+$|t+ih|\ge h$ 且 $b,b_*>.86$。由倒数
+因子的导数界和 $b$ 的变化量得到
+\[
+\begin{aligned}
+ |\lambda_* -\lambda(t)|
+  &<8(9\cdot10^{-34})+4\cdot10^{-36}+2\cdot10^{-40}<10^{-29},\\
+ |z_*-z(t)|
+  &<\frac{25}{3}(9\cdot10^{-34})+2\cdot10^{-40}<10^{-29}.
+\end{aligned}
+\]
+事实上，$1/(b_*h^2)<8$，$B/h^2=25/3$，且 $1/b$ 的变化造成的贡献
+小于 $10^{-36}/(.86^2h)<4\cdot10^{-36}$。在原子处，节点误差
+项为零。两个变换后的指数函数自变量在
+乘以 $i$ 后均位于闭左半平面。在该半平面使用一阶差分的积分
+公式，例如可得
+\[
+ |e_*(z_*m)-e^{i\pi z(t)m}|
+ <10^{-32}+100(3.142\cdot10^{-29}+3\cdot10^{-36})<4\cdot10^{-27}.
+\]
+直接指数因子的误差更小。除幂的
+自变量之差的绝对值小于
+$1.5(3.142\cdot10^{-29}+3\cdot10^{-36})<5\cdot10^{-29}$。
+在连接两点的线段上，除幂及其导数
+都以 $e^{1.5\cdot3.142\cdot3}<1.5\cdot10^6$ 为界，这也给出了
+前述的界 $e^{1.5\pi\cdot3}<1.5\cdot10^6$。可用有理数运算核查这个
+指数界，所用的是 $1.5(3.142)(3)/16<.884$ 以及
+\[
+\begin{gathered}
+ \sum_{q=0}^{8}\frac{.884^q}{q!}
+ +\frac{.884^9}{9!}\frac1{1-.884/10}<2.421,\\
+ 2.421^{16}<1.5\cdot10^6.
+\end{gathered}
+\]
+第一个表达式控制指数级数，因为级数尾部中每个
+相邻项之比至多为 $.884/10$。
+因此除幂的误差小于
+$7.5\cdot10^{-23}<1.5\cdot10^{-22}$。
+利用 $|\lambda|<3$、精确指数函数值的模至多为一以及
+其近似值的模小于二，得到变换后的因子的
+误差至多为
+\[
+ 2(1.5\cdot10^6)10^{-29}
+ +3(1.5\cdot10^6)(4\cdot10^{-27})
+ +3(1.5\cdot10^{-22})<3\cdot10^{-20}.
+\]
+同一个界也适用于直接因子。
+
+为完整起见，下面说明无须利用相消
+即可得到密度估计。其自变量为实数的指数因子，即使在
+舍入后的节点处求值，误差也小于
+$3.542\cdot10^{-34}+100(3.142(9\cdot10^{-34})+10^{-36})<3\cdot10^{-31}$。
+令 $A_n,B_n$ 分别表示式~\eqref{cert:density} 中含有和不含有
+因子 $t_l-t$ 的内层和，并给替代值加上 $\#$。
+在共同的分段内，$|t_l-t|,|t_l-t^{\#}|\le1$ 对 $l\ge j$ 成立。
+由列出的 $P_l$ 的取值得到
+$\sum_{l=1}^6|P_l^{\#}-P_l|<7\cdot10^{-36}$ 及
+$\sum_{l=1}^6|P_l^{\#}|<11$。因此 $|A_n^{\#}|,|B_n^{\#}|<22$，且
+\[
+\begin{aligned}
+ |A_n^{\#}-A_n|,\ |B_n^{\#}-B_n|
+ &<22(9\cdot10^{-34})+2(7\cdot10^{-36})\\
+ &\quad+10(3\cdot10^{-31})<4\cdot10^{-30}.
+\end{aligned}
+\]
+式~\eqref{cert:density} 中大括号内近似值的模至多为
+$70(|c_n|+|d_n|)$，误差小于
+$1.3\cdot10^{-29}(|c_n|+|d_n|)$。将外层乘积展开一次，再用
+系数列范数至多为三这一事实得到逐点界
+\[
+\begin{aligned}
+ |f_j^{\#}(t^{\#})-f_j(t)|
+ &<2(10^{-36})(3)(2)(70)\\
+ &\quad+2(3.142)(3)\bigl(70(3\cdot10^{-31})+1.3\cdot10^{-29}\bigr)\\
+ &<7\cdot10^{-28}<10^{-22}.
+\end{aligned}
+\]
+
+在实线段上有 $|f_j|<1000$，且每个原子的模至多为六，
+误差小于 $10^{-28}$。后一个误差估计也可直接由
+列出的 $P_l$ 的取值得到。精确的变换后因子的模
+小于 $3\cdot1.5\cdot10^6$，故每个近似因子的模
+均小于 $4.6\cdot10^6$。精确的求积权重的总质量为一，
+六段上所有权重误差的绝对值之和小于
+$10^{-29}$。将权重、密度、因子以及原子的误差分开，然后
+加上解析求积误差，得到两种矩的误差上界均为
+\[
+\begin{split}
+ &10^{-29}(1001)(4.6\cdot10^6)+10^{-22}(4.6\cdot10^6)
+   +1000(3\cdot10^{-20})\\
+ &\quad+7\bigl(10^{-28}(4.6\cdot10^6)+6(3\cdot10^{-20})\bigr)
+   +10^{-22}<5\cdot10^{-16}<10^{-14}.
+\end{split}
+\]
+
+最后，对于以剩余类为参数的正弦和余弦，其替代误差
+小于 $3.542\cdot10^{-34}+10^{-36}<4\cdot10^{-34}$。
+每个非零的精确正弦值的绝对值都至少为 $\sin(\pi/12)>1/4$，且
+其替代值的绝对值大于 $1/5$。每个平方因子
+$(2\sin)^2$（出现在 $Q_n$ 中）及其替代值的绝对值均小于五，
+二者之差的绝对值小于 $5\cdot10^{-33}$。对五个因子作望远镜展开，
+并计入 $(p_*/6)^2-(\pi/6)^2$，可得 $Q_n$ 的误差小于
+$2\cdot10^{-29}<10^{-25}$。对于余切，除以这两个正弦绝对值的
+下界后得到误差小于
+$5(4\cdot10^{-34})+20(4\cdot10^{-34})=10^{-32}$。
+将五项相加并计入前置因子，得到 $D_n$ 的误差小于
+$6\cdot10^{-32}<10^{-25}$，这就证明了所需的结论。
+\end{proof}
+
+\subsection{误差向有限证书的传播}\label{cert:propagation}
+
+在使用任何数值余量之前，先记录稳定性估计。
+第一个估计在矩和节点常数带有误差时控制两个算子
+坐标。第二个估计由带符号的
+$y$ 对应的矩误差来控制 Bernstein 和。
+
+为计算矩的误差半径如何传播，简记 $X_\ell=X_{p,\ell}(m,1)$，
+用 $\mathcal S_{m,c},\mathcal S_{m,d}$ 表示
+\eqref{cert:pair} 中的两个分量，并用帽号表示它们的有理逼近。
+假设 $|X_0|,|X_1|\le H$、
+$|D_m|\le d$，且有理逼近的误差上界分别为
+$\epsilon,\epsilon,\eta_Q,\eta_D$，对应的量依次为 $X_0,X_1,Q_m,D_m$。
+若精确的和近似的 $Q_m$ 均超过 $q>0$，则先展开分子，
+再展开式 \eqref{cert:pair} 中的倒数，得到
+\begin{equation}\label{ind:pair-stability}
+ \max\{|\widehat{\mathcal S}_{m,c}-\mathcal S_{m,c}|,
+        |\widehat{\mathcal S}_{m,d}-\mathcal S_{m,d}|\}
+ \le \frac{(d+1+\eta_D)\epsilon+H\eta_D}{q}
+       +\frac{(d+1)H\eta_Q}{q^2}.
+\end{equation}
+例如，第二个分子在扰动后与原值相差至多
+$(d+\eta_D)\epsilon+H\eta_D+\epsilon$，而精确分子的绝对值
+以 $(d+1)H$ 为界。这就证得上述不等式，其右端也控制第一个
+元素的误差。下文的 Taylor 误差预算和分别估计及使用公共核的
+第一块估计采用 $q=7/4$ 和 $d=2.12$。单独舍入的
+比较使用 $q=7/4$ 和 $d=4.3$。
+有理数下界 $Q_m>197192/112500$ 的证明见
+\eqref{fourier:node-bounds} 之后，该界超过 $7/4$ 的量为 $1268/450000$，所以
+$\eta_Q\le10^{-25}$ 也能保证近似的 $Q_m$ 超过 $q$。
+
+\paragraph{数对的解析误差容许量。}
+取输入 $p$，其取值范围为
+引理~\ref{cert:rational-moment-error} 中的有理有限输入域，另取行 $m\in I_f$。定义有理数
+版本 $\mathcal S_m^\#$，即将所有量都换成带上标 $\#$
+的相应量，见式~\eqref{cert:pair}。下面明确列出适用于
+基向量输入和完整表格输入的除法估计。由
+\eqref{interpolation:piece-envelopes} 以及其中的原子质量，
+折叠测度的全变差对于实有限输入域中的任意输入
+（见引理~\ref{cert:moment-error}）都至多为
+\[
+ 3\sum_{j=1}^6\frac{M_j}{6}+\sum_{j=0}^6m_j^*=119.642<133.
+\]
+在实线段上，$|\lambda|,|z|<3$ 且
+$|e^{i\pi z m}|\le1$（当 $m\ge0$ 时）。于是，利用 $\pi<22/7$，
+\[
+ |X_{p,0}(m,1)|<133(3)<400,\qquad
+ |X_{p,1}(m,1)|<133(3)(3)(22/7)=3762<4000.
+\]
+本次计算中简记 $X_j=X_{p,j}(m,1)$、$Q=Q_m$ 和 $D=D_m$。
+记 $\varepsilon=10^{-14}$ 和 $\delta=10^{-25}$。由
+引理~\ref{cert:rational-moment-error}，$X_0,X_1$ 的误差均小于
+$\varepsilon$，而 $Q,D$ 的误差均小于 $\delta$。
+式~\eqref{fourier:node-bounds} 给出 $Q>1.75$、$|D|<2.12$，从而
+$Q^{\#}>1.7$。对 $\mathcal A=DX_0-X_1$ 和
+$\mathcal A^{\#}=D^{\#}X_0^{\#}-X_1^{\#}$，
+\[
+ |\mathcal A|<4848,\qquad
+ |\mathcal A^{\#}-\mathcal A|<2.12\varepsilon+(400+\varepsilon)\delta+\varepsilon
+             <3.121\cdot10^{-14}.
+\]
+因此，两组商之差可作如下估计：
+\[
+\begin{aligned}
+ \left|\frac{X_0^{\#}}{Q^{\#}}-\frac{X_0}{Q}\right|
+ &<\frac{10^{-14}}{1.7}+\frac{400\cdot10^{-25}}{1.75(1.7)}
+   <6\cdot10^{-15},\\
+ \left|\frac{\mathcal A^{\#}}{Q^{\#}}-\frac{\mathcal A}{Q}\right|
+ &<\frac{3.121\cdot10^{-14}}{1.7}
+   +\frac{4848\cdot10^{-25}}{1.75(1.7)}
+   <1.84\cdot10^{-14}<2\cdot10^{-14}.
+\end{aligned}
+\]
+特别地，$\mathcal S_m^{\#}$ 的每个元素的一致误差都
+严格小于 $10^{-12}$。下文保留这一较宽松的容许量。
+
+\subsubsection{Bernstein 乘子}\label{ind:bernstein}
+对于引理~\ref{signs:bernstein} 中的每个带符号半间隙，$y\ne0$ 且
+$|y|^{-\nu}\le4$。直接由 \eqref{cert:moments} 得
+\[
+ y^{-\nu}\bigl(U_{p,r+\nu}(m,y)+X_{q,r+\nu}(m,y)\bigr)
+ =y^r\bigl(U_{p,r+\nu}(m,1)+X_{q,r+\nu}(m,1)\bigr).
+\]
+这个恒等式在 $y$ 为负时也成立，并且恰好给出了
+\eqref{cert:power-from-moments} 中的幂基系数，并未将
+其中的导数换成插值得到的喷射。两个矩的误差小于
+$10^{-14}$ 时，$T_r$ 的误差小于 $8\cdot10^{-14}$。
+对固定的 $0\le k\le28$，有理数递推式 $a_0=1$ 和
+$a_r=a_{r-1}(k+1-r)/(29-r)$ 满足
+\begin{equation}\label{ind:bernstein-multiplier}
+ a_r=\prod_{j=1}^r\frac{k+1-j}{29-j}
+ =\frac{k!}{(k-r)!}\frac{(28-r)!}{28!}
+ =\frac{\binom{k}{r}}{\binom{28}{r}}\qquad(0\le r\le k).
+\end{equation}
+每个因子都在 $[0,1]$ 中。共有
+$\sum_{k=0}^{28}k=28\cdot29/2=406$ 个非常数乘子，此外每个指标
+还对应一个 $a_0=1$，这里的指标为 $k$。每个 Bernstein 和都至多有 $29$ 项，
+故其误差严格小于
+$29(8\cdot10^{-14})=2.32\cdot10^{-12}$。
+
+\input{sections/rational-check}
+
+\subsection{第一块控制量的比较}\label{ind:small}
+
+前面 $N=64$ 的证明将函数值与导数的被积函数分开处理。
+以下两个较粗的论证对二者使用同一个控制量。它们考虑
+相同的基向量输入 $n\in J$、行节点 $m\in J$、$y=1$ 以及零阶和
+一阶的情形，不含原子。下表比较这些方法的圆盘界和节点界，
+同时给出所得的元素误差：
+\begingroup
+\small
+\[
+\begin{array}{c|c|c|c}
+ \text{方法}&\text{圆盘控制量}&|D_m|&\text{元素误差}\\ \hline
+ \text{分别估计}&M_0<24028,\ M_1<468015&<2.12&<7\cdot10^{-14}\\
+ \text{公共核}&M=10^6&<2.12&<4.1\cdot10^{-13}\\
+ \text{单独舍入}&M=750000&<4.3&<5.23\cdot10^{-13}
+\end{array}
+\]
+\endgroup
+分别估计的方法采用显式密度界 $D_0$，见
+第~\ref{cert:rational-small}~节。另两种共用控制量的方法采用的密度界与
+指数函数界分别为 $(1800,2.8)$ 和 $(2500,3)$。
+
+\subsubsection{公共核控制量}\label{ind:small-kernel}
+
+有理数比较
+\begin{equation}\label{ind:small-exponentials}
+ \mathcal E_{32}(44/21)<42/5,\qquad
+ \mathcal E_{32}(891/875)<14/5
+\end{equation}
+可通过消去式~\eqref{ind:positive-exponential} 中的正分母得到，
+两个自变量均非负且小于 $34$。由于
+$4\pi/6<44/21$ 和 $4\pi(.081)<891/875$，两个基函数密度在
+复圆盘上满足
+\[
+\begin{aligned}
+ |u_n(t)|&<2(22/7)^2(65/6)(42/5)=12584/7<1800,\\
+ |v_n(t)|&<2(22/7)10(42/5)=3696/7<1800.
+\end{aligned}
+\]
+因此，利用界 $|\lambda|<5$、$|e^{i\pi zm}|<2.8$ 和
+$\pi|z|<6.2\pi<20$，两个变换后被积函数的上界均为
+$1800(5)(2.8)(20)=504000<10^6$。由精确到 63 次的正求积公式与
+半径减半时的 Cauchy 估计，对每个矩均有
+\begin{equation}\label{ind:small-kernel-quadrature}
+ |X_\ell-X_{\ell,\mathrm{quad}}|\le10^6 2^{-62}<2.17\cdot10^{-13}.
+\end{equation}
+这里的因子二源于比较积分平均与求积平均。直接取
+Taylor 平均则只有一个尾部，见引理~\ref{ind:taylor-average}。
+
+第~\ref{cert:rational-small}~节的舍入论证适用于这些
+相同的输入，并给出
+有限和中矩的舍入误差小于 $10^{-26}$，因而小于 $10^{-14}$。
+它还给出 $|X_0|,|X_1|<10^4$、$|\delta Q|<3\cdot10^{-35}$、
+$|\delta D|<4\cdot10^{-36}$，并且两个分母均大于 $7/4$。
+因此，矩的总误差容许量为 $2.27\cdot10^{-13}$。在
+\eqref{ind:pair-stability} 中，$Q,D$ 的额外贡献小于
+\[
+ \frac{10^4(4\cdot10^{-36})+(4\cdot10^{-36})(2.27\cdot10^{-13})}{7/4}
+ +\frac{3.12\cdot10^4(3\cdot10^{-35})}{(7/4)^2}<4\cdot10^{-31}.
+\]
+从而
+\begin{equation}\label{ind:small-kernel-entry}
+ \frac{3.12(2.27\cdot10^{-13})}{1.75}+4\cdot10^{-31}
+ <4.1\cdot10^{-13}<10^{-12}.
+\end{equation}
+
+\subsubsection{单独舍入时的控制量}\label{ind:small-rounding}
+
+较弱的界 $e^{4\pi/6}<9$ 和 $e^{4\pi(.081)}<3$ 也可
+由式~\eqref{ind:small-exponentials} 得到。它们给出两个基函数密度的共同上界
+$2500$。对较大的那个密度，有
+$2(22/7)^2(65/6)9<2500$。使用核的界 $5$ 和导数
+因子 $6.2\pi<20$，可得另一个共同控制量
+$M=2500(5)(3)(20)=750000$。其矩的求积误差半径为
+\begin{equation}\label{ind:small-rounding-quadrature}
+ \varepsilon_q=750000\,2^{-62}
+ <1.626303258728257\cdot10^{-13}.
+\end{equation}
+利用 $|D_m|<4.3$ 和 $Q_m>7/4$，数对的求积误差小于
+$(5.3/(7/4))\varepsilon_q<4.926\cdot10^{-13}$。
+同一个小于 $10^{-14}$ 的有限舍入误差容许量仍然适用，因为
+计算步骤与输入都没有改变。将相同的多项式计算所得的
+$Q,D$ 误差代入式~\eqref{ind:pair-stability}，这次取 $d=4.3$，得到它们的
+额外贡献以 $6\cdot10^{-31}$ 为界。因此
+\begin{equation}\label{ind:small-rounding-entry}
+ \frac{5.3}{7/4}\bigl(750000\,2^{-62}+10^{-14}\bigr)
+       +6\cdot10^{-31}<5.23\cdot10^{-13}<10^{-12}.
+\end{equation}
+
+三种方法都支持程序采用的 $10^{-12}$ 的元素误差半径。但它们
+没有扩大程序的验证范围，公开的有理数算法仍只检验
+第一块的 36 个元素和两个求逆证书，不检验
+残差表和 Bernstein 表。
+
+\subsection{以有理数为中心的 Taylor 积分}\label{ind:taylor}
+
+对于引理~\ref{cert:moment-error} 中实矩取值范围内的有限输入，令
+$F^U_{j,\ell}$ 和 $F^X_{j,\ell}$ 分别为密度 \eqref{cert:density}
+乘以 \eqref{cert:analytic-factors} 中相应因子后的结果。
+该输入支撑在不超过 $100$ 的节点上，系数列范数
+至多为 $3$，且 $|C|\le1$，各参数满足
+$0\le m\le100$、$|y|\le3/2$ 及 $\ell\in\{0,\ldots,30\}$。若要求有理包围区间，则系数、
+$C,m,y$ 均为有理数。六个
+中心和两个半径为
+\begin{equation}\label{ind:centers}
+ c_j=\frac{2j-1}{12},\qquad R=\frac16,\qquad a=\frac1{12}
+ \quad(1\le j\le6).
+\end{equation}
+每个 $F^U_{j,\ell}$ 和 $F^X_{j,\ell}$ 均在闭圆盘
+$|t-c_j|\le R$ 的一个邻域上解析，因为输入列有限，而有理核唯一的极点
+$-ih$ 位于该圆盘之外。这一解析性断言针对有限
+输入。任意一个 $\ell^1$ 系数列未必能给出在这些圆盘上解析的复频率
+密度。
+
+\begin{lemma}[系数误差半径为有理数的 Taylor 平均]
+\label{ind:taylor-average}
+假设 $F(c_j+x)=\sum_{k\ge0}A_kx^k$ 在
+$|x|\le R$ 的某个邻域上解析，且在那里 $|F|\le M$。设 $D\ge0$ 为整数。对
+$0\le k\le D$，假设
+$\widehat A_k\in\mathbb Q(i)$ 和 $e_k\in\mathbb Q_{\ge0}$ 满足
+$|A_k-\widehat A_k|\le e_k$。则
+\begin{align}\label{ind:taylor-average-error}
+ \left|6\int_{t_{j-1}}^{t_j}F(t)\,\dd t-
+       \sum_{2r\le D}\widehat A_{2r}\frac{a^{2r}}{2r+1}\right|
+ \le M2^{-D}+\sum_{2r\le D}e_{2r}\frac{a^{2r}}{2r+1}.
+\end{align}
+若六段中每一段的最后一个半径和均至多为 $\delta$，
+则合并积分的误差至多为 $M2^{-D}+\delta$。此估计
+不包括离散原子，应另行给出它们的包围区间。
+\end{lemma}
+
+\begin{proof}
+由于 $2a=1/6$，表达式 $6\int F$ 是区间平均值。
+函数 $x^k$ 在 $[-a,a]$ 上的平均值为零（若 $k$ 为奇数）或 $a^k/(k+1)$（若
+$k$ 为偶数）。因此，$D$ 次 Taylor 多项式的精确平均值为
+\begin{equation}\label{ind:even-average}
+ \sum_{2r\le D} A_{2r}\frac{a^{2r}}{2r+1}.
+\end{equation}
+Cauchy 估计给出 $|A_k|\le M R^{-k}$。用尾部绝对值
+在 $[-a,a]$ 上的上确界来控制其平均值，得到保守界
+\[
+ M\sum_{k>D}(a/R)^k=M\sum_{k>D}2^{-k}=M2^{-D}.
+\]
+替换偶数次系数，会增加上式所列的这些系数的
+半径的加权和。最后，六个积分中每一个都等于 $1/6$ 乘以其平均值，故
+六个因子 $1/6$ 之和为一。取实部不会增大
+误差。原子没有这种积分尾部。
+\end{proof}
+
+下面给出计算该引理中系数包围区域所需的具体
+有理数运算。记
+$\mathcal B(a,r)=\{w\in\mathbb C:|w-a|\le r\}$，其中
+$a\in\mathbb Q(i)$ 及 $r\in\mathbb Q_{\ge0}$，并置
+$\langle a\rangle_1=|\Re a|+|\Im a|$。以下包围运算
+使用有理中心和有理半径：
+\begin{align}\label{ind:ball-operations}
+ \mathcal B(a,r)+\mathcal B(b,s)&\subseteq\mathcal B(a+b,r+s),\nonumber\\
+ \mathcal B(a,r)\mathcal B(b,s)&\subseteq
+ \mathcal B\bigl(ab,\langle a\rangle_1s+\langle b\rangle_1r+rs\bigr),\nonumber\\
+ \mathcal B(a,r)^{-1}&\subseteq\mathcal B(a^{-1},r/\ell_0^2)
+ \quad\text{若 }0<\ell_0\le |a|-r.
+\end{align}
+最后一行中，$a^{-1}\in\mathbb Q(i)$，而有理数
+$\ell_0$ 应满足的条件可通过将有理量平方来检验。该界来自
+$|w^{-1}-a^{-1}|=|w-a|/(|w||a|)$。利用这些运算，可以反复
+使用同一个包围区域，各次使用之间可能的依赖性
+并不会破坏包含关系。
+
+常数的指数函数值也有半径任意小的有理包围圆盘。
+采用有理数界 $\mathcal T_n,\mathcal E_n$，其定义见
+\eqref{ind:positive-exponential}。若
+$w\in\mathcal B(w_0,r)$，选取有理数 $q\ge|w_0|$，例如
+$q=\langle w_0\rangle_1$，并取非负整数 $n,s$，
+使 $q<n+2$ 且 $q+r<s+2$。则
+\begin{equation}\label{ind:constant-exponential}
+ e^w\in\mathcal B\left(\sum_{k=0}^n\frac{w_0^k}{k!},
+       \mathcal T_n(q)+r\mathcal E_s(q+r)\right).
+\end{equation}
+事实上，半径中的第一项给出 $w_0$ 处复 Taylor 尾部的界。
+由 $e^w$ 的一阶差分积分公式，从
+$w_0$ 到 $w$ 的变化量以 $r e^{q+r}$ 为界，这就给出了半径中的第二项。
+式 \eqref{ind:positive-exponential} 的两个前提条件均已明确列出，这里没有只靠截断和
+来估计正指数函数值。当 $q$ 有界时，
+$\mathcal T_n(q)\to0$（当 $n\to\infty$ 时）。
+
+为清晰起见，列出本文被积函数所需的系数
+递推式。若 $a(x)=\sum a_kx^k$ 及 $b(x)=\sum b_kx^k$，则乘法
+就是卷积，
+\begin{equation}\label{ind:convolution}
+ (ab)_k=\sum_{v=0}^k a_v b_{k-v}.
+\end{equation}
+若 $a_v\in\mathcal B(\widehat a_v,e_v)$ 且
+$b_v\in\mathcal B(\widehat b_v,f_v)$，则对于中心
+$\sum_{v=0}^k\widehat a_v\widehat b_{k-v}$，可以明确取有理半径为
+\[
+ \sum_{v=0}^k\left(\langle\widehat a_v\rangle_1f_{k-v}
+       +\langle\widehat b_{k-v}\rangle_1e_v+e_vf_{k-v}\right).
+\]
+对于倒数级数 $q(x)=a(x)^{-1}$（其中 $a_0\ne0$）以及
+指数级数 $E(x)=e^{g(x)}$，递推式为
+\begin{align}\label{ind:reciprocal-exponential-recurrences}
+ q_0&=a_0^{-1},&
+ q_k&=-q_0\sum_{v=1}^k a_vq_{k-v}\quad(k\ge1),\nonumber\\
+ E_0&=e^{g_0},&
+ E_k&=\frac1k\sum_{v=1}^k v g_v E_{k-v}\quad(k\ge1).
+\end{align}
+第二行可由比较 $E'=g'E$ 中的系数得到。
+用 \eqref{ind:constant-exponential} 计算 $E_0$，并在这些
+递推式中采用 \eqref{ind:ball-operations}。结合列出的
+卷积半径，这就为每个系数指定了一个有理半径，
+从而超出了形式幂级数本身所给出的信息。
+
+更具体地，置 $d_j=c_j+ih\in\mathbb Q(i)$，则
+\begin{equation}\label{ind:kernel-recurrences}
+ r_0=d_j^{-1},\quad r_{k+1}=-r_k/d_j,\qquad
+ \lambda_k=ir_k/b,\quad z_0=-Br_0-ih,\quad z_k=-Br_k\ (k\ge1)
+\end{equation}
+分别是 $(t+ih)^{-1}$、$\lambda(t)$ 和 $z(t)$ 在
+$t=c_j+x$ 处的展开系数。这里 $r_k,z_k$ 都是实部和虚部均为有理数的复数，而
+$b^{-1}$ 的包围区间给出了 $\lambda_k$ 的半径。在第 $j$ 段上，置
+\[
+ L_{n,j}=\sum_{v=j}^6P_v e^{i\pi t_vn},\qquad
+ H_{n,j}=\sum_{v=j}^6t_vP_v e^{i\pi t_vn}.
+\]
+对于 $\Phi_n(x)=e^{-i\pi n(c_j+x)}$，采用
+$\phi_{n,0}=e^{-i\pi nc_j}$ 及
+$\phi_{n,k+1}=(-i\pi n)\phi_{n,k}/(k+1)$。于是密度可用如下
+有限个级数的表达式表示：
+\begin{equation}\label{ind:density-recurrence}
+ f_j(c_j+x)=2\pi\sum_n\Phi_n(x)
+   \left\{-\pi c_n\bigl(H_{n,j}-(c_j+x)L_{n,j}\bigr)+id_nL_{n,j}\right\}.
+\end{equation}
+对于 $L_{n,j},H_{n,j},\phi_{n,0}$ 中常数的指数函数值，利用
+\eqref{ind:constant-exponential} 求包围区域。对于级数 $v(x)$，其值为 $c_j+x$
+或 $z(c_j+x)$，除幂满足
+\begin{equation}\label{ind:divided-power-recurrence}
+ V_0(x)=1,\qquad V_{\ell+1}(x)=
+       \frac{V_\ell(x)\,i\pi y v(x)}{\ell+1}.
+\end{equation}
+最后，将指数递推式应用于 $g=i\pi m(c_j+x)$ 或
+$g=i\pi m z(c_j+x)$，并将所得级数乘以密度和
+除幂，在变换后的情形还要乘以 $\lambda$。将
+这些递推式截到 $D$ 次，在形式级数意义下，可精确得到直至 $D$ 次的
+每个系数，略去的高次系数不可能
+进入较低次的卷积系数。
+
+七个可能的原子另行处理。在 $t_j$ 处，对于原子
+质量 $e_jCP_j$ 和
+\eqref{cert:analytic-factors} 中的相应因子，采用同样的有理数运算及常数的
+指数函数值界求包围区域。若二者各自的中心和半径为
+$(a_j,r_j)$ 及 $(g_j,s_j)$，则其乘积的半径为
+\begin{equation}\label{ind:atom-radii}
+ \eta_j=\langle a_j\rangle_1s_j+\langle g_j\rangle_1r_j+r_js_j.
+\end{equation}
+将和 $\eta=\sum_{j=0}^6\eta_j$ 加到六段误差中，
+原子没有 Taylor 积分尾部。当 $C=0$ 时，所有这些项都为零。
+
+所有这些半径均可有效细化。在 Machin 恒等式中使用有理数
+交错反正切和，可将 $\pi$ 夹在任意窄的区间中，
+而通过有理数二分法计算 $3/4$ 的正平方根，
+可对 $b$ 做到同样的事。核的分母满足 $|c_j+ih|\ge h=2/5$，且
+$b>4/5$。对常数的指数函数值的包围圆盘取实部和虚部，
+也以相同半径给出了余弦与正弦的包围区间。
+式 \eqref{fourier:node-data} 中非零正弦分母的模均大于
+$1/4$。因此，只要将包围区域细化到充分小，就能认证
+上面用到的和在
+计算 $Q_m,D_m$ 时用到的所有分母的模的固定正下界，还能单独认证 $Q_m$ 在
+计算数对作除法时的一个正下界。对每个固定的 $D$，
+\eqref{ind:convolution}--\eqref{ind:divided-power-recurrence} 中的运算只有有限次。
+输入半径趋于零时，这些运算的半径公式也趋于零，而
+\eqref{ind:constant-exponential} 中的半径通过细化
+输入和提高两个截断阶数也可趋于零。因而可以细化
+有理数输入，提高指数函数的展开阶数，重新计算列出的
+有理半径，直到任意给定的有限组正的
+系数和原子误差预算均得到满足。刚证明的收敛性保证
+这一基于有理数的停止判据必能在有限步内得到满足。这是对每个指定的有限输入集
+给出的可计算性结论，并未声称
+已经对其中任何矩和进行过求值。
+
+下面明确给出充分的误差预算。置
+$h_D=\lfloor D/2\rfloor+1$。对有理数 $\delta>0$，若条件
+\begin{equation}\label{ind:coefficient-budget}
+ e_{j,2r}\le \frac{\delta(2r+1)12^{2r}}{h_D}
+ \quad(0\le2r\le D)
+\end{equation}
+在每段和每个矩上都成立，则
+\eqref{ind:taylor-average-error} 中系数半径的加权和至多为 $\delta$。
+
+现在将这些积分预算与数对估计
+\eqref{ind:pair-stability} 和 Bernstein 估计结合，后者来自
+第~\ref{ind:bernstein}~节。
+
+\begin{proposition}[两个有条件的 Taylor 误差预算]\label{ind:taylor-budgets}
+对于与附录~\ref{sec:certificates} 中相同的
+有限量，以下选取给出足够的有理误差包围区域。
+
+对于位于 $n\in J=\{1,3,4\}$ 处的基向量输入、行 $m\in J$、$y=1$ 及
+$\ell=0,1$，取 $D=63$、$h_D=32$、$M=10^6$ 及 $\delta=10^{-14}$，代入
+\eqref{ind:coefficient-budget}。这里没有原子。若 $Q_m,D_m$ 的
+有理逼近误差都至多为 $10^{-25}$，则 \eqref{cert:pair} 中任一元素
+的误差都小于 $2.13\cdot10^{-13}<10^{-12}$。
+
+对于本小节开始时给出的整个有理有限输入域，
+取 $D=255$、$h_D=128$、$M=10^{53}$ 及 $\delta=4\cdot10^{-15}$，代入
+\eqref{ind:coefficient-budget}，并要求七个原子乘积的半径
+（见式 \eqref{ind:atom-radii}）都至多为 $4\cdot10^{-15}/7$。
+于是每个 $U$ 和 $X$ 矩的误差均小于 $10^{-14}$。对于节点
+行 $m\in I_f$，当 $Q_m,D_m$ 的有理逼近误差至多为 $10^{-25}$ 时，
+\eqref{cert:pair} 中任一元素的误差都小于 $1.8\cdot10^{-14}$。
+\end{proposition}
+
+\begin{proof}
+第一块的控制量 $10^6$ 已在
+第~\ref{ind:small-kernel}~节证明。由引理~\ref{ind:taylor-average} 得
+\[
+ \epsilon\le10^6 2^{-63}+10^{-14}<1.19\cdot10^{-13}.
+\]
+在实区间上，基函数密度的模小于 $214$，
+$|\lambda|<3$ 且 $\pi|z|<10$，故两个精确矩的模
+都小于 $10^4$。将 $H=10^4$、$q=7/4$、$d=2.12$ 及
+$\eta_Q=\eta_D=10^{-25}$ 代入 \eqref{ind:pair-stability}，得到
+\[
+ \frac{(3.12+10^{-25})1.19\cdot10^{-13}+10^4 10^{-25}}{7/4}
+ +\frac{3.12\cdot10^4 10^{-25}}{(7/4)^2}<2.13\cdot10^{-13}.
+\]
+整个取值范围内的逐点控制量 $10^{53}$ 已在
+引理~\ref{cert:moment-error} 中证明。第二种情形下，矩的总误差半径
+至多为
+\[
+ 10^{53}2^{-255}+8\cdot10^{-15}
+ <1.728\cdot10^{-24}+8\cdot10^{-15}<10^{-14}.
+\]
+对于式 \eqref{cert:pair} 中对应于函数值和一阶导数的矩，
+实轴上的密度以 $1000$ 为界，七个原子的模之和以 $42$ 为界，
+两个因子分别以 $3$ 和 $30$ 为界。故两个精确矩均以
+$H=4\cdot10^4$ 为界。于是式 \eqref{ind:pair-stability} 的右端
+至多为
+\[
+ \frac{(3.12+10^{-25})10^{-14}+4\cdot10^4 10^{-25}}{7/4}
+ +\frac{3.12\cdot4\cdot10^4 10^{-25}}{(7/4)^2}<1.8\cdot10^{-14}.
+\]
+这里所有不等式都是对所列有理数界的比较。
+由前述细化论证可知，对这些矩的任意给定的有限集合，
+其系数和原子误差预算均可满足。
+\end{proof}
+
+对一个有 $r$ 行且各元素误差至多为 $\varepsilon$ 的矩阵，
+诱导的列范数误差至多为 $r\varepsilon$，而乘以
+$W_\eta$ 会多出因子 $\|W_\eta\|_1$。特别地，$r=6$ 对应于
+$J$ 行块，而 $r=12$ 对应于 $E\cap[7,16]$ 中的各行。对于表中的
+残差，式 \eqref{cert:residual-bounds} 中的其他加项均是精确
+有理数，故其误差正好是相应的数对误差。最后，
+对于引理~\ref{signs:bernstein} 中带符号的半间隙，两个矩的
+误差均小于 $10^{-14}$ 时，幂基系数的误差小于
+$8\cdot10^{-14}$，且 Bernstein 系数的误差小于
+$2.32\cdot10^{-12}$，见第~\ref{ind:bernstein}~节的证明。
+这些界明确给出了用 Taylor 方法作比较所需的余量，
+它们本身并未给出有关矩阵、残差或 Bernstein 系数具体值的断言，
+这些值列于附录~\ref{sec:certificates}。
+
+\subsection{直接函数在节点处的 Taylor 表示}\label{ind:node-taylor}
+
+直接基函数还有一种局部 Taylor
+表示，无须对其谱密度积分。它适用于
+整个 $\ell^1$ 类，见 \eqref{fourier:cardinal}。记
+$\mathcal N_0=\{0\}\cup\mathcal N$，对 $m\in\mathcal N_0$，置
+\begin{equation}\label{ind:node-radius}
+ \rho_m=\min_{\substack{n\in\mathcal N_0\\n\ne m}}|m-n|.
+\end{equation}
+一个周期内，$\mathcal N_0$ 的相邻间隙长度依次为
+$1,2,1,3,2,3$。因此最小值存在且为正：
+距离为 $\rho_m=1$（对于 $m=0$ 和剩余类 $0,1,3,4$）或 $\rho_m=2$
+（对于剩余类 $7,9$）。这是由到最近的其他节点的距离保证的
+半径，对于相应系数为零的特定系数列，它可能小于
+解析半径。
+
+\begin{proposition}\label{ind:node-taylor-proposition}
+设 $p=PR$ 具有实 $\ell^1$ 系数列，见
+\eqref{fourier:list-norm}。定义
+\begin{equation}\label{ind:node-P-coefficients}
+ A_k(m)=\frac{P^{(k)}(m)}{k!}
+ =\frac1{k!}\sum_{v=-6}^6P_v(i\pi t_v)^k e^{i\pi t_vm}.
+\end{equation}
+则 $A_0(m)=A_1(m)=0$。正则部分的级数具有系数
+\begin{equation}\label{ind:node-regular-coefficients}
+ r_j(m)=C\mathbf1_{\{j=0\}}+
+ (-1)^j\sum_{\substack{n\in\mathcal N_0\\n\ne m}}
+ \left(\frac{(j+1)c_n}{(m-n)^{j+2}}
+       +\frac{d_n}{(m-n)^{j+1}}\right),
+\end{equation}
+并且在 $|u|<\rho_m$ 时收敛。当 $0<|u|<\rho_m$ 时，Laurent
+展开为
+\[
+ R(m+u)=\frac{c_m}{u^2}+\frac{d_m}{u}
+       +\sum_{j=0}^{\infty}r_j(m)u^j.
+\]
+因此，对每个整数 $\ell\ge0$，直接函数的导数为
+\begin{equation}\label{ind:node-derivatives}
+ \frac{p^{(\ell)}(m)}{\ell!}
+ =c_mA_{\ell+2}(m)+d_mA_{\ell+1}(m)
+       +\sum_{k=2}^{\ell}A_k(m)r_{\ell-k}(m),
+\end{equation}
+其中当 $\ell=0,1$ 时，最后一个和为空和。
+\end{proposition}
+
+\begin{proof}
+对于 $n\ne m$，由 $(m-n+u)^{-1}$ 的几何级数及其导数
+得到
+\[
+ \frac1{m-n+u}=\sum_{j\ge0}\frac{(-1)^ju^j}{(m-n)^{j+1}},\qquad
+ \frac1{(m-n+u)^2}=\sum_{j\ge0}
+       \frac{(-1)^j(j+1)u^j}{(m-n)^{j+2}},
+\]
+这里 $|u|<|m-n|$。为论证对无穷
+系数列求和的合理性，固定 $0\le r<\rho_m$，并置 $q=r/\rho_m<1$。由于
+$|m-n|\ge\rho_m$ 对其他每个节点均成立，故绝对值之和在
+$|u|\le r$ 上至多为
+\[
+ \frac{\sum_{n\ne m}|c_n|}{\rho_m^2}
+       \sum_{j\ge0}(j+1)q^j
+ +\frac{\sum_{n\ne m}|d_n|}{\rho_m}\sum_{j\ge0}q^j
+ =
+ \frac{\sum_{n\ne m}|c_n|}{\rho_m^2(1-q)^2}
+ +\frac{\sum_{n\ne m}|d_n|}{\rho_m(1-q)}<\infty.
+\]
+这就证明了在每个更小的闭圆盘上绝对一致收敛，
+从而可以交换对节点求和与 Taylor 求和的次序，并得到
+\eqref{ind:node-regular-coefficients}。这也确切地证明了
+到最近的其他节点的距离为何可作为共同半径。
+
+由有限 Fourier 展开式 \eqref{fourier:polynomial} 得到
+\eqref{ind:node-P-coefficients}，而由 $P$ 的二重零点得到
+$A_0=A_1=0$。将它在整个复平面收敛的 Taylor 级数乘以
+$R$ 的收敛 Laurent 级数。主部的两项由二重零点消去，
+收集 $u^\ell$ 的系数得到
+\eqref{ind:node-derivatives}。特别地，$A_2=Q_m$ 且 $A_3=Q_mD_m$，
+所以 $\ell=0,1$ 的情形再现了 \eqref{fourier:node-values}。
+\end{proof}
+
+对于有限的有理数输入，可用上述有理数运算给出
+这个直接公式中各常数的包围区域。对于任意 $\ell^1$
+输入，该公式是一个精确的收敛性断言。若要计算
+截断节点和的误差，还需要该系数列尾部的
+一个界。这一公式只表示直接函数 $p$。变换后的
+函数 $K_p$ 仍然具有核表示
+\eqref{fourier:kernel}，这个局部恒等式既不能说明 $K_p$ 属于
+基函数类，也不能取代表中
+函数的精确导数证书。
