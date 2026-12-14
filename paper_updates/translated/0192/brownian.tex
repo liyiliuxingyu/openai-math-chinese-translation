@@ -1,0 +1,139 @@
+\subsection{用布朗运动证明平行板界}
+
+现在证明引理~\ref{lem:slab-energy}，该引理给出了
+预测器约束的代价上界。借助布朗运动的存活事件，可以将与平行板求交
+转化为一个可应用高斯相关不等式的事件。以下关于布朗运动的两条
+结论也将在其余的分析论证中用到。
+
+\begin{lemma}[布朗运动的存活率]\label{lem:brownian-rate}
+设 $D\subset\R^m$ 为有界非空开凸集，$Q$ 为
+正定对角矩阵。若 $W$ 是布朗运动，协方差率
+为 $2Q$，起点为 $x\in D$，则
+\begin{equation}\label{eq:brownian-rate}
+ \lim_{T\to\infty}-\frac1T
+ \log\mathbb P_x\{W(s)\in D\text{ 对所有 }0\le s\le T\}
+ =\lambda_Q(D).
+\end{equation}
+特别地，可以取 $0$ 为起点，条件是 $D$ 关于原点
+对称。
+\end{lemma}
+
+\begin{proof}
+$W$ 的生成元为 $\tr(Q\nabla^2)$。令
+$\tau_D=\inf\{s\ge0:W(s)\notin D\}$，并记
+\[
+ P_s^D h(x)=\mathbb E_x[h(W(s))\mathbf 1_{\{s<\tau_D\}}]
+\]
+为其灭杀半群。相应的非负自伴
+算子是 $-\tr(Q\nabla^2)$ 的 Dirichlet 实现，它的二次型为
+$\int_D\nabla g^TQ\nabla g$，型域为 $H_0^1(D)$。
+这些关于 Dirichlet 问题的标准结论在此适用，因为有界凸区域
+是连通的 Lipschitz 区域。例如，可参见
+\cite[第~2~节和附录~C]{DaviesSimon1984}，并作与
+$Q$ 对应的线性坐标变换及上述时间归一化。
+也可以先在内部的光滑子区域上得到灭杀表示，
+再用穷竭法推广。这些子区域上的紧支撑光滑
+函数穷竭整个型域，而在一个紧时间区间内始终留在
+$D$ 中的任何连续路径，其像都是 $D$ 中的紧集。
+
+记 $\lambda=\lambda_Q(D)$。由嵌入
+$H_0^1(D)\hookrightarrow L^2(D)$ 的紧性和谱定理可得
+$\lVert P_s^D\rVert_{2\to2}=e^{-s\lambda}$，且存在第一特征函数
+$\varphi$，通过对 Rayleigh 商的极小化函数取绝对值，可将其选为非负的。
+由椭圆方程的内部正则性和强
+极大值原理，$\varphi$ 在 $D$ 的每一点都严格为正。
+它还是有界的。事实上，利用自由热核
+的控制作用以及
+$\varphi=e^\lambda P_1^D\varphi$，由 Cauchy--Schwarz
+不等式即可直接得出这一点。因此，
+\[
+ e^{-T\lambda}\varphi(x)
+ =P_T^D\varphi(x)
+ \le \lVert\varphi\rVert_\infty\,
+       \mathbb P_x\{\tau_D>T\}.
+\]
+为得到反向估计，记 $p_Q$ 为自由热核。当 $T\ge1$ 时，
+由半群性质和自由热核的控制作用得到
+\begin{align*}
+ \mathbb P_x\{\tau_D>T\}
+ &\le \lVert p_Q(1,x,\cdot)\rVert_2
+           \lVert P_{T-1}^D\mathbf 1_D\rVert_2\\
+ &\le \lVert p_Q(1,x,\cdot)\rVert_2\,|D|^{1/2}
+           e^{-(T-1)\lambda}.
+\end{align*}
+对固定的 $D,Q,x$，两个前因子均有限。
+取对数并除以 $T$ 即证得
+式~\eqref{eq:brownian-rate}。最后，任何非空开凸集，只要
+关于 $0$ 对称，就包含 $0$ 作为内点。
+\end{proof}
+
+我们将使用如下路径形式的高斯相关不等式。
+下述有限网格证明还说明了如何处理闭约束。
+
+\begin{lemma}[路径约束的高斯相关不等式]
+\label{lem:gaussian-path-correlation}
+设 $X:[0,T]\to\R^m$ 为具有连续路径的中心化高斯过程。
+对 $i=1,\ldots,r$，设 $E_i$ 为如下事件
+\[
+ E_i=\bigcap_{j=1}^{r_i}
+ \{A_{ij}X(s)\in K_{ij}\text{ 对所有 }s\in I_{ij}\},
+\]
+其中 $A_{ij}$ 为线性映射，$K_{ij}$ 为其目标空间中的闭中心对称凸
+集，$I_{ij}\subset[0,T]$ 为闭区间。
+则
+\[
+ \mathbb P\Bigl(\bigcap_{i=1}^r E_i\Bigr)
+ \ge \prod_{i=1}^r\mathbb P(E_i).
+\]
+\end{lemma}
+
+\begin{proof}
+将每个区间替换为有限网格。此时，所有约束都是
+对同一个有限维中心化高斯向量施加的
+闭中心对称凸条件。将该向量表示成其线性支撑上的
+标准高斯向量的线性像，因而即使协方差矩阵奇异
+也不会造成困难。对这有限多个事件反复应用 Royen 的高斯相关
+不等式~\cite{Royen2014}，
+即可在各网格上得到所需的乘积界。
+现在逐次细化嵌套的网格，使其并集在相应
+区间内稠密。由各个 $K_{ij}$ 的闭性和路径的连续性可知，
+所得递减极限恰为所述事件。由概率的上连续性
+即得结论。
+\end{proof}
+
+\begin{proof}[引理~\ref{lem:slab-energy} 的证明]
+集合 $K$ 仍是一个有界、开、中心对称的凸集，
+且为 $0$ 的邻域。取布朗运动 $W$，协方差率为 $2Q$，
+起点为 $0$。在 $[0,T]$ 上施加闭约束
+\[
+ W(s)\in\overline{D_*D},\qquad
+ |m_iW(s)|\le\delta/2\quad(1\le i\le n).
+\]
+这些约束同时成立就意味着在 $K$ 中存活。
+事实上，$\overline{D_*D}\subset 2D_*D$，这是因为 $0$ 是凸集
+$D$ 的内点，而取一半阈值所给出的平行板位于取完整阈值所给出的开
+平行板内。由引理~\ref{lem:gaussian-path-correlation}，再将
+每个闭事件的概率换成相应的较小的开事件概率，得到
+\begin{align*}
+ &\mathbb P_0\{W([0,T])\subset K\}\\
+ &\quad\ge
+ \mathbb P_0\{W([0,T])\subset D_*D\}
+ \prod_{i=1}^n
+ \mathbb P_0\{|m_iW(s)|<\delta/2\text{ 对所有 }0\le s\le T\}.
+\end{align*}
+对非零行 $m_i$，过程 $m_iW$ 是一维布朗
+运动，其协方差率为 $2c_i$，其中 $c_i=m_iQm_i^T>0$。
+算子 $-c_i\,d^2/dx^2$ 在
+$(-\delta/2,\delta/2)$ 上的第一 Dirichlet 特征函数为 $\cos(\pi x/\delta)$，相应的特征值为
+$\pi^2c_i/\delta^2$。由引理~\ref{lem:brownian-rate} 即得相应的
+存活指数。零行给出恒为零的过程，因而
+相应事件的概率为一，代价为零。
+
+取负对数，除以 $T$，再令 $T\to\infty$。
+引理~\ref{lem:brownian-rate} 适用于 $K$ 和 $D_*D$，而在 Rayleigh 商中
+作变量替换可得
+$\lambda_Q(D_*D)=D_*^{-2}\lambda_Q(D)$。
+这就证明了式~\eqref{eq:slab-energy}。
+这个论证只用到了闭事件与开事件之间的包含关系，
+无须断言二者的存活率相等。
+\end{proof}

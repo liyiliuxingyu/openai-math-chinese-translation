@@ -33,8 +33,9 @@
 | [0023](batches/0023.json) | [拟凝聚层、射影坐标与理想粘合](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 42 |
 | [0024](batches/0024.json) | [代数谱、外积配对与丰沛性](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 43 |
 | [0025](batches/0025.json) | [丰沛线丛、上同调消没与平移商](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Ample/) | 20 | 20 | 61 |
+| [0026](batches/0026.json) | [平移商、相伴素理想与平衡行列式](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 40 |
 
-已纳入 **4,296** 个文件，其中 2,303 个含中文译文，共译 **10,099** 处注释。另有 207,346 个待处理。1,992 个原文件没有注释，按原样收录。1 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **4,316** 个文件，其中 2,323 个含中文译文，共译 **10,139** 处注释。另有 207,326 个待处理。1,992 个原文件没有注释，按原样收录。1 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
@@ -55,7 +56,8 @@
 - 第 0022 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，共翻译 48 处注释。全部 4,236 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 209 份随库原件，13 项单元测试通过。提交时本批 20 份均未在本地用固定版本编译，未运行 Comparator。仅依赖 mathlib 的 TestGluing 已加入逐次 CI，实际编译结果见该提交的 Lean 作业。本批其余 19 个模块编译未验证。
 - 第 0023 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，共翻译 42 处注释。全部 4,256 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 229 份随库原件，13 项单元测试通过。提交时本批 20 份均未在本地用固定版本编译，未运行 Comparator。仅依赖 mathlib 的 ResidueDetection 已加入逐次 CI，实际编译结果见该提交的 Lean 作业。本批其余 19 个模块编译未验证。
 - 第 0024 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，共翻译 43 处注释。全部 4,276 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 249 份随库原件，13 项单元测试通过。提交时本批 20 份均未在本地用固定版本编译，未运行 Comparator。仅依赖 mathlib 的 AlgebraTensorFunctor、AlgebraicallyClosedConstants、AlternatingConeSums 已加入逐次 CI，实际编译结果见该提交的 Lean 作业。本批其余 17 个模块编译未验证。
-- 第 0025 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Ample/)，共翻译 61 处注释。全部 4,296 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 269 份随库原件，13 项单元测试通过。本批 20 份均依赖其他 OAI 模块，未在本地用锁定环境编译，未运行 Comparator。下次从 HilbertConstruction/Ample/TranslationQuotientLine.lean 开始。
+- 第 0025 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Ample/)，共翻译 61 处注释。全部 4,296 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 269 份随库原件，13 项单元测试通过。本批 20 份均依赖其他 OAI 模块，未在本地用锁定环境编译，未运行 Comparator。
+- 第 0026 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，共翻译 40 处注释。全部 4,316 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 289 份随库原件，13 项单元测试通过。本批 20 份未在本地用固定版本编译，未运行 Comparator。已把只依赖 mathlib 的 AssociatedPrimeScalarInjectivity、AugmentedComplexZeroComparison、AuxiliaryLevelFrameBounds 加入 CI。以实际作业为准，其余 17 份未验证。下次从 HilbertConstruction/Balanced/ExponentFiniteGeneration.lean 开始。
 
 ## 编译实测
 

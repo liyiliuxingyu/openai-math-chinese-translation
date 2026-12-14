@@ -1,0 +1,348 @@
+\section{高斯存活概率的一致估计}\label{sec:survival}
+
+现在证明命题~\ref{prop:filtered}。上一节的矩阵
+估计度量了滤波后的约束随
+序列指标变化的幅度。在固定的谱尺度下，我们利用该估计，
+以一个固定的正概率控制每组能量有界的状态，使控制在一段短的
+Ornstein--Uhlenbeck 时间内成立。
+随后用高斯相关性将这些时间区间和各个
+谱尺度结合起来。它们在单位时间内的总代价不超过
+$C\tr Q$，这便给出所需的 Dirichlet 能量界。
+
+\subsection{平稳过程的存活概率与 Dirichlet 能量}
+
+设 $Q$ 为 $\R^m$ 上的正定对角矩阵，令 $U(\tau)$
+为下式的平稳解
+\[
+ dU=-QU\,d\tau+\sqrt{2Q}\,dB(\tau).
+\]
+这里 $B$ 为标准 $m$ 维布朗运动，$U(0)$ 服从标准
+高斯分布 $\gamma_m$，且与其未来的驱动噪声独立。由此
+得到生成元及协方差
+\[
+ \mathcal L_Q=\tr(Q\nabla^2)-\langle Qx,\nabla\rangle,
+ \qquad
+ \operatorname{Cov}(U(\tau),U(\sigma))=e^{-Q|\tau-\sigma|}.
+\]
+下文始终用 $\tau$ 表示 Ornstein--Uhlenbeck 时间，用 $t$ 表示
+序列指标。
+
+\begin{lemma}\label{lem:ou-energy}
+设 $D\subset\R^m$ 为有界的非空开凸集。定义
+\[
+ \lambda_Q^{\mathrm{OU}}(D)
+ =\inf_{0\ne h\in H_0^1(D)}
+ \frac{\int_D\langle Q\nabla h,\nabla h\rangle\,d\gamma_m}
+      {\int_D h^2\,d\gamma_m}.
+\]
+对每个 $T>0$，均有
+\begin{equation}\label{eq:ou-comparison}
+ \mathbb P\{U([0,T])\subset D\}
+ \le e^{-T\lambda_Q^{\mathrm{OU}}(D)},
+ \qquad
+ \lambda_Q(D)\le\lambda_Q^{\mathrm{OU}}(D)+\tfrac12\tr Q.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+高斯密度及其倒数在 $D$ 上有界，所以
+高斯测度与 Lebesgue 测度下的 $H_0^1$ 型域一致。由分部积分
+可知，上式中的型对应于 Ornstein--Uhlenbeck
+灭杀半群 $P_T^D$。其 $L^2(\gamma_m)$ 算子范数为
+$e^{-T\lambda_Q^{\mathrm{OU}}(D)}$。所以，利用
+引理~\ref{lem:brownian-rate} 中用到的灭杀半群表示可得
+\[
+ \mathbb P\{U([0,T])\subset D\}
+ =\langle\mathbf1_D,P_T^D\mathbf1_D\rangle_{L^2(\gamma_m)}
+ \le\gamma_m(D)e^{-T\lambda_Q^{\mathrm{OU}}(D)}.
+\]
+这就证明了第一个不等式。等价地，在作下述共轭变换后，
+也可由 Dirichlet Feynman--Kac 公式得到这一表示，其中的
+势函数在 $D$ 上有界 \cite{DaviesSimon1984}。
+
+记 $\rho(x)=(2\pi)^{-m/2}e^{-|x|^2/2}$，并置 $g=h\sqrt\rho$。
+对 $h\in C_c^\infty(D)$，展开并作分部积分可得
+\[
+ \int_D\langle Q\nabla h,\nabla h\rangle\,d\gamma_m
+ =\int_D\left[
+    \langle Q\nabla g,\nabla g\rangle
+    +\left(\tfrac14 x^TQx-\tfrac12\tr Q\right)g^2
+   \right]dx.
+\]
+将型取闭包可把此恒等式推广到 $H_0^1(D)$。乘以
+$\sqrt\rho$ 将该空间双射到自身，并保持相应的
+$L^2$ 范数不变。由于势函数至少为
+$-\tr Q/2$，取 Rayleigh 商的下确界就证明了第二个不等式。
+\end{proof}
+
+\subsection{单个谱尺度下的一个能量区间}
+
+固定命题~\ref{prop:filtered} 中的数据及一个正定对角矩阵
+$Q$。我们使用上一节中的矩阵及标量，
+即
+\[
+ L_t=R_tQR_t^T,\qquad X_t=L_t/\theta,\qquad
+ F_t=F_t^\theta=R_t^Tf_0(X_t)R_t,\qquad
+ k_t=k_t(\theta)=\tr\phi(X_t).
+\]
+本小节固定二进尺度 $\theta$。回顾一下，
+$a=3/2$，且 $E_\theta(s,t)$ 具有可加性，在 $s\le t$ 时非负。
+置 $h_t=E_\theta(0,t)$。
+
+\begin{lemma}\label{lem:epoch-prob}
+存在绝对常数 $c_1$，具有下列性质。设
+$\mathcal I\subset\{0,\ldots,n\}$ 为一个指标集，其相应的值 $h_t$
+落在一个长度至多为 $e_0$ 的区间内，其中 $e_0$ 是
+引理~\ref{lem:increment} 中的常数。对每个 $u\ge0$，都有
+\begin{equation}\label{eq:epoch-prob}
+ \mathbb P\left\{
+   \lVert F_tU(\tau)\rVert\le c_1\sqrt{k_t}
+   \text{ 对每个 }t\in\mathcal I,
+   \ u\le\tau\le u+\theta^{-1}
+ \right\}\ge\tfrac12.
+\end{equation}
+同一结论在任一更短的时间区间上也成立。
+\end{lemma}
+
+\begin{proof}
+可以略去满足 $F_t=0$ 的指标。由
+式 \eqref{eq:cutoff-moments}，余下的每个指标均满足 $k_t\ge1/4$。
+将这些指标分成如下各类
+\[
+ \mathcal I_j=\{t\in\mathcal I:K_j\le k_t<2K_j\},
+ \qquad K_j=2^j/4,\qquad j=0,1,\ldots.
+\]
+我们首先估计单个非空类内的上确界的期望，记
+$k=K_j$。
+
+由平稳性、余等距性及式 \eqref{eq:cutoff-moments} 得
+\begin{equation}\label{eq:vector-second-moment}
+ \mathbb E\lVert F_tU(\tau)\rVert^2
+ =\tr f_0(X_t)^2\le4k_t\le8k.
+\end{equation}
+对该类内的两个指标，将它们按时间先后排列并应用引理~\ref{lem:increment}
+可得
+\begin{equation}\label{eq:index-increment}
+ \mathbb E\lVert(F_t-F_s)U(\tau)\rVert^2
+ \le Ck|h_t-h_s|^{1/a}.
+\end{equation}
+这里我们去掉了该引理中右乘的正定权重，并用到了
+$1+k_t\le6k$。对固定指标处的时间增量，有
+\[
+ \operatorname{Cov}(U(\tau)-U(\sigma))
+ =2(I-e^{-Q|\tau-\sigma|})\preceq2|\tau-\sigma|Q,
+\]
+因此
+\begin{align}
+ \mathbb E\lVert F_t(U(\tau)-U(\sigma))\rVert^2
+ &\le2|\tau-\sigma|\tr(F_t^2Q)\notag\\
+ &=2\theta|\tau-\sigma|\tr(X_tf_0(X_t)^2)
+ \le Ck\theta|\tau-\sigma|.\label{eq:time-increment}
+\end{align}
+此迹恒等式用到了 $R_tR_t^T=I$，并不要求 $Q$ 与
+$F_t$ 对易。
+
+下面给出针对这两个参数的初等链式论证。选取
+$H$，使得对所考察的每个指标都有 $h_t\in[H,H+e_0]$，并置
+$\alpha=(h_t-H)/e_0$ 及 $\beta=\theta(\tau-u)$，二者均属于 $[0,1]$。
+将一个混合增量拆成
+一个指标增量和一个时间增量。式~\eqref{eq:index-increment}
+及式 \eqref{eq:time-increment} 给出其二阶矩的上界
+\[
+ Ck\bigl(|\alpha-\alpha'|^{1/a}+|\beta-\beta'|\bigr),
+\]
+其中 $\alpha$ 为归一化的能量坐标，常数中已吸收
+$e_0\le1$。在深度 $l$ 处，将两个参数区间都划分成
+宽度为 $2^{-l}$ 的二进单元，从每个被占用的
+乘积单元中选取一个代表点。代表点至多有 $C4^l$ 个。从
+每个代表点到其父单元代表点的增量是一个中心化的
+高斯向量，其二阶矩至多为
+\[
+ v_l=Ck2^{-l/a}.
+\]
+
+这里要用到以下事实。若 $G_1,\ldots,G_M$ 是相依关系任意的中心化
+高斯向量，且 $\mathbb E\lVert G_i\rVert^2\le v$，则
+\begin{equation}\label{eq:gaussian-vector-max}
+ \mathbb E\max_{i\le M}\lVert G_i\rVert
+ \le2\sqrt{v(\log M+1/2)}.
+\end{equation}
+事实上，当 $v>0$ 时，将 $G_i$ 的协方差对角化便得到
+$\mathbb E e^{\lVert G_i\rVert^2/(4v)}\le e^{1/2}$，因为其
+特征值均非负且和至多为 $v$。用指数之和估计
+最大值的指数，再利用 Jensen
+不等式和 Cauchy--Schwarz 不等式即可。情形 $v=0$ 是显然的。
+
+对每个深度处的增量应用式 \eqref{eq:gaussian-vector-max}。
+从式 \eqref{eq:vector-second-moment} 出发，对逐层通向父单元的
+增量求和，得到绝对常数 $C_0$ 使得
+\begin{equation}\label{eq:class-mean}
+ \mathbb E\sup_{\substack{t\in\mathcal I_j\\
+                         u\le\tau\le u+\theta^{-1}}}
+          \lVert F_tU(\tau)\rVert
+ \le C\sqrt k\left(1+\sum_{l\ge1}
+          2^{-l/(2a)}(1+\sqrt l)\right)
+ \le C_0\sqrt k.
+\end{equation}
+为说明代表点的收敛性，注意只有
+有限多个互异的能量值。若 $h_t=h_s$，
+则由引理~\ref{lem:increment} 得到精确的等式 $F_t=F_s$。因此，在划分足够
+精细的深度上，目标指标的滤波器与其代表点的相同，
+且代表点的时间收敛到目标时间。借助
+$U$ 的连续性，即可完成向上确界的过渡。等价地，也可以
+先用有限时间网格，再逐步扩大这些网格，使其并为稠密集。
+两种论证都无须用到能量值之间正间隙的
+下界。特别地，指标的个数不会出现在
+式 \eqref{eq:class-mean} 中。
+
+还需同时控制按 $k$ 划分出的所有类。在有限时间
+网格上，上确界 $S_j$（见式 \eqref{eq:class-mean}）为若干高斯
+向量范数的最大值。将这些服从联合高斯分布的向量表示为
+同一个标准高斯向量的线性像。各个相应线性映射的范数
+都至多为一，因为其输出的协方差为 $F_t^2\preceq I$，见
+式 \eqref{eq:cutoff-moments}。因此
+$S_j$ 作为该标准高斯向量的函数，其 Lipschitz 常数至多为 $1$。
+等价地，它是一族标量高斯泛函的上确界，每个泛函的
+方差都至多为一。
+
+由 Markov 不等式及式 \eqref{eq:class-mean} 得
+$\mathbb P\{S_j\le2C_0\sqrt{K_j}\}\ge1/2$。
+对这个次水平集应用 Borell 高斯扩张不等式
+\cite[定理~3.1]{Borell1975}，得到
+\[
+ \mathbb P\{S_j>2C_0\sqrt{K_j}+r\}
+ \le1-\Phi(r)\le e^{-r^2/2},\qquad r\ge0,
+\]
+其中 $\Phi$ 是标准正态分布函数。利用一列递增且
+并集稠密的网格以及路径连续性，可知该界对整个时间区间上的
+上确界也成立。选取 $c_1>2C_0$。第
+$j$ 类中存在某个约束的左端超过 $c_1\sqrt{k_t}$ 的概率至多为
+\[
+ \exp\bigl(-(c_1-2C_0)^2K_j/2\bigr).
+\]
+令 $A=(c_1-2C_0)^2/8$，这些界之和至多为
+\[
+ \sum_{j\ge0}e^{-A2^j}
+ \le\frac{e^{-A}}{1-e^{-A}}\le\tfrac12
+\]
+只需绝对常数 $c_1$ 大到使得 $A\ge\log3$。
+这就证明了式 \eqref{eq:epoch-prob}。缩短时间区间
+不会使其中的概率减小。
+\end{proof}
+
+这一证明中的两个界起着不同作用。协方差矩阵的
+迹控制向量范数的期望，而其算子范数
+给出绝对的集中参数。正是这一区别
+使得可以对各类的失败概率求和，而不引入
+依赖于维数的因子。
+
+\subsection{合并各项约束}
+
+\begin{proof}[命题~\ref{prop:filtered} 的证明]
+固定 $d,n,Q$ 和整个递推式。令 $\Theta$ 为所有使得
+某个 $F_t^\theta$ 非零的二进尺度组成的有限集。若 $q_{\min}$ 和
+$q_{\max}$ 分别为 $Q$ 的最小和最大对角元，则
+由余等距性得到 $q_{\min}I\preceq L_t\preceq q_{\max}I$，并由
+$f_0$ 的支撑得到
+\begin{equation}\label{eq:used-scales}
+ \Theta\subset[q_{\min}/4,2q_{\max}],
+ \qquad \sum_{\theta\in\Theta}\theta\le4q_{\max}\le4\tr Q.
+\end{equation}
+在每个尺度下，按如下半开区间划分序列指标，
+\[
+ [r e_0,(r+1)e_0),\qquad r=0,1,\ldots,
+\]
+具体按 $E_\theta(0,t)$ 所在的区间归类。这些就是
+引理~\ref{lem:epoch-prob} 所适用的能量区间。非空区间至多有
+$C(1+E_\theta(0,n))$ 个，同一能量值重复出现时
+均归入同一个区间。
+
+对每个固定的 $t$，各尺度上的约束控制着原状态
+的范数。为说明这一点，将 $L_t$ 对角化，并用 $y=R_tU(\tau)$ 表示在该
+特征基下的坐标，相应的特征值为 $\lambda_i>0$。对每个 $\lambda_i$，都存在一个
+二进尺度，使得 $\lambda_i/\theta\in[1,2]$，在此区间上 $f_0=1$，而该尺度
+属于 $\Theta$。由于 $R_t^T$ 为等距映射，
+\begin{align}
+ \sum_{\theta\in\Theta}\lVert F_t^\theta U(\tau)\rVert^2
+ &=\sum_i |y_i|^2\sum_{\theta\in\Theta}
+                   f_0(\lambda_i/\theta)^2
+ \ge\lVert R_tU(\tau)\rVert^2.\label{eq:spectral-reconstruction}
+\end{align}
+因此，由给定时刻的全部尺度约束，结合
+式 \eqref{eq:scale-size}，可得
+\begin{equation}\label{eq:state-survival-bound}
+ \lVert R_tU(\tau)\rVert^2
+ \le c_1^2\sum_{\theta\in\Theta}k_t(\theta)
+ \le c_1^2 C_\phi d
+ \qquad(0\le t\le n),
+\end{equation}
+其中 $C_\phi$ 为绝对常数。
+
+我们还对坐标施加界限。一个平稳标量
+Ornstein--Uhlenbeck 过程，若速率为 $q>0$，则在长度
+至多为 $1/q$ 的区间上始终留在 $[-2,2]$ 内的概率至少为一个
+绝对常数 $p_0>0$。由平稳性及时间重标度，只需
+考察速率为一、定义在 $[0,1]$ 上的情形。依分布而言，该过程为
+\[
+ e^{-s}\bigl(Z+B(e^{2s}-1)\bigr),\qquad 0\le s\le1,
+\]
+其中 $Z$ 服从标准正态分布，而 $B$ 为与之独立的标准布朗
+运动。事件 $|Z|\le1$ 且
+$\sup_{r\le e^2-1}|B(r)|\le1$ 具有一个固定的正概率，并
+蕴含所断言的界。
+
+选取绝对常数
+\[
+ A_0>c_1\sqrt{C_\phi},\qquad B_0>2,
+\]
+并令 $\mathcal D$ 为命题~\ref{prop:filtered} 中用
+这些常数给出的区域。它是有界的中心对称开
+凸集，并包含零点的一个邻域。闭约束
+\eqref{eq:state-survival-bound} 及 $|U_j(\tau)|\le2$ 确定的集合严格位于
+$\mathcal D$ 的内部。
+
+固定 $T>0$，用一族闭区间覆盖 $[0,T]$，它由至多 $1+T\theta$ 个连续
+相接、长度至多为 $1/\theta$ 的闭区间组成，这里所用尺度为 $\theta$。
+对每个这样的时间区间和每个非空能量区间，都要求
+引理~\ref{lem:epoch-prob} 中的事件发生。此外，再对 $[0,T]$ 作覆盖，所用的是至多
+$1+TQ_{jj}$ 个长度至多为 $1/Q_{jj}$ 的区间，所考虑的坐标为 $j$，
+并要求相应的盒事件发生。所有这些事件都是
+对中心化高斯路径的线性求值所施加的闭的、对称的凸约束。
+对这个固定的输入及 $T$，事件的个数有限。
+因此由引理~\ref{lem:gaussian-path-correlation} 可以将各事件的
+概率下界相乘。特别地，其中的有限网格论证及
+路径连续性即便在有些约束
+重复的情况下也适用。刚才选定的严格裕量保证这些事件的交集
+是在开区域 $\mathcal D$ 中存活的事件。
+
+由此得到
+\begin{align}
+ -\log\mathbb P\{U([0,T])\subset\mathcal D\}
+ &\le C\sum_{\theta\in\Theta}
+       (1+T\theta)(1+E_\theta(0,n))
+       +C\sum_{j=1}^m(1+TQ_{jj})\notag\\
+ &\le A(Q,R,d,n)+C'T\tr Q.\label{eq:survival-rate-bound}
+\end{align}
+这里由式 \eqref{eq:scale-energy} 及式 \eqref{eq:used-scales} 可知，
+$T$ 的系数不超过某个绝对常数乘以 $\tr Q$，且
+\[
+ A(Q,R,d,n)
+ =C\left[\sum_{\theta\in\Theta}(1+E_\theta(0,n))+m\right]<\infty.
+\]
+这个加性常数可以依赖于输入及
+$Q$ 的最小元素，无须对它给出一致的界。
+
+由引理~\ref{lem:ou-energy}，
+\[
+ \lambda_Q^{\mathrm{OU}}(\mathcal D)
+ \le C'\tr Q+\frac{A(Q,R,d,n)}{T}.
+\]
+保持输入固定，令 $T$ 趋于无穷。这样便消去了
+加性常数，其中包括谱尺度的个数。
+现在由式 \eqref{eq:ou-comparison} 中的第二个不等式得到
+\[
+ \lambda_Q(\mathcal D)\le(C'+1/2)\tr Q.
+\]
+因此 $H_0=C'+1/2$ 为绝对常数。常数 $A_0,B_0,H_0$ 均
+与 $d,n,Q$ 及递推式无关，符合要求。
+\end{proof}

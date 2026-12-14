@@ -1,6 +1,6 @@
 """Small regression cases for the parallel manuscript checker."""
 import unittest
-from structure import features, doubled_comparison, manuscript_title
+from structure import features, doubled_comparison, manuscript_title, paragraphs, tikz_prose
 
 
 class TableChecks(unittest.TestCase):
@@ -155,10 +155,6 @@ class CompanionChecks(unittest.TestCase):
         self.assertNotEqual(features(a), features(b.replace("几乎处处", "")))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class ManuscriptTitleChecks(unittest.TestCase):
     def test_nested_and_multiline(self):
         title = r"\texorpdfstring{$n\log n$}{n log n}" + "\n阶的单格覆盖界"
@@ -176,3 +172,25 @@ class ManuscriptTitleChecks(unittest.TestCase):
         b = r"\[Y\text{ 为 Hankel 矩阵，作用于 }H\]"
         self.assertEqual(features(a), features(b))
         self.assertNotEqual(features(a), features(b.replace("}H", "}K")))
+
+
+class DrawingAndBibliography(unittest.TestCase):
+    def test_no_blank_lines(self):
+        src = "\\begin{thebibliography}{9}\n\\bibitem{a} A\n\\bibitem{b} B\n\\end{thebibliography}"
+        parts = paragraphs(src)
+        self.assertEqual(len(parts), 2)
+        self.assertEqual("\n".join(parts), src)
+        self.assertTrue(parts[1].startswith(r"\bibitem{b}"))
+
+    def test_arc_and_anchor_keys_only(self):
+        src = r"\draw[black,line width=1pt] (0,0) arc[start angle=0,end angle=35,radius=1];"
+        src += r"\node[anchor=north west] {north west};"
+        self.assertIn("{north west}", tikz_prose(src))
+        self.assertNotIn("end angle", tikz_prose(src))
+        self.assertNotIn("anchor=north west", tikz_prose(src))
+        a = r"\begin{tikzpicture}" + src + r"\end{tikzpicture}"
+        self.assertNotEqual(features(a), features(a.replace("35", "36")))
+
+
+if __name__ == "__main__":
+    unittest.main()

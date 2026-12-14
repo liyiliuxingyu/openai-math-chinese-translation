@@ -1,0 +1,602 @@
+\section{沿滤波器的矩阵变差}
+\label{sec:matrix}
+
+证明命题~\ref{prop:filtered} 时，必须控制
+滤波后的高斯向量的所有状态，即使序列任意长也要做到这一点。
+我们首先证明一个确定性估计，它用总能量
+而非步数来度量滤波器的变差。
+谱局部化将分别给出随序列指标变化
+及随 Ornstein--Uhlenbeck 时间变化的界。
+
+本节始终固定一个递推式，其形式如
+命题~\ref{prop:filtered} 所述，并固定一个正定对角矩阵
+$Q\in\R^{m\times m}$。序列指标为 $t\in\{0,\ldots,n\}$。
+对实矩阵 $A$，记
+$\lVert A\rVert_{\HS}^2=\tr(AA^\top)$。
+
+\subsection{迹预算与谱尺度}
+
+$R_{t-1}$ 的支撑包含在初始块与最先引入的
+$t-1$ 个新坐标之中。因此，最新引入的坐标在
+$R_tR_t^\top$ 中不产生交叉项，利用归纳法得到
+\begin{equation}
+ R_tR_t^\top=I_d,
+ \qquad
+ L_t:=R_tQR_t^\top
+   =C_tL_{t-1}C_t^\top+Q_{d+t,d+t}b_tb_t^\top.
+ \label{eq:speed-recursion}
+\end{equation}
+特别地，$L_t$ 正定。每个 $C_t$ 都是收缩算子，
+因为 $C_tC_t^\top\preceq I_d$。
+
+令 $\ell_t$ 表示收缩中损失的迹，所用收缩见
+式 \eqref{eq:speed-recursion}，再令 $g_t$ 为随后增加的迹。
+二者均非负。由于 $\lVert b_t\rVert\le1$，
+\begin{equation}
+ \sum_{t=1}^n g_t\le\sum_{t=1}^n Q_{d+t,d+t},
+ \qquad
+ \sum_{t=1}^n\ell_t
+   =\tr L_0+\sum_{t=1}^n g_t-\tr L_n
+   \le\tr Q.
+ \label{eq:trace-budgets}
+\end{equation}
+这两项预算均与序列长度无关。
+
+在 $(0,\infty)$ 上固定如下分段线性截断函数
+\[
+ f_0(x)=
+ \begin{cases}
+  0,&0<x\le\tfrac12,\\
+  2x-1,&\tfrac12<x<1,\\
+  1,&1\le x\le2,\\
+  2-\tfrac{x}{2},&2<x<4,\\
+  0,&x\ge4.
+ \end{cases}
+\]
+于是 $0\le f_0\le1$，且其 Lipschitz 常数为 $2$。
+我们使用标量函数
+\begin{equation}
+ \begin{gathered}
+ a=\tfrac32,\qquad
+ w(x)=\min\{x^a,x^{-1}\},\qquad
+ p(x)=\int_0^x\frac{w(u)}{u}\,du,\\
+ p_1(x)=\int_0^x\frac{u^{a-1}}{(1+u)^a}\,du,
+ \qquad
+ \phi(x)=\min\{x^{a-1},x^{-1}\}.
+ \end{gathered}
+ \label{eq:scalar-potentials}
+\end{equation}
+势函数 $p$ 将控制两个端点矩阵之间
+截断函数的变化，而 $p_1$ 将控制经过中间
+各次收缩所累积的增益。函数 $\phi$ 度量各个
+谱方向对一个尺度大小的贡献。下文的矩阵函数
+均由谱演算定义。
+
+对每个二进尺度 $\theta\in2^{\mathbb Z}$，置
+\[
+ X_t=L_t/\theta,
+ \qquad
+ F_t^\theta=R_t^\top f_0(X_t)R_t,
+ \qquad
+ k_t(\theta)=\tr\phi(X_t).
+\]
+这里 $R_t$ 的大小为 $d\times m$，$X_t$ 的大小为 $d\times d$，而
+$F_t^\theta$ 的大小为 $m\times m$。由式~\eqref{eq:speed-recursion}，
+$R_t^\top$ 为等距映射，因而这一提升保持局部化后的状态范数不变，即
+\[
+ \lVert F_t^\theta x\rVert
+ =\lVert f_0(X_t)R_tx\rVert\qquad(x\in\R^m).
+\]
+同时也消除了对状态坐标的依赖。将 $R_t$ 替换为
+$OR_t$，其中 $O$ 正交，就会将 $X_t$ 替换为 $OX_tO^\top$，而使
+$F_t^\theta$ 保持不变。
+记号 $X_t$ 始终对应于当前所考虑的
+尺度。在固定尺度下，我们还简记为 $F_t=F_t^\theta$
+及 $k_t=k_t(\theta)$。
+由 $\phi$ 在零点和无穷远处的几何衰减得到
+\begin{equation}
+ \sum_{\theta\in2^{\mathbb Z}}k_t(\theta)\le C d.
+ \label{eq:scale-size}
+\end{equation}
+事实上，对每个正特征值 $\lambda$（取自 $L_t$），
+各项 $\phi(\lambda/\theta)$ 在 $\theta=\lambda$ 两侧分别
+构成有界的等比和。在 $f_0$ 的支撑带上，有
+$\phi\ge1/4$。由此可得
+\begin{equation}
+ \begin{gathered}
+ \tr f_0(X_t)^2\le4k_t,
+ \qquad
+ \tr\bigl(X_tf_0(X_t)^2\bigr)\le16k_t,
+ \qquad \lVert F_t\rVert_{\op}\le1,\\
+ F_t\ne0\quad\Longrightarrow\quad k_t\ge\tfrac14.
+ \end{gathered}
+ \label{eq:cutoff-moments}
+\end{equation}
+$L_t$ 的每个特征值都介于
+$Q$ 的最小和最大对角元之间。
+因此，只有有限多个尺度满足 $F_t^\theta\ne0$ 对某个
+$t$ 成立，并且每个这样的尺度都满足 $\theta\le2\lVert Q\rVert_{\op}$。
+
+现在给序列指标区间赋予一种可加能量。
+置 $h=p+p_1$ 及 $\widehat X_i=C_iX_{i-1}C_i^\top$。定义
+\begin{equation}
+ E_\theta(s,t)=\sum_{i=s+1}^t
+ \left\{
+   \tr h(X_{i-1})-\tr h(\widehat X_i)
+   +\tr h(X_i)-\tr h(\widehat X_i)
+ \right\},
+ \qquad 0\le s\le t\le n.
+ \label{eq:energy-definition}
+\end{equation}
+按序排列的特征值在收缩下减小，在加上半正定增益后
+增大。由于 $h$ 递增，花括号中的每个
+迹之差都非负。特别地，
+$E_\theta$ 非负，且在相邻的指标区间上具有可加性。
+
+这两个函数的导数对 $x>0$ 一致地满足
+\[
+ \sum_{\theta\in2^{\mathbb Z}}
+   \bigl(p'(x/\theta)+p_1'(x/\theta)\bigr)\le C.
+\]
+对 $p'$，使用上界 $u^{1/2}$（当 $u\le1$ 时）及 $u^{-2}$（当
+$u\ge1$ 时）。对 $p_1'$，则分别使用上界 $u^{1/2}$ 及 $u^{-1}$。
+这四个二进和均为等比和。将每次收缩或增益前后按序排列的
+特征值逐一配对，在每对特征值之间对上一个界
+作积分，便证明了
+\begin{equation}
+ \sum_{\theta\in2^{\mathbb Z}}\theta E_\theta(0,n)
+   \le C\left(\sum_i\ell_i+\sum_i g_i\right)
+   \le C\tr Q.
+ \label{eq:scale-energy}
+\end{equation}
+因子 $\theta$ 抵消了求导产生的因子 $1/\theta$，这里求导的对象是
+$p(x/\theta)$ 或 $p_1(x/\theta)$。
+
+下面给出下一节所需的变差估计。
+
+\begin{lemma}[加权增量估计]
+\label{lem:increment}
+存在绝对常数 $e_0>0$ 和 $C<\infty$，具有下列
+性质。对命题~\ref{prop:filtered} 中的每个递推式、
+每个正定对角矩阵 $Q$、每个二进尺度 $\theta$，以及
+$0\le s\le t\le n$，若 $E=E_\theta(s,t)\le e_0$，则
+\begin{equation}
+ \bigl\lVert(F_t^\theta-F_s^\theta)
+          (I_m+Q/\theta)^{1/2}\bigr\rVert_{\HS}^2
+   \le C\bigl(1+k_t(\theta)\bigr)E^{1/a},
+ \qquad a=\tfrac32.
+ \label{eq:increment}
+\end{equation}
+\end{lemma}
+
+我们分三步证明这一结论。首先用一个标量不等式控制
+谱截断函数的变化。然后借助精确的矩阵展开，
+用状态的原有部分和累积的新增益来比较
+两个端点。最后另作估计，即使历经不对易的收缩算子，
+仍能用可加能量控制这些累积增益。
+
+\subsection{一个标量比较}
+
+对 $x,y>0$，定义
+\[
+ \mathcal J(x,y)=p(x)-p(y)
+      +\left(\frac yx-1\right)\frac{w(x)+w(y)}2.
+\]
+
+\begin{lemma}
+\label{lem:scalar-comparison}
+存在绝对常数 $c>0$，使得对所有 $x,y>0$，均有
+\begin{equation}
+ \begin{split}
+ \mathcal J(x,y)&\ge c(1+y)|f_0(x)-f_0(y)|^2,\\
+ \frac yx\mathcal J(y,x)&\ge c(1+y)|f_0(x)-f_0(y)|^2.
+ \end{split}
+ \label{eq:scalar-comparison}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+函数 $u\mapsto\log w(e^u)=\min\{au,-u\}$ 的 Lipschitz 常数至多为
+$a$。记 $r=y/x$。当 $r<1$ 时，由两个端点处的
+下界得到
+\[
+ w(u)\ge
+ \max\{w(x)(u/x)^a,\,w(y)(y/u)^a\},\qquad y\le u\le x.
+\]
+由同一个 Lipschitz 界可知，这两个表达式在 $[y,x]$ 内相交。
+对它们关于测度 $du/u$ 积分，得到
+\[
+ p(x)-p(y)\ge
+ \frac{w(x)+w(y)-2\sqrt{w(x)w(y)}\,r^{a/2}}a.
+\]
+当 $r>1$ 时，将相应的两个端点上界的最小值
+在 $[x,y]$ 上积分，得到
+\[
+ p(y)-p(x)\le
+ \frac{2\sqrt{w(x)w(y)}\,r^{a/2}-w(x)-w(y)}a.
+\]
+在这两种情形下，利用 $2\sqrt{w(x)w(y)}\le w(x)+w(y)$，都得到
+\begin{equation}
+ \mathcal J(x,y)\ge\frac{w(x)+w(y)}2 B(r),
+ \qquad
+ B(r)=r-1-\frac{r^{a/2}-1}{a/2}.
+ \label{eq:scalar-remainder}
+\end{equation}
+若 $b=a/2=3/4$，则 $B(1)=B'(1)=0$ 且
+$B''(r)=(1-b)r^{b-2}>0$。此外，
+$B(0+)=1/b-1>0$，且在无穷远处 $B(r)/r\longrightarrow1$。
+因而存在一个绝对正常数使得
+\[
+ B(r)\ge c
+ \begin{cases}
+  1,&0<r\le\tfrac12,\\
+  (r-1)^2,&\tfrac12\le r\le2,\\
+  r,&r\ge2.
+ \end{cases}
+\]
+函数 $rB(1/r)$ 在调整 $c$ 后也满足同样的界。
+因此，再将两个自变量对调后应用式 \eqref{eq:scalar-remainder}，
+可知这些界对式
+\eqref{eq:scalar-comparison} 的两个左端都成立。
+
+若 $f_0(x)\ne f_0(y)$，则至少有一个自变量属于
+$[1/2,4]$。当 $1/2\le r\le2$ 时，两个自变量都位于 $[1/4,8]$，
+在其上 $w$ 有正下界，$1+y$ 有上界。此时可以应用 Lipschitz
+界 $|f_0(x)-f_0(y)|\le2x|r-1|$。当 $r\le1/2$ 时，
+$w$ 的两个值中至少有一个有正下界，且 $y\le4$。当 $r\ge2$ 时，
+$w$ 的两个值中仍至少有一个有正下界，且或者 $y\le4$，或者
+$y=rx\le4r$。以上三种情形的界结合
+$|f_0(x)-f_0(y)|\le1$ 即得所要的结论。若截断函数值
+相等，则右端为零，结论直接由
+式 \eqref{eq:scalar-remainder} 得出。
+\end{proof}
+
+\subsection{比较两个端点}
+
+固定一个尺度及指标 $s\le t$。简记
+\[
+ Y=X_s,\qquad X=X_t,\qquad
+ \mathcal C=C_t\cdots C_{s+1},\qquad Z=\mathcal C Y\mathcal C^\top,
+ \qquad V=X-Z.
+\]
+空乘积为单位矩阵。由递推式可知 $V$ 为
+半正定矩阵，它是中间所有增益
+分别经后续各次收缩传递之后的和。
+矩阵 $Y,X,Z$ 均正定，因为每个 $C_i$ 都
+可逆。
+
+\begin{lemma}[端点比较]
+\label{lem:endpoint-comparison}
+沿用上述记号，有
+\begin{equation}
+ \bigl\lVert(F_t-F_s)(I_m+Q/\theta)^{1/2}\bigr\rVert_{\HS}^2
+ \le C\left\{
+   \tr\bigl(p(Y)-p(Z)\bigr)
+   +\tr\bigl(p(X)-p(Z)\bigr)
+ \right\}.
+ \label{eq:endpoint-comparison}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+令 $P_s$ 表示到初始块和
+最先引入的 $s$ 个新坐标上的坐标投影，并置
+\[
+ Q_{\rm old}=P_s(Q/\theta)P_s,
+ \qquad Q_{\rm new}=Q/\theta-Q_{\rm old}.
+\]
+由 $Q$ 的对角性可知，这两个矩阵均非负且
+坐标支撑不交。由于 $R_tP_s=\mathcal C R_s$，有以下支撑恒等式
+\begin{equation}
+ \begin{gathered}
+ R_tR_s^\top=\mathcal C,\qquad
+ R_tQ_{\rm old}R_s^\top=\mathcal C Y,\qquad
+ R_tQ_{\rm old}R_t^\top=Z,\\
+ R_tQ_{\rm new}R_t^\top=V,\qquad F_sQ_{\rm new}=0.
+ \end{gathered}
+ \label{eq:old-new-support}
+\end{equation}
+将右侧的权重拆为 $I_m+Q_{\rm old}$ 和
+$Q_{\rm new}$ 两部分，对第一部分使用中间矩阵
+$\widetilde F=R_t^\top f_0(Z)R_t$。
+
+\paragraph{收缩下的原有状态。}
+分别选取 $Z$ 和 $Y$ 的标准正交特征基，相应的特征值为
+$z_i$ 和 $y_j$。令 $m_{ij}$ 为 $\mathcal C$ 在
+这些基下的矩阵各元素的平方。所得矩阵的行和、列和都至多为一，
+分别将其亏损记为
+\[
+ d_i=1-\sum_jm_{ij},\qquad h_j=1-\sum_im_{ij}.
+\]
+矩阵 $n_{ij}=m_{ij}y_j/z_i$ 的行和、列和都等于一。
+行和的结论由 $Z=\mathcal C Y\mathcal C^\top$ 得出，列和的结论
+则由恒等式
+\[
+ \mathcal C^\top Z^{-1}\mathcal C=Y^{-1},
+\]
+得出，这个恒等式用到了 $\mathcal C$ 的可逆性。
+
+利用前面的支撑恒等式展开加权距离的平方。由
+式 \eqref{eq:old-new-support} 可知，两个对角项为
+$\tr(f_0(Z)^2(I_d+Z))$ 和 $\tr(f_0(Y)^2(I_d+Y))$。
+交叉项在乘以二之前为
+$\sum_{ij}m_{ij}(1+y_j)f_0(z_i)f_0(y_j)$。由于
+$\sum_jm_{ij}y_j=z_i$，由此得到精确展开式
+\begin{equation}
+ \begin{split}
+ &\bigl\lVert(\widetilde F-F_s)
+                  (I_m+Q_{\rm old})^{1/2}\bigr\rVert_{\HS}^2\\
+ &\quad=\sum_{ij}m_{ij}(1+y_j)
+                   \bigl(f_0(z_i)-f_0(y_j)\bigr)^2
+       +\sum_i d_i f_0(z_i)^2
+       +\sum_j h_j(1+y_j)f_0(y_j)^2.
+ \end{split}
+ \label{eq:contraction-distance}
+\end{equation}
+若改为展开 $\mathcal J$，利用 $n$ 的行和与列和都等于一
+以及关系式 $n_{ij}z_i/y_j=m_{ij}$，便得到
+\begin{equation}
+ \tr\bigl(p(Y)-p(Z)\bigr)
+  =\sum_{ij}n_{ij}\mathcal J(y_j,z_i)
+    +\frac12\sum_i d_i w(z_i)
+    +\frac12\sum_j h_j w(y_j).
+ \label{eq:contraction-deficits}
+\end{equation}
+引理~\ref{lem:scalar-comparison} 的第二个不等式控制了
+式 \eqref{eq:contraction-distance} 中的二重和。其余
+各项则可由前述亏损项控制，见
+式 \eqref{eq:contraction-deficits}，因为 $f_0(u)^2$ 和
+$(1+u)f_0(u)^2$ 都不超过 $w(u)$ 的某个绝对常数倍。
+这就证明了所需的 $\widetilde F-F_s$ 的界。
+
+\paragraph{累积增益。}
+现选取 $X$ 和 $Z$ 的特征基，相应的特征值分别为 $x_i$ 和
+$z_j$，并令 $m_{ij}$ 表示二者之间的正交换基矩阵的
+各元素的平方。$m$ 的行和与列和均为一。置
+$n_{ij}=m_{ij}z_j/x_i$。其行和至多为一，这是由
+$Z\preceq X$ 得到的。其列和也至多为一，这是由
+$X^{-1}\preceq Z^{-1}$ 得到的。具体而言，对应于特征值 $z_j$ 的单位特征向量
+$v_j$ 满足
+\[
+ \sum_i n_{ij}=z_jv_j^\top X^{-1}v_j
+       \le z_jv_j^\top Z^{-1}v_j=1.
+\]
+用 $d'_i,h'_j$ 分别表示这些行、列的亏损。现在展开
+$\mathcal J$ 得到
+\begin{equation}
+ \tr\bigl(p(X)-p(Z)\bigr)
+  =\sum_{ij}m_{ij}\mathcal J(x_i,z_j)
+    +\frac12\sum_i d'_i w(x_i)
+    +\frac12\sum_j h'_j w(z_j).
+ \label{eq:gain-deficits}
+\end{equation}
+由余等距关系 $R_tR_t^\top=I_d$ 和
+式 \eqref{eq:old-new-support} 可知
+\begin{align*}
+ &\bigl\lVert(F_t-\widetilde F)
+                   (I_m+Q_{\rm old})^{1/2}\bigr\rVert_{\HS}^2\\
+ &\qquad=\bigl\lVert(f_0(X)-f_0(Z))(I_d+Z)^{1/2}
+                           \bigr\rVert_{\HS}^2
+   =\sum_{ij}m_{ij}(1+z_j)\bigl(f_0(x_i)-f_0(z_j)\bigr)^2.
+\end{align*}
+由引理~\ref{lem:scalar-comparison} 的第一个不等式，
+此式可由式 \eqref{eq:gain-deficits} 控制。
+
+还需计入右侧权重中新坐标的部分。
+由式 \eqref{eq:old-new-support}，这一部分恰为
+\begin{equation}
+ \bigl\lVert(F_t-F_s)Q_{\rm new}^{1/2}\bigr\rVert_{\HS}^2
+   =\tr\bigl(f_0(X)^2V\bigr)
+   =\sum_i x_i d'_i f_0(x_i)^2.
+ \label{eq:new-coordinate-distance}
+\end{equation}
+这里 $x_id'_i$ 为第 $i$ 个对角元，取自 $X-Z$ 在
+$X$ 的特征基下的矩阵表示。利用界 $u f_0(u)^2\le Cw(u)$，便可用
+式 \eqref{eq:gain-deficits} 中的行亏损来控制这一项。
+最后，在原有权重下对
+$(F_t-\widetilde F)+(\widetilde F-F_s)$ 应用平方形式的三角不等式，
+然后加上式 \eqref{eq:new-coordinate-distance}。这就证明了
+式 \eqref{eq:endpoint-comparison}。
+\end{proof}
+
+端点比较已经计入所有的坐标权重。
+剩下的困难在于 $p(X)-p(Z)$ 描述的是一次
+累积增益，而能量
+\eqref{eq:energy-definition} 记录的是由各次收缩隔开的增益。
+下一个估计将这两个量联系起来。
+
+\subsection{控制累积增益}
+
+\begin{lemma}
+\label{lem:direct-gain}
+对上述矩阵 $X,Y,Z,V$，假设
+$E=E_\theta(s,t)\le e_0$，其中
+\[
+ c_a=a2^a,\qquad e_0=\frac1{16c_a},\qquad a=\tfrac32.
+\]
+若 $q=(c_aE)^{1/a}$，则 $q<1/4$ 且
+\begin{equation}
+ V\preceq q(I_d+X),
+ \qquad
+ \tr\bigl(p(X)-p(Z)\bigr)\le Cq\tr\phi(X).
+ \label{eq:direct-gain}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+分别跟踪原有部分和新增部分在如下区间内的演化，
+即 $[s,t]$。从 $(Z_*,V_*)=(Y,0)$ 出发。每次收缩时，
+将两个矩阵都替换为经 $C_i$ 作合同变换所得的矩阵。每次
+有增益时，只将半正定增益加到 $V_*$ 上，并在加上增益的过程中
+作线性插值。在每个阶段，
+$D=Z_*+V_*$ 都是原来由收缩和增益组成的路径上的矩阵，
+在端点处有 $(Z_*,V_*)=(Z,V)$。
+
+定义
+\[
+ S=I_d+Z_*,\qquad A=S^{-1/2}V_*S^{-1/2},\qquad
+ G=\tr A^a.
+\]
+采用 $I_d+Z_*$ 使得这个量在收缩下保持稳定。
+我们将证明，在加上增益的过程中，这个量的增加量可由能量的
+$p_1$ 部分控制。
+
+\paragraph{收缩不增加 $G$。}
+对收缩算子 $C$，置 $S'=I_d+CZ_*C^\top$ 和
+$T_c=(S')^{-1/2}CS^{1/2}$。新的相对矩阵为
+$A'=T_cAT_c^\top$。此外，
+\[
+ S'-CSC^\top=I_d-CC^\top\succeq0,
+ \qquad T_cT_c^\top\preceq I_d.
+\]
+因此，$A'$ 的按序排列的特征值不大于
+$A$ 的相应特征值，例如可通过比较 $T_cA^{1/2}$
+和 $A^{1/2}$ 的奇异值得到这一点。将这些非负特征值取
+$a$ 次幂后求和，即证得 $\tr(A')^a\le\tr A^a$。
+此论证利用了特征值比较，并不依赖于幂指数为
+$a$ 的幂函数的算子单调性。
+
+\paragraph{增益过程中的导数。}
+此时 $S$ 固定，且 $\dot V_*\succeq0$。引入
+\[
+ J=I_d+D=S+V_*,\qquad
+ H=J^{-1/2}V_*J^{-1/2},\qquad
+ T=S^{-1/2}J^{1/2}.
+\]
+由于 $I_d-H=J^{-1/2}SJ^{-1/2}$ 正定，
+\[
+ T^\top T=(I_d-H)^{-1}.
+\]
+将极分解写成
+$T=U(I_d-H)^{-1/2}$，其中 $U$ 为正交矩阵。于是
+\begin{equation}
+ A=THT^\top
+   =U\bigl[H(I_d-H)^{-1}\bigr]U^\top.
+ \label{eq:relative-spectrum}
+\end{equation}
+特别地，$A$ 的特征值为 $h/(1-h)$，其中 $h$
+遍历 $H$ 的各特征值。
+
+设标量函数 $g$ 在某条可微对称矩阵路径的谱范围上连续可微，
+将该路径记作 $A(\xi)$，则
+$\frac{d}{d\xi}\tr g(A)=\tr(g'(A)\dot A)$。可以先利用迹的循环性对多项式
+验证这一点，然后用多项式一致逼近 $g'$，
+再沿该路径积分。将其用于 $g(u)=u^a$，得到
+\begin{equation}
+ \dot G
+   =a\tr\bigl(S^{-1/2}A^{a-1}S^{-1/2}\dot V_*\bigr).
+ \label{eq:gain-derivative}
+\end{equation}
+当 $A$ 奇异时这个公式仍然成立，因为
+$u\mapsto u^a$ 在零点处连续可微，只要 $a>1$。
+这个迹中的系数满足精确的共轭恒等式
+\begin{align}
+ J^{1/2}S^{-1/2}A^{a-1}S^{-1/2}J^{1/2}
+   &=T^\top A^{a-1}T\notag\\
+   &=H^{a-1}(I_d-H)^{-a}.
+ \label{eq:gain-conjugation}
+\end{align}
+第二个等号由式 \eqref{eq:relative-spectrum} 及
+极分解得出。其右端的因子对易，因为它们
+都是 $H$ 的函数。此处并未假设 $Z_*$ 与 $V_*$
+对易。
+
+只要 $G\le1$，$A$ 的每个特征值就都至多为一，故
+式 \eqref{eq:relative-spectrum} 给出 $H\preceq I_d/2$。由于
+$a-1=1/2$，对 $H$ 应用谱演算便得到
+\[
+ H^{a-1}(I_d-H)^{-a}\preceq2^aH^{1/2}.
+\]
+另有 $V_*\preceq D$，从而
+\[
+ H\preceq J^{-1/2}DJ^{-1/2}=D(I_d+D)^{-1}.
+\]
+取平方根保持半正定序。一个直接的
+证明是利用收敛的积分公式
+\[
+ M^{1/2}=\frac1\pi\int_0^\infty
+       u^{-1/2}M(uI_d+M)^{-1}\,du,
+       \qquad M\succeq0:
+\]
+其中被积函数保序，因为
+$M(uI_d+M)^{-1}=I_d-u(uI_d+M)^{-1}$，而取逆会使序反向。
+由此可知
+\[
+ H^{1/2}\preceq D^{1/2}(I_d+D)^{-1/2}.
+\]
+在式 \eqref{eq:gain-conjugation} 中用 $J^{-1/2}$ 作逆向共轭变换，得到
+\[
+ S^{-1/2}A^{a-1}S^{-1/2}
+   \preceq2^aD^{1/2}(I_d+D)^{-3/2}=2^ap_1'(D).
+\]
+将此不等式与 $\dot V_*\succeq0$ 配对，代入
+式 \eqref{eq:gain-derivative}。由于在增益过程中 $\dot D=\dot V_*$，
+我们得到条件微分估计
+\begin{equation}
+ \dot G\le c_a\tr\bigl(p_1'(D)\dot V_*\bigr)
+       =c_a\frac{d}{d\xi}\tr p_1(D),
+       \qquad G\le1.
+ \label{eq:gain-differential-bound}
+\end{equation}
+
+\paragraph{完成估计。}
+最初 $G=0$，且收缩不会使它增加。增益过程中
+$\tr p_1(D)$ 的所有增加量之和至多为 $E$，这可由
+式 \eqref{eq:energy-definition} 看出。若 $G$ 在某次
+增益过程中首次达到一，则将式 \eqref{eq:gain-differential-bound} 积分至该
+点会得到 $G\le c_aE\le1/16$，矛盾。
+因此该微分估计始终适用，且在端点处
+$G\le c_aE$。特别地，
+\[
+ A\preceq qI_d,\qquad
+ V\preceq q(I_d+Z)\preceq q(I_d+X),\qquad
+ q\le16^{-2/3}<\tfrac14.
+\]
+若 $E=0$，这就已经给出 $V=0$ 及
+式 \eqref{eq:direct-gain} 中的第二个结论。现设 $q>0$。
+
+$X$ 和 $Z$ 的按序排列的特征值满足
+\[
+ x_j\ge z_j\ge(1-q)x_j-q,
+\]
+因为 $X-Z=V\preceq q(I_d+X)$。对相应的一对特征值 $x,z$，
+若 $x\le4q\le1$，则
+\[
+ p(x)-p(z)\le p(x)=\frac{x^a}{a}
+       \le\frac4a qx^{a-1}=\frac4a q\phi(x).
+\]
+若 $x>4q$，则 $z\ge x/2$ 且 $x-z\le q(1+x)$。
+在 $[x/2,x]$ 上，有 $w(u)\le2^aw(x)$ 及 $u^{-1}\le2/x$，
+因而
+\[
+ p(x)-p(z)\le Cq(1+x^{-1})w(x)\le Cq\phi(x).
+\]
+不论 $x\le1$ 还是 $x\ge1$，最后一个不等式都直接
+由式 \eqref{eq:scalar-potentials} 得到。对各特征值求和
+即证得式 \eqref{eq:direct-gain} 中的迹估计。
+\end{proof}
+
+\begin{proof}[引理~\ref{lem:increment} 的证明]
+沿每一步收缩和增益计算 $\tr p$ 的全变差，
+从 $s$ 到 $t$ 的全变差至多为 $E$。因此
+\[
+ \bigl|\tr p(Y)-\tr p(X)\bigr|\le E.
+\]
+将此式与引理~\ref{lem:direct-gain} 结合，可知
+式 \eqref{eq:endpoint-comparison} 右端的和不超过
+\[
+ E+2\tr\bigl(p(X)-p(Z)\bigr)
+       \le E+CE^{1/a}k_t.
+\]
+由于 $0\le E\le e_0\le1$，我们有 $E\le E^{1/a}$。
+现在由引理~\ref{lem:endpoint-comparison} 即证得
+式 \eqref{eq:increment}，其中也包括 $E=0$ 的情形。
+\end{proof}
+
+至此，概率论证所需的两个估计都已
+具备。式~\eqref{eq:scale-energy} 给出了
+对所有谱尺度求能量之和的界，而
+引理~\ref{lem:increment} 则将按此能量度量的短区间转化为
+一个小的高斯增量。特别地，若能量为零，就恰有
+$F_t^\theta=F_s^\theta$，因此距离为零的重复
+指标不会增加下一节中覆盖的大小。

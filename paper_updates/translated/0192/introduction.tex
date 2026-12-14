@@ -1,0 +1,206 @@
+\section{引言}
+
+设 $v_1,\ldots,v_N$ 为 $\R^d$ 的欧氏单位球中的向量。
+要使它们的部分和保持较小，有两种自然的办法。一种是在给定顺序下选取符号，
+另一种是在向量族的和为零时选取排列顺序，
+而不改变任何符号。第一个问题的难点在于
+要用同一次赋号控制每个前缀和，且所得的界与
+$N$ 无关。我们证明了这样一个界，其量级为维数的平方根。
+
+\begin{theorem}[给定顺序下的带符号前缀和]\label{thm:signing}
+存在绝对常数 $C$，使得对所有整数 $d,N\ge1$ 和
+每个序列 $v_1,\ldots,v_N\in\R^d$，只要 $\lVert v_i\rVert_2\le1$，
+都存在符号 $\varepsilon_1,\ldots,\varepsilon_N\in\{-1,1\}$，使得
+\[
+ \max_{0\le k\le N}
+ \left\lVert\sum_{i=1}^k\varepsilon_i v_i\right\rVert_2\le C\sqrt d.
+\]
+同一组符号控制所有前缀和，且 $C$ 与 $d$、$N$
+以及所给序列无关。
+\end{theorem}
+
+欧氏 Steinitz 常数可以量化零和向量族的
+排序问题。对满足 $\sum_{i=1}^N v_i=0$ 的带指标向量族，定义
+\[
+ \beta(v_1,\ldots,v_N)
+ =\min_{\pi\in\mathfrak S_N}\;
+   \max_{0\le k\le N}\left\lVert\sum_{i=1}^k v_{\pi(i)}\right\rVert_2,
+\]
+其中 $\mathfrak S_N$ 是 $\{1,\ldots,N\}$ 的全体置换组成的集合，
+空和为零。令 $S_2(d)$ 为 $\beta$ 的上确界，
+这里取遍所有由
+$\R^d$ 的欧氏单位球中向量组成的有限带指标零和族。欧氏 Steinitz--Bergstr\"om 猜想问的是
+$S_2(d)=O(\sqrt d)$ 是否成立。定理~\ref{thm:signing} 给出了肯定的回答。
+
+\begin{theorem}[欧氏 Steinitz--Bergstr\"om 界]\label{thm:steinitz}
+存在绝对常数 $C$，使得对所有整数 $d,N\ge1$ 和
+每个带指标向量族 $v_1,\ldots,v_N\in\R^d$，只要满足
+$\lVert v_i\rVert_2\le1$ 和 $\sum_{i=1}^N v_i=0$，就存在置换
+$\pi\in\mathfrak S_N$ 使得
+\[
+ \max_{0\le k\le N}\left\lVert\sum_{i=1}^k v_{\pi(i)}\right\rVert_2
+ \le C\sqrt d.
+\]
+这里也可以取定理~\ref{thm:signing} 中的常数。
+\end{theorem}
+
+两个结论都允许重复出现的向量和零向量。推广到空序列
+和零维空间时，各部分和都等于零。这是一个
+存在性构造，其中的选取可以依赖于整个输入序列。虽然构造中
+逐次选取符号，但这种选取并没有给出在线规则或高效
+算法。
+
+定理~\ref{thm:steinitz} 中的增长阶不可改进。考虑
+$d$ 维超平面，它与全一向量
+$\mathbf1\in\R^{d+1}$ 正交。用 $e_i$ 表示标准坐标向量，取
+\[
+ u_i=\sqrt{\frac{d+1}{d}}\left(e_i-\frac{\mathbf1}{d+1}\right),
+ \qquad 1\le i\le d+1.
+\]
+这些单位向量的和为零，并且 $\langle u_i,u_j\rangle=-1/d$ 对所有
+$i\ne j$ 都成立。因此，从中任取 $k$ 个不同向量，其和的范数平方为
+$k(d+1-k)/d$。取 $k=\lfloor(d+1)/2\rfloor$ 时，无论如何排列，此量都至少为 $d/4$。
+于是
+\[
+ \tfrac12\sqrt d\le S_2(d)\le C\sqrt d\qquad(d\ge1).
+\]
+
+\subsection{从赋号到排序}
+
+我们先给出简短的传递论证。Chobanyan 的
+传递原理~\cite{Chobanyan1994} 将重排与
+带符号和联系起来。我们使用的是它在有限情形下正号按原序、负号按逆序排列的形式
+\cite[定理~2.1 和注记~1]{ChobanyanEtAl2023}。
+
+\begin{proof}[定理~\ref{thm:steinitz} 的证明，依据定理~\ref{thm:signing}]
+固定一个带指标零和向量族，选取一个使其最小值
+$\beta$ 得以达到的次序。由于置换只有有限多个，这样的次序存在。
+按此顺序给向量重新编号。置
+\[
+ A_j=\sum_{i=1}^jv_i,
+ \qquad B_j=\sum_{i=1}^j\varepsilon_i v_i,
+ \qquad 0\le j\le N,
+\]
+其中各符号由定理~\ref{thm:signing} 给出。因此
+$\lVert A_j\rVert_2\le\beta$ 且 $\lVert B_j\rVert_2\le C\sqrt d$。
+从原序列的一个前缀中分别选出赋正号和赋负号的向量，
+它们各自的和为
+\[
+ P_j=\frac{A_j+B_j}{2},\qquad M_j=\frac{A_j-B_j}{2}.
+\]
+先将赋正号的指标按原顺序排列，再将所有
+赋负号的指标按原顺序的逆序接在后面。第一段中的部分和
+为某个 $P_j$。在第二段中，尚未使用的指标恰为
+原序列某个前缀中赋负号的指标。由于总和
+为零，当前部分和就是某个 $-M_j$。这一论证也
+涵盖任一段为空的情形。每个新的部分和的范数至多为
+$(\beta+C\sqrt d)/2$。由最小性，
+\[
+ \beta\le\frac{\beta+C\sqrt d}{2},
+ \qquad\text{从而}\qquad \beta\le C\sqrt d.
+\]
+这里置换的是指标，因而保留了所有重数。
+\end{proof}
+
+带符号前缀和的界还给出有限维 $\ell_p$ 估计
+和一条彩色行置换定理。我们在
+第~\ref{sec:consequences} 节中阐述这两类不同的推论。
+
+\subsection{历史背景}
+
+有限重排定理可追溯到 Steinitz 关于
+条件收敛向量级数的工作。Ambrus 和 Heck 在
+文献~\cite[第~2~节]{AmbrusHeck2026} 中回顾了这段历史。
+零和重排的维数界对任意范数都成立，
+Grinberg 和 Sevast'yanov~\cite[定理~1]{GrinbergSevastyanov1980} 证明了
+可使部分和始终位于单位球的 $d$ 倍之内。
+在欧氏空间中，人们很早就开始研究更小的平方根量级，
+Behrend 曾在
+文献~\cite[第~108~页]{Behrend1954} 中讨论这一预期的增长阶。Ambrus 和 Heck
+记载了该猜想的现代表述及其归于 Bergstr\"om 的由来，
+见~\cite[猜想~5]{AmbrusHeck2026}。他们的定理~7 将这个
+渐近问题归约为一个放宽条件的重排问题，其中向量的
+范数属于 $[1-\varepsilon,1]$，而 $0<\varepsilon\le1$ 固定且与
+维数无关。该问题将各前缀和与
+总和中按比例分配给它的份额作比较，而非与零作比较。
+对于给定顺序下的欧氏赋号问题，维数平方根量级
+这一问题由 Bansal、Jiang、Meka、Singla 和
+Sinha~\cite[第~6~节，猜想~6.3]{BansalEtAl2021Full} 在
+Banaszczyk~\cite{Banaszczyk2012} 的工作基础上明确提出。他们在讨论中记载了 Banaszczyk 得到的
+界 $O(\sqrt d+\sqrt{\log N})$。当序列长度
+$N$ 相对于维数较大时，长度项就变得显著。在 2026 年的一篇预印本中，Dutta、Jha
+和 Jiang 陈述了一个可高效实现的给定顺序赋号界
+\[
+ O\bigl(\sqrt d+d^{1/4}\log^{7/4}N\bigr),
+\]
+及相应的零和排序界
+\cite[定理~1.1 和推论~1.2]{DuttaJhaJiang2026}。
+定理~\ref{thm:signing} 给出的界是 $\sqrt d$ 的一个绝对常数倍，
+适用于任意有限长度。
+
+终点向量平衡问题的量词不同。对欧氏单位球中的
+列向量，Li~\cite[定理~1.1]{Li2026} 用一个绝对常数控制了最终
+带符号和的无穷范数，并针对有理输入给出了一个
+确定性多项式比特复杂度算法。这个关于终点的结论
+蕴含对一个和的 $\sqrt d$ 量级的欧氏范数界。
+将它分别用于每个前缀时，符号可以随前缀而
+改变，而定理~\ref{thm:signing} 给出了同一套赋号。
+本文对所有前缀和的估计使用欧氏范数，并未断言所有前缀和
+的无穷范数都有常数上界。
+
+\subsection{证明思路}
+
+高斯凸体在向量平衡问题中起着核心作用，
+Banaszczyk 的定理~\cite{Banaszczyk1998} 就是突出的一例。我们的证明在
+系数空间中进行。除了
+$d$ 个初始状态坐标，还为每个新到的向量预留一个坐标。
+一列线性映射将这些系数送到
+$\R^d$ 中的各个状态。每一步都有一个可逆收缩算子作用在原有
+状态上，同时下一个系数引入新到向量的一个倍数。
+所有状态都有界的那些系数所构成的凸体将用来
+同时控制全部前缀和。
+
+这个构造依赖两项分析工具。第一，假如一个
+有界对称凸体对于每个正定对角权矩阵都具有较小的 Dirichlet
+能量，那么存在一个支撑在该凸体上的概率密度，其平方根
+沿每一坐标方向的导数都较小。一次提升后的 Steiner
+对称化保持这些界，并允许沿坐标方向迈出
+形如 $q+\varepsilon$ 的一步，其中 $|q|\le1/4$，且
+$\varepsilon\in\{-1,1\}$。这改编自 Guo、Fang 和 Lu 的方向密度与
+对称化方法，
+见~\cite[第~3--4~节]{GuoFangLu2026}。\footnote{Guo、Fang 和 Lu
+将他们的证明归功于 Odin Automatic AI Research Agent。}
+Bandeira~\cite{Bandeira2026} 利用 Dirichlet 特征值给出了终点
+平衡问题的相关表述。Akbas 和 Sra
+\cite[引理~2.2--2.3]{AkbasSra2026} 发展了共同二次能量
+见证函数和提升后的 $L^2$ 对称化论证。这里的假设采用
+对角权矩阵，且坐标偏移量可以依赖于先前的选取。
+我们给出所需的能量结论及带偏移步进结论的完整证明。
+
+第二，滤波凸体的对角 Dirichlet 能量有一个
+与滤波器数目无关的上界。为证明这一点，我们考察系数空间中的平稳 Ornstein--Uhlenbeck 过程，
+将滤波后的状态局部化到二进谱
+尺度上。我们用一个矩阵估计，借助可加的
+迹预算来控制单个尺度上的变化，其中包括在不对易的收缩算子之间引入的增益。
+在固定尺度上，对于累积能量有界的一组指标，
+这一估计给出一个一致的正概率下界，保证所有相关约束
+在一个与之匹配的时间区间内同时成立。高斯相关不等式将这些指标组、
+尺度及时间区间结合起来，再由存活概率的指数衰减率得到能量
+上界。
+
+这两项工具通过一个标量预测器结合起来。新到系数所允许的
+偏移量恰好补偿原有
+状态的收缩。因此，最终的各个状态正是带符号
+部分和。我们在
+第~\ref{sec:construction} 节先陈述两个分析命题，再给出这一构造的
+全部细节。第~\ref{sec:shifted-signs} 节证明带偏移的赋号命题。
+第~\ref{sec:matrix} 节建立矩阵变差估计，
+第~\ref{sec:survival} 节利用它证明滤波凸体的能量界。
+第~\ref{sec:consequences} 节推导有关范数比较和彩色
+行置换的推论。
+
+全文中未指明的常数均为绝对常数。向量和矩阵
+均为实的，$\lVert\cdot\rVert_\op$ 和 $\lVert\cdot\rVert_\HS$ 分别表示
+算子范数和 Hilbert--Schmidt 范数。对实对称矩阵，$A\le B$
+表示 $B-A$ 为半正定的。正定矩阵的函数
+由谱演算定义。
