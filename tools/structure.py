@@ -155,6 +155,9 @@ def features(s):
 
 
 def preamble(s):
+    # Authors may share a line with the date. Split consecutive declarations
+    # before checking the date and translated theorem headings separately.
+    s = re.sub(r"(?<=\})(?=\\(?:date|newtheorem|newcommand|DeclareMathOperator)\b)", "\n", s)
     decl = re.findall(r"^\\(?:newcommand|DeclareMathOperator|numberwithin|theoremstyle|author|renewcommand\{\\thesection\}).*$", s, re.M)
     decl = [x for x in decl if not x.startswith(r"\newcommand{\DoNotLoadEpstopdf}")]
     theorem = re.sub(r"(\\newtheorem\{[^}]*\}(?:\[[^]]*\])?)\{[^}]*\}", r"\1{}", s)
@@ -254,7 +257,7 @@ def compare(original, translated, *, pending=()):
                 if n != 1 or r"\bibliography{" in b:
                     errors.append([name, "expected one BibTeX source and one translated input"])
                 b = b.replace(r"\input{references.tex}", r"\input{references}")
-            if r"\documentclass[11pt]{amsart}" in pa and re.search(r"\\end\{abstract\}\s*\\maketitle", a):
+            if re.search(r"\\documentclass(?:\[[^]]+\])?\{amsart\}", pa) and re.search(r"\\end\{abstract\}\s*\\maketitle", a):
                 # amsart prints the title after collecting the abstract,
                 # ctexart emits it before the abstract. Check both positions.
                 if not re.search(r"\\end\{abstract\}\s*\\maketitle", a) or not re.search(
