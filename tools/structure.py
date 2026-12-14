@@ -132,6 +132,9 @@ def features(s):
     s = s.replace(r"\text{ 为连通有限平展覆盖}",r"\text{ is a connected finite \'{e}tale cover}")
     s = s.replace(r"C\text{ 为 }\pi\text{ 的纤维}",r"C\text{ a }\pi\text{-fibre}")
     s = s.replace(r"\text{ 为光滑点}",r"\text{ a smooth point}")
+    s = s.replace(r"\text{几乎处处成立于 }", r"\text{a.e. on }")
+    s = s.replace(r"\text{ 是圆域}", r"\text{ is a circle domain}")
+    s = s.replace(r"\text{ 在 }\partial D_{D_0}\text{ 的一个固定领形邻域上}",r"\text{ on a fixed collar of }\partial D_{D_0}")
     maths = [m.group() for m in MATH.finditer(s)]
     if re.search(r"(?<!\\)\$|\\[\[\]()]", MATH.sub("", s)):
         raise ValueError("unpaired math delimiters")
@@ -144,6 +147,7 @@ def features(s):
         hyperrefs=sorted(re.findall(r"\\hyperref\[([^]]+)\]",s)),
         stacks_tags=sorted(re.findall(r"\\stacksTag\{([^}]+)\}", s)),
         citations=sorted(citations(s)), structural_commands=COMMAND.findall(s),
+        companion_refs=re.findall(r"\\CompanionRef\{([^}]+)\}\{([^}]+)\}", s),
         inputs=INPUT.findall(s), bibitems=BIB.findall(s),
         nodes=[sorted(math_tokens(m.group()) for m in MATH.finditer(label))
                for _, label in NODE.findall(s)],
@@ -210,6 +214,15 @@ def compare(original, translated, *, pending=()):
     for name, target in sorted(targets.items()):
         a, ah = read(original / name)
         b, bh = read(translated / target)
+        if name == "companion-references.tex":
+            # The companion file maps labels to numbers and theorem kinds.
+            # Only the displayed kind and two diagnostics may be translated.
+            expected = (a.replace("{Theorem}", "{定理}").replace("{Corollary}", "{推论}")
+                        .replace("Missing companion label", "缺少配套论文标签")
+                        .replace("Missing companion type", "缺少配套论文条目类型")
+                        .replace("Regenerate the shipped numeric map.", "请重新生成随文的编号表。"))
+            if expected != b:
+                errors.append([name, "companion number or kind changed"])
         if name == "glyph-unicode.tex" and ah != bh:
             errors.append([name, "glyph mapping changed"])
         if name == "sections/08-certificate.tex":
