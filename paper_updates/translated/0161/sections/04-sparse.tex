@@ -1,0 +1,755 @@
+\section{波包阵列的稀疏估计}
+\label{sec:sparse}
+
+横截情形下所得的节省量，对于单个
+波包所遇测度很小的阵列有一个有用的推论。宽窄分解遵循
+Bourgain--Guth~\cite[第~2 节]{BG11} 的框架及其在
+Du--Zhang~\cite[第~3 节]{DZ19} 的分形限制问题中的应用，下文的
+抛物重标度还保持波包稀疏性。宽情形的
+贡献由
+命题~\ref{prop:transverse} 获得幂次增益。迭代停止时，由稀疏
+条件借助精细分形估计给出增益。
+
+\begin{proposition}[稀疏波包估计]\label{prop:sparse}
+存在绝对常数 $c_s>0$，具有下述性质。固定
+$\tau_0>0$，并令 $L^{\tau_0}\le D\le L$。设 $U$ 是形如
+\eqref{eq:src5} 的有限波包阵列，系数向量为 $c$，并设
+$\mu$ 为非负测度，满足
+\[
+ \mu(B(z,r))\le m r^2\quad(r\ge1),\qquad
+ \supp\mu\subset\{|t|\le C L^2\}.
+\]
+假设波包稀疏条件 \eqref{eq:src6} 在取 $M=100$ 时对
+每个系数非零的标号成立。则
+\begin{equation}\label{eq:src7}
+ \sum_{q\text{ 为单位格立方体}}
+       \mu(q)^{2/3}\sup_q|U|^2
+ \lesssim_{\tau_0}
+       m^{2/3}L^{4/3}D^{-c_s}\|c\|_{\ell^2}^2.
+\end{equation}
+只需有限多个一致的剖面导数界，其个数依赖于
+$\tau_0$。因此，只要原
+剖面有充分多阶有界导数，同一断言就对任意
+指定的有限多个场的导数成立。允许将时间范围作固定倍数的扩大，
+也允许限制到子测度。
+指数 $c_s$ 与 $\tau_0$ 无关，隐含常数及所需
+的可微性则未必如此。
+\end{proposition}
+
+证明分为到精确场的归约、宽情形估计及
+重标度迭代。关于波包类及频率
+盒的所有界始终固定。零测度及零系数向量的情形
+显然成立，故可按它们的大小归一化。
+
+\subsection{局部范数与到精确场的归约}
+
+选取二进整数 $K\asymp L^\beta$，其中 $\beta>0$ 将在
+最后指定。对测度 $\nu$ 定义
+\begin{equation}\label{eq:sparse-functional}
+ \mathcal T_\nu(V)
+   =\sum_{Q\text{ 为 }K^2\text{-立方体}}
+       \nu(Q)^{2/3}\|V\|_{L^6(Q)}^2.
+\end{equation}
+这些立方体构成一个固定的半开网格。在它们的闭包上取上确界
+不改变任何估计。量
+$\mathcal T_\nu(V)^{1/2}$ 是一个半范数，即 $\ell^2$ 范数，
+对象为 $\nu(Q)^{1/3}\|V\|_{L^6(Q)}$。这一观察将允许我们
+对精确延拓的叠加使用 Minkowski 不等式。
+
+只需先将 \eqref{eq:sparse-functional} 控制在
+\eqref{eq:src7} 的右端以内，并将 $\mu$ 限制到边长为
+$O(L^2)$ 的空间盒。事实上，由三维单位立方体上的 Sobolev 不等式及
+H\"older 不等式，对一个固定的有限多重指标集中的 $a$，作如下估计，
+\begin{align}
+ \sum_{q\subset Q}\mu(q)^{2/3}\sup_q|U|^2
+ &\lesssim
+   \sum_a\sum_{q\subset Q}\mu(q)^{2/3}
+       \left(\int_q|\partial^aU|^6\right)^{1/3}
+       \notag\\
+ &\lesssim
+   \sum_a\mu(Q)^{2/3}
+       \left(\int_Q|\partial^aU|^6\right)^{1/3}.
+       \label{eq:sparse-sobolev}
+\end{align}
+二进 $K^2$ 网格与单位网格嵌套，而立方体上的 Sobolev
+不等式控制其闭包上的上确界，故在此
+计算中无需扩大边界。对
+\eqref{eq:src5} 中的一个原子求导只产生有界的载频因子及
+乘以 $L^{-1}$ 的有界次幂的原生剖面导数。
+因而仍得到同一类中原子的有限和，具有
+相同的标号及可比的系数能量。将
+$\mathcal T$ 估计应用于这些求导后的阵列，就证明了所需的
+单位立方体断言。
+
+为作这一归约，先将原有的紧支撑波包局部化到
+边长为 $L^2$ 的空间盒。在规定的时间区间上，每个此类
+波包只与有界多个扩大的盒相交，因为其速度
+有界。因此，保留的各阵列的能量以有界的
+重叠度求和。这就说明了可以对空间局部化后的估计求和，
+也说明了 \eqref{eq:sparse-sobolev} 中对边界立方体的处理是合理的。
+
+紧支撑剖面便于作这第一步局部化，但
+其本身并非精确的 Schr\"odinger 延拓。以下构造
+在迭代之前一次性过渡到精确场。
+
+\begin{lemma}[精确的 Fourier 层]\label{lem:sparse-layers}
+固定一个有界的原生时间区间 $|\sigma|\le C_{\rm nat}$，该区间上任意有限
+多个剖面半范数，以及其上任意指定的有限
+空间衰减阶数。只要要求紧支撑
+剖面具有充分多阶导数，\eqref{eq:src5} 中的原子阵列就可表示为
+以 $k\in\mathbb Z^2$ 及 $u\in\R$ 为指标的精确延拓阵列
+乘以公共相位 $e^{iu t/L^2}$ 后的求和积分。存在非负的公共权重
+$w(k,u)$，满足
+\[
+ \sum_k\int_\R w(k,u)\,du<\infty,
+\]
+使得除以 $w(k,u)$ 后得到所有规定的一致
+半范数界及衰减界。对每个子阵列 $A$，其所在层的频率输入
+$v_{A,k,u}$ 满足
+\begin{equation}\label{eq:sparse-layer-energy}
+ \|v_{A,k,u}\|_2^2
+    \le C w(k,u)^2\sum_{\alpha\in A}|c_\alpha|^2.
+\end{equation}
+它的精确频率到相应标号所给出的频率的距离为 $O(L^{-1})$ 以内，
+该频率为 $\omega_\alpha+k/L$。
+\end{lemma}
+
+\begin{proof}
+关于所有原生变量 $(y,\sigma)\in\R^3$ 作 Fourier 变换，
+并选取一个光滑单位分解
+$\sum_{k\in\mathbb Z^2}\rho(\eta-k)=1$，其中 $\rho$ 的支撑包含在
+$[-2,2]^2$ 中。令
+\[
+ a_{\alpha,k,u}(\eta)
+   =\rho(\eta-k)\widehat H_\alpha(\eta,u-|\eta|^2),
+\]
+先作 Fourier 反演再作变量替换 $u=\zeta+|\eta|^2$，得到精确恒等式
+\begin{equation}\label{eq:sparse-native-layers}
+ H_\alpha(y,\sigma)
+   =(2\pi)^{-3}\sum_k\int_\R e^{iu\sigma}
+       \left[\int_{\R^2}
+          e^{i(y\cdot\eta-\sigma|\eta|^2)}
+          a_{\alpha,k,u}(\eta)\,d\eta\right]du.
+\end{equation}
+载波相位与内层相位如下合并，
+\begin{align}
+ x\cdot\omega_\alpha-t|\omega_\alpha|^2
+  +\frac{x-b_\alpha-2\omega_\alpha t}{L}\cdot\eta
+  -\frac{t}{L^2}|\eta|^2
+   & =x\cdot(\omega_\alpha+\eta/L)
+       -t|\omega_\alpha+\eta/L|^2
+       -b_\alpha\cdot\eta/L.
+       \label{eq:sparse-exact-phase}
+\end{align}
+因此，记 $Ev(x,t)=\int e^{i(x\cdot\xi-t|\xi|^2)}v(\xi)\,d\xi$，
+则在一个固定层中，单个波包的精确数据为
+\begin{equation}\label{eq:sparse-layer-datum}
+ v_{\alpha,k,u}(\xi)
+   = L\,a_{\alpha,k,u}\bigl(L(\xi-\omega_\alpha)\bigr)
+         e^{-ib_\alpha\cdot(\xi-\omega_\alpha)}.
+\end{equation}
+因子 $L$ 使其 $L^2$ 范数等于
+$\|a_{\alpha,k,u}\|_2$，而逆雅可比行列式 $L^{-2}$ 随即在
+延拓场中产生原子的前因子 $L^{-1}$。
+
+由 $H_\alpha$ 的紧支撑性及其充分多阶可微性，可得
+其 Fourier 变换及导数的任意指定的有限组
+快速衰减界。对
+$\widehat H_\alpha(\eta,u-|\eta|^2)$ 求导只会引入关于
+$\eta$ 的多项式因子。当 $\eta\in k+[-2,2]^2$ 时，即使在
+$|u|\asymp |k|^2$ 的情形，增加原有的导数阶数即可吸收这些因子。
+具体地，在这个支撑上，
+\[
+ (1+|k|)^P(1+|u|)^P
+ \le C_P\bigl(1+|\eta|+|u-|\eta|^2|\bigr)^{3P}.
+\]
+固定所需的半范数、空间衰减阶数及
+$C_{\rm nat}$ 后，求导及分部积分只会
+额外引入一个因子 $(1+|k|)^B$，其中 $B$ 固定且有限。因此取原
+Fourier 衰减阶数大于 $3P+B$，就可以对
+任何随后指定的有限大数 $P$ 使用公共权重
+\[
+ w(k,u)=C_P(1+|k|)^{-P}(1+|u|)^{-P},
+\]
+使得 $a_{\alpha,k,u}/w(k,u)$ 的所需导数一致
+有界。在固定的有界原生时间区间上，对
+$\eta$ 作分部积分，也就对
+\eqref{eq:sparse-native-layers} 中方括号内的项给出了所需的有限阶空间衰减，
+这里也要除以同一权重。对 $e^{-i\sigma|\eta|^2}$ 求导的代价是
+$k$ 的多项式幂次，已经计入 $B$。这也吸收了
+一层自身传播中心的位移 $y\simeq2\sigma k$，
+因为空间衰减指的是用针对
+指定衰减阶数选取的权重归一化之后的衰减。特别地，这些
+精确波包场围绕原标号的轨迹具有任意
+指定有限阶的衰减，且归一化后关于层一致。
+
+为完整起见，说明能量界用到的是完整的相空间分离性，
+仅有频率的有界重数并不足够。在
+\eqref{eq:sparse-layer-datum} 的 Gram 矩阵中，指标为 $\alpha,\widetilde\alpha$ 的条目
+为零，除非
+$L|\omega_\alpha-\omega_{\widetilde\alpha}|\le C$，因为两个频率截断函数中
+出现相同的 $k$。在支撑重叠处，对
+重标度后的频率变量分部积分，对任意固定的大数 $N$ 得到
+\begin{equation}\label{eq:sparse-gram}
+ |\langle v_{\alpha,k,u},v_{\widetilde\alpha,k,u}\rangle|
+ \le C_N w(k,u)^2
+    \mathbf1_{\{L|\omega_\alpha-\omega_{\widetilde\alpha}|\le C\}}
+    \left(1+\frac{|b_\alpha-b_{\widetilde\alpha}|}{L}\right)^{-N}.
+\end{equation}
+每个单位相空间球中的标号数有界，因而各
+行各列均可求和。由 Schur 判别法即证
+\eqref{eq:sparse-layer-energy}，对任意子阵列及
+整个阵列均是如此。
+\end{proof}
+
+因此可以对归一化的精确阵列证明 $\mathcal T$ 估计，
+这些阵列见引理~\ref{lem:sparse-layers}。相位 $e^{iu t/L^2}$ 为
+整层共有且模为一，故不改变
+根处的 $\mathcal T$。Minkowski 不等式及
+$w$ 的可和性给回原阵列的估计。若
+\eqref{eq:sparse-sobolev} 中需要求导，则应对紧支撑原子
+在这一归约\emph{之前}求导，在迭代中不需要对外部的层
+相位求导。
+
+稍后固定一个很小的 $\gamma>0$。对于 $|k|>L^\gamma$ 的层，
+可以舍去，误差按任意负幂衰减，只需增大
+$P$ 及原有导数的阶数。为说明一致性，作归一化
+$m=\|c\|_{\ell^2}=1$，并利用已作的空间限制。
+相关单元的个数、总质量及泛函的平凡界均为
+$L$ 的多项式量级。由 \eqref{eq:sparse-layer-energy}
+及各层频率支撑的面积有界可知，归一化后
+场的上确界有一致的界。$w$ 的尾和足以抵消
+其中任意一个固定的多项式因子。由齐次性恢复一般的
+$m,c$。下文固定一个保留的层，并从记号中略去 $k,u,w$
+这几个参数。
+
+\subsection{迭代与宽情形的节省量}
+
+首先指定接下来各估计使用的尺度。
+每个子节点保留一个边长为 $K^{-1}$ 的频率正方形，并应用
+\eqref{eq:prelim-atom-rescaling} 中的频率冠重标度。对于深度 $j$，
+置 $h=K^j$ 及 $s=L/h$，并除去累积的场因子
+$h^{-1}$。变换后的标号占据一个固定的有界正方形。
+原生变量、原生时间界及一致的剖面界
+不变。
+
+在下一次除以 $K$ 就会降至
+$D^{1/2}$ 以下之前的最后一个尺度处停止。这样每个尺度满足 $s\ge D^{1/2}$，而终止
+尺度满足
+\begin{equation}\label{eq:sparse-terminal-scale}
+ D^{1/2}\le s<KD^{1/2}.
+\end{equation}
+深度 $J$ 以一个依赖于 $\beta$ 的常数为界。
+下述宽情形估计的表述与这一停止
+规则无关，终止估计则将此规则与波包稀疏性结合使用。
+
+当前波包大小为 $s$ 时，将标号频率所在的有界正方形
+划分为边长为 $K^{-1}$ 的正方形 $\theta$，并写成
+$V=\sum_\theta V_\theta$。每个 $V_\theta$ 都是精确的。其频率
+落在相应标号正方形扩大 $O(s^{-1})$ 再作公共平移
+$k/s$ 后的区域内。我们始终有 $s\gg K^2$ 及 $|k|/s=o(1)$。
+固定一个充分大的绝对常数 $A$，称 $\theta$ 在
+$Q$ 上是活动的，如果
+\begin{equation}\label{eq:sparse-active}
+ \|V_\theta\|_{L^6(Q)}
+      \ge K^{-A}\|V\|_{L^6(Q)}.
+\end{equation}
+正方形共有 $O(K^2)$ 个。因此非活动部分之和的范数至多为
+$C K^{2-A}\|V\|_{L^6(Q)}$，一次性选定 $A$ 就可将其
+吸收。
+
+存在固定的大常数 $C_0$，使得或者所有活动中心到
+某条直线的距离不超过 $C_0/K$，或者存在三个活动正方形，使其方向的
+行列式在各自精确支撑上处处至少为 $cK^{-2}$。事实上，
+选取一对相距最远的活动中心。若另一中心位于上面所说的、
+围绕这条连线的带之外，则所得三角形的面积
+至少为 $K^{-2}$ 的常数倍。更准确地说，其高至少
+为 $C_0/K$，而底边长度不小于此高。将
+每个顶点移动 $O(K^{-1})$，使两倍面积的变化至多为
+底边长度除以 $K$ 再乘以某个固定常数。取 $C_0$ 充分大，即可保留
+面积的一个固定比例。由三角形面积与
+$(2\xi_i,1)$ 的行列式之间的恒等式以及频率范围的有界性，可知
+该断言对归一化的方向也成立。公共的频率平移
+不改变未经归一化的行列式。分别称这两种情形为
+\emph{窄}和\emph{宽}。
+
+\begin{lemma}[宽情形的节省量]\label{lem:sparse-broad}
+存在绝对常数 $c_b>0$，使得只要 $K\le s^{c_b}$，半径为
+$O(s^2)$ 的球中泛函的宽部分就满足
+\begin{equation}\label{eq:sparse-broad}
+ \sum_{Q\text{ 宽}}\nu(Q)^{2/3}\|V\|_{L^6(Q)}^2
+       \lesssim s^{-c_b}m_0^{2/3}s^{4/3}\mathcal E.
+\end{equation}
+这里对测度有 $\nu(B(z,r))\le m_0r^2$，其中 $r\ge1$，且
+$V$ 及各 $V_\theta$ 的精确频率数据的 $L^2$ 范数至多为
+$C\mathcal E^{1/2}$。隐含常数可以依赖于这个固定的
+$C$，但 $c_b$ 不依赖于波包的可微性。
+\end{lemma}
+
+\begin{proof}
+假设不存在合用的正数 $c_b$。作归一化 $m_0=\mathcal E=1$，
+并将各场除以其输入范数的一个固定上界，就
+得到序列 $s\to\infty$，其中 $K=s^{o(1)}$，沿此序列宽部分的
+和至少为 $s^{4/3-o(1)}$。半径、支撑
+盒及范数界中的固定常数无关紧要。立方体的数目为多项式量级，
+且由频率变量上的 Cauchy--Schwarz 不等式，场的上确界有界。
+可以舍去小到多项式量级的质量与场水平，随后
+用鸽巢原理选出一个活动三元组以及二进值
+\[
+ \nu(Q)\asymp\chi,\qquad \|V\|_{L^6(Q)}\asymp b
+\]
+使之在 $N$ 个立方体上成立。三元组的数目及这里损失的所有因子均为
+$K^{O(1)}$ 或对数量级，因而均为 $s^{o(1)}$。得到
+\begin{equation}\label{eq:sparse-saturation-bounds}
+ \chi^{2/3}b^2N\ge s^{4/3-o(1)},\qquad
+ \chi\le s^{o(1)},\qquad
+ \chi N\lesssim s^4.
+\end{equation}
+后两个断言分别来自在一个
+$K^2$ 立方体上以及环境球上的球估计。
+
+下面仔细说明由多线性限制给出的
+第四个不等式。每个选出的因子的 $L^6(Q)$ 范数至少为 $K^{-A}b$，
+故 $Q$ 中有某个单位立方体，其上的上确界至少为 $K^{-A-1}b$，这里
+$|Q|^{1/6}=K$。对三个因子中的每一个，选取这样一个单位
+立方体。对它们在 $Q$ 内的三个相对整数位置
+应用鸽巢原理，代价为 $K^{O(1)}$，便留下公共的偏移量三元组。
+分别将三个场按这些固定偏移量平移。现在它们在与每个
+保留下来的立方体相配的同一个单位立方体上，上确界都至少为 $b\,s^{-o(1)}$，
+这里保留下来的立方体记作 $Q$。这些配得的立方体不交。平移仅仅
+调制频率输入，保持其范数
+及支撑不变。
+
+因此，分别取上确界的
+引理~\ref{lem:transverse-product} 给出
+\begin{equation}\label{eq:sparse-product-count}
+ b^3N\le s^{o(1)}.
+\end{equation}
+等价地，对引理的这一应用可由如下步骤得到。对每个因子分别施加一个
+迅速衰减的再生核，在每个配得的立方体上对
+乘积作积分，再对三个独立的平移量取三线性积分
+界的平均。对于每个固定的平移量三元组，积分区域相同，输入是精确的，
+支撑及范数不变。
+行列式下界为
+$K^{-2}=s^{-o(1)}$，恰好在该引理适用的范围内。因此这里并没有
+利用多线性常数对横截性的某种未指明的
+依赖关系。
+
+这四个不等式迫使三个量的大小都达到饱和。为
+清楚起见，记 $(x,y,n)$ 为下列三项以 $s$ 为底的对数的极限，
+三项即 $(\chi,b,N)$，必要时取子序列。保留的水平
+及第一个不等式给出多项式界，故这样的子序列
+存在。由式 \eqref{eq:sparse-saturation-bounds} 及
+\eqref{eq:sparse-product-count} 可得
+\[
+ x\le0,\qquad x+n\le4,\qquad 3y+n\le0,
+ \qquad 2x+6y+3n\ge4.
+\]
+从而
+\[
+ 4\le2x+6y+3n\le2x+n\le4+x\le4.
+\]
+处处取等号，得到 $x=0$、$n=4$ 及 $y=-4/3$。
+在原序列中，这意味着
+\begin{equation}\label{eq:sparse-saturated}
+ \chi=s^{o(1)},\qquad N=s^{4+o(1)},\qquad b=s^{-4/3+o(1)}.
+\end{equation}
+特别地，所需的下界为
+$\chi\ge s^{-o(1)}$、$N\ge s^{4-o(1)}$ 及
+$b\ge s^{-4/3-o(1)}$。
+
+配得的单位立方体还具有所需的球内计数界。
+若其位置落在一个半径为 $r$ 的球中，则与其相应的整个
+$K^2$ 立方体均落在一个半径为 $r+CK^2$ 的球中。每个相应的立方体
+质量至少为 $s^{-o(1)}$，且这些立方体不交。当 $r\ge1$ 时，其
+个数因此至多为
+\[
+ s^{o(1)}(r+CK^2)^2\le s^{o(1)}r^2.
+\]
+于是三个经平移的精确场、
+\eqref{eq:sparse-saturated} 中的立方体及行列式界与
+命题~\ref{prop:transverse} 矛盾。将环境球扩大一个固定倍数
+的影响可通过将 $s$ 换为它的固定倍数并将
+常数吸收到次幂级因子中来消除。
+
+这一矛盾给出绝对正常数 $c_b$，必要时减小它，
+使其假设与结论中出现相同的
+指数。论证只用到总输入范数
+及各子场输入范数的最大值。用
+这个最大值归一化保持活动比值不变。因此对于精确场，
+论证是一致的，且其指数与稍后用于将波包阵列局部化的
+高衰减阶数无关。
+\end{proof}
+
+\subsection{窄情形的解耦与子测度}
+
+我们将窄情形的估计及其对应的测度变换一起写出，
+因为正是后者使得稀疏性在迭代中得以保持。对任意
+固定的充分大的衰减阶数 $N_0$，记
+\[
+ w_Q(z)=\left(1+\frac{|z-z_Q|}{K^2}\right)^{-N_0}.
+\]
+在窄立方体上，抛物线解耦给出
+\begin{equation}\label{eq:sparse-narrow-decoupling}
+ \|V\|_{L^6(Q)}^2
+    \lesssim_\epsilon K^\epsilon
+          \sum_\theta\|V_\theta\|_{L^6(w_Q)}^2.
+\end{equation}
+这里可以对所有子节点求和，推导不等式时只需用到
+活动的子节点。
+
+为核实解耦所需的确切几何条件，旋转频率坐标
+使得活动带为 $|\xi_2-v_2|\le C/K$，并令
+$\eta_2=\xi_2-v_2$。通过有界的物理空间剪切
+$y_2=x_2-2v_2t$ 及一个调制，消去法向的常数项及一次
+项。对每个固定的 $y_2$，所得关于 $(x_1,t)$ 的函数的
+Fourier 支撑包含在
+\[
+ \{(\xi_1,\tau): |\tau+\xi_1^2|\le C K^{-2}\},
+\]
+因为剩余的法向贡献为 $-\eta_2^2$。
+其切向频率冠尺度为 $K^{-1}$。原片的中心构成 $K^{-1}$ 网格，
+在带内的每个此类切向分箱中，中心的个数有界，
+其中带宽为 $C/K$。这是因为相应平面区域的
+面积为 $O(K^{-2})$。作固定扩大 $O(s^{-1})$ 保持这种
+有界重叠。并且每个原片仅与有界多个
+切向分箱相交。
+
+为作局部化，乘上一个 Schwartz 截断函数 $\psi_Q$，令它在 $Q$ 上有正下界，
+且其 Fourier 变换支撑在半径为 $O(K^{-2})$ 的球中。
+经有界剪切与旋转后，它在每个 $y_2$
+切片上的限制在切向及时间变量上仍具有同阶的 Fourier 厚度。
+因此，抛物线定理的厚支撑假设仍然
+成立。在这些坐标下写作 $F_\theta=\psi_QV_\theta$，并令
+$F=\sum_{\theta\text{ 活动}}F_\theta$。在每个固定的 $y_2$ 切片上，
+采用光滑切向频率冠投影 $P_I$，区间长度为
+$K^{-1}$，并使用 Bourgain--Demeter 解耦的通常光滑频率冠形式
+\cite[定理~1.1]{BD15}。这些投影的乘子仅依赖于 $\xi_1$，
+其一维卷积核具有一致有界的
+$L^1$ 范数。因此，取 $\delta\asymp K^{-2}$ 时，
+\[
+ \|F(\cdot,y_2,\cdot)\|_{L^6_{x_1,t}}^2
+ \lesssim_\epsilon K^\epsilon
+       \sum_I\|P_IF(\cdot,y_2,\cdot)\|_{L^6_{x_1,t}}^2.
+\]
+这对局部化后的和的各个频率投影作了解耦。为
+恢复原来可能有重叠的子场，令
+$\mathcal N(I)$ 由那些扩大后的切向
+支撑与 $I$ 相交的片组成。上述几何性质给出
+$|\mathcal N(I)|\le C$，且每个片至多属于 $C$ 个这样的
+集合。截断函数额外带来的 $O(K^{-2})$ 的厚度不改变这些
+界。由于 $P_IF=\sum_{\theta\in\mathcal N(I)}P_IF_\theta$，
+由三角不等式及一致的卷积界得到
+\[
+ \sum_I\|P_IF(\cdot,y_2,\cdot)\|_6^2
+ \le C\sum_I\sum_{\theta\in\mathcal N(I)}
+                 \|F_\theta(\cdot,y_2,\cdot)\|_6^2
+ \le C'\sum_\theta\|F_\theta(\cdot,y_2,\cdot)\|_6^2.
+\]
+特别地，对一个各项之间可能发生抵消的和，无需
+其中任何分量的下界。现取 $L^6$ 范数，变量为 $y_2$，再用 Minkowski
+不等式得到
+\[
+ \left\|\left(\sum_\theta
+       \|F_\theta(\cdot,y_2,\cdot)\|_{L^6_{x_1,t}}^2
+             \right)^{1/2}\right\|_{L^6_{y_2}}^2
+ \le\sum_\theta\|F_\theta\|_{L^6}^2
+ \lesssim\sum_\theta\|V_\theta\|_{L^6(w_Q)}^2.
+\]
+这里 $|\psi_Q|^6\lesssim w_Q$。上面的投影均在作局部化之后
+用整体切片范数估计，故无需对
+物理空间的截断函数取倒数。选取具有
+任意高固定阶衰减的截断函数可给出所需的任意 $N_0$。最后，
+用 \eqref{eq:sparse-active} 吸收非活动部分之和。这就对所述子场证明了
+\eqref{eq:sparse-narrow-decoupling}。
+
+固定一个小的外扩指数 $\eta>0$。这些加权范数可以
+截断到 $L^\eta Q$，误差按任意负幂衰减，
+只需取 $N_0$ 充分大。这里的精确场频率有界，
+输入范数受控，因而其整体上确界
+具有多项式界。对应测度及定义域的大小为
+$L$ 的多项式量级，故能量及质量归一化后，这一截断是一致的。
+
+考虑一个中心为 $v$ 的子正方形及其抛物映射
+\begin{equation}\label{eq:sparse-child-map}
+ \Phi_v(x,t)=\left(\frac{x-2vt}{K},\frac{t}{K^2}\right),
+ \qquad s'=s/K,\quad b_\alpha'=b_\alpha/K,\quad
+       \omega_\alpha'=K(\omega_\alpha-v).
+\end{equation}
+除去一个调制后，$V_\theta=K^{-1}V_\theta'\circ\Phi_v$。
+这一变换保持原生波包变量及
+相空间计数条件不变。若
+$\nu'=(\Phi_v)_\#\nu$，则
+\begin{equation}\label{eq:sparse-direct-transport}
+ \nu'(B(z,r))\le C K^3m_0r^2\quad(r\ge1),
+ \qquad
+ \int\left(1+\frac{|x'-b_\alpha'-2\omega_\alpha't'|}{s'}\right)^{-M}
+            d\nu'
+ \le \frac{m_0s^3}{D}.
+\end{equation}
+事实上，半径为 $r$ 的球的原像在各维度上的大小为
+$O(Kr),O(Kr),O(K^2r)$，并由 $O(K)$ 个半径为 $O(Kr)$ 的球覆盖。
+这就证明了第一个界。第二个积分中的归一化横向距离
+逐点等于父节点处相应的值，从而证明了
+第二个界。其右端恰为
+$(K^3m_0)(s')^3/D$。
+
+为处理加权范数，将直接推前所得的测度略作
+修改。将父立方体 $Q$ 按子节点处的
+$K^2$ 立方体 $P$ 分组，其中后者包含 $\Phi_v(z_Q)$。每组的总质量至多为
+$\nu'(CP)$，因为它们的像都落在 $CP$ 中。集合
+$\Phi_v(L^\eta Q)$ 包含在 $CL^\eta P$ 中，且重叠度至多为
+$CL^{3\eta}$。由雅可比行列式及场的归一化可得
+\begin{equation}\label{eq:sparse-jacobian}
+ \left(\int_{L^\eta Q}|V_\theta|^6\right)^{1/3}
+   =K^{-2/3}
+       \left(\int_{\Phi_v(L^\eta Q)}|V_\theta'|^6\right)^{1/3},
+\end{equation}
+这是因为 $dx\,dt=K^4dx'\,dt'$ 及 $|V_\theta|^6=K^{-6}|V_\theta'|^6$。
+先在每组内使用指数为 $3/2$ 和 $3$ 的 H\"older 不等式，得到
+\begin{align}
+ &\sum_Q\nu(Q)^{2/3}
+      \left(\int_{L^\eta Q}|V_\theta|^6\right)^{1/3}
+       \notag\\
+ &\hspace{1cm}\le C L^{O(\eta)}K^{-2/3}
+       \sum_P\nu'(CP)^{2/3}
+          \left(\int_{CL^\eta P}|V_\theta'|^6\right)^{1/3}.
+          \label{eq:sparse-group-holder}
+\end{align}
+上式中没有与一组内父立方体个数对应的因子。
+
+为将最后一个和式移到子网格上，将 $CP$ 用子立方体 $P+a$ 覆盖，
+其中 $a$ 取遍一个固定的有限格点平移量集，再将
+$CL^\eta P$ 用 $P+b$ 覆盖，其中 $b$ 取遍一个含 $O(L^{3\eta})$ 个平移量的集合。
+两种平移的长度均至多为 $CL^\eta K^2$。由
+$2/3$ 次幂及 $1/3$ 次幂的次可加性，每一项均以下述各量之和为界，
+\[
+ \nu'(P+a)^{2/3}
+        \left(\int_{P+b}|V_\theta'|^6\right)^{1/3}.
+\]
+对于向量 $d$，以 $(T_d)_\#\nu'$ 表示将测度
+平移 $d$ 所得的测度，并定义
+\begin{equation}\label{eq:sparse-child-measure}
+ \nu_{\theta}
+    =\sum_{d\in\mathcal D}(T_d)_\#\nu',
+ \qquad
+ \mathcal D=\{b-a\text{，其中平移量如上}\}.
+\end{equation}
+当 $d=b-a$ 时，$P+b$ 关于测度 $(T_d)_\#\nu'$ 的质量等于
+$\nu'(P+a)$。按各种可能的重数求和，重数为
+$L^{O(\eta)}$，便将 \eqref{eq:sparse-group-holder} 化为
+\begin{equation}\label{eq:sparse-child-functional}
+ \sum_Q\nu(Q)^{2/3}
+      \left(\int_{L^\eta Q}|V_\theta|^6\right)^{1/3}
+ \le C L^{O(\eta)}K^{-2/3}\mathcal T_{\nu_\theta}(V_\theta').
+\end{equation}
+
+平移的个数为 $L^{O(\eta)}$，故它们的球估计成立，所用
+参数为
+\begin{equation}\label{eq:sparse-child-density}
+ m_1=C K^3L^{O(\eta)}m_0.
+\end{equation}
+取同一个增大后的参数，它们也
+保持稀疏界。事实上，对于平移 $d=(d_x,d_t)$，子节点处的横向
+位移改变了 $d_x-2\omega_\alpha'd_t$。子节点处的速度
+有界，且我们要求
+\begin{equation}\label{eq:sparse-shift-smallness}
+ L^\eta K^2\ll s'
+\end{equation}
+在实际出现的每个子尺度上成立。于是权重
+$(1+|x'-b_\alpha'-2\omega_\alpha't'|/s')^{-M}$ 在
+\eqref{eq:sparse-child-measure} 中的任何平移下至多改变一个固定因子。
+对这些平移量求和 \eqref{eq:sparse-direct-transport}，即证
+\[
+ \int\left(1+\frac{|x'-b_\alpha'-2\omega_\alpha't'|}{s'}\right)^{-M}
+       d\nu_\theta
+ \le m_1(s')^3/D.
+\]
+时间平移量也是 $o(s')$，故 $O((s')^2)$ 的时间范围仍保持
+这一量级。结合 \eqref{eq:sparse-narrow-decoupling} 及
+\eqref{eq:sparse-child-functional} 即得窄情形的递推，每一代的
+因子为 $C K^{-2/3+\epsilon}L^{O(\eta)}$。其中主要的
+尺度因子恰好如下抵消，
+\begin{equation}\label{eq:sparse-scale-cancellation}
+ K^{-2/3}(K^3m_0)^{2/3}(s/K)^{4/3}
+       =m_0^{2/3}s^{4/3}.
+\end{equation}
+
+\subsection{终止估计与求和}
+
+\begin{proof}[命题~\ref{prop:sparse} 的证明]
+在刚刚指定的尺度上应用前面的估计。
+在任意节点处，上述输运计算给出测度 $\nu$，
+其时间范围为 $O(s^2)$，球参数为 $m_j$，波包矩的界为
+$m_js^3/D$，其中
+\begin{equation}\label{eq:sparse-node-parameters}
+ m_j\le C^j h^3m L^{Cj\eta}.
+\end{equation}
+所有支撑盒的大小及单元个数均为 $L$ 的多项式量级。可以在
+半径 $O(s^2)$ 下逐个空间盒应用估计。这里用精确
+波包取代根处使用的紧支撑波包。只保留
+轨迹与该盒的某个固定扩大相交的波包，
+其余波包利用其指定的快速衰减性舍去。在
+$O(s^2)$ 的时间范围上，每个保留的波包只在有界多个盒中用到。
+因此，其系数能量有界重叠，对每个
+子阵列也成立。一个被舍去的波包在该盒上的原生横向距离
+$\gtrsim s$。由 Cauchy--Schwarz 不等式、相空间计数
+条件及充分高的衰减阶数，可以使总误差按
+$L$ 的任意负幂衰减，因为
+$s\ge L^{\tau_0/2}$。这就是将
+引理~\ref{lem:packets} 的局部化机制应用于上面构造的精确阵列。
+
+每当进行这种局部化时，总场
+及其全部子场中均使用相同的保留标号。将场值水平
+可忽略的立方体吸收到加性误差中。在其余立方体上，
+活动性检验可以容许该误差，或可对局部化后的精确
+阵列重新作检验。于是引理~\ref{lem:sparse-broad} 使用
+总场及各子场输入范数的最大值，而该最大值以
+保留系数范数的固定倍数为界，这是由
+\eqref{eq:sparse-layer-energy} 得到的。特别地，增大后面用到的
+衰减阶数不会减小宽情形下的绝对节省量。
+
+在每个非终止节点处，宽情形的贡献由
+\eqref{eq:sparse-broad} 控制，窄情形的贡献则通过
+\eqref{eq:sparse-child-functional} 传给各子节点。各子阵列构成
+对父标号的划分。因而其系数范数的平方之和等于
+父节点的能量，子节点个数不造成损失。
+
+还需估计终止节点。利用快速衰减，只保留
+$K^2$ 立方体中与至少一条标号轨迹的横向距离不超过 $L^\eta s$
+的那些立方体。取衰减阶数充分高，
+同样可使略去的贡献可忽略。将 $\nu$ 限制到
+这些保留的立方体上。若球 $B$ 的半径为 $s$ 且与保留的
+支撑相交，则选取一个与之相交的保留立方体及该
+立方体附近的一个波包。由于 $K^2\ll s$ 且速度有界，
+$B$ 的每个点到该波包的归一化横向距离均为 $O(L^\eta)$。
+因此由该波包的矩界得到
+\begin{equation}\label{eq:sparse-terminal-mass}
+ \nu(B)\le C L^{CM\eta}\frac{m_js^3}{D}.
+\end{equation}
+同一估计对 $B$ 的固定扩大也成立。这里没有对
+波包求和，每个球只需一个波包。
+
+将该节点的系数能量归一化为一，并将保留的立方体
+分为二进类
+$\nu(Q)\asymp m_j\chi$。由球估计，取值范围的上限
+满足 $\chi\lesssim K^4$。小到多项式量级的水平
+可忽略，因为检验的单元个数为多项式量级，而由精确输入的能量
+可得一致的上确界多项式界。
+因此只需保留 $O(\log L)$ 个水平。在每个 $Q$ 中选取使
+场的上确界最大的单位立方体 $q_Q$。则
+\begin{equation}\label{eq:sparse-terminal-unit-reduction}
+ \sum_{Q\text{ 属于该类}}\nu(Q)^{2/3}\|V\|_{L^6(Q)}^2
+ \lesssim K^2(m_j\chi)^{2/3}
+       \sum_Q\sup_{q_Q}|V|^2.
+\end{equation}
+选出的单位立方体本身未必承载测度。其
+个数由相应的互不相交的完整立方体 $Q$ 控制，每个
+完整立方体的质量与 $m_j\chi$ 可比。当 $r\ge1$ 时，这给出
+\[
+ \#\{q_Q:q_Q\cap B(z,r)\ne\varnothing\}
+ \lesssim \chi^{-1}(r+CK^2)^2
+ \lesssim K^4\chi^{-1}r^2.
+\]
+在半径为 $s$ 时，改用 \eqref{eq:sparse-terminal-mass} 及 $K^2\ll s$
+则得到占用数至多为
+$C L^{CM\eta}\chi^{-1}s^3/D$。
+因而当环境球半径为
+$S\asymp s^2$ 时，引理~\ref{lem:fractal} 中的参数可取为
+\[
+ \gamma_0\lesssim K^4\chi^{-1},\qquad
+ \lambda_0\lesssim L^{CM\eta}\chi^{-1}s^3/D.
+\]
+其单位立方体上确界版本及
+\eqref{eq:sparse-terminal-unit-reduction} 给出
+\begin{align}
+ \mathcal T_\nu(V)
+ &\lesssim_\epsilon
+    L^{CM\eta}K^{10/3}L^\epsilon
+       m_j^{2/3}s^{5/3}D^{-1/3}\|c_{\rm node}\|_{\ell^2}^2
+       \notag\\
+ &=L^{CM\eta}K^{10/3}O_\epsilon(L^\epsilon)
+       m_j^{2/3}s^{4/3}(s/D)^{1/3}
+       \|c_{\rm node}\|_{\ell^2}^2.
+       \label{eq:sparse-terminal}
+\end{align}
+这里权重类的个数为对数量级，已吸收到
+$L^\epsilon$ 中。权重参数完全抵消，
+\[
+ \chi^{2/3}(\chi^{-1}\chi^{-1})^{1/3}=1.
+\]
+上式的 $K^{10/3}$ 由两部分组成，其中 $K^2$ 来自
+\eqref{eq:sparse-terminal-unit-reduction}，而 $K^{4/3}$ 则由
+计数参数给出。再允许对立方体或网格作固定
+扩大，只需将它换为 $K^{C_1}$，其中 $C_1$ 为绝对常数。
+空间局部化如上所述，故即使该节点的空间
+支撑超出单个 $s^2$ 盒，这一论证仍然适用。
+
+最后明确各参数的选取顺序。$L$ 有界时没有
+困难，而 $\tau_0>1$ 时不存在无界的容许尺度，故
+设 $0<\tau_0\le1$。先固定绝对常数
+\begin{equation}\label{eq:sparse-saving-choice}
+ a_* =\min\{c_b/2,1/6\},\qquad c_s=a_*/8.
+\end{equation}
+在宽叶节点处，$s\ge D^{1/2}$ 给出
+$s^{-c_b}\le D^{-c_b/2}$，而
+\eqref{eq:sparse-terminal-scale} 给出终止增益
+\[
+ (s/D)^{1/3}\le K^{1/3}D^{-1/6}.
+\]
+因此，在计入刚才列出的损失之前，两种增益均至少达 $D^{-a_*}$。
+
+现在选取 $\beta>0$，使其相对于 $\tau_0,c_b,a_*$ 充分小。
+可令其满足下列不等式，并留有固定的严格裕量，
+\[
+ \beta<\frac{\tau_0c_b}{4},\qquad
+ 2\beta<\frac{\tau_0}{4},\qquad
+ (C_1+1/3)\beta<\frac{\tau_0a_*}{16}.
+\]
+对所有充分大的 $L$，由此在每个宽节点处有 $K\le s^{c_b}$，且
+终止时的 $K$ 因子至多消耗 $D^{a_*/8}$，
+其中已吸收固定常数。深度界 $J=O(\beta^{-1})$ 至此
+固定。选取解耦及精细
+分形界中的小损失，使之在一条路径上的总乘积
+至多为 $D^{a_*/8}$。接着选取 $\eta>0$，它还依赖于 $J$ 及
+$M$，使得全部外扩损失合计至多为 $D^{a_*/8}$，
+且
+$2\beta+\eta<\tau_0/2$。最后这个不等式蕴含
+\eqref{eq:sparse-shift-smallness} 在实际出现的每个子尺度上成立，因为
+每个这样的尺度均至少为 $D^{1/2}\ge L^{\tau_0/2}$。
+最后选取 $\gamma<\tau_0/4$，使 $|k|/s=o(1)$ 对每个
+保留的层成立，再选取频率尾部指数、
+物理空间衰减阶数及原剖面的可微阶数。
+后面这些选取可使每个舍去的尾部按所需的任意负
+幂衰减，并不改变 $c_b$ 或 $c_s$。
+
+为说明这些选取足以完成整棵树的估计，注意一条深度为 $j$ 的路径
+在计入其宽情形或终止增益之前，贡献至多为
+\[
+ C^j L^{Cj\eta+O(\epsilon)}h^{-2/3},
+ \qquad h=K^j,
+\]
+乘以相应的节点估计。另一方面，
+\eqref{eq:sparse-node-parameters} 给出
+\[
+ m_j^{2/3}s^{4/3}
+ \le C^jL^{Cj\eta}h^{2/3}m^{2/3}L^{4/3}.
+\]
+$h$ 的幂次抵消，正如
+\eqref{eq:sparse-scale-cancellation} 所预示的。在固定的深度处，总
+分支能量以一个固定常数的该深度次幂乘以
+原能量为界，其中已计入空间局部化。因此，对
+有界的深度求和只损失一个依赖于
+$\tau_0$ 的常数。扣除所分配的损失后，剩余的节省量仍超过 $D^{-c_s}$
+这一 \eqref{eq:sparse-saving-choice} 中的量。最后，所有尾部误差
+均可做到相对于
+$m^{2/3}L^{4/3}D^{-c_s}\|c\|_{\ell^2}^2$ 可忽略，即使对整棵
+树求和后也是如此，因为在归一化后，有支撑的
+单元、盒及分支的个数仅为多项式量级，而尾部指数是最后选的。
+
+这就证明了 $\mathcal T$ 的所需界。再用
+引理~\ref{lem:sparse-layers} 中的 Minkowski 不等式、Sobolev 归约
+\eqref{eq:sparse-sobolev} 以及最初的空间能量求和，
+便得到 \eqref{eq:src7}，并具有所述的导数及一致性
+性质。
+\end{proof}

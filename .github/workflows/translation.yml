@@ -15,7 +15,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: math-zh-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  group: math-zh-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}-${{ github.sha }}
   cancel-in-progress: false
 env:
   PYTHONUTF8: '1'
@@ -52,9 +52,10 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install TeX and PDF tools
+        timeout-minutes: 15
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends texlive-xetex texlive-lang-chinese texlive-latex-extra texlive-fonts-recommended texlive-science lmodern
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update -qq
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y --no-install-recommends texlive-xetex texlive-lang-chinese texlive-latex-extra texlive-fonts-recommended texlive-science lmodern
           python -m pip install PyMuPDF==1.26.6
       - run: python tools/test_structure.py
       - run: python tools/check.py
@@ -97,8 +98,8 @@ jobs:
       - name: Compile selected targets in dependency order with pinned Lean and mathlib
         working-directory: mathlib
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y elan zstd
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update -qq
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y elan zstd
           source_root="$GITHUB_WORKSPACE/openai_math/lean_zh/lean"
           pin=$(cat "$source_root/lean-toolchain")
           test "$pin" = "$(cat lean-toolchain)"
@@ -124,6 +125,7 @@ jobs:
             "$hilbert/Affine/OverPullbackProperties.lean"
             "$hilbert/Affine/ProductProjections.lean"
             "$hilbert/Affine/RestrictionRingPushout.lean"
+            "$hilbert/Affine/SmoothFiberAlgebra.lean"
           )
           inputs=(Mathlib/Util/AliasIn.lean)
           for file in "${targets[@]}"; do
@@ -161,8 +163,8 @@ jobs:
           sparse-checkout: lean
       - name: Compare upstream Git blobs and build the last three translation batches
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y elan zstd
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update -qq
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y elan zstd
           python3 openai_math/lean_zh/verify.py --upstream upstream
           cp -R openai_math/lean_zh/lean/. upstream/lean/
           mapfile -t batches < <(find openai_math/lean_zh/batches -type f -name "[0-9][0-9][0-9][0-9].json" | sort | tail -3)
@@ -178,6 +180,9 @@ jobs:
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'liyiliuxingyu/openai-math-chinese-translation'
     needs: [papers, lean, upstream]
+    concurrency:
+      group: math-zh-release
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -191,7 +196,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum -c SHA256SUMS
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          head_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ "$head_sha" != "$GITHUB_SHA" ]]; then
+            echo "主分支已有新提交。保留本次核验产物，跳过过时版本的发布。" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           book=$(ls OpenAI-math-001-*-zh.pdf)
           tag="zh-${book:16:3}-${GITHUB_SHA:0:12}"
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then

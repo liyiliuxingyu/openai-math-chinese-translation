@@ -28,8 +28,9 @@
 | [0018](batches/0018.json) | [线丛、拟凝聚模、基变换与商坐标图](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/) | 20 | 20 | 47 |
 | [0019](batches/0019.json) | [仿射基变换、拉回与直像](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/) | 20 | 20 | 40 |
 | [0020](batches/0020.json) | [拟凝聚模、剩余域与概形图表的下降](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/) | 20 | 20 | 41 |
+| [0021](batches/0021.json) | [光滑纤维、截面态射、茎与结构层基变换](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/) | 20 | 20 | 43 |
 
-已纳入 **4,196** 个文件，其中 2,203 个含中文译文，共译 **9,862** 处注释。另有 207,446 个待处理。1,992 个原文件没有注释，按原样收录。1 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **4,216** 个文件，其中 2,223 个含中文译文，共译 **9,905** 处注释。另有 207,426 个待处理。1,992 个原文件没有注释，按原样收录。1 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
@@ -45,7 +46,8 @@
 - 第 0017 批（2026-12-14）保留 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/)，共译 49 处注释。逐项比对 4,136 份副本及上游 Git 对象，另对照 109 份随库原件，13 项单元测试通过。本批所有模块均依赖其他上游模块，未纳入常规独立编译目标，20 份均未验证编译，未运行 Comparator。
 - 第 0018 批（2026-12-14）保留 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/)，共翻译 47 处注释。已对 4,156 个文件比对上游 Git 对象和去除注释后的代码，另复核 129 份随库原件，13 项单元测试通过。本批 20 个文件均有上游模块依赖，未在锁定的 Lean 4.34.1 与 mathlib 环境下编译验证，未运行 Comparator。
 - 第 0019 批（2026-12-14）保留 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/)，共翻译 40 处注释。全部 4,176 份副本均已与原始 Git 对象、去除注释后的代码逐项比对。复核 149 份随库原件，13 项单元测试通过。提交时本批 20 个文件均未在本地以固定版本编译，未运行 Comparator。将只需 mathlib 的 OverPullbackProperties 和 ProductProjections 加入逐次 CI，实际编译结果以对应提交的 Lean 作业为准。其余 18 个文件依赖其他上游模块，编译未验证。
-- 第 0020 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/)，共翻译 41 处注释。全部 4,196 份副本均与上游 Git 对象逐项比对，去除注释后的代码相同。复查 169 份随库原件，13 项单元测试通过。本批 20 个文件提交时均未在本地按固定版本编译，未运行 Comparator。将只依赖 mathlib 的 RestrictionRingPushout 加入逐次 CI，实际编译结果以对应提交的 Lean 作业为准。其余 19 个模块编译未验证。下次从同目录的 SchemeDiagramRecovery.lean 开始。
+- 第 0020 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/)，共翻译 41 处注释。全部 4,196 份副本均与上游 Git 对象逐项比对，去除注释后的代码相同。复查 169 份随库原件，13 项单元测试通过。本批 20 个文件提交时均未在本地按固定版本编译，未运行 Comparator。将只依赖 mathlib 的 RestrictionRingPushout 加入逐次 CI，实际编译结果以对应提交的 Lean 作业为准。其余 19 个模块编译未验证。
+- 第 0021 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Affine/)，共翻译 43 处注释。全部 4,216 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 189 份随库原件，13 项单元测试通过。提交时本批 20 份均未在本地用固定版本编译，未运行 Comparator。只依赖 mathlib 的 SmoothFiberAlgebra 已加入逐次 CI，实际编译结果见对应提交的 Lean 作业。本批其余 19 个模块编译未验证。下次从同目录的 TensorDiagramIso.lean 开始。
 
 ## 编译实测
 
@@ -55,6 +57,7 @@
 - [第 0015 批编译记录](validation/0015.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49283250598/job/151631219670)。锁定 Lean 4.34.1 和 mathlib 后，14 个目标全部通过，包括本批 BasisInteriorWitness、CommonChartPointEquality。其余 18 份未验证。第 0011–0015 批共 69 份，13 份通过，56 份未验证。未运行 Comparator。
 - [第 0016 批编译记录](validation/0016.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49302471689/job/151698099122)。固定版本的 15 项编译均通过，其中本批 FactorThroughConstants 通过，另外 19 份未验证。第 0011–0016 批合计 89 份，14 份通过，75 份未验证。未运行 Comparator。
 - [第 0019 批编译记录](validation/0019.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49328904382/job/151792321898)。锁定环境下 17 个目标全部通过，包括第 0019 批的 OverPullbackProperties 与 ProductProjections。本批其余 18 份未验证。第 0011–0019 批共 149 份，16 份编译通过，133 份未验证。另有 RootAlias 通过。未运行 Comparator。
+- [第 0020 批编译记录](validation/0020.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49335844090/job/151817313195)。锁定环境下 18 个目标全部通过，包括第 0020 批的 RestrictionRingPushout。本批其余 19 份未验证。第 0011–0020 批共 169 份，17 份编译通过，152 份未验证。另有 RootAlias 通过。未运行 Comparator。
 
 ## 核对与接续
 

@@ -198,6 +198,17 @@ def features(s):
                   r"\text{gives fixed improvement below \(\gamma\) for the diagram.}")
     s = s.replace("node[above,text=black] {$C_t$ 处的位置};",
                   "node[above,text=black] {position at $C_t$};")
+    # 0160: the standalone English articles and the possessive suffix
+    # are prose. Keep every variable in and around these annotations.
+    s = s.replace(r"\text{a pair with }", r"\text{pair with }")
+    s = s.replace(r"\text{ on a quadratic branch}", r"\text{ on quadratic branch}")
+    s = s.replace(r"\text{ belongs to its label's list}", r"\text{ belongs to its label list}")
+    s = s.replace("node[above right] {抽样方向 $e'$};", "node[above right] {sampled direction $e'$};")
+    s = s.replace("node[right,note] {质量较大}(h1);", "node[right,note] {larger mass}(h1);")
+    s = s.replace(r"q\text{ a unit lattice cube}", r"q\text{ unit lattice cube}")
+    s = s.replace(r"Q\text{ a }K^2\text{-cube}", r"Q\text{ }K^2\text{-cube}")
+    s = s.replace(r"\hbox{for a good }", r"\hbox{for good }")
+    s = s.replace(r"\text{ good off-wall in the same cell}", r"\text{ good off wall in the same cell}")
     maths = [m.group() for m in MATH.finditer(s)]
     if re.search(r"(?<!\\)\$|(?<!\\)\\[\[\]()]", MATH.sub("", s)):
         raise ValueError("unpaired math delimiters")
