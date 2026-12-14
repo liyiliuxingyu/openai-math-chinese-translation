@@ -1,8 +1,8 @@
-# OpenAI 数学论文中文全译 · 第 113–155 篇
+# OpenAI 数学论文中文全译 · 第 113–157 篇
 
-截至 2026 年 12 月 14 日，已译完第 001–155 篇，合订本共 7,424 页。第 155 篇共 23 页，见合订本第 7402–7424 页。第 123 篇另附一份独立证明稿，已译出 22 页，单列于下方。
+截至 2026 年 12 月 15 日，已译完第 001–157 篇，合订本共 7,535 页。第 157 篇共 23 页，见合订本第 7513–7535 页。第 123 篇另附一份独立证明稿，已译出 22 页，单列于下方。
 
-[全目录及逐篇状态](catalogue-748.csv) · [机器可读进度](progress.json) · [合订本核验记录](combined-check.json) · [第 156 篇原始文件清单](next-156.json)
+[全目录及逐篇状态](catalogue-748.csv) · [机器可读进度](progress.json) · [合订本核验记录](combined-check.json) · [第 158 篇原始文件清单](next-158.json)
 
 ## 逐篇阅读
 
@@ -51,6 +51,8 @@
 | 153 | [超平坦实 Littlewood 多项式](output/153_zh.pdf) | 16 | 14 | 7363–7376 | [原文](original/0153/ultraflat-real-littlewood-polynomials.pdf) · [译稿](translated/0153/) · [核对](qa/0153/release_review.json) |
 | 154 | [最大模近乎最小且最小模为正的 Littlewood 多项式](output/154_zh.pdf) | 28 | 25 | 7377–7401 | [原文](original/0154/littlewood-lower-envelope.pdf) · [译稿](translated/0154/) · [核对](qa/0154/release_review.json) |
 | 155 | [实 Littlewood 多项式最大模的渐近最小值](output/155_zh.pdf) | 26 | 23 | 7402–7424 | [原文](original/0155/paper.pdf) · [译稿](translated/0155/) · [核对](qa/0155/release_review.json) |
+| 156 | [椭圆容量传播与球面 Fourier 限制](output/156_zh.pdf) | 103 | 88 | 7425–7512 | [原文](original/0156/Elliptic-capacity-propagation-and-Fourier-restriction-to-the-sphere-September-24-2026.pdf) · [译稿](translated/0156/) · [核对](qa/0156/release_review.json) |
+| 157 | [三维空间中正曲率曲面的对角 Fourier 延拓](output/157_zh.pdf) | 25 | 23 | 7513–7535 | [原文](original/0157/Diagonal-Fourier-extension-for-positively-curved-surfaces-in-three-dimensions-September-24-2026.pdf) · [译稿](translated/0157/) · [核对](qa/0157/release_review.json) |
 
 ## 第 123 篇独立附稿
 
@@ -66,9 +68,9 @@
 
 ## 统计口径和接续
 
-逐篇比对 PDF 路径后，[固定版](https://github.com/openai/math/tree/4eaee87548250b2682affda7d05d947c05554bae) 的 721 篇都能在[扩充版](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/CONTENTS.md) 的 748 篇中找到，前 128 篇的目录位置相同。前 155 篇按固定版底稿核译。按固定目录还剩 566 篇，按扩充目录还剩 593 篇。第 712–748 篇共 37 篇均在计划内，已有的提要和节选不计作全文。另列旧稿《VP 与 VNP 不同》已有摘要，尚待译正文，不计入 748 篇。目录统计按稿件，未将同一成果的不同版本合并计数。
+逐篇比对 PDF 路径后，[固定版](https://github.com/openai/math/tree/4eaee87548250b2682affda7d05d947c05554bae) 的 721 篇都能在[扩充版](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/CONTENTS.md) 的 748 篇中找到，前 128 篇的目录位置相同。前 157 篇按固定版底稿核译。按固定目录还剩 564 篇，按扩充目录还剩 591 篇。第 712–748 篇共 37 篇均在计划内，已有的提要和节选不计作全文。另列旧稿《VP 与 VNP 不同》已有摘要，尚待译正文，不计入 748 篇。目录统计按稿件，未将同一成果的不同版本合并计数。
 
-第 156 篇《椭圆容量传播与球面 Fourier 限制》从[原始清单](next-156.json)所列的入口文件第 1 行接续。[第 155 篇校读记录](qa/0155/notes.md)列出译文与核验范围。第 712–748 篇选译进度另存，选译线从第 737 篇第 2 节接续，先对照定理 2.1。
+第 158 篇《三维 Bochner–Riesz 乘子》从[原始清单](next-158.json)所列的入口文件第 1 行接续。[第 157 篇校读记录](qa/0157/notes.md)列出译文与核验范围。第 712–748 篇选译进度另存，选译线从第 737 篇第 2 节接续，先对照定理 2.1。
 
 ## 编译与核验
 
@@ -83,14 +85,14 @@ python3 verify.py
 
 第 126 篇的两套有限算术程序均已运行。模 1009 的增广矩阵秩为 868，另一程序用 849 个非零整数系数直接核对两个乘积恒等式。复算方法见[第 126 篇编译说明](translated/0126/)。核验范围限于这部分有限计算。
 
-安装 PyMuPDF 1.26.6 后，在完整仓库的本目录中运行下列命令，即可从第 112 篇合订本和第 113–155 篇中文单行本生成新合订本和一份逐页核验记录。也可传入已核对的第 123 篇合订本及新的输出路径。
+安装 PyMuPDF 1.26.6 后，在完整仓库的本目录中运行下列命令，即可从第 112 篇合订本和第 113–157 篇中文单行本生成新合订本和一份逐页核验记录。也可传入已核对的第 123 篇合订本及新的输出路径。
 
 ~~~sh
 python3 combine.py
 # 或使用已有的第 123 篇合订本
-python3 combine.py /path/to/OpenAI-math-001-123-zh.pdf runtime/rebuilt-155.pdf
+python3 combine.py /path/to/OpenAI-math-001-123-zh.pdf runtime/rebuilt-157.pdf
 ~~~
 
-本版由第 112 篇合订本追加 43 篇构成。逐页比对文字、尺寸、链接矩形和目标，并核对书签和页码。第 128 篇采用 [XeLaTeX 编译](translated/0128/)，详见[译者记录](qa/0128/notes.md)。[第 127 篇合订本检查](combined-check-127.json)仍可查阅。不同环境重建的 PDF 二进制摘要可能不同。
+本版由第 112 篇合订本追加 45 篇构成。逐页比对文字、尺寸、链接矩形和目标，并核对书签和页码。第 128 篇采用 [XeLaTeX 编译](translated/0128/)，详见[译者记录](qa/0128/notes.md)。[第 127 篇合订本检查](combined-check-127.json)仍可查阅。不同环境重建的 PDF 二进制摘要可能不同。
 
 第 124–127 篇和第 123 篇附稿按入口文件的编排顺序翻译，核对数学表达式、标签、引用编号、外部链接目标及排版。各篇两次独立编译的 PDF 逐字节一致。以上工作未独立证明论文中的定理，也未作 Lean 形式化验证。

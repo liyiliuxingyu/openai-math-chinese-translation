@@ -180,6 +180,22 @@ def features(s):
     s = s.replace(r"\text{若存在坏的标量层级}",r"\text{if a bad scalar level exists}")
     s = s.replace(r"z\text{ 为过渡端点}",r"z\text{ is a transition endpoint}")
     s = s.replace(r"node[midway,below=2pt] {中间段};",r"node[midway,below=2pt] {middle piece};")
+    s = s.replace("node[right] {时间};","node[right] {time};")
+    s = s.replace("node[above] {位置};","node[above] {position};")
+    # 0156, Fig. 3: labels clear the two boundary lines. The marked
+    # points and all line coordinates must still match the source.
+    s = s.replace(r"node[above right=10pt and 3pt,inner sep=1pt] {\(b\)};",
+                  r"node[right=4pt,above=1pt] {\(b\)};")
+    s = s.replace(r"node[below left=10pt and 3pt,inner sep=1pt] {\(b'\)};",
+                  r"node[left=4pt,below=1pt] {\(b'\)};")
+    s = s.replace(r"\node[anchor=west,rotate=5.71,font=\scriptsize,inner sep=0pt] at (.6,.26) {父顶点中心线};",
+                  r"\node[anchor=south west] at (.6,.15) {父顶点中心线};")
+    # A line break may be followed immediately by inline math in a node.
+    s = s.replace(r"\\\(",r"\\ \(")
+    s = s.replace(r"\text{a fixed improvement below the time exponent \(s\) at one transition}",
+                  r"\text{fixed improvement below the time exponent \(s\) at one transition}")
+    s = s.replace(r"\text{gives a fixed improvement below \(\gamma\) for the diagram.}",
+                  r"\text{gives fixed improvement below \(\gamma\) for the diagram.}")
     maths = [m.group() for m in MATH.finditer(s)]
     if re.search(r"(?<!\\)\$|(?<!\\)\\[\[\]()]", MATH.sub("", s)):
         raise ValueError("unpaired math delimiters")
