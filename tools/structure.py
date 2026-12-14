@@ -87,6 +87,21 @@ def citations(s):
         yield cmd, loc, tuple(k.strip() for k in keys.split(","))
 
 
+def table_signature(body):
+    """Check each tabular cell, so moving a minus sign or a reference fails."""
+    rows = []
+    for line in re.split(r"\\\\", body):
+        row = []
+        for cell in re.split(r"(?<!\\)&", line):
+            row.append((
+                tuple(sorted(math_tokens(m.group()) for m in MATH.finditer(cell))),
+                tuple(REF.findall(cell)), tuple(citations(cell)),
+                tuple(re.findall(r"\\(?:toprule|midrule|bottomrule|hline|multicolumn)\b", cell)),
+            ))
+        rows.append(tuple(row))
+    return tuple(rows)
+
+
 def features(s):
     # The effective-class restriction is a mathematical condition. Use
     # the same token for its two renderings, never drop this annotation.
@@ -96,6 +111,8 @@ def features(s):
     s = s.replace(r"\text{纤维中的直线}", r"\text{fiber line}")
     s = s.replace(r"\text{为坏素除子}", r"{\rm bad}")
     s = s.replace(r"\text{对所有整单参数子群 }", r"\text{for all integral one-parameter subgroups }")
+    s = s.replace(r"\text{ 上除某个真代数子集外成立}",r"\text{ off a proper algebraic subset}")
+    s = s.replace(r"\mathrm{\text{有限}}",r"\mathrm{finite}")
     # A line break followed by [2pt] is not a display delimiter.
     s = re.sub(r"\\\\\[(\d+(?:\.\d+)?pt)\]", r"\\\\", s)
     s = s.replace(r"\text{起作用}",r"\mathrm{active}")
@@ -130,7 +147,7 @@ def features(s):
                for _, label in NODE.findall(s)],
         tikz_geometry=[tokens(NODE.sub(r"\1{};", x)) for x in TIKZ.findall(s)],
         picture_geometry=[tokens(p) for p in PICTURE.findall(s)],
-        table_rows=[(x.count(r"\\"), x.count("&")) for x in re.findall(
+        table_rows=[table_signature(x) for x in re.findall(
             r"\\begin\{tabular\}(.*?)\\end\{tabular\}", s, re.S)],
         footnotes=re.findall(r"\\footnote\b", s),
     )
