@@ -1,0 +1,23 @@
+name: Translation checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python paper_updates/verify.py
+      - run: |
+          python -m unittest
+          python verify.py
+          python inventory.py --next 5
+        working-directory: openai_math/lean_zh
