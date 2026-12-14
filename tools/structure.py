@@ -145,6 +145,7 @@ def features(s):
     s = s.replace(r"\text{ 是鞍点}", r"\text{ is a saddle}")
     s = s.replace(r"\text{ 为被占用的深度 }p\text{ 单元}", r"\text{ occupied depth-}p\text{ cells}")
     s = s.replace("node[right] {深度$/b$};", "node[right] {depth$/b$};")
+    s = s.replace(r"\gamma\text{ 为单位线段}", r"\gamma\text{ a unit line segment}")
     maths = [m.group() for m in MATH.finditer(s)]
     if re.search(r"(?<!\\)\$|\\[\[\]()]", MATH.sub("", s)):
         raise ValueError("unpaired math delimiters")
