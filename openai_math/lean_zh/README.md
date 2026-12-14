@@ -45,6 +45,7 @@
 - [锁定版编译记录](validation/0014.json)及 [Actions 日志](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49271658269/job/151591194842)对应提交 944aeba。第 0011–0014 批共 49 份，其中 11 份在 Lean 4.34.1 和匹配的 mathlib 下编译通过，另 38 份未验证。第 0014 批通过 4 份，11 份未验证。RootAlias 另外通过。Comparator 未运行。批次文件保留入库时的状态。
 
 - [第 0015 批编译记录](validation/0015.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49283250598/job/151631219670)。锁定 Lean 4.34.1 和 mathlib 后，14 个目标全部通过，包括本批 BasisInteriorWitness、CommonChartPointEquality。其余 18 份未验证。第 0011–0015 批共 69 份，13 份通过，56 份未验证。未运行 Comparator。
+- [第 0016 批编译记录](validation/0016.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49302471689/job/151698099122)。固定版本的 15 项编译均通过，其中本批 FactorThroughConstants 通过，另外 19 份未验证。第 0011–0016 批合计 89 份，14 份通过，75 份未验证。未运行 Comparator。
 
 ## 核对与接续
 

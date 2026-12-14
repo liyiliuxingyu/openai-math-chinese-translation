@@ -26,5 +26,23 @@ class TableChecks(unittest.TestCase):
         self.assertNotEqual(features(a), features(b.replace("-w", "w")))
 
 
+class CompanionChecks(unittest.TestCase):
+    def test_companion_label(self):
+        a = r"\CompanionRef{uniformization}{thm:retained-tests}"
+        self.assertNotEqual(features(a), features(a.replace("thm:", "cor:")))
+
+    def test_collar_preserves_radius(self):
+        a = r"\[0\text{ on a fixed collar of }\partial D_{D_0}\]"
+        b = r"\[0\text{ 在 }\partial D_{D_0}\text{ 的一个固定领形邻域上}\]"
+        self.assertEqual(features(a), features(b))
+        self.assertNotEqual(features(a), features(b.replace("D_0", "D_1")))
+
+    def test_ae_is_required(self):
+        a = r"\[f=0\text{a.e. on }G\]"
+        b = r"\[f=0\text{几乎处处成立于 }G\]"
+        self.assertEqual(features(a), features(b))
+        self.assertNotEqual(features(a), features(b.replace("几乎处处", "")))
+
+
 if __name__ == "__main__":
     unittest.main()
