@@ -19,6 +19,10 @@ def build(source, engine, entry, target):
         result = subprocess.run([engine, '-no-shell-escape', '-halt-on-error',
                                  '-interaction=nonstopmode', entry+'.tex'],
                                 cwd=target, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        if i == 0 and (target/'references.bib').exists():
+            run('bibtex',entry,cwd=target)
+            if read(target/(entry+'.bbl')) != read(source/(entry+'.bbl')):
+                raise ValueError('BibTeX 著录变化')
         if result.returncode:
             print(result.stdout.decode(errors='replace')[-4500:])
             result.check_returncode()
@@ -33,7 +37,7 @@ def check(row):
     review = json.loads(read(ROOT/row['review']))
     cmd = [sys.executable, 'tools/structure.py', str(en.parent/'build'), str(zh.parent)]
     structural = json.loads(subprocess.check_output(cmd))
-    if not structural['ok'] or structural['counts'] != review['structure']:
+    if not structural['ok'] or {k:v for k,v in structural['counts'].items() if v} != {k:v for k,v in review['structure'].items() if v}:
         raise ValueError('结构记录不一致')
     with TemporaryDirectory() as tmp:
         a = build(en.parent/'build', 'pdflatex', review.get('english_entry','paper'), Path(tmp)/'en')

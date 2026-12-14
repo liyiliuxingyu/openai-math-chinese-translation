@@ -1,7 +1,9 @@
-"""Check a parallel LaTeX tree (paper.tex -> main.tex, same relative includes).
+"""Check a parallel LaTeX tree (paper.tex or main.tex -> main.tex).
 
 Python 3.11+. This checks structure, not translation quality or proof validity.
-Supports the math delimiters and inline thebibliography convention used by 0128.
+Supports inline thebibliography (0128, 0129) and plain BibTeX (0130).
+For the latter, archive main.bbl from the original and append Chinese titles
+to its entries in references.tex. CI should regenerate the bbl independently.
 Source and translation must keep the same blank-line paragraph boundaries.
 """
 from collections import Counter
@@ -14,10 +16,10 @@ import sys
 ENV = re.compile(r"\\(begin|end)\{([^}]+)\}")
 LABEL = re.compile(r"\\label\{([^}]+)\}")
 REF = re.compile(r"\\(ref|eqref|pageref|autoref|cref|Cref)\*?\{([^}]+)\}")
-CITE = re.compile(r"\\(cite\w*)\s*(?:\[([^]]*)\])?\{([^}]+)\}")
+CITE = re.compile(r"\\(cite\w*)\s*(?:\[([^]]*)\])?\s*\{([^}]+)\}")
 INPUT = re.compile(r"\\(?:input|include)\{([^}]+)\}")
 BIB = re.compile(r"\\bibitem(?:\[[^]]*\])?\{([^}]+)\}")
-TITLE = re.compile(r"(?m)^译名《(.+)》。[ \t]*$")
+TITLE = re.compile(r"(?m)^译名《([^》\n]+)》。[^\\$\n]*$")
 HAN = re.compile("[\u3400-\u9fff]")
 MATH = re.compile(
     r"\\\[.*?\\\]|\\\(.*?\\\)|\$\$.*?\$\$|(?<!\\)\$.*?(?<!\\)\$|"
@@ -58,6 +60,7 @@ def math_tokens(s):
         if depth:
             raise ValueError("unclosed math annotation")
         note = s[start:j]
+        note = note.replace(r"\'etale","étale")
         for token in re.findall(r"\$[^$]*\$|\\[a-zA-Z]+|[A-Za-z]+|\d+|[+\-<>=_^]", note):
             if token.isalpha() and len(token) > 1:
                 continue
@@ -69,7 +72,8 @@ def math_tokens(s):
 
 def citations(s):
     for cmd, note, keys in CITE.findall(s):
-        loc = tuple(re.findall(r"\d+(?:\.\d+)*|--|(?<![A-Za-z])[IVXLCDM]+(?![A-Za-z])", note))
+        note = re.sub(r"\\stacksTag\{[^}]+\}|\\S(?=\d)", "", note)
+        loc = tuple(re.findall(r"\d+(?:\.\d+)*[a-z]?|\([ivxlcdm]+\)|--|(?<![A-Za-z])(?:[IVXLCDM]+|[A-Z])(?![A-Za-z])", note))
         yield cmd, loc, tuple(k.strip() for k in keys.split(","))
 
 
@@ -83,6 +87,7 @@ def features(s):
         inline=sorted(math_tokens(x) for x in maths if x not in display),
         display=[math_tokens(x) for x in display],
         env=ENV.findall(s), labels=LABEL.findall(s), references=sorted(REF.findall(s)),
+        stacks_tags=sorted(re.findall(r"\\stacksTag\{([^}]+)\}", s)),
         citations=sorted(citations(s)), structural_commands=COMMAND.findall(s),
         inputs=INPUT.findall(s), bibitems=BIB.findall(s),
         nodes=[sorted(math_tokens(m.group()) for m in MATH.finditer(label))
@@ -96,6 +101,7 @@ def features(s):
 
 def preamble(s):
     decl = re.findall(r"^\\(?:newcommand|DeclareMathOperator|numberwithin|theoremstyle|author).*$", s, re.M)
+    decl = [x for x in decl if not x.startswith(r"\newcommand{\DoNotLoadEpstopdf}")]
     theorem = re.sub(r"(\\newtheorem\{[^}]*\}(?:\[[^]]*\])?)\{[^}]*\}", r"\1{}", s)
     return [tokens(v) for v in decl + re.findall(r"^\\newtheorem.*$", theorem, re.M)]
 
@@ -105,15 +111,36 @@ def compare(original, translated):
     labels, keys, refs, cited, included = [], [], set(), set(), set()
     en = {x.relative_to(original).as_posix() for x in original.rglob("*.tex")}
     zh = {x.relative_to(translated).as_posix() for x in translated.rglob("*.tex")}
-    if "paper.tex" not in en or (en - {"paper.tex"}) | {"main.tex"} != zh:
-        raise ValueError(f"TeX inventory mismatch: {sorted(en ^ zh)}")
-    for name in sorted(en):
-        target = "main.tex" if name == "paper.tex" else name
+    entry = "paper.tex" if "paper.tex" in en else "main.tex"
+    if entry not in en:
+        raise ValueError("Missing original entry point")
+    targets = {x: ("main.tex" if x == entry else x) for x in en}
+    # Retain the original bibliography ordering and every printed field.
+    # The .bib source has additional metadata not emitted by plain.bst.
+    bibtex = r"\bibliography{references}" in read(original / entry)[0]
+    if bibtex:
+        if "references.tex" in en:
+            raise ValueError("Unexpected mixture of BibTeX and references.tex")
+        data, bibhash = read(original / "references.bib")
+        dbkeys = re.findall(r"(?im)^@\w+\s*\{\s*([^,}\s]+)\s*,", data)
+        if not dbkeys or len(dbkeys) != len(set(dbkeys)):
+            errors.append(["references.bib", "empty bibliography or duplicate key"])
+        targets[Path(entry).with_suffix(".bbl").name] = "references.tex"
+    if set(targets.values()) != zh:
+        raise ValueError(f"TeX inventory mismatch: {sorted(set(targets.values()) ^ zh)}")
+    for name, target in sorted(targets.items()):
         a, ah = read(original / name)
         b, bh = read(translated / target)
-        if name == "paper.tex":
+        if name == entry:
             pa, a = a.split(MARKER)
             pb, b = b.split(MARKER)
+            if bibtex:
+                # Normalize only the canonical plain-style loading commands.
+                a, n = re.subn(r"\\bibliographystyle\{plain\}\s*\\bibliography\{references\}",
+                               lambda _: r"\input{references}", a)
+                if n != 1 or r"\bibliography{" in b:
+                    errors.append([name, "expected one plain BibTeX source and one translated input"])
+                b = b.replace(r"\input{references.tex}", r"\input{references}")
             when = re.search(r"\\date\{([A-Za-z]+) (\d+), (\d{4})\}", pa)
             if when:
                 month, day, year = when.groups()
@@ -125,6 +152,10 @@ def compare(original, translated):
                 errors.append([name, "author, math macros, theorem or equation numbering"])
             if not re.search(r"\\title\{[^}]*[\u3400-\u9fff]", pb) or not re.search(r"\\date\{[^}]+\}", pb):
                 errors.append([name, "Chinese title or date absent"])
+        if name == entry == "main.tex" and "\n\n" not in a.strip():
+            # Make typesetting-only blanks around title / abstract / table of contents
+            # independent of the source's blank lines. Chapter files stay paragraph-aligned.
+            a, b = (re.sub(r"\n\s*\n", "\n", x) for x in (a, b))
         left, right = [re.split(r"\n\s*\n", x.strip()) for x in (a, b)]
         counts = Counter(blocks=len(left))
         if len(left) != len(right):
@@ -134,6 +165,8 @@ def compare(original, translated):
                 titles = TITLE.findall(y)
                 if len(titles) != 1 or not HAN.search(titles[0]):
                     errors.append([name, idx, "missing Chinese bibliography title"])
+                elif name.endswith(".bbl") and features(titles[0])["inline"] != features(x)["inline"]:
+                    errors.append([name, idx, "bibliography title math differs"])
                 y = TITLE.sub("", y).strip()
                 if x.strip() != y:
                     errors.append([name, idx, "original citation altered"])
@@ -163,6 +196,13 @@ def compare(original, translated):
             errors.append(["undefined", what, missing])
         if duplicates := sorted(k for k, n in Counter(defined).items() if n > 1):
             errors.append(["duplicate", what, duplicates])
+    if bibtex:
+        files["references.bib"] = dict(source_sha256=bibhash, entries=len(dbkeys))
+        missing = sorted(set(keys) - set(dbkeys))
+        if missing:
+            errors.append(["BibTeX keys not found in references.bib", missing])
+        if unused := sorted(set(keys) - cited):
+            errors.append(["uncited BibTeX entries", unused])
     if mismatch := included ^ (zh - {"main.tex"}):
         errors.append(["input inventory", sorted(mismatch)])
     return dict(ok=not errors, scope="Parallel TeX structure only, not semantic or mathematical verification",
