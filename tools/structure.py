@@ -1,7 +1,7 @@
 """Check a parallel LaTeX tree (paper.tex or main.tex -> main.tex).
 
 Python 3.11+. This checks structure, not translation quality or proof validity.
-Supports inline thebibliography (0128, 0129, 0132) and plain BibTeX (0130–0131).
+Supports inline thebibliography (0128, 0129, 0132) and plain BibTeX (0130–0131, 0133).
 For the latter, archive main.bbl from the original and append Chinese titles
 to its entries in references.tex. CI should regenerate the bbl independently.
 Source and translation must keep the same blank-line paragraph boundaries.
@@ -220,7 +220,11 @@ def compare(original, translated):
                 if items != v[field]:
                     errors.append([name, idx, field, len(items), len(v[field])])
             labels.extend(v["labels"])
-            refs.update(key for _, key in v["references"])
+            for command, group in v["references"]:
+                # cleveref accepts comma-separated lists. Keep the original
+                # order and the full group for bilingual comparison above.
+                keys_in_group = group.split(",") if command in ("cref", "Cref") else [group]
+                refs.update(k.strip() for k in keys_in_group)
             keys.extend(v["bibitems"])
             cited.update(key for _, _, group in v["citations"] for key in group)
             included.update(k if k.endswith(".tex") else k+".tex" for k in v["inputs"])
