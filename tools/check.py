@@ -19,7 +19,7 @@ def build(source, engine, entry, target):
         result = subprocess.run([engine, '-no-shell-escape', '-halt-on-error',
                                  '-interaction=nonstopmode', entry+'.tex'],
                                 cwd=target, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        if i == 0 and (target/'references.bib').exists():
+        if i == 0 and any(target.rglob('*.bib')):
             run('bibtex',entry,cwd=target)
             if read(target/(entry+'.bbl')) != read(source/(entry+'.bbl')):
                 raise ValueError('BibTeX 著录变化')
