@@ -15,6 +15,15 @@ def indexes(path):
             dict(re.findall(r'\\bibcite\{([^}]+)\}\{(.+)\}', data)))
 def build(source, engine, entry, target):
     shutil.copytree(source, target)
+    # Use the upstream vendored pdfTeX table, as 0158's build expects.
+    glyphs = target/'vendor/texdeps/texmf/tex/generic/pdftex/glyphtounicode.tex'
+    if engine == 'pdflatex' and glyphs.is_file():
+        dest = target/'glyphtounicode.tex'
+        if dest.exists() or hashlib.sha256(glyphs.read_bytes()).hexdigest() != (
+            'd60a4ce13159e674114982753354dae758da06760f7b6be220da8caa3a144ce8'
+        ):
+            raise ValueError('Unexpected vendored glyph table')
+        shutil.copyfile(glyphs, dest)
     # In 0151 the published PDF reads "Assumption 7.2" on page 115.
     # Some cleveref installations lack the name. Work only on the temporary copy.
     tex = target / (entry + ".tex")
