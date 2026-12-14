@@ -113,6 +113,7 @@ def features(s):
     s = s.replace(r"\text{对所有整单参数子群 }", r"\text{for all integral one-parameter subgroups }")
     s = s.replace(r"\text{ 上除某个真代数子集外成立}",r"\text{ off a proper algebraic subset}")
     s = s.replace(r"\mathrm{\text{有限}}",r"\mathrm{finite}")
+    s = s.replace(r"D\text{ 为 }f_0^*P\text{ 的一个分支}",r"D\text{ a component of }f_0^*P")
     # A line break followed by [2pt] is not a display delimiter.
     s = re.sub(r"\\\\\[(\d+(?:\.\d+)?pt)\]", r"\\\\", s)
     s = s.replace(r"\text{起作用}",r"\mathrm{active}")
