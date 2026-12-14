@@ -5,6 +5,7 @@ on:
   pull_request:
   schedule:
     - cron: '26 21 * * *'
+    - cron: '10 20 * * 6'
   workflow_dispatch:
     inputs:
       build_batch:
@@ -106,7 +107,7 @@ jobs:
           lake env lean -DautoImplicit=false "$source_root/OAI/Internal/RootAlias.lean"
           echo "仅编译 RootAlias.lean，工具链 $pin。其余模块不计为编译通过。" >> "$GITHUB_STEP_SUMMARY"
   full-batch:
-    if: github.event_name == 'workflow_dispatch' && inputs.build_batch
+    if: (github.event_name == 'workflow_dispatch' && inputs.build_batch) || github.event.schedule == '10 20 * * 6'
     runs-on: ubuntu-latest
     timeout-minutes: 245
     steps:
