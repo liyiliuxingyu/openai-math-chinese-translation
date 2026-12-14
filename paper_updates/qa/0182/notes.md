@@ -13,8 +13,10 @@
 
 ## 计算复核
 
-[上游留存记录](../../original/0182/verification/data/certificate-record.txt)包含其他环境中的历史复算结果。记录内 computation 目录对应归档中的 verification。已核对其中四份公式源码和四份程序的 SHA-256，并解析四组共 22 对整数。另作三项解析器测试，含改动端点、缺失或重复数据的反例。
+[上游留存记录](../../original/0182/verification/data/certificate-record.txt)包含其他环境中的历史复算结果。记录内 computation 目录对应归档中的 verification。已核对其中四份公式源码和四份程序的 SHA-256，并解析四组共 22 对整数。另作四项解析器测试，含改动端点、缺失或重复数据的反例。
 
 本地缺少带 OpenMP 的 G++ 工具链，未在本机编译。已配置 [Linux 复算作业](../../../.github/workflows/translation.yml)及[回执检查程序](../../../tools/certificate182.py)，在引入原稿的 PR 上复算，命令见[维护说明](../../../MAINTENANCE.md)。以该 PR 中实际执行完整步骤的作业回执为准。静态文件核对和历史记录均不计作本次完整复算。
+
+[首轮 Linux 运行](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49365847204/job/151925172813)使用 G++ 13.3.0、Boost 1.83、OpenMP 32 线程、144 位、38 个模态。编译、原程序、原包装器退出码均为零，六阶段及三项网格检查通过，证书耗时 173.972 秒。原程序在 OK 后打印总计时，首轮作业因译库解析器误把 OK 当作末行而失败。已依照原包装器修正末两行校验，加入逆序、重复、截断及尾随输出反例。用日志回放核对 SHA-256 为 021f03e699c59a49c6e2ce50269e628e1d78fc05b6856776099ba567b02f1cd4，与该次回执一致，四组 7、5、6、4 对整数均与原记录逐项相符。此次复算仅涉及有限区间计算。
 
 未独立验证数学证明，未编译与本文对应的 Lean 证明。

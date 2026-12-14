@@ -10,7 +10,7 @@ class OutputCheck(unittest.TestCase):
         self.log = []
         for title, pairs in self.labels.items():
             self.log.extend([title, repr(pairs)])
-        self.log.append("OK")
+        self.log.extend(["OK", "TIMING full certificate 173.972 seconds"])
 
     def test_saved_values(self):
         compare(self.log, self.labels)
@@ -24,3 +24,9 @@ class OutputCheck(unittest.TestCase):
         for bad in [self.log[:-1], self.log[2:], self.log[:2] + self.log]:
             with self.assertRaises(ValueError):
                 compare(bad, self.labels)
+
+    def test_terminal_sequence(self):
+        for tail in (["OK"], ["OK", "OK", self.log[-1]], self.log[-2:][::-1],
+                     ["OK", "TIMING inside_hess 174 seconds"], self.log[-2:] + ["error"]):
+            with self.assertRaises(ValueError):
+                compare(self.log[:-2] + tail, self.labels)

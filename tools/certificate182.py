@@ -38,8 +38,10 @@ def bindings():
 
 
 def compare(lines, labels):
-    if not lines or lines[-1] != "OK":
-        raise ValueError("No terminal OK")
+    # The outer timer is destroyed after the success marker is printed.
+    if (len(lines) < 2 or lines.count("OK") != 1 or lines[-2] != "OK"
+            or not re.fullmatch(r"TIMING full certificate \d+(?:\.\d+)?(?:[eE][+-]?\d+)? seconds", lines[-1])):
+        raise ValueError("Expected one OK followed by full-certificate timing")
     for name, expected in labels.items():
         if lines.count(name) != 1:
             raise ValueError(name)
