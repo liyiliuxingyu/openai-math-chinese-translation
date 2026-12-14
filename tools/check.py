@@ -76,11 +76,18 @@ def check(row):
     if not structural['ok'] or {k:v for k,v in structural['counts'].items() if v} != {k:v for k,v in review['structure'].items() if v}:
         raise ValueError('结构记录不一致')
     with TemporaryDirectory() as tmp:
-        a = build(en.parent/'build', 'pdflatex', review.get('english_entry','paper'), Path(tmp)/'en')
-        b = build(zh.parent, 'xelatex', 'main', Path(tmp)/'zh')
-        if row["index"] == 135:
+        base = Path(tmp)
+        en_out, zh_out = base/'en', base/'zh'
+        if row['index'] == 136:
+            # Both listings must include the very same reviewed source file.
+            en_out = base/'original/0136/build'
+            zh_out = base/'translated/0136'
+            shutil.copytree(en.parent/'verification', en_out.parent/'verification')
+        a = build(en.parent/'build', 'pdflatex', review.get('english_entry','paper'), en_out)
+        b = build(zh.parent, 'xelatex', 'main', zh_out)
+        if row["index"] in (135,136):
             from cmex import repair
-            repair(Path(tmp)/"zh/main.pdf",Path(tmp)/"copyable.pdf")
+            repair(zh_out/"main.pdf",base/"copyable.pdf")
         if a != b or (len(a[0]), len(a[1])) != (review['numbered_labels'], review['bibcite_count']):
             raise ValueError('标签、编号或文献引用变化')
         print(row['index'], structural['counts'], 'aux OK')

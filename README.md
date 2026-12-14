@@ -4,9 +4,9 @@ OpenAI math 中文全译工程与 Dot 对话全部续作工程文件，含原稿
 
 ## 论文全译进度
 
-[第 113–135 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [748 篇逐篇状态及单列旧稿](paper_updates/catalogue-748.csv) · [最新接续位置](paper_updates/progress.json)
+[第 113–136 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [748 篇逐篇状态及单列旧稿](paper_updates/catalogue-748.csv) · [最新接续位置](paper_updates/progress.json)
 
-第 001–135 篇已译完，合订本共 6,516 页。最新单行本为[第 135 篇《Fano 型收缩的一致 Cartier 截面》](paper_updates/output/135_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 613 篇，另列旧稿《VP 与 VNP 不同》。下一篇为[第 136 篇《六维情形的 Campana–Peternell 猜想》](paper_updates/next-136.json)。
+第 001–136 篇已译完，合订本共 6,540 页。最新单行本为[第 136 篇《六维情形的 Campana–Peternell 猜想》](paper_updates/output/136_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 612 篇，另列旧稿《VP 与 VNP 不同》。下一篇为[第 137 篇《由光滑半正性得到反典范非消失性》](paper_updates/next-137.json)。
 
 [统一术语表](paper_updates/glossary.tsv) · [检查和恢复](MAINTENANCE.md) · [已发布的版本](https://github.com/liyiliuxingyu/openai-math-chinese-translation/releases)
 
