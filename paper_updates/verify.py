@@ -31,13 +31,13 @@ def verify():
     report=load('combined-check.json')
     check(state['combined_pdf_sha256']==report['sha256'],'combined sha256')
     check(report['bookmarks_match'] and report['page_text_size_link_rectangles_and_destinations_match'],'combined')
-    check(report['previous_sha256']==load('combined-check-123.json')['sha256'],'previous')
+    check(report['previous_sha256']==state['base']['sha256'] and report['previous_pages']==state['base']['pages'] and len(report['appended'])==len(state['papers']),'previous')
     for addition in report['appended']:
         row=state['papers'][addition['index']-113]
         check(addition['sha256']==row['pdf_sha256'] and all(row[k]==addition[k] for k in ('first','last')),row['pdf'])
     check(len(state['papers'])+112==state['completed_count'],'count')
     check(state['current_total']-state['completed_count']==state['current_remaining'],'remaining')
-    check(state['next_index']==load('next-128.json')['sequence']==state['completed_count']+1,'next')
+    check(state['next_index']==load(f"next-{state['next_index']}.json")['sequence']==state['completed_count']+1,'next')
     for item in state['supplements']:
         check(item['counted'] is False and item['index']==123,item['id'])
         for field in ('original','pdf'):
@@ -46,7 +46,7 @@ def verify():
         check(item['translated_pages']==review['chinese_pages'],item['id'])
         for name,h in review['translations_sha256'].items():
             check(digest((root/item['entrypoint']).parent/name)==h,name)
-    for i in range(123,128):
+    for i in range(123,state['completed_count']+1):
         directory=root/'original'/f'{i:04d}'
         index=load(f'qa/{i:04d}/source_provenance.json')
         for item in index['source_files']:

@@ -106,22 +106,22 @@ def combine(previous,singles,target,report,additional=()):
         pages=rows[-1]['last'],sha256=sha(target),bookmarks=len(expected),bookmarks_match=True,
         page_text_size_link_rectangles_and_destinations_match=True,
         additional_pages_checked_against_single_papers=sum(x[-1] for x in additional),pymupdf=fitz.VersionBind)
-    Path(report).write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
+    Path(report).write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     print('OK',data['pages'],data['sha256'])
     return data
 
 if __name__=='__main__':
     root=Path(__file__).resolve().parent
-    plan=json.loads((root/'progress.json').read_text())
+    plan=json.loads((root/'progress.json').read_text(encoding='utf8'))
     prior=Path(sys.argv[1]) if len(sys.argv)>1 else root.parent/'openai_math'/plan['base']['pdf']
-    target=Path(sys.argv[2]) if len(sys.argv)>2 else root/'runtime/OpenAI-math-001-127-zh.pdf'
+    target=Path(sys.argv[2]) if len(sys.argv)>2 else root/f"runtime/OpenAI-math-001-{plan['completed_count']:03d}-zh.pdf"
     assert not target.exists(), '请选用新的输出文件名'
-    report=json.loads((root/'combined-check.json').read_text())
+    report=json.loads((root/'combined-check.json').read_text(encoding='utf8'))
     digest=sha(prior)
     if digest==plan['base']['sha256']:
         start=plan['base']['pages']
-    elif digest==report['previous_sha256']:
-        start=report['previous_pages']
+    elif digest==json.loads((root/'combined-check-123.json').read_text(encoding='utf8'))['sha256']:
+        start=json.loads((root/'combined-check-123.json').read_text(encoding='utf8'))['pages']
     else:
         raise ValueError('起始文件须是经核对的第 112 或 123 篇合订本')
     files=[]
