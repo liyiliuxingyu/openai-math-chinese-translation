@@ -4,9 +4,9 @@ OpenAI math 中文全译工程与 Dot 对话全部续作工程文件，含原稿
 
 ## 论文全译进度
 
-[第 113–128 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [748 篇逐篇状态及单列旧稿](paper_updates/catalogue-748.csv) · [最新接续位置](paper_updates/progress.json)
+[第 113–130 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [748 篇逐篇状态及单列旧稿](paper_updates/catalogue-748.csv) · [最新接续位置](paper_updates/progress.json)
 
-第 001–128 篇已译完，合订本共 6,165 页。最新一篇为[《VII 类极小曲面上的全局球壳》](paper_updates/output/128_VII_zh.pdf)，[译者疑点与核对范围](paper_updates/qa/0128/notes.md)单列。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 620 篇，另列旧稿《VP 与 VNP 不同》。下篇为第 129 篇《接触 Fano 流形与 LeBrun–Salamon 猜想》。
+第 001–130 篇已译完，合订本共 6,218 页。新增[第 129 篇《接触 Fano 流形与 LeBrun–Salamon 猜想》](paper_updates/output/129_zh.pdf)和[第 130 篇《广义 Mukai 猜想》](paper_updates/output/130_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 618 篇，另列旧稿《VP 与 VNP 不同》。下篇为第 131 篇《曲面奇点的 μ 常值族的拓扑平凡性》。
 
 [统一术语表](paper_updates/glossary.tsv) · [检查和恢复](MAINTENANCE.md) · [已发布的版本](https://github.com/liyiliuxingyu/openai-math-chinese-translation/releases)
 
