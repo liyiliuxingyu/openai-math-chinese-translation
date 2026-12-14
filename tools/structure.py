@@ -1,7 +1,7 @@
 """Check a parallel LaTeX tree (paper.tex or main.tex -> main.tex).
 
 Python 3.11+. This checks structure, not translation quality or proof validity.
-Supports inline thebibliography (0128, 0129) and plain BibTeX (0130–0131).
+Supports inline thebibliography (0128, 0129, 0132) and plain BibTeX (0130–0131).
 For the latter, archive main.bbl from the original and append Chinese titles
 to its entries in references.tex. CI should regenerate the bbl independently.
 Source and translation must keep the same blank-line paragraph boundaries.
@@ -64,8 +64,8 @@ def math_tokens(s):
         note = s[start:j]
         # "a unit" is prose in a local equation. Preserve standalone a
         # and every variable inside inline math (including $a$).
-        if note.strip() == "a unit":
-            note = "unit"
+        if note.strip() in {"a unit", "a scalar"}:
+            note = note.split()[1]
         note = note.replace(r"\'etale","étale")
         for token in re.findall(r"\$[^$]*\$|\\[a-zA-Z]+|[A-Za-z]+|\d+|[+\-<>=_^]", note):
             if token.isalpha() and len(token) > 1:
@@ -84,6 +84,12 @@ def citations(s):
 
 
 def features(s):
+    # The effective-class restriction is a mathematical condition. Use
+    # the same token for its two renderings, never drop this annotation.
+    s = s.replace(r"\text{有效}", r"\mathrm{effective}")
+    s = s.replace(r"\text{尾}", r"\mathrm{tails}")
+    s = s.replace(r"\text{直线}", r"\mathrm{line}")
+    s = s.replace(r"\text{纤维中的直线}", r"\text{fiber line}")
     maths = [m.group() for m in MATH.finditer(s)]
     if re.search(r"(?<!\\)\$|\\[\[\]()]", MATH.sub("", s)):
         raise ValueError("unpaired math delimiters")
@@ -138,9 +144,25 @@ def compare(original, translated):
     for name, target in sorted(targets.items()):
         a, ah = read(original / name)
         b, bh = read(translated / target)
+        if name == "macros.tex":
+            if preamble(a) != preamble(b):
+                errors.append([name, "math macros, theorem or equation numbering"])
+            for heading in re.findall(r"\\newtheorem\{[^}]*\}(?:\[[^]]*\])?\{([^}]*)\}", b):
+                if not HAN.search(heading):
+                    errors.append([name, "untranslated theorem name", heading])
         if name == entry:
             pa, a = a.split(MARKER)
             pb, b = b.split(MARKER)
+            # TeX distribution inputs such as glyphtounicode are not
+            # source modules. Match only project preamble includes.
+            def modules(src):
+                return [v for v in INPUT.findall(src) if v in en or v+".tex" in en]
+            if modules(pa) != modules(pb):
+                errors.append([name, "preamble input order"])
+            # Preserve macro input paths in the inventory and count them
+            # together with the rest of the document inputs.
+            a = "".join(r"\input{" + path + "}" for path in modules(pa)) + a
+            b = "".join(r"\input{" + path + "}" for path in modules(pb)) + b
             if bibtex:
                 # Normalize only the canonical plain-style loading commands.
                 a = a.replace(r"{\raggedright\bibliography{references}}", r"\bibliography{references}")
@@ -165,7 +187,7 @@ def compare(original, translated):
                 errors.append([name, "author, math macros, theorem or equation numbering"])
             if not re.search(r"\\title\{[^}]*[\u3400-\u9fff]", pb) or not re.search(r"\\date\{[^}]+\}", pb):
                 errors.append([name, "Chinese title or date absent"])
-        if name == entry == "main.tex" and "\n\n" not in a.strip():
+        if name == entry and "\n\n" not in a.strip():
             # Make typesetting-only blanks around title / abstract / table of contents
             # independent of the source's blank lines. Chapter files stay paragraph-aligned.
             a, b = (re.sub(r"\n\s*\n", "\n", x) for x in (a, b))
