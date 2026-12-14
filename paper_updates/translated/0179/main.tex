@@ -1,0 +1,2500 @@
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\usepackage{xurl}
+\usepackage{booktabs,array,longtable,enumitem}
+\usepackage{needspace,xcolor,tikz,float}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,decorations.pathreplacing}
+\usepackage[unicode,bookmarksnumbered=true,bookmarksdepth=3,hypertexnames=false,colorlinks=true,linkcolor=blue!45!black,
+  citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={三角格普适最优性的一个原子证书},
+  pdfauthor={OpenAI}}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{注}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\Z}{\mathbb Z}\newcommand{\N}{\mathbb N}
+\newcommand{\dd}{\,d}\newcommand{\norm}[1]{\lVert#1\rVert}\newcommand{\abs}[1]{\lvert#1\rvert}
+\allowdisplaybreaks[2]
+\usepackage[expansion=false]{microtype}
+\usepackage{bookmark}
+\renewcommand{\proofname}{证明}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\AtBeginEnvironment{thebibliography}{\raggedright}
+\title{三角格普适最优性的一个原子证书}
+\author{OpenAI}
+\date{2026 年 9 月 26 日}
+\begin{document}
+\maketitle
+\begin{abstract}
+我们证明，对于距离平方的每个非负完全单调函数，
+在所有中心圆盘密度为一的局部有限平面构型中，
+密度为一的三角格使每粒子下能量
+达到最小值。比较也涵盖能量无穷大的情形。证明利用
+一个原子插值证书构造尖锐的高斯 Fourier 下界函数。
+\end{abstract}\tableofcontents
+
+\section{引言}\label{sec:introduction}
+
+普适最优性问题要求找出一个构型，使其对一整族排斥相互作用
+都能使能量达到最小值。对于三角格，
+难处除了比较不同的格以外，还在于参与比较的
+平面点集可能没有周期，可能有任意接近的点对，也可能
+在平移后的小圆盘中有任意多的点。我们首先提炼出一个 Fourier
+比较法，它只用到以原点为圆心的圆盘内点数的渐近
+行为，然后构造使这一比较达到最优的函数。
+
+置 $b=\sqrt3/2$，令
+\[
+ A=b^{-1/2}\{m(1,0)+n(1/2,b):m,n\in\mathbb Z\}
+\]
+为余体积为一的三角格。用 $B_R$ 表示
+半径为 $R$、圆心为原点的闭圆盘。对于局部有限集
+$\mathcal C\subset\mathbb R^2$，称其\emph{中心圆盘密度为一}，如果
+$N_R/(\pi R^2)\to1$，其中 $N_R=\#(\mathcal C\cap B_R)$。
+称光滑函数 $g:(0,\infty)\to[0,\infty)$ 为\emph{完全单调的}，
+如果
+\[
+ (-1)^j g^{(j)}(t)\ge0\qquad(j=0,1,2,\ldots,\ t>0).
+\]
+对于这样的函数，定义其每粒子下能量为
+\[
+ E_g(\mathcal C)=\liminf_{R\to\infty}\frac1{N_R}
+ \sum_{\substack{x,y\in\mathcal C\cap B_R\\x\ne y}}g(|x-y|^2).
+\]
+和式按有序对计数。密度为一保证 $N_R>0$ 对所有充分
+大的 $R$ 成立。每个有限圆盘上的和都是有限的，尽管下能量与
+下面的格级数可能为无穷大。
+
+\begin{theorem}[普适能量最小值]\label{thm:universal}
+对每个光滑非负完全单调函数 $g$，其定义域为
+$(0,\infty)$，以及每个局部有限平面点集 $\mathcal C$，其中心
+圆盘密度为一，均有
+\[
+ E_g(\mathcal C)\ge
+ \sum_{a\in A\setminus\{0\}}g(|a|^2)=E_g(A).
+\]
+这一比较与等式都在扩充非负实数系中成立。
+\end{theorem}
+
+例如，该定理适用于 $g(t)=t^{-p}$，其中可取任意 $p>0$，包括
+使格级数发散的那些参数。即使 $g$
+在零点有奇性，有限和也没有歧义，因为其中只涉及不同的
+点。结论确定了最小值，但并未对
+极小构型进行分类。
+
+本文的 Fourier 变换约定为
+\[
+ \widehat f(\xi)=\int_{\mathbb R^2}f(x)e^{-2\pi i x\cdot\xi}\,dx,
+\]
+而对偶格为
+$A^*=\{\xi\in\mathbb R^2:\xi\cdot a\in\mathbb Z\text{ 对每个 }a\in A\}$。
+记 $k_\alpha(x)=e^{-\pi\alpha|x|^2}$，其中 $\alpha>0$。
+导出能量比较的分析命题针对每一个
+高斯函数分别陈述。
+
+\begin{theorem}[尖锐高斯下界函数]\label{thm:gaussian}
+对每个 $\alpha>0$，存在一个实值径向 Schwartz 函数
+$f_\alpha:\mathbb R^2\to\mathbb R$，使得
+\[
+ f_\alpha(x)\le k_\alpha(x),\qquad
+ \widehat f_\alpha(\xi)\ge0
+ \quad(x,\xi\in\mathbb R^2),
+\]
+且
+\[
+ f_\alpha(a)=k_\alpha(a)\quad(a\in A\setminus\{0\}),\qquad
+ \widehat f_\alpha(w)=0\quad(w\in A^*\setminus\{0\}).
+\]
+对 $\alpha\ge1$，构造中用到两个有限的 $20$ 行 $20$ 列插值
+块，以及一项绝对可和的无穷修正。
+\end{theorem}
+
+这两个定理的内容各不相同。函数 $f_\alpha$ 为单个高斯函数给出
+尖锐的分析证书。对所得
+\emph{能量不等式}作正混合，即可得到
+定理~\ref{thm:universal}，此处作混合的对象并非辅助函数。以
+$\alpha\ge1$ 时的构造为前提，第~\ref{energy:section}~节证明
+如何推广到倒数参数，并完整推导能量结论。
+后文关于构造和符号的各节将在本文内证明这一
+前提，从而完成两个定理的证明。
+
+\subsection{历史背景}
+
+关于只在格中进行比较的问题，经典工作通过
+二元 Epstein zeta 函数展开。Rankin 和 Cassels 研究了它的极小化问题，
+Ennola 和 Diananda 作了修正与改进
+\cite{Rankin1953,Cassels1959,Cassels1963Corrigendum,Ennola1964Lemma,Diananda1964}。
+这一系列工作证明了对于收敛的
+负幂格和，三角格达到最小值。由 Montgomery 的 theta 定理，对每个正参数，在
+固定余体积的平面格中高斯能量都在三角格处达到最小值
+\cite[定理~1]{Montgomery1988}。单凭这些关于格的结果还不能
+将三角格与非周期点集作比较。
+
+Cohn 和 Elkies 关于球装填的 Fourier 界
+\cite{CohnElkies2003} 提供了一个框架，其中一个函数及其变换的
+逐点不等式可用来控制一个几何最优化问题。
+Cohn 和 Kumar 建立了相应的能量界，并提出
+欧氏空间中的普适最优性研究纲领
+\cite[命题~9.3~与猜想~9.4]{CohnKumar2007}。
+在八维和二十四维中，Cohn、Kumar、Miller、Radchenko 和
+Viazovska 证明了 $E_8$ 格与 Leech 格的情形，所用工具为尖锐高斯
+辅助函数和同时 Fourier 插值公式
+\cite[定理~1.4、1.7~和~1.9]{CKMRV2022}。
+
+平面中的其他比较仍对参与比较的构型或
+允许的扰动加以限制。Faulhuber、Shafkulovska 和 Zlotnikov 将
+三角格与蜂窝构型以及其他周期构型类作了比较
+\cite[定理~1.1--1.2~及推论~1.3]{FaulhuberShafkulovskaZlotnikov2023}。
+Hardin 和 Tenpas 研究了四点构型和六点构型，分别置于固定的
+三角环面和固定的矩形环面上，而将
+周期化高斯函数的情形推广到完全单调相互作用时
+则须满足他们的快速衰减假设
+\cite[定理~1]{HardinTenpas2025}。对于使
+三角格能量有限的相互作用，Lebl\'e 证明了在充分
+小的有界位移下的局部最优性，其中包括非周期位移，而
+允许的位移大小依赖于相互作用
+\cite[定理~1--2~与注记~1.1]{Leble2025}。定理~\ref{thm:universal} 并不
+假设参与比较的构型是某个格的有界扰动。
+
+另一篇配套论文针对同一能量结论给出了一个模 $12$ 的插值构造
+\cite{UniversalTriangular2026}。其有限部分
+在每个块中使用 $168$ 个正节点坐标，并使用频率求积
+及高斯参数区间
+\cite[第~3~节，特别是命题~3.3]{UniversalTriangular2026}。
+本文的构造使用
+模 $36$ 的节点，并在每个块中用二十个正节点坐标。
+无阻尼的有限列是半径平方的三角多项式，
+因而其谱测度是有限个原子之和，且只需一个包络
+多胞体便能控制高斯数据。这两种方法的辅助命题
+并不相同，尽管它们给出的能量结论一致。
+较小的有限系统没有扩大参与比较的构型类，也
+没有省去无穷修正或节点之间的估计。
+
+这一插值机制有若干先例。由
+正弦或余弦的平方因子以及函数值和导数数据构成的基数插值公式，见于
+Cohn 和 Kumar 的一维能量界
+\cite[命题~9.6]{CohnKumar2007} 以及 Carneiro、Littmann 和 Vaaler
+对高斯函数的极值逼近
+\cite[公式~(1.2)--(1.3)]{CarneiroLittmannVaaler2013}。
+Radchenko 和 Viazovska 建立了实直线上一个实值偶
+Schwartz 函数及其 Fourier 变换的同时插值法
+\cite[定理~1]{RadchenkoViazovska2019}。Sardari 的平面构造使用
+三角二次型取值集的周期超集，并表明即使已知
+一个函数及其 Fourier 变换在三角格各壳层处的函数值和一阶径向导数，
+在整个径向 Schwartz 类中仍不能唯一确定这个
+函数 \cite[第~6.1~节和定理~1.7]{Sardari2021}。
+下文证明的唯一性只针对这里指定的可和
+系数问题。
+关于尖锐装填的配套论文发展了高斯基数插值函数、
+Fourier 核、有限块和无穷尾部的求逆，以及 Bernstein
+符号认证方法，我们在此加以改用
+\cite[第~2--4~节]{SharpPlanar2026}。本文的高斯函数所需的所有依赖于参数的恒等式
+和估计都在
+本文中证明。
+
+关于向一般构型的推广，Cohn 和 de Courcy-Ireland
+将参与比较的构型从周期构型扩展到本文
+由密度界定的类，使用一个实值连续、正定且可积的
+辅助函数，该函数满足他们的下界函数条件
+\cite[命题~2.2]{CohnDeCourcyIreland2018}，另见
+\cite[命题~1.6]{CKMRV2022}。我们在本文中证明所需的 Schwartz 函数情形，
+所用的是零点附近的 Fourier 截断。倒数参数的
+构造是一个未编号的对偶计算在高斯情形下的特例，
+该计算紧接在 \cite[第~6~节]{CohnMiller2016} 的猜想~6.1 之后。
+我们还在本文中证明了用于混合高斯核的 Bernstein--Widder 正 Laplace 表示
+\cite{Bernstein1929,Widder1931}。
+Cohn--Kumar 猜想~9.4 还要求
+对每个衰减充分的完全单调势，存在一个满足其命题~9.3 的辅助函数，
+可用来证明界的尖锐性。该猜想
+并不要求此辅助函数属于 Schwartz 类。混合高斯能量
+不等式本身并不能为一般的势构造出这样的
+辅助函数，本文得到的结果
+是普适能量比较和尖锐高斯函数。
+
+\subsection{证明概览}
+
+第~\ref{energy:section}~节首先解释这些高斯函数为何具有
+能量问题所需的确切性质。对
+$\mathcal C_R=\mathcal C\cap B_R$，定义
+$M_R(\xi)=\sum_{x\in\mathcal C_R}e^{2\pi i x\cdot\xi}$。
+Fourier 反演给出有限恒等式
+\[
+ \sum_{x,y\in\mathcal C_R}f_\alpha(x-y)
+ =\int_{\mathbb R^2}\widehat f_\alpha(\xi)|M_R(\xi)|^2\,d\xi.
+\]
+利用圆盘的光滑截断和密度假设可知，对每个
+固定的 $\varepsilon>0$，
+\[
+ \liminf_{R\to\infty}\frac1{N_R}
+ \int_{|\xi|\le\varepsilon}|M_R(\xi)|^2\,d\xi\ge1.
+\]
+因此，由 $\widehat f_\alpha$ 的非负性和连续性，在
+非对角部分得到下界 $\widehat f_\alpha(0)-f_\alpha(0)$，这里已去掉
+$N_R$ 个对角项。这一步无须计算平移后的小
+圆盘内的点数。
+
+接触条件确定了这个下界。对偶格可由
+$A$ 旋转四分之一周得到，而余体积为一时的 Poisson 求和给出
+\[
+ \widehat f_\alpha(0)-f_\alpha(0)
+ =\sum_{a\in A\setminus\{0\}}k_\alpha(a).
+\]
+同样的对偶性可将 $k_{1/\alpha}$ 的下界函数转化为
+$k_\alpha$ 的下界函数，这里 $0<\alpha<1$，所以只剩下
+$\alpha\ge1$ 时的构造。最后，利用正 Laplace 表示把
+$g$ 写成高斯核的混合。沿半径的任意序列，对这些核的
+非负能量和应用 Fatou 引理。这样既允许
+常数核处有一个原子，也允许表示测度的总质量为无穷大。
+这些论证从后文的局部构造推出了能量定理，
+不要求混合势具有尖锐的辅助函数。
+
+对于 $\alpha\ge1$，第~\ref{sec:construction}~节使用标量
+坐标 $s=b|x|^2$。插值节点由这样一些正整数组成，
+它们模 $36$ 的剩余类可由 $m^2+mn+n^2$ 表示，其中所用整数为
+$m,n$。这些节点包含每一个坐标 $b|a|^2$，其中
+$a\in A\setminus\{0\}$，也可能包括其他节点。将每个剩余类对应的一个正弦平方
+因子相乘，所得乘积在每个节点都有一个二重零点。
+将它与适当的二阶极点因子和一阶极点因子相乘，
+就得到指定函数值和导数的列。周期极点
+列处理十个正节点和零点处的固定数据，
+只有一个极点位置的有理列处理其余正节点。
+
+周期列使用更强的高斯阻尼。施加阻尼之前，它们是
+三角多项式，因此其谱测度由有限
+个原子组成。在各自模
+$36$ 的剩余类中，它们还为后续节点贡献函数值和导数数据。更强的阻尼使这些
+重复贡献小到可以求和。
+有理列的谱测度绝对连续，其
+全变差关于相应节点一致有界。由这些表示可证，
+任意绝对可和的尾部系数都给出径向
+Schwartz 函数，且所需的各次微分均合理。两个实值
+输入函数 $U_1,U_2$ 由施加了阻尼的各列以及
+带阻尼的正弦乘积的两个互为相反数的固定倍数构成。定义
+\[
+ F_1=U_1+\widehat U_2,\qquad F_2=U_2+\widehat U_1.
+\]
+由 Fourier 反演和径向性得 $\widehat F_1=F_2$。
+
+第~\ref{sec:finite-certificate}~节为
+函数值和斜率的联立方程构造了有限近似。每一侧有二十个未知
+坐标，取和与差将四十个
+耦合坐标分成两个二十阶的块。只用一个包络
+多胞体就能包住所有高斯数据。采用有理数向外舍入的区间算术
+验证了固定的逆矩阵界以及该多胞体上的系数界。
+对于多项式不等式，每个 Bernstein 系数的界都是
+在整个多胞体上给出的，无须对参数值或空间变量的取值划分网格。
+附录~\ref{app:finite-certificate} 给出具体的求值方法，
+并证明所用区间算术确实包围所需的量。
+
+随后，第~\ref{sec:infinite}~节证明了有限系数列
+与整个无权 $\ell^1$ 尾部空间之间各映射的一致界。这些分析
+界涵盖了周期列的重复喷射。结合
+有限逆矩阵界，便可在整个尾部空间上进行 Schur 消元并使用
+Neumann 级数。所得函数在每个节点处都\emph{精确地}满足插值
+方程，包括那些超出有限
+块的节点。同一论证还给出了它们与有限
+近似之差的界。因此，有限算术给出定量的输入，而
+全空间上的论证给出精确的无穷插值。
+
+第~\ref{sec:global-signs}~节在整个半直线上证明其余的
+逐点不等式。在节点附近，先减去精确的函数值与线性
+项，再除以位移的平方。接着，利用有限多项式
+检验、修正项的界及高斯比较，在整个
+半单元上控制精确函数。第一个右半单元用另一个三次论证处理。
+更靠外处，在每个间隙上，带符号的正弦乘积项都压过
+剩余的曲率。作正归一化就得到
+$\alpha\ge1$ 时的下界函数，从而补足能量归约所需的前提。
+
+\section{由高斯下界函数推导能量结论}
+\label{energy:section}
+
+我们首先明确高斯函数的构造必须实现什么目标。
+假设下文仅涉及半个参数范围的命题 \eqref{energy:input} 成立，本节将
+其推广到任意正的高斯参数，并推导出
+定理~\ref{thm:universal}。随后，第~\ref{sec:construction}--\ref{sec:global-signs}~节
+将证明上述假设的命题。这种安排将
+构型层面的论证与插值证书分开。
+
+参与比较的构型只需具有中心圆盘密度，我们将不会用到关于
+平移后的小圆盘内点数的任何估计。与此对应的
+仅依赖密度的线性规划命题见
+\cite[定义~1.1~与命题~2.2]{CohnDeCourcyIreland2018}。
+我们将一个 Fourier 检验函数集中于零点
+附近，从而给出这里所需的 Schwartz 函数情形。
+
+对每个 $\alpha\ge1$，构造将给出一个实值径向
+Schwartz 函数 $f_\alpha$，使得
+\begin{equation}
+ \begin{gathered}
+ f_\alpha\le k_\alpha,\qquad \widehat f_\alpha\ge0,\\
+ f_\alpha(a)=k_\alpha(a)\quad(a\in A\setminus\{0\}),\qquad
+ \widehat f_\alpha(w)=0\quad(w\in A^*\setminus\{0\}).
+ \end{gathered}
+ \label{energy:input}
+\end{equation}
+我们先将这个命题推广到所有正的高斯参数，并
+确定它给出的精确下界。
+
+\subsection{对偶性与格的归一化}
+
+下述关于格的计算与前提
+\eqref{energy:input} 无关。
+设矩阵 $M$ 的列为
+$b^{-1/2}(1,0)$ 和 $b^{-1/2}(1/2,b)$，从而
+$A=M\mathbb Z^2$ 且 $\det M=1$。
+若 $J=\left(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\right)$，
+则二维恒等式 $M^{-\mathsf T}=JMJ^{-1}$ 给出
+\[
+ A^*=M^{-\mathsf T}\mathbb Z^2=JA,
+\]
+这是因为 $J^{-1}\mathbb Z^2=\mathbb Z^2$。
+因此，$A$ 与 $A^*$ 具有相同的半径集，且
+Poisson 求和中的余体积恰为一。
+
+\begin{lemma}[互为倒数的高斯参数]
+\label{energy:reciprocal}
+若对每个 $\alpha\ge1$ 都有 \eqref{energy:input}，则它对每个
+$\alpha>0$ 也成立。对这些函数中的每一个，均有
+\begin{equation}
+ \widehat f_\alpha(0)-f_\alpha(0)
+ =\sum_{a\in A\setminus\{0\}}e^{-\pi\alpha|a|^2}.
+ \label{energy:poisson}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+这里的 Fourier 互补构造沿用文献
+\cite[第~6~节，第~19~页]{CohnMiller2016} 的猜想~6.1 之后未编号的对偶计算。
+对于 $0<\alpha<1$，置 $\beta=1/\alpha$，并定义
+\[
+ f_\alpha=k_\alpha-\alpha^{-1}\widehat f_\beta.
+\]
+平面高斯函数的变换为
+$\widehat k_\alpha=\alpha^{-1}k_{1/\alpha}$。由
+\eqref{analytic:complex-gaussian} 中所证高斯积分的实数情形，可按本文的 Fourier 变换约定得到这一
+公式。
+Fourier 反演使自变量反射，而 $f_\beta$ 为偶函数，故
+\[
+ k_\alpha-f_\alpha=\alpha^{-1}\widehat f_\beta\ge0,
+ \qquad
+ \widehat f_\alpha=\alpha^{-1}(k_\beta-f_\beta)\ge0.
+\]
+两个函数仍是实值径向 Schwartz 函数。
+由径向性及 $A^*=JA$ 可知
+$\widehat f_\beta(a)=0$ 对 $a\in A\setminus\{0\}$ 成立，且
+$f_\beta(w)=k_\beta(w)$ 对 $w\in A^*\setminus\{0\}$ 成立。
+这恰好给出对 $f_\alpha$ 所要求的两个等式。
+
+为完整起见，将 $f_\alpha$ 关于 $A$ 周期化。
+由 Schwartz 衰减性，$\sum_{a\in A}f_\alpha(x+a)$ 及其各阶导数都在紧集上
+一致收敛。它的 Fourier 系数在
+$w\in A^*$ 处可由在一个单位面积的基本单元上积分得到，
+其值为 $\widehat f_\alpha(w)$。
+同样由 Schwartz 衰减性知，这些系数绝对可和。
+在零点对 Fourier 级数求值得到
+\[
+ \sum_{a\in A}f_\alpha(a)=\sum_{w\in A^*}\widehat f_\alpha(w).
+\]
+代入 \eqref{energy:input} 中的两个插值条件，
+并单独提出零点处的项，即得 \eqref{energy:poisson}。
+\end{proof}
+
+\subsection{仅使用中心密度的 Fourier 比较}
+
+设 $\mathcal C\subset\mathbb R^2$ 局部有限，置
+$\mathcal C_R=\mathcal C\cap B_R$ 和 $N_R=\#\mathcal C_R$，并假定
+$N_R/(\pi R^2)\to1$。
+特别地，$N_R>0$ 对所有充分大的 $R$ 成立。
+
+\begin{lemma}[零点附近的 Fourier 质量]
+\label{energy:low-frequency}
+对每个固定的 $\varepsilon>0$，指数和
+$M_R(\xi)=\sum_{x\in\mathcal C_R}e^{2\pi i x\cdot\xi}$ 满足
+\begin{equation}
+ \liminf_{R\to\infty}\frac1{N_R}
+ \int_{|\xi|\le\varepsilon}|M_R(\xi)|^2\,d\xi\ge1.
+ \label{energy:fourier-mass}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+固定 $d>0$，取光滑紧支撑函数 $\phi$，
+使 $0\le\phi\le1$，且在 $B_1$ 上等于一，支撑包含在
+$B_{1+d}$ 中。Fourier 反演给出
+\[
+ \int_{\mathbb R^2}M_R(\xi)R^2\widehat\phi(R\xi)\,d\xi
+ =\sum_{x\in\mathcal C_R}\phi(x/R)=N_R.
+\]
+由于和式有限，且
+$\widehat\phi$ 属于 Schwartz 类，故积分绝对收敛。初等界 $|M_R|\le N_R$
+表明，将积分限制在 $|\xi|\le\varepsilon$ 时所略去的积分
+的模至多为
+\[
+ N_R\int_{|u|>\varepsilon R}|\widehat\phi(u)|\,du
+ =N_R\delta_R,\qquad \delta_R\longrightarrow0.
+\]
+因此，由 Cauchy--Schwarz 不等式和 Plancherel 定理，对所有充分
+大的 $R$，有
+\begin{align*}
+ N_R^2(1-\delta_R)^2
+ &\le
+ \left(\int_{|\xi|\le\varepsilon}|M_R(\xi)|^2\,d\xi\right)
+ \left(\int_{\mathbb R^2}|R^2\widehat\phi(R\xi)|^2\,d\xi\right)\\
+ &=R^2\|\phi\|_2^2
+ \int_{|\xi|\le\varepsilon}|M_R(\xi)|^2\,d\xi.
+\end{align*}
+由于 $\|\phi\|_2^2\le\pi(1+d)^2$，除以 $N_R$ 并取
+下极限即得下界 $(1+d)^{-2}$。
+令 $d\downarrow0$。这一论证仅用到了点数 $N_R$ 及
+参与求和的每个点均位于 $B_R$ 内这一事实。
+\end{proof}
+
+\begin{proposition}[仅依赖于密度的线性规划]
+\label{energy:lp}
+设 $f$ 为 $\mathbb R^2$ 上的实值偶 Schwartz 函数，满足
+$\widehat f\ge0$，又设 $\mathcal C$ 局部有限且满足
+$N_R/(\pi R^2)\to1$。则
+\begin{equation}
+ \liminf_{R\to\infty}\frac1{N_R}
+ \sum_{\substack{x,y\in\mathcal C_R\\x\ne y}}f(x-y)
+ \ge\widehat f(0)-f(0).
+ \label{energy:lp-bound}
+\end{equation}
+若将和式中的各项换为
+$\Phi(x-y)$，其中 $\Phi(z)\ge f(z)$ 对每个 $z\ne0$ 都成立，则同一下界仍成立。
+\end{proposition}
+
+\begin{proof}
+由 Fourier 反演及 $\mathcal C_R$ 的有限性得出精确恒等式
+\[
+ \sum_{x,y\in\mathcal C_R}f(x-y)
+ =\int_{\mathbb R^2}\widehat f(\xi)|M_R(\xi)|^2\,d\xi.
+\]
+记 $a=\widehat f(0)\ge0$。若 $a=0$，右端已是
+非负的。若 $a>0$，固定 $0<\delta<a$ 并选取 $\varepsilon>0$
+使得 $\widehat f(\xi)\ge a-\delta$ 在 $|\xi|\le\varepsilon$ 时成立。
+由补集上的非负性与
+引理~\ref{energy:low-frequency} 可知，将上式
+除以 $N_R$ 后所得的下极限至少为 $a-\delta$。
+令 $\delta\downarrow0$，即证得包含对角项时的下界 $a$。
+恰有 $N_R$ 个对角项，每个都等于 $f(0)$。
+去掉这些项即证得 \eqref{energy:lp-bound}。关于
+$\Phi$ 的断言由对有限和逐项比较即得。
+\end{proof}
+
+在前提 \eqref{energy:input} 下，由引理~\ref{energy:reciprocal}
+和命题~\ref{energy:lp} 得
+\begin{equation}
+ \liminf_{R\to\infty}\frac1{N_R}
+ \sum_{\substack{x,y\in\mathcal C_R\\x\ne y}}e^{-\pi\alpha|x-y|^2}
+ \ge \sum_{a\in A\setminus\{0\}}e^{-\pi\alpha|a|^2}
+ \qquad(\alpha>0).
+ \label{energy:gaussian}
+\end{equation}
+余下的论证只对非负核作混合，
+无须对辅助函数本身积分。
+
+\subsection{不要求零点处有界的正混合}
+
+下一个引理是关于完全单调函数的经典 Bernstein
+表示，见 \cite[定理~8]{Widder1931}。
+关于使用 Taylor 系数和阶梯函数的一个相关构造，
+见 \cite[第~I--II~节]{Dubourdieu1940}。这里针对开
+半直线给出详细论证，其中用到的局部有限测度的总质量可能
+无穷大，且在零点处可能有原子。
+
+\begin{lemma}[正 Laplace 表示]
+\label{energy:laplace}
+设 $g:(0,\infty)\to[0,\infty)$ 光滑，且
+$(-1)^j g^{(j)}(s)\ge0$ 对每个整数 $j\ge0$ 和每个 $s>0$ 成立。
+则存在局部有限的正 Borel 测度 $\nu$，它定义在 $[0,\infty)$ 上，
+使得
+\begin{equation}
+ g(s)=\int_{[0,\infty)}e^{-st}\,d\nu(t)\qquad(s>0).
+ \label{energy:laplace-representation}
+\end{equation}
+积分对每个 $s>0$ 都是有限的，而质量 $\nu([0,\infty))$
+未必有限。
+\end{lemma}
+
+\begin{proof}
+固定 $l>0$，置 $q(x)=g(l-x)$，其中 $0\le x<l$。
+$q$ 的各阶导数均非负。由 Taylor 定理得
+\[
+ q(x)=\sum_{j=0}^m b_j(l)x^j+R_m(x),\qquad
+ b_j(l)=\frac{(-1)^j g^{(j)}(l)}{j!}\ge0,
+\]
+其中
+\[
+ R_m(x)=\frac1{m!}\int_0^x q^{(m+1)}(u)(x-u)^m\,du\ge0.
+\]
+对于 $0<x<y<l$ 和 $0\le u\le x$，
+$(x-u)/(y-u)\le x/y$。因此，比较两个非负的余项积分
+可得
+\[
+ 0\le R_m(x)\le(x/y)^mR_m(y)\le(x/y)^m g(l-y).
+\]
+右端趋于零。所以
+$g(l-x)=\sum_{j\ge0}b_j(l)x^j$ 对每个 $0\le x<l$ 成立。
+
+对正整数 $l$，定义局部有限的正测度
+\[
+ \nu_l=\sum_{j\ge0}b_j(l)l^j\delta_{j/l}.
+\]
+在 $x=le^{-s/l}<l$ 处对刚证得的恒等式求值，得到
+\begin{equation}
+ L_l(s):=\int e^{-st}\,d\nu_l(t)
+ =g\bigl(l(1-e^{-s/l})\bigr)\longrightarrow g(s)
+ \qquad(s>0).
+ \label{energy:approximate-transform}
+\end{equation}
+对每个 $T>0$，
+$\nu_l([0,T])\le e^T L_l(1)$，且关于 $l$ 一致有界。
+我们明确写出这里所用的初等测度紧性论证。
+将累积分布函数 $H_l(t)=\nu_l([0,t])$ 以零延拓到
+$t<0$。取一个对角子列，使 $H_l(q)$ 收敛到 $a(q)$，
+对每个有理数 $q$ 都如此，这是因为在每个固定有理数处的取值有界。
+右连续单调不减函数
+\[
+ H(t)=\inf_{\substack{q>t\\q\in\mathbb Q}}a(q)
+\]
+在 $t<0$ 时为零，且定义了一个局部有限的 Stieltjes 测度 $\nu$，
+其支撑包含在 $[0,\infty)$ 中。用有理数从两侧夹逼，得到
+$H_l(t)\to H(t)$ 在 $H$ 的每个连续点处成立。
+然后在紧区间上作阶梯函数逼近，选取连续点
+作为区间端点，可得
+\[
+ \int\psi\,d\nu_l\longrightarrow\int\psi\,d\nu
+ \qquad\bigl(\psi\in C_c([0,\infty))\bigr)
+\]
+沿这同一个子列成立。对于含零点的区间，同样的
+论证从一个负的端点开始，因而会保留
+零点处可能有的原子。
+
+还需从紧支撑检验函数过渡到 Laplace 变换。
+固定 $s>0$，置 $C_s=\sup_l L_l(s/2)<\infty$。
+由紧支撑非负截断函数及上述收敛性
+得 $\int e^{-st/2}\,d\nu(t)\le C_s$。
+因此，对于 $\mu=\nu_l$ 和 $\mu=\nu$ 两种情形，均有
+\[
+ \int_{t>T}e^{-st}\,d\mu(t)\le C_s e^{-sT/2}.
+\]
+将紧支撑检验函数的收敛结论用于 $e^{-st}$ 的一个连续截断，
+使其在 $[0,T]$ 上等于原函数，再令 $T\to\infty$。
+可知 $L_l(s)\to\int e^{-st}\,d\nu(t)$ 沿所选的
+子列成立。将它与 \eqref{energy:approximate-transform} 结合，
+就证明了 \eqref{energy:laplace-representation} 对每个 $s>0$ 成立。
+此子列的选取与 $s$ 无关。
+\end{proof}
+
+\subsection{下极限、奇异相互作用与最小值的取到}
+
+我们现在仅以
+\eqref{energy:input} 为前提证明能量定理。一旦第~\ref{sec:construction}--\ref{sec:global-signs}~节
+证明了这个前提，引理~\ref{energy:reciprocal} 也就完成了
+对全部参数成立的高斯定理的证明。
+
+\begin{proof}[由 \eqref{energy:input} 证明定理~\ref{thm:universal}]
+
+取引理~\ref{energy:laplace} 给出的 $\nu$。
+任取序列 $R_n\to\infty$，舍去有限多项
+使 $N_{R_n}>0$ 成立，并置
+\[
+ A_n(t)=\frac1{N_{R_n}}
+ \sum_{\substack{x,y\in\mathcal C_{R_n}\\x\ne y}}
+ e^{-t|x-y|^2},\qquad
+ L(t)=\sum_{a\in A\setminus\{0\}}e^{-t|a|^2}.
+\]
+这些都是关于 $t\ge0$ 的非负 Borel 函数。
+对每个 $t>0$，在 \eqref{energy:gaussian} 中取 $\alpha=t/\pi$ 得
+$\liminf_n A_n(t)\ge L(t)$。
+这在 $t=0$ 时也成立，因为
+$A_n(0)=N_{R_n}-1\to\infty=L(0)$。
+利用 $g$ 的恒等式，再依次应用 Fatou 引理和 Tonelli 定理，
+即得
+\begin{align*}
+ &\liminf_n\frac1{N_{R_n}}
+ \sum_{\substack{x,y\in\mathcal C_{R_n}\\x\ne y}}g(|x-y|^2)\\
+ &\qquad=\liminf_n\int A_n(t)\,d\nu(t)
+ \ge\int\liminf_n A_n(t)\,d\nu(t)
+ \ge\int L(t)\,d\nu(t)
+ =\sum_{a\in A\setminus\{0\}}g(|a|^2).
+\end{align*}
+每一步在扩充非负实数系中都成立。
+局部有限性使得各个圆盘上的和均为有限和，并且不同点之间的
+距离为正，故 $g$ 在零点处可能有的奇性
+不会出现在有限和中。我们并未对各个
+高斯参数选取公共的极小化序列，因为相应的下界沿每个
+半径序列都成立。由于序列 $R_n$ 是任意的，就得到了
+半径取遍所有值时的下极限不等式。
+
+最后，选取 $A$ 的一个有界基本单元，使其
+闭包包含零点。其面积为一。将它的各个平移副本与半径
+相差一个基本单元直径的圆盘作比较，可证得
+$\#(A\cap B_R)/(\pi R^2)\to1$。
+对任一固定的 $v\in A\setminus\{0\}$，用 $N_R(v)$ 表示这样的点的个数，
+即 $x\in A\cap B_R$ 且 $x+v\in B_R$，则有
+\[
+ \#(A\cap B_{R-|v|})\le N_R(v)\le\#(A\cap B_R),
+\]
+其中 $R>|v|$。因此 $N_R(v)/\#(A\cap B_R)\to1$。
+对任何有限集 $D\subset A\setminus\{0\}$，仅保留
+$D$ 中的有序位移，所得下极限至少为
+$\sum_{v\in D}g(|v|^2)$。对 $D$ 取上确界，便得到
+完整的格和，即使它发散也如此。
+反过来，对每个 $x\in A\cap B_R$，其有限邻点和
+至多为整个非负格和。当该格和有限时，
+取平均即得到与下界一致的上界。这些观察证明了
+关于格情形下极限的断言。
+\end{proof}
+
+\section{高斯插值构造}\label{sec:construction}
+
+还需证明式~\eqref{energy:input} 对 $\alpha\ge1$ 成立。
+我们在一个周期性的半径平方集合上指定函数值和导数，
+借此构造一对互为 Fourier 变换的函数。有限部分采用三角函数列，
+较强的高斯阻尼使这些列的函数值和导数在其所属的
+模 $36$ 剩余类中后续节点处的贡献小到足以求和。
+无穷部分采用的每一列各有一个可去极点。它们的谱公式
+将给出关于列指标的一致界，从而提供
+一次性求解所有插值方程所需的条件。
+
+沿用 Fourier 变换约定、$b=\sqrt3/2$ 以及格 $A$，定义见
+引言。置
+\[
+ B=b^{-2}=\frac43,\quad
+ h=\frac{17}{50},\quad H=\frac{27}{50},\quad
+ \eta=H-h=\frac15,\qquad s=b|x|^2.
+\]
+对频率空间中的径向函数也采用同样的坐标 $s=b|\xi|^2$。
+撇号表示对这一标量坐标求导。
+由关于余体积为一和旋转四分之一周的对偶性的计算，即
+第~\ref{energy:section} 节中的计算可知，$A$ 和 $A^*$ 的半径集合相同。
+对于前面给出的 $A$ 的基，半径平方坐标恰好是
+$m^2+mn+n^2$ 的非负取值。
+
+定义
+\begin{align*}
+ I&=\{0,1,3,4,7,9,12,13,16,19,21,25,27,28,31\},\\
+ \mathcal N&=(36\mathbb Z+I)\cap(0,\infty),\\
+ f&=\{1,3,4,7,9,12,13,16,19,21\},\qquad
+ T=\mathcal N\setminus f,\qquad L=\{0\}\cup f.
+\end{align*}
+每个非零格点的半径平方坐标都属于 $\mathcal N$。
+事实上，模 $3$ 时这个二次型等于 $(m-n)^2$。若 $m-n$
+不被 $3$ 整除，则该二次型模 $9$ 的余数是 $1,4,7$ 之一。若
+$m=n+3j$，则该二次型等于 $3n^2$（模 $9$），从而其余数为 $0$ 或 $3$。
+模 $4$ 时，根据
+$m,n$ 的奇偶性和剩余类逐一检查可知，可能的值为 $0,1,3$。用中国剩余
+定理合并这两张表，便恰好得到上列剩余类集合 $I$。我们在
+这个超集上施加插值条件，无须其中的每个元素
+都对应一个实际的格点壳层。
+
+置
+\[
+ \kappa=\pi/36,\qquad t_j=j/18,\qquad
+ P(s)=\prod_{a\in I}(2\sin\kappa(s-a))^2
+      =\sum_{j=-15}^{15}P_j e^{i\pi t_js}.
+\]
+零点恰为 $36\mathbb Z+I$，每个零点的阶数都是二。
+对一个零点 $n$，由下式定义 $Q_n>0$ 和 $D_n\in\mathbb R$，
+\begin{equation}
+ P(n+u)=Q_nu^2(1+D_nu+O(u^2)).
+ \label{analytic:local-product}
+\end{equation}
+$Q_n$ 和 $D_n$ 都是以 $36$ 为周期的。
+下文的有理尾部列及其高斯谱处理方法
+改编自 \cite[引理~2.1 和命题~2.2]{SharpPlanar2026} 以及
+\cite[引理~2.2 和~2.4]{UniversalTriangular2026}。
+成对出现的二阶极点和一阶极点也见于
+\cite[命题~9.6]{CohnKumar2007} 和
+\cite[公式~(1.2)--(1.3)]{CarneiroLittmannVaaler2013} 的一维构造。
+对每一侧 $i=1,2$，由下式引入一个输入径向函数 $U_i$，
+\begin{align}
+ U_i(s)={}&e^{-\pi Hs}P(s)\sum_{n\in L}
+ \left(c_{i,n}\kappa^2\csc^2\kappa(s-n)
+                 +d_{i,n}\kappa\cot\kappa(s-n)\right)
+       +C_i e^{-\pi hs}P(s)\notag\\
+ &+e^{-\pi hs}P(s)\sum_{n\in T}
+ \left(\frac{c_{i,n}}{(s-n)^2}+\frac{d_{i,n}}{s-n}\right).
+ \label{analytic:input-functions}
+\end{align}
+对每个表观极点都用连续性消去奇性。尾部
+系数列将属于 $\ell^1(T;\mathbb R^2)$，其范数为
+$\sum_{n\in T}(|c_{i,n}|+|d_{i,n}|)$。固定
+\[
+ c_{1,0}=c_{2,0}=\frac{11}{25},\quad
+ d_{1,0}=d_{2,0}=0,\qquad
+ C_1=-\frac3{500},\quad C_2=\frac3{500}.
+\]
+记号 $U_i(s)$ 表示的函数与
+$x\mapsto U_i(b|x|^2)$ 相同。Fourier 变换始终针对
+定义在 $\mathbb R^2$ 上的后一个函数。定义
+\[
+ F_1=U_1+\widehat U_2,\qquad F_2=U_2+\widehat U_1,
+ \qquad J_i(s)=e^{\pi hs}F_i(s).
+\]
+谱论证将证明，对任何可和的系数列，$U_i$ 和 $F_i$ 均为实值径向
+Schwartz 函数，且 $F_2=\widehat F_1$。
+除去高斯因子后的函数 $J_i$ 未必是 Schwartz 函数。
+
+对于 $\alpha\ge1$，置
+\[
+ z=\frac1{\pi(\alpha/b-h)}>0,
+ \qquad G_z(s)=Q_1z e^{(1-s)/z}.
+\]
+我们的插值方程为
+\begin{align}
+ J_1(n)&=G_z(n),& J_1'(n)&=G_z'(n),\notag\\
+ J_2(n)&=0,& J_2'(n)&=0
+       &&(n\in\mathcal N).
+ \label{analytic:all-positive-jets}
+\end{align}
+符号论证还将证明
+$J_1(s)\le G_z(s)$ 及 $J_2(s)\ge0$ 对 $s\ge0$ 成立。
+于是，$F_1/(Q_1ze^{1/z})$ 即为所需的高斯下界函数，因为
+\[
+ e^{-\pi hs}G_z(s)/(Q_1ze^{1/z})
+ =e^{-(\pi h+1/z)s}=e^{-\pi\alpha|x|^2}.
+\]
+下文的无穷系统将在使用任何节点之间的估计之前，
+精确实现所有喷射条件。
+
+\subsection{插值列的谱测度}
+
+我们建立各列的精确谱公式，并证明
+可和系数列定义了 Schwartz 函数。这些事实为
+该无穷插值系统和逐项求导提供了依据。
+
+对有限复测度 $\mu$，设其定义在 $[-5/6,5/6]$ 上，若反射
+将它变为其复共轭，则称该测度为共轭对称的。
+此时 $\int e^{i\pi ts}\,d\mu(t)$ 在 $s$ 为实数时取实值。
+其折叠测度为
+\[
+ \mu_+=\mu(\{0\})\delta_0+2\mu|_{(0,5/6]},
+ \qquad
+ \int e^{i\pi ts}\,d\mu(t)
+ =\operatorname{Re}\int_{[0,5/6]}e^{i\pi ts}\,d\mu_+(t).
+\]
+零点处的原子不加倍。这两个
+测度的全变差相同，因为零点处的原子质量为实数，而正频率和
+负频率部分的全变差相等。
+
+对于 $n\in L$，考虑将表观极点
+消去后得到的在实轴上取实值的整函数列，
+\[
+ A_n(s)=\kappa^2 P(s)\csc^2\kappa(s-n),\qquad
+ B_n(s)=\kappa P(s)\cot\kappa(s-n).
+\]
+置 $b_j=2-\mathbf1_{j=0}$。它们的折叠谱测度是原子测度，
+原子位于 $t_j$，其中 $0\le j\le15$，相应的质量分别为
+\begin{align}
+ M_{j;c,n}
+ &=-4\kappa^2b_j
+     \sum_{l=j+1}^{15}(l-j)P_l e^{i\pi(t_l-t_j)n},
+ \label{analytic:atomic-c}\\
+ M_{j;d,n}
+ &=i\kappa b_j\left(P_j+
+     2\sum_{l=j+1}^{15}P_l e^{i\pi(t_l-t_j)n}\right).
+ \label{analytic:atomic-d}
+\end{align}
+列 $P(s)$ 本身的折叠质量为 $V_j=b_jP_j$。
+
+为证明这些恒等式，置 $u=s-n$、$Y=e^{2i\kappa u}$ 及
+$a_l=P_l e^{i\pi t_ln}$。Laurent 多项式
+$P(n+u)=\sum_l a_lY^l$ 含有因子 $(Y-1)^2$。此外，
+\[
+ \csc^2\kappa u=-\frac{4Y}{(Y-1)^2},\qquad
+ \cot\kappa u=i\left(1+\frac2{Y-1}\right).
+\]
+因此，这些乘积都是 Laurent 多项式。在无穷远处展开，
+\[
+ \frac{Y}{(Y-1)^2}=\sum_{r\ge1}rY^{-r},\qquad
+ \frac1{Y-1}=\sum_{r\ge1}Y^{-r},
+\]
+可知在这些乘积中 $Y^j$（$j\ge0$）的系数分别为
+$-4\kappa^2\sum_{l>j}(l-j)a_l$ 和
+$i\kappa(a_j+2\sum_{l>j}a_l)$。
+将 $Y^j$ 换回 $e^{i\pi t_js}$，折叠后便得到
+式~\eqref{analytic:atomic-c}--\eqref{analytic:atomic-d}。
+负频率的系数是相应正频率系数的共轭。
+为求完整起见，注意到由 $P(n)=P'(n)=0$ 可得
+\[
+ P_0+2\operatorname{Re}\sum_{l>0}a_l=0,
+ \qquad \operatorname{Im}\sum_{l>0}l a_l=0.
+\]
+所以，如折叠所要求的，上述两个零频质量均为实数。
+
+对于 $n\in T$，另外两个未经阻尼的列为
+\[
+ C_n(s)=\frac{P(s)}{(s-n)^2},\qquad
+ D_n^{\mathrm{col}}(s)=\frac{P(s)}{s-n},
+\]
+同样以连续延拓赋值。它们的折叠谱测度
+绝对连续。当
+$t\in(t_{j-1},t_j)$，$1\le j\le15$ 时，密度分别为
+\begin{align}
+ \rho_{c,n}(t)
+ &=-2\pi^2\sum_{l=j}^{15}(t_l-t)P_l
+                     e^{i\pi(t_l-t)n},\label{analytic:tail-c}\\
+ \rho_{d,n}(t)
+ &=2i\pi\sum_{l=j}^{15}P_l
+                     e^{i\pi(t_l-t)n}.\label{analytic:tail-d}
+\end{align}
+事实上，对实数 $a$，有向积分恒等式
+\begin{align*}
+ \frac{e^{i\pi au}-1}{u}
+ &=i\pi\int_0^a e^{i\pi tu}\,dt,\\
+ \frac{e^{i\pi au}-1-i\pi au}{u^2}
+ &=-\pi^2\int_0^a(a-t)e^{i\pi tu}\,dt
+\end{align*}
+先对 $u\ne0$ 成立，再由连续性知对 $u=0$ 也成立。
+当 $a<0$ 时，按通常的积分定向，
+这些恒等式仍然成立。由于 $\sum_l a_l=\sum_l t_la_l=0$，将这些恒等式
+取 $a=t_l$，配以系数 $a_l$ 求和即得所述的列。
+将 $u$ 替换为 $s-n$ 就得到
+式~\eqref{analytic:tail-c}--\eqref{analytic:tail-d} 中的相位。负频率部分的
+密度是正频率部分的密度作反射后的
+共轭。这些测度即使在零点也绝对连续，
+其密度在端点处的值无关紧要。特别地，折叠时
+无须加入零频原子。
+
+依赖于 $n$ 的相位因子的模为一。因此，任一折叠测度
+在 $[t_{j-1},t_j]$ 上的变差均以下列向量的
+相应分量为上界，
+\begin{equation}\label{analytic:tail-variation}
+ \begin{gathered}
+ W_{j,*}=\left(
+  2(\pi/18)^2\sum_{l=j}^{15}(l-j+\tfrac12)|P_l|,
+  (2\pi/18)\sum_{l=j}^{15}|P_l|\right),
+ \\ W_{0,*}=(0,0).
+ \end{gathered}
+\end{equation}
+对于第一分量，在这个区间上对 $t_l-t$ 积分即得
+$(l-j+1/2)/18^2$。对于第二分量，区间长度为 $1/18$。
+这些界对每个正的尾部节点 $n$ 一致成立，
+无论该节点有多大。
+
+\subsection{Schwartz 收敛与 Fourier 波}
+
+对 $k>0$ 和 $|t|\le5/6$，置
+\[
+ \Phi_{k,t}(x)=e^{-\pi b(k-it)|x|^2},\qquad x\in\mathbb R^2.
+\]
+对每对多重指标 $\beta,\gamma$，都存在一个有限
+常数 $C_{\beta,\gamma,k}$，与 $t$ 无关，使得
+\begin{equation}\label{analytic:schwartz-uniform}
+ \sup_{x\in\mathbb R^2}
+  |x^\beta\partial_x^\gamma\Phi_{k,t}(x)|
+ \le C_{\beta,\gamma,k}.
+\end{equation}
+这一点可直接看出。高斯函数求导后得到一个多项式，
+它以 $x$ 为变量，系数是 $b(k-it)$ 的多项式，再乘以原来的
+高斯函数。这些系数在该紧频率
+区间上一致有界，而高斯函数的绝对值为
+$e^{-\pi bk|x|^2}$。任意多项式乘以这个固定的衰减高斯函数
+都是有界的。
+
+因此，关于有限测度对 $\Phi_{k,t}$ 积分定义了一个
+Schwartz 函数，其 $(\beta,\gamma)$ 半范数至多为
+$C_{\beta,\gamma,k}$ 与该测度的全变差之积。
+由同样的界可知，可以在积分号下求导。
+特别地，定义
+\[
+ w_c=\sum_{j=1}^{15}W_{j,c},\qquad
+ w_d=\sum_{j=1}^{15}W_{j,d}.
+\]
+对任意满足
+$\sum_{n\in T}(|c_n|+|d_n|)<\infty$ 的实数序列，尾部测度的级数
+按全变差收敛，且其全变差至多为
+\[
+ w_c\sum_{n\in T}|c_n|+w_d\sum_{n\in T}|d_n|.
+\]
+因此，相应的函数级数在每个
+Schwartz 半范数下都收敛。这就对任意
+可和系数证明了所断言的收敛性，无须施加诸如
+$\sum n^r|c_n|<\infty$ 之类的矩条件。这也为在每个节点处求可去奇点的
+延拓值和导数提供了依据。等价地，在施加阻尼之前，
+每个积分的 $r$ 阶导数（关于 $s$）在实轴上
+均以 $(5\pi/6)^r$ 乘以相应测度的全变差为界，且该界关于 $n$ 一致。
+有限多个原子列不会再引起收敛性问题。
+
+采用 Fourier 核 $e^{-2\pi ix\cdot\xi}$ 时，二维的高斯
+积分为
+\begin{equation}\label{analytic:complex-gaussian}
+ \widehat\Phi_{k,t}(\xi)
+ =\frac1{b(k-it)}
+   \exp\left(-\frac{\pi|\xi|^2}{b(k-it)}\right).
+\end{equation}
+对正实参数 $a$，一维恒等式
+$\widehat{e^{-\pi ax^2}}(\xi)=a^{-1/2}e^{-\pi\xi^2/a}$ 的推导
+只须对 Fourier 积分关于 $\xi$ 求导，作分部积分，
+再利用 $\int e^{-\pi ax^2}\,dx=a^{-1/2}$ 在 $\xi=0$ 时给出的初值。
+将两个这样的一维积分相乘即得到二维
+公式。该公式两边作为 $a$ 的函数在半平面
+$\operatorname{Re}a>0$ 上都是全纯的，因为在紧子集上，每阶参数导数都有一个共同可积的
+高斯上界。由恒等定理，
+公式延拓到该半平面，由此得到
+式~\eqref{analytic:complex-gaussian}，其中 $a=b(k-it)$。
+这段论证同时确定了 Fourier 变换的归一化和复数
+前置因子，在二维情形不会产生平方根分支的歧义。
+
+记 $s=b|\xi|^2$、$B=b^{-2}$，并置
+\begin{equation}\label{analytic:fourier-wave}
+ X_k(t)=\frac{B}{k^2+t^2},\qquad
+ \lambda_k(t)=\frac{k+it}{b(k^2+t^2)},\qquad
+ \zeta_{k,v}(t)=-tX_k(t)+i\bigl(kX_k(t)-v\bigr).
+\end{equation}
+除以 $e^{-\pi vs}$ 后，
+式~\eqref{analytic:complex-gaussian} 的右端恰为
+$\lambda_k(t)e^{i\pi\zeta_{k,v}(t)s}$。
+Fourier 变换与上述测度积分可交换，这是由
+Fubini 定理得到的，因为 $\int|\Phi_{k,t}(x)|\,dx=1/(bk)$ 对 $t$ 一致成立。
+它与尾部列的求和也可交换，这可由同样的
+控制估计或由 Schwartz 空间中的收敛性推出。
+在互为相反数的频率处，变换后的波互为共轭，故可使用
+相同的折叠测度，随后再取实部。
+
+当 $k,v\in\{h,H\}$ 时，附加的衰减指数为正。
+事实上，$kX_k(t)$ 随 $t^2$ 增大而减小，它
+与 $v$ 的差在 $|t|=5/6$ 时达到最小值。取 $h=17/50$ 和 $H=27/50$，
+则对应于 $(k,v)=(h,h),(h,H),(H,h),(H,H)$ 的四个端点差值
+分别为
+\[
+ \frac{100079}{455650},\quad
+ \frac{8949}{455650},\quad
+ \frac{216419}{554650},\quad
+ \frac{105489}{554650}.
+\]
+特别地，它们都为正。变换后尚未除去高斯因子的波
+也满足一致的 Schwartz 界，因为它们的高斯参数
+$1/(b(k-it))$ 构成开右半平面的一个紧子集。
+因此，所有输入函数及其变换都是实值径向
+Schwartz 函数。若 $U_1,U_2$ 表示两个完整的输入和，
+则
+\[
+ F_1=U_1+\widehat U_2,\qquad F_2=U_2+\widehat U_1
+ \quad\Longrightarrow\quad \widehat F_1=F_2,
+\]
+因为 Fourier 反演给出 $\widehat{\widehat U_2}(x)=U_2(-x)$，
+而 $U_2$ 为径向函数。
+
+\subsection{喷射与重复节点}
+
+在正节点 $n$ 处，令 $v=H$（在 $f$ 上）且 $v=h$（在 $T$ 上）。
+将以 $n$ 为中心的输入除以 $e^{-\pi vs}$ 后，
+它在 $n$ 处的值和一阶导数为
+\begin{equation}\label{analytic:direct-jets}
+ Q_n\bigl(c_n,d_n+D_nc_n\bigr).
+\end{equation}
+对于有理列，这可直接由
+式~\eqref{analytic:local-product} 看出。对于三角函数列，则利用
+\[
+ \kappa^2\csc^2\kappa u=u^{-2}+O(1),\qquad
+ \kappa\cot\kappa u=u^{-1}+O(u).
+\]
+其他每个直接列在 $n$ 处的值和一阶导数均为零，
+但属于模 $36$ 同一剩余类的三角函数列除外。
+直接常数列 $P$ 在该处总有一个二重零点。
+
+对除去高斯因子后的任一附加贡献 $Z(s)$，要消去其喷射，
+所需的系数修正为
+\[
+ Q_n^{-1}\bigl(-Z(n),D_nZ(n)-Z'(n)\bigr).
+\]
+将此公式用于
+式~\eqref{analytic:fourier-wave} 中的一个 Fourier 波，恰得
+\begin{equation}\label{analytic:transformed-jet}
+ Q_n^{-1}\lambda_k(t)e^{i\pi\zeta_{k,v}(t)n}
+       \bigl(-1,D_n-i\pi\zeta_{k,v}(t)\bigr).
+\end{equation}
+关于折叠测度积分，再取实
+部，就得到变换部分对系数方程的全部
+贡献。
+
+在尾部还有一个额外的直接贡献。
+当 $n\in L$ 时，相应的正的重复极点恰为
+$m=n+36l$，$l\ge1$。它们全都属于 $T$，因为 $0\le n\le21$。
+在这样的 $m$ 处，除以 $e^{-\pi hs}$。原有阻尼 $H$
+留下因子 $e^{-\pi\eta s}$，故此重复列的喷射为
+\[
+ Q_m e^{-\pi\eta m}
+     \bigl(c_n,d_n+(D_m-\pi\eta)c_n\bigr).
+\]
+用前述公式中的尾部系数坐标，
+即式~\eqref{analytic:direct-jets} 中的坐标，上式写成
+$e^{-\pi\eta m}(c_n,d_n-\pi\eta c_n)$。
+因此，必须从所需系数中\emph{减去}这一项，这里的系数对应于
+$m$。这也包括以 $0$ 为中心的列，并未出现除以一个
+不受控制的商 $Q_m/Q_n$ 的情形。
+没有其他直接交叉项，因为不同剩余类的列
+在 $m$ 处无极点，而有理列只可能有其自身的极点。
+从有限系数列到可和尾部系数列的诱导映射的
+范数至多为
+\begin{equation}\label{analytic:repetition-norm}
+ (1+\pi\eta)\sum_{l\ge1}e^{-36\pi\eta l}
+ =\frac{1+\pi\eta}{e^{36\pi\eta}-1},
+\end{equation}
+这是因为 $e^{-\pi\eta n}\le1$ 对 $n\in L$ 成立。
+
+最后令 $G(s)=Q_1z e^{(1-s)/z}$，其中 $z>0$ 按高斯
+参数所对应的定义选取。于是，在使用
+阻尼 $v$ 的节点处，除去相应因子后的目标为 $e^{\pi(v-h)s}G(s)$（第 $1$ 侧）或零（第 $2$ 侧）。
+将式~\eqref{analytic:direct-jets} 的逆映射用于这一目标，
+得到
+\begin{equation}\label{analytic:target-jet}
+ \frac{Q_1}{Q_n}e^{\pi(v-h)n+(1-n)/z}
+    \bigl(z,-1+(\pi(v-h)-D_n)z\bigr).
+\end{equation}
+于是，式~\eqref{analytic:transformed-jet} 和
+式~\eqref{analytic:target-jet} 再配合减去重复
+列的贡献，就在每个正节点精确施加了所需的函数值和
+一阶导数条件。对于任意可和的尾部
+系数，上述谱测度变差界与 Schwartz 界
+保证了导出这些方程时所用的所有操作都是合法的。
+
+
+\section{一个有限原子证书}
+\label{sec:finite-certificate}
+
+无穷插值问题将通过扰动一个有限
+系统来求解。其未知量为下列各点处的函数值系数和导数系数，
+\[
+ f=\{1,3,4,7,9,12,13,16,19,21\}.
+\]
+因此每一侧有二十个未知坐标。本节构造
+有限系统的解，认证控制无穷修正所需的
+各项界，并验证在最初几个节点之间用到的
+多项式不等式。从这些有限的界推及
+整个半直线的分析论证将另行给出。
+
+本节所有向量范数都取各分量绝对值之和。矩阵
+范数为诱导范数，即各列绝对值和的最大值。
+若矩阵或向量外用绝对值符号而非范数符号，则表示
+逐项取绝对值。记号 $[g,S]=\max(g|S|)$ 表示
+非负行向量 $g$ 乘以 $|S|$ 后所得行向量的最大分量。
+
+\subsection{原子、喷射与有限系统}
+
+使用折叠矩阵 $M,V$，其定义见
+式~\eqref{analytic:atomic-c}--\eqref{analytic:atomic-d}，其中包含各列
+$c_n,d_n$（$n\in L$）以及单独的常数列 $V$。
+Fourier 波 $X_k,\lambda_k,\zeta_{k,v}$ 如
+式~\eqref{analytic:fourier-wave} 所示。
+对于折叠原子列 $S$，它对另一侧
+在 $n$ 处两个系数的变化所作的贡献为
+\begin{equation}
+ \mathcal R_{k,v}(n)S
+ =\frac1{Q_n}\operatorname{Re}
+ \sum_{j=0}^{15}
+ \lambda_k(t_j)e^{i\pi\zeta_{k,v}(t_j)n}
+ \begin{pmatrix}-1\\D_n-i\pi\zeta_{k,v}(t_j)\end{pmatrix}S_j.
+ \label{eq:finite-jet-map}
+\end{equation}
+事实上，直接系数在除去自身的阻尼后给出的喷射是
+$Q_n(c_n,d_n+D_nc_n)$。
+减去对侧的函数值 $u$ 和导数 $u'$，就使
+系数变化 $Q_n^{-1}(-u,D_nu-u')$，这恰好是
+式~\eqref{eq:finite-jet-map}。
+
+对于有限方程，取 $v=H$，并取 $k=H$（在 $M$ 上）和 $k=h$（在 $V$ 上）。
+将固定列 $c_0,d_0,C$ 排在最前，记所得
+二十行矩阵为 $(R_0\ R)$，其中 $R$ 为 $20$ 行 $20$ 列。
+固定的系数为 $c_{1,0}=c_{2,0}=0.44$、
+$d_{1,0}=d_{2,0}=0$ 及 $C_1=-0.006$、$C_2=0.006$。
+
+有限列采用阻尼 $H$，而规定的函数
+$J_i$ 采用阻尼 $h$。因此，为得到有限系统的系数对，
+首先将目标 $G_z(s)$ 乘以 $e^{\pi\eta s}$，然后对
+直接喷射映射~\eqref{analytic:direct-jets} 求逆。公式
+\eqref{analytic:target-jet} 给出了结果。它对高斯
+参数的依赖通过以下两个量体现，即
+$ze^{(1-n)/z}$ 和 $e^{(1-n)/z}$，其中 $n$ 遍历各节点。
+
+在有限逼近中，我们保留 $n=1,3,4,7$ 处的目标。
+其指数因子依次为 $1,w,u,p$，其中
+\[
+ w=e^{-2/z},\qquad u=e^{-3/z},\qquad p=e^{-6/z}.
+\]
+于是，保留的各目标对线性依赖于八个坐标
+\[
+ e=(z,1,zw,w,zu,u,zp,p)^{\mathsf T}.
+\]
+在其余六个有限节点 $9,12,13,16,19,21$ 处，这个逼近
+将目标对替换为零。精确插值条件
+不变。略去的目标对构成一个很小的残差，其界
+由引理~\ref{lem:finite-certificate} 给出，在
+第~\ref{sec:infinite} 节中通过无穷修正恢复。
+
+我们用一个多胞体包围所有这些高斯数据。置
+\[
+ Z=0.391,\quad W_*=0.0061,\quad \Delta_*=0.00018,
+ \quad U_*=0.00048,\quad P_*=0.0000003,
+\]
+并定义
+\begin{equation}
+ \begin{split}
+ \mathcal E=\{&(z,1,Zw-\Delta,w,a,u,r,p)^{\mathsf T}:\quad
+ 0\leq z\leq Z,\quad0\leq w\leq W_*,\quad
+ 0\leq\Delta\leq\Delta_*,\\[-2pt]
+ &0\leq u\leq U_*,\quad0\leq a\leq Zu,\quad
+ 0\leq r,p\leq P_*\}.
+ \end{split}
+ \label{eq:parameter-polytope}
+\end{equation}
+对于 $\alpha\geq1$ 和 $z=1/(\pi(\alpha/b-h))$，实际向量
+$e$ 属于 $\mathcal E$。下文的有限检验给出
+$1/(\pi(1/b-h))<Z$ 以及
+逐坐标成立的不等式 $(e^{-2/Z},e^{-3/Z},e^{-6/Z})<(W_*,U_*,P_*)$。
+剩余的坐标是 $\Delta=(Z-z)e^{-2/z}$，其最大值
+在 $z=\sqrt{1+2Z}-1$ 处取得，且小于 $0.00015<\Delta_*$。
+又有 $zp\leq p\leq P_*$，因为 $Z<1$。
+
+令 $\gamma_i e=(0.44,0,C_i)^{\mathsf T}e_2$。
+定义一个 $20$ 行 $8$ 列的目标矩阵 $Y_f$，其中除
+前四个节点 $n\in f$ 外的行对均为零。对于位列
+$j\in\{1,2,3,4\}$ 的节点，相应的行对由下式给出，
+\[
+ (Y_fe)_n=\frac{Q_1e^{\pi\eta n}}{Q_n}
+ \begin{pmatrix}e_{2j-1}\\-e_{2j}+(\pi\eta-D_n)e_{2j-1}\end{pmatrix}.
+\]
+令 $A_i$ 有二十三行，按 $c_n,d_n$ 的次序排列（遍历 $L$），
+最后一行为 $C$。用 $\gamma_i$ 固定其中规定的三行，并求解
+\begin{equation}
+ (A_1)_f=R(A_2)_f+R_0\gamma_2+Y_f,
+ \qquad
+ (A_2)_f=R(A_1)_f+R_0\gamma_1.
+ \label{eq:finite-system}
+\end{equation}
+下文关于逆矩阵的界证明其解存在且唯一。具体而言，置
+\[
+ U_\pm=(I\mp R)^{-1}
+          \bigl(Y_f+R_0(\gamma_2\pm\gamma_1)\bigr).
+\]
+则 $(A_1)_f=(U_++U_-)/2$ 且 $(A_2)_f=(U_+-U_-)/2$。
+回顾 $J_i=e^{\pi hs}F_i$。有限插值函数 $\widetilde J_i$
+按相同规则构造，但使用系数 $A_ie$，不使用尾部列。
+
+\subsection{有限个不等式}
+
+系数的界将用于控制无穷修正。对于
+符号估计，重要的是在去掉每个节点处
+规定的值和导数之后再比较曲率。设二阶连续
+可微函数 $\varphi$ 定义在一个包含 $m$ 和
+$m+v$ 的区间上，定义去掉喷射后的二阶差商余项
+\begin{equation}\label{eq:deleted-jet}
+ U_m[\varphi](v)=
+ \begin{cases}
+ \displaystyle\frac{\varphi(m+v)-\varphi(m)-v\varphi'(m)}{v^2},&v\ne0,\\[5pt]
+ \varphi''(m)/2,&v=0.
+ \end{cases}
+ \qquad
+ U_m[\varphi](v)=\int_0^1(1-t)\varphi''(m+tv)\,dt.
+\end{equation}
+该积分恒等式通过两次积分得到，对于
+$v$ 的两种符号都成立。这表明，若有 $|\varphi''|/2$ 在两点间
+线段上的上界，则它也是 $|U_m[\varphi](v)|$ 的上界。若两个函数在
+$m$ 处有相同的值和导数，则它们在 $m+v$ 处的差等于 $v^2$ 乘以
+二者差商余项的差。我们将把这个恒等式
+用于精确插值函数。这里先为有限逼近的
+差商余项建立多项式估计。
+
+对 $m\in\{1,3,4,7,9,12,13\}$，令 $y$ 分别取从
+$m$ 到以其为最近正节点的区间的两个端点的位移，这些区间取在
+$[0,\infty)$ 上。当 $m=1$ 时，两个取值是 $-1$ 和 $1$，在其余情形下
+则是到相邻正节点的带符号间隙的一半。
+对于函数
+$U_m[\widetilde J_i](y\tau)$，其二十次 Taylor 多项式是
+\begin{equation}
+ T_i(\tau;e)=\sum_{\ell=0}^{20}
+   \frac{\widetilde J_i^{(\ell+2)}(m)y^\ell}{(\ell+2)!}\tau^\ell.
+ \label{eq:finite-taylor-polynomial}
+\end{equation}
+各系数均为 $e$ 的线性函数。在例外情形 $m=y=1$ 下，
+用 $A(\tau)$ 和 $D(\tau)$ 分别表示 $-T_1$ 在 $z=0$ 和 $z=Z$ 处的值，这里固定
+$w,\Delta,r,p$ 和一个选定的容许对 $(a,u)$，取值条件见
+式~\eqref{eq:parameter-polytope}。沿这条线段只有 $z$ 变化。
+这里表示标量多项式的符号与系数矩阵
+$A_i$ 应予区分。
+
+矩阵 $W$ 见式~\eqref{analytic:tail-variation}，其列
+按 $(c,d)$ 的次序排列。它的第 $j$ 行给出单个尾部列的折叠谱测度在
+$[t_{j-1},t_j]$ 上积分得到的变差界，该界关于相应节点一致。
+置 $T_0=\{n\in T:25\le n<61\}$。
+
+我们使用三种包络。喷射包络控制插值
+系统的系数映射。曲率包络用相应的
+系数界加权后，控制极点列及变换后的常数项
+对下述函数的贡献的二阶导数绝对值的一半，该函数为
+$J_i$。Taylor 包络控制
+有限逼近 $\widetilde J_i$ 的差商 Taylor 展开在二十次处截断的误差。
+对于输入阻尼 $k\in\{h,H\}$，将直接波除以
+$e^{-\pi hs}$，将其 Fourier 变换除以 $e^{-\pi vs}$，其中
+$v\in\{h,H\}$。在频率 $t_j$ 处，以 $\ell=|\lambda_k(t_j)|$
+为变换后的波的振幅。令 $d_a,d_b$ 分别表示上述
+相除后的直接波与变换波的导数乘子的绝对值，$E_a,E_b$ 为这两种波的衰减率。
+具体而言，置
+\[
+ \begin{gathered}
+ \ell=\sqrt{X_k},\quad d_a=\pi\sqrt{t_j^2+(k-h)^2},\quad E_a=\pi(k-h),\\
+ d_b=\pi\sqrt{v^2+(B-2kv)X_k},\qquad E_b=\pi(kX_k-v).
+ \end{gathered}
+\]
+$n$ 处喷射包络对应的行为
+\[
+ \psi_j(n)=\frac{(1+|D_n|+d_b)\ell e^{-E_bn}}{Q_n},
+ \qquad \Psi_{f,k,H}(S)=\left[\sum_{n\in f}\psi(n),S\right].
+\]
+对于 $\Psi_{T,k,h}(S)$，在 $T_0$ 上求和，并将第 $j$ 个分量
+除以 $1-e^{-36E_b(t_j)}$。由周期性，这就精确给出了
+节点包络在 $T$ 上的等比级数之和。
+缺失目标对应的包络是
+\[
+ Q_1\sum_{n\in f\cap[9,21]}
+ \frac{1+Z+Z|\pi\eta-D_n|}{Q_n}
+ e^{\pi\eta n+(1-n)/Z}
+\]
+以及在 $T_0$ 上对
+$Q_1(1+Z+Z|D_n|)e^{(1-n)/Z}/Q_n$ 求和后再除以
+$1-e^{-36/Z}$。
+
+未经加权的 $L$ 曲率表达式为
+\[
+ \tfrac12[d_a^2e^{-sE_a},M]
+ +\tfrac12[d_b^2\ell e^{-sE_b},M]
+ \qquad(k=H,\ v=h).
+\]
+对于变换后的常数项，相应表达式为
+$\tfrac12[d_b^2\ell e^{-sE_b},V]$，其中 $k=v=h$。
+对 $T$，采用
+\[
+ 60\bigl(d_a(5/6)^2+
+ d_b(t_*)^2\ell(t_*)e^{-sE_b(t_*)}\bigr),
+ \qquad k=v=h,
+\]
+其中 $t_*=0$（当 $s=0$ 时），而对其余列出的取值则取 $t_*=5/6$。
+因子 $60$ 是 $\|W\|$ 的一半的上界。
+关于频率极值的论证以及如何过渡到一致
+曲率界，见引理~\ref{lem:curvature-envelopes}。
+
+对于 Taylor 余项，定义
+\[
+ g_{m,y}(d,E)=
+ \frac{d^2(|y|d)^{21}}{23!}
+ \frac{e^{-mE}}{1-|y|d/24},\qquad
+ \mathcal E_{m,y}(k,S)
+ =[g_{m,y}(d_a,E_a),S]+[\ell g_{m,y}(d_b,E_b),S],
+\]
+这里取 $v=h$。每个分母均为正。所检验的包络为
+$3\mathcal E_{m,y}(H,M)+0.006\mathcal E_{m,y}(h,V)$。
+用等比级数控制指数函数的 Taylor 级数即可
+恰好得到这一余项。事实上，在二十次差商多项式之后，
+首项的导数阶数为 $23$，而随后的各项绝对值
+之比至多为 $|y|d/24<1$。
+
+\begin{lemma}[有限证书]\label{lem:finite-certificate}
+对上面定义的常数和矩阵，下列严格
+不等式成立。
+
+\begin{enumerate}
+\item 对 $I-R$ 和
+$I+R$ 依对角线顺序进行 Gauss--Jordan 消元时，主元的绝对值介于 $0.12$ 与 $1.74$ 之间。此外，
+\[
+ \begin{gathered}
+ \|(I-R)^{-1}\|<16.16<17,\qquad \|(I+R)^{-1}\|<3.89<5,\\
+ \sup_{e\in\mathcal E}\|A_1e\|<2.58,\qquad
+ \sup_{e\in\mathcal E}\|A_2e\|<2.80.
+ \end{gathered}
+\]
+
+\item 节点处的量满足 $0.157<Q_n<40$ 和 $|D_n|<2.83$，
+这对每个剩余类节点都成立，且 $\min_{n=16,19,21}Q_n>16$。
+对一个周期内从 $(0,1)$ 开始的各个相邻节点间隙，
+函数 $P(s)/(s-m)^2$（取 $m$ 为任一端点）在各中点处的值依次大于
+\[
+ \begin{gathered}
+ 0.165,\ 0.120,\ 0.054,\ 0.482,\ 0.656,\ 1.11,\ 0.337,\\
+ 3.13,\ 9.26,\ 8.19,\ 19.08,\ 2.34,\ 0.706,\ 6.80,\ 14.1.
+ \end{gathered}
+\]
+
+\item 对刚定义的各个喷射包络之和 $\Psi_{N,k,v}(S)$，
+计入对尾部所有周期作等比求和，所得的界为
+\[
+\begin{array}{c|c|c|c|c}
+ N&S&k&v&\text{上界}\\\hline
+ f&W&h&H&335\\
+ T&M&H&h&7\cdot10^{-15}\\
+ T&W&h&h&2.3\cdot10^{-8}\\
+ T&V&h&h&1.27\cdot10^{-7}
+\end{array}
+\]
+这里 $\|W\|<119$，而重复项的界为
+\[
+ \frac{1+\pi\eta}{e^{36\pi\eta}-1}<2.5\cdot10^{-10}.
+\]
+在 $f\cap[9,21]$ 和 $T$ 上对略去的目标所对应的包络求和，
+所得的两个和分别小于 $8.1\cdot10^{-8}$ 和 $9.2\cdot10^{-29}$。
+
+\item 上文所定义的未经加权的曲率包络之和具有下列上界，
+\[
+\begin{array}{c|rrrrr}
+ s&0&1&2&14.5&23\\\hline
+ L&1498&45.1&13.8&0.00458&0.000022\\
+ \text{变换后的常数项}&13530&151&31&0.00122&0.000004\\
+ T&26500&1160&800&800&800
+\end{array}
+\]
+差商 Taylor 余项包络小于 $0.00161$（当
+$m=1$ 时），并且小于 $0.0000075$（对列出的其余每个 $m$），这对于
+列出的两个位移 $y$ 都成立。
+
+\item 对每个 $e\in\mathcal E$ 和 $0\leq\tau\leq1$，
+下列多项式都有表中给出的严格下界，
+\begin{equation}
+\begin{array}{c|c|c}
+ m,y&\text{多项式}&\text{下界}\\\hline
+ 1,-1&T_2&0.174\\
+ 1,-1&Q_1/(2Z)-T_1&0.057\\
+ 1,1&T_2&0.011\\
+ 3,\ \text{任一}&0.8Q_1w-T_1&0.00055\\
+ 3,\ \text{任一}&T_2&0.00097\\
+ 4,\ \text{任一}&-T_1&0.00047\\
+ 4,\ \text{任一}&T_2&0.00097\\
+ 7,\ \text{任一}&-T_1,\ T_2&0.0028\\
+ 9,\ \text{任一}&-T_1,\ T_2&0.0039\\
+ 12,13,\ \text{任一}&-T_1,\ T_2&0.0020
+\end{array}
+ \label{eq:finite-sign-tests}
+\end{equation}
+当 $m=y=1$ 时，置 $v=\tau$ 及
+$B_0=v^2$、$B_1=v^2+2Zv$、$B_2=v^2+4Zv+6Z^2$，则有
+\begin{equation}
+\begin{array}{c|c}
+ \text{多项式}&\text{下界}\\\hline
+ Q_1+vA&0.046\\
+ Q_1(v+Z)+(2B_1A+B_0D)/3&0.056\\
+ Q_1(v+2Z)+(B_2A+2B_1D)/3&0.024\\
+ Q_1(v+3Z)+B_2D&0.027
+\end{array}
+ \label{eq:exceptional-tests}
+\end{equation}
+最后这张表对所有容许的 $w,\Delta,r,p$ 和所有
+数对 $(a,u)$（其中 $0\le u\le U_*$ 且 $0\le a\le Zu$）一致成立。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+引理中的所有量都是用上面定义的常数、
+矩阵和多项式组成的有限表达式。附录~\ref{app:finite-certificate}
+给出求这些量的精确算法，并通过严格的
+向外舍入包围计算证明所述不等式。特别地，其中的
+Bernstein 行界在整个参数多胞体上成立，
+并不限于抽样点。
+\end{proof}
+
+该引理给出了构造所需的有限计算结果，尚未给出构造的
+最终结论。下一节将证明一致的频率界和适用于所有节点的
+算子界，并求解无穷系统。随后，第~\ref{sec:global-signs} 节
+将有限个多项式不等式传递给精确函数，
+并证明这些函数在每个实半径处的符号。
+
+
+\section{完整的无穷修正}\label{sec:infinite}
+
+有限插值函数尚未满足所有正节点处的
+方程。现在我们控制它与尾部的相互作用，并在整个
+可和系数空间上修正其残差。符号论证所需的结果
+就是下面关于精确插值和逼近的
+断言。
+
+\begin{proposition}[精确插值与逼近]
+\label{prop:exact-interpolation}
+对每个 $\alpha\ge1$，令 $z$ 和 $e$ 分别是其高斯参数和
+数据向量，定义见第~\ref{sec:construction} 节
+及第~\ref{sec:finite-certificate} 节。保留固定系数
+$c_{i,0},d_{i,0},C_i$，见式 \eqref{analytic:input-functions}。
+存在唯一的实系数列
+\[
+ u_i\in\mathbb R^{20},\qquad
+ w_i\in\ell^1(T;\mathbb R^2)\qquad(i=1,2),
+\]
+分别以系数对 $(c_{i,n},d_{i,n})$（在 $f$ 和 $T$ 上）为指标，
+使得上述构造中的函数 $J_i=e^{\pi hs}F_i$
+满足
+\[
+ J_1(n)=G_z(n),\quad J_1'(n)=G_z'(n),\qquad
+ J_2(n)=J_2'(n)=0\qquad(n\in\mathcal N).
+\]
+相对于有限系数列 $A_i e$，它们满足
+\begin{equation}
+ \|w_i\|_1<3\cdot10^{-9},\qquad
+ \|u_i-(A_i e)_f\|_1<10^{-5}\qquad(i=1,2).
+ \label{analytic:individual-errors}
+\end{equation}
+所得 $F_i$ 是实值径向 Schwartz 函数，且有
+$\widehat F_1=F_2$。唯一性针对具有
+指定固定列的这些系数列，不涉及具有相同插值数据的
+所有径向 Schwartz 函数。
+\end{proposition}
+
+我们先估计耦合有限系数列与尾部系数列的映射，其中包括
+周期列的直接重复。然后消去有限部分的变量，
+在尾部应用 Neumann 级数，从而求解完整
+系统。将同一逆算子应用于有限插值函数的
+残差，就会给出定量界
+\eqref{analytic:individual-errors}。
+
+\subsection{无穷系数映射的界}
+
+每个系数列的范数都取为绝对值之和。对于
+作用在这类系数列之间的矩阵，算子范数是其各列
+绝对值之和的上确界。同样的刻画也适用于作用在
+$\ell^1$ 上的无穷矩阵。若所有列和有一致的有限上界，
+则由 Tonelli 定理可知矩阵运算中的所有求和均绝对收敛。
+先在有限列上得到有界算子，再利用稠密性即可。
+
+下面说明为何有限的波估计可以控制每个尾部节点。
+对 $k,v\in\{h,H\}$ 和 $0\le t\le5/6$，令
+\[
+ X=X_k(t),\quad \ell=\sqrt X,
+ \quad d_b=\pi\sqrt{v^2+(B-2kv)X},
+ \quad E_b=\pi(kX-v).
+\]
+由式~\eqref{analytic:fourier-wave} 得
+$|\lambda_k|=\ell$ 和 $|i\pi\zeta_{k,v}|=d_b$。
+因此，喷射修正
+\eqref{analytic:transformed-jet} 中两项的绝对值之和至多为
+\begin{equation}
+ \psi_{k,v,n}(t)
+ =\frac{(1+|D_n|+d_b)\ell}{Q_n}e^{-E_bn}.
+ \label{analytic:jet-envelope}
+\end{equation}
+对原子列使用此式时，只需对它们的原子求和。
+对于尾部列，它在右端点 $t_j$ 处的值给出了
+整个频率区间 $[t_{j-1},t_j]$ 上的界。下面证明这一断言
+所需的单调性。由于 $B-2kv>0$，关于
+$X$ 考察递增因子 $(1+|D_n|+d_b)\sqrt X$ 的对数导数，其值至多为
+$1/X$。指数因子的对数导数贡献
+$-\pi kn$。对 $n\ge1$，
+\[
+ \frac1X\le\frac{k^2+25/36}{B}<3k<\pi kn
+ \qquad(k=h,H).
+\]
+中间的不等式在以下取值时是直接可验的有理数不等式，即
+$k=17/50,27/50$。故式 \eqref{analytic:jet-envelope} 的右端关于 $X$ 递减，
+在非负频率区间上关于 $t$ 递增。
+因而乘以有限证书中的各区间变差界 $W_{j,*}$，
+就得到一个有效的界，无需求积或抽样。
+
+实数 $Q_n,D_n$ 以 $36$ 为周期。
+若 $T_0=\mathcal N\cap[25,61)$，则 $T$ 的每个元素都可唯一写成
+$n+36l$，其中 $n\in T_0$，$l\ge0$。因此，对每个频率
+分量，只需在一个有限周期内求和，即可精确估计整个尾部之和，
+所用公式为
+\begin{equation}
+ \sum_{m\in T}\psi_{k,h,m}(t)
+ =\frac{\sum_{n\in T_0}\psi_{k,h,n}(t)}{1-e^{-36E_b}}.
+ \label{analytic:tail-geometric-sum}
+\end{equation}
+根据前面证明的衰减性，分母为正。
+这些公式连同重复节点的范数
+\eqref{analytic:repetition-norm}，为有限部分到尾部、
+尾部到有限部分以及尾部到尾部的各个界提供了解析
+依据，这些界见引理~\ref{lem:finite-certificate}。
+
+为把这些估计写成算子界，我们先去掉局部阻尼，并将直接
+喷射映射取逆，然后度量系数修正，其中
+喷射映射见式 \eqref{analytic:direct-jets}。有限系数列属于
+$\mathbb R^{20}$，以 $f$ 上的系数对为指标，而尾部
+系数列属于 $\ell^1(T;\mathbb R^2)$。
+映射 $\mathcal B$ 将对侧的尾部系数列映为有限部分的
+修正。$\mathcal C$ 将对侧的有限三角函数
+系数列映为尾部修正，$\mathcal D$ 将对侧的尾部
+系数列映为尾部修正。映射 $\mathcal A$ 将本侧的有限
+三角函数系数列映为尾部上重复节点的直接贡献。
+下面的方程减去了这些直接贡献。
+最后，$\mathcal K_{T,V}$ 将常数列的标量系数
+映为经变换得到的尾部修正。
+
+将式 \eqref{analytic:jet-envelope} 对应的行分别对
+逐项取绝对值后的原子矩阵 $|M|$、常数列 $|V|$ 或
+尾部变差矩阵 $W$ 积分，并加上直接重复的界，
+得到
+\begin{align}
+ \|\mathcal B\|&<340,
+ &\|\mathcal D\|&<3\cdot10^{-8},\notag\\
+ \|\mathcal C\|+\|\mathcal A\|&<\beta:=3\cdot10^{-10},
+ &\|\mathcal K_{T,V}\|&<1.3\cdot10^{-7}.
+ \label{analytic:block-bounds}
+\end{align}
+计入零处的固定三角函数列时，$\mathcal C$ 和 $\mathcal A$ 的上述界
+仍然有效。这可由以下更严格的界得到，即
+$7\cdot10^{-15}$ 对变换后的各列成立，
+$2.5\cdot10^{-10}$ 对各次重复成立。尾部上没有直接重复
+映射，因为每个有理列只有一个可能的极点。
+
+\subsection{求解全部插值方程}
+
+我们对有限块和可和尾部的消元法作出调整，该方法见
+\cite[引理~3.3 与命题~3.4]{SharpPlanar2026} 和
+\cite[命题~4.1 的证明]{UniversalTriangular2026}，现在还要计入
+有限部分的周期列在本侧的重复映射。
+
+用系数列 $u_i,w_i$，见
+命题~\ref{prop:exact-interpolation}，以及有限部分的对侧
+系数修正矩阵 $R$，有限部分的方程可写成
+\[
+ u_1=Ru_2+\mathcal B w_2+r_1,\qquad
+ u_2=Ru_1+\mathcal B w_1+r_2.
+\]
+这里 $r_i$ 汇集了有限部分的系数坐标中的目标数据以及
+对侧固定列经变换后给出的系数修正。
+尾部方程具有形式
+\[
+ w_1=\mathcal C u_2+\mathcal D w_2-\mathcal A u_1+s_1,
+ \qquad
+ w_2=\mathcal C u_1+\mathcal D w_1-\mathcal A u_2+s_2.
+\]
+每个 $s_i$ 是尾部系数坐标中的目标数据
+与变换后的固定列给出的修正之和，减去零处固定三角函数列在
+重复节点处的贡献。它是可和的，因为
+固定列的贡献可和，这由
+式 \eqref{analytic:block-bounds} 得到，而目标按几何级数衰减，这是由于
+式 \eqref{analytic:target-jet} 中 $v=h$（在 $T$ 上）且 $z>0$。
+
+对 $\varepsilon\in\{1,-1\}$，定义
+$u_\varepsilon=u_1+\varepsilon u_2$ 及
+$w_\varepsilon=w_1+\varepsilon w_2$，并以相同方式定义 $r_\varepsilon,s_\varepsilon$。
+于是，两侧恰好如下分离，
+\begin{align}
+ (I-\varepsilon R)u_\varepsilon
+     -\varepsilon\mathcal B w_\varepsilon&=r_\varepsilon,
+ \notag\\
+ (I-\varepsilon\mathcal D)w_\varepsilon
+       -(\varepsilon\mathcal C-\mathcal A)u_\varepsilon&=s_\varepsilon.
+ \label{analytic:split-system}
+\end{align}
+本侧重复节点映射在
+$\varepsilon$ 的两种取值下均带相同的负号。系数列相减时，它不交换两侧。
+
+引理~\ref{lem:finite-certificate} 已证明
+\[
+ \|(I-R)^{-1}\|<N_+:=17,\qquad
+ \|(I+R)^{-1}\|<N_-:=5.
+\]
+记 $L_\varepsilon=(I-\varepsilon R)^{-1}$。
+从
+式 \eqref{analytic:split-system} 中消去有限部分的变量，得到尾部方程
+\begin{align}
+ &[I-\varepsilon\mathcal D
+  -(\varepsilon\mathcal C-\mathcal A)L_\varepsilon
+                                      \varepsilon\mathcal B]
+       w_\varepsilon\notag\\
+ &\hspace{2em}=s_\varepsilon+
+           (\varepsilon\mathcal C-\mathcal A)L_\varepsilon r_\varepsilon.
+ \label{analytic:schur-tail}
+\end{align}
+从恒等算子中减去的算子的范数小于
+\[
+ \delta+340\beta N_\varepsilon,
+ \qquad \delta=3\cdot10^{-8},
+\]
+这个量对 $\varepsilon$ 的两种取值都小于一。
+因此，利用 Neumann 级数可在整个
+Banach 空间 $\ell^1(T;\mathbb R^2)$ 上将尾部方程左端的算子取逆，且逆算子范数至多为
+\begin{equation}
+ (1-\delta-340\beta N_\varepsilon)^{-1}.
+ \label{analytic:tail-inverse-bound}
+\end{equation}
+由此恢复
+$u_\varepsilon=L_\varepsilon(r_\varepsilon+
+\varepsilon\mathcal B w_\varepsilon)$，然后分别取和的一半与
+差的一半。通过这些可逆的步骤，得到唯一的有限系数列与
+可和尾部系数列。根据
+第~\ref{sec:construction} 节中的谱收敛性，相应的输入和 Fourier 对都是
+Schwartz 函数，而
+式 \eqref{analytic:transformed-jet}--\eqref{analytic:target-jet} 表明，
+所求解的方程恰好对应于全部正节点的喷射。还需估计
+对有限插值函数所作的修正。
+
+\subsection{相对于有限插值函数的误差}
+
+令 $A_i e$ 为算术构造所得的有限系数列，
+其中没有尾部列。它们含有与精确系数列相同的固定
+系数，满足目标截断为
+$Y_f e$ 时的有限方程，并且在实际参数数据下满足 $\|A_i e\|_1<3$。
+其被略去的目标残差的范数小于
+\[
+ d=8.2\cdot10^{-8}\quad\hbox{在 }f\hbox{ 上},
+ \qquad 10^{-26}\quad\hbox{在 }T\hbox{ 上}.
+\]
+由于目标只在第一侧出现，故同一个界 $d$ 也分别适用于
+和残差与差残差。两个有限三角函数列的
+范数之和小于六，故其对尾部的
+总影响小于 $6\beta$。常数列在和中相消，
+这是因为 $C_1+C_2=0$，而在差中其系数的绝对值
+为 $|C_1-C_2|=0.012$。因此，可以取如下尾部残差界
+\[
+ d'_+=10^{-26}+6\beta,
+ \qquad
+ d'_-=10^{-26}+6\beta+0.012(1.3\cdot10^{-7}).
+\]
+对精确解与此有限插值函数之差
+应用相同的 Schur 消元法。由
+\eqref{analytic:schur-tail}--\eqref{analytic:tail-inverse-bound}，其
+和误差与差误差在尾部以
+\begin{equation}
+ e'_\varepsilon=
+ \frac{d'_\varepsilon+\beta N_\varepsilon d}
+      {1-\delta-340\beta N_\varepsilon},
+ \label{analytic:tail-error}
+\end{equation}
+为界，在有限个未知量上则以如下量为界
+\begin{equation}
+ e_\varepsilon=N_\varepsilon(d+340e'_\varepsilon).
+ \label{analytic:finite-error}
+\end{equation}
+这里的所有常数都是有理数。直接用有理数计算得到
+\[
+\begin{array}{c|cc}
+ & e'_\varepsilon & e_\varepsilon\\\hline
+ \varepsilon=1 & <1.800004\cdot10^{-9} & <1.179803\cdot10^{-5}\\
+ \varepsilon=-1 & <3.360002\cdot10^{-9} & <6.122004\cdot10^{-6}.
+\end{array}
+\]
+取两个界之和的一半，即得各侧的估计
+\eqref{analytic:individual-errors}，从而完成
+命题~\ref{prop:exact-interpolation} 的证明。
+对于和与差这两种情形，无须分别要求其有限部分的界小于
+$10^{-5}$，因为单侧受二者平均值控制。
+对差的尾部界也可作相同的观察。
+这些就是全局符号论证所用的一致误差界。
+
+\section{插值节点之间的符号}
+\label{sec:global-signs}
+
+我们现在从精确插值过渡到整条半直线上
+所需的符号。共同的办法是在一个正插值节点处
+去掉函数值和导数，从而把每个待证不等式
+转化为二阶余项的比较。在前七个正节点的
+单元上，有限多项式检验和高斯比较可以控制这些
+余项。再往外，固定项 $C_1P=-.006P$ 和 $C_2P=.006P$
+支配其余各项的曲率，其中也包括无穷
+修正的曲率。图~\ref{fig:sign-ranges} 展示这两个范围，以及为
+衔接二者所需的更强的中间正弦乘积界。
+
+这种去掉插值喷射并进行 Bernstein 多项式检验的
+比较方法沿用如下文献的符号认证方法，
+即 \cite[第~4~节，特别是第~4.2~节]{SharpPlanar2026} 和
+\cite[第~3.4--3.6、5.1--5.3~节]{UniversalTriangular2026}，所用的
+参数界和误差界则在这里建立。
+
+我们使用上面构造的函数 $J_i=e^{\pi hs}F_i$ 及其
+有限逼近 $\widetilde J_i$。
+命题~\ref{prop:exact-interpolation} 给出
+\begin{equation}\label{eq:sign-exact-jets}
+ \begin{gathered}
+ J_1(m)=G(m),\quad J_1'(m)=G'(m),\qquad
+ J_2(m)=J_2'(m)=0\qquad(m\in\mathcal N),\\
+ G(s)=Q_1z e^{(1-s)/z},\qquad 0<z\le Z=.391.
+ \end{gathered}
+\end{equation}
+回顾去掉喷射后的二阶差商余项 $U_m$，见式 \eqref{eq:deleted-jet}。
+由精确喷射得
+\begin{equation}\label{eq:sign-deleted-identities}
+ \begin{split}
+ G(m+v)-J_1(m+v)
+   &=v^2\bigl(U_m[G](v)-U_m[J_1](v)\bigr),\\
+ J_2(m+v)&=v^2U_m[J_2](v).
+ \end{split}
+\end{equation}
+因此，在节点以外，只需证明
+$U_m[J_1]\le U_m[G]$ 和 $U_m[J_2]\ge0$。
+式 \eqref{eq:deleted-jet} 中的积分公式还表明，若有一个数
+能作为 $|\varphi''|/2$ 在从 $m$ 到 $m+v$ 的线段上的上界，则它也是
+$|U_m[\varphi](v)|$ 的上界。这就是曲率界能够
+控制误差而又不损失节点处精确接触条件的原因。
+
+在每一侧，系数修正的 $\ell^1$ 范数
+小于 $10^{-5}$（在 $f$ 上）且小于 $3\cdot10^{-9}$（在 $T$ 上），而
+零点处的固定系数与常数项系数不变。有限逼近的每个输入列
+的范数均小于 $3$。有限列的范数
+给出 Taylor 截断误差的界，修正范数则控制
+精确情形与有限情形在去掉喷射后的差。将
+有限部分的界与修正的界相加，也可控制
+无界范围内的剩余曲率。
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=.34cm,y=1cm,font=\small]
+ \draw[->] (0,0)--(33,0) node[right] {$s$};
+ \foreach \n in {1,3,4,7,9,12,13,16,19,21,25,27,28,31}
+  \fill (\n,0) circle (1.5pt);
+ \foreach \n in {1,4,7,9,13,16,19,21,25,28,31}
+  \node[below=3pt] at (\n,0) {$\n$};
+ \draw[very thick,blue!65!black] (0,.62)--(14.5,.62);
+ \draw[very thick,orange!80!black] (14.5,.62)--(23,.62);
+ \draw[very thick,gray,->] (23,.62)--(32,.62);
+ \draw[dashed] (14.5,-.08)--(14.5,1.08);
+ \draw[dashed] (23,-.08)--(23,1.08);
+ \node[above,align=center,text=blue!65!black] at (7.25,.65)
+  {有限检验 + 误差};
+ \node[above,align=center,text=orange!80!black] at (18.75,.65)
+  {较大的正弦界};
+ \node[above,align=center] at (28,.65) {一致正弦界};
+ \node[above] at (14.5,1.12) {$14.5$};
+ \node[above] at (23,1.12) {$23$};
+\end{tikzpicture}
+\caption{在前七个正节点的单元上，有限检验结合
+解析误差估计与高斯估计，证明了区间
+$[0,14.5]$ 上的符号结论。再往外，直接正弦乘积项支配
+其余各项的曲率。对
+$P$ 在 $[14.5,23]$ 上的较大二次下界与由 $P$ 的周期性得到的一致界相衔接，
+完整的插值函数则不必具有周期性。}
+\label{fig:sign-ranges}
+\end{figure}
+
+\subsection{曲率和 Taylor 余项}
+
+将直接波除以 $e^{-\pi hs}$ 后，记其指数系数
+为 $w_a=i\pi t-\pi(k-h)$。对于变换后的波，将指数系数记作
+$w_b=i\pi\zeta_{k,h}$，振幅为 $\lambda_k$。置
+\[
+ \begin{gathered}
+ d_a=|w_a|,\qquad E_a=-\operatorname{Re}w_a=\pi(k-h),\\
+ d_b=|w_b|,\qquad E_b=-\operatorname{Re}w_b=\pi(kX_k-h),\\
+ \ell=|\lambda_k|=\sqrt{X_k},\qquad X_k=\frac{B}{k^2+t^2}.
+ \end{gathered}
+\]
+于是 $d_a=\pi\sqrt{t^2+(k-h)^2}$ 且
+$d_b=\pi\sqrt{h^2+(B-2kh)X_k}$。衰减率 $E_b$
+严格为正，且 $E_a\ge0$。对非负行向量 $g$ 和
+折叠谱系数矩阵 $S$，简记
+$[g,S]=\max_c\sum_j g_j|S_{jc}|$。
+
+\begin{lemma}[曲率包络]\label{lem:curvature-envelopes}
+假设在每一侧，以
+$L$ 为指标集的有限极点系数的范数至多为 $a_L$，尾部系数的范数
+至多为 $a_T$。这些系数对任一 $J_i$ 的贡献，
+其二阶导数绝对值的一半至多为
+$a_L\mathcal L(s_0)+a_T\mathcal T(s_0)$，这对所有 $s\ge s_0$ 都成立，其中
+\begin{equation}\label{eq:curvature-envelope-table}
+\begin{array}{c|rrrrr}
+s_0&0&1&2&14.5&23\\\hline
+\mathcal L(s_0)&1510&46&14&.00465&.000023\\
+\mathcal T(s_0)&26500&1160&800&800&800
+\end{array}
+\end{equation}
+变换后的常数列每单位系数对应的二阶导数绝对值
+的一半至多为 $.002$，这里 $s\ge14.5$。
+\end{lemma}
+
+\begin{proof}
+对一个波求两次导数，所得结果的模在直接侧至多为
+$d_a^2e^{-sE_a}$，在变换侧至多为
+$d_b^2\ell e^{-sE_b}$。因此有限极点
+列的贡献至多为
+\[
+ \frac {a_L}2\bigl([d_a^2e^{-s_0E_a},M]
+             +[d_b^2\ell e^{-s_0E_b},M]\bigr),\qquad k=H.
+\]
+两项分别对应两个输入列，每个输入列的范数至多为
+$a_L$，没有额外的因子二。变换后的
+常数列的相应上界为
+$[d_b^2\ell e^{-s_0E_b},V]/2$，其中 $k=h$。
+引理~\ref{lem:finite-certificate} 给出了这些有限和的界。增大
+$s$ 只会使其中的非负指数因子减小。
+
+对于尾部列，折叠后的全变差小于 $119$，
+这对其节点一致成立。由于 $k=h$，直接侧的导数因子
+$\pi^2t^2$ 在 $t=5/6$ 处最大。变换侧的因子略去
+一个正常数后为
+\[
+ (h^2+(B-2h^2)X)\sqrt X\,e^{-\pi(hX-h)s}.
+\]
+当 $s=0$ 时，它关于 $X$ 递增，故其最大值在 $t=0$ 处取得。
+当 $s\ge1$ 时，它的对数导数至多为
+\[
+ \frac{3}{2X}-\pi hs<0.
+\]
+事实上，$X\ge B/(h^2+25/36)$ 且
+$3(h^2+25/36)/(2B)<\pi h$。因此，若
+$s\ge1$，则其最大值在 $t=5/6$ 处取得。直接侧与
+变换侧的上界之和的一半，小于 $60$ 乘以这两个
+最大值之和。由
+引理~\ref{lem:finite-certificate} 中有限次端点求值得到
+\eqref{eq:curvature-envelope-table} 的第二行。一致变差界保证
+可对尾部求导并求和，故这一估计适用于
+其整个 $\ell^1$ 系数列。
+\end{proof}
+
+首先将这些曲率界用于精确情形与有限情形
+在去掉喷射后的差。前七个\emph{正}
+插值节点的单元及其带符号的半间隙长度为
+\begin{equation}\label{eq:near-cells}
+\begin{array}{c|c|c}
+m&\text{单元}&y\text{ 的两个取值}\\\hline
+1 &[0,2]&-1,\ 1\\
+3 &[2,3.5]&-1,\ .5\\
+4 &[3.5,5.5]&-.5,\ 1.5\\
+7 &[5.5,8]&-1.5,\ 1\\
+9 &[8,10.5]&-1,\ 1.5\\
+12&[10.5,12.5]&-1.5,\ .5\\
+13&[12.5,14.5]&-.5,\ 1.5
+\end{array}
+\end{equation}
+每个半单元可写为 $s=m+y\tau$，$0\le\tau\le1$。第一个单元
+包含 $s=0$，其定义用的是正插值节点，
+尽管 $P$ 本身在零点也消失。
+
+\begin{lemma}[去掉喷射后的精度]\label{lem:deleted-jets}
+令 $T_i(\tau)$ 为次数为 $20$ 的 Taylor 多项式
+\eqref{eq:finite-taylor-polynomial}，它对应于
+$U_m[\widetilde J_i](y\tau)$。当单元取自式
+\eqref{eq:near-cells} 且 $0\le\tau\le1$ 时，一致地有
+\begin{equation}\label{eq:deleted-jet-error}
+ |U_m[J_i](y\tau)-T_i(\tau)|<
+ \begin{cases}
+ .018,&m=1,\ y=-1,\\
+ .003,&m=1,\ y=1,\\
+ .00016,&m\ge3.
+ \end{cases}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对于波 $e^{ws}$，设 $\operatorname{Re}w=-E$ 且 $|w|=d$，则
+去掉喷射后的展开式为
+\[
+ U_m[e^{w\cdot}](v)=e^{wm}w^2
+            \sum_{j\ge0}\frac{(wv)^j}{(j+2)!}.
+\]
+次数截到 $20$ 时，第一个略去的项的分母为 $23!$。
+当 $|v|\le|y|$ 时，余下各项的相邻项之比的绝对值至多为
+$|y|d/24$。因此，余项的上界为
+\[
+ g(d,E)=\frac{d^2(|y|d)^{21}}{23!}
+          \frac{e^{-mE}}{1-|y|d/24}.
+\]
+这里 $d_a<3$ 且 $d_b\le\pi(B/h-h)<12$，对于 $d_b$，利用
+$B-2kh>0$ 以及 $X_k$ 在 $t=0$ 处达到最大值即可。
+由于 $|y|\le1.5$，分母为正。对各波的上界求和
+得到
+\[
+ 3\bigl([g(d_a,E_a),M]+[\ell g(d_b,E_b),M]\bigr)
+ +.006\bigl([g(d_a,E_a),V]+[\ell g(d_b,E_b),V]\bigr),
+\]
+其中取 $k=H$（对于 $M$）和 $k=h$（对于 $V$）。由
+引理~\ref{lem:finite-certificate}，这个量小于 $.002$（当
+$m=1$ 时），在其余节点处小于 $.00001$。
+
+固定系数在 $J_i-\widetilde J_i$ 中相消。
+引理~\ref{lem:curvature-envelopes}、两个修正范数与
+\eqref{eq:deleted-jet} 给出了此差在去掉喷射后所作贡献的上界。
+节点 $1$ 的整个左半单元落在 $s\ge0$ 内，右半单元
+落在 $s\ge1$ 内，以后的每个单元都落在 $s\ge2$ 内。再加上
+Taylor 余项，分别得到
+\[
+\begin{split}
+ 1510\cdot10^{-5}+26500\cdot3\cdot10^{-9}+.002
+     &=.0171795<.018,\\
+ 46\cdot10^{-5}+1160\cdot3\cdot10^{-9}+.002
+     &=.00246348<.003,\\
+ 14\cdot10^{-5}+800\cdot3\cdot10^{-9}+.00001
+     &=.0001524<.00016.
+\end{split}
+\]
+\end{proof}
+
+\subsection{前几个节点附近的高斯比较}
+
+\begin{lemma}\label{lem:gaussian-divided-difference}
+对于 $G(s)=Q_1ze^{(1-s)/z}$，$z>0$，以及任意 $m,v$，
+\begin{equation}\label{eq:gaussian-divided-difference}
+ U_m[G](v)\ge Q_1e^{(1-m)/z}
+ \begin{cases}
+ (2z)^{-1},&v\le0,\\[2pt]
+ \displaystyle\frac{3z+v}{6z^2+4zv+v^2},&v\ge0.
+ \end{cases}
+\end{equation}
+两个界在 $v=0$ 处均按连续性理解。
+\end{lemma}
+
+\begin{proof}
+有 $G''(s)=Q_1z^{-1}e^{(1-s)/z}$。若 $v\le0$，则将
+$G''(m+tv)\ge G''(m)$ 代入 \eqref{eq:deleted-jet}。
+当 $v\ge0$ 时，置 $x=v/z$。函数
+\[
+ q(x)=e^{-x}(6+4x+x^2)-6+2x
+\]
+满足 $q(0)=q'(0)=0$ 和 $q''(x)=x^2e^{-x}\ge0$，因而
+非负。由于
+\[
+ (e^{-x}-1+x)(6+4x+x^2)-x^2(3+x)=q(x),
+\]
+只需除以 $x^2(6+4x+x^2)$ 并利用在零处的连续性，即得所证。
+\end{proof}
+
+\begin{proposition}[全局符号]\label{prop:global-signs}
+精确插值函数满足
+\[
+ J_1(s)\le G(s),\qquad J_2(s)\ge0\qquad(s\ge0).
+\]
+\end{proposition}
+
+\begin{proof}[在 $0\le s\le14.5$ 上的证明]
+在插值节点处，断言可由
+\eqref{eq:sign-exact-jets} 推出。在节点以外，
+\eqref{eq:sign-deleted-identities} 将这一断言化归为
+去掉喷射后的两个比较。
+
+在节点 $1$ 的左半单元上，多项式检验
+\eqref{eq:finite-sign-tests} 给出
+$T_2>.05$ 和 $Q_1/(2Z)-T_1>.05$。
+由于 $z\le Z$，由引理~\ref{lem:deleted-jets} 和
+\ref{lem:gaussian-divided-difference} 可知，每个比较都留下了大于
+$.05-.018=.032$ 的裕量。对于节点
+$1$ 的右半单元，第二侧的裕量大于 $.01-.003=.007$。
+
+当 $m=3$ 时，位移满足 $v\le.5$。当 $v\ge0$ 时，
+有理函数
+$r(z,v)=(3z+v)/(6z^2+4zv+v^2)$ 关于两个变量都递减，
+其偏导数的分子分别为
+$-18z^2-12zv-v^2$ 和 $-6z^2-6zv-v^2$。
+因此
+\[
+ r(z,v)\ge r(Z,.5)=\frac{836500}{974643}>.8.
+\]
+当 $v\le0$ 时，$(2z)^{-1}\ge(2Z)^{-1}>.8$。于是
+$U_3[G](v)\ge .8Q_1w$，其中 $w=e^{-2/z}$。
+利用节点 $3$ 处的检验，再由 \eqref{eq:deleted-jet-error}，可知
+对于两个符号，裕量都大于 $.0004-.00016=.00024$。
+对于 \eqref{eq:near-cells} 中的其余每个节点，利用
+$U_m[G]\ge0$（由凸性可得）和检验
+$T_2>.0004$、$-T_1>.0004$。同样的裕量仍适用。
+
+还需在节点 $1$ 的右半单元上比较第一侧。
+这里高斯下界是 $z$ 的有理函数，而 $-T_1$ 在
+包络多胞体的每条线段上都是 $z$ 的仿射函数。将
+二者的比较式乘以正的二次分母便得到一个三次
+多项式。其四个 Bernstein 系数正是需要
+\eqref{eq:exceptional-tests} 中四个例外检验的原因。
+
+记 $v=\tau\in[0,1]$。固定任意允许的 $w,\Delta,r,p$ 及任意一对
+$(a,u)$，其中 $0\le u\le U_*$ 且 $0\le a\le Zu$。令 $A(v),D(v)$
+表示 $-T_1(v)$ 在两个端点 $z=0,Z$ 处的值。当向量
+$e=(z,1,Zw-\Delta,w,a,u,r,p)^{\mathsf T}$ 的第一分量 $z$
+在此线段上变化时，其余分量均不改变，故
+\[
+ -T_1(v)=(1-z/Z)A(v)+(z/Z)D(v).
+\]
+这一仿射插值针对的是包络多胞体上的有限检验
+多项式，它并未将实际指数数据视作
+$z$ 的函数来插值。
+
+置 $\mathcal B(z)=v^2+4zv+6z^2$ 以及
+$B_0=v^2$、$B_1=v^2+2Zv$、$B_2=v^2+4Zv+6Z^2$。
+由引理~\ref{lem:deleted-jets} 和
+\ref{lem:gaussian-divided-difference}，要得到所需的比较，
+只须
+\[
+ Q_1(v+3z)+\mathcal B(z)
+ \bigl((1-z/Z)(A-.003)+(z/Z)(D-.003)\bigr)\ge0.
+\]
+在减去 $.003$ 之前，关于
+$z/Z$ 的四个三次 Bernstein 系数为
+\[
+\begin{split}
+ &v(Q_1+vA),\\
+ &Q_1(v+Z)+(2B_1A+B_0D)/3,\\
+ &Q_1(v+2Z)+(B_2A+2B_1D)/3,\\
+ &Q_1(v+3Z)+B_2D.
+\end{split}
+\]
+这是将二次 Bernstein 系数
+$(B_0,B_1,B_2)$ 与一次系数 $(A,D)$ 相乘，并把
+一次项 $Q_1(v+3z)$ 升至三次后得到的。它们恰好是
+\eqref{eq:exceptional-tests} 中的各表达式，其中第一个
+表达式另乘以 $v$。
+当 $0\le v\le1$ 时，有
+$0\le B_0\le B_1\le B_2\le3.481286<3.5$。
+将 $A,D$ 各减去 $.003$ 后，第一个系数
+非负，并且大于 $.017v$（若 $v>0$），其余
+三个系数仍分别大于 $.02-.003\cdot3.5=.0095$。
+Bernstein 基函数在 $[0,1]$ 上非负，断言得证。
+当 $v=0$ 时，第一个系数为零，但实际的 $z>0$
+使其余系数中至少一个具有正权重。
+此外，$\mathcal B(z)>0$ 对实际的 $z>0$ 成立，故可除以 $\mathcal B(z)$。
+这就完成了例外半单元上的
+比较。由式~\eqref{eq:sign-deleted-identities} 和
+各单元的覆盖范围，断言直至 $s=14.5$ 均成立。
+\end{proof}
+
+\subsection{正弦乘积与无界范围}
+
+接下来，从有限个中点处的界导出 $P$ 在
+每一对相邻零点之间的下界。
+
+\begin{lemma}[正弦乘积的下界]\label{lem:sine-barrier}
+若 $m$ 是 $P$ 的离 $s$ 最近的一个零点且 $s\ne m$，则
+\[
+ P(s)>.054(s-m)^2.
+\]
+当 $14.5\le s\le23$ 时，从集合
+$\{16,19,21\}$ 中选取一个最近节点，若 $s\ne m$，则 $P(s)>3(s-m)^2$。
+\end{lemma}
+
+\begin{proof}
+因 $I$ 中各元素模 $36$ 两两不同，故每个零点 $m$
+均为二重零点，且 $P(s)/(s-m)^2$ 在可去奇点处取正值 $Q_m$，
+这里可去奇点为 $m$。在从 $m$ 到相邻间隙中点的每个半间隙上，
+此商为正且对数凹。事实上，每个普通正弦平方因子的
+对数的二阶导数为
+$-2\kappa^2\csc^2(\kappa(s-a))$。对于零点已被
+除去的那个因子，其贡献为
+\[
+ 2\bigl((s-m)^{-2}-\kappa^2\csc^2(\kappa(s-m))\bigr)\le0,
+\]
+这里用了 $|\sin x|\le|x|$。由连续性得到在
+$m$ 处的对数凹延拓。由对数的凹性可知，此商不小于
+其两个端点值中较小的一个。
+
+引理~\ref{lem:finite-certificate} 给出 $Q_m>.157$，由周期性知其
+一致成立。一个周期内各相邻中点处的
+下界如下，商可用相邻两个节点中的任意一个计算。
+\[
+\begin{array}{c|r@{\qquad}c|r@{\qquad}c|r}
+\text{中点}&\text{下界}&\text{中点}&\text{下界}&
+\text{中点}&\text{下界}\\\hline
+.5&.165&10.5&1.11&23&19.08\\
+2&.120&12.5&.337&26&2.34\\
+3.5&.054&14.5&3.13&27.5&.706\\
+5.5&.482&17.5&9.26&29.5&6.80\\
+8&.656&20&8.19&33.5&14.1
+\end{array}
+\]
+每个表项均大于或等于 $.054$，而实际的商满足严格不等式，
+从而证明了全局的界。
+对于该周期中的指定部分，相关的中点为
+$14.5,17.5,20,23$，这些中点处的界均超过 $3$，而节点处的值
+$Q_{16},Q_{19},Q_{21}$ 均超过 $16$。因此同样的半间隙论证
+给出了更强的界。
+\end{proof}
+
+\begin{proof}[完成命题~\ref{prop:global-signs} 的证明]
+记 $J_i=C_iP+J_i^0$。去掉直接常数列
+并不改变正节点处的喷射，因为 $P(m)=P'(m)=0$。
+当 $14.5\le s\le23$ 时，按如下方式选取一个最近节点：
+取 $m=16$（在 $[14.5,17.5]$ 上）、$m=19$（在 $[17.5,20]$ 上）以及
+$m=21$（在 $[20,23]$ 上）。内部有两个等距的最近节点时，任选其一均可。
+在外端点处，取 $16$（对应 $14.5$）和 $21$（对应
+$23$）。于是，连接 $s$ 与 $m$ 的整条线段都在
+$[14.5,23]$ 内。若 $s>23$，则任一最近节点都满足 $m\ge25$，
+且连接线段上的值都严格大于 $23$。
+
+每一侧的有限极点系数列的范数都小于 $3+10^{-5}<3.01$，
+而尾部系数列的范数小于 $3\cdot10^{-9}$。
+变换后的常数列仍在 $J_i^0$ 中，其系数的绝对值
+为 $.006$。因此，由引理~\ref{lem:curvature-envelopes} 可知，
+$|(J_i^0)''|/2$ 在相应整条线段上的上界为
+\[
+ K=3.01q+800\cdot3\cdot10^{-9}+.006\cdot.002,
+ \qquad
+ q=\begin{cases}.00465,&14.5\le s\le23,\\
+                  .000023,&s>23.
+    \end{cases}
+\]
+与正弦乘积屏障的精确数值比较如下：
+\[
+\begin{array}{c|c|c|c}
+\text{范围}&K&.006\,P(s)/(s-m)^2\text{ 大于}&
+             \text{剩余裕量}\\\hline
+[14.5,23]&.0140109&.018&.0039891\\
+(23,\infty)&.00008363&.000324&.00024037
+\end{array}
+\]
+这里 $s\ne m$，所用的是引理~\ref{lem:sine-barrier}。
+在第二侧，由喷射为零与 \eqref{eq:deleted-jet} 得
+\[
+ J_2(s)=.006P(s)+(s-m)^2U_m[J_2^0](s-m)
+          \ge .006P(s)-K(s-m)^2\ge0.
+\]
+在第一侧，由 $G$ 的凸性和喷射的匹配得
+\[
+\begin{split}
+ J_1(s)&=-.006P(s)+G(m)+(s-m)G'(m)
+                     +(s-m)^2U_m[J_1^0](s-m)\\
+       &\le G(s)-.006P(s)+K(s-m)^2\le G(s).
+\end{split}
+\]
+在节点处，不等式即精确插值恒等式。
+上述论证处理了后面的每个间隙，囊括有限系统
+以外的所有节点，从而完成了 $[0,\infty)$ 上的证明。
+\end{proof}
+
+\subsection{归一化与各定理证明的最后一步}
+
+最后，$Q_1ze^{1/z}>0$，并且由于
+$s=b|x|^2$ 且 $z^{-1}=\pi(\alpha/b-h)$，
+\[
+ \frac{e^{-\pi hs}G(s)}{Q_1ze^{1/z}}
+       =e^{-\pi\alpha|x|^2}.
+\]
+故 $f_\alpha=F_1/(Q_1ze^{1/z})$ 就是所要求的高斯
+下界函数，其中 $\alpha\ge1$。其 Fourier 变换为
+$F_2/(Q_1ze^{1/z})\ge0$，而其接触条件和 Fourier 零点
+条件由正节点处的精确喷射得到。
+$A$ 或 $A^*$ 的每个非零半径平方坐标都属于
+$\mathcal N$，因此正节点处的精确喷射提供了
+\eqref{energy:input} 所需的全部接触条件。这就对所有
+$\alpha\ge1$ 证明了这个预备结论。
+由引理~\ref{energy:reciprocal} 即完成定理~\ref{thm:gaussian} 对
+所有 $\alpha>0$ 的证明，再由第~\ref{energy:section} 节的推导
+就完成定理~\ref{thm:universal} 的证明。
+
+\appendix
+\section{有限证书的精确求值}
+\label{app:finite-certificate}
+
+本附录给出
+引理~\ref{lem:finite-certificate} 的算术证明。各个量仍沿用
+第~\ref{sec:finite-certificate}~节的定义，连续算子
+与符号的论证仍在第~\ref{sec:infinite}~节
+和第~\ref{sec:global-signs}~节中。
+
+\begin{proof}[引理~\ref{lem:finite-certificate} 的证明]
+我们给出有限的计算方法，并论证包围区间算术的正确性。这些方法
+为引理中的每个不等式提供可复现的证书。
+随附的 Python 校验程序 \texttt{verification/check\_certificate.py}
+利用整数和断言，精确实现了
+这些方法。这里没有用到浮点算术、空间网格、
+高斯参数的细分或频率求积。
+
+首先从下式求出 Laurent 系数：
+\[
+ \prod_{a\in I}\bigl(2-e^{-i\pi a/18}X-e^{i\pi a/18}X^{-1}\bigr).
+\]
+使用普通卷积，存储的次数为 $-15,\ldots,15$，数组中
+指标为 $15,\ldots,30$ 的元素为 $P_0,\ldots,P_{15}$。
+对 $p_j=P_je^{i\pi t_jn}$，计算
+\[
+ Q_n=\operatorname{Re}\sum_{j=0}^{15}p_j(i\pi t_j)^2,
+ \qquad
+ D_n=\frac{\operatorname{Re}\sum_{j=0}^{15}p_j(i\pi t_j)^3}{3Q_n}.
+\]
+折叠时省去的因子二可分别与因子 $2$ 和 $6$ 约分，
+后二者见 $P''(n)=2Q_n$ 与 $P'''(n)=6Q_nD_n$。所有节点
+上的量均以 $36$ 为周期重复。由式 \eqref{analytic:atomic-c}--\eqref{analytic:atomic-d}
+得 $M,V$。
+在一个间隙的中点 $s=(a+a')/2$ 处，所需比值按如下公式求值：
+$4\operatorname{Re}\sum_jV_je^{i\pi t_js}/(a'-a)^2$。
+
+由 \eqref{eq:finite-jet-map} 构造 $R_0,R$。对每一个增广
+矩阵 $(I\mp R\mid I)$，按对角线顺序进行 Gauss--Jordan 消元。
+所有主元区间都不含零，并且满足所述的界。右
+半部分包围逆矩阵，因此其最大列绝对值和可用来验证
+逆矩阵的范数界。按 \eqref{eq:finite-system} 构造 $A_i$。
+为估计 $\|A_ie\|$，先将前两列合并，再取
+绝对值。合并后的范数是 $z$ 的凸函数，所以它
+在 $[0,Z]$ 上的最大值在 $0$ 或 $Z$ 处取到。其余各列的
+贡献则用下式分别估计：
+\[
+ (|e_3|,|e_4|,|e_5|,|e_6|,|e_7|,|e_8|)
+ \leq(0.0024,W_*,ZU_*,U_*,P_*,P_*).
+\]
+这里 $|Zw-\Delta|\leq\max(ZW_*,\Delta_*)<0.0024$。
+
+为显式写出多项式的各行，置
+$w_a=i\pi(t_j+i(k-h))$ 和 $w_b=i\pi\zeta_{k,h}(t_j)$。
+对每一组 $(k,S)=(H,M),(h,V)$，从下式开始：
+\[
+ a_0=w_a^2e^{mw_a}/2,\quad
+ b_0=w_b^2e^{mw_b}\lambda_k/2,
+ \qquad
+ a_{r+1}=yw_aa_r/(r+3),\quad b_{r+1}=yw_bb_r/(r+3).
+\]
+若 $A_i^S$ 表示属于 $S$ 的各行，则 $r$ 次项对应的行
+作用于 $e$，它在 $T_i$ 中由对这两个矩阵及
+各频率求下式之和给出：
+\[
+ \operatorname{Re}\bigl(a_r(SA_i^S)_j+b_r(SA_{3-i}^S)_j\bigr).
+\]
+检验中的常数加到第 $2$ 列，$w$ 的倍数
+加到第 $4$ 列。为生成例外多项式，在第一侧各行取负后代入
+$z=0,Z$，具体做法是将第 $1$ 列乘以
+所选端点，再加到第 $2$ 列，然后将第 $1$ 列清零。乘以
+$\tau$ 或 $\tau^2$ 则使各幂次对应的行移位。
+
+我们使用标准的幂基到 Bernstein 基的转换以及系数值域的
+包围方法，见 \cite[第~3~节，式~(9)--(10)]{TitiGarloff2019}。
+对于次数为 $N$ 的幂次行数组 $t_0,\ldots,t_N$，Bernstein 行为
+\begin{equation}
+ b_i=\sum_{r=0}^i\frac{\binom{i}{r}}{\binom{N}{r}}t_r,
+ \qquad0\leq i\leq N.
+ \label{eq:bernstein-row-conversion}
+\end{equation}
+这是因为有
+$\tau^r=\sum_{i=r}^N\binom{i}{r}\binom{N}{r}^{-1}
+\binom Ni\tau^i(1-\tau)^{N-i}$。
+取 $N=20$ 用于 \eqref{eq:finite-sign-tests}，取 $N=22$ 用于
+\eqref{eq:exceptional-tests}，必要时用零行补齐。
+对任意标量行 $(b,c,l,d,k,j,n,r)$，它在
+$\mathcal E$ 上的精确最小值为
+\begin{equation}
+\begin{aligned}
+ &c+Z\min(b,0)+W_*\min(d+Zl,0)+\Delta_*\min(-l,0)\\
+ &\qquad+U_*\min(0,j,j+Zk)
+ +P_*\bigl(\min(n,0)+\min(r,0)\bigr).
+\end{aligned}
+ \label{eq:polytope-row-minimum}
+\end{equation}
+事实上，可以对各个自由坐标 $z,w,\Delta,r,p$ 分别取极小，
+且三角形 $0\leq u\leq U_*$、$0\leq a\leq Zu$ 的顶点为
+$(a,u)=(0,0),(0,U_*),(ZU_*,U_*)$。将
+\eqref{eq:polytope-row-minimum} 用于每个 Bernstein 行，就得到
+所列各表，因为 Bernstein 基非负，且其和
+在 $[0,1]$ 上等于一。
+
+常规表包含 $27$ 个次数为 $20$ 的多项式检验，它们对应
+$14$ 个带符号半单元，即对第二侧在每个半单元上检验，对第一侧则在
+除 $1$ 处右半单元之外的所有半单元上检验。每个检验有 $21$ 个 Bernstein 行。
+四个例外检验的次数至多为 $22$，各用 $23$ 行。
+因此，符号表共需计算 $27\cdot21+4\cdot23=659$ 个行最小值，
+每一个都是在所述的整个多胞体上求出的，并非在抽取的参数点处取值。
+
+最后，我们论证对这些有限表达式严格求值的合理性。
+用两个整数分别除以 $10^{60}$ 表示每个实区间。
+在加法、乘法、除法和取整数次幂后，将
+下端点向下舍入，上端点向上舍入。乘法
+取全部四个端点乘积中的最小值和最大值。
+取倒数时颠倒端点的顺序，并且只有在
+区间不含零时才取倒数。用经缩放的端点的整数平方根
+给出平方根的包围区间。只有在被开方量
+已知非负时，才将负的下端点截为零。
+复区间是以这些实区间为分量的矩形。
+对于取最小值和最大值的运算，分别对下端点和
+上端点施行相应运算。无论各变元间有何依赖关系，这些运算
+都能包围其精确的实数或复数结果。
+
+$\pi$ 的包围区间为
+\[
+ 3.14159265358979323846264338327950288419716939937510
+       +[0,10^{-50}].
+\]
+利用 $16\arctan(1/5)-4\arctan(1/239)$ 和取到
+$81$ 次幂的交错级数验证该区间。所略去部分的总绝对误差
+小于
+$16/(83\cdot5^{83})+4/(83\cdot239^{83})<10^{-58}$，
+而 Machin 恒等式直接由正切加法公式和
+各角都在 $(0,\pi/2)$ 内这一事实推出。
+为给出 $e^w$ 的包围区间，将 $w$ 除以 $1024$，并检验 $|w/1024|\leq1$。
+将相应的 Taylor 展开求和到 $60$ 次项，对用到的每个实分量都加上 $[-10^{-60},10^{-60}]$
+后，再连续平方十次。
+所略去部分的复模误差至多为
+$2/61!<10^{-60}$，所以这一过程确实包围 $e^w$。
+对 $e^{i\pi n/18}$ 的整数相位参数作模 $36$ 的约化。
+
+区间 Gauss--Jordan 消元的可靠性可由归纳法证明，每个精确
+主元都落在对它算出的区间中，每次允许的除法都保持
+包含关系，随后的每次行运算也一样。若从代数上已知某一步
+消元后有些元素为零或一，则可
+把它们设为这些精确值。因此，这里没有把任何近似逆矩阵暗中
+当作精确值处理。校验程序的辅助函数
+\texttt{lt} 所进行的每次阈值比较，都是将较小量所在区间的上端点
+与较大量所在区间的下端点作比较。另用单独的断言保证
+区间、类型、主元及范围的各项前提条件成立。
+在这一固定精度下，所断言的每个严格比较都能通过。
+由此验证了引理中的各个有限不等式。
+\end{proof}
+
+\begin{thebibliography}{99}
+
+\bibitem{Bernstein1929}
+Serge Bernstein.
+\newblock Sur les fonctions absolument monotones.
+\newblock {\em Acta Mathematica}, 52:1--66, 1929.
+\newblock \href{https://doi.org/10.1007/BF02592679}{doi:10.1007/BF02592679}.
+译名《论绝对单调函数》。
+
+\bibitem{CarneiroLittmannVaaler2013}
+Emanuel Carneiro, Friedrich Littmann, and Jeffrey~D. Vaaler.
+\newblock Gaussian subordination for the {Beurling--Selberg} extremal problem.
+\newblock {\em Transactions of the American Mathematical Society},
+  365(7):3493--3534, 2013.
+\newblock \href{https://doi.org/10.1090/S0002-9947-2013-05716-9}{doi:10.1090/S0002-9947-2013-05716-9}.
+译名《Beurling–Selberg 极值问题的高斯从属法》。
+
+\bibitem{Cassels1959}
+J.~W.~S. Cassels.
+\newblock On a problem of {Rankin} about the {Epstein} zeta-function.
+\newblock {\em Proceedings of the Glasgow Mathematical Association},
+  4(2):73--80, 1959.
+\newblock See corrigendum, volume 6 (1963), page 116, and the 1964 corrections
+  by Ennola and Diananda.
+\newblock \href{https://doi.org/10.1017/S2040618500033906}{doi:10.1017/S2040618500033906}.
+译名《关于 Rankin 提出的 Epstein zeta 函数问题》。
+
+\bibitem{Cassels1963Corrigendum}
+J.~W.~S. Cassels.
+\newblock Corrigendum.
+\newblock {\em Proceedings of the Glasgow Mathematical Association}, 6(2):116,
+  1963.
+\newblock Corrigendum to ``On a problem of Rankin about the Epstein
+  zeta-function''.
+\newblock \href{https://doi.org/10.1017/S2040618500034833}{doi:10.1017/S2040618500034833}.
+译名《勘误（关于 Rankin 提出的 Epstein zeta 函数问题）》。
+
+\bibitem{CohnDeCourcyIreland2018}
+Henry Cohn and Matthew de~Courcy-Ireland.
+\newblock {The Gaussian core model in high dimensions}.
+\newblock {\em Duke Mathematical Journal}, 167(13):2417--2455, 2018.
+\newblock \href{https://doi.org/10.1215/00127094-2018-0018}{doi:10.1215/00127094-2018-0018}.
+译名《高维高斯核模型》。
+
+\bibitem{CohnElkies2003}
+Henry Cohn and Noam Elkies.
+\newblock {New upper bounds on sphere packings I}.
+\newblock {\em Annals of Mathematics}, 157(2):689--714, 2003.
+\newblock \href{https://doi.org/10.4007/annals.2003.157.689}{doi:10.4007/annals.2003.157.689}.
+译名《球堆积的新上界 I》。
+
+\bibitem{CohnKumar2007}
+Henry Cohn and Abhinav Kumar.
+\newblock {Universally optimal distribution of points on spheres}.
+\newblock {\em Journal of the American Mathematical Society}, 20(1):99--148,
+  2007.
+\newblock \href{https://doi.org/10.1090/S0894-0347-06-00546-7}{doi:10.1090/S0894-0347-06-00546-7}.
+译名《球面上的普适最优点分布》。
+
+\bibitem{CKMRV2022}
+Henry Cohn, Abhinav Kumar, Stephen~D. Miller, Danylo Radchenko, and Maryna
+  Viazovska.
+\newblock {Universal optimality of the $E_8$ and Leech lattices and
+  interpolation formulas}.
+\newblock {\em Annals of Mathematics}, 196(3):983--1082, 2022.
+\newblock \href{https://doi.org/10.4007/annals.2022.196.3.3}{doi:10.4007/annals.2022.196.3.3}.
+译名《$E_8$ 格和 Leech 格的普适最优性与插值公式》。
+
+\bibitem{CohnMiller2016}
+Henry Cohn and Stephen~D. Miller.
+\newblock Some properties of optimal functions for sphere packing in dimensions
+  {$8$} and {$24$}, 2016.
+\newblock Version 1, March 15, 2016.
+\newblock \url{https://arxiv.org/abs/1603.04759v1}.
+译名《八维和二十四维球堆积最优函数的一些性质》。
+
+\bibitem{Diananda1964}
+P.~H. Diananda.
+\newblock Notes on two lemmas concerning the {Epstein} zeta-function.
+\newblock {\em Proceedings of the Glasgow Mathematical Association},
+  6(4):202--204, 1964.
+\newblock \href{https://doi.org/10.1017/S2040618500035036}{doi:10.1017/S2040618500035036}.
+译名《关于 Epstein zeta 函数的两个引理的注记》。
+
+\bibitem{Dubourdieu1940}
+M.~J. Dubourdieu.
+\newblock Sur un th{\'e}or{\`e}me de {M.} {S.} {Bernstein} relatif
+  {\`a} la transformation de {Laplace-Stieltjes}.
+\newblock {\em Compositio Mathematica}, 7:96--111, 1940.
+\newblock \url{https://www.numdam.org/item/CM_1940__7__96_0/}.
+译名《关于 S. Bernstein 的一个与 Laplace–Stieltjes 变换有关的定理》。
+
+\bibitem{Ennola1964Lemma}
+Veikko Ennola.
+\newblock A lemma about the {Epstein} zeta-function.
+\newblock {\em Proceedings of the Glasgow Mathematical Association},
+  6(4):198--201, 1964.
+\newblock \href{https://doi.org/10.1017/S2040618500035024}{doi:10.1017/S2040618500035024}.
+译名《关于 Epstein zeta 函数的一个引理》。
+
+\bibitem{FaulhuberShafkulovskaZlotnikov2023}
+Markus Faulhuber, Irina Shafkulovska, and Ilia Zlotnikov.
+\newblock {A note on energy minimization in dimension 2}.
+\newblock {\em Proceedings of the American Mathematical Society, Series B},
+  11:664--679, 2024.
+\newblock \href{https://doi.org/10.1090/bproc/247}{doi:10.1090/bproc/247}.
+译名《二维能量极小化问题札记》。
+
+\bibitem{HardinTenpas2025}
+Douglas~P. Hardin and Nathaniel~J. Tenpas.
+\newblock Universally optimal periodic configurations in the plane.
+\newblock {\em Discrete Analysis}, 2025.
+\newblock Paper No. 26, 63 pp.
+\newblock \href{https://doi.org/10.19086/da.144978}{doi:10.19086/da.144978}.
+译名《平面上的普适最优周期构型》。
+
+\bibitem{Leble2025}
+Thomas Lebl{\'e}.
+\newblock The hexagonal lattice is universally locally optimal, 2025.
+\newblock Version 1, submitted November 5, 2025.
+\newblock \url{https://arxiv.org/abs/2511.03353v1}.
+译名《六角格具有普适局部最优性》。
+
+\bibitem{Montgomery1988}
+Hugh~L. Montgomery.
+\newblock {Minimal theta functions}.
+\newblock {\em Glasgow Mathematical Journal}, 30(1):75--85, 1988.
+\newblock \href{https://doi.org/10.1017/S0017089500007047}{doi:10.1017/S0017089500007047}.
+译名《极小 theta 函数》。
+
+\bibitem{SharpPlanar2026}
+OpenAI.
+\newblock {A sharp Fourier certificate for planar circle packing}.
+\newblock OpenAI Math Release preprint
+\href{https://github.com/openai/math/blob/main/preprints/A-sharp-Fourier-certificate-for-planar-circle-packing-September-23-2026/paper.pdf}{OAI:A-sharp-Fourier-certificate-for-planar-circle-packing-September-23-2026}, 2026.
+译名《平面圆堆积的一个尖锐 Fourier 证书》。
+
+\bibitem{UniversalTriangular2026}
+OpenAI.
+\newblock {Universal optimality of the triangular lattice}.
+\newblock OpenAI Math Release preprint
+\href{https://github.com/openai/math/blob/main/preprints/Universal-optimality-of-the-triangular-lattice-September-23-2026/paper.pdf}{OAI:Universal-optimality-of-the-triangular-lattice-September-23-2026}, 2026.
+译名《三角格的普适最优性》。
+
+\bibitem{RadchenkoViazovska2019}
+Danylo Radchenko and Maryna Viazovska.
+\newblock Fourier interpolation on the real line.
+\newblock {\em Publications Math{\'e}matiques de l'IH{\'E}S}, 129:51--81, 2019.
+\newblock \href{https://doi.org/10.1007/s10240-018-0101-z}{doi:10.1007/s10240-018-0101-z}.
+译名《实直线上的 Fourier 插值》。
+
+\bibitem{Rankin1953}
+R.~A. Rankin.
+\newblock A minimum problem for the {Epstein} zeta-function.
+\newblock {\em Proceedings of the Glasgow Mathematical Association},
+  1(4):149--158, 1953.
+\newblock \href{https://doi.org/10.1017/S2040618500035668}{doi:10.1017/S2040618500035668}.
+译名《Epstein zeta 函数的一个极小值问题》。
+
+\bibitem{Sardari2021}
+Naser Talebizadeh~Sardari.
+\newblock Higher {Fourier} interpolation on the plane, 2021.
+\newblock Version 2, May 4, 2021.
+\newblock \url{https://arxiv.org/abs/2102.08753v2}.
+译名《平面上的高阶 Fourier 插值》。
+
+\bibitem{TitiGarloff2019}
+Jihad Titi and J{\"u}rgen Garloff.
+\newblock Matrix methods for the tensorial {Bernstein} form.
+\newblock {\em Applied Mathematics and Computation}, 346:254--271, 2019.
+\newblock \href{https://doi.org/10.1016/j.amc.2018.08.049}{doi:10.1016/j.amc.2018.08.049}.
+译名《张量 Bernstein 形式的矩阵方法》。
+
+\bibitem{Widder1931}
+D.~V. Widder.
+\newblock Necessary and sufficient conditions for the representation of a
+  function as a {Laplace} integral.
+\newblock {\em Transactions of the American Mathematical Society},
+  33(4):851--892, 1931.
+\newblock \href{https://doi.org/10.1090/S0002-9947-1931-1501621-6}{doi:10.1090/S0002-9947-1931-1501621-6}.
+译名《函数可表示为 Laplace 积分的充要条件》。
+
+
+\end{thebibliography}
+\end{document}

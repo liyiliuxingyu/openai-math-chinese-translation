@@ -121,6 +121,33 @@ class CompanionChecks(unittest.TestCase):
             self.assertNotEqual(features(en), features(zh.replace("F", "E")))
         self.assertNotEqual(features(r"$F=0\text{a.e.}$"), features(r"$F=0$"))
 
+    def test_portal_and_position_preserve_variables(self):
+        a = r"\[F(v)\text{if $v$ is in the layer of $\nu$ or is a child portal}\]"
+        b = r"\[F(v)\text{若 $v$ 在 $\nu$ 的层中或为子节点的通道点}\]"
+        self.assertEqual(features(a), features(b))
+        self.assertNotEqual(features(a), features(b.replace(r"\nu", r"\mu")))
+        a = r"\begin{tikzpicture}\fill (0,0) circle (.035) node[below left] {$0$};\end{tikzpicture}"
+        b = a.replace("below left", "below right")
+        self.assertEqual(features(a), features(b))
+        self.assertNotEqual(features(a), features(b.replace(".035", ".35")))
+
+    def test_pseudocode_edits_require_new_review(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from shutil import copytree
+        from structure import compare
+        base = Path(__file__).resolve().parents[1] / "paper_updates"
+        with TemporaryDirectory() as tmp:
+            z = Path(tmp) / "zh"
+            copytree(base / "translated/0180", z)
+            f = z / "sections/09-conditional-floor-verification.tex"
+            src = f.read_text(encoding="utf-8")
+            self.assertIn("for r=0..8:", src)
+            f.write_text(src.replace("for r=0..8:", "for r=0..7:"), encoding="utf-8")
+            report = compare(base / "original/0180/build", z)
+            self.assertTrue(any("unreviewed pseudocode or caption change" in e
+                                for e in report["errors"]))
+
     def test_ae_is_required(self):
         a = r"\[f=0\text{a.e. on }G\]"
         b = r"\[f=0\text{几乎处处成立于 }G\]"

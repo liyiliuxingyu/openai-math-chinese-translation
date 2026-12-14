@@ -1,0 +1,515 @@
+\section{基函数插值与 Fourier 变换}
+\label{sec:fourier}
+
+辅助函数对将由两个可和的插值
+数据列组装而成。我们先用一个整函数实现每个数据列，其函数值和一阶
+导数由数据列的坐标决定。随后高斯阻尼把这个函数变为
+径向 Schwartz 函数，Fourier 变换则给出第二个
+核，其喷射在远处的节点上迅速衰减。本节的估计
+在引入任何有限逼近之前就对任意可和的数据列
+成立。
+
+这一谱构造改用了基函数测度与高斯变换
+方法，见 OpenAI~\citep[第~2~节]{SharpPlanar2026}。针对本文目标所需的公式和估计
+将在下文证明，不使用任何装填问题中的符号界。
+
+\subsection{壳层与插值节点}
+
+按如下方式设定构造参数与径向坐标：
+\begin{equation}\label{eq:normalization}
+ b=\frac{\sqrt3}{2},\qquad h=\frac25,\qquad
+ B=\frac43=\frac1{b^2},\qquad s=b|x|^2.
+\end{equation}
+在 Fourier 一侧也使用同一径向坐标。对于余体积为一的
+三角格 \(A\)，取基
+\[
+ u=\sqrt{2/\sqrt3}\,(1,0),\qquad
+ v=\sqrt{2/\sqrt3}\,(1/2,\sqrt3/2).
+\]
+则
+\[
+ b|ju+\ell v|^2=j^2+j\ell+\ell^2\qquad(j,\ell\in\Z).
+\]
+模~3 时右端等于 \((j-\ell)^2\)，因而为 0 或 1。
+模~2 时，它仅在 \(j\) 和 \(\ell\) 都是偶数时才为偶数，而在此
+情形下它能被~4 整除。这两个限制给出
+下列剩余类。因此，每个非零壳层都属于
+如下周期集合的正数部分：
+\begin{equation}\label{eq:node-set}
+ \begin{gathered}
+ L=\{0,1,3,4,7,9\},\qquad \mathcal Z=12\Z+L,\\
+ \mathcal N=\mathcal Z\cap(0,\infty),\qquad
+ \mathcal N_0=\{0\}\cup\mathcal N.
+ \end{gathered}
+\end{equation}
+这一包含是严格的。例如，\(24\in\mathcal N\)，但若
+\(j^2+j\ell+\ell^2=24\)，则由上述奇偶性结论知 \(j,\ell\) 均为偶数。
+除以四即得取值为 6 的同一二次型，故其两个
+变元又都为偶数。于是原值应能被 16 整除，
+与 \(16\nmid24\) 矛盾。对于这些额外节点，我们也将指定
+插值数据。
+
+令 \(J\) 表示沿正向旋转一个直角。由于
+\(\det(u,v)=1\)，向量 \(-Jv,Ju\) 与 \(u,v\) 对偶。它们生成
+\(JA\)，因为 \(-v,u\) 构成 \(A\) 的另一组基。因此 \(A^*=JA\)，从而
+原格与对偶格具有相同的径向壳层。
+
+\subsection{归一化高斯定理}
+
+Fourier 变换使用引言中确定的约定。
+原格和对偶格的壳层集相同，故可在
+$\mathcal N$ 的每个正节点处施加接触条件。下述定理就是
+第~\ref{sec:fourier}--\ref{sec:signs}~节将要证明的辅助结果。
+
+\begin{theorem}[归一化高斯 Fourier 对]\label{thm:normalized-pair}
+对每个有限实数 $k\ge2.36$，置 $T_k(s)=k^{-1}e^{-k(s-1)}$。
+存在两个在实轴上取实值的整函数 $H_1,H_2$，以及实值径向
+Schwartz 函数 $f$，后者定义在 $\R^2$ 上，使得
+\[
+ f(x)=e^{-\pi h b\abs x^2}H_1(b\abs x^2),\qquad
+ \widehat f(\xi)=e^{-\pi h b\abs\xi^2}H_2(b\abs\xi^2).
+\]
+对每个实数 $s\ge0$，
+\begin{equation}\label{eq:normalized-signs}
+ H_1(s)\le T_k(s),\qquad H_2(s)\ge0.
+\end{equation}
+在每个 $n\in\mathcal N$ 处，函数值和一阶导数满足
+\begin{equation}\label{eq:normalized-jets}
+ \begin{gathered}
+ H_1(n)=T_k(n),\qquad H_1'(n)=T_k'(n)=-e^{-k(n-1)},\\
+ H_2(n)=H_2'(n)=0.
+ \end{gathered}
+\end{equation}
+\end{theorem}
+
+整个参数范围 $k\ge2.36$ 以及每个人为加入的节点都在
+断言的范围内，超出了能量不等式所需的接触条件。
+该定理断言存在性，我们只会在
+命题~\ref{prop:exact-interpolation} 的固定系数系统内证明唯一性。
+
+对于 $\alpha\ge1$，将这对函数乘以 $ke^{-k}$，其中取
+$k=\pi(\alpha/b-h)$，就得到 $e^{-\pi\alpha\abs x^2}$ 的一个下界函数。
+Fourier 互补构造则处理 $0<\alpha<1$ 的情形。
+第~\ref{sec:energy}~节证明这一转换及尖锐的高斯能量
+比较，随后第~\ref{sec:mixtures}~节证明
+定理~\ref{thm:universal}。
+
+使用原子的配套论文 \citep[第~3--4~节]{AtomicTriangular2026} 采用有限
+原子列、不含 $24$ 的指定节点集和高斯阻尼
+$h=17/50$。本文中 $h=2/5$，且在该周期超集的每个正节点处
+都对两个喷射施加要求。因此，两文的能量结论相同，并不
+意味着两个辅助函数定理相同。
+
+\subsection{正弦乘积及其节点坐标}
+
+现在开始构造定理中的函数对。首先需要
+一个在每个指定节点处都有二重零点的函数。定义
+\begin{equation}\label{eq:periodic-polynomial}
+ P(s)=\prod_{a\in L}\left(2\sin\frac{\pi(s-a)}{12}\right)^2
+     =\sum_{l=-6}^{6}P_l e^{i\pi t_l s},\qquad t_l=\frac l6.
+\end{equation}
+这是一个整的三角多项式，在实轴上非负且
+以 12 为周期，在 \(\mathcal Z\) 的每一点处都有二重零点，除此之外没有实
+零点。其 Fourier 系数为
+\begin{equation}\label{eq:periodic-coefficients}
+ (P_0,P_1,\ldots,P_6)
+ =\left(5,-1+2ib,1+2ib,-2,-\frac12+ib,-1-2ib,1\right),
+ \qquad P_{-l}=\overline{P_l}.
+\end{equation}
+事实上，令 \(w=e^{i\pi s/6}\) 即可将此乘积表示为
+\(w^{-6}\prod_{a\in L}(w-e^{i\pi a/6})^2\)。标量因子为一，这是因为
+\(\sum_{a\in L}a=24\)。将这个十二次多项式展开即得
+\eqref{eq:periodic-coefficients}。
+
+在节点 \(n\in\mathcal N_0\) 处，记
+\begin{equation}\label{eq:node-expansion}
+ P(n+u)=Q_nu^2\bigl(1+D_nu+O(u^2)\bigr).
+\end{equation}
+由 \(P\) 的周期性，\(Q_n,D_n\) 仅依赖于剩余类 \(a\)，即 \(n\) 所属的剩余类：
+\begin{equation}\label{eq:node-constants}
+\begin{array}{c|cc}
+ a&Q_n&D_n\\ \hline
+ 0&\pi^2/3&-7\pi\sqrt3/18\\
+ 1&(2\pi^2/3)(2-\sqrt3)&\pi(3+\sqrt3)/18\\
+ 3&(2\pi^2/3)(2-\sqrt3)&-\pi(3+\sqrt3)/18\\
+ 4&\pi^2/3&7\pi\sqrt3/18\\
+ 7&(2\pi^2/3)(2+\sqrt3)&-\pi(3-\sqrt3)/18\\
+ 9&(2\pi^2/3)(2+\sqrt3)&\pi(3-\sqrt3)/18
+\end{array}
+\end{equation}
+为得到该表，去掉取值为零的正弦因子，再取其余因子乘积的值和
+对数导数：
+\[
+ Q_a=\left(\frac\pi6\right)^2
+       \prod_{d\in L\setminus\{a\}}
+        \left(2\sin\frac{\pi(a-d)}{12}\right)^2,
+ \qquad
+ D_a=\frac\pi6\sum_{d\in L\setminus\{a\}}
+             \cot\frac{\pi(a-d)}{12}.
+\]
+由和角公式就得到上表各项。特别地，
+\begin{equation}\label{eq:node-constant-bounds}
+ Q_n>\frac74=1.75,\qquad |D_n|<\frac{53}{25}=2.12.
+\end{equation}
+对这些严格的比较，只用 \(157/50<\pi<22/7\) 和
+\(\sqrt3<1733/1000\) 即已足够。最小的 \(Q_n\) 大于
+\((2/3)(157/50)^2(267/1000)>7/4\)，而最大的 \(|D_n|\) 为
+\(7\pi\sqrt3/18<(22/18)(1733/1000)<53/25\)。
+\(\pi\) 的上界在第~\ref{sec:finite}~节中证明，
+\(\pi\) 的下界与 \(\sqrt3\) 的上界在
+附录~\ref{sec:arithmetic} 中证明。
+
+\subsection{可和基函数数据的一种谱实现}
+
+人们已熟悉二阶极点的函数值项和一阶极点的导数项，它们见于
+以下文献中的一维构造，即
+Cohn 和 Kumar~\citep[命题~9.6]{CohnKumar2007} 以及 Carneiro 等人~\citep[第~1~节，式~(1.2)--(1.3)]{CarneiroLittmannVaaler2013}。
+这里需要它们的平面 Fourier 变换和关于节点
+位置的一致界。紧支撑谱测度可以同时给出这两者。
+
+一个系数列由实常数 \(C\) 和实数对
+\((c_n,d_n)\)（\(n\in\mathcal N_0\)）组成，具有无权范数
+\[
+ \|a\|_1:=|C|+\sum_{n\in\mathcal N_0}(|c_n|+|d_n|)<\infty.
+\]
+字母 \(a\) 表示整个系数列。在节点以外，置
+\begin{equation}\label{eq:cardinal-function}
+ p_a(s)=P(s)\left(C+
+       \sum_{n\in\mathcal N_0}
+          \left(\frac{c_n}{(s-n)^2}+\frac{d_n}{s-n}\right)\right).
+\end{equation}
+当所指的系数列明确时，省略下标。
+
+\begin{lemma}[基函数测度]\label{lem:cardinal-measure}
+\eqref{eq:cardinal-function} 中的函数可延拓为一个整函数，
+它在实轴上取实值，具有喷射
+\begin{equation}\label{eq:cardinal-jets}
+ p_a(n)=Q_nc_n,\qquad p_a'(n)=Q_n(d_n+D_nc_n)
+       \quad(n\in\mathcal N_0).
+\end{equation}
+存在有限复测度 \(\mu_a\)，定义在 \([-1,1]\) 上，使得
+\begin{equation}\label{eq:full-measure}
+ p_a(s)=\int_{-1}^{1}e^{i\pi ts}\,\dd\mu_a(t)\qquad(s\in\C),
+\end{equation}
+\(\mu_a(-E)=\overline{\mu_a(E)}\) 对每个 Borel 集 \(E\) 成立，且
+\begin{equation}\label{eq:spectral-variation}
+ \|\mu_a\|_{\mathrm{TV}}
+ \le 25|C|+36\sum_{n\in\mathcal N_0}(|c_n|+|d_n|).
+\end{equation}
+对于实数 \(s\)，还可用
+\([0,1]\) 上的折叠测度计算同一个值：
+\begin{equation}\label{eq:folded-evaluation}
+ p_a(s)=\Rea\int_0^1e^{i\pi ts}\,\dd\nu_a(t).
+\end{equation}
+\(\nu_a\) 的原子质量为 \(Ce_jP_j\)，相应原子位于 \(t_j\)，其中 \(e_0=1\)，
+且 \(e_j=2\) 对 \(1\le j\le6\) 成立。它在各开频率区间上的密度为
+\begin{equation}\label{eq:folded-density}
+ d_j(t)=2\pi\sum_{n\in\mathcal N_0}e^{-i\pi tn}
+       \sum_{l=j}^{6}
+           \bigl[-\pi c_n(t_l-t)+id_n\bigr]P_le^{i\pi t_ln}
+ \quad(t_{j-1}<t<t_j).
+\end{equation}
+同样的变差界对 \(\nu_a\) 也成立。
+\end{lemma}
+
+\begin{proof}
+先考虑一个节点 \(n\)。对于 \(u=s-n\) 和实数 \(t_l\)，直接
+积分可得整函数恒等式
+\begin{align*}
+ \frac{e^{i\pi t_lu}-1}{u}
+    &=i\pi\int_0^{t_l}e^{i\pi tu}\,\dd t,\\
+ \frac{e^{i\pi t_lu}-1-i\pi t_lu}{u^2}
+    &=-\pi^2\int_0^{t_l}(t_l-t)e^{i\pi tu}\,\dd t.
+\end{align*}
+这些积分包括 \(u=0\) 处的可去奇点的延拓值。将这些
+恒等式乘以 \(P_le^{i\pi t_ln}\) 并对 \(l\) 求和。减去的
+常数项和线性项相互抵消，因为 \(P(n)=P'(n)=0\)。于是
+我们得到了两个整的节点分式的谱测度，这两个分式见
+\eqref{eq:cardinal-function}。它们的负频率部分是
+正频率部分的共轭反射。折叠使后者
+加倍，恰好给出 \eqref{eq:folded-density}。这些节点测度是
+绝对连续的。原子只来自 \(CP\)，其中零
+频率计一次，每个正频率计两次。
+
+由 \eqref{eq:periodic-coefficients} 中的系数行得到
+\((|P_1|,\ldots,|P_6|)=(2,2,2,1,2,1)\)。因此，常数列的
+变差为 \(|P_0|+2\sum_{l=1}^6|P_l|=25\)。在上面的两个
+积分中取绝对值，对单位 \(c_n\) 和 \(d_n\) 分别得到
+\[
+ \pi^2\sum_{l=1}^6t_l^2|P_l|=\frac{65\pi^2}{18}<36,
+ \qquad
+ 2\pi\sum_{l=1}^6t_l|P_l|=\frac{32\pi}{3}<36.
+\]
+在实频率处，涉及 \(n\) 的相位因子的模为一，故这些
+界与节点无关。它们既适用于整个测度，也适用于其
+折叠形式。
+
+对于一个绝对可和的系数列，各节点测度的级数因而依全
+变差收敛，从而证得 \eqref{eq:spectral-variation}。在
+复 \(s\) 平面的每个紧子集上，\(e^{i\pi ts}\) 及其关于 \(s\) 的各阶导数
+都在 \(|t|\le1\) 时一致有界。因此，测度积分及其各阶
+导数都是有限系数列的相应表达式的局部一致极限。在一个
+避开节点的紧集上，基函数和式中的各个倒数因子
+关于所有 \(n\) 一致有界，所以绝对可和性还给出
+该和式在这里的一致收敛性。因此，积分定义了它的整函数
+延拓，其中奇点按上文所述方式消去。
+
+对于有限系数列，由 \eqref{eq:node-expansion} 可得
+\eqref{eq:cardinal-jets}，因为指定的二阶和一阶分式给出
+所列出的两项，而其余各项均在
+该节点处至少二阶消失。由函数及其导数的局部一致收敛性，
+这些恒等式推广到整个系数列。最后，由测度的共轭对称性
+得到函数在实轴上取实值以及上述折叠公式。
+\end{proof}
+
+整函数延拓始终由完整的复积分
+\eqref{eq:full-measure} 给出。\eqref{eq:folded-evaluation} 中的取实部是
+对实数 \(s\) 求值的规则，并非对复数变元的定义。
+
+\subsection{高斯阻尼与变换后的核}
+
+对于 \(-1\le t\le1\)，置
+\begin{equation}\label{eq:transformed-kernel}
+ z(t)=-\frac{B}{t+ih}-ih,\qquad
+ \lambda(t)=\frac{i}{b(t+ih)}.
+\end{equation}
+对系数列 \(a\)，定义
+\begin{equation}\label{eq:transformed-function}
+ K_{p_a}(s)=\int_{-1}^1\lambda(t)e^{i\pi z(t)s}\,\dd\mu_a(t).
+\end{equation}
+\([-1,1]\) 在 \(z\) 下的像是紧的，且 \(\lambda\) 在该区间
+上有界，故由同一紧集上一致性的论证可知 \(K_{p_a}\) 为整函数。此外，
+\[
+ \lambda(-t)=\overline{\lambda(t)},\qquad
+ z(-t)=-\overline{z(t)}.
+\]
+因而 \(K_{p_a}\) 在实轴上取实值，且在实轴上有
+\begin{equation}\label{eq:folded-transformed-function}
+ K_{p_a}(s)=\Rea\int_0^1
+                   \lambda(t)e^{i\pi z(t)s}\,\dd\nu_a(t).
+\end{equation}
+
+\begin{remark}[逐点的频率相容性]
+\eqref{eq:transformed-kernel} 中的有理式对
+复数 \(t\ne-ih\) 也有意义。由于 \(z(t)+ih=-B/(t+ih)\)，其像避开 \(-ih\)，
+且代入两次给出
+\[
+ z(z(t))=t,\qquad
+ \lambda(t)\lambda(z(t))
+ =\frac{i}{b(t+ih)}\frac{-i(t+ih)}{bB}=1.
+\]
+这些是高斯变换中频率和振幅的逐点
+恒等式。它们并未定义沿实围道的折叠积分的
+复合，因为 \(z\) 不保持该围道，且这样并没有为变换后的剖面
+赋予 \([-1,1]\) 上的基函数测度。对于径向函数，
+对合性质由下文真正的 Fourier 变换推出。
+\end{remark}
+
+\begin{lemma}[Fourier 对]\label{lem:fourier-pair}
+对任一系数列 \(a\)，径向函数
+\(e^{-\pi hs}p_a(s)\) 和 \(e^{-\pi hs}K_{p_a}(s)\) 是实值 Schwartz
+函数，定义在 \(\R^2\) 上，且互为 Fourier 变换。
+因此，对于任意两个系数列，整函数
+\begin{equation}\label{eq:coupled-pair}
+ H_1=p_1+K_{p_2},\qquad H_2=p_2+K_{p_1}
+\end{equation}
+给出如下实值径向 Schwartz 函数的 Fourier 对：
+\[
+ f(x)=e^{-\pi hb|x|^2}H_1(b|x|^2),\qquad
+ \widehat f(\xi)=e^{-\pi hb|\xi|^2}H_2(b|\xi|^2).
+\]
+\end{lemma}
+
+\begin{proof}
+对于复参数 \(\gamma\)，若 \(\Rea\gamma>0\)，则二维高斯
+变换取核 \(e^{-2\pi i x\cdot\xi}\) 时为
+\begin{equation}\label{eq:complex-gaussian-transform}
+ \widehat{e^{-\pi\gamma|x|^2}}(\xi)
+       =\gamma^{-1}e^{-\pi|\xi|^2/\gamma}.
+\end{equation}
+对于实数 \(\gamma>0\)，将高斯积分平方并使用极
+坐标，得一维情形的值为 \(\gamma^{-1/2}\)，这里频率为
+零。分部积分表明一维变换满足
+\(F'(\xi)=-(2\pi\xi/\gamma)F(\xi)\)。解此微分方程并
+在两个坐标上取乘积，即证得
+\eqref{eq:complex-gaussian-transform} 对正实数 \(\gamma\) 成立。两
+边在右半平面上都是全纯的，利用一个多项式与衰减高斯函数的乘积，
+可在局部证明在积分号下求导的合理性。
+恒等定理给出复数情形。
+
+乘以 \(e^{-\pi hs}\) 后，
+\eqref{eq:full-measure} 中的被积函数就是高斯函数，其参数为
+\(\gamma=b(h-it)=-ib(t+ih)\)，实部为固定的正数
+\(bh\)。利用 \(B=1/b^2\)，其变换为
+\[
+ \frac1{b(h-it)}
+    \exp\left(-\frac{\pi|\xi|^2}{b(h-it)}\right)
+ =e^{-\pi hs}\lambda(t)e^{i\pi z(t)s},\qquad s=b|\xi|^2.
+\]
+关于 \(\mu_a\) 对这一恒等式积分，即证得正向 Fourier
+变换公式。该积分与 Fourier 积分、求导和乘以多项式
+权重的运算交换，均可得到一致的论证，因为测度有限，频率
+区间紧，且实空间的高斯函数的每阶导数都可用
+一个固定多项式乘以衰减高斯函数来控制。在变换后的一侧，
+高斯参数的实部为 \(h/[b(h^2+t^2)]\)，且有一个正的
+下界在 \([-1,1]\) 上成立。那里也可用同样的控制估计。因而两个函数
+都属于 Schwartz 类。
+
+对 Schwartz 函数作两次 Fourier 变换得到其反射。这里的函数
+都是径向的，故在反射下不变，从而证明了反向变换公式。
+利用线性即得 \eqref{eq:coupled-pair}。
+\end{proof}
+
+\subsection{喷射算子及其远处的输出}
+
+对于在正节点处可微的函数，定义喷射投影
+\begin{equation}\label{eq:jet-projection}
+ (\mathcal Ju)_{c,n}=\frac{u(n)}{Q_n},\qquad
+ (\mathcal Ju)_{d,n}=\frac{u'(n)-D_nu(n)}{Q_n}
+       \quad(n\in\mathcal N).
+\end{equation}
+由引理~\ref{lem:cardinal-measure}，\(\mathcal Jp_a\) 恰为
+系数列 \(a\) 的正节点部分。其余三个坐标按
+\((c_0,d_0,C)\) 的顺序排列，称为附加坐标。它们对
+正节点处的喷射没有直接贡献，我们将在
+第~\ref{sec:finite}~节选取它们。置
+\begin{equation}\label{eq:jet-operator}
+ Sa=-\mathcal J K_{p_a}.
+\end{equation}
+对两个完整系数列 \(a_1,a_2\)，以 \(a_i^+\) 表示其正节点
+部分。耦合函数对 \eqref{eq:coupled-pair} 于是满足
+\[
+ \mathcal JH_1=a_1^+-Sa_2,\qquad
+ \mathcal JH_2=a_2^+-Sa_1.
+\]
+因此，插值问题要求这两个表达式的值分别为
+\(\mathcal JT_k\) 和零。这就说明了
+\(S\) 的定义中带负号的原因。接下来的估计将给出变换
+所产生的贡献的界，尤其是远处的输出节点处的界，这些界关于输入系数
+的位置是一致的。
+
+同一字母 \(S\) 也表示将该算子限制到附加坐标为零、
+仅含正节点的输入上。下标指明对输入与输出的限制。所有系数列
+的范数都是无权的绝对值之和，包括对一对系数列取二者范数
+之和的情形，算子范数由它们诱导。因此，有限矩阵
+的范数就是各列绝对值和的最大值。
+
+\begin{lemma}[核与尾部的界]\label{lem:kernel-bounds}
+对于 \(0\le t\le1\)，
+\begin{equation}\label{eq:global-kernel-bounds}
+ |\lambda(t)|<3,\qquad |z(t)|\le\frac{44}{15}<3,
+ \qquad \pi\Ima z(t)>.187.
+\end{equation}
+最后一个量大于 \(.70\) 的一个充分条件是 \(0\le t\le5/6\)。在
+\(5/6\le t\le1\) 上，更精确的界为
+\begin{equation}\label{eq:last-interval-bounds}
+ |\lambda(t)|<1.25,\qquad |z(t)|<1.32,
+ \qquad \pi\Ima z(t)>.187+2.48(1-t).
+\end{equation}
+算子 \(S\) 将系数列（需要时可包括附加输入坐标）
+有界地映到正节点上的 \(\ell^1\) 系数列，且其范数
+小于 4000。更确切地说，若
+\[
+ w\ge\sum_{n\in\mathcal N_0}(|c_n|+|d_n|),\qquad c\ge|C|,
+\]
+则对每个正整数 \(r\)，
+\begin{equation}\label{eq:tail-bound}
+ \sum_{\substack{n\in\mathcal N\\n\ge r}}
+       \bigl(|(Sa)_{c,n}|+|(Sa)_{d,n}|\bigr)
+ \le U_r(w,c):=
+ 800(w+c)\frac{e^{-.70r}}{1-e^{-.70}}
+ +5.3\left(\frac{2.54w}{r}+2c\right)
+                  \frac{e^{-.187r}}{1-e^{-.187}}.
+\end{equation}
+对于若干系数列，当
+\(w,c\) 控制相应输入系数的和时，同一公式也给出这些系数列的尾部输出之和的界。
+\end{lemma}
+
+\begin{proof}
+在本证明中记 \(q(t)=\pi\Ima z(t)\)。直接计算得
+\begin{align*}
+ |\lambda(t)|&=\frac1{b\sqrt{t^2+h^2}},\\
+ |z(t)|^2&=h^2+\frac{B^2-2Bh^2}{t^2+h^2},\\
+ q(t)&=\pi h\left(\frac{B}{t^2+h^2}-1\right).
+\end{align*}
+由于 \(B>2h^2\)，这三个表达式在 \(t\ge0\) 时均递减。在零点处，
+\(|\lambda|=5/\sqrt3<3\) 且 \(|z|=44/15\)。在其他相关端点处，
+\[
+ q(1)=\frac{26\pi}{435}>.187,\qquad
+ q(5/6)=\frac{862\pi}{3845}>.70,
+\]
+且
+\[
+ |\lambda(5/6)|=\frac{60}{\sqrt{2307}}<\frac54,
+ \qquad
+ |z(5/6)|^2=\frac{33476}{19225}<\left(\frac{33}{25}\right)^2.
+\]
+最后，
+\[
+ -q'(t)=\frac{2\pi hBt}{(t^2+h^2)^2}.
+\]
+函数 \(t/(t^2+h^2)^2\) 在 \(t>h/\sqrt3\) 时递减。因此，利用它在
+最后一个端点处的值可知，\(-q'(t)\ge2000\pi/2523>2.48\) 在整个
+\([5/6,1]\) 上成立。从 \(t\) 到 1 积分即证得
+\eqref{eq:last-interval-bounds} 中最后一个不等式。这里所有严格的数值比较
+都可由 \(157/50<\pi<22/7\) 和将正有理数界平方而得到。
+
+在频率 \(t\) 处，每单位谱变差的贡献至多为
+\begin{equation}\label{eq:jet-kernel-cost}
+ \frac{|\lambda(t)|}{Q_n}
+       \bigl(1+|D_n|+\pi|z(t)|\bigr)e^{-q(t)n}
+\end{equation}
+这里考虑的是它对 \(n\) 处两个喷射坐标的绝对值之和的贡献。由
+\eqref{eq:node-constant-bounds}，前置因子在全局小于 22，在
+最后一个区间上小于 5.3，因为
+\[
+ \frac{3(1+2.12+3\pi)}{1.75}<22,
+ \qquad
+ \frac{1.25(1+2.12+1.32\pi)}{1.75}<5.3.
+\]
+变差界至多为 \(36\|a\|_1\)。在所有正整数上对
+\eqref{eq:jet-kernel-cost} 求和，由于这些正整数构成
+正节点集的超集，故得
+\[
+ \|S\|\le\frac{22\cdot36}{e^{.187}-1}<4000.
+\]
+最后一个比较用到 \(e^{.187}-1>.187+(.187)^2/2>.198\)。
+
+为得到更精确的尾部界，将折叠测度按 \([0,5/6]\) 和
+\((5/6,1]\) 分开，把 \(5/6\) 处的原子归到第一部分。第一部分
+的变差至多为 \(36w+25c\)。因此，它对 \(n\) 处的行对
+的贡献至多为
+\[
+ 22(36w+25c)e^{-.70n}\le800(w+c)e^{-.70n}.
+\]
+在最后一个开频率区间上，仅有 \(l=6\) 这一项保留在
+\eqref{eq:folded-density} 中。这里 \(|P_6|=1\)，且
+\(\pi(1-t)\le\pi/6<1\)，所以密度的绝对值至多为 \(2\pi w\)。
+\((5/6,1]\) 中唯一的原子位于 1 处，质量为 \(2C\)。这一部分
+的贡献至多为
+\[
+ 5.3e^{-.187n}
+       \left(2\pi w\int_{5/6}^1e^{-2.48n(1-t)}\,\dd t+2c\right)
+ \le5.3e^{-.187n}\left(\frac{2.54w}{n}+2c\right),
+\]
+这是因为 \(2\pi/2.48<2.54\)。对整数 \(n\ge r\) 求和，再利用
+\(1/n\le1/r\)，就证明了 \eqref{eq:tail-bound}。论证只用到了绝对值之和，
+因而对若干系数列将其输入合并求和后，同一论证也适用。
+\end{proof}
+
+同样的估计可以控制各阶导数。若
+\(V=25|C|+36\sum_n(|c_n|+|d_n|)\)，则对每个整数 \(j\ge0\) 和实数
+\(s\ge0\)，将谱积分求导得到
+\begin{equation}\label{eq:uniform-derivative-bounds}
+ |p_a^{(j)}(s)|\le\pi^jV,\qquad
+ |K_{p_a}^{(j)}(s)|\le3(3\pi)^j e^{-.187s}V.
+\end{equation}
+仍如上文那样将两个频率范围分开，则对 \(s>0\)，得到
+\begin{equation}\label{eq:refined-derivative-bound}
+ |K_{p_a}^{(j)}(s)|
+ \le3(3\pi)^j(36w+25c)e^{-.70s}
+    +1.25(1.32\pi)^j
+          \left(\frac{2.54w}{s}+2c\right)e^{-.187s}.
+\end{equation}
+特别地，喷射、尾部及导数的界都关于输入
+节点的位置一致，且无须假设支撑是有限集。

@@ -64,6 +64,7 @@
 - [第 0020 批编译记录](validation/0020.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49335844090/job/151817313195)。锁定环境下 18 个目标全部通过，包括第 0020 批的 RestrictionRingPushout。本批其余 19 份未验证。第 0011–0020 批共 169 份，17 份编译通过，152 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0021 批编译记录](validation/0021.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49340775465/job/151835125371)。锁定环境下 19 个目标全部通过，包括第 0021 批的 SmoothFiberAlgebra。本批其余 19 份未验证。第 0011–0021 批共 189 份，18 份编译通过，171 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0022 批编译记录](validation/0022.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49354168346/job/151883360265)。锁定环境下 20 个目标全部通过，包括第 0022 批的 TestGluing。本批其余 19 份未验证。第 0011–0022 批共 209 份，19 份编译通过，190 份未验证。另有 RootAlias 通过。未运行 Comparator。
+- [第 0023 批编译记录](validation/0023.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49359607561/job/151902740400)。锁定环境下 21 个目标全部通过，包括第 0023 批的 ResidueDetection。本批其余 19 份未验证。第 0011–0023 批共 229 份，20 份编译通过，209 份未验证。另有 RootAlias 通过。未运行 Comparator。
 
 ## 核对与接续
 

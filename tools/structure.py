@@ -37,6 +37,21 @@ NODE = re.compile(r"(\\node(?:\[[^\]]*\])?\s*(?:\([^\)]*\)\s*)?(?:at\s*\([^)]*\)
 MARKER = r"\begin{document}"
 
 
+# Whole pseudocode listings, including labels, comments and indentation.
+# Pin the reviewed English/Chinese pairs separately from the TeX math checks.
+REVIEWED_LISTINGS = {
+    # 180 09-conditional-floor-verification.tex
+    ("907ad968181917a3212bbb83046cbdcd271fb8ad3071d7b90ecd291690f3e312",
+     "7df84a69269697f06229d905c715a72ab3235d589cb9c8efa92d0dec2680b73a"),
+    # 180 09-conditional-floor-verification.tex
+    ("0d3d5c1d0913af5a57bd1085cdb52d81dc287561f99939ac38fb07ed63614f46",
+     "a56f3d58c76df28e86950ced3b19225e3413be16aaec400870cfb83daa32dccc"),
+    # 180 09-conditional-floor-verification.tex
+    ("a6539702d0c37d48cc8bb1ba10f4e7cb6b5fa8abf63840043a4b430799f62448",
+     "a1fd6d059ec030ce5b490d0760b96f793005c820737f932bdef4ed9848e496da"),
+}
+
+
 def read(path):
     data = path.read_bytes()
     body = re.sub(r"(?<!\\)%[^\n]*", "", data.decode("utf-8-sig").replace("\r\n", "\n"))
@@ -244,6 +259,18 @@ def features(s):
     ):
         s = s.replace(zh, en)
     s = s.replace(r"\text{ 拓扑收敛，所取固定闭环域包含 }S", r"\text{ on a fixed closed annulus containing }S")
+    s = s.replace(r"\text{在 }r_f\text{ 之前首次失去该性质}", r"\text{a first loss before }r_f")
+    s = s.replace(r"\text{只要 $u,v$ 属于同一个袋}", r"\text{whenever $u,v$ belong to a common bag}")
+    s = s.replace(r"\text{若 $v$ 在 $\nu$ 的层中或为子节点的通道点}", r"\text{if $v$ is in the layer of $\nu$ or is a child portal}")
+    s = s.replace(r"\text{若 $k\in K_\nu$ 且 $v$ 为子节点的通道点}", r"\text{if $k\in K_\nu$ and $v$ is a child portal}")
+    s = s.replace(r"\text{ 位于半间隙内}", r"\text{ in the half-gap}")
+    s = s.replace("node[right,black] {先后次序};", "node[right,black] {age order};")
+    s = s.replace("node[midway,above] {收缩};", "node[midway,above] {contract};")
+    s = s.replace("node[below] {在 $h=0$ 处等同}", "node[below] {identify at $h=0$}")
+    s = s.replace("node[above] {在 $H_e=4$ 处等同}", "node[above] {identify at $H_e=4$}")
+    s = s.replace("at (1.05,1.10) {顶尖 $e$（$H_e$）};", "at (1.05,1.05) {顶尖 $e$ 在 $H_e$ 处};")
+    s = s.replace("at (-.25,-2.45) {(b) 在一个检验袋 $B$ 处的保护};", "at (-.25,-2.65) {(b) 在一个检验袋 $B$ 处的保护};")
+    s = s.replace(r"\fill (0,0) circle (.035) node[below right] {$0$};", r"\fill (0,0) circle (.035) node[below left] {$0$};")
     s = s.replace(r"\text{ 且属于尾部情形}", r"\text{ and a tail case}")
     s = s.replace(r"\text{对每个关于原点对称的凸体 }", r"\text{for every origin-symmetric convex body }")
     maths = [m.group() for m in MATH.finditer(s)]
@@ -434,6 +461,10 @@ def compare(original, translated, *, pending=()):
                     a = a.replace("\\bibliographystyle{amsplain}\n\\bibliography{references/references}",
                                   "\\bibliographystyle{plain}\n\\bibliography{references}")
                 a = a.replace(r"{\raggedright\bibliography{references}}", r"\bibliography{references}")
+                sep = r"\setlength{\bibsep}{4pt plus 1pt minus 1pt}"
+                if sep in a and sep in b:
+                    a = a.replace(sep, "")
+                    b = b.replace(sep, "")
                 a, n = re.subn(r"\\bibliographystyle\{plain\}\s*\\bibliography\{references\}",
                                lambda _: r"\input{references}", a)
                 if n != 1 or r"\bibliography{" in b:
@@ -473,8 +504,19 @@ def compare(original, translated, *, pending=()):
             # Make typesetting-only blanks around title / abstract / table of contents
             # independent of the source's blank lines. Chapter files stay paragraph-aligned.
             a, b = (re.sub(r"\n\s*\n", "\n", x) for x in (a, b))
+        listings = re.compile(r"\\begin\{lstlisting\}.*?\\end\{lstlisting\}", re.S)
+        source_code, translated_code = listings.findall(a), listings.findall(b)
+        if source_code or translated_code:
+            if len(source_code) != len(translated_code):
+                errors.append([name, "pseudocode count"])
+            for j, (src, tr) in enumerate(zip(source_code, translated_code), 1):
+                pair = tuple(hashlib.sha256(code.encode()).hexdigest() for code in (src, tr))
+                if pair not in REVIEWED_LISTINGS:
+                    errors.append([name, j, "unreviewed pseudocode or caption change"])
         left, right = [re.split(r"\n\s*\n", x.strip()) for x in (a, b)]
         counts = Counter(blocks=len(left))
+        if source_code:
+            counts["pseudocode"] = len(source_code)
         if len(left) != len(right):
             errors.append([name, "blank-line blocks", len(left), len(right)])
         for idx, (x, y) in enumerate(zip(left, right), 1):
@@ -493,13 +535,16 @@ def compare(original, translated, *, pending=()):
                     errors.append([name, idx, "plainnat bibliography preamble altered"])
             elif not HAN.search(y) and x.strip() != y.strip() and re.search(r"[A-Za-z]{4}", x):
                 errors.append([name, idx, "missing Chinese prose"])
+            elif (x == y and any(x in code for code in source_code)):
+                # Code-only blocks such as "function low" were checked above.
+                pass
             elif not HAN.search(y) and re.search(
                 r"\b[a-zA-Z]{3,}\s+[a-zA-Z]{3,}\b",
                 # Standalone drawing options include "line width" and "inner sep".
                 # Skip only the options, not the nodes or any caption.
-                re.sub(r"\\begin\{tikzpicture\}\[(?:[^\[\]]|\[[^\[\]]*\])*\]", "", x)):
+                re.sub(r"\\begin\{tikzpicture\}\[(?:[^\[\]]|\[[^\[\]]*\])*\]", "", re.sub(r"(\\draw\[[^\]\n]*)\bline width=", r"\1width=", x))):
                 errors.append([name, idx, "untranslated block"])
-            if any(re.search(r"[A-Za-z]{3}", re.sub(r"\\qquad\b", "", MATH.sub("", label))) and not HAN.search(tr)
+            if any(re.search(r"[A-Za-z]{3}", re.sub(r"\\(?:quad|qquad|strut)\b", "", MATH.sub("", label))) and not HAN.search(tr)
                    for (_, label), (_, tr) in zip(NODE.findall(x), NODE.findall(y))):
                 errors.append([name, idx, "untranslated TikZ node"])
             if any(not HAN.search(c) for c in re.findall(r"\\caption\{([^\n]*)", y)):

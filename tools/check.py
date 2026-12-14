@@ -39,16 +39,25 @@ def build(source, engine, entry, target):
         result = subprocess.run([engine, '-no-shell-escape', '-halt-on-error',
                                  '-interaction=nonstopmode', entry+'.tex'],
                                 cwd=target, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        if i == 0 and any(target.rglob('*.bib')):
+        if result.returncode:
+            print(result.stdout.decode(errors='replace')[-4500:])
+            result.check_returncode()
+        # An optional .bib can accompany a complete inline bibliography.
+        if i == 0 and any(target.rglob('*.bib')) and r'\bibdata{' not in read(target/(entry+'.aux')):
+            if r'\begin{thebibliography}' not in read(tex) or (source/(entry+'.bbl')).exists():
+                raise ValueError('文献库存在但缺少 BibTeX 指令')
+            stored = sorted(k.strip() for p in target.rglob('*.bib')
+                            for k in re.findall(r'(?mi)^\s*@\w+\s*\{\s*([^,]+),', read(p)))
+            printed = sorted(re.findall(r'\\bibitem(?:\[[^]]*\])?\{([^}]+)\}', read(tex)))
+            if not stored or stored != printed:
+                raise ValueError('备用文献库与文中著录的键不一致')
+        elif i == 0 and any(target.rglob('*.bib')):
             if r'\bibliographystyle{alphaurl}' in read(source/(entry+'.tex')):
                 from title_links import prepare
                 prepare(target, entry)
             run('bibtex',entry,cwd=target)
             if read(target/(entry+'.bbl')) != read(source/(entry+'.bbl')):
                 raise ValueError('BibTeX 著录变化')
-        if result.returncode:
-            print(result.stdout.decode(errors='replace')[-4500:])
-            result.check_returncode()
     log = read(target/(entry+'.log'))
     issues = re.findall(r'.*(?:Missing character|undefined references|multiply defined|Overfull \\[hv]box|There were undefined citations|Rerun to get cross-references right).*', log)
     if issues:
