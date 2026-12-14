@@ -118,6 +118,8 @@ def check(row):
     build_dir = en.parent/'build'
     if (build_dir/'source'/('{}.tex'.format(review.get('english_entry', 'paper')))).is_file():
         build_dir = build_dir/'source'
+    if (build_dir / 'latex' / (review.get('english_entry', 'paper') + '.tex')).is_file():
+        build_dir = build_dir / 'latex'
     cmd = [sys.executable, 'tools/structure.py', str(build_dir), str(zh.parent)]
     structural = json.loads(subprocess.check_output(cmd))
     if not structural['ok'] or {k:v for k,v in structural['counts'].items() if v} != {k:v for k,v in review['structure'].items() if v}:
