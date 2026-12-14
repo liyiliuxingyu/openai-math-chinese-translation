@@ -209,6 +209,7 @@ def features(s):
     s = s.replace(r"Q\text{ a }K^2\text{-cube}", r"Q\text{ }K^2\text{-cube}")
     s = s.replace(r"\hbox{for a good }", r"\hbox{for good }")
     s = s.replace(r"\text{ good off-wall in the same cell}", r"\text{ good off wall in the same cell}")
+    s = s.replace(r"\mathrm{in\ the\ bin}", r"\text{在该分箱内}")
     maths = [m.group() for m in MATH.finditer(s)]
     if re.search(r"(?<!\\)\$|(?<!\\)\\[\[\]()]", MATH.sub("", s)):
         raise ValueError("unpaired math delimiters")
@@ -253,6 +254,13 @@ def compare(original, translated, *, pending=()):
         if read(original / bundled)[1] != "d60a4ce13159e674114982753354dae758da06760f7b6be220da8caa3a144ce8":
             raise ValueError("Unexpected pdfTeX glyph table")
         en.remove(bundled)
+    # 0162: metadata-only pdfTeX wrapper. Require the entire known
+    # driver, including the actual manuscript entry, before excluding it.
+    if "tooling-driver.tex" in en:
+        if (original / "tooling-driver.tex").read_bytes().rstrip(b"\r\n") != (
+                br"\pdftrailerid{}\pdfsuppressptexinfo=15\input{paper.tex}"):
+            raise ValueError("Unexpected pdfTeX driver")
+        en.remove("tooling-driver.tex")
     zh = {x.relative_to(translated).as_posix() for x in translated.rglob("*.tex")}
     entry = "paper.tex" if "paper.tex" in en else "main.tex"
     if entry not in en:
