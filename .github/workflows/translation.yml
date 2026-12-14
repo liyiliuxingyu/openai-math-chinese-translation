@@ -93,7 +93,7 @@ jobs:
           ref: d13f23b723b8a846827a245b89c10fc7d3f11612
           path: mathlib
           persist-credentials: false
-      - name: Compile RootAlias with the pinned toolchain and mathlib
+      - name: Compile three independent targets with pinned Lean and mathlib
         working-directory: mathlib
         run: |
           sudo apt-get update -qq
@@ -103,9 +103,22 @@ jobs:
           test "$pin" = "$(cat lean-toolchain)"
           elan toolchain install "$pin"
           lake env lean --version
-          lake exe cache get Mathlib/Util/AliasIn.lean
-          lake env lean -DautoImplicit=false "$source_root/OAI/Internal/RootAlias.lean"
-          echo "仅编译 RootAlias.lean，工具链 $pin。其余模块不计为编译通过。" >> "$GITHUB_STEP_SUMMARY"
+          hilbert=OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction
+          targets=(OAI/Internal/RootAlias.lean "$hilbert/Abelian/Schemes.lean" "$hilbert/Additive/ComplexExtension.lean")
+          inputs=(Mathlib/Util/AliasIn.lean)
+          for file in "${targets[@]}"; do
+            test -f "$source_root/$file"
+            while read -r dep; do
+              inputs+=("${dep//.//}.lean")
+            done < <(awk '$1 == "import" && $2 ~ /^Mathlib\./ { print $2 }' "$source_root/$file")
+          done
+          lake exe cache get "${inputs[@]}"
+          echo "工具链 $pin，mathlib $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          for file in "${targets[@]}"; do
+            lake env lean -DautoImplicit=false "$source_root/$file"
+            echo "已编译 $file" >> "$GITHUB_STEP_SUMMARY"
+          done
+          echo "仅验证以上模块，不代表全库构建或独立数学验证。" >> "$GITHUB_STEP_SUMMARY"
   full-batch:
     if: (github.event_name == 'workflow_dispatch' && inputs.build_batch) || github.event.schedule == '10 20 * * 6'
     runs-on: ubuntu-latest
@@ -122,14 +135,15 @@ jobs:
           path: upstream
           persist-credentials: false
           sparse-checkout: lean
-      - name: Compare upstream Git blobs and build the newest translation batch
+      - name: Compare upstream Git blobs and build the last three translation batches
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y elan zstd
           python3 openai_math/lean_zh/verify.py --upstream upstream
           cp -R openai_math/lean_zh/lean/. upstream/lean/
-          batch=$(ls openai_math/lean_zh/batches/*.json | sort | tail -1)
-          jq -r '.files[].path | sub("\\.lean$";"") | gsub("/";".") | "+" + .' "$batch" > "$RUNNER_TEMP/targets"
+          mapfile -t batches < <(find openai_math/lean_zh/batches -type f -name "[0-9][0-9][0-9][0-9].json" | sort | tail -3)
+          test "${#batches[@]}" -gt 0
+          jq -r '.files[].path | sub("\\.lean$";"") | gsub("/";".") | "+" + .' "${batches[@]}" > "$RUNNER_TEMP/targets"
           cd upstream/lean
           elan toolchain install "$(cat lean-toolchain)"
           lake exe cache get
@@ -159,5 +173,5 @@ jobs:
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$tag" ./* --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$tag" ./* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "${book%.pdf}" --notes "含合订本、逐页核验记录、续作源文件和 SHA-256。Lean 常规编译限于 RootAlias。未独立证明论文结论。"
+            gh release create "$tag" ./* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "${book%.pdf}" --notes "含合订本、逐页核验记录、续作源文件和 SHA-256。Lean 常规编译限于 RootAlias、Schemes 和 ComplexExtension 三个模块。未独立证明论文结论。"
           fi
