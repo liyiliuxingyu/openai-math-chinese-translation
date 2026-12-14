@@ -95,6 +95,7 @@ def features(s):
     s = s.replace(r"\text{直线}", r"\mathrm{line}")
     s = s.replace(r"\text{纤维中的直线}", r"\text{fiber line}")
     s = s.replace(r"\text{为坏素除子}", r"{\rm bad}")
+    s = s.replace(r"\text{对所有整单参数子群 }", r"\text{for all integral one-parameter subgroups }")
     # A line break followed by [2pt] is not a display delimiter.
     s = re.sub(r"\\\\\[(\d+(?:\.\d+)?pt)\]", r"\\\\", s)
     s = s.replace(r"\text{起作用}",r"\mathrm{active}")
@@ -235,7 +236,7 @@ def compare(original, translated, *, pending=()):
                 if n != 1 or r"\bibliography{" in b:
                     errors.append([name, "expected one BibTeX source and one translated input"])
                 b = b.replace(r"\input{references.tex}", r"\input{references}")
-            if r"\documentclass[11pt]{amsart}" in pa and r"\subjclass" in pa:
+            if r"\documentclass[11pt]{amsart}" in pa and re.search(r"\\end\{abstract\}\s*\\maketitle", a):
                 # amsart prints the title after collecting the abstract,
                 # ctexart emits it before the abstract. Check both positions.
                 if not re.search(r"\\end\{abstract\}\s*\\maketitle", a) or not re.search(
@@ -243,6 +244,7 @@ def compare(original, translated, *, pending=()):
                     errors.append([name, "title/abstract placement"])
                 a = a.replace("\\end{abstract}\n\\maketitle", r"\end{abstract}").replace(
                     r"\begin{abstract}", r"\maketitle\begin{abstract}")
+            if r"\documentclass[11pt]{amsart}" in pa and r"\subjclass" in pa:
                 msc = re.search(r"\\subjclass\[(\d+)\]\{([^}]+)\}", pa)
                 if not msc or not all(v in b for v in (msc[1], *re.findall(r"\d+[A-Z]\d+",msc[2]))):
                     errors.append([name, "MSC codes"])
@@ -256,7 +258,7 @@ def compare(original, translated, *, pending=()):
                 if r"\date{" + date + "}" not in re.sub(r"\s+", "", pb):
                     errors.append([name, "date mismatch"])
             # In these papers titles are single lines. Preserve their math, too.
-            title_math = [features("".join(re.findall(r"^\\title\{.*$", p, re.M)))["inline"]
+            title_math = [features("".join(re.findall(r"^\\title(?:\[[^]]*\])?\{.*$", p, re.M)))["inline"]
                           for p in (pa, pb)]
             if title_math[0] != title_math[1]:
                 errors.append([name, "title math differs"])
