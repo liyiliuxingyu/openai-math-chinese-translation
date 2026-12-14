@@ -23,7 +23,7 @@ TITLE = re.compile(r"(?m)^译名《([^》\n]+)》。[^\\$\n]*$")
 HAN = re.compile("[\u3400-\u9fff]")
 MATH = re.compile(
     r"\\\[.*?\\\]|\\\(.*?\\\)|\$\$.*?\$\$|(?<!\\)\$.*?(?<!\\)\$|"
-    r"\\begin\{(equation\*?|align\*?|gather\*?|multline\*?|displaymath)\}.*?\\end\{\1\}", re.S)
+    r"\\begin\{(equation\*?|align\*?|alignat\*?|gather\*?|multline\*?|displaymath)\}.*?\\end\{\1\}", re.S)
 COMMAND = re.compile(
     r"\\(?:(?:sub)*section|paragraph|subparagraph|appendix|caption|item|footnote(?:mark|text)?|"
     r"maketitle|nonumber|notag|multicolumn|hline)\b\*?"
@@ -64,7 +64,7 @@ def math_tokens(s):
         note = s[start:j]
         # "a unit" is prose in a local equation. Preserve standalone a
         # and every variable inside inline math (including $a$).
-        if note.strip() in {"a unit", "a scalar"}:
+        if note.strip() in {"a unit", "a local unit", "a scalar", "a primitive prime order"}:
             note = note.split()[1]
         note = note.replace(r"\'etale","étale")
         for token in re.findall(r"\$[^$]*\$|\\[a-zA-Z]+|[A-Za-z]+|\d+|[+\-<>=_^]", note):
@@ -79,6 +79,10 @@ def math_tokens(s):
 def citations(s):
     for cmd, note, keys in CITE.findall(s):
         note = re.sub(r"\\stacksTag\{[^}]+\}|\\S(?=\d)", "", note)
+        # The Fujino preprint date changes order in Chinese. Normalize
+        # only this exact date and key, retaining all location numbers.
+        if keys == "FujinoVanishing":
+            note = note.replace("2023 年 10 月 9 日", "9 October 2023")
         loc = tuple(re.findall(r"\d+(?:\.\d+)*[a-z]?|\([ivxlcdm]+\)|--|(?<![A-Za-z])(?:[IVXLCDM]+|[A-Z])(?![A-Za-z])", note))
         yield cmd, loc, tuple(k.strip() for k in keys.split(","))
 
@@ -101,6 +105,13 @@ def features(s):
     s = s.replace(r"\text{对投影到标记 }P\text{ 的每一行}", r"\text{for every row projecting to a mark }P")
     s = s.replace(r"\text{对满足 }c=0\text{ 的每一行}",r"\text{for every row with }c=0")
     s = s.replace(r"\text{对如下严格变换标记，其在 }F\text{ 上对应的素除子不包含于 }\Sigma",r"\text{at marks strict over primes of }F\text{ outside }\Sigma")
+    s = s.replace(r"\text{ 关于细分次齐次}", r"\text{ fine-homogeneous}")
+    s = s.replace(r"\text{其中素除子 }",r"\text{for a prime }")
+    s = s.replace(r"\text{典范覆盖情形}",r"\text{canonical-cover case}")
+    s = s.replace(r"\text{带符号的挠子情形}",r"\text{signed-torsor case}")
+    s = s.replace(r"\text{ 为连通有限平展覆盖}",r"\text{ is a connected finite \'{e}tale cover}")
+    s = s.replace(r"C\text{ 为 }\pi\text{ 的纤维}",r"C\text{ a }\pi\text{-fibre}")
+    s = s.replace(r"\text{ 为光滑点}",r"\text{ a smooth point}")
     maths = [m.group() for m in MATH.finditer(s)]
     if re.search(r"(?<!\\)\$|\\[\[\]()]", MATH.sub("", s)):
         raise ValueError("unpaired math delimiters")
@@ -176,6 +187,15 @@ def compare(original, translated, *, pending=()):
     for name, target in sorted(targets.items()):
         a, ah = read(original / name)
         b, bh = read(translated / target)
+        if name == "glyph-unicode.tex" and ah != bh:
+            errors.append([name, "glyph mapping changed"])
+        if name == "sections/08-certificate.tex":
+            listing = r"\lstinputlisting[language=Python]"
+            if (a.count(listing + "{../verification/verify.py}") != 1 or
+                    b.count(listing + "{../../original/0136/verification/verify.py}") != 1):
+                errors.append([name, "verification source changed"])
+            b = b.replace(listing + "{../../original/0136/verification/verify.py}",
+                          listing + "{../verification/verify.py}")
         if name == "preamble.tex":
             if re.findall(r"^\\renewcommand\{\\AA\}.*$",a,re.M) != re.findall(r"^\\renewcommand\{\\AA\}.*$",b,re.M):
                 errors.append([name, "affine space macro"])
@@ -293,6 +313,10 @@ def compare(original, translated, *, pending=()):
             keys.extend(v["bibitems"])
             cited.update(key for _, _, group in v["citations"] for key in group)
             included.update(k if k.endswith(".tex") else k+".tex" for k in v["inputs"])
+        if name == "glyph-unicode.tex" and ah == bh:
+            # The distribution provides this table. Its local wrapper
+            # is byte-identical and only runs with pdfTeX.
+            included.discard("glyphtounicode.tex")
         totals.update(counts)
         files[name] = dict(target=target, source_sha256=ah, translation_sha256=bh, counts=counts)
     for what, defined, used in (("labels", labels, refs), ("bibliography", keys, cited)):
