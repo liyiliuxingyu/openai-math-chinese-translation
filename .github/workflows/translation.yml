@@ -93,7 +93,7 @@ jobs:
           ref: d13f23b723b8a846827a245b89c10fc7d3f11612
           path: mathlib
           persist-credentials: false
-      - name: Compile three independent targets with pinned Lean and mathlib
+      - name: Compile twelve targets in dependency order with pinned Lean and mathlib
         working-directory: mathlib
         run: |
           sudo apt-get update -qq
@@ -104,7 +104,20 @@ jobs:
           elan toolchain install "$pin"
           lake env lean --version
           hilbert=OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction
-          targets=(OAI/Internal/RootAlias.lean "$hilbert/Abelian/Schemes.lean" "$hilbert/Additive/ComplexExtension.lean")
+          targets=(
+            OAI/Internal/RootAlias.lean
+            "$hilbert/Abelian/Schemes.lean"
+            "$hilbert/Abelian/BaseChangeCoherence.lean"
+            "$hilbert/Abelian/GroupObjects.lean"
+            "$hilbert/Abelian/SchemeProducts.lean"
+            "$hilbert/Abelian/SchemeTransport.lean"
+            "$hilbert/Abelian/EndomorphismRing.lean"
+            "$hilbert/Additive/ComplexExtension.lean"
+            "$hilbert/Additive/FunctorFiniteBiproducts.lean"
+            "$hilbert/Additive/GroupProductCoordinates.lean"
+            "$hilbert/AdjointConjugateNormalization.lean"
+            "$hilbert/AdjunctionSectionNormalization.lean"
+          )
           inputs=(Mathlib/Util/AliasIn.lean)
           for file in "${targets[@]}"; do
             test -f "$source_root/$file"
@@ -114,8 +127,12 @@ jobs:
           done
           lake exe cache get "${inputs[@]}"
           echo "工具链 $pin，mathlib $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          build_root="$RUNNER_TEMP/lean-output"
+          mkdir -p "$build_root"
+          export LEAN_PATH="$build_root$(if [[ -n "$LEAN_PATH" ]]; then printf ':%s' "$LEAN_PATH"; fi)"
           for file in "${targets[@]}"; do
-            lake env lean -DautoImplicit=false "$source_root/$file"
+            mkdir -p "$build_root/$(dirname "$file")"
+            lake env lean -DautoImplicit=false -R "$source_root" -o "$build_root/${file%.lean}.olean" "$source_root/$file"
             echo "已编译 $file" >> "$GITHUB_STEP_SUMMARY"
           done
           echo "仅验证以上模块，不代表全库构建或独立数学验证。" >> "$GITHUB_STEP_SUMMARY"
@@ -173,5 +190,5 @@ jobs:
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$tag" ./* --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$tag" ./* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "${book%.pdf}" --notes "含合订本、逐页核验记录、续作源文件和 SHA-256。Lean 常规编译限于 RootAlias、Schemes 和 ComplexExtension 三个模块。未独立证明论文结论。"
+            gh release create "$tag" ./* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "${book%.pdf}" --notes "含合订本、逐页核验记录、续作源文件和 SHA-256。Lean 常规编译覆盖十二个模块，具体路径见 Actions 作业摘要。未独立证明论文结论。"
           fi
