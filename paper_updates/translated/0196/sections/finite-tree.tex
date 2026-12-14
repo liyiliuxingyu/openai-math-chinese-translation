@@ -1,0 +1,331 @@
+\section{具有嵌套周期的有限树}\label{sec:finite}
+
+我们先在随树的规模而增大的
+有限字母表上构造字。在每个内部节点，一个向量以低代价推进行指标，
+其某个倍数则具有指定的较小周期。后一个向量
+在每个状态下都使字分离。然后，我们用 Fourier 分析证明，
+一个 $\ellone$ 映射无法以小失真同时保持这两种
+位移。再利用短二进制码，见
+引理~\ref{lem:delimiter}，即可完成
+定理~\ref{thm:binary} 的第一个证明。
+
+\subsection{周期与字的构造}
+
+固定充分大的整数 $k$，置
+\begin{equation}\label{eq:finite-parameters}
+ m=20k,\qquad T=k^{20k}.
+\end{equation}
+采用满有序 $m$ 叉树，深度为 $k$，根 $o$ 位于深度
+零处，子节点 $v1,\ldots,vm$ 对应于每个内部节点 $v$。
+由引理~\ref{lem:primes}，选取素数
+$p_{j,i}\in[k^4,k^5]$，使所有指标对
+$0\leq j<k$、$1\leq i\leq m$ 所对应的素数都互异。同一深度的节点使用同一个
+列表。定义它们的周期为
+\[
+ Q_o=2,\qquad Q_{vi}=Q_vp_{j,i}
+ \quad\text{当 $v$ 的深度为 $j$ 时}.
+\]
+当 $k$ 充分大时，所有这些素数都是奇数。
+
+在有限阿贝尔群
+\[
+ A=\prod_{u\text{ 为叶}}\Z/Q_u\Z
+\]
+上，定义支撑在各自子树上的向量如下，
+\begin{equation}\label{eq:finite-vectors}
+ \begin{aligned}
+ w_u&=e_u &&(u\text{ 为叶}),\\
+ u_v&=\sum_{i=1}^m w_{vi},\qquad
+ R_v=\prod_{i=1}^m p_{j,i},\qquad
+ w_v=R_vu_v
+ &&(v\text{ 是深度为 }j\text{ 的内部节点}).
+ \end{aligned}
+\end{equation}
+这里 $e_u$ 将叶 $u$ 的坐标增加一。
+
+\begin{lemma}[节点向量的阶]\label{lem:orders}
+对每个节点 $v$，有 $\ord(w_v)=Q_v$。在每个内部节点，
+\[
+ \ord(u_v)=Q_vR_v,\qquad \gcd(Q_v,R_v)=1.
+\]
+\end{lemma}
+\begin{proof}
+在叶处，$e_u$ 的阶为 $Q_u$。假设该断言在
+某个内部节点 $v$ 的各子节点处成立。它们的向量支撑互不相交，
+阶分别为 $Q_vp_{j,i}$，故它们的和的阶为
+\[
+ \ord(u_v)=\operatorname{lcm}_{1\leq i\leq m}(Q_vp_{j,i})=Q_vR_v.
+\]
+整除 $Q_v$ 的素数来自先前各个深度，此外还有素数二，
+它们都不整除 $R_v$。因此，乘以 $R_v$ 得到一个阶为
+$Q_v$ 的向量，即 $w_v$。
+\end{proof}
+
+对 $x\in A$，叶处的字为单个符号 $G_u(x)=(u,x_u)$。
+在内部节点处，定义
+\begin{equation}\label{eq:finite-word}
+ G_v(x)=\prod_{a=0}^{T-1}
+ \bigl(G_{v1}(x+a u_v)\cdots G_{vm}(x+a u_v)\bigr),
+\end{equation}
+其中乘积表示按 $a$ 递增的次序将各行拼接起来。
+只有 $v$ 下方各叶的坐标影响 $G_v$。若节点深度为 $j$、高度为
+$h=k-j$，则其字长为 $L_v=(mT)^h$。记
+\[
+ M=(mT)^k,\qquad G=G_o.
+\]
+每个符号都保留其叶标签。因此，同一节点的
+不同子节点下方出现的字母表互不相交，恰好满足
+引理~\ref{lem:tagged} 的要求。
+
+\subsection{低代价平移与一致分离性}
+
+我们先估计推进行指标或改变一片叶的代价。这些
+界在每个状态下都成立，稍后将在 $A$ 上取平均。
+
+\begin{lemma}[有限群上的低代价平移]\label{lem:finite-cost}
+对每片叶 $u$、每个 $x\in A$ 及每个整数 $t$，有
+\[
+ \ED(G(x),G(x+t e_u))\leq M/m^k.
+\]
+若 $v$ 为深度 $j$ 处的内部节点，则对
+每个 $x\in A$ 和每个整数 $1\leq s\leq T$，有
+\begin{equation}\label{eq:finite-cost}
+ \ED(G(x),G(x+s u_v))\leq\frac{2s}{T}\frac{M}{m^j}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+一片叶在根处的字中出现 $T^k=M/m^k$ 次。改变这个
+坐标只可能改变这些符号，故通过替换就能证明
+第一个界。
+
+在 $G_v$ 的一个副本中，平移 $s u_v$ 使行
+参数从 $0,\ldots,T-1$ 变为 $s,\ldots,T-1+s$。这两个列表有
+$T-s$ 个公共行。在一侧删除最前面的 $s$ 行并插入
+另一侧最后的 $s$ 行，至多需要 $2sL_v/T$ 次编辑。一个深度为
+$j$ 的节点出现 $T^j$ 次（在 $G$ 中），总长度为 $T^jL_v=M/m^j$。
+每次出现时都有一个由祖先节点贡献的输入偏移量。这个
+偏移量在两侧相同，且与 $s u_v$ 对易，因此局部编辑
+脚本适用于每次出现的情形。在这些位置之外，
+字保持不变。将代价相加便证明了式~\eqref{eq:finite-cost}。
+\end{proof}
+
+现在证明，沿着
+阶为 $Q_v$ 的向量 $w_v=R_vu_v$，每个非零剩余类都给出对初始状态一致的分离性。
+
+\begin{proposition}[有限树中的分离性]\label{prop:finite-separation}
+对每个节点 $v$（高度为 $h$）、每个 $x\in A$ 及每个整数
+$t$，只要 $Q_v\nmid t$，就有
+\begin{equation}\label{eq:finite-separation}
+ r_{L_v}\bigl(G_v(x),G_v(x+t w_v)\bigr)\geq4^{-h}L_v.
+\end{equation}
+\end{proposition}
+\begin{proof}
+在叶处，两个剩余类符号不同。假设命题
+在某个内部节点 $v$ 的各子节点处成立，并用
+$B=L_v/(mT)$ 表示这些子节点的共同字长。
+
+比较任意源行 $a$（在 $G_v(x)$ 中）和任意目标行 $a'$（在
+$G_v(x+t w_v)$ 中）。在子节点 $vi$ 处，相对输入移位为
+\[
+ (a'-a+tR_v)w_{vi}.
+\]
+至少有 $m/2$ 个子节点满足 $Q_{vi}\nmid a'-a+tR_v$。若 $a'=a$，
+则该断言对每个子节点都成立，因为 $Q_v\nmid t$ 和
+$\gcd(Q_v,R_v)=1$ 蕴含 $Q_v\nmid tR_v$。若 $a'\ne a$，则要想被
+$Q_{vi}$ 整除就必须有 $p_{j,i}\mid a'-a$，这是因为
+$p_{j,i}\mid R_v$。然而
+\[
+ 0<|a'-a|<T=k^{20k}
+ \quad\text{且}\quad
+ (k^4)^{m/2}=k^{40k}>T.
+\]
+所以 $m/2$ 个大小满足要求的互异素数不可能全都整除
+$a'-a$。
+
+由归纳假设，在每对行中，各子块的亏损之和
+至少为
+\begin{equation}\label{eq:finite-charge}
+ d_h=\frac m2\,4^{-(h-1)}B.
+\end{equation}
+子块长度相等，次序固定，且字母表互不相交。
+又有 $d_h\leq(m-1)B$。因此，由引理~\ref{lem:tagged} 得到
+\[
+ r_{L_v}\bigl(G_v(x),G_v(x+t w_v)\bigr)
+ \geq\frac{Td_h}{2}
+ =4^{-h}mTB=4^{-h}L_v.
+\]
+该引理适用于任意匹配，因而上述归纳对
+每个状态 $x$ 都成立。
+\end{proof}
+
+我们已经得到了构成障碍所需的两个几何事实。
+根处的移位 $w_o$ 在每个状态下都产生较大距离，而
+引理~\ref{lem:finite-cost} 中的移位代价很低。余下的论证将比较
+这些移位在任意 $\ellone$ 嵌入下所给出的平均像距离。
+
+\subsection{稀疏活动的 Fourier 检测}
+
+对有限阿贝尔群 $A$，采用均匀概率测度，
+用 $\widehat A$ 表示其特征标群。下列恒等式
+通过割和 Fourier 系数来表示平均 $\ellone$ 位移。
+这是一个初等平移原理，也是将这里的方法与
+Khot--Naor 以及 Krauthgamer--Rabani 的割方法相比较的基础，
+见 \cite{KhotNaor2006,KrauthgamerRabani2009}。
+
+\begin{lemma}[有限群上的位移]\label{lem:finite-fourier}
+若 $F:A\to\ellone$ 为有限阿贝尔群上的任意映射，则存在
+权重 $H(\chi)\geq0$，使得对每个 $z\in A$ 都有
+\begin{equation}\label{eq:finite-fourier}
+ \E_x\|F(x+z)-F(x)\|_1
+ =\sum_{\chi\in\widehat A}|1-\chi(z)|^2H(\chi).
+\end{equation}
+映射 $F$ 不必为单射。
+\end{lemma}
+\begin{proof}
+将引理~\ref{lem:cuts} 用于 $F$ 的有限像集，把每个
+割拉回为一个示性函数 $U:A\to\{0,1\}$。由于示性函数之差
+的绝对值等于它的绝对值的平方，由 Parseval 恒等式得到
+\[
+ \E_x|U(x+z)-U(x)|
+ =\sum_{\chi\in\widehat A}
+ |\widehat U(\chi)|^2|1-\chi(z)|^2,
+ \qquad
+ \widehat U(\chi)=\E_x U(x)\overline{\chi(x)}.
+\]
+乘以各割的权重并相加。每个乘子的系数
+都是非负数
+$H(\chi)=\sum_C a_C|\widehat U_C(\chi)|^2$。
+\end{proof}
+
+对特征标 $\chi$，称节点 $v$ 是活动的，是指 $\chi(w_v)\ne1$。
+令 $\wt(\chi)$ 为活动叶的数目。周期的设计有
+一个有用的推论。一个节点若只有少数活动子节点，其活动性就能
+通过对少量低代价移位取平均来检测。避开
+所有这些检验的频率必定有很大的叶支撑。
+
+\begin{proposition}[有限障碍]\label{prop:finite-lower}
+对所有充分大的 $k$，字映射的像集 $\{G(x):x\in A\}$
+在通常的编辑距离下，其 $\ellone$ 失真至少为
+$C_1^{-1}(k/4)^k$，其中 $C_1$ 为绝对常数。
+\end{proposition}
+\begin{proof}
+取字映射的像集的一个失真为 $D$ 的嵌入，并将它重标度，
+使它在参数状态上诱导的距离 $\rho$ 满足
+\[
+ \frac1D\ED(G(x),G(y))\leq\rho(x,y)\leq\ED(G(x),G(y)).
+\]
+映射 $x\mapsto G(x)$ 不必为单射，将它与
+嵌入复合，仍得到一个可以应用引理~\ref{lem:finite-fourier}
+的映射。记
+\[
+ V(z)=\E_x\rho(x,x+z)
+ =\sum_\chi |1-\chi(z)|^2H(\chi),\qquad H(\chi)\geq0.
+\]
+
+先在一片叶 $u$ 的整个循环坐标上取平均。
+量 $|1-\chi(t e_u)|^2$ 的平均值为二，条件是 $\chi$ 在
+该坐标上非平凡，否则平均值为零。将叶的代价估计，即
+引理~\ref{lem:finite-cost} 中的第一个界，对全部 $m^k$ 片叶求和。由此得到
+\begin{equation}\label{eq:finite-leaf-mass}
+ 2\sum_\chi \wt(\chi)H(\chi)\leq M.
+\end{equation}
+
+现在设内部节点 $v$ 的深度为 $j$，它对 $\chi$ 是活动的，但
+其活动子节点不足 $k$ 个。由于
+$\chi(w_v)=\chi(u_v)^{R_v}\ne1$，故 $\chi(u_v)$ 为非平凡的
+单位根。非活动子节点的贡献均为因子一。由
+$\chi(u_v)=\prod_i\chi(w_{vi})$ 可知，至少有一个子节点是活动的。
+令 $q=\ord(\chi(u_v))$。这个阶整除所有活动子节点
+的周期的最小公倍数，且
+\[
+ q\leq Q_v\prod_{i:\,vi\text{ 活动}}p_{j,i}
+ \leq2k^{5j+5(k-1)}\leq2k^{10k}.
+\]
+置 $J=4k^{10k}$。当 $k$ 充分大时，$J\leq T$ 且 $q\leq J/2$。
+整数 $1,\ldots,J$ 包含 $\lfloor J/q\rfloor$ 个该单位根的完整周期，
+总长度至少为 $J/2$。在一个完整的非平凡
+周期上，$|1-\chi(su_v)|^2$ 的平均值为二。因此
+\[
+ \frac1J\sum_{s=1}^J |1-\chi(su_v)|^2\geq1.
+\]
+这里用的是取平均的区间内所含的完整周期，并不
+要求 $q$ 整除 $J$。
+
+由 Fourier 权重的非负性，对固定
+节点 $v$，满足此条件的特征标总权重至多为
+$J^{-1}\sum_{s=1}^J V(su_v)$。引理~\ref{lem:finite-cost} 给出这个
+平均值的上界 $(2J/T)M/m^j$。共有 $m^j$ 个节点位于深度 $j$ 处。
+对节点及全部 $k$ 个内部层求和，就能控制
+具有某个活动内部节点且该节点的活动子节点不足 $k$ 个的
+特征标的权重，其上界为
+\begin{equation}\label{eq:finite-exceptional-mass}
+ 2k(J/T)M.
+\end{equation}
+不同节点对应的特征标集合可以重叠，由非负性，
+权重之和给出并集权重的上界。
+
+对其余每个在根处活动的特征标，每个活动内部节点至少有 $k$ 个活动
+子节点。沿树向下迭代，得到
+$\wt(\chi)\geq k^k$。由式~\eqref{eq:finite-leaf-mass}，这些特征标的
+总权重至多为 $M/(2k^k)$。在根处不活动的特征标对
+$V(w_o)$ 的贡献为零，且根处的任意乘子至多为四。因此
+\begin{equation}\label{eq:finite-root-upper}
+ V(w_o)\leq4M\left(\frac{2kJ}{T}+\frac1{2k^k}\right)
+ \leq C_1Mk^{-k}.
+\end{equation}
+这里 $J/T=4k^{-10k}$，故可用一个绝对常数 $C_1$ 使估计对所有充分大的 $k$ 成立。
+
+最后，$Q_o=2$。在命题~\ref{prop:finite-separation} 中取 $t=1$，
+再结合式~\eqref{eq:deficit} 可得
+$\rho(x,x+w_o)\geq4^{-k}M/D$ 在每个状态下都成立。将其平均值与
+式~\eqref{eq:finite-root-upper} 比较，得到
+$D\geq C_1^{-1}(k/4)^k$。
+\end{proof}
+
+\subsection{每个充分大的长度上限都有二进制见证集}
+
+有限树的字母表对每片叶及其
+坐标群中的每个剩余类各含有一个符号。由于 $Q_u\leq2k^{5k}$ 在每片
+叶处都成立，故字母表大小 $K$ 满足
+\[
+ K\leq 2m^k k^{5k}=2(20k)^k k^{5k}.
+\]
+选取
+\[
+ t_k=\left\lceil\log_2\bigl(2(20k)^k k^{5k}\bigr)\right\rceil,
+ \qquad B_k=2t_k+3=O(k\log k).
+\]
+长度为 $t_k$ 比特的标签足以分给所有符号，因此
+可以应用引理~\ref{lem:delimiter}，所取块宽为 $B_k$。
+其失真损失至多为 $4B_k$。故
+命题~\ref{prop:finite-lower} 给出一个有限的二进制见证集，
+其中的字具有相同的长度
+\begin{equation}\label{eq:finite-binary-length}
+ d_k=B_kM=B_k[20k\cdot k^{20k}]^k
+\end{equation}
+而且失真至少为
+\[
+ D_k:=\frac{(k/4)^k}{4C_1B_k}.
+\]
+根处的分离点对和
+引理~\ref{lem:delimiter} 中的下界保证见证集中至少有
+两个字。
+
+显式给出的块宽 $B_k$ 和长度 $M$ 随 $k$ 增长，因此 $d_k$
+递增趋于无穷，这与选用了哪些容许的素数
+无关。此外，
+\begin{align*}
+ \log d_k&=20k^2\log k+k\log(20k)+\log B_k\\
+ &=20k^2\log k+O(k\log k),\\
+ \log D_k&\geq c'k\log k
+\end{align*}
+其中 $c'>0$ 为绝对常数，估计对所有充分大的 $k$ 成立。
+给定充分大的整数 $d$，选取 $k$ 使得
+$d_k\leq d<d_{k+1}$。则
+$\log d\leq Ck^2\log k$ 且 $\log\log d\leq C'\log k$，其中常数均为绝对
+常数。因此
+\[
+ \log D_k\geq c\sqrt{\log d\,\log\log d}.
+\]
+由长度为 $d_k\leq d$ 的字组成的见证集
+便对每个充分大的长度上限证明了定理~\ref{thm:binary}。

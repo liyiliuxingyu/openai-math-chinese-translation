@@ -1,0 +1,131 @@
+\section{对有限字母表一致成立的上界}\label{sec:upper}
+
+上界的证明使用一个外部嵌入定理。我们在此陈述所需的
+归一化形式，它取自定理~7（印刷页码第~7~页），所据版本为
+Ostrovsky 和 Rabani 的作者手稿（2005 年 8 月 19 日）
+\cite{OstrovskyRabani2007}。他们在引言中还提到
+向更大字母表和变长情形的推广。下面的证明从
+这个定长二进制串的结果出发，给出完整的一致归约。
+
+\begin{theorem}[Ostrovsky--Rabani 定理的归一化形式]\label{thm:or}
+存在绝对常数 $C_0$，使得对每个整数 $m\ge3$，
+都存在映射 $g_m:\{0,1\}^m\to\ell_1$ 满足
+\begin{equation}\label{eq:or}
+ \ED(u,v)\le\norm{g_m(u)-g_m(v)}
+ \le D_m\ED(u,v),\qquad
+ D_m=\exp\!\bigl(C_0\sqrt{\log m\,\log\log m}\bigr).
+\end{equation}
+这里的 $\ED$ 除插入和删除外，还允许代价为一的
+替换操作。
+\end{theorem}
+
+在有限定义域上，对任一嵌入，像点间距离与编辑距离的比值
+在各点对上取得的最小值为正。将嵌入除以该比值即可使其
+不收缩距离，而且不改变失真。上述渐近表达式
+采用自然对数。增大 $C_0$ 便可涵盖任意
+有限多个较小的长度 $m\ge3$，这是因为将不同的二进制串映到
+互异的坐标向量，失真至多为 $m$。
+
+我们将字母表归约为一组标签，其数量仅依赖于 $d$，
+再用引理~\ref{lem:binary-code} 编码并填充到统一的二进制串
+长度。最后，对所有标签映射取直和，将针对每一对串的
+概率估计转化为整个定义域上的一个嵌入。
+
+\begin{proposition}[对字母表一致的界]\label{prop:uniform-upper}
+存在绝对常数 $C$，使得对每个有限字母表
+$\Sigma$，只要 $|\Sigma|\ge2$，就有
+\begin{equation}\label{eq:upper-conclusion}
+ E_\Sigma(d)\le
+ \exp\!\bigl(C\sqrt{\log d\,\log\log d}\bigr)
+ \qquad(d\ge3).
+\end{equation}
+此外，$E_\Sigma(1)=1$ 且 $1\le E_\Sigma(2)\le2$。
+\end{proposition}
+
+\begin{proof}
+固定 $d\ge1$，置 $q=4d^2$。选取映射
+$h:\Sigma\to[q]$，方法是给各字母独立、均匀地分配标签，
+然后将它逐字母地作用于串。原来相同的字母重新
+标记后仍相同，因而原来的每个递增匹配仍然
+有效。因此，对每个可能的结果都有
+\begin{equation}\label{eq:hash-contraction}
+ \ID(h(x),h(y))\le\ID(x,y).
+\end{equation}
+
+对固定的一对串 $x,y\in\Sigma^{\le d}$，令 $S$ 为至少在其中
+一个串中出现的字母组成的集合。由于 $|S|\le2d$，由并集界得到
+\begin{equation}\label{eq:hash-collision}
+ \Pr(h\text{ 在 }S\text{ 上不是单射})
+ \le\frac{\binom{|S|}{2}}q
+ \le\frac{(2d)(2d-1)}{8d^2}<\frac12.
+\end{equation}
+当 $h$ 在这对串所含的字母上为单射时，符号的相等关系
+在两个方向上都保持不变。此时可用的递增匹配
+完全相同，因此
+\begin{equation}\label{eq:hash-isometry}
+ \ID(h(x),h(y))=\ID(x,y).
+\end{equation}
+
+对字母表 $[q]$，采用分隔符编码，参数取
+$t=\lceil\log_2q\rceil$、$w=2t+3$，二进制串长度为 $m=wd$。
+由于 $m\ge7$，可应用定理~\ref{thm:or}。对每个 $h$，
+填充后的串 $c_d(h(x))$ 的长度为 $m$。由度量比较、
+式~\eqref{eq:code-padded} 及式~\eqref{eq:hash-contraction} 得到
+\begin{align}
+ \norm{g_m(c_d(h(x)))-g_m(c_d(h(y)))}
+ &\le D_m\ID(c_d(h(x)),c_d(h(y)))\notag\\
+ &\le2wD_m\ID(x,y)\le4wD_m\ED(x,y).
+ \label{eq:outcome-upper}
+\end{align}
+在式~\eqref{eq:hash-isometry} 所述的事件上，反向估计为
+\begin{align}
+ \norm{g_m(c_d(h(x)))-g_m(c_d(h(y)))}
+ &\ge\ED(c_d(h(x)),c_d(h(y)))\notag\\
+ &\ge\tfrac12\ID(c_d(h(x)),c_d(h(y)))\notag\\
+ &\ge\tfrac14\ID(x,y)\ge\tfrac14\ED(x,y).
+ \label{eq:outcome-lower}
+\end{align}
+
+令 $\mathcal H$ 为全部 $q^{|\Sigma|}$ 个标签映射组成的有限集，
+各映射的概率为 $p_h=q^{-|\Sigma|}$。定义
+\begin{equation}\label{eq:upper-direct-sum}
+ F(x)=\bigoplus_{h\in\mathcal H}
+ p_h\bigl(g_m(c_d(h(x)))-g_m(0^m)\bigr).
+\end{equation}
+这个有限直和给出一个 $\ell_1$ 向量，由和范数得到
+如下精确恒等式
+\[
+ \norm{F(x)-F(y)}
+ =\E_h\norm{g_m(c_d(h(x)))-g_m(c_d(h(y)))}.
+\]
+对式~\eqref{eq:outcome-upper} 和
+式~\eqref{eq:outcome-lower} 取期望，并利用式~\eqref{eq:hash-collision}，得到
+\begin{equation}\label{eq:upper-metric}
+ \tfrac18\ED(x,y)\le\norm{F(x)-F(y)}
+ \le4wD_m\ED(x,y).
+\end{equation}
+因此 $F$ 为单射，且其失真至多为 $32wD_m$。
+空串的像为零，因为填充后它的编码为 $0^m$。
+同一计算也包括其距离的上下界。
+
+当 $d\ge3$ 时，$w=O(\log d)$ 且 $m=O(d\log d)$，其中隐含常数均为绝对
+常数。因此
+\[
+ \log(32wD_m)
+ =O(\log\log d)+
+ O\!\bigl(\sqrt{\log m\,\log\log m}\bigr)
+ =O\!\bigl(\sqrt{\log d\,\log\log d}\bigr),
+\]
+这就证明了式~\eqref{eq:upper-conclusion}，必要时可对最初的有限
+多个取值增大绝对常数。
+
+当 $d=1$ 时，$\Sigma^{\le1}$ 中任意两个不同的串之间的编辑距离均为
+一，且 $x\mapsto e_x/2$ 为等距映射。一般地，任意两个长度
+至多为 $d$ 的串之间的非零编辑距离都介于一和
+$d$ 之间，因为可先对等长的部分作替换，再插入或删除
+其余符号。同一个坐标向量映射的失真至多
+为 $d$，因此 $E_\Sigma(2)\le2$。失真总是至少为一。
+\end{proof}
+
+结合第~\ref{sec:binary} 节中的二进制串见证，这就
+证明了定理~\ref{thm:main}。

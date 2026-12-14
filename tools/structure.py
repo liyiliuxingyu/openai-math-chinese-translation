@@ -134,6 +134,10 @@ def features(s):
     s = s.replace(r"\text{尾}", r"\mathrm{tails}")
     s = s.replace(r"\text{直线}", r"\mathrm{line}")
     s = s.replace(r"\text{纤维中的直线}", r"\text{fiber line}")
+    s = s.replace(r"(u,v)\ \text{已配对}", r"(u,v)\ {\rm paired}")
+    s = s.replace(r"l\ \text{被保留}", r"l\ \mathrm{retained}")
+    s = s.replace(r"u\text{ 为一片叶}", r"u\text{ a leaf}")
+    s = s.replace(r"\text{半径平方截断}", r"\text{squared-radius caps}")
     s = s.replace(r"\text{为坏素除子}", r"{\rm bad}")
     s = s.replace(r"\text{对所有整单参数子群 }", r"\text{for all integral one-parameter subgroups }")
     s = s.replace(r"\text{ 上除某个真代数子集外成立}",r"\text{ off a proper algebraic subset}")
@@ -350,6 +354,12 @@ def manuscript_title(src):
 
 
 def preamble(s):
+    # 0199: translate only the prose in the references inside six macros.
+    for kind, zh in (("Theorem", "定理"), ("Corollary", "推论")):
+        for number in ("1.2", "4.1", "4.4"):
+            citation = r"\cite{RuledApproximation2026}"
+            s = s.replace("文献" + citation + "的" + zh + "~" + number,
+                          kind + "~" + number + " of~" + citation)
     # Authors may share a line with the date. Split consecutive declarations
     # before checking the date and translated theorem headings separately.
     s = re.sub(r"(?<=\})(?=\\(?:date|newtheorem|newcommand|DeclareMathOperator)\b)", "\n", s)

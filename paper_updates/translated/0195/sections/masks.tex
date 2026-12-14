@@ -1,0 +1,286 @@
+\section{带分母重置的圆周构造}\label{sec:masks}
+
+现在构造第一族字。一个平移子群将
+以低编辑代价移动长的行列表，而同时作半周转动后，
+在任意对齐下仍保持分离。证明分离性后，我们将导出两个构造共用的分析比较，并验证
+这些平移满足它的算术假设。随后将在
+下一节把标签换成二进制块。
+
+\subsection{有限圆周上经平移的行}
+固定一个充分大的整数 $h$。选取 $h^2$ 个互异的素数
+$p_{\ell k}\in[h^3,2h^3]$，其中 $1\leq\ell,k\leq h$。这里用 $\pi(x)$
+表示不超过 $x$ 的素数个数。由估计
+$\pi(2x)-\pi(x)>3x/(5\log x)$（对充分大的 $x$ 成立，
+见 \cite[推论~3]{RosserSchoenfeld1962}），对每个
+充分大的 $h$ 都有这么多个素数可用。置
+\begin{equation}\label{mask:parameters}
+ P_\ell=\prod_{k=1}^h p_{\ell k},\qquad
+ M=2\prod_{\ell=1}^hP_\ell,\qquad R=h^{2h},\qquad
+ G=(M^{-1}\mathbb Z)/\mathbb Z.
+\end{equation}
+因子二使得半周转动属于有限网格 $G$。
+
+在第 $\ell$ 层，子节点集为
+\[
+ J_\ell=\{(k,b):1\leq k\leq h,\ 0\leq b<p_{\ell k}\},
+ \qquad t_\ell=\sum_kp_{\ell k},
+\]
+并在其上固定一个次序。对于剩余类向量
+$z\in\prod_k\mathbb Z/p_{\ell k}\mathbb Z$，定义如下加性映射
+\begin{equation}\label{mask:gamma}
+ \sigma_\ell(z)=\sum_k\frac{z_k}{p_{\ell k}},\qquad
+ \gamma_{\ell,(k,b)}(z)=\sigma_\ell(z)+\frac{bz_k}{p_{\ell k}}
+ \quad\text{在 }G\text{ 中}.
+\end{equation}
+对整数 $a$，用 $z(a)$ 表示它在这一层的剩余类向量。
+由中国剩余定理，当 $a\bmod P_\ell$ 取遍各剩余类时，便得到所有的 $z$。
+
+置 $r_0=1$ 及 $r_\ell=t_\ell r_{\ell-1}$。一个状态
+$v\in G^{r_\ell}$ 是一个元组 $(v_j)_{j\in J_\ell}$，其中
+$v_j\in G^{r_{\ell-1}}$。对 $\theta\in G$，用 $\theta\mathbf1$ 表示
+每个坐标都为 $\theta$ 的向量。在第零层，$S_0(v)$ 是长度为 $M$ 的二进制字，其中
+位置 $b\in\{0,\ldots,M-1\}$ 处的比特为
+\[
+ \mathbf1_{[0,1/2)}(b/M-v),
+\]
+这里的区间按模一理解。因此 $S_0(v)$ 记录圆周上 $M/2$
+个连续的格点。
+
+对 $\ell\geq1$，将下述各行依次拼接，得到 $S_\ell(v)$，其中行指标为
+$a=0,\ldots,RP_\ell-1$，相应的行为
+\begin{equation}\label{mask:word}
+ \mathop{\Vert}_{j\in J_\ell}
+ [j,S_{\ell-1}(v_j+\gamma_{\ell,j}(z(a))\mathbf1)].
+\end{equation}
+这里 $\Vert$ 表示按固定次序拼接，而 $[j,U]$ 表示给
+每个字母添加标签 $j$，这些字母取自 $U$。标签是字母表的一部分，所以每个
+匹配都必须保持子节点指标不变。第 $\ell$ 层的所有字都有相同的长度，它由下式给出
+\begin{equation}\label{mask:length}
+ L_0=M,\qquad L_\ell=RP_\ell t_\ell L_{\ell-1}.
+\end{equation}
+第 $h$ 层的字母表大小为 $A=2r_h$。从状态到字的映射
+不必是单射。
+
+下面的子群记录使行指标移动的平移，
+\begin{equation}\label{mask:subgroup}
+ C_0=\{0\},\qquad
+ C_\ell=C_{\ell-1}^{J_\ell}+
+ \{(\gamma_{\ell,j}(z)\mathbf1)_{j\in J_\ell}:
+        z\in\textstyle\prod_k\mathbb Z/p_{\ell k}\mathbb Z\}.
+\end{equation}
+对叶坐标 $i$，令 $e_i(\theta)$ 在该处的值为 $\theta$，
+在其他坐标上的值为零。
+
+\begin{lemma}[低代价平移]\label{mask:cheap}
+对每个 $0\leq\ell\leq h$、每个 $v\in G^{r_\ell}$ 和每个
+$c\in C_\ell$，均有
+\begin{equation}\label{mask:cheap-subgroup}
+ \ED(S_\ell(v),S_\ell(v+c))\leq\frac{2\ell L_\ell}{R}.
+\end{equation}
+在顶层，对每片叶子 $i$ 及 $1\leq a\leq M/2$，均有
+\begin{equation}\label{mask:cheap-leaf}
+ \ED(S_h(v),S_h(v+e_i(a/M)))\leq\frac{2aL_h}{Mr_h}.
+\end{equation}
+两个估计在每个基状态 $v$ 处都成立。
+\end{lemma}
+\begin{proof}
+对于来自式~\eqref{mask:subgroup} 中第二个加项的平移，由中国剩余定理
+选取相应的行移位量 $q\in\{0,\ldots,P_\ell-1\}$。
+由式~\eqref{mask:gamma} 的加性可知，移位后各行
+对应相同。在一端删除 $q$ 行，在另一端插入 $q$ 行，代价
+至多为 $2L_\ell/R$。对第一个加项中的平移，在
+每一行的每一个子块内应用前一层的界。其总代价
+至多为 $2(\ell-1)L_\ell/R$。这些界在每个状态处都成立，所以
+利用三角不等式将它们经由中间状态结合起来，就归纳证明了
+式 \eqref{mask:cheap-subgroup}。
+
+每片叶子恰好占根节点的字的 $1/r_h$，所占部分由
+$S_0$ 的副本组成。将其半圆周移位 $a/M$，在 $a\leq M/2$ 时，每个副本恰有
+$2a$ 个比特改变。替换这些比特，保持每个标签不变，
+即证得式~\eqref{mask:cheap-leaf}。
+\end{proof}
+
+\subsection{标量代价及任意对齐下的分离性}
+子群在相继各层可以选取不同的行平移。
+为了度量经过这些选取后一个统一相位还保留多少，定义
+\begin{equation}\label{mask:phase-cost}
+ D_0(\theta)=\|\theta\|_{\mathbb R/\mathbb Z},\qquad
+ D_\ell(\theta)=\min_z\frac1{t_\ell}\sum_{j\in J_\ell}
+        D_{\ell-1}(\theta+\gamma_{\ell,j}(z)).
+\end{equation}
+最小值存在，因为取最小值的集合是有限集。这些函数具有对称性
+和次可加性。将取到最小值的剩余类向量取负即得对称性，将
+两个取到最小值的向量相加后利用前一层的次可加性不等式即得次可加性。
+取零向量还可看出 $0\leq D_\ell\leq1/2$。
+
+\begin{lemma}[字的分离性]\label{mask:separation}
+对每个 $0\leq\ell\leq h$、$v\in G^{r_\ell}$ 和 $\theta\in G$，均有
+\begin{equation}\label{mask:separation-bound}
+ r_{L_\ell}(S_\ell(v),S_\ell(v+\theta\mathbf1))
+ \geq\frac{2^{-\ell}}4L_\ell D_\ell(\theta).
+\end{equation}
+\end{lemma}
+\begin{proof}
+在第零层，令 $E$ 为亏损。在含 $M-E$ 对的匹配中，
+任一侧选出的第 $k$ 个位置都在 $k$ 与 $k+E$ 之间，故每个
+匹配对的位移至多为 $E$。两个半圆周字的
+Hamming 距离为 $2M\|\theta\|_{\mathbb R/\mathbb Z}$。若某个位置的
+两个比特不同，则该源位置或者未匹配，或者其匹配跨过了
+目标字的一个跳变处。按线性次序，目标字至多有两个跳变处，
+且至多有 $4E$ 个位置到这些跳变处的距离不超过 $E$。
+因此 Hamming 距离至多为 $E+4E$。于是
+$E\geq2MD_0(\theta)/5\geq MD_0(\theta)/4$。
+
+假设断言在第 $\ell-1$ 层成立。固定两个
+第 $\ell$ 层的字之间的一个最长公共子序列匹配。令 $t=t_\ell$ 及
+$L=L_{\ell-1}$。若某个源行的所有匹配都落在一个目标行中，
+二者的指标分别为 $a,a'$，则该源行的子节点 $j$ 只能与子节点 $j$ 匹配，
+后者属于该目标行。二者的相位差为
+$(\theta+\gamma_{\ell,j}(z(a'-a)))\mathbf1$。由归纳假设，该行中
+损失的源位置数至少为
+\[
+ \frac{2^{-(\ell-1)}}4L\sum_j
+ D_{\ell-1}(\theta+\gamma_{\ell,j}(z(a'-a)))
+ \geq\frac{2^{-(\ell-1)}}4tL D_\ell(\theta).
+\]
+若一行没有任何匹配，就损失了所有源位置，故也满足同一个
+界。因此可以应用引理~\ref{pre:tagged-rows}，其中取
+$A=2^{-(\ell-1)}D_\ell(\theta)/4\leq1/8$。由于 $t\geq4$，其中的分母
+$1+tA/(t-1)$ 小于二。所得亏损至少为
+$AL_\ell/2$，即得式~\eqref{mask:separation-bound}。
+\end{proof}
+
+现在剩下的几何问题是一维的，即
+$D_h(1/2)$ 能有多小？下述下降过程给出定量的答案。正是在这里，
+证明要用到素数分组及其完整的剩余类列表。
+
+\subsection{在下降过程中保持相位非零}
+\begin{lemma}[分母重置]\label{mask:reset}
+对所有充分大的 $h$，均有
+\begin{equation}\label{mask:reset-bound}
+ D_h(1/2)\geq4^{-h}h^{-h/2-O(\sqrt h)-4h/100},
+\end{equation}
+其中隐含常数为绝对常数。
+\end{lemma}
+\begin{proof}
+在第 $\ell$ 层，选取一个取到最小值的剩余类向量 $z$，这里考虑的是
+式 \eqref{mask:phase-cost}。令 $s=|\{k:z_k\ne0\}|$。若 $z_k\ne0$，
+则乘以 $z_k$ 给出 $p_{\ell k}$ 个网格点的一个置换。对该网格的任意
+平移，由对称性和次可加性得到
+\[
+ D_{\ell-1}(1/p_{\ell k})
+ \leq D_{\ell-1}(x+b/p_{\ell k})+
+       D_{\ell-1}(x+(b+1)/p_{\ell k}).
+\]
+关于 $b$ 取平均，可知这一组子节点的平均代价至少
+为 $D_{\ell-1}(1/p_{\ell k})/2$。这一组在该行中的权重为
+$p_{\ell k}/t_\ell\geq1/(2h)$。对所有活跃组求和可证，当
+$s>0$ 时，有如下重置方案可选，
+\begin{equation}\label{mask:reset-option}
+ D_\ell(\theta)\geq\frac{s}{4h}
+       \min_{k:z_k\ne0}D_{\ell-1}(1/p_{\ell k}).
+\end{equation}
+若 $s<\sqrt h$，则非活跃组的总权重至少为
+$(h-s)/(2h)\geq1/4$，这里取充分大的 $h$。这些组的相位都是
+$\theta+\sigma_\ell(z)$，故也可采用如下方案
+\begin{equation}\label{mask:inactive-option}
+ D_\ell(\theta)\geq\tfrac14D_{\ell-1}(\theta+\sigma_\ell(z)).
+\end{equation}
+
+置 $K=\lfloor h/100\rfloor$，从第 $h$ 层的相位 $1/2$ 出发。
+进入第 $\ell$ 层时，保持相位非零，并要求其约分后的分母
+是至多 $K$ 个互异素数的乘积，这些素数或等于二，或属于
+严格高于第 $\ell$ 层的各层。初始相位具有这一性质。
+
+每当 $s\geq\sqrt h$ 时，使用式~\eqref{mask:reset-option}。当
+$s<\sqrt h$ 但当前分母的素因子数加上 $s$ 超过 $K$ 时也使用该式。
+后一种情形中 $s>0$，因而可以采用此方案。从取得最小值的一个素数的
+倒数继续下降。重置使素因子数恢复为一，
+所得相位非零，分母是当前层的一个素数。
+
+其余情形均使用式~\eqref{mask:inactive-option}。若当前相位
+的最简分数表示为 $a/Q$，则 $Q>1$。新增项的分母
+整除当前层的活跃素数之积 $P$，且 $\gcd(Q,P)=1$。
+若 $a/Q+b/P$ 为整数，则将 $aP+bQ$ 模 $Q$ 化简可得
+$aP\equiv0\pmod Q$，这是不可能的。所得相位非零，且其分母的
+素因子数至多为原来分母的素因子数加上 $s$。因此上述不变量得以保持。
+
+只有 $O(\sqrt h)$ 次重置满足 $s<\sqrt h$。对每次这样的重置，取
+自上一次重置（无论哪一类）之后，或从
+起点开始，直至本次重置的这一段步骤。其初始素因子数为一。超过上限意味着，其中各个小
+支撑的大小之和，包括最后一个在内，超过 $K-1$。这些区间
+互不相交，且所有支撑的大小之和至多为 $h\sqrt h$。因此小重置的次数 $q$
+满足
+\[
+ q\leq\frac{h\sqrt h}{K-1}=O(\sqrt h).
+\]
+即使小重置之间出现大重置，这一计数仍然有效。
+
+一次大重置引入的因子至少为 $1/(4\sqrt h)$，非活跃步骤引入的因子至少
+为 $1/4$，一次小重置引入的因子至少为 $1/(4h)$。这些因子的乘积至少为
+$4^{-h}h^{-h/2-q/2}$。在第零层，非零相位的分母至多有 $K$ 个
+素因子，每个至多为 $2h^3\leq h^4$。因此它到零的距离
+至少为 $h^{-4K}$。将各因子相乘，再利用
+$K\leq h/100$ 即得式~\eqref{mask:reset-bound}。
+\end{proof}
+
+引理~\ref{mask:separation} 和~\ref{mask:reset} 给出逐点的半周转动
+亏损下界 $L_hh^{-(0.54+o(1))h}$。指数因子 $8^{-h}$
+在这一对数尺度下被吸收到 $o(1)h$ 项中。接下来验证，
+低代价子群会迫使频率足够大，从而可以将这一分离估计
+与 $\ell_1$ 像进行比较。
+
+\input{sections/circle-fourier}
+
+\subsection{由素数分组迫使叶频率增大}
+回到式~\eqref{mask:parameters} 中的 $M$ 值和网格 $G$。
+置 $r=r_h$、$V=G^r$、$w=\tfrac12\mathbf1$ 及 $B=(h/2)^h$。对特征标
+$\chi_\alpha$，选取如下引理中使用的中心化整数代表元，
+即引理~\ref{pre:weighted-circle} 中的代表元。
+
+\begin{lemma}[频率分支]\label{mask:branching}
+若 $\chi_\alpha|_{C_h}=1$ 且 $\chi_\alpha(w)\ne1$，则
+\begin{equation}\label{mask:weight}
+ \sum_{i=1}^r|\alpha_i|\geq B.
+\end{equation}
+\end{lemma}
+\begin{proof}
+将状态坐标视为式~\eqref{mask:word} 中树的叶子。
+在一个节点处，用 $\beta$ 表示它下方的整数叶频率之和，
+对第 $\ell$ 层的节点，用 $\beta_{(k,b)}$ 表示其各子节点的频率和。
+在该节点处，将一个剩余类向量通过映射
+$\gamma_{\ell,j}$ 定义的平移在该节点之外置零，所得平移属于 $C_h$，这是由于
+式~\eqref{mask:subgroup} 中来自各子节点的加项相互独立。取 $z_k=1$，
+其余坐标均取零，得到同余式
+\begin{equation}\label{mask:congruence}
+ \beta+\sum_{b=0}^{p_{\ell k}-1}b\beta_{(k,b)}
+       \equiv0\pmod{p_{\ell k}}\qquad(1\leq k\leq h).
+\end{equation}
+将任一频率代表元改变 $M$ 并不会改变这些同余式。
+
+假设式~\eqref{mask:weight} 中的和小于 $B$。每个非零的
+节点频率和的绝对值都小于 $B$。若有 $q$ 个
+当前层的互异素数整除这样的和，则
+\[
+ h^{3q}\leq|\beta|<(h/2)^h<h^h,
+\]
+故 $q<h/3$。对其他每个素数组，式~\eqref{mask:congruence} 都迫使
+该组中存在一个频率和非零的子节点。因此，每个频率和非零的内部节点都有
+至少 $h/2$ 个来自不同组的非零子节点。在根节点处，频率和是
+奇数，因为 $\chi_\alpha(w)\ne1$。又由于 $M$ 为偶数，奇偶性是良定义的。
+迭代得到至少 $(h/2)^h$ 个非零的整数叶频率，
+这与对绝对值总和的假设矛盾。
+\end{proof}
+
+这个引理验证了式~\eqref{pre:branching-premise}，其中 $H=C_h$ 且
+$B=(h/2)^h$。因此，每个 $F:V\to\ell_1$ 都满足
+\begin{equation}\label{mask:fourier-bound}
+ \Delta_F(w)\leq2\E_{c\in C_h}\Delta_F(c)+
+ \frac1B\sum_{i=1}^r\sum_{a\in\mathcal D_M}\frac Ma
+       \Delta_F(e_i(a/M)).
+\end{equation}
+至此，三项要素都已具备，即逐点的半周转动分离性、
+逐点的低代价平移以及平均意义下的 $\ell_1$ 比较。
+标签仍使用 $2r_h$ 个字母。下一节将给出二进制
+替换，随后第~\ref{sec:mask-binary} 节将完成
+失真的数值估计。

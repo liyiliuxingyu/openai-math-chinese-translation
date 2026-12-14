@@ -1,0 +1,360 @@
+\section{缩短的线段束及其间的条带}
+\label{beam:section}
+
+径向逼近定理还允许采用另一种覆盖
+策略。我们不再扩大两个扫掠集直至它们重叠，而是将它们
+缩短，再用水平柱体覆盖其补集。缩短线段束
+在一阶上节省了面积，但覆盖条带的代价恰好等于这一阶
+节省量。负的二阶项将使总代价减小。
+我们先用三角形构造实现线段束，这一构造见
+定理~\ref{thm:radial}，然后确定补集的位置并计算其代价。
+
+\subsection{欧氏坐标与代价的归一化}\label{beam:geometry}
+
+本节的所有记号均仅在本节内使用。我们为
+棱长为 $2\sqrt{2}$ 的正四面体构造覆盖。由相似性，随即得到
+任意正棱长下的覆盖，因为覆盖代价
+和 $A_{\min}$ 均按相似比的平方缩放。
+令 $\beta=1/\sqrt{2}$，并记
+\[
+ P(x,y,t)=(\beta x,\beta y,t),\qquad
+ K=\{P(x,y,t):-1\le t\le1,\ |x|\le1-t,\ |y|\le1+t\}.
+\]
+映射 $P$ 指定实际欧氏坐标，而 $(x,y,t)$ 是
+参数，故必须在施以 $P$ 之后计算欧氏长度和面积。
+四个顶点为 $P(\pm2,0,-1)$ 和 $P(0,\pm2,1)$。
+这是棱长为四的正四面体（见
+第~\ref{sec:tetrahedron} 节）在如下欧氏相似变换下的像，即
+$(X,Y,Z)\mapsto(\beta X,\beta Y,-\beta Z)$。
+因此六条棱的长度均为 $2\sqrt2$，由式~\eqref{eq:min-area} 得
+$A_{\min}(K)=\beta^2(4\sqrt2)=2\sqrt2$。
+在下面的计算中，我们以
+$\beta^2/\sqrt2$ 为单位度量面积。这是一种固定的代价归一化方式，有别于
+将每个柱体的底面积除以沿其自身方向的投影面积，即
+\begin{equation}\label{beam:normalization}
+ A_{\min}(K)=2\sqrt{2},\qquad
+ \text{归一化代价}=\frac{\text{垂直底面面积}}{\beta^2/\sqrt{2}}.
+\end{equation}
+归一化代价所需的阈值为 $4$。
+
+我们将反复使用如下精确换算。设平面
+集 $S\subset\mathbb R^2$ 为紧集，且 $v\in\mathbb R^2$，则通过 $P(S,0)$ 且方向为
+$(\beta v,1)$ 的柱体具有垂直底面
+$\pi_{(\beta v,1)^\perp}P(S,0)$。其归一化代价为
+\begin{equation}\label{beam:projection-factor}
+ |S|\,g(v),\qquad
+ g(v)=\frac{\sqrt{2}}{\sqrt{1+\beta^2|v|^2}}.
+\end{equation}
+事实上，水平面积为 $\beta^2|S|$，而正交投影
+将其乘以两个平面的单位法向量内积的绝对值，
+即 $(1+\beta^2|v|^2)^{-1/2}$。投影既不改变柱体，也不改变
+其方向。将该方向归一化即得到所需的单位轴向量。
+
+\subsection{紧线段束及其有限覆盖}
+
+对 $0<a<1/2$，定义
+\[
+ R_a=2-a,\qquad r(p)=(p,1-p),\qquad
+ v(p)=(1,-1)+aR_a(-p^2,(1-p)^2),\quad 0\le p\le1.
+\]
+取 $c=(-1,-1)$，令
+\begin{align*}
+ H^-&=\{P(c+h r(p)+t v(p),t):0\le p\le1,\ 0\le h\le R_a,\ |t|\le1\},\\
+ H^+&=\{P(-x,-y,t):P(x,y,t)\in H^-\}.
+\end{align*}
+径向长度 $R_a=2-a$ 使每个中央三角形缩短了 $a$。
+两个线段束区域都是紧参数集的紧像。
+在 $t=0$ 处，它们是位于正方形截面
+$[-1,1]^2$ 的两个对角上的三角形。图~\ref{beam:midsection} 展示了它们中间的间隙。
+区域 $H^-$ 和 $H^+$ 是要覆盖的集合，而每个
+用来逼近的柱体都将有一个固定方向。
+
+\begin{figure}[htbp]
+ \centering
+ \begin{tikzpicture}[scale=1.65]
+  \fill[blue!16] (-1,-1)--(.65,-1)--(-1,.65)--cycle;
+  \fill[blue!16] (1,1)--(-.65,1)--(1,-.65)--cycle;
+  \fill[orange!22] (-1,.65)--(.65,-1)--(1,-1)--(1,-.65)
+                         --(-.65,1)--(-1,1)--cycle;
+  \draw[thick] (-1,-1) rectangle (1,1);
+  \draw[thick,blue!70!black] (-1,.65)--(.65,-1);
+  \draw[thick,blue!70!black] (-.65,1)--(1,-.65);
+  \node at (-.57,-.57) {$H^-$};
+  \node at (.57,.57) {$H^+$};
+  \node[fill=orange!22,inner sep=1.5pt,rotate=-45] at (0,0)
+    {$|x+y|\le a$};
+  \node[anchor=north] at (0,-1.08) {$-1\le x\le1$};
+  \node[anchor=east,rotate=90] at (-1.17,0) {$-1\le y\le1$};
+  \node[anchor=west] at (1.13,.82) {$t=0$};
+ \end{tikzpicture}
+ \caption{高度为零处的线段束截面，图中采用参数坐标
+ $(x,y)$，取 $a=0.35$ 绘制。两条斜边分别满足
+ $x+y=-a$ 和 $x+y=a$。阴影闭带包含这两个三角形
+ 以外的所有点。这里 $a$ 的取值仅用于说明
+ 几何构型。严格的代价比较将要求 $a$ 更小。}
+ \label{beam:midsection}
+\end{figure}
+
+\begin{lemma}\label{beam:finite-beams}
+固定 $a\in(0,1/2)$，将 $[0,1]$ 等分成 $k$ 个闭
+区间，并在每个区间内选一个标记点 $p_I$。这两个线段束可以
+用 $2k$ 个柱体覆盖，其垂直底面均为非退化的紧三角形，
+轴向分别平行于 $(\beta v(p_I),1)$ 和
+$(-\beta v(p_I),1)$。这些柱体的归一化总代价
+当 $k\to\infty$ 时收敛于
+\begin{equation}\label{beam:C1}
+ C_1=R_a^2\int_0^1 g(v(p))\,dp.
+\end{equation}
+特别地，对每个 $\eta>0$，都存在一个有限覆盖，其代价至多为
+$C_1+\eta$。
+\end{lemma}
+\begin{proof}
+我们在实际水平面上检验径向定理，因而其中的
+面积因子包含两个水平坐标的缩放。
+取 $e=(0,0,1)$、$p_0=(-\beta,-\beta,0)$ 以及
+\[
+ \mathbf a=(0,\beta,0),\qquad
+ \mathbf b=(\beta,-\beta,0),\qquad
+ \mathbf w(p)=(\beta v_1(p),\beta v_2(p),0).
+\]
+则 $\mathbf a+p\mathbf b=\beta(p,1-p,0)$，且
+\[
+ H^-=\{p_0+h(\mathbf a+p\mathbf b)+t(e+\mathbf w(p)):
+       0\le p\le1,\ 0\le h\le R_a,\ |t|\le1\}.
+\]
+定理~\ref{thm:radial} 的假设成立，其中径向上界为常数 $R_a$，
+轴向界为 $1$，且
+\[
+ \mathbf w'(p)=-2aR_a(\mathbf a+p\mathbf b),\qquad
+ |\det(\mathbf a,\mathbf b)|=\beta^2=\frac12,
+ \qquad |\mathbf w(p)|^2=\beta^2|v(p)|^2.
+\]
+因此该定理给出的单个线段束的极限面积恰为
+\begin{equation}\label{beam:physical-radial-cost}
+ \frac{R_a^2}{4}\int_0^1\frac{dp}{\sqrt{1+\beta^2|v(p)|^2}}.
+\end{equation}
+为完整起见，该定理中显式构造三角形时所用的常数为
+$A=2aR_a$、$B=aR_a$、$C=2(A+B)+1=6aR_a+1$。若 $\delta=1/k$，则各三角形
+对应的垂直底面面积分别为
+\[
+ \frac{\delta\,[R_a+(A+C)\delta]^2}
+      {4\sqrt{1+\beta^2|v(p_I)|^2}}.
+\]
+利用正交映射 $(X,Y,T)\mapsto(-X,-Y,T)$ 可得到 $k$ 个柱体，
+它们覆盖 $H^+$，且面积与原来相同。将两项代价相加再除以
+$\beta^2/\sqrt2$ 即得式~\eqref{beam:C1}。
+\end{proof}
+
+\subsection{线段束之间余下的点}
+
+在 $t=0$ 处，未覆盖的集合是对角带 $|x+y|<a$，如
+图~\ref{beam:midsection} 所示。在其他高度，我们用一个倾斜的条带包围未覆盖的
+集合，误差一致为三阶。所用坐标为横向
+坐标 $s$ 及沿对角线的坐标 $l$，即
+\[
+ s=x+y,\qquad l=(x-y)/2,\qquad f(t)=2at-2a^2t^3.
+\]
+对于将在下一引理中统一选取的常数 $M>0$，定义
+\begin{align}
+ W(t)&=\bigl(a(1-2t^2)
+       +a^2t^2\{1+(1-|t|)^2+t^2\}+Ma^3\bigr)_+,
+       \label{beam:width}\\
+ G&=\{P(x,y,t)\in K:|s+f(t)l|\le W(t)\},\notag
+\end{align}
+其中 $q_+=\max(q,0)$。
+
+\begin{lemma}\label{beam:coverage}
+取 $M=25$ 代入式~\eqref{beam:width}，则
+$K\subset H^-\cup H^+\cup G$ 对每个 $0<a<1/2$ 均成立。
+\end{lemma}
+\begin{proof}
+考虑 $K$ 的一个位于两个线段束之外的内点。令
+$U=x+1-t>0$ 且 $Y=y+1+t>0$。严格递减函数
+$U/p-Y/(1-p)$ 的值从 $+\infty$ 变到 $-\infty$，其定义域为 $(0,1)$，因此
+存在 $p$ 满足
+\[
+ \frac Up-\frac Y{1-p}=-aR_a t,\qquad
+ h=\frac Up+aR_a tp=\frac Y{1-p}-aR_a t(1-p).
+\]
+从这两个表达式之一可立即看出 $h>0$，具体取决于
+$t$ 的符号。这两个表达式恰好给出 $P(x,y,t)=P(c+h r(p)+t v(p),t)$。
+由于该点在 $H^-$ 之外，必有 $h>R_a$。将相同的
+论证用于 $(-x,-y,t)$ 即得到相应的反射参数，
+其径向参数也大于 $R_a$。
+
+对于第一种表示，令 $d=h-R_a>0$、$q=2p-1$ 和 $b=R_a q/2$。
+直接代入得到
+\begin{equation}\label{beam:exact-gap}
+ \begin{aligned}
+ s&=-a-2atb+d,\\
+ l&=t+b+dq/2-atQ,\qquad Q=R_a/4+b^2/R_a.
+ \end{aligned}
+\end{equation}
+反射后的表示也满足同样的恒等式，只须用
+$(-s,-l)$ 代替 $(s,l)$。由于 $|b|\le R_a/2<1$，由第一个恒等式
+及其反射形式可知 $|s|\le3a$，进而有 $0<d\le6a$。
+此外，$|l|\le1$ 在 $K$ 上成立，且 $Q\le R_a/2\le1$，故第二个恒等式
+给出一致估计
+\begin{equation}\label{beam:b-error}
+ |b-(l-t)|\le4a.
+\end{equation}
+这些界对反射后的参数也成立。由于 $R_a\ge3/2$
+且 $|l-t|\le2$，由这些界得到数值估计
+\begin{equation}\label{beam:uniform-constant}
+ \left|Q-\frac{1+(l-t)^2}{2}\right|
+ \le \frac a4+\frac{a b^2}{2R_a}
+       +\frac{|b-(l-t)|\,|b+(l-t)|}{2}
+ \le\left(\frac14+\frac13+6\right)a<10a.
+\end{equation}
+这个界是一致的，对趋近边界的点亦然。
+
+合并式~\eqref{beam:exact-gap} 中的两个等式，留下一个有利的
+径向项，即
+\[
+ s+2atl=-a+2at^2-2a^2t^2Q+d(1+atq)
+ \ge -a+2at^2-a^2t^2\{1+(l-t)^2\}-20a^3,
+\]
+这是因为 $1+atq>0$。通过反射得到另一方向的不等式
+\[
+ s+2atl\le a-2at^2+a^2t^2\{1+(l+t)^2\}+20a^3.
+\]
+在这两个不等式的两边各减去 $2a^2t^3l$，可以消去其中的二次
+混合项，从而得到
+\begin{equation}\label{beam:central-strip}
+ |s+f(t)l|\le a(1-2t^2)+a^2t^2(1+l^2+t^2)+20a^3.
+\end{equation}
+最后，将 $K$ 的两个坐标界用于
+$x=s/2+l$ 和 $y=s/2-l$，得到
+\[
+ |l|\le1-|t|+|s|/2\le1-|t|+3a/2.
+\]
+平方可知 $l^2\le(1-|t|)^2+3a+9a^2/4$。
+因此，将 $l^2$ 替换为 $(1-|t|)^2$ 所需增加的误差至多为
+$(3+9a/4)a^3<5a^3$。于是，取 $M=25$ 即可使
+式~\eqref{beam:central-strip} 右端不超过
+式~\eqref{beam:width} 中取正部前的表达式。对这样的点，该表达式非负，
+故该点属于 $G$。我们已经证明了内部被覆盖。
+两个线段束都是紧的，且 $G$ 在紧集 $K$ 中是闭的，这是因为
+$f$ 和 $W$ 都连续。它们的有限并是闭集，因而
+包含内部的闭包，即整个 $K$。
+\end{proof}
+
+\subsection{用有限个水平柱体覆盖条带}
+
+现在两个线段束已覆盖 $G$ 以外的每个点。还须给出
+$G$ 的一个有限覆盖，使其代价能够与线段束的代价合并计算。
+\begin{lemma}\label{beam:finite-strip}
+固定 $M$，取法如引理~\ref{beam:coverage} 所述。对任意固定的 $a\in(0,1/2)$
+和 $\eta>0$，条带 $G$ 都可由有限个柱体覆盖，这些柱体具有
+紧矩形垂直底面，且归一化代价至多为
+$C_2+\eta$，其中
+\begin{equation}\label{beam:C2}
+ C_2=2\sqrt{2}\int_{-1}^{1}
+       \frac{W(t)}{\sqrt{1+(at-a^2t^3)^2}}\,dt.
+\end{equation}
+\end{lemma}
+\begin{proof}
+我们显式构造这些垂直底面矩形。定义
+$w(t)=(1+f(t)/2,1-f(t)/2)$，于是 $s+f(t)l=w(t)\cdot(x,y)$。
+将 $[-1,1]$ 划分为有限个闭区间 $J$，选取
+$t_J\in J$，并令
+\[
+ w_J=w(t_J),\quad n_J=(w_J/|w_J|,0),\quad
+ A_J=\frac{\beta}{|w_J|}
+ \left(\max_{t\in J}W(t)+3\max_{t\in J}|w(t)-w_J|\right).
+\]
+选取水平单位轴向量 $u_J$，使之垂直于 $n_J$。在其
+垂直平面内取紧矩形
+\[
+ B_J=\{z n_J+t(0,0,1): |z|\le A_J,\ t\in J\}.
+\]
+对 $G$ 中高度为 $t\in J$ 的点，它沿 $n_J$ 的坐标为
+$\beta w_J\cdot(x,y)/|w_J|$。由于 $|(x,y)|\le3$ 在 $K$ 上成立，其绝对
+值至多为 $A_J$。因此 $B_J+\mathbb R u_J$ 覆盖该点。
+
+$B_J$ 的确切面积为 $2A_J|J|$。由 $W$ 和 $w$ 的一致连续性
+可知，当网格宽度趋于零时，这些面积之和趋于
+$\int_{-1}^{1}2\beta W(t)/|w(t)|\,dt$。除以
+式~\eqref{beam:normalization} 中的代价单位，再利用
+$|w(t)|=\sqrt{2}\sqrt{1+(at-a^2t^3)^2}$，即得
+式~\eqref{beam:C2}。固定方向产生的误差一致趋于零，包括在
+$W$ 为零的高度处也是如此。因此取充分细的有限划分
+即证明了所断言的代价界。
+\end{proof}
+
+\subsection{有限逼近后仍有严格的节省}\label{beam:cost-comparison}
+
+\begin{proposition}[缩短线段束的构造所需的代价]
+\label{beam:counterexample}
+对 $a\in(0,1/2)$，固定 $M=25$ 代入式~\eqref{beam:width}，并令
+$C(a)=C_1+C_2$，其中 $C_1,C_2$ 分别如
+式~\eqref{beam:C1} 和式~\eqref{beam:C2} 所示。
+对每个 $\zeta>0$，四面体 $K$ 都有一个有限柱体覆盖，
+其归一化代价至多为 $C(a)+\zeta$。该覆盖由两类柱体组成，一类具有
+非退化的紧三角形垂直底面，覆盖
+$H^-\cup H^+$，另一类具有水平轴和紧
+矩形垂直底面，覆盖 $G$。
+此外，
+\begin{equation}\label{beam:strict-gain}
+ C(a)=4-\left(\frac{\sqrt2}{2}-\frac{19}{30}\right)a^2+O(a^3)
+ \qquad(a\downarrow0).
+\end{equation}
+特别地，当 $a>0$ 充分小时，存在一个有限覆盖，其
+实际总底面积严格小于 $A_{\min}(K)/2$。
+\end{proposition}
+\begin{proof}
+对固定的 $a$，选取引理~\ref{beam:finite-beams}
+和引理~\ref{beam:finite-strip} 中的覆盖，使每个覆盖的超额代价至多为 $\zeta/2$。
+引理~\ref{beam:coverage} 表明它们合起来覆盖 $K$，这就证明了
+有限覆盖的代价界。还须计算其极限裕量。
+
+现在令 $a\downarrow0$，保持 $M$ 固定。记
+$S_p=p^2+(1-p)^2$ 且 $T_p=p^4+(1-p)^4$。对 $p\in[0,1]$ 一致地有
+\begin{align*}
+ g(v(p))
+ &=\left(1-\frac{aR_a}{2}S_p+\frac{a^2R_a^2}{4}T_p\right)^{-1/2}\\
+ &=1+\frac{aR_a}{4}S_p
+      +a^2R_a^2\left(-\frac18T_p+\frac{3}{32}S_p^2\right)+O(a^3).
+\end{align*}
+所需的三个积分为
+$\int_0^1S_p\,dp=2/3$、$\int_0^1T_p\,dp=2/5$ 和
+$\int_0^1S_p^2\,dp=7/15$。于是
+\begin{equation}\label{beam:C1-expansion}
+ C_1=R_a^2+\frac{aR_a^3}{6}-\frac{a^2R_a^4}{160}+O(a^3)
+     =4-\frac83a-\frac{11}{10}a^2+O(a^3).
+\end{equation}
+对于 $C_2$，其分母为 $1+O(a^2)$，且 $W=O(a)$，故将
+分母替换为 $1$ 使结果改变 $O(a^3)$。去掉正部内的 $Ma^3$
+也只产生这一量级的误差，因为取正部的
+映射是 $1$-Lipschitz 的。令 $R=1/\sqrt{2}$。首项
+$a(1-2t^2)$ 恰在 $(-R,R)$ 上为正。二次扰动
+仅在 $|1-2t^2|=O(a)$ 处才可能改变其符号，这些点构成一个长度为 $O(a)$ 的集合，
+位于两个单零点附近。在此集合上，被积函数为 $O(a^2)$。
+因此
+\begin{align}
+ C_2
+ &=4\sqrt{2}\int_0^R
+     \left[a(1-2t^2)+a^2t^2\{1+(1-t)^2+t^2\}\right]dt+O(a^3)
+       \notag\\
+ &=\frac83a+\left(\frac{26}{15}-\frac{\sqrt{2}}2\right)a^2+O(a^3).
+       \label{beam:C2-expansion}
+\end{align}
+合并式~\eqref{beam:C1-expansion} 和式~\eqref{beam:C2-expansion}
+即证得式~\eqref{beam:strict-gain}。一次项相消，而
+二次项系数为负，因为 $361/900<1/2$。
+故 $C(a)<4$ 对所有充分小的正数 $a$ 成立。
+
+为得到一个满足严格不等式的有限覆盖，先固定一个这样的 $a\in(0,1/2)$，并令
+$\Delta=4-C_1-C_2>0$。接着选取引理~\ref{beam:finite-beams} 中线段束的三角形覆盖
+和条带的矩形覆盖，使每个覆盖的超额代价均小于
+$\Delta/3$。它们合起来覆盖 $K$，
+采用单位轴向量和紧可测垂直底面，
+且归一化代价小于 $4$。由
+式~\eqref{beam:normalization}，它们的实际总底面积小于
+$4\beta^2/\sqrt{2}=\sqrt{2}=A_{\min}(K)/2$。
+故参数的选取顺序是先固定 $M=25$，再固定充分小的
+正数 $a$，最后固定两个有限划分。有限逼近的误差
+仅用去严格节省量的一部分。借助本节开头所述的
+相似变换，便可将这一由三角形和矩形构成的覆盖移至
+任意棱长为正的正四面体上。
+\end{proof}

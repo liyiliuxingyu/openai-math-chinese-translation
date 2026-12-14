@@ -1,0 +1,271 @@
+\section{环面位移、Fourier 检测与二进制转化}
+\label{sec:torus-fourier}
+
+固定下来的构造将每个相位向量与其半周转动
+所得的平移像分离开来。现在我们将这一位移与整行移位、
+微小旋转以及对单个叶的改变作比较。Fourier 论证
+将使用截断值
+\[
+ Q=k^{12k}.
+\]
+比值 $P_v/T\leq k^{-4k}$ 控制整行移位的代价，
+而 $R/Q=k^{-4k}$ 控制微小旋转的代价。在对环面上任意
+具有有限值域的映射证明比较之后，我们
+应用两个构造共用的二进制编码。
+
+\subsection{逐点编辑代价与平均编辑代价}
+
+对节点 $v$，令 $e_v\in\R^{m^k}$ 在
+$v$ 下方各叶上的分量为一，其余分量为零。在内部节点处，定义
+\begin{equation}\label{eq:cycle-shift}
+ h_v(a)=\frac a{P_v}\sum_i c_{vi}e_{vi}\pmod1
+ \qquad(a\in\Z/P_v\Z).
+\end{equation}
+由于每个 $c_{vi}$ 都是整数，此定义是良定的。令 $q$ 为
+$v$ 的深度。
+
+\begin{lemma}[低代价环面平移]\label{lem:torus-costs}
+对命题~\ref{prop:good-probability} 之后固定的实现，
+下列估计成立，其中用 $q$ 表示 $v$ 的深度，
+这一记号用于前两条断言。
+\begin{enumerate}[label=(\roman*)]
+\item 若 $v$ 为内部节点，$a$ 为满足 $0\leq a<P_v$ 的整数，
+则对每个 $w$，均有
+\begin{equation}\label{eq:cycle-cost}
+ \ED(X(w),X(w+h_v(a)))\leq2Nm^{-q}\frac{P_v}{T}.
+\end{equation}
+\item 若 $v$ 为任意节点且 $0\leq\eta\leq1/Q$，则
+\begin{equation}\label{eq:tiny-cost}
+ \E_w\ED(X(w),X(w+\eta e_v))\leq Nm^{-q}\frac RQ,
+\end{equation}
+其中 $w$ 服从 $\T^{m^k}$ 上的归一化 Haar 测度。
+\item 若 $u$ 是叶，则对每个 $w$ 和 $\eta\in\T$，均有
+\begin{equation}\label{eq:leaf-cost}
+ \ED(X(w),X(w+\eta e_u))\leq Nm^{-k}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+深度为 $q$ 的一个节点在根节点字中出现 $T^q$ 次，每次都对应
+一个长度为 $(mT)^{k-q}$ 的字。它的各次出现所占位置的总比例为
+$m^{-q}$。每次出现所用的相位向量都等于其子树相位
+向量加上来自它的祖先的固定偏移量，而在每次比较的两侧，
+这些偏移量都相同。
+
+对 $X_v$ 的一次出现，加上 $h_v(a)$ 就将行
+指标从 $0,\ldots,T-1$ 变为 $a,\ldots,T-1+a$。使用代表元
+$0\leq a<P_v\leq k^{48k}<T$，两个列表有 $T-a$ 个公共行。删除 $a$ 行
+再插入 $a$ 行，其代价至多为 $2a/T$ 乘以本次出现所占的
+长度。在 $v$ 的各次出现之外没有变化。这就证明了
+式 \eqref{eq:cycle-cost}，不要求 $T$ 能被 $P_v$ 整除。
+
+对微小旋转，每个受影响的符号都是把一个服从均匀分布的
+叶相位加上固定偏移量之后量化而得的。旋转量为
+$0\leq\eta\leq1/Q$ 时，它所在的区间发生改变的概率为
+$R\eta\leq R/Q$。对各位置的这些失配概率求和，并使用
+替换操作，便可证明式 \eqref{eq:tiny-cost}。即使不同的出现
+使用同一个相位，期望的线性性也已足够。这个
+估计是对 $w$ 取平均所得的。最后，对一个叶作任意改变
+只会影响该叶的 $Nm^{-k}$ 次出现，这就逐点证明了
+式 \eqref{eq:leaf-cost}。
+\end{proof}
+
+\subsection{环面上的 Fourier 恒等式}
+
+下一个恒等式将平均 $\ellone$ 距离用
+非负频率权重表示。它是
+引理~\ref{lem:finite-fourier} 的连续版本，采用的平均测度和整数
+频率都与之不同。
+
+\begin{lemma}[环面位移]\label{lem:torus-fourier}
+设 $n\geq1$ 为整数，令 $F:\T^n\to\ellone$ 为具有有限值域的可测
+映射。置
+\[
+ L_F(h)=\E_w\|F(w+h)-F(w)\|_1
+ \qquad(h\in\T^n),
+\]
+其中使用归一化 Haar 测度。存在可和的系数
+$\mu_\xi\geq0$，以 $\xi\in\Z^n$ 为指标，使得
+\begin{equation}\label{eq:torus-fourier}
+ L_F(h)=\sum_{\xi\in\Z^n}
+ \mu_\xi\bigl(1-\cos(2\pi\langle\xi,h\rangle)\bigr)
+ \qquad(h\in\T^n).
+\end{equation}
+\end{lemma}
+\begin{proof}
+对 $F$ 的有限值域应用引理~\ref{lem:cuts}，并将一个割
+拉回为可测示性函数 $U$，其定义域为 $\T^n$。它属于
+$L^2(\T^n)$。令
+$\widehat U(\xi)=\int_{\T^n}U(w)e^{-2\pi i\langle\xi,w\rangle}\,dw$，
+由 Parseval 恒等式及 Fourier 平移法则得到
+\[
+ \int_{\T^n}|U(w+h)-U(w)|^2\,dw
+ =\sum_{\xi\in\Z^n}2|\widehat U(\xi)|^2
+ \bigl(1-\cos(2\pi\langle\xi,h\rangle)\bigr).
+\]
+示性函数之差的绝对值等于其绝对值的
+平方。将恒等式乘以各个割的权重，并对
+有限种割求和。所得系数均非负。
+其和至多为割的总权重的两倍，因为
+$\sum_\xi|\widehat U(\xi)|^2=\int|U|^2\leq1$。这也证明了
+可和性，并说明恒等式对每个 $h$ 均成立。
+\end{proof}
+
+\subsection{两种检验与强制分支}
+
+采用引理~\ref{lem:torus-fourier} 的记号，并取 $n=m^k$。
+对频率 $\xi\in\Z^{m^k}$ 和节点 $v$，定义相应的整数
+频率和
+\[
+ s_v=\langle\xi,e_v\rangle
+ =\sum_{u\text{ 为 }v\text{ 下方的叶}}\xi_u.
+\]
+因此，在内部节点处有 $s_v=\sum_i s_{vi}$，而 $s_u=\xi_u$ 对每个
+叶成立。根节点处半周转动的乘子为 $1-\cos(\pi s_o)$，
+当 $s_o$ 为奇数时等于二，当 $s_o$ 为偶数时等于零。我们用
+涵盖所有满足 $s_o\ne0$ 的频率的检验来估计它。
+
+\begin{lemma}[环面检测不等式]\label{lem:detection}
+对固定的构造及相应的移位 $h_v(a)$，每个可测且
+值域有限的映射 $F:\T^{m^k}\to\ellone$ 都满足
+\begin{align}
+ L_F(e_o/2)\leq{}&
+ 4\sum_{v\text{ 遍历所有节点}}
+ \E_{\eta\in[0,1/Q]}L_F(\eta e_v)
+ +2\sum_{v\text{ 为内部节点}}
+ \E_{a\in\Z/P_v\Z}L_F(h_v(a))\notag\\
+ &\quad+2k^{-k}\sum_{u\text{ 为叶}}
+ \E_{\eta\in\T}L_F(\eta e_u).
+ \label{eq:detection}
+\end{align}
+区间、有限群以及圆周上的每个平均所用的测度总质量均为一。
+\end{lemma}
+\begin{proof}
+我们比较固定频率在上文恒等式中的各个乘子，见
+式 \eqref{eq:torus-fourier}。若在某个节点处 $|s_v|\geq Q$，则
+\[
+ Q\int_0^{1/Q}(1-\cos(2\pi s_v\eta))\,d\eta
+ =1-\frac{Q}{2\pi s_v}\sin(2\pi s_v/Q)
+ \geq1-\frac1{2\pi}\geq\frac12.
+\]
+因此式 \eqref{eq:detection} 中系数为四的第一个和式
+不小于根节点处的乘子，后者至多为二。
+
+若有一个内部节点满足
+\begin{equation}\label{eq:nonzero-congruence}
+ \sum_i c_{vi}s_{vi}\not\equiv0\pmod{P_v},
+\end{equation}
+则 $h_v(a)$ 的乘子在
+$a\in\Z/P_v\Z$ 上的平均值恰为一，这是对非平凡的循环群
+特征标求和得到的。在这种情形下，系数为二的第二个和式不小于根节点
+处的乘子。
+
+还需考察在每个节点处都满足 $|s_v|<Q$ 且
+在每个内部节点处相应同余式的余数均为零的频率。若 $s_o=0$，则根节点处的
+乘子为零。设 $s_o\ne0$，并考虑内部节点
+$v$，要求 $s_v\ne0$。若一组子节点中每个节点的频率和
+都为零，就称该组为空组。对空组 $j$，将余数为零的同余式
+按模 $r_{v,j}$ 化简。该组以外的系数
+模 $r_{v,j}$ 都为一，且该组的贡献为零，故
+$r_{v,j}\mid s_v$。
+
+若至少有 $g/2=8k$ 个空组，则其对应的互异素数的
+乘积至少为
+$(k^2)^{8k}=k^{16k}>Q$。这个乘积不可能整除一个非零整数
+$s_v$，只要 $|s_v|<Q$。因此，超过 $g/2$ 个组中各有一个子节点
+的频率和非零，特别地，至少有 $k$ 个这样的
+子节点。从根开始反复应用这一结论，可知至少
+有 $k^k$ 个叶 $u$ 满足 $s_u\ne0$。在每个这样的叶处，
+$\eta e_u$ 的乘子对均匀分布的 $\eta\in\T$ 取平均后得到一。
+因此式 \eqref{eq:detection} 中系数为 $2k^{-k}$ 的第三个和式
+至少为二。
+
+以上各种情形给出了每个频率的根节点乘子的界。乘以
+非负系数 $\mu_\xi$ 后求和。由这些系数的可和性，
+可以交换求和与所有归一化移位平均的次序，从而证明
+式 \eqref{eq:detection}。
+\end{proof}
+
+截断检验和同余检验的作用不同。只有在已知所有频率和的
+绝对值都小于给定的截断值时，整除性论证才能迫使分支发生，
+这里的截断值为 $Q$。这一论证无法排除一个很大的非零
+整数被许多选定的素数整除的情形。
+
+\subsection{二进制障碍与任意长度上限}
+
+将引理~\ref{lem:delimiter} 应用于环面构造的字母表，其大小为
+$A=m^kR$，选取长度为 $\lceil\log_2A\rceil$ 的标签。用
+$\mathcal B$ 表示所得编码。其块宽为
+\begin{equation}\label{eq:torus-code-width}
+ B=2\lceil\log_2(m^kR)\rceil+3=O(k\log k).
+\end{equation}
+编码后的像由长度同为 $BN$ 的二进制字组成。
+它至少有两个点，因为编码的下界保持了
+式 \eqref{eq:torus-separation} 中根节点处的正分离度。我们将
+检测不等式直接应用于编码后的像的一个嵌入，
+编码的块宽将只出现在代价的上界估计中。
+
+取编码后的像的任意嵌入 $f$，设其失真为 $D$，并
+将它重标度，使之不收缩且扩张因子至多为 $D$。置
+\[
+ F(w)=f(\mathcal B(X(w))),\qquad L(h)=L_F(h).
+\]
+映射 $F$ 可测且值域有限，因而
+引理~\ref{lem:detection} 适用。由逐点分离性、
+引理~\ref{lem:torus-costs} 中的三种代价及编码的界得到
+\begin{align}
+ L(e_o/2)&\geq\gamma^kN/2,\label{eq:torus-far}\\
+ L(h_v(a))&\leq2DBNm^{-q}P_v/T
+ &&(v\text{ 为内部节点},\ a\in\Z/P_v\Z),\label{eq:torus-cycle-l1}\\
+ L(\eta e_v)&\leq DBNm^{-q}R/Q
+ &&(v\text{ 为任意节点},\ 0\leq\eta\leq1/Q),\label{eq:torus-tiny-l1}\\
+ L(\eta e_u)&\leq DBNm^{-k}
+ &&(u\text{ 为叶},\ \eta\in\T).\label{eq:torus-leaf-l1}
+\end{align}
+对第二行，在逐点代价的证明中使用代表元 $0\leq a<P_v$，
+位移本身则仅取决于
+剩余类。第三行使用 Haar 平均代价，并未对微小旋转
+作出逐点断言。
+
+共有 $m^q$ 个节点位于深度 $q$。因此因子 $m^{-q}$ 在
+对同一深度的所有上界求和时被抵消，参见
+式 \eqref{eq:detection}。我们得到
+\begin{align*}
+ L(e_o/2)
+ &\leq DBN\left(
+ 4(k+1)\frac RQ+4k\frac{k^{48k}}T+2k^{-k}\right)\\
+ &\leq C'DBNk^{-k},
+\end{align*}
+其中 $C'$ 为绝对常数，这是因为 $R/Q=k^{-4k}$ 且
+$k^{48k}/T=k^{-4k}$。将此式与式 \eqref{eq:torus-far} 比较，得到
+\begin{equation}\label{eq:torus-final-D}
+ D\geq\frac{(\gamma k)^k}{2C'B},
+ \qquad\gamma=1/128.
+\end{equation}
+分母保留了分隔符编码所带来的块宽 $B$。
+由于 $B=O(k\log k)$，右端的对数至少为
+$c_{\mathrm{tor}}k\log k$，这里 $c_{\mathrm{tor}}>0$ 是绝对常数，且这一估计对所有
+充分大的 $k$ 成立。
+
+二进制字长满足
+\begin{equation}\label{eq:torus-log-length}
+ \log(BN)=52k^2\log k+O(k\log k).
+\end{equation}
+对每个充分大的整数 $d$，置 $\tau=\log d$，并选取
+$k=\lfloor a\sqrt{\tau/\log\tau}\rfloor$，其中 $a>0$ 为一个充分
+小的绝对常数。存在绝对常数 $C_2$，使得
+$\log(BN)\leq C_2k^2\log k$ 对一切充分大的 $k$ 都成立。由于
+$k\leq a\sqrt{\tau/\log\tau}$ 及 $\log k\leq\log\tau$ 最终都成立，选择
+$C_2a^2\leq1/2$ 便得到 $\log(BN)\leq\tau/2<\tau$。
+此外，对所有充分大的 $\tau$，都有
+\[
+ k\geq\frac a2\sqrt{\frac \tau{\log\tau}},
+ \qquad \log k\geq\frac13\log\tau.
+\]
+因此 $k\log k\geq(a/6)\sqrt{\tau\log\tau}$。
+于是有限集
+$\{\mathcal B(X(w)):w\in\T^{m^k}\}\subseteq\{0,1\}^{BN}$
+的失真至少为
+$\exp(c\sqrt{\log d\,\log\log d})$，且 $BN\leq d$。
+至此，对每个充分大的长度上限，定理~\ref{thm:binary} 的
+环面证明均告完成。

@@ -1,0 +1,559 @@
+\section{利用子串直方图构造对字母表一致的嵌入}
+\label{upper:section}
+
+现在我们在长度有界的字的整个集合上构造一个嵌入。
+对有限字母表 $\Sigma$，令 $\Sigma^{\le d}$ 包含长度
+至多为 $d$ 的所有字，包括空字。记 $\operatorname{ED}(x,y)$
+为使用单个符号的插入、删除和替换
+将 $x$ 变为 $y$ 所需的最少操作次数，每次操作均取单位代价。中间各字的
+长度可以任意。本节所有对数均为自然对数。
+
+\begin{theorem}[一致上界]
+\label{upper:uniform}\label{thm:uniform-upper}
+存在绝对常数 $C>0$ 和 $d_0\ge3$，使得对于每个有限
+字母表 $\Sigma$，只要 $|\Sigma|\ge2$，且对每个整数 $d\ge d_0$，都
+存在整数 $M\ge1$ 以及确定性映射
+$F:\Sigma^{\le d}\longrightarrow\ell_1^M$ 满足
+\[
+ \operatorname{ED}(x,y)\le \|F(x)-F(y)\|_1
+ \le \exp\!\bigl(C\sqrt{\log d\,\log\log d}\bigr)
+       \operatorname{ED}(x,y)
+ \qquad(x,y\in\Sigma^{\le d}).
+\]
+这里 $\ell_1^M$ 是实空间，且 $C$ 和 $d_0$ 均与 $\Sigma$ 无关。
+\end{theorem}
+
+这一构造发展了 Ostrovsky 和
+Rabani 的分块与移位递归方法 \cite{OstrovskyRabani2007}。他们借助较短串的嵌入来比较由移位得到的
+相互重叠的子串组成的多重集，并在
+引言中指出了向更大字母表和可变长度
+推广的情形。我们明确给出这些推广所需的估计。
+
+递归步骤用若干个重叠窗口列表表示一个块。
+将这些较短的窗口嵌入之后，我们记录落在
+随机划分各部分中的窗口数。对划分的所有可能结果取平均，
+得到一个确定性的 $\ell_1$ 映射。对于相距较远的两个块，存在一个
+尺度，在该尺度上从两块各取一个窗口所得的每个交叉对都相距较远，因而它们的直方图
+往往具有不交的支撑。就扩张而言，先删除再插入会使
+大多数块移位一个位置，从而使大多数窗口可以
+按内容相同进行配对。利用这些观察，先对长度为幂的情形证明定理。
+然后我们按窗口的实际长度构造一个映射，并分别利用
+任意一个最长公共子序列以及移动来分析其
+扩张。最后一个变体在幂次长度递归中使用全变差。
+
+\subsection{子序列亏损与局部移动}
+
+一个公共子序列就是相同符号之间的一个递增匹配，其
+最大规模为 $\operatorname{LCS}(x,y)$。对长度任意的字，置
+\[
+ q(x,y)=\max(|x|,|y|)-\operatorname{LCS}(x,y),
+\]
+对长度同为 $n$ 的字，置
+$r_n(x,y)=n-\operatorname{LCS}(x,y)$。因此 $r_n$ 计算的是
+最长公共子序列在任意一侧的未匹配位置数。
+
+\begin{lemma}[度量比较]\label{upper:metric}
+令 $\Delta(x,y)$ 为禁止替换时
+所需的最少插入和删除次数。对所有有限字，
+\[
+ \Delta(x,y)=|x|+|y|-2\operatorname{LCS}(x,y),\qquad
+ \operatorname{ED}(x,y)\le\Delta(x,y)\le2\operatorname{ED}(x,y),
+\]
+且
+\begin{equation}\label{upper:unequal-comparison}
+ q(x,y)\le\operatorname{ED}(x,y)\le2q(x,y).
+\end{equation}
+特别地，当 $|x|=|y|=n$ 时，
+\begin{equation}\label{upper:deficit-comparison}
+ r_n(x,y)=\tfrac12\Delta(x,y),\qquad
+ r_n(x,y)\le\operatorname{ED}(x,y)\le2r_n(x,y).
+\end{equation}
+\end{lemma}
+\begin{proof}
+在含 $k$ 次编辑的脚本中，至少有 $|x|-k$ 个原有符号得以保留，
+且符号本身与相对顺序均不变。将此观察也用于反向脚本可得
+$q(x,y)\le k$。删除一个最长公共子序列之外的字母，
+再插入缺少的目标字母，需要
+$|x|+|y|-2\operatorname{LCS}(x,y)\le2q(x,y)$ 次编辑。反过来，
+任意插入删除脚本保留下来的符号都构成一个公共子序列，
+所以该脚本的编辑次数至少有这么多。这就证明了关于
+$\Delta$ 的公式。普通编辑允许插入和删除，再将
+每次替换改为一次删除和一次插入，就证明了比较不等式，即
+较大者至多为较小者的两倍。这些对齐恒等式是 Wagner 和 Fischer 的迹表述
+在只允许插入和删除时的特例，
+见 \cite[第~3~节和第~5~节]{WagnerFischer1974}。
+\end{proof}
+
+\begin{lemma}[移动及其限制]\label{upper:move}
+两个长度为 $n\ge0$ 的字可以通过恰好 $r_n(x,y)$ 次移动相互转化，每次
+移动删除一个符号并插入一个符号，保持长度为 $n$。
+对于一次移动，将两边限制在任意同一个由 $a$ 个位置组成的区间上，
+亏损至多为一，从而编辑距离至多为二。
+
+将各位置按固定方式划分为若干非空连续块，则至多
+有两个块包含删除或插入的端点。在任一其他长度为
+$m$ 的块中，两个子字相同，或者其中一个子字长度为 $m-1$ 的前缀
+与另一个子字长度为 $m-1$ 的后缀相同。
+\end{lemma}
+\begin{proof}
+将 $x$ 中某个最长公共子序列所占各位置上的符号保护起来，并用
+它们在 $y$ 中的位置给它们加上标签。删除一个未受保护的符号，并在
+受保护的符号之间按规定顺序插入一个缺少的目标
+符号，再将它保护起来。重复 $r_n(x,y)$ 次之后，每个目标位置
+都受到保护，且所得的字就是 $y$。
+
+对一次移动，记 $p$ 为在 $x$ 中删除的位置，$q$ 为
+在 $y$ 中插入的位置。若 $p<q$，则 $[p,q]$ 外的各位置原位匹配，
+而位置 $p+1,\ldots,q$（在 $x$ 中）分别匹配位置 $p,\ldots,q-1$（在
+$y$ 中）。将这个匹配在两侧都限制到同一区间，每侧
+至多损失一个位置，故匹配的大小至少为 $a-1$。
+交换两个字即可处理 $p>q$ 的情形。当 $p=q$ 时，只有一个位置
+发生变化。由同样的描述也可知，避开两个端点的块
+或者不变，或者按上述确切含义移位一个位置。
+\end{proof}
+
+\begin{lemma}[公共后缀与新符号后缀]\label{upper:padding}
+设字 $u,v$ 的长度同为 $m$，则对任意公共后缀 $z$，
+\begin{equation}\label{upper:common-suffix}
+ r_{m+|z|}(uz,vz)=r_m(u,v).
+\end{equation}
+若 $\ast$ 在 $x$ 和 $y$ 中都不出现，且
+$N\ge\max(|x|,|y|)$，则记
+$\widehat x=x\ast^{N-|x|}$ 和 $\widehat y=y\ast^{N-|y|}$，有
+\begin{equation}\label{upper:fresh-padding}
+ \operatorname{LCS}(\widehat x,\widehat y)
+ =\operatorname{LCS}(x,y)+N-\max(|x|,|y|),\qquad
+ r_N(\widehat x,\widehat y)=q(x,y).
+\end{equation}
+第二个恒等式也涵盖空输入。
+\end{lemma}
+\begin{proof}
+两个字若以同一符号结尾，就可以选取一个最优子序列匹配，
+使得二者的末位置相匹配。若一个最优匹配用到了
+任意一侧的末位置，就可以将其最后一对换成两侧
+末位置组成的一对。若两个末位置都未用到，就可以追加这一对。去掉
+最后一对可见
+$\operatorname{LCS}(ua,va)\le1+\operatorname{LCS}(u,v)$。
+将这一对追加到两个前缀的一个最优匹配之后，即可证明
+反向不等式。
+对 $z$ 的各个符号迭代，即证得式 \eqref{upper:common-suffix}。
+
+用新符号填充时，匹配的原有符号构成
+$x,y$ 的一个公共子序列，匹配的 $\ast$ 符号构成末段，
+其大小至多为 $\min(N-|x|,N-|y|)$。这两个最大值可以在前后
+相接的两段中同时达到。二者相加即得式 \eqref{upper:fresh-padding}。
+\end{proof}
+
+等长情形的递归将使用由任意符号组成的公共
+后缀。最后过渡到可变长度时，将使用
+式 \eqref{upper:fresh-padding} 中的新符号。
+
+\subsection{有限直方图分量}
+
+下面的构造将较短的字之间的距离转化为
+这类字的列表之间的距离。我们采用
+有限 $\ell_1$ 度量的标准割表示
+\cite[第~4~节]{LinialLondonRabinovich1995}。下述证明包含了
+原目标空间具有无穷多个坐标时所需的可和性论证。
+
+\begin{lemma}[有限随机划分]\label{upper:partitions}
+设 $X$ 为有限集，且
+$\rho(u,v)=\|f(u)-f(v)\|_1$，其中 $f:X\to\ell_1$ 是取值于实序列
+空间的映射。对每个 $\alpha>0$，存在一个有限支撑的概率分布，
+其样本为划分 $\pi$（对 $X$ 的划分），使得
+\begin{equation}\label{upper:collision}
+ \Pr[\pi(u)=\pi(v)]=e^{-\alpha\rho(u,v)}.
+\end{equation}
+这里 $\pi(u)$ 表示包含 $u$ 的那一部分。对有限列表 $L$，
+设其元素取自 $X$，记 $H_L^\pi$ 为它在 $\pi$ 的各部分上的计数向量，
+重复项按重数计。则
+\begin{equation}\label{upper:histogram-map}
+ \mathcal H_\alpha(L)=\bigoplus_\pi \Pr[\pi]\,H_L^\pi
+\end{equation}
+是一个确定性的有限维映射，它给出的距离等于
+$\mathbb E\|H_L^\pi-H_{L'}^\pi\|_1$。
+\end{lemma}
+\begin{proof}
+对实数 $a,b$，
+$|a-b|=\int_{\mathbb R}|\mathbf 1_{a>t}-\mathbf 1_{b>t}|\,dt$。
+将此式用于 $f$ 的每个坐标，并按阈值割
+所选出的 $X$ 的子集对它们分组。舍去空集和全集对应的割后，有
+\[
+ \rho(u,v)=\sum_{\varnothing\ne A\subsetneq X}
+ a_A|\mathbf 1_A(u)-\mathbf 1_A(v)|,\qquad a_A\ge0.
+\]
+每个非平凡割都分开了某个无序点对。因此
+$\sum_Aa_A\le\sum_{\{u,v\}\subset X}\rho(u,v)<\infty$。
+即使 $f$ 有无穷多个坐标，这也说明上述分组是合理的，
+因为所有求和与积分都只涉及非负量，而且
+$X$ 只有有限多个子集。
+
+对每个割 $A$，以概率 $1-e^{-\alpha a_A}$ 独立选取它，
+并按各点在所选各割中的归属比特来划分 $X$。点
+$u,v$ 属于同一部分，当且仅当分开它们的割都未被选中。将
+这些概率相乘即得式 \eqref{upper:collision}。
+割的选择只有有限多种。最后，利用
+$\ell_1$ 范数在互不相交的坐标组上的可加性，就证明了
+式 \eqref{upper:histogram-map} 所对应的距离恒等式。
+\end{proof}
+
+\begin{lemma}[直方图估计]\label{upper:histogram}
+设 $s\ge1$ 为整数，$L,L'$ 为两个大小均为 $s$ 的列表，元素取自
+引理~\ref{upper:partitions} 中的集合，并置
+$T=\mathbb E\|H_L^\pi-H_{L'}^\pi\|_1$。
+若每个交叉对的 $\rho$ 距离都至少为 $a$，则
+\begin{equation}\label{upper:histogram-lower}
+ T\ge2s(1-s^2e^{-\alpha a}).
+\end{equation}
+若将两个列表的各项配对后每侧还留下 $t$ 项
+未配对，则
+\begin{equation}\label{upper:coupling}
+ T\le2t+2\sum_{(u,v)\ \text{已配对}}(1-e^{-\alpha\rho(u,v)})
+   \le2t+2\alpha\sum_{(u,v)\ \text{已配对}}\rho(u,v).
+\end{equation}
+记 $P_L^\pi=H_L^\pi/s$ 及
+$\operatorname{TV}(P,Q)=\tfrac12\|P-Q\|_1$，则有如下精确的归一化关系
+\begin{equation}\label{upper:normalizations}
+ \|H_L^\pi-H_{L'}^\pi\|_1
+ =s\|P_L^\pi-P_{L'}^\pi\|_1
+ =2s\,\operatorname{TV}(P_L^\pi,P_{L'}^\pi).
+\end{equation}
+\end{lemma}
+\begin{proof}
+发生任一交叉碰撞的概率至多为 $s^2e^{-\alpha a}$，
+这是由并集界得到的。没有交叉碰撞时，两个计数向量的
+支撑不交，质量均为 $s$，故距离为 $2s$。这就证明了
+式 \eqref{upper:histogram-lower}。对于上界，每个未配对的
+项在三角不等式中的代价为一。已配对的两项若落在
+不同部分中，则代价为二，否则为零。利用
+式 \eqref{upper:collision} 取期望，再用 $1-e^{-z}\le z$（当 $z\ge0$ 时）即可。
+归一化恒等式由定义得出。
+\end{proof}
+
+因此，单个分量的下界可由所有交叉对
+的分离性得到，而上界可由各项的配对得到。
+这两个估计针对的是同一个映射 \eqref{upper:histogram-map}，其
+划分分布在考虑任何一对输入字之前就已在整个有限
+定义域上固定下来。
+
+\subsection{幂次长度与计数直方图}\label{upper:powers}
+
+\begin{proof}[定理~\ref{upper:uniform} 的证明]
+固定整数 $b\ge2$ 和 $H\ge1$，置 $n=b^H$，并固定一个非空有限
+字母表 $\Gamma$。我们构造映射 $F_k$，对应于长度 $b^k$，其中 $0\le k\le H$，
+使得
+\begin{equation}\label{upper:power-normalization}
+ r_{b^k}(x,y)\le\|F_k(x)-F_k(y)\|_1
+             \le\Lambda_k r_{b^k}(x,y).
+\end{equation}
+当长度为一时，映射 $a\mapsto\tfrac12e_a$ 所给出的距离恰为 $r_1$，故
+$\Lambda_0=1$。
+
+从零开始给各位置编号，用 $x_{[a,b)}$ 表示占据
+位置 $a,\ldots,b-1$ 的子字。设 $1\le k\le H$，置
+$m=b^{k-1}$ 和 $N=bm$，并假设式 \eqref{upper:power-normalization}
+在第 $k-1$ 层成立。将每个长度为 $N$ 的字划分为 $b$ 个连续的块，
+各块长度为 $m$。在每个二进尺度 $s\le m$ 上，第 $j$ 块给出如下
+列表
+\[
+ W_{j,s}(x)=
+ \bigl(x_{[jm+r,\,jm+r+m-s+1)}\bigr)_{r=0}^{s-1},
+ \qquad 0\le j<b.
+\]
+这些是该块的 $s$ 个长度为 $m-s+1$ 的窗口，按重数计。
+选定一个固定后缀 $z_s\in\Gamma^{s-1}$，并将窗口 $u$
+嵌入为 $F_{k-1}(uz_s)$。由式 \eqref{upper:common-suffix}，所得
+距离 $\rho_s$ 满足
+\[
+ r_{m-s+1}(u,v)\le\rho_s(u,v)
+       \le\Lambda_{k-1}r_{m-s+1}(u,v).
+\]
+应用引理~\ref{upper:partitions}，所取定义域为整个
+$\Gamma^{m-s+1}$，速率为
+\begin{equation}\label{upper:lambda-local}
+ \alpha_s=\frac{4\log(s+1)}s.
+\end{equation}
+记 $T_{j,s}(x,y)$ 为两个列表的计数直方图距离的
+期望，并令 $T_{k,s}=\sum_jT_{j,s}$。定义 $F_k$ 为这些
+直方图映射对 $j$ 和 $s$ 所作直和的四倍。于是
+\[
+ \|F_k(x)-F_k(y)\|_1=4\sum_sT_{k,s}(x,y).
+\]
+这一构造中的每个映射都是有限维的，因为每一层
+都取引理~\ref{upper:partitions} 中映射的有限直和。
+
+\paragraph{分离性。}
+假设两个对应块的亏损为 $q>0$。在可用尺度中可取满足
+$s\le(q+1)/2$ 的最大的二的非负整数次幂，它满足
+\begin{equation}\label{upper:power-scale}
+ \frac{q+1}{4}<s\le\frac{q+1}{2},\qquad s\ge\frac q4.
+\end{equation}
+从两个块的窗口中各取一个所得的每个交叉对 $u,v$ 都满足
+\[
+ r_{m-s+1}(u,v)
+ \ge(m-s+1)-\operatorname{LCS}(\text{两个完整块})
+ =q-s+1\ge s.
+\]
+因此，式 \eqref{upper:histogram-lower} 中的并集界至多为
+$s^2/(s+1)^4\le1/2$，而这个分量至少为 $s\ge q/4$。
+在各块中分别选取的公共子序列可以拼接起来，故
+各块的亏损之和至少为 $r_N(x,y)$。由此可得
+$\|F_k(x)-F_k(y)\|_1\ge r_N(x,y)$。
+
+\paragraph{沿一次移动的扩张。}
+在引理~\ref{upper:move} 所述的非例外块中，两个窗口
+列表至少有 $s-1$ 项相同。若块发生了移位，
+就将起点相差一的窗口配对。若块未变，就将起点相同的窗口配对。
+由式~\eqref{upper:coupling}，其贡献至多为 $2$。
+在例外块中，将起点相同的窗口配对。由
+引理~\ref{upper:move}，各对的亏损至多为一，追加
+公共后缀后亦然，因而这样的一个块的代价至多为
+$2s\alpha_s\Lambda_{k-1}=8\log(s+1)\Lambda_{k-1}$。
+例外块至多有两个。对每个尺度都有
+\begin{equation}\label{upper:power-move}
+ T_{k,s}(x,y)\le2b+16\log(s+1)\Lambda_{k-1}
+ \quad\text{对一次移动而言。}
+\end{equation}
+尺度至多有 $1+\lfloor\log_2m\rfloor$ 个。对上述估计求和，
+乘以因子 $4$，再沿着由 $r_N(x,y)$ 次移动组成的路径累加，得到
+\begin{equation}\label{upper:power-recurrence}
+ \Lambda_k\le C_1\log^2(n+2)(b+\Lambda_{k-1}),\qquad
+ \Lambda_H\le b\bigl(C_2\log^2(n+2)\bigr)^H
+\end{equation}
+其中各常数均为绝对常数。事实上，将
+$A=C_1\log^2(n+2)$ 增大到使得 $A\ge2$ 后，即可由归纳法得到
+$\Lambda_k\le b(2A)^k$。
+
+\paragraph{参数与可变长度。}
+对充分大的 $d$，取
+\begin{equation}\label{upper:parameters}
+ H=\left\lfloor\sqrt{\frac{\log d}{\log\log d}}\right\rfloor,\qquad
+ b=\left\lceil d^{1/H}\right\rceil,\qquad n=b^H.
+\end{equation}
+这里 $d\le n$，并且由于 $b\le2d^{1/H}$，有
+$\log n\le\log d+H\log2=O(\log d)$。此外，
+$H$ 的量级为 $\sqrt{\log d/\log\log d}$，故
+\[
+ \log\Lambda_H
+ \le\log b+H\log\!\bigl(C_2\log^2(n+2)\bigr)
+ =O\!\bigl(\sqrt{\log d\,\log\log d}\bigr).
+\]
+所有常数均为绝对常数。取字母表
+$\Gamma=\Sigma\cup\{\ast\}$，其中 $\ast\notin\Sigma$，在每个输入之后追加 $\ast$，
+直到长度为 $n$。由
+式 \eqref{upper:unequal-comparison} 和 \eqref{upper:fresh-padding}，
+$F(x)=2F_H(\widehat x)$ 满足
+\[
+ \operatorname{ED}(x,y)\le\|F(x)-F(y)\|_1
+ \le2\Lambda_H\operatorname{ED}(x,y).
+\]
+将因子二吸收到指数中的绝对常数里，就证明了
+定理，空字也包括在内。
+\end{proof}
+
+\subsection{窗口的实际长度与两个扩张估计}
+\label{upper:variants}\label{upper:aligned}
+
+幂次长度构造将每个窗口填充到上一级的幂所给出的长度。
+现在我们使用按窗口的实际长度定义的映射。由此得到一个递归，
+其扩张可以用两种方法估计，既可直接从任意一个
+最长公共子序列出发，也可利用上文已用过的移动估计。
+两种论证分析的都是同一个确定性直方图映射。
+
+固定整数长度上限 $d\ge2$、整数 $B\ge2$ 以及非空有限
+字母表 $\Gamma$。构造映射 $\Phi_n$，其定义域为 $\Gamma^n$，其中 $1\le n\le d$，
+使得它们给出的距离介于 $\operatorname{ED}$ 和
+$E_n\operatorname{ED}$ 之间，初值取为 $\Phi_1(a)=\tfrac12e_a$ 和 $E_1=1$。
+当 $n>1$ 时，将各位置划分为 $b_n=\min(B,n)$ 个长度
+近似相等的非空块，边界满足
+\[
+ 0=p_0<p_1<\cdots<p_{b_n}=n,\qquad
+ \ell_j=p_{j+1}-p_j\le\lceil n/B\rceil.
+\]
+对每个二进尺度 $s\le\ell_j$，取由以下 $s$ 个窗口组成的列表
+$x_{[p_j+r,\,p_j+r+\ell_j-s+1)}$，$0\le r<s$。
+用对应于各窗口实际长度的映射将该窗口嵌入。记
+\[
+ D'=\max_{1\le t\le\lceil n/B\rceil}E_t,
+\]
+则嵌入后的距离满足
+$\operatorname{ED}\le\rho\le D'\operatorname{ED}$。
+每个子问题的长度都严格小于 $n$。使用计数直方图，所取速率为
+\begin{equation}\label{upper:aligned-rate}
+ \alpha_s=\lambda/s,\qquad \lambda=4\log(2d),
+\end{equation}
+并将 $\Phi_n$ 定义为它们的直和的六倍。记 $T_{j,s}$ 为
+计数距离的期望。等价地，在乘以因子六之前，每个分量
+均为 $s$ 乘以概率直方图之间的 $\ell_1$ 距离的期望，
+这是由式~\eqref{upper:normalizations} 得到的。
+
+\paragraph{分离性。}
+若对应块的编辑距离为 $k_j>0$，则
+$k_j\le\ell_j$，这是通过替换得到的。在可用的二进尺度中，可取满足
+$s\le(k_j+2)/3$ 的最大者，它满足 $s\ge k_j/6$ 以及
+$k_j-2(s-1)\ge s$。从两个块中分别删除未纳入各自窗口的位置
+可知，从两块中各取一个窗口时，两个窗口的编辑距离至少为
+$k_j-2(s-1)$。发生任一交叉碰撞的概率至多为
+$d^2e^{-\lambda}\le1/2$，故 $T_{j,s}\ge s\ge k_j/6$。
+各块的编辑脚本可以拼接，因此块距离之和
+不小于整个字之间的距离。因子六使得 $\Phi_n$
+不缩短距离。
+
+\paragraph{任意对齐中的对应段。}
+固定 $x,y$ 的任意一个最长公共子序列匹配，其
+大小为 $n-k$，其中 $k=r_n(x,y)$。记 $t_j$ 为源字中
+严格位于 $p_j$ 之前的已匹配位置数。选取目标字的边界
+\[
+ 0=q_0\le q_1\le\cdots\le q_{b_n}=n
+\]
+使得恰有 $t_j$ 个已匹配目标位置在 $q_j$ 之前。
+对于内部边界，令 $q_j$ 为目标字中
+第 $t_j+1$ 个已匹配位置，若该位置不存在则取 $q_j=n$。
+这样得到的边界不递减，允许有重复的边界
+和空的目标段。该匹配恰好将
+$[p_j,p_{j+1})$ 中的已匹配位置与 $[q_j,q_{j+1})$ 中的已匹配位置配对。
+
+令 $A_j,B_j$ 分别为以这些边界为终点的前缀中未匹配的源位置数和目标位置数。
+由于
+$p_j=t_j+A_j$、$q_j=t_j+B_j$ 且 $0\le A_j,B_j\le k$，
+\begin{equation}\label{upper:boundary-shift}
+ |q_j-p_j|\le k.
+\end{equation}
+令 $a_j,b_j$ 分别为源块及与之对齐的目标段内的
+未匹配位置数，并置 $e_j=a_j+b_j$。这些段
+分别将两个字划分开来，因此
+\begin{equation}\label{upper:unmatched-total}
+ \sum_j e_j=2k.
+\end{equation}
+对于属于这些段的一对匹配位置，分别从
+$p_j,q_j$ 算起的相对指标之差的绝对值至多为 $e_j$，因为它们
+之前的已匹配位置数相等，而它们之前的未匹配
+位置数分别以 $a_j,b_j$ 为上界。
+
+\paragraph{将原来的窗口列表配对。}
+置 $L=\ell_j-s+1$。将起点为 $p_j+r$ 的源窗口
+与起点为 $q_j+r$ 的目标窗口配对，当且仅当二者均属于
+原先按固定块给出的相应列表。也就是说，
+\[
+ 0\le r<s,\qquad p_j\le q_j+r<p_j+s.
+\]
+两个允许的起点区间有
+$\max(0,s-|q_j-p_j|)$ 个位置重叠。每侧恰有
+$\min(s,|q_j-p_j|)$ 个窗口没有配对。
+
+考虑一对已配对窗口。其中至多有 $a_j\le e_j$ 个源
+位置未匹配。对其余任意一个源位置，它与
+其匹配位置的相对指标相差至多 $e_j$。因此，只有
+位于任一端的 $e_j$ 个位置内的已匹配源位置才可能
+与目标窗口之外的位置匹配，这样的源位置至多有 $2e_j$
+个。两窗口有一个公共子序列，其长度至少为
+$\max(0,L-3e_j)$，由式 \eqref{upper:deficit-comparison} 得到
+\begin{equation}\label{upper:aligned-window}
+ \operatorname{ED}(\text{已配对的两个窗口})\le6e_j.
+\end{equation}
+这一推理也适用于目标窗口伸出相应的
+对齐段之外的情形。源块中每个已匹配位置的匹配对象都位于该
+段内，而这一论证所计的恰好是仍然位于
+目标窗口内的那些匹配对象。它对其他目标位置
+没有任何要求。
+
+利用式 \eqref{upper:coupling} 中的部分配对、较短的字所用映射的
+扩张以及式 \eqref{upper:aligned-rate}，我们得到
+\begin{equation}\label{upper:aligned-component}
+ T_{j,s}(x,y)
+ \le2|q_j-p_j|+2s\frac{\lambda}{s}D'(6e_j)
+ =2|q_j-p_j|+12\lambda D'e_j.
+\end{equation}
+每个块至多有 $L_d=1+\lfloor\log_2d\rfloor$ 个尺度。
+对式~\eqref{upper:aligned-component} 求和，利用
+式 \eqref{upper:boundary-shift} 和~\eqref{upper:unmatched-total}，再
+乘以因子六，得到
+\[
+ \|\Phi_n(x)-\Phi_n(y)\|_1
+ \le6L_d(2Bk+24\lambda D'k)
+ \le C_6\log^2(d+1)(B+D')\operatorname{ED}(x,y).
+\]
+最后一个不等式用到了 $k=r_n(x,y)\le\operatorname{ED}(x,y)$。
+所选的对齐仅用于分析两个像，
+$\Phi_n$ 的各个划分和坐标都已事先在整个定义域上固定下来。
+
+\paragraph{由移动得到的另一扩张估计。}
+对于一次移动，一个非例外块有 $s-1$ 对内容相同的窗口，
+故贡献至多为二。例外块至多有两个，
+在其中任一块内，起点相同的窗口的编辑距离至多为
+二。它们嵌入后的距离至多为 $2D'$，因而
+式 \eqref{upper:coupling} 给出的块代价至多为 $4s\alpha_sD'=4\lambda D'$。
+因此，在每个尺度上，
+\begin{equation}\label{upper:ed-move}
+ \sum_jT_{j,s}(x,y)\le2B+8\lambda D'
+ =2B+32\log(2d)D'.
+\end{equation}
+对各个尺度求和，乘以六，再沿着
+$r_n(x,y)\le\operatorname{ED}(x,y)$ 次移动累加，得到另一个扩张估计
+\begin{equation}\label{upper:ed-move-recurrence}
+ E_n\le C_3\log(2d)\bigl(B+\log(2d)D'\bigr).
+\end{equation}
+任意对齐的论证已经给出了这一量级的扩张，
+无须将比较过程分解为多次移动。
+
+\paragraph{深度与可变长度。}
+两个估计均具有 $E_n\le A(B+D')$ 的形式，其中
+$A=C\log^2(2d)$，$C$ 为绝对常数。恒等式
+\begin{equation}\label{upper:ceiling-identity}
+ \left\lceil\frac{\lceil n/B\rceil}{B}\right\rceil
+ =\left\lceil\frac{n}{B^2}\right\rceil
+\end{equation}
+成立，因为两边都是最小的满足下述条件的整数 $t$，即 $n\le B^2t$。
+由此得递归深度至多为 $h=\lceil\log_Bd\rceil$。
+利用式~\eqref{upper:power-recurrence} 中所用的归纳法可得扩张至多为
+\begin{equation}\label{upper:ceiling-recurrence}
+ B\bigl(C_7\log^2(2d)\bigr)^h.
+\end{equation}
+对充分大的 $d$，取
+$B=\lceil\exp(\sqrt{\log d\,\log\log d})\rceil$。此时这个界的
+对数为 $O(\sqrt{\log d\,\log\log d})$。
+
+最后，取字母表 $\Gamma=\Sigma\cup\{\ast\}$，并追加新符号
+直至长度为 $d$。从填充后的编辑脚本中擦去 $\ast$，每个
+操作就投影为至多一次编辑，而由式~\eqref{upper:deficit-comparison}
+和~\eqref{upper:fresh-padding} 得到
+\[
+ \operatorname{ED}(x,y)\le\operatorname{ED}(\widehat x,\widehat y)
+ \le2r_d(\widehat x,\widehat y)=2q(x,y)
+ \le2\operatorname{ED}(x,y).
+\]
+因此，用 $\Phi_d(\widehat x)$ 就能证明定理~\ref{upper:uniform} 对所有较短的字
+（包括空字）都成立，只多出一个为二的扩张因子。
+
+\subsection{全变差归一化}\label{upper:tv}
+
+最后一个变体保留幂次长度 $n_i=b^i$ 以及
+第~\ref{upper:powers} 节用公共后缀给出的窗口嵌入。构造 $V_i$，使其
+给出的距离介于 $r_{n_i}$ 和 $D_i r_{n_i}$ 之间，初值取
+$V_0(a)=\tfrac12e_a$ 和 $D_0=1$。在尺度 $s$ 上，取速率
+\begin{equation}\label{upper:tv-rate}
+ \alpha_s=\frac{\log(2s^2)}s
+\end{equation}
+并用 $s$ 乘以概率直方图之间的全变差的期望。
+这一分量等于计数距离的一半。对块亏损 $q>0$，
+选取 $s$ 如式~\eqref{upper:power-scale} 所示。窗口的每个交叉对的亏损
+至少为 $s$，故发生任一交叉碰撞的概率至多为
+$s^2e^{-\log(2s^2)}=1/2$。这一分量至少为 $s/2>q/8$，
+因此将求和所得的映射乘以八，就不会缩短 $r_{n_i}$ 距离。
+
+沿一次移动，非例外块的代价至多为一，而
+例外块的代价至多为 $s\alpha_sD_{i-1}$。因此每个
+尺度上未经缩放的代价至多为
+\begin{equation}\label{upper:tv-move}
+ b+2\log(2s^2)D_{i-1},
+\end{equation}
+沿移动路径累加得到
+\begin{equation}\label{upper:tv-recurrence}
+ D_i\le C_5\log(2n_i)\bigl(b+\log(2n_i)D_{i-1}\bigr).
+\end{equation}
+选取 $b,H,n$ 如式~\eqref{upper:parameters} 所示。用
+$n=b^H$ 时的对数因子控制各对数因子，并利用式~\eqref{upper:power-recurrence}，
+得到 $D_H\le b(C\log^2(2n))^H$，其中 $C$ 为绝对常数。
+幂次长度证明中的参数计算给出了所需的
+指数。该证明中用新符号填充及最后乘以二的做法也适用
+于 $V_H$，从而对所有较短的字证明了同一个定理。
