@@ -1,0 +1,455 @@
+\section{二进估计的汇总}\label{sec:assembly}
+
+我们来证明前述调制的延迟 Haar 估计，见
+\Cref{prop:dyadic}。先用单个平台的代表元恢复每个实际调制，
+从而估计该平台的贡献。然后以平台起始权重
+对这些贡献加权求和，同时对活动平台的
+Fisher 费用和边费用作全局核算。
+
+\begin{proof}[\Cref{prop:dyadic} 的证明]
+零输入的情形是显然的。对正输入，应用
+\Cref{sec:procedure} 的有限过程，并采用命题陈述中
+给出的共同截停规则。特别地，截断值始终相对于原先的
+$\rho$ 而言，即使处理子片时也是如此。参数
+常数按那里指定的顺序固定，并增大 $d_0$
+以满足它们对 $d$ 充分大的有限多个要求。
+
+\subsection*{单个平台的贡献}
+
+对平台 $e$，用 $p_e$ 表示它的根，$\alpha_e$ 表示它的
+归一化因子，$\mathbf U_e$ 表示 $p_e$ 上的均匀概率分布。
+在输出路径 $x\in p_e$ 上，令 $\mathcal P_e(x)$ 为该路径上属于
+这个平台的连续跳跃节点。将节点
+$p\in\mathcal P_e(x)$ 处的处理后密度记为 $a_p$。因而 $p$ 处的所有移除
+都已完成，且 $a_p$ 就是用以计算这次跳跃所用的两个待选
+子区间的矩的密度。在对节点 $p$ 的求和中，记
+$j=\operatorname{depth}(p)$。定义
+\[
+ c_p^u=\frac1{\alpha_e}\E_p[a_p(Y)\chi_u(Y)r_{j+1}(Y)],
+ \qquad
+ \mathcal T_e^u(x)=\sum_{p\in\mathcal P_e(x)}
+           c_p^u\epsilon_j(x)r_{j+2}(x).
+\]
+在每个跳跃节点处，处理后的各片构成原密度的一个分划。
+因此，它们的变换满足精确恒等式
+\[
+ \mathcal H_{I,J}^{u}\rho(x)
+    =\sum_{e:\,x\in p_e}\alpha_e\mathcal T_e^u(x).
+\]
+置 $w_e=\mathbf U(p_e)\alpha_e$。利用三角不等式并
+对 $\mathbf U$ 积分，得到
+\begin{equation}\label{eq:09-plateau-reduction}
+ \int_I\max_{\substack{u\in\mathbb Z\\|u|\le Q}}
+       |\mathcal H_{I,J}^{u}\rho|\,d\mathbf U
+ \le\sum_e w_e\mathbb E_{\mathbf U_e}
+                     \sup_{u\in\mathbb Z}|\mathcal T_e^u|.
+\end{equation}
+我们将证明该加权和的上界为 $Cd$，其中活动平台的 Fisher 项与
+边项在所有片上合并计费，余项则逐个平台计费。
+
+由局部质量界，在这一归一化下，$|c_p^u|\le2$，且待选子区间的质量
+至多为 $4$。令 $K_e(x)$ 表示该平台的处理路径上
+所有移除部分的归一化质量 $\xi_p$ 之和，
+包括中间及末尾的移除，计入方式如
+\Cref{prop:capture} 所允许。则
+\begin{equation}\label{eq:09-kills}
+ \E_{\mathbf U_e}K_e\le1.
+\end{equation}
+在活动平台上置 $d_1=d$，在静态平台上置
+$d_1=d+2+\log^-\alpha_e$。
+
+在活动平台上使用主层级
+$\mathcal B_{\rm m}=\{2^{-j}:b_0\le2^{-j}\le1\}$。
+使用标量层级
+$\mathcal B_{\rm s}(B)=\{B2^{-j}:j\ge0\}$，其中在活动平台上取 $B=b_0$，
+在静态平台上取 $B=1$。在共有层级 $b_0$ 处，
+主构造和标量构造是不同的。根据
+\Cref{lemma:paths-simultaneous}，它们有非负且与频率无关的
+路径参数 $t_b^{\rm m},t_b^{\rm s}$ 和漏掉的跳跃所在块的长度
+$H_b^{\rm m},H_b^{\rm s}$，满足
+\begin{align}
+ \E_{\mathbf U_e}t_b^{\rm m}
+   &\le C k_{b/4}+C\log(Cd/b),
+       &&b\in\mathcal B_{\rm m},\label{eq:09-main-parameters}\\
+ \E_{\mathbf U_e}t_b^{\rm s}
+   &\le C(d_1+\log(1/b)),
+       &&b\in\mathcal B_{\rm s}(B),\label{eq:09-scalar-parameters}\\
+ \E_{\mathbf U_e}H_b^{\rm m},\quad
+ \E_{\mathbf U_e}H_b^{\rm s}
+   &\le C\log(Cd_1/b)+C\log(1/\sigma)
+       &&\text{在使用它们的各层级上。}
+       \label{eq:09-miss-parameters}
+\end{align}
+这些陈述已经涵盖了所有快照生成、代表元
+选取、启动、检查点和二进列表上限。特别地，我们可以
+对每个实际整数 $u$ 使用相同的参数。
+
+在活动跳跃片处记
+\[
+ E_{p,b}^{\rm m}=e_{p,b}\mathbf1_{\{p\text{ 为坏跳跃，主层级为 }b\}}.
+\]
+对标量构造，令 $\bar b(p)$ 为它的最大坏层级，
+若这样的层级存在，并置
+\[
+ E_p^{\rm s}=e_{p,\bar b(p)}
+ \quad\text{若存在坏的标量层级},\qquad E_p^{\rm s}=0
+ \quad\text{否则}.
+\]
+上界为 $B$ 的二进层级的非空子集必有
+最大元。这一选择在跳跃片的比特揭示之前就已由该片
+确定，且与 $u$ 无关。标量边区域随
+$b$ 的增大而嵌套，因为定义它们的 $l_b$ 递减。故
+\begin{equation}\label{eq:09-edge-monotonicity}
+ b\le\bar b(p)\quad\Longrightarrow\quad e_{p,b}\le e_{p,\bar b(p)}.
+\end{equation}
+
+\subsection*{主振幅与精确解码}
+
+固定整数 $u$ 和一条活动平台路径。从其首次主
+激活开始，包括这次跳跃在内，保留迄今已激活的最大
+主层级。这个层级单调不减。因此在它取正值的各个区间中，
+每个层级 $b$ 至多用一次。在分配给 $b$ 的区间上，沿用
+首次激活时给出的代表元 $s$，并沿用相应的
+分解
+\begin{equation}\label{eq:09-main-decomposition}
+ u=s+n+a',\qquad \Delta_A(n)\le r_{\rm sep},\qquad
+ |a'|\,|p_{\rm act}|\le C\sigma.
+\end{equation}
+形式 $A$ 在这个平台上固定不变。该区间内所有后续节点
+都位于 $p_{\rm act}$ 下方。
+
+为明确起见，判据的比较没有引入依赖于代表元数目的
+损失。对待选子区间 $q$，若其父区间为 $p$，记
+$f_q^v(z)=\alpha_e^{-1}\E_q[a_p(Y)\chi_v(Y)K_A(z-Y)]$ 及
+$M_q(z)=\alpha_e^{-1}\E_q[a_p(Y)K_A(z-Y)]$。
+对固定的输出点 $x\in p$，条件 Cauchy--Schwarz 不等式给出
+\[
+ \left\|f_q^u-\chi_n(\cdot)\chi_{a'}(x)f_q^s
+       \right\|_{L^2(M_q^{-1}dz)}
+ \le C\Delta_A(n)+C|a'|\,|p|.
+\]
+事实上，信道部分的平方至多为
+\[
+ \frac1{\alpha_e}\E_q\left[
+     a_p(Y)\int |\chi_n(Y)-\chi_n(z)|^2K_A(z-Y)\,dz\right]
+ =\frac{\E_q a_p}{\alpha_e}\Delta_A(n)^2,
+\]
+而空间部分用到
+$|\chi_{a'}(Y)-\chi_{a'}(x)|\le2\pi|a'|\,|p|$ 和
+$\E_q a_p/\alpha_e\le4$。在这个加权
+Hilbert 空间中应用三角不等式，得到
+\begin{equation}\label{eq:09-criterion-comparison}
+ \left|\sqrt{G_q^u}-\sqrt{G_q^s}\right|
+ \le C(r_{\rm sep}+\sigma)\ll b_0\le b.
+\end{equation}
+
+若 $b<1$，层级 $2b$ 在该区间内的任何跳跃处都尚未
+激活。其在激活前的非坏高值跳跃位于同一个块内，该块
+至多包含 $H_{2b}^{\rm m}$ 个深度，见~\Cref{prop:capture}。去掉
+这整个块与当前区间的交集，并直接计入代价
+$C H_{2b}^{\rm m}$，这里用了 $|c_p^u|\le2$。余下的跳跃
+形成至多两个连续区间。在每个区间上，非例外跳跃
+对于 $u$ 在 $2b$ 处并非高值跳跃，故
+\Cref{eq:09-criterion-comparison} 表明该跳跃对 $s,b$ 而言是
+\Cref{prop:vector-path} 中所说的内有效跳跃。这里例外跳跃恰为
+$2b$ 处的坏主跳跃。当 $b=1$ 时，只要该定义中的
+固定常数选得充分大，每个跳跃均为内有效的，因为所有的
+$G_q^s\le4$。此时无须去掉任何块，也无须设置例外。
+
+下面验证如何从向量估计解码恢复实际的
+标量调制。置
+\[
+ \mathfrak a_p^s(z)
+   =\frac1{\alpha_e}\E_p[a_p(Y)\chi_s(Y)r_{j+1}(Y)K_A(z-Y)],
+ \qquad c_A(n)=\int\chi_n(\theta)K_A(\theta)\,d\theta.
+\]
+由偶性及热 Fourier 系数的正性可知
+\begin{equation}\label{eq:09-decoding}
+ c_A(n)=1-\tfrac12\Delta_A(n)^2\ge\tfrac12,
+ \qquad
+ \int\chi_n(z)\mathfrak a_p^s(z)\,dz=c_A(n)c_p^{s+n}.
+\end{equation}
+这是一个精确恒等式，在内层积分中置 $z=Y+\theta$ 即可
+得到。在 $p_{\rm act}$ 下方节点的任一子集上，
+\[
+ \sum_p|c_p^u-\chi_{a'}(x)c_p^{s+n}|
+ \le C|a'|\sum_p|p|
+ \le C|a'|\,|p_{\rm act}|\le C\sigma.
+\]
+长度之和为等比和，因为各节点都在同一条下降
+路径上。特别地，该界适用于每个保留子区间。
+由于所有标号坐标共用同一乘子，
+\Cref{eq:09-decoding} 现在给出
+\begin{equation}\label{eq:09-vector-to-scalar}
+ \left|\sum_{p\in L}c_p^u\epsilon_jr_{j+2}\right|
+ \le2\int\left|\sum_{p\in L}\mathfrak a_p^s(z)
+                           \epsilon_jr_{j+2}\right|\,dz+C\sigma
+\end{equation}
+对每个保留子区间 $L$ 都成立。
+
+将~\Cref{prop:vector-path} 应用于 $L$。其 Fisher 和仅在
+$L$ 上计费。不同保留层级处的区间互不相交，
+且每个层级至多有两个保留子区间。因此，这些
+Fisher 费用在每个跳跃片处的计费重数均以一个绝对常数
+为界。所有移除量之和与例外项之和都可以在整条平台路径上取。
+将例外项的代理量写成
+$e'_p=C b_0^{-2}E_{p,2b}^{\rm m}$，并用到
+$b^{-1/2}b_0^{-2}\le b_0^{-3}$ 对 $b\ge b_0$ 成立，就得到整个
+主部分的上界为下式的常数倍
+\begin{equation}\label{eq:09-main-path-bound}
+ \sum_pJ_p+b_0^{-3}\sum_p\sum_{b\in\mathcal B_{\rm m}}E_{p,b}^{\rm m}
+ +\sum_{b\in\mathcal B_{\rm m}}
+       \left[b^{-1/2}(1+K_e)+b^{1/2}t_b^{\rm m}+H_b^{\rm m}\right].
+\end{equation}
+向量估计中的常数和几何级数型解码误差
+均吸收进上式的 $b^{-1/2}$ 项。
+
+\subsection*{标量前缀和所有静态路径}
+
+在活动平台上，考虑严格位于首次主
+激活之前的前缀，若未发生主激活则考虑整条路径。在静态
+平台上，考虑整条路径。使用上文指定的最高为 $B$ 的
+标量层级，仍保留迄今已激活的最大层级，
+包括在当前跳跃处发生的激活。若尚无层级
+激活则取零。尽管可用的标量层级可以
+任意接近零，这条有限路径上的变化仍
+只有有限次。每个正层级 $b$ 至多在
+一个连续区间上保留。
+
+对其固定代表元 $s$，标量激活给出
+$u=s+a'$ 且 $|a'|\,|p_{\rm act}|\le Cb^4$，其中用到了
+\Cref{prop:capture} 中充分小的常数。在此层级区间上，先对
+以下固定标量掩码选中的项求和
+\[
+ \max\{|f_{p,+}^s|,|f_{p,-}^s|\}\le C_3b.
+\]
+这恰是~\Cref{prop:scalar-path} 中的掩蔽变换，该
+命题适用于整个连续层级区间上的
+掩蔽和。将 $\chi_{a'}$ 固定在 $x$ 处，使这一掩蔽和的变化量至多为
+$Cb^4$，这里利用了与上文相同的区间长度等比和。因此，
+所有这类掩蔽和的代价至多为
+\begin{equation}\label{eq:09-scalar-mask-sum}
+ C\sum_{b\in\mathcal B_{\rm s}(B)}b^{1/4}
+                         (1+K_e+t_b^{\rm s}).
+\end{equation}
+
+直接处理每个余下的跳跃。这包括保留
+层级为零时的所有跳跃。置
+$A'_p=\max\{|f_{p,+}^u|,|f_{p,-}^u|\}\le4$，这里使用无标号的标量
+记号。直接处理的跳跃代价至多为 $A'_p$，取值为零时无须
+计费。如果当前保留的正层级为 $b$，则该跳跃位于
+其掩码之外。由空间相位比较可得
+$A'_p\ge C_3b-Cb^4>4b$，只要选取 $C_3$ 充分大。
+
+对于活动前缀，凡是直接处理且满足 $A'_p>4b_0$ 的跳跃，均为主
+层级 $b_0$ 处的高值跳跃。事实上，$f_{p,\pm}^u=\int f_{p,\pm}^u(z)\,dz$，且
+由 Cauchy--Schwarz 不等式得
+$|f_{p,\pm}^u|^2\le(\int M_{p,\pm})G_{p,\pm}^u\le4G_{p,\pm}^u$。
+此前缀中尚无主层级激活。因此，其中所有在
+$b_0$ 处的非坏主高值跳跃都由漏掉的跳跃所在的单个块支付代价，而其
+坏跳跃的代价由
+$C b_0^{-2}E_{p,b_0}^{\rm m}$ 支付，因为每个直接处理的系数至多为
+$4$。在相差常数因子的意义下，这些代价均已计入
+\Cref{eq:09-main-path-bound}。
+
+在其余每个直接处理的非零跳跃处，都有 $A'_p\le4B$。这在
+$B=1$ 的静态路径上自动成立。选择最大的可用
+标量层级 $\widetilde b\le A'_p$。则
+\[
+ A'_p/4\le\widetilde b\le A'_p,
+\]
+且该跳跃在 $\widetilde b$ 处为高值跳跃。此层级尚未激活，
+因为若当前层级为正，则由 $A'_p>4b$ 得
+$\widetilde b>b$，否则尚无层级激活。因此，所有
+被分配给固定的 $\widetilde b$ 的非坏跳跃均落在它的唯一一个
+包含激活前漏掉的跳跃的块中，总代价至多为
+$C\widetilde b H_{\widetilde b}^{\rm s}$。若分配的
+层级为坏层级，则
+$e_{p,\widetilde b}\ge c\widetilde b$，且
+\Cref{eq:09-edge-monotonicity} 给出
+\[
+ A'_p\le4\widetilde b\le C e_{p,\widetilde b}\le C E_p^{\rm s}.
+\]
+因此，每次跳跃只对一个可预测地选取的标量边层级
+计费。至此完成了对所有正振幅的标量
+核算，包括任意小的振幅。
+
+综合这些结论，可以在活动平台上用同一个与频率无关的量
+控制 $\sup_u|\mathcal T_e^u|$，具体为
+\begin{align}
+ C^{-1}\sup_{u\in\Z}|\mathcal T_e^u|
+ \le{}&\sum_{p\in\mathcal P_e(x)}
+       \left(J_p+b_0^{-3}\sum_{b\in\mathcal B_{\rm m}}E_{p,b}^{\rm m}
+                     +E_p^{\rm s}\right)\notag\\
+ &+\sum_{b\in\mathcal B_{\rm m}}
+       \left[b^{-1/2}(1+K_e)+b^{1/2}t_b^{\rm m}+H_b^{\rm m}\right]\notag\\
+ &+\sum_{b\in\mathcal B_{\rm s}(b_0)}
+       \left[b^{1/4}(1+K_e+t_b^{\rm s})+bH_b^{\rm s}\right].
+       \label{eq:09-live-majorant}
+\end{align}
+在静态平台上，相应的界为
+\begin{equation}\label{eq:09-static-majorant}
+ \sup_{u\in\Z}|\mathcal T_e^u|
+ \le C\sum_pE_p^{\rm s}
+    +C\sum_{b\in\mathcal B_{\rm s}(1)}
+       \left[b^{1/4}(1+K_e+t_b^{\rm s})+bH_b^{\rm s}\right].
+\end{equation}
+这里使用的路径构造和界在同一个
+$\mathbf U_e$ 零测集之外同时成立。由下面的估计，可数个标量层级上的和具有有限
+期望。特别地，在这些控制量中没有引入
+依赖于实际调制的例外集。
+
+\subsection*{对各层级与活动平台的权重求和}
+
+写成 $b_0=2^{-M}$，于是 $M=O(1+\log h)$。由于
+$k_b=A_0(d/h)(1+\log(1/b))^2$，主构造的基数尾项满足
+\begin{equation}\label{eq:09-main-series}
+ \sum_{b\in\mathcal B_{\rm m}}b^{1/2}k_{b/4}
+ =A_0\frac dh\sum_{j=0}^{M}2^{-j/2}
+                          \bigl(1+(j+2)\log2\bigr)^2
+ \le C\frac dh.
+\end{equation}
+\Cref{eq:09-main-parameters} 中额外出现的对数项加权求和后为
+$O(\log(Cd))$，这里使用了同样的权重 $b^{1/2}$。此外，
+\[
+ \sum_{b\in\mathcal B_{\rm m}}b^{-1/2}\E(1+K_e)
+       \le Cb_0^{-1/2}\le Ch^8,
+ \qquad
+ \sum_{b\in\mathcal B_{\rm m}}\E H_b^{\rm m}
+       \le C(1+\log h)\bigl(\log(Cd)+\log h\bigr).
+\]
+$h$ 的任意固定多项式乘以 $1+\log d$ 后，均为
+$o(d/h)$，因为 $h=\log\log d$。因此，
+\Cref{eq:09-live-majorant} 的第二行的期望为 $O(d/h)$。
+
+对标量级数，写成 $b=B2^{-j}$。由收敛的级数
+$\sum_{j\ge0}2^{-j/4}$ 和 $\sum_{j\ge0}j2^{-j/4}$，再结合
+\Cref{eq:09-kills,eq:09-scalar-parameters,eq:09-miss-parameters}，得到
+\begin{align}
+ &\sum_{b\in\mathcal B_{\rm s}(B)}
+  \E\left[b^{1/4}(1+K_e+t_b^{\rm s})+bH_b^{\rm s}\right]\notag\\
+ &\hspace{1cm}\le
+ C B^{1/4}\bigl(d_1+1+\log(1/B)+\log(1/\sigma)\bigr).
+ \label{eq:09-scalar-series}
+\end{align}
+例如，仅涉及漏掉的跳跃所在块的部分就以
+$CB(\log(Cd_1/B)+\log(1/\sigma)+1)$ 为界，它不大于
+上式右端。在活动平台上，$B=b_0\le h^{-16}$ 且 $d_1=d$，
+因此该界为 $O(d/h^4)$，从而也是 $O(d/h)$。在静态平台上，$B=1$ 且
+$d_1\ge d$，于是由 $\log(1/\sigma)=40\log h\le Cd_1$ 可知该界为 $O(d_1)$。
+因此由~\Cref{prop:capture} 中的标量边费用的局部界可证得
+\begin{equation}\label{eq:09-static-plateau}
+ \E_{\mathbf U_e}\sup_u|\mathcal T_e^u|\le C(d+2+\log^-\alpha_e)
+ \quad\text{对每个静态平台都成立。}
+\end{equation}
+
+对平台的每个非负跳跃量
+$V_p$，变换根上的均匀测度后恰好得到
+\begin{equation}\label{eq:09-weight-conversion}
+ \sum_e w_e\E_{\mathbf U_e}\sum_{p\in\mathcal P_e(x)}V_p
+   =\sum_{\text{跳跃片 }p}\mathbf U(p)\alpha_e V_p.
+\end{equation}
+\Cref{prop:live-budgets} 中的 Fisher 界给出右端的一个上界，
+即 $Cd$，这里假定 $V_p=J_p$ 且 $e$ 为活动平台。全局标量边断言
+见~\Cref{prop:capture}，它对 $V_p=E_p^{\rm s}$ 给出同样的界。该命题的全局
+主边断言给出
+\[
+ b_0^{-3}\sum_{\text{活动跳跃片 }p}
+       \mathbf U(p)\alpha_e\sum_{b\in\mathcal B_{\rm m}}E_{p,b}^{\rm m}
+ \le \poly(h)(h+\log d)=o(d).
+\]
+最后，$\sum_{e\text{ 为活动平台}}w_e\le Ch$，这是因为有
+\Cref{prop:live-budgets}。因此，将各平台 $O(d/h)$ 的代价
+按~\Cref{eq:09-live-majorant} 中的表达式乘以上述权重，得到
+\begin{equation}\label{eq:09-live-total}
+ \sum_{e\text{ 为活动平台}}w_e\E_{\mathbf U_e}\sup_u|\mathcal T_e^u|\le Cd.
+\end{equation}
+
+\subsection*{静态根、小质量与罕见转移}
+
+考虑从均值为 $m$ 的正片开始的静态处理，所在
+区间为 $q$。此后仅当传入均值超过先前归一化因子的
+两倍时才重新启动平台。因此，沿任何输入路径，
+每个新的归一化因子都超过前一个的两倍，
+并且每个归一化因子都至少为 $m$。有跳跃的平台的
+归一化因子至多为 $e^{4h}$。即使允许最后一次无跳跃的超出，
+此界也只需乘以二。所以，路径上静态启动的
+次数 $N_{\rm st}$ 满足
+\begin{equation}\label{eq:09-static-count}
+ N_{\rm st}\le C(1+h+\log^-m),\qquad
+ d+2+\log^-\alpha_e\le d+2+\log^-m.
+\end{equation}
+其后没有跳跃的启动也可以直接略去。
+
+令 $\mathbf P_q$ 为如下概率分布，其密度等于该进入时的
+片除以 $m$，这是相对于 $q$ 上的均匀概率分布而言。由于
+该片不再分裂，因而到达后续某个静态
+平台的根 $p_e$ 的概率为
+$\mathbf U_q(p_e)\alpha_e/m$。所以它的各起始权重之和等于
+原先的权重 $\mathbf U(q)m$ 乘以
+$\E_{\mathbf P_q}N_{\rm st}$。应用
+\Cref{eq:09-static-plateau,eq:09-static-count}，整个静态
+后代族的代价至多为
+\begin{equation}\label{eq:09-static-family}
+ C\mathbf U(q)m(1+h+\log^-m)(d+2+\log^-m).
+\end{equation}
+这里仅在权重求和时用到输入路径，每个变换
+估计本身仍是对相应的均匀输出路径作的积分。
+
+若 $0<m_{\rm top}<1/h$，该过程立即对顶层作静态处理。
+记 $\ell=\log(1/m_{\rm top})$，则其总代价以如下量为界
+\[
+ Cm_{\rm top}(1+h+\ell)(d+2+\ell)\le Cd.
+\]
+为明确验证这一点，注意有 $m_{\rm top}h\le1$、
+$\sup_{0<t\le1}t\log(1/t)=1/e$ 和
+$\sup_{0<t\le1}t\log^2(1/t)=4/e^2$。
+展开乘积并利用 $h\le d$ 即证得此不等式。
+
+剩下要对从初始为活动状态的顶层转移出去的静态族
+求和，此时 $m_{\rm top}\ge1/h$。每条真实输入路径至多经历
+一次这样的转移。令 $A_{\rm tr}$ 为输入概率分布
+$\mathbf P$ 下的转移事件，令 $X_*$ 为截至转移或截停时
+均值的负对数的最大值，计算时包括
+转移状态。由~\Cref{prop:live-budgets} 得
+\begin{equation}\label{eq:09-transfer-data}
+ \mathbf P(A_{\rm tr})\le Ch^{-10},\qquad
+ \|X_*\|_{L^2(\mathbf P)}\le Ch.
+\end{equation}
+这既涵盖因费用或计数而发生的转移，也包括小质量标志。
+特别地，在小质量事件上有 $X_*>d$，故其概率至
+多为 $Ch^2/d^2\le Ch^{-10}$。该命题中的上限核算和证据
+论证控制了其他转移的概率。
+转移后不会再出现活动平台的重新启动序列。
+
+对均值为 $m$ 的转移片，实际到达概率为
+$\mathbf U(q)m/m_{\rm top}$，且在该事件上有 $\log^-m\le X_*$。
+因此对所有转移根将~\Cref{eq:09-static-family} 求和，
+得到其总代价的上界为
+\[
+ Cm_{\rm top}\E_{\mathbf P}
+       [\mathbf1_{A_{\rm tr}}(1+h+X_*)(d+2+X_*)].
+\]
+只需要~\Cref{eq:09-transfer-data} 中的二阶矩。事实上，
+令 $\delta=\mathbf P(A_{\rm tr})$，则
+\begin{align*}
+ &\E[\mathbf1_{A_{\rm tr}}(1+h+X_*)(d+2+X_*)]\\
+ &\quad=(1+h)(d+2)\delta
+       +(d+3+h)\E[\mathbf1_{A_{\rm tr}}X_*]
+       +\E[\mathbf1_{A_{\rm tr}}X_*^2]\\
+ &\quad\le Cdh^{-9}+C(d+h)h^{-4}+Ch^2\le Cd.
+\end{align*}
+这里由 Cauchy--Schwarz 不等式可得
+$\E[\mathbf1_{A_{\rm tr}}X_*]\le\sqrt\delta\,\|X_*\|_2\le Ch^{-4}$，
+而对二次项使用完整的界
+$\E X_*^2\le Ch^2$。乘以 $m_{\rm top}\le2$ 后仍以 $Cd$ 为界。
+
+\subsection*{完成证明}
+
+活动平台估计~\Cref{eq:09-live-total} 和静态族的各个估计
+给出~\Cref{eq:09-plateau-reduction} 右端的上界 $Cd$。这就证明了
+\Cref{eq:dyadic-estimate}。
+每个构造都在固定的有限深度内进行，且每个估计均
+与 $Q$ 无关。让 $Q$ 增大并应用单调收敛定理，
+即可对所有整数调制也证得该断言。
+\end{proof}

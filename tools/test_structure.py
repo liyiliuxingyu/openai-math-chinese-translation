@@ -54,6 +54,23 @@ class DepthChecks(unittest.TestCase):
         self.assertNotEqual(features(a), features(b.replace("1,0", "2,0")))
 
 
+class LineBreakChecks(unittest.TestCase):
+    def test_inline_formula_immediately_after_break(self):
+        src = r"$j,r$ increase\\$m$ decreases"
+        self.assertEqual(len(features(src)["inline"]), 2)
+        self.assertNotEqual(features(src), features(src.replace("$m$", "$n$")))
+
+    def test_vertical_spacing_is_not_display_math(self):
+        self.assertEqual(len(features(r"abc\\[3pt]$x$")["inline"]), 1)
+        with self.assertRaises(ValueError):
+            features(r"\[x")
+
+    def test_named_node_with_position(self):
+        a = r"\begin{tikzpicture}\node[block] (B) at (1,2) {test $x$};\end{tikzpicture}"
+        self.assertEqual(features(a), features(a.replace("test", "检验")))
+        self.assertNotEqual(features(a), features(a.replace("(1,2)", "(2,1)")))
+
+
 class CompanionChecks(unittest.TestCase):
     def test_companion_label(self):
         a = r"\CompanionRef{uniformization}{thm:retained-tests}"

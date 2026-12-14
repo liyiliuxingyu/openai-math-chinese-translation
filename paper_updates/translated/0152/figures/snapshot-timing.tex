@@ -1,0 +1,47 @@
+\begin{tikzpicture}[
+  x=1cm,y=1cm,>=Latex,
+  state/.style={draw=black!65,rounded corners=2pt,fill=black!3,
+    text width=3cm,minimum height=1.85cm,align=center,font=\small},
+  every node/.style={font=\small},
+  comparison/.style={very thick,>=Latex}
+]
+  \node[draw=black!55,rounded corners=2pt,fill=black!3,
+    text width=14.7cm,align=center,inner sep=6pt] at (6,5.1)
+    {\textbf{在 $r_{j+1}$ 之前，将两个可能的子节点分别与旧快照 $M_*$ 比较。}\\[3pt]
+     $M_p^\pm=M_p\pm D_p,\qquad
+       \max_{\pm}\|M_p^\pm-M_*\|_{\rm var}>c_6b^6$.\\[3pt]
+     所选子节点相距较远的概率至少为 $1/2$。};
+
+  \node[align=center,text width=3.6cm] at (0,3.25)
+    {\textbf{立即替换}\\存入处理后测度 $M_p$};
+  \node[state] (post) at (0,1.6)
+    {处理后状态 $p$（深度 $j$）\\[3pt]
+     移除后的 $M_p$\\[2pt]
+     系数 $c_p$ 已固定};
+  \node[state] (prechild) at (4,1.6)
+    {所选子节点处理前\\[3pt]
+     $M_p+r_{j+1}D_p$\\[2pt]
+     尚未作任何移除};
+  \node[state] (postchild) at (8,1.6)
+    {下一前缀（深度 $j+1$）\\[3pt]
+     $\epsilon_j$ 已知\\[2pt]
+     未停止则处理子节点};
+  \node[state] (output) at (12,1.6)
+    {延迟输出\\[3pt]
+     $c_p\epsilon_j r_{j+2}$\\[2pt]
+     晚一比特};
+
+  \draw[->,thick] (post.east) -- node[above] {$r_{j+1}$} (prechild.west);
+  \draw[->,thick] (prechild.east) -- (postchild.west);
+  \draw[->,thick] (postchild.east) -- node[above] {$r_{j+2}$} (output.west);
+
+  \draw[dashed,black!55] (prechild.south) -- (4,0);
+  \draw[comparison,->] (-1.3,0) -- (4,0);
+  \node[align=center,text width=6.3cm,fill=white,inner sep=2pt] at (1.35,-0.65)
+    {旧比较包含 $r_{j+1}$。\\到所选子节点的处理前测度为止。};
+
+  \draw[comparison,->] (0,-1.5) -- (13.3,-1.5);
+  \node[align=center,text width=13.2cm] at (6.6,-2.05)
+    {新比较从同一比特之前的 $M_p$ 开始并向前继续。\\
+     仅触发比特重叠。若执行追加操作，旧比较在该比特之前结束。};
+\end{tikzpicture}

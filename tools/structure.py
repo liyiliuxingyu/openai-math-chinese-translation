@@ -22,7 +22,7 @@ BIB = re.compile(r"\\bibitem(?:\[[^]]*\])?\{([^}]+)\}")
 TITLE = re.compile(r"(?m)^译名《([^》\n]+)》。[^\\$\n]*$")
 HAN = re.compile("[\u3400-\u9fff]")
 MATH = re.compile(
-    r"\\\[.*?\\\]|\\\(.*?\\\)|\$\$.*?\$\$|(?<!\\)\$.*?(?<!\\)\$|"
+    r"(?<!\\)\\\[.*?\\\]|(?<!\\)\\\(.*?\\\)|\$\$.*?\$\$|(?<!\\)\$.*?(?<!\\)\$|"
     r"\\begin\{(equation\*?|align\*?|alignat\*?|gather\*?|multline\*?|displaymath)\}.*?\\end\{\1\}", re.S)
 COMMAND = re.compile(
     r"\\(?:(?:sub)*section|paragraph|subparagraph|appendix|caption|item|footnote(?:mark|text)?|"
@@ -33,7 +33,7 @@ NOTE = re.compile(r"\\(?:text|hbox)\s*\{")
 TIKZ = re.compile(r"\\begin\{tikzpicture\}.*?\\end\{tikzpicture\}", re.S)
 PICTURE = re.compile(
     r"(?:\\setlength\{\\unitlength\}\{[^}]+\}\s*)?\\begin\{picture\}.*?\\end\{picture\}", re.S)
-NODE = re.compile(r"(\\node(?:\[[^\]]*\])?\s*(?:at\s*)?\([^)]*\)\s*)\{(.*?)\};", re.S)
+NODE = re.compile(r"(\\node(?:\[[^\]]*\])?\s*(?:\([^\)]*\)\s*)?(?:at\s*\([^)]*\)\s*)?)\{(.*?)\};", re.S)
 MARKER = r"\begin{document}"
 
 
@@ -123,6 +123,8 @@ def features(s):
     s = s.replace(r"D\text{ 为 }f_0^*P\text{ 的一个分支}",r"D\text{ a component of }f_0^*P")
     # A line break followed by [2pt] is not a display delimiter.
     s = re.sub(r"\\\\\[(\d+(?:\.\d+)?pt)\]", r"\\\\", s)
+    # A TeX line break followed immediately by inline math is not an escaped dollar.
+    s = re.sub(r"(?<!\\)\\\\(?=\$)", lambda m: m.group() + " ", s)
     s = s.replace(r"\text{起作用}",r"\mathrm{active}")
     s = s.replace(r"\lambda\text{ 为 }H\text{ 的优势权}",r"\lambda\text{ a dominant weight of }H")
     s = s.replace(r"\text{ 在 }S'\text{ 上伪有效}",r"\text{ is pseudo-effective on }S'")
@@ -165,11 +167,19 @@ def features(s):
     s = s.replace(r"node[above] {\(X/h\) 的累积值};",r"node[above] {accumulated \(X/h\)};")
     s = s.replace(r"node[midway,right] {差值检测 \(\operatorname{skew}DT\)};",
                   r"node[midway,right] {difference detects \(\operatorname{skew}DT\)};")
+    s = s.replace(r"\text{进入}",r"\mathrm{entry}").replace(r"\text{退出}",r"\mathrm{exit}")
     s = s.replace(r"\text{正则端点落在指定的底空间单元内}",
                   r"\text{regular endpoint in a specified base cell}")
     s = s.replace(r"\text{ 位于一个 }q\text{ 立方体内}",r"\text{ in a }q\text{-cube}")
+    s = s.replace(r"I\text{ 为圆弧}",r"I\text{ a circle arc}")
+    s = s.replace(r"p'\text{ 为 }p\text{ 的一个子区间}",r"p'\text{ a child of }p")
+    s = s.replace(r"\text{在活动平台上}",r"\text{on a live plateau}")
+    s = s.replace(r"\text{在静态平台上}",r"\text{on a static plateau}")
+    s = s.replace(r"\text{在非例外跳跃处启动且发生中断的连续段}",
+                  r"\text{nonexceptional-start runs that break}")
+    s = s.replace(r"\text{若存在坏的标量层级}",r"\text{if a bad scalar level exists}")
     maths = [m.group() for m in MATH.finditer(s)]
-    if re.search(r"(?<!\\)\$|\\[\[\]()]", MATH.sub("", s)):
+    if re.search(r"(?<!\\)\$|(?<!\\)\\[\[\]()]", MATH.sub("", s)):
         raise ValueError("unpaired math delimiters")
     display = [x for x in maths if x.startswith((r"\[", r"\begin", "$$"))]
     return dict(
@@ -241,6 +251,7 @@ def compare(original, translated, *, pending=()):
         src = read(original / name)[0]
         labels.extend(LABEL.findall(src))
         cited.update(key for _, _, group in citations(src) for key in group)
+        included.update(k if k.endswith(".tex") else k+".tex" for k in INPUT.findall(src))
         del targets[name]
     if set(targets.values()) != zh:
         raise ValueError(f"TeX inventory mismatch: {sorted(set(targets.values()) ^ zh)}")
@@ -418,6 +429,12 @@ def compare(original, translated, *, pending=()):
             # This other mapping is a TeX Live input, not a manuscript file.
             if "glyphtounicode-cmex.tex" not in en:
                 included.discard("glyphtounicode-cmex.tex")
+        if len(TIKZ.findall(a)) > counts["tikz_geometry"] or len(TIKZ.findall(b)) > counts["tikz_geometry"]:
+            # Some standalone pictures include blank lines between groups of nodes.
+            # Test the geometry across groups, in addition to checking each paragraph.
+            if features(a)["tikz_geometry"] != features(b)["tikz_geometry"]:
+                errors.append([name, "multi-paragraph TikZ geometry"])
+            counts["tikz_geometry"] = len(TIKZ.findall(a))
         totals.update(counts)
         files[name] = dict(target=target, source_sha256=ah, translation_sha256=bh, counts=counts)
     for what, defined, used in (("labels", labels, refs), ("bibliography", keys, cited)):
