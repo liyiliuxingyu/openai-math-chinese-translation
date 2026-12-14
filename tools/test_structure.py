@@ -110,6 +110,17 @@ class CompanionChecks(unittest.TestCase):
         self.assertNotEqual(features(a), features(b.replace("$i$", "$j$")))
         self.assertNotEqual(features(a), features(b.replace("(childi)", "(childm)")))
 
+    def test_disk_and_column_annotations(self):
+        for en, zh in (
+            (r"$F_{1m}=\max_{[i,j]\text{ a run}}F_{ij}$", r"$F_{1m}=\max_{[i,j]\text{ 为游程}}F_{ij}$"),
+            (r"$F=0\text{a.e.}$", r"$F=0\text{几乎处处。}$"),
+            (r"$\sum_{G\ \mathrm{current}}F$", r"$\sum_{G\ \text{为当前组}}F$"),
+            (r"$\sum_{m\ \mathrm{core\ in}\ \mathcal D}F$", r"$\sum_{m\ \text{为核心且属于}\ \mathcal D}F$"),
+        ):
+            self.assertEqual(features(en), features(zh))
+            self.assertNotEqual(features(en), features(zh.replace("F", "E")))
+        self.assertNotEqual(features(r"$F=0\text{a.e.}$"), features(r"$F=0$"))
+
     def test_ae_is_required(self):
         a = r"\[f=0\text{a.e. on }G\]"
         b = r"\[f=0\text{几乎处处成立于 }G\]"
