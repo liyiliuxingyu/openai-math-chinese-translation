@@ -103,6 +103,13 @@ class CompanionChecks(unittest.TestCase):
             self.assertNotEqual(features(en), features(zh.replace("u", "v")))
         self.assertNotEqual(features(r"$a+b$"), features(r"$b$"))
 
+    def test_selector_arrow_keeps_index_and_target(self):
+        a = r"\begin{tikzpicture}\draw (u)--node[above left,align=right] {$y_n(t)$: selector $i$ succeeds\\earlier children rejected}(childi);\end{tikzpicture}"
+        b = a.replace(": selector ", "：选择函数 ").replace(r" succeeds\\earlier children rejected", r" 成功\\排除先前的子节点")
+        self.assertEqual(features(a), features(b))
+        self.assertNotEqual(features(a), features(b.replace("$i$", "$j$")))
+        self.assertNotEqual(features(a), features(b.replace("(childi)", "(childm)")))
+
     def test_ae_is_required(self):
         a = r"\[f=0\text{a.e. on }G\]"
         b = r"\[f=0\text{几乎处处成立于 }G\]"

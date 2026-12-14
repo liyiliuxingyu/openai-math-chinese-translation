@@ -1,0 +1,147 @@
+\section{所有归一化尺度与所有中心}
+\label{sec:scales}
+
+前面的估计针对的是固定尺度。为了控制每个
+$t\in[1,2]$，我们在局部谓词 $Q_i$ 各自对应的
+子树的网格上跟踪这些谓词。每个窗口的补长控制了
+这些谓词随尺度变化而改变的次数。
+对固定的中心，利用确定性的穿越网格边界的事件
+来离散化尺度，这与
+\cite[第~3.2~节]{Kolountzakis1997}、
+\cite[第~5~节]{Chlebik2015} 及
+\cite[第~3.1~节]{KolountzakisPapageorgiou2025} 所用的原理相同。
+这里必须在每个子节点所对应的子树内分别统计穿越次数，使得
+所得上界仍与条件试验估计相容。
+
+\begin{lemma}\label{lem:representatives}
+固定稳定中心 $x$ 及原子 $\xi$，后者属于完整揭示中心表项所得的
+$\mathcal F_x$，见式~\eqref{eq:center-exposure}，且在其上存在首个作出默认选择的节点 $U$。令 $h$ 为
+该节点的高度，置 $r=r_h$，并记
+\[
+ e_i=(U,i),\qquad b_i^*=b_{e_i}^*,\qquad 1\le i<M.
+\]
+存在有限集 $\mathcal R(x,U)\subset[1,2]$，它仅依赖于
+$x,U$ 和确定性的窗口，且满足
+\begin{equation}
+ |\mathcal R(x,U)|\le20Mr\bigl(1+2^{2r+2}\bigr),
+ \label{eq:representative-count}
+\end{equation}
+使得对局部谓词 $Q_i$（定义见
+式~\eqref{eq:local-predicate}），下列结论对与该原子相符的表的每种实现
+都成立，这里的原子为 $\xi$。对每个 $t\in[1,2]$，存在
+$t'\in\mathcal R(x,U)$ 满足
+\begin{equation}
+ Q_i(x+t2^{-n})=Q_i(x+t'2^{-n})
+ \quad\text{对所有 }1\le i<M\text{ 和 }n\in W_{e_i}.
+ \label{eq:representative-agreement}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+固定各张表后，$Q_i(z)$ 由 $J_{b_i^*}(z)$ 决定。
+事实上，它的初始选择函数的分辨率为 $b_{e_i}\le b_i^*$，
+而从 $U_i$ 出发确定路由所用的一切选择函数均位于该子节点对应的子树中。
+每个可能的终端叶节点的入边的末端指标
+也至多为 $b_i^*$。这既包括 $U_i$ 本身就是叶节点、
+其终端分辨率为 $b_{e_i}$ 的情形，也包括经过默认
+子节点到达的叶节点。由于网格嵌套，键
+$J_{b_i^*}(z)$ 就决定了这一局部谓词需要的每个地址。
+
+对每个受检对 $(i,n)$，令
+\[
+ \mathcal D_{i,n}(x)=
+ \left\{2^n\bigl(j2^{-(b_i^*+2)}-x\bigr):j\in\mathbb Z\right\}
+ \cap[1,2].
+\]
+这些恰好是 $x+t2^{-n}$ 遇到
+周期网格 $J_{b_i^*}$ 的边界时的尺度。此定义中取实直线上的
+整个格，因而也包括每次经过整数的情形，此时
+周期键回到第一个单元。
+
+当 $t$ 遍历 $[1,2]$ 时，该点走过一个长度为
+$2^{-n}$ 的闭区间。统计区间中的格点数，得到
+\[
+ |\mathcal D_{i,n}(x)|\le1+2^{b_i^*+2-n}.
+\]
+多计一个点，是为了允许两个端点都是格点。由子树
+跨度上界~\eqref{eq:padding} 得 $b_i^*-a_{e_i}+1\le2r$，而由于
+$n\ge a_{e_i}$，
+\[
+ |\mathcal D_{i,n}(x)|\le1+2^{2r+2}.
+\]
+
+取这些集合以及两个端点的并，令
+\[
+ \mathcal D(x,U)=\{1,2\}\cup
+ \bigcup_{1\le i<M}\ \bigcup_{n\in W_{e_i}}\mathcal D_{i,n}(x).
+\]
+将其各个不同的元素列为 $d_1=1<\cdots<d_L=2$，并置
+\[
+ \mathcal R(x,U)=\mathcal D(x,U)
+ \cup\left\{\frac{d_j+d_{j+1}}2:1\le j<L\right\}.
+\]
+共有 $(M-1)r$ 个受检对，故
+\begin{align*}
+ L&\le2+(M-1)r\bigl(1+2^{2r+2}\bigr),\\
+ |\mathcal R(x,U)|=2L-1
+ &\le2(M-1)r\bigl(1+2^{2r+2}\bigr)+3\\
+ &\le20Mr\bigl(1+2^{2r+2}\bigr).
+\end{align*}
+在每个开区间 $(d_j,d_{j+1})$ 上，每个相关的网格键均为
+常量，因而每个受检的局部谓词也均为常量。所以其中点
+代表整个区间。每个分点和每个
+端点都单独纳入，代表其自身的值。这就
+证明了式~\eqref{eq:representative-agreement}，其中也包括
+半开单元边界处的取值。
+\end{proof}
+
+代表尺度只用到局部谓词。对于一个使得
+$Q_i$ 为零的点，实际路由可能经过另一个
+网格更细的子树。那条路由不计入此处的计数，因为我们只需要
+从局部谓词检验成功推出命中 $B$ 这一蕴含关系。
+
+\begin{proposition}\label{prop:raw-failure}
+对每个固定的稳定中心 $x$，
+\begin{equation}
+ \Pbb\bigl(\exists t\in[1,2]\ \forall n\in\mathcal N:
+ x+t2^{-n}\notin B\bigr)\le2p.
+ \label{eq:raw-failure}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+先以原子 $\xi$ 为条件，它属于 $\mathcal F_x$，见式~\eqref{eq:center-exposure}，且在其上存在
+首个作出默认选择的节点 $U$。沿用
+引理~\ref{lem:representatives} 的记号。在这个原子上，节点 $U$ 及整个集合
+$\mathcal R(x,U)$ 在揭示其余的任何
+选择函数或终端标号之前就已经固定。因此，引理~\ref{lem:fixed-scale}
+分别适用于每个 $t'\in\mathcal R(x,U)$，并给出
+\[
+ \Pbb\bigl(Q_i(x+t'2^{-n})=0\text{ 对所有受检对 }(i,n)
+       \mid\xi\bigr)
+ =(1-p/2)^{(M-1)r}
+ \le\exp\!\left(-\frac{p(M-1)}2r\right).
+\]
+
+若某个尺度 $t$ 未能命中 $B$，且对 $\mathcal N$ 中的每个指标都如此，则
+由引理~\ref{lem:routing} 可知，其所有受检的局部谓词
+均为零。由引理~\ref{lem:representatives}，它们在某个
+代表尺度下也均为零。因此，由条件概率的并集上界
+及式~\eqref{eq:entropy-budget} 得到
+\begin{align*}
+ &\Pbb\bigl(\exists t\in[1,2]\ \forall n\in\mathcal N:
+ x+t2^{-n}\notin B\mid\xi\bigr)\\
+ &\qquad\le
+ 20Mr\bigl(1+2^{2r+2}\bigr)
+ \exp\!\left(-\frac{p(M-1)}2r\right)<p.
+\end{align*}
+这里不需要不同代表尺度之间的独立性。
+
+上述界在揭示中心表项所得的、出现首次默认选择的每个原子上
+均成立，因为相应的每个窗口长度至少为 $r_*$。
+对这些原子取平均不会引入等于可能
+节点个数的因子。由引理~\ref{lem:first-default}，余下的
+事件，即中心的路径始终不选择默认子节点的事件，
+其概率小于 $p$。在该事件上用一来控制失败
+概率，就得到式~\eqref{eq:raw-failure}。
+\end{proof}

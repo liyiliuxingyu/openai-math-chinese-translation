@@ -1,0 +1,1247 @@
+\section{角向层级与预测因子}
+\label{hier:section}
+
+继续考虑有限流行森林及集合 $Z_0$，它们取自
+\Cref{count:simultaneous}，在该集合上，顶盒估计、界
+\eqref{eq:src-12} 及分离顶盒计数均成立。参数
+$p,G,K,B$ 定义于式~\eqref{forest:eq-parameters}，而
+$\alpha,\mu,r_*$ 定义于式~\eqref{phase:parameters}。
+我们用 $i$ 表示单个角向层，用 $j$ 表示由若干层组成的块。
+每次平移都会选出不同的块端点。下文构造的解析族
+由所有 $K$ 种分组共用。相应的块恒等式
+说明如何利用相位估计比较父节点振幅与其
+子节点振幅，而坐标相等时的取值则会留下边界权重，
+这些权重将在最后对角网格取平均时去掉。我们随后证明一些估计，
+据此可以从长得多的水平区间上的一个良好点
+预测更细角向层上的振幅，误差很小。在这些估计中
+不使用质量截断。
+
+下文所有的和都是有限和。我们保留严格为正的空间
+权重 $h_T$，见式~\eqref{eq:src-5}。特别地，
+\begin{equation}
+ 0<h_T\le C_3,
+ \qquad
+ \int_{\R^2}h_T\,\dd z\le L^C |R_T|.
+ \label{hier:top-weight-basic}
+\end{equation}
+积分估计由变量替换得到，即改用
+$R_T$ 的归一化坐标，因为该定义中的衰减指数
+大于二。其中的常数包含固定的多项式伸缩因子
+$K_0^2$。本节用 $L^C$ 表示的常数与
+时频块、顶盒、层及 Hilbert 空间分量的个数均无关。
+
+\subsection{候选质量与平移后的块}
+
+选取二进数 $d(0)$，使得 $B^2\le d(0)<2B^2$，必要时将其
+放大固定的绝对常数倍，以覆盖初始精度
+范围。对平移参数 $\vartheta\in[0,d(0))$，令
+\begin{equation}
+ d(i)=d(0)G^{-i},
+ \qquad
+ \mathcal G_i^\vartheta
+ =\bigl\{[\vartheta+q d(i),\vartheta+(q+1)d(i)):q\in\Z\bigr\}.
+ \label{hier:angular-grid}
+\end{equation}
+由于 $G$ 是二的非负整数次幂，这些网格是嵌套的。暂时固定
+$\vartheta$。顶盒斜率都在一个有界区间中，因此
+$\mathcal G_0^\vartheta$ 中包含顶盒斜率的区间个数有一个绝对
+上界。这些区间就是根。根据半开区间的约定，
+对每个顶盒 $T$ 都有唯一的区间 $v_i(T)$ 与之对应，在每个层 $i$ 上均如此。
+
+对 $v\in\mathcal G_i^\vartheta$，置
+\begin{equation}
+ \mathcal T(v)
+ =\{T:s_T\in v,\ d_T\le d(i)/B^2\},
+ \qquad
+ n_v(z)=\sum_{T\in\mathcal T(v)}h_T(z).
+ \label{hier:eligible-mass}
+\end{equation}
+我们称这些顶盒为 $v$ 处的候选顶盒。若
+$\mathcal T(v)\ne\varnothing$，则称节点非空。对于这样的节点，$n_v(z)>0$ 在每个
+空间点成立。空节点的质量和振幅都为零，凡是涉及其
+质量的负次幂或对数的表达式都略去空节点。
+因此下文所有对数均无需在空间上设置下截断。
+
+若 $v_1,\ldots,v_G$ 为 $b$ 的直接子节点，则其候选
+顶盒集是 $\mathcal T(b)$ 的互不相交的子集。更确切地说，
+\begin{equation}
+ n_b-\sum_{v\text{ 为 }b\text{ 的子节点}}n_v
+ =\sum_{\substack{T\in\mathcal T(b)\\d_T>d(i+1)/B^2}}h_T\ge0,
+ \qquad b\in\mathcal G_i^\vartheta.
+ \label{hier:mass-loss}
+\end{equation}
+在任意两层之间，采用相应的
+候选资格截断，也有同样的断言。特别地，下文用到的每个正
+质量差本身都是同一组正函数 $h_T$ 中若干项的和。
+
+对波包 $s$ 和顶盒 $T$，定义各自具有候选资格的最后一层为
+\begin{equation}
+ k_s=\max\{i\ge0:d_s\le d(i)/B^2\},
+ \qquad
+ k_T=\max\{i\ge0:d_T\le d(i)/B^2\}.
+ \label{hier:stopping-levels}
+\end{equation}
+初始精度的选取保证这些集合非空。由指派顶盒的
+关系 $\ell_s\le l_{T(s)}$ 得到 $d_{T(s)}\le d_s$，从而
+$k_s\le k_{T(s)}$。因此，当波包被截停时，指派给它的顶盒
+仍具有候选资格。由于所考虑的族有限，且所有精度均
+为正，各个 $k_T$ 的最大值有限。虽然可在
+每一层定义网格，但没有任何振幅需要用到超过此最大值的层。我们
+还保留超过此最大值的第一个块端点，使得终止
+块的记号与其他块相同。
+
+对每个 $\sigma\in\{0,\ldots,K-1\}$，采用如下端点，
+\begin{equation}
+ i_0^\sigma=0,
+ \qquad i_j^\sigma=1+\sigma+(j-1)K\quad(j\ge1).
+ \label{hier:shifted-blocks}
+\end{equation}
+第一个块的转移次数介于一与 $K$ 之间，后续各块
+均为 $K$ 次。转移 $i\to i+1$ 恰好在
+平移量满足 $\sigma\equiv i\pmod K$ 时才是某个块的最后一次转移。对这一平移量，令
+$a(i)$ 表示该块的起始层。给定直接子节点
+$v\in\mathcal G_{i+1}^\vartheta$，其直接父节点为
+$b\in\mathcal G_i^\vartheta$，将它在第 $a(i)$ 层的祖先记为
+$J(i,v)$。定义
+\begin{equation}
+ m_v=n_b+
+ \sum_{\substack{v'\in\mathcal G_{i+1}^\vartheta,
+                    \ v'\subset J(i,v),\ v'\not\subset b\\
+                    \dist(v,v')<G^{-1/4}d(i)}}n_{v'}.
+ \label{eq:src-14}
+\end{equation}
+这里的距离指角区间之间的距离。
+$b$ 以外的各求和项的顶盒集互不相交，且这些集合与
+$\mathcal T(b)$ 不交。它们都由 $J(i,v)$ 处的候选顶盒组成。
+因此，
+\begin{equation}
+ n_v\le n_b\le m_v\le n_{J(i,v)}.
+ \label{hier:boundary-mass-bounds}
+\end{equation}
+特别地，$m_v-n_v$ 是若干正的顶盒权重之和。
+式~\eqref{eq:src-14} 中使用较大的块祖先绝不改变
+邻近性检验的半径，该半径始终由直接转移的
+尺度 $d(i)$ 决定。
+\Cref{fig:shifted-blocks} 展示了平移后的块端点以及
+计入 $m_v$ 的各顶盒集。
+
+\input{figures/shifted-blocks}
+
+给定 $\zeta=(\zeta_0,\ldots,\zeta_{K-1})\in\C^K$ 及非空节点 $v$，设节点所在的层为
+$i+1$，置
+\begin{equation}
+ w_v(\zeta,z)
+ =\exp\!\left(\zeta_{i\bmod K}\log\frac{n_v(z)}{m_v(z)}\right).
+ \label{hier:analytic-transition}
+\end{equation}
+此式中的所有对数都是正数的实对数。
+因此，这些权重是 $\zeta$ 的整函数，且在
+所有 $\Re\zeta_\sigma\ge0$ 均成立时，模至多为一。
+
+\subsection{解析族及其块比较}
+
+对非空节点 $v$，设其位于第 $h$ 层，定义 $\mathcal H$ 值
+解析振幅为
+\begin{equation}
+ A_v(\zeta,z)
+ =\sum_{\substack{s:s_{T(s)}\in v\\ k_s\ge h}}
+ q_{T(s)}(z)\phi_s(z)\,
+ n_{v_{k_s}(T(s))}(z)^{-\mu/K}
+ \prod_{i=h}^{k_s-1}w_{v_{i+1}(T(s))}(\zeta,z).
+ \label{eq:src-15}
+\end{equation}
+条件 $k_s\ge h$ 已保证 $T(s)$ 在 $v$ 处具有候选资格。
+空积为一。所有平移量都使用这同一个
+定义。固定 $z$ 时，这是有限个 $\mathcal H$ 值整函数
+之和，自变量为 $\zeta$。
+
+我们先给出这个公共族的两种代数用途。为进行块
+比较，暂时固定平移量 $\sigma$，并固定满足下式的参数，
+\begin{equation}
+ \Re\zeta_\sigma=\mu,
+ \qquad \Re\zeta_{\sigma'}=0\quad(\sigma'\ne\sigma),
+ \qquad \norm{\Im\zeta}_2\le L^2.
+ \label{hier:vertex-parameters}
+\end{equation}
+我们把实部的这一选法称为对应于
+$\sigma$ 的顶点。记
+$i_j=i_j^\sigma$ 及 $\rho_j=d(i_j)$。于是
+\begin{equation}
+ G\le\frac{\rho_j}{\rho_{j+1}}\le B,
+ \label{hier:block-ratio}
+\end{equation}
+包括可能较短的第一个块在内均如此。
+
+对非空的 $J\in\mathcal G_{i_j}^\vartheta$，称其在
+第 $i_{j+1}$ 层的非空后代为它的\emph{块子节点}。对这样的块子节点 $c$，
+所有计入 $A_c$ 的波包都有相同的从 $J$ 到
+$c$ 的转移因子。沿着该后代路径，将它记为
+$\lambda_c=\prod_{i=i_j}^{i_{j+1}-1}w_{v_{i+1}}$。在这一块中，
+只有最后一次转移的指数具有非零
+实部。因此，按照各波包的截停层
+是否早于 $i_{j+1}$ 将其分开，即得精确恒等式
+\begin{equation}
+ A_J=\sum_{\substack{c\subset J\\c\in\mathcal G_{i_{j+1}}^\vartheta}}
+                 \lambda_c A_c+B_J,
+ \qquad
+ |\lambda_c|=\left(\frac{n_c}{m_c}\right)^\mu.
+ \label{eq:src-18}
+\end{equation}
+余项 $B_J$ 恰为式~\eqref{eq:src-15} 中满足
+$i_j\le k_s<i_{j+1}$ 的项之和。指派给这些项的顶盒未必在
+块的末端失去候选资格。因此，余项波包和损失的顶盒质量
+属于块分解的不同部分。
+
+对每个非空的 $J$，将质量加到归一化后的振幅 $p$ 次幂
+上。所得的正量 $V_J$ 及其
+乘法比较因子 $\beta_J$ 为
+\begin{equation}
+ V_J=n_J+n_J^{\alpha-p}\norm{A_J}_{\mathcal H}^p,
+ \qquad
+ \beta_J=
+ \frac{V_J}{n_J+\sum_c n_c^{\alpha-p}\norm{A_c}_{\mathcal H}^p}.
+ \label{eq:src-19}
+\end{equation}
+用 $\beta_J^0$ 表示只在分子中略去 $B_J$ 时的同一
+比值。以质量为基准，$V_J$ 及各分母均为正，
+即使所有块子节点的振幅都消失也如此。求和取遍
+块末端的非空后代。等价地，
+分母为失去候选资格的质量 $n_J-\sum_c n_c$ 加上
+块子节点各自对应的量之和 $\sum_c V_c$。这就是后文在
+精确路径展开中使用的比较。
+
+在任一空间点处，简记 $n=n_J$，并按下式归一化子节点
+的振幅，
+\begin{equation}
+ l_c=\frac{n_c}{n},\qquad
+ X_c=n_c^{\mu-1}A_c,\qquad
+ \beta_J^0=
+  \frac{1+\norm{\sum_c l_c^{1-\mu}\lambda_c X_c}_{\mathcal H}^p}
+       {1+\sum_c l_c\norm{X_c}_{\mathcal H}^p}.
+ \label{eq:src-25}
+\end{equation}
+将式~\eqref{eq:src-19} 除以 $n$，并利用
+$p\mu=\alpha-1$ 即得这一比值。此外，$\sum_c l_c\le1$。这是逐点恒等式，
+各个质量、标量因子及向量仍随空间
+点而变。分子中的向量和就是加权子节点和，我们将
+把它的相位变化与分母中的加权子节点能量
+作比较。
+
+引入边界质量 $m_c$，目的是承担上述比较中选取分离的
+子节点所需的代价。在这一块的最后一次转移中，置
+$i=i_{j+1}-1$ 及
+\begin{equation}
+ Q=G^{-1/4}d(i)=G^{3/4}\rho_{j+1}.
+ \label{hier:child-separation}
+\end{equation}
+固定一个空间点，在非空块子节点中任取一个有限子族 $\mathcal C$。
+对两个不同的节点 $c,c'\in\mathcal C$，当
+$\dist(c,c')<Q$ 时将它们相连。给各子节点设置相互独立的指数时钟，
+速率为 $n_c$，若某个子节点的时钟比其所有邻居的时钟都
+先响，就保留该子节点。各速率均为正。以概率一，
+任意两个时钟都不会同时响起，且保留下来的区间两两之间的距离
+至少为 $Q$。节点 $c$ 的保留概率为
+\begin{equation}
+ \pi_c=\int_0^\infty n_c e^{-n_ct}
+              \prod_{c'\sim c}e^{-n_{c'}t}\,\dd t
+       =\frac{n_c}{n_c+\sum_{c'\sim c}n_{c'}}
+       \ge\frac{n_c}{m_c}.
+ \label{pred:retention-probability}
+\end{equation}
+为说明这一不等式，令 $b$ 为 $c$ 的直接父节点。
+$c$ 及其在 $b$ 内的竞争者的候选顶盒集是互不相交的
+$\mathcal T(b)$ 的子集，故其质量之和至多为 $n_b$。
+每个在 $b$ 外的竞争者都位于 $J$ 内，且
+距离小于 $Q=G^{-1/4}d(i)$，这里指到 $c$ 的距离，故其质量计入
+$m_c$ 的附加项中，见式~\eqref{eq:src-14}。因此，$m_c$ 控制全部
+竞争质量，即使只使用子节点的一个子族也是如此。
+
+将保留的子节点的系数乘以 $\pi_c^{-1}$，就能在期望意义下恢复其原
+系数。相应的 $r_*$ 次幂代价的期望
+为
+\[
+ \E\!\left[\one_{\{c\text{ 被保留}\}}\pi_c^{-1}\right]=1,
+ \qquad
+ \E\!\left[\one_{\{c\text{ 被保留}\}}\pi_c^{-r_*}\right]
+       =\pi_c^{1-r_*}.
+\]
+式~\eqref{eq:src-18} 中系数的指数恰好与这一代价
+匹配。恒等式 $r_*(1-\mu)=1$ 和 $\mu r_*=r_*-1$ 给出
+\begin{equation}
+ \pi_c^{1-r_*}|\lambda_c|^{r_*}
+   =\left(\frac{n_c/m_c}{\pi_c}\right)^{r_*-1}\le1.
+ \label{hier:selection-cancellation}
+\end{equation}
+第一个恒等式还把 $l_c^{r_*(1-\mu)}$ 化为 $l_c$，即
+式~\eqref{eq:src-25} 分母中的权重。后文的快照构造
+将对它所保留的子节点向量使用上述选取方法，并核实
+有限 Fourier 估计的其余假设。
+
+在各坐标相等的如下参数处，同一解析族还有第二种代数
+用途，
+\[
+ \zeta^{\mathrm c}=(\mu/K,\ldots,\mu/K).
+\]
+设 $v$ 为根，$s$ 为对 $A_v$ 有贡献的波包，且
+$T=T(s)$。除去因子 $q_T\phi_s$，波包 $s$ 在
+$n_v^{\mu/K}A_v(\zeta^{\mathrm c},z)$ 中的系数为
+\[
+ n_v^{\mu/K}n_{v_{k_s}(T)}^{-\mu/K}
+       \prod_{i=0}^{k_s-1}
+        \left(\frac{n_{v_{i+1}(T)}}{m_{v_{i+1}(T)}}\right)^{\mu/K}.
+\]
+约去相邻的候选质量后，得到该系数为
+\begin{equation}\label{eq:src-30}
+ \kappa_s
+   =\prod_{i=0}^{k_s-1}
+       \left(\frac{n_{v_i(T)}}{m_{v_{i+1}(T)}}\right)^{\mu/K},
+ \qquad T=T(s).
+\end{equation}
+空积为一，且每个因子都在 $(0,1]$ 内，这是由
+式~\eqref{eq:src-14} 得到的。因此，对每个根，坐标相等时的取值给出
+带遮罩波包和中对应于该根的那一部分，其系数中仅剩下这些边界比值。
+接下来的
+任务是估计各个顶点处的值，对这些估计作插值，
+得到 $\zeta^{\mathrm c}$ 处的估计，并对角网格的平移量
+取平均以消去边界比值。
+
+\subsection{从根出发的全程变差与振幅界}
+
+现在不再将参数暂时限制在顶点，而是回到
+每个坐标均满足 $0\le\Re\zeta_\sigma\le\mu$ 的一般范围，允许虚部
+任意。以下各界能控制端点权重，
+且不会产生与层数成正比的损失。沿着顶盒保持候选资格的
+一条路径，记 $n_i=n_{v_i(T)}$ 及
+\begin{equation}
+ P_i=\log\frac{n_i}{n_{i+1}},
+ \qquad
+ R_i=\log\frac{m_{v_{i+1}(T)}}{n_{i+1}}.
+ \label{hier:positive-logs}
+\end{equation}
+只要该顶盒在第 $i+1$ 层仍有候选资格，两者就均非负。
+
+\begin{lemma}[从根出发的全程变差界]
+\label{hier:weight-variation}
+固定一条保持候选资格的路径，从根 $v_0(T)$ 一直到第 $k$ 层。在每个
+空间点处，
+\begin{equation}
+ \sum_{i=0}^{k-1}R_i
+ \le K\log\frac{n_{v_0(T)}}{n_{v_k(T)}},
+ \qquad
+ \sum_{i=0}^{k-1}P_i
+ =\log\frac{n_{v_0(T)}}{n_{v_k(T)}}.
+ \label{hier:full-root-telescope}
+\end{equation}
+对固定的起始层 $h\le k_T$，在 $h\le k\le k_T$ 时定义
+\[
+ \omega_{T,h,k}(\zeta,z)
+ =n_{v_k(T)}(z)^{-\mu/K}
+   \prod_{i=h}^{k-1}w_{v_{i+1}(T)}(\zeta,z).
+\]
+若 $0\le\Re\zeta_\sigma\le\mu$ 对每个 $\sigma$ 成立，则让
+端点 $k$ 变化时，此序列的上确界
+与全变差之和有如下界，
+\begin{equation}
+ \sup_{h\le k\le k_T}|\omega_{T,h,k}|
+ +\sum_{k=h}^{k_T-1}
+       |\omega_{T,h,k+1}-\omega_{T,h,k}|
+ \le C h_T^{-\mu/K}
+ \left[1+K(1+\norm{\zeta}_2)
+                   \log\frac{n_{v_0(T)}}{h_T}\right].
+ \label{eq:src-16}
+\end{equation}
+将端点限制到子区间后，同样的界依然成立。
+\end{lemma}
+
+\begin{proof}
+固定平移量 $\sigma$。对满足 $i\equiv\sigma\pmod K$ 且
+$i<k$ 的转移，由式~\eqref{hier:boundary-mass-bounds} 得到
+\[
+ R_i\le\log\frac{n_{a(i)}}{n_{i+1}}.
+\]
+对这一固定的平移量，各层区间 $[a(i),i+1]$ 是从零开始的
+连续各块，相应的对数可作望远镜求和。最后一个
+完整块的端点至多为 $k$，故由质量的单调性，其和至多为
+$\log(n_0/n_k)$。对全部 $K$ 个
+平移量求和，即证得
+式~\eqref{hier:full-root-telescope} 中第一个不等式。第二个等式是普通的望远镜求和。
+这是从根出发的全程估计。特别地，它仍适用于
+较后一段中的权重，即使另一平移量所对应的某个块
+在这一段之前就已开始。
+
+仅在本证明中置 $a=\mu/K$，并使用如下指定的对数，
+\[
+ L_k=-a\log n_k-\sum_{i=h}^{k-1}\zeta_{i\bmod K}R_i,
+ \qquad \omega_{T,h,k}=e^{L_k}.
+\]
+它的增量为
+\begin{equation}
+ L_{k+1}-L_k=aP_k-\zeta_{k\bmod K}R_k.
+ \label{hier:log-weight-increment}
+\end{equation}
+由于 $n_k\ge h_T$，且所有转移指数的实部都非负，
+故 $|e^{L_k}|\le h_T^{-a}$。对任意复数 $A,B$，有
+\[
+ |e^B-e^A|
+ \le |B-A|\int_0^1|e^{(1-t)A+tB}|\,\dd t
+ \le |B-A|\max(|e^A|,|e^B|).
+\]
+对相邻的对数使用这一不等式，再利用
+式~\eqref{hier:full-root-telescope}，即证明式~\eqref{eq:src-16}。注意，
+我们没有先对对数增量的绝对值求和再取
+指数。当 $h_T$
+非常小时，这样的指数不适用。
+\end{proof}
+
+\begin{lemma}[振幅界]
+\label{hier:amplitudes}
+在 $Z_0$ 上，当 $0\le\Re\zeta_\sigma\le\mu$ 时，
+\begin{equation}
+ \norm{A_v(\zeta,z)}_{\mathcal H}
+ \le L^C(1+\norm{\zeta}_2)n_v(z).
+ \label{eq:src-17}
+\end{equation}
+更确切地说，任一候选顶盒 $T$ 对 $A_v$ 的贡献，
+即使将波包长度限制到任意区间，也有如下界，
+\begin{equation}
+ L^C(1+\norm{\zeta}_2)|q_T(z)|h_T(z)^4.
+ \label{hier:individual-amplitude}
+\end{equation}
+若 $v$ 的所有候选顶盒在 $z\in Z_0$ 处均不显著，则
+\begin{equation}
+ \norm{A_v(\zeta,z)}_{\mathcal H}
+ \le L^C(1+\norm{\zeta}_2)e^{-L\log L}n_v(z).
+ \label{hier:insignificant-amplitude}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对向量 $f_h,\ldots,f_k$ 和标量 $\omega_h,\ldots,\omega_k$，
+由分部求和得到
+\begin{equation}
+ \norm{\sum_{i=h}^k\omega_i f_i}
+ \le
+ \left(|\omega_k|+\sum_{i=h}^{k-1}|\omega_{i+1}-\omega_i|\right)
+ \max_{h\le j\le k}\norm{\sum_{i=h}^j f_i}.
+ \label{hier:summation-by-parts}
+\end{equation}
+将指派给 $T$ 的波包按截停层分组。
+所得的各个初段和，或将波包长度限制到某一
+区间后所得的和，都是原顶盒按长度排列的
+序列的区间部分和。由式~\eqref{eq:src-11}，并注意到
+$K_0$ 倍伸缩的权重不小于相应的 $K_1$ 倍伸缩的权重，
+可知它们在 $z\in Z_0$ 处的范数至多为 $L^C h_T(z)^8$。遮罩 $q_T(z)$
+为整个顶盒所共用。应用
+式~\eqref{hier:summation-by-parts} 及式~\eqref{eq:src-16}。
+
+为看出对数因子可以一致地吸收，使用
+式~\eqref{eq:src-12} 和 $\log N\le2L$。由于 $n_{v_0(T)}\le n$ 且
+$h_T\le C_3$，
+\[
+ 0\le\log\frac{n_{v_0(T)}}{h_T}
+ \le C L+\log^+\frac1{h_T}.
+\]
+这里及下文中，$\log^+x=\max(0,\log x)$。又有 $\mu/K<1$。利用
+如下初等事实，即 $x^\delta\log^q(1/x)$ 在 $(0,1]$ 上有界，其中
+$\delta>0$ 和 $q$ 固定，得到
+\[
+ h_T^{8-\mu/K}
+ \left[1+K(1+\norm{\zeta}_2)
+                    \log\frac{n_{v_0(T)}}{h_T}\right]
+ \le L^C(1+\norm{\zeta}_2)h_T^4.
+\]
+这就证明了式~\eqref{hier:individual-amplitude}。对各候选
+顶盒求和，并利用 $h_T^4\le C_3^3h_T$，即证明式~\eqref{eq:src-17}。
+对于不显著的顶盒，式~\eqref{eq:src-8} 之后的遮罩估计给出
+$|q_T|\le e^{-L\log L}$。同样求和即证明
+式~\eqref{hier:insignificant-amplitude}。
+\end{proof}
+
+\subsection{用于预测的空间网格}
+
+重新固定一个平移量 $\sigma$ 及满足
+式~\eqref{hier:vertex-parameters} 的顶点参数。与上面的块比较中一样，记 $i_j=i_j^\sigma$ 及
+$\rho_j=d(i_j)$，并取
+$J\in\mathcal G_{i_j}^\vartheta$。它的块子节点及相应因子
+如式~\eqref{eq:src-18} 所示。
+设 $R$ 为 $J$ 中任一候选顶盒，将一条斜率
+为 $s_R$ 的直线参数化为 $z(x)=(x,y_*+s_Rx)$。在这条直线上，对
+参数 $x$ 使用同一个嵌套的二进网格，长度为
+\begin{equation}
+ H_j=\frac{w}{\rho_{j+1}\sqrt G},
+ \qquad H_{-1}=\frac{w}{\rho_0\sqrt G}.
+ \label{eq:src-20}
+\end{equation}
+这些长度都是二进的，因为 $w,d(0),G$ 及 $\sqrt G$ 均为二进数。
+它们随 $j$ 增大而增大。例如，可使这些网格共用
+原点零。每个 $H_j$ 单元都是若干 $H_{j-1}$ 单元的并。
+
+\subsection{正质量的变化与其他平移量的局部性}
+
+\begin{lemma}[质量的变化]
+\label{hier:mass-motion}
+如上固定 $R,J,j$ 及一个区间 $I$，其水平长度为 $H_j$，位于
+斜率为 $s_R$ 的直线上。考虑质量 $n_J,n_c,m_c$，见
+式~\eqref{eq:src-18}，还考虑因子 $\lambda_c$ 中用到的质量以及
+对 $A_c$ 有贡献的波包的任意端点乘子中用到的质量。
+每个这样的质量，以及下文使用的每个由其减去子集质量所得的正差，
+都是满足下式的各顶盒 $T$ 的权重之和，
+\begin{equation}
+ |s_T-s_R|\le C\rho_j,
+ \qquad d_T\le\rho_j/B^2.
+ \label{hier:motion-locality}
+\end{equation}
+存在绝对常数 $C$，使得取
+$\varepsilon_{\mathrm{mov}}=C G^{-1/2}$ 时，每个这样的非零质量 $a$ 都满足
+\begin{equation}
+ |\partial_x\log a|\le\frac{\varepsilon_{\mathrm{mov}}}{H_j}
+ \quad\text{在 }I\text{ 上几乎处处成立}.
+ \label{hier:mass-log-derivative}
+\end{equation}
+若 $r=a/(a+b)$ 是子质量与包含它的质量之比，
+则
+\begin{equation}
+ |\partial_x\log r|
+ \le\frac{2\varepsilon_{\mathrm{mov}}}{H_j}(1-r)
+ \le\frac{2\varepsilon_{\mathrm{mov}}}{H_j}(-\log r).
+ \label{hier:ratio-derivative}
+\end{equation}
+当 $b=0$ 时，该比值恒为一，其导数为零。
+特别地，若 $n_J-n_c$ 和 $m_c-n_c$ 非零，则都满足相对变化
+估计~\eqref{hier:mass-log-derivative}。所有这些质量在整个区间上变化的
+倍数为 $1+O(G^{-1/2})$，这里的区间为 $I$。
+
+对式~\eqref{hier:vertex-parameters} 中的参数，块
+因子在 $x,x_0\in I$ 时还满足
+\begin{equation}
+ \left|\frac{\lambda_c(x)}{\lambda_c(x_0)}-1\right|
+ \le G^{-c_0}
+ \label{hier:complex-transition-motion}
+\end{equation}
+其中 $c_0>0$ 为某个绝对常数，且 $L$ 充分大。
+\end{lemma}
+
+\begin{proof}
+$J$ 的所有后代的斜率都在 $J$ 内，因此它们的顶盒斜率
+与参考斜率相差至多 $\rho_j$，这里的参考斜率为 $s_R$。其候选资格截断至多为
+$\rho_j/B^2$。考虑式
+\eqref{eq:src-14} 中的附加边界项，在转移 $i\ge i_j$ 处，其中的质量可能来自
+$J$ 以外的区间，因为对应于另一平移量的块可能从
+$i_j$ 之前开始。然而，该区间到相应子节点的距离至多为
+$G^{-1/4}d(i)$，且宽度为 $d(i+1)$。
+相应子节点是 $J$ 的后代，且 $d(i)\le\rho_j$。
+因此每个增添的斜率与参考斜率相差至多 $C\rho_j$，参考斜率仍为 $s_R$。
+所添区间中的顶盒的精度至多为 $d(i+1)/B^2$，而计入
+直接父节点质量的各顶盒的精度至多为 $d(i)/B^2$。
+这就证明了式~\eqref{hier:motion-locality}，也包括
+该块以下的权重在内。对相关的嵌套顶盒集取差集，
+上述性质保持不变。此论证使用直接转移处的
+邻近性检验半径，而未使用另一平移量对应的
+块祖先的可能较大的宽度。
+
+在顶盒 $T$ 的归一化坐标中，沿斜率 $s_R$ 作水平
+移动时，两坐标的速度为 $1/l_T$ 及 $(s_R-s_T)/W$。对
+式~\eqref{eq:src-5} 求导，在几乎每一点利用绝对值函数的 Lipschitz 性，
+得到
+\[
+ |\partial_x\log h_T|
+ \le C\left(\frac1{l_T}+\frac{|s_R-s_T|}{W}\right)
+ \le C\left(\frac{\rho_j}{B^2w}+\frac{\rho_j}{mw}\right).
+\]
+这里无须使用从伸缩得到的因子 $K_0^{-1}$。
+乘以 $H_j$ 并利用式~\eqref{hier:block-ratio}，得到
+\[
+ H_j|\partial_x\log h_T|
+ \le\frac C{\sqrt G}
+       \left(\frac{B}{B^2}+\frac Bm\right)
+ \le C G^{-1/2}.
+\]
+对正项之和 $a=\sum_T h_T$，其对数导数为
+各项对数导数的加权平均。
+这就证明了式~\eqref{hier:mass-log-derivative}，它对正的质量差也成立，
+因为按其集合解释，这些差也具有这样的和的形式。
+
+若 $a,b>0$，则直接求导给出
+\[
+ \partial_x\log\frac a{a+b}
+ =\frac b{a+b}\bigl(\partial_x\log a-\partial_x\log b\bigr).
+\]
+这就证明了式~\eqref{hier:ratio-derivative}，其中不等式
+$1-r\le-\log r$ 在 $0<r\le1$ 时成立。若互补的顶盒集为
+空，则 $r=1$ 处处成立。特别地，记 $q_r=-\log r\ge0$，有
+\begin{equation}
+ |\partial_x q_r|\le\frac{2\varepsilon_{\mathrm{mov}}}{H_j}q_r,
+ \qquad
+ e^{-2\varepsilon_{\mathrm{mov}}}q_r(x_0)
+ \le q_r(x)\le e^{2\varepsilon_{\mathrm{mov}}}q_r(x_0)
+ \quad(x,x_0\in I).
+ \label{hier:loss-motion}
+\end{equation}
+当损失恒为零时，这些不等式仍成立。
+
+最后，块因子是至多 $K$ 个转移因子的乘积。
+较简单的界 $|\partial_x\log r|\le2\varepsilon_{\mathrm{mov}}/H_j$ 表明，
+其指定的复对数的变化至多为
+$C K(1+\norm{\zeta}_2)G^{-1/2}$。对
+式~\eqref{hier:vertex-parameters} 所示的参数，此界为 $L^C G^{-1/2}$，且趋于零的速度
+快于 $L$ 的任意固定负次幂。取指数后，
+式~\eqref{hier:complex-transition-motion} 即成立，其中适当减小 $c_0$。
+这最后一个论证无需对对数损失
+本身的大小有任何估计。
+\end{proof}
+
+\subsection{随位置变化的端点权重的变差}
+
+下一个估计明确说明了为什么可以从单个点控制解析权重的
+变化，即使 $h_T$ 很小也如此。
+对有限标量序列 $a=(a_k)$，令
+\[
+ \norm{a}_{\mathrm{BV}}
+ =\sup_k|a_k|+\sum_k|a_{k+1}-a_k|.
+\]
+这里只用到这一初等的有限序列范数。
+
+\begin{lemma}[随位置变化的权重]
+\label{hier:moving-weights}
+在 \Cref{hier:mass-motion} 的设定中，固定一个顶盒 $T$，设它对
+$A_c$ 有贡献，并取端点权重 $\omega_k=\omega_{T,i_{j+1},k}$。
+若 $z_0\in I\cap Z_0$ 且参数满足
+式~\eqref{hier:vertex-parameters}，则对 $z'\in I$ 一致地有
+\begin{align}
+ \norm{(\omega_k(z'))_k}_{\mathrm{BV}}
+ &\le L^C h_T(z_0)^{-4},
+ \label{hier:moving-weight-bv}\\
+ \norm{(\omega_k(z')-\omega_k(z_0))_k}_{\mathrm{BV}}
+ &\le G^{-1/2}L^C h_T(z_0)^{-4}.
+ \label{hier:moving-weight-difference}
+\end{align}
+两条结论均对任意端点区间成立，都不要求
+$z'$ 属于 $Z_0$。
+\end{lemma}
+
+\begin{proof}
+以水平坐标 $x$ 将该区间参数化，在本证明中记
+$h=i_{j+1}$ 及 $a=\mu/K$。使用 $P_i,R_i$，其定义见
+式~\eqref{hier:positive-logs}，其中 $h\le i<k_T$。由
+式~\eqref{hier:loss-motion}，每个这样的非负损失在
+整个 $I$ 上均与其在 $x_0$ 处的值可比，比值因子为
+$e^{O(\varepsilon_{\mathrm{mov}})}$，且其导数的绝对值至多为
+$C\varepsilon_{\mathrm{mov}}/H_j$ 乘以其自身。定义
+\[
+ \mathcal B(x)=\sum_{i=h}^{k_T-1}
+                    \bigl(aP_i(x)+|\zeta_{i\bmod K}|R_i(x)\bigr).
+\]
+于是 $\mathcal B(x)\le e^{C\varepsilon_{\mathrm{mov}}}\mathcal B(x_0)$。
+由从根出发的全程估计，
+\begin{equation}
+ \mathcal B(x_0)
+ \le C K(1+\norm{\zeta}_2)
+                 \log\frac{n_{v_0(T)}(z_0)}{h_T(z_0)}.
+ \label{hier:moving-loss-budget}
+\end{equation}
+这个不等式中仅在快照处使用根的全部质量，无须
+用到它的空间导数。
+
+设 $L_k=\log\omega_k$ 为在
+\Cref{hier:weight-variation} 的证明中指定的对数，并置 $q_k=\partial_x L_k$。
+由式~\eqref{hier:log-weight-increment} 及质量的导数
+估计得到
+\begin{align*}
+ \sup_k|q_k|
+ &\le\frac{C\varepsilon_{\mathrm{mov}}}{H_j}
+                  \bigl(a+\mathcal B(x)\bigr),\\
+ \sum_k|q_{k+1}-q_k|
+ &\le\frac{C\varepsilon_{\mathrm{mov}}}{H_j}\mathcal B(x).
+\end{align*}
+例如，初始项为
+$q_h=-a\partial_x\log n_h$，后续的差均为
+$aP_i-\zeta_{i\bmod K}R_i$ 的导数。在 $I$ 的每一点处，
+\[
+ \sup_k|\omega_k(x)|\le h_T(x)^{-a}
+ \le e^{a\varepsilon_{\mathrm{mov}}}h_T(z_0)^{-a}.
+\]
+因此，由证明
+式~\eqref{eq:src-16} 时所用的复指数估计，得到
+\[
+ \norm{\omega(x)}_{\mathrm{BV}}
+ \le C h_T(z_0)^{-a}\bigl(1+\mathcal B(x_0)\bigr).
+\]
+
+对有限序列，差分的乘积法则给出
+\[
+ \norm{ab}_{\mathrm{BV}}
+ \le \sup_k|a_k|\norm{b}_{\mathrm{BV}}
+       +\sup_k|b_k|\sum_k|a_{k+1}-a_k|.
+\]
+利用 $\partial_x\omega_k=\omega_k q_k$ 及前述估计，
+得到
+\begin{equation}
+ \norm{\partial_x\omega(x)}_{\mathrm{BV}}
+ \le\frac{C\varepsilon_{\mathrm{mov}}}{H_j}
+ h_T(z_0)^{-a}\bigl(1+\mathcal B(x_0)\bigr)^2.
+ \label{hier:weight-derivative-bv}
+\end{equation}
+所涉及的函数在直线上都绝对连续。将
+式~\eqref{hier:weight-derivative-bv} 从 $x_0$ 到 $x'$ 积分，积分距离
+至多为 $H_j$，再利用有限序列范数的
+三角不等式。这样就证明了差的估计，其右端为
+$C\varepsilon_{\mathrm{mov}} h_T(z_0)^{-a}(1+\mathcal B(x_0))^2$。
+
+在快照处，式~\eqref{eq:src-12}、
+式~\eqref{hier:vertex-parameters} 及
+式~\eqref{hier:moving-loss-budget} 给出最后一个表达式的上界为
+$G^{-1/2}L^C h_T(z_0)^{-4}$。事实上，唯一可能的非多项式型的
+量为 $\log^+(1/h_T(z_0))$，而它的平方可以用
+指数 $a<1$ 与 $4$ 之间的差距来吸收。同样的论证给出
+式~\eqref{hier:moving-weight-bv}。这里并不假设
+$G^{-1/2}\mathcal B(x_0)$ 很小，允许 $h_T$ 极小，
+而我们只用到了其对数的多项式。
+\end{proof}
+
+\subsection{由单个良好快照推知的振幅变化}
+
+\begin{lemma}[可预测的振幅变化]
+\label{hier:amplitude-motion}
+固定一个块子节点 $c$，其父块对应于 $J$，再固定一个路径顶盒 $R$，设它在 $J$ 处具有候选资格，
+并固定一个 $H_j$ 单元，位于斜率为 $s_R$ 的直线上。令 $t_c$ 表示角区间
+$c$ 的中心。若 $z_0\in Z_0$ 在此单元内，且
+$z'=z_0+(b,s_Rb)$ 为单元内的任意另一点，则对式~\eqref{hier:vertex-parameters} 中的参数，有
+\begin{equation}
+ \norm{A_c(\zeta,z')-\mathcal D_c(b)A_c(\zeta,z_0)}_{\mathcal H}
+ \le G^{-c_0}n_c(z_0),
+ \qquad
+ \mathcal D_c(b)_{\nu\nu}
+ =\exp\bigl(i(s_R-t_c)\eta_\nu b\bigr).
+ \label{eq:src-21}
+\end{equation}
+这里 $c_0>0$ 是绝对常数，适当减小后也可用于
+式~\eqref{hier:complex-transition-motion}。这些估计在单元内所有位移后
+所得的点处都成立，并不限于其中属于 $Z_0$ 的点。
+\end{lemma}
+
+\begin{proof}
+固定一个顶盒 $T$，设它对 $A_c$ 有贡献。其中起作用的波包满足
+$k_s\ge i_{j+1}$，故
+\begin{equation}
+ \ell_s\ge l_*:=\frac{B^2w}{\rho_{j+1}},
+ \qquad l_T\ge l_*.
+ \label{hier:predictable-length}
+\end{equation}
+又有 $s_T\in c$，故 $|s_T-t_c|\le\rho_{j+1}/2$，而
+$|s_T-s_R|\le C\rho_j$。
+
+考虑这些未加权波包的任意区间部分和 $S$，波包来自
+$T$。良好快照估计~\eqref{eq:src-11}，包括其中
+解调后的竖直导数版本及竖直邻域版本，给出
+$S$ 和 $W(\partial_y-i\eta_\nu)S_\nu$ 均以
+$L^Ch_T(z_0)^8$ 为界，在半径为 $W$、
+中心为 $z_0$ 的整个竖直邻域内成立。置 $v=(s_R-s_T)b$，先移到
+$z_1=z_0+(0,v)$。由于
+\[
+ |v|\le C\rho_jH_j\le\frac{CBw}{\sqrt G}\ll W,
+\]
+逐分量解调后应用微积分基本定理，
+得到
+\[
+ \norm{S(z_1)-\operatorname{diag}(e^{i\eta_\nu v})S(z_0)}
+ \le L^Ch_T(z_0)^8\frac{|v|}{W}
+ \le G^{-1/2}L^Ch_T(z_0)^8.
+\]
+接着从 $z_1$ 到 $z'$ 沿斜率 $s_T$ 移动，水平位移为
+$b$。由
+\Cref{conc:top-good} 中无须排除例外点的水平导数估计，将其应用于长度至少为 $l_*$ 的波包，得到这一
+变化的上界为
+\[
+ L^Ch_T(z_0)^8\frac{|b|}{l_*}
+ \le G^{-1/2}L^Ch_T(z_0)^8.
+\]
+为说明这里空间权重的合理性，注意两次位移使
+$T$ 的归一化坐标改变至多
+$C/(B^2\sqrt G)+CB/(m\sqrt G)$。因此，权重在每个中间
+点处都与 $h_T(z_0)$ 可比。若导数估计
+使用较小的伸缩因子 $K_1$ 来表述，则相应的权重
+不超过这里使用的 $K_0$ 倍伸缩权重。在这次水平移动中，没有在
+$z_1$ 或 $z'$ 处调用任何良好点估计。
+
+在对角相位中将 $s_T$ 换成 $t_c$ 的代价至多为
+\[
+ C|s_T-t_c|\frac{|b|}{w}\norm{S(z_0)}
+ \le G^{-1/2}L^Ch_T(z_0)^8,
+\]
+因为 $\eta_\nu\asymp w^{-1}$ 对 $\nu$ 一致成立。
+这就证明了对区间部分和一致成立的下式，
+\begin{equation}
+ \norm{S(z')-\mathcal D_c(b)S(z_0)}
+ \le G^{-1/2}L^Ch_T(z_0)^8.
+ \label{hier:unweighted-motion}
+\end{equation}
+
+若在各自的求值点以遮罩 $q_T$ 乘以 $S$，
+同一估计仍然成立。事实上，$|q_T|\le1$，且由其公式
+\eqref{eq:src-8} 及 sinc 函数导数的有界性，
+得到
+\[
+ |q_T(z')-q_T(z_0)|
+ \le L^C\left(\frac{|b|}{l_T}
+                    +\frac{|s_R-s_T|\,|b|}{W}\right)
+ \le G^{-1/2}L^C.
+\]
+将此式与 $S$ 的快照估计相结合，即得
+式~\eqref{hier:unweighted-motion} 的带遮罩版本。这个估计利用的是遮罩的绝对
+变化量，没有除以可能为零的 $q_T$。
+
+将带遮罩的波包按截停层分组，并将各组之和记为
+$f_k(z)$。它们对
+式~\eqref{eq:src-21} 中的差的加权贡献为
+\begin{align*}
+ &\sum_k\omega_k(z')
+       \bigl(f_k(z')-\mathcal D_c(b)f_k(z_0)\bigr)\\
+ &\hspace{15mm}
+ +\sum_k\bigl(\omega_k(z')-\omega_k(z_0)\bigr)
+                        \mathcal D_c(b)f_k(z_0).
+\end{align*}
+第一对括号内各项的所有区间部分和的范数至多为
+$G^{-1/2}L^Ch_T(z_0)^8$，这用到了
+式~\eqref{hier:unweighted-motion} 的带遮罩版本。第二
+行中的快照部分和的范数至多为 $L^Ch_T(z_0)^8$。将
+式~\eqref{hier:summation-by-parts} 用于这两行，再用
+式~\eqref{hier:moving-weight-bv} 和
+式~\eqref{hier:moving-weight-difference}。对这个顶盒，所得结果至
+多为 $G^{-1/2}L^Ch_T(z_0)^4$。
+对 $c$ 中的候选顶盒求和。由于 $h_T^4\le C_3^3h_T$，此和
+至多为 $G^{-1/2}L^Cn_c(z_0)$。最后，利用
+$\log G\asymp L^{0.7}$ 可将 $L$ 的每个固定次幂吸收到
+$G$ 的较小正次幂中，即证得式~\eqref{eq:src-21}。
+\end{proof}
+
+\subsection{每条路径对应一个确定的余项序列}
+
+现在细化 $Z_0$，所用的集合依赖于角平移量但不依赖于
+$\zeta$。目的是使后面的余项估计
+适用于绝大部分路径权重。定义该集合时所用的波包子集
+必须在给定空间点求值或
+选择质量截断之前就固定下来。
+
+对每个可能的路径顶盒 $R$，令
+\begin{equation}
+ \mathcal P_R
+ =\{s:\ell_s\le l_R,\quad
+                    |\theta_s-s_R|\le C B^4d_s\},
+ \label{hier:reference-packets}
+\end{equation}
+其中绝对常数足够大，能涵盖下文指派顶盒的
+比较。应用
+\Cref{conc:line-moments} 中的主项与误差项分解，将参考斜率取为 $s_R$，对这一固定的
+族作分解。将所得的正误差和记为
+$\mathcal E_R$，正的主项平方函数记为 $\mathcal S_R$。
+绝对值包络可采用固定的衰减指数，使衰减足够慢，
+能够控制未加权合成波包的范数。这样做不会
+造成损失，因为对任意大的固定衰减指数都能得到
+波包估计。
+
+对每个平移量 $\sigma$，定义第二个固定的族，
+\begin{equation}
+ \mathcal Q_{R,\sigma}
+ =\bigcup_{\substack{j\ge0\\ i_{j+1}^\sigma\le k_R}}
+ \left\{s:
+ \begin{array}{l}
+ i_j^\sigma\le k_s<i_{j+1}^\sigma,\\
+ T(s)\in\mathcal T\bigl(v_{i_{j+1}^\sigma}(R)\bigr)
+ \end{array}\right\}.
+ \label{hier:deterministic-residual-subset}
+\end{equation}
+对于在其末端 $R$ 仍具候选资格的块，此处取的是
+在块内截停且其指派顶盒在子节点
+$v_{i_{j+1}^\sigma}(R)$ 中仍具候选资格的波包。这里对所有这样的块
+一次取并，从而在选取任何空间点或质量截断之前
+就固定了一个波包族。令 $\mathcal V_{R,\sigma}$ 为如下序列的 $3$ 变差，
+该序列由对族中每种波包长度分别将 $q_{T(s)}\phi_s$ 求和
+而成。它允许取这同一长度序列上由互不相交的区间组成的
+任意有限列表。随后对这些区间的选择可以依赖于
+求值点，而族及其长度序列均保持不变。
+
+$\mathcal Q_{R,\sigma}$ 中的每个波包都满足
+\Cref{conc:line-moments} 的假设，其中 $t=s_R$ 且 $l=l_R$。事实上，
+$k_s<i_{j+1}^\sigma\le k_R$ 给出
+\begin{equation}
+ d_s>\frac{\rho_{j+1}}{B^2}\ge d_R,
+ \qquad \ell_s<l_R.
+ \label{hier:residual-precision}
+\end{equation}
+又因为 $s_{T(s)}$ 和 $s_R$ 位于同一个块子节点区间内，且该区间的宽度为
+$\rho_{j+1}$，
+\[
+ |\theta_s-s_R|
+ \le |\theta_s-s_{T(s)}|+|s_{T(s)}-s_R|
+ \le C d_s+\rho_{j+1}\le C B^2d_s\le C B^4d_s.
+\]
+为供后文使用，若某个余项波包仅位于较大的路径节点
+$J=v_{i_j}(R)$ 中且满足 $\ell_s\le l_R$，则
+$|s_{T(s)}-s_R|\le\rho_j\le B\rho_{j+1}<B^3d_s$，所以它也属于
+$\mathcal P_R$。这些事实解释了上述两个固定族
+的选取。
+
+\begin{lemma}[良好路径]
+\label{hier:good-paths}
+存在与下文的质量截断无关的固定指数 $C_{\mathrm{path}}$，
+使得下列构造成立。
+称 $R$ 在 $z$ 处为坏的，如果下列量中有任意一个，
+$\mathcal E_R(z),\mathcal S_R(z),\mathcal V_{R,\sigma}(z)$，
+其中 $0\le\sigma<K$，超过 $L^{C_{\mathrm{path}}}$。否则称它
+在 $z$ 处为良好的。对每个固定的角平移量，
+\begin{equation}
+ \sum_R\int_{\R^2}h_R(z)\one_{\{R\text{ 在 }z\text{ 处为坏的}\}}\,\dd z
+ \le S e^{-10L}.
+ \label{hier:weighted-bad-paths}
+\end{equation}
+增大固定指数后，常数 $10$ 可以换成任何预先给定的绝对常数。
+可测集
+\begin{equation}
+ Z=Z_\vartheta
+ =\left\{z\in Z_0:
+       \sum_{R\text{ 在 }z\text{ 处为坏的}}h_R(z)\le e^{-L}\right\}
+ \label{hier:good-set}
+\end{equation}
+与 $\zeta$ 无关，并满足
+\begin{equation}
+ |Z_0\setminus Z|\le S e^{-9L}
+ \le L^Ce^{-5L}|F|.
+ \label{hier:good-set-budget}
+\end{equation}
+因此，在目标估计
+\eqref{eq:src-7} 中利用原伴随和的 $L^2$ 界，可以舍去这一差集。
+\end{lemma}
+
+\begin{proof}
+固定 $R$、一条斜率为 $s_R$ 的直线及其上任意区间 $I$，设区间的水平长度为
+$l_R$。由 \Cref{conc:line-moments}，所列各量的归一化
+$L^b(I)$ 范数至多为
+$C b^C(1+\log B)^C$。同样的界适用于
+$\mathcal V_{R,\sigma}$，因为
+式~\eqref{hier:deterministic-residual-subset} 给出的是一个固定子集，它满足
+式~\eqref{eq:src-9}。由于 $\log B=K\log G$ 以
+$L$ 的某个固定次幂为界，该界关于 $L$ 是多项式型的，只要 $b$ 为
+$L$ 的固定正倍数。
+
+为清楚起见，固定任意大的绝对常数 $J_0$。选取
+$b=\lceil L\rceil$，再选取固定指数
+$C_{\mathrm{path}}$，使之比矩估计中的指数大得足够多。
+由 Markov 不等式，对所有充分大的 $L$ 都有
+\[
+ \begin{aligned}
+ &|\{x\in I:\mathcal E_R(x)>L^{C_{\mathrm{path}}}\}|
+  +|\{x\in I:\mathcal S_R(x)>L^{C_{\mathrm{path}}}\}|\\
+ &\qquad
+  +\sum_{\sigma=0}^{K-1}
+   |\{x\in I:\mathcal V_{R,\sigma}(x)>L^{C_{\mathrm{path}}}\}|
+  \le e^{-J_0L}|I|.
+ \end{aligned}
+\]
+因子 $K+2$ 是多项式量级的，同一选法就可将它吸收。
+也可以增大选取
+$b$ 时采用的固定倍数。两种选法都与尺度或顶盒的数量无关。
+
+将整条参考直线分割成长度为 $l_R$ 的区间。
+沿此直线，$h_R$ 在每个这样的区间上变化的倍数至多为一个绝对
+常数，这是式~\eqref{eq:src-5} 的直接结果。因而前面的估计
+蕴含
+\[
+ \int_I h_R\one_{\{R\text{ 为坏的}\}}\,\dd x
+ \le C e^{-J_0L}\int_I h_R\,\dd x.
+\]
+对各区间求和，再关于横向坐标
+$y-s_Rx$ 积分。这一坐标变换的行列式为一。利用
+式~\eqref{hier:top-weight-basic} 得到
+\[
+ \int_{\R^2}h_R\one_{\{R\text{ 为坏的}\}}\,\dd z
+ \le L^C e^{-J_0L}|R_R|.
+\]
+对 $R$ 求和并取充分大的 $J_0$，得到
+式~\eqref{hier:weighted-bad-paths}。这样就建立了带有完整空间权重的
+估计，其适用范围不局限于 $R$ 的中心部分。
+
+将 Markov 不等式应用于定义
+\eqref{hier:good-set} 中的非负和，得到第一个测度界。由于
+$S\le L^C|E|=L^CN^2|F|$ 和 $N\le e^{2L}$，第二个界也随之成立。
+例如，Cauchy--Schwarz 不等式及先前证明的伴随估计
+给出
+\[
+ \int_{Z_0\setminus Z}\norm{P}
+ \le |Z_0\setminus Z|^{1/2}\norm{P}_2
+ \le L^Ce^{-5L/2}N|F|,
+\]
+这小于 $L$ 的任意所需的固定负次幂乘以
+$N|F|$。此估计应用于原来的和 $P$，符合
+舍去例外部分时的要求。
+
+最后，这里所用的所有波包族只依赖于有限的
+几何数据、角平移量以及层的平移量。它们都不
+依赖于 $z$、$\zeta$、显著性或质量截断。它们的有限
+长度变差以及其余设置了阈值的量均关于
+$z$ 可测。关于该变量与 $\vartheta$，它们也联合可测。事实上，在
+相关的有限多个角向层上，有限多个顶盒斜率
+各自所属的区间仅在有限多个
+平移参数端点处改变。在其余参数区间上，
+一切有关的归属数据均固定。这也证明了
+前面断言的与 $\zeta$ 的无关性。
+\end{proof}
+
+\subsection{按质量截停与精确路径展开}
+
+选取截断值
+\begin{equation}
+ M=L^{A_M},
+ \label{hier:mass-cutoff}
+\end{equation}
+其中固定指数 $A_M$ 将在余项估计中取为
+充分大。前面各引理中的每个阈值及
+指数都已经独立于 $A_M$ 固定下来。下文
+涉及 $M$ 的断言，对每个这样的固定指数，只需提高
+$L$ 的下限就都成立。
+
+为方便起见，置
+\begin{equation}
+ C_M=L^{Cp}(1+M)^{\alpha-1},
+ \label{hier:stop-cost}
+\end{equation}
+其中 $C$ 固定且充分大。由式~\eqref{eq:src-17} 及
+$p\mu=\alpha-1$，质量满足 $n_J\le M$ 的节点都有
+\begin{equation}
+ V_J\le C_M n_J.
+ \label{hier:small-node-amount}
+\end{equation}
+事实上，对所取的参数有 $V_J/n_J\le1+L^{Cp}n_J^{\alpha-1}$。
+
+\begin{lemma}[按顶盒路径展开]
+\label{hier:path-expansion}
+如上固定 $z\in Z$、一个根、一个平移量及一组参数。从一个
+满足 $n_J>M$ 的节点出发，作展开
+\begin{equation}
+ V_J=\beta_J
+      \left(n_J-\sum_c n_c+\sum_c V_c\right),
+ \label{hier:exact-expansion}
+\end{equation}
+在每个分支首次到达质量至多为 $M$ 的节点时将其截停。
+在每个展开节点上，将 $n_J-\sum_c n_c$ 拆为在块端点
+不再具有候选资格的各顶盒的权重。
+在截停节点上，将 $V_J$ 按比例分配给该节点的各个候选顶盒，
+比例由其权重决定。这样，根的每个候选
+顶盒 $R$ 恰有一条终止路径，相应的终止量 $e_R$ 满足
+\begin{equation}
+ 0<e_R\le C_Mh_R,
+ \qquad
+ V_{\mathrm{root}}
+ =\sum_R e_R\prod_{J\text{ 在 }R\text{ 的路径上活动}}\beta_J.
+ \label{hier:top-path-expansion}
+\end{equation}
+若 $n_{\mathrm{root}}>M$，则这个和至少有一半来自
+在 $z$ 处良好的顶盒。因此，
+\begin{equation}
+ V_{\mathrm{root}}(z)
+ \le 2C_M\sum_{\substack{R\text{ 为根的候选顶盒}\\R\text{ 在 }z\text{ 处良好}}}
+     h_R(z)\prod_{J\text{ 在 }R\text{ 的路径上活动}}\beta_J(z).
+ \label{hier:good-path-domination}
+\end{equation}
+若 $n_{\mathrm{root}}\le M$，则可改用式~\eqref{hier:small-node-amount}
+给出的估计。
+\end{lemma}
+
+\begin{proof}
+恒等式~\eqref{hier:exact-expansion} 直接来自
+式~\eqref{eq:src-19}，因为
+$V_c-n_c=n_c^{\alpha-p}\norm{A_c}^p$。其中
+$n_J-\sum_c n_c$ 是顶盒权重的和，这是由
+式~\eqref{hier:mass-loss} 得到的，这里在整个块的两个端点之间应用该式。
+每个顶盒或者恰在一个块子节点处保留候选资格，或者失去
+候选资格并终止于 $J$。因此，该构造按照互不相交的顶盒集
+分支，给每个顶盒恰好指派一条路径。即使不发生按质量截停，
+这一过程也在有限多个块之后终止，因为超过最后一层，
+就没有顶盒具备候选资格了。在这样的最后一个展开节点处，
+对块子节点求和所得的是空和，所有顶盒都直接终止。
+
+若 $R$ 直接终止于展开节点，则其终止量为
+$h_R$。若它到达一个按质量截停的节点 $c$，则终止量为
+$(V_c/n_c)h_R$，这至多为 $C_Mh_R$，依据是
+式~\eqref{hier:small-node-amount}。反复应用
+式~\eqref{hier:exact-expansion} 即可证明
+式~\eqref{hier:top-path-expansion} 中的等式。
+
+为验证关于坏路径的断言，可以用实际概率将
+展开归一化。在活动节点处，定义
+\[
+ D_J=n_J-\sum_c n_c+\sum_cV_c
+     =n_J+\sum_c(V_c-n_c)>M.
+\]
+选取块子节点 $c$ 的概率为 $V_c/D_J$，或者选取一个直接
+终止的顶盒 $R$，概率为 $h_R/D_J$。这些概率之和
+为一。在按质量截停的节点处，选取候选顶盒的概率为
+$h_R/n_c$。给定一条完整的终止路径，它的概率恰好等于
+式~\eqref{hier:top-path-expansion} 中相应的项除以
+$V_{\mathrm{root}}$。事实上，对活动边 $J\to c$，有
+$V_c/D_J=\beta_JV_c/V_J$，而在直接终止边上有
+$h_R/D_J=\beta_Jh_R/V_J$。相邻的 $V_c$ 因子相消。
+在按质量截停时，最后一个因子 $h_R/n_c$ 使得余下的量为
+$(V_c/n_c)h_R$。这就证明了所断言的概率恒等式，无须对
+振幅作任何独立性假设。
+
+对直接终止的顶盒，其最后一个条件概率为
+$h_R/D_J\le h_R/M\le h_R$。若某个顶盒在下一节点处因
+质量截停而终止，则最后先选中该子节点、再选中该顶盒这两步合起来的
+条件概率为
+\[
+ \frac{V_c}{D_J}\frac{h_R}{n_c}
+ \le C_M\frac{h_R}{M}\le C_Mh_R.
+\]
+此前各步的条件概率至多为一。因此，任何指定的
+终止顶盒的无条件概率至多为
+$C_Mh_R$。该估计也适用于经过许多
+活动祖先后才终止的顶盒，它只用了最后一个活动步骤。由
+式~\eqref{hier:good-set}，坏终止顶盒的总概率
+至多为
+\[
+ C_M\sum_{R\text{ 在 }z\text{ 处为坏的}}h_R(z)\le C_Me^{-L}<\frac12
+\]
+其中 $L$ 充分大。这里
+$\log C_M=O(p\log L+\log(1+M))=o(L)$ 对每个固定的 $A_M$ 成立。
+现在由概率恒等式可知，良好顶盒承担不少于总量的一半，
+再用 $e_R$ 的界即证明
+式~\eqref{hier:good-path-domination}。
+\end{proof}
+
+还需一个路径估计，将在下文
+\Cref{res:path-product} 中证明，它是
+\begin{equation}
+ \int_{Z\cap\{R\text{ 良好}\}}
+       h_R\prod_{J\text{ 在 }R\text{ 的路径上活动}}\beta_J
+ \le L^{Cp}(1+M)^C\int_{\R^2}h_R.
+ \label{eq:src-22}
+\end{equation}
+\Cref{pred:section,res:section} 将利用上面建立的各个估计证明式~\eqref{eq:src-22}。
+一旦有了这一估计，
+由式~\eqref{hier:good-path-domination} 及
+式~\eqref{hier:top-weight-basic}，对根的所有候选顶盒求和，
+即可控制 $V_{\mathrm{root}}$ 的积分。
+
+\subsection{路径降幅及带标记的空间单元}
+
+固定顶盒 $R$ 及一个平移量。设 $J_R$ 为最后一个满足
+$i_{J_R}\le k_R$ 的块指标。对 $0\le j\le J_R$，置
+\begin{equation}
+ J_j=v_{i_j}(R),\qquad n_j=n_{J_j},\qquad
+ n_{J_R+1}=0,\qquad
+ h_j^*=n_j-n_{j+1},\qquad u_j=\frac{h_j^*}{n_j}.
+ \label{hier:path-drops}
+\end{equation}
+对 $j<J_R$，路径上的块子节点为 $v_{i_{j+1}}(R)$。
+对 $j=J_R$，没有路径上的子节点，因为 $R$ 到
+下一块端点时失去了候选资格。其他位于 $J_j$ 中的顶盒仍可继续，
+式~\eqref{eq:src-18} 及
+式~\eqref{eq:src-19} 中保留了它们的所有子节点。只有在路径的记号中才将下一质量置零。
+特别地，路径最后一次可能的下降满足 $h_j^*=n_j$ 且 $u_j=1$。
+
+实际活动的指标构成一个初段，止于首次出现质量至多为
+$M$ 的情形之前，等价地，它们就是满足 $n_j>M$ 的指标。按质量截停的路径
+未必到达其最后一个可能的块 $J_R$。在此种路径的最后一个
+活动指标处，下一步实际的候选质量仍然保留在
+式~\eqref{hier:path-drops} 中，并不会仅仅因为
+展开在此处截停就将它置零。
+
+\begin{lemma}[降幅与标记]
+\label{hier:marking}
+在 $Z_0$ 的任一点处，活动路径的降幅满足
+\begin{equation}
+ \sum_{j:\,n_j>M}u_j
+ \le 1+\log^+\frac{n_0}{M}\le C L.
+ \label{hier:drop-budget}
+\end{equation}
+在每条斜率为 $s_R$ 的直线上，若 $H_j$ 单元 $I$ 满足
+\begin{equation}
+ \inf_{z\in I}n_j(z)>M,
+ \qquad
+ \sup_{z\in I}h_j^*(z)\ge\frac12.
+ \label{eq:src-23}
+\end{equation}
+就给它作上标记。标记单元的每一点均为活动点，且满足 $h_j^*\ge c$，其中
+$c>0$ 为绝对常数。在未标记单元的活动点处，若
+$h_j^*\ge1$，则有 $M<n_j<M+1$，只要 $L$ 充分大即是如此。
+每条活动路径上至多有一个这样的指标，并且相应的因子
+在 $Z_0$ 的点处满足
+\begin{equation}
+ \beta_{J_j}\le L^{Cp}(1+M)^C.
+ \label{hier:missing-factor}
+\end{equation}
+若某指标在一点处不活动，则包含该点的单元
+未标记。最后，即使在最后一个可能的块内，仍有
+\begin{equation}
+ H_j\le\frac{l_R}{B\sqrt G}.
+ \label{hier:mesh-within-top}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+若没有活动指标，则
+式~\eqref{hier:drop-budget} 无须证明。否则，令 $q$ 为最后一个活动指标。
+对 $j<q$，下一步的质量也大于 $M$，且
+\[
+ u_j=1-\frac{n_{j+1}}{n_j}
+ \le\log\frac{n_j}{n_{j+1}}.
+\]
+最后一项 $u_q$ 至多为一，无论其下一步质量为正
+还是为零。因此该和至多为
+$1+\log(n_0/n_q)\le1+\log(n_0/M)$。这个论证有意
+避免把望远镜求和延伸到截停阈值以下可能极小的质量。
+式~\eqref{eq:src-12} 给出最后一个不等式。
+
+$n_j$ 和 $h_j^*$ 都是候选顶盒权重的正项和，所指的是
+$J_j$ 处的候选顶盒，唯一的例外是这一差可能恒为零。在
+最后一个可能的块上，这一差就是 $n_j$。因此
+\Cref{hier:mass-motion} 给出相对变化倍数
+$1+O(G^{-1/2})$，这在整个 $H_j$ 单元上成立。标记单元上
+$h_j^*$ 的上确界为正，所以这一差在该单元上不恒为零，
+且其下确界至少为
+$\tfrac12 e^{-CG^{-1/2}}\ge\tfrac14$，其中 $L$ 充分大。
+第一个标记条件保证整个单元上处处活动。
+
+现在假设 $z$ 是活动点，其单元未标记，且
+$h_j^*(z)\ge1$。于是第二个标记条件成立，故第一个
+条件不成立，也就是说，单元上质量的下确界至多为 $M$。相对变化
+估计表明
+\[
+ M<n_j(z)\le e^{CG^{-1/2}}M<M+1,
+\]
+其中最后一个不等式之所以成立，是因为 $M$ 是
+$L$ 的固定多项式。这次下降至少为一，故 $n_{j+1}(z)<M$（在最后一个
+可能的块处为零），此后的质量都不超过该质量。
+因而这是最后一个活动指标，至多出现一次。
+在 $Z_0$ 的任一点处，由于式~\eqref{eq:src-19} 中的分母至
+少为 $n_j$，
+由式~\eqref{eq:src-17} 得到
+\[
+ \beta_{J_j}
+ \le\frac{V_{J_j}}{n_j}
+ \le1+L^{Cp}n_j^{\alpha-1}
+ \le L^{Cp}(1+M)^C,
+\]
+即证得式~\eqref{hier:missing-factor}。若 $n_j(z)\le M$，则所在单元
+的下确界不可能大于 $M$，这就证明了关于
+非活动指标的断言。这一观察将说明，可以在每个未标记单元上
+将辅助相位因子取为一。
+
+最后，起始层的候选资格给出
+$d_R\le\rho_j/B^2$，等价地，$l_R\ge B^2w/\rho_j$。
+结合式~\eqref{hier:block-ratio}，这给出
+\[
+ \frac{H_j}{l_R}
+ \le\frac{\rho_j}{B^2\rho_{j+1}\sqrt G}
+ \le\frac1{B\sqrt G}.
+\]
+这里只用到了块起始处的候选资格，因而对
+最后一个可能的块也适用。
+\end{proof}
+
+上述所有构造均有限且可测。各常数对有限的
+深度是一致的，从而论证不需要对非零顶盒权重
+或保留的角向层的个数给出下界。
+从有限波包族过渡到极限以及对角平移量取平均
+都要等到后续各节建立一致
+估计之后才进行。
