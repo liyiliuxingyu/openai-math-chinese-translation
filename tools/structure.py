@@ -445,9 +445,9 @@ def compare(original, translated, *, pending=()):
                 r"\b[a-zA-Z]{3,}\s+[a-zA-Z]{3,}\b",
                 # Standalone drawing options include "line width" and "inner sep".
                 # Skip only the options, not the nodes or any caption.
-                re.sub(r"\\begin\{tikzpicture\}\[[^\]]*\]", "", x)):
+                re.sub(r"\\begin\{tikzpicture\}\[(?:[^\[\]]|\[[^\[\]]*\])*\]", "", x)):
                 errors.append([name, idx, "untranslated block"])
-            if any(re.search(r"[A-Za-z]{3}", MATH.sub("", label)) and not HAN.search(tr)
+            if any(re.search(r"[A-Za-z]{3}", re.sub(r"\\qquad\b", "", MATH.sub("", label))) and not HAN.search(tr)
                    for (_, label), (_, tr) in zip(NODE.findall(x), NODE.findall(y))):
                 errors.append([name, idx, "untranslated TikZ node"])
             if any(not HAN.search(c) for c in re.findall(r"\\caption\{([^\n]*)", y)):

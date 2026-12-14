@@ -1,0 +1,151 @@
+\section{求和及推广到可测输入}\label{sec:summation}
+
+命题~\ref{prop:increase} 中的局部增量具有向更细尺度
+作望远镜求和所需的符号。这种利用能量差的做法
+与下列文献中的 Bellman 函数求和法相似，
+即 \cite[第~2 节]{Kovac2011} 及 \cite[引理~2]{Kovac2012}。
+我们先估计各层的总能量，再进行求和。
+
+\begin{lemma}[总能量]\label{lem:total}
+对第~\ref{sec:dyadic}~节所考虑的阶梯函数及任意 \(k\ge m\)，
+置
+\[
+ J_k=\sum_{\mathbf I\in\cA_k}2^{2k}e(\mathbf I).
+\]
+则
+\begin{equation}\label{eq:total}
+ 0\le J_k\le2\sqrt2\sum_{v=0}^2\norm{F_v}_3^3.
+\end{equation}
+对 \(k\ge m+1\)，有
+\begin{equation}\label{eq:telescope}
+ \sum_{\mathbf I\in\cA_k}2^{2k}\delta(\mathbf I)
+       =J_{k-1}-J_k.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+若 \(a,b\) 为关联于顶点
+\(v\) 的两条边的 Hilbert--Schmidt 范数，则
+\[
+ e_v(\mathbf I)
+ =\tr(T_v^{3/2})
+ \le(\tr T_v)^{3/2}
+ =(a^2+b^2)^{3/2}
+ \le\sqrt2(a^3+b^3).
+\]
+对边 \(W_v\)，其概率归一化给出
+\begin{equation}\label{eq:edge-mass}
+ \norm{W_v}_{\HS}^3
+ =\left(\frac1{\abs{I_v}\abs{I_{v+1}}}
+          \int_{I_v\times I_{v+1}}\abs{F_v}^2\right)^{3/2}
+ \le \frac1{\abs{I_v}\abs{I_{v+1}}}
+          \int_{I_v\times I_{v+1}}\abs{F_v}^3.
+\end{equation}
+每条边都出现在两个行星形算子中。此外，
+\(\cD_k\) 中的每个有序区间对都通过异或运算唯一确定一个容许的第三
+区间。因此，先乘以 \(2^{2k}=\abs{I_v}\abs{I_{v+1}}\)
+再求和，对式~\eqref{eq:edge-mass} 作上述运算便证明式~\eqref{eq:total}。
+这些和都是有限的，因为紧支撑性保证只有有限多个非零
+边矩阵，每个都属于一个容许三元组。
+
+删去每个子区间指标的最后一位，就可看出每个容许的
+子三元组都有唯一容许的父三元组。由于
+\(2^{2k}/4=2^{2(k-1)}\)，
+\(\delta\) 的定义中子三元组那一部分的和为 \(J_{k-1}\)，即证得式~\eqref{eq:telescope}。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:main} 在阶梯函数情形下的证明]
+情形 \(S=\varnothing\) 显然。否则置
+\(k_-=\min S\)、\(k_+=\max S\)，必要时细化公共原子所在的层，
+使得 \(m\le k_--1\)。由式~\eqref{eq:trace-integral}、
+命题~\ref{prop:increase} 及引理~\ref{lem:total}，有
+\begin{align*}
+ \sum_{k\in S}\sum_{\mathbf I\in\cA_k}\abs{L_{\mathbf I}(F_0,F_1,F_2)}
+ &\le\frac{10\sqrt2}{3}
+       \sum_{k=k_-}^{k_+}(J_{k-1}-J_k)\\
+ &\le\frac{10\sqrt2}{3}J_{k_--1}
+ \le\frac{40}{3}\sum_{v=0}^2\norm{F_v}_3^3.
+\end{align*}
+之所以可以插入缺少的尺度，是因为每个能量
+差均非负。若每个输入的范数都非零，则将
+此估计应用于 \(F_v/\norm{F_v}_3\)。由每个局部积分的三线性
+即得式~\eqref{eq:main}，其中常数为 \(40\)。
+若任一范数为零，则各局部积分均为零。
+\end{proof}
+
+为推广到一般输入，我们需要绝对值之和的连续性，
+仅有带符号型的连续性还不够。以下固定层
+估计给出所需的连续性。
+
+\begin{lemma}[单个尺度上的连续性]\label{lem:continuity}
+对每个 \(k\in\Z\) 和实值函数 \(F_v\in L^3(\R_+^2)\)，有
+\begin{equation}\label{eq:one-scale}
+ \sum_{\mathbf I\in\cA_k}\abs{L_{\mathbf I}(F_0,F_1,F_2)}
+       \le\prod_{v=0}^2\norm{F_v}_3.
+\end{equation}
+从而序列
+\((L_{\mathbf I}(F_0,F_1,F_2))_{\mathbf I\in\cA_k}\) 作为
+从 \(L^3\times L^3\times L^3\) 到
+\(\ell^1(\cA_k)\) 的映射连续依赖于各个输入。
+\end{lemma}
+
+\begin{proof}
+定义非负的边平均
+\[
+ a_v(\mathbf I)=
+ \frac1{\abs{I_v}\abs{I_{v+1}}}
+            \int_{I_v\times I_{v+1}}\abs{F_v}^3.
+\]
+在由三个区间组成的乘积概率空间上应用 H\"older 不等式，
+并利用 Haar 符号的绝对值以一为界，得到
+\[
+ \abs{L_{\mathbf I}(F_0,F_1,F_2)}
+       \le2^{2k}\prod_{v=0}^2 a_v(\mathbf I)^{1/3}.
+\]
+再次使用 H\"older 不等式，这次针对 \(\cA_k\) 上权重为
+\(2^{2k}\) 的和。由第三区间的唯一性得到
+\[
+ \sum_{\mathbf I\in\cA_k}2^{2k}a_v(\mathbf I)=\norm{F_v}_3^3,
+\]
+即证明式~\eqref{eq:one-scale}。这些估计也保证了
+所有涉及 \(L^3\) 输入的积分及绝对值之和均有意义。
+
+对两个输入三元组 \(F,G\)，将局部积分之差
+展开成以下列三元组为输入的三项，
+\[
+ (F_0-G_0,F_1,F_2),\quad
+ (G_0,F_1-G_1,F_2),\quad
+ (G_0,G_1,F_2-G_2).
+\]
+用式~\eqref{eq:one-scale} 估计每一项。若 \(G_v\to F_v\) 在
+\(L^3\) 中成立，则这三个乘积界的和趋于零。
+这就是所断言的 \(\ell^1\) 连续性。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:main} 证明的完成]
+有界紧支撑二进阶梯函数在
+\(L^3(\R_+^2)\) 中稠密。事实上，先用紧支撑连续函数逼近一个 \(L^3\) 函数，
+再取该连续函数在
+充分小的二进正方形上的平均。由一致连续性和公共
+有界支撑可得 \(L^3\) 中的收敛性。
+
+对任意实值函数 \(F_v\in L^3\)，选取上述阶梯函数使得
+\(F_v^{(n)}\to F_v\) 在 \(L^3\) 中成立。假设 \(S\ne\varnothing\)，
+在不改变函数的前提下细化其公共原子所在的层，使之
+满足 \(m_n\le\min S-1\)。对这些输入应用
+阶梯函数估计。将引理~\ref{lem:continuity} 在固定的有限集
+\(S\) 上求和，得到其局部积分在 \(\ell^1\) 中收敛。
+不等式 \(\abs{\abs a-\abs b}\le\abs{a-b}\) 容许我们过渡到
+式~\eqref{eq:main} 中的绝对值之和，右端则利用范数
+收敛性处理。由此证得定理以及其中所述的
+对实值 \(L^3\) 输入的推广。情形 \(S=\varnothing\) 仍是显然的。
+
+对任意系数
+\(\abs{\epsilon_{\mathbf I}}\le1\)，由三角不等式得到
+下式的相应估计，
+\[
+ \sum_{k\in S}\sum_{\mathbf I\in\cA_k}
+ \epsilon_{\mathbf I}L_{\mathbf I}(F_0,F_1,F_2).
+ \qedhere
+\]
+\end{proof}

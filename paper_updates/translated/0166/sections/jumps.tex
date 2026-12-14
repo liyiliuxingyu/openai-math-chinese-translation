@@ -1,0 +1,365 @@
+\section{依赖于输出的截断及能量跳跃}\label{sec:jumps}
+
+现在允许其中一个边数组的每个元素各有自己的截断
+区间。在各端点尺度之间，
+第~\ref{sec:heat} 节的热估计仍然适用。新的任务是控制矩阵元
+开启或关闭时能量的总增量。实际上，我们将控制
+能量跳跃的绝对值之和。该估计仅依赖于
+原数组，因为每个元素至多切换两次。
+我们先建立这一估计所需的两个结果，即对高斯
+平均的尺度一致估计，以及一个即使在秩发生变化时
+仍然成立的矩阵能量变化公式。
+
+\subsection{直线上的极大平均}
+
+对 $\R$ 上的局部可积函数及 $\mathbb Z$ 上的序列，
+分别定义中心极大函数
+\[
+ M_{\R}f(x)=\sup_{r>0}\frac1{2r}\int_{x-r}^{x+r}|f(t)|\,\dd t,
+ \qquad
+ M_{\mathbb Z}f(n)=\sup_{r\in\mathbb Z_{\ge0}}
+       \frac1{2r+1}\sum_{|m-n|\le r}|f(m)|.
+\]
+因此离散平均包括单点平均。我们在
+$\R$ 上使用 Lebesgue 测度，在 $\mathbb Z$ 上使用计数测度。
+以下估计是经典 Hardy--Littlewood
+极大不等式~\cite[第~IV 节]{HardyLittlewood1930} 的几种形式。我们给出
+中心覆盖论证及高斯比较，并明确
+这里所需的常数。
+
+\Needspace{3\baselineskip}
+\begin{lemma}[一维极大估计]\label{lem:line-maximal}
+在这两个测度空间中的任意一个上，以 $M$ 表示对应的
+中心极大算子。对 $f\in L^1$ 及 $\rho>0$，
+\[
+ \mu\{Mf>\rho\}\le\frac3\rho\|f\|_1.
+\]
+对每个 $1<q<\infty$ 及 $f\in L^q$，
+\begin{equation}\label{eq:line-maximal-strong}
+ \|Mf\|_q^q\le
+ \frac{6q\,2^{q-1}}{q-1}\|f\|_q^q.
+\end{equation}
+此外，存在绝对常数 $C_g$，使得只要
+$h>0$、$\sigma\ge h^2$ 且 $n\in\mathbb Z$，就有
+\begin{equation}\label{eq:discrete-gaussian-maximal}
+ \sum_{m\in\mathbb Z}h g_\sigma((m-n)h)|f(m)|
+ \le C_g M_{\mathbb Z}f(n).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对有限区间族，反复选取一个
+半径最大的区间，并舍去与它相交的所有区间。选出的
+区间互不相交。每个被舍去的区间的半径都不大于
+使它被舍去的那个区间的半径，且包含于后者将半径
+扩至三倍所得的区间中。扩大后区间的长度为
+原长度的三倍，这里指 $\R$ 上的情形。在 $\mathbb Z$ 上，其基数为
+$6r+1\le3(2r+1)$，这也包括 $r=0$ 的情形。
+
+对 $\{M_{\mathbb Z}f>\rho\}$ 的任一有限子集中的每个点，选取
+一个平均值超过 $\rho$ 的见证区间。由前述
+选取方法可知，该子集的基数至多为所选
+区间的基数之和的三倍，因而至多为
+$3\|f\|_1/\rho$。对有限子集取上确界，就证明了
+离散弱型估计。在 $\R$ 上，固定半径时，
+$L^1$ 函数的平均是连续的，故 $\{M_{\R}f>\rho\}$ 为开集。
+对其任意紧子集的一个有限见证区间覆盖应用同样的选取方法，
+再利用内正则性，即得连续情形的估计。
+
+对 $f\in L^q$，将 $f$ 分为其在 $\{|f|\le\rho/2\}$ 和
+$\{|f|>\rho/2\}$ 上的两部分。第一部分的极大函数至多为
+$\rho/2$，第二部分可积。弱型估计给出
+\[
+ \mu\{Mf>\rho\}
+ \le\frac6\rho\int_{|f|>\rho/2}|f|\,\dd\mu.
+\]
+现在由分布公式及 Tonelli 定理得到
+\[
+ \begin{aligned}
+ \|Mf\|_q^q
+ &\le6q\int |f(x)|
+          \int_0^{2|f(x)|}\rho^{q-2}\,\dd\rho\,\dd\mu(x)\\
+ &=\frac{6q\,2^{q-1}}{q-1}\|f\|_q^q.
+ \end{aligned}
+\]
+先将分布参数限制在有界范围内使用
+这些公式，再利用单调收敛定理即可，无须预先假设 $Mf$ 的
+有限性。两个极大函数都是可测的，因为
+离散情形下的上确界取遍可数集，而连续情形下的平均关于半径
+连续，所以在 $\R$ 上只需考虑正有理半径。
+
+最后置 $a=\sqrt\sigma/h\ge1$。求和式
+\eqref{eq:discrete-gaussian-maximal} 中的核为
+\[
+ h g_\sigma((m-n)h)
+   =\frac1{\sqrt{2\pi}a}
+       \exp\left(-\frac{(m-n)^2}{2a^2}\right).
+\]
+将整数分为 $|m-n|\le a$ 及各环带
+$2^{j-1}a<|m-n|\le2^ja$，其中 $j\ge1$。关于 $|f|$ 的求和
+在 $|m-n|\le2^ja$ 上至多为 $3\cdot2^ja\,M_{\mathbb Z}f(n)$。
+在每个区域上用高斯函数的最大值作估计，即可证明所述断言，
+其中例如可取
+\[
+ C_g=\frac3{\sqrt{2\pi}}
+ \left(1+\sum_{j\ge1}2^j e^{-4^{j-1}/2}\right)<\infty.
+\]
+所有常数均与网格及 $f$ 的支撑无关。
+\end{proof}
+
+\subsection{改变一个矩阵元}
+
+在截断端点处，星形算子的秩可能改变。因此我们
+需要一个不要求支撑子空间固定的一阶导数公式。
+对于奇异值的立方和，该公式是
+酉不变矩阵函数的一般梯度公式的一个特例，
+见~\cite[定理~3.1]{Lewis1995}。我们给出直接的正则化
+证明，再建立跳跃估计中所用的逐个矩阵元的界。
+
+\begin{lemma}[秩发生变化时的导数]\label{lem:rank-change}
+对大小相同的有限矩形复矩阵 $R_-,R_+$，
+置 $R(z)=(1-z)R_-+zR_+$ 及 $D=R_+-R_-$。则
+\begin{equation}\label{eq:rank-change-derivative}
+ \begin{aligned}
+ &\Phi(R_+^*R_+)-\Phi(R_-^*R_-)\\
+ &\quad=3\int_0^1\operatorname{Re}
+   \langle R(z)\sqrt{R(z)^*R(z)},D\rangle_{\HS}\,\dd z.
+ \end{aligned}
+\end{equation}
+对每个矩形矩阵 $R$ 及每个元素 $(i,j)$，
+\begin{equation}\label{eq:entry-gradient}
+ |(R\sqrt{R^*R})_{ij}|
+ \le\|\operatorname{row}_iR\|_2\,
+       \|\operatorname{col}_jR\|_2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+取 $\eta>0$，对
+$\tr((R(z)^*R(z)+\eta I)^{3/2})$ 求导，所用的是
+引理~\ref{lem:hessian}。其导数为
+\[
+ 3\operatorname{Re}
+ \langle R(z)\sqrt{R(z)^*R(z)+\eta I},D\rangle_{\HS}.
+\]
+由谱演算可得
+\[
+ \|\sqrt{R^*R+\eta I}-\sqrt{R^*R}\|_{\op}\le\sqrt\eta.
+\]
+由于 $R(z)$ 始终在一个有界集合内，各导数关于
+$z$ 一致收敛，且端点能量收敛。先对
+正则化的恒等式积分，再令 $\eta\downarrow0$，便证得
+式 \eqref{eq:rank-change-derivative}。
+
+在矩阵乘积公式中应用 Cauchy--Schwarz 不等式，可知
+式 \eqref{eq:entry-gradient} 的左端至多为第 $i$ 行的范数（对应于 $R$）乘以
+第 $j$ 列的范数（对应于 $\sqrt{R^*R}$）。后一列的范数平方为
+$(R^*R)_{jj}$，也是第 $j$ 列的范数平方，这里指矩阵 $R$ 的列。
+这就证明了式 \eqref{eq:entry-gradient}，包括零列及
+奇异矩阵的情形。
+\end{proof}
+
+\subsection{总跳跃估计}
+
+回到前面给定的有限数组及高斯权重，
+见第~\ref{sec:heat} 节。记 $\dd\pi=\dd\pi_0$，这里考虑平面 $\Pi_0$。
+对每个指标对 $(i,j)$，分别独立地选取
+有限端点
+\[
+ h\le\varepsilon_{ij}<\rho_{ij},
+ \qquad
+ A_0^s(i,j)=A_0(i,j)
+       \mathbf1_{\{\varepsilon_{ij}^2<s<\rho_{ij}^2\}}.
+\]
+所选端点固定，不依赖于高斯函数的中心。
+保持 $A_1,A_2$ 固定，在构造加权矩阵及相应代价时
+用 $A_0^s$ 代替 $A_0$。各数组为复值数组，在某个
+输出点对处的任意相位都可纳入固定值 $A_0(i,j)$ 中。
+置
+\[
+ s_- =\min_{i,j}\varepsilon_{ij}^2,
+ \qquad s_+=\max_{i,j}\rho_{ij}^2.
+\]
+
+\begin{proposition}[端点依赖于输出时的耗散]
+\label{prop:masked-dissipation}
+对任意 $h>0$、$N\ge0$、复值数组 $A_v$（定义在
+$\{-N,\ldots,N\}^2$ 上）及如上所取的端点，令
+$\alpha$ 为 $(1,11/10,11/10)$ 的任意排列，并采用方差
+$\sigma_v=\alpha_vs$。则相应的加遮罩后的代价满足
+\begin{equation}\label{eq:masked-dissipation}
+ \int_{s_-}^{s_+}\int_{\Pi_0}
+       \sum_{v=0}^2 V_v(p,s)\,\dd\pi\,\dd s
+ \le C\mathcal S(A).
+\end{equation}
+此常数与数组、网格、各端点及
+不同端点值的个数均无关。
+\end{proposition}
+
+\begin{proof}
+记 $J(s)=\int_{\Pi_0}\sum_ve_v(p,s)\,\dd\pi$ 为加遮罩后的
+能量，并在端点处置 $\Delta J(\tau)=J(\tau+)-J(\tau-)$。
+我们先估计它在单个尺度上的跳跃，再将这些
+估计求和，并对热不等式作望远镜求和。
+
+\paragraph{跳跃处的两个星形算子。}
+在端点尺度 $\tau$ 处，将权重固定在 $s=\tau$ 时的值，并令
+\[
+ \delta A(i,j)=A_0^{\tau+}(i,j)-A_0^{\tau-}(i,j).
+\]
+上标表示单侧遮罩。在这两个数组之间对全部发生变化的
+矩阵元同时作插值。每个插值所得的矩阵元
+的绝对值至多为 $|A_0(i,j)|$，即使某些矩阵元开启而
+另一些在同一尺度上关闭也依然如此。
+
+对固定的 $i,j,p$，用未加遮罩的原数组
+定义如下非负数
+\begin{equation}\label{eq:jump-slice-quantities}
+ \begin{aligned}
+ X^2&=\sum_m|A_0(i,m)|^2w_1(m),&
+ Y^2&=\sum_m|A_0(m,j)|^2w_0(m),\\
+ H^2&=\sum_m|A_2(m,i)|^2w_2(m),&
+ K^2&=\sum_m|A_1(j,m)|^2w_2(m).
+ \end{aligned}
+\end{equation}
+在 $R_0=[W_0\;W_2^*]$ 中，变化的矩阵元所在行的范数至多为
+$\sqrt{w_0(i)}\sqrt{X^2+H^2}$，所在列的范数至多为
+$\sqrt{w_1(j)}Y$，其导数的模为
+$\sqrt{w_0(i)w_1(j)}|\delta A(i,j)|$。
+在 $R_1=[W_1\;W_0^*]$ 中，与之对应的伴随矩阵元所在行的范数至多为
+$\sqrt{w_1(j)}\sqrt{Y^2+K^2}$，所在列的范数至多为
+$\sqrt{w_0(i)}X$，而导数的模相同。
+星形算子 $R_2=[W_2\;W_1^*]$ 不变。因此由引理~\ref{lem:rank-change}
+及 $\sqrt{x^2+y^2}\le x+y$ 得到
+\begin{equation}\label{eq:jump-entry-bound}
+ \begin{aligned}
+ |\Delta e_0|+|\Delta e_1|
+ \le3\sum_{i,j}|\delta A(i,j)|w_0(i)w_1(j)
+       \bigl[(X+H)Y+(Y+K)X\bigr].
+ \end{aligned}
+\end{equation}
+这一估计无须对插值过程中的秩作任何假设。
+
+\paragraph{中心平面上的一个概率测度。}
+对每个固定的 $i,j$，测度
+\[
+ \dd\nu_{ij}=h^{-2}w_0(i)w_1(j)\,\dd\pi
+\]
+是概率测度。事实上，在自由坐标 $(p_0,p_1)$ 下，
+其密度为
+$g_{\sigma_0}(u_i-p_0)g_{\sigma_1}(u_j-p_1)$。
+因此 $p_0,p_1$ 是相互独立的高斯变量，均值分别为
+$u_i,u_j$，方差分别为 $\sigma_0,\sigma_1$，而
+$p_2=-p_0-p_1$。将高斯方差相加得到
+\begin{equation}\label{eq:jump-gaussian-expectations}
+ \begin{aligned}
+ \mathbb E_{\nu_{ij}}w_0(m)
+     &=h g_{2\sigma_0}(u_m-u_i),\\
+ \mathbb E_{\nu_{ij}}w_1(m)
+     &=h g_{2\sigma_1}(u_m-u_j),\\
+ \mathbb E_{\nu_{ij}}w_2(m)
+     &=h g_{\sigma_0+\sigma_1+\sigma_2}(u_m+u_i+u_j).
+ \end{aligned}
+\end{equation}
+对于最后一个恒等式，$p_0+p_1$ 的均值为 $u_i+u_j$，方差为
+$\sigma_0+\sigma_1$，再对 $g_{\sigma_2}(u_m+p_0+p_1)$ 取平均，
+就会加上剩下的方差。每个恒等式都可以直接
+在相应的高斯积分中配方得到。
+
+将各数组零延拓到 $\mathbb Z^2$ 上，并定义
+\begin{equation}\label{eq:jump-starred-majorants}
+ \begin{aligned}
+ X_*^2(i,j)&=M_{\mathbb Z}(|A_0(i,\cdot)|^2)(j),\\
+ Y_*^2(i,j)&=M_{\mathbb Z}(|A_0(\cdot,j)|^2)(i),\\
+ H_*^2(i,j)&=M_{\mathbb Z}(|A_2(\cdot,i)|^2)(-i-j),\\
+ K_*^2(i,j)&=M_{\mathbb Z}(|A_1(j,\cdot)|^2)(-i-j).
+ \end{aligned}
+\end{equation}
+式 \eqref{eq:jump-gaussian-expectations} 中的每个方差都至少为
+$h^2$。因此，由引理~\ref{lem:line-maximal}，
+$\mathbb E X^2,\mathbb E Y^2,\mathbb E H^2,\mathbb E K^2$ 均至多为
+$C_g$ 乘以相应的带星号的平方项。特别地，在概率测度
+$\nu_{ij}$ 下应用 Cauchy--Schwarz 不等式，得到
+\[
+ \mathbb E(XY)\le C_gX_*Y_*,\qquad
+ \mathbb E(HY)\le C_gH_*Y_*,\qquad
+ \mathbb E(KX)\le C_gK_*X_*.
+\]
+无需这四个随机变量相互独立。
+带星号的量只依赖于原数组及
+输出指标，与尺度 $\tau$ 无关。
+
+\paragraph{对跳跃求和。}
+将式 \eqref{eq:jump-entry-bound} 对各中心积分，并利用
+$w_0(i)w_1(j)\,\dd\pi=h^2\,\dd\nu_{ij}$，得到
+\[
+ |\Delta J(\tau)|\le3C_g\sum_{i,j}h^2|\delta A(i,j)|
+       (2X_*Y_*+H_*Y_*+K_*X_*).
+\]
+每个矩阵元开启一次、关闭一次。因此对端点尺度的任一子集求和，
+其绝对变化总量均至多为
+$2|A_0(i,j)|$。我们得到
+\begin{equation}\label{eq:total-jump-majorant}
+ \sum_\tau|\Delta J(\tau)|
+ \le6C_g\sum_{i,j}h^2|A_0(i,j)|
+       (2X_*Y_*+H_*Y_*+K_*X_*).
+\end{equation}
+求和可以包括所有端点，也可以只包括内部端点。
+
+为估计此表达式，置
+\[
+ n_v=\left(\sum_{i,j}h^2|A_v(i,j)|^3\right)^{1/3},
+ \qquad \|f\|_{3,h}^3=\sum_{i,j\in\mathbb Z}h^2|f(i,j)|^3.
+\]
+将 $q=3/2$ 时的式 \eqref{eq:line-maximal-strong} 用于各切片，
+得到
+\begin{equation}\label{eq:jump-slice-norms}
+ \|X_*\|_{3,h},\ \|Y_*\|_{3,h}\le Cn_0,
+ \qquad \|H_*\|_{3,h}\le Cn_2,
+ \qquad \|K_*\|_{3,h}\le Cn_1.
+\end{equation}
+对 $H_*$，固定 $i$，将求和指标由 $j$ 改为 $-i-j$，
+这是 $\mathbb Z$ 上的双射。对 $K_*$，固定 $j$，将
+$i$ 改为 $-i-j$。因此两个估计都是通常的切片估计，
+没有重数因子或网格因子。将求和范围重新限制到
+原来的有限正方形中，只可能使这些和减小。
+
+在式 \eqref{eq:total-jump-majorant} 中应用 H\"older 不等式，再利用
+式 \eqref{eq:jump-slice-norms}，即证得
+\begin{equation}\label{eq:total-jump-bound}
+ \sum_\tau|\Delta J(\tau)|
+ \le C(2n_0^3+n_0^2n_2+n_0^2n_1)
+ \le C\mathcal S(A).
+\end{equation}
+最后一步使用了 $a^2b\le(2a^3+b^3)/3$。
+特别地，这一估计与出现多少个不同的
+尺度无关。
+
+\paragraph{对热估计作望远镜求和。}
+将端点平方的各个不同取值列为
+$t_0=s_-<t_1<\cdots<t_m=s_+$。
+在每个开区间 $(t_k,t_{k+1})$ 上，数组固定，因而可应用
+引理~\ref{lem:plane-dissipation}。该引理在固定数组情形下给出的连续性
+和高斯控制估计还保证了可在端点处取单侧极限。
+在这些区间上逐一积分并求和，得到
+\begin{align*}
+ c_*\int_{s_-}^{s_+}\int_{\Pi_0}\sum_vV_v\,\dd\pi\,\dd s
+ &\le\sum_{k=0}^{m-1}\bigl[J(t_k+)-J(t_{k+1}-)\bigr]\\
+ &=J(s_-+)-J(s_+-)
+       +\sum_{k=1}^{m-1}\bigl[J(t_k+)-J(t_k-)\bigr]\\
+ &\le J(s_-+)+\sum_{k=1}^{m-1}|\Delta J(t_k)|.
+\end{align*}
+这里已利用非负性舍去了终端能量。初始
+右侧遮罩下各矩阵元的绝对值均以原数组中对应矩阵元的绝对值为界，
+且它的所有方差均至少为 $h^2$。因此由引理~\ref{lem:initial-energy}
+得到 $J(s_-+)\le C\mathcal S(A)$。
+结合式 \eqref{eq:total-jump-bound}，这就证明了
+式 \eqref{eq:masked-dissipation}。初始的开启已计入
+初始能量的右极限，无须考虑最终的关闭跳跃。
+同时出现的端点在列出各个不同尺度时已经
+合并，它们在单个端点处的取值不影响
+尺度积分。
+\end{proof}
+
+图~\ref{fig:mask-energy} 示意了各遮罩以及能量的计算方式。
+\input{figures/masks}

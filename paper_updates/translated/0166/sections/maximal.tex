@@ -1,0 +1,363 @@
+\section{从带遮罩的能量到极大变换}\label{sec:maximal}
+
+第~\ref{sec:jumps}~节的估计允许对每个输出位置取不同的截断
+端点。我们先在有限网格上利用这种自由度，
+选取使各个输出最大的端点。随后过渡到
+函数，并将所得的光滑核与硬截断作比较。
+这种比较是逐点的，且对两个端点一致。
+
+\subsection{奇窗函数与选定的端点}
+
+对 $s>0$ 及 $0<\varepsilon<R$，定义
+\[
+ k_s(t)=\frac{t}{\sqrt{s}}g_s(t),\qquad
+ \psi=k_1*k_1*k_1,\qquad
+ I_{\varepsilon,R}(t)=\int_{\varepsilon^2}^{R^2}
+       s^{-1/2}\psi(t/\sqrt{s})\,\frac{\dd s}{s}.
+\]
+这里 $*$ 表示 $\R$ 上的卷积。函数 $\psi$ 属于 Schwartz 类，而
+$I_{\varepsilon,R}$ 对固定的正端点是光滑且可积的。
+
+\begin{proposition}[选定的光滑截断]\label{prop:selected-kernel}
+设 $h>0$，设 $N\ge0$ 为整数，置 $u_i=ih$，并设
+$A_v(i,j)$（$v=0,1,2$）为复
+数组，指标范围为 $-N\le i,j\le N$。将任意一对端点
+$h\le\varepsilon_{ij}<\rho_{ij}<\infty$ 指派给每个 $(i,j)$。则
+\begin{equation}\label{eq:selected-kernel}
+ \left|h^3\sum_{i,j,l}A_0(i,j)A_1(j,l)A_2(l,i)
+       I_{\varepsilon_{ij},\rho_{ij}}(u_i+u_j+u_l)\right|
+ \le C\prod_{v=0}^2\left(\sum_{i,j}h^2|A_v(i,j)|^3\right)^{1/3}.
+\end{equation}
+常数与数组、网格及选定的端点无关。
+\end{proposition}
+
+\begin{proof}
+我们用方差较大的高斯权重应用混合迹不等式，
+这里的方差大于窗函数 $k_s$ 的方差，从而对角插入矩阵
+有界。然后将每个二次代价与取另一组方差所得的代价比较，
+后一组方差在命题~\ref{prop:masked-dissipation} 的适用范围内。
+
+采用带遮罩的数组
+$A_0^s(i,j)=A_0(i,j)\mathbf1_{\{\varepsilon_{ij}^2<s<\rho_{ij}^2\}}$
+以及尺度区间 $[s_-,s_+]$，二者取自
+命题~\ref{prop:masked-dissipation}。下文的所有加权矩阵均使用
+同一遮罩。用上标 $\mathrm b$ 表示基础方差
+$(\lambda s,\lambda s,\lambda s)$，其中 $\lambda=11/10$，并置
+\[
+ D_v(i,i)=\frac{k_s(u_i-p_v)}{g_{\lambda s}(u_i-p_v)}.
+\]
+这些矩阵为实对角矩阵。令 $z=(u_i-p_v)/\sqrt{s}$，则
+\[
+ |D_v(i,i)|=\sqrt\lambda\,|z|
+       e^{-(\lambda-1)z^2/(2\lambda)}
+ \le\frac{\lambda}{\sqrt{e(\lambda-1)}}.
+\]
+因此，其算子范数有一个绝对界。
+
+对每个顶点 $v$，令 $\boldsymbol\alpha(v)$ 的取值为 $1$（在 $v$ 处）
+及 $\lambda$（在另两个顶点处）。对以 $v$ 为中心的星形算子，
+从基础方差换到 $\boldsymbol\alpha(v)s$ 只改变它的行
+权重。特别地，
+\[
+ R_v^{\boldsymbol\alpha(v)}
+ =\diag_i\left(\sqrt{\frac{g_s(u_i-p_v)}
+                             {g_{\lambda s}(u_i-p_v)}}\right)R_v^{\mathrm b},
+ \qquad
+ T_v^{\boldsymbol\alpha(v)}\le\sqrt\lambda\,T_v^{\mathrm b}.
+\]
+最后一个不等式利用了 $g_s\le\sqrt\lambda\,g_{\lambda s}$。
+得分矩阵 $L_v^{\boldsymbol\alpha(v)}$ 等于
+$\diag_i((u_i-p_v)/s)$，故由行密度还得到精确恒等式
+\begin{equation}\label{eq:maximal-window-score}
+ (R_v^{\mathrm b})^*D_vR_v^{\mathrm b}
+ =\sqrt{s}\,(R_v^{\boldsymbol\alpha(v)})^*
+           L_v^{\boldsymbol\alpha(v)}R_v^{\boldsymbol\alpha(v)}.
+\end{equation}
+事实上，插入后两边的行密度都是 $h k_s(u_i-p_v)$，且所有列
+权重相同。因此，左边的插入结果支撑于
+$T_v^{\boldsymbol\alpha(v)}$ 上。由引理~\ref{lem:order} 及二次
+齐次性得
+\[
+ b_{T_v^{\mathrm b}}\bigl((R_v^{\mathrm b})^*D_vR_v^{\mathrm b}\bigr)
+ \le\lambda^{1/4}s V_v^{\boldsymbol\alpha(v)}.
+\]
+对基础矩阵应用引理~\ref{lem:mixed-trace}。分别对其中的三个
+非负项积分，这时使用命题~\ref{prop:masked-dissipation}，
+方差参数取相应的 $\boldsymbol\alpha(v)$。因子 $s$ 与
+$\dd s/s$ 中的分母相消，得到
+\begin{equation}\label{eq:masked-window-integral}
+ \int_{s_-}^{s_+}\int_{\Pi_0}
+ \left|\tr(D_0W_0^{\mathrm b}D_1W_1^{\mathrm b}D_2W_2^{\mathrm b})\right|
+       \,\dd\pi_0\,\frac{\dd s}{s}
+ \le C\mathcal S(A).
+\end{equation}
+
+我们来确定该估计中的带符号积分。将迹展开后，
+每个顶点处都留下一个带符号的高斯权重，
+\[
+ h^3\sum_{i,j,l}A_0^s(i,j)A_1(j,l)A_2(l,i)
+       k_s(u_i-p_0)k_s(u_j-p_1)k_s(u_l-p_2).
+\]
+在 $\Pi_0$ 上作代换 $r=u_i-p_0$ 及 $q=u_j-p_1$。
+雅可比行列式为一，第三个变元成为
+$u_i+u_j+u_l-r-q$。因此对中心积分得到
+$(k_s*k_s*k_s)(u_i+u_j+u_l)$。由于
+$k_s(t)=s^{-1/2}k_1(t/\sqrt{s})$，这一卷积等于
+\[
+ s^{-1/2}\psi\bigl((u_i+u_j+u_l)/\sqrt{s}\bigr).
+\]
+这些和均有限，且高斯函数的乘积在
+中心平面与正尺度的紧区间上绝对可积。因此，所有
+这些积分均可逐项进行。遮罩将
+第 $(i,j,l)$ 项的尺度积分限制到
+$(\varepsilon_{ij}^2,\rho_{ij}^2)$。在
+式~\eqref{eq:masked-window-integral} 中先积分再取绝对值，即可证明
+式~\eqref{eq:selected-kernel}，其中右端暂时换成
+$C\mathcal S(A)$。
+
+置 $n_v=(\sum h^2|A_v|^3)^{1/3}$。若有某个 $n_v$ 为零，则带符号的和
+为零。否则，对全部三个顶点，将上一个估计应用于 $A_v/n_v$，
+保持选定的端点不变。归一化后
+$\mathcal S$ 的值为 $3$。将带符号的三线性表达式按原比例还原，
+即证得命题。
+\end{proof}
+
+\subsection{有限最大值与连续极限}
+
+对函数 $F,G$，设其定义在 $\R^2$ 上，记
+\[
+ B^I_{\varepsilon,R}(F,G)(x,y)
+   =\int_\R F(x+t,y)G(x,y+t)I_{\varepsilon,R}(t)\,\dd t.
+\]
+对紧支撑光滑输入，此积分在每一点
+都有定义。现在将对其端点所取的上确界放在空间
+范数之内。
+
+\begin{proposition}\label{prop:smooth-kernel-maximal}
+对所有复值函数 $F,G\in C_c^\infty(\R^2)$，有
+\[
+ \left\|\sup_{0<\varepsilon<R}
+          |B^I_{\varepsilon,R}(F,G)|\right\|_{L^{3/2}(\R^2)}
+ \le C\|F\|_{L^3(\R^2)}\|G\|_{L^3(\R^2)}.
+\]
+此上确界可测，且常数为绝对常数。
+\end{proposition}
+
+\begin{proof}
+先固定一个非空有限的端点对族
+$(\varepsilon_k,R_k)$，$1\le k\le m$，并取
+$h\le\min_k\varepsilon_k$。对有限数组 $A_1,A_2$，定义
+\[
+ U_k(i,j)=h\sum_l A_1(j,l)A_2(l,i)
+                  I_{\varepsilon_k,R_k}(u_i+u_j+u_l),
+ \qquad M(i,j)=\max_{1\le k\le m}|U_k(i,j)|.
+\]
+在每个输出指标对处，选取达到此最大值的最小指标，
+用 $U(i,j)$ 表示对应的输出。这些选择给出了
+容许的 $\varepsilon_{ij},\rho_{ij}$，见命题~\ref{prop:selected-kernel}。
+当检验数组 $A_0$ 变化时，它们保持不变。
+
+置 $H=\sum_{i,j}h^2 M(i,j)^{3/2}$。若 $H=0$，所需的界
+显然成立。否则选取
+\[
+ A_0(i,j)=
+ \begin{cases}
+ H^{-1/3}M(i,j)^{1/2}\,\overline{U(i,j)}/|U(i,j)|,
+       &U(i,j)\ne0,\\
+ 0,&U(i,j)=0.
+ \end{cases}
+\]
+则 $\sum h^2|A_0|^3=1$ 且 $h^2\sum A_0U=H^{2/3}$。
+因此，命题~\ref{prop:selected-kernel} 给出
+\begin{equation}\label{eq:discrete-finite-maximum}
+ \left(\sum_{i,j}h^2M(i,j)^{3/2}\right)^{2/3}
+ \le C\prod_{v=1}^2\left(\sum_{i,j}h^2|A_v(i,j)|^3\right)^{1/3}.
+\end{equation}
+这个估计与端点对的个数无关。利用
+$A_0$ 的复相位，可在每个输出处得到绝对值。
+
+为过渡到函数，定义如下紧支撑光滑输入，
+\[
+ G_1(b,c)=F(b+c,-b),\qquad G_2(c,a)=G(-a,c+a).
+\]
+两个变量对映射的行列式都为一，故
+$\|G_1\|_3=\|F\|_3$ 且 $\|G_2\|_3=\|G\|_3$。
+选取 $B>0$，使得两个支撑都位于 $[-B,B]^2$ 内部。
+取 $h=B/N$，$-N\le i,j,l\le N$，并作抽样，
+\[
+ A_1(j,l)=G_1(jh,lh),\qquad A_2(l,i)=G_2(lh,ih).
+\]
+相应的连续情形的输出为
+\[
+ \mathcal U_k(a,b)=\int_\R G_1(b,c)G_2(c,a)
+                         I_{\varepsilon_k,R_k}(a+b+c)\,\dd c.
+\]
+它们在 $[-B,B]^2$ 之外为零，因为 $G_2(c,a)$ 限制 $a$，而 $G_1(b,c)$
+限制 $b$。被积函数非零还要求 $c\in[-B,B]$。
+对于所固定的有限端点族，被积函数及其关于 $c$
+的导数在这一紧立方体上一致有界。因此，关于
+$c$ 的 Riemann 和对 $(a,b)\in[-B,B]^2$ 及
+$1\le k\le m$ 一致收敛。特别地，
+\[
+ \max_{i,j}\max_{1\le k\le m}
+       |U_k(i,j)-\mathcal U_k(ih,jh)|\longrightarrow0.
+\]
+对模取有限最大值仍保持这种一致收敛性。
+由于 $\max_k|\mathcal U_k|$ 连续且具有紧支撑，
+由二维 Riemann 和的收敛性可知，
+式~\eqref{eq:discrete-finite-maximum} 的左端收敛到它的 $L^{3/2}$ 范数。
+各输入求和后所得的立方根分别收敛到 $\|G_1\|_3$ 和
+$\|G_2\|_3$。
+关于 $h$ 的条件对所有充分大的 $N$ 成立。
+我们得到
+\[
+ \|\max_k|\mathcal U_k|\|_{3/2}\le C\|G_1\|_3\|G_2\|_3.
+\]
+不要求达到最大值的那些指标具有任何收敛性或正则性，
+因为我们直接对有限最大值本身取了极限。
+
+令 $x=-a$、$y=-b$ 及 $t=a+b+c$，则上面的积分为
+$B^I_{\varepsilon_k,R_k}(F,G)(x,y)$。输出坐标变换
+保持 Lebesgue 测度，从而对每个有限端点族都得到
+所断言的估计。
+
+最后，枚举所有满足 $0<\varepsilon<R$ 的有理数对，并取
+递增的有限子族。在每个空间点，输出都
+连续依赖于两个正端点，这由其在紧的尺度区间和
+空间区间上的定义积分可知。因此，对这些有理数对
+所取的上确界等于对所有实数对所取的上确界。它是可数多个
+空间连续函数的上确界，因而可测。利用有限最大值
+的 $3/2$ 次幂的单调收敛性，即证得结论。
+\end{proof}
+
+\subsection{与硬截断的逐点比较}
+
+光滑极大估计将推出硬截断的极大估计，因为每个
+端点误差都有共同的逐点控制函数。仅仅一致控制
+相应核的 $L^1$ 范数，不能得到这样的比较。
+
+\begin{lemma}\label{lem:maximal-hard-kernel}
+存在绝对常数 $C$ 及函数 $E_r$（$r>0$），使得
+对 $t\ne0$，除端点处的取值外，有
+\begin{equation}\label{eq:maximal-hard-decomposition}
+ I_{\varepsilon,R}(t)
+  =\frac{c_0}{t}\mathbf1_{\{\varepsilon<|t|<R\}}
+       +E_\varepsilon(t)-E_R(t),
+ \qquad c_0=-\frac{2}{3\sqrt{6\pi}},
+\end{equation}
+且
+\begin{equation}\label{eq:maximal-error-envelope}
+ |E_r(t)|\le\frac{C}{r}\left(1+\frac{|t|}{r}\right)^{-2}
+ \qquad(t\ne0).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+由于 $k_1=-g_1'$，且卷积下高斯方差相加，故
+\[
+ \psi(t)=-g_3'''(t)
+        =\left(\frac{t^3}{27}-\frac t3\right)g_3(t).
+\]
+卷积恒等式由配方得到，
+而 Schwartz 衰减性保证可以在卷积号下求导。
+对 $v\ge0$，置
+\[
+ P(v)=2\int_0^v\psi(z)\,\dd z
+     =2g_3''(0)-2g_3''(v),\qquad
+ c_0=P(\infty)=2g_3''(0)=-\frac2{3\sqrt{6\pi}}.
+\]
+作代换 $z=t/\sqrt{s}$（当 $t>0$ 时），再利用奇函数性质处理
+$t<0$ 的情形，得到
+\[
+ I_{\varepsilon,R}(t)
+   =\frac{P(|t|/\varepsilon)-P(|t|/R)}{t}.
+\]
+定义 $Q(v)=P(v)-c_0\mathbf1_{\{v>1\}}$，其中 $v\ge0$。
+由于 $\psi$ 是光滑奇函数，在零点有 $P(v)=O(v^2)$。对 $v>1$，有
+\[
+ Q(v)=-2g_3''(v)
+      =-2\left(\frac{v^2}{9}-\frac13\right)g_3(v).
+\]
+因此 $Q$ 在无穷远处具有高斯衰减，且在唯一的跳跃点
+$v=1$ 处有界的左右极限均存在。在紧区间上适当增大
+一个绝对常数后，得到
+\[
+ \frac{|Q(v)|}{v}\le C(1+v)^{-2}\qquad(v>0).
+\]
+置 $E_r(t)=Q(|t|/r)/t$（当 $t\ne0$ 时），并置 $E_r(0)=0$。
+代入 $Q$ 的定义即证明
+式~\eqref{eq:maximal-hard-decomposition} 及
+式~\eqref{eq:maximal-error-envelope}。四个硬截断端点处的取值
+对任何积分都没有影响。
+\end{proof}
+
+用 $M_x$ 和 $M_y$ 分别表示作用于第一、第二个变量的连续中心区间极大
+算子。下一个
+估计由它们的一维估计推出，这些估计见
+引理~\ref{lem:line-maximal}。
+
+\begin{lemma}\label{lem:pointwise-endpoint-error}
+对复值函数 $F,G\in C_c^\infty(\R^2)$ 和每个 $r>0$，有
+\[
+ \left|\int_\R F(x+t,y)G(x,y+t)E_r(t)\,\dd t\right|
+ \le C\bigl[M_x(|F|^2)(x,y)M_y(|G|^2)(x,y)\bigr]^{1/2}.
+\]
+右端的 $L^{3/2}(\R^2)$ 范数至多为 $C\|F\|_3\|G\|_3$。
+\end{lemma}
+
+\begin{proof}
+置 $q_r(t)=r^{-1}(1+|t|/r)^{-2}$。对非负局部可积
+函数 $f$，设其定义在 $\R$ 上，则 $\int q_r(t)f(x+t)\,\dd t$ 中满足 $|t|\le r$ 的部分
+至多为 $2M_{\R}f(x)$。壳层
+$2^kr<|t|\le2^{k+1}r$（$k\ge0$）的贡献至多为
+\[
+ r^{-1}2^{-2k}\int_{|t|\le2^{k+1}r}f(x+t)\,\dd t
+ \le 4\,2^{-k}M_{\R}f(x).
+\]
+对几何级数求和，即得与 $r$ 无关的界。
+由式~\eqref{eq:maximal-error-envelope} 及加权 Cauchy--Schwarz 不等式，
+\begin{align*}
+ \left|\int F(x+t,y)G(x,y+t)E_r(t)\,\dd t\right|
+ &\le C\left(\int |F(x+t,y)|^2q_r(t)\,\dd t\right)^{1/2}\\
+ &\hspace{12mm}\cdot
+       \left(\int |G(x,y+t)|^2q_r(t)\,\dd t\right)^{1/2}.
+\end{align*}
+在相应的坐标直线上应用上述一维
+估计，即得逐点断言。
+
+在各切片上应用 H\"older 不等式与引理~\ref{lem:line-maximal}，
+再关于另一坐标积分，得到
+\begin{align*}
+ \|[M_x(|F|^2)M_y(|G|^2)]^{1/2}\|_{3/2}
+ &\le\|M_x(|F|^2)\|_{3/2}^{1/2}
+       \|M_y(|G|^2)\|_{3/2}^{1/2}\\
+ &\le C\||F|^2\|_{3/2}^{1/2}\||G|^2\|_{3/2}^{1/2}
+  =C\|F\|_3\|G\|_3.
+\end{align*}
+\end{proof}
+
+\begin{proposition}[紧支撑光滑输入]\label{prop:compact-maximal}
+对所有复值函数 $F,G\in C_c^\infty(\R^2)$，有
+\[
+ \|B_*(F,G)\|_{L^{3/2}(\R^2)}
+ \le C\|F\|_{L^3(\R^2)}\|G\|_{L^3(\R^2)},
+\]
+其中的常数为绝对常数。定义 $B_*$ 的上确界对两个
+有限硬截断端点取遍，且位于空间范数内。
+\end{proposition}
+
+\begin{proof}
+由引理~\ref{lem:maximal-hard-kernel} 和
+引理~\ref{lem:pointwise-endpoint-error}，在每个空间点处有
+\[
+ |c_0|\sup_{0<\varepsilon<R}|B_{\varepsilon,R}(F,G)|
+ \le \sup_{0<\varepsilon<R}|B^I_{\varepsilon,R}(F,G)|
+       +2C[M_x(|F|^2)M_y(|G|^2)]^{1/2}.
+\]
+两个端点误差具有相同的控制函数，与它们的
+半径无关。硬截断的输出关于两个正端点连续，
+因而上确界也等于对有理数对所取的可测
+上确界。取 $L^{3/2}$ 范数，应用
+命题~\ref{prop:smooth-kernel-maximal} 和
+引理~\ref{lem:pointwise-endpoint-error}，再除以 $|c_0|>0$ 即可。
+\end{proof}

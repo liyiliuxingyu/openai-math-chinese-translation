@@ -1,0 +1,205 @@
+\section{重复遮罩与光滑环带}\label{sec:smooth}
+
+第~\ref{sec:heat} 节中针对固定数组的耗散可以控制光滑
+环带，条件是还要计入对偶数组变化的代价。现在我们
+允许每个输出点有至多 $n$ 个互不相交的区间。跳跃估计的有用
+特点在于它对对偶范数的依赖关系，
+即每个混合跳跃项都含有该范数的两个因子。随后通过一次重标度，
+就能将关于切换次数的线性损失化为平方根损失。
+
+定义奇窗函数及其尺度积分如下
+\begin{equation}\label{eq:smooth-kernels}
+ k_s(t)=\frac{t}{\sqrt s}g_s(t),\qquad
+ I_{\varepsilon,R}(t)=\int_{\varepsilon^2}^{R^2}
+       (k_s*k_s*k_s)(t)\,\frac{\dd s}{s}.
+\end{equation}
+
+\begin{proposition}[重复选择下的光滑环带]
+\label{prop:smooth-switches}
+设 $G_v\in C_c^\infty(\R^2)$ 为复值函数。对每个输出点对 $(a,b)$，
+作阶梯选择，选取至多 $n\ge1$ 个不交的半径区间
+$(\varepsilon_j,R_j)$ 及系数 $|\beta_j|\le1$。对
+\[
+ \mathcal K_{a,b}(t)=\sum_j\beta_j I_{\varepsilon_j,R_j}(t)
+\]
+有
+\[
+ |\Lambda_{\mathcal K}(G_0,G_1,G_2)|
+ \le C\sqrt n\prod_{v=0}^2\|G_v\|_3.
+\]
+该常数与阶梯划分、选择所用的候选表
+及全部端点均无关。
+\end{proposition}
+
+\subsection{切换的代价}
+
+首先在第~\ref{sec:heat} 节的有限网格上讨论。对每个指标对
+$(i,j)$ 分别按所述方式选取区间及系数，并置
+\begin{equation}\label{eq:repeated-mask}
+ A_0^s(i,j)=A_0(i,j)\sum_{\ell}\beta_\ell
+                  \mathbf1_{\{\varepsilon_\ell^2<s<R_\ell^2\}}.
+\end{equation}
+求和遍历对此指标对所选取的列表。
+保持 $A_1,A_2$ 固定。选取正尺度的紧区间
+$[s_-,s_+]$，使所有切换尺度均位于其内部，并取
+$h^2\le s_-$。由不交性有
+\begin{equation}\label{eq:mask-switch-count}
+ |A_0^s(i,j)|\le |A_0(i,j)|,
+ \qquad
+ \sum_\tau|A_0^{\tau+}(i,j)-A_0^{\tau-}(i,j)|
+ \le2n|A_0(i,j)|.
+\end{equation}
+这里对所有互异的切换尺度求和，且使用
+单侧值。两个不等式对复系数均成立，包括
+同时开启与关闭的情形。
+
+\begin{lemma}[重复遮罩下的耗散]\label{lem:repeated-dissipation}
+采用上述加遮罩的数组及方差 $\sigma_v=\alpha_vs$，其中
+$\boldsymbol\alpha$ 为 $(1,11/10,11/10)$ 的任意排列。
+用 $n_v$ 表示原数组的范数，则
+\begin{equation}\label{eq:repeated-dissipation}
+ \int_{s_-}^{s_+}\int_{\Pi_0}\sum_vV_v\dd\pi_0\dd s
+ \le C\left(\sum_vn_v^3+n\bigl(n_0^3+n_0^2(n_1+n_2)\bigr)\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+在两个相邻切换尺度之间，数组固定，故
+可用式 \eqref{eq:heat-strict}。还需控制能量跳跃。
+在切换尺度 $\tau$ 处，固定各权重，并置
+$\delta A(i,j)=A_0^{\tau+}(i,j)-A_0^{\tau-}(i,j)$。
+对所有改变的矩阵元作线性插值。由凸性，其模始终以
+$|A_0|$ 为界。固定各中心和 $(i,j)$，令
+\begin{align*}
+ X^2&=\sum_m|A_0(i,m)|^2w_1(m),&
+ Y^2&=\sum_m|A_0(m,j)|^2w_0(m),\\
+ H^2&=\sum_m|A_2(m,i)|^2w_2(m),&
+ Q^2&=\sum_m|A_1(j,m)|^2w_2(m).
+\end{align*}
+这些量采用原数组定义，且所取的平方根
+均非负。在 $R_0=[W_0\ W_2^*]$ 中，变化的矩阵元所在行的范数
+至多为 $\sqrt{w_0(i)}(X+H)$，所在列的范数至多为
+$\sqrt{w_1(j)}Y$，其导数的模为
+$\sqrt{w_0(i)w_1(j)}|\delta A(i,j)|$。
+而 $R_1=[W_1\ W_0^*]$ 中对应的伴随矩阵元所在行与所在列的范数
+分别以 $\sqrt{w_1(j)}(Y+Q)$ 和 $\sqrt{w_0(i)}X$ 为界。
+星形算子 $R_2$ 不变。因此引理~\ref{lem:rank-change} 给出
+\begin{equation}\label{eq:switch-entry-bound}
+ |\Delta e_0|+|\Delta e_1|
+ \le C\sum_{i,j}w_0(i)w_1(j)|\delta A(i,j)|
+                    (2XY+HY+QX).
+\end{equation}
+
+测度 $h^{-2}w_0(i)w_1(j)\dd\pi_0$ 是概率测度。
+在此测度下，$p_0,p_1$ 是独立正态随机变量，均值分别为 $u_i,u_j$，
+方差分别为 $\sigma_0,\sigma_1$，而 $p_2=-p_0-p_1$。
+将高斯方差相加得到
+\begin{align*}
+ \mathbb E w_0(m)&=h g_{2\sigma_0}(u_m-u_i),\\
+ \mathbb E w_1(m)&=h g_{2\sigma_1}(u_m-u_j),\\
+ \mathbb E w_2(m)&=h g_{\sigma_0+\sigma_1+\sigma_2}(u_m+u_i+u_j).
+\end{align*}
+将所有数组零延拓到 $\mathbb Z^2$。由引理~\ref{lem:line-maximal}，
+$\mathbb E X^2,\mathbb E Y^2,\mathbb E H^2,\mathbb E Q^2$
+分别以以下各量的常数倍为界
+\begin{align*}
+ X_*^2(i,j)&=M_{\mathbb Z}(|A_0(i,\cdot)|^2)(j),&
+ Y_*^2(i,j)&=M_{\mathbb Z}(|A_0(\cdot,j)|^2)(i),\\
+ H_*^2(i,j)&=M_{\mathbb Z}(|A_2(\cdot,i)|^2)(-i-j),&
+ Q_*^2(i,j)&=M_{\mathbb Z}(|A_1(j,\cdot)|^2)(-i-j).
+\end{align*}
+所有这些控制量均与切换尺度无关。
+在上述概率测度下应用 Cauchy--Schwarz 不等式，即可控制
+式 \eqref{eq:switch-entry-bound} 中的三个乘积。上述控制量的平方根
+的 $L^3(\mathbb Z^2,h^2)$ 范数分别至多为
+$Cn_0,Cn_0,Cn_2,Cn_1$。这是由 $L^{3/2}$ 直线极大
+不等式沿各切片应用而得，变换 $j\mapsto-i-j$ 或
+$i\mapsto-i-j$ 在相应切片上均为双射。
+
+对式 \eqref{eq:switch-entry-bound} 积分，利用
+式 \eqref{eq:mask-switch-count} 对跳跃求和，再在网格上应用 H\"older 不等式，得到
+\[
+ \sum_\tau\left|\Delta\sum_vJ_v(0,\tau)\right|
+ \le Cn\bigl(n_0^3+n_0^2(n_1+n_2)\bigr).
+\]
+最后，在相邻切换尺度之间对式 \eqref{eq:heat-strict} 积分。
+舍去非负的终端能量后，所得的和至多为初始能量加上
+各次跳跃的绝对值之和。
+由引理~\ref{lem:initial-energy}，初始能量至多为
+$C\sum_vn_v^3$。这就证明了式 \eqref{eq:repeated-dissipation}。
+\end{proof}
+
+\subsection{从能量到光滑核}
+
+\begin{proof}[命题~\ref{prop:smooth-switches} 的证明]
+置 $\lambda=11/10$，在所有顶点都采用基础方差 $\lambda s$。
+在引理~\ref{lem:mixed-trace} 中，插入对角元为
+$k_s(u_i-p_v)/g_{\lambda s}(u_i-p_v)$ 的对角矩阵，插入位置为顶点 $v$。
+该矩阵为 Hermitian 矩阵且一致有界，因为 $k_s$ 中的多项式因子
+被相对于 $g_{\lambda s}$ 而言额外的高斯衰减吸收。
+
+计算顶点 $v$ 处的代价时，仅将其行方差缩小到 $s$。
+记 $T_v^{\rm b}$ 为基础 Gram 矩阵，$T_v^{\rm n}$ 为
+缩小行方差后的 Gram 矩阵。由密度直接得到
+\[
+ (R_v^{\rm b})^*D_vR_v^{\rm b}=\sqrt s\,U_v^{\rm n},
+ \qquad T_v^{\rm n}\le\sqrt\lambda\,T_v^{\rm b}.
+\]
+可逆的行缩放保持支撑子空间不变。因此由引理~\ref{lem:order}
+可知基础代价至多为 $C sV_v^{\rm n}$。
+缩小后的方差对应于
+引理~\ref{lem:repeated-dissipation} 所允许的排列之一。
+
+对混合迹不等式在 $\Pi_0$ 上关于基础中心积分，
+再关于 $s$ 按测度 $\dd s/s$ 积分。其右端可由
+式 \eqref{eq:repeated-dissipation} 控制。左端各个
+顶点处的密度现为 $h k_s(u_i-p_v)$。在中心平面上积分
+就是将三个窗函数作卷积，得到
+\[
+ h^3\sum_{i,j,l} A_0(i,j)A_1(j,l)A_2(l,i)
+       \sum_{\text{选于 }(i,j)}\beta\,
+       I_{\varepsilon,R}(u_i+u_j+u_l).
+\]
+对于固定的数组，此处所有带符号的积分在
+正尺度的紧区间上均绝对收敛。
+
+若原范数均非零，则将各个数组归一化，使其
+范数分别为 $n^{-1/2},1,1$，再应用此界。其右端以某个绝对
+常数为界，因为 $n(n^{-3/2}+2n^{-1})$ 有界。重标度即得
+$C\sqrt n\prod_vn_v$。范数为零的情形显然成立。
+现在按第~\ref{sec:preliminaries} 节所述方法对 Riemann 和取极限，
+就证明了命题。这有限多个端点在网格间距
+趋于零之前已固定，因此相应的尺度限制不产生损失。
+\end{proof}
+
+\subsection{硬截断的端点误差}
+
+光滑环带与 Hilbert 硬环带之差可表示为两个
+局部化奇核之差。我们写下精确的恒等式，因为
+接下来两节必须估计它们的和，以免对至多
+$2n$ 个端点分别付出一个常数的代价。
+
+置
+\[
+ \psi=k_1*k_1*k_1=-g_3''',\qquad
+ P(v)=2\int_0^v\psi(z)\dd z\quad(v\ge0),\qquad
+ c_0=P(\infty)=2g_3''(0)\ne0.
+\]
+函数 $P$ 具有光滑偶延拓，且在零点处消失至二
+阶。对 $\rho>0$，定义
+\begin{equation}\label{eq:endpoint-kernel}
+ E_\rho(t)=\frac{P(|t|/\rho)-c_0\mathbf1_{\{|t|>\rho\}}}{t},
+\end{equation}
+其中在 $t=0$ 处连续地取值为零。
+利用高斯函数的缩放性质及代换 $z=|t|/\sqrt s$，由
+式 \eqref{eq:smooth-kernels} 得到以下恒等式，其中避开各端点值
+\begin{equation}\label{eq:hard-smooth}
+ I_{\varepsilon,R}(t)
+ =\frac{P(|t|/\varepsilon)-P(|t|/R)}{t}
+ =\frac{c_0}{t}\mathbf1_{\{\varepsilon<|t|<R\}}
+       +E_\varepsilon(t)-E_R(t).
+\end{equation}
+这里 $k_1=-g_1'$，因而由卷积得到 $\psi=-g_3'''$，对
+该导数积分即得所述的 $c_0$ 的值。
+每个 $E_\rho$ 都是具有高斯衰减及
+两个跳跃的核经伸缩所得的奇核。下一节将证明一个频率块估计，
+它能容纳许多这样的跳跃，而不产生与跳跃次数成线性关系的损失。
