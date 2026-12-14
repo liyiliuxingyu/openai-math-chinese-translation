@@ -28,10 +28,40 @@ def verify():
         for name,h in review.get('translations_sha256',{}).items():
             check(digest((root/row['entrypoint']).parent/name)==h,name)
     check(page-1==state['pages']==load('combined-check.json')['pages'],'pages')
+    report=load('combined-check.json')
+    check(state['combined_pdf_sha256']==report['sha256'],'combined sha256')
+    check(report['bookmarks_match'] and report['page_text_size_link_rectangles_and_destinations_match'],'combined')
+    check(report['previous_sha256']==load('combined-check-123.json')['sha256'],'previous')
+    for addition in report['appended']:
+        row=state['papers'][addition['index']-113]
+        check(addition['sha256']==row['pdf_sha256'] and all(row[k]==addition[k] for k in ('first','last')),row['pdf'])
+    check(len(state['papers'])+112==state['completed_count'],'count')
+    check(state['current_total']-state['completed_count']==state['current_remaining'],'remaining')
+    check(state['next_index']==load('next-128.json')['sequence']==state['completed_count']+1,'next')
+    for item in state['supplements']:
+        check(item['counted'] is False and item['index']==123,item['id'])
+        for field in ('original','pdf'):
+            check(digest(root/item[field])==item[field+'_sha256'],item[field])
+        review=load(item['review'])
+        check(item['translated_pages']==review['chinese_pages'],item['id'])
+        for name,h in review['translations_sha256'].items():
+            check(digest((root/item['entrypoint']).parent/name)==h,name)
+    for i in range(123,128):
+        directory=root/'original'/f'{i:04d}'
+        index=load(f'qa/{i:04d}/source_provenance.json')
+        for item in index['source_files']:
+            src=directory/item['path'].removeprefix(index['source_dir']+'/')
+            data=src.read_bytes()
+            check(hashlib.sha1(b'blob %d\0'%len(data)+data).hexdigest()==item['sha'],str(src))
     with (root/'catalogue-748.csv').open(encoding='utf-8-sig') as f:
         data=list(csv.reader(f))[1:]
     check([x[0]for x in data]==[str(i) for i in range(1,749)]+['VP'],'catalogue')
     check(len({x[5]for x in data})==749,'sources')
     check(sum(x[4]=='全文已译' for x in data)==state['completed_count'],'scope')
+    for r in state['papers']:
+        line=data[r['index']-1]
+        check(line[4]=='全文已译',line[0])
+        if r['index']>=124: check(line[3]==r['title_zh'],line[0])
+    check(all(line[0]==line[1] for line in data[:128]),'alignment')
     print('OK',len(sums),'files,',state['completed_count'],'published manuscripts,',state['pages'],'pages')
 if __name__=='__main__': verify()

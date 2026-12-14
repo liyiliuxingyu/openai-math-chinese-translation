@@ -2,7 +2,7 @@
 
 OpenAI 著，原稿日期为 2026 年 10 月 5 日。固定目录第 123 篇，英文题名为 *A conditional abelianity theorem for special fourfold pairs with a half-weight divisor*。
 
-以正式发表的 main.pdf 及 build/source/main.tex 为准。译出四节正文、附录 A、数学主题分类及关键词，保留特殊性假设及对流形阿贝尔性定理的依赖。上游同目录还有独立入口 inertia.tex 和四个 inertia-*.tex 文件。这些文件未被正式主稿调用，已保留原文，尚未另译。 全文按原稿次序排版。文末收录原稿实际引用的 9 条文献，中文题名与原始著录并列。英文书目数据库保留在 references.bib 中，编译调用 references.tex。
+以正式发表的 main.pdf 及 build/source/main.tex 为准。译出四节正文、附录 A、数学主题分类及关键词，保留特殊性假设及对流形阿贝尔性定理的依赖。上游同目录还有独立入口 inertia.tex 和四个 inertia-*.tex 文件。这些文件未被正式主稿调用。[独立附稿中译本](../0123-inertia/) 已另行编译，未计入主稿页数。全文按原稿次序排版。文末收录原稿实际引用的 9 条文献，中文题名与原始著录并列。英文书目数据库保留在 references.bib 中，编译调用 references.tex。
 
 可在本目录执行以下命令。所用引擎为 Tectonic 0.17.0，中文排版采用 ctexart 和 Fandol 字体。首次运行需要取得相应的 TeX 宏包和字体。手工编译无需运行 BibTeX。
 
