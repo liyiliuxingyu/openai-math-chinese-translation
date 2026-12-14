@@ -1,0 +1,115 @@
+\section{缺陷较小时的舍入}\label{sec:rounding}
+
+我们需要对模接近一的系数作舍入，同时控制
+整个圆周上的误差。下面的估计把
+\cite[第~6 节]{OpenAILowerEnvelope2026} 中实数情形的舍入论证推广到指定复
+相位的情形。下面我们引用该文的实矩阵偏差引理，其
+证明采用了 Spencer 的部分着色法 \cite{Spencer1985}
+以及 Lovett 和 Meka 的实向量定理
+\cite[定理~4，见 arXiv:1203.5747v2]{LovettMeka2015}。
+
+\begin{lemma}[实矩阵偏差]\label{lem:matrix-discrepancy}
+存在绝对常数 $C$，使得对于整数 $1\le s\le R$
+及每个 $A\in[-1,1]^{R\times s}$，都存在向量
+$\xi\in\{-1,1\}^s$ 满足
+\[
+ \norm{A\xi}_\infty\le C\sqrt{s\log(2R/s)}.
+\]
+\end{lemma}
+
+\begin{proof}
+这就是 \cite[引理~6.2]{OpenAILowerEnvelope2026}，其陈述适用于
+上述矩形范围内的任意实矩阵。
+\end{proof}
+
+\begin{lemma}[指定相位的舍入]\label{lem:complex-rounding}
+设 $n\ge1$ 为整数，且 $Z_0,\ldots,Z_{n-1}\in\C$ 满足
+$|Z_j|\le1$。写作 $Z_j=d_j|Z_j|$，其中 $|d_j|=1$，取 $d_j=1$ 的约定
+适用于 $Z_j=0$ 的情形。置
+\[
+ \mu=\frac12\sum_{j=0}^{n-1}(1-|Z_j|).
+\]
+存在 $\eta_j\in\{d_j,-d_j\}$，使得
+\begin{equation}\label{eq:complex-rounding}
+ \sup_{t\in\T}\left|\sum_{j=0}^{n-1}(\eta_j-Z_j)\e(jt)\right|
+ \le C\left(1+\sqrt{\mu\log(80n/\mu)}\right),
+\end{equation}
+其中 $C$ 是绝对常数。当
+$\mu=0$ 时根号项取零，此时误差可以为零。输入为实数时，输出为
+实符号。同一估计对任意由 $n$ 个连续
+整数频率组成的区间成立。
+\end{lemma}
+
+\begin{proof}
+若 $\mu=0$，取 $\eta_j=Z_j$。设 $\mu>0$，置
+$p_j=(1-|Z_j|)/2$。则 $0\le p_j\le1/2$ 且 $\sum_jp_j=\mu$。
+在网格 $t_\ell=\ell/(20n)$（$0\le\ell<20n$）上构造实矩阵，
+其行数为 $R=40n$，令
+\[
+ A_{2\ell,j}=\Re\bigl(d_j\e(jt_\ell)\bigr),\qquad
+ A_{2\ell+1,j}=\Im\bigl(d_j\e(jt_\ell)\bigr).
+\]
+每个元素均属于 $[-1,1]$。我们将 $p$ 舍入为
+$\{0,1\}^n$ 中的向量，同时维持其总质量的上界。
+
+选取整数 $J\ge1$ 使得 $n2^{-J}\le1$，先置
+$p_j^{(J)}=2^{-J}\lfloor2^Jp_j\rfloor$。这一步产生的误差至多为 $1$，这里的误差
+为 $\norm{A(p^{(J)}-p)}_\infty$，且质量不会增加。
+在阶段 $h=J,\ldots,1$，令 $S_h$ 由使得
+$2^hp_j^{(h)}$ 为奇数的坐标组成，记 $s_h=|S_h|$。若 $s_h=0$，则保持该
+向量不变。否则，应用引理~\ref{lem:matrix-discrepancy}，
+取由 $S_h$ 中的指标指定的各列。必要时将所得符号全部反转，
+使其和非正，并置
+\[
+ p_j^{(h-1)}=
+ \begin{cases}
+ p_j^{(h)}+2^{-h}\xi_j,&j\in S_h,\\
+ p_j^{(h)},&j\notin S_h.
+ \end{cases}
+\]
+$2^{-h}$ 的奇数倍若属于 $[0,1]$，则介于 $2^{-h}$ 与
+$1-2^{-h}$ 之间。因此无论向哪个方向改动，结果都仍在 $[0,1]$ 内，且位于
+下一级更粗的网格上。总质量仍然至多为 $\mu$，而
+同时反转所有符号不改变偏差的绝对值。
+特别地，每个活动坐标的质量至少为 $2^{-h}$，所以
+\[
+ s_h\le\min(n,2^h\mu),\qquad
+ \norm{A(p^{(h-1)}-p^{(h)})}_\infty
+ \le C2^{-h}\sqrt{s_h\log(80n/s_h)}.
+\]
+最后一个不等式只在非空阶段使用。利用
+$s\log(80n/s)$ 在 $(0,n]$ 上的单调性，得
+\[
+ s_h\log(80n/s_h)\le2^h\mu\log(80n/\mu).
+\]
+当 $2^h\mu>n$ 时，左端使用上界 $n\log80$，右端使用
+$\mu\le n/2$。对各步误差构成的几何级数求和，
+记 $p'=p^{(0)}\in\{0,1\}^n$，得到
+\begin{equation}\label{eq:rounding-matrix-error}
+ \norm{A(p'-p)}_\infty
+ \le1+C\sqrt{\mu\log(80n/\mu)}.
+\end{equation}
+
+置 $\eta_j=d_j(1-2p'_j)$ 和
+$Q(z)=\sum_{j=0}^{n-1}(\eta_j-Z_j)z^j$。
+$Q(\e(t_\ell))$ 的实部和虚部的绝对值都以
+\eqref{eq:rounding-matrix-error} 左端的两倍为界。因此，所述
+误差界在网格上成立。
+为了过渡到圆周，令 $S=\max_{|z|=1}|Q(z)|$。由最大值原理，
+并将它也用于反序多项式，得到
+\[
+ |Q(z)|\le S\max(1,|z|^{n-1}),\qquad
+ \max_{|z|\le1+1/n}|Q(z)|\le\exp(1)S.
+\]
+因此，在以单位圆周上的点为中心、半径为 $1/n$ 的圆盘中应用 Cauchy 估计
+得到
+\[
+ \left|\frac{d}{dt}Q(\e(t))\right|\le2\pi\exp(1)nS.
+\]
+$\T$ 的每一点与网格的距离都不超过 $1/(40n)$。因此
+$S\le\max_\ell|Q(\e(t_\ell))|+(\pi\exp(1)/20)S$。
+由于 $\pi\exp(1)/20<1$，这就证明了
+\eqref{eq:complex-rounding}。乘以一个模为一的单项式
+即可处理经过平移的连续频率。当输入为实数时，
+所有 $d_j$ 都是符号，因而输出也都是符号。
+\end{proof}

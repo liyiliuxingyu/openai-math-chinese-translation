@@ -1,0 +1,255 @@
+\section{具有平衡系数的实值辅助函数}\label{sec:balanced}
+
+波的构造将用到一个有界实值三角多项式，
+其系数的模接近相应频率
+权重的平方根。这些权重必须形如 $|a\cdot v|$，其中
+$a$ 为 Fourier 频率，$v$ 为一个公共向量。我们改造了如下文献中的辅助环面构造
+\cite[第~2~节]{OpenAILowerEnvelope2026}。增加的步骤是
+把每个展布因子的系数舍入为具有相同模的数。
+
+\begin{proposition}\label{prop:balanced}
+对每个 $0<\delta<1/100$，都存在整数 $m\ge2$、实值
+三角多项式 $F$（定义在 $\T^m$ 上）及 $v\in\R^m$，满足
+以下性质。其 Fourier 支撑集
+$\mathcal A\subset\Z^m\setminus\{0\}$ 由至少两对
+$\{a,-a\}$ 组成，不同对互不平行。若记
+\[
+ c_a=\widehat F(a),\qquad \lambda_a=a\cdot v,\qquad w_a=|\lambda_a|,
+\]
+则对某个绝对常数 $C$，有
+\begin{equation}\label{eq:balanced}
+ \begin{gathered}
+ \norm F_\infty\le1+\delta,\qquad w_a>0,\\
+ 1-C\delta\le\sum_{a\in\mathcal A}w_a<1,\qquad
+ 1\le\frac{|c_a|}{\sqrt{w_a}}\le1+C\delta
+ \quad(a\in\mathcal A).
+ \end{gathered}
+\end{equation}
+\eqref{eq:balanced} 中的系数比值也都至多为 $2$。
+\end{proposition}
+
+我们先构造若干一维因子，用以把每个
+原频率展布到一个盒子中。要求每个系数
+具有相同的模，使得稍后与 $w_a$ 的比较是精确的。
+
+\begin{lemma}[系数等模的展布]
+\label{lem:equal-modulus-spreading}
+设 $\mathcal B\subset\R\setminus\{0\}$ 为有限集，且在取
+相反数下不变。对每个 $\alpha>0$，存在实值函数
+$g\in C_c^\infty((-1/2,1/2))$，且 $0\le g\le1$，使得对每个
+充分大的实数 $T$ 和每个 $\beta\in\mathcal B$，都存在
+三角多项式
+\[
+ f_\beta(y)=\sum_{|u|\le\lfloor T|\beta|/2\rfloor}a_{\beta,u}\e(uy),
+ \qquad
+ |a_{\beta,u}|=L_\beta^{-1/2},\qquad
+ L_\beta=2\lfloor T|\beta|/2\rfloor+1,
+\]
+满足
+\begin{equation}\label{eq:spreading-approximation}
+ \norm{f_\beta-g(\,\cdot\,)\e(T\beta(\,\cdot\,)^2/2)}_\infty\le\alpha.
+\end{equation}
+这里的目标函数由 $[-1/2,1/2]$ 上的函数作周期延拓得到，且
+可作选取使得 $f_{-\beta}=\overline{f_\beta}$。
+\end{lemma}
+
+\begin{proof}
+选取 $0<q<1/4$，稍后将依 $\alpha$ 的值加以固定，然后
+选取上述 $g$ 使得 $\int g^2\ge1-q$。
+对固定的 $\beta\in\mathcal B$，记
+\[
+ I_\beta(u)=\int_{-1/2}^{1/2}g(y)\e(T\beta y^2/2-uy)\,dy
+ \qquad(u\in\Z).
+\]
+由引理~\ref{lem:quadratic} 以及 $L_\beta/(T|\beta|)\to1$，得到关于
+$u$ 一致的估计
+\begin{equation}\label{eq:spreading-coefficient-bound}
+ \sqrt{L_\beta}|I_\beta(u)|\le1+q
+\end{equation}
+只要 $T$ 充分大。
+指定区间外的各系数的绝对值之和
+很小。事实上，$\supp g$ 与两个端点都相隔正距离，
+因此在该支撑集的某个邻域上，
+\[
+ |T\beta y-u|\ge c_{g,\beta}(T+|u|)
+ \quad\text{若 }|u|>T|\beta|/2.
+\]
+作两次分部积分，无边界项，得到在该处有
+$|I_\beta(u)|\le C_{g,\beta}(T+|u|)^{-2}$。由于
+$T\beta y-u$ 的导数为 $T\beta$，因此这些积分所产生的各项都满足
+此界。于是
+\begin{equation}\label{eq:spreading-tail}
+ \sum_{|u|>\lfloor T|\beta|/2\rfloor}|I_\beta(u)|=O_{g,\beta}(T^{-1}).
+\end{equation}
+
+对保留的各指标，定义
+$Z_u=\sqrt{L_\beta}I_\beta(u)/(1+q)$。
+由 \eqref{eq:spreading-coefficient-bound}，有 $|Z_u|\le1$。
+由 Parseval 恒等式及 \eqref{eq:spreading-tail} 可知，对充分大的 $T$，
+\[
+ \frac1{L_\beta}\sum_u|Z_u|^2\ge\frac{1-2q}{(1+q)^2}.
+\]
+由于 $1-|Z_u|\le1-|Z_u|^2$，缺陷量
+$\mu=\frac12\sum_u(1-|Z_u|)$ 满足
+\[
+ \frac{\mu}{L_\beta}\le\frac{4q+q^2}{2(1+q)^2}\le2q<1/2.
+\]
+在这个连续的频率区间上应用引理~\ref{lem:complex-rounding}，
+并将其结论除以 $\sqrt{L_\beta}$。由此得到
+模为一的复数 $\eta_u$。它们对应的多项式
+$f_\beta(y)=\sum_u L_\beta^{-1/2}\eta_u\e(uy)$ 满足
+\[
+ \norm{f_\beta-\frac1{1+q}\sum_u I_\beta(u)\e(u\,\cdot)}_\infty
+ \le C\left(L_\beta^{-1/2}+\sqrt{q\log(80/q)}\right).
+\]
+事实上，当 $x=\mu/L_\beta>0$ 时，由单调性得
+$x\log(80/x)\le2q\log(40/q)\le2q\log(80/q)$。零缺陷
+情形由舍入引理直接推出。根据 \eqref{eq:spreading-tail}，舍入前的多项式
+与目标函数之差的上确界范数至多为 $q+o(1)$。
+先选取 $q$ 充分小，再固定 $g$，最后取 $T$ 充分大。
+所得误差至多为 $\alpha$。
+所有估计对有限集 $\mathcal B$ 同时成立。
+对正的 $\beta$ 构造这些多项式，并置
+$f_{-\beta}=\overline{f_\beta}$。由于目标函数互为共轭，且
+频率区间对称，因此所有结论仍然成立。
+\end{proof}
+
+\begin{proof}[命题~\ref{prop:balanced} 的证明]
+我们先构造一个实值多项式，使其范数至多为一，且
+$L^2$ 范数的平方接近一。从 $p_0=0$ 开始，依次定义
+\[
+ p_j(y_1,\ldots,y_j)
+ =p_{j-1}(y_1,\ldots,y_{j-1})
+  +\tfrac12(1-p_{j-1}(y_1,\ldots,y_{j-1})^2)\cos(2\pi y_j).
+\]
+这些多项式均值为零，且满足 $|p_j|\le1$，因为
+$(1-r^2)/2\le1-|r|$ 对 $|r|\le1$ 成立。
+记 $M_j=\int p_j^2$，对新坐标积分，得到
+\[
+ M_j-M_{j-1}=\tfrac18\int(1-p_{j-1}^2)^2
+ \ge\tfrac18(1-M_{j-1})^2.
+\]
+因此 $M_j\uparrow1$，因为如果极限小于一，各增量就会
+一致地与零相隔正距离。固定 $d\ge2$ 使得 $M_d\ge1-\delta$，并写成
+\[
+ p_d(y)=\sum_{s\in\mathcal S}b_s\e(s\cdot y),
+ \qquad b_s\ne0.
+\]
+零不属于 $\mathcal S$，因为 $p_d$ 的均值为零。每一步中，
+旧频率增加一个取值为零的末坐标并保留下来，
+而新频率的末坐标为 $1$ 或 $-1$。因此每个
+$s\in\mathcal S$ 的最后一个非零坐标为 $1$ 或 $-1$。
+所以 $\mathcal S$ 中平行的元素至多相差一个符号。
+来自第一个坐标的那一对频率始终保留，第二步又引入
+另一对，因为 $\int(1-p_1^2)>0$。
+为这些正负对选取代表元 $s_1,\ldots,s_D$。
+
+接下来选取各频率盒的大小。选择向量
+$\gamma\in\R^d$，使之落在有限多个超平面 $s^\perp$ 之外，并
+置 $\rho_s=|s\cdot\gamma|>0$。位于 $s$ 上方的盒子所含
+频率的个数应当近似正比于 $|b_s|^2/\rho_s$。
+这样，等模展布使得每个系数的模平方都近似
+正比于 $\rho_s$，从而与向量 $v$ 所给出的权重相匹配，该向量
+正比于 $(\gamma,0)$。我们将选取向量
+$W_1,\ldots,W_D\in\R^d$，使得投影 $s\cdot W_j$ 非零，并将
+这些投影用作展布参数。这样，位于 $s$ 上方的盒子
+的大小将渐近等于 $T^D\prod_j|s\cdot W_j|$。因此，我们要求
+这些乘积近似等于 $\tau|b_s|^2/\rho_s$，这里使用同一个
+小的正参数 $\tau$，对所有 $s$ 均如此。
+
+对每个 $j$，选择 $W_j^0\in s_j^\perp$，使其不与任何其他
+代表元正交。这是可能的，因为 $d\ge2$ 且这些代表元
+两两不平行，因此只需排除有限多个
+$s_j^\perp$ 的真子空间。选择 $W_j^1\in\R^d$ 使得
+\[
+ s_j\cdot W_j^1
+ =\frac{|b_{s_j}|^2}
+ {\rho_{s_j}\prod_{\ell\ne j}|s_j\cdot W_\ell^0|}.
+\]
+置 $W_j=W_j^0+\tau W_j^1$。当 $\tau\downarrow0$ 时，
+\[
+ \frac1\tau\prod_{j=1}^D|s\cdot W_j|
+ \longrightarrow\frac{|b_s|^2}{\rho_s}
+ \qquad(s\in\mathcal S).
+\]
+事实上，恰好只有与 $\{s,-s\}$ 的代表元对应的因子
+在 $\tau=0$ 时为零，而它的一阶系数正是刚才指定的。
+固定 $\tau>0$ 充分小，使得所有因子均非零，且若记
+$\beta_{s,j}=s\cdot W_j$ 及 $\Delta_s=\prod_j|\beta_{s,j}|$，则
+\begin{equation}\label{eq:projection-products}
+ (1-\delta)\frac{\tau|b_s|^2}{\rho_s}
+ \le\Delta_s\le
+ (1+\delta)\frac{\tau|b_s|^2}{\rho_s}
+ \qquad(s\in\mathcal S).
+\end{equation}
+
+现在所有这些数据都已固定。应用
+引理~\ref{lem:equal-modulus-spreading} 于非零数
+$\beta_{s,j}$ 构成的有限列表，选取 $\alpha>0$ 充分小，使得
+\begin{equation}\label{eq:balanced-product-error}
+ \left(\sum_{s\in\mathcal S}|b_s|\right)
+ D\alpha(1+\alpha)^{D-1}\le\delta.
+\end{equation}
+用所得的公共截断函数 $g$ 和充分大的 $T$ 定义
+\[
+ F(y,z)=\sum_{s\in\mathcal S}b_s\e(s\cdot y)
+                  \prod_{j=1}^D f_{\beta_{s,j}}(z_j),
+ \qquad (y,z)\in\T^d\times\T^D.
+\]
+由各因子的共轭条件和
+$b_{-s}=\overline{b_s}$ 可知 $F$ 是实值的。
+若把每个因子替换为其目标函数，得到的函数就是
+\[
+ \left(\prod_{j=1}^Dg(z_j)\right)
+ p_d\left(y+\frac T2\sum_{j=1}^D W_jz_j^2\right),
+\]
+其中 $z_j$ 取在 $[-1/2,1/2]$ 内的代表元。各截断函数在
+端点附近为零，故此表达式在环面上良定义，且
+范数至多为一。利用乘积的逐项相消估计可知，它与
+$F$ 之间的距离以 \eqref{eq:balanced-product-error} 左端为界。
+因此 $\norm F_\infty\le1+\delta$。
+
+在每个旧频率 $s$ 上方，$F$ 的 Fourier 支撑集就是整个盒子
+\[
+ a=(s,u_1,\ldots,u_D),\qquad
+ |u_j|\le\lfloor T|\beta_{s,j}|/2\rfloor.
+\]
+这个盒子含有 $n_s=\prod_jL_{\beta_{s,j}}$ 个元素，每个元素的系数
+的模为 $|b_s|/\sqrt{n_s}$。不同旧频率给出互不相交的
+盒子，因此列出的每个系数都非零。若所得的两个
+频率平行，则由其 $s$ 坐标可知比例
+因子只能是 $1$ 或 $-1$，故这两个频率相等或互为相反数。仍有
+至少两个正负对，且没有零频率。
+
+由于 $L_\beta/(T|\beta|)\to1$，增大 $T$ 使得
+\begin{equation}\label{eq:box-sizes}
+ (1-\delta)T^D\Delta_s\le n_s\le(1+\delta)T^D\Delta_s
+ \qquad(s\in\mathcal S),
+\end{equation}
+并在 $T$ 取此值时选取逼近函数。这样做是允许的，
+因为展布引理对每个充分大的 $T$ 都成立。
+固定 $T$，置 $m=d+D$，并取
+\[
+ v=\left(\frac{\gamma}{\tau T^D(1+\delta)^3},0\right)\in\R^{d+D}.
+\]
+对每个频率 $a$，若它位于 $s$ 上方，则其权重为
+$w_a=\rho_s/(\tau T^D(1+\delta)^3)>0$。
+结合 \eqref{eq:projection-products} 与 \eqref{eq:box-sizes} 得到
+\begin{align}
+ \frac{(1-\delta)^2}{(1+\delta)^3}|b_s|^2
+ &\le\sum_{a\text{ 位于 }s\text{ 上方}}w_a\le\frac{|b_s|^2}{1+\delta},
+ \label{eq:balanced-weight-bounds}\\
+ 1+\delta&\le\frac{|c_a|^2}{w_a}
+ \le\frac{(1+\delta)^3}{(1-\delta)^2}.
+ \label{eq:balanced-ratio-bounds}
+\end{align}
+最后，$1-\delta\le\sum_s|b_s|^2=M_d\le1$，因此总权重位于
+$(1-\delta)^3/(1+\delta)^3$ 和 $1/(1+\delta)$ 之间。
+\eqref{eq:balanced-ratio-bounds} 中的比值界蕴含
+$1\le|c_a|/\sqrt{w_a}\le1+C\delta$，且该上界小于
+$2$，只要 $0<\delta<1/100$。这就得到了
+\eqref{eq:balanced} 中的全部断言。各项的选取顺序为
+$\delta$、$p_d$、$\gamma$、$(W_j^0,W_j^1)$、$\tau$、$\alpha$、$g$、$T$。
+特别地，整个辅助构造在选定
+多项式长度之前就已固定。
+\end{proof}
