@@ -196,6 +196,8 @@ def features(s):
                   r"\text{fixed improvement below the time exponent \(s\) at one transition}")
     s = s.replace(r"\text{gives a fixed improvement below \(\gamma\) for the diagram.}",
                   r"\text{gives fixed improvement below \(\gamma\) for the diagram.}")
+    s = s.replace("node[above,text=black] {$C_t$ 处的位置};",
+                  "node[above,text=black] {position at $C_t$};")
     maths = [m.group() for m in MATH.finditer(s)]
     if re.search(r"(?<!\\)\$|(?<!\\)\\[\[\]()]", MATH.sub("", s)):
         raise ValueError("unpaired math delimiters")
@@ -234,6 +236,12 @@ def compare(original, translated, *, pending=()):
     errors, files, totals = [], {}, Counter()
     labels, keys, refs, cited, included = [], [], set(), set(), set()
     en = {x.relative_to(original).as_posix() for x in original.rglob("*.tex")}
+    # Bundled pdfTeX glyph table, compiled for the English PDF only.
+    bundled = "vendor/texdeps/texmf/tex/generic/pdftex/glyphtounicode.tex"
+    if bundled in en:
+        if read(original / bundled)[1] != "d60a4ce13159e674114982753354dae758da06760f7b6be220da8caa3a144ce8":
+            raise ValueError("Unexpected pdfTeX glyph table")
+        en.remove(bundled)
     zh = {x.relative_to(translated).as_posix() for x in translated.rglob("*.tex")}
     entry = "paper.tex" if "paper.tex" in en else "main.tex"
     if entry not in en:
@@ -242,13 +250,13 @@ def compare(original, translated, *, pending=()):
     # Retain the original bibliography ordering and every printed field.
     # The .bib source has additional metadata not emitted by plain.bst.
     main_source = read(original / entry)[0]
-    bib = re.search(r"\\bibliography\{(references(?:/references)?|refs)\}", main_source)
+    bib = re.search(r"\\bibliography\{(references(?:/references)?|refs|bibliography)\}", main_source)
     bibtex = bool(bib)
     if bibtex:
         bibfile = bib[1] + ".bib"
         styles = re.findall(r"\\bibliographystyle\{([^}]+)\}", main_source)
         if len(styles) != 1 or (styles[0],bib[1]) not in {
-            ("alphaurl","references/references"), ("amsplain","references/references"), ("amsplain","references"), ("plain","references"), ("plain","refs"), ("plainnat","references")
+            ("alphaurl","references/references"), ("amsplain","references/references"), ("amsplain","references"), ("plain","references"), ("plain","refs"), ("plainnat","references"), ("plainnat","bibliography")
         }:
             raise ValueError("Unexpected BibTeX style or bibliography path")
         style = styles[0]
@@ -339,6 +347,8 @@ def compare(original, translated, *, pending=()):
             b = "".join(r"\input{" + path + "}" for path in modules(pb)) + b
             if bibtex:
                 # Check style and path separately; only normalize the citation loader.
+                if bib[1] == "bibliography":
+                    a = a.replace(r"\bibliography{bibliography}", r"\bibliography{references}")
                 if bib[1] == "refs":
                     a = a.replace(r"\bibliography{refs}", r"\bibliography{references}")
                 if style == "plainnat":
@@ -412,7 +422,11 @@ def compare(original, translated, *, pending=()):
                     errors.append([name, idx, "plainnat bibliography preamble altered"])
             elif not HAN.search(y) and x.strip() != y.strip() and re.search(r"[A-Za-z]{4}", x):
                 errors.append([name, idx, "missing Chinese prose"])
-            elif not HAN.search(y) and re.search(r"\b[a-zA-Z]{3,}\s+[a-zA-Z]{3,}\b", x):
+            elif not HAN.search(y) and re.search(
+                r"\b[a-zA-Z]{3,}\s+[a-zA-Z]{3,}\b",
+                # Standalone drawing options include "line width" and "inner sep".
+                # Skip only the options, not the nodes or any caption.
+                re.sub(r"\\begin\{tikzpicture\}\[[^\]]*\]", "", x)):
                 errors.append([name, idx, "untranslated block"])
             if any(re.search(r"[A-Za-z]{3}", MATH.sub("", label)) and not HAN.search(tr)
                    for (_, label), (_, tr) in zip(NODE.findall(x), NODE.findall(y))):

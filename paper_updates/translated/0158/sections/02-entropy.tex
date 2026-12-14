@@ -1,0 +1,813 @@
+\section{有限熵、条件化及向剖面的过渡}
+\label{sec:entropy}
+
+几何论证将用到条件点群体和参数
+群体，在固定标号之后，其质量必须仍然受控。
+我们先建立保证这些操作合理的有限概率
+估计，再说明如何过渡到极限熵剖面。
+有限情形的各断言中，所有概率空间均为有限空间，
+其基数可以依赖于 $\eps$。置 $\ell=\log(1/\eps)$，并
+用 $\Entn,\Mutn$ 分别表示取自然对数的熵和互信息，
+其中 $\Ent=\Entn/\ell$ 且 $\Mut=\Mutn/\ell$。
+精确粒子指标 $T$ 的字母表可以任意大，
+无须对其熵给出界。每个比较测度都
+明确指定，不必是被估计分布的边缘分布。
+
+\subsection{父字母表不受限制时的熵估计}
+
+我们采用通常的有限熵与相对熵约定
+\citep{Shannon1948,KullbackLeibler1951}。条件副本与熵的
+次模性也在 Tao 的熵演算中发挥作用
+\citep{Tao2010Entropy}。下文将证明这里所需的比较界和
+保留界。
+
+我们使用链式法则、条件互信息的非负性，
+以及 $\Entn(X)\le\log|\mathcal X|$，其中观测的取值空间为 $\mathcal X$。
+下面给出将要用到的具体推论，包括定量的限制
+估计。
+
+\begin{lemma}[确定性、质量和限制]
+\label{lem:entropy-restriction}
+设 $A,B,D,T$ 为有限观测。
+则
+\begin{align}
+ \Mutn(T;B)&\le\Mutn(T;A)+\Entn(B\mid A),\label{eq:entropy-determination}\\
+ |\Entn(B\mid T)-\Entn(A\mid T)|
+ &\le\Entn(B\mid A)+\Entn(A\mid B).\label{eq:entropy-change}
+\end{align}
+若除去概率为 $\zeta$ 的一个事件后，$B$ 至多有 $N$ 个可能
+取值（给定 $A$），且 $|\mathcal B|\le M$，则
+\begin{equation}
+ \Entn(B\mid A)\le\log2+\log N+\zeta\log M.
+ \label{eq:entropy-ambiguity}
+\end{equation}
+对非负数 $m_b$，若 $m_b>0$ 在 $B$ 的支撑上成立，则
+\begin{equation}
+ \Entn(B)+\mathbb E\log m_B\le\log\sum_bm_b.
+ \label{eq:entropy-masses}
+\end{equation}
+最后，设 $\mathsf P,\mathsf Q$ 为同一个空间上的分布，满足
+$\mathsf Q\le K\mathsf P$、$K\ge1$。对任意 $B,D$，有
+\begin{align}
+ \Entn^{\mathsf Q}(D\mid B)
+ &=\mathbb E_{\mathsf Q}[-\log\mathsf P(D\mid B)]
+   -\mathbb E_{\mathsf Q_B}
+     \KL(\mathsf Q_{D\mid B}\Vert\mathsf P_{D\mid B}),\label{eq:conditional-kl}\\
+ \mathbb E_{\mathsf Q_B}
+     \KL(\mathsf Q_{D\mid B}\Vert\mathsf P_{D\mid B})
+ &\le\log K.\label{eq:conditional-kl-bound}
+\end{align}
+特别地，限制到一个关于 $\mathsf P$ 的质量为 $m>0$ 的事件，
+在 \eqref{eq:conditional-kl-bound} 中的代价至多为 $\log(1/m)$。
+这些估计都与 $B$ 或 $T$ 的基数无关。
+\end{lemma}
+
+\begin{proof}
+由链式法则得到
+$\Mutn(T;B)\le\Mutn(T;A,B)
+=\Mutn(T;A)+\Mutn(T;B\mid A)$，这就证明了
+\eqref{eq:entropy-determination}。将链式法则以两种顺序应用于
+$\Entn(A,B\mid T)$，得到
+\eqref{eq:entropy-change}。附加例外事件的示性函数的
+代价至多为 $\log2$，分别以其两个取值为条件得到
+\eqref{eq:entropy-ambiguity}。为证 \eqref{eq:entropy-masses}，将
+$m$ 归一化为概率分布，并利用
+$B$ 的分布相对于该分布的相对熵的非负性。展开条件相对熵得到
+\eqref{eq:conditional-kl}。其期望至多为
+$\KL(\mathsf Q_{B,D}\Vert\mathsf P_{B,D})$，而由取边缘分布可知，
+后者至多为 $\KL(\mathsf Q\Vert\mathsf P)\le\log K$。
+\end{proof}
+
+当 \eqref{eq:entropy-ambiguity} 的右端
+除以 $\ell$ 后趋于零时，称这种确定具有\emph{零代价}。
+这包括可比的平移网格之间只存在有界多种可能的情形，
+前提是记录了平移量。当 $|\mathcal B|\le\eps^{-C}$ 时，
+对末项而言，例外概率趋于零就已足够。
+
+\begin{lemma}[支配与以典型单元为条件的条件化]
+\label{lem:typical-conditioning}
+设 $\mathsf U,\mathsf V$ 是同一有限空间上的概率分布，
+满足 $\mathsf U\le A\mathsf V$、$A\ge1$，并设 $C$ 为有限观测。
+对 $0<\eta<1$，有
+\begin{equation}
+ \mathsf U_C\{c:\mathsf U_C(c)<\eta\mathsf V_C(c)\}\le\eta.
+ \label{eq:conditioning-likelihood}
+\end{equation}
+对其余每个关于 $\mathsf U_C$ 具有正概率的取值，有
+\[
+ \mathsf U(\,\cdot\mid C=c)
+ \le \frac A\eta\,\mathsf V(\,\cdot\mid C=c).
+\]
+该估计与 $C$ 的取值数无关。
+
+特别地，设 $\mathsf P$ 为有限分布，设 $\mathcal E$ 的
+质量为 $m=\mathsf P(\mathcal E)>0$，并置
+$\mathsf U=\mathsf P(\,\cdot\mid\mathcal E)$ 及
+$r_C(c)=\mathsf P(\mathcal E\mid C=c)$。则
+\begin{equation}
+ \begin{gathered}
+ \mathsf U_C(c)=\frac{\mathsf P_C(c)r_C(c)}m,\qquad
+ \mathsf U_C\{r_C<t\}\le\frac tm\quad(t>0),\\
+ \mathsf U(\,\cdot\mid C=c)
+ \le r_C(c)^{-1}\mathsf P(\,\cdot\mid C=c).
+ \end{gathered}
+ \label{eq:retention-fibers}
+\end{equation}
+最后一个不等式针对正 $\mathsf U_C$ 质量的纤维而言。
+因此，对 $0<\eta_0<1$，除去 $\mathsf U_C$ 质量为 $\eta_0$ 的部分后，这些纤维的
+支配常数至多为 $(m\eta_0)^{-1}$。
+
+再设 $C$ 是有限父观测
+$X$ 的函数，并记 $r_X(x)=\mathsf P(\mathcal E\mid X=x)$。在每个
+正质量的 $C=c$ 纤维上，对 $0<\eta_1<1$，有
+\begin{equation}
+ \mathsf U\{r_X(X)<\eta_1r_C(c)\mid C=c\}\le\eta_1.
+ \label{eq:nested-retention-fibers}
+\end{equation}
+去掉这些父取值并不改变在给定
+$X$ 时的条件分布。设 $d_-\le d_+$ 为实数。若有限子观测 $Y$
+在每个 $(X,Y)$ 取值（在 $\mathcal E$ 中达到）上满足
+\[
+ d_-\le-\ell^{-1}\log\mathsf P(Y\mid X)\le d_+,
+ \qquad \ell=\log(1/\eps),
+\]
+则每个父取值对应的保留子取值至多有 $\eps^{-d_+}$ 个，
+并且记 $\mathsf U_c=\mathsf U(\,\cdot\mid C=c)$，有
+\begin{equation}
+ d_- -\frac{\log(1/r_C(c))}{\ell}
+ \le \Ent^{\mathsf U_c}(Y\mid X)\le d_+.
+ \label{eq:typical-cell-entropy}
+\end{equation}
+更准确地说，除去 $\mathsf U_c$ 质量至多为 $\eta_1+\eta_2$ 的部分后，
+\begin{equation}
+ d_- -\frac{\log(1/(\eta_1r_C(c)))}{\ell}
+ \le-\ell^{-1}\log\mathsf U_c(Y\mid X)
+ \le d_+ +\frac{\log(1/\eta_2)}{\ell},
+ \qquad 0<\eta_2<1.
+ \label{eq:typical-cell-surprise}
+\end{equation}
+这些结论涉及保留的支撑和抽样所得的
+条件取值，并未对每个
+未经裁剪的子取值断言质量下界。
+\end{lemma}
+
+\begin{proof}
+将 $\mathsf U_C(c)<\eta\mathsf V_C(c)$ 对所列的
+取值求和即证 \eqref{eq:conditioning-likelihood}。在其补集上，
+将 $\mathsf U(\omega)\le A\mathsf V(\omega)$ 除以
+$\mathsf U_C(c)\ge\eta\mathsf V_C(c)$。这就证明了第一部分。
+对于事件限制，上面给出的 $\mathsf U_C$ 的恒等式
+精确成立。对 $r_C<t$ 求和即证
+\eqref{eq:retention-fibers} 的第二个断言。以 $\mathcal E$ 为条件，在一个
+$C$ 纤维内作条件化即证第三个断言。
+
+由于 $C$ 由 $X$ 确定，在正质量的 $C=c$ 纤维上有
+\[
+ \mathsf U_{X\mid c}(x)
+ =\mathsf P_{X\mid c}(x)\frac{r_X(x)}{r_C(c)}.
+\]
+对 $r_X<\eta_1r_C(c)$ 求和得到
+\eqref{eq:nested-retention-fibers}。在这一纤维上，子观测原来的条件
+分布仍为 $\mathsf P(Y\mid X)$。
+由 $\mathcal E$ 上的自信息量上界可得
+$\mathsf P(y\mid x)\ge\eps^{d_+}$ 对每个保留的子取值成立，故将
+这些质量求和即可得到支撑计数。应用
+引理~\ref{lem:entropy-restriction} 于
+$\mathsf U_c\le r_C(c)^{-1}\mathsf P(\,\cdot\mid C=c)$，得到
+\eqref{eq:typical-cell-entropy} 中的下界，支撑计数给出其
+上界。
+
+对保留的父取值，有
+\[
+ \mathsf U_c(y\mid x)
+ =\frac{\mathsf P(Y=y,\mathcal E\mid X=x)}{r_X(x)}
+ \le\frac{\mathsf P(y\mid x)}{r_X(x)}.
+\]
+在 \eqref{eq:nested-retention-fibers} 中保留的父取值上，
+该式至多为 $\eps^{d_-}/(\eta_1r_C(c))$。
+在任一父纤维上，支撑计数给出的上界为 $\eta_2$，它控制的量为
+以下子取值的 $\mathsf U_c$ 质量，即满足
+$\mathsf U_c(y\mid x)<\eta_2\eps^{d_+}$ 的子取值的质量。由这两个例外集
+得到 \eqref{eq:typical-cell-surprise}。
+\end{proof}
+
+\begin{lemma}[有限分拆与重抽样]
+\label{lem:entropy-splitting}
+对任意有限标签 $Q$，
+\begin{align*}
+ 0\le\Entn(D\mid B)-\Entn(D\mid B,Q)&\le\Entn(Q),\\
+ |\Mutn(T;D\mid Q)-\Mutn(T;D)|&\le\Entn(Q),\\
+ \Mutn(U;V\mid Z,Q)&\le\Mutn(U;V\mid Z)+\Entn(Q).
+\end{align*}
+左边的条件量为各个标签纤维
+上的量的平均值。若 $U,V$ 在给定
+$Z$ 后关于 $\mathsf P$ 条件独立，且 $\mathsf R\le K\mathsf P$，则
+\[
+ \Mutn^{\mathsf R}(U;V\mid Z)\le\log K.
+\]
+给定 $(T,C,V)$ 的一个联合分布和一个核 $\kappa(u\mid T,C)$，
+可用此核添入 $U$，同时保持原联合
+分布不变。新添的 $U$ 与 $V$ 在给定 $(T,C)$ 时条件独立，
+且其与 $(T,C)$ 的联合分布为指定的核分布。
+\end{lemma}
+
+\begin{proof}
+第一个差等于 $\Mutn(D;Q\mid B)$。
+对于第二个差，由链式法则得到
+\[
+ \Mutn(T;D\mid Q)-\Mutn(T;D)
+ =\Mutn(T;Q\mid D)-\Mutn(T;Q),
+\]
+即 $[0,\Entn(Q)]$ 中两个数的差。
+类似地，
+\[
+ \Mutn(U;V\mid Z,Q)-\Mutn(U;V\mid Z)
+ =\Mutn(U;Q\mid V,Z)-\Mutn(U;Q\mid Z)
+ \le\Entn(Q).
+\]
+对受支配的分布，将其相对于
+$\mathsf P_{U\mid Z}\otimes\mathsf P_{V\mid Z}$ 的条件相对熵分解为条件
+互信息与两个非负的边缘相对熵
+之和。其平均值至多为
+$\KL(\mathsf R_{U,V,Z}\Vert\mathsf P_{U,V,Z})\le\log K$。
+最后，重抽样后的联合分布恰为
+$\mathsf P(t,c,v)\kappa(u\mid t,c)$，求和及条件化即可证明
+其全部所述性质。
+\end{proof}
+
+\begin{lemma}[有限均匀化]
+\label{lem:homogenization}
+固定分布 $\mathsf P$、有限列表 $(X_j,Y_j)$（$1\le j\le q$），
+以及数 $A_j\ge0$ 使得 $|\mathcal Y_j|\le\eps^{-A_j}$。
+对 $X_j$ 不作基数假设。
+给定 $a,\sigma,\theta>0$，存在两两不交的事件 $E_z$，它们的并的
+概率至少为 $1-q\eps^\sigma-\theta$，且具有如下
+性质。事件数至多为
+\[
+ J=\prod_{j=1}^q\left(1+\left\lceil\frac{A_j+\sigma}{a}\right\rceil\right),
+ \qquad m_z:=\mathsf P(E_z)\ge\theta/J.
+\]
+对每个 $z,j$，存在 $d_{j,z}\in[0,A_j+\sigma]$，使得在 $E_z$ 上有
+\begin{equation}
+ d_{j,z}\le -\ell^{-1}\log\mathsf P(Y_j\mid X_j)
+ \le d_{j,z}+a.
+ \label{eq:homogeneous-bin}
+\end{equation}
+若 $\mathsf R$ 是支撑在 $E_z$ 上且满足
+$\mathsf R\le K\mathsf P(\,\cdot\mid E_z)$ 的任意分布，则
+\begin{equation}
+ d_{j,z}-\frac{\log(K/m_z)}\ell
+ \le\Ent_{\mathsf R}(Y_j\mid X_j)\le d_{j,z}+a.
+ \label{eq:homogeneous-entropy}
+\end{equation}
+更准确地说，对每个 $0<\eta<1$，除去一个
+$\mathsf R$ 概率至多为 $2\eta$ 的集合后，
+\begin{equation}
+ d_{j,z}-\frac{\log(K/(m_z\eta))}\ell
+ \le-\ell^{-1}\log\mathsf R(Y_j\mid X_j)
+ \le d_{j,z}+a+\frac{\log(1/\eta)}\ell.
+ \label{eq:homogeneous-surprise}
+\end{equation}
+至多有 $\eps^{-(d_{j,z}+a)}$ 个保留的 $Y_j$ 取值对应于
+每个固定的 $X_j$ 取值。支撑计数断言和
+\eqref{eq:homogeneous-bin} 在保留的支撑上一致成立，
+此时尚未选取任何进一步的限制。
+\end{lemma}
+
+\begin{proof}
+对每个 $x$，
+\[
+ \sum_{y:\,\mathsf P(y\mid x)<\eps^{A_j+\sigma}}
+       \mathsf P(y\mid x)\le|\mathcal Y_j|\eps^{A_j+\sigma}
+       \le\eps^\sigma.
+\]
+对 $q$ 个观测舍去这些尾部，并将剩下的
+自信息量值划分到长度为 $a$ 的区间中。这样得到至多
+$J$ 个单元。舍去质量小于 $\theta/J$ 的单元，它们的总质量
+至多为 $\theta$。这就证明了前几项断言。
+对每个保留的 $x,y$，由 \eqref{eq:homogeneous-bin} 可得
+$\mathsf P(y\mid x)\ge\eps^{d_{j,z}+a}$，故对保留的 $y$ 求和
+即得所述计数。从而
+\eqref{eq:homogeneous-entropy} 中的熵上界对该支撑上的每个分布都成立。
+下界由 \eqref{eq:conditional-kl} 得到，因为
+$\mathsf R\le(K/m_z)\mathsf P$ 且原来的自信息量至少为
+$d_{j,z}\ell$。
+
+为得到条件质量的逐点上界，舍去如下 $x$，它们满足
+$\mathsf R_{X_j}(x)<\eta\mathsf P_{X_j}(x)$，这些取值的总
+$\mathsf R$ 质量至多为 $\eta$。对其余所有 $x$，
+\[
+ \mathsf R(y\mid x)
+ \le\frac{K}{m_z\eta}\mathsf P(y\mid x)
+ \le\frac{K}{m_z\eta}\eps^{d_{j,z}}.
+\]
+为得到自信息量的反向界，在每个纤维上，由支撑计数，
+按 $\mathsf R$ 计算，满足
+$\mathsf R(y\mid x)<\eta\eps^{d_{j,z}+a}$ 的取值的总质量至多为 $\eta$。
+对 $x$ 平均，合并两个例外
+集，即证 \eqref{eq:homogeneous-surprise}。
+\end{proof}
+
+对于增量，联合分箱给出一个更强的版本。设 $G$ 为任意
+父观测，可能包含 $T$，并设在保留的三元组 $(g,b,d)$ 上有
+\[
+ \eps^{b_0+a}\le\mathsf P(B=b\mid G=g)\le\eps^{b_0-a},
+ \qquad
+ \eps^{d_0+a}\le\mathsf P(B=b,D=d\mid G=g)\le\eps^{d_0-a}.
+\]
+将这些不等式相除即得到
+$D\mid(G,B)$ 的条件自信息量在 $[d_0-b_0-2a,d_0-b_0+2a]$ 内，且至多有
+$\eps^{-(d_0-b_0+2a)}$ 个保留的子取值对应于每个 $(g,b)$。
+事实上，联合质量的下界之和不能超过
+父质量的上界。因此由引理~\ref{lem:entropy-restriction} 可知，
+密度损失为 $K$ 时，熵误差以 $2a+\log K/\ell$ 为界，
+而与父观测的大小或熵无关。
+这些估计针对保留的支撑及抽样所得的条件
+取值，无须对每个未经裁剪的条件纤维作出断言。
+
+\subsection{从小信息量到显式乘积比较}
+
+\begin{lemma}[零信息量和乘积支配]
+\label{lem:zero-information}
+设 $\pi$ 是一个分布，$\Lambda$ 为比较概率分布，
+满足 $\pi\ll\Lambda$。记 $L=d\pi/d\Lambda$ 和
+$D=\KL(\pi\Vert\Lambda)$。对每个 $v>0$，
+\begin{equation}
+ \pi(\log L>v)\le\frac{D+1/e}{v}.
+ \label{eq:likelihood-tail}
+\end{equation}
+因此，若 $D=o(\ell)$，则存在 $v=o(\ell)$，使得
+$\pi(\log L>v)=o(1)$，而剩余的次概率测度
+以 $e^v\Lambda$ 为上界。这尤其适用于
+\[
+ \Lambda(a,b,c)=\pi_C(c)\pi_{A\mid C}(a\mid c)
+                            \pi_{B\mid C}(b\mid c),
+ \qquad D=\Mutn^\pi(A;B\mid C).
+\]
+反过来，若概率分布 $\rho$ 满足
+$\rho\le K\prod_{i=1}^k\mu_i$，则
+\begin{equation}
+ \KL\left(\rho\middle\Vert\prod_i\rho_i\right)\le\log K.
+ \label{eq:product-information}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+由于 $x\log(1/x)\le1/e$ 在 $0\le x\le1$ 上成立，
+故 $\mathbb E_\pi(\log L)_-\le1/e$。
+于是 $\mathbb E_\pi(\log L)_+\le D+1/e$，由 Markov 不等式
+得到 \eqref{eq:likelihood-tail}。例如，当 $\ell\to\infty$
+且 $D=o(\ell)$ 时，取 $v=\sqrt{(D+1)\ell}$ 即可。
+对反向结论，作展开
+\[
+ \KL\left(\rho\middle\Vert\prod_i\mu_i\right)
+ =\KL\left(\rho\middle\Vert\prod_i\rho_i\right)
+       +\sum_i\KL(\rho_i\Vert\mu_i)\le\log K.\qedhere
+\]
+\end{proof}
+
+\begin{lemma}[同时换为实际边缘分布]
+\label{lem:marginal-core}
+设 $\nu$ 是有限空间上质量为 $m>0$ 的次概率测度。
+对 $1\le l\le r$，设一个观测元组
+$(F_{l1},\ldots,F_{lk_l})$ 满足
+\begin{equation}
+ \nu_{F_{l1},\ldots,F_{lk_l}}
+       \le A_l\prod_{j=1}^{k_l}\mu_{lj},
+ \label{eq:core-comparison}
+\end{equation}
+其中每个 $\mu_{lj}$ 都是指定的概率分布。
+置 $q=\sum_l k_l$。若同一观测在不同的比较分布下
+重复出现，则分别计数。对
+$0<\eta<m/q$，存在 $\nu'$（它是 $\nu$ 的限制），其质量
+$M\ge m-q\eta$，使得 $\rho=\nu'/M$ 满足以下所有界，
+\begin{equation}
+ \rho_{F_{l1},\ldots,F_{lk_l}}
+ \le A_l M^{k_l-1}\eta^{-k_l}
+           \prod_{j=1}^{k_l}\rho_{F_{lj}}.
+ \label{eq:core-actual}
+\end{equation}
+支撑计数得以保持，且关于边缘质量的每个上界
+从 $\nu$ 传递到 $\rho$ 时只需乘以因子 $M^{-1}$。
+特别地，取 $\eta=m/(2q)$ 可保留至少 $m/2$ 的质量。
+\end{lemma}
+
+\begin{proof}
+从 $\nu$ 开始，每当
+$F_{lj}=v$ 对应的当前正边缘质量小于
+$\eta\mu_{lj}(v)$ 时，就去掉所有具有该取值的点，如此反复。一旦去掉某个取值，其边缘质量便保持为零，
+所以这一过程会终止。将每个这样的步骤去掉的质量
+记在数对 $((l,j),v)$ 上。每一对至多记入一次，记入的质量
+小于 $\eta\mu_{lj}(v)$，求和即证损失上界为 $q\eta$。
+对每个存留的因子取值，
+$\mu_{lj}(v)\le\nu'_{F_{lj}}(v)/\eta
+=M\rho_{F_{lj}}(v)/\eta$。
+原来的上界对限制后的次概率测度成立。将
+这些因子的不等式代入 \eqref{eq:core-comparison} 并除
+以 $M$，即得 \eqref{eq:core-actual}。限制只会缩小
+支撑，而归一化对质量的影响恰如所述。
+\end{proof}
+
+下一个定理明确给出固定标号时所比较的分布。
+点可以是一个精确的有限粒子或一组空间
+观测构成的元组。标号中可以包含附加的有限标签。
+
+\begin{theorem}[有限星形及指定比较分布下的条件化]
+\label{thm:finite-conditioning}
+设 $\pi(p,b)$ 为概率分布，满足
+$\mu=\pi_P$、$\lambda=\pi_B$。设 $E$ 为一个允许集，满足
+$\pi(E)\ge1-\zeta$，并假设
+\begin{equation}
+ \boldsymbol1_E(p,b)\pi(p,b)\le K\mu(p)\lambda(b),\qquad K\ge1.
+ \label{eq:pair-product}
+\end{equation}
+选取 $0<\alpha<1$ 使得 $\zeta<1-\alpha$，仅保留满足
+$r(p):=\pi(E\mid P=p)\ge\alpha$ 的点纤维，并将这些纤维中
+位于 $E$ 内的序对归一化为分布 $q$。其保留质量 $M_0$ 满足
+\begin{equation}
+ M_0\ge1-\frac{\zeta}{1-\alpha},\qquad
+ q(p,b)\le M_0^{-1}\pi(p,b),\qquad
+ q(b\mid p)\le c\lambda(b),\quad c:=K/\alpha.
+ \label{eq:star-kernel}
+\end{equation}
+对固定的整数 $n\ge1$，抽取 $B_1,\ldots,B_n$，
+给定 $P$ 时按核 $q(b\mid p)$ 独立抽样，并令
+\[
+ S(p,b_1,\ldots,b_n)=q_P(p)\prod_{i=1}^nq(b_i\mid p).
+\]
+下面是整个星形上的比较概率分布，
+\begin{align}
+ \Lambda_0&=q_P\otimes\lambda^{\otimes n},
+ &S&\le c^n\Lambda_0,\label{eq:star-independent}\\
+ \Lambda_i&=q_{P,B_i}\otimes\bigotimes_{j\ne i}\lambda_{B_j},
+ &S&\le c^{n-1}\Lambda_i\quad(1\le i\le n).
+ \label{eq:star-pair}
+\end{align}
+这里 $q_{P,B_i}$ 是保留的序对分布 $q$ 的一个副本。
+它可以换为原来的 $\pi$，在
+\eqref{eq:star-pair} 中增加的代价为 $M_0^{-1}$。
+
+令 $R=wS/m$，其中 $0\le w\le1$ 且 $m=\mathbb E_Sw>0$。
+固定一个由\emph{固定标号}的指标组成的集合 $J\subset\{1,\ldots,n\}$，
+记 $F=\{1,\ldots,n\}\setminus J$ 为\emph{自由标号}的指标集。
+任取观测
+\[
+ C=(B_J,Z),\qquad Z=f(P,B_J).
+\]
+因此，定义 $Z$ 的函数仅涉及点和固定
+标号。对每个 $0<\eta<1/(n+1)$，存在由 $C$ 的取值构成的集合，其
+$R_C$ 质量至少为 $1-(n+1)\eta$，使得在其上同时有
+\begin{align}
+ R(\,\cdot\mid C)&\le\frac{c^n}{m\eta}\Lambda_0(\,\cdot\mid C),
+ \label{eq:conditional-independent}\\
+ R(\,\cdot\mid C)&\le\frac{c^{n-1}}{m\eta}
+                 \Lambda_i(\,\cdot\mid C),\quad1\le i\le n.
+ \label{eq:conditional-pair}
+\end{align}
+对固定的取值 $C=(b_J,z)$，置 $z_{b_J}(p)=f(p,b_J)$。
+忽略确定性的坐标 $B_J$，这些比较分布
+恰好为
+\begin{align}
+ \Lambda_0(\,\cdot\mid b_J,z)
+ &=q_P(\,\cdot\mid z_{b_J}(P)=z)
+                            \otimes\bigotimes_{j\in F}\lambda_{B_j},
+ \label{eq:fixed-comparison-zero}\\
+ \Lambda_i(\,\cdot\mid b_J,z)
+ &=q_P(\,\cdot\mid B_i=b_i,z_{b_J}(P)=z)
+                            \otimes\bigotimes_{j\in F}\lambda_{B_j},
+                  &&i\in J,\label{eq:fixed-comparison-pair}\\
+ \Lambda_i(\,\cdot\mid b_J,z)
+ &=q_{P,B_i}(\,\cdot\mid z_{b_J}(P)=z)
+                       \otimes\bigotimes_{j\in F\setminus\{i\}}\lambda_{B_j},
+                  &&i\in F.\label{eq:free-comparison-pair}
+\end{align}
+此处的条件分布只需在作为条件的事件
+具有正比较质量时定义。对所考虑的每个
+$R$ 质量为正的取值，这些不等式均成立。
+
+另有一个直接使用实际点边缘分布的比较。
+存在一个集合 $G$，由 $(P,C)$ 的取值组成，满足 $R(G)\ge1-\eta$，使得
+对 $C$ 的每个取值，作为次概率测度的不等式，有
+\begin{equation}
+ \boldsymbol1_G(p,C)R(p,b_F\mid C)
+ \le\frac{c^{|F|}}{m\eta}R_P(p\mid C)
+                             \prod_{j\in F}\lambda(b_j).
+ \label{eq:actual-point-free}
+\end{equation}
+对 $0<\tau<1$，除去一部分 $C$ 取值，其 $R_C$ 质量至多为
+$\eta/\tau$，其余取值处左边的次概率测度的质量至少为
+$1-\tau$。在任一这样的条件分布中，所有适用的乘积
+比较，包括多个固定标号处坐标元组的乘积
+比较，均可\emph{同时}转化为
+采用实际保留的边缘分布的比较，所用的是
+引理~\ref{lem:marginal-core}。若在先前所有裁剪（使用下述集合时，也包括
+与 $G$ 取交）之后，次概率测度的条件质量为 $u$，且所得列表中
+因子出现的总次数为 $N_{\mathrm{fac}}$，则其核心的条件质量
+至少为 $u/2$，而每个 $k$ 因子比较常数 $A$ 变为至
+多 $A(2N_{\mathrm{fac}}/u)^k$。
+以上所有例外质量估计和支配估计均与
+$C$、$P$ 及各标号的可能取值数无关。
+\end{theorem}
+
+\begin{proof}
+在 $\mu$ 下，$r(P)<\alpha$ 的概率至多为
+$\zeta/(1-\alpha)$。更准确地说，在该集合上有
+$r\le\alpha(1-r)/(1-\alpha)$，因而
+\[
+ M_0=\mathbb E_\mu r-\mathbb E_\mu[r\boldsymbol1_{r<\alpha}]
+ \ge1-\zeta-\frac{\alpha\zeta}{1-\alpha}
+ =1-\frac{\zeta}{1-\alpha}.
+\]
+在保留的点纤维上，
+$q(b\mid p)=\pi(b\mid p)\boldsymbol1_E(p,b)/r(p)
+\le(K/\alpha)\lambda(b)$。
+将 $n$ 个核的界相乘即证
+\eqref{eq:star-independent}。保留第 $i$ 个序对不作估计，
+控制其余 $n-1$ 个核就证明了 \eqref{eq:star-pair}。
+
+将引理~\ref{lem:typical-conditioning} 应用于 $\mathsf U=R$ 及每个
+$\mathsf V=\Lambda_0,\ldots,\Lambda_n$，其中取
+$A=c^n/m$ 或 $c^{n-1}/m$。由并集界即证
+\eqref{eq:conditional-independent}--\eqref{eq:conditional-pair}。
+因子分解
+\eqref{eq:fixed-comparison-zero}--\eqref{eq:free-comparison-pair}
+将 $B_J=b_J$ 及 $z_{b_J}(P)=z$ 代入上面的
+乘积分布即可得到。依赖于自由标号的因子中，仅对
+\eqref{eq:free-comparison-pair} 中的序对因子作了条件化。
+
+对于 \eqref{eq:actual-point-free}，由 $S$ 中的独立性得到
+\[
+ S(p,b_F,C)=S_{P,C}(p,C)\prod_{j\in F}q(b_j\mid p).
+\]
+将 \eqref{eq:conditioning-likelihood} 应用于边缘分布
+$R_{P,C},S_{P,C}$，并置
+$G=\{R_{P,C}\ge\eta S_{P,C}\}$。
+由 $R\le S/m$ 及核的界得到
+\[
+ \boldsymbol1_G R(p,b_F,C)
+ \le\frac{c^{|F|}}{m\eta}R_{P,C}(p,C)
+                                   \prod_{j\in F}\lambda(b_j).
+\]
+除以 $R_C(C)$。由于 $R(G^c)\le\eta$，由 Markov 不等式
+可用 $\eta/\tau$ 控制那些质量损失超过
+$\tau$ 的条件分布的质量。将引理~\ref{lem:marginal-core} 应用于每个
+选定条件分布中的次概率测度，使用其完整的有限个
+因子比较和阈值 $u/(2N_{\mathrm{fac}})$。由于其质量 $M\le1$，
+所以 \eqref{eq:core-actual} 中的界至多为
+$A(2N_{\mathrm{fac}}/u)^k$。
+\end{proof}
+
+为明确这一定理的用法，我们具体写出它的两个推论。
+第一，取 $Z$ 为平凡观测，且 $i\in J$。对典型的固定取值 $b_J$，
+\begin{equation}
+ R_P(\,\cdot\mid B_J=b_J)
+       \le\frac{c^{n-1}}{m\eta}q_P(\,\cdot\mid B_i=b_i).
+ \label{eq:fixed-pair-inheritance}
+\end{equation}
+因此，若在标号 $b_i$ 处坐标元组 $\Phi_i(P)$ 的分布满足界
+$q_{\Phi_i\mid b_i}\le A_i\prod_l\mu_{il}$，则在固定
+全部 $B_J$ 之后，它的分布以
+$c^{n-1}A_i/(m\eta)$ 为比较常数，比较时仍使用原来的各个因子。
+这对每个 $i\in J$ 同时成立。对合并后的列表应用核心
+引理，就能在一个保留分布中得到对应于它们全体的实际边缘分布。
+原序对支撑上的计数得以保持。
+若 $Z$ 非平凡，则改用条件分布
+$q_P(\,\cdot\mid B_i=b_i,z_{b_J}(P)=z)$ 作比较，该分布见
+\eqref{eq:fixed-comparison-pair}。额外的坐标乘积
+界须用 \eqref{eq:conditioning-likelihood} 作条件化，
+并明确指出其因子。
+
+第二，设 $\rho(a,b)\le K\mu(a)\lambda(b)$ 且 $C=f(A)$。
+除去 $\rho_C$ 质量至多为 $\eta$ 的部分后，
+\begin{equation}
+ \rho(a,b\mid C=c)\le\frac K\eta
+                      \mu(a\mid C=c)\lambda(b).
+ \label{eq:parent-product}
+\end{equation}
+子取值上的测度就是原来的 $\mu$ 在给定其父取值时的条件分布。
+没有额外因子 $\mu_C(c)^{-1}$，只需计入上式的
+似然损失。允许有任意多个父单元，特别是多项式
+量级的多个父单元。后续同时替换边缘分布时，使用
+在该单元内实际保留的子群体和参数群体。
+依赖于自由标号的观测不具有
+\eqref{eq:actual-point-free} 中用到的因子分解，必须先将它列入
+固定标号，或使用单独核实的比较分布来处理。
+
+例如，若最终保留的点分布满足
+\[
+ \rho_{X,U_0}\le A\rho_X\rho_{U_0},\qquad
+ \rho_{X,N,L,Z}\le B\rho_X\rho_{N,L}\rho_Z,
+\]
+则将第二个不等式以 $(X,N)=(x,n)$ 为条件，得到
+\begin{equation}
+ \rho(l,z\mid x,n)
+ \le B\frac{\rho_X(x)\rho_N(n)}{\rho_{X,N}(x,n)}
+                     \rho(l\mid n)\rho_Z(z).
+ \label{eq:full-precision-slice}
+\end{equation}
+分式表示的因子超过 $1/\eta$ 的集合，
+其 $\rho_{X,N}$ 质量至多为 $\eta$。
+这是将 $\rho_{X,N}(x,n)$ 对例外
+取值求和得到的，故对以最精细分辨率记录的标号也适用。
+上面列出的第一个比较在同一分布上仍可用，
+并不用较早裁剪所得的边缘分布将其替换。
+
+\begin{corollary}[固定标号取核心后的点切片]
+\label{cor:point-slicing}
+固定某些标号的取值。在相应纤维上，令 $\nu$ 为保留的
+概率分布，其变量为点 $P$ 及自由标号 $(B_j)_{j\in F}$，
+满足
+\[
+ \nu\le A\nu_P\otimes\bigotimes_{j\in F}\lambda_j.
+\]
+比较分布 $\lambda_j$ 可以是
+在该纤维上同时取核心所得到的实际边缘分布。若 $Z=f(P)$，则在每个
+正质量的 $Z$ 纤维上，
+\[
+ \nu(p,b_F\mid Z=z)
+ \le A\nu_P(p\mid Z=z)\prod_{j\in F}\lambda_j(b_j).
+\]
+因此比较标号群体是
+对点作切片\emph{之前}的群体，先前为其证明的任何质量上界仍
+适用。再作限制并取核心后，若条件质量为
+$M>0$，则每个新的实际标号边缘分布均不超过
+$A/M$ 乘以其相应的 $\lambda_j$。
+\end{corollary}
+
+\begin{proof}
+比较分布的 $Z$ 边缘分布等于 $\nu_Z$，所以限制到一个
+$Z$ 纤维并除以这一共同质量即证该断言。
+将点及其他
+标号积分掉可证最后一次限制之前的边缘上界。
+限制与归一化的代价至多为 $M^{-1}$。
+\end{proof}
+
+所有这些结论都针对给定的有限星形。它们并未给出
+任意循环关联图的密度下界。
+若 $K$、$M_0^{-1}$、$m^{-1}$、$u^{-1}$、$\eta^{-1}$ 和 $\alpha^{-1}$ 的
+对数均为 $o(\ell)$，且 $n,N_{\mathrm{fac}}$ 固定，则上面列出的每项损失均为
+$\eps^{-o(1)}$。对归一化的保留关联分布
+$\rho\le A\mu\otimes\lambda$，其支撑的
+$(\mu\otimes\lambda)$ 质量至少为 $A^{-1}$，只需对
+支配不等式积分即可得到。这就是投影定理中用到的
+稠密图结论。
+
+\subsection{可数剖面与极限次序}
+
+在相继的分辨率下使用熵，与
+\citet[第~3.3 和~4.2 节]{HochmanShmerkin2012} 及
+\citet[第~3 节]{Hochman2014}
+的局部熵平均和可比分划论证有关。
+这里需要对有限分布作一次具有明确保留性质的对角选取，
+我们直接予以证明。
+
+称一个条件观测\emph{均匀且具有指数 $d$}，若
+其实现的条件自信息量除以 $\ell$ 后依概率收敛
+到 $d$，且其归一化条件熵也
+收敛到 $d$。若还将进一步作限制，则先
+保留引理~\ref{lem:homogenization} 中的均匀分箱。
+仅有依概率收敛尚不足以达到这一目的。
+例如，令 $\ell\to\infty$，赋予一个原子质量
+$1-e^{-\sqrt\ell}$，并将剩余的质量均匀分配
+到 $\lceil e^\ell\rceil$ 个原子上。归一化自信息量依概率收敛
+到零，但限制到后一批原子所得的密度为
+$e^{\sqrt\ell}$，且熵在归一化单位下趋于一。
+引理~\ref{lem:homogenization} 中的支撑与分箱要求
+恰好排除了这一问题。
+
+\begin{lemma}[剖面、可数均匀化与对角选取]
+\label{lem:profile-diagonal}
+以下三个断言成立。
+\begin{enumerate}
+\item
+设对每个 $\eps\to0$，都有一个可数列表
+$(X_j,Y_j)_{j\ge1}$，且
+$|\mathcal Y_j|\le\eps^{-A_j}$ 对每个固定的 $j$ 都成立。
+除去分布的 $o(1)$ 部分外，可将其余部分划分为
+$\eps^{-o(1)}$ 份，每份的质量至少为 $\eps^{o(1)}$，
+使得下述结论成立。在每个尺度上任意选取一个保留
+部分，均可抽出一个子序列，使得所列的每个
+观测都均匀。若分布序列支撑在所选的这些部分上，且其密度
+相对于这些部分的归一化分布
+至多为 $\eps^{-o(1)}$，则每个这样的序列都继承相同的指数。
+若将联合观测和以精确粒子指标为条件
+的观测列入列表，则上述断言
+对它们同时成立。
+\item
+设 $v$ 遍历深度参数的一个紧矩形。
+假设观测 $Y_v$ 在给定任意 $X$ 的条件下，对
+固定的 $u,v$ 一致满足以下两个可能取值数的界，
+\[
+ \log N(Y_v\mid Y_u,X),\ \log N(Y_u\mid Y_v,X)
+       \le C\ell\|u-v\|_1+o(\ell),
+\]
+且在一个参考深度处具有有界的归一化字母表大小。
+在一个可数稠密集上作抽取后，
+这些观测的归一化熵剖面有子序列在全部深度上收敛到一个 $C$-Lipschitz
+函数。该稠密集上的均匀自信息量指数
+在每个固定深度处都延拓为同一个函数，只要可能取值数的
+界在保留的支撑上也成立。
+\item
+假设对每个固定 $h>0$，有限构造具有有限多个
+随 $\eps\to0$ 趋于零的归一化误差。给定任意
+允许的序列 $h_k\downarrow0$ 以及任意可数列这样的
+要求，均可作对角选取，使得前 $k$ 个
+要求中的误差至多为 $h_k/k$，且
+$h_k\log(1/\eps_k)\to\infty$。
+因此，可令误差为 $o(h)$，然后再过渡到尺度
+$\eps^h$。这一断言并未给出对 $h$ 或对
+极限剖面一致的速率。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+对第一个断言，应用引理~\ref{lem:homogenization}，
+其中取列表长度 $q_k\uparrow\infty$、网格间距 $a_k\downarrow0$，
+且例如取 $\sigma=1$、$\theta_k\downarrow0$。
+在阶段 $k$，数 $J_k$ 有限且与 $\eps$ 无关。
+选取各阶段时让其推进充分缓慢，使得
+$q_k\eps\to0$ 且
+$\log(J_k/\theta_k)=o(\ell)$。
+舍去的质量趋于零，每个保留部分都具有
+所述的质量下界。对每个固定的 $j$，分箱中心都在
+紧区间 $[0,A_j+1]$ 内。逐次抽取并作对角选取，
+即可使所有这些中心收敛。结合式
+\eqref{eq:homogeneous-entropy} 及
+\eqref{eq:homogeneous-surprise}，选取 $\eta\downarrow0$
+充分缓慢并使 $\log(1/\eta)=o(\ell)$，即证均匀性。
+同样的估计证明了任意受支配序列所具有的上述
+继承性质，无须再次使用分箱前的任何例外集。
+所有界都仅依赖于子字母表。
+
+对第二个断言，由链式法则，可用两个可能取值数的
+对数控制条件熵之差。
+因此，给定剖面的一个有界序列，在稠密可数集上
+作对角抽取，即得到在该集上满足 Lipschitz 不等式的
+极限。将其连续延拓。用稠密集中的参数逼近
+任意固定参数，由同一个不等式就能证明在该处的收敛性。
+对自信息量，恒等式
+\[
+ -\log\mathsf P(Y_v\mid X)+\log\mathsf P(Y_u\mid X)
+ =-\log\mathsf P(Y_v\mid Y_u,X)
+       +\log\mathsf P(Y_u\mid Y_v,X)
+\]
+在抽样所得的取值处精确成立。对取值数至多为 $N$
+（在每个条件纤维上）的观测，条件自信息量超过
+$\log N+t$ 的尾部概率至多为 $e^{-t}$，这是通过对小于
+$e^{-t}/N$ 的质量求和得到的。将此应用于两项。由于条件
+自信息量非负，二者之差的绝对值
+至多为它们两个上界中的较大者，例外概率至多为
+$2e^{-t}$。例如，取 $t=\sqrt\ell$，再用稠密集中的点逼近
+$v$。这就证明了关于自信息量的断言。
+
+对最后一个断言，先固定 $h_k$。由定义中的小参数
+收敛性，可取 $\eps_k$ 充分小，使得前 $k$ 个
+误差至多为 $h_k/k$。再减小 $\eps_k$，使得
+$h_k\log(1/\eps_k)\ge k$ 且各尺度严格递减。
+这一归纳选取证明了断言。若必须先
+选定一个剖面并对其求导，则先选出其正则点和允许的
+$h_k$，最后再作这次小参数选取。
+\end{proof}
+
+在块长为 $h$ 的应用中，“次幂级损失”指
+$\log K=o(h\ell)$，只要求 $o(\ell)$ 并不够。
+例如，一个条件 $k$ 因子核心常数的对数，
+由定理~\ref{thm:finite-conditioning} 可知，其上界是下列量的某个固定
+线性组合，
+\[
+ n\log(K/\alpha),\quad\log(1/M_0),\quad\log(1/m),\quad
+ \log(1/\eta),\quad k\log(2N_{\mathrm{fac}}/u).
+\]
+必须将这些量选为 $o(h\ell)$，并先固定 $h$。
+有限的观测数及副本数也在
+该阶段固定。然后由引理~\ref{lem:profile-diagonal} 可让
+它们缓慢增长，之后再缩小 $h$。当某个增量的
+父熵大得多时，\eqref{eq:conditional-kl-bound} 以及
+一致的子取值计数给出同样的 $o(h)$ 误差，无须乘以
+该父熵。
+
+最后，在条件化后使用普遍界，实质上是对指定
+条件分布阵列应用选取原理。在每个尺度上，
+固定一个分布和参数构成的类 $\mathcal A_\eps$，使得从这些类
+中选出的每个序列都符合所述普遍
+界的要求。特别地，关于误差趋于零的所有假设都必须
+在阵列内具有共同的确定性包络，例如，假设
+$\log K=o(\ell)$ 在其中由
+$\log K\le r_\eps\ell$ 表示，其中共用同一个 $r_\eps\to0$。
+若 $F_\eps(\mathsf P,\vartheta)$ 满足
+$\limsup F_\eps\le0$，且这对每个如此选出的序列都成立，则
+\[
+ \sup_{(\mathsf P,\vartheta)\in\mathcal A_\eps}
+               F_\eps(\mathsf P,\vartheta)\le o(1).
+\]
+否则，在一列尺度中的每个尺度上选取
+违反该界的分布和参数即可。这一上界同样适用于该
+阵列内条件分布的任意平均，与
+条件化所用的单元数无关。包络可以依赖于构造，
+这一论证并未断言在所有满足某个未具体指明的
+次幂级条件的序列上一致收敛。
+当普遍断言最初针对固定参数给出时，
+这一论证要求在参数收敛下具有稳定性，
+仅有紧性并不足以保证这种稳定性。下文的几何
+应用通过对盒作有界扩大，并使深度权重发生
+$O(\|\vartheta-\vartheta'\|)$ 的变化来验证该性质。

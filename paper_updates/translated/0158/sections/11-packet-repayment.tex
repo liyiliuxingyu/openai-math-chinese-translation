@@ -1,0 +1,1347 @@
+\section{有限波包偿还与论证的完成}
+\label{sec:packet-repayment}
+
+我们通过有限次向后迭代完成定理~\ref{thm:packet-growth} 的证明。
+一次长度为 $2h$ 的切分将相干
+叠加造成的损失记录为精细速度信息。当增长速率为
+$\betaq>\gamma/2$ 时，偿还估计迫使这个量
+在每次切分时增加 $(4\betaq-2\gamma)h$，至多相差下文
+指定的有限误差，而其容量至多为 $2h$，允许相同的误差。
+因此不可能有充分长的有限链。
+在各次切分之间传递的信息通过一致的
+条件概率界编码，因而在
+后续的分支选取中仍可保留。
+
+记 \(\ell=\log(1/\eps)\)，并将所有熵都除以 \(\ell\)。
+我们使用第~\ref{sec:packet-composition} 节的有限预算。
+大小为 \(\eps^{-\alpha}\) 的条件列表的代价为 \(\alpha\)，
+固定因子 \(C\) 的代价为 \((\log C)/\ell\)。深度分箱的
+宽度为 \(\xi\)，波包尾部在距离为 \(\eps^{-\theta}\) 处截去，
+距离以较早的波包为单位，对于固定的深度和正步长，要求 \(\theta<h/10\)
+及 \(h>0\)。常数 \(C_*\) 计入有限多项几何损失与
+熵损失，不依赖于长宽比指数和切分
+位置。固定的相位常数和振幅常数通过
+其对数除以 \(\ell\) 进入预算。允许将 \(C_*\)
+增大有限次。
+
+图~\ref{fig:packet-cells} 解释了较早
+波包输运后的不确定度与输出位置精度之间的失配。
+下文中的精细速度信息用来计量这种失配。
+\input{figures/packet-cells}
+
+\subsection{传入的精细速度信息}
+
+下面给出在各步之间传递的速度信息的
+确切含义。在时刻 \(t\)，令
+\[
+ u_t=(\Planck-t)/2,\qquad
+ P_f=(C_t,\text{各向同性速度与位置单元，宽度为 }
+                  \eps^{u_t-h}).
+\]
+此式中的位置宽度为 \(\eps^{t+u_t-h}\)。
+允许对网格作固定的伸缩和平移。也允许使用附加
+标签，但有如下限制，
+给定 \(P_f\) 的几何部分后，其条件数目至多为 \(\eps^{-\alpha}\)，且其代价计入
+\(\alpha\)。
+
+在细长情形下，\(n_f(P_f)\) 是不计正负号的单位法向量，且
+孔径 \(D\) 的法向量位于半径为 \(C\eps^h\)、中心为 \(n_f(P_f)\) 的邻域内。
+标号 \(W_f\) 将沿 \(n_f(P_f)\) 的速度分量
+定位在长度为 \(\eps^{u_t}\) 的区间内。在各向同性情形下，\(W_f\)
+以这一精度定位两个速度分量。所谓传入的
+信息额度为 \(k_f\geq0\)，误差为 \(\alpha_f\)，是指在所用的
+归一化分布下，
+\begin{equation}
+ \sup_w\PP(W_f=w\mid P_f=p)\leq
+       \eps^{\,k_f-\alpha_f}
+       \quad\text{对每个具有正概率的 \(p\) 均成立}.
+ \label{eq:incoming-packet-credit}
+\end{equation}
+特别地，\(\Ent(W_f\mid P_f)\geq k_f-\alpha_f\)。
+第一步中令 \(k_f=0\)，不对传入方向
+或精细速度施加条件。
+
+我们将使用下面的精确保留规则。它指明了在
+选取分支时如何维持 \eqref{eq:incoming-packet-credit}。
+
+\begin{lemma}[条件概率界的保留]
+\label{lem:packet-credit-retention}
+假设一个有限分布满足
+\(\PP(W=w\mid P=p)\leq\eps^{k-\alpha}\)。
+设 \(A\) 的概率为 \(p_A>0\)，并令 \(\zeta>0\)。
+在以 \(A\) 为条件的分布下，满足
+\[
+ \PP(A\mid P)<p_A\eps^\zeta
+\]
+的纤维所成的集合的概率至多为 \(\eps^\zeta\)。在其余每条纤维上，
+\begin{equation}
+ \PP(W=w\mid P,A)\leq
+   \eps^{\,k-\alpha-\zeta-\logeps{1/p_A}}.
+ \label{eq:credit-retention}
+\end{equation}
+去掉例外纤维不会改变这个条件
+界。若 \(P\) 中还包括其他先前已
+固定的标号，同一断言仍成立。
+\end{lemma}
+
+\begin{proof}
+在条件分布下，例外概率为
+\[
+ p_A^{-1}\sum_{\{p:\,\PP(A\mid P=p)<p_A\eps^\zeta\}}
+       \PP(P=p)\PP(A\mid P=p)\leq\eps^\zeta.
+\]
+在其余任一纤维上，将
+\(\PP(W=w,A\mid P=p)\leq\PP(W=w\mid P=p)\)
+除以 \(\PP(A\mid P=p)\) 即可。随后再以 \(P\) 取值于某个集合
+为条件，不改变给定 \(P\) 的条件分布。
+\end{proof}
+
+下文每次去除也都是
+第~\ref{sec:packet-composition} 节意义下的分值拆分，仅凭其概率
+无法控制剩余分值。
+
+
+\subsection{有限切分的构造}
+
+构造一次备妥的切分，从一个自 \(r=t-2h>0\) 到 \(t\) 的边界步出发，
+其中 \(u_t>h\)，
+这样的步由命题~\ref{prop:boundary-alternatives} 给出。
+将当前端点分布记为 \(\pi^{\rm in}\)。
+它是有限样本空间 \(\Omega\) 上的概率分布。
+样本 \(\omega\) 记录 \(O(\omega),D(\omega)\)、所有传入的
+标号 \(P_f,W_f\) 及其附加标签（若有），还记录
+选取这些标号时已经用过的所有辅助随机性。特别地，
+传入标号不一定是 \((O,D)\) 的确定性函数。
+对任意端点分布 \(\nu\)，若其定义在 \(\Omega\) 上，记 \(P_t(\nu)\)
+为原输入采用原质量时的分值。
+若 \(k_f>0\)，则界 \eqref{eq:incoming-packet-credit} 在
+\(\pi^{\rm in}\) 下以当前误差成立。在第一步中，
+\(k_f=0\)。
+
+有限几何情形如下。端点形状满足
+\(a=u_t\)，允许至多为 \(\eta\) 的深度误差。在各向同性
+情形下，孔径各向同性，且 \(b_*=0\)。在
+细长情形下，\(b_*=b\)，端点长宽比 \(e=a-b\)
+至少为 \(e_0>0\)。此时要求
+\begin{equation}
+ C_*(h+\eta)<\gamma e_0 .
+ \label{eq:repayment-eccentricity}
+\end{equation}
+网格和孔径候选表允许下文所作的所有粗化。取
+\(C_*\ge2\)。于是在细长情形下有
+\(b\le u_t+\eta-e_0\le u_t-h\)，这里必要时可将 \(C_*\)
+增大。在各向同性情形下，\(b_*=0<u_t-h\)。我们将使用
+\begin{equation}
+ b_*\le u_t-h
+ \label{eq:repayment-localizer-depth}
+\end{equation}
+来比较传入的粗标号与局部化标号。
+
+使用第~\ref{sec:packet-composition} 节中关于分析性质、区域、深度、网格和计数的
+固定界。对于上确界质量，在
+每个观测点固定一个与上确界相差至多固定因子的检验，并将其
+质量记为 \(m_O(f)\)。这对任一端点分值的改变量至多为
+\(C/\ell\)，已计入 \(\mathcal R\)，且 Bessel 界
+关于这些选取一致。应用质量下限
+\(m_O(f)\ge\eps^{A_0}\|f\|_2^2\)（见
+\eqref{eq:packet-output-floor}）以及固定形状的分值拆分，
+记录相应概率以用于信息额度的保留。
+
+固定深度，再固定 \(\theta<h/10\) 和 \(\xi\)。由
+\eqref{eq:repayment-localizer-depth}，
+有 \(\theta<(u_r-b_*)/4\)，符合
+引理~\ref{lem:packet-decomposition} 的要求。选取其中的振幅误差
+\(C_A\eps^A\|f\|_2\)，其中 \(A>A_0/2+1\)。若 \(Q_0\) 为
+所有相关计数指数的上界，则选取系数截断
+\begin{equation}
+ B>2A+3Q_0+10 .
+ \label{eq:repayment-coefficient-cutoff}
+\end{equation}
+使其对各几何局部化标号一致。固定这族系数后，
+可以增大后续的输运阶数。
+
+对一个几何局部化标号 \(J_0\)，令 \(\iota\) 遍历其
+系数分箱和贪心冠类。相应的完整类
+是由较早原子组成的有限集 \(\mathcal T_\iota^{\rm all}\)，
+带有系数质量分箱 \(m(\iota)\)、冠最大值分箱 \(g(\iota)\)
+和指派冠 \(E_\iota(T)\)。引理~\ref{lem:cap-class} 给出
+这个集合上的冠上界及其每条
+完整指派纤维上的下界。此时 \(\iota\) 标记可用的
+类，还没有将任何类指派给某个端点样本作为其
+最终胜出者。接下来使用的缓冲区是针对该有限族中所有可能的
+贡献原子选取的，选取发生在细分其中任何类
+之前。
+
+在准备过程中，替换损失是指固定质量并改变孔径
+时分值的增加量，以指定的
+当前边缘分布计算。第~\ref{sec:packet-composition} 节
+根据当前亏损给出这些损失，并计入每次
+拆分的代价。这也适用于下一引理中两个副本的边缘分布，
+因为添加未拆分的条件副本会保持
+原边缘分布不变。
+
+对每个可能的贡献原子，它与其
+输出中心的速度差为 \(O(\eps^{u_t})\)。将位置的参照时刻
+取为 \(C_r\) 后，二者的位置差为
+\[
+ O(\eps^{r+u_t})+
+ O(\eps^{-\theta}\eps^{r+u_r})
+       =O(\eps^{r+u_t}),
+ \qquad u_r=u_t+h,\quad \theta<h/10.
+\]
+使用各向同性单元，其边长取 \(L_{\rm grid}\) 乘以
+速度中的 \(\eps^{u_t}\) 和位置中的 \(\eps^{r+u_t}\)，
+其中 \(L_{\rm grid}\) 是充分大的固定常数。
+作一次均匀随机平移后，任给的输出中心到每个面的距离都
+大于这些可能的差的概率
+至少为 \(3/4\)。因此对平移取平均，就得到
+一次平移，使得概率至少为上述值的一部分样本具有
+粗标号
+\[
+ P=(C_r,V_{u_t},(X+(C_r-C_t)V)_{r+u_t})
+\]
+且该标号与每个可能有贡献的较早原子的粗标号相同。
+通过一次分值拆分保留这部分样本，记其归一化
+端点分布为 \(\pi^{\rm buf}\)。其概率和亏损
+都按上述有限选取规则计入。这就完成了
+各向同性情形下的几何准备。
+
+\begin{lemma}[由各向同性替换预测法向量]
+\label{lem:orientation-prediction}
+假设处于细长几何情形。设在 \(\pi^{\rm buf}\) 上，
+宽度为 \(a\) 和
+\(b\) 的各向同性孔径的替换损失已计入 \(C_*\eta\)。取两个副本
+\((O,D),(O',D')\)，使其在给定 \(P\) 的条件下相互独立，并置
+\[
+ A_{\rm sep}=\{\angle(n(D),n(D'))\ge\eps^{4h}\}.
+\]
+若该事件的概率至少为 \(1/4\)，则还要求相同的
+替换界对以下事件下的条件分布的两个边缘分布均成立，该事件为
+\(A_{\rm sep}\)。那么存在一个
+确定性法向量 \(n(P)\)，定义在
+原子划分所用的每个粗单元上，使得
+\[
+ \angle(n(D),n(P))\le C\eps^{4h}
+\]
+在一部分样本上成立，且这部分样本在 \(\pi^{\rm buf}\) 下的概率至少为 \(3/4\)。
+\end{lemma}
+
+\begin{proof}
+令 \(e=a-b\)，并令 \(B_P\) 为将 \(P\) 各向同性地
+粗化至宽度 \(b\) 所得的标号。网格列表误差计入 \(C_*\eta\)。
+只须给时间增加 \(2h\) 的深度，给每个位置坐标增加 \(2h\) 的
+深度，便能从 \(P\) 确定 \(O\)，因此
+\begin{equation}
+ \Ent(O\mid P)\leq6h+C_*\eta.
+ \label{eq:prediction-missing-data}
+\end{equation}
+将 \(D\) 替换为宽度为 \(a\) 的各向同性孔径，得到
+\begin{equation}
+ \Ent(P\mid D)\geq(1+\gamma)e-6h-C_*\eta.
+ \label{eq:prediction-lower}
+\end{equation}
+事实上，权重增加了 \((1+\gamma)e\)，而新的
+条件观测熵非负。将 \(D\)
+替换为宽度为 \(b\) 的各向同性孔径，时刻取 \(t\)，这一孔径至多有
+\(6h+C_*\eta\) 的信息超出 \(B_P\) 所含的信息，从而得到
+\begin{equation}
+ \Mut(P;D\mid B_P)\leq(1-\gamma)e+6h+C_*\eta.
+ \label{eq:prediction-upper}
+\end{equation}
+两个不等式都是在应用它们时所用的边缘分布上
+作的比较。
+
+假设 \(A_{\rm sep}\) 的概率至少为 \(1/4\)，并
+以该事件为条件考察两副本分布。
+对所得分布，两副本在给定
+\(P\) 后的条件依赖程度至多为
+\(\log(1/\PP(A_{\rm sep}))/\ell\leq(\log4)/\ell\)。
+这是将其密度与原条件乘积的密度相比较，
+再使用相对熵的链式法则得到的。
+边缘分布的替换估计
+\eqref{eq:prediction-lower}--\eqref{eq:prediction-upper}
+在计入相应条件亏损后依然成立。
+
+以 \(C_r\) 为参照时刻，每个孔径都将两列分别限制在一个
+法向条带中，条带宽度为 \(\eps^{a-C_*\eta}\) 的固定倍数。
+法向量夹角至少为 \(\eps^{4h}\) 的两个这样的条带，
+其交集的直径至多为
+\(C\eps^{a-4h-C_*\eta}\)。
+因此，用 \(P\) 单元覆盖两列，得到
+\begin{equation}
+ \Ent(P\mid D,D')\leq16h+C_*\eta.
+ \label{eq:prediction-intersection}
+\end{equation}
+这里分别对速度和根位置使用条带交集，
+两者都是二维的，故有 \(4(4h)=16h\)。
+给定任一孔径后，粗标号 \(B_P\) 的可能取值数有界。
+因此，由恒等式
+\[
+ \Mut(P;D'\mid D,B_P)-\Mut(P;D'\mid B_P)
+ =\Mut(D;D'\mid P,B_P)-\Mut(D;D'\mid B_P)
+\]
+和条件乘积比较可知，上式左端
+至多为 \(C_*\eta\)。
+第一项至少为
+\((1+\gamma)e-22h-C_*\eta\)，这是由
+\eqref{eq:prediction-lower} 及
+\eqref{eq:prediction-intersection} 得到的。第二项至多为
+\((1-\gamma)e+6h+C_*\eta\)，这是对另一边缘分布应用
+\eqref{eq:prediction-upper} 得到的。
+于是 \(2\gamma e\leq28h+C_*\eta\)，这与长宽比假设
+矛盾（这里已适当固定 \(C_*\)）。
+因此，互补的角度接近事件的
+概率至少为 \(3/4\)。对每个 \(P=p\)，选取一个法向量，
+使以它为中心、半径为
+\(C\eps^{4h}\) 的球的条件质量最大。对两副本概率取平均可知，由这些法向量
+预测出的单副本部分的质量至少为
+\(3/4\)。
+
+在概率为零的粗单元上任选一个法向量。
+这样就将表 \(n(P)\) 延拓到了用来标记原子
+细分的每个单元上，且不改变所断言的事件。
+\end{proof}
+
+
+\subsection{子类与当前端点分布}
+
+保留刚构造的带缓冲区部分，并在细长情形下进一步保留预测出法向量的
+部分。现在，表 \(n(P)\) 及平移后的网格
+已经固定。将其选取概率与先前的
+质量下限选取及形状选取一并计入
+准备事件 \(A_{\rm pre}\)，此事件位于原样本空间
+\(\Omega\) 中。我们将在原子划分和胜出映射固定后
+恢复传入的条件概率界。
+
+对较早原子 \(T\)，令 \(P(T)\) 为它的带缓冲区粗单元。
+在细长情形下，先按照原子的
+指派孔径 \(E_\iota(T)\) 的法向量是否位于
+以 \(2C\eps^h\) 为半径、以 \(n(P(T))\) 为中心的邻域内来标记原子。这将每个完整类分成
+对齐的原子和未对齐的原子，选择
+胜出者时两部分仍都可用。在各向同性情形下，无须这样的标记。
+
+令 \(W(T)\) 记录深度为 \(u_r=u_t+h\) 的速度。它在
+细长情形下记录沿 \(n(P(T))\) 的分量，在各向同性情形下记录两个
+分量。这里用的是原深度
+单位。减去 \(b_*\) 后，精细间距为
+\(\eps^{u_r-b_*}\)。在每个带标记的部分中，即在
+\(\mathcal T_\iota^{\rm all}\) 相应的部分内，对每个 \(P\)，将
+\[
+ \logeps{\#\{T:(P(T),W(T))=(p,w)\}}
+\]
+以间距 \(\xi\) 分箱。在这样一个大小分箱内的各条纤维中，再将
+实际出现的 \(W\) 值在给定 \(P\) 时的个数取对数，并以
+间距 \(\xi\) 分箱。记第二个数值标签为 \(k\ge0\)，并在
+细长情形下记 \(d=1\)，在各向同性情形下记 \(d=2\)。
+对所得的每个子类及其中出现的每个 \(P\)，有
+\begin{equation}
+ \eps^{-k+\xi}\leq \#\{W\mid P\}\leq\eps^{-k-\xi},
+ \qquad k\leq dh+C\xi+\frac{\log C}{\ell}.
+ \label{eq:velocity-fiber-regularity}
+\end{equation}
+最后一个界是将宽度为 \(C\eps^{u_t}\) 的速度单元
+用宽度为 \(\eps^{u_r}\) 的单元在 \(d\) 维空间中覆盖得到的。
+在这个子类中，任意两条非空 \((P,W)\) 纤维的大小
+相差至多一个因子 \(\eps^{-\xi}\)。因此其均匀原子分布满足
+\begin{equation}
+ \PP(W=w\mid P,J)\leq\eps^{k-2\xi}.
+ \label{eq:prepared-velocity-probability}
+\end{equation}
+这里 \(J\) 将是该子类被选中时的标号。
+细分时，按照纤维大小和 \(k\) 这两个数值标签将
+不同的 \(P\) 归组。\(P\) 本身在
+子类中仍是随机的，不把它作为 \(J\) 的辅助值附加进去。
+有了这一区分，后续 \(J\) 的条件代价才能保持较小。
+
+这些是改变原子集的最后几次细分。后来的标签，
+如总大小，标记的是整个子类。令 \(S_\eps\) 为
+每个几何局部化标号处的可用子类数的上界。在
+固定深度下，\(\log S_\eps=o(\ell)\)。它们的标号包含 \(J_0\)、
+\(\iota\) 标签、对齐标记（若有）、两个
+数值速度标签及所有整子类标签。胜出映射将选择一个
+这样的元组 \(J(\omega)\)。对其原子集 \(\mathcal T_J\)，置
+\(\mathcal T_J^{\rm all}:=\mathcal T_\iota^{\rm all}\)，
+\(E(T):=E_\iota(T)\)，以及
+\[
+ N(J)=\#\mathcal T_J,\qquad
+ N_{\rm all}(J)=\#\mathcal T_\iota^{\rm all},\qquad
+ m(J)=m(\iota),\qquad g(J)=g(\iota).
+\]
+因此 \(N_{\rm all}\) 仍对作对齐和速度
+细分前的整个贪心类计数。其冠上界
+在 \(\mathcal T_J\) 上仍成立。其指派纤维下界仍然
+针对完整类。
+
+记 \(\mathfrak a_O(\varphi)\) 为与
+固定观测点检验的归一化配对，从而 \(m_O(\varphi)=|\mathfrak a_O(\varphi)|^2\)，
+并记 \(h_J=\sum_{T\in\mathcal T_J}c_Tg_T\)。置
+\[
+ q_0=C_A\eps^{A-A_0/2}<\tfrac12.
+\]
+在每个保留的样本上选取使
+\(|\mathfrak a_O(h_J)|\) 最大的子类，并按固定规则处理并列。现在所有原子
+集、叠加以及这个到 \(J\) 的映射都已固定。对
+这些最终子类应用 \eqref{eq:packet-winner-mass}，得到
+\begin{align}
+ |\mathfrak a_O(h_J)|
+ &\ge\frac{1-q_0}{S_\eps}\sqrt{m_O(f)}
+ \ge\frac{1-q_0}{S_\eps}\eps^{A_0/2}\|f\|_2,
+ \label{eq:repayment-winner-floor}\\
+ m_O(f)&\le (1-q_0)^{-2}S_\eps^2m_O(h_J)
+          \le4S_\eps^2m_O(h_J).
+ \label{eq:repayment-original-winning}
+\end{align}
+质量项损失
+\(3\logeps{S_\eps}+3\logeps{1/(1-q_0)}\) 计入
+\(\mathcal R\)。在细长情形下，两种对齐标记
+都参与了这次选择。
+
+固定这一有限候选表、胜出映射及系数截断后，
+引理~\ref{lem:packet-decomposition} 允许使用共同的输运幂次
+\begin{equation}
+ A_{\rm tr}>(B+Q_0+1)/2
+ \label{eq:repayment-transport-order}
+\end{equation}
+处理每个保留的子类，无须重新作系数截断。
+其中的常数只依赖于固定数据及 \(Q_0\)。这一
+阶数控制对齐时的坍缩以及随后的候选
+截断，并且不因后续选取子类而改变。
+
+考察以 \(A_{\rm pre}\) 为条件的端点分布。若 \(k_f>0\)，
+则对这个事件应用引理~\ref{lem:packet-credit-retention}，使用
+它在 \(\pi^{\rm in}\) 下的概率，并去掉例外的
+\(P_f\) 纤维。
+这会改变端点分布及其完整的 \(J\) 边缘分布，但
+保持原子集、计数、\(g,m\) 及胜出映射不变。
+逐点的几何比较与质量比较依然成立。对
+这个分布重新应用命题~\ref{prop:finite-packet-composition}，
+其新的亏损不等式控制均值
+\(\EE\logeps{N_{\rm all}/N}\)，这里均值按新的 \(J\) 边缘分布计算。
+
+对于后续每个数值标签或对齐限制 \(A\)，使用
+它在当前归一化分布中的概率 \(p_A\)。当
+\(k_f>0\) 时，重复使用保留引理及例外纤维的
+分值拆分。两种情形下都使用同一组
+已固定的数据重新作复合。每次应用保留引理都使传入误差增加如下数值，
+\begin{equation}
+ \zeta+\logeps{1/p_A}
+ \label{eq:repayment-credit-cost}
+\end{equation}
+这里使用
+第~\ref{sec:packet-composition} 节的加权标签规则，取当前的并集质量
+\(p\) 和平移后的亏损 \(R\)，则它给出至少为
+\(p/(4S_\eps)\) 的概率和
+至多为 \(4R/p\) 的条件亏损。这样的操作只进行预先指定的有限
+次。
+
+以下排除论证确定哪些带标记的子类可以保留下来。
+
+\begin{lemma}[所选较早孔径的对齐]
+\label{lem:orientation-alignment}
+对于备妥的细长切分，令 \(\nu\) 为当前端点
+分布，其支撑在 \(A_{\rm pre}\) 上，
+胜出映射已固定，令 \(d_i,R_t\) 为相应的各项亏损及
+上界，见命题~\ref{prop:finite-packet-composition}。
+令 \(B\) 为一个由未对齐胜出者组成的、关于 \(J\) 可测的事件，满足
+\(p=\nu(B)>0\)，并置 \(\varrho=\nu(\,\cdot\mid B)\)。
+在局部坐标下记 \(e=a-b\)，以 \((j,l)\) 表示
+指派冠的宽度。假设共同的形状分箱满足
+\[
+ l=e+h+O(\eta),\qquad l-j\ge e_0-O(\eta),
+\]
+这是边界二择一给出的性质，并假设准备阶段的
+波包误差、冠误差及标号误差已计入 \(C_*\eta\)。
+则
+\begin{equation}
+ p\,[2\gamma e_0-C_*(h+\eta)]
+ \le \EE_\nu\!\left[\boldsymbol1_B(d_1+3d_2+3d_3)\right]
+ \le 3R_t .
+ \label{eq:alignment-misaligned-mass}
+\end{equation}
+因此，当方括号内的量为正时，可用当前的有限亏损控制
+未对齐胜出者的当前概率。
+\end{lemma}
+
+\begin{proof}
+由于 \(B\) 关于 \(J\) 可测，
+故 \(\varrho(\,\cdot\mid J)=\nu(\,\cdot\mid J)\) 在 \(B\) 上成立，因此
+局部亏损得以沿用。固定 \(J\)，从各宽度中减去
+\(b_*=b\)，置 \(\delta_J=d_2(J)+d_3(J)\)，并令
+\(M_j\) 为较早的深度为 \(j\) 的各向同性单元。
+
+仅在这次比较中，令
+\(\mathcal O_J^\varrho=\{O(\omega):\varrho(\omega)>0,\ J(\omega)=J\}\)。
+对固定的 \(P,C_t\)，将胜出质量合并为
+\[
+ m^{\rm buf}_{P,C_t}
+ =\sum_{\substack{O\in\mathcal O_J^\varrho\\O\mapsto(P,C_t)}}m_O(h_J).
+\]
+这个和式对每个几何观测点只计一次，允许格点有规定的有界
+重数。每个接受检验的观测点都有缓冲区，因此其每个
+可能的贡献原子都与它具有相同的 \(P\)。记
+\(\mathcal T_{J,P}=\{T\in\mathcal T_J:P(T)=P\}\) 以及
+\(N_{J,P}=\#\mathcal T_{J,P}\)。利用
+命题~\ref{prop:packet-trivial-growth} 的有限质量界以及固定下限
+和尾部比较，可得合并后的质量以 \(mN_{J,P}\) 为上界，
+允许所述有限误差。完成此步后才抽取一个贡献原子，
+\[
+ \varrho^P(\omega,T)=\varrho(\omega)
+   \frac{\boldsymbol1_{\{T\in\mathcal T_{J(\omega),P(\omega)}\}}}
+        {N_{J(\omega),P(\omega)}}.
+\]
+下限与尾部比较保证 \(N_{J,P}>0\) 在接受检验的
+样本上成立。这个核保留整个端点样本，但其
+原子边缘分布可能有偏。下列各熵都是
+在该分布下给定 \(J\) 的条件熵。
+
+利用
+命题~\ref{prop:packet-trivial-growth} 中的熵计算可得 \(P_J\) 的上界为
+\[
+ \Ent(T)+\tfrac32\logeps{m}+
+ \tfrac12\{\Ent(T\mid D)+(1-\gamma)e\}
+ +\Ent(C_t\mid T)+C_*\eta.
+\]
+这里 \(\Ent(T)\le\logeps{N}\) 且
+\(\Ent(C_t\mid T)\le2h+C_*\eta\)。对在 \(P\) 处抽取的任一原子
+以及位于该处的任一孔径 \(D\)（对应同一 \(P\)），其带缓冲区的速度列和
+根位置列与配对输出的相应两列之差
+至多为相应单元的宽度。由于 \(a=u_t+O(\eta)\)，将
+\(D\) 以根为参照的冠作固定扩大，便能包含所有这些
+原子，此处已计入深度误差。由冠上界得到
+\(\Ent(T\mid D)\le g-(1-\gamma)e+C_*\eta\)。
+由 \(d_2,d_3\) 的定义得
+\[
+ P_J=A_J+2\betaq h+2\mathcal R-\delta_J\ge A_J-\delta_J.
+\]
+比较这两个分值界，得到
+\begin{equation}
+ \Ent(T)\ge\logeps{N}-\delta_J-C_*(h+\eta),\qquad
+ \Ent(T\mid D)\ge g-(1-\gamma)e-2\delta_J-C_*(h+\eta).
+ \label{eq:alignment-biased-entropy}
+\end{equation}
+
+在细分之前，不同的指派 \(E\) 标号的个数
+至多为
+\(\eps^{-\logeps{N_{\rm all}}+g-w(j,l)-C_*\eta}\)，这是由
+引理~\ref{lem:cap-class} 中的完整类纤维下界得到的。
+由于 \(E\) 是确定性地指派给 \(T\) 的，
+\begin{equation}
+ \Ent(T\mid E)\ge
+ g-w(j,l)-d_1(J)-\delta_J-C_*(h+\eta).
+ \label{eq:alignment-assigned-entropy}
+\end{equation}
+因此按完整纤维计数的代价为 \(d_1(J)\)，这是针对保留的、
+可能有偏的分布而言的。
+
+在 \(A_{\rm pre}\) 上，\(D\) 的法向量位于半径为 \(C\eps^{4h}\)
+且中心为 \(n(P)\) 的邻域内。因此未对齐的 \(E\) 与它的夹角至少为
+\(C\eps^h\)。二者的两列各自的交集均能放入
+深度为 \(e-C_*h-C_*\eta\) 的各向同性冠中，因此
+\[
+ \Ent(T\mid D,E)\le g-2e+C_*(h+\eta).
+\]
+从 \eqref{eq:alignment-assigned-entropy} 中减去此式并利用
+\(l=e+h+O(\eta)\)，对固定的 \(J\) 得到
+\[
+ \Mut(T;D\mid E)\ge
+ (1+\gamma)(e-j)-d_1(J)-\delta_J-C_*(h+\eta).
+\]
+按 \(\varrho_J\) 取平均，同时吸收共同分箱的误差，得到
+\begin{equation}
+ \Mut_{\varrho^P}(T;D\mid E,J)\ge
+ (1+\gamma)(e-j)-\EE_\varrho(d_1+\delta_J)-C_*(h+\eta).
+ \label{eq:alignment-information-lower}
+\end{equation}
+由于 \(E\) 是 \(T\) 在给定 \(J\) 后的函数，并且能确定 \(M_j\)
+（允许已计入代价的列表），
+\[
+ \Mut_{\varrho^P}(T;D\mid E,J)
+ \le \Mut_{\varrho^P}(T;D\mid M_j,J)+C_*\eta.
+\]
+
+为得反向估计，将 \(D\) 粗化至宽度 \(0,j\)，所用
+中心为 \(M_j\) 的中心。其法向投影受限于
+粗化后的条带，且切向宽度对应零深度，故
+所得标号构成一个由 \(D\) 确定的列表，其代价已计入。
+将每个矩形按固定因子扩大，使之包含整个
+\(M_j\) 单元，后者的投影长度不超过其对角线长度。
+扩大方式仅依赖矩形标号。在
+给定 \((M_j,J)\) 的条件下，独立于 \(T\) 对它重新抽样，并称所得结果为
+\(U\)。它对该单元中的每个原子都忠实，其权重为
+\((1-\gamma)j\)，且冠界在每条 \(J\) 纤维上给出
+\[
+ \Mut(T;U)\ge \Ent(T)-g+(1-\gamma)j-C_*\eta.
+\]
+在 \(\varrho_J\) 下添入这些核，仍沿用记号
+\(\varrho^P\)。扩大后的粗化结果与 \(M_j\) 的联合分布
+在每条纤维上保持不变。由于 \(M_j\) 是 \(T\) 在给定 \(J\) 后的函数，
+\[
+ \Mut_{\varrho^P}(M_j;D\mid J)
+ \ge \Mut_{\varrho^P}(M_j;U\mid J)-C_*\eta
+ =\Mut_{\varrho^P}(T;U\mid J)-C_*\eta.
+\]
+对冠界及
+\eqref{eq:alignment-biased-entropy} 中的第二个不等式取平均。将它们与上式
+结合，得到
+\begin{equation}
+ \Mut_{\varrho^P}(T;D\mid M_j,J)\le
+ (1-\gamma)(e-j)+2\EE_\varrho\delta_J+C_*(h+\eta).
+ \label{eq:alignment-information-upper}
+\end{equation}
+下界和上界共同给出
+\[
+ 2\gamma(e-j)\le
+ \EE_\varrho[d_1+3(d_2+d_3)]+C_*(h+\eta).
+\]
+由共同形状分箱得 \(e-j\ge e_0-h-O(\eta)\)。
+乘以 \(p\)，使用
+\(p\EE_\varrho[\cdot]=\EE_\nu[\boldsymbol1_B\,\cdot]\)，再用各项的非负性
+（即各 \(d_i\) 非负）和 \eqref{eq:finite-packet-deficits}。这就证明了
+\eqref{eq:alignment-misaligned-mass}。
+\end{proof}
+
+应用于细长情形时，先根据加权规则选取一个满足要求的
+共同较早形状分箱所对应的分支，必要时进行信息额度
+保留，再重新复合。令 \(\nu\) 为此时的当前
+分布，令 \(B\) 为其所有未对齐的胜出者组成的事件。此事件关于
+\(J\) 可测。若 \(\nu(B)=0\)，则该分布已对齐。
+否则，\eqref{eq:alignment-misaligned-mass} 可应用于它的
+全部当前质量。当前亏损充分小时，
+对齐的补事件有正概率，在固定正间隙的条件下该概率
+趋于一。限制到此补事件上，再
+应用当前分布下的保留及重新复合规则。
+在任一情形下，对尚需进行的共同
+数值分箱选取都应用同一规则，并在最后一次限制后重新复合。记
+所得的定义在 \(\Omega\) 上的端点分布为 \(\pi\)，现在置
+\(P_t=P_t(\pi)\)，即原输入采用原质量时的分值。
+最终每个细长胜出类都已对齐。
+缓冲性质以及预测性质（若有）逐点保持。
+传入的界为
+\begin{equation}
+ \sup_w\pi(W_f=w\mid P_f=p)
+ \le \eps^{k_f-\alpha_f}
+ \quad\text{对每个 \(p\)，只要 \(\pi(P_f=p)>0\) 就成立},
+ \label{eq:repayment-selected-credit}
+\end{equation}
+其中 \(\alpha_f\) 包括初始误差以及
+\eqref{eq:repayment-credit-cost} 诸项之和。当 \(k_f=0\) 时，将以
+条件互信息的非负性替代此估计。
+
+在这次切分的以下部分中，除非显式给出另一分布，否则每个期望都使用选出的边缘分布
+\(\pi_J\)。特别地，
+置
+\begin{align}
+ d_1(J)&=\logeps{N_{\rm all}(J)/N(J)},\nonumber\\
+ A_J&=\logeps{N(J)}+\tfrac32\logeps{m(J)}+\tfrac12g(J),\nonumber\\
+ K_r^*(\pi)&=\Ent_\pi(J)+b_*+
+   \EE_\pi\left[\logeps{N_{\rm all}(J)}
+                  +\tfrac32\logeps{m(J)}+\tfrac12g(J)\right],
+ \nonumber\\
+ B_r&=\Ent_\pi(J)+b_*+\EE_\pi A_J
+       =K_r^*(\pi)-\EE_\pi d_1 .
+ \label{eq:repayment-benchmark}
+\end{align}
+最后一个等式是精确的。数 \(B_r\) 是用
+保留计数形成的基准值，这里并未断言它是一个较早
+分值。
+对于最终的复合分布，置
+\(\Delta_t=K_0+\betaq t-P_t\)。由其当前的 \(d_0\) 得到
+\begin{equation}
+ B_r+2\betaq h-P_t
+ =\Delta_t+2\mathcal R-d_0-\EE_\pi d_1
+ \le\Delta_t+2\mathcal R .
+ \label{eq:repayment-input-bridge}
+\end{equation}
+
+较早的完整类分布与返回的保留类分布
+分别为
+\begin{equation}
+ \mu^{\rm all}(J,T)=\pi_J(J)
+   \frac{\boldsymbol1_{\{T\in\mathcal T_J^{\rm all}\}}}{N_{\rm all}(J)},
+ \qquad
+ \mu(J,T)=\pi_J(J)
+   \frac{\boldsymbol1_{\{T\in\mathcal T_J\}}}{N(J)}.
+ \label{eq:repayment-earlier-laws}
+\end{equation}
+两者都使用选出的边缘分布 \(\pi_J\)。它们的观测为
+\(T\) 在时刻 \(r\) 的观测点，其质量为
+对原输入 \(f\) 所作的系数检验。采用指派冠 \(E(T)\)，
+则有限复合给出
+\begin{align}
+ P_r^{\rm all}&\ge K_r^*(\pi)-\mathcal R,\nonumber\\
+ P_r^{\rm ret}&\ge K_r^*(\pi)-\tfrac32\EE_\pi d_1-\mathcal R
+       =B_r-\tfrac12\EE_\pi d_1-\mathcal R .
+ \label{eq:repayment-earlier-scores}
+\end{align}
+在细长情形下，\(\mu\) 继续使用对齐的指派冠。
+在各向同性情形下，同一原子分布使用精确的各向同性边界孔径，
+其宽度为 \(u_r\)。时限和波包候选表允许使用这个冠，见
+命题~\ref{prop:boundary-alternatives}。取 \(b_*=0\)，
+各向同性分值满足单独的界
+\begin{equation}
+ P_r^{\rm iso}\ge
+ B_r-\tfrac12\EE_\pi(g-2u_r)-C\mathcal R .
+ \label{eq:repayment-isotropic-score}
+\end{equation}
+这里用到了权重 \(2u_r\) 及条件熵的非负性，
+与指派纤维增益无关。一次已计入代价的选取固定了
+共同的 \(g\) 分箱，而最终的信息额度裁剪（若需要）
+在将所得分布记为 \(\pi\) 之前保留了分箱的逐点支撑性质。因此 \(g-2u_r\) 在
+上式期望下有满足要求的小误差。
+
+最后，\eqref{eq:prepared-velocity-probability} 在
+\(\mu(\,\cdot\mid J)\) 下成立。由于数值标签 \(k\) 在
+\(\pi_J\) 下属于共同的分箱，对 \(J\) 取平均，得到
+\begin{equation}
+ \mu(W=w\mid P=p)\le\eps^{k-C_*\eta}
+ \quad\text{对每个 \(p\)，只要 \(\mu(P=p)>0\) 就成立}.
+ \label{eq:repayment-outgoing-credit}
+\end{equation}
+对于两种较早孔径指派，此断言在
+\(\mu\) 下均成立，该分布在每个保留类内均匀。
+
+
+\subsection{从胜出质量到候选质量}
+
+在陈述偿还估计之前，我们先完成其证明中要用的
+有限质量比较。采用某个选出的局部化标号的平移坐标，
+此局部化标号记为 \(J\)，置 \(u=u_t-b_*\)，并记
+\[
+ \rho=\eps^u,\qquad s=\eps^{u+h},\qquad
+ \sigma=\eps^{u+2h}=s^2/\rho,\qquad \lambda_{\rm loc}=s^{-2}.
+\]
+带缓冲区的 \(P\) 单元宽度为 \(\rho\)。令 \(Q=Q(J,O)\) 记录
+\(P,C_t\) 及边长为 \(s\)、时刻为 \(C_t\) 的位置单元。
+对每个这样的 \(Q\)，令 \(\mathcal T_{J,Q}\subset\mathcal T_J\)
+由该 \(P\) 处所有满足如下条件的原子组成，其输运后的位置
+到该单元的距离不超过 \(C_0 R s\)，其中 \(R=\eps^{-\theta}\)
+且 \(C_0\) 是固定常数，取得充分大，以容纳输运和
+单元边界所需的扩大。将 \(C_0\) 吸收到
+相干估计中的固定常数内。
+记 \(N_{J,Q}=\#\mathcal T_{J,Q}\) 以及
+\[
+ h_{J,Q}=\sum_{T\in\mathcal T_{J,Q}}c_Tg_T.
+\]
+令 \(Z=Z(J,O)\) 为给 \(Q\) 添入如下输出位置所得的标号，位置精度取
+\(\sigma\)，在细长情形下记录沿 \(n(P)\) 的分量，在各向同性情形下记录两个
+方向的分量。这些标号是几何
+端点观测及固定网格和法向量表的函数，
+不含 \(\omega\) 所带的任意附加标号。
+在完整样本空间上记 \(Q(\omega)=Q(J(\omega),O(\omega))\)，
+并对 \(Z(\omega)\) 作类似约定。
+
+胜出叠加 \(h_J\) 已固定，而 \(h_{J,Q}\)
+依赖于 \(Q\)。在每个保留的端点观测点上，由缓冲
+性质以及在胜出映射之后固定的输运阶数，得到
+\begin{equation}
+ |\mathfrak a_O(h_J)-\mathfrak a_O(h_{J,Q(J,O)})|
+       \le C_{\rm tr}\eps^{A_{\rm tr}}\|f\|_2 .
+ \label{eq:repayment-winning-candidate-tail}
+\end{equation}
+原构造中的系数和计数比较
+仍然适用。尾部求和后取模平方的指数超过
+\(B+1\)，这里已计入 \(Q_0\) 的计数损失。对于分值，我们利用
+更强的信息，即胜出振幅本身有
+下限 \eqref{eq:repayment-winner-floor}。置
+\[
+ q_{\rm tr}=
+ \frac{C_{\rm tr}S_\eps}{1-q_0}
+       \eps^{A_{\rm tr}-A_0/2}.
+\]
+选取 \(B>2A+3Q_0+10\)、\(A>A_0/2+1\) 和
+\eqref{eq:repayment-transport-order}，并结合次幂级
+界（对 \(S_\eps\)），可知 \(q_{\rm tr}\to0\)，这里固定有限的
+参数。取 \(\eps\) 充分小，使得 \(q_{\rm tr}<1/2\)。
+于是式 \eqref{eq:repayment-winner-floor} 及
+\eqref{eq:repayment-winning-candidate-tail} 蕴含
+\begin{equation}
+ m_O(h_J)\le(1-q_{\rm tr})^{-2}m_O(h_{J,Q(J,O)}).
+ \label{eq:repayment-winning-candidate}
+\end{equation}
+特别地，\(m_O(h_{J,Q(J,O)})>0\) 且 \(N_{J,Q(J,O)}>0\) 在
+每个保留的样本上成立。将胜出质量替换为这种
+作候选截断后的质量，代价至多为
+\begin{equation}
+ 3\logeps{1/(1-q_{\rm tr})}
+ \label{eq:repayment-candidate-score-cost}
+\end{equation}
+这是就分值中的质量项而言的。该代价计入 \(\eta\)。
+
+对固定的 \(J,Q\)，定义
+\begin{equation}
+ m_Z=\sum_{\substack{O\mapsto Z\\ O\ {\rm in\ the\ localizer}}}
+             m_O(h_{J,Q}) .
+ \label{eq:repayment-candidate-mass}
+\end{equation}
+求和时，映至 \(Z\) 的每个几何输出观测点各计一次，
+允许规定的有界格点重数，使用为各点选定的
+随点而变的振幅。这里不对观测点在
+\(\Omega\) 中的副本求和。由于 \(Z\) 包含 \(Q\)，整个纤维使用
+同一个输入 \(h_{J,Q}\)。因此 \(m_Z\) 恰好是
+下一引理所适用的作候选截断后的质量。式中“in the localizer”指属于该局部化标号。
+输入 \(h_{J,Q}\) 随 \(Q\) 而变。这些质量仅用于
+估计 \(\pi\) 下的一个熵表达式，不能将其
+视作新的容许波包系统来应用增长估计。
+
+\subsection{偿还估计}
+
+备妥的切分给出 \(\mu\) 及容量界
+\eqref{eq:velocity-fiber-regularity}。还需给出的估计表明，
+接近最大值的端点分值使精细速度信息额度增加。
+
+\begin{proposition}[有限波包偿还]
+\label{prop:finite-repayment}
+固定 \(0<\gamma<1\) 及比较速率
+\(b_{\mathrm q}\in[0,1]\)。对上面构造的备妥切分，
+令 \(\eta\) 为以下各项的上界，包括复合预算 \(\mathcal R\)、
+\(\theta+\xi+(\log C)/\ell\)、所有关于类、胜出者、尾部
+以及标号的对数代价、当前均值 \(\EE_\pi d_1\) 和固定
+直线类上的有限经典增长误差（这里允许将
+\(C_*\) 作一次固定的增大）。构造中需要的、所选端点与较早时刻的替换
+亏损及复合亏损，在各自指定的当前分布下均至多为
+\(\eta\)，这些分布包括预测时用的两个
+条件边缘分布。共同的形状及计数分箱的
+宽度至多为 \(\eta\)。在各向同性情形下，它们还给出
+\eqref{eq:repayment-isotropic-score} 中的误差。
+当 \(k_f>0\) 时，假设 \eqref{eq:repayment-selected-credit} 在
+\(\pi\) 下成立，累积误差为 \(\alpha_f\le\eta\)。
+最后假设
+\begin{equation}
+ P_t\ge B_r+2b_{\mathrm q}h-\Delta .
+ \label{eq:repayment-saturation-input}
+\end{equation}
+那么，备妥的统计量 \(P,n(P),W,k\) 在 \(\mu\) 下满足
+\begin{equation}
+ 0\le k\le d h+C_*\eta,\qquad
+ k\ge k_f+(4b_{\mathrm q}-2\gamma)h-2\Delta-C_*\eta,
+ \quad
+ d=\begin{cases}1&\text{细长情形},\\2&\text{各向同性情形}.
+                 \end{cases}
+ \label{eq:finite-packet-repayment}
+\end{equation}
+它的逐点概率界为
+\eqref{eq:repayment-outgoing-credit}。在细长情形下，
+延续使用的孔径的法向量位于半径为 \(C\eps^h\)、中心为 \(n(P)\) 的邻域内。
+返回的分值满足 \eqref{eq:repayment-earlier-scores}
+（在该情形下）以及 \eqref{eq:repayment-isotropic-score}（在
+各向同性情形下）。这些界在固定 \(\eps\) 时都是有限的。
+\end{proposition}
+
+\subsection{全体输出观测点上的相干估计}
+
+接下来我们在引入候选波包上的任何正分布之前
+先证明质量估计。可以在每个观测点
+分别选取输出振幅。
+
+\begin{lemma}[条带或单元上的波包相干性]
+\label{lem:packet-coherence}
+采用根时刻为 \(r\)、端点持续时间为 \(2h\) 的局部坐标，
+并置
+\[
+ \rho=\eps^u,\qquad s=\eps^{u+h},\qquad
+ \sigma=\eps^{u+2h}=s^2/\rho,\qquad
+ \lambda_{\rm loc}=s^{-2}.
+\]
+这些关系中固定的乘性误差只会改变常数。
+设 \(P\) 是带缓冲区的宽度为 \(\rho\) 的各向同性单元。
+令 \(Q\) 指定 \(P,C_t\) 及边长为 \(s\) 的位置单元，时刻为
+\(C_t\)。候选原子的粗单元为这个 \(P\)，速度间距为 \(s\)，
+较早位置间距为 \(s\)，输运后的位置到该位置单元的距离
+不超过 \(Rs\)，其中 \(R=\eps^{-\theta}\)。
+令 \(N_Q\) 为候选原子的个数，并假设
+\[
+ |c_T|^2\leq\eps^{-\xi}m.
+\]
+将它们的速度分成 \(K\leq\eps^{-k-\xi}\) 个分箱，
+宽度为 \(s\)，当 \(d=1\) 时沿固定的法向分箱，当
+\(d=2\) 时沿两个方向分箱。
+令 \(Z\) 为给 \(Q\) 添入精度为 \(\sigma\) 的输出位置
+所得的标号，位置取上述 \(d\) 个方向的分量。令 \(m_Z\) 为
+对所有映至 \(Z\) 的输出观测点上的波包检验取模平方后的和，所用输入
+截断到这些候选原子上。则
+\begin{equation}
+ \sum_{Z\mid Q}m_Z\leq C\eps^{-\xi}N_Qm,\qquad
+ m_Z\leq C\eps^{dh-k-2\theta-2\xi}N_Qm.
+ \label{eq:finite-coherence}
+\end{equation}
+这里的常数关于随观测点而变的振幅的
+所有容许选择一致。若不作候选截断，则
+质量估计的平方根会有一个加性尾部误差，
+由引理~\ref{lem:packet-decomposition} 给出。
+\end{lemma}
+
+\begin{proof}
+第一个不等式是依次应用引理~\ref{lem:packet-bessel} 中的合成 Bessel 估计和
+分析 Bessel 估计得到的。
+它对输出观测点的任意子集及原子的任意子集都成立。
+
+先假设 \(d=2\)。若 \(A_{OT}\) 是归一化的
+原子与检验的配对矩阵，则
+\[
+ |A_{OT}|\leq C\rho^{-1}\|g_T\|_1
+          \leq C s/\rho=C\eps^h.
+\]
+双分量速度分箱中速度格点
+中心的个数有界。在每个这样的中心处，接近条件至多留下
+\(CR^2\) 个位置中心。每个 \(Z\) 包含的输出观测点
+个数有界。先在一个分箱内，再对所有
+\(K\) 个分箱应用 Cauchy--Schwarz 不等式，得到
+\[
+ m_Z\leq CKR^2\eps^{2h}\sum_T|c_T|^2
+       \leq C\eps^{2h-k-2\theta-2\xi}N_Qm.
+\]
+
+当 \(d=1\) 时，以 \(n\) 表示分箱法向量，以 \(\tau\) 表示与它
+正交的单位切向量。固定一个速度分箱 \(W\)。
+至多有 \(CR^2\) 个候选原子落在每个长度
+为 \(s\) 的切向速度区间中。我们断言
+\begin{equation}
+ \sum_{O\mapsto Z}\left|
+       \sum_{T\in W}c_T A_{OT}\right|^2
+ \leq CR^2\eps^h\sum_{T\in W}|c_T|^2.
+ \label{eq:one-bin-strip}
+\end{equation}
+
+下面给出细节，同时说明为何可以使用
+独立选取振幅的全部输出观测点。写成 \(v=V_P+\rho z\)，取
+公共有界片，并在每个输出中心 \(X_O\) 周围
+取一个正方形 \(B_O\)，其边长与 \(\sigma\) 可比。
+对 \(x\in B_O\)，减去 \(v=V_P\) 处的标量值，所处理的表达式为
+\[
+ \psi_O((v-V_O)/\rho)
+ \exp\{i\lambda_{\rm loc}
+       [\Phi(C_t,X_O,v)-\Phi(C_t,x,v)]\}.
+\]
+关于 \(z\) 的各阶导数都有一致界，因为
+\(\lambda_{\rm loc}\rho\sigma=1\)。
+因此，使用一个公共隆起函数及一个固定扩大后的片上的 Fourier 级数，
+所得系数 \(b_\nu(O,x)\) 满足
+\[
+ |b_\nu(O,x)|\leq C_M(1+|\nu|)^{-M}
+\]
+且关于 \(O\) 和 \(x\) 均一致。
+由加权 Cauchy--Schwarz 不等式，\(X_O\) 处变换的模平方
+可以用一个固定的、系数快速衰减且可求和的组合控制。该组合中的各项为
+\(x\) 处变换的模平方，每个变换都带有公共隆起函数和线性调制
+\(e^{i\nu\cdot(v-V_P)/\rho}\)。
+这些因子独立于 \(x\)。
+这里没有对观测点指标求任何导数。
+
+在 \(B_O\) 上对此界积分，除以正方形面积，再求和。
+这些正方形的重叠次数有界，其并集包含在一个
+法向宽度为 \(C\sigma\)、切向长度为 \(Cs\) 的条带中。
+所得连续位置积分外的归一化
+因子为
+\begin{equation}
+ \rho^{-2}\sigma^{-2}=s^{-4}.
+ \label{eq:strip-normalization}
+\end{equation}
+只须对每个公共的
+隆起函数与调制的乘积因子证明估计，且关于其 Fourier 指标一致。
+该因子的模有界，且与 \(x\) 无关。
+
+固定法向位置，以长度为
+\(Cs\) 的切向区间的示性函数的一个光滑上界为权作积分。对于
+同一 \(W\) 中的各速度，它们的法向差为 \(O(s)\)。由对称性
+以及 \(\partial_p\zeta\) 的一致定号性得到
+\[
+ \partial_\tau\{\Phi(C_t,x,v)-\Phi(C_t,x,v')\}
+       =\tau^{\mathsf T}A(x,v,v')(v-v'),
+\]
+其中 \(A\) 为这些定号矩阵的一个平均。
+若切向间距至少为
+\(s\) 的一个充分大的倍数，则该导数的绝对值至少为
+\(c|(v-v')\cdot\tau|\)。
+关于 \(x\) 的高阶导数以 \(C_j|v-v'|\) 为界。
+因此，对重新缩放的切向变量反复分部积分，
+可得相应核的界为
+\[
+ C_Ms\left(1+\frac{|(v-v')\cdot\tau|}{s}\right)^{-M}.
+\]
+对于较小的间距，在区间上直接积分
+就得到同样的界，只需更换常数。
+较早的归一化原子的 \(L^1\) 范数至多为 \(Cs\)。
+计入法向积分与
+\eqref{eq:strip-normalization} 后，相应的 Gram 矩阵元的绝对值
+因而至多为
+\[
+ C_Ms^{-4}\sigma s\,s^2
+  \left(1+\frac{|(V_T-V_{T'})\cdot\tau|}{s}\right)^{-M}
+ =
+ C_M\eps^h
+  \left(1+\frac{|(V_T-V_{T'})\cdot\tau|}{s}\right)^{-M}.
+\]
+速度支撑可能有重叠，这只会改变此估计中的
+常数。对切向区间求和，合计这个快速衰减的核，
+并使用重数 \(CR^2\)。
+Schur 界就证明了 \eqref{eq:one-bin-strip}。
+最后，对 \(K\) 个分箱应用 Cauchy--Schwarz 不等式，便证明了
+\eqref{eq:finite-coherence} 的第二个不等式在 \(d=1\) 时成立。
+\end{proof}
+
+
+\subsection{候选分布及其熵界}
+
+现在证明命题~\ref{prop:finite-repayment}。
+对于取值 \(J=j\)，若其在 \(\pi_J\) 下的概率为正，令
+\(\pi_j\) 表示给定 \(J=j\) 时选出的端点分布。
+定义有限熵表达式
+\[
+ \mathcal E_j=
+ \Ent_{\pi_j}(Z)+\tfrac12\Ent_{\pi_j}(Z\mid D)
+ +\tfrac32\EE_{\pi_j}\logeps{m_Z}
+ +\tfrac12\EE_{\pi_j}w_{\rm loc}(D).
+\]
+这里的熵都只涉及列出的几何观测，
+并不涉及整个样本 \(\omega\)。后者携带附加
+标号只是为了在后续扩充时保留它们。
+有限复合首先比较原分值与
+条件胜出分值。随后，式
+\eqref{eq:repayment-winning-candidate} 将后者的质量
+替换为作候选截断后的质量。最后，对每条
+\(O\mapsto Z\) 纤维应用条件对数和不等式，得到两个熵与质量组合项的上界，
+即 \(\mathcal E_j\) 中的相应项。无条件的纤维计算
+使用映至 \(Z\) 的所有观测点，给定 \(D\) 时，支撑
+则是这些观测点的一个子集。于是
+\begin{equation}
+ P_t\le \Ent_\pi(J)+b_*+\EE_{\pi_J}\mathcal E_J
+       +\mathcal R+3\logeps{1/(1-q_{\rm tr})}.
+ \label{eq:repayment-candidate-expression}
+\end{equation}
+这是在同一端点
+分布下比较有限表达式。对依赖于 \(Q\) 的输入并未应用增长界。
+
+现在引理~\ref{lem:packet-coherence} 给出
+质量 \(m_Z\) 的两个精确界，该质量见 \eqref{eq:repayment-candidate-mass}。
+得到这些分析不等式后才引入正的
+候选分布。如下将一个较早原子添入完整的端点样本，
+\begin{equation}
+ \widetilde\pi(\omega,T)=\pi(\omega)
+   \frac{\boldsymbol1_{\{T\in\mathcal T_{J(\omega),Q(\omega)}\}}}
+        {N_{J(\omega),Q(\omega)}} .
+ \label{eq:repayment-candidate-law}
+\end{equation}
+如上所证，分母在每个抽样值上都为正。
+此分布的端点边缘分布恰好为 \(\pi\)，包括
+\(P_f,W_f\) 及每个随机的传入标签。给定
+\((J,Q)\) 后，该原子在候选集上均匀分布，并独立于
+其他每个端点标号。原子上的边缘分布通常
+有偏，它不同于 \(\mu\)，后者在每个
+保留类内均匀。
+
+在接下来的计算中，固定 \(J=j\)，并记 \(\Ent_j,\EE_j\) 为
+下列分布下的熵及期望，该分布为
+\(\widetilde\pi(\,\cdot\mid J=j)\)。置
+\[
+ B_{1,j}=\EE_j\logeps{N_{J,Q}},\qquad
+ S_{t,j}=\Ent_j(C_t\mid T),\qquad
+ \mathcal M_j=\EE_j\logeps{m_Z}.
+\]
+由于 \(Z\) 包含 \(Q\)，抽样规则精确地给出
+\[
+ \Ent_j(T\mid Z,D)=\Ent_j(T\mid Z)=B_{1,j}.
+\]
+由候选原子的接近性得
+\(\Ent_j(Q\mid T,C_t)\le C_*\eta\)。由此还得
+\(\Ent_j(Z\mid T,D)\le C_*\eta\)。
+对于后一个界，\(T,C_t\) 以精度
+\(s\) 定位位置，而 \(D\) 以精度
+\(\sigma\) 给出其法向分量。在细长情形下，当前的预测
+\(\angle(n(D),n(P))\le C\eps^{4h}\) 使大小
+至多为 \(\eps^{-\theta}s\) 的残余量的改变量至多为
+\(C\eps^{4h-\theta}s< C\sigma\)。
+在各向同性情形下，孔径给出两个精细分量。
+其余代价为所述列表的代价及边界深度误差。
+
+链式法则给出
+\begin{align}
+ \Ent_j(Z)&\le \Ent_j(T)-B_{1,j}+S_{t,j}
+                 +\Ent_j(Z\mid Q)+C_*\eta,
+ \label{eq:repayment-entropy-chain-one}\\
+ \Ent_j(Z\mid D)+B_{1,j}
+       &\le \Ent_j(T\mid D)+C_*\eta.
+ \label{eq:repayment-entropy-chain-two}
+\end{align}
+对总和形式的相干界使用条件对数和不等式，
+并对逐点界取对数，分别得到
+\begin{align*}
+ \Ent_j(Z\mid Q)+\mathcal M_j
+     &\le B_{1,j}+\logeps{m(j)}+C_*\eta,\\
+ \mathcal M_j&\le B_{1,j}+\logeps{m(j)}+k-dh+C_*\eta .
+\end{align*}
+对第一个不等式取系数 \(1\)，对第二个
+取系数 \(1/2\)，将二者用于
+\eqref{eq:repayment-entropy-chain-one}--\eqref{eq:repayment-entropy-chain-two}。
+所有含 \(B_{1,j}\) 的项都消去。结果为
+\begin{equation}
+ \mathcal E_j\le
+ \Ent_j(T)+\tfrac32\logeps{m(j)}
+ +\tfrac12\{\EE_jw_{\rm loc}(D)+\Ent_j(T\mid D)
+                    +2S_{t,j}+k-dh\}+C_*\eta .
+ \label{eq:coherent-entropy-repayment}
+\end{equation}
+这里将所述有限分箱误差吸收进共同的 \(k\) 分箱。
+
+在使用传入信息之前，我们先在 \(\pi_J\) 下将这些条件核
+组合起来。对
+\eqref{eq:coherent-entropy-repayment} 取平均，得到
+\begin{align}
+ \EE_{\pi_J}\mathcal E_J
+ &\le \Ent_{\widetilde\pi}(T\mid J)
+       +\tfrac32\EE_\pi\logeps{m(J)}\notag\\
+ &\quad+\tfrac12\bigl\{
+       \EE_\pi w_{\rm loc}(D)
+       +\Ent_{\widetilde\pi}(T\mid D,J)
+       +2\Ent_{\widetilde\pi}(C_t\mid T,J)
+       +k-dh\bigr\}+C_*\eta .
+ \label{eq:coherent-entropy-repayment-averaged}
+\end{align}
+传入的条件概率界将在这个组合后的
+分布下使用，不在每条 \(J\) 纤维上分别使用。
+
+\subsection{忠实孔径与传入信息}
+
+候选原子带有过其较早位置、
+速度为其指派速度的精确直线。在局部化标号 \(J\) 中，
+令 \(F_T\) 记录 \(C_t\)，并在端点以
+各向同性宽度 \(u-h\) 记录该直线的两列。其局部位置
+精度为 \(\eps^{u+h}=s\)。因此 \(F_T\) 是
+\((T,C_t,J)\) 的函数。在给定 \(J\) 后，它不一定是
+仅依赖于 \(T\) 的函数。
+
+在细长情形下，将 \(D\) 的取向及其
+孔径数据粗化到宽度 \(0,u-h\)，其中后者利用
+\(F_T\) 给出的中心计算。在各向同性情形下使用宽度
+\(u-h,u-h\)。将这一中间观测记为 \(Y\)。
+由输运接近性，\(Y\) 可以由 \(D\) 确定，这是在
+给定 \(J\) 之后且允许大小至多为 \(\eps^{-C_*\eta}\) 的列表而言的。
+
+将 \(Y\) 的每个矩形按一个固定因子扩大，令其
+包含整个相应的各向同性 \(F_T\) 单元。这个
+因子对每个取向都适用，因为正方形投影的
+长度不超过其对角线长度，而中心的取整只会增加一个
+固定的网格间距。这在深度上的代价至多为 \((\log C)/\ell\)。
+将扩大后的标号称为 \(\bar Y\)。它是 \(Y\) 的函数，
+因而从 \(D\) 出发得到的条件列表界与之前相同。
+令 \(\kappa(g\mid F_T,J)\) 为 \(\bar Y\) 的条件分布，
+所用分布为 \(\widetilde\pi\)，并依此核添入 \(G\)，
+\[
+ \widetilde\pi(\omega,T,G)
+   =\widetilde\pi(\omega,T)\kappa(G\mid F_T,J).
+\]
+对扩充后的分布仍沿用原记号。它保留
+\((\omega,T)\) 原来的全部分布，并保留
+\((F_T,J,\bar Y)\) 的联合分布，其中 \(\bar Y\) 替换为 \(G\)。
+新的 \(G\) 与 \(T\) 在给定 \((F_T,J)\) 的条件下独立，
+它包含 \(C_t\)，并且对每条具有该
+\(F_T,J\) 值的直线都忠实。没有将依赖于 \(T\) 的单元附加到它的标号中。
+
+在每个局部化标号处应用定理~\ref{thm:classical-growth}，取
+持续时间 \(2h\) 和时限 \(u+h\)。由严格的长宽比
+条件，或由 \(b_*=0\) 及 \(u_t>h\)，得 \(u>h\)。
+它的根冠宽度至多为
+\(u+h=u_r-b_*\)，且端点时限条件 \(a+t\le L\) 在计入
+所述深度误差后，也使它们处于局部波包候选表以内。
+对于每个这样的根检验 \(F\)，由支撑上界得到
+\[
+ \Ent_j(T\mid F)+\EE_j w(F)\le g(j)+C_*\eta.
+\]
+这里只使用保留的支撑，故对有偏的
+候选边缘分布也成立。因此正分布的根上确界
+至多为 \(g(j)-\Ent_j(T)+C_*\eta\)。由正分布的增长估计，在
+每条 \(J=j\) 纤维上得到
+\begin{equation}
+ \EE_j w(G)+\Ent_j(T\mid G)+2S_{t,j}
+       \le g(j)+2\gamma h+C_*\eta .
+ \label{eq:faithful-classical-bound}
+\end{equation}
+仍按先前的 \(\pi_J\) 对这些不等式取平均，得
+\begin{equation}
+ \EE_{\widetilde\pi}w(G)+\Ent_{\widetilde\pi}(T\mid G,J)
+       +2\Ent_{\widetilde\pi}(C_t\mid T,J)
+ \le \EE_\pi g(J)+2\gamma h+C_*\eta .
+ \label{eq:faithful-classical-bound-averaged}
+\end{equation}
+
+在本小节以下部分，所有信息量都在组合后
+扩充的分布 \(\widetilde\pi\) 下计算。\(D\) 和 \(G\) 均
+包含 \(C_t\)，并且 \(F_T\) 是 \((T,C_t,J)\) 的函数。
+共同的时间信息在精确链式法则中消去，即
+\begin{align}
+ \Mut(T;D\mid J)-\Mut(T;G\mid J)
+ &=\Mut(F_T;D\mid C_t,J)-\Mut(F_T;G\mid C_t,J)
+       \notag\\
+ &\quad+\Mut(T;D\mid F_T,J)-\Mut(T;G\mid F_T,J).
+ \label{eq:time-correct-information-splitting}
+\end{align}
+由重新抽样的核可知，最后一项为零。应用
+\(\bar Y\) 的数据处理不等式，再利用它与
+\((F_T,J)\) 的联合分布保持不变，得到第一行的下界为 \(-C_*\eta\)。
+因此
+\begin{equation}
+ \Mut(T;D\mid J)-\Mut(T;G\mid J)
+       \ge \Mut(T;D\mid F_T,J)-C_*\eta .
+ \label{eq:information-before-credit}
+\end{equation}
+
+当 \(k_f>0\) 时，由保留下来的端点边缘分布得到
+平均信息量下界
+\begin{equation}
+ \Mut(T;D\mid F_T,J)\ge k_f-C_*\eta .
+ \label{eq:credit-information}
+\end{equation}
+下面给出有限列表的核验。用绝对单位表示，
+\(F_T\) 与 \(P_f\) 有相同的速度深度 \(u_t-h\)
+及位置深度 \(t+u_t-h\)。候选位置与
+观测位置之差至多为
+\(\eps^{-\theta}\eps^{r+u_r}\)，恰为该位置单位的
+\(\eps^{-\theta}\) 倍，而
+速度差为 \(O(\eps^{u_t})\)。
+局部化标号具有
+\eqref{eq:repayment-localizer-depth} 中较粗的宽度，其余标签的
+条件计数已计入代价。因此
+\[
+ \Ent(F_T,J\mid P_f)\le C_*\eta,\qquad
+ \Ent(P_f\mid F_T,J)\le C_*\eta .
+\]
+由于 \(\widetilde\pi_\Omega=\pi\)，
+\eqref{eq:repayment-selected-credit} 对其端点
+标号仍成立。这里没有断言分别给定 \(J\) 后它仍成立。
+由链式法则得
+\[
+ \Ent(W_f\mid F_T,J)
+ \ge \Ent(W_f\mid P_f)-\Ent(F_T,J\mid P_f)
+ \ge k_f-C_*\eta .
+\]
+
+两个粗标号单独都不能确定 \(W_f\)。然而，
+\((D,F_T,J)\) 和 \((T,F_T,J)\) 各自都能确定一个
+至多有 \(\eps^{-C_*\eta}\) 种可能的列表。
+先列出可能的 \(P_f\) 值，列表由 \(F_T,J\) 给出。
+对每个列出的值，\(n_f(P_f)\) 都已知，这里不要求
+这个函数连续。以该值的粗速度中心
+为参照。余下的速度大小为
+\(O(\eps^{u_t-h})\)。由传入的对齐条件，
+\(D\) 的法向量与 \(n_f(P_f)\) 的偏差为 \(O(\eps^h)\)，因此在二者之间
+切换使测得分量改变 \(O(\eps^{u_t})\)，即一个
+\(W_f\) 单位。因此 \(D\) 可将该分量确定到上述
+列表范围内。\(T\) 的精确速度也可做到这一点，因为它
+与输出速度之差为 \(O(\eps^{u_t})\)。
+对于各向同性检验，使用两个速度坐标。因此
+\[
+ \Ent(W_f\mid D,F_T,J)+\Ent(W_f\mid T,F_T,J)\le C_*\eta .
+\]
+由初等信息不等式
+\[
+ \Mut(T;D\mid F_T,J)\ge
+ \Ent(W_f\mid F_T,J)-\Ent(W_f\mid D,F_T,J)
+                         -\Ent(W_f\mid T,F_T,J)
+\]
+得证 \eqref{eq:credit-information}。这是一个条件
+信息量，所取的是对 \(J\) 的平均，所用分布为 \(\widetilde\pi\)，这恰是
+平均界所需要的。若 \(k_f=0\)，则改用
+条件互信息的非负性。
+
+将 \eqref{eq:information-before-credit} 及
+\eqref{eq:credit-information} 与
+\eqref{eq:faithful-classical-bound-averaged} 结合，得到
+\[
+ \EE_{\widetilde\pi}w(G)+\Ent_{\widetilde\pi}(T\mid D,J)
+       +2\Ent_{\widetilde\pi}(C_t\mid T,J)
+ \le \EE_\pi g(J)+2\gamma h-k_f+C_*\eta .
+\]
+每个局部化标号处的权重变化为
+\[
+ w_{\rm loc}(D)-w(G)=
+ \begin{cases}
+ (1-\gamma)h+O(\eta),&d=1,\\
+ 2h+O(\eta),&d=2,
+ \end{cases}
+ \qquad
+ w_{\rm loc}(D)-w(G)\le dh+C_*\eta .
+\]
+还有 \(\Ent_{\widetilde\pi}(T\mid J)\le
+\EE_\pi\logeps{N(J)}\)，因为每个候选原子都属于其保留
+类。将这些界代入
+\eqref{eq:coherent-entropy-repayment-averaged}，再使用
+\eqref{eq:repayment-candidate-expression}。尾部比较的
+代价已计入 \(\eta\)，因此换回原
+单位后，
+\[
+ P_t\le B_r+\gamma h+\tfrac12(k-k_f)+C_*\eta .
+\]
+与 \eqref{eq:repayment-saturation-input} 比较便证明了
+\eqref{eq:finite-packet-repayment} 中的下界。其上
+界即为 \eqref{eq:velocity-fiber-regularity}。
+
+在分布 \(\mu\) 下，时刻 \(r\) 处 \(P\) 的深度为 \(u_t=u_r-h\)，
+而 \(W\) 的深度为 \(u_r\)。因此
+\eqref{eq:repayment-outgoing-credit} 以及较早的孔径和
+分值界给出了下一次切分的传入数据。该次切分可以使用
+新的原子分解。粗标号列表携带可观测的
+\(W\mid P\) 界，无须把两个临时的候选原子
+群体视为同一群体。
+至此命题~\ref{prop:finite-repayment} 得证。
+
+
+\subsection{有限向后链}
+
+为得矛盾，假设
+\(\betaq>\gamma/2\)，并置
+\[
+ c=4\betaq-2\gamma>0.
+\]
+选取整数 \(q\) 使 \(qc>2\)。
+命题~\ref{prop:boundary-alternatives} 给出 \(q\)
+个向后步骤，共有相同的正步长 \(2h\)，其中
+所有时刻均为正，且 \(u_t>h\)。
+在受迫情形下，先将 \(h\) 取得充分小，
+使其相对于固定的长宽比间隙与 \(\gamma\) 的乘积充分小。
+这就验证了 \eqref{eq:repayment-eccentricity}。
+在另一情形下，所有向后检验都精确地各向同性。
+
+固定这条链，并从 \(k_0=0\) 开始。在切分 \(i\) 处，应用
+备妥切分的规则，记最终端点分布为 \(\pi_i\)，
+返回的 \(\mu_i\) 即为下一个端点分布。令
+\(\Delta_i,\eta_i\) 为对 \(\pi_i\) 实际选取的误差，
+其中关于 \(J\) 的平均按 \((\pi_i)_J\) 取。它们包括例外纤维的分值拆分以及
+累积的 \(\zeta+\logeps{1/p_A}\)，其中每个 \(p_A\)
+都按当时的分布计算。选择有限多个保留
+参数和当前分布的分支，使该有限代价之和
+如所需的那样小。
+
+在每个固定的外层行 \(j\) 内，依次选取有限的内层参数
+\(\theta,\xi\) 及有限多个 \(\zeta\)，再选取初始
+波包尾部阶数和系数截断、后续输运阶数，
+最后选取精度 \(\eps\)。这些选取使该行内的内层
+误差（包括两项质量比较代价）可以
+任意小。由有限复合及
+\eqref{eq:repayment-input-bridge} 可知，所选亏损
+以该行的 \(\Delta_j\) 乘以固定的有限选取因子
+再加上这些内层误差为界。只要将形状和 \(g\) 的目标精度
+在选取靠后的行之前固定，这些因子就在整个子序列上有界。
+事实上，用作亏损的除数的只有满足要求的并集及保留的补集的
+当前质量，它们一致地有正下界，而单独的
+标签概率只进入对数代价。
+在行内并不令所选亏损趋于零。
+此后才取充分靠后的外层行，此时 \(q\) 与 \(h\)
+已在整个子序列上固定，再在该行中选取有限的内层精度，
+使下述总误差界成立。不要求输运
+阶数关于无界的外层长宽比参数一致。
+
+应用命题~\ref{prop:finite-repayment}，取
+\(b_{\mathrm q}=\betaq\)。
+迭代 \eqref{eq:finite-packet-repayment} 得到
+\[
+ k_q\geq qch-\sum_{i=1}^q(2\Delta_i+C_*\eta_i),
+ \qquad
+ k_q\leq2h+C_*\eta_q.
+\]
+选取有限误差使得
+\[
+ \sum_{i=1}^q(2\Delta_i+C_*\eta_i)+C_*\eta_q
+                  <(qc-2)h.
+\]
+这两个不等式互不相容。
+因此 \(\betaq\leq\gamma/2\)，至此完成了
+定理~\ref{thm:packet-growth} 的证明。
