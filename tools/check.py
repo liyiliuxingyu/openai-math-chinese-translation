@@ -48,6 +48,8 @@ def check_draft(plan):
         data = path.read_bytes()
         if hashlib.sha1(b"blob %d\0"%len(data)+data).hexdigest() != item["sha"]:
             raise ValueError(f"原稿对象不符 {path}")
+    if (en/'source/main.tex').is_file():
+        en = en/'source'
     report = compare(en, zh, pending=spec["pending"])
     if not report["ok"] or report != json.loads(read(ROOT/spec["report"])):
         raise ValueError(f"在译部分结构不一致 {report['errors'][:10]}")
@@ -60,7 +62,7 @@ def check_draft(plan):
             shutil.copyfile(en/file,mixed/file)
         a = build(en, "pdflatex", "main", tmp/"en")
         b = build(mixed, "xelatex", "main", tmp/"test")
-        if n == 135:
+        if n >= 135:
             from cmex import repair
             repair(tmp/"test/main.pdf",tmp/"copyable.pdf")
         if a != b or (len(a[0]),len(a[1])) != (spec["numbered_labels"],spec["bibcite_count"]):
@@ -71,7 +73,10 @@ def check(row):
     en = ROOT/row['original']
     zh = ROOT/row['entrypoint']
     review = json.loads(read(ROOT/row['review']))
-    cmd = [sys.executable, 'tools/structure.py', str(en.parent/'build'), str(zh.parent)]
+    build_dir = en.parent/'build'
+    if (build_dir/'source'/('{}.tex'.format(review.get('english_entry', 'paper')))).is_file():
+        build_dir = build_dir/'source'
+    cmd = [sys.executable, 'tools/structure.py', str(build_dir), str(zh.parent)]
     structural = json.loads(subprocess.check_output(cmd))
     if not structural['ok'] or {k:v for k,v in structural['counts'].items() if v} != {k:v for k,v in review['structure'].items() if v}:
         raise ValueError('结构记录不一致')
@@ -83,9 +88,9 @@ def check(row):
             en_out = base/'original/0136/build'
             zh_out = base/'translated/0136'
             shutil.copytree(en.parent/'verification', en_out.parent/'verification')
-        a = build(en.parent/'build', 'pdflatex', review.get('english_entry','paper'), en_out)
+        a = build(build_dir, 'pdflatex', review.get('english_entry','paper'), en_out)
         b = build(zh.parent, 'xelatex', 'main', zh_out)
-        if row["index"] in (135,136):
+        if row["index"] >= 135:
             from cmex import repair
             repair(zh_out/"main.pdf",base/"copyable.pdf")
         if a != b or (len(a[0]), len(a[1])) != (review['numbered_labels'], review['bibcite_count']):
