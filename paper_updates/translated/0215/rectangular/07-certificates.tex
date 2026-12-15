@@ -1,0 +1,417 @@
+\section{三个参数证书}\label{sec:certificates}
+
+现在从 \(\calF_7\) 中选取三个方案，并指定它们的叶节点分布。
+前两个方案证明
+\cref{thm:rectangular} 中关于对偶指数及矩形矩阵乘法的结论。第三个方案记录方阵界
+\(\omega<2.267\)，这一界由该有限族达到，独立于
+\cref{thm:square} 中更强的方阵构造。
+本节中的不等式采用有理包围区间，无须作数值
+可行性假设。
+
+\subsection{对偶指数的一个见证}\label{subsec:dual}
+
+使用底二、指定边 \(X\) 及其颜色 \(\colB\)。
+取 \(b\) 个底因子后，将 \(X\) 坐标视为长度为
+\(b\) 的二进制字。底的对数代价为 \(b\log2\)。
+我们要寻找一种最终的叶节点分布，使得 \(X\) 在所有这些字上均匀分布，
+且 \(S=\HH(X)=b\log2\)。
+根据 \cref{cor:balance} 及输出规模下界，由这样的分布得到
+\[
+ w\!\left(\min\{1,2T/(b\log2)\}\right)=2.
+\]
+这一构造将保持关联熵的精确等式，
+同时增大非关联熵 \(T\)。
+
+为明确哪些操作保持这一等式，还用 \(X\) 表示
+可读树上的叶节点分布诱导的随机坐标，其中也包括
+以某个颜色为条件的树。
+在节点 \(\nu\) 处，所取条件是路径到达这个节点，
+而条件互信息为
+\[
+ \II(X;\text{子节点}\mid\nu)
+ =\HH(X\mid\nu)-\HH(X\mid\text{子节点},\nu).
+\]
+由于一个叶节点就确定了 \(X\)，依次在各个
+非终止节点处取条件，作望远镜求和即得
+\[
+ \HH(X)=\sum_\nu\Prb(\nu)\,
+                  \II(X;\text{子节点}\mid\nu).
+\]
+在关联节点处，子节点是 \(X\) 及前缀的函数，
+所以它的互信息为 \(\HH(\text{子节点}\mid\nu)\)。
+减去这些关联贡献，得到
+\begin{equation}\label{eq:information-leakage}
+ \HH(X)-S
+  =\sum_{\nu\text{ 非关联}}
+       \Prb(\nu)\,\II(X;\text{子节点}\mid\nu).
+\end{equation}
+右端各项非负。因此，\(S=\HH(X)\) 成立
+当且仅当在给定先前选择时，每个正质量节点处的每次非关联选择
+都与 \(X\) 独立。
+
+对每个颜色，我们都分别保持这个等式。
+将所有二进制字划分为活动集 \(P\) 及其补集
+\(Q\)，使之具有下述性质，
+\begin{enumerate}
+ \item 颜色 \(\colB\) 允许的字恰好组成 \(P\)，而其余每种颜色
+ 允许的字恰好组成 \(Q\)。
+ \item 为每种颜色选取的条件分布使 \(X\) 在相应的
+ 允许集上均匀分布。
+ \item 其条件关联熵恰好为
+ 该集合大小的对数。
+\end{enumerate}
+记 \(\rho=|P|/2^b\)，并以 \(h_i\) 表示颜色 \(i\) 的非关联
+熵。初始时 \((\rho,b,h_i)=(1/2,1,0)\)。
+
+\begin{lemma}\label{lem:uniform-update}
+取以下分布时，上述性质保持不变。
+对于以 \(\colB\) 为中心、大小为 \(m\) 的补全，
+\begin{align}
+ \rho'&=\rho^m,& h'_{\colB}&=m h_{\colB}, \label{eq:minus-rho}\\
+ h'_i&=
+ m\left(\frac{\rho-\rho'}{1-\rho'}h_{\colB}
+         +\frac{1-\rho}{1-\rho'}h_i\right)
+       &&(i=\colA,\colC). \label{eq:minus-h}
+\end{align}
+对于以 \(i\in\{\colA,\colC\}\) 为中心的补全，设 \(j\) 为
+另一个非活动颜色，则
+\begin{align}
+ \rho'&=1-(1-\rho)^m,&
+ h'_{\colB}&=
+ m\left(\frac{\rho}{\rho'}h_{\colB}
+       +\frac{\rho'-\rho}{\rho'}h_i\right), \label{eq:plus-rho}\\
+ h'_i&=mh_i,&
+ h'_j&=\log\left[(e^{h_i}+e^{h_j})^m-e^{mh_i}\right].
+ \label{eq:plus-h}
+\end{align}
+两种情形下都有 \(b'=mb\)。
+\end{lemma}
+
+\begin{proof}
+以 \(\colB\) 为中心补全时，新的活动集为 \(P^m\)。
+在其补集中均匀选取的字可确定 \(\colB/i\) 模式，
+其依据是该字每个槽位属于 \(P/Q\) 中的哪一类。
+这个模式给出一个关联标号。
+在并非所有槽位均活动的条件下，
+原 \(\colB\) 槽位与原 \(i\) 槽位的期望比例分别为
+\[
+ \frac{\rho-\rho^m}{1-\rho^m},
+ \qquad \frac{1-\rho}{1-\rho^m}.
+\]
+在这些槽位中采用独立的原条件分布。
+这样既得到所需的均匀 \(X\) 分布，又得到
+\eqref{eq:minus-h}。
+原来的非关联选择仍独立于有关的
+\(X\) 坐标，所以由 \eqref{eq:information-leakage} 得到关联
+熵等式。
+
+以非活动颜色 \(i\) 为中心补全时，新的非活动集为
+\(Q^m\)。对于新颜色 \(\colB\)，其 \(\colB/i\) 模式仍然
+由 \(X\) 确定。以至少有一个活动槽位为条件，得到
+期望比例 \(\rho/\rho'\)，这里计算的是原 \(\colB\) 槽位的占比。
+这就证明了 \eqref{eq:plus-rho}。
+
+对于新颜色 \(j\)，每个槽位的原颜色都属于 \(\{i,j\}\)，且
+至少有一个槽位的原颜色为 \(j\)。
+两个原颜色的 \(X\) 边缘分布都是 \(Q\) 上的均匀分布，完全相同。
+因此，每个这样的模式都在
+\(Q^m\) 上给出相同的均匀边缘分布，与为该模式选取的分布无关。
+模式标号是非关联的，且与整个
+\(X\) 字独立。
+将它的熵加上原非关联得分，利用
+\eqref{eq:gibbs} 进行优化，其中权重取一。
+即得 \eqref{eq:plus-h}。
+原来各槽位上相互独立的分布使
+\eqref{eq:information-leakage} 右端的零项仍为零。
+纯中心字只使用原来的 \(i\) 分布，这就证明了余下的
+公式。
+\end{proof}
+
+终止时保留 \(\colB\) 及 \(h\) 较大的非活动颜色，
+并将质量 \(\rho\) 赋给 \(\colB\)。
+关联的终止标号和均匀的条件分布使
+\(X\) 在全部 \(2^b\) 个二进制字上均匀分布。
+因此
+\begin{equation}\label{eq:flat-rates}
+ S=b\log2,\qquad
+ T=bD,\qquad
+ D=\frac{\rho h_{\colB}+(1-\rho)\max(h_{\colA},h_{\colC})}{b}.
+\end{equation}
+由 \cref{cor:balance} 及规模下界得
+\begin{equation}\label{eq:alpha-certificate}
+ \alpha\ge \min\{1,2D/\log2\}.
+\end{equation}
+
+采用下列七次补全，
+\begin{equation}\label{eq:dual-script}
+ -2,\quad +2,\quad +2,\quad -3,\quad +2,\quad -2,\quad +3.
+\end{equation}
+负号表示以 \(\colB\) 为中心。
+正号表示以 \(h\) 较大的非活动颜色为中心，相等时
+按任意固定方式选择。
+绝对值表示补全的大小。
+第一次相等时选 \(\colA\)，所得的各个中心依次为
+\(\colB,\colA,\colC,\colB,\colC,\colB,\colA\)。
+
+为给出简短的证书，置
+\(\delta=|h_{\colA}-h_{\colC}|\)。
+负号步骤保持 \(D\) 不变，且给出
+\[
+ \delta'=\frac{m(1-\rho)}{1-\rho^m}\delta.
+\]
+在正号步骤中置
+\[
+ z=\log\bigl((1+e^{-\delta})^m-1\bigr).
+\]
+代入 \cref{lem:uniform-update} 得
+\begin{equation}\label{eq:delta-D}
+ \delta'=|z|,\qquad
+ D'=D+\frac{1-\rho'}{mb}\max\{0,z\}.
+\end{equation}
+事实上，\(h_i\) 是较大的非活动熵，且
+\(h'_j=mh_i+z\)，所以新的最大值为
+\(mh_i+\max\{0,z\}\)。
+
+经过前三步后，在 \(b=8\) 时，
+\[
+ \rho_8=1-(3/4)^4,\qquad
+ \delta_8=\log(9/7),\qquad
+ D_8=\frac{0.5625}{4}\log3.
+\]
+这里两次正号步骤分别对应 \(z=\log3\) 和 \(z=\log(7/9)\)。
+后续的界如下，
+\[
+\begin{array}{c|l}
+ b&\text{经验证的信息}\\ \hline
+24&
+ \rho_{24}=\rho_8^3,\quad
+ 0.3194<\rho_{24}<0.3195,\quad
+ 0.348<\delta_{24}<0.354\\
+48&
+ 1-\rho_{48}=(1-\rho_{24})^2>0.463,\quad
+ 0.536<\rho_{48}<0.537,\quad 0.635<z_{48}<0.651\\
+96&
+ \rho_{96}=\rho_{48}^2,\quad
+ \delta_{96}=2\delta_{48}/(1+\rho_{48})<0.86\\
+288&
+ 1-\rho_{288}=(1-\rho_{48}^2)^3>0.360,\quad z_{288}>0.628.
+\end{array}
+\]
+其初等验证见 \cref{subsec:log-certificate}。
+由于 \(\log2<0.6932\) 且 \(\log3>1.098\)，
+\begin{align}
+ \frac{2D_{288}}{\log2}
+ &>
+ \frac{2}{0.6932}
+ \left[
+  \frac{0.5625\cdot1.098}{4}
+  +\frac{0.463\cdot0.635}{48}
+  +\frac{0.360\cdot0.628}{288}
+ \right]\notag\\
+ &=\frac{1548637}{3327360}>0.465. \label{eq:alpha-rational}
+\end{align}
+这就证明了对偶指数的结论，在证实指数为二时没有
+使用任何近似等式。
+
+\subsection{一条单参数矩形曲线}\label{subsec:curve}
+
+使用底三，进行一次以 \(\colA\) 为中心、大小为三的补全，
+保留 \(\colB,\colC\)，并以 \(X\) 为指定边。
+这就是 \cref{thm:elementary} 的 75 分量支撑。下面的叶节点
+分布用来调节其两个平衡的外维数及其内维数。
+\(\{0,1,2\}^3\) 中的每个字都会出现在 \(X\) 上。
+对于非零字 \(x\)，其外层颜色为 \(\colB\)，且其
+纤维中属于支撑的叶节点数为
+\(d(x)=2^{\#\{x\text{ 的零分量}\}}\)。
+对于零字，其外层颜色为 \(\colC\)，且
+\(d(0)=3^3-2^3=19\)。
+因而纤维直方图为
+\[
+\begin{array}{c|rrrr}
+ d&1&2&4&19\\ \hline
+ \#\{x:d(x)=d\}&8&12&6&1.
+\end{array}
+\]
+叶节点的总数为 \(75\)。
+
+给 \(x\) 赋予与 \(d(x)^t\) 成正比的概率，并在其纤维内
+均匀选取一个叶节点。
+置
+\begin{equation}\label{eq:curve-functions}
+ \begin{split}
+ Z(t)&=8+12\,2^t+6\,4^t+19^t,\\
+ g(t)&=(\log Z)'(t),\qquad h(t)=\log Z(t)-tg(t).
+ \end{split}
+\end{equation}
+于是 \(\HH(X)=h(t)\) 且 \(\HH(\text{叶节点}\mid X)=g(t)\)。
+在非零分支中，\(\colA/\colB\) 模式及
+\(\colB\) 内的选择均与 \(X\) 关联，而 \(\colA\) 内的选择
+隐藏在 \(Y,Z\) 上。
+在零分支中，分支之后的所有选择都在 \(Y,Z\) 上。
+外层 \(\colB/\colC\) 标号与 \(X\) 关联。
+为检验隐藏选择不泄露关于 \(X\) 的信息，
+固定一个非零外层分支及其 \(\colA/\colB\) 模式。
+那么 \(d(x)=2^{\#\colA}\) 在该模式上为常数。
+每个叶节点的概率均为 \(d(x)^{t-1}/Z(t)\)，所以
+其 \(\colA\) 槽位中的隐藏选择与其余的
+\(X\) 坐标独立，即使给定此前任意的槽位历史也是如此。
+零分支的 \(X\) 固定。因此信息恒等式
+\eqref{eq:information-leakage} 恰好给出
+\(S=h(t)\)、\(T=g(t)\)。
+其底的代价为 \(3^3\)，由 \cref{cor:balance} 得
+\begin{equation}\label{eq:curve-bound}
+ w\!\left(\frac{2g(t)}{h(t)}\right)
+       \le\frac{6\log3}{h(t)} .
+\end{equation}
+这里 \(w(k)=W(1,k,1)\) 也可用于 \(k>1\)，
+我们只使用 \([0,1]\) 中的长宽比。
+
+当 \(t=2/3\) 时，记 \(u=2^{2/3}\)、\(v=19^{2/3}\)。
+则
+\[
+ g=\frac{12u(1+u)\log2+v\log19}{8+12u+6u^2+v}.
+\]
+取立方即可验证
+\[
+ 1.58739<u<1.58742,\qquad
+ 7.1203<v<7.1205,\qquad
+ 49.2878<Z<49.2890.
+\]
+利用下文的对数界得到
+\[
+ 1.11844<g<1.11856,\qquad 3.1519<h<3.1522.
+\]
+特别地，
+\[
+ \frac{2g}{h}>
+ \frac{2\cdot1.11844}{3.1522}>0.709,\qquad
+ \frac{6\log3}{h}<
+ \frac{6\cdot1.0987}{3.1519}<2.092 .
+\]
+由单调性得 \(w(0.709)<2.092\)。
+
+\subsection{有限族的方阵见证}\label{subsec:square}
+
+采用底三和下列各次补全，
+\[
+ (\colB,2),\quad(\colA,3),\quad(\colC,2),\quad
+ (\colB,2),\quad(\colA,3),
+\]
+随后保留 \(\colB,\colC\)。
+原始因子数为 \(b=72\)。
+令 \(d_i\) 表示颜色 \(i\) 的条件单项式数。
+初始时 \((d_{\colB},d_{\colA},d_{\colC})=(2,2,1)\)。
+大小为 \(m\)、以 \(i\) 为中心的一次补全将各计数更新为
+\[
+ d_i^m\quad\text{对于 }i,\qquad
+ (d_i+d_j)^m-d_i^m\quad\text{对于 }j\ne i.
+\]
+三步之后，所得向量为
+\((20691584,13993344,10144225)\)。
+四步之后，所得向量满足
+\[
+ (428141648429056,\;774902581936128,\;522705468255425)
+ \ \ge\ 10^{12}(428,774,522)
+\]
+这里不等式按坐标理解。
+最终保留的计数之和为
+\[
+ N=2995461856366867388223311649574852466276480577,
+\]
+特别地，
+\begin{equation}\label{eq:square-count-lower}
+ N\ge 10^{36}
+      (1202^3+1296^3-2\cdot774^3)>2.95\cdot10^{45}.
+\end{equation}
+用计数的下界代入是合法的，因为多项式
+\((a+b)^3+(a+c)^3-2a^3\) 的各系数均非负。
+
+在叶节点上的均匀分布下，三个边对的速率之和为
+\(\log N\)。
+对各置换取平均就把三个速率都平衡到 \(\log N/3\)。
+因此，由 \cref{thm:entropy} 得
+\[
+ w(1)\le \frac{3\cdot72\log3}{\log N}
+ <\frac{216\cdot1.0987}{1.0817+45\cdot2.3025}
+ <2.267.
+\]
+
+\noindent 只要验证了以下初等包围区间，上面三个构造
+便能给出所述的各界。
+
+\subsection{初等区间验证}\label{subsec:log-certificate}
+
+对 \(1\le y\le2\)，置 \(s=(y-1)/(y+1)\)。
+对数级数具有如下有理包围区间，
+\begin{equation}\label{eq:log-series}
+ 2\sum_{j=0}^7\frac{s^{2j+1}}{2j+1}
+ \le\log y\le
+ 2\sum_{j=0}^7\frac{s^{2j+1}}{2j+1}
+       +\frac{2s^{17}}{17(1-s^2)}.
+\end{equation}
+这是对
+\(2\operatorname{arctanh}s\) 的正项级数求和并用等比级数估计其尾项得到的。
+对正有理数 \(x\)，写成 \(x=2^a y\)，其中 \(1\le y\le2\)，
+并使用 \(\log x=a\log2+\log y\)。
+在 \eqref{eq:log-series} 中代入有理数得到
+\[
+\begin{array}{c|c}
+x&\log x\text{ 的界}\\ \hline
+2&(0.69314,\;0.69316)\\
+3&(1.098,\;1.0987)\\
+19&(2.9444,\;2.9445)\\
+{[49.2878,49.2890]}&(3.89765,\;3.89772)\\
+9/7&(0.250,\;0.252)\\
+10&>2.3025\\
+2.95&>1.0817.
+\end{array}
+\]
+对于对偶见证，
+\[
+ \delta_{24}=
+ \frac{3(1-\rho_8)}{1-\rho_8^3}\log(9/7);
+\]
+因此，上面给出的 \(\rho_{24}\) 和 \(\delta_{24}\) 的界
+只需用到有理数算术。
+交错 Taylor 级数截至六次与七次的界给出
+\[
+ e^{-0.354}>0.701,\qquad
+ e^{-0.348}<0.707,\qquad
+ e^{-0.86}>0.4225.
+\]
+因而在
+\[
+ (1+0.701)^2-1,\quad
+ (1+0.707)^2-1,\quad
+ (1+0.4225)^3-1
+\]
+处使用对数级数可证得 \(0.635<z_{48}<0.651\) 和 \(z_{288}>0.628\)。
+另有
+\[
+ \delta_{96}<\frac{2\cdot0.651}{1+0.536}<0.86.
+\]
+其余的 \(\rho\) 不等式都是直接计算有理数幂得到的。
+这样就验证了 \eqref{eq:alpha-rational} 所用的全部不等式。
+类似地，利用立方根的上下界及 \(g\) 的表达式即可验证
+曲线证书。
+
+计算精确公式可得下表，仅供参考，
+\[
+\begin{array}{c|c}
+\text{所考察的量}&\text{近似值}\\ \hline
+2D_{288}/\log2&0.466101554898\\
+2g(2/3)/h(2/3)&0.709698932519\\
+6\log3/h(2/3)&2.091251835621\\
+216\log3/\log N&2.266187438999.
+\end{array}
+\]
+以上证明依赖于有理数不等式，不依赖于这些十进制
+近似值。
+随附的证书脚本可复现有关有限
+支撑与计数的计算以及所述的全部有理包围区间。
+在 \texttt{verification/certificates/} 的一个新的可写副本中运行命令
+\texttt{python3 checks/run\_checks.py}
+即可使用 Python 标准库中的整数和有理数算术。
+其中的三个检验程序分别验证数值不等式、
+有限支撑与计数，以及所列明的基准数据。
+可选的数值诊断不用于这些证书。

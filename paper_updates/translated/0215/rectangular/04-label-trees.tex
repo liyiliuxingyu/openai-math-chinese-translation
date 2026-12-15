@@ -1,0 +1,146 @@
+\section{条件标号与熵}\label{sec:trees}
+
+引理~\ref{lem:hierarchy} 计算了相继得到的标号所提供的配对
+总体积。现在我们要跟踪每一项贡献由哪一对边
+提供。输入是一棵有限树，描述每个边对能够读取哪个标号。
+输出是用三个累积条件熵表示的矩阵
+乘法界。当下一步的
+读取边对发生变化时，在每条边上保留
+先前读取的标号至关重要。
+
+\begin{definition}\label{def:label-tree}
+张量支撑的\emph{可读标号树}是其支撑的一棵有限
+有根划分树，叶节点与
+支撑中的单项式一一对应。每个单项式恰沿着一条路径行进。
+在每个非末端节点，给定通往该节点的路径后，
+单凭指定的两个边坐标中的任意一个，
+即可确定下一个子节点。
+读取边对可以随节点而变。
+\end{definition}
+
+对叶节点上的概率分布 \(\pi\)，以 \(\Prb(\nu)\) 表示
+通过节点 \(\nu\) 的质量。
+赋予每个边对 \(UV\) 如下速率
+\[
+ r_{UV}(\pi)=
+ \sum_{\nu:\,\text{读取边对为 }UV}
+ \Prb(\nu)\,\HH(\text{子节点}\mid\nu),
+ \qquad
+ \HH(p_1,\ldots,p_q)=-\sum_i p_i\log p_i.
+\]
+零质量项的贡献为零。
+三个速率之和为 \(\HH(\pi)\)。
+
+这个恒等式就是熵的链式法则 \cite[第~6~节]{shannon1948}。
+下文的精确条件计数使用类型方法
+\cite[第~II~节]{csiszar1998}。我们将明确证明张量限制及其全部
+辅助代价。
+
+\begin{theorem}[条件标号熵界]\label{thm:entropy}
+若代价为 \(e^C\) 的张量具有可读标号树，则
+\begin{equation}\label{eq:entropy-bound}
+ W(r_{XY}(\pi),r_{XZ}(\pi),r_{YZ}(\pi))\le C
+\end{equation}
+对每个叶节点分布 \(\pi\) 均成立。
+\end{theorem}
+
+\begin{proof}
+先假设 \(\pi\) 是有理的，并取 \(n\) 使所有 \(n\pi_s\)
+均为整数。在每个节点指定由此得到的计数。
+以任意使父节点先于其子节点的顺序
+处理非末端节点。
+
+归纳不变量是，当前张量为以所有已处理的字选择
+为指标的直和，且每条边都能识别
+整个已处理的前缀。每个直和项中的张量都是原始
+字支撑纤维乘以已引入的点积因子。
+在根节点，这一不变量显然成立。
+
+考虑节点 \(\nu\)，它出现在 \(s\) 个位置，其子节点计数为
+\(s_1,\ldots,s_q\)。
+在一个前缀直和项内，所有边都知道这些位置。
+因此两条读取边都能投影到具有这些计数的子节点字上，
+并应用 \cref{lem:separator}，其中
+\[
+ K_\nu=\binom{s}{s_1,\ldots,s_q}.
+\]
+新的标签使第三条边也能看到所选的子节点字。
+先前的所有点积指标都原样保留，因此不变量
+继续成立。
+
+这个节点恰好使用一个辅助张量，即便其
+出现位置随前缀直和项而改变。
+事实上，
+\[
+ \left(\bigoplus_p T_p\right)\otimes A_{K_\nu}
+   =\bigoplus_p(T_p\otimes A_{K_\nu}).
+\]
+各前缀块在三条边上都互不相交，因而块内的限制
+可以依赖于 \(p\)。
+数 \(K_\nu\) 只依赖于指定的计数，与
+特定前缀的位置无关。
+若 \(s=0\)，则取 \(K_\nu=1\)，不作任何操作。
+
+最后，每个留存的原始字都是一个指定的单项式
+字，其叶节点直方图为 \(n\pi\)。
+其标量系数非零，可以通过该直和项内的局部
+缩放吸收。
+余下的是由点积因子构成的矩阵乘法张量，各边对的大小为
+\[
+ l_{UV}(n)=\prod_{\nu:\,\text{读取边对为 }UV}K_\nu.
+\]
+这些大小与具体留存的字无关。
+直和项数为
+\begin{equation}\label{eq:multinomial-telescope}
+ M(n)=\frac{n!}{\prod_s(n\pi_s)!}=\prod_\nu K_\nu.
+\end{equation}
+第二个等式来自子节点阶乘与
+父节点阶乘的相消，它也计算了逐次选字的方法数。
+所有这样的字都能通过全部限制而留存下来。
+
+该构造的全部代价为
+\[
+ e^{nC}\prod_\nu |G_{K_\nu}|.
+\]
+固定有限树和分布后，对于条件熵
+为正的节点，\(\log K_\nu\) 关于 \(n\) 为线性，误差为 \(O(\log n)\)。
+对于确定性节点，有 \(K_\nu=1\)。
+因此阶乘的对数估计与
+\cref{lem:separator} 给出
+\[
+ \frac{\log l_{UV}(n)}n\longrightarrow r_{UV}(\pi),\qquad
+ \log\!\left(\prod_\nu|G_{K_\nu}|\right)-\log M(n)=o(n).
+\]
+应用 \cref{lem:rectangular-sum} 于每个固定的 \(n\)，除以 \(n\)，
+并利用 \cref{lem:rank-exponent} 中的齐次性与连续性。
+这就证明了式~\eqref{eq:entropy-bound}。
+最后用有理分布逼近任意分布即可。
+所有这些有限熵以及 \(W\) 都是连续的。
+\end{proof}
+
+\begin{corollary}[平衡两个轴]\label{cor:balance}
+固定一条边 \(L\)。
+令 \(S\) 为与 \(L\) 关联的两个速率之和，并令 \(T\)
+为余下的速率。则
+\begin{equation}\label{eq:balanced-rate}
+ W(S/2,T,S/2)\le C.
+\end{equation}
+当 \(C>0\) 时，可将不同构造的归一化数对 \((S/C,T/C)\)
+作凸组合并逐坐标减小，同时保持
+归一化的界。
+\end{corollary}
+
+\begin{proof}
+将式~\eqref{eq:entropy-bound} 与交换两个关联轴后所得的估计
+取平均，并利用置换不变性、次可加性和
+齐次性。同样的性质保证将每个界按其代价归一化后
+可以取凸组合。由单调性可逐坐标
+减小，由连续性可取闭包。
+\end{proof}
+
+\cref{thm:entropy} 中的辅助代价没有省略。
+它在指数上的贡献恰好被重数
+\eqref{eq:multinomial-telescope} 在应用
+\cref{lem:rectangular-sum} 后抵消。
+正是这种精确的核算才允许接连进行多次条件
+分离。

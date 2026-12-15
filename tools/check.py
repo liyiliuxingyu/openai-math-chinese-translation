@@ -41,6 +41,14 @@ def build(source, engine, entry, target):
         text = read(tex).replace(r"\bibliographystyle{plain}",
                                  r"\raggedright" + "\n" + r"\bibliographystyle{plain}")
         tex.write_bytes(text.encode("utf8"))
+    # The last verification command in the English 0215 appendix is
+    # 8.6pt too wide in TeX Live 2026. Only change the scratch copy.
+    if engine == "pdflatex" and hashlib.sha256(tex.read_bytes()).hexdigest() == (
+        "6565fb64c02e0064feb1bc689de2ca6bf3a696f9042a9eb73621a6392eda3818"
+    ):
+        text = read(tex).replace(r"\begin{document}",
+                                 r"\AddToHook{env/verbatim/begin}{\small}" + "\n" + r"\begin{document}")
+        tex.write_bytes(text.encode("utf8"))
     # A full plainnat citation list may shift the table of contents on the third pass.
     passes = 4 if r'\bibliographystyle{plainnat}' in read(source/(entry+'.tex')) else 3
     for i in range(passes):

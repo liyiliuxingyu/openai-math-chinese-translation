@@ -1,8 +1,8 @@
-# OpenAI 数学论文中文全译 · 第 113–214 篇
+# OpenAI 数学论文中文全译 · 第 113–218 篇
 
-截至 2026 年 12 月 15 日，已译完第 001–214 篇，合订本共 9,558 页。第 214 篇共 12 页，见合订本第 9547–9558 页。第 123 篇另附一份独立证明稿，已译出 22 页，单列于下方。
+截至 2026 年 12 月 15 日，已译完第 001–218 篇，合订本共 9,754 页。第 218 篇共 62 页，见合订本第 9693–9754 页。第 123 篇另附一份独立证明稿，已译出 22 页，单列于下方。
 
-[全目录及逐篇状态](catalogue-748.csv) · [机器可读进度](progress.json) · [合订本核验记录](combined-check.json) · [第 215 篇原始文件清单](next-215.json)
+[全目录及逐篇状态](catalogue-748.csv) · [机器可读进度](progress.json) · [合订本核验记录](combined-check.json) · [第 219 篇原始文件清单](next-219.json)
 
 ## 逐篇阅读
 
@@ -110,6 +110,10 @@
 | 212 | [二对一游戏的完美完备性](output/212_zh.pdf) | 53 | 47 | 9480–9526 | [原文](original/0212/paper.pdf) · [译稿](translated/0212/) · [核对](qa/0212/release_review.json) |
 | 213 | [在三可着色图中寻找大独立集的困难性](output/213_zh.pdf) | 21 | 20 | 9527–9546 | [原文](original/0213/Hardness-of-finding-large-independent-sets-in-three-colorable-graphs-September-24-2026.pdf) · [译稿](translated/0213/) · [核对](qa/0213/release_review.json) |
 | 214 | [矩阵乘法指数的 9/4 上界](output/214_zh.pdf) | 13 | 12 | 9547–9558 | [原文](original/0214/paper.pdf) · [译稿](translated/0214/) · [核对](qa/0214/release_review.json) |
+| 215 | [低于 2.258 的复矩阵乘法指数与矩形情形的界](output/215_zh.pdf) | 83 | 73 | 9559–9631 | [原文](original/0215/Complex-Matrix-Multiplication-Below-2.258-and-Rectangular-Bounds-September-24-2026.pdf) · [译稿](translated/0215/) · [核对](qa/0215/release_review.json) |
+| 216 | [任意域上精确矩阵乘法的交错提取](output/216_zh.pdf) | 35 | 30 | 9632–9661 | [原文](original/0216/Staggered-extraction-for-exact-matrix-multiplication-over-every-field-September-24-2026.pdf) · [译稿](translated/0216/) · [核对](qa/0216/release_review.json) |
+| 217 | [积和式的边界行列式复杂度的三次下界](output/217_zh.pdf) | 35 | 31 | 9662–9692 | [原文](original/0217/A-cubic-lower-bound-for-border-determinantal-complexity-of-the-permanent-September-24-2026.pdf) · [译稿](translated/0217/) · [核对](qa/0217/release_review.json) |
+| 218 | [时间低于 n log n 的整数乘法](output/218_zh.pdf) | 73 | 62 | 9693–9754 | [原文](original/0218/paper.pdf) · [译稿](translated/0218/) · [核对](qa/0218/release_review.json) |
 
 ## 第 123 篇独立附稿
 
@@ -125,9 +129,9 @@
 
 ## 统计口径和接续
 
-逐篇比对 PDF 路径后，[固定版](https://github.com/openai/math/tree/4eaee87548250b2682affda7d05d947c05554bae) 的 721 篇都能在[扩充版](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/CONTENTS.md) 的 748 篇中找到，前 128 篇的目录位置相同。前 214 篇按固定版底稿核译。按固定目录还剩 507 篇，按扩充目录还剩 534 篇。第 712–748 篇共 37 篇均在计划内，已有的提要和节选不计作全文。另列旧稿《VP 与 VNP 不同》已有摘要，尚待译正文，不计入 748 篇。目录统计按稿件，未将同一成果的不同版本合并计数。
+逐篇比对 PDF 路径后，[固定版](https://github.com/openai/math/tree/4eaee87548250b2682affda7d05d947c05554bae) 的 721 篇都能在[扩充版](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/CONTENTS.md) 的 748 篇中找到，前 128 篇的目录位置相同。前 218 篇按固定版底稿核译。按固定目录还剩 503 篇，按扩充目录还剩 530 篇。第 712–748 篇共 37 篇均在计划内，已有的提要和节选不计作全文。另列旧稿《VP 与 VNP 不同》已有摘要，尚待译正文，不计入 748 篇。目录统计按稿件，未将同一成果的不同版本合并计数。
 
-第 215 篇《低于 2.258 的复矩阵乘法指数与矩形情形的界》从[原始清单](next-215.json)所列的入口文件第 1 行接续。[第 214 篇校读记录](qa/0214/notes.md)列出译文与核验范围。第 712–748 篇选译进度另存，选译线从第 737 篇第 2 节接续，先对照定理 2.1。
+第 219 篇《任意度量空间上竞争比为对数平方量级的随机化 k 服务器算法》从[原始清单](next-219.json)所列的入口文件第 1 行接续。[第 218 篇校读记录](qa/0218/notes.md)列出译文与核验范围。第 712–748 篇选译进度另存，选译线从第 737 篇第 2 节接续，先对照定理 2.1。
 
 ## 编译与核验
 
@@ -142,14 +146,14 @@ python3 verify.py
 
 第 126 篇的两套有限算术程序均已运行。模 1009 的增广矩阵秩为 868，另一程序用 849 个非零整数系数直接核对两个乘积恒等式。复算方法见[第 126 篇编译说明](translated/0126/)。核验范围限于这部分有限计算。
 
-安装 PyMuPDF 1.26.6 后，在完整仓库的本目录中运行下列命令，即可从第 112 篇合订本和第 113–214 篇中文单行本生成新合订本和一份逐页核验记录。也可传入已核对的第 123 篇合订本及新的输出路径。
+安装 PyMuPDF 1.26.6 后，在完整仓库的本目录中运行下列命令，即可从第 112 篇合订本和第 113–218 篇中文单行本生成新合订本和一份逐页核验记录。也可传入已核对的第 123 篇合订本及新的输出路径。
 
 ~~~sh
 python3 combine.py
 # 或使用已有的第 123 篇合订本
-python3 combine.py /path/to/OpenAI-math-001-123-zh.pdf runtime/rebuilt-214.pdf
+python3 combine.py /path/to/OpenAI-math-001-123-zh.pdf runtime/rebuilt-218.pdf
 ~~~
 
-本版由第 112 篇合订本追加 102 篇构成。逐页比对文字、尺寸、链接矩形和目标，并核对书签和页码。第 128 篇采用 [XeLaTeX 编译](translated/0128/)，详见[译者记录](qa/0128/notes.md)。[第 127 篇合订本检查](combined-check-127.json)仍可查阅。不同环境重建的 PDF 二进制摘要可能不同。
+本版由第 112 篇合订本追加 106 篇构成。逐页比对文字、尺寸、链接矩形和目标，并核对书签和页码。第 128 篇采用 [XeLaTeX 编译](translated/0128/)，详见[译者记录](qa/0128/notes.md)。[第 127 篇合订本检查](combined-check-127.json)仍可查阅。不同环境重建的 PDF 二进制摘要可能不同。
 
 第 124–127 篇和第 123 篇附稿按入口文件的编排顺序翻译，核对数学表达式、标签、引用编号、外部链接目标及排版。各篇两次独立编译的 PDF 逐字节一致。以上工作未独立证明论文中的定理，也未作 Lean 形式化验证。

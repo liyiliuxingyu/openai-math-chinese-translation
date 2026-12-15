@@ -1,0 +1,752 @@
+\section{库组构造与可达值}
+\label{val:section}
+
+当一个局部分离恒等式作用的位置与稍后要处理的位置
+相关时，它仍必须有效。还必须
+区分在张量的各坐标中记录的分布与对张量的各边作
+实际置换之后的汇总分布。我们将明确给出这
+两项要求。从而得到一些有限对象，它们的可达值
+将用于微分比较。
+
+\subsection{典范库组与未处理张量的保持}
+\label{val:banks}
+
+设 $\mathcal S=\{200,020,002,011,101,110\}$ 且
+$\mathcal W=\{100,010,001\}$。后者是通常的三状态
+张量的支撑，该张量为
+\[
+ \mathsf W=x_1y_0z_0+x_0y_1z_0+x_0y_0z_1.
+\]
+任一字母表的元素都是由局部等级组成的三元组。
+在对两个字母表都适用的定义中，用 $\mathcal B$ 表示其中任意一个
+字母表。用 $\mathfrak S_3$ 表示张量的
+三条边的置换群。一个\emph{大小为 $N$ 的库组输入}有 $N$ 个出现项，
+这里是对每种定向 $\sigma\in\mathfrak S_3$ 分别计数，共有 $n=6N$ 个
+出现项。它的原始分量字为
+\[
+ w=(w_{\sigma,t})_{\sigma\in\mathfrak S_3,\ 1\le t\le N},
+ \qquad w_{\sigma,t}\in\mathcal B.
+\]
+三元组 $w_{\sigma,t}$ 用典范坐标表示，其实际
+等级三元组为 $\sigma w_{\sigma,t}$。因此，实际边 $j$ 观测到的
+典范坐标为 $\sigma^{-1}(j)$。张量 $T$ 和通常的 $\mathsf W$ 张量
+在这些实际置换下均对称，因而这样分成库组不
+改变底层输入张量。其目的是准确记录类型及
+允许的对换。
+
+若一个库组字的精确分布为 $\alpha\in\Delta(\mathcal B)$，其含义是对
+每个 $\sigma$ 分别而言，每个符号 $s$ 出现 $N\alpha_s$ 次。特别地，
+$\alpha$ 并非忘掉库组的定向之后所得到的直方图。
+下面所有归一化均除以 $6N$。
+
+我们允许额外的未处理局部指标。为精确陈述
+保持性要求，对每个原始分量字 $w$，附加一个
+以这些额外指标为指标的任意三阶张量 $P_w$。各张量 $P_w$
+可以共用变量空间，可以使所有位置彼此相关，也可以
+为零。将所得的输入记为 $\mathcal T(P)$。它在
+原始字 $w$ 上的限制为 $w$ 处的原始标量分量与
+$P_w$ 的张量积。令相应的纤维为零，
+这一描述就能包括先前的局部计数限制。这里并未断言所有这样的
+族都来自独立乘积。
+
+\begin{definition}[库组强实现]
+\label{def:strong}
+一个强实现由一个有限辅助张量 $\mathcal A$、一个通过
+三个局部映射得到的有限退化、一个直和标号集 $\Lambda$
+以及正整数 $a,b,c$ 构成，并具有下述性质。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 每个 $\lambda\in\Lambda$ 指定一个原始字 $w(\lambda)$，
+      且 $\lambda\mapsto w(\lambda)$ 为单射。所有这些字在
+      每个定向库组内均具有相同的精确典范分布。
+\item 对于每个未处理张量族 $P=(P_w)$，相同的映射给出
+\begin{equation}
+\mathcal T(P)\otimes\mathcal A
+ \unrhd
+ \bigoplus_{\lambda\in\Lambda}
+ \bigl(P_{w(\lambda)}\otimes\langle a,b,c\rangle\bigr).
+\label{val:strong-identity}
+\end{equation}
+      该式中同时保留了 $w(\lambda)$ 的原始
+      局部坐标，只省略了其固定的基因子。
+      原始系数和未处理局部指标均不变。
+\item 辅助输入、计入代价的辅助边界秩界以及输出
+      维数 $a,b,c$ 均与 $\lambda$ 无关。
+\end{enumerate}
+即使 $P_w$ 为零也要求该恒等式成立。这样的输出为形式上的
+零纤维，不贡献非零的直和项。用于可达值计算
+的实现都必须单独证明，在其指定的输入上，所有
+计入的纤维均非零。
+\end{definition}
+
+本文中的映射保留每个原始局部指标，并以该指标
+及已有的直和标号为条件作用于辅助坐标。
+因此它们与仅依赖于原始指标的局部投影
+可交换。当映射表示为
+首项单项式退化时，该结论仍成立。这一观察涉及的是局部性，
+无法证明在先前的一次投影之后仍然非零。非零性将
+通过以下方式核验。对代数基本操作使用支撑恒等式，对
+等差数列（AP）计数构造使用引理~\ref{lem:compile} 中的
+全称路径条件。
+
+引理~\ref{lem:group} 逐项给出式~\eqref{val:strong-identity}。
+事实上，其中的球面和切片论证能确定所保留的辅助项，
+不必查看 $P_w$ 的任何系数。局部单元素投影
+和直接匹配具有相同的保持性质。
+第~\ref{val:recipes} 节的条件复合规则只使用这些恒等式，
+从不假设未处理纤维之间相互独立。
+
+对于引理~\ref{alg:orientation-banks} 的库组划分操作，将
+有限调度中的原始输入出现项按其相对实际
+定向 $\tau$ 分组。该引理要求它们的总典范直方图
+$H_\tau$ 固定，不依赖于直和历史，并且由作了全局置换的
+六个副本共用。在补全和奇偶性方案中，完整原始字的精确类型
+给出这些分组直方图。
+对一个已经是强实现的子方案整体作实际置换时，它的每个
+原始输入库组都提供一个固定直方图，这是由
+定义~\ref{def:strong} 得到的。单个位置上的字母
+仍可随直和输出而变化。
+
+在外层副本 $\sigma$ 中，相对定向为 $\tau$ 的组的
+绝对定向为 $\sigma\tau$。因此，每个绝对定向库组都会收到
+一个 $H_\tau$ 的副本，对每个 $\tau$ 都如此，从而具有直方图
+$\sum_\tau H_\tau$。仅靠条件池大小相同并不能推出
+这个直方图恒等式。池的大小确定需要多少次子调用
+以及多少辅助供给，而分组类型或强子方案的库组则
+给出所需的字母计数。对一个
+中间宏块的实际置换作用于其内部的每个原始出现项。
+
+\subsection{有限方案及其值的闭包}
+\label{val:recipes}
+
+一个\emph{结构方案}是一个有限表达式，它描述局部
+投影与首项退化、由直和标号控制的映射、局部
+施加的精确联合类型与条件类型、辅助 GROUP 调用，以及在
+指定的位置集上所作的张量积。其库组大小、有理类型和
+整数群参数均有限。只有控制某个条件选择的标号在
+三条边上都已成为直和标号之后，才允许进行该选择。每个作为副产物
+的矩阵乘法因子都作为独立因子保留。后续决策
+使用原始字标号，不读取、等同或消耗该因子的指标。
+
+我们使用以下两类方案。
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\mathsf W$ 类从单元素投影、二元删除
+      后接 GROUP，以及有限次 COMPLETE 和 PARITY 的复合出发，
+      复合方式见命题~\ref{alg:recipe-composition}。这一类允许在不同位置上按有理比例
+      分时、按实际置换划分库组
+      以及对先前构造的方案作有限次 AP 计数复合。
+\item 六状态类从单元素投影、
+      命题~\ref{prop:matching} 的直接匹配构造及
+      命题~\ref{prop:face} 中使用
+      有限 $\mathsf W$ 方案的五状态面代换出发。它具有相同的分时、库组划分及有限
+      AP 闭包。
+\end{enumerate}
+两类还都允许两种显式的有限重排。第一，可以
+按 $\sigma\mapsto\sigma\tau$ 重新编号定向库组，这里固定
+$\tau\in\mathfrak S_3$，并对典范字母作相应的重标号。
+引理~\ref{val:canonical-symmetry} 给出其精确效果的证明。第二，可以
+对先前的有限方案\emph{作条件重编译}。展开它的
+有限直和标号细化树，取有限多个副本，通过完整
+末端记录诱导的条件类型对这些记录施加有理精确类型，
+并将相应的 GROUP 调用替换为在
+较长的条件池上所作的 GROUP 调用。所有其他原始支撑谓词都保留
+在原来的宏块上。这是使用同样的
+局部基本操作的有限构造规则，不是对得分的操作。与其他所有方案一样，其实例必须保持
+定义~\ref{def:strong} 的性质及非零支撑。
+引理~\ref{val:recompile} 对下面采用的均匀末端类型
+证明这些要求。两种重排都不允许无限复合。
+
+这里的 AP 复合就是
+引理~\ref{lem:compile} 的有限计数窗口构造。其子节点为有限方案，并不调用
+可达值函数。因此，整个表达式可展开成
+一棵有限树。等价地，可以对这条构造规则的全部有限层
+取并。$\mathsf W$ 类的定义与六状态
+类无关。
+
+一个方案属于这些类，必须满足以下条件。它的局部恒等式保证
+定义~\ref{def:strong} 的要求，计入的原始字在全部
+限制之后仍留存，且辅助剖面和输出维数在
+各条直和历史上固定不变。这些是代数条件，并不是
+关于数值得分的不等式。基本操作的支撑证明、精确条件类型
+的复合及引理~\ref{lem:compile} 为列出的生成元
+确立了这些条件。特别地，在这里引入 AP 闭包并不
+预设借助它将在后面证明的微分不等式。
+
+每个方案的辅助张量都是有限群张量之积。
+计入的代价为它们的秩之积，由 Fourier 对角化与
+展平可知，这也就是其张量积的秩。将更大的已确证上界
+计为代价也无妨。任何原已存在于未处理纤维内的张量都不
+计入副产物体积。
+
+对一个实现，设原始出现项数为 $n=6N$，有 $L=|\Lambda|$ 个计入的
+非零直和项，辅助秩界为 $R$，且公共附加
+体积为 $v=abc$，置
+\begin{equation}
+ D=\frac{\log L}{n},\qquad
+ A=\frac{\log R}{n},\qquad
+ M=\frac{\log v}{n}.
+\label{val:rates}
+\end{equation}
+分别对 $0<\beta\le3$ 及 $\gamma\ge1$，两种得分为
+\begin{equation}
+ f_\beta=D-A+\frac\beta3M,
+ \qquad
+ u_\gamma=\gamma(D-A)+M.
+\label{val:scores}
+\end{equation}
+这些都是形式张量速率。它们的定义未对
+$\omega$ 作任何假设。特别地，在同一个实现上，
+$u_{3/\beta}=(3/\beta)f_\beta$。
+
+\begin{definition}[可达值函数]
+\label{val:def-value}
+对于每个有限实现，令 $\alpha$ 为其典范库组分布。取出所有
+数对 $(\alpha,t)$，其中 $t$ 不超过其得分，再取这些数对
+在 $\Delta(\mathcal B)\times\R$ 内的通常欧氏闭包。这些闭集的上边界
+分别记为 $F_\beta(\alpha)$（六状态类）
+及 $U^W_\gamma(q)$（$\mathsf W$ 类）。
+\end{definition}
+
+允许更小的得分使得这些集合向下闭。取闭包允许
+无理分布以及大小递增的有限方案的极限，并不
+引入作用于有限张量上的无限复合。特别地，
+若 $F_\beta(\alpha)>c$，则存在实际的有限实现，其得分大于
+$c$，对应的分布可以任意接近 $\alpha$。
+
+\begin{proposition}[界、凹性与连续性]
+\label{prop:values}
+对于 $0<\beta\le3$ 及 $\gamma\ge1$，
+\begin{equation}
+ 0\le F_\beta(\alpha)\le H(\alpha)\le\log6,
+ \qquad
+ 0\le U^W_\gamma(q)\le\gamma H(q)\le\gamma\log3.
+\label{val:entropy-cap}
+\end{equation}
+两个函数在其各自的闭概率单纯形上均为凹函数且
+连续。它们在每个相对
+内点都有支撑仿射泛函。
+\end{proposition}
+
+\begin{proof}
+每个附加配对的大小至多为其群
+张量计入的秩。由于各副产物保持独立，其体积相乘，且
+$M\le A$。源字对应的单射性和精确类型给出
+\[
+ L\le\left(\frac{N!}{\prod_s(N\alpha_s)!}\right)^6
+ \le \exp(6NH(\alpha)),
+ \qquad D\le H(\alpha).
+\]
+对 $\mathsf W$ 字母表同一公式也成立。因此 $f_\beta\le D$ 且
+$u_\gamma\le\gamma D$，这就证明了取闭包后上界也成立。
+
+利用单元素投影可以保留一个指定的原始字。
+在每个库组中都取一个具有任意规定的有理类型的这样的字，就得到 $L=R=v=1$，
+且得分为零。利用稠密性就得到每个分布处的下界零。
+
+为混合两个有限构造，将它们重复充分多次，使每个定向上
+分配给第一个构造的位置比例为有理数 $\lambda$，其余
+位置分配给第二个构造。将它们的映射、辅助
+输入及输出分别作张量积。新的分布及得分为
+\[
+ \lambda\alpha^{(1)}+(1-\lambda)\alpha^{(2)},\qquad
+ \lambda f^{(1)}+(1-\lambda)f^{(2)}.
+\]
+它们的直和记录单射到拼接起来的原始字中，全部库组
+直方图和维数保持一致，且保留全部支撑条件。
+利用有理逼近与闭包就得到实数
+$\lambda$ 和极限分布情形的凹性。
+
+为证上半连续性，设 $\alpha_k\to\alpha$。由
+式~\eqref{val:entropy-cap} 中的上界得到一个有界的值子列，它趋于
+上极限。用定义中的闭集里的一个数对逼近每个值。由闭性，
+极限数对也在该集合中，因而其值至多为
+$\alpha$ 处的值。这也表明每个有限的上边界值都能在
+闭集内达到。
+
+为证明任意 $\alpha$ 处（包括面上）的下半连续性，置
+\[
+ \varepsilon_k=
+ \max_{s:\alpha_s>0}
+       \left(1-\frac{\alpha_{k,s}}{\alpha_s}\right)_+.
+\]
+则 $\varepsilon_k\to0$。若 $\varepsilon_k>0$，则向量
+\[
+ r_k=\frac{\alpha_k-(1-\varepsilon_k)\alpha}{\varepsilon_k}
+\]
+为概率向量。事实上，它的各个坐标都非负，连同
+满足 $\alpha_s=0$ 的坐标在内，且总和为一。由凹性及非负性
+得 $F_\beta(\alpha_k)\ge(1-\varepsilon_k)F_\beta(\alpha)$。
+若 $\varepsilon_k=0$，则由总质量守恒可知
+$\alpha_k=\alpha$。这就证明了下半连续性。对于 $U^W_\gamma$，证明
+完全相同。对一个有限的连续凹函数，分离其下图集
+即知在每个相对内点处它都有支撑仿射泛函。
+\end{proof}
+
+\begin{lemma}[典范分布的对称性]
+\label{val:canonical-symmetry}
+对 $\tau\in\mathfrak S_3$，定义
+$(\tau_*\alpha)(s)=\alpha(\tau^{-1}s)$。则
+\[
+ F_\beta(\tau_*\alpha)=F_\beta(\alpha),\qquad
+ U^W_\gamma(\tau_*q)=U^W_\gamma(q).
+\]
+\end{lemma}
+
+\begin{proof}
+从一个强实现出发，将旧库组 $\sigma\tau$ 移到新库组
+$\sigma$，把其典范符号 $s$ 重新解释成 $\tau s$。实际
+等级不变，因为 $\sigma(\tau s)=(\sigma\tau)s$。这是对原始出现项的
+位置作一个固定置换，三条边上的置换完全相同，
+同时改变典范记账方式。
+通过这个位置置换对旧的局部映射作共轭。对于
+任意未处理张量，只要对它们的原始位置作同样的重标号，
+这些映射的逐坐标恒等式就仍成立。每个新库组都具有
+典范分布 $\tau_*\alpha$。源字对应的单射性、非零支撑、
+辅助张量以及所有副产物的维数都不变。因此在
+置换后的分布上能达到相同的 $D,A,M$。逆向重排
+使用 $\tau^{-1}$，取闭包即证得两个等式。这样的典范
+分布对称性不同于将一个调度按六种实际定向各复制一次，
+后者保持典范分布不变。
+\end{proof}
+
+\begin{remark}[一个有用的精确分布修正]
+\label{val:dilution}
+若一个构造或一个凸混合的分布为 $\widehat\alpha$，而希望得到的
+分布 $\alpha$ 的各个坐标均为正，则置
+\[
+ \lambda=\max_{s:\widehat\alpha_s>0}
+ \left(1-\frac{\alpha_s}{\widehat\alpha_s}\right)_+.
+\]
+对于 $\lambda>0$，向量
+$r=(\alpha-(1-\lambda)\widehat\alpha)/\lambda$ 为概率分布。
+因此，将该构造与平均分布为 $r$ 的单元素构造
+混合，就能精确得到 $\alpha$，且损失至多为 $K\lambda$，只要原得分
+至多为 $K$，其中 $K\ge0$。此外，
+\[
+ \lambda\le
+ \max_s\frac{(\widehat\alpha_s-\alpha_s)_+}{\alpha_s}.
+\]
+当数据为有理数时，这是按有理比例作有限分时的操作。
+对于极限数据，由定义中的闭包保证这一做法成立。将近似的
+有限分布转化为精确的目标分布时，将用到这种修正。
+\end{remark}
+
+\subsection{条件汇集与关于形式参数的单调性}
+\label{val:pooling}
+
+一次有限的 GROUP 调用所付出的辅助秩代价略超过其标号
+数。通过作张量积来重复该特定有限映射，并不能消除它的
+归一化超额。下一条引理将每次 GROUP 调用替换为作用
+在长条件池上的一次新调用。这就给出了论证
+关于 $\gamma$ 的单调性所需的依据。下面的面代换将求出 W 值
+在 $\gamma=3/\beta$ 处的取值，而有了单调性，证书就能使用在更小
+的形式参数处得到的下界估计。
+
+\begin{lemma}[重编译一个固定的有限方案]
+\label{val:recompile}
+固定一个作用于 $n$ 个原始出现项的有限方案，它具有典范分布 $q$、$L$ 个
+末端标号、计入代价的辅助秩 $R$ 及附加体积 $v$。
+固定 $\gamma\ge1$。存在一列作用于更大的精确库组上的方案，
+具有相同的典范分布 $q$，使得
+\begin{equation}
+ \liminf u_\gamma^{\mathrm{new}}
+ \ge \frac{\gamma\log L-\gamma\log R+\log v}{n},
+ \qquad
+ \liminf(D^{\mathrm{new}}-A^{\mathrm{new}})\ge0.
+\label{val:recompile-goal}
+\end{equation}
+旧方案中的一切源字限制在新方案中的每一个旧
+宏块内分别成立。
+\end{lemma}
+
+\begin{proof}
+将固定方案展开为有限的条件细化序列，
+其中也包含先前各 AP 节点处用到的有限方案。只要一个历史下的
+下一局部操作、知晓标号的边对或辅助
+参数有所不同，就对该历史进行细化。可用确定性步骤填充末端历史，
+使每个记录都是同一棵有限决策树的一个叶节点。每个
+中间标号都由指定的原始字确定。GROUP
+标号编码其源标号序列，匹配标号识别该字，
+粗标志是它的函数，而 AP 标号由其互不相交的计数
+窗口固定。因此这种展开没有增加末端重数，其叶节点
+恰好是原来强实现中的 $L$ 个标号。一个 GROUP
+上下文是指前序直和历史已固定的某次这样的调用。
+若要处理多个池，则将它们排序，并将它们的标号纳入
+历史。必要时，实际定向也是上下文的一部分。
+
+在这 $L$ 个完整末端记录上赋予均匀概率分布。
+在上下文 $c$ 处，令 $w_c$ 为访问它的概率，$r_c$ 为其
+GROUP 标号的条件分布，并记
+\[
+\begin{aligned}
+ h_c&=H(r_c),\\
+ K_c&=\text{可用标号数},\\
+ R_c&=\text{计入代价的群秩},\\
+ m_c&=\text{旧配对的大小}.
+\end{aligned}
+\]
+重复的调用视为不同的上下文。所有概率都是
+有理数。每个实际使用的标号都属于 $K_c$ 个可用标签之一，所以
+\begin{equation}
+ h_c\le\log K_c\le\log R_c,
+ \qquad \log m_c\le\log R_c.
+\label{val:group-inequalities}
+\end{equation}
+最后两个不等式成立，是因为标签数至多为 $|G|$，且
+保留的配对坐标数至多为 $|G|$，这里考虑秩为 $|G|$ 的群张量。
+
+令 $B$ 遍取具有足够整除性的倍数。在旧的完整方案的 $B$ 个副本
+中，只保留如下精确类型，即每个末端记录都恰有 $B/L$
+次出现。这一条件按前缀次序实现。
+在概率为 $w$ 的前缀处，将下一标号的诱导精确
+条件类型施加在其 $Bw$ 个副本上。每个后续类型均可由原本能够读取该标号的边
+读取。直接匹配
+标号或 AP 目标标号可由三条边读取，而 GROUP 标号则由
+知晓它的两条边在 GROUP 调用前读取。此前的直和标号在
+每条边上都能识别相应的池。因此，条件类型限制
+是局部的。
+
+在 GROUP 上下文 $c$ 处，将原先辅助调用的 $Bw_c$ 个副本替换为
+一次引理~\ref{lem:group} 的应用，作用对象是该池的整个条件标号
+序列。其可能的标号数为
+\[
+ K'_c=\frac{(Bw_c)!}
+           {\prod_s(Bw_cr_c(s))!},
+ \qquad
+ \log K'_c=Bw_ch_c+O(\log B).
+\]
+选取配对大小为 $K'_c$，并选取
+引理~\ref{lem:group} 的高效群参数。因而
+\begin{equation}
+ \log R'_c=Bw_ch_c+o(B),\qquad
+ \log m'_c=Bw_ch_c+o(B).
+\label{val:new-group-rates}
+\end{equation}
+对于确定性的池，无须辅助张量。上下文数目在
+$B$ 增大之前就已固定，故它们的误差之和为 $o(B)$。
+
+下面说明这一替换在支撑和资源方面的细节。当前
+池由先前的直和历史选出。知晓标号的两条边都能
+独立读取它的条件标号字，故新的 GROUP 调用
+合法。它的载荷包含其余所有原始坐标和
+每个旧的支撑谓词。逐点恒等式保持该载荷。
+新的直和标签可在三条边上识别整个条件字，
+因而旧的每个宏块上的 GROUP 标号都可由它局部恢复。于是后续的每个
+旧标号控制的映射都可用新标签
+实现。旧的配对寄存器被替换掉，从此不再访问。
+在原有宏块上保留其他直和操作，随后应用
+指定的条件类型投影。因此，每个最终元组都由
+原有的容许记录组成，旧的各块中的每个计数窗口、
+COMPLETE/PARITY 谓词、单元素限制和匹配限制都仍然成立。
+所有原始标量纤维都非零。精确的条件计数
+固定了每个池及每种辅助重数，均与新的
+输出历史无关。各个辅助张量可一次添加，并可在
+直和历史上按分块对角方式使用映射。新配对的维数可以
+与原先不同，但这不影响以后的映射，因为从来不使用副产物指标
+来作后续决策。
+
+条件多项系数计数的乘积就是末端记录元组的完整
+多项系数计数。因此，新的直和重数为
+\begin{equation}
+ L'=\frac{B!}{((B/L)!)^L},\qquad
+ \log L'=B\log L+O(\log B).
+\label{val:new-label-count}
+\end{equation}
+除了按规定的类型取舍，不会损失任何末端记录。非 GROUP
+映射的作用与原先相同，且每个替换后的 GROUP 调用都保留所选类型的全部条件
+字。反过来，这些类型恰好指定了
+选定的叶节点计数。这也证明了到原始字的映射的单射性。
+每个旧的末端字在各典范库组中的分布相同。
+将 $B$ 个已分成库组的副本在相应的原始定向
+库组内拼接，保留每个旧的定向标号及内部
+相对置换。在这个阶段不引入额外的外层副本。
+因此，所得的每个典范库组都具有原来的分布 $q$。
+构造满足定义~\ref{def:strong} 的要求，所保持的并非只有忘掉定向后的总
+直方图，而且恰有 $Bn$ 个原始
+出现项，正如上述计数中用到的那样。
+
+对均匀分布的末端记录使用链式法则得到
+\begin{equation}
+ \sum_{c\text{ 为 GROUP 上下文}}w_ch_c\le\log L.
+\label{val:group-chain-rule}
+\end{equation}
+略去的贡献是其他直和标号的条件熵，
+均非负。于是由式~\eqref{val:new-group-rates} 和
+式~\eqref{val:new-label-count} 证明了
+式~\eqref{val:recompile-goal} 的第二个断言。
+
+对于第一个断言，原来的辅助剖面在各条
+末端历史上是固定的。因此，关于这些历史对其对数代价和配对
+体积的对数取平均，得到
+\[
+ \sum_c w_c\log R_c=\log R,\qquad
+ \sum_c w_c\log m_c=\log v.
+\]
+若原来的秩界计入了未使用资源的代价，或者它大于乘积
+的秩，则第一个等式可改为 $\le$，这只会
+加强下面的结论。非 GROUP 操作没有额外的
+辅助代价或副产物。由式~\eqref{val:new-group-rates} 与
+式~\eqref{val:new-label-count} 可知，未归一化的
+$\gamma$ 得分在极限下的改进量至少为
+\begin{align*}
+ &\sum_c w_c\bigl[
+       \gamma\log R_c-\log m_c-(\gamma-1)h_c\bigr]\\
+ &\quad=\sum_c w_c\bigl[
+       (\log R_c-\log m_c)
+       +(\gamma-1)(\log R_c-h_c)\bigr]\ge0,
+\end{align*}
+这里用到了式~\eqref{val:group-inequalities}。除以 $n$ 即证明第一个
+断言。上面所需的有限公倍数必定存在，因为
+展开的树、树上的有理分布及其原有块的大小都已预先固定。
+\end{proof}
+
+\begin{proposition}[单调性]
+\label{prop:monotonicity}
+对于 $1\le\gamma_0\le\gamma_1$ 及每个 $\mathsf W$ 分布 $q$，
+\[
+ U^W_{\gamma_1}(q)\ge U^W_{\gamma_0}(q).
+\]
+\end{proposition}
+
+\begin{proof}
+将引理~\ref{val:recompile} 应用于在 $\gamma_0$ 处计算得分的任意有限方案。
+对每个重编译的实现，都有
+\[
+ u_{\gamma_1}-u_{\gamma_0}
+       =(\gamma_1-\gamma_0)(D-A).
+\]
+由该引理的第二个断言，极限中的差为
+非负，而其第一个断言保持了原来的 $\gamma_0$ 得分。
+因此，$\gamma_1$ 处的闭包在原来分布处包含一个至少同样大的
+值。用有限方案逼近 $\gamma_0$ 处的闭可达集中的任意数对，
+并取其重编译结果的一条对角序列。
+它们的分布收敛到同一个 $q$，由闭性即证得结论。
+\end{proof}
+
+\subsection{一个直接的匹配下界}
+\label{val:matching-section}
+
+第一个边界估计将原始标量分量分离开来，不需要
+辅助张量。匹配论证采用与 \citet[第~6 节]{cw} 中一样的
+不含非平凡三项等差数列的散列和消除碰撞的方法。下面按照此处所需的库组
+归一化给出细节。
+
+\begin{lemma}[不含非平凡三项等差数列的标号]
+\label{val:ap-set}
+对所有充分大的整数 $L$，存在集合
+$J\subseteq\{1,\ldots,L\}$，其中不含非常值的三项等差
+数列，且满足
+\[
+ \log|J|=\log L-O(\sqrt{\log L}).
+\]
+对于素数 $P\to\infty$，在 $\mathbb F_P$ 中有一个大小为
+$P\exp(-O(\sqrt{\log P}))$ 的子集，对模
+$P$ 的等差数列也具有相同性质。
+\end{lemma}
+
+\begin{proof}
+这是 \citet{behrend} 的球面构造。令
+$d=\lfloor\sqrt{\log L}\rfloor$ 且
+$m=\lfloor L^{1/d}/2\rfloor$。把
+$\{0,\ldots,m-1\}^d$ 中的向量编码为以 $2m$ 为底的整数。这些编码
+非负且小于 $(2m)^d\le L$。可能的范数平方至多有
+$d(m-1)^2+1$ 种，因而有一个等范数壳层至少包含
+$m^d/(d(m-1)^2+1)$ 个向量。其大小的对数是
+$\log L-O(\sqrt{\log L})$，因为进制的额外开销 $d\log2$ 和
+等范数壳层造成的损失 $O(\log d+\log m)$ 都是这个量级。
+
+如果三个编码满足 $a+c=2b$，则等式两边的逐位加法
+都不产生进位，所以对应的向量满足同一中点关系。
+若三者有相同的范数平方，将第一和第三个向量写作
+$b\pm u$，就得到 $\|b+u\|^2+\|b-u\|^2=2\|b\|^2+2\|u\|^2$，从而必有
+$u=0$。三个向量重合。将所有编码平移一，就把
+它们移到 $\{1,\ldots,L\}$ 中，且不改变这一性质。
+
+对素数 $P$，在
+$\{1,\ldots,\lfloor P/4\rfloor\}$ 内应用上述整数构造。由这个区间中的数构成的形如 $a+c-2b$
+的整数，其绝对值小于 $P$。若它模
+$P$ 为零，则它在整数中也为零。这就得到了所断言的模意义下的集合。
+\end{proof}
+
+\begin{proposition}[分库组的边缘匹配]
+\label{prop:matching}
+设 $\alpha\in\Delta(\mathcal S)$，令
+$\alpha_X,\alpha_Y,\alpha_Z$ 为其三个典范局部等级边缘分布。
+对每个 $0<\beta\le3$，
+\begin{equation}
+ F_\beta(\alpha)\ge H_{\mathrm{marg}}(\alpha)
+ :=\frac{H(\alpha_X)+H(\alpha_Y)+H(\alpha_Z)}3.
+\label{val:matching-bound}
+\end{equation}
+证明此界的构造是强实现，既没有
+辅助输入，也没有额外的矩阵乘法体积。
+\end{proposition}
+
+\begin{proof}
+先取有理的 $\alpha$，让 $N$ 遍历其容许分母。
+记 $p_i=\alpha(2e_i)$ 和 $E_i=\alpha(\mathbf1-e_i)$。在典范
+边 $i$ 上，等级二的频率恰为 $p_i$。若 $b_i$ 是
+等级一的频率，则
+\[
+ b_i=E_{i+1}+E_{i+2},\qquad
+ E_i=\tfrac12(b_{i+1}+b_{i+2}-b_i),
+\]
+其中下标按模三计算。于是三个边缘类型确定
+整个联合类型。在每个定向库组中分别施加到这些类型的局部限制，
+恰好在每个库组中保留具有典范分布
+$\alpha$ 的所有原始字。这里不使用非局部的联合类型过滤器。
+
+把保留的支撑视为三部超图。顶点是
+一条实际边上保留下来的一个完整的局部指标字，超边则是
+所保留的局部字三元组。超边数如下。
+\[
+ B_N=\left(\frac{N!}{\prod_{s\in\mathcal S}(N\alpha_s)!}\right)^6
+\]
+每条实际边都恰好在两个
+库组中见到每个典范边缘分布，故三个顶点部的大小都相同，等于
+\[
+ V_N=\prod_{i=0}^2
+ \left(\frac{N!}{\prod_{a=0}^2(N\alpha_i(a))!}\right)^2.
+\]
+因而令 $n=6N$，则有
+\begin{equation}
+ \log B_N=nH(\alpha)+O(\log N),\qquad
+ \log V_N=nH_{\mathrm{marg}}(\alpha)+O(\log N).
+\label{val:matching-counts}
+\end{equation}
+在每个库组中置换位置，在每个局部精确类型顶点集上
+给出传递作用，并保持超边集。因此每个顶点
+的度数为 $\Delta_N=B_N/V_N$。不同边上的两个顶点至多确定
+一条超边，因为原始等级逐坐标相加等于二。
+
+选取素数 $P>3$，使之介于 $X_N$ 和 $2X_N$ 之间，其中
+$X_N=\exp(\sqrt N)\max(3,\Delta_N)$，取整或将 $X_N$
+增大一个固定量都无关紧要。由 Bertrand 假设，对所有充分
+大的 $N$，这样的素数都存在。令 $J\subset\mathbb F_P$ 为
+引理~\ref{val:ap-set} 中的集合。选取独立均匀的域元素
+$d_X,d_Y$ 和 $w_1,\ldots,w_n$，并对三个实际指标字
+$I,J',K$ 定义局部散列
+\begin{align*}
+ h_X(I)&=d_X+\sum_t w_t I_t,\\
+ h_Y(J')&=d_Y+\sum_t w_t J'_t,\\
+ h_Z(K)&=\tfrac12\left(d_X+d_Y+\sum_t w_t(2-K_t)\right).
+\end{align*}
+这里符号 $J'$ 是一个指标字，不含非平凡三项等差数列的集合是 $J$。
+在每条超边上有 $h_X+h_Y=2h_Z$。因此，保留散列值落在
+$J$ 内的变量，就使每条留存超边上的三个散列值必然相等。
+一条固定的超边以概率 $|J|/P^2$ 留存。
+
+为清楚起见，以下以该超边凭借共同散列值 $a\in J$ 留存为条件。
+一旦向量选定，方程就确定了 $d_X$ 和 $d_Y$，而且向量 $(w_t)$
+仍服从均匀分布。对另一条与它共用
+$X$ 顶点的超边，留存条件给出非零线性方程
+$\sum_t w_t(J''_t-J'_t)=0$。其条件概率是 $1/P$。
+对共用 $Y$ 顶点的情形也有同样的论证。若共用 $Z$ 顶点，
+则由张量的紧性（各坐标上等级之和固定）得 $I'+J''=I+J'$，留存等价于
+$\sum_t w_t(I'_t-I_t)=0$，其概率仍为 $1/P$。
+这些差向量非零，因为共用两个顶点将迫使
+两条超边相同。它们的分量属于 $\{-2,-1,0,1,2\}$，故这些向量
+模 $P$ 仍然非零。
+
+相邻超边少于 $3\Delta_N$ 条。由并集界可知，
+孤立的留存超边的数目的期望至少为
+\begin{equation}
+ \frac{B_N|J|}{P^2}
+       \left(1-\frac{3\Delta_N}{P}\right)
+       =V_N\exp(-o(N)).
+\label{val:isolated-count}
+\end{equation}
+这里 $\log(P/\Delta_N)=O(\sqrt N)$，
+$\log(P/|J|)=O(\sqrt{\log P})=o(N)$ 且
+$3\Delta_N/P\to0$。因此存在一种散列选择能达到这一孤立超边数。
+删除不属于孤立留存超边的每个顶点。不可能有额外
+超边留下，因为与任意保留顶点相接的额外超边都会与
+该顶点所在的超边在过滤后的超图中孤立相矛盾。因此，输出
+是原始标量分量的直和。
+
+这种限制保持每个选定的原始分量及其所附的任何
+未处理张量不变。所有选定的字在每个库组中有
+相同的精确典范类型。因此这是一个强实现，
+其中 $A=M=0$，且
+$D\ge H_{\mathrm{marg}}(\alpha)-o(1)$，这是由
+式~\eqref{val:matching-counts}--\eqref{val:isolated-count} 得到的。
+取可达闭包，即对有理分布证明了式~\eqref{val:matching-bound}。
+通过有理分布逼近（在各个面上也如此）和
+连续性即证明一般情形。
+\end{proof}
+
+\subsection{五分量面}
+\label{val:face-section}
+
+在一个面上，六状态张量具有真正的三状态 $\mathsf W$ 划分。
+其粗组内余下的差异必须等到处理完
+该划分后才加以分离。由此得到证书中使用的第二个边界
+估计。
+
+\begin{proposition}[一个面上的 $\mathsf W$ 构造]
+\label{prop:face}
+假设 $\alpha=(p_0,p_1,p_2,E_0,E_1,E_2)\in\Delta(\mathcal S)$ 满足
+$E_1=0$。令
+\begin{align}
+ Q&=(p_2+E_0,\ p_0+E_2,\ p_1),\label{val:face-Q}\\
+ J(\alpha)&=\en(p_2)+\en(E_0)+\en(p_0)+\en(E_2)
+                  -\en(Q_0)-\en(Q_1),\label{val:face-J}
+\end{align}
+其中 $\en(s)=-s\log s$ 且 $\en(0)=0$。则对 $0<\beta\le3$，
+\begin{equation}
+ F_\beta(\alpha)\ge
+ \frac\beta3\bigl(U^W_{3/\beta}(Q)+J(\alpha)\bigr).
+\label{val:face-bound}
+\end{equation}
+特别地，若 $1\le\gamma_0\le3/\beta$，则将
+$U^W_{\gamma_0}$ 代入 $U^W_{3/\beta}$ 的位置后，同一下界仍成立。
+\end{proposition}
+
+\begin{proof}
+将 $x_1,z_1,y_0,y_2$ 乘以一个退化参数。除了
+101 外的五项的次数均为一，而 101 的次数为三。除以
+该参数再取其首项系数，就得到
+\[
+ A=x_0(y_0z_2+y_1z_1),\qquad
+ B=(x_2y_0+x_1y_1)z_0,\qquad C=x_0y_2z_0.
+\]
+局部谓词 $z>0$、$x>0$ 和 $y=2$ 分别识别出
+$A,B,C$，且在每个保留项上恰有一个谓词成立。这些就是 $\mathsf W$ 标志，
+相应的典范粗分布为 $Q$，见式~\eqref{val:face-Q}。将
+把三个活跃参与方与三个粗标号对应起来的固定置换
+作用于实际库组，就在其各个定向之间给出双射。
+
+对这些粗出现项应用强 $\mathsf W$ 方案。其未处理
+纤维包含 $A$ 和 $B$ 内部的二元选择。强
+恒等式保留这些选择，不对它们作限制。一旦粗
+字成为直和标号，所有边都知道其中 $A$ 和 $B$ 的位置。在 $A$ 内，
+002 与 011 之间的选择可在 $Y$ 和 $Z$ 上分别独立地读出，
+而在 $B$ 内，200 与 110 之间的选择可在
+$X$ 和 $Y$ 上分别独立地读出。在每个原始定向库组中，对 $A$ 和 $B$
+池分别应用精确条件类型和 GROUP。
+按每个原始出现项计算，它们的总熵是
+\[
+ Q_0 H\left(\frac{p_2}{Q_0},\frac{E_0}{Q_0}\right)
+ +Q_1 H\left(\frac{p_0}{Q_1},\frac{E_2}{Q_1}\right)
+ =J(\alpha),
+\]
+其中空池贡献零。引理~\ref{lem:group} 给出这一额外的
+对数体积及相应的直和重数，辅助秩在首阶也相同。
+精确类型使各个粗历史的池大小固定，
+故内部辅助乘积只计费一次。
+最终标号是具有指定典范库组分布的互异原始
+标量字，且其所有纤维均非零。
+
+对于在 $\gamma=3/\beta$ 处计算得分的粗实现，
+它对六状态得分的贡献是 $(\beta/3)u_\gamma$，见
+式~\eqref{val:scores}。两个内部池在极限下贡献
+$(\beta/3)J(\alpha)$。为了在位于该面内部的分布处得到上确界，
+用有限方案逼近其 $\mathsf W$ 值，借助注记~\ref{val:dilution}
+修正它们的粗分布的微小偏差，并选取有理
+条件类型。每一步都是有限的，都可以在取可达闭包之前使误差
+任意小。这就在五个出现的坐标都为正时证明了
+式~\eqref{val:face-bound}。
+由命题~\ref{prop:values} 和条件熵的连续性可知
+两端在闭面上都连续，因此
+取极限即得到其余情形。最后一个断言就是
+命题~\ref{prop:monotonicity}。
+\end{proof}

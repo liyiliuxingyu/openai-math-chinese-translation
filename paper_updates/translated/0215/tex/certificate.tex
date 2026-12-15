@@ -1,0 +1,983 @@
+\section{比较界的有理证书}
+\label{cert:section}
+
+现在我们构造一个六分量分布的光滑族及一个多项式，
+使该多项式在这个族的边界上小于可达值。该多项式的
+曲率略大于下检验不等式在内部
+接触点所允许的曲率。这就迫使它在整个族中都小于
+可达值。它在中心的值严格大于 $\log 3$。
+
+数值方面有两个难点。第一，坐标图只是近似
+调和的，故必须保留
+定理~\ref{thm:ap} 中的支撑余向量项。第二，有限多个点上的求值无法
+证明连续区域上的微分不等式或边界不等式。我们
+将边界略微移入正单纯形来处理第一个难点，
+用系数上界、多项式区间界以及
+实际可达构造的插值来处理第二个难点。本节中用于定义
+多项式或算术阈值的所有小数常数都表示精确的
+有理数。
+
+\begin{theorem}[证书界]\label{thm:certificate}
+令 $\beta=1129/500$。定义 $F_\beta$ 的构造类满足
+\[
+ F_\beta(\alpha_*)\ \geq\ 1.098619383270680538
+     \ >\ \log 3,
+\]
+其中 $\alpha_*=(p,p,p,1/3-p,1/3-p,1/3-p)$ 且
+\[
+ p=2^{-500}\left\lfloor 2^{500}\frac{18623}{100000}
+                                      +\frac12\right\rfloor.
+\]
+\end{theorem}
+
+本节给出证明。我们在说明各项有限检验的同时，
+给出将这些检验所得的整数结论转化为一致不等式的
+分析界。第~\ref{cert:reproducibility} 节给出实现
+及复现接口。特别地，下文所用的计算均为
+有限证书验证，无须预先假定某个数值
+优化器或某个无穷调和级数收敛。
+
+\subsection{坐标图及其精确系数}
+\label{cert:chart}
+
+置 $\zeta=\exp(2\pi i/3)$ 及 $R=31/25$。对于复平面上的实多项式 $P$，
+定义下列各量，其中下标模三计算，
+\begin{equation}\label{cert:law}
+ r_i(z)=\frac{1+\Re(\zeta^i z)}3,\qquad
+ p_i(z)=P(\zeta^i z),\qquad
+ E_i(z)=r_i(z)+p_i(z)-p_{i+1}(z)-p_{i+2}(z).
+\end{equation}
+这六个坐标之和为一。在六状态支撑中，其均值
+满足 $\mu_i=1-r_i$。因此
+\[
+ z=3r_0-1+i\sqrt3(r_2-r_1)
+\]
+是均值平面上的一个可逆仿射坐标。每当六个
+坐标全为正时，\eqref{cert:law} 就是一个可以应用
+定理~\ref{thm:ap} 的坐标图。
+
+\begin{lemma}[复协方差的归一化]\label{ap:covariance}
+对 $\alpha=(p_0,p_1,p_2,E_0,E_1,E_2)$，置
+\[
+ r_i=1-\mu_i,\qquad
+ z=x+iy=3r_0-1+i\sqrt3(r_2-r_1),\qquad
+ D_i=r_i(1-r_i)+2p_i.
+\]
+则 $D_i=\operatorname{Var}(g_i)$。在 $(x,y)$ 坐标下，
+协方差缩并的矩阵为
+\begin{subequations}\label{cert:operator}
+\begin{equation}\label{ap:real-covariance}
+ C=\begin{pmatrix}9D_0&3\sqrt3(D_1-D_2)\\
+ 3\sqrt3(D_1-D_2)&-3D_0+6D_1+6D_2\end{pmatrix}.
+\end{equation}
+记
+\[
+ d=\frac{D_0+D_1+D_2}{3},\qquad
+ f=\frac{D_0+\zeta D_1+\zeta^2D_2}{3},
+\]
+则该算子为
+\begin{equation}\label{ap:complex-operator}
+ \mathcal L u
+ =36\bigl(d\,u_{z\bar z}+f\,u_{zz}
+                         +\bar f\,u_{\bar z\bar z}\bigr).
+\end{equation}
+\end{subequations}
+\end{lemma}
+\begin{proof}
+由于 $g_i$ 取值为零、一、二，且取最后一个值的概率为 $p_i$，
+故 $\E g_i^2=\mu_i+2p_i$。从而
+$\operatorname{Var}(g_i)=\mu_i(1-\mu_i)+2p_i=D_i$。
+对于中心化的等级 $\xi=g-\mu$，三个坐标之和
+为零，所以
+\[
+ \E\xi_i\xi_j=\frac{D_k-D_i-D_j}{2}
+ \quad (\{i,j,k\}=\{0,1,2\}).
+\]
+诱导的坐标增量为
+$\Delta z=-3\xi_0+i\sqrt3(\xi_1-\xi_2)$。
+代入即得 \eqref{ap:real-covariance}，进而
+\[
+ \E|\Delta z|^2=18d,\qquad \E(\Delta z)^2=36f.
+\]
+对 Wirtinger 导数
+$\partial_z=(\partial_x-i\partial_y)/2$ 及
+$\partial_{\bar z}=(\partial_x+i\partial_y)/2$，方向
+导数为 $\Delta z\,\partial_z+\Delta\bar z\,\partial_{\bar z}$。
+将它平方后取期望，即证得 \eqref{ap:complex-operator}。
+特别地，系数 36 对应于
+定理~\ref{thm:ap} 中使用的全缩并，此处并未将生成元除以二。
+\end{proof}
+
+下面给出 $P$ 的一个有限的有理数定义。对整数 $N\geq8$ 及
+$b\geq1$，置 $Q=2^b$ 及 $\operatorname{rnd}(t)=\lfloor t+1/2\rfloor$。
+令
+\[
+ (Z_0,\ldots,Z_7)=(18623,-2696,-2677,194,393,17,1,8),\qquad Z_k=0\ (k\geq8).
+\]
+我们对称地定义整数 $A_{ij}=A_{ji}$，其中 $i+j\leq N$。纯项
+系数为
+\[
+ A_{0k}=A_{k0}=\operatorname{rnd}(QZ_k/100000).
+\]
+令 $c_{00}=8$、$c_{10}=c_{01}=2$、$c_{20}=c_{02}=-1$ 及 $c_{11}=-2$，
+其余 $c_{ij}$ 均为零。在算出 $A_{ij}$ 后，置
+$C_{ij}=72A_{ij}+Qc_{ij}$。对 $1\leq i\leq j$，按总次数递增的顺序
+构造下面的和。对 $0\leq x<i$、$0\leq y<j$、$(x,y)\ne(0,0)$，
+置
+\[
+ h=1+y-x\pmod 3,\quad h\in\{0,1,2\},\qquad
+ a=i-x-1+h,\quad c=j-y+1-h,
+\]
+并置
+\[
+ w_0(a,c)=c(c-1),\qquad w_1(a,c)=ac,\qquad w_2(a,c)=a(a-1).
+\]
+然后定义
+\begin{equation}\label{cert:chart-rec}
+ S_{ij}=\sum_{\substack{0\leq x<i,\ 0\leq y<j\\(x,y)\ne(0,0)}}
+             C_{xy}A_{a,c}w_h(a,c),\qquad
+ A_{ij}=\operatorname{rnd}\left(-\frac{S_{ij}}{C_{00}ij}\right),
+ \qquad A_{ji}=A_{ij}.
+\end{equation}
+指标 $a,c$ 非负，且 $a+c$ 和 $x+y$ 都小
+于 $i+j$。所以 \eqref{cert:chart-rec} 给出了一个有限递归定义。
+对此处用到的两组选取，均有 $21<C_{00}/Q<22$，故该式分母为正。
+最后，置
+\begin{equation}\label{cert:P}
+ P_{N,b}(z)=2^{-b}\sum_{i+j\leq N}A_{ij}z^i\bar z^j,
+ \qquad P=P_{780,500},\qquad P^{\rm ref}=P_{420,224}.
+\end{equation}
+证明中使用的坐标图由 $P$ 定义。规模较小的多项式
+$P^{\rm ref}$ 降低了有限次求值的代价。借助
+它与 $P$ 之差的一致界，可以将这些求值结果转用于所需的坐标图。
+系数的对称性使这些多项式取实值，且在
+共轭下不变。旋转置换三个函数 $p_i$，
+但未必固定 $P$ 本身。
+
+\subsection{一致残差界与多项式比较}
+\label{cert:residual}
+
+在系数层面上最容易看清采用上述递推的原因。
+对于坐标图 $P_{N,b}$，构造
+\[
+ \mathcal C(z,\bar z)=\sum_{i,j}(C_{ij}/Q)z^i\bar z^j
+       =36\bigl[r_0(1-r_0)+2P_{N,b}\bigr].
+\]
+用 $\mathcal C^{[s]}$ 表示其中指数之差模三为 $s$ 的各项之和。
+则
+\[
+ \mathcal L=\mathcal C^{[0]}\partial_z\partial_{\bar z}
+                 +\mathcal C^{[2]}\partial_z^2+\mathcal C^{[1]}\partial_{\bar z}^2.
+\]
+单项式 $z^{i-1}\bar z^{j-1}$ 在 $\mathcal L P_{N,b}$ 中的系数为
+\[
+ \frac{C_{00}ijA_{ij}+S_{ij}}{Q^2}.
+\]
+事实上，三个二阶导数恰好给出
+\eqref{cert:chart-rec} 中的平移和因子。在 $x<i$、$y<j$ 的范围之外，相应项的导数
+因子为零。右端的其余系数先前都已算出。
+因此，按最近整数舍入后所留缺陷的绝对值至多为
+$C_{00}ij/(2Q^2)<36ij/Q$。由反射对称性即可处理 $i>j$ 的情形。
+
+对任意多项式 $F=\sum f_{ij}z^i\bar z^j$，初等不等式
+\begin{equation}\label{cert:absolute-majorant}
+ \sup_{|z|\leq R}|F(z)|\leq\sum_{i,j}|f_{ij}|R^{i+j}
+\end{equation}
+给出的是一致界，并不限于抽样点。对于
+所有低次项的舍入缺陷，有一个方便的上界为
+\[
+ \rho=\sum_{k=2}^N\frac{36(k+1)k^2R^{k-2}}Q.
+\]
+对其余的乘积，在 $s=0,1,2$ 时置
+\[
+ D_{s,k}=\frac{R^k}{Q}\sum_{\substack{a+c=k\\a-c\equiv s\ (3)}}|C_{ac}|,
+ \qquad
+ V_{s,m}=\frac{R^{m-2}}Q\sum_{a+c=m}|A_{ac}|v_s(a,c),
+\]
+其中 $(v_0,v_1,v_2)=(ac,c(c-1),a(a-1))$。若乘积中的协方差项
+次数为 $k$，被求导的坐标图项次数为 $m$，则乘积的次数为 $k+m-2$。
+因此，递推范围以外的每个系数都已计入下式，
+\begin{equation}\label{cert:residual-sum}
+ \sup_{|z|\leq R}|\mathcal L P_{N,b}(z)|
+ \leq\rho+\sum_{s=0}^2\sum_{k+m>N}D_{s,k}V_{s,m}.
+\end{equation}
+右端各项都是非负有理数。可以
+用整数算术估计它们。置 $U=2^{160}$，将每个 $D_{s,k}$
+和 $V_{s,m}$ 按尺度 $U$ 向上取整，并在
+同一尺度上将 $\rho$ 的每个加项向上取整，再将两个和分别除以
+$U^2$ 和 $U$。对于 $N=780,b=500$，这样得到
+\begin{equation}\label{cert:epsilon}
+ \epsilon:=\sup_{|z|\leq R}|\mathcal L P(z)|
+      <3.328667\cdot10^{-22}<3.329\cdot10^{-22}.
+\end{equation}
+精确上界的分子和分母，以及由
+\eqref{cert:chart-rec} 重新生成的全部系数，构成有限证书的
+一部分。因此，这个很小的低次项缺陷对应于所定义的
+多项式，并未对任意给出的系数表假定这一点。
+
+对两个多项式，将缺失的系数视为零，定义
+\[
+ \Delta_a=\sum_{i,j}|P_{ij}-P'_{ij}|R^{i+j}(i+j)^a,
+       \qquad a=0,1,2,
+\]
+其中对常数项也约定 $(i+j)^0=1$。对一个单项式沿单位实方向
+求一次导数至多引入因子 $i+j$，求二阶导数则至多引入因子
+$(i+j)(i+j-1)$。因此
+\begin{equation}\label{cert:jet-comparison}
+ |P-P'|\leq\Delta_0,\quad
+ \|\nabla(P-P')\|\leq\Delta_1/R,\quad
+ \|D^2(P-P')\|_{\rm op}\leq\Delta_2/R^2.
+\end{equation}
+在取绝对值之前先精确计算系数差，
+再将所得的正数和向上舍入，即得在整个闭圆盘上成立的
+下列各界，
+\begin{center}
+\begin{tabular}{lr}\toprule
+所考察的量&上界\\\midrule
+$|P-P^{\rm ref}|$&$3.517\cdot10^{-17}$\\
+$\|\nabla(P-P^{\rm ref})\|$&$1.233\cdot10^{-14}$\\
+$\|D^2(P-P^{\rm ref})\|_{\rm op}$&$4.327\cdot10^{-12}$\\
+$|P-P^{\rm ref}_{\leq236}|$&$1.902\cdot10^{-11}$\\
+$|P-P^{\rm ref}_{\leq220}|$&$7\cdot10^{-11}$\\\bottomrule
+\end{tabular}
+\end{center}
+这里，下标表示按总次数截断。对完整坐标图或参考坐标图，
+在相同的和中加入因子 $k$ 和 $k(k-1)$ 即可证得
+\begin{equation}\label{cert:chart-jets}
+ \|\nabla p_i\|<.592,\qquad \|D^2p_i\|_{\rm op}<3.05.
+\end{equation}
+将任一个坐标图截断到 40 次，函数值的改变量都小于 $.0002$
+且梯度的改变量小于 $.006$。我们将用这些导数估计
+控制插值和根的位置。仅有函数值接近尚且
+不够。
+
+\subsection{定义域的几何性质}
+\label{cert:geometry}
+
+先在扇形 $0\leq\theta\leq\pi/3$ 内讨论，记 $z=re^{i\theta}$。
+用 $r\leq R$ 和 $E_1\geq0$ 定义其概率域。我们将证明
+其他五个坐标在此域上一致为正。再通过旋转
+和共轭得到完整的域 $\Omega$。
+
+由 \eqref{cert:chart-jets} 得
+\begin{equation}\label{cert:E-jets}
+ \|\nabla E_i\|<G:=\tfrac13+3(.592)<2.11,\qquad
+ \|D^2E_i\|_{\rm op}<9.15.
+\end{equation}
+将扇形沿径向和角向分别分成 $480$ 和 $480$ 个单元，各单元的中心为
+\[
+ r_j=\frac{R(2j+1)}{960},\qquad
+ \theta_l=\frac{(2l+1)\pi}{2880},\qquad 0\leq j,l<480.
+\]
+在这些中心处计算截断到 40 次的参考坐标图的值，包括其
+径向导数及单位切向导数 $r^{-1}\partial_\theta$。
+精确的整数中心检验如下，其中已除以
+算术尺度，
+\begin{align}
+ p_i&\geq.0516\quad(i=0,1,2),& E_0,E_2&\geq.055,& d&\geq.488,
+       \label{cert:geometry-tests}\\
+ E_1<.018&\ \Longrightarrow\ -\partial_rE_1\geq.183
+               \quad\hbox{且}\quad\|\nabla E_1\|\geq.3208,\notag\\
+ E_1\geq-.008&\ \Longrightarrow\ (9d-2)^2
+                 \geq18\sum_{i=0}^2(D_i-D_{i+1})^2.\notag
+\end{align}
+为求完整，详述这些检验的算术规定。采用 $T=2^{45}$、有理数
+$3141592653589793238/10^{18}$ 作为 $\pi$ 的近似值，以及
+截至 64 次的正弦与余弦级数，其自变量已归约到 $[0,2\pi)$。
+这些递推中的每次除法都向下舍入。Taylor 余项
+小于 $10^{-30}$，舍入误差的传播以
+$65e^{2\pi}/T$ 为界。计入自变量的近似误差后，
+两个三角函数值的误差均小于 $2\cdot10^{-9}$。共有 $861$ 个可能的
+坐标图系数，其次数不超过 40。相应的绝对值上界小于
+$.921$，一阶导数的上界小于 $.592$。因而计入乘积和
+求和的误差后，可以统一采用 $10^{-7}$ 作为
+上述标量场及梯度向量的误差容许量。这些规则指定了
+全部 $230400$ 个中心处的有限整数求值，且所有检验
+\eqref{cert:geometry-tests} 都成立。
+
+令 $b=\pi/2880$。单元中每个点到其中心的距离满足
+\[
+ \delta\leq\sqrt{(R/960)^2+R^2b^2}<.001870298
+\]
+在此基础上，将截断尾项、算术误差容许量及
+Lipschitz 变化量相加，得到
+\begin{align}
+ p_i&>.0516-.0002-.592\delta-10^{-7}>.0502926,
+       \label{cert:positive-five}\\
+ E_0,E_2&>.055-.0006-G\delta-10^{-7}>.0504548.\notag
+\end{align}
+若某点处 $E_1$ 的真值至多为 $.01$，则相应的截断中心值
+小于 $.01+.0006+G\delta+10^{-7}<.018$。因此导数检验适用。
+利用 Hessian 矩阵给出的变化量界及 40 次截断的梯度尾项，可得
+\begin{align}
+ -\partial_rE_1&>.183-.018-9.15\delta-Gb-10^{-7}>.1455857,
+                 \label{cert:radial-slope}\\
+ \|\nabla E_1\|&>.3208-.018-9.15\delta-10^{-7}>.2856866.\notag
+\end{align}
+只有第一行需要 $Gb$ 项，用以计入
+径向单位向量从该点到中心的旋转。
+
+特别地，$-\partial_rE_1>.144$ 在 $E_1\leq.01$ 的所有位置都成立。在原点，
+$E_1=1/3-P(0)>.1471$。一旦一条射线上的值达到 $.01$，当它低于这一水平时便严格
+递减，不可能向上穿过该水平。
+因此，每条射线上至多有一个零点。定义 $r_*(\theta)$ 为该零点
+（若其小于 $R$），否则取 $R$。在光滑面上作隐式
+求导，并在 $R$ 处裁剪，得到
+\begin{equation}\label{cert:boundary-coarse}
+ |r_*'|\leq GR/.144<18.2,\qquad
+ |r_*''|\leq\frac{9.15((r_*')^2+R^2)+2.11(2|r_*'|+R)}{.144}<22000,
+\end{equation}
+其中第二个不等式只在完全位于一个光滑
+面内的区间上使用。裁剪后的半径是 Lipschitz 连续的，我们不在
+跨过光滑面与圆弧交界处的区间上使用其二阶导数。
+
+\eqref{cert:operator} 中矩阵的特征值为
+\[
+ 9d\ \pm\ 3\sqrt{2\sum_i(D_i-D_{i+1})^2}.
+\]
+由中心检验可知，较小的特征值至少为 2。$d\geq.488$ 保证
+了开平方根之前所需的符号。若某单元包含一个满足
+$E_1\geq0$ 的点，则其中心处计算所得的 $E_1>-.004546$，故相应检验生效。
+在整个扇形内 $r_i\in[-.08,.746667]$，因而
+\[
+ \|\nabla D_i\|\leq1.16/3+2(.592)<1.571.
+\]
+从截断中心值到完整值的改变量小于
+$2(.0002)+1.571(.001871)+10^{-7}<.00334$。若每个 $D_i$ 的改变量都至多为
+$t$，则 $\|\Delta C\|_{\rm op}\leq15t$。这是因为单位方向上的二次型中三个 $D_i$ 的
+系数为 $3+6\cos(2a+2\pi i/3)$，其和为
+9，其中至多一个为负，而负系数的绝对值至
+多为 3。三个系数的绝对值之和至多为 15。我们得到
+\begin{equation}\label{cert:ellipticity}
+ \lambda_{\min}(C)>2-15(.00334)>1.949\qquad\hbox{在 }\overline\Omega.
+\end{equation}
+\eqref{cert:jet-comparison} 中完整坐标图与参考坐标图之间的所有差都在
+剩下的严格余量内，故这些结论对 $P_{780,500}$ 成立。
+
+\subsection{障碍函数与内部不等式}
+\label{cert:interior}
+
+有限 Taylor 多项式、显式余项界以及将区域细分为
+经过验证的盒，都是严格数值计算的标准技术，见
+\cite[第~2 节及算法~1]{makinoberz2003} 及
+\cite[第~2 节]{solovyevhales2013}。下面给出本证书使用的整数
+算术规则及全部误差容许量。
+
+令
+\[
+ \mathcal I=\{(i,j):0\leq j\leq i,\ i+j\leq22,\ i-j\equiv0\pmod3\}.
+\]
+使用 $52$ 个精确有理系数 $a_{ij}$，它们列于
+表~\ref{cert:barrier-coefficients} 中，定义
+\begin{equation}\label{cert:barrier}
+ \varphi(z)=\Re\sum_{(i,j)\in\mathcal I}a_{ij}z^i\bar z^j.
+\end{equation}
+对 $i>j$，取实部得到
+$a_{ij}(z^i\bar z^j+z^j\bar z^i)/2$，而对角项只出现一次。
+这个多项式在 $z\mapsto\zeta z$
+以及共轭变换下均保持不变。它的常数项为 $1.098619383270680538$。
+
+\begin{lemma}[内部证书]\label{cert:interior-lemma}
+在 $\overline\Omega$ 上，
+\[
+ \mathcal L\varphi>-1+9.8\cdot10^{-8}.
+\]
+\end{lemma}
+\begin{proof}
+我们给出一项有限区间验证，并说明其误差如何计算。令
+$q=P^{\rm ref}_{\leq236}$ 及 $w=z/R$。由
+\eqref{cert:jet-comparison}，$|P-q|<1.902\cdot10^{-11}$ 在圆盘上成立，
+下文预留更宽的容许量 $10^{-10}$。定义
+\[
+ A(w)=36\varphi_{z\bar z}(Rw),\qquad B(w)=36\varphi_{zz}(Rw).
+\]
+对实部表达式 \eqref{cert:barrier} 求导，给每个共轭项的贡献带来
+系数因子 $18R^{i+j-2}$。若 $i=j$，
+两项相同的贡献合并，恰好把原来的
+对角项计入一次。
+
+要验证的五个实值场为
+\begin{equation}\label{cert:five-fields}
+ \mathcal L_q\varphi,\qquad E_{1,q},\qquad A,\qquad \Re B,\qquad\Im B.
+\end{equation}
+第一个场给出微分下界。第二个用以识别
+位于 $\Omega$ 外的盒。最后三个则控制
+将 $q$ 换成 $P$ 时的算子误差。
+下标 $q$ 表示坐标图的概率及协方差均由
+$q$ 构造。具体地，置 $r=(1+\Re z)/3$ 及
+$D=r(1-r)+2q$，并令 $\Pi_s$ 保留指数之差模三同余于
+$s$ 的项。则
+\[
+ d_q=\Pi_0D,\qquad f_q=\Pi_2D,\qquad
+ \mathcal L_q\varphi=d_qA+2\Re(f_qB),\qquad
+ E_{1,q}=(r+2q)(\zeta z)-3\Pi_0q(z).
+\]
+所有导数多项式均在 $w=z/R$ 处求值。
+
+将有理系数按尺度 $U=2^{115}$ 向零
+截断，化为整数。多项式相乘中的除法向下舍入。
+每个组成场的次数均低于 320，可能的单项式少于 $52000$ 项，
+且经检验，各场系数的绝对值之和除以 $U$ 后
+均小于 $2^{36}$。量化之前，可用 $2^{36}+1$ 作为上界。
+因此，系数量化误差和乘积中的除法误差之和
+小于 $6\cdot10^{-19}$。这些误差是函数在
+$|w|\leq1$ 上的误差，见 \eqref{cert:absolute-majorant}。
+
+置 $N=128$、$J=14$、$h=\pi/(6N)$。下列各盒
+\begin{equation}\label{cert:polar-box}
+ z=R\frac{2u+1+v}{2N}\exp\bigl(i(2s+1+t)h\bigr),\qquad
+ |t|,|v|\leq1,\quad 0\leq s,u<N,
+\end{equation}
+覆盖整个闭扇形。对于每个场，按 $t$ 及 $v$ 展开，
+每个变量都展开到 $J$ 次。在尺度 $T=2^{69}$ 下，所得的整数
+数组 $a=(a_{ij})_{0\leq i,j\leq14}$ 表示
+$T^{-1}\sum a_{ij}t^iv^j$。
+
+生成这些数组的具体算术规则如下。计算
+$\arctan(1/m)$ 时使用其交错幂级数的前 36 项，
+将每项不带符号的大小按尺度 $U$ 向下取整，再赋予相应的
+交错符号，并构造
+\[
+ h_U=\left\lfloor\frac{16\arctan_U(1/5)-4\arctan_U(1/239)}{6N}\right\rfloor.
+\]
+对于单项式 $w^i\bar w^j$，令 $m=i-j$。将相位指标
+$m(2s+1)$ 对 $12N$ 取模，再乘以 $h_U$，并用
+$0,\ldots,83$ 阶各项计算正弦和余弦。通过求导生成 $k$ 阶角向 Taylor
+系数，具体操作是乘以 $mh_U/(kU)$，每次
+除法都向下舍入。附加相位指标 $4Nm$ 就给出
+$E_{1,q}$ 中经旋转的组成部分。将单项式的贡献按总次数求和，
+再用向下取整除法一次性换到尺度 $T$。最后，利用多项式的 Horner 求值法代入
+$(2u+1+v)/(2N)$，舍去次数高于
+$J$ 的 $v$ 的幂，并将每次除法向下舍入。这些规则恰好产生
+\eqref{cert:five-fields} 所需的数组。
+
+接下来估计这些有限 Taylor 数组省略的部分。对每个组成部分，设其整数系数为 $v_{ij}$，所用尺度为 $U$
+（因而其多项式系数为 $v_{ij}/U$），则检验以下有理数
+不等式，
+\begin{equation}\label{cert:taylor-tail}
+ \sum_{i,j}\frac{|v_{ij}|}{U}\left[
+  \frac{((i+j)\pi_+/(6N))^{15}}{15!}
+       +4\binom{i+j}{15}(2N)^{-15}\right]<10^{-10},
+ \qquad \pi_+=22/7.
+\end{equation}
+第一项是实正弦或余弦函数的 Taylor 余项。第二项控制
+径向余项。角向 Taylor 多项式的系数和
+至多为 $\exp(319\pi/(6N))<4$。将 Taylor 定理用于径向单项式
+（定义在 $[0,1]$ 上）便得到其中的二项式因子。边界场有两个
+组成部分，故其尾项界要加倍。
+
+为清楚起见，把其余算术估计汇总如下，
+\begin{center}
+\begin{tabular}{lr}\toprule
+误差来源&一致容许量\\\midrule
+系数组装&$6\cdot10^{-19}$\\
+角向递推及换算至尺度 $T$&$4\cdot10^{-16}$\\
+Taylor 截断，边界场/其他场&$2\cdot10^{-10}$ / $10^{-10}$\\
+径向 Horner 向下取整除法&$320\cdot15^2/T$\\
+至多 28 次细分&$28\cdot15^3/T$\\\midrule
+总计，适用于每个场的任一符号&$3\cdot10^{-10}$\\\bottomrule
+\end{tabular}
+\end{center}
+为说明角向一行，注意 Machin 计算带来的误差小于
+$2/U$（对于 $h$），而归约后的相位误差小于 $3100/U$。正弦和余弦的 Taylor 递推
+误差均小于 $50000/U$，15 个
+角向导数系数的误差则各小于 $300000/U$。将
+这些界乘以检验过的系数绝对值之和，即得所述
+换算容许量。径向代换使系数的
+绝对值和范数收缩，因为相应的仿射系数非负且和至
+多为一。子盒代换在取绝对值后具有相同的收缩性质。
+因此，向下取整带来的误差在各 Horner 步和
+各细分层之间只相加，不放大。每个 Horner 步至多有 $15^2$ 个
+表项，而每次细分的基本贡献数少于 $15^3$，
+由此得到最后两项误差界。
+
+对一个整数数组，定义
+\[
+ \ell_\sigma(a)=\sigma a_{00}-\sum_{(i,j)\ne(0,0)}|a_{ij}|,
+       \qquad\sigma\in\{-1,1\}.
+\]
+该数组所表示的多项式有下述下界，
+即 $\ell_\sigma(a)/T$，这里先将多项式乘以 $\sigma$。因此，精确的
+场在盒内处处满足
+\begin{equation}\label{cert:jet-lower}
+ \sigma F\geq\ell_\sigma(a_F)/T-3\cdot10^{-10}
+\end{equation}
+若某个界不够用，则按
+$(t,v)=(y,(\varepsilon+x)/2)$、$\varepsilon=\pm1$ 二分，从而交替采用
+两个细分方向。子盒中 $y^ix^k$ 的系数为
+\[
+ \sum_{j\geq k}\left\lfloor
+       a_{ij}\binom jk\varepsilon^{j-k}/2^j\right\rfloor.
+\]
+只有在下述条件成立时才丢弃一个盒，
+\begin{equation}\label{cert:outside-test}
+ \ell_{-1}(a_{E_{1,q}})>\lfloor T/10^8\rfloor+1.
+\end{equation}
+场的误差与变换坐标图的容许量 $5\cdot10^{-10}$ 之和
+小于 $10^{-8}$，故在每个这样的盒中，完整坐标图都满足 $E_1<0$。
+
+为验证内部不等式，注意到
+\begin{equation}\label{cert:chart-L-error}
+ |\mathcal L_P\varphi-\mathcal L_q\varphi|
+ \leq2\cdot10^{-10}|A|
+              +4\cdot10^{-10}(|\Re B|+|\Im B|).
+\end{equation}
+对每个导数场 $F\in\{A,\Re B,\Im B\}$ 和任一符号，置
+$x_{F,\sigma}=-\ell_\sigma(a_F)$。采用如下整数容许量，
+\[
+ e=2\sum_{F\in\{A,\Re B,\Im B\}}
+           \sum_{\substack{\sigma=\pm1\\x_{F,\sigma}>0}}
+             \left(\left\lfloor\frac{2x_{F,\sigma}}{10^{10}}\right\rfloor+4\right).
+\]
+对于两个符号下的负部界，各取其正部再相加，所得结果控制所表示的场的绝对
+值。因此，$e/T$ 给出
+\eqref{cert:chart-L-error} 右端的上界，只差一项小于 $2\cdot10^{-18}$ 的
+场近似误差贡献。对 $A$ 使用的系数有意取得
+大于所需的值。每个整数裕量都超过相应加项中因向下取整造成的
+损失。
+
+接受条件为
+\begin{equation}\label{cert:accept-test}
+ \ell_1(a_{\mathcal L_q\varphi})>-T+\lfloor T/10^7\rfloor+e.
+\end{equation}
+结合 \eqref{cert:jet-lower} 与 \eqref{cert:chart-L-error}，并为
+所有求值、变换坐标图以及阈值舍入的误差预留 $2\cdot10^{-9}$
+的容许量，即可证明
+$\mathcal L_P\varphi>-1+9.8\cdot10^{-8}$ 在该盒上成立。
+
+从 \eqref{cert:polar-box} 中每一对 $(s,u)$ 出发，应用这两个
+验证条件，对仍未确定的盒递归细分。
+全部 $128$ 次角向运行都终止了，每个后代盒均在
+至多 28 层的深度内按上述条件被接受或丢弃。有限证书
+记录了所有扇区的完整输入及成功终止的情况，
+而非一组浮点采样值。相应算术运算可
+理解为精确整数运算，除法按所规定的方式向下取整。
+对于固定位宽的实现，数组范数小于 $2^{109}$，
+Horner 乘积小于 $2^{117}$，细分乘积小于 $2^{121}$，
+都在有符号 128 比特整数的范围内。第~\ref{cert:reproducibility} 节记录
+机器语义检查及复算所得的有限覆盖。通过旋转与
+共轭即可覆盖其余扇形。引理得证。
+\end{proof}
+
+\subsection{六分量边界不等式}
+\label{cert:boundary}
+
+对六分量域的一个面应用三状态种子，
+对其圆弧部分应用匹配构造。务必将这两种
+可达值来源区分开来。
+
+置 $U=U_{\gamma_0}$，其中 $\gamma_0=300000/225925$。由于
+$3/\beta>\gamma_0$，命题~\ref{prop:monotonicity} 允许我们在
+命题~\ref{prop:face} 给出的面上估计中使用这个较低的参数。
+当 $E_1=0$ 时定义
+\begin{equation}\label{cert:face-data}
+ Q=(p_2+E_0,p_0+E_2,p_1),\qquad
+ J=\en(p_2)+\en(p_0)+\en(E_0)+\en(E_2)-\en(Q_0)-\en(Q_1).
+\end{equation}
+面上的下界为
+\begin{equation}\label{cert:Be}
+ B_e=\frac{1129}{1500}\bigl(U(Q)+J\bigr).
+\end{equation}
+在圆弧上置 $l_h=E_{h+1}+E_{h+2}$。第 $h$ 边上的边缘分布为
+$(1-l_h-p_h,l_h,p_h)$，所以命题~\ref{prop:matching} 给出
+\begin{equation}\label{cert:Bc}
+ B_c=\frac13\sum_{h=0}^2
+       \bigl[\en(l_h)+\en(p_h)+\en(1-l_h-p_h)\bigr].
+\end{equation}
+
+\paragraph{$U$ 的有限下估计。}
+为在 \eqref{cert:Be} 中求值，使用熵基准、改进的
+壳层界及有限方案库混合，这些均来自
+第~\ref{cert:w-seed-section} 节。
+将库给出的各界制成表，所用的是三状态单纯形上间距为
+$1/500$ 的网格。在四个顶点均属于该单纯形的网格方块内，
+双线性插值是四个顶点处分布的凸组合，
+且精确地再现目标分布。因此，由 $U$ 的凹性，
+较低效用值的插值给出有效的下界。这里所用的每个网格顶点
+的所有坐标都大于 $.03$。
+
+在每个网格顶点，从算得的库效用值中减去 $2\cdot10^{-6}$。
+再减去 $2\cdot10^{-8}$，此次是从下述两者的最大值中减去，即
+这一插值与 $F_0$。在壳层内部还考虑
+$F_0+H_W-24\cdot10^{-6}$，其中使用径向保护量 $10^{-8}$ 以确保该
+点确实在壳层内。取各个可用下界的最大值，
+再将其上限设为 $1.45$。所得的估计值非负。
+上文证明的误差递推、熵求值及分布修正
+允许额外高估至多 $10^{-7}$，我们将这一项计入
+边界算术容许量。无论是选取最大值
+还是向下截到上限，都不要求库具有最优性。
+
+\paragraph{确定边界点的位置。}
+置
+\[
+ K=65536,\qquad h=\frac{\pi}{3K}.
+\]
+在 $K+1$ 个端点角处对边界求值。使用 220 次
+参考坐标图及算术尺度 $B=2^{52}$。函数值相对于
+$P$ 的误差小于 $7\cdot10^{-11}$，每个 $E$ 坐标的误差小于
+$2.5\cdot10^{-10}$。坐标图系数的尾项界已在
+第~\ref{cert:residual} 节给出。求值时，将共轭系数
+合并为实余弦项，并用 Horner 法计算径向幂。基频余弦用 48 次 Taylor 多项式计算，
+利用对称性将自变量归约到 $[0,\pi]$ 后，误差至多为 $300/B$。
+更高次的角向谐波由递推式
+$c_{s+1}=2c_1c_s-c_{s-1}$ 生成，其误差放大由
+$k^2$ 加权的系数和控制。圆盘上参考坐标图的系数绝对值
+总和小于 $.414$，而其
+以 $k^2$ 加权的和小于 6。这些上界将额外的
+系数误差、三角函数误差及 Horner 求值误差控制在所述
+容许量内。
+
+若算得的 $E_1(Re^{i\theta})$ 非负，则取裁剪后的
+半径 $R$，否则在 $[0,R]$ 上作 38 次二分。由
+\eqref{cert:radial-slope}，求值和二分在
+$r_*(\theta)$ 中引入的合计误差小于 $2\cdot10^{-9}$，其中主要项为
+$(2.5\cdot10^{-10})/.144$，而 $R2^{-38}$ 小于其余的
+余量。即使符号的不确定性改变了是否
+对根作裁剪的决定，同一个界仍成立。
+
+利用带宽
+\begin{equation}\label{cert:band}
+ b_K=2.7h+5\cdot10^{-9}
+\end{equation}
+根据左端点对整个角向单元分类。这样做
+可行，因为 $|\partial_\theta E_1(Re^{i\theta})|<GR<2.62$。若值
+小于 $-b_K$，则整个单元均在面上。若值大于 $b_K$，则
+整个单元均在圆弧上。对于其他单元，细分成 $8192$ 个大小相等的子单元，
+并采用该尺度下类似的带宽。若符号仍然
+不确定，则计算两种界。
+
+在端点处，只要圆弧上的值
+小于 $2.1b_K$ 就计算面上的界，只要该值大于 $-2.1b_K$ 就计算圆弧上的界。
+这样的面上求值可能发生在满足 $E_1\ne0$ 的经裁剪的圆弧点处。
+此时按如下方式归一化其三状态分布，
+\[
+ \widehat Q_0=p_2+E_0,\qquad
+ \widehat Q_1=p_0+E_2,\qquad
+ \widehat Q_2=1-\widehat Q_0-\widehat Q_1=p_1+E_1.
+\]
+在面上，$\widehat Q=Q$。对于不在面上的样本点，在
+\eqref{cert:Be} 的右端使用 $\widehat Q$，内部坐标
+以及前两个粗坐标仍用
+\eqref{cert:face-data} 中的那些。这是一个辅助比较表达式。
+下文的插值及位移估计将它输运到实际的
+面上分布，对于后者，命题~\ref{prop:face} 给出可达性。
+
+带宽规则保证了对整个单元作检验所需的两个端点都已经
+求过值。例如，左端点值小于 $-b_K$ 迫使下一个值
+小于 $-b_K+2.62h$ 加上求值误差，而该和小于 $2.1b_K$。
+这还保证在内缩将开始起作用的圆弧点附近取得
+面上的样本。有限检验中共有六个过渡单元。
+
+\paragraph{障碍函数的求值与导数界。}
+对于 \eqref{cert:barrier}，存储缩放后的径向系数，所用尺度为
+$B_\varphi=2^{44}$，舍入到最近的整数。计算
+$r/R$ 的幂及角向求导所需的相应余弦或正弦。
+对于径向次数为 $d=i+j$、角频率为 $s=i-j$ 的项，
+$a$ 阶径向、$b$ 阶角向混合导数带有乘子
+$d(d-1)\cdots(d-a+1)s^b$ 及相应的相移。由精确的
+系数和得到如下函数值及导数误差界，
+\begin{equation}\label{cert:barrier-arithmetic}
+ \text{函数值误差}<1.2\cdot10^{-7},\qquad
+ \text{各阶导数误差（至三阶）}<.002.
+\end{equation}
+可按如下方式得到这些界。对每个单项式，将其系数
+舍入误差、至多 $d$ 个径向幂的除法误差及其
+三角函数误差相加，乘以上述导数因子，再对各项求和。
+以 $d^k$ 加权的径向系数绝对值之和（$k=0,\ldots,4$）
+分别小于
+\[
+ 35000,\quad750000,\quad15000000,\quad300000000,\quad6000000000.
+\]
+这些保守的有理数界使计算无须依赖于
+所求值的多项式中各项之间的抵消。
+
+在每个需要计算面上估计的采样点处，使用实际极坐标得到的整数
+检验结果为
+\begin{equation}\label{cert:face-jet-tests}
+ |\partial_r^a\partial_\theta^b\varphi|<
+ \begin{cases}2.9,&a+b=1,\\79,&a+b=2,\\1999,&a+b=3.\end{cases}
+\end{equation}
+当使用归一化半径 $r/R$ 求值时，阈值中含有
+$R^a$，从而恰好换算成上述用实际坐标表述的结果。
+圆弧上的样本满足 $|\varphi_\theta|<999$ 及
+$|\varphi_{\theta\theta}|<4999$，这里尚未加回
+\eqref{cert:barrier-arithmetic} 中的误差。
+
+我们将用到如下四阶导数一致界，
+\begin{equation}\label{cert:fourth}
+ \sup_{r\leq R}|\partial_r^a\partial_\theta^b\varphi|
+ \leq\sum_{\substack{(i,j)\in\mathcal I\\i+j\geq a}}
+ |a_{ij}|\frac{(i+j)!}{(i+j-a)!}R^{i+j-a}|i-j|^b
+ <435\cdot10^6\qquad(a+b=4).
+\end{equation}
+这些是五个有限有理数和。其中最大者小于
+$434439204$，因此所述整数界留有余量。利用 Taylor
+定理和 \eqref{cert:fourth}，可将采样得到的导数估计推广到
+各边界样本之间的点上。
+
+\paragraph{在光滑面上插值。}
+对于完全位于面上的单元，还作如下整数割线检验，
+\[
+ \frac{|\widehat r_*(\theta+h)-\widehat r_*(\theta)|}{h}<3.05,
+\]
+其中带帽的量表示计算得到的实际半径。由粗略界
+$|r_*''|<22000$ 及根的位置误差可知
+$|r_*'|<3.05+22000h+4\cdot10^{-9}/h<3.41$。将其代入
+\eqref{cert:boundary-coarse}，即得
+\begin{equation}\label{cert:boundary-fine}
+ |r_*'|<3.41,\qquad |r_*''|<1000.
+\end{equation}
+记 $z(\theta)=r_*(\theta)e^{i\theta}$。则
+\[
+ |z'|^2\leq3.41^2+R^2,\qquad |z''|\leq1000+2(3.41)+R.
+\]
+由式~\eqref{cert:chart-jets} 与 \eqref{cert:E-jets} 现可得
+\begin{equation}\label{cert:face-curvature}
+ |Q_0''|,|Q_1''|<2900,\qquad |J''|<30000,\qquad
+ |(\varphi\circ z)''|<5100.
+\end{equation}
+下面详述后两个估计。对 $\en(s)$ 求导时，
+使用 $\en'(s)=-1-\log s$ 及 $\en''(s)=-1/s$。
+$J$ 中四个内部自变量均大于 $.05$，且 $Q_0,Q_1>.10$。
+对于内部坐标 $p$ 和 $E$，一阶导数的界分别为
+$.592|z'|$ 及 $2.11|z'|$，其二阶导数的界分别为
+$3.05|z'|^2+.592|z''|$ 及 $9.15|z'|^2+2.11|z''|$。
+估计对熵使用链式法则得到的六项时，用到
+$|\en'(s)|<2$（在 $[.05,1]$ 上）及 $|\en'(s)|<1.31$（在 $[.10,1]$ 上）。
+它们的和小于 30000。对于障碍函数，在一个采样端点处展开其一阶和二阶
+极坐标导数，并使用
+\eqref{cert:face-jet-tests}、\eqref{cert:barrier-arithmetic} 和
+\eqref{cert:fourth}。极坐标位移至多为
+$(3.41+1)h+4\cdot10^{-9}$。在整个单元中，一阶导数
+小于 $2.91$，二阶导数小于 $80.3$。因此
+\[
+ |(\varphi\circ z)''|
+ \leq80.3(3.41+1)^2+2.91(1000)<5100.
+\]
+
+对满足 $|f''|\leq M$ 的函数，它与区间上相应线性
+插值之差的绝对值在区间长度为 $h$ 时至多为 $Mh^2/8$。
+利用 $U$ 的凹性，我们可以在相邻端点处对可达集闭包中的分布与效用
+对作插值，得到弦上分布处的一个下界。
+前两个 $Q$ 坐标与曲线上的目标坐标相差至多
+$2900h^2/8$。在实际的面上，第三个坐标为 $Q_2=p_1$，
+直接使用该式得
+\[
+ |Q_2''|\leq3.05(3.41+1.24)^2
+            +.592(1000+2(3.41)+1.24)<663.
+\]
+因为 $Q_0,Q_1>.10$ 且 $Q_2>.05$，所以曲率除以相应坐标
+下界所得的商至多为 $29000$。利用
+引理~\ref{cert:w-correction} 恢复精确分布的代价至多为 $1.5\cdot29000h^2/8$，这里代价按 $U$ 计。
+再加上条件熵
+及障碍函数的插值代价，得到
+\begin{equation}\label{cert:face-interpolation}
+ \left[5100+.754\bigl(30000+1.5(29000)\bigr)\right]\frac{h^2}{8}
+       <2\cdot10^{-6},
+\end{equation}
+其中 $.754>1129/1500$。
+
+\paragraph{在圆弧上插值。}
+在实际圆弧上，\eqref{cert:Bc} 中熵的所有自变量均大于 $.049$。
+由坐标图的导数界及 $|z'|=|z''|=R$ 得
+$|B_c''|<1600$。例如，三个边缘分布
+自变量的梯度界分别为 $4.22$、$.592$ 和 $4.812$，Hessian 矩阵界分别为
+$18.3$、$3.05$ 和 $21.35$。将它们代入熵的链式法则
+即得所述上界。将圆弧样本的导数检验结果推广，可得
+$|\varphi_{\theta\theta}|<10000$。直接估计系数得到
+$|\varphi_{\theta\theta\theta}|<3875770$，故二阶导数
+在一个完整单元中的改变量小于 62。因此，完全位于圆弧上的
+单元中的插值损失小于
+$(1600+10000)h^2/8<.4\cdot10^{-6}$。
+
+\paragraph{过渡子单元。}
+无须使用跨过裁剪拐角的二阶导数。在一个子单元内，
+实际边界点与相应的采样裁剪点在复平面上的
+位移小于
+\[
+ (18.2+R)h/8192+2\cdot10^{-9}<4.1\cdot10^{-8}.
+\]
+这使得 $Q_0,Q_1$ 各自的改变量小于 $1.12\cdot10^{-7}$，而由两者
+重建的第三个坐标的改变量小于 $2.24\cdot10^{-7}$。
+单元素修正的代价至多为
+\[
+ \frac{1129}{1500}\,1.5\,
+       \max\left\{\frac{1.12\cdot10^{-7}}{.10},
+                    \frac{2.24\cdot10^{-7}}{.05}\right\}
+       <5.06\cdot10^{-6}.
+\]
+对一次拆分，条件熵的微分为
+$\log((a+b)/a)\,da+\log((a+b)/b)\,db$。在此位移下，所有内部坐标
+都保持大于 $.049$，故每个对数因子
+都小于 $3.1$。将四个内部坐标的改变量相加，
+再乘以 $1129/1500$，所得结果小于 $.52\cdot10^{-6}$。
+障碍函数的局部一阶导数利用
+\eqref{cert:face-jet-tests} 和 \eqref{cert:fourth} 延拓估计后，小于 3，
+因而其变化量小于 $.13\cdot10^{-6}$。于是，面上的总
+\emph{位移}损失小于 $6.5\cdot10^{-6}$。
+即使采样裁剪点恰落在圆弧上，这一估计也仍然
+成立，因为重建 $Q_2$ 时，会将其活动坐标上很小的质量并入
+五状态的面上分布，而相同的修正即可得到实际的
+面上分布。
+
+在向圆弧过渡的情形，即使采样圆弧点满足
+$E_1<0$，也对 \eqref{cert:Bc} 中的光滑熵表达式求值。我们只对
+实际的圆弧目标点断言可达性，此处命题~\ref{prop:matching}
+适用。位移估计则比较两个熵表达式。
+它们所有的自变量均保持大于 $.049$，且 $|B_c'|<26$。对圆弧作导数检验后，再用刚得到的局部二阶
+界，得到 $|\varphi_\theta|<1001$。子单元
+宽度小于 $2\cdot10^{-9}$，故位移及圆弧
+端点的算术容许量合计代价小于 $2.4\cdot10^{-6}$。
+
+\paragraph{算术检验及保留的余量。}
+有限次求值将面和圆弧上的下估计与
+$\varphi$ 比较。在尺度 $B=2^{52}$ 下记录的最小整数间隙为
+\begin{equation}\label{cert:actual-gaps}
+ g_e=128315602072/B>28.49\cdot10^{-6},\qquad
+ g_c=152568202355/B>33.87\cdot10^{-6}.
+\end{equation}
+全部 $65536$ 个单元及六个过渡单元中每一个的全部 $8192$ 个
+子单元都满足相应的检验。在完全位于面上的单元中，上文使用的割线
+检验也成立。用来得到这些数值的条件分布和混合检验
+均为有限的有理数构造，见
+第~\ref{cert:w-seed-section} 节。
+
+端点算术容许量保守地取为 $10\cdot10^{-6}$
+（面上求值）及 $.2\cdot10^{-6}$（圆弧上求值）。为看出
+前者已足够，结合坐标图梯度界，单独计入 $2\cdot10^{-9}$
+的根位置误差，在各坐标
+大于 $.03$ 的条件下通过单元素稀释来修正所得的粗分布误差，
+再计入所算得的下估计中可能出现的 $10^{-7}$ 的误差（所估计的函数为
+$U$），并加上熵与障碍函数的误差。每个坐标的改变量
+小于 $6\cdot10^{-9}$，对重建坐标则只保证小于 $12\cdot10^{-9}$。
+此次稀释的代价小于 $6\cdot10^{-7}$，
+这里尚未乘以前置因子。上面的熵与障碍函数求值误差估计远
+小于剩下的容许量。圆弧无须作根位置修正。
+熵的自变量中的坐标图误差以及障碍函数值的误差给出
+所述的 $.2\cdot10^{-6}$ 这一上界。这里已经计入所有的三角函数、
+对数、系数及整数除法误差。
+
+我们使用 \eqref{cert:actual-gaps} 中记录的面上最小值，并在
+过渡单元中将面上的全部算术容许量与
+位移分开计入。所得各界如下，
+\begin{center}
+\begin{tabular}{lrrr}\toprule
+边界情形&所用间隙&算术损失&插值或位移损失\\\midrule
+整个单元在面上&$28.49\cdot10^{-6}$&$10\cdot10^{-6}$&$2\cdot10^{-6}$\\
+过渡单元的面&$28.49\cdot10^{-6}$&$10\cdot10^{-6}$&$6.5\cdot10^{-6}$\\
+整个单元在圆弧上&$8\cdot10^{-6}$&$.2\cdot10^{-6}$&$.4\cdot10^{-6}$\\
+过渡单元的圆弧&$8\cdot10^{-6}$&\multicolumn{2}{c}{$2.4\cdot10^{-6}$（合计）}\\\bottomrule
+\end{tabular}
+\end{center}
+每项都留有大于 $5.5\cdot10^{-6}$ 的余量。
+
+所有算术运算都可以理解为精确整数运算，采用规定的
+截断除法或向下取整除法。在有限位宽实现中，
+概率及计数小于 $3B$，得分和累计
+效用小于 $100B$。投影分布的行列式及重心坐标
+的分子的绝对值至多为 $2^{60}$。效用间隙乘积
+小于 $2^{94}$，比值检验的乘积小于 $2^{122}$，障碍函数
+乘积小于 $10^{36}<2^{127}$。缩窄类型转换都经过检验。
+无须依赖
+第~\ref{cert:reproducibility} 节所述的额外运行时检验，这些界就足以证明整数解释是合理的。
+至此我们证明了以下一致结论。
+
+\begin{lemma}[连续边界余量]\label{cert:boundary-lemma}
+在完整六状态概率域的边界上，
+\[
+ F_\beta(\alpha(z))\geq\varphi(z)+5.5\cdot10^{-6}.
+\]
+\end{lemma}
+
+\subsection{正内缩域与比较论证}
+\label{cert:inset}
+
+支撑余向量估计要求六个概率
+都有严格正的统一下界。置 $\eta=2\cdot10^{-9}$，将每个活动
+面 $E_i=0$ 替换为 $E_i=\eta$，若先到达圆弧则保留该圆弧。
+将所得的域记为 $\Omega_\eta$。它包含原点，
+其闭包紧，且在该闭包上六个坐标均至少为 $\eta$。
+现在把引理~\ref{cert:boundary-lemma} 的结论转移到它的边界上。
+
+在射线上被去掉的末段中，
+$0\leq E_1\leq\eta$ 且 $-\partial_rE_1>.144$。该段的长度满足
+\begin{equation}\label{cert:inset-distance}
+ \Delta r\leq\eta/.144<1.389\cdot10^{-8}.
+\end{equation}
+这也涵盖了满足 $0\leq E_1<\eta$ 的原圆弧端点。
+其余五个坐标均保持大于 $.05$，每一个坐标的
+改变量都小于 $2.11\Delta r<2.94\cdot10^{-8}$。用 $\alpha_b$ 和
+$\alpha_\eta$ 表示原端点分布和新端点分布。令
+\[
+ \lambda=\max_{i:(\alpha_b)_i>0}
+             \left(1-\frac{(\alpha_\eta)_i}{(\alpha_b)_i}\right)_+,
+\]
+则活动坐标没有贡献，且
+$\lambda<2.94\cdot10^{-8}/.05=5.88\cdot10^{-7}$。
+若 $\lambda>0$，则向量
+\[
+ s=\frac{\alpha_\eta-(1-\lambda)\alpha_b}{\lambda}
+\]
+是一个概率分布。将 $\alpha_b$ 处的构造与
+平均分布为 $s$ 的单元素构造混合。单元素效用
+非负，且原有的效用至多为 $\log6<2$。
+损失小于 $2\lambda<1.18\cdot10^{-6}$。当 $\lambda=0$ 时无须
+修正。对有理混合取闭包，即对
+极限端点分布得到同样的结论。
+
+为估计障碍函数的改变量，注意对内缩段的每个点，都有
+一个面检验样本与它的角距离不超过 $h=\pi/(3\cdot65536)$。
+带宽检验甚至覆盖内缩开始起作用的圆弧端点。
+径向 Lipschitz 界、根误差及内缩位移给出极坐标
+总距离的上界，
+\[
+ d_*=19.2h+2\cdot10^{-9}+1.389\cdot10^{-8}<.000307.
+\]
+对 $\partial_r\varphi$ 应用 Taylor 定理，并使用
+\eqref{cert:face-jet-tests}、\eqref{cert:barrier-arithmetic} 及
+\eqref{cert:fourth} 得
+\[
+ |\partial_r\varphi|
+ <2.902+79.002d_*+\frac{1999.002}{2}d_*^2
+                         +\frac{435\cdot10^6}{6}d_*^3<3.
+\]
+所以障碍函数的改变量小于 $3\Delta r<4.2\cdot10^{-8}$。
+两项转移损失合计小于 $1.3\cdot10^{-6}$，因此
+内缩边界上留下大于 $4.2\cdot10^{-6}$ 的余量。在未变的
+圆弧点处没有损失。由对称性可以处理所有的面。
+
+\begin{proof}[定理~\ref{thm:certificate} 的证明]
+令 $g$ 为 $F_\beta$ 在内缩域中某点处的一个支撑余向量，
+按 $g\cdot\alpha=F_\beta(\alpha)$ 归一化。由单纯形各顶点处的
+非负性得 $g_i\geq0$。命题~\ref{prop:values} 给出
+$F_\beta\leq\log6<2$。由
+\eqref{ap:complex-operator} 中的旋转协变性与残差界 \eqref{cert:epsilon} 得
+$|\mathcal Lp_i|\leq\epsilon$ 及
+$|\mathcal LE_i|\leq3\epsilon$。于是由引理~\ref{ap:chart-error}
+得到
+\begin{equation}\label{cert:covector-debt}
+ |g\cdot\mathcal L\alpha|
+ \leq2\max_i\frac{|\mathcal L\alpha_i|}{\alpha_i}
+ \leq\frac{6\epsilon}{\eta}
+ <9.987\cdot10^{-13}<10^{-12}.
+\end{equation}
+坐标图和值函数在此紧内缩域上连续。
+若 $\varphi-F_\beta\circ\alpha$ 有一个正的最大值，则由边界上的
+余量知，该最大值在内点处达到。从
+$\varphi$ 中减去这个最大值，就在该处得到一个光滑的下检验函数。由定理~\ref{thm:ap}、
+引理~\ref{cert:interior-lemma} 及 \eqref{cert:covector-debt} 将得到
+\[
+ 1\leq g\cdot\mathcal L\alpha-\mathcal L\varphi
+       <10^{-12}+1-9.8\cdot10^{-8}<1,
+\]
+矛盾。因此，$F_\beta(\alpha(z))\geq\varphi(z)$ 在整个
+内缩域上成立。在原点处 $\alpha(z)=\alpha_*$，且
+\[
+ \varphi(0)-\log3
+ =1.098619383270680538-\log3>7.094\cdot10^{-6}>0.
+\]
+例如，所用的对数不等式可由其正项级数
+$2\sum_{j\geq0}t^{2j+1}/(2j+1)$ 得出，其中 $t=(3-1)/(3+1)=1/2$，并对
+尾项使用等比级数界，因而无须作浮点比较。
+定理得证。
+\end{proof}
