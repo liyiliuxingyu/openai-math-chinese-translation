@@ -1,0 +1,642 @@
+\section{两个成功的层与上层译码}\label{sec:upper}
+
+我们将证明，可观的检验接受概率可以给出两个局部双线性型
+译码器。它们的输出在投影后的下层空间上一致，其概率
+只依赖于上层行数。左侧输出总是归一化
+乘积型，它在所显示的下层各行上的限制的秩至多为
+一。使这个概率与下层行数无关，就可以
+在随后再选取该行数。
+
+固定划分顶点的一个合法标号赋值，并将其延拓到未使用的合法键上，
+如第~\ref{sec:construction} 节所述。以下所有响应都是
+由这一固定标号赋值恢复的求值。对于第 $p$ 层的候选检验，
+用 $\mathrm{Acc}_p$ 表示其接受事件。使用同一个左侧查询和同一条抽取的路径，
+独立地抽取所有候选检验的方向。
+
+\subsection{选取两个层及一张商表}
+
+假设该标号赋值的接受概率至少为 $\eps$，其中
+$0<\eps<1$，并选取参数使 $d\eps\ge4$。若
+$N=\sum_{p=1}^d\one_{\mathrm{Acc}_p}$，则
+\[
+ \E[N(N-1)]\ge (\E N)^2-\E N
+       \ge d^2\eps^2-d\eps.
+\]
+因此，存在某对 $i<j$ 满足
+\begin{equation}\label{eq:upper-pair}
+ \Prob(\mathrm{Acc}_i\cap \mathrm{Acc}_j)
+ \ge \frac{d^2\eps^2-d\eps}{d(d-1)}
+ \ge \frac{3\eps^2}{4}.
+\end{equation}
+这里没有使用接受事件之间的独立性。转到
+第 $i$ 层的修正实验，见第~\ref{sec:sampling} 节。对
+$D_i$ 的每个子节点独立地以概率 $\beta_i=n_i^{-2/3}$ 实施投影，
+而在 $D_i$ 处截停的所有调用、其自身矩阵及其后代矩阵
+均在各自的新空间中独立地均匀抽样。记 $\Prob_i$ 为
+这一分布，其中所有函数也都拉回到原始元组 $E$ 上。
+由引理~\ref{lem:cut-tv} 和~\ref{lem:sparse-tv} 可知，我们可以要求
+式~\eqref{eq:upper-pair} 中的比较误差至多为 $\eps^2/4$。
+因而本节始终有
+\begin{equation}\label{eq:upper-c}
+ \Prob_i(\mathrm{Acc}_i\cap \mathrm{Acc}_j)\ge c,\qquad c=\eps^2/2.
+\end{equation}
+最终选取的所有参数都将使所述的界对
+每个可能的层对 $i<j$ 成立。
+
+上层切分处的比较忘掉了哪一个第 $i$ 层的后代位于
+路径上。因此，我们用显示的各行构造一张响应表，
+所用的行来自第 $i$ 层中 $D_j$ 的每个后代。
+置 $H=H_{D_j}(E)$、$K=K_j=\F^{\ell}$、$\ell=\ell_j$ 及
+$M=M_{D_j}$。数据
+\[
+ P=(E,\text{路径直至 }D_j,(M_D)_{D\ne D_j})
+\]
+包含原始定义域上的实际函数。记录 $P$ 没有
+显式标签来标明所选的第 $i$ 层后代（即 $D_j$ 的后代），
+也不附加投影遮罩或 $O$ 中的问题。
+保留的数组可能携带关于这些潜在
+选择的统计信息，而分布比较已经适用于整个保留记录。
+令 $\mathcal D_i(D_j)$ 为\emph{所有}第 $i$ 层后代所成的集合，这些后代的祖先是
+$D_j$。用 $s_{C,t}\in H_C(E)$ 表示第 $t$ 行，该行来自 $M_C$，其中
+$C\in\mathcal D_i(D_j)$ 且 $1\le t\le\ell_i$。定义
+\begin{equation}\label{eq:upper-B}
+ B=B(P)=\Span\bigl(\{1\}\cup
+       \{s_{C,t}s_{C,u}:C\in\mathcal D_i(D_j),\ 1\le t,u\le\ell_i\}\bigr)
+       \subseteq H.
+\end{equation}
+由 $H_C^2\subseteq H_{D_j}$ 可知上述包含关系成立。通过对
+$P$ 作确定性的线性代数运算，固定一个线性截面 $s:H/B\longrightarrow H$，相应的
+商映射为 $\pi:H\longrightarrow H/B$。逐行应用这两个映射。
+
+对于 $\bar M\in K\otimes(H/B)$，用上层矩阵
+$s(\bar M)$ 和由 $P$ 指定的其余所有矩阵查询左表。保留响应
+\begin{equation}\label{eq:upper-representative}
+ f_P(\bar M)=\bigl(u,(y_C)_{C\in\mathcal D_i(D_j)}\bigr),
+ \qquad u\in K,\quad y_C\in K_i.
+\end{equation}
+因此，响应包含上层求值及每个
+第 $i$ 层后代处的求值，且不含指明所选后代的标签。这个
+有限值域可能很大，但我们的所有逆向估计均与其大小无关。
+
+要恢复原始矩阵 $M$ 处的响应，置 $\bar M=\pi(M)$ 并记
+$\Delta=M-s(\bar M)\in K\otimes B$。将 $\Delta$ 加到上层
+各行上是对联合求值元组所作的可逆三角
+变换，因为 $\Delta$ 的每一行都是一个常数加上一些
+保持不变的下层行的乘积之和。因而由引理~\ref{lem:folding} 可知，所有的
+$y_C$ 都不变，而上层响应由 $u$ 变为
+$u+\Delta b_y$，其中 $b_y$ 对 $B$ 的生成元按如下规则求值，
+即 $1\mapsto1$ 及 $s_{C,t}s_{C,u}\mapsto (y_C)_t(y_C)_u$。
+此规则给出一个良定义的线性泛函，因为存在一个合法赋值实现
+\emph{整个}代表响应，且它的求值保持
+式~\eqref{eq:upper-B} 中各个生成元之间的全部逐点线性关系。
+
+定义如下有用性标记，
+\begin{equation}\label{eq:upper-mark}
+ U(P,\bar M)=\one\{\Prob_i(\mathrm{Acc}_i\mid P,\bar M)\ge\kappa\},
+ \qquad \kappa=c/2,
+\end{equation}
+在条件数据的支撑之外将其设为零。此条件
+概率对选出的下层路径、其略去的方向、
+$B$ 分量（属于 $M$）及任何其他尚未揭示的随机性取平均。定义
+部分表 $\widetilde f_P$，使其等于 $f_P$（在 $U=1$ 处），而在
+其余各处未定义（$\bot$）。我们只用 $\Prob_i$ 固定一次这些标记，并在其后所有分布下
+使用完全相同的部分表。
+
+\begin{lemma}[从有两个响应的纤维得到有定义且相等的响应]
+\label{lem:useful-equality}
+在式~\eqref{eq:upper-c} 的条件下，对第 $j$ 层中以略去方向
+为指标的桶重采样，得到两个矩阵 $M,M'$，使得
+\[
+ \Prob_i\bigl(\widetilde f_P(\bar M)
+      =\widetilde f_P(\bar M')\ne\bot\bigr)\ge c^2/8.
+\]
+若这个扩充实验的切分比较的全变差
+误差至多为 $c^2/16$，则在第 $j$ 层不受限切分分布下，
+上述冻结的部分表在普通均匀秩一游走上平均而言有定义且相等的概率至少为
+$\theta=c^2/16$，其中游走所在的空间是 $K\otimes(H/B)$。
+\end{lemma}
+
+\begin{proof}
+在 $\mathrm{Acc}_i\cap \mathrm{Acc}_j$ 中满足 $U=0$ 的部分的概率至多为 $\kappa$，
+这是通过以 $(P,\bar M)$ 为条件得到的。因此
+$\Prob_i(\mathrm{Acc}_j\cap\{U=1\})\ge c/2$。
+
+为了重采样，先固定各个定义域和投影选择、直到
+$D_i$ 的路径、除 $M$ 外的所有矩阵、略去的方向
+$a\in K\setminus\{0\}$（用于第 $j$ 层的检验）以及每个桶 $h_v$（属于
+$M=\sum_{v\ne0}v\otimes h_v$，但不包括 $h_a$）。将这个完整的背景记为
+$\mathcal B$。由于使用新调用，$h_a$ 及其重采样副本条件
+独立且同分布。右侧第 $j$ 层的查询作为
+这个桶的函数是常量，因为 $M\bmod\langle a\rangle$ 不变。
+因此每个成功的左侧响应都有相同的下层输出，
+且上层输出模 $\langle a\rangle$ 均相同。
+
+这一断言对代表的上层输出也成立。事实上，
+若 $M'-M=a\otimes h$，则由截面的线性性可得
+\[
+ [M'-s(\bar M')]-[M-s(\bar M)]
+        =a\otimes(h-s(\pi h)).
+\]
+成功的样本具有相同的 $b_y$，所以对应的折叠
+修正项的改变量是 $a$ 的倍数。因此，固定 $\mathcal B$ 后，
+有用且成功的样本至多给出两个不同的值，
+所考察的是式~\eqref{eq:upper-representative}。若相应的概率为 $p_1,p_2$
+（允许其中之一为零），则两次独立的桶抽样给出有定义且相等的
+响应的概率至少为
+\[
+ p_1^2+p_2^2\ge (p_1+p_2)^2/2.
+\]
+取平均并再次应用 Cauchy--Schwarz 不等式，即得第一个界。
+
+刚刚得到的事件是 $P,M,M'$ 及固定的部分
+表的函数。它既不记录 $D_j$ 下方所选的后代，也不记录
+投影元数据。应用从第 $i$ 层修正切分到第 $j$ 层不受限切分的比较，
+见引理~\ref{lem:cut-tv} 和~\ref{lem:sparse-tv}，其中包括额外的
+桶调用。节点 $D_j$ 自身的桶、其祖先中使用的待处理调用
+以及后代矩阵在参照实验中分属相互独立的
+族。因而 $M$ 服从均匀分布且与 $P$ 独立，因为独立的
+均匀桶满射到 $K\otimes H$。给定所有旧桶，
+$h=h_a+h_a'$ 在 $H$ 中均匀分布且独立于那些桶。因此
+$M'=M+a\otimes h$ 恰好给出均匀秩一游走，而其在
+$H/B$ 中的像是在商空间上的同一种游走。所述损失给出
+$c^2/8-c^2/16=\theta$。
+\end{proof}
+
+\subsection{从行建议到可预测的上层响应}
+
+用 $\Prob_j^0$ 表示刚才这个引理最后一个断言中的不受限切分分布，见
+引理~\ref{lem:useful-equality}，并按需附加独立的
+辅助选择。置 $\eta=\theta/2$。若给定 $P$ 时相等的条件概率的平均值
+至少为 $\theta=2\eta$，则使该条件概率至少为给定阈值的 $P$ 所成的集合
+在阈值为 $\eta$ 时的概率至少为 $(\theta-\eta)/(1-\eta)\ge\eta$。采用常数
+$0<\alpha\le1$、$r\ge1$，它们来自引理~\ref{lem:many-fibers}，所用的相等概率阈值为
+$\eta$，是通过在定理~\ref{thm:inverse} 中取阈值 $\eta/2$ 得到的。
+假设 $\ell$ 满足它们关于充分大的要求。
+
+独立地均匀抽取 $A\in\Hom(K,\F^r)$。对于任意
+$(P,A,C)$，其中 $C\in\F^r\otimes(H/B)$，称这项建议是\emph{良好的}，若
+行纤维 $A\bar M=C$ 有一个非空切片，可通过指定
+至多 $r$ 列得到，且 $\widetilde f_P$ 的某个有定义的值在其上的密度
+在均匀切片测度下至少为 $\alpha$。对每项良好建议，使用
+固定的确定性次序选出列泛函
+$q_1,\ldots,q_k\in(H/B)^*$、取值 $v_1,\ldots,v_k\in K$ 及一个响应
+\[
+ t_*=(u,(y_C)_{C\in\mathcal D_i(D_j)}),\qquad k\le r,
+\]
+作为这一条件的见证。这些选择仅依赖于建议，
+选取它们时并未使用列切片内的实际位置。
+良好建议 $(P,A,A\bar M)$ 在 $\Prob_j^0$ 下的概率至少为
+\begin{equation}\label{eq:upper-g}
+ g=\frac{\eta^2}{4}\,2^{-r\ell}.
+\end{equation}
+事实上，合格的 $P$ 所成集合的质量至少为 $\eta$，而对每个
+这样的 $P$，引理~\ref{lem:many-fibers} 给出的良好建议概率至少为
+$(\eta/4)2^{-r\ell}$。这里始终允许秩不足的行映射。
+
+将选出的 $q_a$ 拉回至 $H^*$，并置
+$Z=\Span\{q_1,\ldots,q_k\}\subseteq\Ann(B)$。所选响应在
+一个非空的合法代表查询集合上出现，故上述
+联合合法性论证给出了其泛函 $b_y\in B^*$。
+定义 $z_0\in H^*$ 如下，
+\begin{equation}\label{eq:upper-z0}
+ z_0(b+s(\bar h))=b_y(b)
+       \quad(b\in B,\ \bar h\in H/B).
+\end{equation}
+这里使用了直和分解 $H=B\oplus s(H/B)$。每当匹配上
+所选响应时，恢复的上层输出便等于
+\begin{equation}\label{eq:upper-restored}
+ Mz_0+u.
+\end{equation}
+每个 $z\in z_0+Z$ 都满足
+\begin{equation}\label{eq:upper-valid}
+ z(1)=1,\qquad
+ \bigl(z(s_{C,t}s_{C,u})\bigr)_{t,u}
+       =y_Cy_C^{\mathsf t}\quad(C\in\mathcal D_i(D_j)).
+\end{equation}
+因此整个陪集都已归一化，且在每个这样的
+后代处受检秩都至多为一。即使 $B$ 中的生成元线性相关，也不产生歧义，
+因为定义 $b_y$ 的是合法性，与这些生成元的表示方式无关。
+
+在 $(P,A,M)$ 上定义两个事件，
+\begin{align*}
+ J&=\{\text{建议良好且 }Mq_a=v_a\text{ 对每个 }1\le a\le k\text{ 成立}\},\\
+ I&=J\cap\{\widetilde f_P(\bar M)=t_*\}.
+\end{align*}
+这两个事件都属于 $\sigma(P,A,\bar M)$，因为每个 $q_a$ 都在
+$B$ 上恒为零，而且见证只使用 $(P,A,A\bar M)$。特别地，$I$ 要求
+在代表表上匹配，并不要求恢复的右侧
+答案等于式~\eqref{eq:upper-restored}。
+若 $M$ 在一个固定的非空行纤维中均匀分布，则指定 $k$ 列
+至多需要 $k\ell\le r\ell$ 个二元方程。因此，若令
+\begin{equation}\label{eq:upper-q0}
+ h_0=2^{-r\ell},\qquad q_0=gh_0,
+\end{equation}
+则参照分布满足
+\begin{equation}\label{eq:upper-IJ}
+ \Prob_j^0(J)\ge q_0,\qquad
+ \Prob_j^0(I)\ge\alpha\Prob_j^0(J).
+\end{equation}
+至此，良好性的完整定义以及选定的见证都已固定。
+在另一种分布下考察 $I,J$ 时，我们使用相同的谓词。
+
+\begin{lemma}[预测上层响应]
+\label{lem:positive-difference}
+设 $R_j^{(i)}\in K$ 为修正实验中第 $i$ 层右
+表恢复出的上层响应。假设在全变差意义下，
+$\Prob_i$ 与 $\Prob_j^0$ 对定义 $I,J$ 的那些观测的距离
+至多为 $v\le\alpha q_0/16$。则置
+\[
+ \rho=\kappa\alpha/4,\qquad b=\kappa\alpha q_0/4,
+\]
+有
+\begin{equation}\label{eq:upper-difference}
+ \Prob_i\bigl(J,\ R_j^{(i)}=Mz_0+u\bigr)-\rho\Prob_i(J)\ge b>0.
+\end{equation}
+所有量 $g,h_0,q_0,\rho,b$ 都只依赖于 $c,\alpha,r,\ell$。
+\end{lemma}
+
+\begin{proof}
+在 $I$ 上，标记 $U$ 等于一。由 $A$ 的独立性及
+刚证明的可测性可知
+\[
+ \Prob_i(I\cap \mathrm{Acc}_i)
+ =\E_i\bigl[\one_I\Prob_i(\mathrm{Acc}_i\mid P,\bar M,A)\bigr]
+ \ge\kappa\Prob_i(I).
+\]
+第 $i$ 层接受时，完整的上层求值得到保持。因此在
+$I\cap \mathrm{Acc}_i$ 上，右侧响应为 $Mz_0+u$。由于典范
+键完全共享，可以直接在 $O$ 上求出这个右侧响应。
+记 $h=\Prob_j^0(J)\ge q_0$，由无条件全变差界及
+式~\eqref{eq:upper-IJ} 得
+\[
+ \Prob_i(I)\ge\alpha h-v,\qquad \Prob_i(J)\le h+v.
+\]
+因此，式~\eqref{eq:upper-difference} 的左端至少为
+\[
+ (\kappa\alpha-\rho)h-(\kappa+\rho)v
+ \ge\frac{3\kappa\alpha}{4}q_0
+      -\kappa(1+\alpha/4)\frac{\alpha q_0}{16}
+ \ge b.
+\]
+这就证明了一个无条件不等式。下文将对其作条件分解，
+而不会在作出更细的条件化之后再次使用有用性估计。
+\end{proof}
+
+现在，仿射见证能以正概率预测上层响应，
+且其陪集中的每个泛函均已归一化，并通过了下层的秩
+检验。为了得到两个局部译码器，我们需要由右侧输入算出一个大小有界的候选
+泛函集合，它包含这个陪集中的某个泛函在
+投影后空间上的限制。对于每个相容的左侧见证，
+同一个集合都必须适用。
+
+\subsection{局部输入及原本的隐藏分布}\label{sec:right-hidden-law}
+
+在这里及下文中，所用的实验均为 $\Prob_i$。记
+$H'=H_{D_j}(O)$、$H_i=H_{D_i}(E)$、$H_i'=H_{D_i}(O)$ 及
+$S=M_{D_i}$。通过拉回将带撇号的空间等同于
+不带撇号的相应空间的子空间，并且保持乘积。置 $W=\ker A$，将上层
+矩阵分解为
+\begin{equation}\label{eq:upper-hidden}
+ M=M_{\rm known}+X,\qquad
+ M_{\rm known}=\sum_{v\in K\setminus W}v\otimes h_v,\qquad
+ X=\sum_{v\in W\setminus\{0\}}v\otimes h_v\in W\otimes H'.
+\end{equation}
+确定已知和不需要使用任何指标在 $W$ 中的桶。
+特别地，$AM=AM_{\rm known}$。
+
+我们精确指定这两个输入。即使原始划分键省略了不必要的
+抽样元数据，这些供分析用的输入仍保留了树中的位置。
+左侧信息为
+\begin{equation}\label{eq:upper-left-input}
+ \mathcal L=\sigma\bigl(E,\text{路径直至 }D_i,A,
+       (M_D)_{D\ne D_j},(h_v)_{v\in K\setminus W}\bigr),
+\end{equation}
+其中每个函数都在其原始的 $E$ 定义域上表示。这些
+数据给出了完整的 $S$，但并不将 $a_i$、$O$ 或
+投影选择作为额外字段提供。右侧信息为
+\begin{equation}\label{eq:upper-right-input}
+ \mathcal R=\sigma\bigl(O,\text{路径直至 }D_i,A,a_i,
+       (M_D)_{D\ne D_j,D_i},S\bmod\langle a_i\rangle,
+       (h_v)_{v\in K\setminus W}\bigr),
+\end{equation}
+其中各函数在其 $O$ 定义域上表示。提供给右侧的
+仅有所显示的 $S$ 的商，没有关于缺失分量的
+额外信息。两侧都不会得到 $X$。左侧可以算出 $P$ 及 $A\bar M$，所依据的是
+式~\eqref{eq:upper-left-input}，因此可以计算良好建议谓词及其
+选定的见证，而无须知道 $M$。
+图~\ref{fig:tree-cut} 概括了这些信息限制。
+
+\input{figures/tree-cut}
+
+为明确起见，这些输入所依据的是精确的独立性，绝非
+近似独立。给定 $O$、投影选择及直到
+$D_i$ 的路径，为每个实际节点矩阵分配一条单独的随机带。给矩阵中的每个
+标量桶分配一棵新的递归调用树，每个乘积处均使用独立的
+普通子节点均匀抽样及独立的因子调用。
+所有到达 $D_i$ 的调用都以单独的均匀抽样终止，抽样所在的空间为
+$H_i'$。特别地，即使用于 $D_j$ 的一个祖先的调用和
+$M$ 的一个桶都访问 $D_j$，它们所用的随机带仍互不相交。
+这些随机带的乘积分解意味着
+\begin{equation}\label{eq:upper-factorization}
+ (h_v)_{v\in W\setminus\{0\}}\mathrel{\perp\!\!\!\perp}
+ \bigl((h_v)_{v\notin W},(M_D)_{D\ne D_j}\bigr)
+ \quad\text{给定各定义域、路径及 }A.
+\end{equation}
+即使额外给出原始问题 $E$ 和
+投影映射，上述断言仍然成立，因为它们确定了各个空间的嵌入，
+但不改变 $O$ 空间自身的抽样器。这也
+解释了为何在分析中揭示完整的 $S$ 不会影响这一
+分解，尽管 $S$ 并非右侧输入的一部分。
+
+令 $\mu_{\mathcal R}$ 表示 $W\otimes H'$ 上的如下分布，
+它由对式~\eqref{eq:upper-hidden} 中的隐藏桶抽样得到，所用的是原先的
+第 $i$ 层修正抽样器。它只是右侧输入的函数。事实上，
+右侧知道 $O$、直到终止切分的路径、所有空间及
+全部抽样器参数。该切分上方的各个独立递归调用
+可在这些空间上枚举出来，无须知道 $E$、任何投影映射
+或 $S$ 的缺失部分。式~\eqref{eq:upper-factorization} 表明，
+$\mu_{\mathcal R}$ 也是揭示两个输入中的所有数据之后
+实际的条件隐藏分布，所揭示的数据包括完整的 $S$。
+
+对于每个固定的右侧输入，定义
+\begin{equation}\label{eq:upper-G}
+ G_{\mathcal R}:W\otimes H'\longrightarrow K
+\end{equation}
+做法是组装第 $i$ 层的右侧查询，其中上层矩阵为
+$M_{\rm known}+X$，查阅其固定的划分标号，并恢复
+上层分量。这是一个良定义的局部函数，因为这个查询中的下层
+矩阵恰好就是 $S\bmod\langle a_i\rangle$。
+原始标号赋值已经延拓到未使用的合法键上，因此
+这一定义适用于环境空间中的每一个 $X$。
+
+假设每个乘积数都达到了以下引理中保证平衡的绝对下限，见
+引理~\ref{lem:bias}，且
+\begin{equation}\label{eq:upper-R}
+ (7/8)^{R_j}\le\lambda.
+\end{equation}
+则 $W\otimes H'$ 的每个非零特征标的偏差均至多为 $\lambda$，
+所用分布是 $\mu_{\mathcal R}$。为直接验证这一点，将一个非零特征标
+等同于一个非零线性映射 $\Phi:W\longrightarrow(H')^*$。存在某个非零
+$v\in W$ 满足 $\Phi(v)\ne0$，因此在对应的桶上，其期望
+的绝对值至多为 $\lambda$，这是由引理~\ref{lem:bias} 得到的。
+独立性使期望可按所有隐藏桶分解成乘积，而其他所有
+因子的绝对值都至多为一。此论证没有就取切片、
+匹配成功或任何后续条件化之后的小偏差
+作出任何断言。
+
+\subsection{任意小偏差分布的有界列表}
+
+我们单独写下 Fourier 计算。这里用到的是实际抽样分布下
+的特征标，不能把小偏差当成在全变差意义下
+接近均匀测度。这一短列表原理与
+Goldreich--Levin 重特征标译码有关~\cite{GoldreichLevin1989}。
+对于这里由自身问题确定的非均匀分布，我们证明所需的断言，
+无须有效的译码算法。若 $V=W\otimes H'$，记
+\[
+ \chi_\Phi(X)=(-1)^{\langle\Phi,X\rangle},\qquad
+ \Phi\in V^*=\Hom(W,(H')^*).
+\]
+对于 $\sigma\in K^*$ 及固定函数 $G:V\longrightarrow K$，置
+$g_\sigma(X)=(-1)^{\sigma(G(X))}$。
+
+\begin{lemma}[适用于所有仿射切片见证的同一个重特征标列表]
+\label{lem:heavy-list}
+设 $K=\F^\ell$，设 $W\subseteq K$ 的余维数至多为 $r$，且
+设 $H'$ 是有限向量空间。设 $\mu$ 为
+$V=W\otimes H'$ 上的概率分布，且 $|\E_\mu\chi_\Phi|\le\lambda$ 对每个非零
+$\Phi\in V^*$ 均成立。固定 $G:V\longrightarrow K$、$0<\rho\le1$，并置
+\[
+ h_0=2^{-r\ell},\qquad \tau=\rho h_0/4.
+\]
+假设
+\begin{equation}\label{eq:upper-Fourier-conditions}
+ 2^{-(\ell-r)}<\rho/8,
+ \qquad 0\le\lambda\le\min\{h_0/2,\tau^2/2\}.
+\end{equation}
+对每个 $\sigma\in K^*$，定义列表
+\begin{equation}\label{eq:upper-heavy-definition}
+ \mathcal H_\sigma
+ =\{\Phi\in V^*:|\E_\mu[g_\sigma\chi_\Phi]|\ge\tau\}.
+\end{equation}
+每个列表的大小至多为 $2/\tau^2$。此外，设
+$Q\subseteq(H')^*$ 的维数至多为 $r$，设
+$t_Q\in\Hom(Q,W)$ 指定了非空仿射切片
+$\mathcal C=\{X:X|_Q=t_Q\}$，并设
+$z'\in(H')^*$ 且 $k_0\in K$。若
+\begin{equation}\label{eq:upper-slice-equality}
+ \Prob_\mu(G(X)=Xz'+k_0\mid X\in\mathcal C)\ge\rho,
+\end{equation}
+则存在某个 $\sigma$ 满足 $\sigma|_W\ne0$，且其列表有元素属于
+\begin{equation}\label{eq:upper-heavy-coset}
+ (\sigma|_W)\otimes z'+W^*\otimes Q.
+\end{equation}
+式~\eqref{eq:upper-heavy-definition} 所定义的列表依赖于 $\mu,G,W,H'$ 及
+$\tau$，而不依赖于见证 $Q,t_Q,z',k_0$。
+\end{lemma}
+
+\begin{proof}
+令 $w=\dim W$ 且 $q=\dim Q$。映射
+$V\longrightarrow\Hom(Q,W)$ 由 $X\mapsto X|_Q$ 给出，它是满射。
+只要取 $Q$ 的一组基，将其扩充为 $(H')^*$ 的一组基，就可以将任何
+指定的线性映射延拓到整个 $(H')^*$ 上。因此，定义
+$\mathcal C$ 的线性方程组的秩为 $wq\le\ell r$。相应的对偶空间为
+$L=W^*\otimes Q\subseteq V^*$。任取 $X_0\in\mathcal C$。对该
+仿射切片有如下精确的特征标恒等式，
+\begin{equation}\label{eq:upper-slice-expansion}
+ \one_{\mathcal C}(X)
+   =\frac1{|L|}\sum_{\Psi\in L}\chi_\Psi(X_0)\chi_\Psi(X).
+\end{equation}
+事实上，当 $X-X_0$ 在 $L$ 上恒为零时，上述归一化和为一，否则为零。
+因而
+\begin{equation}\label{eq:upper-slice-mass}
+ \mu(\mathcal C)\ge2^{-wq}-\lambda\ge h_0-\lambda\ge h_0/2>0.
+\end{equation}
+这就利用无条件偏差证明了所需的切片质量界。
+
+将式~\eqref{eq:upper-slice-equality} 中的相等事件在 $K^*$ 上展开，
+\[
+ \Prob_\mu(G(X)=Xz'+k_0\mid\mathcal C)
+ =2^{-\ell}\sum_{\sigma\in K^*}(-1)^{\sigma(k_0)}
+    \E_\mu[g_\sigma(X)\chi_{(\sigma|_W)\otimes z'}(X)
+                    \mid\mathcal C].
+\]
+在所有 $\sigma$ 中，在 $W$ 上恒为零的占 $2^{-w}$，它至多为
+$2^{-(\ell-r)}<\rho/8$。每一项的绝对值至多为一，故
+其余的 $\sigma$ 中有某个满足
+\[
+ \left|\E_\mu[g_\sigma\chi_{(\sigma|_W)\otimes z'}\mid\mathcal C]\right|
+ \ge\rho/2.
+\]
+乘以式~\eqref{eq:upper-slice-mass} 中的切片质量，再代入
+式~\eqref{eq:upper-slice-expansion}。这个展开式中的系数
+的绝对值之和为一。因此存在某个 $\Psi\in L$，使得
+\[
+ \left|\E_\mu[g_\sigma
+       \chi_{(\sigma|_W)\otimes z'+\Psi}]\right|
+ \ge(\rho/2)(h_0/2)=\tau.
+\]
+这就给出了式~\eqref{eq:upper-heavy-coset}。注意，未知的目标
+偏移量只在相等事件的展开式中贡献一个符号。
+
+还须在可能不均匀的分布 $\mu$ 下给出列表大小的上界。
+从某个列表中取 $m$ 个不同的元素 $\Phi_1,\ldots,\Phi_m$，并选择
+符号 $\epsilon_a\in\{-1,1\}$，使它们与
+$g_\sigma$ 的相关量同号。由 Cauchy--Schwarz 不等式得
+\begin{align*}
+ m^2\tau^2
+ &\le\left(\E_\mu\left[g_\sigma
+               \sum_{a=1}^m\epsilon_a\chi_{\Phi_a}\right]\right)^2\\
+ &\le\E_\mu\left[\left(\sum_{a=1}^m
+                   \epsilon_a\chi_{\Phi_a}\right)^2\right]
+ \le m+m(m-1)\lambda\le m+m^2\lambda.
+\end{align*}
+对不同指标，乘积特征标非零，所以即使在
+调整符号之后，非对角项的界仍然成立。若 $m>0$，则由假设
+$\lambda\le\tau^2/2$ 得 $m\le2/\tau^2$。空列表的情形显然成立。
+只对选出的特征标求了和，所以不会出现环境空间维数的
+因子。定义这些列表的全部相关量都是同一分布
+$\mu$ 下的无条件相关量。
+\end{proof}
+
+\subsection{构造两个译码器}
+
+\begin{proposition}[带下层秩检验的上层译码]
+\label{prop:upper}
+假设一个合法标号赋值的接受概率至少为 $\eps$，有 $d\eps\ge4$，
+且切分比较的误差满足以下各处的要求，分别为
+式~\eqref{eq:upper-c}、引理~\ref{lem:useful-equality} 及
+引理~\ref{lem:positive-difference}。如上选取上层逆定理常数
+$\alpha,r$ 及 $\ell=\ell_j$，并假设
+式~\eqref{eq:upper-Fourier-conditions} 和式~\eqref{eq:upper-R} 成立，且在
+每一层都达到了保证平衡的绝对下限。对层对 $i<j$（由
+式~\eqref{eq:upper-pair} 给出），存在随机化策略，分别关于
+式~\eqref{eq:upper-left-input} 和式~\eqref{eq:upper-right-input} 中的信息可测，
+返回双线性型 $F_L$（定义在 $H_i$ 上）和 $F_R$（定义在 $H_i'$ 上），满足
+\begin{equation}\label{eq:upper-gamma}
+ \Prob_i\bigl(F_R=F_L|_{H_i'\times H_i'}\bigr)\ge
+ \gamma_j:=b\,2^{-\ell}\frac{\tau^2}{2}\,2^{-r}>0.
+\end{equation}
+左侧的每个输出都具有如下形式，
+\[
+ F_L(x,y)=z(xy),\quad z\in(H_i^2)^*,\quad z(1)=1,
+ \qquad \rank\bigl(F_L(S_t,S_u)\bigr)_{t,u}\le1.
+\]
+常数 $\gamma_j$ 只依赖于 $c,\alpha,r,\ell_j$，它与
+下层行数 $\ell_i$、分支数、
+源字母表和实例大小以及为下层选取的偏差
+精度均无关。左侧策略从不收到 $a_i$，而右侧
+策略只通过 $S$ 模 $\langle a_i\rangle$ 所得的商使用它。
+\end{proposition}
+
+\begin{proof}
+建议良好时，左侧抽取 $z$，使它服从 $z_0+Z$ 上的均匀分布，所用的是新的
+私有随机性，并返回 $F_L(x,y)=z(xy)$，其中 $x,y\in H_i$。
+这些乘积属于 $H$，因为 $D_i$ 是 $D_j$ 的真后代。
+式~\eqref{eq:upper-valid} 证明了归一化性质及
+$S$ 上的秩界。建议不良时，左侧在原始子树上的某个固定合法
+赋值处求值，得到同样的两项有效性性质。这些规则
+也在其他任何类型正确的左侧输入上给出了有效的默认输出。
+见证有效时采用上述构造，
+否则采用点求值。这条规则不涉及任何略去的方向。
+
+对于右侧译码器，采用 $\mu=\mu_{\mathcal R}$ 及
+$G=G_{\mathcal R}$（见式~\eqref{eq:upper-G}），并计算式
+~\eqref{eq:upper-heavy-definition} 中的所有列表。均匀选取 $\sigma\in K^*$。
+若 $\sigma|_W\ne0$，且它的列表非空，就选取一个元素 $\Phi$，
+使它在该列表上服从均匀分布。以确定性方式选取 $h_\sigma\in W$，依据的是
+$(A,\sigma)$，并要求 $\sigma(h_\sigma)=1$，例如选取按固定次序的首个这样的向量，
+再置 $z_R=\Phi(h_\sigma)\in(H')^*$。返回
+\begin{equation}\label{eq:upper-right-form}
+ F_R(x,y)=z_R(xy),\qquad x,y\in H_i'.
+\end{equation}
+由包含关系 $(H_i')^2\subseteq H'$ 可知，这是一个双线性型。在
+其余情形返回零双线性型。这些默认输出使
+算法处处有定义。仅要求左侧输出归一化。
+左侧选定的任何见证都没有进入右侧规则。
+
+现在证明这两个具体算法的一致性。仅为这次分析
+之用，揭示 $E,O$、全部投影映射、直到 $D_i$ 的路径、$A,a_i$、
+所有未隐藏的上层桶和其余全部矩阵（包括完整的 $S$）。
+将所得数据记为 $\mathcal D$。不揭示 $X$、任何隐藏
+桶的组成成分、切片事件 $J$、代表匹配事件
+$I$、检验成功与否或任一译码器的最终随机选择。
+如此揭示的信息确定了 $P$、$M_{\rm known}$ 及 $A\bar M$，因为
+$AX=0$。因此它确定了良好性、$Z,z_0,u$ 及列见证。
+由式~\eqref{eq:upper-factorization} 可知，$X$ 的条件分布
+在给定 $\mathcal D$ 时仍恰为 $\mu_{\mathcal R}$，且有
+先前已证明的偏差界。
+
+在良好数据上，令 $Q=Z|_{H'}\subseteq(H')^*$ 且 $z'=z_0|_{H'}$。
+事件 $J$ 要么不可能发生，要么是一个仿射切片
+\[
+ \mathcal C_{\mathcal D}=
+ \{X\in W\otimes H':X(q_a|_{H'})=v_a-M_{\rm known}q_a
+                         \text{ 对每个 }a\text{ 均成立}\}.
+\]
+在后一种情形下，这些方程在如下空间上给出良定义的线性
+指定值，该空间为 $Q$，其维数至多为 $r$。这样也涵盖了
+限制到 $H'$ 后某些列合并的情形。
+式~\eqref{eq:upper-difference} 中的目标为 $Xz'+k_0$，其中
+$k_0=M_{\rm known}z_0+u$ 由 $\mathcal D$ 固定。
+
+置 $p_{\mathcal D}=\mu_{\mathcal R}(\mathcal C_{\mathcal D})$（对良好且
+相容的数据而言），在其他情形置为零。当 $p_{\mathcal D}>0$ 时，令
+\[
+ q_{\mathcal D}=
+ \Prob_i\bigl(G_{\mathcal R}(X)=Xz'+k_0
+                         \mid\mathcal D,\ X\in\mathcal C_{\mathcal D}\bigr),
+\]
+其余情形置 $q_{\mathcal D}=0$。对已经证明的
+无条件不等式~\eqref{eq:upper-difference} 作条件分解，得到
+\begin{equation}\label{eq:upper-favorable-mass}
+ \E_i[p_{\mathcal D}(q_{\mathcal D}-\rho)]\ge b.
+\end{equation}
+除非数据良好且相容，
+$p_{\mathcal D}>0$ 且 $q_{\mathcal D}\ge\rho$，否则被积函数非正。被积函数在
+每一点都至多为一。因此，由具有这些性质的数据构成的集合
+的概率至少为 $b$。这是唯一用到更细的信息揭示之处，
+我们没有断言以这些信息为条件后有用性仍然保持。
+
+固定任意这样的有利数据 $\mathcal D$。引理~\ref{lem:heavy-list} 给出
+至少一个限制不为零的 $\sigma$ 以及一个
+\[
+ \Phi\in\mathcal H_\sigma\cap
+       \bigl((\sigma|_W)\otimes z'+W^*\otimes Q\bigr).
+\]
+右侧选中这样一对的概率至少为
+$2^{-\ell}\tau^2/2$。对于每个这样的选择，使用已经固定的
+$h_\sigma$ 可得
+\[
+ z_R=\Phi(h_\sigma)\in z'+Q.
+\]
+限制映射 $Z\longrightarrow Q$ 是满射。因此，
+$z_0+Z$ 上的均匀测度推前为 $z'+Q$ 上的均匀测度，故左侧新作的
+选择的限制等于这个特定的 $z_R$ 的概率为
+$2^{-\dim Q}\ge2^{-r}$。它与右侧的最终选择
+在给定 $\mathcal D$ 的条件下相互独立。这些泛函在 $H'$ 上相等，
+蕴含对应的乘积型在 $H_i'\times H_i'$ 上一致。
+对有利数据取平均，便证明了式~\eqref{eq:upper-gamma}。
+
+固定右侧输入，对于所有相容的左侧输入及见证，分布 $\mu_{\mathcal R}$、函数
+$G_{\mathcal R}$、列表 $\mathcal H_\sigma$ 以及缩并向量
+$h_\sigma$ 都是相同的。
+不同的有利信息揭示可能证实相同列表中的不同
+元素。前述命中概率对每种揭示分别成立，
+所以取平均不会引入与见证数目有关的因子。
+
+最后，$\eta,\alpha,r$ 由 $c$ 固定，而 $g,q_0,b,\rho,\tau$
+由这些常数和 $\ell_j$ 固定。式
+~\eqref{eq:upper-Fourier-conditions} 所列的条件 只要求给出上层行数的
+下界及上层偏差的容差。条件式~\eqref{eq:upper-R}
+只要选取充分大的 $R_j$ 就能满足。在第 $j$ 层下方，只用到
+保证平衡的公共绝对下限。逆命题适用于 $H/B$，即使
+维数较小也如此，这是由引理~\ref{lem:padding} 保证的。因此这些选择都
+不依赖于稍后选取的下层行数或源与分支的维数。
+\end{proof}
+
+至此，命题~\ref{prop:upper} 中的算法已经是固定的局部规则。
+特别地，右侧规则总是根据
+刚刚定义的原分布 $\mu_{\mathcal R}$ 计算其重特征标列表。后续条件化可能
+改变隐藏桶的实际分布，但不会改变
+该算法。接下来的秩与重复论证都使用这些相同的
+规则，输入也按规定给定。

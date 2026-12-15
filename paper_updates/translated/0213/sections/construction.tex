@@ -1,0 +1,247 @@
+\section{有限图归约}
+\label{sec:construction}
+
+我们先由任意标号覆盖实例及
+固定的有限参数构造一张图。一个满足要求的标号赋值将给出它的
+三着色。接下来几节将分析独立集，并
+确定哪些参数选择能使其密度很小。
+
+固定整数 $r\ge s\ge2$ 及 $m\ge1$、正偶数 $P$、
+有理数 $\lambda\in(0,1)$ 以及有理概率分布
+$\mu$，其定义域为 $\binom{[r]}s$。置 $D=mP$。系数的取值及其
+概率为
+\begin{equation}\label{eq:coefficient-law}
+ \mathcal T_m=\{0,1/m,\ldots,1\},\qquad
+ p_k=\Pr(t=k/m)=\frac{\lambda^k}{\sum_{\ell=0}^m\lambda^\ell}
+ \quad(0\le k\le m).
+\end{equation}
+这些有限数据是构造的输入。第~\ref{sec:parameters} 节将
+把它们选为仅依赖于目标密度
+$\delta$ 的常数，然后才选取标号覆盖的可靠性及字母表。
+下面的有限概率实验通过将每个有理概率展开成一个重数，
+指定一个确定的顶点列表。
+
+选取固定整数 $q>1/\delta$。在调用标号覆盖之前，
+将出现的变量按连续整数重新编号，保留每个变量的
+重复出现。去除永真子句及重复的文字。
+将没有子句的公式直接映到单顶点图，将
+含有空子句的公式直接映到 $K_q$。
+对于剩余的短子句，引入新的填充变量并纳入这些变量的所有符号
+选择，将子句补足到宽度三。这保持可满足性且只产生常数
+开销。下文中，公式只含非空子句，
+并且已经过这项预处理。
+
+\subsection{元组、网格与零长度连线}
+
+设 $\mathcal C$ 为任意一个标号覆盖实例，已去掉
+未使用的问题。在第 $i\in[r]$ 层取所有问题
+元组
+\[
+ \mathbf q=(v_1,\ldots,v_{i-1},u_i,\ldots,u_{r-1})
+ \in V^{i-1}\times U^{r-i}.
+\]
+这样的元组的答案集为
+\[
+ M_i=\Sigma_R^{\,i-1}\times\Sigma_L^{\,r-i}.
+\]
+带有投影约束的问题分层乘积也出现在
+文献~\cite{DinurGuruswamiKhotRegev2005} 的多层 PCP 构造中。
+这里即使问题名称重复，每个位置也都是一个单独的坐标。
+一层中不同的元组使用同一答案集的不同副本。
+
+在相邻的两层 $i$ 和 $i+1$ 之间，每当
+两个元组在位置 $i$ 之外一致，且它们在位置 $i$ 的问题
+是某个检验项 $c$ 的两个端点时，就施加一个映射。
+该映射作用于答案集，将 $\pi_c$ 应用于位置 $i$，在
+其余每个位置上应用恒等映射。对每个检验项分别施加相应的映射。
+
+记 $\Gamma=(D^{-1}\mathbb Z)/\mathbb Z$。
+在每个问题元组处放置 $\Gamma^{M_i}$ 的一个单独副本，
+并令 $\mathscr X$ 为这些副本的不交并。
+在 $\mathscr X$ 上构造如下有限无向加权连线图。
+\begin{itemize}
+\item 在每个副本内，将任意两点相连，长度取为它们各坐标间圆周
+距离的上确界。
+\item 对每个施加的映射 $\pi:M_i\to M_{i+1}$，将每个目标
+点 $x\in\Gamma^{M_{i+1}}$ 与其在源端的拉回 $x\circ\pi$
+以长度零相连。
+\end{itemize}
+记 $\dist$ 为所得的最短路径扩展伪度量，
+其中不同连通分支之间的距离为无穷大。
+因此不同点之间的距离可能为零。
+
+令 $T$ 将 $1/2$ 加到各个副本中的每个相位坐标上。
+由于 $D$ 是偶数，$T$ 置换 $\mathscr X$ 且满足 $T^2=\id$。
+它保持每条连线的长度，因而是 $\dist$ 的一个等距变换。
+
+若某个 $x\in\mathscr X$ 满足
+\begin{equation}\label{eq:clique-test}
+ \dist(x,Tx)\le1/8,
+\end{equation}
+则输出 $K_q$ 并停止。这个分支的独立集密度已经为
+$1/q<\delta$。我们将证明，在完备性情形下不会进入这一分支。
+
+\subsection{顶点与边}
+
+若式~\eqref{eq:clique-test} 对每个点都不成立，则考虑下面的
+有限实验。
+
+\begin{enumerate}
+\item 独立均匀地抽取 $r-1$ 个检验项
+$c_1,\ldots,c_{r-1}$，其中问题 $(u_h,v_h)$ 位于第 $h$ 个位置。
+它们确定了一条元组链
+\[
+ \mathbf q_i=(v_1,\ldots,v_{i-1},u_i,\ldots,u_{r-1}),
+ \qquad i\in[r].
+\]
+记 $\pi_{ij}:M_i\to M_j$ 为对应的复合答案映射。
+它们在各个位置 $i,\ldots,j-1$ 上应用检验投影，
+在其余位置上保持不变。特别地，它们与
+复合相容。
+
+\item 独立地选择 $B\sim\mu$。
+对每个 $j\in B$，独立地选取 $t_j$，所据分布见
+式~\eqref{eq:coefficient-law}，并选择相互独立的旋转分量，
+\[
+ \widehat\theta_{j,\ell}\ \text{均匀分布于 }\
+ \{0,1/P,\ldots,(P-1)/P\},\qquad \ell\in M_j .
+\]
+
+\item 取 $b=\min B$，将所得结果的位置定为
+\begin{equation}\label{eq:location}
+ x=\left(
+ \sum_{j\in B}t_j\widehat\theta_{j,\pi_{bj}(\kappa)}
+        \pmod1\right)_{\kappa\in M_b}
+ \in\Gamma^{M_b}
+\end{equation}
+所在的副本对应于元组 $\mathbf q_b$。
+\end{enumerate}
+
+对这些基本结果按整数重数取互不相同的输出顶点，
+使实验恰好对应于这些顶点上的均匀分布。
+下文将验证这些重数的存在性及大小。
+不同顶点可以具有相同的位置。
+对位置为 $x,y$ 的不同顶点，当且仅当下式成立时连边，
+\begin{equation}\label{eq:edge}
+ \dist(x,Ty)\le1/8.
+\end{equation}
+这是对称的，因为 $T$ 是对合等距变换，即
+$\dist(x,Ty)=\dist(Tx,y)=\dist(y,Tx)$。
+
+\begin{proposition}[显式确定性编码]\label{prop:encoding}
+若参数及标号覆盖字母表的选择固定，则此规则
+以确定性方式构造一个非空的有限简单
+无权图，所用时间及输出大小均为多项式量级，
+这里以显式标号覆盖实例的大小来度量。将这一构造
+与定理~\ref{thm:label-cover} 复合，则对任意固定的 $\sigma$，时间及输出大小
+关于原始公式的二进制编码长度均为多项式量级，
+其中原始公式为 $3$ 合取范式公式。
+\end{proposition}
+
+\begin{proof}
+设 $N=|\mathcal C|\ge1$。
+所有字母表、层数及网格的大小都是固定常数。
+问题元组的数目为多项式量级，每个元组都有一个大小为常数的
+网格。因此，可以在多项式时间内枚举所有施加的映射及连线。
+每个有限的连线长度都是 $1/D$ 的整数倍。
+将长度乘以 $D$ 后，用精确的整数最短路径算法
+计算所有距离，将无穷大单独存储。
+最短路径的比特长度为多项式量级，而与 $1/8$ 的
+比较可通过乘以 $8$ 来精确完成。这样也实现了团检验。
+
+恰有 $N^{r-1}$ 条等可能的检验项链。
+对每条链，其余结果的概率均为固定的有理数。
+旋转分量的数目可以随 $B$ 及其所含的层而变化，
+但取值都属于一些固定常数。为所有这些条件概率选取一个公共正分母
+$C_0$。对于概率为
+$p$ 的条件结果，输出 $C_0p$ 个不同的顶点，略去概率为零的
+结果。于是每条链恰好贡献 $C_0$ 个顶点。
+总数为 $C_0N^{r-1}$，对这些顶点均匀抽样恰好等价于
+先进行所述实验，再从
+选定结果的各个副本中均匀选取一个。穷举不使用任何随机
+比特。对每对不同的顶点计算式~\eqref{eq:edge}，仍然只需
+多项式时间，所得显式边列表不含自环或重边。
+
+对于固定的 $\sigma$，标号覆盖归约是多项式时间的。
+开始时的变量重新编号及子句预处理所用时间关于
+通常的二进制输入长度是多项式量级的。两个平凡分支的
+输出大小为常数。因此该构造涵盖每个显式
+编码的 $3$ 合取范式公式。
+\end{proof}
+
+\begin{lemma}[全部顶点的完备性]\label{lem:completeness}
+若标号覆盖实例的值为 $1$，则不会进入团分支，
+且构造出的图有一个正常三着色。
+\end{lemma}
+
+\begin{proof}
+固定一个满足每个检验项的标号赋值。对每个问题元组，
+取指派给相应问题的答案的乘积，它是这个元组的
+答案集中的一个元素。在这个乘积答案处对网格点求值。
+这就定义了一个映射 $\varphi:\mathscr X\to\T$。
+
+在同一个副本内，求值关于圆周距离的上确界是非扩张的。
+在每条零长度连线的两端，求值结果相同，因为标号赋值
+满足相应的检验项。因此 $\varphi$ 对
+每条路径都是非扩张的，从而对 $\dist$ 也是非扩张的。
+此外，$\varphi(Tx)=\varphi(x)+1/2$。
+因此 $\dist(x,Tx)\ge1/2$ 对每个 $x$ 都成立，故团检验不通过。
+
+若位于 $x,y$ 处的输出顶点相邻，则
+\[
+ d_{\T}\bigl(\varphi(x),\varphi(y)+1/2\bigr)\le1/8,
+ \qquad
+ d_{\T}\bigl(\varphi(x),\varphi(y)\bigr)\ge3/8>1/3.
+\]
+按照每个顶点的相位属于哪个半开区间为该顶点着色，
+这三个区间为 $[0,1/3)$、$[1/3,2/3)$、$[2/3,1)$。
+同一区间内两个相位的圆周距离小于 $1/3$，
+故每个顶点都得到了正常着色。按重数展开所得的所有副本都取
+其所在位置的颜色。
+\end{proof}
+
+图~\ref{fig:geometry} 展示了构造的两个部分如何
+用于这一着色。投影连线保持求值所得的相位，
+而一条输出边使其端点的相位距离大于
+一个颜色区间的长度。
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\small}]
+\node (source) at (0,1.1) {$x\circ\pi\in\Gamma^{M_i}$};
+\node (target) at (4.0,1.1) {$x\in\Gamma^{M_{i+1}}$};
+\draw[<-] (source) -- node[above] {拉回} node[below] {零长度连线} (target);
+\node (seval) at (0,-0.4) {$x(\pi(\kappa_i))$};
+\node (teval) at (4.0,-0.4) {$x(\kappa_{i+1})$};
+\draw[->] (source) -- node[left] {求值} (seval);
+\draw[->] (target) -- node[right] {求值} (teval);
+\draw (seval) -- node[above] {$=$} (teval);
+\node at (2.0,-1.1) {$\pi(\kappa_i)=\kappa_{i+1}$};
+\begin{scope}[shift={(8.0,0)},scale=1.15]
+\draw[line width=3pt,blue!65!black] (1,0) arc[start angle=0,end angle=120,radius=1];
+\draw[line width=3pt,green!45!black] (120:1) arc[start angle=120,end angle=240,radius=1];
+\draw[line width=3pt,red!65!black] (240:1) arc[start angle=240,end angle=360,radius=1];
+\draw[densely dashed] (30:1) -- (210:1);
+\fill (30:1) circle[radius=1.5pt];
+\fill (210:1) circle[radius=1.5pt];
+\node[right] at (30:1.05) {$\varphi(x)$};
+\node[below left] at (210:1.05) {$\varphi(x)+\tfrac12$};
+\draw[line width=1.3pt] (165:1.18) arc[start angle=165,end angle=255,radius=1.18];
+\node at (8:1.25) {$0$};
+\node[above left] at (120:1.07) {$\tfrac13$};
+\node[below left] at (240:1.07) {$\tfrac23$};
+\node[align=center] at (0,-1.85) {$d_{\T}(\varphi(x),\varphi(y))\ge\tfrac38$\\对每条输出边 $xy$ 都成立};
+\end{scope}
+\end{tikzpicture}
+\caption{辅助几何结构及输出着色。左图中，满足约束的
+乘积答案使得一条投影连线两端的求值一致。这里
+$\kappa_i$ 与 $\kappa_{i+1}$ 为这两个元组处满足约束的
+乘积答案。答案
+映射 $\pi:M_i\to M_{i+1}$ 与它的相位拉回方向相反。
+右图中的三段圆弧表示半开颜色区间。对于
+图示的相位 $\varphi(x)$，黑色外弧包含其相邻顶点的所有可能
+相位 $\varphi(y)$，它们与对跖相位的距离不超过 $1/8$。
+左侧带权连线定义伪度量，输出图
+则使用单独的半周平移连边规则。}
+\label{fig:geometry}
+\end{figure}

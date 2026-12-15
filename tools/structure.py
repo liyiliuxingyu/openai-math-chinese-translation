@@ -265,6 +265,21 @@ def features(s):
         s = s.replace(word, word.replace("-", " "))
     s = s.replace(r"{一次主调用\\未放大}", r"{one main call\\unamplified}")
     s = s.replace(r"{放大后的\\调用}", r"{amplified\\calls}")
+    # 0212-0213: articles in English annotations and the two edge labels.
+    for claim in (r"\text{ contains a marked child}",
+                  r"\text{$M$ lies in a good row fiber for some $A$}",
+                  r"\text{a slot at }"):
+        s = s.replace(claim, claim.replace("a ", "", 1))
+    s = s.replace("{新随机带}(own.north);", "{fresh tape}(own.north);")
+    s = s.replace("{新随机带}(call.north);", "{fresh tape}(call.north);")
+    s = s.replace(r"\text{ is three-colorable}", r"\text{ is three colorable}")
+    s = s.replace("node[above] {拉回} node[below] {零长度连线} (target);",
+                  "node[above] {pullback} node[below] {zero-length link} (target);")
+    s = s.replace("node[left] {求值} (seval);", "node[left] {evaluate} (seval);")
+    s = s.replace("node[right] {求值} (teval);", "node[right] {evaluate} (teval);")
+    # 0213 Fig. 2: keep the separator on the middle edge and clear of c_2.
+    s = s.replace(r"\draw[dashed,gray] (6.10,-0.9) -- (6.10,1.1);",
+                  r"\draw[dashed,gray] (5.7,-0.9) -- (5.7,1.1);")
     # 0169, Fig. 2 has three labels inside draw paths.
     s = s.replace('{先前的键稳定}', '{stable earlier keys}')
     s = s.replace('{$y_n(t)$：选择函数 $i$ 成功\\\\排除先前的子节点}', '{$y_n(t)$: selector $i$ succeeds\\\\earlier children rejected}')
