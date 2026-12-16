@@ -1,5 +1,5 @@
 module
--- 中文注释副本。仅翻译注释，程序与证明沿用 openai/math@0a7d702。
+-- 中文注释副本。仅翻译注释，程序与证明沿用 openai/math@d8a83e9。
 public import Mathlib
 
 @[expose] public noncomputable section
@@ -222,6 +222,7 @@ def restrictSection (m : Model π L) {U : m.Y.Opens} (s : Γ(m.ext, U)) :
 def Extends (m : Model π L) (x : Pt π F) (w : Primes F) (y : sp (Ov w) ⟶ m.Y) : Prop :=
   spMap (Ov w).subtype ≫ y = spMap (algebraMap F (Kv w)) ≫ x.val ≫ m.j
 
+attribute [local instance high] ValuationRing.isLocalRing EuclideanDomain.toNontrivial ValuationSubring.isLocalRing in
 /-- 非零纤维向量相对于模型所给的格的阶数。在约化点处任取一个局部标架
 （其值生成该格），向量与标架值之比具有给定的阶数。
 采用乘法赋值，且在一致化参数上的取值为

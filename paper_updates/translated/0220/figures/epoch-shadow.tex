@@ -1,0 +1,41 @@
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw=black!65,rounded corners=2pt,align=center,
+    inner sep=6pt,text width=3.05cm,minimum height=1.0cm},
+  flow/.style={-{Latex[length=2mm]},thick},
+  comparison/.style={flow,dashed,draw=blue!55!black}
+]
+\node[box,fill=black!3] (raw) at (0,0) {固定的原始时期 $E$};
+\node[box,fill=black!3] (filter) at (4.4,0)
+  {确定性过滤器\\在整个 $E$ 内运行};
+\node[box,fill=black!3] (word) at (8.8,0)
+  {完整保留字 $w_E$\\$|w_E|\le H$};
+\node[box,fill=blue!5] (table) at (4.4,-2.0)
+  {虚拟查表模式\\ $w_E$ 的前缀};
+\node[box,fill=blue!5] (shadow) at (8.8,-2.0)
+  {完整查表影子副本\\在 $w_E$ 上成本为 $V_E$};
+\node[box,fill=orange!8] (fallback) at (4.4,-4.0)
+  {标记备用方案\\余下成本 $\le F$};
+\node[align=center,text width=3.2cm] at (8.8,-4.0)
+  {发生切换意味着\\$V_E\ge(M+1)\delta\ge F$。};
+\draw[flow] (raw) -- (filter);
+\draw[flow] (filter) -- (word);
+\draw[flow] (filter) -- node[left,font=\footnotesize]{保留的请求} (table);
+\draw[flow] (word) -- (shadow);
+\draw[comparison] (shadow) -- node[above=5mm,align=center,font=\footnotesize]
+  {切换前\\比特相同} (table);
+\draw[flow] (table) -- node[right,align=left,font=\footnotesize]
+  {第 $M+1$ 次\\正长度移动后} (fallback);
+\draw[flow] (raw.south) -- (0,-4.0) -- node[above,align=center,font=\footnotesize]
+  {切换后的\\原始请求} (fallback.west);
+\end{tikzpicture}
+\caption{过滤器独立于所有采样选择。完整的影子副本
+是对确定性字 $w_E$ 进行分析的工具，在
+虚拟服务切换到备用模式后仍继续运行。共用随机比特使得
+查表模式的前缀与该影子副本的一个前缀相同。因此查表模式的成本
+至多为 $V_E$，而切换时又有一份 $V_E$ 可用于支付备用方案的成本。
+该图表示数据关系和比较关系，各部分不共用时间尺度。}
+\label{fig:epoch-shadow}
+\end{figure}

@@ -15,6 +15,11 @@ def indexes(path):
             dict(re.findall(r'\\bibcite\{([^}]+)\}\{(.+)\}', data)))
 def build(source, engine, entry, target):
     shutil.copytree(source, target)
+    # 0222 stores the vector figure alongside the latex/ directory.
+    sibling = source.parent / 'figures/reverse_paths.pdf'
+    if engine == 'pdflatex' and source.name == 'latex' and sibling.is_file():
+        (target / 'figures').mkdir(exist_ok=True)
+        shutil.copyfile(sibling, target / 'figures/reverse_paths.pdf')
     # Use the upstream vendored pdfTeX table, as 0158's build expects.
     glyphs = target/'vendor/texdeps/texmf/tex/generic/pdftex/glyphtounicode.tex'
     if engine == 'pdflatex' and glyphs.is_file():
@@ -74,7 +79,9 @@ def build(source, engine, entry, target):
             run('bibtex',entry,cwd=target)
             if read(target/(entry+'.bbl')) != read(source/(entry+'.bbl')):
                 raise ValueError('BibTeX 著录变化')
-    log = read(target/(entry+'.log'))
+    # pdfTeX can emit bytes in the document font encoding (e.g. T1).
+    # Escape non-UTF-8 log bytes. Keep all source and .aux decoding strict.
+    log = (target/(entry+'.log')).read_bytes().decode('utf-8', errors='backslashreplace')
     issues = re.findall(r'.*(?:Missing character|undefined references|multiply defined|Overfull \\[hv]box|There were undefined citations|Rerun to get cross-references right).*', log)
     if issues:
         raise ValueError(issues)

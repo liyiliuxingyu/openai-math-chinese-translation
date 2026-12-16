@@ -1,0 +1,594 @@
+\section{用于划分编辑的紧势函数}
+\label{sec:pilot}
+
+划分随后验计数测度而变。我们将用势函数的下降量支付
+编辑成本，因此必须先给出比较对象中的成员
+移动时势函数增量的界。逐尺度的 Lipschitz 估计会
+在每一层对同一次移动收费一次。改进源于局部
+集中现象，即当附近的质量几乎全部集中在请求点近旁时，
+达到最小值的被积函数在该处的正斜率小得多。这一斜率估计中的误差
+通过球中质量之比求和后只产生一个对数因子。
+
+势函数是若干关于测度的线性函数的最小值。这
+使我们可以利用凹性降低滤波的成本。为了控制实际移动，
+我们分析达到最小值的函数本身。集中现象迫使一个
+权重接近一的辅助位置落在请求点近旁，而对该位置作
+重定位可以给出其位移的界。这两个性质给出了所需的
+斜率估计。
+
+我们使用第~\ref{sec:setup} 节中实际度量上的测度。因此，在
+新请求 $x$ 已揭示之后，有
+\begin{equation}
+ \mu^+=\mu^- -\nu+\delta_x,\qquad
+ \nu\le\mu^-,\qquad \nu(Y)=1,\qquad
+ e_x=\int_Y d(x,y)\,d\nu(y),
+ \label{eq:pilot-mover}
+\end{equation}
+两个计数测度的总质量都为 $k$。各半径为
+$r_j=r_0\tau^{-j}$，其中 $1\le j\le J$，且 $\tau\ge2$。
+各量 $e_x$ 之和的期望为 $Q$。
+
+\subsection{有限维极小化}
+
+一个\emph{模板}由固定数 $0<\sigma\le1$、$R\ge256$
+及 $L\ge0$ 组成。令
+\[
+ D_*=10R,\qquad D_1=10D_*=100R.
+\]
+下面定义各标量函数时所用的所有距离均为
+无量纲量
+\begin{align}
+ b(v)&=\max\{0,\min\{1,2-v/\sigma\}\},\nonumber\\
+ a(v)&=\begin{cases}
+       \min\{v^2/\sigma^2,1\},&0\le v\le R,\\
+       2-v/R,&R\le v\le2R,\\
+       0,&v\ge2R,
+       \end{cases}\nonumber\\
+ G(v)&=\max\{0,\min\{1,v/D_*-1\}\}.
+ \label{eq:pilot-bumps}
+\end{align}
+特别地，$b$ 在 $[0,\sigma]$ 上为一，在 $[2\sigma,\infty)$ 上为零，
+$a$ 在 $[\sigma,R]$ 上为一，而 $G$ 在 $[0,D_*]$ 上为零，在
+$[2D_*,\infty)$ 上为一。它们的 Lipschitz 常数分别为
+$1/\sigma$、至多 $2/\sigma$ 及 $1/D_*$。在半径 $r$ 处简记
+$a_s(p)=a(d(s,p)/r)$，并对 $b_s,G_s$ 采用相同的约定。
+
+令 $\mathcal Z_r$ 为所有满足下述条件的向量 $z=(z_s)_{s\in Y}$ 构成的集合
+\begin{equation}
+ \begin{split}
+ &z_s\ge0,\qquad
+   \sum_{s\in Y}(z_s-G_s(p))_+\le1\quad(p\in Y),\\
+ &d(s,s')\ge5\sigma r
+       \quad\text{只要 }s\ne s'\text{ 且 }z_sz_{s'}>0.
+ \end{split}
+ \label{eq:pilot-feasible}
+\end{equation}
+这里 $(u)_+=\max\{u,0\}$。对 $g:Y\to[0,1]$，若
+$r\Lip(g)\le L$，则定义
+\begin{align}
+ F_z^g(p)
+   &=(1+g(p))\left(1-\sum_s z_sb_s(p)\right)
+       +256\sum_s z_s(1+g(s))a_s(p),
+       \label{eq:pilot-integrand}\\
+ \mathcal L_r(\mu,g)
+   &=r\min_{z\in\mathcal Z_r}\int_Y F_z^g(p)\,d\mu(p).
+       \label{eq:pilot-potential}
+\end{align}
+
+$F_z^g$ 中的两项使选取靠近质量集中处的位置更为有利。位于
+$s$ 的一个位置抵消了 $B(s,\sigma r)$ 内一部分剩余成本，而其
+附加费用随到 $s$ 的距离按二次规律增长，直到该距离
+达到 $\sigma r$。高额附加费用使得与质量集中处
+相距适中的位置成本高昂。含有 $g$ 的因子
+使得一次划分编辑能够降低请求点近旁某个位置的
+贡献。我们将用原来使目标达到最小值的位置
+向量来度量该下降量，其中从划分结构中选取 $g$。
+
+位置向量是一个辅助对象，并未规定总权重。
+其容量约束使附近各位置的权重之和至多为一。
+逐渐截断的函数 $G$ 将使我们能够移动某个位置，并通过
+减小相邻的权重来修复这些约束。分离条件起着不同的
+作用，它使剩余项中的隆起函数 $b_s$ 的正值集互不相交，
+从而使这种修复的成本与位置个数无关。
+当模板固定时，我们省略 $\mathcal L_r$ 中表示模板的上标。
+
+\begin{lemma}[紧性、凹性与一致界]
+\label{lem:pilot-compact}
+给定任一非负测度 $\mu$，其定义在有限空间 $Y$ 上，
+式~\eqref{eq:pilot-potential} 中的最小值都存在。固定 $g$ 后，函数
+$\mu\mapsto\mathcal L_r(\mu,g)$ 为凹函数，并且
+\begin{equation}
+ 0\le\mathcal L_r(\mu,g)\le2r\mu(Y).
+ \label{eq:pilot-size}
+\end{equation}
+每个可行的被积函数都满足
+\begin{equation}
+ 0\le F_z^g\le514,\qquad
+ r\Lip(F_z^g)\le\Lambda:=L+1026/\sigma.
+ \label{eq:pilot-global-bounds}
+\end{equation}
+此外，函数 $b_s$ 中满足 $z_s>0$ 的那些函数，其正值集
+两两不交。
+\end{lemma}
+
+\begin{proof}
+在 $p=s$ 处检验容量可得 $0\le z_s\le1$。对每一对
+满足 $d(s,s')<5\sigma r$ 的相异位置，分离条件恰为闭
+条件 $z_sz_{s'}=0$。因此 $\mathcal Z_r$ 是有限维立方体
+$[0,1]^Y$ 的闭子集，且包含零。它是紧集，而目标函数
+连续。因此，即使这个集合未必是凸的，最小值也
+存在。
+
+在每个点 $p$ 处，$B(p,D_*r)$ 中所有中心的权重之和
+至多为一，因为在那里 $G_s(p)=0$。每个对 $a_s(p)$ 或
+$b_s(p)$ 有贡献的中心都在该球内。因此有
+\[
+ 0\le1-\sum_s z_sb_s(p)\le1,
+ \qquad \sum_s z_sa_s(p)\le1.
+\]
+这些不等式给出被积函数的界 $514=2+512$、它的
+非负性以及式~\eqref{eq:pilot-size} 中的下界。取
+$z=0$ 即得最小值的上界。
+
+若 $d(p,q)\le r$，则对任一端点有贡献的每个中心都属于
+$B(p,(2R+1)r)\subset B(p,D_*r)$，所以这些中心的所有权重相加
+至多为一。因此，式~\eqref{eq:pilot-integrand} 中的剩余项
+具有 Lipschitz 界 $(L+2/\sigma)/r$，而附加费用项的界为
+$1024/(\sigma r)$。若 $d(p,q)>r$，则取值范围的界 $514$ 已经
+蕴涵所断言的 Lipschitz 界，因为 $\Lambda\ge1026$。最后，
+若 $b_s(p)$ 与 $b_{s'}(p)$ 都为正，则有
+$d(s,s')<4\sigma r$，这与两个正权重之间的分离条件矛盾。
+
+对非负测度 $\mu_0,\mu_1$ 和 $0\le\theta\le1$，每个
+可行的 $z$ 都满足
+\[
+ r\int F_z^g\,d(\theta\mu_0+(1-\theta)\mu_1)
+ \ge\theta\mathcal L_r(\mu_0,g)
+       +(1-\theta)\mathcal L_r(\mu_1,g).
+\]
+取最小值即证得凹性。其中没有用到 $\mathcal Z_r$ 的
+凸性。
+\end{proof}
+
+\subsection{三个局部最优性估计}
+
+对这个模板，固定满足下列条件的常数
+\begin{equation}
+ 0<\gamma\le\min\{\sigma/64,1/(1+L)\},
+ \qquad 0<\delta\le1/4112.
+ \label{eq:pilot-concentration-constants}
+\end{equation}
+在下面的应用中可将它们减小。给定点 $x$
+和测度 $\mu$，若 $M:=\mu(B(x,\gamma r))>0$，记
+\begin{equation}
+ h=\frac{\mu(B(x,D_1r)\setminus B(x,\gamma r))}{M},
+ \qquad
+ t=\frac1M\int_{B(x,\gamma r)}\frac{d(x,p)}r\,d\mu(p).
+ \label{eq:pilot-shell-moment}
+\end{equation}
+特别地，$0\le t\le\gamma$。壳层比 $h$ 度量内球
+以外的质量，而 $t$ 度量内球内的质量在
+$x$ 周围集中的程度。这两项误差都很重要，因为即使 $h=0$，内
+球中的质量也未必落在 $x$ 处。本小节中的 $h$ 仅表示
+壳层比，不表示划分的层级。
+
+\begin{lemma}[局部结构与正斜率]
+\label{lem:pilot-local}
+假设 $h\le\delta$，令 $z$ 为
+式~\eqref{eq:pilot-potential} 中的任意一个极小化元。则以下断言成立。
+\begin{enumerate}
+\item 若中心 $s$ 满足 $\sigma r/4\le d(s,x)\le Rr/2$，则 $z_s=0$。
+\item 存在唯一的正权中心 $s$ 满足 $d(s,x)<\sigma r/4$。
+      其权重 $z_s$ 及归一化位移 $w=d(s,x)/r$ 满足
+      \begin{equation}
+       z_s\ge\tfrac34,\qquad
+       1-z_s\le\frac{512\gamma}{\sigma^2}t+514h,
+       \qquad w\le(5+L)(h+t).
+       \label{eq:pilot-local-structure}
+      \end{equation}
+\item 若 $d(x,y)<\sigma r/8$，则
+      \begin{equation}
+       [F_z^g(x)-F_z^g(y)]_+
+          \le C_{\mathrm{loc}}(h+t)\frac{d(x,y)}r,
+       \label{eq:pilot-local-slope}
+      \end{equation}
+      其中一个可取的常数为
+      \begin{equation}
+       C_{\mathrm{loc}}
+       =(L+1024/\sigma)(514+8/\sigma)
+           +\frac{1024(5+L)}{\sigma^2}.
+       \label{eq:pilot-local-constant}
+      \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+我们以 $r$ 为单位进行计算，因此在 $F$ 的积分中
+略去势函数中的公因子 $r$。
+
+\emph{删除一个处于中等距离的位置。}
+当 $\sigma/4\le d(s,x)/r\le R/2$ 且 $p\in B(x,\gamma r)$ 时，
+距离 $d(s,p)/r$ 至少为 $\sigma/4-\gamma$ 且小于 $R$。
+从而
+\[
+ a_s(p)\ge(1/4-\gamma/\sigma)^2\ge(15/64)^2.
+\]
+$b_s$ 的支撑位于 $B(x,D_1r)$ 内。因此，$z_s$ 的系数
+在积分目标函数中至少为
+\[
+ 256\int a_s\,d\mu-2\int b_s\,d\mu
+ \ge\left[\frac{225}{16}-2(1+\delta)\right]M>0.
+\]
+减小某个权重仍然满足
+式~\eqref{eq:pilot-feasible} 中的两个约束。若这样的权重为正，就会与
+极小性矛盾，从而证明了第一个断言。
+
+\emph{插入一个单位权重的位置。}
+将 $B(x,5D_*r)$ 中所有中心的权重清零，并在 $x$ 处放置权重一。
+分离性成立，因为每个保留的中心的距离都大于 $5D_*r$。
+为检验容量，考虑一个检验点 $p$，新位置在该点的
+贡献为正。于是 $d(p,x)<2D_*r$。每个
+对这一检验有正贡献的旧中心都满足 $d(s',p)<2D_*r$，因为
+$z_{s'}\le1$ 且 $G_{s'}(p)<z_{s'}$。这样的中心位于
+$B(x,4D_*r)$ 内，已经清零。新位置单独贡献的量
+至多为一。对其他检验，新位置的贡献为零，其余权重
+只可能被移除。因此这个比较向量是可行的。
+
+在距离不超过 $\sigma r/4$ 的范围内，$x$ 附近至多有一个正权旧位置，这是由
+分离性得到的。记其权重为 $Z$，若不存在这样的位置则取 $Z=0$。
+在整个内球上，其 $b$ 值均为一。根据第一个断言，每个其余的正权
+位置的距离都大于 $Rr/2$，这里考虑的是到 $x$ 的距离，
+故其 $b$ 值在内球上为零。因此在内球上原来的剩余量为
+$1-Z$，原来的被积函数至少为 $1-Z$。在该球上新的被积函数
+至多为 $512(d(x,p)/r)^2/\sigma^2$，其积分至多为
+$512M\gamma t/\sigma^2$。
+
+所有发生改变的隆起函数的支撑都在
+$B(x,(5D_*+2R)r)\subset B(x,D_1r)$ 之内。在内球以外，增量
+逐点至多为 $514$，见引理~\ref{lem:pilot-compact}。由原向量的极小性
+得到
+\begin{equation}
+ 1-Z\le512\gamma t/\sigma^2+514h
+       \le512\gamma^2/\sigma^2+514\delta\le\tfrac14.
+ \label{eq:pilot-deficit-proof}
+\end{equation}
+这里最后的两个加项均至多为 $1/8$，这是由
+式~\eqref{eq:pilot-concentration-constants} 得到的。这就证明了存在性、
+唯一性以及权重界与亏损界，见
+式~\eqref{eq:pilot-local-structure}。
+
+\emph{对该位置作重定位并修复容量约束。}
+用 $s$ 表示这个近处的位置，并记 $z=z_s$。在 $w=0$ 的情形下，
+所需的位移界已经成立。若 $w>0$，将其权重从 $s$ 移至
+$x$。同时，将每个其余的权重 $z_i$，只要其中心位于
+$B(x,5D_*r)$ 内，就替换为 $(z_i-q)_+$，其中
+\[
+ q=w/D_*.
+\]
+若 $s\ne x$，则由刚才证明的唯一性可知 $x$ 处的原权重为零。
+其余每个正权中心的距离都大于 $Rr/2$，此处距离是相对于 $x$ 而言的，因而移动该
+位置仍保持分离性。
+
+对容量检验点 $p$，置
+\[
+ A=(z-G_s(p))_+,\quad A'=(z-G_x(p))_+,
+ \quad B=\sum_{i\ne s}(z_i-G_i(p))_+.
+\]
+若 $A'\le A$，则容量约束只会更容易满足。否则 $A'>0$，且
+$A'-A\le q$，这是由 $G$ 的 Lipschitz 常数得到的。与上面相同的距离
+计算表明，每个对 $B$ 有贡献的中心都处在
+距离不超过 $4D_*r$ 的范围内，这里以 $x$ 为中心，因而都属于权重已被减小的中心。若
+$b_i=(z_i-G_i(p))_+$，则其贡献的减少量恰为
+$\min\{q,b_i\}$。对任意非负有限族 $(b_i)$，
+\begin{equation}
+ \sum_i\min\{q,b_i\}\ge\min\{q,\sum_i b_i\}.
+ \label{eq:pilot-capacity-repair}
+\end{equation}
+事实上，只要有一个加项满足 $b_i\ge q$，就立即得到该不等式。
+若没有这样的加项，则左端为 $\sum_i b_i$。若 $B\ge q$，则
+这些减少量足以支付增量 $A'-A$。若 $B<q$，则其余所有
+贡献都为零，剩下的贡献满足 $A'\le z\le1$。
+这样便验证了每个容量检验，且不依赖于位置的
+个数。
+
+对于内球中的 $p$，置 $u=d(s,p)/r$ 且 $v=d(x,p)/r$。
+二者均小于 $\sigma$，所以被移动的位置的旧的和新的 $a$ 值
+分别为 $u^2/\sigma^2$ 及 $v^2/\sigma^2$。由三角不等式
+得到 $u^2\ge w^2-2wv+v^2$。若 $v\le w$，就将 $u\ge w-v$ 两边平方，
+若 $v>w$，则右端 $(w-v)^2$ 由 $u\ge v-w$ 得出。
+因此，利用 $L\gamma\le1$，有
+\begin{align*}
+ (1+g(s))u^2-(1+g(x))v^2
+ &\ge (1+g(s))(w^2-2wv)-Lwv^2\\
+ &\ge w^2-(4+L\gamma)wv
+ \ge w^2-5wv.
+\end{align*}
+在内球上，近处位置的 $b$ 值仍为一，其他所有 $b$ 值仍
+为零，而减小其他权重只会降低其附加费用。
+因此内球上的积分改善量至少为
+\begin{equation}
+ \frac{256zM}{\sigma^2}(w^2-5wt).
+ \label{eq:pilot-relocation-gain}
+\end{equation}
+
+为完整起见，内球以外的逐点损失有一个
+与 $w$ 成正比的上界，无须对每个变动的位置计入一个常数。
+移动近处位置的中心使其剩余项贡献的改变量的绝对值
+至多为 $2zw/\sigma$，其附加费用的改变量的绝对值至多为
+$256z(4/\sigma+L)w$。因此其总增量至多为 $zK_0w$，其中
+\[
+ K_0=1026/\sigma+256L.
+\]
+减小其他权重时，只有剩余项可能增加。由于
+它们的 $b$ 的正值集互不相交，剩余项在每个点上的增量
+至多为 $2q$。所有变化量均为零，只要考察的点位于
+$B(x,(5D_*+2R)r)$ 之外。所以壳层上的损失至多为
+$Mh(zK_0+2/D_*)w$。将此界与
+式~\eqref{eq:pilot-relocation-gain} 及极小性结合，再除以
+正数 $256zMw/\sigma^2$，得到
+\[
+ w\le5t+\frac{\sigma^2}{256}
+                   \left(K_0+\frac{2}{zD_*}\right)h
+   \le5t+(5+L)h\le(5+L)(h+t).
+\]
+中间的不等式用到了 $z\ge1/2$、$\sigma\le1$、
+$D_*\ge2560$ 及
+$1026/256+4/(256D_*)<5$。这就证明了最后一个局部结构估计。
+
+\emph{请求点处的正斜率。}
+令 $v=d(x,y)/r<\sigma/8$。近处位置的 $b$ 在两点处均为一，
+其他所有正权位置在两点处均有 $b=0$。因此，
+$F_z^g(x)-F_z^g(y)$ 中的剩余部分至多为 $L(1-z)v$。
+记 $u=d(s,y)/r$，则近处位置的附加费用之差的正部
+至多为
+\[
+ \frac{512z}{\sigma^2}(w^2-u^2)_+
+ \le\frac{1024w}{\sigma^2}v,
+\]
+因为 $(w^2-u^2)_+\le2w|w-u|$。
+在任一端点贡献 $a$ 值的其他各中心也都位于
+距离不超过 $(2R+\sigma/8)r<D_*r$ 的范围内，这里以 $x$ 为中心。在 $x$ 处应用容量约束，并计入
+近处位置，可知这些其他权重之和至多为 $1-z$。
+它们的附加费用之差的绝对值至多为
+$1024(1-z)v/\sigma$。合起来得到
+\[
+ [F_z^g(x)-F_z^g(y)]_+
+ \le\left[(L+1024/\sigma)(1-z)
+              +1024w/\sigma^2\right]v.
+\]
+最后，由式~\eqref{eq:pilot-deficit-proof} 和 $\gamma\le\sigma/64$ 可得
+$1-z\le(514+8/\sigma)(h+t)$，结合位移界即证得
+式~\eqref{eq:pilot-local-slope}，其中的常数如上所述。
+\end{proof}
+
+\subsection{对各尺度的漂移求和}
+
+\begin{lemma}[先导漂移界]
+\label{lem:pilot-drift}
+固定一个模板及相应的常数，使之满足
+式~\eqref{eq:pilot-concentration-constants}。在每个半径处，令 $g_j$
+为任意满足 $0\le g_j\le1$ 和 $r_j\Lip(g_j)\le L$ 的函数。
+对满足式~\eqref{eq:pilot-mover} 的测度，有
+\begin{equation}
+ \sum_{j=1}^J
+ [\mathcal L_{r_j}(\mu^+,g_j)
+        -\mathcal L_{r_j}(\mu^-,g_j)]_+
+ \le C_{\mathrm{dr}}\ell e_x.
+ \label{eq:pilot-drift}
+\end{equation}
+该常数与 $Y$、$k$、$J$ 以及 $\tau\ge2$ 无关。
+例如，可以置
+\begin{align}
+ p_0&=\left\lceil\log_2(D_1/\gamma)\right\rceil,\nonumber\\
+ C_{\mathrm{dr}}
+   &=\frac{2056}{\gamma}+\frac{8224}{\sigma}
+       +\frac{2\Lambda p_0}{\delta\log2}
+       +2C_{\mathrm{loc}}
+                   \left(\frac{p_0}{\log2}+2\gamma\right).
+ \label{eq:pilot-drift-constant}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+令 $z^{(j)}$ 使半径 $r_j$ 处的旧目标函数达到最小，记
+$F_j=F_{z^{(j)}}^{g_j}$。用这一向量估计新的最小值，可得
+\begin{equation}
+ \begin{split}
+ &\mathcal L_{r_j}(\mu^+,g_j)-\mathcal L_{r_j}(\mu^-,g_j)\\
+ &\hspace{15mm}\le r_j\int_Y(F_j(x)-F_j(y))\,d\nu(y)
+ \le r_j\int_Y[F_j(x)-F_j(y)]_+\,d\nu(y).
+ \end{split}
+ \label{eq:pilot-candidate-drift}
+\end{equation}
+若 $e_x=0$，则概率测度 $\nu$ 支撑在 $x$ 处，且
+两个计数测度一致。以下假设 $e_x>0$。
+
+小于 $2e_x/\gamma$ 的各半径总共贡献至多
+\begin{equation}
+ 514\sum_{r_j<2e_x/\gamma}r_j
+ \le\frac{2056}{\gamma}e_x,
+ \label{eq:pilot-small-scales}
+\end{equation}
+这是由 $\tau\ge2$ 及式~\eqref{eq:pilot-global-bounds} 得到的。
+在其余每个半径处，由 $\mu^-$ 的支配性和
+$e_x$ 的定义得
+\begin{equation}
+ M_j:=\mu^-(B(x,\gamma r_j))
+ \ge\nu(B(x,\gamma r_j))
+ \ge1-\frac{e_x}{\gamma r_j}\ge\tfrac12.
+ \label{eq:pilot-inner-mass}
+\end{equation}
+这是由一段连续的粗尺度半径组成的范围。在这个范围内定义 $h_j,t_j$，
+做法是在式~\eqref{eq:pilot-shell-moment} 中取 $\mu=\mu^-$。
+
+我们明确写出两个尺度和。置
+$A_j=\mu^-(B(x,D_1r_j))=(1+h_j)M_j$。对 $u\ge0$，
+\begin{equation}
+ \min\{1,u\}\le\frac{\log(1+u)}{\log2}.
+ \label{eq:pilot-capped-log}
+\end{equation}
+对 $0\le u\le1$，它来自凹函数的两个端点值
+之间的弦，这里的凹函数为 $\log(1+u)$，而对 $u\ge1$，它来自
+单调性。由于 $\tau^{p_0}\gamma\ge D_1$，只要相应的较粗尺度指标在此范围内，质量
+$A_j$ 就至多为 $M_{j-p_0}$。
+给缺失的较粗尺度质量赋值 $k$，可得
+\[
+ \sum_j\log(A_j/M_j)
+ \le\sum_j(\log M_{j-p_0}-\log M_j)
+ \le p_0\log(2k).
+\]
+所有内部的对数项都抵消，只剩下至多 $p_0$ 个边界差，
+每个差中涉及的质量均在 $[1/2,k]$ 内。这也是此处所需的
+引理~\ref{lem:scale-logarithms} 的特例。因此
+\begin{equation}
+ \sum_j\min\{1,h_j\}\le\frac{p_0}{\log2}\log(2k).
+ \label{eq:pilot-shell-sum}
+\end{equation}
+
+仅在对矩求和时，将同一组半径按递增顺序排列为
+$\rho_1<\cdots<\rho_n$，其中 $\rho_{i+1}=\tau\rho_i$，并置
+$m_i=\mu^-(B(x,\gamma\rho_i))$、$m_0=0$ 及
+$\Delta_i=m_i-m_{i-1}$。将第 $j$ 个内球划分为这些内球的
+逐次差集，得到
+\[
+ t_j\le\gamma\sum_{i\le j}
+                 \tau^{i-j}\frac{\Delta_i}{m_j}.
+\]
+第一个差集包括整个第一球，因此该界也计入了
+该球中原有的任何原子。由于 $m_j\ge m_i$ 对
+$j\ge i$ 成立，交换两个有限和得到
+\begin{align}
+ \sum_{j=1}^n t_j
+ &\le\gamma\sum_{i=1}^n\frac{\Delta_i}{m_i}
+                  \sum_{j=i}^n\tau^{i-j}
+ \le2\gamma\sum_{i=1}^n\frac{\Delta_i}{m_i}\nonumber\\
+ &\le2\gamma\left(1+\log\frac{m_n}{m_1}\right)
+ \le2\gamma(1+\log(2k)).
+ \label{eq:pilot-moment-sum}
+\end{align}
+确实，第一个比值 $\Delta_1/m_1$ 为一，而对 $i\ge2$ 有
+$\Delta_i/m_i\le\int_{m_{i-1}}^{m_i}du/u$。尺度范围为空时无须
+估计。
+
+若 $h_j>\delta$，则称这样的剩余半径为不良半径。由于 $\delta<1$，
+式~\eqref{eq:pilot-shell-sum} 给出不良半径个数的上界为
+$p_0\log(2k)/(\delta\log2)$。由全局 Lipschitz 界知，每个这样的半径贡献至多
+$\Lambda e_x$，见式~\eqref{eq:pilot-candidate-drift}。对于良好
+半径，将引理~\ref{lem:pilot-local} 用于满足
+$d(x,y)<\sigma r_j/8$ 的点。它们的总贡献对良好
+半径求和并关于 $\nu$ 积分后，至多为
+\[
+ C_{\mathrm{loc}}e_x
+ \left[\frac{p_0}{\log2}\log(2k)
+                      +2\gamma(1+\log(2k))\right].
+\]
+这里，在良好半径处有 $h_j=\min\{1,h_j\}$。对每个固定的例外
+点 $y$，即 $d(x,y)\ge\sigma r_j/8$ 的情形，改用有界性
+\begin{equation}
+ \sum_{r_j\le8d(x,y)/\sigma}514r_j
+       \le\frac{8224}{\sigma}d(x,y).
+ \label{eq:pilot-far-scales}
+\end{equation}
+积分即证明所有例外项合计的成本至多为
+$8224e_x/\sigma$。这个界中没有计数尺度个数的因子。
+综合各估计并利用 $1+\log(2k)\le2\ell$ 和 $\ell\ge1$，
+恰好得到式~\eqref{eq:pilot-drift}，其中的常数见
+式~\eqref{eq:pilot-drift-constant}。
+\end{proof}
+
+\subsection{选择编辑之前的滤波}
+
+下述表述将使重中心编辑和以
+可求和权重加权的层级编辑能够共用同一漂移预算。它还确定了
+取条件的次序，即每一步都先用原有的
+系数应用滤波估计，然后才选择任何编辑。
+
+\begin{corollary}[具有可求和权重的模板的预算]
+\label{cor:pilot-edits}
+设各模板以有限集或可数集 $I$ 为指标集，带有固定
+权重 $\omega_\alpha\ge0$。每个模板都有固定的容许
+参数及漂移常数 $C_{\mathrm{dr},\alpha}$，见
+引理~\ref{lem:pilot-drift}。假设
+\[
+ A:=\sum_{\alpha\in I}\omega_\alpha<\infty,
+ \qquad
+ B:=\sum_{\alpha\in I}\omega_\alpha C_{\mathrm{dr},\alpha}<\infty.
+\]
+在每一步中，保持先前的函数
+$g_{\alpha,j}$ 不变，对计数测度施以滤波和漂移。然后用
+新的历史编辑这些函数，保持相应的模板界。假设编辑
+阶段中加权总势函数的下降量至少为非负费用
+$c_t$，不作编辑的步骤取 $c_t=0$。则
+\begin{equation}
+ \E\sum_t c_t
+ \le B\ell Q+2kA\sum_{j=1}^Jr_j
+ \le B\ell Q+\frac{2kr_0A}{\tau-1}.
+ \label{eq:pilot-edit-budget}
+\end{equation}
+特别地，若 $A,B$ 是绝对常数，则乘性
+预算为 $O(\ell Q)$，且加性界与输入
+分布及时限无关。
+\end{corollary}
+
+\begin{proof}
+令 $\mu_{t-1}$ 为上一步结束时的后验计数测度。
+后验恒等式为
+\[
+ \E[\mu_t^-\mid\mathcal F_{t-1}]=\mu_{t-1}.
+\]
+对每个关于 $\mathcal F_{t-1}$ 可测的旧函数
+$g=g_{t-1,\alpha,j}$，由凹性得
+\begin{equation}
+ \E[\mathcal L_{r_j}(\mu_t^-,g)\mid\mathcal F_{t-1}]
+       \le\mathcal L_{r_j}(\mu_{t-1},g).
+ \label{eq:pilot-filtering}
+\end{equation}
+不必对位置向量的凸性作任何假设即可直接看出这一点，
+只需在 $\mu_{t-1}$ 处选取一个极小化向量，把它用作
+每个细化后验分布的比较向量，并取其条件
+期望。目标函数关于测度是线性的，因此
+恰好得到原来的目标函数值。
+
+用 $\Phi_{t-1}$ 表示上一步之后的加权总势
+函数，用 $\Phi_t^-$ 表示在原有的各 $g$ 下滤波之后的值，用
+$\widehat\Phi_t$ 表示漂移之后仍取原有的各 $g$ 时的值。记
+$\Phi_t$ 为编辑之后的值。已建立的三个界
+为
+\[
+ \E\Phi_t^-\le\E\Phi_{t-1},\qquad
+ \widehat\Phi_t-\Phi_t^-\le B\ell e_x,
+ \qquad \Phi_t\le\widehat\Phi_t-c_t.
+\]
+所有这些势函数都非负且至多为
+$2kA\sum_jr_j$。对可数族也有相同结论，
+利用非负有界和的收敛性，由有限部分和得到滤波
+不等式，而每个势函数的绝对值都以
+$2kr_j\omega_\alpha$ 为界，从而带符号的差
+可求和。漂移界可求和，因为其加权常数之和为
+$B$。
+
+取期望，对 $t$ 求和，并利用
+$\E\sum_t e_x=Q$，可得
+$\E\sum_t c_t\le B\ell Q+\E\Phi_0-\E\Phi_T$。
+舍去非负的末尾值并应用
+式~\eqref{eq:pilot-size} 即得式~\eqref{eq:pilot-edit-budget}。
+特别地，式~\eqref{eq:pilot-filtering} 是对\emph{所有}步骤
+求和的。我们从未以稍后选中了某次编辑这一事件作为
+条件。
+\end{proof}
+
+为便于验证编辑假设，注意若 $z$ 是在已经
+更新的测度 $\mu^+$ 下的旧极小化元，则
+\begin{equation}
+ \mathcal L_r(\mu^+,g^{\rm old})
+      -\mathcal L_r(\mu^+,g^{\rm new})
+ \ge r\int_Y(F_z^{g^{\rm old}}-F_z^{g^{\rm new}})\,d\mu^+.
+ \label{eq:pilot-edit-candidate}
+\end{equation}
+因此，下一节只需给出旧
+候选向量所带来收益的下界。在层级这一应用中，各层级的模板相同，
+且 $\omega_h=e^{-h}$，其中 $h=1,2,4,\ldots$。由于这些层级构成
+正整数集的子集，
+$\sum_h e^{-h}\le\sum_{n\ge1}e^{-n}=1/(e-1)$，所以
+推论~\ref{cor:pilot-edits} 中两个常数的界都与层级
+数目无关。

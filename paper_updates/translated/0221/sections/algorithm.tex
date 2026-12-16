@@ -1,0 +1,352 @@
+\section{构造固定向量规则}\label{sec:algorithm}
+
+我们对固定的隐藏权重向量构造命题~\ref{prop:hidden} 中的
+规则。它使用等比舍入，并以相等的
+概率在单选最大值分支和主分支之间作选择。
+最大值分支处理权重集中在一个标号上的情形。主
+分支参照已揭示的权重筛选到达的标号，并将
+具备资格的到达项指派到由这些已揭示权重构造的
+嵌套闭集所形成的各层中。随后可将来自不同层的贪心独立集合并，
+且仍满足可行性。
+
+\subsection{舍入与最大值分支}
+
+固定常数
+\begin{equation}\label{eq:constants}
+ B=2^{32},\qquad \kappa=2^{100},\qquad t=2^{-140},\qquad
+ \eta=2^{-12},\qquad \gamma=\eta/16=2^{-16}.
+\end{equation}
+这里 $B$ 将权重层级分开，$\kappa$ 是
+密度扩张中的秩费用，$t$ 是守卫遮罩和
+资格遮罩共有的稀疏度。退出概率的截断值 $\eta$ 给出
+样本到秩的转换系数 $\gamma$。这些取值为
+第~\ref{sec:accounting} 节中合计的各项损失留出了余地。
+对 $w_e>0$，向下舍入为 $u_e=B^{\lfloor\log_B w_e\rfloor}$，并置
+$u_e=0$（当 $w_e=0$ 时）。定义 $u(Z)=\sum_{e\in Z}u_e$ 以及
+$W=\OPT_M(u)$。在每个坐标的权重揭示
+或到达时，规则对该坐标进行舍入。完整的向量 $u$ 仅用于分析。于是
+\begin{equation}\label{eq:rounding}
+ \OPT_M(w)/B\le W\le\OPT_M(w).
+\end{equation}
+舍入权重越大，优先级越高，权重相同时按固定的
+标号次序打破平局。按优先级对所有正权标号作贪心选择，得到一个独立
+集 $I^*$，其权重为 $W$。它与权重层级的每个初始段的交
+都在该段上满秩，故对相邻层级的权重之差作相应的
+求和即证最优性。
+
+令 $m_*$ 为正权非环元素的最大舍入权重，若
+不存在则取零。\emph{最大值规则}揭示一个等概率独立遮罩，
+接受第一个不在遮罩内且比所有
+已揭示正权非环元素优先级都高的正权非环元素，此后不再接受任何标号。若至少
+有两个正权非环元素，则以 $1/4$ 的概率，优先级最高的
+元素不在遮罩内而次高的元素在遮罩内。在该事件上，只有优先级最高的
+元素能超过阈值，故它在每种次序下都被接受。只有一个
+正权非环元素时，成功概率为 $1/2$。因此在所有情形下都有
+\begin{equation}\label{eq:maximum}
+ \Ex\big[\min_\pi u(A_{\mathrm{max}}(R,\pi))\big]\ge m_*/4.
+\end{equation}
+最终的固定向量规则以相等的概率使用这一规则或下文构造的
+主规则。当最大舍入权重相对于
+舍入后的最优值足够大时，最大值分支提供保证，
+主分支处理其余情形。所有抛币结果，包括未使用的分支
+的抛币结果，都在初始时独立于权重抽取。
+
+\subsection{候选标号与权重组}
+
+对主规则抽取相互独立的遮罩 $H,D,C,T$，各标号间也
+相互独立，相应的入选概率分别为 $1/2,1/4,t,t$。
+各遮罩的作用概述如下。
+\begin{center}
+\begin{tabular}{@{}ccl@{}}
+\toprule
+遮罩 & 概率 & 作用 \\
+\midrule
+$H$ & $1/2$ & 用较高优先级标号的张成集筛选候选标号 \\
+$D$ & $1/4$ & 列出权重组并提供密度数据 \\
+$C$ & $t$ & 为闭集路径提供守卫 \\
+$T$ & $t$ & 独立于路径对在线资格进行稀疏化 \\
+\bottomrule
+\end{tabular}
+\end{center}
+揭示固定向量在 $H\cup D\cup C$ 上的权重，
+并舍弃这些标号。根据引理~\ref{lem:simulation}，这些已揭示的
+权重就是相应的样本坐标。
+单凭属于 $T$ 既不会揭示权重，也不会导致强制拒绝。
+对每个标号 $e$，令 $H_{>e}$ 为 $H$ 中优先级高于
+$e$ 的标号构成的集合。如下定义候选集和一个用于比较的独立集，
+\begin{equation}\label{eq:candidates}
+ U=\{e\notin H:u_e>0,\ e\notin\cl(H_{>e})\},
+ \qquad Y=I^*\setminus H.
+\end{equation}
+完整的集合 $U$ 用于分析，而在获知
+$e$ 的权重时即可计算候选检验的结果。
+
+\begin{lemma}[候选质量]\label{lem:filter}
+集合 $Y$ 独立，$Y\subseteq U$，且
+\begin{equation}\label{eq:candidate-mass}
+ \Ex_H u(Y)=W/2,\qquad \Ex_H u(U)\le W.
+\end{equation}
+\end{lemma}
+\begin{proof}
+对 $e\in I^*$，所有优先级更高的标号一起也不能张成 $e$，因而
+$H$ 中优先级更高的标号也不能将其张成。这证明了 $Y\subseteq U$，相应的期望
+由等概率遮罩得出。给定所有优先级更高的标号
+是否属于 $H$，事件 $e\notin\cl(H_{>e})$ 就已确定。它对 $u(U)$ 的贡献
+所对应的期望权重，等于 $e$ 属于 $H$ 且
+在 $H$ 上按优先级贪心选取时被选中这一事件所对应的期望权重。对正权标号求和。
+得到的 $H$ 上的期望贪心权重至多为 $W$。
+\end{proof}
+
+给定 $H$，\emph{真实权重组}
+\[
+ U_i=\{e\in U:u_e=B^i\},\qquad n_i=|U_i|,\qquad Y_i=Y\cap U_i
+ \quad(i\in\mathbb Z)
+\]
+便已固定。可以略去空组。当下式成立时，称该组\emph{已列出}，
+$D\cap U_i\ne\varnothing$。将已列出的各组编号为 $G_1,\ldots,G_m$，
+次序按权重从低到高，并记 $D_h=D\cap G_h$、$C_h=C\cap G_h$
+以及 $T_h=T\cap G_h$。在到达之前就已完整获知 $D_h,C_h$，
+因为 $D\cup C$ 的每个标号都已揭示，且对它的候选检验仅用到 $H$
+及它自身的权重。算法既不需要完整的 $G_h$，也不需要
+真实的组大小 $n_i$。所有候选标号都是非环元素。
+
+\subsection{密度扩张}
+
+对已列出的组 $h$ 和闭集 $P$，令 $Q_h(P)$ 为使下式
+达到最大值的最大闭集，
+\begin{equation}\label{eq:density-objective}
+ f_h(Z)=|D_h\cap Z|-\kappa\rk(Z)
+ \qquad\text{其中取遍闭集 }Z\supseteq P.
+\end{equation}
+若自变量不是闭集，则先取其闭包。目标函数以所张成的
+$D_h$ 标号的个数为报酬，并按每单位秩 $\kappa$ 计费。
+与进一步的扩张比较可知，新增样本数
+至多为 $\kappa$ 乘以新增秩。另在
+引理~\ref{lem:generators} 中，用望远镜求和论证给出整条路径上所用生成元的个数上界。
+
+这是与主划分相关的“基数减去秩”
+最大化问题经过收缩并限制到样本上所得的形式，参见 Santiago、Sergeev
+和 Zenklusen~\cite[第 3.1 节，式 (1)]{SSZ25}。我们直接证明所需的
+单调性和剩余秩的界。
+
+\begin{lemma}[密度扩张]\label{lem:density}
+式~\eqref{eq:density-objective} 存在最大的最大化元，映射 $Q_h$
+递增，且 $P\subseteq Q_h(P)$。若 $Q=Q_h(P)$，则对每个集合 $Z$，
+\begin{equation}\label{eq:density-residual}
+ |D_h\cap(\cl(Q+Z)\setminus Q)|\le\kappa\rk(Z\mid Q).
+\end{equation}
+\end{lemma}
+\begin{proof}
+函数 $f_h$ 在闭集格上是超模的。计数
+项在交以及并后取闭包这两个运算下是超模的，负的
+秩项则由式~\eqref{eq:rank-submodular} 知为超模。闭集只有有限
+多个。任意两个包含 $P$ 的最大化元的并的闭包仍是
+最大化元，故存在最大的最大化元。
+
+对 $P\subseteq P'$，置 $Q=Q_h(P)$ 和 $Q'=Q_h(P')$。闭集
+$Q\cap Q'$ 对 $P$ 可行，而 $\cl(Q\cup Q')$ 对 $P'$ 可行。
+最优性给出一个不等式，超模性给出反向不等式，
+\[
+ f_h(Q\cap Q')+f_h(\cl(Q\cup Q'))
+       \le f_h(Q)+f_h(Q')
+       \le f_h(Q\cap Q')+f_h(\cl(Q\cup Q')).
+\]
+两处最优性比较均取等号，这表明 $\cl(Q\cup Q')$
+也是 $P'$ 处的一个最大化元。该处最大的最大化元包含 $Q$，如所断言。
+最后，将 $Q$ 与可行闭集 $\cl(Q+Z)$ 在相应目标函数中的取值作比较，
+目标函数见式~\eqref{eq:density-objective}。它们的秩之差为
+$\rk(Z\mid Q)$，从而得到式~\eqref{eq:density-residual}。
+\end{proof}
+
+\subsection{名义路径与守卫}
+
+整数 $k$ 表示一个\emph{辅助时刻}，与到达时间无关。
+置 $F_0(k)=L$（当 $k<0$ 时），并置 $F_0(k)=E$（当 $k\ge0$ 时）。对每个已列出的组，
+置 $a_h=-3h$，并定义按时启用的扩张
+\[
+ Q_{h,k}(P)=
+ \begin{cases}Q_h(P),&k\ge a_h,\\ P,&k<a_h,\end{cases}
+ \qquad(P\text{ 为闭集}).
+\]
+按组号递增的次序，构造各组的\emph{名义}路径和\emph{带守卫}路径
+\begin{equation}\label{eq:paths}
+ X_h(k)=Q_{h,k}(F_{h-1}(k)),\qquad
+ F_h(k)=\cl\bigl(X_h(k)+(C_h\cap X_h(k+1))\bigr).
+\end{equation}
+这样，守卫会在一个标号进入名义路径之前
+一个辅助步就使用该标号。每个密度映射仅用到 $D_h$ 和已知拟阵，每个
+守卫集则使用已揭示标号 $C_h$。因此，这些闭集作为
+$E$ 的子集，在到达之前就可以计算，尽管其中
+某些标号的权重尚未知晓。
+
+\begin{lemma}[路径的性质]\label{lem:paths}
+这些路径随 $k$ 递增，且满足
+\begin{equation}\label{eq:path-inclusions}
+ F_{h-1}(k)\subseteq X_h(k)\subseteq F_h(k)\subseteq X_h(k+1).
+\end{equation}
+它们等于 $E$（当 $k\ge0$ 时）。此外，$X_h(k)=L$（当 $k<a_h$ 时），且
+$F_h(k)=L$（当 $k<a_h-1$ 时）。若 $e$ 是非环元素，则其名义出生时刻
+\[
+ b_h(e)=\min\{k:e\in X_h(k)\}
+\]
+或者为 $a_h$，此时 $e\in Q_h(L)$，或者属于 $[a_h+2,0]$。
+\end{lemma}
+\begin{proof}
+对 $h$ 归纳。映射 $Q_{h,k}$ 关于其自变量
+和 $k$ 都递增，因为启用该映射会将恒等映射替换为一个扩张性的递增
+映射。因此 $X_h$ 递增，进而 $F_h$ 也递增。
+式~\eqref{eq:path-inclusions} 中的前两个包含关系来自扩张性，最后一个则是因为
+定义 $F_h(k)$ 时合在一起的两个集合都在闭集 $X_h(k+1)$ 内。
+由同一递推关系可知，时刻非负时所得为 $E$。
+
+对 $h>1$，有 $a_{h-1}=a_h+3$，且由归纳所得下界知
+$F_{h-1}(k)=L$（当 $k<a_h+2$ 时）。对 $h=1$，此结论也可直接由
+$F_0$ 得出。在 $a_h$ 之前，新映射为恒等映射，这就证明了所断言的
+$X_h$ 和 $F_h$ 的时间下界。在 $a_h$ 和 $a_h+1$，名义闭集
+均为同一闭集 $Q_h(L)$，所以没有非环元素在 $a_h+1$ 出生。
+\end{proof}
+
+\subsection{在线决策}
+
+等概率地独立选取一个奇偶性 $\varepsilon\in\{0,1\}$，并置
+$\widehat F(k)=F_m(k)$。当 $m=0$ 时，取 $\widehat F=F_0$ 并拒绝所有
+到达项。一般地，层的端点为整数
+$b\equiv\varepsilon\pmod2$，其中层 $(b-2,b]$ 的基底为
+$\widehat F(b-2)$。
+规则在每层维护一个集合 $A_b\subseteq\widehat F(b)$，
+它相对于本层的基底 $\widehat F(b-2)$ 独立。
+由于相邻两层共用一个端点，在较早层选取的所有
+标号都在其后每一层的基底内。在
+交替作限制与收缩所得的子式中作贪心选择的做法也见于
+Feldman、Svensson 和 Zenklusen~\cite[第 3 节]{FSZ15}，而这里的嵌套
+闭集来自带守卫的密度路径。
+
+标号 $e$ 到达时，执行以下操作。
+\begin{enumerate}
+ \item 若 $e\in H\cup D\cup C$，或其候选检验未通过，
+ 或其舍入权重未列出，则拒绝。
+ \item 对它所在的已列出的组 $h$，计算 $b=b_h(e)$。除非满足以下各式，否则拒绝，
+ \begin{equation}\label{eq:eligibility}
+ e\in T,\qquad b\ge a_h+2,\qquad b\equiv\varepsilon\pmod2,
+ \qquad e\notin\widehat F(b-2).
+ \end{equation}
+ \item 令 $A_b$ 为先前已接受且指派到该
+ 层的标号组成的集合。接受 $e$ 当且仅当
+ $\rk(\{e\}\mid\widehat F(b-2)+A_b)=1$，接受后将它加入 $A_b$。
+\end{enumerate}
+这些操作使用已揭示数据、到达的标号及其权重、
+种子和先前的决定。特别地，无须知道任何完整的真实权重
+组或未来到达项。
+由引理~\ref{lem:paths}，间隔三步的启用安排使得没有元素
+在 $a_h+1$ 出生。因此，排除基准出生时刻 $a_h$ 后，剩下的恰好是
+满足 $b-2\ge a_h$ 的出生时刻，即在前一层的端点
+密度映射就已启用。图~\ref{fig:paths} 同时展示了
+守卫步骤以及使逐层决策可行的嵌套关系。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex, every node/.style={font=\small},
+ flat/.style={draw=linkblue,rounded corners=2pt,inner sep=7pt}]
+ \node[flat] (prior) {$F_{h-1}(k)$};
+ \node[flat,right=23mm of prior] (nominal) {$X_h(k)$};
+ \node[flat,right=31mm of nominal] (guarded) {$F_h(k)$};
+ \node[above=13mm of guarded] (guard) {$C_h\cap X_h(k+1)$};
+ \draw[->] (prior) -- node[above] {$Q_{h,k}$} (nominal);
+ \draw[->] (nominal) -- node[below] {加入并取闭包} (guarded);
+ \draw[->] (guard) -- (guarded);
+ \node[flat,below=27mm of prior] (leftbase) {$\widehat F(b-2)$};
+ \node[flat,below=27mm of nominal] (middlebase) {$\widehat F(b)$};
+ \node[flat,below=27mm of guarded] (rightbase) {$\widehat F(b+2)$};
+ \draw[->] (leftbase) -- node[above] {$\subseteq$}
+     node[below=1mm,align=center] {层 $(b-2,b]$\\接受 $A_b$} (middlebase);
+ \draw[->] (middlebase) -- node[above] {$\subseteq$}
+     node[below=1mm,align=center] {层 $(b,b+2]$\\接受 $A_{b+2}$} (rightbase);
+\end{tikzpicture}
+\caption{上图中，先作一次密度扩张，再加入来自下一个
+名义时刻的守卫，即得 $F_h(k)\subseteq X_h(k+1)$。下图展示最终路径上
+所选奇偶性对应的两个相邻层。集合 $A_b$
+相对于 $\widehat F(b-2)$ 独立，且位于 $\widehat F(b)$ 中。
+$A_{b+2}$ 相对于后一个基底独立。下图中，
+水平方向的次序为辅助时间，与实际
+到达次序无关。}
+\label{fig:paths}
+\end{figure}
+
+\begin{lemma}[可行性与可测性]\label{lem:feasibility}
+对每个排列，主规则在到达序列的每个前缀处都保持
+所接受的集合独立。该规则可测且仅依赖于
+所允许的信息。
+\end{lemma}
+\begin{proof}
+端点 $b$ 处每个具备资格的标号都属于
+$X_h(b)\subseteq\widehat F(b)$。其所在层接受的集合相对于
+$\widehat F(b-2)$ 独立。按辅助端点递增的次序看，
+此前各层接受的集合都位于该基底闭集内，故用
+当前层作扩充保持独立性。这证明了无论各层的到达项
+如何交错，其并都独立，且对每个前缀也都如此。
+
+所有遮罩都在初始时抽取，且拟阵已知。每个密度
+最大化问题都只涉及有限多个闭集。由引理~\ref{lem:paths}，只需
+在一个有限的整数时刻区间上为至多
+$|E|$ 个已列出的组作计算。正权重的舍入有可数多个可测
+水平集，每个实现的向量只占用有限多个层级。
+其余操作都是有限次秩检验、比较和集合
+运算，打破平局的规则固定。因此它们定义的决策
+可测。零绝不会被取对数，环也通不过
+候选检验。
+\end{proof}
+
+\subsection{整条路径的生成元预算}
+
+至此规则已经完全确定。为了分析它，我们需要给出每次
+密度扩张对路径改变程度的界。若在各个时刻
+分别对秩的增量作估计，同一批样本标号就会反复
+计费。下一个引理为所有时刻选取一组
+生成元。它还对基准出生时刻这一条件所排除的
+独立样本质量给出了上界。
+
+\begin{lemma}[整条路径的生成元预算]\label{lem:generators}
+对每个已列出的组 $h$，存在集合 $J_h\subseteq D_h$ 及递增的
+子集 $J_h(k)\subseteq J_h$，使得
+\begin{equation}\label{eq:generator-budget}
+ X_h(k)=\cl(F_{h-1}(k)+J_h(k)),\qquad
+ |J_h|\le |D_h|/\kappa.
+\end{equation}
+特别地，$\rk(Q_h(L))\le |D_h|/\kappa$。
+\end{lemma}
+\begin{proof}
+在 $a_h$ 之前不需要生成元。依次处理已启用的时刻
+$k=a_h,a_h+1,\ldots,0$。给定先前的生成元，置
+\[
+ P_k=\cl(F_{h-1}(k)+X_h(k-1)).
+\]
+由单调性，$P_k\subseteq X_h(k)$。它在定义
+$X_h(k)$ 的最大化问题中可行，因而
+\begin{align*}
+ \kappa\bigl(\rk(X_h(k))-\rk(P_k)\bigr)
+ &\le |D_h\cap X_h(k)|-|D_h\cap P_k|\\
+ &\le |D_h\cap X_h(k)|-|D_h\cap X_h(k-1)|.
+\end{align*}
+闭集 $R_k=\cl(F_{h-1}(k)+(D_h\cap X_h(k)))$ 包含于
+$X_h(k)$ 中，且其中 $D_h$ 的标号数完全相同。若这里的包含
+为真包含，则 $R_k$ 的秩更小，因为真子闭集的秩
+更小。这样就会改进目标函数值，与
+最优性矛盾。因此 $R_k=X_h(k)$，且相对于 $P_k$ 的扩张有一个
+可从 $D_h\cap X_h(k)$ 中选出的基。
+
+按固定的标号次序选取这样一个基，将它加入生成元。
+由于 $F_{h-1}$ 递增，先前的生成元与
+$F_{h-1}(k)$ 一起就已生成 $P_k$。这就用归纳法证明了第一个恒等式。
+新的生成元互不相同，且其个数满足
+上面所列的不等式。对该式求和时，$D_h$ 的标号数逐项相消，
+得 $|J_h|\le |D_h|/\kappa$。将生成元集合常值延拓
+到 $k>0$。在 $k=a_h$ 时，较低组的闭集为 $L$，由此得到最后一个
+断言。
+\end{proof}
+
+在分析时，我们先考察一个组自身的名义路径。下一
+节将表明，较早各组的守卫保护该组独立样本质量的一个常数比例，
+使其不受较低权重竞争的影响。随后我们
+将这个样本计数转移为未舍弃标号上的秩。较后各组的路径
+扩张将在
+第~\ref{sec:accounting} 节中用一个统一的秩预算来支付。

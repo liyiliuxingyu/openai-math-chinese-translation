@@ -1,0 +1,550 @@
+\section{平衡舍入与度量空间中的实现}\label{sec:rounding}
+
+在分离树上，移动损失为常数量级的平衡子树舍入方法
+已在文献 \cite[第~5.2 节]{BBMN15} 中提出。这里的表述还
+允许内部停放量，并允许给定的父节点总数与
+子节点的旧计数相关。
+
+分配定理允许质量停在内部顶点。我们对子树分配量
+和停放量都作舍入，从根向叶节点推进。
+在每个顶点处，已完成舍入的父节点为其子节点
+及其停放量确定一个整数总数。该总数可与它们的旧计数相关。
+我们的局部核先在每个实现的状态中满足总数要求，再通过
+保持各状态总数不变的交换修复坐标均值。
+
+由此得到的整数停放量可以沿树匹配。在
+不同顶点处匹配的停放量由树上的移动支付。在同一
+顶点处匹配的停放量，若其代表点发生了移动，
+则需要单独使用锚点行程估计。
+
+在本节中，滤过 $\mathcal F_t$ 包含请求
+前缀和独立的划分随机带，与第~\ref{sec:allocation} 节相同。
+它不含另一条专门用于舍入的独立随机带。在时刻
+$t$，所有分数状态和锚点均为 $\mathcal F_t$ 可测的。记
+\[
+ p_v^\circ(t)=q_v(t)-\sum_{i\text{ 为 }v\text{ 的子节点}}q_i(t),
+\]
+其中在叶节点处为空和。我们寻求整数子树计数 $n_v(t)$ 及
+整数停放量 $c_v(t)$，使其满足
+\begin{equation}\label{eq:rounding-invariants}
+ \begin{aligned}
+ n_{\rm root}(t)&=k,&
+ n_v(t)&=c_v(t)+\sum_{i\text{ 为 }v\text{ 的子节点}}n_i(t),\\
+ n_v(t)&\in\{\lfloor q_v(t)\rfloor,\lceil q_v(t)\rceil\},&
+ \E[n_v(t)\mid\mathcal F_t]&=q_v(t),\\
+ c_v(t)&\in\{\lfloor p_v^\circ(t)\rfloor,
+                    \lceil p_v^\circ(t)\rceil\},&
+ \E[c_v(t)\mid\mathcal F_t]&=p_v^\circ(t).
+ \end{aligned}
+\end{equation}
+这些要求只涉及仅给定 $\mathcal F_t$ 时的条件均值。
+若再以祖先节点实际舍入的结果为条件，我们并不要求
+仍具有相同的均值，这样的要求一般会与
+祖先节点给定的整数总数不相容。
+
+\subsection{单个星形的有限舍入核}
+
+\begin{lemma}[给定随机总数的平衡舍入]
+\label{lem:rounding-star}
+设 $a,b\in[0,\infty)^d$，设 $X\in\Z_{\ge0}^d$ 为满足下式的随机向量，
+\[
+ X_i\in\{\lfloor a_i\rfloor,\lceil a_i\rceil\},
+ \qquad \E X_i=a_i.
+\]
+置 $M=\sum_iX_i$。设 $N$ 为任意随机整数，它与
+$X$ 可任意相关，并满足
+\[
+ N\in\left\{\left\lfloor\sum_i b_i\right\rfloor,
+                 \left\lceil\sum_i b_i\right\rceil\right\},
+ \qquad \E N=\sum_i b_i.
+\]
+存在从状态 $(X,N)$ 组成的有限集到向量
+$X'$ 的随机化核，使得对每个状态及核的每个结果，都有
+\[
+ X'_i\in\{\lfloor b_i\rfloor,\lceil b_i\rceil\},
+ \qquad \sum_iX'_i=N.
+\]
+同时对原状态和核取平均，其坐标均值
+满足
+\[
+                         \E X'_i=b_i.
+\]
+令
+\[
+ T=\sum_i|a_i-b_i|,
+ \qquad I=\E|N-M|,
+\]
+则可选取满足下式的核，
+\begin{equation}\label{eq:rounding-star-bound}
+             \E\|X'-X\|_1\le32T+11I.
+\end{equation}
+此外，对任一具有上述均值的平衡随机总数 $N$，总存在
+总数为 $N$、坐标均值为 $b_i$ 的平衡向量，而无须指定
+旧向量 $X$。
+\end{lemma}
+
+\begin{proof}
+本证明中所有期望均在给定的联合分布下取，
+不作独立性假设。置 $l_i=\lfloor b_i\rfloor$ 和
+$u_i=\lceil b_i\rceil$。将 $X_i$ 裁剪至 $[l_i,u_i]$，得到 $Y_i$。
+对每个坐标有
+\begin{equation}\label{eq:rounding-clip}
+                       \E|Y_i-X_i|\le |a_i-b_i|.
+\end{equation}
+事实上，若 $a_i\le b_i$，则不可能发生上端裁剪。下端裁剪或者
+不起作用，或者 $l_i>\lfloor a_i\rfloor$，后一情形下每个可能的 $X_i$
+至多为 $l_i$，而裁剪的期望成本为 $l_i-a_i\le b_i-a_i$。
+若 $a_i\ge b_i$，则可对上端裁剪应用对称的论证。
+这包括目标为整数和端点相等的情形。对式
+\eqref{eq:rounding-clip} 求和得到 $\E\|Y-X\|_1\le T$。
+
+在每个状态下，将 $Y$ 的各坐标限制在整数区间 $[l_i,u_i]$ 中作调整，直到向量的
+和等于 $N$ 的实际值，得到 $Z$。这样的调整总是
+可以实现的，因为允许向量的和遍及
+$\sum_i l_i$ 到 $\sum_i u_i$ 的每个整数，而 $\sum_i b_i$ 的
+上、下取整值均在该区间内。按需只增加坐标，或只减小
+坐标，成本恰为 $|N-\sum_iY_i|$。固定坐标顺序，
+即可使这一选择具有确定性。因此，记 $L=\E\|Z-X\|_1$，则
+\begin{equation}\label{eq:rounding-preliminary}
+ \begin{aligned}
+ L&\le \E\|Y-X\|_1+\E\left|N-\sum_iY_i\right|\\
+  &\le 2T+I,\\
+ D:=\sum_i|\E Z_i-b_i|
+  &\le \sum_i|\E Z_i-a_i|+T
+   \le L+T\le3T+I.
+ \end{aligned}
+\end{equation}
+现在只有 $Z$ 的均值可能不正确。若要求
+$\E[X'_i\mid N]=b_i$，就会迫使 $N=\sum_i b_i$ 在每个
+正概率事件上都成立。我们在给定的
+联合分布下修复均值，同时保持每个状态的实际总数不变。
+
+为了通过有限优化构造这种修复，令
+\[
+ H=\{i:b_i\notin\Z\},\qquad f_i=b_i-l_i\quad(i\in H),
+ \qquad s=\left\lfloor\sum_{i\in H}f_i\right\rfloor.
+\]
+由向上舍入的坐标所组成的子集 $A\subseteq H$ 确定
+一个允许向量。该子集的基数为 $N-\sum_i l_i$，因而为 $s$
+或 $s+1$。若 $\sum_{i\in H}f_i$ 是整数，则只出现 $s$。初步得到的
+向量 $Z$ 在每个原状态中确定这样一个子集 $A_0$。
+
+对每个具有正概率的原状态 $\omega=(X,N)$，考虑所有
+定义在基数符合该状态要求的子集上的概率
+分布。这些分布集合的乘积是非空的有限维紧集。在这个乘积中
+作一次选择，恰好给出一个使观测到的
+总数 $N$ 保持固定的随机化核。在该乘积上极小化
+\begin{equation}\label{eq:rounding-repair-objective}
+ \E|A\mathbin{\triangle}A_0|
+       +10\sum_{i\in H}|\Pr(i\in A)-f_i|.
+\end{equation}
+这里 $|A\mathbin{\triangle}A_0|$ 是发生变化的坐标个数，它
+等于相应整数向量的 $\ell_1$ 变化量。由连续性可知极小值
+存在。在极小点处令 $p_i=\Pr(i\in A)$。因为每个
+结果都有所要求的总数，
+\[
+                 \sum_{i\in H}p_i=\E N-\sum_i l_i
+                                      =\sum_{i\in H}f_i.
+\]
+因而，若仍有偏差，则存在不同的指标 $i,j$
+满足 $p_i>f_i$ 和 $p_j<f_j$。
+
+先设支撑中的某个状态与子集的配对满足 $i\in A$、$j\notin A$。
+在该配对充分小的一部分概率质量 $\varepsilon>0$ 上，将
+$A$ 换成 $A\setminus\{i\}\cup\{j\}$。这保持该状态的总数不变。选取
+$\varepsilon$，使其不大于这两项偏差中的任何一项，也不大于这一
+状态与子集配对的质量。边缘偏差之和下降
+$2\varepsilon$，而式
+\eqref{eq:rounding-repair-objective} 中的首项至多上升 $2\varepsilon$。
+这与极小性矛盾。
+
+在余下的情形中，支撑中没有任何子集包含 $i$ 而不包含 $j$。
+因为 $p_i>f_i>0$，支撑中某个子集 $A$ 同时包含两者。因为
+$p_j<f_j<1$，支撑中某个子集 $B$ 不包含两者中的任何一个。这两个子集的基数
+相差至多一。因此必存在指标 $h\in B\setminus A$，
+否则 $B\subseteq A\setminus\{i,j\}$ 将给出
+$|B|\le|A|-2$。对这两个状态与子集配对，分别在大小相同且充分小的概率质量
+$\varepsilon$ 上作如下改动，
+\[
+ A\longmapsto A\setminus\{i\}\cup\{h\},
+ \qquad
+ B\longmapsto B\setminus\{h\}\cup\{j\}.
+\]
+每次改动都在各自的原状态内进行，且保持该状态的
+总数不变。$h$ 的边缘概率不变，$i$ 的边缘概率减少
+$\varepsilon$，而 $j$ 的边缘概率增加 $\varepsilon$。Hamming 成本
+在式 \eqref{eq:rounding-repair-objective} 中至多上升 $4\varepsilon$，这由
+对称差的三角不等式可知。偏差惩罚
+下降 $20\varepsilon$。这仍是严格改进。这一论证
+允许两个子集分属不同的原状态，对应于
+父节点舍入后的不同值，且不改变那些状态的概率或总数。
+
+因此每个极小点均满足 $p_i=f_i$，对所有 $i\in H$ 成立。其他坐标
+是固定的整数，故相应的向量 $X'$ 具有全部所要求的均值。
+与始终保留 $A_0$ 的核比较，得到
+\[
+                       \E\|X'-Z\|_1\le10D.
+\]
+与式 \eqref{eq:rounding-preliminary} 结合即证得
+\[
+ \E\|X'-X\|_1\le L+10D
+       \le(2T+I)+10(3T+I)=32T+11I.
+\]
+
+为了初始化，在每个状态 $N$ 下任选一个大小符合要求的
+允许子集，并相对于该子集极小化同一个目标函数。
+交换论证仍然证明极小点具有所需的均值，
+因为它只用到了正确的均值和 $N$ 的两个可能值。
+若 $H$ 为空，则 $N=\sum_i b_i$，且唯一允许的向量为 $b$ 本身，
+故无须修复。这也就证明了初始化断言。
+\end{proof}
+
+\subsection{联合舍入过程}
+
+按固定的次序应用引理~\ref{lem:rounding-star}，从根向
+叶节点推进。在内部顶点 $v$ 处，其星形的坐标由
+普通子节点和对应于其停放量的一个额外坐标组成。
+目标向量由 $(q_i)_{i\text{ 为 }v\text{ 的子节点}}$ 和 $p_v^\circ$ 组成，
+各坐标之和为 $q_v$。给定的整数总数是已经生成的
+$n_v$。在叶节点处，直接置 $c_v=n_v$。
+
+时刻零时，置 $n_{\rm root}=k$，并在每个内部顶点处
+依次使用初始化断言。所得的条件均值
+如式 \eqref{eq:rounding-invariants} 所述，这可以按固定次序归纳得到。
+每个结果都满足一致性，故全部停放量之和恰为 $k$。
+对这种初始模拟构型的选择不计移动成本，
+它与实际起始元组的不匹配在下文计入一次成本。
+
+考虑从 $t-1$ 至 $t$ 的一次更新。旧的舍入变量是
+$\mathcal F_{t-1}$ 和独立的舍入随机带的函数。分数
+算法及请求均不依赖于这条带。因此，揭示
+$\mathcal F_t$ 保持这些变量在给定
+$\mathcal F_{t-1}$ 时的条件分布不变。特别地，
+\begin{equation}\label{eq:old-rounding-means}
+ \E[n_v(t-1)\mid\mathcal F_t]=q_v(t-1),
+ \qquad
+ \E[c_v(t-1)\mid\mathcal F_t]=p_v^\circ(t-1).
+\end{equation}
+形式上，若 $U$ 表示独立的舍入随机带，且
+$Z=g(\mathcal F_{t-1},U)$ 是这些变量之一，则给定
+$\mathcal F_t$ 时它的条件分布可由 $g$ 对 $U$ 的不变分布积分得到。
+它对观测数据的依赖已由
+$\mathcal F_{t-1}\subseteq\mathcal F_t$ 固定。这也说明了为何额外的
+舍入随机带不得影响任何分数观测。
+
+现在以截至时刻 $t$ 的分数历史为条件。在星形 $v$ 处，使用
+其旧的子节点计数及停放计数与新生成的
+父节点计数 $n_v(t)$ 的联合分布。这是由已知的过去各核
+和本步已经在 $v$ 上方使用的核所确定的有限分布。由自上而下的
+归纳可知，父节点计数的条件均值为 $q_v(t)$，而
+式 \eqref{eq:old-rounding-means} 给出旧坐标均值。因而
+即使这一新生成的父节点计数可能与所有
+旧的局部计数相关，该引理仍然适用。选取一个使目标最小的有限核，在
+实际遇到的状态下从中抽样。后续各星形不会改变
+已经指派的计数，所以由归纳可得式
+\eqref{eq:rounding-invariants} 中的全部关系联合成立。
+
+这一描述定义的是因果核，并非仅仅给出各个时刻
+互不相干的耦合。每个核使用给定分数历史时的联合分布，
+然后作用于实际得到的局部状态和父节点
+总数。它无须在指定各个祖先节点舍入结果的事件上
+分别施加其边缘目标。在固定的有限时限内，
+相关的请求和划分结果只有有限多个。在 $Y$ 上，
+半径只通过它所确定的有限球起作用，而且只使用有限多次
+插入和退役抽样。因此，对每个相关历史我们都能选取一个
+使目标最小的核，不会产生可测选择
+问题。对概率为零的历史，可任意选择平衡的
+延续方式。在这个阶段，分布策略允许依赖于给定的
+分布和时限。
+
+\begin{proposition}[舍入与度量空间中的实现]\label{prop:rounding}
+采用前面各节所构造的分数分配与锚点，
+其中 $\tau\ge22$。它们容许满足式
+\eqref{eq:rounding-invariants} 的因果舍入，且有
+\begin{equation}\label{eq:rounding-global}
+ N_{\rm rnd}:=\E\sum_{t=1}^H\sum_{v\ne{\rm root}}
+                 r_{|v|-1}|n_v(t)-n_v(t-1)|\le132V.
+\end{equation}
+将整数停放量置于其当前的锚点处，便给出模拟
+构型 $S_t$，每个构型恰有 $k$ 个成员，且包含各自的当前请求。
+相继的构型之间存在匹配，其期望总成本
+至多为
+\begin{equation}\label{eq:rounding-realization}
+                         120N_{\rm rnd}+40T_{\rm anchor}.
+\end{equation}
+因此它们的期望移动量至多为
+$C(V+\ell P+\ell Q)+D$，其中 $C$ 为绝对常数，$D$ 为有限的加性项，
+仅依赖于固定的有限结构。
+\end{proposition}
+
+\begin{proof}
+我们先证明树上的移动估计。对一个内部顶点
+$v$ 及时刻 $t$，定义
+\[
+ T_{v,t}=\sum_{i\text{ 为 }v\text{ 的子节点}}|\Delta q_i(t)|
+                                      +|\Delta p_v^\circ(t)|,
+ \qquad
+ I_{v,t}=\E[|\Delta n_v(t)|\mid\mathcal F_t].
+\]
+以 $\mathcal F_t$ 为条件，局部引理给出
+\[
+ \E\left[\sum_{i\text{ 为 }v\text{ 的子节点}}|\Delta n_i(t)|
+                          +|\Delta c_v(t)|\,\middle|\,\mathcal F_t\right]
+                                  \le32T_{v,t}+11I_{v,t}.
+\]
+由于 $p_v^\circ=q_v-\sum_iq_i$，
+\[
+ T_{v,t}\le2\sum_{i\text{ 为 }v\text{ 的子节点}}|\Delta q_i(t)|
+                                          +|\Delta q_v(t)|.
+\]
+乘以 $r_{|v|}$，对内部顶点和时刻求和，再取
+期望。每个非根顶点作为普通子节点恰出现一次，且
+$\Delta q_{\rm root}=0$。因此
+\begin{equation}\label{eq:rounding-target-sum}
+ \E\sum_{t,v\text{ 为内部顶点}}r_{|v|}T_{v,t}
+                                            \le(2+\tau^{-1})V.
+\end{equation}
+对父节点项作相同的加权得到
+\begin{equation}\label{eq:rounding-parent-sum}
+ \E\sum_{t,v\text{ 为内部顶点}}r_{|v|}I_{v,t}
+                                       \le\tau^{-1}N_{\rm rnd},
+\end{equation}
+因为根的计数固定，而非根的内部顶点组成
+所有非根顶点的一个子集。现在从各局部不等式左端去掉非负的停放量移动
+项，就得到精确的递推关系
+\begin{equation}\label{eq:rounding-absorption}
+ N_{\rm rnd}\le(64+32/\tau)V+(11/\tau)N_{\rm rnd}.
+\end{equation}
+所有和均为有限和。当 $\tau\ge22$ 时，由此得到
+$N_{\rm rnd}\le(128+64/\tau)V\le132V$，从而证明了
+式 \eqref{eq:rounding-global}。特别地，舍入的初始化
+不会引入新的加性变差项。可选取同一个绝对常数 $\tau$
+来同时满足这个阈值和分配定理中的吸收阈值。
+
+接着描述树上的匹配。令进入非根
+顶点 $v$ 的边具有长度 $r_{|v|-1}$。由式
+\eqref{eq:rounding-invariants} 中的一致性恒等式可知，$n_v(t)$ 是
+以 $v$ 为根的子树中的整数停放总数。先将
+$\min\{c_v(t-1),c_v(t)\}$ 对新旧副本在同一顶点处匹配，对每个顶点 $v$ 都如此。
+未匹配的副本确定了总数相等的整数供应量和需求量。
+从叶节点开始，每当供需相遇时就将其抵消，
+并把未抵消的副本送至父节点。在进入 $v$ 的边上，
+输送的副本数恰为 $|\Delta n_v(t)|$，因为这棵子树中的带符号
+不平衡量为 $\Delta n_v(t)$，而抵消后所有
+余下的副本都具有相同的符号。根处的最终不平衡量为零。
+因此沿每个匹配对的路径计算，得到树上总长度恰为
+\begin{equation}\label{eq:rounding-transport-cost}
+                   \sum_{v\ne{\rm root}}r_{|v|-1}|\Delta n_v(t)|.
+\end{equation}
+这也证明了对任意匹配的下界，因为每棵子树的净
+不平衡量必须经过其入边。固定抵消顺序，
+就使得所选的匹配成为当前和前一舍入
+状态的函数。
+
+每个被占据的顶点都有一个当前的有效性见证点。事实上，$c_v(t)>0$
+蕴涵 $p_v^\circ(t)>0$，因为零的唯一平衡舍入结果是零。
+因此 $q_v(t)>0$，再由分配支配关系 $q_v(t)\le C_0m_v(t)$ 可得
+$m_v(t)>0$。于是 $Y$ 中必有某个点具有定义 $v$ 的前缀。
+这也是引理~\ref{lem:park-variation} 的见证点断言。
+在深度为 $j$ 的非根顶点处，见证点到该顶点当前锚点的距离至多为 $20r_j$，
+见引理~\ref{lem:fixed-alphabet}。
+
+考虑一对匹配的旧顶点 $u$ 与新顶点 $v$，满足 $u\ne v$。
+设其最长公共前缀为 $w$，深度为 $j$。若 $j\ge1$，选取
+旧见证点 $y_-$ 对应于 $u$，新见证点 $y_+$ 对应于 $v$。用 $a_-(z)$
+及 $a_+(z)$ 分别表示这一步之前和之后的锚点。
+在相继的两个映射中，两个见证点在第 $j$ 层于 $w$ 处使用
+相同的键。根据固定字母表的构造，该键的两个锚点或者相等，
+或者通过一次显式的重球复用联系起来。在这两种情形中均有
+\[
+ d(a_-(w),a_+(w))\le40r_j.
+\]
+两个见证点都与相应锚点相距至多 $20r_j$，这里考察的是 $w$ 处的锚点。
+它们与各自端点的锚点的距离也分别至多为 $20r_{|u|}$ 及 $20r_{|v|}$。
+由于两个端点的半径至多为 $r_j$，由三角
+不等式得
+\begin{equation}\label{eq:rounding-distinct-anchors}
+ \begin{aligned}
+ d(a_-(u),a_+(v))
+ &\le20r_{|u|}+20r_j+40r_j+20r_j+20r_{|v|}\\
+ &\le120r_j.
+ \end{aligned}
+\end{equation}
+不同端点之间的树路径必经过一条长度为
+$r_j$ 的边。当 $w=u$ 或 $w=v$ 时仍是如此，因为此时路径
+以通向下一深度的边开始。因此，式 \eqref{eq:rounding-distinct-anchors} 中的距离
+至多为 $120$ 乘以这条路径的树上长度。若 $j=0$，则两个锚点
+均属于 $Y$，故它们的距离至多为 $\diam(Y)=r_0$。它们的路径
+经过一条长度为 $r_0$ 的边，即使有一个端点为根也是如此。因此
+得到相同的界。这一推理只用到了被占据的顶点，
+无须任何与不存在的前缀有关的距离断言。
+
+余下只需支付同一个顶点处的副本匹配成本。
+根的锚点固定，故贡献为零。对一个非根顶点
+$v$，设其深度为 $j$，置
+$h_v=\min\{c_v(t-1),c_v(t)\}$。若新旧副本均占据该顶点且其锚点移动，
+则其最后一个标号在该步中被保留。只有重
+标号可以这样移动，且位移至多为 $40r_j$。
+以 $E_{t,j,\lambda}$ 表示标号 $\lambda$ 在这一步中被保留并
+移动这一事件。该事件和两个锚点均为
+$\mathcal F_t$ 可测的。因为 $h_v\le c_v(t)$，无论匹配产生了怎样的
+相关性，均有
+\[
+ \E[h_v\one_{E_{t,j,\lambda}}\mid\mathcal F_t]
+       \le p_v^\circ(t)\one_{E_{t,j,\lambda}}.
+\]
+先对所有深度为 $j$、最后一个标号为 $\lambda$ 的顶点求和，
+便将右端化为
+$b_{t,j,\lambda}\one_{E_{t,j,\lambda}}$，这里采用
+第~\ref{sec:travel} 节中的记号。对各标号、层和时刻求和，所有这些
+同顶点匹配的期望成本便可由 $40T_{\rm anchor}$ 支付。
+结合式 \eqref{eq:rounding-transport-cost} 及不同
+顶点的界，即证得式 \eqref{eq:rounding-realization}。
+
+最后，令 $x$ 为当前请求。分配给它的叶节点满足 $q_v\ge1$，
+这是由定理~\ref{thm:allocation} 得出的，故由平衡性得 $c_v=n_v\ge1$。
+在第 $J$ 层，获分配球键的点与该键的中心相距至多 $20r_J$。
+由于 $40r_J$ 小于
+$Y$ 中的最小正距离，该点即为中心。兜底键的锚点
+也在其对应的点处。因此请求叶节点的锚点恰为 $x$，
+从而模拟构型满足该请求。现在，所断言的最终估计
+由式 \eqref{eq:rounding-global}、\eqref{eq:rounding-realization}
+和命题~\ref{prop:anchor-travel} 得出。
+\end{proof}
+
+\subsection{有限分布的一致综合}
+
+现在可以完成问题设定中关于分布的断言。我们明确给出
+各加性项的核算，因为其不依赖于时限这一点
+对下一节的传递至关重要。
+
+\begin{proof}[命题~\ref{prop:finite-law} 的证明]
+固定有限度量空间 $Y$、服务器数 $k$ 以及初始元组 $s$。
+一次选好绝对的分离因子，使其充分大，以满足
+定理~\ref{thm:allocation} 的要求和 $\tau\ge22$。固定各尺度及
+引理~\ref{lem:fixed-alphabet} 中的有限字母表。这些选择仅依赖
+于 $Y,k$ 及构造中的绝对参数。对给定的
+有限时限下有限支撑的输入分布，选取其隐藏最优
+轨迹，并实施划分、分配、锚点和舍入
+构造。它们的接口给出绝对常数 $C_P,C_A,C_T$ 及
+有限余项 $D_P,D_A,D_T$，使得
+\begin{equation}\label{eq:rounding-budget-summary}
+ \begin{aligned}
+ P&\le C_P\ell Q+D_P,
+       &&\text{由命题~\ref{prop:embedded-cost}},\\
+ V&\le C_A\ell P+D_A,
+       &&\text{由定理~\ref{thm:allocation}},\\
+ T_{\rm anchor}&\le C_T(V+\ell P+\ell Q)+D_T,
+       &&\text{由命题~\ref{prop:anchor-travel}}.
+ \end{aligned}
+\end{equation}
+特别地，分配所用的条件分布是
+隐藏成员在最终在线映射下的条件分布。滤波时对旧的隐藏变量保持旧
+映射，而漂移使用耦合的新旧
+映射，恰如前两个估计所要求的那样。舍入既不
+改变这些观测，也不向划分规则提供信息。
+
+下面清点固定对象及其可能产生的端点费用，见式
+\eqref{eq:rounding-budget-summary}。令 $\mathcal T$ 为完整的有限
+前缀树，令 $d_v$ 为内部顶点的子节点数，
+并令 $L_j$ 为第 $j$ 层的标号槽位数。这些数可能
+很大。它们在分布和时限选定之前就已经固定。
+
+\begin{enumerate}
+\item 在每个固定顶点和秩处，基本跟踪势函数为
+$p(1-p)+(p-p^\circ)^2\in[0,1]$。这类秩、
+标志和端点函数跟踪器的数目有限，以各固定顶点的 $k$ 个秩
+为指标，各自采用分配构造中所用的固定有限个
+版本。它们的容差，包括
+$1/\ell$ 量级的容差，都已固定。由此产生的初始化费用和
+端点费用是 $k$ 和顶点指标的有限函数，
+而与轨迹中的重置次数无关。
+
+在内部顶点处，大小、核心和以及上限尺度均以
+$k$ 的固定倍数为界。各比例变量的定义域取其定义中所用的固定单纯形
+或具有有界 $\ell_1$ 范数的区域。由
+第~\ref{sec:proportions} 节中的原函数界可知，两个比例
+势函数的绝对值都以一个有限量为界，例如
+在增大某个绝对常数后，以 $C\ell k(d_v+1)$ 为界。切换
+势函数以 $Ck$ 为界。初始大小和阶段费用同样
+只涉及这些有界的大小。将有限多个这样的界
+分别乘以其固定的星形权重 $r_{|v|}$ 以及
+局部估计中的固定系数，便得到 $D_A$ 的一个有限的共同取值。
+
+\item 在尺度 $r_j$ 上，每个先导势函数均落在 $[0,2r_jk]$ 中。
+有一个重球模板及有限多个层级模板，
+后者具有固定权重 $e^{-h}$。对每个模板，重球距离斜坡势函数和
+层级未覆盖势函数均位于 $[0,r_jk]$ 中。它们的
+初始及终止贡献以上述各层及各层级上相应的
+$2r_jk$ 和 $r_jk$ 的有限和为界，其中采用
+第~\ref{sec:partitions} 节给出的固定系数。因此 $D_P$ 可
+一致选取。
+
+\item 第~\ref{sec:travel} 节中每个保持的键大小均落在 $[1,k+1]$ 中。
+函数 $-s\log s$ 的仿射切线势函数，在自变量及
+参考值均属于该区间时，绝对值至多为
+$C(k+1)\ell$。第 $j$ 层标号的归一化行程势函数
+非负，且至多为 $Cr_jk$，因为其停放量系数
+$b/\widehat m$ 以绝对常数为界，且其计数
+积分至多为 $k$。因此和式
+\[
+ \sum_{j=1}^J L_j r_j(k+1)\ell
+       \quad\hbox{和}\quad
+ \sum_{j=1}^J L_j r_jk
+\]
+在相差固定系数的意义下给出所有相关端点项的界。
+它们给出 $D_T$ 的一个有限的共同取值，包括其大小跟踪器的
+初始化费用。
+
+\item 舍入过程不产生额外的变差余项，这由式
+\eqref{eq:rounding-global} 可知。其初始构型 $S_0$ 是一个多重集，
+由 $k$ 个取自 $Y$ 的点组成。因此，初始最小匹配距离
+从 $s$ 到 $S_0$ 至多为 $k\diam(Y)$，对每个舍入结果均如此。
+\end{enumerate}
+
+以上清单在每个固定槽位上使用持久状态。秩跟踪器或键跟踪器
+在其标号缺席并于之后重新出现时一直继续运行。复用槽位时
+不会再计入新的初始化额度。阶段的变更
+及归一化的刷新是已经在前述
+估计中支付成本的转移。字母表的大小有界，因为每个层级和尺度
+至多有 $|Y|K^2$ 个相关的名册条目，另有固定的额外槽位
+用于标号排除规则。在相继的插入中重新随机抽样
+不会产生新的树顶点或新的势函数。因此上面的有限
+端点界对所有可能的历史一致成立，而且
+只需对各槽位和各模板求和一次。历史数、
+标号复用次数及时限均不进入 $D_P,D_A,D_T$。
+
+为明确写出最后的组合，置
+\[
+ C_1=120\cdot132+40C_T,
+ \qquad C_2=40C_T,
+ \qquad C_*=C_1C_A+C_2.
+\]
+由命题~\ref{prop:rounding} 与式 \eqref{eq:rounding-budget-summary} 得
+\begin{align*}
+ \E[\text{模拟移动量}]
+ &\le C_1V+C_2\ell P+C_2\ell Q+40D_T\\
+ &\le C_*\ell P+C_2\ell Q+C_1D_A+40D_T\\
+ &\le (C_*C_P+C_2)\ell^2Q
+                +C_*\ell D_P+C_1D_A+40D_T,
+\end{align*}
+其中最后一行用到了 $\ell\ge1$。应用
+引理~\ref{lem:lazy-simulation}，从带标号的实际元组 $s$ 出发。
+由此得到服务相同请求的一个因果强惰性策略，其
+期望成本至多为这一模拟移动量加上初始匹配的
+不匹配量。因此命题~\ref{prop:finite-law} 成立，其中可取绝对
+常数
+\[
+                  a=C_*C_P+C_2
+\]
+以及如下的有限非负常数作为一个例子，
+\begin{equation}\label{eq:rounding-finite-additive}
+ D_0=C_*\ell D_P+C_1D_A+40D_T+k\diam(Y).
+\end{equation}
+由上面的清点结果，可将全部三个余项增大为非负的一致上界。
+因此，式 \eqref{eq:rounding-finite-additive}
+仅依赖于固定的度量、$k$、起始状态及固定的构造，
+与输入分布和时限无关。起始位置重复
+不会造成任何改变，因为模拟构型和
+匹配模拟都将重复的点视为不同的副本。
+\end{proof}

@@ -1,0 +1,517 @@
+\section{停放量的行程}\label{sec:travel}
+
+分配定理控制树顶点之间的移动。另有一项
+成本源于顶点保留其键而该键在度量空间中获得新的
+锚点。我们利用该键中的比较对象质量来支付这项成本，
+其中用一个缓慢更新的大小估计值作归一化。这个估计值
+至关重要，因为在滤波期间保持其系数固定，就能
+使用条件期望，而无须为后验分布的绝对变差
+付费。
+
+本节始终采用
+第~\ref{sec:partitions} 节的树、标号池和映射，分配由
+定理~\ref{thm:allocation} 给出。时刻 $t$ 的状态指针对
+该请求的所有更新完成后的状态。记 $\mu_t$ 为此状态下实际度量上的后验
+计数测度。以下所有乘性常数均为
+绝对常数。加性常数可依赖于固定的有限度量空间、
+$k$、各尺度以及固定的标号池，但与输入分布及其
+时限无关。
+
+\subsection{停放与有效代表点}
+
+对每个树顶点，包括根和叶节点，定义其停放
+量为
+\begin{equation}\label{eq:park-definition}
+ p_{t,v}^{\circ}=q_{t,v}-\sum_{i\text{ 为 }v\text{ 的子节点}}q_{t,i}.
+\end{equation}
+叶节点处的空和为零。分配的可行性保证这些
+数非负。在子树内作望远镜求和得到
+\begin{equation}\label{eq:park-subtree-total}
+ \sum_{w\text{ 为 }v\text{ 的后代}}p_{t,w}^{\circ}=q_{t,v},
+ \qquad \sum_v p_{t,v}^{\circ}=k,
+\end{equation}
+其中每个顶点都算作自身的后代。
+
+\begin{lemma}[停放量的变差与见证点]\label{lem:park-variation}
+在每一步都有
+\begin{equation}\label{eq:park-variation}
+ \sum_v r_{|v|}\lvert\Delta p_v^{\circ}\rvert
+ \le \left(1+\frac1\tau\right)
+       \sum_{v\ne\mathrm{root}}r_{|v|-1}\lvert\Delta q_v\rvert.
+\end{equation}
+若 $q_{t,v}>0$，则 $Y$ 中存在一个点，其当前的键串以
+$v$ 为前缀。称这样的点为 $v$ 的有效性见证点。若
+$|v|=j\ge1$，则每个有效性见证点到相应锚点的距离至多为 $20r_j$，这里的锚点对应于
+$v$ 的最后一个键。
+\end{lemma}
+
+\begin{proof}
+对式 \eqref{eq:park-definition} 取差，并用三角
+不等式，得到
+\begin{align*}
+ \sum_v r_{|v|}\lvert\Delta p_v^{\circ}\rvert
+ &\le \sum_v r_{|v|}\lvert\Delta q_v\rvert
+     +\sum_v r_{|v|}\sum_{i\text{ 为 }v\text{ 的子节点}}
+                                  \lvert\Delta q_i\rvert\\
+ &=\frac1\tau\sum_{v\ne\mathrm{root}}
+                 r_{|v|-1}\lvert\Delta q_v\rvert
+   +\sum_{i\ne\mathrm{root}}r_{|i|-1}\lvert\Delta q_i\rvert.
+\end{align*}
+第一个和中的根项为零，因为其分配量始终为
+$k$。这就证明了式 \eqref{eq:park-variation}，其中也包括根的停放
+量。由界 $q_{t,v}\le C_0m_{t,v}$ 可知 $m_{t,v}>0$，只要
+$q_{t,v}>0$。由于 $Y$ 有限，此时有某个映至 $v$ 下方的点具有
+正的后验计数质量。它就是一个见证点。关于锚点距离的
+断言是引理~\ref{lem:fixed-alphabet} 的一部分，因为一个层键是一个半径至多为
+$20r_j$ 的重球、一个较小的名册球，或一个
+单点集。
+\end{proof}
+
+用非根顶点的最后一个键的锚点代表该顶点处的停放量。用
+$Y$ 中某个固定点代表根。对
+$p_{t,v}^{\circ}$ 作平衡整数舍入，只有在 $p_{t,v}^{\circ}>0$ 时才可能得到正数，因为
+零的下取整和上取整均为零。所以同样的见证点断言
+将适用于第~\ref{sec:rounding} 节中有整数停放量占据的位置。
+
+设 $\Lambda_j^H$ 为第 $j$ 层重标号槽位的固定池。
+对 $\lambda\in\Lambda_j^H$，令 $C_{t,j,\lambda}\subseteq Y$ 为
+当前获分配该层键的点所成的集合，令 $a_{t,j,\lambda}$ 为
+其锚点。未出现的标号具有空区域和任意固定的
+占位锚点。重球优先及互不相交性意味着，在该标号
+出现时，$C_{t,j,\lambda}$ 就是带有该标号的整个重球。
+置
+\begin{equation}\label{eq:label-park-size}
+ \begin{aligned}
+ b_{t,j,\lambda}
+   &=\sum_{\substack{|v|=j\\v\text{ 的最后一个键}=\lambda}}
+                                              p_{t,v}^{\circ},\\
+ M_{t,j,\lambda}
+   &=\sum_{\substack{|v|=j\\v\text{ 的最后一个键}=\lambda}}m_{t,v}
+     =\mu_t(C_{t,j,\lambda}).
+ \end{aligned}
+\end{equation}
+即便槽位未启用，这些定义也使用固定槽位，此时
+两个量都为零。特别地，
+\begin{equation}\label{eq:label-park-domination}
+ 0\le b_{t,j,\lambda}\le C_0 M_{t,j,\lambda},\qquad
+ \sum_{j,\lambda\in\Lambda_j^H}r_j\lvert\Delta b_{j,\lambda}\rvert
+ \le\sum_v r_{|v|}\lvert\Delta p_v^{\circ}\rvert.
+\end{equation}
+第二个不等式可以通过将固定的顶点坐标分组，
+再使用三角不等式得到。即使经历了标号的
+消失和复用，它也仍然成立。
+
+记 $E_{t,j,\lambda}$ 为以下事件，即该标号在相继
+两个状态中都出现，而其锚点发生变化。由
+引理~\ref{lem:fixed-alphabet}，这是在与原重球相交的新重球上显式复用一个重
+标号。特别地，
+\begin{equation}\label{eq:retained-anchor-distance}
+ \one_{E_{t,j,\lambda}}
+ d(a_{t-1,j,\lambda},a_{t,j,\lambda})
+ \le 40r_j\one_{E_{t,j,\lambda}}.
+\end{equation}
+我们要估计的量为
+\begin{equation}\label{eq:anchor-travel-definition}
+ T_{\rm anchor}
+   =\E\sum_{t,j,\lambda\in\Lambda_j^H}
+                  r_j b_{t,j,\lambda}\one_{E_{t,j,\lambda}}.
+\end{equation}
+
+\begin{proposition}[保留锚点的行程]\label{prop:anchor-travel}
+存在绝对常数 $C$ 和有限常数 $D_{\rm anchor}$，
+与输入分布和时限无关，使得
+\begin{equation}\label{eq:anchor-travel-bound}
+ T_{\rm anchor}\le C\bigl(V+\ell P+\ell Q\bigr)+D_{\rm anchor}.
+\end{equation}
+因此，将新的停放量随其保留的锚点一起移动，
+期望成本至多为 $40T_{\rm anchor}$。这一断言中的乘性常数
+均与层数及 $k$ 无关。
+\end{proposition}
+
+证明中要用到一个大小跟踪器和对其旧
+系数的逐点估计。在分析移动势函数之前，我们先将二者建立起来。
+
+\subsection{一个仿射大小跟踪器}
+
+置 $\rho=6/5$。对每个固定的重标号槽位，维护一个参考值
+$\widehat m_{t,j,\lambda}\in[1,k+1]$，它所对应的量为
+$s_{t,j,\lambda}=1+M_{t,j,\lambda}$。初始时将参考值设为
+$s_{0,j,\lambda}$。在随后的每一步中，算出新的
+归属关系和后验大小后，若
+\begin{equation}\label{eq:key-size-comparison}
+ \rho^{-1}\widehat m_{t-1,j,\lambda}
+       \le s_{t,j,\lambda}
+       \le\rho\widehat m_{t-1,j,\lambda};
+\end{equation}
+则保留旧参考值，否则将其刷新为 $s_{t,j,\lambda}$。这样，每个已完成更新的状态
+对其当前的参考值都满足同样的比较关系。即便
+槽位未启用，跟踪器也会继续运行，回收复用槽位不会
+使跟踪器重新启动。
+
+\begin{lemma}[大小刷新预算]\label{lem:key-size-refresh}
+若 $R_{t,j,\lambda}$ 表示刷新事件，则
+\begin{equation}\label{eq:key-size-refresh-budget}
+ \E\sum_{t,j,\lambda\in\Lambda_j^H}
+ r_j\bigl(\widehat m_{t-1,j,\lambda}
+            +\widehat m_{t,j,\lambda}\bigr)\one_{R_{t,j,\lambda}}
+ \le C\ell P+D_{\rm size},
+\end{equation}
+其中 $C$ 是绝对常数，$D_{\rm size}$ 仅依赖于固定的
+度量、尺度、$k$ 和标号池。
+\end{lemma}
+
+\begin{proof}
+用来支付成本的量为切线间隙，等价地，即
+凸函数 $s\log s$ 的 Bregman 散度 \cite{Bregman67}。
+对 $u,s\in[1,k+1]$，在 $u$ 处函数 $f(s)=-s\log s$ 的切线为
+\begin{equation}\label{eq:entropy-tangent}
+ T_u(s)=f(u)+f'(u)(s-u)=u-(1+\log u)s.
+\end{equation}
+它是 $s$ 的仿射函数，斜率的绝对值至多为 $\ell$。一次
+刷新 $u\to s$ 释放的量为
+\begin{equation}\label{eq:entropy-refresh-credit}
+ T_u(s)-T_s(s)=s\log(s/u)-s+u
+       \ge\frac{(s-u)^2}{2\max(s,u)}.
+\end{equation}
+为完整起见，注意若 $s\ge u$，则左端等于
+$\int_u^s(s-z)z^{-1}\,dz$，若 $s\le u$，则左端等于
+$\int_s^u(z-s)z^{-1}\,dz$。用
+$\max(s,u)$ 作为分母的上界，便得到该不等式。当式
+\eqref{eq:key-size-comparison} 不成立时，
+$|s-u|\ge(1-\rho^{-1})\max(s,u)$，所以
+\begin{equation}\label{eq:entropy-relative-credit}
+ T_u(s)-T_s(s)\ge\frac{(1-\rho^{-1})^2}{4}(s+u)
+                         =\frac{s+u}{144}.
+\end{equation}
+
+我们检验这些切线的加权和所需的输入预算。令
+$N_{t,j,\lambda}^{\rm key}$ 为满足以下条件的隐藏成员的实际个数，
+即其第 $j$ 层的键在时刻 $t$ 为 $\lambda$。滤波将
+$\E[N_{t-1,j,\lambda}^{\rm key}\mid\mathcal F_{t-1}]$ 换成
+$\E[N_{t-1,j,\lambda}^{\rm key}\mid\mathcal F_t]$，这里使用旧映射
+和旧参考值。其带符号贡献的条件期望为
+零。漂移随后将这一旧的隐藏计数换成新的计数，
+其中两个计数都以 $\mathcal F_t$ 为条件。
+
+若某个成员映射所得的两个叶节点首次有别的层为 $j_0$，则
+其层键可能不一致的各层的半径之和至多为
+\begin{equation}\label{eq:key-disagreement-sum}
+ \sum_{j\ge j_0}r_j
+       \le\frac{r_{j_0-1}}{\tau-1}
+       =\frac{d_T(\text{旧叶节点},\text{新叶节点})}{\tau-1}.
+\end{equation}
+在一层中，一个成员至多改变两个重槽位的示性变量，一个
+对应离开的键，另一个对应进入的键。将这一点
+逐路径应用于耦合的隐藏轨迹，再取条件
+期望，得到
+\begin{equation}\label{eq:key-count-drift}
+ \E\sum_{t,j,\lambda\in\Lambda_j^H}r_j
+ \left|M_{t,j,\lambda}
+       -\E[N_{t-1,j,\lambda}^{\rm key}\mid\mathcal F_t]\right|
+ \le\frac{2}{\tau-1}P\le2P.
+\end{equation}
+因而，各切线的带符号输入总增量的期望至多为
+$2\ell P$。
+
+切线函数未必非负，但其端点值仍然
+具有一致界，
+\[
+ |T_u(s)|\le(k+1)(1+\ell)
+       \qquad(1\le u,s\le k+1).
+\]
+记 $L_H=\sum_j r_j|\Lambda_j^H|$，这是在选择
+输入分布或时限之前便已固定的有限量。在两个端点处，求和所得
+切线势函数的绝对值均至多为 $(k+1)(1+\ell)L_H$。
+对其在每一步中的带符号变化量作望远镜求和，并用式
+\eqref{eq:entropy-relative-credit}，即证得
+式 \eqref{eq:key-size-refresh-budget}，例如可取
+$C=288$ 及
+$D_{\rm size}=288(k+1)(1+\ell)L_H$。每一步都在作出是否刷新的决定
+之前计入滤波，并不限于自适应
+选出的刷新事件。
+\end{proof}
+
+\subsection{旧停放系数的逐点界}
+
+在已完成更新的状态下，式 \eqref{eq:label-park-domination} 与大小
+比较给出单项界
+\begin{equation}\label{eq:individual-park-coefficient}
+ \frac{b_{j,\lambda}}{\widehat m_{j,\lambda}}
+ \le\rho C_0\frac{M_{j,\lambda}}{1+M_{j,\lambda}}
+ \le\rho C_0.
+\end{equation}
+若对所有层求这一界的和，就会引入
+树高。这里有用的额外约束是，不同深度的停放量
+取自相同的子树分配量。因此，某个点附近的所有较细层次的停放量
+都可计入较粗尺度下一个稍大的球中的比较对象
+质量。与此同时，锚点靠近该点的重球
+包含一个较小的球，给出了归一化因子的下界。
+比较这两个球的质量，即可得到对数级的系数和。
+
+\begin{lemma}[逐点停放系数]\label{lem:park-coefficients}
+固定任一已完成更新的分数状态和任意 $y\in Y$。在每一层，
+若重球中心集中有一个中心落在以 $7r_j$ 为半径、以 $y$ 为中心的球内，则记
+$\lambda_j$ 为该中心的标号。这样的中心是唯一的。那么
+\begin{equation}\label{eq:pointwise-park-coefficients}
+ \sum_{\substack{j:\ d(y,a_{j,\lambda_j})\le7r_j}}
+                \frac{b_{j,\lambda_j}}{\widehat m_{j,\lambda_j}}
+ \le C\ell,
+\end{equation}
+其中 $C$ 为绝对常数，与状态及层数无关。
+\end{lemma}
+
+\begin{proof}
+称和式中的各层为选中层，其分子简记为
+$b_j$。同一层中不同重球中心之间的距离大于
+$100r_j$，这就证明了唯一性。它们的半径至少为 $16r_j$，
+因此选中的重球包含 $B(y,r_j)$。由重球优先及
+大小比较得
+\begin{equation}\label{eq:park-denominator-lower}
+ \widehat m_{j,\lambda_j}
+       \ge\rho^{-1}\bigl(1+\mu(B(y,r_j))\bigr).
+\end{equation}
+这里 $\mu$ 是所固定状态的后验计数测度。
+
+对每一层 $j$，还有如下累积容量估计，
+\begin{equation}\label{eq:cumulative-park-mass}
+ \sum_{\substack{i\ge j\\i\text{ 被选中}}}b_i
+                      \le C_0\mu(B(y,67r_j)).
+\end{equation}
+为证明这一点，考虑左端计入的每一份正停放量。在其
+所处的深度 $i$，一个有效性见证点到相应锚点的距离至多为 $20r_i$，故
+它落在半径为 $27r_i$、中心为 $y$ 的球内。将所有这些停放量按其深度为 $j$ 的
+祖先 $v$ 分组。各组中停放量的和至多为 $q_v$，这由式
+\eqref{eq:park-subtree-total} 可知。每组至少有一个见证点 $z$，
+落在半径为 $27r_i\le27r_j$、中心为 $y$ 的球内。每个具有前缀 $v$ 的点
+在第 $j$ 层都和 $z$ 属于同一个单元，该单元的直径至多为 $40r_j$。
+因此所有这样的点都属于 $B(y,67r_j)$。不同的
+深度为 $j$ 的前缀的区域互不相交，故其后验计数之和至
+多为 $\mu(B(y,67r_j))$。对 $q_v\le C_0m_v$ 求和即证得
+式 \eqref{eq:cumulative-park-mass}。
+
+为显式地对各尺度求和，在每一层置
+\[
+ A_j=1+\mu(B(y,67r_j)),\qquad B_j=1+\mu(B(y,r_j)).
+\]
+两者均介于 $1$ 与 $k+1$ 之间。作延拓，使 $B_j=k+1$ 对 $j\le0$ 成立。
+因为 $\tau\ge2$，故固定的偏移量 $p=7$ 满足 $\tau^p\ge67$，
+从而 $A_j\le B_{j-p}$。于是有
+\begin{equation}\label{eq:park-log-telescope}
+ \sum_{j=1}^J\log(A_j/B_j)
+ \le\sum_{j=1}^J\bigl(\log B_{j-p}-\log B_j\bigr)
+ \le p\log(k+1).
+\end{equation}
+最后一个不等式中消去了相同的中间项，只剩下至多 $p$ 个
+未被消去的正项，每项至多为 $\log(k+1)$，其余
+各项非正。这也包括 $J<p$ 的情形。
+
+至多有 $p\log(k+1)/\log2$ 层满足 $A_j>2B_j$。
+它们的贡献是 $O(\ell)$，这由式
+\eqref{eq:individual-park-coefficient} 得出。将其余的
+选中层划分为以下各组，
+\[
+ G_a=\{j:\ j\text{ 被选中},\ A_j\le2B_j,
+                         \ 2^a\le A_j<2^{a+1}\},
+ \qquad 0\le a\le\lfloor\log_2(k+1)\rfloor.
+\]
+对于非空组，令 $j_a$ 为该组的最小指标，因而它对应于最粗的尺度。
+由式 \eqref{eq:park-denominator-lower}，这一组中的每个分母
+至少为 $2^{a-1}/\rho$。由式
+\eqref{eq:cumulative-park-mass} 得
+\[
+ \sum_{j\in G_a}b_j
+  \le C_0\mu(B(y,67r_{j_a}))
+  =C_0(A_{j_a}-1)\le C_0 2^{a+1}.
+\]
+因此该组的系数之和至多为 $4\rho C_0$。总共
+至多有 $1+\log_2(k+1)$ 组，从而证得
+式 \eqref{eq:pointwise-park-coefficients}。这些断言对
+每个单独的状态和点都成立，无须取平均，也无须以
+将来的请求为条件。
+\end{proof}
+
+\subsection{支付保留锚点的移动成本}
+
+\begin{proof}[命题~\ref{prop:anchor-travel} 的证明]
+使用截断斜坡函数
+\[
+ \kappa(u)=
+ \begin{cases}
+  0,&u\le4,\\
+  (u-4)/3,&4<u<7,\\
+  1,&u\ge7.
+ \end{cases}
+\]
+对已完成更新的状态，定义
+\begin{equation}\label{eq:anchor-potential}
+ \Phi_t=\sum_{j,\lambda\in\Lambda_j^H}
+    r_j\frac{b_{t,j,\lambda}}{\widehat m_{t,j,\lambda}}
+    \int_{C_{t,j,\lambda}}
+           \kappa\!\left(\frac{d(a_{t,j,\lambda},z)}{r_j}\right)
+                                                   \,d\mu_t(z).
+\end{equation}
+这就是对分配给各键的隐藏成员求相同各项
+的和，再取后验期望所得的量。斜坡函数度量
+远离锚点的质量。当在新请求处复用一个重标号时，
+集中的质量远离其旧锚点且靠近其新锚点，
+所以锚点改变使势函数下降。除以保持不变的
+键大小，可使这一降幅与 $r_jb_{t,j,\lambda}$ 相当，
+即与移动费用相当，而非与该费用和比较对象质量的乘积相当。
+
+势函数非负。此外，
+在已完成更新的状态下，归一化积分至多为 $\rho$，故
+\begin{equation}\label{eq:anchor-potential-endpoints}
+ 0\le\Phi_t\le\rho\sum_{j,\lambda\in\Lambda_j^H}r_jb_{t,j,\lambda}
+                         \le\rho k r_0.
+\end{equation}
+最后一个不等式由式 \eqref{eq:park-subtree-total} 得出，因为
+每份停放量都只出现在一个深度，且 $r_j\le r_0$。
+
+现在按指定顺序分解式 \eqref{eq:anchor-potential} 的
+变化量。这是核算所用的顺序，当前的划分和分配
+已可由分数历史得到。各旧参数一直保持不变，
+直至下文指明的相应子步骤。
+
+\paragraph{按旧归属关系及全部旧参数滤波。}
+在 $\Phi_{t-1}$ 的隐藏成员表达式中保留旧位置、
+旧键映射、旧锚点、旧停放量和旧参考值。将
+以 $\mathcal F_{t-1}$ 为条件改为以 $\mathcal F_t$ 为条件。
+各系数及旧映射均为 $\mathcal F_{t-1}$ 可测的。
+因此，由塔式性质，这一带符号势函数变化量的
+条件期望为零。我们在每一步中都进行该比较，
+且比较先于任何刷新事件或锚点事件的选择。
+
+\paragraph{漂移到新的归属关系和新位置。}
+使用现在以 $\mathcal F_t$ 为条件的耦合隐藏轨迹，
+但继续使所有锚点、停放量和大小参考值保持其
+旧值。对层键发生变化的成员，其在各重槽位中可能产生的
+正变化量总和至多为 $C r_j$，这由式
+\eqref{eq:individual-park-coefficient} 及 $0\le\kappa\le1$ 得出。
+将式 \eqref{eq:key-disagreement-sum} 对各成员及各步求和，便可
+用 $CP$ 支付这些项的期望。这包括由划分编辑引起的重球
+归属关系的变化，无论是否有实际移动。
+
+若某个重键下的归属关系不变，则两个斜坡函数项中
+都出现同一个旧锚点。若旧位置为 $y$，新位置为 $z$，
+则
+\begin{equation}\label{eq:anchor-unchanged-key-drift}
+ r_j\frac{b^{\rm old}_{j,\lambda}}{\widehat m^{\rm old}_{j,\lambda}}
+ \left[\kappa\!\left(\frac{d(a^{\rm old}_{j,\lambda},z)}{r_j}\right)
+       -\kappa\!\left(\frac{d(a^{\rm old}_{j,\lambda},y)}{r_j}\right)
+ \right]_+
+ \le\frac{d(y,z)}3
+       \frac{b^{\rm old}_{j,\lambda}}{\widehat m^{\rm old}_{j,\lambda}}
+       \one_{\{d(a^{\rm old}_{j,\lambda},y)<7r_j\}}.
+\end{equation}
+事实上，$\kappa$ 是 $1/3$-Lipschitz 的，且从
+已经等于一的点出发不可能再增加。引理~\ref{lem:park-coefficients} 表明，
+右端各系数之和以 $C\ell$ 为界，这对每个旧点
+$y$ 和旧的分数状态都成立。即使
+在以新历史为条件的耦合中抽取这一 $y$，该逐点界仍然成立。
+我们不要求旧的移动成员与新请求之间相互独立。
+这一步中只有比较对象内指定的移动成员改变实际
+位置。因此对式 \eqref{eq:anchor-unchanged-key-drift} 求和，条件期望成本至
+多为 $C\ell e_x$，总期望成本至多为 $C\ell Q$。
+全部漂移预算为 $C(P+\ell Q)$。
+
+\paragraph{刷新大小参考值。}
+这时，每个积分均使用新的键归属关系和新的
+后验位置，但仍使用旧锚点。对一个标号，将
+该积分记为 $I$，新大小记为 $M$，并记 $s=1+M$。始终有
+$0\le I\le M$。从 $u=\widehat m^{\rm old}$ 刷新至 $s$ 时，
+变化量为
+\[
+ r_j b^{\rm old}I\left(\frac1s-\frac1u\right).
+\]
+若 $s\ge u$，则该量非正。若 $s<u$，则其正部至
+多为 $r_jb^{\rm old}I/s\le r_jb^{\rm old}$。对于已完成更新的旧状态，
+有 $b^{\rm old}\le\rho C_0 u$，这是由式
+\eqref{eq:individual-park-coefficient} 得出的。因此所有正的刷新
+跳跃总计至多为式
+\eqref{eq:key-size-refresh-budget} 中费用的常数倍。这一论证并未假定
+新积分受旧分母控制。
+
+\paragraph{更新停放量。}
+现在新的大小参考值均满足
+$\widehat m^{\rm new}\ge(1+M)/\rho$，无论它们是刷新所得还是保留下来的。
+因而 $I/\widehat m^{\rm new}\le\rho$。将 $b^{\rm old}$
+换成 $b^{\rm new}$，势函数变化量的绝对值至多为
+$\rho r_j|\Delta b|$。由式
+\eqref{eq:label-park-domination} 和 \eqref{eq:park-variation} 得
+期望总预算
+\begin{equation}\label{eq:anchor-park-update-budget}
+ \rho\E\sum_{t,j,\lambda\in\Lambda_j^H}r_j|\Delta b_{j,\lambda}|
+                      \le\rho(1+\tau^{-1})V.
+\end{equation}
+
+\paragraph{更新锚点并收取移动费用。}
+在最终状态中未出现的键，其积分和新停放量均为零，所以
+选取占位锚点没有成本。新出现的键此前
+满足 $b^{\rm old}=0$，因为新标号规则保证它未出现在
+前一个映射中。对它的锚点进行初始化所引起的
+势函数增量至多为
+\[
+ \rho r_j b^{\rm new}=\rho r_j|\Delta b|,
+\]
+这又需要一份变差预算，即式
+\eqref{eq:anchor-park-update-budget} 中的预算。锚点未变的保留
+键的贡献为零。
+
+余下只需考虑一次更新中被保留且移动的重标号，这次更新
+针对请求 $x$，半径为 $r=r_j$。其新锚点为 $x$，旧
+锚点 $a$ 满足 $d(a,x)>8r$，新键区域为整个
+新重球 $C$。置
+\[
+ H=\mu_t(B(x,\gamma_H r)).
+\]
+完成服务的比较对象包含 $x$，所以 $H\ge1$。新重球
+包含这个内球，且包含于 $B(x,D_Hr)$。因此，由重球
+条件 \eqref{eq:heavy-condition} 得
+\begin{equation}\label{eq:anchor-heavy-mass-comparison}
+ H\le M^{\rm new}_{j,\lambda}=\mu_t(C)\le(1+\delta_H)H,
+ \qquad
+ \widehat m^{\rm new}_{j,\lambda}
+       \le\rho(1+M^{\rm new}_{j,\lambda})
+       \le\rho(2+\delta_H)H.
+\end{equation}
+最后一个不等式正是需要内球质量 $H\ge1$ 的地方，
+它计入了归一化时所加的一。
+
+在 $B(x,\gamma_Hr)$ 上，旧斜坡函数取值为一，因为
+$d(a,z)>(8-\gamma_H)r>7r$，而新斜坡函数取值为零，因为
+$d(x,z)\le\gamma_Hr<4r$。在内球之外但仍在 $C$ 内的区域，
+斜坡函数值至多增加一，且该区域的质量至多为
+$\delta_H H$。因此将 $a$ 改为 $x$ 使未归一化
+积分的变化量至多为 $-(1-\delta_H)H$。由于此时已经使用了新停放量和新
+参考值，式 \eqref{eq:anchor-heavy-mass-comparison}
+表明势函数至少下降了
+\begin{equation}\label{eq:retained-anchor-drop}
+ \frac{1-\delta_H}{\rho(2+\delta_H)}\,r b^{\rm new}_{j,\lambda}
+                         \ge\frac14 r b^{\rm new}_{j,\lambda}.
+\end{equation}
+这里用到了绝对常数的选取 $\gamma_H<1/100$ 及
+$\delta_H<1/100$。故即使保留下来的
+停放量仍位于完全相同的树顶点，该支付量的估计也是一致的。
+
+合并五个子步骤，对所有时刻的带符号变化量求和，再
+取期望，得到
+\[
+ \frac14 T_{\rm anchor}
+ \le \E\Phi_0-\E\Phi_T
+       +C(P+\ell Q)+C\ell P+C D_{\rm size}+CV.
+\]
+滤波的贡献已通过条件期望消去，
+而之后自适应选取的、由此产生的后续费用
+则由大小刷新估计支付。利用式 \eqref{eq:anchor-potential-endpoints} 及 $\ell\ge1$
+可得到式 \eqref{eq:anchor-travel-bound}，其中加性常数
+以 $C(D_{\rm size}+kr_0)$ 为界。最后，
+式 \eqref{eq:retained-anchor-distance} 证明了所断言的实际
+锚点位移的界。
+
+所用的尺度求和仅有几何和
+\eqref{eq:key-disagreement-sum} 以及
+引理~\ref{lem:park-coefficients} 中的固定偏移求和与二进求和。它们的常数均与
+树高无关。有限标号池仅影响端点常数
+$D_{\rm size}$，其跟踪器状态持续保存，从而保证
+标号回收复用时不会再次计入初始化额度。
+\end{proof}

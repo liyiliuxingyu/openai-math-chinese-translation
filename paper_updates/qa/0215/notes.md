@@ -10,7 +10,7 @@
 
 - [输入核查](recheck.py)对照上游两份清单的路径、文件大小及 SHA-256，覆盖 22 个数值文件和 57 个构建输入。译库为复核著录另生成的 build/main.bbl 不属于上游清单。以 \(0\le j\le i,\ i+j\le22,\ i-j\equiv0\pmod3\) 为序核对中英文各 52 个精确系数，并比对两张整数系数坐标图及 newc22 的三条散列值。
 - 矩形情形在可写临时副本分别执行 verify_rational.py、verify_construction.py、verify_baseline.py。三项退出码均为零，输出状态为 passed，脚本散列相符，标准输出与生成的 JSON 相同，统一为 LF 后与上游存档逐字节相同。未执行可选的高精度诊断。
-- 本机 Windows 不具备原程序要求的 POSIX fork 环境。方阵证书的两张 GMP 坐标图再生成、有限网格计算与补充界验证交给独立的 certificate-215 作业，提交时尚未取得运行结果。详见[原稿复现说明](../../original/0215/README.md)。完整性检查本身不能验证算术结果。张量构造、从网格到连续情形的推导与误差容许量均不在程序验证范围内。
+- 本机 Windows 不具备原程序要求的 POSIX fork 环境。方阵证书的两张 GMP 坐标图再生成、有限网格计算与补充界验证已在[独立的 Linux 作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49508906205/job/152418186905)中完成。使用 Python 3.12.3 与 G++ 13.3.0，启用断言和未定义行为检测。18 个阶段及补充检验通过，包含完整扇区恒等式、散列和边界区间。见[复算回执](square-ci.json)。详见[原稿复现说明](../../original/0215/README.md)。完整性检查本身不能验证算术结果。张量构造、从网格到连续情形的推导与误差容许量均不在程序验证范围内。
 
 ## 校读要点
 

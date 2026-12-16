@@ -135,6 +135,50 @@ def doubled_comparison(s):
 
 
 def features(s):
+    s = s.replace(r"i\text{ a side}", r"i\text{ 为侧指标}")
+    s = s.replace(r"\text{有主导子节点}", r"\text{a dominant child}")
+    s = s.replace(r"\text{ 为闭集}", r"\text{ a flat}")
+    s = s.replace(r"\text{$d$ 在某个满足 }p_{b-1}<\eta\text{ 的步骤退出}", r"\text{$d$ exits at a step with }p_{b-1}<\eta")
+    s = s.replace(r"\text{通常步骤中守卫比特的状态}", r"\text{ordinary guard-bit status}")
+    s = s.replace(r"\text{含有该文字且大小为 $u$ 的活动新增子句}", r"\text{active added size-$u$ clauses containing this literal}")
+    s = s.replace(r"\text{走分支 $1$ 且处理大小 }", r"\text{branch-$1$ steps processing size }")
+    s = s.replace(r"\one_{\text{良好}}", r"\one_{\mathrm{good}}")
+    s = s.replace(r"\Pr[\text{非良好}]", r"\Pr[\mathrm{not\ good}]")
+    if "(middlebase)" in s and "(guarded)" in s:
+        s = s.replace("{加入并取闭包}", "{adjoin and close}").replace("{层 $(b", "{layer $(b")
+        s = s.replace(r"\\接受 $A_", r"\\accept $A_")
+    s = s.replace(r"完整记录生成的 $\sigma$ 代数", r"完整记录生成的 sigma 代数")
+    if "(simulate)" in s and "(suffix)" in s:
+        for translation, source in (
+                (r"规范的 $(n,k,d)$\\请求计数器 $t$", r"Canonical $(n,k,d)$\\Request counter $t$"),
+                (r"模拟构造器 $P$\\转移次数上限\\$g(t)$ 次", r"Capped simulation\\of constructor $P$\\$g(t)$ transitions"),
+                ("用标号 $1$ 服务", "Serve with label $1$"),
+                (r"构造完成的表\\及参数", r"Completed table\\and parameters"),
+                (r"首次成功时\\激活\\此后成功时\\推进状态", r"First success:\\activate\\Later successes:\\advance state"),
+                (r"保留后缀状态\\供下个请求使用。", r"Retain suffix state\\for the next request."),
+                (r"首次成功时刻\\$t_*=2^{T_P}-1$。", r"First success:\\$t_*=2^{T_P}-1$."),
+                (r"尚未\\停机", r"not\\halted"), ("已停机", "halted")):
+            s = s.replace(translation, source)
+    if "(fallback)" in s and "(shadow)" in s:
+        for translation, source in (
+                ("固定的原始时期", "Fixed raw epoch"),
+                (r"确定性过滤器\\在整个 $E$ 内运行", r"Deterministic filter\\runs throughout $E$"),
+                ("完整保留字", "Full kept word"),
+                (r"虚拟查表模式\\ $w_E$ 的前缀", r"Virtual table mode\\prefix of $w_E$"),
+                (r"完整查表影子副本\\在 $w_E$ 上成本为 $V_E$", r"Full table shadow\\on $w_E$; cost $V_E$"),
+                (r"标记备用方案\\余下成本", r"Marking fallback\\remaining cost"),
+                (r"发生切换意味着\\$V_E\ge(M+1)\delta\ge F$。", r"A switch implies\\$V_E\ge(M+1)\delta\ge F$."),
+                ("保留的请求", "kept requests"), (r"切换前\\比特相同", r"same bits\\before switch"),
+                (r"第 $M+1$ 次\\正长度移动后", r"after positive\\move $M+1$"),
+                (r"切换后的\\原始请求", r"raw requests\\after switch")):
+            s = s.replace(translation, source)
+    # 0219: retain exact labels for posterior updates, switch directions and permutations.
+    s = s.replace(r"\xrightarrow{\text{滤波}}", r"\xrightarrow{\mathrm{filtering}}")
+    s = s.replace(r"\xrightarrow{\text{漂移}}", r"\xrightarrow{\mathrm{drift}}")
+    for first, second in (("I", "II"), ("II", "I")):
+        s = s.replace(r"\text{ 时从 "+first+" 切换到 "+second+"}", r"\text{ is an "+first+"-to-"+second+" switch}")
+        s = s.replace(r"\text{存在主导子节点且所用规则为 "+first+"}", r"\text{a dominant child exists and the rule is "+first+"}")
+    s = s.replace(r"\pi\text{ 为 }[k]\text{ 的置换}",r"\pi\text{ a permutation of }[k]")
     # The effective-class restriction is a mathematical condition. Use
     # the same token for its two renderings, never drop this annotation.
     s = s.replace(r"\text{有效}", r"\mathrm{effective}")
@@ -462,13 +506,13 @@ def compare(original, translated, *, pending=()):
                     "\\bibliographystyle{plain}\n\\bibliography{references}")
     if separate_bib:
         main_source += "\n" + read(original / "latex/references.tex")[0]
-    bib = re.search(r"\\bibliography\{(references(?:/references)?|refs|bibliography)\}", main_source)
+    bib = re.search(r"\\bibliography\{(references(?:/references|/literature)?|refs(?:/sources)?|bibliography)\}", main_source)
     bibtex = bool(bib)
     if bibtex:
         bibfile = bib[1] + ".bib"
         styles = re.findall(r"\\bibliographystyle\{([^}]+)\}", main_source)
         if len(styles) != 1 or (styles[0],bib[1]) not in {
-            ("alpha","references"), ("alphaurl","references/references"), ("amsplain","references/references"), ("amsplain","references"), ("abbrv","references"), ("plain","references"), ("plain","refs"), ("plainnat","references"), ("plainnat","bibliography")
+            ("alpha","references"), ("alphaurl","references/references"), ("amsplain","references/references"), ("amsplain","references"), ("abbrv","references"), ("plain","references"), ("plain","refs"), ("plain","references/literature"), ("plain","refs/sources"), ("plainnat","references"), ("plainnat","bibliography")
         }:
             raise ValueError("Unexpected BibTeX style or bibliography path")
         style = styles[0]
@@ -499,6 +543,8 @@ def compare(original, translated, *, pending=()):
         # Standalone PDF originals redrawn as editable TikZ. Preserve
         # the placement, source width, figure caption and reference target.
         figures = {
+            "sections/02_restriction.tex": (("reverse_paths", r"\textwidth"),),
+            "latex/sections/02_setup.tex": (("parked_tree", r".94\textwidth"), ("budget_flow", r".98\textwidth")),
             "sections/00_introduction.tex": (("proof-map", r"\textwidth"), ("potential-replacement", r"\textwidth")),
             "sections/09_ledger.tex": (("proof-map", r"\textwidth"), ("potential-replacement", r"\textwidth")),
             "sections/linearization.tex": (("depth-blocks", r".95\linewidth"),),
@@ -520,8 +566,9 @@ def compare(original, translated, *, pending=()):
                 diagram, digest = read(translated / (key + ".tikz"))
                 if not HAN.search(diagram) or len(TIKZ.findall(diagram)) != 1:
                     errors.append([name, "missing translated TikZ figure", fig])
+                base = original.parent if name == "sections/02_restriction.tex" and fig == "reverse_paths" else original
                 files[key + ".pdf"] = dict(target=key + ".tikz",
-                    source_sha256=hashlib.sha256((original / (key + ".pdf")).read_bytes()).hexdigest(),
+                    source_sha256=hashlib.sha256((base / (key + ".pdf")).read_bytes()).hexdigest(),
                     translation_sha256=digest, counts=dict(redrawn_figures=1))
                 totals["redrawn_figures"] += 1
                 b = b.replace(new, old)
@@ -559,6 +606,9 @@ def compare(original, translated, *, pending=()):
             for heading in re.findall(r"\\newtheorem\{[^}]*\}(?:\[[^]]*\])?\{([^}]*)\}", b):
                 if not HAN.search(heading):
                     errors.append([name, "untranslated theorem name", heading])
+        if name == "common.tex" and r"\usepackage{mathpazo}" in a and r"\newcommand{\CNF}" in a:
+            if preamble(a) != preamble(b):
+                errors.append([name, "math macros, theorem or equation numbering"])
         if name == "latex/common.tex":
             # Math declarations and theorem names were checked above.
             # Exclude only the engine-specific front matter of 0219.
@@ -581,6 +631,8 @@ def compare(original, translated, *, pending=()):
                 # Check style and path separately; only normalize the citation loader.
                 if bib[1] == "bibliography":
                     a = a.replace(r"\bibliography{bibliography}", r"\bibliography{references}")
+                if bib[1] in ("references/literature", "refs/sources"):
+                    a = a.replace(r"\bibliography{" + bib[1] + "}", r"\bibliography{references}")
                 if bib[1] == "refs":
                     a = a.replace(r"\bibliography{refs}", r"\bibliography{references}")
                 if style == "plainnat":

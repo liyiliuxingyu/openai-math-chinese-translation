@@ -1,0 +1,240 @@
+\section{每种到达次序下的秩与收益}\label{sec:accounting}
+
+现在从引理~\ref{lem:transfer} 的名义秩保证
+过渡到实际贪心报酬。最终各层上的一个秩统计量将
+在所有抛币结果固定时给出每种到达次序下的下界。随后我们
+在整条辅助时间轴上使用一个生成元预算，
+比较最终层与名义层。只有在完成这些确定性比较之后，
+我们才对独立检验稀疏化及其他遮罩取平均。
+
+\subsection{同时成立的秩下界}
+
+固定所有权重和抛币结果。对已列出的组 $h$，记
+$S_{h,b}=P_{h,b}\setminus O$，并定义与次序无关的统计量
+\begin{equation}\label{eq:actual-rank-statistic}
+ \lambda_h=\sum_b\rk\bigl(T_h\cap S_{h,b}\mid
+                   \widehat F(b-2)+K_{h,b}\bigr).
+\end{equation}
+对 $b$ 求和时使用选定的奇偶性，非平凡的有限
+范围之外的项为零。每个求和项度量的是经过检验且
+未观测的第 $h$ 组标号在收缩前一个最终闭集
+和所有较低权重检验竞争者后所剩的秩。它依赖于抛币结果，但不
+依赖于到达次序。令 $N_{\ge h}(\pi)$ 为舍入权重
+至少达到 $G_h$ 的权重的被接受标号数。
+
+\begin{lemma}[关于次序一致的秩界]\label{lem:all-orders}
+对所有抛币结果的每个实现以及每个排列 $\pi$，
+\begin{equation}\label{eq:all-orders}
+ N_{\ge h}(\pi)\ge\lambda_h.
+\end{equation}
+\end{lemma}
+\begin{proof}
+在端点 $b$ 处，令 $F=\widehat F(b-2)$，并令 $E_b$ 为该层所有
+具备资格的标号组成的集合。无论到达次序如何，也无论与其他层的到达项如何交错，
+该层最终的贪心集 $B_b$ 都是 $E_b$ 相对于 $F$ 的基。
+将 $B_b=L_b\sqcup H_b$ 划分为所选标号中权重严格低于
+$G_h$ 的权重的标号和其余标号两部分。由独立性和张成性得到
+\[
+ |H_b|=\rk(H_b\mid F+L_b)=\rk(E_b\mid F+L_b).
+\]
+$T_h\cap S_{h,b}$ 中位于 $F$ 之外的每个元素都具备资格。位于 $F$ 中的元素
+对秩没有贡献。又有 $L_b\subseteq K_{h,b}$，因为每个被接受的较低权重
+标号的检验比特都为正，且其名义出生时刻为 $b$，这是就较低的某个
+已列出的组而言的。于是
+\[
+ |H_b|\ge\rk(T_h\cap S_{h,b}\mid F+L_b)
+        \ge\rk(T_h\cap S_{h,b}\mid F+K_{h,b}).
+\]
+对各层求和即证式~\eqref{eq:all-orders}。将未选取
+或已舍弃的标号计入 $K_{h,b}$ 只会削弱这一界。
+\end{proof}
+
+\subsection{后续路径扩张的统一预算}
+
+\begin{lemma}[秩代价的望远镜求和]\label{lem:rank-cost}
+对每个已列出的组 $h$，名义统计量 $z_h$ 满足
+\begin{equation}\label{eq:rank-cost}
+ \sum_b\rk(S_{h,b}\mid\widehat F(b-2)+K_{h,b})\ge z_h-c_h,
+ \qquad
+ c_h=|C_h|+\sum_{j>h}\bigl(|C_j|+|D_j|/\kappa\bigr).
+\end{equation}
+\end{lemma}
+\begin{proof}
+选取引理~\ref{lem:generators} 中的生成元集合，并置
+\[
+ J=C_h\cup\bigcup_{j>h}(C_j\cup J_j).
+\]
+这一个集合就满足 $|J|\le c_h$，且对每个整数 $k$，
+\begin{equation}\label{eq:common-generator-set}
+ X_h(k)\subseteq\widehat F(k)\subseteq\cl(X_h(k)+J).
+\end{equation}
+事实上，起始组的守卫包含于 $C_h$。在此后每个
+组中，其整条密度路径使用 $J_j$ 的若干部分，其守卫
+包含于 $C_j$。对各组进行归纳可同时证明
+所有时刻的第二个包含关系。集合 $J$ 可以依赖于遮罩的实现。
+
+在端点 $b$ 处，简记 $A=X_h(b-2)+K_{h,b}$ 以及 $S'=S_{h,b}$。
+式~\eqref{eq:rank-cost} 左边的条件集位于
+$A$ 和 $\cl(A+J)$ 之间。由此产生的秩损失至多为
+\begin{align}
+ \rk(S'\mid A)-\rk(S'\mid A+J)
+ &=\rk(J\mid A)-\rk(J\mid A+S')\notag\\
+ &\le\rk(J\mid X_h(b-2))-\rk(J\mid X_h(b)).
+ \label{eq:rank-telescope-step}
+\end{align}
+上面的不等式来自沿以下嵌套集合两次应用条件
+秩的递减性，
+\[
+ X_h(b-2)\subseteq A\subseteq A+S'\subseteq X_h(b):
+\]
+最后一个包含关系由 $K_{h,b}\subseteq F_{h-1}(b)$ 和
+$P_{h,b}\subseteq X_h(b)$ 得出。具体地，
+$\rk(J\mid A)\le\rk(J\mid X_h(b-2))$ 且
+$\rk(J\mid A+S')\ge\rk(J\mid X_h(b))$。
+对
+式~\eqref{eq:rank-telescope-step} 的右边按照所选奇偶性求和，逐项相消后至多为
+$\rk(J)\le |J|$。由于所有差都非负，可以把缺少的端点
+补上。这就证明了式~\eqref{eq:rank-cost}，既无须
+$J$ 独立，也无须给每一层单列预算。
+\end{proof}
+
+\subsection{独立稀疏化与分组估计}
+
+前两个引理对每个实现和每种
+到达次序同时适用。我们现在对所考察组的检验比特取平均，这些比特
+没有参与构造该组的路径或较低权重竞争集。
+
+\begin{lemma}[独立的检验稀疏化]\label{lem:thinning}
+对已列出的组 $h$，令 $\mathcal F_{-h}$ 由 $H,D,C$、
+奇偶性 $\varepsilon$ 和 $G_h$ 之外所有标号是否属于检验遮罩的信息生成。
+则
+\begin{equation}\label{eq:test-thinning}
+ \Ex[\lambda_h\mid\mathcal F_{-h}]
+ \ge t\sum_b\rk(S_{h,b}\mid\widehat F(b-2)+K_{h,b})
+ \ge t(z_h-c_h).
+\end{equation}
+\end{lemma}
+\begin{proof}
+组 $G_h$ 由 $H,D$ 和固定的权重确定。所有路径
+都依赖于 $H,D,C$ 且不依赖于 $T$。出生集 $P_{h,b}$ 还用到
+奇偶性。$O=D\cup C$ 的定义不涉及 $T$，且 $K_{h,b}$ 仅用到较低各组的检验
+比特。因此这些集合以及 $z_h$ 和 $c_h$ 都关于
+$\mathcal F_{-h}$ 可测，而 $T_h$ 的各比特仍为相互独立的
+参数为 $t$ 的 Bernoulli 比特。
+
+给定 $\mathcal F_{-h}$，对
+式~\eqref{eq:test-thinning} 中每个稀疏化之前的秩选取一个固定的独立见证。它与
+$T_h$ 的交相对于同一基底仍然独立，且交的期望大小为 $t$ 乘以
+见证的大小。线性性证明了第一个不等式，而
+引理~\ref{lem:rank-cost} 证明了第二个。这里没有以任何已选定的次序为
+条件。
+\end{proof}
+
+回到真实权重指标。对已列出的真实组 $U_i=G_h$，令
+$\lambda_i=\lambda_h$ 和 $c_i=c_h$。若未列出该组，则两者均置为零，
+与 $z_i$ 的处理相同。给定 $H$，用所有真实组上的计数给出代价的逐点
+上界，无论这些组是否已列出，
+\[
+ c_i\le |C\cap U_i|+
+      \sum_{\ell>i}\left(|C\cap U_\ell|+\frac{|D\cap U_\ell|}{\kappa}\right).
+\]
+此后才取期望。在所给条件下各遮罩的概率不变，
+所以
+\begin{equation}\label{eq:expected-cost}
+ \Ex[c_i\mid H]\le t n_i+(t+1/\kappa)\sum_{\ell>i}n_\ell.
+\end{equation}
+密度遮罩的精确贡献应为 $1/(4\kappa)$，这里为方便起见取较大的
+系数。由引理~\ref{lem:transfer} 和
+引理~\ref{lem:thinning} 现在可知，对于每个真实组，若其大小满足
+$n_i\ge\kappa$，则
+\begin{equation}\label{eq:group-payoff}
+ \Ex[\lambda_i\mid H]\ge\frac t\kappa
+ \left(\gamma|Y_i|-(2^{-23}+t\kappa)n_i
+       -(1+t\kappa)\sum_{\ell>i}n_\ell\right).
+\end{equation}
+尽管不同的 $\lambda_i$ 可能依赖于彼此的检验比特，
+各自的稀疏化计算都成立。无须声称独立性就可以对
+它们的期望求和。
+
+\subsection{加权和与最终常数}
+
+令 $A_{\mathrm{main}}(R,\pi)$ 为主规则接受的集合，令
+$\mathcal A(H)=\{i:n_i\ge\kappa\}$ 为所分析的真实组的指标集。对真实
+权重指标 $i$，令 $N_i(\pi)$ 计数被接受且权重至少为 $B^i$ 的标号。
+由引理~\ref{lem:all-orders}，约定未列出的组上 $\lambda_i=0$，可得
+$\lambda_i\le N_i(\pi)$ 对每个 $\pi$ 同时成立。每个被接受的
+权重 $B^\ell$ 对累计加权计数的贡献至多为
+$\sum_{i\le\ell}B^i=B^\ell B/(B-1)<2B^\ell$。
+因此逐点有下列不等式，
+\begin{equation}\label{eq:minimum-before-expectation}
+ \min_\pi u(A_{\mathrm{main}}(R,\pi))
+       \ge\frac12\sum_{i\in\mathcal A(H)} B^i\lambda_i.
+\end{equation}
+在取任何期望之前就已经对次序取了最小值。
+
+将式~\eqref{eq:group-payoff} 乘以 $B^i$，并对所分析的各组求和。
+利用下式估计较高权重的代价，
+\[
+ \sum_{i\in\mathcal A(H)}B^i\sum_{\ell>i}n_\ell
+ \le\sum_\ell n_\ell\sum_{i<\ell}B^i
+ =\frac1{B-1}\sum_\ell B^\ell n_\ell.
+\]
+由式~\eqref{eq:constants} 中的常数可得
+\begin{equation}\label{eq:error-constant}
+ 2^{-23}+t\kappa+\frac{1+t\kappa}{B-1}<2^{-21}.
+\end{equation}
+例如，$t\kappa=2^{-40}$，且分式项小于
+$2^{-30}$，这些界已经给出了上列严格不等式。
+结合式~\eqref{eq:minimum-before-expectation} 即得
+\begin{equation}\label{eq:conditional-main-payoff}
+ \Ex\left[\min_\pi u(A_{\mathrm{main}}(R,\pi))\given H\right]
+ \ge\frac{t}{2\kappa}\left(
+       \gamma\sum_{i\in\mathcal A(H)}B^i|Y_i|-2^{-21}u(U)\right).
+\end{equation}
+
+设 $W>0$，于是 $m_*>0$。忽略较小的真实组所造成的损失至多为
+\begin{equation}\label{eq:small-groups}
+ \sum_{i\notin\mathcal A(H)}B^i|Y_i|
+ \le\kappa\sum_{B^i\le m_*}B^i<2\kappa m_*.
+\end{equation}
+若 $m_*\le W/(8\kappa)$，则由引理~\ref{lem:filter} 及
+式~\eqref{eq:small-groups} 得
+\[
+ \Ex_H\sum_{i\in\mathcal A(H)}B^i|Y_i|\ge W/4,
+ \qquad \Ex_H u(U)\le W.
+\]
+由于 $\gamma=2^{-16}$，有
+$\gamma/4-2^{-21}=7\cdot2^{-21}\ge\gamma/8$。因此
+\begin{equation}\label{eq:main-branch-guarantee}
+ \Ex\big[\min_\pi u(A_{\mathrm{main}}(R,\pi))\big]
+       \ge \frac{t\gamma}{16\kappa}W.
+\end{equation}
+若 $m_*>W/(8\kappa)$，则最大值分支给出的报酬期望超过
+$W/(32\kappa)$，见式~\eqref{eq:maximum}。
+
+\begin{proof}[命题~\ref{prop:hidden} 和定理~\ref{thm:main} 的证明]
+以相等概率选取两个分支。在上述第一种情形中，
+混合之后主分支贡献至少 $t\gamma W/(32\kappa)$。
+在第二种情形中，最大值分支贡献超过
+$W/(64\kappa)$，大于同一目标值。对
+每个包括分支选择在内的完整种子分别对次序取最小值，
+因此等概率混合面对依赖于分支的次序仍然有效。
+被接受的真实权重不小于其舍入权重。由
+式~\eqref{eq:rounding}，所得的固定向量报酬比例为
+\[
+ \frac{t\gamma}{32\kappa B}
+      =2^{-140-16-5-100-32}=2^{-293}.
+\]
+当 $W=0$ 时，基准值为零，结论立即成立。
+可行性和可测性来自引理~\ref{lem:feasibility} 以及
+最大值分支显然具有的相应性质。这就证明了
+命题~\ref{prop:hidden}。揭示遮罩由初始种子选取，
+独立于权重，故引理~\ref{lem:simulation}
+证明了定理~\ref{thm:main}，并且所宣布的常数还留有裕量。
+
+如上所述，这一构造涵盖了底集为空、有环、秩为零、取值相同以及
+取值为零的情形。即使分布的支撑无界，每个实际得到的权重向量
+也都有有限值。只需最优值的期望
+有限即可，环的取值永远不会被接受，
+故不需要另加矩条件。
+\end{proof}

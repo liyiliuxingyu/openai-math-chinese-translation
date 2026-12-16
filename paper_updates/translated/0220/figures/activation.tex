@@ -1,0 +1,38 @@
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw=black!65,rounded corners=2pt,align=center,
+    inner sep=6pt,text width=3.1cm,minimum height=1.05cm},
+  flow/.style={-{Latex[length=2mm]},thick}
+]
+\node[box,fill=black!3] (input) at (0,0)
+  {规范的 $(n,k,d)$\\请求计数器 $t$};
+\node[box,fill=blue!5] (simulate) at (4.7,0)
+  {模拟构造器 $P$\\转移次数上限\\$g(t)$ 次};
+\node[box,fill=orange!8] (failure) at (9.4,0)
+  {用标号 $1$ 服务};
+\node[box,fill=blue!5] (output) at (4.7,-2.4)
+  {构造完成的表\\及参数\\$S=O(g(t)+1)$};
+\node[box,fill=blue!5] (suffix) at (9.4,-2.4)
+  {首次成功时\\激活\\此后成功时\\推进状态};
+\node[align=center,text width=3.7cm,font=\footnotesize] (state) at (9.4,-4.05)
+  {保留后缀状态\\供下个请求使用。};
+\node[align=left,text width=3.6cm] at (0,-2.4)
+  {$g(t)=\lfloor\log_2(t+1)\rfloor$\smallskip\\
+   首次成功时刻\\$t_*=2^{T_P}-1$。};
+\draw[flow] (input) -- (simulate);
+\draw[flow] (simulate) -- node[above,align=center,font=\footnotesize]{尚未\\停机} (failure);
+\draw[flow] (simulate) -- node[right,font=\footnotesize]{已停机} (output);
+\draw[flow] (output) -- (suffix);
+\draw[flow] (suffix.south) -- (state.north);
+\end{tikzpicture}
+\caption{每次请求都支付一次重新进行的有上限模拟的费用。激活前，
+仅用一个固定标号服务请求。激活后，完整表的
+显式大小符合当前预算，后缀例程推进其
+持久保存的状态，仅在规定的时期边界处重置。
+构造用时 $T_P$ 和激活时刻 $t_*$ 是
+依赖于实例的有限量，其大小计入加性
+移动项。}
+\label{fig:activation}
+\end{figure}

@@ -53,10 +53,22 @@ def verify():
             src=directory/item['path'].removeprefix(index['source_dir']+'/')
             data=src.read_bytes()
             check(hashlib.sha1(b'blob %d\0'%len(data)+data).hexdigest()==item['sha'],str(src))
-    with (root/'catalogue-748.csv').open(encoding='utf-8-sig') as f:
+    with (root/state['catalogue']).open(encoding='utf-8-sig') as f:
         data=list(csv.reader(f))[1:]
-    check([x[0]for x in data]==[str(i) for i in range(1,749)]+['VP'],'catalogue')
-    check(len({x[5]for x in data})==749,'sources')
+    check([x[0]for x in data]==[str(i) for i in range(1,state['current_total']+1)]+['VP'],'catalogue')
+    check(len({x[5]for x in data})==state['current_total']+1,'sources')
+    # Keep the original 748-item view aligned with the live list, including VP.
+    with (root/'catalogue-748.csv').open(encoding='utf-8-sig') as legacy:
+        snapshot=list(csv.reader(legacy))[1:]
+    change=load(state['upstream_review'])
+    check(change['current']==state['current_commit'] and change['current_total']==state['current_total'],'catalogue pin')
+    check(len(snapshot)==749 and snapshot[-1][0]=='VP','legacy inventory')
+    for prev,cur in zip(snapshot, data[:748]+[data[-1]], strict=True):
+        check(prev[:5]+prev[6:] == cur[:5]+cur[6:] and
+              prev[5].split('/preprints/')[-1] == cur[5].split('/preprints/')[-1],prev[0])
+    for item in change['added_manuscripts']:
+        row=data[item['index']-1]
+        check(row[2]==item['title_en'] and row[5].endswith('/'+item['pdf_path']),'added source')
     check(sum(x[4]=='全文已译' for x in data)==state['completed_count'],'scope')
     for r in state['papers']:
         line=data[r['index']-1]

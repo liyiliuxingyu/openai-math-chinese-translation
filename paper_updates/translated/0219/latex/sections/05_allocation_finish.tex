@@ -1,0 +1,533 @@
+\section{可行的输出与分配界证明的完成}
+\label{sec:allocation-finish}
+
+现在，比例向量满足两种扣减规则所需的约束，
+这两种规则已在第~\ref{sec:proportions} 节描述。我们定义
+输出，选取使每个子节点的下界都得以保持的绝对
+常数，并证明输出的移动估计。采用滞回规则，能使
+两个公式之间的切换也不超出同一移动预算。
+
+除非明确写出对各星形求和，否则本节所有记号都只针对以 \(v\) 为父节点
+的星形。特别地，\(S=\sum_i B_i\)、
+\(d_i=n_i+b_i\)，且 \(T=f_o^{\beta_v}\)，其中最后一式用于有主导子节点 \(o\)
+的情形。非活跃坐标连同其上限与输出均为零。
+比较两个时刻时，我们用零将比例向量扩充到
+固定的子节点集上。被标记的子节点在整个阶段内保持不变，只有在
+整体步骤中，标记才会改换对象，活跃集才会在空集与非空集之间
+转变。
+
+\subsection{输出规则与常数的选取}
+
+前文
+第~\ref{sec:allocation} 节和第~\ref{sec:proportions} 节的局部数据及比例更新均不使用
+当前的父节点分配量。先执行所有这些更新。自顶向下遍历时，
+一旦得到 \(q_v\)，便置
+\begin{equation}
+ R_0=\left(\sum_i d_i-q_v\right)_+.
+ \label{eq:required-holes}
+\end{equation}
+若没有活跃子节点，就将所有子节点的输出置零。
+否则有两种可能的规则
+\begin{align}
+ \text{I:}\qquad &q_i=d_i-R_0\alpha_i\quad\text{对每个活跃的 }i;
+ \label{eq:output-rule-one}\\
+ \text{II:}\qquad &q_i=d_i-Dw_i\quad(i\ne o\text{ 且活跃}),
+ &q_o=\min\left\{d_o,q_v-\sum_{i\ne o}q_i\right\}.
+ \label{eq:output-rule-two}
+\end{align}
+仅当存在主导子节点时，规则~II 才有定义。若无主导
+子节点，一律使用规则~I。若有主导子节点，则允许的范围为
+\begin{equation}
+ \text{I 要求 }S\ge D/2,
+ \qquad
+ \text{II 要求 }S\le 2D.
+ \label{eq:regime-ranges}
+\end{equation}
+在初始化及整体刷新之后，选择任一满足
+其允许范围的规则，二者均可时按固定规则选取。在其他步骤中保留原
+规则，除非超出其允许范围。因此，从 I 到 II 的切换
+只在 \(S<D/2\) 时发生，从 II 到 I 的切换只在 \(S>2D\) 时发生。这些范围
+涵盖所有 \(S,D\ge0\)，包括 \(S=D=0\)。
+
+在验证这些公式之前，先说明各绝对常数之间的
+依赖关系。秩函数、粗略的规模容差和参数
+间隙给出固定常数，使得
+\[
+ 3\le\beta_v\le\beta_{\max},\qquad
+ 0\le h_i/\ell\le H_0,\qquad
+ c_DT\le D\le C_DT,
+\]
+其中最后一组比较也断言 \(D\) 和 \(T\)
+同时为零。以 \(c_g\) 表示
+式~\eqref{eq:parameter-gap} 中的常数。在非核心秩处，参数导数
+以秩函数的一个固定正倍数为下界。
+因此存在绝对常数 \(c_s>0\)，使得对主导
+子节点有
+\begin{equation}
+ L_o^{\beta_v}-L_o^{\beta_o}
+   \ge c_s\frac{u}{\ell}T.
+ \label{eq:dominant-output-slack}
+\end{equation}
+事实上，核心对此差的贡献为
+\((\beta_o-\beta_v)B_o\ge0\)。对参数的仿射性以及
+导数比较给出
+\(f_o^{\beta_v}-f_o^{\beta_o}
+\ge c_f(\beta_o-\beta_v)f_o^{\beta_v}\)，且间隙至少为
+\(c_g u/\ell\)。这一证明也涵盖 \(T=0\) 和 \(u=0\) 的情形。
+
+设 \(C_z\) 为一个绝对常数，使得
+式~\eqref{eq:side-slack} 可写为
+\(\sum_{i\ne o}\theta_i z_i\le C_z c_wu/\ell\)。
+取 \(c_t,c_w,\epsilon_b>0\) 充分小，使得
+\begin{gather}
+ c_tH_0\le1,\qquad \beta_{\max}c_t\le c_g/4,
+ \qquad c_wH_0\le1,\qquad c_w\le c_g/4,
+ \label{eq:output-constant-smallness}\\
+ C_zc_wC_D\le c_s/2,
+ \qquad 4\epsilon_b/c_D\le c_g/4.
+ \nonumber
+\end{gather}
+这些选择仅涉及先前固定的绝对常数。接下来
+选择上限裕量 \(\lambda_b\)、参数误差 \(\epsilon\)、
+精细跟踪容差 \(\rho\)，如引理~\ref{lem:caps} 中所述，
+再减小 \(\epsilon\)，使得 \(\epsilon\le c_g/4\)。
+于是对每个侧子节点都有
+\begin{equation}
+ \beta^++\theta_i
+ \le\beta_v+\frac{\epsilon+c_wh_i}{\ell}
+ \le\beta_v+\frac{c_gh_i}{2\ell}
+ \le\beta_i.
+ \label{eq:side-parameter-room}
+\end{equation}
+这里对常规坐标有 \(h_i\ge1\)。在上限的证明中，可以
+让最终选取的 \(\epsilon,\rho\) 在 \(\lambda_b\) 固定之后任意小。
+现在可以将有界域常数 \(C_w\) 以及
+第~\ref{sec:proportions} 节的势函数乘子取得充分大。
+例如，所需的 \(C_w\) 的界只用到
+\(\beta^++\theta_i\le\beta_{\max}+1\)。
+按此次序固定的每个局部常数都与 \(k\)、度数、
+深度及分离比 \(\tau\) 无关。我们选择 \(\tau\) 的时机是
+在证明局部移动估计之后。
+
+\begin{lemma}[输出的可行性]
+\label{lem:output-feasibility}
+假设 \(q_v\ge L_v^{\beta_v}\)。选定的输出规则满足
+\[
+ L_i^{\beta_i}\le q_i\le d_i\le C M_i\le C m_i,
+ \qquad \sum_iq_i\le q_v,
+\]
+其中 \(C\) 是绝对常数。特别地，每个子节点的输出都
+非负。结论涵盖活跃集为空、侧子节点集为空，
+以及 \(S,D,T\) 中有值为零的情形。
+\end{lemma}
+
+\begin{proof}
+在同一个参数 \(\beta_v\) 处的超可加性给出
+\begin{equation}
+ q_v\ge L_v^{\beta_v}\ge\sum_iL_i^{\beta_v}.
+ \label{eq:parent-lower-for-output}
+\end{equation}
+非活跃子节点没有核心秩，也没有正的下界项，
+所以要求的下界和它们的输出均为零。
+对活跃子节点，展开得
+\(L_i^{\beta_v}=n_i-\beta_vB_i+f_i^{\beta_v}\)。
+若有主导子节点，置 \(e_o=b_o-T\)，否则置 \(e_o=0\)。
+引理~\ref{lem:caps} 蕴涵
+\begin{equation}
+ 0\le e_o\le\epsilon_bT/\ell,
+ \qquad R_0\le\beta_vS+e_o.
+ \label{eq:required-hole-bound}
+\end{equation}
+要得到第二个不等式，只需将
+式~\eqref{eq:parent-lower-for-output} 从 \(\sum_i d_i\) 中减去，常规子节点的弹性
+上限所贡献的误差非正，只有主导子节点的上限可能
+贡献误差 \(e_o\)。
+
+先考虑规则~I 并设 \(S>0\)。若有主导子节点，
+由式~\eqref{eq:regime-ranges} 及 \(D\ge c_DT\) 得
+\begin{equation}
+ T\le 2S/c_D,
+ \qquad e_o/S\le 2\epsilon_b/(c_D\ell).
+ \label{eq:rule-one-flex-comparison}
+\end{equation}
+若无主导子节点，同一个误差界对为零的误差仍然
+成立。在常规子节点处，由式~\eqref{eq:alpha-feasibility} 和
+式~\eqref{eq:required-hole-bound} 得
+\[
+ R_0\alpha_i
+ \le(\beta_v+e_o/S)(1+\eta_i)B_i.
+\]
+由 \(\eta_i=c_th_i/\ell\)、\(\eta_i\le1\) 以及
+式~\eqref{eq:output-constant-smallness}，
+\begin{align*}
+ (\beta_v+e_o/S)(1+\eta_i)-\beta_v
+ &\le \beta_{\max}c_t h_i/\ell
+       +4\epsilon_b/(c_D\ell)\\
+ &\le c_gh_i/(2\ell)
+ \le\beta_i-\beta_v.
+\end{align*}
+因此 \(R_0\alpha_i\le\beta_iB_i\)，于是由上限的下界得到
+\(q_i\ge n_i-\beta_iB_i+f_i^{\beta_i}=L_i^{\beta_i}\)。
+对主导坐标，在误差项中使用 \(\alpha_o\le1\)
+\[
+ R_0\alpha_o
+ \le\beta_v(1+\eta_o)B_o+e_o
+ \le\beta_oB_o+e_o.
+\]
+这里 \(h_o=u\)，所以 \(c_t\) 取同样的小值就行，即使对
+任意小的正数 \(u\) 也成立，而且相应的误差估计在
+\(u=0\) 时取等号。由于 \(b_o-e_o=T\ge f_o^{\beta_o}\)，这也证明了
+主导子节点的下界。
+
+若规则~I 中 \(S=0\)，则存在主导子节点将迫使 \(D=0\)
+成立，这是由允许范围决定的，因而 \(T=e_o=0\)。若无主导
+子节点，则按定义误差为零。无论哪种情形，
+式~\eqref{eq:required-hole-bound} 都给出 \(R_0=0\)，所以无须除以 \(S\)，
+各输出就是它们的上限。在常规子节点处使用上限的下界
+即可，而在主导子节点处由 \(B_o=T=0\) 得到结论。
+对任意非空活跃集，单纯形恒等式给出
+\[
+ \sum_iq_i=\sum_i d_i-R_0
+          =\min\left\{\sum_i d_i,q_v\right\}\le q_v.
+\]
+每个缺口都非负，所以 \(q_i\le d_i\)，已证的下界
+保证了非负性。
+
+现在考虑规则~II。其侧子节点的缺口满足如下不等式，由
+式~\eqref{eq:side-feasibility} 及式~\eqref{eq:side-parameter-room} 可得
+\[
+ 0\le Dw_i\le(\beta^++\theta_i)B_i\le\beta_iB_i.
+\]
+侧子节点的下界由 \(b_i\ge f_i^{\beta_i}\) 得到，具体地，
+只要从 \(n_i+b_i\) 中减去这些缺口即可。记
+\(q_o^{\mathrm{rem}}=q_v-\sum_{i\ne o}(d_i-Dw_i)\) 为
+不受上限约束的剩余量。侧子节点的弹性上限的上界和
+式~\eqref{eq:parent-lower-for-output} 蕴涵
+\begin{align*}
+ q_o^{\mathrm{rem}}
+ &\ge L_o^{\beta_v}
+        +\sum_{i\ne o}(-\beta_vB_i+Dw_i)\\
+ &\ge L_o^{\beta_v}-D\sum_{i\ne o}\theta_i z_i\\
+ &\ge L_o^{\beta_v}-C_zc_wC_D\frac{uT}{\ell}
+ \ge L_o^{\beta_o}.
+\end{align*}
+第二行用到
+式~\eqref{eq:side-feasibility} 中给出下界的不等式（可应用该式是因为规则~II 满足
+\(S\le2D\)），同时还用到 \(\beta^+\ge\beta_v\)。最后一行
+用到式~\eqref{eq:dominant-output-slack} 和
+式~\eqref{eq:output-constant-smallness}。另一方面，
+\(d_o=n_o+b_o\ge n_o+f_o^{\beta_o}\ge L_o^{\beta_o}\)。
+取这两个可行的主导子节点分配量中的较小者，仍能保持
+其下界，且还满足父节点预算与上限约束。
+
+为完整起见，若规则~II 中 \(D=0\)，则其范围迫使 \(S=0\)，
+而与 \(T\) 的比较迫使 \(T=0\)。所有侧子节点的缺口均为零，
+并且式~\eqref{eq:required-hole-bound} 给出 \(R_0=0\)，所以主导子节点的
+上限也不超过剩余预算。若没有侧子节点，
+则 \(u=0\)，对侧子节点的求和为空和，两种规则均只给出
+\(q_o=\min\{d_o,q_v\}\)。此时不需要侧子节点的分母或
+比例。对于空的活跃集，已经指定其输出为零。
+最后，由上限估计 \(d_i\le CM_i\) 结合
+\(M_i\le m_i\)，可在所有情形下证明所断言的支配关系。
+\end{proof}
+
+\subsection{规则切换的成本}
+
+下面在不假设后验概率和
+\(S\) 的绝对变差很小的情况下，估计滞回规则的成本。固定有限
+时限，令 \(\mathcal W_v\) 为这个星形的整体步骤集。
+粗略费用 \(C_{v,t}\)（见式~\eqref{eq:coarse-data-budget}）支付
+核心标志的变化、\(D\) 的变差，以及整体步骤中
+新旧活跃规模总和相加所得的量。它的所有系数都是
+绝对常数。定义切换费用
+\begin{equation}
+ J_{v,t}=
+ \begin{cases}
+ D_t,&t\notin\mathcal W_v\text{ 时从 I 切换到 II},\\
+ S_t,&t\notin\mathcal W_v\text{ 时从 II 切换到 I},\\
+ 0,&\text{其他情形}.
+ \end{cases}
+ \label{eq:switch-charge}
+\end{equation}
+存在一个固定的有限常数 \(D_v^{\mathrm{sw}}\)，它与
+隐藏过程的分布及时限无关，使得
+\begin{equation}
+ \E\sum_tJ_{v,t}\le C E_v+D_v^{\mathrm{sw}}.
+ \label{eq:switch-budget}
+\end{equation}
+
+下面给出这一断言的完整势函数核算。每步
+结束时使用
+\begin{equation}
+ \Psi_v=
+ \begin{cases}
+ D,&\text{存在主导子节点且所用规则为 I},\\
+ S,&\text{存在主导子节点且所用规则为 II},\\
+ 0,&\text{不存在主导子节点}.
+ \end{cases}
+ \label{eq:switch-potential}
+\end{equation}
+每步开始时，固定原有的规则、标记、标志和 \(D\)。
+在此冻结状态下，\(\Psi_v\) 的滤波改变量或者
+为零，或者为带原有标志的秩的后验概率之和的
+滤波改变量。用 \(F_{v,t}\) 表示这一带符号改变量。由塔式
+性质可得
+\begin{equation}
+ \E[F_{v,t}\mid\mathcal F_{t-1}]=0.
+ \label{eq:switch-filtering-zero}
+\end{equation}
+在随后的漂移环节中，仍固定这些原有数据，此时的
+增量至多为这一步中子节点各秩漂移的绝对值
+之和。用 \(e_{v,t}\) 表示这个非负和，它满足
+\(\E\sum_t e_{v,t}\le E_v\)。
+
+在非整体步骤中，变更核心标志所引起的原规则
+势函数的改变量的绝对值至多为变更的标志数，因为当前每个
+秩的后验概率均属于 \([0,1]\)。更新 \(D\) 使其改变量的绝对值至多为
+\(|\Delta D|\)。其他局部更新保持该势函数不变。
+新输入就位后，从 I 到 II 的切换使势函数
+从 \(D_t\) 变为 \(S_t<D_t/2\)，至少下降 \(D_t/2\)。
+从 II 到 I 的切换使其从 \(S_t\) 变为 \(D_t<S_t/2\)，至少
+下降 \(S_t/2\)。
+
+在整体步骤中，我们不计入切换带来的收益。原先冻结的
+\(S\) 值即使经过滤波和漂移也至多为旧的
+核心标志数，而这个数至多为旧的活跃规模
+总和的常数倍。原先保持的 \(D\) 满足相同的大小界。
+同样，新选取的势函数至多为新的
+活跃规模总和的常数倍。因此，这一势函数整个重置过程的
+成本至多为 \(C C_{v,t}\)。我们在每一步都得到同一个
+不等式
+\begin{equation}
+ \Psi_v(t)-\Psi_v(t-1)
+ \le F_{v,t}+e_{v,t}+C C_{v,t}-\tfrac12 J_{v,t}.
+ \label{eq:switch-one-step}
+\end{equation}
+重要的是，在\emph{每一步}中都计入 \(F_{v,t}\)，而且是在
+整体步骤检验与切换检验之前计入，绝不会将它乘以
+根据新后验概率选出的事件的指示函数。取期望、
+求和并利用 \(\Psi_v(t)\ge0\)，即可得到
+式~\eqref{eq:switch-budget}，所依据的是式~\eqref{eq:coarse-data-budget}。
+初值至多为 \(Ck\)，这一界对所有有效状态一致成立。
+这就证明了所断言的这个附加常数与分布及时限
+无关的性质。
+
+\subsection{局部移动估计}
+
+\begin{lemma}[星形上的移动]
+\label{lem:star-movement}
+对上述输出和固定的星形 \(v\)，存在有限的
+\(D_v^{\mathrm{out}}\)，仅依赖于该星形固定的有限结构及
+\(k\)，使得
+\begin{equation}
+ \E\sum_t\sum_{i\text{ 是 }v\text{ 的子节点}}|q_i(t)-q_i(t-1)|
+ \le C_{\mathrm{par}}\E\sum_t|q_v(t)-q_v(t-1)|
+       +C\ell E_v+D_v^{\mathrm{out}}.
+ \label{eq:star-output-movement}
+\end{equation}
+这里 \(C_{\mathrm{par}}\) 和 \(C\) 是绝对常数，均与
+\(k\)、度数、深度及 \(\tau\) 无关。事实上，下面的输出估计
+允许取 \(C_{\mathrm{par}}=1\)。
+\end{lemma}
+
+\begin{proof}
+比较缺口向量
+\(\zeta_i=d_i-q_i\)，最后再加上上限的变差。由
+引理~\ref{lem:output-feasibility} 可知，这些向量非负。
+对于规则~I，有
+\begin{equation}
+ \zeta=R_0\alpha,
+ \qquad \|\zeta\|_1=R_0.
+ \label{eq:rule-one-hole-identity}
+\end{equation}
+对于规则~II，在侧子节点上令 \(\omega_i=Dw_i\)，并令
+\(W_{\mathrm{side}}=\sum_{i\ne o}\omega_i\)。主导子节点的
+输出的定义给出精确恒等式
+\begin{align}
+ \zeta_i&=\omega_i\quad(i\ne o),&
+ \zeta_o&=(R_0-W_{\mathrm{side}})_+,&
+ \|\zeta\|_1&=\max\{R_0,W_{\mathrm{side}}\}.
+ \label{eq:rule-two-hole-identity}
+\end{align}
+事实上，在将带符号的超额替换为其正部之前，
+主导子节点的缺口等于
+\((\sum_i d_i-q_v-W_{\mathrm{side}})_+\)，而
+\(W_{\mathrm{side}}\ge0\) 使得可以作这一替换。这些恒等式
+在 \(D\) 或 \(S\) 为零或者侧子节点集为空时仍成立。
+
+略去时间指标，用上标 \(-,+\) 分别表示旧的和新的
+步末值。在非整体步骤中，主导标记若存在，
+则在两个时刻相同。先设两个时刻都使用规则~I，且
+活跃集都非空。加上再减去
+\(R_0^+\alpha^-\)，并利用 \(\|\alpha^-\|_1=1\)，可得
+\begin{equation}
+ \|\Delta\zeta\|_1
+ \le |\Delta R_0|+R_0^+\|\Delta\alpha\|_1
+ \le |\Delta R_0|+C S^+\|\Delta\alpha\|_1.
+ \label{eq:hole-movement-one}
+\end{equation}
+最后的界来自式~\eqref{eq:required-hole-bound} 和
+式~\eqref{eq:rule-one-flex-comparison}，其中为零的情形已在
+引理~\ref{lem:output-feasibility} 中证明。若两个时刻的活跃集
+都为空，则缺口变化为零。在空集和
+非空集之间的变化属于整体步骤，留待下文处理。
+
+若两个时刻都使用规则~II，由于取正部的映射为 1-Lipschitz 映射，由
+式~\eqref{eq:rule-two-hole-identity} 得到
+\begin{align}
+ \|\Delta\zeta\|_1
+ &\le |\Delta R_0|+2\|\Delta\omega\|_1\\
+ &\le |\Delta R_0|+2D^+\|\Delta w\|_1
+                      +2C_w|\Delta D|.
+ \label{eq:hole-movement-two}
+\end{align}
+对于第一行，侧子节点的缺口总量的改变量的绝对值至多为
+\(\|\Delta\omega\|_1\)，另一份同样的量是侧子节点的缺口
+向量本身的变化量。对于第二行，使用
+\(\Delta(Dw)=D^+\Delta w+(\Delta D)w^-\) 及
+\(\|w^-\|_1\le C_w\)。插入或删除侧子节点都不会产生
+额外的项，因为这些向量已经用零作了扩充。
+
+从 I 切换到 II 时，\(S^+<D^+/2\)，因此
+由式~\eqref{eq:required-hole-bound} 和 \(T^+\le D^+/c_D\) 可知
+\(R_0^+\le C D^+\)。新的缺口总量至多为
+\(\max\{R_0^+,C_wD^+\}\le C D^+\)。旧的总量为 \(R_0^-\)，
+它至多为 \(R_0^++|\Delta R_0|\)。于是由两个缺口向量的
+非负性得到
+\begin{equation}
+ \|\Delta\zeta\|_1\le C D^++|\Delta R_0|.
+ \label{eq:hole-downcross}
+\end{equation}
+从 II 切换到 I 时，\(S^+>2D^+\)，因而
+\(D^+\le S^+/2\)，且 \(R_0^+\le C S^+\)。旧的总量
+至多为 \(R_0^-+C_wD^-\)，而新的总量为 \(R_0^+\)。
+利用 \(R_0^-\le R_0^++|\Delta R_0|\) 和
+\(D^-\le D^++|\Delta D|\)，得到
+\begin{equation}
+ \|\Delta\zeta\|_1
+ \le C S^++C_w|\Delta D|+|\Delta R_0|.
+ \label{eq:hole-upcross}
+\end{equation}
+这两个论证给出了跨越一次切换时全部改变量的界，无须
+假设未使用的规则对先前的输入也成立。
+
+最后，取正部是 1-Lipschitz 映射，用于
+式~\eqref{eq:required-holes} 即得
+\begin{equation}
+ |\Delta R_0|\le\sum_i|\Delta d_i|+|\Delta q_v|,
+ \qquad
+ \sum_i|\Delta q_i|\le\sum_i|\Delta d_i|+\|\Delta\zeta\|_1.
+ \label{eq:cap-parent-variation}
+\end{equation}
+综合所有非整体步骤的情形，得到一个有用的逐点
+界，其中父节点的移动量只出现一次
+\begin{align}
+ \sum_i|\Delta q_i|
+ \le{}& |\Delta q_v|+2\sum_i|\Delta d_i|\nonumber\\
+ &+C\left(S^+\|\Delta\alpha\|_1
+        +D^+\|\Delta w\|_1+|\Delta D|+J_{v,t}\right).
+ \label{eq:output-pointwise-movement}
+\end{align}
+这里只计入有定义的跟踪器项。特别地，当
+活跃集为空时这些项都为零，而在没有侧子节点或没有主导
+子节点时，侧子节点项为零。
+
+在整体步骤中，直接利用对实际输出的支配关系
+\begin{equation}
+ \sum_i|\Delta q_i|
+ \le\sum_i(q_i^-+q_i^+)
+ \le C\left(\sum_i a_i^-+\sum_i a_i^+\right)
+ \le C C_{v,t}.
+ \label{eq:wholesale-output-movement}
+\end{equation}
+此处没有按子节点或按阶段收取的初始化费用，
+规模之和恰好就是已经支付的整体步骤费用所对应的量。
+取期望，对非整体步骤将式~\eqref{eq:output-pointwise-movement}
+求和，对整体步骤将式~\eqref{eq:wholesale-output-movement}
+求和。由精细上限预算式~\eqref{eq:fine-cap-budget}、
+比例预算式~\eqref{eq:proportion-movement}、粗略
+预算式~\eqref{eq:coarse-data-budget} 以及式~\eqref{eq:switch-budget}
+得到式~\eqref{eq:star-output-movement}。上限的移动量只加一次，
+绝不把它用作一个对输入的斜率为 \(O(\ell)\)
+的势函数的输入。在
+式~\eqref{eq:output-pointwise-movement} 中，父节点变差的系数为一，这就证明了
+所断言的 \(C_{\mathrm{par}}\) 的绝对界。
+\end{proof}
+
+\subsection{一致初始化与树上求和}
+
+我们说明刚才所用的有限常数为何对各种分布
+及时限一致。对于固定的星形，只有有限个秩跟踪器，
+即每个子节点的 \(k\) 个秩以及父节点所用的那些秩各对应一个。
+每个基本参考势函数为
+\(p(1-p)+(p-p^\circ)^2\)，其中 \(p,p^\circ\in[0,1]\)，因而
+具有固定的有界取值范围。只要
+\(k\) 固定，其跟踪容差就固定了。这样就对所有初始和末尾的参考
+额度给出了关于后验概率的一致界。超可加性给出
+\(\sum_i M_i\le k\)，活跃规模总和及核心计数均至多为
+\(Ck\)，且 \(D\le Ck\)。因此，粗略刷新核算也具有
+一致的有限初始化额度。
+
+对比例势函数，有 \(\|\alpha\|_1=1\) 且
+\(\|w\|_1\le C_w\)。
+第~\ref{sec:proportions} 节中的常规分量估计相加得到 \(C\ell k\)，而主导
+分量估计在 \(u\) 趋于
+零时也一致地具有这个界。侧子节点势函数的分量之和为
+\(C\ell(D\|w\|_1+S)\le C\ell k\)。因此它们带符号的末尾
+值具有一致的有限下界，满足相应的望远镜求和
+的需要。切换势函数非负，而且
+以 \(Ck\) 为界。这些界只用到有限个固定的跟踪器
+坐标以及每次望远镜求和的一对端点，从不用到
+历史、请求或阶段的数目。整体
+重新初始化属于同一望远镜求和中已经支付费用的跳跃。
+即使跟踪器的坐标不活跃，跟踪器也仍然附着在固定
+顶点上，重复使用顶点标号绝不会产生
+尚未支付的新端点额度。
+
+在时刻零，按照所述跟踪规则初始化星形
+数据，执行比例的极小化，并选取一个有效的规则区间。
+令 \(q_{\rm root}=k\)，自顶向下传播输出。对根节点
+有 \(L_{\rm root}^{\beta_{\rm root}}=k\)，因为它的隐藏计数
+总是 \(k\)。因此，由引理~\ref{lem:output-feasibility}
+归纳地证明，在初始化时以及每一步之后都有
+\[
+ q_v\ge L_v^{\beta_v},\qquad
+ 0\le q_v\le C_0m_v,\qquad
+ \sum_{i\text{ 是 }v\text{ 的子节点}}q_i\le q_v
+\]
+其中 \(C_0\) 是某个绝对常数，必要时将其增大以涵盖根节点。在
+请求的叶节点 \(x\) 处，当前后验分布下其隐藏计数几乎必然至少为一。
+因此 \(p_{x1}=0\)、
+\(l^{\beta_x}(0)=1\)，且 \(q_x\ge1\)。所有选择都只用到了
+观测到的历史及相应的条件分布。
+
+剩下的任务是对移动估计求和。对每个内部顶点，
+将式~\eqref{eq:star-output-movement}（对应于顶点 \(v\)）乘以
+\(r_{|v|}\)，并在固定的有限树上求和。每个非根
+顶点都恰好作为子节点出现一次，权重为
+\(r_{|v|-1}\)，所以左端是量 \(V\)，见
+定理~\ref{thm:allocation}。根节点没有移动。在其余
+每个内部顶点处，父节点项的权重为
+\(r_{|v|}=r_{|v|-1}/\tau\)。因此
+\begin{equation}
+ V\le \frac{C_{\mathrm{par}}}{\tau}V
+        +C\ell\sum_{v\text{ 为内部顶点}}r_{|v|}E_v
+        +D_{\mathrm{tree}},
+ \qquad
+ D_{\mathrm{tree}}=
+    \sum_{v\text{ 为内部顶点}}r_{|v|}D_v^{\mathrm{out}}<\infty.
+ \label{eq:allocation-absorption}
+\end{equation}
+秩漂移耦合式~\eqref{eq:rank-drift-tree} 将中间的
+和控制在 \(6P\) 以内，这对 \(\tau\ge2\) 一致成立。任选
+绝对常数 \(\tau\ge\max\{2,2C_{\mathrm{par}}\}\)，以后还可以
+增大它，以满足独立的舍入要求。
+吸收第一项得到
+\[
+ V\le 12C\ell P+2D_{\mathrm{tree}}.
+\]
+移动量所乘的常数不依赖于
+深度、度数、叶节点数或 \(k\)。有限的附加
+常数可以依赖于固定的树、它的各个半径及 \(k\)，但
+上面的各个一致端点界表明，它不依赖于
+分布及时限。这就证明了定理~\ref{thm:allocation}。

@@ -1,0 +1,342 @@
+\section{与子句数无关的限制界}
+\label{sec:restriction}
+
+随机限制未必能把大型 CNF 中每个子句的宽度都降到很小。
+下面的引理转而将受限后的公式表示为
+小宽度检验的带符号组合。系数绝对值之和
+的期望有界，与子句数无关。之所以能做到这一点，
+关键在于按被违反的子句数作归一化。
+这一结论与经典的切换估计有所不同，
+后者也不含子句数这一参数，但会改变公式的
+范式~\cite[第~3 节，主引理]{H89}。这里的检验仍是 CNF，
+代价为其带符号系数的绝对值之和，且该代价的期望受控。
+
+\begin{lemma}[限制界]\label{lem:restriction}
+设 $k\geq0$ 和 $b\geq1$ 为整数，设 $H$ 是宽度至多为
+$k$、坐标集为 $[d]$ 的 CNF，且 $0<p<1$。选取 $T\subseteq[d]$，方法是相互独立地以
+概率 $p$ 保留每个坐标，并选取均匀
+赋值 $\rho$，赋值范围为 $T$ 之外的坐标。假设
+\begin{equation}\label{eq:restriction-theta}
+  \theta=\sum_{\ell=b+1}^{k}\binom{k}{\ell}
+                  \left(\frac{2p}{1-p}\right)^{\ell}<1.
+\end{equation}
+则存在仅依赖于公式和限制的数 $W(H,T,\rho)\geq 0$，
+使得
+\begin{equation}\label{eq:restriction-cost}
+  \E_{T,\rho}W(H,T,\rho)\leq\frac{1}{1-\theta}
+\end{equation}
+且对于任一实值函数 $G$，只要其定义域为 $\bits^T$，就同时有
+\begin{equation}\label{eq:restriction-correlation}
+  \abs{\E_z G(z)H_{T,\rho}(z)}
+       \leq W(H,T,\rho)\,\corr_b(G).
+\end{equation}
+式 \eqref{eq:restriction-theta} 中的空和为零。
+\end{lemma}
+
+\begin{proof}
+从 $H$ 中删去恒真子句和重言式子句，将余下
+子句列为 $C_1,\ldots,C_N$，即使子句重复也保留其指标。
+令 $E_i\subseteq[d]$ 为 $C_i$ 的作用域。于是 $|E_i|\leq k$，且要违反
+$C_i$，就必须在 $E_i$ 上指定唯一的一个模式。恒假子句的作用域为空，
+总是被违反。下文所有和及所有族均为有限的，
+对有限数目 $N$ 没有任何限制。
+
+\medskip\noindent
+\textit{构造有限展开。}
+固定 $T,\rho$，以 $v_i(z)$ 表示 $C_i$ 在
+该限制下被违反的示性函数。置 $q=\sum_i v_i$。对于 $U\subseteq T$，定义
+\begin{equation}\label{eq:restriction-counts}
+  a_U=\sum_{i:\,|E_i\cap(T\setminus U)|\leq b}v_i,
+  \qquad
+  c_U=\sum_{i:\,E_i\cap(T\setminus U)=\varnothing}v_i.
+\end{equation}
+若一个指标出现在第一个和式中，就称它\emph{在 $U$ 处容易}，
+否则称它\emph{在 $U$ 处困难}。一旦指定了 $U$ 中的坐标，
+容易子句至多还有 $b$ 个自由变量。这种分类
+仅依赖于作用域，与 $z$ 的取值无关。特别地，
+\[
+  K=\one[a_{\varnothing}=0]
+\]
+是一个宽度至多为 $b$ 的 CNF，它由起初容易的子句
+在代入 $\rho$ 后取合取得到。
+
+我们要修正 $K$，以得到 $H_{T,\rho}$。二者在
+$K=0$ 处及 $q=0$ 处已经一致。然而，在满足 $K=1$ 且 $q>0$ 的点处，
+$K-H_{T,\rho}=1$，而每个被违反的子句起初都是困难的。将
+这一个单位的超额分给各个被违反的子句，可得
+\[
+  1=\sum_{i\text{ 在 }\varnothing\text{ 处困难}}\frac{v_i}{q}.
+\]
+下一步用容易子句的计数来替换公分母 $q$。
+这将产生进一步的修正项，其指标为
+依次违反子句所形成的路径。
+
+路径 $P=(i_1,\ldots,i_j)$ 始于 $U_0=\varnothing$，且满足
+\begin{equation}\label{eq:restriction-path}
+  i_h\text{ 在 }U_{h-1}\text{ 处困难},
+  \qquad U_h=U_{h-1}\cup(E_{i_h}\cap T)
+  \quad(1\leq h\leq j).
+\end{equation}
+用 $\mathcal P_j(T)$ 表示这些带指标的路径所成的族。
+每一步至少添加 $b+1$ 个坐标，故路径长度
+以 $L=\floor{|T|/(b+1)}$ 为界。所选指标互异，这是因为一个
+指标一经选取，其整个活动作用域便包含于 $U_h$ 中，此后它总是
+容易的。若所选子句全部被违反，则其前
+$h$ 个指标均计入 $c_{U_h}$，从而
+\begin{equation}\label{eq:restriction-positive-count}
+  a_{U_h}\geq c_{U_h}\geq h.
+\end{equation}
+在整个展开过程中，凡路径分式的分子为零，
+就将该分式定义为零。上式中的界保证每个分母
+在分子的支撑上均为正。
+
+继续考虑满足 $K=1$ 且 $q>0$ 的点。对每条非空路径
+$P=(i_1,\ldots,i_j)$，将它剩余的修正项
+\[
+  r_P=\frac{\prod_{h=1}^{j}v_{i_h}}
+             {q\prod_{h=1}^{j-1}a_{U_h}}
+\]
+与如下贡献区分开来，后者是将其分母中剩余的因子 $q$
+替换为 $a_{U_j}$ 得到的，即
+\[
+  t_P=\frac{\prod_{h=1}^{j}v_{i_h}}
+             {\prod_{h=1}^{j}a_{U_h}}.
+\]
+由于 $q=a_{U_j}+\sum_{i\text{ 在 }U_j\text{ 处困难}}v_i$，这样替换便得到
+\begin{equation}\label{eq:restriction-residual}
+  r_P=t_P-\sum_{i\text{ 在 }U_j\text{ 处困难}}r_{Pi},
+\end{equation}
+其中 $Pi$ 表示用 $i$ 延长所得的路径。事实上，在
+前缀分子的支撑上，对各延长路径求和得到
+$t_P(q-a_{U_j})/q$，余下 $t_Pa_{U_j}/q=r_P$。
+若前缀分子为零，则所有延长路径的分子也均为零，
+故恒等式仍然成立。
+
+起初 $\sum_{P\in\mathcal P_1(T)}r_P=1$。反复代入式
+\eqref{eq:restriction-residual}，对 $0\leq s\leq L$ 得到
+\[
+  0=1+\sum_{j=1}^{s}(-1)^j\sum_{P\in\mathcal P_j(T)}t_P
+       +(-1)^{s+1}\sum_{P\in\mathcal P_{s+1}(T)}r_P.
+\]
+当 $s=L$ 时，不再有更长的路径，故余项的和为空。
+结合 $K=0$ 和 $q=0$ 的情形，这就证明了
+整个活动坐标立方体上的逐点恒等式
+\begin{equation}\label{eq:restriction-expansion}
+ H_{T,\rho}
+   =K+K\sum_{j=1}^{L}(-1)^j
+          \sum_{P\in\mathcal P_j(T)}
+          \frac{\prod_{h=1}^{j}v_{i_h}}
+               {\prod_{h=1}^{j}a_{U_h}}.
+\end{equation}
+这一构造是有限的，不涉及收敛性论证。
+
+\medskip\noindent
+\textit{每条路径都对应于一个正权重乘以一个有限凸混合。}
+若一条路径所选的全部子句可被同时违反，就称该路径与 $\rho$ \emph{相容}。
+同时违反这些子句恰好指定了一个
+模式 $\sigma_P\in\bits^{U_j}$，而对 $T\setminus U_j$ 不施加任何条件。
+事实上，每个所选子句都指定唯一的违反模式，
+相容性意味着各指定模式在重叠部分一致，且与
+$\rho$ 一致。记
+\[
+  \mathcal Z_P=\{z\in\bits^T:z|_{U_j}=\sigma_P\}
+\]
+为该柱集。则 $\prod_hv_{i_h}=\one_{\mathcal Z_P}$。不相容路径
+的分子处处为零，故可以略去。
+
+对于相容路径及每个 $h$，函数 $c_{U_h}$ 在
+$\mathcal Z_P$ 上为常数。其定义和式中的每个子句都只用到
+已由 $\rho$ 及 $U_h$ 上的模式固定的坐标。将这个正整数
+常数记为 $c_h$，置
+\begin{equation}\label{eq:restriction-path-weight}
+    \omega(P)=\prod_{h=1}^{j}\frac{1}{c_h}.
+\end{equation}
+在 $\mathcal Z_P$ 上有 $a_{U_h}=c_h+w_h$，其中
+\[
+ w_h=\sum_{i\in I_h}v_i,
+ \qquad
+ I_h=\{i:0<|E_i\cap(T\setminus U_h)|\leq b\}.
+\]
+将 $\rho$ 及最终模式 $\sigma_P$ 都代入以
+$I_h$ 为指标集的各个子句。所得子句定义在 $T\setminus U_j$ 上，宽度
+至多为 $b$，这是因为 $U_h\subseteq U_j$。在该族中保留它们原有的指标，
+包括变成恒真或恒假的子句以及所有重复的子句。
+于是 $w_h$ 仍恰为这个带指标的族中被违反的
+子句数，即使最终代入后有些子句的违反状态
+变为常值也如此。
+
+我们使用下面的初等有限混合。给定由
+$a$ 个子句组成的带指标的族及整数 $c\geq1$，将这 $a$ 个子句对象
+与 $c$ 个互异的标记对象作均匀随机排列。取出
+第一个标记之前的子句并作合取。这个有限均匀试验
+定义了由这些带指标子句所得的合取式的一种凸混合。
+若某个赋值恰好违反其中 $w$ 个带指标子句，那么抽取得到的
+合取式成立当且仅当上述 $w$ 个子句
+和 $c$ 个标记中排在最前面的对象是标记。由对称性，其期望为
+\begin{equation}\label{eq:restriction-mixture-ratio}
+       \frac{c}{c+w}.
+\end{equation}
+这一论证涵盖 $a=0$、$w=0$、子句重复以及常值子句的情形。
+
+对每个 $h$ 独立地将此混合应用于化简后的子句，
+其指标集为 $I_h$，取 $c=c_h$。构造 $J_P$，方法是将抽得的全部
+子句、$K$ 及指定模式 $\sigma_P$ 在 $U_j$ 上取值的单位子句取合取。
+$J_P$ 的每个实现都属于 $\mathcal C_b(T)$，这里假设
+$b\geq1$ 使得单位子句是允许的。在柱集上，各独立
+混合的乘积的期望为 $\prod_h c_h/(c_h+w_h)$，而在
+柱集之外 $J_P$ 为零。因此，作为定义在整个活动坐标
+立方体上的函数，有
+\begin{equation}\label{eq:restriction-path-mixture}
+   K\frac{\prod_{h=1}^{j}v_{i_h}}
+           {\prod_{h=1}^{j}a_{U_h}}
+          =\omega(P)\,\E[J_P].
+\end{equation}
+这里的期望是在一个有限的辅助概率空间上取的，
+不涉及检验函数 $G$。
+
+定义 $W_0(H,T,\rho)=1$，对于 $j\geq1$，令
+\begin{equation}\label{eq:restriction-W}
+ W_j(H,T,\rho)=
+      \sum_{\substack{P\in\mathcal P_j(T)\\P\text{ 与 }\rho\text{ 相容}}}
+                \omega(P),
+ \qquad
+ W(H,T,\rho)=\sum_{j=0}^{\floor{d/(b+1)}}W_j(H,T,\rho).
+\end{equation}
+对于每个固定的限制，结合式 \eqref{eq:restriction-expansion} 与
+\eqref{eq:restriction-path-mixture}，然后取与 $G$ 的相关性
+并利用三角不等式。由于 $K$ 以及每个
+$J_P$ 的每个实现的宽度都至多为 $b$，由此得到
+式 \eqref{eq:restriction-correlation}。选取 $W$ 及所有混合时
+都没有用到 $G$，故该不等式对所有实值
+函数 $G$ 同时成立。
+
+\medskip\noindent
+\textit{利用完整赋值重新加权。}
+还须估计 $\E W_j$。生成均匀的完整赋值
+$y\in\bits^d$，使之独立于 $T$，并置 $\rho=y|_{[d]\setminus T}$。
+这样得到的恰是所需的限制分布。
+给定 $T,\rho$ 时，$y$ 的活动部分服从均匀分布。对于相容
+路径 $P$，该部分落入 $\mathcal Z_P$ 的概率为 $2^{-|U_j|}$。在这一
+事件上，所选的每个子句均被违反，且每个 $c_{U_h}$ 都等于 $c_h$。
+因此，给定任意 $T,\rho$ 时，乘以 $2^{|U_j|}$ 恰好
+抵消其柱集的概率。特别地，
+\begin{equation}\label{eq:restriction-full-assignment}
+ \E_{T,\rho} W_j(H,T,\rho)
+  =\E_{T,y}\!\left[
+      \sum_{\substack{P\in\mathcal P_j(T)\\
+                      C_{i_1},\ldots,C_{i_j}\text{ 在 }y\text{ 处均被违反}}}
+        2^{|U_j|}\prod_{h=1}^{j}\frac{1}{c_{U_h}(y|_T)}
+                 \right].
+\end{equation}
+这一恒等式在求和之前就对每条路径分别成立。它并未
+假设相容性或分母中的计数独立于
+限制。
+
+\medskip\noindent
+\textit{反向计数路径。}
+固定 $y$。对于 $R\subseteq[d]$，令
+\[
+   V_R=\{i:C_i\text{ 在 }y\text{ 处被违反},\ E_i\cap R=\varnothing\}.
+\]
+对式 \eqref{eq:restriction-full-assignment} 中计入的一条路径，置
+\begin{equation}\label{eq:restriction-reverse-state}
+   D_h=U_h\setminus U_{h-1},\qquad
+   R_h=T\setminus U_h \quad(0\leq h\leq j),
+\end{equation}
+其中 $D_h$ 只在 $h\geq1$ 时使用。这些集合满足
+\begin{equation}\label{eq:restriction-reverse-properties}
+  i_h\in V_{R_h},\quad D_h\subseteq E_{i_h},\quad |D_h|>b,
+  \quad R_{h-1}=R_h\mathbin{\dot\cup}D_h,
+  \quad c_{U_h}(y|_T)=|V_{R_h}|.
+\end{equation}
+特别地，所列的分母计数均为正。
+图~\ref{fig:reverse-paths} 展示正向一步如何将 $D_h$
+从剩余活动集移除，以及逆向一步如何将它加回去。
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/reverse_paths.tikz}}
+\caption{固定完整赋值 \(y\) 后的一条三步路径示意图，
+省略了子句指标。正向各步将新指定的
+坐标从剩余活动集移除。每个逆向箭头都选取
+\((i_h,D_h)\) 并将 \(D_h\) 加入 \(R_h\)。因子
+\(1/|V_{R_h}|\) 用于对符合条件的被违反子句指标取平均，这些指标由相应的
+起始状态 \(R_h\) 确定，因而在单步估计中抵消了它们的数目。}
+\label{fig:reverse-paths}
+\end{figure}
+
+由 $T$ 及其带指标的路径组成的二元组由
+终止集 $R_j$ 以及依次作出的逆向选择
+$(i_j,D_j),\ldots,(i_1,D_1)$ 确定。事实上，每次选择都重构出
+$R_{h-1}=R_h\cup D_h$，从而恢复 $T=R_0$ 及每个所选的指标。
+因此，只需对从任意集合出发的逆向序列
+计数。若当前集合为 $R$，则允许选择任意 $i\in V_R$ 以及任意
+满足 $D\subseteq E_i$ 且 $|D|>b$ 的集合，随后进入状态 $R\cup D$。
+由于 $E_i\cap R=\varnothing$，这一步总是以不交并的方式加入 $D$。
+这涵盖了所有实际的逆向路径，允许额外的序列
+只会使非负权重之和不减。
+
+记
+\[
+   \alpha=\frac{2p}{1-p},\qquad
+   \pi(R)=p^{|R|}(1-p)^{d-|R|}.
+\]
+各集合 $D_1,\ldots,D_j$ 构成 $U_j$ 的一个划分，且 $T=R_j\mathbin{\dot\cup}U_j$。
+因此，给定二元组 $(T,P)$ 的贡献连同其
+活动集的概率在内，可分解为
+\begin{equation}\label{eq:restriction-reverse-weight}
+  \pi(T)\,2^{|U_j|}\prod_{h=1}^{j}\frac{1}{c_{U_h}(y|_T)}
+     =\pi(R_j)\prod_{h=1}^{j}
+            \frac{\alpha^{|D_h|}}{|V_{R_h}|}.
+\end{equation}
+这个公式解释了为什么采用这一计数方向有用。在状态 $R$，
+计数的倒数恰为 $1/|V_R|$，正是对该状态下
+可能的子句指标取平均所需的归一化因子。
+
+为完整起见，考虑 $s$ 个逆向步从 $R$ 出发时的总权重，
+将它递归定义为 $F_0(R)=1$ 以及
+\begin{equation}\label{eq:restriction-reverse-recurrence}
+ F_s(R)=
+ \begin{cases}
+ \displaystyle\frac{1}{|V_R|}\sum_{i\in V_R}
+         \sum_{\substack{D\subseteq E_i\\|D|>b}}
+                 \alpha^{|D|}F_{s-1}(R\cup D),&V_R\ne\varnothing,\\[3mm]
+ 0,&V_R=\varnothing,
+ \end{cases}
+ \qquad(s\geq1).
+\end{equation}
+在满足 $V_R\ne\varnothing$ 的状态下，所有选择的总权重为
+\begin{align}
+ \frac{1}{|V_R|}\sum_{i\in V_R}
+             \sum_{\substack{D\subseteq E_i\\|D|>b}}\alpha^{|D|}
+   &=\frac{1}{|V_R|}\sum_{i\in V_R}
+          \sum_{\ell=b+1}^{|E_i|}\binom{|E_i|}{\ell}\alpha^\ell
+       \notag\\
+   &\leq\sum_{\ell=b+1}^{k}\binom{k}{\ell}\alpha^\ell
+     =\theta.\label{eq:restriction-one-step}
+\end{align}
+当 $V_R$ 为空时，总权重为零。现在利用
+式 \eqref{eq:restriction-reverse-recurrence} 归纳可得
+$F_s(R)\leq\theta^s$，这对每个 $R$ 和每个固定的 $y$ 都成立。注意
+式 \eqref{eq:restriction-one-step} 是对子句指标取平均，
+因而无须乘以其数目。重复子句不会造成困难，
+因为其重数既出现在和式中，也出现在 $|V_R|$ 中。
+
+利用单射的逆向编码以及
+式 \eqref{eq:restriction-reverse-weight}，可知关于 $T$ 的期望
+（见式 \eqref{eq:restriction-full-assignment}）对于这一固定的 $y$ 以下式为上界
+\[
+      \sum_{R\subseteq[d]}\pi(R)F_j(R)
+        \leq\theta^j\sum_{R\subseteq[d]}\pi(R)=\theta^j.
+\]
+对 $y$ 取平均得 $\E W_j\leq\theta^j$。最后，所有项均
+非负，且 $\theta<1$，故
+\[
+  \E W
+       \leq\sum_{j=0}^{\floor{d/(b+1)}}\theta^j
+       \leq\frac{1}{1-\theta},
+\]
+这正是所需的界。上述构造已经涵盖空公式、恒假子句和空活动集
+的情形。若 $k\leq b$，则不存在非空
+路径，且 $W=1$。
+\end{proof}
