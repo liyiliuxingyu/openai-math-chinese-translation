@@ -1,0 +1,272 @@
+\section{通过积和式投影选取系数}
+\label{sec:selector}
+
+我们将沿对角线平移后的积和式的一个系数实现为一个更大
+积和式的仿射投影。这一构造选取两个辅助变量
+的指定指数，同时使较大积和式的阶数
+关于平移后积和式的阶数保持线性量级。
+
+固定整数 $k\ge1$ 和 $0\le q\le\lfloor k/2\rfloor$，并置
+$r=k-2q$。令 $\theta_1,\ldots,\theta_k$ 为不定元，并置
+$D=\operatorname{diag}(\theta_1,\ldots,\theta_k)$。设
+$X=(X_{ij})_{1\le i,j\le k}$ 是一个由独立变量组成的矩阵。
+定义整系数多项式
+$G_D\in\mathbb Z[\theta_1,\ldots,\theta_k][X_{ij}:1\le i,j\le k]$ 如下，
+\begin{equation}
+ G_D(X)=[s^qt^q]\per_k(X+sI+tD).
+ \label{eq:selector-coefficient}
+\end{equation}
+方括号表示对辅助变量提取系数，
+这两个变量为 $s,t$。对任意域中的一组取值 $\theta_i$，仍用同样的
+记号 $G_D$ 表示特化后的多项式。记 $[k]=\{1,\ldots,k\}$。
+展开对角元素得到
+\begin{equation}
+ G_D(X)=
+ \sum_{\substack{S,T\subseteq[k],\ |S|=|T|=q\\S\cap T=\varnothing}}
+ \left(\prod_{i\in T}\theta_i\right)\per(X_{C,C}),
+ \qquad C=[k]\setminus(S\cup T).
+ \label{eq:selector-subsets}
+\end{equation}
+事实上，$S$ 记录贡献 $s$ 的对角位置，$T$
+记录贡献 $t\theta_i$ 的对角位置。两集合互不相交，因为
+在积和式的一项中每行和每列都只用一次。去掉这些固定的
+对角位置后，剩余置换是
+$C$ 的一个任意置换，且由这些数据能唯一恢复原来的项。
+因此，在
+式~\eqref{eq:selector-subsets} 中没有额外的阶乘出现。每个加项都是次数为 $r$
+的齐次多项式，其变量为 $X$。
+我们约定空矩阵的积和式为 $1$。
+
+我们使用积和式的匹配解释。矩阵的行和
+列构成一个二分图的两类顶点，以每个元素
+为连接其所在行与所在列的边的权重。积和式等于
+对所有完美匹配的边权乘积求和。
+允许负权。加权匹配部件和抵消是
+Valiant 投影框架中的经典工具 \cite{Valiant1979Algebra}。
+先固定外部选择再对内部
+补全求和的做法也见于他针对积和式的归约
+\cite[引理~3.1 及其证明]{Valiant1979Permanent}。
+强制两条边的选取状态相同的带符号部件也见于
+Dell、Husfeldt、Marx、Taslaman 和 Wahl\'en 的工作
+\cite[第~3 节和图~2]{DellHusfeldtMarxTaslamanWahlen2014}。
+下面给出一个线性规模构造所需的权重和
+补全计数。
+
+\begin{proposition}[系数投影]\label{prop:selector}
+设 $k\ge1$ 和 $0\le q\le\lfloor k/2\rfloor$ 为整数，置 $r=k-2q$，
+并令 $D=\operatorname{diag}(\theta_1,\ldots,\theta_k)$，其中
+$\theta_i\in\C$。对每个整数 $m\ge11k-2q$，都存在一个 $m\times m$ 的
+复仿射线性型矩阵 $A(X)$，满足
+\begin{equation}
+ \per_m(A(X))=a_0G_D(X),
+ \qquad a_0=(-2)^{2k}\big((k-q)!\big)^4\ne0.
+ \label{eq:selector-scalar}
+\end{equation}
+将它的每个元素齐次化所得的 $B(X,z)$ 是齐次线性型
+矩阵，其积和式是次数为 $m$ 的齐次化结果，所齐次化的是 $a_0G_D$，即
+\begin{equation}
+ \per_m(B(X,z))=a_0z^{m-r}G_D(X).
+ \label{eq:selector-homogeneous}
+\end{equation}
+该构造不要求
+$D$ 的各个元素互异或非零。
+\end{proposition}
+
+\begin{proof}
+先取 $k$ 个主行和同样多的主列，其上有边 $X_{ij}$。
+在每个对角位置添加两条带标号的特殊边，权重为
+\[
+ w_{i,1}=1,\qquad w_{i,2}=\theta_i.
+\]
+我们称它们的颜色分别为第一色和第二色。在这一中间阶段，
+它们与普通边 $X_{ii}$ 平行。三个标号记录
+对角元素中的三种选择 $X_{ii}$、$s$ 和 $t\theta_i$，其中
+因子 $s,t$ 在两个特殊权重中略去。因此，
+$s^qt^q$ 在平移后的积和式中的系数，等于满足如下条件的主匹配的加权
+和，即每种颜色的特殊边恰好使用 $q$ 条，见
+式~\eqref{eq:selector-subsets}。
+我们将用单独的门对每种颜色计数，并将每条特殊
+主边与相应门中的指定边耦合。
+
+\emph{强制取一个指定计数的门。}
+置 $h=k-q$。取 $k$ 个原始行和同样多的原始列，其中指定的
+对角边具有权重 $1$，另加 $h$ 个附加行和同样多的附加列。
+将每个原始行与每个附加列相连，将每个附加
+行与每个原始列相连，权重均为 $1$。此外没有其他
+边。每个附加行必须占用一个原始列，而每个
+附加列必须由一个原始行占用。因此，
+完美匹配中出现的指定边恰为 $q$ 条。
+
+对每个规定的指定边集 $S\subseteq[k]$，设其大小为 $q$，
+余下的原始行与附加列有 $h!$ 种匹配方式，
+而附加行与余下的原始列有 $h!$ 种匹配方式。
+这些选择相互独立。因此，恰好取该
+集合的重数为
+\begin{equation}
+ (h!)^2=((k-q)!)^2.
+ \label{eq:selector-gate-count}
+\end{equation}
+这也涵盖 $q=0$ 的情形，此时所有原始行和原始列都跨越
+两组进行匹配。
+
+\emph{使两条边的选取状态相同的部件。}
+称主顶点和门顶点为\emph{外部}顶点。对于一条
+权重为 $w$ 的特殊主边及其相应的指定门边
+（权重为 $1$），将它们的外部行端点依次记为 $u_1,u_2$，外部
+列端点依次记为 $v_1,v_2$。这两条边的端点互异。
+删去这两条边，添加三个新的内部行以及三个新的
+内部列，权重矩阵为
+\begin{equation}
+ H=\begin{pmatrix}-1&-1&1\\-1&-1&1\\1&1&1\end{pmatrix}.
+ \label{eq:selector-gadget}
+\end{equation}
+对于 $i=1,2$，添加一条由 $u_i$ 到内部列 $i$ 的入边和
+一条由内部行 $i$ 到 $v_i$ 的出边。这四条边的权重均为
+$1$，唯独第一条入边的权重为 $-2w$。
+
+固定所用入边的子集 $I\subseteq\{1,2\}$ 以及
+所用出边的子集 $O\subseteq\{1,2\}$。令 $\Phi_w(I,O)$
+为它们的内部补全的总权重，计算时计入
+这些边界边的权重。若 $|I|\ne|O|$，
+则剩余内部行集合与列集合的大小不同，因而
+不存在补全，且 $\Phi_w(I,O)=0$。否则
+\begin{equation}
+ \Phi_w(I,O)=(-2w)^{\mathbf1_{\{1\in I\}}}
+ \per H_{\{1,2,3\}\setminus O,\,\{1,2,3\}\setminus I}.
+ \label{eq:selector-boundary-weight}
+\end{equation}
+这里 $\Phi_w$ 的完整取值表为
+\begin{equation}
+ \begin{array}[t]{c|rrrr}
+ I\backslash O&\varnothing&\{1\}&\{2\}&\{1,2\}\\\hline
+ \varnothing&-2&0&0&0\\
+ \{1\}&0&0&0&0\\
+ \{2\}&0&0&0&0\\
+ \{1,2\}&0&0&0&-2w.
+ \end{array}
+ \label{eq:selector-boundary-table}
+\end{equation}
+为检验六种平衡情形，首先有 $\per H=-2$。在指标
+属于 $\{1,2\}$ 的行和列中各任意删去一个，余下
+$\left(\begin{smallmatrix}-1&1\\1&1\end{smallmatrix}\right)$，其
+积和式为 $-1+1=0$。这包括交叉选择
+$I=\{1\},O=\{2\}$ 和 $I=\{2\},O=\{1\}$。将接口处的两行
+和两列全部删去，就留下元素 $H_{33}=1$，此时四条外部边的
+权重之积为 $-2w$。十种不平衡情形已经
+排除。
+
+因此 $\Phi_w(I,O)$ 为零，除非 $I=O=\varnothing$ 或
+$I=O=\{1,2\}$。在这两个状态下，权重 $-2$ 和 $-2w$
+分别再现两条外部边都不使用和两条都使用的情形，带有
+公共因子 $-2$。四个平衡的单元素状态可以各自存在
+内部匹配，但它们的权重在求和时相消。
+
+\emph{合并两项计数。}
+取两个不相交的计数门副本，每种颜色各一个。
+对每个 $i\in[k]$ 和 $c\in\{1,2\}$，将特殊主边
+（权重为 $w_{i,c}$）与其对应的指定门边替换为相等性
+部件。全部 $2k$ 个部件各自使用新的内部行和列。
+固定指标 $i$，则两处替换共用主行和主列，
+而它们的内部顶点及门端点仍然互异。
+图~\ref{fig:selector-wiring} 展示了这些连接。
+
+\input{figures/selector-wiring}
+
+在完整匹配的和中，按照所选边中属于集合 $E$ 的边分组，该集合由
+内部 $H$ 块之外的全部选中边组成。
+该集合包括所有选中的入边和出边，且必须将
+每个外部顶点恰好覆盖一次。以 $w_{\mathrm{out}}(E)$ 表示
+两个端点都是外部顶点的选中边的权重之积。
+对指标为 $(i,c)$ 的部件，以 $I_{i,c},O_{i,c}$ 表示其
+边界状态。由于各内部顶点集互不相交，
+$E$ 的全部补全的总权重为
+\[
+ w_{\mathrm{out}}(E)
+ \prod_{i=1}^k\prod_{c=1}^2
+ \Phi_{w_{i,c}}(I_{i,c},O_{i,c}).
+\]
+每个因子 $\Phi_{w_{i,c}}$ 已经计入其边界边的权重，
+$w_{\mathrm{out}}(E)$ 只包含余下的选中权重。
+由式~\eqref{eq:selector-boundary-table}，
+该乘积为零，除非每个部件都满足 $I_{i,c}=O_{i,c}=\varnothing$
+或 $I_{i,c}=O_{i,c}=\{1,2\}$。不平衡状态没有补全，
+平衡的单元素状态相消。
+
+现在只考虑使每个部件都处于这两个状态之一的选择 $E$。
+对于每个满足 $I_{i,c}=O_{i,c}=\{1,2\}$ 的部件，将其四条边界
+边替换为原来的特殊主边和指定门边。
+对空状态，两条原始边都不插入。因为 $E$ 恰好覆盖每个
+外部顶点一次，所以这一收缩给出
+替换前的图中的一个完美匹配，其中每条特殊主边被使用当且仅当
+与它配对的门边被使用。反之，每一个这样的匹配都唯一确定
+集合 $E$ 及其边界状态。表中赋予权重 $-2w_{i,c}$
+给每对原始权重为 $w_{i,c}$ 的已使用边，赋予权重 $-2$ 给每对权重为
+$1$ 的未使用边。因此，该匹配的贡献等于其原始匹配权重
+再按每个部件恰乘一个因子 $-2$，共计 $2k$ 个部件。主端点的共用
+通过固定 $E$ 时施加的匹配约束体现出来，
+而内部分解为乘积时所用的顶点互不相交。
+
+现在每个门都强制其颜色的特殊边恰好出现 $q$ 条。由主匹配条件，
+两个选定集合互不相交。对于这些
+集合，两个门共贡献 $((k-q)!)^4$，这是由
+式~\eqref{eq:selector-gate-count} 得到的，而主匹配之和为
+式~\eqref{eq:selector-subsets} 中相应的加项。全部 $2k$ 个部件
+贡献 $(-2)^{2k}$。这就对未填充的构造证明了式~\eqref{eq:selector-scalar}
+所述的等式。
+
+其行数和列数各为
+\begin{equation}
+ k+2(2k-q)+3(2k)=11k-2q.
+ \label{eq:selector-size}
+\end{equation}
+这些项分别计算主图、两个计数门和新增的
+内部块的规模。最终的图中没有平行的特殊边，因为
+替代它们的边通向互异的内部列。因而其权重矩阵
+的元素都是变量或常数。追加一个
+单位矩阵块使阶数达到 $m$，其唯一匹配的权重为 $1$，
+故积和式恒等式仍然成立。
+
+最后，将该填充后的仿射矩阵写成
+$A(X)=A_0+\sum_{i,j}X_{ij}A_{ij}$，并令
+$B(X,z)=zA_0+\sum_{i,j}X_{ij}A_{ij}$。当 $z\ne0$ 时，由齐次性得到
+\[
+ \per_m B(X,z)
+ =z^m\per_m A(X/z)
+ =a_0z^mG_D(X/z)
+ =a_0z^{m-r}G_D(X).
+\]
+由于 $m\ge k\ge r$，两端都是多项式。当
+$z\ne0$ 时两者相等，就证明了它们在 $z=0$ 时也相等。单位矩阵块
+与所有其他常数元素一起被齐次化，因而贡献了
+额外的 $z$ 的幂，这正是
+式~\eqref{eq:selector-homogeneous} 所需要的。
+\end{proof}
+
+对每个固定的仿射代换，仿射恒等式都给出一个比较结果。
+
+\begin{corollary}\label{cor:selector-border}
+在命题~\ref{prop:selector} 的假设下，设 $d\ge1$ 为
+整数，并设
+$\Lambda:\C^d\to\Mat_k(\C)$ 为任意固定的仿射映射。则
+\[
+ \bdc(G_D\circ\Lambda)\le\bdc(\per_m).
+\]
+特别地，这对 $G_D$ 的每个固定线性限制都成立。
+\end{corollary}
+
+\begin{proof}
+由命题~\ref{prop:selector} 得
+$G_D\circ\Lambda=a_0^{-1}\per_m\circ A\circ\Lambda$。
+应用引理~\ref{lem:affine-substitution}，所取的仿射映射为
+$A\circ\Lambda$，非零标量为 $a_0^{-1}$。
+两者均在选取任何行列式逼近之前固定。
+\end{proof}
+
+\begin{remark}\label{rem:selector-characteristic}
+系数公式~\eqref{eq:selector-coefficient} 和子集
+公式~\eqref{eq:selector-subsets} 均为整系数公式，可以在
+任意域上特化。复数域上边界复杂度的比较所用的投影
+需要非零标量 $a_0$，其因子 $(-2)^{2k}$ 在
+特征二时为零。特征二下的论证使用整系数
+表达式，将它直接特化到 $\overline{\mathbb F}_2$ 上。
+\end{remark}

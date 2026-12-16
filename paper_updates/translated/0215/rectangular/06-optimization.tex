@@ -1,0 +1,200 @@
+\section{有限族的精确优化}\label{sec:optimization}
+
+对每个补全方案，熵界给出许多可能的
+速率对，每个叶节点分布对应一对。我们优化速率的加权和，
+从而计算它们的精确支撑函数。接着通过一个凸几何
+步骤，在指定的矩形形状下选出最佳点。
+
+固定一条指定边 \(L\) 和一个参数 \(t\ge0\)。
+对两种不同颜色 \(i,j\)，令
+\[
+ \eta_{ij}=
+ \begin{cases}
+  1,&\text{若它们所属的边包括 }L,\\
+  t,&\text{其他情形}.
+ \end{cases}
+\]
+由这两条边读取的标号以系数 \(\eta_{ij}\)
+计入得分 \(S+tT\)。
+
+对于颜色 \(i\) 的条件树，记其最大得分为
+\(V_i\)。
+对于底二，三个值的初值均为零。
+对于底三，初值为
+\begin{equation}\label{eq:initial-scores}
+ V_{\colA}=\eta_{\colA\colC}\log2,\qquad
+ V_{\colB}=\eta_{\colB\colC}\log2,\qquad
+ V_{\colC}=0.
+\end{equation}
+一次以 \(i\) 为中心、大小为 \(m\) 的补全同时更新这三个值，
+\begin{align}
+ V_i^{\rm new}&=mV_i, \label{eq:score-center}\\
+ V_j^{\rm new}
+ &=\eta_{ij}\log\left[
+   \left(e^{V_i/\eta_{ij}}+e^{V_j/\eta_{ij}}\right)^m
+       -e^{mV_i/\eta_{ij}}\right],\quad j\ne i. \label{eq:score-other}
+\end{align}
+对于保留 \(i,j\) 的终止操作，得分为
+\begin{equation}\label{eq:termination-score}
+ D_{ij}=\eta_{ij}\log
+       \left(e^{V_i/\eta_{ij}}+e^{V_j/\eta_{ij}}\right).
+\end{equation}
+权重为零时，这些表达式取相应的连续极限。
+等价地，将加权对数和替换为
+允许的字的最大得分。
+特别地，在式~\eqref{eq:score-other} 中，全部为 \(i\) 的字仍然
+排除在外，零权重时该式的值为
+\[
+ \max_{1\le q\le m}\bigl((m-q)V_i+qV_j\bigr).
+\]
+
+\begin{definition}\label{def:support-function}
+令 \(\calF_7\) 包含两种底、所有至多含七次补全的
+列表（补全的大小为 \(2\) 或 \(3\)，中心任意）、所有
+终止颜色对及所有指定边 \(L\)。
+定义
+\begin{equation}\label{eq:F-definition}
+ F(t)=\max_{\calF_7}\frac{D_{ij}(t)}{b\log R}.
+\end{equation}
+对于已有的方阵乘法指数估计 \(p\ge w(1)\)，定义
+\[
+ F_p(t)=\max\{F(t),(2+t)/p\}.
+\]
+\end{definition}
+
+该定义中的所有取值范围都是有限的。
+递推在每个方案中仅用到三个条件得分，尽管
+相应的可读树可能大得多。
+
+下文使用的熵最大化恒等式是指数和的对数
+与负熵之间的标准共轭关系
+\cite[例~3.25]{boyd-vandenberghe}。我们给出其初等
+证明以及这些递推所需的条件树论证。
+
+\begin{lemma}\label{lem:score-optimality}
+式~\eqref{eq:initial-scores}--\eqref{eq:termination-score} 中的值
+是 \(S+tT\) 在相应的条件叶节点分布或完整叶节点分布上
+取得的精确最大值。因此 \(F\) 为沿方向 \((1,t)\) 的支撑函数，
+相应的集合是每个归一化速率对
+\((S/(b\log R),T/(b\log R))\)（来自 \(\calF_7\)）所成集合的向下凸包。
+\end{lemma}
+
+\begin{proof}
+对 \(\lambda>0\)，熵优化给出
+\begin{equation}\label{eq:gibbs}
+ \lambda\log\sum_d e^{a_d/\lambda}
+  =\max_{(p_d)}
+     \left\{\lambda\HH((p_d))+\sum_d p_d a_d\right\}.
+\end{equation}
+对对数应用 Jensen 不等式可证上界，
+而概率正比于 \(e^{a_d/\lambda}\) 的分布达到此上界。
+
+对于非中心补全分支，对所有长度为 \(m\)、
+字母取自 \(\{i,j\}\) 且不全为 \(i\) 的字求和。
+对每个这样的字，原有最优得分按各槽位相加。
+以颜色字为条件，并且在处理每个槽位时还以
+前面各槽位中已经读取的历史为条件。该槽位
+中余下的分布是其原有条件树的容许分布，故其
+得分至多为相应的原有最优值。将这些得分相加就得到
+上界，即使各槽位的分布相互依赖也成立。独立的条件
+最大化分布达到此上界。
+于是由式~\eqref{eq:gibbs} 得到式~\eqref{eq:score-other}。
+同样得到中心公式和终止公式。
+由紧的叶节点分布单纯形上的连续性可得
+权重为零的情形。
+
+对所有方案取最大值便得到所断言的支撑函数值。
+当权重非负时，凸化和取向下闭包不改变
+这些值。
+\end{proof}
+
+几何步骤使用闭凸集的支撑半空间
+刻画 \cite[定理~8.24]{rockafellar-wets}。下文将针对
+这一族证明如何归结到一条射线以及如何限制
+参数区间。令 \(\calH_F\) 为这些归一化速率对的闭向下凸包，
+其中速率对见引理~\ref{lem:score-optimality}，
+再令 \(\calH_{F_p}\) 为取该凸包之前还纳入方阵速率点
+\((2/p,1/p)\) 所得的集合。这些凸包都在
+非负象限内取。它们与射线
+\((S/C,T/C)=(2d,kd)\) 的交集决定这些速率所给出的
+最佳平衡界。
+
+\begin{theorem}\label{thm:shape-optimization}
+对 \(U=F\) 或 \(U=F_p\)，只要 \(0\le k\le1\)，
+该射线上的最大可行尺度就是
+\begin{equation}\label{eq:radial-optimum}
+ d_U(k):=\max\{d\ge0:(2d,kd)\in\calH_U\}
+       =\min_{0\le t\le1}\frac{U(t)}{2+kt}.
+\end{equation}
+因此
+\begin{equation}\label{eq:functional-bound}
+ w(k)\le\frac1{d_U(k)}
+      =\max_{0\le t\le1}\frac{2+kt}{U(t)}.
+\end{equation}
+取到最大值的参数可选为使下式成立的最靠左的 \(t\in[0,1]\)
+\begin{equation}\label{eq:contact-rule}
+ (2+kt)U'_+(t)\ge kU(t),
+\end{equation}
+若不存在这样的点，则取 \(t=1\)。
+\end{theorem}
+
+\begin{proof}
+由 \cref{cor:balance}，点 \((2d,kd)\in\calH_U\) 在 \(d>0\) 时给出
+\(w(k)\le1/d\)。
+非负方向的支撑超平面给出
+\[
+ d_U(k)
+    =\inf_{t\ge0}\frac{U(t)}{2+kt}.
+\]
+仅涉及第二坐标的约束是 \(t\to\infty\) 时的极限。
+等价地，可以将凸包向下扩展到整个 \(\R^2\)，
+此时每个有限支撑法向量都非负。
+由 \(W\) 的连续性可知，取闭凸包和边界点是合理的。
+
+当 \(t=1\) 时，得分是全部叶节点的熵，与
+选哪条指定边无关。
+将一个取得最大值的构造对指定边的三种选择取平均，
+得到可行点
+\[
+ (2U(1)/3,U(1)/3).
+\]
+若方阵点是一个最大值点，则它已经具有该比例。
+因而 \(U(t)\ge(2+t)U(1)/3\)，且当 \(t\ge1\)、\(k\le1\) 时有
+\[
+ \frac{2+kt}{U(t)}
+ \le \frac{3(2+kt)}{(2+t)U(1)}
+ \le \frac{2+k}{U(1)}.
+\]
+最后一个值在 \(t=1\) 时取到，故可以略去更大的 \(t\)。
+取平均后得到的点的两个坐标均严格为正，且
+\(U\) 在 \([0,1]\) 上为正且连续。
+故下确界就是式~\eqref{eq:radial-optimum} 中的最小值。取
+倒数即证式~\eqref{eq:functional-bound}。
+
+最后，\(U\) 作为支撑函数是凸的。
+令 \(G(t)=(2+kt)U'_+(t)-kU(t)\)。
+对 \(0\le x<y\)，由凸函数的割线不等式有
+\(U(y)-U(x)\le(y-x)U'_+(y)\)，从而
+\[
+ G(y)-G(x)
+ \ge (2+kx)\bigl(U'_+(y)-U'_+(x)\bigr)\ge0.
+\]
+因此，\(U(t)/(2+kt)\) 的右导数的符号与
+\(G(t)\) 相同，在
+式~\eqref{eq:contact-rule} 中的首次接触处由负变为非负。这样就确定了其最小值，
+其中包括端点、斜率向上跳跃及接触区间等情形。
+\end{proof}
+
+该定理为每个长宽比给出了一套有限的数学
+步骤。
+对活动方案，式~\eqref{eq:gibbs} 给出暴露的叶节点分布。
+在非光滑接触处，暴露面上的点的凸组合
+与所需的射线相交。也允许逐坐标减小。
+这些分布与组合可以按前面结果中的方法逼近，见
+\cref{thm:entropy}。
+无须断言某个中心序列在数值上是最优的。
+
+较小的方案列表给出有效的子族，而允许更多次
+补全则给出进一步的有效界。
+截断到 \(t\le1\) 用到了指定边的全部三种选择，
+形成这类子族时应保留这三种选择。

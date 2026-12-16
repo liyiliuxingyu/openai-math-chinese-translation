@@ -246,6 +246,7 @@ def features(s):
     s = s.replace("node[right,note] {质量较大}(h1);", "node[right,note] {larger mass}(h1);")
     s = s.replace(r"q\text{ a unit lattice cube}", r"q\text{ unit lattice cube}")
     s = s.replace(r"Q\text{ a }K^2\text{-cube}", r"Q\text{ }K^2\text{-cube}")
+    s = s.replace(r"\hbox{at a leaf}", r"\hbox{在叶节点处}")
     s = s.replace(r"\hbox{for a good }", r"\hbox{for good }")
     s = s.replace(r"\text{ good off-wall in the same cell}", r"\text{ good off wall in the same cell}")
     s = s.replace(r"\mathrm{in\ the\ bin}", r"\text{在该分箱内}")
@@ -280,6 +281,22 @@ def features(s):
     # 0213 Fig. 2: keep the separator on the middle edge and clear of c_2.
     s = s.replace(r"\draw[dashed,gray] (6.10,-0.9) -- (6.10,1.1);",
                   r"\draw[dashed,gray] (5.7,-0.9) -- (5.7,1.1);")
+    # 0215-0216: articles in three formulas involving contexts and blocks.
+    for note in (r"\text{ a GROUP context}", r"\text{ambient triples at a fixed $X$ block}",
+                 r"\text{for distinct triples sharing a block}"):
+        s = s.replace(note, note.replace("a ", "", 1))
+    # 0217 Fig. 2: translate the labels in the picture without removing
+    # any geometry, port identifiers, indices, or weights.
+    if r"\begin{picture}(460,202)" in s:
+        for zh, en in (("颜色 1", "color 1:"), ("颜色 2", "color 2:"),
+                       ("3 行", "3 rows"), ("3 列", "3 columns"),
+                       ("共享的", "shared main"), ("主行", "row"), ("主列", "column"),
+                       ("门 1 的行", "gate 1 row"), ("门 2 的行", "gate 2 row"),
+                       ("门 1 的列", "gate 1 column"), ("门 2 的列", "gate 2 column")):
+            s = s.replace(zh, en)
+    s = s.replace(r"{中国剩余\\地址映射}", r"{Chinese-remainder\\address map}")
+    s = s.replace(r"{高斯重采样\\和啁啾}", r"{Gaussian resampling\\and chirps}")
+    s = s.replace(r"{末坐标的\\相位扭转}", r"{last-coordinate\\phase twist}")
     # 0169, Fig. 2 has three labels inside draw paths.
     s = s.replace('{先前的键稳定}', '{stable earlier keys}')
     s = s.replace('{$y_n(t)$：选择函数 $i$ 成功\\\\排除先前的子节点}', '{$y_n(t)$: selector $i$ succeeds\\\\earlier children rejected}')
@@ -439,6 +456,12 @@ def compare(original, translated, *, pending=()):
     # Retain the original bibliography ordering and every printed field.
     # The .bib source has additional metadata not emitted by plain.bst.
     main_source = read(original / entry)[0]
+    separate_bib = (r"\input{latex/references.tex}" in main_source and
+                    "latex/references.tex" in en and
+                    read(original / "latex/references.tex")[0].strip() ==
+                    "\\bibliographystyle{plain}\n\\bibliography{references}")
+    if separate_bib:
+        main_source += "\n" + read(original / "latex/references.tex")[0]
     bib = re.search(r"\\bibliography\{(references(?:/references)?|refs|bibliography)\}", main_source)
     bibtex = bool(bib)
     if bibtex:
@@ -528,12 +551,19 @@ def compare(original, translated, *, pending=()):
                 a = a.rstrip().removesuffix("\\pdfgentounicode=1\n\\input{glyphtounicode}")
             if re.findall(r"^\\renewcommand\{\\AA\}.*$",a,re.M) != re.findall(r"^\\renewcommand\{\\AA\}.*$",b,re.M):
                 errors.append([name, "affine space macro"])
-        if name in {"macros.tex", "preamble.tex"}:
+        if separate_bib and name == "latex/references.tex":
+            a = r"\input{references}"
+        if name in {"macros.tex", "preamble.tex", "latex/common.tex"}:
             if preamble(a) != preamble(b):
                 errors.append([name, "math macros, theorem or equation numbering"])
             for heading in re.findall(r"\\newtheorem\{[^}]*\}(?:\[[^]]*\])?\{([^}]*)\}", b):
                 if not HAN.search(heading):
                     errors.append([name, "untranslated theorem name", heading])
+        if name == "latex/common.tex":
+            # Math declarations and theorem names were checked above.
+            # Exclude only the engine-specific front matter of 0219.
+            if r"\numberwithin{equation}{section}" in a and r"\numberwithin{equation}{section}" in b:
+                a, b = (x[x.index(r"\numberwithin{equation}{section}"):] for x in (a, b))
         if name == entry:
             pa, a = a.split(MARKER)
             pb, b = b.split(MARKER)
@@ -547,7 +577,7 @@ def compare(original, translated, *, pending=()):
             # together with the rest of the document inputs.
             a = "".join(r"\input{" + path + "}" for path in modules(pa)) + a
             b = "".join(r"\input{" + path + "}" for path in modules(pb)) + b
-            if bibtex:
+            if bibtex and not separate_bib:
                 # Check style and path separately; only normalize the citation loader.
                 if bib[1] == "bibliography":
                     a = a.replace(r"\bibliography{bibliography}", r"\bibliography{references}")

@@ -1,0 +1,136 @@
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\usepackage{xurl}
+\usepackage{booktabs,array,longtable,enumitem}
+\usepackage{tikz}
+\usepackage{listings,graphicx,needspace,flafter,placeins}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
+\usepackage[unicode,bookmarksnumbered=true,bookmarksdepth=3,hypertexnames=false,colorlinks=true,linkcolor=blue!45!black,
+  citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{etoolbox}
+\usepackage[figure]{hypcap}
+\usepackage[nameinlink,capitalize,noabbrev]{cleveref}
+\hypersetup{pdftitle={积和式的边界行列式复杂度的三次下界},
+  pdfauthor={OpenAI}}
+\makeatletter
+\newcommand\chResultRefstepcounter[2][]{%
+  \let\chSavedCrefRefstepcounter\cref@old@refstepcounter
+  \let\cref@old@refstepcounter\Hy@theorem@refstepcounter
+  \refstepcounter[#1]{#2}%
+  \let\cref@old@refstepcounter\chSavedCrefRefstepcounter
+}
+\AddToHook{begindocument/end}{%
+  \patchcmd{\cref@thmnoarg}
+    {\refstepcounter}{\Hy@theorem@refstepcounter}
+    {}{\PackageError{ch418}{无法修正独立定理计数器}{%
+      请检查 amsthm、hyperref 与 cleveref 的版本。}}%
+  \patchcmd{\cref@thmoptarg}
+    {\refstepcounter}{\chResultRefstepcounter}
+    {}{\PackageError{ch418}{无法修正共享定理计数器}{%
+      请检查 amsthm、hyperref 与 cleveref 的版本。}}%
+}
+\makeatother
+\numberwithin{equation}{section}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\newcommand{\C}{\mathbb C}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\cO}{\mathcal O}
+\DeclareMathOperator{\Mat}{Mat}
+\DeclareMathOperator{\per}{per}
+\DeclareMathOperator{\dc}{dc}
+\DeclareMathOperator{\bdc}{\overline{dc}}
+\DeclareMathOperator{\adj}{adj}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\length}{length}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Hilb}{Hilb}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Gr}{Gr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\coker}{coker}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Sing}{Sing}
+\DeclareMathOperator{\Supp}{Supp}
+\DeclareMathOperator{\codim}{codim}
+\newcommand{\dd}{\mathrm d}
+\crefname{theorem}{定理}{定理}
+\Crefname{theorem}{定理}{定理}
+\crefname{lemma}{引理}{引理}
+\Crefname{lemma}{引理}{引理}
+\crefname{proposition}{命题}{命题}
+\Crefname{proposition}{命题}{命题}
+\crefname{corollary}{推论}{推论}
+\Crefname{corollary}{推论}{推论}
+\crefname{definition}{定义}{定义}
+\Crefname{definition}{定义}{定义}
+\crefname{remark}{注}{注}
+\Crefname{remark}{注}{注}
+\crefname{figure}{图}{图}
+\Crefname{figure}{图}{图}
+\crefname{equation}{式}{式}
+\Crefname{equation}{式}{式}
+\crefname{section}{节}{节}
+\Crefname{section}{节}{节}
+\Crefformat{section}{#2第~#1~节#3}
+\Crefmultiformat{section}{#2第~#1~节#3}{和#2第~#1~节#3}{、#2第~#1~节#3}{和#2第~#1~节#3}
+\Crefrangeformat{section}{#3第~#1#4 至 #5#2~节#6}
+\AtBeginDocument{\def\crefpairconjunction{和}}
+\AtBeginDocument{\def\crefmiddleconjunction{、}}
+\AtBeginDocument{\def\creflastconjunction{和}}
+\AtBeginDocument{\def\crefrangeconjunction{至}}
+\AtBeginDocument{\def\crefpairgroupconjunction{和}}
+\AtBeginDocument{\def\crefmiddlegroupconjunction{、}}
+\AtBeginDocument{\def\creflastgroupconjunction{和}}
+\crefname{example}{例}{例}
+\Crefname{example}{例}{例}
+\crefname{table}{表}{表}
+\Crefname{table}{表}{表}
+\crefformat{section}{#2第~#1~节#3}
+\crefmultiformat{section}{#2第~#1~节#3}{和#2第~#1~节#3}{、#2第~#1~节#3}{和#2第~#1~节#3}
+\crefrangeformat{section}{#3第~#1#4 至 #5#2~节#6}
+\raggedbottom
+\allowdisplaybreaks[2]
+\usepackage[expansion=false]{microtype}
+\usepackage{bookmark}
+\renewcommand{\proofname}{证明}
+\setlength{\emergencystretch}{2em}
+\title{积和式的边界行列式复杂度的三次下界}
+\author{OpenAI}
+\date{2026 年 9 月 24 日}
+\begin{document}
+\maketitle
+\begin{abstract}
+我们证明，即使允许任意仿射线性行列式表示和
+逐系数极限，$m\times m$ 阶积和式在复数域上的边界行列式
+复杂度仍为 $\Omega(m^3)$。这也给出了精确行列式
+复杂度的三次下界，以及仿射线性代数分支程序中顶点数和边数的
+三次下界，包括在顶点数或边数预算固定的条件下
+取逐系数极限的情形。
+\end{abstract}
+\tableofcontents
+\input{sections/introduction}
+\input{sections/models}
+\input{sections/selector}
+\input{sections/adjugate}
+\input{sections/conductor}
+\input{sections/dimension}
+\input{sections/transfer}
+\input{sections/polar}
+\input{sections/consequences}
+\begingroup\raggedright\small
+\phantomsection\addcontentsline{toc}{section}{参考文献}
+\input{references}
+\endgroup
+\end{document}

@@ -1,0 +1,164 @@
+
+\subsection{历史背景与沿用的方法}
+
+Karatsuba 的递归构造于 1962 年与 Ofman 联合
+发表，给出了规模为
+$O(n^{\log_2 3})$ 的二进制乘法电路~\cite{KaratsubaOfman1962}。随后 Toom 利用多项式
+求值和插值，得到的电路规模为
+$n\exp(O(\sqrt{\log n}))$，从而也是 $O(n^{1+\eta})$，这里对每个固定的
+$\eta>0$ 都成立~\cite{Toom1963}。这些早期结果以
+自动机和逻辑网络的语言表述。Cook 将 Toom 的方法改编到
+图灵机情形。当时 Sch\"onhage 和
+Strassen 的论述明确将这一改编归功于他
+\cite[第~1 节，第~282 页]{SchonhageStrassen1971}。
+
+在多带图灵机模型中，
+Sch\"onhage 和 Strassen 证明了界
+$O(n\log n\log\log n)$，时间是 1971 年~\cite{SchonhageStrassen1971}。
+F\"urer 将其改进为 $n\log n\,2^{O(\log^* n)}$，这一结果发表于 2007 年，完整的
+期刊论文发表于 2009 年~\cite{Furer2007,Furer2009}。这里 $\log^* n$ 表示
+反复取对数直至达到某个常数阈值所需的次数。
+De、Kurur、Saha 和 Saptharishi 发展了通过模运算达到
+同一量级的方法~\cite{DeKururSahaSaptharishi2013}。
+后来的改进把指数因子降为 $8^{\log^* n}$，继而降为
+$4^{\log^* n}$~\cite{HarveyHoevenLecerf2016,HarveyHoeven2019Lattice}。
+Harvey 和 van der Hoeven 证明了无条件的
+$O(n\log n)$ 界~\cite{HarveyHoeven2021}。
+
+刚才引述的多带界针对的是这一固定模型。Sch\"onhage 在
+存储修改机上得到了线性时间乘法~\cite{Schonhage1980}。
+此后，Groff 在单位代价 RAM 模型中得到小于 $\log n$ 的因子，
+其中允许在常数时间内任意访问内存，且先作多项式时间的预处理，
+预处理代价不计入这一界~\cite[第~2 节和第~4 节]{Groff2019}。
+这两项结果都未在带数固定且有限的模型中建立
+定理~\ref{thm:main} 所述的界。
+
+这些界背后的变换方法也是本文构造的基础。
+Sch\"onhage--Strassen 乘法在
+Fermat 型剩余类环中使用单位根，此时某些乘法就变成了移位。
+F\"urer 将低代价的多项式单位根与更一般的根结合起来，
+降低高代价乘法出现的频率。Harvey 和 van der
+Hoeven 用高斯重采样转向各维长度为二的幂的
+多维变换，再利用多项式变换求值，后者由
+Nussbaumer 和 Quandalle 以及后来的
+Nussbaumer~\cite{NussbaumerQuandalle1978,Nussbaumer1980,HarveyHoeven2021} 发展。
+Dutt 和 Rokhlin 的高斯网格化工作在概念上是一个更早的
+先例~\cite{DuttRokhlin1993}。Harvey 和 van der Hoeven 在文献
+\cite[第~4.4.3 节]{HarveyHoeven2021} 中讨论了这一联系。这里使用的定量
+重采样估计与比特代价估计来自后一篇论文。
+
+具体地，证明对 Harvey 和 van der Hoeven 的
+高斯重采样恒等式、收缩界及短卷积
+过程~\cite[定理~4.2、命题~4.7 及引理~4.8--4.12]{HarveyHoeven2021} 作了调整。
+他们的框架已允许任意维数。这里将源置换和
+目标置换保留在变换恒等式中，而用更快的带
+过程执行所需的轴移动。这里保留了 Bluestein 转化到
+卷积的方法~\cite{Bluestein1970} 以及合成根卷积算法，
+后者沿用多项式变换构造，
+见文献~\cite[第~2.4 节和第~3 节]{HarveyHoeven2021}。带符号系数
+打包是一种 Kronecker 代换，它的直接先例是
+文献~\cite[引理~2.5]{HarveyHoeven2021} 中带数固定的版本。
+对已有的 $O(n\log n)$ 乘法器所作的调用是普通子程序
+调用，并不递归地使用改进后的定理。
+
+\subsection{有限网络的组成要素}
+
+第~\ref{sec:finite-networks} 节的子集求交构造
+在乘法之外另有更早的来源。Alon 对
+Frankl--Wilson 构造~\cite{FranklWilson1981} 的阐述给出了不同域上
+互补交图的低次表示
+\cite[第~3 节，定理~1.1 证明后的注记]{Alon1998}。
+在素数 $p=2$ 处，其子集的大小为三，两个多项式的求值
+分别为交集大小模二和交集大小减一。
+这正是本文使用的两个配对公式。我们改动了底集的
+大小，并通过一个有理双线性型表示第二个配对。
+
+聚集和分散操作连同侧连线一起，具有
+线性索引码译码的形式，即从一个低秩线性摘要得到
+想要的坐标与已知相邻坐标贡献之和，
+再减去这些贡献。Bar-Yossef、Birk、Jayram 和 Kol
+建立了拟合矩阵表述以及这种译码器
+\cite[第~3 节，定理~5 的证明]{BarYossefBirkJayramKol2006}。
+Lubetzky 和 Stav 处理了其他域上的译码，并使用相关的
+交集表示将它们可能具有的秩分离开来
+\cite[命题~2.1 及第~2.3 节]{LubetzkyStav2009}。
+这些比较解释了两个域在这里的代数作用，
+并没有给出后续网络上的子空间标号。
+
+复原初始内容任意的暂存寄存器也有
+确切先例。Buhrman、Cleve、Kouck\'y、Loff 和 Speelman 的透明
+计算构造先减去寄存器初值，
+执行计算，加上所得值，再逆向执行
+计算~\cite[第~3 节]{BuhrmanCleveKouckyLoffSpeelman2014}。
+我们的暂存调度是该构造的线性读出版本。
+地址剪切所用的降秩方法是一个奇异矩阵的 Bruhat
+分解，即将坐标次序反转后，Grigor'ev 的
+上三角因子就成为这里所需的两个下三角
+因子~\cite[附录~A.2，命题~14(c)]{Grigoriev1982}。
+
+有关有限网络及其标号的结论直接证明于
+第~\ref{sec:finite-networks} 节。附加的要求包括
+三阶段库组交换、具有严格的总秩或总维数
+亏损的嵌套子空间以及作用于每个角色的端点标架。随后，带上
+的实现将这一亏损转化为按体积归一化的
+递推式，见第~\ref{sec:tape-interchange} 节
+及第~\ref{sec:fast-butterfly-layers} 节，其中计入寻址、
+填充、系数增长和有限精度的代价。所引的译码、
+复原及分解结果提供了构造要素，这些进一步的
+性质则在本文的证明中建立。
+
+\subsection{下界的适用范围和矩阵转置}
+
+Sch\"onhage 和 Strassen 猜想 $n\log n$ 是
+乘法代价的最优增长量级~\cite[第~1 节]{SchonhageStrassen1971}。在本文
+带数固定的模型中，称每台乘法机器都有最终下界，是指对
+每台固定的机器 $A$，都存在常数 $c_A>0$ 和 $N_A$，使得
+$T_A(n)\ge c_A n\lg n$ 对所有 $n\ge N_A$ 成立。
+其否定要求有一台机器满足
+$\liminf_{n\to\infty}T_A(n)/(n\lg n)=0$。
+这里证明的幂次节省对所有输入长度给出极限为零的结论，
+这一结论更强。
+
+Harvey 和 van der Hoeven 考虑一台二进制矩阵转置机器，
+输入为一个整数 $m\ge1$ 及一个 $k\times k$ 的二进制矩阵，其中
+$k=\lfloor\sqrt m\rfloor$。他们证明，若每台固定的此类机器
+都具有最坏情形代价 $\Omega(m\lg m)$，这一点对于所有充分大的
+输入值 $m$ 成立，则每台固定的乘法机器都有
+相应的最终下界~\cite[定理~1.2]{HarveyHoeven2025}。
+将他们的定量归约~\cite[推论~6.2]{HarveyHoeven2025}
+与定理~\ref{thm:main} 结合，就得到一个带数固定的确定性算法，
+它对按行优先存储的 $k\times k$ 二进制矩阵进行转置所需的时间为
+$O(k^2(\lg k)^{1-\kappa})$，其中 $\kappa$ 如
+定理~\ref{thm:main} 所述。第~\ref{sec:transposition} 节证明更
+一般的矩形矩阵界。
+
+这一比较涉及固定条数的
+一维带上的无限制计算。我们的地址过程对
+中间数据作异或组合，尽管它的最终效果是一个置换。
+因此它不属于只允许移动数据而不允许这类
+计算的模型，二者的区别见文献~\cite[第~1.4 节]{HarveyHoeven2025}。
+
+\subsection{配套论文中对精确 Fourier 变换的应用}
+
+命题~\ref{prop:complex-motif-interface} 中的复相位网络
+也用于配套文稿~\cite[第~1.1 节、定理~1.1
+和推论~1.2]{OpenAIExactDFT2026}。该文稿给出一个统一
+算法，能对每个正的
+变换长度 $n$ 计算精确离散 Fourier 变换。当 $n\to\infty$ 时，其代价为
+$O(n(\log n)^{1-10^{-13}})=o(n\log n)$。
+
+代价在精确复数寄存器模型中度量，该模型给
+精确的复数域运算赋予单位代价。算法接受任意
+$x\in\mathbb C^n$，对其各分量以及中间复数的模
+均不设上界。对输入的计算仅使用加法、减法
+以及乘以预先制备且与输入无关的标量。这些标量
+系数的模同样不受限制。
+
+对 $O(\log(n+2))$ 比特字的整数运算和随机访问具有单位
+代价，每个地址或整数占用固定个数的字。该模型
+提供一个指定的 Fourier 根 $\zeta_{D_*}$，其可显式计算的
+阶为 $D_*<1024n^3$。标量制备、调度构造和指标
+处理都要计入代价。这是有限网络的一个独立应用，
+有其自身的统一数组实现。带数固定的乘法定理
+并未在比特复杂度或稳定浮点 FFT 方面推出这一结论，
+这里所指的是定理~\ref{thm:main}。

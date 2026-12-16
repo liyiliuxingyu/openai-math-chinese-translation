@@ -1,0 +1,700 @@
+\section{节省秩的两个有限网络}
+\label{sec:finite-networks}
+
+我们构造两个固定的线性网络，在交换两个库组的值的
+同时复原每个辅助值。将值替换为
+数组时，一个门的所有连线采用共同的表示，使得该门可以逐点作用，
+且不扰动这种表示。我们先说明这一不变量，
+再构造能以低代价变换表示的
+子空间标号。第一个网络使用比特值和有理子空间，第二个
+网络使用高斯二进有理数值和二元子空间。标量取值域规定
+门处所组合的值，子空间标号则用于构造作用在每条连线的
+地址索引数组上的算子。
+
+置
+\[
+ h=100,\qquad v=\binom h3=161700,\qquad
+ N=v^3=4227952113000000,\qquad m=h^3=1000000.
+\]
+以 $\mathcal T$ 表示 $[h]$ 的所有三元子集构成的集合。
+有两个数据库组 $X_a,Y_a$，其指标为
+$a=(a_1,a_2,a_3)\in\mathcal T^3$。
+一条连线携带一个标量。门是作用在指定
+连线集合上的固定线性映射，未涉及的连线保持其值不变。一条
+连线上的顶点依次为其源点、按时间顺序涉及它的各门以及汇点，
+其边连接相继的顶点。称一条连线的名称为其
+\emph{角色}，以区分网络中的固定位置
+与该位置当前所携带的值。
+
+\subsection{标量操作与辅助值的复原}
+
+共有三个阶段。在阶段 $j$，固定另外两个坐标，
+对每个库组中的 $v$ 个值作运算，这些值由改变坐标 $j$ 得到。于是
+每个阶段都有 $v^2$ 次单独的调用。
+每次这样的调用都有自己的辅助连线，与
+所有其他调用的均不同，包括其他阶段中的调用。调用总次数为
+\[
+ I=3v^2=78440670000
+\]
+。在一次正向调用中，以 $x_T$ 表示用作
+控制的数据，以 $y_S$ 表示待更新的数据，$S,T\in\mathcal T$ 是
+它们变化的第 $j$ 个坐标。这些数据分别构成该次调用的逻辑源
+库组和目标库组。对每个有序对 $(S,T)$，若按下述
+规则它们相邻，就配有一条辅助连线 $A_{ST}$。
+此外还有中心连线 $C_i$（$i\in[h]$），在第二个
+构造中还有一条连线 $C_\ast$。称所有这些辅助连线为
+\emph{暂存连线}，它们的初值可以任意。
+
+下列映射确定这一构造。
+\begin{itemize}
+\item 在比特构造中，标量取自 $\mathbb F_2$，且
+$S,T$ 在 $|S\cap T|=1$ 时相邻。
+复制映射对每对相邻者，将 $x_T$ 加到 $A_{ST}$ 上。
+侧注入将 $\sum_{T:\,|S\cap T|=1}A_{ST}$ 加到 $y_S$ 上。
+聚集将 $\sum_{T\ni i}x_T$ 加到 $C_i$ 上，分散将
+$\sum_{i\in S}C_i$ 加到 $y_S$ 上。
+\item 在复数构造中，标量取自
+$\mathbb Z[i,1/2]$，两个不同三元组在交集大小为偶数
+时相邻。复制操作不变。侧注入将
+\[
+ -\sum_{T\text{ 相邻于 }S}\frac{|S\cap T|-1}{2}A_{ST}
+\]
+加到 $y_S$ 上。聚集将 $\sum_{T\ni i}x_T$ 加到 $C_i$ 上，并将
+$\sum_Tx_T$ 加到 $C_\ast$ 上。分散将
+$(\sum_{i\in S}C_i-C_\ast)/2$ 加到 $y_S$ 上。
+\end{itemize}
+每次更新都保持其控制连线不变。以下调度的前两
+行消除原暂存值的影响，
+随后四行引入源值并将它们的影响加到
+目标上，最后两行复原暂存值。
+这种消去任意初始暂存值的方法是透明计算中复原构造的线性
+实例，见
+Buhrman、Cleve、Kouck\'y、Loff 和 Speelman~\cite[第~3 节]{BuhrmanCleveKouckyLoffSpeelman2014}。
+正向调度为
+\begin{equation}
+\begin{array}{c|l|l}
+\text{行}&\text{操作}&\text{门的分组}\\ \hline
+0&\text{减去侧注入}&\text{每个目标一个门}\\
+1&\text{减去分散}&\text{所有目标与中心共用一个门}\\
+2&\text{复制}&\text{每个源一个门}\\
+3&\text{聚集}&\text{所有源与中心共用一个门}\\
+4&\text{分散}&\text{所有目标与中心共用一个门}\\
+5&\text{侧注入}&\text{每个目标一个门}\\
+6&\text{撤销聚集}&\text{所有源与中心共用一个门}\\
+7&\text{撤销复制}&\text{每个源一个门}.
+\end{array}
+\label{eq:motif-schedule}
+\end{equation}
+
+\begin{lemma}\label{lem:scalar-motifs}
+对辅助连线的任意初值，一次正向
+调用将 $y_S$ 改为 $y_S+x_S$，并保持其他所有值
+不变。在阶段 1 作从 $X$ 到 $Y$ 的正向调用，
+在阶段 2 作从 $Y$ 到 $X$ 的正向调度的逆操作，再在阶段 3 作
+从 $X$ 到 $Y$ 的正向调用，所得映射为
+\[
+ (X_a,Y_a)\longmapsto(-Y_a,X_a)
+\]
+并且所有辅助值均复原。在比特构造中，此映射就是
+交换 $X_a$ 和 $Y_a$ 的置换。
+\end{lemma}
+
+\begin{proof}
+以 $\mathcal V$ 表示复制，$\mathcal G$ 表示聚集，
+$\mathcal J$ 表示侧注入，$\mathcal R$ 表示分散。
+若初始的侧向量与中心向量为 $a,c$，则前两行
+减去 $\mathcal J a+\mathcal R c$，被减数为 $y$。第 2、3 行将
+这两个向量改为 $a+\mathcal Vx,c+\mathcal Gx$。因而第 4、5 行加上
+$\mathcal R(c+\mathcal Gx)+\mathcal J(a+\mathcal Vx)$。
+第 6、7 行复原 $c,a$。目标的净变化为
+$(\mathcal J\mathcal V+\mathcal R\mathcal G)x$，与
+$a,c$ 无关。
+
+在比特情形下，从 $x_T$ 到 $y_S$ 的中心系数为
+$|S\cap T|\bmod2$。侧贡献恰好消去
+交集大小为一的情形。交集大小为零或二的不同三元组
+原本就有零系数，而自身的系数为一。
+在复数情形下，中心系数为 $(|S\cap T|-1)/2$。
+当不同三元组的交集大小为零或二时，侧贡献将其消去。
+交集大小为一时贡献零，而自身的系数为一。
+因此两者的净映射都是 $y\gets y+x$。
+
+以 $Y$ 为逻辑源、以 $X$ 为目标的逆调度实现
+$X\gets X-Y$。从 $(x,y)$ 出发，三个阶段依次得到
+$(x,y+x)$、$(-y,y+x)$ 和 $(-y,x)$。
+每次调用都复原自己的辅助连线。
+\end{proof}
+
+固定一个三元组，它在两个构造中的邻居数依次为
+\[
+ z_{\rm b}=3\binom{97}{2}=13968,\qquad
+ z_{\rm c}=\binom{97}{3}+3\cdot97=147731
+\]
+。第二个计数
+分开计算交集大小为零和交集大小为二的情形。必须计数有序
+对，每次调用都有 $vz$ 条侧连线，而非 $vz/2$ 条。
+每次调用的中心连线数分别为 $c_{\rm b}=100$ 和 $c_{\rm c}=101$，
+因而连线总数为
+\begin{align}
+ W_{\rm b}&=2N+I(vz_{\rm b}+c_{\rm b})
+          =177176569091445000000,\label{eq:bit-wire-count}\\
+ W_{\rm c}&=2N+I(vz_{\rm c}+c_{\rm c})
+          =1873807244643542670000.\label{eq:complex-wire-count}
+\end{align}
+这些数均固定，与最终输入长度无关。
+
+\subsection{从标量值到数组}
+
+选取标号之前，先记下表示原理。令
+$R$ 为任一网络的标量环，$\Omega$ 为所有连线共用的有限地址
+集。将每个标量换为 $R^\Omega$ 中的一个数组，
+并在每个地址逐点施加各标量门。以 $\mathsf S_\Omega$
+表示这样在连线数组的向量上得到的网络。
+
+在每个源点、门和汇点 $v$ 处，指派一个可逆 $R$ 线性算子
+$D_v$，定义在 $R^\Omega$ 上，称为该处的\emph{标架}。标架作用于
+单条连线数组中以地址为指标的值，可以将它们混合起来。门则
+在每个固定地址处组合连线的值。一个门的所有传入和传出
+关联都使用同一个 $D_v$。沿着从 $u$ 到 $v$ 的边，将
+$D_vD_u^{-1}$ 作用于该条连线的数组。在全部输入和
+输出角色上定义算子
+\[
+ D_{\rm in}=\bigoplus_w D_{\mathrm{source}(w)},\qquad
+ D_{\rm out}=\bigoplus_w D_{\mathrm{sink}(w)}.
+\]
+对于给定的实际输入 $f$，将其逻辑解释定义为
+$g=D_{\rm in}^{-1}f$，这一定义无须任何实际预处理。
+在顶点 $v$ 处，不变量为所存储的数组等于将 $D_v$ 施加于
+该处的逻辑数组所得的结果。由定义，它在源点处成立。对
+逻辑数组为 $\varphi$ 的边，边算子将 $D_u\varphi$ 改成
+$D_v\varphi$。若一个门的逻辑输入数组是 $\varphi_j$，
+则由 $R$ 线性，对每个输出组合都有
+$\sum_j c_jD_v\varphi_j=D_v(\sum_j c_j\varphi_j)$，其中
+$c_j\in R$。因此公共标架与逐点门可交换，且
+不变量保持到汇点。于是所实现的算子为
+\begin{equation}
+ D_{\rm out}\,\mathsf S_\Omega\,D_{\rm in}^{-1}.
+ \label{eq:common-frame-identity}
+\end{equation}
+特别地，若标量网络是带符号的角色置换，
+将输入角色 $w$ 送到输出角色 $\rho(w)$，对应的标量符号为
+$\varepsilon_w$，则该路径将
+$\varepsilon_wD_{\mathrm{sink}(\rho(w))}
+D_{\mathrm{source}(w)}^{-1}$ 作用于输入数组。所有角色都计入
+这个恒等式，辅助角色也不例外。一旦标量路由固定，
+端点标架就决定了每条路径上的数组算子，此后可以
+选取中间标架，使每条边上的变换代价低廉。
+
+图~\ref{fig:frame-compatibility} 概括了这一不变量。
+\begin{figure}[ht]
+\centering
+\input{figures/proof-map.tex}
+\caption{一条边改变某个角色的逻辑数组的表示，这里的逻辑数组记为
+$g_w$。在下一个门 $G$ 处，所有 $t$ 个输入数组都有公共标架
+$D_v$，故逐点线性门与该标架可交换。同一个
+$D_v$ 作用在每个输出分量上。}
+\label{fig:frame-compatibility}
+\end{figure}
+
+\subsection{配给各门的子空间}
+
+标量网络已经实现所需的带符号交换。现在
+选取其中间标号，使标架变换的代价低廉。
+一个标号是固定双线性空间的一个非退化子空间。在每条
+边上，一个标号将包含另一个。对这样的边，
+\emph{正交余空间}指较小标号在较大标号中的正交补，
+其维数等于标号维数变化量的绝对值。
+节省来自这样一点，即使所有下降边上损失的
+总维数相对于 $N$ 保持较小。
+
+对于比特网络，令 $F=\mathbb Q^h$，取双线性型
+\[
+ \langle x,y\rangle=x^{\mathsf T}(I-J/9)y,
+\]
+其中 $J$ 是全一矩阵。该型具有特征值 $1$ 和
+$1-h/9=-91/9$，故非退化。对三元组 $T$，以 $t_T$
+表示其示性向量。则
+\[
+ \langle t_S,t_T\rangle=|S\cap T|-1,
+ \qquad \langle t_T,t_T\rangle=2.
+\]
+对于复数网络，改取 $F=\mathbb F_2^h$，赋予
+通常的点积，此处 $t_T\cdot t_T=1$。
+因此，在两个构造各自的标号域上，每条三元组直线
+都非退化，且相邻的三元组直线相互正交。
+标量取值域不必与标号域相同。
+这些一次交集公式是将
+Alon~\cite[第~3 节，定理~1.1 后的注记]{Alon1998} 所述构造特化到
+素数 $2$，并把底集的大小改为 $h=100$ 而得的。
+
+环境标号空间是 $\mathcal F=F^{\otimes3}$，带有其张量积
+双线性型。它的维数为 $m$，且非退化。记
+\[
+ u_a=t_{a_1}\otimes t_{a_2}\otimes t_{a_3},\qquad U_a=\langle u_a\rangle.
+\]
+规定的终端标号为
+\[
+\begin{array}{c|cc}
+\text{角色}&\text{源点标号}&\text{汇点标号}\\ \hline
+X_a&U_a&\mathcal F\\
+Y_a&0&U_a^\perp\\
+\text{每个暂存角色}&0&\mathcal F.
+\end{array}
+\]
+以 $W$ 表示所考虑的构造中的连线数。
+源点维数之和为 $N$，汇点维数之和为 $Wm-N$。
+因此带符号维数变化量的和为 $Wm-2N$，这是因为
+各门处的贡献相消。若下降边共损失
+维数 $L$，则绝对变化量之和为 $Wm-2N+2L$。
+我们将得到 $L<N/2$。下面的有理接口还需要
+$N$ 个源点秩单位，故这一不等式将使两个构造都
+有严格的节省。
+
+在阶段 $j$ 固定一次调用。置
+\[
+ A=F^{\otimes(j-1)},\qquad
+ P=\langle t_{a_1}\otimes\cdots\otimes t_{a_{j-1}}\rangle,
+ \qquad B=P^\perp\subset A.
+\]
+空张量积为一维的底域，故在阶段 1 有
+$B=0$。令
+$Q=\langle t_{a_{j+1}}\otimes\cdots\otimes t_{a_3}\rangle
+\subset F^{\otimes(3-j)}$，在阶段 3 同样采用空
+张量积。由于 $P$ 非退化，
+$A=B\mathbin{\perp}P$。
+在此阶段对每条数据连线规定以下转移，
+其中 $t$ 是该连线第 $j$ 个三元组的示性向量。
+\[
+\begin{array}{c|c|c}
+ &\text{传入标号}&\text{传出标号}\\ \hline
+ X&A\otimes\langle t\rangle\otimes Q&(A\otimes F)\otimes Q\\
+ Y&B\otimes\langle t\rangle\otimes Q&
+ \bigl((B\otimes F)\mathbin{\perp}(P\otimes t^\perp)\bigr)\otimes Q.
+\end{array}
+\]
+传出的 $Y$ 标号也可以写成
+$(P\otimes\langle t\rangle)^\perp_{A\otimes F}\otimes Q$。
+这些转移每个阶段都显露一个张量因子。为说明
+它们能相互衔接，对 $j<3$ 写成
+$Q=\langle t_{a_{j+1}}\rangle\otimes Q'$。下一阶段有
+\[
+ A'=A\otimes F,\qquad
+ P'=P\otimes\langle t\rangle,\qquad
+ B'=(P')^\perp_{A'}
+    =(B\otimes F)\mathbin{\perp}(P\otimes t^\perp).
+\]
+因此，所规定的传出标号分别为
+$A'\otimes\langle t_{a_{j+1}}\rangle\otimes Q'$（在 $X$ 上）和
+$B'\otimes\langle t_{a_{j+1}}\rangle\otimes Q'$（在 $Y$ 上），恰为
+下一阶段的传入标号。在阶段 1，起始标号分别为 $U_a$（在 $X_a$ 上）
+和零（在 $Y_a$ 上）。在阶段 3，终止标号分别为 $\mathcal F$（在 $X_a$ 上）
+和 $U_a^\perp$（在 $Y_a$ 上），与端点处的规定相符。
+
+各门的标号依据分解
+\[
+ A\otimes F=(B\otimes F)\mathbin{\perp}(P\otimes F),
+\]
+来组织，其中的公共直和项为 $B\otimes F$，其余直和项为
+$P\otimes F$，维数为 $h$。暂时略去一维因子
+$Q$。在连接相邻两个实际三元组的一条侧连线上，
+设其示性向量为 $t_X,t_Y$，则公共分量增大到 $B\otimes F$，
+而其余分量经过
+\[
+ P\otimes\langle t_X\rangle
+ \ \subset\ P\otimes t_Y^\perp
+ \ \subset\ P\otimes F.
+\]
+第一个包含关系之所以成立，是因为 $t_X\perp t_Y$。
+对中心门，指派 $A\otimes F$ 给实际的 $X$
+库组，指派 $B\otimes F$ 给实际的 $Y$ 库组。一条中心连线
+从前一个标号返回后一个标号一次，恰好损失
+$P\otimes F$。以下的门次序使得所有下降都只发生在
+这次返回中，而其他边则实现规定的阶段转移。
+
+将一次调用中的相继各时刻编号为
+$r=0,\ldots,7$。在阶段 1 和 3，时刻 $r$ 使用第 $r$ 行，即标量
+调度表~\eqref{eq:motif-schedule} 中的相应行。在阶段 2，则使用
+第 $7-r$ 行的逆操作，并将逻辑库组交换。无论哪一种情形，
+各门都按如下次序涉及实际连线。
+\[
+ Y\text{-侧},\quad Y\text{-中心},\quad X\text{-侧},\quad
+ X\text{-中心},\quad Y\text{-中心},\quad Y\text{-侧},\quad
+ X\text{-中心},\quad X\text{-侧}.
+\]
+由于相邻关系对称，阶段 2 中的侧连线仍然连接相邻的
+实际三元组。下表指派各门的
+公共标号。表中略去张量因子 $Q$。对于以实际
+库组的一个三元组为指标的门，$t$ 表示该三元组的示性向量。
+
+\begin{equation}
+\begin{array}{c|l|l}
+\text{时刻}&\text{实际连线}&\text{门的公共标号}\\ \hline
+0&Y,\ \text{其侧连线}&B\otimes\langle t\rangle\\
+1&Y,\ \text{所有中心连线}&B\otimes F\\
+2&X,\ \text{其侧连线}&(B\otimes F)\mathbin{\perp}(P\otimes\langle t\rangle)\\
+3&X,\ \text{所有中心连线}&A\otimes F\\
+4&Y,\ \text{所有中心连线}&B\otimes F\\
+5&Y,\ \text{其侧连线}&(B\otimes F)\mathbin{\perp}(P\otimes t^\perp)\\
+6&X,\ \text{所有中心连线}&A\otimes F\\
+7&X,\ \text{其侧连线}&A\otimes F.
+\end{array}
+\label{eq:motif-labels}
+\end{equation}
+所有标号都与 $Q$ 作张量积，并视为 $\mathcal F$ 的子空间。
+列出的每个直和项都非退化。
+
+如上所规定，所有暂存源点的标号为零，所有暂存汇点的标号为
+$\mathcal F$。下一个引理核对阶段的
+边界和其间所有边的变化，包括这些暂存
+边在内。
+
+\begin{lemma}\label{lem:motif-residuals}
+每条边都连接可比较的非退化标号。仅有的下降
+边是从时刻 3 到时刻 4 的中心连线上的边，其维数
+损失为 $h$。因此，若 $c$ 为每次调用的中心
+连线数，$W$ 为连线总数，则
+\begin{equation}
+ L=Ich,\qquad
+ \sum_{e}\bigl|\dim U_{\mathrm{head}(e)}-
+                       \dim U_{\mathrm{tail}(e)}\bigr|
+ =Wm-2N+2L.                                      \label{eq:rank-budget-labels}
+\end{equation}
+对于二元标号空间，每条边的非零正交余空间都
+有标准正交基。
+\end{lemma}
+
+\begin{proof}
+记 $a=\dim A=h^{j-1}$ 及 $f=h^{3-j}$。在下表中，
+$\mathrm{in}$ 表示该条数据连线上的前一个顶点，即在阶段 1 为其源点，
+在其他阶段为前一阶段的最后一个门。
+上面的阶段间计算给出了它的标号。表中列出每条边的
+正交余空间及其维数，但不列出通向汇点的最后那些
+数据边，因为这些边两端标号一致，余空间为零。
+除最后一行外，每个余空间都要与 $Q$ 作张量积。符号 $t_X,t_Y$ 是
+由侧连线连接的相邻实际三元组的示性向量。
+\[
+\begin{array}{l|l|r}
+\text{连线及边}&\text{正交余空间}&\text{维数}\\ \hline
+X:\ \mathrm{in}\to2&B\otimes t_X^\perp&(a-1)(h-1)\\
+X:\ 2\to3&P\otimes t_X^\perp&h-1\\
+X:\ 3\to6,\ 6\to7&0&0\\
+Y:\ \mathrm{in}\to0&0&0\\
+Y:\ 0\to1&B\otimes t_Y^\perp&(a-1)(h-1)\\
+Y:\ 1\to4&0&0\\
+Y:\ 4\to5&P\otimes t_Y^\perp&h-1\\
+\mathrm{center}:\ \mathrm{source}\to1&B\otimes F&(a-1)h\\
+\mathrm{center}:\ 1\to3&P\otimes F&h\\
+\mathrm{center}:\ 3\to4&P\otimes F&h\\
+\mathrm{center}:\ 4\to6&P\otimes F&h\\
+\mathrm{side}:\ \mathrm{source}\to0&B\otimes\langle t_Y\rangle&a-1\\
+\mathrm{side}:\ 0\to2&(B\otimes t_Y^\perp)\mathbin{\perp}(P\otimes\langle t_X\rangle)
+ &(a-1)(h-1)+1\\
+\mathrm{side}:\ 2\to5&P\otimes\langle t_X,t_Y\rangle^\perp&h-2\\
+\mathrm{side}:\ 5\to7&P\otimes\langle t_Y\rangle&1\\
+\mathrm{scratch}:\ \mathrm{last}\to\mathrm{sink}
+ &(A\otimes F)\otimes Q^\perp&ah(f-1).
+\end{array}
+\]
+一条中心连线的最后一个门在时刻 6，一条侧
+连线的最后一个门在时刻 7。这两个门的标号均为 $(A\otimes F)\otimes Q$。将其
+在汇点处扩大到 $\mathcal F$，就得到表中最后一个余空间，其中
+$Q^\perp$ 在其后所有因子构成的整个张量空间中取。
+侧边 $2\to5$ 的处理实质上用到了相邻关系。
+由于 $t_X\perp t_Y$，有
+$\langle t_X\rangle\subset t_Y^\perp$。因此，它的两个标号满足
+\[
+ (B\otimes F)\mathbin{\perp}(P\otimes\langle t_X\rangle)
+ \ \subset\
+ (B\otimes F)\mathbin{\perp}(P\otimes t_Y^\perp).
+\]
+$\langle t_X\rangle$ 在 $t_Y^\perp$ 中的正交补为
+$\langle t_X,t_Y\rangle^\perp$，维数为 $h-2$。与
+$P$ 再与 $Q$ 作张量积，就得到表中的余空间。其他各项
+则直接由分解 $A=B\mathbin{\perp}P$ 和
+$F=\langle t\rangle\mathbin{\perp}t^\perp$ 得出。
+除中心边 $3\to4$ 外，每条边上的标号维数都不减。该中心边去掉了
+$P\otimes F\otimes Q$。表中通过
+$\mathrm{in}$ 计入了阶段间的边，而首尾数据标号与端点标号一致，
+故没有其他维数变化。
+
+维数变化量的带符号和在每个门处望远镜式相消，因为涉及的
+每条连线都有一次传入关联和一次传出关联，其
+门标号相同。源点维数之和为 $N$，而
+汇点维数之和为 $Wm-N$。故带符号增量为 $Wm-2N$。
+有 $Ic$ 条下降边，每条损失 $h$。将带符号
+变化量换为绝对变化量就多出 $2L$。
+
+现在在 $\mathbb F_2$ 上讨论。一个非退化对称双线性空间
+是非交错的，当且仅当它含有范数为一的向量。
+直线 $P,Q$ 有这样的向量。若 $B\ne0$，则先前张量向量
+的支撑之外的一个坐标单位向量属于 $B$，因为
+该支撑的大小满足 $3^{j-1}<h^{j-1}$（当 $j>1$ 时）。
+同一论证在 $Q^\perp$ 非零时给出其中的一个单位向量。
+一个三元组的正交补和两条相邻三元组
+直线的正交补，都含有在相应支撑之外的坐标单位向量，这些支撑的大小
+分别至多为三和六。整个张量空间也含有坐标
+单位向量。在每个非零张量直和项中，将选出的这些
+范数为一的向量作张量积，就得到范数为一的向量。将其放在那个正交
+直和项中，便得到整个余空间中这样的向量。由上述分解，各个余空间
+都非退化。因此每个非零余空间都是非交错的。
+
+为完整起见，我们说明每个非退化非交错的二元对称
+空间都有标准正交基。逐一分出单位直线，直到
+剩下的空间为交错空间。非零的非退化交错
+空间可以分解为若干平面，各自有一组基 $a,b$ 满足
+$a\cdot a=b\cdot b=0$、$a\cdot b=1$。为此，先取
+非零的 $a$，再取 $b$ 使得 $a\cdot b=1$，然后取其所张成的
+非退化平面的正交补。从已经分出的直线中保留一个单位向量 $w$。
+与 $w$ 正交的一个平面可以
+并入该直线。事实上，三个向量
+\[
+ w+a,\qquad w+b,\qquad w+a+b
+\]
+线性无关、两两正交且范数为一。
+用这些新单位向量之一代替 $w$ 来处理下一个平面，
+其余平面仍然与它正交。反复进行这一
+操作即可吸收每个交错平面。
+\end{proof}
+
+损失比的精确值为
+\[
+ \frac{L_{\rm b}}{N}=\frac{100}{539},\qquad
+ \frac{L_{\rm c}}{N}=\frac{101}{539}.
+\]
+特别地，两者均小于 $1/2$。现在我们将维数
+计数转化为后面所需要的两个接口。
+
+\subsection{有理矩阵接口}
+
+对于非退化有理子空间 $U\subset\mathcal F$，记
+$P_U$ 为到 $U$ 上的投影，其投影方向为 $U^\perp$。将 $P_U$ 指派给
+标号为 $U$ 的每个门或汇点。将源点矩阵 $-P_{U_a}$
+指派给 $X_a$，并将零指派给每个其他源点。
+这些都是固定的有理 $m\times m$ 矩阵。用 $M_v$ 表示顶点
+$v$ 处的矩阵。定义
+$\rho(X_a)=Y_a$、$\rho(Y_a)=X_a$，并令 $\rho$ 固定每条辅助
+连线。
+
+在带上的应用中，将两个地址段写成向量 $H,D$，
+每个有 $m$ 个字段。对矩阵 $M$，标架 $\Phi_M$ 将位于
+$(H,D)$ 的数组表项移到 $(H+MD,D)$，其他地址字段保持不变。
+各字段使用与固定分母互素的基数，加法则以
+它们共同的取值范围的大小为模。因此 $\Phi_M$ 是数组表项的可逆
+$\mathbb F_2$ 线性置换，且
+$\Phi_{M'}\Phi_M=\Phi_{M'+M}$。在式中取 $D_v=\Phi_{M_v}$，
+由式~\eqref{eq:common-frame-identity} 可见，各条路径上所对应角色的端点
+矩阵之差恰好给出施加于该角色的剪切。以下恒等式
+使所有角色上的剪切均为同一个 $H\gets H+D$。
+第~\ref{sec:tape-interchange} 节将这一剪切转化为字段交换，
+并通过对边变换的有理秩的每个单位作一次较小的交换来实现
+该边变换。
+
+\begin{proposition}\label{prop:bit-motif-interface}
+比特网络有 $W_{\rm b}$ 条连线，仅使用逐点异或门，
+并将其输入向量映到该向量经置换 $\rho$ 得到的向量。
+其有理矩阵由同一个门的所有关联共用，且满足
+\[
+ M_{\mathrm{sink}(\rho(w))}-M_{\mathrm{source}(w)}=I_m
+ \quad\text{对每个输入角色 }w.
+\]
+所有边上矩阵差的有理秩之和为
+\begin{align}
+ s_{\rm b}
+ &=\sum_{e}\operatorname{rank}_{\mathbb Q}
+      (M_{\mathrm{head}(e)}-M_{\mathrm{tail}(e)})\\
+ &=W_{\rm b}m-N+2L_{\rm b}
+  =177176569088785861287000000<W_{\rm b}m.
+\end{align}
+\end{proposition}
+
+\begin{proof}
+引理~\ref{lem:scalar-motifs} 给出标量置换，包括
+所有辅助角色。对于非退化的 $U\subset V$，
+$P_V-P_U$ 在 $V\cap U^\perp$ 上为恒等映射，在其
+正交补上为零。其秩为 $\dim V-\dim U$。反转
+边的方向会使矩阵变号，但不改变其秩。
+仅有的例外是 $N$ 个带负号的源点投影。
+在阶段 1，$B=0$，而 $X_a$ 上的第一个门的标号恰为 $U_a$。
+因此它的第一条边的矩阵为 $2P_{U_a}$，有理秩为一，
+而相应的维数变化量为零。
+于是引理~\ref{lem:motif-residuals} 给出所述的秩之和。
+它比 $W_{\rm b}m$ 少 $N-2L_{\rm b}>0$。
+
+对于输入 $X_a$，端点之差为
+$P_{U_a^\perp}-(-P_{U_a})=I_m$。其他每个角色的源点
+矩阵都是零矩阵，汇点矩阵都是单位矩阵。这就证明了所述接口。
+\end{proof}
+
+\subsection{二元相位接口}
+
+采用复数标量网络和二元标号。对于二元向量
+$x$，令 $\operatorname{wt}(x)$ 表示其整值 Hamming 重量，并以
+$[b]\in\{0,1\}$ 表示 $b\in\mathbb F_2$ 的整数代表元。
+对于标号 $U$，令
+\[
+ q_U(x)=\operatorname{wt}(P_Ux)\pmod4.
+\]
+此处的投影是在 $\mathbb F_2$ 上取的。
+令
+\[
+ H=\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix},\quad
+ C=H\begin{pmatrix}1&0\\0&i\end{pmatrix}H
+   =aI+bX,\qquad a=\frac{1+i}{2},\quad b=\frac{1-i}{2},
+\]
+其中 $X$ 交换两个坐标。对变量
+$x\in\mathbb F_2^m$ 的函数定义
+\[
+ \mathcal C_U=H^{\otimes m}\operatorname{diag}_x(i^{q_U(x)})H^{\otimes m}.
+\]
+这一定义中使用 $H$ 是为了给出矩阵恒等式。矩阵
+$\mathcal C_U$ 及其逆矩阵的每个表项都是高斯整数除以 $2^m$，
+因此二者都保持 $\mathbb Z[i,1/2]$ 上的数组。下面实现的各个核的
+系数为高斯二进有理数。
+
+为将标量网络用于这些函数，用一个数组替换每条
+连线 $w$ 上的标量，所用数组为
+$f_w:\mathbb F_2^m\to\mathbb Z[i,1/2]$。在每个地址处，门对
+所涉及连线上的值施加其标量线性映射。
+式~\eqref{eq:common-frame-identity} 中的标架为 $D_v=\mathcal C_U$，这里
+顶点的标号为 $U$。在标号从 $U$ 到 $V$ 的一条边上，将
+$\mathcal C_V\mathcal C_U^{-1}$ 作用于该连线的数组。
+所有标架都由同一矩阵 $H^{\otimes m}$ 对角化。
+对于整数 $k\ge1$，$k$ 列所用的一个地址为
+$(x^{(1)},\ldots,x^{(k)})\in(\mathbb F_2^m)^k$。此时每个标架及边
+算子都是将其单列版本沿
+这 $k$ 个坐标作张量积而得。每个标量门仍在每个
+联合地址处对它所涉及的角色的值所成向量施加一次。
+
+\begin{proposition}\label{prop:complex-motif-interface}
+对于复数网络的每条边，记 $U,V$ 为其起点和
+终点的标号。其相位标架之差
+$\mathcal C_V\mathcal C_U^{-1}$ 是若干平移核的乘积，
+每个平移核为 $aI+bX_v$ 或其逆，边的余空间的一组
+标准正交基中每个向量对应一个这样的核。这里 $(X_vf)(x)=f(x+v)$。
+这些基的长度之和为
+\[
+ s_{\rm c}=W_{\rm c}m-2N+2L_{\rm c}
+ =1873807244636671267308000000<W_{\rm c}m.
+\]
+在源点和汇点处作对角修正，并撤销带符号的
+库组交换后，这些相位标架望远镜式相消，得到 $C^{\otimes m}$，
+它作用于每个角色，包括辅助角色。沿列作张量积，
+同一断言对任意正列数均成立。
+\end{proposition}
+
+\begin{proof}
+对于二元向量 $z,w$，
+\[
+ \operatorname{wt}(z+w)
+ =\operatorname{wt}(z)+\operatorname{wt}(w)
+       -2|\operatorname{supp}(z)\cap\operatorname{supp}(w)|.
+\]
+若 $z\cdot w=0$，则交集的基数为偶数，故重量
+模四可加。若 $V=U\mathbin{\perp}E$ 且 $\mathcal B$
+是 $E$ 的一组标准正交基，则可得
+\[
+ q_V(x)-q_U(x)=\sum_{v\in\mathcal B}
+                 \operatorname{wt}(v)[v\cdot x]\pmod4.
+\]
+对于下降边，右端应变号。
+每个 $v$ 的范数为一，故 $\operatorname{wt}(v)$ 为奇数。因此，
+将边的方向所给的符号计入后，它在相位中
+的系数模四等于某个 $\varepsilon\in\{1,-1\}$。函数
+$i^{\varepsilon[v\cdot x]}$ 等于
+\[
+ \frac{1+i^\varepsilon}{2}
+ +\frac{1-i^\varepsilon}{2}(-1)^{v\cdot x}.
+\]
+将恒等式 $H\operatorname{diag}(1,-1)H=X$ 沿
+$\operatorname{supp}(v)$ 中的坐标作张量积，就将对角特征标
+$(-1)^{v\cdot x}$ 映为平移 $X_v$。因此上述相位
+变为 $aI+bX_v$ 或其逆。由
+引理~\ref{lem:motif-residuals}，非零的余空间都有这样的基。对零余空间，采用
+空基。同一引理给出计数 $s_{\rm c}$。
+亏损为 $2N-2L_{\rm c}>0$。
+
+对一条边 $e$，以 $\mathcal B_e$ 表示其余空间的基，并以
+$K_{e,v}$ 表示对应于
+$v\in\mathcal B_e$ 的正向或逆向平移核。取张量积保持它们的
+乘积，故在 $k$ 列上有
+\[
+ \bigl(\mathcal C_V\mathcal C_U^{-1}\bigr)^{\otimes k}
+ =\prod_{v\in\mathcal B_e}K_{e,v}^{\otimes k}.
+\]
+因此每个余空间向量贡献一个同时作用于全部 $k$ 列的
+因子，而整个网络共有 $s_{\rm c}$ 个这样的因子。
+
+令 $\rho$ 表示复数角色的底层置换，它
+交换 $X_a,Y_a$，并固定每个暂存角色。
+由引理~\ref{lem:scalar-motifs}，逐点标量网络将位于
+$X_a$ 的输入数组送至 $Y_a$，符号为 $+1$，将位于 $Y_a$ 的输入送至 $X_a$，符号为
+$-1$，并将每个暂存输入送至自身的输出，符号为 $+1$。
+应用式~\eqref{eq:common-frame-identity}，取 $D_v=\mathcal C_{U_v}$，
+其中 $U_v$ 是顶点 $v$ 处的标号，可知输入角色 $w$ 到达
+输出角色 $\rho(w)$ 时带有上述符号，且所用算子为
+$\mathcal C_{U_{\mathrm{sink}(\rho(w))}}
+ \mathcal C_{U_{\mathrm{source}(w)}}^{-1}$。
+对于 $k$ 列，在同一恒等式中取 $D_v=\mathcal C_{U_v}^{\otimes k}$，作用于联合
+地址集。此时路径算子是上述地址算子的 $k$ 次
+张量幂，再乘一次该路径的标量
+符号。
+零标号的标架是 $I$，而整个空间作为标号时的标架是
+$C^{\otimes m}$，因为 $q_{\mathcal F}(x)=\operatorname{wt}(x)$。
+除 $X_a\to Y_a$ 外，每个配对的标号都分别是零空间和整个空间。
+对于余下的配对，记 $u=u_a$。其二元范数为一，
+重量为 $3^3=27$。由重量的正交可加性得
+\begin{align*}
+ q_{U_a^\perp}(x)-q_{U_a}(x)
+ &=\operatorname{wt}(x)-2\operatorname{wt}(u)[u\cdot x]\\
+ &=\operatorname{wt}(x)+2[u\cdot x]\pmod4.
+\end{align*}
+由于 $2[u\cdot x]\equiv2\sum_{j\in\operatorname{supp}(u)}x_j
+\pmod4$，$X_a\to Y_a$ 上的算子为 $C^{-1}$ 在
+$\operatorname{supp}(u)$ 中的 27 个坐标上的因子和 $C$ 在其余坐标上的因子的张量积。
+置 $Z=\operatorname{diag}(1,-1)$。直接相乘得
+\[
+ C=iZC^{-1}Z,\qquad C^{-1}=-iZCZ.
+\]
+对 $k$ 列，令 $Z_{a,k}$ 为如下张量积，即取 $Z$ 作用于
+各列中那 27 个坐标，在其余位置取恒等映射。
+在网络之前将 $Z_{a,k}$ 施加于 $X_a$，并在
+网络之后将 $i^{27k}Z_{a,k}$ 施加于 $Y_a$。后者的标量
+对整个角色施加一次。共有 $27k$ 个逆因子，故
+恒等式 $C=iZC^{-1}Z$ 将它们逐一变成 $C$。因此这个配对
+上的算子也为 $C^{\otimes mk}$。
+只有实际的 $X$ 输出仍带有标量
+交换中的负号。将这些输出取负，并将输出角色 $\rho(w)$
+送回角色 $w$。现在每个角色（包括每个暂存角色）都有
+所需的正向张量积。
+\end{proof}
+
+\subsection{两个递推式的显式有理界}
+
+相对秩亏损为
+\[
+ \eta_{\rm b}=\frac{W_{\rm b}m-s_{\rm b}}{W_{\rm b}m}
+       =\frac{339}{22587335000000},\qquad
+ \eta_{\rm c}=\frac{W_{\rm c}m-s_{\rm c}}{W_{\rm c}m}
+       =\frac{73}{19906842167500}.
+\]
+两个递推式均可使用以下固定的有理指数
+\begin{equation}
+ \tau=\sigma=1-2^{-50}.
+ \label{eq:explicit-motif-exponents}
+\end{equation}
+上面列出的两个精确亏损均大于 $20\cdot2^{-50}$。
+由于 $m<2^{20}$ 且 $\log 2<1$，有 $\log m<20$，因而
+\[
+ m^{1-2^{-50}}
+ =m\exp(-2^{-50}\log m)
+ >m(1-20\cdot2^{-50})>m(1-\eta)
+\]
+对 $\eta=\eta_{\rm b}$ 和 $\eta=\eta_{\rm c}$ 均成立。
+于是
+\[
+ \frac{s_{\rm b}}{W_{\rm b}}<m^\tau,
+ \qquad \frac{s_{\rm c}}{W_{\rm c}}<m^\sigma,
+ \qquad 0<\tau=\sigma<1.
+\]
+这里 $\sigma$ 是复数递推式的对数指数的一个
+有理上界。

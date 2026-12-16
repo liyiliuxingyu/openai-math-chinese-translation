@@ -1,0 +1,72 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  stageA/.style={fill=blue!10,draw=blue!50!black},
+  stageB/.style={fill=orange!13,draw=orange!65!black},
+  stageC/.style={fill=green!10,draw=green!45!black},
+  cell/.style={minimum height=.57cm,minimum width=1.65cm,
+               rounded corners=1pt,inner sep=3pt,align=center}]
+\node[anchor=west,font=\bfseries\small] at (0,0.65)
+  {(a) 有限调度，表中各项给出正在处理的批次};
+\fill[black!4,rounded corners=2pt] (5.55,-2.82) rectangle (8.55,0.25);
+\node at (2.50,0) {时步 $1$};
+\node at (4.25,0) {时步 $2$};
+\node[align=center] at (7.05,0) {时步 $\tau$，$3\leq\tau\leq K$};
+\node at (9.80,0) {时步 $K+1$};
+\node at (11.90,0) {时步 $K+2$};
+\node[anchor=west] at (0,-.65) {A: $8\to4$};
+\node[anchor=west] at (0,-1.38) {B: $4\to2$};
+\node[anchor=west] at (0,-2.11) {C: $2\to1$};
+\node[cell,stageA] (a1) at (2.50,-.65) {批次 $1$};
+\node[cell,stageA] at (4.25,-.65) {批次 $2$};
+\node[cell,stageA,minimum width=2.32cm] at (7.05,-.65) {批次 $\tau$};
+\node[cell,stageB] (b1) at (4.25,-1.38) {批次 $1$};
+\node[cell,stageB,minimum width=2.32cm] at (7.05,-1.38) {批次 $\tau-1$};
+\node[cell,stageB] at (9.80,-1.38) {批次 $K$};
+\node[cell,stageC,minimum width=2.32cm] (cfull) at (7.05,-2.11) {批次 $\tau-2$};
+\node[cell,stageC] at (9.80,-2.11) {批次 $K-1$};
+\node[cell,stageC] at (11.90,-2.11) {批次 $K$};
+\draw[->,thin,black!55] (a1.south east) -- (b1.north west);
+\node[font=\footnotesize,black!65] at (2.50,-2.60) {开始};
+\node[font=\footnotesize,black!65] at (4.25,-2.60) {开始};
+\node[font=\footnotesize] at (7.05,-2.60) {$K-2$ 个完整时步};
+\node[font=\footnotesize,black!65] at (9.80,-2.60) {结束};
+\node[font=\footnotesize,black!65] at (11.90,-2.60) {结束};
+
+\node[anchor=west,font=\bfseries\small] at (0,-3.35)
+ {(b) 一个完整时步，六个实际顺序因子，每个都含三个深度};
+\node[cell,stageA,minimum width=1.90cm] (aa) at (1.10,-4.03)
+ {A: 批次 $\tau$};
+\node[cell,stageB,minimum width=1.90cm] (bb) at (1.10,-4.84)
+ {B: 批次 $\tau-1$};
+\node[cell,stageC,minimum width=1.90cm] (cc) at (1.10,-5.65)
+ {C: 批次 $\tau-2$};
+\node[draw=black!55,rounded corners=2pt,align=center,
+      minimum width=3.12cm,minimum height=2.30cm] (order)
+ at (4.78,-4.84)
+ {$\sigma\in S_3$ 的因子\\[4pt]
+  $\phi\circ\rho_h=\sigma$\\[4pt]
+  各段历史的六分之一};
+\draw[->] (aa.east) -- (order.north west);
+\draw[->] (bb.east) -- (order.west);
+\draw[->] (cc.east) -- (order.south west);
+\node[draw=black!55,fill=black!3,rounded corners=2pt,align=center,
+      minimum width=4.55cm,minimum height=2.30cm] (joint)
+ at (10.18,-4.84)
+ {一次联合提取\\[5pt]
+  $\displaystyle\frac{L_A+L_B+L_C}{6}
+      =\frac{C_*}{6}(1,1,1)$\\[6pt]
+  每 $N$ 的极限对数产量为 $\displaystyle\frac{C_*}{6}$};
+\draw[->] (order.east) -- (joint.west);
+\node[align=center,font=\footnotesize] at (7.03,-6.39)
+ {六个输出作张量积后，极限速率相加，得到 $6\cdot C_*/6=C_*$。};
+\end{tikzpicture}
+\caption{边界有限的混合深度提取（$K\geq2$）。
+一个批次在每个时步推进一个阶段，而一个完整时步合并三个
+不同批次。在每个实际顺序因子内，公共顺序
+$\sigma$ 允许应用一次定理~\ref{thm:joint-step} 来处理
+相加后的容量。四个边界时步的正的
+最小值见式~\eqref{eq:boundary-deficit}，这些时步只造成
+固定亏损 $\beta$。当 $K=2$ 时没有中间一列。}
+\label{fig:pipeline}
+\end{figure}

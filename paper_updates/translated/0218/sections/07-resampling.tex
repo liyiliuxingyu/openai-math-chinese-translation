@@ -1,0 +1,493 @@
+\section{将置换留在变换中的重采样}
+\label{sec:resampling}
+
+整数乘积所需的各变换长度两两互素，
+而合成变换使用二的幂。高斯重采样
+将这两种形式联系起来。其通常的实现方式在每个坐标上都要排序
+两次。我们将两个置换都保留在变换公式中，
+并直接计算该公式。本节证明由此得到的接口，
+包括坐标数增长时它在带上的代价。
+
+对整数 $q\geq 1$，记
+\[
+ (F_q u)_k=\frac1q\sum_{j=0}^{q-1}u_j e^{-2\pi i jk/q},
+ \qquad
+ (F_q^+ u)_k=\frac1q\sum_{j=0}^{q-1}u_j e^{2\pi i jk/q}.
+\]
+长度为 $q$ 的向量的所有下标均按模 $q$ 取值。
+向量的范数为其各坐标的模的最大值。所有算子
+范数均由此范数诱导，即 $\|L\|=\sup_{\|u\|\leq1}\|Lu\|$。
+上述每个归一化 Fourier 变换都是收缩，因为每个
+输出都是将各输入乘以模为一的复数后取平均。坐标
+置换保持范数不变。
+对整数精度 $p\geq1$，置
+\[
+ \mathbb D_p=\{2^{-p}(a+ib):a,b\in\mathbb Z,\ a^2+b^2\leq 2^{2p}\}.
+\]
+为了在各标量例程执行完毕后存储数据，置 $w_{\rm c}=p+2$。
+表示 $2^{-p}(a+ib)\in\mathbb D_p$ 时，先用一个带符号的 $w_{\rm c}$ 位
+二进制补码字表示 $a$，再用一个这样的字表示 $b$，每个字
+均将最高有效位置于最前。坐标列表是将
+这些定长记录按所述顺序拼接而成的。由于
+$|a|,|b|\leq2^p<2^{w_{\rm c}-1}$，这种格式涵盖
+每个允许分子的两种符号，包括 $-2^p$ 和 $2^p$。
+称近似映射 $\widetilde L:\mathbb D_p^a\to\mathbb D_p^b$
+对线性收缩 $L:\mathbb C^a\to\mathbb C^b$ 的误差为 $E$，
+如果 $2^p\|\widetilde L u-Lu\|<E$ 对 $\mathbb D_p^a$ 中的每个输入都成立。
+近似映射本身不必是线性的。将这类算法复合时，
+误差相加，因为在每一步中，均可在算得的输入处插入
+精确映射，并利用其收缩界来控制累积的输入误差。
+
+我们使用已有的、时间为 $O(N\log N)$ 的整数乘法算法，即
+Harvey 和 van der Hoeven~\cite[定理~1.1]{HarveyHoeven2021} 的算法，
+来处理下面出现的较短整数记录。我们也要用到他们的
+引理~2.12。对整数精度 $p>100$ 以及整数 $k>1$、$0\leq j<k$，
+可计算出 $\widetilde\zeta\in\mathbb D_p$，使得
+$2^p|\widetilde\zeta-e^{2\pi i j/k}|<2$，所用时间为
+$O(\max(p,\log k)^{1+\delta})$，其中 $0<\delta<1/8$ 可任意固定。
+本节凡按编号引用该论文，均以
+作者自行发布的 45 页手稿为准。
+
+\subsection{一维接口}
+
+\begin{lemma}[不执行两个置换的重采样]
+\label{lem:no-sort-resampling}
+固定 $0<\delta<1/8$。设 $p>100$、$2\leq s<t<2^p$ 和 $2\leq\alpha<\sqrt p$
+为整数，满足 $\gcd(s,t)=1$ 且
+\[
+ \theta:=t/s-1>p/\alpha^4.
+\]
+定义坐标置换如下，
+\[
+ (P_su)_j=u_{tj},\qquad (P_tv)_k=v_{-sk}.
+\]
+存在线性收缩 $A:\mathbb C^s\to\mathbb C^t$ 及
+$B_0:\mathbb C^t\to\mathbb C^s$ 满足
+\begin{equation}
+ P_sF_s=2^{2\alpha^2}B_0P_tF_tA.
+ \label{eq:no-sort-one-dimensional}
+\end{equation}
+存在固定的多带算法，分别实现近似映射
+$\widetilde A:\mathbb D_p^s\to\mathbb D_p^t$ 和
+$\widetilde B_0:\mathbb D_p^t\to\mathbb D_p^s$，两者的误差均小于
+$p^2$，所用时间均为
+\[
+ O(tp^{3/2+\delta}\alpha).
+\]
+此处常数对 $p,s,t,\alpha$ 一致。输入和输出采用
+上述标量分量格式，并按坐标递增的顺序排列。
+\end{lemma}
+
+\begin{proof}
+高斯重采样论证使用两个映射
+$\mathsf S,\mathsf T:\mathbb C^s\to\mathbb C^t$。对 $0\leq k<t$，它们为
+\[
+ (\mathsf S u)_k=\frac1\alpha\sum_{j\in\mathbb Z}
+ e^{-\pi\alpha^{-2}(j-sk/t)^2}u_j,
+ \qquad
+ (\mathsf T u)_k=\sum_{j\in\mathbb Z}
+ e^{-\pi\alpha^2(tj/s-k)^2}u_j.
+\]
+两个和均绝对收敛。对 $0\leq j<s$，定义
+\[
+ q_j=\left\lfloor\frac{tj}{s}+\frac12\right\rfloor,
+ \qquad \beta_j=\frac{tj}{s}-q_j.
+\]
+于是 $q_j$ 是最接近 $tj/s$ 的整数，距离相同时向上舍入。
+令 $C:\mathbb C^t\to\mathbb C^s$ 选取这些坐标，令
+$\mathsf D:\mathbb C^s\to\mathbb C^s$ 为对角映射，即
+\[
+ (Cv)_j=v_{q_j},\qquad
+ (\mathsf D u)_j=e^{\pi\alpha^2\beta_j^2}u_j.
+\]
+置 $N=C\mathsf T\mathsf D$。在 $(Nu)_j$ 中，指标为 $j$ 的加项
+恰为 $u_j$，因为 $\mathsf D$ 中的因子抵消了
+所选坐标 $q_j$ 处的高斯因子。其他加项构成 $((N-I)u)_j$。
+由下引文献证明的精确高斯恒等式和逆映射估计
+\cite[定理~4.2 及引理~4.6]{HarveyHoeven2021} 得
+\begin{equation}
+ \mathsf T P_sF_s=P_tF_t\mathsf S,
+ \qquad
+ \|N-I\|<2.01e^{-\pi\alpha^2\theta/2}<2^{-\alpha^2\theta}.
+ \label{eq:gaussian-public-facts}
+\end{equation}
+第一个恒等式使用了我们定义
+$F_q$ 时采用的 Fourier 负号约定，因此其右端的置换是将
+频率乘以 $-s$。由于 $\alpha^2<p$ 且 $\theta>p/\alpha^4$，有
+$\alpha^2\theta>p/\alpha^2>1$。于是 $\|N-I\|<1/2$，从而 $N$ 可逆，
+这由 Neumann 级数可知。置
+\[
+ \mathsf S'=\mathsf S/2,\qquad
+ \mathsf J'=N^{-1}/2,\qquad
+ \mathsf D'=2^{-(2\alpha^2-2)}\mathsf D.
+\]
+所引论文中命题~4.7(i) 的证明给出
+\[
+ \|\mathsf S'\|<\frac34,\qquad
+ \|\mathsf J'\|<\frac78,\qquad
+ \|\mathsf D'\|<1.
+\]
+现在置 $A=\mathsf S'$ 和 $B_0=\mathsf D'\mathsf J'C$。
+因为 $\|C\|=1$，两者都是收缩。对角映射 $\mathsf D$
+可逆，且 $C\mathsf T=N\mathsf D^{-1}$，因此
+\[
+ (\mathsf D N^{-1}C)\mathsf T
+ =\mathsf D N^{-1}(N\mathsf D^{-1})=I.
+\]
+将这个左逆作用于式
+\eqref{eq:gaussian-public-facts} 中的第一个恒等式，得到
+$\mathsf D N^{-1}CP_tF_t\mathsf S=P_sF_s$。这里
+$\mathsf D'$、$\mathsf J'$ 及 $\mathsf S'$ 中的归一化因子的乘积为
+$2^{-(2\alpha^2-2)}2^{-1}2^{-1}=2^{-2\alpha^2}$。因此
+\[
+ B_0P_tF_tA
+ =2^{-2\alpha^2}\mathsf D N^{-1}CP_tF_t\mathsf S
+ =2^{-2\alpha^2}P_sF_s,
+\]
+这就是式 \eqref{eq:no-sort-one-dimensional}。
+
+\paragraph{有序数值映射。}
+下引文献的引理~4.8、4.9 和 4.12
+\cite{HarveyHoeven2021} 给出下述算法。它们的输入
+和输出按坐标递增的顺序排列，且每个输出均属于
+圆盘网格。下面将计入按我们的格式使用
+这些例程所需的记录转换和带移动的代价。相应的数值
+保证为
+\[
+\begin{array}{c|c|c}
+ \text{映射}&\text{误差界}&\text{时间界}\\ \hline
+ \widetilde{\mathsf S}'&16p&O(tp^{3/2+\delta}\alpha)\\
+ \widetilde{\mathsf J}'&3p^2/4&O(tp^{3/2+\delta}\alpha)\\
+ \widetilde{\mathsf D}'&4&O(tp^{1+\delta}).
+\end{array}
+\]
+对于 $C$，注意到 $q_0=0$、$q_{s-1}<t$ 且 $q_{j+1}>q_j$，
+因为 $t/s>1$。故 $C$ 选取一个有序子序列。作一次正向扫描，
+将当前输入坐标存储在一条工作带上，恰在该
+坐标等于下一个 $q_j$ 时复制相应记录。
+
+所选指标本身也可以按顺序生成，每个指标只需
+$O(p)$ 的工作量。预先计算 $t=hs+\rho$，其中 $0\leq\rho<s$。
+从 $f_0=e_0=0$ 开始，并维持
+$tj=sf_j+e_j$ 及 $0\leq e_j<s$。在指标 $j$ 处，先使用
+$q_j=f_j+\mathbf1_{2e_j\geq s}$。若 $j<s-1$，则在复制该记录后，
+按下式生成指标 $j+1$ 的各个值，
+\[
+ c_j=\mathbf1_{e_j+\rho\geq s},\qquad
+ e_{j+1}=e_j+\rho-c_js,\qquad
+ f_{j+1}=f_j+h+c_j.
+\]
+这里 $e_j+\rho<2s$，故 $c_j$ 是唯一可能的进位。上述
+更新给出 $t(j+1)=sf_{j+1}+e_{j+1}$。所有这些计数器均有 $O(p)$
+位。用初等除法计算 $h,\rho$ 所需的
+时间为 $O((\log t)^2)=O(tp)$。扫描记录及维护其坐标计数器的
+代价也为 $O(tp)$，所以 $C$ 所需时间为 $O(tp)$，数值误差为零。
+
+因此可取
+\[
+ \widetilde A=\widetilde{\mathsf S}',
+ \qquad
+ \widetilde B_0=\widetilde{\mathsf D}'\,
+                    \widetilde{\mathsf J}'\,C.
+\]
+由精确映射的收缩性得知，误差分别小于 $16p<p^2$ 和
+$4+3p^2/4<p^2$。将各项代价相加便得到所断言的界。
+
+命题~4.7(ii) 的原证明实现的是
+$B=P_s^{-1}\mathsf D'\mathsf J'CP_t$。其中两次先标记再排序的操作
+分别实现 $P_t$ 和 $P_s^{-1}$，每次代价为 $O(tp\log t)$。
+在式 \eqref{eq:no-sort-one-dimensional} 中，这些置换留在
+变换恒等式里。计算 $A$ 和 $B_0$ 的算法使用 $C$ 以及
+引用的三个算术映射，保留了原有的所有截断。
+
+\paragraph{记录转换与带移动。}
+我们说明如何使这些标量记录与所引的数值接口相适配。
+所引论文第~2.1--2.2 节使用标准二进制整数，将
+$2^{-p}(a+ib)\in\mathbb D_p$ 表示成精确的整数对 $(a,b)$，其中 $p$
+已知，并将向量存储为有序坐标列表。所引的
+指数例程和高斯例程按这一表示方式返回
+网格值。它们算得的分子对是这些近似值的精确
+表示。数值误差仍为所述的对相应解析
+映射进行近似的误差。原文未规定符号编码、数位次序、
+填充和字段边界，因此我们在
+实现其构造性算法时作出具体选择。
+
+在所引例程的每个标量输入或输出接口处，对每个整数用一个
+符号位、按最高有效位在前的顺序书写的通常二进制绝对值
+和一个固定的
+分隔符。用一个零数位与非负号表示零，将
+实部字段置于虚部字段之前，并按坐标顺序将各对字段
+拼接起来。每个网格分子的绝对值至多有 $p+1$ 个数位。
+为将一个字段转换成我们的 $w_{\rm c}$ 位字，先缓存其绝对值，将它右对齐
+放在相应宽度的全零块中，若符号为负，
+则将整块按位取反，并从右向左加一。将该块从
+左到右复制到输出。反向转换读取一个完整的
+$w_{\rm c}$ 位字，记住其首位符号，若为负则按位取反并加
+一，去掉前导零后输出带符号的
+绝对值。两种方向的转换均不改变所表示的整数。
+
+每次调用制备一次具有 $w_{\rm c}$ 个单元的一元标尺。从空标尺
+开始，按从最高有效位到最低有效位的顺序读取 $p$ 的二进制数位，
+逐次将当前的一元前缀长度加倍，
+并在下一数位为一时追加一个单元，最后再加两个单元。
+这需要 $O(p)$ 时间。重复使用这一标尺，在当前字段和工作块上往返
+扫描常数次，就能在固定的带上完成每次
+转换，包括带头返回和清理在内，所需时间为 $O(p)$。
+由分隔符确定下一个源字段，由标尺确定
+下一个定长字。结束时输入带头位于已读
+字段之后，输出带头位于新追加的字段之后。反向适配器
+提供高斯例程所用的输入向量，正向适配器则将它们的输出
+格式化。引理~2.12 接收的是通常的二进制整数 $j,k$，
+仅需输出适配器。这些保持数值不变的转换
+不引入任何误差。对于高斯例程中长度为 $s<t$ 的两条线，
+这些转换所需的工作量 $O((s+t)p)=O(tp)$ 以及每个指数输出所需的工作量 $O(p)$
+均已计入所述界内。
+
+所引算法内部的其余带移动也满足
+所断言的界。$\mathsf S'$ 例程对每个输出使用一个连续的周期输入
+窗口，半径为 $\lceil\sqrt p\rceil\alpha$。访问
+这些 $O(p)$ 位的记录需要 $O(tp\sqrt p\alpha)$ 个带操作步。
+所引论文中的注记~4.10 也以同样的界计入循环
+边界处额外跳转的代价。
+
+Neumann 级数的求值也使算得的记录保持有界。
+置 $E=N-I$ 和 $k=\lceil p/(\alpha^2\theta)\rceil$。在当前
+假设下，引理~4.11 对每个 $z\in\mathbb D_p^s$ 给出
+\[
+ \widetilde E z\in\mathbb D_p^s,\qquad
+ 2^p\|\widetilde E z-Ez\|<p/3.
+\]
+其证明建立了舍入后的输出界
+\[
+ \|\widetilde E z\|<0.42\|z\|+(p/3)2^{-p}<1.
+\]
+对 $u\in\mathbb D_p^s$，引理~4.12 将
+$u/2$ 的每个坐标的实部和虚部按精度 $p$ 向零舍入，得到
+$\widetilde v^{(0)}\in\mathbb D_p^s$。然后计算
+$\widetilde v^{(j)}=\widetilde E\widetilde v^{(j-1)}$
+其中 $1\leq j<k$。由归纳可知，每次迭代所得的值都在
+$\mathbb D_p^s$ 中。相应的近似为
+$\widetilde{\mathsf J}'u=\sum_{j=0}^{k-1}(-1)^j\widetilde v^{(j)}$。
+由于 $k\leq\alpha^2+1<p+1$，任意带符号的分子部分和的每个
+分量的绝对值至多为 $k2^p$，需要
+$p+\lceil\log_2(k+1)\rceil+O(1)=O(p)$ 位。在 $\widetilde E$ 的一行
+内，引理~4.11 中的 $2m$ 个圆盘网格加项同样需要
+$p+\lceil\log_2(2m+1)\rceil+O(1)=O(p)$ 个累加器比特，其中
+$m=\lceil\sqrt p/(2\alpha)\rceil$。这些部分和在不同的带上
+精确累加，只有完成的迭代结果才会传给
+$\widetilde E$。
+
+对于半径为 $m$ 的窗口，调用一次 $\widetilde E$ 所需的带移动
+代价为 $O(tp(1+\sqrt p/\alpha))$，其中包括按类似方式计算的边界
+代价。逐行精确加法的代价为 $O(smp)$，不超过这个界。
+因此，$k-1$ 次调用所花费的时间为
+\[
+ O\bigl((\alpha^2+1)tp(1+\sqrt p/\alpha)\bigr)
+ =O(tp\sqrt p\alpha)
+\]
+这里考虑的是这些扫描和加法，并且用到了 $2\leq\alpha<\sqrt p$。
+在任一高斯例程中，若窗口
+半径 $w$ 满足 $s\leq2w$，则对一个周期遍历 $O(1+w/s)$ 次，
+每个输出的代价为 $O((s+w)p)=O(wp)$。这也涵盖了长度超过
+一个周期的窗口。当前迭代值、下一迭代值和累加中的和使用
+固定条数的带，每条带存放 $O(p)$ 位的记录。外层累加的
+代价为 $O(ksp)=O(tp\alpha^2)$，不超过 $O(tp\sqrt p\alpha)$。
+所有截断均与所引算法的截断相同，带数
+和各常数对各个参数仍然一致。
+\end{proof}
+
+\subsection{增长的维数与填充数组}
+
+对于张量积，将一维映射逐条地应用于各坐标
+线。整段交换算法给出移动实际轴字段的方法，
+也给出了轴数增长时的代价。
+
+\begin{lemma}[张量接口]
+\label{lem:tensor-resampling}
+假设每一对 $(s_i,t_i)$（$1\leq i\leq d$）都满足
+引理~\ref{lem:no-sort-resampling} 的条件，且所用的 $p,\alpha,\delta$ 相同。
+置 $T=\prod_i t_i$、$\gamma=2d\alpha^2$ 以及
+\[
+ R=\bigotimes_iP_{s_i},\quad Q=\bigotimes_iP_{t_i},\quad
+ \mathcal A=\bigotimes_i A_i,\quad
+ \mathcal B_0=\bigotimes_i B_{0,i}.
+\]
+则
+\begin{equation}
+ RF_{\boldsymbol s}
+   =2^\gamma\mathcal B_0QF_{\boldsymbol t}\mathcal A,
+ \qquad F_{\boldsymbol q}:=\bigotimes_iF_{q_i}.
+ \label{eq:no-sort-tensor}
+\end{equation}
+另记 $F_{\boldsymbol q}^+=\bigotimes_iF_{q_i}^+$。
+$\mathcal A$ 和 $\mathcal B_0$ 都是收缩。逐线
+实现 $\mathcal A$ 和 $\mathcal B_0$ 时，各自的误差均
+小于 $dp^2$。两个映射的一维算法
+总共所用的时间为
+$O(dTp^{3/2+\delta}\alpha)$，其中常数与 $d$ 无关。
+
+若每个 $t_i\in\{r/2,r\}$，其中 $r=2^\ell$，并且数组始终保存在
+有 $T$ 个表项的完整填充盒中，每个表项占 $O(p)$ 位，
+则将所有线都移到可读位置并复原所需的代价为
+\[
+ O\bigl(Tp\,d^2(1+\ell^\tau)\bigr)
+\]
+这里用到了等宽整段交换的界 $O(Vu^\tau)$ 以及固定数位
+移动原语。若每条线的准备工作量是 $p$ 的任意固定多项式，
+则与 $Tp$ 相比可以忽略不计，只要 $r$ 的增长快于任何这样的
+多项式，且 $d$ 以 $p$ 的某个多项式为界。
+\end{lemma}
+
+\begin{proof}
+对式 \eqref{eq:no-sort-one-dimensional} 取张量积便证得
+\eqref{eq:no-sort-tensor}。为了实现 $\mathcal A$，先将其
+输入嵌入填充盒中，方法是在
+$\prod_i[0,s_i)$ 之外写入零。每次扩展一个轴。当集合
+$I$ 中的各轴均已扩展后，有效表项的相应坐标范围为
+$[0,t_i)$（当 $i\in I$ 时），其余情形为 $[0,s_i)$。其他表项均为
+零。将下一个轴 $i$ 调至最内层地址字段。对
+其他坐标均有效的线，读取其前 $s_i$ 个值并应用
+$\widetilde A_i$，然后写入所得的 $t_i$ 个值。在其余每条
+线上写入 $t_i$ 个零。新的有效集就是对应于 $I\cup\{i\}$ 的集合。
+
+压缩开始时，所有坐标在 $[0,t_i)$ 内都有效。
+对一组轴 $J$ 作完压缩后，有效性指
+$j_h<s_h$（当 $h\in J$ 时），其余情形则为 $j_h<t_h$。对下一个轴 $i$，
+将 $\widetilde B_{0,i}$ 应用于每条长度为 $t_i$ 且其他坐标
+都有效的线。写入其 $s_i$ 个输出，再写入 $t_i-s_i$ 个零。
+若一条线在别的某个坐标上无效，则它已经全为零。将其读完并
+写入一条全零线，无须调用 $\widetilde B_{0,i}$。因此填充盒
+保持完整大小，新的有效集就是对应于 $J\cup\{i\}$ 的集合。
+
+对固定的轴，精确映射在其各条有效线上独立作用，
+在其余线上则为零。对线范数取最大值
+可知这一轴映射是收缩。对各条线的
+误差取最大值可知，整条轴的误差小于 $p^2$。
+将 $d$ 个轴映射复合，误差小于 $dp^2$。
+至多 $T/t_i$ 条线调用轴 $i$ 的一维算法，
+因此其代价的界为
+\[
+ \sum_{i=1}^d\frac{T}{t_i}
+           O(t_i p^{3/2+\delta}\alpha)
+   =O(dTp^{3/2+\delta}\alpha).
+\]
+初始填充的代价为 $O(Tp)$，扫描其余各线并将其置零
+的代价为每轴 $O(Tp)$。两者均在同一个界之内。
+所有调用都重复使用同一组固定的工作
+带。循环指标和大小随之增长的形状描述符存储在带上，
+不会用到额外的带头。
+
+描述符记录每个实际地址字段所存储的
+坐标。因而移动字段会改变其位置，但不会改变上述有效性
+条件。要将某一轴移过相邻轴，可交换它们的
+$\ell$ 位或 $(\ell-1)$ 位地址字段。若等宽，则用
+引理~\ref{lem:chunk-swap}。若不等宽，将较长字段写成
+一个首位 $e$ 后接 $\ell-1$ 位的形式。若它排在前面，则顺序
+为 $e\,x\,y$，其中 $x,y$ 等宽。交换 $x,y$，再将 $e$
+移至两者之间，得到 $y\,e\,x$。若较长字段排在后面，
+则先将其首位移到较短字段的左边，再交换
+两个等宽的部分。这一位的移动使用
+引理~\ref{lem:elementary-streams}。因此每次相邻交换的
+代价为 $O(Tp(1+\ell^\tau))$。将一个轴调到最内层并复原需要
+$O(d)$ 次相邻交换，因而所有轴共需 $O(d^2)$ 次。这些都是
+对填充盒的精确置换，因此既不改变范数，也不改变
+误差。
+
+由于 $t_i\geq r/2$，每个张量映射所调用的线数至多为
+$\sum_iT/t_i\leq2dT/r$。若准备工作由固定次数 $c$ 的多项式给出，则工作量
+为每线 $O(p^c)$，总计为 $O(dTp^c/r)=o(Tp)$。除以 $Tp$ 后，
+其比值为 $O(dp^{c-1}/r)$，在所述增长
+假设下趋于零。这一估计包括局部描述符的复制、逐线有效性
+检验以及线边界的准备。
+\end{proof}
+
+\subsection{中间变换与最终置换}
+
+式 \eqref{eq:no-sort-tensor} 中的因子 $QF_{\boldsymbol t}$ 可由
+一次循环卷积和两次逐点相位
+乘法算得。下面的啁啾恒等式实现
+$Q$ 中的频率变换，而无须将 $Q$ 作为单独的数组置换加以应用。
+第二个恒等式说明在计算卷积时，
+所保留的源置换 $R$ 如何抵消。
+这里 $*$ 表示
+各坐标群的乘积群上的循环卷积，点号
+表示逐坐标乘法。
+
+\begin{lemma}[啁啾与置换抵消]
+\label{lem:chirp-permutation}
+设 $R,Q,s_i,t_i$ 如引理~\ref{lem:tensor-resampling} 中所述，
+并假定每个 $t_i$ 都是偶数。对 $\boldsymbol j\in\mathbb Z^d$，定义
+\[
+ a_{\boldsymbol j}
+ =\exp\left(-\pi i\sum_{i=1}^d\frac{s_i j_i^2}{t_i}\right).
+\]
+则 $a$ 以 $t_i$ 为第 $i$ 个坐标方向上的周期，且
+\begin{equation}
+ QF_{\boldsymbol t}u
+ =\overline a\mathbin{\cdot}
+       \frac{a*(\overline a\mathbin{\cdot}u)}{T}.
+ \label{eq:permuted-chirp}
+\end{equation}
+若 $S=\prod_i s_i$，则
+\begin{equation}
+ (RF_{\boldsymbol s}^+)
+   \bigl[(RF_{\boldsymbol s}u)\mathbin{\cdot}
+         (RF_{\boldsymbol s}v)\bigr]
+ =\frac{u*v}{S^2}.
+ \label{eq:source-permutation-cancel}
+\end{equation}
+对计算
+$RF_{\boldsymbol s}$ 的算法的输入和输出均取复共轭，便得到计算 $RF_{\boldsymbol s}^+$ 的算法。
+\end{lemma}
+
+\begin{proof}
+将 $j_i$ 换成 $j_i+t_i$，定义 $a$ 的指数就改变了
+$-\pi i s_i(2j_i+t_i)$，这是 $2\pi i$ 的整数倍。
+考虑 $u_{\boldsymbol k}$ 在式
+\eqref{eq:permuted-chirp} 右端的系数，它等于
+\[
+ \frac1T\overline a_{\boldsymbol j}
+               a_{\boldsymbol j-\boldsymbol k}
+               \overline a_{\boldsymbol k}
+ =\frac1T\exp\left(2\pi i\sum_i
+                       \frac{s_i j_i k_i}{t_i}\right).
+\]
+这恰好就是 $QF_{\boldsymbol t}$ 中的系数，因为
+$Q$ 从取负号的变换中读出频率 $(-s_i j_i)_i$。
+
+对于可逆元 $c$（模 $q$），令 $(R_cz)_j=z_{cj}$。作代换 $h=ck$，
+由 Fourier 和可得
+\[
+ (F_q^+R_cz)_j
+ =\frac1q\sum_{h=0}^{q-1}z_h e^{2\pi i h c^{-1}j/q}
+ =(R_c^{-1}F_q^+z)_j.
+\]
+每个 $t_i$ 都是模 $s_i$ 的可逆元，因此对这个恒等式取张量积得到
+$F_{\boldsymbol s}^+R=R^{-1}F_{\boldsymbol s}^+$，进而有
+$RF_{\boldsymbol s}^+R=F_{\boldsymbol s}^+$。此外，
+$(RF_{\boldsymbol s}u)\mathbin{\cdot}(RF_{\boldsymbol s}v)
+=R(F_{\boldsymbol s}u\mathbin{\cdot}F_{\boldsymbol s}v)$，
+因为坐标置换与逐点乘积可交换。
+因此
+\[
+ RF_{\boldsymbol s}^+\bigl[R(F_{\boldsymbol s}u\mathbin{\cdot}
+                                       F_{\boldsymbol s}v)\bigr]
+ =F_{\boldsymbol s}^+(F_{\boldsymbol s}u\mathbin{\cdot}
+                                       F_{\boldsymbol s}v).
+\]
+归一化卷积法则为
+$F_{\boldsymbol s}(u*v)=S(F_{\boldsymbol s}u)\mathbin{\cdot}
+(F_{\boldsymbol s}v)$，而
+$F_{\boldsymbol s}^+F_{\boldsymbol s}=I/S$。由这两次归一化得
+\[
+ F_{\boldsymbol s}^+
+   (F_{\boldsymbol s}u\mathbin{\cdot}F_{\boldsymbol s}v)
+ =\frac1S F_{\boldsymbol s}^+F_{\boldsymbol s}(u*v)
+ =\frac{u*v}{S^2},
+\]
+这就证明了式 \eqref{eq:source-permutation-cancel}。最后，取共轭将
+Fourier 变换中的负号改为正号，并且与
+实置换 $R$ 可交换。它既保持圆盘网格，也保持范数，
+因此对输入和输出取共轭也保持算法的误差
+界不变。
+\end{proof}
