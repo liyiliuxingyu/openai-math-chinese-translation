@@ -1,0 +1,89 @@
+\section{加权配分函数}\label{cons:weighted-section}
+\label{d:sec-weighted-interface}
+
+设 $G$ 为具有 $n=2m\ge2$ 个顶点的无自环带标号多重图，且有
+至少一个完美匹配。记 $P=P(G)$。我们将基于自然对数的
+熵转化到以二为底的对数权重的情形，使所得估计可以
+为采用有理数运算的计数算法所用。
+
+置
+\[
+ h_2(x)=\frac{F(x)}{\ln2}=\sum_{e\in E}-x_e\log_2x_e,
+ \qquad 0\log_2 0=0.
+\]
+对于 \(\beta\in\mathbb R^E\)，定义
+\begin{equation}
+ \label{cons:weighted-definitions}
+ Z_\beta=\sum_{M\in\mathcal M(G)}2^{\beta\cdot\mathbf1_M},
+ \qquad
+ q^*=\max_{x\in P}
+        [h_2(x)+\beta\cdot x].
+\end{equation}
+由紧的匹配多胞体上的连续性可知，最大值存在。
+
+\begin{corollary}[加权计数估计]
+\label{cons:weighted}
+对每个有限实向量 \(\beta\)，有
+\begin{equation}
+ \label{cons:weighted-bracket}
+                q^*-\frac{2m-2}{\ln2}
+                \le\log_2 Z_\beta\le q^*.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+令 \(p_\beta(M)=2^{\beta\cdot\mathbf1_M}/Z_\beta\)，这是匹配族上的一个严格
+为正的概率分布。与此分布作有限熵比较，
+对于任意匹配分布 \(p\)，若其均值为 \(x\)，则有
+\[
+ \frac{-\sum_Mp(M)\ln p(M)}{\ln2}+\beta\cdot x
+                          \le\log_2 Z_\beta,
+\]
+其中 \(p=p_\beta\) 时取等。事实上，这就是下式的非负性，
+即 \(\sum_{M:p(M)>0}p(M)\ln(p(M)/p_\beta(M))\) 的非负性，它来自
+不等式 \(\ln t\le t-1\)。
+因此，在每个均值处选取使熵最大的分布，再对均值取最大值，
+得到
+\begin{equation}
+ \label{cons:variational}
+ \log_2 Z_\beta
+       =\max_{x\in P}\left[\frac{H(x)}{\ln2}+\beta\cdot x\right].
+\end{equation}
+推论~\ref{cons:defect} 给出
+\(F(x)-(2m-2)\le H(x)\le F(x)\)。
+除以 \(\ln2\)，加上 \(\beta\cdot x\)，再取最大值，即得
+式~\eqref{cons:weighted-bracket}。
+\end{proof}
+
+分析上的比较本身并不给出数值优化算法。
+下文
+第~\ref{d:sec-objective}--\ref{d:sec-algorithm}~节的精确算术构造使用如下
+较粗的双边界，其中的固定常数为后续
+舍入误差和优化误差留出了余地。
+
+\begin{corollary}[保守的加权双边界]
+\label{d:coarse-weighted}
+对每个具有偶数个顶点的有限无自环带标号多重图，
+其中顶点数为 \(n\ge2\) 且至少有一个完美匹配，以及每个
+有限实向量 \(\beta\in\mathbb R^E\)，有
+\begin{equation}
+ \label{d:eq-coarse-weighted}
+ q^*-4n\le\log_2 Z_\beta\le q^*+n.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+取 \(n=2m\)，由推论~\ref{cons:weighted} 得
+\[
+ q^*-\frac{n-2}{\ln2}\le\log_2Z_\beta\le q^*.
+\]
+由于 \(\ln2=\int_1^2t^{-1}\,dt\ge1/2\)，有
+\((n-2)/\ln2\le2n-4\le4n\)。放宽该双边界的两端
+即证断言。
+\end{proof}
+
+对于空图，匹配族仅由
+空匹配组成，此时 \(Z_\beta=1\) 且 \(q^*=0\)。计数算法
+直接处理这一输入。对正偶数阶的情形，算法使用的恰为
+式~\eqref{d:eq-coarse-weighted}。下面的有限优化
+及最终估计中的所有常数均基于该双边界。

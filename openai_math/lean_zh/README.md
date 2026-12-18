@@ -41,8 +41,9 @@
 | [0031](batches/0031.json) | [有界复形、群对象与同态参数](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Bounded/) | 20 | 20 | 40 |
 | [0032](batches/0032.json) | [Beal 与费马大定理入口](lean/ComparatorChallenges/) | 2 | 0 | 0 |
 | [0033](batches/0033.json) | [幺半群同态、极化与模同构](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 40 |
+| [0034](batches/0034.json) | [模同构的分类映射、丛标架与射影截面](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 40 |
 
-已纳入 **4,438** 个文件，其中 2,443 个含中文译文，共译 **10,394** 处注释。另有 207,865 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **4,458** 个文件，其中 2,463 个含中文译文，共译 **10,434** 处注释。另有 207,845 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
@@ -72,6 +73,7 @@
 - 第 0031 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Bounded/)，共翻译 40 处注释。全部 4,416 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 389 份随库原件，13 项单元测试通过。缺少尚未收入的项目内依赖，20 份均未编译，未运行 Comparator。
 - 第 0032 批（2026-12-16）随[上游更新](upstream-2026-12-16.json)补录两个只有许可头的挑战入口，保留上游的 sorry，未作证明验证。661 个新增文件已加入路径清单。8 个修订文件中的 5 个已有译稿，在新源码中重新放入原有译注并翻译修订内容。原件与修订摘要另存，另 3 个随全库待译。其余文件继续保留首次翻译时的版本标记，均与新底本核对 Git 对象。修订的 5 份和新增的 2 份均未编译。
 - 第 0033 批（2026-12-16）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 40 处译注。对照全部 4,438 份副本和新底本，非注释代码相同。核对 411 份第 0011–0033 批存档并通过 13 项单元测试。该批 20 份缺少尚未收入的项目内依赖，未编译，未运行 Comparator。接续点为 HilbertConstruction/BoundedModuli/ClassifyingMap.lean。
+- 第 0034 批（2026-12-16）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 40 处译注。全库 4,458 份副本已与上游核对非注释代码，431 份批次原件及 13 项单元测试均通过。本批项目内依赖尚不齐全，20 份均未编译，未运行 Comparator。下次从 HilbertConstruction/Canonical/ProjectiveSections.lean 开始。
 
 ## 编译实测
 

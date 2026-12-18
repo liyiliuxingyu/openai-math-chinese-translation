@@ -1,0 +1,254 @@
+\section{用精确罚项进行优化}
+\label{d:sec-optimization}
+
+沿用第~\ref{d:sec-objective}~节的记号，\(n\ge4\) 且为偶数，
+\(P=P(K_n)\)，\(p=\binom n2\)，且
+\(f^*=\max_{x\in P}f(x)\)。
+我们先将 \(P\) 上的优化换成盒
+\([0,1]^p\) 上的优化。对这个盒中的 \(x\)，定义
+\begin{equation}
+\label{d:eq-max-violation}
+w(x)=
+\max\left\{
+0,
+\ \max_{i\in V}\bigl|x(\delta(i))-1\bigr|,
+\ \max_{\substack{S\subseteq V\\ |S|\ \text{为奇数}}}
+       \bigl(1-x(\delta(S))\bigr)
+\right\}.
+\end{equation}
+由定理~\ref{geom:thm-polytope}，\(w(x)=0\) 当且仅当 \(x\in P\)。
+
+\begin{lemma}[可行性修复]
+\label{d:lem-feasibility-repair}
+置 \(A_0=10n^2\)。对每个 \(x\in[0,1]^p\)，存在 \(y\in P\) 使得
+\[
+\|y-x\|_\infty\le (2+A_0)w(x).
+\]
+\end{lemma}
+
+\begin{proof}
+记 \(w=w(x)\)、\(d_i=1-x(\delta(i))\) 及
+\(d_{\mathrm{tot}}=\sum_{i\in V}d_i\)。按下式校正度数：
+\begin{equation}
+\label{d:eq-degree-correction}
+x'_{ij}
+=x_{ij}+\frac{d_i+d_j}{n-2}
+          -\frac{d_{\mathrm{tot}}}{(n-2)(n-1)}
+\qquad (i\ne j).
+\end{equation}
+各校正项在顶点处的和为 \(d_i\)，这里的顶点为 \(i\)，这是因为
+\[
+\sum_{j\ne i}(d_i+d_j)=(n-2)d_i+d_{\mathrm{tot}}.
+\]
+所以 \(x'(\delta(i))=1\) 对每个 \(i\) 成立。由于
+\(|d_i|\le w\) 且 \(|d_{\mathrm{tot}}|\le nw\)，
+\[
+\|x'-x\|_\infty
+\le
+\left(\frac{2}{n-2}+\frac{n}{(n-2)(n-1)}\right)w
+\le 2w.
+\]
+因此 \(x'_e\ge-2w\)，且每个奇集 \(S\) 均满足
+\begin{equation}
+\label{d:eq-corrected-cut-bound}
+x'(\delta(S))\ge 1-(1+2p)w.
+\end{equation}
+
+令 \(u_{ij}=1/(n-1)\)。该向量的度数和均为一，且
+\[
+u(\delta(S))=\frac{|S|(n-|S|)}{n-1}.
+\]
+满足 \(|S|=1\) 或 \(|S|=n-1\) 的割的取值为一。对每个非平凡
+奇割，有 \(3\le |S|\le n-3\)，因此当 \(n\ge6\) 时，
+\[
+u(\delta(S))\ge\frac{3(n-3)}{n-1}\ge\frac32.
+\]
+当 \(n=4\) 时没有非平凡奇割。特别地，\(u\in P\)。
+
+置
+\begin{equation}
+\label{d:eq-uniform-repair}
+t=\min\{1,A_0w\},
+\qquad
+y=(1-t)x'+tu.
+\end{equation}
+若 \(A_0w\ge1\)，包括取等情形，则 \(y=u\in P\)。
+否则 \(t=A_0w<1\)。由不等式
+\[
+\frac{A_0}{n-1}\ge2,
+\qquad
+\frac{A_0}{2}\ge1+2p
+\]
+得到
+\[
+y_e\ge-2(1-t)w+\frac{A_0w}{n-1}\ge0.
+\]
+对每个非平凡
+奇割，式~\eqref{d:eq-corrected-cut-bound} 还给出
+\[
+y(\delta(S))
+\ge 1-(1-t)(1+2p)w+\frac{A_0w}{2}
+\ge1.
+\]
+度数和仍为一，故平凡奇割的取值也为一。
+现由定理~\ref{geom:thm-polytope}，在这一分支下也有 \(y\in P\)
+成立。
+
+对两个分支，都使用恒等式
+\[
+y-x=(1-t)(x'-x)+t(u-x).
+\]
+由于 \(u\) 和 \(x\) 均位于盒内，故
+\[
+\|y-x\|_\infty
+\le 2(1-t)w+t\|u-x\|_\infty
+\le 2w+t
+\le (2+A_0)w.
+\]
+这也涵盖了 \(w=0\) 的情形。
+\end{proof}
+
+上述修复界把约束违反量转化为到可行集的距离
+的定量界。因此，对违反量施加一个足够大的固定系数的罚项，
+就能精确地恢复有约束的最优值。
+
+如下定义正整数 \(M_0,D_0\) 及函数 \(\Phi\)：
+\begin{equation}
+\label{d:eq-penalty-parameters}
+M_0=p(K+L)(2+A_0),\qquad
+\Phi(x)=f(x)-M_0w(x),\qquad
+D_0=p(K+L+M_0)^2.
+\end{equation}
+若向量 \(g\) 满足下式，就称它为 \(\Phi\) 在盒上于 \(x\) 处的一个\emph{超梯度}：
+\[
+\Phi(z)\le \Phi(x)+g\cdot(z-x)
+\qquad\text{对每个 }z\in[0,1]^p.
+\]
+
+\begin{lemma}[精确罚项与整超梯度]
+\label{d:lem-exact-penalty}
+函数 \(\Phi\) 在 \([0,1]^p\) 上为凹函数，且
+\[
+\max_{x\in[0,1]^p}\Phi(x)=f^*.
+\]
+在盒内每一点处，\(\Phi\) 都有一个整超梯度 \(g\)
+满足 \(\|g\|_2^2\le D_0\)。
+\end{lemma}
+
+\begin{proof}
+由引理~\ref{d:lem-dyadic-entropy}，\(\psi\) 的斜率均为整数，
+绝对值至多为 \(K\)。由于 \(|\beta_e|\le L\)，可得
+\begin{equation}
+\label{d:eq-objective-lipschitz}
+|f(x)-f(y)|\le (K+L)\sum_e|x_e-y_e|
+            \le p(K+L)\|x-y\|_\infty
+\qquad (x,y\in[0,1]^p).
+\end{equation}
+对引理~\ref{d:lem-feasibility-repair} 给出的点 \(y\in P\)，
+由式~\eqref{d:eq-objective-lipschitz} 得
+\[
+\Phi(x)
+\le f(y)+p(K+L)\|x-y\|_\infty-M_0w(x)
+\le f(y)\le f^*.
+\]
+反过来，\(\Phi=f\) 在 \(P\) 上成立，因而证得两个最大值相等。
+函数 \(w\) 是仿射函数的最大值，因此为
+凸函数。由于 \(f\) 为凹函数，故 \(\Phi\) 为凹函数。
+
+选取支撑片的斜率 \(\sigma_e\)，这里所取的是 \(\psi\) 在各点 \(x_e\) 处的支撑片。
+在节点处，两个相邻的斜率均可取。置
+\(b_e=\sigma_e+\beta_e\)，这些选择给出
+\[
+f(z)\le f(x)+b\cdot(z-x)
+\qquad (z\in[0,1]^p).
+\]
+将式~\eqref{d:eq-max-violation} 中的每个绝对值写成
+两个仿射项的最大值。在这个最大值中选取任意一个活动仿射项
+\(a\cdot z+c\)，若零项是活动的也可选它。
+则 \(a_e\in\{-1,0,1\}\)，且
+\[
+w(z)\ge a\cdot z+c=w(x)+a\cdot(z-x).
+\]
+将最后一个不等式乘以 \(M_0\) 后从前一不等式中减去，证明了
+\(g=b-M_0a\) 是 \(\Phi\) 在整个盒上的一个超梯度。
+支撑片与活动行可独立选取，在端点及并列
+情形下也成立。最后，\(g\) 为整向量，且
+\[
+|g_e|\le K+L+M_0,
+\qquad
+\|g\|_2^2\le p(K+L+M_0)^2=D_0.
+\]
+\end{proof}
+
+我们采用经典的投影次梯度法
+\citep[式~(1)]{Polyak1967} 逼近 \(\Phi\) 的最大值。
+因其超梯度为有界整向量，故可取固定步长，并使
+每个迭代点留在同一有理网格上。下一个引理直接给出有限
+迭代次数及函数值保证。
+
+\begin{lemma}[有限步投影上升法]
+\label{d:lem-projected-ascent}
+令 \(N_{\mathrm{it}}=pD_0\)，置 \(x^{(0)}=0\)，并对
+\(j=0,\ldots,N_{\mathrm{it}}-1\) 选取超梯度
+\(g^{(j)}\) 如引理~\ref{d:lem-exact-penalty} 所述，置
+\begin{equation}
+\label{d:eq-projected-iterations}
+x^{(j+1)}
+=\Pi_{[0,1]^p}\left(x^{(j)}+\frac{g^{(j)}}{D_0}\right),
+\end{equation}
+其中 \(\Pi_{[0,1]^p}\) 将每个坐标裁剪到 \([0,1]\) 中。
+则有
+\begin{equation}
+\label{d:eq-optimization-accuracy}
+R=\left\lfloor\max_{0\le j<N_{\mathrm{it}}}\Phi(x^{(j)})\right\rfloor
+\qquad\text{满足}\qquad
+R\le f^*\le R+2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+选取 \(z\in P\) 使得 \(f(z)=f^*\)。则 \(\Phi(z)=f^*\)，这是由
+引理~\ref{d:lem-exact-penalty} 得到的。裁剪不会增加到
+\(z\in[0,1]^p\) 的距离。因此，将距离的平方展开，并应用
+超梯度不等式，得到
+\begin{align}
+\|x^{(j+1)}-z\|_2^2
+&\le \|x^{(j)}-z\|_2^2
+ +\frac{2}{D_0}g^{(j)}\cdot(x^{(j)}-z)
+ +\frac{\|g^{(j)}\|_2^2}{D_0^2}\notag\\
+&\le \|x^{(j)}-z\|_2^2
+ -\frac{2}{D_0}\bigl(f^*-\Phi(x^{(j)})\bigr)+\frac1{D_0}.
+\label{d:eq-ascent-step}
+\end{align}
+对式~\eqref{d:eq-ascent-step} 求和，恰好取所指明的
+\(N_{\mathrm{it}}\) 个指标，得到
+\begin{align*}
+2\sum_{j=0}^{N_{\mathrm{it}}-1}
+  \bigl(f^*-\Phi(x^{(j)})\bigr)
+&\le D_0\bigl(\|x^{(0)}-z\|_2^2
+             -\|x^{(N_{\mathrm{it}})}-z\|_2^2\bigr)
+       +N_{\mathrm{it}}\\
+&\le pD_0+N_{\mathrm{it}}=2N_{\mathrm{it}}.
+\end{align*}
+这里 \(\|x^{(0)}-z\|_2^2\le p\)。
+因此，采样值中的最大者，记为 \(V\)，满足
+\(f^*-1\le V\le f^*\)。由于 \(R=\lfloor V\rfloor\)，
+\[
+R\le V\le f^*,
+\qquad
+f^*\le V+1<R+2,
+\]
+这就证明了式~\eqref{d:eq-optimization-accuracy}。
+\end{proof}
+
+式~\eqref{d:eq-projected-iterations} 中每个迭代点的各坐标
+都是 \(1/D_0\) 的整数倍，因为更新时加上的是整
+向量除以 \(D_0\)，而裁剪只会将坐标换成 \(0\) 或 \(1\)。
+为求出 \(w\) 的值并选取活动行，将零项及
+\(2n\) 个带符号的度数项与最大的奇割违反量比较。
+引理~\ref{d:lem-odd-cut-oracle} 根据非负
+整数容量 \(D_0x_e^{(j)}\) 计算一个最小奇割，并返回它在
+原边坐标中的行。于是，\(\Phi\) 的值及定义
+\(R\) 的向下取整运算都能用有理数运算精确计算。
+命题~\ref{d:prop-bit-complexity} 给出由此得到的比特复杂度
+界。

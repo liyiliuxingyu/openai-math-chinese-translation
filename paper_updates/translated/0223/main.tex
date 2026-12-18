@@ -1,0 +1,3482 @@
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage{booktabs,array,longtable,enumitem}
+\usepackage{tikz}
+\usepackage{listings,graphicx,needspace,flafter,placeins}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
+\usepackage[unicode,bookmarksnumbered=true,bookmarksdepth=3,hypertexnames=false,colorlinks=true,linkcolor=blue!45!black,
+  citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[nameinlink,noabbrev,capitalise]{cleveref}
+
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+
+\AddToHook{env/theorem/begin}{\crefalias{theorem}{theorem}}
+\AddToHook{env/lemma/begin}{\crefalias{theorem}{lemma}}
+\AddToHook{env/proposition/begin}{\crefalias{theorem}{proposition}}
+\AddToHook{env/corollary/begin}{\crefalias{theorem}{corollary}}
+\AddToHook{env/definition/begin}{\crefalias{theorem}{definition}}
+\AddToHook{env/remark/begin}{\crefalias{theorem}{remark}}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\TV}{TV}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\poly}{poly}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\calM}{\mathcal M}
+\newcommand{\calE}{\mathcal E}
+\newcommand{\calT}{\mathcal T}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\set}[1]{\left\{#1\right\}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\bit}{\operatorname{bit}}
+\newcommand{\PM}{\operatorname{PM}}
+
+\setlist{topsep=4pt,itemsep=3pt,parsep=0pt}
+\renewcommand{\labelitemi}{\(\bullet\)}
+\numberwithin{equation}{section}
+\crefname{theorem}{定理}{定理}
+\Crefname{theorem}{定理}{定理}
+\crefname{lemma}{引理}{引理}
+\Crefname{lemma}{引理}{引理}
+\crefname{proposition}{命题}{命题}
+\Crefname{proposition}{命题}{命题}
+\crefname{corollary}{推论}{推论}
+\Crefname{corollary}{推论}{推论}
+\crefname{definition}{定义}{定义}
+\Crefname{definition}{定义}{定义}
+\crefname{remark}{注}{注}
+\Crefname{remark}{注}{注}
+\crefname{figure}{图}{图}
+\Crefname{figure}{图}{图}
+\crefname{equation}{式}{式}
+\Crefname{equation}{式}{式}
+\crefname{section}{节}{节}
+\Crefname{section}{节}{节}
+\Crefformat{section}{#2第~#1~节#3}
+\Crefmultiformat{section}{#2第~#1~节#3}{和#2第~#1~节#3}{、#2第~#1~节#3}{和#2第~#1~节#3}
+\Crefrangeformat{section}{#3第~#1#4 至 #5#2~节#6}
+\AtBeginDocument{\def\crefpairconjunction{和}}
+\AtBeginDocument{\def\crefmiddleconjunction{、}}
+\AtBeginDocument{\def\creflastconjunction{和}}
+\AtBeginDocument{\def\crefrangeconjunction{至}}
+\AtBeginDocument{\def\crefpairgroupconjunction{和}}
+\AtBeginDocument{\def\crefmiddlegroupconjunction{、}}
+\AtBeginDocument{\def\creflastgroupconjunction{和}}
+\crefname{example}{例}{例}
+\Crefname{example}{例}{例}
+\crefname{table}{表}{表}
+\Crefname{table}{表}{表}
+\crefformat{section}{#2第~#1~节#3}
+\crefmultiformat{section}{#2第~#1~节#3}{和#2第~#1~节#3}{、#2第~#1~节#3}{和#2第~#1~节#3}
+\crefrangeformat{section}{#3第~#1#4 至 #5#2~节#6}
+\raggedbottom
+\raggedbottom\renewcommand{\proofname}{证明}\setlength{\emergencystretch}{2em}
+\hypersetup{pdftitle={一般图中完美匹配的全多项式时间随机近似方案},pdfauthor={OpenAI}}
+\title{一般图中完美匹配的全多项式时间随机近似方案}
+\author{OpenAI}
+\date{2026 年 9 月 23 日}
+\begin{document}
+\maketitle
+\begin{abstract}
+我们给出一种全多项式时间随机近似方案（FPRAS），用来对任意有限简单无向图中的完美匹配计数，从而解决了一般图中的完美匹配近似计数问题。
+若不存在完美匹配，算法必定返回零。否则，算法以至多为 $\delta$ 的失败概率达到 $\eps$ 的相对误差，其最坏情形下的比特运行时间是输入长度、$\eps^{-1}$ 和 $\log\delta^{-1}$ 的多项式。
+\end{abstract}
+\tableofcontents
+\section{引言}
+\label{sec:introduction}
+
+设 $G=(V,E)$ 为有限简单无向图。完美匹配是一个
+边集，其中每个顶点都恰与一条边关联。记
+\[
+ Z(G)=\#\{M\subseteq E:M\text{ 是 }G\text{ 的完美匹配}\}.
+\]
+全多项式时间随机近似方案以指定的成功概率将 $Z(G)$
+近似到指定的相对误差范围内，
+所需时间是输入长度及误差倒数的多项式。
+置信参数以其对数的形式出现。我们证明下述定理，
+其中还给出了每次执行的时间上界。
+
+\begin{theorem}\label{thm:main}
+存在一个统一的经典随机化算法，给定 $G$ 及
+有理参数 $0<\eps<1$ 和 $0<\delta<1/2$ 后，返回一个非负
+有理数 $\widehat Z$，使得
+\[
+ \Prb\bigl[(1-\eps)Z(G)\le \widehat Z\le(1+\eps)Z(G)\bigr]
+ \ge 1-\delta.
+\]
+若 $Z(G)=0$，则输出必为零。按比特操作计，最坏情形下的运行
+时间是输入编码长度、$\eps^{-1}$ 和
+$\log\delta^{-1}$ 的多项式。
+\end{theorem}
+
+作为推论，\cref{sec:prescribed-degree} 给出了两种计数方案，分别对
+顶点度数预先指定的边子集及大小指定的
+匹配进行计数。对于可行输入，其中的采样器总是返回一个
+可行对象，并在全变差意义下逼近相应的
+均匀分布。
+
+\subsection{历史与意义}
+完美匹配说明了寻找组合结构和
+计算其实例数这两个问题的区别。Edmonds 给出了在一般图中
+寻找最大匹配的多项式时间
+算法~\cite{Edmonds1965}。Valiant 证明，即使对二分图，精确计数
+也是 \#P 完全的，此时所求的数是一个零一矩阵的
+积和式~\cite{Valiant1979}。利用 Pfaffian 方法可以对平面图
+在多项式时间内精确计数~\cite{Kasteleyn1963}。
+
+就近似而言，必须区分三个问题，即计算所有
+匹配的个数、计算二分图中完美匹配的个数，以及计算一般图中完美
+匹配的个数。Jerrum 和 Sinclair 给出了对任意图的
+匹配总数进行近似的 FPRAS，这里的总数通过对所有
+基数求和得到~\cite[推论~4.5]{JerrumSinclair1989}。
+他们的完美匹配算法适用于近完美匹配数与
+完美匹配数之比有固定多项式上界的情形，其中近完美匹配恰好留下两个
+未匹配的顶点~\cite[定理~5.3]{JerrumSinclair1989}。
+没有这样的界，完美匹配在平稳分布中所占的
+质量可能太小，以致这种采样方法无法奏效。因此，近似计算匹配
+总数并不能以相对误差精度分离出其中
+完美匹配的贡献。
+
+Jerrum、Sinclair 和 Vigoda 在二分图情形中去掉了
+比值限制，给出了计算任意非负矩阵的积和式的
+FPRAS~\cite[定理~1.1]{JerrumSinclairVigoda2004}。
+他们的方法根据两个未匹配的顶点为近完美匹配
+状态赋予权重，并在逐渐改变边的活动度的过程中
+学习适当的权重。一般图的问题由
+Jerrum 和 Sinclair~\cite[第~7(i) 节]{JerrumSinclair1989} 明确提出，
+此后一直是近似计数的一个基准问题。Cai 和 Liu 将
+该问题与八顶点模型的近似联系起来~\cite{CaiLiu2020}。
+Fei、Goldberg 和 Lu 将自旋系统参数空间中
+与一般图完美匹配近似等价的那条参数线同他们的
+FPRAS 所覆盖的区域区别开来~\cite[命题~1.2 和定理~1.5]{FeiGoldbergLu2025}。
+\Cref{thm:main} 对一般图完美匹配近似问题
+给出了肯定回答。
+
+将二分图上的链直接推广会遇到一个明确的障碍。
+\v{S}tefankovi\v{c}、Vigoda 和 Wilmes 构造了一些图，在这些图上，每条
+JSV 型链或者使完美匹配的平稳概率
+呈指数级小，或者混合呈指数级慢，即使允许使用
+依赖于孔洞模式的任意权重也是如此~\cite[完整版定义~2.1 和
+定理~2.2]{StefankovicVigodaWilmes2018}。
+这里 JSV 型是指以完美匹配和近完美匹配为状态空间，使用
+指定的 Broder 提议及 Metropolis 接受规则。下文的
+采样器使用另一种状态空间，即一个扩大的带色图上
+各完美匹配空间的乘积，并在
+坐标之间交换交错圈。我们针对这些状态和移动
+证明其能量比较。
+
+后续的积和式算法加强了二分图情形的结果。
+Bez\'{a}kov\'{a}、\v{S}tefankovi\v{c}、Vazirani 和 Vigoda 加快了
+降温进程，改进了对匹配链的
+分析~\cite{BezakovaStefankovicVaziraniVigoda2008}。
+Chen、Vigoda 和 Yang 通过受限
+Poincar\'e 不等式与耦合流进一步改进了结果~\cite{ChenVigodaYang2026}。
+Chen、Guo、Vigoda 和 Yang 发展了按能量加权的
+多商品流比较法，再次改进了运行
+时间~\cite{ChenGuoVigodaYang2026}。这些结果讨论的是二分图的
+完美匹配。
+
+对于非二分图，Yi 给出了 hafnian（即对完美匹配的加权和）的确定性
+相对近似，条件是
+$n$ 个顶点的支撑图的最小度数至少为 $(1/2+\gamma)n$，且
+非零权重属于 $[\theta,1]$~\cite[定理~1.1]{Yi2026}。
+这里 $0<\gamma<1/2$ 和 $0<\theta\le1$ 是固定常数，
+多项式运行时间的次数可以依赖于这两个常数。
+\Cref{thm:main} 对输入的简单无权图没有密度方面的前提要求。
+
+下述证明也建立在加权匹配链的
+方法框架上。交错叠加与保持权重的切换
+是 Jerrum 和 Sinclair 以及 Jerrum、Sinclair 和
+Vigoda 的编码所依据的手段~\cite{JerrumSinclair1989,JerrumSinclairVigoda2004}。
+他们从采样到计数的策略在逐渐改变活动度的同时，
+学习局部配分函数比值。
+这里利用扩大图中的标记边揭示这些比值，
+并用顶点缩放维持逐行的平衡条件。我们
+明确证明了这一构造所需的容量界、
+细分恒等式和标记边恒等式。
+
+通过加权需求作能量比较，经典先例有
+关于混合的多商品流界~\cite{Sinclair1992}。
+我们的比较与沿链的转移路径为每个需求安排路由的方法不同，
+其中长弧转换出现在一个带符号的恒等式中，
+无须是合法的单次更新。所得估计起初只能控制
+两个匹配坐标的可加函数。为了对
+任意函数得到谱隙，必须另用
+乘积空间上的论证。该论证使用经典的正交分解，
+将函数分解为各坐标交互作用项~\cite[第~2 节]{EfronStein1981}。
+下文将证明余项的有序指派及
+复制估计。
+
+\subsection{证明框架}
+
+计数算法从完全图开始，其完美匹配很容易
+计数，然后通过降低相应的正活动度逐渐抑制
+$G$ 的非边。算法估计
+相继配分函数的比值并将这些比值相乘。为了使
+观测量在统计上保持有用，算法根据
+双孔洞配分函数比值的估计更新顶点尺度，这些比值是
+删去两个顶点后的配分函数除以当前配分函数。
+准确的估计使每行的最大值保持在两个绝对
+常数之间。一个顶点尺度
+将每个完美匹配的权重乘以同一个因子，从而保持
+用来估计当前计数比值的概率分布不变。
+
+平衡的目的是控制辅助图引入的
+额外质量。我们把每条逻辑边替换为一条加权路径，使得
+逻辑图上的完美匹配与仅使用
+这些路径上实边的匹配之间存在双射。接着在一些相互重叠的袋内
+添加较弱的团边，这些袋由一棵树索引。在平衡条件下，新增边使
+配分函数增至原来的至多二倍，因此样本仅使用
+实边的概率至少为二分之一。一条带有特殊标记的
+辅助边可揭示相应的双孔洞配分函数比值。
+这些都是精确的事件恒等式，既提供了计数
+估计，也提供了下一次尺度更新所需的数据。
+
+为证明膨胀界，\cref{thm:logical-hole-bound} 利用顶点之间
+瓶颈强度最大的路径，为每个偶数大小的孔洞集赋予
+配对容量。该容量足以支付在这些孔洞上
+可能添加的边的权重。细分把这个界传递到
+实边图上，同时使关联边的有效强度可比。
+所得几何结构给出由团袋构成的树。因此，
+孔洞估计控制着可观测事件的概率，
+而树袋结构则为这些事件的分布提供采样器。
+
+该采样器在一个匹配中作局部切换，并在
+两个匹配坐标之间交换交错圈。其能量
+比较起初只能控制这两个坐标的
+可加函数。适应于袋标号的四边形剖分为整个圈的差给出一个精确的
+带符号恒等式
+（\cref{lem:quadrangulation,thm:pair-energy}）。该恒等式并不对应于
+链的转移路径，因为长弧转换可能改变许多条
+边。这里使用双匹配编码，把恒等式中的项与局部
+切换和圈交换作比较，其重数具有多项式上界。
+
+随后构造一系列相邻的权重分布，在每个层级设置许多独立的
+坐标。一个有序正交分解保证
+每个坐标交互作用项至多计入一个坐标对。
+复制使这些项总贡献的系数降到足够小，
+从而可以吸收这部分贡献。于是得到
+乘积状态的任意函数的谱隙（\cref{lem:replica-gap}）。
+最底层级的活动度为一，可以通过树上的动态规划进行精确计数和
+理想采样。采样器不要求平衡假设，
+因而即便经验估计不准确，它仍有定义，
+时间界也不变。平衡条件只用来证明
+准确的估计可以在各个计数阶段之间传递。
+
+\Cref{tab:graph-laws} 概述了分布的变化。最后，
+\cref{sec:counting,sec:complexity} 核算所有算术运算和
+有限比特的随机选择。各个多项式的次数均为绝对常数，
+选取各常数时着眼于使估计清晰易懂，
+而未追求实际效率。
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}p{.18\textwidth}cp{.61\textwidth}@{}}
+\toprule
+对象 & 顶点数 & 匹配分布之间的关系 \\
+\midrule
+输入 $G$ & $n$ & 目标是其无权计数 $Z(G)$。 \\
+完全图 & $n$ & 原始活动度 $w^{(j)}$ 逐渐抑制 $G$ 的非边。 \\
+顶点缩放 & $n$ & 活动度 $\lambda$ 保持原始匹配分布归一化后的结果不变。 \\
+实边路径 & $N$ & 细分给出匹配之间的双射，权重乘上同一个因子。 \\
+带色袋 & $N$ & 当样本的每条边都被揭示为实边时，相应活动度 $W$ 恢复实边图上的分布。 \\
+权重层级 & $N$ & 将 $W$ 截取到公共区间内，在同一个带色状态空间上将单位活动度分布与袋分布连接起来。 \\
+\bottomrule
+\end{tabular}
+\caption{相继的图和概率分布。这里 $n$ 为
+原顶点数，$N$ 为扩大后的顶点数。缩放、细分、
+条件化和截取各有不同作用。}
+\label{tab:graph-laws}
+\end{table}
+
+这里证明了专用于本问题的组合和采样论断。
+我们用 Edmonds 算法作初始的匹配存在性检验，
+用 Hoeffding 的有界变量不等式证明集中性并
+放大置信度~\cite{Edmonds1965,Hoeffding1963}。
+\section{预备知识}
+\label{sec:preliminaries}
+
+除非指明底数，对数均为自然对数。
+
+\subsection{加权匹配与孔洞}
+我们允许由颜色区分的平行边。一个匹配要指明
+实际使用的带色边。对于正有理活动度
+$a=(a_e)$，置
+\[
+ \wt_a(M)=\prod_{e\in M}a_e,\qquad
+ Z_a(-U)=\sum_{M\in\calM(H-U)}\wt_a(M),
+ \qquad Z_a=Z_a(-\varnothing),
+\]
+其中 $H$ 为底图，$\calM(H-U)$ 为删去
+$U$ 后的完美匹配集。空图有一个完美匹配，
+权重为一。每当 $Z_a>0$ 时，定义
+\[
+ g_a(U)=\frac{Z_a(-U)}{Z_a},\qquad
+ \pi_a(M)=\frac{\wt_a(M)}{Z_a}.
+\]
+这些加权带色图是从输入的简单图构造的
+中间空间。它们以显式形式表示，逐个存储顶点、
+带色边及有理活动度。
+主定理仍采用有限简单无向图的输入模型，并
+未声称有适用于边重数采用压缩表示的情形或
+存在覆盖单个顶点的自环的情形的计数算法。
+
+我们称 $U$ 中的顶点为\emph{孔洞}。对互异的顶点，将
+$g_a(\{i_1,\ldots,i_k\})$ 简记为 $g_a(i_1\cdots i_k)$。
+将平行边的活动度合并为它们的
+和，保持每个配分函数不变。给定一条合并后的
+边，可以按正比于各加数的概率
+恢复其原来的类型。
+
+两个匹配的并（公共边保留两次）的
+最大度数为二。它的非平凡分支为交错路径
+和偶长交错圈。沿一个分支交换两层，
+保持两者的权重之积不变。在两个完美匹配的并中，
+删去完全相同的公共边后，剩下互不相交的交错
+圈。同一对顶点之间的不同颜色的边构成一个长度为
+二的圈。我们自始至终固定顶点次序及颜色次序，
+用以处理证明中所有组合选择出现的平局。
+
+\subsection{瓶颈相似度}
+对于一个正加权连通图，定义
+\begin{equation}\label{eq:bottleneck}
+ B_{ij}=\max\left\{1,\ \max_{P:i\leadsto j}\ \min_{e\in P}a_e\right\}
+ \quad (i\ne j).
+\end{equation}
+只考虑简单路径即可。这一对称的相似度满足
+$B_{ij}\ge\min\{B_{ik},B_{kj}\}$，因为拼接两条路径并擦除
+回路不会降低最小活动度。对于 $t>1$，相应的等价类
+是保留活动度至少为指定阈值的边所得图的连通
+分支，阈值为 $t$。其中包括单顶点分支。当 $t=1$ 时，只取一个
+包含所有顶点的类，这与将相似度的下限设为一相符。
+对于偶数大小的集合 $U$，定义其\emph{配对容量}为
+\begin{equation}\label{eq:pairing-capacity}
+ \Phi_B(U)=\max_{\mathcal P}\prod_{ij\in\mathcal P}B_{ij},
+ \qquad \Phi_B(\varnothing)=1,
+\end{equation}
+其中 $\mathcal P$ 遍历 $U$ 的所有配对。我们仅在
+证明中使用这个量，计数算法从不需要枚举配对，
+也无须为一般的孔洞集计算 $\Phi_B(U)$。
+
+\subsection{树袋}
+\begin{definition}\label{def:tree-bags}
+\emph{树袋图}由一棵有限的有根标号树和
+一个大小为偶数的有限顶点集构成。标号 $l$ 若在第 $k$ 层，则其高度为 $h_l=2^k$。
+根的层数为零，每个子节点的层数比其
+父节点多一。每个顶点或者属于一个标号，或者属于两个相邻的
+标号。标号 $l$ 处的袋就是属于 $l$ 的顶点的集合。
+对每个由互异顶点组成的无序对及二者的每个公共标号
+$l$，都有一条颜色为 $l$ 的边。除此之外没有其他边。
+对于整数参数 $D\ge1$，其参考活动度满足
+\begin{equation}\label{eq:bag-weight-range}
+ \frac{h_l}{D}\le W_{xy,l}\le3h_l.
+\end{equation}
+我们还考虑将所有 $W_e$ 截取到同一个
+公共区间 $[a,b]\subset(0,\infty)$ 内所得的活动度。
+\end{definition}
+
+每对顶点之间至多有两种边颜色。在任意袋处，它与
+父袋及不同子袋的交界集互不相交，
+因为同时位于两个这样的交界集中的顶点至少属于三个标号。
+允许空袋，也允许不同袋的底层顶点集相同。
+截取是单调的，不会增大较大
+活动度与较小活动度之比。特别地，相近标号的参考活动度
+在截取后仍可比。
+
+\subsection{Dirichlet 能量与近似}
+设 $P$ 为有限可逆 Markov 核，平稳分布为 $\mu$，
+则其 Dirichlet 能量为
+\begin{equation}\label{eq:dirichlet}
+ \calE_{\mu,P}(f)
+ =\frac12\sum_{x,y}\mu(x)P(x,y)(f(x)-f(y))^2.
+\end{equation}
+Poincar\'e 不等式 $\Var_\mu f\le\gamma^{-1}\calE_{\mu,P}(f)$
+意味着谱隙至少为 $\gamma$。对称提议
+$Q$ 的 Metropolis 接受概率~\cite{MetropolisEtAl1953,Hastings1970} 为 $\min\{1,\mu(y)/\mu(x)\}$，
+这里所提议的是从 $x$ 到 $y$ 的移动。它的非对角平稳容量为
+\begin{equation}\label{eq:metropolis-capacity}
+ \mu(x)P(x,y)=Q(x,y)\min\{\mu(x),\mu(y)\}.
+\end{equation}
+对无法执行的提议，我们视为原地不动。下文使用的所有状态空间
+都至少含有一个完美匹配，因此相应的正
+活动度在该空间上定义了具有完全支撑的概率分布。
+
+全变差为
+$\|\mu-\rho\|_{\TV}=\frac12\sum_x|\mu(x)-\rho(x)|$。
+由三角不等式，确定性映射或者共同的随机化后处理核
+不会使全变差增大。
+全变差距离为 $\eta$ 的两个有限分布存在一个耦合，
+其取值不一致的概率为 $\eta$。先匹配公共质量
+$\min(\mu(x),\rho(x))$，再耦合剩余部分。逐次应用这一
+构造，可用各步条件误差之和作为自适应模拟
+出现偏差的概率上界。
+\section{控制未匹配顶点的代价}
+\label{sec:holes}
+
+本节证明用以控制采样图中新增边的
+界。证明仅使用交错路径以及对有限配分函数
+求导。
+
+设 $V$ 的基数为偶数 $n\ge2$，并给完全
+逻辑图 $K_V$ 的每条边赋予正活动度 $\lambda_{ij}$。采用
+\cref{sec:preliminaries} 中的加权匹配记号，将
+$\calM(K_V-U)$ 简记为 $\mathcal M(-U)$。对任意正活动度数组 $a$，
+若其定义在该图上，则定义各行的最大值为
+\[
+ r_i(a)=\max_{j\ne i}g_a(ij).
+\]
+称活动度 $a$ 是\emph{平衡的}，若 $1/4\le r_i(a)\le1$ 对
+每个 $i$ 成立。令 $B$ 为 $\lambda$ 的瓶颈相似度，见
+式 \eqref{eq:bottleneck}，令 $\Phi_B$ 为其配对容量，见
+式 \eqref{eq:pairing-capacity}。
+
+尽管平衡条件只给出了双孔洞比值的界，
+我们所需的估计却能控制每个偶数大小的孔洞集。
+
+\begin{theorem}[逻辑图上的孔洞界]
+\label{thm:logical-hole-bound}
+设 $\lambda$ 平衡，令 $B$ 为其瓶颈相似度，置
+\[
+ D_0=10^8(n+1)^4.
+\]
+则对每个偶数大小的集合 $U\subseteq V$，均有
+\begin{equation}
+\label{eq:logical-hole-bound}
+ g_\lambda(U)\Phi_B(U)\le 2D_0^{|U|/2}.
+\end{equation}
+\end{theorem}
+
+为此，我们将在每对顶点上都增加一个正比于 $B_{ij}$ 的
+小活动度。借助双孔洞界和四孔洞界，可使由此引起的
+配分函数膨胀倍数小于二。于是，给定任意孔洞集，
+利用新增的边就能插入该集合的任何配对，从而得到所述界。
+
+我们使用两个初等的交错路径比较。这类保持权重的
+叠加也是下列文献中加权匹配编码的基础，
+见 \cite{JerrumSinclair1989,JerrumSinclairVigoda2004}。下文将证明这里所需的比较，
+并给出相应的常数。在两个匹配的叠加中，
+边保留其所属的层。可以将公共边保留为
+两个平行副本。这样，从恰好在一层中未匹配的
+顶点出发的路径就唯一确定了。在两层之间切换这条路径上的边，
+保持两层的权重之积不变。
+
+\begin{lemma}[四孔洞不等式]
+\label{lem:four-holes}
+对于任意正活动度 $\mu$ 及四个互异的顶点 $a,b,c,d$，有
+\[
+ g_\mu(abcd)\le
+ g_\mu(ab)g_\mu(cd)+g_\mu(ac)g_\mu(bd)
+                         +g_\mu(ad)g_\mu(bc).
+\]
+因此，若每行的最大值至多为 $4$，则
+\begin{equation}
+\label{eq:small-hole-bounds}
+ g_\mu(\varnothing)=1,\qquad
+ g_\mu(U)\le4\quad(|U|=2),\qquad
+ g_\mu(U)\le48\quad(|U|=4).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+将 $M\in\mathcal M(-\{a,b,c,d\})$ 与
+$P\in\mathcal M(-\varnothing)$ 叠加。从 $a$ 出发的交错路径终止于
+$b,c,d$ 中的一个，设为 $b$。在两层之间切换这条路径。
+输出两层的未匹配顶点集分别为 $\{c,d\}$ 和 $\{a,b\}$，且其
+权重之积不变。给定终点时，这个映射是单射。
+对于所指定的终点 $b$，在输出的叠加中沿从 $a$ 出发的路径
+将其切换回去即可。对终点 $c,d$ 也可作同样的论证。
+将这三个由单射得到的比较式相加并除以 $Z_\mu^2$
+即证所述不等式。其余断言随即得出。
+\end{proof}
+
+四孔洞比较利用行最大值控制小孔洞集。接下来，
+当两个孔洞由一条强路径连接时，我们还需要一个
+额外因子。用移动孔洞处的行最大值作归一化，可以使
+相继各次重定位的误差沿路径相加，
+避免逐步相乘。
+
+下一个引理在 $\mu\ge\lambda$ 的条件下表述，以便我们向图中
+增加活动度时仍可应用该引理。其瓶颈相似度
+始终取由 $\lambda$ 定义的相似度。
+
+\begin{lemma}[沿强路径重定位孔洞]
+\label{lem:hole-relocation}
+设 $B$ 由式 \eqref{eq:bottleneck} 定义，并假设
+$\mu_e\ge\lambda_e$ 对每条边均成立，且
+\[
+ \frac18\le r_i(\mu)\le4\qquad(i\in V).
+\]
+若 $|U|\in\{2,4\}$ 且 $i,j\in U$ 互异，则
+\begin{equation}
+\label{eq:hole-relocation-bound}
+ g_\mu(U)\le\frac{10^5n}{B_{ij}}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+本证明始终将下标 $\mu$ 从 $g$ 和 $r$ 中略去。
+记 $B=B_{ij}$。对于 $B\le8$，断言由
+式 \eqref{eq:small-hole-bounds} 得出。因此设 $B>8$，并选取
+一条从 $i$ 到 $j$ 的简单路径，使其各边的 $\lambda$ 活动度，从而
+$\mu$ 活动度，都至少为 $B$。
+
+我们先给出重定位的一步。令 $a$ 为当前位于
+此路径上的孔洞，$S$ 为当前孔洞集，$z$ 为下一个
+顶点。于是 $a\in S$ 且 $\mu_{az}\ge B$。
+若 $z\in S$，则把 $az$ 插入一个未匹配顶点集为 $S$ 的匹配中是单射，且
+使其权重乘以 $\mu_{az}$。故
+\begin{equation}
+\label{eq:adjacent-hole-fill}
+ \frac{g(S)}{r_a}\le
+ \frac{g(S\setminus\{a,z\})}{B r_a}\le\frac{32}{B}.
+\end{equation}
+最后一个不等式用到了 $|S|\le4$、式 \eqref{eq:small-hole-bounds} 及
+$r_a\ge1/8$。
+
+现在设 $z\notin S$。选取 $p\ne z$ 使得 $g(zp)=r_z$。
+由插入 $az$ 可得 $g(az)\le1/\mu_{az}\le1/B<1/8$，故 $p\ne a$。
+叠加 $M\in\mathcal M(-S)$ 和 $P\in\mathcal M(-\{z,p\})$。
+从 $a$ 出发的路径以 $P$ 的一条边开始。其终点
+恰属以下三种情形之一。
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item 路径终止于 $z$。切换该路径后，两层的未匹配顶点集为
+$S\setminus\{a\}\cup\{z\}$ 和 $\{a,p\}$。
+权重之积不变。
+\item 路径终止于 $p$，这要求 $p\notin S$。
+切换后，两层的未匹配顶点集为 $S\setminus\{a\}\cup\{p\}$ 及
+$\{a,z\}$。在第二层插入 $az$，使该层成为完美匹配。
+权重之积乘上因子 $\mu_{az}\ge B$。
+\item 路径终止于 $x\in S\setminus\{a,p\}$。
+切换后，两层的未匹配顶点集为 $S\setminus\{a,x\}$ 和
+$\{z,p,a,x\}$。在第二层插入 $az$，其剩余的孔洞集
+为 $\{p,x\}$。权重之积也至少变为原来的 $B$ 倍。
+\end{enumerate}
+这些情形穷尽了所有可能。事实上，叠加中度数为一的
+顶点构成的集合恰为两个孔洞集的对称差。
+若 $p\in S$，则 $p$ 是孤立点，不可能是这条路径的
+终点。
+
+两个输入层均不含边 $az$，因为第一层没有匹配
+$a$，第二层没有匹配 $z$。切换不可能产生叠加中原本
+没有的边。指定情形和终点后，每个映射都是单射。
+在情形 (i) 中，逆映射对输出中从 $a$ 出发的路径作切换。
+在情形 (ii) 和 (iii) 中，先把插入的边 $az$ 从
+第二个输出层中移去，再在所得的叠加中切换从 $a$ 出发的
+路径。这样便重构出两个输入层，包括它们的
+公共边。对所有输入求和，利用 $g(ap)\le r_a$，再除以
+$Z_\mu^2r_z$，得
+\begin{equation}
+\label{eq:relocation-step}
+\begin{split}
+ g(S)\le{}&\frac{r_a}{r_z}
+                g(S\setminus\{a\}\cup\{z\})\\
+ &+\frac{1}{B r_z}\left[
+   \mathbf 1_{\{p\notin S\}}g(S\setminus\{a\}\cup\{p\})
+   +\sum_{x\in S\setminus\{a,p\}}
+        g(S\setminus\{a,x\})g(px)\right].
+\end{split}
+\end{equation}
+方括号内第一项若不适用，就将其完全略去。
+方括号内的量至多为 $96$。当 $|S|=4$ 时，第一项至多为
+$48$，至多三个乘积项中的每一个都至多为 $16$。
+当 $|S|=2$ 时，相应的界为 $8$。
+因此，除以 $r_a$ 后有
+\begin{equation}
+\label{eq:normalized-relocation}
+ \frac{g(S)}{r_a}\le
+ \frac{g(S\setminus\{a\}\cup\{z\})}{r_z}
+       +\frac{6144}{B}.
+\end{equation}
+
+从 $a=i$ 开始，沿所选路径应用这一递推式，保持
+$U\setminus\{i\}$ 中的所有孔洞固定。就在到达这些固定孔洞中的
+第一个之前停止。这样的孔洞必定存在，因为路径的终点
+是 $j$。路径是简单的，故至多有 $n-2$ 个递推
+步，随后应用式 \eqref{eq:adjacent-hole-fill}。用当前的
+行最大值作归一化，使得首项逐步相消。因为
+$r_i\le4$，
+\[
+ g(U)\le\frac{4\bigl(6144(n-2)+32\bigr)}{B}
+       \le\frac{10^5n}{B},
+\]
+这就是所需的界。
+\end{proof}
+
+
+\begin{proof}[\cref{thm:logical-hole-bound} 的证明]
+暂时给每对顶点添加一条带有特殊标记、活动度为 $tB_{ij}/D_0$ 的平行
+边，顶点对记为 $ij$，其中 $0\le t\le1$。合并平行边后得到
+活动度
+\[
+ \mu_{ij}(t)=\lambda_{ij}+tB_{ij}/D_0.
+\]
+记 $Z(t)=Z_{\mu(t)}$、$g_t=g_{\mu(t)}$，并保持 $B$ 不变。
+涉及的所有配分函数都是 $t$ 的多项式，且 $Z(t)>0$。
+对它们的有限和求导得到
+\begin{equation}
+\label{eq:partition-derivative}
+ \frac{d}{dt}\log Z(t)=\frac1{D_0}\sum_{ij}B_{ij}g_t(ij),
+\end{equation}
+其中对边求和时不计次序，而对于互异的 $x,y$，有
+\begin{equation}
+\label{eq:hole-derivative}
+ \frac{d}{dt}g_t(xy)
+ =\frac1{D_0}\sum_{ij:\{i,j\}\cap\{x,y\}=\varnothing}
+                  B_{ij}g_t(xyij)
+       -g_t(xy)\frac{d}{dt}\log Z(t).
+\end{equation}
+
+在所有行最大值都属于
+$[1/8,4]$ 的任意起始时间区间内，引理~\ref{lem:hole-relocation} 给出每个加数
+$B_{ij}g_t(ij)$ 以及每个加数 $B_{ij}g_t(xyij)$ 的上界均为 $10^5n$。
+由于
+\[
+ \frac{\binom n2\,10^5n}{D_0}<\eta,
+ \qquad \eta=10^{-3},
+\]
+可知在整个区间上都有
+\[
+ 0\le\frac{d}{dt}\log Z(t)\le\eta,
+ \qquad
+ -\eta g_t(xy)\le\frac{d}{dt}g_t(xy)\le\eta.
+\]
+积分得
+\[
+ e^{-\eta t}g_0(xy)\le g_t(xy)\le g_0(xy)+\eta t.
+\]
+为得到行最大值的下界，固定一个在零时刻使该行取到最大值的邻点。
+变化中的行最大值至少等于该项随时间变化的值。
+因此，由零时刻的平衡条件可得
+\[
+ \frac14e^{-\eta}\le r_i(\mu(t))\le1+\eta.
+\]
+两个界都严格落在 $[1/8,4]$ 内部。由连续性，行最大值
+不可能在时刻 $1$ 之前首次离开该区间。假如有这样的首次
+退出，则上述严格的界在该时刻仍成立，且在它的某个
+邻域内也成立。因而前面的估计全部在 $[0,1]$ 上成立，并且
+\begin{equation}
+\label{eq:logical-inflation}
+ \frac{Z(1)}{Z(0)}\le e^\eta<2.
+\end{equation}
+
+选取一个配对 $Q$，使之对集合 $U$ 取到 $\Phi_B(U)$。在时刻 $1$，将
+原来的边与新增的平行边仍作区分。对每个原有的
+匹配（属于 $\mathcal M(-U)$），添加 $Q$ 中的各边，使用它们
+\emph{新增}的副本，其活动度为 $B_{ij}/D_0$。这给出了到
+时刻 $1$ 的完美匹配集中的单射，并使每个权重
+都乘以 $\Phi_B(U)/D_0^{|U|/2}$。因此
+\[
+ Z_\lambda(-U)\frac{\Phi_B(U)}{D_0^{|U|/2}}\le Z(1).
+\]
+两边除以 $Z(0)=Z_\lambda$，再应用
+式 \eqref{eq:logical-inflation} 即可。
+\end{proof}
+\section{孔洞受控的细分}
+\label{sec:enlargement}
+
+采样器将使用额外的团边。为控制这些
+边引入的质量，我们先把每条逻辑边替换为一条路径。该
+路径的活动度分布有两个作用。相邻因子相等，使其
+两种匹配模式的比值能逐项相消，而从每个
+端点到中部的逐渐变化，则使关联边的有效强度可比。
+我们先构造扩大图，确定其带标记的分布，
+然后估计额外边引入的质量。
+
+在本节中，逻辑图始终是完全图，其
+顶点数 $n\ge2$ 为偶数，活动度为正有理数
+$\lambda_{uv}\le4^K$，其中 $K\ge0$ 为整数。记
+$B$ 为其瓶颈相似度，并置
+\begin{equation}\label{eq:enlargement-parameters}
+ H_u=\max_{v\ne u}B_{uv},\qquad
+ p=2K+2,\qquad
+ N=n+4p\binom n2,\qquad D=100N^2D_0.
+\end{equation}
+这里 $D_0=10^8(n+1)^4$ 为
+\cref{thm:logical-hole-bound} 中的常数。于是 $1\le B_{uv}\le H_u\le4^K$。
+
+\subsection{路径上的活动度分布}
+
+按固定的顶点顺序给每条逻辑边 $e=uv$ 定向，并将
+它替换为一条路径
+\[
+ x_0=u,x_1,\ldots,x_{4p},x_{4p+1}=v.
+\]
+不同路径的内部顶点互异。将边
+$x_{j-1}x_j$ 的活动度记为 $t_j=t_j^e$。对 $1\le r\le p$，置
+\begin{align}
+ t_{2r-1}=t_{2r}
+   &=\max\{B_{uv},H_u2^{-(r-1)}\},\notag\\
+ t_{4p+3-2r}=t_{4p+2-2r}
+   &=\max\{B_{uv},H_v2^{-(r-1)}\},\label{eq:path-profile}\\
+ t_{2p+1}&=\lambda_{uv}.\notag
+\end{align}
+我们称这些边为\emph{实边}，用 $Z'$ 和 $g'$ 分别表示其
+配分函数与孔洞比值。以 $B'$ 表示实边的瓶颈
+相似度。最内侧的两对等活动度边的活动度均为 $B_{uv}$，
+因为 $H_u2^{-(p-1)},H_v2^{-(p-1)}\le1/2$。
+
+\begin{lemma}\label{lem:subdivision}
+实边图有 $N$ 个顶点。其完美匹配与
+逻辑图上的完美匹配存在双射，且
+\begin{equation}\label{eq:real-partition}
+ Z'=C_0 Z_\lambda,
+ \qquad
+ C_0=\prod_e\prod_{\substack{1\le j\le4p+1\\j\text{ 为偶数}}}t_j^e.
+\end{equation}
+对非中心的实边，其有效强度 $B'$ 等于其
+活动度。对 $uv$ 所对应路径的中心边，有效强度等于
+$B_{uv}$。同一顶点关联的各边的有效强度之比至多为
+二。对于内部顶点 $x_j$，其关联边的最大有效
+强度为
+\[
+ T_j=
+ \begin{cases}
+ t_j,&1\le j\le2p,\\
+ t_{j+1},&2p+1\le j\le4p.
+ \end{cases}
+\]
+在第一种情形下该点的\emph{归属端点}为 $u$，而 $v$ 则是它在
+第二种情形下的归属端点。通往归属端点的那段路径上每条边的活动度都至少为 $T_j$。
+\end{lemma}
+
+\begin{proof}
+一条完整路径恰有两种匹配其内部顶点的方式，
+一种选用偶数编号的边，不用任一端点，另一种选用
+奇数编号的边，两个端点都用。后一种与
+前一种的权重比为 $\lambda_{uv}$，因为所有非中心的因子
+都以相邻相等的因子对相消。因此，一个实边完美匹配
+恰在一个逻辑完美匹配的各边上选择奇数铺法。这就证明了
+双射和 \cref{eq:real-partition}。
+
+每条非中心边都与一条等活动度的孪生边共享一个度数为二的
+内部顶点。连接其两端且避开
+该边的路径必经过孪生边。因此，这条路径的瓶颈不超过
+该边的活动度，而直接使用该边即达到此活动度。
+
+替换 $e$ 的整条路径上的最小活动度为 $\lambda_e$。
+因此，对于每个 $t>1$，活动度至少为 $t$ 的实边
+可将两个端点连通，当且仅当活动度至少为
+$t$ 的逻辑边可将其连通，因为端点之间的简单路径经过的都是完整的
+细分路径。特别地，$B'$ 在各端点上的限制为 $B$。
+设 $a=x_{2p}$ 和 $b=x_{2p+1}$ 为中心边的两端。
+从 $a,b$ 分别通向 $u,v$ 的两段路径的最小活动度为 $B_{uv}$。
+若 $B_{uv}>\max\{1,\lambda_{uv}\}$，则达到
+$B_{uv}$ 的一条逻辑路径避开 $uv$，其细分与这两段路径一起
+将 $a$ 连到 $b$，瓶颈为 $B_{uv}$。若
+$B_{uv}=\max\{1,\lambda_{uv}\}$，则中心边和取值为
+一的下限已给出下界。至于上界，从
+$a$ 到 $b$ 的任何其他路径都必须先走上述两段路径中
+活动度为 $B_{uv}$ 的一条边。因此在所有情形下都有 $B'_{ab}=B_{uv}$。
+
+沿每条路径的两个半段，所给出的活动度向
+中心方向不增，且相继两值之比至多为二。
+中心处的有效强度与最内侧
+两对边的有效强度相等。在端点 $u$ 处，每条首边的活动度均为 $H_u$。
+这些事实给出其余所有断言。
+\end{proof}
+
+\subsection{扩大图上的匹配分布}
+
+对每个整数 $0\le k\le\lfloor\log_2\max_uH_u\rfloor$，在扩大图中只
+保留有效强度至少为相应阈值的边，对所得图的每个连通分支
+取一个标号，其中阈值为 $2^k$，且包括单点
+分支。层数为 $k>0$ 的标号的父节点是包含它的
+层数为 $k-1$ 的分支。第零层只有一个分支，
+因而这些标号形成一棵有根树。在不同层重复出现的
+分支仍视为不同的标号。
+
+对每条实边 $xy$，以包含该边且层数为
+$\lfloor\log_2B'_{xy}\rfloor$ 的分支作为标号。一个顶点恰好属于其
+关联实边的各个标号。与该顶点关联的同层标号
+相同，且由 \cref{lem:subdivision} 中的二倍界可知，
+与该顶点关联的层至多有两层。若有两层，则它们
+相邻且其标号互为父子。因此这些
+从属关系满足 \cref{def:tree-bags}。特别地，一个袋是
+具有相应从属关系的顶点集，无须等于
+定义其标号的整个阈值分支。
+
+在标号为 $l$、高度为 $h_l$ 的每个袋中，对每一对顶点添加一条
+活动度为 $h_l/D$ 的虚边。将颜色为
+$l$ 的任何实边并入具有相同端点和
+颜色的虚边，并将其活动度加进去。这样每个公共
+标号对应一条带色边，其活动度为
+\[
+ W_{xy,l}=h_l/D+
+ \begin{cases}
+ t_{xy},&xy\text{ 是标号为 }l\text{ 的实边},\\
+ 0,&\text{其他情形}.
+ \end{cases}
+\]
+由于赋有标号 $l$ 的实边满足
+$t_{xy}\le B'_{xy}<2h_l$，这些权重满足
+\cref{eq:bag-weight-range}。还有
+$1/D\le W_{xy,l}\le3\cdot4^K$.
+
+对每条逻辑边 $e$，分出活动度 $1/D$，这一部分取自
+其中心带色边的虚活动度，并将这部分标记
+为\emph{对应于 $e$ 的探针}。这是可行的，因为 $h_l\ge1$。
+采样得到一个带色匹配后，对其中每条使用的边，按照
+实活动度、探针活动度和剩余虚活动度的比例独立地揭示其
+所属部分，略去取值为零的部分。
+
+\Cref{fig:subdivision-probe-example} 以一条路径为例，展示了两种实边铺法
+及其探针。
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.59cm,y=1cm,
+  reference/.style={draw=black!25,line width=.45pt},
+  selected/.style={draw=black,line width=1.5pt},
+  vertex/.style={circle,fill=black,inner sep=1.1pt}]
+  \foreach \row/\height in {even/3.6,odd/1.8,probe/0} {
+    \foreach \i in {0,...,17} {
+      \coordinate (\row\i) at (\i,\height);
+    }
+    \foreach \j [evaluate=\j as \i using int(\j-1)] in {1,...,17}
+      \draw[reference] (\row\i)--(\row\j);
+  }
+  \foreach \j [evaluate=\j as \i using int(\j-1)] in {2,4,...,16}
+    \draw[selected] (even\i)--(even\j);
+  \foreach \j [evaluate=\j as \i using int(\j-1)] in {1,3,...,17}
+    \draw[selected] (odd\i)--(odd\j);
+  \foreach \j [evaluate=\j as \i using int(\j-1)] in {1,3,5,7,11,13,15,17}
+    \draw[selected] (probe\i)--(probe\j);
+  \draw[draw=black,densely dotted,line width=1.8pt]
+    (probe8)--(probe9) node[midway,above=4pt] {$1/D$};
+  \foreach \row in {even,odd,probe} {
+    \foreach \i in {0,...,17}
+      \node[vertex] at (\row\i) {};
+    \node[below=3pt] at (\row0) {$u$};
+    \node[below=3pt] at (\row8) {$x_8$};
+    \node[below=3pt] at (\row9) {$x_9$};
+    \node[below=3pt] at (\row17) {$v$};
+  }
+  \foreach \i in {0,17}
+    \draw[fill=white,line width=.7pt] (even\i) circle[radius=1.7pt];
+  \foreach \j [evaluate=\j as \i using int(\j-1)] in {1,...,17} {
+    \ifnum\j<3
+      \node[font=\scriptsize,above=3pt] at ($(even\i)!.5!(even\j)$) {$4$};
+    \else\ifnum\j=9
+      \node[font=\scriptsize,above=3pt] at ($(even\i)!.5!(even\j)$) {$\tfrac12$};
+    \else
+      \node[font=\scriptsize,above=3pt] at ($(even\i)!.5!(even\j)$) {$2$};
+    \fi\fi
+  }
+  \node[anchor=east] at (-.9,3.6) {偶数铺法};
+  \node[anchor=east] at (-.9,1.8) {奇数铺法};
+  \node[anchor=east] at (-.9,0) {唯一探针};
+\end{tikzpicture}
+\caption{一条细分路径，其中 $K=1$，$p=4$，边数为 $4p+1=17$。
+顶部标注的是实活动度，即 $H_u=4$，
+$H_v=B_{uv}=2$，以及 $\lambda_{uv}=1/2$。中心边的
+有效强度为 $B'_{x_8x_9}=2$。实线边表示所选的
+实边铺法。偶数铺法不用任一端点，奇数铺法则
+用到两个端点，奇数铺法与偶数铺法的权重之比为 $\lambda_{uv}$。
+最后一行使用中心处带色袋边的探针部分，
+在其余各处使用实边部分。这里中心标号的高度为 $h_l=2$，
+因而其合并后的活动度 $1/2+2/D$ 由实活动度 $1/2$、
+探针活动度 $1/D$ 和剩余虚活动度 $1/D$ 组成。
+探针迫使外侧两段路径上的实边用到两个
+端点。这些实边的权重之积等于偶数铺法的权重，
+因而其余路径表示删去 $u,v$ 后的一个逻辑匹配。}
+\label{fig:subdivision-probe-example}
+\end{figure}
+
+设 $Z_{\mathrm{bag}}$ 为扩大图的带色
+配分函数，并置 $I=Z_{\mathrm{bag}}/Z'$。这个比值度量
+辅助边所引入的质量。
+
+\begin{proposition}[带标记的匹配分布]\label{prop:marked-laws}
+对任意正的逻辑活动度，按袋匹配
+分布采样，并如上揭示各边所属的部分。全为实边这一事件的
+概率为 $1/I$。
+在此事件的条件下，解码所得的逻辑匹配的分布为
+$\pi_\lambda$。对于每条逻辑边 $uv$，
+\begin{equation}\label{eq:probe}
+ \Prb(\text{对应于 }uv\text{ 的探针被使用，其他各边均为实边})
+ =\frac{g_\lambda(uv)}{DI}.
+\end{equation}
+在此事件的条件下，剩余逻辑匹配服从
+以 $\lambda$ 加权的完美匹配分布，所用顶点为除
+$u,v$ 以外的各顶点。
+\end{proposition}
+
+\begin{proof}
+揭示各部分即恢复合并实活动度和虚活动度
+之前的加权分布。全为实边的匹配的总权重为
+$Z'=C_0Z_\lambda$，由其归一化分布可得到
+$\pi_\lambda$，这是 \cref{lem:subdivision} 的推论。
+
+现在要求在 $uv$ 对应的路径上使用探针，并在其他各处
+使用实边。探针将 $x_{2p}$ 与 $x_{2p+1}$ 匹配。其路径上的剩余顶点
+有唯一的实边铺法，左边的铺法使用 $u$，右边的
+铺法使用 $v$。由 \eqref{eq:path-profile} 中相邻活动度相等
+可知，这两段铺法的权重之积恰好是该路径上偶数编号边给出的基准
+权重。其余与 $u$ 或 $v$ 关联的路径必须采用各自的
+偶数铺法。其余路径仍有偶数和奇数两种选择，
+比值为 $\lambda_e$。因此，这些带标记的
+匹配与缺少 $u,v$ 的逻辑匹配存在双射，
+且每个权重都乘上 $C_0/D$。其总质量为
+$C_0 Z_\lambda(-uv)/D$。除以 $Z_{\mathrm{bag}}=IC_0Z_\lambda$
+就证明了 \eqref{eq:probe}，同一个常数权重乘子证明了
+关于条件分布的断言。
+\end{proof}
+
+上述恒等式说明了扩大图为计数
+算法提供的信息。要利用多项式个样本捕捉全为实边这一事件，
+我们还需要该事件概率的一致下界。
+接下来的下界估计需要平衡条件，以上构造和
+精确分布则无此要求。
+
+\begin{proposition}[有界膨胀]\label{prop:bag-inflation}
+若逻辑活动度平衡，则
+\begin{equation}\label{eq:inflation}
+ 1\le I\le2.
+\end{equation}
+\end{proposition}
+
+我们在本节余下部分证明此界。选定一组
+虚边，就有一个端点集 $U$ 需要从实边
+匹配中删去。因此，必须将它所增加的权重与 $g'(U)$ 相比较。
+接下来的两小节将逻辑孔洞估计转移到这些
+扩大后的孔洞集。
+
+\subsection{精确核算被删去的顶点}
+
+下面我们精确描述删去内部顶点对
+逻辑图的影响。如果一条路径至少有一个内部
+顶点被删去，就称这条路径\emph{断开}。记 $E_{\mathrm{br}}(U)$ 为相应路径
+因孔洞集 $U$ 而断开的所有逻辑边组成的集合。
+
+考虑一条断开路径上按顺序排列的内部孔洞。若存在实边
+补全，则相继孔洞的编号奇偶交替，
+因为位于其间的一串内部顶点必须有偶数个。若第一个
+孔洞的编号为偶数，则前缀必须匹配端点 $u$。
+我们称该孔洞\emph{占用} $u$，并将它映到 $u$。
+类似地，若最后一个孔洞的编号为奇数，它就占用端点并映到 $v$。
+从列表中去掉所有占用端点的孔洞（零个、一个或两个）。剩余孔洞
+按顺序分成若干对 $(j,k)$，其中 $j$ 为奇数，$k$ 为偶数。
+称这些对为\emph{中性对}。即使
+列表中只有一个孔洞也没有歧义，因为其编号不可能既是偶数又是奇数。
+
+设 $R$ 由显式删去的端点和所有
+被占用的端点组成。可行性要求这些端点
+互异。给每个占用端点的孔洞 $x_j$ 赋予因子
+\[
+ f_j=
+ \begin{cases}
+ 1,&\text{若映到其归属端点},\\
+ \lambda_e/T_j,&\text{若映到另一端点}.
+ \end{cases}
+\]
+对中性对 $(j,k)$ 赋予因子
+\begin{equation}\label{eq:neutral-factors}
+ f_{jk}=
+ \begin{cases}
+ T_j^{-1},&j,k\le2p,\\
+ T_k^{-1},&j,k\ge2p+1,\\
+ \lambda_e/(T_jT_k),&j\le2p<k.
+ \end{cases}
+\end{equation}
+令 $F=F(U)$ 为所有断开路径上这些因子的乘积，
+空积取为一。$R$ 和 $F$ 均仅依赖于 $U$ 及
+固定的路径活动度分布，与如何选择补全无关。
+
+对于逻辑边集 $E_0$，用
+$Z_\lambda(-R;E_0\text{ 禁用})$ 表示配分函数，
+其中已删去 $R$ 并禁止使用这些边。
+
+\begin{lemma}\label{lem:deletion-accounting}
+若偶数大小的孔洞集 $U$ 有实边补全，则 $R$ 的大小为偶数，
+$|R|\le|U|$，且
+\begin{equation}\label{eq:deletion-identity}
+ Z'(-U)
+ =C_0 F(U)
+ Z_\lambda\bigl(-R;E_{\mathrm{br}}(U)\text{ 禁用}\bigr).
+\end{equation}
+特别地，
+$g'(U)\le F(U)g_\lambda(R)$.
+\end{lemma}
+
+\begin{proof}
+固定一条断开的路径。止于第一个孔洞正前方的前缀，若该孔洞的
+编号为 $j$，则有 $j-1$ 个内部顶点。若 $j$ 为奇数，前缀使用
+偶数铺法，留下 $u$ 不用。若 $j$ 为偶数，前缀使用奇数
+铺法，占用 $u$。后缀也有类似的两种情形。
+每两个相继孔洞之间的一段都有唯一的铺法，因为其
+顶点数为偶数。这些奇偶性条件证明了上述
+关于占用端点的孔洞和中性对的描述。在每条路径上，
+占用端点的孔洞数与内部孔洞数的奇偶性相同。
+加上显式删去的端点孔洞，即得 $|R|\equiv|U|\pmod2$。
+互异性及 $|R|\le|U|$ 源于可行性，以及
+每个被占用的端点都对应不同孔洞这一事实。
+
+为求完整，我们说明所有因子都可由一个前缀
+比值得到。对偶数 $j$，定义
+\[
+ P(j)=
+ \frac{\prod_{i\le j,\ i\text{ 为奇数}}t_i}
+      {\prod_{i\le j,\ i\text{ 为偶数}}t_i},
+ \qquad P(0)=1.
+\]
+由活动度分布得
+\[
+ P(j)=
+ \begin{cases}
+ 1,&j\le2p,\\
+ \lambda_e/T_j,&j\ge2p+2.
+ \end{cases}
+\]
+当第一个孔洞的编号为偶数而占用 $u$ 时，这就是其对应的因子。
+通过反射即得最后一个孔洞的编号为奇数而占用
+$v$ 时的因子。对于中性对 $(j,k)$，其移位后的铺法相对于
+偶数编号边基准的贡献为
+\[
+ \frac{\prod_{i=j+2,j+4,\ldots,k-1}t_i}
+      {\prod_{i=j+1,j+3,\ldots,k}t_i}
+ =
+ \frac{P(k)}{P(j-1)t_j}.
+\]
+若 $j$ 为左侧的奇数编号，其分母为 $T_j$。若 $j$ 为
+右侧的奇数编号，其分母为 $\lambda_e$，这也包括
+$j=2p+1$ 的情形。代入即证明 \cref{eq:neutral-factors}。
+不占用端点的前缀和后缀，以及
+这些移位区间之外的各段，都保留其基准偶数编号边。
+因而乘积 $F$ 计入了断开路径上相对于基准的
+所有变化。
+
+现在，每个补全都在完整路径上确定一个逻辑匹配，
+恰好使用 $R$ 之外的端点。反过来，在
+$R$ 以外的顶点上取任一逻辑完美匹配，要求它
+不使用对应路径已断开的边。对其选中的完整路径采用奇数铺法，
+对其余完整路径采用偶数铺法，并按刚才所述唯一确定的各段铺法
+填满所有断开的路径。互异性
+条件保证没有端点被使用两次，也没有端点既被使用
+又被删去。这样就重建了一个实边补全，且该构造是
+第一个映射的逆。其权重是逻辑权重的 $C_0F$ 倍，
+从而证明 \cref{eq:deletion-identity}。去掉禁用边的
+条件再除以 \cref{eq:real-partition}，即得所述不等式。
+\end{proof}
+
+\subsection{配对容量的计费}
+
+删点恒等式给出一个因子 $F(U)$ 和一个逻辑孔洞集 $R$。
+为转移逻辑图上的界，我们必须比较
+$U$ 与 $R$ 的配对容量。下一个引理用
+阈值类来表示这两个容量。在整个比较过程中，这些类都取自
+未作删除的原图，因而与所计数的补全
+无关。
+
+\begin{lemma}[层次结构中的配对]
+\label{lem:ultrametric-pairing}
+设 $B\ge1$ 为有限顶点集 $X$ 上的对称相似度，
+满足 $B_{ij}\ge\min\{B_{ik},B_{kj}\}$。设 $\mathcal C_t$ 为
+$B\ge t$ 的等价类族，其中包括单点集。
+对每个偶数大小的集合 $U\subseteq X$，
+\begin{equation}
+\label{eq:threshold-pairing}
+ \log\Phi_B(U)
+ =\int_1^\infty\sum_{C\in\mathcal C_t}
+       \left\lfloor\frac{|C\cap U|}{2}\right\rfloor\frac{dt}{t}.
+\end{equation}
+存在一个配对，同时在每个阈值类中
+达到内部配对数的最大值。
+\end{lemma}
+
+\begin{proof}
+对任一配对 $Q$，
+\[
+ \log\prod_{ij\in Q}B_{ij}
+ =\int_1^\infty
+       |\{ij\in Q:B_{ij}\ge t\}|\,\frac{dt}{t}.
+\]
+在阈值类 $C$ 中，至多有
+$\lfloor |C\cap U|/2\rfloor$ 对属于 $Q$，这就证明了上界。
+
+阈值类构成层状族，即任意两个类或者不相交，或者一个
+包含另一个。从单点集开始，按
+从小到大的顺序处理有限多个不同的类。在每个类中，将
+其中目前尚未配对的 $U$ 的元素任意配对，直至至多剩下一个
+元素。当一个类 $C$ 处理完时，其中恰有
+$\lfloor|C\cap U|/2\rfloor$ 对。后续处理
+无法在 $C$ 内再产生一对，因为至多只有一个属于
+$C\cap U$ 的元素尚未配对。最后一个类是 $X$，且 $|U|$ 为偶数，
+所以该过程给出一个配对。它达到了各个向下取整项所给出的上界，
+因而达到了积分上界。
+\end{proof}
+
+\begin{lemma}\label{lem:lifted-hole-bound}
+若逻辑活动度平衡，则对扩大图中任一偶数大小的
+顶点集 $U$，
+\[
+ g'(U)\Phi_{B'}(U)\le2D_0^{|U|/2}.
+\]
+更确切地说，对每个存在实边补全的 $U$，上述确定性的
+量满足
+\begin{equation}\label{eq:threshold-charge}
+ F(U)\Phi_{B'}(U)\le\Phi_B(R).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+若 $U$ 没有补全，则断言显然成立，故设
+它有补全。对阈值 $t>1$ 和扩大图中的任意顶点集 $A$，
+令
+\[
+ S'_t(A)=\sum_{C}\left\lfloor\frac{|A\cap C|}{2}\right\rfloor,
+\]
+其中 $C$ 遍历 $B'$ 的阈值类。在逻辑顶点上以同样方式定义 $S_t$，
+所用的相似度为 $B$。即使
+$A$ 的基数为奇数，这些定义仍有意义。
+在整个证明中，阈值划分始终取自未作删除的原图，
+只有孔洞集发生变化。
+
+由 \cref{lem:subdivision}，内部顶点 $x_j$ 在
+阈值划分中孤立当且仅当 $T_j<t$，否则它与
+其归属端点连通。在后一种情形下称它为\emph{活跃的}。
+在各端点上诱导的阈值关系恰好是
+逻辑图上的关系。等价地，可以仅用活动度至少为
+$t$ 的原始实边核实这些断言，因为取瓶颈
+闭包不改变阈值分支。
+
+从当前孔洞集中逐对去掉中性对。
+若一对孔洞位于同侧，则其中的活跃顶点同属一个类。
+去掉这一对使 $S'_t$ 至多减小
+\[
+ \one_{\{\max(T_j,T_k)\ge t\}}.
+\]
+事实上，若有两个活跃孔洞，则从一个类中去掉这两个孔洞。若有一个活跃孔洞，
+则相应类的向下取整项至多减一。非活跃孔洞属于
+单点类，贡献为零。在左侧有
+$\max(T_j,T_k)=T_j$，在右侧则等于 $T_k$。对于跨侧的一对，
+损失至多为
+\[
+ \one_{\{T_j\ge t\}}+\one_{\{T_k\ge t\}}
+ -\one_{\{\lambda_e\ge t\}}.
+\]
+为说明减去的那一项，注意当 $\lambda_e\ge t$ 时，两个顶点
+均活跃，且由整条路径连通，因此去掉它们
+使同一个类的向下取整项减一。否则所用的界就是
+逐个活跃孔洞的界之和。不论此前已去掉哪些孔洞，
+上述论证都适用于当前集合。
+
+接下来，考虑每个占用端点且映到非归属端点的孔洞。若该孔洞
+活跃且 $\lambda_e<t$，则弃去它。向下取整项的损失至多为
+\[
+ \one_{\{T_j\ge t\}}-\one_{\{\lambda_e\ge t\}}.
+\]
+这个表达式非负，因为 $T_j\ge B_e\ge\lambda_e$。
+每个剩余的占用端点的活跃孔洞都可映到同一阈值类中它所占用的
+端点。映到归属端点的映射总有这一性质，
+而按上述规则保留的映到非归属端点的映射则满足
+$\lambda_e\ge t$。连同显式删去的端点一起，这些
+映射具有单射性，这是由于
+\cref{lem:deletion-accounting} 中的互异性。非活跃内部孔洞位于
+单点类中，对向下取整项没有贡献。故
+经过上述移除和舍弃后，剩余的向下取整项之和至多为 $S_t(R)$。
+
+关于 $dt/t$ 在 $(1,\infty)$ 上对这些界积分。由
+\cref{lem:ultrametric-pairing}，$S'_t(U)$ 的积分为
+$\log\Phi_{B'}(U)$，而 $S_t(R)$ 的积分为 $\log\Phi_B(R)$。
+对于同侧中性对，积分所得的费用恰为
+$-\log f_{jk}$。对于跨侧的一对，它为
+\[
+ \log T_j+\log T_k-\log\max\{1,\lambda_e\}
+ \le-\log f_{jk}.
+\]
+对于映到非归属端点的孔洞，它为
+\[
+ \log T_j-\log\max\{1,\lambda_e\}\le-\log f_j.
+\]
+映到归属端点的映射费用为零。求和即证
+$\log\Phi_{B'}(U)\le\log\Phi_B(R)-\log F$,
+这正是 \cref{eq:threshold-charge}。最后，
+\cref{lem:deletion-accounting,thm:logical-hole-bound} 给出
+\[
+ g'(U)\Phi_{B'}(U)
+ \le g_\lambda(R)\Phi_B(R)
+ \le2D_0^{|R|/2}
+ \le2D_0^{|U|/2}.
+\]
+\end{proof}
+
+\begin{proof}[\cref{prop:bag-inflation} 的证明]
+在实边部分和虚边部分合并之前展开配分
+函数。设非空部分匹配 $Q$ 包含 $a$ 条带色虚边，
+端点集为 $U$，则它相对于 $Z'$ 贡献的质量为
+\[
+ g'(U)\prod_{xy,l\in Q}\frac{h_l}{D}.
+\]
+具有共同标号 $l$ 的顶点在阈值 $h_l$ 下属于同一阈值分支，
+因而 $h_l\le B'_{xy}$。这些顶点的配对于是给出
+\[
+ g'(U)\prod_{xy,l\in Q}\frac{h_l}{D}
+ \le D^{-a}g'(U)\Phi_{B'}(U)
+ \le2(D_0/D)^a
+\]
+这里用到了 \cref{lem:lifted-hole-bound}。一对顶点至多有两个
+公共标号，因而带色虚边少于 $N^2$ 条，
+且至多有 $N^{2a}$ 种方式选取 $Q$。空的 $Q$ 贡献一。
+因此，
+\[
+ 1\le I\le1+2\sum_{a\ge1}(N^2D_0/D)^a
+ =1+\frac2{99}<2.
+\]
+
+\end{proof}
+
+\section{适应于标号的四边形剖分}
+\label{sec:cells}
+
+我们现在转向证明中有关采样的部分。其输入为
+\cref{def:tree-bags} 中所述的树袋图，无须平衡
+假设。为了比较一个圈上两个彼此交错的匹配，我们将
+把对应的多边形剖分为四角单元。单元的一条边可以代表
+原圈的一条长弧。我们先描述这种弧上的匹配
+模式以及单元必须允许的端点修补，
+再构造具有这些性质的四边形剖分。
+
+设 $\mathcal C$ 为带色袋图中长度为 $m\ge4$ 的简单
+偶圈。每条边保留其颜色，颜色是标号树的一个
+节点。对顶点 $v$（所属圈为 $\mathcal C$），定义
+\[
+ S_v=\{\text{圈 $\mathcal C$ 中与 $v$ 关联的两条边的标号}\}.
+\]
+于是 $S_v$ 为单点集或由树中两个相邻节点组成。
+在整个构造中，这些集合都以\emph{原来的完整圈}为
+准，添加对角线始终不会改变它们。特别地，
+边标号的循环序列给出树上的一个游走，其中允许
+重复。
+
+一条\emph{弧}是 $\mathcal C$ 中两个不同顶点之间的两条路径之一，
+连同其端点一起指定。其长度为其
+边数。我们只使用奇弧。称一条弧为\emph{容许的}，若
+其端点 $u,v$ 满足 $S_u\cap S_v\ne\varnothing$。于是由团的
+性质，可以用一条以该交集中任意指定标号为标号的边
+将两个端点连接起来。
+
+对于一条容许的奇弧 $J=(v_0,\ldots,v_s)$，选取一条这样的带色
+端点弦 $e_J$，并置
+\[
+ T_J=\{v_0v_1,v_2v_3,\ldots,v_{s-1}v_s\},\qquad
+ N_J=\{v_1v_2,v_3v_4,\ldots,v_{s-2}v_{s-1}\},
+ \qquad C_J=N_J\cup\{e_J\}.
+\]
+路径的各条边均保留它们在圈上的颜色。\emph{贯通模式}
+$T_J$ 和\emph{闭合模式} $C_J$ 均完美匹配
+$J$ 的各顶点，而\emph{内部模式} $N_J$ 仅留下其
+两个端点不予匹配。符号 $C_J$ 表示一个匹配，不表示
+原来的圈。若 $J$ 的长度满足 $s=1$，则称它为\emph{短弧}，否则称其为\emph{长弧}。
+在短弧上，选择其实际的圈边为 $e_J$，于是 $T_J=C_J$。
+当后文中一条对角线代表两条互补弧时，我们在
+两种模式中使用同一条带色弦。\Cref{fig:odd-arc-patterns} 展示了
+一条长弧上的这些模式。
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.2cm,y=1cm,
+  reference/.style={draw=black!28,densely dashed,line width=.5pt},
+  selected/.style={draw=black,line width=1.4pt},
+  vertex/.style={circle,fill=black,inner sep=1.6pt}]
+  \foreach \i in {0,...,5} {
+    \coordinate (t\i) at (\i,1.7);
+    \coordinate (c\i) at (\i,0);
+  }
+  \foreach \i [evaluate=\i as \j using int(\i+1)] in {0,...,4} {
+    \draw[reference] (t\i)--(t\j);
+    \draw[reference] (c\i)--(c\j);
+  }
+  \foreach \i [evaluate=\i as \j using int(\i+1)] in {0,2,4}
+    \draw[selected] (t\i)--(t\j);
+  \foreach \i [evaluate=\i as \j using int(\i+1)] in {1,3}
+    \draw[selected] (c\i)--(c\j);
+  \draw[selected] (c0) .. controls +(1,1) and +(-1,1) .. (c5)
+    node[pos=.5,above=2pt] {$e_J$};
+  \foreach \i in {0,...,5} {
+    \node[vertex,label=below:{$v_{\i}$}] at (t\i) {};
+    \node[vertex,label=below:{$v_{\i}$}] at (c\i) {};
+  }
+  \node[anchor=east] at (-.5,1.7) {$T_J$};
+  \node[anchor=east] at (-.5,0) {$C_J$};
+  \node[anchor=west] at (5.5,1.7) {贯通};
+  \node[anchor=west] at (5.5,0) {$N_J\cup\{e_J\}$};
+\end{tikzpicture}
+\caption{长奇弧上的两种模式，以
+$J=(v_0,\ldots,v_5)$ 为例。实线边组成所示的匹配，
+浅色虚线边仅用来标明底层路径。$T_J$ 和
+$C_J$ 都完美匹配同一组顶点。后者使用内部
+模式 $N_J$ 以及端点弦 $e_J$。这两种模式的并
+$T_J\cup C_J$ 是由 $J$ 及其弦组成的交错圈。
+将 $T_J$ 换成 $C_J$ 可以改变内部边，这种替换
+未必是链的单次更新。}
+\label{fig:odd-arc-patterns}
+\end{figure}
+
+除了用弦将弧闭合外，有时我们还需要从贯通模式出发，
+让其端点空出来。将长弧的
+首边和末边从 $T_J$ 中移除，就会露出其端点
+和两个\emph{叶点} $v_1,v_{s-1}$。称 $J$ 为\emph{良弧}，若它是
+短弧或满足
+\[
+ S_{v_1}\cap S_{v_{s-1}}\ne\varnothing.
+\]
+对于良长弧，在两叶点之间选一条标号属于
+该交集的边，称为\emph{叶点修补边}。移除两条边界
+边后，插入该修补边就能匹配所有内部顶点，
+并让两个端点都空出来。对于短弧，删去其唯一的
+一条边即可达到同样的效果。这就是
+良弧条件所编码的匹配操作。\emph{弧的边界边}仅指其
+首边及末边，短弧的这两条边重合。
+
+将 $\mathcal C$ 的顶点按其循环顺序实现为一个凸
+多边形。四边形剖分指的是用互不交叉的对角线把这个多边形剖分成
+四边形。单元的一条边代表
+原圈中从一个角点到下一个角点的一条弧，其上
+没有该单元的其他角点。因而每个单元的四条边
+代表将整个圈划分开的四条相继的弧。一条
+内部对角线作为单元的边出现两次，所对应的弧
+在原圈中互补。
+
+\begin{lemma}[适应于标号的四边形剖分]
+\label{lem:quadrangulation}
+$\mathcal C$ 的多边形具有一个四边形剖分，使每个单元的
+每条边都代表一条容许的奇弧，且在每个
+单元中都有以下性质。
+\begin{enumerate}[label=\textup{(\roman*)}]
+ \item 有一组对边均为良弧。
+ \item 若一组对边的两条弧均为长弧，则
+ 另一组对边的两条弧均为良弧。
+\end{enumerate}
+共有 $(m-2)/2$ 个单元和 $(m-4)/2$ 条内部对角线。
+构造此四边形剖分所需的时间是 $m$ 及标号树编码
+长度的多项式。
+
+每条对角线可任取两端点处固定集合中的一个公共标号，
+在两次出现时使用同一标号。对于短
+边，采用其实际圈边的颜色。这些选择无须
+与构造过程中使用的辅助标号一致。
+\end{lemma}
+
+\begin{proof}
+我们给出一条递归分割规则。一个子问题是一条容许的奇
+弧 $J=(v_0,\ldots,v_s)$，其\emph{外弧}是它在整个圈中的
+互补弧。选取标号 $P\in S_{v_0}\cap S_{v_s}$，并
+用 $a_i$ 表示 $v_iv_{i+1}$ 的标号，$0\le i<s$。
+该序列的相邻两项在树中相等或相邻。
+若 $s=1$，则无须建立单元。对于 $s\ge3$，我们寻找指标
+\begin{equation}
+\label{eq:cell-split-indices}
+ 0<p_1<p_2<s,\qquad p_1\text{ 为奇数},\quad p_2\text{ 为偶数},
+\end{equation}
+使得端点对依次为
+\[
+ (v_0,v_{p_1}),\qquad (v_{p_1},v_{p_2}),\qquad
+ (v_{p_2},v_s)
+\]
+的三条子弧均容许。它们和外弧构成
+新单元的四条边。我们将这些边依次称为第一边、中间边、第三边和
+外边。
+
+我们将反复用到关于树的如下初等事实。
+若标号游走的某一连续部分避开 $P$，且其首尾
+标号均与 $P$ 相邻，则这两个标号相同。事实上，这段游走
+位于从树中删去 $P$ 后的同一个分支内，而该
+分支中只有一个节点与 $P$ 相邻。
+
+\paragraph{外弧为良弧。}
+只需让中间边为短边，或让第一边与
+第三边同时为短边。由于外弧为良弧，两种情形都立即给出
+\textup{(i)} 和 \textup{(ii)}。
+
+先确保某个 $a_i$ 等于 $P$。若无此情形，则 $a_0$ 和
+$a_{s-1}$ 均与 $P$ 相邻，因为两个端点的集合均含 $P$。
+由上述关于树的初等事实，有 $a_0=a_{s-1}=Q$，其中 $Q$ 是
+$P$ 的一个邻点。将 $P$ 换成 $Q$，它也属于两个端点的集合。
+现在我们分以下几种情形讨论，它们涵盖了所有可能性。
+\begin{enumerate}[label=\textup{(\alph*)}]
+ \item 假设 $a_i=P$ 对某个奇数 $i$ 成立。
+ 置 $p_1=i$ 和 $p_2=i+1$。中间边为短边。第一边
+ 两端点的集合均含 $P$，第三边两端点的集合也
+ 如此，因而三条边都容许。
+
+ \item 否则，$P$ 出现的所有位置的指标均为偶数。
+ 若其首次出现的指标为 $i>0$，则置 $p_1=i-1$ 和 $p_2=i$。
+ 前缀 $a_0,\ldots,a_{i-1}$ 避开 $P$，且其首尾
+ 标号均与 $P$ 相邻。因此它们等于同一个邻点
+ $Q$。第一边两端点的集合均含 $Q$，第三边
+ 两端点的集合均含 $P$。中间边为短边。
+
+ \item 假设首次出现在 $0$，而最后一次出现
+ 在 $j<s-1$。置 $p_1=j+1$ 和 $p_2=j+2$。
+ 后缀 $a_{j+1},\ldots,a_{s-1}$ 避开 $P$，且两端的
+ 标号均与 $P$ 相邻，因而等于同一个邻点 $Q$。
+ 第一边两端点的集合均含 $P$，第三边两端点的集合
+ 均含 $Q$，中间边为短边。
+
+ \item 剩下的情形是 $a_0=a_{s-1}=P$。
+ 置 $p_1=1$ 和 $p_2=s-1$。两条外侧边均为短边，而
+ 中间边两端点的集合均含 $P$。
+\end{enumerate}
+所有指标都满足 \eqref{eq:cell-split-indices}。例如，在
+\textup{(b)} 中，偶数指标 $i$ 至少为 $2$，而在 \textup{(c)} 中，
+偶数指标 $j$ 至多为 $s-3$。
+
+\paragraph{外弧不是良弧。}
+这时外弧为长弧。至少有一个叶点的固定标号集不含 $P$，
+否则两个叶点将共有 $P$。
+必要时将 $J$ 反向编号，使得该叶点为
+$v_0$ 在外弧上的邻点。外弧在 $v_0$ 处的边不可能具有
+标号 $P$。由于 $P\in S_{v_0}$，$J$ 的第一条边必有
+标号 $a_0=P$。
+
+若还有 $a_{s-1}=P$，则取 $p_1=1,p_2=s-1$。两条外侧边
+均为短边，中间边容许。否则令 $t-1$
+为满足 $a_{t-1}=P$ 的最后一个指标。于是 $1\le t\le s-1$。
+后缀 $a_t,\ldots,a_{s-1}$ 避开 $P$。其首标号
+与 $P$ 相邻，末标号也与 $P$ 相邻，因为
+$P\in S_{v_s}$。所以
+\[
+ a_t=a_{s-1}=Q
+\]
+其中这两项等于同一邻点 $Q$，它与 $P$ 相邻。
+\begin{itemize}
+ \item 若 $t$ 为偶数，置 $p_1=1,p_2=t$。
+ 第一边为短边。中间边两端点的集合均含
+ $P$，第三边两端点的集合均含 $Q$。
+ 第三边为良弧，因为若为长弧，其两条边界边的
+ 标号均为 $Q$，因而两叶点的集合均含 $Q$。
+
+ \item 若 $t$ 为奇数，置 $p_1=t,p_2=s-1$。
+ 第三边为短边。第一边两端点的集合均含
+ $P$，中间边两端点的集合均含 $Q$。
+ 第一边为良弧，因为若为长弧，其两条边界边
+ 的标号均为 $P$。
+\end{itemize}
+所需的严格不等式在偶数情形下由 $t\ge2$ 得到，
+在奇数情形下由 $t\le s-2$ 得到。两种情形中，第一边和
+第三边均为良弧，且至少一条为短边。这就证明了
+\textup{(i)}。唯一可能包含两条长边的一组对边
+为中间边与外边，另一组对边均为良弧，从而证明
+\textup{(ii)}.
+
+\paragraph{递归与对角线的一致性。}
+从任意一条长度为 $m-1$ 的弧出发，它的外弧就是剩下的
+一条圈边。其两端点共有该边的标号。
+应用分割规则，再对三条子弧中长度
+大于一的每一条递归，始终使用原来的集合 $S_v$，并以
+在原圈中的互补弧为外弧。这三个
+子多边形的内部互不相交，故所有对角线互不交叉。
+由构造，每个递归子问题的长度为奇数且端点
+容许。分割标号 $P$ 仅为容许性的辅助见证，
+它不限制封闭
+对角线的颜色。因此，每条对角线只需着色一次，两侧使用同一
+颜色。
+
+对于长度为 $s$ 的奇弧，所得单元数为
+$(s-1)/2$。在 $s=1$ 时此数为零，分割成奇数长度
+$s_1+s_2+s_3=s$ 时则有
+\[
+ 1+\sum_{i=1}^{3}\frac{s_i-1}{2}=\frac{s-1}{2}.
+\]
+因此根节点给出 $(m-2)/2$ 个单元。每个建立单元的非根递归
+子问题有一条封闭对角线，所以内部
+对角线数比单元数少一。直接实现时，最多需扫描
+$m$ 个标号，这是对 $(m-2)/2$ 个非平凡子问题中的每一个而言。
+递归中还有 $m-1$ 条短的叶弧。为各种选择固定全序，
+即得到确定性的构造，需 $O(m^2)$ 次
+标号比较，比特代价为多项式量级。
+\end{proof}
+
+对每个单元，按
+\cref{lem:quadrangulation} 选择其带色边弦。对每条良长边，选择一条叶点
+修补边。这恰好是下一节的
+局部匹配构造中所需的全部附加边。
+
+\begin{lemma}[单元内的可比性]
+\label{lem:cell-comparability}
+考虑一个单元的四条带色边弦、其四条弧各自的首尾
+圈边，以及为每条良长弧选择的一条
+叶点修补边。此集合中任意两条边的标号之间的
+树距离至多为 $6$。因而它们的活动度两两之比可由
+下列因子
+\[
+ A_0=1000D
+\]
+控制。将每条边的活动度都截取到任一
+公共区间 $[a,b]\subset(0,\infty)$ 后，同一结论仍然成立。
+\end{lemma}
+
+\begin{proof}
+两条相继的边弦的标号都属于同一固定集合 $S_v$，
+这是它们共有的单元角点处的集合，故其标号相同或相邻。
+因此四条边弦的标号中任意两个之间的距离
+至多为 $2$。弧的一条边界边及其边弦的标号
+属于相应端点处的同一集合 $S_v$，故距离至多为
+$1$。叶点修补边与其任一叶点处边界边的
+标号都在该叶点的固定集合中，距离仍至多为
+$1$。因此，所述集合中的每条边与其边弦的距离
+至多为 $2$，直径至多为
+$2+2+2=6$。
+
+相邻标号的高度相差一个因子 $2$。若边
+$e,f$ 的标号 $\ell,\ell'$ 之间的距离至多为 $6$，则由
+假设的活动度界可得
+\[
+ \frac{W_e}{W_f}
+ \le \frac{3h_\ell}{h_{\ell'}/D}
+ \le 3D\,2^6=192D\le A_0.
+\]
+交换 $e,f$ 后同一界仍成立。最后，公共截取函数
+$\psi(x)=\max\{a,\min\{b,x\}\}$ 满足
+\[
+ 1\le\frac{\psi(x)}{\psi(y)}\le\frac{x}{y}
+ \qquad (x\ge y>0).
+\]
+例如，只须注意到
+$\log\psi(e^u)$ 是将 $u$ 截取到区间
+$[\log a,\log b]$ 的函数，它是非减的 $1$ Lipschitz 函数。
+因而截取保持上述倍数界。
+\end{proof}
+\section{双坐标能量不等式}
+\label{sec:energy}
+
+本节证明采样论证中的主要不等式。每个单元的四条
+边弦给出一次双边切换，其中发生变化的边
+的活动度可比。长弧转换用于一个精确的
+带符号恒等式，无须是链的单次移动。我们通过
+与一个独立匹配交换交错圈来控制
+所产生的背景误差。由两个匹配构成的编码在二者的多重集并中仅改变
+有界条边，而其原像数给出
+多项式负载界。
+将方差与能量进行比较的方法与
+文献~\cite{Sinclair1992} 的流方法相关，但我们未调用路径拥塞定理。
+这里的带符号恒等式及其背景误差估计是针对
+当前的双匹配核建立的。
+
+固定一个有 $N\ge2$ 个顶点且至少有一个完美
+匹配的树袋图，令 $w$ 为其参考活动度，或对它们作任何公共
+截取得到的活动度。记 $\pi(M)=\wt_w(M)/Z_w$，并用 $\calM$ 表示其带色
+完美匹配的集合。本节始终令
+\begin{equation}
+\label{eq:energy-constants}
+ A_0=1000D,\qquad \calT=(10N)^{30},\qquad
+ L=(10^4ND)^{100}.
+\end{equation}
+
+\subsection{双匹配核}
+
+在 $(A,B)\in\calM^2$ 处，以下每类提议均以
+概率 $1/3$ 选取。
+\begin{enumerate}[label=\textup{(\arabic*)}]
+ \item \emph{双边切换。} 均匀选取一个由
+ $A$ 的两条不同边组成的无序对，对其四个端点的另两种配对方式
+ 各以概率 $1/2$ 选取。对每条提议的
+ 边，选择指标 $1$ 或 $2$，各以概率 $1/2$ 从其两端点公共标号的
+ 有序列表中选取。若所选指标不存在，
+ 就原地不动。若 $A$ 的边少于两条，也原地不动。
+
+ \item \emph{换色。} 均匀选取 $A$ 的一条边，并
+ 从公共标号列表中选择指标 $1$ 或 $2$，各以概率
+ $1/2$ 选取。若指标不存在，就原地不动。
+
+ \item \emph{圈交换。} 均匀选取一个差异圈，所对应的两个匹配为
+ $A,B$，交换该圈的两层。若不存在差异
+ 圈，就原地不动。
+\end{enumerate}
+按 $\pi\otimes\pi$ 的 Metropolis 规则接受各项提议。
+记所得的核为 $P$，其能量为 $\calE$。
+提议是对称的。对于前两类，反向选择时
+选边、配对和选择颜色指标的概率均相同，
+可能导致原地不动的选择不改变这一事实。对于第三
+类，交换不改变差异圈及其
+数目。特别地，圈交换的接受概率总是
+一，因为它的乘积权重不变。
+
+\begin{theorem}[双匹配能量不等式]
+\label{thm:pair-energy}
+对任意两个实函数 $f_1,f_2$，其定义域为 $\calM$，有
+\begin{equation}
+\label{eq:pair-energy}
+ \Var_\pi f_1\le L\,
+ \calE\bigl((A,B)\mapsto f_1(A)+f_2(B)\bigr).
+\end{equation}
+同一个常数适用于将参考活动度截取到
+任意公共区间的情形。
+\end{theorem}
+
+在证明中记 $F(A,B)=f_1(A)+f_2(B)$ 和 $E=\calE(F)$。
+若一次双边切换所删去或
+插入的四条带色边的活动度两两之比均不超过 $A_0$，
+则称其为\emph{安全的}。令 $\mathcal S(A)$ 为可能的安全切换目标组成的集合，
+并令 $\mathcal K(A)$ 为改变一条边的颜色所能到达的
+目标的集合。相邻标号的高度可比，故每次
+换色的活动度比值都在 $[A_0^{-1},A_0]$ 内。
+
+\begin{lemma}[初等能量界]
+\label{lem:elementary-pair-energy}
+沿用以上记号，有
+\begin{align}
+ \sum_A\pi(A)\sum_{A'\in\mathcal S(A)}
+       (f_1(A)-f_1(A'))^2
+ &\le60N^2A_0^2 E,
+ \label{eq:safe-switch-energy}\\
+ \sum_A\pi(A)\sum_{A'\in\mathcal K(A)}
+       (f_1(A)-f_1(A'))^2
+ &\le12NA_0 E,
+ \label{eq:color-energy}\\
+ \sum_{A,B}\pi(A)\pi(B)\sum_{C\in\mathcal C(A,B)}
+       \bigl(F(A,B)-F((A,B)^C)\bigr)^2
+ &\le6NE.
+ \label{eq:cycle-energy}
+\end{align}
+这里 $\mathcal C(A,B)$ 表示差异圈的集合，$(A,B)^C$
+是交换 $C$ 之后的匹配对。
+\end{lemma}
+
+\begin{proof}
+每次指定的合法双边切换的提议概率
+至少为 $1/(30N^2)$。若切换是安全的，则其 Metropolis 接受概率至少为
+$A_0^{-2}$。每次指定的换色的提议
+概率至少为 $1/(6N)$，接受概率至少为 $A_0^{-1}$。
+这些移动只会改变加项 $f_1$，不影响 $F$ 的另一加项，故对
+第二个坐标的分布求和并利用能量中的因子 $1/2$ 就证明了
+前两个界。差异圈至多有 $N$ 个。
+因此每次指定的交换的提议概率至少为
+$1/(3N)$，且必被接受，从而证明了第三个界。
+\end{proof}
+
+\subsection{圈上的一个精确恒等式}
+
+固定一对需求匹配 $(I_1,I_2)$ 以及一个简单差异
+圈 $C$，其长度至少为四。下文的所有定向和选择
+都是确定性的，采用 \cref{sec:preliminaries} 中固定的次序。
+令 $R$ 为 $I_1$ 中位于 $C$ 之外的边组成的集合，令 $O_0=I_1$，
+令 $O_1$ 为翻转 $C$ 所得的匹配，其中被翻转的匹配为 $I_1$。于是两个
+定向均使用 $R$ 作为 $C$ 之外的边集。置
+\[
+ D_C=f_1(O_0)-f_1(O_1).
+\]
+应用 \cref{lem:quadrangulation}，一致地固定各条对角线的颜色。
+一个单元的四条边始终指
+\emph{原来的整个圈}上的四条奇弧，不能将其理解成由先前的
+对角线组成的路径。
+
+采用贯通、内部和闭合模式 $T_J,N_J,C_J$，如
+\cref{sec:cells} 所述，弦的颜色取为所选的颜色。称边 $J$ 在
+$O_\varepsilon$ 中\emph{贯通}，若 $T_J\subseteq O_\varepsilon$。
+恰有一个定向 $O_\varepsilon$ 包含 $T_J$。定义
+\begin{equation}
+\label{eq:canonical-gain}
+ H_J=(O_\varepsilon\setminus T_J)\cup C_J,
+ \qquad g_J=f_1(O_\varepsilon)-f_1(H_J).
+\end{equation}
+对于短边，弦就是其实际圈边，故 $g_J=0$。
+
+为什么每条单元边都要使用原圈，从一个
+六边圈 $C=(v_0,\ldots,v_5,v_0)$ 就可看出。取
+\[
+ O_0=R\cup\{v_0v_1,v_2v_3,v_4v_5\},\qquad
+ O_1=R\cup\{v_1v_2,v_3v_4,v_5v_0\},
+\]
+并假设对角线 $e=v_0v_3$ 容许。它在两个单元中
+分别代表互补弧
+$J=(v_3,v_4,v_5,v_0)$ 和 $\bar J=(v_0,v_1,v_2,v_3)$。
+两次转换得到同一匹配
+\[
+ H_J=H_{\bar J}=H=R\cup\{v_1v_2,e,v_4v_5\}.
+\]
+因此 $g_{\bar J}-g_J=f_1(O_0)-f_1(O_1)=D_C$。共有对角线
+贡献一个整圈差，贡献并非零。
+\Cref{fig:complementary-arcs} 展示了两次转换共同得到的这个匹配。
+这个例子单独阐明了互补增益恒等式。其中每个单元
+都只有一条长边，所以下文引入的背景误差为零。
+有两条相对长边的单元则需要进一步的估计。
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  vertex/.style={circle,fill=black,inner sep=1.3pt},
+  selected/.style={draw=black,line width=1.3pt}]
+  \foreach \prefix/\shift in {a/0,b/6.2} {
+    \coordinate (\prefix0) at (\shift,0);
+    \coordinate (\prefix1) at (\shift+.9,1.15);
+    \coordinate (\prefix2) at (\shift+2.6,1.15);
+    \coordinate (\prefix3) at (\shift+3.5,0);
+    \coordinate (\prefix4) at (\shift+2.6,-1.15);
+    \coordinate (\prefix5) at (\shift+.9,-1.15);
+  }
+  \fill[black!4] (a0)--(a1)--(a2)--(a3)--cycle;
+  \fill[black!8] (a0)--(a3)--(a4)--(a5)--cycle;
+  \draw (a0)--(a1)--(a2)--(a3)--(a4)--(a5)--cycle;
+  \draw[densely dashed,line width=.8pt] (a0)--(a3)
+    node[midway,fill=white,inner sep=2pt] {$e$};
+  \node at (1.75,1.75) {$\bar J$};
+  \node at (1.75,-1.75) {$J$};
+  \draw[black!25,densely dashed]
+    (b0)--(b1)--(b2)--(b3)--(b4)--(b5)--cycle;
+  \draw[selected] (b1)--(b2);
+  \draw[selected] (b0)--(b3) node[midway,above=2pt] {$e$};
+  \draw[selected] (b4)--(b5);
+  \foreach \prefix in {a,b} {
+    \node[vertex,label=left:{$v_0$}] at (\prefix0) {};
+    \node[vertex,label=above:{$v_1$}] at (\prefix1) {};
+    \node[vertex,label=above:{$v_2$}] at (\prefix2) {};
+    \node[vertex,label=right:{$v_3$}] at (\prefix3) {};
+    \node[vertex,label=below:{$v_4$}] at (\prefix4) {};
+    \node[vertex,label=below:{$v_5$}] at (\prefix5) {};
+  }
+  \node at (1.75,-2.35) {两个单元与互补弧};
+  \node at (7.95,-2.35) {转换所得的共同匹配 $H$};
+\end{tikzpicture}
+\caption{容许对角线 $e=v_0v_3$ 将一个六边圈切成两个
+单元。在上方单元中，它所代表的边沿下方边界弧 $J$ 延伸，
+在下方单元中，它所代表的边沿上方边界弧 $\bar J$ 延伸。
+两次出现都使用同一条带色边 $e$。对任一条弧上的
+贯通模式作转换，都得到右图所示的 $H$ 的限制
+（省略了公共的外部匹配 $R$），
+故二者的带符号增益之和为 $D_C$。本图说明的是带符号
+恒等式，不表示链的一系列转移。}
+\label{fig:complementary-arcs}
+\end{figure}
+
+
+在一个单元中，令 $P$ 为其在 $O_0$ 中贯通的一组对边，
+而 $Q$ 为其在 $O_1$ 中贯通的一组对边。令 $A_P$ 在每条边上使用 $N_J$
+并使用 $P$ 中两条边的弦，再加上 $R$。
+类似地定义 $A_Q$，并置
+\[
+ \Delta=f_1(A_P)-f_1(A_Q).
+\]
+这些是合法的完美匹配。内部顶点由
+各个 $N_J$ 匹配，所选的两条弦匹配四个角点。
+二者相差一次安全的双边切换，这是由
+\cref{lem:cell-comparability} 得出的。
+
+将每组对边排序为 $(Y,X)$。在两条边
+都贯通的定向中，先转换 $Y$，再转换 $X$。
+记 $A^{(0)}=O_\varepsilon$ 和 $A^{(1)}=H_Y$，作为
+$X$ 转换前的两种背景。对匹配 $R'$，若它定义在
+$X$ 之外的顶点上，则定义
+\begin{equation}
+\label{eq:arc-derivative}
+ \partial_X f(R')=f(T_X\cup R')-f(C_X\cup R').
+\end{equation}
+这组有序对边的背景误差为
+\begin{equation}
+\label{eq:context-error}
+ E_{Y,X}
+ =\partial_X f_1(A^{(1)}\setminus T_X)
+  -\partial_X f_1(A^{(0)}\setminus T_X).
+\end{equation}
+若任一边为短边，该误差就为零。记这两个误差为 $E_P,E_Q$，
+分别对应于该单元的两组有序对边。
+
+\begin{lemma}[单元恒等式与相消]
+\label{lem:cell-identity}
+刚定义的各个量满足
+\begin{equation}
+\label{eq:single-cell-identity}
+ D_C=\Delta+\sum_{J\in P}g_J-\sum_{J\in Q}g_J+E_P-E_Q
+\end{equation}
+对每个单元均如此。因此，
+\begin{equation}
+\label{eq:global-cell-identity}
+ D_C=\sum_{\text{圈 }C\text{ 的各单元}}(\Delta+E_P-E_Q).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+一组对边中的第一次转换具有其典范增益。
+第二次转换的增益为其典范增益加上
+\eqref{eq:context-error} 中的误差。于是
+\[
+ f_1(O_0)-f_1(A_P)=\sum_{J\in P}g_J+E_P,
+ \qquad
+ f_1(O_1)-f_1(A_Q)=\sum_{J\in Q}g_J+E_Q.
+\]
+两式相减即证明 \eqref{eq:single-cell-identity}。
+
+考虑一条内部对角线，相应的互补弧为 $J,\bar J$。
+它们分别在相反的整圈定向中贯通，且其
+转换所得的匹配相同，
+\[
+ H_J=H_{\bar J}=R\cup N_J\cup N_{\bar J}\cup\{e_J\}.
+\]
+因此，这条对角线贡献的两个带符号的典范增益
+之和为 $f_1(O_0)-f_1(O_1)=D_C$。这里的符号恰为
+\eqref{eq:single-cell-identity} 中的符号，在 $O_0$ 中贯通的弧
+取正号，另一条弧取负号。边界边的
+增益为零。因此，对各单元求和 \eqref{eq:single-cell-identity}，
+在左端每个单元给出一份 $D_C$，而在右端除所列的局部项外，
+每条内部对角线也给出
+一份。单元数比对角线数多一，
+从而证明 \eqref{eq:global-cell-identity}。
+\end{proof}
+
+\subsection{需求的编码}
+
+一项\emph{切换需求}指定 $(I_1,I_2)$、一个简单差异
+圈 $C$ 以及它的固定四边形剖分中的一个单元。其值为
+上述的 $\Delta$。一项\emph{误差需求}还在这些数据之外指定一组
+两边均长的对边，按其固定次序 $(Y,X)$ 排列。
+其值为 $E_{Y,X}$。两类需求的权重均为
+$\rho(d)=\pi(I_1)\pi(I_2)$。来自不同单元或
+不同圈的重复需求在所有求和中均分别计入。
+
+\begin{lemma}[原像数有界的编码]
+\label{lem:encoding}
+每项切换需求都有一个由两个完美匹配组成的编码 $(A_P,B)$，
+每项误差需求都有如下编码
+$(A^{(j)},B^{(j)})$，其中 $j=0,1$，且具有以下性质。
+\begin{enumerate}[label=\textup{(\roman*)}]
+ \item 对每个编码 $(A,B)$，
+ $\rho(d)\le A_0^4\pi(A)\pi(B)$.
+ \item 对每种编码类型和每个固定的输出对，至多有
+ $\calT$ 个需求原像。该界涵盖
+ 圈、单元、对边组及背景的选择。
+ \item 对于误差需求，两个引导匹配都满足
+ $C_X\subseteq B^{(j)}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+我们先描述一种修补操作。从一个单元中
+四种贯通模式 $T_J$ 的并出发。每个角点被覆盖两次，
+与其关联的每条边各覆盖一次。选取一组均为良弧的对边。
+对于每条选中的短边，删去其唯一的边。对于每条选中的
+长边，删去其首边和末边，并插入选定的叶点
+修补边。每个角点都恰好少了一条关联边。在一条选中的
+长边上，新露出的内部顶点只有它的
+两个叶点，而修补边将它们匹配。因此所得的边构成
+圈上所有顶点的一个完美匹配。这也验证了长度为三的边的
+情形下该操作的合法性，因为此时两个叶点互异，
+修补边是它们之间的一条普通带色边。
+
+\paragraph{切换需求。}
+取 $A_P$ 为第一个输出。在第二个输出中保留
+$I_2$ 在 $C$ 之外的边，从所有四种贯通模式出发，对
+一组均为良弧的对边实施前述修补操作，这样的对边组
+由 \cref{lem:quadrangulation}(i) 保证存在。将结果记为 $B$。
+在这些修改之前，原多重集并在每条边上都包含
+恰好一个 $T_J$ 和一个 $N_J$。输出的并新增了
+两条 $P$ 的弦及叶点修补边，并去掉了选中的边界
+边。若所选的边中有 $r\in\{0,1,2\}$ 条长边，则新增和
+去掉的边数均为 $2+r\le4$。
+
+\paragraph{误差需求，背景零。}
+第一个输出为 $A^{(0)}=O_\varepsilon$，即使
+$X,Y$ 均贯通的典范定向。第二个输出以
+互补的圈定向及 $I_2$ 在 $C$ 之外的边为起点。
+它在采用 $N$ 模式的两条边 $X,Y$ 上已匹配了各自的内部顶点。插入它们的两条弦。由
+\cref{lem:quadrangulation}(ii)，另一组对边均为良弧，
+因为 $X,Y$ 均为长边。在另一组对边上按前述方式删去边界
+边并插入叶点修补边。结果为一个完美
+匹配 $B^{(0)}$，同时含有 $C_X$ 和 $C_Y$。多重集
+并相较于原来的多重集并仍是增加和
+去掉相同数目的边，各至多四条。
+
+\paragraph{误差需求，背景一。}
+将模式 $T_Y$ 和 $C_Y$ 在两个匹配
+$A^{(0)},B^{(0)}$ 之间互换。每种模式都完美匹配
+$Y$ 的全部顶点，故这次互换合法，并给出
+$A^{(1)}=H_Y$ 和引导匹配 $B^{(1)}$。相对的两条
+弧 $X,Y$ 的顶点集不相交，故 $B^{(1)}$ 仍包含 $C_X$。
+此次互换不改变多重集并或乘积权重。
+
+在所有情形中，增加和去掉的边都属于这同一个单元的弦、
+边界边和良弧边的叶点修补边。
+它们的活动度两两之比至多为 $A_0$，这是由
+\cref{lem:cell-comparability} 得出的。由于两个列表等长，
+长度至多为四，故输入的乘积权重至多为 $A_0^4$ 与
+输出乘积权重之积。除以 $Z_w^2$ 就证明了 (i)。
+
+为求完整，我们给出逆映射，并说明其所需的
+信息。附加一个标签，其中包含按循环顺序排列的四个单元角点、
+新增和去掉的带色边的列表（各自填充至长度
+四）、一个定向比特，以及用来标明编码类型
+（切换、误差背景零或误差背景一）、对边组和
+次序的固定标志。这些列表中的每条边代表
+多重集并中边的一次出现，重合的带色边保留其重数。
+给定输出对和标签，从输出对的多重集并中去掉新增的各次出现，
+再把先前去掉的各次出现插回。这样就恢复了
+原来的带色并 $I_1\uplus I_2$。其中包含
+标签中第一个角点的分支即为当前处理的简单圈 $C$。
+定向比特指定该角点处两个交错类中的哪一个
+属于 $I_1$，因而交错性确定了原来两层在
+整个 $C$ 上的情形。在 $C$ 之外，输出的两层未经改动，
+可以直接恢复该处的 $I_1,I_2$。现在可以
+重建固定的四边形剖分。标签中记录的角点确定单元，
+各标志确定所求的项，并在相应情形下确定其有序对。
+因而这对构造所产生的每个标签都给出了逆映射。
+
+可能的带色边至多有 $2N^2$ 条。允许使用一个填充
+符号后，标签的可能取法至多为
+\[
+ 128N^4(1+2N^2)^8
+ \le128\cdot3^8N^{20}< (10N)^{30}=\calT
+\]
+这里 $N\ge2$。其中因子 $128$ 足以涵盖
+定向比特及各固定标志，而列表本身可以
+按固定的带色边次序存储。这就证明了 (ii)，而
+各项构造已证明了 (iii)。
+\end{proof}
+
+这些编码给出两类控制。原像
+数有界使我们得以将对需求的求和转化为对匹配对的求和。
+对于背景误差，引导匹配还含有一条指定的闭合弧，
+这个附加条件必须在该求和过程中保留下来。我们在
+下文对切换使用原像数界，然后在下一小节处理背景误差时
+保留闭合弧条件。
+
+我们先将该引理应用于切换。对固定的编码对
+$(A,B)$，至多有 $\calT$ 项需求，每项都有其对应的
+目标 $A_Q$，它属于 $\mathcal S(A)$。因此
+\begin{align}
+ \sum_{d\text{ 为切换需求}}\rho(d)\Delta_d^2
+ &\le A_0^4\calT\sum_{A,B}\pi(A)\pi(B)
+       \sum_{A'\in\mathcal S(A)}(f_1(A)-f_1(A'))^2 \notag\\
+ &\le60N^2A_0^6\calT E.
+ \label{eq:switch-demand-load}
+\end{align}
+
+\subsection{用圈交换控制背景误差}
+
+这里，一个标识 $X$ 指一条带方向的带色简单奇路径，
+长度至少为三，并指定一条连接其
+端点的带色边。它确定 $T_X,C_X$ 和 \eqref{eq:arc-derivative}。
+可以对所有这类标识求和。这是证明中的一个有限操作，
+算法并不枚举它们。置
+\[
+ p_X=\pi\{B:C_X\subseteq B\}.
+\]
+我们略去 $p_X=0$ 的标识。每项误差
+需求产生的标识都满足 $p_X>0$，这是由 \cref{lem:encoding} 中构造的引导匹配得出的。
+对每个第一匹配 $A\supseteq T_X$ 及 $j=0,1$ 中的任一取值，
+该引理给出下述\emph{条件需求质量界}，
+\begin{equation}
+\label{eq:conditional-demand-mass}
+ \sum_{\substack{d\text{ 为误差需求}:X(d)=X\\ A^{(j)}(d)=A}}
+       \rho(d)
+ \le A_0^4\calT\,\pi(A)p_X.
+\end{equation}
+事实上，对每个引导匹配 $B\supseteq C_X$，至多有 $\calT$ 个
+原像对应于 $(A,B)$。现在对这些引导匹配求其乘积权重之和。
+因子 $p_X$ 至关重要，它将与下文的条件化因子相消。
+
+接下来的比较恰在由下列概率所计入的引导匹配上取平均，
+该概率为 $p_X$。这一条件分布可能集中在极其罕见的事件上。
+因此我们在需求界中保留 $p_X$，不对它作
+下界估计。
+
+对新取的引导匹配 $B\sim\pi$，定义
+\[
+ \mu_X=\E\bigl[\partial_X f_2(B\setminus C_X)
+                    \mid C_X\subseteq B\bigr].
+\]
+对误差需求，由 \eqref{eq:context-error} 及
+$(a-b)^2\le2(a-c)^2+2(b-c)^2$ 可得
+\[
+ E_d^2\le 2\sum_{j=0}^1
+  \bigl(\partial_X f_1(A^{(j)}\setminus T_X)-\mu_X\bigr)^2.
+\]
+应用 \eqref{eq:conditional-demand-mass}，再将 Jensen
+不等式用于定义 $\mu_X$ 的条件期望，得到
+\begin{align}
+ \sum_{d\text{ 为误差需求}}\rho(d)E_d^2
+ &\le4A_0^4\calT
+    \sum_X\sum_{A\supseteq T_X}\pi(A)p_X
+    \bigl(\partial_X f_1(A\setminus T_X)-\mu_X\bigr)^2
+       \notag\\
+ &\le4A_0^4\calT\,\Sigma_{\rm swap},
+ \label{eq:error-demand-load}
+\end{align}
+其中
+\begin{equation}
+\label{eq:swap-sum}
+ \Sigma_{\rm swap}=
+ \sum_X\sum_{\substack{A\supseteq T_X\\ B\supseteq C_X}}
+ \pi(A)\pi(B)
+ \bigl(\partial_X f_1(A\setminus T_X)
+       -\partial_X f_2(B\setminus C_X)\bigr)^2.
+\end{equation}
+具体地说，对固定的 $X,A$，Jensen 不等式给出了与
+$\mu_X$ 之差的平方的如下上界，
+\[
+ \frac1{p_X}\sum_{B\supseteq C_X}\pi(B)
+ \bigl(\partial_X f_1(A\setminus T_X)
+       -\partial_X f_2(B\setminus C_X)\bigr)^2.
+\]
+乘上因子 $p_X$，即 \eqref{eq:conditional-demand-mass} 中的相应因子，
+就恰好消去该分母。这里没有用到 $p_X$ 的下界。
+
+\begin{lemma}[交换和]
+\label{lem:swap-sum}
+\eqref{eq:swap-sum} 中的和满足 $\Sigma_{\rm swap}\le12N^2E$。
+\end{lemma}
+
+\begin{proof}
+对于 \eqref{eq:swap-sum} 中的一对匹配，匹配 $T_X$ 与 $C_X$
+所覆盖的顶点集完全相同，它们的并是一个交错
+圈，即路径 $X$ 连同其封闭弦。它们的边
+互不相交，因为 $X$ 为简单长弧。因此，这是
+$A,B$ 的整个差异分支，不是更大分支的一部分。
+交换此分支时，$F$ 的改变量恰为
+\[
+ \partial_X f_1(A\setminus T_X)
+       -\partial_X f_2(B\setminus C_X).
+\]
+对于固定的新匹配对 $(A,B)$ 及其一个差异圈，
+一个标识 $X$ 可通过标记第二个匹配中的封闭弦，
+并选择绕该圈的一个方向来确定。
+余下的带色路径随后可从该对匹配中读出。这样的选择至
+多有 $2N$ 种。因此
+\[
+ \Sigma_{\rm swap}\le2N\sum_{A,B}\pi(A)\pi(B)
+     \sum_{C\in\mathcal C(A,B)}
+       \bigl(F(A,B)-F((A,B)^C)\bigr)^2
+ \le12N^2E
+\]
+这里用到了 \eqref{eq:cycle-energy}。
+\end{proof}
+
+\subsection{完成能量不等式的证明}
+
+\begin{proof}[\cref{thm:pair-energy} 的证明]
+取相互独立且同分布的 $I_1,I_2$，所服从的分布为 $\pi$。按各差异
+圈的最小顶点的次序依次翻转这些圈，将 $I_1$ 转换成
+$I_2$。对至多 $N$ 个圈应用 Cauchy--Schwarz 不等式得
+\[
+ (f_1(I_1)-f_1(I_2))^2
+ \le N\sum_C
+   (\text{函数 $f_1$ 在处理 $C$ 的步骤中的差})^2.
+\]
+对每个选中的 $C$，在\emph{两个}
+需求匹配中都翻转此前的所有圈。这样保持了它们的乘积权重、并
+以及选中的圈。该操作是自身的逆，因为由并确定
+的圈次序不变。该步骤处的项成为 $D_C^2$，这里对新的
+需求匹配对采用了前面的定义。由于
+$\Var_\pi f_1=\tfrac12\E(f_1(I_1)-f_1(I_2))^2$，我们得到便于使用的
+稍弱的界
+\begin{equation}
+\label{eq:cycle-demand-variance}
+ \Var_\pi f_1\le
+ N\sum_{I_1,I_2}\pi(I_1)\pi(I_2)
+       \sum_{C\in\mathcal C(I_1,I_2)}D_C^2.
+\end{equation}
+
+长度为二的差异圈对应于 $I_1$ 中的一次换色。
+对固定的 $I_1$ 和指定的换色，将提供另一颜色的所有 $I_2$ 的
+质量求和，代价至多为一。因此，长度为二的差异圈
+对 \eqref{eq:cycle-demand-variance} 中的和的总贡献
+至多为 $12NA_0E$，这里用到了 \eqref{eq:color-energy}。
+
+对简单圈，单元数少于 $N$，因而
+\eqref{eq:global-cell-identity} 及 Cauchy--Schwarz 不等式给出
+\[
+ D_C^2\le3N\sum_{\text{各单元}}
+                 (\Delta^2+E_P^2+E_Q^2).
+\]
+对所有这样的圈需求求和。含短边时的误差
+为零，其余的恰是已经估计过的误差需求。
+式 \eqref{eq:switch-demand-load}、
+\eqref{eq:error-demand-load} 和 \cref{lem:swap-sum} 给出
+简单圈贡献的上界
+\[
+ 3N\bigl(60N^2A_0^6\calT+48N^2A_0^4\calT\bigr)E.
+\]
+在 \eqref{eq:cycle-demand-variance} 中结合两种类型的圈，
+并使用 $A_0,\calT\ge1$ 即得
+\[
+ \Var_\pi f_1
+ \le\bigl(12N^2A_0+324N^4A_0^6\calT\bigr)E
+ \le1000N^4A_0^6\calT E.
+\]
+最后，
+\[
+ 1000N^4A_0^6\calT
+ =10^{51}N^{34}D^6
+ \le(10^4ND)^{100}=L.
+\]
+所有比较仅使用了 \cref{lem:cell-comparability} 以及
+换色时的相邻标号比较。二者在任何公共
+截取下都成立，这也就证明了最后一个断言。
+\end{proof}
+\section{利用相邻层级的复制构造采样器}
+\label{sec:ladder}
+
+双坐标不等式控制两个坐标的可加函数，
+它并非适用于这两个坐标的所有函数的 Poincar\'e 不等式。
+我们现在把它转化为更大的乘积空间上的 Poincar\'e 不等式。
+该构造使用相邻的权重层级，每个层级有许多独立
+副本。乘积投影的正交性控制
+同时涉及一对坐标两者的项。槽位的次序保证
+没有正交交互作用分量出现在不同的两个坐标对的
+余项中。随后对许多引导匹配取平均，使这些余项的总
+贡献小到足以被吸收。在一条乘积链中使用若干相邻
+分布的做法在副本 Monte
+Carlo 方法中已有先例~\cite{SwendsenWang1986,WangSwendsen2005}。这里的坐标
+是带色完美匹配，坐标对上的移动交换交错
+圈，而下文的证明将量化复制的效果。
+
+在本节中，树袋图始终有 $N\ge2$ 个顶点，
+$b_{\rm tree}$ 个标号，最高层数至多为 $2K$，其整数
+参数 $D$ 见 \cref{def:tree-bags}，其中 $K$ 是非负整数。
+它的参考活动度为
+正有理数。记 $\calM$ 为其共同的非空
+带色完美匹配集。由 \cref{eq:bag-weight-range}，
+\begin{equation}\label{eq:ladder-global-range}
+  D^{-1}\le W_e\le 3\cdot4^K.
+\end{equation}
+
+\subsection{单位活动度下的精确刷新}
+
+\begin{lemma}\label{lem:base-refresh}
+单位活动度下的配分函数可以通过标号树上的动态规划
+计算。借助使用精确有理概率的分类选择，其表格
+还可产生一个精确样本。计算这些表格
+只需 $O((b_{\rm tree}+1)(N+1)^3)$ 次算术
+运算，运算对象是比特长度为 $O(N\log(N+1))$ 的计数。标号和循环指标
+额外使用 $O(\log(b_{\rm tree}+1)+\log(N+1))$ 比特。一旦得到各表，
+产生一个样本需用多项式次整数运算，
+以及至多 $4(b_{\rm tree}+N+1)$ 次有理概率分类选择，每次选择至
+多有 $N+1$ 个结果。计数为正的表还可通过
+完全确定性的回溯给出一个匹配。
+\end{lemma}
+
+\begin{proof}
+一个带色匹配将每个顶点指派给匹配该点的边的
+颜色。反过来，将每个顶点指派给其所属的一个或两个袋之一，
+再将指派给每个袋的顶点配对。这两种操作
+互逆。因此，若有 $a_l$ 个顶点指派给袋 $l$，相应该
+指派的匹配数为 $\prod_l J(a_l)$，其中
+\[
+ J(0)=1,\qquad J(a)=(a-1)!!\quad\text{对偶数 }a>0,
+ \qquad J(a)=0\quad\text{对奇数 }a.
+\]
+$J$ 的各取值给出完全图的配对数。
+
+对非根袋 $C$，用 $S_C$ 表示它与父袋的交界集，
+并置 $s_C=|S_C|$。对根袋使用 $S_C=\varnothing$。
+令 $u_C$ 为仅属于 $C$ 的顶点的数目。
+与一个袋关联的各个交界集互不相交。
+固定一个由 $k$ 个顶点组成的子集，这些顶点来自 $S_C$ 且被指派给 $C$，令
+$F_C(k)$ 计数所有指派和配对，范围为 $C$ 的子树，
+而 $S_C$ 中其余各点均指派给父袋。
+答案仅依赖于 $k$，因为 $S_C$ 的顶点除了
+$C$ 和其父袋以外不属于其他袋，且它们在
+颜色为 $C$ 的团中可互换。
+
+若 $C_1,\ldots,C_d$ 是 $C$ 的子节点，置 $s_i=s_{C_i}$。
+选出 $\ell_i$ 个顶点从第 $i$ 个交界集向下
+指派，就得到递推式
+\begin{equation}\label{eq:base-dp}
+ F_C(k)=\sum_{\ell_1=0}^{s_1}\cdots\sum_{\ell_d=0}^{s_d}
+ J\!\left(u_C+k+\sum_{i=1}^d(s_i-\ell_i)\right)
+ \prod_{i=1}^d\binom{s_i}{\ell_i}F_{C_i}(\ell_i).
+\end{equation}
+所求配分函数为 $F_{\rm root}(0)$。
+对此递推式求值不涉及指数级枚举。
+构造多项式
+\[
+ H_C(z)=\prod_{i=1}^d
+ \left(\sum_{\ell=0}^{s_i}
+       \binom{s_i}{\ell}F_{C_i}(\ell)z^{s_i-\ell}\right).
+\]
+其次数至多为 $N$，且
+\[
+ F_C(k)=\sum_{a=0}^N[z^a]H_C(z)\,J(u_C+k+a),
+\]
+其中不可能的指标贡献为零。朴素卷积即足以
+达到所述算术运算量界。各中间计数枚举
+至多 $N$ 个顶点上的指派和部分配对。至
+多有 $2^N$ 个指派，且每个指派至多有 $N!$ 个
+这样的配对，所以 $2^N N!$ 是这些计数的上界。这就给出比特界。
+
+采样时，从根节点开始，取 $k=0$。访问一个袋时，选取
+$a$，概率正比于 $[z^a]H_C(z)J(u_C+k+a)$。
+回溯存储的卷积以选取各个 $\ell_i$，
+再均匀选取相应的交界集子集。对每个子节点
+按照所选子集进行递归，并独立地对指派给
+当前袋的顶点均匀选取一个配对。每个
+选择的概率都与其补全数成正比，这些补全由
+\cref{eq:base-dp} 计数。因此对子树归纳即得
+带色匹配上的均匀分布。
+通过依次选择是否纳入各点生成均匀子集，通过
+反复将剩余的最小顶点与均匀选取的另一顶点
+配对生成均匀配对。交界集的
+顶点总数至多为 $N$，因为每个共享顶点恰好属于一个
+交界集。至多有 $N/2$ 次配偶选择、$b_{\rm tree}$ 次总大小
+选择以及 $b_{\rm tree}-1$ 次卷积选择。这就证明了所述抽取次数界。改为选择任一
+计数为正的分支就能确定性地得到一个匹配。
+\end{proof}
+
+\subsection{乘积链}
+
+置
+\begin{equation}\label{eq:ladder-parameters}
+ c=1+N^{-2},\qquad
+ T=\min\{t\in\mathbb Z_{\ge0}:c^t\ge\max(D,3\cdot4^K)\},
+ \qquad q=32L,
+\end{equation}
+其中 $L=(10^4ND)^{100}$ 是
+\cref{thm:pair-energy} 中的整数。在层级 $t\in\{0,\ldots,T\}$，将每个
+参考活动度截取到 $[c^{-t},c^t]$，并将匹配分布记为
+$\pi_t$。于是 $\pi_0$ 是均匀带色匹配分布，而
+$\pi_T$ 是所求分布。而且，
+\begin{equation}\label{eq:adjacent-density}
+ \frac12\le\frac{\pi_{t-1}(A)}{\pi_t(A)}\le2
+ \qquad(A\in\calM,\ 1\le t\le T).
+\end{equation}
+事实上，单个活动度的变化因子在 $[c^{-1},c]$ 内，
+所以未归一化的匹配权重和配分函数的变化
+因子都在 $[c^{-N/2},c^{N/2}]$ 内。因此概率比值
+在 $[c^{-N},c^N]$ 内，且
+$c^N\le\exp(1/N)<2$。
+还有 $\log(1+N^{-2})\ge(2N^2)^{-1}$，从而
+\begin{equation}\label{eq:ladder-tier-bound}
+ T\le1+2N^2\log\max(D,3\cdot4^K)
+   =O\bigl(N^2(K+\log D+1)\bigr).
+\end{equation}
+这里及下文中，未注明底数的对数均为自然对数。
+
+在每个层级使用 $q$ 个槽位，取乘积平稳分布
+\[
+ \nu=\bigotimes_{t=0}^T\pi_t^{\otimes q}.
+\]
+一个允许的槽位对 $(x,y)$ 由槽位 $x$（位于层级 $t\ge1$）和
+任意槽位 $y$（位于层级 $t-1$）组成。在这对槽位上使用与
+\cref{thm:pair-energy} 完全相同的对称提议，其中局部提议作用于
+$x$，并按 $\pi_t\otimes\pi_{t-1}$ 的 Metropolis 规则接受。
+跨不同层级时，圈交换也采用这个 Metropolis 接受
+比值。两个分布相同时接受概率为一的结论（见
+\cref{sec:energy}）不再适用。对每个底层槽位，另有
+从 $\pi_0$ 刷新它的更新，所用方法见
+\cref{lem:base-refresh}。共有
+\begin{equation}\label{eq:ladder-update-count}
+ M=Tq^2+q
+\end{equation}
+种更新。链 $P$ 以概率 $1/2$ 原地不动，否则
+在这 $M$ 种更新中均匀选取一种。每种更新都保持
+$\nu$ 且可逆，因而 $P$ 也具有这些性质。
+
+用 $\calE_{xy}$ 表示一次允许的槽位对更新的能量，其中
+其他所有坐标都按 $\nu$ 积分，用 $\calE_i$ 表示
+底层槽位 $i$ 的一次刷新的能量。由此记号，
+\begin{equation}\label{eq:ladder-scan-energy}
+ \calE_{\nu,P}(f)
+   =\frac1{2M}\left(\sum_{xy}\calE_{xy}(f)
+                         +\sum_{i\text{ 在底层}}\calE_i(f)\right).
+\end{equation}
+
+为供后文使用，注意双坐标不等式也适用于
+相邻层级之间。对两个目标分布
+$\pi_t\otimes\pi_t$ 和
+$\pi_t\otimes\pi_{t-1}$，槽位对的状态空间和对称提议均相同。由 \cref{eq:adjacent-density}，后一
+目标在每个槽位对状态处的密度至少为前者的一半。
+于是由 Metropolis 容量公式 \cref{eq:metropolis-capacity}
+可知，不同层级间的能量至少为同一层级上
+能量的一半。因此，对分别定义在这两个槽位上的任意函数 $a$ 和 $b$，
+\begin{equation}\label{eq:unequal-pair-energy}
+ \Var_{\pi_t}a
+ \le 2L\,\calE_{xy}\bigl(a(x)+b(y)\bigr).
+\end{equation}
+上式中的能量只涉及这两个槽位，也可以
+在固定其他槽位任意取值的条件下应用。
+
+\begin{lemma}\label{lem:replica-gap}
+惰性乘积链的谱隙至少为 $3/(8M)$，从而
+至少为 $1/(20LM)$。较强界对 $L$ 的依赖
+通过 $q=32L$ 体现，从而也通过 $M$ 体现。
+\end{lemma}
+
+\begin{proof}
+将各槽位从最高层级到最低层级排序，同一层级内
+任意排序。于是每个允许的引导槽位 $y$ 都排在其上层槽位 $x$ 之后。
+对每个槽位 $x$，令 $U_x$ 为其所有前驱组成的集合，并置
+\[
+ h_x=\E[f\mid U_x,x]-\E[f\mid U_x].
+\]
+这些是正交的鞅增量，故
+\begin{equation}\label{eq:ladder-martingale}
+ \Var_\nu f=\sum_x\|h_x\|_{L^2(\nu)}^2.
+\end{equation}
+固定一个允许的槽位对 $(x,y)$，简记 $U=U_x$，并定义
+\[
+ k_{xy}=\E[f\mid U,y]-\E[f\mid U],\qquad
+ g_{xy}=\E[f\mid U,x,y],
+\]
+\begin{equation}\label{eq:ladder-residual}
+ r_{xy}=g_{xy}-\E[f\mid U]-h_x-k_{xy}.
+\end{equation}
+固定 $U$，则 $h_x$ 关于 $x$ 中心化，而 $k_{xy}$ 关于 $y$ 中心化。
+先应用 \cref{eq:unequal-pair-energy}，再对 $U$ 取平均，
+得到
+\[
+ \|h_x\|_2^2\le2L\calE_{xy}(h_x+k_{xy}).
+\]
+关于 $U,x,y$ 取条件期望不会增大 $\calE_{xy}$，因为
+槽位对的核与所有其他坐标无关，而 Jensen
+不等式适用于每次转移两端的差。
+对每个平稳 Markov 核，由 \cref{eq:dirichlet} 及
+$(a-b)^2\le2a^2+2b^2$ 得到 $\calE(v)\le2\|v\|_2^2$。
+利用 \cref{eq:ladder-residual}，并注意到 $U$ 的函数
+的双坐标能量为零，我们得出
+\begin{align}
+ \|h_x\|_2^2
+ &\le 2L\bigl(2\calE_{xy}(g_{xy})+2\calE_{xy}(r_{xy})\bigr)
+ \nonumber\\
+ &\le4L\calE_{xy}(f)+8L\|r_{xy}\|_2^2.
+ \label{eq:ladder-one-pair}
+\end{align}
+
+现在我们有了对一个上层槽位和一个引导槽位的估计，但它
+包含一个同时涉及两个槽位的余项。只有能对
+这些余项统一计费，复制才起作用。槽位的
+排序使这一整体估计成为可能。
+
+关键在于这一界中的余项
+\emph{对所有允许的槽位对}正交。为明确验证这一点，使用
+正交乘积（方差分析，ANOVA）分解，
+见 Efron 和 Stein~\cite[第~2 节]{EfronStein1981}，这里写为
+\[
+ f=\sum_{S}f_S,\qquad
+ f_S=\sum_{A\subseteq S}(-1)^{|S|-|A|}\E[f\mid A],
+\]
+其中 $S$ 遍历槽位集的子集。
+每个 $f_S$ 仅依赖于 $S$ 中的坐标，且关于
+$S$ 中的每个坐标都中心化。因此，不同的 $f_S$ 正交，且
+$\E[f\mid A]=\sum_{S\subseteq A}f_S$.
+代入 \cref{eq:ladder-residual} 得
+\begin{equation}\label{eq:ladder-anova}
+ r_{xy}=\sum_{\substack{S\subseteq U_x\cup\{x,y\}\\x,y\in S}}f_S.
+\end{equation}
+在固定的槽位次序下，这个和中的每个集合 $S$ 都以 $y$ 为末项、以 $x$ 为
+倒数第二项，因为其余坐标全在 $U_x$ 中。这两个
+位置唯一确定该允许的槽位对。因此即使是
+共享一个槽位的两对槽位，它们所用的正交分量集也互不相交。由于这里的
+每个分量均非常数，
+\begin{equation}\label{eq:ladder-residual-sum}
+ \sum_{xy}\|r_{xy}\|_2^2\le\Var_\nu f.
+\end{equation}
+该分解仅是证明中的一个恒等式，算法
+并不计算它。
+
+对底层槽位 $i$，关于 $U_i,i$ 取条件期望同样
+不会增大其刷新能量。$h_i$ 的刷新能量等于
+$\|h_i\|_2^2$，因为 $h_i$ 关于 $i$ 在给定 $U_i$ 时是中心化的。
+故 $\|h_i\|_2^2\le\calE_i(f)$。
+对每个非底层槽位的 $q$ 个引导槽位取 \cref{eq:ladder-one-pair} 的
+平均值，再对所有槽位求和。
+\cref{eq:ladder-martingale,eq:ladder-residual-sum} 给出
+\[
+ \Var_\nu f
+ \le\frac{4L}{q}\sum_{xy}\calE_{xy}(f)
+       +\frac{8L}{q}\Var_\nu f
+       +\sum_{i\text{ 在底层}}\calE_i(f).
+\]
+由于 $q=32L$，吸收右端的方差项即得
+\[
+ \Var_\nu f
+ \le\frac16\sum_{xy}\calE_{xy}(f)
+       +\frac43\sum_{i\text{ 在底层}}\calE_i(f)
+ \le\frac{8M}{3}\calE_{\nu,P}(f).
+\]
+这就证明了第一个谱隙界。第二个由 $L\ge1$ 得出。
+\end{proof}
+
+\subsection{定量采样保证}
+
+\begin{theorem}\label{thm:bag-sampler}
+令 $T,q,M$ 由
+\cref{eq:ladder-parameters,eq:ladder-update-count} 定义，并置
+\begin{align}
+ \Lambda&=10Nq(T+1)
+       \bigl(K+\lceil\log_2(ND+2)\rceil+1\bigr),
+       \label{eq:ladder-lambda}\\
+ s(\xi)&=\left\lceil20LM
+       \bigl(\Lambda+\lceil\log_2(1/\xi)\rceil+1\bigr)\right\rceil
+       \qquad(0<\xi<1).
+       \label{eq:ladder-steps}
+\end{align}
+将所有槽位初始化为同一个任意的带色完美匹配，并将
+精确链运行 $s(\xi)$ 步。所得乘积空间上的分布与平稳分布之间的全
+变差距离至多为 $\xi$，其中平稳分布为 $\nu$。特别地，任一
+顶层槽位的分布与所需分布的全变差距离至多为 $\xi$，此处所需分布为
+相应的加权匹配分布。
+
+所有表、状态表示和转移概率都可用
+有理数运算计算。它们的大小、算术运算
+次数及有理数比特长度都是 $N,D,K$、
+$b_{\rm tree}$、$\log(1/\xi)$ 和参考活动度的比特
+长度的多项式。这里精确的有理概率选择定义了一个理想过程。
+\cref{sec:complexity} 中的有界比特实现使全变差误差至多
+增加 $\xi$。
+\end{theorem}
+
+\begin{proof}
+每个带色匹配由 $N/2$ 对顶点组成，每对至
+多有两种颜色可选。特别地，$|\calM|\le(2N^2)^N$。
+在每个层级，所有活动度都保持在
+\cref{eq:ladder-global-range} 的区间内。对任一 $A\in\calM$，这给出
+\[
+ \pi_t(A)\ge
+ \frac1{(2N^2)^N(3D4^K)^{N/2}}.
+\]
+对 $q(T+1)$ 个槽位取乘积，并利用 $N\ge2,D\ge1$，
+可得
+\begin{equation}\label{eq:ladder-minimum-mass}
+ \log\frac1{\min\nu}\le\Lambda.
+\end{equation}
+例如，取 $a=\lceil\log_2(ND+2)\rceil$，则前面所示
+分母的对数至多为
+$N(K+\tfrac52a+2)$，进而至多为 $10N(K+a+1)$。
+
+为求完整，下面用有限状态的谱论证直接给出一个
+混合界。可逆性使 $P$ 在 $L^2(\nu)$ 上自伴。
+惰性使其特征值非负，而
+\cref{lem:replica-gap} 为中心化子空间上的每个特征值给出上界
+$1-\gamma$，其中 $\gamma=1/(20LM)$。
+从一个点 $z$ 出发，中心化后的初始密度的范数
+平方为 $1/\nu(z)-1$。由对角化、可逆性和
+\cref{eq:ladder-minimum-mass},
+\[
+ \|P^s(z,\cdot)-\nu\|_{\TV}
+ \le\frac12(1-\gamma)^s\sqrt{\frac1{\nu(z)}-1}
+ \le\frac12\exp(-\gamma s+\Lambda/2).
+\]
+代入 \cref{eq:ladder-steps} 即知此量至多为 $\xi$。
+投影到所选的一个顶层坐标不会增大全
+变差。
+
+还须指明这条链所代表的计算。
+单位活动度下的表由 \cref{lem:base-refresh} 给出。若尚未
+构造初始匹配，计数为正的表就能给出一个
+初始匹配。带色边至多有 $N^2$ 条，匹配坐标有
+$q(T+1)$ 个。预先计算每个层级截取后的活动度，
+所用的是 $c$ 的有理数幂值。层级数界
+\cref{eq:ladder-tier-bound} 是所述各参数的多项式，
+且这些幂值的比特长度为多项式量级。
+扫描时可选择一个属于 $\{1,\ldots,M\}$ 的整数，
+解码得到一个底层槽位或一个上层层级及两个槽位指标。
+槽位对上的提议通过检查两个匹配来实现。
+沿其边的并可以列出各个交错分支，
+而局部切换和换色提议只需要有限的
+边列表以及每条新边至多两种颜色选项。
+Metropolis 接受规则使用至多 $2N$ 个
+活动度的乘积之比，未知的配分函数相消。刷新使用
+预先计算的整数表。因此每步的算术运算
+代价为多项式量级，所用有理概率的比特长度也是多项式量级。
+界 $s(\xi)$ 本身就是所列各参数的多项式，
+从而证明了关于理想计算的断言。
+
+为证明这种一般情形下的有限比特断言，包括有
+任意多个空袋的情形，使用以下抽取次数界和选项数界，
+\[
+ R_{\rm draw}^{\rm gen}=100(s(\xi)+1)(b_{\rm tree}+N+1),\qquad
+ R_{\rm opt}=10(M+N^2+1).
+\]
+事实上，一次刷新至多使用 $4(b_{\rm tree}+N+1)$ 次分类
+选择，惰性和扫描另需两次。一个槽位对更新步骤至
+多使用八次选择。最后若需揭示边的类型，
+则至多再用 $N$ 次选择。这些都符合上述抽取次数界。
+每次选择至多有 $R_{\rm opt}$ 个选项。取固定整数
+$k$ 使得 $2^k\ge2R_{\rm draw}^{\rm gen}R_{\rm opt}/\xi$。
+于是由 \Cref{lem:finite-random-choice} 和逐次耦合，
+模拟的累积偏差至多为 $\xi$。这一精度及
+所产生的比特代价都是所述参数的多项式，
+其中包括 $b_{\rm tree}$。对于
+\cref{sec:enlargement} 中构造的层次结构，
+\cref{sec:complexity} 中针对这一情形所作的更小规模的核算源于
+$b_{\rm tree}\le N(2K+1)$。
+\end{proof}
+\section{从样本到完美匹配数}
+\label{sec:counting}
+
+我们现在给出计数算法。其采样调用仅使用
+上面已经证明的树袋采样器。特别地，维持平衡以及
+估计配分函数比值都不需要额外的预言机。
+用正活动度补成完全图、逐渐抑制非边、估计
+相继配分函数的比值，这些步骤遵循了用于
+积和式的退火框架~\cite{JerrumSinclairVigoda2004}。下面的标记观测量
+和顶点尺度更新给出了在一般图上的实现
+及其平衡保证。
+
+\subsection{调度与顶点尺度}
+若 $n=|V|=0$，则返回一。若顶点数以二进制表示，且
+$n>2|E|$，则返回零，因为列出的边无法覆盖所有顶点。
+对剩下的非空输入，执行确定性的
+完美匹配存在性检验，若未通过则返回零。于是
+剩下的情形有偶数个顶点 $n\ge2$，且 $Z(G)\ge1$。
+置
+\begin{equation}\label{eq:schedule}
+ b=1+\frac1n,\qquad
+ K=\min\left\{k\in\mathbb N:k\ge1,\quad
+                    n^{n/2}b^{-k}\le\frac\eps{32}\right\}.
+\end{equation}
+由于 $\log(1+1/n)\ge1/(2n)$，
+\begin{equation}\label{eq:schedule-length}
+ K\le 1+2n\left(\frac n2\log n+\log(32/\eps)\right).
+\end{equation}
+在阶段 $j\in\{0,\ldots,K\}$，完全逻辑图的原始
+活动度为
+\[
+ w^{(j)}_{uv}=
+ \begin{cases}1,&uv\in E,\\ b^{-j},&uv\notin E.\end{cases}
+\]
+用 $Z_j$ 表示其完美匹配配分函数。则
+\begin{equation}\label{eq:raw-telescoping}
+ Z_0=(n-1)!!,\qquad
+ Z_K=(n-1)!!\prod_{j=0}^{K-1}\frac{Z_{j+1}}{Z_j}.
+\end{equation}
+
+为了采样，我们另行维持正的顶点尺度 $s_i$，并
+使用活动度 $\lambda_{ij}=w^{(j)}_{ij}s_i s_j$。每个完美匹配
+具有相同的顶点因子 $\prod_i s_i$。从而
+\begin{equation}\label{eq:scaling-identities}
+ Z_\lambda=Z_j\prod_i s_i,
+ \qquad
+ g_\lambda(ij)=\frac{g_{w^{(j)}}(ij)}{s_i s_j}.
+\end{equation}
+初始化 $s_i=1/\floor{\sqrt{n-1}}$。在第零阶段，
+\[
+ g_\lambda(ij)=\frac{\floor{\sqrt{n-1}}^2}{n-1}\in[1/4,1],
+\]
+故逻辑图平衡。无论估计是否
+成功，下面定义的更新总是把每个尺度乘上一个至多为二的正数。
+从至多为一的尺度出发，至多进行
+$K$ 次更新，因而在每次采样调用时都有
+\begin{equation}\label{eq:unconditional-height-bound}
+ 0<\lambda_{ij}\le4^K.
+\end{equation}
+在一次试验中始终使用相同的结构参数，
+\begin{equation}\label{eq:counting-structural-parameters}
+ D_0=10^8(n+1)^4,\qquad p=2K+2,\qquad
+ N=n+4p\binom n2,\qquad D=100N^2D_0.
+\end{equation}
+对于每个当前的 $\lambda$，构造扩大图以及带标记的
+袋边，见 \cref{sec:enlargement}。
+
+\subsection{从一个带标记样本得到的观测量}
+以 $\lambda^+$ 表示下一个原始阶段的活动度，其中保留
+\emph{当前的}顶点尺度。若 $P$ 为逻辑完美
+匹配，或缺少一对指定顶点的逻辑匹配，
+则置
+\[
+ u(P)=b^{-\#\{e\in P:e\notin E\}}.
+\]
+因而 $\wt_{\lambda^+}(P)=u(P)\wt_\lambda(P)$，且
+\begin{equation}\label{eq:bounded-reweighting}
+ \frac12<b^{-n/2}\le u(P)\le1.
+\end{equation}
+左端的严格不等式源于
+$(1+1/n)^{n/2}<\mathrm e^{1/2}<2$.
+
+从袋图中采样一个带色完美匹配，揭示其
+各边的实边部分、虚边部分和探针部分。定义下列
+观测量，它们均在 $[0,1]$ 中，
+\begin{align*}
+ a&=\one_{\{\text{所有边均为实边}\}},\\
+ d&=\one_{\{\text{所有边均为实边}\}}u(P),\\
+ z_{ij}&=\one_{\{\text{使用探针 }ij\text{ 且其余边均为实边}\}}u(P).
+\end{align*}
+这里仅在指定事件发生时解码得到 $P$，否则观测量
+为零。在全为实边的事件上，它是一个完整的逻辑完美匹配。
+在仅有一个探针的事件上，它是一个缺少 $i,j$ 的逻辑完美匹配。
+用 $I=Z_{\rm bag}/Z'$ 表示膨胀因子。在精确的
+带标记袋分布下，各均值满足
+\begin{equation}\label{eq:observable-means}
+ \E a=\frac1I,\qquad
+ \E d=\frac{Z_{\lambda^+}}{I Z_\lambda},\qquad
+ \E z_{ij}=\frac{Z_{\lambda^+}(-ij)}{D I Z_\lambda}.
+\end{equation}
+\cref{prop:marked-laws} 中全为实边的概率给出第一个
+等式。另两个等式可由以下方法得到，将这一事件中的权重
+或者唯一探针
+恒等式 \eqref{eq:probe} 中的权重乘以 $u(P)$，再求和。特别地，
+\begin{equation}\label{eq:observable-ratios}
+ R:=\frac{Z_{j+1}}{Z_j}
+   =\frac{Z_{\lambda^+}}{Z_\lambda}
+   =\frac{\E d}{\E a},\qquad
+ g_{\lambda^+}(ij)=D\frac{\E z_{ij}}{\E d}.
+\end{equation}
+因此，一批带标记样本将同时估计下一个原始
+配分函数比值，以及选择下一组
+顶点尺度所需的双孔洞比值。
+
+\subsection{估计和恢复平衡}
+取
+\begin{equation}\label{eq:statistical-parameters}
+ \alpha=10^{-5},\qquad
+ \sigma=\min\left\{\frac\alpha{100D},\frac\eps{1000K}\right\},\qquad
+ S=\ceil{10\sigma^{-2}(n+K+1)},\qquad
+ \xi=\frac1{1000KS}.
+\end{equation}
+在每个阶段独立地重新运行采样器 $S$ 次，每次带标记
+输出的分布与精确带标记袋分布之间的全变差距离至多为 $3\xi$。
+\Cref{sec:complexity} 给出了这些运行在有界
+比特时间内的实现。用上横线表示观测量的经验均值。
+置
+\begin{equation}\label{eq:ratio-estimate}
+ \widehat R=
+ \begin{cases}\bar d/\bar a,&\bar a>0,\\1,&\bar a=0.
+ \end{cases}
+\end{equation}
+若 $\bar d>0$，构造对称数组
+\begin{equation}\label{eq:upper-estimate}
+ G_{ij}=\max\left\{\alpha,
+             \min\left\{3,D\frac{\bar z_{ij}}{\bar d}+\alpha\right\}
+                  \right\}
+ \quad (i\ne j).
+\end{equation}
+若 $\bar d=0$，则置所有 $G_{ij}=1$。下述初等平衡
+过程将很有用。
+
+\begin{lemma}\label{lem:one-pass-scaling}
+假设 $G$ 对称，且 $\alpha\le G_{ij}\le3$ 对 $i\ne j$ 成立。
+对每个顶点初始化 $v_i=2$，并按固定次序访问各个顶点，
+令
+\begin{equation}\label{eq:scale-update}
+ v_i\leftarrow\max_{j\ne i}\frac{G_{ij}}{v_j}.
+\end{equation}
+各坐标均不会增大，所有坐标的最终值都在
+$[\alpha/2,2]$ 中，且最终向量满足
+$v_i v_j\ge G_{ij}$，每一行中都至少有一处取等号。
+\end{lemma}
+\begin{proof}
+初始时所有乘积均为四，因而控制 $G$。在每次更新时，
+由可行性可知新值至多为旧值。上面的
+定义恢复了涉及 $i$ 的所有约束，保持所有其他
+约束不变。由于其他每个坐标均至多为二，
+新值至少为 $\alpha/2$。在所有涉及
+$i$ 的约束中至少有一个取等号。若相应的邻点稍后被访问，则该邻点的值只要
+减小就会违反这一取等号的约束。因此等式
+一直保持到最后。
+\end{proof}
+
+估计当前比值之后，执行这一过程并将
+$s_i$ 换为 $s_i v_i$。这些尺度用于下一个原始阶段。
+
+\paragraph{算法概要。}
+判零检验后，一次试验使用的参数为
+\cref{eq:schedule,eq:counting-structural-parameters,eq:statistical-parameters}
+中的参数以及上述初始尺度。对 $j=0,\ldots,K-1$，执行以下步骤。
+\begin{enumerate}[label=\textup{\arabic*.},leftmargin=*]
+\item 构造 $\lambda_{uv}=w^{(j)}_{uv}s_us_v$ 及其带标记袋图。
+\item 独立地获取 $S$ 个全新的带标记样本，使用
+\cref{thm:bag-sampler} 的有界比特实现。计算经验
+均值，再计算 $\widehat R_j$ 和 $G$，所用公式为
+\cref{eq:ratio-estimate,eq:upper-estimate}，包括其中
+关于分母为零的约定。
+\item 按 \eqref{eq:scale-update} 对 $G$ 作一次遍历更新，将
+$s_i$ 换为 $s_iv_i$，然后进入下一个原始阶段。
+\end{enumerate}
+本次试验返回 $Y=(n-1)!!\prod_{j=0}^{K-1}\widehat R_j$。
+最终算法按照下文的规定取各次独立试验结果的
+中位数。估计每个比值时，当前各尺度保持固定，
+因而它们对应的公共因子相消。对任意经验历史都按上述
+无条件上限执行这些相同的步骤。平衡条件仅用来
+证明各项估计均成功时相应历史的准确性。
+
+\begin{lemma}\label{lem:successful-stage}
+假设当前逻辑活动度平衡，且每个经验
+均值与其精确均值相差至多 $\sigma$。则下一阶段缩放后的
+活动度平衡，且
+\begin{equation}\label{eq:stage-relative-error}
+ \left|\frac{\widehat R}{R}-1\right|
+ \le10\sigma\le\frac\eps{100K}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+由 \cref{prop:bag-inflation} 和 \eqref{eq:bounded-reweighting}，
+\[
+ \E a\ge\frac12,\qquad \E d\ge\frac14,
+ \qquad\frac12\le R\le1.
+\]
+将完整匹配和具有两个孔洞的匹配都用
+$[1/2,1]$ 内的因子重赋权，得到
+\[
+ \frac12 g_\lambda(ij)\le g_{\lambda^+}(ij)
+                         \le2g_\lambda(ij).
+\]
+特别地，更新前各行最大值均落在 $[1/8,2]$ 内。
+记 $g^+_{ij}=g_{\lambda^+}(ij)$。由于 $\bar d\ge\E d-\sigma>0$，
+\begin{align*}
+ \left|D\frac{\bar z_{ij}}{\bar d}-g^+_{ij}\right|
+ &\le\frac{D|\bar z_{ij}-\E z_{ij}|
+              +g^+_{ij}|\bar d-\E d|}{\E d-\sigma}\\
+ &\le\frac{(D+2)\sigma}{1/4-\sigma}<\alpha.
+\end{align*}
+最后一个不等式由 $D\ge1$ 和
+$\sigma\le\alpha/(100D)$ 得出。由于 $0\le g^+_{ij}\le2$，
+\eqref{eq:upper-estimate} 中的两次截断都保持
+\begin{equation}\label{eq:upper-estimate-accuracy}
+ g^+_{ij}\le G_{ij}\le g^+_{ij}+2\alpha.
+\end{equation}
+
+在缩放过程中，每个更新过的坐标都满足
+$v_i\ge\max_jG_{ij}/2\ge1/16$。最后，新近
+缩放后的双孔洞矩阵各项都至多为一，这是由可行性和
+\eqref{eq:scaling-identities} 得出的。在每一行中选取最终取等号的一个邻点。
+对于这样一对顶点，
+\[
+ \frac{g^+_{ij}}{v_i v_j}
+ \ge1-\frac{2\alpha}{v_i v_j}
+ \ge1-512\alpha>\frac14.
+\]
+这就证明了平衡性。
+
+对于比值估计，利用 $R\ge1/2$ 和 $\bar a\ge1/2-\sigma$，
+\[
+ \left|\frac{\widehat R}{R}-1\right|
+ \le\frac{|\bar d-\E d|+R|\bar a-\E a|}
+            {R(\E a-\sigma)}
+ \le\frac{2\sigma}{(1/2)(1/2-\sigma)}
+ <10\sigma.
+\]
+\eqref{eq:stage-relative-error} 中最后的界来自
+\eqref{eq:statistical-parameters} 中的另一个选择。
+\end{proof}
+
+\subsection{成功概率和输出}
+这里使用的 Hoeffding 不等式~\cite[定理~2]{Hoeffding1963}
+具有以下形式。
+若 $X_1,\ldots,X_S$ 相互独立，取值于 $[0,1]$，且有
+共同的均值 $\mu$，则对每个 $t>0$，
+\begin{equation}\label{eq:hoeffding}
+ \Prb\left[\left|S^{-1}\sum_{i=1}^S X_i-\mu\right|>t\right]
+ \le2\exp(-2St^2).
+\end{equation}
+该定理分别应用于各个观测量。同一样本中的观测量
+无须相互独立。
+
+以先前各阶段全部成功的任一历史为条件。
+由 \cref{lem:successful-stage}，当前活动度平衡。
+对于独立的理想样本，对至多
+$n^2+2$ 个观测量使用并集界，即得失败概率至多为
+\[
+ 2(n^2+2)\exp(-2S\sigma^2)
+ \le2(n^2+2)\exp(-20(n+K+1))<\frac1{100K}.
+\]
+最后一个严格不等式可以初等地验证，因为
+$\log(200K(n^2+2))\le6+K+2n<20(n+K+1)$ 对 $n\ge2,K\ge1$ 成立。
+实际的各次全新运行可与这些理想样本耦合，
+不一致的概率至多为 $3S\xi=3/(1000K)$。
+因此，当前阶段成为首个
+失败阶段的条件概率至多为 $13/(1000K)$。对所有 $K$ 个
+阶段求和可证，整次试验的成功概率至少为
+$1-13/1000>0.9$。
+
+试验的输出为非负有理数
+\begin{equation}\label{eq:trial-output}
+ Y=(n-1)!!\prod_{j=0}^{K-1}\widehat R_j.
+\end{equation}
+在成功时，由 \cref{lem:successful-stage} 以及
+$\prod_i(1-t_i)\ge1-\sum_i t_i$（其中 $t_i\in[0,1]$）可知
+\[
+ (1-\eps/100)Z_K\le Y\le\exp(\eps/100)Z_K.
+\]
+每个使用非边的匹配的最终原始权重至多为 $b^{-K}$。
+完全图上的完美匹配至多有 $(n-1)!!\le n^{n/2}$ 个，
+因而
+\begin{equation}\label{eq:padding-bias}
+ Z(G)\le Z_K\le Z(G)+n^{n/2}b^{-K}
+             \le(1+\eps/32)Z(G).
+\end{equation}
+对 $0<\eps<1$，由此得到的下界大于
+$(1-\eps)Z(G)$，而上界至多为 $(1+\eps)Z(G)$。
+例如，$\exp(\eps/100)\le1+\eps/50$，从而
+\[
+ \exp(\eps/100)(1+\eps/32)
+ \le1+\left(\frac1{50}+\frac1{32}+\frac1{1600}\right)\eps
+ <1+\eps.
+\]
+
+为放大成功概率，令 $\ell=\ceil{\log_2(1/\delta)}$，其值通过将有理数与
+二的幂比较来计算。进行
+$r=10(\ell+1)+1$ 次独立试验，返回结果的中位数。
+试验次数为奇数。由于每次成功的概率
+至少为 $0.9$，对各次试验的成功指示变量使用 Hoeffding 不等式，
+得到成功次数少于一半的概率上界
+\[
+ \exp\bigl(-2(0.4)^2r\bigr)
+ \le\exp\bigl(-3.2(\ell+1)\bigr)
+ <2^{-\ell}\le\delta.
+\]
+只要多数试验成功，中位数就落在所需
+区间中。确定性的返回零分支在任何试验之前就已处理。
+这样就证明了
+\cref{thm:main} 的正确性和概率断言，只需再按下文所述建立
+比特实现。
+\section{有界比特实现}
+\label{sec:complexity}
+
+最后，我们给出一个经典的有限比特实现，并证明
+最坏情形界。这一论证对所有经验历史一致成立，
+包括丧失平衡性的历史。平衡条件控制
+成功试验的统计准确性，而算法中的无条件上限
+控制其运行时间。
+
+\subsection{参数和状态空间的大小}
+设 $\mathsf b$ 为二进制输入的总长度。我们采用有限图
+和两个有理数的标准显式编码。若通过二进制顶点数来指定孤立
+顶点，则在以下情形中开头就返回零，即
+$n>2|E|$。这个检验对每个具有完美匹配的非空图
+都是有效的，并保证非零分支满足 $n\le2|E|=O(\mathsf b)$。
+因此，确定性的存在性检验~\cite{Edmonds1965} 在原图上具有
+多项式比特代价。它是唯一用到的
+匹配存在性预言机。
+
+\Cref{eq:schedule-length} 给出 $K$ 关于 $\mathsf b$ 的多项式上界。
+无须使用对数，逐次计算 $b$ 的有理数幂值，
+并比较 \eqref{eq:schedule} 的两端即可得到它。参数
+$p,N,D_0,D$ 都是整数，数值大小是 $n,K$ 的多项式量级。
+该层次结构至多有
+\begin{equation}\label{eq:hierarchy-size}
+ H_{\rm tree}=N(2K+1)
+\end{equation}
+个节点，因为其各层为 $0,\ldots,2K$，每层至多有
+$N$ 个分支。带色边数小于 $N^2$。
+
+使用阶梯参数 $c,T,L,q,M,\Lambda$，取自
+\cref{eq:energy-constants,eq:ladder-parameters,eq:ladder-update-count,eq:ladder-lambda}，并记
+\[
+ t_{\rm mix}=s(\xi),
+\]
+其中 $s(\xi)$ 由 \eqref{eq:ladder-steps} 定义。结构
+参数 $N,D,K$ 在一次试验中固定不变。因此，同一个 $T$
+使每种经验历史的最终层级都不受截取影响，这是由
+\cref{eq:unconditional-height-bound,eq:ladder-global-range} 得出的。
+可以通过逐次计算 $c$ 的有理数幂值，直到定义它的
+不等式 \eqref{eq:ladder-parameters} 成立来求得它。界
+\eqref{eq:ladder-tier-bound} 是 $N,K,D$ 的多项式。
+通过将整数或有理数与二的幂比较，可以求得
+以二为底的对数的向上取整值。
+这些界及乘积状态的大小
+$q(T+1)$ 都是 $\mathsf b$ 和 $\eps^{-1}$ 的多项式。
+事实上，
+\[
+ \sigma^{-1}\le C(D+K\eps^{-1}),\qquad
+ S=O\bigl((D^2+K^2\eps^{-2})(n+K+1)\bigr),\qquad
+ \xi^{-1}=1000KS,
+\]
+其中 $C$ 为绝对常数。指数 $100$ 在 $L$ 中是固定的。
+
+上面各层级没有初始采样问题。按固定次序配对逻辑
+顶点，并用路径的铺法展开该
+匹配。所有逻辑活动度都为正，因而这给出一个可用的、
+已指派好颜色的实边完美匹配。将每个槽位都初始化为
+该匹配。混合界适用于从这一确定性乘积
+状态出发的情形。
+
+\subsection{有理数比特长度}
+我们具体说明自适应尺度为何不会引起
+算术运算量的急剧膨胀。置
+\begin{equation}\label{eq:empirical-bit-bound}
+ B_G=1+n\ceil{\log_2(n+1)}+\ceil{\log_2(S+1)}
+                      +\ceil{\log_2(D+1)}.
+\end{equation}
+以下比特界中的绝对乘法常数均
+与输入无关。
+
+每个非零的样本贡献均为 $(n/(n+1))^a$，其中
+$0\le a\le n/2$。这些分数具有公分母
+$Q=(n+1)^{n/2}$。因而，经验均值、它们的比值以及设置了上下限的
+各项 $G_{ij}$ 的分子和分母都只需 $O(B_G)$ 比特。该
+界不涉及当前各尺度。
+
+\eqref{eq:scale-update} 中的一次赋值选择一个达到最大值的指标 $j$，
+并置 $v_i=G_{ij}/v_j$。此时 $v_j$ 或者是初始值
+二，或者是先前一次更新所形成的表达式。沿着这些
+依赖关系回溯，更新指标严格减小，故得到一条
+至多含 $n$ 个因子的链。因而每个 $v_i$ 都只需 $O(nB_G)$
+比特。累积至多 $K$ 次尺度更新，每个尺度需要 $O(KnB_G)$ 个
+比特。原始活动度需要 $O(K\log(n+1))$ 比特。即使所有观测
+都不利，这些估计也适用，因为截取
+和分支约定是无条件的。
+
+瓶颈项 $B_{ij}$ 和最大值 $H_i=\max_{j\ne i}B_{ij}$
+都是从有限多个输入活动度以及一当中选出的，它们不涉及
+沿路径求和。初始化 $B_{ij}=\max\{1,\lambda_{ij}\}$，然后
+对每个顶点 $k$，对满足 $i,j\ne k$ 且互异的指标将相应的项更新为
+\[
+ B_{ij}\leftarrow\max\{B_{ij},\min\{B_{ik},B_{kj}\}\}.
+\]
+这是最大最小 Floyd--Warshall 递推式。处理完 $k$ 后，
+各项允许用已处理的顶点作为路径内部顶点。
+它使用 $O(n^3)$ 次有理数比较。路径的活动度分布只额外引入了
+比特长度为 $O(K)$ 的二的幂。袋活动度是一个实活动度与一个
+二进高度除以 $D$ 所得商的和。最后，$c^{\pm t}$ 的比特长度为
+$O(T\log(N+1))$，其中 $t\le T$。
+
+由此可知，采样器所用每条边的活动度的
+分子和分母长度至多为以下整数界
+\begin{equation}\label{eq:edge-bit-bound}
+ B_W=C_1\bigl(KnB_G+K+\ceil{\log_2(D+1)}
+                       +T\ceil{\log_2(N+1)}+1\bigr),
+\end{equation}
+其中 $C_1$ 为足够大的绝对正整数。
+至多 $N$ 个这样的活动度的乘积需要 $O(NB_W)$ 比特。在
+Metropolis 接受比值中，未知的归一化常数相消。
+因此，即使是不同层级间的圈交换也只需这样大小的有理数
+乘积。揭示实边和探针的概率
+同样是有理数，分别为实边部分除以
+合并后的活动度所得的商和探针部分对应的 $1/(DW)$。
+
+由 \cref{lem:base-refresh}，底层的动态规划使用
+长度为 $O(N\log(N+1))$ 比特的计数。其分类选择的归一化因子计数
+同样的部分补全，满足相同的界。标号和循环
+指标额外需要
+$O(\log(H_{\rm tree}+1)+\log(N+1))$ 比特，因为
+$b_{\rm tree}\le H_{\rm tree}$ 在所构造的层次结构中成立。
+因此，计算表格和采样需要多项式次
+整数运算，各整数的比特长度为多项式量级。
+
+\subsection{使用固定位数的随机选择}
+\begin{lemma}\label{lem:finite-random-choice}
+设 $p_1,\ldots,p_r$ 为和为一的非负有理数。
+选取一个均匀整数 $J\in\{0,\ldots,2^k-1\}$，恰好使用 $k$ 个
+等概率比特，并返回满足下式的最小指标 $i$，
+即 $J/2^k<\sum_{j\le i}p_j$。输出分布的全变差
+距离至多为 $2r\,2^{-k}$，这里以 $(p_i)_{i=1}^r$ 为参照分布。
+\end{lemma}
+\begin{proof}
+对任意区间 $[a,b)\subseteq[0,1)$，该区间内
+网格点 $j/2^k$ 的数目与 $2^k(b-a)$ 相差至多二。
+将这一事实应用于相继的累积概率区间，并对
+概率偏差的绝对值求和。全变差中的二分之一因子
+只会使所得的界更好。若某一结果满足 $p_i=0$，
+则相应的区间为空，永远不会返回该结果。
+\end{proof}
+
+单位活动度层级的动态规划中的精确分类选择定义了
+一个理想转移分布。实际算法实现每个此类
+选择以及每次提议选择和接受选择时，都使用
+\cref{lem:finite-random-choice} 中的固定网格。因而动态
+规划的精确性是一个计数恒等式，而在有界
+比特时间内从表格采样会产生下文推导的误差预算。
+
+链中的每次选择或者在一个显式编号的有限集上
+均匀选取，或者是 Bernoulli 选择，或者按动态规划给出的
+一列非负整数成比例地选择。对每条使用的边，最后的
+揭示是至多有三个结果的一次有理概率分类选择。
+子集与配对都是按顺序采样的，无须使用指数长度的列表。在
+$M$ 个扫描位置中均匀选择时，可对指标进行整数运算，
+无须枚举扫描位置。
+
+采样器完整运行一次，包括为其输出添加标记在内，
+随机选择次数的一个上界为
+\begin{equation}\label{eq:draw-bound}
+ R_{\rm draw}=100(t_{\rm mix}+1)(N+1)^2(K+2).
+\end{equation}
+事实上，惰性和扫描每步需要两次选择，而一次
+槽位对更新至多另需八次选择。由
+\cref{lem:base-refresh}，一次刷新至多需要
+$4(H_{\rm tree}+N+1)$ 次选择。每步都按这两个上界计算，
+再加上最终标记至多需要的 $N$ 次选择，得到
+\[
+ t_{\rm mix}\bigl(10+4(H_{\rm tree}+N+1)\bigr)+N.
+\]
+由于 $H_{\rm tree}=N(2K+1)$，这个量的上界为
+\eqref{eq:draw-bound}。故这一上界涵盖实际实现的采样器所作的所有分类
+选择。
+任何一次选择中的选项数至多为
+\begin{equation}\label{eq:option-bound}
+ R_{\rm opt}=10(M+N^2+1).
+\end{equation}
+为所有这些选择取相同的比特预算 $k$，满足
+\begin{equation}\label{eq:coin-precision}
+ 2^k\ge\frac{2R_{\rm draw}R_{\rm opt}}\xi.
+\end{equation}
+这个整数可通过倍增求得，$k$ 有多项式上界。
+由 \cref{lem:finite-random-choice}，所有条件
+模拟误差之和至多为 $\xi$。在模拟历史与精确历史
+一致期间使用逐次耦合，可知整个运行及其标记所产生的全变差误差
+至多为 $\xi$。精确核的混合
+误差至多为 $\xi$，故实际实现所得的带标记样本的分布与所需分布之间的距离至多为
+$2\xi$，特别地，至多为 $3\xi$。
+所用等概率比特的数目有确定性的上界
+$kR_{\rm draw}$。没有拒绝循环，也没有随机收敛检验。
+
+\subsection{总比特代价}
+前面的界已给出了多项式时间实现。
+为使核算明确，取一个公共比特界
+\[
+ B_* = C\bigl(NB_W+N\log(N+1)+\mathsf b
+                 +\log(M+1)+\log(t_{\rm mix}+1)
+                 +\log(\xi^{-1}+1)+1\bigr)
+\]
+其中 $C$ 是充分大的绝对常数，$B_W$ 取自
+\eqref{eq:edge-bit-bound}。特别地，$NB_W$ 控制着 $KB_G$，
+后者是将 $K$ 个经验比值相乘的比特代价。
+界 $B_*$ 涵盖以下操作所用的所有整数，
+即权重乘积、动态规划计数、累积概率选择、
+接受比较和输出乘积。刚才所述所有分类分布均
+可采用通分所得的整数权重，因此计算其
+累积和仍符合相同的界。用初等算术算法及
+Euclid 算法执行所需运算，每次运算只需 $O(B_*^3)$
+比特时间。
+
+这里有意采用一个宽松的界，
+即 $O((H_{\rm tree}+1)(N+1)^4)$ 次算术运算就能涵盖图的
+构造、底层表格以及任何一次转移或刷新。
+存储乘积状态还需要
+$O(q(T+1)N B_*)$ 比特。因此，一次试验包含全部 $K$ 个阶段和每阶段 $S$ 次
+全新运行，其比特代价有一个固定多项式上界，
+自变量为
+\[
+ K,\ S,\ t_{\rm mix},\ H_{\rm tree},\ N,\ q(T+1),\ B_*.
+\]
+例如，下列两式之和
+\[
+ CKS(t_{\rm mix}+1)(H_{\rm tree}+1)(N+1)^4B_*^3
+ \quad\text{与}\quad
+ CKSq(T+1)(N+1)B_*^3
+\]
+是算术运算、重复初始化和
+存储操作的一个有效粗上界。所列每个参数都是
+$\mathsf b$ 和 $\eps^{-1}$ 的多项式。
+$r=10(\ceil{\log_2(1/\delta)}+1)+1$ 次重复以及为选出中位数所需的有理数
+比较，只会增加一个因子，它是
+$\log\delta^{-1}$ 和输入长度的多项式。
+
+至此，已用有限过程指明全部数据结构、
+循环界以及有理数比较。每个辅助参数都有
+固定次数的多项式上界，且这个界对每个随机
+历史都成立。结合 \cref{sec:counting}，这就完成了
+\cref{thm:main} 的证明。
+\section{给定度数的子图与固定基数的匹配}
+\label{sec:prescribed-degree}
+
+我们给出 \cref{thm:main} 在计数方面的两个推论及相应的
+输出采样保证。本节的输入母图
+$G=(V,E)$ 始终为有限简单无向无权图，其顶点和
+边均显式列出，包括任何孤立顶点。仅能选取
+$E$ 中的边，故允许任意指定一些边为禁用边，只要不将其列入即可。
+计数对象为带标号的边子集，而非同构类。
+对以二进制编码的整数需求 $f=(f_v)_{v\in V}$ 和以二进制编码的
+整数 $k$，定义
+\[
+\begin{aligned}
+ \mathcal F(G,f)&=\{F\subseteq E:\deg_F(v)=f_v\text{ 对每个 }v\in V\text{ 成立}\},\\
+ \mathcal M_k(G)&=\{M\subseteq E:M\text{ 为匹配且 }|M|=k\}.
+\end{aligned}
+\]
+
+\begin{corollary}\label{cor:prescribed-degree}
+对于 $\mathcal A=\mathcal F(G,f)$ 和
+$\mathcal A=\mathcal M_k(G)$ 这两类集合族中的任意一类，均存在统一的经典随机化
+算法，具有以下保证。
+\begin{enumerate}[label=(\roman*)]
+\item 给定有理数 $0<\eps<1$ 和 $0<\delta<1/2$，计数算法
+返回一个非负有理数 $\widehat N$，满足
+\[
+ \Prb[(1-\eps)|\mathcal A|\le \widehat N\le(1+\eps)|\mathcal A|]
+ \ge1-\delta.
+\]
+若 $\mathcal A$ 为空，则必然返回零。每次执行的比特运行
+时间都是完整输入编码长度、
+$\eps^{-1}$ 和 $\log\delta^{-1}$ 的多项式。
+\item 给定有理数 $0<\tau<1$，采样算法报告不可行
+当且仅当 $\mathcal A$ 为空。否则每次执行都返回一个元素 $X$，它属于
+$\mathcal A$，且
+\[
+ \TV(\mathcal L(X),U_{\mathcal A})\le\tau,
+\]
+其中 $U_{\mathcal A}$ 为 $\mathcal A$ 上的均匀分布，且
+$\TV(\mu,\nu)=\frac12\sum_x|\mu(x)-\nu(x)|$。每次执行的比特运行时间
+都是完整输入编码长度和 $\tau^{-1}$ 的多项式。
+\end{enumerate}
+\end{corollary}
+
+我们只断言上述以全变差计、运行时间为 $\tau^{-1}$ 的多项式的采样
+保证。特别地，该陈述没有断言可进行精确
+采样或逐点近均匀采样。这一显式简单无权母图
+模型不对边权重或压缩表示的重数进行编码。
+
+\subsection{等纤维大小的归约}
+
+记 $n=|V|$、$m=|E|$ 和 $d_v=\deg_G(v)$。
+
+\paragraph{给定度数的归约。}
+我们使用 Tutte 将给定度数问题归约到完美
+匹配的方法~\cite[第~348--349 页]{Tutte1954}，保留虚设顶点的
+标号，以便明确其计数重数。
+若某个 $f_v$ 超出 $0\le f_v\le d_v$ 的范围，则该集合族为空，我们
+视情况返回零或报告不可行。对有效的需求置
+$s_v=d_v-f_v$。构造一个简单无权图 $H_f$，其中对边 $e$ 与顶点 $v$ 的每一次关联
+都设置一个带标记端口 $(v,e)$。对每条原
+边 $e=\{u,v\}$，用一条交叉边将 $(u,e)$ 连到 $(v,e)$。在每个 $v$ 处，添加
+$s_v$ 个带标号的专属虚设顶点，每个虚设顶点都与全部 $d_v$ 个位于
+$v$ 处的端口相邻。不存在其他边。标记将端口与虚设顶点区分开来，故
+$G$ 的简单性使 $H_f$ 也是简单图。其大小满足
+\[
+ |V(H_f)|=2m+\sum_v s_v=4m-\sum_v f_v\le4m,
+ \qquad
+ |E(H_f)|=m+\sum_v d_vs_v\le m+2m(n-1).
+\]
+因而这个部件是显式的，大小为母图大小的多项式。最初的
+需求检查避免了展开数值任意大的二进制需求。
+
+将 $H_f$ 的一个完美匹配投影到其所含交叉边
+对应的原边上。每个位于 $v$ 处的虚设顶点都占用一个不同的 $v$ 端口。余下的
+$f_v$ 个端口必须使用交叉边，故投影属于 $\mathcal F(G,f)$。
+反过来，一个 $f$ 因子确定其交叉边。在顶点处剩下 $s_v$ 个端口，对每个
+$v$，它们可按 $s_v!$ 种方式与带标号的虚设顶点建立双射，各
+顶点处相互独立。因此，每个因子的原像数相同，且
+\begin{equation}\label{eq:prescribed-degree-fibre}
+ C_f=\prod_v(d_v-f_v)!,\qquad Z(H_f)=C_f|\mathcal F(G,f)|.
+\end{equation}
+纤维大小可达阶乘量级，但 $\log C_f=O(m\log(n+1))$，故 $C_f$ 具有
+多项式比特长度。对于所有需求都为零的无边母图，唯一的
+因子和部件中唯一的完美匹配都为空，且
+$C_f=1$，因为 $0!=1$。由同样的对应，其余不可行的有效输入所给出的部件
+没有完美匹配。
+
+\paragraph{固定基数的归约。}
+若 $k<0$ 或 $2k>n$，则该集合族为空，故视情况返回零或报告
+不可行。否则置 $q=n-2k$。按下述方式构造 $H_k$。
+添加 $q$ 个带标号的虚设顶点到 $G$，将每个虚设顶点与每个
+原顶点相连，虚设顶点之间不添边。保留所有原
+边。所得是简单无权图，顶点数至多为 $2n$，边数至多为
+$m+n^2$。在每个完美匹配中，虚设顶点占用 $q$ 个不同的
+原顶点，而余下的 $2k$ 个原顶点恰好由
+$k$ 条母图边配对。反过来，一个 $k$ 匹配留下 $q$ 个原
+顶点，它们可以按 $q!$ 种方式与虚设顶点建立双射。因此
+\begin{equation}\label{eq:cardinality-fibre}
+ C_k=(n-2k)!,\qquad Z(H_k)=C_k|\mathcal M_k(G)|.
+\end{equation}
+这里 $\log C_k=O(n\log(n+1))$。同一个双射也涵盖 $k=0$、$2k=n$
+和 $n=k=0$ 的情形，其中使用 $0!=1$。
+
+\begin{proof}[\cref{cor:prescribed-degree}\textup{(i)} 的证明]
+将 \cref{thm:main} 应用于相应部件，并将其非负
+有理数输出除以相应的正整数 $C_f$ 或 $C_k$。
+精确计算这些阶乘之积，并执行精确的有理数
+除法，无须舍入为整数。前面给出的比特长度以及
+各部件的多项式大小保证所述的相对误差、
+置信度、必然返回零的性质及每次执行的比特界均得以保持。这就
+证明了计数断言。这些对应还使可行性
+等价于部件中完美匹配的可行性。
+\end{proof}
+
+\subsection{完美匹配的删边采样器}
+
+从计数到采样的转换使用了自归约框架，
+该框架由 Jerrum、Valiant 和 Vazirani~\cite[第~6 节]{JerrumValiantVazirani1986} 给出。
+为使每次执行都保持可行性并跟踪全变差和
+比特时间界，我们明确给出删除过程。它对
+\cref{thm:main} 的使用仅限于其中的计数保证。
+
+\begin{lemma}\label{lem:deletion-sampler}
+给定一个有限简单无向无权图 $H_0$，其中顶点
+和边均显式列出，再给定有理数 $0<\tau<1$，则存在一个
+统一的经典随机化算法，它报告不可行当且仅当
+$H_0$ 没有完美匹配。否则它在每次执行时都返回一个完美
+匹配，其输出分布与均匀完美匹配分布的全变差
+距离至多为 $\tau$。每次执行时，其比特
+运行时间都是完整输入编码
+长度和 $\tau^{-1}$ 的多项式。
+\end{lemma}
+
+\begin{proof}
+首先，用 Edmonds 的确定性多项式时间
+匹配算法~\cite{Edmonds1965} 判定完美匹配的可行性。若不可行则报告
+不可行，在原图满足
+$V(H_0)=\varnothing$ 时返回空匹配。否则置 $m_0=|E(H_0)|$ 和
+$m_*=\max\{1,m_0\}$。取
+\[
+ \eta=\gamma=\frac{\tau}{8m_*},\qquad
+ t=\min\{j\in\mathbb N:2^j\ge 8m_*/\tau\}.
+\]
+整数 $t$ 通过倍增和精确的有理数比较计算。
+
+维护一个可行的剩余图 $H$ 以及已选取的边。
+以固定的确定性次序选择第一条剩余边 $e=uv$。
+$H$ 中不含 $e$ 的完美匹配数为 $Z(H-e)$，而
+含 $e$ 的完美匹配在删去 $e$ 之后与
+$H-u-v$ 的完美匹配存在双射。精确检验两个子图的可行性。
+至少有一个子图可行。若只有一个可行，则选它。若两个均
+可行，则重新调用 \cref{thm:main} 两次，取相对误差
+$\eta$ 和失败概率 $\gamma$，得到非负有理数
+估计值 $A$（估计 $Z(H-u-v)$）和 $B$（估计 $Z(H-e)$）。若 $A+B=0$，则选
+不含该边的分支。否则置 $\widehat p=A/(A+B)$，恰好抽取 $t$ 个
+新的等概率比特作为均匀整数 $J\in\{0,\ldots,2^t-1\}$，并且选取
+含该边的分支当且仅当
+\[
+ J<\floor{2^t\widehat p}.
+\]
+将 $H$ 换为选中的子图。每当选中含该边的分支时，
+包括被迫选择的情形，都将 $e$ 加入已选边。所有比值和
+向下取整运算均为精确的有理数或整数运算。
+
+无论估计结果如何，每个选中的子图都可行。每次决策
+至少移除一条剩余边，故至多有 $m_0$ 次决策。
+当没有剩余边时，可行性迫使剩余顶点集
+为空。因而，每次执行所选取的边都构成 $H_0$ 的一个
+完美匹配。
+
+为估计误差，将此过程与理想的删除采样器比较，
+后者按精确计数比值选取含该边的分支。这些精确
+比值逐项相消，给出均匀完美匹配分布。在
+两个子图均可行的一个历史下，记二者的正计数为 $z_+$ 和
+$z_-$，令 $p=z_+/(z_++z_-)$。在两次估计均成功时，写成
+$A=z_+(1+a)$ 和 $B=z_-(1+b)$，其中 $|a|,|b|\le\eta$。则
+\[
+ |\widehat p-p|
+ =\frac{z_+z_-|a-b|}
+ {(z_++z_-)(z_+(1+a)+z_-(1+b))}
+ \le\frac{\eta}{2(1-\eta)}.
+\]
+最后一步用到 $z_+z_-\le(z_++z_-)^2/4$。每次调用均采用新的随机性，因而
+任一估计失败的条件概率至多为 $2\gamma$，
+这对每个自适应历史均成立。失败时，分支分布的全变差至多
+改变一，而二进向下取整使估计成功时的
+分支概率至多改变 $2^{-t}$。当两个真实计数均为正时，后备情形 $A+B=0$
+只会在估计失败时出现。因此
+条件分支分布的误差至多为
+\[
+ \beta=\frac{\eta}{2(1-\eta)}+2\gamma+2^{-t}.
+\]
+强制分支的误差为零。将两个删除过程耦合，直至
+它们的前缀出现分歧。由于至多有 $m_0$ 次决策，输出的
+全变差误差至多为 $m_0\beta$。由于 $\eta<1/8$ 且
+$2^{-t}\le\eta$，有 $\beta\le4\eta$，从而
+\[
+ m_0\beta\le4m_*\eta=\tau/2<\tau.
+\]
+
+至多有 $2m_0$ 次计数调用和 $2m_0+1$ 次精确可行性
+检验，全部在不大于 $H_0$ 的简单图上进行。相对
+误差的倒数为 $8m_*/\tau$，以对数计的置信度代价为
+$\log(8m_*/\tau)$。\cref{thm:main} 中对每次执行都成立的比特界也
+控制失败的调用所输出的比特长度。因此，
+精确的比值与向下取整计算、每个分支的 $t=O(\log(m_*/\tau))$ 个全新比特
+以及全部图更新，在每次执行中的比特代价都是完整输入
+长度和 $\tau^{-1}$ 的多项式。这里没有使用拒绝循环或
+随机停止准则。
+
+\end{proof}
+
+\begin{proof}[\cref{cor:prescribed-degree}\textup{(ii)} 的证明]
+对于采样，将 \cref{lem:deletion-sampler} 应用于 $H_f$ 或 $H_k$，
+解码时分别保留选中交叉边所代表的原边，
+或者去掉与虚设顶点关联的边。对部件进行精确的可行性
+检验，所得结果为不可行
+当且仅当目标集合族为空。
+均匀完美匹配投影到均匀目标分布，因为
+\eqref{eq:prescribed-degree-fibre} 和
+\eqref{eq:cardinality-fibre} 中的纤维大小对所有目标元素都相同。
+确定性的解码不会增大全变差，所用时间为多项式量级，
+无须枚举任何纤维。每个解码输出都可行，这就
+证明了采样断言。
+\end{proof}
+\raggedright\small
+\phantomsection\addcontentsline{toc}{section}{参考文献}
+\begin{thebibliography}{99}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Bez\'{a}kov\'{a} et~al.(2008)Bez\'{a}kov\'{a},
+  \v{S}tefankovi\v{c}, Vazirani, and Vigoda]{BezakovaStefankovicVaziraniVigoda2008}
+Ivona Bez\'{a}kov\'{a}, Daniel \v{S}tefankovi\v{c}, Vijay~V. Vazirani,
+  and Eric Vigoda.
+\newblock Accelerating simulated annealing for the permanent and
+  combinatorial counting problems.
+\newblock \emph{SIAM Journal on Computing}, 37\penalty0(5):\penalty0
+  1429--1454, 2008.
+\newblock \doi{10.1137/050644033}.
+译名《加速用于积和式及组合计数问题的模拟退火》。
+
+\bibitem[Cai and Liu(2020)]{CaiLiu2020}
+Jin-Yi Cai and Tianyu Liu.
+\newblock Counting perfect matchings and the eight-vertex model.
+\newblock In Artur Czumaj, Anuj Dawar, and Emanuela Merelli, editors,
+  \emph{47th International Colloquium on Automata, Languages, and Programming
+  (ICALP 2020)}, volume 168 of \emph{Leibniz International Proceedings in
+  Informatics}, pages 23:1--23:18. Schloss Dagstuhl--Leibniz-Zentrum f{\"u}r
+  Informatik, 2020.
+\newblock \doi{10.4230/LIPIcs.ICALP.2020.23}.
+\newblock URL
+  \url{https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ICALP.2020.23}.
+译名《完美匹配计数与八顶点模型》。
+
+\bibitem[Chen et~al.(2026a)Chen, Guo, Vigoda, and Yang]{ChenGuoVigodaYang2026}
+Xiaoyu Chen, Heng Guo, Eric Vigoda, and Xiongxin Yang.
+\newblock Fast FPRAS for the permanent.
+\newblock Preprint, arXiv:2609.20717v1, 2026.
+\newblock URL \url{https://arxiv.org/abs/2609.20717v1}.
+译名《积和式的快速全多项式时间随机近似方案》。
+
+\bibitem[Chen et~al.(2026b)Chen, Vigoda, and Yang]{ChenVigodaYang2026}
+Xiaoyu Chen, Eric Vigoda, and Xiongxin Yang.
+\newblock Faster FPRAS for the permanent via restricted Poincar\'e
+  inequalities and coupled flows.
+\newblock Preprint, arXiv:2608.26599v1, 2026.
+\newblock URL \url{https://arxiv.org/abs/2608.26599v1}.
+译名《利用受限庞加莱不等式和耦合流求积和式的更快全多项式时间随机近似方案》。
+
+\bibitem[Edmonds(1965)]{Edmonds1965}
+Jack Edmonds.
+\newblock Paths, trees, and flowers.
+\newblock \emph{Canadian Journal of Mathematics}, 17:\penalty0 449--467, 1965.
+\newblock \doi{10.4153/CJM-1965-045-4}.
+译名《路、树与花》。
+
+\bibitem[Efron and Stein(1981)]{EfronStein1981}
+Bradley Efron and Charles Stein.
+\newblock The jackknife estimate of variance.
+\newblock \emph{The Annals of Statistics}, 9\penalty0
+  (3):\penalty0 586--596, 1981.
+\newblock \doi{10.1214/aos/1176345462}.
+译名《方差的刀切法估计》。
+
+\bibitem[Fei et~al.(2025)Fei, Goldberg, and Lu]{FeiGoldbergLu2025}
+Yumou Fei, Leslie~Ann Goldberg, and Pinyan Lu.
+\newblock Two-state spin systems with negative interactions.
+\newblock \emph{Information and Computation}, 307:\penalty0 105340, 2025.
+\newblock \doi{10.1016/j.ic.2025.105340}.
+译名《具有负相互作用的二态自旋系统》。
+
+\bibitem[Hastings(1970)]{Hastings1970}
+W.~K. Hastings.
+\newblock Monte Carlo sampling methods using Markov chains and their applications.
+\newblock \emph{Biometrika}, 57\penalty0 (1):\penalty0 97--109, 1970.
+\newblock \doi{10.1093/biomet/57.1.97}.
+译名《利用马尔可夫链的蒙特卡罗采样方法及其应用》。
+
+\bibitem[Hoeffding(1963)]{Hoeffding1963}
+Wassily Hoeffding.
+\newblock Probability inequalities for sums of bounded random variables.
+\newblock \emph{Journal of the American Statistical Association}, 58\penalty0
+  (301):\penalty0 13--30, 1963.
+\newblock \doi{10.1080/01621459.1963.10500830}.
+译名《有界随机变量之和的概率不等式》。
+
+\bibitem[Jerrum and Sinclair(1989)]{JerrumSinclair1989}
+Mark Jerrum and Alistair Sinclair.
+\newblock Approximating the permanent.
+\newblock \emph{SIAM Journal on Computing}, 18\penalty0 (6):\penalty0
+  1149--1178, 1989.
+\newblock \doi{10.1137/0218077}.
+译名《积和式的近似计算》。
+
+\bibitem[Jerrum et~al.(2004)Jerrum, Sinclair, and
+  Vigoda]{JerrumSinclairVigoda2004}
+Mark Jerrum, Alistair Sinclair, and Eric Vigoda.
+\newblock A polynomial-time approximation algorithm for the permanent of a
+  matrix with nonnegative entries.
+\newblock \emph{Journal of the ACM}, 51\penalty0 (4):\penalty0 671--697, 2004.
+\newblock \doi{10.1145/1008731.1008738}.
+译名《非负矩阵积和式的多项式时间近似算法》。
+
+\bibitem[Jerrum et~al.(1986)Jerrum, Valiant, and Vazirani]{JerrumValiantVazirani1986}
+Mark~R. Jerrum, Leslie~G. Valiant, and Vijay~V. Vazirani.
+\newblock Random generation of combinatorial structures from a uniform
+  distribution.
+\newblock \emph{Theoretical Computer Science}, 43:\penalty0 169--188, 1986.
+\newblock \doi{10.1016/0304-3975(86)90174-X}.
+译名《按均匀分布随机生成组合结构》。
+
+\bibitem[Kasteleyn(1963)]{Kasteleyn1963}
+P.~W. Kasteleyn.
+\newblock Dimer statistics and phase transitions.
+\newblock \emph{Journal of Mathematical Physics}, 4\penalty0 (2):\penalty0
+  287--293, 1963.
+\newblock \doi{10.1063/1.1703953}.
+译名《二聚体统计与相变》。
+
+\bibitem[Metropolis et~al.(1953)Metropolis, Rosenbluth, Rosenbluth, Teller, and Teller]{MetropolisEtAl1953}
+Nicholas Metropolis, Arianna~W. Rosenbluth, Marshall~N. Rosenbluth,
+Augusta~H. Teller, and Edward Teller.
+\newblock Equation of state calculations by fast computing machines.
+\newblock \emph{The Journal of Chemical Physics}, 21\penalty0
+  (6):\penalty0 1087--1092, 1953.
+\newblock \doi{10.1063/1.1699114}.
+译名《用高速计算机计算状态方程》。
+
+\bibitem[Sinclair(1992)]{Sinclair1992}
+Alistair Sinclair.
+\newblock Improved bounds for mixing rates of Markov chains and
+  multicommodity flow.
+\newblock \emph{Combinatorics, Probability and Computing}, 1:\penalty0
+  351--370, 1992.
+\newblock URL \url{https://people.eecs.berkeley.edu/~sinclair/flow.pdf}.
+译名《马尔可夫链混合速率的改进界与多商品流》。
+
+\bibitem[{\v S}tefankovi{\v c} et~al.(2018){\v S}tefankovi{\v c}, Vigoda, and
+  Wilmes]{StefankovicVigodaWilmes2018}
+Daniel {\v S}tefankovi{\v c}, Eric Vigoda, and John Wilmes.
+\newblock On counting perfect matchings in general graphs.
+\newblock In Michael~A. Bender, Mart{\'i}n Farach-Colton, and Miguel~A.
+  Mosteiro, editors, \emph{LATIN 2018: Theoretical Informatics}, volume 10807
+  of \emph{Lecture Notes in Computer Science}, pages 873--885. Springer, 2018.
+\newblock \doi{10.1007/978-3-319-77404-6_63}.
+\newblock Full version: arXiv:1712.07504v1.
+\newblock URL \url{https://arxiv.org/abs/1712.07504v1}.
+译名《论一般图中的完美匹配计数》。另列完整版。
+
+\bibitem[Swendsen and Wang(1986)]{SwendsenWang1986}
+Robert~H. Swendsen and Jian-Sheng Wang.
+\newblock Replica Monte Carlo simulation of spin-glasses.
+\newblock \emph{Physical Review Letters}, 57\penalty0
+  (21):\penalty0 2607--2609, 1986.
+\newblock \doi{10.1103/PhysRevLett.57.2607}.
+译名《自旋玻璃的副本蒙特卡罗模拟》。
+
+\bibitem[Tutte(1954)]{Tutte1954}
+W.~T. Tutte.
+\newblock A short proof of the factor theorem for finite graphs.
+\newblock \emph{Canadian Journal of Mathematics}, 6:\penalty0 347--352, 1954.
+\newblock \doi{10.4153/CJM-1954-033-3}.
+译名《有限图因子定理的一个简短证明》。
+
+\bibitem[Valiant(1979)]{Valiant1979}
+Leslie~G. Valiant.
+\newblock The complexity of computing the permanent.
+\newblock \emph{Theoretical Computer Science}, 8\penalty0 (2):\penalty0
+  189--201, 1979.
+\newblock \doi{10.1016/0304-3975(79)90044-6}.
+译名《计算积和式的复杂性》。
+
+\bibitem[Wang and Swendsen(2005)]{WangSwendsen2005}
+Jian-Sheng Wang and Robert~H. Swendsen.
+\newblock Replica Monte Carlo simulation (revisited).
+\newblock \emph{Progress of Theoretical Physics Supplement}, 157:\penalty0
+  317--323, 2005.
+\newblock \doi{10.1143/PTPS.157.317}.
+\newblock Preprint version: \url{https://arxiv.org/abs/cond-mat/0407273v1}.
+译名《再论副本蒙特卡罗模拟》。另列预印本。
+
+\bibitem[Yi(2026)]{Yi2026}
+Zihong Yi.
+\newblock Diffuse Gaussian truncation for deterministic approximate counting.
+\newblock Preprint, arXiv:2609.04079v1, 2026.
+\newblock URL \url{https://arxiv.org/abs/2609.04079v1}.
+译名《用于确定性近似计数的弥散高斯截断》。
+
+\end{thebibliography}
+\end{document}

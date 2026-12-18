@@ -1,0 +1,238 @@
+\section{算法及其保证}
+\label{d:sec-algorithm}
+
+现在我们将上述各种构造组合成一个确定性算法。
+输入由顶点集 \(V=\{1,\ldots,n\}\) 及互异顶点对的非负
+整数重数 \(k_{\{i,j\}}\) 组成，重数用二进制
+表示，未列出的点对重数为零。也允许逐条列出平行边，
+因为可以先计算它们的
+重数。令 \(N\) 为完美匹配的数目，其中对平行
+边的不同选择加以区分。固定顶点和点对的次序，并采用
+第~\ref{d:sec-odd-cuts}~节的确定性割算法。
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
+\item \textbf{处理初等情形。}
+若 \(n=0\)，返回 \(1\)。若 \(n\) 为奇数，返回 \(0\)。
+若 \(n=2\)，返回 \(k_{\{1,2\}}\)。
+将正重数点对记录中出现的端点标号排序，
+统计不同的标号数。若出现的标号少于 \(n\) 个，则有孤立
+顶点，迫使计数为零，返回 \(0\)。
+即使 \(n\) 是以二进制给出的，这一检验也仅使用输入记录，
+且在分配任何以所有顶点或点对为指标的数组之前完成。
+
+\item \textbf{建立全部点对上的目标函数。}
+此时 \(n\ge4\) 且为偶数。使用全部 \(p=\binom n2\) 个点对坐标。
+根据式~\eqref{d:eq-completion-weights} 计算 \(b_{\max},L,\beta\)，
+并令 \(K\) 为满足 \(2^K\ge p\) 的最小非负整数。
+定义 \(\psi\) 和 \(f\)，所用的分别为式~\eqref{d:eq-dyadic-chords}
+及~\eqref{d:eq-surrogate-objective}。
+置 \(A_0=10n^2\)，按式~\eqref{d:eq-max-violation} 定义 \(w\)，
+并根据式~\eqref{d:eq-penalty-parameters} 计算 \(M_0,\Phi,D_0\)。
+置
+\[
+                 N_{\mathrm{it}}=pD_0,\qquad a^{(0)}=0\in\mathbb Z^p.
+\]
+整数向量 \(a^{(j)}\) 表示 \(x^{(j)}=a^{(j)}/D_0\)。
+
+\item \textbf{在 \(N_{\mathrm{it}}\) 个试探点处求值并更新。}
+对 \(j=0,\ldots,N_{\mathrm{it}}-1\)，执行以下步骤。
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item 将引理~\ref{d:lem-odd-cut-oracle} 用于整数容量
+\(a^{(j)}_e\)，其中每个顶点均为终端，得到一个容量最小的
+奇割 \(S_j\)。在 \(x=x^{(j)}\) 处比较
+\[
+ 0,\quad x(\delta(1))-1,\quad 1-x(\delta(1)),\quad\ldots,\quad
+ x(\delta(n))-1,\quad 1-x(\delta(n)),\quad 1-x(\delta(S_j)).
+\]
+它们的最大值为 \(w(x)\)。在这一列表中选取第一个达到
+最大值的表达式，令 \(r^{(j)}\in\{-1,0,1\}^p\) 为它的线性系数
+向量。精确计算 \(\Phi(x)\)，保留迄今为止
+最大的试探值。
+\item 在每个坐标上选取右斜率 \(\sigma_e^{(j)}\)，
+即 \(\psi\) 在 \(x_e^{(j)}\) 处的右斜率，在 \(1\) 处改用左斜率。
+置
+\[
+             g_e^{(j)}
+                =\sigma_e^{(j)}+\beta_e-M_0r_e^{(j)}.
+\]
+这些给出的就是整超梯度，
+见引理~\ref{d:lem-exact-penalty}。
+\item 按下式更新整数分子：
+\[
+ a_e^{(j+1)}
+       =\min\!\left\{D_0,\,
+             \max\{0,a_e^{(j)}+g_e^{(j)}\}\right\}
+       \qquad(e\in E(K_n)).
+\]
+\end{enumerate}
+
+\item \textbf{返回估计值。}
+令
+\[
+           R=\left\lfloor
+                  \max_{0\le j<N_{\mathrm{it}}}\Phi(x^{(j)})
+              \right\rfloor.
+\]
+若 \(R<-10n\)，返回 \(0\)。否则返回
+\[
+                      A=2^{\rho},
+             \qquad \rho=\max\{0,R-5n\}.
+\]
+\end{enumerate}
+
+步骤~3 中的斜率约定和次序解决了所有其余的
+并列情形。分子更新恰好就是
+引理~\ref{d:lem-projected-ascent} 中对 \(x^{(j)}+g^{(j)}/D_0\) 进行裁剪的那一步。
+
+\begin{proof}[定理~\ref{thm:algorithm-guarantee} 中的近似保证]
+各种初等情形都返回精确计数，故设 \(n\ge4\) 且为
+偶数，并且算法进入了优化阶段。
+由引理~\ref{d:lem-projected-ascent}、引理~\ref{d:lem-dyadic-entropy} 及
+推论~\ref{d:coarse-weighted} 分别得到
+\[
+ R\le f^*\le R+2,\qquad
+ f^*\le q^*\le f^*+n,\qquad
+ q^*-4n\le\log_2 Z_\beta\le q^*+n.
+\]
+合并它们得
+\begin{equation}
+\label{d:eq-algorithm-partition-bracket}
+       R-4n\le\log_2 Z_\beta
+              \le R+2n+2\le R+3n.
+\end{equation}
+若 \(N=0\)，则由引理~\ref{d:lem-penalized-count} 得
+\(\log_2 Z_\beta\le-20n\)，故 \(R\le-16n<-10n\)。
+若 \(N>0\)，由同一引理得 \(Z_\beta\ge1\)，故
+\(R\ge-3n>-10n\)。所以零值检验是精确的。
+
+现在设 \(N>0\)。
+由不等式 \(Z_\beta\le2N\) 及
+\(Z_\beta\ge2^{-n/2}N\)（同样来自
+引理~\ref{d:lem-penalized-count}）得到
+\begin{equation}
+\label{d:eq-algorithm-count-bracket}
+ R-5n
+   \le R-4n-1
+   \le\log_2 N
+   \le R+\frac{7n}{2}
+   \le R+4n.
+\end{equation}
+又有 \(\log_2N\ge0\)，故
+\(\rho=\max\{0,R-5n\}\le\log_2N\)。
+由于 \(\rho\ge R-5n\)，由式~\eqref{d:eq-algorithm-count-bracket} 得
+\(\log_2N-\rho\le9n\)。
+两端取指数即证 \(A\le N\le2^{9n}A=512^nA\)。
+\end{proof}
+
+\begin{proposition}[比特复杂度]
+\label{d:prop-bit-complexity}
+以上算法具有一致性和确定性，运行时间与
+输出长度均为输入比特长度的多项式量级。
+\end{proposition}
+
+\begin{proof}
+初等情形只需对输入作整数运算。
+对余下的情形，置 \(\tau=n+b_{\max}+1\)，于是 \(\tau\ge5\)。
+这些参数的比特长度为多项式量级，其数值大小本身
+也有多项式界。事实上，\(p\le\tau^2\)、\(K\le n\le\tau\)、
+\(2^K<2p\)、\(L=100\tau^3\) 且 \(A_0\le10\tau^2\)。
+因此
+\begin{equation}
+\label{d:eq-parameter-size-bounds}
+\begin{aligned}
+ M_0
+   &=p(K+L)(2+A_0)
+        \le1212\,\tau^7,\\
+ D_0
+   &=p(K+L+M_0)^2
+        \le1313^2\,\tau^{16},\\
+ N_{\mathrm{it}}
+   &=pD_0
+        \le1313^2\,\tau^{18}.
+\end{aligned}
+\end{equation}
+这里 \(K+L\le101\tau^3\) 和 \(2+A_0\le12\tau^2\) 给出第一个
+不等式，而 \(K+L+M_0\le1313\tau^7\) 给出第二个。
+每个正重数的指数由其二进制
+长度得出，即 \(\lfloor\log_2 k_e\rfloor=\operatorname{bitlen}(k_e)-1\)。
+无须对任何对数进行数值求值。
+
+更新保持
+\(a_e^{(j)}\in\{0,\ldots,D_0\}\)，因为每个超梯度坐标均为
+整数。因此每个迭代点的分母都整除 \(D_0\)。
+在非起始的二进区间上，\(\psi\) 的仿射公式为
+\((k-1)t+2^{-k}\)，而在与零相邻的区间上为 \(Kt\)。
+因此各截距的分母都整除 \(2^K\)。
+每个度数和或割之和，从而 \(w(x^{(j)})\)，其分母均
+整除 \(D_0\)。全部试探目标值可以使用同一个公分母
+\begin{equation}
+\label{d:eq-fixed-objective-denominator}
+                             Q=D_0\,2^K.
+\end{equation}
+这一分母不会随迭代次数增加或
+二进分段的改变而增大。分段比较、目标值比较
+及最后的向下取整都可以通过精确整数运算完成。
+
+为显式估计操作数的大小，注意在盒上有 \(0\le w(x)\le n\)，
+且
+\[
+        |f(x)|\le p(1+L),\qquad
+        |\Phi(x)|\le p(1+L)+nM_0,
+        \qquad x\in[0,1]^p.
+\]
+结合式~\eqref{d:eq-parameter-size-bounds} 及
+\(2^K<2p\)，由这些界可知，将目标函数各值写成
+分母为 \(Q\) 的分数时，分子大小均以 \(\tau\) 的多项式为界。
+超梯度、缩放后的容量及计数器也如此。
+因此，它们的比特长度为 \(O(\log\tau)\)。
+
+在任一试探点处，割预言机接收的容量为 \(a_e^{(j)}\)，
+不使用原重数。其总和至多为 \(pD_0\)。
+在任意一系列收缩之后，每个保留容量都是
+两个不交顶点块间的原始容量之和，块内的
+边被舍去。每条原边至多对一个保留的点对
+有贡献，故相同的总量界在整个递归期间均成立。
+由引理~\ref{d:lem-unit-mincut}，每个终端对的计算至
+多使用 \(pD_0\) 次单位增广。引理~\ref{d:lem-odd-cut-oracle} 使用
+\(O(n)\) 次递归调用，每次进行 \(O(n^2)\) 次终端对
+计算。稠密图中的剩余路径搜索需要 \(O(n^2)\) 次初等
+运算。因此，整个优化至多需要
+\[
+            O\!\left(N_{\mathrm{it}}\,n^5(pD_0+1)\right)
+                         =O(\tau^{41})
+\]
+次初等图运算及算术运算，所用整数的长度为
+\(O(\log\tau)\) 比特。标准的整数算术给出多项式
+比特界。
+
+还需估计显式整数输出的长度。
+由引理~\ref{d:lem-projected-ascent} 得 \(R\le f^*\)。
+由于 \(\psi(t)\le -t\log_2t\le1\) 在 \([0,1]\) 上成立，
+且 \(\beta_e\le b_{\max}\)，又有 \(\sum_e x_e=n/2\) 在 \(P(K_n)\) 上成立，
+故 \(f^*\le p+b_{\max}n/2\)。这个上界非负，因而
+钳位后的指数满足
+\begin{equation}
+\label{d:eq-clamped-output-size}
+ \rho=\max\{0,R-5n\}
+       \le\max\{0,R\}
+       \le\max\{0,f^*\}
+       \le p+\frac{b_{\max}n}{2}.
+\end{equation}
+因此，将 \(2^\rho\) 写成二进制整数需要
+\(O(n^2+nb_{\max}+1)\) 个比特及相同量级的运算。输出零或初等情形下的
+精确值，其长度同样为多项式量级。
+
+对于显式顶点列表，\(n\) 与 \(b_{\max}\) 均不超过
+输入比特长度。若 \(n\) 以二进制给出，
+且仅列出正重数点对记录，也有相同结论。
+步骤~1 的覆盖检验所需时间为输入比特长度的多项式量级。若它未
+返回零，则每个顶点都在记录中出现，因而 \(n\) 至多为
+正重数点对记录数的两倍。于是，在这一编码下，为全部点对分配存储空间
+以及进行优化同样只需多项式时间。
+\end{proof}
+
+定理~\ref{thm:algorithm-guarantee} 和
+命题~\ref{d:prop-bit-complexity} 既给出了近似
+保证，也给出了它的一致多项式比特实现。
+如果希望得到上估计，则 \(512^nA\) 位于 \(N\)
+和 \(512^nN\) 之间。
