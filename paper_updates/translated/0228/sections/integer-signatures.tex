@@ -1,0 +1,549 @@
+\section{整数惯性条件与软化计数}
+\label{sec:integer-signatures}
+
+我们将对所有保留的单元格使用双重表示的编码，从而得到
+软化计数的两条性质。
+第一，对大单元格求和之后，计数权重 $h_j$ 须满足
+一些可以传递到二元编码的二次不等式。第二，
+树边值在 $C(H)$ 中的边缘分布须为对数凹的，以使端点
+的可达性能够控制此前尚未处理的临近边界的违约，
+见命题~\ref{prop:contamination}。这两点都来自同一个整数
+平衡求和论证。
+
+至多一个正特征值的检验与
+Br\"and\'en 和 Huh 的 Lorentz 型多项式理论框架~\cite{BH2020} 密切相关。
+对于宽度至少为二的情形，层状分解与平衡求和的论证
+见~\cite[引理~3.2--3.3 及命题~3.4]{OpenAIExactTables2026}。
+我们按这里需要的形式证明封闭性断言，涵盖
+宽度为一的坐标对。
+
+\subsection{关于二次型投影的一个事实}
+
+我们首先给出一个将反复使用的初等事实。
+若实对称矩阵 \(Q\) 至多有一个正特征值
+且 \(u^{\mathsf T}Qu>0\)，则 \(Q\) 在如下子空间上非正，
+\[
+ \{v:v^{\mathsf T}Qu=0\}.
+\]
+事实上，该子空间中平方为正的向量与 \(u\)
+将张成一个二维正定子空间。
+因此，从任意向量 \(v\) 中减去它在 \(u\) 上的投影
+便得到
+\begin{equation}
+ v^{\mathsf T}Qv
+ \le
+ \frac{(v^{\mathsf T}Qu)^2}{u^{\mathsf T}Qu}.
+ \label{eq:signature-projection}
+\end{equation}
+反过来，若对称型在一个余维
+至多为一的子空间上非正，则它至多有一个正特征值。
+后一性质在取限制、作合同变换以及
+对大小固定的矩阵逐项取极限时均保持。
+对于取极限，这是由按序排列的特征值的连续性得出的。
+
+我们还需要投影不等式的边界情形。若
+$e^{\mathsf T}Qe=0$ 但 $Qe\ne0$，则 $Q$ 在
+$\{v:v^{\mathsf T}Qe=0\}$ 上非正。事实上，取 $w=Qe$，则
+$e^{\mathsf T}Qw=\|Qe\|^2>0$。对于充分小的 $t>0$，
+$u=e+tw$ 的平方为正。当 $v^{\mathsf T}Qe=0$ 时，
+式~\eqref{eq:signature-projection} 给出
+\[
+ v^{\mathsf T}Qv
+ \le \frac{t^2(v^{\mathsf T}Qw)^2}
+ {2t e^{\mathsf T}Qw+t^2w^{\mathsf T}Qw}\longrightarrow0.
+\]
+
+\subsection{整数坐标与平衡求和}
+
+设 \(I\) 为有限坐标集，\(m_i\) 为非负
+整数，并设 \(\mathcal L\) 为一个由 \(I\) 的子集组成的层状族，
+即任意两个成员彼此嵌套或互不相交。
+对于 \(G\in\mathcal L\)，设
+\(\psi_G:\mathbb Z\longrightarrow(0,\infty)\) 为对数凹的，即
+\[
+ \psi_G(a)^2\ge \psi_G(a-1)\psi_G(a+1)
+ \qquad(a\in\mathbb Z).
+\]
+固定一个整数 \(R\)。在总量为 \(R\) 的切片上，定义
+\begin{equation}
+ F(z)=
+ \prod_{G\in\mathcal L}
+ \psi_G\left(\sum_{i\in G}z_i\right)
+ \quad\text{若 }0\le z_i\le m_i\text{ 且 }\sum_i z_i=R,
+ \label{eq:laminar-weight}
+\end{equation}
+其余情形则置 \(F(z)=0\)。
+本小节的所有坐标和给定的向量均取整数值。
+层状族中重合的成员可通过将相应因子相乘
+而合并。
+
+选取互不相交的坐标对
+\(\{a_t,b_t\}\)，\(t\in J\)，满足
+\(m_{a_t}=m_{b_t}=M_t\)。
+对这样的坐标对\emph{在平衡条件下}求和，是指对其如下剖面求和，
+\((k,M_t-k)\)，\(0\le k\le M_t\)。
+令 \(\Phi\) 表示对
+\(J\) 中所有坐标对作平衡求和之后剩余坐标上的权重。
+其所要求的总量为
+\[
+ r=R-\sum_{t\in J}M_t.
+\]
+
+\begin{lemma}[平衡求和下的整数惯性条件]
+\label{lem:integer-signature}
+假设对每个参与求和的坐标对均有 \(M_t\ge1\)。
+对于剩余坐标上的每个盒内合法向量 \(z\)，若
+\(\sum_i z_i=r+2\)，则对称矩阵
+\begin{equation}
+ \bigl(\Phi(z-e_i-e_h)\bigr)_{i,h}
+ \quad\text{至多有一个正特征值}.
+ \label{eq:integer-removal-signature}
+\end{equation}
+该矩阵的对角元是在同一坐标
+删减两次之后的权重。不合法的删减权重为零。
+关于两次添加的相应断言也适用于所有盒内合法向量中
+总量为 \(r-2\) 的情形。
+\end{lemma}
+
+\begin{proof}
+我们先证明不作求和时关于删减的断言。
+满足 \(z_i=0\) 的坐标给出零行和零列，可以
+舍去。
+暂时用各因子的乘积求出其余各项的值，
+即使重复删减会使某个坐标变负也如此。
+这一求值是良定义的，因为各因子在
+所有整数上都有定义。
+记
+\[
+ l_G=\sum_{i\in G}z_i,
+ \qquad
+ \gamma_G=
+ \frac{\psi_G(l_G)\psi_G(l_G-2)}
+      {\psi_G(l_G-1)^2}.
+\]
+由对数凹性得 \(0<\gamma_G\le1\)。
+提取乘积在给定向量处的值，并从每个
+矩阵指标 \(i\) 提取一次删减所对应的正比值
+\[
+ \prod_{G\ni i}\frac{\psi_G(l_G-1)}{\psi_G(l_G)}.
+\]
+于是，在相差一个正常数因子和一个正对角合同变换的意义下，
+\(i,h\) 处的矩阵元为
+\(\prod_{G\supseteq\{i,h\}}\gamma_G\)。
+将各因子所对应的集合限制在保留下来的坐标上，必要时合并
+重复项。由层状性即得矩阵恒等式
+\begin{equation}
+ \left(\prod_{G\supseteq\{i,h\}}\gamma_G\right)_{i,h}
+ =
+ \mathbf 1\mathbf 1^{\mathsf T}
+ -
+ \sum_{G\in\mathcal L}
+ (1-\gamma_G)
+ \left(\prod_{\substack{G'\in\mathcal L\\G'\supsetneq G}}
+              \gamma_{G'}\right)
+ \mathbf 1_G\mathbf 1_G^{\mathsf T}.
+ \label{eq:laminar-rank-one}
+\end{equation}
+对于每个矩阵元，该恒等式来自沿同时包含两个指标的
+集合链逐项相消。
+右端是一个秩一的半正定矩阵
+减去一个半正定矩阵，故它至多有一个正
+特征值。
+尚存的唯一不合法删减情形是对给定值为一的
+坐标重复删减。
+须将它们所对应的正对角元替换为零，这
+相当于减去一个非负对角矩阵。
+这不会增加正特征值的个数。
+
+现在对参与求和的坐标对数归纳。
+假设已对某些坐标对求和，用 \(\Psi\) 表示
+对下一个容量为 \(M\ge1\) 的坐标对求和
+之前所得的权重。
+在其他坐标上固定一个盒内合法向量 \(z\)，使其总量比
+新的要求总量多二。
+对于 \(0\le k\le M\)，将归纳假设应用于向量
+\((z,k,M-k)\)。
+所得的矩阵为下式，其中将这对坐标列在最后，
+\begin{equation}
+ N_k=
+ \begin{pmatrix}
+  V_k&S(k-1)&S(k)\\
+  S(k-1)^{\mathsf T}&u_{k-1}&u_k\\
+  S(k)^{\mathsf T}&u_k&u_{k+1}
+ \end{pmatrix},
+ \label{eq:integer-summation-matrix}
+\end{equation}
+其中
+\begin{align}
+ (V_k)_{ih}&=\Psi(z-e_i-e_h,k,M-k), \notag\\
+ S(l)_i&=\Psi(z-e_i,l,M-1-l), \notag\\
+ u_k&=\Psi(z,k-1,M-1-k).
+ \label{eq:integer-summation-entries}
+\end{align}
+每个 \(N_k\) 至多有一个正特征值。
+按惯例，所有超出盒的项均为零。
+特别地，\(S(-1)=S(M)=0\)，且 \(u_k=0\) 在下述范围以外成立，
+\(1\le k\le M-1\)。
+求和后的矩阵为 $\sum_{k=0}^M V_k$。我们必须找到
+一个公共子空间，其余维至多为一，且该和在其上
+非正。直接将矩阵 $N_k$ 相加不能证明
+这一性质。
+
+若 $M=1$，置 $S=S(0)$。去掉这对坐标中的零轴后，$N_0$
+和 $N_1$ 分别具有以下形式，
+\[
+ \begin{pmatrix}V_0&S\\S^{\mathsf T}&0\end{pmatrix},
+ \qquad
+ \begin{pmatrix}V_1&S\\S^{\mathsf T}&0\end{pmatrix}.
+\]
+当 $S\ne0$ 时，刚刚证明的零轴投影结论说明
+$V_0$ 和 $V_1$ 在 $\{a:a^{\mathsf T}S=0\}$ 上均非正。
+因此，它们的和至多有一个正特征值。
+若给定向量的任一坐标 $z_i$ 为正，则
+$S_i=\Psi(z-e_i,0,0)>0$，因为该剖面具有所需的总量，且此前
+参与求和的每个坐标对都提供一个正的平衡项。因此
+$S=0$ 只能在 $z=0$ 时出现，此时所有删减都不合法，
+且 $V_0=V_1=0$。这就证明了宽度为一的情形。
+
+以下假设 $M\ge2$。
+对每个内部指标 \(k\)，均有 \(u_k>0\)，
+因为给出的各坐标在盒内合法且总量正确，
+而在此前参与求和的每个坐标对上任取平衡剖面，都能在
+原来的正因子模型中给出正项。
+
+对于更大的宽度，公共子空间由
+一次删减向量 $S(l)$ 之和确定。累积和给出辅助
+坐标，它们的贡献将逐项相消。考虑按
+原指标编号的向量 \(a\)，满足单个线性条件
+\[
+ a^{\mathsf T}\sum_{l=0}^{M-1}S(l)=0.
+\]
+定义
+\[
+ g_k=
+ \frac{a^{\mathsf T}\sum_{l=0}^{k-1}S(l)}{u_k}
+ \quad(1\le k\le M-1),
+ \qquad
+ g_k=0\quad\text{在其他情形下}.
+\]
+由 \(a\) 的端点条件以及内部指标处
+利用累积和所作的定义，得到
+\begin{equation}
+ a^{\mathsf T}S(l)=u_{l+1}g_{l+1}-u_lg_l
+ \qquad(0\le l\le M-1).
+ \label{eq:integer-cumulative}
+\end{equation}
+对于 \(v_k=(a,g_k,-g_k)\)，在型 \(N_k\) 下它与
+第一和第二个新坐标轴的乘积分别为
+\[
+ u_{k-1}(g_k-g_{k-1}),
+ \qquad
+ u_{k+1}(g_{k+1}-g_k).
+\]
+若其中任一坐标轴的平方为正，则对该轴应用
+式~\eqref{eq:signature-projection}，再加上另一个
+非负项得到
+\begin{equation}
+ v_k^{\mathsf T}N_kv_k
+ \le
+ u_{k-1}(g_k-g_{k-1})^2+
+ u_{k+1}(g_k-g_{k+1})^2.
+ \label{eq:integer-projection-bound}
+\end{equation}
+若两个坐标轴的平方均为零，则相应对角元
+\(u_{k-1},u_{k+1}\) 均为零。
+在端点情形 \(k=0,M\) 下，另一个对角元为正，因为
+\(M\ge2\)，故在剩下的情形下有 \(u_k>0\)。
+于是两个坐标轴之和的平方为 \(2u_k>0\)，且其与
+\(v_k\) 的乘积为零。
+对这个和应用式~\eqref{eq:signature-projection}，再次得到
+式~\eqref{eq:integer-projection-bound}，此时其右端
+为零。
+其中包括 \(M=2,k=1\) 的情形。
+
+将式~\eqref{eq:integer-cumulative} 代入
+式~\eqref{eq:integer-projection-bound} 并展开。含
+$g_kg_{k-1}$ 和 $g_kg_{k+1}$ 的项相消，留下
+\begin{equation}
+ a^{\mathsf T}V_ka
+ +2u_kg_k^2
+ -u_{k-1}g_{k-1}^2
+ -u_{k+1}g_{k+1}^2
+ \le0.
+ \label{eq:integer-telescoping}
+\end{equation}
+将这个不等式对 \(0\le k\le M\) 求和。
+每个内部项 \(u_kg_k^2\) 都相消，且所有外部项均为零。
+从而 \(\sum_kV_k\)，即对下一个坐标对求和后
+所需的矩阵，在一个线性泛函的核上非正。
+因此，它的正特征值个数至多为一。
+归纳完成。
+
+最后，将每个坐标在其盒内反射，
+\(z_i\mapsto m_i-z_i\)。
+集合 \(G\) 上的因子仍是正的对数凹序列，
+其自变量为 \(G\) 上的和，且经过了反向和平移。
+容量为 \(M\) 的平衡坐标对经此
+反射后仍然平衡，故反射与平衡求和可交换。
+反射后的剩余权重为
+\(\Phi^\vee(z)=\Phi(m-z)\)。
+比原总量少二的向量变为比
+反射后总量多二的向量，且
+\[
+ \Phi^\vee(m-z-e_i-e_h)=\Phi(z+e_i+e_h).
+\]
+对反射后的模型而言，关于删减的断言正好是
+原模型中关于添加的断言。
+\end{proof}
+
+引理~\ref{lem:integer-signature} 的结论对于
+这些权重的逐项极限也成立。
+本节所有求和都是有限和，所以这些极限
+与求和可交换。
+对于层状族的一个成员 $G$，要施加精确等式
+\(\sum_{i\in G}z_i=l\)，可将其相应因子乘以
+正的对数凹序列
+\[
+ u^{|\sum_{i\in G}z_i-l|},
+ \qquad 0<u<1,
+\]
+再令 \(u\downarrow0\)。
+我们只会在应用正因子论证之后取极限，
+其中也包括完成证明中的所有除法。
+
+\subsection{在软化列联表权重中的应用}
+
+回顾权重 \(h_j(x,y)\)，见式~\eqref{eq:hj}，其自变量为小单元格
+计数，总量为
+\[
+ p=\sum_{s\ \text{为小单元格}}b_s.
+\]
+这里及下文中，每个小单元格都贡献两个计数坐标，
+一个用于其行表示，另一个用于其列表示。
+
+\begin{corollary}
+\label{cor:hj-signatures}
+对 \(0\le j\le H\)，权重 \(h_j\) 的两次删减矩阵
+在每个总量为 \(p+2\) 的盒内合法向量处均至多有一个正
+特征值。
+在每个盒内合法向量处，只要总量为
+\(p-2\)，相应的两次添加矩阵也具有这一性质。
+\end{corollary}
+
+\begin{proof}
+引入有限的实际取值区间
+\([\ell_s,\ell_s+M_s]\)，每个保留的单元格各有一个这样的区间。
+对于小单元格和自由单元格，取 \([0,b_s]\)，而对于树边单元格，
+取
+\[
+ [\ell_s,\ell_s+M_s]=[-10db_s,10db_s].
+\]
+引理~\ref{lem:forest} 表明，这些树边区间包含
+定义 \(h_j\) 所需的每个补全。
+将行表示下的实际值写成 \(\ell_s+x_s\)，
+将列表示下的实际值写成 \(\ell_s+M_s-y_s\)，其中
+\(0\le x_s,y_s\le M_s\)。
+当 \(x_s+y_s=M_s\) 时，两种表示一致。
+使用完整的总量切片
+\[
+ \sum_s(x_s+y_s)=\sum_sM_s.
+\]
+
+对于行顶点或列顶点 $v$，以 $\kappa_v$ 表示其指定的
+边际和，并将其所在行或列的实际和写成
+\[
+ L_v(x,y)=
+ \begin{cases}
+ \sum_{s\ni v}(\ell_s+x_s),&v\text{ 为行},\\
+ \sum_{s\ni v}(\ell_s+M_s-y_s),&v\text{ 为列}.
+ \end{cases}
+\]
+对 $0<\alpha<1$，赋予完整总量切片上的每个盒内合法
+剖面如下正权重，
+\begin{equation}\label{eq:laminar-table-model}
+ \alpha^{\sum_{v\text{ 非根}}|L_v-\kappa_v|}
+ 2^{-\frac{jA}{H}\left(
+   \sum_{v\text{ 为根}}|L_v-\kappa_v|
+   +\sum_{t\in\mathcal T}
+      \frac{\dist(\ell_t+x_t,[0,b_t])}{b_t}\right)}.
+\end{equation}
+每个因子关于所标明的坐标和都是对数凹的。
+各行因子使用互不相交的各组 $x$ 坐标，各列因子
+使用互不相交的各组 $y$ 坐标。这两个集合族之间也
+互不相交。仅有的额外因子是树边对应的一元
+因子，每个都嵌在其行组之内。因此整个族是
+层状的。令 $\alpha\downarrow0$ 即精确施加每个非根方程，
+同时保留根和树边的惩罚。
+
+对每个大单元格的坐标对作平衡求和。
+所有参与求和的坐标对的宽度均为正。
+剩余总量为 \(p\)。
+对于该切片上的每个小单元格计数剖面及每个自由单元格
+赋值，精确的非根方程均有唯一的树边
+补全，且它位于选定的区间内，见
+引理~\ref{lem:forest}。
+因此，在实现等式的极限下，每个自由赋值都恰好贡献
+一项，所带的根和树边惩罚恰好是定义
+\(h_j\) 所用的惩罚。树边坐标不引入重数。
+关于删减的断言由
+引理~\ref{lem:integer-signature} 和取有限极限得出。
+反射所有坐标，包括参与求和的坐标在内，再用同一引理，
+就得到关于添加的断言。
+\end{proof}
+
+\subsection{树边的边缘分布与污染}
+
+对于树边单元格 \(t\)，以 \(a_t(k)\) 表示
+其实际值 \(k\) 在最终加权和下的未归一化边缘质量，这里的加权和为
+\(C(H)\)。
+具体地，
+\begin{equation}
+ a_t(k)=
+ \sum_{\substack{x_s+y_s=b_s\ \text{对每个小单元格 }s\\
+                  0\le z_e\le b_e\ \text{对每个自由单元格 }e\\
+                  z_t(x,y,z)=k}}
+ 2^{-D(x,y,z)}.
+ \label{eq:tree-marginal-definition}
+\end{equation}
+这里对整数剖面求和，约束中的树边值
+由非根方程唯一补全得到。
+特别地，\(\sum_k a_t(k)=C(H)\)。
+
+\begin{lemma}[对数凹的树边边缘分布]
+\label{lem:tree-marginal}
+对于满足 \(v<k<w\) 且 \(a_t(v),a_t(w)>0\) 的整数，有
+\begin{equation}
+ a_t(k)\ge
+ a_t(v)^{(w-k)/(w-v)}
+ a_t(w)^{(k-v)/(w-v)}.
+ \label{eq:tree-marginal-interpolation}
+\end{equation}
+从而 \(a_t\) 的正支撑是一个整数区间。
+\end{lemma}
+
+\begin{proof}
+使用有限区间表示和正权重
+式~\eqref{eq:laminar-table-model}，其中 $j=H$，且 $0<\alpha<1$。
+除 $t$ 之外，对每个单元格的坐标对作平衡求和。所有保留的单元格的
+宽度均为正，包括上界为一的小单元格在内，因而
+引理~\ref{lem:integer-signature} 适用。剩下的所需
+总量为 $M_t$。
+用 $a_{t;\alpha}(k)$ 表示保留的平衡坐标对在实际值为
+$k$ 时所得的权重，其中
+$\ell_t\le k\le\ell_t+M_t$。
+它在整个整数区间上为正，因为固定
+保留的坐标对之后，对其余所有坐标对所作的任意平衡选择均满足
+盒约束和总量切片条件，且每个因子均为正。在取极限之前
+无须精确满足非根方程。
+
+在内部取值 \(k\) 处，保留的剖面为
+\[
+ (k-\ell_t,\ \ell_t+M_t-k).
+\]
+将两个坐标都加一，就得到一个比所需总量多二的
+盒内合法向量。
+将引理~\ref{lem:integer-signature} 应用于剩下的两个
+坐标，得到矩阵
+\[
+ \begin{pmatrix}
+  a_{t;\alpha}(k-1)&a_{t;\alpha}(k)\\
+  a_{t;\alpha}(k)&a_{t;\alpha}(k+1)
+ \end{pmatrix}
+\]
+它至多有一个正特征值。
+由迹为正可知行列式非正，故
+\[
+ a_{t;\alpha}(k)^2
+ \ge a_{t;\alpha}(k-1)a_{t;\alpha}(k+1).
+\]
+这些边缘质量均为正。
+因此，它们的对数的相继
+差值不增，从而证明了区间内任意两个
+值之间的全局插值不等式。
+
+现在令 $\alpha\downarrow0$。各个和都是有限和，剩余的
+剖面满足所有非根方程。对于每个平衡的小单元格
+剖面和自由赋值，这些方程都有唯一一个树边
+补全，且它落在选定的区间内，见
+引理~\ref{lem:forest}。剩余的权重恰为 $2^{-D}$。
+从而逐项有
+\[
+ a_{t;\alpha}(k)\longrightarrow a_t(k).
+\]
+将全局插值不等式取到这一极限。
+当端点的极限质量为正时，其右端为
+正，给出式~\eqref{eq:tree-marginal-interpolation}，并排除
+支撑内部出现任何空隙的可能性。
+无须在取极限之后仅凭相邻项的不等式
+作出推断。
+\end{proof}
+
+现在可以完成软化计数与
+可行表数之间的比较。收紧容量所得到的端点可达性
+提供了下面所需的两个正的边缘质量。
+
+\begin{proof}[命题~\ref{prop:contamination} 的证明]
+将 $C(H)$ 按小单元格的平衡剖面和自由整数向量展开，
+赋予每种赋值质量 $2^{-D}$。森林方程对
+每个这样的赋值都确定一个树边向量。它表示一张可行
+表当且仅当每个根处的偏差均为零，且每个树边值
+都属于其允许的区间。这些赋值各自的质量均为
+一，故 $C(H)\ge Z\ge1$。赋值的总数为
+$\prod_{s\in\mathcal S}(b_s+1)\prod_{e\in\mathcal F}(b_e+1)\le2^K$，
+且每个质量都至多为一。
+
+若某个根处的偏差非零，或某个树边值
+距相应区间至少有 $\gamma b_t$ 之远（该区间为 $[0,b_t]$），则称该赋值为\emph{远赋值}。非零
+的根偏差为绝对值至少为一的整数。
+由于 $\gamma<1$ 且 $A\gamma\ge4K$，每个远赋值都满足
+$D\ge4K$。因此，所有远赋值的总质量至多为
+$2^K2^{-4K}=2^{-3K}\le\epsilon/128$。因为 $C(H)\ge1$，这也是
+远赋值的质量占总质量的比例的上界。
+
+对于每个树边单元格 $t$，其边缘质量满足
+\[
+\sum_{k\in\mathbb Z}a_t(k)=C(H),\qquad
+0\le a_t(k)\le2^K,\qquad a_t(0),a_t(b_t)\ge1.
+\]
+端点处的不等式来自收紧后的端点可达性，
+以及每张可行表的质量为一这一事实。
+若 $k<0$ 且 $a_t(k)>0$，则使用
+式~\eqref{eq:tree-marginal-interpolation}，从 $k$ 朝 $b_t$ 插值。
+对于每个整数
+$0\le r\le\lfloor(b_t-k)/K\rfloor$，记
+$\alpha=r/(b_t-k)\le1/K$，由端点情形和插值可得
+\[
+a_t(k+r)\ge a_t(k)^{1-\alpha}a_t(b_t)^\alpha
+\ge a_t(k)\,2^{-K\alpha}\ge\frac{a_t(k)}2.
+\]
+所有这些整数都介于 $k$ 和 $b_t$ 之间。其个数为
+$\lfloor(b_t-k)/K\rfloor+1\ge b_t/K$，因而
+$a_t(k)/C(H)\le2K/b_t$。
+
+对于另一外侧，取 $k>b_t$ 使得 $a_t(k)>0$，并
+朝零插值。每个整数
+$0\le r\le\lfloor k/K\rfloor$ 都满足
+\[
+a_t(k-r)\ge a_t(k)^{1-r/k}a_t(0)^{r/k}
+\ge a_t(k)\,2^{-Kr/k}\ge\frac{a_t(k)}2.
+\]
+这样的整数有 $\lfloor k/K\rfloor+1\ge b_t/K$ 个，得到
+同样的界 $a_t(k)/C(H)\le2K/b_t$。当下式成立时该界也成立，
+$a_t(k)=0$。
+
+在 $[0,b_t]$ 的任一外侧，到该区间的距离
+为正且严格小于 $\gamma b_t$ 的整数的个数为
+$\max\{\lceil\gamma b_t\rceil-1,0\}<\gamma b_t$。
+从而，满足
+$0<\dist(z_t,[0,b_t])<\gamma b_t$ 的质量所占的比例至多为 $4\gamma K$。
+对至多 $d$ 个树边单元格应用并集界，所得所有这些近端
+违约的比例上界为
+$4d\gamma K=\epsilon/128$。每个不可行赋值要么是远赋值，要么
+在某条树边上有这样的近端违约。我们得出
+\[
+\frac{C(H)-Z}{C(H)}\le\frac{\epsilon}{64}.
+\]
+最后，
+$C(H)\le Z/(1-\epsilon/64)\le(1+\epsilon/32)Z$ 对
+$0<\epsilon<1$ 成立，如所断言。
+\end{proof}

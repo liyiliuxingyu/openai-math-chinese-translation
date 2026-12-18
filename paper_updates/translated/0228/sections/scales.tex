@@ -1,0 +1,294 @@
+\section{紧容量与两种尺度}\label{sec:scales}
+
+我们首先将输入归约到每个坐标的界都能
+达到的情形。紧容量和最大容量生成
+森林的使用沿袭了文献~\cite{CDR2010} 中整数流的表示法。
+下述估计允许两个维数以及所有容量都发生变化。
+
+为判定可行性，构造一个有向网络，其中有一个源点、各行
+顶点与列顶点以及一个汇点。将源点到行顶点的弧的容量设为
+$r_i$，行顶点到列顶点的弧的容量设为 $b_{ij}$，
+列顶点到汇点的弧的容量设为 $c_j$。流值为
+$N=\sum_i r_i=\sum_j c_j$ 的整数流恰好对应于一张可行表，因为此时
+与源点或汇点关联的每条弧都已饱和。
+Edmonds 和
+Karp 的最短增广路算法~\cite[定理~1]{EK1972} 使用 $O(VE)$ 次增广，其中 $V$
+和 $E$ 分别是顶点数和弧数。这里的网络是
+简单图，故 $E=O(V^2)$，而上述界为 $O(V^3)$，与容量
+的数值无关。通过广度优先搜索可以在
+$O(V+E)$ 次运算内找到每条增广路。从零流开始，每次增广量取为
+最小剩余容量，从而保持整数性。所有流值和剩余容量的
+二进制长度均为多项式量级，故这就给出了对此网络的确定性
+多项式比特可行性检验。
+
+若输入不可行，则返回零。对于可行输入，令
+$\ell_s$ 和 $u_s$ 分别为
+单元格 $s$ 的最小和最大可行整数值。为求出每个极值，可在流的可行性检验中
+额外加入一个上界或下界，进行二分
+搜索。若有下界，则在应用流检验之前，将其从相应单元格
+及关联的两个边际和中减去。若剩余的
+边际和或容量为负，则立即否决待检验的这个界。
+这些搜索
+在二进制长度为多项式量级的整数上作多项式次
+运算。
+
+将每个单元格的值 $X_s$ 替换为 $X_s-\ell_s$，将其上界
+替换为 $b_s=u_s-\ell_s$，并从每个边际和中减去所有关联的最小值。
+这是原可行集与新可行集之间的双射，
+因为每张原可行表均满足其各个单元格的极值
+界，而加回各最小值就是逆映射。在新
+实例中，每个端点 $0$ 和 $b_s$ 均由某个可行表达到，
+对于不同的端点和单元格，相应的表可能不同。删去
+$b_s=0$ 的单元格。删去的单元格不提供任何选择。保留所有行
+顶点和列顶点，包括孤立顶点在内，并用 $r,c$ 表示
+新的边际和，用 $Z$ 表示保持不变的计数。
+
+设 $L$ 为定理~\ref{thm:main} 中的二进制输入长度，并
+保留原来的维数 $m,n$。固定
+\begin{equation}\label{eq:parameters}
+\begin{gathered}
+d=mn+m+n+2,\qquad
+K=20\bigl(L+d+\lceil\log_2(1/\epsilon)\rceil+1\bigr),
+\qquad \gamma=\frac{\epsilon}{512dK},\\
+A=\left\lceil\frac{4K}{\gamma}\right\rceil,\qquad
+B=16Ad^2,\qquad W=100dB,\qquad H=10Ad^2(W+1).
+\end{gathered}
+\end{equation}
+除 $\gamma$ 之外，以上参数都是正整数。
+这里 $K$ 给出对数计数尺度的上界，$\gamma$ 是树边界
+附近的相对宽度，而 $A$ 设定惩罚强度。
+参数 $B$ 是每个自由坐标上的分箱数，$W$ 区分
+大小容量，而 $H$ 既是惩罚的一个上界，又是最终的
+退火指标。由二进制编码以及收紧后的容量
+不会增大这一事实，得到
+\begin{equation}\label{eq:capacity-product}
+\prod_{s\text{ 为剩余单元格}}(b_s+1)\le 2^L\le 2^K,
+\qquad 2^{-3K}\le\frac{\epsilon}{128}.
+\end{equation}
+事实上，对于一个用 $\ell$ 个二进制数位表示的非负整数，
+从零到该数至多有 $2^\ell$ 个可能的值。对于
+第二个不等式，由 $K$ 的定义可得
+$3K\ge\log_2(128/\epsilon)$。
+对于剩余的单元格，若 $b_s<W$，则称它为\emph{小单元格}，否则称为\emph{大单元格}。
+以 $\mathcal S$ 表示全体小单元格，并置
+\[
+p=\sum_{s\in\mathcal S}b_s.
+\]
+剩余的单元格至多有 $mn<d$ 个，顶点至多有 $m+n<d$ 个，
+故 $p\le dW$。特别地，后面引入的二元槽位数
+为多项式量级。更明确地说，$d,K=O(L)$ 且
+\[
+A=O(L^3\epsilon^{-1}),\quad
+B=O(L^5\epsilon^{-1}),\quad
+W=O(L^6\epsilon^{-1}),\quad
+H=O(L^{11}\epsilon^{-2}).
+\]
+这里 $L$ 包括 $\epsilon$ 的编码，因而
+$\lceil\log_2(1/\epsilon)\rceil=O(L)$。这些界针对的是
+辅助参数的数值，而保留下来的各容量
+本身仍具有多项式量级的二进制长度。
+
+构造以行和列为顶点、
+以大单元格为边的二分图。在每个连通分支内选取
+一棵总容量最大的生成树，并选定一个根。
+孤立顶点构成一个树边集为空的连通分支。以
+$\mathcal T$ 表示这些树的并。位于
+$\mathcal T$ 之外的大单元格构成\emph{自由单元格}集 $\mathcal F$。
+将大单元格按容量递减排列，每当一条边连接
+当前两个不同的分支时，就将其加入，这样即可在
+多项式时间内构造出一片这样的森林。
+
+小单元格将具有单独的行坐标和列坐标。因此，小单元格
+对行方程与列方程的贡献将使用互不相交的
+坐标集。我们要求每个小单元格的两个
+实际取值一致，以恢复一张真正的列联表。
+
+对于每个小单元格 $s$，取整数计数
+$x_s,y_s\in\{0,\ldots,b_s\}$。它对相应行的边际和的贡献为
+$x_s$，而对相应列的边际和的贡献为 $b_s-y_s$。
+因此两个贡献一致当且仅当 $x_s+y_s=b_s$。
+例如，当 $b_s=3$ 时，剖面 $(x_s,y_s)=(2,1)$ 在
+两个端点处给出的实际值均为二，而 $(2,2)$ 给出的行值为
+二、列值为一。
+对于大单元格，两个端点处共用一个值。给定
+自由取值 $(z_e)_{e\in\mathcal F}$ 后，对
+每个非根顶点施加指定的边际和条件，并解出取值 $(z_t)_{t\in\mathcal T}$。
+如下文所证，这一问题有唯一实数解，且当自由取值为整数时，
+解也为整数。对于根 $v$，令 $\delta_v$
+为由此得到的实际关联项之和减去其指定边际和所得的差。
+定义
+\begin{equation}\label{eq:penalty}
+D(x,y,z)=A\left(
+\sum_{v\text{ 为根}}|\delta_v|
++\sum_{t\in\mathcal T}
+\frac{\dist(z_t,[0,b_t])}{b_t}
+\right).
+\end{equation}
+在该式中，$z$ 表示自由向量，树边上的值及
+根处的偏差都是由其确定的函数。分母
+$b_t$ 均为正，因为每个树边单元格都是大单元格。
+
+\begin{lemma}[森林估计]\label{lem:forest}
+对于自由单元格 $e$，连接其两端点的路径上的每个树边单元格 $t$
+均满足 $b_e\le b_t$。对于每个盒内合法的小单元格整数剖面
+$(x,y)$ 以及每个实自由向量
+$z\in\prod_{e\in\mathcal F}[0,b_e+1]$，非根方程均有
+唯一解。当 $z$ 为整数向量时，该解为整数解，且
+根处的偏差与 $z$ 无关。
+
+对于收紧后的实例的任意固定可行表 $X^*$，有
+\begin{equation}\label{eq:forest-displacement}
+|z_t-X^*_t|\le4db_t\quad(t\in\mathcal T),
+\qquad
+\sum_{v\text{ 为根}}|\delta_v|\le2dW.
+\end{equation}
+从而在整个扩展后的自由变量盒内，
+\[
+0\le D\le H,\qquad
+z_t\in[-10db_t,10db_t]\quad(t\in\mathcal T).
+\]
+固定 $(x,y)$，置 $u_e=z_e/(b_e+1)$。作为 $u$ 的函数，
+惩罚 $D$ 在 $[0,1]^{\mathcal F}$ 上是凸的，且满足
+\begin{equation}\label{eq:forest-lipschitz}
+|D(x,y,u)-D(x,y,u')|
+\le2Ad^2\|u-u'\|_\infty.
+\end{equation}
+若自由单元格集为空，则定义域是单点集，最后一个界
+按通常约定自动成立。
+\end{lemma}
+
+\begin{proof}
+若某条自由边的容量大于其路径上某条树边的容量，
+则交换这两条边会增加树的总容量。
+这就证明了路径不等式。由叶节点消去法可证
+非根方程组解的存在性和唯一性。在一个非根叶节点处，其边际和
+方程确定了它通往父节点的边的值，之后就可以
+去掉该顶点。同一过程证明了解的整数性，也证明所有
+树边值都是自由取值的仿射函数。在最后剩下的顶点，即
+根处，不施加任何方程。对于单点分支，
+既没有未知的树边值，也没有非根方程。
+
+改变一个自由取值会影响其所在树路径上的树边值。
+小单元格剖面需要更谨慎地处理，因为其两种表示下的实际取值未必
+一致，故必须按关联关系计入其贡献，不能像
+普通流那样将它们相消。下面的割恒等式明确给出了
+这两种影响。
+给行顶点赋予符号 $\sigma_v=1$，给列顶点赋予符号
+$\sigma_v=-1$。对于小单元格的一个关联 $(v,s)$，令
+\[
+a_{v,s}=\begin{cases}
+x_s,&v\text{ 为 }s\text{ 所在的行},\\
+b_s-y_s,&v\text{ 为 }s\text{ 所在的列},
+\end{cases}
+\qquad
+\Delta a_{v,s}=a_{v,s}-X^*_s.
+\]
+对大单元格，记 $\Delta z_e=z_e-X^*_e$，这一记号也涵盖已解出取值的
+树边单元格。去掉一条树边 $t$，令 $U_t$
+为远离根的一侧的顶点集，令 $v_t$ 为
+$t$ 在 $U_t$ 内的端点。将非根边际和方程之差
+在 $U_t$ 上按符号 $\sigma_v$ 求和。内部的大单元格边
+相消。以 $v(e,U_t)$ 表示落在 $U_t$ 中的那个自由边端点，
+这里的自由边跨越该割，故此端点唯一。所得结果为
+\begin{equation}\label{eq:forest-cut}
+\sigma_{v_t}\Delta z_t
+=-\sum_{\substack{e\in\mathcal F\\e\text{ 跨越 }U_t}}
+\sigma_{v(e,U_t)}\Delta z_e
+-\sum_{\substack{s\in\mathcal S,\ v\in U_t\\v\text{ 关联于 }s}}
+\sigma_v\Delta a_{v,s}.
+\end{equation}
+最后一个和遍及各个关联。若一条
+小单元格边的两个端点均在 $U_t$ 中，则它的两个关联均计入其中。对于不平衡剖面，
+相应的两个取值可以不同。
+
+对每条跨割的自由边，$t$ 都在其树路径上。因此
+$|\Delta z_e|\le b_e+1\le2b_t$ 即使在扩展后的实自由变量盒内也成立。
+小单元格的每个关联均满足
+$|\Delta a_{v,s}|\le b_s<W\le b_t$。至多有 $d$ 条自由
+边以及 $2d$ 个小单元格的关联。由式~\eqref{eq:forest-cut}
+即得 $|\Delta z_t|\le4db_t$。
+
+对于整个大单元格连通分支 $U$，设其根为 $v_0$，则类似的
+带符号求和消去每个大单元格的贡献，给出
+\[
+\sigma_{v_0}\delta_{v_0}
+=\sum_{\substack{s\in\mathcal S,\ v\in U\\v\text{ 关联于 }s}}
+\sigma_v\Delta a_{v,s}.
+\]
+这就证明了根处偏差与所有自由取值无关，这也适用于单点
+分支。对所有分支的偏差的绝对值求和，得到
+$\sum_{v_0}|\delta_{v_0}|\le2\sum_{s\in\mathcal S}b_s\le2dW$。
+由于 $X^*_t\in[0,b_t]$，由位移界可推出
+\[
+0\le D\le A(2dW+4d^2)\le10Ad^2(W+1)=H.
+\]
+该界还说明 $z_t$ 位于
+$[-4db_t,(4d+1)b_t]\subseteq[-10db_t,10db_t]$。
+
+最后，对于小单元格剖面相同的两个自由向量，将相应的式~\eqref{eq:forest-cut}
+相减。在归一化坐标下，跨割边的每个系数为
+$\pm(b_e+1)$，其绝对值
+除以 $b_t$ 后至多为二。于是
+\[
+\frac{|z_t(u)-z_t(u')|}{b_t}
+\le2d\|u-u'\|_\infty.
+\]
+到区间的距离是凸函数，且为 1-Lipschitz 函数。将其与
+仿射的树边值复合，再将至多 $d$ 个树边项求和，就证明了
+凸性和式~\eqref{eq:forest-lipschitz}，因为根对应的各项
+关于自由坐标为常数。
+\end{proof}
+
+定义小单元格剖面的定义域
+\[
+\mathcal P=\left\{(x,y)\in\prod_{s\in\mathcal S}
+\{0,\ldots,b_s\}^2:
+\sum_{s\in\mathcal S}(x_s+y_s)=p\right\}.
+\]
+对于每个整数 $j\in\{0,\ldots,H\}$，置
+\begin{equation}\label{eq:hj}
+h_j(x,y)=
+\sum_{z\in\prod_{e\in\mathcal F}\{0,\ldots,b_e\}}
+2^{-jD(x,y,z)/H},\qquad (x,y)\in\mathcal P.
+\end{equation}
+需要时，将 $h_j$ 在 $\mathcal P$ 之外按零延拓。在
+$\mathcal P$ 上它严格为正，包括在不平衡
+剖面处。采用空积约定，置
+$M_f=\prod_{e\in\mathcal F}(b_e+1)$。引理~\ref{lem:forest} 给出
+\[
+M_f2^{-j}\le h_j(x,y)\le M_f.
+\]
+空的自由块贡献一项，值为 $2^{-jD(x,y)/H}$。
+若没有小单元格，则 $p=0$，且 $\mathcal P$ 仅包含
+空剖面。
+
+我们所关注的配分函数为
+\begin{equation}\label{eq:Cj}
+C(j)=\sum_{\substack{(x,y)\in\mathcal P\\
+x_s+y_s=b_s\ (s\in\mathcal S)}}h_j(x,y).
+\end{equation}
+特别地，
+$C(0)=M_f\prod_{s\in\mathcal S}(b_s+1)$ 可以显式计算。
+式~\eqref{eq:hj} 和式~\eqref{eq:Cj} 定义的是数学上的有限
+和。第~\ref{sec:evaluation} 节和随后的退火
+算法通过对二进制表示进行多项式次运算
+估计这些量，无须枚举自由变量的取值范围或
+小单元格剖面的定义域。
+第~\ref{sec:algorithm} 节的外层计数算法估计如下恒等式中的相邻比值，
+\[
+ C(H)=C(0)\prod_{j=0}^{H-1}\frac{C(j+1)}{C(j)}.
+\]
+
+\begin{proposition}[污染界]\label{prop:contamination}
+对于收紧后的可行实例，
+\[
+Z\le C(H)\le(1+\epsilon/32)Z.
+\]
+\end{proposition}
+
+下界来自给每张可行表赋权一的计数。为求
+上界，强惩罚可立即控制根处的违约以及
+树边上的大幅违约，而对于刚刚超出区间的树边值，则需要
+一个边缘分布估计。我们将在下文证明这一估计并完成
+命题~\ref{prop:contamination} 的证明，详见
+第~\ref{sec:integer-signatures} 节。

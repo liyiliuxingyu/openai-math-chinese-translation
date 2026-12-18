@@ -4,9 +4,9 @@ OpenAI math 中文全译工程与 Dot 对话全部续作工程文件，含原稿
 
 ## 论文全译进度
 
-[第 113–227 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [752 篇逐篇状态及单列旧稿](paper_updates/catalogue-752.csv) · [最新接续位置](paper_updates/progress.json)
+[第 113–231 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [752 篇逐篇状态及单列旧稿](paper_updates/catalogue-752.csv) · [最新接续位置](paper_updates/progress.json)
 
-第 001–227 篇已译完，合订本共 10,036 页。最新单行本为[第 227 篇《任意边际和列联表的精确均匀采样》](paper_updates/output/227_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 525 篇，另列旧稿《VP 与 VNP 不同》。下一篇为[第 228 篇《单元格有界列联表的全多项式时间随机近似方案》](paper_updates/next-228.json)。
+第 001–231 篇已译完，合订本共 10,125 页。最新单行本为[第 231 篇《非交换有理公式的多项式规模命中列表》](paper_updates/output/231_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 521 篇，另列旧稿《VP 与 VNP 不同》。下一篇为[第 232 篇《均匀最稀疏割的常数因子近似困难性》](paper_updates/next-232.json)。
 
 [统一术语表](paper_updates/glossary.tsv) · [检查和恢复](MAINTENANCE.md) · [已发布的版本](https://github.com/liyiliuxingyu/openai-math-chinese-translation/releases)
 

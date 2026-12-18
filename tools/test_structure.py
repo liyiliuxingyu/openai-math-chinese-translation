@@ -3,6 +3,26 @@ import unittest
 from structure import features, doubled_comparison, manuscript_title, paragraphs, preamble, tikz_prose
 
 
+class HittingListChecks(unittest.TestCase):
+    def test_word_predicate_keeps_alphabet_and_length(self):
+        a = r"\[\{h_w:w\text{ is a word on }[n],\ |w|\leq D\}\]"
+        b = r"\[\{h_w:w\text{ 是字母表 }[n]\text{ 上的字},\ |w|\leq D\}\]"
+        self.assertEqual(features(a), features(b))
+        for before, after in (("[n]", "[m]"), (r"\leq", r"\geq"), ("h_w", "h_v")):
+            self.assertNotEqual(features(a), features(b.replace(before, after)))
+
+    def test_arrow_and_axis_keep_formula_and_direction(self):
+        a = r"""\begin{tikzpicture}
+        \draw[->] (bounds) -- node[above] {explicit rational entries; $d\le2ns^2$} (tuple);
+        \draw[->] (-.2,-2)--(6.6,-2) node[right] {order in $z-i$};
+        \end{tikzpicture}"""
+        b = a.replace("explicit rational entries; ", "显式有理数矩阵元，").replace(
+            "order in $z-i$", "关于 $z-i$ 的阶")
+        self.assertEqual(features(a), features(b))
+        for before, after in ((r"\le", r"\ge"), ("z-i", "z+i"), ("->", "<-")):
+            self.assertNotEqual(features(a), features(b.replace(before, after)))
+
+
 class TableChecks(unittest.TestCase):
     def test_chinese_word_order(self):
         a = r"\begin{tabular}{cc} F & degree $n$ over $X$ \\ \end{tabular}"

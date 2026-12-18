@@ -135,6 +135,15 @@ def doubled_comparison(s):
 
 
 def features(s):
+    # 0231: only the axis description changes alongside the same variable.
+    s = s.replace("node[right] {关于 $z-i$ 的阶};", "node[right] {order in $z-i$};")
+    # 0230: keep the letters and set bound fixed when translating the
+    # word predicate. Inline TikZ edge labels are separate from \node.
+    s = s.replace(r"w\text{ 是字母表 }[n]\text{ 上的字}", r"w\text{ is a word on }[n]")
+    s = s.replace(r"node[above] {显式有理数矩阵元，$d\le2ns^2$}",
+                  r"node[above] {explicit rational entries; $d\le2ns^2$}")
+    s = s.replace(r"node[above] {路径} (paths)", r"node[above] {paths} (paths)")
+    s = s.replace(r"node[above] {字的积分} (series)", r"node[above] {word integrals} (series)")
     # 0226–0228: match the inline arrow label, possessive and hyphenated
     # prose, and translated qualifiers in the summation limits.
     s = s.replace(r"node[midway,right=3pt] {公共前缀}", r"node[midway,right=3pt] {common prefix}")
@@ -769,7 +778,8 @@ def compare(original, translated, *, pending=()):
                 # Skip only the options, not the nodes or any caption.
                 tikz_prose(x)):
                 errors.append([name, idx, "untranslated block"])
-            if any(re.search(r"[A-Za-z]{3}", re.sub(r"\\(?:quad|qquad|strut)\b", "", MATH.sub("", label))) and not HAN.search(tr)
+            if any(not (label == tr == r"\lab" and r"\foreach \y/\lab in {2/{$R$},1/{$\sigma(R)$},0/{$\sigma(R)-R$}}" in x)
+                   and re.search(r"[A-Za-z]{3}", re.sub(r"\\(?:quad|qquad|strut)\b", "", MATH.sub("", label))) and not HAN.search(tr)
                    for (_, label), (_, tr) in zip(NODE.findall(x), NODE.findall(y))):
                 errors.append([name, idx, "untranslated TikZ node"])
             if any(not HAN.search(c) for c in re.findall(r"\\caption\{([^\n]*)", y)):

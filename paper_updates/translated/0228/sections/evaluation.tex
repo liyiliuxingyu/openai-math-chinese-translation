@@ -1,0 +1,369 @@
+\section{权重的有界近似算法}
+\label{sec:evaluation}
+
+无法在多项式时间内枚举式~\eqref{eq:hj} 中自由的大单元格坐标的取值。我们改为把每个坐标的取值范围划分为多项式个区间，
+并在所得的乘积网格上采样。经缩放的自由坐标、软化约束和网格游走见于 Dyer、Kannan 和 Mount~\cite{DKM1997} 处理稠密列联表的方法。Morris~\cite{Morris2002} 进一步发展了相关的几何舍入方法。
+下文完整给出加权分箱构造，包括几何估计、箱内点数修正和有限比特实现。
+
+\begin{samepage}
+\begin{proposition}[权重求值]
+\label{prop:weight-oracle}
+固定一个盒内合法的小单元格计数剖面 $(x,y)$，其总量为 $p$，
+再固定整数 $0\le j\le H$ 及有理参数 $0<\xi_{\mathrm{in}},\theta<1/4$。
+存在一个随机化过程，返回正有理数 $\widehat h$，使得
+\[
+ \mathbb P\left[
+  (1-\xi_{\mathrm{in}})h_j(x,y)\le\widehat h
+       \le(1+\xi_{\mathrm{in}})h_j(x,y)
+ \right]\ge1-\theta.
+\]
+每次执行的比特成本均以一个固定多项式为界，
+其自变量为 $L,\epsilon^{-1},\xi_{\mathrm{in}}^{-1},\theta^{-1}$ 及各参数的编码长度。
+若 $M_f=\prod_{s\ \text{为自由单元格}}(b_s+1)$，则每次返回的值都满足
+\begin{equation}
+ \frac{M_f2^{-j}}{16}\le\widehat h\le8M_f.
+ \label{eq:oracle-unconditional-range}
+\end{equation}
+特别地，正性和表示长度的上界均不依赖于统计上成功这一事件。
+\end{proposition}
+\end{samepage}
+
+\subsection{分箱与可比的连续密度}
+
+在整个构造中固定 $(x,y)$。设 $e$ 为自由单元格的个数。我们先叙述正维情形，情形 $e=0$ 将在下文讨论。
+在 $[0,B]^e$ 上，用 $D(v)$ 表示自由取值 $z_s=(b_s+1)v_s/B$ 对应的惩罚。
+由引理~\ref{lem:forest} 得到
+\begin{equation}
+ 0\le D(v)\le H,
+ \qquad
+ |D(v)-D(w)|\le\frac{2Ad^2}{B}\|v-w\|_\infty
+                   =\frac18\|v-w\|_\infty.
+ \label{eq:scaled-penalty-bounds}
+\end{equation}
+函数 $D$ 是凸的。
+
+令 $\mathcal V=\{0,\ldots,B-1\}^e$ 为分箱指标集。
+将整数自由向量 $z$ 分到各坐标为 $\lfloor Bz_s/(b_s+1)\rfloor$ 的箱中。
+用 $I_v$ 表示由此得到的整数区间的笛卡儿积。对于满足 $N=b_s+1$ 的坐标，与分箱指标 $v_s$ 对应的区间为
+\[
+ \left\{\left\lceil\frac{Nv_s}{B}\right\rceil,
+ \ldots,
+ \left\lceil\frac{N(v_s+1)}{B}\right\rceil-1\right\}.
+\]
+其基数与 $N/B$ 之差的绝对值至多为一。由于自由单元格都是大单元格，故 $N\ge W=100dB$，从而每个区间均非空。定义
+\[
+ \alpha_v=\frac{B^e|I_v|}{M_f}.
+\]
+每个坐标贡献一个落在 $[1-1/(100d),1+1/(100d)]$ 内的因子。至多有 $d$ 个坐标，因此
+\begin{equation}
+ \frac12\le\alpha_v\le2.
+ \label{eq:bin-populations}
+\end{equation}
+各区间和 $\alpha_v$ 通过整数运算求出。
+
+对整数 $0\le a\le j$，置
+\[
+ V_a(v)=2^{-\lfloor aD(v)/H\rfloor},
+ \qquad
+ \varrho_a(w)=2^{-aD(w)/H}\quad(w\in[0,B]^e).
+\]
+密度 $\varrho_a$ 为正且对数凹。它的以二为底的对数关于上确界范数的 Lipschitz 常数至多为 $1/8$，
+因而也至多为一。将后一较弱的界与向下取整结合，在下角点为 $v$ 的单位箱上得到
+\begin{equation}
+ \frac{V_a(v)}4\le\varrho_a(w)\le2V_a(v).
+ \label{eq:bin-density-comparison}
+\end{equation}
+由连续性，同样的不等式在边界点处也成立。
+
+\subsection{估计量及其箱内点数修正}
+
+对 $0\le a\le j$，定义分箱配分函数与分布如下。
+\[
+ S_a=\sum_{v\in\mathcal V}V_a(v),\qquad
+ \pi_a(v)=\frac{V_a(v)}{S_a}.
+\]
+二进有理权重 $V_a$ 将使我们能用有限比特精确实现 Metropolis 接受步骤。其归一化常数可通过相邻比值来估计。
+对 $0\le a<j$，可观测量
+\[
+ R_a(v)=\frac{V_{a+1}(v)}{V_a(v)}
+\]
+的期望为 $S_{a+1}/S_a$，这里采用分布 $\pi_a$。它的取值为 $1/2$ 或一，
+这是因为 $0\le D/H\le1$ 使向下取整后的指数增量为零或一。
+
+为作最后的修正，先抽取 $v$，所用分布为 $\pi_j$，再均匀抽取整数点 $z\in I_v$，
+用 $s$ 表示它在立方体中的坐标，即 $s_u=Bz_u/(b_u+1)$。采用
+\begin{equation}
+ T(v,z)=\alpha_v\frac{2^{-jD(s)/H}}{V_j(v)}.
+ \label{eq:oracle-correction}
+\end{equation}
+由式~\eqref{eq:bin-populations} 和式~\eqref{eq:bin-density-comparison} 可知 $1/8\le T\le4$。
+因子 $\alpha_v$ 对所选箱中整数点的数目作了修正。于是，修正项的精确期望为
+\[
+ \mathbb E T
+ =\frac{1}{S_j}\sum_v\frac{\alpha_v}{|I_v|}
+                         \sum_{z\in I_v}2^{-jD(s)/H}
+ =\frac{B^eh_j(x,y)}{M_fS_j}.
+\]
+由于 $S_0=B^e$，以下恒等式
+\begin{equation}
+ M_f\left(\prod_{a=0}^{j-1}\mathbb E_{\pi_a}R_a\right)
+       \mathbb E T=h_j(x,y)
+ \label{eq:oracle-telescope}
+\end{equation}
+确定了估计量。对每个期望，重新抽取一组独立样本，用其平均值近似该期望，再将 $j+1$ 个平均值的乘积乘以 $M_f$。
+
+\subsection{插值与电导}
+
+现在只需在误差受控且工作量有界的条件下从分箱分布 $\pi_a$ 采样。我们采用局部 Metropolis 游走。
+连续密度 $\varrho_a$ 提供了给出混合时间上界所需的割扩张估计，无须对该密度本身采样。
+我们先证明几何论证中用到的 Pr\'ekopa--Leindler 插值不等式~\cite{Leindler1972,Prekopa1973} 在有限多个盒的情形下的形式。
+以下引理中的积分均关于 Lebesgue 测度。
+
+\begin{lemma}[积分插值]
+\label{lem:integral-interpolation}
+设 $S_0,S_1,S_2$ 各为有限多个边与坐标轴平行的有界开盒的并，且都包含在同一紧盒中。设 $0<t<1$，
+并假设 $(1-t)S_1+tS_2\subseteq S_0$。设 $f_0,f_1,f_2$ 是该紧盒上的正连续函数，满足
+\[
+ f_0((1-t)x+ty)\ge f_1(x)^{1-t}f_2(y)^t
+ \qquad(x\in S_1,\ y\in S_2).
+\]
+则
+\[
+ \int_{S_0}f_0\ge
+ \left(\int_{S_1}f_1\right)^{1-t}
+ \left(\int_{S_2}f_2\right)^t.
+\]
+\end{lemma}
+
+\begin{proof}
+在一维时，记 $A_i=\int_{S_i}f_i$，其中 $i=1,2$。若某一源的质量为零，则结论显然。
+设 $x(u),y(u)$ 为两个归一化源密度的递增分位数函数，$0<u<1$。除有限多个分割参数值外，它们连续可微，且
+\[
+ x'(u)=\frac{A_1}{f_1(x(u))},
+ \qquad y'(u)=\frac{A_2}{f_2(y(u))}.
+\]
+映射 $z(u)=(1-t)x(u)+ty(u)$ 递增。各光滑段的像互不相交且包含在 $S_0$ 中，
+跳跃只会略去目标积分中的非负贡献。在这些光滑段上作变量代换，再应用加权算术平均数与几何平均数不等式，得到
+\begin{align*}
+ \int_{S_0}f_0
+ &\ge\int_0^1 f_0(z(u))
+ \left((1-t)\frac{A_1}{f_1(x(u))}
+             +t\frac{A_2}{f_2(y(u))}\right)\,du\\
+ &\ge\int_0^1 A_1^{1-t}A_2^t\,du
+  =A_1^{1-t}A_2^t.
+\end{align*}
+这个论证也允许使用非负的分段连续密度，其上有有限多个取值为零的区间，只须各非零段上的密度有上界且有严格正的下界。
+
+为对维数作归纳，固定两个源的第一坐标 $x_1,y_1$，置 $z_1=(1-t)x_1+ty_1$。
+相应切片在低一维的空间中满足同样的集合包含关系和插值假设。于是由归纳假设可知，对切片积分所得的三个边际积分满足一维插值不等式。
+在有限多个盒的端点处划分第一坐标轴。在所得的每个区间上，各切片的定义域恒定。由函数在环境紧盒上的正性与连续性可知，
+每个非零边际函数在该区间上连续、有界且有严格正的下界。因此，刚才证明的一维论证适用于这些边际函数。逐次积分即得结论。
+\end{proof}
+
+在 $\mathcal V$ 上使用权重为 $V_a$ 的 Metropolis 链。对于每个带符号的坐标方向，
+以概率 $2^{-\lceil\log_2(4d)\rceil}$ 提议沿该方向移动。
+遇到未用作方向提议的结果或落在 $\mathcal V$ 之外的提议时，均停留在原处。
+合法提议以概率 $\min\{1,V_a(w)/V_a(v)\}$ 被接受。该链关于 $\pi_a$ 可逆。
+由于各方向提议的总概率至多为 $1/2$，它具有惰性。
+
+\begin{lemma}[分箱电导]
+\label{lem:bin-conductance}
+当 $e\ge1$ 时，对该链的每个非平凡割，用平稳流量除以割两侧平稳质量中的较小者，所得比值至少为
+\[
+ \kappa=\frac{1}{10^4d^2B}.
+\]
+\end{lemma}
+
+\begin{proof}
+用 $\mu$ 表示关于 $\varrho_a$ 在 $D_0=(0,B)^e$ 上所作的未归一化积分。固定一个割，
+令 $S$ 为连续质量较小的一侧所有开单位箱的并。网格超平面的质量为零，故 $\mu(S)\le\mu(D_0)/2$。置
+\[
+ t=\frac{1}{4dB},\qquad r=tB=\frac{1}{4d},
+ \qquad M=(1-t)S+tD_0.
+\]
+集合 $M$ 是有限多个开盒的并，并且包含 $S$。应用引理~\ref{lem:integral-interpolation}，
+三个函数均取为 $\varrho_a$，得到
+\begin{equation}
+ \mu(M\setminus S)\ge(2^t-1)\mu(S)\ge\frac t2\mu(S).
+ \label{eq:bin-expansion}
+\end{equation}
+
+我们用割面邻域覆盖新增的质量。考虑不在网格超平面上的点 $z\in M\setminus S$，
+选取 $x\in S$ 和 $y\in D_0$，使得 $z=(1-t)x+ty$。
+从 $x$ 到 $z$ 的线段按上确界范数计算的长度小于 $r$。在某次穿越网格时，线段进入与离开的箱分属割的两侧。
+若多个坐标同时越过分界，就在这两个箱之间每次翻转其中一个坐标。所有中间箱都与穿越点关联且位于立方体内。
+至少有一对相继出现的箱位于割的两侧。二者的闭公共面包含穿越点，
+故 $z$ 到某个实际由沿坐标轴相邻的箱形成的割面的上确界距离不超过 $r$。
+
+这就证明了，除网格超平面构成的零测集外，新增部分包含于各割面半径为 $r$ 的邻域之并。这里无须按关联箱数计入重数。
+即使 $S$ 不连通，论证也不变。线段始终在环境开立方体内，而将面邻域与该立方体取交只会使体积减小或保持不变。
+
+每个面邻域的体积至多为
+\[
+ 2r(1+2r)^{e-1}
+ =\frac{1}{2d}\left(1+\frac{1}{2d}\right)^{e-1}\le1.
+\]
+其中每一点到两个相邻箱的下角点的上确界距离均不超过 $1+r$。因此，
+由对数的 Lipschitz 界和 $\varrho_a(v)\le V_a(v)$，分别对这两个相邻的角点，
+都可得到该点密度的上界 $2^{1+r}V_a(v)\le4V_a(v)$。于是，
+若 $F$ 是对所有割边求 $\min\{V_a(v),V_a(w)\}$ 之和，
+则由上述覆盖可得 $\mu(M\setminus S)\le4F$。
+
+设 $m$ 为两侧未归一化离散质量中的较小者。由式~\eqref{eq:bin-density-comparison}，
+\[
+ \mu(S)\ge\frac14\sum_{v:\,v+(0,1)^e\subset S}V_a(v)\ge\frac m4.
+\]
+即使连续质量较小的一侧恰是离散质量较大的一侧，这仍然成立。
+结合式~\eqref{eq:bin-expansion} 得到 $F\ge tm/32$。
+每个方向的提议概率至少为 $1/(8d)$，故归一化电导至少为
+\[
+ \frac{t}{256d}=\frac{1}{1024d^2B}\ge\kappa.
+\]
+\end{proof}
+
+为完整起见，我们说明如何从这一割界得到定量的混合时间界，无须另用采样定理。对有限可逆核 $P$，设其平稳分布为 $\pi$，记
+\[
+ \mathcal E_P(g)=\frac12\sum_{v,w}\pi(v)P(v,w)(g(v)-g(w))^2.
+\]
+对于非负函数 $g$，若其支撑的平稳质量至多为 $1/2$，则对 $g^2$ 的上水平集积分得到
+\[
+ \kappa\mathbb E_\pi g^2
+ \le\sum_{\{v,w\}}\pi(v)P(v,w)|g(v)^2-g(w)^2|
+ \le\bigl(2\mathcal E_P(g)\mathbb E_\pi g^2\bigr)^{1/2}.
+\]
+这里对由两个不同元素组成的无序对求和，最后一个不等式用到了 Cauchy--Schwarz 不等式和 $(g(v)+g(w))^2\le2g(v)^2+2g(w)^2$。
+任取一个函数，减去其中位数，对所得函数的正部与负部分别应用刚得到的不等式。两者的能量之和至多为原函数的能量，
+而范数平方之和至少为其方差。因此，谱隙的倒数至多为
+\[
+ K_{\mathrm{bin}}=\frac{2}{\kappa^2}
+                  =2(10^4d^2B)^2.
+\]
+惰性使谱落在 $[0,1]$ 内，因为 $2P-I$ 是可逆的随机压缩算子。由于 $2^{-H}\le V_a\le1$，
+故 $\pi_{a,\min}^{-1}\le2^HB^e$。因此，对初始点的中心化密度应用谱收缩估计，
+再用 Cauchy--Schwarz 不等式，便得到经过 $\ell$ 步后如下便于使用的宽松界。
+\begin{equation}
+ \|P_a^\ell(v,\cdot)-\pi_a\|_{\mathrm{TV}}
+ \le 2^{H+dB}\exp(-\ell/K_{\mathrm{bin}}).
+ \label{eq:bin-mixing}
+\end{equation}
+
+\subsection{样本数与误差分配}
+
+现在实现式~\eqref{eq:oracle-telescope} 中的估计量。每次抽取一个分箱样本时都使用新的游走。
+给定所在的箱，每次抽取偏移量样本都使用新比特。
+
+置
+\begin{equation}
+ \sigma=\frac{\xi_{\mathrm{in}}}{50(H+1)},\qquad
+ N_{\mathrm{in}}=
+ \left\lceil\frac{10^6(H+1)}{\theta\sigma^2}\right\rceil,
+ \qquad Q_{\mathrm{in}}=(d+1)(H+1)N_{\mathrm{in}}.
+ \label{eq:inner-parameters}
+\end{equation}
+计算每个平均值时使用 $N_{\mathrm{in}}$ 个样本。每个精确可观测量的方差与均值平方之比至多为 $1024$。
+由 Chebyshev 不等式并对至多 $H+1$ 个平均值取并集界，可知所有理想平均值的相对误差都至多为 $\sigma$，
+例外概率至多为
+\[
+ \frac{1024(H+1)}{N_{\mathrm{in}}\sigma^2}<\frac\theta4.
+\]
+
+每个分箱样本都由一次从固定箱出发的独立游走得到，游走长度为
+\begin{equation}
+ \ell_{\mathrm{in}}=
+ \left\lceil K_{\mathrm{bin}}
+  \left(H+dB+\frac{16Q_{\mathrm{in}}}{\theta}+2\right)\right\rceil.
+ \label{eq:inner-walk-length}
+\end{equation}
+由式~\eqref{eq:bin-mixing} 可知，
+其全变差误差至多为 $\theta/(8Q_{\mathrm{in}})$。
+这个有意选得较为保守的长度是所允许的失败概率参数倒数的多项式。
+
+\begin{lemma}[用有限比特均匀抽取整数]
+\label{lem:dyadic-integer-draw}
+给定正整数 $M$ 及 $0<\zeta<1$，选取最小的非负整数 $k$ 使得 $M2^{-k}\le\zeta$。
+若 $Y$ 在 $\{0,\ldots,2^k-1\}$ 上服从均匀分布，
+则 $\lfloor MY/2^k\rfloor$ 的分布与均匀分布之间的全变差距离至多为 $\zeta$，
+这里均匀分布的定义域是 $\{0,\ldots,M-1\}$。这次抽取恰好用到 $k$ 个等概率比特以及有界的整数运算。
+\end{lemma}
+
+\begin{proof}
+每个输出的原像数为 $\lfloor2^k/M\rfloor$ 或 $\lceil2^k/M\rceil$。
+将各输出概率与 $1/M$ 的偏差的绝对值求和，得到至多为 $M2^{-k}$ 的全变差上界。计算上式中的整数商无须拒绝步骤。
+\end{proof}
+
+对每个标量偏移量区间分别应用引理~\ref{lem:dyadic-integer-draw}，
+取 $\zeta=\theta/(8Q_{\mathrm{in}})$，再按区间的下端点作平移。
+抽取分箱和标量偏移量的总次数至多为 $Q_{\mathrm{in}}$。将每次分箱抽样与一次平稳抽样耦合，
+在二者抽到同一个箱的条件下，将偏移量与该箱内精确均匀的偏移量耦合。若箱不匹配，则在两侧各自保留正确的偏移量条件边际分布，
+此时的失败已经计入。不同样本使用新生成且相互独立的随机性。所得的理想配对 $(v,z)$ 在不同样本间相互独立，
+联合分布为 $\pi_j(v)\operatorname{Unif}(I_v)$，尽管同一对中的箱与偏移量未必独立。
+出现任何一次抽样不一致的概率至多为 $\theta/8$，特别地，小于 $\theta/4$。
+
+\subsection{修正项的运算与对每次执行都成立的界}
+
+定义 $V_a$ 的向下取整运算用精确有理数运算实现。所有这些权重都是二进有理数。
+分箱提议可用 $\lceil\log_2(4d)\rceil$ 个比特作出，未使用的结果解释为原地停留。
+每次 Metropolis 接受判定都是一次精确的二进有理概率试验，至多额外使用 $H$ 个比特。
+因此式~\eqref{eq:inner-walk-length} 给出的游走长度也是转移次数的确定性上界，
+无须使用耗时随机的拒绝过程。
+
+只有式~\eqref{eq:oracle-correction} 中二的幂需要数值近似。其指数为有理数
+\[
+ \beta=\left\lfloor\frac{jD(v)}H\right\rfloor
+                          -\frac{jD(s)}H\in[-2,2].
+\]
+事实上，向下取整的损失小于一，而在一个箱内指数的变化至多为一。选取一个为二的幂的整数 $s'$，
+使得 $32/\sigma\le s'\le64/\sigma$，并将 $\beta$ 舍入到最近的网格点 $h/s'$。
+由于 $-2$ 和 $2$ 都是网格点，故 $|h|\le2s'$，且 $|\beta-h/s'|\le\sigma/64$。
+若 $T_0=2^\beta$，则
+\[
+ \left|\frac{2^{h/s'}}{T_0}-1\right|
+ \le e^{\sigma/64}-1\le\frac\sigma{32},
+ \qquad T_0\ge\frac14.
+\]
+这里 $\sigma<1/200$。对区间 $[0,8]$ 作二分，将有理中点的 $s'$ 次幂与 $2^h$ 比较。
+迭代次数取为足以使绝对误差至多为 $\sigma/64$ 的一个固定值。于是返回的有理数 $R$ 满足
+\[
+ \left|\frac R{T_0}-1\right|
+ \le\frac\sigma{32}+\frac\sigma{16}<\sigma,
+ \qquad R\ge\frac14-\frac\sigma{64}>0.
+\]
+这里舍入后的指数 $h/s'$ 仍属于 $[-2,2]$，故在计入二分误差之前，相应幂的精确值至少为 $1/4$。
+负的 $h$ 也不会造成困难，因为 $2^h$ 是一个可用 $O(|h|)$ 个比特精确表示的二进有理数。例如，
+取深度 $\lceil\log_2(512/\sigma)\rceil$，并使用最后一个区间的中点就足够了。
+二分深度为 $O(\log(1/\sigma))$，所比较的精确幂值有 $O(s'\log(1/\sigma))$ 个比特。
+由于 $s'=O(\sigma^{-1})$，所有这些运算的比特成本均为多项式量级。
+将 $R$ 乘以精确的 $\alpha_v$ 就能近似修正项，且逐点相对误差有至多为 $\sigma$ 的确定性上界。
+
+在耦合成功且每个理想经验均值都准确的事件上，共有 $j+1$ 项至多为 $\sigma$ 的经验乘性误差，
+另有一项同样大小的误差来自修正项的舍入。由界 $|\log(1\pm\sigma)|\le2\sigma$ 可知，
+总对数误差的绝对值至多为
+\[
+ 2\sigma(j+2)\le4\sigma(H+1)=\frac{2\xi_{\mathrm{in}}}{25}.
+\]
+当 $0<\xi_{\mathrm{in}}<1/4$ 时，
+由此得到相对误差因子的区间 $[1-\xi_{\mathrm{in}},1+\xi_{\mathrm{in}}]$，
+如命题~\ref{prop:weight-oracle} 所述。例外概率小于 $\theta/2$，从而至多为 $\theta$。
+
+终止性和输出大小均无须依赖这些统计估计。每次执行中，各比值平均数都落在 $[1/2,1]$ 内。
+精确修正项在 $[1/8,4]$ 内，计算所得的值在 $[(1-\sigma)/8,4(1+\sigma)]\subset[1/16,8]$ 内。
+其平均值满足同样的界。这就证明了式~\eqref{eq:oracle-unconditional-range} 对每条路径都成立，
+包括所有经验均值均不准确的路径。
+
+为核查比特复杂度，注意每个循环都受式~\eqref{eq:inner-parameters} 和式~\eqref{eq:inner-walk-length} 约束。
+参数 $A,B,W,H$ 是 $L$ 和 $\epsilon^{-1}$ 的多项式，
+而这些循环次数界是上述参数、$\xi_{\mathrm{in}}^{-1}$ 和 $\theta^{-1}$ 的固定多项式。
+分箱指标有 $O(\log B)$ 个比特，在修正项中使用的立方体有理坐标有 $O(L+\log B)$ 个比特。
+整数偏移量的二进制长度与输入容量相当。对于区间长度为 $M$ 的标量偏移量，
+仅需 $O(\log M+\log(Q_{\mathrm{in}}/\theta))$ 个比特，
+见引理~\ref{lem:dyadic-integer-draw}。树边上的值是输入边际和与当前坐标的仿射组合。
+在 $D$ 中除以树边容量所产生的有理数分母，其二进制总长度为多项式量级，因为只涉及多项式个输入整数。
+各量 $M_f$、$B^e$、$|I_v|$ 和 $\alpha_v$ 同样有多项式长度的表示。最后，
+多项式个长度为多项式量级的有理数，即使不约分，其和与积的长度仍为多项式量级。
+这包括所有经验均值以及给出 $\widehat h$ 的乘积。因此，没有任何大容量的数值进入循环次数界。
+
+若 $e=0$，则取 $\mathcal V$ 为仅含空向量的集合，并采用空积约定 $M_f=B^e=\alpha_v=1$。
+此时既不抽取偏移量，也不作分箱游走。相同的各比值与修正项逐项相消后得到唯一的求和项 $2^{-jD/H}$，
+确定性舍入及前述所有界仍然有效。若 $j=0$，则没有比值平均数，且 $V_0=1$。未舍入的修正项为 $\alpha_v$，
+当各箱等可能时，其期望恰为一。数值近似的逐点容限已作分配，故该过程可在所声称的误差内估计 $h_0=M_f$。至此，
+命题~\ref{prop:weight-oracle} 得证。
