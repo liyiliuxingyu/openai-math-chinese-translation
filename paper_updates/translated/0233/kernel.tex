@@ -1,0 +1,297 @@
+\section{带有坐标图延拓的 Hilbert 核}
+\label{ker:sec}
+
+保留 \Cref{lem:directions} 中的方向、映射和伪逆。我们在参数空间上构造公共的 Hilbert 特征，
+并将它们延拓到舍入后的坐标图标号上。它们的距离平方将逼近欧氏距离。我们既要在整体上控制违反三角不等式的程度，
+也要使之受控于同一坐标图内坐标距离的常数倍。这些就是 \Cref{sec:metric} 中构造度量所需的条件。
+
+本节的参数为
+\begin{equation}
+\label{ker:parameters}
+ a=m^{-40},\qquad b=m^{40},\qquad
+ \varepsilon=m^{-200},\qquad r=m^{-8},\qquad \tau=m^{-2000}.
+\end{equation}
+各数值指数只用来保证尺度分离。截断端点 $a,b$ 用于逼近欧氏距离，$\varepsilon$ 控制附加的 Fourier 分量，$r$ 是角度修正的容差，
+而 $\tau$ 充分小，足以吸收下文的每一个多项式范数界。所有选择都是 $m$ 的固定次幂，这对顶点计数至关重要。
+
+\subsection{公共核}
+
+与 Schoenberg 经典的负型框架~\cite{Sch38} 一样，
+下面的高斯部分通过对不同尺度的高斯正定核积分来产生宏观的欧氏距离。附加的 Fourier 部分对距离的贡献可忽略，
+却能提供坐标图延拓所需的各坐标的内积函数。
+
+记 $E(t)=(\cos t,\sin t)$，令 $\gamma_m$ 是 $\R^m$ 上的标准高斯测度。
+定义映射 $p:\R^m\to\Hh$ 到实 Hilbert 空间
+\[
+ \Hh=
+ L_2([a,b]\times\R^m,d\sigma\,d\gamma_m;\R^2)
+ \mathbin{\oplus}
+ \bigoplus_{s=1}^{S}\bigoplus_{i=1}^{N}
+ L_2([a,b],d\sigma/\sigma;\R^2)
+\]
+具体地，令 $p(\theta)$ 的第一个分量为 $m^{1/4}E(\langle g,\theta\rangle/\sigma)$，
+令分量 $\sqrt\varepsilon E(\langle g_{s,i},\theta\rangle/\sigma)$ 位于直和项 $(s,i)$ 中。
+高斯特征函数给出
+\begin{equation}
+\label{eq:kernel}
+\begin{split}
+ \langle p(\theta),p(\eta)\rangle
+ &=\sqrt m\int_a^b
+     e^{-|\eta-\theta|^2/(2\sigma^2)}\,d\sigma\\
+ &\quad+\varepsilon\sum_{s=1}^{S}\sum_{i=1}^{N}
+   \int_a^b
+   \cos\!\left(\frac{\langle g_{s,i},\eta-\theta\rangle}{\sigma}\right)
+   \frac{d\sigma}{\sigma}.
+\end{split}
+\end{equation}
+
+\begin{lemma}[欧氏距离的逼近]
+\label{lem:kernel}
+存在绝对常数
+\[
+ c_*=2\int_0^\infty\bigl(1-e^{-1/(2t^2)}\bigr)\,dt>0
+\]
+使得只要 $|\theta|,|\eta|\le3\sqrt m$，就有
+\begin{equation}
+\label{ker:distance}
+ \left|\,|p(\theta)-p(\eta)|^2
+       -c_*\sqrt m\,|\theta-\eta|\,\right|\le m^{-37}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+定义 $c_*$ 的积分收敛，因为被积函数在零附近有界，并且其上界为 $1/(2t^2)$（当 $t\ge1$ 时）。
+缩放积分变量可知，若对所有正尺度积分，则距离平方中的第一部分将等于 $c_*\sqrt m\,|\theta-\eta|$。
+略去的尺度至多贡献
+\[
+ 2\sqrt m\,a+\frac{\sqrt m\,|\theta-\eta|^2}{b}
+ \le 2\sqrt m\,a+\frac{36m^{3/2}}{b}.
+\]
+所有附加分量中的距离平方之和至多为 $4\varepsilon SN\log(b/a)$。因此误差至多为
+\[
+ 2m^{-79/2}+36m^{-77/2}+320m^{-191}\log m,
+\]
+该值至多为 $m^{-37}$，只要 $m$ 充分大。
+\end{proof}
+
+\subsection{各坐标内积函数很小的延拓}
+
+辅助分量的振幅为 $\sqrt\varepsilon$，而下文初步构造的延拓的振幅为 $\varepsilon^{-1/2}$。
+因此虽然辅助分量对距离平方的贡献可忽略，二者的内积却仍保持原有的量级。我们利用这一点从每张坐标图对应的子空间延拓 $p$ 的导数，
+使延拓的各坐标与所有公共特征的内积都很小。在坐标图的子空间上，延拓必须与 $Dp$ 完全一致。
+延拓与 $p(\eta)$ 的配对很小，这将控制舍入后的三角不等式。我们另外保留通常的 Hilbert 范数的多项式界，
+以控制舍入误差。
+
+\begin{lemma}[坐标图导数]
+\label{ker:extension}
+对每个 $s$，都存在光滑映射 $A_s:\R^m\to\mathcal L(\R^N,\Hh)$ 使得
+\begin{equation}
+\label{ker:extension-identity}
+ A_s(\theta)J_s=Dp(\theta).
+\end{equation}
+当 $|\theta|,|\eta|\le3\sqrt m$ 且 $1\le i\le N$ 时，
+\begin{equation}
+\label{ker:profile}
+ \bigl|\langle A_s(\theta)e_i,p(\eta)\rangle\bigr|
+ \le C\frac{m}{N}\log m.
+\end{equation}
+此外，对 $\theta\in\R^m$ 和 $s$ 一致地有
+\begin{equation}
+\label{ker:strong-bounds}
+ |p(\theta)|,\quad \|Dp(\theta)\|_{\op},\quad
+ \|D^2p(\theta)\|_{\op},\quad
+ \|A_s(\theta)\|_{\op},\quad
+ \|DA_s(\theta)\|_{\op}\le m^{300}.
+\end{equation}
+这里二阶导数或算子值导数的范数指相应的多重线性算子范数。
+\end{lemma}
+
+\begin{proof}
+我们先确定初步延拓应重现的内积函数。对 $|\theta|,|\eta|\le3\sqrt m$，
+令 $w=(\eta-\theta)/\sigma$。
+关于 $\theta$ 对式 \eqref{eq:kernel} 中的高斯项求导，得到向量
+\[
+ \sqrt m\int_a^b w e^{-|w|^2/2}\,\frac{d\sigma}{\sigma}.
+\]
+由 \Cref{lem:directions} 中的经验逼近可想到将 $w e^{-|w|^2/2}$ 替换为 $N^{-1}\sum_i g_{s,i}\sin\langle g_{s,i},w\rangle$。
+我们用辅助 Fourier 分量实现这一内积函数。
+定义 $A_s^0(\theta)e_i$ 使其仅支撑在直和项 $(s,i)$ 上，该项属于 $\Hh$，且在其中它是如下函数
+\[
+ \frac{m}{N}\varepsilon^{-1/2}
+ E'\!\left(\frac{\langle g_{s,i},\theta\rangle}{\sigma}\right).
+\]
+它的内积函数为
+\begin{equation}
+\label{ker:initial-profile}
+ \langle A_s^0(\theta)e_i,p(\eta)\rangle
+ =\frac{m}{N}\int_a^b\sin\langle g_{s,i},w\rangle\,
+          \frac{d\sigma}{\sigma}.
+\end{equation}
+由于 $u_{s,i}=g_{s,i}/\sqrt m$，$A_s^0J_s$ 的内积函数由以下向量表示
+\[
+ \sqrt m\int_a^b
+ \left(\frac1N\sum_{i=1}^N g_{s,i}\sin\langle g_{s,i},w\rangle\right)
+ \frac{d\sigma}{\sigma}.
+\]
+因此 $A_s^0J_s$ 具有预期的经验内积函数。置 $R_s=Dp-A_s^0J_s$。现在先估计它与公共特征的配对，
+然后再修正坐标图子空间上的延拓。对所考虑的参数，有 $|w|\le6\sqrt m/a<m^{42}$。因此，
+由 \Cref{lem:directions} 知这些向量的差的范数至多为 $2\log(b/a)$。
+式 \eqref{eq:kernel} 的第二项的梯度的范数至多为
+\[
+ \varepsilon\sum_{t=1}^{S}\sum_{i=1}^{N}|g_{t,i}|
+        \int_a^b\frac{d\sigma}{\sigma^2}
+ \le\frac{2\varepsilon SN\sqrt m}{a}\le1.
+\]
+由此得
+\begin{equation}
+\label{ker:residual-profile}
+ \bigl|\langle R_s(\theta)v,p(\eta)\rangle\bigr|
+ \le C(\log m)|v|.
+\end{equation}
+现在定义
+\begin{equation}
+\label{ker:A-definition}
+ A_s=A_s^0+R_sJ_s^+=A_s^0(I-J_sJ_s^+)+Dp\,J_s^+.
+\end{equation}
+恒等式 $J_s^+J_s=I$ 证明了式 \eqref{ker:extension-identity}。
+将式 \eqref{ker:initial-profile}、式 \eqref{ker:residual-profile} 及列向量的界 $|J_s^+e_i|\le4m/N$（见式 \eqref{eq:pseudoinverse}）结合，
+就证明了式 \eqref{ker:profile}。
+
+为完整起见，我们说明所需的 Hilbert 范数界在多项式量级上留有充分余量。由于 $a>0$ 且高斯分布的各阶矩均有限，
+在 Hilbert 空间的各公式内可作任意阶求导。对 $j=0,1,2$，$p$ 的第一分量的多重线性导数的范数平方至多为
+\[
+ \sqrt m\,b\,a^{-2j}\E|G|^{2j},
+\]
+而所有附加分量合在一起时，相应的量至多为
+\[
+ \varepsilon SN\log(b/a)
+       \left(\frac{2\sqrt m}{a}\right)^{2j}.
+\]
+利用 $\E|G|^2=m$ 和 $\E|G|^4=m(m+2)$，
+这些估计给出 $\|D^jp\|_{\op}\le m^{110}$，其中 $0\le j\le2$。
+用最大列范数的 $\sqrt N$ 倍控制算子范数，得
+\[
+ \|A_s^0\|_{\op}
+ \le \sqrt N\,\frac{m}{N}\varepsilon^{-1/2}\sqrt{\log(b/a)},
+ \qquad
+ \|DA_s^0\|_{\op}
+ \le \sqrt N\,\frac{m}{N}\varepsilon^{-1/2}
+          \sqrt{\log(b/a)}\frac{2\sqrt m}{a}.
+\]
+特别地，这两个量分别至多为 $m^{110}$ 和 $m^{150}$。
+将这些界代入式 \eqref{ker:A-definition}，同时使用 $R_s=Dp-A_s^0J_s$ 及其导数，
+以及 $\|J_s\|_{\op}\le2\sqrt N$ 和 $\|J_s^+\|_{\op}\le2\sqrt{m/N}$。
+投影 $I-J_sJ_s^+$ 的范数至多为一。因此，
+式 \eqref{ker:A-definition} 中的最后一个表达式及其导数给出，
+式 \eqref{ker:strong-bounds} 中的全部五个量都至多为 $m^{300}$，只要 $m$ 充分大即可。
+\end{proof}
+
+\subsection{舍入后的坐标图及其角度}
+
+令 $Q_s=I-J_sJ_s^+$，即到 $J_s$ 的像空间的正交补上的正交投影。定义
+\begin{equation}
+\label{ker:P-definition}
+ P_s(x)=p(J_s^+x)+A_s(J_s^+x)Q_sx,
+ \qquad x\in\R^N.
+\end{equation}
+在坐标图的子空间上，这给出 $P_s(J_s\theta)=p(\theta)$ 及 $DP_s(J_s\theta)=A_s(\theta)$，
+只需利用 $Q_sJ_s=0$ 和式 \eqref{ker:extension-identity}。
+我们只使用非常靠近该子空间的点处的值，子空间以外的导数将在下文显式算出。令 $U=(-2,2)^m$，
+对 $\theta\in U$ 置
+\begin{equation}
+\label{ker:rounding}
+ X_s(\theta)_i
+ =\tau\left\lfloor\frac{\langle u_{s,i},\theta\rangle}{\tau}
+       \right\rfloor.
+\end{equation}
+在每个坐标图内去掉阈值超平面 $\langle u_{s,i},\theta\rangle=k\tau$，
+其中 $k\in\mathbb Z$。它们的并的 Lebesgue 测度为零。定义有限集
+\begin{equation}
+\label{ker:vertices}
+ V=\{(s,X_s(\theta)):1\le s\le S,
+       \ \theta\in U\text{ 且避开坐标图 }s\text{ 的阈值超平面}\}.
+\end{equation}
+只要有定义就记 $v_s(\theta)=(s,X_s(\theta))$，并记 $P_v=P_s(x)$，其中 $v=(s,x)\in V$。
+
+对任意 Hilbert 空间中的向量 $Z_v$，其距离平方满足全部三角不等式当且仅当
+\begin{equation}\label{rep:eq:angle}
+\langle Z_v-Z_z,Z_y-Z_z\rangle\ge0
+\qquad(v,y,z\in V).
+\end{equation}
+下面估计向量 $P_v$ 违反这一条件的程度。
+
+\begin{lemma}[两个角度估计]
+\label{ker:angles}
+当 $m$ 充分大时，所有 $v,z,y\in V$ 均满足
+\begin{equation}
+\label{ker:global-angle}
+ \langle P_v-P_z,P_y-P_z\rangle\ge-r.
+\end{equation}
+存在绝对常数 $C_0$，使得置 $L=C_0\log m$ 时，
+对同一坐标图内的 $v=(s,x)$ 和 $z=(s,x')$ 及任意 $y\in V$，均有
+\begin{equation}
+\label{ker:local-angle}
+ \bigl|\langle P_v-P_z,P_y-P_z\rangle\bigr|
+ \le L\frac{m}{N}\|x-x'\|_1.
+\end{equation}
+此外，对所有有定义的 $v_s(\theta),v_t(\eta)$，均有
+\begin{equation}
+\label{ker:rounded-distance}
+ \left|\,|P_{v_s(\theta)}-P_{v_t(\eta)}|^2
+       -c_*\sqrt m\,|\theta-\eta|\,\right|
+ \le m^{-37}+m^{610}\tau\le r/10.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对于 $x=X_s(\theta)$，由舍入及式 \eqref{eq:pseudoinverse} 得
+\begin{equation}
+\label{ker:rounding-errors}
+ |x-J_s\theta|\le\sqrt N\tau,\qquad
+ |J_s^+x-\theta|\le2\sqrt m\tau,\qquad
+ |Q_sx|\le\sqrt N\tau.
+\end{equation}
+特别地，$|J_s^+x|\le3\sqrt m$。
+由式 \eqref{ker:strong-bounds} 和式 \eqref{ker:P-definition}，
+\begin{equation}
+\label{ker:feature-error}
+ |P_{v_s(\theta)}-p(\theta)|
+ \le m^{300}(2\sqrt m+\sqrt N)\tau
+ \le m^{305}\tau.
+\end{equation}
+式 \eqref{ker:feature-error} 中两个误差引起的距离平方的变化至多为 $m^{610}\tau$，
+因为 $|p(\theta)|\le m^{300}$。
+因此由 \Cref{lem:kernel} 得式 \eqref{ker:rounded-distance}，
+后者的最后一个不等式直接由式 \eqref{ker:parameters} 得出。
+
+在 $U$ 中为 $v,z,y$ 选取参数代表元。将式 \eqref{ker:rounded-distance} 应用于它们组成的三个点对，并利用
+\[
+ 2\langle P_v-P_z,P_y-P_z\rangle
+ =|P_v-P_z|^2+|P_y-P_z|^2-|P_v-P_y|^2.
+\]
+由三角不等式，三个代表元的通常欧氏距离所给出的对应表达式非负。总误差至多为 $3r/10$，
+这就证明了式 \eqref{ker:global-angle}。
+
+为得到局部估计，我们对各坐标的内积函数积分，使所得界与 $\|x-x'\|_1$ 成比例。考虑连接 $x$ 和 $x'$ 的线段。
+该线段上的每个点 $\xi$ 都满足 $|Q_s\xi|\le\sqrt N\tau$ 和 $|J_s^+\xi|\le3\sqrt m$，
+这是由凸性及式 \eqref{ker:rounding-errors} 得到的。
+对式 \eqref{ker:P-definition} 求导并利用式 \eqref{ker:extension-identity}，
+得到精确恒等式
+\begin{equation}
+\label{ker:DP-identity}
+ DP_s(\xi)h
+ =A_s(J_s^+\xi)h
+  +DA_s(J_s^+\xi)[J_s^+h]Q_s\xi.
+\end{equation}
+第二项的算子范数至多为 $2m^{300}\sqrt m\tau\le m^{305}\tau$。
+对于顶点 $y=v_t(\eta)$，将 $P_y$ 换成 $p(\eta)$，
+这里用到式 \eqref{ker:feature-error}。
+于是由式 \eqref{ker:profile} 与式 \eqref{ker:strong-bounds} 得到，整条线段上都有
+\[
+ \bigl|\langle DP_s(\xi)e_i,P_y\rangle\bigr|
+ \le C\frac{m}{N}\log m+3m^{605}\tau
+ \le C'\frac{m}{N}\log m.
+\]
+使用 $P_z$ 代替 $P_y$ 时同一界仍成立。沿线段对式 \eqref{ker:DP-identity} 积分，
+将各坐标增量的绝对值相加，就证明了式 \eqref{ker:local-angle}，这里选取了充分大的绝对常数 $C_0$。
+\end{proof}

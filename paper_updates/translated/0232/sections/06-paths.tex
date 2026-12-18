@@ -1,0 +1,393 @@
+\section{条件核与有序路径}
+\label{sec:paths}
+
+固定式~\ref{eq:good-stage-signal} 给出的好阶段。
+本节简记 $s=s_j$、$\alpha=\alpha_j$、$\beta=\beta_j$、$I=I_j$、$S=S_j$ 和 $J=J_{j-1}$。
+所有背景实验只进行到阶段 $j$ 为止。我们先确定将振幅的变化转化为谓词上的公共响应所需的条件分布。
+
+\subsection{删去槽位后的背景}
+
+固定外部取值 $\cZ=z$。它固定了冻结集合、全部冻结变量以及集合 $I,S$。令 $Y_i=(\cR_i,a_i)$，
+其中 $i\in I$，其公共分布为 $P_Y=P_{\cR}\otimes\lambda$。
+令 $X$ 包含阶段 $j$ 之前的全部未冻结主样本及实际试验变量、未来的所有主样本和已固定的冻结贡献。
+它确定先前的分划序列 $C^-=C_{\le j-1}$ 及得分 $B_{\rm out}$，
+后者由较早各阶段完成后处于 $I$ 之外的槽位贡献。它的输入不含任何用于分析的参考梯度或符号。
+先前的实际试验解释独立描述符时只用到各自先前的查询分划，所以 $X$ 独立于当前未冻结的主样本，这里以 $z$ 为条件。
+
+对先前的分划序列 $C$，将当前试验的核写成
+\begin{equation}\label{eq:trial-kernel}
+ q_C=(1-\alpha)\delta_{\rm shared}
+ +\frac\alpha L\sum_{m=1}^L
+       P_m(\dd E)\operatorname{Unif}(\{-1,+1\}^{J})(\dd\tau)
+          \operatorname{Unif}[0,1](\dd u)
+          \operatorname{Unif}\{-1,+1\}(\dd\chi),
+\end{equation}
+其中 $P_m$ 是模式 $m$ 的新数据分布，必要时包括它的新振幅。这个公式中的描述符在 $C_{j-1}$ 上解释。
+若 $T_i$ 表示当前试验，则精确的条件分解为
+\begin{equation}\label{eq:conditional-product}
+ P_z(\dd X,\dd Y,\dd T)
+ =q_z(\dd X)\prod_{i\in I}
+                  [P_Y(\dd Y_i)q_{C^-(X)}(\dd T_i)].
+\end{equation}
+以 $X$ 为条件的这个乘积分解就是我们用到的独立性结论。对 $X$ 混合后，无须假设经解释的试验彼此独立。
+
+令 $V_C(Y_i,T_i)$ 为当前槽位的加项，包括它的因子 $s$。则
+\[
+ B^j_{\neg i}=B_{\rm out}+\sum_{k\in I\setminus\{i\}}V_{C^-}(Y_k,T_k),
+ \qquad
+ B_\circ^j=B_{\rm out}+\sum_{k\in I\setminus S}V_{C^-}(Y_k,T_k).
+\]
+对每个 $i\in I$，二元组 $(B^j_{\neg i},C^-)$ 完全不用 $Y_i$。
+式~\ref{eq:conditional-product} 表明，给定 $z$ 后，
+它的条件分布独立于该槽位中主表示与振幅的全部数据。对每个 $i\in I$，此分布也都相同，因为这些槽位的置换保持乘积分布不变，
+并将一个删除后的和变为另一个。将公共分布记为 $\kappa_z(\dd B,\dd C)$。
+实际的细分划 $C_j$ 不是此核的一个坐标。
+
+用 $\phi_C(B)$ 表示经过先前分划序列 $C$ 的平滑后的查表函数。在强制共用 $i$ 的实验中，
+置 $F_i=\phi_{C^-}(B^j_{\neg i}+sa_ir_i)$，
+其中 $r_i$ 是 $\cR_i$ 所表示的谓词。由 $b_i$ 的定义和塔式性质得到
+\[
+ s g_i=\E^{i,\mathrm{sh}}[F_i\mid\cZ,\cR_i,a_i]
+              -\E^{i,\mathrm{sh}}[F_i\mid\cZ,\cR_i].
+\]
+事实上，$\sigma(\cZ,\cR_i,a_i)\subseteq\cB\vee\sigma(a_i)$，
+且 $a_i$ 与 $\cB$ 独立。因此，对被减掉的以 $\cB$ 为条件的期望取平均就消去了 $a_i$。
+强制共用保持背景分布不变。故投影后的响应为
+\begin{equation}\label{eq:common-amplitude-kernel}
+ s\,g_z(r,a)=\int\left[
+       \phi_C(B+sar)-\int\phi_C(B+sa'r)\dd\lambda(a')
+                      \right]\dd\kappa_z(B,C).
+\end{equation}
+它是每个 $g_i$ 的一个版本，求值时使用的是 $\cR_i$ 所表示的谓词及 $a_i$。它依赖于实际谓词 $r$，
+与其表示无关。特别地，$g_z(0,a)=0$。零谓词的表示中有一个未使用的查询位置，可能改变 $C_j$，
+但不能改变式~\ref{eq:common-amplitude-kernel}，因为该式只使用先前的分划。
+独立抽取的谓词的比特名称可能重叠，这里的独立性涉及的是样本，无须它们在赋值立方体上的支集互不相交。
+
+对 $i\in S$，给这一背景再添上 $\sigma=\operatorname{sign}K_{j-1}(B_\circ^j)$。
+三元组 $(B^j_{\neg i},C^-,\sigma)$ 仍完全不用 $Y_i$，且不受改变 $T_i$ 的影响。
+它的条件分布对所有 $i\in S$ 均相同，这可由 $S$ 内的置换看出，记为 $\kappa_z^S$。
+其 $(B,C)$ 边缘分布恰为 $\kappa_z$。这种扩展后的独立性只对 $i\in S$ 作出断言。
+符号可以与其余背景相关，且它的定义中可以用到 $S$ 之外的指标。
+
+在任意实际谓词 $r$ 上定义粗层宽度
+\begin{equation}\label{eq:coarse-width}
+ F_z(r)=\int\frac{\phi_C(B+s\sigma r)-\phi_C(B-s\sigma r)}s
+                       \dd\kappa_z^S(B,C,\sigma).
+\end{equation}
+新抽取的 $r$ 独立于这个背景。在常规实验中对均匀选取的 $i\in S$ 取平均，是对这个积分的另一种描述。
+由于其中两个振幅项都不使用 $\sigma$，
+同一个扩展核也表示式~\ref{eq:common-amplitude-kernel}。
+这就为 $ar,-\sigma r,+\sigma r$ 处的三个值提供了一个公共背景。
+
+图~\ref{fig:conditional-kernels} 列出了两个条件分布及其公共边缘分布。
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  kernel/.style={draw=black!55,fill=blue!3,rounded corners=2pt,
+    align=center,text width=6.1cm,minimum height=1.35cm,inner sep=5pt},
+  response/.style={draw=black!40,rounded corners=2pt,
+    align=center,text width=6.1cm,minimum height=1.2cm,inner sep=5pt},
+  map/.style={-{Stealth[length=2mm]},draw=black!70,thick}
+]
+\node[align=center] at (0,1.2)
+  {固定外部取值 $\cZ=z$，记 $Y_i=(\cR_i,a_i)$。};
+\node[kernel] (ordinary) at (-3.95,0) {
+  \textbf{每个 $i\in I$}\\[3pt]
+  $(B^j_{\neg i},C^-)\mid(z,Y_i)\sim\kappa_z$\\[3pt]
+  不含当前细分划 $C_j$。
+};
+\node[kernel] (extended) at (3.95,0) {
+  \textbf{仅当 $i\in S$}\\[3pt]
+  $(B^j_{\neg i},C^-,\sigma)\mid(z,Y_i)\sim\kappa_z^S$\\[3pt]
+  $\sigma=\operatorname{sign}K_{j-1}(B_\circ^j)$
+};
+\draw[map] (extended.west) -- node[above,font=\scriptsize]
+  {略去 $\sigma$} (ordinary.east);
+\node[response] (amplitude) at (-3.95,-2.0) {
+  $s\,g_z(r,a)=\E_{\kappa_z}\big[\phi_C(B+sar)$\\[3pt]
+  $-\E_{a'\sim\lambda}\phi_C(B+sa'r)\big]$
+};
+\node[response] (width) at (3.95,-2.0) {
+  $s\,F_z(r)=\E_{\kappa_z^S}\big[\phi_C(B+s\sigma r)$\\[3pt]
+  $-\phi_C(B-s\sigma r)\big]$
+};
+\draw[map] (ordinary.south) -- node[right,font=\scriptsize]
+  {振幅响应} (amplitude.north);
+\draw[map] (extended.south) -- node[right,font=\scriptsize]
+  {带符号宽度} (width.north);
+\end{tikzpicture}
+\caption{给定 $\cZ=z$ 后的公共粗层背景。图中的分布均不依赖于 $Y_i$，但适用的指标范围不同。
+删去整个子批次 $S$ 得到 $B_\circ^j$，这使得参考符号与每个受测的 $Y_i$ 在给定 $z$ 后相互独立，
+同时允许它依赖其余背景。关于 $(B,C)$ 的边缘分布若从 $\kappa_z^S$ 取出，则正是 $\kappa_z$，
+所以振幅响应也可按扩展核取平均。这里 $C=C^-$，$\phi_C$ 只使用先前的平滑，
+且新抽取的谓词和振幅在给定 $z$ 后独立于背景。}
+\label{fig:conditional-kernels}
+\end{figure}
+
+\subsection{强制指定槽位并重建细层状态}
+
+固定一个模式 $m$ 和一个指标 $i\in S$。
+令 $\cH_i$ 包含 $z$、$X$、每个当前主样本对 $Y_k$ 以及当前试验 $T_k$ 中除 $T_i$ 外的所有试验。
+特别地，它保留了 $Y_i$，即使相应加项被替换，该样本对原来的问题列表仍参与细分划。
+先前的分划、$B_\circ^j$ 和 $\sigma$ 都是 $\cH_i$ 可测的。事件
+\[
+ E_i=\{T_i\text{ 是模式 }m\text{ 下的替换},
+                  \ \tau_i=\sigma,\ \chi_i=+1\}
+\]
+具有如下精确的条件概率
+\begin{equation}\label{eq:match-probability}
+ \Prob(E_i\mid\cH_i)=\frac\alpha{2L2^J}=\beta.
+\end{equation}
+形式父单元的数目是确定的，空单元和重合的标号没有使 $J$ 减小。给定 $E_i,\cH_i$ 后，路径数据服从原来的模式分布，
+且 $u$ 独立均匀分布。
+
+令 $\Gamma(\cH_i,T_i)$ 构造整个阶段 $j$ 的状态，包括得分及重建的细分划，
+后者使用所有未改变的主问题列表及该试验的新路径问题列表。对每个非负可测的全状态函数 $Q_0$，
+强制实验保持 $\cH_i$ 的通常边缘分布，并满足
+\begin{equation}\label{eq:full-state-forcing}
+ \E_{\rm forced}[Q_0(\Gamma)\mid\cH_i]
+ =\E_{\rm actual}
+       [Q_0(\Gamma)\ind_{E_i}/\beta\mid\cH_i].
+\end{equation}
+这恰好是在式~\ref{eq:match-probability} 的事件下取条件期望，之所以适用，
+是因为该事件只限制了模式、描述符和符号。通过相减，此式对可积的带符号函数也成立。可将独立的数值噪声包含在 $\Gamma$ 中，
+也可先在 $h_j$ 中对它们积分。
+
+特别地，这一恒等式允许 $Q_0$ 依赖于新的 $C_j$、其细层梯度、标记以及当前所有问题。这里没有以 $C_j$ 为条件，
+在式~\ref{eq:match-probability} 中，该分划是 $\Gamma$ 的一个输出。
+构造 $B_\circ^j$ 时删去整个子批次，保证了重新抽取 $T_i$ 时参考符号保持固定。这里至关重要的一点是，
+替换了试验的路径数据后，不保留旧试验的细分划。
+
+应用式~\ref{eq:full-state-forcing} 于每个 $i\in S$，然后取平均。在所得的同一个实际状态上，
+有一个公共的 $C_j$、一个 $K_j$ 和一个 $\sigma$。置
+\[
+ d_z=|K_{j,z}|-\sigma_{\operatorname{par}(z)}K_{j,z},\qquad
+ f_m=\operatorname{avg}_{i\in S}\ind_{E_i}.
+\]
+则
+\begin{equation}\label{eq:match-defect-transfer}
+ \operatorname{avg}_{i\in S}\E_{\rm forced}\sum_zd_z
+ =\E_{\rm actual}\sum_zd_z\frac{f_m}\beta
+ \le2\E\sum_zd_z+\frac2\beta\E\sum_{z\text{ 有标记}}|K_{j,z}|
+ \le4\Delta\nu.
+\end{equation}
+事实上，所有描述符的计数都经过检验，故实际得到的 $\sigma$ 的计数也在其中。
+在未标记的单元上，$f_m\le2\beta$。
+在所有地方，$f_m\le1$ 且 $0\le d_z\le2|K_{j,z}|$。这是逐点的经验不等式，
+没有预设梯度与其匹配示性变量之间有任何独立性。好阶段的性质和有标记单元的梯度预算控制了最后两项。特别地，
+未标记单元上的偏差没有乘以匹配概率的倒数。
+
+对于竖直模式，在经验比例中保留命中条件，即 $f_{m,z}^{\rm hit}=\operatorname{avg}_{i\in S}\ind_{E_i}r_i^{\rm path}(z)$。
+现在以 $\cZ$ 为条件，同一计算给出
+\begin{equation}\label{eq:match-hit-transfer}
+ \operatorname{avg}_{i\in S}\E_{\rm forced}
+             \left[\sum_z|K_{j,z}|r_i^{\rm path}(z)\,\middle|\,\cZ\right]
+ \le2p_{\rm law}\E[|K_j|_1\mid\cZ]
+       +\beta^{-1}\E\left[\sum_{z\text{ 有标记}}|K_{j,z}|\,
+                                                 \middle|\,\cZ\right].
+\end{equation}
+这里在每个未标记单元上使用了命中且匹配的标记规则，在其余地方则使用了界 $f_{m,z}^{\rm hit}\le1$。
+
+\subsection{端点转换与路径不等式}
+
+在强制实验中采用 $\tau=\sigma$ 及 $\chi=+1$。与独立均匀的描述符相比，
+这一自适应选择的分布以其 $2^J$ 倍为上界，因为给定其余变量后，后者赋予该描述符的概率为 $2^{-J}$。
+两个实验都按相同规则重建细层状态。因此，对任一端点，由式~\ref{eq:forced-endpoint-bound} 可得
+\begin{equation}\label{eq:adaptive-endpoint-bound}
+ \operatorname{avg}_{i\in S}\E_{\rm forced}
+ \frac{|h_j(B^j_{\neg i}+sD^\pm)
+                      -h_{j-1}(B^j_{\neg i}+sD^\pm)|}{s}
+ \le\Delta\nu.
+\end{equation}
+背景与符号都不使用强制槽位中新抽取的路径数据。因此上述控制只改变了描述符的选择。
+
+固定路径问题、模式、描述符及振幅数据后，随着 $u$ 变化，重建的细分划保持固定。沿着
+\[
+ B(u)=B^j_{\neg i}+s[(1-u)D^-+uD^+]
+\]
+作通常的求导，得到
+\begin{equation}\label{eq:path-derivative}
+ \frac1s\frac{\dd}{\dd u}h_j(B(u))
+   =\sum_zK_{j,z}(B(u))(D^+(z)-D^-(z)).
+\end{equation}
+每个斜率都是 $\sigma_{\operatorname{par}(z)}w_z$ 的形式，其中 $0\le w_z\le2$。
+对其负部取一个较宽松的上界 $2\sum_zd_z(B(u))$，因为若 $\sigma K\ge0$，该坐标对负部没有贡献，
+而若 $\sigma K<0$，则 $-w_z\sigma K\le2(-\sigma K)\le2d_z$。
+对 $u$ 积分并使用式~\ref{eq:full-state-forcing}，
+便将均匀时刻分布与式~\ref{eq:match-defect-transfer} 中的实际梯度分布等同起来。
+用式~\ref{eq:adaptive-endpoint-bound} 转换两个端点，便证明对每种模式均有
+\begin{equation}\label{eq:oriented-path-bound}
+ \operatorname{avg}_{i\in S}\E_{\rm forced}
+ \left(\frac{h_{j-1}(B^j_{\neg i}+sD^-)
+               -h_{j-1}(B^j_{\neg i}+sD^+)}s\right)_+
+ \le10\Delta\nu.
+\end{equation}
+这里八个单位用于控制细层负变差，两个单位用于控制端点。上述估计对槽位数、单元数和描述符数都一致成立。
+
+对于竖直模式，式~\ref{eq:path-derivative} 中的斜率绝对值至多为 $2\sum_z|K_{j,z}|r(z)$。
+利用式~\ref{eq:match-hit-transfer} 和 $\E[|K_j|_1\mid\cZ]\le v$，
+得到其积分的条件期望至多为 $4p_{\rm law}v$ 加上一项非负误差，该误差的期望至多为 $2\Delta\nu$。
+两个条件端点误差的和的期望至多为 $2\Delta\nu$。因此，
+由条件 Jensen 不等式和式~\ref{eq:coarse-width}，
+存在非负函数 $e_{\rm law}(\cZ)$ 使
+\begin{equation}\label{eq:width-vertical}
+ \E_{r\sim P_{\rm law}}|F_{\cZ}(r)|
+ \le4p_{\rm law}v+e_{\rm law}(\cZ),\qquad
+ \E e_{\rm law}\le4\Delta\nu.
+\end{equation}
+这一结论也涵盖概率为零的分布，它们在未标记单元上的期望贡献为零，且没有任何一步除以其在诚实赋值下的概率。
+
+对于有序耦合 $(r,r')$，将粗层宽度之差写成上端点之差与下端点反向之差的和。
+列表中相应的两项为 $+\sigma r\to+\sigma r'$ 及 $-\sigma r'\to-\sigma r$。
+和的正部至多为正部之和。两次应用条件 Jensen 不等式和式~\ref{eq:oriented-path-bound}，得
+\begin{equation}\label{eq:width-order}
+ \E_{\cZ,r,r'}(F_{\cZ}(r)-F_{\cZ}(r'))_+\le20\Delta\nu.
+\end{equation}
+两个端点使用同一背景核，因为新的比较数据在抽取背景后独立抽取。
+
+对于振幅比较，采用式~\ref{eq:coarse-width} 之后所述的公共扩展核。在一次实现中简记
+\[
+ H_a=\phi_C(B+sar),\qquad H_-=\phi_C(B-s\sigma r),\qquad
+ H_+=\phi_C(B+s\sigma r).
+\]
+令 $a'$ 为独立新抽取的振幅。对这个形式的任意四个实数，
+\begin{equation}\label{eq:amplitude-sandwich}
+ |H_a-H_{a'}|\le H_+-H_-
+   +\sum_{b\in(a,a')}
+          [(H_--H_b)_++(H_b-H_+)_+].
+\end{equation}
+求和计入两个振幅，包括 $a=a'$ 的情形。事实上，
+写出 $H_a-H_{a'}=(H_a-H_+)+(H_+-H_-)+(H_--H_{a'})$，
+用第一项与最后一项各自的正部控制这两项。再加上另外两个非负项，
+就得到式~\ref{eq:amplitude-sandwich} 的右端。交换 $a,a'$ 后重复上述过程，
+即可用同一个表达式控制反向带符号差，从而证明了绝对值的界，无须对 $H_-,H_+$ 的次序作任何假设。
+
+将式~\ref{eq:amplitude-sandwich} 除以 $s$，对背景和 $a'$ 取平均，
+此时固定 $\cZ,r,a$。左边的差的平均值的绝对值为 $|g_{\cZ}(r,a)|$，
+这由式~\ref{eq:common-amplitude-kernel} 可知，宽度项的平均为 $F_{\cZ}(r)$。
+四个正部误差来自两种振幅模式，对 $a$ 和 $a'$ 各用一次。对独立同分布的谓词分布及振幅分布积分，
+并将式~\ref{eq:oriented-path-bound} 应用四次，就证明了
+\begin{equation}\label{eq:width-amplitude}
+ \E_{\cZ,r,a}(|g_{\cZ}(r,a)|-F_{\cZ}(r))_+\le40\Delta\nu.
+\end{equation}
+式~\ref{eq:width-vertical}、式 \ref{eq:width-order} 和式 \ref{eq:width-amplitude} 的常数 $4,20,40$ 不依赖于后续的任何尺度。
+在证明这几式时，定向路径的常数为十。
+
+\subsection{选取外部取值与阈值}
+
+独立均匀地抽取阈值 $\vartheta$，取值范围为 $[\gamma/4,\gamma/2]$。
+对每个外部取值 $(\cZ,\vartheta)$，定义实际谓词上的公共布尔响应
+\[
+ W(r)=\ind_{\{F_{\cZ}(r)>\vartheta\}}.
+\]
+式~\ref{eq:good-stage-signal} 涉及 $I$ 中的一个均匀指标，
+式~\ref{eq:common-amplitude-kernel} 则表明，在独立的同分布合取抽样及振幅抽样下，
+其响应恰为公共的 $g_{\cZ}(r,a)$。
+在 $|g_{\cZ}(r,a)|\ge\gamma$ 但 $F_{\cZ}(r)\le\gamma/2$ 时，
+式~\ref{eq:width-amplitude} 中的正部至少为 $\gamma/2$。
+因此损失的质量至多为 $80\Delta\nu/\gamma$。由式~\ref{eq:delta-choice} 得
+\begin{equation}\label{eq:threshold-success}
+ \E_{\cZ,\vartheta}
+   [\ind_{\{v\le B_*\}}\Prob_{P_*^t}(W=1)]
+ \ge b_*p\nu/2.
+\end{equation}
+事实上，$F>\gamma/2$ 保证对每个可能的阈值均成功，而且该事件已不再依赖辅助振幅。
+
+对每个竖直分布和每个固定的外部取值，由式~\ref{eq:width-vertical} 及 $\vartheta\ge\gamma/4$ 得
+\begin{equation}\label{eq:threshold-upper}
+ \Prob_{\rm law}(W=1)
+ \le \frac{16}{\gamma}p_{\rm law}v
+                              +\frac4\gamma e_{\rm law}(\cZ).
+\end{equation}
+每个末项的期望均至多为 $16\Delta\nu/\gamma$。对实数 $u,u'$，
+在该随机阈值下 $\ind_{\{u>\vartheta\}}>\ind_{\{u'>\vartheta\}}$ 的概率至多为 $4(u-u')_+/\gamma$，
+因为相应的阈值区间的长度至多为 $(u-u')_+$。所以由式~\ref{eq:width-order} 得到，对每个有序分布，
+\begin{equation}\label{eq:threshold-order}
+ \E_{\cZ,\vartheta}\Prob(W(r)>W(r')\mid\cZ,\vartheta)
+ \le80\Delta\nu/\gamma.
+\end{equation}
+
+令 $e_{\rm tot}(\cZ,\vartheta)$ 为所有 $V$ 个上界误差项（见式~\ref{eq:threshold-upper}）以及所有 $Q$ 个条件违反概率（见式~\ref{eq:threshold-order}）之和。
+它是非负的，且
+\begin{equation}\label{eq:total-exterior-error}
+ \E e_{\rm tot}\le A_t\Delta\nu/\gamma.
+\end{equation}
+舍去满足 $e_{\rm tot}>\eps v$ 的外部取值。独立同分布抽样的分布也在竖直分布之列，
+故由式~\ref{eq:threshold-upper} 得到，在这一被舍去的集合上独立同分布抽样的成功概率的积分至多为
+\[
+ \left(\frac{16p}{\gamma\eps}+1\right)\E e_{\rm tot}
+ \le b_*p\nu/4.
+\]
+这一估计是相对于 $\nu$ 而言的，即使正的割方差任意小也仍然有效。
+由式~\ref{eq:threshold-success} 与式~\ref{eq:total-exterior-error}，
+成功概率的积分至少还剩 $b_*p\nu/4$，
+积分范围是满足 $v\le B_*$ 及 $e_{\rm tot}\le\eps v$ 的外部取值。
+由独立同分布抽样的成功概率上界，这个集合中满足 $v=0$ 的外部取值的成功概率为零。
+此外，$\E v\le(T_0+1)\nu$，这由式~\ref{eq:U-mean} 可知。
+由于 $b_0(T_0+1)=b_*/8$，剩下的外部取值中必有一个满足 $v>0$ 且
+\[
+ \Prob_{P_*^t}(W=1)\ge b_0vp.
+\]
+否则，成功概率的积分至多为 $b_*p\nu/8$。在同一外部取值处，每个误差加项至多为 $\eps v$。因此，
+每个固定类型模式以及规定的有序分布均满足
+\[
+ \Prob_{\rm pat}(W=1)\le v(K_0p_{\rm pat}+\eps),\qquad
+ \Prob(W(r)>W(r'))\le\eps v,
+ \qquad 0<v\le B_0.
+\]
+这恰为引理~\ref{lem:rare-event} 的条件，其中使用了一个只依赖于合取谓词本身的响应。
+该引理给出的赋值是引理~\ref{lem:event-obstruction} 在否实例中所排除的。
+由此矛盾便证明了定理~\ref{thm:score-gap} 的可靠性断言。
+
+\subsection{转化为有限构造所需的性质}
+\label{subsec:score-compilation}
+
+我们记录这一构造的有效结构，包括它对输入规模的依赖关系。基本测试的抽样器使用固定的混合分布，
+混合的各分量都是从多项式大小的有限集中均匀选取。因此，它们的离散样本空间能在多项式时间内枚举，概率为比特长度是多项式的有理数，
+正的种子概率有多项式倒数下界。对于固定的 $T_0$，
+式~\ref{eq:preconjunction-constants} 中的所有选择、合取长度、路径列表、$\Delta$、$M$ 以及随后依次选取的阶段参数都是常数。
+所需整数与数值精度的上界可以是 $T_0$ 的任意大的函数，但均不依赖于实例规模。
+
+\begin{proposition}[有限的比较型结构]
+\label{prop:score-compilation}
+定理~\ref{thm:score-gap} 中的需求分布和原始比较测度都具有多项式时间可枚举的离散种子，
+种子的正概率以输入规模的某个多项式的倒数为下界。对每个种子，将数值长方体作固定的有限次细分后，各条件密度均为非负的有理系数多项式，
+得分表项则是固定个数数值变量的次数有界的有理系数多项式。这类数值多项式模式只有有限多个，且与输入规模无关。
+原始比较测度的总质量有限且以常数为界。对任意固定的有限网格和确定性的逐项舍入规则，
+舍入后的每个正需求质量或正比较对质量都有多项式倒数下界。
+\end{proposition}
+
+\begin{proof}
+每个抽取的谓词的元数都有界，且其表示分布可在多项式时间内枚举。一次合取、一条比较路径和每个槽位均使用固定个数的这类样本。
+槽位、阶段选择、冻结子集、形式描述符和重抽样示性变量的数目都是固定的。因此枚举它们的直积需要多项式步。
+所有离散概率都是比特长度为多项式的有理数，因为乘积只涉及固定个数的基本概率与固定的有理权重。同样的观察说明，
+每个正种子概率仍有多项式倒数下界。解释描述符及细化列表需要固定大小的真值表，其中各位置的名称由种子给出。
+名称是否相等和有限测试表的值都可在多项式时间内算出。
+
+将振幅在零处的原子与均匀部分分开。剩下的变量为有理区间内的振幅、插值时刻和噪声，以及导数比较型中的积分变量。
+其联合密度为有理系数多项式密度的乘积。导数绝对值权重在两个半区间上分别成为多项式，
+而 $-f'_{\xi_j}$ 在相应积分区间上已经非负。任何测度中均不出现依赖于查表函数的描述符。
+所有比较型都是这些固定长方体分块上的正测度。
+
+固定一个种子以及对其长度有界的查询位置列表的一个赋值。此时每个谓词值均为零或一，每个描述符值为固定符号，
+每个标记都由有限的试验计数确定。得分是振幅、时刻、时刻与新振幅的乘积以及噪声各自的有理数倍再乘以上述固定布尔值之后的和。
+故每个得分表项都是次数有界的有理系数多项式。可能的局部布尔表、标号重合模式、描述符向量及标记集合均在固定的有限集内取值。
+数值系数 $s_j,\xi_j$ 与所有外加的比较型权重都已固定。因此多项式模式属于一个固定的有限族，
+实际比特名称仅用来选取一张表的求值位置。这也表明每个得分的元数和值域都有一致的界。
+
+最后，每个导数积分对每个被求导坐标的质量至多为 $15/(8\xi_j)$，而形式单元只有有限多个。
+普通比较测度在乘以有限的外部权重之前质量为一。对固定的比较型集合求和，就给出原始总质量的有限上界。
+
+现在固定一个有限网格和逐项舍入规则。对于一种数值模式，每张可能的舍入后局部表或每对这样的表，
+其质量均等于在相应数值长方体中的固定区域上对固定多项式密度积分的结果。这些区域只依赖于模式和固定的舍入规则。
+模式及舍入后的表均只有有限多个，所以它们的所有正质量的最小值是一个正常数。重命名查询位置或合并重合的位置均不增加数值模式。
+舍入后的任何正的整体质量都至少有一个作出贡献的离散种子。将其具有多项式倒数下界的概率乘以这个固定的正最小值，即证明了最后的断言。
+合并相同的得分只会使质量相加。这就证明了本命题以及定理~\ref{thm:score-gap} 中余下的有效性断言。
+\end{proof}
+
+现在可以看出，选取参数的顺序没有循环依赖。$T_0$ 确定重抽样常数及信号常数，
+它们确定 $e,B_*,\gamma,b_0,K_0,B_0$，稀有事件引理确定 $t,\eps$，
+然后 $\Delta$ 确定 $M$，最后各阶段依次确定 $\alpha_j,m_j,n_j,s_j,\xi_j$。
+上述路径常数不会因任何后续尺度变小或任何阶段的大小增大而增长。

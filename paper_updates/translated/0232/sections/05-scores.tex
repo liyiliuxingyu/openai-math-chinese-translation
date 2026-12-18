@@ -1,0 +1,575 @@
+\section{得分、比较测度与振幅信号}
+\label{sec:scores}
+
+\emph{得分}是测试系统各比特位置的赋值立方体上的实值函数。下文的所有得分都只依赖于有界多个位置。即使抽样表示不同，
+相等的函数也视为相同的得分。查表函数 $h$ 是从得分到 $\{0,1\}$ 的可测函数，
+这里的可测性指在每张有限的得分值表上 Borel 可测。原始比较型是得分对上的有限正测度，其取值为
+\[
+ \cD(h)=\int |h(B)-h(B')|\dd\mathfrak m(B,B').
+\]
+它在赋值 $x$ 处的真值代价为 $\int|B(x)-B'(x)|\dd\mathfrak m(B,B')$。
+
+\begin{theorem}[解析得分间隙]
+\label{thm:score-gap}
+对每个固定的 $T_0\ge1$，第~\ref{sec:events} 节的基本系统都容许得分的一个需求分布 $\mu$ 及原始比较型的一个有限和 $\cD$，
+它们具有下列性质。所有元数、得分界、数值维数及比较总权重均以独立于输入规模的常数为界。各分布和权重均不依赖于查表函数。
+在完美见证 $x$ 处，
+\[
+ \int|B(x)-B'(x)|\dd\mathfrak m(B,B')\le4,
+ \qquad
+ \mu\{B:B(x)\ge1/4\},\ \mu\{B:B(x)\le-1/4\}\ge10^{-4}.
+\]
+在否实例中，每个满足 $\nu=\Var_\mu(h)>0$ 的二值可测查表函数都满足 $\cD(h)>T_0\nu$。
+给定离散抽样数据后，数值分布和得分表项属于有理长方体上系数为有理数的固定有限多项式族，其中原子单独分情形表示。
+\end{theorem}
+
+我们先构造需求分布和比较测度，使其在满足赋值处的真值代价有界。对于假定存在的低代价着色，重抽样比较给出一个振幅信号。
+其余比较保留此信号的足够一部分，从而得到引理~\ref{lem:rare-event} 所需的公共合取响应。
+第~\ref{sec:paths} 节将构造此响应，并完成定理~\ref{thm:score-gap} 的证明。
+
+只需对有理数 $T_0\ge1$ 证明该定理，因为可将给定的实数 $T_0$ 替换为更大的有理数。
+为所有基本类型选取正有理混合权重 $\omega_s$，记其混合分布为 $P_*$，
+并记 $p_*=\sum_s\omega_sp_s\in(0,1)$。
+从独立混合分布得到的长度为 $t$ 的合取在诚实赋值下的概率为 $p=p_*^t$。固定一个基本类型模式后，
+诚实赋值下的概率等于相应各 $p_s$ 的乘积。有序合取耦合用一个指定的基本耦合改变一个坐标，
+在其余所有坐标上则使用彼此独立、双方共用的固定类型样本。它们给出实际的逐点包含关系 $r\le r'$。
+
+\subsection{需求与随机冻结一半槽位}
+
+令 $M$ 为正整数。阶段 $j$ 含有 $n_j$ 个槽位，其中 $n_j$ 为偶数。选取一个正有理系数满足
+\begin{equation}\label{eq:score-scales}
+ \frac1{\sqrt{pMn_j}}\le s_j\le\frac2{\sqrt{pMn_j}},\qquad s_j\le1.
+\end{equation}
+所有阶段的大小都将在下文选取。对每个槽位独立抽取一个主表示 $\cR_i$，它表示一个由独立同分布抽样得到的合取 $r_i$，
+并独立抽取一个服从下列分布的振幅
+\[
+ \lambda=\tfrac12\delta_0+\tfrac12\operatorname{Unif}[-1,1].
+\]
+需求得分及其分布为
+\[
+ B^0=\sum_{j=1}^M s_j\sum_{i\text{ 属于阶段 }j}a_i r_i,
+ \qquad \mu=\operatorname{Law}(B^0).
+\]
+在完美见证 $x$ 处，每个加项都对称、均值为零、绝对值以一为界，方差为 $s_j^2p/6$。因此
+\[
+ \frac16\le\Var(B^0(x))\le\frac23,\qquad
+ \E B^0(x)^4
+ \le\sum_{j,i}\E(s_ja_ir_i(x))^2+3\Var(B^0(x))^2<4.
+\]
+对 $X=B^0(x)$，Cauchy--Schwarz 不等式给出
+\[
+ \Prob(|X|\ge1/4)
+ \ge\frac{(\E X^2-1/16)^2}{\E X^4}
+ \ge\frac{25}{9216}.
+\]
+由对称性，此概率均分到所需的两条尾部上。
+
+置 $\rho=1/(2048T_0^2)$。
+以权重 $16T_0$ 加入比较 $B^0$ 和 $B^{0,\rho}$ 的比较型，
+后者通过以概率 $\rho$ 独立重抽每个完整主槽位得到。其真值代价至多为
+\[
+ 16T_0\sqrt{2\rho\Var(B^0(x))}
+ \le16T_0\sqrt{4\rho/3}=1/\sqrt6<1.
+\]
+在整个可靠性证明中，为了导出矛盾，假设
+\begin{equation}\label{eq:assumed-score-cut}
+ 0<\nu=\Var(h(B^0)),\qquad \cD(h)\le T_0\nu.
+\end{equation}
+特别地，
+\begin{equation}\label{eq:resampling-bound}
+ \E|h(B^0)-h(B^{0,\rho})|\le\nu/16.
+\end{equation}
+
+在每个阶段中均匀选取一半槽位加以冻结，各阶段独立选取。令 $F_j$ 为这一半，$I_j$ 为其补集，
+且令 $F=\bigcup_jF_j$。信息 $\cZ$ 由冻结集合及冻结槽位中的全部主变量组成。
+令 $\cB$ 为在 $\cZ$ 之外再加入所有未冻结槽位的主表示后所得的信息，但不加入它们的任何振幅。
+对 $i\in I_j$ 定义
+\[
+ s_jb_i^0=\E[h(B^0)\mid\cB,a_i]-\E[h(B^0)\mid\cB],
+ \qquad g_i^0=\E[b_i^0\mid\cZ,\cR_i,a_i].
+\]
+这类公式中的指标在冻结集合给定后就已固定。对于任意族 $b=(b_i)$，令
+\[
+ \|b\|_\Sigma^2=\E\sum_j s_j^2\sum_{i\in I_j}|b_i|^2.
+\]
+
+\begin{lemma}[振幅信号]
+\label{lem:amplitude-signal}
+取 $k=\lceil\rho^{-1}\rceil$，要求 $n_j\ge4k$。令 $c=4^{-(k+2)}$，
+则式~\ref{eq:resampling-bound} 蕴含
+\begin{equation}\label{eq:amplitude-signal}
+ \|b^0\|_\Sigma^2\le\nu,\qquad
+ \sum_j s_j^2\sum_{i\in I_j}\E[|b_i^0|^2\mid\cB]\le\tfrac14,
+ \qquad \|g^0\|_\Sigma^2\ge c\nu.
+\end{equation}
+常数 $k,c$ 只依赖于 $T_0$。
+\end{lemma}
+
+\begin{proof}
+先考虑单个槽位。其擦除观测 $O$ 取特殊符号 $*$（当 $a=0$ 时），否则为 $(\cR,a)$。
+对于平方可积函数 $\psi(O)$，记 $c_*=\psi(*)$，令 $\psi_1(\cR,u)$ 为它在未擦除时的值，
+并置 $m=\E\psi_1$。则
+\[
+ \Var(\E[\psi(O)\mid\cR])
+ =\tfrac14\Var(\E_u\psi_1)\le\tfrac14\Var(\psi_1),
+ \quad
+ \Var(\psi(O))=\tfrac12\Var(\psi_1)+\tfrac14(c_*-m)^2.
+\]
+因此，从 $O$ 的中心化函数映到 $\cR$ 的函数的条件期望算子的范数至多为 $2^{-1/2}$。
+
+中心化函数 $f=h(B^0)-\E h(B^0)$ 是各独立擦除观测的函数，因为当一个槽位的振幅为零时，其主表示对得分没有贡献。
+按观测坐标的活跃集分解 $f$，所用的是 Hoeffding 与 Efron--Stein 的经典乘积空间正交分解 \cite{Hoeffding1948,EfronStein1981}。
+若 $P_i$ 表示对观测 $i$ 取平均，
+则对应于 $S\ne\varnothing$ 的分量为 $f_S=\prod_{i\in S}(I-P_i)\prod_{i\notin S}P_if$。
+这些分量彼此正交，且在各自的活跃坐标上分别中心化。给定全部主表示取条件期望保持这种逐坐标中心化，因而不同活跃集所对应的像仍然正交。
+在每个活跃坐标上应用单槽位界，得到
+\begin{equation}\label{eq:erasure-contraction}
+ \|\E[f\mid(\cR_i)_i]\|_2^2
+ \le\sum_{S\ne\varnothing}2^{-|S|}\|f_S\|_2^2\le\nu/2.
+\end{equation}
+
+在完整的主槽位上细化分解。令 $\mathsf P_i$ 对整个槽位取平均，令 $\mathsf R_i$ 只对该槽位的振幅取平均。算子
+\[
+ \mathsf C_i=\mathsf P_i,\qquad
+ \mathsf D_i=\mathsf R_i-\mathsf P_i,\qquad
+ \mathsf A_i=I-\mathsf R_i
+\]
+依次是到常数函数、主数据的中心化函数以及振幅条件均值为零的函数所构成空间上的正交投影。不同槽位上的算子可交换。
+记 $f_\eta=\prod_i\eta_if$，
+其中 $\eta_i\in\{\mathsf C_i,\mathsf D_i,\mathsf A_i\}$，
+并令 $S(\eta)=\{i:\eta_i\ne\mathsf C_i\}$ 和 $A(\eta)=\{i:\eta_i=\mathsf A_i\}$。
+式~\ref{eq:erasure-contraction} 表明，
+满足 $A(\eta)\ne\varnothing$ 的分量的平方质量之和至少为 $\nu/2$。
+槽位重抽样在 $f_\eta$ 上的作用是乘以 $(1-\rho)^{|S(\eta)|}$，故
+\[
+ \E(h(B^0)-h(B^{0,\rho}))^2
+ =2\sum_\eta[1-(1-\rho)^{|S(\eta)|}]\|f_\eta\|_2^2.
+\]
+二值函数的差的绝对值和平方相等。当 $|S(\eta)|>k$ 时，方括号内的系数乘以二后至少为一。
+由式~\ref{eq:resampling-bound} 知，这些分量的质量至多为 $\nu/16$。特别地，
+\begin{equation}\label{eq:low-degree-amplitude}
+ \sum_{A(\eta)\ne\varnothing,\ |S(\eta)|\le k}
+       \|f_\eta\|_2^2\ge3\nu/8.
+\end{equation}
+
+给定 $\cB$ 后，未冻结的振幅相互独立。
+变量 $s_jb_i^0$ 是将 $h(B^0)-\E[h(B^0)\mid\cB]$ 分别正交投影到各振幅的中心化函数空间上所得的结果。
+由 Bessel 不等式，其条件范数的平方和至多为 $\Var(h(B^0)\mid\cB)\le1/4$。
+取平均并利用全方差公式即证明前两个断言。
+
+塔式性质和振幅的独立性恰好给出
+\[
+ s_jg_i^0=\E[h(B^0)\mid\cZ,\cR_i,a_i]
+             -\E[h(B^0)\mid\cZ,\cR_i].
+\]
+对固定的冻结集合，这就是投影 $\mathsf A_i\prod_{\ell\notin F\cup\{i\}}\mathsf P_\ell f$。
+再对观测到的冻结值取平均，由正交性得
+\[
+ \|g^0\|_\Sigma^2
+ =\sum_\eta\|f_\eta\|_2^2
+   \sum_{i\in A(\eta)}
+   \Prob_F(i\notin F,\ S(\eta)\setminus\{i\}\subseteq F).
+\]
+对式~\ref{eq:low-degree-amplitude} 中的一个分量，选定一个 $i\in A(\eta)$，
+设它位于阶段 $j$，置 $d=|S(\eta)|\le k$，
+并令 $q_\ell$ 为其在阶段 $\ell$ 中的活跃槽位个数。利用下降阶乘，可将上式中的捕获概率写成
+\[
+ \frac12\frac{(n_j/2)_{q_j-1}}{(n_j-1)_{q_j-1}}
+       \prod_{\ell\ne j}\frac{(n_\ell/2)_{q_\ell}}{(n_\ell)_{q_\ell}}.
+\]
+其中 $d-1$ 个比值因子每个都至少为 $1/4$，因为分子至少为 $n_\ell/2-k+1\ge n_\ell/4$，
+而分母至多为 $n_\ell$。所以该概率至少为 $\tfrac12 4^{-(d-1)}\ge4^{-k}$。
+只保留这个选定的贡献，并用式~\ref{eq:low-degree-amplitude}，就得到所称的 $c\nu$。
+\end{proof}
+
+我们必须将这一振幅信号转化为引理~\ref{lem:rare-event} 所需的以实际合取谓词为自变量的响应。
+我们将先构造一个实值响应，估计它在每个类型模式下的大小，并控制把 $r$ 换成包含它的谓词 $r'$ 时响应的下降量。
+三类比较路径给出这些估计。在同一合取的两个互为相反数的贡献之间的路径给出每种模式下响应的界，
+使用 $r\le r'$ 的路径控制其保序性，经过随机振幅贡献的路径则将信号传给该响应。比较测度抽取路径的定向时不依赖于查表函数。
+从查表函数中提取的一个公共定向将只用于分析。所有估计都必须始终使误差正比于 $\nu$，这样，即使割方差任意小，
+将响应阈值化后仍能满足稀有事件判据。
+
+\subsection{选取常数的顺序}
+
+我们先固定信号损失容差 $e$、截断界 $B_*$ 和信号阈值 $\gamma$，
+同时固定由此得到的输入 $b_0,K_0,B_0$，供引理~\ref{lem:rare-event} 使用。选取有理常数
+\begin{equation}\label{eq:preconjunction-constants}
+ \begin{gathered}
+ c_1=c/4,\quad 0<e\le c/160000,\quad
+ B_*\ge\max(1,3200(T_0+1)/c),\quad K_*=32(T_0+2),\\
+ 0<\gamma\le c_1/(16K_*),\quad
+ b_*=c_1/(128B_*^2),\quad
+ b_0=b_*/[8(T_0+1)],\quad K_0=16/\gamma,\quad B_0=B_*.
+ \end{gathered}
+\end{equation}
+这些常数不依赖于合取长度。将引理~\ref{lem:rare-event} 应用于 $b_0,K_0,B_0$，
+并选取其中的长度 $t$ 和容差 $\eps>0$。可以减小 $\eps$ 使之成为有理数。从现在起 $p=p_*^t$ 固定。
+令 $V$ 为固定类型模式的数目再加上独立同分布合取分布这一种，令 $Q$ 为所需的有序合取耦合的数目，其中计入所改变的坐标。
+下文的路径列表有 $L=V+2Q+2$ 项。置 $A_t=16V+80Q$，并取有理数 $\Delta>0$ 充分小，使得
+\begin{equation}\label{eq:delta-choice}
+ \Delta\le b_*p\gamma/160,\qquad
+ \left(\frac{16p}{\gamma\eps}+1\right)
+          \frac{A_t\Delta}{\gamma}\le b_*p/4.
+\end{equation}
+选取整数
+\begin{equation}\label{eq:stage-number}
+ M\ge\frac{32B_*K_*(T_0+3)}{c_1\Delta}.
+\end{equation}
+其余参数在第~\ref{subsec:funding} 小节中依次选定。我们将给出估计，其中的常数与后续各阶段的大小无关，由此说明这一顺序可行。
+
+\subsection{路径、替换与形式单元}
+
+从赋值立方体的仅含一个单元的分划 $C_0$ 开始。在阶段 $j$，给定上一分划 $C_{j-1}$，
+使用下列路径分布 $D^-\longrightarrow D^+$，其中符号函数 $\tau$ 在该分划的各单元上为常数。
+\begin{enumerate}
+\item 使用 $-\tau r\longrightarrow+\tau r$，
+对应于 $V$ 种竖直分布中的每一种；
+\item 使用 $+\tau r\longrightarrow+\tau r'$ 和 $-\tau r'\longrightarrow-\tau r$，
+对应于每一个有序对 $r\le r'$；
+\item 使用 $-\tau r\longrightarrow ar$ 和 $ar\longrightarrow+\tau r$，
+其中 $r$ 来自独立同分布抽样，$a\sim\lambda$ 是新抽取的。
+\end{enumerate}
+每个端点的绝对值至多为一，且 $\tau(D^+-D^-)$ 的每个坐标都非负。路径中所有的谓词及所用的振幅都是按其指定分布新抽取的样本。
+
+在阶段 $j$ 的每个未冻结槽位中，独立地以概率 $1-\alpha_j$ 保留主加项，将这种选择称为共用。否则，
+从列表中均匀抽取一项，抽取其新的路径数据，
+均匀抽取描述符 $\tau\in\{-1,+1\}^{J_{j-1}}$、均匀抽取时刻 $u\in[0,1]$，
+并抽取公平符号 $\chi\in\{-1,+1\}$。将该槽位替换为
+\[
+ s_j\chi[(1-u)D^-+uD^+].
+\]
+这里 $J_{j-1}$ 是上一层形式单元的数目。完成截至阶段 $j$ 的所有替换后得到的得分为 $B^j$，
+未来的槽位和冻结的槽位仍保有各自的主加项。
+
+利用当前未冻结主表示中的所有查询位置（含被替换槽位中的查询位置）及当前新路径中的所有查询位置，构造 $C_j$，
+即对 $C_{j-1}$ 进行细化。采用固定的顺序，并用值恒为零的坐标将每个列表补足到确定的长度。保留所有形式上的二元单元，
+包括不相容的单元及空单元。因此，$J_j$ 就是一个确定的常数，只要固定截至阶段 $j$ 的各阶段大小即可。
+描述符在实际单元上定义所示的符号函数，空单元上的值无关紧要。查询列表一经给定，这一构造在形成分划时既不查看振幅，
+也不查看时刻或符号。冻结槽位和未来槽位的查询列表不参与构造 $C_j$。
+
+整个实验先抽取主样本与冻结集合，再给定先前的分划进行这些独立的阶段试验。试验不使用查表函数或分析所用的参考符号。
+尽管下文定义的参考符号可能依赖于未来的主加项，但它始终不参与样本的生成过程。
+
+在真值处，给定冻结变量及先前的实际试验后，当前各加项的差彼此独立且均值为零。它们的二阶矩至多为 $4s_j^2\alpha_j$。因此
+\begin{equation}\label{eq:replacement-truth}
+ \E|B^j(x)-B^{j-1}(x)|
+ \le\delta_j:=4\sqrt{\alpha_j/(pM)}.
+\end{equation}
+对于每个 $j$，令 $S_j$ 恰由前 $m_j$ 个指标组成，这些指标取自按固定次序排列的 $I_j$。
+从 $B^j$ 中删去它们当前的加项，得到 $B_\circ^j$，若只删去槽位 $i$，则得到 $B^j_{\neg i}$。
+给定其他加项及先前历史后，这些经删除得到的基准得分不使用被删槽位中的变量。删除单个槽位将为改变该槽位的谓词提供背景。
+删除整个 $S_j$ 将使我们能够从剩余得分及先前的各分划中选出一个适用于每个受测槽位的定向。
+
+\subsection{平滑与比较测度}
+
+对 $\xi>0$，使用概率密度
+\[
+ f_\xi(a)=\frac{15}{16\xi}(1-a^2/\xi^2)^2\ind_{[-\xi,\xi]}(a).
+\]
+它是偶函数，作零延拓后连续可微，且在 $[0,\xi]$ 上递减。直接积分得到
+\begin{equation}\label{eq:density-identities}
+ \int|f_\xi'|=\frac{15}{8\xi},\qquad
+ \int_0^\xi 2b[-f_\xi'(b)]\dd b=1.
+\end{equation}
+对每个 $z\in C_\ell$，令 $\theta_{\ell,z}$ 独立地服从尺度为 $\xi_\ell$ 的这一密度。
+置 $\Theta_\ell=\sum_{z\in C_\ell}\theta_{\ell,z}\ind_z$ 和 $\Theta_{\le j}=\sum_{\ell=0}^j\Theta_\ell$。
+固定各分划时，令
+\[
+ h_j(B)=\E_\theta h(B+\Theta_{\le j}),\qquad
+ K_{j,z}(B)=\left.\frac{\partial}{\partial a}
+                   h_j(B+a\ind_z)\right|_{a=0}.
+\]
+平移最后一级密度便能证明关于所有单元平移量的连续可微性，即便 $h$ 仅为可测函数也成立。
+这是因为平移后的密度在 $L^1$ 中连续可微，且 $h$ 有界。空单元上的导数为零。
+记 $K_j=K_j(B^j)$ 以及 $|K_j|_1=\sum_z|K_{j,z}|$。
+映射 $\pi$ 在每个父单元上将细层坐标相加。定义公共参考描述符
+\begin{equation}\label{eq:reference-sign}
+ \sigma^j=\operatorname{sign}K_{j-1}(B_\circ^j),
+\end{equation}
+遇到平局取正号，且只使用截至第 $j-1$ 层的各分划。它供 $S_j$ 中每个受测指标共用。
+
+对每个模式和形式描述符，一个槽位发生匹配是指该槽位被替换，且采用该模式和描述符，并有 $\chi=+1$。其概率为
+\[
+ \beta_j=\frac{\alpha_j}{2L2^{J_{j-1}}}.
+\]
+若下列任一条件成立，就标记 $C_j$ 中一个相容的单元。
+\begin{enumerate}
+\item 对某一模式和描述符，$S_j$ 中的匹配比例超过 $2\beta_j$。
+\item 对某一竖直模式和描述符，$S_j$ 中发生匹配且路径谓词在该单元上为一的槽位所占比例超过 $2\beta_jp_{\rm law}$。
+\item 在 $I_j$ 中，
+采用共用方式且主谓词在该单元上为一的比例超过 $2p$。
+\end{enumerate}
+第一个条件一旦成立，就会标记每一个相容单元。所有这些规则都使用实际查询值与试验数据，不使用 $h$。由于检查了每个描述符，
+在未标记单元上，这些经验界对依赖于查表函数的描述符 $\sigma^j$ 也成立。借助它们，可以估计按匹配加权的梯度和，
+无须假设细层梯度独立于匹配示性变量。下文另用一个比较型对有标记的单元上的梯度质量计取代价。在固定的完美见证处，
+以冻结数据及先前的实际试验为条件。各项计数中的示性变量在当前各槽位间相互独立。普通匹配的均值为 $\beta_j$，
+竖直路径命中且匹配的均值为 $\beta_jp_{\rm law}$，共用且命中的均值至多为 $p$。
+对 $m$ 个均值为 $b>0$ 的独立示性变量，由 Chebyshev 不等式知，
+其平均值超过 $2b$ 的概率至多为 $1/(mb)$。若均值为零，则计数几乎必然为零。
+若 $p_{\min}$ 是各竖直分布在诚实赋值下的最小正概率（包括 $p$ 在内），则并集界给出
+\begin{equation}\label{eq:marking-truth}
+ \Prob(x\text{ 落在有标记的单元内})
+ \le\frac{2L2^{J_{j-1}}}{m_j\beta_jp_{\min}}+\frac2{n_jp}.
+\end{equation}
+
+下面指定所有附加的原始比较型。下列各期望都包括所示的得分实验，凡是同时出现在两个自变量中的层级，其数值噪声均共用。
+
+对任意集合 $A$，若它由第 $j$ 层的单元组成，定义
+\[
+ N_j(B;A)=\E\sum_{z\in A}\int_0^{\xi_j}[-f_{\xi_j}'(b)]
+ \big|h(B+\Theta_{\le j}^{z,+b})
+           -h(B+\Theta_{\le j}^{z,-b})\big|\dd b,
+\]
+其中上标表示只固定坐标 $(j,z)$，并对其他所有噪声取平均。平移该密度并将 $b$ 与 $-b$ 配对，得到
+\[
+ K_{j,z}(B)=\int_0^{\xi_j}[-f_{\xi_j}'(b)]
+ \E_{\text{其他噪声}}
+ [h(B+\Theta_{\le j}^{z,+b})-h(B+\Theta_{\le j}^{z,-b})]\dd b.
+\]
+因此 $N_j$ 控制其所测试的各单元上的期望变差。其真值代价至多为见证所在单元属于 $A$ 的概率，因为其余坐标的贡献均为零，
+且由式~\ref{eq:density-identities} 可知，作出贡献的积分等于一。加入 $N_M(B^M;C_M)$，
+权重为一，并加入 $N_j(B^j;\text{有标记的单元})$，权重为 $T_0/a_j$，
+其中 $a_j=\min(p,\Delta\beta_j)$。
+
+对 $A=B^{j-1}$ 或 $A=B_\circ^j$，以权重 $T_0M$ 加入比较型
+\[
+ P_j(A)=\E\sum_{z\in C_{j-1}}
+ \int_{-\xi_{j-1}}^{\xi_{j-1}}|f_{\xi_{j-1}}'(b)|
+ \big|h(B^j+\Theta_{<j}^{z,b}+\Theta_j)
+              -h(A+\Theta_{<j}^{z,b})\big|\dd b.
+\]
+这里固定的坐标是 $(j-1,z)$，其他所有先前的噪声都服从通常的分布。对这个先前层级的坐标求导，
+在第一项中即是将它的所有子单元等量平移，故导数为 $(\pi K_j)_z$。第二项的导数为 $K_{j-1,z}(A)$。
+在共用的积分内取绝对值得
+\[
+ \E|\pi K_j-K_{j-1}(A)|_1\le P_j(A).
+\]
+记 $\Lambda_{j-1}=15J_{j-1}/(8\xi_{j-1})$，
+则其未加权真值代价至多为 $\Lambda_{j-1}(\delta_j+\xi_j)$（当 $A$ 取第一个值时），
+取第二个值时至多为 $\Lambda_{j-1}(m_js_j+\xi_j)$。
+
+还要加入以下普通耦合的原始差。
+\begin{enumerate}
+\item 比较 $B^0$ 和 $B^j+\Theta_{<j}$，
+权重为 $T_0M/e$。
+\item 均匀抽取 $i\in I_j$ 并强制共用，
+比较 $B^j+\Theta_{\le j}$ 与 $B^j+\Theta_{<j}$，
+权重为 $T_0/(e\,p\,s_j^2)$。
+\item 对每个模式及其两个端点中的每一个，
+均匀抽取 $i\in S_j$ 并强制使用该模式，独立地均匀抽取描述符，取 $\chi=+1$。
+用新抽取的路径数据重建 $C_j$。对 $B=B^j_{\neg i}+s_jD^\pm$，
+比较 $B+\Theta_{\le j}$ 和 $B+\Theta_{<j}$，
+权重为 $T_0/(s_j\Delta2^{-J_{j-1}})$。
+\end{enumerate}
+给定前面各阶段后，被强制的试验具有指定的条件分布，其他所有试验保留其通常的分布。主表示仍保留在查询列表中。
+最后两类比较型的未加权真值代价至多为 $\xi_j$。
+第一类的代价至多为 $\sum_{k\le j}\delta_k+\sum_{\ell<j}\xi_\ell$。
+
+这些测度中的所有系数均非负。它们的分布使用均匀描述符，
+依赖于查表函数的描述符 $\sigma^j$ 见式~\ref{eq:reference-sign}，只在分析中出现。
+
+\subsection{依次分配有理数预算的方案}
+\label{subsec:funding}
+
+这一方案使所有比较的真值代价同时很小，同时保持下文所需的相对于方差的估计。每次选择都只使用已经固定的参数。
+
+置 $\eta=1/[100M(L+1)]$ 和 $d_{\rm cap}=\eta e/(4T_0M^2)$。
+选取正有理数 $\xi_0\le d_{\rm cap}$。在阶段 $j$，
+数 $J=J_{j-1}$ 和 $\Lambda=\Lambda_{j-1}$ 都已知。按如下顺序选择参数。
+\begin{enumerate}
+\item 取有理数 $0<\alpha_j\le\min(1/2,e)$ 充分小，使
+\[
+ \delta_j\le\min(d_{\rm cap},\eta/(2T_0M\Lambda)).
+\]
+将右端的界平方即可给出有理数形式的充分条件。
+令 $\beta_j=\alpha_j/(2L2^J)$ 并令 $a_j=\min(p,\Delta\beta_j)$。
+\item 选取整数
+\[
+ m_j\ge\frac{2T_0(2L2^J)}{\eta a_j\beta_jp_{\min}}.
+\]
+\item 选取偶整数
+\[
+ n_j\ge\max\left(2m_j,4k,\frac4{pM},\frac{4T_0}{\eta a_jp},
+             \frac{16T_0^2M\Lambda^2m_j^2}{\eta^2p}\right),
+\]
+以及有理数 $s_j$，使之满足式~\ref{eq:score-scales}。通过细化有理区间可在两个端点之间找到这样的有理数，
+界 $n_j\ge4/(pM)$ 保证 $s_j\le1$。
+\item 选取有理数 $\xi_j>0$，使得
+\[
+ \xi_j\le\min\left(d_{\rm cap},\frac\eta{2T_0M\Lambda},
+          \frac{\eta e p s_j^2}{T_0},
+          \frac{\eta s_j\Delta2^{-J}}{T_0}\right).
+\]
+\end{enumerate}
+有标记单元的比较型的代价至多为 $\eta$，这是由式~\ref{eq:marking-truth} 得到的，
+其中两项各自的代价至多为 $\eta/2$，这里已乘以 $T_0/a_j$。每个投影梯度比较型的代价至多为 $\eta$。
+对删除情形，使用 $m_js_j\le\eta/(2T_0M\Lambda)$，这是由关于 $n_j$ 的最后一个下界得出的。
+每个强制比较型的代价至多为 $\eta$。累计需求比较的代价至多为 $(T_0M/e)2Md_{\rm cap}=\eta/2$。
+每阶段有 $5+2L$ 个可调比较型，故它们的总真值代价小于 $M(5+2L)\eta<1$。再计入重抽样和最终变差，总计小于三，
+特别地至多为四。前面所有真值代价的估计对后续主背景都一致成立，故后续参数的选择保持已分配的界。
+
+式~\ref{eq:assumed-score-cut} 有以下推论
+\begin{equation}\label{eq:funded-bounds}
+ \begin{gathered}
+ \E|K_M|_1\le T_0\nu,\qquad
+ \E\sum_{z\text{ 有标记}}|K_{j,z}|\le a_j\nu,\\
+ \E|\pi K_j-K_{j-1}|_1\le\nu/M,\qquad
+ \E|\pi K_j-K_{j-1}(B_\circ^j)|_1\le\nu/M,\\
+ \E|h(B^0)-h_{j-1}(B^j)|^2\le e\nu/M.
+ \end{gathered}
+\end{equation}
+其中平方界由对原始比较取平均，并利用 $|u-v|^2\le|u-v|$（对 $u,v\in[0,1]$ 成立）得到。此外，
+\begin{equation}\label{eq:forced-shared-bound}
+ \E^{i\ \text{均匀选取且共用}}
+      |h_j(B^j)-h_{j-1}(B^j)|\le e p s_j^2\nu,
+\end{equation}
+且每个采用均匀描述符的端点实验都满足
+\begin{equation}\label{eq:forced-endpoint-bound}
+ \E|h_j(B)-h_{j-1}(B)|\le s_j\Delta2^{-J_{j-1}}\nu.
+\end{equation}
+
+\subsection{定向与截断}
+
+比较测度和所有数值参数现已固定。还需找到一个阶段，使公共振幅信号在累积的近似与截断误差下仍能保留下来。
+
+置
+\[
+ U=\max_{0\le j\le M}\E[|K_j|_1\mid\cB],\qquad
+ v=\E[U\mid\cZ].
+\]
+对每个 $j$，令 $E_j=\E[|\pi K_j-K_{j-1}|_1\mid\cB]$。
+由逐点不等式 $|K_{j-1}|_1\le|K_j|_1+
+|\pi K_j-K_{j-1}|_1$ 得 $U\le\E[|K_M|_1\mid\cB]+\sum_jE_j$。因此
+\begin{equation}\label{eq:U-mean}
+ \E U=\E v\le(T_0+1)\nu.
+\end{equation}
+定义 $d_{j,z}=|K_{j,z}|-\sigma^j_{\operatorname{par}(z)}K_{j,z}\ge0$。
+对向量 $a,b$ 及 $\sigma=\operatorname{sign}b$，
+有 $|a|_1-\sigma\cdot a\le2|a-b|_1$。
+将其用于 $a=\pi K_j$、$b=K_{j-1}(B_\circ^j)$，再使用跨阶段比较，得到
+\[
+ \sum_zd_{j,z}\le |K_j|_1-|K_{j-1}|_1
+       +|\pi K_j-K_{j-1}|_1
+       +2|\pi K_j-K_{j-1}(B_\circ^j)|_1.
+\]
+求和并舍去 $-|K_0|_1$ 就证明了
+\begin{equation}\label{eq:defect-telescope}
+ \sum_j\E\sum_zd_{j,z}\le(T_0+3)\nu.
+\end{equation}
+若阶段 $j$ 的期望偏差至多为 $\Delta\nu$，则称它为好阶段。
+
+传递振幅信号需要两个层级的平滑。当前谓词 $r_i$ 可能将 $C_{j-1}$ 的一个单元分开，
+故沿先前单元的平滑未必允许沿该谓词方向求导。细层平滑 $h_j$ 则允许这样做，
+因为 $r_i$ 在 $C_j$ 的每个单元上均为常数。然而，其平滑分布保留了当前的查询分划，因而可能依赖于谓词的表示。
+粗层平滑 $h_{j-1}$ 略去这一分划，而相应得分仍包含 $r_i$ 的贡献。
+第~\ref{sec:paths} 节将利用这一省略，通过删去槽位后得到的公共背景来表示粗层振幅投影，
+从而只通过实际谓词依赖于当前的表示。因此我们保留粗层分量作为响应的来源，并使用细层分量进行导数估计。
+
+对 $i\in I_j$，定义 $b_i$ 为 $h_{j-1}(B^j)$ 的中心化振幅分量除以 $s_j$，这里采用强制共用 $i$ 的实验
+\[
+ s_jb_i=\E^{i,\rm sh}[h_{j-1}(B^j)\mid\cB,a_i]
+                 -\E^{i,\rm sh}[h_{j-1}(B^j)\mid\cB].
+\]
+定义 $b_i^+$ 时将 $h_{j-1}$ 换成 $h_j$，
+并令 $g_i=\E[b_i\mid\cZ,\cR_i,a_i]$。强制共用不改变主分布或冻结分布。发生替换时，
+得分与分划均不使用主振幅 $a_i$。因此在通常分布下相应的振幅投影恰为 $(1-\alpha_j)s_jb_i$。
+在各阶段对式~\ref{eq:funded-bounds} 的最后一行应用条件 Bessel 不等式，得到
+\[
+ \|((1-\alpha_j)b_i-b_i^0)_i\|_\Sigma^2\le e\nu.
+\]
+由于 $\alpha_j\le e\le1/2$ 且 $\|b^0\|_\Sigma\le\sqrt\nu$，解出 $b-b^0$ 得
+\begin{equation}\label{eq:component-approximations}
+ \|b-b^0\|_\Sigma\le4\sqrt{e\nu},\qquad
+ \|b^+-b\|_\Sigma\le\sqrt{2e\nu}.
+\end{equation}
+对于第二个界，由各强制实验中投影的压缩性，$s_j^2\E|b_i^+-b_i|^2$ 至多为两个平滑值之差的平方的期望。
+对 $i$ 求和，使用式~\ref{eq:forced-shared-bound}，
+并利用 $|I_j|s_j^2\le2/(pM)$ 即可。
+
+沿主振幅作细层求导，得到对每个 $a$ 均有
+\begin{equation}\label{eq:component-gradient}
+ |b_i^+(a)|\le\frac4{1-\alpha_j}
+ \E\left[\ind_{\{i\ \text{共用}\}}
+             \sum_z|K_{j,z}|r_i(z)\,\middle|\,\cB\right]\le8U.
+\end{equation}
+为验证第一个不等式，用整个区间 $[-1,1]$ 上导数绝对值的积分来控制中心化的振幅值。$h_j$ 沿 $a$ 的导数为 $s_j\sum_zK_{j,z}r_i(z)$。
+沿此振幅路径分划保持固定。区间 $[-1,1]$ 上的 Lebesgue 测度以 $4\lambda$ 为上界，由此得到因子四。
+以试验共用为条件则给出 $1/(1-\alpha_j)$。
+对式~\ref{eq:component-gradient} 就 $I_j$ 取平均。在未标记单元上，
+共用且命中的比例至多为 $2p$，在有标记的单元上至多为一。
+由式~\ref{eq:funded-bounds} 和式~\ref{eq:U-mean} 可得
+\begin{equation}\label{eq:component-L1}
+ \E\operatorname{avg}_{i\in I_j}|b_i^+|
+ \le16p(T_0+1)\nu+8p\nu\le K_*p\nu.
+\end{equation}
+
+现在截断细层分量以得到有界信号。令 $A=\{U\le B_*,\ v\le B_*\}$，它是 $\cB$ 可测的，
+并定义 $\widetilde b_i=b_i^+\ind_A$ 和 $\widetilde g_i=\E[\widetilde b_i\mid\cZ,\cR_i,a_i]$。
+
+\begin{table}[htbp] \centering \small
+\begin{tabular}{@{}lp{0.72\textwidth}@{}}
+\toprule
+记号 & 定义与作用 \\
+\midrule
+$b_i^0,\ g_i^0$ & 需求查表函数 $h(B^0)$ 的中心化振幅分量除以 $s_j$，
+以及它到 $(\cZ,\cR_i,a_i)$ 上的投影。
+二者提供初始信号。\\[3pt]
+$b_i,\ g_i$ & 粗层查表函数 $h_{j-1}(B^j)$ 在槽位 $i$ 被强制共用时的分量及其相同的条件投影。
+第~\ref{sec:paths} 节将通过删去槽位后得到的公共背景表示 $g_i$。\\[3pt]
+$b_i^+$ & 同一强制实验中采用细层平滑 $h_j$ 的分量。
+求导给出逐点界和一阶矩界。\\[3pt]
+$\widetilde b_i,\ \widetilde g_i$ & 截断分量 $b_i^+\ind_{\{U\le B_*,\,v\le B_*\}}$ 及其条件投影。
+二者为后续的范数比较提供有界量。\\
+\bottomrule
+\end{tabular}
+\caption{各振幅分量。细层量与截断量在粗层投影 $g_i$ 中保留了一个信号。}
+\label{tab:amplitude-notation}
+\end{table}
+
+即便将式~\ref{eq:amplitude-signal} 中的条件上界放宽为一，结合 Markov 不等式仍可得
+\[
+ \|b^0\ind_{A^c}\|_\Sigma^2
+ \le\Prob(A^c)\le2(T_0+1)\nu/B_*.
+\]
+投影的压缩性、式~\ref{eq:component-approximations} 和三角不等式给出
+\begin{align}
+ \|\widetilde g-g^0\|_\Sigma
+ &\le[6\sqrt e+\sqrt{2(T_0+1)/B_*}]\sqrt\nu,
+       \label{eq:clipped-signal-distance}\\
+ \|\widetilde g-g\|_\Sigma
+ &\le[10\sqrt e+\sqrt{2(T_0+1)/B_*}]\sqrt\nu.
+       \label{eq:clipped-comparison-distance}
+\end{align}
+对任意族 $q_i$，式~\ref{eq:score-scales} 蕴含
+\begin{equation}\label{eq:norm-conversion}
+ \frac p2\|q\|_\Sigma^2
+ \le\operatorname{avg}_j\E\operatorname{avg}_{i\in I_j}|q_i|^2
+ \le2p\|q\|_\Sigma^2.
+\end{equation}
+上面的第一个方括号至多为 $\sqrt c/25$，第二个至多为 $\sqrt c/20$，
+这由式~\ref{eq:preconjunction-constants} 可知。
+利用振幅信号及式~\ref{eq:norm-conversion}，得到
+\begin{equation}\label{eq:clipped-signal}
+ \operatorname{avg}_j\E\operatorname{avg}_{i\in I_j}
+       |\widetilde g_i|^2\ge c_1p\nu,\qquad
+ \operatorname{avg}_j\E\operatorname{avg}_{i\in I_j}
+       |\widetilde g_i-g_i|^2\le\tfrac1{10}c_1p\nu.
+\end{equation}
+还有 $|\widetilde g_i|\le8B_*$，其平均一阶矩在每个阶段至多为 $K_*p\nu$，
+这由式~\ref{eq:component-L1} 可知，而在 $v>B_*$ 时它为零。
+
+坏阶段至多有 $(T_0+3)/\Delta$ 个。每个至多贡献 $8B_*K_*p\nu$，
+这里考察的是 $\widetilde g$ 的未平均二阶矩。由式~\ref{eq:stage-number} 知，
+它们的平均贡献至多为 $c_1p\nu/4$。在 $|g_i|<\gamma$ 上，有初等不等式
+\[
+ |\widetilde g_i|^2\le2\gamma|\widetilde g_i|
+                              +|\widetilde g_i-g_i|^2
+\]
+展开最后的平方并利用 $|g_i|<\gamma$ 即可看出这一点。其平均值至多为 $(1/8+1/10)c_1p\nu$。因此，
+至少有 $c_1p\nu/2$ 的平均二阶矩保留在满足 $|g_i|\ge\gamma$ 且 $v\le B_*$ 的好阶段上。
+由界 $|\widetilde g_i|^2\le64B_*^2$ 可知，存在某个好阶段 $j$，满足
+\begin{equation}\label{eq:good-stage-signal}
+ \Prob_{\cZ,\,i\ \text{均匀取自}\ I_j,\,\cR_i,a_i}
+             (|g_i|\ge\gamma,\ v\le B_*)\ge b_*p\nu.
+\end{equation}
+在解析论证的余下部分固定这一阶段。

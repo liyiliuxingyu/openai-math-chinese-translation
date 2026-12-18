@@ -1,0 +1,429 @@
+\section{从稀有合取事件到公共赋值}
+\label{sec:entropy}
+
+我们证明一个关于基本谓词的一般性结论。其中的常数与谓词个数及各谓词出现概率中的最小值无关。凭借这种一致性，当输入规模增大时，
+我们仍可将这一结论应用于第~\ref{sec:events} 节的系统。
+
+以重复实验成功为条件，并将由此产生的相对熵代价分摊到各个坐标上，
+这一做法见于 Raz \cite{Raz1998} 和 Holenstein \cite[第~4 节]{Holenstein2009} 对平行重复定理的证明。
+这里利用熵估计进行截断和阈值化，从而得到实际谓词上的一个赋值，使之同时满足各类型的校准条件和各比较分布的要求。
+证明这一结论所用的估计与原子概率无关。
+
+设 $\cX$ 为有限集，将 $\cX$ 上的谓词等同于其对应的函数 $R\colon\cX\to\{0,1\}$。
+固定一个由基本类型组成的有限集 $\cT$。
+类型 $s$ 具有谓词上的概率分布 $P_s$ 及一个预先指定的数 $p_s\in[0,1]$。
+固定权重 $\omega_s>0$，使得 $\sum_{s\in\cT}\omega_s=1$。从 $P_*$ 抽取样本时，
+先选取 $s$，其概率为 $\omega_s$，再抽取 $R$，所用分布为 $P_s$，并将类型作为样本的一部分保留。
+因此相同的谓词可以出现在不同类型中。抽样的辅助表示也可保留，但下文所有响应函数都作用于实际谓词，和表示方式无关。记
+\[
+ p_* = \sum_{s\in\cT}\omega_s p_s,
+ \qquad 0<p_*<1.
+\]
+假设指定类型 $\top$ 集中在恒一谓词 $\mathbf 1$ 上，且有 $p_\top=1$。
+
+再固定一个比较分布的有限列表 $\cC$。比较 $\Pi\in\cC$ 耦合两个基本谓词 $(R,R')$，
+其指定的边缘分布分别为 $P_{s(\Pi)}$ 和 $P_{s'(\Pi)}$，并逐点满足 $R\le R'$。
+对于每个类型 $s$，列表都包含从 $R\sim P_s$ 到 $\mathbf 1$ 的比较。
+布尔赋值是实际谓词的单一函数 $H$。容差为 $\zeta>0$ 时，它的校准和保序要求为
+\begin{equation}
+ \label{eq:entropy-valuation-target}
+ \abs{\E_{P_s}H(R)-p_s}<\zeta
+ \quad(s\in\cT),
+ \qquad
+ \Prob_{\Pi}\bigl(H(R)>H(R')\bigr)<\zeta
+ \quad(\Pi\in\cC).
+\end{equation}
+
+对整数 $t\ge1$，类型模式 $\boldsymbol s=(s_1,\ldots,s_t)$ 表示独立抽取 $R_i\sim P_{s_i}$。
+令
+\[
+ r=\bigwedge_{i=1}^t R_i,
+ \qquad p_{\boldsymbol s}=\prod_{i=1}^t p_{s_i}.
+\]
+一次提升后的比较按规定分布 $(R,R')\sim\Pi$ 选取一个坐标，
+在其余 $t-1$ 个坐标上从指定的基本类型独立抽取谓词，这些抽取也独立于 $(R,R')$。在比较的两侧使用相同的这些背景谓词，
+得到一对合取 $r\le r'$。只需取平均可知，对所有这样的类型模式和比较成立的界，
+在任意一些背景类型按权重 $\omega_s$ 独立混合时仍成立。
+
+\begin{lemma}[稀有事件判据]
+\label{lem:rare-event}
+固定类型的数值数据、比较所对应的类型对、正常数 $b_0,K_0,B_0$ 以及容差 $\zeta>0$。存在整数 $t_0$，
+使得对每个 $t\ge t_0$，存在 $\eps_0(t)>0$ 具有如下性质。置 $p=p_*^t$，
+取 $0<\eps\le\eps_0(t)$。设 $0<v\le B_0$，且 $W$ 是实际合取谓词的布尔函数，满足
+\begin{align}
+ \Prob_{P_*^t}(W(r)=1)&\ge b_0vp,
+ \label{eq:entropy-iid-success}\\
+ \Prob_{\boldsymbol s}(W(r)=1)
+ &\le v\bigl(K_0p_{\boldsymbol s}+\eps\bigr)
+ \quad\text{对每种类型模式 }\boldsymbol s,
+ \label{eq:entropy-pattern-upper}\\
+ \Prob\bigl(W(r)>W(r')\bigr)&\le\eps v
+ \quad\text{对每个提升后的比较均成立。}
+ \label{eq:entropy-lifted-order}
+\end{align}
+则存在单一的布尔赋值 $H$ 满足式~\ref{eq:entropy-valuation-target}。
+
+$t_0$ 和 $\eps_0(t)$ 的选择只依赖于 $b_0,K_0,B_0,\zeta$、有限的类型及比较列表和 $(\omega_s,p_s)_{s\in\cT}$。
+这些选择对 $\cX$、基本分布的支集、支集上各原子的概率以及具有指定边缘分布的具体比较耦合都一致。
+允许有满足 $p_s=0$ 的类型。
+\end{lemma}
+
+\begin{proof}
+我们先估计成功事件的归一化因子，再揭示一个公共的条件密度。我们在两步截断中控制熵损失，然后推出密度集中在一个固定区间的端点附近。
+最后，同一个前缀和同一个阈值将同时满足所有校准及保序要求。
+
+所有对数都是自然对数，将 $0\log0$ 解释为零。我们给出定量估计，同时借此证明所称的一致性。在整个证明中，除非另行指明，
+对前缀的期望均按下文定义的以成功为条件的分布计算。
+
+\paragraph{熵与归一化因子的下界。} 令 $Y_i$ 为坐标 $i$ 上带有全部标记的基本样本，令 $R(Y_i)$ 表示其谓词。置
+\[
+ Z=\Prob_{P_*^t}\left(W\left(\bigwedge_{i=1}^tR(Y_i)\right)=1\right),
+ \qquad
+ Q=P_*^t\left(\,\cdot\;\middle|\;
+       W\left(\bigwedge_{i=1}^tR(Y_i)\right)=1\right).
+\]
+式~\ref{eq:entropy-iid-success} 保证 $Z>0$。分布 $Q$ 可交换，
+因为置换各坐标既保持乘积参考分布不变，也保持用于对 $W$ 求值的合取不变。
+
+对 $0\le k\le t$，令 $Q_k$ 为其前 $k$ 个坐标上的边缘分布，并置
+\[
+ I_k=\KL(Q_k\Vert P_*^k),\qquad I_0=0.
+\]
+对于密度 $f$，设它相对于概率分布 $P$ 而言，
+我们采用 $\KL(fP\Vert P)=\int f\log f\dd P$。分解联合密度得到链式法则
+\[
+ I_k-I_{k-1}
+ =\E_{Q_{k-1}}\KL\bigl(Q(Y_k\in\cdot\mid Y_1,\ldots,Y_{k-1})
+                         \Vert P_*\bigr).
+\]
+这些增量单调不减。事实上，$Y_{k+1}$ 在给定 $Y_1,\ldots,Y_{k-1}$ 时的条件分布是再以 $Y_k$ 为条件所得各分布的混合。
+由 $x\log x$ 的凸性可知，增加这一条件只可能使相对熵的期望增大或不变。根据可交换性，
+用较短的条件序列所得的表达式等于 $I_k-I_{k-1}$。因此
+\begin{equation}
+ \label{eq:entropy-convex-increments}
+ I_j\le \frac jt I_t,
+ \qquad I_{j+1}-I_j\ge\frac{I_j}{j}
+ \quad(1\le j<t).
+\end{equation}
+由于 $Q$ 在成功事件上的密度为 $1/Z$，有
+\begin{equation}
+ \label{eq:entropy-total}
+ I_t=\log(1/Z)\le \log(1/v)+tL-\log b_0,
+ \qquad L=\log(1/p_*)>0.
+\end{equation}
+
+取 $t\ge4$，令 $j=\floor{t/2}$ 和 $m=t-j$，
+将最后 $m$ 个谓词依次替换为 $\mathbf1$。若在这一过程中 $W$ 从一变成零，
+则至少有一个与 $\mathbf1$ 的提升后的比较失败。在每一步中，其他坐标或者是独立的混合抽样，或者已经固定为恒一谓词。
+对式~\ref{eq:entropy-lifted-order} 取平均，再用并集界，得到
+\[
+ \delta:=Q\left(W\left(\bigwedge_{i=1}^jR(Y_i)\right)=0\right)
+ \le \frac{m\eps v}{Z}
+ \le\frac{t\eps}{b_0p}.
+\]
+这里及下文中，添加恒一谓词不改变 $W$ 的自变量。
+对式~\ref{eq:entropy-pattern-upper} 就前 $j$ 个类型取平均，得到
+\[
+ P_*^j\left(W\left(\bigwedge_{i=1}^jR(Y_i)\right)=1\right)
+ \le v\bigl(K_0e^{-jL}+\eps\bigr).
+\]
+把相对熵粗粒化到这一二元事件上。具体地，设它在 $Q_j$ 和 $P_*^j$ 下的概率分别为 $q$ 和 $a$，
+则 $q=1-\delta$，这是由 $\delta$ 的定义得到的。在该事件及其补集上分别用凸性，得
+\[
+ I_j\ge q\log\frac qa+(1-q)\log\frac{1-q}{1-a}
+       \ge q\log(1/a)-\log2.
+\]
+最后一个不等式利用了二元熵的上界 $\log2$ 和 $-\log(1-a)\ge0$，端点情形由取极限得到。
+代入 $\log(1/a)$ 的下界即便在该界为负时也有效，因为乘在它前面的因子恰为 $q=1-\delta\ge0$。于是，
+记 $a_v=\log(1/v)$，有
+\begin{equation}
+ \label{eq:entropy-prefix-lower}
+ I_j\ge(1-\delta)
+       \bigl(a_v+jL-\log(K_0+\eps e^{jL})\bigr)-\log2.
+\end{equation}
+
+施加如下显式小量条件
+\begin{equation}
+ \label{eq:entropy-epsilon-small}
+ \frac{t^2\eps}{p}\le c_0,
+ \qquad c_0=\min\{b_0/8,1\}.
+\end{equation}
+它蕴含 $\delta\le1/(8t)$、$\delta jL\le L/16$、$1-\delta-j/t\ge3/8$ 以及 $\eps e^{jL}\le1$。
+结合式~\ref{eq:entropy-convex-increments}--\ref{eq:entropy-prefix-lower}，
+得到
+\[
+ (1-\delta-j/t)a_v
+ \le\delta jL+(1-\delta)\log(K_0+\eps e^{jL})
+       +\log2-(j/t)\log b_0.
+\]
+定义与 $t$ 及所有基本分布的支集无关的常数如下
+\begin{align*}
+ R_0&=L/16+\log(K_0+1)+\log2+\tfrac12\abs{\log b_0},\\
+ A_v&=\tfrac83 R_0,\qquad c_v=e^{-A_v},\qquad c_z=b_0c_v.
+\end{align*}
+前面的不等式蕴含 $a_v\le A_v$，故
+\begin{equation}
+ \label{eq:entropy-normalization-lower}
+ v\ge c_v,\qquad Z\ge c_zp.
+\end{equation}
+这一推导没有假设 $v\le1$。另一项假设 $v\le B_0$ 单独给出界 $(1-\delta)a_v\ge-\max\{\log B_0,0\}$。
+所以式~\ref{eq:entropy-prefix-lower} 还给出
+\begin{equation}
+ \label{eq:entropy-prefix-rate}
+ I_j\ge jL-C_I,
+ \qquad
+ C_I=L/16+\log(K_0+1)+\log2+\max\{\log B_0,0\}.
+\end{equation}
+若 $c_v>B_0$，则各项假设彼此矛盾，无须再证。
+
+\paragraph{公共条件密度与类型的集中性。} 对完整的有序前缀 $D=(Y_1,\ldots,Y_j)$，
+记 $R_D=\bigwedge_{i=1}^jR(Y_i)$，并令
+\begin{align*}
+ Z_D&=\E_{P_*^m}W\left(R_D\wedge\bigwedge_{i=1}^mR(Y_i)\right),\\
+ U_D(R)&=\E_{P_*^{m-1}}
+          W\left(R_D\wedge R\wedge\bigwedge_{i=1}^{m-1}R(Y_i)\right).
+\end{align*}
+分布 $Q$ 的前缀分布相对于 $P_*^j$ 的密度为 $Z_D/Z$。特别地，$Z_D>0$ 对 $Q$ 几乎所有的前缀成立。在这些前缀上定义
+\begin{equation}
+ \label{eq:entropy-common-density}
+ f_D(R)=\frac{U_D(R)}{Z_D}.
+\end{equation}
+则 $f_D(R(Y))$ 是下一个坐标相对于 $P_*$ 的条件密度，故
+\[
+ 0\le f_D\le1/Z_D,\qquad \int f_D\dd P_*=1.
+\]
+式~\ref{eq:entropy-common-density} 仅通过谓词本身定义其值，
+哪怕该谓词具有多种表示或出现在多个类型中。
+由熵的链式法则及式~\ref{eq:entropy-convex-increments}、式 \ref{eq:entropy-prefix-rate} 可知
+\begin{equation}
+ \label{eq:entropy-next-lower}
+ \E_D\int f_D\log f_D\dd P_*\ge L-C_I/j.
+\end{equation}
+
+置
+\[
+ \pi_s=\frac{\omega_s p_s}{p_*},\qquad
+ u=\frac{\eps}{b_0p},\qquad
+ \mu_s(D)=\omega_s\E_{P_s}f_D(R).
+\]
+向量 $\pi$ 是概率向量，可能含有零分量。对每个完整的类型序列 $\boldsymbol s$，
+由式~\ref{eq:entropy-iid-success} 和式 \ref{eq:entropy-pattern-upper} 得
+\begin{equation}
+ \label{eq:entropy-type-domination}
+ Q\bigl(\text{类型}=\boldsymbol s\bigr)
+ \le\frac{K_0}{b_0}\prod_{i=1}^t\pi_{s_i}
+      +u\prod_{i=1}^t\omega_{s_i}.
+\end{equation}
+固定 $s$，令 $F_s$ 为它在后缀的 $m$ 个坐标中的经验频率。在乘积分布 $\pi^{\otimes t}$ 下，
+\[
+ \E\abs{F_s-\pi_s}
+ \le\sqrt{\Var(F_s)}
+ =\sqrt{\frac{\pi_s(1-\pi_s)}m}\le\frac1{2\sqrt m}.
+\]
+无论采用何种分布，均有 $\abs{F_s-\pi_s}\le1$。
+因此将式~\ref{eq:entropy-type-domination} 的控制关系应用于这个非负函数，
+得到 $\E_Q\abs{F_s-\pi_s}\le R_t$，其中
+\begin{equation}
+ \label{eq:entropy-type-rate}
+ R_t=\frac{K_0}{2b_0\sqrt m}+u.
+\end{equation}
+固定整个有序前缀 $D$，包括其谓词和一切表示标记后，后缀仍然可交换，因为其参考分布为乘积分布，
+且所取的条件事件只通过后缀与 $R_D$ 的合取依赖于后缀。故 $\E_Q(F_s\mid D)=\mu_s(D)$。
+由条件 Jensen 不等式得
+\begin{equation}
+ \label{eq:entropy-type-conditional-rate}
+ \E_D\abs{\mu_s(D)-\pi_s}\le R_t.
+\end{equation}
+
+特别地，取 $A=1/p_*$ 和 $H_{\max}=1/\omega_\top$，有
+\begin{equation}
+ \label{eq:entropy-one-control}
+ 0\le f_D(\mathbf1)\le H_{\max},
+ \qquad
+ \E_D\abs{f_D(\mathbf1)-A}\le R_t/\omega_\top.
+\end{equation}
+这是因为 $\mu_\top(D)=\omega_\top f_D(\mathbf1)$ 且 $\pi_\top=A\omega_\top$。
+由于 $p_*\ge\omega_\top$，还有 $H_{\max}\ge A>1$。
+
+\paragraph{前缀似然的消去。} 对任意基本比较 $(R,R')\sim\Pi$，
+由取正部的凸性及 $U_D(R)$ 与 $U_D(R')$ 使用共同后缀这一事实可知
+\begin{align}
+ \E_D\E_\Pi(f_D(R)-f_D(R'))_+
+ &=\frac1Z\E_{D\sim P_*^j}
+       \left[\ind_{\{Z_D>0\}}
+          \E_\Pi\bigl(U_D(R)-U_D(R')\bigr)_+\right]
+ \notag\\
+ &\le\frac1Z\E_{D,\Pi,\mathrm{suffix}}
+       \ind_{\{W(R_D\wedge R\wedge R_{\mathrm{suffix}})
+                  >W(R_D\wedge R'\wedge R_{\mathrm{suffix}})\}}
+ \notag\\
+ &\le\frac{\eps v}{Z}\le u.
+ \label{eq:entropy-comparison-density}
+\end{align}
+中间的期望中，前缀与后缀均为独立的乘积混合抽样，并独立于该耦合对。
+因此最后的界是对式~\ref{eq:entropy-lifted-order} 取平均得到的，
+那里有一个接受测试的坐标和 $t-1$ 个共用的背景坐标。前缀分布中的因子 $Z_D$ 与 $f_D$ 的分母已经消去。
+对与 $\mathbf1$ 的各比较就第一边缘分布的类型取平均，还得到
+\begin{equation}
+ \label{eq:entropy-first-clip-mass}
+ \E_D\int(f_D-f_D(\mathbf1))_+\dd P_*\le u.
+\end{equation}
+
+\paragraph{截断及稀有前缀上的熵损失。} 现在密度已满足所需的均值和保序估计。接下来我们在截断时保留足够多的熵，
+迫使密度集中在零和 $A$ 附近。记 $\varphi(x)=x\log x$（当 $x>0$ 时），
+规定 $\varphi(0)=0$，并令
+\[
+ g_D=\min\{f_D,f_D(\mathbf1)\},
+ \qquad \widehat f_D=\min\{g_D,A\}.
+\]
+一阶矩的损失与熵分开估计
+\begin{align}
+ \E_D\int(f_D-g_D)\dd P_*&\le u,
+ \notag\\
+ \E_D\int(g_D-\widehat f_D)\dd P_*
+ &\le\E_D(f_D(\mathbf1)-A)_+\le R_t/\omega_\top.
+ \label{eq:entropy-clipping-mass}
+\end{align}
+特别地，
+\begin{equation}
+ \label{eq:entropy-clipped-mass}
+ 0\le1-\E_D\int\widehat f_D\dd P_*
+ \le u+R_t/\omega_\top.
+\end{equation}
+
+取 $t$ 充分大，使 $\beta=p^2\le e^{-1}$，
+并考虑前缀事件 $\cB_\beta=\{0<Z_D<\beta\}$。
+由于 $f_D\le1/Z_D$ 且 $\int f_D\dd P_*=1$，有
+\[
+ \int\varphi(f_D)_+\dd P_*\le\log(1/Z_D).
+\]
+还有逐点不等式 $\varphi(g_D)\ge-1/e$。因此，利用实际的前缀密度 $Z_D/Z$，可将带符号的熵损失估计如下
+\begin{align}
+ \E_D\left[\ind_{\cB_\beta}
+       \int\bigl(\varphi(f_D)-\varphi(g_D)\bigr)\dd P_*\right]
+ &\le\frac1Z\E_{P_*^j}
+         \left[\ind_{\cB_\beta}Z_D\log(1/Z_D)\right]
+          +\frac1e Q_j(\cB_\beta)
+ \notag\\
+ &\le\frac{\beta\log(1/\beta)+\beta/e}{Z}
+ \notag\\
+ &\le T_t:=\frac p{c_z}\left(2tL+\frac1e\right).
+ \label{eq:entropy-rare-prefix-loss}
+\end{align}
+这里 $x\log(1/x)$ 在 $[0,\beta]$ 上递增，$Q_j(\cB_\beta)\le\beta/Z$，
+且最后一步使用了式~\ref{eq:entropy-normalization-lower}。
+计入 $\beta/(eZ)$ 这一项，是因为截断后的熵可能为负。因此，
+式~\ref{eq:entropy-rare-prefix-loss} 控制了带符号的损失，其中也计及了原熵的正部以外的贡献。
+
+在其余前缀上，$f_D\le1/\beta$。虽然 $\varphi'(x)=1+\log x$ 在零附近无下界，
+但在所考虑范围内它有上界 $M_\beta=1+\log(1/\beta)=1+2tL$。对这个导数上界积分，并计入零处的极限，
+得到
+\[
+ \varphi(x)-\varphi(y)\le M_\beta(x-y)
+ \qquad(0\le y\le x\le1/\beta).
+\]
+由式~\ref{eq:entropy-first-clip-mass} 知，在补集上的期望熵损失至多为 $M_\beta u$。
+第二次截断中，只有 $[A,H_{\max}]$ 内的值会改变，
+而在该区间上有 $\varphi'\le M_H:=1+\log H_{\max}$。因此
+\[
+ \E_D\int\bigl(\varphi(g_D)-\varphi(\widehat f_D)\bigr)\dd P_*
+ \le M_H R_t/\omega_\top.
+\]
+将这些估计与式~\ref{eq:entropy-next-lower} 结合，得到
+\[
+ \E_D\int\varphi(\widehat f_D)\dd P_*
+ \ge L-C_I/j-T_t-M_\beta u-M_H R_t/\omega_\top.
+\]
+由于 $\log A=L$，且 $\widehat f_D$ 的平均质量至多为一，我们得到下列非负端点偏差的界
+\begin{equation}
+ \label{eq:entropy-endpoint-defect}
+ 0\le\E_D\int\widehat f_D\log\frac A{\widehat f_D}\dd P_*
+ \le C_I/j+T_t+M_\beta u+M_H R_t/\omega_\top.
+\end{equation}
+
+\paragraph{对原密度作阈值化。} 当 $0\le x\le A$ 时，
+\begin{equation}
+ \label{eq:entropy-distance}
+ \operatorname{dist}(x,\{0,A\})\le2x\log(A/x).
+\end{equation}
+对于 $x\le A/2$，这由 $2\log(A/x)\ge2\log2>1$ 得出。对于 $A/2\le x\le A$，
+令 $z=x/A$，再用 $-\log z\ge1-z$ 和 $2z\ge1$ 即可。$x=0$ 的情形由连续性得出。
+对于每个允许的前缀，将原密度阈值化以定义一个公共赋值
+\[
+ H_D(R)=\ind_{\{f_D(R)>A/2\}}.
+\]
+对每个 $x\ge0$，包括 $x>A$ 以及恰在阈值处的 $x=A/2$，
+都有 $\abs{x-A\ind_{\{x>A/2\}}}=\operatorname{dist}(x,\{0,A\})$。
+到固定集合的距离是 $1$-Lipschitz 的，因为对任意 $x,y$ 及该集合中任一点 $a$，
+有 $|x-a|\le|x-y|+|y-a|$，取下确界便证明了这一断言。
+将这个观察应用于 $f_D$ 与 $\widehat f_D$，
+并利用式~\ref{eq:entropy-clipping-mass}、式 \ref{eq:entropy-endpoint-defect} 和式 \ref{eq:entropy-distance}，
+得到
+\begin{align}
+ \rho_t
+ &:=\E_D\int\abs{f_D-AH_D}\dd P_*
+ \notag\\
+ &\le\frac{2C_I}{j}+2T_t+(1+2M_\beta)u
+                  +(1+2M_H)\frac{R_t}{\omega_\top}
+ \notag\\
+ &\le C\left(t^{-1/2}+tp+(1+t)\frac{\eps}{p}\right).
+ \label{eq:entropy-l1-rate}
+\end{align}
+这里 $C$ 只依赖于 $p_*,\omega_\top,b_0,K_0,B_0$，
+我们用到了 $j\ge t/4$、$m\ge t/2$ 及前面的显式定义。这个估计不依赖于任何基本分布的原子。特别地，
+任意小的 $Z_D$ 已由式~\ref{eq:entropy-rare-prefix-loss} 计及，
+无须假设条件密度一致有界来排除这些情形。
+
+\paragraph{适用于所有校准与比较的同一个前缀。} 令
+\[
+ \rho_s(D)=\E_{P_s}\abs{f_D(R)-AH_D(R)}.
+\]
+由混合权重为正得 $\E_D\rho_s(D)\le\rho_t/\omega_s$。
+此外，$\mu_s(D)=\omega_s\E_{P_s}f_D$ 且 $\pi_s=A\omega_s p_s$。
+三角不等式及式~\ref{eq:entropy-type-conditional-rate} 给出
+\begin{equation}
+ \label{eq:entropy-calibration-transfer}
+ \E_D\abs{\E_{P_s}H_D-p_s}
+ \le\frac{\rho_t+R_t}{A\omega_s}.
+\end{equation}
+对比较 $\Pi$，设其边缘分布为 $P_s,P_{s'}$，由逐点不等式
+\[
+ A\ind_{\{H_D(R)>H_D(R')\}}
+ \le\abs{AH_D(R)-f_D(R)}
+      +(f_D(R)-f_D(R'))_+
+      +\abs{f_D(R')-AH_D(R')}
+\]
+和式~\ref{eq:entropy-comparison-density} 得
+\begin{equation}
+ \label{eq:entropy-order-transfer}
+ \E_D\Prob_\Pi\bigl(H_D(R)>H_D(R')\bigr)
+ \le\frac{\rho_t/\omega_s+\rho_t/\omega_{s'}+u}{A}.
+\end{equation}
+绝对误差界中只用到了两个边缘分布。特别地，无须 $\Pi$ 相对于乘积分布具有密度。同样，未对任何 $p_s$ 取倒数，
+故这些估计包括 $p_s=0$ 的情形。
+
+将式~\ref{eq:entropy-valuation-target} 中的所有校准误差与比较误差相加，
+得到一个非负量 $\Theta(D)$。由式~\ref{eq:entropy-calibration-transfer} 与式 \ref{eq:entropy-order-transfer} 可知
+\[
+ \E_D\Theta(D)
+ \le\sum_{s\in\cT}\frac{\rho_t+R_t}{A\omega_s}
+ +\sum_{\Pi\in\cC}
+   \frac{\rho_t/\omega_{s(\Pi)}
+          +\rho_t/\omega_{s'(\Pi)}+u}{A}.
+\]
+这些和均具有固定的有限长度。由于 $0<p_*<1$，$t^{-1/2}+tp_*^t$ 趋于零。先取 $t_0$ 充分大，
+使上式中这些项给出的界小于 $\zeta/2$，这对每个 $t\ge t_0$ 都成立，
+并使 $p_*^{2t}\le e^{-1}$。对每个这样的 $t$，取 $\eps_0(t)>0$ 充分小，
+使式~\ref{eq:entropy-epsilon-small} 成立，
+并使所有余下的含 $\eps/p$ 的项总共贡献小于 $\zeta/2$。必要时缩小 $\eps_0(t)$，
+就能使最终的界严格小于 $\zeta$。于是，存在一个在 $Q_j$ 下概率为正的前缀，使 $\Theta(D)<\zeta$。
+每项所需误差均非负，所以同一个赋值 $H=H_D$ 满足式~\ref{eq:entropy-valuation-target} 的所有要求。
+由式~\ref{eq:entropy-common-density} 可知它只依赖于实际谓词。
+所有选择都仅用到了引理中所述的固定数值数据。证毕。
+\end{proof}
+
+对第~\ref{sec:events} 节中的基本系统，取引理~\ref{lem:event-obstruction} 中的容差。
+于是，由引理~\ref{lem:rare-event} 可知，在否实例上，
+没有一个公共的合取响应能满足式~\ref{eq:entropy-iid-success}--\ref{eq:entropy-lifted-order}，
+这里取的是这样选定的 $t$ 与 $\eps$。在作此选择前必须先固定常数 $b_0,K_0,B_0$，
+接下来两节将从假定存在的稀疏割出发，恰好给出这里所需的条件。

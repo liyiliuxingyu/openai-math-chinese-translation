@@ -43,8 +43,9 @@
 | [0033](batches/0033.json) | [幺半群同态、极化与模同构](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 40 |
 | [0034](batches/0034.json) | [模同构的分类映射、丛标架与射影截面](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 40 |
 | [0035](batches/0035.json) | [典范坐标截面、商嵌入、图像丛及其欧拉示性数](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 40 |
+| [0036](batches/0036.json) | [剩余域上同调、笛卡儿模型、基变换及开浸入](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 40 |
 
-已纳入 **4,478** 个文件，其中 2,483 个含中文译文，共译 **10,474** 处注释。另有 207,825 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **4,498** 个文件，其中 2,503 个含中文译文，共译 **10,514** 处注释。另有 207,805 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
@@ -76,6 +77,7 @@
 - 第 0033 批（2026-12-16）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 40 处译注。对照全部 4,438 份副本和新底本，非注释代码相同。核对 411 份第 0011–0033 批存档并通过 13 项单元测试。该批 20 份缺少尚未收入的项目内依赖，未编译，未运行 Comparator。接续点为 HilbertConstruction/BoundedModuli/ClassifyingMap.lean。
 - 第 0034 批（2026-12-16）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 40 处译注。全库 4,458 份副本已与上游核对非注释代码，431 份批次原件及 13 项单元测试均通过。本批项目内依赖尚不齐全，20 份均未编译，未运行 Comparator。下次从 HilbertConstruction/Canonical/ProjectiveSections.lean 开始。
 - 第 0035 批（2026-12-18）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 40 处译注。全库 4,478 份副本已与上游核对非注释代码，451 份批次原件及 13 项单元测试均通过。未找到依赖已齐备的新编译目标。本批 20 份均未编译，未运行 Comparator。下次从 HilbertConstruction/CanonicalGraph/ResidueCohomology.lean 开始。
+- 第 0036 批（2026-12-18）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 40 处译注。已对照上游检查 4,498 份副本，核对 471 份批次原件和 13 项单元测试。新增 5 个 Cartesian 模块作为常规 CI 目标。本地未编译这 20 份文件，未运行 Comparator。下次从 Cartesian/PullbackAmpleness.lean 开始。
 
 ## 编译实测
 

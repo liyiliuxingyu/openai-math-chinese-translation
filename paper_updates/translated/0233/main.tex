@@ -1,0 +1,220 @@
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\usepackage{xurl}
+\usepackage{booktabs,array,longtable,enumitem}
+\usepackage{tikz}
+\usepackage{listings,graphicx,needspace,flafter,placeins}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
+\usepackage[unicode,bookmarksnumbered=true,bookmarksdepth=3,hypertexnames=false,colorlinks=true,linkcolor=blue!45!black,
+  citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{aliascnt}\usepackage[capitalise,nameinlink,noabbrev]{cleveref}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{定理}[section]
+\newaliascnt{lemma}{theorem}
+\newtheorem{lemma}[lemma]{引理}
+\aliascntresetthe{lemma}
+\newaliascnt{proposition}{theorem}
+\newtheorem{proposition}[proposition]{命题}
+\aliascntresetthe{proposition}
+\newaliascnt{corollary}{theorem}
+\newtheorem{corollary}[corollary]{推论}
+\aliascntresetthe{corollary}
+\theoremstyle{definition}
+\newaliascnt{definition}{theorem}
+\newtheorem{definition}[definition]{定义}
+\aliascntresetthe{definition}
+\theoremstyle{remark}
+\newaliascnt{remark}{theorem}
+\newtheorem{remark}[remark]{注}
+\aliascntresetthe{remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\E}{\mathbb E}
+\newcommand{\op}{\mathrm{op}}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\OPT}{OPT}
+\DeclareMathOperator{\TV}{TV}
+\setlist[enumerate]{itemsep=3pt,topsep=5pt}
+\setlist[itemize]{itemsep=3pt,topsep=5pt}
+\allowdisplaybreaks[1]
+\Crefname{theorem}{定理}{定理}
+\Crefname{lemma}{引理}{引理}
+\Crefname{proposition}{命题}{命题}
+\Crefname{corollary}{推论}{推论}
+\Crefname{definition}{定义}{定义}
+\Crefname{remark}{注}{注}
+\Crefname{section}{节}{节}
+\Crefname{equation}{式}{式}
+\Crefname{figure}{图}{图}
+\Crefname{appendix}{附录}{附录}
+\AtBeginDocument{\def\crefpairconjunction{和}}
+\AtBeginDocument{\def\crefmiddleconjunction{、}}
+\AtBeginDocument{\def\creflastconjunction{和}}
+\AtBeginDocument{\def\crefrangeconjunction{至}}
+\Crefformat{section}{#2第~#1 节#3}
+\raggedbottom\renewcommand{\proofname}{证明}\setlength{\emergencystretch}{2em}
+\hypersetup{pdftitle={均匀最稀疏割接近对数平方根量级的整数性间隙},pdfauthor={OpenAI},pdfsubject={均匀需求下的 Goemans--Linial 半正定整数性间隙},pdfkeywords={均匀最稀疏割，整数性间隙，负型，L1 嵌入}}
+\title{均匀最稀疏割接近对数平方根量级的整数性间隙}
+\author{OpenAI}
+\date{2026 年 9 月 24 日}
+\begin{document}
+\maketitle
+\begin{abstract}
+我们构造的均匀最稀疏割实例具有如下性质。Goemans--Linial 半正定松弛的整数性间隙至少为 $c\sqrt{\log n}/(\log\log n)^3$，这一估计沿某个序列 $n\to\infty$ 成立。每对不同顶点之间的需求均为一，容量为非负实数。除了一个 $\log\log n$ 的幂次因子外，该界与 Arora--Rao--Vazirani 上界匹配。
+\end{abstract}
+\tableofcontents
+
+\section{引言}
+\label{sec:introduction}
+
+最稀疏割要求找出一个划分，使跨越划分的容量相对于它所分开的需求较小。这是一个基本的图划分问题，
+其松弛将近似算法与有限度量空间的几何联系起来。当每对顶点的需求相同时，分母只依赖于两部分的大小。
+要在这种均匀情形下给出整数性间隙的下界，必须说明是什么阻碍了对所有点对平均距离的保持。
+
+设 $C=(c_{ij})$ 是 $[n]=\{1,\ldots,n\}$ 中不同顶点构成的无序对上的对称非负容量。均匀最稀疏割的最优值为
+\begin{equation}\label{eq:opt}
+\OPT(C)=\min_{\varnothing\ne B\subsetneq[n]}
+\frac{\sum_{i\in B,\,j\notin B}c_{ij}}{|B|(n-|B|)}.
+\end{equation}
+因此，每对顶点的需求恰为一。我们允许任意容量，不作正则性假设，也不假定顶点测度按度数加权。
+
+有限集上的\emph{负型半度量}是一个函数 $d(i,j)=|x_i-x_j|^2$，其中向量取自实 Hilbert 空间，
+且该函数满足所有三角不等式。不同点之间的距离可以为零。Goemans--Linial 松弛~\cite{Goe97,Lin02} 为
+\begin{equation}\label{eq:gl}
+\GL(C)=\min\left\{
+\sum_{i<j}c_{ij}d(i,j):\
+\sum_{i<j}d(i,j)=1,\quad d\text{ 为负型半度量}
+\right\}.
+\end{equation}
+有限的 Hilbert 空间点构型均可在 $\R^n$ 中实现，所以这就是通常的带三角不等式的平方欧氏距离半正定规划。
+向量不受单位范数约束。割距离经归一化后可行，因此 $\GL(C)\le\OPT(C)$。
+
+\begin{theorem}
+\label{thm:main}
+存在绝对常数 $c>0$ 和容量实例 $C^{(j)}$，其顶点数 $n_j\to\infty$，并且 $\GL(C^{(j)})>0$，使得
+\[
+\frac{\OPT(C^{(j)})}{\GL(C^{(j)})}
+\ge c\,\frac{\sqrt{\log n_j}}{(\log\log n_j)^3}
+\]
+对所有充分大的 $j$ 成立。每对不同顶点之间的需求均为一。
+\end{theorem}
+
+\subsection{历史与均匀需求带来的障碍}
+
+Linial、London 和 Rabinovich~\cite{LLR95} 发展了从度量角度研究割的方法。
+有限集上的 $\ell_1$ 距离是割距离的非负线性组合，而到 $\ell_1$ 的嵌入可以舍入为一个割。对均匀需求，
+相关的量是非扩张映射所保持的平均距离。Rabinovich 发展了这一平均失真框架，
+并研究了它与均匀最稀疏割的联系~\cite{Rab03,Rab08}。这里，若映射后每对点的距离均至多为原距离，
+则称映射为\emph{非扩张映射}或\emph{压缩映射}。下面的证明将构造一个负型半度量，
+使得到 $\ell_1$ 中的每个压缩映射都只能保留平均距离的一小部分。
+
+Arora、Rao 和 Vazirani 利用他们的半正定松弛和几何分离定理，
+给出了均匀最稀疏割的 $O(\sqrt{\log n})$ 近似算法~\cite{ARV09}。
+他们于 2004 年首次报告了这项工作，为 \Cref{thm:main} 提供了衡量上界的基准。Devanur、Khot、Saket 和 Vishnoi 得到了 $\Omega(\log\log n)$ 的整数性间隙，
+否定了均匀情形下的常数间隙猜想~\cite{DKSV06}。
+此后，Kane 和 Meka 通过针对多项式的 Lipschitz 函数的伪随机生成器，
+证明了更强的界 $\exp(\Omega(\sqrt{\log\log n}))$ ~\cite{KM13}。
+他们的工作也为加强的松弛给出了下界，本文考察的是基本的 Goemans--Linial 半正定规划。
+我们的界达到了指数 $1/2$，这里底数为 $\log n$，只付出上式所示的迭代对数损失，
+从定量上加强了此前对均匀情形下常数间隙猜想的否定结论。
+
+对任意需求，Goemans--Linial 猜想预言整数性间隙为常数，等价地，
+有限负型度量的 $\ell_1$ 失真有一致上界。Khot 和 Vishnoi 否定了这个猜想~\cite{KV15}。Lee 和 Naor~\cite{LN06}、Cheeger 和 Kleiner~\cite{CK10} 以及 Cheeger、Kleiner 和 Naor~\cite{CKN09,CKN11} 发展了一条基于 Heisenberg 群的几何研究路线。Naor 和 Young 得到了一般需求下的锐下界 $\Omega(\sqrt{\log n})$~\cite{NY18}，Chang、Naor 和 Ren 证明了与之匹配的上界~\cite{CNR25STOC,CNR25}。
+这些下界推不出均匀需求下的结论。事实上，Cheeger、Kleiner 和 Naor 明确说明，
+他们所构造的倍增常数有界的例子嵌入直线时平均失真为常数，
+因而其构造不能给出趋于无穷的均匀间隙 \cite[注~1.1]{CKN09}。
+最坏点对的失真与平均距离的保持之间的这一区别，正是本文要克服的障碍。
+
+\subsection{证明策略}
+
+构造有两项任务。一是建立一个平均距离很大的负型半度量，
+二是迫使每个到 $\ell_1$ 的压缩映射在同一概率测度下都具有很小的平均距离。
+最后向容量的过渡使用 Linial--London--Rabinovich 和 Rabinovich 的平均失真框架中的割锥对偶性 \cite{LLR95,Rab03,Rab08}。
+我们在 \Cref{sec:reduction} 给出完整的有限维论证，包括向严格均匀需求的过渡及半正定规划最优值的正性。
+
+\paragraph{一个公共参数空间，多个舍入坐标图。} 固定一个大整数 $m$ 及参数立方体 $U=(-2,2)^m$。
+对每个 $s\in\{1,\ldots,S\}$，选择一个线性映射 $J_s:\R^m\to\R^N$，
+其各行为 $u_{s,i}^{T}$，并将其坐标舍入到步长为 $\tau>0$ 的格上。得到的顶点标号为
+\[
+ v_s(\theta)=(s,X_s(\theta)),\qquad
+ X_s(\theta)_i=\tau\left\lfloor
+ \frac{\langle u_{s,i},\theta\rangle}{\tau}\right\rfloor.
+\]
+每个坐标图都将同一个立方体分划为由超平面切出的单元，$V$ 由避开这些超平面时所能取得的所有标号组成。
+在选择任何压缩映射之前就已经固定各方向。我们在 \Cref{dir:section} 和附录~\ref{app:directions} 中证明了这些方向同时具有以下保证：
+对每个单位方向，至少有一半的坐标图使它在图中所有法向量上的投影都很小。选取适当的 $m$ 的幂来确定 $S,N,\tau$，
+使得 $|V|\le\exp(Cm\log m)$。
+
+\paragraph{大的整体距离与小的界面代价。} \Cref{ker:sec} 利用关于 $\theta$ 的一个公共光滑特征映射为各标号构造 Hilbert 空间向量。
+这些特征之间的距离平方在一致的加性误差范围内近似于 $c_*\sqrt m\,|\theta-\eta|$，
+其中 $c_*>0$ 为绝对常数。一些很小的附加 Fourier 分量使我们可以从各坐标图的子空间向外延拓，
+使各坐标方向上的导数与所有特征向量的内积都很小。这些导数的内积函数控制了改变单个舍入坐标的代价。延拓算子的范数可能很大，
+但充分精细的舍入可以控制它们对特征映射取值的影响。
+
+所得的距离平方未必已满足每条三角不等式。\Cref{sec:metric} 以 Schoenberg 经典的高斯核原理~\cite{Sch38} 为基础，
+利用高斯正定核关于尺度的积分来修正它们。局部角度估计不可或缺，仅有一个有界的整体误差就会淹没单元界面处极小的代价。
+局部和整体角度界结合起来，就可以在修正总量有界的同时，在这些界面处仅付出对数因子的损失。在所得的半度量 $d$ 中，
+取容差 $r=m^{-8}$ 时，不同坐标图中对应于同一参数的标号之间的距离至多为 $Cr$，
+而同一坐标图内相邻标号之间的距离满足 \eqref{met:eq:adjacent} 中小得多的上界。
+在 $T=(-1,1)^m$ 中独立均匀抽取参数时，第一张坐标图中的距离期望至少为 $cm$。
+
+\paragraph{对压缩映射的同时约束。} 给定任意压缩映射 $F:V\to\ell_1^D$，
+定义 $f_s(\theta)=F(v_s(\theta))$，这在 $U$ 上几乎处处有意义。
+相同参数下的估计使得这些函数一致接近。平滑后，它们的梯度也彼此接近。在每张坐标图中，
+跨单元界面的小跳跃使得每个标量分量的梯度可表示为该图中法向量的线性组合。各系数的绝对值对所有法向量及目标空间分量求和，
+总预算为 $Cm(\log m)^2$。适当坐标图中的小投影提供因子 $C\sqrt{(\log m)/m}$，
+从而控制了各标量分量的梯度的欧氏范数之和。
+用 Maurey--Pisier 高斯旋转法~\cite{Pis86} 证明的立方体上与维数无关的一阶矩不等式，将此界转化为
+\[
+ \E_{\theta,\eta\in T}
+ \|F(v_1(\theta))-F(v_1(\eta))\|_1
+ \le C\sqrt m(\log m)^{5/2}.
+\]
+\Cref{sec:contraction} 证明了这一估计对目标维数 $D$ 一致成立。特别地，
+有利的坐标图可以依赖于标量分量和参数，证明中先对坐标图取平均，再对各分量求和。
+
+\paragraph{均匀副本与容量。} 用于上述平均的概率测度支撑在第一张坐标图上，但所有坐标图都对 $F$ 施加约束。
+我们用重数近似这个测度，同时为 $V$ 的\emph{每个}顶点保留至少一个副本。同一顶点的各副本之间的距离为零，
+因此副本上的每个压缩映射都在整个 $V$ 上诱导一个压缩映射。副本上的测度严格均匀，
+它的推前测度则仅近似于第一张坐标图上原来的测度。平均值的界仍然成立，割锥对偶性给出相应的容量，且每对不同副本的需求均为一。
+
+\Cref{fig:construction} 汇总了这最后一步用到的两个估计。\Cref{sec:reduction} 中的规模与间隙的换算为
+\[
+ \text{间隙}\gtrsim\frac{m}{\sqrt m(\log m)^{5/2}},
+ \qquad \log n\asymp m\log m,
+\]
+由此得到指数 $3$，即 $\log\log n$ 的幂次，见 \Cref{thm:main}。
+
+\begin{figure}[tbp] \centering
+\input{figures/construction}
+\caption{构造及其两个平均距离界。每个阴影区域表示同一参数 $\theta$ 在一个舍入分划中所在的单元。
+实际的单元由全部 $N$ 族阈值确定，这里仅示意画出两个方向。图中长度不表示 $d$，而相同参数的标号相距 $O(r)$。
+第一张坐标图上的平均使用独立均匀的 $\theta,\eta\in T=(-1,1)^m$。所有坐标图都约束压缩映射。
+箭头表示构造或估计的依赖关系。最终得到的各副本之间带有单位需求。}
+\label{fig:construction}
+\end{figure}
+
+\paragraph{约定。} 所有对数都是自然对数。记作 $c,C>0$ 的常数是绝对常数，在不同地方取值可以不同。
+我们考虑充分大的整数 $m$。欧氏范数和 Hilbert 范数记作 $|\cdot|$，
+算子范数记作 $\|\cdot\|_{\op}$。记号 $A\lesssim B$ 表示存在一个绝对常数使 $A\le CB$。
+下文所用的到 $\ell_1$ 的映射的目标维数均为任意有限数，且所有估计都与该维数无关。
+
+
+\input{directions}
+\input{kernel}
+\input{repair}
+\input{metric}
+\input{contraction}
+\input{reduction}
+
+\appendix
+\input{directions-proof}
+
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{参考文献}
+\begingroup\raggedright\small
+\input{references}
+\endgroup
+\end{document}
