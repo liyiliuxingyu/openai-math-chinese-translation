@@ -1,0 +1,263 @@
+\section{基本事件与赋值障碍}
+\label{sec:events}
+
+令 $\Omega=\{0,1\}^{\cS}$ 为定理~\ref{thm:bit-test-system} 中比特赋值构成的立方体。
+谓词是布尔函数 $R:\Omega\to\{0,1\}$。作为函数相等的谓词视为同一个谓词，无论它们被抽到时具有何种描述。
+我们写 $R\subseteq R'$ 来表示 $R(y)\leq R'(y)$ 对每个 $y\in\Omega$ 均成立。
+
+一个\emph{基本类型}由谓词上的概率分布 $P_s$ 和一个指定的数 $p_s\in[0,1]$ 组成。\emph{有序比较}是两个指定的基本分布的耦合，
+支撑在满足 $R\subseteq R'$ 的谓词对上。类型指标是抽样数据的一部分，但不属于被赋值的谓词本身。
+
+\begin{definition}
+若对每个基本类型和每个指定比较都有下式成立，则称实际谓词上的布尔赋值 $H$ 是\emph{$\zeta$ 校准且保序的}。
+\begin{equation}\label{eq:primitive-calibration-order}
+ \abs{\E_{R\sim P_s}H(R)-p_s}\leq\zeta,
+ \qquad
+ \Prob[H(R)>H(R')]\leq\zeta.
+\end{equation}
+\end{definition}
+
+\begin{lemma}
+\label{lem:event-obstruction}
+存在一个由基本类型 $(P_s,p_s)$ 和有序比较组成的固定有限族，以及固定的 $\zeta>0$，
+可由输入公式在多项式时间内构造出来，具有以下性质。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 每个谓词只依赖于有界多个比特位置。
+所有抽样器都是可以在多项式时间内枚举的有限有理概率分布，
+正的种子概率均以某个多项式的倒数为下界。
+\item 其中包括恒一和恒零类型，校准值分别为一和零。每个比较的边缘分布都是基本类型，
+每种类型均有一个与恒一类型的比较。
+\item 对可满足实例，
+在完美赋值 $y^*$ 处求值使得 $\E_{P_s}R(y^*)=p_s$ 对每种类型都成立。
+\item 对不可满足实例，
+不存在 $\zeta$ 校准且保序的布尔赋值。
+\end{enumerate}
+各数 $p_s$、类型及比较的个数和 $\zeta$ 均与输入规模无关。
+\end{lemma}
+
+\subsection{基本类型}
+
+应用定理~\ref{thm:bit-test-system}，取成对算子的界 $\lambda\leq10^{-6}$。有两种基础的文字类型
+\[
+ L_i^a(y)=\ind_{\{y_i=a\}},
+ \qquad
+ L_{i,j}^a(y)=\ind_{\{y_i+y_j=a\}},
+\]
+其中 $i$ 在 $\cS$ 中均匀选取，$(i,j)$ 在 $\cS^2$ 中均匀选取，
+目标值 $a\in\F_2$ 是独立的均匀比特。两者的校准值均为 $1/2$。
+
+我们使用三种偶校验元组实验。
+\begin{enumerate}
+\item 四个基本表达式 $y_{i_1},\ldots,y_{i_4}$，
+其中 $(i_1,\ldots,i_4)$ 来自定理~\ref{thm:bit-test-system} 的辅助分布。
+\item 四个求和表达式 $y_{i_1}+y_{j_1},\ldots,y_{i_4}+y_{j_4}$，
+使用该辅助分布的两个独立副本。
+\item 三个表达式 $y_i,y_j,y_i+y_j$，其中 $i,j$ 独立均匀选取。
+\end{enumerate}
+对长度为 $k\in\{3,4\}$ 的每个实验，独立地均匀抽取偶校验目标向量 $a\in\F_2^k$。加入匹配事件
+\[
+ M(y)=\ind_{\{(k\text{ 个表达式在 }y\text{ 处的值})=a\}}
+\]
+的类型以及其补事件 $\overline M=1-M$ 的类型。
+它们的校准值分别为 $2^{-(k-1)}$ 和 $1-2^{-(k-1)}$。对每一次出现，加入比较
+\begin{equation}\label{eq:match-complement-comparisons}
+ M\subseteq L^{a_\ell},
+ \qquad L^{1-a_\ell}\subseteq\overline M
+\end{equation}
+其中问题与目标值均在该实验中抽取。它们在文字上的边缘分布是上述基本文字或求和文字的类型，因为每个目标坐标均匀分布且独立于问题。
+在完美赋值下，三种回答元组的奇偶性均为偶，因此 $2^{k-1}$ 个目标中恰有一个匹配。
+
+对定理~\ref{thm:bit-test-system} 中的每个常规测试分布，设其元数为 $L$，
+并令 $T_e$ 为公开种子 $e$ 下的接受谓词，相应的问题为 $i_1,\ldots,i_L$。
+独立地均匀选取 $a\in\F_2^L$，加入匹配且通过的事件
+\begin{equation}\label{eq:match-and-pass}
+ R_{e,a}(y)=T_e(a)\prod_{\ell=1}^L L_{i_\ell}^{a_\ell}(y),
+ \qquad p_s=2^{-L}.
+\end{equation}
+在完美赋值下，它的校准值如上所述，因为该赋值通过每个由种子指定的测试。
+将它与每个包含它的文字 $L_{i_\ell}^{a_\ell}$ 比较，
+并将诱导出的文字边缘分布作为校准值为 $1/2$ 的类型纳入。这些额外的问题边缘测度至多为均匀测度的固定倍数 $B$。
+若由该种子指定的测试拒绝 $a$，则式~\ref{eq:match-and-pass} 是恒零谓词。
+
+最后加入两种常量类型，并对每种类型 $P_s$ 加入比较 $(R,1)$，其中 $R\sim P_s$。
+这样就指定了引理~\ref{lem:event-obstruction} 中的全部数据。
+有限抽样与元数方面的性质由定理~\ref{thm:bit-test-system} 得出，因为所有直积和目标空间的大小都是固定的。
+下面证明该引理中关于不可满足实例的断言。
+
+\subsection{标记型与独裁型的定量二分}
+
+设 $H$ 满足式~\ref{eq:primitive-calibration-order}。对基本问题空间和求和问题空间中的任一个，记
+\[
+ B(q,a)=2H(L_q^a)-1\in\{-1,1\},\qquad
+ b(q)=\frac{B(q,0)+B(q,1)}2.
+\]
+一个问题的两个符号一致时称它为\emph{标记型}，此时 $b(q)=\pm1$。否则称为\emph{独裁型}，
+此时 $b(q)=0$。令 $\delta$ 为标记型所占的比例。由文字校准条件得 $|\E b|\leq2\zeta$，
+并且 $\E b^2=\delta$。
+
+考虑相应的四次出现的实验和均匀的偶校验目标向量，令 $B_\ell=B(q_\ell,a_\ell)$。不同的目标比特两两独立。
+问题的成对算子的范数至多为 $\lambda$，由定理~\ref{thm:bit-test-system} 关于张量积的断言，
+这对求和问题也成立。因此，对 $\ell\ne r$，有
+\begin{equation}\label{eq:literal-sign-correlation}
+ \E B_\ell B_r
+ =\E b(q_\ell)b(q_r)
+ \leq4\zeta^2+\lambda\delta.
+\end{equation}
+式~\ref{eq:match-complement-comparisons} 中的第一组比较给出
+\[
+ \Prob[B_1=\cdots=B_4=1]\geq\frac18-5\zeta.
+\]
+对于第二组比较，事件 $H(\overline M)=0$ 的概率至少为 $1/8-\zeta$，且除去四个比较失败的事件，
+所有相反文字的值均为零。将所有四个目标比特取反保持均匀偶校验目标分布不变。因此
+\[
+ \Prob[B_1=\cdots=B_4=-1]\geq\frac18-5\zeta.
+\]
+四个符号之和的平方在这两个符号恒定的向量上为 $16$，在它们的乘积为负时为 $4$，其余情形均为零。
+将这个恒等式与式~\ref{eq:literal-sign-correlation} 结合，当 $\zeta\leq1$ 时得到
+\begin{equation}\label{eq:negative-product-bound}
+ \Prob[B_1B_2B_3B_4=-1]\leq
+ 3\lambda\delta+40\zeta+12\zeta^2
+ \leq3\lambda\delta+52\zeta.
+\end{equation}
+
+当有一部分但并非全部问题为标记型时，四个符号的乘积中含有目标符号的一个非空真子集的乘积。在均匀的偶校验目标下，这一乘积是无偏符号。
+因此乘积为负的条件概率为二分之一。另一方面，将成对算子界应用于标记型问题的示性函数，
+可知第一个问题是标记型而第二个问题不是的概率至少为 $\delta(1-\delta)-\lambda\delta$。因此
+\[
+ \delta(1-\delta)\leq7\lambda\delta+104\zeta.
+\]
+当 $\lambda\leq1/28$ 时，若 $\delta\leq1/2$，
+则由此得 $\delta\leq416\zeta$；若 $\delta>1/2$，
+则得到 $1-\delta\leq7\lambda+208\zeta$。于是我们证明了
+\begin{equation}\label{eq:tag-dichotomy}
+ \delta\leq416\zeta
+ \quad\text{或}\quad
+ 1-\delta\leq7\lambda+208\zeta
+\end{equation}
+它对上述两种基础的文字类型都成立。
+
+\subsection{排除标记型占优的情形}
+
+我们给出这一步的显式误差界。假设 $\lambda\leq10^{-6}$ 且 $\zeta\leq10^{-8}$，
+并假设基本文字类型处于式~\ref{eq:tag-dichotomy} 的第二种情形。令
+\[
+ e_0=7\lambda+208\zeta,\qquad
+ h_0=e_0+2\zeta,\qquad D_0=3e_0+6\zeta.
+\]
+将基本问题的标记符号任意延拓为符号 $b_i$，定义在整个 $\cS$ 上。非标记型所占比例至多为 $e_0$，
+故 $|\E b_i|\leq h_0$。若记 $r_s=\Prob[b_i=s]$，其中 $s=\pm1$，
+则 $|r_s-1/2|\leq h_0/2$ 且 $r_s^2\leq1/4+h_0$。
+
+在三元组实验中，由匹配事件的校准条件及它与三个包含它的文字之间的比较，
+在偶校验目标下以至少 $1/4-4\zeta$ 的概率得到全正的文字符号向量。补事件的校准条件与相反文字的比较则表明，
+在各目标比特取反后得到的奇校验目标分布下，得到全负向量的概率也有同一下界。
+两个基本问题中至少有一个不属于标记型的概率至多为 $2e_0$，除去这一事件，
+以上两种情况分别要求 $b_i=b_j=1$ 和 $b_i=b_j=-1$。在两种目标分布下，求和目标都是均匀比特，
+且与 $i,j$ 独立。从相应的质量 $r_s^2$ 中减去上述下界，得到
+\begin{equation}\label{eq:same-class-sum-error}
+ \Prob_{i,j,a}\bigl[b_i=b_j=s,\ B((i,j),a)\ne s\bigr]
+ \leq h_0+4\zeta+2e_0=D_0,
+ \qquad s=\pm1.
+\end{equation}
+若求和问题不是符号为 $s$ 的标记型问题，则它的两个目标值中至少有一个的符号异于 $s$。因此
+\[
+ \Prob_{i,j}[b_i=b_j=s,\ (i,j)\text{ 不是符号为 }s\text{ 的标记型问题}]
+ \leq2D_0.
+\]
+由于 $r_+^2+r_-^2\geq1/2$，求和问题中标记型所占比例至少为 $1/2-4D_0>416\zeta$。
+所以由式~\ref{eq:tag-dichotomy} 的二分结论可知，求和问题中非标记型所占比例也至多为 $e_0$。
+
+令 $v(i,j)$ 表示求和问题的标记符号，并用一个固定的符号将其延拓到其余各对上。我们取对称的延拓。
+由于 $(i,j)$ 与 $(j,i)$ 的文字谓词相等，实际的标记状态与标记符号本来就是对称的。特别地，
+\begin{equation}\label{eq:sum-sign-on-classes}
+ \Prob[b_i=b_j=s,\ v(i,j)\ne s]\leq2D_0.
+\end{equation}
+对于两个独立的辅助四元组 $\boldsymbol i$ 和 $\boldsymbol j$，
+由式~\ref{eq:negative-product-bound} 以及出现非标记型求和问题的概率至多为 $4e_0$，可得
+\begin{equation}\label{eq:sum-four-product}
+ \Prob\left[\prod_{\ell=1}^4v(i_\ell,j_\ell)=-1\right]
+ \leq E_4:=3\lambda+52\zeta+4e_0.
+\end{equation}
+由可交换性，互换 $j_1$ 与 $j_2$ 后该界不变。在两个四重乘积都为正时，约去最后两个因子，得到
+\[
+ v(i_1,j_1)v(i_2,j_2)
+ =v(i_1,j_2)v(i_2,j_1).
+\]
+因此这个矩形恒等式不成立的概率至多为 $2E_4$，
+这里 $(i_1,i_2)$ 与 $(j_1,j_2)$ 是辅助分布的成对边缘分布的两个独立副本。
+
+接下来，我们将两个成对边缘分布都换成独立的均匀抽样。对固定的 $i,i'$，令 $f(j)=v(i,j)v(i',j)$。由成对算子界得
+\[
+ \abs{\E_{\rm pair}f(j)f(j')-(\E f)^2}
+ \leq\lambda\Var(f)\leq\lambda.
+\]
+这使矩形符号的期望至多改变 $\lambda$。换掉 $j$ 这一对后，对 $i$ 这一对作同样的计算，此时固定 $j,j'$。
+因此矩形符号的期望总共至多改变 $2\lambda$。对四个独立均匀的指标，矩形恒等式不成立的概率至多为
+\begin{equation}\label{eq:independent-rectangle-error}
+ R_0:=2E_4+\lambda.
+\end{equation}
+
+对独立的参照对 $(i_0,j_0)$ 取平均，固定其中一对，使关于 $i,j$ 的矩形恒等式不成立的概率至多为 $R_0$。定义
+\[
+ u(i)=v(i,j_0),\qquad
+ w(j)=v(i_0,j)v(i_0,j_0).
+\]
+则 $\Prob[v(i,j)\ne u(i)w(j)]\leq R_0$。
+由 $v$ 的对称性得 $\Prob[u(i)w(j)\ne u(j)w(i)]\leq2R_0$。等价地，在两个独立指标处，
+符号 $a(i)=u(i)w(i)$ 不一致的概率至多为 $2R_0$。选取多数符号 $c$，即 $a$ 中占多数的符号。
+若少数符号的质量为 $m\leq1/2$，则不一致的概率为 $2m(1-m)\geq m$，故 $m\leq2R_0$。
+因此，$w(i)=cu(i)$ 在质量至多为 $2R_0$ 的一个集合之外成立，并且
+\begin{equation}\label{eq:symmetric-sign-factorization}
+ \Prob[v(i,j)\ne c\,u(i)u(j)]\leq3R_0.
+\end{equation}
+
+取基本符号类 $s=-c$。由于 $h_0<1/2$，它的质量满足 $r_s\geq1/4$。
+从该类独立抽取两次，$u(i)u(j)=1$ 的概率至少为二分之一。事实上，若 $u$ 取正值的条件质量为 $a$，
+则这一概率为 $a^2+(1-a)^2\geq1/2$。因此
+\[
+ \Prob[b_i=b_j=s,\ c\,u(i)u(j)\ne s]\geq r_s^2/2\geq1/32.
+\]
+式~\ref{eq:sum-sign-on-classes} 和式 \ref{eq:symmetric-sign-factorization} 给出同一概率的上界 $2D_0+3R_0$。
+但在规定的界下，直接代入得到
+\[
+ 2D_0+3R_0=231\lambda+6564\zeta<1/32
+\]
+上面用到的另两个不等式 $h_0<1/2$ 和 $1/2-4D_0>416\zeta$ 也由同一组界得出。
+这一矛盾排除了基本问题中标记型占优的情形。我们得出
+\begin{equation}\label{eq:base-dictators}
+ \Prob_i[i\text{ 不是独裁型问题}]\leq416\zeta.
+\end{equation}
+
+\subsection{解码常规测试}
+
+对每个独裁型问题 $i$，赋予唯一的比特 $y_i$，使相应的文字满足 $H(L_i^{y_i})=1$。对其他问题任意赋予比特。
+这给出了 $\cS$ 上的单一赋值，因为 $H$ 是实际谓词的函数。对于元数为 $L$ 的常规测试分布，
+其查询到任一非独裁型问题的概率至多为 $416LB\zeta$，
+这是由式~\ref{eq:base-dictators} 和边缘分布的界得到的。
+其 $L$ 个与包含文字的比较在种子与目标联合实验中失败的总概率至多为 $L\zeta$。恒零类型满足 $H(0)=0$，
+因为 $\zeta<1$。
+
+除去这两个坏事件，若 $H(R_{e,a})=1$ 在式~\ref{eq:match-and-pass} 中成立，
+则所有目标都与所赋的比特一致，且 $T_e(a)=1$。反过来，即使问题有重复，
+独立均匀的目标等于所赋回答向量的概率仍恰为 $2^{-L}$。由此得
+\[
+ 2^{-L}-\zeta
+ \leq \E H(R_{e,a})
+ \leq 2^{-L}\Prob_e[T_e(y_{i_1},\ldots,y_{i_L})=1]
+       +(416LB+L)\zeta.
+\]
+因此这个测试分布的失败概率至多为
+\[
+ 2^L(1+L+416LB)\zeta.
+\]
+常规测试分布只有有限多个。选择固定的 $\zeta\leq10^{-8}$ 充分小，
+使这一表达式对其中每一个都至多为 $\eta/2$，
+其中 $\eta$ 为定理~\ref{thm:bit-test-system} 中的可靠性常数。在不可满足实例中，这与该定理矛盾。
+引理~\ref{lem:event-obstruction} 得证。
+
+为下一节作准备，固定任意一组正的混合权重 $(\omega_s)_s$ 满足 $\sum_s\omega_s=1$，
+例如取相等权重，并令 $P_*=\sum_s\omega_sP_s$，将类型保留为抽样数据。令
+\begin{equation}\label{eq:primitive-mixture}
+ p_*=\sum_s\omega_sp_s.
+\end{equation}
+两种常量类型蕴含 $0<p_*<1$。所有这些量的选取都与实例规模无关。不同类型中相等的谓词仍然是赋值的同一个自变量，只有抽样概率不同。

@@ -1,0 +1,190 @@
+\section{严格均匀的需求}
+\label{sec:reduction}
+
+最后，我们将度量障碍转化为每个无序对的需求均为一时的容量。先记录精确的对偶性结论，其中允许不同点之间的距离为零。
+这是割与嵌入之间对应关系的平均失真形式 \cite[第~4 节]{LLR95}\cite[第~1.3 节]{Rab08}，
+以下显式写出的规划清楚地展示了单位需求的归一化。
+
+\begin{lemma}[割锥对偶性]
+\label{lem:duality}
+设 $d$ 是 $[n]$ 上的半度量，其中 $n\geq 2$，该半度量满足三角不等式，
+并且是 Hilbert 空间中的距离平方。假设 $a,b>0$ 满足
+\begin{equation}
+\label{red:averages}
+\frac{1}{n^2}\sum_{i,j=1}^n d(i,j)\geq a,
+\qquad
+\frac{1}{n^2}\sum_{i,j=1}^n
+\|F(i)-F(j)\|_1\leq b
+\end{equation}
+这里第二个界对每个映射 $F$ 均成立，只要它取值于有限维 $\ell_1$ 空间且 $\|F(i)-F(j)\|_1\leq d(i,j)$ 对所有 $i,j$ 都成立。
+则存在定义在不同顶点构成的无序对上的非负容量 $c_{ij}$，使得在每对需求恰为一时有
+\begin{equation}
+\label{red:gap-lemma}
+\OPT(C)\geq 1,
+\qquad
+0<\GL(C)\leq \frac{b}{a}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+设 $\mathcal S$ 为 $[n]$ 的非空真子集组成的有限族。对 $S\in\mathcal S$，
+记 $\delta_S(i,j)=|\mathbf 1_S(i)-\mathbf 1_S(j)|$。
+考虑下述有限线性规划。\footnote{Matou\v{s}ek 和 Rabinovich~\cite{MR01} 研究了一个相关的凸包，
+由逐个受支配的直线度量生成。这里割的系数是任意非负数，只要求它们所给出的和作为距离函数受 $d$ 控制。}
+\begin{equation}
+\label{red:primal}
+\begin{aligned}
+\text{最大化}\quad &
+\sum_{S\in\mathcal S}|S|(n-|S|)t_S,\\
+\text{约束条件为}\quad &
+\sum_{S\in\mathcal S}t_S\delta_S(i,j)\leq d(i,j)
+\quad (i<j),\\
+&t_S\geq 0\quad(S\in\mathcal S).
+\end{aligned}
+\end{equation}
+取全部 $t_S=0$ 即可知它是可行的。对任一可行的 $t$，
+映射 $F_t(i)=(t_S\mathbf 1_S(i))_{S\in\mathcal S}$ 取值于 $\ell_1^{|\mathcal S|}$，
+且相对于 $d$ 是压缩映射。它在所有无序对上的距离之和恰为式 \eqref{red:primal} 中的目标函数。
+因此式 \eqref{red:averages} 给出原问题的最优值至多为 $n^2b/2$。原问题的最优值能够达到，
+因为对每个 $S\in\mathcal S$ 及任一被 $S$ 分开的点对，
+可行性蕴含 $0\leq t_S\leq d(i,j)$，所以可行域是有界闭集。
+
+式 \eqref{red:primal} 的对偶规划为每个无序对配置一个非负变量 $c_{ij}$，其形式为
+\begin{equation}
+\label{red:dual}
+\begin{aligned}
+\text{最小化}\quad &\sum_{i<j}c_{ij}d(i,j),\\
+\text{约束条件为}\quad &
+\sum_{i\in S,\ j\notin S}c_{ij}\geq |S|(n-|S|)
+\quad(S\in\mathcal S),\\
+&c_{ij}\geq 0\quad(i<j).
+\end{aligned}
+\end{equation}
+这里割对应的求和对每个被分开的无序对只计一次。对偶规划可行，例如可对每对都取 $c_{ij}=1$。因此由有限维线性规划对偶性，
+存在最优对偶解 $C$ 满足
+\begin{equation}
+\label{red:dual-objective}
+\sum_{i<j}c_{ij}d(i,j)\leq \frac{n^2b}{2}.
+\end{equation}
+在每对的需求恰好为一时，其割约束给出 $\OPT(C)\geq1$。
+
+令 $D=\sum_{i<j}d(i,j)\geq n^2a/2>0$。
+若在 Hilbert 空间中 $d(i,j)=|z_i-z_j|^2$，
+则向量 $z_i/\sqrt D$ 给出可行的归一化半正定规划距离 $d(i,j)/D$。
+有限多个 $z_i$ 所张成空间的维数至多为 $n$，因而这些向量可在 $\R^n$ 中实现。归一化保持三角不等式，
+式 \eqref{red:dual-objective} 给出 $\GL(C)\leq b/a$。
+
+最后，由满足 $c_{ij}>0$ 的顶点对组成的图是连通的，否则，
+某个连通分支的顶点集就会违反式 \eqref{red:dual} 中的一条割约束。在此图中选取生成树 $\mathcal T$，
+并置 $\gamma=\min_{\{i,j\}\in\mathcal T}c_{ij}>0$。
+对任意可行的半正定规划距离数组 $d'$，沿树上路径应用三角不等式，得到
+\[
+1=\sum_{i<j}d'(i,j)
+\leq \binom n2\sum_{\{i,j\}\in\mathcal T}d'(i,j).
+\]
+所以其目标值至少为 $\gamma/\binom n2>0$。由此证明了 $\GL(C)>0$，
+包括原来的半度量 $d$ 在不同点之间具有零距离的情形。
+\end{proof}
+
+\subsection{用重数代替参数分布}
+
+固定充分大的整数 $m$，采用顶点集 $V$、半度量 $d$ 和坐标图映射 $v_1$，
+均如 \Cref{prop:metric} 所述。定义概率权重
+\[
+w_v=\Pr_{\theta\ \text{均匀取自}\ T}
+\big[v_1(\theta)=v\big],
+\qquad T=(-1,1)^m.
+\]
+于是第一张坐标图以外的顶点的权重为零。由 \Cref{prop:metric,prop:contraction} 得到下式，
+其中各正常数均为绝对常数，在不同行可有不同的取值
+\begin{equation}
+\label{red:weighted-bounds}
+\begin{gathered}
+|V|\leq \exp(Cm\log m),\qquad
+\operatorname{diam}(V,d)\leq Cm,\qquad
+\sum_{v,z\in V}w_vw_zd(v,z)\geq cm,\\
+\sum_{v,z\in V}w_vw_z\|F(v)-F(z)\|_1
+\leq C\sqrt m\,(\log m)^{5/2}
+\end{gathered}
+\end{equation}
+这对取值于任意有限维 $\ell_1$ 空间的压缩映射 $F$ 均成立，这里相对于 $d$ 考虑压缩性。
+
+每张坐标图的每个顶点都必须保留，即便其权重为零，因为它的距离约束仍然限制第一张坐标图上的压缩映射。因此，
+给每个顶点至少安排一个副本。下面的选择中，项 $m^2|V|$ 控制测度误差，
+而 $m^m$ 保证最后换算参数时所需的 $\log n$ 的下界。置
+\[
+\begin{gathered}
+M=m^m+m^2|V|,
+\qquad k_v=1+\lfloor Mw_v\rfloor,\\
+\widetilde V=\{(v,h):v\in V,\ 1\leq h\leq k_v\},
+\qquad n=|\widetilde V|.
+\end{gathered}
+\]
+在这些副本上赋予半度量 $\widetilde d((v,h),(z,k))=d(v,z)$。
+将一个顶点的每个副本都赋以相同的 Hilbert 空间向量，可知它仍是满足全部三角不等式的 Hilbert 空间距离平方。特别地，
+同一顶点的各副本之间的距离为零。
+
+令 $\mu_v=k_v/n$ 为推前到 $V$ 上的测度，原测度是 $\widetilde V$ 上的均匀概率测度。
+为估计舍入误差，记 $e_v=k_v-Mw_v\in(0,1]$ 及 $E_0=\sum_v e_v$。则 $n=M+E_0$，
+其中 $0<E_0\leq |V|$，并且
+\[
+\mu_v-w_v=\frac{e_v-E_0w_v}{n}.
+\]
+采用约定 $\|\mu-w\|_{\mathrm{TV}}=\frac12\sum_v|\mu_v-w_v|$，得到
+\begin{equation}
+\label{red:tv}
+\|\mu-w\|_{\mathrm{TV}}
+\leq \frac{E_0}{n}
+\leq \frac{|V|}{M}
+\leq \frac{1}{m^2},
+\qquad
+\|\mu\otimes\mu-w\otimes w\|_{\mathrm{TV}}
+\leq \frac{2}{m^2}.
+\end{equation}
+第二个不等式可将乘积测度之差写成 $(\mu-w)\otimes\mu+w\otimes(\mu-w)$，再应用全变差的三角不等式得出。
+
+对任何取值于 $[0,Cm]$ 的函数，换用这两个乘积测度所造成的期望变化至多为 $2C/m$。将这一点应用于 $d$，得到
+\begin{equation}
+\label{red:uniform-metric}
+\frac{1}{n^2}\sum_{x,y\in\widetilde V}\widetilde d(x,y)
+=\sum_{v,z\in V}\mu_v\mu_zd(v,z)
+\geq c'm
+\end{equation}
+这对所有充分大的 $m$ 成立。每个压缩映射 $\widetilde F$，
+若从 $(\widetilde V,\widetilde d)$ 映到某个有限维 $\ell_1$ 空间，
+则在同一顶点的各个副本上取相同的值，因为这些副本之间的距离为零。由于 $k_v\geq1$ 对每个 $v$ 成立，
+它就诱导了一个压缩映射 $F$，定义在整个 $V$ 上。
+函数 $\|F(v)-F(z)\|_1$ 以 $d(v,z)\leq Cm$ 为界。
+因此由式 \eqref{red:weighted-bounds} 和式 \eqref{red:tv} 得
+\begin{equation}
+\label{red:uniform-contraction}
+\frac{1}{n^2}\sum_{x,y\in\widetilde V}
+\|\widetilde F(x)-\widetilde F(y)\|_1
+\leq C'\sqrt m\,(\log m)^{5/2}.
+\end{equation}
+
+将 \Cref{lem:duality} 应用于式 \eqref{red:uniform-metric}--\eqref{red:uniform-contraction}。
+在 $\widetilde V$ 上用 $[n]$ 标记各点后，就得到非负容量 $C^{(m)}$，每对不同顶点之间的需求均为一，
+并且
+\begin{equation}
+\label{red:m-gap}
+\frac{\OPT(C^{(m)})}{\GL(C^{(m)})}
+\geq c''\frac{\sqrt m}{(\log m)^{5/2}},
+\qquad \GL(C^{(m)})>0.
+\end{equation}
+
+\subsection{顶点个数}
+
+由于 $M\leq n\leq M+|V|$，由式 \eqref{red:weighted-bounds} 可知，
+存在绝对常数 $K$，使得对所有充分大的 $m$ 均有
+\begin{equation}
+\label{red:size}
+m\log m\leq\log n\leq K m\log m.
+\end{equation}
+特别地，$n\to\infty$，且 $\log\log n\geq\log m$ 在 $m$ 充分大时成立。因此
+\[
+\frac{\sqrt{\log n}}{(\log\log n)^3}
+\leq \sqrt K\,
+\frac{\sqrt m}{(\log m)^{5/2}}.
+\]
+将此式与式 \eqref{red:m-gap} 结合即证 \Cref{thm:main}。

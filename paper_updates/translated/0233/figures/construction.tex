@@ -1,0 +1,63 @@
+\begin{tikzpicture}[
+  >=Latex,
+  every node/.style={font=\small,align=center},
+  box/.style={draw=blue!45!black,rounded corners=2pt,fill=blue!3,
+              inner xsep=5pt,inner ysep=6pt},
+  flow/.style={->,semithick,draw=blue!45!black},
+  note/.style={font=\footnotesize,fill=white,inner sep=2pt}
+]
+\node[box,text width=14.25cm] (cube) at (0,0)
+  {\textbf{同一个参数立方体} $U=(-2,2)^m$\\
+   各坐标图的方向均先于压缩映射 $F$ 固定。};
+\node[box,text width=4.05cm,minimum height=2.35cm] (chartone) at (-5,-2.0) {};
+\node[box,text width=4.05cm,minimum height=2.35cm] (chartmiddle) at (0,-2.0) {};
+\node[box,text width=4.05cm,minimum height=2.35cm] (chartlast) at (5,-2.0) {};
+\foreach \cx/\chart/\rotation in {-5/1/0,0/s/25,5/S/-20} {
+  \node at (\cx,-1.15) {\textbf{坐标图 $\chart$}};
+  \node at (\cx,-1.55) {$\theta\longmapsto v_{\chart}(\theta)$};
+  \begin{scope}[shift={(\cx,-2.55)},scale=.95]
+    \clip (-.8,-.55) rectangle (.8,.55);
+    \begin{scope}[rotate=\rotation]
+      \fill[orange!22] (-.24,-.24) rectangle (.24,.24);
+      \foreach \offset in {-.72,-.24,.24,.72} {
+        \draw[blue!40!black,thin] (\offset,-1.2) -- (\offset,1.2);
+        \draw[blue!40!black,thin] (-1.2,\offset) -- (1.2,\offset);
+      }
+    \end{scope}
+    \fill[black] (.06,.02) circle (1.4pt);
+    \node[font=\footnotesize,anchor=west,inner sep=1pt,fill=orange!22]
+      at (.10,.04) {$\theta$};
+  \end{scope}
+  \draw[blue!45!black,thin] (\cx-.76,-3.0725) rectangle (\cx+.76,-2.0275);
+}
+\draw[flow] ([xshift=-5cm]cube.south) -- (chartone.north);
+\draw[flow] (cube.south) -- (chartmiddle.north);
+\draw[flow] ([xshift=5cm]cube.south) -- (chartlast.north);
+\node[box,text width=14.25cm] (metric) at (0,-4.25)
+  {\textbf{Hilbert 特征与三角不等式修正给出负型半度量 $d$，定义在整个 $V$ 上}\\
+   同参数标号满足 $d(v_s(\theta),v_t(\theta))\le Cr$\\
+   $\|x-x'\|_1=\tau$（同一坐标图）时， $d((s,x),(s,x'))\le C\tau(m/N)(\log m)^2$};
+\draw[flow] (chartone.south) -- ([xshift=-5cm]metric.north);
+\draw[flow] (chartmiddle.south) -- (metric.north);
+\draw[flow] (chartlast.south) -- ([xshift=5cm]metric.north);
+\node[box,text width=6.45cm,minimum height=1.55cm] (large) at (-3.9,-6.35)
+  {\textbf{度量的平均值很大}\\
+   第一张坐标图的分布为 $v_1(\theta)$, $\theta\sim\mathrm{Unif}(T)$\\
+   $\E d(v_1(\theta),v_1(\eta))\ge cm$};
+\node[box,text width=6.45cm,minimum height=1.55cm] (small) at (3.9,-6.35)
+  {\textbf{每个压缩映射的平均距离都很小}\\
+   各坐标图共同约束平滑后的梯度\\
+   $\E\|F(v_1(\theta))-F(v_1(\eta))\|_1$\\
+   $\le C\sqrt m(\log m)^{5/2}$};
+\draw[flow] ([xshift=-3.9cm]metric.south) -- (large.north);
+\draw[flow] ([xshift=3.9cm]metric.south) -- (small.north);
+\node[box,text width=14.25cm] (copies) at (0,-8.4)
+  {\textbf{副本上的均匀测度，每个顶点至少有一个副本}\\
+   同一顶点的各副本之间距离为零。原有各坐标图的约束全部保留。};
+\draw[flow] (large.south) -- ([xshift=-3.9cm]copies.north);
+\draw[flow] (small.south) -- ([xshift=3.9cm]copies.north);
+\node[box,text width=14.25cm] (duality) at (0,-9.95)
+  {\textbf{由割锥对偶性得到容量，每对不同顶点的需求均为一}\\
+   $\OPT(C)\ge1$, \qquad $0<\GL(C)\le C_1(\log m)^{5/2}/\sqrt m$};
+\draw[flow] (copies.south) -- (duality.north);
+\end{tikzpicture}

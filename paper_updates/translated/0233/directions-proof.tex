@@ -1,0 +1,119 @@
+\section{高斯方向的概率证明}
+\label{app:directions}
+
+\begin{proof}[\Cref{lem:directions} 的证明] 对所有 $g_{s,i}$ 依照 $\R^m$ 上的标准高斯分布独立抽样。
+我们证明，所需的各个事件同时成立的概率在 $m\to\infty$ 时趋于一。
+
+先记下下面将用到的初等估计。对于标准高斯向量 $G$，它取值于 $\R^m$，有
+\begin{equation}\label{dir:gaussian-identities}
+ \E\cos\langle G,w\rangle=e^{-|w|^2/2},
+ \qquad
+ \E\bigl[G\sin\langle G,w\rangle\bigr]=w e^{-|w|^2/2}.
+\end{equation}
+事实上，利用旋转可将第一个恒等式化归为一维余弦变换。
+高斯分部积分给出该变换满足的微分方程 $\phi'(t)=-t\phi(t)$，初值为 $\phi(0)=1$。
+将第一个恒等式关于 $w$ 求导即得第二个恒等式，高斯一阶矩有限保证了这一步求导的合法性。另外，
+将指数型 Markov 不等式应用于 $\E e^{t|G|^2}=(1-2t)^{-m/2}$，其中 $t<1/2$，
+则对某个绝对常数 $c>0$ 有
+\begin{equation}\label{dir:gaussian-norm-tail}
+ \Pr\left\{|G|\notin[\sqrt m/2,2\sqrt m]\right\}
+ \le 2e^{-c m}.
+\end{equation}
+
+我们将使用下列有界变量的估计，它是 Hoeffding 不等式~\cite{Hoe63} 的一种形式。
+若 $X_1,\ldots,X_n$ 是相互独立的实随机变量，且满足 $|X_j|\le B$，则对 $0<u\le B$ 有
+\begin{equation}\label{dir:bounded-concentration}
+ \Pr\left\{\left|\frac1n\sum_{j=1}^n(X_j-\E X_j)\right|>u\right\}
+ \le 2\exp\left(-\frac{c n u^2}{B^2}\right).
+\end{equation}
+为完整起见，利用 Taylor 展开、一阶中心矩为零以及 $|X_j-\E X_j|\le2B$，
+可得 $\E e^{t(X_j-\E X_j)}\le e^{C t^2B^2}$，这里要求 $|t|\le1/(2B)$。
+利用独立性和指数型 Markov 不等式，取 $t$ 为 $u/B^2$ 的一个充分小的常数倍，
+就得到式 \eqref{dir:bounded-concentration} 中的两个尾部估计。
+
+为得到式 \eqref{dir:gaussian-approximation}，
+在事件 $|G|>2\sqrt m$ 上将每个高斯加项截去。
+由 Cauchy--Schwarz 不等式和式 \eqref{dir:gaussian-norm-tail}，对 $w$ 一致地有
+\begin{equation}\label{dir:truncation-bias}
+ \left|\E\bigl[G\sin\langle G,w\rangle
+                   \mathbf 1_{\{|G|\le2\sqrt m\}}\bigr]
+               -w e^{-|w|^2/2}\right|
+ \le \E\bigl[|G|\mathbf 1_{\{|G|>2\sqrt m\}}\bigr]
+ \le e^{-c' m},
+\end{equation}
+这里已减小正常数 $c'$ 并取 $m$ 充分大。对固定单位向量 $v$ 和固定的 $w$，截断后的标量加项
+\[
+ \langle v,G\rangle\sin\langle G,w\rangle
+       \mathbf 1_{\{|G|\le2\sqrt m\}}
+\]
+的绝对值至多为 $2\sqrt m$。因此，
+在式 \eqref{dir:bounded-concentration} 中取 $n=N$ 及 $u=1/(2\sqrt m)$，
+得到它的经验均值的偏差概率至多为 $2e^{-cN/m^2}$。
+
+选取单位球面的一个 $1/8$ 网 $\mathcal V$，以及一个 $m^{-3}$ 网 $\mathcal W$，
+后者是半径为 $m^{42}$ 的球的网。通常的不交球填充论证给出
+\[
+ |\mathcal V|\le17^m,
+ \qquad
+ |\mathcal W|\le(1+2m^{45})^m
+                 =\exp(O(m\log m)).
+\]
+对上述标量偏差就 $s$、$v\in\mathcal V$ 和 $w\in\mathcal W$ 使用并集界。
+由于 $N/m^2=m^4$，失败概率趋于零。在所得事件上，对每个 $s$ 和 $w\in\mathcal W$，
+该向量与其截断期望之差的范数至多为 $4/(7\sqrt m)$，因为与一个 $1/8$ 网中各点的内积的界可控制欧氏范数，
+所需因子为 $8/7$。
+
+截断后的每个经验向量函数都是 $4m$-Lipschitz 的，这里自变量为 $w$，
+因为其导数的算子范数至多为截断后的 $|g_{s,i}|^2$ 的平均值。
+函数 $w\mapsto we^{-|w|^2/2}$ 是 $2$-Lipschitz 的。因此，
+由偏差界式 \eqref{dir:truncation-bias} 与从 $\mathcal W$ 出发的插值可知，
+在整个球上一致地有误差至多为
+\[
+ \frac{4}{7\sqrt m}+e^{-c'm}+(4m+2)m^{-3}
+ \le \frac2{\sqrt m}
+\]
+这对一切充分大的 $m$ 均成立。由此证明了对截断样本所需的逼近。
+
+将相同的论证用于二次型，即可得到协方差估计。对固定的单位向量 $v$，
+变量 $\langle v,G\rangle^2\mathbf 1_{\{|G|\le2\sqrt m\}}$ 以 $4m$ 为界，
+且其期望与 $1$ 的差的绝对值至多为
+\[
+ \bigl(\E\langle v,G\rangle^4\bigr)^{1/2}
+ \Pr\{|G|>2\sqrt m\}^{1/2}
+ \le e^{-c'm},
+\]
+这里同样可以调整常数，因为 $\E\langle v,G\rangle^4=3$。
+应用式 \eqref{dir:bounded-concentration}，取 $u=1/8$，
+再对 $s$ 及 $v\in\mathcal V$ 使用并集界。以趋于一的概率，每个截断经验协方差矩阵 $M_s$ 都满足
+\[
+ \|M_s-I_m\|_{\op}
+ \le\frac{1}{1-2/8}\left(\frac18+e^{-c'm}\right)
+ <\frac12.
+\]
+这里用到了对称矩阵的初等网估计 $\|A\|_{\op}\le(1-2\rho)^{-1}\max_{v\in\mathcal V}|\langle Av,v\rangle|$，
+其中球面网的半径为 $\rho<1/2$。
+
+由式 \eqref{dir:gaussian-norm-tail} 知，以趋于一的概率，
+所有 $SN=m^9$ 个原始高斯样本都满足式 \eqref{dir:norms}。在此事件上，截断未改变任何样本，
+因而前述结论证明了前两条断言。每个族内的各向量几乎必然两两不平行。
+
+还需证明式 \eqref{dir:good-charts}。对固定的单位向量 $v$，一维高斯尾界给出
+\[
+ \Pr\left\{\max_i|\langle v,g_{s,i}\rangle|
+                      >10\sqrt{\log m}\right\}
+ \le 2N e^{-50\log m}=2m^{-44}.
+\]
+称这样的指标 $s$ 对 $v$ 而言是坏的。在取任何条件之前，这些坏指标事件在不同的 $s$ 之间相互独立。因此，
+至少有 $S/2$ 个指标对该固定的 $v$ 而言是坏的这一事件的概率至多为
+\[
+ 2^{S}(2m^{-44})^{S/2}.
+\]
+取一个半径为 $1/m$ 的球面网，其基数至多为 $(1+2m)^m$，再对这一估计就网的各点使用并集界。所得失败概率趋于零。
+最后与先前已建立的范数事件取交。若 $v_0$ 是满足 $|v-v_0|\le1/m$ 的网点，则
+\[
+ |\langle v-v_0,g_{s,i}\rangle|\le\frac2{\sqrt m}
+\]
+对每个 $s,i$ 均成立。因此，每张对 $v_0$ 而言好的坐标图都满足式 \eqref{dir:good-charts}，
+这里将该式用于 $v$，其中 $C=11$，只要 $m$ 充分大。这个论证只用到了未取条件时高斯样本的独立性。最后使用一次并集界，
+将该事件与前面的各个高概率事件取交，便证明了引理。
+\end{proof}

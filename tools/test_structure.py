@@ -270,5 +270,25 @@ class DrawingAndBibliography(unittest.TestCase):
         self.assertNotEqual(features(a), features(a.replace("35", "36")))
 
 
+    def test_labelled_distribution_and_tag_predicates(self):
+        for original, translated, replacement in (
+                (r"i\text{ is not a dictator}", r"i\text{ 不是独裁型问题}", r"j\text{ 不是独裁型问题}"),
+                (r"(i,j)\text{ is not a tag of sign }s", r"(i,j)\text{ 不是符号为 }s\text{ 的标记型问题}",
+                 r"(i,j)\text{ 不是符号为 }t\text{ 的标记型问题}"),
+                (r"\theta\ \mathrm{uniform\ on}\ T", r"\theta\ \text{均匀取自}\ T", r"\theta\ \text{均匀取自}\ U"),
+                (r"d\text{ is a negative-type semimetric}", r"d\text{ 为负型半度量}", r"e\text{ 为负型半度量}")):
+            def display(content):
+                return features(r"\[" + content + r"\]")["display"]
+            self.assertEqual(display(original), display(translated))
+            self.assertNotEqual(display(original), display(replacement))
+
+    def test_conditional_kernel_arrow(self):
+        fig = (r"\begin{tikzpicture}\draw[map] (ordinary.south) -- node[right,font=\scriptsize] "
+               r"{amplitude response} (amplitude.north);\end{tikzpicture}")
+        zh = fig.replace("amplitude response", "振幅响应")
+        self.assertEqual(features(fig)["tikz_geometry"], features(zh)["tikz_geometry"])
+        bad = zh.replace("amplitude.north", "width.north")
+        self.assertNotEqual(features(fig)["tikz_geometry"], features(bad)["tikz_geometry"])
+
 if __name__ == "__main__":
     unittest.main()

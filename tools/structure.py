@@ -135,6 +135,23 @@ def doubled_comparison(s):
 
 
 def features(s):
+    # 0233: the normalized SDP, gap and uniform parameter law.
+    s = s.replace(r"\theta\ \text{均匀取自}\ T", r"\theta\ \mathrm{uniform\ on}\ T")
+    s = s.replace(r"\text{间隙}\gtrsim", r"\mathrm{gap}\gtrsim")
+    s = s.replace(r"d\text{ 为负型半度量}", r"d\text{ is a negative-type semimetric}")
+    # 0232: edge captions in the conditional-kernel diagram and prose
+    # under the expectation and probability signs.
+    s = s.replace('node[above,font=\\scriptsize]\n  {略去 $\\sigma$}', 'node[above,font=\\scriptsize]\n  {forget $\\sigma$}')
+    s = s.replace('{振幅响应} (amplitude.north)', '{amplitude response} (amplitude.north)')
+    s = s.replace('{带符号宽度} (width.north)', '{signed width} (width.north)')
+    s = s.replace('\\E_{\\text{其他噪声}}', '\\E_{\\rm other\\ noises}')
+    s = s.replace('\\E^{i\\ \\text{均匀选取且共用}}', '\\E^{i\\ {\\rm uniform\\ shared}}')
+    s = s.replace('i\\ \\text{均匀取自}\\ I_j', 'i\\ {\\rm uniform\\ in}\\ I_j')
+    s = s.replace('i\\ \\text{共用}', 'i\\ {\\rm shared}')
+    # 0232: translate the article in each predicate without losing a variable.
+    s = s.replace(r"(i,j)\text{ 不是符号为 }s\text{ 的标记型问题}", r"(i,j)\text{ is not a tag of sign }s")
+    s = s.replace(r"i\text{ 不是独裁型问题}", r"i\text{ is not a dictator}")
+    s = s.replace(r"x\text{ 落在有标记的单元内}", r"x\text{ lies in a marked cell}")
     # 0231: only the axis description changes alongside the same variable.
     s = s.replace("node[right] {关于 $z-i$ 的阶};", "node[right] {order in $z-i$};")
     # 0230: keep the letters and set bound fixed when translating the
