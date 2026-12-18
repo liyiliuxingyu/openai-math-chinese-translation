@@ -1,0 +1,195 @@
+\section{用于匹配计数的有理目标函数}
+\label{d:sec-objective}
+
+加权熵估计将计数归约为求一个连续函数的最大值。
+现在我们用基于精确有理数据计算的最大值来替换它。
+本节始终假设 \(n\ge4\) 且为偶数。令 \(N\) 为
+输入图中完美匹配的数目，其中平行边作为
+不同选择分别计数。允许将每个无序点对的重数 \(k_e\)
+以二进制给出，其中 \(e\in\binom V2\)。对于不存在的点对，
+有 \(k_e=0\)。对简单图，每个重数都是零或一。
+
+我们在完全简单图 \(K_n\) 上工作，记
+\[
+  P=P(K_n),\qquad p=\binom n2.
+\]
+以下各个目标函数都对上述
+\(p\) 个无序点对各设一个坐标。特别地，\(P\) 非空，即使
+输入图没有完美匹配，情况也一样。给不存在的点对赋予小的正
+权重，就可在目标函数中编码输入的支撑。补全还
+给出均匀可行均值 \(u_{ij}=1/(n-1)\)，它的非平凡
+奇割不等式严格成立。第~\ref{d:sec-optimization}~节在
+校正度数和后，利用这一松弛量来修复割约束的违反。
+
+\subsection{用小权重补全图}
+
+置
+\begin{equation}
+\label{d:eq-completion-weights}
+\begin{split}
+ b_{\max}&=\max\bigl(\{0\}\cup
+       \{\lfloor\log_2 k_e\rfloor:k_e>0\}\bigr),\\
+ L&=100(n+b_{\max}+1)^3,\qquad
+ \beta_e=
+ \begin{cases}
+   \lfloor\log_2 k_e\rfloor,&k_e>0,\\
+   -L,&k_e=0.
+ \end{cases}
+\end{split}
+\end{equation}
+对正整数 \(k_e\)，其二进制比特长度减一等于
+\(\lfloor\log_2 k_e\rfloor\)。因此，利用整数运算即可精确地算出
+这些系数，且其数值大小以
+\(n+b_{\max}\) 的多项式为界。
+
+采用推论~\ref{d:coarse-weighted} 中的 \(Z_\beta\) 和 \(q^*\)，图取 \(K_n\)，
+权重取式~\eqref{d:eq-completion-weights} 中的值。若
+\(Z_\beta\) 的某一项所对应的匹配只使用输入重数为正的
+点对，就称该项有效。分别用 \(Z_{\mathrm{good}}\) 和
+\(Z_{\mathrm{bad}}\) 表示有效项之和及其余各项
+之和。
+
+\begin{lemma}[加权补全]
+\label{d:lem-penalized-count}
+使用了某个不存在的点对的匹配的贡献满足
+\[
+  0\le Z_{\mathrm{bad}}\le2^{-20n}.
+\]
+此外，
+\begin{equation}
+\label{d:eq-penalized-count}
+\begin{aligned}
+ N=0&\quad\Longrightarrow\quad \log_2 Z_\beta\le-20n,\\
+ N>0&\quad\Longrightarrow\quad
+       \max\{1,2^{-n/2}N\}\le Z_\beta\le2N.
+\end{aligned}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对每个满足 \(k_e>0\) 的点对，置
+\(r_e=2^{\lfloor\log_2 k_e\rfloor}\)。则
+\[
+  \frac{k_e}{2}\le r_e\le k_e.
+\]
+对 \(K_n\) 的一个有效匹配，其各个 \(k_e\) 的乘积等于
+输入多重图中对应的完美匹配数。
+因此，将这 \(n/2\) 个因子换成 \(r_e\) 再求和，得到
+\begin{equation}
+\label{d:eq-valid-rounded-count}
+  2^{-n/2}N\le Z_{\mathrm{good}}\le N.
+\end{equation}
+若 \(N>0\)，则至少有一个有效匹配，且其舍入后的
+权重为正整数。因此 \(Z_{\mathrm{good}}\ge1\)。
+
+其余每个匹配都使用了一个权重为 \(2^{-L}\) 的点对，且其中
+其他各点对的权重至多为 \(2^{b_{\max}}\)。至多有
+\(2^p\) 个匹配，因为每个匹配都是这 \(p\) 个点对组成的集合的子集。因此
+\[
+  Z_{\mathrm{bad}}\le 2^{p+b_{\max}n/2-L}\le2^{-20n}.
+\]
+为证明最后一个不等式，置 \(t=n+b_{\max}+1\ge5\)，注意到
+\[
+  p+\frac{b_{\max}n}{2}+20n\le t^2+20t\le100t^3=L.
+\]
+当 \(N=0\) 时，每一项都计入 \(Z_{\mathrm{bad}}\)。又有 \(Z_\beta>0\)，
+因为 \(K_n\) 有完美匹配，且给定的每个权重都为
+正。这就证明了
+式~\eqref{d:eq-penalized-count} 中第一个蕴含关系。
+当 \(N>0\) 时，式~\eqref{d:eq-valid-rounded-count} 给出各个下
+界，同时有
+\[
+  Z_\beta\le N+2^{-20n}\le2N
+\]
+因为 \(N\) 是正整数。
+\end{proof}
+
+\subsection{在二进网格上对熵插值}
+
+令 \(K\) 为满足 \(2^K\ge p\) 的最小非负整数。
+定义函数 \(\phi(t)=-t\log_2 t\)，其定义域为 \([0,1]\)，且 \(\phi(0)=0\)，并
+令 \(\psi\) 为该函数在下列节点处的连续线性插值函数：
+\[
+  0,\ 2^{-K},\ 2^{-(K-1)},\ \ldots,\ 2^{-1},\ 1.
+\]
+插值函数具有如下显式有理公式：
+\begin{equation}
+\label{d:eq-dyadic-chords}
+ \psi(t)=
+ \begin{cases}
+   Kt,&0\le t\le2^{-K},\\
+   (k-1)t+2^{-k},
+     &2^{-(k+1)}\le t\le2^{-k},\quad 0\le k<K.
+ \end{cases}
+\end{equation}
+各公式在公共端点处一致。
+
+\begin{lemma}[熵的二进逼近]
+\label{d:lem-dyadic-entropy}
+函数 \(\psi\) 是凹函数，斜率均为绝对值
+至多为 \(K\) 的整数。对每个 \(x\in P\)，有
+\begin{equation}
+\label{d:eq-dyadic-entropy-error}
+  0\le h_2(x)-\sum_e\psi(x_e)
+     \le\frac n2+1\le n.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+在正节点处，\(\phi(2^{-k})=k2^{-k}\)。因此，连接横坐标为
+\(2^{-(k+1)}\) 和 \(2^{-k}\) 的两点的弦的斜率为 \(k-1\)，
+截距为 \(2^{-k}\)，而从零点出发的弦的斜率为 \(K\)。
+这就证明了式~\eqref{d:eq-dyadic-chords}。从左向右依次考察各个区间，
+斜率不增，故 \(\psi\) 为
+凹函数。由于 \(p\ge6\)，有 \(K\ge1\)，且其所有斜率都在
+\(-1\) 与 \(K\) 之间。
+
+由 \(\phi\) 的凹性，每条弦都位于其图像下方。若
+\(2^{-(k+1)}\le t\le2^{-k}\)，则
+\[
+  \psi(t)-kt=2^{-k}-t\ge0,
+  \qquad \phi(t)\le(k+1)t.
+\]
+因此，在这一区间上有 \(0\le\phi(t)-\psi(t)\le t\)。
+在与零点相邻的区间上，写成 \(t=2^{-K}r\)，其中
+\(0\le r\le1\)。则
+\[
+  \phi(t)-\psi(t)=2^{-K}(-r\log_2 r)\le2^{-K}.
+\]
+这里 \(r=0\) 处的表达式按连续性解释。在
+\((0,1]\) 上，求导得最大值
+\(1/(e\ln2)<1\)。
+
+对 \(x\in P\)，将度数方程求和，得
+\(\sum_e x_e=n/2\)。在不低于分界点的各区间使用界 \(x_e\)，其中分界点为
+\(2^{-K}\)，而在其下方的区间上使用界 \(2^{-K}\)。
+总误差至多为
+\[
+  \sum_{e:x_e\ge2^{-K}}x_e
+     +\bigl|\{e:x_e<2^{-K}\}\bigr|\,2^{-K}
+  \le \frac n2+p2^{-K}
+  \le \frac n2+1
+  \le n.
+\]
+这就证明了式~\eqref{d:eq-dyadic-entropy-error}。
+\end{proof}
+
+定义凹函数 \(f\)，其定义域为整个盒 \([0,1]^p\)，公式为
+\begin{equation}
+\label{d:eq-surrogate-objective}
+  f(x)=\sum_e\psi(x_e)+\beta\cdot x,\qquad
+  f^*=\max_{x\in P}f(x).
+\end{equation}
+式~\eqref{d:eq-dyadic-entropy-error} 给出
+\(f(x)\le h_2(x)+\beta\cdot x\le f(x)+n\)，在 \(P\) 上成立。
+取最大值得
+\begin{equation}
+\label{d:eq-surrogate-gap}
+  f^*\le q^*\le f^*+n.
+\end{equation}
+在每个仿射片上，\(f\) 沿各坐标的斜率均为整数，且其绝对值
+至多为 \(K+L\)，因为 \(|\beta_e|\le L\)。所有断点及
+截距在式~\eqref{d:eq-dyadic-chords} 中的分母均
+整除 \(2^K<2p\)。因此，\(f\) 在有理点处的值可以通过
+有理数运算精确计算。第~\ref{d:sec-optimization}~节
+将利用这些性质估计 \(f^*\)。

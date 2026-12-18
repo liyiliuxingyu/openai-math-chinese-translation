@@ -1,0 +1,287 @@
+\section{引言}
+
+给定每条边属于某个随机完美匹配的概率，
+并不能确定整个匹配的分布。
+这类分布所能达到的最大熵衡量的是，在这些边概率下
+能有多少种匹配选择共存。我们在每个
+可行均值处，用单坐标函数的显式和来估计
+这个熵。由此可从均匀边缘概率得到
+计数下界，并得到加权配分函数的加性估计。
+
+全文所论的图都是有限、无向且无自环的。平行边
+作为坐标以及作为匹配中的选择均彼此区分。
+完美匹配恰好用一条边覆盖每个顶点。记
+$\mathcal M(G)$ 为完美匹配的集合，
+$N(G)=|\mathcal M(G)|$，并记
+\[
+ P(G)=\conv\{\mathbf1_M:M\in\mathcal M(G)\}\subseteq\R^{E(G)}
+\]
+为它们的多胞体。于是点 $x\in P(G)$ 恰好就是一个可行的
+边缘概率向量。对匹配族上的概率分布 $p$，
+置 $\Ent(p)=-\sum_M p_M\log p_M$，并定义
+\begin{align}
+ H(x)&=\max\left\{\Ent(p):p\text{ 是 }\mathcal M(G)\text{ 上的概率分布},\
+                   \sum_Mp_M\mathbf1_M=x\right\},\label{intro:H}\\
+ F(x)&=-\sum_{e\in E(G)}x_e\log x_e,\qquad
+ B(x)=-\sum_{e\in E(G)}(1-x_e)\log(1-x_e).
+ \label{intro:FB}
+\end{align}
+凡未注明底数的对数均为自然对数，且 $0\log0=0$。
+由可行分布集合的紧性，式~\eqref{intro:H} 中的最大值
+可以达到。不假设图连通或为二分图。
+
+\begin{theorem}[逐点熵界]\label{ent:main}
+设 $G$ 是具有 $2m\ge2$ 个顶点且至少有一个
+完美匹配的无自环多重图。对每个 $x\in P(G)$，有
+\begin{equation}\label{intro:main-bound}
+                  F(x)-\left(2-\frac2m\right)B(x)
+                  \le H(x)\le F(x).
+\end{equation}
+\end{theorem}
+
+特别地，在整个多胞体上都有 $H\ge F-2B$，其中也包括
+边界。当 $m=1$ 时，每个匹配都是连接两个顶点的那些彼此区分的边中的
+一条，上下界给出精确恒等式 $H=F$。
+对空顶点集，唯一的空匹配给出 $F=B=H=0$。
+此时不使用含有 $1/m$ 的公式。
+
+上界 $H\le F$ 直接来自 Shearer 熵
+不等式~\citep{ChungGrahamFranklShearer1986}，因为每条边都出现在
+两个顶点的星形中，而匹配在每个顶点恰好选取
+一条边。我们对式~\eqref{intro:main-bound} 的贡献在于其中的
+下界比较。先作几何秩估计，
+再作协方差计算，就得到该下界中的系数，无须假设
+均值位于整个多胞体的内部。
+
+Edmonds 的匹配多胞体定理~\citep{Edmonds1965} 用度数
+方程、非负性和奇割不等式刻画可行的
+匹配均值。奇割体现了一般图与二分图的区别，
+也是本文熵界的关键。对二分图，
+有一个与图的阶数无关、系数为一的比较式。
+将 Schrijver 不等式~\citep{Schrijver1998Counting} 及
+Gurvits 的加权 Bethe 不等式~\citep[扩充版，定理~2.2]{Gurvits2011SchrijverBethe} 与
+熵对偶性结合起来，就能推出 $H(x)\ge F(x)-B(x)$。其中积和式的设定
+对这一比较至关重要。在第~\ref{ex:sec-triangle-expansions}~节，我们给出一个
+具有八个顶点的简单非二分图，其某个可行均值满足
+$H<F-B$。
+
+\subsection{熵与结构方面的推论}
+
+Anari、Oveis Gharan 和 Vinzant~\citep[FOCS 版，猜想~6]{AnariOveisGharanVinzant2018}
+提出了近似计数的一个凸优化框架，
+并问完美匹配均值的最大二元坐标熵
+超过 $\log N(G)$ 的部分是否仅以顶点数的线性函数
+为界。在本文的记号下，其目标函数为 $F+B$。
+定理~\ref{ent:main} 给出了显式的肯定回答：
+\[
+ \log N(G)\le\max_{x\in P(G)}(F(x)+B(x))
+                       \le\log N(G)+3m-2.
+\]
+借助 Gibbs 变分公式，逐点陈述还能控制
+任意有限边权的情形。因此，所提出的线性误差
+估计是给定均值不等式经过优化后的推论，
+并非它的定义。推论~\ref{cons:entropy-count} 证明了优化后的界，
+第~\ref{cons:weighted-section}~节导出加权形式。
+
+若 $G$ 含有 $k\ge2$ 个边不交的完美匹配，则它们的均匀
+混合分布在其并集中的每条边上给出边缘概率 $1/k$。将该均值代入
+定理~\ref{ent:main} 得
+\[
+ N(G)\ge k^m(1-1/k)^{2(m-1)(k-1)}
+       \ge e^{-2(m-1)}k^m.
+\]
+同一估计也适用于 $k$ 正则图，只要它的每个奇割
+至少有 $k$ 条边，因为其均匀向量属于 $P(G)$。
+这些推论及其端点情形的证明见
+第~\ref{cons:section}~节。
+
+对结构计数而言，度数的量级很重要。Esperet、
+Kardo\v{s}、King、Kr\'a\v{l} 和 Norine~\citep{EsperetEtAl2011}
+证明了每个无桥三正则图都有一个指数下界。
+Abdi、Cornu\'ejols、Dadush 和 Dalirrooyfard~\citep[推论~6.6]{AbdiCornuejolsDadushDalirrooyfard2026}
+对所有度数至少为四且满足相应奇割条件的正则图
+证明了指数下界，其中还包括了
+恰好一次穿过每个最小奇割的匹配的计数下界。
+Ebrahimnejad、Nagda 和 Oveis Gharan~\citep{EbrahimnejadEtAl2021}
+在附加的谱扩张假设下对正则非二分图给出了
+定量的计数下界。本文所得估计
+$(k/e^2)^m$ 的底数随度数 $k$ 增长。
+当度数固定且较小时，上述已有的指数结果可能
+更强，因为我们所列的齐次形式的底数仅在
+$k\ge8$ 时大于一。在二分图子类上，Schrijver 的界对
+每一匹配点对给出更强的渐近底数 $k/e$。我们的结构性
+陈述针对的是显式的奇割条件。仅仅要求
+每条边都属于某个完美匹配，这是一个不同的假设。
+Esperet 等人在范围更广的匹配覆盖图类上提出了
+度数增长的问题 \citep[修正完整版，猜想~24]{EsperetEtAl2011}。
+我们关于正则图奇割的推论还证明了如下文献中以连通性表述的偶数阶情形，
+见 \citet[arXiv 版，猜想~1.1]{EbrahimnejadEtAl2021}。\footnote{所引的
+arXiv 版将度数记为 $d$，但在连通性条件中印出了未声明的
+$k-1$。我们将其理解为 $d-1$，这与该文
+第~1.2~节一致。}
+
+\subsection{面维数与熵论证}
+
+给定一个具有 $2m\ge2$ 个顶点的图及 $x\in P(G)$，令 $F_x$ 为该点的
+极小面，即
+$P(G)$ 中包含 $x$ 的最小面，并令 $\supp x=\{e:x_e>0\}$。
+几何上所用的是如下尖锐估计：
+\[
+                  |\supp x|-\dim F_x\le3m-2.
+\]
+由 Edmonds 定理可将左端等同于支撑坐标上紧
+奇割方程的秩，其中单点割给出
+度数方程。Abdi 等人~\citep[引理~6.4--6.5]{AbdiCornuejolsDadushDalirrooyfard2026}
+利用奇层状族得到该秩的上界 $3m-1$。
+他们给出的三正则阶梯图例子中，最小奇割的秩已经等于
+$|E|-2$，达到了 $3m-2$
+\citep[推论~6.6 之后的讨论及图~2]{AbdiCornuejolsDadushDalirrooyfard2026}。
+
+整个完美匹配多胞体的维数由
+Naddef~\citep{Naddef1982} 以及 Edmonds、Pulleyblank 和
+Lov\'asz~\citep{EdmondsPulleyblankLovasz1982} 刻画，后者的砖块分解
+用到了每个完美匹配都恰好穿过一次的割。本文只要求割
+在给定均值处是紧的，即该极小面中的每个匹配
+都恰好穿过它一次，但图中并非每个匹配都一定如此。
+第~\ref{geom:sec-polytope}~节通过收缩这样的割证明支撑上的
+界。当两个收缩后所得的面中的方向
+在跨割边坐标上一致时，可以由它们拼出
+父面中的一个方向。由收缩所得顶点处的度数
+方程，每个方向的跨割边坐标之和均为零。因此，
+至多只需施加 $|C|-1$ 个独立条件，就能在割 $C$ 上取得一致，无须 $|C|$ 个。
+节省的这一个条件使得上界 $3m-2$ 的归纳论证得以完成。
+附录~\ref{a:section} 还给出利用层状族的证明。它使用限制在面上的标准
+消交叉论证
+\citep[完整版，引理~2.2 及附录~A]{SvenssonTarnawski2017}，
+并保留层状树中根节点的两个互补子节点之间的
+依赖关系。
+
+分析步骤利用均值约束下最大熵分布的
+经典指数形式
+\citep{Jaynes1957,SinghVishnoi2014}。如标准指数族理论所述，其对数配分函数的 Hessian 矩阵
+就是协方差矩阵
+\citep{WainwrightJordan2008}。我们将分布限制到 $F_x$ 的原子上。
+于是，其协方差矩阵的像等于该面的方向空间，
+即使它在环境边空间中是奇异的，情况也一样。
+
+假设 $F-cB-H$ 有正的最大值。去掉固定
+为零或一的坐标后，余下的均值严格介于零和一之间，同时这一
+熵亏损保持不变。在所得极小面内作指数倾斜，
+给出经过该最大值点的光滑曲线。一阶驻定性使得
+这些曲线对应的二阶导数中的加速度项消去。对
+所有正的协方差特征值将二阶导数不等式求和，
+得到面维数的上界，只要对原图有
+$c>2-2/m$，这就与几何下界矛盾。令参数趋于端点即证明了
+定理~\ref{ent:main}。第~\ref{sec:entropy}~节在面内完成这项论证，
+无须对环境空间中的协方差核求逆，也无须跨面
+求导。
+
+第~\ref{ex:sec-triangle-expansions}~节既解释几何界的尖锐性，
+又说明系数取一的障碍。我们利用下述作者所研究的 Klee 图
+的基础构造，即三角形扩张，作者为
+Cygan、Pilipczuk 和 \v{S}krekovski~\citep{CyganPilipczukSkrekovski2013}，
+由此在每个正偶数阶上构造一个二维极小面。
+在均匀边缘概率下，即使图中还有其他匹配，匹配分布也被迫支撑在
+这个面的三个顶点上。这些例子
+达到了几何界，并给出系数为一时的反例，
+但尚未证明系数二的最优性。
+
+\subsection{二进制重数下的确定性计数}
+
+对于算法问题，输入给定顶点集，并对
+互异顶点的无序对用二进制指定非负整数重数 $k_{ij}$。
+省略的点对重数为零。相应的计数为
+\[
+ N(G)=\sum_M\prod_{\{i,j\}\in M} k_{ij},
+\]
+其中 $M$ 遍历顶点集的配对。输入也可以显式列出
+平行边。算法直接使用二进制重数，
+无须将它们展开为带标号的副本。
+
+\begin{theorem}[确定性近似计数]
+\label{thm:main}\label{thm:algorithm-guarantee}
+存在同一个一致的确定性算法，给定一个具有 $n$ 个
+顶点且以二进制非负整数表示点对重数的图，它返回
+整数 $A\ge0$，满足
+\[
+                         N(G)/512^n\le A\le N(G).
+\]
+其运行时间及输出长度均为输入比特长度的多项式量级。
+特别地，$A=0$ 当且仅当 $N(G)=0$。该保证也涵盖紧凑
+输入，即由二进制的 $n$ 及正重数点对的记录列表组成的输入。
+\end{theorem}
+
+因子 $512^n$ 使我们能够用整数和
+有理数运算，在固定多项式所限定的步数内完成整个实现。该多项式的
+次数很大。定理给出的是复杂度保证，
+不宜用来衡量实际运行时间。附录~\ref{c:app-loops} 处理
+另一种约定，即自环覆盖与它关联的唯一顶点。该算法
+返回一个近似因子为 $2^{18n}$ 的有理近似值，即使
+原顶点数为奇数也如此。
+
+\paragraph{近似算法的历史与计算模型。}
+
+即使对二分图的完美匹配，精确计数也是 $\#\mathrm P$ 完全的，
+这一点由零一矩阵的积和式得出
+\citep[定理~1]{Valiant1979}。对于 $r\times r$ 非负矩阵，
+Linial、Samorodnitsky 和 Wigderson 给出一个近似因子为 $e^r$ 的确定性
+强多项式时间算术算法
+\citep[作者版，定理~1.1]{LinialSamorodnitskyWigderson2000}。
+Jerrum、Sinclair 和 Vigoda 给出了非负矩阵积和式的全多项式时间随机
+近似方案
+\citep{JerrumSinclairVigoda2004}。对非负有理矩阵，Kudria、Luo 和 Majid 在多项式
+比特时间内给出了经认证的有理端点，对数宽度为
+$O(r(\log\log r)^2/\log r)$
+\citep[定理~1.1]{KudriaLuoMajid2026}，而 Dong 和 Jain 给出了近似因子
+$(1+\varepsilon)^r$，适用于每个固定的 $0<\varepsilon\le1$，所用的是强
+多项式算术模型
+\citep[定理~1.1 和第~1.1~节]{DongJain2026}。
+这些关于积和式的结果涉及具有 $2r$ 个顶点的二分图。
+
+一般图的对应函数称为 \emph{Hafnian}〔哈夫尼安〕，即
+对称矩阵的指标集上遍历各配对所得的乘积之和。
+Barvinok 给出了一种随机化的指数因子近似算法，适用于
+非负矩阵的 Hafnian \citep[作者预印本，第~7~节]{Barvinok1999}。
+对于固定的 $\delta>0$ 和任意 $0<\varepsilon<1$，他后来的定理将
+$\ln\operatorname{haf}(A)$ 近似到加性误差 $\varepsilon$ 以内，所用的
+算术运算次数为 $r^{O_\delta(\log r+\log(1/\varepsilon))}$，条件是
+对称的 $2r\times2r$ 矩阵的各项属于 $[\delta,1]$
+\citep[定理~2.1]{Barvinok2017}。对角线上的项可在
+该区间内任意填写，因为 Hafnian 不用任何对角项。
+Yi 对偶数阶有理矩阵的 Hafnian 给出了确定性的全多项式时间近似
+方案，要求对角线为零、非零
+项属于 $[\theta,1]$，且支撑图的最小度至少为
+$(1/2+\gamma)$ 乘以其阶数，这里固定 $0<\theta\le1$ 及
+$0<\gamma<1/2$ \citep[定理~1.1(a)]{Yi2026}。这些假设与下文所论的任意支撑及二进制
+重数的设定有所不同，见定理~\ref{thm:main}。另一篇文稿处理
+任意简单图上的全多项式时间随机相对
+近似 \citep[定理~1.1]{OpenAIMatchingFPRAS2026}。
+
+本构造沿用下列作者的熵优化方法，即
+Anari、Oveis Gharan 和 Vinzant~\citep[FOCS 版，第~I.D~节]{AnariOveisGharanVinzant2018}，
+本文显式给出了有理优化算法及所有比特界。
+第~\ref{cons:weighted-section}~节建立采用二进制对数的加权
+接口。第~\ref{d:sec-objective}~节和第~\ref{d:sec-optimization}~节
+先将输入补全为 $K_n$，给不存在的点对赋以极小的正二进有理
+权重。这样使优化多胞体保持非空，
+并将原计数为零的情形与为正的情形分开。然后用
+具有整数斜率的二进插值函数及盒上的精确罚项代替
+加权熵目标函数。在 $K_n$ 上，先校正度数，再
+与均匀可行点混合，就能修复约束违反。所得的固定网格
+迭代只需找到一个活动的被违反行。第~\ref{d:sec-odd-cuts}~节
+通过保持奇偶性的割递归找到该行，
+第~\ref{d:sec-algorithm}~节证明计数、零值检测及
+比特复杂度方面的保证。用最小奇割作为匹配约束的
+分离手段，可以追溯到 Padberg 和 Rao~\citep{PadbergRao1982}。
+熵证明中用到的指数形式匹配分布仅是分析
+对象，算法不查询它们。
+
+附录还保留了面几何与熵之间的
+其他联系。附录~\ref{a:section} 给出层状族和商映射的
+论证，然后给出系数为三和四的直接
+协方差比较及其计数推论。
+附录~\ref{b:section} 通过归一化正的边缘概率，
+并在面的方向空间上对协方差矩阵求逆，证明非线性的熵亏损
+界。附录~\ref{a:section} 还给出这一界的
+简短标量推导。附录~\ref{c:app-loops} 证明
+单点自环归约及其有理数运算的比特复杂度。

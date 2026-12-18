@@ -1,0 +1,339 @@
+\section{输运与图上的方差界}\label{sec:transport}
+
+我们现在将二次型性质转化为一个方差界，所考虑的图见
+第~\ref{sec:graph} 节。用带符号流比较相邻条件均值，
+在相继的条件下分解方差就得到横截态
+上的界，随后利用修复映射将其推广至整张图。所有大
+槽位始终按其平衡条件求和。其余槽位按
+行优先次序揭示。固定实值函数 $H$，定义在可行
+小状态图上。
+比较流与能量采用的是标准的二次型电网络
+方法，见 Aldous 和 Fill~\cite[第~3.7.1 节]{AF2002}。整数槽位的递归
+带符号需求及其界在这里构造。
+一个\emph{背景} $\sigma$ 固定了小槽位的一个前缀上的平衡构型。
+记 $\mathcal T_\sigma$ 为具有这一背景的横截态集，并记
+$z_\sigma=\sum_{X\in\mathcal T_\sigma}f(X)$。若 $s$ 为下一个槽位，
+则其子节点 $j$ 固定 $(x_s,y_s)=(j,U-j)$，具有质量 $z_j$ 及加权
+均值 $H_j$。只对正质量使用均值。
+
+令 $E_\sigma(H)$ 为下述求和，
+即将 $\min(f(X),f(Y))(H(X)-H(Y))^2$ 对无序的\emph{单位交换}边求和，
+其中两个端点均符合 $\sigma$。特别地，$E_\sigma(H)\le E(H)$，
+而 $E_\sigma$ 无须包括修复边。质量或均值上的上标 $\eta$
+以及这一能量所用的记号 $E_{\eta,\sigma}$，都表示采用
+定义~\ref{def:soft-weight} 的软化权重。对于软化的
+能量，我们计入符合这一背景且满足盒约束的所有横截态和缺陷态模式，
+包括极限权重为零的状态。
+
+\subsection{子节点的权重与相邻均值}
+
+\begin{lemma}[子节点质量的对数凹性]\label{lem:child-logconcavity}
+在每个横截态质量为正的背景下，子节点质量
+$(z_j)_{j=0}^U$ 是对数凹的，且其取正值的支撑为一个整数
+区间。若 $z_a,z_b>0$ 且 $a\le j\le b$，则
+$z_j\ge\min(z_a,z_b)$。
+\end{lemma}
+\begin{proof}
+对于 $0<\eta<1$，每个子节点的质量都为正。对于 $1\le j<U$，令
+下一对坐标取值为 $(j+1,U-j+1)$，对其他每个尚未揭示的槽位按其
+平衡条件求和。此取值向量位于盒内，且多出两个单位。其
+双移除矩阵为
+\[
+ \begin{pmatrix}z_{j-1}^\eta&z_j^\eta\\
+                 z_j^\eta&z_{j+1}^\eta\end{pmatrix}.
+\]
+由命题~\ref{prop:signature}，至多有一个正特征值。
+由于迹为正，行列式非正，即
+$(z_j^\eta)^2\ge z_{j-1}^\eta z_{j+1}^\eta$。
+因而 $\log z_j^\eta$ 的相继差分
+不增，且对于 $a<j<b$，
+\[
+ z_j^\eta\ge
+ (z_a^\eta)^{(b-j)/(b-a)}(z_b^\eta)^{(j-a)/(b-a)}.
+\]
+当 $\eta\downarrow0$ 时，有限和收敛。局部不等式给出
+极限的对数凹性，所列的插值不等式给出两个正端点之间的正性
+以及所述的下界。
+\end{proof}
+
+\begin{lemma}[条件输运]\label{lem:transport}
+设 $\sigma$ 为行优先次序下的一个背景，其下一槽位的子节点 $l-1,l$
+的质量为正，记为 $z_-,z_+$，均值为 $H_-,H_+$。则
+\begin{equation}\label{eq:conditional-transport}
+ \min(z_-,z_+)(H_--H_+)^2
+ \le A_0 E_\sigma(H),\qquad A_0=2+2d(U+1)^2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+先固定 $\eta>0$。将 $H$ 以任意固定的有限值延拓
+到满足盒约束且极限权重为
+零的图模式上，并在各质量上略去 $\eta$。我们寻求一个带符号流，其散度为
+$f_\eta(X)/z_-$（在减号子节点的每个横截态上）、
+$-f_\eta(X)/z_+$（在加号子节点的每个横截态上），在其他各处均为零。
+对这样的流 $J$，分部求和及 Cauchy--Schwarz 不等式给出
+\[
+ (H_-^\eta-H_+^\eta)^2
+ \le \left(\sum_{XY}\frac{J(X,Y)^2}
+                    {\min(f_\eta(X),f_\eta(Y))}\right)
+                         E_{\eta,\sigma}(H),
+\]
+其中每条单位交换边定向一次。因而只需
+估计该流的电阻能量。我们通过依次
+揭示余下的小槽位来构造其带符号需求，并将其能量
+计入沿该递归过程的一个二次势函数。
+
+将特殊槽位 $s$ 的取值设为 $(l,U+1-l)$，其中 $1\le l\le U$。
+从其第一或第二坐标移去一个单位分别给出减号或加号
+子节点。流所用的状态为这些端点横截态，以及
+$s$ 为正槽位、另一未揭示的小槽位为负槽位的缺陷态。
+
+\emph{平衡递归。}
+一个递归节点 $\nu$ 给出特殊坐标对以及后续若干
+小坐标对的取值，其中后者的占用量均为 $U$。以 $p$ 表示这个取值向量，
+并将其坐标指标称为原指标。计入背景，
+并给所有未给出取值的槽位赋予平衡占用量后，总和
+为 $T+1$，其中 $T=\sum_s B_s$。对原指标 $i$，令 $s_i$ 为
+在该处移去一个单位并对所有未给出取值的槽位
+按平衡条件求和所得的软化总权重。无效移除的权重为
+零。赋予系数 $h_i$，使得
+\begin{equation}\label{eq:balanced-demands}
+ \sum_i s_i h_i=0,\qquad \Phi_\nu=\sum_i s_i h_i^2.
+\end{equation}
+量 $s_i h_i$ 为相应单移除纤维上的带符号需求，
+第一个等式要求该节点处总需求为零。在根处，
+两个系数为 $1/z_-$ 和 $-1/z_+$，给出指定的
+端点需求及根处的势 $1/z_-+1/z_+$。
+
+为处理下一个普通槽位 $v$，按其平衡构型
+$(j,U-j)$ 分支，其中 $0\le j\le U$。沿用
+引理~\ref{lem:pair-summation} 的记号，采用辅助占用量 $D'=U+1$。
+则 $S(j)$ 是分支 $j$ 中原坐标孔洞的权重向量，而 $u_j$
+是坐标对取 $(j-1,U-j)$ 时没有原坐标孔洞的权重。因而 $u_1,\ldots,u_U$
+均为正，且 $u_0=u_{U+1}=0$。由于 $\sum_j S_i(j)=s_i$，定义
+\begin{equation}\label{eq:transport-g}
+ g_j=\frac{\sum_{a=0}^{j-1}h^T S(a)}{u_j}\quad(1\le j\le U),
+ \qquad g_0=g_{U+1}=0.
+\end{equation}
+由平衡性得 $h^TS(j)=u_{j+1}g_{j+1}-u_jg_j$，包括两个端点。
+在子节点 $j$ 中，保留所有原系数，并给两个新
+坐标赋予系数 $g_j,-g_{j+1}$。它们的单孔洞质量为
+$u_j,u_{j+1}$，所以该子节点平衡。将子节点的势求和，
+原有各项得以保持，且恰好增加
+\begin{equation}\label{eq:potential-increment}
+ \sum_{j=0}^U\Phi_{\nu j}-\Phi_\nu
+ =2\sum_{j=1}^Uu_jg_j^2
+ \le -h^TV_{\nu,v}h.
+\end{equation}
+这里 $V_{\nu,v}$ 是两个原坐标孔洞的权重矩阵，其构造是让 $v$ 的取值
+为 $(a,U+1-a)$，对 $1\le a\le U$ 求和时乘以因子
+$a(U+1-a)$，并对其他所有未给出取值的槽位按平衡条件求和。
+该不等式正是式~\eqref{eq:pair-weighted}。
+每个取值向量在两次移除前的总和为 $T+2$。
+
+\emph{后续步骤的二次型。}
+对于任一尚待处理的槽位 $t$，按相同规则定义
+$Q_t(\nu)=h^TV_{\nu,t}h$。若当前对另一槽位 $v$ 作
+分割，则我们断言
+\begin{equation}\label{eq:future-monotonicity}
+ \sum_{j=0}^U Q_t(\nu j)\ge Q_t(\nu).
+\end{equation}
+为显式给出公共求和核，置
+\[
+ K_t(r,w)=\sum_{a=1}^U a(U+1-a)
+       \sum_{b}F_\eta\bigl(\sigma,r,w,(a,U+1-a),b\bigr).
+\]
+这里 $r$ 给原坐标赋值，$w$ 给当前的坐标对 $v$ 赋值，
+而 $b$ 遍历余下各个槽位的平衡构型的笛卡儿积，
+其中排除 $t$，包括所有大槽位。
+与前面一样，无效的坐标赋值贡献零。这里只有
+一个固定的求和域，所有罚项都在
+完整构型上求值。下文用到的每个核项的总和为 $T$。
+
+各子节点中涉及两个原坐标的项将父节点对
+$v$ 的平衡求和划分开来。对于混合项，在原指标 $i$ 及
+分支 $j$ 的第一个新坐标处各移去一个单位，得到
+$K_t(p-e_i,(j-1,U-j))$，系数为 $2h_i g_j$。
+在 $i$ 及分支 $j-1$ 的第二个新坐标处各移去一个单位，得到
+同一个核项，系数为 $-2h_i g_j$。
+这些项相消。所得的所有合法坐标对的占用量均为 $U-1$。
+形式上未配对的端点移除无效，权重为零。
+对涉及两个新坐标的项，所得的每个坐标对 $(k,U-2-k)$（其中 $0\le k\le U-2$）
+所获贡献恰有如下几种。
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+移除所在坐标 & 分支 & 系数\\
+\midrule
+第一坐标两次 & $k+2$ & $g_{k+2}^2$\\
+第一与第二坐标各一次 & $k+1$ & $-2g_{k+1}g_{k+2}$\\
+第二坐标两次 & $k$ & $g_{k+1}^2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+它们都乘以 $K_t(p,(k,U-2-k))$。因而有精确恒等式
+\begin{equation}\label{eq:future-square}
+ \sum_{j=0}^U Q_t(\nu j)-Q_t(\nu)
+ =\sum_{k=0}^{U-2}K_t(p,(k,U-2-k))
+                      (g_{k+2}-g_{k+1})^2\ge0.
+\end{equation}
+所有略去的边界移除均无效。一个普通坐标对中有两个
+孔洞的辅助项无须是图的状态，它们属于
+软化后总和为 $T$ 的完整切片，惯性指数命题适用于此切片。
+这里没有对加权和 $V_{\nu,t}$ 断言任何惯性指数性质。
+对该和所用的性质是式~\eqref{eq:potential-increment} 以及上述显式的平方
+恒等式。
+
+\emph{根处的界。}
+反复应用式~\eqref{eq:future-monotonicity} 可知，
+$Q_t$ 在即将处理 $t$ 的那一层上的和至少为其在根处的值。
+因而，按层求和式~\eqref{eq:potential-increment} 得出，
+各叶节点的势之和至多为根处的势减去各
+$Q_t$ 在根处的值之和。令 $c_t=c_{st,l}^{\eta,\sigma}$ 表示下述缺陷态的总权重，
+它们符合 $\sigma$，特殊坐标对 $(l-1,U-l)$ 为负，
+槽位 $t$ 为正，其余所有小槽位均平衡。
+这些辅助缺陷态不同于叶节点上的流所用的
+特殊槽位为正的缺陷态，因为非对角元将两个特殊坐标各移除一个单位，
+从 $(l,U+1-l)$ 出发，留下 $(l-1,U-l)$。
+在根处，$V_{\nu,t}$ 的非对角元是上述和再配以
+乘子 $a(U+1-a)$ 的结果，该乘子作用于正坐标对 $t$，故此非对角元至多为
+$(U+1)^2c_t$。对角元均非负。代入
+根处的系数并略去对角元对
+$-Q_t$ 的非正贡献，得
+\begin{equation}\label{eq:leaf-potential}
+ \sum_{\nu\text{ 为叶节点}}\Phi_\nu
+ \le \frac1{z_-}+\frac1{z_+}
+       +\frac{2(U+1)^2}{z_-z_+}\sum_{t>s}c_t.
+\end{equation}
+求和只遍历其他未揭示的小槽位。若无这样的
+槽位，则递归只有根节点，上界仍然成立。
+
+\emph{叶节点上的流及其散度。}
+在一个叶节点处，以 $D$ 表示完整的小坐标取值向量，其中包括
+固定背景。对未固定的坐标指标 $i$，有效的
+单移除状态 $X_i=D-e_i$ 具有
+权重 $s_i=f_\eta(X_i)>0$，且它们在单位交换边下构成一个团。
+选取一个权重最大的顶点为中心。在每个非中心顶点
+$X_i$ 通向中心的边上发送带符号流 $s_i h_i$，其电导恰为
+$s_i$。流在 $X_i$ 处的散度为 $s_i h_i$，由平衡性在中心
+也得到相应的指定散度。其电阻能量
+至多为 $\sum_i s_i h_i^2=\Phi_\nu$。
+不同叶节点的团的边集互不相交，因为逐坐标取两
+端点的最大值即可恢复 $D$，而它唯一确定该
+叶节点。因此，这些流相加无须在能量上另乘因子。
+
+一个端点横截态有唯一的叶节点表示。其普通
+平衡构型决定了所有分支，而其特殊孔洞在
+减号子节点中位于第一坐标，在加号子节点中位于第二
+坐标。其系数始终保持为 $1/z_-$ 或 $-1/z_+$。
+用到的其他每个状态都有正的特殊槽位和唯一的普通
+负坐标对，设为 $(a,U-1-a)$，位于槽位 $v$。它恰有两种叶节点
+表示。补第一坐标，得到分支 $a+1$ 和
+系数 $g_{a+1}$，或补第二坐标，得到分支 $a$ 和
+系数 $-g_{a+1}$。先前的所有构型都由该状态确定，
+因而这两个系数来自同一个递归父节点。此后的分割
+保留这些系数。两种表示具有相同的权重
+$f_\eta(X)$，且其散度相消。这对
+$a=0,U-1$ 也成立。
+
+因此，加和得到的流 $J$ 的散度在减号子节点上为 $f_\eta/z_-$，
+在加号子节点上为 $-f_\eta/z_+$，在其余各处为零。
+证明开头的电阻能量比较与
+式~\eqref{eq:leaf-potential} 现在消去了流和全部
+递归系数，得到
+\begin{equation}\label{eq:soft-transport}
+ (H_-^\eta-H_+^\eta)^2
+ \le\left(\frac1{z_-^\eta}+\frac1{z_+^\eta}
+       +\frac{2(U+1)^2\sum_{t>s}c_{st,l}^{\eta,\sigma}}
+                    {z_-^\eta z_+^\eta}\right)E_{\eta,\sigma}(H).
+\end{equation}
+
+\emph{取极限与条件修复。}
+$H$ 的延拓独立于 $\eta$ 选定。对于这一固定的
+输入，所有求和均有限。由于两个极限
+子节点质量为正，
+式~\eqref{eq:soft-transport} 中的每个量在 $\eta\downarrow0$ 时均收敛。
+我们只在得到该不等式之后才取这个极限，无须
+需求、各个 $g_j$ 或这些流收敛。
+对于极限 $c_{st,l}^\sigma$，引理~\ref{lem:repair} 将
+状态与补全的配对单射到两个子纤维中的一个。具体而言，
+按行优先次序，$t$ 位于 $s$ 之后，因而接收槽位要么是 $s$
+本身，要么位于后面的某一行，且所有先前的赋值均保留不变。
+修复后的特殊取值在第一种情形下为 $l$，在第二种情形下为 $l-1$，
+具体是哪一种由 $s,t$ 固定。故
+\[
+ c_{st,l}^\sigma\le\max(z_-,z_+).
+\]
+可能的槽位少于 $d$ 个，其指标为 $t$。现在将
+极限不等式乘以 $\min(z_-,z_+)$ 即得
+式~\eqref{eq:conditional-transport}。
+\end{proof}
+
+\subsection{从条件输运到方差}
+
+\begin{theorem}[图上的 Poincar\'e 不等式]\label{thm:poincare}
+对可行小状态图上的每个实函数 $H$，
+\begin{equation}\label{eq:graph-poincare}
+ \Lambda\Var_{f/\Lambda}H
+ \le \left((1+2d^2)4d^2(U+1)^6+2\right)E(H)
+ \le 770d^4U^6 E(H).
+\end{equation}
+特别地，可行图连通。
+\end{theorem}
+\begin{proof}
+先限制到横截态上。对于正质量的背景 $\sigma$，
+置 $p_j=z_j/z_\sigma$。子节点间差异对其
+未归一化方差的贡献为
+\begin{equation}\label{eq:child-variance}
+ z_\sigma\Var_p(H_j)
+ =\frac1{z_\sigma}\sum_{a<b}z_a z_b(H_a-H_b)^2.
+\end{equation}
+质量为零的子节点可略去。对于质量为正的端点 $a<b$，
+由引理~\ref{lem:child-logconcavity}，中间的每个质量都至少为
+$\min(z_a,z_b)$。因此，逐项相消求和及 Cauchy--Schwarz 不等式给出
+\begin{align*}
+ \frac{z_a z_b}{z_\sigma}(H_a-H_b)^2
+ &\le \min(z_a,z_b)(b-a)
+             \sum_{j=a}^{b-1}(H_j-H_{j+1})^2\\
+ &\le U\sum_{j=a}^{b-1}\min(z_j,z_{j+1})(H_j-H_{j+1})^2\\
+ &\le U^2 A_0 E_\sigma(H).
+\end{align*}
+这样的对至多有 $(U+1)^2$ 个。因此
+式~\eqref{eq:child-variance} 中的贡献至多为
+$(U+1)^4A_0 E_\sigma(H)$。
+
+将恒等式
+$\Var H=\E(\Var(H\mid j))+\Var(\E(H\mid j))$ 沿揭示树向下反复应用，
+就将横截态上的完整未归一化方差表示为
+这些贡献之和。在任一固定深度，各能量 $E_\sigma$
+使用互不相交的边集，因为不同的背景赋予
+前缀坐标不同的值。内部层至多有 $d$ 层，且
+$A_0\le4d(U+1)^2$。故以 $\Var_{\mathcal T}$ 表示在
+归一化横截态权重下的方差，有
+\begin{equation}\label{eq:transversal-variance}
+ Z_0\Var_{\mathcal T}H\le4d^2(U+1)^6E(H).
+\end{equation}
+若没有小槽位，则横截态空间为单点集，
+这一不等式直接成立。
+
+以 $\overline H$ 表示横截态上的均值，比较每个缺陷态 $X$
+与它的修复 $\mathcal R(X)$。由引理~\ref{lem:repair}，
+$f(X)\le f(\mathcal R(X))$，修复映射在每个缺陷类型内都是单射，
+缺陷类型少于 $d^2$ 个，且修复边的电导为 $f(X)$。
+不同缺陷态给出不同的修复边。由此可得
+\begin{align*}
+ \Lambda\Var_{f/\Lambda}H
+ &\le\sum_{X\in\mathcal X}f(X)(H(X)-\overline H)^2\\
+ &\le Z_0\Var_{\mathcal T}H
+      +2\sum_{X\notin\mathcal T}f(X)
+                         (H(X)-H(\mathcal R(X)))^2\\
+ &\hspace{1.5em}+2\sum_{X\notin\mathcal T}f(X)
+                         (H(\mathcal R(X))-\overline H)^2\\
+ &\le (1+2d^2)Z_0\Var_{\mathcal T}H+2E(H).
+\end{align*}
+代入式~\eqref{eq:transversal-variance} 即得
+式~\eqref{eq:graph-poincare} 中的第一个界。由于 $U\ge1$，
+$1+2d^2\le3d^2$ 和 $(U+1)^6\le64U^6$ 给出第二个界。
+最后，若有非空真连通分支，则其示性函数的
+方差为正而能量为零，这是不可能的。
+单状态的情形本来就是连通的。
+\end{proof}

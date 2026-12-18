@@ -1,0 +1,574 @@
+\section{划分、平移平均与受控扩张}
+\label{sec:geometry}
+
+我们继续考虑非空的公共基多胞体
+\(P=B(r_1)\cap B(r_2)\) 和它的中心 \(c\)，后者由
+引理~\ref{lem:center} 给出。
+本节的目的是在精心选定的方向上扩大两个基多胞体，
+同时使它们的公共格点
+计数仅发生很小的相对变化。这一扩大将在
+随后的归约中容许对秩约束有少量违反。证明使用了
+两个基之间具有小位移时计数的平均值。
+
+比较按三个尺度展开。\(S\) 是差多胞体的松弛量
+阈值，\(W\) 是各个基多胞体所用的更大的
+松弛量阈值，\(T\) 则为扩大幅度。
+对余下的估计，固定整数尺度
+\begin{equation}\label{eq:scales}
+ \begin{gathered}
+ N=10^{10}+n+\ell+\lceil\eps^{-1}\rceil,
+ \qquad K=N^5,\\
+ S=N^{5000},\qquad W=N^{20000},\qquad T=W/N^{300}.
+ \end{gathered}
+\end{equation}
+本文用到的每个指数都是绝对常数。因此，
+关于 $N$ 是多项式量级的量，关于所要求的大小
+参数也是多项式量级的，尽管次数很大。我们将反复使用计数
+和盒体积的粗略上界 $e^K$。更准确地说，
+\begin{equation}\label{eq:coarse-size-bound}
+ \prod_{j=1}^m a_j\leq e^K
+ \quad\text{若}\quad
+ m\leq100n+100,\quad 0\leq a_j\leq N^{100000}(R+2).
+\end{equation}
+事实上，当所有因子都为正时，乘积的对数
+至多为
+$(100n+100)(100000\log N+\log(R+2))<N^5$，
+这里用到 $\log(R+2)\leq\ell+2$ 和 $N\geq10^{10}$。
+因子为零不会造成困难。将
+式~\eqref{eq:coarse-size-bound} 用于格点计数时，因子是
+各坐标允许的整数取值个数，用于体积时则是
+各区间的长度。这些尺度为逐次
+近似留出了余地，无须对输入
+多胞体的宽度作任何假设。本节证明的精确上界是，扩大
+因子至多为 \(e^{20N^{-8}}\)。
+
+\subsection{由小松弛量确定的划分}
+
+对 \(A\subseteq E\)，定义
+\begin{equation}\label{eq:slack-functions}
+ s_i(A)=r_i(A)-c(A),\qquad
+ s_*(A)=s_1(A)+s_2(E\setminus A)
+       =r_1(A)+r_2(E\setminus A)-R.
+\end{equation}
+它们是非负次模函数，在
+\(\varnothing\) 和 \(E\) 处取值为零。由引理~\ref{lem:base-calculus}，
+\(B(s_*)=B(r_1)-B(r_2)\)。
+
+对 \(E\) 的一个子集族，把在族内每个集合中的隶属情况都完全相同的
+元素归为一类，所得的非空类称为该族的原子。令
+\(\mathcal D_i\) 这一划分由
+\(\{A:s_i(A)<W\}\) 的原子构成。令 \(\mathcal G\) 为由
+\(\{A:s_*(A)<S\}\) 的原子构成的划分。后一个划分的分部称为\emph{超块}。
+称 \(A\) 切分分部 \(D\)，若 \(A\cap D\) 与
+\(D\setminus A\) 都非空。因此，切分了某个
+\(\mathcal D_i\) 分部的集合满足 \(s_i(A)\ge W\)，切分了某个
+超块的集合满足 \(s_*(A)\ge S\)。
+
+我们先说明，对一个很短的生成族所给出的界如何控制其
+所有原子上的总量。
+
+\begin{lemma}[前缀与分部总量]\label{lem:generator-prefixes}
+设 \(\mathcal A=(A_1,\ldots,A_m)\) 为 \(E\) 的一个子集族。
+其原子可按某一次序排列，使每个前缀都能写成至多
+\(n\) 个交集的并，每个交集由 \(\mathcal A\) 的成员相交而得，允许用 \(E\) 作为
+空交。若 \(s\) 归一化、非负且次模，
+\(s(E)=0\)，且 \(s(A_j)\le b\) 对每个 \(j\) 成立，其中 \(b\ge0\)，
+则在这一次序下，
+每个前缀 \(F\) 都满足
+\[
+ s(F)\le n(m+1)b.
+\]
+因此，设 \(Q\subseteq B(r)\)，且
+\(r(A_j)-x(A_j)\le b\) 对所有 \(x\in Q\) 和所有 \(j\) 都成立。
+对任意原子 \(D\)（属于 \(\mathcal A\)）及任意 \(x,y\in Q\)，有
+\begin{equation}\label{eq:part-range}
+ |x(D)-y(D)|\le 2n(m+1)b.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对一个原子 \(D\)，将所有包含 \(D\) 的生成集求交，得到
+\(H_D\)。它是所有满足以下条件的原子的并，即这些原子的隶属指标集包含
+\(D\) 的隶属指标集。将原子排序，使得隶属指标集为另一隶属指标集的真超集的
+原子排在前面。这样，每个前缀即为
+\(H_D\) 在其所含原子上取的并。由非负性和次模性得到
+\(s(U\cup V),s(U\cap V)\le s(U)+s(V)\)，这就证明了前缀
+界。在任意 \(x\in Q\) 处，将该界应用于非负松弛量
+函数 \(r(\cdot)-x(\cdot)\)。对固定前缀，该函数值位于
+\([0,n(m+1)b]\) 中，所以前缀总量的变动幅度至多为
+\(n(m+1)b\)。相邻前缀的总量相减即得
+式~\eqref{eq:part-range}。
+\end{proof}
+
+\begin{lemma}[可计算划分和相容次序]
+\label{lem:partitions}
+\(\mathcal D_i\) 的每个分部都包含于某个超块。
+这三个划分可以用多项式次预言机调用
+和比特运算求出。每个划分都有一个生成族，它由至多 \(n^2\) 个
+满足该划分定义中严格松弛量界的集合构成。
+
+固定超块的一个次序 \(G_1,\ldots,G_g\)，这是将
+引理~\ref{lem:generator-prefixes} 用于 \(s_*\) 的生成集得到的。
+每个前缀 \(F_k=G_1\cup\cdots\cup G_k\)，包括空前缀和
+全前缀，都满足
+\begin{equation}\label{eq:superblock-prefix-slack}
+ s_*(F_k)\le N^4S.
+\end{equation}
+系统 1 使用这一次序，系统 2 使用其逆序。因此，在这两种
+次序中先于超块 \(G_k\) 的集合分别为
+\begin{equation}\label{eq:superblock-prefixes}
+ A_{1G_k}=F_{k-1},\qquad A_{2G_k}=E\setminus F_k.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+若 \(s_*(A)<S\)，则 \(s_1(A)<W\) 且
+\(s_2(E\setminus A)<W\)，因为 \(S<W\)。因此 \(A\)
+及其补集都不切分任何细分部，这就证明了包含关系。
+
+对每对互异元素组成的有序对 \((a,b)\)，求相应松弛量
+函数在约束 \(a\in A\)、\(b\notin A\) 下的最小值。
+在受限次模最小化中，对
+\(s_i\) 计入有理模函数项，做法与第~\ref{sec:polyhedra} 节相同。若最小值
+小于阈值，则保留一个最小化集合。若两个元素能被
+某个小于阈值的集合分开，它们就会被两个取向中
+某一取向上保留的一个集合分开。因此，保留的集合族恰好具有
+所需的原子，且至多含 \(n(n-1)\) 个集合。
+其函数值和所有比较的编码长度均为多项式量级。
+前缀界现在即由引理~\ref{lem:generator-prefixes} 得出，因为
+\(n(n^2+1)S\le N^4S\)。
+\end{proof}
+
+考虑如下二部多重图，对
+\(\mathcal D_1\) 的每个分部设一个顶点，对 \(\mathcal D_2\) 的每个分部设一个顶点，
+并设标号为 \(j\) 的边，每个 \(j\in E\) 对应一条这样的边，连接包含
+\(j\) 的两个分部。平行边予以保留，作为互异的
+坐标。每个连通分支均位于单个超块内。
+在每个分支 \(C\) 内，选取一个代表坐标
+\(e_C\in E\)。在每个超块 \(G\) 内，选取一个根分支
+\(C_0(G)\) 并置 \(j_G=e_{C_0(G)}\)。作出这些选择仅需
+已经算得的划分。这些选择也会用于
+第~\ref{sec:ports} 节的端口参数化。
+
+\subsection{对小平移取的两种平均}
+
+对总量相同的整基多胞体 \(B_1,B_2\)，设总量为 \(R\)，置
+\[
+ Y_{B_1,B_2}(d)=
+ \#\{(x_1,x_2)\in(B_1\cap\Z^E)\times(B_2\cap\Z^E):
+                  x_1-x_2=d\}.
+\]
+对原来的多胞体对，记这一计数为 \(Y(d)\)，于是 \(Y(0)=Z\)。
+我们还将使用整基多胞体
+\begin{equation}\label{eq:expanded-bases}
+ B_i^+=B(r_i)+\Delta_i,\qquad
+ \Delta_i=
+ \sum_{D\in\mathcal D_i}\ \sum_{\{a,b\}\subseteq D}
+                 [-T,T](e_a-e_b),
+\end{equation}
+其中每个内层和都对无序的二元子集取遍。
+这一公式中的记号 \(e_a\) 表示单位向量，而
+\(e_C\) 表示选定的坐标标号。
+\(B_i^+\) 的秩函数为
+\begin{equation}\label{eq:expanded-rank}
+ r_i^+(A)=r_i(A)+T\sum_{D\in\mathcal D_i}
+                         |A\cap D|\,|D\setminus A|.
+\end{equation}
+事实上，在将一条线段的两个端点所对应的元素分开的集合上，这条线段的秩是 \(T\)，
+在其他集合上秩为零。对和应用
+引理~\ref{lem:base-calculus} 即可。特别地，
+\(r_i^+\) 为整数值次模函数，但未必递增。
+定义 \(Y^+(d)=Y_{B_1^+,B_2^+}(d)\) 和 \(Z^+=Y^+(0)\)。
+
+在每个超块上的坐标和均为零的实向量都有唯一的
+表达式
+\begin{equation}\label{eq:star-coordinates}
+ d(l)=\sum_{G\in\mathcal G}\ \sum_{j\in G\setminus\{j_G\}}
+                         l_j(e_j-e_{j_G});
+ \qquad l_j=d_j.
+\end{equation}
+称这为全套星形坐标。它的受限版本
+只使用 \(j=e_C\)，其中 \(C\subseteq G\) 为非根分支，
+其余系数全部为零。置
+\begin{equation}\label{eq:shift-kernels}
+ h=S/N^{50},\qquad M=N^{2000},\qquad
+ \omega(l)=\exp\left(-\frac{\sum_j|l_j|}{h}\right),\qquad
+ \psi(l)=\exp\left(-\frac{\sum_C l_{e_C}^2}{M^2}\right).
+\end{equation}
+这里 \(\omega\) 使用完整星形，\(\psi\) 使用受限
+星形。令它们不加限制的整数归一化因子为
+\begin{equation}\label{eq:shift-normalizers}
+ A_\omega=\sum_{l\in\Z^{n-g}}\omega(l),\qquad
+ J=\sum_{l\in\Z^{\sum_G(\#\{C\subseteq G\}-1)}}\psi(l).
+\end{equation}
+这些和可以分解为一维和的乘积。空星形只有
+一个系数向量，权重为一，归一化因子也为一。
+
+\begin{lemma}[平移平均]\label{lem:shift-average}
+对 \(F=Y\) 及 \(F=Y^+\)，每个满足
+\(|l_j|\le S/N^{25}\) 的整数完整星形或受限星形平移都满足
+\begin{equation}\label{eq:small-shift-ratio}
+ e^{-N^{-8}}\le \frac{F(d(l))}{F(0)}\le e^{N^{-8}}.
+\end{equation}
+对 \((\kappa,A_\kappa)=(\omega,A_\omega)\) 或 \((\psi,J)\)，
+在其相应的星形格上有
+\begin{equation}\label{eq:average-comparison}
+ e^{-3N^{-8}}F(0)
+ \le \frac{1}{A_\kappa}\sum_l\kappa(l)F(d(l))
+ \le e^{3N^{-8}}F(0).
+\end{equation}
+即使将求和限制为下述范围，下界仍成立，
+\(\max_j|l_j|\le S/N^{25}\)。
+\end{lemma}
+
+\begin{proof}
+首先，\(Y(d)\ge1\) 对每个整数向量 \(d\) 都成立，只要它在各超块上的
+和为零且 \(\|d\|_1\le S/2\)。若集合 \(A\) 不切分任何
+超块，则 \(d(A)=0\le s_*(A)\)，否则
+\(d(A)\le\|d\|_1\le S/2<s_*(A)\)。因此 \(d\in B(s_*)\)，
+故 \(B(r_1)\cap(B(r_2)+d)\) 非空。由
+引理~\ref{lem:polyhedral-controls} 知它是整的，从而存在一个整数
+点。由包含关系，\(Y^+\) 也有同样的正性。
+
+扩张后的基的所有坐标都位于
+\([-nT,R+nT]\) 内。因此，由长度乘积界
+式~\eqref{eq:coarse-size-bound} 可知
+\(Y(d),Y^+(d)\le e^K\) 对每个 \(d\) 成立。在刚刚证明的正值区域上，
+两者的对数介于零与 \(K\) 之间。
+由命题~\ref{prop:shift-logconcavity}，这些对数
+在平行于 \(e_j-e_k\) 的整数直线上是凹的。
+
+依次引入各个星形平移。每个部分平移的
+\(\ell^1\) 范数至多为 \(2nS/N^{25}\)。在下一个
+平移所沿的直线上，半径为 \(\lfloor S/10\rfloor\)、
+以该部分平移为中心的整数区间仍位于正值区域内。在该区间上，
+若一个以整数为指标的凹序列取值于 \([0,K]\)，则
+其相邻项间斜率的绝对值至多为 \(100K/S\)，这里限于距
+中心不超过 \(S/N^{25}\) 的范围。只需将每一斜率与通向
+区间两端的割线斜率作比较。将至多 \(n\) 次
+变化相加即证得
+\[
+ |\log F(d(l))-\log F(0)|
+ \le \frac{100K}{S}\sum_j|l_j|
+ \le 100nK/N^{25}<N^{-8}.
+\]
+
+为完整起见，置 \(b=S/N^{25}\)。对单个
+\(\omega\) 坐标，其在 \(b\) 以外的归一化尾部质量
+至多为 \(4e^{-b/(2h)}\)，这由几何级数求和得到。对单个
+\(\psi\) 坐标，该质量至多为
+\(4e^{-b^2/(2M^2)}\)，只需将递减的高斯尾部与
+相应积分比较，并用到 \(b\ge2M\)。全部归一化尾部质量
+至多为这些单坐标尾部质量之和。由于
+\(b/h=N^{25}\)、\(b^2/M^2=N^{5950}\) 和 \(K=N^5\)，
+两种情形下尾概率 \(\tau\) 均满足
+\[
+ e^K\tau\le e^{-N^{20}}.
+\]
+在补区域使用式~\eqref{eq:small-shift-ratio}，
+在尾部使用 \(F\le e^K\) 和 \(F(0)\ge1\)。所得的
+下界 \((1-\tau)e^{-N^{-8}}F(0)\) 和上界
+\(e^{N^{-8}}F(0)+e^K\tau\) 蕴含
+式~\eqref{eq:average-comparison}，包括其截断版本。
+当星形为空时，所有断言均精确成立。
+\end{proof}
+
+完整星形平均仅是比较 \(Z^+\) 与
+\(Z\) 的手段。算法将使用受限平均，其中的平移
+变量由长度为多项式量级的分部总量确定。
+
+\subsection{细分为具有松弛量的切片}
+
+完整星形平均的分子是对超块总量相同的格点
+对的加权和。一旦这些总量固定，
+就可以分别独立地细分两个系统。我们将两个系统
+各自向相应切片内的一个点收缩。这
+会保持公共的超块总量，但可能在
+代表坐标之外产生差异。完整星形容许
+这些差异，因此在这一比较中使用它。
+固定一个这样的整数
+总量向量 \(w=(w_G:G\in\mathcal G)\)，记
+\begin{equation}\label{eq:original-slices}
+ Q_i(w)=\{x\in B(r_i):x(G)=w_G\ (G\in\mathcal G)\}.
+\end{equation}
+只要两个扩张切片都非空，两个原切片
+也都非空。\(\Delta_i\) 中的每个方向都保持
+超块总量，所以相应的扩张切片
+恰为 \(Q_i(w)+\Delta_i\)。
+
+以下细化是针对这些
+切片的存在性论证。其细分可以因两个系统而异，并且
+可以依赖于 \(w\)。细分的数目不必为多项式量级，
+算法从不枚举这些细分。
+
+\begin{lemma}[细化见证]\label{lem:refinement-witnesses}
+固定整数向量 \(w\)，使两个 \(Q_i(w)\) 都非空。
+对每个系统分别考虑，通过先后在
+越来越细的分部上固定整数总量，可以划分其格点
+和扩张切片的格点。所得每个原切片
+形如
+\[
+ Q=\{x\in B(r_i):x(D)=v_D\ (D\in\mathcal P)\},
+\]
+其中 \(\mathcal P\) 细化 \(\mathcal G\)，并且
+\(\mathcal P\) 的每个分部都是 \(\mathcal D_i\) 的若干分部的并。与之对应的
+扩张切片恰为 \(Q+\Delta_i\)。每个非空
+终端切片都含有一点 \(a^*\in Q\) 满足
+\begin{align}
+ \|a^*-c\|_\infty&\le N^{60}S,
+                       \label{eq:witness-distance}\\
+ r_i(A)-a^*(A)&\ge S
+       &&\text{若 \(A\) 切分 \(\mathcal P\) 的一个分部},
+                       \label{eq:witness-terminal-slack}\\
+ r_i(A)-a^*(A)&\ge W/2
+       &&\text{若 \(A\) 切分 \(\mathcal D_i\) 的一个分部}.
+                       \label{eq:witness-fine-slack}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+我们首先控制初始总量。若 \(A\) 是
+\(s_*\) 的一个生成集，则它为若干超块的并。对任意
+\(x_1\in Q_1(w)\)、\(x_2\in Q_2(w)\)，
+\[
+ [r_1(A)-x_1(A)]+[r_2(E\setminus A)-x_2(E\setminus A)]
+ =s_*(A)<S.
+\]
+两项都非负。因此，在整个第一个切片上，每个
+生成集的松弛量都小于 \(S\)，而在整个第二个切片上，
+其补集的松弛量都小于 \(S\)。同样的断言在
+\(c\) 处也成立。将引理~\ref{lem:generator-prefixes} 应用于
+\(Q_i(w)\cup\{c\}\)，对系统 2 使用生成集的补集。
+得到
+\begin{equation}\label{eq:initial-total-distance}
+ |w_G-c(G)|\le 2n(n^2+1)S\le N^6S.
+\end{equation}
+将引理~\ref{lem:polyhedral-controls} 中的距离界应用于
+一个秩约束系统及这些划分等式，得到一点
+\(a\in Q_i(w)\)，满足 \(\|a-c\|_\infty\le N^{10}S\)。
+可以选取这样的有理点，因为允许选取的点构成一个非空
+有理多胞体，这是由于 \(c\) 和立方体的半径均为有理数。
+
+现在描述一个系统上的一次细化步骤。维护一个
+非空的原切片 \(Q\)、它的划分 \(\mathcal P\)
+以及一点 \(a\in Q\)。由一个生成集列表生成
+\(\mathcal P\)，该列表初始时即为刚刚描述的列表。
+列表至多包含 \(n^2+n\) 个成员。每个初始生成集
+在整个当前切片上的松弛量至多为 \(S\)，而每个
+随后加入的生成集的松弛量都至多为 \(N^3S\)，
+这在加入该生成集时的整个切片及其全部后代切片上都成立。
+
+将 \(Q\) 与半径为 \(L=N^{10}S\)、中心为
+\(a\) 的立方体相交，在该盒内的切片中选取一个中心 \(b\)，使之具有
+引理~\ref{lem:center} 的性质。若切分了某个当前分部的每个秩不等式
+都具有至少为 \(S\) 的松弛量（在 \(b\) 处），则在
+这一分支上停止，取 \(a^*=b\)。否则选取集合 \(A\)，
+它切分某个当前分部且满足 \(r_i(A)-b(A)<S\)。中心的
+性质蕴含
+\[
+ \max_{x\in Q,\ \|x-a\|_\infty\le L}
+             (r_i(A)-x(A))
+ \le 4(n+1)S<N^3S.
+\]
+松弛量 \(x\mapsto r_i(A)-x(A)\) 在 \(Q\) 上非负，
+且其线性部分 \(-\one_A\) 的系数为整数。由于上列
+最大值小于 \(N^3S<L\)，因此由
+引理~\ref{lem:polyhedral-controls} 的最后一项断言知该最大值等于
+在 \(Q\) 上不加限制时的最大值。因此，这个新生成集
+在整个当前切片上的松弛量至多为 \(N^3S\)。
+
+我们同时检查选定的集合不切分细
+分部，并且细化后仍保持与 \(c\) 的邻近性。在深度
+\(t\)，保持
+\begin{equation}\label{eq:refinement-distance-induction}
+ \|a-c\|_\infty\le N^{10}S+tN^{17}S.
+\end{equation}
+由于每次细化都增加分部的个数，故 \(t\le n\)。
+受检的每个中心 \(b\) 都位于以 \(L\) 为半径、以 \(a\) 为中心的立方体内，
+因而也在以 \(N^{60}S\) 为半径、以 \(c\) 为中心的立方体内。若 \(A\) 切分了某个细
+分部，则它在 \(c\) 处的松弛量将满足
+\(s_i(A)=r_i(A)-c(A)\ge W\)，从而
+\[
+ r_i(A)-b(A)\ge W-nN^{60}S\ge W/2>S,
+\]
+矛盾。因此，加入
+\(A\) 后得到的细化划分仍由细分部的并组成。
+
+在该细化划分上，将当前扩张切片中出现的分部总量的每个
+整数向量依次指定为总量。这些向量中的每一个
+也会在原来的实切片中出现，因为在分解
+\(x+v\in Q+\Delta_i\) 中，向量 \(v\) 保持新
+总量，这是由于它保持每个细分部的总量。因此，每个
+保留下来的原系统子切片都非空，与它对应的
+扩张切片仍是它与 \(\Delta_i\) 的 Minkowski 和。新的
+生成集列表在整个切片上的松弛量至多为 \(N^3S\)，这里的切片为 \(Q\)。
+由式~\eqref{eq:part-range}，每个新分部的总量在
+\(Q\) 上的变动范围至多为
+\[
+ 2n(n^2+n+1)N^3S\le N^{12}S.
+\]
+因此，当前的 \(a\) 对子切片的所有新
+等式都满足误差至多为 \(N^{12}S\) 的要求。由
+引理~\ref{lem:polyhedral-controls} 中的距离界，子切片中有一点
+位于以 \(N^{17}S\) 为半径、以 \(a\) 为中心的立方体内。与前面一样，在指定的
+有理立方体内选取一个这样的有理点。这就证明了
+式~\eqref{eq:refinement-distance-induction} 在下一深度成立。
+
+每个分支至多经过 \(n-1\) 次严格细化就停止。
+由于切片有界，分支数有限。
+停止规则给出式~\eqref{eq:witness-terminal-slack}，
+距离归纳给出式~\eqref{eq:witness-distance}，再与
+\(c\) 作同样的比较，即得式~\eqref{eq:witness-fine-slack}，
+这对每个切分细分部的不等式都成立。指定总量使得
+格点被无重复地划分。指定的整数总量
+与每个终端仿射空间中的单位格都相容，
+特别地，非空的原终端切片含有
+整点，这由引理~\ref{lem:polyhedral-controls} 得出。
+\end{proof}
+
+\subsection{从扩张单元到原单元}
+
+我们已经构造了具有两种不同松弛量保证的点。
+大小为 \(S\) 的松弛量将吸收单位单元的舍入误差。更大的
+\(W/2\) 的松弛量还能吸收
+式~\eqref{eq:expanded-bases} 中的扩张。将
+每个切片向其见证点收缩一个极小的比例，便可同时获得这两者。
+
+\begin{proposition}[扩张的代价很小]\label{prop:expansion}
+扩张后的公共基计数满足
+\begin{equation}\label{eq:expansion-comparison}
+ Z\le Z^+\le e^{20N^{-8}}Z.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+下界由包含关系得出。为证明上界，
+定义完整星形的加权点对和
+\[
+ \mathcal W=\sum_l\omega(l)Y(d(l)),\qquad
+ \mathcal W^+=\sum_l\omega(l)Y^+(d(l)).
+\]
+固定公共的整数超块总量 \(w\)，并进行
+引理~\ref{lem:refinement-witnesses} 中的两次独立细分。
+我们比较一对终端切片 \(Q_1,Q_2\) 与对应的
+一对扩张切片 \(Q_1+\Delta_1,Q_2+\Delta_2\)。它们的划分
+\(\mathcal P_1,\mathcal P_2\) 可以不同。令它们的见证点
+为 \(a_1^*,a_2^*\)，并置 \(a^*=(a_1^*,a_2^*)\)。
+
+对每个系统，使用在每个终端分部内仅略去
+一个实际坐标、保留其余坐标所得的仿射坐标。
+略去的坐标等于指定的整数总量减去
+保留坐标之和。因此这个仿射空间中的整点
+恰好组成单位网格。下文的 Lebesgue 测度是
+在这些自由坐标上取的乘积测度，对两个系统
+分别独立选取。
+式~\eqref{eq:witness-terminal-slack} 中的松弛量保证每个原
+切片在其指定的仿射空间中满维，每个
+未由分部总量固定的不等式在见证点处都严格成立。
+零维仿射空间的测度规定为一。
+
+以所有整点为基点，用半开单位单元铺砌这些
+仿射空间。在实际坐标下，每个单元内的点
+与其基点之差的上确界范数至多为 \(2n\)。
+将一个点舍入到包含它的
+单元的基点时，同一界也成立。这里用到了略去的坐标的公式，
+对负坐标也有效。我们不在零处作
+截断，因为扩张后的基可以有负坐标，
+将利用其完整的秩不等式来检验可行性。
+
+令 \(\mathcal C\) 为以这些终端切片中成对的
+原可行格点为基点的单元之并，并
+令 \(\mathcal C^+\) 为相应的扩张情形下的并。
+将权重延拓到整个乘积仿射空间，令
+\[
+ \omega(x_1,x_2)=e^{-\Phi(x_1,x_2)},\qquad
+ \Phi(x_1,x_2)=\frac1h\sum_{G\in\mathcal G}
+            \sum_{j\in G\setminus\{j_G\}}|x_{1j}-x_{2j}|.
+\]
+公共超块总量保证这就是
+式~\eqref{eq:star-coordinates} 中的权重。该权重连续，且 \(\Phi\) 是
+凸的。在任一乘积单元内，权重的对数的变化至多为
+\begin{equation}\label{eq:cell-weight-variation}
+ \kappa_0=4n^2/h
+\end{equation}
+这里以该单元的基点为参照。
+因此，在 \(\mathcal C\) 或 \(\mathcal C^+\) 上积分
+能近似相应的加权格点和，误差在
+因子 \(e^{\kappa_0}\) 以内。
+
+置 \(\theta=N^{-200}\) 并作位似变换
+\[
+ H(x)=(1-\theta)x+\theta a^*.
+\]
+我们断言 \(H(\mathcal C^+)\subseteq\mathcal C\)。
+固定 \(x\in\mathcal C^+\)，将 \(H(x)\) 舍入到包含它的单元的基
+点 \(y=(y_1,y_2)\)。所有指定的
+终端总量都保持不变。在系统 \(i\) 中，
+\(A\) 所对应的秩不等式对
+\(x\) 所在单元的扩张格点成立，但要加上额外的容许量
+\[
+ \sigma_i(A)=T\sum_{D\in\mathcal D_i}
+                         |A\cap D|\,|D\setminus A|
+ \le n^2T.
+\]
+移到 \(x\) 和最终舍入对每个子集
+和造成的变化分别至多为 \(2n^2\)。若 \(A\) 切分了某个终端分部却
+未切分任何细分部，则 \(\sigma_i(A)=0\)，且
+\[
+ y_i(A)-r_i(A)\le 4n^2-\theta S<0.
+\]
+若 \(A\) 切分了某个细分部，则它也切分了某个终端分部，且
+\[
+ y_i(A)-r_i(A)
+ \le 4n^2+n^2T-\theta W/2<0.
+\]
+这些严格不等式来自所选尺度，其中
+\(\theta S=N^{4800}\) 且
+\(\theta W/T=N^{100}\)。最后，若 \(A\) 未切分任何终端
+分部，则其总量在该仿射空间上固定，且等于
+原来可行的一个总量。所有原秩不等式在
+\(y_i\) 处都成立，这就证明了断言。这也保证了
+\(y_i\) 非负，因为非负性是原来的基约束的推论。
+
+用 \(d\le2n\) 表示乘积空间的自由维数。映射 \(H\)
+是单射，雅可比行列式为 \((1-\theta)^d\)。由
+\(\Phi\) 的凸性和非负性得到
+\[
+ \Phi(H(x))\le(1-\theta)\Phi(x)+\theta\Phi(a^*)
+                  \le\Phi(x)+\theta\Phi(a^*).
+\]
+此外，由式~\eqref{eq:witness-distance} 得到
+\[
+ \theta\Phi(a^*)
+ \le\theta\,2nN^{60}S/h<N^{-80}.
+\]
+通过积分和刚才证明的包含关系可知
+\[
+ \int_{\mathcal C}\omega
+ \ge (1-\theta)^d e^{-\theta\Phi(a^*)}
+                         \int_{\mathcal C^+}\omega.
+\]
+结合式~\eqref{eq:cell-weight-variation}，这表明
+在这对切片上扩张后的加权格点和至多为
+原加权和乘以
+\[
+ \exp\{2\kappa_0+\theta\Phi(a^*)-d\log(1-\theta)\}
+ \le e^{N^{-8}}.
+\]
+同一论证在零维时也成立，此时雅可比行列式和
+单元测度都为一。对终端切片对求和，再
+对 \(w\) 求和，得到 \(\mathcal W^+\le e^{N^{-8}}\mathcal W\)。
+最后，引理~\ref{lem:shift-average} 给出
+\[
+ Z^+\le e^{3N^{-8}}\frac{\mathcal W^+}{A_\omega}
+ \le e^{4N^{-8}}\frac{\mathcal W}{A_\omega}
+ \le e^{7N^{-8}}Z\le e^{20N^{-8}}Z.
+\]
+\end{proof}
+
+实际计算的只有原划分、它们的次序及代表
+坐标。扩张多胞体、完整星形
+和以及所有终端细分都是用来证明这一
+比较的。下一节使用受限高斯
+平均和分部总量来构造一个有限计数问题，
+其中的容量是 \(N\) 的多项式量级。

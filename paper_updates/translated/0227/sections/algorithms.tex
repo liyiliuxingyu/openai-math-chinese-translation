@@ -1,0 +1,443 @@
+\section{采样算法与精确修正}\label{sec:algorithms}
+
+现在把加权图上的界转化为使用无偏随机
+比特的算法。所有确定性选择，包括贪心补全、邻居
+顺序和打破平局的规则，都预先固定。将
+$\Omega(r,c)$ 简记为 $\Omega$。用
+$\nu_X$ 表示 $\mathcal F_X$ 上的均匀分布，并用 $z_0$ 表示贪心法得到的一张原问题的
+表。将其限制到小槽位上便得起始横截态 $X_0$。
+
+\subsection{理想链}
+
+置
+\[
+ q_{\rm s}=\lceil\log_2(32d^2)\rceil,
+ \qquad p=2^{-q_{\rm s}}.
+\]
+按固定顺序列出状态 $X$ 的各个不同的可行邻居。
+对 $2^{q_{\rm s}}$ 个等可能的二进制串，给每个邻居
+分配一个，余下的串都提议原地停留。这样每条
+边的两个方向都有相同的提议概率 $p$。如
+引理~\ref{lem:repair} 所述，该列表通过检验所有单位交换、
+$X$ 为缺陷态时对它的修复，以及对每种可能的有序缺陷类型唯一重构
+出的逆修复而得到。邻居至多有 $5d^2+1$ 个。
+每次检验只检查坐标界、允许的占用
+模式和剩余边际和，无需求出 $f$ 的值。
+
+以下给出非停留提议 $X\to Y$ 所用的补全调整。
+对非空块 $\mathcal B=I\times J$，固定一个参考行 $i_0$ 和
+一个参考列 $j_0$，二者均不依赖于 $X$。令
+$\Delta R_i=R_i(Y)-R_i(X)$ 和 $\Delta P_j=P_j(Y)-P_j(X)$ 分别为
+该块经填充的边际和的变化量。定义整数矩阵 $D_{XY}$ 如下，
+\[
+ (D_{XY})_{ij}=\begin{cases}
+ \Delta R_i,&i\ne i_0,\ j=j_0,\\
+ \Delta P_j,&i=i_0,\ j\ne j_0,\\
+ \Delta R_{i_0}-\sum_{j'\ne j_0}\Delta P_{j'},&i=i_0,\ j=j_0,\\
+ 0,&i\ne i_0,\ j\ne j_0.
+ \end{cases}
+\]
+由行总变化量与列总变化量相等，可核实它的所有行和与列
+和，包括参考列的和。还有 $D_{YX}=-D_{XY}$。沿单位
+交换边或修复边，每个剩余量至多变化二，
+所以所列各项的绝对值都不超过 $10d$。这些公式
+也适用于只有一行或一列的块。
+
+理想转移抽取 $a\sim\nu_X$，当且仅当下述条件成立时接受 $Y$，
+即 $a+D_{XY}$ 非负。此时它属于 $\mathcal F_Y$，因为它的
+边际和已经正确。提议被拒绝时停留在 $X$。若块为
+空，则接受每个沿边的提议。记此理想核为 $P$。
+
+\begin{proposition}[小链的界]\label{prop:small-chain}
+核 $P$ 具有惰性且关于 $\pi(X)=f(X)/\Lambda$ 可逆。在每条
+边上它都满足
+\[
+ P(X,Y)\ge \frac{1}{128d^2}
+                  \min\left\{1,\frac{f(Y)}{f(X)}\right\}.
+\]
+若有不止一个状态，则其谱隙的倒数至多为
+$d^{160}$。此外，
+$\pi_{\min}\ge(C+1)^{-2d}$，且对每个 $t\ge0$，
+\begin{equation}\label{eq:small-mixing}
+ \TV\bigl(P^t(X_0,\cdot),\pi\bigr)
+ \le (C+1)^{2d}\exp(-t/d^{160}).
+\end{equation}
+单状态链已经平稳。
+\end{proposition}
+
+\begin{proof}
+提议原地停留的概率至少为
+$1-(5d^2+1)/(32d^2)>1/2$，而拒绝提议只会增大这一概率。
+按 $D_{XY}$ 平移给出了
+$\mathcal F_X$ 中可接受的补全所成集合与 $\mathcal F_Y$ 中相应集合之间的双射。记其
+基数为 $c_{XY}=c_{YX}$，得到
+$f(X)P(X,Y)=p c_{XY}=f(Y)P(Y,X)$。
+
+非空补全块的每个边际和至少为 $L$。发生拒绝意味着
+均匀抽取的补全的至多 $d$ 个项中有一项小于 $10d$。
+在引理~\ref{lem:small-entry} 中取 $a=L$ 和阈值 $10d\le L/2$，得
+\[
+ \Pp(\text{拒绝})\le \frac{40d^5}{L}
+             =\frac{40}{d^7}<\frac12.
+\]
+于是 $c_{XY}\ge f(X)/2$，特别地，
+$c_{XY}\ge\min(f(X),f(Y))/2$。由于 $p\ge1/(64d^2)$，所述
+转移界和 Dirichlet 型的比较式
+\[
+ \mathcal E_P(H)\ge \frac{E(H)}{128d^2\Lambda}
+\]
+均得证。现在由定理~\ref{thm:poincare} 和 $U=d^{20}$，得到谱隙倒数
+的上界
+\begin{align*}
+128d^2\bigl((1+2d^2)4d^2(U+1)^6+2\bigr)
+ &\le 98{,}560d^{126}\le d^{160}.
+\end{align*}
+事实上，括号内的系数至多为 $770d^4U^6$。
+由定理~\ref{thm:poincare}，图是连通的，且
+命题~\ref{prop:stationary-success} 给出
+$\pi_{\min}\ge(C+1)^{-2d}$。现在由引理~\ref{lem:mixing} 得到
+\eqref{eq:small-mixing}。
+\end{proof}
+
+\subsection{有界时间的近均匀采样器}
+
+对整数 $k\ge1$，置
+\begin{equation}\label{eq:outer-parameters}
+ J_{\rm o}=d^4(k+1),\qquad
+ T=d^{200}(k+b)^2,\qquad h=d^4(k+b)^2.
+\end{equation}
+实际实现的链将每次理想补全抽样替换为
+定理~\ref{thm:dense-draw} 中精度为 $h$ 的子程序。用 $\mu_X$
+表示它在 $\mathcal F_X$ 上的输出分布，用 $Q$ 表示所得的核。
+每次试验都重新从 $X_0$ 出发，执行以下有界时间程序。
+\begin{enumerate}
+\item 运行 $Q$ 共 $T$ 次转移，然后在最终状态处再独立地
+按分布 $\mu_X$ 抽取一次补全。
+\item 若 $X$ 是横截态且大块中补全的每项均至少为
+$L$，则在大块上减去 $L$，并返回所得的原问题的
+表。否则本次试验失败。
+\item 重复进行至多 $J_{\rm o}$ 次独立试验，并在所有试验均失败时返回 $z_0$
+作为后备方案。
+\end{enumerate}
+不同抽样和试验中的随机性一律重新产生。特别地，用于
+检验某次转移的补全在该次检验后即丢弃。
+当前小状态构成该链的全部持久状态。
+
+\begin{theorem}[近均匀采样]\label{thm:almost-uniform}
+上述程序返回一张可行表，其分布 $p_k$ 满足
+\[
+ \TV\bigl(p_k,\operatorname{Uniform}(\Omega)\bigr)\le2^{-k}.
+\]
+其最坏情形比特操作次数的上界是一个固定多项式，
+变量为 $d,b,k$。
+\end{theorem}
+
+\begin{proof}
+我们先控制自适应近似。稠密情形的保证在各可行
+状态上一致，即
+$\TV(\mu_X,\nu_X)\le\eta:=2^{-h}$。
+从一个共同状态出发，将提议和是否停留的决定作恒等耦合，
+若有非停留提议，则对两次补全抽样作最大
+耦合。这些抽样结果一致就会带来相同的接受决定和
+相同的下一状态。因此
+\[
+ \sup_X\TV\bigl(Q(X,\cdot),P(X,\cdot)\bigr)\le\eta.
+\]
+依次耦合直至首次出现分歧。在此前均一致的条件下，
+共同状态可以是自适应的，但同一个一致条件
+界仍然适用。经过 $T$ 次转移和终端补全后，
+出现分歧的概率至多为 $(T+1)\eta$。这一论证既未使用
+$Q$ 的可逆性，也未使用关于其平稳分布的任何断言。
+由命题~\ref{prop:small-chain}，用平稳状态替换
+理想终端状态引起的额外误差至多为
+$\tau=(C+1)^{2d}e^{-T/d^{160}}$。
+
+在平稳的理想试验中，每一对 $(X,a)$ 的概率为
+$\pi(X)/f(X)=1/\Lambda$。由命题~\ref{prop:stationary-success}，
+成功的对与 $\Omega$ 一一对应，且成功概率
+$s_*=|\Omega|/\Lambda$ 至少为 $1/[2(1+d^2)]$。
+因此，在 $J_{\rm o}$ 次独立平稳试验中取首次成功的结果，
+计入后备方案后，所得精确分布为
+\[
+ \bigl[1-(1-s_*)^{J_{\rm o}}\bigr]
+          \operatorname{Uniform}(\Omega)
+       +(1-s_*)^{J_{\rm o}}\delta_{z_0}.
+\]
+为明确起见，每张给定的表得到的首次成功质量为
+$\sum_{j=0}^{J_{\rm o}-1}(1-s_*)^j/\Lambda
+=[1-(1-s_*)^{J_{\rm o}}]/|\Omega|$。
+在两个程序中预先生成一切可能用到的试验，再应用相同的
+确定性映射来选取首次成功结果或后备结果。由并集界及
+全变差在确定性映射下的收缩性可得，总误差至多为
+\begin{equation}\label{eq:outer-error}
+ e^{-J_{\rm o}/[2(1+d^2)]}
+ +J_{\rm o}(C+1)^{2d}e^{-T/d^{160}}
+ +J_{\rm o}(T+1)2^{-h}.
+\end{equation}
+特别地，不曾用成功概率去除任何误差。
+
+式 \eqref{eq:outer-error} 中每一项都至多为 $2^{-k-2}$。下面给出显式
+核算。置 $t=k+b\ge15$，则 $d\le t$、$k+2\le t$ 且
+$\log_2(C+1)<b$。首先，
+\[
+ \frac{J_{\rm o}}{2(1+d^2)}
+ \ge\frac{d^2(k+1)}4\ge49(k+1)\ge(k+2)\ln2.
+\]
+对于第二项，
+\[
+ \ln\bigl(J_{\rm o}(C+1)^{2d}\bigr)+(k+2)\ln2
+ \le2t^2+6t\le3t^2\le d^{40}t^2=T/d^{160}.
+\]
+最后，由于 $T+1\le2T$，
+\begin{align*}
+ \log_2\bigl(J_{\rm o}(T+1)\bigr)+k+2
+ &\le204\log_2d+2\log_2t+\log_2(k+1)+k+3\\
+ &\le209t\le d^4t^2=h.
+\end{align*}
+三者之和小于 $2^{-k}$。
+
+就运行时间而言，邻居列表具有多项式大小，所有状态
+坐标、剩余量及补全项都具有 $O(b+\log d)$ 个比特。
+提议恰好使用 $q_{\rm s}$ 个无偏比特。每次补全调用的
+比特代价由定理~\ref{thm:dense-draw} 得到一个多项式上界。
+式 \eqref{eq:outer-parameters} 中的步数、试验次数和调用次数均为固定
+多项式。比较、加法、整数乘除法
+及循环计数器都有多项式比特代价，例如采用教科书式
+算术即可。只可能返回可行的补全或可行的后备
+结果。空块及某个维数等于一的块采用其确定性
+补全规则。这就证明了所称的最坏情形界。
+\end{proof}
+
+\subsection{精确列出实际实现的分布}
+
+精确修正需要实际运行的有界时间算法的分布，
+其中包括近似偏移量、自适应转移和两个停止
+规则。相邻转移之间只保留小状态。因此可以
+为每个小状态缓存稠密补全分布，用所得
+有限核作传播，再应用终端规则和首次成功规则。此计算
+所枚举的空间不随精度要求的提高而增大，
+精度只改变迭代次数和整数长度。
+
+\begin{proposition}[分布列表]\label{prop:law-tabulation}
+固定边际和及 $k$ 后，精确计算整个分布 $p_k$ 所需的比特操作次数为
+\[
+ 2^{500db}\operatorname{poly}(d,b,k)
+\]
+。该分布的各概率具有二进公分母，
+$p_k(z)=a_z/2^R$，其中 $a_z$ 为非负整数，且 $R$ 的上界
+是关于 $d,b,k$ 的某个固定多项式。所枚举的所有状态空间的大小
+都与 $k$ 无关。
+\end{proposition}
+
+\begin{proof}
+\emph{有限空间。}
+采用稠密采样器中的记号 $A=d^4$ 和 $K_0=4d^8$。
+可行小状态至多有 $\mathsf S:=2^{2db}$ 个，因为它们的
+数量至多为 $(C+1)^{2d}$。补全纤维、原问题的表
+空间、偏移量空间和分箱空间各自至多有
+$\mathsf V:=2^{db}$ 个元素，这是由 $(C+1)^d\le2^{db}$ 和 $K_0<C$ 得到的。
+要枚举这些空间，只需列出坐标数组并保留
+通过各自定义检验的数组。所有这些坐标范围都不依赖于
+$k$。这一穷举计算只用于精确修正，
+在有界时间采样器的一般运行过程中不会使用。
+
+\emph{缓存稠密补全分布。}
+下列分母额度对所有可行小状态
+都一致，其中 $h$ 如式 \eqref{eq:outer-parameters} 所定义，
+\begin{align}
+ Q_0&=\lceil\log_2(8d)\rceil+8Ad,
+ &r_{\max}&=b+1+4(h+d),\nonumber\\
+ H&=d^{50}(h+1)^2,
+ &J_{\rm D}&=d^4(h+1),\nonumber\\
+ R_1&=H Q_0+d r_{\max},
+ &R_{\rm D}&=J_{\rm D}R_1.\label{eq:bit-schedule}
+\end{align}
+每个分箱转移的分母都整除 $2^{Q_0}$，因为其提议
+需要 $\lceil\log_2(8d)\rceil$ 个比特，并且每次二进接受检验
+至多需要 $8Ad$ 个比特。对每个输入 $X$，枚举它的各个分箱，将其
+转移矩阵算成 $B_X/2^{Q_0}$ 的形式，其中分子矩阵的元素为整数，再将零点处的
+点质量传播 $H$ 步。第 $t$ 步的向量使用分母
+$2^{tQ_0}$，下一步的分子通过将先前的整数向量乘以
+$B_X$ 得到。将许多路径的贡献相加会改变分子，
+分母的指数则不变。
+
+将偏移量列成表时，无需枚举对应的随机比特。给定宽度
+$w$ 和实际比特数
+$r=\lceil\log_2(w+1)\rceil+4(h+d)\le r_{\max}$，偏移量
+$u\in\{0,\ldots,w-1\}$ 的概率为
+\begin{equation}\label{eq:offset-count}
+ 2^{-r}\left(
+ \left\lceil\frac{(u+1)2^r}{w}\right\rceil
+ -\left\lceil\frac{u2^r}{w}\right\rceil\right).
+\end{equation}
+事实上，这两个端点给出整数 $z$ 的计数，条件是
+$u\le wz/2^r<u+1$。向上取整的整数除法能精确算出这一计数。
+将分母扩大至 $2^{r_{\max}}$，补入未用的自由坐标使总数达到
+$d$，再与传播后的分箱分布结合。枚举分箱与偏移量
+元组，构造候选表，并对其实施可行性
+检验，即得到实际稠密试验的成功概率分子 $\alpha_X(a)$ 和失败概率
+分子 $\phi_X$，公分母均为 $2^{R_1}$。
+边际和的排序及其逆操作是 $X$ 的确定性函数。
+我们总是用原块坐标记录补全。
+
+令 $a_X^0$ 为稠密调用的固定贪心后备结果。完整的稠密
+输出分布恰为
+\begin{equation}\label{eq:cached-dense-law}
+ \mu_X(a)=\frac{
+ \displaystyle\sum_{j=0}^{J_{\rm D}-1}
+    \phi_X^j\alpha_X(a)2^{R_1(J_{\rm D}-j-1)}
+    +\one_{\{a=a_X^0\}}\phi_X^{J_{\rm D}}
+ }{2^{R_{\rm D}}}.
+\end{equation}
+这是有限的首次成功求和式加上全部失败的质量。这里没有
+引入以成功概率为除数的除法。对于空块或某个
+维数为一的块，确定性补全调用忽略预留的比特，
+便可使用相同的分母。对每个 $X$ 缓存式 \eqref{eq:cached-dense-law}。
+
+\emph{实际实现的链的传播。}
+对与当前状态不同的邻居 $Y$，实际实现的转移为
+\begin{equation}\label{eq:implemented-kernel}
+ \begin{aligned}
+ Q(X,Y)=p\sum_{a\in\mathcal F_X}\mu_X(a)
+                \one_{\{a+D_{XY}\in\mathcal F_Y\}},\\
+ Q(X,X)=1-\sum_{Y\ne X}Q(X,Y).
+ \end{aligned}
+\end{equation}
+对空块，将指示函数理解为一。这些项具有
+公分母 $2^{R_{\rm D}+q_{\rm s}}$。由于相邻两步之间只保留 $X$，
+且补全的随机性是全新产生的，采用通常的向量传播
+$v_{t+1}=v_tQ$，从 $X_0$ 出发，就能算出自适应状态的精确分布。
+再接上终端补全抽样和去填充检验。这就得到
+一次外层试验的各成功质量 $g(z)$ 和失败质量
+$f_0=1-\sum_z g(z)$，公分母为 $2^{R_{\rm T}}$，其中
+\[
+ R_{\rm T}=T(R_{\rm D}+q_{\rm s})+R_{\rm D}.
+\]
+明确地说，$g(z)$ 是将 $v_T(X)\mu_X(a)$ 对通过该
+检验并得到 $z$ 的各对求和的结果。最终分布为
+\begin{equation}\label{eq:outer-geometric-law}
+ p_k(z)=g(z)\sum_{j=0}^{J_{\rm o}-1}f_0^j
+                 +\one_{\{z=z_0\}}f_0^{J_{\rm o}},
+\end{equation}
+其分母整除 $2^R$，这里 $R=J_{\rm o}R_{\rm T}$。
+两个等比和都通过有界次整数乘法与
+加法算出。从代数上看，公分母为停留、
+较短的抽样和已停止的试验预留了被忽略的比特。无论列表还是采样
+都不枚举这些比特串。
+
+\emph{比特复杂度。}
+分母指数以固定多项式为上界。令
+$q=d+b+k+2\ge31$，则 $h\le q^6$、$h+1\le q^7$、
+$Q_0\le q^6$、$r_{\max}\le q^7$、$H\le q^{64}$，因而
+\[
+ R_1\le q^{71},\quad R_{\rm D}\le q^{82},\quad
+ R_{\rm T}\le q^{285},\quad R\le q^{290}\le q^{300}.
+\]
+这里用到了 $T\le q^{202}$、$J_{\rm o}\le q^5$ 和
+$q_{\rm s}\le q^2$。概率的分子不会超过其公
+分母。中间的乘积与和可以用相应阶段
+规定的分母存储，故其比特长度（包括式
+\eqref{eq:offset-count} 中的偏移量计数的比特长度）也都是多项式量级。
+未通过可行性检验的候选表可能含有负的依赖
+项，但其各项都是由 $O(d)$ 个大小为
+$O(C)$ 的量作整数求和得到的，仍具有 $O(b+\log d)$ 个比特。
+
+对每个状态，稠密矩阵传播至多需要
+$H\mathsf V^2$ 次算术运算。分箱与偏移量求和，即使
+扫描所有补全来确定输出，所需代价也至多为
+$\mathsf V^3$。按等比和复合的代价至多为
+$J_{\rm D}\mathsf V$。构造 \eqref{eq:implemented-kernel} 至多使用
+$\mathsf S^2\mathsf V$ 项。小状态传播使用
+$T\mathsf S^2$ 次运算，终端补全和输出查找至多使用
+$\mathsf S\mathsf V^2$ 次，最后按等比和复合至多使用
+$J_{\rm o}\mathsf V$ 次。计入对全部
+$\mathsf S$ 个状态的缓存计算，算术运算总次数至多为
+$2^{10db}\operatorname{poly}(d,b,k)$。乘以已经得到的
+单次运算的多项式比特代价，就得到所述较松的含 $2^{500db}$
+的界。迭代次数 $H,J_{\rm D},T,J_{\rm o}$ 以多项式方式
+依赖于 $k$，而所枚举的空间均与之无关。
+\end{proof}
+
+\subsection{精确均匀采样}
+
+最后一步使用 G\"obel、
+Liu、Manurangsi 和 Pappik~\cite[第~3.1 节、算法~1 和
+定理~6]{GLMP2024} 的低概率剩余质量混合构造。足够精确的近似分布
+逐点受略微放大的目标分布支配。因此，可在一个出现概率极低的
+分支上对剩余质量作精确采样。这里我们验证这种
+支配关系，用无偏比特实现混合，并用
+命题~\ref{prop:law-tabulation} 计入穷举工作量。
+
+\begin{theorem}[精确采样]\label{thm:exact-sampling}
+存在一种使用无偏随机比特的算法，它几乎
+必然终止，输出 $\Omega$ 上精确均匀分布的一个元素，且期望
+比特运行时间是 $d,b$ 的多项式。
+\end{theorem}
+
+\begin{proof}
+置
+\[
+ D=d^6b^2,\qquad k=2D,\qquad\delta=2^{-D},\qquad M=|\Omega|.
+\]
+由定理~\ref{thm:almost-uniform}，对每个 $z\in\Omega$，
+$p_k(z)\le1/M+\delta^2$。又有 $M\le(C+1)^d\le2^{db}$ 和 $D\ge db$，
+故 $M\delta\le1$。因此
+\[
+ (1-\delta)p_k(z)
+ \le\frac{1-\delta}{M}+(1-\delta)\delta^2
+ \le\frac1M.
+\]
+从而
+$r(z)=[1/M-(1-\delta)p_k(z)]/\delta$ 是一个概率分布。
+
+使用 $D$ 个独立比特，当且仅当
+它们全为零时进入修正分支。在其补事件上运行精度
+为 $k$ 的有界时间采样器。在修正分支上，枚举 $\Omega$ 得到
+$M$，并使用命题~\ref{prop:law-tabulation} 计算
+$p_k(z)=a_z/2^R$。构造整数权重
+\begin{equation}\label{eq:residual-integers}
+ n_z=2^{R+D}-M(2^D-1)a_z,
+ \qquad \sum_{z\in\Omega}n_z=M2^R.
+\end{equation}
+由刚才证明的逐点支配关系，它们非负，且
+求和式由 $\sum_z a_z=2^R$ 推出。于是 $r(z)=n_z/(M2^R)$。
+式 \eqref{eq:residual-integers} 中的所有整数都有
+$O(R+D+\log M)$ 个比特。尽管 $M$ 的数值可能很大，
+其二进制表示却不因此而很长。
+
+为精确采样这一分布，置 $V=M2^R$，从
+$\{0,\ldots,V-1\}$ 中均匀抽取一个整数，方法是使用 $\lceil\log_2V\rceil$ 个比特，每当
+其数值至少为 $V$ 时便重试。若 $V=1$，则使用零个比特。
+接受概率大于 $1/2$，故期望尝试次数
+小于二，且几乎必然终止。然后扫描
+权重 $n_z$ 的累积和，就能严格按照
+$r$ 选出输出。每次尝试以及作出分支决定后都使用新比特。
+
+输出分布为
+$(1-\delta)p_k+\delta r=\operatorname{Uniform}(\Omega)$。
+修正分支的条件期望代价至多为
+$2^{500db}\operatorname{poly}(d,b,k)$，其中包括枚举、整数
+算术和精确的整数抽样。它对
+无条件期望的贡献为多项式量级，因为
+\[
+ \delta\,2^{500db}
+ =2^{-db(d^5b-500)}\le1
+ \qquad(d\ge14,\ b\ge d).
+\]
+将 $k=2d^6b^2$ 代入固定多项式，所得结果仍然是
+$d,b$ 的多项式。另一分支以及分支决定的代价也为
+多项式量级。这就证明了关于期望和终止性的断言。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:main} 的证明]
+若有一个维数为零，或 $N=0$，或有一个维数为一，
+则按照第~\ref{sec:graph} 节所述返回唯一的可行表。
+否则，式 \eqref{eq:parameters} 中的参数满足
+$d=O(mn+m+n+1)$ 和 $b=O(d+\log(N+1)+\log d)$。
+对给定的整数 $k\ge1$，定理~\ref{thm:almost-uniform}
+给出了第一个断言。定理~\ref{thm:exact-sampling} 则给出了
+第二个断言。因此，它们的界对维数和边际和的
+二进制长度具有所述的依赖关系。所有输出都可行，且精确
+算法唯一的无界循环就是在修正分支上几乎必然终止的整数
+拒绝采样。
+\end{proof}

@@ -1,0 +1,41 @@
+\begin{tikzpicture}[
+  x=1cm,y=1cm,
+  every node/.style={font=\small,align=center,inner sep=3pt},
+  construction/.style={->,line width=0.5pt},
+  continuation/.style={->,dashed,line width=0.5pt},
+  contribution/.style={dashed,line width=0.5pt}
+]
+  \node (root) at (0,0)
+    {$R_0=\{p,d\}$\quad（根）\\
+     $h_p=1/s_p,\qquad h_d=-1/s_d$};
+  \node (prefix) at (0,-1.15) {$R$};
+  \draw[continuation] (root) -- (prefix)
+    node[midway,right=3pt] {公共前缀};
+  \node at (0,-2.05) {处理 $E_t=\{a,b\}$};
+
+  \node (childa) at (-3.35,-2.35)
+    {$R\cup\{a\}$\\$h_a=-X/u$};
+  \node (childb) at (3.35,-2.35)
+    {$R\cup\{b\}$\\$h_b=X/u$};
+  \draw[construction] (prefix) -- (childa);
+  \draw[construction] (prefix) -- (childb);
+
+  \node (leafa) at (-3.35,-3.7) {$L_a=R\cup\{a\}\cup U$};
+  \node (leafb) at (3.35,-3.7) {$L_b=R\cup\{b\}\cup U$};
+  \draw[continuation] (childa) -- (leafa);
+  \draw[continuation] (childb) -- (leafb);
+  \node at (0,-3.05) {后续选择相同，均为 $U$\\$h_a,h_b$ 保持不变};
+
+  \node[draw,line width=0.5pt,inner sep=5pt] (shared) at (0,-5.05)
+    {$S=B\cup R\cup U$\quad（槽位 $t$ 为空）\\
+     总散度为 $0$};
+  \draw[contribution] (leafa) -- (shared)
+    node[midway,left=4pt,fill=white,inner sep=2pt] {$-f(S)X/u$};
+  \draw[contribution] (leafb) -- (shared)
+    node[midway,right=4pt,fill=white,inner sep=2pt] {$+f(S)X/u$};
+  \node at (0,-4.05) {散度贡献};
+
+  \node at (0,-6.15)
+    {叶节点 $L$ 中用到的每条边都满足 $S_i\cup S_j=B\cup L$。\\
+     所用的边确定了它所在的叶节点，顶点则可以共用。};
+\end{tikzpicture}

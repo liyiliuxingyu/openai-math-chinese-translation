@@ -1,0 +1,596 @@
+\section{稠密补全块的采样}\label{sec:dense}
+
+小状态链所需的补全分布具有很大的
+最小边际和，但各边际和的大小未必可比。现在我们
+采用式~\eqref{eq:parameters} 中的全局参数给出
+采样子程序。实现中的一切随机选择
+都使用有限个相互独立的无偏比特。
+
+\begin{theorem}[稠密补全抽样]\label{thm:dense-draw}
+设一个矩形块的行数和列数分别不超过 $m$ 和 $n$，其边际和为
+非负整数，行、列总和相等且小于 $C$，每个边际和至少为
+$L=d^{12}$。对每个整数 $h\ge1$，都存在一种算法，它总是
+输出一个可行整数表，且下述全变差距离至多为 $2^{-h}$，
+即其分布与该块的可行表上的均匀分布之间的距离。
+其最坏情形比特运行时间是 $d,b,h$ 的多项式。对空块
+以及只有一行或一列的块，存在具有相同保证的
+确定性补全算法。
+\end{theorem}
+
+证明中先将整数表按比例缩放后分箱，并为拒绝采样的接受概率给出
+一个正常数下界。一个对数凹的
+连续密度控制着分箱归一化常数和有限分箱链的
+电导。接着我们用有界数量的随机比特
+实现该链的转移和箱内偏移量的抽取。
+缩放坐标和软化密度的构造沿用
+Dyer、Kannan 和 Mount~\cite[第~4--5 节]{DKM1997} 的几何方法。
+扩大多胞体再舍入也是 Morris~\cite[第~1.3--2 节]{Morris2002} 的核心方法。
+下文将证明这里所需的估计，并论证有限比特采样器的性质。
+
+\subsection{缩放坐标与分箱拒绝采样}
+
+确定性情形只需利用给定的
+边际和，故设块的行数和列数分别为 $a,c\ge2$。将其
+边际和记为 $R_i,P_j$。重新排列行和列，使 $R_a$ 和 $P_c$
+分别为最大值，出现并列时按原指标打破平局，并在
+返回表时恢复原顺序。满足 $i<a,j<c$ 的各项
+决定整个表。我们将其可能的整数值分到
+长度如下的区间中，
+\begin{equation}\label{eq:dense-scales}
+ \begin{gathered}
+ s_{ij}=\min(R_i,P_j)\quad(1\le i\le a,\ 1\le j\le c),\\
+ B=d^8,\quad K_0=4B,\quad A=d^4,\\
+ w_{ij}=\left\lfloor\frac{s_{ij}}B\right\rfloor
+ \quad(i<a,\ j<c).
+ \end{gathered}
+\end{equation}
+自由项有 $e=(a-1)(c-1)\le d$ 个。由于 $s_{ij}\ge L\ge2B$，
+\begin{equation}\label{eq:width-bounds}
+ \frac{s_{ij}}{2B}\le w_{ij}\le\frac{s_{ij}}B.
+\end{equation}
+每个非负整数自由项都唯一地表示为
+$X_{ij}=w_{ij}v_{ij}+\beta_{ij}$，其中 $v_{ij}\ge0$ 及
+$0\le\beta_{ij}<w_{ij}$ 均为整数。对可行表有 $X_{ij}\le s_{ij}$，
+故 $v_{ij}\le2B<K_0$。因此，所有可行表都可用一个分箱和
+每个自由坐标中的一个偏移量表示，其中分箱的指标集为
+\[
+ \mathcal V=\{0,\ldots,K_0-1\}^e
+\]
+。分箱个数只依赖于维数，
+而偏移量的范围则可能依赖于边际和。
+我们将每个含有可行表的分箱的权重定为一，并通过
+惩罚违反非负性约束的程度来选取其他权重。
+于是，理想提议先按权重抽取一个分箱，再均匀抽取偏移量，
+若所得表不可行则拒绝。
+
+为定义这些权重，暂且转到缩放后的实坐标。
+对 $u\in\R^e$，如下定义仿射表 $X(u)$，
+\begin{align*}
+ X_{ij}(u)&=w_{ij}u_{ij} &&(i<a,\ j<c),\\
+ X_{ic}(u)&=R_i-\sum_{j<c}w_{ij}u_{ij} &&(i<a),\\
+ X_{aj}(u)&=P_j-\sum_{i<a}w_{ij}u_{ij} &&(j<c),\\
+ X_{ac}(u)&=R_a-\sum_{j<c}P_j+
+                    \sum_{i<a,\,j<c}w_{ij}u_{ij}.
+\end{align*}
+这些公式保证所有边际和均符合要求。令 $T_{ij}=X_{ij}/s_{ij}$，
+这一定义也包括依赖项，并置
+\[
+ \mathcal P=\{u\in\R^e:T_{ij}(u)\ge0\text{ 对所有 }i,j\text{ 成立}\}.
+\]
+对一个依赖项有贡献的每个自由项的尺度都不超过
+该依赖项的尺度。例如，$s_{ij}\le s_{ic}$ 由
+$P_j\le P_c$ 推出，$s_{ij}\le s_{aj}$ 由 $R_i\le R_a$ 推出，而
+$s_{ij}\le s_{ac}$ 则由这两个不等式共同推出。因此，每个归一化仿射项中
+每个系数的绝对值至多为 $1/B$，且
+这样的系数至多有 $d$ 个。于是
+\begin{equation}\label{eq:dense-lipschitz}
+ |T_{ij}(u)-T_{ij}(v)|\le\frac dB\norm{u-v}_\infty.
+\end{equation}
+由可行性和式~\eqref{eq:width-bounds} 得
+$\mathcal P\subset[0,2B]^e$。上述整数表示对应的点属于
+闭单位分箱 $Q_v=v+[0,1]^e$，其坐标为
+$u_{ij}=v_{ij}+\beta_{ij}/w_{ij}$。
+
+可行多胞体中存在一点 $u_*$，具有一致的正松弛量，
+\begin{equation}\label{eq:dense-interior}
+ T_{ij}(u_*)\ge\frac1{2d}.
+\end{equation}
+为构造此点，先给每个单元格分配 $s_{ij}/(2d)$。这样
+至多用去 $cR_i/(2d)\le R_i/2$（第 $i$ 行）和
+$aP_j/(2d)\le P_j/2$（第 $j$ 列）。剩下的非负实数
+边际和具有相等的总和，可用贪心
+供需构造进行补全。所得表决定了 $u_*$。
+由严格的松弛量和式~\eqref{eq:dense-lipschitz} 还可看出，
+$\mathcal P$ 的 $e$ 维体积为正。
+
+在立方体 $[0,K_0]^e$ 上定义
+\begin{equation}\label{eq:dense-penalty}
+ p(u)=\max\bigl(0,\max_{ij}(-T_{ij}(u)-d/B)\bigr),
+ \qquad \rho(u)=2^{-Ap(u)}.
+\end{equation}
+由式~\eqref{eq:dense-lipschitz}，余量 $d/B$ 使得 $p$ 在每个与
+$\mathcal P$ 相交的分箱的下角点处均为零。
+函数 $p$ 是凸的，在上确界范数下是 $(d/B)$-Lipschitz 的，
+因而 $\rho$ 为正、连续且对数凹。与
+$u_*\in[0,2B]^e$ 比较可得，立方体上有 $0\le p(u)\le4d$。
+赋予各分箱如下二进权重，
+\begin{equation}\label{eq:dense-bin-weights}
+ E_v=\lfloor Ap(v)\rfloor,\qquad W(v)=2^{-E_v},
+ \qquad Z_B=\sum_{v\in\mathcal V}W(v).
+\end{equation}
+特别地，$W(v)=1$ 的一个充分条件是 $Q_v$ 包含可行点，哪怕
+该点位于其边界上。对 $u\in Q_v$，
+\[
+ \bigl|Ap(u)-\lfloor Ap(v)\rfloor\bigr|
+ \le 1+Ad/B=1+d^{-3}<2,
+\]
+故
+\begin{equation}\label{eq:bin-density-comparison}
+ \tfrac14W(v)\le\rho(u)\le4W(v).
+\end{equation}
+这一比较使我们可用 $\rho$ 的积分来控制分箱权重之和。
+各分箱重叠的面在这些积分中体积为零。
+
+一次\emph{理想试验}抽取 $v$ 的概率为 $W(v)/Z_B$，随即独立地
+均匀抽取偏移量 $\beta_{ij}\in\{0,\ldots,w_{ij}-1\}$ 并置
+\begin{equation}\label{eq:dense-offset-output}
+ X_{ij}=w_{ij}v_{ij}+\beta_{ij}\qquad(i<a,\ j<c).
+\end{equation}
+然后填入其余各项以得到给定的边际和，并且
+当且仅当所有项非负时才接受。
+
+\begin{proposition}[分箱拒绝采样]\label{prop:bin-acceptance}
+理想试验成功的概率至少为 $1/64$。在
+成功的条件下，其输出在可行整数表上服从精确均匀分布。
+\end{proposition}
+\begin{proof}
+可行整数表唯一的分箱与偏移量表示中，
+分箱的权重为一。因此，在拒绝步骤前，
+该表的概率为
+\begin{equation}\label{eq:dense-equal-table-mass}
+ \frac1{Z_B}\prod_{i<a,\,j<c}\frac1{w_{ij}},
+\end{equation}
+与表无关。依赖项是整数，
+因为它们由整数作和差得到。由此证明了条件
+均匀性，即使表位于面上或各宽度不同时也成立。
+
+为给出成功概率的界，令 $n_{\rm full}$ 为
+整个闭包都包含在 $\mathcal P$ 中的分箱个数。每个这样的分箱权重为一且
+接受每个偏移量，因此它对成功概率的贡献为
+$1/Z_B$。我们将 $n_{\rm full}$ 和 $Z_B$ 与 $\vol(\mathcal P)$ 作比较。
+置
+$\mathcal P^- =\{u:T_{ij}(u)\ge2d/B\text{ 对所有 }i,j\}$。
+仿射映射
+$u\mapsto(1-\alpha)u+\alpha u_*$（其中 $\alpha=4d^2/B$）
+将 $\mathcal P$ 映入 $\mathcal P^-$，这是由
+式~\eqref{eq:dense-interior} 得出的。因此 Bernoulli 不等式给出
+\begin{equation}\label{eq:dense-inner-volume}
+ \vol(\mathcal P^-)\ge(1-4d^2/B)^e\vol(\mathcal P)
+ \ge(1-4d^3/B)\vol(\mathcal P)
+ \ge\tfrac12\vol(\mathcal P).
+\end{equation}
+除网格边界外，$\mathcal P^-$ 的每一点都落在
+整个闭包都包含于 $\mathcal P$ 的分箱中，因为任一归一化项
+在该分箱内的变化量至多为 $d/B$。这些分箱覆盖 $\mathcal P^-$，
+至多差一个零测集，且每个分箱的体积为一，故
+$n_{\rm full}\ge\vol(\mathcal P^-)\ge\vol(\mathcal P)/2$。
+
+为估计 $Z_B$，对任意 $\gamma\ge0$ 考虑整个松弛后的
+多胞体 $\mathcal P_\gamma=\{u:T_{ij}(u)\ge-\gamma\text{ 对所有 }i,j\}$，
+这里取遍 $\R^e$，不施加立方体限制。对 $u\in\mathcal P_\gamma$，令
+\[
+ z=\frac{u+2d\gamma u_*}{1+2d\gamma}
+\]
+则该点属于 $\mathcal P$，因为各仿射系数之和为一，且
+每个 $T_{ij}(z)\ge0$ 均成立。因此
+$\mathcal P_\gamma\subset
+u_*+(1+2d\gamma)(\mathcal P-u_*)$，且
+\begin{equation}\label{eq:dense-relaxed-volume}
+ \vol(\mathcal P_\gamma)
+ \le(1+2d\gamma)^e\vol(\mathcal P)
+ \le\exp(2d^2\gamma)\vol(\mathcal P).
+\end{equation}
+这一论证也包括自由坐标为负的点。
+采样立方体内的次水平集 $\{p\le(j+1)/A\}$ 包含
+于 $\mathcal P_{d/B+(j+1)/A}$。对惩罚函数各层的上界
+求和并利用式~\eqref{eq:bin-density-comparison} 得
+\begin{align*}
+ Z_B&\le4\int_{[0,K_0]^e}\rho(u)\,du\\
+ &\le4\sum_{j\ge0}2^{-j}
+       \exp\bigl(2d^2(d/B+(j+1)/A)\bigr)\vol(\mathcal P)
+ \le32\vol(\mathcal P).
+\end{align*}
+对最后的数值界，置 $a_0=2/d^2$ 和 $b_0=2/d^5$。
+由于 $a_0+b_0\le1/4$，$\exp(a_0)$ 和
+$\exp(a_0+b_0)$ 均至多为 $4/3$。等比级数之和至多为
+$4(4/3)/(1-(4/3)/2)=16$，这比所断言的界更强。
+于是
+\[
+ \Pp\{\text{成功}\}\ge\frac{n_{\rm full}}{Z_B}
+ \ge\frac{\vol(\mathcal P)/2}{32\vol(\mathcal P)}=\frac1{64}.
+\]
+\end{proof}
+
+\subsection{一个积分插值不等式}
+
+我们给出用于分箱混合的连续情形不等式。这是
+一种分析证明工具，算法从不对实密度积分或按实密度
+采样。这个关于有限个盒子的结论是
+Pr\'ekopa--Leindler 不等式~\cite{Leindler1972,Prekopa1973} 的特例。我们给出
+一维输运论证和对切片的归纳，以明确
+这里所需的正则性。
+
+\begin{lemma}[有限个盒子的积分插值]\label{lem:integral-interpolation}
+设 $S_1,S_2,S_0$ 都是由有限个各边平行于坐标轴的开盒组成的有界并集，
+所在空间为 $\R^q$，且 $0<t<1$，满足
+$(1-t)S_1+tS_2\subset S_0$。设 $f_1,f_2,f_0$ 是定义在包含这些集合
+的闭包的一个紧盒上的正连续函数。
+若
+\[
+ f_0((1-t)x+ty)\ge f_1(x)^{1-t}f_2(y)^t
+ \quad(x\in S_1,\ y\in S_2),
+\]
+则
+\begin{equation}\label{eq:integral-interpolation}
+ \int_{S_0}f_0\ge
+       \left(\int_{S_1}f_1\right)^{1-t}
+       \left(\int_{S_2}f_2\right)^t.
+\end{equation}
+特别地，对采样立方体内分别由有限个开盒组成的并集 $S,D_0$，
+有
+\begin{equation}\label{eq:dense-logconcave-interpolation}
+ \int_{(1-t)S+tD_0}\rho\ge
+       \left(\int_S\rho\right)^{1-t}
+       \left(\int_{D_0}\rho\right)^t.
+\end{equation}
+\end{lemma}
+\begin{proof}
+我们先在切片所需的稍大一类函数中证明
+一维积分结论。设 $F,G,H$ 非负，
+支撑在有限个区间的有界并集上，且在去掉
+有限多个端点后，在每段区间上连续，并且或者恒为零，
+或者有正常数作为上界和下界。假设
+$H((1-t)x+ty)\ge F(x)^{1-t}G(y)^t$ 在 $F(x)G(y)>0$ 时成立，
+源端点处可能例外。若有源函数的积分为零，则不等式
+显然成立。否则记 $M_F=\int F>0$，$M_G=\int G>0$。
+
+令 $u(a),v(a)$（$0<a<1$）为 $F/M_F$ 和 $G/M_G$ 的分位数。
+将 $(0,1)$ 在两个密度的有限多个支撑端点和间断点所对应的
+累积概率处划分开。在
+剩下的每个开区间 $I$ 上，分位数函数连续
+可微，严格递增，且满足
+\[
+ u'(a)=\frac{M_F}{F(u(a))},\qquad
+ v'(a)=\frac{M_G}{G(v(a))}.
+\]
+这些结论可直接通过对取正值的区间段上的
+连续可微累积分布函数求逆得到，该累积分布函数的
+导数为正。函数
+$z(a)=(1-t)u(a)+tv(a)$ 也严格递增且在
+$I$ 上连续可微。不同区间段的像 $z(I)$ 互不
+相交。在每一段上换元，再由加权
+算术平均数与几何平均数不等式得到
+\begin{align*}
+ \int H
+ &\ge\sum_I\int_I H(z(a))z'(a)\,da\\
+ &\ge\sum_I\int_I
+ F(u(a))^{1-t}G(v(a))^t
+ \left(\frac{M_F}{F(u(a))}\right)^{1-t}
+ \left(\frac{M_G}{G(v(a))}\right)^t da\\
+ &=M_F^{1-t}M_G^t.
+\end{align*}
+各段的参数长度之和为一。源函数支撑中的空隙
+会使分位数在某个已排除的参数值处跳跃，
+像区间之间相应的空隙只会使我们略去一些
+对 $\int H$ 的非负贡献。因此，无论支撑不连通还是
+密度有跳跃，都无需跨越空隙的连续性。
+
+对维数 $q=1$，将环境空间中的连续权函数限制到
+各自的集合上即得结论。对 $q$ 作归纳。对每个第一
+坐标 $x$，令 $S_i(x)$ 为其余 $q-1$
+个坐标构成的切片，并置
+\[
+ F_i(x)=\int_{S_i(x)}f_i(x,x')\,dx'.
+\]
+只要 $S_1(x)$ 和 $S_2(y)$ 非空，其插值就
+包含在 $S_0((1-t)x+ty)$ 中。因此对这些切片应用归纳假设
+给出
+\[
+ F_0((1-t)x+ty)\ge F_1(x)^{1-t}F_2(y)^t.
+\]
+为说明可以对边缘函数实施一维步骤，用所有盒子
+在第一坐标轴上的全部端点划分该坐标轴。在每个开
+区间段上，切片区域为固定的盒之并或为空。在
+非空情形下，其体积固定且为正。环境空间中的每个权函数在
+紧盒上都有正的最小值和有限的最大值，因此其边缘函数在
+该区间段上有正常数作为上界和下界。由权函数在紧盒上的一致
+连续性，通过在这一固定区域上积分，便得边缘函数
+在该区间段上的连续性。这些
+正是刚才证明的一维论证的假设。
+应用该论证，再作累次积分，就证明了
+式~\eqref{eq:integral-interpolation}。
+
+最后，两个由有限个各边平行于坐标轴的开盒组成的并集
+之间的插值，是它们的盒子两两插值所得各集合的有限并，
+每个插值仍是这样的盒子。由 $p$ 的凸性得
+$f_0=f_1=f_2=\rho$ 所需的逐点不等式，从而证明
+式~\eqref{eq:dense-logconcave-interpolation}。
+\end{proof}
+
+\subsection{分箱链的电导}
+
+下面的有限链估计将割的界转化为混合
+界。这里我们将其用于分箱链，并在第~\ref{sec:algorithms} 节中
+将其用于小状态链。
+
+\begin{lemma}[电导与混合]\label{lem:mixing}
+设 $P$ 是非空有限集 $V$ 上的可逆核，
+平稳概率满足 $\pi(x)>0$，并且 $P(x,x)\ge1/2$。
+置 $Q(x,y)=\pi(x)P(x,y)$，并令
+\[
+ \mathcal E_P(H)=\sum_{\{x,y\}\subseteq V}
+ Q(x,y)(H(x)-H(y))^2,
+\]
+其中无序对的两个端点不同。若
+$\Var_\pi H\le K\mathcal E_P(H)$ 对所有 $H$ 成立，其中 $K\ge1$，则
+记 $\pi_{\min}=\min_{x\in V}\pi(x)$，对每个整数 $t\ge0$ 都有
+\begin{equation}\label{eq:elementary-mixing}
+ \norm{P^t(x,\cdot)-\pi}_{\TV}
+ \le \pi_{\min}^{-1}e^{-t/K}.
+\end{equation}
+若存在 $\kappa>0$ 使每个割都满足
+\[
+ Q(A,A^c):=\sum_{x\in A,\,y\notin A}Q(x,y)
+ \ge\kappa\min\{\pi(A),\pi(A^c)\},
+\]
+则方差不等式对 $K=2/\kappa^2$ 成立。
+\end{lemma}
+\begin{proof}
+对满足下述条件的非负函数 $g$，即 $\pi(g>0)\le1/2$，就水平集
+$A_u=\{x:g(x)^2>u\}$ 对割不等式积分可得
+\[
+ \kappa\norm{g}_{L^2(\pi)}^2
+ \le\sum_{\{x,y\}}Q(x,y)|g(x)^2-g(y)^2|
+ \le\bigl(2\mathcal E_P(g)\norm{g}_{L^2(\pi)}^2\bigr)^{1/2}.
+\]
+最后一步用到了 Cauchy--Schwarz 不等式和
+\[
+ \sum_{\{x,y\}}Q(x,y)(g(x)+g(y))^2
+ \le2\sum_x\pi(x)(1-P(x,x))g(x)^2
+ \le2\norm{g}_{L^2(\pi)}^2.
+\]
+于是 $\norm{g}_{L^2(\pi)}^2\le2\kappa^{-2}\mathcal E_P(g)$，
+这在 $g=0$ 时也成立。取一个关于 $\pi$ 的中位数 $a$（对应于 $H$），将上式应用于
+$(H-a)_+$ 和 $(a-H)_+$。它们的范数平方之和为
+$\norm{H-a}_{L^2(\pi)}^2$，由每条边上相应的不等式，其能量之和至多为
+$\mathcal E_P(H)$。
+由于方差是相对于常数的最小均方偏差，
+割的结论即得证。
+
+对于混合，可逆性使得 $P$ 在 $L^2(\pi)$ 上自伴，并给出
+$\mathcal E_P(H)=\langle H,(I-P)H\rangle_\pi$。
+由 Jensen 不等式和平稳性，随机核 $2P-I$ 是 $L^2(\pi)$ 上的
+收缩算子。因此 $P$ 的特征值均在 $[0,1]$ 中。
+方差不等式给出均值为零的子空间上的特征值上界
+$1-1/K\le e^{-1/K}$。对
+$g_x(y)=\one_{\{y=x\}}/\pi(x)-1$，可逆性给出
+\[
+ (P^tg_x)(y)=\frac{P^t(x,y)}{\pi(y)}-1,
+ \qquad \norm{g_x}_{L^2(\pi)}^2=\pi(x)^{-1}-1.
+\]
+先用 $L^2$ 收缩性再用 Cauchy--Schwarz 不等式，得到全
+变差距离的上界
+\[
+ \tfrac12\sqrt{\pi(x)^{-1}-1}\,e^{-t/K},
+\]
+这就推出了 \eqref{eq:elementary-mixing}。
+在单点集上，所述的所有方差和
+距离都为零，直接视为已混合即可。
+\end{proof}
+
+使用 $\mathcal V$ 上沿坐标轴相邻的 Metropolis 链。提议
+$2e$ 个带符号坐标方向中每一个的概率均为
+\[
+ q_B=2^{-q_{\rm bin}},\qquad
+ q_{\rm bin}=\lceil\log_2(8d)\rceil;
+\]
+余下的概率和越出立方体的提议均使链原地停留。
+立方体内的提议 $v'$ 以概率
+$\min(1,W(v')/W(v))$ 被接受。该链关于
+$\pi_B(v)=W(v)/Z_B$ 可逆，并且以至少 $3/4$ 的概率原地停留。
+
+\Needspace{8\baselineskip}
+\begin{proposition}[分箱电导与混合]\label{prop:bin-gap}
+对分箱状态的每个非平凡割，其平稳边
+电导除以两侧较小的平稳质量，所得比值至少为
+\[
+ \kappa_B=\frac1{10^5d^2K_0}.
+\]
+从任一分箱出发，经过
+$H=d^{50}(h+1)^2$ 步后，与 $\pi_B$ 的全变差距离
+至多为 $2^{-4(h+d)}$。
+\end{proposition}
+\begin{proof}
+记 $\mu(E)=\int_E\rho$，$D=(0,K_0)^e$。对割
+$\mathcal V=V_1\sqcup V_2$，取 $S$ 为
+\emph{连续}质量较小的一侧的开分箱之并。于是
+$0<\mu(S)\le\mu(D)/2$。置
+\[
+ t=\frac1{4dK_0},\qquad r=tK_0=\frac1{4d},\qquad
+ M=(1-t)S+tD.
+\]
+我们有 $S\subset M$，只需写出 $x=(1-t)x+tx$（对 $x\in S$）。
+引理~\ref{lem:integral-interpolation} 给出
+\begin{equation}\label{eq:dense-mass-gain}
+ \mu(M\setminus S)\ge(2^t-1)\mu(S)
+                    \ge t\log(2)\mu(S).
+\end{equation}
+即使 $S$ 未必是凸的，这也是实际增加的质量。
+
+接下来我们用割面邻域覆盖这一增量。忽略
+有限个网格超平面构成的并集，这是零测集。若 $z\in M\setminus S$，
+写成 $z=(1-t)x+ty$，其中 $x\in S$，$y\in D$。从 $x$ 到
+$z$ 的线段完全位于开凸立方体内，且其上确界范数长度小于
+$r$。起始分箱位于所选一侧，终止分箱
+位于另一侧。沿着线段依次考察它与网格的有限多个
+交点。当同时穿越多个坐标的网格面时，
+与该交点关联的分箱以每个被穿越坐标上的两种选择为
+指标，它们由经过同一点的沿坐标轴相邻的分箱的公共面
+彼此连接。如果进入交点前和离开交点后的分箱具有不同的标号，那么连接二者的
+面相邻路径包含一对标号相反的分箱。它们的公共闭
+面包含该交点。由于必有一次穿越改变了
+标号，因此 $z$ 到某个割面的上确界距离小于 $r$。无需使用任何外
+表面，因为整条线段都位于 $D$ 内。
+
+对这样的闭单位面 $F$，取其按上确界距离定义的半径为 $r$ 的邻域
+与 $D$ 的交集，记为 $F^{(r)}$。其体积至多为
+\[
+ 2r(1+2r)^{e-1}
+ \le\frac1{2d}\exp\left(\frac{e-1}{2d}\right)\le1.
+\]
+若 $v$ 是与 $F$ 相邻的任一分箱的下角点，则每个点
+$z\in F^{(r)}$ 都满足 $\norm{z-v}_\infty\le1+r$。因此
+\[
+ \rho(z)\le2^{(Ad/B)(1+r)}\rho(v)\le4W(v),
+\]
+且对另一相邻分箱的下角点 $v'$ 同一不等式也成立。
+于是 $\mu(F^{(r)})\le4\min(W(v),W(v'))$。将这些面给出的覆盖与
+式~\eqref{eq:dense-mass-gain} 相结合，并记
+$D_i=\sum_{v\in V_i}W(v)$，得到
+\begin{align*}
+ \sum_{\substack{vv'\text{ 沿坐标轴相邻}\\v\in V_1,\ v'\in V_2}}
+             \min(W(v),W(v'))
+ &\ge\frac{t\log(2)}4\mu(S)\\
+ &\ge\frac{t\log(2)}{16}\min(D_1,D_2).
+\end{align*}
+第二个不等式来自
+式~\eqref{eq:bin-density-comparison}，因为按连续质量选定的一侧
+具有的质量至少为其自身离散权重的四分之一，而该离散权重
+至少为 $\min(D_1,D_2)$。这里不要求两种意义下的较小
+侧相同。平稳边电导为
+$q_B\min(W(v),W(v'))/Z_B$。由于 $q_B\ge1/(16d)$，割比
+至少为 $\log(2)/(1024d^2K_0)\ge\kappa_B$。
+
+权重满足 $2^{-4Ad}\le W(v)\le1$，故
+\[
+ \pi_{B,\min}\ge\frac{2^{-4Ad}}{K_0^e},\qquad
+ \log\pi_{B,\min}^{-1}\le4d^5\log2+d\log(4d^8)\le4d^5.
+\]
+引理~\ref{lem:mixing} 给出谱隙倒数的上界
+\[
+ K_B=2\kappa_B^{-2}=3.2\cdot10^{11}d^{20}\le d^{32}
+ \quad(d\ge14).
+\]
+由该引理，时刻 $H$ 的误差至多为
+$\exp(4d^5-H/K_B)$。由于 $d^{18}\ge4d^5$ 且
+$d^5h(h+2)\ge(d+1)h\ge h+d$，我们有
+\[
+ \frac H{K_B}-4d^5\ge d^{18}(h+1)^2-4d^5
+ \ge4d^5h(h+2)\ge4(h+d)\log2.
+\]
+这就证明了所述误差界。
+\end{proof}
+
+\subsection{随机比特数有界的实现}
+
+我们来完成定理~\ref{thm:dense-draw} 的证明，并保留显式的
+界，这些界还将用于描述第~\ref{sec:algorithms} 节中的
+有限输出分布。采用如下整数参数安排，
+\begin{equation}\label{eq:dense-schedule}
+ J=d^4(h+1),\qquad H=d^{50}(h+1)^2.
+\end{equation}
+至多进行 $J$ 次独立试验，每次都执行 $H$ 步从 $0$ 出发的分箱链。
+在每次分箱游走结束时使用式~\eqref{eq:dense-offset-output}，
+但用如下有界抽样获得每个偏移量，
+\begin{equation}\label{eq:dense-offset-bits}
+ \begin{gathered}
+ k_{ij}=\lceil\log_2(w_{ij}+1)\rceil+4(h+d),\quad
+ Z_{ij}\text{ 均匀分布于 }\{0,\ldots,2^{k_{ij}}-1\},\\
+ \beta_{ij}=\left\lfloor\frac{w_{ij}Z_{ij}}{2^{k_{ij}}}\right\rfloor.
+ \end{gathered}
+\end{equation}
+返回第一个可行表。若 $J$ 次试验全部失败，则返回一个
+用贪心法得到的、具有所需边际和的固定可行表。
+
+每个偏移量的概率与 $1/w_{ij}$ 相差至多 $2^{-k_{ij}}$，
+因为其原像个数等于下述数向下或向上取整的结果，即
+$2^{k_{ij}}/w_{ij}$。因此其全变差误差至多为
+$w_{ij}/2^{k_{ij}}\le2^{-4(h+d)}$。逐坐标耦合相互独立的偏移量，
+得到它们的联合误差至多为
+$d2^{-4(h+d)}$。命题~\ref{prop:bin-gap} 给出的分箱误差上界为
+$2^{-4(h+d)}$，因此一次完整的实际试验（包括成功
+标志）与理想试验相差至多
+$(1+d)2^{-4(h+d)}$。
+
+将 $J$ 次独立试验的记录耦合至首次出现差异。
+这样得到实际实现的首次成功程序与其理想版本
+之间的差异上界
+$J(1+d)2^{-4(h+d)}$，而无需对近似的成功事件作条件化。
+由命题~\ref{prop:bin-acceptance}，理想程序在成功时服从均匀
+分布，失败概率至多为 $(63/64)^J$。因此其贪心
+后备方案对均匀分布的改变至多为这一概率。
+总误差至多为
+\begin{equation}\label{eq:dense-total-error}
+ (63/64)^J+J(1+d)2^{-4(h+d)}\le2^{-h}.
+\end{equation}
+为给出显式数值界，由 $d^4\ge128$ 可得
+$(63/64)^J\le\exp(-J/64)\le2^{-2(h+1)}\le2^{-h-2}$。
+又由 $d\le2^{d/2}$、$d+1\le2^d$ 和 $h+1\le2^h$ 可得
+$J(1+d)2^{-4(h+d)}\le2^{-3h-d}\le2^{-h-2}$。
+由于有接受检验或后备方案，所有实际输出均可行。
+
+尚需在比特模型中计入每一项计算。
+在整数分箱角点 $v$ 处，各项 $X_{ij}(v)$ 都是由乘积
+$w_{ij}v_{ij}$ 和边际和作整数加减得到的。由于 $w_{ij}<C/B$ 且
+$v_{ij}<4B$，其绝对值至多为 $dC$ 的某个固定倍数，
+具有 $O(b+\log d)$ 个比特。定义
+$p(v)$ 的最大值运算的候选值为如下有理数，
+\[
+ 0\quad\text{和}\quad
+ \frac{-BX_{ij}(v)-ds_{ij}}{Bs_{ij}}.
+\]
+通过交叉相乘、比较、乘以 $A$ 和整数
+除法，即可用多项式的比特代价精确计算 $E_v=\lfloor Ap(v)\rfloor$。
+分母具有 $O(b+\log d)$ 个比特，且至多有 $d$
+个候选值。特别地，不需要对指数函数或积分
+求值。我们有 $0\le E_v\le4Ad$，故 Metropolis 的接受步骤
+要么必然接受，要么以概率 $2^{-(E_{v'}-E_v)}$ 接受，后者可通过要求
+相应个数的新无偏比特均为零来实现。该差值的
+绝对值至多为 $8Ad$，这是一个便于使用的统一额度。抽取
+$q_{\rm bin}$ 个比特，用一个编码对应于每个带符号坐标方向的
+提议，其余编码对应于原地停留。这样就精确实现了所述
+提议。
+
+式~\eqref{eq:dense-offset-bits} 中的偏移量抽样使用
+$O(b+h+d)$ 个比特，并对具有多项式比特长度的数作一次整数乘法
+和一次整数除法。构造表、检验可行性、
+贪心后备方案以及有界循环计数器也只需对具有多项式长度的整数
+作多项式次运算。共有 $JH$ 次
+转移和至多 $dJ$ 个偏移量。即使用教科书式的整数算术
+也能得到关于 $d,b,h$ 的最坏情形多项式界。
+
+为供后文使用，分别给出每次转移和每个偏移量所需比特
+数的统一上界，
+\begin{equation}\label{eq:dense-denominator-bounds}
+ \begin{gathered}
+ Q_0=q_{\rm bin}+8Ad,\qquad
+ r_{\max}=b+1+4(h+d),\\
+ R_1=HQ_0+dr_{\max},\qquad R_D=JR_1.
+ \end{gathered}
+\end{equation}
+未用的转移比特、不存在的自由坐标以及首次成功后未用的
+试验都可用不读取的独立比特填充。
+因此，一次试验中的各概率具有公分母 $2^{R_1}$，而
+整个子程序中的各概率具有公分母
+$2^{R_D}$。这种填充不会改变输出分布。对宽度为
+$w$、实际比特长度为 $k$ 的偏移量，其取值为 $\beta$ 的精确概率为
+\begin{equation}\label{eq:dense-offset-count}
+ 2^{-k}\left(
+ \left\lceil\frac{(\beta+1)2^k}{w}\right\rceil-
+ \left\lceil\frac{\beta2^k}{w}\right\rceil\right),
+ \qquad 0\le\beta<w.
+\end{equation}
+因而可用整数算术将其列成表而无需枚举
+随机比特串。确定性补全情形可以使用
+相同的分母额度。至此完成了
+定理~\ref{thm:dense-draw} 的证明。

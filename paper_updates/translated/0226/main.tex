@@ -1,0 +1,1881 @@
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\usepackage{xurl}
+\usepackage{booktabs,array,longtable,enumitem}
+\usepackage{tikz}
+\usepackage{listings,graphicx,needspace,flafter,placeins}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
+\usepackage[unicode,bookmarksnumbered=true,bookmarksdepth=3,hypertexnames=false,colorlinks=true,linkcolor=blue!45!black,
+  citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{remark}[theorem]{注}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\rank}{\operatorname{rk}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\calE}{\mathcal E}
+\newcommand{\inner}[2]{\langle #1,#2\rangle}
+\newcommand{\Om}{\Omega}
+\newcommand{\Qproj}{\mathsf Q}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\setlist[enumerate]{topsep=5pt,itemsep=4pt}
+\setlist[itemize]{topsep=5pt,itemsep=3pt}
+\allowdisplaybreaks[2]
+
+\crefname{theorem}{定理}{定理}
+\Crefname{theorem}{定理}{定理}
+\crefname{lemma}{引理}{引理}
+\Crefname{lemma}{引理}{引理}
+\crefname{proposition}{命题}{命题}
+\Crefname{proposition}{命题}{命题}
+\crefname{corollary}{推论}{推论}
+\Crefname{corollary}{推论}{推论}
+\crefname{definition}{定义}{定义}
+\Crefname{definition}{定义}{定义}
+\crefname{remark}{注}{注}
+\Crefname{remark}{注}{注}
+\crefname{figure}{图}{图}
+\Crefname{figure}{图}{图}
+\crefname{equation}{式}{式}
+\Crefname{equation}{式}{式}
+\crefname{section}{节}{节}
+\Crefname{section}{节}{节}
+\Crefformat{section}{#2第~#1~节#3}
+\Crefmultiformat{section}{#2第~#1~节#3}{和#2第~#1~节#3}{、#2第~#1~节#3}{和#2第~#1~节#3}
+\Crefrangeformat{section}{#3第~#1#4 至 #5#2~节#6}
+\AtBeginDocument{\def\crefpairconjunction{和}}
+\AtBeginDocument{\def\crefmiddleconjunction{、}}
+\AtBeginDocument{\def\creflastconjunction{和}}
+\AtBeginDocument{\def\crefrangeconjunction{至}}
+\AtBeginDocument{\def\crefpairgroupconjunction{和}}
+\AtBeginDocument{\def\crefmiddlegroupconjunction{、}}
+\AtBeginDocument{\def\creflastgroupconjunction{和}}
+\crefname{example}{例}{例}
+\Crefname{example}{例}{例}
+\crefname{table}{表}{表}
+\Crefname{table}{表}{表}
+\crefformat{section}{#2第~#1~节#3}
+\crefmultiformat{section}{#2第~#1~节#3}{和#2第~#1~节#3}{、#2第~#1~节#3}{和#2第~#1~节#3}
+\crefrangeformat{section}{#3第~#1#4 至 #5#2~节#6}
+\raggedbottom
+\raggedbottom\renewcommand{\proofname}{证明}\setlength{\emergencystretch}{2em}
+\hypersetup{pdftitle={两个拟阵公共基的近似计数},pdfauthor={OpenAI}}
+\title{两个拟阵公共基的近似计数}
+\author{OpenAI}
+\date{2026 年 9 月 23 日}
+\begin{document}
+\maketitle
+\begin{abstract}
+我们给出一种全多项式时间随机近似方案，用于对任意两个由独立性预言机给出的同秩拟阵的公共基计数。算法不需要任一拟阵的显式表示，且在每次执行中，预言机调用次数与比特运算次数均有多项式上界。
+\end{abstract}
+\tableofcontents
+
+\section{引言}
+
+有限集上的一个\emph{拟阵} $M$，其底集记为 $E$，是满足下列条件的独立集族 $\mathcal I$，即
+它包含 $\varnothing$，对取子集封闭，
+并满足增广性，即若 $I,J\in\mathcal I$ 且 $|I|<|J|$，则
+$I\cup\{e\}\in\mathcal I$ 对某个 $e\in J\setminus I$ 成立。
+子集 $A\subseteq E$ 的秩是一个独立子集所能达到的最大基数，
+这里的独立子集取自 $A$。一个\emph{基}是 $E$ 的一个极大独立子集。
+由增广性可知，所有基的基数都为 $\rank_M(E)$。
+\emph{独立性预言机}报告查询的子集是否
+独立。
+
+输入为两个拟阵 $M_1,M_2$，它们的秩相同，均为 $r$，定义在
+显式列出的底集 $[n]=\{1,\ldots,n\}$ 上，由
+固定的精确独立性预言机给出。每次查询是一个 $n$ 比特的子集
+指示向量。我们分别计算预言机调用次数和
+构造查询及处理回答所需的比特运算次数。用
+$\mathcal B(M)$ 表示 $M$ 的基集，要估计的量是
+\[
+ Z(M_1,M_2)=|\mathcal B(M_1)\cap\mathcal B(M_2)|.
+\]
+要求近似结果的相对误差至多为 $\epsilon$，
+失败概率至多为 $\delta$。全多项式时间随机
+近似方案（FPRAS）能够达到这一保证，且其复杂度为
+输入大小、$\epsilon^{-1}$ 和
+$\log\delta^{-1}$ 的多项式量级。我们在预言机模型下证明了这样一个结果，并且
+给出的工作量上界对每次执行都成立，而不仅仅是期望上界。
+
+\Needspace{14\baselineskip}
+\begin{theorem}\label{thm:main}
+存在同一个随机化预言机算法，具有如下
+保证。给定秩均为 $r$ 的任意两个拟阵的独立性预言机，设这两个拟阵为
+$M_1,M_2$，底集为 $[n]$，再给定有理数 $\epsilon,\delta\in(0,1)$，算法输出一个
+非负有理数 $\widehat Z$，满足
+\[
+ \Prob\bigl[(1-\epsilon)Z(M_1,M_2)\le\widehat Z
+                  \le(1+\epsilon)Z(M_1,M_2)\bigr]\ge1-\delta.
+\]
+若 $Z(M_1,M_2)=0$，则其输出总是零。每次执行时，
+预言机调用次数和其他比特运算的次数
+均以下列各量的一个固定多项式为界，
+\[
+ n,\qquad \ell,\qquad \epsilon^{-1},\qquad \log\delta^{-1},
+\]
+其中 $\ell$ 是 $n,r,\epsilon,\delta$ 的二进制编码长度。
+算法只使用独立无偏随机比特，无须
+给出任何一个拟阵的表示。
+\end{theorem}
+
+利用这一定理，还可对基数给定、基数不限或基数最大的公共独立集
+计数给出 FPRAS，即便两个
+拟阵的秩不同也成立，而且还可为这些集合族分别给出一个近乎均匀的
+采样器。采样器能精确判定集合族是否为空，若
+非空，则每次执行都返回一个可行成员，其复杂度
+对全变差容差的倒数呈多项式依赖。完整的计数与
+采样保证及其证明见
+\Cref{cor:intersection}，位于\Cref{sec:intersection}。
+
+\paragraph{背景及意义。}
+对拟阵交问题，在独立性预言机模型下存在确定性多项式时间
+优化算法 \cite{Edmonds1979,Schrijver2003}。
+公共基计数包含两个重要的特例。取
+两个相同的拟阵，得到的就是单个拟阵的基的数目。对于
+两侧顶点集大小相等的二部图，取其边集
+为底集，每个拟阵分别对应其中一侧，规定在这一侧的
+每个顶点处至多使用一条边。这就得到了两个划分
+拟阵。在没有孤立顶点时，它们的公共基
+恰好是完美匹配。有孤立顶点时，完美
+匹配数为零。Jerrum、Sinclair 和 Vigoda 为
+非负矩阵的积和式给出了一个 FPRAS，涵盖了这个二部图
+匹配问题 \cite{JSV2004}。
+
+对于单个拟阵，早期的采样与计数结果依赖于
+负相依性。Feder 和 Mihail 为平衡拟阵建立了高效采样
+和近似计数方法，适用范围包括正则
+拟阵 \cite{FM1992}。随后 Anari、Oveis Gharan 和 Rezaei 证明了
+齐次强 Rayleigh 分布的快速混合性
+\cite{AOR2016}。后一个条件要求所考虑的分布集中于基数固定的集合，
+且其多重仿射生成多项式是实稳定的，
+也就是说，只要所有变量的虚部都为正，
+该多项式的值就非零。并非所有拟阵都满足这些假设。
+Anari、Liu、Oveis Gharan 和 Vinzant 在单拟阵计数中
+消除了这类限制。他们为对数凹多项式发展了
+高维游走理论，得到了使用独立性预言机的 FPRAS
+\cite{ALOV2024}。
+
+对于拟阵交，早先的方法给出的近似较为粗略，或者
+需要额外的代数信息。Barvinok 和 Samorodnitsky
+利用随机线性优化得到集合族基数的
+对数的粗略估计。他们的优化预言机框架可借助
+拟阵交应用于公共基
+\cite[arXiv 第~2 版，第~2.1--2.2 节及定理~3.1]{BS2007}。
+Anari 和 Oveis Gharan 根据由求值预言机给出的
+实稳定多项式得到了指数因子的
+近似 \cite{AO2017}。Straszak 和 Vishnoi 在涉及稳定性和具体表示的
+限制条件下给出了容量界
+\cite{SV2016}。独立性预言机并不提供
+这样的多项式求值功能。之后，Anari、Oveis Gharan 和 Vinzant 给出了
+确定性多项式时间的 $2^{O(r)}$ 倍近似算法，用于
+任意两个由独立性预言机给出的秩为 $r$ 的拟阵的公共基计数
+\cite{AOV2021}。他们的相对近似方案在运行时间上有
+$2^{O(r)}$ 这一依赖，故当秩满足
+$r=O(\log n)$ 时成为全多项式时间方案，但未给出秩不受限制时的 FPRAS
+\cite[arXiv 第~2 版，定理~1.3 和推论~1.4]{AOV2021}。
+
+对于满足常数个划分约束的强 Rayleigh 分布，
+也已有高效采样和近似计数结果，
+前提是可以访问各个系数及一个合适的
+初始支撑元素 \cite[第~1.3 节，第~3 版]{AASV2021}。
+本文使用的任意配对拟阵构造既不能保证分部数为常数，
+也不具备这里所需的较强的稳定性
+假设。Cryan、Guo 和 Mousa 明确提出了寻找快速
+收敛的 Markov 链以均匀采样公共基或公共
+独立集的问题 \cite[arXiv 第~4 版，引言]{CGM2021}。
+对任意两个由独立性预言机给出的拟阵是否存在 FPRAS，
+这一问题明确记载于 Liu 的学位论文
+\cite[第~13.2 节，问题~1]{Liu2023}。
+\Cref{thm:main} 对该表述给出了肯定的回答。
+
+\paragraph{证明策略。}
+我们将一个公共基编码为秩为 $n$、有 $2n$ 个元素的一个拟阵的基，
+该基从给定的 $n$ 对元素中各选一个元素。为使
+权重保持严格为正，给一个 $n$ 元集 $S$ 赋予如下权重，若其秩亏损为
+$d=n-\rank(S)$，则权重为 $q^d$，其中 $q$ 从 $1$ 递减到
+一个指数小的有理数。
+从每对中各选一个元素得到的 $n$ 元集称为
+\emph{横截集}。初始时横截集的总权重已知，
+随着 $q$ 的减小，它趋近所求的计数。
+
+链必须在不同横截集之间移动，它们所选的元素可能
+在许多对上都不同。非基横截集的权重可能很小，
+因此，单凭正性与连通性并不能得到计数
+所需的多项式量级的定量界。我们扩大状态空间，
+允许有一对为空且有一对的两个元素都被占用，它们的有序指标确定一种
+\emph{缺陷类型}。为每种类型设置一个正乘子，使该类型的
+总权重与横截集的总权重平衡。链每次交换一个
+元素，Metropolis 接受概率由乘上这些
+乘子后的权重确定。平衡各缺陷类并
+通过插值学习其权重的做法沿用了 Jerrum、
+Sinclair 和 Vigoda 的积和式算法 \cite{JSV2004}。
+
+所用的代数结果是 Br\"and\'en 和
+Huh 的齐次 Tutte 定理 \cite{BH2020}。将其用于拟阵及其对偶，得到两个
+互补的工具，即缺陷总权重之间的不等式，以及条件分布之间的
+输运不等式。将底集划分为单元素槽位和
+双元素槽位时，该输运比较了
+空缺槽位的两种选择。它递归地指派平衡的带符号需求，
+用至多具有一个正方向的二次型来估计拆分一个槽位的
+代价上界，并通过交换流实现最终的需求。
+条件分布之间的输运也是 Chen、Feng、Ju、Miao、Yin 和 Zhang
+的局部 Poincar\'e 框架的基础
+\cite{CFJMYZ2025}。本文通过带符号电流构造输运，
+其能量由略去元素所对应的二次型控制。
+
+这些工具控制了在单个横截集上及
+各缺陷类型的均值上可见的变动。它们未必能控制
+单个缺陷类型内部的任意变动。这一区别决定了模拟论证的方式。
+我们证明记录相继访问横截集的
+\emph{迹链}快速混合，另对算法实际求平均的类型
+指示函数和比值可观测量证明一个方差界。
+Chen、Vigoda 和 Yang 使用限制在划分上的 Poincar\'e 不等式
+控制积和式算法中的空位模式频率估计
+\cite{CVY2026}。这里的方差界还保留各个
+横截集处的取值，我们将这一方差界与迹链混合结合起来。
+\emph{热启动}是指初始分布逐点不超过平稳分布的一个
+受控倍数。尽管乘子是根据以前的观测自适应地
+学习得到的，沿退火调度进行的各次独立重启仍能
+提供这样的初始分布。
+
+证明中出现的所有配分和、条件化树和流
+都只是分析工具。算法通过预言机计算秩，进而对单个状态的权重
+求值，并通过观测一条显式给出的链
+来学习所需的乘子。
+
+\paragraph{文章结构。}
+\Cref{sec:reduction} 给出配对归约和正权重。
+\Cref{sec:algebra} 推导二次型惯性不等式，
+\Cref{sec:transport} 证明空缺槽位输运界。
+\Cref{sec:chain} 给出横截集方差界和可观测量的
+Poincar\'e 不等式。\Cref{sec:probability} 将它们转化为
+时间平均估计和迹链估计。
+\Cref{sec:algorithm} 组装退火算法并分析其
+误差，\Cref{sec:implementation} 给出有界比特的预言机
+实现并完成\Cref{thm:main} 的证明。
+\Cref{sec:intersection} 推出关于公共独立集的
+计数与采样推论。
+
+\section{配对底集归约}\label{sec:reduction}
+
+我们首先用单个拟阵的横截基来替代公共基。
+这样只需一种秩亏损权重，用
+两个输入预言机即可对其求值。正权重状态空间将包含
+全部横截集，以及恰有一对为空、一对为满的所有集合。
+
+由增广性可知，$A$ 的每个极大独立子集的
+基数都是 $\rank_M(A)$。因此，通过一次贪心扫描就能计算原拟阵的
+秩，所需的独立性查询至多为 $n$ 次。对偶拟阵
+$M^*$ 以 $M$ 的各个基的补集为基，其秩为
+\begin{equation}\label{eq:dualrank}
+ \rank_{M^*}(A)=|A|-\rank_M(E)+\rank_M(E\setminus A).
+\end{equation}
+事实上，将 $E\setminus A$ 的一个极大独立子集扩充为
+基，就能使 $A$ 中的基元素数目最小，这一最小值为
+$\rank_M(E)-\rank_M(E\setminus A)$。最大化基的补集中属于
+$A$ 的元素的数目，即得式~\eqref{eq:dualrank}。
+
+构造 $[n]$ 的两个副本，将对应的元素记为 $x_i,y_i$，
+并使用 Anari、Oveis Gharan 和 Vinzant 的配对归约
+\cite[arXiv 第~2 版，第~7 节，式~(13)]{AOV2021}，即
+\[
+ V=\{x_1,y_1,\ldots,x_n,y_n\},\qquad
+ K=M_1\oplus M_2^*.
+\]
+这里 $M_1$ 定义在 $x$ 副本上，$M_2^*$ 定义在 $y$ 副本上。拟阵
+$K$ 的秩为 $n$。一个集合在这一直和中独立，当且仅当其
+在两个副本上的限制分别在相应的
+拟阵中独立。\emph{横截集}是这样的一个 $n$ 元集，它恰好包含
+每一对 $\{x_i,y_i\}$ 中的一个元素。对于 $A\subseteq[n]$，
+对应的横截集为
+\[
+ S(A)=\{x_i:i\in A\}\cup\{y_i:i\notin A\}.
+\]
+它是 $K$ 的基当且仅当 $A$ 同时是 $M_1$ 和 $M_2$ 的基。
+这是因为一个 $n$ 元集在该直和中独立必然使每个
+直和项都达到其秩，且对偶拟阵的基是原拟阵的基的补集。
+
+若 $n=0$，则算法返回 $1$。否则，用确定性的
+拟阵交算法检验是否存在一个公共独立集，其
+基数为 $r$。若不存在，就返回 $0$。该算法使用
+多项式次独立性查询，额外的工作量也为多项式量级
+\cite[第~41.2 节，定理~41.4]{Schrijver2003}。
+预先保证成立的拟阵公理、精确
+预言机和显式底集正是该算法所要求的输入假设。
+以下均有
+\begin{equation}\label{eq:feasible}
+ n\ge1,\qquad Z(M_1,M_2)\ge1.
+\end{equation}
+
+对 $0<q\le1$ 和每个 $S\in\binom Vn$，定义
+\begin{equation}\label{eq:rankweights}
+ d(S)=n-\rank_K(S),\qquad f_q(S)=q^{d(S)}.
+\end{equation}
+这些权重严格为正。令 $\Om_0$ 为全部
+横截集所构成的集合。
+在基数固定时，与 $q^{-\rank(S)}$ 成正比的权重已经
+出现在 Anari、Liu、
+Oveis Gharan 和 Vinzant 的对数凹多项式框架中
+\cite[arXiv 第~3 版，定理~1.6]{ALOV2024}。
+在这里，关键在于进一步限制到按配对占用情况划分的各类上。
+对互异的 $i,j\in[n]$，令 $\Om_{ij}$ 由
+$n$ 元集组成，其中第 $i$ 对为空，第 $j$ 对为满，其余每
+对都恰有一个元素被占用。置
+\begin{equation}\label{eq:types}
+ \mathcal T=\{0\}\cup\{ij:i,j\in[n],\ i\ne j\},\qquad
+ \Om=\bigsqcup_{T\in\mathcal T}\Om_T,\qquad
+ c_T(q)=\sum_{S\in\Om_T}f_q(S).
+\end{equation}
+$ij$ 中的指标顺序很重要。特别地，$c_0(q)$ 是对
+所有横截集求和，包括那些不是基的横截集。当参数
+$q$ 固定时，我们将其省略。
+
+\section{二次型惯性不等式}\label{sec:algebra}
+
+计数论证使用秩权重的两个推论，即
+各缺陷类型的总权重之间的关系，以及输运
+构造所用的一个二次型界。两者都可由同一个
+惯性性质得出，只需将这一性质分别应用于所选元素的多项式
+和略去元素的多项式。
+
+我们使用 Lorentz 型多项式理论的如下推论。称一个多项式
+具有\emph{二次型惯性性质}，若对其作偏微分和非负线性
+代换得到的每个齐次二次多项式的
+Hessian 矩阵都至多有一个正特征值。这里
+允许零多项式，也允许将若干变量等同
+或把它们置零的代换。本节中所有系数均
+非负。
+
+\begin{theorem}[Br\"and\'en--Huh]\label{thm:BH}
+设拟阵 $N$ 的底集为 $E$，且 $0<q\le1$，则多项式
+\[
+ T_{q,N}(z_0,z)=\sum_{A\subseteq E}
+        q^{-\rank_N(A)}z_0^{|E|-|A|}\prod_{a\in A}z_a
+\]
+为 Lorentz 型。Lorentz 型多项式对求偏导数
+和非负线性代换封闭，且二次
+Lorentz 型多项式的 Hessian 矩阵至多有一个正特征值。
+特别地，$T_{q,N}$ 具有二次型惯性性质。
+\end{theorem}
+
+这里所用的结论是文献 \cite[定理~4.10、定理~2.10 及
+推论~2.11]{BH2020} 中的结论以及定义中的二次型惯性条件。
+关于 Lorentz 型多项式的其他事实一概不需要。
+导数的 Hessian 矩阵与拟阵游走的谱估计之间的联系
+由 Anari、Liu、Oveis Gharan 和 Vinzant 建立
+\cite[arXiv 第~3 版，命题~4.1]{ALOV2024}。
+这里我们用这些二次型在受限制的
+配对状态空间上构造输运。
+
+记 $z^S=\prod_{a\in S}z_a$，构造
+\begin{equation}\label{eq:bothpolynomials}
+ F(z)=\sum_{S\in\binom Vn} f_q(S)z^S,
+ \qquad
+ F^\vee(z)=\sum_{S\in\binom Vn}f_q(V\setminus S)z^S.
+\end{equation}
+两者均具有二次型惯性性质。事实上，
+\[
+ F=\frac{q^n}{n!}\left.\partial_{z_0}^{\,n}T_{q,K}\right|_{z_0=0}.
+\]
+由于 $|V|=2n$ 且 $\rank K=n$，由式~\eqref{eq:dualrank} 得到
+$\rank_{K^*}(S)=\rank_K(V\setminus S)$，其中 $|S|=n$。将同一公式
+用于 $K^*$ 可得 $F^\vee$。
+
+我们将反复提取某个变量的指数恰为一的项的
+系数，并删去这个变量。这一操作为
+$G\mapsto(\partial_zG)|_{z=0}$，因此保持二次型惯性
+性质。特别地，先将一对中的两个变量等同，
+再施行这一操作，就规定了该对中恰有一个元素被选中。
+
+\subsection{缺陷总权重之间的关系}
+
+我们先推导若干在固定任意部分横截集之后仍然
+成立的不等式。它们将控制用作条件的元素对的选择，
+以及将缺陷均值转移到横截集均值的代价。
+
+部分横截集赋值 $\sigma$ 对某些元素对各指定其中的一个
+元素，要求纳入该元素而排除与之配对的元素。令 $z_{\sigma}$
+为符合 $\sigma$ 的横截集的总权重。对互异的
+未赋值对 $i,j$，令 $c^{\sigma}_{ij}$ 为符合 $\sigma$ 的如下各集合的总权重，
+即第 $i$ 对为空，第 $j$ 对为满，其他每个未赋值对都恰有一个元素
+被占用。空赋值满足 $z_\varnothing=c_0$ 和
+$c^\varnothing_{ij}=c_{ij}$。所有这些总权重均为正。
+
+\begin{lemma}\label{lem:coefficient}
+对于互异的未赋值指标 $i,j$，
+\begin{equation}\label{eq:coefficientpair}
+ 4c^{\sigma}_{ij}c^{\sigma}_{ji}\le z_{\sigma}^2.
+\end{equation}
+对于互异的未赋值指标 $i,j,k$，
+\begin{equation}\label{eq:coefficient}
+ c^{\sigma}_{ij}c^{\sigma}_{jk}\le z_{\sigma}c^{\sigma}_{ik}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对 $F$ 中由 $\sigma$ 选中的各元素所对应的变量求偏导数，将每个
+已赋值对的两个变量都置零，并将每个
+未赋值对的两个变量等同。所得多项式以 $z_{\sigma}$ 及 $c^{\sigma}_{ij}$
+为相应占用模式的系数。
+
+为证明第一个不等式，在除以下变量以外的所有变量上提取一次项的系数，需要
+保留的变量为 $i,j$。余下的二次多项式的 Hessian 矩阵为
+\[
+ \begin{pmatrix}2c^{\sigma}_{ji}&z_{\sigma}\\z_{\sigma}&2c^{\sigma}_{ij}\end{pmatrix}.
+\]
+其对角元为正，且它至多有一个正特征值，因此
+其行列式必为非正。
+
+为证明第二个不等式，先在除以下变量以外的所有变量上提取一次项的系数，需要
+保留的变量为 $i,j,k$，然后对第 $k$ 对的变量求一次偏导数。
+所得二次多项式的 Hessian 矩阵 $A$ 满足
+\begin{equation}\label{eq:tripleHessian}
+ A_{jj}=2c^{\sigma}_{ij},\quad A_{ik}=2c^{\sigma}_{jk},\quad
+ A_{ij}=z_{\sigma},\quad A_{jk}=2c^{\sigma}_{ik}.
+\end{equation}
+这里和下文将用到如下初等事实，若实对称型
+$A$ 至多有一个正特征值且 $e^\top Ae>0$，则它在
+子空间 $\{v:v^\top Ae=0\}$ 上为半负定。否则，该
+正交子空间中使二次型取正值的向量会与 $e$ 一起张成一个正定的
+二维子空间。
+这是反向
+Cauchy--Schwarz 原理的单正方向形式，见文献 \cite[引理~3]{BrandenHuh2018}。
+
+取 $e=e_j$ 应用这一事实，因为 $A_{jj}>0$。于是 Schur 补
+\[
+ B_{uv}=A_{uv}-\frac{A_{uj}A_{jv}}{A_{jj}}
+ \qquad(u,v\in\{i,k\})
+\]
+为半负定。由 $-B$ 的 Cauchy--Schwarz 不等式和
+$A$ 各元素的非负性得到
+\begin{align*}
+ A_{ik}
+ &\le\frac{A_{ij}A_{jk}}{A_{jj}}
+   +\sqrt{\left(\frac{A_{ij}^2}{A_{jj}}-A_{ii}\right)
+                \left(\frac{A_{jk}^2}{A_{jj}}-A_{kk}\right)}\\
+ &\le 2\frac{A_{ij}A_{jk}}{A_{jj}}.
+\end{align*}
+代入式~\eqref{eq:tripleHessian} 就证明了第二个不等式。
+\end{proof}
+
+\section{一个输运不等式}\label{sec:transport}
+
+我们的目标是用单元素交换的能量来控制
+两个加权均值之差。两个类的区别在于哪个单元素
+槽位空缺。允许在其他槽位出现空位，就可以用一个
+受控的带符号流连接这两个类。
+
+本节固定 $q\in(0,1]$，并记 $f=f_q$。我们将主要引理
+表述成允许条件化以及将元素重新分组
+组成槽位的形式。其证明只用到
+$F^\vee$ 的二次型惯性性质和 $f$ 的正性。
+
+将 $V$ 划分为固定纳入的元素集 $B$、固定排除的元素集
+$C$、两个不同的单元素槽位 $p,d$ 以及 $m$ 个普通双元素
+槽位 $E_1,\ldots,E_m$。我们将每个单元素槽位与其中的元素等同。
+假设
+\begin{equation}\label{eq:slotsizes}
+ |B|+1+m=n.
+\end{equation}
+由此可知 $|C|=n-1-m$。这些槽位无须沿用原来
+的配对。特别地，$p,d$ 可以属于原来的同一对。
+
+令 $\mathcal X$ 由所有满足如下条件的 $n$ 元集组成，即纳入 $B$，
+排除 $C$，在 $m+2$ 个槽位中恰好留出一个空位，并从
+其余每个槽位各选一个元素。对于一个空缺槽位 $h$，用
+$\mathcal X_h$ 表示与之对应的类，并用 $h(S)$ 表示集合
+$S$ 的空缺槽位标号。给每个槽位 $h$ 赋予一个正乘子 $W_h$。顶点
+$S\in\mathcal X_h$ 乘上乘子后的权重为 $W_hf(S)$。
+对元素 $i\in E_t$，还记 $W_i=W_t$。对 $i=p$ 或 $i=d$，
+$W_i$ 为相应单元素槽位的乘子。
+只要两个顶点相差一次单元素交换，就用边连接它们，并赋予
+每条无向边如下电导，
+\[
+ \kappa(S,S')=\min\{W_{h(S)}f(S),W_{h(S')}f(S')\}.
+\]
+对 $H:\mathcal X\to\R$，置
+\[
+ D_{\mathcal X}(H)=\sum_{\{S,S'\}\text{ 为边}}
+              \kappa(S,S')\bigl(H(S)-H(S')\bigr)^2.
+\]
+
+令 $s_p,s_d$ 分别为未乘乘子时 $\mathcal X_p$ 和
+$\mathcal X_d$ 的总权重，并令 $\overline H_p,\overline H_d$ 分别为 $H$
+在这两个类上以 $f$ 为权重的均值。对每个普通槽位 $t$，令 $v_t$
+为满足如下条件的 $n$ 元集的总权重，即纳入 $B$，排除 $C$，同时空出
+$p$ 和 $d$，包含 $E_t$ 的两个元素，并从其余每个普通槽位各取
+一个元素。后一类集合只用来定义总权重，
+它们未必属于 $\mathcal X$。下标 $t$ 在
+$v_t$ 中记录双占用的普通槽位，在
+$\mathcal X_t$ 中则记录空缺的普通槽位。
+
+\begin{lemma}[输运]\label{lem:transport}
+采用上面的记号，有
+\begin{equation}\label{eq:transport}
+ (\overline H_p-\overline H_d)^2
+ \le
+ \left(\frac1{s_pW_p}+\frac1{s_dW_d}
+       +\frac2{s_ps_d}\sum_{t=1}^m\frac{v_t}{W_t}\right)
+ D_{\mathcal X}(H).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+任意给各边定向。我们要寻找一个带符号边流 $J$，使它在
+顶点 $S$ 处的散度（净流出电流）分别取值为 $f(S)/s_p$（在
+$\mathcal X_p$ 上）、$-f(S)/s_d$（在 $\mathcal X_d$ 上），在其他地方取零。
+于是由分部求和和 Cauchy--Schwarz 不等式可得
+\begin{equation}\label{eq:flowcriterion}
+ \begin{split}
+ (\overline H_p-\overline H_d)^2
+ &=\left(\sum_{e=(S,S')}J(e)(H(S)-H(S'))\right)^2\\
+ &\le\left(\sum_e\frac{J(e)^2}{\kappa(e)}\right)D_{\mathcal X}(H),
+ \end{split}
+\end{equation}
+其中每条无向边按所选的方向出现一次。
+我们只需证明此流的能量不超过
+式~\eqref{eq:transport} 中的系数。这种由带符号流得到能量
+界的方法就是标准的电网络对偶性
+\cite[第~1.3.5 节，2006 年网络版]{DoyleSnell2006}。
+我们先递归地指派平衡需求，
+然后在各叶节点对应的团内输送这些需求。处理普通槽位时
+按 $1,\ldots,m$ 的次序进行。
+
+\paragraph{平衡需求的递归系统。}
+处理完 $k$ 个槽位之后，递归中的一个节点是一个集合
+\[
+ R=\{p,d\}\cup\{a_1,\ldots,a_k\},\qquad a_t\in E_t.
+\]
+对每个 $i\in R$，令 $s_i(R)$ 为满足如下条件的集合的总权重，即
+纳入 $B\cup(R\setminus\{i\})$，不含已列出的各槽位内的其他
+元素，并从每个尚未处理的槽位各选一个元素。
+仍然排除 $C$ 中的元素。我们将实数 $h_i(R)$
+与空位 $i\in R$ 相关联，并维持平衡条件
+\begin{equation}\label{eq:balance}
+ \sum_{i\in R}s_i(R)h_i(R)=0.
+\end{equation}
+在根节点 $R=\{p,d\}$ 处，置 $h_p=1/s_p$ 和 $h_d=-1/s_d$。
+量 $s_i(R)h_i(R)$ 是指派给空位 $i$ 的带符号需求，
+因而 $h_i(R)$ 表示单位权重的需求。
+
+假设下一个槽位为 $E_t=\{a,b\}$。两个子节点是
+$R\cup\{a\}$ 和 $R\cup\{b\}$。对于旧空位 $i\in R$，简记
+$s_i^l=s_i(R\cup\{l\})$，于是
+\[
+ s_i^a+s_i^b=s_i(R).
+\]
+新空位的总权重 $s_a(R\cup\{a\})$ 和 $s_b(R\cup\{b\})$ 所计的
+集合相同，即纳入整个 $R$，槽位 $E_t$ 为空。将两者
+共同的正值记为 $u$。对旧空位保持 $h_i$ 不变，并定义
+\begin{equation}\label{eq:newhole}
+ h_l(R\cup\{l\})=-\frac1u\sum_{i\in R}h_i(R)s_i^l,
+ \qquad l\in\{a,b\}.
+\end{equation}
+两个子节点都满足平衡条件。由父节点处的平衡条件，两个新引入的值
+之和为零。
+
+定义第 $k$ 层的势函数为
+\[
+ \Phi_k=\sum_{R\text{ 位于第 }k\text{ 层}}\ \sum_{i\in R}
+                 \frac{s_i(R)h_i(R)^2}{W_i}.
+\]
+在叶节点处，此量将给出实现这些需求所需的
+能量上界。对于当前的拆分，记 $X=\sum_{i\in R}h_i(R)s_i^a$。
+两个新值为 $-X/u$ 和 $X/u$。旧空位的贡献
+保持不变，所以此次拆分对势函数增量的贡献
+为 $2X^2/(uW_t)$。下面用一个二次型给出这一代价的上界。
+
+\paragraph{每次拆分的二次型界。}
+对尚未处理的槽位 $t$，定义对称矩阵 $V_t(R)$，其指标集为 $R$，
+对角元为零。对 $i\ne j$，其 $ij$ 元为按如下方式得到的总权重，
+即纳入 $B\cup(R\setminus\{i,j\})$，纳入
+$E_t$ 的两个元素，并从其余每个尚未处理的槽位各选一个
+元素。排除所列的所有其他元素及 $C$ 的全部元素。
+在根节点处，
+\begin{equation}\label{eq:rootV}
+ (V_t(\{p,d\}))_{pd}=v_t.
+\end{equation}
+
+对下一个槽位 $E_t=\{a,b\}$，构造一个二次多项式，它来自 $F^\vee$，
+后者的变量记录略去的元素。对 $C$ 中各元素以及
+已处理的 $k$ 个槽位中各自未被选取的元素求偏导数，并将这些
+变量及 $B$ 的变量置零。在每个尚未处理的槽位中，
+除了 $t$ 以外，都将两个变量等同并提取一次项的系数。
+剩余的次数为
+\[
+ n-(n-1-m+k)-(m-k-1)=2.
+\]
+将其 Hessian 矩阵记为 $A$。其活跃变量恰好为 $R\cup\{a,b\}$。
+这些变量尚未等同，所得多项式对它们仍为多重仿射的，故
+$A$ 的每个对角元均为零。非对角元可按下表读出，
+其中 $i,j\in R$ 互异，凡未列为
+略去的活跃元素都已被选取，
+\begin{equation}\label{eq:transportHessian}
+ \begin{array}{c|c|c}
+ \text{略去的活跃元素}&E_t\text{ 中选取的元素}&\text{Hessian 矩阵元素}\\ \hline
+ i,j&a,b&A_{ij}=(V_t(R))_{ij}\\
+ i,b&a&A_{ib}=s_i^a\\
+ i,a&b&A_{ia}=s_i^b\\
+ a,b&\varnothing&A_{ab}=u
+ \end{array}
+\end{equation}
+因此，$V_t(R)$ 是 $A$ 中行、列均对应于旧空位的块，且 $A$ 由二次型惯性性质
+可知至多有一个正特征值。
+
+令 $e=e_a+e_b$。则 $e^\top Ae=2u>0$，故 $A$ 在该向量的
+$A$ 正交补上为半负定。将 $h=(h_i(R))_{i\in R}$ 在
+$a,b$ 处以零延拓。$h$ 和 $e_a-e_b$ 均在这个正交补中，
+对 $h$，这就是式~\eqref{eq:balance}，而对 $e_a-e_b$，这来自
+对角元为零。由上面 $X$ 的定义，有
+\[
+ h^\top A(e_a-e_b)=-2X,\qquad
+ (e_a-e_b)^\top A(e_a-e_b)=-2u.
+\]
+因此，对取负后的型用 Cauchy--Schwarz 不等式便得到
+\begin{equation}\label{eq:splitbound}
+ \frac{2X^2}{u}\le-h^\top V_t(R)h.
+\end{equation}
+这给出了引入新空位的代价上界。这里
+只用到了在关于 $A$ 与 $e$ 正交的子空间上的非正性，
+无须在整个空位取值空间上非正。
+
+\paragraph{后续槽位的一个守恒量。}
+若 $t'$ 的处理晚于 $t$，则
+\begin{equation}\label{eq:futureconservation}
+ \sum_{l\in\{a,b\}}
+ h(R\cup\{l\})^\top V_{t'}(R\cup\{l\})h(R\cup\{l\})
+ =h(R)^\top V_{t'}(R)h(R).
+\end{equation}
+对两个旧空位之间的矩阵元素，两个子节点的总权重之和等于父节点的
+总权重，因为槽位 $t$ 中恰有一个元素被占用。旧
+空位与新空位之间的矩阵元素在两个子节点中相同，因为这时槽位 $t$
+为空。相应的交叉项抵消，因为两个新的 $h$
+值互为相反数。新对角元为零。这就证明了上述恒等式。
+
+因此，拆分先前的槽位时，后续槽位的二次表达式
+保持不变。势函数本身可以增加，上述恒等式
+使我们可以利用初始的根节点数据对这一增量的上界求和。
+
+由式~\eqref{eq:splitbound}，节点 $R$ 处的势函数增量至多为
+$-h(R)^\top V_t(R)h(R)/W_t$。反复应用
+式~\eqref{eq:futureconservation}，在即将处理槽位 $t$ 时可得
+\[
+ \sum_{R\text{ 位于第 }t-1\text{ 层}}h(R)^\top V_t(R)h(R)
+ =h(\{p,d\})^\top V_t(\{p,d\})h(\{p,d\})
+ =-\frac{2v_t}{s_ps_d}.
+\]
+所以这一层的总增量至多为
+$2v_t/(s_ps_dW_t)$。对各槽位求和得到
+\begin{equation}\label{eq:potentialbound}
+ \Phi_m\le\Phi_0+\frac2{s_ps_d}\sum_{t=1}^m\frac{v_t}{W_t}
+ =\frac1{s_pW_p}+\frac1{s_dW_d}
+             +\frac2{s_ps_d}\sum_{t=1}^m\frac{v_t}{W_t}.
+\end{equation}
+
+\paragraph{通过边流实现需求。}
+在叶节点 $R$ 处，每个空位 $i\in R$ 给出一个顶点
+$S_i=B\cup(R\setminus\{i\})$，且 $s_i(R)=f(S_i)$。这些顶点
+在允许的交换下构成一个团。为 $S_i$ 指定散度
+$g_i=f(S_i)h_i(R)$，这些散度之和为零。选取一个中心顶点，使
+$W_if(S_i)$ 达到最大值。在从每个非中心顶点 $S_i$ 到中心顶点的边上，输送带符号
+电流 $g_i$。中心顶点自动具有指定的散度，
+且该团中的流的能量为
+\[
+ \sum_{i\text{ 非中心}}\frac{g_i^2}{W_if(S_i)}
+ \le\sum_{i\in R}\frac{f(S_i)h_i(R)^2}{W_i}.
+\]
+用到的每条边都确定了它所在的叶节点，因为其两端点的并集为
+$B\cup R$。因此，不同叶节点的流使用互不相交的边集，且其总
+能量至多为 $\Phi_m$。在普通槽位内部翻转所选元素而
+不改变空位的边未被使用。
+
+属于 $\mathcal X_p$ 或 $\mathcal X_d$ 的端点具有唯一的
+叶节点表示。它的散度分别为 $f(S)/s_p$ 或
+$-f(S)/s_d$，因为 $h_p,h_d$ 在根节点处的值始终不变。
+空缺一个普通槽位的顶点恰有两种叶节点表示，
+对应于在 $R$ 中选用该槽位元素的两种方式。
+这两种表示在其他各槽位中的选择相同，
+因此在处理它们的空缺槽位之前有相同的递归前缀。
+它们的两个 $h$ 值在引入时符号相反，见
+式~\eqref{eq:newhole}，其后保持不变，而且顶点权重
+$f(S)$ 在两种表示中相同。该顶点的两项散度贡献相互抵消。
+\Cref{fig:transport} 展示了这一抵消，并说明了顶点可以共用
+而所用的边集互不相交这一区别。
+
+\begin{figure}[tbp]
+\centering
+\input{figures/transport.tex}
+\caption{递归拆分和普通空位的散度
+抵消。这里 $X=\sum_{i\in R}h_i(R)s_i^a$，$u$ 是两个新空位
+共同的总权重。设 $U$ 包含在下述每个普通槽位中选取的一个
+元素，即在 $t$ 之后处理的各槽位。取相同的 $U$，得到两个
+叶节点 $L_a,L_b$ 及其共用的状态 $S=B\cup R\cup U$。
+它的两项散度贡献相互抵消。连线描述的是分析中所作的
+构造和各项贡献，并不表示链的转移或电流
+方向。各叶节点的流可以共用顶点，但使用的边集互不相交。
+空缺 $p$ 或 $d$ 的每个状态都只有一种叶节点表示。
+算法并不计算这一递归。}
+\label{fig:transport}
+\end{figure}
+
+所得的流具有所需的散度，能量至多为
+$\Phi_m$。由式~\eqref{eq:flowcriterion} 和
+式~\eqref{eq:potentialbound} 即证得式~\eqref{eq:transport}。
+这一构造也涵盖 $m=0$ 的情形，此时只有根节点对应的团。
+\end{proof}
+
+\section{一条链及其可观测量的 Poincar\'e 界}\label{sec:chain}
+
+现在将输运用于横截集和缺陷状态上的一条 Metropolis
+链。目标是给出一个方差界，其中保留
+横截集上的每个取值，而在每个缺陷类内只保留均值。我们
+先分别证明这一界的两个组成部分，再将其合并。
+
+固定 $q\in(0,1]$。对每种缺陷类型 $ij$，选取一个正乘子
+$w_{ij}$，并定义
+\begin{equation}\label{eq:chainweights}
+ \lambda(S)=
+ \begin{cases}
+ f_q(S),&S\in\Om_0,\\
+ w_{ij}f_q(S),&S\in\Om_{ij},
+ \end{cases}
+ \qquad
+ \Lambda=\sum_{S\in\Om}\lambda(S),\qquad \pi(S)=\frac{\lambda(S)}\Lambda.
+\end{equation}
+限制在横截集上的条件分布为
+$\mu(S)=f_q(S)/c_0$，其中 $S\in\Om_0$。这一分布不依赖于
+乘子。称这些乘子是\emph{良好的}，若
+\begin{equation}\label{eq:good}
+ \frac14w^*_{ij}\le w_{ij}\le4w^*_{ij},
+ \qquad w^*_{ij}=\frac{c_0}{c_{ij}}.
+\end{equation}
+对于良好的乘子，
+\begin{equation}\label{eq:typemasses}
+ \Lambda\le5n^2c_0,\qquad
+ \pi(\Om_0)\ge\frac1{5n^2},\qquad
+ \pi(\Om_{ij})\ge\frac1{20n^2}.
+\end{equation}
+事实上，乘上乘子后，每种缺陷的总权重均介于 $c_0/4$ 与
+$4c_0$ 之间，而缺陷共有 $n(n-1)$ 种。
+
+\paragraph{Metropolis 链。}
+在状态 $S$，以概率 $1/2$ 保持不动。否则，
+独立均匀地选取 $a\in S$ 和 $b\in V\setminus S$，并
+提议转移到 $S'=S\setminus\{a\}\cup\{b\}$。若 $S'\notin\Om$，则拒绝，
+否则以概率 $\min\{1,\lambda(S')/\lambda(S)\}$ 接受。
+用 $P$ 表示其转移矩阵。
+
+这是一条可逆链，平稳分布为 $\pi$。它是不可约的，
+因为任意两个横截集可通过对内翻转相连，而每个缺陷
+状态都可以通过将满对中的一个元素移至
+空对而到达一个横截集。所有这些转移的概率都为正。这条链是
+惰性的，满足 $P(S,S)\ge1/2$。
+
+对 $H:\Om\to\R$，定义未归一化的能量
+\begin{equation}\label{eq:D}
+ D(H)=\sum_{\substack{\{S,S'\}\\S,S'\in\Om,\ |S\triangle S'|=2}}
+   \min\{\lambda(S),\lambda(S')\}\bigl(H(S)-H(S')\bigr)^2.
+\end{equation}
+每条无向边只计一次。Dirichlet 型为
+\begin{equation}\label{eq:Dirichlet}
+ \calE(H)=\inner{H}{(I-P)H}_\pi=\frac{D(H)}{2n^2\Lambda}.
+\end{equation}
+这里 $\inner{G}{H}_\pi=\sum_S\pi(S)G(S)H(S)$。
+
+\subsection{横截集上的变动}
+
+在第一个应用中，我们对横截集分布递归地作条件化。
+在每个节点处，利用缺陷总权重不等式选出一对，使其
+输运系数有界，再通过方差分解
+汇总所得的各个估计。
+
+\begin{lemma}\label{lem:transversalvariance}
+对于良好的乘子和每个 $H:\Om\to\R$，
+\begin{equation}\label{eq:transversalvariance}
+ \Var_\mu H\le C_{\rm p}\frac{D(H)}{c_0},
+ \qquad C_{\rm p}=n(1+8n).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+我们构造一棵二叉树，逐次对横截集
+分布作条件化。每次选取用于分支的元素对，以控制
+相应节点处的输运系数。在具有部分赋值 $\sigma$ 的节点处，置
+\[
+ a_{ij}=\frac{c^{\sigma}_{ij}}{z_{\sigma}}\frac{c_{ji}}{c_0}
+ \quad (i\ne j\text{ 尚未赋值}).
+\]
+分别在条件化的情形和将全局指标倒置的情形下应用\Cref{lem:coefficient}，
+得到
+\begin{equation}\label{eq:scores}
+ a_{ij}a_{ji}\le\frac1{16},\qquad
+ a_{ij}a_{jk}\le a_{ik}\quad(i,j,k\text{ 互异}).
+\end{equation}
+画出弧 $i\to j$ 的条件为 $a_{ij}>1$。不存在有向二圈，而且在互异
+顶点上弧满足传递性。因此，若最短有向圈的
+长度至少为三，则会存在更短的有向圈。故此图
+无圈且有一个汇点 $k$。因此
+\begin{equation}\label{eq:sink}
+ \frac{c^{\sigma}_{kt}}{z_{\sigma}}\frac{c_{tk}}{c_0}\le1
+ \quad\text{对其余每个尚未赋值的对 }t.
+\end{equation}
+若仅剩一对，就取这一对，此时条件自动满足。
+通过指定在第 $k$ 对中选择哪个元素来分支。
+
+应用\Cref{lem:transport}，固定赋值 $\sigma$，用第
+$k$ 对的两个元素作为单元素槽位 $p,d$，用其余尚未赋值的
+对作为普通槽位。类 $\mathcal X_p$ 选取 $d$，
+$\mathcal X_d$ 则选取 $p$。它们是两个子节点，所以
+$s_p+s_d=z_{\sigma}$ 且 $W_p=W_d=1$。若普通槽位 $t$ 为空，则第
+$k$ 对为满，故 $W_t=w_{tk}$。此外，$v_t=c^{\sigma}_{kt}$。由乘子的良好性及
+式~\eqref{eq:sink} 得到
+\begin{equation}\label{eq:sinkbound}
+ \frac{v_t}{W_t}\le4\frac{c^{\sigma}_{kt}c_{tk}}{c_0}\le4z_{\sigma}.
+\end{equation}
+令 $D_{\sigma}(H)$ 为式~\eqref{eq:D} 中对所有两个端点均
+符合 $\sigma$ 的边所取的和。输运图是此图的子图，具有
+相同的未归一化电导。因此将式~\eqref{eq:transport} 乘以 $s_ps_d/z_{\sigma}$
+得到
+\begin{equation}\label{eq:nodevariance}
+ \frac{s_ps_d}{z_{\sigma}}(\overline H_p-\overline H_d)^2
+ \le\left(1+\frac2{z_{\sigma}}\sum_t\frac{v_t}{W_t}\right)D_{\sigma}(H)
+ \le(1+8n)D_{\sigma}(H).
+\end{equation}
+
+在每个节点处应用未归一化的方差分解可知，
+$c_0\Var_\mu H$ 是式~\eqref{eq:nodevariance} 左端
+对所有内部节点所取的和，因为每个叶节点只含一个横截集。
+在任一固定深度，符合不同节点的顶点集
+互不相交。事实上，即使后来选取的分支对可能不同，两个节点仍从其路径
+首次分开的地方继承了对相应元素对所作的
+互相矛盾的选择。因此，在这一深度上对 $D_{\sigma}(H)$ 求和至多得到
+$D(H)$。内部节点共有 $n$ 个深度层，从而得到
+式~\eqref{eq:transversalvariance}。
+\end{proof}
+
+\subsection{缺陷类的均值}
+
+第二个应用将整个缺陷类与一个概率至少为四分之一的
+横截集事件联系起来。再利用前面的方差
+界将这一条件均值与全部横截集的均值联系起来。
+
+令 $\overline H_T=\E_\pi[H\mid\Om_T]$。在每种类型内部，乘子
+为常数，因此这也是按未乘乘子的
+权重 $f_q$ 算得的条件均值。
+
+\begin{lemma}\label{lem:defecttransfer}
+假设乘子良好，并令 $H:\Om\to\R$。
+对每种缺陷类型 $ij$，都存在一个事件 $\mathcal A\subseteq\Om_0$，
+它通过指定在第 $i,j$ 两对中选取的元素得到，且
+$\mu(\mathcal A)\ge1/4$。对应的条件均值
+$\overline H'=\E_\mu[H\mid\mathcal A]$ 满足
+\begin{equation}\label{eq:defecttransfer}
+ (\overline H_{ij}-\overline H')^2
+       \le C_{\rm d}\frac{D(H)}{c_0},
+ \qquad C_{\rm d}=8+32n,
+\end{equation}
+以及
+\begin{equation}\label{eq:conditionalmean}
+ (\overline H'-\overline H_0)^2\le4\Var_\mu H.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+在第 $i,j$ 两对的四种赋值之中，选取一种使得横截集
+总权重至少为 $c_0/4$。用 $a_i,a_j$ 表示所选的元素，
+用 $b_i,b_j$ 表示分别与它们配对的元素，并令 $\mathcal A$ 为相应的横截集事件。
+在\Cref{lem:transport} 中，置
+\[
+ B=\{a_j\},\qquad C=\{b_i\},\qquad p=a_i,\qquad d=b_j,
+\]
+并将余下的原配对用作普通槽位。此时两个单元素
+槽位属于不同的原配对。对任意普通
+槽位 $E_t=\{x_t,y_t\}$，下表记录
+第 $i,j,t$ 三对中选取的元素。这里 $u_t$ 为 $E_t$ 中任一元素，
+其余每个普通对均恰有一个元素被占用，
+\[
+\begin{array}{c|ccc}
+ &\text{第 }i\text{ 对}&\text{第 }j\text{ 对}&\text{第 }t\text{ 对}\\ \hline
+ \mathcal X_p&\varnothing&\{a_j,b_j\}&\{u_t\}\\
+ \mathcal X_d&\{a_i\}&\{a_j\}&\{u_t\}\\
+ \mathcal X_t&\{a_i\}&\{a_j,b_j\}&\varnothing\\
+ v_t\text{ 所计的集合}&\varnothing&\{a_j\}&E_t
+\end{array}
+\]
+因此 $\mathcal X_p=\Om_{ij}$ 且 $\mathcal X_d=\mathcal A$，从而得到
+\[
+ s_p=c_{ij},\quad W_p=w_{ij},\quad s_d\ge c_0/4,\quad W_d=1.
+\]
+对于普通空位 $t$，类 $\mathcal X_t$ 包含于
+$\Om_{tj}$，其中固定选取 $a_i$ 作为第 $i$ 对中的元素，故 $W_t=w_{tj}$。
+由 $v_t$ 计入的集合位于 $\mathcal X$ 之外，因为两个单元素
+槽位都空缺，而 $E_t$ 中的两个元素都被占用。在原配对中，它们
+组成 $\Om_{it}$ 中选定 $a_j$ 的子集，故 $v_t\le c_{it}$。
+
+式~\eqref{eq:transport} 中系数的前两项各自
+至多为 $4/c_0$。对每个普通槽位，由乘子的良好性和
+\Cref{lem:coefficient} 得到
+\[
+ \frac{2v_t}{s_ps_dW_t}
+ \le\frac{8c_{it}c_{tj}}{c_{ij}s_dc_0}
+ \le\frac8{s_d}\le\frac{32}{c_0}.
+\]
+输运子图仍采用 $D$ 中的未归一化电导，故
+式~\eqref{eq:defecttransfer} 成立。最后，由于 $\mu(\mathcal A)\ge1/4$，在
+$\mathcal A$ 上应用 Jensen 不等式即得式~\eqref{eq:conditionalmean}。
+\end{proof}
+
+定义算子 $\Qproj$，它作用在 $\Om$ 上的函数上，保留
+$\Om_0$ 上的每个取值，而将各个缺陷类上的取值替换为该类的
+条件均值。它是 $L^2(\pi)$ 中向如下函数空间的正交投影，即
+在每个缺陷类上取常值的函数构成的空间。它固定
+常数且保持期望。这是如下划分所对应的分块平均算子，
+每个横截集各自构成一个单元素块，每个
+缺陷类构成一个块。
+下述界是文献
+\cite[定义~4]{CVY2026} 意义下的划分受限 Poincar\'e 不等式。
+
+下面的不等式控制 $\Qproj H$，无须控制
+$H$ 在缺陷类内的每个波动。这一区别正是
+\Cref{sec:probability} 中两个模拟估计所需要的。
+
+\begin{proposition}[可观测量 Poincar\'e 不等式]\label{prop:observable}
+对于良好的乘子和每个 $H:\Om\to\R$，
+\begin{equation}\label{eq:observable}
+ \Var_\pi(\Qproj H)\le K_{\rm obs}\calE(H),
+ \qquad K_{\rm obs}=2000n^6.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+用相对于 $\overline H_0$ 的均方偏差作为方差的上界。
+由\Cref{lem:transversalvariance,lem:defecttransfer}，
+\begin{align*}
+ \Var_\pi(\Qproj H)
+ &\le \pi(\Om_0)\Var_\mu H
+       +\sum_{ij}\pi(\Om_{ij})(\overline H_{ij}-\overline H_0)^2\\
+ &\le \Var_\mu H+2C_{\rm d}\frac{D(H)}{c_0}+8\Var_\mu H\\
+ &\le (9C_{\rm p}+2C_{\rm d})\frac{D(H)}{c_0}.
+\end{align*}
+利用\Cref{eq:typemasses,eq:Dirichlet}，最后一个表达式至多为
+\[
+ 10n^4(72n^2+73n+16)\calE(H)
+ \le1610n^6\calE(H)<2000n^6\calE(H).
+\]
+\end{proof}
+
+\section{用于模拟的两个推论}\label{sec:probability}
+
+我们需要从两个方面控制这条链，一方面要准确估计
+在 $\Qproj$ 下保持不变的可观测量的时间平均，另一方面要控制记录相继访问
+$\Om_0$ 的迹链的混合。通过这些平均学习类型概率和退火比值，
+迹链则为计算这些平均提供横截集上的热启动。
+证明使用有限可逆链中有关相关观测的平均、
+迹链及返回时间的事实，见文献 \cite[第~2.7.1 及~4.4.1 节，
+推论~2.24]{AldousFill2002}。我们在此给出论证，以保留
+确切的归一化方式和热启动假设。
+
+\subsection{从热启动得到的时间平均}
+
+平稳情形的估计就是 Chen、Vigoda 和 Yang 的受限 Poincar\'e
+经验平均界，见文献
+\cite[定理~5(ii) 和第~3.6 节]{CVY2026}。其对偶能量论证
+还可追溯到更早的 Kipnis 和 Varadhan 的工作
+\cite[第~3 节]{KipnisVaradhan1985}。我们在这里给出有限链情形的证明，
+并通过轨迹分布的支配关系将其推广到热启动情形。
+
+对有限集上的概率分布 $\nu,\pi$，用记号
+$\nu\le U\pi$ 表示逐点支配。称这样的初始分布为
+$U$ 热启动。
+
+\begin{lemma}\label{lem:timeaverages}
+假设乘子良好。若 $G=\Qproj G$，且轨迹
+$(X_t)$ 所对应的链 $P$ 从分布 $\nu\le U\pi$ 出发，则对每个整数
+$N\ge1$，
+\begin{equation}\label{eq:MSE}
+ \E_\nu\left[\left(\frac1N\sum_{t=0}^{N-1}G(X_t)-\E_\pi G\right)^2\right]
+ \le\frac{2UK_{\rm obs}\Var_\pi G}{N}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+先从平稳分布出发，并置 $g=G-\E_\pi G$。对任意 $H$，
+由投影的正交性和式~\eqref{eq:observable} 得到
+\[
+ |\inner{g}{H}_\pi|^2
+ =|\inner{g}{\Qproj H}_\pi|^2
+ \le\Var_\pi G\,\Var_\pi(\Qproj H)
+ \le K_{\rm obs}\Var_\pi G\,\calE(H).
+\]
+在均值为零的子空间上，$I-P$ 可逆，因为 $P$ 是有限且
+不可约的。取 $H=(I-P)^{-1}g$ 并利用
+$\calE(H)=\inner{g}{H}_\pi$。由此得到
+\begin{equation}\label{eq:resolvent}
+ \inner{g}{(I-P)^{-1}g}_\pi\le K_{\rm obs}\Var_\pi G.
+\end{equation}
+可逆性使 $P$ 自伴，而惰性使它在均值为零的子空间上的特征值
+落在 $[0,1)$ 内。事实上，$P=(I+R)/2$，这里用到一个
+可逆随机矩阵 $R$，其谱位于 $[-1,1]$ 内。
+因此，
+\[
+ \inner{g}{(I-P)^{-1}g}_\pi
+   =\sum_{t\ge0}\inner{g}{P^tg}_\pi,
+ \qquad \inner{g}{P^tg}_\pi\ge0.
+\]
+在平稳情形下平均值的方差中，这些协方差中的每一个
+所带的系数至多为 $2/N$。这就证明了式~\eqref{eq:MSE} 在
+$U=1$ 时成立。最后，$\nu\le U\pi$ 蕴含整个
+轨迹分布也满足相同的支配关系。将其应用于非负的平方误差
+便证得一般情形。
+\end{proof}
+
+\subsection{横截集上的迹链}
+
+置 $A=\Om_0$。从 $x\in A$ 出发，令
+$\tau_A^+=\min\{t\ge1:X_t\in A\}$。\emph{迹链转移}
+$P_A(x,y)=\Prob_x(X_{\tau_A^+}=y)$ 记录下一次对 $A$ 的访问，
+其中包括可能在时刻一发生的访问。所有命中时间和返回时间的期望均有限，
+因为底层链有限且不可约。
+为完整起见，注意从每个状态出发都有一条概率为正、长度有界的路径
+到达 $A$。在这有限多个
+正的路径概率中取最小值，就得到以该长度为一块的
+几何尾界。
+
+\begin{lemma}\label{lem:trace}
+若乘子良好，则 $P_A$ 可逆，平稳分布为 $\mu$，
+且不可约、具有惰性。其谱隙的倒数至多为 $18n^4$。
+特别地，对每个整数 $s\ge0$，
+\begin{equation}\label{eq:tracemixing}
+ \left|\frac{P_A^s(x,y)}{\mu(y)}-1\right|
+ \le\frac{\exp(-s/(18n^4))}{\min_{z\in A}\mu(z)}
+ \quad(x,y\in A).
+\end{equation}
+若迹链的一步从分布 $\nu\le U\mu$ 开始，则这一步所需的
+底层转移次数的期望至多为
+\begin{equation}\label{eq:returncost}
+ \frac{U}{\pi(A)}\le5Un^2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对 $h:A\to\R$，令 $H$ 为其调和延拓，即 $H=h$ 在 $A$ 上成立，而
+$H(x)=\E_x[h(X_{\tau_A})]$ 在 $A$ 之外成立，其中
+$\tau_A=\min\{t\ge0:X_t\in A\}$。以第一步为条件得到
+\[
+ (I-P)H=0\ \text{在 }A\text{ 之外},\qquad
+ ((I-P)H)|_A=(I-P_A)h.
+\]
+对两个这样的延拓，由 $I-P$ 的对称性可得
+$I-P_A$ 在 $L^2(\mu)$ 中的对称性，因为 $\pi|_A=\pi(A)\mu$。因此 $P_A$
+可逆且 $\mu$ 是平稳分布。沿原链的路径取迹即得
+不可约性，且 $P_A(x,x)\ge P(x,x)\ge1/2$。
+在两个位置上取同一个延拓得到
+\begin{equation}\label{eq:traceenergy}
+ \calE(H)=\pi(A)\inner{h}{(I-P_A)h}_\mu.
+\end{equation}
+由于 $\pi(A)=c_0/\Lambda$，式~\eqref{eq:Dirichlet} 给出
+$D(H)/c_0=2n^2\calE(H)/\pi(A)$。因此，将
+\Cref{lem:transversalvariance} 应用于 $H$ 得到
+\[
+ \Var_\mu h\le2n^2C_{\rm p}\inner{h}{(I-P_A)h}_\mu,
+ \qquad 2n^2C_{\rm p}\le18n^4.
+\]
+这就证明了谱隙界。惰性使迹链的每个非常数特征函数
+所对应的特征值都非负。将中心化算子范数的界
+应用于 $x,y$ 两点的点质量密度，其中心化后的 $L^2(\mu)$ 范数
+分别至多为 $\mu(x)^{-1/2},\mu(y)^{-1/2}$，由此得到
+\[
+ \left|\frac{P_A^s(x,y)}{\mu(y)}-1\right|
+ \le\frac{(1-1/(18n^4))^s}{\sqrt{\mu(x)\mu(y)}},
+\]
+这蕴含式~\eqref{eq:tracemixing}。
+
+为证明代价方面的断言，从初始分布
+$\mu$ 开始一次返回游程，并令 $v(z)$ 表示访问 $z$ 的次数的期望，所计时刻为
+$0,\ldots,\tau_A^+-1$。将 $v$ 右乘 $P$ 就把这些期望
+占用数平移到时刻 $1,\ldots,\tau_A^+$。初始和终止分布
+都是 $\mu$，故 $vP=v$。由平稳分布的唯一性，$v$ 是
+$\pi$ 的一个标量倍数。由于 $v|_A=\mu$，这个标量为
+$1/\pi(A)$。对 $z$ 求和证得
+$\E_\mu\tau_A^+=1/\pi(A)$。初始分布的支配关系给出
+因子 $U$，再用式~\eqref{eq:typemasses} 即证得式~\eqref{eq:returncost}。
+\end{proof}
+
+\section{退火与乘子的学习}\label{sec:algorithm}
+
+在 $q=1$ 时，初始横截集总权重已知。我们估计它
+在 $q$ 递减时的相继比值，同时学习使
+每种类型都足够频繁地出现的乘子。迹链为每个估计阶段提供一次新的
+热启动，可观测量的方差
+界则控制所得的平均值。
+频率比更新和平衡缺陷总权重的做法改编自
+Jerrum、Sinclair 和 Vigoda 的插值策略 \cite{JSV2004}。
+下文的热重启将使用这里证明的迹链和可观测量估计。
+
+我们先描述一次使用精确有理概率进行随机选择、成功概率
+为常数量级的运行。下一节给出有界比特
+实现和成功概率的放大方法。在这些运行之前执行
+\Cref{sec:reduction} 中的可行性检验。
+
+\subsection{参数与调度}
+
+令 $b$ 为满足 $2^{-b}\le\epsilon/10$ 的最小非负整数，
+并置
+\begin{equation}\label{eq:schedule}
+ \rho=1-\frac1{2n},\qquad L=2n(n+b),\qquad
+ q_j=\rho^j\ (0\le j\le L),\qquad
+ \eta=\frac{\epsilon}{32(L+1)}.
+\end{equation}
+重启和估计过程使用三个整数参数，
+\begin{equation}\label{eq:parameters}
+ \begin{split}
+ \tau&=20n^4\bigl(n(L+1)+2\bigr),\\
+ B_{\rm restart}&=2000(L+1)^2n^2\tau,\\
+ N_{\rm av}&=\left\lceil\frac{10^{10}(L+1)n^{14}}{\eta^2}\right\rceil.
+ \end{split}
+\end{equation}
+这里 $\tau$ 为每个重启阶段的迹链转移次数，
+$B_{\rm restart}$ 是一次完整重启中尝试底层转移的总
+次数上限，$N_{\rm av}$ 为一次估计阶段内的观测
+次数。我们无意优化这些多项式界。
+
+由 Bernoulli 不等式和 $1-x\le e^{-x}$ 得到
+\begin{equation}\label{eq:schedulebounds}
+ \rho^n\ge\frac12,\qquad
+ \rho^{2n}\le e^{-1}<\frac12,\qquad
+ 2^{-L}\le q_L\le2^{-(n+b)}.
+\end{equation}
+对于每个状态和每个 $j<L$，
+\begin{equation}\label{eq:stepweight}
+ \frac12\le\frac{f_{q_{j+1}}(S)}{f_{q_j}(S)}
+       =\rho^{d(S)}\le1.
+\end{equation}
+相同的不等式对每个比值 $c_T(q_{j+1})/c_T(q_j)$ 都成立。
+因此，理想乘子 $w^*_{ij}=c_0/c_{ij}$ 每阶段的变化倍数都
+介于 $1/2$ 和 $2$ 之间。用 $\mu_j$ 表示横截集分布，
+对应的参数取 $q_j$。式~\eqref{eq:stepweight} 还给出
+\begin{equation}\label{eq:mudrift}
+ \mu_j\le2\mu_{j+1}.
+\end{equation}
+
+\subsection{一次运行}
+
+在 $q_0=1$ 时，$\mu_0$ 是 $2^n$ 个横截集上的均匀分布，$c_0=2^n$，
+且只要存在缺陷类型就有 $c_{ij}=2^{n-2}$。初始化时取
+$w^{(0)}_{ij}=4$。此后每个阶段的乘子一经学到就
+存储起来。
+
+用来学习这些乘子的观测同时也揭示了
+前一段轨迹的终点。以这段历史为条件之后，
+终点未必满足下文所需的多项式量级的热启动
+界。因此，每个阶段都要重新生成一个起始横截集，
+从已知分布 $\mu_0$ 出发，逐一经过已存储的各参数层级，
+并使用独立的随机性。
+
+对 $j=0,\ldots,L-1$，执行下列步骤。下文提到的任何一次中止
+都使本次运行返回零。
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
+\item \textbf{重启以获得满足热启动条件的横截集。}
+使用 $n$ 个等概率比特，从一个均匀选取的横截集出发。对
+$a=1,\ldots,j$，执行 $\tau$ 次迹链转移，采用参数 $q_a$
+及已存储的乘子 $w^{(a)}$。每次迹链转移的
+实现方式是运行底层 Metropolis 链，直至下一次
+访问 $\Om_0$，该访问须发生在严格正的时刻。每一阶段的终点
+都是下一阶段的起始横截集。在尝试一次
+底层转移之前，先从整个重启过程的预算
+$B_{\rm restart}$ 中预留一个单位。若已无剩余单位，则中止，
+且不为该转移抽取任何比特。
+当 $j=0$ 时，直接使用最初均匀选取的横截集。此次重启的全部随机性
+都独立于以往各阶段的历史。
+
+\item \textbf{估计类型概率及一个比值。}
+使用新抽取的随机比特，从该横截集开始运行链，
+采用参数 $q_j,w^{(j)}$，并观测
+$N_{\rm av}$ 个连续状态，其中包括起始状态。令
+$\widehat p_T$ 为 $\one_{\Om_T}$ 的经验平均，这里遍历每种
+类型 $T\in\mathcal T$，另令 $\widehat u$ 为下式的经验平均，
+\begin{equation}\label{eq:ratioobservable}
+ G_j(S)=\one_{\Om_0}(S)\rho^{d(S)}.
+\end{equation}
+若某个 $\widehat p_T$ 为零，则中止。
+
+\item \textbf{记录比值并更新乘子。}
+置
+\begin{equation}\label{eq:updates}
+ \widehat R_j=\frac{\widehat u}{\widehat p_0}.
+\end{equation}
+若 $j+1<L$，则对每种缺陷类型置
+\begin{equation}\label{eq:weightupdate}
+ w^{(j+1)}_{ij}=w^{(j)}_{ij}\frac{\widehat p_0}{\widehat p_{ij}}.
+\end{equation}
+这给出了对当前理想乘子的估计。上标 $j+1$
+记录使用该估计的阶段。由于理想乘子的漂移至多为两倍，
+我们可以在下一个参数处使用当前的准确估计，
+同时仍满足式~\eqref{eq:good} 中的四倍界。
+\end{enumerate}
+若每个阶段都顺利完成，则输出
+\begin{equation}\label{eq:estimator}
+ \widehat Z=2^n\prod_{j=0}^{L-1}\widehat R_j.
+\end{equation}
+
+\subsection{热重启与估计误差}
+
+以先前各阶段的一段任意完整历史为条件，要求其中存储的所有
+乘子在各自的参数处都是良好的。在此
+条件下，新的重启使用固定的核及独立的
+随机性，从已知分布 $\mu_0$ 出发。我们分析不设上限的
+重启及随后的观测，只要重启在上限以内完成，
+设有上限的过程就与之相同。
+
+在所有阶段和所有横截集上一致地，由式~\eqref{eq:schedulebounds}
+得到
+\begin{equation}\label{eq:minmu}
+ \mu_j(S)\ge\frac{q_L^n}{2^n}\ge2^{-n(L+1)}.
+\end{equation}
+由\Cref{lem:trace} 及式~\eqref{eq:parameters}，经过 $\tau$ 次迹链
+转移后，相对于当前 $\mu_a$ 的密度介于
+$1/2$ 和 $3/2$ 之间，对任意初始分布都成立。事实上，
+\[
+ \exp\bigl(-\tau/(18n^4)\bigr)\,2^{n(L+1)}\le\tfrac12.
+\]
+每一阶段开始时的分布至多为 $4\mu_a$。这是因为在前一个
+参数处，分布至多为该参数的横截集分布的两倍，而
+式~\eqref{eq:mudrift} 至多再引入一个因子二。对
+第一个阶段，初始分布恰为 $\mu_0$。逐点受
+$4\mu_a$ 支配的性质在该阶段全程保持，因为 $\mu_a$ 是
+相应迹链的平稳分布。因此，对迹链的每一步应用式~\eqref{eq:returncost}，
+得到
+\begin{equation}\label{eq:restartmean}
+ \E[\text{重启中的底层转移次数}]
+ \le20n^2L\tau.
+\end{equation}
+由 Markov 不等式得到
+\begin{equation}\label{eq:restartfailure}
+ \Prob[\text{重启所需的转移次数超过 }B_{\rm restart}]
+ \le\frac{L}{100(L+1)^2}\le\frac1{32(L+1)}.
+\end{equation}
+
+不设上限的重启的终点分布至多为 $2\mu_j$，
+这包括 $j=0$ 的情形。由于 $\pi(\Om_0)\ge1/(5n^2)$，它
+至多为 $10n^2\pi$，其中 $\pi$ 是扩大后的链在
+当前参数下的平稳分布。每个类型指示函数以及 $G_j$ 都属于
+$\Qproj$ 的值域，且取值于 $[0,1]$ 中。它们在平稳分布下的均值
+为
+\begin{equation}\label{eq:stationarymeans}
+ p_T=\pi(\Om_T),\qquad
+ u=p_0R_j,\qquad R_j=\frac{c_0(q_{j+1})}{c_0(q_j)}.
+\end{equation}
+所有这些均值都至少为 $1/(20n^2)$，这是由
+\Cref{eq:typemasses,eq:stepweight} 得出的。
+\Cref{lem:timeaverages} 对每个经验平均相对于其平稳均值的
+均方误差给出上界
+\begin{equation}\label{eq:averageMSE}
+ \frac{40000n^8}{N_{\rm av}}.
+\end{equation}
+共有 $n(n-1)+2\le2n^2$ 个可观测量。对每个平方误差应用 Markov 不等式，
+再取并集界，得到
+\begin{align}
+ \Prob\bigl[\text{某个相对误差超过 }\eta\bigr]
+ &\le 2n^2\frac{40000n^8}{N_{\rm av}}
+                       \frac{400n^4}{\eta^2}\notag\\
+ &\le\frac{0.0032}{L+1}\le\frac1{32(L+1)}.
+ \label{eq:estimationfailure}
+\end{align}
+两种误差的概率界都是在不设上限的实验中得到的。
+实际阶段失败的事件包含在两者的并集中，因为只要
+重启在上限以内完成，两种模拟就会一致。
+当这两个事件均不发生时，所有经验类型概率都为正，
+不会发生因计数为零而中止的情形。
+
+\subsection{对学得的权重作归纳}
+
+在所有相对误差至多为 $\eta$ 的阶段，精确恒等式
+\[
+ w^{(j)}_{ij}\frac{p_0}{p_{ij}}=\frac{c_0(q_j)}{c_{ij}(q_j)}
+\]
+表明式~\eqref{eq:weightupdate} 给出的当前理想乘子的估计
+与其真值的比介于 $(1-\eta)/(1+\eta)$ 和它的倒数之间。这两个因子
+都介于 $1/2$ 与 $2$ 之间。在下一个参数处，理想乘子的变化
+至多为两倍，故新的乘子对于下一个
+阶段 $j+1$ 是良好的。
+
+初始化时乘子为理想值。以此前各阶段均成功的任意
+历史为条件，\Cref{eq:restartfailure,eq:estimationfailure} 给出下一
+阶段失败概率的上界 $1/[16(L+1)]$。因此，通过归纳并
+对全部 $L$ 个阶段取并集界，得到
+\begin{equation}\label{eq:analyticfailure}
+ \Prob[\text{某次重启中止或某个阶段估计不准}]\le\frac1{16}.
+\end{equation}
+\subsection{乘积的精度}
+
+在式~\eqref{eq:analyticfailure} 中所考虑事件的补事件上，
+\begin{equation}\label{eq:ratioerror}
+ \frac{1-\eta}{1+\eta}\le\frac{\widehat R_j}{R_j}
+               \le\frac{1+\eta}{1-\eta}.
+\end{equation}
+由于 $\eta<1/2$ 且
+$\log((1+\eta)/(1-\eta))\le4\eta$，逐项相消的乘积满足
+\[
+ e^{-4L\eta}\le\frac{\widehat Z}{c_0(q_L)}\le e^{4L\eta}.
+\]
+这里 $c_0(q_0)=2^n$。由式~\eqref{eq:schedule} 得到
+$4L\eta\le\epsilon/8$，且对 $0<\epsilon<1$，
+\begin{equation}\label{eq:productaccuracy}
+ (1-\epsilon/4)c_0(q_L)\le\widehat Z
+                         \le(1+\epsilon/4)c_0(q_L).
+\end{equation}
+$K$ 的每个横截基的权重均为一，其他每个横截集的
+权重至多为 $q_L$。因此，记 $Z=Z(M_1,M_2)$，有
+\begin{equation}\label{eq:contamination}
+ Z\le c_0(q_L)\le Z+2^nq_L
+       \le Z+\epsilon/10\le(1+\epsilon/10)Z,
+\end{equation}
+其中最后一个不等式用到了可行性检验的结论 $Z\ge1$。
+结合\Cref{eq:productaccuracy,eq:contamination} 得到
+\[
+ (1-\epsilon)Z\le\widehat Z\le(1+\epsilon)Z.
+\]
+因此，使用精确随机选择时，一次运行的成功概率
+至少为 $15/16$。
+
+\section{预言机实现、比特界及成功概率的放大}
+\label{sec:implementation}
+
+现在，我们用独立等概率比特实现上述运行，并对每次执行的全部
+工作量给出上界，其中也包括估计不准或中止的执行。
+
+\subsection{状态与预言机权重}
+
+用 $2n$ 比特的指示向量表示一个状态。该状态的占用模式、
+所提议的交换以及它是否属于 $\Om$ 都能在多项式
+时间内算出。对 $S\subseteq V$，令 $S_x,S_y\subseteq[n]$ 表示它
+在两个副本中所占的位置。所需的秩为
+\begin{equation}\label{eq:oracleweight}
+ \rank_K(S)=\rank_{M_1}(S_x)+|S_y|-r
+                              +\rank_{M_2}([n]\setminus S_y).
+\end{equation}
+原拟阵的两个秩均以贪心方式计算。这至多需要 $2n$ 次
+原独立性查询，构造这些查询所用的
+$n$ 比特指示向量的开销为多项式量级。因此，除了给定的两个
+独立性预言机以外，无须其他预言机。
+
+\subsection{有理数的大小}
+
+整数 $b$ 由式~\eqref{eq:schedule} 给出，大小为 $O(\ell)$，可
+通过移位和二进制比较求得。因此 $L$ 是下列两者的多项式，
+即 $n,\ell$。整数 $\tau,B_{\rm restart},N_{\rm av}$ 的大小为
+$n,\ell,\epsilon^{-1}$ 的多项式量级，因为
+$\eta^{-1}=32(L+1)\epsilon^{-1}$。
+
+在整个过程中都可以存储未经约分的分子、分母对。若
+$C_T$ 是 $N_{\rm av}$ 次观测中某一类型的计数，则
+乘子更新就是乘以 $C_0/C_{ij}$。若分母为零，
+则在除法前中止。至多经过 $L$ 个阶段之后，所有
+乘子的分子和分母的比特长度均为
+\begin{equation}\label{eq:multiplierbits}
+ O\bigl(1+L\log(N_{\rm av}+1)\bigr).
+\end{equation}
+即使经验估计不准，这一界仍然成立。
+
+对 $0\le d\le n$，可观测量 $\rho^d$ 可使用公分母
+$(2n)^n$ 及整数分子 $(2n-1)^d(2n)^{n-d}$。若 $X_t$ 表示
+第 $t$ 次观测（所在阶段为 $j$），且 $C_0>0$ 为这些观测中
+横截集的数目，
+则精确实现为
+\begin{equation}\label{eq:integeraccumulator}
+ A_j=\sum_{\substack{0\le t<N_{\rm av}\\X_t\in\Om_0}}
+       (2n-1)^{d(X_t)}(2n)^{n-d(X_t)},
+ \qquad \widehat R_j=\frac{A_j}{(2n)^nC_0}.
+\end{equation}
+累加器的比特长度为
+$O(\log(N_{\rm av}+1)+n\log(2n))$。有理数乘积
+式~\eqref{eq:estimator} 的比特长度为
+\begin{equation}\label{eq:outputbits}
+ O\bigl(n+L\log(N_{\rm av}+1)+Ln\log(2n)\bigr).
+\end{equation}
+
+最后，$q_j^d=((2n-1)/(2n))^{jd}$ 的分子和分母的比特
+长度均为 $O(1+Ln\log(2n))$。将此与
+式~\eqref{eq:multiplierbits} 结合，可知状态权重、
+接受概率分数和所有比较的规模均以一个固定多项式为界。
+每个状态的权重直接根据其秩亏损、为该状态的
+类型存储的乘子以及 $q_j^{d(S)}$ 计算。
+对这些长度的整数进行运算，包括乘法、
+除法和比较，只需多项式次比特运算。
+
+\subsection{试验次数有界的精确有理概率选择}
+
+为从 $\{0,\ldots,v-1\}$ 中均匀抽样，使用
+$\lceil\log_2v\rceil$ 个无偏比特，并拒绝大于等于 $v$ 的值。
+对 $v=1$，不抽取任何比特就返回零。若不限制试验次数，
+则所得分布恰好均匀，每次试验成功的
+概率都至少为 $1/2$。对于有理接受概率 $a/v$，
+只需检查这个均匀随机整数是否小于
+$a$ 即可实现。由上一小节可知，分母的比特长度为多项式
+量级。
+
+设定重启的尝试次数上限之后，一次运行至多调用
+\begin{equation}\label{eq:drawcount}
+ M=3L(B_{\rm restart}+N_{\rm av})
+\end{equation}
+次均匀整数抽样过程，即每次底层转移中，两次用于提议交换，一次用于决定是否
+接受。保持惰性和生成初始均匀
+横截集时直接使用等概率比特。选取最小的正整数
+$D_{\rm bits}$，使其满足
+\begin{equation}\label{eq:bitcap}
+ M2^{-D_{\rm bits}}\le1/32.
+\end{equation}
+每次均匀整数抽样调用至多允许 $D_{\rm bits}$ 次试验。若全部
+失败，则中止本次运行并返回零。该上限为
+$O(1+\log M)$。将这一过程与试验次数不受限制的过程耦合，
+在中止之前使用相同的随机比特。以此前的
+历史为条件，某次调用超过其上限的概率至多为
+$2^{-D_{\rm bits}}$，即使分母依赖于该历史也是如此。
+因此，根据式~\eqref{eq:drawcount} 取并集界，得到耦合
+失败概率的上界 $1/32$。
+
+将此与式~\eqref{eq:analyticfailure} 结合可知，设有上限时一次运行的成功
+概率至少为
+\begin{equation}\label{eq:runsuccess}
+ 1-\frac1{16}-\frac1{32}=\frac{29}{32}>\frac34.
+\end{equation}
+每次执行至多尝试 $L(B_{\rm restart}+N_{\rm av})$ 次底层
+转移，其中包括由于达到比特上限而
+中止的尝试。设 $h_{\max}$ 为上文所确定的均匀
+整数抽样所用分母的比特长度的多项式界，则所用
+随机比特总数至多为
+\[
+ nL+L(B_{\rm restart}+N_{\rm av})+MD_{\rm bits}h_{\max}.
+\]
+前两项涵盖初始横截集和惰性所需的比特数。将此
+与式~\eqref{eq:oracleweight} 及有理数的大小界结合，即证得
+一次运行的多项式预言机调用次数界和比特运算次数界。特别地，
+异常历史会影响成功概率，但不可能造成
+执行过程无界。
+
+\subsection{放大成功概率并完成证明}
+
+令 $b_\delta$ 为满足
+$2^{-b_\delta}\le\delta$ 的最小非负整数，并在预先检验可行性之后
+独立执行 $J=10b_\delta+1$ 次设有上限的运行。
+返回各次所得有理数的中位数。次数 $J$ 是奇数，且为
+$O(1+\log\delta^{-1})$。
+
+对每次运行，令 $X$ 为相对于目标
+区间 $[(1-\epsilon)Z,(1+\epsilon)Z]$ 的失败指示变量。由
+式~\eqref{eq:runsuccess}，有 $\E[2^X]\le5/4$。独立性和 Markov
+不等式蕴含
+\[
+ \Prob[\text{至少一半的运行失败}]
+ \le\left(\frac{5}{4\sqrt2}\right)^J
+ \le2^{-b_\delta}\le\delta,
+\]
+这里用到了 $(5/(4\sqrt2))^{10}<1/2$。若严格超过一半的估计值位于
+目标区间内，则其中位数也在该区间内。计算 $b_\delta$
+及比较各有理估计值所需的比特运算次数为多项式量级，
+这里也计入了对 $\ell$ 的依赖。
+
+对不可行的输入，确定性预检返回零。若
+$n=0$，则唯一的公共基是空集，算法一开始就输出一。
+对其余所有秩，包括 $r=0$ 和 $r=n$，前述
+论证均适用。每个输出均为非负有理数，所有
+复杂度界对满足承诺的两个独立性
+预言机的选取均一致成立。这就证明了\Cref{thm:main}。
+
+\section{公共独立集的计数和采样}
+\label{sec:intersection}
+
+等秩情形的公共基定理在输入拟阵的秩不同时，也给出了
+公共独立集的计数和采样算法。
+通过截断将给定基数的计数归约为公共基计数，
+再通过自归约实现采样。
+
+\begin{corollary}[公共独立集]\label{cor:intersection}
+令 $M_1,M_2$ 是定义在同一显式列出的底集上的任意两个拟阵，记此
+底集为 $[n]$，它们由接受 $n$ 比特
+子集查询的固定精确独立性预言机给出。两者的秩可以不同。对整数 $k$，令
+$\mathcal C_k$ 由所有 $k$ 元子集组成，这些子集取自 $[n]$ 且
+在两个拟阵中均独立，并置
+\[
+ \mathcal C=\bigcup_{j=0}^n\mathcal C_j,\qquad
+ h=\max_{I\in\mathcal C}|I|,\qquad
+ \mathcal C_{\max}=\mathcal C_h.
+\]
+最大值 $h$ 有良好定义，因为 $\varnothing\in\mathcal C$。
+每个集合族 $\mathcal F\in\{\mathcal C_k,\mathcal C,\mathcal C_{\max}\}$
+都有如下算法。
+\begin{enumerate}[label=(\roman*)]
+\item 给定有理数 $\epsilon,\delta\in(0,1)$，有一个随机化预言机
+算法返回非负有理数 $\widehat N$，满足
+\[
+ \Prob\bigl[(1-\epsilon)|\mathcal F|\le\widehat N
+                         \le(1+\epsilon)|\mathcal F|\bigr]\ge1-\delta.
+\]
+若 $\mathcal F=\varnothing$，则精确预检便返回 $0$，此时尚未进行
+随机化。每次执行中，预言机调用次数及其他比特运算次数
+均以下列各量的一个固定多项式为界，
+$n,\ell,\epsilon^{-1},\log\delta^{-1}$。
+\item 给定有理数 $\theta\in(0,1)$，有一个随机化预言机算法
+精确判定集合族是否为空。若 $\mathcal F=\varnothing$，则返回一个
+特殊符号 $\bot$。否则，每次执行都返回 $S\in\mathcal F$，
+且其输出分布满足
+\[
+ d_{\rm TV}\bigl(\mathcal L(S),\operatorname{Unif}(\mathcal F)\bigr)
+ =\frac12\sum_{I\in\mathcal F}
+       \left|\Prob[S=I]-\frac1{|\mathcal F|}\right|\le\theta.
+\]
+每次执行中，预言机调用次数及其他比特运算次数
+均以 $n,\ell,\theta^{-1}$ 的一个固定多项式为界。
+\end{enumerate}
+这里 $\ell$ 是相应算法的数值输入的二进制编码长度，
+其中 $k$ 只在处理 $\mathcal C_k$ 时计入。
+两种算法都只使用给定的两个独立性预言机和
+独立无偏随机比特。
+\end{corollary}
+
+对可自归约的集合族而言，由计数得到生成算法的原理
+是经典的 \cite[第~6 节]{JVV1986}。下面的直接论证明确给出
+精确的独立性预言机接口、全变差误差以及
+每次执行的工作量上界。
+
+\begin{proof}[推论~\ref{cor:intersection} 的证明]
+\textbf{通过截断计数。}
+使用确定性拟阵交算法
+\cite[第~41.2 节，定理~41.4]{Schrijver2003}，即前面已在
+\Cref{sec:reduction} 中调用的算法，求出公共独立集的最大基数
+$h$。该算法的输入允许两者秩不同，仅要求预先保证
+拟阵公理成立、具有公共的显式底集，并且提供精确独立性
+预言机。若 $k<0$ 或 $k>h$，则 $\mathcal C_k$ 为空，故返回
+$0$ 作为计数。若 $k=0$，返回 $1$。对 $0<k\le h$，定义
+截断 $T_k(M_i)$，规定 $J$ 独立当且仅当它
+在 $M_i$ 中独立且 $|J|\le k$。两个截断的秩都恰为
+$k$，因为一个基数为 $h$ 的公共独立集在每个拟阵中都包含一个独立的
+$k$ 元集。因此，它们的公共基恰好构成
+$\mathcal C_k$。一次截断查询至多使用一次原
+独立性查询和一次基数检查，所以可以应用\Cref{thm:main}，
+且满足所需的预言机调用次数界和比特运算次数界，即使两个原拟阵的秩
+不同也是如此。
+
+对 $\mathcal C$，估计每个 $|\mathcal C_j|$，其中 $0\le j\le h$，
+相对误差取 $\epsilon$，失败概率取 $\delta/(h+1)$，并
+将所得的非负有理估计值相加。以至少为
+$1-\delta$ 的概率，所有估计值同时满足相应的相对误差
+界。将这些界相加得到
+\[
+ (1-\epsilon)|\mathcal C|
+ \le\sum_{j=0}^h\widehat N_j
+ \le(1+\epsilon)|\mathcal C|.
+\]
+至多有 $n+1$ 项。对 $\mathcal C_{\max}$，使用
+给定基数时的算法，取 $k=h$。集合族 $\mathcal C$
+与 $\mathcal C_{\max}$ 总是非空的。当 $h=0$ 时，两者都只含
+空集。因此，可行性检验能精确处理
+计数为零的所有情形。由于
+$\log((h+1)/\delta)=O(\log(n+1)+\log\delta^{-1})$，上述置信水平的
+分配保持了所述的全多项式时间计数界。
+
+\textbf{自归约过程中的精确可行性判定。}
+为进行采样，先执行同样的精确判空检验，若所求集合族为空，则返回
+$\bot$。若 $n=0$，则返回
+$\varnothing$。否则初始化 $A=D=\varnothing$。维护
+互不相交的纳入元素集与排除元素集 $A,D$，使得 $A$ 为公共
+独立集，且至少有一个所求的集合符合这些选择。令
+$R=[n]\setminus(A\cup D)$ 为剩余底集。在其上定义拟阵 $N_i$，
+具体地，在 $R$ 上，对 $J\subseteq R$ 规定
+\begin{equation}\label{eq:intersectionminor}
+ J\text{ 在 }N_i\text{ 中独立}
+ \quad\Longleftrightarrow\quad
+ A\cup J\text{ 在 }M_i\text{ 中独立}.
+\end{equation}
+由于 $A$ 独立，空集也独立，而遗传性和
+增广性由 $M_i$ 的相应性质得到。因此 $N_i$ 是拟阵，
+即在 $R$ 上限制收缩拟阵 $M_i/A$ 所得的拟阵。
+对 $R$ 重新编号后，对任意一个剩余子式作一次精确查询，
+需要一次原查询以及构造其 $n$ 比特
+指示向量所需的多项式工作量。
+
+若 $R=\varnothing$，返回 $A$。否则令 $e$ 为
+$R$ 中的最小元素。排除分支的纳入
+集为 $A$，排除集为 $D\cup\{e\}$。在构造
+纳入分支之前，先检验
+$A\cup\{e\}$ 在两个原拟阵中是否都独立。若有一个不独立，则该
+分支为空。否则该分支的纳入集为 $A\cup\{e\}$，
+排除集为 $D$，且
+式~\eqref{eq:intersectionminor} 再次给出有效的子式预言机。
+两个分支的剩余底集均为 $R\setminus\{e\}$。
+若给定原始基数 $t$，包括取 $t=h$
+以便对最大基数情形采样，则作出决策
+$b\in\{0,1\}$ 的分支的补全数等于剩余的两个拟阵的公共
+独立集中基数为 $t-|A|-b$ 的集合个数。上文给定基数的
+预检能精确判定这个数是否为零。原始
+目标 $t$ 在整个递归过程中保持固定。对于
+基数不限的情形，分支计数等于剩余两个拟阵的
+所有基数的总计数。只要该分支的
+纳入集为公共独立集，计数就为正。这样就把
+当前可行的补全划分为两个更小的实例，其中至少一个
+非空。
+
+\textbf{分支概率与采样误差。}
+令 $a_0,a_1$ 为两个分支的真实计数。作为比较，能够获得这些计数的理想
+递归以如下概率选择纳入分支，
+$p=a_1/(a_0+a_1)$。对 $|R|$ 作归纳可知，其在
+所求集合族上服从均匀分布。若仅有一个可行分支，实际递归
+就确定性地沿该分支进行。若两者均可行，
+则用相应的计数算法得到新的估计值 $\widehat a_0,\widehat a_1$，
+每次估计的相对容差和失败概率分别为
+\[
+ \alpha=\frac{\theta}{4n},\qquad
+ \beta=\frac{\theta}{8n}.
+\]
+若 $\widehat a_0+\widehat a_1=0$，则置 $\widehat p=0$，这将选取一个
+已知可行的分支。否则置
+$\widehat p=\widehat a_1/(\widehat a_0+\widehat a_1)$。
+这一规则不会将估计不准的运行中得到的零估计值误当成
+分支为空的证明。
+
+令 $s$ 为满足
+$2^{-s}\le\theta/(4n)$ 的最小非负整数，并置
+\[
+ p_s=2^{-s}\lfloor 2^s\widehat p\rfloor.
+\]
+恰好使用 $s$ 个新抽取的无偏比特，得到均匀取值于
+$\{0,\ldots,2^s-1\}$ 中的整数，并在它小于
+$2^sp_s$ 时选择纳入。这样实现了概率 $p_s$，且
+$|p_s-\widehat p|<2^{-s}$，无须使用无界的拒绝抽样过程。
+
+当两个估计都准确时，写成
+$\widehat a_b=a_b(1+u_b)$，其中 $|u_b|\le\alpha$。由于 $a_0,a_1>0$，
+\[
+ |\widehat p-p|
+ =\frac{a_0a_1|u_1-u_0|}
+ {(a_0+a_1)\bigl(a_0(1+u_0)+a_1(1+u_1)\bigr)}
+ \le\frac{\alpha}{2(1-\alpha)}
+ \le\alpha,
+\]
+最后一个不等式用到 $\alpha<1/2$。给定理想递归与实际递归
+的任意共同历史，利用新生成的随机性，
+至少有一个估计不准的概率至多为 $2\beta$。
+将二者的下一步决策耦合，它们
+分开的条件概率至多为
+\[
+ \alpha+2\beta+2^{-s}\le\frac{3\theta}{4n}.
+\]
+在决策唯一时这一界也成立，因为此时概率为零。
+现在，对至多 $n$ 次决策依次进行耦合，得到
+\[
+ d_{\rm TV}\bigl(\mathcal L(S),\operatorname{Unif}(\mathcal F)\bigr)
+ \le n\bigl(\alpha+2\beta+2^{-s}\bigr)
+ \le\frac{3\theta}{4}<\theta.
+\]
+精确的分支检验保证每个输出都属于所求集合族，即使在
+估计不准的执行中亦然。
+
+最后，采样的每一步至多调用两次计数算法，且
+精确求解拟阵交的工作量为多项式量级。对全部基数计数时，
+至多调用 $n+1$ 次公共基计数算法。导出的参数
+满足 $\alpha^{-1}=4n/\theta$、
+$\log\beta^{-1}=O(1+\log n+\log\theta^{-1})$ 以及
+$s=O(1+\log n+\log\theta^{-1})$。它们的二进制编码具有多项式
+长度，且 $s$ 可通过移位和有理数比较求得。
+\Cref{thm:main} 中对每次执行给出的界控制了返回的
+有理数的长度。因而将至多 $n+1$ 个这样的有理数相加、
+构造 $\widehat p$ 并计算其二进舍入值都只需
+多项式次比特运算。结合
+式~\eqref{eq:intersectionminor}，上述事实就给出了所断言的
+每次执行的预言机调用次数界与比特运算次数界。
+\end{proof}
+
+\Needspace{12\baselineskip}
+\raggedright\small
+\phantomsection\addcontentsline{toc}{section}{参考文献}
+
+\begin{thebibliography}{CFJMYZ25}
+
+\bibitem[AF02]{AldousFill2002}
+David Aldous and James Allen Fill.
+\newblock {\em Reversible Markov Chains and Random Walks on Graphs}.
+\newblock Unfinished monograph, 2002, recompiled 2014.
+\newblock \url{https://www.stat.berkeley.edu/~aldous/RWG/book.html}.
+译名《可逆马尔可夫链与图上的随机游走》。未完成的专著，2002 年撰写，2014 年重新编排。
+
+\bibitem[AASV23]{AASV2021}
+Yeganeh Alimohammadi, Nima Anari, Kirankumar Shiragur, and Thuy-Duong Vuong.
+\newblock Fractionally log-concave and sector-stable polynomials:
+  Counting planar matchings and more.
+\newblock arXiv:2102.02708, version~3, April 3, 2023; first posted 2021.
+\newblock \url{https://arxiv.org/abs/2102.02708v3}.
+译名《分数对数凹多项式与扇形稳定多项式，平面图匹配计数及其他应用》。2023 年 4 月 3 日第 3 版，2021 年首次发布。
+
+\bibitem[ALOV24]{ALOV2024}
+Nima Anari, Kuikui Liu, Shayan {Oveis Gharan}, and Cynthia Vinzant.
+\newblock Log-concave polynomials {II}: High-dimensional walks and an {FPRAS}
+  for counting bases of a matroid.
+\newblock {\em Annals of Mathematics}, 199(1):259--299, 2024.
+\newblock \url{https://doi.org/10.4007/annals.2024.199.1.4}.
+\newblock Preprint locators refer to arXiv version~3, January 18, 2019:
+  \url{https://arxiv.org/abs/1811.01816v3}.
+译名《对数凹多项式 II，高维游走与拟阵基计数的全多项式时间随机近似方案》。预印本定位据 2019 年 1 月 18 日第 3 版。
+
+\bibitem[AO17]{AO2017}
+Nima Anari and Shayan {Oveis Gharan}.
+\newblock A generalization of permanent inequalities and applications
+  in counting and optimization.
+\newblock arXiv:1702.02937, version~1, February 9, 2017.
+\newblock \url{https://arxiv.org/abs/1702.02937v1}.
+译名《积和式不等式的一个推广及其在计数与优化中的应用》。2017 年 2 月 9 日第 1 版。
+
+\bibitem[AOR16]{AOR2016}
+Nima Anari, Shayan {Oveis Gharan}, and Alireza Rezaei.
+\newblock Monte Carlo Markov chain algorithms for sampling strongly
+  Rayleigh distributions and determinantal point processes.
+\newblock In {\em 29th Annual Conference on Learning Theory},
+  volume~49 of {\em Proceedings of Machine Learning Research},
+  pages 103--115. PMLR, 2016.
+\newblock \url{https://proceedings.mlr.press/v49/anari16.html}.
+译名《对强瑞利分布与行列式点过程采样的马尔可夫链蒙特卡罗算法》。
+
+\bibitem[AOV21]{AOV2021}
+Nima Anari, Shayan {Oveis Gharan}, and Cynthia Vinzant.
+\newblock Log-concave polynomials, {I}: Entropy and a deterministic
+  approximation algorithm for counting bases of matroids.
+\newblock {\em Duke Mathematical Journal}, 170(16):3459--3504, 2021.
+\newblock \url{https://doi.org/10.1215/00127094-2020-0091}.
+\newblock Preprint locators refer to arXiv version~2, November 5, 2018:
+  \url{https://arxiv.org/abs/1807.00929v2}.
+译名《对数凹多项式 I，熵与拟阵基计数的确定性近似算法》。预印本定位据 2018 年 11 月 5 日第 2 版。
+
+\bibitem[BS07]{BS2007}
+Alexander Barvinok and Alex Samorodnitsky.
+\newblock Random weighting, asymptotic counting, and inverse isoperimetry.
+\newblock {\em Israel Journal of Mathematics}, 158:159--191, 2007.
+\newblock \url{https://doi.org/10.1007/s11856-007-0008-8}.
+\newblock Preprint version~2, June 4, 2003:
+  \url{https://arxiv.org/abs/math/0302177v2}.
+译名《随机赋权、渐近计数与反等周问题》。预印本为 2003 年 6 月 4 日第 2 版。
+
+\bibitem[BH19]{BrandenHuh2018}
+Petter Br{\"a}nd{\'e}n and June Huh.
+\newblock Hodge--Riemann relations for Potts model partition functions.
+\newblock arXiv:1811.01696, version~2, February 11, 2019; first posted 2018.
+\newblock \url{https://arxiv.org/abs/1811.01696v2}.
+译名《波茨模型配分函数的霍奇–黎曼关系》。2019 年 2 月 11 日第 2 版，2018 年首次发布。
+
+\bibitem[BH20]{BH2020}
+Petter Br{\"a}nd{\'e}n and June Huh.
+\newblock Lorentzian polynomials.
+\newblock {\em Annals of Mathematics}, 192(3):821--891, 2020.
+\newblock \url{https://doi.org/10.4007/annals.2020.192.3.4}.
+译名《洛伦兹多项式》。
+
+\bibitem[CFJMYZ25]{CFJMYZ2025}
+Xiaoyu Chen, Weiming Feng, Zhe Ju, Tianshun Miao, Yitong Yin, and Xinyuan Zhang.
+\newblock Faster mixing of the Jerrum--Sinclair chain.
+\newblock arXiv:2504.02740, version~1, April 3, 2025.
+\newblock \url{https://arxiv.org/abs/2504.02740v1}.
+译名《Jerrum–Sinclair 链的更快混合》。2025 年 4 月 3 日第 1 版。
+
+\bibitem[CVY26]{CVY2026}
+Xiaoyu Chen, Eric Vigoda, and Xiongxin Yang.
+\newblock Faster {FPRAS} for the permanent via restricted {Poincar\'e}
+  inequalities and coupled flows.
+\newblock arXiv:2608.26599, version~1, August 27, 2026.
+\newblock \url{https://arxiv.org/abs/2608.26599v1}.
+译名《利用受限庞加莱不等式和耦合流求积和式的更快全多项式时间随机近似方案》。2026 年 8 月 27 日第 1 版。
+
+\bibitem[CGM21]{CGM2021}
+Mary Cryan, Heng Guo, and Giorgos Mousa.
+\newblock Modified log-Sobolev inequalities for strongly log-concave
+  distributions.
+\newblock {\em Annals of Probability}, 49(1):506--525, 2021.
+\newblock \url{https://doi.org/10.1214/20-AOP1453}.
+\newblock Preprint locators refer to arXiv version~4, August 8, 2020:
+  \url{https://arxiv.org/abs/1903.06081v4}.
+译名《强对数凹分布的修正对数索博列夫不等式》。预印本定位据 2020 年 8 月 8 日第 4 版。
+
+\bibitem[DS06]{DoyleSnell2006}
+Peter G. Doyle and J. Laurie Snell.
+\newblock {\em Random Walks and Electric Networks}.
+\newblock Web edition dated July 5, 2006, derived from the 1984 MAA book.
+\newblock \url{https://math.dartmouth.edu/~doyle/docs/walkspdf/walks.pdf}.
+译名《随机游走与电网络》。2006 年 7 月 5 日网络版，源于 1984 年美国数学协会出版的专著。
+
+\bibitem[Edm79]{Edmonds1979}
+Jack Edmonds.
+\newblock Matroid intersection.
+\newblock In {\em Discrete Optimization {I}}, volume~4 of {\em Annals of
+  Discrete Mathematics}, pages 39--49. North-Holland, 1979.
+\newblock \url{https://doi.org/10.1016/S0167-5060(08)70817-3}.
+译名《拟阵交》。
+
+\bibitem[FM92]{FM1992}
+Tom{\'a}s Feder and Milena Mihail.
+\newblock Balanced matroids.
+\newblock In {\em Proceedings of the Twenty-Fourth Annual ACM Symposium
+  on Theory of Computing}, pages 26--38. Association for Computing
+  Machinery, 1992.
+\newblock \url{https://doi.org/10.1145/129712.129716}.
+译名《平衡拟阵》。
+
+\bibitem[JSV04]{JSV2004}
+Mark Jerrum, Alistair Sinclair, and Eric Vigoda.
+\newblock A polynomial-time approximation algorithm for the permanent of a
+  matrix with nonnegative entries.
+\newblock {\em Journal of the ACM}, 51(4):671--697, 2004.
+\newblock \url{https://doi.org/10.1145/1008731.1008738}.
+译名《非负矩阵积和式的多项式时间近似算法》。
+
+\bibitem[JVV86]{JVV1986}
+Mark R. Jerrum, Leslie G. Valiant, and Vijay V. Vazirani.
+\newblock Random generation of combinatorial structures from a uniform
+  distribution.
+\newblock {\em Theoretical Computer Science}, 43(2--3):169--188, 1986.
+\newblock \url{https://doi.org/10.1016/0304-3975(86)90174-X}.
+译名《按均匀分布随机生成组合结构》。
+
+\bibitem[KV85]{KipnisVaradhan1985}
+Claude Kipnis and S. R. S. Varadhan.
+\newblock Central limit theorems for additive functionals of reversible
+  Markov chains and applications.
+\newblock {\em Ast{\'e}risque}, 132:65--70, 1985.
+\newblock \url{https://www.numdam.org/item/AST_1985__132__65_0/}.
+译名《可逆马尔可夫链加性泛函的中心极限定理及其应用》。
+
+\bibitem[Liu23]{Liu2023}
+Kuikui Liu.
+\newblock {\em Spectral Independence: A New Tool to Analyze {Markov} Chains}.
+\newblock PhD thesis, University of Washington, 2023.
+\newblock Section 13.2, Problem 1, p. 197.
+  \url{https://kuikuiliu.github.io/files/dissertation.pdf}.
+译名《谱独立性，分析马尔可夫链的新工具》。华盛顿大学博士论文，第 13.2 节问题 1，第 197 页。
+
+\bibitem[Sch03]{Schrijver2003}
+Alexander Schrijver.
+\newblock {\em Combinatorial Optimization: Polyhedra and Efficiency}, volume~24
+  of {\em Algorithms and Combinatorics}.
+\newblock Springer, Berlin, 2003.
+\newblock \url{https://homepages.cwi.nl/~lex/co/}.
+译名《组合优化，多面体与效率》。《算法与组合学》第 24 卷。
+
+\bibitem[SV16]{SV2016}
+Damian Straszak and Nisheeth K. Vishnoi.
+\newblock Real stable polynomials and matroids: Optimization and counting.
+\newblock arXiv:1611.04548, version~1, November 14, 2016.
+\newblock \url{https://arxiv.org/abs/1611.04548v1}.
+译名《实稳定多项式与拟阵，优化与计数》。2016 年 11 月 14 日第 1 版。
+
+\end{thebibliography}
+
+\end{document}

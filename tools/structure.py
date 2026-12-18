@@ -135,6 +135,27 @@ def doubled_comparison(s):
 
 
 def features(s):
+    # 0226–0228: match the inline arrow label, possessive and hyphenated
+    # prose, and translated qualifiers in the summation limits.
+    s = s.replace(r"node[midway,right=3pt] {公共前缀}", r"node[midway,right=3pt] {common prefix}")
+    s = s.replace(r"\text{该单元格中的项小于 }t", r"\text{the cell's entry is less than }t")
+    s = s.replace(r"vv'\text{ 沿坐标轴相邻}", r"vv'\text{ axis-neighbors}")
+    s = s.replace(r"v\text{ 为行}", r"v\text{ is a row}").replace(r"v\text{ 为列}", r"v\text{ is a column}")
+    s = s.replace(r"\sum_{v\text{ 为根}}|\delta_v|", r"\sum_{v\text{ a root}}|\delta_v|")
+    s = s.replace(r"\sigma\text{ 处于给定深度}", r"\sigma\text{ at a fixed depth}")
+    for key, zh in (("small", "为小单元格"), ("free", "为自由单元格")):
+        for form in (r"\mathrm{" + key + "}", r"{\rm " + key + "}"):
+            s = s.replace(r"s\ " + form, r"s\ \text{" + zh + "}")
+    # 0223–0225: the English article "a" in these predicates is prose.
+    s = s.replace(r"M\text{ 是 }G\text{ 的完美匹配}", r"M\text{ is a perfect matching of }G")
+    s = s.replace(r"xy\text{ 是标号为 }l\text{ 的实边}", r"xy\text{ is a real edge with label }l")
+    s = s.replace(r"M\text{ 为匹配且 }", r"M\text{ is a matching and }")
+    s = s.replace(r"p\text{ 是 }\mathcal M(G)\text{ 上的概率分布}", r"p\text{ is a probability law on }\mathcal M(G)")
+    s = s.replace(r"p\text{ 为 }\mathcal M\text{ 上的概率分布}", r"p\text{ a probability law on }\mathcal M")
+    for partition in (r"\mathcal P", r"\mathcal D_i"):
+        s = s.replace(r"\text{若 \(A\) 切分 \(" + partition + r"\) 的一个分部}",
+                      r"\text{if \(A\) cuts a part of \(" + partition + r"\)}")
+    s = s.replace(r"--node[above] {扩张}", r"--node[above] {expand}")
     s = s.replace(r"i\text{ a side}", r"i\text{ 为侧指标}")
     s = s.replace(r"\text{有主导子节点}", r"\text{a dominant child}")
     s = s.replace(r"\text{ 为闭集}", r"\text{ a flat}")
@@ -441,6 +462,7 @@ def tikz_prose(src):
     src = re.sub(r"\\begin\{tikzpicture\}\[(?:[^\[\]]|\[[^\[\]]*\])*\]", "", src)
     src = re.sub(r"(\\draw\[[^\]\n]*)\bline width=", r"\1width=", src)
     src = re.sub(r"(\barc\[)\s*start angle=([^]\n]*?)end angle=", r"\1start=\2end=", src)
+    src = re.sub(r"(\bnode\[(?:vertex,label=)?(?:above|below)) (left|right)(?=[:\]])", r"\1\2", src)
     return re.sub(r"(\\node\[[^\]\n]*anchor=)(north|south) (east|west)\b", r"\1\2\3", src)
 
 
@@ -665,6 +687,8 @@ def compare(original, translated, *, pending=()):
                               "\\begingroup\n\\raggedright\n\\bibliographystyle{plain}\n\\bibliography{references}")
                 a = a.replace("\\bibliographystyle{plain}\n\\par\n\\begingroup\n\\small\n\\bibliography{references}",
                               "\\par\n\\begingroup\n\\small\n\\bibliographystyle{plain}\n\\bibliography{references}")
+                a = a.replace("\\bibliographystyle{plain}\n\\begingroup\n\\small\n\\raggedright\n\\bibliography{references}",
+                              "\\begingroup\n\\small\n\\raggedright\n\\bibliographystyle{plain}\n\\bibliography{references}")
                 a, n = re.subn(r"\\bibliographystyle\{plain\}\s*\\bibliography\{references\}",
                                lambda _: r"\input{references}", a)
                 if n != 1 or r"\bibliography{" in b:
