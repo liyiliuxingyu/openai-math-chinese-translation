@@ -1,0 +1,705 @@
+\section{分离树上的分配与秩数据}
+\label{sec:allocation}
+
+我们先解决一棵固定有限树上的分配问题。这一分配
+使用隐藏子树计数的条件分布。取
+其秩概率的凸函数，得到分给各子树的量的
+相容下界。将这些函数按规模作微小的调整，
+就提供了使这些量缓慢移动所需的松弛量。
+
+设 $\mathcal T$ 为一棵有限有根树，其叶节点的深度均为 $J$。
+以 $|v|$ 表示深度，并记 $i\prec v$ 表示 $i$ 是 $v$ 的子节点。
+固定 $r_j=r_0\tau^{-j}$，其中 $r_0>0$ 且 $\tau\ge2$。
+以 $d_T$ 表示叶节点上的度量，若两个不同叶节点的最近公共
+祖先深度为 $j$，则它们的距离为 $r_j$。在时刻 $t$，有 $k$ 个
+带标号的隐藏成员位于叶节点上，
+且要求服务一个叶节点 $x_t$，它对 $\mathcal F_t$ 已知。假设
+给定 $\mathcal F_t$ 后，以概率一至少有一个隐藏成员位于 $x_t$。
+令 $N_v(t)$ 表示 $v$ 的子树中的成员数，
+置 $m_v(t)=\E[N_v(t)\mid\mathcal F_t]$。记各带标号成员
+在相继时刻间行经的距离之和的期望为 $P$，
+其中包括从零时刻起的移动量。下文所有条件分布
+均可由已观测的历史获得。
+
+\begin{theorem}[受支配的树分配]\label{thm:allocation}
+存在绝对常数 $C_0,C_1$ 及 $\tau_0$，具有下述
+性质。当 $\tau\ge\tau_0$ 时，观测历史确定分配量
+$q_v(t)$，满足
+\begin{equation}\label{eq:allocation-constraints}
+ q_{\mathrm{root}}=k,\qquad
+ 0\le q_v\le C_0m_v,\qquad
+ \sum_{i\prec v}q_i\le q_v,\qquad q_{x_t}\ge1.
+\end{equation}
+此外，记 $\ell=1+\log(k+1)$，有
+\begin{equation}\label{eq:allocation-bound}
+ V:=\E\sum_{t\ge1}\sum_{v\ne\mathrm{root}}
+       r_{|v|-1}|q_v(t)-q_v(t-1)|
+ \le C_1\ell P+D_{\mathcal T}.
+\end{equation}
+这里的求和以所选的有限时限为止。有限常数
+$D_{\mathcal T}$ 仅依赖于固定的树、半径及 $k$，
+其选取可与输入分布、时限及历史的
+数目无关。初始分配并未预先指定。
+\end{theorem}
+
+证明见第~\ref{sec:allocation}--\ref{sec:allocation-finish} 节。
+
+在顶点 $v$ 处，局部任务是把它的分配量 $q_v$ 分给
+各子节点，同时不违反各自的服务下界。我们构造
+子节点的额度 $d_i$，再从这些额度中至少扣减 $(\sum_i d_i-q_v)_+$。
+额外的扣减使一部分质量停放在 $v$ 处。扣减的选择
+必须在后验分布波动时保持稳定。第~\ref{sec:proportions} 节
+构造这些选择，第~\ref{sec:allocation-finish} 节证明
+所得分配满足各自下界且移动缓慢。
+
+本节给出秩下界和额度。我们使用
+粗略估计来控制扣减规则的参数变化，
+并对最终额度作更精细的估计。只有粗略变差
+才会乘以对数量级的势函数斜率。区分这两项
+预算可以使定理中只保留一个 $\ell$ 因子。
+
+子树占用数的秩坐标也出现在
+文献 \cite[第~3.2 节]{BCLLM18} 的指派多胞体中。这里，它们是
+给定观测历史时隐藏比较对象的占用概率。
+对 $1\le a\le k$，定义秩概率及其滤波后的值为
+\[
+ p_{va}(t)=\Pr(N_v(t)<a\mid\mathcal F_t),\qquad
+ p^-_{va}(t)=\Pr(N_v(t-1)<a\mid\mathcal F_t).
+\]
+因此 $\E[p^-_{va}(t)\mid\mathcal F_{t-1}]=p_{va}(t-1)$。
+这个坐标的漂移为
+$\delta_t p_{va}=p_{va}(t)-p^-_{va}(t)$，有别于它在
+相继两次观测之间的全部变化量。对内部顶点 $v$ 处的星形，
+置
+\begin{equation}\label{eq:star-drift}
+ E_v=\E\sum_{t\ge1}\left(
+        \sum_{i\prec v}\sum_{a=1}^k|\delta_t p_{ia}|
+             +\sum_{a=1}^k|\delta_t p_{va}|\right).
+\end{equation}
+这些局部预算满足
+\begin{equation}\label{eq:rank-drift-tree}
+             \sum_{v\text{ 为内部顶点}}r_{|v|}E_v\le6P.
+\end{equation}
+事实上，对两个整数计数 $n,n'\in\{0,\ldots,k\}$，
+\[
+ \sum_{a=1}^k|\one_{\{n<a\}}-\one_{\{n'<a\}}|=|n-n'|.
+\]
+利用相继隐藏构型的耦合及条件
+期望，可以用相应的示性函数变化量来控制
+每个秩漂移。对所有星形求和时，一个深度为 $d$ 的非根顶点所获的权重至多为
+$r_{d-1}+r_d$。若一个带标号成员在两个叶节点之间移动，
+它们的最近公共祖先的深度为 $j$，则该成员的示性函数
+在严格位于该祖先下方的两条路径上发生变化。其计入的总量
+至多为
+\[
+ 2\sum_{d=j+1}^J(r_{d-1}+r_d)
+ \le\frac{2(1+\tau^{-1})}{1-\tau^{-1}}r_j\le6r_j.
+\]
+根处的计数为常数。对各成员求和，即证得
+式~\eqref{eq:rank-drift-tree}。
+
+\subsection{显式秩函数与相容的下界}
+
+\begin{lemma}[秩函数]\label{lem:rank-functions}
+存在绝对常数 $p_*,s_*,\epsilon_*>0$，满足 $p_*<s_*<1$，
+以及函数 $l^\beta:[0,1]\to[0,1]$，其参数范围为
+$3\le\beta\le3+\epsilon_*$，使得以下结论成立。
+\begin{enumerate}
+\item $l^\beta$ 是凸的且不增，等于 $1-\beta p$ 的区间为
+      $[0,p_*]$，在 $[0,s_*)$ 上为正，且在 $[s_*,1]$ 上为零。
+\item $l^\beta$ 关于 $\beta$ 是仿射的且不增，平方
+      根 $\sqrt{l^\beta}$ 具有公共的绝对 Lipschitz 常数。
+\item 若 $g(p)=-\partial_\beta l^\beta(p)$，则
+\begin{equation}\label{eq:rank-derivative}
+ \frac1{96}l^\beta(p)\le g(p)\le l^\beta(p)
+       \qquad(p\in[p_*/4,1]).
+\end{equation}
+\end{enumerate}
+可以取 $p_*=1/24$、$s_*=5/8$ 及 $\epsilon_*=1/100$。
+\end{lemma}
+
+\begin{proof}
+置 $t_*=s_*-p_*=7/12$，并令
+\[
+ A_*=\frac{18}{7},\qquad c_*'=\frac6{49},\qquad
+ d_*'=\frac{1152}{343},\qquad b_*'=c_*'+d_*'t_*=\frac{102}{49}.
+\]
+对于 $0\le z\le1/100$，定义
+\begin{equation}\label{eq:explicit-rank}
+ l^{3+z}(p)=
+ \begin{cases}
+  1-(3+z)p,&0\le p\le p_*,\\
+  (s_*-p)^2\bigl[A_*-z(c_*'+d_*'(p-p_*))\bigr],
+                                     &p_*\le p\le s_*,\\
+  0,&s_*\le p\le1.
+ \end{cases}
+\end{equation}
+由恒等式
+\[
+ A_*t_*^2=1-3p_*,\quad 2A_*t_*=3,\quad
+ c_*'t_*^2=p_*,\quad -2c_*'t_*+d_*'t_*^2=1
+\]
+可见，函数值和一阶导数均在 $p_*$ 处相接。
+由这些恒等式还可知，$g$ 在第一个区间上为 $p$，在第二个区间上为
+$(s_*-p)^2(c_*'+d_*'(p-p_*))$。
+
+记 $x=s_*-p$，则 $l^{3+z}$ 的中段表达式为
+\[
+            (A_*-zb_*')x^2+zd_*'x^3.
+\]
+它的两个系数非负，且 $A_*-zb_*'>2$。
+因此它在截断点之前为正，关于
+$p$ 的导数非正，且二阶导数为正。它的值和
+一阶导数在截断点处为零。结合在
+$p_*$ 处的相接性，就证明了全局凸性与单调性。
+在第一个区间上，该函数一致远离零，故其
+平方根的导数有界。在中间区间上，其平方
+根为
+$x\sqrt{A_*-zb_*'+zd_*'x}$，它的导数也有界，
+且关于 $z$ 一致。相接性与截断给出全局 Lipschitz 界。
+
+对于 $p\in[p_*/4,p_*]$，商
+$g(p)/l^{3+z}(p)=p/(1-(3+z)p)$ 介于 $1/96$ 和 $1$ 之间。
+在中间区间上，商为
+\[
+ \frac{b_*'-d_*'x}{A_*-zb_*'+zd_*'x},\qquad 0<x\le t_*.
+\]
+它至少为 $c_*'/A_*=1/21$，至多为
+$b_*'/(A_*-(1/100)b_*')<1$。超过截断点后，两函数均为零。
+这就证明了式~\eqref{eq:rank-derivative}。
+\end{proof}
+
+另固定一个取正值范围更宽的规模函数，并作如下定义
+\[
+ l^{\mathrm{siz}}(p)=\frac{(3/4-p)_+^2}{(3/4)^2},\qquad
+ L_v^\beta=\sum_{a=1}^k l^\beta(p_{va}),\qquad
+ M_v=\sum_{a=1}^k l^{\mathrm{siz}}(p_{va}).
+\]
+其平方根是 Lipschitz 的。两类函数在自变量为一时均为零，
+在自变量为零时均取值一。
+
+下面的比较使用
+Karamata 意义下的主序论证 \cite{Karamata32}。我们给出使用凸折线函数的证明，以明确
+比较的方向和填充的坐标所起的作用。
+
+\begin{lemma}[超可加性]\label{lem:superadditivity}
+对于每个内部顶点 $v$ 和每个容许的 $\beta$，
+\begin{equation}\label{eq:rank-superadditivity}
+ \sum_{i\prec v}L_i^\beta\le L_v^\beta,\qquad
+ \sum_{i\prec v}M_i\le M_v\le m_v.
+\end{equation}
+无须各子节点的计数相互独立。
+\end{lemma}
+
+\begin{proof}
+设有 $d$ 个子节点。将它们的 $dk$ 个秩概率汇集起来，
+按递增次序排列，得到向量 $x$。
+令 $y$ 为父节点的 $k$ 个依递增次序排列的秩概率，
+后接 $(d-1)k$ 个一。两向量的坐标总和一致，均等于 $dk-m_v$。
+若在前 $n$ 个坐标（取自 $x$）中，有 $n_i$ 个坐标来自子节点
+$i$，则可将它们选为该子节点的前 $n_i$ 个坐标。
+由于 $N_v=\sum_iN_i$，由条件期望得到
+\[
+ \sum_{b=1}^n x_b
+ =\sum_i\E[(n_i-N_i)_+\mid\mathcal F_t]
+ \ge\E[(n-N_v)_+\mid\mathcal F_t]
+ =\sum_{b=1}^n y_b.
+\]
+正是由于作了填充，最后一个恒等式对 $n>k$ 也成立。
+对每个实数 $b$，递增向量 $z$ 满足
+\[
+       \sum_a(b-z_a)_+
+       =\max_{0\le n\le dk}\left(nb-\sum_{a=1}^n z_a\right).
+\]
+因此，每个凸折线函数 $(b-p)_+$ 在 $x$ 上的和不大于
+它在 $y$ 上的和。仿射函数在二者上的和相等。每个凸的
+分段线性函数均为一个仿射函数加上这类折线函数的非负
+线性组合。用线性插值函数逼近连续凸函数，
+即可对该函数证明同样的
+比较。将其应用于 $l^\beta$ 和 $l^{\mathrm{siz}}$，
+填入的各个一贡献为零。最后，由凸性与端点值
+得到 $l^{\mathrm{siz}}(p)\le1-p$，且
+$\sum_a(1-p_{va})=m_v$。
+\end{proof}
+
+从现在起，置 $c_*=10^{-4}$，因而
+$100c_*<l^{\mathrm{siz}}(s_*)=1/36$。选取绝对常数 $c_\beta>0$
+充分小，使得
+$c_\beta(1+\log(1/c_*))\le\epsilon_*/2$，并定义
+\begin{equation}\label{eq:vertex-beta}
+ \beta_v=3+\frac{c_\beta}{\ell}
+                \log\frac{k}{\max(M_v,c_*)}.
+\end{equation}
+它属于 $[3,3+\epsilon_*/2]$，因为 $M_v\le k$，且
+$\log(k/c_*)/\ell\le1+\log(1/c_*)$。
+将沿树向下传递的不变量为
+\begin{equation}\label{eq:allocation-lower-bound}
+                         q_v\ge L_v^{\beta_v}.
+\end{equation}
+由超可加性，在父节点的
+参数 $\beta_v$ 处可得到各子节点的相容下界。由于 $M_i\le M_v$，子节点自身的参数
+满足 $\beta_i\ge\beta_v$，故它所需的下界不更大。
+所得的差就是为各子节点选取缓慢变化的分配量时
+可用的松弛量。我们将根据子节点的
+相对规模估计这个差。
+在根处，所有秩均为零，$M_{\mathrm{root}}=k$，且下界
+为 $k$。在所请求的叶节点处，$p_{v1}=0$，故下界
+至少为一。
+
+\subsection{带有有界仿射势函数的秩跟踪器}
+
+当信息揭示时，星形的输入可能
+显著波动。下面的跟踪器只对漂移计费，它会在
+决定是否刷新之前，利用带符号的滤波变化量。
+
+\begin{lemma}[秩跟踪]\label{lem:rank-tracking}
+设 $p_t,p_t^-\in[0,1]$ 满足
+$\E[p_t^-\mid\mathcal F_{t-1}]=p_{t-1}$，且令
+$\mathcal E=\E\sum_t|p_t-p_t^-|$。
+若 $f\ge0$，并且 $\sqrt f$ 的 Lipschitz 常数有绝对上界，
+则对 $0<\xi<1/2$，存在保持估计值 $\widehat f_t$ 满足
+\begin{equation}\label{eq:rank-relative-tracker}
+ (1+\xi)^{-1}f(p_t)\le\widehat f_t\le(1+\xi)f(p_t),\qquad
+ \E\sum_t|\widehat f_t-\widehat f_{t-1}|
+       \le\frac{C}{\xi}(\mathcal E+1).
+\end{equation}
+特别地，可以精确地跟踪零值。若保持估计值
+$\widehat p_t$ 在 $|p_t-\widehat p_{t-1}|>\delta$ 时刷新，
+则刷新次数的期望至多为
+$\delta^{-2}(\mathcal E+1)$。
+\end{lemma}
+
+\begin{proof}
+将参考值初始化为 $p^\circ=p_0$，保持 $f(p^\circ)$，直到
+上面给出的因子比较失效为止，然后将 $p^\circ$ 换成
+$p_t$。保持参考值时，采用
+\[
+ \Phi(p;p^\circ)=p(1-p)+(p-p^\circ)^2
+              =(1-2p^\circ)p+(p^\circ)^2.
+\]
+它关于 $p$ 是仿射的，取值于 $[0,1]$ 中，且斜率的绝对
+值至多为一。在每一步中，保持旧参考值，先计算它从
+$p_{t-1}$ 到 $p_t^-$ 的变化量，再计算它从 $p_t^-$ 到 $p_t$ 的
+变化量。前一变化量的条件期望为零，
+后一变化量至多为 $|p_t-p_t^-|$。此后重置参考值会使
+$\Phi$ 恰好减少 $(p_t-p^\circ)^2$。望远镜式相消得
+\begin{equation}\label{eq:rank-reset-credit}
+        \E\sum_{\text{重置}}(p_t-p^\circ)^2\le\mathcal E+1.
+\end{equation}
+
+若两个非负值 $a,b$ 不满足因子 $1+\xi$ 的比较关系，则
+\[
+ (\sqrt a-\sqrt b)^2
+ =|a-b|\frac{|\sqrt a-\sqrt b|}{\sqrt a+\sqrt b}
+ \ge \frac{\xi}{5}|a-b|.
+\]
+该不等式包括恰有一个值为零的情形。
+因此，由 $\sqrt f$ 的 Lipschitz 界，每次重置时都有
+$(p_t-p^\circ)^2\ge c\xi|f(p_t)-f(p^\circ)|$，
+从而证明式~\eqref{eq:rank-relative-tracker}。同一势函数也证明
+绝对阈值的断言，因为此时每次重置释放的量都大于
+$\delta^2$。在每一步都先计算滤波的影响，再
+检验是否重置。没有一个期望被限制在选定的重置事件上。
+\end{proof}
+
+将阈值为 $p_*/8$ 的绝对跟踪器应用于子节点的每个秩。
+当某个秩的保持估计值至多为 $p_*/2$ 时，称之为\emph{核心}秩。
+更新后，每个核心秩都有 $p\le5p_*/8$，每个非核心
+秩都有 $p>3p_*/8$，且每个满足 $p<p_*/4$ 的秩都是核心秩。
+令 $K_t$ 表示这个星形中在步骤 $t$ 改变的核心标志的数目，并置
+\begin{equation}\label{eq:core-data}
+ n_i=\#\{a:\text{$a$ 在 $i$ 处为核心秩}\},\quad
+ B_i=\sum_{a\text{ 是 }i\text{ 处的核心秩}}p_{ia},\quad
+ S=\sum_iB_i,\quad
+ f_i^\beta=\sum_{a\text{ 是 }i\text{ 处的非核心秩}}l^\beta(p_{ia}).
+\end{equation}
+称 \(f_i^\beta\) 为\emph{非核心}贡献或\emph{弹性}贡献。
+核心秩都落在每个秩函数的仿射部分，故
+\begin{equation}\label{eq:core-decomposition}
+ L_i^\beta=n_i-\beta B_i+f_i^\beta,\qquad
+       n_i+\sup_\beta f_i^\beta\le C M_i.
+\end{equation}
+对于第二个界，核心秩的贡献至少为
+$l^{\mathrm{siz}}(5p_*/8)>0$，这里计算的是对 $M_i$ 的贡献。只要 $l^\beta(p)$ 为正，
+就有 $p<s_*$，此时 $l^{\mathrm{siz}}(p)\ge1/36$，且 $l^\beta(p)\le1$。
+逐项使用这些界即可证明该断言，其中的常数为绝对常数。
+特别地，
+\begin{equation}\label{eq:inactive-rank-vanishing}
+ M_i\le10c_*\quad\Longrightarrow\quad
+ n_i=0\ \text{ 且 }\ L_i^\beta=f_i^\beta=0\ \text{对所有 $\beta$}.
+\end{equation}
+另外，若在秩经历滤波与漂移时保留旧标志，
+则按旧标志求和所得的结果总是满足 $B_i\le n_i^{\mathrm{old}}$，
+即使这些旧标志已不再对应于当前的小概率也是如此。
+在整体变更时将用到这个初等界。
+
+\subsection{粗略数据、活跃阶段及参数间隙}
+
+现在描述一个星形的局部调度。它使用每一步的
+最终秩，即滤波及漂移后的秩来计算估计值。
+所有基本项跟踪器在整个过程中都持续运行，
+包括子节点不活跃的时段以及下述调度
+重新启动之时。
+
+选取充分小的绝对规模容差 $\delta_s>0$，
+例如 $10^{-3}$。逐项跟踪 $M_i$，方法是
+以该容差应用引理~\ref{lem:rank-tracking}，并以
+$\widehat M_i$ 表示各估计值之和。子节点要么不活跃，此时 $a_i=0$，
+要么活跃。在 $\widehat M_i\ge5c_*$ 时开启非活跃子节点，
+并置 $a_i=\widehat M_i$。对于活跃子节点，
+当 $\widehat M_i\le2c_*$ 时将它关闭。否则，在活跃期间保持 $a_i$
+不变，直到按因子 $1+\delta_s$ 与 $\widehat M_i$ 的比较失效，
+再将 $a_i$ 换成 $\widehat M_i$。初始化采用同样的规则，
+在重叠范围内任选一个容许的状态。这些选择确保
+\begin{equation}\label{eq:active-size-accuracy}
+ \begin{gathered}
+ 0.9M_i\le a_i\le1.1M_i\quad\text{对活跃子节点},\qquad
+ M_i\ge c_*\quad\text{若活跃},\\
+ M_i\ge10c_*\quad\Longrightarrow\quad\text{活跃}.
+ \end{gathered}
+\end{equation}
+由式~\eqref{eq:inactive-rank-vanishing}，非活跃子节点没有核心
+秩，也没有正的秩下界。
+
+我们还为 $X_v=\max(M_v,c_*)$ 保持一个准确估计。
+为此，取一个可能更小的绝对容差 $\delta_p$，
+跟踪父节点的规模各项，并从下方以 $c_*$ 对它们的和进行截断，
+得到 $\widehat X_v$。将 $H_v$ 保持为其上一次的参考值，
+一旦因子 $1+\delta_p$ 的比较失效就刷新。则
+\[
+ (1+\delta_p)^{-2}X_v\le H_v\le(1+\delta_p)^2X_v.
+\]
+置
+\begin{equation}\label{eq:held-beta-upper}
+ X_v^{\mathrm{low}}=\max\{c_*,H_v/(1+\delta_p)^2\},\qquad
+ \beta^+=3+\frac{c_\beta}{\ell}\log\frac{k}{X_v^{\mathrm{low}}}.
+\end{equation}
+这里 $X_v^{\mathrm{low}}\le X_v\le k$，且
+$X_v^{\mathrm{low}}\ge X_v/(1+\delta_p)^4$。因此，对于任何指定的
+小绝对常数 $\epsilon>0$，只要选择 $\delta_p$ 充分小，就有
+\begin{equation}\label{eq:beta-upper-error}
+       \beta_v\le\beta^+\le\beta_v+\epsilon/\ell.
+\end{equation}
+该参数保持在允许的区间内，且仅当
+$H_v$ 刷新时才发生变化。
+
+每个\emph{阶段}始于一次\emph{整体变更}，在初始化时进行，
+并且只要 $\beta^+$ 变化，或者自该阶段开始以来保持的规模向量的累计 $\ell_1$ 变差
+超过 $A/100$，就执行一次整体变更。
+这里 $A=\sum_i a_i$ 在阶段开始时取值，并在整个阶段中保持。由空集转为
+非空集或由非空集转为空集时，总是开始一个新阶段。
+每次整体变更时，选择主导指标 $o$，条件是有
+$a_o\ge0.85A$ 且 $A>0$。它是唯一的。保持该标记，直到
+下一次整体变更。其他所有活跃指标，或者在没有标记时的所有活跃
+指标，称为常规指标。有主导指标时，
+常规指标也称为侧指标。在各个阶段的交界处，
+所有基本的规模跟踪器或秩跟踪器都不重新启动。
+
+在有标记的阶段内，令 $T_{\mathrm{side}}=\sum_{i\ne o}a_i$。
+在阶段开始时置 $U=T_{\mathrm{side}}$。随后保持 $U$，直到
+因子 $1+\delta_s$ 的比较（与 $T_{\mathrm{side}}$ 比较）失效，然后
+将它刷新为该侧指标总量。这也包括变为零或从零变为非零的情形。
+若有侧指标，则置 $u=U/A$，否则置 $u=0$。对活跃子节点，
+定义
+\begin{equation}\label{eq:gap-weights}
+ h_i=1+\max\{0,\log(A/a_i)\}\quad(i\text{ 为常规指标}),\qquad
+ h_o=u\quad(o\text{ 为主导指标}).
+\end{equation}
+活跃域为空时，无须这些参数。
+
+最后，为有标记的子节点准备一个粗略尺度。独立于下文
+所用的精细估计，以容差跟踪每个子节点的各个秩值
+$l^3(p_{ia})$，所取容差为 $\delta_s$，并将估计值记为
+$\widehat l^{\mathrm{coarse}}_{ia}$。有主导指标时，置
+\begin{equation}\label{eq:dominant-scale-definition}
+             D=\sum_{a\text{ 是 }o\text{ 处的非核心秩}}
+                       \widehat l^{\mathrm{coarse}}_{oa};
+\end{equation}
+无主导指标时置 $D=0$。所有这些逐项跟踪器都在
+每个子节点和每个秩上运行，即使其估计值目前
+没有用于 $D$ 也如此。
+
+下面精确列出粗略计费的各项。用
+$a_i^-,a_i^+$ 表示一个步骤中的旧、新保持规模，
+其他保持量也采用类似的记号。此处列出的这些上标指的是
+步骤结束时的状态，与滤波后的隐藏构型相区别。
+令 $\mathcal W_v$ 为初始化后的整体步骤集，
+$\mathcal H_v$ 为刷新 $H_v$ 的步骤集，
+$\mathcal U_v$ 为刷新 $U$ 的非整体步骤集。
+定义非负费用
+\begin{equation}\label{eq:coarse-charge-definition}
+\begin{aligned}
+ C_{v,t}={}&K_t+
+    \sum_{i:a_i^-\ne a_i^+}(a_i^-+a_i^+)
+    +\one_{\{t\in\mathcal H_v\}}(H_v^-+H_v^+)\\
+ &+\one_{\{t\in\mathcal W_v\}}\sum_i(a_i^-+a_i^+)
+    +\one_{\{t\in\mathcal U_v\}}
+                    (T_{\mathrm{side}}^-+T_{\mathrm{side}}^+)
+    +|D^+-D^-|.
+\end{aligned}
+\end{equation}
+这个表达式中的侧指标总量，在非整体步骤中按
+不变的主导标记计算。对 $U$ 所作的整体变更，包括
+标记的变化，均由前一项中的整体总量支付。
+
+\begin{lemma}[粗略预算与参数间隙]\label{lem:parameter-gaps}
+上述数据满足下式，其中 $C$ 为绝对常数，有限常数
+$D_v^{\mathrm{data}}$ 只依赖于固定的星形及 $k$，
+\begin{equation}\label{eq:coarse-data-budget}
+             \E\sum_t C_{v,t}\le C E_v+D_v^{\mathrm{data}}.
+\end{equation}
+这一常数对分布及时限一致。每个活跃子节点都满足
+\begin{equation}\label{eq:parameter-gap}
+        0\le h_i\le C\ell,\qquad
+        \beta_i-\beta_v\ge\frac{c_g h_i}{\ell}
+\end{equation}
+其中 $c_g>0$ 是绝对常数。若存在主导指标及侧指标，
+则 $0<u<1/4$，且记 $H=1+\log(1/u)$，每个侧指标都满足
+$h_i\ge cH$，其中 $c>0$ 为绝对常数。
+另外，$n_i+B_i+\sup_\beta f_i^\beta\le C a_i$ 在活跃
+子节点处成立，在非活跃子节点处，上述各量均为零。
+\end{lemma}
+
+\begin{proof}
+下面给出摊还分析的细节，因为在每次小幅刷新时都支付一个
+较大的规模会使预算不足。将引理~\ref{lem:rank-tracking} 对固定的一组
+规模项求和，可得其估计值的期望总
+变差以 $CE_v$ 加上一个固定的初始化
+常数为界。它以同样方式控制 $\E\sum_tK_t$。各常数可以依赖于
+固定的绝对容差，但决不依赖于 $k$ 或节点度数。
+
+对于标量估计值 $x$，若其保持的参考值为 $b>0$，则在
+因子 $1+\delta$ 的比较失效时有
+\[
+             b+x\le(1+2/\delta)|x-b|.
+\]
+最后的差以 $x$ 自上次设置参考值以来的变差为界，
+这些区间互不相交。这就支付了
+$a_i$ 的全部活跃到活跃的变化，以及 $H_v$ 的全部变化。
+在一段关闭期后开启某个子节点的费用为它的新规模，从
+前一个至多为 $2c_*$ 的值变到一个至少为
+$5c_*$ 的值所产生的变差可以支付这笔费用。首次发生这种事件时，也可使用初始化费用。
+对于关闭操作，若上一次保持的规模超过 $4c_*$，则自设置该值
+以来的变差可以支付这笔费用，因为新的估计值至多为 $2c_*$。
+否则，费用至多为 $4c_*$，它可由以下历程支付，
+即从该开启期开始时的至少 $5c_*$ 到结束时的至多 $2c_*$。
+在后面这些论证中，每个开启期和关闭期都只使用一次。
+它们与标量刷新区间
+只有有界重数的重叠。这样就证明了所有
+$a_i$ 改变的费用的预算。从下方以 $c_*$ 截断父节点的和
+不会增加其变差，故同样的论证适用于 $H_v$。
+
+当 $\beta^+$ 变化时，新旧活跃总量都至多为
+$C(X_v^-+X_v^+)\le C(H_v^-+H_v^+)$，因而由该次
+父节点刷新支付。对于由向量变差检验触发的整体事件，
+令 $R$ 为自上一阶段开始以来的累计变差，
+令 $A$ 为该阶段的初始总量。旧总量至多为
+$1.01A$，新总量至多为 $1.01A+R$，且 $R>A/100$。
+因而两者之和至多为 $203R$。分配给
+相继各阶段的变差区间互不相交。若 $A=0$，则新总量
+至多为 $R$，同一结论仍然成立。当有父节点刷新介入时，
+放弃尚未使用的变差额度，不会增加额度的
+总使用量。这就证明了整体预算。
+
+在固定的有标记阶段内，$T_{\mathrm{side}}$ 的变差至多为
+$\sum_i|\Delta a_i|$。标量的相对刷新论证用自上一次设置以来的变差
+支付每次 $U$ 刷新。实际的旧
+侧指标总量与该参考值相差的因子不超过 $1+\delta_s$，故
+新旧侧指标总量之和具有同样的界。这包括经过零的
+情形，此时由变差支付正的参考值或正的
+新总量。在整体变更时设置 $U$ 则由整体
+总量支付。因此，所述的各项费用均可支付。
+
+在非整体步骤中，主导指标不变。
+式~\eqref{eq:dominant-scale-definition} 的变差至多为
+各项粗略估计值的变差之和加上 $CK_t$，因为改变一个标志会插入或
+删去一项，每项至多为一。在整体步骤中，其新旧两个值
+都至多为 $C(a_o^-+a_o^+)$，相应标记不存在时将对应的项解释为
+零。这是由相对估计和
+式~\eqref{eq:core-decomposition} 得到的。整体总量支付这些变化。
+这就证明了式~\eqref{eq:coarse-data-budget}。
+
+考虑间隙。对于一个满足 $A>0$ 的阶段，在其每个状态下，当前的活跃
+总量都在 $[0.99A,1.01A]$ 内。在无标记阶段，每个子节点均满足
+$a_i\le0.86A$。在有标记阶段，被标记者的规模至少为 $0.84A$，
+侧指标总量至多为 $0.16A$，特别地，被标记者保持
+活跃。因此每个常规子节点都满足 $a_i\le0.86A$。
+由式~\eqref{eq:active-size-accuracy} 及超可加性，
+\begin{equation}\label{eq:size-log-comparison}
+ \frac{M_v}{M_i}\ge
+ 1+\frac9{11}\frac{\sum_{j\ne i,\ a_j>0}a_j}{a_i}
+ \ge1+\frac9{11}\left(\frac{0.99A}{a_i}-1\right).
+\end{equation}
+对于 $x=A/a_i\ge1/0.86$，最后一个表达式的对数
+至少为 $c(1+\log x)$，其中 $c>0$ 是绝对常数。为看出一致性，注意
+该对数与 $1+\log x$ 的比值在这个区间上连续且为正，
+并在 $x\to\infty$ 时趋于一。在足够靠后的尾部，它至少
+为 $1/2$，而在余下的紧区间上，它具有
+正的最小值。这就证明了常规情形的比较。
+对于主导子节点，利用
+式~\eqref{eq:size-log-comparison} 中的第一个不等式以及比较关系
+$T_{\mathrm{side}}\asymp U$ 和 $a_o\le1.01A$，得
+\[
+                 \log(M_v/M_o)\ge cU/A=cu.
+\]
+这里 $u\le(1+\delta_s)0.16<1/4$，故 $\log(1+cu)\ge c'u$。
+若无侧指标，则 $u=0$，因而所断言的不等式自动成立。
+
+对于每个活跃子节点，$M_i\ge c_*$ 且 $M_v\ge M_i$，故
+式~\eqref{eq:vertex-beta} 中的截断在两个顶点处都不起作用。因此
+\[
+               \beta_i-\beta_v
+                  =\frac{c_\beta}{\ell}\log(M_v/M_i),
+\]
+这就证明了式~\eqref{eq:parameter-gap} 中的间隙。
+活跃子节点的保持规模具有绝对正常数下界，
+且 $A\le1.1k$，这就证明了 $h_i\le C\ell$。在侧指标处，
+$a_i\le T_{\mathrm{side}}\le(1+\delta_s)uA$，故
+\[
+ h_i\ge1+\log(1/u)-\log(1+\delta_s)\ge H/2.
+\]
+关于核心数据与弹性数据的最后几个界由
+式~\eqref{eq:core-decomposition}、$B_i\le n_i$ 和
+式~\eqref{eq:active-size-accuracy} 得出。非活跃情形见
+式~\eqref{eq:inactive-rank-vanishing}。
+\end{proof}
+
+\subsection{精细上限及其单独的预算}
+
+下一节构造的比例只会用到
+以上粗略数据及原始的核心和 $B_i$。下述更精细的
+估计只用于最终的分配。为使
+定理中只出现一个因子
+$\ell$，必须使其变差不进入比例势函数，见定理~\ref{thm:allocation}。
+
+常规子节点处的参数间隙留出了跟踪其弹性
+贡献的空间，使之介于 $f_i^{\beta_i}$ 和 $f_i^{\beta_v}$ 之间。而被标记的
+子节点的间隙在同一星形的侧子节点总质量趋于
+零时可以任意小。因此，对于该子节点，我们使用一个略高的近似值。
+第~\ref{sec:proportions} 节解释这种不对称性如何改变
+扣减规则。
+
+\begin{lemma}[上限]\label{lem:caps}
+给定充分小的绝对常数 $\epsilon_b>0$，可选取其余
+绝对容差，使得存在上限
+$d_i=n_i+b_i$，它在非活跃子节点处为零，且满足
+\begin{equation}\label{eq:cap-feasibility}
+ \begin{aligned}
+ f_i^{\beta_i}\le b_i\le f_i^{\beta_v}
+                                      &&(i\text{ 为常规指标}),\\
+ T:=f_o^{\beta_v}\le b_o\le(1+\epsilon_b/\ell)T,
+ \qquad c_DT\le D\le C_DT
+                                      &&(o\text{ 为主导指标}).
+ \end{aligned}
+\end{equation}
+这里 $c_D,C_D>0$ 是绝对常数，其选取与
+$\epsilon_b$ 和精细容差均无关。特别地，$D=0$ 当且仅当
+$T=0$。在每个子节点处，$d_i\le C M_i\le C m_i$。
+在整体变更之外，它们的变差满足
+\begin{equation}\label{eq:fine-cap-budget}
+ \E\sum_{t\notin\mathcal W_v}\sum_i|d_i(t)-d_i(t-1)|
+          \le C\ell E_v+D_v^{\mathrm{cap}},
+\end{equation}
+其中 $D_v^{\mathrm{cap}}$ 对分布与时限一致。
+在整体变更处，新旧上限之和以 $C$ 倍的
+新旧活跃总量之和为界。
+\end{lemma}
+
+\begin{proof}
+对每个秩，在两个端点参数 $3$ 与 $3+\epsilon_*$ 处，
+分别运行容差为 $\rho/\ell$ 的相对跟踪器，其中
+$\rho>0$ 是待选取的一个小绝对常数。
+用将
+$\beta^+$ 表示成这两个端点的凸组合的系数对其估计值作插值，再对
+子节点 $i$ 处当前所有非核心秩求和。将结果称为 $\widetilde f_i$。
+由关于 $\beta$ 的仿射性及相对端点估计得
+\[
+ (1+\rho/\ell)^{-1} f_i^{\beta^+}
+       \le\widetilde f_i\le(1+\rho/\ell)f_i^{\beta^+}.
+\]
+每个非核心秩都有 $p>3p_*/8$，故
+式~\eqref{eq:rank-derivative} 对其适用。结合
+式~\eqref{eq:beta-upper-error}，这就给出
+\begin{equation}\label{eq:flex-estimate-error}
+       |\widetilde f_i-f_i^{\beta_v}|
+          \le\frac{e}{\ell}f_i^{\beta_v},\qquad
+                      e\le C(\rho+\epsilon).
+\end{equation}
+例如，
+$f_i^{\beta_v}-f_i^{\beta^+}
+=(\beta^+-\beta_v)\sum_{\mathrm{noncore}}g(p_{ia})
+\le(\epsilon/\ell)f_i^{\beta_v}$。
+若真实的和为零，则两个端点的估计值都恰为零，因而
+插值后的和也恰为零，因为所有函数都有
+相同的截断点。
+
+对常规子节点，$h_i\ge1$，并且由参数间隙得到
+\begin{equation}\label{eq:regular-flex-slack}
+ f_i^{\beta_i}
+ =f_i^{\beta_v}-(\beta_i-\beta_v)
+                  \sum_{\mathrm{noncore}}g(p_{ia})
+ \le(1-\gamma/\ell)f_i^{\beta_v},
+             \qquad \gamma=c_g/96>0.
+\end{equation}
+选取一个绝对常数
+$0<\lambda_b\le\min\{\gamma/4,\epsilon_b/4,1/4\}$，
+然后取 $\rho,\epsilon$ 充分小，使得 $e$ 在
+式~\eqref{eq:flex-estimate-error} 中至多为 $\lambda_b/4$。
+定义
+\[
+ b_i=(1-\lambda_b/\ell)\widetilde f_i\quad(i\text{ 为常规指标}),
+ \qquad
+ b_o=(1+\lambda_b/\ell)\widetilde f_o\quad(o\text{ 为主导指标}).
+\]
+对常规子节点，上方估计值至多为 $f_i^{\beta_v}$，
+因为 $e\le\lambda_b$。下方估计值至少为
+$(1-(\lambda_b+e)/\ell)f_i^{\beta_v}$，它支配
+式~\eqref{eq:regular-flex-slack} 中的界。对主导子节点，
+$(1+\lambda_b/\ell)(1-e/\ell)\ge1$，并且
+$(1+\lambda_b/\ell)(1+e/\ell)\le1+\epsilon_b/\ell$。
+这就证明了对上限的比较。
+
+在非核心范围内，由式~\eqref{eq:rank-derivative} 还可得
+\[
+ l^{\beta_v}\le l^3
+       =l^{\beta_v}+(\beta_v-3)g
+       \le(1+\epsilon_*)l^{\beta_v}.
+\]
+因此，定义 $D$ 的粗略跟踪器满足
+\[
+ (1+\delta_s)^{-1}T\le D
+       \le(1+\delta_s)(1+\epsilon_*)T.
+\]
+这些选取给出所断言的 $c_D,C_D$，并说明二者的值在
+所有精细参数之前就已确定。界 $d_i\le C M_i$ 由
+式~\eqref{eq:core-decomposition} 和相对估计得到。
+
+还须核算变差。将引理~\ref{lem:rank-tracking}
+用于容差 $\rho/\ell$，则所有端点估计值的变差之和可由
+$C\ell E_v$ 加一个固定常数支付。在非整体
+步骤中，$\beta^+$ 和主导标记不变，故相应的
+插值系数及因子 $1\pm\lambda_b/\ell$
+均固定。改变非核心集的代价至多为 $CK_t$，
+$n_i$ 的变差也如此。非活跃子节点的真实端点值为零，
+因而端点估计值为零，所以将其上限置零
+不会在上述各项和标志的变化之外再增加变差。
+这就证明了式~\eqref{eq:fine-cap-budget}。在整体步骤中，
+$d_i^-+d_i^+\le C(a_i^-+a_i^+)$，包括非活跃时的零值在内，
+求和就证明了剩下的断言。
+\end{proof}
+
+本节的所有加性项都来自有界的势函数
+及固定个数秩跟踪器的有界初始化费用。
+在固定的有限树上，每个顶点仅有 $k$ 个秩。
+在阶段改变或树标号重新出现时，都不会重新初始化
+逐项跟踪器。因此其总加性额度对
+每种分布和时限一致。粗略额度
+式~\eqref{eq:coarse-data-budget} 与精细额度
+式~\eqref{eq:fine-cap-budget} 是分开的，只有前者要
+乘以下一节势函数的 $O(\ell)$ 量级斜率。
+
+余下的构造从上限 $d_i$ 出发，将
+所需的扣减量 $\bigl(\sum_i d_i-q_v\bigr)_+$ 分摊给各子节点。
+星形的参数、标志和比例跟踪器均可用
+它自己的秩输入更新，此时无须知道 $q_v$。接下来，
+将实际分配量从根开始向下传递。

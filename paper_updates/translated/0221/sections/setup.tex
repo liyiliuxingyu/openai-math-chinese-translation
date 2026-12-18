@@ -1,0 +1,102 @@
+\section{固定向量表述}\label{sec:setup}
+
+在全文中，$M=(E,\mathcal I)$ 是一个有限带标号拟阵。对 $X\subseteq E$，
+它的秩 $\rk(X)$ 是 $X$ 的独立子集的最大基数，
+$\cl(X)=\{e\in E:\rk(X\cup\{e\})=\rk(X)\}$ 是它的闭包。
+闭集等于其闭包。称 $X$ 张成 $A$，若 $A\subseteq\cl(X)$。
+用 $L=\cl(\varnothing)$ 表示环的集合，并置
+\[
+ \rk(A\mid P)=\rk(A\cup P)-\rk(P),\qquad
+ \OPT_M(w)=\max_{I\in\mathcal I}\sum_{e\in I}w_e.
+\]
+在闭包内、秩的自变量中或闭集上的映射中，集合的和表示
+它们的并。称一个集合相对于 $P$ 独立，若它相对于 $P$ 的条件秩
+等于其基数。我们自始至终固定标号的一个全序。
+
+我们先考虑一个初始时隐藏的、确定的非负权重向量 $w$。
+在标号到达之前，规则抽取遮罩 $B_0\subseteq E$，
+它独立于 $w$，规则由此获知 $w$ 在 $B_0$ 上的值。规则必须拒绝
+$B_0$ 中的每个标号。对其余标号，规则在标号到达时获知其权重。遮罩可以是
+规则完整初始随机种子 $R$ 的函数。用
+$A(w,R,\pi)$ 表示规则在排列 $\pi$ 下所接受的集合。
+
+\begin{proposition}\label{prop:hidden}
+在固定向量表述下，存在一个可测规则，它对每个
+实现和每个排列都可行，且对每个 $w\in[0,\infty)^E$ 都满足
+\begin{equation}\label{eq:hidden-guarantee}
+ \Ex_R\left[\min_{\pi}\sum_{e\in A(w,R,\pi)}w_e\right]
+ \ge 2^{-293}\OPT_M(w).
+\end{equation}
+其揭示遮罩在看到任何权重之前就已选定。
+\end{proposition}
+
+式~\eqref{eq:hidden-guarantee} 中取最小值的运算位于期望之内。
+特别地，对手可以对每个种子选择不同的次序。
+下文所有估计都针对固定的 $M,w$。在条件期望中，我们略去这些确定的
+对象。
+
+在舍弃的观测集上使用样本，在其补集上
+使用实际取值，这种模拟是
+Azar、Kleinberg 和 Weinberg~\cite[第 3 节]{AKW14} 的有限信息归约的基础。类似的
+样本与取值之间的对称性也见于
+Rubinstein、Wang 和 Weinberg~\cite[第 3 节]{RWW20} 以及 Caramanis
+等人~\cite[第 2、6 节]{CDF22} 的成对抽取分析。在这里，遮罩可以依赖于
+整个种子，且在转移时必须保留
+期望内的最小值。我们直接验证这些要求。
+
+\begin{lemma}[单样本模拟]\label{lem:simulation}
+由满足式~\eqref{eq:hidden-guarantee} 的可测固定向量规则，可得到
+一个可测单样本规则，它面对
+定理~\ref{thm:main} 的对手时具有相同的竞争比。
+\end{lemma}
+\begin{proof}
+独立于样本向量和取值向量 $S,V$ 抽取该规则的完整种子。
+为作分析，定义
+\[
+ w_e^{\mathrm{glue}}=
+ \begin{cases}S_e,&e\in B_0(R),\\ V_e,&e\notin B_0(R).\end{cases}
+\]
+给定任一种子，要使用哪些副本就已固定。由
+$S_e,V_e$ 相互独立且分布相同可得
+\[
+ \mathcal L(w^{\mathrm{glue}}\mid R)
+       =\bigotimes_{e\in E}D_e.
+\]
+因此 $w^{\mathrm{glue}}$ 独立于完整种子且
+与 $V$ 同分布。实现固定向量规则时，$S_e$ 仅在其揭示遮罩上
+使用，对其他标号则在其到达时使用 $V_e$。忽略未用到的样本，
+并且不使用已揭示标号的在线取值，直接拒绝这些标号。对每组固定的
+$S,V,R$ 和每个排列，按到达顺序归纳可知，此次
+执行所接受的集合恰为 $A(w^{\mathrm{glue}},R,\pi)$，
+每个被接受的权重都是其实际在线取值。
+
+因此，无论对手如何选择 $\pi$，即使这一选择依赖于
+所有未用到的样本和取值，规则的报酬也至少为
+$\min_{\pi'}\sum_{e\in A(w^{\mathrm{glue}},R,\pi')}w_e^{\mathrm{glue}}$。
+利用拼接向量与种子的独立性对式~\eqref{eq:hidden-guarantee} 作
+积分，即得所需不等式。非负积分
+无须进一步的矩假设即成立，而由可行性知
+报酬不超过 $\OPT_M(V)$，后者的期望有限。
+\end{proof}
+
+\subsection{拟阵的基本事实}
+
+独立集族包含 $\varnothing$，对取子集封闭，且
+满足增广公理，即对任意 $I,J\in\mathcal I$，若 $|I|<|J|$，则存在某个
+$e\in J\setminus I$ 使得 $I\cup\{e\}\in\mathcal I$。
+集合 $X$ 的基是 $X$ 的极大独立子集。
+我们仅用到秩和闭包，故论证也适用于不可表示的
+拟阵。增广公理蕴含给定集合的所有极大
+独立子集的大小相同，且独立集
+可扩充为更大集合的基。秩是次模的，
+\begin{equation}\label{eq:rank-submodular}
+ \rk(A)+\rk(B)\ge\rk(A\cup B)+\rk(A\cap B).
+\end{equation}
+事实上，将 $A\cap B$ 的一个基扩充为 $A$ 的一个基，再扩充为 $A\cup B$ 的一个基，
+后一次扩充使用 $B\setminus A$ 的元素。起初的交集的基
+与最后加入的这些元素一起在 $B$ 中独立，这就证明了不等式。
+由此可知，$\rk(Z\mid P)$ 随 $P$ 增大而递减。闭包运算递增
+且幂等，加入已被张成的元素既不改变秩也不改变
+闭包。特别地，扫描一个集合，贪心地接受
+使相对于固定基底 $P$ 的秩增加的元素，这就选出了一个相对于 $P$ 独立、
+大小为 $\rk(Z\mid P)$ 的集合，且它张成整个 $Z$（相对于 $P$）。

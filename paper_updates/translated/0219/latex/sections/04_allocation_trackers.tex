@@ -1,0 +1,623 @@
+\section{变化的定义域上的缓变比例}
+\label{sec:proportions}
+
+我们继续在一个固定的星形 $v$ 上进行构造，使用
+引理~\ref{lem:parameter-gaps} 和引理~\ref{lem:caps} 中的参数。
+要从上限 $d_i$ 中扣减一些量来适应父节点的分配量。本节
+为这些扣减构造比例。构造仅依赖于
+该星形已观测的秩的后验分布及保持参数，
+父节点分配量 $q_v$ 并非输入。
+
+记 $I$ 为活跃子节点集。在比较不同时刻时，将所有向量用零
+扩充到固定的子节点集上。回顾
+$B_i$ 为带核心标志的当前秩概率之和，
+$S=\sum_i B_i$，且非活跃子节点没有核心标志。
+若标记了一个主导子节点 $o$，则称其余活跃子节点为
+侧子节点。对于常规子节点及带有侧子节点的被标记子节点，
+相应的保持参数分别满足
+\begin{equation}\label{eq:proportion-parameter-facts}
+\begin{gathered}
+  1\le h_i\le C\ell\quad(i\text{ 为常规指标}),\qquad
+  h_o=u=U/A\in(0,1),\qquad H=1+\log(1/u),\\
+  h_i\ge cH\quad(i\text{ 为侧指标}),\qquad
+  \sum_{i\text{ 为常规指标}}e^{-h_i}\le
+  \begin{cases} C,&\text{无主导子节点},\\ Cu,&\text{有主导子节点}.
+  \end{cases}
+\end{gathered}
+\end{equation}
+最后一个断言由 $e^{-h_i}\le a_i/A$ 及
+$U$ 与侧指标总量的比较得到。这些事实在各阶段始终成立。
+当 $I$ 为空集时，无须选择比例。当 $I=\{o\}$ 时，
+我们使用 $\alpha_o=1$、$u=h_o=0$，且没有侧向量。此时将
+下述两个势函数均定义为零。特别地，我们决不会
+在 $u=0$ 时计算含它的分母。
+
+\subsection{扣减约束与单纯形跟踪器}
+
+固定充分小的绝对常数 $c_t>0$，并置
+$\eta_i=c_t h_i/\ell$。对于非空的活跃域，我们要求
+\begin{equation}\label{eq:alpha-feasibility}
+  \alpha_i\ge0,\qquad \sum_{i\in I}\alpha_i=1,
+  \qquad S\alpha_i\le(1+\eta_i)B_i\quad(i\in I).
+\end{equation}
+当定义域为单元素集时，此条件自动成立。
+
+为看出容差 $\eta_i$ 的作用，暂时固定任意父节点
+分配量 $q_v\ge L_v^{\beta_v}$。将超额
+$R_0=(\sum_i d_i-q_v)_+$ 按比例 $\alpha$ 扣减，就会得到
+$q_i=d_i-R_0\alpha_i$。由上限的界及超可加性可得
+\[
+ R_0\le\beta_v S+e_o,\qquad
+ 0\le e_o:=b_o-f_o^{\beta_v}\le\epsilon_b f_o^{\beta_v}/\ell,
+\]
+其中无标记子节点时 $e_o=0$。当 $S>0$ 时，常规子节点
+的扣减量因而至多为
+$(\beta_v+e_o/S)(1+\eta_i)B_i$。其中的 $\beta_v B_i$ 一项
+已经由核心分解
+$L_i^{\beta_v}=n_i-\beta_v B_i+f_i^{\beta_v}$ 所允许。
+参数间隙 $\beta_i-\beta_v$ 可以支付额外的系数，
+只要 $S$ 至少为主导子节点的弹性质量的某个固定倍数，
+而该质量与 $D$ 相当。在被标记的子节点处，误差 $e_o$
+本身可以从其上限中扣除，因为 $\alpha_o\le1$。
+
+当 $S$ 相对于 $D$ 较小时，比值 $e_o/S$ 未必
+受控。这时我们先选择侧子节点的扣减量 $\omega_i$，再把
+父节点的剩余量在上限 $d_o$ 允许的范围内分给被标记子节点。
+由超可加性，在施加上限之前，该子节点所得的剩余量以下式为下界
+\[
+             L_o^{\beta_v}
+                  +\sum_{i\ne o}(\omega_i-\beta_v B_i).
+\]
+因此，只需使侧子节点扣减量相对于
+$\beta_v B_i$ 的带符号总差额以 $uD/\ell$ 的某个小倍数为上界，
+被标记子节点的弹性松弛量就能支付这一误差。扣减量还须不超过
+$\beta_iB_i$，以保持侧子节点的下界。下文的侧跟踪器
+构造 $w$ 使得 $\omega_i=Dw_i$ 兼具这两个性质。
+第~\ref{sec:allocation-finish} 节验证两个输出规则，
+包括涉及零值的各种情形，并通过对
+$S$ 与 $D$ 作范围重叠的比较在两者之间选择。
+
+接近主导的情形也会改变单纯形跟踪器本身。被标记
+子节点的参数间隙可能仅为 $u/\ell$ 量级，因而迫使
+$\eta_o=c_tu/\ell$。其势函数在
+$u\downarrow0$ 时必须仍然有效，下述不同的分母保证了这一点。
+我们还会在 $\alpha_o=1$ 处对其原函数作归一化，以便改变
+$u$ 时的代价与侧子节点的规模成正比，而无须与
+主导子节点的整个规模成正比。
+
+在每个非单元素的定义域上，对于 $y\ge0$，置
+\begin{equation}\label{eq:proportion-denominators}
+  F_i(y)=\frac{(h_i+y)^2}{h_i}\quad(i\text{ 为常规指标}),
+  \qquad F_o(y)=u+Hy(1+y)\quad(o\text{ 被标记}).
+\end{equation}
+
+\begin{lemma}[分母的一致估计]\label{lem:denominators}
+对上述每个非单元素的定义域，有
+\begin{equation}\label{eq:denominator-estimates}
+  \int_0^\infty\frac{dy}{F_i(y)}\le C,
+  \qquad
+  \sum_{i\in I}\alpha_i F_i\bigl(\log(1/\alpha_i)\bigr)
+       \le C\sum_{i\in I}\alpha_i h_i
+\end{equation}
+其中 $\alpha$ 可以是相应单位单纯形中的任意向量。若 $\alpha_i=0$，
+相应的项理解为它的连续延拓，即零。所有常数在
+$u$ 趋于零时都是一致的。
+\end{lemma}
+
+\begin{proof}
+常规情形的积分等于 $1$。对被标记的子节点，在 $1$ 处拆分，
+\[
+ \int_0^1\frac{dy}{u+Hy(1+y)}
+   \le \frac{\log(1+H/u)}H,
+ \qquad
+ \int_1^\infty\frac{dy}{u+Hy(1+y)}\le\frac1H.
+\]
+由于 $\log(1/u)=H-1$，且
+$\log(1+H/u)\le H-1+\log(1+H)\le2H$，这些界都是绝对的。
+
+对于第二个断言，在正坐标处令 $y_i=\log(1/\alpha_i)$。
+若 $i$ 为常规指标且 $y_i\le4h_i$，则该坐标的贡献
+至多为 $25\alpha_i h_i$。若 $y_i>4h_i$，则 $h_i\ge1$ 且
+\[
+ e^{-y_i}\frac{(h_i+y_i)^2}{h_i}
+       \le C e^{-y_i}y_i^2
+       \le C e^{-y_i/2}\le C e^{-h_i}.
+\]
+因此，无标记子节点时常规项的尾部至多为 $C$，
+有标记子节点时至多为 $Cu$。在无标记子节点时，
+$\sum_i\alpha_i h_i\ge1$，足以支付该尾部。
+
+有标记子节点时，利用初等不等式
+$e^{-y}y(1+y)\le C(1-e^{-y})$，它对所有 $y\ge0$ 成立。
+可得下式，包括端点 $\alpha_o=0$ 的情形，
+\[
+ \alpha_o F_o\bigl(\log(1/\alpha_o)\bigr)
+       \le C\{\alpha_o u+H(1-\alpha_o)\}.
+\]
+由式~\eqref{eq:proportion-parameter-facts}，
+$\sum_i\alpha_i h_i$ 乘一个绝对常数因子就能控制最后这个
+表达式。它乘一个绝对常数因子也能控制 $u$，因为它的主导
+项贡献为 $\alpha_o u$，而侧项贡献至少为
+$cH(1-\alpha_o)\ge cu(1-\alpha_o)$。这就支付了常规项的尾部，
+证明完成。
+\end{proof}
+
+对保持参数和非负向量 $B$，记
+$S=\sum_i B_i$，定义
+\begin{equation}\label{eq:alpha-primitive}
+\begin{aligned}
+ g_i^\alpha(a;B)
+   &=C_\alpha\ell\int_0^a
+       \frac{S-(1+\eta_i)B_i/s}{F_i(\log(1/s))}\,ds
+       &&(i\text{ 为常规指标}),\\
+ g_o^\alpha(a;B)
+   &=C_\alpha\ell\int_1^a
+       \frac{S-(1+\eta_o)B_o/s}{F_o(\log(1/s))}\,ds,
+       &&(o\text{ 被标记}),\\
+ G^\alpha(\alpha;B)&=\sum_{i\in I}g_i^\alpha(\alpha_i;B).
+\end{aligned}
+\end{equation}
+在零处的反常积分收敛，这是由代换
+$y=\log(1/s)$ 及引理~\ref{lem:denominators} 得到的。
+因此这些函数可连续延拓到整个
+单纯形。这里既未断言也无须关于 $\alpha$ 的凸性。
+
+我们记录参数改变时所需的界。以下估计对
+$\alpha$ 一致成立，
+\begin{equation}\label{eq:alpha-input-slopes}
+ |G^\alpha(\alpha;B)-G^\alpha(\alpha;\widetilde B)|
+       \le C\ell\|B-\widetilde B\|_1.
+\end{equation}
+这里和下文改变 $B$ 时，也将 $S$ 改为其分量之和。事实上，
+$B_i$ 在它自身的 $B_i/s$ 积分中的系数以
+$C\ell\int_0^\infty dy/F_i(y)$ 为界。在常规分量中，
+$S$ 的各系数之和的绝对值至多为
+$C\ell\sum_i\alpha_i\le C\ell$，因为 $F_i\ge h_i\ge1$。
+被标记分量的 $S$ 的系数以下式为界
+$C\ell\int_{\alpha_o}^1 ds/(sF_o(\log(1/s)))\le C\ell$。
+这就证明了式~\eqref{eq:alpha-input-slopes}，且没有引入依赖于
+活跃子节点数目的因子。
+
+各分量的界为
+\begin{equation}\label{eq:alpha-component-bounds}
+\begin{aligned}
+ |g_i^\alpha(\alpha_i;B)|
+   &\le C\ell(S\alpha_i+B_i) &&(i\text{ 为常规指标}),\\
+ |g_o^\alpha(\alpha_o;B)|
+   &\le C\ell\left(S(1-\alpha_o)+B_{\rm side}+uS\right),
+   & B_{\rm side}&=\sum_{i\ne o}B_i.
+\end{aligned}
+\end{equation}
+对第二个界，令 $L=\log(1/\alpha_o)$，允许 $L=\infty$。
+在式~\eqref{eq:alpha-primitive} 中作变量代换，得到
+\[
+ g_o^\alpha(\alpha_o;B)
+  =-C_\alpha\ell\int_0^L
+       \frac{S(e^{-y}-1)+B_{\rm side}-\eta_o B_o}{F_o(y)}\,dy.
+\]
+当 $0\le y\le L$ 时，分子的绝对值至多为
+$S(1-\alpha_o)+B_{\rm side}+\eta_o S$。
+由于 $\eta_o=c_tu/\ell$，由引理~\ref{lem:denominators} 即证得所述
+界。这一抵消得益于基点 $1$，
+它使参数变化的费用可以计入侧子节点的规模，即使
+主导子节点的规模大得多也如此。
+
+\begin{lemma}[单纯形更新]\label{lem:alpha-tracker}
+选择 $C_\alpha$ 充分大，选择前先固定 $c_t$。
+对同一单纯形内的任意旧向量 $\alpha^0$，全局极小点
+\begin{equation}\label{eq:alpha-minimization}
+ \alpha^1\in\argmin_\alpha
+       \left\{G^\alpha(\alpha;B)+S\|\alpha-\alpha^0\|_1\right\}
+\end{equation}
+满足式~\eqref{eq:alpha-feasibility} 及
+\begin{equation}\label{eq:alpha-update-payment}
+ S\|\alpha^1-\alpha^0\|_1
+       \le G^\alpha(\alpha^0;B)-G^\alpha(\alpha^1;B).
+\end{equation}
+采用自动适用的单元素规则时，上述断言同样成立。
+\end{lemma}
+
+\begin{proof}
+由连续性及紧性可得全局极小点，而与
+$\alpha^0$ 比较得到式~\eqref{eq:alpha-update-payment}。
+若 $S=0$，则每个 $B_i=0$，势函数恒为零，
+且自动可行。我们可以保留 $\alpha^0$。
+以下设 $S>0$ 且定义域非单元素。
+对一个正坐标，记
+\[
+ \gamma_i=\frac{C_\alpha\ell}{F_i(\log(1/\alpha_i))}
+                  \left(S-\frac{(1+\eta_i)B_i}{\alpha_i}\right)
+\]
+为其原函数的导数。
+若 $\alpha_i=0$ 且 $B_i>0$，则向内的导数为 $-\infty$，
+因为负项的量值正比于
+$1/(sF_i(\log(1/s)))$，而后者在 $s\downarrow0$ 时趋于无穷。
+
+按照这一零点处的约定，必有一个坐标的导数小于 $-2S$。
+否则，对所有零坐标都有
+$B_i=0$，且由不等式 $\gamma_i\ge-2S$ 得
+\begin{equation}\label{eq:alpha-derivative-contradiction}
+ 1\le\sum_{\alpha_i>0}\frac{\alpha_i}{1+\eta_i}
+       \left(1+\frac{2F_i(\log(1/\alpha_i))}{C_\alpha\ell}\right).
+\end{equation}
+有固定的界 $\eta_i\le\eta_{\max}$，故记
+$T_\alpha=\sum_i\alpha_i h_i$，则
+\[
+ \sum_i\frac{\alpha_i}{1+\eta_i}
+    \le1-\frac{c_t}{1+\eta_{\max}}\frac{T_\alpha}{\ell}.
+\]
+由式中分母的估计，式~\eqref{eq:alpha-derivative-contradiction} 中额外的和
+至多为 $CT_\alpha/(C_\alpha\ell)$，见
+式~\eqref{eq:denominator-estimates}。选取 $C_\alpha$ 使它
+小于上式中亏损的一半。由于 $T_\alpha>0$ 在
+每个非单元素定义域上都成立，故得矛盾，无论
+$u$ 和 $T_\alpha$ 多么小。
+
+若某个坐标违反式~\eqref{eq:alpha-feasibility}，则它为
+正，且其原函数的导数严格为正。从它移出
+少量 $\varepsilon$ 给另一个坐标，该坐标的
+导数小于 $-2S$。这两个坐标互异，
+转移保持在单纯形内。原函数之和的下降速率
+大于 $2S$，而移动惩罚项的增量
+至多为 $2S\varepsilon$。若接收坐标为零，
+则单侧导数 $-\infty$ 对充分小的
+$\varepsilon$ 也给出同样的严格改进。这与全局
+极小性矛盾，从而证明可行性。
+\end{proof}
+
+\subsection{侧跟踪器}
+
+当主导子节点有侧子节点时，选取充分小的
+绝对常数 $c_w>0$，并定义
+\[
+ \theta_i=\frac{c_w h_i}{\ell},\qquad
+ z_i=\frac{a_i}{Ah_i}\quad(i\text{ 为侧指标}).
+\]
+两个数都为正。固定一个绝对常数 $C_w$，使其大于
+$2\sup_i(\beta^++\theta_i)$，且另留正的裕量。
+由
+式~\eqref{eq:proportion-parameter-facts} 和固定的参数区间，上确界有绝对上界。
+侧定义域为 $w_i\ge0$、$\sum_iw_i\le C_w$。
+我们要求
+\begin{equation}\label{eq:side-feasibility}
+\begin{aligned}
+ Dw_i&\le(\beta^++\theta_i)B_i&&\text{始终成立},\\
+ Dw_i&\ge\beta^+B_i-\theta_i z_iD&&\text{若 }S\le2D.
+\end{aligned}
+\end{equation}
+总加性松弛量有如下有用的界
+\begin{equation}\label{eq:side-slack}
+ \sum_{i\text{ 为侧指标}}\theta_i z_i
+      =\frac{c_w}{\ell}\sum_{i\text{ 为侧指标}}\frac{a_i}{A}
+      \le \frac{Cc_wu}{\ell}.
+\end{equation}
+无侧子节点时，$w$ 为零向量，所有这些陈述都采用
+空和。没有主导子节点被标记时，置 $D=0$，仅为
+书写侧移动项之用。
+
+对固定的侧参数，定义
+\begin{equation}\label{eq:side-primitive}
+\begin{aligned}
+ g_i^w(w_i;B_i,D)
+  &=C'_w\int_0^{w_i}
+       \frac{Ds-(\beta^++\theta_i/2)B_i+D\theta_i z_i/2}
+            {\theta_i(s+z_i)}\,ds,\\
+ G^w(w;B,D)&=\sum_{i\text{ 为侧指标}}g_i^w(w_i;B_i,D).
+\end{aligned}
+\end{equation}
+这些势函数连续，且关于 $(B,D)$ 为仿射函数。
+为求显式界，置 $L_i=\log(1+w_i/z_i)$。积分得到
+\begin{equation}\label{eq:side-primitive-explicit}
+ g_i^w=C'_w\left\{
+   \frac{D}{\theta_i}(w_i-z_iL_i)
+   +\frac{Dz_iL_i}{2}
+   -\frac{(\beta^++\theta_i/2)B_iL_i}{\theta_i}
+                    \right\}.
+\end{equation}
+因为侧指标满足 $a_i/A<1$，有 $h_i=1+\log(A/a_i)$，故
+\[
+ \log(1+C_w/z_i)
+   =\log\left(1+C_wh_i e^{h_i-1}\right)\le Ch_i.
+\]
+又有 $0\le z_iL_i\le w_i$ 且
+$0\le w_i-z_iL_i\le w_i$。从而得到
+\begin{equation}\label{eq:side-potential-bounds}
+\begin{gathered}
+ |g_i^w(w_i;B_i,D)|\le C\ell(Dw_i+B_i),\\
+ |G^w(w;B,D)-G^w(w;\widetilde B,\widetilde D)|
+   \le C\ell\left(\|B-\widetilde B\|_1+|D-\widetilde D|\right).
+\end{gathered}
+\end{equation}
+第二行中 $D$ 的系数以
+$C\ell\sum_iw_i\le C\ell$ 为界，而每个 $B_i$ 的系数
+以 $C\ell$ 为界。因此未引入计入侧指标数目的因子。
+
+\begin{lemma}[侧更新]\label{lem:side-tracker}
+选取绝对乘子 $C'_w$ 充分大，事先
+固定各个小常数。对侧定义域中的每个旧向量 $w^0$，
+全局极小点
+\begin{equation}\label{eq:side-minimization}
+ w^1\in\argmin_w\left\{G^w(w;B,D)+D\|w-w^0\|_1\right\}
+\end{equation}
+满足式~\eqref{eq:side-feasibility}，并且
+\begin{equation}\label{eq:side-update-payment}
+ D\|w^1-w^0\|_1\le G^w(w^0;B,D)-G^w(w^1;B,D).
+\end{equation}
+这对任意非负的 $B,D$ 以及 $S=\sum_iB_i$ 都成立，
+无须它们来自秩。
+\end{lemma}
+
+\begin{proof}
+紧性给出存在性，与 $w^0$ 比较给出
+支付关系。先设 $D>0$，并简记
+$b=\beta^+$、$\theta=\theta_i$、$z=z_i$ 及 $s=w_i$。
+若违反上方不等式，则 $B_i<Ds/(b+\theta)$。因此
+式~\eqref{eq:side-primitive} 中的分子大于
+\[
+ \frac{D\theta}{2}\left(\frac{s}{b+\theta}+z\right).
+\]
+由于 $b+\theta$ 有绝对上界，充分大的 $C'_w$
+使得原函数的导数大于 $2D$。
+违反不等式的坐标为正，因而可以减小它，同时
+仍留在侧定义域内。惩罚项的变化量至多为
+$D$ 乘以该减小量，与极小性矛盾。
+
+已证明满足上方可行性条件，再设 $S\le2D$。则
+\[
+ \sum_iw_i\le \max_i(b+\theta_i)\frac{\sum_{i\text{ 为侧指标}}B_i}{D}
+           \le2\max_i(b+\theta_i)<C_w.
+\]
+因此每个坐标都还有略微增大的余地。若违反下方
+不等式，则 $B_i>D(s+\theta z)/b$。代入后同一
+分子严格小于
+\[
+ -\frac{D\theta}{2}\left(\frac{s}{b}+z\right);
+\]
+因此导数小于 $-2D$，只需 $C'_w$ 充分大。
+增大该坐标就能严格改进目标值，再次
+得到矛盾。这就证明了下方不等式。
+
+若 $D=0$，则上方不等式自动成立。只有
+$S=0$ 时才要求下方不等式成立，而此时每个 $B_i=0$，故它也
+自动成立。势函数在 $D=0<S$ 时不必为零，
+但极小化及其支付关系仍然成立。若二者均为零，即 $D=S=0$，
+则势函数为零，允许保留原侧向量。
+无侧指标时，侧定义域只含有唯一的零向量。
+\end{proof}
+
+\subsection{自适应参数与定义域}
+
+前述更新在其有定义的每个步骤中都将执行，
+无论随后使用哪条输出规则。
+下面我们论证，在
+第~\ref{sec:allocation} 节的所有变更下，这些更新的总移动量满足所需的界。
+
+我们将明确用到下列粗略费用。其期望
+总量至多为 $CE_v+D_v$，见式~\eqref{eq:coarse-data-budget}。各项为
+发生变化的核心标志的数目，规模变化的坐标上 $a_i$ 的新旧值
+之和，整体刷新时新、旧的活跃总规模，
+在下列量变化时的新、旧侧指标总量，即
+$U$ 变化时的总量，以及非整体步骤上的 $|\Delta D|$。
+这里 $D_v$ 有限，可以依赖于固定的星形及 $k$，
+但与输入分布及时限无关。绝对常数
+可吸收固定的粗略容差。精细跟踪的上限
+$b_i$ 不作为任一比例势函数的自变量。
+
+\begin{lemma}[自适应比例的移动]\label{lem:adaptive-proportions}
+存在一个因果更新调度，满足
+式~\eqref{eq:alpha-feasibility} 及式~\eqref{eq:side-feasibility}（在
+每一步后均满足），使得
+\begin{equation}\label{eq:proportion-movement}
+ \E\sum_{t\text{ 为非整体步骤}}
+   \left(S_t\|\alpha_t-\alpha_{t-1}\|_1
+        +D_t\|w_t-w_{t-1}\|_1\right)
+       \le C\ell E_v+D'_v.
+\end{equation}
+各向量均以零扩充到固定的子节点集。无主导子节点时，
+侧项为零。单纯形项包括
+自动处理的单元素状态。活跃域为空时贡献
+为零。有限常数 $D'_v$ 对分布及时限一致。
+\end{lemma}
+
+\begin{proof}
+我们给出调度以及完整的核算。下文所有比较
+均在由子节点指标和秩指标组成的有限集合上进行。
+
+\paragraph{每个更新决策之前都先作滤波和漂移。}
+在步骤 $t$ 之初，保持原有的比例状态、原
+参数、原 $D$ 及原核心标志。先用
+经过滤波的旧隐藏计数计算势函数值，再用
+新条件下的新隐藏计数计算，仍然使用
+那些旧标志和旧参数。当这些量保持不变时，每个
+势函数都是秩概率的仿射函数。对于 $G^w$，其中
+关于所保持的 $D$ 为线性的项在这两段中只是常数。
+故带符号的滤波变化量的期望为零。由
+式~\eqref{eq:alpha-input-slopes} 和式~\eqref{eq:side-potential-bounds}，
+漂移所致变化量的绝对值至多为 $C\ell$ 乘以
+子节点各秩漂移的绝对值之和。对所有步骤求和后，期望
+至多为 $C\ell E_v$。这些陈述涉及所有步骤，
+均先于任何刷新事件或定义域变更事件的选择。
+
+记这次求值结束时的输入为 $\overline B$，
+它使用最终的秩概率及旧标志。因此，
+$\overline B_i\le n_i^{\rm old}$，即使滤波使
+当前各秩变得大不相同也是如此。现在我们按前述规则计算新标志、
+规模及所有其他保持参数。
+
+\paragraph{整体步骤。}
+在整体步骤中，重新初始化比例定义域，在每个新的紧定义域内任选
+一个向量并应用相应的
+极小化更新。对于空域或单元素域，
+使用自动规则。旧势函数的绝对值，在
+$\overline B$ 和旧 $D$ 处计算时，至多为 $C\ell$ 乘以旧的
+活跃总规模。对于 $G^\alpha$，为说明这一点，对
+式~\eqref{eq:alpha-component-bounds} 求和并利用
+$\sum_i\overline B_i\le\sum_i n_i^{\rm old}\le
+C\sum_i a_i^{\rm old}$。对于 $G^w$，使用
+式~\eqref{eq:side-potential-bounds}、$\|w\|_1\le C_w$ 及
+$D^{\rm old}\le C\sum_i a_i^{\rm old}$。
+新势函数由相应的新总量控制。
+因此，该步骤中的势函数总跳变量以其
+整体步骤粗略费用乘以 $C\ell$ 为界。该步骤中的所有移动均
+未计入式~\eqref{eq:proportion-movement}。
+
+\paragraph{准备非整体步骤的定义域变更。}
+在非整体步骤中，$A$、$\beta^+$ 以及主导标记的有无和
+所标记的对象均固定。活跃域在空与非空之间的
+转变属于整体变更，且被标记的主导坐标
+不会在所属阶段内消失。设 $I^-$ 和 $I^+$ 分别为
+旧的活跃域与新的活跃域。在
+固定子节点集上定义合成输入
+\begin{equation}\label{eq:synthetic-core-input}
+ B_i^*=\begin{cases}B_i^{\rm new},&i\in I^-\cap I^+,\\
+                     0,&\text{其他情形},\end{cases}
+ \qquad S^*=\sum_iB_i^*.
+\end{equation}
+若 $K_t$ 是发生改变的核心标志的数目，则
+\begin{equation}\label{eq:synthetic-core-errors}
+ \|\overline B-B^*\|_1\le K_t,
+ \qquad \|B^{\rm new}-B^*\|_1\le K_t,
+ \qquad 0\le S^{\rm new}-S^*\le K_t.
+\end{equation}
+对公共指标，第一项差异正好来自对
+改变标志的那些项求和，而每个秩概率都在 $[0,1]$ 中。
+对离开活跃域的指标，它的所有新标志均为
+零，因此那里的每个旧标志都发生了改变。对于进入的指标，
+它的旧标志原本全为零，故那里的每个新标志也都经过了改变。
+由这些观察可证得全部三个界。
+
+将 $\overline B$ 换为 $B^*$，并将旧 $D$ 换为 $D^{\rm new}$，
+保持原来的定义域及其余参数不变。由输入
+斜率的界，这个势函数变化所需的费用为
+$C\ell(K_t+|D^{\rm new}-D^{\rm old}|)$。
+在原定义域上运行极小化更新，采用输入
+$(B^*,S^*,D^{\rm new})$。记所得向量为
+$\alpha^1,w^1$。引理~\ref{lem:alpha-tracker} 和
+引理~\ref{lem:side-tracker} 均可应用，因为其可行性证明只用到
+这些输入的非负性及保持参数的界。
+由这两个引理，
+\begin{equation}\label{eq:prepared-movement}
+ S^*\|\alpha^1-\alpha^{\rm old}\|_1,
+ \qquad D^{\rm new}\|w^1-w^{\rm old}\|_1
+\end{equation}
+所需的费用由各自势函数的下降支付。
+
+接下来，删除离开的坐标，并在
+进入的指标处插入零坐标。若 $S^*>0$，则离开的坐标满足
+$B_i^*=0$，故式~\eqref{eq:alpha-feasibility} 迫使
+$\alpha_i^1=0$。于是，删除和插入零坐标均保持
+单纯形，且不引起任何移动。若 $S^*=0$，则每个 $B_i^*=0$，
+相应的比例势函数为零，可以将单纯形中的
+质量重新分配到新的非空定义域中的任意向量，加权
+成本为零。若 $D^{\rm new}>0$，由
+式~\eqref{eq:side-feasibility} 中的上方不等式可知，在每个离开的侧指标处 $w_i^1=0$。
+若 $D^{\rm new}=0$，则删除侧坐标的加权成本为
+零，且相应的原函数分量也为零，因为
+在这些坐标处 $B_i^*=D^{\rm new}=0$。以零值插入一个坐标时，
+相应的分量势函数总为零。记 $\alpha^2,w^2$ 为
+在新定义域上完成该操作后的向量。
+
+\paragraph{改变保持参数。}
+继续使用 $B^*$ 和 $D^{\rm new}$。在公共的常规
+坐标处，准备好的状态满足
+\begin{equation}\label{eq:prepared-coordinate-bounds}
+ S^*\alpha_i^2\le CB_i^*,\qquad
+ D^{\rm new}w_i^2\le CB_i^*\quad(i\text{ 为侧指标}).
+\end{equation}
+这些断言在插入的零坐标处也成立，并且在
+$S^*=0$ 或 $D^{\rm new}=0$ 时也成立，此时相应的左端显然为零。
+常规参数 $h_i,\eta_i,F_i$ 以及侧指标处的
+$\theta_i,z_i$ 仅当 $a_i$ 变化时才改变。对于新旧
+分量的绝对值，利用
+式~\eqref{eq:alpha-component-bounds}、
+式~\eqref{eq:side-potential-bounds} 以及
+式~\eqref{eq:prepared-coordinate-bounds} 得到界。它们的跳变量至多为
+$C\ell B_i^*\le C\ell n_i^{\rm new}\le C\ell a_i^{\rm new}$，
+由该坐标的新旧规模之和的费用支付。
+前面已经看到，离开和插入的分量所产生的
+额外跳变量为零。
+
+当 $u$ 变化时，准备好的阿尔法向量满足
+\[
+ S^*(1-\alpha_o^2)\le C B_{\rm side}^*,\qquad
+ B_{\rm side}^*\le C\sum_{i\text{ 为新的侧指标}}a_i^{\rm new},
+ \qquad S^*\le C A.
+\]
+第一个不等式可对准备好的侧可行性条件求和得到，
+这里假设 $S^*>0$，当 $S^*=0$ 时则自动成立。最后一个不等式用到
+新的核心规模界以及本阶段中总规模与
+$A$ 的比较。在参数变化前后都应用主导分量的界，
+可见其跳变量至多为
+\[
+ C\ell\left(B_{\rm side}^*+
+                  (u^{\rm old}+u^{\rm new})S^*\right)
+ \le C\ell\left(U^{\rm old}+U^{\rm new}\right).
+\]
+这笔费用计入侧指标总量，无须计入主导子节点的规模。
+它涵盖第一个侧子节点出现或最后一个侧子节点
+消失的情形。具体说明这些端点情形时，注意在单元素
+定义域上势函数为零。若 $S^*>0$，则在公共侧输入为零时，准备步骤迫使
+所有质量都集中在 $o$ 上，而
+主导原函数在 $\alpha_o=1$ 处为零。若 $S^*=0$，则
+整个阿尔法势函数为零。因此，将单元素情形的
+势函数定为零，与任一种转变前后
+的估计均相容。没有侧指标时，侧定义域上的侧向量
+是其中唯一的零向量。
+
+\paragraph{最后的更新及其移动权重。}
+现在已设好新的定义域和参数，将 $B^*$
+替换为 $B^{\rm new}$，所需费用至多为 $C\ell K_t$，这是由
+式~\eqref{eq:synthetic-core-errors} 和输入斜率界得到的。
+再次执行这两种极小化更新，这次从
+$\alpha^2,w^2$ 出发，使用最终输入。这样就支付了
+$S^{\rm new}\|\alpha^{\rm new}-\alpha^2\|_1$ 及
+$D^{\rm new}\|w^{\rm new}-w^2\|_1$。
+
+由三角不等式，可将这些支付量转化成
+最终状态与旧状态之间的差。在所有这些子步骤中，阿尔法
+向量的范数均为一，故任意两个的距离至多为二。
+定义域转变引起的移动在 $S^*$ 下的加权量为零。
+记 $\delta=S^{\rm new}-S^*\ge0$，我们得到
+\begin{equation}\label{eq:adaptive-weight-comparison}
+\begin{aligned}
+ S^{\rm new}\|\alpha^{\rm new}-\alpha^{\rm old}\|_1
+ &\le S^*\|\alpha^1-\alpha^{\rm old}\|_1
+      +S^{\rm new}\|\alpha^{\rm new}-\alpha^2\|_1+4\delta,\\
+ D^{\rm new}\|w^{\rm new}-w^{\rm old}\|_1
+ &\le D^{\rm new}\|w^1-w^{\rm old}\|_1
+      +D^{\rm new}\|w^{\rm new}-w^2\|_1.
+\end{aligned}
+\end{equation}
+第一个误差至多为 $4K_t$。第二个不等式无须
+改变权重，因为两次侧更新都使用了 $D^{\rm new}$。
+这些陈述也涵盖权重为零和单元素状态的情形。
+
+\paragraph{望远镜式相消与一致性。}
+在最后的更新之后，令 $\mathcal G_t=G_t^\alpha+G_t^w$。
+在非整体步骤中，已支付的各次极小化移动量之和
+至多为 $\mathcal G_{t-1}-\mathcal G_t$ 加上旧参数下
+滤波与漂移的带符号变化量，再加上刚才列出的参数
+与输入费用。在整体步骤中，去掉移动项并计入
+整体费用，同一不等式成立。
+对\emph{所有}步骤求和，仍然有滤波变化量之和的期望
+为零。这一断言没有以自适应
+选出的步骤子集为条件。漂移的期望费用至多为
+$C\ell E_v$，其余所有变化的费用合计至多为 $C\ell$
+乘以粗略费用。因此由式~\eqref{eq:adaptive-weight-comparison}
+即得式~\eqref{eq:proportion-movement}，仅余初始与
+终止势函数的绝对值有待处理。
+
+这些绝对值有一个一致的有限上界。在有效状态下，
+$\sum_iB_i\le\sum_i n_i\le Ck$、$D\le Ck$、
+$\|\alpha\|_1\le1$ 且 $\|w\|_1\le C_w$。
+各分量的界给出 $|\mathcal G_t|\le C\ell k$，这也包括
+$u$ 为任意小的正数的情形。其余有限的
+初始化额度仅来自固定的一组秩跟踪器与
+参数跟踪器。它们的状态跨越所有
+阶段和非活跃区间持久保留。当某个标号或
+坐标再次出现时，不会分配新额度。因此 $D'_v$ 与
+步骤数、历史数、刷新次数以及定义域变更次数均无关。
+这一调度仅使用当前观测到的后验分布以及先前的
+状态。在有限维紧定义域上，可按固定的平局处理规则
+选定全局极小点，故该调度具有因果性。
+\end{proof}

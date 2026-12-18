@@ -1,0 +1,384 @@
+\section{逆序揭示与安全样本}\label{sec:safety}
+
+来自较低权重组的守卫有两个作用。它们确定
+路径，并在抽样所得标号所在的层内保护该标号，使之免受较低权重
+标号的竞争。我们按辅助时间的逆序揭示守卫
+遮罩，以此联系这两个作用。一个标号以常数概率在
+条件退出概率相当大的某一步
+离开其名义闭集。随后通过使用检验遮罩进行比较，将
+该退出概率的平方转化为安全性保证。
+
+本节始终固定 $H,D$ 和一个已列出的组 $h$。这样各组、
+各组的指标、密度映射和 $Y$ 都已固定。与其他地方一样，
+条件中省略了确定的 $M,w$。定义
+\begin{equation}\label{eq:competition-set}
+ K_{h,b}=\bigcup_{j<h}
+       \bigl(T_j\cap(X_j(b)\setminus X_j(b-1))\bigr).
+\end{equation}
+这个集合包含在端点
+$b$ 处所有可能具备资格的较低权重竞争者，且包含于 $F_{h-1}(b)$。它将已舍弃标号
+属于检验遮罩的情况也计入在内，这只会扩大比较集。
+令 $\sigma_h$ 计数这样的标号 $d\in D_h\cap Y$，其出生时刻 $b$（在 $X_h$ 上）
+满足
+\begin{equation}\label{eq:safe-definition}
+ a_h+2\le b\le0,\qquad b\equiv\varepsilon\pmod2,\qquad
+ d\notin Q_h\bigl(F_{h-1}(b-2)+K_{h,b}\bigr).
+\end{equation}
+这些量用于分析，在线规则不计算它们。
+我们的目标是引理~\ref{lem:safe}，它说明
+$D_h\cap Y$ 中有一个常数比例的标号在期望意义下对 $\sigma_h$ 有贡献，此外还要扣除
+损失 $|D_h|/\kappa$。我们先逆序揭示守卫，使得每
+一步都仅查询先前未触及的比特。随后利用不交
+正证书的一个界，找出一次条件概率
+较大的退出。在这次退出处比较两次转移，就能得到
+式~\eqref{eq:safe-definition} 中的排除条件。
+
+\subsection{逆序计算及其滤过}
+
+守卫遮罩作为初始种子的一部分抽取，对手可能已完全
+获知它。逆序揭示用于分析该遮罩的乘积分布，
+既不引入新的在线随机性，也不限制对手获得的
+信息。
+
+对 $k<0$、一个较晚的状态 $S=(S_j:j\le h)$ 和一个守卫比特向量 $c$，
+如下定义一步映射 $\mathcal G_k(c,S)$，
+\begin{equation}\label{eq:reverse-map}
+ \begin{aligned}
+ A_0&=F_0(k),\qquad N_j=Q_{j,k}(A_{j-1}),\\
+ A_j&=\cl\bigl(N_j+\{e\in G_j\cap S_j:c_e=1\}\bigr)
+       \quad(1\le j\le h).
+ \end{aligned}
+\end{equation}
+它的输出为 $(N_j:j\le h)$。由密度映射的单调性和扩张性，该映射关于 $k$、
+$S$ 的每个坐标以及各比特 $c$ 都递增。
+可以将 $c$ 视为各组的固定并集上的比特向量，
+尽管只会用到它在 $G_j\cap S_j$ 上的限制。
+
+从 $X_j(0)=E$ 开始，计算 $X(k)$，其中
+$k=-1,-2,\ldots,a_h-1$，所用公式为
+\[
+ X(k)=\mathcal G_k(C,X(k+1)).
+\]
+这恰好是定义路径的递推关系。对一个实际的较晚状态
+$S=X(k+1)$，新的 $N_j$ 包含于 $S_j$，无论如何选取 $c$ 都如此。
+事实上，归纳可得 $A_{j-1}\subseteq S_{j-1}\subseteq F_{j-1}(k+1)$，
+所以 $N_j\subseteq Q_{j,k+1}(F_{j-1}(k+1))=S_j$。构成
+$A_j$ 的所有新增守卫也都属于 $S_j$。对 $j=1$，用
+$F_0(k)\subseteq F_0(k+1)$ 启动归纳。
+
+计算出 $N_j$ 之后，仅查看以下集合上的比特，
+\begin{equation}\label{eq:departing-query}
+ G_j\cap(S_j\setminus N_j).
+\end{equation}
+略去 $N_j$ 内部的新增元素不改变其闭包。对每一批这样的比特，固定一个标号
+次序。每批的定义域在进行该批第一次查询之前就已
+确定，因为 $N_j$ 仅用到先前各组的比特。各组互不相交，
+且其定义域在逆序计算的每一步都缩小，因此没有坐标会
+被查询两次。
+
+令 $\mathcal H_b$ 为在即将执行
+从 $X(b)$ 到 $X(b-1)$ 这一步时，完整记录生成的 $\sigma$ 代数，记录包括查询过的标号、
+相应的回答以及由它们得到的状态。于是
+$\mathcal H_b\subseteq\mathcal H_{b-1}$，其中时间沿逆序方向推进。
+给定 $\mathcal H_b$，以下集合上尚未查询的比特
+\[
+ V_b=\bigcup_{j\le h}(G_j\cap X_j(b))
+\]
+是参数为 $t$ 的相互独立的 Bernoulli 比特。事实上，
+尚未查询的坐标恰好构成这些定义域，且此前每次
+查询都是根据先前的记录选定的。特别地，
+条件转移分布由式~\eqref{eq:reverse-map} 给出，其中使用按乘积
+分布新抽取的比特。记录不会揭示任何检验比特、奇偶性或更早的
+时刻处尚未计算的闭集。
+
+对固定的非环元素 $d$，在 $\{d\in X_h(b)\}$ 上定义可预测退出
+概率
+\begin{equation}\label{eq:exit-probability}
+ p_{b-1}=\Prob\bigl(d\notin X_h(b-1)\mid\mathcal H_b\bigr).
+\end{equation}
+置 $p_{b-1}=0$（当 $d\notin X_h(b)$ 时）。在退出之前，这些概率
+按逆序计算的次序单调不减。为看出这一点，
+在各组的整个并集上取一个独立的
+乘积遮罩 $\xi$ 来计算各个条件转移概率。在同一个
+$\xi$ 下，更小的时刻和更小的输入状态给出更小的输出。
+尽管尚未查询的比特所在的定义域会变化，
+取概率仍可证明该断言。
+
+\subsection{证书与退出质量}
+
+为了控制在满足 $p_{b-1}<\eta$ 的步骤中发生的退出，我们考虑
+退出概率彼此可比的各个概率带。我们将证明，在一个
+带内每存活一步，仅使用该步新查询到的
+正比特就能为同一固定的递增事件提供证书。下一个引理给出这种互不相交的
+证书的个数上界。
+
+递增布尔事件是一个集合族 $\mathcal A\subseteq2^V$，它在
+取超集的运算下封闭。$\mathcal A$ 的正证书是一个集合
+$I$，满足 $I\in\mathcal A$，即只须将 $I$ 中的坐标置为一，
+无论其他比特如何，该事件就必然发生。
+
+\begin{lemma}[不交查询的证书]\label{lem:transactions}
+设 $V_0$ 有限，其比特是独立的 Bernoulli 随机
+变量，且 $\mathcal A\subseteq2^{V_0}$ 递增，失败
+概率为 $\delta>0$。一个自适应过程对每个坐标至多查询
+一次，并将其查询划分成若干事务。下一次查询、
+事务的边界及停止决策仅依赖于
+记录，必要时还可以依赖于一个独立的辅助种子。假设
+事务个数有一个确定的有限上界。只有当
+一个事务内部查询到的正比特本身
+就构成 $\mathcal A$ 的证书时，才可宣告该事务成功。则
+\begin{equation}\label{eq:certificate-budget}
+ \Ex[\text{成功的事务数}]
+       \le\log(1/\delta).
+\end{equation}
+这里及下文的 $\log$ 表示自然对数。
+\end{lemma}
+\begin{proof}
+若有辅助种子，则以它为条件。给定每一份
+可能的查询记录，所有尚未查询的比特都保持原有的联合
+乘积分布，因为记录仅指明它所
+查询的那些坐标上的取值。对依次以可预测方式
+选取的查询作归纳即可得出这一点。
+
+对剩余坐标集 $V\subseteq V_0$，令 $p(V)$ 表示
+$\mathcal A$ 的失败概率，其中 $V$ 上的比特具有原来的分布，
+其他比特都为零。若 $I$ 是当前事务中已经
+查询到的正比特集，令 $p_I(V)$ 为同样的失败
+概率，但强制 $I$ 上的比特为一。由单调性可得
+\[
+ \delta\le p(V)\le1,\qquad
+ 0\le p_I(V)\le p(V),\qquad
+ p(V\setminus\{e\})\ge p(V).
+\]
+比值 $Z=p_I(V)/p(V)$ 在每个事务开始时等于一。
+
+设下一次查询的坐标为 $e\in V$，其成功概率为 $q_e$。
+记 $V'=V\setminus\{e\}$，并令 $Z'$ 为查询之后的比值。
+单坐标恒等式
+\[
+ p_I(V)=(1-q_e)p_I(V')+q_e p_{I\cup\{e\}}(V')
+\]
+在给定当前完整记录的条件下成立。特别地，无论得到哪个回答，
+分母 $p(V')$ 都相同，因此期望
+减量的精确值及其对数上界为
+\begin{align}
+ \Ex[Z-Z'\mid\text{当前记录}]
+  &=Z\left(1-\frac{p(V)}{p(V')}\right)\notag\\
+  &=Z\left(1-e^{-(\log p(V')-\log p(V))}\right)
+    \le\log p(V')-\log p(V).
+ \label{eq:log-resource}
+\end{align}
+最后一个不等式用到了 $0\le Z\le1$ 以及 $1-e^{-x}\le x$（对 $x\ge0$）。
+
+在一个成功事务结束时，证书使得
+$p_I(V)=0$，所以 $Z=0$。在其他任何事务结束时，都有 $0\le Z\le1$。
+因此，一个事务的成功指示变量至多为其实际净减量
+$1-Z_{\rm end}$。在该事务的各次查询上对式~\eqref{eq:log-resource} 求和并
+取条件期望可知，事务的成功概率至多为
+$\log p(V)$ 的期望增量。进入下一个事务时，将 $I$ 重置为空集，
+但让已消耗的坐标继续排除在剩余集 $V$ 之外。这样，对数增量
+就在所有事务上望远镜相消。它们的总和至多为
+$0-\log p(V_0)=\log(1/\delta)$。
+
+这一求和也涵盖自适应停止。查询次数至多为 $|V_0|$，
+而事务个数有界，因此可以用零增量补齐每个
+已停止的序列，并对确定的有限
+多个条件恒等式求和。无须对停时取极限。
+\end{proof}
+
+\begin{lemma}[退出质量]\label{lem:exit}
+每个非环元素 $d$ 到逆序计算结束时都已退出其第 $h$ 条名义
+路径，并且
+\begin{equation}\label{eq:low-exit-hazard}
+ \Prob(\text{$d$ 在某个满足 }p_{b-1}<\eta\text{ 的步骤退出}\mid H,D)<\tfrac12.
+\end{equation}
+因此，
+\begin{equation}\label{eq:squared-exit-mass}
+ \sum_{b=a_h}^{0}
+  \Ex\bigl[\ind{d\in X_h(b)}p_{b-1}^{2}\mid H,D\bigr]
+       \ge\frac{\eta}{2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+固定 $p_0>0$，考虑退出前条件退出
+概率属于 $[p_0,2p_0)$ 的步。由单调性，这些步形成一个块，
+该块可能为空。其第一步由执行该步前的记录确定，
+因为退出概率是可预测的。以该处一份可能的
+记录为条件，设此时时刻为 $k_0$，输入状态为 $S^0$。在
+$V_0=\bigcup_{j\le h}(G_j\cap S^0_j)$ 中的新比特上，固定递增事件
+\[
+ \mathcal A=
+ \{c:d\in(\mathcal G_{k_0}(c,S^0))_h\}.
+\]
+其失败概率 $\delta$ 至少为 $p_0$。
+
+将该块中从这时起每一步内的查询看作一个
+事务。若该步未退出，则仅凭该步自身查询到的正比特
+就能为 $\mathcal A$ 提供证书。下面说明为何不需要先前的正
+回答。将这一步实际传入的状态 $S$
+固定，令 $I$ 仅由该步查询到的正比特组成。记
+$c^I_e=\ind{e\in I}$。计算 $\mathcal G_k(c^I,S)$ 时，将
+所有其他守卫比特置零，所得
+输出与实际步骤相同。按 $j$ 归纳，新的 $N_j$ 保持
+不变，$N_j$ 之外添加的所有正守卫都已被查询且
+属于 $I$，而略去的 $N_j$ 内部的新增元素均已被张成。
+先前查询过的坐标在当前定义域之外。
+最后，$k\le k_0$ 且逐坐标有 $S\subseteq S^0$，故
+\[
+ \mathcal G_k(c^I,S)
+       \subseteq\mathcal G_{k_0}(c^I,S^0).
+\]
+因此，实际步骤中未退出蕴含 $I\in\mathcal A$。
+这次比较中传入的状态保持固定，抹去以往的正比特之后
+不重新计算任何更早的状态。
+
+各事务消耗的坐标互不相同。引理~\ref{lem:transactions}
+给出该块中未退出步数的条件期望
+至多为 $\log(1/\delta)\le\log(1/p_0)$。发生退出的步至多有一个。因此，
+即使不以进入该块时的记录为条件，这一范围内的步数的
+期望也至多为 $\log(1/p_0)+1$。对这些步的
+条件退出概率求和可知，在这一
+范围内退出的概率至多为
+\[
+ 2p_0\bigl(\log(1/p_0)+1\bigr).
+\]
+取 $p_0=2^{-(\ell+1)}$，对 $\ell\ge12$ 将此上界求和得
+\begin{equation}\label{eq:dyadic-exit}
+ \sum_{\ell=12}^{\infty}
+   2^{-\ell}\bigl((\ell+1)\log2+1\bigr)
+   =2^{-11}(14\log2+1)<\tfrac12.
+\end{equation}
+由于步数有限，在条件退出概率为零的步骤中退出的概率
+为零。又有 $X_h(a_h-1)=L$，所以每个
+非环元素都会退出。这就证明了式~\eqref{eq:low-exit-hazard}。
+
+在满足 $p_{b-1}\ge\eta$ 的步骤中，总退出质量至少为 $1/2$。
+对这些步，$p_{b-1}^{2}\ge\eta p_{b-1}$，且
+$\ind{d\in X_h(b)}p_{b-1}$ 的期望等于
+在该步退出的概率。求和即得式~\eqref{eq:squared-exit-mass}。
+\end{proof}
+
+\subsection{混合转移}
+
+引理~\ref{lem:exit} 给出了退出概率平方的质量。
+为加以利用，我们将通常的守卫转移与第二种
+转移作比较，后者具有相同的条件分布，却将离开标号的检验
+比特纳入其中。两种转移同时发生退出将
+意味着可以抵御 $K_{h,b}$ 中的竞争者。
+
+固定端点 $a_h+2\le b\le0$ 和该步之前的记录
+$\mathcal H_b$。执行从 $S=X(b)$ 到
+$S'=X(b-1)$ 的通常步骤，得到完整记录 $\mathcal H_{b-1}$。
+两种转移都从同一个冻结的输入 $S$ 出发，而通常步骤的
+输出 $S'$ 决定每个混合比特取自哪个来源，
+\begin{equation}\label{eq:hybrid-bits}
+ \begin{array}{c|c|c}
+  \text{坐标 }e & \text{通常步骤中守卫比特的状态}
+                    & \widetilde c_e\\ \hline
+  G_j\cap S'_j & \text{未查询} & \ind{e\in C}\\[2pt]
+  G_j\cap(S_j\setminus S'_j) & \text{在本步中查询}
+                    & \ind{e\in T}
+ \end{array}
+\end{equation}
+令 $\widetilde N=\mathcal G_{b-1}(\widetilde c,S)$，并用
+$\widetilde A_j$ 表示其在
+式~\eqref{eq:reverse-map} 中的中间闭集。
+
+给定通常步骤的\emph{完整}记录，
+式~\eqref{eq:hybrid-bits} 中的划分就已固定。保留的 $C$ 比特所在的集合为
+$G_j\cap S'_j$，这些比特从未被查询过，因此它们整体上仍相互
+独立且各自保持参数为 $t$ 的分布。没有任何 $T$ 比特被查询过，并且
+整个检验遮罩独立于守卫遮罩。因此，输入定义域上的
+整个混合向量的分布与按乘积分布重新抽取的向量相同，
+这里以 $\mathcal H_{b-1}$ 为条件。它的输出分布为
+由先前的 $\mathcal H_b$ 确定的通常转移分布。
+
+特别地，在 $\{d\in X_h(b)\}$ 上，
+$\Prob(d\notin\widetilde N_h\mid\mathcal H_{b-1})=p_{b-1}$。
+因此由塔式性质得到
+\begin{align}
+ &\Prob(d\in X_h(b),\ d\notin X_h(b-1),\ d\notin\widetilde N_h
+                         \mid\mathcal H_b)\notag\\
+ &\quad=\Ex\bigl[\ind{d\in X_h(b)}\ind{d\notin X_h(b-1)}
+                         p_{b-1}\mid\mathcal H_b\bigr]
+      =\ind{d\in X_h(b)}p_{b-1}^{2}.
+ \label{eq:double-exit}
+\end{align}
+更一般地，给定该步前的记录，通常输出与混合输出
+相互独立且同分布。这一断言
+每次只针对一个端点。所有端点重复使用同一个遮罩 $T$，
+我们既不声称也不需要不同的混合试验之间
+具有联合独立性。
+
+混合转移还具有确定性的包含性质，
+\begin{equation}\label{eq:hybrid-containment}
+ Q_h\bigl(F_{h-1}(b-2)+K_{h,b}\bigr)\subseteq\widetilde N_h.
+\end{equation}
+为证明它，对 $j<h$ 归纳。若
+$\widetilde A_{j-1}\supseteq F_{j-1}(b-2)$，则由单调性得到
+\[
+ \widetilde N_j
+ =Q_{j,b-1}(\widetilde A_{j-1})
+ \supseteq Q_{j,b-2}(F_{j-1}(b-2))=X_j(b-2).
+\]
+式~\eqref{eq:hybrid-bits} 中保留的守卫恰好包含
+$C_j\cap X_j(b-1)$，也就是构成 $F_j(b-2)$ 时所用的守卫。
+因此 $\widetilde A_j\supseteq F_j(b-2)$。混合转移所加入的元素还
+包括 $T$ 比特为正且位于
+$G_j\cap(X_j(b)\setminus X_j(b-1))$ 中的每个元素。扩张性
+使先前各组中类似的检验新增元素得以保留。从
+$F_0(b-1)\supseteq F_0(b-2)$ 出发，归纳法即证得
+\[
+ \widetilde A_{h-1}
+ \supseteq\cl\bigl(F_{h-1}(b-2)+K_{h,b}\bigr).
+\]
+所考察的映射 $Q_{h,b-1}=Q_h$ 已启用，故再次利用
+单调性即证式~\eqref{eq:hybrid-containment}。这一包含关系
+对每种完整的比特赋值都成立，其条件中不包括
+尚未揭示的闭集 $F_{h-1}(b-2)$。
+
+在这一步中发生通常退出意味着 $d$ 的出生时刻为 $b$。若它在
+混合转移中也退出，则由式~\eqref{eq:hybrid-containment} 可得其安全性
+排除条件。因此式~\eqref{eq:double-exit} 蕴含
+\begin{equation}\label{eq:birth-safety-probability}
+ \begin{split}
+ &\Prob\bigl(b_h(d)=b,\quad
+       d\notin Q_h(F_{h-1}(b-2)+K_{h,b})\mid H,D\bigr)\\
+ &\hspace{25mm}\ge
+       \Ex\bigl[\ind{d\in X_h(b)}p_{b-1}^{2}\mid H,D\bigr]
+       \qquad(a_h+2\le b\le0).
+ \end{split}
+\end{equation}
+由线性性可将这些界求和。对固定标号而言，在不同端点
+实际出生的事件互不相交。
+
+\begin{lemma}[安全的抽样标号]\label{lem:safe}
+对每个已列出的组 $h$，
+\begin{equation}\label{eq:safe-samples}
+ \Ex[\sigma_h\mid H,D]
+   \ge\frac{\eta}{4}|D_h\cap Y|-\frac{|D_h|}{\kappa}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+将引理~\ref{lem:exit} 应用于每个 $d\in D_h\cap Y$。由
+引理~\ref{lem:paths}，在范围
+$a_h+2\le b\le0$ 之外唯一可能的出生时刻是基准出生时刻 $a_h$，在 $a_h+1$ 出生是
+不可能的。由于 $p^2\le p$，被舍去的贡献总共至
+多为
+\[
+ \sum_{d\in D_h\cap Y}\Prob(b_h(d)=a_h\mid H,D)
+   =|D_h\cap Y\cap Q_h(L)|
+   \le\rk(Q_h(L))\le\frac{|D_h|}{\kappa}.
+\]
+这里 $Y$ 在拟阵中独立，而最后一个不等式来自
+引理~\ref{lem:generators} 的生成元界。因此，将
+式~\eqref{eq:birth-safety-probability} 对标号和有效出生时刻求和
+可知，在筛选奇偶性之前，安全标号数的期望至少为
+\[
+ \frac{\eta}{2}|D_h\cap Y|-\frac{|D_h|}{\kappa}.
+\]
+独立的等概率奇偶性选择以概率
+$1/2$ 保留每个这样的标号。因此可得更强的下界
+$\eta|D_h\cap Y|/4-|D_h|/(2\kappa)$，由此推出
+式~\eqref{eq:safe-samples}。
+\end{proof}

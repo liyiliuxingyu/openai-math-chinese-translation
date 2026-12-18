@@ -10,7 +10,10 @@ from verify import BASE, MANIFEST, PIN, compare, digest, require, strip_notice
 
 def verify_batch(record: Path) -> int:
     batch = json.loads(record.read_text(encoding='utf-8'))
-    require(batch['commit'] == PIN == MANIFEST['commit'], '底本变化')
+    # Batch records keep their actual translation dates and commits.
+    # Earlier objects must still match the current manifest byte for byte.
+    expected = "0a7d702ba75db81ba09de7600adeefcd637588c1" if 11 <= batch["batch"] <= 31 else PIN
+    require(batch["commit"] == expected and MANIFEST["commit"] == PIN, "底本变化")
     results = []
     for item in batch['files']:
         name = item['path']

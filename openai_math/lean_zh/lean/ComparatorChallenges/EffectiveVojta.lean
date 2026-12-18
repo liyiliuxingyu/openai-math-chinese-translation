@@ -1,5 +1,5 @@
 module
--- 中文注释副本。仅翻译注释，程序与证明沿用 openai/math@0a7d702。
+-- 中文注释副本。仅翻译注释，程序与证明沿用 openai/math@d8a83e9。
 public import Mathlib
 
 /-!
@@ -670,6 +670,7 @@ variable {F : Type} [Field F] [CharZero F]
 def coordHeight (vs : List F) : ℝ :=
   OAI.NumberTheory.Transcendence.Arith.projectiveHeight vs.get
 
+attribute [local instance high] EuclideanDomain.toNontrivial in
 /-- 选定一组坐标后得到的绝对对数射影高度。
 仅用于 ℚ 的代数扩域。 -/
 def Generator.height (G : Generator Y) (y : Y.pt F) : ℝ :=
@@ -692,6 +693,8 @@ abbrev HeightCode := Recipe × Recipe
 
 variable {X Y : Scheme.{0}} {K : Type} [Field K] {π : X ⟶ Sp K}
 
+attribute [local instance 1500] Field.instIsLocalRing Semifield.toCommSemiring in
+attribute [local instance 2000] ValuationRing.isLocalRing in
 /-- 计算规则在 X 的一个开片上的几何意义。 -/
 def Generator.Realizes (G : Generator Y)
     (f : Y ⟶ X) (a : Patch π) (α : K) (r : Recipe) : Prop :=
@@ -798,6 +801,8 @@ def Equations (m : ModelContact π D) (q : Patch m.model)
     (B : List (MvPolynomial (Fin q.n) (OAI.NumberTheory.Vojta.Geometry.countingBase m.S))) : Prop :=
   ∀ y ∈ q.U, (y ∈ m.target ↔ ∀ b ∈ B, ¬ IsUnit (q.eval b y))
 
+attribute [local instance 1500] Field.instIsLocalRing Semifield.toCommSemiring in
+attribute [local instance 2000] ValuationRing.isLocalRing in
 /-- 这条计算规则在域值点上精确描述了从 `p` 到模型坐标图 `q` 的
 泛纤维的映射的图像。 -/
 def Graph (m : ModelContact π D) (α : k) (p : Patch π) (q : Patch m.model)

@@ -8,14 +8,14 @@ import subprocess
 
 from verify import BASE, MANIFEST, PIN, digest, require
 
-PATHS_SHA256 = "a9c62c7c1cbba3d3047a25d33c9278d874c8f54ae891d111c39b02094eddc493"
+PATHS_SHA256 = "903abe45bce5cff5fa880cead6dce44ea5c79a9520f797f42ecf2a5384a0d58a"
 
 
 def inventory(repo=None):
     raw = gzip.decompress((BASE / "paths.txt.gz").read_bytes())
     require(digest(raw) == PATHS_SHA256, "全库清单校验失败")
     paths = raw.decode("utf-8").splitlines()
-    require(len(paths) == len(set(paths)) == 211642, "路径数或唯一性错误")
+    require(len(paths) == len(set(paths)) == 212303, "路径数或唯一性错误")
     if repo:
         tree = subprocess.check_output(
             ["git", "-C", str(repo), "ls-tree", "-rz", "--name-only", PIN]

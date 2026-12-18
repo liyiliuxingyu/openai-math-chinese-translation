@@ -1,0 +1,493 @@
+\section{任意度量空间上的统一策略}
+\label{sec:transfer}
+
+命题~\ref{prop:finite-law} 对于固定有限度量空间上的每个输入分布都给出
+一个策略。我们分三步消除这种依赖性。
+首先，当起始点互异时，通过重复进行相互独立的各轮试验，
+消除加性项。随后，有限分离论证对
+任意有限输入族给出统一策略。最后，利用乘积紧性对所有有限输入给出统一策略，
+即使度量空间无限也是如此。我们将详细说明有限
+分离论证及使用紧性时所需要的闭约束。
+
+本节中，均令 $a$ 为
+命题~\ref{prop:finite-law} 中的绝对常数，并置
+\begin{equation}
+ \ell=1+\log(k+1),\qquad c_{\mathrm{tr}}=2a+1,
+ \qquad \alpha=c_{\mathrm{tr}}\ell^2.
+ \label{eq:transfer-alpha}
+\end{equation}
+可以增大该命题中的加性常数，确保
+$D_0(Y,k,s)\ge0$。它不依赖于输入分布和时限这一点
+对下文至关重要。
+
+\subsection{消除有限度量空间上的加性常数}
+
+\begin{lemma}[通过重复试验放大]
+\label{lem:amplification}
+设 $Y$ 为有限度量空间，设 $k\ge2$，且设
+$s=(s_1,\ldots,s_k)\in Y^k$ 的各分量互异。对于任意
+有限支撑概率分布 $\lambda$，设它定义在
+$Y$ 中的有限请求序列上，则存在因果随机化策略 $A_\lambda$，从 $s$ 出发，
+满足
+\begin{equation}
+ \E_{\sigma\sim\lambda}\E\bigl[\cost_{A_\lambda,s}(\sigma)\bigr]
+ \le \alpha\,
+      \E_{\sigma\sim\lambda}\bigl[\OPT_s(\sigma)\bigr].
+ \label{eq:additive-free-law}
+\end{equation}
+该策略可取为强惰性的。常数 $c_{\mathrm{tr}}$ 在式
+\eqref{eq:transfer-alpha} 中对所有 $Y$、$s$ 及 $\lambda$ 都相同。
+\end{lemma}
+
+\begin{proof}
+记 $Q=\E_{\lambda}\OPT_s(\sigma)$。我们先使每轮的长度
+确定而不改变 $Q$。令
+\[
+ L=\max\bigl(1,\max_{\sigma\in\supp\lambda}|\sigma|\bigr).
+\]
+将每个非空序列延长至长度 $L$，方法是重复其最后一个
+请求。对空序列，则重复 $L$ 次 $s_1$。
+记由此在 $Y^L$ 上所得的分布为 $\bar\lambda$。对每个原
+序列 $\sigma$ 及其延长序列 $\bar\sigma$，都有
+\begin{equation}
+ \OPT_s(\bar\sigma)=\OPT_s(\sigma).
+ \label{eq:padding-optimum}
+\end{equation}
+事实上，将 $\bar\sigma$ 的任意服务限制于其原来的
+前缀即得到下界。对于非空的
+$\sigma$，其最优服务结束时有一台服务器处在最后一个请求点上，因此对
+延长部分提供服务不需要额外成本。空序列及其延长序列的
+最优值均为零。为 $L$ 个请求设计的因果策略可在
+原序列上运行，并在该序列结束时停止。它在此前缀上的
+行动与它在延长序列的同一前缀上的行动完全相同。
+因此只需对 $\bar\lambda$ 证明断言，然后
+截断即可。无须预先告知策略实际的停止
+时间。
+
+若 $Q=0$，则每个具有正概率的序列的最优值均为零。
+由于服务器标号串只有 $k^L$ 种可能，最优值能够
+达到。零成本服务不能将任何一台服务器移至
+不同的点，故每个请求均属于 $s_1,\ldots,s_k$。
+因此任意强惰性策略在这一分布下的成本都为零，从而证明
+式 \eqref{eq:additive-free-law}。下文均设 $Q>0$。
+
+置
+\[
+ \Delta=\diam(Y),\qquad
+ \delta=\min\{d(y,z):y,z\in Y,\ y\ne z\}>0,
+ \qquad R=\left\lfloor\frac{k\Delta}{\delta}\right\rfloor+1.
+\]
+起始点互异保证 $\Delta>0$。重置字
+由 $R$ 个连续的 $(s_1,\ldots,s_k)$ 的副本组成，长度为 $Rk$。
+对每个 $\rho=(x_1,\ldots,x_L)\in\supp\bar\lambda$，从
+$s$ 出发选取一个最优的带标号服务，出现并列时按所选服务器标号的
+字典序打破并列。以 $C_t(\rho)\in Y^k$ 表示它
+在第 $t$ 个请求之后的构型，以 $j_t(\rho)$ 表示它所选的标号。
+这里 $C_0(\rho)=s$，即使移动量为零也指定一个标号。
+定义其反向字为
+\begin{equation}
+ \rho^{\leftarrow}
+  =\bigl(C_{L-1,j_L}(\rho),C_{L-2,j_{L-1}}(\rho),
+              \ldots,C_{0,j_1}(\rho)\bigr).
+ \label{eq:reverse-word}
+\end{equation}
+从 $C_L(\rho)$ 出发，可通过依次移动标号为
+$j_L,j_{L-1},\ldots,j_1$ 的服务器来服务这个字。在撤销第 $t$ 步之前，
+构型恰好为 $C_t(\rho)$，该步指定的移动使其返回
+$C_{t-1}(\rho)$。这就验证了合法性，并使带标号元组
+恰好返回 $s$，总成本为 $\OPT_s(\rho)$。这一论断也
+涵盖零移动。随后，重置字的比较对象成本为零。
+
+固定整数 $N\ge1$。抽取 $N$ 个相互独立的字
+$\rho_1,\ldots,\rho_N$，其分布为 $\bar\lambda$，并对每个
+$i$，依次拼接其正向字 $\rho_i$、反向字
+$\rho_i^{\leftarrow}$ 及重置字。由此得到
+固定长度为 $N(2L+Rk)$ 的字上的有限支撑分布。其全部请求都是
+所抽取的正向字及所固定的最优服务的函数，
+特别地，该分布的确定与在线策略的
+随机性无关。在每轮中先遵循所选最优服务，再按其反向
+行进，得到
+\begin{equation}
+ \E\OPT_s(\text{拼接试验})\le 2NQ.
+ \label{eq:episode-comparator}
+\end{equation}
+应用命题~\ref{prop:finite-law}，必要时再以零初始不匹配量应用
+引理~\ref{lem:lazy-simulation}，就得到这一
+试验的强惰性因果策略 $\mathcal A_N$，满足
+\begin{equation}
+ \E\cost_{\mathcal A_N,s}(\text{试验})
+       \le 2a\ell^2NQ+D_0(Y,k,s).
+ \label{eq:episode-total}
+\end{equation}
+按惯例，对于试验分布下概率为零的历史，指定任意因果的强惰性
+延续规则。
+
+令 $F_i$、$H_i$ 和 $Z_i$ 为 $\mathcal A_N$ 分别在
+正向字、反向字及重置字上产生的成本，这里所指的是第 $i$ 轮
+试验。令 $A_i$ 为该重置字结束时的构型，
+并定义
+\[
+ M_i=\mathsf M(A_i,s),\qquad M_0=0.
+\]
+我们断言，逐路径有
+\begin{equation}
+ M_i\le Z_i\qquad(1\le i\le N).
+ \label{eq:reset-mismatch}
+\end{equation}
+若完整的一个重置周期中的移动量为零，则构型
+在整个周期中保持不变，并覆盖全部 $k$ 个
+互异的点 $s_1,\ldots,s_k$。由于恰有 $k$ 台服务器，
+其位置多重集就是起始多重集。强惰性
+使该多重集在所有余下的重置周期中保持不变。
+因此若 $M_i>0$，则每个重置周期都包含一次正移动。
+每次这样的移动长度至少为 $\delta$，因为所有位置
+均在 $Y$ 中。因此
+\[
+ Z_i\ge R\delta>k\Delta\ge\mathsf M(A_i,s)=M_i.
+\]
+若 $M_i=0$，则式 \eqref{eq:reset-mismatch} 由非负性得出。
+论证只要求多重集相等，无须占据各个互异起始点的
+标号相同。
+
+我们提取一个服务于单个正向字的策略。在接收任何实际
+请求之前，均匀地选取 $I$ 于 $\{1,\ldots,N\}$ 中。在
+$I=i$ 条件下，生成 $i-1$ 个虚构的独立正向字，分布取
+$\bar\lambda$，并生成其固定的反向字与重置字。
+使用独立于这些字的新的内部随机性，模拟
+$\mathcal A_N$ 从 $s$ 出发经历这一整段虚构前缀的过程。由此
+得到它在正向阶段开始时的内部状态及虚拟构型，
+这里指的是第 $i$ 轮。现在对每个实际请求，将其
+作为下一个请求交给虚拟策略。从真实的初始
+元组 $s$ 出发，通过
+引理~\ref{lem:lazy-simulation} 中的强惰性模拟来跟随它的虚拟构型。
+
+这样定义的是因果策略，因为虚构前缀属于独立于
+实际输入的内部随机性，第
+$i$ 轮的边界由 $i$、$L$ 和 $R$ 确定，且虚拟延续仅使用
+已经收到的实际请求。无须生成
+实际字的余下部分或其反向字。在
+$L$ 个实际请求之后，用任意强惰性规则将该
+策略扩展到所有更长的输入上。
+
+当实际正向字是按 $\bar\lambda$ 抽取的时，
+在 $I=i$ 条件下，该字上的虚拟演化与
+试验中 $\mathcal A_N$ 在正向阶段的演化
+具有相同分布，其中取第 $i$ 轮。在此等同关系下，真实模拟的初始不匹配量为
+$M_{i-1}$，其中 $M_0=0$ 对应于 $i=1$ 的情形。
+由引理~\ref{lem:lazy-simulation} 与式 \eqref{eq:reset-mismatch} 得
+\begin{align}
+ \E\cost_{\mathrm{extracted},s}(\rho)
+ &\le \frac1N\sum_{i=1}^N\E(F_i+M_{i-1}) \notag\\
+ &\le \frac1N\left(\sum_{i=1}^N\E F_i
+                    +\sum_{i=1}^{N-1}\E Z_i\right) \notag\\
+ &\le \frac1N\E\cost_{\mathcal A_N,s}(\text{试验}) \notag\\
+ &\le 2a\ell^2Q+\frac{D_0(Y,k,s)}N.
+ \label{eq:finite-n-amplification}
+\end{align}
+第三行中，所计入的正向块及其前面的重置块是
+试验中彼此不相交的部分，反向块的成本和最后一个
+重置块的成本均是未计入的非负项。截断至
+原来的未填充序列只可能降低这一期望成本。
+
+最后取
+\[
+ N=\max\left(1,
+      \left\lceil\frac{D_0(Y,k,s)}{\ell^2Q}\right\rceil\right).
+\]
+则式 \eqref{eq:finite-n-amplification} 右端至多为
+$(2a+1)\ell^2Q$，与断言相符。这里对给定分布选取有限的 $N$，
+并未使用极限策略。依赖于度量的
+数 $R$ 和 $N$ 只影响辅助试验，不影响
+式 \eqref{eq:additive-free-law} 中的系数。
+\end{proof}
+
+\subsection{有限输入族的统一策略}
+
+在本小节和下一小节中，固定任意度量空间 $X$
+及分量互异的起始元组 $s\in X^k$。记 $[k]=\{1,\ldots,k\}$。
+时刻 $t$ 的决策历史由请求前缀
+$(x_1,\ldots,x_t)$ 和先前选取的服务器标号
+$(j_1,\ldots,j_{t-1})$ 组成。这些数据确定当前的带标号
+构型。行为策略对每个这样的历史赋予一个定义在
+$[k]$ 上的概率向量，并按该向量抽取下一个标号。
+它不含时限参数。
+
+\begin{lemma}[有限分离和行为策略转换]
+\label{lem:finite-minimax}
+对任意有限族 $\sigma_1,\ldots,\sigma_m$，若它由
+$X$ 中的有限请求序列组成，则存在行为策略 $p$，从 $s$ 出发，
+满足
+\begin{equation}
+ \E\cost_{p,s}(\sigma_i)\le\alpha\OPT_s(\sigma_i)
+       \qquad(1\le i\le m).
+ \label{eq:finite-family-bound}
+\end{equation}
+可以在 $X$ 中的所有决策历史上定义其行为选择。
+\end{lemma}
+
+\begin{proof}
+对于空族无须证明。否则，令 $Y$
+为包含所有起始点和序列中出现的全部点的有限
+度量子空间。它有正的直径。在合法的服务过程中，每个服务器
+位置都是初始位置或先前
+请求过的点，因为每次允许的移动都以当前请求为目的地。
+因此从 $X$ 转到 $Y$ 既不改变合法的标号
+串，也不改变相应成本，且
+\begin{equation}
+ \OPT_{Y,s}(\sigma_i)=\OPT_{X,s}(\sigma_i).
+ \label{eq:finite-restriction-optimum}
+\end{equation}
+
+令 $\mathcal H_0$ 为如下决策历史构成的有限集，其请求
+前缀为某个 $\sigma_i$ 的非空前缀，并且纳入先前标号串的
+所有可能情形。这里是把与
+Yao~\cite{Yao77} 相关的有限分布极小极大原理应用于超额成本。该集合上的确定性策略是
+映射 $\pi:\mathcal H_0\to[k]$。这样的映射只有有限个，
+记其集合为 $\mathcal D$。对每个 $\pi\in\mathcal D$，令
+\[
+ v(\pi)_i=\cost_{\pi,s}(\sigma_i)-\alpha\OPT_s(\sigma_i),
+ \qquad
+ K=\left\{\sum_{\pi\in\mathcal D}\theta_\pi v(\pi):
+       \theta_\pi\ge0,\ \sum_{\pi\in\mathcal D}\theta_\pi=1\right\}.
+\]
+集合 $K\subseteq\R^m$ 是有限维紧单纯形的连续像，
+故为紧集，且它是凸的。
+
+我们断言 $K\cap(-\R_{\ge0}^m)\ne\varnothing$。否则，求如下
+连续函数
+\[
+ f(z)=\sum_{i=1}^m\max(z_i,0)^2
+\]
+在 $K$ 上的极小值，并令 $z_*$ 为一个极小点。令
+$w_i=\max((z_*)_i,0)$。假设两集合不相交即得 $w\ne0$。
+对每个 $z\in K$，线段 $z_*+t(z-z_*)$（$0\le t\le1$）都在
+$K$ 中。沿这条线段，$f$ 在 $t=0$ 处的右导数
+非负。由于标量函数 $u\mapsto\max(u,0)^2$ 处处
+可微，包括在零点处也可微，故有
+\[
+ 2w\mathbin{\cdot}(z-z_*)\ge0.
+\]
+从而
+\begin{equation}
+ w\mathbin{\cdot}z\ge w\mathbin{\cdot}z_*
+    =\sum_i w_i^2>0\qquad(z\in K).
+ \label{eq:finite-separation}
+\end{equation}
+将 $w$ 归一化为目标序列上的概率权重
+$\lambda_i=w_i/(\sum_jw_j)$。
+在 $Y$ 上应用引理~\ref{lem:amplification}，得到一个随机化
+因果策略，对该分布的期望超额成本非正。
+
+每个随机化因果策略限制到这个有限历史集后，
+其期望超额成本向量都在 $K$ 中。为直接看出这一点，
+固定其独立于请求的内部随机带。在有限个
+请求前缀上分别用固定的随机带运行。这就在
+与这些运行相容的历史上确定了一个确定性规则，在
+不相容的历史上作任意选择。由此得到的
+$\mathcal D$ 的元素在每个 $\sigma_i$ 上都重现该策略的行动。
+可能的规则只有有限个，故以其概率为权重可以
+构造向量 $v(\pi)$ 的凸组合。定义
+这类规则的每个事件都是固定有限输入上的选择事件的
+有限组合，因而是可测的。于是对于权重为
+$\lambda_i$ 的分布，期望超额成本由式
+\eqref{eq:finite-separation} 可知严格为正，矛盾。这就证明了断言。
+选取权重 $\theta_\pi$，使所得凸组合落在
+非正正交象限中。若在开始时按这些权重抽取 $\pi$，
+便可得到式 \eqref{eq:finite-family-bound}。
+
+为了后面应用紧性，我们将这一有限混合转换为行为
+选择，而不对请求赋予任何分布。这是
+完美记忆情形下从混合策略到行为策略的转换
+\cite{Kuhn53}，下面的公式明确给出了这种转换独立于请求的
+含义。在历史
+$h=((x_1,\ldots,x_t),(j_1,\ldots,j_{t-1}))\in\mathcal H_0$ 处，令
+\[
+ \mathcal D(h)=\{\pi\in\mathcal D:
+   \pi((x_1,\ldots,x_u),(j_1,\ldots,j_{u-1}))=j_u
+                    \text{ 对每个 }u<t\},
+ \qquad Z(h)=\sum_{\pi\in\mathcal D(h)}\theta_\pi.
+\]
+若 $Z(h)>0$，定义
+\begin{equation}
+ p_h(j)=\frac{\displaystyle
+          \sum_{\substack{\pi\in\mathcal D(h)\\\pi(h)=j}}
+               \theta_\pi}{Z(h)}\qquad(j\in[k]).
+ \label{eq:behavioral-conversion}
+\end{equation}
+若 $Z(h)=0$，则任选概率向量，例如集中在
+标号 $1$ 上的概率向量。沿固定请求序列作归纳可知，
+在这些选择下，每个标号前缀的概率等于
+与该前缀相容的策略的总 $\theta$ 权重。事实上，当
+这一权重为正时，式
+\eqref{eq:behavioral-conversion} 中的下一个因子恰为扩展后的
+前缀权重与原权重之比，而当权重为零时该前缀
+不可达。因此，完整标号串及相应
+成本在每个 $\sigma_i$ 上的分布都与原混合中的相同。
+对于 $p_h$，在 $\mathcal H_0$ 外的历史上任意给定其值，即得
+整个 $X$ 上所断言的策略。式~\eqref{eq:behavioral-conversion}
+仅以沿指定请求前缀的过去选择相容为
+条件，没有假设请求服从某种分布。
+\end{proof}
+
+\subsection{所有有限历史上的紧性}
+
+\begin{lemma}[适用于所有有限输入的同一个策略]
+\label{lem:compact-policy}
+对每个度量空间 $X$ 及每个分量互异的元组 $s\in X^k$，都
+存在同一个随机化因果策略 $A_s$，使得
+\begin{equation}
+ \E\cost_{A_s,s}(\sigma)\le\alpha\OPT_s(\sigma)
+       \qquad\text{对任意有限请求序列 }\sigma\text{（取自 }X\text{）}.
+ \label{eq:all-inputs-distinct}
+\end{equation}
+对每个固定输入，其决策及成本都是内部随机性的
+可测函数。其规则及随机化方式
+均不依赖于最终时限。
+\end{lemma}
+
+\begin{proof}
+全部决策历史的集合为
+\[
+ \mathcal H=\bigcup_{t\ge1}\bigl(X^t\times[k]^{t-1}\bigr).
+\]
+令
+\[
+ \Delta_k=\{(p(1),\ldots,p(k))\in[0,1]^k:
+                       \textstyle\sum_{j=1}^kp(j)=1\},
+ \qquad \mathcal P=\prod_{h\in\mathcal H}\Delta_k.
+\]
+因此 $\mathcal P$ 的一个点指定了所有历史上的
+行为策略。每个因子 $\Delta_k$ 都是紧的，故由 Tychonoff 定理，
+$\mathcal P$ 在积拓扑下是紧的
+\cite[第~5 章，定理~13]{Kelley55}，另见 \cite{Tychonoff35}。
+这里使用了通常的集合论
+选择原理，并允许任意指标集 $\mathcal H$。
+
+先记录固定输入的期望成本对
+这些坐标的精确依赖。对于 $\sigma=(x_1,\ldots,x_m)$ 及标号串
+$j=(j_1,\ldots,j_m)\in[k]^m$，令 $c_s(\sigma,j)$ 为它从指定初始元组出发的确定性
+服务成本，该初始元组为 $s$。具体而言，从元组 $s$ 开始，把
+第 $j_t$ 个坐标替换为 $x_t$（在第 $t$ 步），并将每次替换的移动距离相加。
+即便 $X$ 无界，这些成本仍是有限的，这是因为固定输入
+和起始元组只包含有限个点。对于
+$p\in\mathcal P$，期望成本为
+\begin{equation}
+ C_\sigma(p)=\sum_{j\in[k]^m}c_s(\sigma,j)
+       \prod_{t=1}^m
+       p_{((x_1,\ldots,x_t),(j_1,\ldots,j_{t-1}))}(j_t).
+ \label{eq:cost-polynomial}
+\end{equation}
+对于空序列，该值为零。对于任意固定的非空序列，
+它是 $p$ 的有限个坐标的多项式，因而是
+这些坐标的连续函数。因此约束
+\begin{equation}
+ C_\sigma(p)\le\alpha\OPT_s(\sigma)
+ \label{eq:closed-cost-constraint}
+\end{equation}
+在对应的有限个因子中是闭的。
+
+对每个有限输入 $\sigma$，令
+\[
+ E_\sigma=\{p\in\mathcal P:
+ C_\sigma(p)\le\alpha\OPT_s(\sigma)\}.
+\]
+由刚刚证明的有限坐标连续性可知，这些集合是闭集。
+任意有限子族都有非空交，这是因为
+引理~\ref{lem:finite-minimax} 给出了一个定义在所有历史上的行为
+策略，满足所选取的全部
+约束。于是由紧空间
+$\mathcal P$ 的有限交性质可得
+\[
+                         \bigcap_\sigma E_\sigma\ne\varnothing.
+\]
+在这个交集中选取 $p$。该论证未对
+$X$ 的直径或基数施加任何上界。所需的有界性只涉及
+单个固定有限输入的成本，而这已在
+式~\eqref{eq:cost-polynomial} 之前证明。
+
+剩下的是将这些选择实现为同一个随机化在线策略。
+在每个请求到来时，使用当前历史 $h$，按概率
+$p_h(1),\ldots,p_h(k)$ 选取下一个标号。例如，取
+$[0,1)$ 上相互独立的均匀随机数，选取
+累积概率超过下一个随机数的首个标号。这个规则仅用到
+已经揭示的请求前缀和过去的标号。
+也可在同一个概率空间上实现所有时刻的选择，所用空间为
+配备 Lebesgue 测度的 $[0,1)$。将其当前区间细分为若干
+半开区间，相对长度为 $p_h(1),\ldots,p_h(k)$，选取
+包含初始均匀随机点的区间，并在
+该区间内继续。长度为零的区间为空。在固定有限输入上，
+产生任意指定标号前缀的种子集合为一个区间，
+其长度为相应概率之积。
+因此每个标号选择以及有限总成本均可测，
+相应的期望恰为式 \eqref{eq:cost-polynomial}。
+
+特别地，在选定任何输入或时限之前，策略就在每个
+历史上有定义。这里的可测性恰为
+每个固定的不知情对手输入所要求的可测性，构造中既不涉及
+请求空间上的概率分布，也不涉及关于随机请求变量的联合可测性。
+已经为 $p$ 证明的不等式
+给出式 \eqref{eq:all-inputs-distinct}。
+\end{proof}
+
+\subsection{重复的起始位置与最终界}
+
+\begin{proof}[定理~\ref{thm:main} 的证明]
+固定 $k\ge2$、度量空间 $(X,d)$（至少有 $k+1$ 个点）及任意
+带标号的起始元组 $s\in X^k$，允许分量重复。选取
+由互异点组成的元组 $u\in X^k$，并令
+\begin{equation}
+ D=\mathsf M(s,u)
+   =\min_{\pi\text{ 为 }[k]\text{ 的置换}}
+          \sum_{i=1}^k d(s_i,u_{\pi(i)}).
+ \label{eq:initial-matching-distance}
+\end{equation}
+由基数假设知这样的元组存在。数 $D$ 是
+有限的，即使度量无界也是如此，因为它是
+有限个有限和的最小值。
+
+对每个有限输入 $\sigma$，选取一条最优合法轨迹，
+它从 $s$ 出发。由该输入仅有有限个标号串可知这样的轨迹
+存在。应用引理~\ref{lem:lazy-simulation}，从初始元组
+$u$ 出发跟随这条轨迹。由此得到一个合法服务，
+它从 $u$ 出发，成本至多为 $\OPT_s(\sigma)+D$。这里使用该引理是对
+离线服务进行逐路径比较，无须在线计算
+那条轨迹。因此
+\begin{equation}
+ \OPT_u(\sigma)\le\OPT_s(\sigma)+D.
+ \label{eq:offline-start-comparison}
+\end{equation}
+
+由引理~\ref{lem:compact-policy}，有一个在线策略 $A_u$ 从 $u$ 出发，
+对每个有限输入均满足式 \eqref{eq:all-inputs-distinct}。
+虚拟地运行这一策略，并从 $s$ 出发，按
+引理~\ref{lem:lazy-simulation} 跟随其构型。所得策略 $A$ 是因果的，
+且可取为强惰性的。在有限的
+标号置换集合上固定次序即可选取最小匹配，故这一模拟也
+保持每个固定输入上的可测性。逐路径来看，它使虚拟成本增加至多
+$D$，故
+\begin{align}
+ \E\cost_{A,s}(\sigma)
+ &\le \E\cost_{A_u,u}(\sigma)+D \notag\\
+ &\le \alpha\OPT_u(\sigma)+D \notag\\
+ &\le \alpha\OPT_s(\sigma)+(\alpha+1)D.
+ \label{eq:repeated-start-bound}
+\end{align}
+显式加性常数
+\begin{equation}
+ B=\bigl((2a+1)(1+\log(k+1))^2+1\bigr)\mathsf M(s,u)
+ \label{eq:final-additive-constant}
+\end{equation}
+仅依赖于度量、$k$ 和固定选取的起始
+元组，与输入及其长度无关。当 $s$
+的分量已互异时，可取 $u=s$，从而 $D=B=0$。
+
+最后，对于 $k\ge2$，有 $\log(k+1)\ge\log3>1$，故
+\[
+ (1+\log(k+1))^2\le4(\log(k+1))^2.
+\]
+因此式 \eqref{eq:repeated-start-bound} 证明了定理，其中使用同一个
+绝对常数 $C=4(2a+1)$ 和式中给出的有限常数 $B$，见
+\eqref{eq:final-additive-constant}。所有策略选择都已针对
+指定的度量和初始元组固定下来，故同一策略适用于
+每个有限序列及任意时限。
+\end{proof}

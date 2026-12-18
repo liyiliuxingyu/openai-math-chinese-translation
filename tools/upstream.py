@@ -99,7 +99,7 @@ def snapshot(commit):
 def catalogue():
     state = json.loads((ROOT / "progress.json").read_text(encoding="utf-8"))
     baseline = oid(state["current_commit"])
-    with (ROOT / "catalogue-748.csv").open(newline="", encoding="utf-8-sig") as f:
+    with (ROOT / state["catalogue"]).open(newline="", encoding="utf-8-sig") as f:
         rows = list(csv.reader(f))[1:]
     check([r[0] for r in rows] ==
           [str(i + 1) for i in range(state["current_total"])] + ["VP"],

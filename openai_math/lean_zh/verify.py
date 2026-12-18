@@ -11,8 +11,8 @@ from lean_comments import mask, scan
 BASE = Path(__file__).resolve().parent
 SOURCE = BASE / "lean"
 MANIFEST = json.loads((BASE / "manifest.json").read_text(encoding="utf-8"))
-PIN = "0a7d702ba75db81ba09de7600adeefcd637588c1"
-NOTICE = "-- 中文注释副本。仅翻译注释，程序与证明沿用 openai/math@0a7d702。"
+PIN = "d8a83e95f2784780115951f4e26343f0de305676"
+NOTICE = "-- 中文注释副本。仅翻译注释，程序与证明沿用 openai/math@d8a83e9。"
 
 
 def require(test, message):
@@ -58,6 +58,10 @@ def original_blobs(repo):
 
 
 def strip_notice(text, changed):
+    # Unmodified modules retain the notice of the source edition that
+    # introduced them. original_blobs still checks every object at PIN.
+    legacy = NOTICE.replace("@d8a83e9", "@0a7d702")
+    text = text.replace(legacy, NOTICE)
     require(text.count(NOTICE) == int(changed), "译注标记不一致")
     if not changed:
         return text

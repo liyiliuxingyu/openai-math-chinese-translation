@@ -1,0 +1,418 @@
+\section{从安全样本到未观测标号上的秩}\label{sec:transfer}
+
+我们继续考虑固定的拟阵和隐藏权重向量，并在所有条件期望中
+将它们略去。下一步将安全
+样本估计转化为揭示遮罩之外的标号上可利用的
+秩。路径本身依赖于这一遮罩，因此论证需要
+对路径可能留下的未被张成的集合给出一致界。
+
+记 $O=D\cup C$。对已列出的组 $h$，令
+\[
+ \mathcal B_h=\{b\in\mathbb Z:a_h+2\le b\le0,
+                              \ b\equiv\varepsilon\pmod 2\},
+ \qquad
+ P_{h,b}=G_h\cap\bigl(X_h(b)\setminus X_h(b-1)\bigr)
+ \quad(b\in\mathcal B_h).
+\]
+对所选奇偶性的其他端点置 $P_{h,b}=\varnothing$，并
+定义名义秩统计量
+\begin{equation}\label{eq:nominal-rank}
+ z_h=\sum_{b\in\mathcal B_h}
+ \rk\bigl(P_{h,b}\setminus O\mid X_h(b-2)\cup K_{h,b}\bigr).
+\end{equation}
+这个统计量度量的是在用所考察组的遮罩 $T_h$ 作稀疏化
+以及将 $X_h$ 替换为最终路径 $\widehat F$ 之前的秩。最终
+核算所需的结果是以下估计。
+
+\begin{lemma}[从样本到秩的转移]\label{lem:transfer}
+固定 $H$。对真实组 $U_i$，定义 $z_i=z_h$ 和
+$\sigma_i=\sigma_h$（若该组已列出且指标为 $h$），若该组未列出，
+则将这两个量都置为零。若 $n_i\ge\kappa$，则
+\begin{equation}\label{eq:rank-transfer}
+ \Ex[z_i\mid H]
+ \ge\frac{\gamma|Y_i|-2^{-23}n_i}{\kappa},
+ \qquad \gamma=\frac\eta{16}=2^{-16}.
+\end{equation}
+\end{lemma}
+
+我们先将 $z_h$ 与安全抽样标号数 $\sigma_h$ 联系起来。选取
+足够多的未舍弃标号，作为
+式~\eqref{eq:nominal-rank} 各个求和项中秩的见证。对于一个相对于
+该项基底被这些见证张成的安全样本，可利用密度界将其计入见证的秩。
+所有其余的安全样本都属于一个包含在
+揭示遮罩内的剩余集。
+主要任务将是对这个剩余集的大小给出关于所有
+决定它的遮罩的一致界。
+
+对每个求和项，选取一个基扩充集
+$Z_b\subseteq P_{h,b}\setminus O$，此处所取扩充相对于
+$X_h(b-2)\cup K_{h,b}$。于是
+\begin{equation}\label{eq:rank-witnesses}
+ \sum_b|Z_b|=z_h,
+ \qquad
+ P_{h,b}\setminus O
+ \subseteq\cl\bigl(X_h(b-2)\cup K_{h,b}\cup Z_b\bigr).
+\end{equation}
+各集合 $Z_b$ 互不相交，因为出生集 $P_{h,b}$ 互不
+相交。我们可以按固定标号次序选取这些集合。置
+\begin{equation}\label{eq:residual-set}
+ \mathcal R_h=
+ \bigcup_{b\in\mathcal B_h}
+ \left(P_{h,b}\setminus
+ \cl\bigl(X_h(b-2)\cup K_{h,b}\cup Z_b\bigr)\right).
+\end{equation}
+由式~\eqref{eq:rank-witnesses}，$\mathcal R_h\subseteq O$。
+
+下式给出一个确定性比较，其中安全标号数如
+第~\ref{sec:safety} 节所定义，
+\begin{equation}\label{eq:safe-residual}
+ \sigma_h\le\kappa z_h+|\mathcal R_h|.
+\end{equation}
+事实上，固定 $b\in\mathcal B_h$ 并置
+$Q'_b=Q_h(F_{h-1}(b-2)\cup K_{h,b})$。
+由于 $b-2\ge a_h$，由密度映射的单调性可得
+\[
+ X_h(b-2)=Q_h(F_{h-1}(b-2))\subseteq Q'_b,
+ \qquad K_{h,b}\subseteq Q'_b.
+\]
+在 $b$ 处且位于 $\mathcal R_h$ 之外的安全样本属于
+$D_h\cap(\cl(Q'_b\cup Z_b)\setminus Q'_b)$。
+剩余密度不等式~\eqref{eq:density-residual} 表明，这些
+样本的个数至多为
+$\kappa\rk(Z_b\mid Q'_b)\le\kappa|Z_b|$。
+求和即证式~\eqref{eq:safe-residual}。
+
+\subsection{带标记枢轴的计数}
+
+所选集合 $\mathcal R_h$ 依赖于所考察组的遮罩。
+我们在揭示这些比特之前构造一个小集合族以控制它，
+这个族包含所有满足下式的可能剩余集，
+$z_h\le |G_h|/\kappa$。
+以下组合引理给出的界不依赖于
+路径可能发生变化的时刻的个数。
+
+\begin{lemma}[带标记的枢轴]\label{lem:pivot-patterns}
+令 $M$ 为任意有限拟阵，令 $V$ 为由 $n$ 个非环元素组成的集合。
+设 $s\ge0$ 为整数。固定一个带标号的
+\emph{旧出现项}的有序序列，每个出现项都有一个
+取自 $\{0,1\}$ 的标记，且这些出现项的标号张成 $E$。另固定至多 $s$ 个带标号的
+\emph{可移动出现项}。两个序列中都允许
+标号重复。将可移动出现项按任意
+次序插到旧序列的任意位置，给每个可移动出现项任选一种标记。
+对 $f\in V$，其枢轴是在依次插入出现项的过程中使
+$f$ 首次被张成的那个出现项，记下它的标记。由此得到的
+含 $n$ 个标记的向量的个数至多为
+\begin{equation}\label{eq:pivot-pattern-bound}
+ 4^s\sum_{\ell=0}^{s}\binom n\ell,
+\end{equation}
+其中 $\binom n\ell=0$（当 $\ell>n$ 时）。
+\end{lemma}
+
+\begin{proof}
+我们先估计对交错序列作贪心处理可能保留的基
+有多少个。删去每一个标号已被先前各旧出现项的标号张成的旧
+出现项。这保持每个旧前缀之后的张成集不变。
+作任意插入后，这样的出现项仍然是冗余的，故将它
+删去保持所有枢轴标记不变。留存的旧标号构成
+一个有序基 $b_1,\ldots,b_r$，这是 $M$ 的基。记
+$B_j=\{b_1,\ldots,b_j\}$，用 $A$ 表示所有指定的可移动
+出现项，其秩按它们的标号来理解。
+
+对每个旧位置定义
+\[
+ \Delta_j=
+ \rk(A\mid B_{j-1})-\rk(A\mid B_j)
+ =1-\rk(\{b_j\}\mid B_{j-1}\cup A)\in\{0,1\}.
+\]
+这些数在作任何插入选择之前就已固定，并且
+$\sum_j\Delta_j=\rk(A)\le s$。
+若 $\Delta_j=0$，则 $b_j$ 即使在将整个 $A$
+加入 $B_{j-1}$ 后仍使秩增加，因而它在每种
+交错方式下都使秩增加。因此，贪心处理交错序列时，只可能在
+至多 $s$ 个满足 $\Delta_j=1$ 的位置上略去旧出现项。
+略去哪些旧出现项至多有 $2^s$ 种选择，保留哪些可移动出现项至多有
+$2^s$ 种选择。因此，将
+贪心保留的基视作出现项的集合，它至
+多有 $4^s$ 种可能。
+
+固定一个这样的基 $J$。接下来，我们将从
+$J$ 的一个张成子集确定每个枢轴，无须知道其他出现项是怎样插入的。
+对每个 $f\in V$，存在唯一的极小
+子集 $S_f\subseteq J$ 张成 $f$。为了仅用
+拟阵秩验证唯一性，设 $S,T\subseteq J$ 都张成 $f$。将次模性
+用于 $S\cup\{f\}$ 和 $T\cup\{f\}$，得
+\[
+ |S|+|T|\ge |S\cup T|+\rk((S\cap T)\cup\{f\}),
+\]
+所以 $S\cap T$ 也张成 $f$。将有限多个张成
+子集求交便证得断言。支撑 $S_f$ 非空，因为
+$f$ 是非环元素。在每个前缀处，贪心保留的出现项
+所张成的闭集与整个前缀所张成的闭集完全相同。由此可知，
+$f$ 的枢轴是 $S_f$ 在交错序列中的最后一个出现项。
+
+现在只需计算这些支撑中最后一个成员的标记有多少种可能。
+对这一固定的 $J$，按规定次序给它所保留的旧出现项
+赋予绝对值固定的得分
+$2^{s+1},2^{2(s+1)},\ldots$，其中标记为 $1$ 的取正号，
+标记为 $0$ 的取负号。在首个旧得分之前以及相邻两个旧得分之间，至少有 $s$ 个尚未使用的
+$2$ 的整数次幂，在最后一个旧
+得分之后再预留 $s$ 个幂。因此，保留的可移动出现项的每种次序
+都可以用以下方式表示，在适当的间隙中按这一次序
+给它们赋予互不相同、尚未使用的幂，
+正负号由其标记决定。若没有旧出现项
+被保留，直接为可移动出现项使用不同的幂即可。
+这样每个得分的绝对值都超过它之前所有得分的绝对值
+之和。
+
+将所保留的可移动出现项的带符号得分作为实
+变量，个数至多为 $s$。对每个 $f$，在
+$S_f$ 上的得分之和为这些变量的仿射函数，其常数项是
+$S_f$ 中固定的旧得分之和。在刚刚构造的表示
+下，这个和非零，其符号恰好对应于
+$S_f$ 的最后一个成员的标记。因此，$J$ 的每个枢轴标记向量都是
+$n$ 个仿射函数在至多 $s$ 维空间中的一个严格符号模式。
+
+剩余的估计是仿射
+超平面配置的经典区域数界，参见 Schl\"afli~\cite[第 16 节，第~39--40 页]{Schlafli1901}。
+这里给出递推式并涵盖退化情形。$n$ 个仿射函数
+在维数为 $d$ 的空间中至多有
+$\sum_{\ell=0}^{d}\binom n\ell$ 个严格符号模式。一个给定的
+严格模式定义了一个开凸区域。加入一个真仿射
+超平面时，被分割的已有区域数至多为该超平面上诱导的
+配置的区域数，从而得到递推式
+$N(n,d)\le N(n-1,d)+N(n-1,d-1)$，其中
+$N(0,d)=1$ 且 $N(n,0)\le1$。非零常数符号固定，
+恒为零的函数使得不存在所有符号均严格的模式。重合的
+超平面和退化的限制不会使递推
+上界增加。归纳即得上列二项式系数之和。将它应用到
+至多 $4^s$ 个基中的每一个，便证得式~\eqref{eq:pivot-pattern-bound}。
+特别地，所有可移动出现项的次序、位置和标记都已经
+计入，无须再乘以排列或时间轴方面的因子。
+\end{proof}
+
+\subsection{剩余集的编码}
+
+我们现在两次应用计数界来描述剩余集。
+第一个带标记序列检验标号是否有一个符合所选奇偶性的
+有效名义出生时刻。在通过该检验的标号中，第二个序列检验
+标号在该层中是否仍然
+位于前一个闭集、参与竞争的检验标号和秩
+见证所张成的集合之外。两者的交恰为剩余集。在
+揭示所考察组的比特之前对两种检验作一致计数，使得
+随后可以使用并集界，尽管实际剩余集依赖于
+这些比特。
+
+\begin{lemma}[剩余集的一个统一集合族]\label{lem:pattern-family}
+固定 $H$ 和真实组 $U_i$，其大小为 $n=n_i\ge\kappa$。
+还以奇偶性以及 $D,C,T$ 比特在 $U_i$ 之外的取值为条件，
+但不以这些比特在 $U_i$ 内的取值或 $U_i$ 是否已
+列出为条件。
+存在一个确定的集合族 $\mathfrak R_i\subseteq 2^{U_i}$，满足
+\begin{equation}\label{eq:pattern-family-size}
+ |\mathfrak R_i|\le
+ \exp\left(\frac{1000\log\kappa}{\kappa}\,n\right)
+\end{equation}
+并且，只要该组已列出且 $z_h\le n/\kappa$，每个
+由见证得到的式~\eqref{eq:residual-set} 中的剩余集（见证如
+式~\eqref{eq:rank-witnesses} 所示）都属于 $\mathfrak R_i$。
+\end{lemma}
+
+\begin{proof}
+若 $U_i$ 已列出，其指标必为已列出的
+较低权重组的数目加一。记这个现在已固定的指标为 $h$，无论
+所考察的组是否实际列出。较低各组的路径、
+$F(k):=F_{h-1}(k)$ 和所有 $K_{h,b}$ 在给定条件下均已固定。
+各遮罩 $D,C,T$ 在 $U_i$ 上的比特完全不参与这条传入路径或这些竞争
+集的构造。记 $a=a_h$ 和 $q=\lfloor n/\kappa\rfloor$。
+
+在任何实际列出该组的结果下，引理~\ref{lem:generators} 给出一个集合
+$J_h\subseteq U_i$，由至多 $q$ 个密度生成元组成，同时给出插入
+时刻 $\tau(g)$（对每个 $g\in J_h$），使得
+\begin{equation}\label{eq:encoded-path}
+ X_h(k)=\cl\bigl(F(k)\cup\{g\in J_h:\tau(g)\le k\}\bigr).
+\end{equation}
+所有插入时刻均可取在 $a$ 与 $0$ 之间。
+当 $z_h\le n/\kappa$ 时，见证的并 $Z=\bigcup_b Z_b$ 至
+多有 $q$ 个标号。我们允许对 $U_i$ 的这两个子集作出所有可能的选择，
+随后用两个带标记序列给剩余集编码。如果某个元素
+在两个子集中都被选中，就将它视为两个不同的出现项，
+分别承担这两种作用。
+
+对第一个序列，按整数时刻从 $a-2$ 推进至
+$1$。在时刻 $k$，将按固定标号次序列出的
+$F(k)$ 的各项作为旧出现项。将这一块中的所有出现项都标为 $1$ 当且仅当
+$k\in\mathcal B_h$。这些旧槽位，包括其标号、次序
+和标记，均由所给条件固定，且其标号张成 $E$，因为
+$F(0)=E$。对实际路径，将每个 $g\in J_h$ 插到其时刻
+$\tau(g)$ 的旧块之后，并赋予和该
+块相同的标记。处理完时刻 $k$ 后，生成的闭集恰为 $X_h(k)$，
+这是由式~\eqref{eq:encoded-path} 得出的。因此，在受检标号中得到标记 $1$ 的集合（受检
+标号取遍 $U_i$）恰为
+\begin{equation}\label{eq:first-pivot-test}
+ \bigcup_{b\in\mathcal B_h} P_{h,b}.
+\end{equation}
+
+第二个序列遍历所选奇偶性的各层。选取
+唯一的 $b_0\in\{a-2,a-1\}$ 使得
+$b_0\equiv\varepsilon\pmod2$，然后依次选取
+端点 $b_0+2,b_0+4,\ldots,b_1$，其中
+$b_1\in\{0,1\}$ 具有所选的奇偶性。初始张成集为
+$L=X_h(b_0)$。对每一层 $(b-2,b]$，分以下两个阶段进行，
+\begin{enumerate}[label=\textnormal{(\roman*)},leftmargin=*]
+ \item 插入 $K_{h,b}$ 的一个固定列表，作为标记为
+ $0$ 的旧出现项，接着插入可移动见证 $Z_b$，其标记也为 $0$。
+ 这里 $Z_b=\varnothing$（若 $b\notin\mathcal B_h$）。
+ \item 插入 $F(b)$ 的一个固定列表，作为标记为
+ $1$ 的旧出现项，接着插入那些插入时刻
+ 满足 $b-2<\tau(g)\le b$ 的可移动密度生成元，其标记也为 $1$。
+\end{enumerate}
+旧槽位、它们的次序和它们的标记仍然固定。到达
+最终端点时，它们的标号张成 $E$。所考察组的遮罩改变时，
+只有密度生成元出现项和见证出现项会移动。
+
+设计这两个阶段的目的是给出如下的张成集序列，
+\[
+ X_h(b-2)
+ \xrightarrow[\text{标记 }0]{\text{阶段 (i)}}
+ \cl\bigl(X_h(b-2)\cup K_{h,b}\cup Z_b\bigr)
+ \xrightarrow[\text{标记 }1]{\text{阶段 (ii)}}
+ X_h(b).
+\]
+在解释枢轴标记之前，我们先验证这些恒等式。
+假设前一端点处生成的闭集为 $X_h(b-2)$。
+在阶段~\textnormal{(i)} 结束时，它恰好为
+\begin{equation}\label{eq:encoded-interior}
+ \cl\bigl(X_h(b-2)\cup K_{h,b}\cup Z_b\bigr).
+\end{equation}
+由包含关系 $K_{h,b}\subseteq F(b)$ 和 $Z_b\subseteq X_h(b)$，
+再结合式~\eqref{eq:encoded-path}，可知
+阶段~\textnormal{(ii)} 结束时的闭集恰为 $X_h(b)$。由此，从
+$b_0$ 出发作归纳即证明了关于端点的断言。
+原本在 $b-1$ 插入的密度生成元被推迟
+到阶段~\textnormal{(ii)} 插入。它们会影响中间的张成集，但
+各端点及明确给出的张成集~\eqref{eq:encoded-interior}
+仍然精确无误。
+
+现在只考虑一个通过第一个检验且
+出生时刻 $b$ 有效的标号。它在 $X_h(b-1)$ 之外，因而也在 $X_h(b-2)$ 之外，
+所以其第二个序列中的枢轴出现在这一层。其第二个标记为
+$1$ 当且仅当它在阶段~\textnormal{(i)} 结束时尚未被张成。
+由式~\eqref{eq:encoded-interior}，这恰好等价于该标号属于
+$\mathcal R_h$。因此，剩余集就是两个
+得到标记 $1$ 的标号集的交。阶段~\textnormal{(ii)} 还可能
+张成在 $b-1$ 出生的标号，这说明了为何需要第一个检验，
+因为仅用第二个标记未必能描述一个具有所选
+奇偶性的有效出生时刻。
+
+现在我们不使用所考察组的比特来定义 $\mathfrak R_i$。对每一
+对大小均不超过给定上界的子集 $J,Z\subseteq U_i$（该上界为 $q$），纳入以下两集合的
+所有可能的交，这两个集合是从刚才描述的固定旧序列
+得到的带标记枢轴集，其中允许指定的可移动出现项取任意位置、次序和
+标记。第一个序列只使用
+$J$ 的出现项，第二个序列则使用两种作用的出现项。这一定义
+可能纳入一些并非来自有效路径或
+见证的交，这只会扩大集合族。前面的构造
+表明，所需的每个实际剩余集都包含在这一族中。
+
+令 $S_d(n)=\sum_{\ell=0}^{d}\binom n\ell$。
+子集的选择至多有 $S_q(n)^2$ 种。每个序列至多有
+$2q$ 个可移动出现项，因而由引理~\ref{lem:pivot-patterns} 得
+\begin{equation}\label{eq:raw-pattern-count}
+ |\mathfrak R_i|
+ \le S_q(n)^2\bigl(4^{2q}S_{2q}(n)\bigr)^2.
+\end{equation}
+这一估计包括了将标号指派到时刻或
+层的所有方式。
+为了保留下取整运算给出上界，注意对 $0<\alpha\le1/2$ 有
+\[
+ \alpha^{\alpha n}S_{\lfloor\alpha n\rfloor}(n)
+ \le\sum_{\ell=0}^{\lfloor\alpha n\rfloor}
+          \binom n\ell\alpha^\ell
+ \le(1+\alpha)^n\le e^{\alpha n}.
+\]
+利用 $q\le n/\kappa$ 和
+$2q\le\lfloor2n/\kappa\rfloor$，分别取
+$\alpha=1/\kappa$ 和 $\alpha=2/\kappa$，代入
+式~\eqref{eq:raw-pattern-count}。这给出
+\[
+ \log|\mathfrak R_i|
+ \le\frac n\kappa
+       \bigl(6\log\kappa+6+4\log2\bigr)
+ \le\frac{1000\log\kappa}{\kappa}\,n,
+\]
+如所断言。由最初的候选筛选过程，这里所有受检标号
+都是非环元素，且论证没有用到拟阵的任何可表示性
+性质。
+\end{proof}
+
+\subsection{完成从样本到秩的估计}
+
+剩余集族在揭示所考察组的遮罩之前就已固定。因此，尽管
+实际剩余集的选取使用了这一遮罩，我们仍可对其中存在大集合完全落在 $O$ 中的
+概率给出上界。
+
+\begin{proof}[引理~\ref{lem:transfer} 的证明]
+置 $n=n_i$。在未列出该组的分支上，$D\cap U_i$ 为空，因而
+引理~\ref{lem:safe} 的两边在该分支上都以零延拓后，
+可以对 $D$ 取平均。由于每个标号属于 $D$ 的
+概率为 $1/4$，故得到
+\begin{equation}\label{eq:averaged-safe-count}
+ \Ex[\sigma_i\mid H]
+ \ge\frac\eta{16}|Y_i|-\frac{n}{4\kappa}
+ \ge\gamma|Y_i|-\frac n\kappa.
+\end{equation}
+
+使用引理~\ref{lem:pattern-family} 的条件。在 $U_i$ 内，
+事件 $\{e\in O\}$ 对各个标号仍然相互独立，每个事件的
+概率都为
+\[
+ p_O=1-(1-1/4)(1-t)=\frac14+\frac34t\le\frac12.
+\]
+因此，对每个固定的 $R_0\in\mathfrak R_i$，
+$\Prob(R_0\subseteq O)\le2^{-|R_0|}$ 在所给条件下成立。
+令 $\delta=2^{-26}$，并令 $\mathcal E_i$ 为存在某个
+$R_0\in\mathfrak R_i$ 满足 $R_0\subseteq O$ 和 $|R_0|>\delta n$ 的事件。
+不以是否列出该组为条件，利用并集界得到
+\begin{align}
+ \Prob(\mathcal E_i\mid H,\varepsilon,
+                  U_i\text{ 外的遮罩})
+ &\le\exp\left(\frac{1000\log\kappa}{\kappa}n
+                         -\delta n\log2\right)\notag\\
+ &=2^{-(2^{-26}-100000\,2^{-100})n}
+ \le2^{-2^{-27}n}
+ \le2^{-2^{73}}<2^{-26}.
+ \label{eq:residual-tail}
+\end{align}
+这里我们用到了 $\kappa=2^{100}$ 和 $n\ge\kappa$，特别地，
+在所分析的最小组大小处该界就已成立。
+
+如下定义误差变量 $e_i$。若结果为该组已列出且
+$z_i\le n/\kappa$，则选取
+式~\eqref{eq:rank-witnesses} 中的见证，并置 $e_i=|\mathcal R_h|$。
+在所有其他结果上置 $e_i=0$。在该变量非零的分支上，
+$\mathcal R_h\in\mathfrak R_i$ 且 $\mathcal R_h\subseteq O$，所以
+\[
+ e_i\le\delta n+n\ind{\mathcal E_i},
+ \qquad
+ \Ex[e_i\mid H]\le2\delta n=2^{-25}n.
+\]
+后一个界先在
+式~\eqref{eq:residual-tail} 所给的条件下得出，再通过取平均消去相应的条件。
+我们不声称所选的剩余集本身具有独立性。
+
+在每种结果下都有
+\[
+ \sigma_i\le\kappa z_i+e_i.
+\]
+对该组已列出且 $z_i\le n/\kappa$ 的结果，这就是
+式~\eqref{eq:safe-residual}。对该组已列出且 $z_i>n/\kappa$ 的结果，
+它由 $\sigma_i\le n<\kappa z_i$ 得出。对该组未列出的结果，
+两个统计量均为零。取期望并利用
+式~\eqref{eq:averaged-safe-count} 可得
+\[
+ \kappa\Ex[z_i\mid H]
+ \ge\gamma|Y_i|-(\kappa^{-1}+2^{-25})n
+ \ge\gamma|Y_i|-2^{-23}n,
+\]
+这就证明了式~\eqref{eq:rank-transfer}。
+\end{proof}

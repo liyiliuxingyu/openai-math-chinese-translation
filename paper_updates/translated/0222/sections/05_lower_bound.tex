@@ -1,0 +1,141 @@
+\section{深度三电路的下界}\label{sec:lower-bound}
+
+现在我们将两个结构引理与困难切片结合起来。
+选取的次序很有用，先固定拟议的电路指数 \(A\)，
+再选取常数 \(B,b\)，然后才让输入长度增长。
+无论怎样选择参数比特，得到的都仍是已经定义好的语言
+的限制。
+
+\begin{proof}[定理~\ref{thm:main} 的证明]
+命题~\ref{prop:polytime} 给出所需的同一台多项式时间
+图灵机。固定 \(A>0\)，置
+\[
+\begin{gathered}
+ d=\floor{n/5},\qquad s=3A,\qquad B=64(s+1),\\
+ p=\frac{B}{\sqrt d},\qquad m_0=B\sqrt d,\qquad
+ k=\ceil{3(s+1)\sqrt d}.
+\end{gathered}
+\]
+以下所有断言均对每个充分大的 \(n\) 成立，
+允许阈值依赖于 \(A\)。
+特别地，\(0<p\le1/2\) 且 \(n\le9d\)，故
+\begin{equation}\label{eq:circuit-size-scale}
+ 2^{A\sqrt n}\le2^{s\sqrt d}.
+\end{equation}
+
+\paragraph{选取常数目标宽度。}
+由于 \(k\le[3(s+1)+1]\sqrt d\) 在 \(d\ge1\) 时成立，故有
+\[
+ \frac{2pk}{1-p}\le Q,\qquad
+ Q=4B[3(s+1)+1].
+\]
+选取整数 \(b\ge1\)，使它仅依赖于 \(A\)，且充分大，使得
+\begin{equation}\label{eq:factorial-tail-choice}
+ \sum_{\ell>b}\frac{Q^\ell}{\ell!}\le\frac12.
+\end{equation}
+这样的选取存在，因为一旦 \(\ell+1\ge2Q\)，相邻两项之
+比就至多为 \(1/2\)，故尾和趋于零。
+利用 \(\binom{k}{\ell}\le k^\ell/\ell!\) 可知，
+引理~\ref{lem:restriction} 中的参数满足
+\begin{equation}\label{eq:theta-half}
+ \theta=\sum_{\ell=b+1}^k
+       \binom{k}{\ell}\left(\frac{2p}{1-p}\right)^\ell
+ \le\sum_{\ell>b}\frac{Q^\ell}{\ell!}\le\frac12.
+\end{equation}
+这是期望达到的电路指数影响目标
+宽度的唯一之处。
+
+\paragraph{将相关性界传递到宽度 \(k\)。}
+固定一种非数据比特的取值，按
+命题~\ref{prop:good-slices} 选取，并令 \(g:\bits^d\to\{-1,1\}\)
+为相应切片的符号。
+若一个限制落在
+式 \eqref{eq:good-slices} 的失败事件之外，就称它为良好限制。在这样的限制下，
+\[
+ \corr_b(g_{T,\rho})
+ \le2^{-|T|/8}\le2^{-m_0/16}.
+\]
+例外情形的概率至多为 \(4\cdot2^{-m_0/16}\)。
+
+对于任意固定的 \(H\in\mathcal C_k([d])\)，
+引理~\ref{lem:restriction} 给出非负的 \(W_H\)，满足
+\(\E W_H\le2\) 及
+\(\abs{\E_z g_{T,\rho}H_{T,\rho}}\le W_H\corr_b(g_{T,\rho})\)。
+对例外限制，同一相关性的绝对值
+至多为一，因为 \(g\) 是符号，而 \(H\) 是示性函数。
+因此由式~\eqref{eq:restriction-expectation} 得
+\begin{align}
+ \abs{\E_xg(x)H(x)}
+ &\le 2^{-m_0/16}\E[W_H\one_{\text{良好}}]
+        +\Pr[\text{非良好}]\notag\\
+ &\le6\cdot2^{-m_0/16}.
+ \label{eq:wide-correlation}
+\end{align}
+良好事件与 \(W_H\) 无须独立。
+此外，在选取 \(H\) 之前，非数据比特的取值就已经固定。
+良好事件同时控制所有宽度为 \(b\) 的检验，
+而限制引理适用于每个宽度为 \(k\) 的检验。
+因此，式 \eqref{eq:wide-correlation} 对每个这样的 \(H\) 均成立，
+且所用的都是同一个切片。
+
+恒真检验是宽度为 \(k\) 的 CNF。对其应用
+式 \eqref{eq:wide-correlation} 得到
+\(\abs{\E g}\le6\cdot2^{-m_0/16}\)。
+因而切片所接受的集合的密度满足
+\begin{equation}\label{eq:accepted-density}
+ \Pr[g=1]=\frac{1+\E g}{2}\ge\frac14
+\end{equation}
+此式对每个充分大的 \(n\) 均成立。
+
+\paragraph{去掉底层宽子句并计入每个门。}
+为导出矛盾，假设 \(n\) 比特的成员判定函数
+有一个 OR--AND--OR 电路，其门的总数满足 \(S\le2^{A\sqrt n}\)。
+删去不存在通往输出端的有向路径的每个门，于是每个
+余下的中层门都将输出送入顶层或门。
+将其非数据输入固定为刚刚选定的值。
+这样做不会增加门数。
+中层与门至多有 \(S\) 个。每一个都是某个
+CNF \(H\) 的示性函数，其子句为与该门相连的各个不同的底层
+或门的输出，因而子句数至多为 \(S\)。
+多个中层门共享的一个底层门仍然至多为
+每个中层门提供一个子句，因为可以去掉重复的连线。
+
+固定输入后，对各子句作规范化。含有
+恒假子句的中层门计算结果为零，可以略去。对任意剩余
+中层 CNF \(H\)，删去每个宽度大于 \(k\) 的子句，
+将所得的宽度为 \(k\) 的 CNF 记为 \(H'\)。
+则 \(H'\ge H\)。宽度为 \(\ell>k\) 的规范化子句
+为假的点占立方体的比例为 \(2^{-\ell}\le2^{-k}\)，
+故对删去的至多 \(S\) 个子句使用并集界得到
+\begin{equation}\label{eq:clause-truncation}
+ \E(H'-H)\le S2^{-k}.
+\end{equation}
+每个被 \(H\) 接受的输入都被顶层或门接受，而该或门
+精确地计算所取切片。因此 \(gH=H\) 逐点成立，且
+\begin{align}
+ \E H=\E(gH)
+ &\le \abs{\E(gH')}+\E(H'-H)\notag\\
+ &\le 6\cdot2^{-m_0/16}+S2^{-k}.
+ \label{eq:middle-gate-density}
+\end{align}
+这里由 \(\abs{g}=1\) 控制截断误差，由
+式 \eqref{eq:wide-correlation} 控制第一项。
+
+所接受的集合是各中层门所接受的集合的并集。
+对至多 \(S\) 个这样的门将式 \eqref{eq:middle-gate-density} 求和，
+并利用式 \eqref{eq:circuit-size-scale}，得到
+\begin{align}
+ \Pr[g=1]
+ &\le6S2^{-m_0/16}+S^2 2^{-k}\notag\\
+ &\le6\cdot2^{-(3s+4)\sqrt d}
+           +2^{-(s+3)\sqrt d}\longrightarrow0.
+ \label{eq:final-contradiction}
+\end{align}
+事实上，\(m_0/16=4(s+1)\sqrt d\) 且
+\(k\ge3(s+1)\sqrt d\)。
+这与式 \eqref{eq:accepted-density} 矛盾。
+因而对于固定的 \(A\)，每个充分大的 \(n\) 都满足
+\(S_3(f_n)>2^{A\sqrt n}\)。
+由于 \(A>0\) 任意，且语言及其图灵机均固定，
+定理~\ref{thm:main} 得证。
+\end{proof}

@@ -2,7 +2,7 @@
 
 [浏览源码](lean/) · [各目录进度](PROGRESS.md) · [全部比较器入口](ENTRIES.md) · [论文与声明对照](BATCH-0001.md) · [逐文件校验记录](manifest.json) · [全库路径清单](paths.txt.gz)
 
-底本为 [openai/math 的固定提交 0a7d702](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean)。全库共有 **211,642** 个 Lean 文件，其中 OAI 目录下 210,925 个，ComparatorChallenges 目录下 715 个，另有 OAI.lean 与 lakefile.lean。此处按源码路径分批提交，独立于论文正文的翻译进度。
+底本为 [openai/math 的固定提交 d8a83e9](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean)。全库共有 **212,303** 个 Lean 文件，其中 OAI 目录下 211,584 个，ComparatorChallenges 目录下 717 个，另有 OAI.lean 与 lakefile.lean。此处按源码路径分批提交，独立于论文正文的翻译进度。
 
 ## 进度
 
@@ -39,8 +39,10 @@
 | [0029](batches/0029.json) | [求值、层化与双线性配对](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 45 |
 | [0030](batches/0030.json) | [双线性层映射、上同调与群律参数](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 50 |
 | [0031](batches/0031.json) | [有界复形、群对象与同态参数](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Bounded/) | 20 | 20 | 40 |
+| [0032](batches/0032.json) | [Beal 与费马大定理入口](lean/ComparatorChallenges/) | 2 | 0 | 0 |
+| [0033](batches/0033.json) | [幺半群同态、极化与模同构](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 40 |
 
-已纳入 **4,416** 个文件，其中 2,423 个含中文译文，共译 **10,354** 处注释。另有 207,226 个待处理。1,992 个原文件没有注释，按原样收录。1 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **4,438** 个文件，其中 2,443 个含中文译文，共译 **10,394** 处注释。另有 207,865 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
@@ -67,7 +69,9 @@
 - 第 0028 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，共翻译 40 处注释。全部 4,356 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 329 份随库原件，13 项单元测试通过。本批均依赖其他 OAI 模块，20 份的固定版本编译均未验证，未运行 Comparator。
 - 第 0029 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，共翻译 45 处注释。全部 4,376 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 349 份随库原件，13 项单元测试通过。新增两个基坐标模块和前批 TestGluingRecognition 为 CI 编译目标。固定版本编译实测见下，未运行 Comparator。
 - 第 0030 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，共翻译 50 处注释。全部 4,396 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 369 份随库原件，13 项单元测试通过。新增 Bounded/CountSelection 为 CI 编译目标。固定版本编译实测见下，未运行 Comparator。
-- 第 0031 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Bounded/)，共翻译 40 处注释。全部 4,416 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 389 份随库原件，13 项单元测试通过。缺少尚未收入的项目内依赖，20 份均未编译，未运行 Comparator。下次从 HilbertConstruction/Bounded/MonoidHomRepresentation.lean 开始。
+- 第 0031 批（2026-12-15）存有 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Bounded/)，共翻译 40 处注释。全部 4,416 份副本与上游 Git 对象逐项比对，去除注释后的代码相同。复查 389 份随库原件，13 项单元测试通过。缺少尚未收入的项目内依赖，20 份均未编译，未运行 Comparator。
+- 第 0032 批（2026-12-16）随[上游更新](upstream-2026-12-16.json)补录两个只有许可头的挑战入口，保留上游的 sorry，未作证明验证。661 个新增文件已加入路径清单。8 个修订文件中的 5 个已有译稿，在新源码中重新放入原有译注并翻译修订内容。原件与修订摘要另存，另 3 个随全库待译。其余文件继续保留首次翻译时的版本标记，均与新底本核对 Git 对象。修订的 5 份和新增的 2 份均未编译。
+- 第 0033 批（2026-12-16）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 40 处译注。对照全部 4,438 份副本和新底本，非注释代码相同。核对 411 份第 0011–0033 批存档并通过 13 项单元测试。该批 20 份缺少尚未收入的项目内依赖，未编译，未运行 Comparator。接续点为 HilbertConstruction/BoundedModuli/ClassifyingMap.lean。
 
 ## 编译实测
 
@@ -112,7 +116,7 @@ python3 verify.py --upstream /path/to/math
 python3 prepare.py /path/to/new-math-zh
 ```
 
-这个可选步骤会在一个新目录检出锁定版本的完整 Lean 源码，下载量较大。也可用 `--upstream` 指向已有上游仓库的绝对路径。脚本先核对译本，再覆盖新目录中已有译文的文件。未收入的模块沿用上游原文。工具链见 [lean-toolchain](lean/lean-toolchain)，依赖版本见 [lake-manifest.json](lean/lake-manifest.json)。脚本不安装依赖或执行编译。参见 [上游构建说明](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/README.md)。
+这个可选步骤会在一个新目录检出锁定版本的完整 Lean 源码，下载量较大。也可用 `--upstream` 指向已有上游仓库的绝对路径。脚本先核对译本，再覆盖新目录中已有译文的文件。未收入的模块沿用上游原文。工具链见 [lean-toolchain](lean/lean-toolchain)，依赖版本见 [lake-manifest.json](lean/lake-manifest.json)。脚本不安装依赖或执行编译。参见 [上游构建说明](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/README.md)。
 
 ## 续译一批注释
 

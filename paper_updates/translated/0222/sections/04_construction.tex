@@ -1,0 +1,305 @@
+\section{一个显式语言及其困难切片}
+\label{sec:construction}
+
+该语言将在数据比特的线性散列值处计算一个多项式的值。
+散列函数及多项式系数本身也是由输入比特给出的。这样，
+在证明下界时，我们可以用概率方法选取它们，同时
+保持成员判定算法固定。我们先对每个输入定义这个算法，
+然后证明，适当地设定其非数据比特，就能使它在大多数随机限制下
+与每个宽度有界的 CNF 的相关性都很小。
+文献~\cite[第~5 节]{PSZ00} 中的输入索引构造较早地
+使用了这种结合求值算法与困难子函数的方法。其中证明下界的
+模型的底层扇入为二，而下面证明的相关性质是
+处理任意固定 CNF 宽度时所需要的。
+
+\begin{definition}[语言]\label{def:language}
+对于长度为 $n$ 的输入，置 $d=\floor{n/5}$，若 $d<64$ 则拒绝。
+否则定义
+\[
+ r=\ceil{d^{2/3}},\qquad
+ t=\max\{j\in\N\cup\{0\}: j\text{ 为偶数且 }j^6\le d\}.
+\]
+若可用的输入比特少于 $2d+(t+2)r-1$ 个，则拒绝。
+否则将输入依次解析为以下各块。
+\begin{enumerate}
+\item $d$ 个数据比特 $x=(x_1,\ldots,x_d)$。
+\item $d+r-1$ 个散列比特 $u_1,\ldots,u_{d+r-1}$。
+\item $r$ 个比特 $p_0,\ldots,p_{r-1}$，编码首一多项式
+\[
+ P(Z)=Z^r+\sum_{i=0}^{r-1}p_iZ^i\in\F_2[Z];
+\]
+\item $t$ 个各含 $r$ 个比特的块，编码元素 $\beta_0,\ldots,\beta_{t-1}$，
+所属的商环为 $R_P=\F_2[Z]/(P)$，所用的基由
+$1,Z,\ldots,Z^{r-1}$ 表示。
+\end{enumerate}
+忽略未使用的比特。构造
+\begin{equation}\label{eq:toeplitz-hash}
+ h_i(x)=\sum_{s=1}^d u_{i+s-1}x_s\pmod2
+ \quad(1\le i\le r),\qquad
+ h(x)=\sum_{i=1}^r h_i(x)Z^{i-1}\in R_P.
+\end{equation}
+令 $\lambda:R_P\to\F_2$ 取出唯一的次数
+小于 $r$ 的代表元的零次项系数。输入属于 $L$ 当且仅当
+下式成立
+\begin{equation}\label{eq:language-evaluation}
+ \lambda\left(\sum_{j=0}^{t-1}\beta_jh(x)^j\right)=0.
+\end{equation}
+\end{definition}
+
+式 \eqref{eq:toeplitz-hash} 中的矩阵是 Hankel 矩阵（在每条
+反对角线上取常值），将数据坐标的次序反转后即为 Toeplitz 矩阵。
+完全随机的 Toeplitz 矩阵给出一个标准的全域线性散列
+族~\cite[第~136--137 页]{Krawczyk94}。我们只用到每个非零差的像服从均匀分布，
+这一点将在下文证明，无须用到散列值之间的强两两
+独立性。一旦散列函数在受限立方体上为单射，
+多项式插值就能给出有限独立的取值，
+如文献~\cite[第~6 节，命题~6.3 的证明]{ABI86} 所示。
+
+拒绝规则一次性确定了小长度上的语言。
+对于 $d\ge64$，各块总能放得下。它们共使用
+\begin{equation}\label{eq:construction-block-length}
+ d+(d+r-1)+r+tr=2d+(t+2)r-1
+\end{equation}
+个比特，而由 $r\le2d^{2/3}$ 和 $t+2\le2d^{1/6}$ 得
+$(t+2)r\le4d^{5/6}\le2d$。因此
+式 \eqref{eq:construction-block-length} 至多为 $4d-1\le n$。
+我们还有 $t\ge2$ 以及
+\begin{equation}\label{eq:construction-growth}
+ d^{1/6}-2<t\le d^{1/6},\qquad
+ d^{2/3}\le r<d^{2/3}+1.
+\end{equation}
+
+\begin{proposition}\label{prop:polytime}
+对于语言 $L$，存在同一台确定性图灵机，在每个长度为 $n$ 的输入上都
+能在时间 $C(n+1)^a$ 内判定成员资格，其中
+$C,a$ 是固定的正整数。
+\end{proposition}
+
+\begin{proof}
+检查小长度的情形后，可以在不使用实数算术的情况下
+计算各整数参数。$r$ 是满足
+$r^3\ge d^2$ 的最小正整数，而求 $t$ 则可依次检验偶数，直至其
+六次幂超过 $d$。搜索不超过 $n$ 的整数并使用普通
+整数算术只需多项式时间。读取并检查
+各块的边界同样如此。
+
+由于 $P$ 是首一的，除以 $P$ 总能得到唯一的次数
+小于 $r$ 的余式，不论 $P$ 是否不可约。因此，每个允许的
+多项式块都给出良定义的环运算。直接将两个系数数组
+相乘并模 $P$ 化简需用 $O(r^2)$ 次比特运算。
+先形成次数至多为 $2r-2$ 的多项式，再依次使用
+$P$ 的移位副本消去最高次项系数。加法需用 $O(r)$ 次比特
+运算。式~\eqref{eq:toeplitz-hash} 需用 $O(rd)$ 次比特运算，
+而用 Horner 法计算式 \eqref{eq:language-evaluation} 需用 $O(t)$ 次环的
+乘法和加法。因此，求值需用
+$O(rd+tr^2)$ 次比特数组操作及多项式大小的存储空间。
+
+这些都是在有限比特数组上进行的固定循环，所用计数器的规模
+为多项式量级。一台固定的图灵机可以通过直接扫描纸带
+实现它们，每次数组操作因此只需付出多项式量级的额外开销。结合
+开始时的整数计算，这就给出了多项式时间界。
+将其系数和指数增大到正整数，就得到
+所述的 $C,a$，且也能涵盖有限多个小长度。特别地，
+这台机器无须检验不可约性，也无须搜索
+参数比特的任何选法。它的指令及运行时间的
+常数均不依赖于下文所用的证明参数。
+\end{proof}
+
+对于 $d\ge64$，固定非数据比特后，用 $g:\bits^d\to\{-1,1\}$ 表示
+所得数据函数的符号，该符号在接受的输入上为 $+1$。
+它等于 $(-1)^{\lambda(\sum_j\beta_jh(x)^j)}$。
+虽然求值算法允许任意首一模多项式，但在分析困难性时我们将选取
+一个次数为 $r$ 的不可约多项式。对每个
+$r\ge1$ 都存在这样的多项式，初等证明见
+引理~\ref{lem:field-existence}（附录~\ref{sec:field-existence}）。
+下一个命题给出电路论证将使用的
+这些切片的性质。
+
+\begin{proposition}\label{prop:good-slices}
+对于每个固定的整数 $b\ge1$ 和实数 $B>0$，在所有充分大的
+长度 $n$ 上，都可将非数据比特固定为某些值，使得当
+\[
+ p=\frac{B}{\sqrt d},\qquad m_0=pd=B\sqrt d,
+\]
+时，所得符号 $g$ 满足
+\begin{equation}\label{eq:good-slices}
+ \Pr_{T,\rho}\left[
+ |T|\notin[m_0/2,2m_0]
+ \ \text{或}
+ \ \corr_b(g_{T,\rho})>2^{-|T|/8}
+ \right]
+ \le4\cdot2^{-m_0/16}.
+\end{equation}
+这里 $T$ 通过如下方式得到，即将 $d$ 个数据坐标逐个相互独立地以
+概率 $p$ 纳入其中，而 $\rho$ 是一个独立的均匀赋值，其赋值范围为
+$T$ 以外的坐标。特别地，对于一个良好的限制，相关性界
+对 $\mathcal C_b(T)$ 中的所有成员同时成立。
+\end{proposition}
+
+\begin{proof}
+固定 $b,B$，并取 $d$ 充分大，使得 $0<p<1$ 且 $t\ge2$。
+选取首一不可约多项式 $P$，其次数为 $r$，并将
+$R_P$ 与对应的域 $F$ 等同，该域的大小为 $2^r$。起初
+相互独立且均匀地选取所有散列比特 $u$，并将
+$\beta_0,\ldots,\beta_{t-1}$ 在 $F$ 中相互独立且均匀地选取。我们就
+这些选择及随机限制共同估计失败概率，
+最后一步再固定这些输入比特的一种取值。
+
+\paragraph{受限立方体上的单射性。}
+对任意非零的 $w\in\bits^d$，当散列比特随机选取时，向量 $h(w)$ 在
+$\F_2^r$ 中均匀分布。事实上，令 $s$ 为满足下式的最大坐标指标，
+即 $w_s=1$。式 \eqref{eq:toeplitz-hash} 中第 $i$ 行含有
+$u_{i+s-1}$，系数为一，而该行用到的其余比特的
+指标均更小。特别地，之前各行均未用到 $u_{i+s-1}$。于是，这 $r$
+行依次具有独立的主元，因此线性映射
+$u\mapsto h(w)$ 的秩为 $r$，并将均匀输入映为均匀
+输出。等价地，选定其他比特之后，要得到任意给定的输出，
+恰有一种方式依次设定这些主元比特。
+因此 $\Pr_u[h(w)=0]=2^{-r}$。
+
+固定一个满足 $m=|T|$ 的限制。它对应的仿射数据立方体恰有
+$2^m-1$ 个非零差，亦即所有支撑在 $T$ 上的非零向量。
+由于 $h$ 是线性的，立方体上两点发生碰撞当且仅当它们的非零
+差的散列值为零。由并集界可得
+\begin{equation}\label{eq:hash-collision}
+ \Pr_u[h\text{ 在受限立方体上不是单射}]
+ \le(2^m-1)2^{-r}\le2^{m-r}.
+\end{equation}
+固定的赋值 $\rho$ 只会使散列函数的像发生平移，不
+影响这一估计。
+
+\paragraph{由插值得到有限独立性。}
+以在该立方体上为单射的某个散列函数为条件。任取 $q\le t$ 个
+互异的立方体上的点，令 $a_1,\ldots,a_q\in F$ 为它们互异的散列值。
+对任意期望取值 $v_1,\ldots,v_q\in F$，多项式
+\[
+ Q(X)=\sum_{i=1}^q v_i
+       \prod_{\substack{1\le j\le q\\j\ne i}}
+          \frac{X-a_j}{a_i-a_j}
+\]
+的次数至多为 $q-1<t$，且满足 $Q(a_i)=v_i$。
+分母都是域中的非零元素。因此，从
+$(\beta_0,\ldots,\beta_{t-1})\in F^t$ 到这 $q$ 个求值结果的线性映射为
+满射。每条纤维都是其核的平移，因而具有相同的
+大小，故均匀系数给出相互独立且均匀的取值，它们组成的向量属于
+$F^q$。坐标映射 $\lambda$ 是非零的 $\F_2$ 线性映射，
+且 $\lambda(1)=1$。它的两条纤维大小相等，因为平移
+$1$ 将二者互换。于是，逐坐标应用 $(-1)^\lambda$，
+在受限立方体上就得到无偏且 $t$ 重独立的符号。
+
+\paragraph{所有稀疏检验的统一界。}
+按 $\eta=1/8$ 取参数应用引理~\ref{lem:sparse-partition}，记
+$M=M(b,1/8)$ 为其中的正整数常数。在维数为
+$m\ge1$ 的立方体上，宽度至多为 $b$ 的规范化子句
+（包括宽度为零的恒假子句）的可能数目为
+\[
+ C_m=\sum_{j=0}^{\min(b,m)}2^j\binom mj\le(2m+1)^b.
+\]
+为证明不等式，将一个子句中的文字依固定次序列出，并用
+填充符号补至长度 $b$，该符号要在 $2m$ 个文字之外选取。这样得到的是
+单射编码。接下来，子句数至多为 $Mm$ 的 CNF 也可用
+长度为 $Mm$ 的列表来编码，该列表的每一项可取这 $C_m$ 个子句之一或一个填充
+符号。特别地，这类 CNF 示性函数的数目至多为
+\begin{equation}\label{eq:sparse-test-count}
+ (C_m+1)^{Mm}
+ \le 2^{Mm[1+b\log_2(2m+1)]}.
+\end{equation}
+该列表包括恒真检验（无子句）及恒
+假检验（一个空子句）。
+
+固定一个这样的检验 $J$，记
+$Y=\sum_{z\in\bits^T}g_{T,\rho}(z)J(z)$。下一个计算中的
+期望是在给定单射散列函数的条件下，对系数 $\beta_j$
+取的。将 $Y^t$ 展开为对立方体上点的有序 $t$ 元组的求和。
+若某个点恰好出现一次，则它的符号独立于该项中所有
+其他互异的点的符号，且均值为零，故这一项的
+期望为零。否则至多出现 $t/2$ 个互异的点。
+列出 $t/2$ 个立方体上的点，允许用重复项
+补足列表，并为每一个因子选择该列表中的一个位置，
+其中共有 $t$ 个因子，这样就涵盖了所有这样的元组。至多有
+$2^{mt/2}(t/2)^t$ 种这样的描述。各项期望的绝对值
+至多为一，故
+\begin{equation}\label{eq:even-moment}
+ \E Y^t\le t^t2^{mt/2}.
+\end{equation}
+因为 $t$ 为偶数，$Y^t=|Y|^t$。在超过阈值的事件上用
+该阈值作为 $|Y|^t$ 的下界，就得到 Markov 不等式，由此可得
+\begin{equation}\label{eq:single-test-tail}
+ \Pr\bigl[|Y|>2^{3m/4}\bigr]
+ \le t^t2^{-mt/4}.
+\end{equation}
+由式 \eqref{eq:sparse-test-count}，存在某个稀疏检验
+满足 $|\E_z g_{T,\rho}(z)J(z)|>2^{-m/4}$ 的概率至多为
+\begin{equation}\label{eq:all-sparse-tail}
+ 2^{Mm[1+b\log_2(2m+1)]+t\log_2t-mt/4}
+ \le2^{-mt/8}
+\end{equation}
+这个估计只要求满足
+\begin{equation}\label{eq:sparse-union-condition}
+ \frac{M[1+b\log_2(2m+1)]}{t}
+ +\frac{\log_2t}{m}\le\frac18.
+\end{equation}
+对于 $m_0/2\le m\le2m_0$，一旦 $d$
+充分大，上述条件就一致成立。事实上，固定 $b,B,M$ 后，
+式 \eqref{eq:construction-growth} 给出的两个加数的界依次是
+$O_{b,B,M}(\log d/d^{1/6})$ 和 $O_B(\log d/\sqrt d)$，两者均趋于
+零。
+
+若没有稀疏检验失败，则每个 $J\in\mathcal C_b(T)$ 都可由
+引理~\ref{lem:sparse-partition} 写成至多 $2^{m/8}$ 个示性函数之和，
+这些示性函数取自稀疏检验列表。于是由三角不等式得到
+\begin{equation}\label{eq:all-width-tests}
+ \abs{\E_z g_{T,\rho}(z)J(z)}
+ \le2^{m/8}\,2^{-m/4}=2^{-m/8}.
+\end{equation}
+稀疏检验对应的事件已经控制了列表中的每个示性函数，故此
+结论对所有宽度为 $b$ 的 CNF 同时成立。此后没有任何
+概率估计依赖于 $J$ 的选取。
+
+\paragraph{限制的尾部估计及一种固定的参数取值。}
+变量 $m=|T|$ 服从均值为 $m_0$ 的二项分布。由独立性及
+$1+v\le e^v$ 得
+\[
+ \E 2^{-m}=(1-p/2)^d\le e^{-m_0/2},\qquad
+ \E 2^m=(1+p)^d\le e^{m_0}.
+\]
+对这两个估计应用 Markov 不等式得到
+\begin{align}
+ \Pr[m<m_0/2]
+ &\le2^{-((\log_2e-1)/2)m_0},\label{eq:live-lower-tail}\\
+ \Pr[m>2m_0]
+ &\le2^{-(2-\log_2e)m_0}.\label{eq:live-upper-tail}
+\end{align}
+上面两个指数中的衰减系数均大于 $1/16$。
+例如，利用 $1/x$ 在 $[1,2]$ 上的切线界和割线界得到
+$2/3<\ln2<3/4$，进而 $4/3<\log_2e<3/2$。
+超出指定范围的总概率至多为
+$2\cdot2^{-m_0/16}$。
+
+对落在这个范围内的每个限制，式 \eqref{eq:hash-collision} 和
+\eqref{eq:all-sparse-tail} 给出的关于参数比特的条件失败概率的
+上界为 $2^{m-r}+2^{-mt/8}$。在此范围内，有如下两个一致的界
+\[
+ 2^{m-r}\le2^{-m_0/16},\qquad
+ 2^{-mt/8}\le2^{-m_0/16}
+\]
+上述两个不等式对所有充分大的 $d$ 都成立，前者由
+$r/m_0\to\infty$ 取 $r\ge(2+1/16)m_0$ 得到，后者由
+$m\ge m_0/2$ 及 $t\ge1$ 得出。将这两项误差与有关限制的两项
+尾部概率相加，得到联合失败概率至多为
+$4\cdot2^{-m_0/16}$。
+
+对于 $(u,\beta_0,\ldots,\beta_{t-1})$ 的每个固定选择，令其失败
+概率为对 $(T,\rho)$ 取
+式 \eqref{eq:good-slices} 中事件的概率。这有限多个数的平均值为
+刚刚给出上界的联合失败概率。因此，至少有一种取值
+的失败概率至多为 $4\cdot2^{-m_0/16}$。
+固定这一取值及已选取的 $P$，并任意固定未用到的比特。
+这就证明了命题。
+\end{proof}
+
+命题~\ref{prop:good-slices} 中的选择可以依赖于 $b,B$
+及输入长度。这里的量词仅要求先固定 $b,B$，
+再让长度趋于无穷。这些选择给出了
+定义~\ref{def:language} 中同一个语言的各种限制，而判定
+成员资格时完全无须找出这些选择。
