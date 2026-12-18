@@ -1,8 +1,8 @@
-# OpenAI 数学论文中文全译 · 第 113–227 篇
+# OpenAI 数学论文中文全译 · 第 113–231 篇
 
-截至 2026 年 12 月 18 日，已译完第 001–227 篇，合订本共 10,036 页。第 227 篇共 27 页，见合订本第 10010–10036 页。第 123 篇另附一份独立证明稿，已译出 22 页，单列于下方。
+截至 2026 年 12 月 18 日，已译完第 001–231 篇，合订本共 10,125 页。第 231 篇共 22 页，见合订本第 10104–10125 页。第 123 篇另附一份独立证明稿，已译出 22 页，单列于下方。
 
-[752 篇全目录及逐篇状态](catalogue-752.csv) · [原 748 篇视图](catalogue-748.csv) · [机器可读进度](progress.json) · [合订本核验记录](combined-check.json) · [第 228 篇原始文件清单](next-228.json)
+[752 篇全目录及逐篇状态](catalogue-752.csv) · [原 748 篇视图](catalogue-748.csv) · [机器可读进度](progress.json) · [合订本核验记录](combined-check.json) · [第 232 篇原始文件清单](next-232.json)
 
 ## 逐篇阅读
 
@@ -123,6 +123,10 @@
 | 225 | [二进制编码容量下多拟阵公共整数基计数的全多项式时间随机近似方案](output/225_zh.pdf) | 42 | 37 | 9951–9987 | [原文](original/0225/polymatroid-fpras.pdf) · [译稿](translated/0225/) · [核对](qa/0225/release_review.json) |
 | 226 | [两个拟阵公共基的近似计数](output/226_zh.pdf) | 26 | 22 | 9988–10009 | [原文](original/0226/main.pdf) · [译稿](translated/0226/) · [核对](qa/0226/release_review.json) |
 | 227 | [任意边际和列联表的精确均匀采样](output/227_zh.pdf) | 31 | 27 | 10010–10036 | [原文](original/0227/main.pdf) · [译稿](translated/0227/) · [核对](qa/0227/release_review.json) |
+| 228 | [单元格有界列联表的全多项式时间随机近似方案](output/228_zh.pdf) | 47 | 42 | 10037–10078 | [原文](original/0228/main.pdf) · [译稿](translated/0228/) · [核对](qa/0228/release_review.json) |
+| 229 | [每个正特征下的统一矩阵命中点](output/229_zh.pdf) | 14 | 13 | 10079–10091 | [原文](original/0229/uniform-matrix-hitting-points-positive-characteristic.pdf) · [译稿](translated/0229/) · [核对](qa/0229/release_review.json) |
+| 230 | [非交换公式的一个有理矩阵命中点](output/230_zh.pdf) | 13 | 12 | 10092–10103 | [原文](original/0230/One-Rational-Matrix-Hitting-Point-for-Noncommutative-Formulas-September-24-2026.pdf) · [译稿](translated/0230/) · [核对](qa/0230/release_review.json) |
+| 231 | [非交换有理公式的多项式规模命中列表](output/231_zh.pdf) | 25 | 22 | 10104–10125 | [原文](original/0231/Polynomial-Hitting-Lists-for-Noncommutative-Rational-Formulas-September-24-2026.pdf) · [译稿](translated/0231/) · [核对](qa/0231/release_review.json) |
 
 ## 第 123 篇独立附稿
 
@@ -138,9 +142,9 @@
 
 ## 统计口径和接续
 
-逐篇比对 PDF 路径后，[固定版](https://github.com/openai/math/tree/4eaee87548250b2682affda7d05d947c05554bae) 的 721 篇都能在[扩充版](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/CONTENTS.md) 的 748 篇中找到，前 128 篇的目录位置相同。[新底本](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/CONTENTS.md) 增加 4 篇，保留原有编号，另编第 749–752 篇。[对照记录](upstream-2026-12-16.json)包含各篇 PDF、源目录与主文件的 Git 对象。前 227 篇按固定版底稿核译。按固定目录还剩 494 篇，按最新目录还剩 525 篇。第 712–748 篇共 37 篇均在计划内，已有的提要和节选不计作全文。另列旧稿《VP 与 VNP 不同》已有摘要，尚待译正文，不计入 752 篇。目录统计按稿件，未将同一成果的不同版本合并计数。
+逐篇比对 PDF 路径后，[固定版](https://github.com/openai/math/tree/4eaee87548250b2682affda7d05d947c05554bae) 的 721 篇都能在[扩充版](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/CONTENTS.md) 的 748 篇中找到，前 128 篇的目录位置相同。[新底本](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/CONTENTS.md) 增加 4 篇，保留原有编号，另编第 749–752 篇。[对照记录](upstream-2026-12-16.json)包含各篇 PDF、源目录与主文件的 Git 对象。前 231 篇按固定版底稿核译。按固定目录还剩 490 篇，按最新目录还剩 521 篇。第 712–748 篇共 37 篇均在计划内，已有的提要和节选不计作全文。另列旧稿《VP 与 VNP 不同》已有摘要，尚待译正文，不计入 752 篇。目录统计按稿件，未将同一成果的不同版本合并计数。
 
-第 228 篇《单元格有界列联表的全多项式时间随机近似方案》从[原始清单](next-228.json)所列的入口文件第 1 行接续。[第 227 篇校读记录](qa/0227/notes.md)列出译文与核验范围。第 712–748 篇选译进度另存，选译线从第 737 篇第 2 节接续，先对照定理 2.1。
+第 232 篇《均匀最稀疏割的常数因子近似困难性》从[原始清单](next-232.json)所列的入口文件第 1 行接续。[第 231 篇校读记录](qa/0231/notes.md)列出译文与核验范围。第 712–748 篇选译进度另存，选译线从第 737 篇第 2 节接续，先对照定理 2.1。
 
 ## 编译与核验
 
@@ -155,14 +159,14 @@ python3 verify.py
 
 第 126 篇的两套有限算术程序均已运行。模 1009 的增广矩阵秩为 868，另一程序用 849 个非零整数系数直接核对两个乘积恒等式。复算方法见[第 126 篇编译说明](translated/0126/)。核验范围限于这部分有限计算。
 
-安装 PyMuPDF 1.26.6 后，在完整仓库的本目录中运行下列命令，即可从第 112 篇合订本和第 113–227 篇中文单行本生成新合订本和一份逐页核验记录。也可传入已核对的第 123 篇合订本及新的输出路径。
+安装 PyMuPDF 1.26.6 后，在完整仓库的本目录中运行下列命令，即可从第 112 篇合订本和第 113–231 篇中文单行本生成新合订本和一份逐页核验记录。也可传入已核对的第 123 篇合订本及新的输出路径。
 
 ~~~sh
 python3 combine.py
 # 或使用已有的第 123 篇合订本
-python3 combine.py /path/to/OpenAI-math-001-123-zh.pdf runtime/rebuilt-227.pdf
+python3 combine.py /path/to/OpenAI-math-001-123-zh.pdf runtime/rebuilt-231.pdf
 ~~~
 
-本版由第 112 篇合订本追加 115 篇构成。逐页比对文字、尺寸、链接矩形和目标，并核对书签和页码。第 128 篇采用 [XeLaTeX 编译](translated/0128/)，详见[译者记录](qa/0128/notes.md)。[第 127 篇合订本检查](combined-check-127.json)仍可查阅。不同环境重建的 PDF 二进制摘要可能不同。
+本版由第 112 篇合订本追加 119 篇构成。逐页比对文字、尺寸、链接矩形和目标，并核对书签和页码。第 128 篇采用 [XeLaTeX 编译](translated/0128/)，详见[译者记录](qa/0128/notes.md)。[第 127 篇合订本检查](combined-check-127.json)仍可查阅。不同环境重建的 PDF 二进制摘要可能不同。
 
 第 124–127 篇和第 123 篇附稿按入口文件的编排顺序翻译，核对数学表达式、标签、引用编号、外部链接目标及排版。各篇两次独立编译的 PDF 逐字节一致。以上工作未独立证明论文中的定理，也未作 Lean 形式化验证。

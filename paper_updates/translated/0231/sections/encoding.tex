@@ -1,0 +1,182 @@
+\section{对公式及其求值定义域的编码}
+\label{sec:encoding}
+
+现在把有理公式施加的条件转化为有限多个仿射矩阵束可逆的条件。我们保留原公式树。即使一个求逆门的贡献稍后会被消去或者乘以零，
+该门的操作数仍须可逆。自由域元素的仿射矩阵表示见 Cohn 和 Reutenauer~\citep[第~3.1 节]{CR94}。
+利用分块求逆作线性实现及检验原定义域的方法见 Hrube\v{s} 和 Wigderson~\citep[定理~2.6、第~6 节及命题~7.1]{HW15}。他们的定义域判据保留了对应于所有门的子公式的矩阵束。
+我们将按这里具体的树大小约定，完整给出递推式和关于定义域的论证，并说明为什么只须保留求逆节点的矩阵束，再加上一次根增广。
+论证直接针对给定的树，无须进行保持定义域的平衡化变换。
+
+对子树 $h$，以 $|h|$ 表示其顶点数，用 $\lambda(h)$ 表示其叶节点数，
+用 $\iota(h)$ 表示其求逆门数。每次出现的子树都单独处理。阶数为 $q$ 的矩阵束形如
+\[
+ L(x)=A_0+\sum_{i=1}^n A_i x_i,
+ \qquad A_0,\ldots,A_n\in\Mat_q(\Q).
+\]
+对于矩阵元组 $X=(X_1,\ldots,X_n)$，设其中各矩阵的阶数为 $d$ 且定义在 $\Q$ 的一个扩域上，则矩阵束在此元组处的求值为
+\[
+ L(X)=A_0\otimes I_d+\sum_{i=1}^n A_i\otimes X_i.
+\]
+若常行向量 $u$ 或常列向量 $v$ 与这样的求值一起使用，
+我们分别用 $u$ 和 $v$ 表示 $u\otimes I_d$ 和 $v\otimes I_d$。因此，
+表达式 $uL(X)^{-1}v$ 是一个阶数为 $d$ 的矩阵。
+
+\begin{lemma}[子树的仿射实现]
+\label{lem:formula-realization}
+对每棵子树 $h$，存在仿射矩阵束 $L_h$（阶数为 $q_h$）、常有理行向量 $u_h$（长度为 $q_h$）和常有理列向量 $v_h$（长度为 $q_h$），
+使得
+\begin{equation}
+ q_h=2\lambda(h)+\iota(h)=|h|+1.
+ \label{eq:realization-order}
+\end{equation}
+在 $\Q$ 的每个扩域上，对于使原子树 $h$ 有定义的每个矩阵元组，$L_h$ 都可逆，且
+\begin{equation}
+ h=u_hL_h^{-1}v_h.
+ \label{eq:realization-invariant}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+下面先给出构造，再验证不变量。所有零块的大小都由相邻的块决定。
+
+\emph{叶节点。}若 $h$ 是变量或有理常数，置
+\[
+ L_h=\begin{pmatrix}1&-h\\0&1\end{pmatrix},
+ \qquad u_h=\begin{pmatrix}1&0\end{pmatrix},
+ \qquad v_h=\begin{pmatrix}0\\1\end{pmatrix}.
+\]
+
+\emph{加法。}对 $h=f+g$，置
+\[
+ L_h=\begin{pmatrix}L_f&0\\0&L_g\end{pmatrix},
+ \qquad u_h=\begin{pmatrix}u_f&u_g\end{pmatrix},
+ \qquad v_h=\begin{pmatrix}v_f\\v_g\end{pmatrix}.
+\]
+
+\emph{有序乘法。}对 $h=fg$，置
+\[
+ L_h=\begin{pmatrix}L_f&-v_fu_g\\0&L_g\end{pmatrix},
+ \qquad u_h=\begin{pmatrix}u_f&0\end{pmatrix},
+ \qquad v_h=\begin{pmatrix}0\\v_g\end{pmatrix}.
+\]
+
+\emph{求逆。}对 $h=g^{-1}$，置
+\[
+ L_h=\begin{pmatrix}L_g&v_g\\u_g&0\end{pmatrix},
+ \qquad u_h=\begin{pmatrix}0&-1\end{pmatrix},
+ \qquad v_h=\begin{pmatrix}0\\1\end{pmatrix},
+\]
+其中每个选取向量的零部分的长度为 $q_g$。等价地，$u_h=-e_{q_g+1}^{\mathsf T}$ 且 $v_h=e_{q_g+1}$。
+
+刚才指定的行向量和列向量都是常向量。特别地，$v_fu_g$ 为常矩阵，故所列的每个矩阵束都关于原变量仿射。
+矩阵束中没有引入任何两个含变量的矩阵元之间的乘法。
+
+固定求值元组，对子树作归纳来证明该不变量。
+叶节点的矩阵束的逆为 $\left(\begin{smallmatrix}I_d&h\\0&I_d\end{smallmatrix}\right)$，
+相应选取向量给出 $h$。在加法门处，门有定义蕴含两个子节点都有定义。由归纳假设，二者的矩阵束都可逆，
+对分块对角矩阵求逆就得到两个所表示的值之和。在乘法门处，同一归纳给出
+\[
+ L_h^{-1}=
+ \begin{pmatrix}
+  L_f^{-1}&L_f^{-1}v_fu_gL_g^{-1}\\
+  0&L_g^{-1}
+ \end{pmatrix}.
+\]
+所以选出的块为
+\[
+ u_fL_f^{-1}v_fu_gL_g^{-1}v_g
+   =(u_fL_f^{-1}v_f)(u_gL_g^{-1}v_g)=fg,
+\]
+其中乘法次序正是所要求的次序。
+
+在求逆门 $h=g^{-1}$ 处，有定义意味着 $g$ 有定义且取值可逆。
+由归纳假设，$L_g$ 可逆且 $u_gL_g^{-1}v_g=g$。分块因式分解
+\begin{equation}
+ \begin{pmatrix}L_g&v_g\\u_g&0\end{pmatrix}
+ =
+ \begin{pmatrix}I&0\\u_gL_g^{-1}&I\end{pmatrix}
+ \begin{pmatrix}L_g&0\\0&-g\end{pmatrix}
+ \begin{pmatrix}I&L_g^{-1}v_g\\0&I\end{pmatrix}
+ \label{eq:inverse-schur-factorization}
+\end{equation}
+表明 $L_h$ 可逆。其逆的右下块是 $(-g)^{-1}=-g^{-1}$，所以带负号的行选取向量恰好给出 $g^{-1}$。
+这就对全部四种情形证明了不变量。
+
+叶节点处的阶数为 $2$，在二元门处将两个阶数相加，在求逆门处则将阶数加一。
+故 $q_h=2\lambda(h)+\iota(h)$。
+一棵每个内部顶点都有一个或两个子节点的有根树共有 $\lambda(h)-1$ 个二元顶点。
+分别按顶点数和子节点数计算边数即得这一恒等式。因此
+\[
+ |h|=\lambda(h)+(\lambda(h)-1)+\iota(h)
+     =2\lambda(h)+\iota(h)-1,
+\]
+由此证得式~\eqref{eq:realization-order}。
+\end{proof}
+
+对根公式 $\Phi$，如下定义其\emph{根增广}，
+\begin{equation}
+ J_\Phi=
+ \begin{pmatrix}L_\Phi&v_\Phi\\u_\Phi&0\end{pmatrix}.
+ \label{eq:root-augmentation}
+\end{equation}
+它与求逆节点的矩阵束具有相同的分块形式，但我们并未给公式添加求逆门，也没有将这样的门计入公式大小。
+
+\begin{proposition}[原公式树的矩阵束证书]
+\label{prop:formula-certificates}
+设 $\Phi$ 是大小至多为 $s$ 的公式，置 $B=2s+1$。构造带指标族 $\mathcal C_\Phi$，
+其中包括矩阵束 $L_h$（对每一个求逆节点 $h$ 取一个，这些节点取自 $\Phi$）以及 $J_\Phi$。则有以下结论。
+\begin{enumerate}
+\item 这个族含有至多 $s+1$ 个定义在 $\Q$ 上的仿射矩阵束，
+各矩阵束的阶数均为不超过 $B$ 的正整数。
+\item 对于 $\Q$ 的任一扩域上由同一正阶数的矩阵组成的任意元组，$\mathcal C_\Phi$ 中所有矩阵束都可逆，
+当且仅当原公式树 $\Phi$ 在该元组上有定义且取值可逆。
+\item 若 $\Phi$ 容许且非零，则存在一个元组，
+定义在 $\Q$ 的某个扩域上，使得 $\mathcal C_\Phi$ 中的每个矩阵束在此元组上都可逆。
+\end{enumerate}
+为归一化而添入一阶常矩阵束 $1$ 后，总共至多有 $s+2$ 个矩阵束，其阶数仍至多为 $B$，而且仍满足第三个断言中同时可行的性质。
+\end{proposition}
+
+\begin{proof}
+求逆节点至多出现 $s$ 次。由引理~\ref{lem:formula-realization}，
+每个相应矩阵束的阶数为 $|h|+1\le s+1\le B$。
+根增广的阶数为 $|\Phi|+2\le s+2\le2s+1=B$，其中最后一个不等式用到了 $s\ge1$。
+这就证明了第一个断言。额外的常矩阵束的阶数为一，在每个元组上的值都是单位矩阵。
+
+为证明第二个断言的一个方向，假设 $\Phi$ 有定义且取值可逆。此时，每个子树都有定义，
+故由引理~\ref{lem:formula-realization} 可知，每个求逆节点的矩阵束都可逆。
+由同一引理可知，$L_\Phi$ 可逆，且 $u_\Phi L_\Phi^{-1}v_\Phi=\Phi$。
+在根处应用因式分解~\eqref{eq:inverse-schur-factorization} 可知 $J_\Phi$ 可逆，
+因为其 Schur 补为 $-\Phi$。
+
+反之，假设 $\mathcal C_\Phi$ 中的所有矩阵束都可逆。先从叶节点向根逐步证明原树有定义。叶节点总是有定义。
+在加法门或乘法门处，两个子节点均已证有定义，故该门有定义。在求逆门 $h=g^{-1}$ 处，子树中的所有门都已经处理过，
+特别地，$g$ 有定义。因此，引理~\ref{lem:formula-realization} 保证 $L_g$ 可逆，
+并将 $g$ 表示为 $u_gL_g^{-1}v_g$。矩阵束 $L_h$ 是假设中可逆的矩阵束之一。
+式~\eqref{eq:inverse-schur-factorization} 中外侧的两个因子均可逆，所以中间的因子也可逆。
+由此得 $g$ 可逆，这正是该求逆门有定义所需的条件。
+
+这一归纳证明了整棵原树都有定义。它也说明了为什么无须对普通子树的矩阵束另加约束。每次用到该矩阵束时，
+已证的子树有定义这一性质就已蕴含该矩阵束可逆。现在由实现引理，$L_\Phi$ 可逆。由假设，$J_\Phi$ 可逆，
+而其 Schur 补为 $-\Phi$，这就迫使最终值 $\Phi$ 可逆。这样，不用简化公式或扩大其定义域，就证明了反向蕴含。
+
+最后，若 $\Phi$ 容许且非零，引理~\ref{lem:invertible-witness} 给出了定义在 $\Q$ 的某个扩域上的一个求值，
+使原树有定义且取值可逆。由第二个断言，$\mathcal C_\Phi$ 中每个矩阵束在这同一个求值处都可逆。
+常矩阵束 $1$ 在此也可逆。这就证明了第三个断言以及关于归一化的陈述。
+\end{proof}
+
+\begin{remark}[为何要保留每一次求逆]
+考虑标量表达式
+\[
+ a=x^{-1},\qquad b=a^{-1},\qquad \Phi=b+1.
+\]
+它在 $x=0$ 处无定义，尽管化简后的有理函数是 $x+1$。对于上述矩阵束，直接计算可得
+\[
+ \det L_a=-x,\qquad \det L_b=1,\qquad \det J_\Phi=-(x+1).
+\]
+所以，若只用外层求逆矩阵束和根增广，就会接受 $x=0$。保留下来的内层求逆矩阵束 $L_a$ 则会拒绝它。同样，
+公式 $1+0\cdot x^{-1}$ 保留了 $x$ 必须可逆的要求。证书族以给定树的门为指标，
+即使某个分支的贡献会在后续被消去，该分支中的门也包括在内。
+\end{remark}
+
+本节中的见证及矩阵束都用于证明命中性质。生成器只接收 $n,s$，不会从一个未知公式构造出这些对象。阶数和数量的界只依赖于顶点数。
+这些界对求逆的嵌套以及叶节点上的有理常数的比特长度均不加限制。

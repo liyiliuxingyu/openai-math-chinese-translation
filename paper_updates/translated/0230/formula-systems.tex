@@ -1,0 +1,136 @@
+\section{从公式到微分方程组}
+\label{sec:formula-systems}
+
+第~\ref{sec:iterated-integrals} 节中与字对应的函数将非零
+多项式 $f=\sum_w f_wx_w$ 转化为非零级数
+$h_f=\sum_w f_wh_w$。现在我们将此级数表示为一个微分
+方程组的标量输出，其维数至多为公式大小的两倍。
+这个小型方程组将控制 $h_f$ 的首个非零系数最迟会在何处出现。所依据的从公式到路径的构造由
+Nisan~\cite[第~2 节，引理~1]{Nisan1991} 给出，亦见 Raz 和
+Shpilka~\cite[第~2.1 节，引理~2，步骤~1]{RazShpilka2005}。
+
+\begin{lemma}[无环系数表示]
+\label{lem:formula-representation}
+设 $F$ 为域，而 $f\in F\langle x_1,\ldots,x_n\rangle$
+由一个扇入为二的公式计算，该公式至多有 $s$ 个门，计入
+叶节点。则存在整数 $m\le 2s$、行向量
+$u\in F^{1\times m}$、列向量 $v\in F^{m\times1}$ 和严格
+上三角矩阵 $B_1,\ldots,B_n\in F^{m\times m}$，使得
+\begin{equation}
+\label{eq:formula-representation}
+ f_w=uB_wv\quad\text{对每个字 }w\text{ 成立},
+ \qquad
+ B_{i_1\cdots i_k}=B_{i_1}\cdots B_{i_k},\quad B_\epsilon=I_m.
+\end{equation}
+特别地，$B_w=0$ 在 $|w|\ge m$ 时成立。
+\end{lemma}
+
+\begin{proof}
+对每个子公式构造一个有向无环图，指定一个
+没有入边的源点和一个没有出边的
+汇点。每条边的标号是一个变量或 $F$ 中的一个标量。
+一条路径的标号为其各边标号的有序乘积。
+
+一个叶节点给出两个顶点，用一条边相连，该边带有此叶节点的标号。
+对于和，取两个子图的互不相交的副本，添加新的源点
+和汇点，再将新源点与两个子图的源点相连，并将两个子图的
+汇点与新汇点相连，所加边的标号均为 $1$。对于有序乘积，
+取互不相交的子图，并将第一个子图的汇点与第二个
+子图的源点用一条标号为 $1$ 的边相连，保留第一个源点和
+第二个汇点。这些操作保持无环性以及上述
+源点和汇点的性质。经过和的路径选择一个子图，
+而经过乘积的路径先遍历第一个子图，再遍历
+第二个子图。因此，归纳可知，从源点到汇点的各条路径的
+标号之和为 $f$。
+
+若公式有 $L$ 个叶节点和 $a$ 个加法门，则图有
+$m=2L+2a\le2s$ 个顶点，因为乘法不增加顶点。将
+顶点按拓扑序排列。令 $E$ 为标量
+边的邻接矩阵，计入其标量权重，并令 $N_i$ 为
+标号为 $x_i$ 的边的邻接矩阵，权重为 $1$。在每个邻接矩阵中，
+第 $a$ 行第 $b$ 列记录从 $a$ 到 $b$ 的边，平行边的权重
+相加。所有这些矩阵都是严格上三角矩阵。矩阵
+\[
+ Q=(I_m-E)^{-1}=I_m+E+\cdots+E^{m-1}
+\]
+记录了仅由标量边构成的所有路径，包括每个顶点处的空
+路径。记 $e_j$ 为第 $j$ 个标准列向量。
+若 $\sigma$ 和 $\rho$ 分别为源点和汇点，
+则变量字为 $i_1\cdots i_k$ 的每条路径都唯一地分解成
+由这 $k$ 条变量边隔开的标量子路径。因此
+\[
+ f_{i_1\cdots i_k}
+ =e_\sigma^{\mathsf T}Q N_{i_1}Q\cdots N_{i_k}Qe_\rho,
+ \qquad
+ f_\epsilon=e_\sigma^{\mathsf T}Qe_\rho.
+\]
+置
+\[
+ u=e_\sigma^{\mathsf T}Q,\qquad v=e_\rho,
+ \qquad B_i=N_iQ.
+\]
+这就得到式~\eqref{eq:formula-representation}。严格
+上三角矩阵乘以上三角矩阵保持严格
+上三角性，故每个 $B_i$ 都有此性质。将 $m$ 个
+严格上三角的 $m\times m$ 矩阵相乘所得乘积为零，这就证明了
+最后一个断言。
+\end{proof}
+
+这一构造允许任意标量叶节点和常数项。
+其大小上界利用了公式的树结构。两个子图表示
+互不相交的子树，所以每个门只计一次。该构造
+不枚举 $f$ 的各单项式。
+
+\begin{proposition}[与公式相伴的方程组]
+\label{prop:formula-system}
+设 $F$ 的特征为零，且
+$0\ne f\in F\langle x_1,\ldots,x_n\rangle$ 有一个大小
+至多为 $s$ 的公式。则存在 $m\le2s$、非零常行向量 $u$、常
+列向量 $v$ 和可逆矩阵 $G\in F[[z]]^{m\times m}$，使得
+\begin{equation}
+\label{eq:formula-system}
+ G'=AG,\qquad G(0)=I_m,\qquad
+ A(z)=\frac{P(z)}{q(z)},\qquad
+ q(z)=\prod_{i=1}^n(z+i),\quad \deg P\le n-1,
+\end{equation}
+其中 $P$ 是多项式矩阵。此外，
+\begin{equation}
+\label{eq:formula-output}
+ h_f(z)=\sum_w f_wh_w(z)=uG(z)v\ne0.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+取引理~\ref{lem:formula-representation} 中的表示，
+并定义有限和
+\[
+ G(z)=\sum_{|w|<m}B_wh_w(z),\qquad
+ A(z)=\sum_{i=1}^n\frac{B_i}{z+i}.
+\]
+空字贡献 $I_m$，其余各 $h_w$ 的常数项
+均为零。因此 $G(0)=I_m$，这使 $G$ 在
+$F[[z]]$ 上可逆。由恒等式 $h_{iw}'=h_w/(z+i)$ 得
+\[
+ G'
+ =\sum_{i=1}^n\sum_{|w|<m-1}
+       \frac{B_iB_wh_w}{z+i}
+ =AG.
+\]
+最后一个等式中补入的满足 $|w|=m-1$ 的各项均为零，因为
+$B_iB_w=0$。特别地，该方程组从\emph{左边}作用，
+次序与字中的字母顺序相同。
+
+式 \eqref{eq:formula-system} 中的分母在零点处非零，
+即 $q(0)=n!\ne0$。其分子为
+\[
+ P(z)=\sum_{i=1}^n B_i\prod_{j\ne i}(z+j),
+\]
+其中各项的次数至多为 $n-1$。最后，
+由式~\eqref{eq:formula-representation} 得 $uGv=h_f$。
+由引理~\ref{lem:word-independence} 可知这一级数非零，因为
+$f\ne0$，特别地 $u\ne0$。
+\end{proof}
+
+我们已经得到了非零级数 $h_f$，它所在的方程组的维数
+至多为 $2s$，分母次数为 $n$，且零点是一个正则展开点。下一节只用这些参数来估计其消失阶，
+所得的界对公式中的一切标量系数均一致。

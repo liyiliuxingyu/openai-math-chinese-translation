@@ -1,0 +1,178 @@
+\section{从公式到有限移位系统}
+\label{sec:systems}
+
+第~\ref{sec:words} 节的字级数将每个非零多项式
+$f=\sum_w f_w x_w$ 映为非零级数 $h_f=\sum_w f_w h_w$。
+为根据公式大小给出该级数的消失阶界，我们先用
+维数有界的矩阵表示各个字的系数 $f_w$。我们采用从公式
+转到路径程序的标准方法~\cite[第~2.1 节，引理~2，步骤~1]{RS2005}
+及由此得到的系数表示~\cite[引理~3.1]{OAInc}。
+我们在任意域上给出这一构造，仔细处理标量
+边及乘法次序。
+
+域 $F$ 上的\emph{以标量或变量为标号的无环路径程序}是一张
+有限有向无环图，允许平行边，各边的标号为
+$F$ 中的标量或变量 $x_1,\ldots,x_n$。图中指定了
+源点和汇点，这两个顶点可以重合，也不必分别为
+拓扑序中的首尾顶点。一条有向路径的值为
+按照遍历次序将边标号相乘所得的积。程序的值为
+对从指定源点到指定汇点的所有路径取这些
+乘积之和。当两个顶点重合时，空路径贡献
+$1$。由无环性可知，这是一个有限和，其值属于
+$F\langle x_1,\ldots,x_n\rangle$。
+
+\begin{lemma}[路径程序的系数表示]
+\label{lem:acyclic-representation}
+设 $F$ 为域，一个具有 $m\geq 1$ 个顶点的路径程序的值为
+$f=\sum_w f_w x_w$。存在一个行向量 $u\in F^{1\times m}$、一个列向量
+$v\in F^{m\times 1}$ 及严格上三角矩阵
+$B_1,\ldots,B_n\in\Mat_m(F)$，使得
+\begin{equation}
+\label{eq:coefficient-representation}
+ f_w=uB_wv,
+ \qquad
+ B_{i_1\cdots i_\ell}=B_{i_1}\cdots B_{i_\ell},
+ \qquad B_\eps=I_m.
+\end{equation}
+特别地，$B_w=0$ 在 $|w|\geq m$ 时总是成立。
+\end{lemma}
+
+\begin{proof}
+按拓扑序为顶点编号，使每条边都从较小的
+指标指向较大的指标。矩阵的行对应于起点，列对应于
+终点。令 $(E_0)_{ab}$ 为所有下述边上的标量标号之和，即
+从 $a$ 到 $b$ 的边。令 $(X_i)_{ab}$ 为每条具有下列性质的边各贡献一个 $1_F$ 所得之和，
+即从 $a$ 到 $b$ 且标号为 $x_i$ 的边。所有这些矩阵都严格上
+三角。因此
+\[
+ S=I_m+E_0+\cdots+E_0^{m-1}
+\]
+的 $(a,b)$ 元为下述所有纯标量路径的值之和，即从
+$a$ 到 $b$ 的路径，其中当 $a=b$ 时包括空路径。
+
+用 $\mathrm{src}$ 和 $\mathrm{snk}$ 表示指定的两个顶点，令
+$e_a$ 表示第 $a$ 个坐标列向量。若一条路径的变量
+标号序列为 $i_1\cdots i_\ell$，则它可唯一分解成由这些变量边
+隔开的纯标量路径。由于标量标号属于中心，对
+这些分解求和得到
+\begin{equation}
+\label{eq:scalar-path-elimination}
+ f_{i_1\cdots i_\ell}
+ =e_{\mathrm{src}}^{\mathsf T}
+   S X_{i_1}S\cdots X_{i_\ell}S e_{\mathrm{snk}}.
+\end{equation}
+对空字，右端为
+$e_{\mathrm{src}}^{\mathsf T}S e_{\mathrm{snk}}$。
+取
+\[
+ u=e_{\mathrm{src}}^{\mathsf T}S,
+ \qquad B_i=X_iS,
+ \qquad v=e_{\mathrm{snk}}
+\]
+即证得式~\eqref{eq:coefficient-representation}。严格
+上三角矩阵与上三角矩阵的乘积仍为严格上
+三角矩阵，因此每个 $B_i$ 都有这一性质。任意 $m$ 个这样的
+$m\times m$ 矩阵的乘积均为零。
+\end{proof}
+
+\begin{lemma}[公式表示]
+\label{lem:formula-representation}
+设 $F$ 为域，$f$ 由一个非交换公式计算，该公式的
+大小至多为 $s$，这里计入所有顶点，包括标量叶节点。则 $f$
+是一个以标量或变量为标号的无环路径程序的值，该程序
+至多有 $2s$ 个顶点。因此其系数具有
+式~\eqref{eq:coefficient-representation} 所给的表示，其中 $m\leq 2s$。
+\end{lemma}
+
+\begin{proof}
+给公式的每个顶点配上两个顶点，即一个入口和一个出口。
+对于叶节点，用一条以该叶节点的
+变量或标量为标号的边从其入口连到出口。对于加法门，从其入口连到两个子节点的入口，
+再从两个子节点的出口连到该门的出口，所用的边均以 $1$ 为标号。对于有序
+乘法门，使用标号为 $1$ 的边从该门的入口连到第一个子节点的
+入口，从第一个子节点的出口连到第二个子节点的入口，再从
+第二个子节点的出口连到该门的出口。
+
+由于计算由公式给出，各子树的顶点集互不
+相交。递归地对每棵子树的顶点排序，将它的入口放在
+最前面，第一棵子树排在第二棵子树之前，出口放在最后。在此排序下每条
+边均指向前方，所以图无环。经过
+加法门的路径选择两个子程序之一，而经过乘法
+门的路径则按规定次序遍历两个子程序。因此，
+对公式作归纳可知，从根节点的入口到
+根节点的出口的程序的值为 $f$。公式的每个顶点对应于两个程序
+顶点，这也包括每个标量叶节点。现在由
+引理~\ref{lem:acyclic-representation} 即得所断言的系数表示。
+\end{proof}
+
+现回到域 $F$，设其特征为 $p$，并取 $K=F(t)$。
+把字级数与系数矩阵相结合，
+这些矩阵见式~\eqref{eq:coefficient-representation}，构成一个可逆矩阵。
+严格上三角性使下面的和为有限和。
+
+\begin{proposition}[系数表示的移位系统]
+\label{prop:formula-system}
+设 $F$ 为特征为 $p$ 的域，置 $K=F(t)$。
+假设 $u\in F^{1\times m}$、$v\in F^{m\times 1}$ 及严格上三角矩阵
+$B_1,\ldots,B_n\in\Mat_m(F)$ 给出了多项式 $f$ 的系数表示，
+如式~\eqref{eq:coefficient-representation} 所示。利用
+第~\ref{sec:words} 节的字级数，定义
+\begin{equation}
+\label{eq:fundamental-series-matrix}
+ H(z)=\sum_w B_w h_w(z).
+\end{equation}
+则 $H\in\GL_m(K[[z]])$、$H(0)=I_m$，且
+\begin{equation}
+\label{eq:formula-shift-system}
+ \begin{gathered}
+ h_f=uHv,\qquad \sigma(H)=A(z)H,\\
+ A(z)=I_m+\sum_{i=1}^n b_i(z)B_i=\frac{P(z)}{Q(z)},
+ \end{gathered}
+\end{equation}
+其中
+\begin{equation}
+\label{eq:system-denominator}
+ \begin{gathered}
+ Q(z)=\prod_{i=1}^n(1-a_i z),\qquad Q(0)=1,\\
+ \deg_z Q\leq n,\qquad \deg_z P_{ab}\leq n
+ \quad(1\leq a,b\leq m).
+ \end{gathered}
+\end{equation}
+这里 $P\in\Mat_m(K[z])$，而 $a_i=(1+t)^i$ 和
+$b_i=z/(1-a_i z)$ 如第~\ref{sec:words} 节所述。
+若 $f\neq 0$，则 $uHv\neq 0$。
+\end{proposition}
+
+\begin{proof}
+只有长度小于 $m$ 的字对
+式~\eqref{eq:fundamental-series-matrix} 有贡献，所以求和是有限的。
+空字贡献 $I_m$，而每个非空字的级数的
+常数项均为零。因此 $H(0)=I_m$，且 $H$ 在 $K[[z]]$ 上可逆。
+系数表示给出
+\[
+ uHv=\sum_w (uB_wv)h_w=\sum_w f_w h_w=h_f.
+\]
+特别地，由命题~\ref{thm:words}，$uHv\neq 0$ 在 $f\neq 0$ 时成立。
+
+移位固定每个 $B_i$，而字级数的定义递推关系
+给出 $\sigma(h_{iw})-h_{iw}=b_i h_w$。将非空字按
+首字母分组，得到
+\[
+ \sigma(H)-H
+ =\sum_{i=1}^n\sum_w B_iB_w b_i h_w
+ =\left(\sum_{i=1}^n b_i B_i\right)H.
+\]
+这就按上列矩阵因子的次序证明了移位方程。
+最后，将 $A$ 乘以 $Q$ 得到
+\[
+ P(z)=Q(z)I_m+
+       \sum_{i=1}^n z\prod_{j\neq i}(1-a_j z)B_i.
+\]
+每个求和项的次数都至多为 $n$，从而证得
+式~\eqref{eq:system-denominator}。
+\end{proof}
+
+对于大小为 $s$ 的公式，由引理~\ref{lem:formula-representation} 可知
+系统的维数至多为 $2s$。下一节将给出每个
+非零标量分量 $uHv$ 的消失阶界，所用的是这一维数和
+式~\eqref{eq:system-denominator} 中的次数界。

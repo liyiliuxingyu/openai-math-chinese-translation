@@ -1,0 +1,134 @@
+\section{有理命中点}
+\label{sec:construction}
+
+现在把积分算子转化为有限阶矩阵，并证明定理~\ref{thm:main}。命中矩阵只依赖于大小参数，多项式的表示用来证明这些矩阵能检测出该多项式。
+
+\subsection{将 Taylor 系数看作矩阵空间}
+
+对于 $d\ge1$ 和特征为零的域 $F$，令
+\[
+ \pi_d:F[[z]]\longrightarrow F^d,
+ \qquad
+ \pi_d\left(\sum_{r\ge0}a_rz^r\right)=(a_0,\ldots,a_{d-1})^{\mathsf T}.
+\]
+由此可把 $F[[z]]/(z^d)$ 与具有有序基 $1,z,\ldots,z^{d-1}$ 的列向量空间等同起来。
+算子 $\mathcal J_i(a)=\int_0^z a(t)/(t+i)\,dt$ 提高消失阶，
+因而在这个商空间上诱导出一个线性映射。其矩阵 $T_i\in\Mat_d(\Q)$ 为
+\begin{equation}\label{eq:explicit-matrices}
+ (T_i)_{r,q}=
+ \begin{cases}
+ \displaystyle\frac{(-1)^{r-q-1}}{r\,i^{\,r-q}},&0\le q<r<d,\\[4pt]
+ 0,&0\le r\le q<d.
+ \end{cases}
+\end{equation}
+事实上，
+\[
+ \frac1{z+i}=\sum_{a\ge0}\frac{(-1)^az^a}{i^{a+1}},
+ \qquad
+ \mathcal J_i(z^q)
+ =\sum_{r>q}\frac{(-1)^{r-q-1}}{r\,i^{r-q}}z^r.
+\]
+在取值非零的情形下，各个分母都非零，因为 $r\ge1$ 且 $i\ge1$。预先舍去次数至少为 $d$ 的项，
+再作用 $\mathcal J_i$，不会改变任何保留下来的系数。因此，对每个 $a\in F[[z]]$，都有
+\begin{equation}\label{eq:jet-intertwining}
+ \pi_d(\mathcal J_i a)=T_i\pi_d(a).
+\end{equation}
+
+令 $e_0=\pi_d(1)$。对于字 $w=i_1\cdots i_k$，反复应用式~\eqref{eq:jet-intertwining} 得
+\[
+ T_{i_1}\cdots T_{i_k}e_0=\pi_d(h_w).
+\]
+最右端的矩阵最先作用，与 $h_w=\mathcal J_{i_1}\cdots\mathcal J_{i_k}(1)$ 中的情形完全相同。
+对于空字，两边的乘积都是恒等映射。因此，对于每个 $f=\sum_w f_wx_w\in F\langle x_1,\ldots,x_n\rangle$，
+都有
+\begin{equation}\label{eq:first-column}
+ f(T_1,\ldots,T_n)e_0=\pi_d(h_f).
+\end{equation}
+这个恒等式也计入了常数项，因为标量按数量矩阵求值。
+
+\subsection{检测及构造代价}
+
+先假设 $ns\ge2$，并取 $d=2ns^2$ 代入式~\eqref{eq:explicit-matrices}。
+设域 $F$ 的特征为零，且 $f\in\mathsf{Form}_{n,s}(F)$ 非零。
+由引理~\ref{lem:word-independence}，与之对应的级数 $h_f$ 非零。
+命题~\ref{prop:formula-system} 将这一级数表示为 $uGv$，所用方程组的维数为 $m\le2s$，
+且满足定理~\ref{thm:multiplicity} 的假设。因此
+\begin{align*}
+ \ord_0h_f
+ &\le (n-1)\binom m2+m-1\\
+ &\le (n-1)\binom{2s}{2}+2s-1
+ \le 2ns^2-1=d-1.
+\end{align*}
+最后一个不等式来自
+\[
+ (2ns^2-1)-\left((n-1)\binom{2s}{2}+2s-1\right)
+ =s(2s+n-3)\ge0.
+\]
+所以 $\pi_d(h_f)\ne0$。由式~\eqref{eq:first-column} 可知矩阵 $f(T_1,\ldots,T_n)$ 的第一列非零，从而证明了检测性质。
+
+当 $n=s=1$ 时，大小至多为一的公式仅含一个标量叶节点或变量叶节点。取单个一阶矩阵组成的元组 $T_1=[1]$，
+就能检测出这一类中的每个非零多项式。这就在余下的情形中得到了维数一。
+
+为求完整，下面给出构造该元组的比特代价。取 $d=2ns^2$，置
+\[
+ B=3+\lceil\log_2(d+1)\rceil
+       +d\lceil\log_2(n+1)\rceil.
+\]
+式~\eqref{eq:explicit-matrices} 中的每个非零矩阵元的分子为 $1$ 或 $-1$，
+正分母为 $r i^{r-q}$，比特长度至多为 $B$。这些分数都已是最简分数。对每个 $i$，
+通过反复相乘预先算出 $i,i^2,\ldots,i^{d-1}$，再将其中的一个幂乘以 $r$ 来求得各个分母。
+共需 $O(nd^2)$ 次这样的整数运算，所涉及的整数长度为 $O(B)$ 比特。
+采用朴素乘法得到总比特代价 $O(nd^2B^2)$，输出长度为 $O(nd^2B)$。这两个界都是 $n,s$ 的多项式。
+定理~\ref{thm:main} 中所述的矩阵元长度界由代入 $d=2ns^2$ 得出。在 $n=s=1$ 这一分支中，
+输出长度和代价均为常数。至此，定理~\ref{thm:main} 证毕。
+
+\subsection{无环路径程序}
+
+只有将公式转化为路径这一步用到了树模型。其余论证适用于任何严格上三角系数表示，只须用它的状态数替换公式大小界。
+
+\begin{samepage}
+\begin{proposition}
+对任意两个整数 $n,m\ge1$，
+\label{prop:path-programs}
+\label{rem:path-programs}
+考虑式~\eqref{eq:explicit-matrices} 中的矩阵，其中取
+\[
+ d=(n-1)\binom m2+m,
+\]
+这些矩阵在每个特征为零的域 $F$ 上都构成下述一类多项式的有理命中点。
+这一类由非零多项式 $f=\sum_w f_wx_w\in F\langle x_1,\ldots,x_n\rangle$ 组成，
+其系数具有表示 $f_w=uB_wv$，其中 $u\in F^{1\times m}$、$v\in F^{m\times1}$，
+且 $B_1,\ldots,B_n\in\Mat_m(F)$ 均为严格上三角矩阵。该元组仅依赖于 $n,m$，
+构造所需的时间按比特运算计为 $n,m$ 的多项式。
+\end{proposition}
+\end{samepage}
+
+\begin{proof}
+对这样的表示，定义 $G=\sum_{|w|<m}B_wh_w$。严格上三角性使所有更长的乘积都为零。
+与命题~\ref{prop:formula-system} 中一样，可得 $G(0)=I_m$ 及
+\[
+ G'=\left(\sum_{i=1}^n\frac{B_i}{z+i}\right)G,
+ \qquad uGv=h_f.
+\]
+因此，$G$ 在 $F[[z]]$ 上可逆，
+且方程组的分母和分子的次数如式~\eqref{eq:formula-system} 所示。
+级数 $h_f$ 的非零性由引理~\ref{lem:word-independence} 得到。
+定理~\ref{thm:multiplicity} 给出 $\ord_0 h_f\le d-1$，
+故式~\eqref{eq:first-column} 证明了检测性质。
+前面对矩阵元的计算代价和输出代价的分析也适用于这个 $d$ 值，且 $d$ 是 $n,m$ 的多项式。
+\end{proof}
+
+特别地，若无环路径程序有 $m$ 个顶点，且边的标号为标量或变量，
+则由引理~\ref{lem:formula-representation} 中消去标量边的方法可知，它有上述表示。
+对代数分支程序所允许的仿射线性边标号，同一顶点数界仍然成立。为说明这一点，按拓扑序排列其顶点，
+并把每条边的标号写成 $c_0+\sum_{i=1}^n c_i x_i$。
+令 $E_{ab}$ 表示系数 $c_0$ 在从 $a$ 到 $b$ 的各条边上的和，
+再令 $(N_i)_{ab}$ 表示这些边上的系数 $c_i$ 之和。矩阵 $E$ 和每个 $N_i$ 都严格上三角。
+展开按路径次序相乘的乘积，并置 $Q=(I_m-E)^{-1}$，则对源点 $\sigma$ 和汇点 $\rho$ 有
+\[
+ f_{i_1\cdots i_k}
+ =e_\sigma^{\mathsf T}Q N_{i_1}Q\cdots N_{i_k}Qe_\rho.
+\]
+对空字，右端为 $e_\sigma^{\mathsf T}Qe_\rho$。因此，
+取 $u=e_\sigma^{\mathsf T}Q$、$B_i=N_iQ$ 及 $v=e_\rho$ 就给出所需的表示，
+无须增加顶点。
