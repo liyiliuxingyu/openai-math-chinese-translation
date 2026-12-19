@@ -1,0 +1,666 @@
+\section{带距离衰减的迭代舍入}
+\label{sec:rounding}
+
+本节对足够精细的网格解进行舍入。舍入所用的图为每个活跃副本配备总量为一个单位、可能将它擦除的入邻源。图中的衰减依赖于距离，
+使得伴随一次擦除发生的开设可以与客户的存活候选相比较。利用一个在开设后保留部分低代价候选的势函数，
+可将这种比较转化为定理~\ref{thm:finite-inequality} 的应用。
+
+\begin{theorem}[网格解的舍入]
+\label{thm:grid-rounding}
+对每个固定的 $\tau>0$ 和一切充分大的常整数 $\Delta$，令 $g=1/\Delta$。
+假设某个有限有理度量实例的开设量为 $\widetilde y_i\in[0,1]\cap g\mathbb Z$，
+总质量为 $M\ge1$。对客户 $j$，令 $V_{j,0}$ 为给它分配这些质量中最近的一个单位所需的代价。
+存在一个常数 $C=C(\tau,\Delta)$ 和一个期望运行时间为多项式的随机化算法，该算法输出设施集 $O$，满足
+\[
+ |O|\le M+C,
+ \qquad
+ \E d(j,O)\le(1+2/e+\tau)V_{j,0}\quad\text{对每个客户 }j.
+\]
+所有参数及加性常数均与实例无关。特别地，若初始质量至多为 $k+c_0$，其中 $c_0$ 是固定常数，
+则所得设施数至多为 $k+c_0+C$。相应总代价保证的确定性实现见第~\ref{sec:derandomization} 节。
+\end{theorem}
+
+我们用上一节定义的函数 $A,P,B,m$ 证明该定理。
+因此 $B(x)=2P(x)=A'(x)$ 且 $m(x)=A(x)-1-xB(x)$。特别地，我们要用到
+\begin{equation}\label{eq:rnd-function-identities}
+ \begin{gathered}
+ 0<B(x)\le1,\qquad B(x)\ge2P(1)>0,\qquad m(x)\ge0,\\
+ (1+x)A(x)+xB(x)-1=3x\qquad(0\le x\le1).
+ \end{gathered}
+\end{equation}
+下文所用的恒等式及导数界均由定义这些函数的积分直接得到。
+记号 $O_\Delta(\cdot)$ 中的隐含常数可以依赖于 $\Delta$，但不依赖于实例、轮次或下文的重源阈值。
+
+\subsection{图与实际过程}
+
+开设源设施并擦除邻居的操作沿用 Byrka 等人~\cite[定义~3.2 及~5.1]{ByrkaEtAl2026} 的框架。
+这里具体说明图、衰减方式及批次，因为在分析如何由漂移得到小于二的因子时，需要用到它们的精确性质。
+
+用质量为 $g$ 的活跃副本表示每个开设量，并按设施分组。每组至多有 $\Delta$ 个活跃副本。
+前面拆分时引入的同一位置上的设施，在整个过程中可以保持为不同的组，输出时再合并。一个组始终指这样一个带标号的设施组，
+并不泛指整个零距离等价类。一个整数开设组恰有 $\Delta$ 个副本。
+
+固定一个小的时间步长 $\ell>0$ 和一个大的时间上限 $\Lambda$。
+共进行 $T=\lceil\Lambda/\ell\rceil$ 轮。
+在第 $r\in\{0,\ldots,T-1\}$ 轮开始时，令 $\xi=r\ell$ 和 $x=e^{-\xi}$。
+为该轮选取固定的有理数 $\widehat P$，满足
+\begin{equation}\label{eq:rnd-taper-approximation}
+ 0<\widehat P\le\tfrac12,
+ \qquad |\widehat P-P(x)|\le\zeta,
+ \qquad 0<\zeta<\tfrac14.
+\end{equation}
+有限多个这样的有理近似值可以预先固定。解析值 $x$ 仅用于分析。
+
+对每个活跃的目标副本 $i$，在给定当前状态的条件下独立于其他目标，选择一个集合 $\mathcal H_i$，
+其中恰含 $\Delta$ 个活跃的源副本。如果同一位置上的活跃质量小于一，就选取最小的 $N_i>0$，使得
+\begin{equation}\label{eq:rnd-edge-marginals}
+ q_{hi}=\min\left\{1,\frac{(1-d(i,h)/N_i)_+}{\widehat P}\right\},
+ \qquad \sum_h gq_{hi}=1,
+\end{equation}
+并让 $\mathcal H_i$ 具有这些边际概率。这样的半径存在，因为这个和是正半径的连续单调不减函数，初始值低于一，
+且在某个有限半径处达到活跃总质量。最后这一观察也处理了活跃总质量恰为一的情形。该方程关于 $1/N_i$ 分段线性。
+定和舍入可以实现这些边际概率，因为它们未缩放时的和为整数 $\Delta$。
+
+若同一位置上的活跃质量已经至少为一，则置 $N_i=0$，并选取 $\Delta$ 个位于同一点的副本，
+其中包括目标自身所在组的每个活跃副本。此时任意固定这样一种选择即可，仍用 $q_{hi}$ 表示相应的边际概率。无论哪种情形，
+自身所在组的每个副本都必定属于 $\mathcal H_i$，且
+\begin{equation}\label{eq:rnd-taper-comparison}
+ \begin{aligned}
+  N_i(1-\widehat Pq_{hi})&\le d(i,h)&&\text{若 }q_{hi}<1,\\
+  d(i,h)&\le N_i(1-\widehat Pq_{hi})&&\text{若 }q_{hi}>0.
+ \end{aligned}
+\end{equation}
+当 $N_i>0$ 时，这些结论由截断线性公式的三种情形得到；当 $N_i=0$ 时，所有边际概率为正的源都和目标位于同一点。
+将源 $h$ 的出邻集定义为
+\[
+ E_h=\{i:h\in\mathcal H_i\}.
+\]
+在 $h$ 处的一次完全更新会擦除 $E_h$，并开设 $h$ 所在的设施。
+
+我们与 Byrka 等人~\cite[算法~4--5 及第~5.4 节]{ByrkaEtAl2026} 的方法一样，
+使用平衡批次及带偏置的不平衡批次，并在大规模更新时强制开设设施。下面给出的具体分批及分块规则是我们构造的一部分。
+为在执行大量更新的同时控制总开设质量，令
+\[
+ u_h=1-g|E_h|,
+ \qquad
+ \mathcal Z=\{h:u_h=0\},\quad
+ \mathcal P=\{h:u_h>0\},\quad
+ \mathcal N=\{h:u_h<0\}.
+\]
+每个目标有 $\Delta$ 个入邻源，故 $\sum_hu_h=0$。记
+\begin{equation}\label{eq:rnd-balance-size}
+ A_* =\sum_{h\in\mathcal P}u_h
+     =\sum_{h\in\mathcal N}|u_h|,
+ \qquad
+ |\mathcal P\cup\mathcal N|\le 2A_*/g.
+\end{equation}
+最后一个不等式用到了每个非零的 $u_h$ 都是 $g$ 的非零整数倍。另选取一个小常数 $b_*>0$，其值最后确定，并令
+\[
+ B_* =\max\{1,b_*A_*\}.
+\]
+若 $g|E_h|>B_*$，则称该源为\emph{重源}。无论是否有随机更新被触发，都强制开设所有重源所在的设施。
+
+一轮中的全部随机选择与擦除集都针对该轮开始前的图和活跃副本。置 $p_*=2\ell g$，
+并固定一个小偏置 $0<\phi\le1$。独立地掷一枚均匀硬币来选择以下两种轮次之一。
+\begin{enumerate}
+\item 在平衡轮中，独立地将每个 $h\in\mathcal Z$ 以概率 $p_*$ 提名。
+只有当其他被提名源的出邻集均与某个被提名源的出邻集不交时，才选中该源。\item 在不平衡轮中，
+独立地以相应概率选取 $\mathcal P$ 中的源，概率为 $p_*$，并独立地选取 $\mathcal N$ 中的非重源，
+概率为 $p_*(1+\phi)$。对每个重源，将其出邻集划分为质量至多为 $B_*+1$ 的若干块，
+并以概率 $p_*(1+\phi)$ 独立触发每个块。一个块被触发时只擦除该块；它的源所在的设施已列入强制开设的设施之中。
+\end{enumerate}
+在下文的参数选择下，所有概率都不超过一。取所选的完整出邻集与触发的各块的并集，将其擦除。
+然后把每个被强制开设或选中的设施重置为含 $\Delta$ 个活跃副本。被擦除或在重置时移除的副本与再生的副本具有不同身份。
+
+下面两个不变量很有用。第一，整数开设目标组自身的 $\Delta$ 个副本已占满其每一个入邻集。因此，
+一个整数开设组的擦除必由它自身的某个源引起，而该源要么被选中，要么是重源。无论哪种情形，该组都会被重置。因此，
+整数开设的设施始终留存，即使有其他设施与它们位于同一点也如此。第二，每次擦除都有一个相应的选中开设或强制开设。所以，
+活跃总质量始终至少为一。因而下一轮的图构造总是有定义的。
+
+\subsection{开设设施数的上界}
+
+我们先撇开连接代价，单独估计设施数。下一条引理以高概率控制活跃总质量，后面的补全步骤将把这个质量界转化为设施数的界。
+
+\begin{lemma}[设施数的常数加性界]
+\label{lem:rnd-count}
+如上固定 $g,\phi,\ell,T$，其中 $\ell$ 相对于 $\Delta$ 和 $\phi$ 充分小。
+对于每个固定的 $\eta>0$，均可选取 $b_*>0$ 和一个常数 $C$，
+使最终活跃质量至多为 $M+C$ 的概率至少为 $1-\eta$。对总质量为 $M$ 的所有初始状态，该界一致成立。
+\end{lemma}
+
+\begin{proof}
+以该轮之前的整个状态及已生成的图为条件。本证明中记 $A=A_*$、$B=B_*$、$p=p_*$ 及 $m_h=g|E_h|$。
+若 $n$ 为活跃副本数，则 $\sum_hm_h=n$。零系数类中的每个源都满足 $m_h=1$，故去掉该类后得到
+\[
+ \sum_{h\in\mathcal P\cup\mathcal N}m_h
+ =|\mathcal P\cup\mathcal N|.
+\]
+每个重源都属于 $\mathcal N$，因为 $B\ge1$。若 $H$ 为重源数，则
+\begin{equation}\label{eq:rnd-heavy-count}
+ H\le\frac{|\mathcal P\cup\mathcal N|}{B}
+ \le\frac{2A}{g\max\{1,b_*A\}}
+ \le\frac{2}{gb_*}.
+\end{equation}
+因此，强制重置增加的质量至多为常数。若 $A=0$，则没有重源，同样的结论直接成立。
+
+在平衡轮中，所选的擦除集互不相交，每个的质量均为一。为每个被选中的源开设一个设施，每个集合至多因此增加一个单位的质量。所以，
+除强制开设所占的余量外，质量不会增加。
+
+在不平衡轮中，用操作 $e$ 标记普通选择与重源的分块。
+设 $I_e$ 为触发指示变量，$S_e$ 为该操作的擦除集，$m_e=g|S_e|$，并令 $a_e=1$ 对应于普通选择，
+取值 $0$ 则对应于分块。除去强制开设的余量，重置设施对每次普通选择所增加的质量至多为一个单位。更明确地说，
+活跃质量的变化量至多为
+\[
+ H+\sum_e a_e I_e
+   -g\left|\bigcup_{e:I_e=1}S_e\right|.
+\]
+这个并集由本轮开始前的副本身份组成。重置还可能移除这个并集以外的旧副本，这只会减小变化量。同一个被选中或强制开设的组计数多次，
+同样只会增大上界。截断的容斥原理给出所擦除并集的质量下界。因此，不计强制开设时，质量增量至多为
+\begin{equation}\label{eq:rnd-count-statistic}
+ Z_* =\sum_e I_e(a_e-m_e)
+       +\sum_{e<f}g|S_e\cap S_f|I_eI_f.
+\end{equation}
+即使选中的多个副本属于同一设施，或选中的设施也被强制开设，这仍然是一个上界。
+
+分块保持擦除总质量不变。普通操作共有 $|\mathcal P\cup\mathcal N|-H$ 个，故
+\begin{equation}\label{eq:rnd-action-total}
+ \sum_e(m_e+a_e)
+ =2|\mathcal P\cup\mathcal N|-H\le4A/g.
+\end{equation}
+式\eqref{eq:rnd-count-statistic} 中线性部分的期望恰为
+\[
+ pA-p(1+\phi)A-p(1+\phi)H\le-p\phi A.
+\]
+最后一项反映了分块操作不伴随一次新开设。即使分块后，每个目标仍至多属于 $\Delta$ 个操作集。因此
+\[
+ \sum_{e<f}g|S_e\cap S_f|
+ \le\frac{\Delta-1}{2}\sum_em_e.
+\]
+由指示变量的独立性，重叠项期望以 $O(p^2\Delta A/g)$ 为上界。由于 $p=2\ell g$，
+将 $\ell$ 相对于 $\phi$ 与 $\Delta$ 取得充分小，就有
+\begin{equation}\label{eq:rnd-count-mean}
+ \E Z_*\le-p\phi A/2.
+\end{equation}
+
+翻转坐标 $I_e$，引起的 $Z_*$ 的变化量的绝对值至多为 $a_e+\Delta m_e$。
+由针对独立坐标的 Efron--Stein 方差不等式\cite[第~2.2 节，命题~1]{BBLM2005}、上界 $a_e+m_e\le B+2$ 和式\eqref{eq:rnd-action-total}，
+可得
+\begin{equation}\label{eq:rnd-count-variance}
+ \Var Z_*
+ \le O(p\Delta^2)\sum_e(a_e+m_e)^2
+ \le O(p\Delta^2)(B+2)A/g.
+\end{equation}
+若 $A>1/b_*$，则 $B=b_*A>1$。
+结合式\eqref{eq:rnd-count-mean} 和式\eqref{eq:rnd-count-variance} 得到
+\begin{equation}\label{eq:rnd-count-failure}
+ \Prob(Z_*>0)
+ \le O\!\left(\frac{\Delta^2b_*}{p\phi^2g}\right).
+\end{equation}
+若 $A\le1/b_*$，则非零系数类中至多有 $2/(gb_*)$ 个普通源。于是，
+实际的正质量增量确定性地以这一常数加上强制开设的余量为上界，无须对该二次统计量给出确定性的界。
+
+将 $b_*$ 取得足够小，使对式\eqref{eq:rnd-count-failure} 在全部 $T$ 轮上取并集界的结果至多为 $\eta$。
+在补事件上，总增量的一个上界例如为 $4T/(gb_*)$。取相应的常数 $C$ 即证得引理。
+证明对每种状态和每个图取条件后都成立，故同一并集界也适用于各轮构成的自适应序列。
+\end{proof}
+
+为供后文使用，注意 $Z_*$ 的均值和方差仅依赖于指示变量四阶及以下的矩，因为 $Z_*$ 是二次多项式。
+下文关于平衡选择的概率界只需要提名指示变量的一阶矩和二阶矩。
+这就是第~\ref{sec:derandomization} 节中对矩的要求。
+
+\subsection{持续有效的备用保证与最终补全}
+
+接下来，我们为每位客户的最终连接距离建立一个始终有效的上界，包括分配给它的副本一个也没有开设的轨迹。
+这起到了迭代舍入中备用方案和补全的作用~\cite[第~3.3 节及引理~6.3 和~6.5]{ByrkaEtAl2026}。
+下面的论证对本文带衰减的图及重置规则证明这个界。
+
+在余下的分析中固定一位客户。令 $S_0$ 为分配给该客户的初始最近单位中的 $\Delta$ 个副本，
+按照任意固定规则处理等距情形。用 $d_i$ 表示它到副本 $i$ 的距离，并记
+\[
+ V_0=\sum_{i\in S_0}gd_i,
+ \qquad R=\max_{i\in S_0}d_i.
+\]
+特别地，$R\le\Delta V_0$。
+
+\begin{lemma}[备用保证与补全]
+\label{lem:rnd-completion}
+一旦 $S_0$ 中某个副本在实际过程中被移除，与该客户相距不超过 $5R$ 的范围内就有一个整数开设的设施，
+并且它会一直保留到最后。过程结束时，可以保留所有整数开设的设施，再开设若干设施，设施总数不超过最终的活跃总质量，
+且每位客户的连接距离均不超过它自己的 $5R$。
+\end{lemma}
+
+\begin{proof}
+考虑在实际过程中首次从 $S_0$ 中移除副本的那一轮。紧接该轮之前，$S_0$ 中的副本全都仍然活跃。
+对 $i,t\in S_0$，有 $d(i,t)\le d_i+d_t\le2R$。
+在半径 $2R/(1-\widehat P)$ 处，
+全部 $\Delta$ 个副本（即 $S_0$ 中的副本）对于目标 $i$ 而言都以边际概率一成为入邻源。由衰减半径的极小性可得
+\[
+ N_i\le2R/(1-\widehat P)\le4R.
+\]
+若 $R=0$，则零半径规则直接给出同一结论。对于实施擦除的源 $h$，有 $d(i,h)\le N_i$，
+这是由式\eqref{eq:rnd-taper-comparison} 得到的，故 $d_h\le5R$。它的设施要么被选中，
+要么被强制开设。如果移除是由于重置 $i$ 自身所在的组引起的，则是在距离 $R$ 以内开设了一个设施。
+由保持整数开设状态的不变量即证得第一个断言。
+
+在过程结束时，考虑尚没有整数开设设施在距离 $5R$ 之内为其服务的客户。由第一个断言，
+每位这样的客户仍保有自己全部的原始副本 $S_0$。因此，在半径为 $R$ 的邻域内，活跃副本的质量至少为一。
+这个邻域不包含整数开设组，否则该组本身就能提供所需的连接。
+
+按半径非递减的次序处理这些邻域。若一个邻域与此前已接受的所有邻域均不交，就接受它，并在每个已接受的邻域内任选一个设施开设。
+这些不相交的邻域每个都含有至少一个单位的质量，并且都不含整数开设组。因此，将这些开设与保留的整数开设组合计，
+仍不超出最终的活跃质量。如果一个半径为 $R$ 的邻域被跳过，它便与一个已接受的半径为 $R'$ 的邻域相交，
+且 $R'\le R$。经过交集中的一点，到该已接受邻域所选设施的距离至多为 $R+2R'\le3R$。
+由此对每个客户证明了所述的 $5R$ 界，即使部分半径为零也一样。
+\end{proof}
+
+在任意中间时刻，将 $b$ 定义为固定客户到最近的整数开设设施的距离，上限取 $5R$；若没有整数开设的设施，则令 $b=5R$。
+由整数开设的持久性和引理~\ref{lem:rnd-completion}，在轨迹上的每个时刻，
+最终补全解的连接距离都以当时的 $b$ 为上界。这个上限无须已经由某个开设的设施实现。它确实能控制最终的连接距离，
+因为补全在每条轨迹上都给出 $5R$ 的保证。量 $b$ 从不增加。
+
+\subsection{势函数及其单次操作界}
+
+仅为分析之用，跟踪由原始副本组成的存活集 $S\subseteq S_0$。一个在实际过程中被移除的副本永久离开 $S$，
+即使它所在的设施随后用再生副本重置也是如此。我们还允许下面指定的额外舍弃。令
+\[
+ y=g|S|,\qquad V=\sum_{i\in S}gd_i.
+\]
+在已过时间为 $\xi$ 时，令 $x=e^{-\xi}$，定义
+\begin{equation}\label{eq:rnd-potential}
+ f=aV+(1-y)b,
+ \qquad
+ a=A(x)+B(x)(y-x)=1+m(x)+B(x)y.
+\end{equation}
+系数 $a$ 是如下切线在 $y$ 处的值，即凹函数 $A$ 在 $x$ 处的切线。这里 $x$ 是确定性的时钟变量，
+而 $y$ 是实际得到的存活质量。由于系数仿射地依赖于 $y$，擦除修正项是移除质量和移除代价的二次式，
+因而下文将理想上界对图求平均时只需要边的一阶矩和二阶矩。特别地，$a\ge1$。初始势为
+\begin{equation}\label{eq:rnd-initial-potential}
+ f_0=A(1)V_0=(1+2/e)V_0.
+\end{equation}
+若 $C_j$ 表示补全后输出中的实际连接距离，则由前述上限的性质可得
+\begin{equation}\label{eq:rnd-terminal-correction}
+ C_j-f_T\le y_Tb_T-a_TV_T\le5Ry_T.
+\end{equation}
+势函数及下文的每个单次操作界均随时间一致地为 $O(R)$，因为 $V\le R$、$0\le y\le1$、$b\le5R$，且 $a$ 有界。
+
+我们先固定时间和图。记 $B=B(x)$ 和 $b_h=\min\{b,d_h\}$。对于源 $h\notin S$，令
+\[
+ \delta_h=g|E_h\cap S|,
+ \qquad Y_h=\sum_{i\in E_h\cap S}gd_i.
+\]
+如果只有这一次完全的源更新影响 $S$，则相应的移除使系数变为 $a-B\delta_h$，新上限至多为 $b_h$。因此势的变化量至多为
+\begin{align*}
+ &(a-B\delta_h)(V-Y_h)+(1-y+\delta_h)b_h-f\\
+ &\quad=\delta_hb_h-aY_h-B\delta_h(V-Y_h)
+          +(1-y)(b_h-b)\\
+ &\quad\le\delta_hb_h-aY_h-B\delta_h(V-Y_h).
+\end{align*}
+当 $h$ 不存活但它所在的组含有存活副本时，上述结论仍成立。由于同组内的边，所有这些副本都属于 $E_h$，故重置该组不会产生尚未计入的移除。
+
+如果一个存活的源 $h\in S$ 开设，就只在实际留存的副本中保留满足 $ad_i<d_h$ 的那些副本。
+若它们的质量和代价为 $y',V'$，则新系数至多为 $a$，新上限至多为 $d_h$。因此
+\[
+ f'\le aV'+(1-y')d_h
+ =d_h-\sum_{\substack{i\in S\\h\notin\mathcal H_i}}
+            g(d_h-ad_i)_+.
+\]
+满足等号的副本可以舍弃而不改变这个界。图~\ref{fig:survivors} 区分了实际擦除和这些仅在分析中额外作出的舍弃。
+开设之后继续跟踪这些副本，就得到了将要出现在定理~\ref{thm:finite-inequality} 中的减项。
+
+\input{figures/survivors}
+
+因此，若为每次完全的源更新赋予速率 $g$，则理想的一阶界为
+\begin{equation}\label{eq:rnd-ideal-generator}
+\begin{aligned}
+ \mathcal B={}&
+ \sum_{h\in S}g\left[
+ d_h-\sum_{\substack{i\in S\\h\notin\mathcal H_i}}
+                  g(d_h-ad_i)_+-f\right]\\
+ &+\sum_{h\notin S}g\left[
+ \delta_hb_h-aY_h-B\delta_h(V-Y_h)\right].
+\end{aligned}
+\end{equation}
+当存活集和上限固定时，关于时间的导数为
+\begin{equation}\label{eq:rnd-time-derivative}
+ \dot f=-x(y-x)B'(x)V.
+\end{equation}
+事实上，$A(x)+B(x)(y-x)$ 关于 $x$ 的导数为 $B'(x)(y-x)$。
+
+\subsection{从实际批次到理想上界}
+
+实际更新分析中跟踪的集合时，先计入强制开设的影响，从 $S$ 中去掉所有所在组被强制开设的副本，并更新上限。
+然后进行本轮的擦除与重置。如果所选的源中有在处理强制移除之后、进行这些擦除之前仍存活的源，则选取一个这样的源 $h$，
+并舍弃每个满足 $ad_i\ge d_h$ 的剩余副本，其中 $a$ 取本轮开始前的值。这条规则纯粹用于分析，算法无须计算。
+
+\begin{lemma}[批次的条件漂移]
+\label{lem:rnd-batch}
+对于每一段轮前历史及每个实际生成的图，实际的一轮操作、上述存活集更新及时间推进满足
+\begin{equation}\label{eq:rnd-batch-drift}
+ \E[f_{r+1}-f_r\mid\text{历史、图}]
+ \le\ell(\dot f+\mathcal B)
+       +O_\Delta\bigl((\phi+\ell)\ell R\bigr).
+\end{equation}
+这里 $\mathcal B$ 用该图及本轮开始前原有的存活集计算。各常数及对 $\ell$ 所要求的上界均可对 $b_*$ 一致选取。
+\end{lemma}
+
+\begin{proof}
+先假设没有任何含存活副本的组被强制开设。若一次操作对应的普通源属于 $S$，或相应的普通出邻集或重源分块与 $S$ 相交，
+就称该操作为相关操作。相关操作至多有 $\Delta^2+\Delta$ 个，
+因为至多 $\Delta$ 个存活目标中的每一个都有 $\Delta$ 个入邻源。
+组内的边保证了每个能影响 $S$ 的普通重置都在这个列表中。
+
+一个平衡源的出邻集恰有 $\Delta$ 个副本。每个这样的副本至多属于 $\Delta$ 个源的出邻集，
+所以可能与之冲突的平衡提名数 $c_h$ 至多为 $\Delta^2$。计入选择轮次类型时掷的硬币，它被选中的边际概率为
+\[
+ \tfrac12p_*(1-p_*)^{c_h}
+ =\ell g\bigl(1+O_\Delta(\ell)\bigr).
+\]
+不平衡轮中的普通操作或分块操作的边际概率为 $\ell g$ 或 $(1+\phi)\ell g$。
+任意两个不同操作的联合概率为 $O(\ell^2g^2)$；类型相反的操作的联合概率为零。
+这些估计并未断言冲突筛除后的平衡选择彼此独立。
+
+如果没有发生相关操作，就只有上限可能得到改善，故固定时间时的势不会增加。如果恰好发生一次相关的普通操作，
+则势的变化量以式\eqref{eq:rnd-ideal-generator} 中相应的单源表达式为上界。
+不相关的选择或强制开设只会使上限降低，不会使这个上界失效。至少发生两次相关操作的概率为 $O_\Delta(\ell^2)$，
+而所有可能的势和单项界的绝对值均为 $O(R)$。因此，用边际概率替代操作单独发生的概率，
+再用 $\ell g$ 替代相应的边际概率，所付的代价为 $O_\Delta((\phi+\ell)\ell R)$。
+
+对于 $S$ 之外的重源，即便仅触发它的一个分块，强制开设它的设施也能使上限至多为 $b_h$。
+可以先计入强制开设的影响再计入擦除，因为当前情形下没有被强制开设的组与 $S$ 相交，强制开设只会改善上限。
+记 $\delta_c,Y_c$ 为该源的分块 $c$ 所移除的存活质量及相应代价，
+并记 $\delta=\sum_c\delta_c$、$Y=\sum_cY_c$。其单个分块的界相加后满足
+\begin{align*}
+ \sum_c[\delta_cb_h-aY_c-B\delta_c(V-Y_c)]
+ &=\delta b_h-aY-B\delta V+B\sum_c\delta_cY_c\\
+ &\le\delta b_h-aY-B\delta(V-Y).
+\end{align*}
+最后一步中略去的所有交叉项都是非负的。因此，这些分块的界之和不超过 $\mathcal B$ 中使用的完整源对应的项。
+
+势函数中用到的各函数具有一致有界的导数。相关操作使 $S$ 改变的概率为 $O_\Delta(\ell)$；
+仅改变上限并不会影响式\eqref{eq:rnd-time-derivative}。
+所以推进时间至多使势增加 $\ell\dot f+O_\Delta(\ell^2R)$。当没有存活副本所在的组被强制开设时，
+引理得证。
+
+现在假设强制开设确实移除了存活副本。设这些副本的总质量和代价分别为 $\delta\ge g$ 和 $Y$，
+并设 $b'\le b$ 为计入强制开设影响后的上限。每个被移除的副本都在某个已开设的设施中，故 $Y\ge\delta b'$。
+固定时间时，由此产生的势的减小量至少为
+\begin{align}
+ f-f'
+ &\ge(a-1)Y+B\delta(V-Y)+(1-y)(b-b')\notag\\
+ &\ge BgV+(1-y)(b-b').\label{eq:rnd-force-savings}
+\end{align}
+第二行用到了 $a-1=m+By$、$m\ge0$ 及 $y\ge\delta\ge g$。
+至少有一个被移除的存活副本的距离至多为 $V/g$，故 $b'\le V/g$。令
+\[
+ Q=V+(1-y)b,\qquad D=(1-y)(b-b'),
+\]
+就得到
+\[
+ \begin{gathered}
+ Q\le(1+1/g)V+D,\qquad BgV+D\ge c_\Delta Q,\\
+ c_\Delta=\min\left\{1,\frac{2P(1)g}{1+1/g}\right\}>0.
+ \end{gathered}
+\]
+因此，强制开设无需额外代价就能节省 $Q$ 的一个固定比例。
+
+计入强制开设的影响后，剩余的存活代价至多为 $V$，上限至多为 $V/g$。固定时间时的任何进一步增加，
+其幅度均为 $O_\Delta(V)$，而存活集发生改变的概率仍为 $O_\Delta(\ell)$。若存活集不变，
+则上限只会改善。因此，后续操作及时间推进带来的期望增量至多为 $O_\Delta(\ell Q)$。
+
+为与强制开设前的理想表达式比较，我们还有
+\begin{equation}\label{eq:rnd-force-generator-size}
+ |\dot f|+|\mathcal B|\le O_\Delta(Q).
+\end{equation}
+对于内部的源，$d_h\le V/g$。若 $y<1$，则由网格性质有 $1-y\ge g$，
+故可以用 $b\le Q/g$ 来估计外部源产生的上限项费用。若 $y=1$，则存活集本身恰有一个单位，
+其最大距离至多为 $V/g$。此时，由引理~\ref{lem:rnd-completion} 的半径论证，
+每个擦除存活副本的源与客户之间的距离均不超过 $5V/g$。只有 $O_\Delta(1)$ 个源的贡献非零。
+这些观察证明了式\eqref{eq:rnd-force-generator-size}。
+
+将 $\ell$ 相对于这些常数及 $c_\Delta$ 取得充分小。
+式\eqref{eq:rnd-force-savings} 中的节省量既能抵消后续的期望增量，
+又能抵消 $\ell(\dot f+\mathcal B)$ 可能为负所带来的影响。
+这就在强制开设情形下也证明了式\eqref{eq:rnd-batch-drift}，而且无须额外的误差项。若 $Q=0$，
+则这个比较中的所有量均为零，因而无须除以 $Q$。更明确地，若 $V=0$，则 $b'=0$，
+强制开设所节省的量使 $(1-y)b$ 这一项消失；若同时还有 $y=1$，则相关源的距离和生成元的所有项都为零。
+论证对以后所作的 $b_*$ 的选择一致成立。
+\end{proof}
+
+引理~\ref{lem:rnd-batch} 中取条件的次序至关重要。是否强制开设某一组取决于图。
+我们已经对\emph{每一个}实际生成的图，在强制开设的两种情形中都证明了漂移比较。现在将按图的原分布对这个比较求平均，
+无须以某个强制开设事件为条件来改变该分布。
+
+\subsection{对图求平均并应用有限不等式}
+
+到这里，我们已经对每个实际生成的图将实际批次与理想生成元作了比较。我们利用边的边际概率和不同目标间的混合二阶矩对该生成元求平均，
+再核实抽象的有限比较不等式的各项假设。所得上界就是随后要对各轮求和的代价估计。
+
+\begin{lemma}[平均后的理想漂移]
+\label{lem:rnd-average}
+以轮前历史为条件，理想表达式满足
+\begin{equation}\label{eq:rnd-average-drift}
+ \dot f+\E_{\mathrm{graph}}\mathcal B
+ \le BgV+12\zeta V.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+在整个证明中，本轮开始前的各量 $S,y,V,b,x$ 均固定不变。定义
+\begin{equation}\label{eq:rnd-graph-statistics}
+ \begin{aligned}
+ w_i&=\sum_{t\in S}gq_{ti},\\
+ K_{it}&=\sum_{h\notin S}gq_{hi}q_{ht},\\
+ s_i&=\frac{\sum_{h\notin S}gq_{hi}^2}{1-w_i}
+       \quad\text{若 }w_i<1,
+       \qquad s_i=0\quad\text{若 }w_i=1.
+ \end{aligned}
+\end{equation}
+有 $0\le w_i\le y\le1$ 和 $0\le s_i\le1$。利用不等式 $2uv\le u^2+v^2$ 可得
+\begin{equation}\label{eq:rnd-kernel-bound}
+ K_{it}\le\tfrac12\bigl[s_i(1-w_i)+s_t(1-w_t)\bigr].
+\end{equation}
+并未假定有向边的边际概率 $q_{hi}$ 具有对称性。
+
+为对擦除项中符号为正的二次项求平均，令 $X_{hi}=\ind_{\{h\in\mathcal H_i\}}$。
+不同目标所作的选择相互独立。因此，展开两个移除量的乘积可得精确公式
+\begin{align}
+ \E_{\mathrm{graph}}\sum_{h\notin S}g\delta_hY_h
+ &=\sum_{i,t\in S}g^2K_{it}d_t
+   +\sum_{i\in S}g^2d_i\sum_{h\notin S}gq_{hi}(1-q_{hi})\notag\\
+ &\le\sum_{i,t\in S}g^2K_{it}d_t+gV.
+ \label{eq:rnd-diagonal-correction}
+\end{align}
+这里用 $\sum_hgq_{hi}=1$ 给出对角修正项的上界。
+
+对于上限项的贡献，目标 $i$ 处来自外部的入邻质量为 $1-w_i=(1-y)+(y-w_i)$。
+按等号右边所示比例将它分成两部分。对第一部分用 $b_h\le b$，对第二部分则在 $q_{hi}>0$ 时用
+\[
+ b_h\le d_h\le d_i+d(i,h)
+       \le d_i+(1-\widehat Pq_{hi})N_i.
+\]
+由此可得
+\begin{equation}\label{eq:rnd-backup-average}
+ \sum_{h\notin S}gq_{hi}b_h
+ \le(1-y)b+(y-w_i)\bigl[d_i+(1-\widehat Ps_i)N_i\bigr].
+\end{equation}
+若 $w_i=1$，则 $y=1$，且两边均为零，所以这种情形下关于 $s_i$ 的约定并不需要作除法。
+
+为完整起见，先对式\eqref{eq:rnd-ideal-generator} 求平均，再用关于上限的界。除加性项 $BgV$ 外，求平均的结果为
+\begin{align*}
+ &[1-(1+y)a-By]V-y(1-y)b\\
+ &\quad+\sum_{i\in S}g\sum_{h\notin S}gq_{hi}b_h
+       +a\sum_{i\in S}gw_id_i+BV\sum_{i\in S}gw_i
+       +B\sum_{i,t\in S}g^2K_{it}d_t\\
+ &\quad-\sum_{i,t\in S}g^2(1-q_{ti})(d_t-ad_i)_+.
+\end{align*}
+将式\eqref{eq:rnd-backup-average} 的第一项对 $i$ 求和，正好抵消 $-y(1-y)b$。
+对于 $V$ 的系数，在加上式\eqref{eq:rnd-time-derivative} 后可用下式化简。
+\begin{equation}\label{eq:rnd-coefficient-identity}
+ (1+y)a+yB+x(y-x)B'-1=3y+B(y-x)^2.
+\end{equation}
+事实上，由式\eqref{eq:rnd-function-identities} 及其导数可得
+\[
+ (1+x)A+xB-1=3x,
+ \qquad A+(2+x)B+xB'=3.
+\]
+将式\eqref{eq:rnd-coefficient-identity} 的左边按 $y-x$ 展开，
+这两式的值分别为它的常数项和一次项系数，而二次项系数为 $B$。
+
+由此可知，$\dot f+\E_{\mathrm{graph}}\mathcal B-BgV$ 至多为
+\begin{equation}\label{eq:rnd-expanded-drift}
+\begin{aligned}
+ &-[3y+B(y-x)^2]V\\
+ &\quad+\sum_{i\in S}g\Bigg\{
+ (y-w_i)\bigl[d_i+(1-\widehat Ps_i)N_i\bigr]+aw_id_i
+       +BVw_i+B\sum_{t\in S}gK_{it}d_t\\
+ &\hspace{43mm}
+       -\sum_{t\in S}g(1-q_{ti})(d_t-ad_i)_+\Bigg\}.
+\end{aligned}
+\end{equation}
+
+若 $y=0$，则理想生成元及时间导数均为零。若 $y>0$ 但 $V=0$，
+则所有的 $d_i$ 在 $i\in S$ 时都为零。对于任何 $i\in S$，若 $N_i>0$，
+则所有存活的源都与 $i$ 位于同一点，故 $q_{ti}=1$ 对每个 $t\in S$ 都成立，并且 $w_i=y$。
+若 $N_i=0$，相应的半径项本来就是零。此时式\eqref{eq:rnd-expanded-drift} 中的每一项都为零。
+因此，在这些退化情形中，无须规范化，引理就成立。
+
+现在假设 $V>0$，并令
+\begin{equation}\label{eq:rnd-normalization}
+ \mu=V/y,\qquad
+ D_i=d_i/\mu,\qquad
+ r_i=w_i/y,\qquad
+ R_i=(1-2\zeta)N_i/\mu,\qquad C_i=1-Ps_i.
+\end{equation}
+给每个指标 $i\in S$ 赋予概率 $g/y$。关于这些指标的期望记为 $\E_i$ 和 $\E_t$，
+满足 $\E_iD_i=1$ 及 $r_i=\E_tq_{ti}$。当 $q=q_{ti}<1$ 时，由对衰减系数的近似可得
+\[
+ (1-2\zeta)(1-Pq)\le1-\widehat Pq,
+\]
+因为差至少为 $2\zeta(1-Pq)-\zeta q\ge2\zeta(1-q)\ge0$。
+由三角不等式和式\eqref{eq:rnd-taper-comparison} 可得
+\begin{equation}\label{eq:rnd-normalized-comparison}
+ R_i(1-Pq_{ti})\le D_i+D_t\qquad(q_{ti}<1).
+\end{equation}
+这些恰好是定理~\ref{thm:finite-inequality} 对半径的假设。
+
+改变衰减系数所造成的误差可以得到控制，而无须对各个规范化半径分别给出上界。
+将式\eqref{eq:rnd-taper-comparison} 中的第一个不等式乘以 $(g/y)(1-q_{ti})$，
+对 $t\in S$ 求和，并利用 $1-\widehat Pq_{ti}\ge1/2$ 和 $d(i,t)\le d_i+d_t$。
+这就证明了
+\begin{equation}\label{eq:rnd-radius-error-control}
+ (1-r_i)N_i/\mu\le2(D_i+1).
+\end{equation}
+由于
+\[
+ 0\le(1-\widehat Ps_i)-(1-2\zeta)(1-Ps_i)\le3\zeta,
+\]
+将 $(1-r_i)(1-\widehat Ps_i)N_i/\mu$ 换为 $C_i(1-r_i)R_i$ 的代价至多为 $6\zeta(D_i+1)$，
+其期望至多为 $12\zeta$。
+
+将式\eqref{eq:rnd-expanded-drift} 除以 $yV=y^2\mu$，
+并令 $\Theta=P(y-x)^2/y$。由式\eqref{eq:rnd-kernel-bound}，规范化的核项至多为
+\[
+ B\E_{i,t}K_{it}D_t
+ \le P\E_i\bigl[s_i(1-yr_i)(1+D_i)\bigr].
+\]
+因此，在替换半径后，整个规范化的表达式至多为
+\begin{align*}
+ -3-2\Theta+\E_i\Big[&
+ (1-r_i)(D_i+C_iR_i)+ar_iD_i+2Pyr_i\\
+ &+Ps_i(1-yr_i)(1+D_i)
+ -\E_t(1-q_{ti})(D_t-aD_i)_+\Big]+12\zeta.
+\end{align*}
+利用 $a=1+m+2Py$ 及 $\E_iD_i=1$，可知该式恰为
+\begin{align*}
+ \E_i\Big[&C_i(1-r_i)R_i
+ +r_i\{mD_i+(2-s_i)Py(D_i+1)\}-C_i(D_i+1)\\
+ &-\E_t(1-q_{ti})(D_t-(1+m+2Py)D_i)_+\Big]
+ -2\Theta+12\zeta.
+\end{align*}
+定理~\ref{thm:finite-inequality} 给出期望的上界 $2\Theta$。乘以 $yV$ 并利用 $y\le1$，即证得
+\[
+ \dot f+\E_{\mathrm{graph}}\mathcal B
+ \le BgV+12\zeta yV\le BgV+12\zeta V,
+\]
+如所断言。
+\end{proof}
+
+\subsection{存活性、累积误差与参数选取}
+
+\begin{lemma}[存活质量的衰减]
+\label{lem:rnd-survival}
+当 $\ell$ 充分小（仅依赖于 $\Delta$）时，针对每位客户的分析过程均满足
+\begin{equation}\label{eq:rnd-survival}
+ \E y_T\le(1-\ell/2)^T\le e^{-\Lambda/2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+以一段历史、一个图及一个当前存活的目标为条件。如果该目标所在组被强制开设，则原目标的身份必定被移除。否则，
+它的 $\Delta$ 个入邻源副本对应于 $\Delta$ 个互不相同的可能操作。每个普通源给出相应的选择操作，
+每个重源给出唯一包含此目标的分块。由引理~\ref{lem:rnd-batch} 的证明中的边际概率与成对概率估计，擦除概率至少为
+\[
+ \Delta\ell g\bigl(1-O_\Delta(\ell)\bigr)
+       -O(\Delta^2\ell^2g^2)\ge\ell/2.
+\]
+这里的下界是将各事件的概率相加后减去两两交事件的概率之和。同时进行的重置并不会恢复原副本的身份，
+而分析中额外的舍弃只会降低存活概率。因此，条件期望存活质量至多为 $(1-\ell/2)y$。从 $y_0=1$ 出发迭代，
+并利用 $T\ell\ge\Lambda$ 即证得引理。
+\end{proof}
+
+现在完成定理~\ref{thm:grid-rounding} 的证明。先运行这一过程，不拒绝设施数超限的结果，
+并按引理~\ref{lem:rnd-completion} 补全每个输出。
+将引理~\ref{lem:rnd-batch} 对图求平均，再用引理~\ref{lem:rnd-average}。
+由于 $V\le V_0$、$B\le1$ 及 $R\le\Delta V_0$，对 $T$ 轮求和得到
+\[
+ \E f_T\le
+ \left[1+2/e+(\Lambda+1)
+       \{g+12\zeta+C_\Delta\Delta(\phi+\ell)\}\right]V_0
+\]
+其中 $C_\Delta$ 是一个常数，这里要求 $\ell\le1$。
+于是由式~\eqref{eq:rnd-terminal-correction} 和式\eqref{eq:rnd-survival} 可得无条件估计
+\begin{equation}\label{eq:rnd-total-error}
+ \E C_j\le
+ \left[1+2/e+5\Delta e^{-\Lambda/2}
+       +(\Lambda+1)\{g+12\zeta+C_\Delta\Delta(\phi+\ell)\}\right]V_0.
+\end{equation}
+所有这些估计在 $V_0=0$ 时仍适用。此时 $R=0$，补全后的连接代价为零，且没有用 $V_0$ 作规范化。
+
+下面明确给出一个避免循环依赖的选取次序。只须考虑 $0<\tau\le1$。
+\begin{enumerate}
+\item 选取一个充分大的常整数 $\Delta$，令 $g=1/\Delta$。对每个这样的选择，例如取
+\[
+ \Lambda=\left\lceil2\log(40\Delta/\tau)\right\rceil+1.
+\]
+则 $5\Delta e^{-\Lambda/2}\le\tau/8$。只要 $\Delta$ 充分大，
+还可使 $(\Lambda+1)g\le\tau/8$，因为 $g\log(1/g)\longrightarrow0$。
+准备阶段对 $g$ 要求的任何附加上界也都可以同时满足。\item 固定 $\Delta,\Lambda$ 后，
+选取一个小正有理数 $\zeta$，使 $12(\Lambda+1)\zeta\le\tau/8$。
+再依次选取小正有理数 $\phi$ 和小正有理数 $\ell$，使
+\[
+ C_\Delta\Delta(\Lambda+1)(\phi+\ell)\le\tau/8.
+\]
+另外，要求 $\ell$ 满足设施数、批次和存活性引理中用到的所有上界，且 $p_*(1+\phi)\le1$。
+批次引理中的常数对尚未选取的阈值 $b_*$ 一致有效，故可以先提出这些要求，再选该阈值。
+这就固定了轮数 $T=\lceil\Lambda/\ell\rceil$，
+它是一个常数。\item 令 $\alpha=1+2/e$，
+并固定 $0<\eta\le\tau/(4(\alpha+\tau))$。
+最后按引理中的方法选取有理数 $b_*>0$（见引理~\ref{lem:rnd-count}），
+使最终质量至多为 $M+C$ 的概率至少为 $1-\eta$。
+\end{enumerate}
+此时，式\eqref{eq:rnd-total-error} 中的无条件代价对每位客户都至多为 $(\alpha+\tau/2)V_0$。
+若最终的质量检验失败，则从头重复整个过程。被接受的输出服从无条件输出在通过该检验这一条件下的分布，
+该检验的成功概率至少为 $1-\eta$。由于连接代价非负，
+\[
+ \E[C_j\mid\text{质量检验成功}]
+ \le\frac{\alpha+\tau/2}{1-\eta}V_0
+ \le(\alpha+\tau)V_0.
+\]
+补全后设施数至多为最终活跃质量，因此被接受的输出至多有 $M+C$ 个设施。
+这就证明了定理~\ref{thm:grid-rounding} 中关于设施数和代价的断言。
+
+精度固定时，所有参数都是与实例无关的常数。当前的设施数从不超过拆分后输入的设施数，每组至多有 $\Delta$ 个活跃副本。因此，
+图、相应的边际概率、定和舍入、操作集、各操作集的交集以及贪心补全，均可在多项式时间内算出。半径方程使用有理数，
+实际过程中的所有概率也都是有理数，式\eqref{eq:rnd-taper-approximation} 中的近似值则是固定常数。
+只有分析才用到超越函数或对存活集作舍弃的操作。期望重复次数至多为 $1/(1-\eta)$，从而期望运行时间为多项式量级。
+第~\ref{sec:derandomization} 节将局部随机选择换成多项式规模的列表，得到具有相应总代价界的确定性输出。

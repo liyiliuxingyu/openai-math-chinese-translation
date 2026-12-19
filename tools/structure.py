@@ -209,6 +209,45 @@ RECOVERY_CLAUSES = (
 )
 
 
+# 0244. Preserve the qualification of each sum or case. In the two
+# longtables some entries (including s, i and a) occur outside math mode.
+THRESHOLD_ANNOTATIONS = {
+    " partial": " 的边际概率为正且未饱和", " upper bound": " 的上界",
+    "and": "和", "for every client ": "对每个客户 ", "history, graph": "历史、图",
+    "if ": "若 ", "mass test succeeds": "质量检验成功", "minimize": "最小化",
+    "outer state": "外层状态", "star outcome": "星形舍入结果",
+    "subject to": "约束条件", "whenever ": "只要 ",
+}
+
+
+def threshold_annotations(source, translated):
+    parts = re.compile(r"\\text\{([^{}]*)\}")
+    if [THRESHOLD_ANNOTATIONS.get(x) for x in parts.findall(source)] != parts.findall(translated):
+        raise ValueError("threshold sum, test or condition changed")
+    for eng, chn in THRESHOLD_ANNOTATIONS.items():
+        translated = translated.replace(r"\text{" + chn + "}", r"\text{" + eng + "}")
+    return translated
+
+
+def coefficient_tables(source, translated):
+    """Compare the complete two-part headers, rules and every raw row."""
+    def extract(text):
+        tables = re.findall(r"\\begin\{longtable\}(.*?)\\end\{longtable\}", text, re.S)
+        result = []
+        for table in tables:
+            if table.count(r"\toprule") != 2 or table.count(r"\endfoot") != 1:
+                raise ValueError("missing coefficient table header or footer")
+            body = table[table.index(r"\toprule"):]
+            head, data = body.split(r"\endfoot")
+            result.append((re.sub(r"\s+", "", head), tuple(data.strip().splitlines())))
+        return result
+
+    expected = extract(source)
+    actual = extract(translated.replace("端点与分点", "Endpoints and splits"))
+    if [len(rows) for head, rows in expected] != [14, 21] or expected != actual:
+        raise ValueError("coefficient table header, signs, splits, scale or data changed")
+
+
 def recovery_annotations(source, translated):
     parts = re.compile(r"\\text\{([^{}]*)\}")
     for eng, chn in RECOVERY_CLAUSES:
@@ -797,6 +836,14 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if "figures/survivors.tex" in en and "sections/derandomization.tex" in en:
+            if name.startswith("sections/"):
+                try:
+                    b = threshold_annotations(a, b)
+                    if name == "sections/certificates.tex":
+                        coefficient_tables(a, b)
+                except ValueError as exc:
+                    errors.append([name, str(exc)])
         if "figures/budget.tex" in en and "sections/strictness.tex" in en:
             if name.startswith("sections/"):
                 try:
@@ -1015,6 +1062,10 @@ def compare(original, translated, *, pending=()):
                     errors.append([name, j, "unreviewed pseudocode or caption change"])
         left, right = map(paragraphs, (a, b))
         counts = Counter(blocks=len(left))
+        if name == "sections/certificates.tex" and "figures/survivors.tex" in en and "sections/derandomization.tex" in en:
+            data = re.findall(r"\\endfoot(.*?)\\end\{longtable\}", a, re.S)
+            counts["longtables"] = len(data)
+            counts["longtable_data_rows"] = sum(len(rows.strip().splitlines()) for rows in data)
         if source_code:
             counts["pseudocode"] = len(source_code)
         if len(left) != len(right):

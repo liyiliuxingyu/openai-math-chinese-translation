@@ -1,0 +1,540 @@
+\section{标量界的精确证书}
+\label{app:certificates}
+
+本附录证明引理~\ref{lem:scalar-bounds}。本附录中的所有有限小数都表示精确的有理数。论证用到两张有限表，
+列出作为下界的有理系数多项式。我们明确给出系数规则和 Bernstein 转换公式，故只用有理数运算就可以核验这两张表。
+随附的程序是这些公式的补充实现。
+
+以下始终设 $X=1-x$，$0\le x\le1$，$0\le w\le X$，$0\le r\le1$，且 $s\in\{0,1\}$。回顾记号
+\begin{align*}
+ P&=\int_0^1t e^{-tx}\,dt,&
+ A&=3-2\int_0^1e^{-tx}\,dt,&
+ m&=A-1-2Px,\\
+ C&=1-sP,& a&=A+2Pw,& b&=(2-s)P(x+w),\qquad z=Pw^2,\\
+ k_s&=(1-s)\frac{1-\sqrt{1-P}}{1+\sqrt{1-P}},&
+ K&=C-k_s-br+1.6z,\\
+ L&=(C-m-b)r+.4z,&
+ M&=(1-r)a+CPr,& G&=M-L.
+\end{align*}
+ 又令
+\[
+ d_0=.52,\qquad d_1=.4,\qquad
+ H_0=.394-.42X^2+.04X^3,\qquad H_1=.25,\qquad J_s=CH_s.
+\]
+ 由初等的积分估计得 $0<P\le.5$ 和 $1\le A\le2$，后者由 $1-e^{-tx}\le tx$ 推出。直接积分得
+\begin{equation}
+ (1+x)(A-1)=2x(1-P).
+ \label{eq:cert-integral-identity}
+\end{equation}
+
+\subsection{有理系数逼近及其误差}
+\label{sec:cert-interpolation}
+
+使用下列关于 $X$ 的多项式，系数按升幂排列
+\begin{equation}
+\begin{aligned}
+ p(X)={}&.26424112+.16053514X+.05751895X^2\\
+        &\hspace{12mm}+.01313705X^3+.00456774X^4,\\
+ v(X)={}&1.73575888-.52832269X-.16191093X^2\\
+        &\hspace{12mm}-.03442938X^3-.01109588X^4,\\
+ k(X)={}&.0767+.0564X+.0142X^2+.0246X^3.
+\end{aligned}
+\label{eq:cert-interpolants}
+\end{equation}
+ 我们将证明
+\begin{equation}
+ |p-P|\le\epsilon_P:=.0000075,\qquad
+ |v-A|\le2\epsilon_P=.000015,\qquad k_0\le k.
+ \label{eq:cert-approximation-errors}
+\end{equation}
+
+对前两条断言，相应积分的 Taylor 级数为
+\[
+ P(x)=\sum_{n\ge0}\frac{(-x)^n}{n!(n+2)},\qquad
+ A(x)=3-2\sum_{n\ge0}\frac{(-x)^n}{n!(n+1)}.
+\]
+ 在 $0\le x\le1$ 上，各项的绝对值递减。因此，
+分别取到 $12$ 阶和 $13$ 阶的部分和就把每个定义积分的值夹在其间。
+在 $X=0,1/4,1/2,3/4,1$ 处计算这些有理数上下界，
+即可证明上列 $p,v$ 的节点误差分别小于 $2.343560\cdot10^{-9}$ 和 $2.344324\cdot10^{-9}$。
+特别地，二者均小于 $4\cdot10^{-9}$。计算这些节点值时，无须求出任何超越数的值。
+只须在每个节点处将 $x=1-X$ 代入刚才给出的两个有限和，并将所得的两个有理数端点都与所列多项式的值比较。
+
+设 $I_P,I_A$ 是在这五个节点处的精确四次插值多项式。Lagrange 基多项式的绝对值之和至多为
+\[
+ \sum_{i=0}^4\frac{4^4}{i!(4-i)!}=\frac{512}{3},
+\]
+ 因为分子中每个因子的绝对值都至多为一。对 $X$ 求导，
+得到五阶导数界 $1/7$（对 $P$ 而言）和 $1/3$（对 $A$ 而言）。令 $u=|X-1/2|$，
+则节点多项式的绝对值为
+\[
+ u(1/4-u^2)|1/16-u^2|.
+\]
+ 当 $u\le1/4$ 时，该值至多为 $1/256$。当 $1/4\le u\le1/2$ 时，
+两个二次因子之积至多为 $((1/4-1/16)/2)^2=9/1024$，故整个表达式至多为 $9/2048$。
+两个上界均小于 $.0045$。因此，由插值余项公式得到
+\begin{align*}
+ |p-P|&\le\frac{512}{3}(4\cdot10^{-9})+\frac{.0045}{840}
+       =\frac{31709}{5250000000}<\epsilon_P,\\
+ |v-A|&\le\frac{512}{3}(4\cdot10^{-9})+\frac{.0045}{360}
+       =\frac{9887}{750000000}<2\epsilon_P.
+\end{align*}
+
+由系数的符号和端点值可得
+\begin{equation}
+\begin{gathered}
+ .26424112\le p\le.5,\qquad 1\le v\le1.73575888,\\
+ .0767\le k\le.1719,\qquad .014\le H_0\le.394.
+\end{gathered}
+\label{eq:cert-polynomial-ranges}
+\end{equation}
+ 对于 $H_0$，用到 $H_0'(X)=X(-.84+.12X)\le0$。下文表~\ref{tab:cert-first} 的第一行证明
+\begin{equation}
+ T_k:=4k-(p+\epsilon_P)(1+k)^2>0.
+ \label{eq:cert-k-envelope}
+\end{equation}
+ 由于 $0<k<1$，且 $t\mapsto4t/(1+t)^2$ 在 $(0,1)$ 上递增，
+而 $4k_0/(1+k_0)^2=P$，
+由不等式~\eqref{eq:cert-k-envelope} 和 $P\le p+\epsilon_P$ 推得 $k_0\le k$。
+至此证明了式\eqref{eq:cert-approximation-errors} 的全部结论。
+
+按下式定义后续归约中所用各量的多项式版本
+\begin{equation}
+\begin{gathered}
+ c=1-sp,\qquad N=c-(1-s)k,\qquad l=c+1-v+spx,\\
+ d=d_s,\qquad h=1.6+.4d,\qquad
+ u_0=d/h,\qquad u_1=(2-s)(1+d)/(2h).
+\end{gathered}
+\label{eq:cert-polynomial-notation}
+\end{equation}
+ 归约中用到的各族多项式为
+\begin{align*}
+ T_1&=1-p-1.12p(1+x)+.4p^2X(1+x),\\
+ T_2&=((1-p)^2-.38pX+px)(1+x)-2x(1-p),\\
+ Q_0(W)&=N-dv+pW(hW-2d),\\
+ Q_1&=N-(2-s)px-d(cp-l)-hp u_1^2,\\
+ Y&=N-p\bigl((2-s)x+(2-s)^2/6.4\bigr),\\
+ Y'&=N+p(1.6X^2-2)\qquad(s=0).
+\end{align*}
+ 记号 $T(P,A)$ 表示把 $p,v$ 替换为 $P,A$，同时保持 $X,k$ 和各有理常数不变。
+
+
+\subsection{第一、第二及最后几个标量界的归约}
+
+先证明第一个标量不等式
+\begin{equation}
+ m+b-.4z/r\le\frac{C(1-P)}{1-Pr}\qquad(0<r\le1).
+ \label{eq:cert-first-scalar}
+\end{equation}
+ 令 $t=1/r-P>0$。由式~\eqref{eq:cert-integral-identity}，
+式~\eqref{eq:cert-first-scalar} 的右端减去左端等于
+\begin{align*}
+ &C(1-P)-\frac{2x(1-P)}{1+x}+sPx-(2-s)Pw+.4P^2w^2\\
+ &\hspace{35mm}+P\left(\frac{C(1-P)}t+.4w^2t\right).
+\end{align*}
+ 对最后一个括号中的两项应用算术平均值与几何平均值不等式，得到下界
+\begin{equation}
+ C(1-P)-\frac{2x(1-P)}{1+x}+sPx
+ -(2-s-2\sqrt{.4C(1-P)})Pw+.4P^2w^2.
+ \label{eq:cert-amgm}
+\end{equation}
+ 当 $s=0$ 时，系数 $2-2\sqrt{.4(1-P)}$ 至多为 $1.12$。
+由此得到的二次函数在 $0\le w\le X$ 上递减，其导数至多为 $-1.12P+.8P^2<0$。
+将 $w=X$ 代入这个下界得到 $X T_1(P)/(1+x)$，其中 $T_1$ 如上所定义。当 $s=1$ 时，
+系数 $1-2\sqrt{.4}(1-P)$ 至多为 $.38$。舍去非负的二次项并利用 $w\le X$，
+得到 $T_2(P)/(1+x)$。上述系数的数值比较也可以通过对正数取平方得到，
+因为 $.2>.44^2$ 且 $.4>.62^2$。结合下文证明的替换误差限，
+由表~\ref{tab:cert-first} 可得 $T_1(P),T_2(P)>0$。当 $X=0$ 时，
+多出的因子 $X$ 在 $s=0$ 的归约中为零，这仍足以证明所需的非严格不等式。
+
+当 $r>0$ 时，式\eqref{eq:cert-first-scalar} 蕴含
+\[
+ L\ge Cr\left(1-\frac{1-P}{1-Pr}\right)\ge0.
+\]
+ 当 $r=0$ 时，直接得到 $L=.4z\ge0$。
+
+为检验 $K\ge d_sG$，记 $d=d_s$ 和 $h=1.6+.4d$。差 $K-dG$ 是 $r$ 的仿射函数。
+令 $N_P=C-(1-s)k$，则把 $k_s$ 替换为 $(1-s)k$ 只会使这个差减小。
+令 $\underline K=N_P-br+1.6z\le K$。替换后两个端点处的表达式为
+\begin{align}
+ (\underline K-dG)|_{r=0}&=N_P-dA+Pw(hw-2d),
+ \label{eq:cert-r0}\\
+ (\underline K-dG)|_{r=1}&=Q_1(P,A)+hP(w-u_1)^2,
+ \label{eq:cert-r1}
+\end{align}
+ 其中
+\[
+ u_0=d/h,\qquad u_1=\frac{(2-s)(1+d)}{2h}
+\]
+ 而 $Q_1$ 如上所定义。当 $s=1$ 时，
+可以采用无约束极小点 $w=u_0$ 来估计式~\eqref{eq:cert-r0}。当 $s=0$ 时，
+约束下使函数取最小值的点为 $w=X$（若 $X\le u_0$）或 $w=u_0$（其余情形）。
+式~\eqref{eq:cert-r1} 以 $Q_1(P,A)$ 为下界，对 $s$ 的两个取值都成立。
+这些正是对 $Q_0,Q_1$ 的检验，见表~\ref{tab:cert-first}。
+
+下面归约最后两个标量界。回顾
+\[
+ \kappa_s(q)=C\frac{1-q}{1-Pq}-(1-q),\qquad 0\le q\le1.
+\]
+ 当 $s=1$ 时，$k_s=0$ 且 $\kappa_s(q)\le0$。因此，
+所考察的两个左端都以 $C+1.6z-b$ 为下界。它关于 $w$ 的无约束最小值就是上文的 $Y$ 在使用真实参数时的值，
+所以只须检验 $Y-H_0$ 和 $Y-.25$ 两行。
+
+当 $s=0$ 且 $X\ge.5$ 时，利用 $q\le1$ 和 $\kappa_0(q)\le k_0$。
+这时仍有一个共同的下界 $1-k_0+1.6z-b$，它的无约束最小值就是相应的 $Y$。
+当 $s=0$ 且 $X\le.5$ 时，有 $x\ge.5$ 和
+\[
+ P(x)\le P(.5)<.47.
+\]
+ 例如，由不等式 $e^{-u}\le1-u+u^2/2$ 可得 $P(.5)\le1/2-1/6+1/32=35/96<.47$。
+由此推出 $b\ge .52P/(1-P)$，因为 $x+w\ge.5$ 且 $1-P>.53$。由于
+\[
+ \kappa_0(q)=\frac{Pq(1-q)}{1-Pq}
+       \le\frac{P}{1-P}(1-q),
+\]
+ 得到 $bq+.52\kappa_0(q)\le b$。因此，第四个标量不等式的左端至少为
+\[
+ 1-.48k_0+1.6z-b.
+\]
+ 二次函数 $1.6Pw^2-2P(x+w)$ 在 $0\le w\le X\le.5$ 上递减，
+所以其最小值为 $P(1.6X^2-2)$。因此，作替换后，
+第四和第五个不等式分别由 $Y'+.52k-H_0\ge0$ 和 $Y'-.25\ge0$ 推出。
+在前一个表达式中，$k$ 的净系数为 $-.48$，故将 $k_0$ 换成上界 $k$ 是保守的做法。
+
+最后一个标量界还给出 $K$ 的正性。由于 $b\ge0$，有
+\[
+ K=C-k_s-br+1.6z\ge C-k_s-b+1.6z\ge.25>0.
+\]
+
+\subsection{第一张系数表及其精确核验}
+
+把这些表达式中的 $p,v$ 替换为 $P,A$，所引起的数值变化小于
+\begin{equation}
+ \sigma=.0002.
+ \label{eq:cert-sigma}
+\end{equation}
+ 为完整起见，我们列出连接 $(p,v)$ 与 $(P,A)$ 的线段上成立的导数界，
+这里用到 $0\le p,P\le.5$、$1\le v,A\le2$ 和 $0\le W\le1$
+\[
+\begin{array}{c|rr|r}
+ T&|\partial_pT|&|\partial_vT|&
+ 10^6\,|T(p,v)-T(P,A)|\text{ 的上界}\\ \hline
+ T_1&3.64&0&27.3\\
+ T_2&8.76&0&65.7\\
+ Q_0(W)&3.848&.52&36.66\\
+ Q_1&4.848&.52&44.16\\
+ Y&2.625&0&19.6875\\
+ Y'&2&0&15
+\end{array}
+\]
+ 这里 $T_{1,p}=-1-1.12(1+x)+.8pX(1+x)$，其中 $X(1+x)\le1$，
+且 $T_{2,p}=[-2(1-p)-.38X+x](1+x)+2x$。对 $Q_0$，
+用到 $h\le1.808$ 和 $2d\le1.04$。
+对 $Q_1$，$(cp-l)_p=1-2sp+sX$ 的绝对值至多为 $2$，$(cp-l)_v=1$，且 $u_1\le1$。
+最后两个导数界直接由所列表达式对 $p$ 的线性依赖关系得到。这些估计证明，所声称的误差限在整个区间上都成立，
+因而当然也在列出的各子区间上成立。加上 $.52k$ 或减去 $H_0,.25$ 不改变这个误差限。
+关于 $T_k$ 的那一行已显式包含 $\epsilon_P$，无须再用这项替换误差估计。
+
+下面是两张系数表共用的有限核验方法。标度为 $10^a$、所列整数为 $\lambda_0,\ldots,\lambda_n$ 的一行断言
+\begin{equation}
+ T(X)\ge t(X):=10^{-a}\sum_{j=0}^n\lambda_jX^j
+       \qquad(0\le X\le1).
+ \label{eq:cert-minorant}
+\end{equation}
+ 为核验这一点，将多项式展开为 $T=\sum_jc_jX^j$，并检验
+\begin{equation}
+ 10^ac_j\ge\lambda_j\quad(0\le j<n),\qquad
+ 10^a\sum_{j\ge n}\min(0,c_j)\ge\lambda_n.
+ \label{eq:cert-coefficient-rule}
+\end{equation}
+ 尾部的正项可以舍去，而对尾部每个负项都有 $c_jX^j\ge c_jX^n$。这就证明了式~\eqref{eq:cert-minorant}。
+
+所有简短的下界多项式的次数都至多为六。在所列的任一区间 $[\alpha,\beta]$ 上，它们的六次 Bernstein 系数为
+\begin{equation}
+ \mathfrak b_m(t;\alpha,\beta)=10^{-a}
+ \sum_{h=0}^m\frac{\binom mh}{\binom6h}(\beta-\alpha)^h
+       \sum_{j=h}^n\lambda_j\binom jh\alpha^{j-h},
+       \quad 0\le m\le6.
+ \label{eq:cert-bernstein-rule}
+\end{equation}
+ 事实上，作代换 $X=\alpha+(\beta-\alpha)u$ 后展开，
+再将 $u$ 的普通幂转换为六次 Bernstein 形式。因此，
+若式~\eqref{eq:cert-bernstein-rule} 中的每个系数都至少为 $b_*$，
+则在整个区间上都有 $t(X)\ge b_*$，因为 Bernstein 基函数非负且和为一。端点栏中若列出两个以上的数，
+则指定的是每两个相邻数之间的各个区间。
+
+\begingroup
+\small
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{@{}lclc>{\raggedright\arraybackslash}p{.39\textwidth}@{}}
+\caption{第一张系数表。标度为 $10^a$，所列向量为 $(\lambda_0,\ldots,\lambda_n)$。}
+\label{tab:cert-first}\\
+\toprule
+ $T$&$s$&端点与分点&$a$&$\lambda$\\
+\midrule
+\endfirsthead
+\toprule
+ $T$&$s$&端点与分点&$a$&$\lambda$\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+ $T_k$&--&$0,.5,1$&4&$(4,73,-384,563,-184,-67)$\\
+ $T_1$&--&$0,1$&2&$(14,-17,3,3,-1)$\\
+ $T_2$&--&$0,1$&2&$(13,10,-22)$\\
+ $Q_0(u_0)$&1&$0,1$&2&$(1,3,-1)$\\
+ $Q_1$&1&$0,1$&2&$(42,-3)$\\
+ $Q_1$&0&$0,1$&2&$(5,-1)$\\
+ $Q_0(u_0)$&0&$u_0,1$&2&$(-2,19,-1)$\\
+ $Q_0(X)$&0&$0,u_0$&2&$(2,-6)$\\
+ $Y-H_0$&1&$0,1$&2&$(3,-9,45,-2)$\\
+ $Y-.25$&1&$0,1$&2&$(17,-9)$\\
+ $Y-H_0$&0&$.5,1$&3&$(-165,50,575,-1)$\\
+ $Y-.25$&0&$.5,1$&2&$(-3,5,15,-1)$\\
+ $Y'+.52k-H_0$&0&$0,.125,.25,.5$&4&$(406,-3483,7208,1786,-3)$\\
+ $Y'-.25$&0&$0,.5$&2&$(14,-38,29,-1)$\\
+\end{longtable}
+\endgroup
+
+将式~\eqref{eq:cert-interpolants} 代入各定义，
+即可核验式~\eqref{eq:cert-coefficient-rule} 对表~\ref{tab:cert-first} 的全部十四行均成立。
+作为额外给出的显式符号证书，对于每一行，遍历所有规定的子区间后，
+式~\eqref{eq:cert-bernstein-rule} 中各有限集的最小元至少为 $10^{-6}$ 乘以如下按行序排列的相应整数
+\begin{equation}
+\begin{gathered}
+ 114, 20000, 10000, 10000, 390000, 40000, 33818,\\
+ 2743, 15000, 80000, 3625, 31250, 356, 21250.
+\end{gathered}
+\label{eq:cert-first-bernstein-lower}
+\end{equation}
+ 式~\eqref{eq:cert-coefficient-rule} 和这些下界都是有限次有理数比较，
+完全由该表和式\eqref{eq:cert-bernstein-rule} 确定。例如，
+第一行的最小 Bernstein 系数为 $73/640000$，第十三行的最小系数为 $27341/76800000$。
+因此 $T_k>0$，而其他每一个简短的下界多项式在相应的区间上都大于 $\sigma=.0002$。计入替换误差限后，
+这就完成了第一组和第二组标量界以及最后两个标量界的证明。
+
+\subsection{第三个标量界的扰动估计}
+
+还需证明
+\begin{equation}
+ ((J_s-b)r+1.6z)M+(C-k_s-J_sr)L\ge0.
+ \label{eq:cert-third-goal}
+\end{equation}
+ 由于已经证明 $L\ge0$，把 $k_s$ 换成 $(1-s)k$ 只会使左端减小。接着把 $P,A$ 换成 $p,v$。
+这一替换使表达式的值至多改变
+\begin{equation}
+ \sigma(r+w^2),\qquad \sigma=.0002.
+ \label{eq:cert-third-error}
+\end{equation}
+ 下面给出证明这一断言所需的全部估计。对端点的任一选择 $(\pi,\nu)=(P,A)$ 或 $(p,v)$，
+令 $c_\pi=1-s\pi$，$H=H_s$，把两项乘积之和写成 $F_1F_2+F_3F_4$，其中
+\begin{align*}
+ F_1&=[c_\pi H-(2-s)\pi(x+w)]r+1.6\pi w^2,\\
+ F_2&=(1-r)(\nu+2\pi w)+c_\pi\pi r,\\
+ F_3&=c_\pi(1-Hr)-(1-s)k,\\
+ F_4&=[2-\nu-s\pi X-(2-s)\pi w]r+.4\pi w^2.
+\end{align*}
+ 记 $\rho=r+w^2$，则由已得的取值范围推出
+\begin{equation}
+ |F_1|\le1.1\rho,\qquad |F_2|\le3,\qquad
+ |F_3|\le1,\qquad |F_4|\le2\rho.
+ \label{eq:cert-factor-bounds}
+\end{equation}
+ 对 $F_1$，其 $r$ 的系数中两个非负项都至多为一，且 $1.6\pi\le.8$。
+表达式 $F_2$ 是两个介于零和三之间的量的凸组合。对 $F_3$，
+下界为 $1-.394-.1719=.4341$（当 $s=0$ 时）及 $.5(1-.25)=.375$（当 $s=1$ 时），
+而上界为一。最后，$r$ 的系数（在 $F_4$ 中）属于 $[-1,1]$，
+因为 $0\le2-\nu\le1$ 且 $0\le s\pi X+(2-s)\pi w\le1$。
+
+令 $\delta F_j$ 表示两种选择之间的变化量。取 $\epsilon_P=.0000075$，直接相减得
+\begin{align*}
+ |\delta F_1|&\le2\epsilon_P\rho,&
+ |\delta F_2|&\le4\epsilon_P,\\
+ |\delta F_3|&\le\epsilon_P,&
+ |\delta F_4|&\le4\epsilon_P\rho.
+\end{align*}
+ 对第一个估计，乘在 $\epsilon_Pr$ 前的系数为 $sH+(2-s)(x+w)$，
+至多为 $2$（当 $s=0$ 时）及 $1.25$（当 $s=1$ 时），余下的系数为 $1.6$。对第二个估计，
+利用关于 $r$ 的凸组合以及 $|\delta(\nu+2\pi w)|\le4\epsilon_P$ 和
+\[
+ |\delta(c_\pi\pi)|
+   =|P-p|\,|1-s(P+p)|\le\epsilon_P.
+\]
+ 第三个估计直接由 $0\le1-Hr\le1$ 得到。对第四个估计，
+用到 $2+sX+(2-s)w\le4$ 和 $.4\le4$。
+结合这些差、式~\eqref{eq:cert-factor-bounds} 及恒等式 $ab-a'b'=(a-a')b+a'(b-b')$，
+得到
+\begin{align*}
+ |\delta(F_1F_2+F_3F_4)|
+ &\le(3\cdot15+1.1\cdot30+2\cdot7.5+30)10^{-6}\rho\\
+ &=.000123\rho<\sigma\rho\qquad(\rho>0).
+\end{align*}
+ 若 $\rho=0$，则两个表达式均为零。因此式\eqref{eq:cert-third-error} 在整个定义域上都成立。
+各因子的界对两种选择都成立，故这个逐项相消的估计已经计及扰动的乘积。
+
+\subsection{Bernstein 展开与第二张系数表}
+
+采用式~\eqref{eq:cert-polynomial-notation} 中的多项式量，并令
+\[
+ j=cH_s,\qquad b'_0=(2-s)px,\qquad b'_1=(2-s)pX,
+ \qquad f=2pX,\qquad Z'=pX^2.
+\]
+ 在式\eqref{eq:cert-third-goal} 左端的多项式版本中减去 $\sigma(r+w^2)$，
+并令 $w=X\eta$，$0\le\eta\le1$。
+所得表达式关于 $\eta$ 的三次 Bernstein 系数（$i=0,1,2,3$）为
+\begin{equation}
+ B_0+B_1r+B_2r^2,
+ \label{eq:cert-eta-coefficient}
+\end{equation}
+ 其中，记 $e=i/3$，$e_2=i(i-1)/6$，$t=\mathbf{1}_{\{i=3\}}$，则精确公式为
+\begin{equation}
+\begin{aligned}
+ B_0={}&Z'\bigl((1.6v+.4N)e_2+1.6ft\bigr)-\sigma X^2e_2,\\
+ B_1={}&(j-b'_0)v+Nl\\
+       &+\bigl((j-b'_0)f-b'_1v-Nb'_1\bigr)e-b'_1fe_2\\
+       &-Z'\bigl((1.6(v-cp)+.4j)e_2+1.6ft\bigr)-\sigma,\\
+ B_2={}&(b'_0-j)(v-cp)-jl\\
+       &+\bigl((b'_0-j)f+b'_1(v-cp)+jb'_1\bigr)e+b'_1fe_2.
+\end{aligned}
+\label{eq:cert-bcoeff}
+\end{equation}
+ 这些公式给出了全部八个展开式，每一对 $(s,i)$ 对应一个。也可从下式直接推导这些公式
+\begin{align*}
+ &\bigl([j-(2-s)p(x+w)]r+1.6pw^2\bigr)
+       \bigl((1-r)(v+2pw)+cpr\bigr)\\
+ &\quad +(N-jr)\bigl([l-(2-s)pw]r+.4pw^2\bigr)
+       -\sigma(r+w^2)
+\end{align*}
+ 即按 $\eta$ 的幂展开（代入 $w=X\eta$ 后），并使用三次转换规则。若 $a_h$ 是 $\eta^h$ 的系数，
+则第 $i$ 个 Bernstein 系数为 $\sum_{h=0}^i a_h\binom ih/\binom3h$。
+
+在所有八种情形下均有 $B_0\ge0$。当 $i=0,1$ 时，它等于零。否则
+\[
+ B_0=X^2\bigl(p(1.6v+.4N)-\sigma\bigr)e_2+1.6pX^2ft.
+\]
+ 这里 $N\ge.5$，$v\ge1$，且 $p\ge.26424112$，所以括号中的量至少为 $.475434016>0$，另一项非负。
+
+定义
+\[
+ D'=4B_0B_2-B_1^2,\qquad S'=B_0+B_1+B_2.
+\]
+ 当 $i\le1$ 时，由 $B_1$ 和 $B_1+B_2$ 的正性可知，
+式~\eqref{eq:cert-eta-coefficient} 在 $0\le r\le1$ 上非负。当 $i\ge2$ 时，
+下列任一条件都足够
+\begin{enumerate}
+\item $B_1,B_2\ge0$，\item $D'>0$，\item $S'>0$ 且 $B_0-B_2>0$。
+\end{enumerate}
+ 对于第二个判据，$B_0\ge0$ 和 $D'>0$ 迫使 $B_0,B_2>0$，配方即证明对每个实数 $r$ 都有严格正性。
+对于第三个判据，用到
+\[
+ B_0+B_1r+B_2r^2
+   =rS'+(1-r)(B_0-rB_2),
+\]
+ 其中 $B_0-rB_2=(1-r)B_0+r(B_0-B_2)\ge0$。
+
+表~\ref{tab:cert-third} 给出了这些符号。
+这里用的正是系数规则~\eqref{eq:cert-coefficient-rule} 和六次 Bernstein 公式~\eqref{eq:cert-bernstein-rule}。
+
+\begingroup
+\small
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{longtable}{@{}ccllc>{\raggedright\arraybackslash}p{.38\textwidth}@{}}
+\caption{第二张系数表。标有 $i=0,1$ 的行对 $i$ 的两个取值分别给出所示的证书。}
+\label{tab:cert-third}\\
+\toprule
+ $s$&$i$&端点与分点&$T$&$a$&$\lambda$\\
+\midrule
+\endfirsthead
+\toprule
+ $s$&$i$&端点与分点&$T$&$a$&$\lambda$\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+ 0&0&$0,1$&$B_1$&2&$(1,90,-39)$\\
+ 0&1&$0,1$&$B_1$&2&$(1,41,-51,28,-1)$\\
+ 0&$0,1$&$0,1$&$B_1+B_2$&2&$(10,-1)$\\
+ 0&2&$0,.05$&$B_1$&2&$(1,-9,-98)$\\
+ 0&2&$0,.05$&$B_2$&2&$(9,-23)$\\
+ 0&2&$.05,1$&$D'$&4&$\begin{gathered}(-2,16,1176,-153,\\-1500,2590,-1000)\end{gathered}$\\
+ 0&3&$0,.015$&$B_1$&2&$(1,-58,-262)$\\
+ 0&3&$0,.015$&$B_2$&2&$(9,-5)$\\
+ 0&3&$.015,.25,.5,1$&$D'$&5&$\begin{gathered}(-12,1180,2070,-32420,\\44210,33740,-14000)\end{gathered}$\\
+ 1&0&$0,1$&$B_1$&2&$(5,30,-7)$\\
+ 1&0&$0,1$&$B_1+B_2$&2&$(12,-4)$\\
+ 1&1&$0,1$&$B_1$&2&$(5,-1)$\\
+ 1&1&$0,1$&$B_1+B_2$&2&$(12,-8)$\\
+ 1&2&$0,.2$&$B_1$&2&$(5,-16,-41)$\\
+ 1&2&$0,.2$&$B_2$&2&$(7,-2)$\\
+ 1&2&$.2,1$&$D'$&3&$(-4,17,92,87,-135)$\\
+ 1&3&$0,.1$&$B_1$&3&$(54,-391,-941,-900)$\\
+ 1&3&$0,.1$&$B_2$&2&$(7,-1)$\\
+ 1&3&$.1,.75$&$D'$&3&$(-4,42,194,478,-995)$\\
+ 1&3&$.75,1$&$S'$&2&$(12,-9)$\\
+ 1&3&$.75,1$&$B_0-B_2$&2&$(-8,-32,67,-1)$\\
+\end{longtable}
+\endgroup
+
+按表中所列的行序，对于每一行的全部子区间，这些简短的下界多项式的 Bernstein 系数都至少为 $10^{-6}$ 乘以下列相应整数
+\begin{equation}
+\begin{gathered}
+ 10000, 10000, 90000, 3050, 78500, 171, 710,\\
+ 89250, 60, 50000, 80000, 40000, 40000, 1600,\\
+ 66000, 3560, 4590, 69000, 2518, 30000, 52656.
+\end{gathered}
+\label{eq:cert-third-bernstein-lower}
+\end{equation}
+ 第三个位置的界 $90000$ 对该行的两个指标都适用。这些数全为正。
+全表各项检验中最小的精确 Bernstein 系数为 $193875074979/3200000000000000$，
+出现在表中第九行。因此，由有限的有理数公式~\eqref{eq:cert-bernstein-rule} 得到了所需的全部严格符号结论。
+
+为清楚起见，下面详细给出四个判别式行所需的尾部负项计算。令 $b_{h,j}=[X^j]B_h$，并写成
+\[
+ c_j=[X^j]D'
+     =\sum_u\bigl(4b_{0,u}b_{2,j-u}-b_{1,u}b_{1,j-u}\bigr),
+\]
+ 其中，次数范围以外的系数均为零。对于次数为 $n$ 的简短下界多项式，
+将 $\min(0,c_j)$ 从 $j=n$ 开始按每五个连续项分为一块，到 $28$ 次为止。
+五个分块和分别以 $.0001$ 乘以下列整数为下界
+\begin{equation}
+\begin{array}{cc|c|c|rrrrr}
+ s&i&n&\deg D'&1&2&3&4&5\\ \hline
+ 0&2&6&20&-930&-11&-1&0&0\\
+ 0&3&6&22&-1070&-180&-2&-1&0\\
+ 1&2&4&28&-1312&-18&-1&-1&-1\\
+ 1&3&4&28&-8240&-1560&-29&-1&-1
+\end{array}
+\label{eq:cert-tail-blocks}
+\end{equation}
+ 将式\eqref{eq:cert-bcoeff} 和式~\eqref{eq:cert-interpolants} 代入上列系数公式，
+即得这二十个有理数比较。各行下界之和依次为 $-.0942,-.1253,-.1333,-.9831$，
+均不小于相应的经缩放的下界多项式末项系数 $-.1,-.14,-.135,-.995$。对于末项之前的各项，
+只须检验 $10^a[X^j]T\ge\lambda_j$，
+如式\eqref{eq:cert-coefficient-rule} 所示。用同一系数规则便可直接核验其余不涉及判别式的各行。
+
+尾部的截断是精确的。四个判别式的次数为 $20,22,28,28$，
+如式~\eqref{eq:cert-tail-blocks} 所记，故没有漏掉任何高于 $28$ 次的项。更一般地，
+由式\eqref{eq:cert-bcoeff}，
+各次数三元组 $(\deg B_0,\deg B_1,\deg B_2)$ 分别为
+\[
+\begin{array}{c|rrrr}
+ &i=0&i=1&i=2&i=3\\ \hline
+ s=0&(-\infty,9,9)&(-\infty,10,10)&(10,10,10)&(11,11,9)\\
+ s=1&(-\infty,9,13)&(-\infty,10,13)&(10,14,13)&(11,14,12).
+\end{array}
+\]
+ 这里 $\deg0=-\infty$。这些界还说明，对两张系数表中的每个多项式，统一截断到 $28$ 次是合理的。
+
+对 $(s,i)=(0,2)$，第一个判据覆盖 $X\in[0,.05]$，判别式判据覆盖 $X\in[.05,1]$。
+对 $(s,i)=(0,3)$，相应的分点是 $.015$，列出的附加细分只用于证明 Bernstein 系数的正性。
+对 $(s,i)=(1,2)$，分点是 $.2$。对 $(s,i)=(1,3)$，第一个判据覆盖 $[0,.1]$，
+判别式判据覆盖 $[.1,.75]$，最后一个判据覆盖 $[.75,1]$。对 $i=0,1$，
+由 $B_1$ 和 $B_1+B_2$ 覆盖整个区间。所有端点都属于所述区间。因此，
+式~\eqref{eq:cert-eta-coefficient} 给出的每个系数对 $0\le X,r\le1$ 都非负。
+利用关于 $\eta$ 的三次 Bernstein 基函数的非负性及其和为一这一性质，
+即可在 $0\le w\le X$ 上证明所需的多项式不等式。当 $X=0$ 时，直接有 $w=0$。
+恢复式~\eqref{eq:cert-third-error} 中预留的误差，
+即证得式\eqref{eq:cert-third-goal}。结合前面的各项归约，
+这就完成了引理~\ref{lem:scalar-bounds} 的证明。

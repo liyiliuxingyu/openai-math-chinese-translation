@@ -40,6 +40,30 @@ class RecoveryChecks(unittest.TestCase):
             align(a, b.replace("至少", "至多"))
 
 
+class ThresholdChecks(unittest.TestCase):
+    def test_partial_marginal_and_success_event(self):
+        from structure import threshold_annotations as align
+        a = r"\sum_{h\text{ partial}}d(i,h)\quad\text{mass test succeeds}"
+        b = r"\sum_{h\text{ 的边际概率为正且未饱和}}d(i,h)\quad\text{质量检验成功}"
+        self.assertEqual(align(a, b), a)
+        for phrase in ("且未饱和", "成功"):
+            with self.assertRaises(ValueError):
+                align(a, b.replace(phrase, ""))
+
+    def test_raw_scalar_cells_and_repeated_header(self):
+        from structure import coefficient_tables
+        header = r"\toprule $i$&Endpoints and splits&$a$\\"
+        table = r"\begin{longtable}" + header + r"\endfirsthead" + header + r"\endhead\bottomrule\endfoot"
+        row = r" 1&$0,.2$&4\\" + "\n"
+        src = "".join(table + "\n" + row*n + r"\end{longtable}" for n in (14, 21))
+        zh = src.replace("Endpoints and splits", "端点与分点")
+        coefficient_tables(src, zh)
+        for key, value in (("端点与分点", ""), ("1&", "0&"), ("&4", "&5"),
+                           (".2", "-.2"), (row, ""), ("endfirsthead", "endhead")):
+            with self.assertRaises(ValueError):
+                coefficient_tables(src, zh.replace(key, value, 1))
+
+
 class UnitSchedulingChecks(unittest.TestCase):
     def test_drawing_options_and_caption(self):
         a = r"\draw[dashed,black!60,rounded corners=2pt] (1,2) rectangle (4,5);"

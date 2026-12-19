@@ -1,0 +1,394 @@
+\section{开设量的准备}
+\label{sec:preparation}
+
+我们先将分数开设量放在一个充分精细、步长为常数的网格上。采用相互分离的代表客户和设施束，
+受到文献~\cite{ByrkaEtAl2026} 中离散化方法的启发。下述构造将一个束中缺少的分配质量与可补足它的设施一起舍入。
+这一耦合既给出开设量的加性界，也给出连接代价的乘性界。
+
+本节中客户集始终非空，没有客户的实例无须作代价分析。从可行的分数开设量 $0\le y_i\le1$ 出发，
+对每个客户 $j$ 选定一个最近单位分配 $x_{ij}$，遇到等距情形按固定次序决定，并记
+\[
+ V_j=\sum_i d(i,j)x_{ij}.
+\]
+可行性约束为 $\sum_i x_{ij}=1$ 和 $x_{ij}\le y_i$；不同客户之间不存在共用的供应量约束。
+
+\begin{theorem}
+\label{thm:preparation}
+对于每个 $\eta>0$，有一个常数 $\Delta_0$ 具有下述性质。
+给定有限有理度量实例及可行的有理开设量 $0\le y_i\le1$，其中最近单位分配的代价记为 $V_j$，
+下标对应于各个客户 $j$。任取一个固定的偶整数 $\Delta\ge\Delta_0$，令 $g=1/\Delta$。
+存在一个对有理数输入以期望多项式时间运行的随机化过程，
+产生开设量 $\widetilde y_i\in[0,1]\cap g\mathbb Z$，
+允许存在多项式个在同一位置上带有标号的设施片，使得
+\[
+ 1\le\sum_i\widetilde y_i\le\sum_i y_i+3g
+\]
+对每个输出都成立，而且每个客户 $j$ 的最近单位分配的期望代价至多为 $(1+\eta)V_j$。特别地，
+还可要求网格步长 $g$ 满足任意给定的、与实例无关的正上界。
+\end{theorem}
+
+定理~\ref{thm:preparation} 中的期望是在拒绝超出开设预算的结果后取的。
+第~\ref{sec:derandomization} 节给出一个确定性实现，保持相应的客户代价之和的界。
+
+我们将使用下面关于相关舍入的初等观察，包括加权和不加权两种形式。
+保持均值的成对更新及其乘积上鞅论证遵循标准方法~\cite{Srinivasan2001,GandhiEtAl2006}。
+文献~\cite[第~2 节]{ByrkaEtAl2017} 也研究过剩余一个分数的加权舍入。我们给出证明，
+以准确说明这里所用的矩保证。
+
+\begin{lemma}
+\label{lem:prep-weighted-rounding}
+设 $q_e\ge0$ 是有理计数，$\beta_e>0$ 是有理权重。
+可在界限 $[\lfloor q_e\rfloor,\lceil q_e\rceil]$ 内对这些计数作随机更新，
+每次更新都保持 $\sum_e\beta_e q_e$，直至至多有一个计数不是整数。所有一阶矩都保持不变，
+且不同两个计数的乘积的期望至多为二者初值的乘积。若最后还剩一个非整数计数，按正确的均值将它舍入，上述矩的结论仍成立。
+对于所得的整数计数 $Q_e$，有
+\[
+ \Var(Q_e)\le q_e,\qquad
+ \E[Q_eQ_f]\le q_eq_f\quad(e\ne f).
+\]
+这一过程只需线性次双坐标更新。
+\end{lemma}
+
+\begin{proof}
+若有两个坐标不是整数，就沿直线
+\[
+ (q_e,q_f)\longmapsto
+ (q_e+t,q_f-(\beta_e/\beta_f)t)
+\]
+将它们移动到由固定的下取整界和上取整界所允许的两个端点之一。选择端点的概率，使 $t$ 的条件均值为零。至少一个坐标变成整数，
+以后不再更新整数坐标。每个坐标都是鞅。两个更新坐标的乘积是 $t$ 的凹二次函数；恰含一个更新坐标的乘积具有不变的条件均值。因此，
+每对不同坐标的乘积都是上鞅。按正确的条件均值将最后一个非整数坐标舍入后，这些乘积的期望都不变。最后，
+支集包含于 $\{m,m+1\}$ 且均值为 $m+\theta$ 的整数值随机变量的方差为 $\theta(1-\theta)\le m+\theta$。
+这就证明了关于方差的断言。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:preparation} 的证明]先构造两两不交的束，
+其中包含分配给每个代表客户的大部分质量。随后，将各束的亏量与向它们供给质量的开设量联合舍入，并预留少量预算，用于截断过大的亏量。
+在束内舍入后，每个代表客户又能获得一个单位。证明的最后一部分在相对于代表客户的两个距离尺度上比较连接代价，并以预算事件为条件。
+
+我们按以下次序选取正有理常数
+\[
+ \delta,\quad M,\quad T_1,\quad\gamma,\quad g,
+\]
+其中先将 $\delta$ 取得很小，再依次将 $M$ 和 $T_1$ 取得很大，
+最后依次将 $\gamma$ 和 $g$ 取得很小。所有选择仅依赖于 $\eta$；
+最后一项选择意味着可以采用任何分母为偶数且充分精细的网格。证明中要求
+\begin{equation}\label{eq:prep-parameter-basics}
+ 0<\delta\le\tfrac14,\qquad 0<\gamma\le1,\qquad
+ \theta:=\frac1{M\delta}\le\tfrac18,\qquad
+ \alpha:=\frac M{\delta T_1}\le\tfrac14.
+\end{equation}
+置 $p_0=1-\theta$ 及 $\beta=M/T_1=\delta\alpha$。
+
+\paragraph{拆分与代表客户。}对每个原设施，将它的开设量 $y_i$ 看成一个长度为 $y_i$ 的区间，
+将分配给客户 $j$ 的部分看成长度为 $x_{ij}$ 的起始子区间。在所有客户的这些子区间的端点处切分。
+每个原设施至多有 $|J|+1$ 个正质量的片，且现在每次分配都使用整片。仍用 $y_i$ 表示一个片的质量，
+令 $F_j$ 为客户 $j$ 使用的片的集合。于是
+\[
+ y(F_j)=1,\qquad
+ V_j=\sum_{i\in F_j}y_i d(i,j),\qquad
+ y(W):=\sum_{i\in W}y_i.
+\]
+各片保留原设施的距离。在整个舍入过程中，可以把它们视为互异的候选设施。最后合并位于同一点的整数开设量会保持所有连接距离不变，
+且已开设设施数只可能减少。
+
+按 $V_j$ 的非递减次序处理客户。依次选取尚未处理的客户 $s$ 作为代表，吸收每个尚未处理且满足相应距离条件的客户 $j$，
+该条件是 $d(j,s)\le MV_j$。用 $\mathcal S$ 表示代表客户集。
+分配到代表客户处的客户 $j$ 与其代表 $s$ 满足
+\begin{equation}\label{eq:prep-representative-properties}
+ V_s\le V_j,\qquad d(j,s)\le MV_j.
+\end{equation}
+不同的代表客户满足
+\[
+ d(s,t)>M\max(V_s,V_t):
+\]
+事实上，次序靠后的代表没有被靠前的代表吸收。用 $L_s$ 表示到最近的其他代表客户的距离，
+令 $L_s=\infty$ 表示 $s$ 是唯一代表的情形。定义
+\[
+ P_s=\{i\in F_s:d(s,i)\le\delta L_s\},\quad
+ p_s=y(P_s),\quad c_s=1-p_s,\quad A_s=F_s\setminus P_s,
+\]
+并令 $U$ 由 $\bigcup_s P_s$ 以外的所有片组成。若 $L_s=\infty$，
+则将相应定义理解为 $P_s=F_s$ 且 $c_s=0$。
+
+各束 $P_s$ 互不相交。否则，一个属于 $P_s\cap P_t$ 的片会推出
+\[
+ d(s,t)\le\delta(L_s+L_t)\le2\delta d(s,t),
+\]
+这是不可能的。对于有限的 $L_s$，在 $A_s$ 中，全部质量都位于距离至少为 $\delta L_s$ 的位置（以 $s$ 为中心），所以
+\begin{equation}\label{eq:prep-deficit-small}
+ \delta L_s c_s\le V_s,\qquad
+ 0\le c_s\le\theta,\qquad p_s\ge p_0.
+\end{equation}
+这些界也包括 $V_s=0$ 的情形，此时 $c_s=0$。
+
+\paragraph{供应星形与带符号计数。}为计算未调整的开设量，给每个束设置一个单位的基准量。
+一个供应星形将其目标束的计划亏量与向它们供给的质量耦合起来。每个单位的计划计数都从每个目标束中减去质量 $g$，
+并在供应者处加上质量 $g$，后一个操作仅在供应者属于 $U$ 时进行。按这种计数方式，作为供应者的束不产生额外的开设量。因此，
+一个有 $d$ 个目标的星形在供应者位于束外时引起的开设量变化为 $(1-d)g$，在供应者为束时则为 $-dg$。
+
+列出星形的列表 $\mathcal E$。
+每个星形 $e$ 具有权重 $w_e$、指明供应者是否在束外的标志 $a_e\in\{0,1\}$、目标集 $D_e\subseteq\mathcal S$ 及一个指定的供应者，
+具体如下。
+\begin{enumerate}
+\item 对每个 $i\in U$，取 $w_e=y_i$、$a_e=1$、$D_e=\{s:i\in A_s\}$，
+供应者为 $i$。\item 对每一对 $s,t$，若 $y(A_s\cap P_t)>0$，
+则取 $w_e=y(A_s\cap P_t)$、$a_e=0$、$D_e=\{s\}$，供应者为 $P_t$。
+必有 $t\ne s$。\item 对每个 $s$，若 $c_s>0$，
+则取 $w_e=\gamma c_s$、$a_e=0$、$D_e=\{s\}$，并用一个最近的其他代表客户所对应的束作为供应者。
+由于 $c_s>0$，这样的代表客户必定存在。
+\end{enumerate}
+最后一类星形称为额外星形。星形 $e$ 的计划计数为 $q_e=w_e/g$。令 $u_e=a_e-|D_e|$，则计划的未调整开设质量为
+\begin{equation}\label{eq:prep-raw-identity}
+ |\mathcal S|+\sum_e u_e w_e
+ =\sum_i y_i-\gamma\sum_s c_s.
+\end{equation}
+这是因为标志为一的权重之和为 $y(U)$，而以 $s$ 为目标的总权重为 $(1+\gamma)c_s$。
+
+应用引理~\ref{lem:prep-weighted-rounding}，按 $u_e$ 的正负分成两类独立处理，
+采用权重 $|u_e|$。对正系数类可能剩下的最后一个非整数计数，按正确的均值舍入，从而完成该类的舍入。对于系数为零的各计数，
+独立地在下取整值和上取整值之间舍入。负系数类若有最后一个非整数计数，则暂不将它舍入。此时除这一个可能的例外，其余计数均为整数。
+
+若没有剩余的非整数计数，所得计数既是名义计数，也是实际激活计数。否则，将剩余计数写成 $m+\xi$，其中 $0<\xi<1$，
+设对应星形有 $d=|D_e|$ 个目标。它的名义计数为 $m+\operatorname{Bernoulli}(\xi)$。
+若其标志为一，无论决定名义计数的硬币结果如何，均在它的供应者处开设 $(m+1)g$。在每个目标处激活 $m$ 个单位，
+并在一个随机子集中的每个目标处再激活一个单位，该子集的大小为
+\[
+ H\in\{\lfloor d\xi\rfloor,\lceil d\xi\rceil\},
+ \qquad \E H=d\xi,
+\]
+每个目标属于该子集的边际概率均为 $\xi$。为得到这样的子集，先按正确的均值选取上述大小，
+再在目标的某个固定循环次序上取相应长度的区间，并将它均匀随机地平移。决定名义计数的硬币可以独立于这一选择。
+其他所有星形都将其整数计数同时用于开设和激活。
+
+这一改动给出与目标数无关的未调整开设量误差界。对这个例外星形，以计数为单位，它的实际带符号贡献减去计划贡献为
+\[
+ a_e(m+1)-dm-H-(a_e-d)(m+\xi)
+ =a_e(1-\xi)+d\xi-H<2.
+\]
+正的系数 $u_e$ 必为一，所以正系数类的最后一次舍入所额外增加的计数还不到一个单位。零系数类没有带符号贡献。
+若用 $\widetilde y_i$ 表示 $U$ 中的实际开设量，以 $Z_s$ 表示 $s$ 处激活的亏量总质量，
+则对于每一种结果都有
+\begin{equation}\label{eq:prep-raw-bound}
+ \sum_{i\in U}\widetilde y_i+\sum_s(1-Z_s)
+ \le\sum_i y_i-\gamma\sum_s c_s+3g.
+\end{equation}
+此外，束外每个实际开设量都不小于其名义开设量，也不小于任何单个目标对它提出的激活需求。
+
+\paragraph{亏量的矩与截断。}带符号计数已经控制了未调整的开设质量。余下的困难是，
+激活的亏量可能使自身束内剩下的质量过少。我们给这一亏量设置上限，
+用式~\ref{eq:prep-raw-bound} 中预留的部分支付相应增加的束内质量。对每个 $s$，
+用 $A_{es}$ 表示以 $s$ 为目标的一个星形所产生的整数激活计数。则
+\begin{equation}\label{eq:prep-deficit-moments}
+ \E Z_s=(1+\gamma)c_s,
+ \qquad \Var(Z_s)\le g(1+\gamma)c_s.
+\end{equation}
+这里要注意，最后一个负系数星形可能依赖于此前的随机选择。以对它作特殊舍入之前的完整计数向量为条件。至多有一个坐标不是整数，
+所以对于互异的 $e,f$，若二者均以 $s$ 为目标，则在此条件下，$A_{es},A_{fs}$ 中至少有一个是确定的。
+每一个激活计数的条件均值都等于其当前计数。因此，二者乘积的条件期望就是这两个当前计数的乘积。从而，
+引理~\ref{lem:prep-weighted-rounding} 关于不同计数乘积的界对这些激活计数仍成立。
+它们各自的均值为 $q_e$，且各自的支集包含于 $\{\lfloor q_e\rfloor,\lceil q_e\rceil\}$。
+所以
+\[
+ \Var(Z_s)
+ \le g^2\sum_{e:s\in D_e}\Var(A_{es})
+ \le g^2\sum_{e:s\in D_e}q_e
+ =g(1+\gamma)c_s,
+\]
+如所断言。名义计数仍然满足同样的一阶矩界和不同计数的混合二阶矩界。
+
+将亏量截断在二分之一处。
+\[
+ Z_s^*=\min(Z_s,\tfrac12),\qquad p'_s=1-Z_s^*.
+\]
+舍弃超过上限的激活单位。由于 $\Delta$ 是偶数，可以按整数个单位进行这项操作。
+由式~\ref{eq:prep-parameter-basics} 得 $\mu_s:=\E Z_s\le1/4$。
+对任意随机变量 $X$，若其均值为 $\mu<b$，有
+\[
+ (X-b)_+\le\frac{(X-\mu)^2}{b-\mu}.
+\]
+事实上，当 $X\le b$ 时断言显然成立，否则展开 $(X-\mu)^2=(X-b+b-\mu)^2$ 即得。
+于是由式~\ref{eq:prep-deficit-moments} 可知
+\[
+ \E(Z_s-\tfrac12)_+\le4g(1+\gamma)c_s.
+\]
+令 $\mathcal G$ 为如下事件
+\[
+ \sum_s(Z_s-Z_s^*)\le\gamma\sum_s c_s.
+\]
+如果有某个 $c_s$ 为正，则由马尔可夫不等式可得
+\begin{equation}\label{eq:prep-budget-probability}
+ \Prob(\mathcal G)\ge1-\rho,
+ \qquad \rho:=\frac{4g(1+\gamma)}\gamma.
+\end{equation}
+如果所有 $c_s$ 均为零，则所有激活量及舍弃的量均为零，$\mathcal G$ 必然发生。
+式~\ref{eq:prep-raw-bound} 和式\ref{eq:prep-budget-probability} 表明，
+若向量在各束上的和为 $p'_s$，则它的总开设质量至多为 $\sum_i y_i+3g$，
+条件是事件 $\mathcal G$ 发生。
+
+\paragraph{束内舍入与供应一个单位。}以星形舍入的完整结果为条件，其中包括保留的激活量。各束独立处理，
+将片 $i\in P_s$ 重新缩放至质量
+\[
+ \overline y_i=y_i\frac{p'_s}{p_s}.
+\]
+由于 $y_i\le p_s$ 且 $1/2\le p'_s\le1$，这些质量都属于 $[0,1]$。
+其和 $p'_s$ 是网格步长的整数倍。将引理~\ref{lem:prep-weighted-rounding} 的无权版本应用于计数 $\overline y_i/g$。
+所保持的和以计数为单位是整数，故最后不会剩下非整数部分。由此得到网格质量 $\widetilde y_i$，
+其条件均值为 $\overline y_i$，且两两之间的条件协方差非正。由于一是网格点，所有质量仍至多为一。同样，
+对原质量为 $y_i$ 的束外片，即使作了例外情形中的修正，开设量也至多为 $g\lceil y_i/g\rceil\le1$。
+
+现在每个代表客户 $s$ 都能得到一个单位。先取它所在束的全部质量 $p'_s$，
+再用保留的激活量补足它保留的亏量 $Z_s^*$。每个束外供应者都有足够的质量满足它在 $s$ 处的激活需求。
+作为供应者的束都不同于 $P_s$。代表客户 $s$ 对其中任一个束的总需求至多为自己的全部保留亏量，因而至多为 $1/2$，
+而每个供应束的质量都至少为 $1/2$。在供应束的各片之间贪心地分配这一需求。各束与 $U$ 彼此不交，
+并且各客户有各自的分配约束。这就对每个客户分别证明了可行性，甚至无须先以 $\mathcal G$ 为条件。
+这还表明总开设质量至少为一。
+
+\paragraph{在代表客户的远距离尺度上比较代价。}固定一个客户 $j$ 及其代表 $s$，令 $D=d(j,s)$。
+设 $R_s=\max_{i\in F_s}d(s,i)$，并定义半径
+\[
+ K_s=\begin{cases}L_s,&c_s>0,\\R_s,&c_s=0.\end{cases}
+\]
+若 $V_j=0$，则式~\ref{eq:prep-representative-properties} 给出 $D=V_s=0$。
+此时 $F_s$ 的所有片到 $j$ 的距离都为零，$c_s=0$ 且必有 $Z_s=0$。
+舍入后的束 $P_s=F_s$ 仍有一个单位位于距离为零处。因此新代价恒为零。故在余下的代价分析中可假设 $V_j>0$。
+
+先设 $K_s>T_1V_j$。有 $R_s\ge\delta K_s$，因为当 $c_s=0$ 时这显然成立，
+否则有一部分已分配质量位于 $\delta L_s$ 以外。因此 $D/R_s\le\alpha<1$。
+这就控制了交换 $F_j$ 和 $F_s$ 中不共用部分的代价。共用的片与自身匹配不变。
+集合 $F_s\setminus F_j$ 和 $F_j\setminus F_s$ 的质量相等。
+在不超过 $R_s+D$ 的距离内，客户 $j$ 可以到达前一个集合的每个片。后一个集合中的每个片则至少相距 $R_s-D$（仍相对于 $j$ 而言），
+因为在 $s$ 处的最近单位分配会先用尽所有更近的质量，才在半径 $R_s$ 处停止。即使出现等距情形，
+这一论证仍有效。比较两项剩余代价可知，用原分配 $F_s$ 为客户 $j$ 服务，代价至多为
+\begin{equation}\label{eq:prep-far-exchange}
+ C_j(F_s):=\sum_{i\in F_s}y_i d(j,i)
+ \le\frac{1+\alpha}{1-\alpha}V_j.
+\end{equation}
+
+用刚刚为代表客户构造的可行分配来服务 $j$，这里的代表客户为 $s$。对于每个 $i\in P_s$，有
+\[
+ \E\widetilde y_i
+ =y_i\E[p'_s]/p_s\le y_i/p_s.
+\]
+对于普通星形，保留的激活质量的期望至多为其原权重。因此，束外供应者的期望费用不会增加。
+余下只须把一个束 $P_t$ 内任意选取的新供应与 $A_s\cap P_t$ 中的原有片作比较。
+这个情形只在 $c_s>0$ 时出现。此时 $D\le\beta L_s$，而且对于任一原供应片 $i\in P_t$，有
+\[
+ d(j,i)\ge d(s,t)-D-\delta L_t
+ \ge(1-\beta-\delta)d(s,t).
+\]
+任意两个属于 $P_t$ 的片相距至多 $2\delta L_t$。
+由于 $L_t\le d(s,t)$ 且 $1-\beta-\delta>0$，每个可能的新供应片到 $j$ 的距离至多为
+\[
+ \kappa\,d(j,i),\qquad
+ \kappa:=1+\frac{2\delta}{1-\beta-\delta}.
+\]
+该比较对每个原有片均成立，因此相对于由该星形汇集的各原有片的加权平均距离也成立。乘以该星形的期望保留激活质量，
+可知其期望代价至多为原代价贡献的 $\kappa$ 倍。
+
+最后，对于 $s$ 处的额外星形，其供应者 $P_t$ 满足 $d(s,t)=L_s$ 且 $L_t\le L_s$。因此，
+在距离 $(\beta+1+\delta)L_s$ 以内，客户 $j$ 就能到达每个供应位置。
+由式~\ref{eq:prep-deficit-small} 可知，它的期望代价至多为
+\[
+ (\beta+1+\delta)\gamma c_s L_s
+ \le\frac{(\beta+1+\delta)\gamma}{\delta}V_j.
+\]
+当 $c_s=0$ 时不存在额外星形。将这些界与式~\ref{eq:prep-far-exchange} 合并，
+可知此情形下无条件的期望最近单位代价至多为 $B_{\mathrm{far}}V_j$，其中
+\begin{equation}\label{eq:prep-far-factor}
+ B_{\mathrm{far}}
+ :=\max\{p_0^{-1},\kappa\}\frac{1+\alpha}{1-\alpha}
+   +\frac{(\beta+1+\delta)\gamma}{\delta}.
+\end{equation}
+
+\paragraph{在代表客户的近距离尺度上比较代价。}现在设 $K_s\le T_1V_j$。
+考察原集合 $F_j$ 上的质量，在 $U$ 上用名义舍入质量，在各束内用实际舍入质量。这些质量在实际的开设向量中都可用。
+其无条件期望代价至多为 $V_j/p_0$，因为束外的名义开设量具有均值 $y_i$，
+而束内一个片的期望质量至多为 $y_i/p_s\le y_i/p_0$。
+
+我们来估计这一可用质量相对于一的期望缺口。用 $M_U$ 表示它在 $U\cap F_j$ 上的名义质量。由名义计数的一阶矩和成对的混合二阶矩可知
+\begin{equation}\label{eq:prep-outside-noise}
+ \E M_U=y(U\cap F_j),\qquad
+ \Var(M_U)\le g\,y(U\cap F_j)\le g.
+\end{equation}
+给定星形舍入的完整结果，令
+\[
+ a_t=y(F_j\cap P_t),\qquad
+ \overline M_P=\sum_t a_t p'_t/p_t,
+\]
+并以 $M_P$ 表示这些束内片的实际舍入质量。在给定星形舍入结果的条件下，每个束内的舍入具有非正的两两协方差，
+而不同束之间的舍入相互独立。若单个网格舍入质量的条件均值为 $\overline y_i$，
+则其方差至多为 $g\overline y_i$。因此
+\begin{equation}\label{eq:prep-conditional-noise}
+ \E[M_P\mid\text{星形舍入结果}]=\overline M_P,\qquad
+ \Var(M_P\mid\text{星形舍入结果})
+ \le g\overline M_P\le g/p_0.
+\end{equation}
+
+在 $1/2$ 处截断不会增加到 $c_t\le1/2$ 的距离，所以由式~\ref{eq:prep-deficit-moments} 得
+\begin{align}
+ \E|p'_t-p_t|
+ &=\E|c_t-Z_t^*|\notag\\
+ &\le\E|c_t-Z_t|
+ \le\gamma c_t+\sqrt{g(1+\gamma)c_t}.
+ \label{eq:prep-rescaling-noise}
+\end{align}
+由于 $\sum_t a_t\le1$，因而
+\[
+ \E\left|\overline M_P-\sum_t a_t\right|
+ \le\sum_t\frac{a_t}{p_t}\E|p'_t-p_t|
+ \le\frac{\gamma+\sqrt{g(1+\gamma)}}{p_0}.
+\]
+利用恒等式 $y(U\cap F_j)+\sum_t a_t=1$、三角不等式以及式~\ref{eq:prep-outside-noise} 至式\ref{eq:prep-conditional-noise} 中的二阶矩界，
+可知期望缺口至多为
+\begin{equation}\label{eq:prep-shortfall}
+ \E(1-M_U-M_P)_+\le H,
+ \qquad
+ H:=\sqrt g+\sqrt{g/p_0}
+       +\frac{\gamma+\sqrt{g(1+\gamma)}}{p_0}.
+\end{equation}
+特别地，这里并没有假设束外计数和重新缩放的束质量相互独立。
+
+从 $F_j$ 上削去多余的质量，这不会增加其代价。若仍有缺口需要补足，总能在下述距离以内找到一个单位的可用开设量，
+\[
+ QV_j,\qquad Q:=M+(1+\delta)T_1,
+\]
+这里距离是相对于 $j$ 而言。事实上，若 $c_s=0$，则 $s$ 处没有激活量，$P_s$ 恰有一个单位的质量，
+且全部位于至多 $D+R_s\le(M+T_1)V_j$ 的距离内。若 $c_s>0$，
+则使用 $P_s$ 以及离它最近的另一代表客户的束 $P_t$。这两个束彼此不交，且各有至少半个单位。
+它们提供的质量均在距离 $D+(1+\delta)L_s\le QV_j$ 以内。即使其中一部分质量已被使用，
+仍可用这些供应补足缺口，因为如果当前的分配质量为 $1-q$，那么一个含至少一个单位开设量的球中至少还有 $q$ 个单位未使用。
+分配这些单位即可完成分配。由式~\ref{eq:prep-shortfall} 可知，
+无条件的期望最近单位代价至多为 $B_{\mathrm{near}}V_j$，其中
+\begin{equation}\label{eq:prep-near-factor}
+ B_{\mathrm{near}}:=p_0^{-1}+QH.
+\end{equation}
+
+\paragraph{选取参数并保证预算。}式~\ref{eq:prep-far-factor} 和式~\ref{eq:prep-near-factor} 给出的显式上界在按所述次序选取参数时趋近于一。
+具体而言，先将 $\delta$ 取得很小，使 $\kappa$ 的极限值接近一。接着将 $M$ 取得很大，
+使 $p_0^{-1}$ 接近一，再将 $T_1$ 取得很大，使 $\alpha$ 和 $\beta$ 都很小。固定这些常数后，
+将 $\gamma$ 取得足够小，以同时控制 $B_{\mathrm{far}}$ 的最后一项及 $Q\gamma/p_0$ 这一项，
+后者出现在 $B_{\mathrm{near}}$ 中。最后将 $g$ 取得足够小，以控制所有平方根项以及 $\rho$，
+后者见式~\ref{eq:prep-budget-probability}。所有常数均可取为有理数，
+并且只要 $g=1/\Delta$ 足够小且 $\Delta$ 为偶数，所得的严格界就成立。特别地，作如下安排
+\[
+ \rho<\tfrac12,\qquad
+ \frac{\max\{B_{\mathrm{far}},B_{\mathrm{near}}\}}{1-\rho}
+ \le1+\eta.
+\]
+
+若星形舍入结果不属于 $\mathcal G$，则拒绝并重复试验。为了进行前面的无条件分析，
+可以设想在每一种结果上都作了后续的束内舍入。用 $\widetilde V_j$ 表示所得的最近单位代价。
+由它的非负性即可得到下式，并不需要它与 $\mathcal G$ 独立。
+\begin{equation}\label{eq:prep-cost-final}
+ \E[\widetilde V_j\mid\mathcal G]
+ \le\frac{\E\widetilde V_j}{\Prob(\mathcal G)}
+ \le(1+\eta)V_j.
+\end{equation}
+已经证明的供应和开设量界对每一个被接受的结果都成立。
+
+拆分后的表示、星形列表及成对更新次数的规模均为输入大小的多项式。成对更新和子集选择使用有理概率及有理线性运算。
+它们的编码具有多项式比特长度，因为每次加权更新仅引入以 $|\mathcal S|$ 为上界的整数权重之比，
+且更新次数为多项式量级；随后的重新缩放要除以有理质量 $p_s$。精确的有理概率抽样的期望运行时间为多项式量级。
+接受概率至少为二分之一，所以拒绝抽样至多使期望运行时间变为原来的两倍。定理得证。
+\end{proof}
