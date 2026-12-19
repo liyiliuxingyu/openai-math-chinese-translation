@@ -597,6 +597,36 @@ def preamble(s):
     return [tokens(v) for v in decl + re.findall(r"^\\newtheorem.*$", theorem, re.M)]
 
 
+def report_inputs(original, en):
+    """0240. Project the exact two-PDF driver onto the editable input layout.
+
+    The summary is dated and the report repeats the same title without a
+    date. Check the known Pandoc header before lifting only the printed
+    metadata to the shared preamble. Compare both document bodies in full.
+    """
+    if (en != {"main.tex", "summary.tex", "part-1.tex"} or
+            read(original / "main.tex")[1] != "1f56e97e7001f0e939a85975b51de0e8c8487b492ac5657daea1121ca096da37"):
+        raise ValueError("Unexpected two-PDF driver")
+    parts = {}
+    for name in ("summary.tex", "part-1.tex"):
+        header, body = read(original / name)[0].split(MARKER)
+        text, tail = body.split(r"\end{document}")
+        if tail.strip():
+            raise ValueError("Unexpected text after document")
+        parts[name] = text.strip()
+        if name == "summary.tex":
+            if hashlib.sha256(header.encode()).hexdigest() != (
+                    "e57e006b3ec1875c0a2c4b4ce6232218505e00d1365f51274be3f487f1901a86"):
+                raise ValueError("Unexpected summary preamble")
+            title = manuscript_title(header)
+        elif (manuscript_title(header) != title or header.count(r"\author{OpenAI}") != 1
+              or header.count(r"\date{}") != 1):
+            raise ValueError("Report metadata mismatch")
+    parts["main.tex"] = header.replace(r"\date{}", r"\date{October 5, 2026}") + MARKER + (
+        "\n\\label{s-summary}\\input{summary}\n\\label{s-part-1}\\input{part-1}\n\\end{document}")
+    return parts
+
+
 def compare(original, translated, *, pending=()):
     errors, files, totals = [], {}, Counter()
     labels, keys, refs, cited, included = [], [], set(), set(), set()
@@ -622,6 +652,7 @@ def compare(original, translated, *, pending=()):
     # Retain the original bibliography ordering and every printed field.
     # The .bib source has additional metadata not emitted by plain.bst.
     main_source = read(original / entry)[0]
+    split_report = report_inputs(original, en) if r"\includepdf[" in main_source else {}
     # 0239 keeps its manual bibliography beside manuscript/. The Chinese
     # source is self-contained. Only this literal input path is remapped.
     sibling_bib = r"\input{../references/references}"
@@ -669,9 +700,33 @@ def compare(original, translated, *, pending=()):
         raise ValueError(f"TeX inventory mismatch: {sorted(set(targets.values()) ^ zh)}")
     for name, target in sorted(targets.items()):
         a, ah = read(original / name)
+        if split_report:
+            a = split_report[name]
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if split_report:
+            if name == entry:
+                for mark in (r"\let\ReportTitle\@title", r"\let\ReportAuthor\@author",
+                             r"\let\maketitle\ReportHeading", "\\BeginReport\n\\input{part-1}",
+                             r"\addcontentsline{toc}{section}{概要}",
+                             r"\addcontentsline{toc}{section}{报告}"):
+                    if b.count(mark) != 1:
+                        errors.append([name, "missing combined title or bookmark", mark])
+            if name == "summary.tex" and (re.findall(r"\\hypertarget\{([^}]*)\}", a)
+                                          != re.findall(r"\\hypertarget\{([^}]*)\}", b)):
+                errors.append([name, "summary links"])
+            if name == "part-1.tex":
+                # The source cites the nine tagged displays in prose, e.g.
+                # "(2)", never with \eqref. Drop the repeated ToC heading
+                # from this comparison, including its copy of (4).
+                plain = re.sub(r"\\addcontentsline\{toc\}\{subsection\}\{[^}]+\}", "", b)
+                if (re.findall(r"\(([1-9])\)", MATH.sub("", a))
+                        != re.findall(r"（([1-9])）", MATH.sub("", plain))):
+                    errors.append([name, "manual equation references"])
+                if (re.findall(r"\\tag\{([1-9])\}", a)
+                        != re.findall(r"\\hypertarget\{eq-([1-9])\}", b)):
+                    errors.append([name, "manual equation anchors"])
         # Standalone PDF originals redrawn as editable TikZ. Preserve
         # the placement, source width, figure caption and reference target.
         figures = {

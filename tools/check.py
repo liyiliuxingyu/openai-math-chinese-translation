@@ -13,8 +13,29 @@ def indexes(path):
     data = read(path)
     return (dict(re.findall(r'\\newlabel\{([^}]+)\}\{\{([^}]*)\}', data)),
             dict(re.findall(r'\\bibcite\{([^}]+)\}\{(.+)\}', data)))
+def merge_indexes(*parts):
+    result = ({}, {})
+    for part in parts:
+        for a, b in zip(result, part):
+            if a.keys() & b.keys():
+                raise ValueError("Duplicate key in combined report")
+            a.update(b)
+    return result
+
+
 def build(source, engine, entry, target):
     shutil.copytree(source, target)
+    # 0240. Rebuild both manuscripts first. pdfpages does not propagate
+    # the embedded documents' labels and citations into the driver aux.
+    components = []
+    if engine == "pdflatex" and entry == "main" and r"\includepdf[" in read(source / "main.tex"):
+        from structure import report_inputs
+        report_inputs(source, {p.relative_to(source).as_posix() for p in source.rglob("*.tex")})
+        with TemporaryDirectory() as tmp:
+            for part, compiler in (("summary", "xelatex"), ("part-1", "pdflatex")):
+                folder = Path(tmp) / part
+                components.append(build(source, compiler, part, folder))
+                shutil.copyfile(folder / (part + ".pdf"), target / (part + ".pdf"))
     # 0239 reads exactly one sibling .tex file. Keep the relative input
     # layout in the temporary build, without touching either source tree.
     if engine == "pdflatex" and source.name == "manuscript" and (
@@ -92,7 +113,7 @@ def build(source, engine, entry, target):
     issues = re.findall(r'.*(?:Missing character|undefined references|multiply defined|Overfull \\[hv]box|There were undefined citations|Rerun to get cross-references right).*', log)
     if issues:
         raise ValueError(issues)
-    return indexes(target/(entry+'.aux'))
+    return merge_indexes(indexes(target/(entry+'.aux')), *components)
 def check_draft(plan):
     """Check a partial manuscript, never package the mixed test output."""
     from structure import compare
