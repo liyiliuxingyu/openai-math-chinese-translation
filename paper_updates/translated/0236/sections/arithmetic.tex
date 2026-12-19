@@ -1,0 +1,78 @@
+\section{精确算术约定}
+\label{app:arithmetic}
+证书中的所有常数都是有理数，有限小数精确表示相应的有理数。本附录说明通用的符号认证规则。具体的多项式、参数映射和细分阶数在使用时分别给出。
+
+\subsection{Bernstein 系数}我们使用多项式的 Bernstein 形式所给出的标准包围界。
+单变量系数恒等式和取值范围的界见 Cargo 和 Shisha~\cite[第~3 节]{CargoShisha66}。
+为明确写出有理数核验过程，我们给出张量积公式及其证明。
+设 \(P(x,y)=\sum_{k=0}^N\sum_{\ell=0}^K a_{k\ell}x^ky^\ell\)。
+它在单位正方形上的 Bernstein 展开为
+\begin{equation}\label{eq:bernstein-expansion}
+P(x,y)=\sum_{i=0}^N\sum_{j=0}^K b_{ij}
+\binom Ni x^i(1-x)^{N-i}\binom Kj y^j(1-y)^{K-j},
+\end{equation}
+ 其中
+\begin{equation}\label{eq:bernstein-coefficients}
+b_{ij}=
+\sum_{\substack{0\le k\le i\\0\le\ell\le j}}
+a_{k\ell}
+\frac{\binom ik}{\binom Nk}
+\frac{\binom j\ell}{\binom K\ell}.
+\end{equation}
+ 事实上，
+\[
+x^k=\sum_{i=k}^N
+\frac{\binom ik}{\binom Nk}\binom Ni x^i(1-x)^{N-i},
+\]
+ 这可在提出因子 \(x^k\) 后利用二项式定理得到。将两个这样的恒等式相乘即证得公式。
+式~\eqref{eq:bernstein-expansion} 中的基函数非负且和为一。因此
+\begin{equation}\label{eq:bernstein-lower}
+P(x,y)\ge\min_{i,j}b_{ij}\qquad(0\le x,y\le1).
+\end{equation}
+ 略去 \(y\) 就得到单变量版本。
+
+对有理端点的矩形，先代入从单位正方形到该矩形的仿射映射。若多项式由有理或代数变量代换得到，则仅在所列分母为正的区域内消去该分母，
+其正性在相应的论证中核实。可将所有系数同时乘以一个正数，使运算全部在整数范围内进行。
+若表中列出的是 \(\lfloor C\min b_{ij}\rfloor\)，其中 \(C>0\) 已给定，
+则正的表项就是严格正性的精确证书。
+
+处理子区间时既可直接代入，也可使用 de Casteljau 细分。在 \(1/2\) 处细分时，
+从一行 Bernstein 系数 \((b_0,\ldots,b_N)\) 出发，反复以相邻两项的算术平均值替代它们，
+取最左和最右的两条斜行，分别作为两个半区间上的 Bernstein 系数行。
+这个规则可由在基展开式中分别代入 \(x=t/2\) 和 \(x=(1+t)/2\) 得到。在有理数域上该运算是精确的，
+乘以同一个二的幂即可消去所有新分母。对矩形，分别对每个坐标应用这一规则。
+
+\subsection{区间与导数包围界}若实数量的值落在区间 \([a,b]\) 中，即 \(a\le x\le b\)，
+就称该区间包围这个实数量。加、减、乘和取倒数均使用端点处的极值，仅在区间不含零时取倒数。只对非负区间开平方。
+取正整数尺度 \(Q\)，将下端点向下舍入为 \(1/Q\) 的整数倍，并对上端点作相应的向上舍入，仍可保持包围性。
+缩放后的平方根可化归为整数平方根的界。对整数 \(A\ge0\)，有
+\[
+\lfloor\sqrt A\rfloor^2\le A<
+(\lfloor\sqrt A\rfloor+1)^2.
+\]
+ 因此，区间证书无须任何浮点运算。
+
+导数包围界为一个长方体提供了第二种界。若函数在中心处的包围区间为 \(I_0\)、各坐标半宽为 \(h_i\)、相应偏导数绝对值的上界为 \(M_i\)，
+则
+\begin{equation}\label{eq:mean-value-box}
+P(\text{长方体})\subseteq
+I_0+\left[-\sum_i h_iM_i,\;\sum_i h_iM_i\right].
+\end{equation}
+ 这可通过沿从中心出发的线段对导数积分得到。只要所得 Lipschitz 估计能连续延拓，
+在边界处导数具有有界极限时同样的结论也成立。在平方根奇点处则改用直接的区间包围界。
+附录~\ref{app:scalar} 的两点证书明确给出所用的界以及如何细分尚未通过认证的长方体。若局部区间运算无定义，
+就继续细分，绝不据此判定通过。
+
+\subsection{补充源代码}完整的证书源代码随论文附在 \texttt{verification/} 目录下。各个文件的内容如下。
+\begin{center}
+ \small
+\begin{tabular}
+{@{}lp{.52\textwidth}@{}} \toprule 源文件 & 所认证的计算\\ \midrule \texttt{interval\_certificate.cpp} & 附录~\ref{app:scalar} 中的三种两点情形。\\ \texttt{profile\_certificate.py} & 多项式剖面及其各分支的不等式，
+以及三比特起始情形。\\ \texttt{central\_band.py} & 中心带的多项式符号和有理常数界。\\ \texttt{intermediate\_bias.py} & 中等偏差的六个 Bernstein 界。\\ \texttt{large\_bias.py} & 四个范数估计的界，
+包括级数尾和。\\ \texttt{profile\_formula\_audit.py} & 独立地从系数重构剖面公式及文中所列数据。\\ \bottomrule
+\end{tabular}
+\end{center}
+ 随附的 README 给出编译器和 Python 的要求，以及复现这些计算的一条命令。C++ 源代码使用向外舍入的整数区间，
+中间量采用带符号的扩展 128 位整数，相关界见附录~\ref{app:scalar}。
+主要的 Python 剖面证书采用任意精度整数算术。符号重构脚本使用精确的有理数系数。包围规则的证明、定义域完整覆盖的论证，
+以及如何从标量不等式过渡到与维数无关的定理，均是论文的一部分。

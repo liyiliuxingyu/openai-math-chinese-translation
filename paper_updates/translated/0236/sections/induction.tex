@@ -1,0 +1,318 @@
+\section{维数归纳}
+\label{sec:induction}
+
+我们先在维数归纳法所能达到的范围内证明所需的不等式。本节中每个小数都表示精确的有理数。
+
+\begin{theorem}
+\label{thm:induction}
+设 $f:\{-1,1\}^n\to\{-1,1\}$，令 $m=\E f$，并设 $0<\rho<1$。
+若 $s=\sqrt{1-\rho^2}\le .84$，则
+\[
+  \E H(T_\rho f)\ge H(m)-1+s.
+\]
+\end{theorem}
+
+我们将所需的界加强为关于带噪输出的一个非对称函数的不等式。把此不等式与它的反射形式取平均，就会恢复 $H$。
+归纳中要用到一个非对称函数 $G$ 和一个多项式剖面 $B$。
+支撑这一归纳法的标量不等式在引理~\ref{lem:scalar} 中陈述，
+并在附录~\ref{app:scalar} 中通过有限算术证书证明。我们先给出两个化简，以说明这些不等式的适用范围。
+
+\subsection{压缩与小坐标}
+
+下面的排序论证是 Anantharam、Bogdanov、Chakrabarti、Jayram 和 Nair~\cite[命题~2]{ABCJN} 的压缩原理在凹剖面下的形式。
+为说明它对 $H$ 起作用的方向，我们给出简短的证明。利用 $-1<1$ 对立方体逐坐标赋序。若函数对每个坐标都单调不减，
+就称它是\emph{递增的}。
+
+\begin{lemma}[压缩]
+\label{ind:lem:compression}
+对每个布尔函数 $f$，都存在与其均值相同的递增布尔函数 $\widetilde f$，使得
+\[
+  \E H(T_\rho\widetilde f)\le \E H(T_\rho f).
+\]
+\end{lemma}
+
+\begin{proof}
+固定一个坐标，用 $f_-,f_+$ 表示它的两个截面。
+分别将其逐点换成 $\min(f_-,f_+),\max(f_-,f_+)$。令 $T$ 表示其余坐标上的噪声算子，并置
+\[
+ a=T\bigl((f_-+f_+)/2\bigr),\qquad
+ c=T\bigl((f_+-f_-)/2\bigr).
+\]
+ 排序保持 $a$ 不变，而将 $c$ 换成
+\[
+ c'=T\bigl(|f_+-f_-|/2\bigr)\ge |c|,
+\]
+ 这是因为 $T$ 的核非负。对全部坐标加噪声后得到的两个值，在排序前为 $a\pm\rho c$，
+排序后为 $a\pm\rho c'$。固定 $a$ 时，
+函数 $u\mapsto H(a+u)+H(a-u)$ 在其定义域上为偶函数且为凹函数，因而在 $u\ge0$ 时单调不增。所以，
+排序不会增大 $H$ 在这两个值处的平均值。排序还保持均值不变。
+
+对每个坐标各作一次这种操作。若函数已对另一个坐标递增，则它的两个截面对该坐标都递增，二者的逐点最小值和最大值仍然递增。因此，
+所得函数对每个坐标都递增。
+\end{proof}
+
+若函数依赖于某坐标，就称该坐标是\emph{活跃的}。在下面所有期望中都可略去不活跃的坐标。定义
+\begin{equation}\label{ind:eq:b}
+ b(m)=\min\left\{\frac38,\frac9{16}-\frac{|m|}{2},1-|m|\right\},
+ \qquad -1\le m\le1.
+\end{equation}
+
+\begin{lemma}[坐标的选取]
+\label{ind:lem:coordinate}
+若均值为 $m$ 的递增布尔函数至少有四个活跃坐标，则其中某个坐标的第一层系数满足
+\[
+ 0<x=\E[f(X)X_i]\le b(m).
+\]
+ 该坐标对应的两个截面的均值分别为 $m-x$ 和 $m+x$。
+\end{lemma}
+
+\begin{proof}
+对递增布尔函数，坐标 $i$ 的系数为
+\[
+ x_i=\E\bigl[(f_+-f_-)/2\bigr].
+\]
+ 被积函数取值于 $\{0,1\}$，故 $x_i>0$ 当且仅当该坐标活跃。在活跃坐标中选取系数最小的一个，记其系数为 $x$。
+对任意四个不同的活跃坐标，有
+\[
+ x\le\frac{x_{i_1}+x_{i_2}+x_{i_3}+x_{i_4}}4
+   =\E[f(X)Z],\qquad
+ Z=\frac{X_{i_1}+X_{i_2}+X_{i_3}+X_{i_4}}4.
+\]
+ 将 $Z$ 的取值按降序排列，其分布为
+\[
+\begin{array}{c|rrrrr}
+z&1&1/2&0&-1/2&-1\\ \hline
+\Pr(Z=z)&1/16&4/16&6/16&4/16&1/16.
+\end{array}
+\]
+ 固定均值 $m$ 时，为使 $\E[fZ]$ 尽可能大，应将 $f$ 的正值安排在 $Z$ 取值最大的地方，
+允许只占据阈值所在层的一部分。事实上，将正的质量从 $Z$ 较小处移到较大处只会使目标值增大。允许取分数值是一种松弛，
+因而给出了布尔函数 $f$ 所能达到的值的上界。由于 $\E Z=0$ 且 $Z$ 的分布对称，
+这一最大值等于在其最上端占比为 $q=(1-|m|)/2$ 的部分上积分所得结果的两倍。当 $q\in[0,1/2]$ 时，该量为
+\[
+ \begin{cases}
+ 2q,&0\le q\le1/16,\\
+ q+1/16,&1/16\le q\le5/16,\\
+ 3/8,&5/16\le q\le1/2.
+ \end{cases}
+\]
+ 这恰好是 $b(m)$ 的三段表达式。最后，两个截面均值的平均值为 $m$、差的一半为 $x$，从而证明了最后一个断言。
+\end{proof}
+
+\subsection{归纳所需的标量条件}
+
+对固定的 $s$，选取表~\ref{ind:tab:parameters} 中所列区间包含 $s$ 的一行。
+剖面多项式对这些区间作更细的划分，详见附录~\ref{app:scalar}。在公共端点处，参数和剖面应一致地取自某一个相邻区间。
+令 $\delta=(1-\rho)/2$，于是 $4\delta(1-\delta)=s^2$。
+表中的辅助界满足 $r_0^2\le\delta\le r_1^2$。
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{rrrrrrrrrrr}
+\toprule
+$i$ & $s_{\rm lo}$ & $s_{\rm hi}$ & $r_0$ & $r_1$ & $L$ & $U$ & $V$
+    & $\alpha$ & $\Lambda$ & $\mu$\\
+\midrule
+0 & 0   & 70  & 0   & 36  & 940 & $-440$ & 300 & 960 & 1000 & 956\\
+1 & 70  & 160 & 35  & 81  & 940 & $-440$ & 300 & 930 & 1050 & 953\\
+2 & 160 & 300 & 80  & 152 & 886 & $-398$ & 250 & 860 & 1150 & 985\\
+3 & 300 & 490 & 151 & 254 & 842 & $-335$ & 180 & 770 & 1150 & 1024\\
+4 & 490 & 630 & 253 & 335 & 842 & $-335$ & 180 & 690 & 1150 & 1058\\
+5 & 630 & 750 & 334 & 412 & 842 & $-335$ & 180 & 632 & 1160 & 1087\\
+6 & 750 & 840 & 411 & 479 & 842 & $-335$ & 180 & 583 & 1160 & 1111\\
+\bottomrule
+\end{tabular}
+\caption{归纳参数。除 $i$ 外，表中每个数值都是相应参数的 $1000$ 倍。}
+\label{ind:tab:parameters}
+\end{table}
+
+定义
+\begin{equation}\label{ind:eq:G}
+ \begin{split}
+ \lambda(h)&=L+Uh+Vh^2,\\
+ G(p)&=H(2p-1)\left(1+
+ \frac{2p-1}{1+H(2p-1)\lambda(H(2p-1))}\right),\qquad 0\le p\le1.
+ \end{split}
+\end{equation}
+ 各行都有 $U<0$、$V\ge0$ 且 $L+U\ge .488$。
+故 $\lambda(h)\ge L+U>0$ 对 $0\le h\le1$ 成立，且 $G$ 非负，
+满足 $G(0)=G(1)=0$。定义中的非对称部分在反射相加时抵消，即
+\begin{equation}\label{ind:eq:G-reflection}
+ G(p)+G(1-p)=2H(2p-1).
+\end{equation}
+
+下一引理中的剖面是具有如下形式的显式多项式
+\begin{equation}\label{ind:eq:profile-def}
+ B(m)=(1-m^2)P(m),\qquad
+ P(m)=1+10^{-8}\sum_{j\ge1}c_j\bigl(T_j(m)-T_j(0)\bigr),
+\end{equation}
+ 其中只有有限多个 $c_j$ 非零，且 $T_0(u)=1$、$T_1(u)=u$、$T_{j+1}(u)=2uT_j(u)-T_{j-1}(u)$。
+整数系数及其算术验证见附录~\ref{app:scalar}。
+
+有了这些函数，我们将通过归纳把估计
+\[
+ \E G\bigl((1+T_\rho f)/2\bigr)\ge sB(m)
+ \qquad(m=\E f)
+\]
+ 推广到每个递增布尔函数 $f$。其对偶函数 $f^*(x)=-f(-x)$ 递增，均值为 $-m$。噪声算子与输入反号可交换，
+因而将拟证的关于 $f$ 和 $f^*$ 的估计取平均，再利用式~\eqref{ind:eq:G-reflection} 就会得到
+\[
+ \E H(T_\rho f)\ge\frac{s}{2}\bigl(B(m)+B(-m)\bigr).
+\]
+ 因此，我们需要一个与其反射取平均后能使所得下界达到 $H(m)-1+s$ 的剖面，
+以及一个能从两个截面传递到原函数的关于 $G$ 的估计。
+下一引理给出传递时所用的两点差距、反射比较、在小坐标区域内完成归纳所需的条件以及起始情形。
+
+\begin{lemma}[标量不等式]
+\label{lem:scalar}
+对每个 $0<s\le .84$，如上选取参数及多项式 $B$。
+则 $B\ge0$ 在 $[-1,1]$ 上成立，$B(0)=1$、$B(\pm1)=0$，且下列四个断言成立。
+\begin{enumerate}
+ \item 对 $0\le p_0\le p_1\le1$，记 $z=p_1-p_0$ 和 $p_u=p_0+uz$，并令
+\[
+ D=\frac{G(p_\delta)+G(p_{1-\delta})-G(p_0)-G(p_1)}2,
+ \qquad S=\alpha G(p_1)+(1-\alpha)G(p_0).
+\]
+ 则 $D\ge0$，且
+\begin{equation}\label{ind:eq:pair}
+ D(S+\Lambda D)\ge
+ \mu s^2\left(z-\frac{G(p_1)-G(p_0)}{4L}\right)^2.
+\end{equation}
+ \item 对每个 $m\in[-1,1]$，有
+\begin{equation}\label{ind:eq:reflection-profile}
+ \frac{s}{2}\bigl(B(m)+B(-m)\bigr)\ge H(m)-1+s.
+\end{equation}
+ \item 对 $m\in[-1,1]$ 和 $0<x\le b(m)$，令
+\[
+ B_\pm=B(m\pm x),\qquad
+ C=\frac{B_+-B_-}{2x},\qquad
+ A=\frac{2B(m)-B_+-B_-}{2x^2}.
+\]
+ 则
+\begin{equation}\label{ind:eq:profile}
+ A\bigl[B(m)+(2\alpha-1)xC+(\Lambda-1)x^2A\bigr]
+ \le \mu\left(1-\frac{s}{2L}C\right)^2.
+\end{equation}
+ \item 每个至多依赖三个坐标的递增布尔函数都满足
+\begin{equation}\label{ind:eq:base}
+ \E G\bigl((1+T_\rho f)/2\bigr)\ge sB(\E f).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+引理~\ref{lem:scalar} 的四个断言，包括三个坐标的全部归纳起始情形，
+都将在附录~\ref{app:scalar} 中证明。现在说明如何利用两点界与剖面比较，
+将非对称估计从三个活跃坐标的情形推广到任意维数。
+
+\subsection{取平均与维数归纳}
+
+\begin{proposition}
+\label{ind:prop:asymmetric}
+固定以上的 $s$、参数和剖面，则每个递增布尔函数都满足
+\begin{equation}\label{ind:eq:all-dimensions}
+ \E G\bigl((1+T_\rho f)/2\bigr)\ge sB(\E f).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+对活跃坐标数作归纳。引理~\ref{lem:scalar} 第 (4) 项给出至多有三个活跃坐标的情形。否则，
+选取引理~\ref{ind:lem:coordinate} 中的坐标，用 $f_-$ 和 $f_+$ 表示相应的递增截面，
+均值分别为 $m-x$ 和 $m+x$。在较低维的立方体上令
+\[
+ p_0=\frac{1+T_\rho f_-}{2},\qquad
+ p_1=\frac{1+T_\rho f_+}{2}.
+\]
+ 在这些表达式中，$T_\rho$ 仅作用于其余坐标。由其核的正性得 $p_0\le p_1$，
+且 $\E(p_1-p_0)=x$。在所选坐标的两个取值处，
+原函数加噪声后的概率分别为 $p_\delta$ 和 $p_{1-\delta}$。
+
+逐点应用式~\eqref{ind:eq:pair}，其中允许 $p_0=p_1$，此时 $D$ 和右端的表达式均为零。令
+\[
+ y=\frac{\E G(p_1)}s,\qquad t=\frac{\E G(p_0)}s,\qquad
+ e=\frac{\E D}s,\qquad k=\frac{s}{2L},\qquad
+ Q=\alpha y+(1-\alpha)t.
+\]
+ 各量 $y,t,e,Q$ 都非负。为对两点不等式取平均，记 $w=p_1-p_0-(G(p_1)-G(p_0))/(4L)$。
+由 Cauchy--Schwarz 不等式得
+\[
+ \begin{split}
+ (\E D)\,\E(S+\Lambda D)
+ &\ge\left(\E\sqrt{D(S+\Lambda D)}\right)^2\\
+ &\ge\mu s^2(\E|w|)^2
+ \ge\mu s^2(\E w)^2.
+ \end{split}
+\]
+ 无须假设 $w$ 的符号固定。由于 $\E w=x-k(y-t)/2$，除以 $s^2$ 可得
+\begin{equation}\label{ind:eq:averaged-pair}
+ e(Q+\Lambda e)\ge\mu\left[x-\frac{k}{2}(y-t)\right]^2.
+\end{equation}
+ 原函数对应的期望除以 $s$ 后等于 $(y+t)/2+e$。因此，
+在式~\eqref{ind:eq:averaged-pair} 中对非负变量 $e$ 求解，可得下界
+\begin{equation}\label{ind:eq:R}
+ R_x(y,t)=\frac{y+t}{2}+
+ \frac{\sqrt{Q^2+4\Lambda\mu v^2}-Q}{2\Lambda},
+ \qquad v=x-\frac{k}{2}(y-t).
+\end{equation}
+
+下面说明可将归纳得到的界代入这个根。令 $\Delta=\sqrt{Q^2+4\Lambda\mu v^2}$。对 $y,t>0$，有
+\[
+ \begin{split}
+ \partial_yR_x
+ &=\frac12-\frac{\alpha}{2\Lambda}
+    +\frac{\alpha Q-2\Lambda\mu kv}{2\Lambda\Delta},\\
+ \partial_tR_x
+ &=\frac12-\frac{1-\alpha}{2\Lambda}
+    +\frac{(1-\alpha)Q+2\Lambda\mu kv}{2\Lambda\Delta}.
+ \end{split}
+\]
+ 利用 $Q\ge0$ 及 $|v|/\Delta\le1/(2\sqrt{\Lambda\mu})$，可知每个偏导数都至少为
+\begin{equation}\label{ind:eq:root-derivative}
+ \frac12\left(1-\frac{\max(\alpha,1-\alpha)}{\Lambda}
+              -k\sqrt{\frac\mu\Lambda}\right)>0.
+\end{equation}
+ 为完整起见，我们说明如何由表~\ref{ind:tab:parameters} 通过有理数运算得到严格的符号判定。
+若 $a=1-\max(\alpha,1-\alpha)/\Lambda$，则每一行都有 $a>0$，且
+\[
+ a^2-\left(\frac{s_{\rm hi}}{2L}\right)^2\frac\mu\Lambda
+ \ge\frac{12133}{44180000}>0.
+\]
+ 由于 $s\le s_{\rm hi}$，
+这就证明了式~\eqref{ind:eq:root-derivative} 中的严格不等号。
+由连续性，$R_x$ 关于各坐标的单调性可推广到整个非负象限。
+
+每个截面的活跃坐标都更少，故由归纳假设得 $y\ge B_+$ 和 $t\ge B_-$。因此，
+我们得到了原函数对应的归一化期望的下界 $R_x(B_+,B_-)$。
+用引理~\ref{lem:scalar} 第 (3) 项的记号，在这些自变量处有
+\[
+ \frac{B_++B_-}{2}=B(m)-x^2A,\qquad
+ Q=B(m)-x^2A+(2\alpha-1)xC,\qquad
+ v=x(1-kC).
+\]
+ 若 $A\le0$，则其中第一项已至少为 $B(m)$，而式~\eqref{ind:eq:R} 中来自求根的修正项非负。
+设 $A>0$。该修正项是非负解 $u$，它满足 $u(Q+\Lambda u)=\mu x^2(1-kC)^2$。
+由于 $Q\ge0$ 且 $\Lambda>0$，左端在 $u\ge0$ 时递增。
+式~\eqref{ind:eq:profile} 乘以 $x^2$ 后表明
+\[
+ \begin{split}
+ (x^2A)(Q+\Lambda x^2A)
+ &=x^2A\bigl[B(m)+(2\alpha-1)xC+(\Lambda-1)x^2A\bigr]\\
+ &\le\mu x^2(1-kC)^2.
+ \end{split}
+\]
+ 因而修正项至少为 $x^2A$，于是仍有 $R_x(B_+,B_-)\ge B(m)$。归纳完成。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:induction} 的证明]由引理~\ref{ind:lem:compression}，
+只需考虑递增的 $f$。其对偶函数 $f^*(x)=-f(-x)$ 也递增，均值为 $-m$。噪声算子与输入反号可交换，
+故 $T_\rho f^*(x)=-T_\rho f(-x)$。
+将命题~\ref{ind:prop:asymmetric} 应用于 $f$ 和 $f^*$，把两个不等式取平均，
+并在第二个期望中作变量代换 $x\mapsto-x$。由式~\eqref{ind:eq:G-reflection} 得
+\[
+ \E H(T_\rho f)
+ \ge\frac{s}{2}\bigl(B(m)+B(-m)\bigr)
+ \ge H(m)-1+s,
+\]
+ 其中最后一个不等式即式~\eqref{ind:eq:reflection-profile}。
+\end{proof}

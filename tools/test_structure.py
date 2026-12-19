@@ -3,6 +3,35 @@ import unittest
 from structure import features, doubled_comparison, manuscript_title, paragraphs, preamble, tikz_prose
 
 
+class HellingerChecks(unittest.TestCase):
+    def test_case_logic(self):
+        en = r"\[Y_0>0\quad\hbox{or}\quad (Y_1>0\ \hbox{and}\ Y_2>0).\]"
+        zh = en.replace("{or}", "{或}").replace("{and}", "{且}")
+        self.assertEqual(features(en), features(zh))
+        self.assertNotEqual(features(en), features(zh.replace("或", "且")))
+        self.assertNotEqual(features(en), features(zh.replace("且", "或")))
+
+    def test_parity(self):
+        en = r"\[\sum_{\substack{1\leq j\leq k\\j\ {\rm odd}}} x^{j-1}\]"
+        zh = en.replace(r"{\rm odd}", r"\text{为奇数}")
+        self.assertEqual(features(en), features(zh))
+        self.assertNotEqual(features(en), features(zh.replace("奇数", "偶数")))
+
+    def test_range_and_lower_bound(self):
+        en = r"\[\text{lower bound for }L(m)\qquad\text{upper bound for }R(m,s)\]"
+        zh = r"\[L(m)\text{ 的下界}\qquad R(m,s)\text{ 的上界}\]"
+        self.assertEqual(features(en), features(zh))
+        self.assertNotEqual(features(en), features(zh.replace("下界", "上界")))
+
+    def test_table_numbers_outside_math(self):
+        from structure import guard_hellinger
+        en = r"\begin{tabular}{rcr}Case 1 & 141 & $-335$\\\end{tabular}\label{ind:tab:parameters}"
+        zh = en.replace("Case", "情形")
+        self.assertFalse(guard_hellinger(en, zh))
+        for before, after in (("141", "114"), ("141", "-141"), ("-335", "335"), ("1 &", "2 &")):
+            self.assertTrue(guard_hellinger(en, zh.replace(before, after)))
+
+
 class HittingListChecks(unittest.TestCase):
     def test_word_predicate_keeps_alphabet_and_length(self):
         a = r"\[\{h_w:w\text{ is a word on }[n],\ |w|\leq D\}\]"

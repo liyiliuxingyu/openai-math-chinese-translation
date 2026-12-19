@@ -178,6 +178,27 @@ def check(row):
         if a != b or (len(a[0]), len(a[1])) != (review['numbered_labels'], review['bibcite_count']):
             raise ValueError('标签、编号或文献引用变化')
         print(row['index'], structural['counts'], 'aux OK')
+def check_manuscripts(rows, jobs):
+    """Use a separate process and temporary TeX tree per paper, never share MuPDF threads."""
+    if not 1 <= jobs <= 8:
+        raise ValueError("MATH_TEX_JOBS 应为 1 至 8 的整数")
+    pending = [r for r in rows if r["index"] >= 128]
+    if jobs == 1 or len(pending) < 2:
+        for row in pending:
+            check(row)
+        return
+    from concurrent.futures import ProcessPoolExecutor, as_completed
+    with ProcessPoolExecutor(max_workers=jobs) as pool:
+        tasks = {pool.submit(check, r): r["index"] for r in reversed(pending)}
+        for item in as_completed(tasks):
+            try:
+                item.result()
+            except Exception as exc:
+                for other in tasks:
+                    other.cancel()
+                raise RuntimeError(f"论文 {tasks[item]} 的独立编译或核对失败") from exc
+
+
 if __name__ == '__main__':
     run(sys.executable, str(ROOT/'verify.py'))
     plan = json.loads(read(ROOT/'progress.json'))
@@ -192,9 +213,7 @@ if __name__ == '__main__':
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf8') as f:
             print(msg, file=f)
-    for row in plan['papers']:
-        if row['index'] >= 128:
-            check(row)
+    check_manuscripts(plan["papers"], int(os.environ.get("MATH_TEX_JOBS", "1")))
 
     if "draft" in plan:
         check_draft(plan)

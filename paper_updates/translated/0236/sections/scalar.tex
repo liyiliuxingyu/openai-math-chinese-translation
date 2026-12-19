@@ -1,0 +1,748 @@
+\section{标量证书}
+\label{app:scalar}
+
+本附录证明引理~\ref{lem:scalar} 中的各个标量断言。我们先在三个区域中验证两点不等式。
+两个端点附近的归一化核验还证明了 $G$ 的凹性，随后在第三区域中用到这一性质。接着，
+我们验证使反射剖面达到目标并完成维数归纳所需的多项式条件。最后，证明至多三个坐标时的起始估计。在剖面核验与起始情形核验中，
+噪声参数在整个区间内变化。我们分别用端点界和区间包围界控制这种变化。本附录中的所有小数都是精确的有限小数。
+参数 $(L,U,V,\alpha,\Lambda,\mu)$ 的七组选取方式及界 $(r_0,r_1)$ 都取自表~\ref{ind:tab:parameters}。
+在每次计算中，所选参数保持不变。在两个范围的公共端点处，须一致地使用一整行数据，包括该行的剖面。
+以下有限计算仅涉及固定的多项式以及至多含三个实变量的函数，没有依赖于维数的搜索。这里给出其算术递推及全部数值输入数据。
+随附的文件 \texttt{verification/interval\_certificate.cpp} 和 \texttt{verification/profile\_certificate.py} 实现了这些递推。
+
+\subsection{两点不等式的化简}
+\label{sc:pair-reduction}
+
+记 $\delta=(1-\rho)/2$，于是 $s^2=4\delta(1-\delta)$。
+表中的界 $r_0^2\leq\delta\leq r_1^2$ 可由以下比较得到
+\[
+ 4r_0^2(1-r_0^2)\leq s_{\rm lo}^2,
+ \qquad 4r_1^2(1-r_1^2)\geq s_{\rm hi}^2,
+ \qquad r_1^2<\tfrac12.
+\]
+ 这些都是有理数比较，且 $a\mapsto4a(1-a)$ 在 $[0,1/2]$ 上递增。
+我们在 $s>0$ 且 $p_0<p_1$ 时证明两点断言。当 $p_0=p_1$ 时，其亏损和剪切项都为零。
+
+对光滑函数 $F$，使用差商
+\[
+ F[a,b]=\frac{F(b)-F(a)}{b-a},\qquad
+ F[a,b,c]=\frac{F[b,c]-F[a,b]}{c-a},
+\]
+ 若自变量有重复，且函数在该处光滑，就按连续延拓解释。令 $z=p_1-p_0$、$p_t=p_0+tz$，并令
+\begin{equation}\label{sc:KW}
+ K=-\frac{G[p_0,p_\delta,p_1]+G[p_0,p_{1-\delta},p_1]}8,
+ \qquad W=1-\frac{G[p_0,p_1]}{4L}.
+\end{equation}
+ 由插值恒等式
+\[
+ G(p_t)-(1-t)G(p_0)-tG(p_1)
+   =-t(1-t)z^2G[p_0,p_t,p_1]
+\]
+ 得 $D=s^2z^2K$。此外，式~\eqref{ind:eq:pair} 中的剪切项为 $zW$。因此，严格不等式
+\begin{equation}\label{sc:Delta}
+ \Delta:=K(S+\Lambda D)-\mu W^2>0
+\end{equation}
+ 蕴含所需的非严格不等式。我们还将证明 $D\geq0$。
+
+下面的变量代换在端点附近给出光滑的归一化表达式，否则 $G$ 的导数会妨碍这里的区间求值。对 $0\leq y<1$，
+置 $q=\sqrt{1-y^2}$、$h=2qy$ 和 $e=(1+h\lambda(h))^{-1}$，并定义
+\begin{align}
+ N(y)&=4q(y+q\lambda(h))e,\nonumber\\
+ R(y)&=4q^2(q+y\lambda(h))e,\label{sc:NRM}\\
+ M(y)&=4\bigl\{Ly+q[2L^2-1-2Uq^2
+             +h(2LU-2Vq^2+2LVh)]\bigr\}e.\nonumber
+\end{align}
+ 直接代入式~\eqref{ind:eq:G}，或两边乘以 $1+h\lambda(h)$，可证得
+\begin{equation}\label{sc:representations}
+ G(y^2)=y^2N(y)=4Ly^2-y^3M(y),
+ \qquad G(1-y^2)=yR(y).
+\end{equation}
+ 对每一行参数，$U<0$、$V>0$，且 $\lambda(h)\geq L+U\geq.488$ 在 $[0,1]$ 上成立。
+因此刚才用到的分母都为正，$N,R,M$ 在下文所用的自变量处均光滑，这些自变量都严格小于 $1$。
+此外，$N(y),R(y)>0$ 对 $0\leq y<1$ 成立。
+
+这三个表达式区分了不同的端点行为。$N$ 将因子 $p$ 从 $G(p)$ 中分离出来，处理的是 $p=0$ 处的情形，
+而 $R$ 则分离因子 $\sqrt{1-p}$，处理的是 $p=1$ 处的情形。由 $G(y^2)$ 的第二种表示可见，
+右导数为 $G'(0)=4L$，而 $M$ 刻画了减去该切线后的余项。因此，对线性函数而言，
+剪切项 $z-(G(p_1)-G(p_0))/(4L)$ 为零，这里的线性函数是 $G(p)=4Lp$。
+在第一个端点区域使用 $M$，可在作任何区间估计之前保留这一抵消。在第二个端点区域使用 $R$，则消去了该处的平方根因子。
+
+\paragraph{两个端点区域}情形~1 为
+\[
+ p_0=v^2u^2,\quad p_1=v^2,\qquad
+ (u,v)\in[0,1]\times[0,.8].
+\]
+ 情形~2 为
+\[
+ p_0=1-v^2,\quad p_1=1-v^2u^2,\qquad
+ (u,v)\in[0,1]\times[0,.8].
+\]
+ 在两种情形下都引入 $j\in[0,r_1]$ 并令
+\begin{equation}\label{sc:uwt}
+ d=j(2u+(1-u)j),\quad w=u+(1-u)j,\quad
+ t=\sqrt{1-(1-u)d},\quad \delta=\frac d{1+u},
+\end{equation}
+ 仅保留满足 $r_0^2\leq\delta\leq r_1^2$ 的参数。事实上，
+\[
+ \delta=j^2+\frac{2u}{1+u}j(1-j),\quad
+ \partial_u\delta=\frac{2j(1-j)}{(1+u)^2},\quad
+ \partial_j\delta=\frac{2(u+(1-u)j)}{1+u}.
+\]
+ 它对两个变量都递增，且对每个固定的 $u$，其值从 $0$ 连续变化，至少达到 $r_1^2$。
+因此每个所需的 $\delta$ 都能表示出来。恒等式
+\[
+ w^2=u^2+\delta(1-u^2),\qquad
+ t^2=1-\delta(1-u^2)
+\]
+ 给出了加噪声后的两个混合点（在情形~2 中二者的次序颠倒）。它们还给出 $u\leq w,t\leq1$。
+
+用 $m^i$（$i=w,t$）表示下述函数在三个节点处的差商元组。情形~1 中的函数为 $a\mapsto M(va)$，
+情形~2 中为 $a\mapsto R(va)$，三个节点为 $(u,i,1)$。
+元组的七个分量分别以下标 $0,1,2,01,02,12,012$ 标记。例如，$m^i_{02}$ 是两个端点节点上的一阶差商。
+共同的端点分量记为 $m_0,m_2,m_{02}$。令
+\[
+ \mathcal E(a,b)=\frac{a^2}{a+b}\quad(0\leq a\leq b),\qquad
+ \mathcal E(0,0)=0.
+\]
+
+在情形~1 中定义
+\begin{align}
+ F&=\left(1+\frac{u^2}{1+u}\right)m_2
+                  +\frac{u^3}{1+u}m_{02},\nonumber\\
+ S_0&=\alpha(4L-vm_2)
+               +(1-\alpha)u^2(4L-vu m_0),\nonumber\\
+ P_i&=\frac{(1-\mathcal E(u,i)/(1+u))m_2
+            +(i+\mathcal E(u,i))m^i_{12}
+            +\mathcal E(u,i)u(m^i_{012}-m_{02}/(1+u))}{1+i},
+       \quad i=w,t,\label{sc:case1-data}\\
+ Z&=\frac{P_w+P_t}{8}.\nonumber
+\end{align}
+ 第~\ref{sc:interval} 小节中的有限符号核验证明
+\begin{equation}\label{sc:case1}
+ ZS_0+4\Lambda d(1-u)(1-w^2)vZ^2
+                     -\frac{\mu vF^2}{(4L)^2}>0.
+\end{equation}
+ 这里 $b^{3/2}M(v\sqrt b)$ 在 $(u^2,1)$ 两端点上的一阶差商为 $F$，
+在 $(u^2,i^2,1)$ 上的二阶差商为 $P_i$。为明确起见，后一个断言所依据的恒等式为
+\begin{align*}
+ (b^{3/2})[u^2,i^2]&=i+\mathcal E(u,i),\\
+ (b^{3/2})[u^2,i^2,1]&=
+           \frac{1-\mathcal E(u,i)/(1+u)}{1+i},\\
+ (M(v\sqrt b))[u^2,i^2,1]&=
+           \frac{m^i_{012}-m_{02}/(1+u)}{(u+i)(1+i)}.
+\end{align*}
+ 将平方差因式分解，并应用下文给出的差商乘积法则即可得到这些恒等式。
+式~\eqref{sc:case1-data} 的最后一个公式在角点 $u=i=0$ 处有连续延拓。对非退化点对，
+利用式~\eqref{sc:representations} 得
+\[
+ K=Z/v,\qquad W=vF/(4L),\qquad S=v^2S_0,
+ \qquad s^2(1-u^2)^2=4d(1-u)(1-w^2).
+\]
+ 因此，式~\eqref{sc:case1} 的左端为 $\Delta/v$。由于实际点对满足 $v>0$，
+在情形~1 中由式~\eqref{sc:case1} 推出式~\eqref{sc:Delta}。
+
+在情形~2 中定义
+\begin{align}
+ F&=\frac{m_2+u m_{02}}{1+u},\nonumber\\
+ Z&=\frac18\left[
+ \frac{F-m^w_{12}-u m^w_{012}}{1+w}
+ +\frac{u+w}{u+t}\frac{F-m^t_{12}-u m^t_{012}}{1+t}
+ \right],\label{sc:case2-data}\\
+ S_1&=(\alpha-\Lambda/2)u m_0
+       +(1-\alpha-\Lambda/2)m_2
+       +(\Lambda/2)(w m^w_1+t m^t_1).\nonumber
+\end{align}
+ 第二个有限符号核验为
+\begin{equation}\label{sc:case2}
+ ZS_1-\mu(u+w)\left(v+\frac F{4L}\right)^2>0.
+\end{equation}
+ 这时对 $\sqrt b R(v\sqrt b)$ 应用同样的平方差恒等式，得到
+\[
+ Kv^3(u+w)=Z,\quad W=1+F/(4Lv),\quad S+\Lambda D=vS_1.
+\]
+ 因此式~\eqref{sc:case2} 的左端等于 $v^2(u+w)\Delta$。对所需的点对有 $v>0$，
+而 $u+w=0$ 会迫使 $u=j=0$ 且 $\delta=0$，这里已排除这一情形。
+这就证明了情形~2 下的式~\eqref{sc:Delta}。
+
+\paragraph{处理第三区域之前先证严格凹性}由于归一化公式光滑，以上符号核验在节点重合时也成立。
+固定 $u=1$ 和任意允许的 $j=\delta>0$。这样的值落在已认证的区间 $[0,r_1]$ 内，
+因为 $\delta\le r_1^2<r_1$。此时 $w=t=1$。在情形~1 中，$S_0=N(v)>0$，
+且 $Z^2$ 这一项在式~\eqref{sc:case1} 中为零，故该不等式直接迫使 $Z>0$。
+在情形~2 中，$S_1=R(v)>0$，而式~\eqref{sc:case2} 同样直接迫使 $Z>0$。
+这两个推论都没有预先使用 $K$ 的符号。当 $v>0$ 时，
+上面的恒等式蕴含 $K=-G''(p_0)/8>0$ 分别在 $(0,.64]$ 和 $[.36,1)$ 上成立。
+这两个区间覆盖 $(0,1)$，因而 $G$ 在其上严格凹。由于 $G$ 在 $[0,1]$ 上连续，
+对任意一对不同的端点及任意属于 $(0,1)$ 的插值权重，其插值亏损都严格为正，包括端点对含 $0$ 或 $1$ 的情形。因此，
+对所考虑的每个实际点对都有 $D>0$ 且 $K>0$。这既证明了单列的断言 $D\geq0$，
+也给出了接下来所需的 $K$ 的符号。
+
+\paragraph{剩余区域}情形~1 和情形~2 分别覆盖 $p_1\leq.64$ 和 $p_0\geq.36$。
+不在其中的任何点对都属于情形~3，即
+\[
+ p_0=l^2,\quad p_1=1-u^2,\qquad
+ (l,u,r)\in[0,.6]^2\times[r_0,r_1],\qquad \delta=r^2.
+\]
+ 令
+\begin{align}
+ z&=1-l^2-u^2,\quad b=r^2z,\quad
+ l'=\sqrt{l^2+b},\quad u'=\sqrt{u^2+b},\nonumber\\
+ P&=N(l')+\mathcal E(l,l')N[l,l'],\qquad
+ Q=R(u')+uR[u,u'],\label{sc:case3-data}\\
+ Z&=\frac{Q+(u+u')P}{8(1-r^2)z},\qquad
+ W=1-\frac{uR(u)-l^2N(l)}{4Lz}.\nonumber
+\end{align}
+ 这里 $z\geq.28$，所以这些分母保持为正。函数 $G$ 的两个端点增量分别为 $bP$ 和 $(u'-u)Q$。
+由于 $b=(u+u')(u'-u)$，这就证明了 $Z=(u+u')K$，
+并说明 $W$ 与式~\eqref{sc:KW} 中的量一致。令
+\begin{align}
+ Y_0={}&Z\bigl[(\alpha-\Lambda/2)uR(u)
+       +(\Lambda/2)u'R(u')+(1-\alpha)l^2N(l)
+       +(\Lambda/2)bP\bigr]-\mu(u+u')W^2,\nonumber\\
+ Y_1={}&Z\bigl[(\alpha/2)R(u)
+                   +(\Lambda/2)(u'-u)P\bigr]-\mu W^2,\label{sc:Y}\\
+ Y_2={}&Z\bigl[(\Lambda/2)Q
+                   +(\Lambda/2)(u'-u)P\bigr]-\mu W^2.\nonumber
+\end{align}
+ 第三个有限核验证明以下析取式
+\begin{equation}\label{sc:case3}
+ Y_0>0\quad\hbox{或}\quad (Y_1>0\ \hbox{且}\ Y_2>0).
+\end{equation}
+ 第一种可能性已足够，因为 $Y_0=(u+u')\Delta$。在第二种可能性下，
+将 $Y_1,Y_2$ 中方括号内的量按权重 $2u/(u+u')$ 和 $(u'-u)/(u+u')$ 作凸组合，得到
+\[
+ \frac{\alpha uR(u)+(\Lambda/2)(u'-u)Q+(\Lambda/2)bP}{u+u'}
+ =\frac{S+\Lambda D-(1-\alpha)l^2N(l)}{u+u'}
+ \leq\frac{S+\Lambda D}{u+u'}.
+\]
+ 当 $s>0$ 时，有 $u+u'>0$，而已证的凹性给出 $Z=(u+u')K>0$。
+因此第二种可能性也蕴含式~\eqref{sc:Delta}。这三个区域的论证证明了式~\eqref{ind:eq:pair}，
+只剩下以下明确列出的有限符号核验。
+
+\subsection{三个两点区域的区间算术}
+\label{sc:interval}
+
+\paragraph{包围界与导数}所有区间都可取有理数端点。本证书在每次运算后都向外舍入到 $Q_*^{-1}$ 的整数倍，
+其中 $Q_*=10^{12}$。将区间存为 $[a/Q_*,b/Q_*]$，其中 $a\leq b$ 为整数。
+加法和减法使用通常的端点规则。乘法取四个端点乘积中的最小值与最大值，将两者除以 $Q_*$ 后分别向下和向上舍入。对正区间，
+其倒数区间的端点为
+\[
+ Q_*^{-1}\left\lfloor\frac{Q_*^2}{b}\right\rfloor,
+ \qquad Q_*^{-1}\left\lceil\frac{Q_*^2}{a}\right\rceil.
+\]
+ 对非负区间，平方根区间的端点为 $Q_*^{-1}\lfloor\sqrt{aQ_*}\rfloor$ 和 $Q_*^{-1}\lceil\sqrt{bQ_*}\rceil$，
+通过整数平方比较可精确算出。若正性或定义域条件不满足，决不能据此认证一个长方体。非负小整数次幂通过反复作区间乘法求值，平方也如此。
+这样可能会高估，但仍能给出包围界。
+
+区间表达式可附带它的三个一阶偏导数。使用求和法则、乘积法则以及
+\[
+ \partial_i(X^{-1})=-X^{-2}\partial_iX,\qquad
+ \partial_i\sqrt X=\frac{\partial_iX}{2\sqrt X}.
+\]
+ 后一个导数仅在平方根的下界严格为正时使用。在情形~3 中，已知定义 $l',u'$ 的被开方数在整个长方体上非负，
+因此在直接求\emph{函数值}时，可将负的区间下端点换成零。计算导数时不作这一截断，若无法排除平方根奇点则判定本次求值失败。
+
+函数 $\mathcal E(a,b)$ 在 $0\leq a\leq b$ 上有专门的规则。用区间包围 $h=a/(a+b)$，
+所用区间为 $[0,1/2]$，若 $a+b$ 有正下界，就再与直接作区间除法所得的区间取交。其函数值用 $ah$ 包围，
+其微分用下式包围
+\begin{equation}\label{sc:E-derivative}
+ d\mathcal E=h(2-h)\,da-h^2\,db.
+\end{equation}
+ 在 $(0,0)$ 处，该函数在此锥上连续且满足 Lipschitz 条件，故从锥内部取极限可得相同的差分界。
+这里不假设函数在该点可微。所需的序关系 $u\leq w,t$ 和 $l\leq l'$ 在每个参数长方体上处处成立，
+并不限于其中满足 $\delta$ 限制的子集。因此这些包围界适用于下文中值估计所用的线段。
+
+\paragraph{不除以节点间距的元组运算}对三个节点，用 $a$ 表示由函数值和差商组成的元组。加法按分量进行。对 $c=ab$，乘积法则为
+\begin{equation}\label{sc:tuple-product}
+ c_p=a_pb_p,\quad
+ c_{pq}=a_pb_{pq}+a_{pq}b_q\ (p<q),\quad
+ c_{012}=a_0b_{012}+a_{01}b_{12}+a_{012}b_2.
+\end{equation}
+ 对 $a=c^{-1}$，使用
+\begin{equation}\label{sc:tuple-reciprocal}
+ a_p=1/c_p,\quad a_{pq}=-c_{pq}a_pa_q,\quad
+ a_{012}=-a_0(c_{012}a_2+c_{01}a_{12});
+\end{equation}
+ 对 $a=\sqrt c$，使用
+\begin{equation}\label{sc:tuple-root}
+ a_p=\sqrt{c_p},\quad a_{pq}=\frac{c_{pq}}{a_p+a_q},\quad
+ a_{012}=\frac{c_{012}-a_{01}a_{12}}{a_0+a_2}.
+\end{equation}
+ 后两个公式分别由求解 $ac=1$ 和 $a^2=c$ 得到，这里用到了式~\eqref{sc:tuple-product}。
+由连续性，在节点重合时它们仍然成立，且无须使用节点间距的倒数。所有分量本身都可以是区间，也可以是附带三个偏导数的区间。
+常数元组的三个函数值分量都等于该常数，其余分量为零。
+用 $X(a,b,c,g)$ 表示函数值分量为 $(a,b,c)$、三个一阶差商均为 $g$、二阶差商为零的元组。
+
+为完整说明求值过程，元组值函数 $\operatorname{table}(x,k)$ 由下面的直线式计算得到，$\operatorname{sq}$ 表示将表达式与自身相乘。
+\begin{verbatim}
+q2 = 1-x*x; q = sqrt(q2); h = 2*(q*x)
+a = L+h*(U+V*h); e = inv(1+h*a)
+if k==1:
+  return 4*(L*x+q*((2*sq(L)-1)-2*U*q2
+                  +h*((2*L*U)-2*V*q2+(2*L*V)*h)))*e
+if k==2: return 4*(q2*(q+x*a))*e
+return 4*(q*(x+q*a))*e
+\end{verbatim}
+它们依次恰为 $M,R,N$。下面给出待检验的表达式，并保留证书的求值次序。
+元组下标是节点指标组成的字符串，因此 $12$ 和 $012$ 分别表示一阶和二阶差商。
+同一行中的乘除运算按从左到右的次序结合。符号 \texttt{alpha}、\texttt{Lambda}、\texttt{mu} 和 \texttt{E} 分别代表 $\alpha,\Lambda,\mu,\mathcal E$。
+\begin{verbatim}
+term(m,u,i):
+  e = E(u,i); o = inv(1+u)
+  return ((1-o*e)*m[2]+(i+e)*m[12]
+                         +e*u*(m[012]-o*m[02]))/(1+i)
+
+\end{verbatim}
+\begin{samepage}
+\begin{verbatim}
+expr(u,v,j,k):
+  d = j*(2*u+(1-u)*j); w = u+(1-u)*j
+  t = sqrt(1-(1-u)*d)
+  m = table(X(v*u,v*w,v,v),k)
+  n = table(X(v*u,v*t,v,v),k)
+  if k==1:
+    F = (1+u*u/(1+u))*m[2]+u*u*u*m[02]/(1+u)
+    Z = .125*(term(m,u,w)+term(n,u,t))
+    H0 = alpha*(4*L-v*m[2])
+                            +(1-alpha)*u*u*(4*L-v*u*m[0])
+    di = d*(1-u); wi = 1-sq(w)
+    return [Z*H0+(4*Lambda)*di*wi*v*sq(Z)
+                                      -mu*v*sq(F)/sq(4*L)]
+  half = .5*Lambda
+  F = (m[2]+u*m[02])/(1+u)
+  Z = .125*((F-m[12]-u*m[012])/(1+w)
+                 +(u+w)/(u+t)*(F-n[12]-u*n[012])/(1+t))
+  H0 = (alpha-half)*u*m[0]+(1-alpha-half)*m[2]
+                                       +half*(w*m[1]+t*n[1])
+  return [Z*H0-mu*(u+w)*sq(v+F/(4*L))]
+
+\end{verbatim}
+\end{samepage}
+\par\pagebreak[0]
+\begin{samepage}
+\begin{verbatim}
+expr3(l,u,r):
+  z = 1-sq(l)-sq(u); b = sq(r)*z
+  lp = nroot(sq(l)+b); up = nroot(sq(u)+b)
+  n = table(X(l,l,lp,1),3); a = table(X(u,u,up,1),2)
+  P = n[2]+E(l,lp)*n[02]; Q = a[2]+u*a[02]
+  Z = (Q+(u+up)*P)/(8*(1-sq(r))*z)
+  W2 = sq(1-(u*a[0]-l*l*n[0])/(4*L*z))
+  half = .5*Lambda
+  Y0 = Z*((alpha-half)*u*a[0]+half*up*a[2]
+                    +(1-alpha)*l*l*n[0]+half*b*P)
+                                            -mu*(u+up)*W2
+  rest = half*(up-u)*P
+  Y1 = Z*((.5*alpha)*a[0]+rest)-mu*W2
+  Y2 = Z*(half*Q+rest)-mu*W2
+  return [Y0,Y1,Y2]
+\end{verbatim}
+\end{samepage}
+这里 \texttt{nroot} 表示采用前述仅针对函数值的截断规则的平方根运算。对导数元组，它就是通常要求严格满足定义域条件的开方运算。
+这些计算给出的正是式~\eqref{sc:case1}、式\eqref{sc:case2} 和式\eqref{sc:Y} 中的归一化表达式。
+
+\paragraph{长方体检验}在情形~1 和情形~2 中，初始长方体的坐标为 $(u,v,j)$，
+在情形~3 中为 $(l,u,r)$，取值范围如上。每次细分将三个坐标区间全部二等分，得到八个子长方体。
+在情形~1 和情形~2 中，若 $\delta(u,j)$ 在两个坐标都取下端点及都取上端点的两个角点处的值所夹的区间与 $[r_0^2,r_1^2]$ 不相交，
+就先排除此长方体。式~\eqref{sc:uwt} 中的单调性保证了这一排除操作的正确性，角点运算均向外舍入。
+
+对剩下的每个标量表达式 $F$，若它在整个长方体上的区间值的下端点为正，即可认证 $F>0$，也可用下面的导数检验。
+令 $c_i,h_i$ 分别为各坐标区间的精确中心和半宽，按 $x_i=c_i+h_i\xi_i$ 将坐标归一化，
+其中 $|\xi_i|\leq1$。将坐标 $x_i$ 对 $\xi_i$ 的导数初始化为 $h_i$ 的向外舍入包围区间，
+其他偏导数则初始化为零。若 $I_c$ 包围 $F(c)$，
+且 $J_i$ 在整个长方体上包围 $\partial F/\partial\xi_i$，则充分的检验条件为
+\begin{equation}\label{sc:center-test}
+ \inf I_c>\sum_{i=1}^3\max(|\inf J_i|,|\sup J_i|).
+\end{equation}
+ 由中值定理，必要时结合式~\eqref{sc:E-derivative} 的极限论证，就能证明该检验的正确性。在情形~3 中，
+不同分量可以采用不同的检验方法。若第一分量为正，或者第二和第三分量都为正，则该长方体合格。不同长方体无须满足同一个析取分支。
+
+更形式化地说，设 $d$ 为剩余的允许深度，则完整的有限判定过程如下。
+\begin{verbatim}
+verify(box,d):
+  if 由 delta 限制排除了该长方体: return true
+  尝试区间求值，必要时尝试中心值与导数界
+  if 情形 1 或 2 的表达式已被认证为正: return true
+  if 情形 3 的分量 0 为正，或分量 1 和 2 均为正:
+      return true
+  # 无效的算术运算决不能认证长方体。
+  if d==0: return false
+  return AND(verify(child,d-1) 对全部八个子长方体)
+\end{verbatim}
+随附的实现一旦遇到无效的尝试就立即细分，不会把失败的估计当作证书。
+符号认证通过的叶节点证明了所需不等式在其整个长方体上成立，而排除的叶节点与所需的 delta 范围交集为空。
+因此，沿有限细分树向上归纳，就证明了这些不等式在初始区域满足该限制的部分上成立。
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lrrrrrrr}
+\toprule
+参数组 &0&1&2&3&4&5&6\\
+\midrule
+情形 1 &8&8&8&7&8&8&8\\
+情形 2 &8&8&8&7&8&8&8\\
+情形 3 &14&7&7&7&7&7&7\\
+\bottomrule
+\end{tabular}
+\caption{足以验证两点证书的最大细分深度。初始长方体的深度为零。}\label{sc:tab:interval-depths}
+\end{table}
+
+取 $Q_*=10^{12}$，在表~\ref{sc:tab:interval-depths} 所列深度下计算这些递推，
+对全部 21 个初始长方体均得到 \texttt{true}。如上所述，这是一组有限的整数比较。特别地，
+它证明了式~\eqref{sc:case1}、式\eqref{sc:case2} 和式\eqref{sc:case3} 中的严格符号断言，
+包括凹性论证中用到的归一化边界值。在随附 C++ 证书的运行记录中，没有失败的终端叶节点。
+
+\paragraph{算术范围与可信性}数学上的过程可以使用任意精度整数。
+随附的 C++ 实现则对每个存储的缩放端点作 $|a|,|b|\leq10^{18}$ 的范围检查。在检查之前，
+端点和与差的绝对值至多为 $2\cdot10^{18}$，
+而式~\eqref{sc:center-test} 中三个偏导数绝对值之和至多为 $3\cdot10^{18}$，
+都在带符号 64 位整数的范围内。每个端点乘积至多为 $10^{36}$，低于带符号 128 位整数的最大值。
+求倒数时的分子为 $10^{24}$，被开方数至多为 $10^{30}$。整数平方根搜索使用上界 $10^{15}+1$，
+其平方也在带符号 128 位整数的范围内。深度至多为 $14$ 时，二进网格指标小于 $2^{14}$，
+源代码中转换前的网格乘积小于 $2\cdot10^{16}$。未设范围检查的整数构造函数只接收所列的小常数。因此，
+中间运算和存储值都在各自整数类型的范围内。溢出检查失败时继续细分，不予通过。计算验证使用通常的精确整数算术，并运行经审阅的源代码，
+无须对浮点舍入作任何假设，也未声称经过证明助手验证。
+
+\subsection{十七个多项式剖面}
+\label{sc:profiles}
+
+还需选择满足反射比较与归纳闭合条件的剖面，即满足引理~\ref{lem:scalar} 第 (2) 至 (3) 项。我们使用十七个如下形式的多项式
+\begin{equation}\label{sc:profile-def}
+ B(m)=(1-m^2)P(m),\qquad
+ P(m)=1+10^{-8}\sum_{j\geq1}c_j\bigl(T_j(m)-T_j(0)\bigr),
+\end{equation}
+ 其中 $T_0=1$、$T_1=m$ 且 $T_{j+1}=2mT_j-T_{j-1}$。
+式~\eqref{sc:profile-def} 的形式精确给出 $B(0)=1$ 和 $B(\pm1)=0$。
+下文的系数数据为每个多项式指定一个完全落在某一参数组内的闭区间 $[s_0,s_1]$。给出这些数据之前，
+我们先将剩余性质化为五个符号核验。
+
+\paragraph{所需的符号及其推论}使用以下多项式商
+\begin{align}
+ E_B(m)&=\frac{(B(m)+B(-m))/2-1}{m^2},\nonumber\\
+ C(m,x)&=\frac{B(m+x)-B(m-x)}{2x},\qquad
+ A(m,x)=\frac{2B(m)-B(m+x)-B(m-x)}{2x^2},\label{sc:quotients}\\
+ J_s&=1-\frac{s}{2L}C,\qquad
+ \mathcal V_s=\mu J_s^2
+       -A\bigl[B(m)+(2\alpha-1)xC+(\Lambda-1)x^2A\bigr].\nonumber
+\end{align}
+ 它们都是多项式恒等式，在 $m=0$ 或 $x=0$ 处也成立。对 $B(m)=\sum b_km^k$，显式系数公式为
+\begin{align*}
+ C&=\sum_k\sum_{\substack{1\leq j\leq k\\j\ \text{为奇数}}}
+       \binom{k}{j}b_km^{k-j}x^{j-1},\\
+ A&=-\sum_k\sum_{\substack{2\leq j\leq k\\j\ \text{为偶数}}}
+       \binom{k}{j}b_km^{k-j}x^{j-2},\qquad
+ E_B=\sum_{\substack{k\geq2\\k\ \text{为偶数}}}b_km^{k-2}.
+\end{align*}
+ 因而不涉及用取值为零的变量作除数来计算商。
+
+对十七个剖面中的每一个，在指定的区间上验证
+\begin{align}
+ P(m)&>0 &&(-1\leq m\leq1),\nonumber\\
+ 1+s_1E_B(m)(1+H(m))&>0 &&(0\leq m\leq1),\label{sc:profile-signs}\\
+ J_{s_1},\ \mathcal V_{s_0},\ \mathcal V_{s_1}&>0
+       &&(-1\leq m\leq1,\ 0\leq x\leq b(m)).\nonumber
+\end{align}
+ 这里，分段仿射的上边界 $b(m)$ 由依次列出的节点坐标对完全确定，将各坐标乘以 $16$ 后为
+\begin{equation}\label{sc:knots}
+ (-16,0),\ (-14,2),\ (-6,6),\ (6,6),\ (14,2),\ (16,0).
+\end{equation}
+ 特别地，$b(m)\leq1-|m|$，故所有自变量 $m\pm x$ 都属于 $[-1,1]$。
+
+这些符号断言足以证明标量引理中的反射和剖面部分，具体如下。首先，$B=(1-m^2)P\geq0$。多项式 $E_B$ 是偶函数，
+且 $1-H(m)=m^2/(1+H(m))$，故
+\begin{equation}\label{sc:reflection-difference}
+ \frac{s}{2}\bigl(B(m)+B(-m)\bigr)-(H(m)-1+s)
+   =m^2\left(sE_B(m)+\frac1{1+H(m)}\right).
+\end{equation}
+ 若 $E_B<0$，则在 $s_1$ 处认证的界蕴含任意 $0\leq s\leq s_1$ 处的界。若 $E_B\geq0$，
+则显然成立。因此式~\eqref{ind:eq:reflection-profile} 成立，
+包括 $m=0$ 的情形（此时两端都等于 $s$）以及 $m=\pm1$ 的情形。
+
+对固定的 $(m,x)$，$J_s$ 关于 $s$ 为仿射函数，$J_0=1$，且证书给出 $J_{s_1}>0$。
+所以 $J_s>0$ 在 $[0,s_1]$ 上成立，其平方在此区间上单调，
+即 $C>0$ 时递减，$C<0$ 时递增，$C=0$ 时为常数。因此
+\[
+ J_s^2\geq\min(J_{s_0}^2,J_{s_1}^2)
+       \qquad(s_0\leq s\leq s_1).
+\]
+ 从 $\mu J_s^2$ 中减去某一项就得到 $\mathcal V_s$，所减的项在同一行内与 $s$ 无关。
+所以两个端点的证书蕴含 $\mathcal V_s>0$ 在整行上成立。
+这就证明了式~\eqref{ind:eq:profile}，无论 $A$ 或 $C$ 的符号如何。此步骤的依据是仿射因子的正性。
+对一般的二次函数，仅知道端点值为正并不足够。
+
+\subsection{剖面数据与精确符号验证}
+\label{sc:bernstein}
+
+\paragraph{系数数据}下面每行先列 $1000s_1$，再列 $(c_1,c_2,\ldots)$，未列出的系数为零。
+该行的区间为 $[s_0,s_1]$，其中 $s_0$ 为前一个端点，起始值为零。
+所属的组为表~\ref{ind:tab:parameters} 中上端点至少为 $s_1$ 的第一行。没有剖面区间跨越组的分界点。
+
+\begingroup\small
+\noindent\textbf{5:}
+26797227, 21421001, 5128970, 9234452, 692060, 4904060, -868991,
+3430822, -1620202, 2642536, -1572003, 1611382, -790463, 573913,
+-196263, 125941, -28650, 17140.\par\smallskip
+\noindent\textbf{17:}
+26545421, 20782313, 4702871, 8733755, 262302, 4632398, -1223407,
+3219225, -1751136, 2367765, -1499679, 1323103, -650254, 364146,
+-98062, 32125.\par\smallskip
+\noindent\textbf{39:}
+23422612, 23811053, 2720392, 9481334, 342747, 3521407, 293182,
+1243280, 94220, 628296, -211618, 367918, -115140, 71341.\par\smallskip
+\noindent\textbf{70:}
+28627418, 18132350, 6560313, 4688850, 3090858, 280132, 2014606,
+-721794, 1092862, -413975, 251954, -30987.\par\smallskip
+\noindent\textbf{108:}
+25845226, 21339334, 2692615, 7536216, -587180, 2879744, -642549,
+859994, -135519, 99765.\par\smallskip
+\noindent\textbf{160:}
+28111431, 22222528, 3686628, 6969749, 260698, 2311757, -230942,
+626183, -39197, 65219.\par\smallskip
+\noindent\textbf{220:}
+31980620, 22310973, 3943312, 6252289, 221019, 1801879, -204196,
+345834.\par\smallskip
+\noindent\textbf{300:}
+37050025, 22730221, 6023971, 4990611, 1410047, 1047683, 133030,
+195650.\par\smallskip
+\noindent\textbf{400:}
+46891988, 25975928, 8279226, 5707508, 1896038, 1189721, 225195,
+190389.\par\smallskip
+\noindent\textbf{490:}
+57774207, 30017282, 10752796, 6552311, 2404507, 1338857, 310628,
+193643.\par\smallskip
+\noindent\textbf{570:}
+67261317, 34557385, 13515609, 7744945, 3024441, 1590294, 428436,
+214704.\par\smallskip
+\noindent\textbf{630:}
+76105766, 38746702, 15974003, 8801748, 3567377, 1794423, 517893,
+232715.\par\smallskip
+\noindent\textbf{700:}
+92621845, 50731247, 23924150, 14690765, 6918336, 4309886, 1672440,
+1096916, 239750, 209175.\par\smallskip
+\noindent\textbf{750:}
+100973193, 55145076, 26634158, 15924290, 7601086, 4546032, 1797080,
+1099352, 246042, 192495.\par\smallskip
+\noindent\textbf{800:}
+114390772, 63949520, 33959789, 20265973, 11129205, 6354835, 3302519,
+1693517, 778655, 305292, 118236.\par\smallskip
+\noindent\textbf{827:}
+126357200, 73807375, 40646383, 25693312, 14417512, 9123323, 4734690,
+2955541, 1274070, 786030, 225052, 144665.\par\smallskip
+\noindent\textbf{840:}
+140455073, 85610577, 50361189, 33435466, 20391097, 13705759, 8022488,
+5381807, 2815510, 1892888, 793925, 548406, 137909, 116217.\par
+\endgroup
+
+现在就这些数据验证式~\eqref{sc:profile-signs} 中的五个符号条件。
+
+\paragraph{Bernstein 界}考虑坐标为 $(u,v)\in[0,1]^2$ 的多项式，
+其次数至多为 $N$（关于 $u$）和 $K$（关于 $v$），记为 $R(u,v)=\sum r_{ij}u^iv^j$。
+由附录~\ref{app:arithmetic} 的公式，其 $(N,K)$ 阶 Bernstein 系数为
+\begin{equation}\label{sc:bernstein-transform}
+ \beta_{nk}=\sum_{i=0}^n\sum_{j=0}^k
+ r_{ij}\frac{\binom ni}{\binom Ni}\frac{\binom kj}{\binom Kj},
+ \qquad 0\leq n\leq N,\quad0\leq k\leq K.
+\end{equation}
+ 附录~\ref{app:arithmetic} 中证明的 Bernstein 包围界表明，在整个长方体上，
+多项式的取值介于最小和最大系数之间。对一元多项式，令 $K=0$ 并略去第二个坐标。
+
+对 $P$，从 $[-1,1]$ 开始。对 $E_B$，使用 $[0,1]$。对其余三个多项式，
+取每对相继的节点 $(a,c),(a+h,c+d)$，其坐标按式~\eqref{sc:knots} 换算为实际的有理数值，代入
+\[
+ m=a+hu,\qquad x=v(c+du),\qquad (u,v)\in[0,1]^2.
+\]
+ 对每个待核验的多项式 $S$，取代入前的 $N=\deg_{\mathrm{tot}}S$ 和 $K=\deg_xS$ 作为阶数就足够了，
+因为 $m^ix^j$ 关于 $u$ 的次数至多为 $i+j$，关于 $v$ 的次数为 $j$。这些矩形覆盖整个闭区域。
+细分时将两个坐标区间都二等分。等价地，在细分后的矩形 $m\in[a,a+h]$、$t\in[c,c+d]$ 上代入
+\[
+ m=a+hu,\quad t=c+dv,\quad
+ x=t\bigl(b(a)+(b(a+h)-b(a))u\bigr).
+\]
+ 所有这些代换及式~\eqref{sc:bernstein-transform} 都只涉及有理数。
+
+对 $P,J,\mathcal V$ 这几列，每个最终系数都必须严格为正。对 $E_B$ 列，在下端点为 $a$ 的每个区间上，
+每个负系数 $e$ 则必须满足
+\begin{equation}\label{sc:E-test}
+ 1+s_1e>0,\qquad (1+s_1e)^2>(s_1e)^2(1-a^2).
+\end{equation}
+ 这两个比较在平方前先检查符号，因而证明了 $1+s_1e(1+H(a))>0$。由于在该区间上 $H(m)\leq H(a)$，
+且多项式以其最小 Bernstein 系数为下界，
+故式~\eqref{sc:profile-signs} 的第二行在此区间上处处成立。若最小系数非负，就无须再作核验。
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{rrrrrrr}
+\toprule
+&\multicolumn{5}{c}{二等分深度}&起始情形下界\\
+\cmidrule(lr){2-6}\cmidrule(l){7-7}
+$1000s_1$&$P$&$E_B$&$J_{s_1}$&$\mathcal V_{s_0}$&$\mathcal V_{s_1}$&\\
+\midrule
+5&1&0&0&3&4&7\\
+17&1&0&0&2&3&7\\
+39&1&0&0&1&1&8\\
+70&1&0&0&1&2&10\\
+108&0&0&0&1&1&7\\
+160&0&0&0&0&1&14\\
+220&0&0&0&0&0&78\\
+300&0&0&0&0&0&69\\
+400&0&0&0&0&0&146\\
+490&0&0&0&0&0&224\\
+570&0&2&0&0&0&233\\
+630&0&3&0&0&0&255\\
+700&1&4&0&0&0&236\\
+750&1&5&0&1&0&222\\
+800&1&5&0&1&0&191\\
+827&1&6&0&1&1&177\\
+840&1&6&0&1&1&176\\
+\bottomrule
+\end{tabular}
+\caption{足以完成五个剖面符号核验的二等分深度，以及式~\eqref{sc:base-column} 中定义的缩放后起始情形差值的下界。}\label{sc:tab:profile-depths}
+\end{table}
+
+对表~\ref{sc:tab:profile-depths} 的每一行，使用所列深度和系数进行五个 Bernstein 核验。
+式~\eqref{sc:bernstein-transform} 至式\eqref{sc:E-test} 中的有理数比较全部成立。
+在符号已经得到认证的长方体上可以提前停止，因为后续的 Bernstein 系数是先前系数的凸组合。
+这就对式~\eqref{sc:profile-signs} 给出了有限算术验证。为完整起见，
+下面通过整数缩放精确说明随附的 Python 证书如何完成这些有理数计算。
+
+\paragraph{精确的整数缩放与细分}令 $D_*=10^8$，记
+\[
+ \ell=1000L,\quad a_*=1000\alpha,\quad
+ \lambda_*=1000\Lambda,\quad \nu=1000\mu,\quad S_i=1000s_i.
+\]
+ 首先用 Chebyshev 递推构造整系数多项式 $\widehat P=D_*P$ 和 $\widehat B=D_*B$。
+将式~\eqref{sc:quotients} 后面的系数公式应用于 $\widehat B$，
+得到 $\widehat E=D_*E_B$、$\widehat A=D_*A$、$\widehat C=D_*C$。
+交给系数核验程序的五个多项式为
+\begin{align*}
+ &\widehat P,\quad\widehat E,\quad\widehat J(S_1),
+       \quad\widehat V(S_0),\quad\widehat V(S_1),\\
+ \widehat J(S)&=2\ell D_*-S\widehat C,\\
+ \widehat V(S)&=\nu\widehat J(S)^2-(2\ell)^2\widehat A
+       \bigl[1000\widehat B+(2a_*-1000)x\widehat C
+                   +(\lambda_*-1000)x^2\widehat A\bigr].
+\end{align*}
+ 因此，它们相对于数学上定义的多项式 $P,E_B,J_s,\mathcal V_s,\mathcal V_s$ 的正缩放因子分别为
+\begin{equation}\label{sc:scalings}
+ D_*,\quad D_*,\quad 2\ell D_*,\quad
+ 1000(2\ell)^2D_*^2,\quad1000(2\ell)^2D_*^2.
+\end{equation}
+
+对整系数多项式 $p(m,x)=\sum p_{ij}m^ix^j$ 和初始映射
+\[
+ m=(a+bu)/d_*,\qquad x=v(c+du)/d_*,
+\]
+ 将代入后的幂基系数乘以 $d_*^N$。具体而言，将
+\[
+ p_{ij}d_*^{N-i-j}\binom{i}{k}a^{i-k}b^k
+                         \binom{j}{l}c^{j-l}d^l
+\]
+ 加到 $u^{k+l}v^j$ 的系数上，其中 $0\leq k\leq i$、$0\leq l\leq j$。第一条坐标轴用下式作变换
+\[
+ T^{(N)}_{ki}=\binom{k}{i}\frac{N!}{\binom Ni}
+\]
+ 第二条坐标轴用 $T^{(K)}$ 作变换。所有除法都能整除，因为 $N!/\binom Ni=i!(N-i)!$。
+所得整数矩阵为其 Bernstein 系数阵列的 $d_*^NN!K!$ 倍，这是一个正的缩放因子。
+
+对阶数为 $n$ 的坐标轴，其左半区间细分矩阵的元素为
+\[
+ L^{(n)}_{ik}=2^{n-i}\binom{i}{k}\qquad(0\leq i,k\leq n),
+\]
+ 其中 $\binom{i}{k}=0$ 当 $k>i$ 时成立。
+这是通常的 de Casteljau 二等分矩阵的 $2^n$ 倍。将行、列指标都反序就得到右半区间矩阵。每次细分时，
+将这两个矩阵分别用于两条坐标轴，并保留其正公因子。零阶坐标轴只有一个子区间。因此正性检验都是对整数的检验。
+
+对 $E_B$ 列，设深度为 $d$，令 $q_*=2^d$。在 $[i/q_*,(i+1)/q_*]$ 上，
+令 $c$ 为取 $d_*=q_*$ 时由上述变换产生的最小整数系数。
+它相对于 $E_B$ 的缩放因子为 $D_*q_*^NN!$。定义
+\[
+ h_*=-S_1c,\qquad C_*=1000D_*q_*^NN!.
+\]
+ 若 $h_*\leq0$，检验立即通过。否则，精确的检验条件为
+\begin{equation}\label{sc:E-integer}
+ C_*>h_*,\qquad
+ ((C_*-h_*)q_*)^2>h_*^2(q_*^2-i^2).
+\end{equation}
+ 它们恰为针对最小系数的式~\eqref{sc:E-test}。至此，
+证书中所有因子 $1000$、$2$ 和 $D_*$ 的来由都已说明。Python 在这里采用无界整数和精确的有理数求值，
+因而无须另加关于整数溢出的假设。
+
+\subsection{三个坐标的起始情形}
+\label{sc:base}
+
+最后证明引理~\ref{lem:scalar} 第 (4) 项。少于三个坐标的递增函数可视为三个坐标的函数。
+常值函数满足式~\eqref{ind:eq:base}，因为 $G(0)=G(1)=B(\pm1)=0$。
+考虑正值集合大小至多为四的非常值函数。在相差一个坐标置换的意义下，大小为一的正值集合只含最上方顶点，
+大小为二的再加上它的三个邻点之一，大小为三的则加上其中两个邻点。若一个仅有一个正坐标的顶点取正值，
+则整个包含四个点的上子立方体都必须取正值。因此，大小为四的正值集合或者就是这个子立方体，对应于独裁函数，
+或者由有两个正坐标的三个顶点和最上方顶点组成，对应于多数函数。
+更大的正值集合通过对偶变换 $f^*(x)=-f(-x)$ 从这些集合得到。
+
+对独裁函数，$T_\rho f=\rho x_i$，
+而由式~\eqref{ind:eq:G-reflection} 可知式~\eqref{ind:eq:base} 中等号成立，
+因为 $B(0)=1$。对多数函数，
+\[
+ f(x)=\frac{x_1+x_2+x_3-x_1x_2x_3}{2}.
+\]
+ 仍然由于输入反号，非对称项的平均值为零。对 $T_\rho f$ 的两类绝对值分别求值得
+\[
+ \frac{\E H(T_\rho f)}s
+ =\frac{s\sqrt{3+s^2}+3\sqrt{8-5s^2+s^4}}8\ge1.
+\]
+ 事实上，$s\sqrt{3+s^2}\ge2s^2$ 对 $0\le s\le1$ 成立，而令 $u=s^2$，有
+\[
+ (8-5u+u^2)-\left(2+\frac34(1-u)\right)^2
+ =\frac7{16}(1-u)^2\ge0.
+\]
+ 由此得到的分子下界为 $33/4-s^2/4\ge8$。所以，
+只有按二进制编码表示的三个不平衡正值集合 $\{7\}$、$\{7,6\}$、$\{7,6,5\}$（将 $-1$ 对应于 $0$，
+将 $+1$ 对应于 $1$，再将三个比特读作二进制整数）及其对偶需要下面的标量起始证书。特别地，
+起始断言同时处理了 $B$ 的两个方向，没有假设 $B$ 具有对称性。
+
+对 $D\in\{\{7\},\{7,6\},\{7,6,5\}\}$，
+令 $m_D=|D|/4-1$ 和 $\sigma_i=2\mathbf1_D(i)-1$，
+其中 $i\in\{0,\ldots,7\}$。若 $d_{ij}$ 表示 Hamming 距离，则定义
+\begin{align}
+ \delta&=\frac{s^2}{2(1+\sqrt{1-s^2})},\qquad
+ I_i=\frac14\sum_{\mathbf1_D(i)\ne\mathbf1_D(j)}
+            \delta^{d_{ij}-1}(1-\delta)^{2-d_{ij}},\nonumber\\
+ e_i&=s^2I_i,\qquad h_i=2\sqrt{I_i(1-e_i)},\label{sc:base-formulas}\\
+ q_i&=\frac{\sigma_i(1-2e_i)}
+                {1+sh_i\bigl(L+sh_i(U+sh_iV)\bigr)}.\nonumber
+\end{align}
+ 噪声使点 $i$ 转移到函数值与之相反的点 $j$ 的概率为 $\delta^{d_{ij}}(1-\delta)^{3-d_{ij}}$。
+由于 $s^2=4\delta(1-\delta)$，$e_i$ 恰为跨越边界的概率。
+因此 $d_i:=T_\rho f(i)=\sigma_i(1-2e_i)$、$H(d_i)/s=h_i$，
+且 $d_i/(1+H(d_i)\lambda(H(d_i)))=q_i$。可见需要给出下界的两个量恰好是
+\begin{equation}\label{sc:base-normalized}
+ \frac18\sum_{i=0}^7h_i(1+\eta q_i)-B(\eta m_D),
+                   \qquad \eta\in\{-1,1\}.
+\end{equation}
+ 对于对偶函数，将所有输入反号只是重新排列平均值的求和指标，并使带噪输出反号。这就解释了两处符号 $\eta$ 的由来。
+
+无须除以 $s$ 就可计算式~\eqref{sc:base-formulas}。函数值相反的两点互异，
+故 $1\leq d_{ij}\leq3$。唯一可能出现的负次幂为 $(1-\delta)^{-1}$，
+在所有行的区间上都没有奇性。这些公式在 $s=0$ 处都有连续延拓，即使 $I_i=0$ 也是如此。
+在此极限下，$I_i$ 为函数值相反的邻点数目的四分之一，$e_i=0$，$h_i$ 为该数目的平方根，
+且 $q_i=\sigma_i$。对所列三个集合，$\E G/s$ 的两个极限依次为
+\[
+ (\sqrt3/4,\ 3/4),\quad
+ (\sqrt2/2,\ 1),\quad
+ ((1+2\sqrt2)/4,\ (3+\sqrt2)/4).
+\]
+ 因此，第一行的闭区间是归一化证书的有效定义域，尽管式~\eqref{ind:eq:base} 本身只要求 $s>0$。
+
+对每个剖面所在的行，将 $[s_0,s_1]$ 恰好等分成 $128$ 个子区间。在每个子区间上，
+按所列次序计算式~\eqref{sc:base-formulas}，采用尺度为 $Q_*=10^{12}$ 的区间算术，
+方法见第~\ref{sc:interval} 小节，然后求式~\eqref{sc:base-normalized} 中的平均值。
+所有带符号的剖面取值 $B(\eta m_D)$ 都是精确的有理数。
+表~\ref{sc:tab:profile-depths} 中的起始情形一列同时对全部 $128$ 个区间、三个集合及两种符号给出以下量的下界
+\begin{equation}\label{sc:base-column}
+ \left\lfloor10^4\left(
+ \inf\left[\frac18\sum_{i=0}^7h_i(1+\eta q_i)\right]
+                              -B(\eta m_D)\right)\right\rfloor.
+\end{equation}
+ 等价地，将 $10^4(\text{区间下界}-B(\eta m_D))$ 直接与所列整数比较。
+无须作近似的向下取整。向外舍入所得的 $128$ 个包围区间覆盖整行，包括两个端点。起始情形一列中的每个数值均为正，
+从而证明了不平衡情形下的式~\eqref{ind:eq:base}，进而证明了它对至多三个坐标的所有递增函数都成立。
+
+综合两点区域证书、剖面的符号与起始证书，就证明了引理~\ref{lem:scalar} 的所有断言。

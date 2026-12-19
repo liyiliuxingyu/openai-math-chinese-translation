@@ -1,0 +1,398 @@
+\section{大偏差}
+\label{sec:large-bias}
+
+最后一个偏差范围可直接估计。我们仍采用 $0\le\rho\le1$ 这一化简。
+与整个证明中的约定一致，$H(t)=\sqrt{1-t^2}$，期望按立方体上的均匀测度取，且
+\[
+ m=\E f,\qquad d=T_\rho f,\qquad h=H(m),\qquad
+ b=\E H(d),\qquad r=\rho^2=1-s^2.
+\]
+ 本节所有有限小数均表示精确的有理数。
+
+\begin{proposition}
+\label{prop:large-bias}
+若 $f:\{-1,1\}^n\to\{-1,1\}$ 满足 $0.74\le m<1$ 且 $0.84\le s\le1$，则
+\[
+ h-b\le1-s.
+\]
+\end{proposition}
+
+记 \(U=T_\rho\mathbf1_{\{f=-1\}}=(1-d)/2\)，
+则 \(H(d)=2\sqrt U\sqrt{1-U}\)。
+展开 \(\sqrt{1-U}\) 可将所需的 \(b\) 的下界化归为 \(\E U^{1/2}\) 的下界及高阶矩 \(\E U^{k+1/2}\)（\(k\ge1\)）的上界。
+它们分别由立方体上的反向与正向范数不等式给出。
+
+正向不等式属于 Bonami 和 Beckner~\cite{Bonami70,Beckner75} 的经典超压缩理论，
+反向不等式则由 Borell~\cite{Borell82} 给出。
+我们采用 Gross 的半群方法~\cite{Gross75}，
+由立方体上的对数 Sobolev 不等式推出这两个不等式。Mossel、Oleszkiewicz 和 Sen~\cite[式~(1.2) 和定理~1.10]{MOS13} 也在对数 Sobolev 常数为 $2$ 时给出了最优的反向时间常数。
+下面的证明明确给出均匀比特的归一化方式以及输入含零值时的极限论证。
+
+\subsection{立方体上的范数不等式}
+
+对有限概率空间上的正函数 $z$，记
+\[
+ \operatorname{Ent}(z)
+ =\E(z\log z)-(\E z)\log(\E z).
+\]
+ 回顾第~\ref{sec:preliminaries} 节的算子。在立方体上，令 $\E_i$ 仅对坐标 $i$ 取平均，
+并令 $D_i=I-\E_i$、$\mathcal N=\sum_iD_i$。利用这些自伴投影得
+\begin{equation}\label{lb:dirichlet}
+ \E v\mathcal N w=\sum_i\E(D_iv)(D_iw).
+\end{equation}
+ 特别地，若 $v_+,v_-$ 和 $w_+,w_-$ 分别为两个函数在一条坐标边上的取值，则该边的条件贡献为
+\[
+ \E_i[vD_iw]=\frac{(v_+-v_-)(w_+-w_-)}4.
+\]
+
+\begin{lemma}[立方体上的对数 Sobolev 不等式]
+\label{lb:log-sobolev}
+对均匀立方体上的每个正函数 $a$，有
+\begin{equation}\label{lb:entropy-bound}
+ \operatorname{Ent}(a^2)\le2\E a\mathcal Na.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+先考虑一个比特的情形。两端关于 $a$ 都是二次齐次的。除以 $\E a^2$ 并在必要时交换两个端点后，
+可设 $a_\pm^2=1\pm x$，其中 $0\le x<1$。于是熵等于
+\[
+ J(x)=\frac{(1+x)\log(1+x)+(1-x)\log(1-x)}2,
+\]
+ 而式\eqref{lb:entropy-bound} 的右端等于
+\[
+ \frac{(a_+-a_-)^2}{2}=1-\sqrt{1-x^2}.
+\]
+ 两个表达式在零点都为零。它们的导数满足
+\[
+ J'(x)=\operatorname{arctanh}x\le\frac{x}{\sqrt{1-x^2}}.
+\]
+ 事实上，右端减去左端的差在零点为零，且其导数为 $(1-x^2)^{-3/2}-(1-x^2)^{-1}\ge0$。
+积分便证明了单比特不等式，并给出了其中的常数 $2$。
+
+为完整起见，我们说明熵关于其正输入为凸函数。它在方向 $w$ 上的二阶变分为
+\[
+ \E\frac{w^2}{z}-\frac{(\E w)^2}{\E z}\ge0
+\]
+ 其中用到了 Cauchy--Schwarz 不等式。
+令 $\operatorname{Ent}_i$ 表示固定其余比特后在比特 $i$ 上的熵。利用精确分解
+\[
+ \operatorname{Ent}(z)
+ =\E\operatorname{Ent}_1(z)+\operatorname{Ent}(\E_1z)
+\]
+ 并对其余坐标作归纳得
+\begin{equation}\label{lb:tensorization}
+ \operatorname{Ent}(z)\le\sum_i\E\operatorname{Ent}_i(z).
+\end{equation}
+ 具体来看归纳步骤，对 $i\ne1$，由凸性得 $\operatorname{Ent}_i(\E_1z)\le\E_1\operatorname{Ent}_i(z)$，
+这是因为关于坐标 $1$ 的条件平均是以坐标 $i$ 为指标的两个正向量的凸组合。将单比特不等式应用于 $z=a^2$，
+对式\eqref{lb:tensorization} 的每一项都这样做，
+再利用式\eqref{lb:dirichlet} 对边能量求和即可。
+\end{proof}
+
+\begin{lemma}[立方体上的正向与反向范数界]
+\label{lb:norm-bounds}
+设 $u_0\ge0$ 是立方体上的实函数，$\tau\ge0$，且 $r=e^{-2\tau}$。
+对每个满足 $q>0$、$q\ne1$ 的指数，令 $p_q=1+r(q-1)$。则
+\begin{equation}\label{lb:norm-moments}
+ \E(T_{e^{-\tau}}u_0)^q
+ \begin{cases}
+ \displaystyle\le(\E u_0^{p_q})^{q/p_q},&q>1,\\[2pt]
+ \displaystyle\ge(\E u_0^{p_q})^{q/p_q},&0<q<1.
+ \end{cases}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+先设 $u_0$ 严格为正。噪声半群为 $T_{e^{-t}}=e^{-t\mathcal N}$，
+故 $u(t)=T_{e^{-t}}u_0$ 满足 $u'=-\mathcal Nu$。例如，可由以下事实得到这一恒等式。
+算子 $\mathcal N$ 将次数为 $j$ 的特征函数乘以 $j$，而噪声算子将它乘以 $e^{-tj}$。
+
+设边两端的正值为 $A>B$。对任意 $q>0$、$q\ne1$，在区间 $[B,A]$ 上应用 Cauchy--Schwarz 不等式得
+\begin{align*}
+ \frac4{q^2}(A^{q/2}-B^{q/2})^2
+ &=\left(\int_B^A t^{q/2-1}\,dt\right)^2\\
+ &\le(A-B)\int_B^A t^{q-2}\,dt
+ =\frac{(A-B)(A^{q-1}-B^{q-1})}{q-1}.
+\end{align*}
+ 最后一个商在 $0<q<1$ 时也为正。该不等式关于 $A,B$ 对称，二者相等时也由连续性成立。乘以边因子 $1/4$ 并求和得
+\begin{equation}\label{lb:power-energy}
+ \frac{\E u^{q-1}\mathcal Nu}{q-1}
+ \ge\frac4{q^2}\E u^{q/2}\mathcal N(u^{q/2}).
+\end{equation}
+
+为达到指定的终点指数 $q$，令指数沿如下路径变化
+\[
+ \theta(t)=1+(q-1)e^{2(t-\tau)},\qquad 0\le t\le\tau.
+\]
+ 这条路径保持为正，始终处在以 $1$ 为界且包含 $q$ 的那一侧，
+并满足 $\theta'=2(\theta-1)$、$\theta(0)=p_q$ 和 $\theta(\tau)=q$。
+对 $M(t)=\E u(t)^{\theta(t)}$，直接求导得
+\[
+ M'=\theta'\E(u^\theta\log u)
+       -\theta\E u^{\theta-1}\mathcal Nu.
+\]
+ 因此，约定 $\|u\|_\theta=(\E u^\theta)^{1/\theta}$ 在 $0<\theta<1$ 时也成立，则
+\begin{align}
+ \frac{d}{dt}\log\|u\|_\theta
+ &=\frac{\theta'}{\theta^2}
+      \frac{\operatorname{Ent}(u^\theta)}{M}
+      -\frac{\E u^{\theta-1}\mathcal Nu}{M}\notag\\
+ &=\frac{\theta-1}{M}
+   \left[
+    \frac2{\theta^2}\operatorname{Ent}(u^\theta)
+    -\frac{\E u^{\theta-1}\mathcal Nu}{\theta-1}
+   \right].\label{lb:norm-derivative}
+\end{align}
+ 将引理~\ref{lb:log-sobolev} 应用于 $u^{\theta/2}$，
+再结合式\eqref{lb:power-energy}，可知方括号内的量非正。因此导数在 $q>1$ 时非正，
+在 $0<q<1$ 时非负。积分后将所得范数不等式两端取正数 $q$ 次幂，
+便证明了式\eqref{lb:norm-moments}。对一般的 $u_0\ge0$，
+将此结果应用于 $u_0+\varepsilon$ 并令 $\varepsilon\downarrow0$。立方体是有限的，
+且所涉及的指数均为正，因而两端都连续地收敛。
+\end{proof}
+
+\subsection{化归为幂之和}
+
+\begin{proof}[命题~\ref{prop:large-bias} 的证明]我们先利用范数不等式估计一个由各阶矩组成的正项级数。
+然后在 $r$ 的四个区间上对其各项和尾和作一致估计。最后，通过精确的有理数估计说明所得的界在每个区间上都小于 $1-s$。
+
+当 $s=1$ 时，$\rho=0$ 且 $d=m$，故 $h-b=0$。因而可假设 $0.84\le s<1$，
+于是 $0<r\le0.2944$。记
+\[
+ p=\Pr(f=-1)=\frac{1-m}{2}\in(0,0.13],\qquad
+ U=T_\rho\mathbf1_{\{f=-1\}}=\frac{1-d}{2}.
+\]
+ 前面的逼近论证适用于这个示性函数输入。取极限后，有 $0\le U\le1$ 且 $H(d)=2\sqrt U\sqrt{1-U}$。
+
+对 $0\le z\le1$，以下二项式展开式的各系数为正
+\begin{equation}\label{lb:binomial}
+ 1-\sqrt{1-z}=\sum_{k\ge1}c_kz^k,\qquad
+ c_k=\frac{\binom{2k}{k}}{(2k-1)4^k},\qquad
+ c_1=\frac12,\quad
+ c_{k+1}=c_k\frac{k-1/2}{k+1}.
+\end{equation}
+ 通常的 Taylor 展开在 $z<1$ 时给出此恒等式。由正性并在 $z\uparrow1$ 时利用单调收敛性，
+得到 $\sum_{k\ge1}c_k=1$ 以及恒等式在 $z=1$ 处的成立性。于是
+\begin{equation}\label{lb:series-identity}
+ h-b
+ =2(\sqrt p-\E\sqrt U)
+  +2\sum_{k\ge1}c_k\bigl(\E U^{k+1/2}-p^{k+1/2}\bigr).
+\end{equation}
+ 可与期望交换次序，因为两项各自对应的级数都非负，且均以 $\sum_kc_k=1$ 为上界。
+在引理~\ref{lb:norm-bounds} 中取 $q=1/2$ 给出第一个期望的下界，
+取 $q_k=k+1/2$ 则给出其余各阶矩的上界。因此
+\begin{equation}\label{lb:series-bound}
+ h-b\le
+ 2\bigl[p^{1/2}-p^{1/(2-r)}\bigr]
+ +2\sum_{k\ge1}c_k
+ \left[p^{q_k/(1+r(q_k-1))}-p^{q_k}\right].
+\end{equation}
+
+右端每个方括号内的量都随 $p$ 在 $[0,0.13]$ 上递增。事实上，若 $1/2\le a<b$ 且 $p>0$，则
+\[
+ \frac{d}{dp}(p^a-p^b)\ge0
+ \quad\Longleftrightarrow\quad
+ p\le(a/b)^{1/(b-a)}.
+\]
+ 由于 $\log(b/a)\le(b-a)/a$，这个阈值至少为 $e^{-1/a}\ge e^{-2}>0.13$，
+其中最后的严格不等式也可由下文式\eqref{lb:log-brackets} 中建立的对数界得到。
+式\eqref{lb:series-bound} 中的指数具有上述次序，因为 $0<r<1$。所以，
+在其右端可将所有 $p$ 都换成 $p_*=13/100$。
+
+\subsection{四个噪声区间上的一致界}
+
+令 $L=\log(100/13)$ 和 $L_0=2041/1000$。为将 $p_*$ 的幂换成有理式，定义
+\begin{equation}\label{lb:exponential-envelope}
+ S_N(x)=\sum_{j=0}^N\frac{x^j}{j!},\qquad
+ E(z)=\frac1{S_{40}((51/25)z)}\quad(z\ge0).
+\end{equation}
+ 我们有如下精确的有理数比较
+\begin{equation}\label{lb:log-brackets}
+ \begin{split}
+ S_{15}\!\left(\frac{51}{25}\right)
+ +\frac{(51/25)^{16}}{16!\bigl(1-(51/25)/17\bigr)}
+ &<\frac{7691}{1000}<\frac{100}{13}\\
+ &<\frac{7698}{1000}
+ <S_{15}\!\left(\frac{2041}{1000}\right).
+ \end{split}
+\end{equation}
+ 当 $x=51/25$ 时，第 $15$ 次项之后的余项在 $e^x$ 的展开式中至多为 $x^{16}/[16!(1-x/17)]$，
+因为从第一个被略去的项起，相邻后一项与前一项的比至多为 $x/17<1$。
+在 $2041/1000$ 处的截断和小于完整的指数函数值。因此，式\eqref{lb:log-brackets} 证明了
+\begin{equation}\label{lb:rational-envelopes}
+ 2.04<L<2.041=L_0,\qquad
+ \sqrt{p_*}<0.361,\qquad p_*^z\le E(z)\quad(z\ge0).
+\end{equation}
+ 中间的不等式由 $0.361^2>0.13$ 得到。对最后一个不等式，
+有 $S_{40}(2.04z)\le e^{2.04z}\le e^{Lz}$，此处无须给出被略去的指数尾和的上界。
+
+固定以下四个区间之一
+\begin{equation}\label{lb:noise-intervals}
+ [\sigma_-,\sigma_+]
+ \in\{[0.84,0.88],[0.88,0.92],[0.92,0.96],[0.96,1]\},
+\end{equation}
+ 并令
+\[
+ \ell=1-\sigma_+^2,\qquad R=1-\sigma_-^2.
+\]
+ 对位于此区间内的 $s$，若 $s<1$，则 $0<r\le R$ 且 $r\ge\ell$。
+下文凡是分母中含 $\ell$ 的表达式，在 $\ell=0$ 时一律略去。
+
+首先令 $\delta=r/[2(2-r)]$，于是 $1/(2-r)=1/2+\delta$。
+由 $t\mapsto e^{-Lt}$ 的凸性可得梯形估计
+\[
+ \frac{2[p_*^{1/2}-p_*^{1/(2-r)}]}{1-s}
+ =\frac{2\sqrt{p_*}L}{1-s}\int_0^\delta e^{-Lt}\,dt
+ \le\sqrt{p_*}L\frac{1+s}{1+s^2}
+       \frac{1+p_*^\delta}{2}.
+\]
+ 这里用到了 $\delta/(1-s)=(1+s)/[2(1+s^2)]$。
+函数 $(1+s)/(1+s^2)$ 在 $s\ge0.84$ 时递减，因为其导数的分子为 $1-2s-s^2<0$。
+此外，$\delta$ 随 $r$ 递增，从而 $p_*^\delta\le p_*^{\ell/[2(2-\ell)]}$。
+利用式\eqref{lb:rational-envelopes}，将所得的有理数界定义为
+\begin{equation}\label{lb:B}
+ B=L_0(0.361)\frac{1+\sigma_-}{1+\sigma_-^2}
+       \frac{1+E(\ell/[2(2-\ell)])}{2}.
+\end{equation}
+
+接下来，估计其余每个差除以 $r$ 所得的量。对 $q=q_k=k+1/2$，令
+\[
+ z_q(t)=\frac q{1+t(q-1)},\qquad
+ a=z_q(R),\qquad b_1=z_q(\ell),\qquad
+ F_q(t)=p_*^{z_q(t)}-p_*^q.
+\]
+ 对每个 $q\ge3/2$ 及 $0\le t\le R\le184/625$，所用的指数均满足
+\begin{equation}\label{lb:exponent-range}
+ z_q(t)\ge\frac{3/2}{1+(184/625)/2}
+ =\frac{625}{478}>1.3.
+\end{equation}
+ 为验证第一个不等式，注意 $z_q(t)$ 关于 $t$ 递减而关于 $q$ 递增，因为 $t<1$。由 $L>2.04$，
+函数 $z p_*^z$ 和 $z^2p_*^z$ 在 $z\ge1.3$ 时都严格递减，
+它们的导数符号分别与 $1-Lz$ 和 $2-Lz$ 相同。
+
+对 $F_q(r)/r$ 有三个有用的估计。
+\begin{enumerate}
+ \item 求导得
+\[
+ F_q'(t)=L(1-1/q)z_q(t)^2p_*^{z_q(t)}.
+\]
+ 由于 $F_q(0)=0$，且 $z_q(t)\ge a$ 对 $0\le t\le r$ 成立，故积分并利用刚证明的递减性得
+\[
+ \frac{F_q(r)}r\le L_0(1-1/q)a^2E(a).
+\]
+ \item 若 $\ell>0$，则舍去作为减数的幂，并利用 $r\ge\ell$，得到直接估计
+\[
+ \frac{F_q(r)}r\le\frac{p_*^{z_q(r)}}{\ell}
+ \le\frac{E(a)}\ell.
+\]
+ \item 对指数积分后再用梯形界，记 $z=z_q(r)$，得到
+\begin{align*}
+ \frac{F_q(r)}r
+ &=\frac Lr\int_z^q p_*^t\,dt
+ \le\frac{L(q-z)}{2r}(p_*^z+p_*^q)\\
+ &=\frac{L(q-1)}2\bigl[zp_*^z+zp_*^q\bigr]
+ \le\frac{L_0(q-1)}2\bigl[aE(a)+b_1E(q)\bigr].
+\end{align*}
+ 此处 $q-z=r(q-1)z$，第一项用到了 $zp_*^z$ 的递减性及 $z\ge a$，第二项用到了 $z\le b_1$。
+\end{enumerate}
+ 因而对 $1\le k\le10$，有
+\begin{equation}\label{lb:Bk}
+ \begin{split}
+ \frac{F_{q_k}(r)}r\le B_k:=\min\biggl\{&
+ L_0(1-1/q_k)a^2E(a),\;
+ \frac{E(a)}\ell,\\
+ &\frac{L_0(q_k-1)}2[aE(a)+b_1E(q_k)]
+ \biggr\}.
+ \end{split}
+\end{equation}
+
+对于尾和，令
+\begin{equation}\label{lb:Btail}
+ a_{11}=\frac{23/2}{1+R(21/2)},\qquad
+ B'=\min\left\{L_0a_{11}^2E(a_{11}),\;
+                   \frac{E(a_{11})}\ell\right\}.
+\end{equation}
+ 当 $k\ge11$ 时，$z_{q_k}(R)\ge a_{11}$，这仍然是因为相应的量随 $q$ 递增。因此，
+在 $F_q(r)/r$ 的第一个估计中使用 $1-1/q\le1$，即可得到上界 $L_0a_{11}^2E(a_{11})$。
+这里先利用了 $z^2p_*^z$ 的递减性，再将幂换成 $E$。同理，直接估计以 $E(a_{11})/\ell$ 为上界。
+这就证明了 $F_{q_k}(r)/r\le B'$ 对每个 $k\ge11$ 成立。在以 $1$ 为右端点的区间中，
+只使用第一个尾和估计，不会出现除以零的情形。
+
+最后定义
+\begin{equation}\label{lb:finite-tail-sums}
+ \begin{split}
+ S&=\sum_{k=1}^{10}c_k B_k,\qquad
+ T=\left(1-\sum_{k=1}^{10}c_k\right)B',\\
+ C&=B+2(1+\sigma_+)(S+T).
+ \end{split}
+\end{equation}
+ 由于 $r/(1-s)=1+s\le1+\sigma_+$，
+由式~\eqref{lb:series-bound}、式\eqref{lb:B}、式\eqref{lb:Bk} 和式\eqref{lb:Btail} 得
+\begin{equation}\label{lb:final-reduction}
+ \frac{h-b}{1-s}\le C.
+\end{equation}
+
+\subsection{精确的有理数计算}
+
+下面给出最后核验所用的系数数据和计算方法。式\eqref{lb:binomial} 中前十个系数及余下系数的总和恰为
+\begin{align}
+ (c_1,\ldots,c_{10})
+ &=\left(\frac12,\frac18,\frac1{16},\frac5{128},\frac7{256},
+ \frac{21}{1024},\frac{33}{2048},\frac{429}{32768},
+ \frac{715}{65536},\frac{2431}{262144}\right),\notag\\
+ 1-\sum_{k=1}^{10}c_k&=\frac{46189}{262144}.
+ \label{lb:coefficient-data}
+\end{align}
+ 对有理数 $x$，完全用有理数运算计算 $S_N(x)$ 时，从 $t_0=1$ 出发，
+依次取 $t_j=t_{j-1}x/j$，然后求和 $t_0+\cdots+t_N$。
+这样即可算出两个 $15$ 阶比较（式\eqref{lb:log-brackets}）以及所有 $40$ 阶表达式（式\eqref{lb:exponential-envelope}）。
+代入式\eqref{lb:B} 至式\eqref{lb:finite-tail-sums}，
+仅使用有理数乘法、加法、除法与比较便得到表~\ref{lb:arithmetic-table}。
+式\eqref{lb:Bk} 或式\eqref{lb:Btail} 中的最小值通过比较各有理数候选值确定。
+分母为 $\ell$ 的候选值在 $\ell=0$ 时排除。
+
+表中的 $\overline B=\lceil10^9 B\rceil$、$\overline S=\lceil10^9 S\rceil$ 和 $\overline T=\lceil10^9 T\rceil$ 均为\emph{整数}。
+因此，该表也给出了更简单的有理数上界
+\begin{equation}\label{lb:rounded-total}
+ C\le\frac{\overline B+
+                2(1+\sigma_+)(\overline S+\overline T)}{10^9}.
+\end{equation}
+ 对于分母为正的精确分数 $x=A/D$，所需的向上取整值为 $\lceil10^9A/D\rceil$，通过整数除法计算。因此，
+包括舍入步骤在内，整个计算过程都不涉及浮点运算。
+随文的可执行程序 \texttt{verification/large\_bias.py} 核对这些系数数据、对数的上下界、表中每个数值和最后的比较。
+
+\begin{table}[htbp]
+ \centering
+ \small
+ \setlength{\tabcolsep}{4pt}
+ \begin{tabular}{@{}cccrrrc@{}}
+  \toprule
+  $[\sigma_-,\sigma_+]$ & $\ell$ & $R$
+  & $\overline B$ & $\overline S$ & $\overline T$ & 上界\\
+  \midrule
+  $[0.84,0.88]$ & $141/625$ & $184/625$ &
+  $746521967$ & $60049597$ & $2525240$ & $0.982$\\
+  $[0.88,0.92]$ & $96/625$ & $141/625$ &
+  $748896408$ & $56019174$ & $1084482$ & $0.969$\\
+  $[0.92,0.96]$ & $49/625$ & $96/625$ &
+  $750555827$ & $51401364$ & $283275$ & $0.954$\\
+  $[0.96,1]$ & $0$ & $49/625$ &
+  $751524751$ & $46967364$ & $36923$ & $0.940$\\
+  \bottomrule
+ \end{tabular}
+ \caption{有理数界的精确向上取整值。式\eqref{lb:rounded-total} 中的表达式在每一行都严格小于最后一列的值。}
+ \label{lb:arithmetic-table}
+\end{table}
+
+为明确写出最后的算术运算，式\eqref{lb:rounded-total} 的四个右端依次为
+\begin{gather*}
+ \frac{24545083853}{25000000000}<\frac{982}{1000},\qquad
+ \frac{3025545147}{3125000000}<\frac{969}{1000},\\
+ \frac{23828990297}{25000000000}<\frac{954}{1000},\qquad
+ \frac{939541899}{1000000000}<\frac{940}{1000}.
+\end{gather*}
+ 所列的每个上界都严格小于 $1$。四个区间覆盖 $0.84\le s<1$，
+所以式\eqref{lb:final-reduction} 证明了 $h-b\le1-s$ 在所声称的整个范围内成立。
+结合已处理的端点 $s=1$，证明完毕。
+\end{proof}
