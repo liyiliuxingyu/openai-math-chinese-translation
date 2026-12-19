@@ -59,8 +59,9 @@
 | [0049](batches/0049.json) | [带系数 Čech 复形的交替化、遗忘函子与线性](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/CoefficientCech/) | 20 | 20 | 40 |
 | [0050](batches/0050.json) | [上同调的有限性、闭下降与凝聚层](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 38 |
 | [0051](batches/0051.json) | [凝聚层的扭转、上同调的比较与有向覆盖](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 41 |
+| [0052](batches/0052.json) | [光滑模型、标架相容性及张量作用](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 40 |
 
-已纳入 **4,798** 个文件，其中 2,803 个含中文译文，共译 **11,252** 处注释。另有 207,505 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **4,818** 个文件，其中 2,823 个含中文译文，共译 **11,292** 处注释。另有 207,485 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
@@ -108,6 +109,7 @@
 - 第 0049 批（2026-12-19）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/CoefficientCech/)，新增 40 处译注。核对 4,758 份副本与上游 Git 对象，另核对 731 份批次原件。15 项测试通过。本批 20 份尚缺译库内依赖，均未验证编译，未运行 Comparator。下次从 CoefficientCech/ZariskiLinearity.lean 开始。
 - 第 0050 批（2026-12-19）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 38 处译注。核对 4,778 份副本与上游 Git 对象，另核对 751 份批次原件。15 项测试通过。本批 20 份尚缺译库内依赖，均未验证编译，未运行 Comparator。下次从 Coherent/OpenComparisonSpan.lean 开始。
 - 第 0051 批（2026-12-19）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 41 处译注。核对 4,798 份副本与上游 Git 对象，另核对 771 份批次原件。15 项测试通过。新增本批 ColimitDirectedCover 和第 0036 批中依赖它的 Cartesian/DiagramGluing 两个常规编译目标。其余 19 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 Common/OpenCover.lean 开始。
+- 第 0052 批（2026-12-19）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 40 处译注。核对 4,818 份副本与上游 Git 对象，另核对 791 份批次原件。15 项测试通过。新增本批 Common/PullbackRecoveryIso、CompatibleScalarTensorMap、CompatibleTensorScalarAction 和第 0028 批中依赖前者的 Base/ChangedComparisonIso 四个常规编译目标。其余 17 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 CompletionCokernelEq.lean 开始。
 
 ## 编译实测
 
@@ -137,6 +139,7 @@
 - [第 0048 批编译记录](validation/0048.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50494997621/job/155805711874)。固定工具链下 59 个目标均通过。本批新增 TensorMaps、TensorScalarCompatibility 通过，另 18 份未验证。第 0011–0048 批共 711 份，58 份编译通过，653 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0049 批编译记录](validation/0049.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50497845581/job/155814345625)。固定工具链下 59 个目标均通过。该次复编沿用上批目标。本批未增加目标，20 份均未验证。第 0011–0049 批共 731 份，58 份编译通过，673 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0050 批编译记录](validation/0050.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50501420885/job/155825413175)。固定工具链下 59 个目标均通过。该次复编沿用上批目标。本批未增加目标，20 份均未验证。第 0011–0050 批共 751 份，58 份编译通过，693 份未验证。另有 RootAlias 通过。未运行 Comparator。
+- [第 0051 批编译记录](validation/0051.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50504505350/job/155834922734)。固定工具链下 61 个目标均通过。本批 ColimitDirectedCover 及第 0036 批 Cartesian/DiagramGluing 首次通过。本批另 19 份未验证。第 0011–0051 批共 771 份，60 份编译通过，711 份未验证。另有 RootAlias 通过。未运行 Comparator。
 
 ## 核对与接续
 
@@ -176,7 +179,7 @@ python3 batch.py extract --upstream /path/to/math --prefix OAI/ --limit 10 --out
 
 在生成的 JSON 中填写每条注释的 `zh`。保留换行、空行、Markdown 结构、标识符、数式、链接与原有署名。遇到公式、数字或文字与声明不符时，先核对相应 Lean 代码，并记录歧义。不要改动原文或添加占位译文。
 
-- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0051 批结束时共核对 323 处，按合并空白后的英文全文去重为 11 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
+- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0052 批结束时共核对 324 处，按合并空白后的英文全文去重为 11 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
 - `keep` 非空时原样保留。许可头与正文混排、嵌套注释等特殊情形需单独复核。
 - 只含记号或代码的注释可以把 `zh` 留空，并在 `reason` 中填“纯公式”“纯符号”或“纯代码”。有可译正文时必须填写译文。
 - 原文件没有注释时，保留空的注释数组。写入时逐字节复制该文件。

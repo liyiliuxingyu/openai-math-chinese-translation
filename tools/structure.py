@@ -252,6 +252,50 @@ def fourier_sectors(diagram):
         raise ValueError("Fourier sector legend changed")
 
 
+def tensor_labels(source, translated):
+    """0251. Keep quantifiers, directions, slot labels and bare stage numbers."""
+    labels = {
+        'gates': '个门',
+        'depth': '的深度',
+        'if $L,R$ are monomial of width $|A|$': '若 $L,R$ 均为宽度 $|A|$ 的单项矩阵',
+        'if $|A|=|B|$': '若 $|A|=|B|$',
+        'for every ': '对每个 ',
+        'for every used pattern ': '对用到的每个模式 ',
+        'for all $r$ and all ': '对所有 $r$ 及所有 ',
+        'on each pair ': '作用于每一对 ',
+        'to': '到',
+        'for some ': '对某个 ',
+    }
+    notes = re.compile(r"\\(text|hbox)\{([^{}]*)\}")
+    if [(kind, labels.get(x)) for kind, x in notes.findall(source)] != notes.findall(translated):
+        raise ValueError("Tensor conditions, quantifiers or units changed")
+    figures = {
+        'gather $P_t$': '汇集 $P_t$',
+        '$J$: $k_i$ copies of each $A_i$': '$J$ 中各有 $k_i$ 份 $A_i$',
+        'scatter $P_t^{-1}$': '分发 $P_t^{-1}$',
+        'Identity spectators may carry arbitrary data.': '恒等块中不参与运算的连线可携带任意数据。',
+        'Every wire outside the called tuples is fixed after scattering.': '分发后，被调用的各元组之外的每条连线均保持不动。',
+        'early $\\mathcal E$': '前段 $\\mathcal E$',
+        '{middle}': '{中段}',
+        'tail $\\mathcal B$': '尾段 $\\mathcal B$',
+        'support of $\\widehat R-I$': '$\\widehat R-I$ 的支集',
+        '$Y_1$ on $j=j_0$': '$Y_1$ 作用于 $j=j_0$',
+        '$Y_2$ on $i=i_0$': '$Y_2$ 作用于 $i=i_0$',
+        'shared coordinate $(i_0,j_0)$': '共用坐标 $(i_0,j_0)$',
+    }
+    diagrams = TIKZ.findall(source)
+    for before, after in figures.items():
+        diagrams = [s.replace(before, after) for s in diagrams]
+    if diagrams != TIKZ.findall(translated):
+        raise ValueError("Tensor labels, ports or diagrams changed")
+    tables = re.compile(r"\\begin\{tabular\}(.*?)\\end\{tabular\}", re.S)
+    header = "Stage & $Y$ list & $X$ list"
+    zh_header = "阶段 & $Y$ 序列 & $X$ 序列"
+    rows = [" ".join(x.split()).replace(header, zh_header) for x in tables.findall(source)]
+    if rows != [" ".join(x.split()) for x in tables.findall(translated)]:
+        raise ValueError("Pivot stages, bases or determinants changed")
+
+
 def fourier_annotations(source, translated):
     """0250. Preserve order of the updates, gate roles, endpoints and cost units."""
     labels = {
@@ -1030,6 +1074,12 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if ("sections/04-packing-prices.tex" in en and "sections/07-pivots.tex" in en
+                and "sections/08-reflection.tex" in en and name.startswith("sections/")):
+            try:
+                tensor_labels(a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if ("sections/synchronization.tex" in en and "sections/network.tex" in en
                 and "sections/synthesis.tex" in en and name.startswith("sections/")):
             try:

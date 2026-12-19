@@ -1,0 +1,354 @@
+\section{主元变换与稠密双坐标块的价格}
+\label{pivot:sec:pivots}
+
+本节始终假设不存在有限节省，$p$ 是 \cref{thm:prices} 中的价格函数。
+由 \cref{price:word-bounds}，补入单位块不改变价格，每个非平凡初等坐标错切的价格为一，
+每个可逆双坐标矩阵的价格至多为二。
+
+\subsection{一般主元不等式}
+
+\begin{samepage}
+\begin{lemma}[主元不等式]
+\label{lem:pivot-bound}
+设
+\[
+ K=\begin{pmatrix}A&C\\ B&D\end{pmatrix}\in\GL_{n+r}(\C),
+ \qquad A\in\GL_n(\C),\quad D\in\GL_r(\C).
+\]
+将 $K$ 的作用写成 $(x,z_{\rm in})\mapsto(x',z_{\rm out})$。
+映射 $(x,z_{\rm out})\mapsto(x',z_{\rm in})$ 由以下可逆矩阵给出。
+\begin{equation}\label{pivot:eq:pivot-matrix}
+ \widetilde K=
+ \begin{pmatrix}
+ A-CD^{-1}B&CD^{-1}\\
+ -D^{-1}B&D^{-1}
+ \end{pmatrix},
+ \qquad p(\widetilde K)\le p(K)+4r.
+\end{equation}
+\end{lemma}
+\end{samepage}
+
+\begin{proof}
+解方程 $z_{\rm out}=Bx+Dz_{\rm in}$ 即得所列公式。其行列式为 $\det A/\det D$，
+对 $D^{-1}$ 取舒尔补即可看出这一点，故该矩阵可逆。关于主元变换的两个假设都有用处。$D$ 的可逆性使方程可解，
+而 $A$ 的可逆性使所得的转换可逆。
+
+我们将这个求解过程实现为可应用 \cref{thm:feedback} 的反馈运算。用数据 $(x,y)$，
+两个分量的宽度分别为 $n,r$，另用状态 $z$，宽度为 $r$。首先对 $r$ 对坐标 $(y_i,z_i)$ 分别应用矩阵
+\[
+ P_\beta=\begin{pmatrix}\beta&1\\1&1\end{pmatrix},
+ \qquad (\widehat y,z_{\rm in})=(\beta y+z,y+z).
+\]
+接着，将 $K$ 作用于 $(x,z_{\rm in})$，保持 $\widehat y$ 不动。最后应用
+\[
+ Q_\beta=\begin{pmatrix}1&1-\beta\\1&-\beta\end{pmatrix}
+ \quad\hbox{作用于每一对 }(\widehat y_i,z_{{\rm out},i}),
+\]
+输出为 $(y',z')$。记完整单元为 $\mathcal K_\beta$，
+它将 $(x,y,z)$ 映到 $(x',y',z')$。
+由于 $\det P_\beta=\beta-1$ 且 $\det Q_\beta=-1$，故只要 $\beta\ne1$，
+该单元就可逆，且
+\begin{equation}\label{pivot:eq:cell-price}
+ p(\mathcal K_\beta)\le p(K)+4r.
+\end{equation}
+将此单元按数据与状态分块，得到
+\begin{equation}\label{pivot:eq:beta-cell}
+ \mathcal K_\beta=
+ \left(
+ \begin{array}{cc|c}
+ A&C&C\\
+ (1-\beta)B&\beta\Id_r+(1-\beta)D&\Id_r+(1-\beta)D\\ \hline
+ -\beta B&\beta(\Id_r-D)&\Id_r-\beta D
+ \end{array}
+ \right).
+\end{equation}
+其直接数据块
+\[
+ M_\beta=
+ \begin{pmatrix}A&C\\(1-\beta)B&\beta\Id_r+(1-\beta)D\end{pmatrix}
+\]
+的行列式是多项式，且有 $M_0=K$。因而精确的一般性条件为
+\begin{equation}\label{pivot:eq:beta-exceptions}
+ \beta\notin\{0,1\}\cup
+ \{b\in\C:\det M_b=0\}.
+\end{equation}
+这只排除了有限多个数，故可以选取这样的 $\beta$。当反馈参数为一时，
+反馈分母为 $\Id_r-(\Id_r-\beta D)=\beta D$，它可逆。
+
+事实上，用条件 $z=z'$ 闭合状态连线，
+便从 $z'=\beta y+z-\beta z_{\rm out}$ 强制得到 $z_{\rm out}=y$。因此
+\[
+ y'=\beta y+z+(1-\beta)z_{\rm out}=y+z=z_{\rm in}.
+\]
+故作用在 $(x,y)$ 上的反馈输出映射恰好是 $\widetilde K$，前面已经证明它可逆。
+完整单元、它的直接块、反馈分母及输出都满足 \cref{thm:feedback} 的假设。
+由该定理及 \cref{pivot:eq:cell-price} 得到所述不等式。
+\end{proof}
+
+数据块为空时有 $\widetilde K=D^{-1}$，由求逆对称性立即得到不等式。主元块为空则不作任何改变。若任一块宽度为零，就采用这些约定。
+
+\subsection{共用一个坐标与精确的标量主元变换}
+
+\begin{lemma}[交于一个坐标]
+\label{pivot:lem:one-port}
+设对 $Y_1\in\GL_a(\C)$ 作一次调用后，紧接着对 $Y_2\in\GL_b(\C)$ 作一次调用，
+两者的有序坐标集恰有一个公共坐标。若 $P$ 是它们在这两个集合的并集上的乘积，则
+\[
+ p(P)=p(Y_1)+p(Y_2).
+\]
+另添任意多个恒等坐标，此等式仍成立。
+\end{lemma}
+
+\begin{proof}
+设共用坐标分别占据端口 $i_0$（属于 $Y_1$）和端口 $j_0$（属于 $Y_2$）。
+用 $(i,j)\in\{1,\ldots,a\}\times\{1,\ldots,b\}$ 为张量网格编号。
+实现 $Y_1\otimes Y_2$ 的常规词先将 $Y_1$ 作用于每条固定 $j$ 的纤维，
+再将 $Y_2$ 作用于每条固定 $i$ 的纤维。任一阶段内各次调用的坐标集都互不相交，
+故在第一阶段将 $j=j_0$ 的调用放在最后，在第二阶段将 $i=i_0$ 的调用放在最前。这相邻的两次调用恰按规定将两个端口视为同一个端口，
+具体地，把端口 $i$（属于 $Y_1$）送到 $(i,j_0)$，
+把端口 $j$（属于 $Y_2$）送到 $(i_0,j)$。\Cref{pivot:fig:tensor-grid} 展示了为这相邻的两次调用选定的纤维及它们唯一的共用坐标。
+
+这两条纤维的并集含有 $a+b-1$ 个坐标。在其余所有网格坐标上，两次调用的乘积是恒等变换，因而这段连续子乘积与下式置换共轭。
+\[
+ P\oplus\Id_{ab-(a+b-1)}
+   =P\oplus\Id_{(a-1)(b-1)}.
+\]
+由精确的直和法则，其价格为 $p(P)$，即使补入的块为空也一样。在张量词中将这两次调用看成一组，得到
+\[
+ b\,p(Y_1)+a\,p(Y_2)
+ =p(Y_1\otimes Y_2)
+ \le (b-1)p(Y_1)+(a-1)p(Y_2)+p(P).
+\]
+故 $p(P)\ge p(Y_1)+p(Y_2)$。对补入单位块的两次调用应用乘积次可加性，即得反向不等式。
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=.78]
+ \fill[black!9] (2.65,.65) rectangle (3.35,4.35);
+ \fill[black!17] (.65,1.65) rectangle (5.35,2.35);
+ \draw[dashed] (2.65,.65) rectangle (3.35,4.35);
+ \draw (.65,1.65) rectangle (5.35,2.35);
+ \foreach \i in {1,...,4} {
+   \foreach \j in {1,...,5} {
+     \fill[white] (\j,\i) circle (.075);
+     \draw (\j,\i) circle (.075);
+   }
+ }
+ \fill (3,2) circle (.11);
+ \node at (3,4.8) {$Y_1$ 作用于 $j=j_0$};
+ \node[anchor=west] at (5.65,2) {$Y_2$ 作用于 $i=i_0$};
+ \node at (3,.1) {共用坐标 $(i_0,j_0)$};
+ \draw[->] (3,.45)--(3,1.8);
+\end{tikzpicture}
+\caption{所选的两条张量纤维恰共用一个坐标。相应两次调用的乘积保持十字形之外的 $(a-1)(b-1)$ 个坐标不动。张量词中的其他调用均在这相邻的两次调用之前或之后。}
+\label{pivot:fig:tensor-grid}
+\end{figure}
+
+\begin{lemma}[标量主元变换下的不变性]
+\label{lem:scalar-pivot}
+在 \cref{lem:pivot-bound} 的假设下，若 $r=1$，则 $p(\widetilde K)=p(K)$。
+\end{lemma}
+
+\begin{proof}
+记 $D=d\ne0$。对每个正整数 $\ell$，用 $\ell$ 份 $K$，
+配以彼此独立的新数据组 $x_1,\ldots,x_\ell$，每组宽度为 $n$，另有一个共用的状态坐标。按时间顺序，递推式为
+\begin{equation}\label{pivot:eq:chain-forward}
+ y_j=Ax_j+Cw_{j-1},\qquad
+ w_j=Bx_j+dw_{j-1},\qquad 1\le j\le\ell.
+\end{equation}
+令 $\mathcal C_\ell$ 将 $(x_1,\ldots,x_\ell,w_0)$ 映到 $(y_1,\ldots,y_\ell,w_\ell)$。
+每次延长链时，都把原有的链看成一个只作用在原有数据组及其唯一状态坐标上的矩阵。下一个数据组位于这个集合之外，
+故与下一次调用的交集恰为这一个状态坐标。原有的链所保持不动的坐标仍属于原来的集合，不给它添加张量网格证明中补入的任何坐标。
+用 \cref{pivot:lem:one-port} 作归纳得到
+\begin{equation}\label{pivot:eq:forward-chain-price}
+ p(\mathcal C_\ell)=\ell p(K).
+\end{equation}
+
+整条链是可逆调用的乘积，故可逆。其状态到状态的块为 $d^\ell$，直接数据块则为分块下三角形，其对角块为 $A$。事实上，
+其 $(j,i)$ 块在 $i<j$ 时为 $Cd^{j-1-i}B$，而 $i>j$ 时相应的块为零。
+因此，\cref{lem:pivot-bound} 所要求的两个块对每个 $\ell$ 都可逆。
+
+对边界状态作主元变换，意味着给定 $w_\ell$ 而要求出 $w_0$。精确的反向递推式为
+\begin{equation}\label{pivot:eq:chain-backward}
+ w_{j-1}=d^{-1}w_j-d^{-1}Bx_j,\qquad
+ y_j=(A-Cd^{-1}B)x_j+Cd^{-1}w_j.
+\end{equation}
+因此，作主元变换后的链 $\widetilde{\mathcal C}_\ell$ 由若干份 $\widetilde K$ 按 $j=\ell,\ldots,1$ 的顺序构成，
+仍用各自的新数据组及一个共用状态。同样的交集论证给出
+\begin{equation}\label{pivot:eq:reverse-chain-price}
+ p(\widetilde{\mathcal C}_\ell)=\ell p(\widetilde K).
+\end{equation}
+令 $S=A-Cd^{-1}B$。由于 $\det K=d\det S$，故矩阵 $S$ 可逆。
+反向链的状态块为 $d^{-\ell}$，直接数据块按时间顺序呈上三角形，对角块为 $S$，等价地，按时间逆序它呈下三角形。
+它的整体矩阵也可逆。因此 \cref{lem:pivot-bound} 既适用于正向链，也适用于反向链。
+对反向链作主元变换就回到正向链，故
+\[
+ \ell p(\widetilde K)\le\ell p(K)+4,
+ \qquad
+ \ell p(K)\le\ell p(\widetilde K)+4.
+\]
+等价地，$|p(\widetilde K)-p(K)|\le4/\ell$ 对每个 $\ell$ 成立。
+令 $\ell$ 趋于无穷即证得等式。先前的主元不等式对每个有限矩阵都是精确的断言，
+因而这一论证无须关于不断增大的数据宽度的一致估计。
+\end{proof}
+
+\begin{corollary}[交换两个基向量]
+\label{pivot:cor:basis-exchange}
+设 $U=(u_1,\ldots,u_n,u_*)$ 和 $V=(v_1,\ldots,v_n,v_*)$ 是同一个线性形式空间的两组有序基，
+把每个序列视为由其各线性形式组成的列向量，并设
+\[
+ V=KU,\qquad K=\begin{pmatrix}A&C\\B&d\end{pmatrix}.
+\]
+交换后得到的两个序列
+\[
+ U'=(u_1,\ldots,u_n,v_*),\qquad
+ V'=(v_1,\ldots,v_n,u_*)
+\]
+都是基，当且仅当 $d\ne0$ 且 $\det A\ne0$。此时，
+转换 $U\mapsto V$ 与 $U'\mapsto V'$ 的价格相同。从两组基中各任选一个基向量，
+只要将所选基向量分别重排至末位，这个断言就适用。
+\end{corollary}
+
+\begin{proof}
+相对于 $U$，两个序列 $U'$ 和 $V'$ 的系数矩阵分别为
+\[
+ \begin{pmatrix}\Id_n&0\\ B&d\end{pmatrix},\qquad
+ \begin{pmatrix}A&C\\0&1\end{pmatrix},
+\]
+行列式分别为 $d$ 和 $\det A$。这恰好给出所述判据。当二者都非零时，
+从前一组基到后一组基的转换由取标量主元的 \cref{pivot:eq:pivot-matrix} 给出。
+应用 \cref{lem:scalar-pivot} 即可。重排的价格为零。
+\end{proof}
+
+\subsection{四个线性形式与稠密双坐标块的上界}
+
+\begin{lemma}[稠密双坐标块的价格]
+\label{lem:pair-price}
+任何所有表项均非零的可逆 $2\times2$ 矩阵的价格至多为 $3/2$。特别地，
+\begin{equation}\label{pivot:eq:pair-bound}
+ p\left(\begin{pmatrix}1&1\\1&u\end{pmatrix}\right)
+ \le\frac32\qquad (u\in\C\setminus\{0,1\}).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对双坐标矩阵 $H$，张量法则写成 $p(H\otimes H)=4p(H)$。因此我们要找一个价格至多为六的四坐标映射，
+使它经单项变换后成为一个张量平方。下文的两次错切与基向量交换将此映射化为恒等映射的秩一扰动，从而显式给出所需的单项变换。
+
+固定 $\lambda\in\C\setminus\{0,1\}$ 及四个线性无关的线性形式 $a,b,c,d$。我们先估计以下转换的价格。
+\[
+ Y^{(0)}=(a,b,c,d)\quad\hbox{到}\quad
+ X=(a+b,b+c,c+d,d+\lambda a).
+\]
+其矩阵为 $\Id_4+J$，其中
+\[
+ J=\begin{pmatrix}
+ 0&1&0&0\\0&0&1&0\\0&0&0&1\\\lambda&0&0&0
+ \end{pmatrix},\qquad J^4=\lambda\Id_4.
+\]
+这里 $J$ 为单项矩阵，因为 $\lambda\ne0$，而
+\[
+ (\Id_4+J)(\Id_4-J+J^2-J^3)=(1-\lambda)\Id_4
+\]
+表明 $\Id_4+J$ 可逆。取参数为一，将 \cref{thm:feedback} 应用于
+\[
+ \mathcal L=\begin{pmatrix}\Id_4&J\\\Id_4&0\end{pmatrix}.
+\]
+这个完整单元可逆，直接块与反馈分母都是单位矩阵，输出为 $\Id_4+J$。为实现 $\mathcal L$，
+先用一个单项矩阵将 $(h,l)$ 映到 $(h,Jl)$，再将 $h_i$ 分别加到四对坐标中相应一对的第二个坐标上，
+最后交换两个块。因此有
+\begin{equation}\label{pivot:eq:four-start}
+ p(\Id_4+J)\le p(\mathcal L)\le4.
+\end{equation}
+
+我们用两次错切及符合条件的交换改变 $Y$ 一侧的第一项和第三项。为了清楚起见，下面列出所有中间序列。置
+\[
+ X_b=(a+b,b,c+d,d+\lambda a),\qquad
+ X_d=(a+b,b+c,c+d,d).
+\]
+最后两列中的每个行列式都由相对于原有序基 $(a,b,c,d)$ 的系数行计算而得。
+\begin{center}
+\small
+\begin{tabular}{@{}c l c c c@{}}
+\toprule
+阶段 & $Y$ 序列 & $X$ 序列 & $\det Y$ & $\det X$\\
+\midrule
+0 & $(a,b,c,d)$ & $X$ & $1$ & $1-\lambda$\\
+1 & $(a,b+c,c,d)$ & $X_b$ & $1$ & $1$\\
+2 & $(a+b+c,b+c,c,d)$ & $X_b$ & $1$ & $1$\\
+3 & $(a+b+c,b,c,d)$ & $X$ & $1$ & $1-\lambda$\\
+4 & $(a+b+c,b,c,d+\lambda a)$ & $X_d$ & $1$ & $1$\\
+5 & $(a+b+c,b,c+d+\lambda a,d+\lambda a)$ & $X_d$ & $1$ & $1$\\
+6 & $(a+b+c,b,c+d+\lambda a,d)$ & $X$ & $1-\lambda$ & $1-\lambda$\\
+\bottomrule
+\end{tabular}
+\end{center}
+步骤 $0\to1$ 和 $2\to3$ 交换两边的第二项，步骤 $3\to4$ 和 $5\to6$ 交换两边的第四项。
+步骤 $1\to2$ 把第二项（在 $Y$ 中）加到第一项上，步骤 $4\to5$ 把第四项加到第三项上。这是仅有的两次错切。
+表中的行列式证明每个序列都是一组基，每次交换两侧的序列也都如此。直接作初等行变换也能得出这一结论。
+故四次交换均可应用 \cref{pivot:cor:basis-exchange}。用一次错切把源基由 $Y$ 变为 $EY$，
+相应的转换矩阵就从 $T$ 变为 $TE^{-1}$，价格至多增加一。结合 \cref{pivot:eq:four-start}，
+这证明从最后的 $Y$ 序列到 $X$ 的转换价格至多为六。
+
+将这两个最终序列重排为
+\[
+ \overline Y=(a+b+c,b,d,c+d+\lambda a),\qquad
+ \overline X=(b+c,b+a,d+\lambda a,c+d).
+\]
+令
+\[
+ k=(1,-1,1,-1)^{\mathsf T},\qquad
+ \Delta=(-1,1,\lambda,-\lambda)^{\mathsf T}.
+\]
+则 $k^{\mathsf T}\overline Y=(1-\lambda)a$ 且 $\overline X-\overline Y=\Delta a$，
+故转换矩阵是如下显式的秩一扰动。
+\begin{equation}\label{pivot:eq:rank-one}
+ T=\Id_4+\frac{\Delta k^{\mathsf T}}{1-\lambda},
+ \qquad p(T)\le6.
+\end{equation}
+
+现在给出对角缩放。在对 $\lambda$ 所作的上述假设下，所有缩放因子均非零。置 $u=\lambda^{-1}$，并令
+\[
+ L_1=\diag\left(\frac{1-\lambda}{\Delta_1},
+ \frac{1-\lambda}{\Delta_2},
+ \frac{1-\lambda}{\Delta_3},
+ \frac{1-\lambda}{\Delta_4}\right),\qquad
+ R_1=\diag(1,-1,1,-1).
+\]
+在 $L_1TR_1$ 的秩一加项中，每个表项都等于一，直接计算得
+\[
+ L_1TR_1=
+ \begin{pmatrix}
+ \lambda&1&1&1\\1&\lambda&1&1\\
+ 1&1&u&1\\1&1&1&u
+ \end{pmatrix}.
+\]
+再作缩放
+\[
+ L_2=\diag(u,u,u,1),\qquad R_2=\diag(1,1,1,\lambda),
+\]
+得到
+\begin{equation}\label{pivot:eq:tensor-rescaling}
+ L_2L_1TR_1R_2=
+ \begin{pmatrix}
+ 1&u&u&1\\u&1&u&1\\u&u&u^2&1\\1&1&1&1
+ \end{pmatrix}.
+\end{equation}
+记 $B(u)=\left(\begin{smallmatrix}1&1\\1&u\end{smallmatrix}\right)$。
+对于行列下标 $(\alpha,\gamma)$，
+相应表项在 $B(u)\otimes B(u)$ 中的值（这里下标均为比特对 $\alpha,\gamma\in\{0,1\}^2$）为 $u^{\alpha_1\gamma_1+\alpha_2\gamma_2}$。
+将行按 $10,01,11,00$ 排列，列按 $01,10,11,00$ 排列，
+恰得 \cref{pivot:eq:tensor-rescaling}。所有这些缩放与置换都保持价格不变。因此由张量法则得
+\[
+ 4p(B(u))=p(B(u)\otimes B(u))=p(T)\le6.
+\]
+每个 $u\ne0,1$ 都可以由允许的选择 $\lambda=1/u$ 给出，故 \cref{pivot:eq:pair-bound} 成立。
+
+最后，若 $H=\left(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\right)$ 稠密且可逆，则
+\[
+ \diag(a^{-1},c^{-1})\,H\,\diag(1,a/b)
+ =B\left(\frac{ad}{bc}\right).
+\]
+由稠密性有 $ad/(bc)\ne0$，由可逆性知此比值不等于一。利用单项不变性即完成证明。
+\end{proof}
