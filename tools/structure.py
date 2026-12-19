@@ -238,6 +238,63 @@ MATCHING_ANNOTATIONS = {
 }
 
 
+def liveness_picture(source, translated):
+    """0249. Match labels and their formulas without changing diagram geometry."""
+    labels = (
+        ('incoming\\\\family', '入边族'),
+        ('outgoing\\\\family', '出边族'),
+        ('sandwich\\\\by $P_0$', '用 $P_0$\\\\夹乘'),
+        ('idempotent $e\\in\\D{4}$', '幂等元 $e\\in\\D{4}$'),
+        ('glue', '粘合'),
+        ('connector in $e\\id_4e$', '$e\\id_4e$ 中的连接图'),
+        ('retain and\\\\renumber', '保留并\\\\重编号'),
+        ('$x$ and $p(x)$ share a number;\\\\right $4=p(2)$ becomes $2$', '$x$ 与 $p(x)$ 同号\\\\右侧 $4=p(2)$ 改为 $2$'),
+        ('Active slot', '启用的槽位'),
+        ('Unused slot', '未用的槽位'),
+        ('fresh leaf', '新叶子'),
+        ('source cell', '源带格'),
+        ('target cell', '目标带格'),
+        ('glued local cell wirings,\\\\each fixed by its symbol', '将各带格的局部接线粘合\\\\每个带格的接线由其符号确定'),
+        ('contract paths;\\\\same endpoints', '收缩路径\\\\端点不变'),
+        ('test-port part of the\\\\product of cell matchings', '带格匹配的乘积中\\\\测试端口所在的部分'),
+    )
+    for en, zh in labels:
+        en, zh = "{" + en + "}", "{" + zh + "}"
+        if source.count(en) != translated.count(zh):
+            raise ValueError("liveness diagram label changed")
+        source = source.replace(en, zh)
+    # Detect swaps of the endpoints even if the set of labels is the same.
+    if TIKZ.findall(source) != TIKZ.findall(translated):
+        raise ValueError("liveness diagram or endpoints changed")
+    return source, translated
+
+
+def liveness_annotations(source, translated):
+    """Check the support predicates, definedness and both directions on each side."""
+    pairs = (
+        ('\\text{there exists }y\\in H\\text{ with }', '\\text{存在 }y\\in H\\text{ 使得 }'),
+        ('\\text{$a$ does not pair left $i$ with right $i$}', '\\text{$a$ 未将左侧 $i$ 与右侧 $i$ 配对}'),
+        ('\\text{for every $a\\in\\D{m}$ supported in $J$}', '\\text{对每个 $a\\in\\D{m}$（支集包含于 $J$）}'),
+        ('\\text{hence}', '\\text{从而}'),
+        ('\\text{undefined}', '\\text{未定义}'),
+        ('\\text{side of the cell}', '\\text{带格的侧边}'),
+        ('\\text{ lane}', '\\text{ 通道}'),
+        ('\\text{left}', '\\text{左侧}'),
+        ('\\text{right}', '\\text{右侧}'),
+        ('\\text{outgoing tip}', '\\text{出端}'),
+        ('\\text{incoming tip}', '\\text{入端}'),
+    )
+    for en, zh in pairs:
+        if source.count(en) != translated.count(zh):
+            raise ValueError("liveness predicate or port label changed")
+        translated = translated.replace(zh, en)
+    # The lanes are dual, so a multiset comparison alone would miss a reversal.
+    labels = re.compile(r"\\text\{(?:[^{}]|\{[^{}]*\})*\}")
+    if labels.findall(source) != labels.findall(translated):
+        raise ValueError("liveness predicate or lane order changed")
+    return translated
+
+
 def missing_predicate(source, translated):
     """0248. Match the missing-loop predicate with its class and sign."""
     original = r"xU_e^\sigma(z)x\text{ fails for }x\in C," + "\n" + r"       \text{ where }C\subseteq D^\sigma"
@@ -894,7 +951,7 @@ def compare(original, translated, *, pending=()):
         bibfile = bib[1] + ".bib"
         styles = re.findall(r"\\bibliographystyle\{([^}]+)\}", main_source)
         if len(styles) != 1 or (styles[0],bib[1]) not in {
-            ("alpha","references"), ("alphaurl","references/references"), ("amsplain","references/references"), ("amsplain","references"), ("abbrv","references"), ("plain","references"), ("plain","refs"), ("plain","references/literature"), ("plain","refs/sources"), ("abbrvnat","references"), ("plainnat","references"), ("plainnat","bibliography")
+            ("alpha","references"), ("plainurl","references"), ("alphaurl","references/references"), ("amsplain","references/references"), ("amsplain","references"), ("abbrv","references"), ("plain","references"), ("plain","refs"), ("plain","references/literature"), ("plain","refs/sources"), ("abbrvnat","references"), ("plainnat","references"), ("plainnat","bibliography")
         }:
             raise ValueError("Unexpected BibTeX style or bibliography path")
         style = styles[0]
@@ -926,6 +983,14 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if "figures/tour-test-ports.tex" in en and "figures/corner-reduction.tex" in en:
+            try:
+                if name.startswith("figures/"):
+                    a, b = liveness_picture(a, b)
+                if name.startswith("sections/"):
+                    b = liveness_annotations(a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if name == "sections/diagrams.tex" and "figures/nesting-budget.tex" in en:
             try:
                 b = missing_predicate(a, b)
@@ -1108,7 +1173,8 @@ def compare(original, translated, *, pending=()):
                     a = a.replace(r"\bibliographystyle{abbrv}", r"\bibliographystyle{plain}")
                 if style == "amsplain" and bib[1] == "references":
                     a = a.replace(r"\bibliographystyle{amsplain}",r"\bibliographystyle{plain}")
-                if style == "alpha":
+                if style in {"alpha", "plainurl"}:
+                    a = a.replace(r"\bibliographystyle{plainurl}", r"\bibliographystyle{alpha}")
                     a = a.replace("\\bibliographystyle{alpha}\n\\begingroup\n\\raggedright\n\\bibliography{references}\n\\endgroup",
                                   "\\bibliographystyle{plain}\n\\bibliography{references}")
                     a = a.replace(r"\bibliographystyle{alpha}", r"\bibliographystyle{plain}")

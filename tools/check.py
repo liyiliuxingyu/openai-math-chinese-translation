@@ -104,6 +104,9 @@ def build(source, engine, entry, target):
             if r'\bibliographystyle{alphaurl}' in read(source/(entry+'.tex')):
                 from title_links import prepare
                 prepare(target, entry)
+            elif r'\bibliographystyle{plainurl}' in read(source/(entry+'.tex')):
+                from title_links import prepare_plain
+                prepare_plain(target, entry)
             run('bibtex',entry,cwd=target)
             if read(target/(entry+'.bbl')) != read(source/(entry+'.bbl')):
                 raise ValueError('BibTeX 著录变化')
@@ -150,7 +153,7 @@ def check_draft(plan):
             raise ValueError("在译稿标签、编号或引文变化")
         print(f"在译 {n}，{len(spec['pending'])} 节仅以英文原文试编，不计入全文。")
 
-def compare_printed_source(original, rebuilt, translation):
+def compare_printed_source(original, rebuilt, translation, *, numbered=0):
     """Check releases with title-linked citations against the actual upstream PDF."""
     import fitz
     def urls(d):
@@ -163,7 +166,19 @@ def compare_printed_source(original, rebuilt, translation):
         # Page breaks and math glyph extraction depend on TeX Live and fonts.
         # Check the printed citation order across releases in every environment.
         def order(doc):
-            refs = "\n".join(page.get_text() for page in doc).rsplit("References\n", 1)[-1]
+            raw = "\n".join(page.get_text() for page in doc)
+            if numbered:
+                # Body citations can start a line. Compare the final list and
+                # the ordered distinct link destinations of the printed titles.
+                refs = re.findall(r"(?m)^\[(\d+)\]", raw)[-numbered:]
+                if refs != [str(i) for i in range(1, numbered + 1)]:
+                    raise ValueError("数字文献标签缺失或次序变化")
+                targets = list(dict.fromkeys(x["uri"] for page in doc for x in page.get_links()
+                                             if x["kind"] == fitz.LINK_URI))
+                if len(targets) != numbered:
+                    raise ValueError("文献外链数目不符")
+                return list(zip(refs, targets))
+            refs = raw.rsplit("References\n", 1)[-1]
             return re.findall(r"(?m)^\[([A-Za-z]+[0-9][0-9][a-z]?)\]", refs)
         if not order(source) or order(source) != order(check) or order(source) != order(zh):
             raise ValueError("参考文献标号顺序变化")
@@ -200,6 +215,8 @@ def check(row):
         b = build(zh.parent, 'xelatex', 'main', zh_out)
         if row["index"] in {147, 148}:
             compare_printed_source(en, en_out/'main.pdf', zh_out/'main.pdf')
+        if row["index"] == 249:
+            compare_printed_source(en, en_out/'main.pdf', zh_out/'main.pdf', numbered=17)
         if row["index"] >= 135:
             from cmex import repair
             repair(zh_out/"main.pdf",base/"copyable.pdf")

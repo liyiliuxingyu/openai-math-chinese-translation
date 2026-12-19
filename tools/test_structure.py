@@ -621,5 +621,32 @@ class DrawingAndBibliography(unittest.TestCase):
             missing_predicate(en.replace("fails", "holds"), zh)
 
 
+    def test_liveness_lanes_and_support(self):
+        from structure import liveness_annotations
+        en = (r"\text{left}&\text{incoming tip}&\text{outgoing tip}\\"
+              r"\text{right}&\text{outgoing tip}&\text{incoming tip}")
+        zh = (r"\text{左侧}&\text{入端}&\text{出端}\\"
+              r"\text{右侧}&\text{出端}&\text{入端}")
+        self.assertEqual(liveness_annotations(en, zh), en)
+        swapped = zh.replace("入端", "?").replace("出端", "入端").replace("?", "出端")
+        with self.assertRaises(ValueError):
+            liveness_annotations(en, swapped)
+        en = r"\text{$a$ does not pair left $i$ with right $i$}"
+        zh = r"\text{$a$ 未将左侧 $i$ 与右侧 $i$ 配对}"
+        self.assertEqual(liveness_annotations(en, zh), en)
+        for bad in (zh.replace("未", ""), zh.replace("$i$", "$j$", 1)):
+            with self.assertRaises(ValueError):
+                liveness_annotations(en, bad)
+
+    def test_liveness_slot_label_placement(self):
+        from structure import liveness_picture
+        en = (r"\begin{tikzpicture}\node at (0,0) {Active slot};"
+              r"\node at (5,0) {Unused slot};\end{tikzpicture}")
+        zh = en.replace("Active slot", "启用的槽位").replace("Unused slot", "未用的槽位")
+        self.assertEqual(liveness_picture(en, zh), (zh, zh))
+        with self.assertRaises(ValueError):
+            liveness_picture(en, zh.replace("启用", "?").replace("未用", "启用").replace("?", "未用"))
+
+
 if __name__ == "__main__":
     unittest.main()
