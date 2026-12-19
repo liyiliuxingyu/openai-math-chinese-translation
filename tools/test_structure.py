@@ -4,6 +4,28 @@ from structure import features, doubled_comparison, manuscript_title, paragraphs
 
 
 class RecoveryChecks(unittest.TestCase):
+    def test_grading_conditions(self):
+        from structure import grading_annotations
+        en = r"\[P=0\text{if }r+s<n-d,\quad Q=0\text{whenever }|r-s|>1\]"
+        zh = en.replace("if ", "若 ").replace("whenever ", "只要 ")
+        self.assertEqual(grading_annotations(en, zh), en)
+        with self.assertRaises(ValueError):
+            grading_annotations(en, zh.replace("若", "只要"))
+        for before, after in (("<", ">"), ("n-d", "n+d"), ("|r-s|", "|r+s|")):
+            changed = grading_annotations(en, zh.replace(before, after))
+            self.assertNotEqual(features(en)["display"], features(changed)["display"])
+
+    def test_grading_journal_and_preprint(self):
+        from structure import grading_titles
+        en = r"\bibitem{Kane2011}\emph{degree-$d$ threshold functions}\emph{degree-$d$ polynomials}"
+        journal = en + "\n译名《$d$ 次多项式阈值函数的高斯表面积与噪声敏感度》。"
+        second = "预印本题名为《$d$ 次多项式的高斯表面积与噪声敏感度》。"
+        self.assertEqual(grading_titles(en, journal + second), journal)
+        for changed in (journal, journal + second.replace("$d$", "$k$"),
+                        journal.replace("阈值函数", "") + second):
+            with self.assertRaises(ValueError):
+                grading_titles(en, changed)
+
     def test_labels_and_index_sets(self):
         from structure import recovery_annotations as align
         a = r"\sum_{j\text{ active}}a_j+\sum_{j\text{ inactive}}b_j"

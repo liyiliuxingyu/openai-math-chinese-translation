@@ -238,6 +238,31 @@ MATCHING_ANNOTATIONS = {
 }
 
 
+def grading_titles(source, translated):
+    """Check the journal and preprint variants of the Kane title separately."""
+    if r"\bibitem{Kane2011}" not in source:
+        return translated
+    journal = "译名《$d$ 次多项式阈值函数的高斯表面积与噪声敏感度》。"
+    preprint = "预印本题名为《$d$ 次多项式的高斯表面积与噪声敏感度》。"
+    titles = re.findall(r"\\emph\{([^{}]+)\}", source)
+    if (len(titles) != 2 or any("degree-$d$" not in title for title in titles)
+            or not translated.rstrip().endswith("\n" + journal + preprint)):
+        raise ValueError("journal or preprint title changed")
+    return translated.rstrip()[:-len(preprint)]
+
+
+def grading_annotations(source, translated):
+    """0246. Match the law and the directions of the two vanishing conditions."""
+    mapping = {" uniform on ": " 均匀分布于 ", "and hence": "因而",
+               "if ": "若 ", "whenever ": "只要 "}
+    parts = re.compile(r"\\text\{([^{}]*)\}")
+    if [mapping.get(x) for x in parts.findall(source)] != parts.findall(translated):
+        raise ValueError("grading condition or marginal changed")
+    for eng, chn in mapping.items():
+        translated = translated.replace(r"\text{" + chn + "}", r"\text{" + eng + "}")
+    return translated
+
+
 def matching_annotations(source, translated):
     parts = re.compile(r"\\text\{([^{}]*)\}")
     if [MATCHING_ANNOTATIONS.get(x) for x in parts.findall(source)] != parts.findall(translated):
@@ -863,6 +888,12 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if "figures/grade-coupling.tex" in en and "sections/04-edge-recovery.tex" in en:
+            if name.startswith("sections/"):
+                try:
+                    b = grading_annotations(a, b)
+                except ValueError as exc:
+                    errors.append([name, str(exc)])
         if "figures/matching-cells.tex" in en and "sections/matching-smoothing.tex" in en:
             if name.startswith("sections/"):
                 try:
@@ -1109,10 +1140,17 @@ def compare(original, translated, *, pending=()):
             errors.append([name, "blank-line blocks", len(left), len(right)])
         for idx, (x, y) in enumerate(zip(left, right), 1):
             if BIB.search(x):
+                if "figures/grade-coupling.tex" in en and name == "references.tex":
+                    try:
+                        y = grading_titles(x, y)
+                    except ValueError as exc:
+                        errors.append([name, idx, str(exc)])
                 titles = TITLE.findall(y)
                 if len(titles) != 1 or not HAN.search(titles[0]):
                     errors.append([name, idx, "missing Chinese bibliography title"])
-                elif (name.endswith(".bbl") or name == "../references/references.tex") and (
+                elif (name.endswith(".bbl") or name == "../references/references.tex"
+                      or ("figures/grade-coupling.tex" in en and name == "references.tex"
+                          and r"\bibitem{Kane2011}" not in x)) and (
                         features(titles[0])["inline"] != features(x)["inline"]):
                     errors.append([name, idx, "bibliography title math differs"])
                 y = re.sub(TITLE.pattern + r"\n?", "", y).strip()
