@@ -1,0 +1,380 @@
+\section{三角矩阵与可逆角块}
+\label{corner:sec:corners}
+
+继续假设不存在有限节省，并固定 \cref{thm:prices} 中的对称价格。我们的目标是证明取可逆子矩阵时价格不增。
+
+\begin{theorem}[可逆角块]
+\label{thm:corner}
+若可逆矩阵 $K$ 有可逆方形子矩阵 $M$，则 $p(M)\le p(K)$。
+\end{theorem}
+
+分别置换行、列，可以把 $M$ 移到一角，且不改变 $K$ 的价格。为比较两者的价格，我们将沿许多张量轴运行所得的分块矩阵，
+并持续许多时步。其余坐标在相邻时步间作为状态保留下来。它们的初值会影响输出，因此主要任务是消去这部分贡献，
+使所付代价与调用次数相比足够小。
+
+我们先求出矩形错切和标量卷积的价格上界。随后证明，分块三角矩阵的代价至少为其各对角块的代价之和。有了这些工具，
+就能在长级联中修正初始状态，分离出反复出现的 $M$ 的张量幂，从而证明定理。由角块定理可推出标量电路的单向价格上界，
+我们将在本节末尾给出推导。预备性的卷积估计用到了两个方向的电路。
+
+\subsection{矩形错切与标量卷积}
+
+对 $G\in\Mat_{a\times b}(\C)$，置
+\[
+ s(G)=p\left(\begin{pmatrix}I_a&G\\0&I_b\end{pmatrix}\right).
+\]
+它把 $(y,x)$ 映到 $(y+Gx,x)$。空块可以略去。
+
+\begin{lemma}[由线性 DAG 实现矩形错切]
+\label{lem:shear-dag}
+设一个符合模型要求、含 $l$ 个标量门的线性 DAG 计算 $Gx$，有 $a$ 个指定输出坐标。则
+\begin{equation}
+ s(G)\le 8l+2a.
+ \label{corner:eq:shear-dag}
+\end{equation}
+若非零行仅有 $a_0$ 行（就 $G$ 而言），则可把 $a$ 换成 $a_0$。常数与维数及所有电路标量均无关。
+\end{lemma}
+
+\begin{proof}
+有限 DAG 的深度和最大扇出都有限，此处计入重复的操作数边和指定输出处的使用。
+将 \cref{fft:dirty-layers} 应用于此 DAG，取源坐标 $x$、目标坐标 $y$，每个门另配一个坐标，
+初值任意。这样，至多用 $8l+2a$ 次初等错切就可实现 $(x,y,z)\mapsto(x,y+Gx,z)$。
+尽管深度和扇出可随 DAG 而变，错切次数的界却与二者均无关。这里无须使用层数上界。
+由 \cref{price:word-bounds} 并补入单位块，即证得 \cref{corner:eq:shear-dag}。
+若只有 $a_0$ 行非零，则对这些行构成的子映射作同样的重放，保留全部 $l$ 个门坐标，对略去的目标坐标补入恒等变换。
+这样得到的上界为 $8l+2a_0$。若 $a_0=0$，则该错切为恒等变换。
+\end{proof}
+
+对可逆 $m\times m$ 矩阵 $G$，由精确恒等式
+\begin{equation}
+ \begin{pmatrix}I&G\\0&I\end{pmatrix}
+ \begin{pmatrix}I&0\\-G^{-1}&I\end{pmatrix}
+ \begin{pmatrix}I&G\\0&I\end{pmatrix}
+ =\begin{pmatrix}0&G\\-G^{-1}&0\end{pmatrix}
+ \label{corner:eq:two-way-identity}
+\end{equation}
+得到
+\begin{equation}
+ 2p(G)\le 2s(G)+s(G^{-1}).
+ \label{corner:eq:two-way-bound}
+\end{equation}
+事实上，\cref{corner:eq:two-way-identity} 的右端与 $G\oplus G^{-1}$ 单项等价，
+而交换两组坐标并改变符号，可知中间那个错切的价格等于 $s(G^{-1})$。因此，
+若分别有计算 $G$ 和 $G^{-1}$ 的电路，规模分别为 $l$ 和 $l'$，就有 $p(G)=O(l+l'+m)$，
+其中的隐含常数是普适常数。
+
+对标量或矩阵形式幂级数 $F(z)$，令 $\mathcal T_t(F)$ 表示乘以 $F(z)$ 再模 $z^t$ 所得的算子，
+系数基以时间为第一排序指标。因此，若 $F(z)=\sum_{j\ge0}F_jz^j$，
+其 $(a,b)$ 块为 $F_{a-b}$（当 $0\le b\le a<t$ 时），其他情形为零。下标为负的系数视为零。
+由级数乘法得到
+\begin{equation}
+ \mathcal T_t(FG)=\mathcal T_t(F)\mathcal T_t(G).
+ \label{corner:eq:truncation-product}
+\end{equation}
+特别地，若 $F_0$ 可逆，则 $\mathcal T_t(F)$ 可逆，逆为 $\mathcal T_t(F^{-1})$。
+
+\begin{lemma}[标量卷积]
+\label{lem:scalar-convolution}
+对每个标量形式幂级数 $f$，若 $f(0)\ne0$，则对每个 $t\ge1$ 都有
+\[
+ p(\mathcal T_t(f))=O(t\log(2t)),
+\]
+其中隐含常数为绝对常数，与 $f$ 的系数无关，也不受这些系数可能依赖于 $t$ 的影响。
+\end{lemma}
+
+\begin{proof}
+只有前 $t$ 个系数（取自 $f$）会影响该矩阵。将这些系数和输入系数向量都补零至长度为二的幂 $m$，
+其中 $2t\le m<4t$。作长度为 $m$ 的傅里叶变换，乘以固定核预先选定的傅里叶变换，再作傅里叶逆变换，
+即可计算二者的普通卷积，因为其次数至多为 $2t-2<m$。选出前 $t$ 个系数即得到 $\mathcal T_t(f)$。
+二进制傅里叶递归将偶数与奇数下标分开，每对用一次标量乘法和两次加法或减法合并，
+因而它及其逆变换都用 $O(m\log(2m))$ 个模型允许的标量门。即使核在某些频率上的值为零，
+频域缩放和逆变换的归一化也只需 $O(m)$ 个门。这是一个 DAG 构造，不要求中间的缩放可逆。
+
+取前 $t$ 个系数时，对倒数级数 $1/f$ 也可作完全相同的构造。这些系数存在，因为 $f(0)\ne0$。
+将 \cref{lem:shear-dag,corner:eq:two-way-bound} 应用于这两个 DAG。
+所有核系数和傅里叶常数都预先选定。生成其描述不计费，但用它们乘以可变数据的运算已经计入。
+\end{proof}
+
+\subsection{通过整块压缩证明三角单调性}
+
+\begin{lemma}[三角单调性]
+\label{lem:triangular}
+若 $M\in\GL_n(\C)$、$D\in\GL_r(\C)$ 且 $C\in\Mat_{n\times r}(\C)$，则
+\begin{equation}
+ p\left(\begin{pmatrix}M&C\\0&D\end{pmatrix}\right)
+ \ge p(M)+p(D).
+ \label{corner:eq:triangular}
+\end{equation}
+对下三角形式也有相同结论，且任一可逆分块三角矩阵的价格至少等于其各可逆对角块的价格之和。
+\end{lemma}
+
+\begin{proof}
+记 $K=\begin{pmatrix}M&C\\0&D\end{pmatrix}$ 并固定 $k\ge1$。
+按常规方式计算 $Y=D^{\otimes k}$ 时，
+要在 $R=r^k$ 个下部坐标上将 $D$ 依次作用于各轴 $1,\ldots,k$，共用 $u=kr^{k-1}$ 次调用。
+将每次调用换成一次 $K$ 调用，为其分配一组新的 $n$ 个数据坐标，供 $M$ 这一侧使用。由于这些组各只用一次，
+且不影响下部坐标，所得矩阵为
+\[
+ \begin{pmatrix}I_u\otimes M&E\\0&Y\end{pmatrix},
+ \qquad p\left(\begin{pmatrix}I_u\otimes M&E\\0&Y\end{pmatrix}\right)
+ \le u p(K).
+\]
+我们将压缩 $u$ 个大小为 $n\times R$ 的完整行块，它们来自 $EY^{-1}$。我们不对其中各标量行单独作变换。
+
+用调用所在的轴 $j$ 及纤维下标 $\mathbf i=(i_\ell)_{\ell\ne j}$ 标记一次调用。
+对 $1\le a\le n$ 以及下部坐标的多重下标 $\boldsymbol\ell=(\ell_1,\ldots,\ell_k)$，
+相应行块 $R_{j,\mathbf i}$ 在 $EY^{-1}$ 中的表项为
+\begin{equation}
+ (R_{j,\mathbf i})_{a,\boldsymbol\ell}
+ =(CD^{-1})_{a,\ell_j}
+   \prod_{h<j}\delta_{i_h,\ell_h}
+   \prod_{h>j}(D^{-1})_{i_h,\ell_h}.
+ \label{corner:eq:actual-row-block}
+\end{equation}
+事实上，该次调用带来的干扰在轴上的局部作用为 $C$，所在轴为 $j$。此时已施以 $D$ 的是各轴 $h<j$，
+在各轴 $h>j$ 上的作用则为恒等变换。乘以 $Y^{-1}$ 会消去先前的 $D$ 因子，在本地留下 $CD^{-1}$，
+并在后面的各轴上引入 $D^{-1}$。
+
+固定 $j$，把固定矩阵 $CD^{-1}$ 插入第 $j$ 个位置，
+就定义了从其余因子的张量余向量空间到 $\Mat_{n\times R}(\C)$ 的线性映射。\cref{corner:eq:actual-row-block} 中其余因子上的余向量构成一组基，
+因为每个 $D^{-1}$ 都可逆。坐标余向量构成另一组基。因此，无论此线性映射是否为单射，这两组基的像都张成同一个像空间。
+每个坐标余向量的像至多有 $nr$ 个非零表项。对各 $j$ 取这些像的并，
+就得到所有实际行块所张成的空间 $S$ 的一个稀疏生成族。从这个族中选取一组基 $B_1,\ldots,B_h$，则
+\[
+ h\le\min(u,nR),\qquad \nnz(B_i)\le nr.
+\]
+各轴对应的张成空间之间若有重叠，或 $C$ 的各行之间存在线性相关性，都只会使 $h$ 减小或保持不变。
+
+把系数映到实际行块的相应线性组合的映射 $\Phi:\C^u\longrightarrow S$ 是满射。
+为每个 $B_i$ 选一个在 $\Phi$ 下的提升，再添上 $\ker\Phi$ 的一组基。
+这 $u$ 个向量构成 $\C^u$ 的一组基。事实上，对一个线性关系施以 $\Phi$，先得到各 $B_i$ 的系数为零，
+随后由核中的线性无关性知其余系数也为零。把这些向量作为 $V\in\GL_u(\C)$ 的各行。
+再对各数据组施以 $V\otimes I_n$。数据块恰好变成
+\[
+ (V\otimes I_n)(I_u\otimes M)=V\otimes M,
+\]
+而用最终的下部变量表示的干扰项则由 $B_1,\ldots,B_h,0,\ldots,0$ 依次叠放而成。
+从这些下部变量向数据组作至多 $hnr$ 次初等错切，即可消去干扰项。最终映射恰为 $(V\otimes M)\oplus Y$。
+
+现在由先前证明的价格法则得到
+\[
+ n p(V)+u p(M)+u p(D)
+ \le u p(K)+n p(V)+hnr.
+\]
+两边相同的 $n p(V)$ 项相消，根本无须估计 $V$。由于 $h\le nr^k$，两边除以 $u=kr^{k-1}$ 得
+\[
+ p(M)+p(D)\le p(K)+\frac{n^2r^2}{k}.
+\]
+令 $k$ 趋于无穷，保持 $K,n,r$ 不变。这就证明了 \cref{corner:eq:triangular}。
+若 $r=1$，则同一构造有 $R=1$、$u=k$，误差至多为 $n^2/k$。若 $S=0$，就没有 $B_i$，
+仅用核的一组基就能给出 $V$，无须作任何消去干扰的错切。若有空对角块，问题就归约为另一块的情形。交换两组坐标即证得下三角情形，
+对块数作归纳即证得最后一个断言。
+\end{proof}
+
+\subsection{时间级联及其初始状态修正}
+
+固定一个可逆单元
+\begin{equation}
+ K=\begin{pmatrix}M&C\\B&D\end{pmatrix},\qquad
+ M\in\GL_n(\C),\quad D\in\Mat_{r\times r}(\C),
+ \qquad H(z)=M+zC(I_r-zD)^{-1}B.
+ \label{corner:eq:cell}
+\end{equation}
+不要求 $D$ 可逆。传递矩阵 $H$ 在零点正则，且 $H(0)=M$。对一条纤维，
+若传入状态为 $w_\tau$、输入为 $x_\tau$、输出为 $y_\tau$，则单元方程为
+\[
+ y_\tau=Mx_\tau+Cw_\tau,\qquad
+ w_{\tau+1}=Bx_\tau+Dw_\tau.
+\]
+写成关于时间的级数，并保留次数低于 $t$ 的系数，得到
+\[
+ w(z)=w_0+zBx(z)+zDw(z),\qquad
+ y(z)=H(z)x(z)+C(I_r-zD)^{-1}w_0 \pmod {z^t}.
+\]
+这些是有限个系数之间的映射所满足的恒等式，无须电路隐式地执行这些运算。
+
+对 $k\ge1$，令 $N=n^k$。在每个时步中，沿 $k$ 条空间张量轴依次应用该单元，
+每条轴用 $n^{k-1}$ 条互不相交的纤维。轴 $j$ 有自己的持久状态空间
+\[
+ W_j=(\C^n)^{\otimes(j-1)}\otimes\C^r
+             \otimes(\C^n)^{\otimes(k-j)}.
+\]
+不同轴的状态彼此分开，每个 $W_j$ 都从一个时步传到下一时步。$t$ 个数据块均为新输入，每个时步一个。
+整个计算是由可逆 $K$ 调用组成的词，作用于 $tN+krn^{k-1}$ 个坐标，
+记其矩阵为 $\mathcal K_{k,t}$。\Cref{corner:fig:cascade} 展示了相继的两个时步，
+以及各轴从一个时步传到下一时步的不同状态空间。
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=stealth,scale=.9,every node/.style={font=\small}]
+ \node[draw,minimum width=1.15cm,minimum height=.65cm] (a1) at (0,0) {$K_1$};
+ \node[draw,minimum width=1.15cm,minimum height=.65cm] (a2) at (2.7,0) {$K_2$};
+ \node (ad) at (4.3,0) {$\cdots$};
+ \node[draw,minimum width=1.15cm,minimum height=.65cm] (ak) at (6,0) {$K_k$};
+ \node[draw,minimum width=1.15cm,minimum height=.65cm] (b1) at (0,-2.1) {$K_1$};
+ \node[draw,minimum width=1.15cm,minimum height=.65cm] (b2) at (2.7,-2.1) {$K_2$};
+ \node (bd) at (4.3,-2.1) {$\cdots$};
+ \node[draw,minimum width=1.15cm,minimum height=.65cm] (bk) at (6,-2.1) {$K_k$};
+ \draw[->] (-2,0) node[left] {$x_\tau$} -- (a1);
+ \draw[->] (a1) -- (a2);
+ \draw[->] (a2) -- (ad);
+ \draw[->] (ad) -- (ak);
+ \draw[->] (ak) -- (8,0) node[right] {$y_\tau$};
+ \draw[->] (-2,-2.1) node[left] {$x_{\tau+1}$} -- (b1);
+ \draw[->] (b1) -- (b2);
+ \draw[->] (b2) -- (bd);
+ \draw[->] (bd) -- (bk);
+ \draw[->] (bk) -- (8,-2.1) node[right] {$y_{\tau+1}$};
+ \draw[->] (0,1.15) node[above] {$w_{1,\tau}$} -- (a1.north);
+ \draw[->] (2.7,1.15) node[above] {$w_{2,\tau}$} -- (a2.north);
+ \draw[->] (6,1.15) node[above] {$w_{k,\tau}$} -- (ak.north);
+ \draw[->] (a1.south) -- node[right] {$w_{1,\tau+1}$} (b1.north);
+ \draw[->] (a2.south) -- node[right] {$w_{2,\tau+1}$} (b2.north);
+ \draw[->] (ak.south) -- node[right] {$w_{k,\tau+1}$} (bk.north);
+ \draw[->] (b1.south) -- (0,-3);
+ \draw[->] (b2.south) -- (2.7,-3);
+ \draw[->] (bk.south) -- (6,-3);
+\end{tikzpicture}
+\caption{级联的两个时步。每个 $K_j$ 表示 $n^{k-1}$ 次沿轴 $j$ 进行的互不相交的调用。水平箭头传递 $N$ 个数据坐标，各条竖直箭头分别传递各轴的 $rn^{k-1}$ 个持久状态坐标。}
+\label{corner:fig:cascade}
+\end{figure}
+
+将数据坐标列在全部状态坐标之前，则 $\mathcal K_{k,t}$ 的左上块为
+\[
+ A_{k,t}=\mathcal T_t(H_k),\qquad H_k(z)=H(z)^{\otimes k}.
+\]
+事实上，级数的直接响应是 $H$ 在各轴上的提升的复合。
+右上块 $E_t$ 由前 $t$ 个系数矩阵叠成，对应的级数为 $E(z)=[E_1(z)\ \cdots\ E_k(z)]$，其中
+\begin{equation}
+ E_j(z)=I_n^{\otimes(j-1)}\otimes
+        \bigl(C(I_r-zD)^{-1}\bigr)\otimes H(z)^{\otimes(k-j)}.
+ \label{corner:eq:state-response}
+\end{equation}
+轴 $j$ 上的初始状态经过该轴的状态到数据的映射，然后通过其后的各轴。前面的轴不作用于这一项。
+这就证明了 \cref{corner:eq:state-response} 及直接响应公式，也确定了所有因子的顺序。
+
+\begin{lemma}[一致的级联估计]
+\label{corner:lem:cascade}
+对每个固定单元 $K$（如 \cref{corner:eq:cell} 所示），都存在常数 $C_K$，
+使得对任意 $k,t\ge1$，当 $N=n^k$ 时，有
+\begin{equation}
+ p\bigl(\mathcal T_t(H^{\otimes k})\bigr)
+ \le tk n^{k-1}p(K)
+       +C_K\bigl(Nt\log(2t)+(k+1)^3N\bigr).
+ \label{corner:eq:cascade-bound}
+\end{equation}
+该常数与 $t$、$k$ 及系数插值所用的任何标量均无关。
+\end{lemma}
+
+\begin{proof}
+若 $r=0$，就没有状态，且 $H=M=K$ 为常量。精确的张量法则和直和法则已经给出所要的断言。设 $r\ge1$，引入多项式矩阵与标量多项式
+\[
+ \begin{gathered}
+ a(z)=\det(I_r-zD),\qquad R(z)=\operatorname{adj}(I_r-zD),\\
+ F(z)=a(z)M+zCR(z)B,\qquad
+ b(z)=\det F(z),\qquad J(z)=\operatorname{adj}F(z).
+ \end{gathered}
+\]
+于是 $H=F/a$、$H^{-1}=aJ/b$、$a(0)=1$ 且 $b(0)=\det M\ne0$。我们有
+\[
+ \deg a\le r,\quad\deg R\le r-1,\quad
+ \deg F\le r,\quad\deg b\le nr,\quad\deg J\le(n-1)r.
+\]
+当 $n=1$ 时，伴随矩阵 $J$ 为常数 $1$，与上述各式相符。
+在 \cref{corner:eq:state-response} 中消去后面各轴的响应，得到
+\[
+ H_k^{-1}E_j
+ =(H^{-1})^{\otimes(j-1)}\otimes(JCR/b)
+                         \otimes I_n^{\otimes(k-j)}.
+\]
+于是 $q_k=b^k$ 可消去整个矩阵 $H_k^{-1}E$ 的分母。消去分母后的第 $j$ 块是如下显式多项式映射 $W_j\to\C^N$。
+\begin{equation}
+ Q_{k,j}(z)
+ =a(z)^{j-1}b(z)^{k-j}\Bigl(
+    J(z)^{\otimes(j-1)}\otimes\bigl(J(z)CR(z)\bigr)
+                     \otimes I_n^{\otimes(k-j)}\Bigr).
+ \label{corner:eq:cleared-state}
+\end{equation}
+它的次数至多为
+\[
+ (j-1)r+(k-j)nr+(j-1)(n-1)r+(nr-1)=knr-1.
+\]
+标量多项式 $q_k$ 的次数至多为 $knr$，且常数项非零。即使所列的矩阵多项式中有零多项式，这些恒等式也成立。
+
+下面对 $Q_k(z)w=\sum_{j=1}^kQ_{k,j}(z)w_j$ 的非零时间坐标给出显式的 DAG 规模上界。
+令 $m=knr$，选取 $m$ 个互异的复数求值点。
+由于 \cref{corner:eq:cleared-state} 是多项式，无须避开极点。在一个求值点处，
+将矩形矩阵 $JCR$ 作用在宽度为 $r$ 的轴上，至多需要 $2rN$ 个标量门。
+将 $J$ 作用在前 $j-1$ 条轴上至多需要 $2n(j-1)N$ 个门，
+做法是在每条轴的所有纤维上实施固定的 $n\times n$ 映射。标量因子至多需要 $N$ 个门。把 $k$ 项贡献加在一起，
+至多另需 $(k-1)N$ 个门。因此一次求值至多用
+\[
+ \bigl(nk(k-1)+2(r+1)k-1\bigr)N=O_K(k^2N)
+\]
+个门。这里的所有局部表项和标量幂均为预先选定的常数。对 $m$ 个求值结果，在 $N$ 个坐标上分别施以标量范德蒙德矩阵的逆，
+即可恢复全部 $m$ 个系数向量，至多再用 $2m^2N$ 个标量门。总计为 $O_K((k+1)^3N)$。
+对任意运行长度 $t$，只保留前 $\min(t,m)$ 个系数向量，截断响应的所有其他行都为零。因此此界关于 $t$ 一致。
+
+令 $P=\mathcal T_t(1/q_k)$ 且 $A'=A_{k,t}(P\otimes I_N)$。
+在模 $z^t$ 的形式级数中，$A'^{-1}E_t$ 恰为刚才构造的 $q_kH_k^{-1}E=Q_k$ 的系数映射。
+因此略去全零输出行后，\cref{lem:shear-dag} 给出以 $-A'^{-1}E_t$ 为块的错切的价格上界 $O_K((k+1)^3N)$。
+这里仅用到矩形错切法则，无须对任意可逆电路输出给出价格上界。
+
+现在构造精确乘积
+\begin{equation}
+ \mathcal K_{k,t}
+ \begin{pmatrix}P\otimes I_N&0\\0&I\end{pmatrix}
+ \begin{pmatrix}I&-A'^{-1}E_t\\0&I\end{pmatrix}.
+ \label{corner:eq:state-elimination}
+\end{equation}
+其最上面一行块为 $(A',0)$。每个因子都可逆，且 $A'$ 可逆，因为 $H(0)=M$ 且 $q_k(0)\ne0$。
+所以这个下三角乘积的另一个对角块也可逆。由 \cref{lem:triangular}，该乘积的价格至少为 $p(A')$。
+共有 $tkn^{k-1}$ 次单元调用出现在 $\mathcal K_{k,t}$ 中，故
+\[
+ p(A')\le tkn^{k-1}p(K)+N p(P)+O_K((k+1)^3N).
+\]
+这里用张量法则和直和法则算出标量预处理的价格为 $Np(P)$，其中包括了它在状态上的恒等作用。最后，
+由 $A_{k,t}=A'(P^{-1}\otimes I_N)$ 及求逆对称性得到
+\[
+ p(A_{k,t})\le tkn^{k-1}p(K)+2Np(P)+O_K((k+1)^3N).
+\]
+将 \cref{lem:scalar-convolution} 应用于 $P$。尽管 $q_k$ 随 $k$ 而变，
+所得界仍然一致，从而证得 \cref{corner:eq:cascade-bound}。
+\end{proof}
+
+\subsection{角块法则的证明及其对电路的推论}
+
+\begin{proof}[\cref{thm:corner} 的证明]分别置换行、列，将 $M$ 移到左上角，
+并保持 $p(K)$ 不变。将所得矩阵写成 \cref{corner:eq:cell} 的形式。若余下的宽度为零，
+则所要证明的是等式，否则应用 \cref{corner:lem:cascade}。
+矩阵 $A_{k,t}=\mathcal T_t(H^{\otimes k})$ 关于时间呈下三角形，
+有 $t$ 个相同的对角块 $M^{\otimes k}$。因此由 \cref{lem:triangular} 及张量法则有
+\[
+ p(A_{k,t})\ge t p(M^{\otimes k})
+             =tkn^{k-1}p(M).
+\]
+先固定 $K,n,r$，并使用 \cref{corner:eq:cascade-bound} 中的界。例如，
+选取 $t=t(k)=2^{\lceil8\log_2(k+1)\rceil}$，
+则 $(k+1)^8\le t<2(k+1)^8$。除以 $tkn^{k-1}=tkN/n$ 得
+\[
+ p(M)\le p(K)+C_K n\left(
+       \frac{\log(2t)}{k}+\frac{(k+1)^3}{tk}\right).
+\]
+两项误差都趋于零。这个实数不等式中的矩阵 $M$ 和 $K$ 是固定的，因而得到了精确不等式 $p(M)\le p(K)$。
+这里没有用到关于价格的连续性断言，也没有用到实现某个矩阵的极限电路。若允许大小为零的子矩阵，直接略去它并规定其价格为零即可。
+\end{proof}
+
+\begin{corollary}[普适的单向 DAG 价格上界]
+\label{cor:dag-price}
+若 $G\in\GL_m(\C)$ 有符合模型要求且含 $l$ 个标量门的线性 DAG，则
+\[
+ p(G)\le s(G)\le 8l+2m.
+\]
+这一上界对所有维数及所有矩阵族都用同样的常数，无须给出 $G^{-1}$ 的 DAG。
+\end{corollary}
+
+\begin{proof}
+$G$ 是 $\begin{pmatrix}I_m&G\\0&I_m\end{pmatrix}$ 的一个可逆方形子矩阵，
+故 \cref{thm:corner} 给出第一个不等式，\cref{lem:shear-dag} 给出第二个不等式。
+虽然角块法则的证明在取极限时固定了每个具体矩阵，所得不等式对每个有限矩阵都精确成立。
+这里的数值常数完全来自用初值任意的临时坐标所作的模拟。
+\end{proof}

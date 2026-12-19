@@ -1,0 +1,234 @@
+\section{正向词与张量放大}
+\label{gen:sec:generation}
+
+对可逆方阵 $A$，用 $|A|$ 表示其宽度。\emph{单项矩阵}是置换矩阵与可逆对角矩阵的乘积。\emph{对 $A$ 在 $w$ 个坐标上的一次调用}（其中 $w\geq
+|A|$），就是将 $A$ 作用于由 $|A|$ 个互不相同的坐标组成的有序元组，
+保持其他坐标不动。\emph{矩阵词}是有限多次这样的调用与全宽单项矩阵的复合。对于只使用一个指定矩阵 $A$ 的词，
+其\emph{调用次数}只计算 $A$ 出现的次数，单项矩阵的调用次数计为零。这一约定只适用于词。在标量电路模型中，
+作用在 $w$ 个坐标上的单项矩阵至多需要 $w$ 次标量乘法，其中的置换通过指定相应的已有值来实现。
+
+\begin{definition}[有限节省]
+\label{def:finite-win}
+一次有限节省由以下各项组成。给定一个可逆非单项矩阵 $A\in\GL_q(\C)$、一个整数 $b\geq2$ 以及一个恰在 $q^b$ 个坐标上实现 $A^{\otimes b}$ 的词，
+该词使用 $g$ 次对 $A$ 的调用，并且
+\begin{equation}\label{gen:eq:strict-win}
+g<bq^{b-1}.
+\end{equation}
+\end{definition}
+
+\cref{gen:eq:strict-win} 所用的比较对象是通常的张量轴算法。
+它在 $b$ 条轴中的每一条上都要作 $q^{b-1}$ 次对 $A$ 的调用。非单项性蕴含 $q\geq2$，
+还蕴含 $A^{\otimes b}$ 也是非单项矩阵。事实上，可逆非单项矩阵中有一行至少含有两个非零表项，
+这一行与任意非零行作张量积后仍有此性质。因此，实现节省的词必满足 $g\geq1$。
+
+\subsection{一种固定的正向模式生成每个目标}
+
+下面的结论既给出傅里叶转移中的局部代换，也给出后文在打包时要用到的至少含一次正向调用的恒等词。在选取目标矩阵之前，所有调用的位置都已固定。
+
+\begin{samepage}
+\begin{lemma}[正向生成]
+\label{lem:generation}
+设 $A\in\GL_q(\C)$ 是非单项矩阵。存在一个整数 $h>0$，使每个 $H\in\GL_q(\C)$ 都有分解
+\begin{equation}\label{gen:eq:common-pattern}
+H=M_0 A M_1 A\cdots A M_h,
+\end{equation}
+其中恰有 $h$ 个 $A$，且 $M_i$ 都是单项矩阵。特别地，恒等矩阵也有这样的分解，调用次数为正。更一般地，
+对每个固定的 $w\geq q$，都存在一种作用在 $w$ 个坐标上的固定正向模式，
+使得可以实现 $\GL_w(\C)$ 的每个元素，所用的是对 $A$ 的嵌入调用和单项矩阵。
+\end{lemma}
+\end{samepage}
+
+\begin{proof}
+我们构造一个固定的词，使其可调的对角因子给出满秩微分，再说明它实际取到的值包含 $\GL_q(\C)$ 的一个非空扎里斯基开子集。
+每个可逆目标都能写成这个子集中两个值的乘积，所以把这个词重复两次就得到共同的模式。
+
+用 $E_{ij}$ 表示矩阵单位。令 $\mathfrak d\subset\Mat_q(\C)$ 为对角矩阵子空间，
+令 $\mathcal S$ 为由 $A$ 和单项矩阵组成的词构成的半群，其中包括恒等矩阵。指定的调用不包括逆运算。先证
+\begin{equation}\label{gen:eq:tangent-span}
+\Span_{s\in\mathcal S}s\mathfrak d s^{-1}=\Mat_q(\C).
+\end{equation}
+若 $A\mathfrak d A^{-1}\subset\mathfrak d$，
+则每个秩一幂等元 $A E_{ii}A^{-1}$ 都是对角的秩一幂等元，因而等于某个 $E_{\pi(i)\pi(i)}$。
+这些幂等元的正交性迫使 $\pi$ 是置换。于是恒等式 $A E_{ii}=E_{\pi(i)\pi(i)}A$ 表明，
+第 $i$ 列在矩阵 $A$ 中仅在第 $\pi(i)$ 行可能非零，再由可逆性可知 $A$ 将是单项矩阵。
+因此存在 $X\in A\mathfrak d A^{-1}$ 使得 $X_{ij}\ne0$，其中 $i\ne j$。
+
+用 $\mathcal V$ 表示 \cref{gen:eq:tangent-span} 左边的张成空间。
+对每个可逆对角矩阵 $D=\diag(d_1,\ldots,d_q)$，
+矩阵 $DXD^{-1}$ 都属于 $\mathcal V$。若线性泛函 $\ell$ 在 $\mathcal V$ 上恒为零，则
+\[
+0=\ell(DXD^{-1})
+ =\sum_a X_{aa}\ell(E_{aa})
+  +\sum_{a\ne c}X_{ac}\ell(E_{ac})d_a/d_c
+\qquad(d_1,\ldots,d_q\in\C^*).
+\]
+洛朗单项式 $1$ 和 $d_a/d_c$（$a\ne c$）互不相同，因而线性无关。
+故 $X_{ij}\ell(E_{ij})=0$，从而 $\ell(E_{ij})=0$。
+由有限维线性对偶性可得 $E_{ij}\in\mathcal V$。任意置换的共轭作用都保持 $\mathcal V$，
+因为用该置换左乘一个词仍得到一个词。所以 $\mathcal V$ 包含每个非对角矩阵单位。
+它还包含对角子空间 $\mathfrak d$，这是取 $s=I_q$ 得到的。
+由此证得 \cref{gen:eq:tangent-span}。
+
+接着，把生成上述空间的各个方向安排到同一个词上。从前缀 $h_0=I_q$ 及其对角方向出发。若已收集的方向张成真子空间，且当前前缀为 $h$，则
+\[
+\Span_{s\in\mathcal S}(hs)\mathfrak d(hs)^{-1}
+ =h\Mat_q(\C)h^{-1}=\Mat_q(\C).
+\]
+选取一个词 $s$，使相应方向扩大已收集到的方向的张成空间，按乘积的书写次序将该词接在 $h$ 的右边。每次选取都使维数增大，
+所以只须选取有限次。将依次接上的各个词记为 $s_1,\ldots,s_r$，
+相应的前缀记为 $h_i=s_1\cdots s_i$。现在，
+各空间 $h_i\mathfrak d h_i^{-1}$（包括 $i=0$ 的情形）就张成了 $\Mat_q(\C)$。
+
+在乘积中插入可变的对角因子
+\[
+\Phi(D_0,\ldots,D_r)=D_0s_1D_1s_2\cdots s_rD_r.
+\]
+在 $D_0=\cdots=D_r=I_q$ 时，其值为 $h_r$。让 $D_i$ 沿对角方向 $E_{aa}$ 变化，得到经右平移的导数
+\[
+(\delta\Phi)h_r^{-1}=h_iE_{aa}h_i^{-1}.
+\]
+因此导数的秩为 $a=q^2$。选取 $a$ 个对角元，使其对应的导数列向量线性无关，将其他各项固定为 $1$。
+把矩阵表项依次列出，就得到一个多项式映射
+\[
+f:\C^a\longrightarrow\C^a
+\]
+其雅可比行列式在 $(1,\ldots,1)$ 处非零。取值于 $(\C^*)^a$ 的参数给出允许使用的词。
+下面说明它们的像确实包含 $\GL_q(\C)$ 的一个非空扎里斯基开子集。
+
+将选定的参数记为 $x_1,\ldots,x_a$，输出表项记为 $f_1,\ldots,f_a$。各 $f_i$ 代数无关。
+事实上，若有总次数最小的非零多项式关系 $P(f)=0$，
+则两边求导并在 $\C(x_1,\ldots,x_a)$ 上对雅可比矩阵求逆，
+得到 $(\partial P/\partial y_i)(f)=0$ 对每个 $i$ 都成立。在特征零的情形，
+这些偏导数中至少有一个是次数更小的非零多项式，矛盾。因此，在包含关系
+\[
+\C(f_1,\ldots,f_a)\subset\C(x_1,\ldots,x_a)
+\]
+中，两个域的超越次数都等于 $a$。后者是由有限多个 $x_i$ 生成的代数扩张，因而是有限扩张。
+有限多个元素 $x_i,x_i^{-1}$ 中的每一个，都满足较小域上的一个首一方程。
+选取非零多项式 $g(y_1,\ldots,y_a)$，使这些方程全部系数的分母都整除它。置
+\begin{align*}
+R&=\C[f_1,\ldots,f_a,1/g(f)],\\
+B&=R[x_1,\ldots,x_a,x_1^{-1},\ldots,x_a^{-1}]
+   \subset\C(x_1,\ldots,x_a),
+\end{align*}
+则上式列出的 $B$ 的生成元都在 $R$ 上整。用相应的首一方程对它们的幂作约化，立即看出 $B$ 是有限生成的 $R$ 模。
+二者都是整环，且 $R\hookrightarrow B$ 是单射。
+这就是有限型整扩张判别法 \citep[标签~02JJ，引理~10.36.5]{stacksProject}。
+
+任取满足条件的目标 $y\in\C^a$，条件为 $g(y)\ne0$，
+并令 $\mathfrak m=(f_1-y_1,\ldots,f_a-y_a)\subset R$。
+由代数无关性，$R/\mathfrak m$ 可与 $\C$ 等同。将上述包含关系局部化，
+得到嵌入 $R_{\mathfrak m}\hookrightarrow B_{\mathfrak m}$，
+它位于域 $\C(x_1,\ldots,x_a)$ 内，
+所以 $B_{\mathfrak m}$ 是局部环 $R_{\mathfrak m}$ 上的非零有限生成模。其剩余代数
+\begin{equation}\label{gen:eq:nonzero-fiber}
+B_{\mathfrak m}/\mathfrak mB_{\mathfrak m}
+\end{equation}
+非零。这一步就是整扩张的素理想上覆定理 \citep[标签~00GQ，引理~10.36.17]{stacksProject}。
+为完整起见，若该代数为零，则模的一组有限生成元 $b_1,\ldots,b_e$ 将满足 $b_i=\sum_j c_{ij}b_j$，
+其中所有 $c_{ij}$ 都属于 $R_{\mathfrak m}$ 的极大理想。
+矩阵 $I-(c_{ij})$ 的行列式是这个局部环中的单位。乘以它的伴随矩阵就迫使每个 $b_i$ 都为零，
+与 $B_{\mathfrak m}\ne0$ 矛盾。
+
+\cref{gen:eq:nonzero-fiber} 中的代数在 $\C$ 上是有限维的。
+模一个极大理想所得的商是 $\C$ 的有限域扩张，因而就是 $\C$ 本身。
+所得同态 $B\to\C$ 将 $x_i$ 映到某个 $\xi_i\ne0$，因为 $x_i^{-1}$ 也属于 $B$。
+定义各 $f_i$ 的多项式恒等式在取商后给出 $f_i(\xi)=y_i$。这些是该固定词实际可用的参数。特别地，它的像包含
+\[
+\Omega=\{Y\in\Mat_q(\C):g(Y)\det Y\ne0\},
+\]
+这是一个非空开集，因为 $g(Y)\det Y$ 是非零多项式。
+
+最后，固定 $H\in\GL_q(\C)$。
+存在 $V$ 使 $V\in\Omega$ 与 $V^{-1}H\in\Omega$ 同时成立。为了说明这一点而无须用极限论证，
+只要把 $\det V$ 的幂从 $g(V^{-1}H)$ 的分母中清去即可。所得分子为非零多项式。
+这是因为代换 $V\mapsto V^{-1}H$ 是 $\GL_q(\C)$ 上的双射，
+其逆为 $W\mapsto HW^{-1}$，故这个有理函数不恒为零。同时避开该分子、$g(V)$ 和 $\det V$ 的零点。
+有限多个 $\C$ 上的非零多项式的乘积仍非零，因此存在一点使乘积在该点不为零。这样就得到所需的 $V$。
+置 $W=V^{-1}H$，即得 $H=VW$，其中两个因子都由同一种固定词模式实现。所以，使用两份这种模式就可实现每个 $H$。
+
+初始模式中 $A$ 至少出现一次。否则，它的所有取值都有同一个固定的单项矩阵支集，位于一个维数为 $q$ 的空间中，
+这与导数的秩 $q^2>q$ 矛盾。在重复两次所得的模式中展开固定词 $s_i$ 并合并相邻的单项矩阵，
+就得到 \cref{gen:eq:common-pattern}，其中 $h>0$ 固定。
+论证用到的逆全部出现在矩阵恒等式或参数选取中，构造出的各个词的每个因子都是对 $A$ 的正向调用或一个单项矩阵。对于 $w>q$，
+将同一结论用于非单项矩阵 $A\oplus I_{w-q}$，就证明了关于更大宽度的断言，
+因为对此矩阵的每次调用都是对 $A$ 的一次嵌入调用。
+\end{proof}
+
+\subsection{放大一次有限节省}
+
+下一个引理讨论标量门，每次单项矩阵中的数乘都计入代价。其中所有常数都允许依赖于那一次固定的有限节省。
+
+\begin{lemma}[张量放大]
+\label{lem:amplification}
+若 $(A,b,g)$ 和一个指定的实现节省的词给出一次有限节省，则存在常数 $C<\infty$ 及 $0<\alpha<1$，
+使 $A^{\otimes k}$ 有一个精确标量线性电路，门数至多为 $Cq^k(k+1)^\alpha$，
+对每个整数 $k\geq0$ 都成立。
+\end{lemma}
+
+\begin{proof}
+令 $L_A(k)$ 为计算 $A^{\otimes k}$ 所需的最少标量门数，并置 $f(k)=L_A(k)/q^k$。
+这里 $A^{\otimes0}=I_1$ 且 $f(0)=0$。这些最小值确实存在，因为逐项作乘法和加法可以得到有限电路，
+而非负整数门数的非空集合总有最小值。置
+\[
+Q=q^b,\qquad p=q/Q,\qquad j=\lfloor k/b\rfloor.
+\]
+在 $j$ 组上将实现节省的词与自身作张量积，把相应的槽位作张量积合在一起。
+这些槽位的乘积为 $(A^{\otimes b})^{\otimes j}=A^{\otimes bj}$。
+
+单项槽位取这一张量幂后仍为单项槽位，因此至多耗费 $Q^j$ 个标量门。
+每个调用槽位都经置换共轭与 $A\oplus I_{Q-q}$ 等价。将坐标重新排序后，其 $j$ 次张量幂具有如下精确的直和分解
+\begin{equation}\label{gen:eq:sector-decomposition}
+(A\oplus I_{Q-q})^{\otimes j}
+\ \cong\ \bigoplus_{r=0}^{j}
+\left(A^{\otimes r}\right)^{\oplus
+             \binom jr(Q-q)^{j-r}}.
+\end{equation}
+选定一个由 $r$ 个参与运算的因子组成的子集后，其余因子提供 $(Q-q)^{j-r}$ 种相互独立的标量坐标选择，
+这就解释了重数的来源。总宽度为 $\sum_r\binom jr q^r(Q-q)^{j-r}=Q^j$。用最小电路分别计算各块，
+得到的归一化代价至多为
+\begin{align}
+\frac{1}{Q^j}\sum_{r=0}^j
+  \binom jr(Q-q)^{j-r}L_A(r)
+ &=\sum_{r=0}^j\binom jr p^r(1-p)^{j-r}f(r)\notag\\
+ &=\mathbb E f(K),\qquad K\sim\operatorname{Bin}(j,p).
+ \label{gen:eq:weighted-cost}
+\end{align}
+特别地，这一分布以各扇区的坐标维数为权重，各扇区的宽度并不相同。
+
+对剩余的 $k-bj<b$ 条张量轴上的各坐标分别复制所得电路。这样的复制不改变归一化代价。
+若计算 $A$ 的某个固定电路有 $\ell_A$ 个门，
+则沿每条剩余的轴施行 $A$ 需要 $\ell_Aq^{k-1}$ 个门。由于实现节省的词中的单项槽位个数固定，
+故存在常数 $C_0$，与 $k$ 无关，使得
+\begin{equation}\label{gen:eq:recurrence}
+f(k)\leq C_0+g\,\mathbb E f(K),
+\qquad K\sim\operatorname{Bin}(\lfloor k/b\rfloor,q/Q).
+\end{equation}
+当 $j=0$ 时，分组部分为恒等映射，由所余不足 $b$ 条轴的代价上界也可得出同一不等式。
+推导 \cref{gen:eq:sector-decomposition} 所用的每个置换都只是重新编排下标，
+每次对角数乘均已计入代价。
+
+置 $\rho=q/(Qb)$。严格节省给出 $g\rho<1$，因此可以选取 $0<\alpha<1$ 充分接近 $1$，
+使得 $g\rho^\alpha<1$。再选取一个数 $\gamma$，使 $g\rho^\alpha<\gamma<1$。由于
+\[
+g\left(\frac{\rho k+1}{k+1}\right)^\alpha
+ \longrightarrow g\rho^\alpha,
+\]
+存在 $k_0\geq1$，使这一表达式至多为 $\gamma$，只要 $k\geq k_0$ 即可。
+选取 $C$ 至少为 $C_0/(1-\gamma)$，并使其充分大，
+从而 $f(k)\leq C(k+1)^\alpha$ 对 $k<k_0$ 成立。
+对于 $k\geq k_0$，$K$ 的每个可能值都满足 $K\leq\lfloor k/b\rfloor<k$。因此，
+由强归纳法、$x\mapsto x^\alpha$ 的凹性及 $\mathbb E K=p\lfloor k/b\rfloor\leq\rho k$，
+得到
+\[
+f(k)\leq C_0+gC\,\mathbb E(K+1)^\alpha
+ \leq C_0+gC(\rho k+1)^\alpha
+ \leq C_0+C\gamma(k+1)^\alpha
+ \leq C(k+1)^\alpha.
+\]
+这一归纳中所用的全部电路都精确计算相应的矩阵。期望只是 \cref{gen:eq:weighted-cost} 中的有限加权和。
+乘以 $q^k$ 就证明了以下标量门数上界
+\[
+L_A(k)=O\bigl(q^k(k+1)^\alpha\bigr),\qquad 0<\alpha<1.
+\]
+\end{proof}

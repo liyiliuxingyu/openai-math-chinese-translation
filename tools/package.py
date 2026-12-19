@@ -1,6 +1,7 @@
 """Bundle the canonical, versioned sources once. Do not include caches, transcripts or superseded combined PDFs."""
 from pathlib import Path
-import zipfile, hashlib, json, subprocess, os, sys
+import zipfile, hashlib, json, subprocess, sys
+from resumepack import included, inspect
 root=Path('paper_updates')
 plan=json.loads((root/'progress.json').read_text(encoding='utf8'))
 dest=Path(sys.argv[1] if len(sys.argv)>1 else 'runtime/release')
@@ -20,15 +21,13 @@ names=subprocess.check_output(['git','ls-files','-z','--','README.md','MAINTENAN
     'paper_updates','openai_math/lean_zh','openai_math/math_translation/translated',
     'openai_math/math_translation/qa','openai_math/math_translation/source_catalog',
     'openai_math/handoff_state.json','openai_math/README_接续说明.txt']).decode().split('\0')
+names = sorted(n for n in names if n and included(n))
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
     z.writestr('SOURCE_COMMIT.txt',commit+'\n')
-    for n in sorted(filter(None,names)):
-        if set(Path(n).parts)&{'runtime','__pycache__','.lake','.git'}:continue
-        if n.startswith('openai_math/math_translation/') and n.endswith(('.pdf','.zip')):continue
+    for n in names:
         if Path(n).is_symlink():raise ValueError(n)
         z.write(n,n)
-with zipfile.ZipFile(archive) as z:
-    if z.testzip() is not None:raise ValueError('ZIP 校验失败')
+inspect(archive, expected_commit=commit, expected_names=names)
 assets=[archive,pdf,pdf.with_suffix('.json')]
 (dest/'SHA256SUMS').write_text(''.join(f'{sha(p)}  {p.name}\n' for p in assets),encoding='utf8')
 print(archive,archive.stat().st_size)

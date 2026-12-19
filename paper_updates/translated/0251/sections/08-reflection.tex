@@ -1,0 +1,452 @@
+\section{带符号矩阵与由反射导出的矛盾}
+\label{reflect:section}
+
+继续假设不存在有限节省。因此，\cref{thm:prices} 中的价格函数、反馈法则和特化法则以及各主元变换法则全都适用。
+我们构造一个价格很高的实对合，然后利用关于其正特征空间的正交反射，得到彼此不相容的价格界。
+下面两次特化所涉及的全部维数均在进行任何一次特化之前固定。
+
+\subsection{具有精确价格的带符号比特算子}
+
+在一个比特上，令
+\[
+ C=\begin{pmatrix}0&0\\1&0\end{pmatrix},\qquad
+ Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix},\qquad
+ X=\begin{pmatrix}0&1\\1&0\end{pmatrix}.
+\]
+对 $m\geq 1$，在 $m$ 个比特上定义矩阵
+\begin{equation}
+ D_1=C,\qquad
+ D_{m+1}=C\otimes I_{2^m}+Z\otimes D_m
+       =\begin{pmatrix}D_m&0\\ I_{2^m}&-D_m\end{pmatrix},
+ \qquad T_m=I_{2^m}+D_m.
+ \label{reflect:signed-recursion}
+\end{equation}
+按比特的字典序排列时，各矩阵 $D_m$ 均严格下三角。将所列的分块矩阵平方，归纳可知 $D_m^2=0$。
+特别地，$T_m$ 可逆且 $T_m^{-1}=I_{2^m}-D_m$。
+
+此递推中的带符号张量加项具有标准的 Jordan--Wigner 产生算子形式，
+张量因子的次序与 \citet[第~II.B 节，式~(10)--(11)]{seeleyRichardLove2012} 中的约定相反。
+这里用比特标记普通的矩阵坐标。上述递推和下文的价格论证给出了证明所需的全部恒等式。
+
+\begin{lemma}
+\label{reflect:triangular-price}
+对每个整数 $m\geq1$，有
+\[
+ p(T_m)=m2^{m-1}.
+\]
+\end{lemma}
+
+\begin{proof}
+我们有 $T_1=U$，故 $p(T_1)=1$。置 $n=2^m$，
+考虑从输入线性形式 $x=(x_1,\ldots,x_{2n})$ 到输出线性形式 $y=K_0x$ 的转换，其中
+\[
+ K_0=U\otimes T_m
+     =\begin{pmatrix}T_m&0\\ T_m&T_m\end{pmatrix}.
+\]
+我们将下半部的每个输入形式与相应的输出形式交换，
+只使用 \cref{lem:scalar-pivot} 的精确\emph{标量}主元变换法则。以下对每个中间交换步骤核对行列式。
+
+对任意已交换位置组成的子集 $H\subseteq\{n+1,\ldots,2n\}$，各形式仍放在原来的下标位置，令
+\[
+ u_i=\begin{cases}y_i&i\in H,\\x_i&i\notin H,\end{cases}
+ \qquad
+ v_i=\begin{cases}x_i&i\in H,\\y_i&i\notin H.\end{cases}
+\]
+记 $U_H,V_H$ 为这两个序列相对于 $x$ 的系数矩阵。同时置换行、列，将 $H$ 排到最前面，得到
+\[
+ U_H\sim
+ \begin{pmatrix}K_0[H,H]&K_0[H,H^c]\\0&I\end{pmatrix},\qquad
+ V_H\sim
+ \begin{pmatrix}I&0\\K_0[H^c,H]&K_0[H^c,H^c]\end{pmatrix}.
+\]
+行置换与列置换的符号相消。单位下三角矩阵 $K_0$ 的每个主子矩阵仍为单位下三角矩阵，故
+\begin{equation}
+ \det U_H=\det K_0[H,H]=1,
+ \qquad
+ \det V_H=\det K_0[H^c,H^c]=1.
+ \label{reflect:mixed-minors}
+\end{equation}
+若出现空主子式，则其值为一。因此两个序列都是基，且当前转换 $Q_H=V_HU_H^{-1}$ 的行列式为一。
+
+对下半部的下一个下标 $j\notin H$，将 $u_j$ 换成 $v_j$ 会使输入行列式乘上因子 $(Q_H)_{jj}$。
+将 $v_j$ 换成 $u_j$ 会使输出行列式乘上因子 $(Q_H^{-1})_{jj}$。因此，
+将式~\eqref{reflect:mixed-minors} 应用于 $H$ 和 $H\cup\{j\}$ 得到
+\[
+ (Q_H)_{jj}=\frac{\det U_{H\cup\{j\}}}{\det U_H}=1,
+ \qquad
+ (Q_H^{-1})_{jj}=\frac{\det V_{H\cup\{j\}}}{\det V_H}=1.
+\]
+在两组基中都将位置 $j$ 移到最后一个端口。于是主元变换所需的标量对角块为一，由代数余子式恒等式，其互补主块的行列式为
+\[
+ \det Q_H\,(Q_H^{-1})_{jj}=1.
+\]
+每一步都满足 \cref{lem:scalar-pivot} 的两个假设，每次交换都精确保留价格。
+
+交换完下半部的所有位置后，将原来的输入写成 $(a,b)$，将下半部的输出写成 $z=T_ma+T_mb$。
+解得 $b=T_m^{-1}z-a$。于是，从 $(a,z)$ 到 $(T_ma,b)$ 的最终转换为
+\[
+ \begin{pmatrix}T_m&0\\-I&T_m^{-1}\end{pmatrix}.
+\]
+用 $\diag(I,-I)$ 作共轭，将左下块变为 $I$。所得结果就是 $T_{m+1}$，
+见式~\eqref{reflect:signed-recursion}。现在由单项不变性及张量法则得到
+\[
+ p(T_{m+1})=p(U\otimes T_m)=2^m+2p(T_m),
+\]
+归纳即证得所述公式。
+\end{proof}
+
+固定整数 $d\geq1$。在 $d+1$ 个比特上，宽度为 $N=2^{d+1}$，置
+\begin{equation}
+ \Gamma=X\otimes I_{2^d}+Z\otimes D_d
+       =\begin{pmatrix}D_d&I\\I&-D_d\end{pmatrix}.
+ \label{reflect:gamma}
+\end{equation}
+由于 $D_d^2=0$，这是一个实对合。它的价格也可精确求出。
+\begin{equation}
+ p(\Gamma)=\frac{dN}{2}.
+ \label{reflect:gamma-price}
+\end{equation}
+为验证这一点，左乘单项矩阵 $X\otimes I$，得到 $I+(XZ)\otimes D_d$。展开递推式得到
+\[
+ D_d=\sum_{i=1}^d
+       Z^{\otimes(i-1)}\otimes C\otimes I_{2^{d-i}}.
+\]
+因此每个非零表项恰使一个比特从零变为一，使汉明重量增加一。定义带符号单项矩阵 $P$，
+使其在第一个比特上的作用为 $(XZ)^{-|b|}$，其中最后 $d$ 个比特取值为 $b$，汉明重量为 $|b|$。
+在最后这些比特从重量 $j$ 转移到重量 $j+1$ 时，用 $P$ 作共轭就将第一个比特上的因子变为
+\[
+ (XZ)^{-(j+1)}(XZ)(XZ)^j=I_2.
+\]
+恒等项保持不变。故
+\[
+ P\bigl(I+(XZ)\otimes D_d\bigr)P^{-1}=I_2\otimes T_d,
+\]
+而式~\eqref{reflect:gamma-price} 由 \cref{reflect:triangular-price} 和张量法则推出。
+
+下面记下一条转置对称性。定义带符号正交单项矩阵
+\begin{equation}
+ J=\bigotimes_{i=1}^{d+1}(Z^{i-1}X).
+ \label{reflect:j-definition}
+\end{equation}
+对于它的第 $i$ 个因子 $H_i=Z^{i-1}X$，直接相乘得到
+\[
+ H_i^{\mathsf T}=(-1)^{i-1}H_i,\qquad
+ H_iZH_i^{-1}=-Z,\qquad
+ H_iCH_i^{-1}=(-1)^{i-1}C^{\mathsf T}.
+\]
+在 $\Gamma$ 中，第一个比特对应的项为 $X\otimes I$，此共轭保持该项不变。其余各项均形如
+\[
+ Z^{\otimes(i-1)}\otimes C\otimes I_{2^{d+1-i}},
+ \qquad 2\leq i\leq d+1.
+\]
+前缀中的 $i-1$ 个负号与因子 $C$ 带来的符号相消。因此
+\begin{equation}
+ J\Gamma J^{-1}=\Gamma^{\mathsf T},\qquad
+ J^{\mathsf T}=(-1)^{d(d+1)/2}J.
+ \label{reflect:transpose-symmetry}
+\end{equation}
+
+在宽度 $w=N^2$ 上，置
+\begin{equation}
+ M=\Gamma\otimes\Gamma,\qquad
+ L=\Gamma\otimes I_N-I_N\otimes\Gamma,\qquad
+ S=J\otimes J,\qquad A=SL.
+ \label{reflect:large-operators}
+\end{equation}
+矩阵 $S$ 为对称正交单项矩阵，故 $S^{-1}=S$。
+由式~\eqref{reflect:transpose-symmetry} 得 $SLS^{-1}=L^{\mathsf T}$，
+从而
+\[
+ A^{\mathsf T}=L^{\mathsf T}S^{\mathsf T}=SL=A.
+\]
+特别地，$A$ 是实对称矩阵。此外，
+\begin{equation}
+ (\Gamma\otimes I_N)L=I_w-M,
+ \qquad
+ E:=\ker A=\ker L=\ker(I_w-M).
+ \label{reflect:kernel}
+\end{equation}
+因而 $E$ 为对合 $M$ 的正特征空间。
+
+我们需要计算 $A$ 中非零的无序非对角位置对的数目。在 $\Gamma$ 中，第一个比特的翻转有 $N$ 个非零表项，
+其余 $d$ 个比特对应的项各有 $N/2$ 个非零表项。它们改变的比特不同，故支集互不相交。
+于是 $\nnz(\Gamma)=(1+d/2)N$。
+又 $\Gamma\otimes I_N$ 和 $I_N\otimes\Gamma$ 的支集也互不相交，
+因为它们在不同的张量因子中改变一个比特。因此
+\[
+ \nnz(L)=(d+2)w,\qquad \nnz(A)=(d+2)w.
+\]
+由对称性，每个非零的非对角位置对都对应两个表项。若 $h$ 为这样的对数，则有
+\begin{equation}
+ h\leq (d/2+1)w.
+ \label{reflect:pair-count}
+\end{equation}
+
+设 $R$ 是关于 $E$ 的正交反射。余下的论证将证明以下两个界。
+\[
+ (d-4)w\leq p(R)\leq
+ \left(\frac{3d}{4}+\frac72\right)w.
+\]
+当 $d>30$ 时，两者相互矛盾。上界用到刻画 $E=\ker A$。在一般的参数值处，
+一个多项式扰动为每个非零非对角位置对配有一个价格至多为 $3/2$ 的稠密双坐标因子，这些位置对取自 $A$。
+两次代数特化将这一界转化为反射的价格上界。下界则将 $E$ 看成 $M$ 的正特征空间，后者的张量价格为 $dw$。
+利用该子空间的图像描述，可以恢复 $M$ 的全部价格，只需从 $R$ 出发，付出至多 $4w$ 的代价。因而，
+矛盾来自 $d$ 的系数不同，而边界坐标的变换只需付出宽度的某个固定倍数的代价。
+
+\subsection{通过两次代数特化估计反射的价格}
+
+下述断言单独说明用到稀疏性的地方。正交性是就通常的实内积而言，在求价格时将所有实映射和实子空间复化。
+
+\begin{lemma}
+\label{reflect:sparse-reflection}
+设 $A$ 为实对称 $w\times w$ 矩阵，具有 $h$ 个非零的无序非对角位置对。
+设 $R$ 的作用为 $+I$（在 $\ker A$ 上）和 $-I$（在 $(\ker A)^\perp$ 上）。则
+\[
+ p(R)\leq \frac32h+2w.
+\]
+\end{lemma}
+
+\begin{proof}
+用 $e_{ij}$ 表示矩阵单位，任意固定上述非零位置对的一种次序。构造多项式矩阵
+\begin{equation}
+ K(\eps)=\left(I+\eps\diag(A_{11},\ldots,A_{ww})\right)
+       \prod_{\substack{i<j\\A_{ij}\ne0}}
+       \left(I+\eps A_{ij}(e_{ij}+e_{ji})\right).
+ \label{reflect:polynomial-product}
+\end{equation}
+则 $K(0)=I$ 且 $K'(0)=A$。在某个有限集 $E_0$ 之外，对角因子为可逆单项矩阵，
+其他每个因子在其两个坐标上的作用都是如下稠密可逆矩阵。
+\[
+ \begin{pmatrix}1&\eps A_{ij}\\\eps A_{ij}&1\end{pmatrix}.
+\]
+例如，可令 $E_0$ 包含零、对角因子的行列式的根，以及所有非零位置对所对应的 $1-\eps^2A_{ij}^2$ 的全部根。
+这些是非零多项式的有限多个根。由 \cref{lem:pair-price}、直和法则及乘积次可加性，
+\begin{equation}
+ p(K(\eps))\leq \frac32h\qquad(\eps\notin E_0).
+ \label{reflect:product-price}
+\end{equation}
+
+置 $Q(\eps)=(K(\eps)-I)/\eps$，在零点作多项式延拓，令 $Q(0)=A$。先固定参数 $t$，使其落在下述固定的有限集之外。
+\begin{equation}
+ \mathcal E=\{0\}\cup
+ \{\lambda^{-1},-\lambda^{-1}:
+                    \lambda\in\operatorname{spec}(A),\ \lambda\ne0\}.
+ \label{reflect:outer-exceptions}
+\end{equation}
+多项式矩阵
+\[
+ C_+(\eps)=I+tQ(\eps),\qquad C_-(\eps)=I-tQ(\eps)
+\]
+在零点的行列式非零，因为 $I\pm tA$ 可逆。因此，有理输出
+\[
+ H_t(\eps)=C_+(\eps)C_-(\eps)^{-1}
+\]
+在零点正则且可逆。
+
+对这个固定的 $t$，除 $\eps=0,t,-t$ 以及 $\det C_+(\eps)\det C_-(\eps)$ 的所有根之外，
+还排除 $E_0$。这就定义了一个有限集 $E_t$，它可以依赖于 $t$。对 $\eps\notin E_t$，定义
+\[
+ m=\frac{\eps-t}{\eps+t},\qquad
+ s=\frac{t}{\eps+t},\qquad
+ v=\frac{2\eps t}{(\eps+t)^2},
+\]
+并考虑数据与状态组成的单元
+\begin{equation}
+ F_{t,\eps}=
+ \begin{pmatrix}mI_w&K(\eps)\\vI_w&sK(\eps)\end{pmatrix}
+ =\begin{pmatrix}mI_w&I_w\\vI_w&sI_w\end{pmatrix}
+   \diag(I_w,K(\eps)).
+ \label{reflect:feedback-cell}
+\end{equation}
+第一个因子经重排后为 $w$ 个标量双坐标矩阵的直和。它们的行列式为
+\[
+ ms-v=-\frac{t}{\eps+t}\ne0.
+\]
+故单元可逆。它的直接块 $mI_w$ 可逆，且它在反馈参数为一时的反馈分母满足
+\begin{equation}
+ I_w-sK(\eps)=\frac{\eps}{\eps+t}C_-(\eps),
+ \label{reflect:feedback-denominator}
+\end{equation}
+所以该分母也可逆。其反馈输出恰为
+\begin{align*}
+ mI_w+K(\eps)(I_w-sK(\eps))^{-1}v
+ &=\bigl(mI_w+(v-ms)K(\eps)\bigr)
+                         (I_w-sK(\eps))^{-1}\\
+ &=C_+(\eps)C_-(\eps)^{-1}=H_t(\eps).
+\end{align*}
+最后一个等号来自 $mI_w+(v-ms)K(\eps)=\eps C_+(\eps)/(\eps+t)$。
+由 $E_t$ 的选取知输出可逆，故 \cref{thm:feedback} 的所有假设均满足。
+
+可逆标量双坐标块的价格至多为二。因此由分解式~\eqref{reflect:feedback-cell} 及式~\eqref{reflect:product-price} 得
+\[
+ p(H_t(\eps))\leq p(F_{t,\eps})
+              \leq p(K(\eps))+2w
+              \leq \frac32h+2w
+              \qquad(\eps\notin E_t).
+\]
+将 \cref{thm:specialization} 应用于有理矩阵 $H_t$ 在 $\eps=0$ 处的取值。这就证明了
+\begin{equation}
+ p\bigl((I+tA)(I-tA)^{-1}\bigr)\leq C_A,
+ \qquad C_A=\frac32h+2w,
+ \qquad t\notin\mathcal E.
+ \label{reflect:first-specialization}
+\end{equation}
+这里的量词次序很重要。先固定 $A,w,h$ 和 $C_A$，再对\emph{每个} $t\notin\mathcal E$，
+都有一个给出同一上界的有限集 $E_t$，并对这个 $t$ 单独应用特化。因而，
+式~\eqref{reflect:first-specialization} 以同一个价格上界对一个有限集之外的每个 $t$ 成立。
+仅对有理输出作特化。在 $\eps=0$ 时，单元本身将满足 $m=-1$、$s=1$、$v=0$ 和 $K=I$，
+使其反馈分母为零。我们没有对该单元应用反馈法则。
+
+为作第二次特化，取 $z=1/t$ 及有理矩阵
+\[
+ Y(z)=(zI_w+A)(zI_w-A)^{-1}.
+\]
+由实谱定理，$A=O\diag(\lambda_1,\ldots,\lambda_w)
+O^{\mathsf T}$，其中 $O$ 是实正交矩阵，$\lambda_i$ 是实特征值。在这组基下，
+相应的有理函数为 $(z+\lambda_i)/(z-\lambda_i)$。若 $\lambda_i=0$，
+约去公因子后此函数恒为一。若 $\lambda_i\ne0$，则它在零点正则且取值为负一。由此可知 $Y$ 在零点正则，
+且 $Y(0)=R$，这是一个可逆矩阵。特别地，零特征空间是半单的。实对称性恰好提供了上述奇点可去的断言所需的可对角化性。
+
+只要 $z$ 在 $\{0\}\cup\{\lambda,-\lambda:\lambda\in\operatorname{spec}(A),
+\lambda\ne0\}$ 之外，就可以取 $t=1/z$ 代入式~\eqref{reflect:first-specialization}。
+故 $p(Y(z))\leq C_A$ 在某个有限集之外成立。
+再次应用 \cref{thm:specialization} 得到 $p(R)\leq C_A$。
+这里正交对角化用来确定有理矩阵及其取值，没有将它作为需要计价的实现方法。两次特化都未假定 $p$ 连续。
+\end{proof}
+
+将 \cref{reflect:sparse-reflection} 应用于 $A=SL$，
+后者见式~\eqref{reflect:large-operators}。
+设 $R$ 为关于 $E$（见式~\eqref{reflect:kernel}）的正交反射，
+由式~\eqref{reflect:pair-count} 得到
+\begin{equation}
+ p(R)\leq \frac32(d/2+1)w+2w
+        =\left(\frac{3d}{4}+\frac72\right)w.
+ \label{reflect:upper-bound}
+\end{equation}
+
+\subsection{正特征空间的图像表示}
+
+由于 $\Gamma$ 的每个非零项都恰好改变一个比特，$\Gamma$ 与奇偶符号算子 $\Pi=Z^{\otimes(d+1)}$ 反交换。
+因此 $M$ 与 $\Pi\otimes I_N$ 反交换。按第一个因子的这种奇偶性排列坐标。两部分宽度相同，
+均为 $r=w/2$，按此顺序有
+\begin{equation}
+ M=\begin{pmatrix}0&B\\B^{-1}&0\end{pmatrix}
+ \quad\hbox{对某个 }B\in\GL_r(\R).
+ \label{reflect:graph-involution}
+\end{equation}
+事实上，反交换性迫使对角块为零，而 $M^2=I$ 迫使两个非对角块互为逆矩阵。
+由张量法则与式~\eqref{reflect:gamma-price} 得
+\begin{equation}
+ p(M)=2N p(\Gamma)=dw=2p(B),
+ \label{reflect:m-price}
+\end{equation}
+其中最后一个等号的理由是，将式~\eqref{reflect:graph-involution} 乘以一个交换两块的置换矩阵，
+再用直和法则及求逆对称性。
+
+由式~\eqref{reflect:graph-involution} 可确定
+\[
+ E=\{(Bv,v):v\in\R^r\},\qquad
+ E^\perp=\{(u,v):B^{\mathsf T}u+v=0\}.
+\]
+令 $Q=I_r+B^{\mathsf T}B$。对每个非零实向量 $v$，
+有 $v^{\mathsf T}Qv=\|v\|^2+\|Bv\|^2>0$，故 $Q$ 可逆。
+矩阵 $\binom{B}{I_r}$ 的列构成 $E$ 的一组基，因此到该空间的正交投影为
+\[
+ P_E=\begin{pmatrix}B\\I_r\end{pmatrix}
+       Q^{-1}\begin{pmatrix}B^{\mathsf T}&I_r\end{pmatrix}.
+\]
+因为 $R=2P_E-I_w$，所以按奇偶顺序排列的非对角块为
+\begin{equation}
+ R_{+,-}=2BQ^{-1},\qquad
+ R_{-,+}=2Q^{-1}B^{\mathsf T}=R_{+,-}^{\mathsf T}.
+ \label{reflect:invertible-offdiagonals}
+\end{equation}
+二者均可逆。这里在 $\R$ 上使用了正定性。这些可逆实矩阵也都定义了可逆复线性映射。
+
+对 $y=Rx$，将输入按 $(x_-,x_+)$ 排列，输出按 $(y_+,y_-)$ 排列。所得转换为
+\[
+ K_R=\begin{pmatrix}R_{+,-}&R_{+,+}\\
+                    R_{-,-}&R_{-,+}\end{pmatrix}.
+\]
+现在 \cref{lem:pivot-bound} 所要求的两个对角块正是式~\eqref{reflect:invertible-offdiagonals} 中的可逆块。
+对含 $r$ 个端口的第二组作主元变换，再交换两组输出。故所得映射
+\[
+ V:(x_-,y_-)\longmapsto(x_+,y_+)
+\]
+满足
+\begin{equation}
+ p(V)\leq p(R)+4r.
+ \label{reflect:graph-pivot-price}
+\end{equation}
+
+由于 $R$ 是关于 $E$ 的反射，向量 $x+y$ 和 $x-y$ 分别属于 $E$ 和 $E^\perp$。它们的图像方程为
+\[
+ x_++y_+=B(x_-+y_-),\qquad
+ x_+-y_+=-B^{-\mathsf T}(x_--y_-).
+\]
+对可逆的和差映射
+\[
+ F=\begin{pmatrix}I_r&I_r\\I_r&-I_r\end{pmatrix},
+ \qquad F^{-1}=\tfrac12F,
+\]
+这些方程给出如下精确恒等式。
+\begin{equation}
+ FVF^{-1}=\diag(B,-B^{-\mathsf T}).
+ \label{reflect:graph-diagonalization}
+\end{equation}
+各坐标间的关系如 \cref{reflect:graph-figure} 所示。
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=stealth, every node/.style={align=center},
+                    scale=0.95, transform shape]
+ \node (a) at (0,1.5) {$ (x_-,y_-) $};
+ \node (b) at (6,1.5) {$ (x_+,y_+) $};
+ \node (c) at (0,-0.2) {$ (x_-+y_-,\,x_--y_-) $};
+ \node (e) at (6,-0.2) {$ (x_++y_+,\,x_+-y_+) $};
+ \draw[->] (a) -- node[above] {$V$} (b);
+ \draw[->] (a) -- node[left] {$F$} (c);
+ \draw[->] (b) -- node[right] {$F$} (e);
+ \draw[->] (c) -- node[below] {$\diag(B,-B^{-\mathsf T})$} (e);
+\end{tikzpicture}
+\caption{对反射作主元变换可显出它的两个图像方程。和给出 $x+y\in E$ 的奇偶分量，差给出 $x-y\in E^\perp$ 的奇偶分量。四个映射都是精确可逆的线性映射。}
+\label{reflect:graph-figure}
+\end{figure}
+
+将坐标交错排列后，$F$ 为 $r$ 个可逆标量双坐标映射的直和。因此 $p(F)=p(F^{-1})\leq2r$。
+合并式~\eqref{reflect:m-price}、式~\eqref{reflect:graph-pivot-price} 及式~\eqref{reflect:graph-diagonalization}，
+并利用转置和求逆对称性，得到
+\begin{equation}
+ dw=2p(B)
+    =p\bigl(\diag(B,-B^{-\mathsf T})\bigr)
+    \leq p(V)+4r
+    \leq p(R)+8r
+    =p(R)+4w.
+ \label{reflect:lower-bound}
+\end{equation}
+
+\begin{theorem}[有限节省的存在性]
+\label{thm:finite-win}
+存在一个可逆非单项矩阵 $A$，其宽度为某个有限的 $q$，还存在整数 $b\geq2$，
+以及一个恰在 $q^b$ 个坐标上实现 $A^{\otimes b}$ 的词，
+它使用单项矩阵和少于 $bq^{b-1}$ 次对 $A$ 的调用。
+\end{theorem}
+
+\begin{proof}
+若不存在有限节省，则前面的构造及所有价格界对每个固定整数 $d\geq1$ 都适用。
+由式~\eqref{reflect:upper-bound} 及式~\eqref{reflect:lower-bound} 将得到
+\[
+ dw\leq\left(\frac{3d}{4}+\frac{15}{2}\right)w.
+\]
+由于 $w>0$，这意味着 $d\leq30$，与选取任一固定整数 $d>30$ 矛盾。这一矛盾证明了定理。
+\end{proof}
+
+由 \cref{prop:win-to-fourier}，\cref{thm:finite-win} 给出的有限节省提供了长度序列 $n_j\to\infty$ 以及所述标量门模型中的精确电路，
+其规模 $s_j$ 满足
+\[
+ \frac{s_j}{n_j\log_2 n_j}\longrightarrow0.
+\]
+因此，对每个 $c>0$ 及每个整数下限 $n_0\geq2$，
+都存在某个 $j$ 使 $n_j\geq n_0$ 且 $s_j<c n_j\log_2 n_j$。
+这就证明了 \cref{thm:main} 中精确表述的否定情形。结论是在一个无界序列上的非一致存在性。
+赋予单项矩阵的辅助价格零以及两次特化都不改变这些电路的标量门代价或其精确性。

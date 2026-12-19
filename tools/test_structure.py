@@ -4,6 +4,27 @@ from structure import features, doubled_comparison, manuscript_title, paragraphs
 
 
 class RecoveryChecks(unittest.TestCase):
+    def test_tensor_price_labels(self):
+        from structure import tensor_labels
+        en = (r"\text{for all $r$ and all }\hbox{on each pair }"
+              r"\begin{tikzpicture}\node at (0,0) {gather $P_t$};\end{tikzpicture}")
+        zh = (r"\text{对所有 $r$ 及所有 }\hbox{作用于每一对 }"
+              r"\begin{tikzpicture}\node at (0,0) {汇集 $P_t$};\end{tikzpicture}")
+        tensor_labels(en, zh)
+        for old, new in (("所有", "某个"), ("每一对", "一对"), ("汇集", "分发"), ("P_t", "P_1")):
+            with self.assertRaises(ValueError):
+                tensor_labels(en, zh.replace(old, new))
+
+    def test_tensor_pivot_rows(self):
+        from structure import tensor_labels
+        en = (r"\begin{tabular}{ccc}Stage & $Y$ list & $X$ list\\ "
+              r"6 & $1-\lambda$ & $1-\lambda$\\ \end{tabular}")
+        zh = en.replace("Stage", "阶段").replace("list", "序列")
+        tensor_labels(en, zh)
+        for old, new in (("6", "5"), ("1-", "1+"), ("$Y$", "$X$")):
+            with self.assertRaises(ValueError):
+                tensor_labels(en, zh.replace(old, new, 1))
+
     def test_superstring_layer_labels(self):
         from structure import superstring_picture
         a = (r"\foreach \j/\name in {1/top,4/middle,7/bottom}"
