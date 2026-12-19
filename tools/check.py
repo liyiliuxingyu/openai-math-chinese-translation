@@ -15,6 +15,13 @@ def indexes(path):
             dict(re.findall(r'\\bibcite\{([^}]+)\}\{(.+)\}', data)))
 def build(source, engine, entry, target):
     shutil.copytree(source, target)
+    # 0239 reads exactly one sibling .tex file. Keep the relative input
+    # layout in the temporary build, without touching either source tree.
+    if engine == "pdflatex" and source.name == "manuscript" and (
+            r"\input{../references/references}" in read(source / (entry + ".tex"))):
+        refs = target.parent / "references"
+        refs.mkdir()
+        shutil.copyfile(source.parent / "references/references.tex", refs / "references.tex")
     # 0222 stores the vector figure alongside the latex/ directory.
     sibling = source.parent / 'figures/reverse_paths.pdf'
     if engine == 'pdflatex' and source.name == 'latex' and sibling.is_file():

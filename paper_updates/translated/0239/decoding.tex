@@ -1,0 +1,313 @@
+\section{统一译码器}
+\label{sec:decoding}
+
+定理~\ref{thm:separation} 给出了检验前缀中首个错误比特的方法。
+固定该前缀的任何矩系统都无法再现全部低阶迹统计量。为将这一论断转化为算法，还须能在有界时间内识别正确前缀。这里还要用到一个事实，
+即对正确前缀，存在一个矩系统，其统计约束和正性约束都留有严格余量。我们先给出这样的余量，再给出一个使用有理数运算的过程，
+保证只要存在这样的余量，就能找到一个可行的系统。
+
+\subsection{前缀的统计约束}
+
+暂设 \(p<1\)。选取整数 \(D\) 和正二进有理数 \(\zeta=2^{-b_\zeta}\)，使得
+\begin{equation}\label{eq:decoder-parameters}
+ D_*\le D\le C Y^2,\qquad
+ \zeta\le \tfrac14,\qquad
+ 4\zeta<e^{-C_{\mathrm{sep}}B(n,p)},\qquad b_\zeta=O(B(n,p)),
+\end{equation}
+ 其中 \(C_{\mathrm{sep}}\) 是定理~\ref{thm:separation} 中的常数。下面将给出选取它们的整数公式。令
+\[
+ \mathcal I_D=\{I\subseteq\{1,\ldots,n\}:1\le |I|\le D\},
+ \qquad N=|\mathcal I_D|,
+ \qquad T=512(1+N)\zeta^{-2}.
+\]
+ 数 \(T\) 为整数。利用 \(T\) 条相互独立的迹，求出经验均值 \(\widehat t_I\)，
+所取的是定义 \(T_I\) 的序位可观测量的均值，对每个 \(I\in\mathcal I_D\) 都如此。
+这些量在普通的迹上就能观测到。若所需的某个序位不存在，则相应的可观测量为零。
+
+对每个固定输入 \(x\)，以 \(\mathcal G\) 表示事件
+\begin{equation}\label{eq:empirical-good}
+ |\widehat t_I-T_I(x)|\le \zeta/8
+ \quad\text{对每个 }I\in\mathcal I_D.
+\end{equation}
+ 每个可观测量均在 \(\{0,1\}\) 中取值，所以其经验均值的方差至多为 \(1/(4T)\)。由 Chebyshev 不等式及并集界得到
+\begin{equation}\label{eq:good-probability}
+ \mathbb P_x(\mathcal G^c)
+ \le \frac{16N}{T\zeta^2}\le\frac1{32}.
+\end{equation}
+ 尽管前缀是利用数据选出的，同一事件仍将控制全部前缀检验。
+
+对于候选前缀，使用余下的符号变量以及相应的矩矩阵 \(M(m)=\mathcal M_D(m)\)，
+见式\eqref{eq:moment-matrix}。其非空矩坐标组成实向量 \(m\)。考虑有理约束
+\begin{equation}\label{eq:prefix-feasibility}
+ m\in[-1,1]^l,\qquad M(m)\succeq0,\qquad
+ |\EE_m[T_I]-\widehat t_I|\le\zeta
+ \quad(I\in\mathcal I_D),
+\end{equation}
+ 其中 \(l\) 是矩坐标的个数。代入前缀，并将其余的每个比特写成一与其符号之和的一半，
+就使 \(\EE_m[T_I]\) 成为 \(m\) 的仿射函数。该函数非常数项的系数的绝对值之和至多为 \(1\)，
+这由 \(T_I\) 的系数界得到，见第~\ref{sec:setup} 节。
+
+\begin{lemma}
+\label{lem:prefix-slack}
+在事件 \(\mathcal G\) 上，若一个前缀的首个错误比特出现在其末位，
+则式\eqref{eq:prefix-feasibility} 无解。对每个正确前缀，
+都存在矩向量 \(m^*\in[-1,1]^l\)，使得以 \(G\) 表示其矩矩阵的维数时，有
+\begin{equation}\label{eq:prefix-slack}
+ M(m^*)\succeq(\zeta/8)\operatorname{Id}_G,\qquad
+ |\EE_{m^*}[T_I]-\widehat t_I|\le\zeta/2
+ \quad(I\in\mathcal I_D).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+若错误前缀有一个可行的矩向量，则由式\eqref{eq:empirical-good} 和式\eqref{eq:prefix-feasibility} 得到
+\[
+ |\EE_m[T_I]-T_I(x)|\le 9\zeta/8
+ \quad(I\in\mathcal I_D).
+\]
+ 这与定理~\ref{thm:separation} 及式\eqref{eq:decoder-parameters} 矛盾。
+
+对于正确前缀，给真实补全的矩赋权 \(1-\zeta/8\)，给其余位置上独立均匀符号的矩赋权 \(\zeta/8\)。
+后一个分布的矩矩阵为单位矩阵，因为除非 \((I,J)\) 项所对应的两个指标满足 \(I=J\)，否则该项为零。
+因而混合后就有上述矩阵下界，且各坐标属于 \([-1,1]\)。参与混合的两个分布给出的信道期望均属于 \([0,1]\)，
+所以混合使每个 \(T_I(x)\) 的变化量至多为 \(\zeta/8\)。
+于是由式~\eqref{eq:empirical-good} 得知，
+与 \(\widehat t_I\) 的偏差至多为 \(\zeta/4\)，这比所需的界更强。
+\end{proof}
+
+\subsection{寻找留有余量的矩系统}
+
+下一个引理给出式\eqref{eq:prefix-feasibility} 所需的有界过程。它只在留有余量时保证成功，
+而它给出的每个解都精确满足各不等式。作此区分，就无须判定半正定可行性的任意实例。
+这个过程沿用 Agmon 和 Motzkin--Schoenberg \cite{Agmon1954,MotzkinSchoenberg1954} 的思路，
+是求解不等式的投影松弛法。下面明确给出迭代方式及其舍入分析。
+
+\begin{lemma}[留有余量时的有理数可行性检验]
+\label{lem:rational-feasibility}
+设 \(r\ge0\) 和 \(D\ge1\) 为整数，并设 \(m\) 由
+\[
+ l=\sum_{j=1}^{\min(2D,r)}\binom rj
+\]
+ 个非空符号矩组成。设 \(M(m)\) 是相应的矩矩阵，其维数为
+\[
+ G=\sum_{j=0}^{\min(D,r)}\binom rj.
+\]
+ 假定给定有限列有理仿射不等式 \(\ell_t(m)\le b_t\)，
+每个不等式的非常数项系数向量的 \(\ell^1\) 范数至多为 \(1\)，
+还给定一个二进有理数 \(0<\zeta\le1/4\)。
+
+存在一个确定性的有理数运算过程，它或者返回满足
+\[
+ m\in[-1,1]^l,\qquad M(m)\succeq0,\qquad \ell_t(m)\le b_t
+ \quad\text{对所有 }t,
+\]
+ 的向量，或者报告失败。只要存在某个 \(m^*\in[-1,1]^l\) 满足
+\[
+ M(m^*)\succeq(\zeta/8)\operatorname{Id}_G,\qquad
+ \ell_t(m^*)\le b_t-\zeta/2\quad\text{对所有 }t.
+\]
+ 该过程就会返回一个向量。令 \(\lambda=\zeta/(16G)\)。
+该过程至多进行 \(\lceil10(1+l)/\lambda^2\rceil\) 次可行性检验，
+每次检验所需的比特运算次数是关于列表维数、输入比特长度和 \(\log(1/\zeta)\) 的多项式量。即使不作余量假设，
+这些时间界也成立。
+\end{lemma}
+
+\begin{proof}
+若 \(l=0\)，矩阵便是 \([1]\)，且所有不等式都是常数不等式，所以直接比较有理数即可。设 \(l>0\)。
+我们先描述精确的分离方向，再给出精度有界的迭代。
+
+\paragraph{由不满足的约束确定方向。}在当前点 \(m^{\mathrm{cur}}\in[-1,1]^l\) 处，
+先精确检验各仿射不等式和矩阵条件。若全部成立，则返回当前向量。若某个不等式不成立，
+即 \(\ell_t(m^{\mathrm{cur}})>b_t\)，则取其非常数项系数向量的相反向量作为方向 \(a\)。
+于是 \(\norm{a}_2\le1\)，且在余量假设下有
+\[
+ \langle m^*-m^{\mathrm{cur}},a\rangle\ge\zeta/2\ge\lambda.
+\]
+
+若不满足的是矩阵条件，则找出非零有理向量 \(v\)，使 \(v^\top M(m^{\mathrm{cur}})v<0\)。
+下面马上给出 \(v\) 的精确构造。将相应的仿射型写成
+\[
+ v^\top M(m)v=c+h\cdot m,\qquad
+ a=\frac{h}{Gv^\top v}.
+\]
+ 每个矩阵元或为常数 \(1\)，或为一个矩坐标。因而
+\[
+ \norm{h}_1\le\norm{v}_1^2\le G\norm{v}_2^2,
+ \qquad \norm{a}_2\le1.
+\]
+ 由留有余量的矩阵下界得到
+\[
+ \langle m^*-m^{\mathrm{cur}},a\rangle
+ =\frac{v^\top(M(m^*)-M(m^{\mathrm{cur}}))v}{Gv^\top v}
+ \ge\frac{\zeta}{8G}\ge\lambda.
+\]
+ 因此，只要存在留有余量的解，无论哪类条件不成立，都能给出满足下式的有理方向
+\begin{equation}\label{eq:feasibility-direction}
+ \norm{a}_2\le1,\qquad
+ \langle m^*-m^{\mathrm{cur}},a\rangle\ge\lambda
+\end{equation}
+ 若不成立的是常数仿射不等式，则其方向为零。在留有余量的情形下这不可能发生，在其余所有情形下迭代次数仍然有界。
+
+\paragraph{精确的矩阵检验。}对有理对称矩阵，取 Schur 补以消去正的对角主元。用可逆三角矩阵作合同变换可知，
+原矩阵半正定当且仅当正主元和这一 Schur 补都半正定。由负对角元可得到使二次型为负的单位向量。
+若余下的某个对角元在位置 \(i\) 处为零，而该行的元素 \(b\) 位于第 \(j\) 列且非零，
+以 \(c\) 表示位置 \(j\) 处的对角元。可设 \(c\ge0\)，否则已有负对角元。有理向量
+\[
+ y=e_i-\frac{b}{1+c+|b|}e_j
+\]
+ 对应的二次型值为
+\[
+ \frac{b^2}{(1+c+|b|)^2}
+ \bigl[-2(1+c+|b|)+c\bigr]<0.
+\]
+ 若没有找到使二次型为负的向量，就继续取正对角主元进行消元。当不再有这样的主元时，所有元素均为零，余下的矩阵半正定。
+
+为求完整，说明只用有理数运算就可将使 Schur 补的二次型为负的向量提升为使原矩阵的二次型为负的向量。
+若 \(P\) 是原矩阵中对应于已消去的各主元的分块，\(B\) 是上述指标与其余指标所对应的分块，则 \(y\) 的提升为
+\[
+ v=(-P^{-1}By,y).
+\]
+ 它对应的二次型值恰好是 \(y\) 关于 Schur 补的二次型值。
+
+这些运算的比特复杂度是多项式量。事实上，对元素各占 \(t\) 比特的有理矩阵清除分母，
+即使是所有分母的乘积也至多占 \(G^2t\) 比特。若 \(H\) 是所得的整数矩阵，且各元素至多占 \(s\) 比特，
+则由行列式展开式可知，每个 \(j\) 阶子式的绝对值至多为 \(j!\,2^{js}\)。
+因此其比特长度为 \(O(G(s+\log G))\)。Schur 补的各元素是原矩阵的子式之比，
+而由 \(P\) 的求逆公式可得提升也有相同的界。因此，在消元过程中约分，并在每一步比较有理数，
+就能以多项式次数的比特运算完成检验并求出使二次型为负的向量。无论正主元或负二次型值的绝对值多么小，这一论证都适用。
+
+\paragraph{迭代与舍入。}从 \(m^{\mathrm{cur}}=0\) 开始。选取网格间距如下的二进网格
+\[
+ \eta=2^{-g},\qquad
+ g=\left\lceil\log_2\frac{100(1+l)}{\lambda^2}\right\rceil.
+\]
+ 整数 \(g\) 通过与二的各次幂作有理数比较算出，因而 \(\eta\le\lambda^2/(100(1+l))\)，
+小数部分占 \(O(1+\log((1+l)/\lambda))\) 比特。每次检验不通过后，加上 \(\lambda a\)，
+把各坐标截断到 \([-1,1]\) 内，并在此盒内舍入到该网格上最近的点。盒的各端点都属于网格。重复这一过程，
+检验次数以上述数目为限。若始终未接受，就报告失败。
+
+在余量假设下，由式\eqref{eq:feasibility-direction} 得
+\[
+ \norm{m^{\mathrm{cur}}+\lambda a-m^*}_2^2
+ \le \norm{m^{\mathrm{cur}}-m^*}_2^2-\lambda^2.
+\]
+ 截断不会增大到 \(m^*\) 的距离。因为截断后的向量和 \(m^*\) 都在盒内，
+所以舍入使距离平方改变至多 \(4l\eta+l\eta^2<\lambda^2/2\)。因此，
+每次未通过检验都使距离平方至少减小 \(\lambda^2/2\)。其初值至多为 \(l\)，故在达到次数上限之前必然接受。
+
+最后，舍入使每个迭代点都落在具有上述比特长度的同一网格上。精确的矩阵检验、仿射比较、\(h\) 的构造和归一化以及一次更新，
+都只需对比特长度为多项式量的数进行多项式次数的有理数运算。因此，一次更新中临时出现的分母的比特长度是多项式量，
+且不会在多次更新之间累积。无论是否存在留有余量的解，固定的次数上限和这些界都适用于每一列有理输入。
+\end{proof}
+
+对前缀作检验时，将式\eqref{eq:prefix-feasibility} 中每个含绝对值的约束写成两个仿射不等式，
+再应用引理~\ref{lem:rational-feasibility}。
+引理~\ref{lem:prefix-slack} 恰好验证了正确前缀满足所需的余量假设。对任意数据，
+每次接受都给出一个确实满足式\eqref{eq:prefix-feasibility} 的矩系统。
+
+译码器从空前缀开始，检验两种延长一位的方式。若恰好有一种被接受，就追加相应的比特，否则就追加 \(0\)。重复这一过程，
+直至前缀长度为 \(n\)。后一条规则确保即便数据使统计估计失效，也有一个指定的长为 \(n\) 的输出。
+总共至多进行 \(2n\) 次检验。
+
+\subsection{整数参数与比特复杂度}
+
+现在我们只利用二进制输入，按式\eqref{eq:decoder-parameters} 选取参数。
+这样也就能计及译码器中每张表和每次有理数计算的规模。仍设 \(p<1\)，并沿用 \(q_*,Q,Y\)，
+见式\eqref{eq:aux-parameters}。定义正整数
+\begin{align*}
+ u&=1+\lceil\log_2 n\rceil,
+ &v&=1+\lfloor\log_2(1/q_*)\rfloor,\\
+ y&=1+\lceil u/v\rceil,
+ &w&=1+\lceil\log_2 y\rceil,
+ &a_p&=\lceil1/p\rceil.
+\end{align*}
+ 这些整数公式中的所有对数都表示整数长度的比较。特别地，将有理数的分子同其分母乘以二的各次幂所得的数作比较，
+就能求出其对数的整数部分。定义 \(q_*\) 的有理数最大值也通过整数比较求出。
+
+以下初等估计
+\[
+ u\asymp\log n,\qquad v\asymp Q,\qquad
+ Y\le y\le C Y,\qquad
+ w\asymp1+\log Y,\qquad p^{-1}\le a_p\le2p^{-1}
+\]
+ 中的常数均为绝对常数。为得到所声称的 \(y\) 的下界，
+利用 \(u\ge(\log n)/\log2\) 和 \(v\le Q/\log2\)。
+将这些估计与 \(Y\asymp\mathsf X(n,p)\) 结合，得到
+\begin{equation}\label{eq:integer-budget-proxy}
+ B(n,p)\le a_pu y^2w^6\le C B(n,p).
+\end{equation}
+ 选定正整数 \(K_D,K_m\)，使其相对于定理~\ref{thm:separation} 中的常数充分大，并置
+\begin{equation}\label{eq:integer-decoder-parameters}
+ D=K_Dy^2,\qquad b_\zeta=K_m a_pu y^2w^6,\qquad
+ \zeta=2^{-b_\zeta}.
+\end{equation}
+ 由于 \(D_*\le C Y^2\) 且 \(B(n,p)\ge\log2\)，
+这样选取就能保证式\eqref{eq:decoder-parameters} 中的全部条件。
+可以在输入比特长度的多项式时间内算出以二进制表示的整数 \(D,b_\zeta\)。
+此后写出分母 \(2^{b_\zeta}\) 要用 \(O(b_\zeta)\) 比特，下面的界将计入这一开销。
+
+接下来说明如何构造有理约束。对 \(I=\{l_1<\cdots<l_k\}\) 和 \(i_1<\cdots<i_k\)，
+若所有间距中的计数都可能实现，则 \(X_{i_1}\cdots X_{i_k}\) 在 \(T_I\) 中的系数为
+\begin{equation}\label{eq:explicit-channel-coefficient}
+ \binom{i_1-1}{l_1-1}
+ \prod_{j=1}^{k-1}
+ \binom{i_{j+1}-i_j-1}{l_{j+1}-l_j-1}
+ \,p^{l_k}q^{i_k-l_k},
+\end{equation}
+ 否则系数为零。事实上，所选位置必须被保留，且前缀和相继各对位置之间的开区间内必须分别有指定数目的其他位置被保留。
+位于 \(i_k\) 之后的位置不受限制。将这些相互独立的二项概率相乘，
+就得到公式\eqref{eq:explicit-channel-coefficient}。
+
+若输入表示为 \(p=a/b\)，则式\eqref{eq:explicit-channel-coefficient} 中的每个分母都整除 \(b^n\)。
+二项式系数占 \(O(n)\) 比特。按符号变量展开会再引入一个整除 \(2^D\) 的分母，而经验均值的分母为 \(T\)。
+因此，约束系数的比特长度是关于 \(n+L+D+\log T\) 的多项式量。枚举序位元组和输入位置元组，
+再展开所得的比特单项式并代入前缀，就能直接构造出这些系数。无须列出所有完整的迹掩码。
+
+所有这些枚举都在允许的资源规模之内。由 \(D=O(Y^2)\)、\(Y\asymp\mathsf X(n,p)\) 和式\eqref{eq:budget}，
+有
+\begin{equation}\label{eq:decoder-size-bound}
+ D\log n=O(B(n,p)).
+\end{equation}
+ 序位表、每个矩阵的基和每张矩表的大小都至多为 \((n+1)^{2D}=\exp(O(B(n,p)))\)。
+输入位置元组表也满足同一界。一次符号展开至多有 \(2^D\) 项。将这些枚举的上界相乘，
+结果仍为 \(\exp(O(B(n,p)))\)。超过可用位置数的子集根本不会出现，
+所以这一论断也涵盖 \(D>n\) 的情形以及剩余位置很少的前缀。
+
+由式\eqref{eq:decoder-parameters}，迹的数目 \(T\) 为 \(\exp(O(B(n,p)))\)。
+对每个前缀，引理~\ref{lem:rational-feasibility} 中的迭代次数上限有如下上界
+\[
+ 2560(1+l)G^2\zeta^{-2}+1=\exp(O(B(n,p))).
+\]
+ 其网格的比特长度为 \(O(b_\zeta+\log G+\log(1+l))=O(B(n,p))\)。因此，
+由前面的系数界和该引理可知，全部计算量以如下表达式的一个固定多项式为界
+\begin{equation}\label{eq:decoder-total-resource}
+ n+L+\exp(O(B(n,p))).
+\end{equation}
+ 这特别包括构造参数和约束、精确的有理数运算以及至多 \(2n\) 次前缀检验。
+
+\begin{proof}[定理~\ref{thm:main} 的证明]若 \(p=1\)，则请求一条迹并将其输出。
+为满足普遍停机的要求，若所给的格式正确的迹长度不符，则输出 \(0^n\)。实际信道总会给出输入本身，
+该分支所用比特运算的次数是关于 \(n+L\) 的多项式量。
+
+若 \(p<1\)，则使用式\eqref{eq:integer-decoder-parameters}，
+请求指定的 \(T\) 条迹，并计算其经验统计量。执行上面给出的前缀规则。这样就定义了机器在每个由格式正确的迹组成的流上的行为。
+
+在事件 \(\mathcal G\) 上，对前缀长度作归纳可知，恰好只有正确的延长方式会被接受。
+由引理~\ref{lem:prefix-slack}，错误的延长方式不可行，而正确的延长方式有足够的余量，保证会被接受。
+因此，输出必为 \(x\)，只要事件 \(\mathcal G\) 发生，而该事件的概率至少为 \(31/32>2/3\)，
+对每个固定的 \(x\) 都是如此。
+
+每条所给的迹至多有 \(n\) 比特，另有一个分隔符。读入这些迹并计算有限个序位可观测量中的每一个，
+所用比特运算的次数是关于 \(n+T+N\) 的多项式量。经验计数器占 \(O(\log T)\) 比特。所有循环，
+包括全部可行性检验，都有前面给出的依赖于输入的次数上限。因此，无论成功事件是否发生，
+式\eqref{eq:decoder-total-resource} 都给出每个格式正确的迹流上的一个界。
+机器可以不使用其内部随机比特。
+
+为明确计算模型，我们指出，上述有限列表可以在纸带上顺序存储。将按下标查找换成扫描，所带来的额外开销至多是关于总编码长度的多项式量。
+整数的加法、乘法、除法和分数约分都有初等的多带多项式时间实现。因此，由上述比特长度界和循环次数界可得绝对常数 \(K,d\)，
+使迹的数目至多为 \(\exp(KB(n,p))\)，总比特开销至多为 \((n+L+\exp(KB(n,p)))^d\)，
+这里已将 \(K,d\) 放大以吸收固定因子。由于 \(B(n,p)\ge\log2\)，可以统一地作此放大。
+选取充分大的绝对常数 \(C,c\)，使得 \(C\ge K\) 且 \(c\ge d\)。
+由此既得到样本界 \(M_C(n,p)\)，又得到所需的运行时间界 \((n+L+M_C(n,p))^c\)。
+选取参数时用到的所有常数都是同一个有限程序中的固定整数。
+\end{proof}

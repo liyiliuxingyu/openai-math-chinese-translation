@@ -105,6 +105,7 @@
 - [第 0030 批编译记录](validation/0030.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49393571264/job/152024017505)。锁定环境下 31 个目标全部通过，包括第 0030 批的 Bounded/CountSelection。本批其余 19 份未验证。第 0011–0030 批共 369 份，30 份编译通过，339 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0036 批编译记录](validation/0036.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50284613341/job/155099246574)。固定工具链下 36 个目标均通过，包括本批 Cartesian 目录的 DiagramComparison、FamilyFactorization、OpenImmersionCriterion、OpenRestriction 和 PropertyComparison。本批其余 15 份未验证。第 0011–0036 批共 471 份，35 份编译通过，436 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0037 批编译记录](validation/0037.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50456736515/job/155686884665)。固定工具链下 37 个目标均通过，包括本批 Cartesian 目录的 Sections。本批其余 19 份未验证。第 0011–0037 批共 491 份，36 份编译通过，455 份未验证。另有 RootAlias 通过。未运行 Comparator。
+- [第 0040 批编译记录](validation/0040.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50468775493/job/155724783798)。固定工具链下 38 个目标均通过，包括本批的 ChangeOfLeftAdjoint。本批其余 19 份未验证。第 0011–0040 批共 551 份，37 份编译通过，514 份未验证。另有 RootAlias 通过。未运行 Comparator。
 
 ## 核对与接续
 

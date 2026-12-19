@@ -282,6 +282,48 @@ class ManuscriptTitleChecks(unittest.TestCase):
 
 
 class DrawingAndBibliography(unittest.TestCase):
+    def test_sibling_bibliography(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from structure import compare
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            en, zh, refs = root / "manuscript", root / "zh", root / "references"
+            for directory in (en, zh, refs):
+                directory.mkdir()
+            original = r"""\documentclass{article}
+\title{Trace}
+\author{OpenAI}
+\date{October 5, 2026}
+\begin{document}
+\maketitle
+\cite{a}
+\input{../references/references}
+\end{document}
+"""
+            target = original.replace("Trace", "迹").replace("October 5, 2026", "2026年10月5日")
+            target = target.replace("../references/references", "references")
+            (en / "main.tex").write_text(original, encoding="utf-8")
+            (zh / "main.tex").write_text(target, encoding="utf-8")
+            item = "\\begin{thebibliography}{9}\n\n\\bibitem{a} A. A $k$-mer.\n\n\\end{thebibliography}"
+            (refs / "references.tex").write_text(item, encoding="utf-8")
+            translated = item.replace("mer.", "mer.\n译名《一个 $k$ 元子串》。")
+
+            def check(text):
+                (zh / "references.tex").write_text(text, encoding="utf-8")
+                return compare(en, zh)
+
+            self.assertEqual(check(translated)["errors"], [])
+            for malformed in (item, translated.replace("A.", "B."), translated.replace("个 $k$", "个 $j$")):
+                self.assertFalse(check(malformed)["ok"])
+            (zh / "main.tex").write_text(target.replace("{references}", "{other}"), encoding="utf-8")
+            self.assertFalse(check(translated)["ok"])
+            (en / "main.tex").write_text(original.replace(r"\cite{a}", r"\input{../references/references}"),
+                                         encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Ambiguous sibling"):
+                check(translated)
+
     def test_no_blank_lines(self):
         src = "\\begin{thebibliography}{9}\n\\bibitem{a} A\n\\bibitem{b} B\n\\end{thebibliography}"
         parts = paragraphs(src)

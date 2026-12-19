@@ -622,6 +622,14 @@ def compare(original, translated, *, pending=()):
     # Retain the original bibliography ordering and every printed field.
     # The .bib source has additional metadata not emitted by plain.bst.
     main_source = read(original / entry)[0]
+    # 0239 keeps its manual bibliography beside manuscript/. The Chinese
+    # source is self-contained. Only this literal input path is remapped.
+    sibling_bib = r"\input{../references/references}"
+    if sibling_bib in main_source:
+        if (original.name != "manuscript" or "references.tex" in en
+                or main_source.count(sibling_bib) != 1):
+            raise ValueError("Ambiguous sibling bibliography")
+        targets["../references/references.tex"] = "references.tex"
     separate_bib = (r"\input{latex/references.tex}" in main_source and
                     "latex/references.tex" in en and
                     read(original / "latex/references.tex")[0].strip() ==
@@ -661,6 +669,8 @@ def compare(original, translated, *, pending=()):
         raise ValueError(f"TeX inventory mismatch: {sorted(set(targets.values()) ^ zh)}")
     for name, target in sorted(targets.items()):
         a, ah = read(original / name)
+        if name == entry and sibling_bib in main_source:
+            a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
         # Standalone PDF originals redrawn as editable TikZ. Preserve
         # the placement, source width, figure caption and reference target.
@@ -858,7 +868,8 @@ def compare(original, translated, *, pending=()):
                 titles = TITLE.findall(y)
                 if len(titles) != 1 or not HAN.search(titles[0]):
                     errors.append([name, idx, "missing Chinese bibliography title"])
-                elif name.endswith(".bbl") and features(titles[0])["inline"] != features(x)["inline"]:
+                elif (name.endswith(".bbl") or name == "../references/references.tex") and (
+                        features(titles[0])["inline"] != features(x)["inline"]):
                     errors.append([name, idx, "bibliography title math differs"])
                 y = re.sub(TITLE.pattern + r"\n?", "", y).strip()
                 if x.startswith(r"\begin{thebibliography}"):
