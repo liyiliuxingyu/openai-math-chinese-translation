@@ -1,0 +1,210 @@
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{needspace,flafter}
+\let\jobdescription\description
+\let\endjobdescription\enddescription
+\usepackage{enumitem}
+\let\description\jobdescription
+\let\enddescription\endjobdescription
+\usepackage{booktabs,array,graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,matrix,decorations.pathreplacing}
+\usepackage{xcolor}
+\usepackage[unicode,bookmarksnumbered=true,hypertexnames=false,colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[figure]{hypcap}
+\usepackage[nameinlink,capitalise,noabbrev]{cleveref}
+\hypersetup{pdftitle={Weisfeiler–Leman 等价的无条件时间下界},pdfauthor={OpenAI},pdflang={zh-CN}}
+\renewcommand{\proofname}{证明}
+\urlstyle{same}
+\raggedbottom
+\allowdisplaybreaks[1]
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{2em}
+\setlist[enumerate]{itemsep=3pt,topsep=5pt}
+\setlist[itemize]{itemsep=3pt,topsep=5pt}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\WL}{\mathrm{WL}}
+\newcommand{\AC}{\mathrm{AC}}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\numberwithin{equation}{section}
+\crefname{theorem}{定理}{定理}\Crefname{theorem}{定理}{定理}
+\crefname{proposition}{命题}{命题}\Crefname{proposition}{命题}{命题}
+\crefname{lemma}{引理}{引理}\Crefname{lemma}{引理}{引理}
+\crefname{definition}{定义}{定义}\Crefname{definition}{定义}{定义}
+\crefname{remark}{注}{注}\Crefname{remark}{注}{注}
+\crefname{corollary}{推论}{推论}\Crefname{corollary}{推论}{推论}
+\crefname{section}{节}{节}\Crefname{section}{节}{节}
+\crefname{figure}{图}{图}\Crefname{figure}{图}{图}
+\crefname{table}{表}{表}\Crefname{table}{表}{表}
+\crefname{equation}{式}{式}\Crefname{equation}{式}{式}
+\crefname{item}{项}{项}\Crefname{item}{项}{项}
+\AtBeginDocument{\def\crefpairconjunction{和}
+\def\crefmiddleconjunction{、}
+\def\creflastconjunction{和}
+\def\crefpairgroupconjunction{和}
+\def\crefmiddlegroupconjunction{、}
+\def\creflastgroupconjunction{和}
+\def\crefrangeconjunction{至}}
+\crefformat{section}{第~#2#1#3~节}
+\Crefformat{section}{第~#2#1#3~节}
+\crefmultiformat{section}{第~#2#1#3~节}{和第~#2#1#3~节}{、第~#2#1#3~节}{和第~#2#1#3~节}
+\Crefmultiformat{section}{第~#2#1#3~节}{和第~#2#1#3~节}{、第~#2#1#3~节}{和第~#2#1#3~节}
+\crefrangeformat{section}{第~#3#1#4~至第~#5#2#6~节}
+\Crefrangeformat{section}{第~#3#1#4~至第~#5#2#6~节}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\title{Weisfeiler--Leman 等价的无条件时间下界}
+\author{OpenAI}
+\date{2026 年 9 月 25 日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+对每个充分大的固定 $k$，判定两个各有 $n$ 个顶点的图是否 $k$-Weisfeiler--Leman 等价，
+在最坏情形下需要 $n^{\Omega(k)}$ 的确定性顺序计算时间。这个下界对每个充分大的图阶都成立，
+即使限于直径至多为二的简单连通无色图，也无需任何复杂性假设。输入为显式邻接矩阵，
+计算模型为多带图灵机和字长为对数级的顺序随机存取机，后者采用固定指令，每条指令的位运算时间为字长的多项式。
+结论涵盖联合和分别替换两种约定。
+\end{abstract}
+{\small\tableofcontents}
+\clearpage
+
+\section{引言}
+\label{sec:introduction}
+
+细化方法源于 Weisfeiler 和 Leman 关于图规范化的研究~\cite{WL1968}。在其高维形式中，
+反复记录顶点元组的局部扩张模式，以此给元组着色。对每个固定维数 $k$，
+细化达到稳定时就给出了 $k$-Weisfeiler--Leman 等价的多项式时间检验。
+直接算法的运行时间为 $n^{O(k)}$。事实上，共有 $n^k$ 个元组，细化轮数至多是元组数的多项式，
+而每轮所需的时间也可控制在元组表大小的多项式以内。本文考察的问题是，对于判定该等价关系的\emph{任何}顺序算法，
+是否都必须让指数随维数增长，包括那些并不直接实施细化的算法。
+
+当 $k\ge2$ 时，元组的初始颜色记录坐标之间的相等关系和邻接关系。每一步细化都保留旧颜色，并对替换所得的颜色计数。
+在\emph{联合}约定下，统计的是由 $k$ 个分量组成的替换颜色向量的多重集，每个新顶点对应一个向量，
+其各分量由该顶点依次替换各个坐标得到。在\emph{分别}约定下，每个坐标的替换多重集独立统计。两个图使用共同的颜色名称时，
+等价指它们的稳定 $k$ 元组颜色直方图相同。第~\ref{game:section} 节给出完整公式及其博弈刻画。
+
+我们给出这一判定问题的无条件下界。输入图用显式邻接矩阵表示。判定器对输入规模是一致的，但可以任意依赖于固定维数 $k$。
+对判定器 $A$，以 $T_A(n)$ 表示它在两个图各有 $n$ 个顶点的图对上的最坏情形运行时间。
+
+\begin{theorem}
+\label{thm:main}
+存在绝对常数 $c>0$ 和 $k_0$，使得下述性质成立。对每个固定整数 $k\ge k_0$ 及每个确定性判定器 $A$，
+若它能正确判定 $k$-Weisfeiler--Leman 等价，则存在整数 $n_0=n_0(A,k)$，使得
+\[
+                     T_A(n)\ge n^{ck}
+             \qquad\text{对每个整数 }n\ge n_0.
+\]
+这一结论适用于多带图灵机，也适用于满足下列条件的顺序随机存取机。地址和字均为 $O(\log(n+2))$ 位，
+每条指令的访存次数有常数上界，指令集固定，且各指令都可在字长的多项式时间内计算。
+即使只要求 $A$ 在由直径至多为二的简单连通无色图组成的图对上正确判定，并且只在这一类图对上取最大值来定义 $T_A(n)$，
+同一下界仍然成立。它既适用于 $k$ 维细化的联合替换多重集约定，也适用于下文定义的分别统计多重集的约定。
+\end{theorem}
+
+定理~\ref{thm:main} 是无条件的，特别地，它不依赖于指数时间假设。
+该定理排除了形如 $f(k)n^{g(k)}$ 且 $g(k)=o(k)$ 的一致运行时间上界，无论函数 $f$ 如何选取，
+只须它与 $n$ 无关。为此固定充分大的 $k$ 使 $g(k)<ck$，再令 $n$ 增大即可。定理针对确定性计算，
+不涉及随机算法、非一致建议或无界整数的单位代价运算。
+
+定理中的量词很重要。指数中的常数 $c$ 既与 $k$ 无关，也与程序无关。阈值 $n_0$ 对二者都不必一致。
+仅在无穷多个图阶上得到下界并不足够。这里的结论排除了哪怕只在一个稀疏但无界的图阶序列上运行得格外快的算法。
+
+\paragraph{历史与方法背景。}Cai、F\"urer 和 Immerman 的奇偶性构造揭示了有界变量图识别的根本局限~\cite{CFI1992}。
+借助他们的局部奇偶约束和全局扭转障碍，可以理解为什么有界博弈可能无法区分两个全局上不同的图。Grohe、Lichter、Neuen 和 Schweitzer 发展了压缩的 Cai--F\"urer--Immerman 构造，
+并对每个固定的 $k\ge2$ 证明了存在需要 $\Omega_k(n^{k/2})$ 轮 $k$ 维细化的图族~\cite[定理~33 和推论~34]{CFICompression}。
+这种下界针对细化过程本身，仍有可能用另一种更快的算法判定最终的等价关系。我们的构造也使用压缩地址和置石数有界时的障碍，
+其中逐条约束的标量像一致性和精确扩张性质将在本文中证明。近期关于细化迭代次数的上界，
+包括 D\"oring 和 Neuen 对经典 $2$-WL 给出的线性上界~\cite[主定理~1]{DoeringNeuen2026}，
+也都针对细化过程，并未给出所有等价判定器的复杂性。
+配套论文中的一个有限选择归约使用奇偶提升和有界树宽的同态见证~\cite[定理~1.2 及第~2--4 节]{ParityLiftsWL2026}。
+
+当维数是输入的一部分时，Seppelt~\cite[定理~5]{Seppelt2024} 以及 Lichter、Ra\ss mann 和 Schweitzer~\cite[arXiv 第 2 版，定理~34]{WLDimension} 证明了判定给定图对是否等价是 coNP 困难的。
+后一项工作还研究了 Weisfeiler--Leman 维数和识别的复杂性。
+识别要问的是一个图能否与\emph{每个}不同构的图区分开来，而给定图对的等价判定只问这一对图是否等价。
+当输入维数 $k\ge2$ 以二进制编码时，即使限于最大度至多为三的连通图，
+采用联合更新的给定图对等价判定也是 EXPTIME 完全的~\cite[定理~1.1]{VariableDimensionWL2026}。
+另有结果表明，以维数为输入的识别问题也是 EXPTIME 完全的，
+其中 $k\ge2$ 时采用联合更新，$k=1$ 时采用普通颜色细化~\cite[定理~1.1]{WLIdentification2026}。
+这些问题的量词各异。无论是识别的困难性，还是把维数作为输入的一部分时的困难性，
+都不能给出定理~\ref{thm:main} 中固定维数下的时间指数。
+
+对于存在型置石博弈，Berkholz 证明了无条件时间下界，
+其指数随石子数线性增长~\cite[定理~1]{ExistentialPebbles}。在那种博弈中，
+复制者须对一个已经选定的元素作出应答，同时保持部分同态。双射博弈框架可追溯到 Hella~\cite{Hella1996}。
+在本文采用的版本中，复制者必须先宣布一个双射，所得的标记对应必须是部分同构。因此我们将证明博弈对应关系并给出完整归约，
+无需把存在型博弈的困难性当作黑箱。时间方面的论证采用经典的填充对角化法。Hennie 和 Stearns 在证明层次定理时就已使用经过填充的机器编号和带时限的完整输入自模拟~\cite[第~6 节，定理~7]{HennieStearns1966}。
+本文将严格证明所需的逐长度语言性质以及向图阶转移的结论。
+
+\paragraph{证明原理。}从上述工作到所需的下界，还须克服两个障碍。首先，一次多项式时间计算若其指数与 $k$ 成正比，
+则可寻址的位置太多，无法在小规模归约中一一列出。其次，局部一致性使用对称比较，而计算必须让信息向前传播，
+同时又不能迫使取值为假的前驱变为真。我们的构造分别解决这两个问题。
+
+令 $[m]=\{0,\ldots,m-1\}$，并固定一个由变量类型和比较组成的有限模式，称为\emph{描述形状}。
+主要的技术步骤是把一个一致性问题压缩成图。原问题的变量以 $r$ 元组为指标，这些元组取自 $[m]^r$，
+而所得的图只有 $O_{r,\mathrm{shape}}(m^2)$ 个局部块。一个块只记录两个相邻的地址坐标。
+由 $r$ 个块组成的完整环显露一个给定地址上的向量，另用一对备用石子沿着一条约束传递该向量的标量像。沿约束方向作足够长的细分，
+使每个小规模块集至多靠近一个原始变量类型。数 $m$ 控制地址字母表的大小，所有向量始终在 $\F_2$ 上取值。
+去掉颜色后所得的顶点数为 $O_{r,\mathrm{shape}}(m^6)$，并非 $O(m^2)$。
+
+逆向论证是其中的精细之处。局部平移偏移量规定如何平移一个块中的每个赋值。我们构造这样的偏移量族，
+使其\emph{恰好}投影到较小块集所对应的族上，即已经保留的每个赋值都可扩张。块的辅助角点带有势，
+角点之间的边带有所记录的向量值或标量值，称为\emph{读数}。若一个分支中的每条闭游走穿过坐标循环上某条固定接缝的次数均为偶数，
+就称该分支为\emph{非环绕的}。在这样的分支上，对平移量的改变可以吸收到角点势中，同时保持读数不变。
+一个完整环恢复一个完整地址，而逐边一致性恰好提供它所需的扩张。在需要使置石数有界的双射博弈看不出乘积地址的其他场合，
+这一投影论证也可能有独立用途。
+
+另有两个环节把构造与时间复杂性联系起来。双坐标缓冲器使标量像一致性能够模拟有向电路中的传播，同时不把多余的限制反向传回。随后，
+一个以乘积为指标集的电路只用简短的坐标表便记录了一次单带计算。最后，
+某个显式对角语言在\emph{每个}充分大的输入长度上都很难判定。尝试多项式区间内所有填充后的图规模，
+就能把这一事实转移到每个充分大的图阶上，不必假设最坏情形时间关于 $n$ 单调。
+
+证明按照下表所列的衔接关系展开。表中，$r$ 和机器固定，$m$ 增大，$n$ 是最终图阶。
+\begin{center}
+\small
+\begin{tabular}
+{@{}p{0.25\textwidth}p{0.66\textwidth}@{}}\toprule 阶段 & 传递给下一阶段的性质 \\ \midrule 双射博弈 & 联合 $k$ 维细化使用 $k+1$ 对石子，
+分别 $k$ 维细化使用 $k$ 对石子（第~\ref{game:section} 节）。\\ 压缩一致性问题 & 存在非空的逐边标量像一致性见证，
+当且仅当存在使用 $(r+1)$ 对石子的必胜策略（定理~\ref{comp:reduction}）。\\ 计算 & 在定理~\ref{circ:computation} 的时间和空间界下，
+接受等价于图不等价，未填充时的图阶为 $O(m^6)$。当 $m$ 充分大时，对任意阶 $n\ge m^{20}$，
+构造填充后的矩阵所需的时间为 $O(n^4)$。\\ 对角语言 & 对每台单带判定器，在每个充分大的长度上，
+其最坏情形运行时间均大于 $m^s$（定理~\ref{diag:language}）。\\ 截止时间的转移 & 只要在 $[m^{20},(m+1)^{20})$ 中有一个图阶可以快速判定，
+就能得到对\emph{所有}长度为 $m$ 的字都很快的判定器（第~\ref{trans:section} 节）。\\ \bottomrule
+\end{tabular}
+\end{center}
+
+在压缩构造的所有界中，常数都允许依赖于固定的描述形状和 $r$。当 $r$ 随输入增长时，这些界不能证明存在多项式时间的编译器。
+同样，用来使直径达到二的全邻接中心顶点的度也没有常数上界。本文不作有界度的承诺。
+
+\paragraph{约定。}所有图都是有限图。记号 $[m]$ 表示 $\{0,\ldots,m-1\}$，
+其中 $m\ge2$。构造中的向量空间、线性形式和势都定义在 $\F_2$ 上。若以下标标明依赖关系，
+常数就可以依赖于固定参数或机器。所谓\emph{绝对多项式次数}是指次数与这些固定参数无关，乘法常数和起始规模则仍可依赖于它们。
+具体的博弈约定和寻址约定将在使用前说明。
+
+\input{sections/01-game}
+\input{sections/02-compression}
+\input{sections/03-circuits}
+\input{sections/04-diagonal}
+\input{sections/05-transfer}
+\Needspace{9\baselineskip}
+\phantomsection\addcontentsline{toc}{section}{参考文献}
+\begingroup\raggedright\small
+\let\origbib\thebibliography\renewcommand{\thebibliography}[1]{\origbib{#1}\interlinepenalty=10000\relax}
+\input{references}
+\endgroup
+
+\end{document}

@@ -824,5 +824,42 @@ class IdentificationChecks(unittest.TestCase):
             identification_annotations(a, b.replace("3.2", "2.3"))
 
 
+class TimeBoundChecks(unittest.TestCase):
+    def test_diagonal_cutoff(self):
+        from structure import wl_time_annotations
+        a = r"D_b\text{ does not accept the full word }w\text{ within }t\text{ steps}."
+        b = r"D_b\text{ 对完整输入字 }w\text{ 未能在 }t\text{ 步内接受}."
+        wl_time_annotations(a, b)
+        for wrong in (b.replace("未能", "能"), b.replace("完整", ""), b.replace("接受", "拒绝")):
+            with self.assertRaises(ValueError):
+                wl_time_annotations(a, wrong)
+
+    def test_input_ports(self):
+        from structure import wl_time_annotations
+        a = r"\text{port 1 of }A \text{port 2 of }B"
+        b = r"\text{端口 1，所属的门为 }A \text{端口 2，所属的门为 }B"
+        wl_time_annotations(a, b)
+        with self.assertRaises(ValueError):
+            wl_time_annotations(a, b.translate(str.maketrans("12", "21")))
+
+    def test_seam_row(self):
+        from structure import wl_time_annotations
+        a = r"\begin{tikzpicture}\node at (8,-1) {row $4$ (seam)};\end{tikzpicture}"
+        b = a.replace("row $4$ (seam)", "第 $4$ 行（接缝）")
+        wl_time_annotations(a, b)
+        for wrong in (b.replace("$4$", "$3$"), b.replace("(8,-1)", "(8,1)"), a):
+            with self.assertRaises(ValueError):
+                wl_time_annotations(a, wrong)
+
+    def test_game_source(self):
+        from structure import wl_time_annotations
+        a = r"\cite[arXiv v2, Lemma~7]{WLDimension}"
+        b = r"\cite[arXiv 第 2 版，引理~7]{WLDimension}"
+        wl_time_annotations(a, b)
+        for wrong in (b.replace(" 2 ", " 1 "), b.replace("7", "1"), b.replace("WLDimension", "WL")):
+            with self.assertRaises(ValueError):
+                wl_time_annotations(a, wrong)
+
+
 if __name__ == "__main__":
     unittest.main()
