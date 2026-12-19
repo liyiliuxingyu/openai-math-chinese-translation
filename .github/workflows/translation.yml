@@ -123,6 +123,55 @@ jobs:
             ${{ runner.temp }}/square-215/local-check/verification-summary.json
             ${{ runner.temp }}/square-215/manuscript-bounds.json
           if-no-files-found: error
+  certificate-236:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            paper_updates/original/0236
+            paper_updates/translated/0236
+            paper_updates/qa/0236
+      - name: Check both TeX manuscripts against the 17 profile rows
+        run: python3 -X utf8 -I -B paper_updates/qa/0236/recheck.py
+      - name: Select the six finite arithmetic programs
+        id: select
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] ||
+             ! git diff --quiet HEAD^ HEAD -- paper_updates/original/0236 paper_updates/translated/0236 paper_updates/qa/0236; then
+            echo 'compute=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@v5
+        if: steps.select.outputs.compute == 'true'
+        with:
+          python-version: '3.12'
+      - name: Reproduce the arithmetic and verify the profile reconstruction
+        if: steps.select.outputs.compute == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd paper_updates/original/0236
+          python -m venv "$RUNNER_TEMP/venv236"
+          py="$RUNNER_TEMP/venv236/bin/python"
+          "$py" -m pip install --only-binary=:all: -r verification/requirements.txt
+          out="$RUNNER_TEMP/hellinger236"
+          "$py" -X utf8 -I -B verification/verify_all.py --cxx g++ --output-dir "$out" | tee "$RUNNER_TEMP/236.log"
+          tail -n 1 "$RUNNER_TEMP/236.log" | grep '^PASS: results in '
+          "$py" -X utf8 -I -B ../../qa/0236/recheck.py "$out"
+          echo '第 236 篇六个有限算术程序和剖面表重构通过。未独立验证解析证明。' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.select.outputs.compute == 'true'
+        with:
+          name: certificate-236
+          path: |
+            ${{ runner.temp }}/hellinger236
+            ${{ runner.temp }}/236.log
+          if-no-files-found: warn
+          retention-days: 14
   papers:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
@@ -199,6 +248,8 @@ jobs:
         working-directory: paper_updates
         run: python -I -B qa/0224/recheck.py original/0224/build/sections/10-examples.tex translated/0224/sections/10-examples.tex
       - run: python tools/check.py
+        env:
+          MATH_TEX_JOBS: '3'
       - name: Rebuild and compare every page
         run: |
           python paper_updates/combine.py
@@ -337,7 +388,7 @@ jobs:
           cat "$RUNNER_TEMP/targets" >> "$GITHUB_STEP_SUMMARY"
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'liyiliuxingyu/openai-math-chinese-translation'
-    needs: [papers, lean, upstream]
+    needs: [papers, lean, upstream, certificate-236]
     concurrency:
       group: math-zh-release
       cancel-in-progress: false

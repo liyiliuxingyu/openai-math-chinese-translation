@@ -1,0 +1,166 @@
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\usepackage{xurl}
+\usepackage{booktabs,array,longtable,enumitem}
+\usepackage{tikz}
+\usepackage{listings,graphicx,needspace,flafter,placeins}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
+\usepackage[unicode,bookmarksnumbered=true,bookmarksdepth=3,hypertexnames=false,colorlinks=true,linkcolor=blue!45!black,
+  citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,nameinlink,noabbrev]{cleveref}
+\ifdefined\pdfgentounicode\input{supporting/typography-mappings}\fi
+\setlength{\emergencystretch}{1.5em}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\eps}{\varepsilon}
+\DeclareMathOperator{\Ent}{Ent}
+\raggedbottom
+\allowdisplaybreaks[1]
+\renewcommand{\proofname}{证明}
+\hypersetup{pdftitle={任意布尔输出偏差下的 Hellinger 收缩},pdfauthor={OpenAI},pdfsubject={Hellinger 亲和度、噪声半群和信息界}}
+\title{任意布尔输出偏差下的 Hellinger 收缩}
+\author{OpenAI}
+\date{2026 年 9 月 24 日}
+\begin{document}
+\maketitle
+\begin{abstract}
+我们证明了均匀离散立方体上布尔函数的 Hellinger 猜想，允许输出具有任意偏差。
+对均值为 $m$ 的布尔函数和每个 $\rho\in[-1,1]$，损失
+$\sqrt{1-m^2}-\E\sqrt{1-(T_\rho f)^2}$ 至多为
+$1-\sqrt{1-\rho^2}$，带符号的坐标函数达到等号。
+证明结合了非对称的维数归纳法、经校准的噪声半群能量估计和有限的精确算术证书。
+Hellinger 不等式还给出了 Courtade--Kumar 信息界。
+\end{abstract}
+\tableofcontents
+
+\section{引言}
+\label{sec:introduction}
+Hellinger 猜想问，在均匀立方体上的所有布尔函数中，
+单个坐标是否使乘积噪声下某种特定的 Hellinger 亲和度损失最大。猜想的表述保留了函数的均值，
+因而也涵盖有偏函数。Anantharam、Bogdanov、Chakrabarti、Jayram 和 Nair 在 2017 年的手稿中提出这一猜想，
+并证明它蕴含关于信息量最大的布尔函数的 Courtade--Kumar 猜想~\cite{ABCJN,CK14}。由于这一联系，
+平方根剖面的锐不等式具有超出该剖面本身的意义。
+
+设 \(X\) 在 \(\{-1,1\}^n\) 上服从均匀分布。对 \(-1\le\rho\le1\)，
+令 \(Y_i=X_i Z_i\)，其中各随机符号 \(Z_i\) 彼此独立，也与 \(X\) 独立，
+且满足 \(\Pr(Z_i=1)=(1+\rho)/2\)。噪声算子为
+\[
+T_\rho u(x)=\E[u(Y)\mid X=x].
+\]
+ 记 \(H(t)=\sqrt{1-t^2}\)，其中 \(-1\le t\le1\)。
+
+\begin{theorem}[Hellinger 猜想]
+\label{thm:main}
+对每个 \(n\ge1\)、每个布尔函数 \(f:\{-1,1\}^n\to\{-1,1\}\) 和每个 \(\rho\in[-1,1]\)，
+记 \(m=\E f\)，则有
+\begin{equation}\label{eq:main}
+H(m)-\E H(T_\rho f)\le1-H(\rho).
+\end{equation}
+ 两个期望均相对于均匀概率测度取。
+\end{theorem}
+
+于是，猜想在不要求平衡的完整形式下得到了肯定的解答。带符号的坐标函数 \(f(x)=\pm x_i\) 也称为独裁函数，
+它们对每个 \(\rho\) 都达到等号。文献~\cite[命题~1]{ABCJN} 所证的蕴含关系还表明，
+带符号的坐标函数使 \(f(X)\) 与 \(Y\) 之间的互信息最大，这正是 Courtade--Kumar 的结论。
+我们在推论~\ref{cor:ck} 中叙述并证明这一蕴含关系，同时明确写出所采用的二元熵归一化。全文的输入测度均为均匀测度，
+允许输出具有任意偏差是指不对 $m$ 加任何限制。
+
+为了说明其 Hellinger 意义，设 \(f\) 非常值，
+令 \(P_\pm\) 为 \(Y\) 在给定 \(f(X)=\pm1\) 下的条件分布。
+由 Bayes 公式和噪声核的对称性得 \(P_\pm(y)=2^{-n}(1\pm T_\rho f(y))/(1\pm m)\)。
+这两个分布的 Hellinger 亲和度为
+\[
+ A(P_+,P_-):=\sum_y\sqrt{P_+(y)P_-(y)}
+ =\frac{\E H(T_\rho f)}{H(m)}.
+\]
+ 因此，式~\eqref{eq:main} 的左端就是加权亲和度损失 \(H(m)(1-A(P_+,P_-))\)。
+
+\paragraph{已有结果与方法}Courtade 和 Kumar~\cite{CK14} 最初提出的信息论问题是，
+单个布尔函数概括输入时能保留多少关于带噪输入的信息。Anantharam 等人~\cite{ABCJN} 的平方根表述将二元熵换成 Hellinger 亲和度，
+仍能推出上述信息界。他们还给出了适用于任意凸剖面的压缩原理，我们在第~\ref{sec:induction} 节中将用到其凹形式。
+
+Chen 和 Nair~\cite[定理~2、式~(6) 和注~5]{ChenNair24} 利用高斯等周剖面证明了一个依赖于均值的下界。
+设 $\phi_{\rm G}$ 和 $\Phi_{\rm G}$ 分别为标准高斯密度函数和分布函数，
+令 $I_{\rm G}(p)=\phi_{\rm G}(\Phi_{\rm G}^{-1}(p))$（其中 $0<p<1$），
+并规定 $I_{\rm G}(0)=I_{\rm G}(1)=0$。记 $s=\sqrt{1-\rho^2}$，则他们的估计为
+\[
+ \E H(T_\rho f)\ge 2s\,I_{\rm G}\!\left(\frac{1+m}{2}\right).
+\]
+ 这个界对布尔函数的每个可能均值都成立。只要其右端达到 $H(m)-1+s$，便可推出 Hellinger 不等式，
+但在 $m=0$ 处只能给出 $\sqrt{2/\pi}\,s$，低于锐值 $s$（当 $s>0$ 时）。
+他们在第~III.B 节的证明中把立方体分成两个截面，并对两个截面均值的某个剖面函数建立了封闭的递推关系。
+该证明把这一归纳法与 Bobkov 的局部两点不等式及其在离散立方体上的张量化联系了起来~\cite[命题~1 和引理~1]{Bobkov97}。
+下文的归纳法采用了这种从局部到乘积空间的策略，使用非对称剖面和经过剪切变换的两点比较，所用的标量不等式将在本文中证明。
+
+Durcik、Ivanisvili、Roos 和 Xie~\cite[定理~1.1 和第~5 节]{DIRX26} 证明了平衡布尔函数的平方根敏感度锐不等式，
+从而证实了 Hellinger 猜想所预言的低噪声推论。
+
+Chen 等人~\cite{ChenEtAl2026CK}、Ky 和 Tran~\cite{KyTran2026CK} 以及 Mahdavifar 和 Beirami~\cite{MahdavifarBeirami2026CK} 近期的预印本都宣布证明了通常的 Courtade--Kumar 不等式。
+本文研究的 Hellinger 不等式是另一个泛函命题。
+文献~\cite{ABCJN} 中的蕴含方向是由 Hellinger 估计推出通常的布尔信息界。
+
+\paragraph{证明策略}Chen、Gohari 和 Nair 于 2025 年提出了研究 Hellinger 猜想的微分方法~\cite[第~III 节、引理~6 和定理~7]{HellingerDifferential}。
+他们将 $\E H(T_\rho f)$ 沿噪声半群的导数写成边代价之和，并利用标量剖面估计这一导数。我们使用同一导数恒等式，
+归一化方式见第~\ref{sec:continuation} 节。延拓论证所需的校准边比较和谱估计将在下文证明。
+
+证明分为互补的两部分。当 $s\le .84$ 时，我们通过压缩化归到单调递增的布尔函数，再对维数作归纳。对每个固定的 $s$，
+我们选取一个凹函数 $G:[0,1]\to[0,\infty)$ 和一个非负多项式 $B$（定义在 $[-1,1]$ 上），
+并证明更强的界
+\[
+ \E G\bigl((1+T_\rho f)/2\bigr)\ge sB(m).
+\]
+ 利用恒等式 $G(p)+G(1-p)=2H(2p-1)$，把这个界与递增函数 $-f(-x)$ 对应的界取平均，
+就能恢复 Hellinger 剖面。选取多项式 $B$ 时要使经反射得到的下界至少为 $H(m)-1+s$。在归纳步骤中，
+我们从两个截面的概率差中减去它们的 $G$ 值之差的某个倍数，利用所得的量控制混合两个截面带来的增益。
+再由 Cauchy--Schwarz 不等式得到一个仅涉及截面平均值及截面均值之差的不等式。由二次方程的根给出的界具有单调性，
+因而可以代入归纳假设。选取一个与输出的正相关性较小的坐标，可将比较限制在一个固定的标量区域内。
+
+当 $s\ge .84$ 时，我们从已经证明的范围出发作延拓。若目标界首次失效，则在对应的等号情形下，
+半群能量不会超过相应的坐标能量。通过变量代换 $F(0)=0$、$F'=H^{-3/2}$，
+可用 $F(T_\rho f)$ 的 Dirichlet 能量给出该能量的下界。在偏差接近零时，
+更精细的边估计采用对称的比较点对 $\pm x_0$，其中 $H(x_0)=\E H(T_\rho f)$。
+这样保留了带噪坐标的精确代价。由此得到的能量平衡式把方差增益与傅里叶第一层可能出现的分散区分开来。通过控制这种分散即可排除越界，
+除非 $f$ 是带符号的坐标函数。对中等偏差，利用傅里叶奇偶分解可将能量估计化为具有显式偏差余量的逐点界。对大偏差，
+则可利用立方体上的正向和反向范数估计直接证明。图~\ref{fig:proof-regions} 展示了这些参数范围如何衔接。
+
+证明中只在处理与 \(n\) 无关的若干固定标量不等式时借助计算机。每个用作不等式常数的小数都表示其精确的有理数值。
+我们给出认证这些不等式的变换、定义域、算术递推关系和正下界。补充源代码可复现这些有限计算。
+
+\input{figures/proof-regions}
+
+\paragraph{文章安排}第~\ref{sec:preliminaries} 节约定立方体上的记号。
+第~\ref{sec:induction} 节证明可用维数归纳法处理的情形。
+第~\ref{sec:continuation} 节将其余情形归结为排除能量越界。
+第~\ref{sec:central}、\ref{sec:intermediate} 和\ref{sec:large-bias} 节分别处理三个偏差范围，
+从而完成证明。附录~\ref{app:arithmetic} 记录精确算术的约定，
+附录~\ref{app:scalar} 证明归纳法所需的标量估计。
+
+\input{sections/preliminaries}
+\input{sections/induction}
+\input{sections/continuation}
+\input{sections/central}
+\input{sections/intermediate}
+\input{sections/large-bias}
+\input{sections/conclusion}
+\appendix
+\input{sections/arithmetic}
+\input{sections/scalar}
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{参考文献}
+\begingroup\raggedright\small
+\input{sections/references}
+\endgroup
+\end{document}

@@ -134,7 +134,61 @@ def doubled_comparison(s):
                           r"(?:\\\(|\$)\s*(?:[<>]|\\(?:leq?|geq?|lt|gt)\b)", s))
 
 
+def guard_hellinger(src, tr):
+    """0236 has bare coefficient vectors, unmarked table integers and five routines."""
+    errors = []
+    if r"\label{app:scalar}" in src:
+        pattern = re.compile(r"\\noindent\\textbf\{[0-9]+:\}.*?\\par\b", re.S)
+        old, new = pattern.findall(src), pattern.findall(tr)
+        if len(old) != 17 or old != new:
+            errors.append("profile vector or endpoint changed")
+        routines = re.compile(r"\\begin\{verbatim\}.*?\\end\{verbatim\}", re.S)
+        a, b = routines.findall(src), routines.findall(tr)
+        # The first four blocks contain formulas only. The fifth has prose tests.
+        if len(a) != 5 or len(b) != 5 or a[:4] != b[:4] or (
+            hashlib.sha256(a[-1].encode()).hexdigest(),
+            hashlib.sha256(b[-1].encode()).hexdigest(),
+        ) != (
+            "1013d40d4ae62cfc3c8be10788ea41c14015d359bd96a9e1a55b0d3bbcd15ddc",
+            "67c8bdc99892378c8dc9ea32faa5dc9de8bc52cb17a55bbb16a713cb7cedd59f",
+        ):
+            errors.append("interval certificate pseudocode changed")
+    if any(tag in src for tag in (
+        r"\label{app:scalar}", r"\label{ind:tab:parameters}", r"\label{sec:intermediate}",
+        r"\label{sec:central}", r"\label{lb:arithmetic-table}",
+    )):
+        if numeric_cells(src) != numeric_cells(tr):
+            errors.append("table number or sign changed")
+    return errors
+
+
+def numeric_cells(s):
+    """Compare numeric literals in each cell, including those outside TeX math."""
+    return [
+        [re.findall(r"[+\-−]?(?:\d+(?:\.\d*)?|\.\d+)", re.sub(r"\s+", "", c))
+         for c in re.split(r"(?<!\\)&", row)]
+        for table in re.findall(r"\\begin\{tabular\}.*?\\end\{tabular\}", s, re.S)
+        for row in re.split(r"\\\\", table)
+    ]
+
+
 def features(s):
+    # 0236: distinguish the two parity conditions and logical connectives.
+    if r"\substack" in s:
+        for var in ("j", "k"):
+            for cn, en in (("为奇数", "odd"), ("为偶数", "even")):
+                s = s.replace(var + r"\ \text{" + cn + "}", var + r"\ {\rm " + en + "}")
+    if "Y_0>0" in s and "Y_1>0" in s and "Y_2>0" in s:
+        for word, op in (("or", r"\lor"), ("或", r"\lor"), ("and", r"\land"), ("且", r"\land")):
+            s = s.replace(r"\hbox{" + word + "}", r"\hbox{}" + op + "{}")
+    if "L(m)" in s and "R(m,s)" in s:
+        s = s.replace(r"L(m)\text{ 的下界}", r"\text{lower bound for }L(m)")
+        s = s.replace(r"R(m,s)\text{ 的上界}", r"\text{upper bound for }R(m,s)")
+        for word in ("lower bound for ", "upper bound for "):
+            s = s.replace(r"\text{" + word + "}", r"\text{}\operatorname{" + word.replace(" ", "") + "}")
+    if r"B(\eta m_D)" in s:
+        s = s.replace(r"\text{区间下界}", r"\text{interval lower bound}")
+        s = s.replace(r"\text{interval lower bound}", r"\text{}\operatorname{intervalLowerBound}")
     # 0234: a tree path predicate and incidence at an endpoint.
     s = s.replace(r"\text{对每条从根到叶的路径 $\pi$（在 $T^\sigma$ 中）}",
                   r"\text{for every root-to-leaf path $\pi$ in $T^\sigma$}")
@@ -768,6 +822,7 @@ def compare(original, translated, *, pending=()):
             # independent of the source's blank lines. Chapter files stay paragraph-aligned.
             a, b = (re.sub(r"\n\s*\n", "\n", x) for x in (a, b))
         listings = re.compile(r"\\begin\{lstlisting\}.*?\\end\{lstlisting\}", re.S)
+        errors.extend([name, msg] for msg in guard_hellinger(a, b))
         source_code, translated_code = listings.findall(a), listings.findall(b)
         if source_code or translated_code:
             if len(source_code) != len(translated_code):
