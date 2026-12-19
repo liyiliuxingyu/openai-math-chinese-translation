@@ -1,0 +1,457 @@
+\section{标记与切分的若干尺度}
+\label{sec:scales}
+
+主切分将使用一族数目有界的可能切分点。时钟控制哪些标签能在一个切分点处相遇，但一个后缀作计算时仍有若干个可能的原点。
+因此我们要选取适当的边界，使得在原点作适当移动时，各区间乘积保持不变。在周期区域之外，标记使边界保持固定。在这样的区域内，
+我们可以让边界移动一个充分大的周期的整数倍的距离。采用若干种移动尺度可保证有歧义的原点数有一个一致上界。
+
+这里有三项不同的结果。标记规则识别其中的字母能确定一个共同周期延拓的区域。索引表和尺度的构造为每种所需的切分点提供许多位置。最后，
+乘积的传递和一个按降序进行的计数表明，这些位置的有序对中，只有数目有界的若干对会产生受阻的原点。我们按此顺序给出有限数据，
+并确切说明以后哪些选择还可以增大。
+
+本节的所有参数都是有限的，可以依赖于 $M$ 和 $\Sigma$。长度、位置及阈值均为整数。我们先在以整数为指标的双向字上工作。
+对于有限的输入，规则所规定的每个窗口都必须存在。窗口不可用就拒绝该输入，特别地，决不因此从全称检验或唯一性检验中排除某个原点。
+第~\ref{sec:episodes} 节将把所需的全部窗口放在完整片段内。
+
+\subsection{局部标记与周期延拓}
+
+若在一个有限字内任意两个相距 $a$ 的位置上的字母都相同，就称正整数 $a$ 是这个字的\emph{周期}。
+
+标记与局部周期性二择一的观点可追溯到 Krieger 的标记引理~\cite[引理~2]{Krieger1982}。
+另见 Meyerovitch~\cite[第~3 节，引理~3.2--3.4]{Meyerovitch2025} 中用有限次开闭集合并给出的表述。
+下面证明这里所需的有限窗口规则。长块假设 $K>3d^2$ 也为下一引理中的交叠论证作了准备。
+
+\begin{lemma}[局部标记]
+\label{lem:markers}
+设 $d\geq 2$ 及 $K>3d^2$ 是整数。存在一种平移等变的规则，可在任意双向字的整数位置处作标记，
+使不同标记之间的距离至少为 $d$。在 $z$ 处的判定只使用 $[z-r,z+r)$，
+其中 $r\geq K$ 是固定的有限整数。如果包含两端点的整数区间 $[z-d,z+d]$ 中没有标记，
+则块 $[z,z+K)$ 有一个小于 $d$ 的正周期。
+\end{lemma}
+
+\begin{proof}
+列出长度为 $K$ 且没有小于 $d$ 的正周期的有限多个字。按固定次序处理这些字。处理一个字时，在它出现的所有起始位置中，
+标记到每个已有标记的距离都不小于 $d$ 的那些位置。在同一步中新增的两个起始位置不可能相距 $a<d$，
+因为它们对应的字的交叠会使 $a$ 成为所列字的一个周期。故用归纳法即得所有标记的分离性。
+
+每一步利用一个长度为 $K$ 的块及以前各步在偏移量的绝对值小于 $d$ 的位置处所作的判定来作出本步的判定。
+沿有限列表归纳得到一个有限的查看半径，将其增大到至少为 $K$。构造与平移可交换。最后，若所列的某个字出现在 $z$ 处，
+那么或者该处被标记，或者有一个距离小于 $d$ 的标记阻止在该处作标记。
+因此 $[z-d,z+d]$ 中没有标记就排除了任何一个所列的字在 $z$ 处出现的可能性，符合要求。
+\end{proof}
+
+\begin{lemma}[共同的周期延拓]
+\label{lem:periodic-extension}
+一个长度为 $K>3d^2$ 且有小于 $d$ 的正周期的块，唯一确定一个周期小于 $d$ 的双向周期延拓。
+若两个这样的块的起始位置相差小于 $K-d^2$，则它们确定相同的延拓。对引理~\ref{lem:markers} 的标记规则，
+若 $[z-H,z+H]$ 中没有标记且 $H\geq d$，则区间
+\[
+       [z-H+d,\ z+H-d+K)
+\]
+上的实际字母属于同一个这样的周期延拓。
+\end{lemma}
+
+\begin{proof}
+周期为 $a$ 的块可通过重复其前 $a$ 个字母来延拓。两个周期分别为 $a,b$ 的双向字若在连续 $ab$ 个位置上一致，
+则处处一致，因为二者都以 $ab$ 为周期。这里 $a,b<d$，故 $ab<d^2$。这就同时证明了唯一性和关于交叠块的断言。
+
+对于最后一个断言，在包含两端点的区间 $[z-H+d,z+H-d]$ 内，每个起始位置在距离不超过 $d$ 的范围内都没有标记。
+因此，由它开始的长为 $K$ 的块有一个小于 $d$ 的周期。连续的这种块有充分长的交叠部分，所以其延拓一致。
+它们的并就是上式中的区间，而在该区间上延拓与实际字母一致。
+\end{proof}
+
+每当把这些引理应用于有限字时，都向两端任意延拓这个字。如果规定的查看窗口全在内部，则算出的标记及周期块与这种延拓无关。
+
+\subsection{代数数据及缓冲区的次序}
+
+在选择切分位置之前，我们先固定每个切分点必须传递的状态及有限信息。它们的基数决定所需的候选切分位置数。
+
+定义下列空间。
+\[
+ U_0=V,\qquad U_{i+1}=\F_2^{\,U_i\times M}\quad (i=0,1).
+\]
+将 $U_{i+1}$ 中以 $(v,c)$ 为指标的基向量记作 $[v,c]$。工作寄存器上的作用为
+\begin{equation}\label{eq:work-action}
+          [v,c]\rho_i(d)=[v,cd]\qquad(d\in M).
+\end{equation}
+因此，形式标号 $[v,c]$ 保存一个输入状态 $v$，同时用它的第二个坐标累积前缀乘积。一旦知道片段的后面部分，
+末端线性映射就将每个标号映到一个基标号，后者记录与 $c$ 对应的完整更新。
+引理~\ref{lem:table-lift} 为每个 $c\in M$ 构造这一映射，包括实际前缀无法实现的值。
+这两个较大的空间将使我们可以作两次这种编码。
+
+选择 $l,\beta$，所用的是引理~\ref{lem:affine-line} 在 $M$ 作用于 $V$ 的情形下的结论。
+对每个 $i=0,1$，由同一引理选择 $l_i,\beta_i$，对应于作用 $\rho_i$，
+其作用空间为 $U_{i+1}$。上述选择从此固定。
+于是 $\beta:M^l\to V$ 且 $\beta_i:M^{l_i}\to U_{i+1}$。
+
+从 $s$ 开始的片段有一个较晚的原点
+\[
+                         t=s+L.
+\]
+在 $t$ 之前，我们将按 $1,0$ 的次序放置两个缓冲区。缓冲区 $i$ 有检查点
+\[
+ B_{i,0}<B_{i,1}<\cdots<B_{i,l_i}<a_i,
+\]
+其中 $a_i$ 位于该缓冲区的所有操作之后。整个缓冲区 $1$，包括 $a_1$，都先于缓冲区 $0$。
+这些检查点都是相对于 $s$ 的固定偏移量经平移得到的。我们用 $B_{i,j}$ 和 $a_i$ 表示它们在字中的绝对位置。
+各平移量及 $L$ 将在第~\ref{sec:episodes} 节中固定。
+
+缓冲区 $i$ 内一个切分点的\emph{种类}是一个元组
+\begin{equation}\label{eq:buffer-kinds}
+ (j,v,d_1,\ldots,d_{j-1}),\qquad
+ 1\leq j\leq l_i,\quad v\in U_{i+1},\quad d_f\in M.
+\end{equation}
+令 $\kappa_i$ 为这样的种类数。一个有限模板 $\mathcal P_i$ 将指定切分点的偏移量 $p$，
+以 $s$ 为基准，给每个偏移量分配一种切分点。
+区间编号为 $j$ 的偏移量须满足 $B_{i,j-1}<s+p<B_{i,j}$。记
+\begin{equation}\label{eq:buffer-differences}
+ h_i=\operatorname{diam}\mathcal P_i,\qquad
+ \Delta_i=\mathcal P_i-\mathcal P_i.
+\end{equation}
+在实际切分点 $s+p$ 处，考虑偏移量 $p'$ 的后缀会推断出原点 $t+p-p'$。
+我们在这里构造 $\mathcal P_0$，
+而 $\mathcal P_1$ 的构造见第~\ref{sec:episodes} 节。
+
+选好互相分离的数值偏移量之后，便可按区间编号递增的次序分配种类。相邻区间编号之间的边界随后放在相应偏移量之间的空隙中。
+两端的边界以及 $a_i$ 可另加在它们外面。故只须构造互相分离的偏移量，使每种切分点都有充分多的副本。
+
+\subsection{时钟标签与多项式索引表}
+
+第一个模板中每种切分点的副本数必须大于能通过我们的检验的错误原点有序对的总数。下面的多项式索引表为这种增长留出了余地。
+它的槽位数与时钟以外的障碍数上界都随域的大小按幂次增长，前者的幂次更高。指数及其他常数都在选取域的大小之前固定。
+
+对主段置
+\begin{equation}\label{eq:scale-counts}
+             Z=l+1,\qquad k_0=2Z+1,\qquad R=2k_0-1.
+\end{equation}
+其边界共有 $Z$ 个中心，每种切分角色有 $R$ 个尺度。在引理~\ref{lem:clock} 中使用下列标签集。
+\begin{equation}\label{eq:clock-tags}
+ \alpha=(j,r,v,d_1,\ldots,d_{j-1},X,Y),\qquad
+ \begin{gathered}
+ 1\leq j\leq l,\quad 1\leq r\leq R,\\[-2pt]
+ v,X,Y\in V,\quad d_f\in M.
+ \end{gathered}
+\end{equation}
+其歧义数上界常数 $C_{\rm cl}$ 只由标签集决定，确定这一常数时尚未选择索引表及其位置。
+
+选取充分大的素数 $P>R$，使得
+\begin{equation}\label{eq:stage0-constant}
+ \left\lfloor\frac{P^{k_0}}{\kappa_0}\right\rfloor>C_0,
+ \qquad
+ C_0=C_{\rm cl}+2^R(3Z+1)^R P^{2Z}.
+\end{equation}
+因为 $k_0=2Z+1>2Z$，故这样的素数存在。抽象索引表由次数小于 $k_0$ 的所有 $\F_P$ 上的多项式组成，
+包括零多项式。这就是 Reed--Solomon 码~\cite{ReedSolomon1960} 的多项式求值构造。
+我们只用到初等的根数上界，这个界适用于这里所选取的素域。选取互不相同的 $\xi_1,\ldots,\xi_R\in\F_P$，
+给索引表中的槽位 $p$ 赋各位数字
+\[
+                         x_r(p)=p(\xi_r).
+\]
+用域元素作为数字下标时，将它们与 $\{0,\ldots,P-1\}$ 中的数等同起来。通过逐次除以一次因子可知，
+次数小于 $k_0$ 的非零多项式至多有 $k_0-1$ 个根。因而任意 $k_0$ 个求值结果就能确定一个槽位，
+且两个不同的槽位至少有
+\begin{equation}\label{eq:roster-distance}
+                         R-k_0+1=k_0
+\end{equation}
+位数字不同。
+
+对这个索引表应用引理~\ref{lem:clock}，避开所有不超过 $N$ 的素数。
+固定所得模数 $n$、标签集 $I_\alpha,J_\alpha$、坏集 $W$ 以及索引表的剩余类 $v_p\in\mathbb Z/n\mathbb Z$。$n$ 的素因子都大于 $N$。
+注意，模数是在确定索引表的大小之后选择的，增大它不会改变 $C_0$。
+
+\subsection{尺度的选取和第一个模板}
+
+抽象索引表及其所需的时钟剩余类现在都已固定。下面将各槽位落实到整数位置。在每个尺度上，间距都将大到足以抵消各较低位数字变动的影响。
+用一个小修正量保留时钟指定的剩余类。
+
+若一个正整数的每个素因子都整除 $N$，则称这个正整数是\emph{光滑的}。
+我们将选取阈值 $S_r<S'_r$、正步长 $\delta_r$、移动范围的界 $R_r=n\delta_r$ 和数字位置 $f_r(0)<\cdots<f_r(P-1)$，
+按 $r$ 递增的次序进行。对每个 $r$ 依次作以下选择。\begin{enumerate}[label=(\roman*)]\item 选取 $S_r\geq1$，
+还要求 $S_r\geq S'_{r-1}$ 在 $r>1$ 时成立。选择一个光滑数 $\delta_r$，
+要求它能被 $N\sigma$ 整除，对每个光滑正整数 $\sigma\leq S_r$ 都是如此。于是
+\begin{equation}\label{eq:step-coprime}
+                            \gcd(\delta_r,n)=1.
+\end{equation}
+\item 若用 $h'_b$ 表示尺度 $b$ 上各数字位置的直径，置
+\[
+                    J_r=n+\sum_{b<r}h'_b.
+\]
+选择数字位置，使不同数字之间的所有有序差互不相同，且彼此之间及它们与零之间的间距都大于 $10(J_r+R_r+1)$。
+记这些数字位置的直径为 $h'_r$。
+\item 选取
+\begin{equation}\label{eq:upper-scale-threshold}
+              S'_r>\max\{S_r,\,10(h'_r+J_r+R_r+1)\}.
+\end{equation}
+\end{enumerate}
+第 (i) 步中的步长可取为所要求的有限多个 $N\sigma$ 的最小公倍数，它是光滑的。若 $N=1$，
+则唯一的光滑正整数为 $1$，且允许取 $\delta_r=1$。第 (ii) 步中的数字位置可取为经充分放大的二的各次幂。
+事实上，对正差 $2^a-2^b$（$a>b$），其 2 进赋值确定 $b$，继而确定 $a$。因此所有非零有序差都互不相同，
+放大后便能达到所要求的间距。
+
+给槽位 $p$ 赋予数值偏移量
+\begin{equation}\label{eq:slot-position}
+                   \sum_{r=1}^R f_r(x_r(p))+\epsilon_p,
+             \qquad 0\leq\epsilon_p<n.
+\end{equation}
+选取 $\epsilon_p$，使所得剩余类为 $v_p$，模数为 $n$。若两个槽位在尺度 $r$ 这一位上取值不同，
+而更高各位均相同，则所有较低位坐标的差再加上修正量之差，所得和的绝对值小于 $J_r$。
+尺度 $r$ 上的差的绝对值大于 $10(J_r+R_r+1)$。因此所得位置互不相同，且任意两个位置之间的距离都大于 $2$。
+
+这些位置经过一次公共平移就构成 $\mathcal P_0$。此后在取差时，我们将槽位与它的数值偏移量等同起来。
+它们的差的剩余类恰为规定的 $v_p-v_{p'}$，经过公共平移之后仍然如此。
+由式~\eqref{eq:stage0-constant}，我们可以给每一种切分点分配多于 $C_0$ 个偏移量，
+这里指第 $0$ 阶段的切分点。按区间编号的次序作此分配，并如上所述插入缓冲区边界。以后对整个布局作平移不会改变差的任何性质。
+特别地，
+\begin{equation}\label{eq:stage0-diameter}
+                         h_0<n+\sum_r h'_r.
+\end{equation}
+
+\subsection{内部控制数据与主边界}
+
+现在模板和每个移动范围都已固定。我们可以使内部标记相对于它们全都足够稀疏。在无标记区域，
+边界规则必须保持模一个完整的幺半群周期的同余类，仅仅选定模字的周期的相位还不够。
+
+选取整数
+\begin{equation}\label{eq:inner-marker-size}
+ d_\circ>10\left(1+n+\sum_r h'_r+\sum_r R_r\right),
+ \qquad K_\circ>3d_\circ^2,
+\end{equation}
+用这些参数固定引理~\ref{lem:markers} 的标记规则，半径为 $r_\circ\geq K_\circ$。选取整数 $H$，使得
+\begin{equation}\label{eq:inner-halfwidth}
+             H>10\bigl((N+m+1)d_\circ+\max_r R_r+1\bigr).
+\end{equation}
+对一个内部中心 $z$，令 $u(z)$ 为 $[z-H,z+H]$ 中的首个标记，若无标记则取 $\bot$。
+若 $u(z)\neq\bot$，置 $B(z)=u(z)$。
+
+若 $u(z)=\bot$，则由引理~\ref{lem:periodic-extension} 得到在 $z$ 处开始的块的一个周期延拓。
+设 $d<d_\circ$ 是其最小周期，$\sigma$ 是 $d$ 的最大光滑因子。
+考虑这个延拓中从各个不同相位开始的长为 $d$ 的周期字，按 $\Sigma$ 上的一个固定次序从中选出字典序最小的一个。
+其各个起始位置构成一个剩余类 $x\bmod d$，因为两个不同的循环移位若相等，就会与 $d$ 的最小性矛盾。
+将 $y(z)$ 定义为不超过 $z$ 且属于 $x+\sigma\mathbb Z$ 的最大整数，
+将 $B(z)$ 定义为不小于 $z$ 并满足下式的最小整数。
+\begin{equation}\label{eq:boundary-congruences}
+                  B(z)\equiv x\pmod d,\qquad
+                  B(z)\equiv y(z)\pmod{\sigma N}.
+\end{equation}
+该定义与 $x$ 的代表元的选择无关。此外，
+\[
+ \gcd(d,\sigma N)=\sigma,\qquad
+ \operatorname{lcm}(d,\sigma N)=dN,
+\]
+这是因为 $d/\sigma$ 与 $N$ 互素。
+式~\eqref{eq:boundary-congruences} 中的两个剩余类模 $\sigma$ 时相同，
+故它们确定模 $dN$ 的一个剩余类。特别地，
+\begin{equation}\label{eq:periodic-boundary-range}
+                            z\leq B(z)<z+dN.
+\end{equation}
+所有这些选择都与字母的平移可交换。它们无须从外部选定位置原点。不论是否有标记，都有 $B(z)\in[z-H,z+H]$。
+
+选取偶整数
+\begin{equation}\label{eq:center-spacing}
+                    G>10(H+r_\circ+\max_r R_r+1).
+\end{equation}
+对主段置
+\[
+ o_j=(j+1)G,\quad z_j=t+o_j,\quad B_j=B(z_j)
+       \quad(0\leq j\leq l),
+ \qquad c_j=\frac{o_{j-1}+o_j}{2}\quad(1\leq j\leq l).
+\]
+在另一个提出的原点 $\tau$ 处，记 $z_j(\tau)=\tau+o_j$ 及 $B_j(\tau)=B(z_j(\tau))$。
+不带自变量的记号指真正的原点 $t$。相对于 $t$ 的主切分偏移量组成有限集
+\begin{equation}\label{eq:main-cuts}
+ \mathcal H=
+ \{c_j+\delta_r a:1\leq j\leq l,\ 1\leq r\leq R,\ 0\leq a<n\}.
+\end{equation}
+角色为 $(j,r)$ 的切分点严格位于 $B_{j-1}$ 和 $B_j$ 之间。
+直到第 $j-1$ 个边界为止的所有边界查看窗口都在这一切分点之前。反过来，若后缀始于 $k$，
+则对任一假设的角色 $(j,r)$，候选原点 $k-c_j-\delta_r a$ 所需的首个中心位于
+\begin{equation}\label{eq:suffix-first-center}
+                       k+G/2-\delta_r a.
+\end{equation}
+由于 $\delta_r a<R_r$，由式~\eqref{eq:center-spacing} 可知对这个中心及所有后续中心的查看均在 $k$ 之后。
+即使后缀的角色与前缀不同也如此。包括后面的终点控制数据在内，
+所有这些控制数据的完整布局留到引理~\ref{lem:placement} 再给出。
+
+\subsection{可用尺度与乘积的传递}
+
+在每个原点处都有边界规则的定义。我们接着说明，平移原点时，在什么条件下整个范围内的区间乘积都相等。所用条件比较实际的标记位置，
+包括都没有标记的情形，并且在周期区域中控制同余规则所用的相位格。
+
+\begin{definition}
+\label{def:usable}
+若尺度 $r$ 在原点 $t$ 处所对应的 $Z$ 个中心 $z_j$ 均满足下列条件，
+就称该尺度在此原点处\emph{可用}。\begin{enumerate}[label=(\roman*)]\item $u(z_j+h)$ 的值与 $u(z_j)$ 相等，
+对每个整数 $h$ 都如此，只需 $|h|\leq R_r$，包括都没有标记的情形。
+\item 若 $u(z_j)=\bot$，
+则或者 $\sigma\leq S_r$，
+或者含两端点的区间 $[z_j-R_r,z_j+R_r]$ 中没有 $x+\sigma\mathbb Z$ 的点。
+\end{enumerate}
+这里 $d,\sigma,x$ 指所述中心处的周期延拓所对应的参数。这些检验需要的所有窗口都必须存在。
+\end{definition}
+
+\begin{lemma}[边界乘积的传递]
+\label{lem:boundary-transport}
+假设 $r$ 在 $t$ 处可用，$h$ 是 $\delta_r$ 的倍数，且 $|h|\leq R_r$。
+记 $B_j^{(h)}=B(z_j+h)$。于是有下列等式。
+\begin{equation}\label{eq:transport-intervals}
+        T_{B_{j-1},B_j}=T_{B_{j-1}^{(h)},B_j^{(h)}}
+                         \qquad(1\leq j\leq l).
+\end{equation}
+对固定的端点 $b\geq z_l+H$，最后一次传递还满足
+\begin{equation}\label{eq:transport-tail}
+                         T_{B_l,b}=T_{B_l^{(h)},b}.
+\end{equation}
+对有限字，只要规定的窗口和乘积区间都可用，这些断言就适用。对任意有限幺半群它们都成立，不要求交换性。
+\end{lemma}
+
+\begin{proof}
+证明分三步。两个边界始终位于模 $dN$ 的同一剩余类中，实际的字在两侧都有足够多的周期性字母，最后利用幺半群中幂的周期性比较有序乘积。
+
+\emph{共同的边界剩余类。}考虑一个中心 $z$。若其标记存在，可用性保证边界不动。若标记不存在，
+由引理~\ref{lem:periodic-extension}，新旧周期块有相同的延拓，
+因为 $|h|\leq R_r<d_\circ$ 且这些块的长度为 $K_\circ>3d_\circ^2$。
+因此它们有共同的最小周期 $d$、光滑因子 $\sigma$ 和相位剩余类 $x\bmod d$。
+
+若 $\sigma\leq S_r$，则位移 $h$ 能被 $\sigma N$ 整除。
+沿格平移给出 $y(z+h)=y(z)+h$，
+故式~\eqref{eq:boundary-congruences} 中的第二个剩余类不变。否则，由可用性，
+在所考虑的任意两个位置之间都没有这个格的点，所以 $y(z+h)=y(z)$。两种情形下，
+两个边界都属于模 $dN$ 的同一剩余类。将二者按递增次序写为 $b_-\leq b_+$，则有
+\begin{equation}\label{eq:boundary-displacement}
+                            b_+-b_-=kdN\quad(k\geq0).
+\end{equation}
+
+\emph{实际周期性字母的余量。}由式~\eqref{eq:periodic-boundary-range}，
+两种选择都落在 $[z-R_r,z+R_r+Nd)$ 内。
+由标记缺失及引理~\ref{lem:periodic-extension} 得到一段共同的实际字母，
+其中包含 $[z-H+d_\circ,z+H-d_\circ)$。
+因此不等式~\eqref{eq:inner-halfwidth} 蕴含
+\begin{equation}\label{eq:periodic-margins}
+               [b_--md,\ b_++md)
+                 \subset [z-H+d_\circ,z+H-d_\circ)
+\end{equation}
+所给的区间位于该段中。特别地，两种选择在各自两侧都具有所需的周期性余量。
+
+\emph{每次移动一个端点来比较乘积。}令 $c\in M$ 为长为 $d$ 的一个周期的乘积，
+起始相位取 $b_-$ 所在的相位。对从任意固定的 $a\leq z-H$ 出发、到达边界的乘积，
+在 $b_--md$ 处比较可得两种分解
+\[
+             T_{a,b_-}=A c^m,\qquad
+             T_{a,b_+}=A c^{m+kN}.
+\]
+对从边界出发、到达任意固定的 $b\geq z+H$ 的乘积，在 $b_++md$ 处比较可得
+\[
+             T_{b_-,b}=c^{m+kN}C,\qquad
+             T_{b_+,b}=c^m C.
+\]
+这里 $A$ 和 $C$ 是其余不变部分上的乘积。
+式~\eqref{eq:monoid-periodicity} 给出 $c^{m+kN}=c^m$。这些等式既不需要消去律，
+也不需要将因子重新排序。
+
+由同样的估计，每个中心处的新旧边界都在其未平移的窗口 $[z_j-H,z_j+H]$ 内。由于 $G>10H$，
+相邻中心的窗口互不相交，且其间距大于所需的余量。要比较相邻边界之间的区间，先固定右端点、移动左端点，再固定新的左端点、移动右端点。
+每次固定的另一端点均在有关窗口之外，故可应用局部计算。这就证明了式~\eqref{eq:transport-intervals}。
+在最后一个中心处使用从边界出发的乘积的相应计算，就证明了式~\eqref{eq:transport-tail}。
+\end{proof}
+
+\subsection{第一个模板的歧义数的一致上界}
+
+只要至少有一个尺度可用，就能用乘积传递来处理相应的原点。下面对可能产生没有可用尺度的原点的所有模板槽位对的数目作估计，
+同时也将时钟剩余类不合要求的情形计入。整个计数过程中锚点 $q$ 固定。若容许锚点随候选原点变化，
+得到的就不再是时钟所解决的平移差问题。
+
+对一个提出的原点 $t$ 和一个锚点位置 $q$，定义
+\begin{equation}\label{eq:stage0-predicate}
+ A_0(t,q):\qquad
+     q-t\pmod n\in W
+       \quad\text{或在 }t\text{ 处没有可用尺度}.
+\end{equation}
+比较不同的候选原点时，保持锚点固定。
+
+\begin{proposition}[内部歧义]
+\label{prop:inner-ambiguity}
+在任意双向字上，对任意整数 $t,q$，有
+\begin{equation}\label{eq:inner-ambiguity}
+ \#\{(p,p')\in\mathcal P_0^2:p\neq p',\
+                         A_0(t+p-p',q)\}\leq C_0.
+\end{equation}
+对于有限字，只要所指明的查看窗口都位于内部，就有同样的界。
+\end{proposition}
+
+\begin{proof}
+我们对数值差元组计数，无须在每一步都选取数字对。非零差能用来恢复槽位，而零差只贡献一种取值。
+作此区分就避免了在每个数字相同的坐标处多算一个 $P$ 的因子。
+
+\emph{时钟失效与有序对的恢复。}时钟部分的贡献至多为 $C_{\rm cl}$，因为
+\[
+      q-(t+p-p')\equiv(q-t)+v_{p'}-v_p\pmod n.
+\]
+这恰好是引理~\ref{lem:clock} 中对平移差的一致估计。还须对没有任何可用尺度的那些对计数。
+
+对一对有序的槽位，定义各位数字的数值差
+\[
+                  D_r=f_r(x_r(p))-f_r(x_r(p')).
+\]
+完整元组 $(D_1,\ldots,D_R)$ 可以确定由两个不同槽位构成的有序对 $p\neq p'$。事实上，
+它至少有 $k_0$ 个非零坐标，这是由式~\eqref{eq:roster-distance} 得到的。由数字之差的唯一性，
+每个这样的坐标都能按次序确定相应的两个数字。这 $k_0$ 次求值分别确定每个多项式槽位，因而在差为零的坐标上，
+未被揭示的相同数字不会引入更多的有序对。
+
+\emph{例外尺度。}对于没有任何可用尺度的一对槽位，考察其原点 $t+p-p'$。若在至少一个没有标记的中心处满足下式，
+就称坐标 $r$ 是例外的。
+\begin{equation}\label{eq:exceptional-scale}
+                S_r<\sigma\leq S'_r
+\end{equation}
+在这个固定原点处，每个中心都有一个 $\sigma$ 值，并且各区间 $(S_r,S'_r]$ 互不相交。
+因此例外坐标至多有 $Z$ 个。可以对所有可能的例外坐标集求和，这样的集合至多有 $2^R$ 个。
+
+\emph{在所有较低位数字仍可自由选择时按降序计数。}固定一个这样的例外集。按坐标从大到小的次序对差元组计数。在例外坐标处，
+可能的差至多有 $P^2$ 个。在非例外坐标 $r$ 处，固定所有较大坐标处的差。对每个中心标号 $j$，它的可能位置形如
+\begin{equation}\label{eq:center-digit-error}
+ C_j+D_r+e,\qquad |e|\leq J_r,\qquad
+ C_j=t+o_j+\sum_{b>r}D_b.
+\end{equation}
+误差包括较小坐标处的差及 $\epsilon_p-\epsilon_{p'}$。这一描述只固定较大的坐标上的数值差，没有假定其对应的数字对已经确定。
+
+由于尺度 $r$ 不可用，必有某个中心标号使得以下情形之一发生。\begin{enumerate}[label=(\alph*)]\item 离两个搜索端点之一不超过 $R_r$ 处有一个标记。
+\item 在中心处搜索不到标记，$\sigma>S'_r$，
+并且 $x+\sigma\mathbb Z$ 中有一点与中心相距不超过 $R_r$。
+\end{enumerate}
+事实上，平移搜索区间后首个标记发生变化，必有标记经由某一端点进入或离开。若搜索结果不变，
+则第二个可用性条件不成立要求没有标记、$\sigma>S_r$ 且存在这样的格点。
+由非例外性又可将 $\sigma>S_r$ 加强为 $\sigma>S'_r$。
+
+对于 (a)，给定搜索端点所扫过的范围向两侧各扩展 $R_r$ 后，直径至多为
+\begin{equation}\label{eq:swept-range}
+                  2(h'_r+J_r+R_r)<d_\circ.
+\end{equation}
+其中至多有一个标记。一个固定标记至多能对应于 $D_r$ 的一个非零值。
+由式~\eqref{eq:center-digit-error}，
+要与之对应，$D_r$ 必须落在一个长度为 $2(J_r+R_r)$ 的区间内，而不同非零数字差之间的间距更大。故对每个标号，
+两个端点至多给出两个这样的值。
+
+对于 (b)，对固定的标号，所考虑的所有中心都在一个直径至多为 $2(h'_r+J_r)<d_\circ$ 的区间内。
+对于其中搜索不到标记的中心，它们的长为 $K_\circ$ 的块由引理~\ref{lem:periodic-extension} 确定同一个双向周期延拓，
+因为起始位置间的距离小于 $d_\circ$，且 $K_\circ-d_\circ>d_\circ^2$。
+这一比较只涉及没有标记的候选中心。它们之间能搜到标记的候选中心无关紧要，因为交叠可以直接比较任意两个没有标记的候选中心的种子块。
+因此，即使 $D_r$、较低位数字和剩余类修正量都变动，这些没有标记的候选中心仍有共同的最小周期、光滑因子、相位及格。
+这就是按降序计数时需要长局部块的地方。若共同的 $\sigma$ 不超过 $S'_r$，则这些候选中心都不可能实现 (b)。否则，
+扩展后的中心范围的直径小于 $\sigma$，这是由式~\eqref{eq:upper-scale-threshold} 得到的。
+因此其中至多有一个公共格的点。与标记情形使用相同的间距论证可知，该点至多对应一个非零差 $D_r$。
+
+\emph{汇总各项界。}共有 $Z$ 个中心标号。再容许差取零这一个值，非例外坐标至多有 $3Z+1$ 种可能。
+差为零时无须指定那两个相同的数字。对例外集求和，按降序计数可得完整差元组的个数至多为
+\[
+                  2^R P^{2Z}(3Z+1)^R.
+\]
+由于不同的有序对给出不同的元组，这也是有序对数目的上界。
+加上时钟的贡献就证明了式~\eqref{eq:inner-ambiguity}，
+其中的常数如式~\eqref{eq:stage0-constant} 所示。
+
+对于有限字，任取一个双向延拓。内部查看窗口给出的判定相同，故刚才证明的界仍可原样应用。
+\end{proof}
+
+值得记下所有选择的先后次序。仿射数据和标签集确定 $C_{\rm cl}$，随后 $P$ 确定索引表，再由时钟确定 $n$，
+然后依次选择尺度参数和数字位置。这些选择完成后，才选取内部标记参数、$H$ 和 $G$。因此，
+不论是歧义数的估计还是每种切分点的副本数，都与后面的几何选择没有循环依赖。
+现在可以在这些既定的有限安排周围加上余下的缓冲区、终点控制数据及各项平移。

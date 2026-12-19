@@ -937,5 +937,43 @@ class MonoidHeightChecks(unittest.TestCase):
                 monoid_height_annotations(a, wrong)
 
 
+class HeightFourChecks(unittest.TestCase):
+    def test_no_scale(self):
+        from structure import height_four_annotations
+        a = r"\[q-t\pmod n\in W\quad\text{or no scale is usable at }t.\]"
+        b = r"\[q-t\pmod n\in W\quad\text{或在 }t\text{ 处没有可用尺度}.\]"
+        height_four_annotations(a, b)
+        for wrong in (b.replace("没有", "有"), b.replace("或", "且"), b.replace("q-t", "q+t")):
+            with self.assertRaises(ValueError):
+                height_four_annotations(a, wrong)
+
+    def test_decoder_exists(self):
+        from structure import height_four_annotations
+        a = r"\[\text{there exists }\gamma\in\Delta_0\text{ with }A_1(t+p-p'+\gamma).\]"
+        b = r"\[\text{存在 }\gamma\in\Delta_0\text{ 使得 }A_1(t+p-p'+\gamma).\]"
+        height_four_annotations(a, b)
+        for wrong in (b.replace("存在", "任意"), b.replace("A_1", "A_0"), b.replace("-p", "+p")):
+            with self.assertRaises(ValueError):
+                height_four_annotations(a, wrong)
+
+    def test_lift_figure(self):
+        from structure import height_four_annotations
+        a = r"\begin{tikzpicture}\node[box] (g1d0) at (8,-1.8) {$g_1$ on $D_0^*$\\height $3$};\end{tikzpicture}"
+        b = a.replace(r" on $D_0^*$\\height ", r" 在 $D_0^*$ 上\\高度 ")
+        height_four_annotations(a, b)
+        for wrong in (b.replace("g_1", "g_0"), b.replace("-1.8", "1.8"), b.replace("$3$", "$4$")):
+            with self.assertRaises(ValueError):
+                height_four_annotations(a, wrong)
+
+    def test_dependency_graph_locator(self):
+        from structure import height_four_annotations
+        a = r"\citep[Section~2, pp.~616--617]{ErdosLovasz1975}"
+        b = r"\citep[第~2 节，第~616--617 页]{ErdosLovasz1975}"
+        height_four_annotations(a, b)
+        for wrong in (b.replace("citep", "cite"), b.replace("~2", "~3"), b.replace("617", "618")):
+            with self.assertRaises(ValueError):
+                height_four_annotations(a, wrong)
+
+
 if __name__ == "__main__":
     unittest.main()
