@@ -101,7 +101,23 @@ def compare(original, translated, name):
     return count
 
 
+def notice_translations(rows):
+    """许可头原文留在 Lean 文件中，按合并空白后的全文查找对应译文。"""
+    lookup = {}
+    for row in rows:
+        en, zh = row["en"], row["zh"]
+        require(en == " ".join(en.split()) and en and en not in lookup, "许可头重复或空白不规范")
+        require(re.search(r"[\u4e00-\u9fff]", zh) and "Apache" in zh, "许可头缺少中文译文")
+        for pat in (r"https?://[A-Za-z0-9./-]+", r"\b[12][0-9]{3}\b"):
+            require(re.findall(pat, en) == re.findall(pat, zh), "许可头网址或年份有变")
+        lookup[en] = row
+    return lookup
+
+
 def verify(repo=None, directory=SOURCE):
+    notices = notice_translations(json.loads((BASE / "license-notes.json").read_text(encoding="utf-8")))
+    examples = set()
+    n_headers = 0
     files = MANIFEST["files"]
     require(MANIFEST["commit"] == PIN, "底本哈希不一致")
     upstream = original_blobs(repo) if repo else None
@@ -125,11 +141,21 @@ def verify(repo=None, directory=SOURCE):
         text = strip_notice(raw.decode("utf-8"), num > 0)
         require(len(text.splitlines()) == entry["lines"], f"行数不符 {name}")
         require(digest(mask(text).encode()) == entry["masked_sha256"], f"代码不符 {name}")
+        expected = entry["counts"].get("license", 0)
+        if expected:
+            texts = [" ".join(text[a:b].split()) for a, b, _ in scan(text)]
+            present = [v for v in texts if v in notices]
+            require(len(present) == expected, f"许可头待补译或变更 {name}")
+            n_headers += len(present)
+            examples.update(v for v in present if notices[v]["example"] == name)
         if repo:
             actual = compare(original.decode("utf-8"), text, name)
             require(actual == num, f"翻译计数不符 {name}")
     if repo:
         require(next(upstream, None) is None, "上游对象数目异常")
+    require(examples == set(notices), "许可头示例路径不匹配")
+    require(n_headers == MANIFEST["summary"]["license"], "许可头总数与清单不符")
+    print(f"另核对许可头 {n_headers} 处，共 {len(notices)} 种。")
     for key, value in stats.items():
         require(MANIFEST["summary"][key] == value, f"合计不符 {key}")
     mode = "已与原始 Git 对象逐项比对" if repo else "已核对本地文件与清单"

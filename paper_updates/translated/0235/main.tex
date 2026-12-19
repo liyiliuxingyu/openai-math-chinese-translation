@@ -1,0 +1,253 @@
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\usepackage{xurl}
+\usepackage{booktabs,array,longtable,enumitem}
+\usepackage{tikz}
+\usepackage{listings,graphicx,needspace,flafter,placeins}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
+\usepackage[unicode,bookmarksnumbered=true,bookmarksdepth=3,hypertexnames=false,colorlinks=true,linkcolor=blue!45!black,
+  citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\newcommand{\E}{\mathbb E}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\renewcommand{\proofname}{证明}
+\hypersetup{pdftitle={离散立方体上二元信息收缩的锐界},pdfauthor={OpenAI},pdfsubject={二元信息、熵产生和立方体噪声}}
+\title{离散立方体上二元信息收缩的锐界}
+\author{OpenAI}
+\date{2026 年 9 月 24 日}
+\begin{document}
+\maketitle
+\begin{abstract}
+我们证明在赋予均匀测度的离散立方体上，二元信道携带的信息在独立对称噪声作用下满足一个锐的收缩界。
+初始信息量固定时，带噪坐标保留的信息最多。将这一结果用于布尔函数，就解决了 Courtade--Kumar 猜想，并给出了利用输出熵的精细化结果。
+我们还建立了一个依赖于均值的更强的熵产生界。证明将局部拼接问题的显式三点最优解、两种熵容量和一个共同输出稀释不等式结合起来，
+再对维数作归纳，并沿噪声半群积分。
+\end{abstract}
+\begingroup\linespread{1.08}\small\tableofcontents\endgroup\clearpage
+
+\section{收缩定理及其原理}
+\label{main:section}
+
+在一组独立的无偏比特分别通过相互独立的二元对称信道之前，可以先为它们选取一个一比特概括量。
+哪一种概括量能保留关于带噪观测的最多信息？Kumar 和 Courtade 提出了如下猜想：在任意噪声水平和任意维数下，
+取单个输入坐标都是最优的\cite{KumarCourtade2013,CourtadeKumar2014}。
+我们将对任意随机化的二元概括量证明一个锐的比较不等式，并给出一个依赖于均值的瞬时信息损失界。
+
+在 $\Omega_n=\{-1,1\}^n$ 上赋予均匀测度。所有信息量都用自然对数度量。对 $r\in[-1,1]$，定义
+\[
+ L=\log2,\qquad
+ H(r)=-\frac{1+r}{2}\log\frac{1+r}{2}
+      -\frac{1-r}{2}\log\frac{1-r}{2},\qquad \psi(r)=L-H(r),
+\]
+ 其中约定 $0\log0=0$。于是 $H(r)$ 是均值为 $r$ 的随机符号的熵。
+对于软二元信道 $u:\Omega_n\to[-1,1]$，定义
+\[
+ I(u)=H(\E u)-\E H(u)=\E\psi(u)-\psi(\E u).
+\]
+ 令 $X$ 在 $\Omega_n$ 上均匀分布。若辅助随机符号 $U$ 的条件均值为 $\E[U\mid X]=u(X)$，
+则 $I(u)=I(U;X)$。对 $-1\le\rho\le1$，令 $Y_i=X_iZ_i$，
+其中各随机符号 $Z_i$ 与 $(X,U)$ 独立且彼此独立，并满足 $\E Z_i=\rho$。
+噪声算子为 $T_\rho u(y)=\E[u(X)\mid Y=y]$。
+因而 $\E[U\mid Y]=T_\rho u(Y)$ 且 $I(T_\rho u)=I(U;Y)$。
+
+\begin{theorem}[软信道收缩的锐界]
+\label{main:soft}
+ 对任意有限的 $n\ge0$、任意 $u:\Omega_n\to[-1,1]$ 及 $-1\le\rho\le1$，有
+\begin{equation}
+ I(T_\rho u)
+ \le\psi\!\left(|\rho|\,\psi^{-1}(I(u))\right).
+ \label{main:interpolation}
+\end{equation}
+ 这里的逆函数取 $[0,L]$ 上的非负递增分支。当 $n\ge1$ 时，每个软坐标 $u(x)=a x_i$（$|a|\le1$）都使等号成立。
+\end{theorem}
+
+参数 $\psi^{-1}(I(u))$ 是一个无偏软坐标的振幅，该坐标的信息量与 $u$ 相同。定理说明，
+这一有效振幅的收缩速度至少和单个坐标一样快。这里的锐性是针对初始信息量给定时的全体软信道而言的，
+并未断言每个有偏的布尔信源都达到此界。
+
+\begin{corollary}[计入输出偏差的布尔函数界]
+\label{main:ck}
+ 对任意有限的 $n\ge0$、$\rho\in[-1,1]$ 和 $f:\Omega_n\to\{-1,1\}$，
+置 $m=\E f$ 及 $r_m=\psi^{-1}(H(m))$。则
+\begin{equation}
+ I(f(X);Y)\le\psi(|\rho|r_m)\le\psi(|\rho|).
+ \label{main:bound}
+\end{equation}
+ 当 $n\ge1$ 时，带符号的坐标函数在 $m=0$ 处达到此界。若 $0<|m|<1$ 且 $0<|\rho|\le1$，
+则精细化的上界曲线严格位于普适曲线 $\psi(|\rho|)$ 的下方。
+\end{corollary}
+
+当噪声的交叉概率为 $\varepsilon\in[0,1/2]$ 时，有 $\rho=1-2\varepsilon$。
+记 $h_2(p)=-p\log_2p-(1-p)\log_2(1-p)$，则以比特计的普适界为
+\[
+ I_2(f(X);Y)\le\frac{\psi(\rho)}{L}=1-h_2(\varepsilon).
+\]
+ 这就是 Courtade--Kumar 猜想。精细化结果使用了布尔输出的实际熵，输入分布仍保持均匀。
+
+\subsection{前人工作与相关结果}
+
+Ordentlich、Shayevitz 和 Weinstein\cite{OrdentlichShayevitzWeinstein2016} 对平衡布尔函数得到了渐近锐的高噪声界。Samorodnitsky\cite{Samorodnitsky2016} 在一个与维数无关的高噪声范围内，
+对所有布尔函数证明了该猜想。Yu 关于 $\Phi$ 稳定性和局部最优性的工作\cite{Yu2023,Yu2026} 扩大了平衡函数情形下已获证明的范围，
+其中后一项工作通过计算机辅助论证得到了 $0\le\rho\le0.914$ 的范围。Javanmard 和 Woodruff\cite{JavanmardWoodruff2026} 将 Courtade 和 Kumar 的逐坐标求和界\cite[定理~1]{CourtadeKumar2014} 从平衡函数推广到任意输出偏差的情形，
+并改进了高噪声熵估计。
+
+几个相近的问题有助于说明整个带噪向量所起的作用。Pichler、Piantanida 和 Matz\cite{PichlerPiantanidaMatz2018} 证明，
+当观测也被压缩为一个布尔输出时，坐标函数最优。
+在输出均值固定时，Li 和 M\'edard\cite{LiMedard2021} 在依赖维数的范围内，
+确定了噪声充分小时的字典序最优解，并将高噪声下的最优解与一阶傅里叶权重联系起来。Barnes 和 \"Ozg\"ur\cite{BarnesOzgur2020} 证明了平衡情形的猜想与对称化的 Li--M\'edard 矩不等式等价。Kindler、O'Donnell 和 Witmer\cite{KindlerODonnellWitmer2016} 证明了固定均值时的高斯类比和球面类比。
+这些固定均值的问题有别于推论~\ref{main:ck} 中精细化的上界曲线能否达到的问题。
+
+Chen、Gohari 和 Nair\cite{ChenGohariNair2025} 提出了本文使用的微分方法。
+先证明局部熵产生不等式，再对立方体的维数归纳，将此不等式推广到整体，最后沿噪声半群积分。
+他们的方法以 Gohari 和 Nair 的辅助接收器方法\cite{GohariNair2022} 为基础。Chen--Gohari--Nair 在 2026 年 8 月的修订版中否定了先前提出的一个辅助不等式\cite[附录~B]{ChenGohariNair2025}。
+本文将直接证明下述局部比较不等式。他们的对称最优解是我们所研究的任意均值拼接问题的先导，
+详见第~\ref{canonical:section} 节。
+
+近期有若干预印本宣布通过不同途径证明了 Courtade--Kumar 猜想。Chen、Gohari、Javanmard、Lin、Mirrokni、Nair 和 Woodruff~\cite{ChenEtAl2026CK} 使用借助计算机得到的 Bellman 不等式。Ky 和 Tran~\cite{KyTran2026CK} 建立了熵产生估计和谱估计，
+并用计算机辅助验证。Mahdavifar 和 Beirami~\cite{MahdavifarBeirami2026CK} 使用熵流、傅里叶分析及关键集的界。Kramer 和 Saglam~\cite{KramerSaglam2026} 证明了保留布尔输出偏差的有限噪声界。
+我们与第一项工作的重合之处还超出了布尔猜想的范围。其中的引理~9.2 适用于任意二元信道，对其熵产生界积分时保留初始信息量，
+就得到定理~\ref{main:soft} 和推论~\ref{main:ck}。我们的证明求解了具有共同熵预算的拼接问题，
+并使用两种容量和共同输出稀释。此外，我们还证明了定理~\ref{upgrade:production} 中依赖于均值的附加熵产生估计。
+第~\ref{flow:comparison} 节将比较两种熵产生剖面。
+
+\subsection{从信息损失到局部拼接不等式}
+
+对取值在内部的软场 $g:\Omega_n\to(-1,1)$，置
+\begin{equation}
+ m=\E g,\qquad e=\E H(g),\qquad I(g)=H(m)-e,
+ \qquad D(g)=\E[V(g)Ng],
+ \label{main:functionals}
+\end{equation}
+ 其中 $V(r)=\operatorname{atanh}r$，且
+\[
+ N=\frac12\sum_{i=1}^n(\mathrm{Id}-\mathrm{flip}_i),
+ \qquad P_t=T_{e^{-t}}=e^{-tN}.
+\]
+ 这里 $\mathrm{flip}_i$ 将第 $i$ 个坐标反号。由均值守恒及有限维微分法得到
+\begin{equation}
+ \frac{d}{dt}I(P_tg)=-D(P_tg).
+ \label{main:flow-identity}
+\end{equation}
+ 软坐标 $g(x)=r x_i$ 的熵产生量为 $rV(r)$。因此，
+我们用等式 $F(\psi(r))=rV(r)$ 在 $0\le r<1$ 上定义其速率，
+并希望证明不等式 $D(g)\ge F(I(g))$。
+一旦证得这一点，$r_t=\psi^{-1}(I(P_tg))$ 就满足 $r_t'\le-r_t$，
+只要 $I(P_tg)>0$。积分便得到定理~\ref{main:soft}。
+第~\ref{flow:section} 节处理信息量为零的情形以及取到边界值的输入。
+
+这一从局部到整体的方案源于 Chen--Gohari--Nair\cite[定义~1 和定理~2]{ChenGohariNair2025}。
+为看清所需的局部比较，沿一个坐标将立方体分成两面，得到两个场 $g_+,g_-$，它们定义在 $\Omega_{n-1}$ 上。
+其熵产生量满足精确恒等式
+\begin{equation}
+ D(g)=\frac{D(g_+)+D(g_-)}2+\E c(g_+,g_-),\qquad
+ c(a,b)=\frac{a-b}{4}\{V(a)-V(b)\},
+ \label{main:energy-split}
+\end{equation}
+ 其中最后的期望对剩余坐标取。记 $m_\pm=\E g_\pm$ 及 $I_\pm=I(g_\pm)$。
+对于满足 $\Phi_m(0)=0$ 的剖面，所需的归纳步骤就是证明拼接边的代价足以抵偿剖面的增量，即
+\[
+ \E c(g_+,g_-)
+ \ge\Phi_m(I(g))-
+ \frac{\Phi_{m_+}(I_+)+\Phi_{m_-}(I_-)}2.
+\]
+ 仅依赖于信息量的选取 $\Phi_m(I)=F(I)$ 并不能对所有耦合对的分布都满足相应的局部比较不等式\cite[注~5]{ChenGohariNair2025}。
+证明中必须将均值和信息量一并保留。
+
+\subsection{两种剖面与拼接代价的几何性质}
+
+线性估计 $D(g)\ge2I(g)$ 可由经典的立方体对数 Sobolev 不等式及其熵耗散推论得到，
+所用的是 Bonami、Gross 和 Beckner 的超压缩性框架\cite{Bonami1970,Gross1975,Beckner1975}。
+修正对数 Sobolev 不等式的表述另见 Bobkov--Tetali\cite[例~3.7]{BobkovTetali2006}。Gerber 夫人引理\cite{WynerZiv1973} 包含同一条标量一比特熵曲线，
+但其直接的向量形式中的自变量按维数作了归一化。超出 $2I$ 的非线性余量才是需要新的局部比较的部分。
+
+由于 $F'(0)=2$，定义
+\[
+ S(I)=F(I)-2I\quad(0\le I<L),\qquad S(I)=0\quad(I<0).
+\]
+ 对 $|m|<1$ 及 $0\le I<H(m)$，置
+\begin{equation}
+ \mathcal B_m(I)=2I+(1-m^2)S\!\left(
+ L-\frac{H(m)-I}{1-m^2}\right).
+ \label{main:profile}
+\end{equation}
+ 因子 $1-m^2$ 的用处在于，当两个子状态的均值为 $m\pm\delta$ 时，
+它们的方差因子的平均值为 $1-m^2-\delta^2$。因此可以利用凸性，将其余量项合并为同样形式的项。
+第~\ref{reserve:section} 节解释这一剖面背后的两种容量之间的分配，并证明它的局部拼接不等式。
+同样的两种容量也出现在 Kramer 和 Saglam 的布尔函数有限噪声界~\cite{KramerSaglam2026} 中，
+届时将加以比较。
+
+为了证明 $\mathcal B$ 的局部拼接不等式，将 $(g_+(X'),g_-(X'))$ 视为一对耦合随机变量，
+其中 $X'$ 在其余坐标构成的立方体上均匀分布。我们在具有相同子状态均值和相同平均条件熵的所有耦合对分布上最小化拼接代价，
+将 $c$ 在两个分量相等的角点处延拓为零，在其他每个边界点对处延拓为 $+\infty$。
+精确的最优解包含一个内部点对 $(a_c,b_c)$，还可能包含两个输出相同的角点 $(1,1)$ 和 $(-1,-1)$。
+第~\ref{canonical:section} 节给熵赋予非负价格，由此证明上述刻画。
+第~\ref{capacity:section} 节证明一个一比特不等式，表明内部点对的代价足够大。
+加入任一共同输出后，$\mathcal B$ 所需的代价至多为原来所需代价与保留质量之积。将两次操作复合，
+即可由完整最优解的代价抵偿所需增量。在整个最小化过程中，原来两个面的熵仍保留在各自的子剖面中，只有它们的平均值进入代价问题。
+
+在均值为零时有 $\mathcal B_0=F$，但对其他均值，两种剖面都不能舍弃。我们将证明它们的最大值满足局部拼接不等式，记
+\begin{equation}
+ \widehat{\mathcal B}_m(I)
+ =\max\{\mathcal B_m(I),F(I)\}.
+ \label{main:hybrid-profile}
+\end{equation}
+ 为此需要两项比较。首先，
+\begin{equation}
+ I\ge L/2\quad\Longrightarrow\quad
+ \mathcal B_m(I)\ge F(I).
+ \label{main:threshold}
+\end{equation}
+ 因此，只有信息量低于最大值一半的父状态才可能需要用到 $F$ 分支。在这样的父状态下，利用原有子状态处的凸性，
+可把尚需抵偿的量归结为 $F(I)-F(j)$，其中 $j=(I_++I_-)/2$。
+
+为作第二项比较，必要时将输出符号反号，使父状态的均值非负。此时，仅含一个角点的最优解将中心非负的核心与 $(1,1)$ 混合。
+第~\ref{thinning:section} 节表明，加入这个角点后，增量至多为原增量与保留质量之积，
+因而一比特不等式也足以处理该混合。当两个角点都出现时，核心为反射对 $(r,-r)$。保持核心及其质量不变，
+就保持了子状态均值之差、它们的平均条件熵以及拼接代价不变。我们增大共同均值，直至一个角点消失，
+如图~\ref{fig:reflected-core} 所示。当信息量低于最大值的一半时，所需增量在这个移动过程中增大。因此，
+单角点端点的代价也足以抵偿原状态所需的增量。
+
+第~\ref{upgrade:section} 节综合这些比较并对维数作归纳，从而证明标量速率不等式的如下加强形式。
+
+\begin{theorem}[软场熵产生的锐界]
+\label{upgrade:production}
+ 对任意有限的 $n\ge0$ 和任意 $g:\{-1,1\}^n\to(-1,1)$，令 $m=\E g$，则
+\begin{equation}
+ D(g)\ge\widehat{\mathcal B}_m(I(g))
+       =\max\{\mathcal B_m(I(g)),F(I(g))\}
+       \ge F(I(g)).
+ \label{upgrade:production-bound}
+\end{equation}
+\end{theorem}
+
+局部比较所需的标量结论在第~\ref{scalar:section} 节证明。
+第~\ref{flow:section} 节对熵产生界积分，
+并将其依赖均值的部分与 Chen 等人\cite{ChenEtAl2026CK} 的剖面相比较。
+
+\input{sections/scalar}
+\input{sections/canonical}
+\input{sections/capacity}
+\input{sections/reserve}
+\input{sections/thinning}
+\input{sections/upgrade}
+\input{sections/flow}
+\clearpage
+\phantomsection\addcontentsline{toc}{section}{参考文献}
+\begingroup\raggedright\small
+\input{references}
+\endgroup
+\end{document}

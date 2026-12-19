@@ -1,0 +1,176 @@
+\section{引言}
+\label{sec:introduction}
+
+装箱问题的一个实例由显式列出的一组物品大小给出，这些大小是 $(0,1]$ 中的有理数，以二进制编码。
+总大小至多为一的任一子集都可装入一个箱子。用 $\OPT(I)$ 表示装下实例 $I$ 所需的最少箱数，
+用 $a_i$ 表示其中第 $i$ 个物品副本的大小。我们考虑运行时间关于这一显式编码的长度为多项式的确定性算法。加性近似问题问，
+是否存在一个算法和一个绝对常数 $C$，使得该算法能够保证至多使用 $\OPT(I)+C$ 个箱子装下任意实例 $I$。Williamson 和 Shmoys 在其 2011 年出版的近似算法专著中，
+将这个常数加性误差问题列为公开问题之一~\cite[第~17 章，问题~3]{WilliamsonShmoys2011}。
+
+构型线性规划给可行的装箱模式赋予非负权重，在满足物品需求的约束下最小化这些权重之和。
+它在下料问题中的前身包括 Eisemann 的模型以及 Gilmore 和 Gomory 的列生成方法~\cite[第~849 页]{GilmoreGomory1961}。
+本文采用按大小数值划分类型的通常模型。我们还将证明，在以各个物品副本的子集为模式的更强模型中，也有相同的间隙。
+
+\subsection{构型松弛与整数舍入}
+
+\begin{definition}[构型松弛]
+\label{def:configuration-lp}
+ 在通常的类型模型中，设 $\mathcal S$ 为所有互异的大小数值组成的集合，$n_\sigma$ 为 $\sigma\in\mathcal S$ 的重数。
+该模型的构型为如下所有整数向量
+\[
+ \mathcal C=\left\{(c_\sigma)_{\sigma\in\mathcal S}
+       \in\Z_{\ge0}^{\mathcal S}:
+       \sum_{\sigma\in\mathcal S}\sigma c_\sigma\le1\right\}.
+\]
+ Gilmore--Gomory 松弛为
+\begin{equation}\label{eq:type-configuration-lp}
+ \LP=
+ \min\left\{\sum_{\mathbf c\in\mathcal C}z_{\mathbf c}:
+       z_{\mathbf c}\ge0,\quad
+       \sum_{\mathbf c\in\mathcal C}c_\sigma z_{\mathbf c}
+          \ge n_\sigma\quad(\sigma\in\mathcal S)\right\}.
+\end{equation}
+ 特别地，类型构型中同一大小可以重复出现，其重数仅受容量限制，不受输入重数的限制。
+
+给各个输入物品分别赋予集合 $\mathcal I$ 中互不相同的实物索引，以 $a_i$ 表示索引 $i$ 处的物品大小，
+即使某些大小相同也这样做。逐副本构型是子集 $H\subseteq\mathcal I$，
+满足 $\sum_{i\in H}a_i\le1$。以 $\mathcal H$ 表示所有这样的子集组成的集合，定义
+\begin{equation}\label{eq:individual-configuration-lp}
+ \OPT_{\mathrm{LP,ind}}=
+ \min\left\{\sum_{H\in\mathcal H}y_H:
+       y_H\ge0,\quad
+       \sum_{H\ni i}y_H\ge1\quad(i\in\mathcal I)\right\}.
+\end{equation}
+\end{definition}
+
+两个规划都给出 $\OPT(I)$ 的下界。有些模式允许某一大小的重复次数超过其输入重数，有些模式则受可用副本数限制，
+这一区别与整数舍入问题有关，见 Kartak、Ripatti、Scheithauer 和 Kurz~\cite{KartakRipattiScheithauerKurz2015}。
+本文中 $\LP(I)$ 始终表示式~\eqref{eq:type-configuration-lp} 中不加上述限制的数值类型模型。
+对所构造的实例，我们将分别证明该模型的最优值和逐副本模型的最优值。
+
+整数向上取整性质所问的是，整数最优值是否等于分数最优值的向上取整。Marcotte 就下料问题研究了这一性质，
+并给出了不满足该性质的一个实例~\cite{Marcotte1985,Marcotte1986}。Scheithauer 和 Terno 研究了修正的界~\cite{ScheithauerTerno1995,ScheithauerTerno1997}
+\begin{equation}\label{eq:mirup}
+  \OPT(I)\le \lceil\LP(I)\rceil+1,
+\end{equation}
+ 这就是如今所说的\emph{修正整数向上取整猜想}。算法问题和这个结构问题需要分别论证。
+式~\eqref{eq:mirup} 关乎某一装箱方案是否存在，而近似算法必须能高效地构造出这样的方案。
+
+\subsection{结果}
+
+我们的第一个结果无条件地给出了两个构型松弛的一族间隙。
+
+\begin{theorem}[无界构型间隙]
+\label{thm:unbounded-gap}
+ 对任意整数 $c\ge0$，存在一个有限有理装箱实例 $I$ 和一个整数 $B$，使得每件物品的大小都超过 $1/6$，并且
+\begin{equation}\label{eq:main-gap}
+  \LP(I)=B,
+  \qquad \OPT(I)>B+c.
+\end{equation}
+ 对于以各个物品副本的子集为模式的构型线性规划，关于分数最优值的等式也成立。
+\end{theorem}
+
+取 $c=1$ 即与式~\eqref{eq:mirup} 矛盾，
+故定理~\ref{thm:unbounded-gap} 否定了修正整数向上取整猜想。构造中的线性规划值是整数，
+因而这一间隙超出了猜想允许的舍入余量，且没有因向上取整而产生的任何歧义。
+
+同一个构造还给出了任意固定加性余量下的困难性。
+
+\begin{theorem}[常数加性误差下的困难性]
+\label{thm:additive-hardness}
+ 对每个固定的整数 $c\ge0$，区分以下两类数对 $(I,B)$ 是 NP 困难的。第一类中，$I$ 能装入 $B$ 个箱子，
+第二类中，$I$ 无法装入 $B+c$ 个箱子。这里 $B$ 是随实例给出的整数，物品大小均为有理数，
+且每件物品的大小都严格大于 $1/6$。
+\end{theorem}
+
+\begin{corollary}
+\label{cor:complexity-equiv}
+ 存在始终至多使用 $\OPT(I)+C$ 个箱子的确定性多项式时间算法，其中 $C$ 是某个绝对常数，
+当且仅当 $\classP=\classNP$。
+\end{corollary}
+
+定理~\ref{thm:unbounded-gap} 不以复杂性类之间的任何分离为假设。
+定理~\ref{thm:additive-hardness} 通过推论~\ref{cor:complexity-equiv} 对算法问题给出了有条件的否定回答。
+所有构造均使用大小大于 $1/6$ 的物品，故每个可行箱至多容纳五件物品。
+
+\subsection{近似界及相关构造}
+
+Fernandez de la Vega 和 Lueker 通过对物品大小分组得到了一个渐近近似方案~\cite{FernandezDeLaVegaLueker1981}。
+对每个固定的正数 $\varepsilon$，只要最优值充分大，就可使乘性近似比达到 $1+\varepsilon$。
+固定的乘性超额仍然允许加性误差随最优值增长。Karmarkar 和 Karp 将分组与近似求解构型线性规划及反复装入其整数部分相结合，
+得到了 $\log^2\OPT$ 量级的加性界~\cite{KarmarkarKarp1982}。Rothvoss 将基于偏差的舍入与小物品的分组和粘合相结合，
+把这一界改进到 $\log\OPT\log\log\OPT$ 量级~\cite{Rothvoss2013}。Hoberg 和 Rothvoss 先将物品组合成容器，
+再把容器装箱，得到了 $\log\OPT$ 量级的界~\cite{HobergRothvoss2017}。
+后两种算法均为随机化算法，其界均相对于构型线性规划成立。
+这些对数级上界与定理~\ref{thm:unbounded-gap} 相容，因为所构造的实例可以随指定的间隙极快地增长。
+我们没有得到以实例规模为自变量的相匹配的对数级下界。
+
+已有的反例和舍入障碍说明，要获得更大的间隙面临两个困难。Caprara、Dell'Amico、D\'iaz-D\'iaz、Iori 和 Rizzi 将边着色障碍编码到一维装箱的大小数值中，
+得到了不具有整数向上取整性质的实例~\cite{CapraraDellAmicoDiazDiazIoriRizzi2015}。
+这种图编码提供了一种相关的办法，将组合障碍转化为装箱障碍，
+但这些例子并未确立无界的加性间隙。Newman、Neiman 和 Nikolov，
+以及 Eisenbrand、P\'alv\"olgyi 和 Rothvoss 使用偏差构造，
+证明了仅限于对给定分数解的支集进行舍入的算法面临对数级障碍~\cite{NewmanNeimanNikolov2012,EisenbrandPalvolgyiRothvoss2013}。
+整数装箱方案可以使用其他可行构型。因此，要证明完整构型线性规划的间隙，就必须控制所有这类装箱方案，单独控制选定的支集还不够。
+这正是我们的提取论证所要完成的任务。
+
+将每箱物品数限制为至多五件，并没有固定大小数值的种数。Goemans 和 Rothvoss 证明了大小种数固定时可在多项式时间内精确求解~\cite{GoemansRothvoss2014}，Koana 和 Kumabe 则已宣布得到了以该种数为参数的固定参数算法~\cite{KoanaKumabe2026}。
+这些结果涉及另一种参数范围。对于子集模式模型，即使每箱物品数固定，
+利用其与排列偏差的联系得到的界仍依赖于物品总数~\cite{EisenbrandPalvolgyiRothvoss2013}。
+类似地，在基数固定时，具有有序替换的集合覆盖的上界仍然对物品数有对数依赖~\cite{EisenbrandEtAl2011}。
+
+\subsection{从图到装箱的构造}
+
+图的顶点覆盖是包含每条边至少一个端点的顶点集。我们证明从这个问题出发的一个定量归约。
+对任意固定的 $c\ge0$ 和 $\rho>0$，
+由显式表示的、有 $n$ 个顶点的图及覆盖目标值 $k$ 生成 $5B$ 件物品。
+大小至多为 $k$ 的覆盖给出使用 $B$ 个箱子的装箱方案，
+而每个至多使用 $B+c$ 个箱子的装箱方案都给出大小至多为 $k+\rho n$ 的覆盖。
+定理~\ref{thm:reduction} 精确叙述了这一对应关系。各常数依赖于 $c$ 和 $\rho$。对每一对固定的参数，
+物品的显式列表及其二进制编码的长度均为图输入长度的多项式。
+
+\paragraph{两个区间族迫使作出选择。} 选定一个正整数 $d$，构造的第一个要素是一对有限有根树，
+在每一正深度处均有一个配额。对每棵树单独考虑，都有一种标记方式，在遵守这些配额的同时，使从根到叶的每条路径至少有 $d$ 处标记。
+然而，当两棵树共用同一组配额时，甚至不可能使两棵树的每条路径都至少有一处标记。
+受深度约束的路径击中问题也出现在控制火势蔓延的资源最小化问题的树模型中~\cite{ChalermsookChuzhoy2010}。
+我们将在引理~\ref{lem:competing-trees} 中直接证明这里所需的双树性质。
+
+对图的每个顶点，我们用嵌套的区间单元表示这两棵树，正侧区域与负侧区域彼此分开。同一深度的单元相距很远。
+给定长度的一份局部资源至多能覆盖相应深度的一个单元内的点，这种资源的数量就是该深度的配额。
+如果每个叶单元都需要 $d$ 个单位的覆盖，则两树竞争性质迫使我们将接近 $d$ 份额外的全局资源配置到两侧中的某一侧。
+正侧的资源分配将决定所提取的顶点覆盖。各条关联边的短测试区间置于正侧树旁。
+
+\paragraph{用五种物品角色编码区间覆盖。} 一个预期的箱子包含一件行物品、一件锚物品、一件全局辅助物品、一件局部辅助物品和一件标志物品。
+行物品、锚物品和局部辅助物品都带有图顶点标号。行带有一个基准点坐标 $b$。在一类标号相等的箱子中，
+辅助物品的长度使该行移至完成点坐标 $h\le b$，锚则提供截止点 $z$。该箱可行当且仅当 $h\le z$。
+相应的半开区间 $[h,b)$ 记录了这次移动所经过的位置。将 $d$ 个截止点从一个测试区间的右端点移至其左端点，
+就迫使该区间内每个点处或其左侧多出 $d$ 个完成点。比较前缀计数便将这一条件转化为覆盖要求。
+图~\ref{fig:interval-mechanism} 展示了这一步所依据的初等恒等式。
+
+\input{figures/interval-mechanism}
+
+另一类箱子将一个作业行与称为键的锚配对。图的每条边在两个端点处都有许多重复的作业位置。作业行分为短行和长行。
+长行若与同一位置的键匹配，就必须使用该键所属边的一种数量有限、称为许可物品的资源，或使用属于某条更早的边的资源。
+数值坐标使键无法使用更晚的行或更晚的边的资源。一个键若使用较早的行，就会减少截止点箱可用的较早的行数，
+由此造成的前缀缺额迫使当前作业处增加覆盖。正侧分得的资源较少时，这种补偿迫使许多长行恰好在相同位置匹配。较早的边的资源守恒，
+限制了这类匹配中能够避开当前边的许可物品的匹配数。如果两个端点的正侧资源分配都很少，就会有过多的长行匹配需要使用该边的许可物品。
+因此每条边都有一个获得足够资源的端点。
+
+\paragraph{任意装箱方案及两个推论。} 所有坐标和子类约束都编码到接近 $1/5$ 的普通标量大小中。
+任意一个可行装箱方案未必由预期的箱子组成。利用整数分值及其总和守恒可知，落在四种五物品模式之外的物品数有界。
+第二个分值给顶点标号排序，利用标号前缀上的守恒性可以限制每个顶点处标号不等的匹配数。关键在于，
+一个顶点处的误差与为该顶点构造的位置数无关。这些界使得区间论证和边论证可用于每一个至多使用 $B+c$ 个箱子的装箱方案。
+
+在完备性方向上，顶点覆盖在每个顶点处选定两种局部状态之一，对覆盖内的顶点向正侧分配资源，对其余顶点则向负侧分配资源。
+覆盖条件保证可以分配全部边资源。构造分数见证时，改取四顶点团，在每个顶点处给两种局部状态各赋一半权重。
+每种状态恰好使用该顶点的每件带标号物品一次，平均需求等于全局库存。在物品实物副本上给出一个显式分布，
+即可得到总权重为 $B$ 的一组可行构型。每箱至多五件物品的基数限制给出了匹配的对偶下界。
+这个分数混合不要求这些状态能够共存于一个整数装箱方案中，而覆盖提取论证则排除了在指定余量内存在这样的装箱方案的可能性。
+
+第~\ref{sec:competing-trees} 节证明两树竞争引理。
+第~\ref{sec:instance} 节构造有理物品大小，并证明其模式、标号和次序性质。
+第~\ref{sec:completeness} 节从顶点覆盖出发装箱，
+第~\ref{sec:fractional} 节构造精确的分数混合。
+第~\ref{sec:soundness} 节从允许使用额外箱子的任意装箱方案中提取一个小覆盖。最后，
+第~\ref{sec:consequences} 节先将这一共同的归约应用于无条件间隙，
+再利用 H\aa stad 的可满足性间隙~\cite{Hastad2001} 将其应用于通常的 NP 困难性。
