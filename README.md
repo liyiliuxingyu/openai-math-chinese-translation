@@ -4,9 +4,9 @@ OpenAI math 中文全译工程与 Dot 对话全部续作工程文件，含原稿
 
 ## 论文全译进度
 
-[第 113–247 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [752 篇逐篇状态及单列旧稿](paper_updates/catalogue-752.csv) · [最新接续位置](paper_updates/progress.json)
+[第 113–248 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [752 篇逐篇状态及单列旧稿](paper_updates/catalogue-752.csv) · [最新接续位置](paper_updates/progress.json)
 
-第 001–247 篇已译完，合订本共 10,640 页。最新单行本为[第 247 篇《最短公共超串的多项式时间 2-近似算法》](paper_updates/output/247_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 505 篇，另列旧稿《VP 与 VNP 不同》。下一篇为[第 248 篇《双向非确定性有限自动机取补的指数级状态数下界》](paper_updates/next-248.json)。
+第 001–248 篇已译完，合订本共 10,657 页。最新单行本为[第 248 篇《双向非确定性有限自动机取补的指数级状态数下界》](paper_updates/output/248_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 504 篇，另列旧稿《VP 与 VNP 不同》。下一篇为[第 249 篇《单向活性问题的双向确定性自动机指数级状态数下界》](paper_updates/next-249.json)。
 
 [统一术语表](paper_updates/glossary.tsv) · [检查和恢复](MAINTENANCE.md) · [已发布的版本](https://github.com/liyiliuxingyu/openai-math-chinese-translation/releases)
 

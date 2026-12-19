@@ -238,6 +238,15 @@ MATCHING_ANNOTATIONS = {
 }
 
 
+def missing_predicate(source, translated):
+    """0248. Match the missing-loop predicate with its class and sign."""
+    original = r"xU_e^\sigma(z)x\text{ fails for }x\in C," + "\n" + r"       \text{ where }C\subseteq D^\sigma"
+    chinese = r"xU_e^\sigma(z)x\text{ 对所有 }x\in C\text{ 均不成立}," + "\n" + r"       \text{ 其中 }C\subseteq D^\sigma"
+    if source.count(original) != 1 or translated.count(chinese) != 1:
+        raise ValueError("missing loop predicate or sign changed")
+    return translated.replace(chinese, original)
+
+
 def superstring_annotations(source, translated):
     """0247. Keep the blocked word, containing text and suffix in order."""
     pairs = [(r"\text{blocked occurrences of }s\text{ in }T",
@@ -917,6 +926,11 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if name == "sections/diagrams.tex" and "figures/nesting-budget.tex" in en:
+            try:
+                b = missing_predicate(a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if "figures/collective.tex" in en and "sections/02-counts.tex" in en:
             try:
                 if name.startswith("figures/"):

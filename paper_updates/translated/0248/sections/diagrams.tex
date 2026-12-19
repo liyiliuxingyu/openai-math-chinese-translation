@@ -1,0 +1,340 @@
+\section{路径图与缺失的常返类}
+\label{sec:diagrams}
+
+我们先描述通过一个区段的有限路径，暂不假定这些路径来自某台自动机。目标是找到一种损失度量，使它既能反映边的包含关系，
+又能在将区段放入上下文后仍然受到控制。
+
+关系按\emph{路径顺序}复合，即 $x(AB)y$ 表示 $xAz$ 和 $zBy$ 对某个 $z$ 成立。
+对于同一集合上的关系，$A^*$ 表示自反传递闭包，故包含长度为零的路径。我们用到下列基本路径恒等式
+\begin{equation}\label{diag:star}
+ (A\cup B)^*=A^*(BA^*)^*,\qquad
+ A(BA)^*=(AB)^*A.
+\end{equation}
+第一个恒等式把连续的 $A$ 步按其所处的两个 $B$ 步之间的区间分组，第二个恒等式从另一端对同一条交替路径分组。
+只要关系的类型允许作所示的乘积，这些恒等式就成立。
+
+\subsection{图幺半群}
+
+固定不相交的集合 $D^+$ 和 $D^-$，其大小均为 $m\ge1$。一个图 $a$ 由以下四个任意的关系组成
+\[
+ F_a\subseteq D^+\times D^+,\quad
+ B_a\subseteq D^-\times D^-,\quad
+ L_a\subseteq D^+\times D^-,\quad
+ R_a\subseteq D^-\times D^+.
+\]
+从左侧进入区段时使用 $D^+$ 中的标号，$F_a$ 记录从右侧离开的情形，$L_a$ 记录从左侧离开的情形。
+从右侧进入时使用 $D^-$ 中的标号，$B_a$ 记录从左侧离开的情形，$R_a$ 记录从右侧离开的情形。
+称关系 $F_a,B_a$ 为\emph{贯通关系}，称 $L_a,R_a$ 为\emph{返回关系}，
+见图~\ref{fig:diagram}。
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[>=Stealth,thick,font=\small]
+ \fill[black!3] (0.4,-0.35) rectangle (6.6,2.35);
+ \draw[dashed,black!45] (0.4,-0.4)--(0.4,2.4);
+ \draw[dashed,black!45] (6.6,-0.4)--(6.6,2.4);
+ \node (lp) at (1,2) {$D^+$};
+ \node (lm) at (1,0) {$D^-$};
+ \node (rp) at (6,2) {$D^+$};
+ \node (rm) at (6,0) {$D^-$};
+ \draw[->] (lp)--node[above] {$F_a$}(rp);
+ \draw[->] (rm)--node[below] {$B_a$}(lm);
+ \draw[->] (lp) to[bend right=35] node[left] {$L_a$}(lm);
+ \draw[->] (rm) to[bend right=35] node[right] {$R_a$}(rp);
+ \node at (3.5,1) {区段 $a$};
+ \node[anchor=east] at (-0.15,2) {入口};
+ \node[anchor=east] at (-0.15,0) {出口};
+ \node[anchor=west] at (7.15,2) {出口};
+ \node[anchor=west] at (7.15,0) {入口};
+\end{tikzpicture}
+\caption{路径图的四个关系。每个箭头表示两个完整标号集之间的一个关系，
+并非单条确定性边。在乘积中，从一个区段离开时，以原标号进入相邻区段。}
+\label{fig:diagram}
+\end{figure}
+
+将各图排成一行。在每个内部边界处，将出口与相邻图中带有相同标号的入口等同起来。乘积记录从外部入口到首次到达外部出口的有限路径，
+此前所有衔接均发生在内部。穿过任意一段连续图的路径都可以替换为这段图的乘积中的一条边，
+反过来也可以将这条边展开为一条穿过这段图的有限路径。这就证明了结合律。若一个图的 $F$ 和 $B$ 都是恒等关系，
+且 $L,R$ 都为空，则它就是单位元。因此，这些图构成一个有限幺半群 $\mathcal T_m$。
+
+这就是 Martin 和 Mazorchuk 的次数为 $m$ 的分划二元关系幺半群 \cite[第~2.1--2.3 节]{MartinMazorchuk2013}。
+为将两种描述对应起来，给 $D^+$ 和 $D^-$ 都用同一个 $m$ 元集作标号。
+在每条边界上，底层标号相同的一个入口和一个出口给出一个顶点。上面的四个关系就成为左右两个顶点集之并上的一个二元关系的四个分块。
+每次衔接总是从一个因子切换到相邻因子，这与他们所定义的交替路径复合完全一致。我们给出通过展开和收缩路径证明结合律的论证，
+是为了明确下文所用的有限路径约定。
+
+记 $a\sqsubseteq b$ 表示 $a$ 的四个关系分别包含于 $b$ 的相应关系。乘积关于每个变元都保持这个次序。
+沿一条边界将两个图相接，得到
+\begin{equation}\label{diag:product}
+\begin{aligned}
+ F_{ab}&=F_a(L_bR_a)^*F_b,&
+ B_{ab}&=B_b(R_aL_b)^*B_a,\\
+ L_{ab}&=L_a\cup F_a(L_bR_a)^*L_bB_a,&
+ R_{ab}&=R_b\cup B_bR_a(L_bR_a)^*F_b.
+\end{aligned}
+\end{equation}
+例如，一条正向路径先穿过 $a$，在接合处交替地作返回运动，然后穿过 $b$。
+反射将 $D^+$ 与 $D^-$、$F$ 与 $B$、$L$ 与 $R$ 各自互换，同时反转乘积的顺序。
+对于具有这种对称性的命题，我们将证明正号情形，再通过反射得到负号情形。
+
+\subsection{从取补到反序像}
+
+以下的界给出了取补的代数障碍。与引言中一样，$\mathcal R_H$ 是 $H$ 上全体二元关系按路径顺序复合所成的幺半群。
+
+\begin{theorem}[反序像的界]
+\label{amp:image}
+\label{amp:relation-bound}
+设 $m\geq1$，$H$ 为基数 $h\geq2$ 的有限集，$S_0$ 是 $\mathcal T_m$ 的子幺半群。
+假设保持乘法的满射 $\phi_0:S_0\to\mathcal R_H$ 满足
+\begin{equation}
+ z\sqsubseteq w\quad\Longrightarrow\quad
+ \phi_0(w)\subseteq\phi_0(z)
+ \qquad(z,w\in S_0).
+ \label{amp:reverse}
+\end{equation}
+则
+\begin{equation}
+ 2m\geq 2^{\lfloor(h-2)/127\rfloor}.
+ \label{amp:bound}
+\end{equation}
+无须预先假定该映射保持单位元。
+\end{theorem}
+
+证明将在第~\ref{amp:section} 节完成。我们先用下面的有限计算表示来说明自动机问题的归约。
+该表示的构造在第~\ref{auto:finite-computations} 节证明，它利用一个额外状态，
+以越过右端标记的方式表示计算成功。图中的局部边记录有限次原地移动以及随后的一个离开当前带格的移动。对于反复穿越边界的次数不设上限。
+
+\begin{lemma}
+\label{auto:representation}
+设 $B$ 是引言所规定的模型中一台有 $s$ 个状态、字母表为有限集 $\Sigma$ 的 2NFA。存在幺半群同态
+\[
+  \tau:\Sigma^*\longrightarrow\mathcal T_{s+1},
+\]
+两个固定的端标记图 $\lambda,\rho\in\mathcal T_{s+1}$，以及固定的正向标号 $a,b$，使得对任意词 $w$ 都有
+\begin{equation}\label{auto:recognition}
+  w\in L(B)
+  \quad\Longleftrightarrow\quad
+  (a,b)\in F_{\lambda\tau(w)\rho}.
+\end{equation}
+因此，若 $\tau(u)\sqsubseteq\tau(v)$，则
+\begin{equation}\label{auto:context-monotonicity}
+  \alpha u\beta\in L(B)
+  \quad\Longrightarrow\quad
+  \alpha v\beta\in L(B)
+  \qquad(\alpha,\beta\in\Sigma^*).
+\end{equation}
+\end{lemma}
+由关于接受的等价关系立即可得上述任意词上下文中的单调性。
+\begin{proof}[上下文单调性的推导]图的乘法关于每个因子都单调递增。
+若 $\tau(u)\sqsubseteq\tau(v)$，则
+\[
+ \lambda\tau(\alpha)\tau(u)\tau(\beta)\rho
+ \ \sqsubseteq\
+ \lambda\tau(\alpha)\tau(v)\tau(\beta)\rho.
+\]
+在这一包含关系下，指定的正向边仍然存在。应用式~\eqref{auto:recognition} 即证得式~\eqref{auto:context-monotonicity}。
+\end{proof}
+
+对于判定关系乘积是否为空的问题，用单元素关系作为上下文，可以将接受性质的这种递增性转化为关系像的递减性。
+对 $F\subseteq H$，记 $I_F=\{(x,x):x\in F\}$。若一个保持乘法的映射还保持单位元，
+就称它为\emph{保幺映射}。
+
+\begin{proposition}
+\label{auto:order-reversal}
+设 $H$ 是至少有两个元素的有限集。若一台有 $s$ 个状态的 2NFA 识别 $\Sigma_H^*\setminus L_H$，
+则 $\mathcal T_{s+1}$ 的某个子幺半群有一个保幺满同态 $\phi$ 映到 $\mathcal R_H$，并且满足
+\begin{equation}\label{auto:reverse-order}
+  z\sqsubseteq z'
+  \quad\Longrightarrow\quad
+  \phi(z')\subseteq\phi(z).
+\end{equation}
+\end{proposition}
+\begin{proof}
+对识别补语言的自动机应用引理~\ref{auto:representation}，令 $S=\tau(\Sigma_H^*)$。
+假设 $\tau(u)\sqsubseteq\tau(v)$。对每对 $p,q\in H$，取单字母词
+\[
+  \alpha=I_{\{p\}},\qquad \beta=I_{\{q\}}.
+\]
+它们属于 $\Sigma_H$，并且
+\[
+ I_{\{p\}}r(u)I_{\{q\}}
+ =
+ \begin{cases}
+   \{(p,q)\},& (p,q)\in r(u),\\
+   \varnothing,&(p,q)\notin r(u).
+ \end{cases}
+\]
+由于机器恰好接受关系乘积为空的词，由式~\eqref{auto:context-monotonicity} 可得
+\[
+  (p,q)\notin r(u)
+  \quad\Longrightarrow\quad
+  (p,q)\notin r(v).
+\]
+因此
+\begin{equation}\label{auto:word-order}
+  \tau(u)\sqsubseteq\tau(v)
+  \quad\Longrightarrow\quad
+  r(v)\subseteq r(u).
+\end{equation}
+
+若 $\tau(u)=\tau(v)$，则沿两个方向应用式~\eqref{auto:word-order} 可得 $r(u)=r(v)$。所以
+\[
+  \phi:S\longrightarrow\mathcal R_H,
+  \qquad \phi(\tau(w))=r(w),
+\]
+是良定义的。由词的拼接可知它保持乘法，由空词可知它保持单位元。它是满射，
+因为 $\mathcal R_H$ 中的每个关系本身就是 $\Sigma_H$ 中的一个字母。
+式~\eqref{auto:word-order} 正是所需的反序性质，即式~\eqref{auto:reverse-order}。
+\end{proof}
+
+于是，取 $m=s+1$，定理~\ref{amp:image} 就给出了识别补语言的自动机的状态数下界。
+第~\ref{auto:section} 节将构造有 $h+2$ 个状态的源自动机，并完成数值上的推导。还需证明代数界。
+下一小节将给每个幂等图配上至多 $2m$ 个常返类。我们用失去贯通自环的类来度量损失，并迫使这种损失随 $h$ 呈指数增长。
+
+\subsection{角幺半群中的常返类}
+
+对幂等元 $e\in\mathcal T_m$，定义
+\begin{equation}\label{diag:KP}
+\begin{aligned}
+ K_e^+&=(L_eR_e)^*,& P_e^+&=K_e^+F_eK_e^+,\\
+ K_e^-&=(R_eL_e)^*,& P_e^-&=K_e^-B_eK_e^-.
+\end{aligned}
+\end{equation}
+只讨论正号时，我们略去上标。由 $e^2=e$ 和式~\eqref{diag:product} 得
+\begin{equation}\label{diag:idempotent}
+ F_eK_eF_e=F_e,\qquad P_e^2=P_e.
+\end{equation}
+特别地，$P_e$ 具有传递性。若点 $x\in D^\sigma$ 满足 $xP_e^\sigma x$，
+就称它是\emph{常返的}。在 $P_e^\sigma$ 下相互关联构成常返点上的一个等价关系。
+用 $\mathcal C_e$ 表示两个符号下所有这类等价类组成的集合，并将两个符号区分开来。于是
+\begin{equation}\label{diag:class-count}
+ |\mathcal C_e|\le2m.
+\end{equation}
+对于单位图，$K_e^\sigma=P_e^\sigma$ 是 $D^\sigma$ 上的恒等关系，
+所以全部 $2m$ 个方向标号各自构成一个单元素常返类。
+
+\emph{角幺半群} $e\mathcal T_me=\{eae:a\in\mathcal T_m\}$ 的单位元为 $e$，
+属于该幺半群的充要条件是 $ez=ze=z$。对其中的 $z$，置
+\[
+ U_e^+(z)=K_e^+F_zK_e^+,\qquad
+ U_e^-(z)=K_e^-B_zK_e^-.
+\]
+由返回关系公式及角幺半群的两个恒等式得
+\begin{equation}\label{diag:corner}
+ L_e\subseteq L_z,\quad R_e\subseteq R_z,\qquad
+ F_z=F_e(L_zR_e)^*F_z=F_z(L_eR_z)^*F_e.
+\end{equation}
+因此
+\begin{equation}\label{diag:corner-absorb}
+ F_eK_eF_z\subseteq F_z,\quad F_zK_eF_e\subseteq F_z,
+ \qquad P_eU_e(z),\ U_e(z)P_e\subseteq U_e(z).
+\end{equation}
+在前两个包含关系的适当一侧乘以 $K_e$ 就得到后两个包含关系。若 $x,y$ 属于同一常返类，
+则由 $yP_ex$、$xP_ey$ 和式~\eqref{diag:corner-absorb} 可知，
+有自环 $xU_e(z)x$ 就必有 $yU_e(z)y$。通过反射，负号情形也有同样的性质。因此，下列定义是良定义的
+\[
+ \mathcal M_e(z)=\{C\in\mathcal C_e:
+       xU_e^\sigma(z)x\text{ 对所有 }x\in C\text{ 均不成立},
+       \text{ 其中 }C\subseteq D^\sigma\}.
+\]
+我们称 $\mathcal M_e(z)$ 为 $z$ 相对于 $e$ 的\emph{缺失集}。
+
+\begin{lemma}[乘积的缺失集]
+\label{diag:missing}
+设 $e\in\mathcal T_m$ 是幂等元。对 $z,w\in e\mathcal T_me$，有
+\[
+ \mathcal M_e(zw)\subseteq\mathcal M_e(z)\cup\mathcal M_e(w),
+ \qquad \mathcal M_e(e)=\varnothing.
+\]
+特别地，$\mathcal M_e(z^k)\subseteq\mathcal M_e(z)$ 对每个正整数 $k$ 都成立。
+\end{lemma}
+\begin{proof}
+在 $e$ 中存在的返回边，在 $z$ 和 $w$ 中都仍然存在，所以 $(L_wR_z)^*\supseteq K_e$。因此，
+由式~\eqref{diag:product} 得 $U_e^+(zw)\supseteq U_e^+(z)U_e^+(w)$。
+同一点处的两个自环复合后仍为自环。负号情形下相应的乘积是 $U_e^-(w)U_e^-(z)$，由此得到相同结论。最后，
+由 $U_e^\sigma(e)=P_e^\sigma$ 知，$e$ 没有缺失任何常返类。
+\end{proof}
+
+\begin{lemma}[贯通边构成的矩形]
+\label{diag:rectangles}
+设 $e\in\mathcal T_m$ 为幂等元，且 $z\in e\mathcal T_me$。
+对于正号常返类 $C\in\mathcal C_e$ 及任意 $p\in C$，置
+\[
+ A_C=\{u:u(F_eK_e)p\},\qquad
+ B_C=\{v:p(K_eF_e)v\}.
+\]
+矩形 $A_C\times B_C$ 与 $p$ 的选取无关，且包含于 $F_e$。这些矩形覆盖 $F_e$。
+若 $C\notin\mathcal M_e(z)$，则该类对应的矩形包含于 $F_z$ 中。
+对负号类和 $B_e$ 则有经反射得到的相应结论。特别地，
+\begin{equation}\label{diag:detect}
+ \mathcal M_e(z)=\varnothing\quad\Longrightarrow\quad e\sqsubseteq z.
+\end{equation}
+\end{lemma}
+\begin{proof}
+矩形包含于 $F_e$ 这一结论来自 $F_eK_eF_e=F_e$。恒等式
+\[
+ (F_eK_e)P_e=F_eK_e,\qquad P_e(K_eF_e)=K_eF_e
+\]
+表明，将 $p$ 换成另一个与之在 $P_e$ 下相互关联的点，不会改变矩形的任何一个因子。
+
+为证明覆盖性，注意由式~\eqref{diag:idempotent} 得 $F_eP_e^kF_e=F_e$ 对每个 $k\ge1$ 都成立。
+给定 $F_e$ 中的一个序对，选取 $k>m$，并取一条实现该乘积表达式的路径。在 $P_e$ 对应的那部分路径上，
+必有某个标号重复出现。这个标号 $p$ 是常返的，因为一条非空的 $P_e$ 路径从 $p$ 出发再回到自身，
+由传递性就得到一条 $P_e$ 边。位于 $p$ 前后的两段分别属于 $F_eK_e$ 和 $K_eF_e$。
+事实上，$F_eP_e^j\subseteq F_eK_e$ 和 $P_e^jF_e\subseteq K_eF_e$ 对 $j\ge0$ 均成立。
+这里也包括 $j=0$，因为 $K_e$ 是自反的。
+
+若类 $C$ 在 $z$ 中未缺失，则在其矩形的两部分之间插入 $pK_eF_zK_ep$。
+所得关系包含于 $F_eK_eF_zK_eF_e\subseteq F_z$，
+这是由式~\eqref{diag:corner-absorb} 得到的。通过反射可得反向情形的断言。
+若缺失集为空，$e$ 的所有贯通边因而都出现在 $z$ 中，由式~\eqref{diag:corner} 知其返回边也得以保留。
+\end{proof}
+
+\subsection{经过固定上下文的传递}
+
+下一个命题同时控制一整族替换。在放大论证中，关键是有一个共同的目标集，仅仅分别给出每次替换的界还不够。
+
+\begin{lemma}[传递]
+\label{diag:transport}
+设 $e,d\in\mathcal T_m$ 是幂等元，且 $u,v\in\mathcal T_m$ 满足 $uev=d$。
+对于每个 $J\subseteq\mathcal C_e$，都存在同一个集合 $J'\subseteq\mathcal C_d$，
+满足 $|J'|\le2|J|$，并使
+\[
+ \mathcal M_d(uzv)\subseteq J'
+\]
+对每个符合以下条件的 $z\in e\mathcal T_me$ 成立，
+即 $\mathcal M_e(z)\subseteq J$ 且 $uzv\in d\mathcal T_md$。
+\end{lemma}
+\begin{proof}
+对 $\mathcal C_d$ 中的每个正号类，
+选取代表元 $x$ 和一条见证 $xK_d^+F_{uev}K_d^+x$ 的路径。
+把中间那条边展开为一条实际穿过三个图 $u,e,v$ 的有限路径。对于负号类，
+针对 $xK_d^-B_{uev}K_d^-x$ 作同样的选择。这些选择一次作定，与 $z$ 无关。
+
+在选定的路径上，中间因子 $e$ 的贯通边每出现一次，就为这次出现选取一个相应矩形覆盖该边的 $e$ 类，
+这可由引理~\ref{diag:rectangles} 做到。对一个 $d$ 类，若沿其见证路径所选的类中有任何一个属于 $J$，
+就标记这个类。记 $J'$ 为被标记的类组成的集合。若一个类未被标记，则将 $e$ 替换为 $z$ 后，
+其所选的所有贯通边仍然存在，$e$ 的所有返回边也仍然存在。其原有的外侧 $K_d^\sigma$ 部分保持不变。因此，
+这条见证路径在 $U_d^\sigma(uzv)$ 中给出一个自环，该类没有缺失。这就证明了所需的共同集合包含关系。
+
+还须计算被标记的类的个数。对于每个 $d$ 类 $C$，令 $S_C$ 为沿它的固定见证路径选取的各个 $e$ 类所成的集合。
+我们证明，各集合 $S_C$ 在固定符号的不同 $d$ 类之间两两不交。考虑两条正号的见证路径，将它们写成
+\[
+ xK_d^+\alpha\;F_d\;\beta K_d^+x,
+ \qquad yK_d^+\alpha'\;F_d\;\beta'K_d^+y,
+\]
+其中 $\alpha,\beta,\alpha',\beta'\in D^+$，
+所示的两条 $F_d$ 边均已展开为经过 $u,e,v$ 的路径。
+假设展开后的路径分别用到了中间因子的边 $(a,b)$ 和 $(a',b')$，它们都由同一个 $e$ 类覆盖。
+该类的矩形还包含 $(a,b')$ 和 $(a',b)$。这个 $e$ 类的符号决定了两条边的方向及其在三因子乘积中的入、出边界。
+因此，将终止于 $a$ 的前段、交叉配对的边 $(a,b')$ 以及始于 $b'$ 的后段相接，
+就得到一条从 $\alpha$ 到 $\beta'$ 的路径。保留的两段路径都没有提前从外部出口离开。于是，
+即使这条拼接路径反复穿越内部边界，或者选用的中间边指向后方，它仍是给出 $F_d$ 中一条边的有效有限路径。同样地，
+将前后段按另一种交叉方式拼接，即得 $\alpha'F_d\beta$。
+
+此时，由原有的外侧因子得到 $xP_d^+y$ 和 $yP_d^+x$，所以 $x$ 和 $y$ 属于同一常返类。通过反射，
+把 $B_d$ 用来替代 $F_d$，便对负号见证路径得到同样的结论。这就分别对两个符号证明了所断言的不交性。
+若一条见证路径只用了 $e$ 的返回边，则 $S_C=\varnothing$，这个类永远不会被标记。
+由于 $J'=\{C:S_C\cap J\ne\varnothing\}$，每个符号下至多有 $|J|$ 个类被标记，
+故 $|J'|\le2|J|$。
+\end{proof}
