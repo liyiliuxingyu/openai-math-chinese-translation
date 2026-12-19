@@ -82,6 +82,11 @@ def math_tokens(s):
         note = s[start:j]
         # "a unit" is prose in a local equation. Preserve standalone a
         # and every variable inside inline math (including $a$).
+        # 0255. Exact bilingual conditions checked by identification_annotations.
+        if note.strip() in {r"when $B$ is a square in row $i$ on link $\ell$.",
+                            r"for a horizontal edge in row $i$ at type $t$",
+                            r"for a vertical edge on $\ell=tu$"}:
+            note = note.replace(" a ", " ", 1)
         if note.strip() in {"a unit", "a local unit", "a scalar", "a primitive prime order", "a larger rational",
                             "is a clean singleton at position", "projected to a singleton",
                             "on a NO input", "is a feedback vertex set of",
@@ -250,6 +255,72 @@ def fourier_sectors(diagram):
     if (diagram.count("{坐标对}") != 2 or diagram.count("{单点}") != 2
             or "{打包}" not in diagram or r"宽度均形如 $2^k$" not in diagram):
         raise ValueError("Fourier sector legend changed")
+
+
+def identification_annotations(source, translated):
+    """0255. Compare all formula glosses and keep both square and ring drawings intact."""
+    labels = {
+        ' is real': ' 是实际类型',
+        ' is internal to wire ': ' 是导线上的内部类型，导线为 ',
+        ' is not the last link of ': ' 不是末段，所属导线为 ',
+        ' is the last link of ': ' 是末段，所属导线为 ',
+        ' on ': ' 位于 ',
+        'for all ': '对所有 ',
+        ' from ': ' 从 ',
+        ' through ': ' 到 ',
+        'when $B$ is a square in row $i$ on link $\\ell$.': '当 $B$ 是第 $i$ 行连接段 $\\ell$ 上的方块时。',
+        ' in the support': ' 在支撑中',
+        'for a horizontal edge in row $i$ at type $t$': '对第 $i$ 行类型 $t$ 处的水平边',
+        'for a vertical edge on $\\ell=tu$': '对 $\\ell=tu$ 上的竖直边',
+        ' in the support of ': ' 属于以下分支的支撑：',
+        'schema': '模式',
+        'source form': '源形式',
+        'destination form': '目标形式',
+        'address map on ': '地址映射的定义域为 ',
+        ' primary': ' 是主要类型',
+    }
+    locators = {
+        'Theorems~3--4': '定理~3--4',
+        'Theorem~5': '定理~5',
+        'Theorem~19': '定理~19',
+        'Lemma~8 and Claim~9': '引理~8 及断言~9',
+        'Section~4': '第~4 节',
+        'Figure~2': '图~2',
+        'Proposition~3.2': '命题~3.2',
+        'Section~5': '第~5 节',
+    }
+    # Some Chinese descriptions surround the variable rather than precede it.
+    # Compare the expected TeX of each complete gloss and its interior variable.
+    split = (
+        ('\\text{ 是导线上的内部类型，导线为 }e', '\\text{ 是导线 }e\\text{ 的内部类型}'),
+        ('\\text{ 不是末段，所属导线为 }e', '\\text{ 不是导线 }e\\text{ 的末段}'),
+        ('\\text{ 是末段，所属导线为 }e', '\\text{ 是导线 }e\\text{ 的末段}'),
+        ('\\text{ 属于以下分支的支撑：}D', '\\text{ 在 }D\\text{ 的支撑中}'),
+        ('\\text{ 位于 }e', '\\text{ 在 }e\\text{ 上}'),
+        ('\\text{地址映射的定义域为 }D_l', '\\text{地址映射（定义域为 }D_l\\text{）}'),
+        ('\\text{ 位于 }B_l', '\\text{（类型 }B_l\\text{）}'),
+        ('\\text{ 位于 }P', '\\text{（类型 }P\\text{）}'),
+        ('\\text{ 位于 }R', '\\text{（类型 }R\\text{）}'),
+    )
+    text = re.compile(r"\\text\{([^{}]*)\}")
+    try:
+        expected = text.sub(lambda m: r"\text{" + labels[m[1]] + "}", source)
+    except KeyError as exc:
+        raise ValueError("Unexpected graph identification equation gloss") from exc
+    for old, new in split:
+        expected = expected.replace(old, new)
+        if expected.count(new) != translated.count(new):
+            raise ValueError("Graph identification annotated variable changed")
+    if text.findall(expected) != text.findall(translated):
+        raise ValueError("Graph identification equation gloss changed")
+    cites = re.compile(r"\\cite\[([^\]]*)\]\{([^{}]+)\}")
+    if [(locators.get(" ".join(x.split())), k) for x, k in cites.findall(source)] != cites.findall(translated):
+        raise ValueError("Graph identification citation location changed")
+    en = "node[right,text=black]{deleted}"
+    zh = "node[right,text=black]{已删}"
+    if [x.replace(en, zh) for x in TIKZ.findall(source)] != TIKZ.findall(translated):
+        raise ValueError("Site ring or square diagram changed")
+    return TIKZ.sub(lambda m: m[0].replace(zh, en), translated)
 
 
 def parity_helper(source, translated):
@@ -1206,6 +1277,11 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"sections/05-projection.tex", "sections/07-identification.tex"} <= en and name.startswith("sections/"):
+            try:
+                b = identification_annotations(a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if name == "figures/helper-incidence.tex" and "sections/03-parity-lifts.tex" in en:
             try:
                 b = parity_helper(a, b)

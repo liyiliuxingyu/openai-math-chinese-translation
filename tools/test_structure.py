@@ -785,5 +785,44 @@ class ParityLiftChecks(unittest.TestCase):
                 parity_annotations(a, wrong)
 
 
+class IdentificationChecks(unittest.TestCase):
+    def test_wire_segment(self):
+        from structure import identification_annotations
+        a = r"\ell\text{ is not the last link of }e"
+        b = r"\ell\text{ 不是导线 }e\text{ 的末段}"
+        identification_annotations(a, b)
+        for wrong in (b.replace("不", ""), b.replace("末段", "首段"), b.replace("}e", "}u")):
+            with self.assertRaises(ValueError):
+                identification_annotations(a, wrong)
+
+    def test_twist(self):
+        from structure import identification_annotations, math_tokens
+        a = r"\beta_B=\delta_i b_\ell\qquad\text{when $B$ is a square in row $i$ on link $\ell$.}"
+        b = r"\beta_B=\delta_i b_\ell\qquad\text{当 $B$ 是第 $i$ 行连接段 $\ell$ 上的方块时。}"
+        identification_annotations(a, b)
+        self.assertEqual(math_tokens(a), math_tokens(b))
+        self.assertNotEqual(math_tokens(a), math_tokens(b.replace("b_", "a_")))
+        with self.assertRaises(ValueError):
+            identification_annotations(a, b.replace("$i$", "$j$"))
+
+    def test_ring_diagram(self):
+        from structure import identification_annotations
+        a = (r"\begin{tikzpicture}\draw (v2)--node[right,text=black]{deleted}(v3);"
+             r"\end{tikzpicture}")
+        b = a.replace("deleted", "已删")
+        self.assertEqual(identification_annotations(a, b), a)
+        for wrong in (b.replace("已删", "保留"), b.replace("(v3)", "(v1)"), a):
+            with self.assertRaises(ValueError):
+                identification_annotations(a, wrong)
+
+    def test_circuit_source(self):
+        from structure import identification_annotations
+        a = r"\cite[Proposition~3.2]{VariableWL}"
+        b = r"\cite[命题~3.2]{VariableWL}"
+        identification_annotations(a, b)
+        with self.assertRaises(ValueError):
+            identification_annotations(a, b.replace("3.2", "2.3"))
+
+
 if __name__ == "__main__":
     unittest.main()
