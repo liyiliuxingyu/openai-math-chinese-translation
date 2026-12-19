@@ -1,0 +1,292 @@
+\section{预测带与精化表}
+\label{sec:bands}
+
+从固定的种子和表 $d_0=w_T$ 出发，现在定义 $d_1,\ldots,d_S$。构造按结点高度进行。
+在定义父结点在下标 $t$ 处的值时，所有子表直至下标 $t$ 的部分都已定义。这是数学上的次序，无须完整计算这些表。
+算法只会请求以下各项选择所需的条目。
+
+选取当前下标处的动作有两种方式。一种方式是利用共享样本比较相近代表元上的舍入动作，
+用锥延拓所选代价就给出一个具有空间正则性的估计值。另一种方式是用在线规则，根据较早的子结点值选择动作，
+使得与预测带内每个固定动作相比，期望累积代价较小。父结点的更新结合这两种估计。我们先构造带及其子结点代价界，
+再给出在线规则和共享样本的具体规定。
+
+\subsection{由前缀代价预测的带}
+
+在非叶结点的代表元 $(b,r)$ 处，定义
+\[
+ Z=\min_{\alpha\in\mathcal A_{b,r}}V_r(\alpha;m).
+\]
+ 除非 $Z$ 有限且严格为正，否则跳过这个代表元处的带计算。若条件满足，则令 $\widehat v=z(I,r)/Z$，
+这是每单位预测代价对应的净偏移量。若沿一个对齐按这一代价成比例地累积偏移量，
+则代价为 $C$ 的前缀将终止于偏移量 $p_0+\widehat v C$ 处。我们利用这一关系预测每个子区间切分点上的偏移量。
+称条件 $|\widehat v|\le1-\tau$ 为\emph{速度检验}，若不满足就跳过。
+
+对内部切分点 $1\le j<M$ 和实偏移量 $p$，
+令 $\Phi_j(p)$ 为采用宽动作集对前 $j$ 个子结点所加限制时的最小前缀代价。更具体地说，
+在这些前缀状态上将下式最小化。
+\[
+ |s_1^--r^-|+\sum_{i=1}^j m(I_i,s_i)
+ +\sum_{i<j}|s_{i+1}^--s_i^+|+|s_j^+-(l_j+p)|
+\]
+只要带的构造进行到这一步，宽动作族就是非空的，因此这些前缀最小值是有限的。
+参与取最小值的每个函数关于 $p$ 都是 1-利普希茨的，因而 $\Phi_j$ 也是如此。
+
+前缀代价依赖于拟议的末端偏移量。因此，预测偏移量是近似不动点关系 $p=p_0+\widehat v\Phi_j(p)$ 的解。
+速度检验使 $\widehat v\Phi_j$ 的利普希茨常数小于一，因而所有足够精确的解都在一个短区间内。
+下面的带在每个切分点处都施加这一关系。
+
+令 $\mathcal C_{b,r}$ 为尺度 $b$ 的网格上满足以下条件的共享端点动作的集合。外侧端点恰好是 $r$，
+相邻子区间的衔接端点一致，所有端点的偏移量与给定初始偏移量之差的绝对值都至多为 $6b$，
+这里初始偏移量是 $p_0=r^--l$，且每个内部切分点处的偏移量 $p$ 均满足
+\begin{equation}\label{eq:band}
+ |p-p_0-\widehat v\Phi_j(p)|\le\tau\theta b/M.
+\end{equation}
+ 所有子结点的目标状态都必须有效，因而这些共享端点按非降次序排列。若 $\mathcal C_{b,r}$ 为空，则跳过。
+
+任一固定切分点处可能的偏移量构成的集合直径至多为 $2\theta b/M$。事实上，两个允许的偏移量满足
+\[
+ |p-p'|\le2\tau\theta b/M+
+ |\widehat v|\,|\Phi_j(p)-\Phi_j(p')|
+ \le2\tau\theta b/M+(1-\tau)|p-p'|.
+\]
+ 无须假设允许的偏移量集合具有凸性。
+
+动作选择和舍入都要求我们对每个子结点给出一致的代价界。对非空带，令 $h_i$ 为不小于下式中最大值的最小的二的幂。
+\[
+ \max\left\{b/M,\max_{\alpha\in\mathcal C_{b,r}}
+                  w_0(I_i,s_i(\alpha))\right\},
+ \qquad h_\Sigma=\sum_{i=1}^M h_i.
+\]
+这里允许取小于一的二的幂。子结点 $i$ 处的每个带内状态的 $w_0$ 值都至多为 $h_i$。这些界将用于归一化在线代价，
+并确定每个子结点尺度上的公共舍入间距。若 $h_\Sigma>64Fb$，则跳过。按固定次序选取一个规范的带内动作，
+将它在子结点 $i$ 处的两个坐标分别向下舍入到 $\max\{1,\theta h_i\}$ 的整数倍。
+记所得动作为 $\beta(b,r)$。不同子结点可能把同一共享端点舍入到不同位置，因而 $\beta$ 可以有空隙或重叠。
+使用时将它作为带有连接代价的宽动作来处理，不将其用作带内动作。最后，除非它属于 $\mathcal A_{b,r}$ 且满足下式，
+否则跳过。
+\begin{equation}\label{eq:rounded-guard}
+ |z(I_i,s_i(\beta))|\le2h_i\qquad(1\le i\le M).
+\end{equation}
+称通过所有这些检验的代表元为未跳过的代表元。这些检验只影响带和舍入动作的计算，从不从 $\mathcal B_I$ 中去掉任何动作或代表元。
+
+在固定的良好种子下，最后两项针对 $\beta$ 的保护性检验在 $h_\Sigma$ 检验通过时必定通过。事实上，$\theta h_i\ge\theta b/M\ge b/P$。
+所有相关的量都是二的幂，所以舍入间距是 $g_b$ 的整数倍。舍入保持每个子结点的两个端点的次序，
+并且使它们仍处于范围 $[0,|y|]$ 内。若间距为一，则误差为零，否则每个坐标的误差小于 $\theta h_i$。
+由于舍入前有 $|z|\le w_0\le h_i$，故
+\[
+ |z(I_i,s_i(\beta))|\le h_i+2\theta h_i\le2h_i.
+\]
+ 舍入后的端点偏移半径至多为 $6b+64F\theta b<10b$。
+第~\ref{sec:comparison} 节将在所需的比较结点上证明前面的 $h_\Sigma$ 检验能够通过。
+
+\subsection{在线选择的有限混合接口}
+
+在线规则使用下标小于 $t$ 的子结点值在时刻 $t$ 选择一个带内动作。
+第~\ref{sec:regret} 节将把它累积的当前下标处的代价与每个固定带内动作的相应代价作比较。
+我们通过各子结点状态的边缘分布对动作的混合进行编码，选取权重使之能还原未经归一化的子结点代价之和。
+
+固定一个未跳过的带 $\mathcal C=\mathcal C_{b,r}$。它的坐标是有序对 $(i,s)$，
+对每个子结点以及在某个带内动作中出现在该子结点处的每个状态各有一对。用 $d_{\mathcal C}$ 表示这样的坐标数。
+将每个动作 $\alpha$ 映到概率向量 $\rho(\alpha)$，
+该向量对每个子结点都将质量 $h_i/h_\Sigma$ 放在 $(i,s_i(\alpha))$ 上，其余坐标上的质量为零。
+令 $\mathcal Q=\operatorname{conv}\{\rho(\alpha):\alpha\in\mathcal C\}$。
+这个凸包中的每个向量都将同样大小的总质量 $h_i/h_\Sigma$ 分配在子结点 $i$ 的各坐标上。
+
+定义坐标向量
+\begin{align*}
+ \widehat g_j(i,s)&=-d_{j-1}(I_i,s)/h_i,\\
+ \Delta_j(i,s)&=(d_{j-1}(I_i,s)-d_j(I_i,s))/h_i,\\
+ u_j&=\widehat g_j+(1-2\kappa)\Delta_j.
+\end{align*}
+ 这里 $\widehat g_j$ 根据前一下标处的值预测归一化的当前代价的相反数，$\Delta_j$ 是观测到的修正量，即
+\[
+ \widehat g_j(i,s)+\Delta_j(i,s)=-d_j(I_i,s)/h_i,
+ \qquad
+ -h_\Sigma\langle\widehat g_j,\rho(\alpha)\rangle
+ =\sum_i d_{j-1}(I_i,s_i(\alpha)).
+\]
+ 各子结点块中的固定质量 $h_i/h_\Sigma$ 抵消了除以 $h_i$ 的归一化操作。
+下面的目标函数仅在较早的时刻使用 $\Delta_j$，即只取 $j<t$，并使用 $\widehat g_t$，
+因而所需的子结点下标都严格小于 $t$。
+
+取熵 $\mathcal H(\rho)=-\sum_k\rho_k\ln\rho_k$，约定 $0\ln0=0$，
+令 $\rho_t$ 使下式达到最大。
+\begin{equation}\label{eq:online-objective}
+ \mathcal H(\rho)+
+ \eta\left\langle\sum_{j<t}u_j+\widehat g_t,\rho\right\rangle
+ \quad\hbox{其中 }\rho\in\mathcal Q.
+\end{equation}
+算法计算一个带内动作的有限混合，使其期望权重向量落在以目标向量为心、半径为 $H^{-3}$ 的闭 $\ell_1$ 球内，目标向量为 $\rho_t$，随后精确地从这一混合中采样。第~\ref{sec:numerics} 节用有理数运算构造这一混合，
+并证明所述的精度和采样代价。因此，式~\eqref{eq:online-objective} 规定的是一个有限算法的输入输出要求，
+它并不假定有优化预言机。
+
+这一规则只需各子结点的历史，无须记录在父结点处作过的查询。父结点的抽样除了用轮次和副本标识符以外，
+还可用 $(I,q,b,t)$ 作为键。分组选择和表值都以各自完整的键缓存起来，每次首次在父结点抽样都使用新的随机源，
+它与完整的子表独立。第~\ref{sec:work} 节将明确说明由此得到的延迟求值方式及其代价。
+
+\subsection{共享的分组样本与更新}
+
+对每个结点 $I$、尺度 $b$、引理~\ref{lem:cone-locality} 中的单元以及时刻 $1\le t\le S$，
+将整个单元内所有未跳过的代表元归为一组。以下过程从每个非空组中选出一个成员。它是根据完整的子表定义的，稍后我们将按需计算所需条目。
+
+这里采样和舍入相互配合。在一个单元内共享对子结点的抽样，使其中所有代表元可以复用查询过的同一批子结点标号。
+舍入又限制了整个组中在这样的一个子结点处可能出现的不同状态的数目。二者相结合才给出了当前下标处递归调用次数的界，单靠带宽是不够的。
+
+对每个二的幂 $h$，只要它在 $[b/M,64Fb]$ 中，就令
+\[
+ k_h=\min\{M,\ceil{Q_1Mh/b}\}.
+\]
+ 对每个成员 $(b,r)$，为估计 $V_r(\beta(b,r);d_t)$ 中各子结点的代价之和，我们按 $h_i$ 将子结点分类。若 $k_h=M$，
+则精确计入 $h_i=h$ 的子结点的贡献。否则，有放回地独立均匀抽取 $k_h$ 个子结点下标，
+并在这个尺度上对本组每个成员使用同一批抽样。对每个抽到的子结点，计入它的 $d_t$ 值的条件是 $h_i=h$，否则计入零。
+将样本和乘以 $M/k_h$。精确加上连接代价。选取使这一估计值最小的成员，若有多个这样的成员则按固定次序选取。
+然后使用全部子结点计算其实际动作代价。用于不同父结点分组和时刻的样本相互独立，且独立于后代结点的随机性。
+
+例如，当 $k_h<M$ 时，抽样得到的子结点标号有 $O(Q_1Mh/b)$ 个，
+整个单元内每个标号处至多有 $O(\theta^{-2}(1+b/h))$ 个舍入后的状态。
+两者的乘积为 $M\ell^{O(1)}$。
+引理~\ref{lem:current-index-budget} 证明这一计数及精确计算的尺度上类似的界，
+其中包括用不准确的种子执行算法的情况。
+
+令 $\Pi_t(I,q)$ 为 $\mathcal B_I(d_{t-1})(q)$ 与所选各组的实际代价的最小值，
+其中每个实际代价均从所选代表元处通过加上 $L|q-r|_1$ 来延拓。
+利用式~\eqref{eq:local-scales} 并枚举完整的单元来计算这个最小值。组的选择在整个单元上缓存，
+与首先请求它的是哪个查询无关。引理~\ref{lem:cone-locality} 表明，对良好种子，
+这一局部计算与全局的锥最小值相等。
+
+在每个通过式\eqref{eq:local-scales} 检验的尺度上，还要作一次在线动作查询。令 $r=r_b(q)$，
+仅在这是一个未跳过的代表元时才继续。按刚才定义的规则抽取一个动作 $\alpha_t\in\mathcal C_{b,r}$，
+该规则使用下标小于 $t$ 的子结点历史。计算
+\[
+ L|q-r|_1+\sum_i d_t(I_i,s_i(\alpha_t)).
+\]
+ 令 $Y_t(I,q)$ 为这些在线查询值的最小值，若没有这样的值则取 $+\infty$。在非叶结点处定义
+\begin{equation}\label{eq:refined-update}
+ d_t(I,q)=
+ \begin{cases}
+ 0,&w_0(I,q)=0,\\[2pt]
+ \displaystyle\min\left\{\Pi_t(I,q),
+       \max\left\{\frac{\Pi_t(I,q)}{1+\delta},Y_t(I,q)\right\}\right\},
+       &w_0(I,q)>0.
+ \end{cases}
+\end{equation}
+ 叶结点继续使用其精确值。在 $w_0$ 为正的状态处，
+这一更新将 $Y_t$ 截到区间 $[\Pi_t/(1+\delta),\Pi_t]$ 内，
+代价低的在线动作只能在这一区间内改进该值。上端点保留了 Bellman 比较不等式，
+而下端点使 $\Pi_t$ 的空间正则性在相差一个因子以内传递给 $d_t$，这一因子为 $1+\delta$。对固定的一轮，
+按结点高度归纳可知这些定义是良基的，因为只有在子结点处才请求当前下标的值，而在固定结点处，其余所需的精化值具有更早的下标。
+第~\ref{sec:work} 节给出跨轮次的完整惰性求值次序。
+
+\subsection{确定性不变式}
+
+\begin{lemma}
+\label{lem:refinement-invariants}
+对满足定理~\ref{thm:refinement} 的种子，精化的每个结果都满足
+\begin{align}
+ \max\{c/a,|z|\}&\le d_t\le d_{t-1}\le w_0,
+ \label{eq:refinement-invariants}\\
+ d_t(I,q)&\le(1+\delta)d_t(I,q')+L|q-q'|_1.
+ \label{eq:refinement-lipschitz}
+\end{align}
+ 在非叶结点处还有
+\begin{equation}\label{eq:bellman-sandwich}
+ \mathcal B_I(d_t)(q)\le d_t(I,q)
+           \le\mathcal B_I(d_{t-1})(q).
+\end{equation}
+ 对 $d_0$，空间界成立，其中利普希茨常数为 $L$，且不带因子 $1+\delta$。
+\end{lemma}
+
+\begin{proof}
+对结点高度作归纳，并在固定结点处对 $t$ 作归纳。$\Pi_t$ 的每个额外候选项都是用当前值构造的宽动作锥。Bellman 候选项使用较早的子结点值，
+由归纳假设，它们不小于当前值。因此 $\Pi_t\ge\mathcal B_I(d_t)$，
+同时 $\Pi_t\le\mathcal B_I(d_{t-1})$。每个在线候选项也都是用当前值构造的宽动作锥，
+所以 $Y_t\ge\mathcal B_I(d_t)$，这也包括空集的情形。
+按式~\eqref{eq:refined-update} 的规定取最小值和最大值，
+就证明了式\eqref{eq:bellman-sandwich}。特别地，
+我们没有单凭 $\Pi_t/(1+\delta)$ 推出任何下界。
+
+当 $t=1$ 时，式\eqref{eq:warmup-invariants} 现在给出 $d_1\le d_0$。在以后的时刻，
+由式~\eqref{eq:bellman-sandwich} 中左边的不等式在时刻 $t-1$ 的情形得到 $d_t\le d_{t-1}$。
+下界则由 Bellman 算子的保持性和对子结点的归纳假设得出。
+
+由全局的锥表示可知，$\Pi_t$ 是 $L$-利普希茨的，无论各组的估计是否准确都是如此。
+而且 $\Pi_t/(1+\delta)\le d_t\le\Pi_t$。因此
+\[
+ d_t(I,q)\le\Pi_t(I,q)
+ \le\Pi_t(I,q')+L|q-q'|_1
+ \le(1+\delta)d_t(I,q')+L|q-q'|_1.
+\]
+ 若 $w_0(I,q)=0$，则 Bellman 值和 $\Pi_t$ 的值都是零，显式的零值分支与这些不等式相符。
+关于 $d_0$ 的断言由预热过程得出。
+\end{proof}
+
+对任意种子执行算法时，局部构造仍然给出非负且至多为局部 $w_0$ 的值。所有代表元列表仍是有限的，
+所有判断是否跳过带的检验也都能在有限步内完成。我们用这些无条件成立的事实来界定工作量，
+并不把引理~\ref{lem:refinement-invariants} 中关于正确性的不变式推广到不准确的种子。
+
+\subsection{一次分组选择的精度}
+
+对带内动作，定义 $x_t(\alpha)=\sum_i d_t(I_i,s_i(\alpha))$。
+任意两个带内动作在每个子结点的端点对度量下相距至多 $4\theta b/M$。
+对规范动作作舍入至多再增加 $2\theta h_i$，
+所以 $|s_i(\alpha)-s_i(\beta)|_1\le6\theta h_i$。
+还有 $\conn_r(\beta)\le2\theta h_\Sigma$，这是因为舍入前的动作具有共享端点。由此可得
+\begin{equation}\label{eq:rounded-action}
+ \begin{split}
+ V_r(\beta;d_t)&\le(1+\delta)x_t(\alpha)
+                    +(6L+2)\theta h_\Sigma,\\
+ d_t(I_i,s_i(\beta))&\le2h_i.
+ \end{split}
+\end{equation}
+ 第一个不等式用到了式~\eqref{eq:refinement-lipschitz}。对于第二个不等式，
+由 $d_t\le w_0$ 以及 $L_0$-利普希茨界可得 $w_0(I_i,s_i(\beta))\le h_i+2L_0\theta h_i\le2h_i$。
+
+\begin{lemma}[单组精度]
+\label{lem:group-accuracy}
+在定理~\ref{thm:refinement} 的种子假设下，固定完整的子表以及时刻 $t$ 的一个组。
+以至少 $1-H^{-4}$ 的条件概率，
+用于选取其代表元的所有动作代价估计值与相应实际代价之差的绝对值都不超过 $\gamma b$。因此，
+对于这个组的任一指定的未跳过的成员 $(b,r)$，在同一事件上，
+对每个有效的父状态 $q$ 和每个 $\alpha\in\mathcal C_{b,r}$ 同时有
+\begin{equation}\label{eq:group-accuracy}
+ \Pi_t(I,q)\le L|q-r|_1+(1+\delta)x_t(\alpha)+e_*b,
+ \qquad e_*=2\gamma+512LF\theta\le\kappa\delta.
+\end{equation}
+ 这里的不等式使用全局的锥最小值，等价地，也就是引理~\ref{lem:cone-locality} 中对它作局部求值所得的结果。
+\end{lemma}
+
+\begin{proof}
+给定条件便固定了各个带、各个 $h_i$、舍入动作及其所有子结点代价。父结点的分组样本仍与这些数据独立。
+对固定的成员和采用采样的尺度 $h$，将一个样本归一化为
+\[
+ X=\frac Mb\ind_{h_i=h}\,d_t(I_i,s_i(\beta)),
+\]
+ 其中 $i$ 在 $\{1,\ldots,M\}$ 上均匀分布。由式\eqref{eq:rounded-action}，
+\[
+ 0\le X\le2Mh/b,
+ \qquad \E X\le2h_\Sigma/b\le128F,
+ \qquad \operatorname{Var}(X)\le256FMh/b.
+\]
+ 当 $k_h<M$ 时，独立样本数至少为 $Q_1Mh/b$。
+应用 Bernstein 不等式\cite[定理~4.16]{Tropp2021Probability}，
+取归一化误差 $\alpha_0=\gamma/(2\ell)$，得到失败概率至多为
+\[
+ 2\exp\left(-\frac{Q_1\alpha_0^2}{512F+4\alpha_0/3}\right)
+ \le2\exp(-\ell^{37}/3000).
+\]
+ 当 $k_h=M$ 时，贡献是精确的，因而没有失败事件。尺度至多有 $2\ell$ 个，组成员至多有 $(P+1)^2$ 个。
+在绝对临界值处，用并集界得到的上界至多为 $H^{-4}$。对各尺度的误差求和，就得到每个成员的误差至多为 $\gamma b$。
+各成员之间共享样本丝毫不妨碍使用这个并集界。
+
+在这个事件上，先最小化估计代价，随后实际求值，所选代价至多为指定成员的代价加上 $2\gamma b$。所选代表元在同一单元内，
+所以其端点对与 $r$ 的距离至多为 $2\theta b$。因此，
+由式~\eqref{eq:rounded-action} 和 $h_\Sigma\le64Fb$ 即得式~\eqref{eq:group-accuracy}，
+这是因为其中的加性项系数至多为
+\[
+ 2\gamma+(384LF+128F+2L)\theta
+ \le2\gamma+512LF\theta\le\kappa\delta.
+\]
+ 与每个带内动作的比较是同时成立的，因为式\eqref{eq:rounded-action} 是确定性的，而且对所有这样的动作一致成立。
+\end{proof}
+
+这是针对一个完整单元和一个时刻的条件断言。精度证明无须整个递归过程中的所有分组采样同时成功。我们将在每个组对应的比较结点处，
+把该组的失败概率计入期望遗憾界中。

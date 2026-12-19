@@ -1,0 +1,140 @@
+\section{精度与各轮种子更新}
+\label{sec:accuracy}
+我们先对各结点的估计求和，以证明精化保证。然后利用这一保证改进对所有状态同时成立的种子因子，得到原输入的答案。在第一步中，
+始终固定整张种子表，并假设它满足定理~\ref{thm:refinement} 的各项假设。
+
+\subsection{对比较遗憾求和}\begin{proof}[定理~\ref{thm:refinement} 的证明（精度部分）]固定一个真实代价为 $D>0$ 的起始状态，
+以及第~\ref{sec:comparison} 节为其构造的比较树。为简洁起见，
+在每个状态处都记 $\overline d_t=\max(c,d_t)$，同第~\ref{sec:regret} 节。
+终止结点处的值是精确的，所以在固定下标处对整棵树上的式\eqref{eq:node-regret-definition} 求和得到恒等式
+\[
+ \overline d_t(\mathrm{root})
+ =C_{\mathrm{term}}+L\sum_{\mathrm{nonterminal}}e
+                      +\sum_{\mathrm{nonterminal}}\mathcal R_t.
+\]
+ 对这一恒等式关于 $t=1,\ldots,S$ 取平均。由于根结点的估计值随 $t$ 增大而递减，最终的正误差满足确定性界
+\begin{equation}\label{eq:root-regret-telescope}
+ (d_S(\mathrm{root})-D)_+
+ \le C_{\mathrm{term}}-D+L\sum_{\mathrm{nonterminal}}e
+       +\frac1S\sum_{\mathrm{nonterminal}}\sum_{t=1}^S\mathcal R_t.
+\end{equation}
+ 由引理~\ref{lem:comparison-tree}，前两项之和至多为 $(8MJ/P+4LJ/P)D$。
+我们按比较结点的三个类别来界定最后的和式。
+
+在坏结点上用引理~\ref{lem:generic-regret} 和 $W\le4Fc$。
+由推论~\ref{cor:bad-node-cost}，它们的总贡献至多为
+\[
+ 40000F^2 H^{1/4}(1+J/P+J/T)D.
+\]
+ 在不是坏结点但满足 $|\widehat v|>1-\tau$ 的结点上，
+同一引理给出的界是 $(H^{-1/4}+4\tau F)c$。
+其余每个非终止结点均满足引理~\ref{lem:comparison-band} 的条件，
+因而可以应用命题~\ref{prop:node-regret}。其中的维数界和质量界为
+\[
+ \ln d_{\mathcal C}\le4(p_*+21)\ell,\qquad h_\Sigma\le64Fb\le64Fc.
+\]
+ 所有非终止层上的代价之和至多为 $2JD$。
+
+固定一个结点的完整子表后，该结点处的条件估计成立。先取期望再求和，只用到了条件期望的塔式性质和期望的线性性。
+既无须各比较结点相互独立，也无须它们的分组采样同时成功。合并这些界可知，起始状态处的期望超额除以 $D$ 至多为
+\begin{align}
+ \mathcal E={}&(8M+512F)J/P
+ +40000F^2H^{1/4}(1+J/P+J/T)/S \notag\\
+ &+\frac{2J}{S}\left[
+ H^{-1/4}+4\tau F
+ +64F\left(\frac{4(p_*+21)\ell}{\eta}+2\kappa\right)
+ +2\delta\right]
+ +132FJH^{-3}.\label{eq:total-error}
+\end{align}
+ 这里最后一项包括混合分布数值计算的损失以及分组失败的损失，二者分别至多为 $128FJH^{-3}$ 和 $4FJH^{-4}$。
+
+我们显式验证这一数值界。代入 $J\le100H/\ell$、$T\ge H^{3/4}$、$S=H/\ell^2$、$F=\ell$、$M\le H^{1/20}$ 以及 $P\ge H^{20}$，
+得到
+\begin{align*}
+ \mathcal E\le{}&52000H^{-18}
+ +8.04\cdot10^6\ell^4H^{-1/2}
+ +200\ell H^{-1/4}\\
+ &+\frac{10^6(p_*+21)}{\ell^2}+13200H^{-2}.
+\end{align*}
+ 第四项中计入了 $[26400+51200(p_*+21)]/\ell^2+400/\ell^9$，
+它来自式\eqref{eq:total-error} 中的方括号。
+当 $1/(8\ell)$ 且 $\ell\ge2^{1000}$ 时，所列五项每一项都至多为 $H\ge2^{\ell/2}$。
+例如，对于第二项，只需
+\[
+ \log_2(8\cdot8.04\cdot10^6)+5\log_2\ell\le\ell/4;
+\]
+ 它在临界值处成立，此后一直成立。其他负幂项所需的是形式相同但更弱的不等式。对第四项，
+利用 $p_*+21\le\sqrt\ell$ 以及 $\sqrt\ell\ge2^{500}>8\cdot10^6$。
+因此 $\mathcal E<1/\ell$。
+
+由于 $\overline d_S-D=(d_S-D)_+$，这就是所需的期望正超额界。
+确定性下界是第~\ref{sec:bands} 节的不变式。当 $D=0$ 时，
+由该不变式和 $w_0\le2Fc$ 直接得到 $d_S=0$，无须除以 $D$。
+第~\ref{sec:numerics} 节的数值构造给出本证明用到的混合分布，
+第~\ref{sec:work} 节则验证每个已定义的操作都可在有限步内执行。
+\end{proof}
+
+\subsection{改进同时对所有状态有效的种子}定理~\ref{thm:seed} 的初始表具有近似因子 $A_{\rm init}$。
+算法在整个状态域上维护一个取值为二的幂的因子 $A$ 以及一个整数种子 $U\in[0,N]$。
+若在每个状态处均有 $c\le U\le Ac$，就称该种子是\emph{良好的}。这是一个数学事件，算法并不实际检验它。
+
+只要 $A>F$，就令 $a=A/F$，并在给定前一张完整表的条件下使用 $H^2$ 个相互独立的精化副本。对每个状态，
+构造 $H^2$ 个整数 $\lceil a d_S\rceil$，取它们的上中位数，再将结果截到 $[0,N]$ 内。
+这就定义了下一个种子。作更新
+\begin{equation}\label{eq:seed-factor-update}
+ A\longleftarrow4a.
+\end{equation}
+ 所有副本共享前一张表，但使用彼此独立的新随机流。每个副本及新种子的条目都按需存储。
+第~\ref{sec:work} 节将论证这种做法与将它们视为完整的表相一致。
+
+\begin{lemma}
+\label{lem:seed-amplification}
+以任意固定的良好前一轮种子为条件，下一轮种子对因子 $4a$ 是良好的，失败概率至多为 $\exp(10H-H^2)$。
+\end{lemma}
+\begin{proof}
+在真实代价为正整数 $c$ 的固定状态处，由精化定理和 Markov 不等式得
+\[
+ \Pr[d_S>2c]\le1/\ell.
+\]
+ 每个副本均满足 $\lceil a d_S\rceil\ge c$。
+满足 $d_S\le2c$ 的副本有 $\lceil a d_S\rceil\le2ac$，
+这是因为 $a$ 与 $c$ 均为整数。若严格超过半数的副本都满足这一上界，则它们的上中位数也满足该上界，
+因而特别地至多为 $4ac$。至少半数副本失败的概率至多为
+\[
+ 2^{H^2}\ell^{-H^2/2}\le e^{-H^2}.
+\]
+ 截断既不会破坏由 $c\le N$ 保证的下界，也不会破坏上界。在零代价状态处，若种子良好，则每个副本的值都是零。
+
+至多有 $2M\max(1,|x|)$ 个带标号的结点，每个结点至多有 $(|y|+1)^2$ 个有效状态。在大输入分支中，
+两者的乘积小于 $e^{10H}$。在这整个定义域上应用并集界就证明了断言。这里没有用到不同状态之间的独立性。
+\end{proof}
+
+更新使 $A$ 仍为二的幂，并且使它严格减小，因为 $F>4$。
+记取中位数的轮数再加上下文单独的最后一轮所得的总轮数为 $s_{\rm pass}$，则
+\begin{equation}\label{eq:pass-count}
+ s_{\rm pass}
+ =O\left(\frac{(p_*+1)\ell}{\log_2\ell}\right)<H.
+\end{equation}
+ 事实上，每取一轮中位数，$\log_2 A$ 就减小 $\log_2 F-2$，从 $(p_*+4)\log_2 H$ 开始，
+至迟在 $A\le F$ 时停止。对历次种子都良好之后的首次失败转移应用引理~\ref{lem:seed-amplification}。
+算法所需的种子中有任何一个不良好的总概率小于
+\begin{equation}\label{eq:seed-total-failure}
+ 0.01+H\exp(10H-H^2)<1/10.
+\end{equation}
+ 开头的 $0.01$ 是初始表未能同时在所有状态上成功的概率。这一估计涵盖自适应请求，因为每个种子保证都覆盖它的整个潜在定义域。
+
+\subsection{最终答案}当 $A\le F$ 时，取 $a=1$，
+在完整的根状态 $(I,q)=((0,|x|],(0,|y|))$ 处再作一次新的精化。
+将所得值截到 $[0,N]$ 内并向下取整，得到 $\widehat D$。在揭示最后一次精化的独立随机性之前，
+固定任意一个完整的良好种子。对正代价 $D=\ED(x,y)$，在此条件下，精化定理给出确定性下界 $d_S\ge D$，并且给出
+\[
+ \Pr[d_S>(1+\varepsilon)D\mid U\text{ 固定且良好}]
+ \le\frac{1}{\ell\varepsilon}\le\frac1{10}.
+\]
+ 结合式~\eqref{eq:seed-total-failure}，无条件失败概率小于 $1/5$，因而小于 $1/3$。
+对种子不良好的执行过程，我们不主张该下界成立。
+
+由于 $D\le N$，截断保持下界。由于 $D$ 是整数，向下取整也保持下界。两种操作都不会使上界变差。当 $D=0$ 时，
+起初的相等性检验确定性地返回零。第~\ref{sec:geometry} 节中的精确计算分支也都是正确的。
+这就在每个输入上证明了定理~\ref{thm:main} 的精度断言。余下要证明，计入一切随机性和算术运算后，
+刚才规定的有限计算具有所声称的期望运行时间。
