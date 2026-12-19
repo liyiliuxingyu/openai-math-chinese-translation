@@ -1,0 +1,147 @@
+\section{必然出现的次数}
+\label{sec:counts}
+
+删去空串、重复串以及包含在另一输入串之中的每个输入串。这样既不改变公共超串的集合，也不改变最优值。若没有串留下，就输出空串。
+以下假设剩余的实例非空。设 $\Sigma$ 为它的字母表，$V$ 为它的所有不同子串组成的集合，其中包括空词 $\eps$。
+于是 $V$ 对取子串运算封闭，$\len V=O(L^2)$，而且每个必需串在 $V$ 中就扩张关系而言都是极大的。
+
+对有限串 $s$，下标从零开始。用 $s[i:j)$ 表示它在所示半开区间上的子串。\emph{周期文本}是一个映射 $A:\ZZ\to\Sigma$，
+满足 $A(i+p)=A(i)$，其中 $p$ 为某个正整数。除非特别说明，周期未必是最小的。
+
+\subsection{一次出现何时受阻}
+
+固定文本 $A$ 和非空词 $s$，使得 $A[0:\len s)=s$。对 $r\in V$，
+令 $b_{A,s}(r)$ 为满足下列各条件的整数 $j$ 的个数。要求
+\[
+1\le j,\qquad j+\len s\le\len r-1,
+\]
+且 $r[j:j+\len s)=s$，并且
+\begin{align}
+r(h)&=A(h-j) &&(1\le h\le\len r-2),\label{eq:block-interior}\\
+r(0)&\ne A(-j),\qquad
+r(\len r-1)\ne A(\len r-1-j).\label{eq:block-ends}
+\end{align}
+词 $r$ 由一个匹配区间及紧邻其两端的两个失配字母组成，这两个失配字母分居指定的 $s$ 的两侧。定义线性泛函
+\begin{equation}\label{eq:block-functional}
+B_A(s;m)=\sum_{r\in V\setminus\{\eps\}}b_{A,s}(r)m(r).
+\end{equation}
+只有满足 $\len r\ge\len s+2$ 的词才有贡献。
+
+将 $s$ 在有限词 $T$ 中的一次出现与 $A$ 对齐。若在这次出现的两侧都能找到失配位置，
+则两侧各自最近的失配位置共同确定唯一的夹持词 $r$。若这个词属于 $V$，就称这次出现\emph{受阻}，
+否则称为\emph{未受阻}。特别地，若有一侧不存在失配，则这次出现未受阻。
+用 $N_T(r)$ 表示 $r$ 在 $T$ 中的出现次数。由最近失配位置的唯一性可得
+\begin{equation}\label{eq:block-count}
+B_A(s;N_T)=\#\{\text{词 }s\text{ 在 }T\text{ 中受阻的出现}\}
+\le N_T(s).
+\end{equation}
+在 $b_{A,s}(r)$ 中计入重数是必要的，因为 $r$ 的一次出现可能夹住 $s$ 的多次不同出现。
+
+\subsection{计数规则}
+
+按词长递减的顺序构造非负整数 $m(s)$，其中 $s\in V\setminus\{\eps\}$。不在集合中的词的计数为零。
+对每个 $s$，取满足以下条件的最小整数。要求
+\begin{equation}\label{eq:extension-rules}
+m(s)\ge\sum_{c\in\Sigma}m(cs),\qquad
+m(s)\ge\sum_{c\in\Sigma}m(sc),
+\end{equation}
+并且还要求 $m(s)\ge1$（若 $s$ 是必需串）。此外，
+对每个周期为 $p$ 的文本 $A$、每个 $v=A[0:\len v)\in V$ 及每个满足下述长度条件的非空前缀 $w$，
+还施加如下规则。这里前缀取自 $v$，长度条件为 $\len v=\len w+kp$，其中 $k\ge1$。
+\begin{equation}\label{eq:period-rule}
+m(v)>B_A(v;m)
+\quad\Longrightarrow\quad
+m(w)\ge B_A(w;m)+k+1.
+\end{equation}
+约束 $m(w)$ 的所有量都已确定，因为 $v$ 比 $w$ 长，并且两个阻塞泛函中的每一项所涉及的词都比它夹住的词长。
+因而这些规则在按长度递减的递推中给出了显式下界。
+
+就此而言，看似遍及所有周期文本的选取范围其实是有限的。在每条规则中都有 $p<\len v$，
+且 $A$ 由起首的 $p$ 个字母唯一确定，这些字母就是 $v$ 的开头一段。可以枚举 $v$、$p$ 和 $k$，
+检查将前 $p$ 个字母重复后是否与 $v$ 一致，保留符合条件的规则。其中也包括非最小周期。
+
+\begin{lemma}[出现次数下界]
+\label{lem:counts}
+对每个公共超串 $T$ 及每个非空的 $s\in V$，都有
+\[
+m(s)\le N_T(s).
+\]
+因此，令
+\begin{equation}\label{eq:W}
+W=\sum_{c\in\Sigma}m(c),
+\end{equation}
+则有 $W\le\OPT(\mathcal S)$ 和 $m(s)\le L$。
+\end{lemma}
+
+\begin{proof}
+固定 $T$，将 $N_T$ 简记为 $N$。按词长递减的顺序归纳。
+计数 $N$ 满足式\eqref{eq:extension-rules}，因为前一个字母不同的各类出现互不相交，
+后一个字母不同的各类出现也互不相交。这些计数还满足对输入串的要求。
+
+考虑式\eqref{eq:period-rule} 中约束 $m(w)$ 且触发条件成立的一条规则。
+若 $N(v)>B_A(v;N)$，选取 $v$ 的一次未受阻的出现。
+在这次出现内，$w$ 出现在偏移量为 $0,p,\ldots,kp$ 的各个位置。每次出现都未受阻。事实上，
+由于 $v$ 与 $A$ 匹配，且各偏移量都是 $p$ 的倍数，夹住其中一次较短出现的最近失配位置必在 $v$ 之外。因此，
+若在 $V$ 中有一个词使这次出现受阻，它也会使所选的 $v$ 的那次出现受阻。这 $k+1$ 次较短的出现互不相同，
+故由式\eqref{eq:block-count} 和归纳假设得
+\[
+N(w)\ge B_A(w;N)+k+1\ge B_A(w;m)+k+1.
+\]
+
+在另一种情形下，由式\eqref{eq:block-count} 可知
+\[
+B_A(v;N)=N(v)\ge m(v)>B_A(v;m).
+\]
+根据归纳假设，这个阻塞和中的每个差 $N(r)-m(r)$ 都非负。因此，
+某个有贡献的词 $r$ 满足 $N(r)-m(r)\ge1$。从其中计入的 $v$ 的各个位置中选取一个。
+在这个位置所对应的区间内，相隔一个周期的 $k+1$ 个前缀 $w$ 给出了 $w$ 在同一个 $r$ 中被计入的不同位置。
+故 $b_{A,w}(r)\ge k+1$。两个阻塞和之差中的其他各项全都非负，从而
+\[
+N(w)\ge B_A(w;N)\ge B_A(w;m)+k+1.
+\]
+因此，定义 $m(w)$ 时所用的每个下界都不超过 $N(w)$，归纳完成。
+
+对最优的 $T$，将各单字母词的计数相加即得 $W\le\len T$。若把各输入串依次拼接，
+则 $N_T(s)\le\len T\le L$，这就给出第二个断言。
+\end{proof}
+
+\subsection{平衡的基础图}
+
+在 $V$ 上的\emph{层次图}中，对每个非空词 $s$ 都有一条上行边 $\pref(s)\to s$ 和一条下行边 $s\to\suf(s)$，
+其中 $\pref$ 删去末字母，$\suf$ 删去首字母。上行边的代价为一，
+下行边的代价为零。Golovnev、Kulikov 和 Mihajlin 在输入串长度有界时引入了一种层次图~\cite{golovnev2014}，
+包含全部子串的形式及这些边代价则见于坍缩框架~\cite[第~2.2 节]{collapsing2020}。
+我们在此直接给出所需的全部图性质。
+
+赋予 $s$ 处的这两条边的重数分别为
+\begin{equation}\label{eq:base-multiplicities}
+u(s)=m(s)-\sum_c m(cs),\qquad
+d(s)=m(s)-\sum_c m(sc),
+\end{equation}
+用 $G$ 表示所得有向多重图，其中略去未使用的边和顶点。
+
+\begin{lemma}
+\label{lem:base}
+图 $G$ 是平衡的，每个必需串都是图中用到的顶点。计入重数后，图中有 $W$ 条上行边和 $W$ 条下行边。
+\end{lemma}
+
+\begin{proof}
+由式\eqref{eq:extension-rules} 可知各重数非负。在非空词 $s$ 处，入度和出度分别为
+\[
+u(s)+\sum_c d(cs),\qquad d(s)+\sum_c u(sc),
+\]
+二者均可化简为 $m(s)-\sum_{c,d}m(csd)$。在 $\eps$ 处的平衡性可由对其余所有顶点的度数求和得到。
+对所有非空词将式\eqref{eq:base-multiplicities} 求和并逐项相消，
+得到 $\sum_s u(s)=\sum_s d(s)=\sum_c m(c)=W$。最后，
+每个剩余的必需串在 $V$ 中都没有真扩张，故其两条边的重数都等于该串的正计数。
+\end{proof}
+
+例如，假设唯一的必需词是 $a^h$，其中 $h\ge2$。若仅要求满足扩张不等式，则可取 $m(a^j)=1$，
+其中 $1\le j\le h$。相应的基础图只含往返于 $a^{h-1}$ 和 $a^h$ 之间的两条边所构成的游走，
+代价为 $1$。在常值文本 $a$ 中，每个阻塞泛函都为零。对 $v=a^h$ 和 $w=a^j$ 应用周期为一的规则，
+必有 $m(a^j)\ge h-j+1$，其中 $1\le j<h$。对 $j=h$，由终端条件得到同样的界。
+出现次数下界表明等号成立。所得图包含从 $\eps$ 到 $a^h$ 的整条路径的两个方向，且 $W=h$。由此可见，
+周期性规则记录了仅靠扩张不等式会漏掉的重复字母。
+
+我们始终保留所有基础边。添加闭游走保持平衡性。为了证明 \Cref{thm:main}，
+只需将 $G$ 的每个连通分量都连到 $\eps$，所用的额外上行代价不超过 $W$。

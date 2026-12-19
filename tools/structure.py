@@ -238,6 +238,35 @@ MATCHING_ANNOTATIONS = {
 }
 
 
+def superstring_annotations(source, translated):
+    """0247. Keep the blocked word, containing text and suffix in order."""
+    pairs = [(r"\text{blocked occurrences of }s\text{ in }T",
+              r"\text{词 }s\text{ 在 }T\text{ 中受阻的出现}"),
+             (r"r\text{ ends in }s", r"r\text{ 的后缀为 }s"),
+             (r"\text{when a baseline exists}", r"\text{当基准层存在时}")]
+    for en, zh in pairs:
+        if source.count(en) != translated.count(zh):
+            raise ValueError("blocked occurrence, suffix or baseline condition changed")
+        translated = translated.replace(zh, en)
+    return translated
+
+
+def superstring_picture(source, translated):
+    """0247. Match labels on arrows and the ordered list in the foreach loop."""
+    pairs = [("start $x$", "起点 $x$"), ("end $e$", "终点 $e$"),
+             ("start", "起点"), ("end", "终点"), ("up", "上行"), ("down", "下行"),
+             ("1/top,4/middle,7/bottom", "1/顶层,4/中层,7/底层"),
+             ("$K$ up steps", "$K$ 步上行"),
+             (r"retain selected link\\cost at most $kp$", r"保留选定的连接\\代价至多为 $kp$"),
+             (r"round trip\\cost at most $q$", r"往返\\代价至多为 $q$")]
+    for en, zh in pairs:
+        en, zh = "{" + en + "}", "{" + zh + "}"
+        if source.count(en) != translated.count(zh):
+            raise ValueError("ordered layer, direction or link cost changed")
+        source = source.replace(en, zh)
+    return source, translated
+
+
 def grading_titles(source, translated):
     """Check the journal and preprint variants of the Kane title separately."""
     if r"\bibitem{Kane2011}" not in source:
@@ -888,6 +917,14 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if "figures/collective.tex" in en and "sections/02-counts.tex" in en:
+            try:
+                if name.startswith("figures/"):
+                    a, b = superstring_picture(a, b)
+                if name.startswith("sections/"):
+                    b = superstring_annotations(a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if "figures/grade-coupling.tex" in en and "sections/04-edge-recovery.tex" in en:
             if name.startswith("sections/"):
                 try:
@@ -1174,7 +1211,9 @@ def compare(original, translated, *, pending=()):
                 # Skip only the options, not the nodes or any caption.
                 tikz_prose(x)):
                 errors.append([name, idx, "untranslated block"])
-            if any(not (label == tr == r"\lab" and r"\foreach \y/\lab in {2/{$R$},1/{$\sigma(R)$},0/{$\sigma(R)-R$}}" in x)
+            if any(not (label == tr == r"\name" and name == "figures/collective.tex"
+                        and r"\foreach \j/\name in {1/顶层,4/中层,7/底层}" in x)
+                   and not (label == tr == r"\lab" and r"\foreach \y/\lab in {2/{$R$},1/{$\sigma(R)$},0/{$\sigma(R)-R$}}" in x)
                    and re.search(r"[A-Za-z]{3}", re.sub(r"\\(?:quad|qquad|strut)\b", "", MATH.sub("", label))) and not HAN.search(tr)
                    for (_, label), (_, tr) in zip(NODE.findall(x), NODE.findall(y))):
                 errors.append([name, idx, "untranslated TikZ node"])
