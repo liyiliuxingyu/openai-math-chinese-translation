@@ -1,0 +1,210 @@
+\section{从顶点对重采样到交换链}
+\label{mix:section}
+
+现在我们合并各个局部估计，确定所得算子的核，并将其与定理~\ref{thm:main} 中的链作比较。
+
+\subsection{全局算子不等式}
+
+我们采用 Caputo 的生成元平方法中按三角形重新分组的做法~\cite[第~1.1 节，式~(1.13)--(1.15)]{Caputo08}。
+精确的修正项来自对每个顶点对所属三元组个数的计数。在那个框架中，不相交项的正性由交换性保证，
+而在这里由推论~\ref{dis:nonnegative} 保证。
+
+\begin{proposition}
+\label{mix:global}
+顶点对重采样算子满足
+\begin{equation}\label{mix:H-square}
+H^2\succeq H.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+令 $D$ 为式~\eqref{dis:D} 中关于不相交顶点对的有序和。
+由不同且相交的两个顶点对组成的每个有序对都属于唯一一个三元组，即二者的并。每个顶点对属于 $n-2$ 个三元组，
+且 $h_a^2=h_a$。因此展开平方得到精确的恒等式
+\begin{equation}\label{mix:expansion}
+H^2=\sum_{T\in\binom V3} H_T^2-(n-3)H+D.
+\end{equation}
+由命题~\ref{tri:gap} 和推论~\ref{dis:nonnegative} 得
+\[
+H^2\succeq\sum_{T\in\binom V3}H_T-(n-3)H
+=(n-2)H-(n-3)H=H.
+\]
+\end{proof}
+
+\subsection{连通性与核}
+
+我们直接证明连通性，以确保算子界可以控制每一个中心化函数。
+这里用到 Havel 关于度序列实现的经典交换论证~\cite[定理~3]{Havel55}，
+并以确定的方式处理度数相同的情形，以便从任一起始图出发都选出同一个实现。
+
+\begin{lemma}
+\label{mix:connectivity}
+在 $\Omega_d$ 中，任意两个图都可以用一系列合法交换连接起来。
+\end{lemma}
+
+\begin{proof}
+我们把每个实现都变换为同一个递归指定的图。设已有一组顶点被冻结，令 $R$ 为余下的顶点集。与冻结顶点关联的边不再改变。
+用 $d_i^R$ 表示当前由 $R$ 导出的子图中的度数。
+
+按标号次序选出第一个顶点 $v\in R$。指定其目标邻点为 $d_v^R$ 个顶点，
+它们在 $R\setminus\{v\}$ 中剩余度最高，剩余度相同时按标号排序。若当前邻点集与指定集合不同，
+则有一个尚未相邻的目标邻点 $j$ 和一个不在目标集合中的邻点 $i$。它们的剩余度满足 $d_j^R\ge d_i^R$。
+在由 $R$ 导出的子图中取邻域，置
+\[
+A=N_R(j)\setminus\{i\},\qquad
+B=N_R(i)\setminus\{j\}.
+\]
+若存在边 $ij$，删去它会使两个邻域的大小减少相同的量，故 $|A|\ge |B|$。
+此外，$v\in B\setminus A$。所以 $A\setminus B$ 非空。
+该集合中的顶点 $k$ 与 $v,i,j$ 均不同，其所满足的集合隶属条件恰好说明 $vi,jk$ 是边，
+而 $vj,ik$ 不是边。合法交换
+\[
+\{vi,jk\}\longmapsto\{vj,ik\}
+\]
+不改变与 $v$ 关联的其他边，因而保留所有已得到的目标邻点，并使其数目增加一。重复此过程即可实现指定的邻域。
+若余下的顶点少于四个，则只要存在差异，仍能构造出上述四个不同的顶点，故不可能存在差异。
+
+冻结 $v$，在 $R\setminus\{v\}$ 上继续操作。此时，该集合的剩余度向量由上一个向量和指定的邻域确定，
+与起始实现无关。因为当前的图实现了这个向量，所以它可图。由归纳可知，从任一起始图出发，这一指定方法所固定的边都相同。
+所有交换都完全在尚未冻结的顶点间进行，全部顶点冻结后过程终止。这样，每个实现都与同一个图连通。将其中一条路径反向即证得结论。
+\end{proof}
+
+\begin{corollary}
+\label{mix:poincare}
+算子 $H$ 的核恰由常数函数组成。对任意实函数 $f$（定义在 $\Omega_d$ 上），有
+\begin{equation}\label{mix:H-poincare}
+\operatorname{Var}_{\pi_d}(f)\le \langle f,Hf\rangle.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+由于各 $h_a$ 均为正交投影，有
+\[
+\langle f,Hf\rangle=\sum_{a\in\binom V2}\|h_af\|^2.
+\]
+若上式为零，则 $f$ 必在每条顶点对纤维上为常数。每次合法交换都在某条顶点对纤维内互换两个单邻顶点的分配，
+只须取被翻转的四圈的任一对相对顶点。因此，$f$ 在交换下保持不变，
+再由引理~\ref{mix:connectivity} 即知它在 $\Omega_d$ 上为常数。逆命题显然成立。
+
+算子 $H$ 半正定。由命题~\ref{mix:global}，
+每个特征值 $\lambda$ 都满足 $\lambda^2\ge\lambda$，因而或者为零，或者至少为一。
+刚才已经确定了它的核，故其在中心化子空间上的限制以恒等算子为下界。
+从 $f$ 中减去它的均值即得式~\eqref{mix:H-poincare}。
+\end{proof}
+
+\subsection{与单次交换的比较}
+
+我们把整条纤维上的重采样与该纤维内两个单邻顶点的分配互换作比较。
+这就是 Carstens 和 Kleer 在研究二部图交换链和 Curveball 链时使用的逐纤维热浴比较原理~\cite[定理~2 和~7 及附录~A]{CK18}。
+下面的论证将证明所需的无向图比较不等式，给出适用于这里的常数，并计算每次交换出现的重数。
+
+令 $L$ 为交换图的未归一化拉普拉斯算子，即
+\begin{equation}\label{mix:L}
+(Lf)(G)=\sum_{G'\text{ 交换相邻于 }G}
+\bigl(f(G)-f(G')\bigr).
+\end{equation}
+在此和式中，不同的邻图各出现一次。
+
+对顶点对 $a$，在它的每条纤维上定义 $J_a$ 如下。
+\[
+J_a=\sum_{1\le k<\ell\le N}(I-\tau_{k\ell}),
+\]
+这里已给 $N$ 个单邻顶点编了号，$\tau_{k\ell}$ 互换两个相应顶点的分配。将所有纤维上的这些算子合在一起，
+就在整个图空间上定义了 $J_a$。
+
+\begin{lemma}
+\label{mix:comparison}
+上述算子满足
+\begin{equation}\label{mix:comparison-bounds}
+h_a\preceq n^2J_a,\qquad
+\sum_{a\in\binom V2}J_a=2L,\qquad
+H\preceq2n^2L.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+先考察一条非平凡的均匀 $q$ 元子集纤维，其中有 $N$ 个单邻顶点标号。令 $S_0$ 为均匀随机 $q$ 元子集，
+令 $\sigma$ 为这 $N$ 个标号的一个独立均匀随机置换。则 $\sigma S_0$ 服从均匀分布，
+且与 $S_0$ 独立，故
+\[
+\operatorname{Var}(f)=\frac12\mathbb E
+\bigl(f(S_0)-f(\sigma S_0)\bigr)^2.
+\]
+对每个置换，固定一种将其分解为至多 $N$ 个对换的方法，例如可将它的各个循环分别分解。再用恒等置换补足至长度 $N$。
+给定 $\sigma$ 后，每个中间子集都服从均匀分布。沿所得路径应用柯西--施瓦茨不等式，得到
+\begin{align*}
+\operatorname{Var}(f)
+&\le \frac{N^2}{2}\sum_{k<\ell}
+\mathbb E_{\mathrm{slice}}
+\bigl(f-\tau_{k\ell}f\bigr)^2\\
+&=N^2\left\langle f,
+\sum_{k<\ell}(I-\tau_{k\ell})f\right\rangle.
+\end{align*}
+事实上，柯西--施瓦茨不等式引入一个因子 $N$，
+而这 $N$ 步中每一步的差的平方的条件期望都以上式中所有对换对应的平方差的期望之和为上界。恒等置换对应的步骤贡献为零。
+平凡纤维无须估计。由于 $N\le n$，对纤维取平均即证得 $h_a\preceq n^2J_a$。
+
+每次交换都可以用两种顶点对交换操作实现，这一点在文献~\cite{CBS18} 的引理~2 中已有说明。
+为用本文的记号核对这一计数，考虑一个具体的转移
+\[
+\{uv,xy\}\longmapsto\{ux,vy\}.
+\]
+这四个不同的顶点构成被翻转的圈 $u,v,y,x,u$。取 $a=\{u,y\}$ 时互换单邻顶点 $v,x$ 的分配，
+取 $a=\{v,x\}$ 时互换单邻顶点 $u,y$ 的分配。这样便得到该转移的两次出现，也只有这两次。事实上，
+一个单邻顶点对换所翻转的恰好是作为下标的顶点对与参与互换的两个单邻顶点之间的四条边。因此，
+作为下标的顶点对必是被翻转的四圈的唯一二部划分中的一部。每种选择都唯一确定相应的对换。于是逐点有 $\sum_aJ_a=2L$。
+现在对第一个比较不等式求和即证得最后一个。
+\end{proof}
+
+合并推论~\ref{mix:poincare} 及引理~\ref{mix:comparison}，得到
+\begin{equation}\label{mix:L-poincare}
+\operatorname{Var}_{\pi_d}(f)\le 2n^2\langle f,Lf\rangle.
+\end{equation}
+特别地，若 $|\Omega_d|>1$，则 $L$ 的谱隙至少为 $1/(2n^2)$。
+
+\subsection{指定的链及其混合时间}
+
+\begin{proof}[定理~\ref{thm:main} 的证明]若 $|\Omega_d|=1$，混合时间为零。
+下设 $|\Omega_d|>1$。对于由一次交换相邻的任意两个不同的图 $G,G'$，它们之间的转移唯一确定所涉及的四元顶点集，
+以及由删去和加入的匹配按此顺序组成的有序对。按第~\ref{sec:introduction} 节的提议规则，有
+\[
+P_d(G,G')=\frac12\,\frac1{\binom n4}\,\frac16
+=\frac1{12\binom n4}.
+\]
+逆向转移的概率相同，因而 $\pi_d$ 是可逆测度，再由对角转移概率得到
+\begin{equation}\label{mix:normalization}
+I-P_d=\frac{L}{12\binom n4}.
+\end{equation}
+根据式~\eqref{mix:L-poincare}，$P_d$ 的谱隙至少为
+\begin{equation}\label{mix:gamma}
+\gamma_0=\frac1{24n^2\binom n4}.
+\end{equation}
+
+停留概率还保证了特征值非负。写成 $P_d=(I+Q)/2$，
+其中 $Q$ 是由提议步骤（包括提议被拒绝的情形）构成的可逆马尔可夫核。
+由 Jensen 不等式及平稳性，$Q$ 是 $L^2(\pi_d)$ 上的压缩算子（范数不超过一），故其特征值均属于 $[-1,1]$。
+于是 $P_d$ 在中心化子空间上的每个特征值都属于 $[0,1-\gamma_0]$，并且对中心化函数 $f$ 有
+\[
+\|P_d^t f\|\le(1-\gamma_0)^t\|f\|
+\le e^{-\gamma_0t}\|f\|.
+\]
+位于 $G$ 处的单位点质量的密度减一所得函数的范数平方为 $|\Omega_d|-1$。由可逆性知，
+这个密度按 $P_d$ 演化。因此，由柯西--施瓦茨不等式得到对起始状态一致成立的估计
+\begin{equation}\label{mix:TV}
+\|P_d^t(G,\cdot)-\pi_d\|_{\mathrm{TV}}
+\le\frac12\sqrt{|\Omega_d|}\,e^{-\gamma_0t}.
+\end{equation}
+特别地，全变差距离至多为 $1/4$，只要取
+\[
+t=\left\lceil
+24n^2\binom n4\left(\log2+\frac12\log|\Omega_d|\right)
+\right\rceil.
+\]
+这里及全文中的对数均为自然对数。由于带标号简单图至多有 $2^{\binom n2}$ 个，故
+\[
+\log2+\frac12\log|\Omega_d|
+\le \left(1+\frac{n(n-1)}4\right)\log2\le n^2
+\qquad(n\ge4).
+\]
+此外，$24n^2\binom n4\le n^6$。因此，上述时间至多为 $n^8+1\le2n^8$，即得所要证的结论。
+\end{proof}
