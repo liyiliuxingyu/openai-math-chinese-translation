@@ -51,8 +51,9 @@
 | [0041](batches/0041.json) | [特征零纤维、特征标投影、坐标图过渡与分子粘合](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 77 |
 | [0042](batches/0042.json) | [Chow 改造、直像、图表下降和闭条件的表示](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 40 |
 | [0043](batches/0043.json) | [闭条件、笛卡儿嵌入、理想与环境基变换](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Closed/) | 20 | 20 | 45 |
+| [0044](batches/0044.json) | [闭子概形上的下降、射影有限性与闭族的基变换](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 48 |
 
-已纳入 **4,638** 个文件，其中 2,643 个含中文译文，共译 **10,910** 处注释。另有 207,665 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **4,658** 个文件，其中 2,663 个含中文译文，共译 **10,958** 处注释。另有 207,645 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
@@ -92,6 +93,7 @@
 - 第 0041 批（2026-12-19）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 77 处译注。核对 4,598 份副本与相应的上游 Git 对象，另核对 571 份批次原件。15 项测试通过。本批各目标在中文副本目录内尚未具备完整的依赖，20 份编译均未验证，未运行 Comparator。下次从 Chow/AmplePowerSectionsFinite.lean 开始。
 - 第 0042 批（2026-12-19）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 40 处译注。核对 4,618 份副本与上游 Git 对象，另核对 591 份批次原件。15 项测试通过。常规 CI 加入 Closed/ConditionIdeals，其余 19 份在译库内尚缺依赖。提交时本批均未验证编译，未运行 Comparator。下次从 Closed/ConditionRepresentation.lean 开始。
 - 第 0043 批（2026-12-19）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Closed/)，新增 45 处译注。核对 4,638 份副本与上游 Git 对象，另核对 611 份批次原件。15 项测试通过。常规 CI 新增 Closed 目录中的 5 个目标，其余 15 份在译库内尚缺依赖。提交时本批均未验证编译，未运行 Comparator。下次从 Closed/ModuleDescent.lean 开始。
+- 第 0044 批（2026-12-19）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 48 处译注。核对 4,658 份副本与上游 Git 对象，另核对 631 份批次原件。15 项测试通过。常规 CI 新增 Closed/SubsetDimensionDrop.lean，其余 19 份在译库内尚缺依赖。提交时本批均未验证编译，未运行 Comparator。下次从 ClosedFamily/Gluing.lean 开始。
 
 ## 编译实测
 
@@ -113,6 +115,7 @@
 - [第 0037 批编译记录](validation/0037.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50456736515/job/155686884665)。固定工具链下 37 个目标均通过，包括本批 Cartesian 目录的 Sections。本批其余 19 份未验证。第 0011–0037 批共 491 份，36 份编译通过，455 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0040 批编译记录](validation/0040.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50468775493/job/155724783798)。固定工具链下 38 个目标均通过，包括本批的 ChangeOfLeftAdjoint。本批其余 19 份未验证。第 0011–0040 批共 551 份，37 份编译通过，514 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0042 批编译记录](validation/0042.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50477669164/job/155752600391)。固定工具链下 39 个目标均通过，包括本批的 ConditionIdeals。本批其余 19 份未验证。第 0011–0042 批共 591 份，38 份编译通过，553 份未验证。另有 RootAlias 通过。未运行 Comparator。
+- [第 0043 批编译记录](validation/0043.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50481220358/job/155763493977)。固定工具链下 44 个目标均通过，包括本批的 ConditionRepresentation、EmbeddingCartesianKernels、ImmersionFactorization、EmbeddingKernelIso、IdealParameter。本批其余 15 份未验证。第 0011–0043 批共 611 份，43 份编译通过，568 份未验证。另有 RootAlias 通过。未运行 Comparator。
 
 ## 核对与接续
 
@@ -152,7 +155,7 @@ python3 batch.py extract --upstream /path/to/math --prefix OAI/ --limit 10 --out
 
 在生成的 JSON 中填写每条注释的 `zh`。保留换行、空行、Markdown 结构、标识符、数式、链接与原有署名。遇到公式、数字或文字与声明不符时，先核对相应 Lean 代码，并记录歧义。不要改动原文或添加占位译文。
 
-- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0043 批结束时共核对 314 处，按合并空白后的英文全文去重为 11 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
+- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0044 批结束时共核对 314 处，按合并空白后的英文全文去重为 11 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
 - `keep` 非空时原样保留。许可头与正文混排、嵌套注释等特殊情形需单独复核。
 - 只含记号或代码的注释可以把 `zh` 留空，并在 `reason` 中填“纯公式”“纯符号”或“纯代码”。有可译正文时必须填写译文。
 - 原文件没有注释时，保留空的注释数组。写入时逐字节复制该文件。

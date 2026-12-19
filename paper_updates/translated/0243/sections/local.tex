@@ -1,0 +1,318 @@
+\section{局部搜索与有锚点的比较簇}
+\label{loc:section}
+
+我们先证明算法的两个分支都要用到的两条局部结论。几何论证对任意有限度量都适用。只有为了保证精确局部下降能在多项式时间内运行，
+才需要距离为有界整数的假设。规模有界的交换是局部搜索分析中的标准手段\cite[第~3.3--3.4 节]{Arya2004}。
+我们的加权比较改编自 Gupta 和 Tangwongsan 通过最近设施重新分配客户的证明\cite{GuptaTangwongsan2008}，
+同时要保护指定的代理。构造锚点的论证改编自文献\cite{CohenAddadSchwiegelshohn2017} 和\cite[第~4.1.1 节]{CGLSS2026} 中对不相交区域及流入客户的分析。
+对于一个未必最优的比较解，我们在本文需要的特定尺度假设下证明相应的误差界。
+
+\subsection{局部最优性与加权交换}
+
+固定整数 $r$，使 $1\le r\le |F|$。设集合 $S\subseteq F$ 的大小为 $r$。
+称它为\emph{宽度为 $5$ 的局部最优解}，
+如果没有任何一次移除至多五个设施并加入至多五个设施的交换能产生大小为 $r$ 且代价严格更小的集合。
+我们还使用结果非空且设施数小于 $r$ 的交换。对于这样得到的任一集合，可以放回一些已移除的设施，将其补足至大小 $r$，
+而不增加代价或交换宽度。
+
+\begin{lemma}[精确局部下降]
+\label{loc:descent}
+假设所有距离都是不超过 $B$ 的整数，其中 $B$ 以 $N=n+|F|$ 的某个固定多项式为上界。
+从任意一个含 $r$ 个设施的非空初始集出发，可在多项式时间内找到宽度为 $5$、大小为 $r$ 的局部最优解，且代价不增加。
+\end{lemma}
+
+\begin{proof}
+枚举所有至多含五个设施的待移除集合及所有至多含五个设施的待加入集合，检查使剩余设施数恰为 $r$ 的那些交换。
+共有 $O(N^{10})$ 对集合，每次交换后的代价都可在多项式时间内算出。任取一种严格改进执行，然后重复上述过程。
+每个代价都是零与 $nB$ 之间的整数，故至多进行 $nB$ 次严格改进。
+
+为完整起见，考虑一次交换。其移除集为 $R\subseteq S$，加入集为 $A\subseteq F$，
+满足 $|R|,|A|\le5$，所得非空集合 $T=(S\setminus R)\cup A$ 的大小至多为 $r$。
+所有属于 $S\setminus T$ 的设施都在 $R$ 中，且 $|S\setminus T|\ge r-|T|$。
+任意放回其中 $r-|T|$ 个，就得到一个大小为 $r$ 的集合，它与 $S$ 相比仍至多移除五个、加入五个设施，
+代价至多为 $\operatorname{cost}(T)$。因此，最终的局部最优解也排除了这种形式的每一种改进交换。
+\end{proof}
+
+设 $O\subseteq F$ 是大小为 $h$ 的比较集，其中 $1\le h\le |S|$，
+并令 $P=\operatorname{cost}(O)>0$。分别对 $O$ 和 $S$ 固定就近分配，
+距离相等时用任意固定的规则决定。对 $i\in O$，用 $C_i$ 表示分配给它的客户集，并定义
+\[
+ n_i=|C_i|,\qquad
+ d_p^*=d(p,O),\qquad s_p=d(p,S),\qquad
+ P_i=\sum_{p\in C_i}d_p^*.
+\]
+用 $s(p)\in S$ 表示分配给客户的局部设施，于是 $d(p,s(p))=s_p$。允许 $C_i$ 为空。
+给定划分 $O=O_g\mathbin{\dot\cup}O_b$，定义
+\[
+ P_g=\sum_{i\in O_g}P_i,\quad P_b=\sum_{i\in O_b}P_i,\quad
+ S_g=\sum_{i\in O_g}\sum_{p\in C_i}s_p,\quad
+ S_b=\sum_{i\in O_b}\sum_{p\in C_i}s_p.
+\]
+对于每个好中心 $i\in O_g$，假设已经指定了代理 $\phi_i\in S$，且这些代理两两不同。令
+\[
+ D_g=\sum_{i\in O_g}\sum_{p\in C_i}d(p,\phi_i).
+\]
+
+\begin{lemma}[加权交换界]
+\label{loc:swap}
+在上述假设下，若 $S$ 是宽度为 $5$ 的局部最优解且 $u=6/5$，则
+\begin{equation}
+ S_b+uS_g\le (1+2u)P_b+uD_g.
+ \label{loc:strong-swap}
+\end{equation}
+从而
+\begin{equation}
+ \operatorname{cost}(S)\le uD_g+(1+2u)P_b.
+ \label{loc:swap-bound}
+\end{equation}
+特别地，对于任意比较集 $O$，只要其大小至多为 $|S|$，就有 $\operatorname{cost}(S)\le(17/5)P\le5P$。
+\end{lemma}
+
+\begin{proof}
+保护代理集 $\Phi=\{\phi_i:i\in O_g\}$，即下文的任何交换都不移除 $\Phi$ 的任何成员。
+记 $g=|O_g|$、$m=|O_b|$、$q=|S\setminus\Phi|$。由代理互异及 $h\le|S|$ 可得
+\[
+ q=|S|-g\ge h-g=m.
+\]
+若 $m=0$，则每个客户都能使用自己的代理，故 $S_g\le D_g$，两条不等式都成立。以下假设 $m>0$，特别地，存在未受保护的设施。
+
+对每个 $i\in O_b$，选择一个最近设施 $\nu(i)\in S$，使其到 $i$ 的距离最小。
+保留这一选择供重新分配客户时使用。另行定义一个像 $\psi(i)\in S\setminus\Phi$。
+若 $\nu(i)$ 未受保护，取 $\psi(i)=\nu(i)$；若 $\nu(i)$ 受保护，
+则任选一个未受保护的设施作为 $\psi(i)$。因此，组织交换所用的像未必是重新分配客户所用的最近设施。
+
+设 $a$ 是映射 $\psi$ 的非空原像类的个数。给每个大小为 $t$ 的类分配它的像设施，另加 $t-1$ 个辅助设施，
+这些辅助设施均未受保护，且都不是任何坏中心的像。不同类所分得的设施集可以选得两两不交，因为辅助设施的总需求量为 $m-a$，
+而可用数目为 $q-a\ge m-a$。把分配到这些集合中的设施称为槽位。
+
+我们给可行交换赋非负权。对于原像类 $I\subseteq O_b$，若其大小为 $t\le5$，则只作一次权为一的交换，
+移除它的 $t$ 个槽位，加入 $I$ 中的全部中心。对于大小为 $t>5$ 的类，
+对每个 $i\in I$ 和每个辅助槽位（共 $t-1$ 个），作一次移除该槽位并加入 $i$ 的交换，权为 $1/(t-1)$。
+这些交换的宽度至多为五。所得集合非空，大小至多为 $|S|$，即使所加入的设施本来就属于 $S$ 也如此。这里实际取集合的并，
+并可应用引理~\ref{loc:descent} 中关于补足集合的观察。因此，由局部最优性，每次交换的代价变化量均非负。
+
+对于每个坏中心，将它加入的交换的总权恰为一。分给大小至多为五的类的槽位，其移除权为一。在大小为 $t>5$ 的类中，
+像槽位从不移除，每个辅助槽位的移除权为
+\[
+ \frac{t}{t-1}\le\frac65=u.
+\]
+未分配的设施绝不移除。因此，$S$ 中每个设施的总移除权至多为 $u$。
+
+我们还需要一个保留性质。对于任一坏中心 $i$，在每次不加入它的交换中，事先为它选定的最近设施 $\nu(i)$ 都会留存。
+若 $\nu(i)$ 受保护，构造本身就保证了这一点。否则 $\nu(i)=\psi(i)$ 是 $i$ 所在类的像槽位。
+若小类的交换移除这个槽位，就会加入该类的全部中心，包括 $i$。大类的交换从不移除像槽位。其他类的槽位与之不交。
+这就证明了所述性质，包括 $O\cap S\ne\varnothing$ 的情形。
+
+考虑客户 $p\in C_i$，其中 $i\in O_b$。凡是加入 $i$ 的交换，都把 $p$ 分配给 $i$，
+代价变化量为 $d_p^*-s_p$。对于其他任何交换，只要可能，就保持原来的分配。若原设施被移除，
+则改用保留下来的设施 $\nu(i)$，它满足
+\begin{align*}
+ d(p,\nu(i))
+ &\le d_p^*+d(i,\nu(i))\\
+ &\le d_p^*+d(i,s(p))
+ \le 2d_p^*+s_p.
+\end{align*}
+因此，对 $p$ 而言，这些上界的加权和至多为
+\[
+ d_p^*-s_p+2u d_p^*.
+\]
+这里第一项用到加入总权为一。对于其余交换，我们用 $s(p)$ 的全部移除权作为其中移除权的上界，前者至多为 $u$，
+而额外计入的费用 $2d_p^*$ 非负。移除一个设施后立即将它加回去，只会减少计入这笔额外费用的需要。
+
+对于客户 $p\in C_i$，其中 $i\in O_g$，除非为它服务的设施被移除，否则保持原来的分配；若该设施被移除，
+就改用受保护的代理 $\phi_i$。由在 $S$ 中就近分配可得 $d(p,\phi_i)-s_p\ge0$，
+故该客户的加权代价变化量至多为 $u(d(p,\phi_i)-s_p)$。
+
+上述每种重新分配对于相应的交换都是可行的。将代价变化量的上界求和，并利用每次实际代价变化量均非负，得到
+\[
+ 0\le P_b-S_b+2uP_b+u(D_g-S_g).
+\]
+这就是式\eqref{loc:strong-swap}。由于 $u\ge1$，
+它又推出式\eqref{loc:swap-bound}。把所有中心都列为坏中心即得最后一个断言。
+\end{proof}
+
+\subsection{以任意固定精度构造锚点}
+
+当 $h\ge2$ 时，将比较中心的分离度定义为
+\[
+ \operatorname{sep}_i
+ =\min_{j\in O\setminus\{i\}}d(i,j),
+ \qquad \ell=|S|-h\ge0.
+\]
+在度量空间中，$\operatorname{sep}_i>0$。下一条定理是存在性定理，算法无须找出定理中的划分或代理。
+
+\begin{theorem}[锚点的构造]
+\label{loc:anchoring}
+设 $S$ 为宽度为 $5$ 的局部最优解，$O$ 为比较集，
+满足 $2\le h=|O|\le|S|$ 且 $P=\operatorname{cost}(O)>0$。假设 $b>0$ 满足
+\begin{equation}
+ b\left(\ell+
+   \bigl|\{i\in O:n_i\operatorname{sep}_i<b\}\bigr|\right)
+ \le10P.
+ \label{loc:scale-condition}
+\end{equation}
+对于每个固定的 $\mu\in(0,1]$，存在划分 $O=O_g\mathbin{\dot\cup}O_b$，
+并存在两两不同的代理 $\phi_i\in S$，分别对应于 $i\in O_g$，使得记 $m=|O_b|$ 时有
+\begin{equation}
+ \sum_{i\in O_g}\sum_{p\in C_i}d(p,\phi_i)
+ \le P_g+\mu P,
+ \qquad m\le C_\mu\frac{P}{b},
+ \label{loc:anchoring-conclusion}
+\end{equation}
+其中有限常数
+\begin{equation}
+ J_\mu=\left\lceil\frac{40}{\mu}\right\rceil,
+ \qquad
+ C_\mu=10+\frac{600}{\mu}\,2^{J_\mu-1}
+ \label{loc:anchoring-constant}
+\end{equation}
+仅依赖于 $\mu$。
+\end{theorem}
+
+\begin{proof}
+令
+\[
+ V_i=\sum_{p\in C_i}(s_p+d_p^*),\qquad
+ q_0=\bigl|\{i\in O:n_i\operatorname{sep}_i<b\}\bigr|.
+\]
+由引理~\ref{loc:swap} 中所有中心均为坏中心的情形可得
+\begin{equation}
+ \sum_{i\in O}V_i=\operatorname{cost}(S)+P\le6P.
+ \label{loc:V-bound}
+\end{equation}
+若 $n_i\operatorname{sep}_i<b$，则称该中心为\emph{短中心}。特别地，每个空比较簇的中心都是短中心。
+
+\paragraph{选取阈值。}令 $t_a=(\mu/100)2^{-a}$，其中 $0\le a<J_\mu$。
+在阈值 $t_a$ 下，将 $i$ 列为好中心当且仅当它不是短中心且 $V_i\le t_ab$。
+用 $m_a$ 表示这样得到的坏中心数。对于固定的非短中心 $i$，
+所有 $t_ab$ 值中严格小于 $V_i$ 的那些值构成等比数列的一个尾段，其和至多为 $2V_i$。因此，
+\begin{align}
+ \sum_{a=0}^{J_\mu-1}t_ab(m_a+\ell)
+ &\le 2(\mu/100)b(q_0+\ell)+2\sum_{i\in O}V_i\notag\\
+ &\le (12+\mu/5)P.
+ \label{loc:threshold-average}
+\end{align}
+第一项计入各个阈值下的短中心和盈余设施，第二项计入其余所有坏中心。由于 $J_\mu\ge40/\mu$ 且 $\mu\le1$，
+左边各加数的平均值至多为
+\[
+ \frac{\mu}{40}(12+\mu/5)P
+ \le\frac{61}{200}\mu P<\frac{\mu P}{2}.
+\]
+选取一个阈值 $t=t_a$，使相应项不超过这一平均值，并采用该阈值下的好、坏中心划分。于是
+\begin{equation}
+ tb(m+\ell)\le\frac{\mu P}{2},
+ \qquad 0<t\le\frac{\mu}{100}\le\frac1{100}.
+ \label{loc:selected-threshold}
+\end{equation}
+每个非短的坏中心均满足 $V_i>tb$。由式\eqref{loc:scale-condition} 和式\eqref{loc:V-bound} 得
+\[
+ m\le q_0+\frac{\sum_iV_i}{tb}
+ \le\left(10+\frac6t\right)\frac Pb
+ \le C_\mu\frac Pb.
+\]
+个数的界得证。
+
+\paragraph{代理的几何性质与拥挤球的个数。}对每个好中心 $i$，选择最近设施 $\phi_i\in S$，
+使其到 $i$ 的距离最小，并记 $r_i=d(i,\phi_i)$。这样的中心满足 $n_i>0$。
+对于每个 $p\in C_i$，由最近设施的选取和三角不等式可得 $r_i\le d(i,s(p))\le d_p^*+s_p$。
+因此
+\begin{equation}
+ n_ir_i\le V_i\le tb,
+ \qquad r_i\le t\operatorname{sep}_i.
+ \label{loc:proxy-distance}
+\end{equation}
+在环境度量空间中考虑开球
+\[
+ B_i=\{x:d(i,x)<\operatorname{sep}_i/4\},\qquad i\in O_g.
+\]
+它们各自包含相应的代理。这些球两两不交，因为对不同的 $i,j\in O$，二者的分离度都至多为 $d(i,j)$，
+故两球半径之和至多为 $d(i,j)/2$；若有一点同时属于两球，则与三角不等式矛盾。特别地，各代理互异。
+
+共有 $h-m$ 个好球和 $|S|=h+\ell$ 个局部设施。每个好球都至少包含一个局部设施。由于这些球互不相交，
+其中包含至少两个局部设施的球数至多为
+\[
+ |S|-(h-m)=m+\ell.
+\]
+称这些球为拥挤球。其他每个好球包含的局部设施恰好只有自己的代理。
+
+\paragraph{分配超额的计费。}我们把所有好簇中 $d(p,\phi_i)-d_p^*$ 的总和分成三部分来估计其上界。
+单个超额可以为负，只需要给出总和的上界。
+
+第一，对于球拥挤的好中心，三角不等式和式\eqref{loc:proxy-distance} 给出
+\[
+ \sum_{p\in C_i}\bigl(d(p,\phi_i)-d_p^*\bigr)
+ \le n_ir_i\le tb.
+\]
+因此拥挤球的总贡献至多为 $tb(m+\ell)$。
+
+第二，假设 $B_i$ 恰含一个局部设施，且 $p\in C_i$ 在 $S$ 中被分配给了 $\phi_i$ 以外的设施。
+该设施不在 $B_i$ 中，但可能在其边界上，故
+\[
+ d_p^*+s_p\ge d(i,s(p))\ge\operatorname{sep}_i/4.
+\]
+该客户的超额至多为
+\[
+ d(p,\phi_i)-d_p^*\le r_i
+ \le4t(d_p^*+s_p).
+\]
+对这些客户求和，得到的总和至多为 $4t\sum_iV_i$。
+
+第三，考虑仅含一个局部设施的球所对应的其余客户，即分配给了自己代理的客户。对这样的好中心 $i$，令
+\[
+ A_i=\{p\in C_i:s(p)=\phi_i\},\qquad
+ I_i=\{p\in D\setminus C_i:s(p)=\phi_i\}.
+\]
+我们断言
+\begin{equation}
+ \sum_{p\in A_i}(s_p-d_p^*)\le r_i|I_i|.
+ \label{loc:incoming-swap}
+\end{equation}
+如果 $i=\phi_i$，则左边为零。否则 $i\notin S$，因为一个已经属于 $S$ 的设施的最近设施就是其自身。
+把 $\phi_i$ 换成 $i$。将此前分配给 $\phi_i$ 的所有客户改派给 $i$，其他分配保持不变。
+对于 $A_i$ 中的客户，代价变化量为 $d_p^*-s_p$；对于 $I_i$ 中的每个流入客户，变化量至多为 $r_i$。
+由局部最优性可知 $0\le\sum_{p\in A_i}(d_p^*-s_p)+r_i|I_i|$，
+从而证明了式\eqref{loc:incoming-swap}。这也说明了为什么 $O$ 和 $S$ 有重叠时该论证仍无例外。
+
+对于 $p\in I_i$，设 $j\ne i$ 为分配给它的比较中心。从 $i$ 到 $j$ 且依次经过 $\phi_i$ 和 $p$ 的路径给出
+\[
+ d_p^*+s_p\ge d(i,j)-r_i
+ \ge(1-t)\operatorname{sep}_i.
+\]
+结合式\eqref{loc:proxy-distance}，可得这名流入客户所分担的费用至多为
+\[
+ r_i\le\frac{t}{1-t}(d_p^*+s_p).
+\]
+各代理互异，且局部分配已固定。因此，一名客户至多流入一个被计费的代理，
+对式\eqref{loc:incoming-swap} 求和可得第三部分的总贡献至多为 $\frac{t}{1-t}\sum_iV_i$。
+
+合并三部分即得
+\begin{align*}
+ D_g-P_g
+ &\le tb(m+\ell)+\left(4t+\frac{t}{1-t}\right)\sum_iV_i\\
+ &\le\frac{\mu P}{2}
+       +\left(24t+\frac{6t}{1-t}\right)P.
+\end{align*}
+由于 $t\le1/100<1/2$，最后一个括号中的量至多为 $36t\le(9/25)\mu<\mu/2$。
+这就证明了 $D_g\le P_g+\mu P$，证明完毕。整个过程中始终把空比较簇的中心计为坏中心，从无须除以 $n_i$。
+\end{proof}
+
+为证明主要的近似定理，以下专取 $\mu=1/100$，并使用绝对常数
+\begin{equation}
+ C_0:=C_{1/100}=10+60000\cdot2^{3999}.
+ \label{loc:main-count-constant}
+\end{equation}
+因此，$C_0$ 在选取后面的算法参数 $v$ 和 $L$ 之前就已固定。采用上述同一选择，
+定理~\ref{loc:anchoring} 给出 $D_g\le P_g+0.01P$ 和 $m\le C_0P/b$。
+在精细恢复定理中选取不同的固定 $\mu$，同一证明就能给出更小的固定代理误差。
+
+下面两个推论会派上用场。如果 $|S|=h$，则 $S$ 中不属于互异代理所成集合的设施恰有 $m$ 个，
+即使某些坏比较簇为空也如此。另外，如果上述主要情形的参数选择满足 $P_b\le P/10$，
+则引理~\ref{loc:swap} 给出
+\begin{equation}
+ \operatorname{cost}(S)
+ \le\frac65(P-P_b+0.01P)+\frac{17}{5}P_b
+ \le1.432P<1.6P.
+ \label{loc:small-bad-cost}
+\end{equation}
+最后，若把所有中心都列为坏中心，代理条件就自动满足，且 $m=h$。
+这样使用引理~\ref{loc:swap} 时无须任何分离假设，对 $h=1$ 也适用。

@@ -172,6 +172,61 @@ def numeric_cells(s):
     ]
 
 
+# 0243. The short prose annotations define distinct index sets, cases and
+# probability statements. Check their order before ordinary math tokenization.
+RECOVERY_ANNOTATIONS = {
+    " active": " 为活跃客户",
+    " assigned to ": " 分配给 ",
+    " bad": " 为坏中心",
+    " bad and ": " 为坏中心且 ",
+    " blue": " 为蓝色",
+    " for all ": " 对所有 ",
+    " good": " 为好中心",
+    " green": " 为绿色",
+    " inactive": " 为非活跃客户",
+    " is assigned to ": " 被分配给 ",
+    " red": " 为红色",
+    "always": "总是成立",
+    "and hence": "因而",
+    "client class": "客户类别",
+    "coefficient": "系数",
+    "coefficient calculation": "系数计算",
+    "failure parameter ": "失败参数 ",
+    "third menu": "第三个候选表",
+    "with probability at least ": "成立的概率至少为 ",
+}
+
+
+# In these clauses the second variable comes before the predicate in Chinese.
+# Match both indices literally to avoid accepting a change of client or rank.
+RECOVERY_CLAUSES = (
+    (r"j\text{ is already inactive before the step of }p",
+     r"j\text{ 在移除 }p\text{ 的步骤前已不活跃}"),
+    (r"j\text{ is removed in the same atomic step as }p",
+     r"j\text{ 与 }p\text{ 在同一原子步骤中被移除}"),
+    (r"j\in R\text{, rank }q\text{ in }R",
+     r"j\in R\text{，在 }R\text{ 中排名为 }q"),
+)
+
+
+def recovery_annotations(source, translated):
+    parts = re.compile(r"\\text\{([^{}]*)\}")
+    for eng, chn in RECOVERY_CLAUSES:
+        if eng in source or chn in translated:
+            if source.count(eng) != translated.count(chn):
+                raise ValueError("recovery clause or index changed")
+            translated = translated.replace(chn, eng)
+        source = source.replace(eng, "")
+    rest = translated
+    for eng, _ in RECOVERY_CLAUSES:
+        rest = rest.replace(eng, "")
+    if [RECOVERY_ANNOTATIONS.get(x) for x in parts.findall(source)] != parts.findall(rest):
+        raise ValueError("recovery index sets, cases or qualifications")
+    for eng, chn in RECOVERY_ANNOTATIONS.items():
+        translated = translated.replace(r"\text{" + chn + "}", r"\text{" + eng + "}")
+    return translated
+
+
 def features(s):
     # 0242. This annotation is itself the time inequality in the set
     # comprehension. Keep the relation along with its two operands.
@@ -742,6 +797,12 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if "figures/budget.tex" in en and "sections/strictness.tex" in en:
+            if name.startswith("sections/"):
+                try:
+                    b = recovery_annotations(a, b)
+                except ValueError as exc:
+                    errors.append([name, str(exc)])
         if split_report:
             if name == entry:
                 for mark in (r"\let\ReportTitle\@title", r"\let\ReportAuthor\@author",

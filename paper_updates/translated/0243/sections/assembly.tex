@@ -1,0 +1,159 @@
+\section{稳定性的两种情形与最终算法}
+\label{asm:section}
+
+现在将两种构造结合起来。区分两种情形仅用于分析候选解；算法在不知道任何最优代价的情况下计算全部候选解。
+
+\subsection{常数的选取}
+
+取 $C_0$ 如式~\eqref{loc:main-count-constant} 所示，令 $T=200C_0$，
+并取 $c=c(T)>0$ 如式~\eqref{str:constants} 所示。固定有理常数
+\begin{equation}\label{asm:constants}
+ \gamma=\min\{3/100,c/100\},\qquad
+ \xi=\varepsilon_0=\gamma/16,\qquad
+ \sigma=\gamma/4.
+\end{equation}
+特别地，$0<\gamma<1$。选择 $\varepsilon_0$ 就在调用外部的盈余构造之前固定了引理~\ref{pre:rounding} 中的多项式距离上界。
+选取 $v$ 如式~\eqref{sur:parameter-choices} 所示，然后选取 $N_*$ 及公共整数 $L$，
+如式~\eqref{sur:size-threshold} 及紧随其后的段落所述。因此
+\[
+ L=O(\log(N+2)),\qquad L\ge1,
+\]
+其中所有隐含常数均与输入无关。无论是 $C_0,T,c,\gamma,\xi$ 还是 $\varepsilon_0$ 都不依赖于 $L$。
+这一选取次序也考虑到了舍入距离上界中的固定系数。
+
+\begin{lemma}[一个敏感的基数]
+\label{asm:sensitive}
+假设 $k>2L$、$0<\xi\le1$，且
+\[
+ \operatorname{opt}_{k-2L}>(1+\xi)\operatorname{opt}_k.
+\]
+令 $\beta=\xi/(4L)$。存在一个整数 $h'$，满足 $k-2L<h'\le k$，使得
+\begin{equation}\label{asm:sensitive-ratios}
+ \operatorname{opt}_{h'-1}\ge(1+\beta)\operatorname{opt}_{h'},
+ \qquad
+ \operatorname{opt}_{h'}\le(1+\xi)\operatorname{opt}_k.
+\end{equation}
+对任一最优解 $O$，若其大小为 $h'$，代价为 $P=\operatorname{opt}_{h'}$，则每个比较簇都满足
+\begin{equation}\label{asm:separation}
+ n_i\operatorname{sep}_i\ge\beta P,
+ \qquad \operatorname{sep}_i=d(i,O\setminus\{i\}).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+在整数模型中，所有最优代价均为正。由于 $\log(1+\xi)\ge\xi/2$ 对 $0\le\xi\le1$ 成立，
+并且 $\log(1+\beta)<\beta$，故
+\begin{equation}\label{asm:product-bound}
+ (1+\beta)^{2L}<\exp(\xi/2)\le1+\xi.
+\end{equation}
+共 $2L$ 个比值 $\operatorname{opt}_{r-1}/\operatorname{opt}_r$（其中 $k-2L<r\le k$）的乘积大于 $1+\xi$。
+因此，至少有一个比值不小于 $1+\beta$。选取这样的指标中最大的一个 $h'$。往后的每个比值都小于 $1+\beta$，
+它们的乘积至多为 $(1+\beta)^{2L}<1+\xi$（空积为一）。
+这就证明了式~\eqref{asm:sensitive-ratios} 中的两个不等式。
+
+我们有 $h'\ge k-2L+1\ge2$。对于 $i\in O$，将其全部客户改派给 $O$ 中离它最近的另一个成员，
+保持其余分配不变。这就构造出一个有 $(h'-1)$ 个中心的解，
+代价至多为 $P+n_i\operatorname{sep}_i$。
+式~\eqref{asm:sensitive-ratios} 中第一个不等式给出 $P+n_i\operatorname{sep}_i\ge(1+\beta)P$，
+从而证明了式~\eqref{asm:separation}。特别地，该最优解没有空簇。
+\end{proof}
+
+\subsection{有界整数实例上的候选解}
+
+\begin{proposition}[整数实例的算法]
+\label{asm:integral}
+取上述常数，则对于每个 $0<\zeta<1$，存在一个随机化算法，它总是返回至多 $k$ 个设施，
+代价至多为 $5\operatorname{opt}_k$，并且以至少 $1-\zeta$ 的概率返回代价不超过下式的解。
+\begin{equation}\label{asm:integral-guarantee}
+ (2-\gamma)(1+\xi)\operatorname{opt}_k.
+\end{equation}
+当常数和多项式距离上界固定时，其运行时间为 $N$ 及 $\log(2/\zeta)$ 的多项式。
+\end{proposition}
+
+\begin{proof}
+计算一个宽度为 $5$ 的局部最优解 $S_k$，大小为 $k$，并保留它作为候选解。
+由引理~\ref{loc:descent} 和引理~\ref{loc:swap} 可知，所需时间为多项式量级，
+且 $\operatorname{cost}(S_k)\le5\operatorname{opt}_k$。
+保留的其他候选解也都满足预算，我们返回代价最低的候选解。
+
+若 $k\le2L$，则将定理~\ref{comp:recovery} 应用于 $S_k$，
+给定个数上界 $M_0=2L$ 及失败参数 $\zeta$。为了分析它，取一个大小为 $k$ 的最优解，并将所有簇列为坏簇。
+于是 $m=k\le M_0$，代理条件自动满足。
+恢复所得的代价至多为 $1.97\operatorname{opt}_k$ 的概率至少为 $1-\zeta$。
+由于 $1.97\le2-\gamma$，这就推出式~\eqref{asm:integral-guarantee}，
+也包括 $k=1$ 的情形。
+
+现在设 $k>2L$。计算命题~\ref{sur:low-sensitivity} 给出的候选解，目标为 $h=k-L$。此外，
+对每个整数 $h'$，只要 $k-2L<h'\le k$，就计算一个宽度为 $5$ 的局部最优解 $S_{h'}$，
+其大小为 $h'$，并应用定理~\ref{comp:recovery}，取
+\begin{equation}\label{asm:count-bound}
+ M_0=\left\lceil\frac{4C_0L}{\xi}\right\rceil,
+ \qquad\text{失败参数 }\zeta.
+\end{equation}
+这些调用只需算出的局部集合、$M_0$ 和 $\zeta$。它们在内部枚举未知的比较代价。其所有可行输出都至多有 $h'\le k$ 个中心。
+
+若 $\operatorname{opt}_{k-2L}\le(1+\xi)\operatorname{opt}_k$，
+则命题~\ref{sur:low-sensitivity} 给出如下代价上界
+\[
+ (2-c/100)(1+\xi)\operatorname{opt}_k
+ \le(2-\gamma)(1+\xi)\operatorname{opt}_k.
+\]
+这个结论是确定性的。
+
+否则，令 $h'$ 为引理~\ref{asm:sensitive} 所给的指标，取一个最优解 $O$，其大小为 $h'$，
+并令 $P=\operatorname{opt}_{h'}$、$b=\beta P$。
+局部集 $S_{h'}$ 相对于 $O$ 没有盈余。由式~\eqref{asm:separation} 可知，
+在尺度 $b$ 下没有短中心，故定理~\ref{loc:anchoring} 中尺度条件的左边为零。当容差为 $1/100$ 时，
+该定理给出互不相同的好中心代理，分配总代价至多为 $P_g+P/100$，并且
+\[
+ m\le C_0P/b=C_0/\beta=4C_0L/\xi\le M_0.
+\]
+因此，在这个特定的 $h'$ 处调用恢复算法，以至少 $1-\zeta$ 的概率得到如下代价上界
+\[
+ 1.97P\le1.97(1+\xi)\operatorname{opt}_k
+ \le(2-\gamma)(1+\xi)\operatorname{opt}_k.
+\]
+算法无须识别这个指标或相应的成功事件，因为它返回的最小值不会比这个候选解更差。只要求这一次调用成功，故无须为其他指标取并集界而蒙受损失。
+
+所给的两个个数上界均为 $O(\log(N+2))$。基数的选择至多有 $N$ 种。局部搜索及盈余构造只需多项式时间，
+而由定理~\ref{comp:recovery}，各次恢复调用也只需多项式时间。保留 $S_k$ 就保证了无条件的五倍近似界。
+\end{proof}
+
+\subsection{一般度量与期望保证}
+
+\begin{proof}[定理~\ref{main:theorem} 的证明]按照第~\ref{pre:section} 节的方法处理初等情形和最优值为零的情形。
+应用引理~\ref{pre:rounding}，
+采用固定的 $\varepsilon_0=\gamma/16$ 和命题~\ref{asm:integral} 中的算法。成功时，
+在原有理度量上的近似因子至多为
+\[
+ (2-\gamma)(1+\xi)(1+\varepsilon_0)
+  =(2-\gamma)(1+\gamma/16)^2
+  \le2-\gamma/2.
+\]
+对最后一个不等式，展开乘积即得
+\[
+ (2-\gamma)(1+\gamma/16)^2
+ =2-\frac34\gamma-\frac{15}{128}\gamma^2
+                  -\frac1{256}\gamma^3
+ \le2-\gamma/2.
+\]
+转移后的无条件上界为 $5(1+\varepsilon_0)\operatorname{opt}_k<6\operatorname{opt}_k$。
+
+对给定的固定参数 $a>0$，选取一个有理的失败参数
+\[
+ 0<\zeta\le\min\{(N+2)^{-\lceil a\rceil},\gamma/24\}.
+\]
+它的比特长度为多项式量级，并且 $\log(2/\zeta)=O_a(\log(N+2))$，其中常数固定。
+在所有舍入猜测中原代价最低的候选解不劣于猜对时的候选解。因此，
+其代价超过 $(2-\gamma/2)\operatorname{opt}_k$ 的概率至多为 $\zeta\le(N+2)^{-a}$。
+由于 $\sigma=\gamma/4$，这就证明了所断言的概率界。最后，按这一成功事件是否发生将期望分开计算，
+并利用无条件代价界，得到
+\[
+ \mathbb E\operatorname{cost}(S)
+ \le (2-\gamma/2)\operatorname{opt}_k
+              +6\zeta\operatorname{opt}_k
+ \le(2-\gamma/4)\operatorname{opt}_k
+ =(2-\sigma)\operatorname{opt}_k.
+\]
+每个候选解都是大小至多为 $k$ 的实际设施集。如归约、抽样及补全的证明所示，所有枚举和算术运算的比特复杂度均为多项式量级。定理得证。
+\end{proof}

@@ -1,0 +1,327 @@
+\section{少数簇没有锚点时的更精细恢复}
+\label{ref:section}
+
+当代理误差很小时，可以对恢复构造作更精细的分析。要使运行时间仍为多项式量级，坏簇数仍须至多为对数量级。
+本节始终采用第~\ref{pre:section} 节定义的、具有多项式上界的正整数距离表示，并记 $N=|D|+|F|$。
+
+本节证明引言中陈述的定理~\ref{ref:recovery}。
+这一近似因子已见于文献\cite[第~2.3 节]{CGKLL2019} 的固定参数可解算法。
+我们这里的任务是在明确的代理承诺下得到这一因子，同时使运行时间对坏簇数仅呈单指数依赖。
+证明使用与第~\ref{sam:section} 至第\ref{comp:section} 节相同的抽样试验及补全算法，
+另辅以两阶段引导过程和更精细的客户费用计算。
+
+
+我们沿用记号 $P_i=\sum_{p\in C_i}d_p^*$，并令 $\bar d_i=P_i/n_i$，
+这里要求 $n_i>0$。空簇的平均距离为零，且下文对它定义的所有近客户集都为空。固定
+\begin{equation}\label{ref:parameters}
+ a_1=1+\mu,\qquad a_2=\frac32,\qquad
+ q=1-\frac1{a_1}=\frac{\mu}{1+\mu},\qquad
+ \kappa=\mu^3,
+ \qquad \frac1e<\theta\le\frac1e+\mu,
+\end{equation}
+其中 $\theta$ 为有理数。对 $z\in\{1,2\}$，定义
+\[
+ N_i^z=\{p\in C_i:d_p^*\le a_z\bar d_i\}.
+\]
+处理输入之前即固定上述全部参数。上述 $\theta$ 的选取符合引理~\ref{comp:partition-max} 的要求，
+相应的补全保证见定理~\ref{comp:completion}。
+
+\subsection{带两条停止规则的引导过程}
+
+暂设 $m>0$，并令
+\[
+ S_0=S\setminus\{\phi_i:i\ \mathrm{good}\},\qquad |S_0|=m.
+\]
+与抽样构造一样，一个状态由已删除的原中心集 $Q\subseteq S_0$ 及若干个球组成，
+这些球以一个由互异坏中心构成的集合 $A$ 为指标。对于 $i\in A$，
+相应的球有代表点 $w_i\in C_i$、半径 $R_i$，以及一个虚设叶子 $\delta_i$，它接在 $w_i$ 上，
+边长为 $R_i$。记 $r_i=d(w_i,i)=d(w_i,O)$，并令
+\[
+ H=(S\setminus Q)\cup\{\delta_i:i\in A\}\cup\{\delta_\infty\},
+ \qquad B=\{i:i\ \mathrm{bad}\}\setminus A.
+\]
+这里 $\delta_\infty$ 是抽样构造中距离为直径的永久虚设点。可计算的尺度和正确半径的保证为
+\begin{equation}\label{ref:radius}
+ \begin{split}
+ r^0(w)&=\min\{z\ge0:
+       z|\{p\in D:d(w,p)\le z\}|\ge P/m\},\\
+ r_i&\le R_i\le(1+\kappa)r_i+\kappa r^0(w_i).
+ \end{split}
+\end{equation}
+涉及原中心的每次分配都用同一个固定次序打破平局，新虚设点依次接在该次序末尾。
+用 $J_s(H)$ 表示分配给 $s\in S\setminus Q$ 的客户集。这些分配由状态确定，
+而 $S_0,A,B$ 究竟由哪些成员组成，只有引导过程才要用到。
+
+\begin{lemma}[两阶段终止状态]
+\label{ref:two-stage}
+盲抽样过程至多运行 $2m$ 步并保留所有前缀，它以至少 $\exp(-O_\mu(m))$ 的概率产生具有下述性质的一个前缀。
+
+存在一个较早的前缀 $H^0$，其已覆盖集为 $A^1$，剩余坏中心集为 $B^0$，此时的已删除集已经是最终的集合 $Q$。令
+\[
+ R^*=S_0\setminus Q,\qquad
+ J^0=\bigcup_{s\in R^*}J_s(H^0),\qquad
+ T_i=\sum_{p\in N_i^1}d(p,H^0)\quad(i\in B^0).
+\]
+则
+\begin{equation}\label{ref:first-stop}
+ \sum_{i\in B^0}T_i\le\kappa P,
+ \qquad \sum_{p\in J^0}d(p,H^0)\le\kappa P.
+\end{equation}
+对每个非空簇 $i\in B^0$，定义 $f_i=|C_i\cap J^0|/n_i$。
+在 $H^0$ 之后加入的所有球对应于集合 $A^2\subseteq\{i\in B^0:n_i>0,\ f_i<1/3\}$，
+且其代表点属于 $N_i^2$；与 $A^1$ 对应的代表点属于 $N_i^1$。
+在最终前缀处令 $A=A^1\cup A^2$、$B=B^0\setminus A^2$ 及 $J=\bigcup_{s\in R^*}J_s(H)$。
+有
+\begin{equation}\label{ref:second-stop}
+ J\subseteq J^0,\qquad
+ \sum_{p\in J}d(p,H)\le\kappa P,\qquad
+ \sum_{\substack{i\in B:n_i>0\\ f_i<1/3}}
+       \sum_{p\in N_i^2}d(p,H)\le\kappa P.
+\end{equation}
+每个球都满足式~\eqref{ref:radius}，而全体球满足
+\begin{equation}\label{ref:radius-sum}
+ \sum_{i\in A}n_i r^0(w_i)\le\frac{11}{2}P.
+\end{equation}
+算法无须识别这个较早的前缀及定义它的条件。
+\end{lemma}
+
+\begin{proof}
+证明在同一个盲抽样过程中指定一个引导过程。对于每个指定的模式和合格客户集，引导过程依照实际分布在该事件下的条件分布抽样，
+并使用引理~\ref{sam:radius-budget} 所指定的正确半径表条目。在第一阶段的一个状态处，记
+\[
+ T(H)=\sum_{i\in B}\sum_{p\in N_i^1}d(p,H),\qquad
+ I(H)=\sum_{s\in S_0\setminus Q}\sum_{p\in J_s(H)}d(p,H).
+\]
+若 $T(H)>\kappa P$，引导过程选择加球步骤，要求抽中的客户属于某个 $N_i^1$，相应的 $i\in B$。
+若 $T(H)\le\kappa P$ 但 $I(H)>\kappa P$，则选择移除步骤，
+要求抽中的客户被分配给 $S_0\setminus Q$ 的某个成员。一旦这两个量都不超过相应的上界，就结束本阶段。
+
+下面给出应用一般引导过程引理所需的概率界。
+引理~\ref{sam:near-clients} 对每个非空的未覆盖簇给出 $|N_i^1|\ge qn_i$，故
+\begin{equation}\label{ref:near-bound}
+ d(i,H)\le a_1\bar d_i+
+       \frac{\sum_{p\in N_i^1}d(p,H)}{qn_i}.
+\end{equation}
+事实上，取 $N_i^1$ 中到 $H$ 距离最小的成员，再利用三角不等式即可。对一个未覆盖簇中的所有客户将所得的界求和，得到
+\[
+ \sum_{p\in C_i}d(p,H)
+ \le(1+a_1)P_i+\frac1q\sum_{p\in N_i^1}d(p,H).
+\]
+好簇的客户有各自的代理可用。已覆盖簇的客户可用该簇的虚设点，
+距离至多为 $d_p^*+(2+\kappa)a_2\bar d_i+\kappa r^0(w_i)$。
+两个阶段中用到的每个代表点都满足 $r_i\le a_2\bar d_i$，
+故由引理~\ref{sam:computable-radius}，最后那些半径项之和至多为 $(11/2)\kappa P$。
+因此，在整个第一阶段，总抽样权重 $W(H)=\sum_{p\in D}d(p,H)$ 满足如下便于使用的界
+\begin{equation}\label{ref:weight}
+ W(H)\le 6P+T(H)/q.
+\end{equation}
+例如，在加上代理误差和半径误差之前，簇代价的系数至多为 $1+(2+\kappa)a_2$，
+并且 $1+(2+\kappa)a_2+\mu+(11/2)\kappa<6$ 对 $0<\mu\le1/4$ 成立。
+
+该过程按上述权重成比例地抽样，并以 $1/2$ 的概率选择相应的模式。当 $T(H)>\kappa P$ 时，引导过程指定的联合事件的概率至少为
+\[
+ \frac{T(H)}{2(6P+T(H)/q)}
+ \ge \rho_\mu:=\frac{\kappa}{2(6+\kappa/q)}>0.
+\]
+当只有关于移除的条件不成立时，由式~\eqref{ref:weight}，相应联合事件的概率有同样的下界。
+总权重为零时已满足两个停止条件。把第一次停止时的状态称为 $H^0$，并使用引理陈述中的记号，
+就证明了式~\eqref{ref:first-stop}。
+
+第二阶段中，引导过程不再删除原中心。利用 $H^0$ 固定合格中心，
+它们恰为所有对应簇非空且属于 $i\in B^0$、满足 $f_i<1/3$ 的中心。
+只要式~\eqref{ref:second-stop} 中最后一个和超过 $\kappa P$，引导过程就加一个球，
+其代表点属于 $N_i^2$，其中 $i$ 是一个仍未覆盖的合格中心。在 $H^0$ 之后，所有参照距离都只会减小，因此
+\[
+ W(H)\le W(H^0)\le(6+\kappa/q)P.
+\]
+于是指定的联合事件的概率仍至少为 $\rho_\mu$。该阶段结束时便得到式~\eqref{ref:second-stop} 中最后一个不等式。
+
+本阶段中参照集只会扩大，且原有选择之间的次序固定。一个原先被分配到固定集合 $R^*$ 以外的客户，
+不会因增加选择而转为分配到其中。因此 $J\subseteq J^0$，再由距离的单调性，
+就得到式~\eqref{ref:second-stop} 中的内部代价界。
+
+在两个阶段中，每一步或者删除 $S_0$ 的一个新成员，或者覆盖一个新的坏中心。故总共至多有 $2m$ 步。
+阶段转换时所有叶子均予保留。因此，可对整条轨迹一次性应用引理~\ref{sam:radius-budget}；
+其中对不交球的摊还分析控制了两个阶段中代价高的半径表下标之和。正确半径满足式~\eqref{ref:radius}，
+而由引理~\ref{sam:computable-radius} 可得式~\eqref{ref:radius-sum}，
+因为 $a_1\le a_2=3/2$。刚刚证明的联合进展概率界与总体半径预算满足引理~\ref{sam:probability} 的假设。
+该引理给出所断言的 $\exp(-O_\mu(m))$ 的概率。特别地，引导过程可以利用未观测的状态 $H^0$ 切换阶段。
+实际过程仍照常抽样、选择模式并保留每个前缀。
+\end{proof}
+
+\subsection{补全费用}
+
+固定引理~\ref{ref:two-stage} 所给的一个成功终止状态。应用定理~\ref{comp:completion}，
+使用参数 $\theta$ 以及该定理中定义的替代函数 $\Psi$。在由球内设施的副本组成的各部分中，
+比较方案的选择为 $X^*=\{(i,i):i\in A\}$，距离按相应的原设施计算。以颜色与标号选择成功为条件，
+算法返回一个基数至多为 $h$ 的解，其期望代价至多为
+\begin{equation}\label{ref:completion-bound}
+ 2I+\sum_{p\in J}c_p+\sum_{p\notin J}b_p,
+ \qquad I=\sum_{p\in J}d(p,H),
+\end{equation}
+其中对 $p\in C_i$，有
+\[
+ c_p=
+ \begin{cases}
+   d(p,\phi_i),&i\ \mathrm{good},\\
+   d_p^*+\theta(r_i+R_i),&i\in A,\\
+   d_p^*,&i\in B,
+ \end{cases}
+ \qquad
+ b_p=\theta d(p,H)+(1-\theta)
+       \min\{d(p,H),d(p,X^*)\}.
+\]
+和往常一样，到空集的距离为 $+\infty$。保留 $b_p$ 的精确表达式，就可以对两组已覆盖簇作不同的估计。
+
+\begin{lemma}[精细费用界]
+\label{ref:charges}
+对于上述终止状态，式~\eqref{ref:completion-bound} 中的代价界至多为
+\begin{equation}\label{ref:explicit-bound}
+ \left(1+2\theta a_1+\mu+11\kappa+\frac\kappa q\right)P
+ \le (1+2/e+6\mu)P.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对于每个簇，用 $C_i^{\mathrm{chg}}$ 表示该簇中 $c_p$ 各项在 $J$ 上的和与 $b_p$ 各项在 $J$ 以外的和相加所得的总量。
+我们先计算这些费用，再计入 $2I$。
+
+\paragraph{好簇。}相应代理仍在 $H$ 中，故 $b_p\le d(p,H)\le d(p,\phi_i)$。
+结合 $c_p$ 的定义可知，好簇的总费用至多为 $P_g+\mu P$。
+
+\paragraph{第一阶段覆盖的簇。}对于 $i\in A^1$，比较方案的选择 $X^*$ 提供了中心 $i$，
+而相应的虚设点给出 $d(p,H)\le d_p^*+r_i+R_i$。因此，
+两类客户费用均至多为 $d_p^*+\theta(r_i+R_i)$。由于 $r_i\le a_1\bar d_i$，有
+\begin{equation}\label{ref:first-covered}
+ C_i^{\mathrm{chg}}
+ \le (1+2\theta a_1)P_i
+       +\theta\kappa a_1P_i
+       +\theta\kappa n_i r^0(w_i).
+\end{equation}
+
+\paragraph{第二阶段覆盖的簇。}对非空的 $i\in A^2$，
+令 $x_i=|C_i\cap J|/n_i\le f_i<1/3$。在 $J$ 上使用球所给出的费用，
+其中 $r_i\le a_2\bar d_i$。在 $J$ 以外，
+利用中心 $i$（由 $X^*$ 提供）及式~\eqref{ref:near-bound} 在第一阶段的状态 $H^0$ 处给出的估计，
+有
+\[
+ b_p\le d_p^*+\theta\left(a_1\bar d_i+\frac{T_i}{qn_i}\right).
+\]
+于是
+\begin{align}
+ C_i^{\mathrm{chg}}
+ &\le P_i+\theta\bigl(2a_2x_i+(1-x_i)a_1\bigr)P_i
+       +\theta\kappa a_2x_iP_i
+       +\theta\kappa x_in_i r^0(w_i)
+       +\frac{\theta(1-x_i)T_i}{q}\notag\\
+ &\le (1+2\theta)P_i
+       +\theta\kappa a_2x_iP_i
+       +\theta\kappa x_in_i r^0(w_i)
+       +\frac{T_i}{q}.
+ \label{ref:second-covered}
+\end{align}
+最后一个不等式用到了 $2a_2-a_1=2-\mu>0$ 以及
+\begin{equation}\label{ref:second-coefficient}
+ 2a_2x_i+(1-x_i)a_1
+ \le 3f_i+(1-f_i)(1+\mu)
+ \le \frac53+\frac{2\mu}{3}\le2.
+\end{equation}
+特别地，在估计这一系数时，用到了第一次停止时的比例和包含关系 $J\subseteq J^0$。
+
+\paragraph{满足 $f_i\ge1/3$ 的其余簇。}对于 $J$ 中的客户，费用为 $d_p^*$。
+对于 $J^0\setminus J$ 中的客户，有 $b_p\le d(p,H)\le d(p,H^0)$。
+对于至多 $(2/3)n_i$ 个不属于 $J^0$ 的客户，
+利用 $b_p\le d(p,H)\le d_p^*+a_1\bar d_i+T_i/(qn_i)$。因此
+\begin{equation}\label{ref:uncovered-large}
+ C_i^{\mathrm{chg}}
+ \le \left(1+\frac23a_1\right)P_i+\frac{T_i}{q}+E_i^+,
+ \qquad
+ E_i^+=\sum_{p\in C_i\cap(J^0\setminus J)}d(p,H^0).
+\end{equation}
+在这组簇上，$E_i^+$ 之和至多为 $\kappa P$，这是由式~\eqref{ref:first-stop} 得到的。
+
+\paragraph{满足 $f_i<1/3$ 的其余簇。}同样，$J$ 中客户的费用为 $d_p^*$。
+对于不属于 $J$ 而属于 $N_i^2$ 的客户，保留基础界 $b_p\le d(p,H)$。
+其余每个不属于 $J$ 的客户都有 $d_p^*>a_2\bar d_i$，因而
+\[
+ b_p\le d_p^*+a_1\bar d_i+\frac{T_i}{qn_i}
+ \le\left(1+\frac23a_1\right)d_p^*+\frac{T_i}{qn_i}.
+\]
+于是
+\begin{equation}\label{ref:uncovered-small}
+ C_i^{\mathrm{chg}}
+ \le\left(1+\frac23a_1\right)P_i+\frac{T_i}{q}+E_i^-,
+ \qquad
+ E_i^-=\sum_{p\in (C_i\cap N_i^2)\setminus J}d(p,H).
+\end{equation}
+在这些余下的合格簇上，$E_i^-$ 之和至多为 $\kappa P$，
+这是由式~\eqref{ref:second-stop} 得到的。空簇的费用为零，无须作以上任何除法。
+
+\paragraph{对各项误差只求和一次。}每个坏簇的主要系数均以 $1+2\theta a_1$ 为上界，
+这由 $a_1\ge1$ 和 $\theta>1/e>1/3$ 得到。
+形如 $T_i/q$ 的项在式~\eqref{ref:second-covered}、式\eqref{ref:uncovered-large} 和式~\eqref{ref:uncovered-small} 中涉及的是 $B^0$ 的互不相交的子集。
+因此，它们的总和至多为 $\kappa P/q$。
+式~\eqref{ref:first-covered} 及式\eqref{ref:second-covered} 中的半径误差合计至多为
+\[
+ \theta\kappa\left(
+   a_1\sum_{i\in A^1}P_i+a_2\sum_{i\in A^2}x_iP_i
+   +\sum_{i\in A^1}n_i r^0(w_i)
+   +\sum_{i\in A^2}x_in_i r^0(w_i)\right)
+ \le 7\theta\kappa P\le7\kappa P.
+\]
+这里对整体使用了 $a_1\le a_2=3/2$、$x_i\le1$ 及式~\eqref{ref:radius-sum}。
+两项可忽略的基础代价之和贡献至多 $2\kappa P$，并且 $2I\le2\kappa P$。将这些界与代理误差合在一起，
+就证明了式~\eqref{ref:explicit-bound} 中第一个表达式给出的界。
+
+最后，由式~\eqref{ref:parameters} 可得
+\[
+ 2\theta a_1+\mu+11\kappa+\frac\kappa q
+ \le \frac2e+\left(3+\frac2e\right)\mu
+                +3\mu^2+12\mu^3
+ \le \frac2e+6\mu.
+\]
+在最后一步中，由 $\mu\le1/4$ 得到 $3\mu^2+12\mu^3\le(3/2)\mu$，
+且 $3+2/e+3/2<6$。特别地，抽样和半径的累积误差为 $O(\kappa+\kappa/q)P=O(\mu^2)P$；
+线性误差来自代理、$a_1-1$ 及 $\theta-1/e$。
+\end{proof}
+
+\subsection{解的提取、运行时间与适用范围}
+
+\begin{proof}[定理~\ref{ref:recovery} 的证明]算法保留 $S$ 作为可行候选解。
+当 $m=0$ 时，由式~\eqref{ref:proxy-hypothesis} 可知 $\operatorname{cost}(S)\le(1+\mu)P$，
+已足以得到结论。对于 $m>0$，先考察猜对 $P$ 和 $m$ 的分支。
+引理~\ref{ref:two-stage} 以至少 $\exp(-O_\mu(m))$ 的概率产生一个合适的前缀。
+在每个前缀处都尝试补全。定理~\ref{comp:completion} 以 $\exp(-O(m))$ 的概率提供所需的颜色和标号，
+且始终遵守基数界。以这些选择为条件，引理~\ref{ref:charges} 给出
+\[
+ \mathbb E[\operatorname{cost}(\widehat S)]
+ \le(1+2/e+6\mu)P
+ \le(1+2/e+\varepsilon/2)P.
+\]
+由于代价非负，利用马尔可夫不等式可知，达到所述目标的条件概率至少为
+\[
+ 1-\frac{1+2/e+\varepsilon/2}{1+2/e+\varepsilon}
+ =\frac{\varepsilon}{2(1+2/e+\varepsilon)}>0
+\]
+因此，一次完整试验以 $\exp(-O_{\mu,\varepsilon}(m))$ 的概率成功。
+
+若 $\Delta$ 是缩放后的输入中最大的距离，则未知整数 $P$ 属于 $\{1,\ldots,n\Delta\}$。
+尝试所有这些值以及所有 $m\le\min\{h,\lfloor L_0\log N\rfloor\}$。
+由引理~\ref{sam:computable-radius} 和引理~\ref{sam:radius-budget}，
+抽样候选表有限，且比特复杂度为多项式量级。整个轨迹上的单指数概率损失已经计入。
+每次补全所需的工作量为 $\exp(O(m))\operatorname{poly}(N)$，这里 $\theta$ 固定，
+见定理~\ref{comp:completion}。
+把试验重复 $\exp(O_{\mu,\varepsilon}(L_0\log N))\log(1/\zeta)$ 次，
+必要时增大常数，就能使失败概率至多为 $\zeta$。因此，在参数固定时，所有枚举、重复试验和前缀补全总共只需多项式时间。
+取代价最低的可行候选解即可，无须识别成功的引导过程、停止状态、染色或比较解。
+\end{proof}
+
+只要带参数的锚点构造定理的假设成立，该定理就能提供定理~\ref{ref:recovery} 所需的代理精度。具体地，
+定理~\ref{loc:anchoring} 给出误差 $\mu P$，坏中心数至多为 $C_\mu P/b$，其中有限常数为
+\[
+ C_\mu=10+\frac{600}{\mu}\,2^{\lceil40/\mu\rceil-1}.
+\]
+因此，若 $P/b=O(\log N)$，则其输出满足所需的对数界，其中常数依赖于 $\mu$。
+当 $h=O(\log N)$ 时，把所有比较簇都列为坏簇也能满足假设。主要论证中低敏感性的部分没有为这个坏簇数提供对数界。因此，
+该部分的保证仍为那里所证明的比 $2$ 小一个固定量的近似因子。
+定理~\ref{ref:recovery} 在式~\eqref{ref:proxy-hypothesis} 的适用范围内加强了恢复部分的结论。
