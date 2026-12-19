@@ -261,6 +261,69 @@ def fourier_sectors(diagram):
         raise ValueError("Fourier sector legend changed")
 
 
+def depth_five_annotations(source, translated):
+    """0261. Check complete annotated formulas, including parity and layer membership."""
+    glosses = {
+        '\\text{ positive semidefinite}': '\\text{ 为半正定矩阵}',
+        '\\text{ even}': '\\text{ 为偶数}',
+        '\\text{ odd}': '\\text{ 为奇数}',
+        '\\text{ in }V': '\\text{ 属于 }V',
+        '\\text{ is in }V': '\\text{ 属于 }V',
+        'V\\text{ layers in }I': 'I\\text{ 中的 }V\\text{ 层}',
+        'U\\text{ layers in }I': 'I\\text{ 中的 }U\\text{ 层}',
+        '\\text{for every interval }I': '\\text{对每个区间 }I',
+    }
+    locators = {
+        'Section~2.2 of the linked author journal manuscript': '链接所指作者期刊稿第~2.2 节',
+        'Theorem~1 of the linked preprint': '链接所指预印本定理~1',
+        'Theorems~16 and~29 of the cited author version': '所引作者版本定理~16 和~29',
+        'Theorem~1.2 and Section~8.2 of the cited preprint': '所引预印本定理~1.2 和第~8.2 节',
+        'Theorem~1.4 and the following comparison': '定理~1.4 及其后的比较',
+        'Theorem~1': '定理~1',
+        'Theorem~1.1': '定理~1.1',
+        'Theorem~4.2': '定理~4.2',
+        'Theorem~10': '定理~10',
+        'Theorem~24': '定理~24',
+        'Corollary~1.3': '推论~1.3',
+        'Corollary~3': '推论~3',
+        'Corollary~4 and the following discussion': '推论~4 及其后的讨论',
+        'Definition~2.1 and Lemma~3.1': '定义~2.1 和引理~3.1',
+    }
+    diagrams = {
+        'Same neighboring types': '相邻类型相同',
+        'Different neighboring types': '相邻类型不同',
+        'Two independent labels\\\\$n^2$ choices': '两个独立的标号\\\\有 $n^2$ 种选择',
+        'All four labels equal\\\\$n$ choices': '四个标号全部相等\\\\有 $n$ 种选择',
+    }
+
+    def localize(math):
+        if not NOTE.search(math):
+            return math
+        normalized = math
+        for en, zh in glosses.items():
+            normalized = normalized.replace(en, zh)
+        return normalized
+
+    expected = MATH.sub(lambda m: localize(m[0]), source)
+    annotated = lambda s: [tokens(m[0]) for m in MATH.finditer(s) if NOTE.search(m[0])]
+    if annotated(expected) != annotated(translated):
+        raise ValueError("Depth five formula changed")
+    cites = re.compile(r"\\(citep?)\[([^\]]*)\]\{([^{}]+)\}")
+    if [(c, locators.get(" ".join(x.split())), k) for c, x, k in cites.findall(source)] != cites.findall(translated):
+        raise ValueError("Depth five citation changed")
+
+    def redraw(match):
+        tex = match[0]
+        for en, zh in diagrams.items():
+            tex = tex.replace(en, zh)
+        return tex
+
+    expected = TIKZ.sub(redraw, expected)
+    if TIKZ.findall(expected) != TIKZ.findall(translated):
+        raise ValueError("Depth five path pairing diagram changed")
+    return expected
+
+
 def height_three_annotations(source, translated):
     """0260. Check complete annotated formulas, including bounds and logical connectives."""
     glosses = {
@@ -1679,6 +1742,11 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"sections/04-moments.tex", "figures/pairings.tex", "sections/06-completion.tex"} <= en:
+            try:
+                a = depth_five_annotations(a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"figures/suffix-decoder.tex", "sections/decoder.tex", "sections/inner-split.tex"} <= en:
             try:
                 a = height_three_annotations(a, b)

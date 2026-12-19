@@ -1,0 +1,167 @@
+\section{路径类型和的上界}
+\label{sec:path-sum}
+
+现在估计式~\eqref{eq:moment-reduction}中和式的上界。在一个内部 $V$ 层，
+只有当相邻的两层类型都与该层相反时，坐标重合因子才可能很大。消去这些孤立位置并给端点因子作上界估计之后，
+剩下的和可用 $\mathcal D$ 型层的连续段数来控制。
+
+\begin{lemma}
+\label{lem:word-sum}
+对一切充分大的 $n$，采用式~\eqref{eq:balanced-schedule}的层排列和参数 $\alpha,\beta,\rho$（见式~\eqref{eq:parameters}）。
+对字 $\tau\in\{\mathcal N,\mathcal D\}^n$，用 $w(\tau)$ 表示其类型切换次数，
+用 $d_V(\tau),d_U(\tau)$ 分别计数两组变元中类型为 $\mathcal D$ 的位置，
+用 $N_V(\tau)$ 表示类型为 $\mathcal N$ 且属于 $V$ 组的位置集。
+对 $t\in N_V(\tau)$，用 $h_t$ 表示与第 $t$ 层相邻、且所关联的两个层均为 $\mathcal N$ 型的内部顶点数。
+存在绝对常数 $C$ 使得
+\begin{equation}\label{eq:word-sum}
+ \sum_{\tau\in\{\mathcal N,\mathcal D\}^n}
+ n^{-w(\tau)}\alpha^{-d_V(\tau)}\beta^{d_U(\tau)}
+ \prod_{t\in N_V(\tau)}\bigl(1+\alpha^{-1}n^{-h_t}\bigr)
+ \le \exp(C\sqrt n).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+将式~\eqref{eq:word-sum}左边的加项记为 $W(\tau)$。若一个位置是内部的 $V$ 层，
+类型为 $\mathcal N$，且其两个相邻位置均为 $\mathcal D$ 型，就称该位置为孤立位置。
+将每个孤立位置都改为 $\mathcal D$ 型，得到字 $F(\tau)$。没有两个 $V$ 层相邻，故它们的邻居都没有改变。
+由此可知，$F(\tau)$ 没有孤立位置，且 $h_t$ 在余下各 $\mathcal N_V$ 位置处的值不变。
+
+每个改变的位置在改变前都有 $h_t=0$。与之关联的两次切换消失，因子 $1+\alpha^{-1}$ 消失，
+同时引入一个因子 $\alpha^{-1}$。在不同位置消去的切换彼此不同，即使这些位置之间仅隔一个 $U$ 层也是如此。因此，
+若共有 $j$ 个位置发生改变，则
+\begin{equation}\label{eq:isolated-flip}
+ \frac{W(\tau)}{W(F(\tau))}
+ =\left(\frac{1+\alpha}{n^2}\right)^j.
+\end{equation}
+
+可以精确地计算原像数。对没有孤立位置的字 $y$，令 $E(y)$ 为所有满足下述条件的内部 $V$ 位置组成的集合，
+即位置本身及其两个邻居均为 $\mathcal D$ 型。
+将 $E(y)$ 中任意一个子集上的类型改为 $\mathcal N$ 型，即得到它的原像。这些位置互不相邻，它们的邻居不变，
+该操作恰好产生那些在施加 $F$ 时要改回去的孤立位置。因此
+\[
+ \sum_{\tau:F(\tau)=y}W(\tau)
+ =W(y)\left(1+\frac{1+\alpha}{n^2}\right)^{|E(y)|}
+ \le W(y)(1+2/n^2)^k,
+\]
+其中用到了 $0<\alpha<1$ 和 $|E(y)|\le k$。
+
+若字中没有孤立位置，则每个内部 $\mathcal N_V$ 位置都有 $h_t\ge1$。端点位置可能有 $h_t=0$。
+端点处至多有一个 $V$ 层，因为层排列以 $V$ 开始、以 $U$ 结束。因此
+\begin{equation}\label{eq:correction-removal}
+ \sum_\tau W(\tau)
+ \le (1+2/n^2)^k(1+\alpha^{-1})
+       (1+\alpha^{-1}/n)^k Z,
+ \qquad
+ Z=\sum_\tau n^{-w(\tau)}
+                 \alpha^{-d_V(\tau)}\beta^{d_U(\tau)}.
+\end{equation}
+这里已将最后一个和的求和范围从没有孤立位置的字扩大到所有字。
+由引理~\ref{lem:parameters}，$\alpha^{-1}\le\sqrt n$ 且 $k\le n/2$，
+故和式前的因子的对数至多为
+\[
+ \frac{2k}{n^2}+\log(1+\sqrt n)+\frac{k}{\sqrt n}
+ =O(\sqrt n).
+\]
+还须给出 $Z$ 的上界。称由 $\mathcal D$ 型位置组成的极大非空区间为该类型的一个连续段。每个内部连续段有两次切换，
+贡献 $n^{-2}$，而恰与一个端点相交的连续段有一次切换。我们将证明每个连续段的各层权重之积至多为 $n$ 乘以一个舍入因子。
+因此，计入切换的代价后，每个内部连续段留下一个 $n^{-1}$ 因子。
+
+$\alpha$ 与 $\beta$ 的关系使层权重的估计归结为两组层数之间的偏差。对连续若干层组成的区间 $I$，定义
+\[
+ d(I)=\#\{I\text{ 中的 }V\text{ 层}\}
+       -\rho\,\#\{I\text{ 中的 }U\text{ 层}\}.
+\]
+我们断言
+\begin{equation}\label{eq:interval-discrepancy}
+ d(I)\le1+\rho
+ \quad\text{对每个区间 }I,
+ \qquad d([n])=0.
+\end{equation}
+事实上，连续 $r$ 个完整块若从第 $j$ 块之后开始，就含 $r$ 个 $V$ 层和 $r+E$ 个 $U$ 层，其中
+\[
+ E=\left\lfloor\frac{(j+r)s}{k}\right\rfloor
+      -\left\lfloor\frac{js}{k}\right\rfloor,
+ \qquad |E-rs/k|<1.
+\]
+利用 $m=k+s$ 和 $\rho=k/m$，其偏差为
+\[
+ r-\rho(r+E)=\rho(rs/k-E)<\rho.
+\]
+跨越若干块的区间由相继的完整块组成，前面可能带有一个块的真尾段，后面可能带有另一个块的真首段。尾段只含 $U$ 层，偏差非正。
+首段至多含一个 $V$ 层，偏差至多为 $1$。包含在单个块内的区间的偏差也至多为 $1$。
+这就证明了式~\eqref{eq:interval-discrepancy}的第一个断言。
+第二个断言就是恒等式 $k-\rho m=0$。
+
+由引理~\ref{lem:parameters}，在一个 $\mathcal D$ 型连续段 $I$ 上，各层权重之积至多为
+\[
+ \alpha^{-\#V(I)}\beta^{\#U(I)}
+ \le \alpha^{-d(I)}\exp(C\#U(I)/b)
+ \le n\exp(C\#U(I)/b).
+\]
+对于最后一个不等式，$d(I)$ 的符号不会造成困难，因为
+\[
+ \alpha^{-d(I)}\le\alpha^{-(1+\rho)}
+ \le n^{(1+\rho)/2}\le n,
+\]
+这里用到了 $0<\alpha<1$、$\alpha\ge n^{-1/2}$ 和 $\rho<1$。各连续段互不相交，
+故其全部舍入因子的总贡献至多为 $\exp(Cn/b)$。
+
+考察一个混合字，即同时含有两种类型的字。设 $r$ 为其内部 $\mathcal D$ 型连续段数，$e$ 为其与端点相交的 $\mathcal D$ 型连续段数。
+混合字没有同时与两个端点相交的连续段，故 $e\in\{0,1,2\}$，且
+\[
+ w(\tau)=2r+e.
+\]
+共有 $r+e$ 个连续段。因此，计入切换因子后，它们的权重至多为
+\[
+ n^{-(2r+e)}n^{r+e}\exp(Cn/b)
+ =n^{-r}\exp(Cn/b).
+\]
+起始类型和切换位置集唯一确定一个字。所以，至多有 $2\binom{n-1}{2r+e}$ 个字具有给定的 $r,e$ 值。
+约定超出通常范围的二项式系数为零，则混合字对 $Z$ 的贡献至多为
+\[
+ \exp(Cn/b)\sum_{e=0}^2\sum_{r\ge0}
+             2\binom{n-1}{2r+e}n^{-r}
+ \le 6n^2\exp(\sqrt n+Cn/b).
+\]
+要看出最后一个不等式，对每个 $e\in\{0,1,2\}$ 用
+\[
+ \sum_{r\ge0}\binom{n-1}{2r+e}n^{-r}
+ \le \sum_{r\ge0}\frac{n^{r+e}}{(2r+e)!}
+ \le n^2\sum_{r\ge0}\frac{(\sqrt n)^{2r}}{(2r)!}
+ \le n^2\exp(\sqrt n).
+\]
+常值字 $\mathcal N^n$ 的权重为 $1$。另一个常值字的权重满足
+\[
+ \alpha^{-k}\beta^m
+ \le\alpha^{-k+\rho m}\exp(Cm/b)
+ =\exp(Cm/b).
+\]
+于是
+\[
+ Z\le\exp(Cn/b)\bigl(2+6n^2\exp(\sqrt n)\bigr)
+ =\exp(O(\sqrt n)),
+\]
+其中 $b=\Theta(n^{5/2})$。结合式~\eqref{eq:correction-removal}即证引理。
+\end{proof}
+
+\begin{proof}[命题~\ref{prop:imm}的证明（续）]将引理~\ref{lem:word-sum}应用于式~\eqref{eq:moment-reduction}得到
+\[
+ T_2\le D n^{2L}\mu^2(1+\beta)^m\exp(C\sqrt n)
+      \le D n^{2L}\mu^2\exp(C'\sqrt n),
+\]
+因为 $\beta\le2/\sqrt n$ 且 $m\le n$。由式~\eqref{eq:first-trace}，有
+\[
+ T\ge Dn^L\mu\exp(-C''n^{-1/2})>0.
+\]
+对于半正定矩阵 $H=F_f^*F_f$，对其非零特征值应用 Cauchy--Schwarz 不等式得到
+\[
+ (\tr H)^2\le\rank(H)\,\tr(H^2).
+\]
+由于 $T>0$ 且 $\rank(H)=\rank(F_f)=R(f)$，由两个矩的界推出
+\[
+ R(f)\ge\frac{T^2}{T_2}
+       \ge D\exp(-C'''\sqrt n).
+\]
+这正是命题~\ref{prop:imm}的断言。
+\end{proof}

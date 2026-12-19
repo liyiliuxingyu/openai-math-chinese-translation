@@ -1,0 +1,314 @@
+\section{迭代矩阵乘法的迹矩}
+\label{sec:moments}
+
+现在选取层的划分，并证明对应的混合算子在迭代矩阵乘法上具有很大的秩。参数仍取式~\eqref{eq:parameters}中的值。
+沿矩阵乘积按以下次序安排两组层
+\begin{equation}
+  VU^{\ell_1}\,VU^{\ell_2}\cdots VU^{\ell_k},
+  \qquad
+  \ell_i=1+\left\lfloor\frac{is}{k}\right\rfloor
+             -\left\lfloor\frac{(i-1)s}{k}\right\rfloor.
+  \label{eq:balanced-schedule}
+\end{equation}
+当 $n$ 充分大时，有 $0<s/k<1$，故每个 $\ell_i$ 都等于一或二。它们的和为 $k+s=m$。因此，
+这个字恰有 $k$ 层属于 $V$，有 $m$ 层属于 $U$，且没有两个 $V$ 层相邻。
+每一层的全部 $n^2$ 个变元都归入相应的组，包括首、尾两个矩阵中未出现在乘积的 $(1,1)$ 元中的变元。
+
+置 $f=\IMM_{n,n}$，$L=n-1$。路径 $P$ 是一个序列 $(p_0,\ldots,p_n)$，
+满足 $p_0=p_n=1$ 且 $p_1,\ldots,p_{n-1}\in[n]$。它在第 $t$ 层的坐标为
+\[
+  E_t(P)=x^{(t)}_{p_{t-1},p_t}.
+\]
+共有 $n^L$ 条路径，$f$ 是对所有路径的各层坐标之积求和所得的多项式。特别地，$f$ 的双次数为 $(k,m)$，
+故其有限维映射 $F_f$ 是完整算子 $T_f=f(\partial_V,U)$ 在 $\HH_V(a)\otimes\HH_U(b)$ 上的限制。
+
+\begin{proposition}
+\label{prop:imm}
+在 $\C$ 上，对式~\eqref{eq:balanced-schedule}给出的划分，存在绝对常数 $C$，使得对一切充分大的 $n$ 都有
+\[
+  R(\IMM_{n,n})\ge D\exp(-C\sqrt n).
+\]
+\end{proposition}
+
+证明使用两个迹矩。在每个齐次多项式空间上赋予内积，使
+\[
+  \frac{z^M}{\sqrt{M!}},\qquad |M|=t,
+  \qquad M!=\prod_i M_i!,
+\]
+成为一组标准正交基。这就是 Bargmann--Fock 多项式归一化的有限维齐次部分~\cite{Bargmann1962}。
+在 $F_f$ 的定义域和陪域上使用这些内积的张量积，记
+\[
+  T=\tr(F_f^*F_f),\qquad
+  T_2=\tr\bigl((F_f^*F_f)^2\bigr).
+\]
+若 $T>0$，则对 $F_f^*F_f$ 的非零特征值应用 Cauchy--Schwarz 不等式得
+\begin{equation}
+  R(f)\ge \frac{T^2}{T_2}.
+  \label{eq:trace-rank}
+\end{equation}
+定义
+\[
+  A=\frac av,\qquad B=\frac bu,\qquad
+  \mu=A^k(1+B)^m.
+\]
+我们将证明下列界
+\[
+ T\ge Dn^L\mu\exp(-O(n^{-1/2})),\qquad
+ T_2\le Dn^{2L}\mu^2\exp(O(\sqrt n)).
+\]
+本节把第二个界归结为对二字母表上的字求和。下一节将估计该和的上界并完成命题~\ref{prop:imm}的证明。
+
+\subsection{占用数的矩}
+
+从 $\HH_V(a)\otimes\HH_U(b)$ 的基中均匀选取一个基向量，会得到两个相互独立的指数向量。
+一个在 $a$ 分成 $v$ 份的弱有序分拆中均匀分布，另一个在 $b$ 分成 $u$ 份的弱有序分拆中均匀分布。
+我们将它们的矩与独立几何随机变量的矩比较。对整数 $d\ge0$，记
+\[
+  (z)_d=z(z-1)\cdots(z-d+1),\qquad
+  r^{\overline d}=r(r+1)\cdots(r+d-1),
+\]
+其中两种空积都等于一。
+
+\begin{lemma}
+\label{lem:occupation-moments}
+设 $M=(M_1,\ldots,M_r)$ 在非负整数 $t\ge0$ 分成 $r\ge1$ 份的弱有序分拆中均匀分布。
+对整数 $d_i\ge0$ 和 $H=\sum_i d_i$，有
+\begin{equation}
+  \mathbb E\prod_i(M_i)_{d_i}
+   =\frac{(t)_H}{r^{\overline H}}\prod_i d_i!.
+  \label{eq:composition-moment}
+\end{equation}
+当 $H>t$ 时右端为零。
+
+设 $Z_1,\ldots,Z_r$ 是取非负整数值的独立几何随机变量，均值为 $G=t/r$。
+若多项式 $P$ 在基 $\{\prod_i(z_i)_{d_i}\}$ 下的系数非负，则
+\begin{equation}
+  \mathbb E P(M)\le\mathbb E P(Z).
+  \label{eq:occupation-upper}
+\end{equation}
+若 $t>0$ 且该展开中的所有项总阶数都至多为 $H_0\le t/2$，则还有
+\begin{equation}
+  \mathbb E P(M)
+  \ge
+  \exp\left(-\frac{H_0^2}{t}-\frac{H_0^2}{2r}\right)
+  \mathbb E P(Z).
+  \label{eq:occupation-lower}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对 $d\ge0$，有
+\[
+  \sum_{j\ge0}(j)_d y^j=\frac{d!y^d}{(1-y)^{d+1}}.
+\]
+因此，若 $H\le t$，提取系数得到
+\[
+  \sum_{|M|=t}\prod_i(M_i)_{d_i}
+    =\left(\prod_i d_i!\right)
+       \binom{t+r-1}{t-H}.
+\]
+除以 $\binom{t+r-1}{t}$ 即得式~\eqref{eq:composition-moment}。若 $H>t$，
+则每个分拆都有 $M_i<d_i$ 对某个 $i$ 成立，故每个加项都为零，$(t)_H$ 也为零。
+
+对 $G>0$，几何分布的概率律为
+\[
+  \Pr(Z_i=j)=\frac1{1+G}\left(\frac{G}{1+G}\right)^j
+  \quad(j\ge0),
+\]
+其阶乘矩为 $\mathbb E(Z_i)_d=d!G^d$。若 $H\le t$，
+则式~\eqref{eq:composition-moment}中的矩与相应的独立几何随机变量的矩之比为
+\begin{equation}
+  \prod_{j=0}^{H-1}\frac{1-j/t}{1+j/r}.
+  \label{eq:occupation-ratio}
+\end{equation}
+这个比值至多为一。当 $H>t$ 时，分拆的矩为零，所以上界比较仍然成立。当 $H\le H_0\le t/2$ 时，
+利用不等式 $\log(1-x)\ge-2x$（对 $0\le x\le1/2$）和 $\log(1+x)\le x$（对 $x\ge0$）可知，
+式~\eqref{eq:occupation-ratio}的对数至少为
+\[
+  -\sum_{j=0}^{H-1}\left(\frac{2j}{t}+\frac{j}{r}\right)
+  \ge -\frac{H_0^2}{t}-\frac{H_0^2}{2r}.
+\]
+以 $P$ 的非负系数为权重对这些比较式求和即可。若 $t=0$，则 $M$ 和均值为零的几何随机向量都恒为零，
+直接得到式~\eqref{eq:occupation-upper}。
+\end{proof}
+
+比较是逐项进行的，并未断言 $M$ 的各坐标独立。我们对两组变元分别应用上述比较。
+由引理~\ref{lem:parameters}，总阶数至多为 $2n$ 就满足下界所需的假设，两组的对数损失合计为
+\begin{equation}
+  O\left(\frac{n^2}{a}+\frac{n^2}{v}
+          +\frac{n^2}{b}+\frac{n^2}{u}\right)
+  =O(n^{-1/2}).
+  \label{eq:occupation-loss}
+\end{equation}
+
+\subsection{第一个迹}
+
+在所选的标准正交基下，微分和乘法的作用为
+\[
+  \partial_i\frac{z^M}{\sqrt{M!}}
+    =\sqrt{M_i}\frac{z^{M-\mathbf e_i}}{\sqrt{(M-\mathbf e_i)!}},
+  \qquad
+  z_i\frac{z^M}{\sqrt{M!}}
+    =\sqrt{M_i+1}\frac{z^{M+\mathbf e_i}}{\sqrt{(M+\mathbf e_i)!}}.
+\]
+当 $M_i=0$ 时导数为零，所列的导数表达式只在 $M_i\ge1$ 时使用。
+这里 $\mathbf e_i$ 为坐标单位向量。特别地，连续微分 $d$ 次所得的系数为 $\sqrt{(M_i)_d}$，
+不需再除以额外的阶乘。
+
+用合并后的指数向量 $M$（定义在 $V\cup U$ 上） 为定义域的基向量编制指标，
+两组指数的总和分别为 $a$ 和 $b$。$F_f$ 中对应于路径 $P$ 的加项将这个向量平移
+\[
+  \epsilon_P
+  =-\sum_{t:\,V}\mathbf e_{E_t(P)}
+    +\sum_{t:\,U}\mathbf e_{E_t(P)}
+\]
+相应系数为
+\begin{equation}
+  c_P(M)
+    =\left(
+       \prod_{t:\,V}M_{E_t(P)}
+       \prod_{t:\,U}(M_{E_t(P)}+1)
+      \right)^{1/2}.
+  \label{eq:path-coefficient}
+\end{equation}
+需要负占用数的平移贡献为零。我们也把系数记号按零延拓到无效的输入指标。不同层的坐标互不相交，所以一条路径从不重复使用某个坐标。
+而且平移向量 $\epsilon_P$ 互不相同，因为一个平移向量指定了每层的坐标，因而指定了 $P$ 的每个顶点。
+
+因此，从同一输入出发的不同路径到达不同的输出指标。对 $F_f$ 的各矩阵元的平方求和，得到精确恒等式
+\[
+  T=D\sum_P\mathbb E\left[
+       \prod_{t:\,V}M_{E_t(P)}
+       \prod_{t:\,U}(M_{E_t(P)}+1)
+      \right],
+\]
+其中期望针对均匀分布的定义域指标而取。该期望中的每个多项式都有非负的下降阶乘展开系数。
+在占用数是均值分别为 $A$ 和 $B$ 的独立几何随机变量时，其期望为 $\mu$。
+因此引理~\ref{lem:occupation-moments}和式~\eqref{eq:occupation-loss}推出
+\begin{equation}
+  T\ge Dn^L\mu\exp(-O(n^{-1/2}))>0.
+  \label{eq:first-trace}
+\end{equation}
+未用到的端点坐标始终计入均匀弱有序分拆和 $v,u$ 中，不给计算引入额外因子。
+
+\subsection{第二个迹中的四条路径}
+
+$F_f$ 在这些基下的矩阵元都是非负实数。$F_f^*F_f$ 中以 $M,M'$ 为指标的矩阵元是将 $c_P(M)c_Q(M')$ 对所有满足 $M+\epsilon_P=M'+\epsilon_Q$ 的路径对求和所得的值。
+对矩阵元取平方再求和得到
+\begin{equation}
+\begin{split}
+  T_2
+   &=D\,\mathbb E_M
+      \sum_{\substack{P,Q,R,S:\
+        \epsilon_P-\epsilon_Q=\epsilon_R-\epsilon_S}}
+        c_P(M)c_Q(M')c_R(M)c_S(M'),\\[-2pt]
+  &\hspace{34mm} M'=M+\epsilon_P-\epsilon_Q.
+\end{split}
+  \label{eq:four-path-trace}
+\end{equation}
+取零的约定处理了无效指标。这里不再对 $M'$ 另行求和，因为 $M,P,Q$ 已将它确定。
+
+四条路径所满足的条件在每一层分别成立。将它们在该层的四个坐标分别记为 $p,q,r,s$，
+则条件为 $\mathbf e_p-\mathbf e_q=\mathbf e_r-\mathbf e_s$。若这个差为零，
+则 $p=q$ 且 $r=s$。否则，差的正坐标和负坐标迫使 $p=r$ 且 $q=s$，其中 $p\ne q$。这样恰有两种类型
+\[
+\begin{array}{c|l}
+  \mathcal N & p=q=i,\quad r=s=j,\\
+  \mathcal D & p=r=i,\quad q=s=j,\quad i\ne j.
+\end{array}
+\]
+全部相等的情形归入 $\mathcal N$。对每个相容的四元组，
+式~\eqref{eq:four-path-trace}中四个系数之积是下列多项式对各层的乘积
+\begin{equation}
+\begin{array}{c|cc}
+  &\mathcal N&\mathcal D\\ \hline
+  V&M_iM_j&M_i(M_j+1)\\
+  U&(M_i+1)(M_j+1)&(M_i+1)M_j.
+\end{array}
+  \label{eq:local-polynomials}
+\end{equation}
+事实上，从 $M$ 到 $M'$ 的平移在 $\mathcal N$ 型中为零。在 $V$ 层中，
+若类型为 $\mathcal D$，平移就是 $-\mathbf e_i+\mathbf e_j$，
+故在 $M$ 处的两个系数贡献 $M_i$，而在 $M'$ 处的两个系数贡献 $M_j+1$。在 $U$ 层中，
+若类型为 $\mathcal D$，平移则为 $\mathbf e_i-\mathbf e_j$，
+给出的贡献就变为 $(M_i+1)M_j$。
+
+这些多项式公式也计入了无效指标的情形。在 $\mathcal D$ 型中，$M'$ 有负坐标只可能是 $M_i=0$（在 $V$ 层中）或 $M_j=0$（在 $U$ 层中），
+相应的表项为零。在 $\mathcal N$ 型中，无法进行的微分使 $M_iM_j$ 为零。由于不同层使用不同的坐标，
+以上已穷尽所有可能导致无效的情形。因此式~\eqref{eq:local-polynomials}中的乘积等于按零延拓所得的贡献。
+
+当 $i=j$ 且类型为 $\mathcal N$ 时，所需的展开式为
+\[
+  z^2=(z)_2+(z)_1,
+  \qquad
+  (z+1)^2=(z)_2+3(z)_1+1.
+\]
+表中其余各项都是互异坐标上的 $(z)_1$ 与 $(z)_1+1$ 的乘积。因此，任意局部表项的乘积的下降阶乘展开系数都非负，
+阶数至多为 $2k$（就 $V$ 而言）和 $2m$（就 $U$ 而言）。
+由引理~\ref{lem:occupation-moments}，其期望的上界为独立几何占用数情形的期望。
+
+对几何随机变量 $Z$，若均值为 $G$，
+有 $\mathbb EZ^2=2G^2+G$ 和 $\mathbb E(Z+1)^2=2G^2+3G+1$。
+将每个 $V$ 层中的几何分布下的期望除以 $A^2$，将每个 $U$ 层中的相应期望除以 $(1+B)^2$，得到
+\begin{equation}
+\begin{array}{c|cc}
+  &\mathcal N&\mathcal D\\ \hline
+  V&1+\alpha^{-1}\mathbf1_{\{i=j\}}&\alpha^{-1}\\
+  U&1+\beta\mathbf1_{\{i=j\}}&\beta.
+\end{array}
+  \label{eq:local-weights}
+\end{equation}
+这里 $(A+1)/A=\alpha^{-1}$ 且 $B/(B+1)=\beta$。例如，
+在 $V$ 层中重复坐标的表项是 $(2A^2+A)/A^2=1+\alpha^{-1}$，所以重复坐标的阶乘矩贡献已经保留。
+所有层上的归一化因子之积为 $\mu^2$。
+
+\subsection{对配对类型求和}
+
+给每个相容四元组配上它的类型字 $\tau\in\{\mathcal N,\mathcal D\}^n$。对每个这样的字，
+去掉不等约束 $i\ne j$，涉及的层为全部 $\mathcal D$ 型层，从而扩大其四元组类。
+保持这些层的权重分别为 $\alpha^{-1}$ 和 $\beta$，
+与式~\eqref{eq:local-weights}相同。对新纳入的元组来说，这些权重是指定的，并非它们的几何占用数矩。
+每个原有元组的权重保持不变，且每个新权重都非负，故这种扩大给出一个上界。
+
+矩阵元素坐标相等就使该层两端对应的路径标号相等。因此，
+可以在每个内部顶点处独立地对放宽后的等式所允许的赋值计数。$\mathcal N$ 型层将路径配为 $\{P,Q\},\{R,S\}$，
+而 $\mathcal D$ 型层将它们配为 $\{P,R\},\{Q,S\}$。在两个同类型层之间的顶点处，
+有两个可在 $[n]$ 中自由选取的标号。在两个不同类型的层之间的顶点处，两种配对合起来使四个标号全部相等，只留下一个自由标号。
+这两种情形分别给出 $n^2$ 和 $n$ 种选择，如图~\ref{fig:pairings}所示。
+两个外部顶点的标号都固定为 $1$。由于所有矩阵元素都可用，在各内部顶点处独立作出的每种选择都给出四条路径，
+而且每个满足放宽后条件的四元组都可以唯一地用这种方式得到。因此，赋值集是对各内部顶点取的笛卡尔积。若记
+\[
+  w(\tau)=\#\{t\in\{1,\ldots,n-1\}:\tau_t\ne\tau_{t+1}\},
+\]
+则赋值数恰为 $n^{2L-w(\tau)}$。
+
+\input{figures/pairings.tex}
+
+对第 $t$ 层，若其类型为 $\mathcal N$，
+令 $h_t$ 为它的端点中既是内部顶点又位于两个 $\mathcal N$ 型层之间的顶点数。在每个这样的顶点处，
+两个自由标号相互独立且在 $[n]$ 中均匀分布，故相等的概率为 $1/n$。在外部顶点处或不同类型的交界处，标号已经相同。因此，
+这两个坐标 $i,j$ 在该 $\mathcal N$ 型层中相等的概率为 $n^{-h_t}$。
+
+不同 $V$ 层的端点集互不相交，因为没有两个 $V$ 层在式~\eqref{eq:balanced-schedule}中相邻。
+因此，在放宽约束后的顶点赋值的笛卡尔积上取均匀分布时，对 $\mathcal N$ 型的 $V$ 层，刚才所述的相等事件相互独立。
+这些层的权重之积的平均值为
+\[
+  \prod_{t:\,\tau_t=\mathcal N,\ t\text{ 属于 }V}
+       (1+\alpha^{-1}n^{-h_t}).
+\]
+对每个 $\mathcal N$ 型的 $U$ 层，我们改用逐点上界 $1+\beta$ 来估计其权重，所以无须断言这些层具有独立性。
+
+分别用 $d_V(\tau)$ 和 $d_U(\tau)$ 表示 $\mathcal D$ 型层在 $V$ 与 $U$ 中的层数，
+并置 $N_V(\tau)=\{t:t\text{ 属于 }V,\ \tau_t=\mathcal N\}$。
+结合占用数比较、放宽约束后的赋值计数以及前面的权重估计，便证明了
+\begin{equation}
+  \frac{T_2}{Dn^{2L}\mu^2}
+  \le (1+\beta)^m
+       \sum_{\tau\in\{\mathcal N,\mathcal D\}^n}
+         n^{-w(\tau)}\alpha^{-d_V(\tau)}\beta^{d_U(\tau)}
+         \prod_{t\in N_V(\tau)}
+             (1+\alpha^{-1}n^{-h_t}).
+  \label{eq:moment-reduction}
+\end{equation}
+由于 $\beta\le2/\sqrt n$，因子 $(1+\beta)^m$ 为 $\exp(O(\sqrt n))$。
+还须对式~\eqref{eq:moment-reduction}中关于字的求和证明相同的界。
+引理~\ref{lem:word-sum}将利用 $V$ 层的间距和平衡的排列来证明这一点。

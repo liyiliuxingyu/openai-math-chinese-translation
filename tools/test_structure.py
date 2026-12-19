@@ -1014,5 +1014,43 @@ class HeightThreeChecks(unittest.TestCase):
                 height_three_annotations(a, wrong)
 
 
+class DepthFiveChecks(unittest.TestCase):
+    def test_parity(self):
+        from structure import depth_five_annotations
+        a = r"\[2d_e=se/n,\qquad e\text{ even}.\]"
+        b = a.replace(" even", " 为偶数")
+        depth_five_annotations(a, b)
+        for wrong in (b.replace("偶", "奇"), b.replace("se", "s"), b.replace("2d", "d")):
+            with self.assertRaises(ValueError):
+                depth_five_annotations(a, wrong)
+
+    def test_interval_layers(self):
+        from structure import depth_five_annotations
+        a = r"\[d(I)=\#\{V\text{ layers in }I\}-\rho\#\{U\text{ layers in }I\}.\]"
+        b = r"\[d(I)=\#\{I\text{ 中的 }V\text{ 层}\}-\rho\#\{I\text{ 中的 }U\text{ 层}\}.\]"
+        depth_five_annotations(a, b)
+        for wrong in (b.replace("U", "V"), b.replace("-", "+"), b.replace(r"\rho", r"\alpha")):
+            with self.assertRaises(ValueError):
+                depth_five_annotations(a, wrong)
+
+    def test_same_neighbor_constraints(self):
+        from structure import depth_five_annotations
+        a = r"\begin{tikzpicture}\draw (P)--(Q);\node{Two independent labels\\$n^2$ choices};\end{tikzpicture}"
+        b = a.replace(r"Two independent labels\\$n^2$ choices", r"两个独立的标号\\有 $n^2$ 种选择")
+        depth_five_annotations(a, b)
+        for wrong in (b.replace("(Q)", "(R)"), b.replace("n^2", "n"), b.replace("两个", "一个")):
+            with self.assertRaises(ValueError):
+                depth_five_annotations(a, wrong)
+
+    def test_journal_preprint_locators(self):
+        from structure import depth_five_annotations
+        a = r"\cite[Theorems~16 and~29 of the cited author version]{AGKST}"
+        b = r"\cite[所引作者版本定理~16 和~29]{AGKST}"
+        depth_five_annotations(a, b)
+        for wrong in (b.replace("16", "6"), b.replace("29", "28"), b.replace("AGKST", "AGKS")):
+            with self.assertRaises(ValueError):
+                depth_five_annotations(a, wrong)
+
+
 if __name__ == "__main__":
     unittest.main()
