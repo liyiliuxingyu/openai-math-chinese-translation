@@ -1,0 +1,166 @@
+\section{区间构造及其不变量}
+\label{sec:construction}
+
+现在从 \(J\) 的一个可行满调度构造层次结构。每个结点都有一个\emph{标签}，即两个坐标系之一，
+还有一个作为见证的完整调度。下降到某个子结点时，只改变该子结点内部的作业安排，其边界三元组和外部调度保持固定。
+按照 \Cref{def:hierarchy} 的规定，各分支可以分别保留各自的见证。
+
+\subsection{全局列表和边界条件}
+
+在结点 \(W=(a,b)\) 的标签坐标系中，
+给结点附加一个由全局上闭集构成的有序列表 \(\K=(K_1,\ldots,K_\ell)\)。
+按下式定义全局合格作业集和局部原高位作业集
+\[
+ \Qual(\K)=\bigcup_{i=1}^{\ell}K_i,
+ \qquad O=W\cap\Qual(\K).
+\]
+ 对每个全局合格作业 \(x\)，置
+\begin{equation}
+ \key_{\K}(x)=
+ \left(\max\{i:x\in K_i\},\,\rk(x)\right),
+ \label{eq:key}
+\end{equation}
+ 采用字典序比较。各项可以重叠。我们使用包含该作业的那些项的最大下标，而非最小下标。由于每一项都是上闭集，
+若 \(x\prec y\) 且 \(x\) 合格，则 \(y\) 也合格，
+且 \(\key_{\K}(x)<\key_{\K}(y)\)。
+
+在结点的标签坐标系中，我们保持下述三个不变量。\begin{enumerate}[label=\textup{(I\arabic*)},ref=I\arabic*]\item
+\label{inv:cones}
+ \(O\subseteq P_b\)，且 \(W\setminus O\subseteq D_a\)。
+\item
+\label{inv:past}
+调度时刻不晚于 \(a\) 的每个全局合格作业都属于 \(\wP a\)。
+\item
+\label{inv:swap}
+在 \(W\) 现有的各时间槽中对它作\emph{任意}可行的重新排序后，
+都不能在作业 \(x\in W\setminus D_a\) 和合格作业 \(y\)（位于 \(a\) 处）之间进行可行的直接交换，
+只要 \(\key_{\K}(x)<\key_{\K}(y)\) 成立。
+\end{enumerate}
+不变量~\ref{inv:cones} 控制区间内的作业，不变量~\ref{inv:past} 控制区间左边界以外的合格作业，
+不变量~\ref{inv:swap} 则使这一控制在随后的重新排序之后仍然有效。
+
+不变量~\ref{inv:swap} 中的交换是在完整调度中检验其可行性的。假想的交换后调度无须保持任何分解或任何列表不变量。
+作业 \(x\) 的键有定义，因为由不变量~\ref{inv:cones} 知 \(W\setminus D_a\subseteq O\)。
+哨兵没有边界作业，因而相应的交换条件自动成立。
+
+区间内部的字典序极小性控制了内部作业之间的交换，但不能这样控制与外部边界作业之间的交换。
+不变量~\ref{inv:swap} 提供了后一种控制。
+假设合格作业 \(x\in W\setminus D_a\) 的所有前驱都严格早于 \(a\)，
+且它的键小于某个合格作业 \(y\in a\) 的键。若 \(y\) 没有不晚于 \(x\) 所在时间槽的后继，则二者的交换可行。
+因此不变量~\ref{inv:swap} 强制这样的后继存在。\Cref{sec:boundary} 中的证明利用这个首个后继，
+将外部合格作业与局部分隔槽游走联系起来。
+
+所有谓词一经构造，就固定为 \(J\) 的全局子集。特别地，原有谓词中所用的锥始终指向其固定的作业三元组，
+不在后续重新排序后重新定义。我们将在证明三个不变量的同时证明，剪枝后的每个列表至多有五项，每一项都少于 40 个叶。
+
+在根处，使用原坐标系、两个哨兵及只有一项的列表 \((J)\)。不变量~\ref{inv:cones} 由哨兵的锥得到，
+不变量~\ref{inv:past} 和~\ref{inv:swap} 都自动成立。
+
+\subsection{一个中心和两个开侧区间}
+
+在任一工作坐标系中，现在用 \(a,b\) 表示 \(W\) 在该坐标系中的左、右边界，并记
+\[
+ X=W\setminus D_a,\qquad Y=W\setminus P_b.
+\]
+ 不变量~\ref{inv:cones} 给出
+\begin{equation}
+ W\subseteq D_a\cup P_b,\qquad X\subseteq P_b,\qquad Y\subseteq D_a.
+ \label{eq:cover}
+\end{equation}
+ 反转不改变这个覆盖，两个边界锥互换了角色。在任一坐标系中，\(X\) 都是 \(W\) 中的理想，\(Y\) 是上闭集。
+列表、\(O\) 和另外两个不变量只在标签坐标系中才按它们所述的形式使用。
+
+在标签坐标系中，选取一个实际中心 \(v\)，使其分隔理想 \(W\cap P_b\)，
+为此使用 \Cref{cor:any-ideal}，并在必要时对 \(W\) 重新排序。标记 \(v\)。在根处，
+用最后一个时间槽作为中心，它分隔理想 \(J\)。至此，中心三元组和它两侧的作业集都已固定。
+
+对每一侧，取使其成为前缀的坐标系，在其中把这一侧看作开前缀 \(E=(a,v)\)。如果这一侧的工作坐标系就是结点的标签，
+则称其为同向侧（\(\same\)），否则称为换向侧（\(\switch\)）。在该工作坐标系中重新确定所有边界记号。
+中心是下述截点处的分隔槽
+\begin{equation}
+ S_*=
+ \begin{cases}
+ W\cap P_b,&\same,\\
+ X=W\setminus D_a,&\switch.
+ \end{cases}
+ \label{eq:center-cutoff}
+\end{equation}
+ 事实上，第二个公式是在反转次序和时间后，对原来中心的低位作业集取补集，故 \Cref{lem:separator-description} 适用。
+
+在 \(W\) 上采用下述优先级次序及相应的嵌套低位截点。\begin{description}
+\item[同向情形] 从 \(S_0=(W\setminus O)\cap P_b\) 开始。
+首先将 \(S_0\) 按秩递增排列，接着将 \(O\) 按 \(\key_{\K}\) 递增排列，
+最后将 \(Y\) 按秩递增排列。按上述键的次序逐一提升 \(O\) 的作业。
+\item[换向情形] 从 \(S_0=\varnothing\) 开始。
+将 \(X\) 排在前面，将 \(W\cap D_a\) 排在后面，各自按换向后的坐标系中的秩递增排列。
+依此次序提升 \(X\) 的作业。
+\end{description}
+这些都是扩张优先关系的全序。在同向情形，\(S_0\) 是理想，\(Y\) 是上闭集，中间一组按键排序所得的次序扩张了优先关系。
+各组构成 \(W\) 的一个划分，因为 \(O\subseteq P_b\)。在换向情形，利用 \(X\) 是理想这一点。
+每个截点都在 \(P_b\) 之内，这里是在 \(W\) 上考虑，见式\eqref{eq:cover}，
+而初始低位作业集在 \(D_a\) 内。
+
+对开侧区间 \(E\) 作规范化，使用相应优先级次序在 \(E\) 上的限制。可以在构造子结点之前在两侧独立完成这一步。
+由 \Cref{lem:reorder}，它保持可行性，也保留了中心分隔槽，因为两侧的作业集都没有改变。
+由此得到 \(W\) 的低位子集序列
+\[
+ S_0,S_1,\ldots,S_q=S_* .
+\]
+ 有些被提升的作业可能位于 \(E\) 外。从该侧区间的外侧左边界 \(s_0=a\) 出发，
+每次提升都应用 \Cref{lem:shared}，并取 \(s_i\) 为该次提升的\emph{最终}位置。因此
+\begin{equation}
+ a=s_0\le s_1\le\cdots\le s_q<s_{q+1}=v.
+ \label{eq:positions}
+\end{equation}
+ 起始边界是 \(E\) 上的分隔槽，因为 \(S_0\cap E\subseteq D_a\)。
+对每个 \(i<q\)，\(s_i,s_{i+1}\) 都分隔截点 \(S_i\)，这里是在 \(E\) 上考虑。
+对 \(i=q\)，利用 \(v\) 处的中心分隔槽得到相同的断言。
+
+在 \(E\) 中标记游走所到达的各个互异的实际位置，此外还标记 \(v\)。对每个严格步 \(s_i<s_{i+1}\)，用
+\begin{equation}
+ a'=s_i,\qquad b'=s_{i+1},\qquad S=S_i
+ \label{eq:edge-data}
+\end{equation}
+ 作为它的边数据。图~\ref{fig:shared-cutoff} 给出了这样的一步。
+删去式\eqref{eq:positions} 中的重复位置不会产生未分配的空档，
+因为相继的不同位置正好是这些严格步中某一步的两个端点。若空档 \(W'=(a',b')\) 非空，则使它成为一个子结点，
+并用这个工作坐标系作为它的标签。
+
+\begin{lemma}
+\label{lem:edge-labels}
+在每条通往子结点的边上，\(b'\) 都是 \(W\) 中的一个实际三元组，而 \(a'\) 或为 \(a\)，
+或为 \(E\) 的一个实际三元组。在该子结点上有
+\begin{equation}
+ W'\cap S\subseteq D_{a'}\cap P_b,
+ \qquad
+ W'\setminus S\subseteq P_{b'}.
+ \label{eq:edge-labels}
+\end{equation}
+ 每个子结点都不含中心，且严格小于其父结点。根没有非空的换向子结点。
+\end{lemma}
+\begin{proof}
+在 \(a',b'\) 处共有的截点给出了开侧区间上所需的两个由分隔性得到的蕴含关系。所有截点都在 \(P_b\) 之内，
+这里是在 \(W\) 上考虑。其余断言由标记的位置及根的中心是最后一个时间槽得到。
+\end{proof}
+
+\begin{figure}[t]\centering
+\input{figures/shared-cutoff}
+\caption{在相应的工作坐标系中观察一个结点的一侧。每个非空的空档使用其对应的严格游走步的截点。两个端点分隔同一截点，
+尽管相邻的空档可能使用不同的截点。水平箭头表示调度时间，与优先关系无关。}
+\label{fig:shared-cutoff}
+\end{figure}
+
+余下的任务是为每个子结点给出一个短列表，恰好选出其高位作业，并保持全局边界不变量。后面几节用自顶向下的归纳证明这些断言。
+在构造 \(W\) 的子结点时，\(W\) 及其祖先的全部数据都已经构造完毕。我们不使用关于更深层后代的任何断言。
+
+\begin{table}[t]\centering\small
+\begin{tabular}
+{@{}p{.25\textwidth}p{.69\textwidth}@{}}\toprule 证明环节 & 下一步所用的结论 \\ \midrule 公共截点 & 规范化的一侧、起始分隔槽及优先级次序中相继的前缀给出分隔同一截点的两个边界（\Cref{lem:shared}）。\\[4pt] 子区间 & 符合条件的父结点给出中心及严格较小的空档，
+并给出相应的公共截点（\Cref{lem:edge-labels}）。\\[4pt] 全局列表 & 每个子结点通过至多五个上闭集项得到自己的高位作业集和第一个不变量，
+每一项的叶数都少于 \(40\)（\Cref{lem:update-labels,lem:list-length,lem:entry-size}）。\\[4pt] 边界稳定性 & 父结点的不变量和侧区间的规范化给出子结点的不变量~\ref{inv:past} 至\ref{inv:swap}，
+涵盖今后对子结点的所有可行重新排序（\Cref{lem:past,lem:swap}）。\\[4pt] 有限描述 & 符合条件的列表和边界给出子结点集合的全局描述及分割的相对描述，
+叶数均少于 \(500\)（\Cref{lem:global-child,lem:relative-splits,lem:final-count}）。\\ \bottomrule
+\end{tabular}
+\caption{连接结构证明各环节的条件与结论。可执行的动态规划使用最终的结点集合与分割集合，列表和规范化调度用于证明这些集合已足够。}
+\label{tab:contracts}
+\end{table}

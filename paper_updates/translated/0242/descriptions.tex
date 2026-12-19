@@ -1,0 +1,142 @@
+\section{全局区间谓词与证明的完成}
+\label{sec:descriptions}
+
+现在，我们要把每个子结点描述为一个全局集合，无须再与递归描述的父结点求交。正是这一步将上述构造转化为一个规模为多项式的子问题族。
+
+\subsection{局部截点的全局检验}
+
+本节的截点谓词只用于最终的区间公式与分割公式。列表的构造及其列表项大小的界现已完成，故这些公式可以保留已有的大小有界的项。
+相比之下，\Cref{lem:old-low} 中对历史截点的延拓必须先简化较早的同向段，才能构造新的换向项。
+
+对父结点中的每个游走截点 \(S\)，记该父结点为 \(W\)，选取全局谓词 \(\widetilde S\) 使得
+\begin{equation}
+ \widetilde S\cap W=S.
+ \label{eq:cutoff-agreement}
+\end{equation}
+ 在同向情形中，以 \(\K_{\mathrm{carry}}\) 表示由 \(O\setminus S\) 决定的、尚未添加新注入项的继承列表。取
+\begin{equation}
+ \widetilde S=P_b\setminus\Qual(\K_{\mathrm{carry}}).
+ \label{eq:direct-same-cutoff}
+\end{equation}
+ 在 \(W\) 上，继承列表恰好选出 \(O\setminus S\)，
+而低位作业由初始的 \((W\setminus O)\cap P_b\) 以及 \(O\) 中已被提升的部分组成。
+因此式\eqref{eq:cutoff-agreement} 成立。在换向情形中，取
+\begin{equation}
+ \widetilde S=(J\setminus D_a)\cap\{\rk\le r\},
+ \label{eq:direct-switch-cutoff}
+\end{equation}
+ 其中 \(r\) 是 \(X\) 中最后一个被提升的成员的秩，在还未作任何提升时则取 \(r=0\)。无论相应的开空档是否非空，
+每个游走截点都有这样的公式。不要求这些公式在 \(W\) 外具有任何预先规定的意义。
+
+\subsection{将子结点表示为全局集合}
+
+图~\ref{fig:gap} 概括了下列公式中的定位步骤。
+
+\begin{lemma}
+\label{lem:global-child}
+在 \Cref{prop:construction-valid} 给出的有效构造中，
+设 \(W'=(a',b')\) 为 \(W=(a,b)\) 的子结点，父结点的中心为 \(v\)，边截点为 \(S\)，
+剪枝后的新列表为 \(\K'\)，截点谓词 \(\widetilde S\) 满足式\eqref{eq:cutoff-agreement}。
+在这条边的工作坐标系中，子结点的高位部分和低位部分分别是下列全局集合
+\begin{align}
+ W'\setminus S
+ &=\Qual(\K')\cap P_{b'}\cap(J\setminus\wP{a'}),
+ \label{eq:global-high}\\
+ W'\cap S
+ &=D_{a'}\cap P_b\cap(J\setminus\wD{b'})
+                  \cap(J\setminus\wD v)\cap\widetilde S .
+ \label{eq:global-low}
+\end{align}
+\end{lemma}
+\begin{proof}
+子结点中的每个高位作业都合格，都是 \(b'\) 的前驱，且由于晚于 \(a'\) 而不属于 \(\wP{a'}\)。反过来，
+由式\eqref{eq:global-high} 右端选出的作业因优先关系而严格早于 \(b'\)。如果它不晚于 \(a'\)，
+则由子结点的全局不变量~\ref{inv:past}，它将属于 \(\wP{a'}\)。因此它严格位于 \(W'\) 内，
+而子结点列表恰好选出其中的高位作业。
+
+对式\eqref{eq:global-low}，先考虑其右端选出的一个作业。
+两个肯定形式的检验 \(D_{a'}\cap P_b\) 将它定位在父结点 \(W\) 的严格内部，
+因为其时刻晚于 \(a'\ge a\) 且早于 \(b\)。按我们的约定，边界是哨兵时这一点仍成立。
+因而可以应用式\eqref{eq:cutoff-agreement} 推出该作业属于 \(S\)。
+这个截点包含于中心的低位作业集 \(S_*\)。如果一个被选出的作业不早于 \(v\)，那么它将属于 \(\wD v\)，
+这是由中心的分隔性或它本身属于 \(v\) 得到的。相应的排除条件使它落在开侧区间 \(E=(a,v)\) 内。
+在 \(E\) 中，不早于 \(b'\) 的低位作业属于 \(\wD{b'}\)，
+这是由 \(b'\) 处的局部分隔性得到的。余下的排除条件使被选出的作业严格位于 \(a'\) 和 \(b'\) 之间。
+
+反过来，该空档中的低位作业属于 \(D_{a'}\cap P_b\)，
+这是由 \Cref{lem:edge-labels} 得到的，且它满足 \(\widetilde S\)，
+见式\eqref{eq:cutoff-agreement}。其时刻严格早于 \(b'\) 和 \(v\)，
+故它不在这两者的任何一个弱后继锥内。它通过了式\eqref{eq:global-low} 中的每个检验。
+\end{proof}
+
+\begin{figure}[t]\centering
+\input{figures/global-gap-filters}
+\caption{对子结点的两种全局检验。对低位部分，先用肯定形式的锥条件将候选作业定位于父结点内，才能应用相应的截点谓词，
+随后两个排除弱后继的条件将候选作业限制在空档内。对高位部分，约束过去作业的全局边界不变量排除了不晚于 \(a'\) 的合格作业。
+求交的各因子按证明中使用的次序排列。}
+\label{fig:gap}
+\end{figure}
+
+定位次序很重要。截点延拓 \(\widetilde S\) 和简化后的历史延拓都无须在 \(J\) 中处处与它们所要表示的局部集合相同。
+肯定形式的锥检验先将候选作业放在已知二者一致的论域内。该构造从不追加一个检验是否属于所有祖先区间的谓词。
+
+\subsection{带标记分割的相对谓词}
+
+\begin{lemma}
+\label{lem:relative-splits}
+每个标记时间槽 \(z\) 所在的结点记为 \(W\)。对结点中早于该时间槽的作业，无论按产生该时间槽的工作方向还是按原方向，
+都有大小有界的相对描述。这些公式使用前述原子语言，且叶数少于 \(500\)，
+计数见 \Cref{lem:final-count}。
+\end{lemma}
+\begin{proof}
+在一侧的工作坐标系中，置
+\[
+ H_*=
+ \begin{cases}
+ P_b,&\same,\\
+ J\setminus D_a,&\switch.
+ \end{cases}
+\]
+ 对中心 \(v\)，谓词 \(B_v(H_*)\) 限制到 \(W\) 后就给出早于它的作业集，
+这是由 \Cref{lem:separator-description} 和式\eqref{eq:center-cutoff} 得到的。
+
+对开侧区间内部的一个标记 \(z\)，记该侧区间为 \(E\)，选取以该标记为局部分隔槽的一个游走截点 \(S\)。将谓词
+\begin{equation}
+ F_z=B_v(H_*)\cap B_z(\widetilde S)
+ \label{eq:relative-split}
+\end{equation}
+ 限制到 \(W\) 后，就得到早于它的作业集。第一个因子选出 \(E\)，这里是在 \(W\) 上考虑。在这个论域上，
+第二个因子就是 \Cref{lem:separator-description} 给出的分隔槽描述。
+
+若工作坐标系与原时间方向相反，则 \(F_z\cap W\) 描述的是原来\emph{较晚}的作业。将 \(F_z\) 换成
+\begin{equation}
+ (J\setminus F_z)\setminus z
+ \label{eq:reverse-split}
+\end{equation}
+ 限制到 \(W\) 后，就得到原来较早的作业。必须排除标记的三元组，因为只取补集会将它包含在内。在适当的情形中，对中心谓词作同样的转换。
+\end{proof}
+
+\begin{lemma}
+\label{lem:final-count}
+在 \Cref{lem:global-child,lem:relative-splits} 中，谓词的叶数均少于 \(500\)。
+\end{lemma}
+\begin{proof}
+剪枝后的列表或继承列表至多有五项，每一项少于 \(40\) 个叶，故其并至多有 \(195\) 个叶。空并使用常量假。
+因此同向截点式\eqref{eq:direct-same-cutoff} 至多需要 \(196\) 个叶，换向截点需要两个。
+统一采用较宽松的上界 \(205\)。
+
+高位谓词式\eqref{eq:global-high} 至多使用 \(195+2=197\) 个叶。
+低位谓词式\eqref{eq:global-low} 至多使用 \(205+4=209\) 个叶。
+二者的并是 \(W'\) 的全局描述，至多有 \(406\) 个叶。
+
+中心谓词有三个叶。内部分割式\eqref{eq:relative-split} 至多有 \(3+(205+2)=210\) 个叶，
+而转换式\eqref{eq:reverse-split} 增加一个叶。取补集不增加叶数。每个锥都使用实际三元组或哨兵常量，
+所有秩及阈值都来自允许的两个坐标系。因此这些公式属于所述的原子语言。
+\end{proof}
+
+\begin{proof}[\Cref{thm:structure} 的证明]利用 \Cref{prop:construction-valid} 从一个可行满调度构造标记及列表。
+根集合 \(J\) 用真表示。每个非空子结点都有 \Cref{lem:global-child} 给出的全局描述。
+每个标记都有 \Cref{lem:relative-splits} 给出的相对分割描述。
+由 \Cref{lem:final-count}，这两类描述都在 \(\F\) 中，与它们的深度无关。由于结点大小严格递减，
+所有分支都会终止。这些恰好是 \Cref{def:hierarchy} 的条件。
+\end{proof}

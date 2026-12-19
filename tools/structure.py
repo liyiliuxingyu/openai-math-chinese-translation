@@ -173,6 +173,10 @@ def numeric_cells(s):
 
 
 def features(s):
+    # 0242. This annotation is itself the time inequality in the set
+    # comprehension. Keep the relation along with its two operands.
+    for phrase in (r"\(x\) is scheduled at or before \(a\)", r"\(x\) 的调度时刻不晚于 \(a\)"):
+        s = s.replace(r"\text{" + phrase + "}", r"\text{\operatorname{time}(x)\le a}")
     s = s.replace(r"\text{单指标情形}", r"\text{for a singleton}")
     s = s.replace(r"\text{其他情形}", r"\text{otherwise}")
     # 0241 labels attached to paths (without a standalone \node).
@@ -580,6 +584,7 @@ def paragraphs(src):
 
 def tikz_prose(src):
     """Remove drawing keys that look like prose, retaining text and coordinates."""
+    src = re.sub(r"(\\draw\[[^]\n]*)\brounded corners=", r"\1rounded-corners=", src)
     src = re.sub(r"\\begin\{tikzpicture\}\[(?:[^\[\]]|\[[^\[\]]*\])*\]", "", src)
     src = re.sub(r"(\\draw\[[^\]\n]*)\bline width=", r"\1width=", src)
     src = re.sub(r"(\barc\[)\s*start angle=([^]\n]*?)end angle=", r"\1start=\2end=", src)
@@ -652,6 +657,17 @@ def compare(original, translated, *, pending=()):
     errors, files, totals = [], {}, Counter()
     labels, keys, refs, cited, included = [], [], set(), set(), set()
     en = {x.relative_to(original).as_posix() for x in original.rglob("*.tex")}
+    # 0242. Compare every bundled PGF runtime file by name and content.
+    # Treat the tree as typesetting dependencies only after checking it.
+    if (original / "tex/runtime").exists():
+        runtime = sorted(x.relative_to(original).as_posix()
+                         for x in (original / "tex/runtime").rglob("*") if x.is_file())
+        manifest = b"".join(k.encode() + b"\0" + hashlib.sha256(
+            (original / k).read_bytes()).digest() for k in runtime)
+        if len(runtime) != 55 or hashlib.sha256(manifest).hexdigest() != (
+                "231bbd4dcf46a488342ff7c8d536bdacfb5ed71e8b9d97c4802a4efc7210400e"):
+            raise ValueError("Unexpected bundled PGF runtime")
+        en.difference_update(runtime)
     # Bundled pdfTeX glyph table, compiled for the English PDF only.
     bundled = "vendor/texdeps/texmf/tex/generic/pdftex/glyphtounicode.tex"
     if bundled in en:
