@@ -261,6 +261,83 @@ def fourier_sectors(diagram):
         raise ValueError("Fourier sector legend changed")
 
 
+def height_three_annotations(source, translated):
+    """0260. Check complete annotated formulas, including bounds and logical connectives."""
+    glosses = {
+        '\\text{side of }\\alpha': '\\alpha\\text{ 所在侧}',
+        '\\text{in }\\mathbb T': '\\text{在 }\\mathbb T\\text{ 中}',
+        '\\text{in every batch coordinate }c': '\\text{对该批中的每个坐标 }c',
+        '\\text{ is within the chosen tolerance of }v_{p_i}': '\\text{ 与 }v_{p_i}\\text{ 的距离在选定的容差内}',
+        '\\text{ has covering radius less than }\\rho': '\\text{ 的覆盖半径小于 }\\rho',
+        '\\text{the first inner marker in }[z_j(t),z_j(t)+H_u]': '[z_j(t),z_j(t)+H_u]\\text{ 中的首个内部标记}',
+        '\\text{left}': '\\text{左侧}',
+        '\\text{right}': '\\text{右侧}',
+        '\\text{or}': '\\text{或}',
+        '\\text{ and }': '\\text{ 且 }',
+    }
+    locators = {
+        'Section~2': '第~2 节',
+        'Section~4': '第~4 节',
+        'Section~3.1': '第~3.1 节',
+        'Section~4.1': '第~4.1 节',
+        'p.~537': '第~537 页',
+        'Proposition~2.5': '命题~2.5',
+        'Theorem~2.25': '定理~2.25',
+        'Theorems~7.3 and~7.8': '定理~7.3 和~7.8',
+        'Theorem~1.1 and Sections~2--7': '定理~1.1 和第~2--7 节',
+        'Theorem~1.1 and Sections~2--6': '定理~1.1 和第~2--6 节',
+        'Lemmas~2.2--2.3': '引理~2.2--2.3',
+        'Lemmas~2.1--2.2': '引理~2.1--2.2',
+        'Lemmas~3.2--3.4': '引理~3.2--3.4',
+        'Lemma~2.3': '引理~2.3',
+        'Lemma~3.1': '引理~3.1',
+        'Lemma~2': '引理~2',
+        'Lemma~7.1 and Proposition~7.2': '引理~7.1 和命题~7.2',
+        'Lemma~8.1 and Proposition~8.2': '引理~8.1 和命题~8.2',
+    }
+    diagrams = {
+        'early slots\\\\$s+p$, $p\\in\\mathcal P$': '前段槽位\\\\$s+p$, $p\\in\\mathcal P$',
+        'inner windows\\\\and outer cuts': '内部窗口\\\\与外层切分点',
+        'end searches\\\\and seed windows': '终点搜索\\\\与种子窗口',
+        'When the end rule succeeds at one origin': '终点规则在一个原点处成功时',
+        'Smaller search $\\eta$: episode end}\\\\[2pt]\n   $q_0=\\eta$ if present; otherwise $q_0$ is\\\\\n   the first mismatch after the seed.\\\\[2pt]\n   The exact endpoint is $b=q_0+L_{\\rm tail}$.': '小范围搜索 $\\eta$ 确定片段终点}\\\\[2pt]\n   有标记时 $q_0=\\eta$，否则 $q_0$ 为\\\\\n   种子之后的首次失配位置。\\\\[2pt]\n   精确终点为 $b=q_0+L_{\\rm tail}$。',
+        'Larger search $\\zeta$: clock anchor}\\\\[2pt]\n   $q=\\zeta$ if present; otherwise $q=q_0$.\\\\[2pt]\n   A present $\\zeta$ need not equal $\\eta$.': '大范围搜索 $\\zeta$ 确定时钟锚点}\\\\[2pt]\n   有标记时 $q=\\zeta$，否则 $q=q_0$。\\\\[2pt]\n   即使 $\\zeta$ 存在也未必等于 $\\eta$。',
+        "Suffix decoder: candidates $\\tau_{p'}=k+L-p'$, for every $p'\\in\\mathcal P$": "后缀解码器的候选原点为 $\\tau_{p'}=k+L-p'$，其中 $p'\\in\\mathcal P$ 取遍全部槽位",
+        "Read every bounded search and inspection required by the decoder.\\\\\n   Missing required data cause rejection. Compute all $\\zeta(\\tau_{p'})$.": "读取解码器要求的每项有界搜索和查看的数据。\\\\\n   若缺少所需数据就拒绝。计算所有的 $\\zeta(\\tau_{p'})$。",
+        'Every larger search is present}\\\\[4pt]\n   Use $Q_\\tau=\\zeta(\\tau)$ for every candidate.\\\\[4pt]\n   These clock anchors are bounded.\\\\\n   No reference mismatch test is needed.': '每次大范围搜索都找到标记}\\\\[4pt]\n   对每个候选取 $Q_\\tau=\\zeta(\\tau)$。\\\\[4pt]\n   这些时钟锚点都是有界的。\\\\\n   无须检验参考原点处的失配。',
+        "Some larger search is absent}\\\\[4pt]\n   Require every $\\eta(\\tau)=\\bot$ and all seeds.\\\\\n   Check one fixed reference origin's exact end\\\\\n   and its first mismatch $q_{\\rm ref}$.\\\\[2pt]\n   Use $Q_\\tau=\\zeta(\\tau)$ if present;\\\\\n   otherwise use $Q_\\tau=q_{\\rm ref}$.": '有大范围搜索未找到标记}\\\\[4pt]\n   要求各 $\\eta(\\tau)=\\bot$ 且所有种子可用。\\\\\n   检验固定参考原点处的精确终点\\\\\n   及首次失配位置 $q_{\\rm ref}$。\\\\[2pt]\n   有标记时取 $Q_\\tau=\\zeta(\\tau)$，\\\\\n   否则取 $Q_\\tau=q_{\\rm ref}$。',
+        "Require exactly one slot $p'$ with\n   $Z(\\tau_{p'})\\ \\lor\\ A_*(\\tau_{p'},Q_{\\tau_{p'}})$.\\\\\n   Test every slot, including every metadata kind.": "要求恰有一个槽位 $p'$ 满足\n   $Z(\\tau_{p'})\\ \\lor\\ A_*(\\tau_{p'},Q_{\\tau_{p'}})$。\\\\\n   检验所有槽位，涵盖每种辅助数据。",
+        'In both branches:} check the exact end at the decoded origin.': '两个分支均须}在解码得到的原点处检验精确终点。',
+    }
+
+    def localize(math):
+        if not NOTE.search(math):
+            return math
+        normalized = math
+        for en, zh in glosses.items():
+            normalized = normalized.replace(en, zh)
+        return normalized
+
+    expected = MATH.sub(lambda m: localize(m[0]), source)
+    annotated = lambda s: [tokens(m[0]) for m in MATH.finditer(s) if NOTE.search(m[0])]
+    if annotated(expected) != annotated(translated):
+        raise ValueError("Height three formula changed")
+    cites = re.compile(r"\\(citep?)\[([^\]]*)\]\{([^{}]+)\}")
+    if [(c, locators.get(" ".join(x.split())), k) for c, x, k in cites.findall(source)] != cites.findall(translated):
+        raise ValueError("Height three citation changed")
+
+    def redraw(match):
+        tex = match[0]
+        for en, zh in diagrams.items():
+            tex = tex.replace(en, zh)
+        return tex
+
+    expected = TIKZ.sub(redraw, expected)
+    if TIKZ.findall(expected) != TIKZ.findall(translated):
+        raise ValueError("Height three episode or decoder diagram changed")
+    return expected
+
+
 def height_four_annotations(source, translated):
     """0259. Check complete annotated formulas, including stages and quantifiers."""
     glosses = {
@@ -1602,6 +1679,11 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"figures/suffix-decoder.tex", "sections/decoder.tex", "sections/inner-split.tex"} <= en:
+            try:
+                a = height_three_annotations(a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"figures/episode-schedule.tex", "figures/proof-stages.tex", "sections/04-scales.tex"} <= en:
             try:
                 a = height_four_annotations(a, b)

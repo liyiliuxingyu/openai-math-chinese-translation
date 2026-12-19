@@ -1,0 +1,252 @@
+\section{两次切分的有限安排}
+\label{schedule:section}
+
+现在用前三种工具确定前缀和后缀可以读取的固定位置。较早的切分点用前缀长度来编码辅助数据，较晚的切分点则使用标签时钟。
+每个切分点集都是有限的，并且在读取输入字之前就只根据 $M$ 和 $\Sigma$ 固定下来。
+
+选择次序是构造的一部分。我们先列出全部可能的辅助数据，并为它们的各个副本固定剩余类。然后用暂定时钟实现较早的各个位置。
+这些位置决定标记之间需要相隔多远。只有在知道这一间距后，才选择最终时钟的素因子。逼近是在已经固定的有限集上作的，
+故无须增大此前选定的任何长度。余下的选择是依次给出搜索宽度与间隔的下界。本节将验证这一安排的存在性及其在读取时的性质。
+
+回顾 $V=\mathbf F_2^M$，$U=V\oplus\mathbf F_2$。第二个空间用于容纳齐次提升。
+位置和切分偏移量都是整数。搜索区间包含两个端点，而查看字母的区间遵循第~\ref{marker:section}节的半开区间约定。
+
+\subsection{有限的辅助数据集和位置集}
+\label{schedule:choices}
+
+应用引理~\ref{alg:shift-table}，取分量字母表为 $M$，状态空间分别为 $V$ 和 $U$，
+选取所得的两个正的元组长度 $g$ 和 $g'$。在前段安排中，每个\emph{种类}是一个元组
+\begin{equation}\label{schedule:kinds}
+ (j,x,y,\mathbf d_{-j},\psi),\qquad
+ 1\le j\le g',\quad x,y\in U,\quad
+ \mathbf d_{-j}\in M^{g'-1},\quad
+ \psi:M\longrightarrow\operatorname{End}_{\rm lin}(U).
+\end{equation}
+列表 $\mathbf d_{-j}$ 保留了除第 $j$ 项外所有分量的指标和次序。
+函数 $\psi$ 将记录后面的字母如何把前段区域的幺半群值变为 $U$ 上的线性更新。各个字段均不受可行性限制。特别地，
+所示类型的每个全定义函数 $\psi$ 都会出现。用 $\kappa$ 表示这些种类的数目。
+为每个种类制作 $\mu$ 个可区分的副本，正整数 $\mu$ 将在下面选定。称所得的索引表为 $\mathcal P$，
+它有 $N=\kappa\mu$ 个槽位。按 $j=1,\ldots,g'$ 的次序将它们排成依次相接的块。借助这些副本，
+即使因伪原点引起的歧义而失去某些位置，也不会失去某个种类的全部位置。
+
+令
+\begin{equation}\label{schedule:slot-residues}
+ B=20(N+1)^3,
+ \qquad r_i=4N^2i+i^2\pmod B\quad(1\le i\le N),
+\end{equation}
+并预留剩余类 $r_i$ 给槽位 $i$。有序差 $r_i-r_j$ 在 $i\ne j$ 时模 $B$ 均非零且互不相同。
+为验证这一点，先假定 $i>j$。这个差作为整数等于
+\[
+ (i-j)4N^2+(i-j)(i+j).
+\]
+第二个加项严格介于 $0$ 与 $2N^2$ 之间，所以除以 $4N^2$ 所得的商确定了 $i-j$。
+余下的加项随即确定 $i+j$，进而确定 $i,j$。各正差互异，它们的相反数也互异。
+所有带符号的差都在长度小于 $B$ 的区间内，而且正差与负差不可能相等。因此模 $B$ 化简后它们仍互异且非零。
+
+后段时钟使用另一个标签集 $\Lambda$。主标签形如
+\[
+ (j,u,A,C,\mathbf d_{-j},X,Y),\qquad 1\le j\le g,\quad 0\le u<B,
+\]
+其中 $A,C\in M$，$\mathbf d_{-j}\in M^{g-1}$，$X,Y\in V$。周期标签形如
+\[
+ (j,u,m_p,X,Y),\qquad 0\le j\le g,\quad 0\le u<B,
+\]
+其中 $m_p\in M$，$X,Y\in V$。形式本身也是标签的一部分。用以下记号表示标签的两个字段。
+字段 $X,Y$ 在标签 $\alpha$ 中的值记为 $X(\alpha),Y(\alpha)$。特别地，
+时钟周期和所有标记查看半径都不在标签字段之中。若 $m=|\Lambda|$，则
+\[
+ m=B|V|^2\bigl(g|M|^{g+1}+(g+1)|M|\bigr).
+\]
+取充分大的 $\mu$，使得
+\begin{equation}\label{schedule:copies}
+ \mu>20\bigl(c_{\rm cl}\log(2m)+4(g+1)\bigr)+10,
+\end{equation}
+其中 $c_{\rm cl}$ 是引理~\ref{clock:robust}中的常数。尽管 $m$ 依赖于 $\mu$，
+这一要求并不循环。数 $\kappa,g,g'$ 以及空间 $V,U$ 都在 $\mu$ 之前就已固定。
+由以上公式，$B$ 是 $\mu$ 的多项式，$m$ 则是 $B$ 的一个常数倍。
+因此式~\eqref{schedule:copies}的右端按对数增长，左端按线性增长。选取并固定一个这样的 $\mu$。从现在起，
+索引表、所有剩余类和整个标签集都固定下来，时钟周期和查看半径都不是标签的字段。
+
+\subsection{暂定时钟与前段安排}
+
+将引理~\ref{clock:robust}应用于 $\Lambda$ 和索引表。记其中的环面为 $\mathcal T$，
+各集合为 $I_\alpha,J_\alpha,W$，索引表中的目标点为 $v_p$，共同的球半径为 $\rho>0$。
+我们先选取暂定的加性映射 $\varphi^0:\mathbf Z\to\mathcal T$。
+在每个圆周坐标中选取速度 $1/n_i^0$，其中 $n_i^0$ 是互异且充分大的素数，均大于 $B$，并置
+\[
+ R=\prod_i n_i^0.
+\]
+集合
+\begin{equation}\label{schedule:provisional-net}
+ \{\varphi^0(aB):0\le a<R\}
+\end{equation}
+是各坐标阶为 $n_i^0$ 的完整乘积网格。事实上，乘以 $B$ 的运算模每个 $n_i^0$ 都可逆，而由中国剩余定理，
+可独立指定各个坐标的剩余类。对于任意 $R$ 个相继的代表元，只要它们取自同一个固定的模 $B$ 剩余类，同一断言仍成立。
+选取这些素数充分大，使网格在最大圆周距离度量下的覆盖半径小于 $\rho/3$，并且细到能逼近每个目标点 $v_p$，
+使误差严格小于引理~\ref{clock:robust}中的扰动容差。
+
+置 $w_0=BR$。用严格递增的正整数 $p_1,\ldots,p_N$ 实现有序的索引表，使得
+\begin{equation}\label{schedule:stencil-properties}
+ p_i\equiv r_i\pmod B,
+ \qquad \varphi^0(p_i)\text{ 与 }v_{p_i}\text{ 的距离在选定的容差内},
+\end{equation}
+且所有有序的非零差 $p_i-p_j$ 彼此相距均大于 $2w_0+2$，与 $0$ 的距离也都如此。这些要求可以归纳地满足。
+对每个槽位，网格性质给出其预留剩余类中的一个允许整数，加上 $BR$ 的整数倍既不改变这个剩余类，也不改变暂定时钟的值。
+插入下一点时，将新点放到足够靠右的位置，使每个新正差都比每个旧正差大，且相差超过 $2w_0+2$。
+任意两个这样的新差之差都是此前各点之间的差，已经具有所要求的间距。其相反数也满足同样的条件。在相邻的槽位块之间还要留出整数间隙。
+
+从现在起，$\mathcal P$ 表示这个整数偏移量集，每个偏移量仍带着原来的种类和副本标号。
+记 $h=\operatorname{diam}\mathcal P$。选择固定的整数边界偏移量
+\[
+ 0=\beta_0<\beta_1<\cdots<\beta_{g'}
+\]
+使得第 $j$ 块的每个槽位都严格位于 $\beta_{j-1}$ 与 $\beta_j$ 之间。对于从 $s$ 开始的字，相应的前段边界为
+\begin{equation}\label{schedule:stencil-boundaries}
+ b'_j=s+\beta_j\qquad(0\le j\le g'),
+\end{equation}
+其前段候选切分点为 $s+p$，其中 $p\in\mathcal P$。
+
+\subsection{最终时钟与内部标记搜索}
+
+前段的各个位置现已固定。接下来先选择内部标记规则，然后才选择最终时钟的素因子。选择整数
+\begin{equation}\label{schedule:inner-marker-parameters}
+ d>10(2h+2w_0+5),\qquad K>3d^2,
+\end{equation}
+并取一个半径为 $r\ge K$ 的内部标记规则，这样的规则由引理~\ref{marker:local}给出。置 $N_M=|M|!$。
+
+在每个坐标中，用 $1/n_i^0$ 的近似值 $a_i/n_i$ 作最终的速度，
+其中 $n_i$ 是互不相同且均大于 $d,N_M,B$ 的素数，$1\le a_i<n_i$。
+只要把素数选得充分大并将 $n_i/n_i^0$ 舍入到整数，就能得到任意精度的这种逼近。
+令 $\varphi$ 为所得的加性映射，置
+\begin{equation}\label{schedule:final-period}
+ n=\prod_i n_i.
+\end{equation}
+映射 $\varphi$ 可经由 $\mathbf Z/n\mathbf Z$ 分解。
+在已固定的有限集 $\mathcal P$ 和 $\{aB:0\le a<R\}$ 上作充分精确的逼近，使得
+\begin{equation}\label{schedule:clock-roster}
+\begin{aligned}
+ &\#\{(p,p')\in\mathcal P^2:p\ne p',\
+ a+\varphi(p')-\varphi(p)\in W\}\\
+ &\qquad\le c_{\rm cl}\log(2m)\qquad(a\in\mathcal T).
+\end{aligned}
+\end{equation}
+\begin{equation}\label{schedule:final-net}
+ \{\varphi(aB):0\le a<R\}
+ \text{ 的覆盖半径小于 }\rho.
+\end{equation}
+为使第一条成立，让每个 $\varphi(p)$ 与其目标之间的距离都落在时钟统一允许的扰动容差以内。为使第二条成立，
+对每个自变量 $aB$（$0\le a<R$），令相应值的改变量小于暂定覆盖半径与 $\rho$ 之间未用掉的裕量。
+这里只涉及有限多个自变量，所以一次充分精确的逼近可同时满足这两项要求。
+这个固定网的每个平移都与每个半径为 $\rho$ 的时钟球相交。
+
+现在构造具备了两个将分别使用的性质。时钟周期没有小素因子，而所用的 $R$ 项网和 $w_0=BR$ 保持先前的大小。
+这里若把 $R$ 换成最终周期，就会失去这种独立性，而且也没有必要这样做。
+
+选择正整数 $L_{\rm lag}$ 和 $H_{\rm ext}$ 使得
+\begin{equation}\label{schedule:lag}
+ B\mid L_{\rm lag},\qquad
+ L_{\rm lag}>r+(|M|+2)d,\qquad
+ H_{\rm ext}>L_{\rm lag}+ndN_MB+2d.
+\end{equation}
+选取正宽度 $H_u$，以 $0\le u<B$ 为指标，每个都能被 $B$ 整除且大于 $2d$，它们两两之间的距离满足
+\begin{equation}\label{schedule:width-spacing}
+ |H_u-H_v|>2h+2\max(H_{\rm ext},w_0)+2
+ \qquad(u\ne v).
+\end{equation}
+在伪原点计数中，对每个固定的锚点，不同的位移剩余类将给出不同的宽度指标。
+这样的间距将使那些左端点落在同一短区间内的搜索有彼此分离的右端点。最后，取正整数 $G$ 为 $2B$ 的倍数，使得
+\begin{equation}\label{schedule:block-spacing}
+ G>10\bigl(\max_u H_u+H_{\rm ext}+r+K+d+w_0+1\bigr).
+\end{equation}
+这些要求都是对依次选定的各整数给出下界，故能同时满足。
+
+从 $s$ 开始的片段将有采样原点 $t=s+L$，其中固定的正滞后量 $L$ 要在知道全部有界窗口后才选取。对任意整数原点 $t$，定义
+\begin{equation}\label{schedule:inner-searches}
+ o_j=(j+1)G,\qquad z_j(t)=t+o_j,\qquad
+ f_j^u(t)=[z_j(t),z_j(t)+H_u]\text{ 中的首个内部标记},
+\end{equation}
+其中 $0\le j\le g$，$0\le u<B$。搜索没有找到标记时，取值为 $\bot$。搜索值相等指绝对位置相等，
+或两值均为 $\bot$。
+
+\begin{lemma}[内层切分点的安排]
+\label{schedule:inner-cuts}
+ 对 $1\le j\le g$，置 $c_j=(j+\tfrac12)G$。第 $j$ 块的主切分点为
+\begin{equation}\label{schedule:main-cuts}
+ k=t+c_j+aB,\qquad 0\le a<R.
+\end{equation}
+在任何这样的切分点处，指标至多为 $j-1$ 的所有内部搜索，连同它们对标记的查看，都位于 $k$ 之前。
+从指标 $j$ 起的各次搜索均位于 $k$ 之后，
+哪怕在任一假设的原点 $k-c_j-a'B$（$0\le a'<R$）处、用任意宽度指标 $u$ 进行搜索也是如此。
+
+对 $0\le j\le g$ 和 $0\le u<B$，周期切分点为
+\begin{equation}\label{schedule:periodic-cut-formula}
+ k=z_j(t)+H_u+L_{\rm lag}+aB,
+ \qquad 0\le a<ndN_M.
+\end{equation}
+求 $f_j^u(t)$ 的整个搜索连同查看都位于每个这样的切分点之前。两种安排中均有 $k-t$ 是 $B$ 的倍数。
+\end{lemma}
+
+\begin{proof}
+指标至多为 $j-1$ 的搜索最右侧查看位置不超过 $t+jG+\max_uH_u+r$，
+这严格位于 $t+(j+\tfrac12)G$ 之前，见式~\eqref{schedule:block-spacing}。
+对于从指标 $j$ 起、在 $\tau=k-c_j-a'B$ 处进行的搜索，最左侧的可能查看位置至少为
+\[
+ \tau+(j+1)G-r=k+\tfrac12G-a'B-r>k,
+\]
+这是因为 $a'B<w_0$ 且 $G/2>w_0+r$。关于周期切分点的断言由 $L_{\rm lag}>r$ 得到。
+整除性则由 $2B\mid G$ 以及 $H_u,L_{\rm lag}$ 的选取方式得到。
+\end{proof}
+
+用 $\mathcal H$ 表示所有偏移量 $k-t$ 组成的有限集，
+式~\eqref{schedule:main-cuts}和式~\eqref{schedule:periodic-cut-formula}中各指标取遍所示范围。
+选整数
+\begin{equation}\label{schedule:end-stability-width}
+ w>\max(2h,\operatorname{diam}\mathcal H)+1.
+\end{equation}
+下一个观察结果确切说明，当某次内部标记搜索找不到标记时，周期安排将如何提供时钟选择。
+
+\begin{lemma}[前缀乘积固定的周期切分点]
+\label{schedule:periodic-cuts}
+ 固定 $j,u$ 和原点 $t$。设区间 $[z,z+H_u+H_{\rm ext}]$（其中 $z=z_j(t)$）中没有内部标记，
+且所需的查看均可进行。存在周期 $d'<d$，使得取 $k_0=z+H_u+L_{\rm lag}$ 时，切分点
+\begin{equation}\label{schedule:periodic-progression}
+ k=k_0+a d'N_MB,\qquad 0\le a<n,
+\end{equation}
+属于式~\eqref{schedule:periodic-cut-formula}中的安排。
+对固定的起始位置 $s\le z$，$T_{s,k}$ 沿这一等差数列为常数。
+此外，$\varphi(k-t)$ 随 $a$ 的变化遍历 $\varphi$ 的整个像的一个平移，
+因而包含式~\eqref{schedule:final-net}中的网的一个平移。
+\end{lemma}
+
+\begin{proof}
+由引理~\ref{marker:periodic}，在以下整个区间上存在同一个周期延续，其某个周期为 $d'<d$，区间为
+\[
+ [z+d,z+H_u+H_{\rm ext}-d+K).
+\]
+长度为 $|M|$ 个周期、紧接在 $k_0$ 之前的那一段位于这个区间中。
+事实上，$k_0-|M|d'>z+d$ 由式~\eqref{schedule:lag}得到。
+式~\eqref{schedule:periodic-progression}中的所有切分点也都在该区间中，因为
+\[
+ L_{\rm lag}+(n-1)d'N_MB
+ <L_{\rm lag}+ndN_MB<H_{\rm ext}-2d.
+\]
+由于 $a d'N_M<ndN_M$，它们属于所述的周期安排。
+
+令 $c\in M$ 为在 $k_0$ 处对齐相位的一个周期的乘积。在 $1,c,\ldots,c^{|M|}$ 中，
+有两个幂相等。若它们的指数之差为 $v$，则 $1\le v\le |M|$，$v\mid N_M$，再乘以更高次的幂就得到
+\[
+ c^{i+N_M}=c^i\qquad(i\ge |M|).
+\]
+由此可知，对式~\eqref{schedule:periodic-progression}中的每个切分点都有
+\[
+ T_{s,k}
+ =T_{s,k_0-|M|d'}c^{|M|+aN_MB}
+ =T_{s,k_0-|M|d'}c^{|M|}.
+\]
+最后，$n$ 的每个素因子都大于 $d,N_M,B$。因此 $\gcd(d'N_MB,n)=1$，
+于是增量 $a d'N_MB$ 在 $0\le a<n$ 时遍历模 $n$ 的所有剩余类。应用加性映射 $\varphi$ 即可。
+\end{proof}
+
+现在，除在片段中的放置方式外，整个安排已经完成。主切分点把所需的标记乘积分隔开，周期切分点则在遍历时钟的像时给出固定的前缀乘积。
+两种安排的偏移量都能被 $B$ 整除。下一节将把它们的全部窗口，包括在错误的后缀假设下使用的移位窗口，都严格放在各个片段的内部。
+届时用另一条独立的标记规则确定终点。

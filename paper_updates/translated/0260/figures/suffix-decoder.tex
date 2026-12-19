@@ -1,0 +1,60 @@
+\begin{figure}[htbp]
+\centering\linespread{1.04}\selectfont
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw,rounded corners=2pt,align=center,inner sep=5pt},
+  flow/.style={-{Stealth[length=2mm]},semithick},
+  every node/.style={outer sep=0pt}
+]
+\node[anchor=west,font=\small\bfseries] at (-6.45,0)
+  {终点规则在一个原点处成功时};
+\node[box,text width=6.05cm,minimum height=2.2cm] (endrole)
+  at (-3.25,-1.45)
+  {\textbf{小范围搜索 $\eta$ 确定片段终点}\\[2pt]
+   有标记时 $q_0=\eta$，否则 $q_0$ 为\\
+   种子之后的首次失配位置。\\[2pt]
+   精确终点为 $b=q_0+L_{\rm tail}$。};
+\node[box,text width=6.05cm,minimum height=2.2cm] (clockrole)
+  at (3.25,-1.45)
+  {\textbf{大范围搜索 $\zeta$ 确定时钟锚点}\\[2pt]
+   有标记时 $q=\zeta$，否则 $q=q_0$。\\[2pt]
+   即使 $\zeta$ 存在也未必等于 $\eta$。};
+\begin{scope}[yshift=-3mm]
+\node[anchor=west,font=\small\bfseries] at (-6.45,-2.85)
+  {后缀解码器的候选原点为 $\tau_{p'}=k+L-p'$，其中 $p'\in\mathcal P$ 取遍全部槽位};
+\node[box,text width=11.7cm] (read) at (0,-3.58)
+  {读取解码器要求的每项有界搜索和查看的数据。\\
+   若缺少所需数据就拒绝。计算所有的 $\zeta(\tau_{p'})$。};
+\node[box,text width=5.9cm,minimum height=3.5cm] (present)
+  at (-3.25,-6.35)
+  {\textbf{每次大范围搜索都找到标记}\\[4pt]
+   对每个候选取 $Q_\tau=\zeta(\tau)$。\\[4pt]
+   这些时钟锚点都是有界的。\\
+   无须检验参考原点处的失配。};
+\node[box,text width=5.9cm,minimum height=3.5cm] (absent)
+  at (3.25,-6.35)
+  {\textbf{有大范围搜索未找到标记}\\[4pt]
+   要求各 $\eta(\tau)=\bot$ 且所有种子可用。\\
+   检验固定参考原点处的精确终点\\
+   及首次失配位置 $q_{\rm ref}$。\\[2pt]
+   有标记时取 $Q_\tau=\zeta(\tau)$，\\
+   否则取 $Q_\tau=q_{\rm ref}$。};
+\draw[flow] (read.south) -- ++(0,-.23) -| (present.north);
+\draw[flow] (read.south) -- ++(0,-.23) -| (absent.north);
+\node[box,text width=11.7cm] (unique) at (0,-9.15)
+  {要求恰有一个槽位 $p'$ 满足
+   $Z(\tau_{p'})\ \lor\ A_*(\tau_{p'},Q_{\tau_{p'}})$。\\
+   检验所有槽位，涵盖每种辅助数据。};
+\draw[flow] (present.south) -- ++(0,-.3) -| (unique.north);
+\draw[flow] (absent.south) -- ++(0,-.3) -| (unique.north);
+\node[box,text width=11.7cm] (finish) at (0,-10.5)
+  {\textbf{两个分支均须}在解码得到的原点处检验精确终点。};
+\draw[flow] (unique.south) -- (finish.north);
+\end{scope}
+\end{tikzpicture}
+\caption{两种终点搜索与后缀解码器。在真正的模板切分点处，只要有一次大范围搜索未找到标记，所有小范围搜索就都找不到标记。
+此时，交叠的种子有共同的首次失配位置，由右分支中的参考终点检验来核实。
+在左分支中，每个时钟锚点都是有界数据，即使片段终点来自更晚的失配也如此。
+两个分支都在整个模板上检验唯一性，然后在解码所得原点处检验精确终点。}
+\label{decode:two-guards-figure}
+\end{figure}

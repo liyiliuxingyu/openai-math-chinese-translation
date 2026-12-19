@@ -975,5 +975,44 @@ class HeightFourChecks(unittest.TestCase):
                 height_four_annotations(a, wrong)
 
 
+class HeightThreeChecks(unittest.TestCase):
+    def test_end_markers(self):
+        from structure import height_three_annotations
+        a = r"\[|t-t'|\le2h\text{ and }\eta(t')\ne\bot\Longrightarrow\zeta(t)\ne\bot.\]"
+        b = a.replace(" and ", " 且 ")
+        height_three_annotations(a, b)
+        for wrong in (b.replace("且", "或"), b.replace(r"\ne", "="), b.replace(r"\zeta", r"\eta")):
+            with self.assertRaises(ValueError):
+                height_three_annotations(a, wrong)
+
+    def test_whole_stencil(self):
+        from structure import height_three_annotations
+        a = r""" \begin{equation}Z(t+p-p')\ \text{or}\
+             A_*(t+p-p',Q_{t+p-p'}).\end{equation}"""
+        b = a.replace("{or}", "{或}")
+        height_three_annotations(a, b)
+        for wrong in (b.replace("或", "且"), b.replace("-p", "+p"), b.replace("Q_", "q_")):
+            with self.assertRaises(ValueError):
+                height_three_annotations(a, wrong)
+
+    def test_decoder_final_guard(self):
+        from structure import height_three_annotations
+        a = r"\begin{tikzpicture}\node at (0,-1){When the end rule succeeds at one origin};\end{tikzpicture}"
+        b = a.replace("When the end rule succeeds at one origin", "终点规则在一个原点处成功时")
+        height_three_annotations(a, b)
+        for wrong in (b.replace("成功", "失败"), b.replace("-1", "1")):
+            with self.assertRaises(ValueError):
+                height_three_annotations(a, wrong)
+
+    def test_companion_sections(self):
+        from structure import height_three_annotations
+        a = r"\cite[Theorem~1.1 and Sections~2--7]{HeightThirteen}"
+        b = r"\cite[定理~1.1 和第~2--7 节]{HeightThirteen}"
+        height_three_annotations(a, b)
+        for wrong in (b.replace("cite", "citep"), b.replace("--7", "--6"), b.replace("Thirteen", "Four")):
+            with self.assertRaises(ValueError):
+                height_three_annotations(a, wrong)
+
+
 if __name__ == "__main__":
     unittest.main()
