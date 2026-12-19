@@ -252,6 +252,44 @@ def fourier_sectors(diagram):
         raise ValueError("Fourier sector legend changed")
 
 
+def parity_helper(source, translated):
+    """0254. The edge to the third main type has no label constraint."""
+    en = r"\draw (helper) -- node[test,sloped,above] {unrestricted} (right);"
+    zh = en.replace("unrestricted", "无限制")
+    if source.count(en) != 1 or source.replace(en, zh) != translated:
+        raise ValueError("Helper incidence, label or edge changed")
+    return source
+
+
+def parity_annotations(source, translated):
+    """0254. Preserve the two dimensions, negation, missing types and citation locations."""
+    labels = {
+        'joint refinement': '联合细化',
+        'separate refinement': '分别细化',
+        'the choice system has no successful choice': '该选择系统没有成功选择',
+        'for every main type \\(\\ell\\) absent from \\(S\\).': '对每个主类型 \\(\\ell\\)，只要它未在 \\(S\\) 中出现。',
+        'outer sides ': '外侧 ',
+    }
+    text = re.compile(r"\\text\{([^{}]*)\}")
+    if [labels.get(x) for x in text.findall(source)] != text.findall(translated):
+        raise ValueError("Parity-lift condition changed")
+    locators = {
+        'Corollary~1, p.~523': '推论~1，第~523 页',
+        'Lemma~4.4 and proof of Theorem~4.1': '引理~4.4 及定理~4.1 的证明',
+        'Section~6': '第~6 节',
+        'Theorem~1.1': '定理~1.1',
+        'author version, Section~6.2': '作者版第~6.2 节',
+        'pp.~520--523': '第~520--523 页',
+        'preprint version, Definition~3.1': '预印本定义~3.1',
+        'preprint version, Definition~3.1, Theorem~3.6 and Lemma~3.8': '预印本定义~3.1、定理~3.6 及引理~3.8',
+        'preprint version, Theorem~1 and Corollary~34': '预印本定理~1 及推论~34',
+        'preprint version, Theorem~3.6 and Lemma~3.8': '预印本定理~3.6 及引理~3.8',
+    }
+    cites = re.compile(r"\\citep\[([^\]]*)\]\{([^{}]+)\}")
+    if [(locators.get(" ".join(x.split())), k) for x, k in cites.findall(source)] != cites.findall(translated):
+        raise ValueError("Parity-lift citation location changed")
+
+
 def sensitivity_annotations(source, translated):
     """0253. Preserve gate direction, predicate indices and the attribution."""
     labels = {
@@ -1168,6 +1206,16 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if name == "figures/helper-incidence.tex" and "sections/03-parity-lifts.tex" in en:
+            try:
+                b = parity_helper(a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if {"sections/02-wl-tests.tex", "sections/03-parity-lifts.tex", "sections/04-separator.tex"} <= en and name.startswith("sections/"):
+            try:
+                parity_annotations(a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"sections/01-construction.tex", "sections/02-recurrences.tex", "sections/03-separation.tex"} <= en and name.startswith("sections/"):
             try:
                 sensitivity_annotations(a, b)

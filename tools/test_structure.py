@@ -753,5 +753,37 @@ class SensitivityChecks(unittest.TestCase):
             sensitivity_annotations(a, b.replace("5.6", "6.5"))
 
 
+class ParityLiftChecks(unittest.TestCase):
+    def test_unrestricted_incidence(self):
+        from structure import parity_helper
+        a = r"\draw (helper) -- node[test,sloped,above] {unrestricted} (right);"
+        b = a.replace("unrestricted", "无限制")
+        self.assertEqual(parity_helper(a, b), a)
+        for wrong in (b.replace("无限制", "相等"), b.replace("(right)", "(left)"), ""):
+            with self.assertRaises(ValueError):
+                parity_helper(a, wrong)
+
+    def test_parity_conditions(self):
+        from structure import parity_annotations
+        a = (r"\text{joint refinement}\text{separate refinement}"
+             r"\text{the choice system has no successful choice}"
+             r"\text{for every main type \(\ell\) absent from \(S\).}")
+        b = (r"\text{联合细化}\text{分别细化}\text{该选择系统没有成功选择}"
+             r"\text{对每个主类型 \(\ell\)，只要它未在 \(S\) 中出现。}")
+        parity_annotations(a, b)
+        for wrong in (b.replace("联合", "分别"), b.replace("没有", "有"), b.replace("未在", "在")):
+            with self.assertRaises(ValueError):
+                parity_annotations(a, wrong)
+
+    def test_parity_locators(self):
+        from structure import parity_annotations
+        a = r"\citep[Corollary~1, p.~523]{IPZ2001}"
+        b = r"\citep[推论~1，第~523 页]{IPZ2001}"
+        parity_annotations(a, b)
+        for wrong in (b.replace("523", "522"), b.replace("IPZ", "IP"), ""):
+            with self.assertRaises(ValueError):
+                parity_annotations(a, wrong)
+
+
 if __name__ == "__main__":
     unittest.main()
