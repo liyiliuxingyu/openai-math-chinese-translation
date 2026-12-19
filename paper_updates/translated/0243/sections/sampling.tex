@@ -1,0 +1,516 @@
+\section{代表点与移除操作的联合抽样}
+\label{sam:section}
+
+本节构造恢复算法所用的前缀。输入为一个实际解 $S$、坏比较中心数的一个上界 $M_0$，
+以及对两个整数 $P$ 和 $m$ 的猜测值。比较解、它的划分和代理只在分析中使用。对于每种猜测，
+算法以正比于客户当前参照距离的概率抽取一个客户。掷一枚均匀硬币决定是尝试加入以该客户为中心的一个猜测球，
+还是尝试删除分配给该客户的原中心。每个有效前缀都保存下来供补全使用；下文依赖于比较解的停止规则保证其中有一个前缀可用。
+
+按距离成比例抽样在一般聚类中已有先例\cite[第~5 节]{ArthurVassilvitskii2007}。
+这里更直接的前身是文献\cite[第~4.2--4.4 节]{CGLSS2026} 中的恢复构造，它抽取代表点，
+猜测球并删除原中心。我们的试验将这些操作穿插进行。正是群体半径及其候选表的摊还代价，使得对坏簇数的依赖为单指数级。
+
+本节考虑的实例中，指标不同的点之间的距离均为正整数，且有多项式上界。预备部分已证明如何归约到这种情形。
+
+为作分析，固定一个比较解 $O$，满足 $|O|=|S|=h$ 且 $\operatorname{cost}(O)=P>0$。
+固定向 $O$ 的就近分配，用 $C_i$ 表示中心 $i\in O$ 对应的簇，并令
+\[
+ n_i=|C_i|,\qquad P_i=\sum_{p\in C_i}d_p^*,\qquad
+ d_p^*=d(p,O),\qquad
+ \bar d_i=P_i/n_i\quad(n_i>0).
+\]
+规定空簇的平均距离为零。分别用 $\mathcal G$ 和 $\mathcal B$ 表示好中心集和坏中心集，
+假设 $m=|\mathcal B|$，且存在两两不同的代理 $\phi_i\in S$（$i\in\mathcal G$），使得
+\begin{equation}
+ \sum_{i\in\mathcal G}\sum_{p\in C_i}d(p,\phi_i)
+ \le P_g+0.01P,
+ \qquad P_g=\sum_{i\in\mathcal G}P_i.
+ \label{sam:proxy-hypothesis}
+\end{equation}
+于是
+\begin{equation}
+ S_0=S\setminus\{\phi_i:i\in\mathcal G\},\qquad |S_0|=m.
+ \label{sam:nonproxy-set}
+\end{equation}
+无须找出集合 $S_0$。如果 $m=0$，则这些代理用尽了 $S$，
+式~\eqref{sam:proxy-hypothesis} 已经给出 $\operatorname{cost}(S)\le1.01P$。
+下文设 $m\ge1$。主要的恢复算法取 $\kappa=10^{-6}$。
+下文若干几何引理和概率引理允许取任意固定有理数 $0<\kappa\le1$，以便在提高精度时也能使用。
+
+\subsection{可计算半径与参照度量}
+
+对客户 $w$ 和 $q\ge0$，设 $\mathcal D(w,q)=\{p\in D:d(w,p)\le q\}$ 为闭客户球。定义
+\begin{equation}
+ r^0(w)=\min\{q\ge0:q|\mathcal D(w,q)|\ge P/m\}.
+ \label{sam:r0-definition}
+\end{equation}
+这个半径只依赖于猜测值 $P,m$ 和输入度量。
+
+\begin{lemma}[可计算半径]
+\label{sam:computable-radius}
+若 $d_1\le\cdots\le d_n$ 是各客户到 $w$ 的距离，其中包括 $w$ 到自身的零距离，则
+\begin{equation}
+ r^0(w)=\min_{1\le j\le n}\max\{d_j,P/(mj)\}>0.
+ \label{sam:r0-formula}
+\end{equation}
+特别地，式~\eqref{sam:r0-definition} 中的最小值可以取到，且相应的闭球满足定义中的客户数不等式。
+设 $A\subseteq\mathcal B$，且对每个 $i\in A$，
+均有客户 $w_i\in C_i$ 满足 $r_i=d(w_i,i)\le a\bar d_i$，其中 $a>0$。则
+\begin{equation}
+ \begin{aligned}
+ r^0(w_i)&\le(a+2)\bar d_i+\frac{2P}{mn_i},\\
+ \sum_{i\in A}n_i r^0(w_i)
+ &\le(a+2)\sum_{i\in A}P_i+\frac{2|A|}{m}P
+ \le(a+4)P.
+ \end{aligned}
+ \label{sam:leader-radius-sum}
+\end{equation}
+最后一个上界为 $5.2P$（当 $a=1.2$ 时），且至多为 $5.5P$（当 $a\le3/2$ 时）。
+\end{lemma}
+
+\begin{proof}
+对于每个 $j$，以数值 $q_j=\max\{d_j,P/(mj)\}$ 为半径的闭球中至少有 $j$ 个客户，
+且 $q_jj\ge P/m$，所以这个半径可行。反过来，若 $q$ 可行且 $j=|\mathcal D(w,q)|$，
+则 $j\ge1$、$d_j\le q$ 且 $P/(mj)\le q$。所以 $\min_jq_j\le q$。
+由这两个观察即得式~\eqref{sam:r0-formula}，并知最小值可以取到且为正。
+
+对于选定的代表点，其所在的簇非空。其中至少有 $n_i/2$ 个客户满足 $d_p^*\le2\bar d_i$，
+否则仅那些不满足此条件的客户的距离之和就会超过 $P_i$。当 $\bar d_i=0$ 时，所有客户的距离均为零，
+故同一断言成立。这些客户都在半径为 $(a+2)\bar d_i$、中心为 $w_i$ 的闭球中。
+半径取 $(a+2)\bar d_i+2P/(mn_i)$ 时，
+这些客户的数目足以保证式~\eqref{sam:r0-definition} 中的可行性。将所得上界乘以 $n_i$ 后求和。
+这里不同的代表点属于不同的坏簇，故 $|A|\le m$ 且 $\sum_{i\in A}P_i\le P$。
+\end{proof}
+
+设 $\Delta>0$ 是原度量在 $D\cup F$ 上的直径。添入一个永久点 $\delta_\infty$，
+它到每个原有点的距离均为 $\Delta$。对于选定的每一对 $(w_i,R_i)$，其中 $R_i>0$，
+把一个与其他叶子互异的新叶子 $\delta_i$ 接到 $w_i$ 上，边长为 $R_i$。
+文献\cite[第~4.3.1 节]{CGLSS2026} 使用了这个叶子构造。
+我们在此记下它对于当前过程的度量性质和等距时的选择规则。记 $\Lambda=\{\delta_i:i\in A\}$，并令
+\begin{equation}
+ H=(S\setminus Q)\cup\Lambda\cup\{\delta_\infty\},\qquad
+ \mathcal F_i=\{x\in F:d(w_i,x)\le R_i\}.
+ \label{sam:reference}
+\end{equation}
+这里 $Q$ 是截至目前已移除的原中心集。标号 $i\in A$ 用来描述一个正确的前缀，算法只存储代表点、半径和叶子的列表。
+
+\begin{lemma}[虚设点的距离与等距情形]
+\label{sam:dummy-metric}
+上述构造扩张了原度量，且不改变原来的距离。对于每个原有点 $x$，
+\[
+ d(x,\delta_i)=d(x,w_i)+R_i,\qquad
+ d(\delta_\infty,\delta_i)=\Delta+R_i.
+\]
+若 $R_i\ge d(w_i,O)$，则 $d(x,\delta_i)\ge d(x,O)$ 对每个原有点 $x$ 都成立。
+若 $x_i\in\mathcal F_i$，
+则 $d(x,x_i)\le d(x,\delta_i)$ 对每个原有点 $x$ 都成立。同样，任意非空实际解都支配永久虚设点。
+
+存在一个固定的分配规则，它不依赖于 $O,S_0$ 和 $Q$，并具有如下性质。从任何一个此后只添加叶子的状态起，
+分配给留存原中心的任一固定子集的客户集只会缩小。
+\end{lemma}
+
+\begin{proof}
+可以先在原度量的点上构造完全图，边长取相应的度量距离，
+并将 $\delta_\infty$ 与所有这些点用长度为 $\Delta$ 的边相连。
+经过 $\delta_\infty$ 的路径不能缩短原有距离，因为与它相邻的两条边的长度之和为 $2\Delta$。
+取所得图的最短路度量后再接上叶子，就证明了距离公式和全部三角不等式。特别地，
+不同叶子之间的距离为 $R_i+d(w_i,w_j)+R_j$。
+
+到集合的距离函数是 $1$-Lipschitz 的。
+更直接地，$d(x,O)\le d(x,w_i)+d(w_i,O)\le d(x,\delta_i)$，
+而 $d(x,x_i)\le d(x,w_i)+d(w_i,x_i)\le d(x,\delta_i)$。
+任一原设施到每个原客户的距离都不超过 $\Delta$，这就证明了对非空解而言关于永久虚设点的断言。
+
+固定原设施的一个次序，把永久虚设点排在它们之后，再按创建时间排列叶子。将每个客户分配给依此次序最先出现的最近可用参照点。
+添加叶子保持所有已有选择的距离和相对次序。如果一个客户原先选中的参照点在给定的原中心固定子集以外，那么增加选择以后，
+它也不可能转而选择该子集中的点。由此对每个这样的子集同时证明了断言，包括算法并不知道的子集。
+\end{proof}
+
+以下所有实际分配都使用这一规则。用 $J_s$ 表示分配给原中心 $s\in S\setminus Q$ 的客户集，并令
+\[
+ W(H)=\sum_{p\in D}d(p,H).
+\]
+由于有 $\delta_\infty$，参照集总是非空的。
+
+\subsection{有限的半径试验}
+
+我们先给出一种半径试验，它不检验任何涉及未知比较解的条件。给定 $w$，令 $q=r^0(w)$，并定义整数
+\[
+ \begin{aligned}
+ M_\kappa&=\lceil10/\kappa\rceil+1,&
+ J_{\kappa,m}&=1+\lceil2m/\kappa\rceil,\\
+ E_\kappa&=\min\{e\in\mathbb Z_{\ge0}:(1+\kappa)^e\ge10\}.
+ \end{aligned}
+\]
+从以下三个候选表中选取一个，每个表被选中的概率均为 $1/3$。
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item 均匀选取 $j$，
+取值范围为 $\{1,\ldots,M_\kappa\}$，
+令 $R=j\kappa q$。
+  \item 若 $\Lambda\ne\varnothing$，
+令 $D_\Lambda=d(w,\Lambda)$，均匀选取 $e$，
+取值范围为 $\{0,\ldots,E_\kappa\}$，令 $R=D_\Lambda/(1+\kappa)^e$。
+若 $\Lambda=\varnothing$，则本候选表无定义，
+本次运行结束。
+  \item 选取 $j\in\{1,\ldots,J_{\kappa,m}\}$，其概率为
+\[
+       \frac{2^{-j}}{\sum_{u=1}^{J_{\kappa,m}}2^{-u}}
+       =\frac{2^{J_{\kappa,m}-j}}{2^{J_{\kappa,m}}-1},
+      \]
+并令 $R=j\kappa q$。
+\end{enumerate}
+这些表中的半径均为正。若设施球为空，算法可以舍弃该分支。前两个候选表的条目数仅依赖于固定的 $\kappa$，
+第三个表有 $O_\kappa(m)$ 个条目。
+
+为作分析，称一个半径在 $w$ 处\emph{正确}，如果令 $r=d(w,O)$ 时有
+\begin{equation}
+ r\le R\le(1+\kappa)r+\kappa r^0(w).
+ \label{sam:upward-radius}
+\end{equation}
+对于此前各半径均正确的任一历史，引理~\ref{sam:dummy-metric} 保证 $D_\Lambda\ge r$，
+只要 $\Lambda$ 非空。若它为空，令 $D_\Lambda=+\infty$，此约定仅供下述分析使用。
+依以下规则指定正确的候选表及条目。
+\begin{itemize}
+\item 若 $r\le10q$，使用表 \textup{(1)}，
+取 $j=\max\{1,\lceil r/(\kappa q)\rceil\}$。
+  \item 若 $r>10q$ 且 $D_\Lambda\le10r$，
+使用表 \textup{(2)}，取满足下式的最大 $e\le E_\kappa$，
+所要求的条件为 $D_\Lambda/(1+\kappa)^e\ge r$。
+  \item 若 $r>10q$ 且 $D_\Lambda>10r$，
+使用表 \textup{(3)}，取 $j=\lceil r/(\kappa q)\rceil$。
+\end{itemize}
+第一种情形的条目在规定范围内，且满足 $r\le R\le r+\kappa q$，包括 $r=0$ 的情形。
+在第二种情形中，$r\le D_\Lambda\le10r$，
+故指定的指数存在且给出 $r\le R\le(1+\kappa)r$。下一个引理证明，
+为第三个表指定的所有条目也都落在该表的有限范围内。因此，这些指定是在实际分支中为分析而作的选择，算法并不执行这些检验。
+
+\begin{lemma}[半径猜测的摊还分析]
+\label{sam:radius-budget}
+固定 $0<\kappa\le1$。考虑一个至多添加 $m$ 个球的序列，每次都使用上面指定的正确半径，
+并且假设每个已添加的叶子在此后的各次添加时均仍然存在。两次添加之间可任意移除原中心。在指定使用第三个表的各次添加中，
+闭客户球 $\mathcal D(w,r^0(w))$ 两两不交。对这些添加记 $r=d(w,O)$、$q=r^0(w)$，则有
+\begin{equation}
+ \sum_{\text{第三个候选表}}\frac rq\le\frac{10m}{9},
+ \qquad
+ \sum_{\text{第三个候选表}}j
+ \le\left(\frac{10}{9\kappa}+1\right)m.
+ \label{sam:third-menu-budget}
+\end{equation}
+因此，第三个表中每个指定的下标都至多为 $J_{\kappa,m}$。存在常数 $c_\kappa\in(0,1]$，
+使所有指定的候选表及条目选择的概率之积至少为
+\begin{equation}
+ c_\kappa^m\,
+ 2^{-(10/(9\kappa)+1)m}=\exp(-O_\kappa(m)).
+ \label{sam:menu-probability}
+\end{equation}
+这些结论既无须固定添加次序，也无须固定选取代表点的规则。
+\end{lemma}
+
+\begin{proof}
+考虑使用第三个表的两次添加，第一次早于第二次，分别用下标 $a,b$ 标记相应各量。假设某一客户同时属于两个闭客户球。则
+\[
+ d(w_a,w_b)\le q_a+q_b<\frac{r_a+r_b}{10}.
+\]
+由于两次添加均使用第三个表，$q_a<r_a/10$ 和 $q_b<r_b/10$ 都是严格不等式。
+到 $O$ 的距离具有 Lipschitz 性，故 $|r_a-r_b|<(r_a+r_b)/10$，
+从而 $9/11<r_a/r_b<11/9$。在后一步计算 $D_\Lambda$ 时，先前添加并保留的叶子也在可供选择之列。
+因此，由它的半径正确可得
+\begin{align*}
+ D_\Lambda
+ &\le d(w_b,w_a)+R_a\\
+ &<\frac{r_a+r_b}{10}+(1+\kappa)r_a+\kappa r_a/10\\
+ &\le\left(\frac1{10}+
+       \frac{11}{9}\left(\frac{11}{10}+\frac{11\kappa}{10}\right)
+       \right)r_b
+ <3r_b<10r_b.
+\end{align*}
+这里倒数第二个严格不等式用到了 $\kappa\le1$。这与在 $b$ 处指定第三个表的条件矛盾。故这些客户集不交，
+无须存在包含整个几何球的环境空间。
+
+对于使用第三个表的添加，每个 $p\in\mathcal D(w,q)$ 都满足 $d(p,O)\ge r-d(w,p)\ge r-q>0.9r$。
+由引理~\ref{sam:computable-radius} 中最小值处成立的客户数不等式可得 $|\mathcal D(w,q)|\ge P/(mq)$。
+现在，由不交性可知
+\[
+ P=\sum_{p\in D}d(p,O)
+ \ge0.9\sum_{\text{第三个候选表}}r\,|\mathcal D(w,q)|
+ \ge\frac{0.9P}{m}\sum_{\text{第三个候选表}}\frac rq.
+\]
+约去 $P>0$，即得式~\eqref{sam:third-menu-budget} 的第一个界。对于第三个表中的每个条目，
+\[
+ j=\lceil r/(\kappa q)\rceil\le r/(\kappa q)+1.
+\]
+添加次数至多为 $m$，故第二个界也成立。特别地，
+\[
+ j\le\frac{10m}{9\kappa}+1\le\frac{2m}{\kappa}+1\le J_{\kappa,m}.
+\]
+可用性由归纳可知。只用先前所加各球的半径，就能证明拟用第三个表所作的这次添加与此前使用该表的各次添加对应的客户集不交。因此，
+在选定它的半径之前，同样的客户数论证就能确认它所指定的下标有效。
+
+令
+\[
+ c_\kappa=\min\left\{\frac1{3M_\kappa},
+                  \frac1{3(E_\kappa+1)},\frac13\right\}.
+\]
+前两个表中任一指定选择的概率至少为 $c_\kappa$。在第三个表中，这一概率至少为 $c_\kappa2^{-j}$，
+因为归一化时所用的和小于一。将这些概率相乘并利用式~\eqref{sam:third-menu-budget} 即证得式~\eqref{sam:menu-probability}。
+若添加次数少于 $m$，以 $m$ 代替实际次数只会削弱下界。
+\end{proof}
+
+\subsection{抽样试验与自适应引导过程}
+
+半径估计消除了一系列正确猜测中由最大距离与最小正距离之比引起的一切损失。还须证明，随机抽取客户能够提供合适的代表点和移除操作，
+且每一步取得进展的概率都有正常数下界。我们先给出一个似然论证，它允许这些合适的选择依赖于此前的全部历史。
+
+对于猜测值 $P,m$，实际试验从 $Q=\varnothing$ 且没有叶子的状态开始。
+试验把初始状态及此后每个有效状态都记录为候选前缀。它至多进行 $2m$ 步，
+每一步执行下述操作。
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item 计算 $H$、相应的就近分配及 $W(H)$。
+若 $W(H)=0$，则结束本次运行。
+  \item 抽取 $w\in D$，其概率为 $d(w,H)/W(H)$，
+并独立地以 $1/2$ 的概率选择加球模式，否则选择移除模式。
+  \item 在加球模式下进行有限半径试验。
+若试验有定义且 $\mathcal F(w,R)=\{x\in F:d(w,x)\le R\}$ 非空，则附加相应的球和叶子。
+在移除模式下，若分配给 $w$ 的参照点属于 $S\setminus Q$，就将其移除并加入 $Q$。
+遇到无定义的操作即结束本次运行。
+  \item 如果这一步会使球数多于 $m$ 或移除次数多于 $m$，则结束本次运行；
+否则记录新状态。
+\end{enumerate}
+只有那些满足这些可观察的规模限制且已记录的状态才需要送去补全。不存在可行补全的前缀可以舍弃。
+试验从不检查一个点是否属于 $S_0$、某个比较簇的身份或依赖于比较解的停止条件。
+
+\begin{lemma}[自适应引导轨迹]
+\label{sam:probability}
+固定 $O,P,m$、$0<\kappa\le1$ 以及一个与实例大小无关的数 $\rho\in(0,1]$。
+假设分析所用的引导过程从同一个初始状态出发，
+在每个非终止历史处执行以下操作。
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item 依据该历史，
+确定性地指定加球模式或移除模式，并指定一个合格客户集，使得在实际的加权客户抽样和等概率模式选择下，
+选中指定模式且抽到合格客户的联合概率至少为 $\rho$。
+  \item 按实际分布在上述事件下的条件分布抽取客户。针对抽样结果，
+执行与实际试验完全相同的更新。因此，移除操作删去分配给该客户的原参照中心，它必须是 $S_0$ 中此前未移除的成员。
+加球操作的代表点来自此前未覆盖的坏簇，并使用为它指定的正确候选表和条目。
+\end{enumerate}
+假设在每条有正概率的轨迹上，引导过程至多经过 $2m$ 步就停止。叶子始终保留，且至多加球 $m$ 次、移除 $m$ 次。
+合格客户集、模式和停止规则可以依赖于此前的全部扩充历史以及 $O$，还可以分成几个相继的阶段，所处阶段由该历史决定。
+则实际试验记录到该引导过程的一个终止状态的概率至少为
+\begin{equation}
+ \rho^{2m}c_\kappa^m
+       2^{-(10/(9\kappa)+1)m}
+ =\exp(-O_{\kappa,\rho}(m)).
+ \label{sam:guided-likelihood}
+\end{equation}
+采用每次操作所用随机比特数有界的多项式时间实现时，只要改变指数中的常数，同一结论仍成立。
+\end{lemma}
+
+\begin{proof}
+先使用精确的有理分布。把所抽客户、模式、候选表和表中条目都纳入历史；对于移除操作，略去无关的项。
+固定一个在引导过程下有正概率的非终止历史 $\gamma$。令 $E_\gamma$ 为相应指定的模式与客户的联合事件，
+令 $p_\gamma\ge\rho$ 为该事件在实际试验中的概率。对于一个特定的合格客户，
+实际试验中相应模式与该客户的联合概率除以引导过程中的条件概率，所得比值恰为 $p_\gamma$。若是加球，
+还要将这一比值乘以指定候选表及条目的概率，因为引导过程确定性地作出这一选择。正确的半径向上估计距离，因而保证球包含相应的比较中心。
+所以，凡是引导过程中有正概率的操作，都不会因设施球为空或超出可观察的限制而被拒绝。
+
+沿任一终止的引导轨迹 $\gamma$，将这些条件概率比相乘，轨迹长度至多为 $2m$。
+引理~\ref{sam:radius-budget} 适用于整个自适应序列，给出了由候选表选择造成的各项损失之积的界。
+因此，$\gamma$ 在实际试验中的柱集概率至少等于式~\eqref{sam:guided-likelihood} 右边乘以它在引导过程中的概率。
+终止的引导历史构成无前缀族，因为引导过程的停止规则一旦满足，就不再抽样。故这些历史在实际历史树中对应的柱集互不相交。对它们求和，
+并利用引导过程以总概率一停止，就证明了这个界。此处的求和并未选定某个固定的代表点序列，而是对引导过程产生的每一种客户历史积分。
+实际算法也无须知道停止判据，因为它记录所有前缀，对于每一个这样的柱集事件，所记录的前缀都包括相应的终止前缀。
+
+关于有限比特的断言，下文证明的有理运算和二进有理数实现使每个基本转移的概率至少保留原来的 $1/2$。
+这样的因子至多有 $2m$ 个，故式~\eqref{sam:guided-likelihood} 在最坏情形下也只乘上 $2^{-2m}$，
+正是所断言的形式。
+\end{proof}
+
+\subsection{近客户与主要停止规则}
+
+以下初等界也允许截断参数变化。
+\begin{lemma}[近客户见证]
+\label{sam:near-clients}
+设 $n_i>0$、$a>1$，并令 $N_i(a)=\{p\in C_i:d_p^*\le a\bar d_i\}$。
+对于度量扩张中任一非空参照集，令 $T_i(a)=\sum_{p\in N_i(a)}d(p,H)$。则
+\begin{equation}
+ |N_i(a)|\ge(1-1/a)n_i,\qquad
+ d(i,H)\le a\bar d_i+
+              \frac{T_i(a)}{(1-1/a)n_i}.
+ \label{sam:general-near-bound}
+\end{equation}
+对于主要的截断选择 $N_i=N_i(1.2)$ 及 $T_i=\sum_{p\in N_i}d(p,H)$，还有
+\begin{equation}
+ d(i,H)\le1.02\bar d_i+\frac{60T_i}{n_i},\qquad
+ d(p,H)\le1.85d_p^*+\frac{60T_i}{n_i}\quad(p\in C_i\setminus N_i).
+ \label{sam:far-client-bound}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+若 $\bar d_i>0$，则少于 $n_i/a$ 个客户的距离严格大于 $a\bar d_i$，
+这由对这些客户的距离求和可知。若 $\bar d_i=0$，则所有客户都属于 $N_i(a)$。两种情形下的客户数界均得证。
+在 $N_i(a)$ 中选取参照距离最小的一个客户，其参照距离至多为 $T_i(a)/|N_i(a)|$。
+利用经过该客户的三角不等式即可证明式~\eqref{sam:general-near-bound}。
+
+以 $1.02=51/50$ 为截断值应用客户数论证。
+满足 $d_p^*\le1.02\bar d_i$ 的客户组成的集合至少有 $n_i/51\ge n_i/60$ 个成员，
+且包含于 $N_i$。取其中参照距离最小的成员，
+得到式~\eqref{sam:far-client-bound} 中的第一个不等式。对于 $p\notin N_i$，
+有 $d_p^*>1.2\bar d_i$，故
+\[
+ d(p,H)\le d_p^*+d(i,H)
+ \le\left(1+\frac{1.02}{1.2}\right)d_p^*
+       +\frac{60T_i}{n_i}
+ =1.85d_p^*+\frac{60T_i}{n_i}.
+\]
+若平均距离为零，则 $N_i$ 之外没有客户，最后这个断言自动成立。
+\end{proof}
+
+在一个\emph{正确的主状态}中，$Q\subseteq S_0$，
+有一个由已覆盖的互异中心组成的集合 $A\subseteq\mathcal B$，且对每个 $i\in A$，恰有一个正确的球，
+其代表点满足 $w_i\in N_i$。令 $B=\mathcal B\setminus A$ 为未覆盖的坏中心集，并令
+\begin{equation}
+ \begin{split}
+ T_{\rm near}(H)&=\sum_{i\in B}\sum_{p\in N_i}d(p,H),\\
+ R^*&=S_0\setminus Q,\qquad
+ I(H)=\sum_{s\in R^*}\sum_{p\in J_s}d(p,H).
+ \end{split}
+ \label{sam:stopping-quantities}
+\end{equation}
+对于空簇，令 $N_i=\varnothing$、$T_i=0$。分析中的停止规则为
+\begin{equation}
+ T_{\rm near}(H)\le\kappa P,
+ \qquad I(H)\le\kappa P.
+ \label{sam:stopping-rule}
+\end{equation}
+
+\begin{lemma}[抽样概率质量]
+\label{sam:sampling-mass}
+在每一个取 $\kappa=10^{-6}$ 的正确主状态下，都有
+\begin{equation}
+ W(H)\le3.42P+61T_{\rm near}(H).
+ \label{sam:weight-bound}
+\end{equation}
+如果第一个停止不等式不成立，则抽中 $\bigcup_{i\in B}N_i$ 中的客户且选择加球模式的联合事件的概率至少为
+\begin{equation}
+ \rho_\kappa=\frac{\kappa}{2(3.42+61\kappa)}>0.
+ \label{sam:progress-constant}
+\end{equation}
+如果第一个停止不等式成立而第二个不成立，那么抽中分配给 $R^*$ 的客户且选择移除模式的概率也满足同一下界。
+\end{lemma}
+
+\begin{proof}
+每个代理都留在 $S\setminus Q$ 中，因为 $Q\subseteq S_0$。因此，
+好簇中客户的参照距离之和至多为 $P_g+0.01P$。对于已覆盖的坏簇，由该簇的叶子得到逐点界
+\begin{equation}
+ d(p,H)\le d_p^*+r_i+R_i\qquad(p\in C_i).
+ \label{sam:covered-client-bound}
+\end{equation}
+利用式~\eqref{sam:upward-radius}、$r_i\le1.2\bar d_i$ 及引理~\ref{sam:computable-radius}，
+记 $P_A=\sum_{i\in A}P_i$，便有
+\[
+ \sum_{i\in A}\sum_{p\in C_i}d(p,H)
+ \le(3.4+1.2\kappa)P_A+5.2\kappa P.
+\]
+对于一个尚未覆盖的非空簇，保留其近客户代价 $T_i$，
+对其余客户将式~\eqref{sam:far-client-bound} 求和。这些客户的个数至多为 $n_i$，
+故该簇的贡献至多为 $1.85P_i+61T_i$。空簇的贡献为零。记 $P_B=\sum_{i\in B}P_i$，就得到
+\begin{align*}
+ W(H)
+ &\le P_g+0.01P+(3.4+1.2\kappa)P_A+5.2\kappa P
+                         +1.85P_B+61T_{\rm near}(H)\\
+ &\le(3.41+6.4\kappa)P+61T_{\rm near}(H)
+ <3.42P+61T_{\rm near}(H).
+\end{align*}
+这里 $P_g+P_A+P_B=P$。
+
+若 $T=T_{\rm near}(H)>\kappa P$，则加球事件的概率为
+\[
+ \frac{T}{2W(H)}\ge\frac{T}{2(3.42P+61T)}\ge\rho_\kappa.
+\]
+若 $T\le\kappa P$ 且 $I(H)>\kappa P$，则 $W(H)\le(3.42+61\kappa)P$。移除事件的概率为
+\[
+ \frac{I(H)}{2W(H)}>\frac{\kappa}{2(3.42+61\kappa)}=\rho_\kappa.
+\]
+在这两种非终止情形中都有 $W(H)>0$，所以客户分布有定义。
+\end{proof}
+
+\begin{theorem}[成功的抽样前缀]
+\label{sam:successful-prefix}
+假设满足等规模比较的设定及式~\eqref{sam:proxy-hypothesis}，其中 $1\le m\le M_0$，
+并取 $\kappa=10^{-6}$。给定 $S$ 以及正确的猜测值 $P,m$，实际试验运行一次，
+以至少 $\exp(-C_\kappa m)$ 的概率（其中 $C_\kappa<\infty$ 是绝对常数）记录到一个具有下列性质的前缀。
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $Q\subseteq S_0$，
+且各球对应于互异的 $i\in A\subseteq\mathcal B$，每个这样的簇对应一个球，
+满足 $w_i\in N_i$ 且
+\[
+       r_i=d(w_i,i)=d(w_i,O)\le R_i
+       \le(1+\kappa)r_i+\kappa r^0(w_i).
+      \]
+因而 $i\in\mathcal F_i$ 且 $\sum_{i\in A}n_i r^0(w_i)\le5.2P$。
+  \item 对于式中定义的 $H$（见式~\eqref{sam:reference}）、$B=\mathcal B\setminus A$、$R^*=S_0\setminus Q$ 以及就近分配所得的集合 $J_s$，
+有
+\[
+       \sum_{i\in B}\sum_{p\in N_i}d(p,H)\le\kappa P,
+       \qquad
+       \sum_{s\in R^*}\sum_{p\in J_s}d(p,H)\le\kappa P.
+      \]
+\item 参照集保留了每个好中心的代理。
+式~\eqref{sam:covered-client-bound} 中已覆盖簇的客户代价界成立，且对于每个未覆盖的非空簇，
+式~\eqref{sam:far-client-bound} 中的远客户界成立，
+其中 $T_i=\sum_{p\in N_i}d(p,H)$。
+\end{enumerate}
+一次运行至多记录 $2m+1$ 个前缀；对固定的 $\kappa$，所需时间为多项式量级，所用有理数的比特长度也为多项式量级。
+输入和停止决策都无须知道 $O$、它的划分、各个代理或 $S_0$。
+\end{theorem}
+
+\begin{proof}
+如下定义引导过程。在满足式~\eqref{sam:stopping-rule} 的正确状态处停止。否则，若第一个不等式不成立，
+则以选中加球模式和抽中 $\bigcup_{i\in B}N_i$ 中的客户为条件，对实际的客户及模式抽样取条件分布。
+这样的客户唯一地分配给某个比较簇 $i\in B$；把该簇加入 $A$，并采用指定的正确半径和相应叶子。若仅第二个不等式不成立，
+则以选中移除模式和抽中分配给 $R^*$ 的客户为条件，删去相应的原中心。由引理~\ref{sam:sampling-mass}，
+这两个条件事件的概率有同一个固定的正下界 $\rho_\kappa$。引导过程中每次加球都覆盖一个新的非空坏簇，
+每次移除都删去 $S_0$ 的一个新成员。因此，它的所有状态都保持正确，且所有好中心的代理始终留存。
+
+至多可以作 $m$ 次移除，且至多有 $m$ 个不同的簇可以得到球。若所有非空坏簇都已得到球，且 $S_0$ 已全部移除，
+则两个停止量都为零。更一般地，一个非终止状态总能进行刚才所述的某种推动过程前进的操作。
+每次这样的操作都使 $|A|+|Q|$ 增加一，而这个量至多为 $2m$。因此，引导过程在 $2m$ 步之内停止。
+空的坏簇可始终留在 $B$ 中；它们从不对停止量有贡献，也不涉及任何除以 $n_i$ 的运算。
+
+应用引理~\ref{sam:probability}，取 $\rho=\rho_\kappa$。
+其指数型概率界保证可以记录到一个终止前缀，而引导过程的不变量给出所述全部性质，
+其中半径和的界由引理~\ref{sam:computable-radius} 保证。关于算术和运行时间的断言由下述实现得到。
+\end{proof}
+
+\subsection{枚举、精度与运行时间}
+
+下面给出上述有限试验的完整实现细节。设原距离的最大值为正整数 $\Delta$。
+对每个比较解，$P$ 都是满足 $1\le P\le n\Delta$ 的整数。
+枚举整个范围以及 $m\in\{1,\ldots,\min\{\lfloor M_0\rfloor,h\}\}$，
+必定包含正确的数对。对于 $m=0$，候选解就是 $S$。在整数实例中，这些范围的大小为多项式量级；对任一猜测数对，无论猜对与否，
+试验都有相同的多项式运行时间上界。
+
+式~\eqref{sam:r0-formula} 计算 $r^0(w)$ 的方法是对 $n$ 个原有的整数距离排序，
+再取 $n$ 个有理数的最小值。因此其比特长度为多项式量级。第一个和第三个候选表将这个值乘以有理数 $j\kappa$，
+其中 $j=O_\kappa(m+1)$。按相对距离构造的候选表使用到已有叶子的距离 $d(w,w')+R'$，
+并将其除以 $(1+\kappa)^e$，其中 $e\le E_\kappa$ 已固定，与输入大小无关。
+因而在至多 $2m$ 步的序列中，每出现一次这样的依赖，
+分子和分母的比特长度的增加量至多为一个原距离的比特长度加上一个依赖于 $\kappa$ 的常数。即使在不正确的历史上，
+所有半径的比特长度仍为多项式量级。因此，到叶子的距离、最小参照距离、客户分配、总权重及设施球的成员关系均可通过有理数运算在多项式时间内算出。
+对多项式个比特长度为多项式的权重通分，所需的比特数仍是多项式量级。事实上，这些分母的乘积已经是一个公分母，
+其比特长度为各分母的比特长度之和。
+
+为完整起见，精确有理分布的实现无须采用次数无上界的拒绝抽样循环。在一个状态处，枚举所有有限的单步结果，即一个客户及移除模式，
+或者一个客户、加球模式、候选表和条目。无定义的选择也作为结束本次运行的结果计入。对于固定的 $\kappa$，
+结果个数为多项式量级，且它们的精确有理概率 $p_1,\ldots,p_t$ 具有多项式比特长度。选取整数 $b$，
+使得 $2^{-b}\le p_j/2$ 对每个正的 $p_j$ 都成立。由比特长度为多项式量级可知，
+取多项式大小的 $b$ 即已足够，且可计算出这样的值。对结果 $j$，先分配 $\lfloor2^bp_j\rfloor$ 个串，
+取自全部 $2^b$ 个等概率的二进制串，然后将剩下的串分配给任意一个结果。所得二进有理概率至少为 $p_j/2$，
+对每个正的 $p_j$ 均如此。利用累积整数计数实现抽样，恰好使用 $b$ 个随机比特，并只需多项式量级的算术运算。
+所有实际转移都保持规定的形式，而引理~\ref{sam:probability} 已计入了每次转移损失的因子 $1/2$。
+这就证明了在所用随机比特数有界时，最坏情形的运行时间有多项式上界。
+
+最后，因子 $\exp(O_\kappa(m))$ 在 $m\le M_0=O(\log N)$ 且 $\kappa$ 固定时为多项式量级。
+将试验重复 $\exp(O_\kappa(M_0))\log(1/\zeta)$ 次，
+错过所有成功前缀的概率就至多为 $\zeta$。每次运行只保存 $2m+1$ 个状态。因此，补全过程可以检查每个已保存的状态，
+从代价最低的可行输出和备用解 $S$ 中择优保留，并放大自身额外步骤的成功概率，整个过程中都无须识别分析中的停止条件。

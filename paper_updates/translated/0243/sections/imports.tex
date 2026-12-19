@@ -1,0 +1,470 @@
+\section{盈余构造及其执行证书}
+\label{imp:section}
+
+本节说明从外部引入的算法结果，并推出下文所用的执行历史性质。
+我们引入的是 Cohen-Addad、Grandoni、Lee、Schwiegelshohn 和 Svensson 的构造\cite{CGLSS2026}，
+所用版本为 2026 年 5 月 19 日的 arXiv:2503.10972v2。我们使用其中的对数盈余构造和稳健的对偶分析。
+下文将对所得证书应用严格性证明。
+
+本节中，客户与设施始终是指标互异的点，指标不同的原有点之间的距离均为正整数，以 $N=n+|F|$ 的某个固定多项式为上界，
+并且 $n>0$。固定一个充分小的有理数 $v\in(0,1/6)$，令
+\[
+ \delta=3v,\qquad K=1+v^2,\qquad \lambda=2f>0,
+ \qquad [x]^+=\max\{x,0\}.
+\]
+参数 $v$ 即原文第~3 节中记作 $\varepsilon$ 的小参数，原文定理~1.2 中最终近似的松弛量不必取同一数值。
+
+\subsection{序列数据和外部结果}
+
+设 $\widetilde i$ 是常规设施 $i\in F$ 的免费副本，
+其长度指定为 $u(\widetilde i)\ge0$。把它作为一个叶子接在 $i$ 上。于是对不同的副本有
+\[
+ d(p,\widetilde i)=d(p,i)+u(\widetilde i),\qquad
+ d(\widetilde i,\widetilde j)
+   =u(\widetilde i)+d(i,j)+u(\widetilde j)
+\]
+在度量意义下可以将零长度的叶子与所接的点视为同一点，计数时仍保留其标号。特别地，下文所用的全部三角不等式都成立。
+每个副本的长度在此处考察的整个执行过程中固定不变。
+
+下面用本文记号给出相关的序列定义。给定阶段值 $z$ 和设施集 $W$，定义
+\[
+ A_W=\{j\in D:z<(1-\delta)d(j,W)\},\qquad I_W=D\setminus A_W.
+\]
+约定 $d(j,\varnothing)=+\infty$，这只在所有客户都活跃时使用。
+说常规设施 $i$ 是 $\eta$-可开设的（相对于 $(z,W)$），
+是指存在出价 $(\tau_j)_{j\in A_W}$，满足
+\begin{align}
+ \tau_j&=z &&(j\in A_W,\ d(i,j)>vz),\label{imp:near-bids}\\
+ z\le\tau_j&\le\min\{Kz,(1-\delta)d(j,W)\}
+       &&(j\in A_W,\ d(i,j)\le vz),\label{imp:bid-cap}
+\end{align}
+以及支付条件和对偶条件
+\begin{equation}\label{imp:opening-payment}
+ \begin{split}
+ \sum_{j\in A_W}[\tau_j-(1-\delta)d(i,j)]^+
+  &+\sum_{j\in I_W}[(1-\delta)d(j,W)-(1-\delta)d(i,j)]^+\\
+  &\ge\lambda-n\eta,
+ \end{split}
+\end{equation}
+\begin{equation}\label{imp:opening-dual}
+ \sum_{j\in A_W}[\tau_j-d(i_0,j)]^+
+  +\sum_{j\in I_W}[\tau_a-2d(i_0,j)-d(i_0,a)]^+
+   \le\lambda
+ \qquad(i_0\in F,\ a\in A_W).
+\end{equation}
+对 $i_0\in F$ 进行检验时也就检验了免费副本，
+因为用一个免费副本替换 $i_0$ 只会增大式\eqref{imp:opening-dual} 中所减去的距离。
+这些是文献\cite{CGLSS2026} 的定义~3；$0$-可开设指在精确支付要求下可开设。
+
+假设一个阶段开始时的实际集合为 $Q$。称阶段序列 $H=(a_1,\ldots,a_s)$ 是 $\eta$-有效的，
+如果其中的每一项或者为免费副本，或者为相对于某个见证具有 $\eta$-可开设性的常规设施，其中见证满足
+\[
+ W_t\supseteq Q\cup\{a_1,\ldots,a_{t-1}\},
+\]
+并且在序列执行后，没有尚未开设的常规设施是 $0$-可开设的（相对于实际集合 $Q\cup\{a_1,\ldots,a_s\}$）。
+最后一个要求是就\emph{精确}可开设性而言的极大性，即便 $\eta>0$ 时也是如此。
+一个有效序列解由相继的阶段值 $1,K,K^2,\ldots$ 下的这类序列组成，结束时所有客户都已不活跃。
+这是文献\cite{CGLSS2026} 的定义~4。
+
+\begin{theorem}[盈余构造]
+\label{imp:cglss}
+在上述度量范围内，对固定的 $v$，文献\cite{CGLSS2026} 的定理~1.2 所依据的构造可在多项式时间内针对任意目标 $2\le h\le |F|$ 运行。
+取精度 $\eta=2^{-N}$，其输出为下列两种形式之一。
+\begin{enumerate}[label=(\roman*)]
+  \item 一个 $\eta$-有效序列解，
+含恰好 $h$ 个互异的常规设施和至多 $L=O_v(\log N)$ 个免费副本，
+对应于某个最终价格 $f>0$ 及指定的最终副本长度。
+  \item 一个仅含常规设施的 $0$-有效序列解，
+价格为 $f=N^{-2}$，设施数至多为 $h$。
+\end{enumerate}
+对于同一实例的所有目标，可以使用同一个整数 $L$。对每次常规设施的开设，算法还返回相应的见证集和经过认证的出价。
+\end{theorem}
+
+从外部引入的是合并过程，即算法~3（\textsc{LogAdaptive}）、定义~3--4 及第~3.5 节（\textsc{MergeSolutions}），
+见文献\cite{CGLSS2026}。其目标数目指投影免费副本之前常规设施的个数。
+第~\ref{imp:instantiation} 节论证这里使用的价格范围、精度、插值端点及副本长度的合理性，
+这些选择都是上述构造的一部分。
+
+在进行该项核实之前，我们先证明对于任一形式的有效序列输出能推出哪些结论。固定其最终价格及副本长度，只重放所返回的序列。
+此前的插值搜索不属于这段历史。下一条引理从这次重放推出全部预算不等式，包括最终对偶不等式及其中的免费开设情形。
+引理中关于出价不过高的不变量还将用来论证第~\ref{imp:instantiation} 节所用禁用长度的合理性。
+
+\subsection{从同一次执行得到全部不等式}
+
+\begin{lemma}[具有相容历史的盈余解]
+\label{imp:surplus-history}
+给定定理~\ref{imp:cglss} 中任一输出形式的有效序列，以及相应的价格、固定副本长度、开设见证和经认证的出价，
+经过一次多项式时间的重放，可得到最终预算 $(\alpha_p)_{p\in D}$ 及实际解 $U\subseteq F$，
+解的大小至多为 $h+L$。它们具有以下性质。
+
+这段历史按固定的最终价格和固定的最终副本长度重放\emph{最终}序列。每个原子步骤开设一个设施或作一次同步阶段更新。
+步骤前后的实际已开设集合满足 $Q_t^-\subseteq Q_t^+$，且这些集合在整段历史中不断累积。
+我们把客户转为非活跃状态称为将它从活跃集移除。
+设 $t(p)$ 为 $p$ 转为非活跃状态的步骤，$z_p$ 为紧接该步骤\emph{之前}的阶段值。在这个步骤前的状态中，
+所有活跃客户的预算均为 $z_p$，且
+\begin{align}
+ z_p&\le(1-\delta)d(p,Q_{t(p)}^-),\label{imp:active-threshold}\\
+ \alpha_p&\le Kz_p,\label{imp:final-cap}\\
+ (1-\delta)d(p,Q_{t(p)}^+)&\le\alpha_p\le Kz_p.
+ \label{imp:post-removal}
+\end{align}
+式\eqref{imp:post-removal} 左边的距离在此后的任何步骤中都不会增大。
+若 $I_t$ 为紧接步骤 $t=t(p)$ 之前的实际非活跃集，则对每个常规设施 $i\in F$，有
+\begin{equation}
+ \sum_{j\notin I_t}[z_p-d(i,j)]^+
+ +\sum_{j\in I_t}[(1-\delta)d(j,Q_t^-)-d(i,j)]^+
+ \le\lambda.
+ \label{imp:no-overbid}
+\end{equation}
+对同一组最终预算，对偶不等式为
+\begin{equation}
+ \sum_{p\in D}[\alpha_p-2d(i,p)]^+\le\lambda
+ \qquad(i\in F).
+ \label{imp:dual}
+\end{equation}
+
+在通常分支中，这段历史在投影免费副本之前恰好开设 $h$ 个付费常规设施，并且
+\begin{equation}
+ (1-\delta)\operatorname{cost}(U)+h(\lambda-N\eta)
+       \le\sum_{p\in D}\alpha_p,
+ \qquad \eta=2^{-N}.
+ \label{imp:payment}
+\end{equation}
+在低价格分支中，$|U|\le h$、$\lambda=2/N^2$、$\eta=0$，且记 $r=|U|$ 时，有更强的精确支付不等式
+\begin{equation}
+ (1-\delta)\operatorname{cost}(U)+r\lambda
+       \le\sum_{p\in D}\alpha_p.
+ \label{imp:small-payment}
+\end{equation}
+特别地，其中的付费项可以去掉。对每个非空的实际比较解 $H\subseteq F$，还有
+\begin{equation}
+ \sum_{p\in D}\alpha_p
+       \le |H|\lambda+2\operatorname{cost}(H).
+ \label{imp:comparison}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+固定给出的有效序列、价格和副本长度。本证明使用这些序列的有效性。
+构造的搜索过程中发生的设施删除、价格改变或免费副本移动都不作为这段历史中的步骤。用 $\beta_j$ 表示暂时的预算，
+保留 $\alpha_j$ 表示其最终值。初始时令 $Q=\varnothing$、$z=1$，
+并对所有客户令 $\beta_j=1$。
+
+\paragraph{见证集与实际更新。}在以 $W\supseteq Q$ 为见证集开设一个常规设施时，
+有 $A_W\subseteq A_Q$ 且 $I_Q\subseteq I_W$。
+采用经认证的出价 $\tau_j$（对 $j\in A_W$）及未改变的出价 $z$（对 $j\in A_Q\setminus A_W$）。
+已经不活跃的客户的预算保持不变。每个预算有所增加的实际活跃客户到新开设常规设施的距离都不超过 $vz$。因此它立即转为非活跃状态，
+因为
+\[
+ (1-\delta)d(j,Q\cup\{i\})
+     \le(1-\delta)vz<z\le\tau_j.
+\]
+从而，每个保持活跃的客户的预算仍为原来的 $z$。免费开设时没有预算增加，同一结论仍成立。阶段更新时，若原阶段值为 $z$，则每个活跃客户的预算变为
+\[
+ \beta_j'=\min\{Kz,(1-\delta)d(j,Q)\};
+\]
+达到第二个值的客户转为非活跃状态，其余客户的预算均为 $Kz$，即下一阶段值。由归纳法，
+这就在每个原子步骤的分界处同时证明了活跃客户具有共同预算以及恒等式 $A=A_Q$。只要右边有限，
+就得到式\eqref{imp:active-threshold} 的严格形式。
+
+常规开设使一个客户转为非活跃状态时，其最终出价至多为 $Kz_p$，且至少为它的新的缩放连接距离。免费开设使客户转为非活跃状态时，
+最终出价恰为 $z_p$。在阶段更新时转为非活跃状态的客户，最终出价等于缩放连接距离，且至多为 $Kz_p$。在每种情形中，
+客户一经移出活跃集，出价就冻结。由此证得式\eqref{imp:final-cap} 至式\eqref{imp:post-removal}，
+其中即使是阶段更新引起的移除，也使用原阶段值。由于 $Q$ 在固定的度量扩张中只会扩大，后来的连接距离不会增加。
+同一原子步骤中的多次移除都使用相同的步骤前取值和步骤前集合。为同时移除的客户排序并不会插入虚构的中间状态。
+
+\paragraph{实际原子步骤的分界处出价不过高。}这里给出对应于文献附录~A.2 中断言~10、式~(33) 的不变量论证，
+见文献\cite{CGLSS2026}。在一个分界处令 $c_j=(1-\delta)d(j,Q)$，并定义
+\[
+ B_i=\sum_{j\in A}[z-d(i,j)]^+
+          +\sum_{j\in I}[c_j-d(i,j)]^+.
+\]
+初始时有 $B_i=0$，因为所有客户与设施之间的距离均至少为一。开设设施不会增加任何客户对应的项。
+原本不活跃的客户的 $c_j$ 变小或不变；仍然活跃的客户保持 $z$；而转为非活跃状态的活跃客户有新的 $c_j\le z$。
+即使客户的出价有所增加，最后这个断言仍成立，因为只有与开设设施的距离不超过 $vz$ 的客户才可能增加出价。
+免费开设时没有出价增加，仍有相同的单调性。这就证明了开设步骤保持该不变量，包括以超集为见证的开设步骤。
+
+考虑一个极大阶段序列之后的阶段更新。对原活跃集令 $b_j(t)=\min\{t,c_j\}$，其中 $z\le t\le Kz$，并定义
+\[
+ B_i(t)=\sum_{j\in A}[b_j(t)-d(i,j)]^+
+             +\sum_{j\in I}[c_j-d(i,j)]^+.
+\]
+在 $t=Kz$ 处，这恰好是同步更新后的不变量，其中包括刚刚转为非活跃状态的客户。若有某个 $B_i(Kz)>\lambda$，
+则由连续性，存在最早的 $t_*\in[z,Kz]$，使某个这样的设施 $i$ 满足 $B_i(t_*)=\lambda$；
+这里取所有常规设施中首次达到该水平的时刻。
+于是，$B_{i_0}(t_*)\le\lambda$ 对每个 $i_0\in F$ 均成立。这样的 $i$ 尚未开设，
+因为对于 $Q$ 中的设施，$B_i(t)=0$ 对所有这些 $t$ 都成立。
+
+令出价 $\tau_j=b_j(t_*)$ 用于满足 $d(i,j)\le vz$ 的客户，对其他客户则令 $\tau_j=z$。
+这些出价符合两项更新限制。对于外部客户，$\delta d(i,j)\ge3v^2z\ge v^2z$，故
+\[
+ z-(1-\delta)d(i,j)\ge b_j(t_*)-d(i,j).
+\]
+对于附近的客户，只要将 $z$ 换成 $b_j(t_*)$，这个比较立即成立。此外，
+对非活跃客户有 $[c_j-(1-\delta)d(i,j)]^+\ge[c_j-d(i,j)]^+$。因此，
+这些出价支付的总额至少为 $B_i(t_*)=\lambda$。最后，
+对每个 $a\in A$、$j\in I$ 及 $i_0\in F$，由三角不等式和 $\tau_a\le c_a$ 可得
+\begin{align*}
+ \tau_a-d(i_0,a)-2d(i_0,j)
+ &\le (1-\delta)d(j,Q)-d(i_0,j)\\
+ &=c_j-d(i_0,j).
+\end{align*}
+由于 $\tau_j\le b_j(t_*)$ 对活跃客户 $j$ 成立，
+式\eqref{imp:opening-dual} 的左边至多为 $B_{i_0}(t_*)\le\lambda$。
+所以 $i$ 是 $0$-可开设的（相对于实际集合 $Q$），与极大性矛盾。这就证明了阶段更新保持该不变量，
+并且恰好在所需的那些状态处建立了式\eqref{imp:no-overbid}。
+
+\paragraph{以超集为见证时的支付。}证书中的支付可以通过势函数论证直接核对，
+这就是引理~A.1 及式~(32) 中的费用计算，见文献\cite{CGLSS2026}。
+先比较常规开设时按见证计算的支付与实际支付。对于 $j\in A_Q\setminus A_W$，
+有 $z\ge(1-\delta)d(j,W)$，所以
+\[
+ [z-(1-\delta)d(i,j)]^+
+ \ge[(1-\delta)d(j,W)-(1-\delta)d(i,j)]^+.
+\]
+对于 $j\in I_Q$，将 $W$ 换为 $Q\subseteq W$ 只会增加可用的节省量。
+属于 $A_W$ 的客户保持其经认证的出价。因此，使用扩充后的实际出价，
+式\eqref{imp:opening-payment} 对\emph{实际}前缀仍成立。
+
+令 $r_Q$ 为实际前缀中已开设的常规设施数。在每个分界处考虑
+\[
+ \mathcal P=\sum_{j\in I}\bigl(\beta_j-(1-\delta)d(j,Q)\bigr)
+              -r_Q(\lambda-n\eta).
+\]
+初始时它为零。在常规开设时，已经不活跃的客户贡献非负的连接节省量。对于原本活跃的客户，
+若贡献 $[\tau_j-(1-\delta)d(i,j)]^+$ 为正，就会使它转为非活跃状态，
+且它的新松弛量 $\tau_j-(1-\delta)d(j,Q\cup\{i\})$ 至少等于该贡献。因此，在扣除付费设施项之前，
+总增量至少为 $\lambda-n\eta$。免费开设时，原非活跃客户的松弛量只会增加，新转为非活跃状态的客户的松弛量非负。
+阶段更新时，新转为非活跃状态的客户的松弛量为零，原有各项和 $r_Q$ 均不变。因此，始终有 $\mathcal P\ge0$。
+终止时，用 $V$ 表示最终的虚拟设施集，用 $r$ 表示其中的常规设施数，即得
+\begin{equation}
+ (1-\delta)\sum_{j\in D}d(j,V)+r(\lambda-n\eta)
+           \le\sum_{j\in D}\alpha_j.
+ \label{imp:virtual-payment}
+\end{equation}
+
+\paragraph{本次重放的最终对偶。}我们对刚刚构造的预算证明式\eqref{imp:dual}。
+所引文献在第~3.4 节及紧接附录~A.1 之前定义了这次执行。该文的最终对偶结论为引理~A.2，用以证明定理~3.10。
+我们的论证沿用该文引理~A.2--A.3 和式~(34)--(38) 的方法\cite[附录~A.2]{CGLSS2026}，
+其中关于常规开设的论证已经处理了用超集作见证的情况。我们明确写出各行不等式，包括首次冻结比较设施的设施是免费设施的情形。
+此时须用出价不过高的不变量代替开设时的对偶条件。
+
+固定 $i\in F$，记 $d_j=d(i,j)$，并令
+\[
+ D^*=\{j\in D:\alpha_j>2d_j\},\qquad m=|D^*|.
+\]
+若 $m=0$，则无须证明。将 $D^*$ 按移除步骤排序，同一步移除的客户按最终预算 $\alpha_j$ 非递减的次序排列，
+预算相等时任意决定。用 $j\prec k$ 和 $j\succeq k$ 表示这个次序。这个辅助次序仅用于此处的对偶证明，
+对后文严格性论证中允许任意选取的同时移除次序不加限制。特别地，它不在原子步骤内部产生中间状态。
+
+称一次开设设施 $h$ 的操作（阶段值为 $z$）\emph{冻结}了 $i$，如果 $d(i,h)\le(1+3v)z/2$。
+若有这种开设，我们只用第一次。先对严格早于该次开设被移除的每个贡献者 $k$ 建立下述一行不等式；
+或者对每个 $k\in D^*$ 建立此式，条件是没有任何开设冻结 $i$。
+\begin{equation}\label{imp:pre-freeze-row}
+ \sum_{\substack{j\in D^*\\j\succeq k}}[\alpha_k-d_j]^+
+ +\sum_{\substack{j\in D^*\\j\prec k}}
+       [\alpha_k-2d_j-d_k]^+\le\lambda.
+\end{equation}
+下文用到的初等比较为，对于非空的实际前缀 $Q$，若 $c_j=(1-\delta)d(j,Q)$ 且 $u\le c_k$，则
+\begin{equation}\label{imp:triangle-row}
+ u-2d_j-d_k\le c_j-d_j.
+\end{equation}
+事实上，$d(k,Q)\le d_k+d_j+d(j,Q)$，乘以 $1-\delta\le1$ 就证明了该断言。
+当 $Q=\varnothing$ 时没有非活跃客户，所以下文针对非活跃客户的各次应用都无须进行。
+
+先假设 $k$ 因开设 $h$ 而被移除，开设时阶段值为 $z$，且此时 $i$ 尚未被冻结。
+没有任何贡献者能因这次开设而增加预算。这样的增加要求 $d(h,j)\le vz$，但此时
+\[
+ 2d_j\ge2d(i,h)-2d(h,j)>(1+v)z\ge Kz\ge\alpha_j,
+\]
+与 $j\in D^*$ 矛盾。因此 $\alpha_k=z$。在紧接这次开设之前的实际分界处应用出价不过高的性质。
+此时每个 $j\succeq k$ 都是活跃的，故相应的项恰为 $[\alpha_k-d_j]^+$。
+对于在同一次开设中移除的 $j\prec k$，在这个分界处它也仍然活跃，
+相应的项 $[z-d_j]^+$ 不小于 $[\alpha_k-2d_j-d_k]^+$。
+余下每个 $j\prec k$ 都已不活跃。由 $k$ 实际仍然活跃可知 $\alpha_k=z<c_k$，
+故式\eqref{imp:triangle-row} 对 $j$ 给出所需的支配关系。
+舍弃非贡献者即证得式\eqref{imp:pre-freeze-row}。
+
+再假设一次同步阶段更新移除了 $k$，原阶段值为 $z$。在实际\emph{更新后}的分界处使用出价不过高的不变量。
+集合 $Q$ 不变，且 $\alpha_k=c_k\le Kz$。仍然活跃的客户的预算为 $Kz$，
+不小于式\eqref{imp:pre-freeze-row} 中任一项里出现的预算。对于非活跃的 $j\prec k$，
+应用式\eqref{imp:triangle-row}。非活跃的 $j\succeq k$ 必定在同一次更新中被移除。
+因此 $c_j=\alpha_j\ge\alpha_k$，最后一个不等式正是我们按最终预算为同时移除的客户排序的原因。
+它在不变量中的项不小于 $[\alpha_k-d_j]^+$。
+这对阶段更新时发生的移除也证明了式\eqref{imp:pre-freeze-row}。
+
+若没有开设冻结 $i$，则将式\eqref{imp:pre-freeze-row} 对所有 $k\in D^*$ 求和。
+将每个正部换成取正部之前的表达式。每项预算的系数都是 $m$。如果 $j$ 的排名为 $q$，
+则其距离出现的系数为 $q+2(m-q)+(q-1)=2m-1$。因此
+\[
+ m\sum_{j\in D^*}\alpha_j-(2m-1)\sum_{j\in D^*}d_j
+       \le m\lambda,
+\]
+从而 $\sum_{j\in D^*}(\alpha_j-2d_j)\le\lambda$。
+
+还须考虑首次起冻结作用的开设。设所开设的设施为 $h$，阶段值为 $z$。令 $Q,A,I$ 表示紧接开设前的实际状态，
+用 $b_j$ 表示这次开设时使用的扩充后的实际出价。对于见证集下活跃的客户，采用经认证的出价，其他活跃客户的出价为 $z$，
+这是 $h$ 为常规设施时的规则；若采用免费开设，则令 $b_j=z$ 对所有 $j\in A$ 成立，此时 $h$ 是免费设施。
+每个 $j\in A\cap D^*$ 都在这次开设时被移除，且 $\alpha_j=b_j$。为证明这一点，
+假设 $j$ 仍然活跃。于是 $z\le b_j<(1-\delta)d(j,h)$。此后的每个实际前缀，从而此后的每个见证集，
+都包含 $h$。因此，阶段更新和经认证的出价更新都以 $(1-\delta)d(j,h)$ 为上限，
+保持不变的活跃客户出价也满足这一上界。由此可知 $\alpha_j\le(1-\delta)d(j,h)$。然而
+\[
+ 2d_j\ge2d(j,h)-(1+3v)z
+    >\bigl(2-(1+3v)(1-\delta)\bigr)d(j,h)
+     =(1+9v^2)d(j,h)>\alpha_j,
+\]
+矛盾。这个论证对免费开设和常规开设均适用，而且只用到了此后的见证集包含实际前缀这一性质。
+
+记 $R=I\cap D^*$。这些贡献者先于冻结开设被移除，
+因此它们的各行不等式\eqref{imp:pre-freeze-row} 仍然成立。若 $h$ 为常规设施，
+令 $W\supseteq Q$ 为其见证集，并令
+\[
+ P=A_W\cap D^*,\qquad T=(A\setminus A_W)\cap D^*.
+\]
+对于 $j\in P$，经认证的出价等于 $\alpha_j$，而对于 $j\in T$，
+由实际出价保持不变得到 $\alpha_j=z$。把式\eqref{imp:opening-dual} 限制到贡献者上，
+可得对每个 $k\in P$ 均有
+\begin{equation}\label{imp:witness-freeze-row}
+ \sum_{j\in P}[\alpha_j-d_j]^+
+ +\sum_{j\in R\cup T}[\alpha_k-2d_j-d_k]^+\le\lambda.
+\end{equation}
+对于每个 $k\in T$，应用紧接开设之前实际成立的出价不过高的性质。活跃客户的预算为 $z=\alpha_k$，
+且 $k$ 实际上活跃，故 $\alpha_k<c_k$。
+将式\eqref{imp:triangle-row} 应用于非活跃客户可得
+\begin{equation}\label{imp:unchanged-freeze-row}
+ \sum_{j\in P\cup T}[\alpha_k-d_j]^+
+ +\sum_{j\in R}[\alpha_k-2d_j-d_k]^+\le\lambda.
+\end{equation}
+因此，对于实际活跃但在见证集下不活跃的贡献者，用的是实际的不变量，并未假设两个活跃集相同。
+
+若 $h$ 为免费设施，令 $P=\varnothing$ 和 $T=A\cap D^*$。上述冻结论证表明，
+每个 $k\in T$ 都因这次免费开设而被移除，且 $\alpha_k=z$。
+由同一个开设前的实际不变量及式\eqref{imp:triangle-row}，
+可以证明式\eqref{imp:unchanged-freeze-row} 对每个这样的 $k$ 均成立。
+免费开设无须见证集或开设时的对偶条件。这就补上了所引证明因调用开设时的对偶条件而漏掉的情形，即首次起冻结作用的开设为免费开设。
+
+两种情形均令 $r=|R|$、$p=|P|$、$t=|T|$，于是 $m=r+p+t$。
+将式\eqref{imp:pre-freeze-row} 对 $k\in R$ 求和，
+将式\eqref{imp:witness-freeze-row} 对 $k\in P$ 求和，
+将式\eqref{imp:unchanged-freeze-row} 对 $k\in T$ 求和，
+相加时把每个正部都换成取正部之前的表达式。每个预算的系数均为 $m$。对于 $R$ 和 $T$ 中的客户，
+预算在它自己的那一行中出现 $m$ 次；对于 $P$ 中的客户，
+预算在共计 $p$ 行（以 $P$ 为指标）的每一行的第一个和式中各出现一次，又在自己那一行的第二个和式中出现 $m-p$ 次。
+各距离的系数为
+\[
+ \begin{array}{c|c|c}
+ \text{客户类别}&\text{系数计算}&\text{系数}\\\hline
+ j\in R\text{，在 }R\text{ 中排名为 }q
+    &q+2(r-q)+(q-1)+2p+2t&2m-1\\
+ j\in T&r+2p+t+r&2m-t\\
+ j\in P&r+t+p+(r+t)&2m-p.
+ \end{array}
+\]
+从而
+\[
+ m\sum_{j\in D^*}\alpha_j
+ -(2m-1)\sum_{j\in R}d_j
+ -(2m-t)\sum_{j\in T}d_j
+ -(2m-p)\sum_{j\in P}d_j\le m\lambda.
+\]
+所列的每个距离系数均至多为 $2m$；减去余下的非负距离项并除以 $m$，得到
+\[
+ \sum_{j\in D}[\alpha_j-2d(i,j)]^+
+   =\sum_{j\in D^*}(\alpha_j-2d_j)\le\lambda.
+\]
+这就是式\eqref{imp:dual}，其中使用的最终预算与支付论证中的完全相同。由距离的支配关系，对每个免费副本也成立，
+尽管这里只需要 $i\in F$ 的情形。
+
+\paragraph{投影与基数。}将 $i$ 的每个免费副本投影到 $i$，删去重复位置，得到 $U\subseteq F$。
+对每个客户都有 $d(j,U)\le d(j,V)$，故投影只会使代价减小或不变。在通常分支中，投影之前 $r=h$，
+且 $|U|\le h+L$，代入式\eqref{imp:virtual-payment} 并利用 $n\le N$ 即证得式\eqref{imp:payment}。
+投影后的位置重合不会减少该不等式中的付费常规设施数 $h$。在未合并分支中没有免费副本，$r=|U|\le h$，
+且 $\eta=0$，于是得到式\eqref{imp:small-payment}。最后，
+将每个客户分配给一个非空集合 $H$ 中离它最近的设施。对每个 $i\in H$，使用初等界
+\[
+ \sum_{j\text{ 分配给 }i}\alpha_j
+ \le2\sum_{j\text{ 分配给 }i}d(i,j)
+       +\sum_{j\in D}[\alpha_j-2d(i,j)]^+
+\]
+及式\eqref{imp:dual}，求和即得式\eqref{imp:comparison}。因此，所有结论使用的都是同一段历史和同一组预算。
+\end{proof}
+
+\subsection{构造的具体实现}
+\label{imp:instantiation}
+
+现在核实定理~\ref{imp:cglss} 所需的各项选择。
+合并过程本身采用文献\cite[第~3.5 节]{CGLSS2026} 的方法。它每个阶段至多使用三个免费副本，
+在常规设施数恰好达到目标数目时停止。我们对本文使用的度量范围和精度检查它的端点及参数转移。
+
+\paragraph{价格范围与精度。}以 $f=N^{-2}$ 为初始价格，保留原文的价格上界 $4nM$，
+其中 $M$ 是所有原距离的上界。在这个上端点，未合并执行中的首次开设满足 $nKz\ge\lambda=8nM$，
+因为每个活跃客户的出价至多为 $Kz$。因此 $z>M$，这次开设使所有客户转为非活跃状态，
+且此后的转接支付总额至多为 $nM<\lambda$。故上端点的解只有一个设施，满足从两侧夹住目标 $h\ge2$ 所需的要求。
+在下端点只检验基数。若未合并执行所得设施数至多为 $h$，就将它作为低价格情形的解返回。
+第~\ref{sur:section} 节使用严格性证明其代价界。
+
+每次二分搜索都进行到参数之差至多为 $\eta/2$，其中 $\eta=2^{-N}$。
+价格之差至多为 $\eta/2$ 时，$\lambda=2f$ 的变化量至多为 $\eta\le n\eta$；
+副本长度之差至多为 $\eta/2$ 时，总支付额的变化量至多为 $n\eta/2$。因此，
+原文中的参数转移论证给出所述的 $\eta$-有效序列，包括 $n=1$ 的情形。
+原文对较早的阶段维护一个公共的 $\eta$-有效前缀，
+并在改变一个参数时将当前的一个 $0$-有效阶段转移过去\cite[第~3.5 节]{CGLSS2026}。因此，
+单次开设的有效性容差不会逐阶段累积。
+
+这种转移也保持未经松弛的开设对偶条件。下面补全文献\cite[第~3.5.1 节，断言~2]{CGLSS2026} 中的相应计算，
+给出改变副本长度使客户转为非活跃状态时所需的缩放比较。使用新的度量 $d$ 和见证集 $W$，令 $t=1-\delta$。
+若 $j$ 原本活跃而现在相对于见证集不再活跃，同时 $\ell$ 相对于见证集仍活跃，
+则原活跃客户的出价 $\tau_j$、原阶段值 $z$ 和新的截断出价 $\tau'_\ell$ 满足
+\[
+ \begin{aligned}
+ \tau_j&\ge z\ge t\,d(j,W)\\
+ &\ge t\,d(\ell,W)-t\,d(j,\ell)\\
+ &\ge\tau'_\ell-d(j,i_0)-d(\ell,i_0)
+       \qquad(i_0\in F).
+ \end{aligned}
+\]
+减去 $d(i_0,j)$ 再取正部，表明原来的活跃项不小于新的非活跃对偶项。转移假设给出的是缩放距离 $t\,d(j,W)$，
+并非 $d(j,W)$。把这一点与对仍活跃客户的出价作截断结合起来，就得到所需的对偶比较。支付容差不加到对偶不等式中。
+
+在整个合并过程中可以显式保留见证集和出价。删除较早的条目仍保持继承的见证集为超集这一关系；转移参数时，将继承的出价按新的上限截断；
+新补入的条目则使用其实际前缀。这些证书的大小为多项式量级。比较两个插值端点时，
+在原文的补全子程序中固定求解线性规划及处理并列情形的确定性选择。
+
+\paragraph{插值端点处的付费计数。}在副本长度为零的端点，常规设施与其免费副本在几何上重合，但对付费计数的贡献不同。
+特别地，相应的两种后续执行可能相差一个常规设施；
+文献\cite[第~3.5.2 节情形~2，第~3.5.3 节断言~5 和情形~3]{CGLSS2026} 中的几何端点恒等式不能用作付费计数的等式。
+逐一显式检验各端点是否达到目标数目 $h$。若某个端点的计数为 $h$，就返回该端点；否则，
+变化量为一就不可能从严格小于 $h$ 越到严格大于 $h$。这样一来，插值时便能从两侧用整数夹住目标，
+同时保证通常分支中恰有 $h$ 个付费常规设施。这里没有用到任何关于投影后恰有 $h$ 个互异设施的断言。
+
+\paragraph{禁用副本与控制阶段数。}将原文第~3.5 节中对免费副本采用的固定禁用长度 $10M$ 换成 $20NM$。
+这就保证在副本长度搜索的端点处，除副本的标号外不会产生其他影响。事实上，
+引理~\ref{imp:surplus-history} 中出价不过高的不变量仅依赖于序列的有效性。在任一原子步骤的分界处，
+对于任意活跃客户 $j$，这个不变量推出 $[z-d(i,j)]^+\le\lambda$ 对每个常规设施 $i$ 都成立，故
+\[
+ z\le M+\lambda\le Z:=M+8NM.
+\]
+非活跃客户的缩放连接距离至多为它已冻结的预算，而该预算至多为 $KZ$。由于 $v<1/6$ 且 $N\ge3$，有
+\[
+ KZ\le\frac{37}{36}(M+8NM)<10NM<(1-\delta)20NM.
+\]
+因此，长度为 $20NM$ 的副本不可能使活跃客户转为非活跃状态，不可能使任何不超过 $Kz$ 的出价上限成为紧约束，
+也不可能缩短非活跃客户的连接距离。这些观察对见证集同样适用。相对于见证集不活跃的客户的缩放连接距离至多为 $z$，
+活跃客户的出价上限至多为 $Kz$。所以，禁用端点不改变后续任何可开设性检验或更新。
+
+所有这些参数的比特长度均为多项式量级。相应的二分搜索仍只需多项式时间。由界 $z\le Z$ 和阶段值的几何增长可知，
+在整个搜索范围内，可能处于活跃状态的阶段下标个数一致地为 $O_v(\log N)$。
+将一个公共的阶段数上界乘以原文中每阶段至多三个免费副本的界，便得所述统一上界 $L$。
+
+\paragraph{精度与选取参数的次序。}通常分支中的总支付误差为
+\begin{equation}
+ e=hN\eta\le N^2 2^{-N}.
+ \label{imp:precision}
+\end{equation}
+对每个固定的 $v>0$，存在固定的 $N_v$，使 $N^2 2^{-N}\le v$ 对所有 $N\ge N_v$ 都成立。
+每个正整数比较代价 $P$ 都至少为一，因此在该范围内 $e\le vP$。
+用二进制表示 $\eta$ 需要 $O(N)$ 个比特。增大 $L=O_v(\log N)$ 中的常数，
+可以使每个 $N<N_v$ 都落入 $k\le2L$ 的分支，在该分支改用对数规模的恢复过程。因此，
+可以先选取局部论证和严格性论证中的常数，再选取 $v$，最后选取公共盈余上界并将其增大一个固定的量。
+这样不会使先前选取的常数依赖于 $L$。

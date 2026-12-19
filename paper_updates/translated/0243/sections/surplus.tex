@@ -1,0 +1,190 @@
+\section{低敏感性情形}
+\label{sur:section}
+
+本节旨在说明，如果降低预算时最优代价仅有很小的变化，就能将近似因子严格改进到 $2$ 以下。我们从盈余解出发，
+通过局部搜索加以改进，并利用该解的同一次重放给出开设价格的上界。如果坏簇承担的代价很小，那么加权交换界就已足够。否则，
+坏簇代价中有足够大的一部分对应于有界的价格，可利用严格性改进总代价，同时保留每个常规设施的全部开设款项。
+
+现在固定算法这一部分所用的参数。设 $C_0=C_{1/100}$ 是定理~\ref{loc:anchoring} 中的常数。
+具体而言，其中的构造允许取
+\[
+ C_0=10+60000\,2^{3999}.
+\]
+令 $T=200C_0$，并取 $c=c(T)$，如引理~\ref{str:strictness} 所述。
+选定一个正有理数 $v$，它在定理~\ref{imp:cglss} 的范围内，且满足
+\begin{equation}\label{sur:parameter-choices}
+ v\le\min\left\{\frac1{12},\frac{c}{1000}\right\},
+ \qquad v^2\le\frac{c}{6(T+2)},
+ \qquad \delta=3v.
+\end{equation}
+固定 $0<\xi\le1$，在最后组合各部分时还会选得更小。选取一个充分大的固定整数 $N_*$，使得对每个 $N\ge N_*$，都有
+\begin{equation}\label{sur:size-threshold}
+ N^2 2^{-N}\le v,\qquad 2/N\le c/200.
+\end{equation}
+这样的 $N_*$ 存在，因为 $N^2 2^{-N}\to0$ 且 $2/N\to0$。将公共的整数盈余上界增大，
+使它既满足 $L\ge\max\{1,N_*\}$，又满足定理~\ref{imp:cglss} 给出的界。
+在前面所有常数固定的情况下，它仍是 $O_v(\log(N+2))$ 量级。特别地，
+满足 $k>2L$ 的实例有 $N\ge k>2N_*$，因而满足式~\eqref{sur:size-threshold}。
+其余较小的有限多个规模的实例则落入最终组合算法的小基数分支。
+
+\begin{proposition}[低敏感性]
+\label{sur:low-sensitivity}
+固定上述参数，假设 $k>2L$ 且
+\begin{equation}\label{sur:sensitivity}
+ \operatorname{opt}_{k-2L}\le(1+\xi)\operatorname{opt}_k.
+\end{equation}
+令 $h=k-L$。可在多项式时间内算出实际设施集 $S$，其大小为 $k$，且满足
+\begin{equation}\label{sur:conclusion}
+ \operatorname{cost}(S)
+ \le\left(2-\frac{c}{100}\right)\operatorname{opt}_h
+ \le\left(2-\frac{c}{100}\right)(1+\xi)
+       \operatorname{opt}_k.
+\end{equation}
+算法无须检验式~\eqref{sur:sensitivity}。
+\end{proposition}
+
+\begin{proof}
+由于 $L\ge1$ 且 $k>2L$，有 $h\ge2$ 和 $h-L=k-2L\ge1$。
+应用定理~\ref{imp:cglss}，取目标 $h$，
+然后用引理~\ref{imp:surplus-history} 重放其输出，得到实际集合 $U$ 及其相容预算。无论哪个输出分支，
+都有 $|U|\le h+L=k$。用 $U$ 以外的可用设施将该集合补足至大小 $k$，所用成员取自 $F$，
+从补足的集合出发运行宽度为 $5$ 的局部搜索，将其输出记为 $S$。由于 $k\le|F|$，可以完成上述补充，且
+\begin{equation}\label{sur:local-start}
+ |S|=k,\qquad \operatorname{cost}(S)\le\operatorname{cost}(U).
+\end{equation}
+如引理~\ref{loc:descent} 所述，在有界整数度量上，这只需多项式时间。固定最优解 $O$，大小为 $h$，
+必要时补足，并记 $P=\operatorname{opt}_h>0$、$C_i=\{p:p\text{ 被分配给 }i\in O\}$、$n_i=|C_i|$ 和 $P_i=\sum_{p\in C_i}d(i,p)$。
+
+\textit{未合并的低价格分支。}假设输出为 $\lambda=2/N^2$ 时的未合并解，至多有 $h$ 个设施。其支付保证为
+\[
+ (1-\delta)\operatorname{cost}(U)\le\sum_{p\in D}\alpha_p.
+\]
+在正整数度量中，每个非空簇均有 $P_i\ge1$，所以 $\lambda\le2\le TP_i$。
+对所有非空簇应用引理~\ref{str:strictness}。空簇不贡献任何预算。非空簇至多有 $h$ 个，因此
+\begin{align*}
+ (1-\delta)\operatorname{cost}(U)
+ &\le h\lambda+(2-c/2)P\\
+ &\le\left(2-c/2+c/200\right)P.
+\end{align*}
+这里 $h\lambda\le2/N\le c/200\le(c/200)P$，因为 $h\le N$ 且 $P\ge1$。最后，
+\[
+ \frac{c}{200}+(2-c/100)\delta
+ \le\frac{c}{200}+6v
+ \le\frac{11c}{1000}<\frac{49c}{100}
+ =\frac c2-\frac c{100}.
+\]
+从而 $\operatorname{cost}(U)\le(2-c/100)P$，
+再由式~\eqref{sur:local-start} 即证得此分支中所需的结论。
+这一论证只用了省去开设项后的支付界和刚刚证明的严格性。
+
+\textit{与任意实际解的对偶比较。}余下只须考虑通常分支，其重放恰有 $h$ 个付费常规设施。令 $e=hN\eta$，
+其中 $\eta=2^{-N}$。式~\eqref{sur:size-threshold} 保证 $e\le v\le vP$。
+引理~\ref{imp:surplus-history} 中的支付和对偶不等式为
+\begin{equation}\label{sur:payment-dual}
+ (1-\delta)\operatorname{cost}(U)+h\lambda-e
+ \le\sum_p\alpha_p,
+ \qquad \sum_p[\alpha_p-2d(i,p)]_+\le\lambda\quad(i\in F).
+\end{equation}
+对于任意非空实际集合 $H\subseteq F$，将客户分配给 $H$ 中离它们最近的中心。对以 $i$ 为中心的簇，
+将不等式 $\alpha_p\le2d(i,p)+[\alpha_p-2d(i,p)]_+$ 求和，得到
+\begin{equation}\label{sur:any-H}
+ \sum_p\alpha_p\le |H|\lambda+2\operatorname{cost}(H).
+\end{equation}
+结合式~\eqref{sur:payment-dual} 和式~\eqref{sur:any-H} 并舍去非负的连接项，得到
+\begin{equation}\label{sur:price-comparison}
+ (h-|H|)\lambda\le2\operatorname{cost}(H)+e.
+\end{equation}
+取 $H$ 为有 $h-L=k-2L$ 个中心的最优解。
+由式~\eqref{sur:sensitivity} 和最优值的单调性可知 $\operatorname{cost}(H)\le(1+\xi)\operatorname{opt}_k\le(1+\xi)P$，
+故
+\begin{equation}\label{sur:surplus-price}
+ L\lambda\le2(1+\xi)P+e.
+\end{equation}
+
+\textit{短簇与同时移除。}令 $b=\lambda/8$，
+并对 $i\in O$ 令 $\operatorname{sep}_i=\min_{j\in O\setminus\{i\}}d(i,j)$。
+称 $i$ 为短中心，若 $n_i\operatorname{sep}_i<b$ 成立；
+设 $N_{\rm short}$ 为短中心的个数。固定一个最近的其他中心 $\nu(i)$，对每个 $i\in O$ 都这样做。
+用两种颜色独立地给所有中心染色，并选取第一种颜色中指定邻居 $\nu(i)$ 为第二种颜色的那些短中心。
+每个短中心被选中的概率为 $1/4$，故存在一种染色给出集合 $R$，使得
+\[
+ N':=|R|\ge N_{\rm short}/4.
+\]
+对每个 $i\in R$，都有 $\nu(i)\notin R$。所以 $O\setminus R$ 非空，
+并且可将 $C_i$ 中的所有客户改派给 $\nu(i)$，
+总代价的增量至多为 $n_i\operatorname{sep}_i<b$。保持其余分配不变，就证明了
+\[
+ \operatorname{cost}(O\setminus R)\le P+bN'.
+\]
+空簇不会带来困难，其改派增量为零。把式~\eqref{sur:price-comparison} 应用于 $H=O\setminus R$，有
+\[
+ \lambda N'\le2P+2bN'+e.
+\]
+由于 $2b=\lambda/4$，得到
+\begin{equation}\label{sur:short-price}
+ \lambda N_{\rm short}\le4\lambda N'
+ \le\frac{32}{3}P+\frac{16}{3}e.
+\end{equation}
+现在，式~\eqref{sur:surplus-price} 和式~\eqref{sur:short-price} 明确给出
+\begin{align}
+ b(L+N_{\rm short})
+ &\le\left(\frac{19}{12}+\frac\xi4\right)P+\frac{19}{24}e
+ \le10P.
+ \label{sur:anchoring-scale}
+\end{align}
+最后一个不等式利用了 $\xi\le1$、$e\le vP$ 及 $v\le1/12$。由于 $|S|-h=L$，
+式~\eqref{sur:anchoring-scale} 正是定理~\ref{loc:anchoring} 在容差为 $1/100$ 时的尺度假设。
+
+\textit{坏簇的个数与代价的两种情形。}将定理~\ref{loc:anchoring} 应用于 $S,O,b$。
+我们得到 $S$ 中两两不同的好中心代理，分配给代理的总代价至多为 $P_g+P/100$，另有 $m$ 个坏中心，满足
+\begin{equation}\label{sur:bad-price}
+ m\lambda=8mb\le8C_0P.
+\end{equation}
+记 $P_b=\sum_{i\text{ 为坏中心}}P_i$ 和 $P_g=P-P_b$。若 $P_b\le P/10$，
+则在引理~\ref{loc:swap} 中取 $u=6/5$，可得
+\[
+ \operatorname{cost}(S)
+ \le\frac65(P_g+P/100)+\frac{17}{5}P_b
+ \le1.432P<\left(2-\frac c{100}\right)P,
+\]
+其中 $c<1$ 由式~\eqref{str:constants} 得到。
+
+否则 $P_b>P/10$。令
+\[
+ \mathcal B_T=\{i\in O:i\text{ 为坏中心且 }\lambda\le TP_i\},
+ \qquad Q=\sum_{i\in\mathcal B_T}P_i.
+\]
+对于每个未列入 $\mathcal B_T$ 的坏中心，都有 $P_i<\lambda/T$。因此，
+式~\eqref{sur:bad-price} 和 $T=200C_0$ 推出
+\[
+ \sum_{\substack{i\text{ 为坏中心}\\i\notin\mathcal B_T}}P_i
+ \le m\lambda/T\le P/25,
+ \qquad Q>P/10-P/25=3P/50>P/20.
+\]
+属于 $\mathcal B_T$ 的每个中心都有一个代价为正的非空簇，
+因而可以对它应用引理~\ref{str:strictness}。对于其他各中心，
+由式~\eqref{sur:any-H} 的簇版本可得 $\sum_{p\in C_i}\alpha_p\le\lambda+2P_i$，
+包括空簇也成立。对全部 $h$ 个中心（即 $O$ 的成员）求和即证得
+\begin{equation}\label{sur:summed-gain}
+ \sum_p\alpha_p
+ \le h\lambda+2P-\frac c2Q
+ \le h\lambda+\left(2-\frac c{40}\right)P.
+\end{equation}
+式中完整的 $h\lambda$ 项（见式~\eqref{sur:summed-gain}）与另一式中完整的 $h\lambda$ 项（见式~\eqref{sur:payment-dual}）抵消，
+得到
+\[
+ (1-\delta)\operatorname{cost}(U)
+ \le\left(2-\frac c{40}\right)P+e.
+\]
+为除以 $1-\delta$，注意到
+\[
+ \frac eP+(2-c/100)\delta
+ \le v+6v\le\frac{7c}{1000}<\frac{3c}{200}
+ =\frac c{40}-\frac c{100}.
+\]
+因此 $\operatorname{cost}(U)\le(2-c/100)P$，
+再由式~\eqref{sur:local-start} 得到式~\eqref{sur:conclusion} 中第一个不等式。
+最后，由 $P=\operatorname{opt}_h\le\operatorname{opt}_{h-L}
+\le(1+\xi)\operatorname{opt}_k$ 证得其中第二个不等式。
+算法所作的选择仅涉及引入的构造、补足集合和局部搜索；$O$、染色及好坏中心的划分只用于证明。
+\end{proof}

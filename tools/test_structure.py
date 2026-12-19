@@ -3,6 +3,43 @@ import unittest
 from structure import features, doubled_comparison, manuscript_title, paragraphs, preamble, tikz_prose
 
 
+class RecoveryChecks(unittest.TestCase):
+    def test_labels_and_index_sets(self):
+        from structure import recovery_annotations as align
+        a = r"\sum_{j\text{ active}}a_j+\sum_{j\text{ inactive}}b_j"
+        b = r"\sum_{j\text{ 为活跃客户}}a_j+\sum_{j\text{ 为非活跃客户}}b_j"
+        self.assertEqual(align(a, b), a)
+        with self.assertRaises(ValueError):
+            align(a, b.replace("非活跃", "活跃"))
+        a = r"\sum_{i\text{ bad and }\lambda\le TP_i}d_i"
+        b = r"\sum_{i\text{ 为坏中心且 }\lambda\le TP_i}d_i"
+        self.assertEqual(align(a, b), a)
+        with self.assertRaises(ValueError):
+            align(a, b.replace("且", "或"))
+
+    def test_clause_predicates_and_indices(self):
+        from structure import recovery_annotations as align
+        a = r"j\text{ is removed in the same atomic step as }p"
+        b = r"j\text{ 与 }p\text{ 在同一原子步骤中被移除}"
+        self.assertEqual(align(a, b), a)
+        for key, value in (("同一", "不同"), ("p", "q"), ("j", "i")):
+            with self.assertRaises(ValueError):
+                align(a, b.replace(key, value))
+        a = r"j\in R\text{, rank }q\text{ in }R"
+        b = r"j\in R\text{，在 }R\text{ 中排名为 }q"
+        self.assertEqual(align(a, b), a)
+        with self.assertRaises(ValueError):
+            align(a, b.replace("}R", "}P"))
+
+    def test_probability_qualification(self):
+        from structure import recovery_annotations as align
+        a = r"\text{with probability at least }1-\zeta"
+        b = r"\text{成立的概率至少为 }1-\zeta"
+        self.assertEqual(align(a, b), a)
+        with self.assertRaises(ValueError):
+            align(a, b.replace("至少", "至多"))
+
+
 class UnitSchedulingChecks(unittest.TestCase):
     def test_drawing_options_and_caption(self):
         a = r"\draw[dashed,black!60,rounded corners=2pt] (1,2) rectangle (4,5);"

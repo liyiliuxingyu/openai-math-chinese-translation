@@ -1,0 +1,446 @@
+\section{补全抽样前缀与恢复原预算}
+\label{comp:section}
+
+本节把抽样得到的球转化为一个设施数与原来相同的解。我们分别处理两类移除目标，一类是由代理或球代表的目标，
+另一类是位于尚未抽到相应球的坏比较设施处的目标。这样分开以后，对后一类目标可以使用其实际距离，
+无须为在每个目标周围设置一个球而付出代价。我们先给出次模优化论证，再给出补全构造，
+最后把它应用于定理~\ref{sam:successful-prefix} 中的终止状态。
+该构造改编自文献\cite[第~2.3 节]{CGKLL2019} 中用猜测球表示节省量的方法和文献\cite[第~4.6 节]{CGLSS2026} 中用于联合处理加入与移除的替代函数。
+下面对蓝色目标的优化将没有抽样球的中心与其余需要次模优化的选择分开。
+有限最大化问题的证明是连续贪心法和划分舍入法\cite[定理~1.1 和第~3.3 节]{CCPV2011} 在这里的特例。
+我们完整证明此处所需的优化、实现与恢复结论。
+
+\subsection{带划分约束的有限最大化过程}
+
+给定有限集 $E$，对于函数 $g:2^E\to\mathbb R_{\ge0}$，若 $g(\varnothing)=0$，
+则称之为\emph{规范化}的；若 $g(U)\le g(V)$ 在 $U\subseteq V$ 时总成立，
+则称之为\emph{单调}的；若成立下式，则称之为\emph{次模}的。
+\[
+ g(U\cup\{e\})-g(U)\ge g(V\cup\{e\})-g(V)
+ \qquad(U\subseteq V,\ e\notin V).
+\]
+记 $\Delta_e g(U)=g(U\cup\{e\})-g(U)$，当 $e\in U$ 时其值为零。划分约束规定，
+对于指定的划分 $E=E_1\sqcup\cdots\sqcup E_a$，从每个部分至多选取一个元素。
+
+\begin{lemma}[带显式误差的类别分布连续贪心法]
+\label{comp:partition-max}
+设 $g$ 是由精确值预言机给出的规范化单调次模函数，并设 $E$ 有一个分成 $a$ 部分的划分。
+对于每个 $0<\varepsilon<1-1/e$，存在一个随机化算法，
+调用预言机 $\operatorname{poly}(|E|,a,1/\varepsilon)$ 次，返回可行的 $X$，满足
+\[
+ \mathbb E[g(X)]\ge(1-1/e-\varepsilon)
+       \max\{g(Y): |Y\cap E_j|\le1\text{ 对所有 }j\}.
+\]
+每次随机抽样所用的均匀随机比特数都有多项式上界。若各部分均非空，则在尚未选取元素的部分中补选一个元素仍保持这一保证。特别地，
+可以得到因子 $0.62$；更一般地，对于每个满足 $\theta>1/e$ 且 $\theta<1$ 的固定有理数，
+所得期望增益至少为最大值的 $1-\theta$ 倍。
+\end{lemma}
+
+\begin{proof}
+可以舍去空的部分。记 $q=|E|$，以 $g_{\max}$ 表示引理陈述中的最大值，
+计算 $M_1=\max_{e\in E}g(\{e\})$，这要调用预言机 $q$ 次。若 $E$ 为空或 $M_1=0$，
+则由次模性及望远镜求和可知，$g(Y)\le\sum_{e\in Y}
+g(\{e\})=0$ 对每个 $Y$ 都成立，结论显然。否则 $a\ge1$ 且 $0<M_1\le g_{\max}$。
+
+对满足各部分约束的向量 $x\ge0$，即对每个部分都有 $\sum_{e\in E_j}x_e\le1$，
+在各部分中独立地选取元素 $e$ 的概率为 $x_e$，以剩余的概率不选任何元素。设 $R_x$ 为所得可行随机集，
+并令 $G(x)=\mathbb E[g(R_x)]$。由关于各部分的多重线性可得
+\begin{equation}
+ \partial_eG(x)=\mathbb E\bigl[
+   \Delta_e g(R_x\setminus E_j)\bigr],\qquad e\in E_j.
+ \label{comp:categorical-derivative}
+\end{equation}
+每个被积函数都介于零与 $M_1$ 之间。固定一个取得最大值的可行解 $O_g$，由单调性和次模性，对每个 $R_x$ 有
+\[
+ g_{\max}-g(R_x)
+ \le\sum_{e\in O_g}\Delta_e g(R_x)
+ \le\sum_{e\in O_g}\Delta_e g(R_x\setminus E_{j(e)}).
+\]
+当 $e\in R_x$ 时，最后一个不等式也成立，因为此时它左边的相应加数为零。因此
+\begin{equation}
+ \sum_{j=1}^a\max_{e\in E_j}\partial_eG(x)
+       \ge g_{\max}-G(x).
+ \label{comp:derivative-direction}
+\end{equation}
+
+选取二进有理数 $\tau$，其比特长度为 $O(\log(2/\varepsilon))$，
+满足 $\min\{\varepsilon/8,1/16\}\le\tau\le\min\{\varepsilon/4,1/8\}$，
+并令 $T$ 为不小于 $a^2/\tau$ 的最小的二的幂。从 $x^{(0)}=0$ 出发进行 $T$ 步。在第 $t$ 步，
+估计式~\eqref{comp:categorical-derivative} 中的每个导数，
+在每个部分选取一个导数估计值最大的坐标，并将每个选定坐标增加 $1/T$。令 $v^{(t)}$ 为指示所选坐标的零一向量。
+在时刻 $t$，每个部分的总质量为 $t/T$，
+故所有迭代点及所有线段 $x^{(t)}+uv^{(t)}$（$0\le u\le1/T$）均可行。
+
+一共要作 $Q_0=Tq$ 次导数估计。对于每次估计，取相应边际增益的若干个独立样本的平均值，样本数为
+\[
+ L=\left\lceil\frac{Q_0a^2}{4\tau^3}\right\rceil
+\]
+每个样本的方差至多为 $M_1^2/4$。由切比雪夫不等式，
+误差大于 $\tau M_1/a$ 的概率至多为 $\tau/Q_0$。由于在当前迭代点使用新样本，在给定此前任意选择的条件下，
+这个断言都成立。因此，尽管迭代点是自适应的，利用并集界仍知所有估计均准确的概率至少为 $1-\tau$。在这一事件上，所选方向满足
+\begin{equation}
+ \nabla G(x^{(t)})\cdot v^{(t)}
+ \ge g_{\max}-G(x^{(t)})-2\tau M_1.
+ \label{comp:estimated-direction}
+\end{equation}
+
+为完整起见，我们来控制有限步长产生的积分误差。耦合在 $x$ 和 $x+uv$ 处按类别分布所作的两次抽样，
+仅当用到分给某部分所选坐标的额外质量 $u$ 时，才改变该部分的结果。在每个部分，这种改变发生的概率为 $u$。
+对于计算时略去自身所在部分的一个导数，至少一个其他部分发生改变的概率至多为 $au$。
+由于式~\eqref{comp:categorical-derivative} 中的边际增益落在 $[0,M_1]$ 内，
+其期望变化的幅度至多为 $auM_1$。对所选的 $a$ 个坐标求和，并在 $0\le u\le1/T$ 上积分，为便于下文使用，
+取稍宽松的界，得到
+\[
+ G(x^{(t+1)})-G(x^{(t)})
+ \ge\frac{g_{\max}-G(x^{(t)})-2\tau M_1}{T}
+       -\frac{a^2M_1}{T^2}
+ \ge\frac{g_{\max}-G(x^{(t)})-3\tau M_1}{T}.
+\]
+从 $G(0)=0$ 开始迭代可得
+\[
+ G(x^{(T)})\ge
+ \bigl(1-(1-1/T)^T\bigr)(g_{\max}-3\tau M_1)
+ \ge(1-1/e-3\tau)g_{\max}.
+\]
+这里 $g_{\max}-3\tau M_1\ge0$。完成估计后，独立地按最终的类别分布抽取集合。即使估计失败，增益仍非负。
+因此，无条件期望增益至少为
+\[
+ (1-\tau)(1-1/e-3\tau)g_{\max}
+ \ge(1-1/e-4\tau)g_{\max}
+ \ge(1-1/e-\varepsilon)g_{\max}.
+\]
+算法中所有类别概率的分母均为 $T$；因此，抽取一个在 $\{0,\ldots,T-1\}$ 中均匀分布的整数，
+便能用 $\log_2T$ 个均匀随机比特对每个部分作精确抽样。预言机调用次数及这种抽样的次数都是所述参数的多项式。在当前应用中，
+预言机的取值为比特长度为多项式的有理数，故算术运算也只需多项式时间。由单调性，补选元素是合理的。
+最后，$1-1/e>0.6321$，因而小于 $0.0121$ 的误差可给出 $0.62$ 的因子。对于最后一个断言，
+选取有理数 $\varepsilon$，满足 $0<\varepsilon\le\theta-1/e$。
+\end{proof}
+
+\subsection{蓝色优化与红色替代函数}
+
+固定 $|S|=|O|=h\ge1$ 以及一个单射的代理映射 $i\mapsto\phi_i\in S$，
+其定义域是 $O$ 中的好中心。令 $m>0$ 为坏中心的个数，令 $S_0$ 为由 $m$ 个未用作代理的成员组成的集合，
+这些成员取自 $S$。考虑一个满足 $Q\subseteq S_0$ 的前缀，并有如下的球
+\[
+ \mathcal F_i=\{x\in F:d(w_i,x)\le R_i\}
+\]
+对坏中心的某一子集中的每个 $i$，这样的球恰有一个，记该子集为 $A$。假设 $i\in\mathcal F_i$，
+令 $r_i=d(w_i,i)$，以 $B$ 表示其余坏中心组成的集合。算法能看到各球，但不知道它们在 $O$ 中的指标。
+与抽样一节相同，$\delta_i$ 是距离为 $R_i$、接在 $w_i$ 上的叶子，$\Lambda=\{\delta_i:i\in A\}$，
+而 $\delta_\infty$ 是永久虚设点。因此
+\[
+ H=(S\setminus Q)\cup\Lambda\cup\{\delta_\infty\}.
+\]
+保持 $H$ 中固定的就近分配。对于一个实际中心 $s\in S\setminus Q$，用 $J_s$ 表示分配给它的客户集，
+并记 $w'_s=|J_s|$。
+
+令 $a=|A|$、$c=m-a$ 及 $r=m-|Q|$。
+最终的计数如图~\ref{fig:completion-budget} 所示。补全时再移除 $r$ 个原设施，
+加入至多 $a+c=m$ 个实际目标。现在来优化这些选择。
+\input{figures/budget}
+将 $S\setminus Q$ 的每个成员独立地染成绿色、红色或蓝色。绿色的概率为 $1/2$，
+红色和蓝色的概率各为 $1/4$，因此两个均匀随机比特就够了。
+枚举满足 $b_{\mathrm{red}}+b_{\mathrm{blue}}=r$ 的所有非负整数组合。
+若某种所需颜色的候选数不足，则该组计数不可行，将其舍去。
+
+下述蓝色标号构造改编自 Alon、Yuster 和 Zwick 的颜色编码法~\cite[第~3 节，引理~3.1]{AlonYusterZwick1995}。
+我们在此给出加权的分块递推式及其重新分配代价的分析。对于固定的计数 $b=b_{\mathrm{blue}}>0$，
+给每个蓝色候选独立赋予一个 $[b]$ 中的标号。使用使每个标号的概率至少为 $1/(2b)$ 的二进有理分布即可。具体地，
+均匀抽取 $\{0,\ldots,2^{\lceil\log_2 b\rceil}-1\}$ 中的一个整数，
+取它除以 $b$ 所得的余数再加一。对于非空的 $U\subseteq[b]$，定义
+\begin{equation}
+ C(U)=\min_{x\in F}\sum_{\ell\in U}
+       \min_{\substack{s\text{ 为蓝色}\\\operatorname{label}(s)=\ell}}
+              w'_s d(s,x).
+ \label{comp:blue-block}
+\end{equation}
+若缺少某个标号，则这个值为无穷大。对每个块，还要存储使最小值取得的见证，即 $x$ 和每个标号的一个移除候选。考虑子集动态规划
+\[
+ D(0,\varnothing)=0,\qquad
+ D(t,U)=\min_{\varnothing\ne V\subseteq U}
+             \bigl(C(V)+D(t-1,U\setminus V)\bigr)
+\]
+块数为零的其他状态取值均为无穷大，对空集取最小值也得无穷大。
+取 $K=\min_{1\le t\le c}D(t,[b])$，若 $K=\infty$ 则舍弃该分支。
+此过程对每个标号恰选一个蓝色移除对象，并选取至多 $c$ 个目标设施。若 $b>0$ 且 $c=0$，该分支不可行。
+若 $b=0$，置 $K=0$，不选择任何蓝色移除对象或目标，$c=0$ 时也如此。
+
+计算分块代价至多需要 $2^b\operatorname{poly}(N)$ 的工作量，
+动态规划还要作 $O(c3^b)$ 次算术运算。它对这一带标号的优化问题给出精确解。每种可行的重新分配都按目标给出标号的一个划分，
+因而代价至少为对应各块最小值之和；反过来，每个取值有限的划分都有已存储的见证实现这个值。不同标号选出的移除对象互异，
+因为一个候选只有一个标号。不同块可以使用相同目标，这只会减少开设的不同设施数。
+
+令 $E=\bigsqcup_{i\in A}E_i$ 由各球中设施的互不相交的副本组成，
+其中 $E_i=\{(i,x):x\in\mathcal F_i\}$。到 $E$ 的某个子集的距离指到对应原设施的距离。
+不同球有交集也不把这些副本认作同一元素。对于可行的 $X\subseteq E$，令
+\[
+ Z=\{s:s\text{ 为绿色}\}\cup\Lambda\cup\{\delta_\infty\}
+\]
+并定义如下取有限值的替代函数
+\begin{equation}
+ \Psi(X)=K+\sum_{p\in D}\min\{d(p,H),d(p,X)\}
+  +\operatorname{small}_{b_{\mathrm{red}}}
+       \{w'_s d(s,Z\cup X):s\text{ 为红色}\}.
+ \label{comp:surrogate}
+\end{equation}
+这里 $d(p,\varnothing)=\infty$，
+用 $\operatorname{small}_q$ 表示最小的 $q$ 个条目之和，
+约定 $\operatorname{small}_0=0$。
+
+\begin{lemma}[替代函数的实现与次模性]
+\label{comp:surrogate-properties}
+对于每个取值有限的分支及每个可行的 $X$，都能构造非空实际解 $U_X\subseteq F$，
+使得 $|U_X|\le h$ 且 $\operatorname{cost}(U_X)\le\Psi(X)$。
+此外，$g(X)=\Psi(\varnothing)-\Psi(X)$ 在 $E$ 的所有子集上都是规范化、非负、单调且次模的。
+\end{lemma}
+
+\begin{proof}
+选出 $b_{\mathrm{red}}$ 个红色移除对象，使相应的费用之和等于式~\eqref{comp:surrogate} 的最后一项，
+并采用动态规划存储的蓝色移除对象与目标。对每个尚未使用的球，在其中任选一个设施补入。
+令 $X_{\mathrm{fill}}$ 表示补全后对应的实际设施集，$Y_{\mathrm{blue}}$ 表示蓝色目标集，$R_{\mathrm{red}},R_{\mathrm{blue}}$ 表示两个移除集。
+构造
+\[
+ U'=\bigl(S\setminus(Q\cup R_{\mathrm{red}}\cup R_{\mathrm{blue}})\bigr)
+          \cup X_{\mathrm{fill}}\cup Y_{\mathrm{blue}}.
+\]
+这里取的都是集合的并。由于两个移除集不交且总大小为 $r$，而加入的集合总大小至多为 $a+c=m$，故
+\begin{equation}
+ |U'|\le h-|Q|-r+a+c=h.
+ \label{comp:cardinality}
+\end{equation}
+这个不等式允许不同球中选到相同的设施，允许球有重叠，允许所选设施与保留的设施重合，
+也允许重新开设 $Q$ 或任一移除集中的任意成员。必要时将 $U'$ 补足至大小 $h$，得到 $U_X$。
+由于 $h\le|F|$，这种补充是可行的，且能保证 $U_X$ 非空。至此才利用对永久虚设点的支配性质，
+即每个实际中心到任一原有点的距离都不超过原直径。同样，
+在 $\mathcal F_i$ 中补选的中心保证 $d(y,X_{\mathrm{fill}})\le d(y,w_i)+R_i=d(y,\delta_i)$ 对任一原有点 $y$ 成立。
+因此，对于 $Z$ 中每个点到各个原有点的距离，最终解都能达到相同或更小的值。
+
+如果某个客户在基础项中使用 $X$ 取得最小值，那么 $U_X$ 已实现该距离。否则使用它在 $H$ 中的固定分配。
+若所分配的是保留的实际中心或虚设点，上述论证已涵盖这种情形。若分配给它的中心 $s$ 作为红色设施被移除，则由三角不等式，
+新距离至多为 $d(p,H)+d(s,Z\cup X)$。若它作为蓝色设施被移除，则使用上界 $d(p,H)+d(s,y_s)$，
+其中 $y_s$ 是为它存储的目标。把这些额外距离计入被移除中心的全部 $w'_s$ 个客户，
+即使其中某些客户使用 $X$ 取得基础项中的最小值，所得结果仍是上界。
+求和即证得 $\operatorname{cost}(U_X)\le\Psi(X)$。
+
+为证明次模性，注意每个客户在基础代价上节省的量为
+\[
+ d(p,H)-\min\{d(p,H),d(p,X)\}
+ =\max\bigl(0,\max_{x\in X}\{d(p,H)-d(p,x)\}\bigr).
+\]
+一组固定备选值的最大值具有边际增益递减性，且是单调的。若没有红色候选，红色项为零。否则，
+选取一个公共的 $C\ge\max_{s\text{ 为红色}}w'_sd(s,Z)$，并记
+\[
+ v_s(X)=C-w'_sd(s,Z\cup X)
+       =\max\bigl(C-w'_sd(s,Z),
+                    \max_{x\in X}\{C-w'_sd(s,x)\}\bigr).
+\]
+各得分 $v_s(X)$ 落在 $[0,C]$ 中。
+最小的 $q=b_{\mathrm{red}}$ 个红色代价之和等于 $qC$ 减去总分 $V_q(X)$，
+后者为最大的 $q$ 个得分之和。若 $C=0$ 或 $q=0$，这一项是常数。否则，逐个水平统计高于该水平的得分个数，可得
+\[
+ V_q(X)=\int_0^C\min\bigl(q,|\{s:v_s(X)\ge t\}|\bigr)\,dt.
+\]
+在固定水平 $t$ 处，除了固定的基准覆盖集，每个选中的 $x$ 还覆盖一个固定的红色中心集。将 $x$ 加入后，
+对于截断在 $q$ 的覆盖计数，其边际增量等于新覆盖的中心数与达到 $q$ 之前的剩余容量中较小的一个。随着此前所选集合的增大，
+这两个数都只会减小。因此被积函数单调且次模，其积分也是如此。
+红色部分的节省量为 $V_q(X)-V_q(\varnothing)$。加上基础部分的节省量即得结论。
+不同球中的副本给出相同的备选值，并不影响上述推理。
+\end{proof}
+
+\subsection{允许任意松弛量的补全不等式}
+
+我们已构造一个可计算的替代函数，证明其节省量具有次模性，并在不超出设施预算的前提下实现了每一种可行选择。
+现在来分析一个有利的染色和标号事件。下述结论精确保留预定移除操作涉及的客户之外的基础贡献，这对精细恢复论证至关重要。
+
+\begin{theorem}[前缀的补全]
+\label{comp:completion}
+在上述前缀设定下，固定有理数 $1/e<\theta<1$。定义
+\[
+ R^*=S_0\setminus Q,\qquad
+ J=\bigcup_{s\in R^*}J_s,\qquad
+ I=\sum_{p\in J}d(p,H),\qquad
+ X^*=\{(i,i):i\in A\}.
+\]
+对 $p\in C_i$，令
+\begin{equation}
+ c_p=\begin{cases}
+ d(p,\phi_i),&i\text{ 为好中心},\\
+ d_p^*+\theta(r_i+R_i),&i\in A,\\
+ d_p^*,&i\in B,
+ \end{cases}
+ \qquad
+ b_p=\theta d(p,H)+(1-\theta)\min\{d(p,H),d(p,X^*)\}.
+ \label{comp:client-charges}
+\end{equation}
+存在一个仅使用 $S,m,Q$ 和给定各球的算法，它的输出总是至多含有 $h$ 个实际设施，
+工作量为 $\exp(O(m))\operatorname{poly}(N,1/(\theta-1/e))$，
+对输入比特长度的依赖也为多项式。其颜色与标号选择中存在一个概率至少为 $\exp(-O(m))$ 的事件，
+使得对于该事件中这些选择的每一种实现，算法输出 $U$ 均满足
+\begin{equation}
+ \mathbb E[\operatorname{cost}(U)]
+       \le 2I+\sum_{p\in J}c_p+\sum_{p\notin J}b_p.
+ \label{comp:completion-bound}
+\end{equation}
+此处的期望针对优化过程中其余的随机性而取。对好簇中的客户有 $b_p\le c_p$；
+对 $A$ 中各簇的客户也有 $b_p\le c_p$；对 $B$ 中各簇的客户总有 $b_p\le d(p,H)$。
+本定理无须给 $\operatorname{cost}(H)$、代理误差或球半径规定任何上界，只要求 $i$ 位于指定给它的球中。
+\end{theorem}
+
+\begin{proof}
+对于每个计数可行的分支，将引理~\ref{comp:partition-max} 应用于引理~\ref{comp:surrogate-properties} 中的函数，
+误差至多为 $\theta-1/e$，并构造相应的 $U_X$。把 $S$ 也作为备用解计入，保留构造出的代价最低的解。
+对于正在考察的固定分支，由增益保证以及 $X^*$ 的可行性可知
+\begin{equation}
+ \mathbb E[\operatorname{cost}(U)]
+ \le\mathbb E[\Psi(X)]
+ \le\theta\Psi(\varnothing)+(1-\theta)\Psi(X^*).
+ \label{comp:convex-surrogate}
+\end{equation}
+余下的任务是确定一个合适的分支，并给出这个凸组合的上界。
+
+对每个 $s\in R^*$，在所有比较目标中使下述混合距离最小，出现并列时按固定规则决定。
+\begin{equation}
+ M_s=\min\left\{
+ \begin{array}{ll}
+ d(s,\phi_i),&i\text{ 为好中心},\\
+ (1-\theta)d(s,i)+\theta\bigl(d(s,w_i)+R_i\bigr),&i\in A,\\
+ d(s,i),&i\in B.
+ \end{array}\right.
+ \label{comp:mixed-distance}
+\end{equation}
+对于前两类目标，要求 $s$ 为红色，对于第三类则要求为蓝色。要求第一类中用到的每个代理都为绿色。这些要求彼此相容，
+因为 $R^*\subseteq S_0$，而所有代理都在 $S_0$ 之外。被指定颜色的移除中心至多有 $r$ 个，
+代理目标也至多有 $r$ 个，故该事件的概率至少为 $4^{-2m}$。其他代理可以是任意颜色；如果优化时移除了其中某个代理，
+它的转移代价就如其他任何被移除的中心一样由替代函数支付。
+
+取计数等于这些指定红、蓝集合大小的分支。若指定的蓝色数目为 $b>0$，则要求它们的标号互异。这个事件的条件概率至少为
+\[
+ b!(2b)^{-b}\ge(2e)^{-b}.
+\]
+例如，由 $\log(b!)\ge\int_1^b\log x\,dx=b\log b-b+1$ 就可推出这个不等式。
+对于 $b=0$，该事件的概率为一。蓝色部分的比较方案把每个指定的蓝色移除对象分配给它在 $B$ 中已选定的成员。
+将相同的目标归在一起，至多用到 $|B|=c$ 个块，因而对式~\eqref{comp:blue-block} 及动态规划均可行。
+所以，该分支的 $K$ 至多为指定的蓝色费用 $w'_sM_s$ 之和。特别地，成功分支绝不会不可行。
+
+对于指定的红色子集，当 $X=\varnothing$ 时，代理目标为绿色，球目标则有一个对应的叶子属于 $Z$。
+当 $X=X^*$ 时，还可以使用相应球内真正的比较中心。对于这两个自变量值中的每一个，
+经优化后最小的若干个红色代价之和都不超过同一个指定红色子集上的代价之和。因此，二者的凸组合再加上 $K$ 至多为
+\begin{equation}
+ \sum_{s\in R^*}w'_sM_s.
+ \label{comp:removal-comparison}
+\end{equation}
+使和最小的红色子集在两个自变量值处未必相同，固定的指定子集在两处都能给出合法上界。
+
+对于 $p\in J_s\cap C_i$，
+在式~\eqref{comp:mixed-distance} 中以它所在的簇作为一个备选目标。在好簇与未覆盖簇的情形中，
+三角不等式分别给出 $M_s\le d(p,H)+d(p,\phi_i)$ 和 $M_s\le d(p,H)+d_p^*$。
+在已覆盖簇的情形中，有
+\[
+ \begin{split}
+ M_s&\le(1-\theta)d(s,i)+\theta(d(s,w_i)+R_i)\\
+ &\le d(p,H)+(1-\theta)d_p^*
+            +\theta(d_p^*+r_i+R_i)
+   =d(p,H)+c_p.
+ \end{split}
+\]
+虽然 $M_s$ 对 $J_s$ 的所有客户只选择一次，它却不大于任何一个备选值。因此，
+求和可得式~\eqref{comp:removal-comparison} 的上界为 $I+\sum_{p\in J}c_p$。
+凸组合中的基础项再贡献至多 $I$，这是在 $J$ 上的贡献，而在其补集上每个客户恰好贡献 $b_p$。
+结合式~\eqref{comp:convex-surrogate} 即证得式~\eqref{comp:completion-bound}。
+
+对于好簇的客户，$d(p,H)\le d(p,\phi_i)$，因为 $Q\subseteq S_0$。
+对已覆盖簇的客户，$d(p,H)\le d_p^*+r_i+R_i$ 且 $d(p,X^*)\le d_p^*$，
+从而 $b_p\le c_p$。关于 $B$ 的界由 $b_p$ 的定义即得。
+所有复杂度断言都由 $r+1$ 个计数分支、子集动态规划以及引理~\ref{comp:partition-max} 推出。
+设施副本数至多为 $a|F|\le N^2$，可通过查取距离和排序求得替代函数值。染色和标号构造使用的均匀随机比特数有界。
+合并二者的概率就得到所断言的概率为 $\exp(-O(m))$ 的事件。
+\end{proof}
+
+\subsection{定量恢复保证}
+
+\begin{theorem}[单指数恢复]
+\label{comp:recovery}
+设 $|S|=|O|=h\ge1$、$P=\operatorname{cost}(O)>0$，
+且 $O$ 的好中心有到 $S$ 中的单射代理映射，使得
+\[
+ \sum_{i\text{ 为好中心}}\sum_{p\in C_i}d(p,\phi_i)
+       \le P_g+0.01P.
+\]
+假设坏中心数 $m$ 不超过给定的上界 $M_0$。对于证明主体部分所用的有界正整数实例，对每个 $0<\zeta<1$，
+存在一个只知道 $S,M_0,\zeta$ 的算法，它返回一个大小至多为 $h$ 的实际解，
+其代价至多为 $1.97P$ 的概率至少为 $1-\zeta$。运行时间为
+\[
+ \exp(O(M_0))\operatorname{poly}(N)\log(2/\zeta).
+\]
+特别地，对于 $M_0=O(\log N)$ 中的每个固定常数，这都是多项式时间。本定理并不额外假设 $S$ 具有局部最优性。
+\end{theorem}
+
+\begin{proof}
+若 $m=0$，则 $S$ 的代价至多为上面列出的分配给代理的代价，因而至多为 $1.01P$。算法总是保留 $S$ 作为候选解。
+以下假设 $m>0$，并固定 $\kappa=10^{-6}$ 和 $\theta=0.38$。
+运行定理~\ref{sam:successful-prefix} 的抽样过程至多 $2m$ 步，考察每个前缀。
+成功的前缀具有定理~\ref{comp:completion} 所用的结构，并满足
+\[
+ I\le\kappa P,\qquad
+ T_i:=\sum_{p\in N_i}d(p,H),\quad
+ \sum_{i\in B}T_i\le\kappa P,
+ \qquad N_i=\{p\in C_i:d_p^*\le1.2\bar d_i\}.
+\]
+这里 $\bar d_i=P_i/n_i$ 的定义用于 $n_i>0$ 的情形；空簇不贡献任何客户，
+也不贡献任何以 $n_i$ 为分母的项。同一定理还给出
+\begin{equation}
+ \begin{gathered}
+ r_i\le1.2\bar d_i,\qquad
+ R_i\le(1+\kappa)r_i+\kappa r^0(w_i),\qquad
+ \sum_{i\in A}n_i r^0(w_i)\le5.2P,\\
+ d(p,H)\le1.85d_p^*+60T_i/n_i
+       \quad(i\in B,\ p\in C_i\setminus N_i).
+ \end{gathered}
+ \label{comp:main-endpoint}
+\end{equation}
+
+应用定理~\ref{comp:completion}。好簇中的客户无论在不在 $J$ 内，其贡献至多为分配给代理的代价。已覆盖坏簇的客户贡献至多为
+\[
+ \sum_{i\in A}\left[P_i+
+   \theta n_i\bigl((2+\kappa)1.2\bar d_i+\kappa r^0(w_i)\bigr)\right].
+\]
+对于余下的一个坏簇，$J$ 中客户的代价至多为 $d_p^*$；
+不在 $J$ 中但在 $N_i$ 中的客户贡献至多为 $d(p,H)$，其总和以 $T_i$ 为上界；
+其余客户的界由式~\eqref{comp:main-endpoint} 最后一行给出。因此，
+这些坏簇中客户的总贡献至多为 $1.85\sum_{i\in B}P_i+61\sum_{i\in B}T_i$。
+再计入两份 $I$，得到如下条件期望估计
+\[
+ \begin{split}
+ \mathbb E[\operatorname{cost}(U)]
+ &\le 2\kappa P+P_g+0.01P\\
+ &\quad+\sum_{i\in A}\left[P_i+
+   \theta n_i\bigl((2+\kappa)1.2\bar d_i+\kappa r^0(w_i)\bigr)\right]
+       +1.85\sum_{i\in B}P_i+61\kappa P\\
+ &\le\left[1+0.38(2+10^{-6})1.2+0.01
+                 +63\cdot10^{-6}+0.38\cdot5.2\cdot10^{-6}\right]P\\
+ &=1.922065432P<1.94P.
+ \end{split}
+\]
+在第二个不等式中，已覆盖簇的系数 $1+0.38(2+\kappa)1.2=1.912000456$ 同时是好簇系数 $1$ 和未覆盖簇系数 $1.85$ 的上界。
+
+输出代价非负。因此，以抽样前缀成功且颜色与标号事件发生为条件，由马尔可夫不等式可得
+\[
+ \Pr\{\operatorname{cost}(U)\le1.97P\}
+ \ge 1-\frac{1.94}{1.97}=\frac3{197}.
+\]
+抽样事件的概率为 $\exp(-O_\kappa(m))$，见定理~\ref{sam:successful-prefix}；
+补全事件的概率为 $\exp(-O(m))$。二者与 $3/197$ 的乘积至少为 $\exp(-C m)$，
+其中 $C$ 为绝对常数，必要时将 $C$ 增大即可，因为 $\kappa$ 已固定且 $m\ge1$。
+这些都是对每个成功前缀成立的条件概率界，故可以将它们结合起来，无须假设前缀的形态与所要求的颜色独立。
+
+算法无须知道比较解、它的划分和代理，也无须知道 $P$。
+算法枚举 $1\le m\le\min\{M_0,h\}$ 以及代价的全部整数猜测值 $1\le P\le n\Delta$，
+其中 $\Delta$ 是有界整数实例的最大原距离。某个猜测必等于真正的 $P$。对于每种猜测，
+重复完整的抽样和补全试验 $\lceil\exp(C M_0)\log(1/\zeta)\rceil$ 次，
+在所有前缀及所有猜测下的可行候选解中择优，其中也包括 $S$。猜对时每次试验都失败的概率至多为 $\zeta$。
+代价猜测的数目为 $N$ 的多项式，每次抽样试验的工作量为多项式量级，
+而补全仅贡献 $\exp(O(m))\operatorname{poly}(N)$。这就给出了所述运行时间。所有分支，
+包括猜错的分支，都会舍弃满足 $|Q|>m$、球数多于 $m$、含有空设施球或计数不可行的前缀，
+并且都遵守式~\eqref{comp:cardinality}。备用解的大小也为 $h$。因此，每一种结果都满足预算。
+算法保留实际代价最小的解，无须检验任何涉及 $O$ 的条件，也无须识别成功事件。
+\end{proof}
