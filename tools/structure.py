@@ -261,6 +261,105 @@ def fourier_sectors(diagram):
         raise ValueError("Fourier sector legend changed")
 
 
+def monoid_height_annotations(source, translated):
+    """0258. Check complete annotated formulas, including stages and quantifiers."""
+    glosses = {
+        '\\text{side of }\\alpha': '\\alpha\\text{ 所在侧}',
+        '\\text{every prime factor of }n_2\\text{ exceeds }': 'n_2\\text{ 的每个素因子都大于 }',
+        '\\text{first inner marker in } [z_\\lambda(t)-H,z_\\lambda(t)+H]': '[z_\\lambda(t)-H,z_\\lambda(t)+H]\\text{ 内的首个内部标记}',
+        '\\text{first end marker in } [z_\\bullet(t)-d_\\bullet,z_\\bullet(t)+d_\\bullet]': '[z_\\bullet(t)-d_\\bullet,z_\\bullet(t)+d_\\bullet]\\text{ 内的首个终点标记}',
+        '\\text{ is stable within }w_E': '\\text{ 在 }w_E\\text{ 范围内稳定}',
+        '\\text{ stable within }w_E': '\\text{ 在 }w_E\\text{ 范围内稳定}',
+        '\\text{ is stable within }R_1\\text{ for every }\\lambda': '\\text{ 在 }R_1\\text{ 范围内稳定，对每个 }\\lambda',
+        '\\text{ coordinate}': '\\text{ 坐标}',
+        '\\text{left}': '\\text{左侧}',
+        '\\text{right}': '\\text{右侧}',
+        '\\text{for }': '\\text{对 }',
+        '\\text{for at least one coordinate in its batch}': '\\text{对该批中至少一个坐标}',
+        '\\text{in every coordinate of its batch}': '\\text{在该批的每个坐标上}',
+        '\\text{ with }': '\\text{ 使得 }',
+        '\\text{the true history has a perfect aligned trial}': '\\text{实际历史有一个完美的对齐试验}',
+        '\\text{there is }': '\\text{存在 }',
+        '\\text{empty residual graph tests}': '\\text{空剩余类的图像检验}',
+        '\\text{height bound}': '\\text{高度上界}',
+        '\\text{main split}': '\\text{主切分}',
+        '\\text{periodic-window split}': '\\text{周期窗口切分}',
+        '\\text{stage 0: secondary, primary}': '\\text{第 0 阶段，先次级切分、后初级切分}',
+        '\\text{stage 1: secondary, primary}': '\\text{第 1 阶段，先次级切分、后初级切分}',
+        '\\text{stage 2: secondary, primary}': '\\text{第 2 阶段，先次级切分、后初级切分}',
+        '\\text{stage 3: secondary, primary}': '\\text{第 3 阶段，先次级切分、后初级切分}',
+        '\\text{stage 4: secondary, primary}': '\\text{第 4 阶段，先次级切分、后初级切分}',
+        '\\text{successive computation}': '\\text{依次进行的计算}',
+        '\\text{for some integer }': '\\text{对某个整数 }',
+        '\\text{ has no inner marker}': '\\text{ 中没有内部标记}',
+        '\\text{for some }': '\\text{存在 }',
+        '\\text{some main trial is perfectly predicted}': '\\text{有一个主试验的预测完全正确}',
+        '\\hbox{measurement nodes}': '\\hbox{个测量节点}',
+        '\\hbox{leaves}': '\\hbox{个叶节点}',
+    }
+    locators = {
+        '\\S1': '第~1 节',
+        'p.~537': '第~537 页',
+        'p.~46': '第~46 页',
+        'Lemma~2': '引理~2',
+        'Lemmas~3.2--3.4': '引理~3.2--3.4',
+        '\\S3, Lemmas~3.2--3.4': '第~3 节，引理~3.2--3.4',
+        'Theorem~4.6 and Corollary~4.7': '定理~4.6 和推论~4.7',
+        'Theorem~1.1': '定理~1.1',
+        'Theorem~3.4': '定理~3.4',
+        'Theorem~3.6': '定理~3.6',
+    }
+    diagrams = {
+        '{seed 1}': '{种子 1}',
+        '{seed 2}': '{种子 2}',
+        '{seed 3}': '{种子 3}',
+        '{seed union agrees with $\\pi$}': '{种子的并与 $\\pi$ 一致}',
+        '{continuation}': '{延续}',
+        '{first mismatch}': '{首次失配}',
+        '{outer trials\\\\and windows}': '{外层试验\\\\及窗口}',
+        '{end rule\\\\and padding}': '{终点规则\\\\及填充}',
+    }
+
+    witness_rows = {
+        ' 0 & \\(q-t\\in W_1\\), or \\(\\mathcal A(t)\\) and no main trial is perfectly\n predicted at these boundaries;': ' 0 & \\(q-t\\in W_1\\)，或者 \\(\\mathcal A(t)\\) 成立且在这些边界上没有任何主试验得到完美预测。',
+        ' 1 & some \\(u_\\lambda(t)\\) changes under a shift of magnitude at most \\(R_1\\);': ' 1 & 某个 \\(u_\\lambda(t)\\) 在大小至多为 \\(R_1\\) 的某次平移下发生变化。',
+        ' 2 & \\(q-t\\in W_2\\);': ' 2 & \\(q-t\\in W_2\\)。',
+        ' 3 & some \\([z_\\lambda(t)-H,z_\\lambda(t)+H]\\) is markerless, but an inner\n marker lies among the next \\(2R_2\\) positions to its right;': ' 3 & 某个 \\([z_\\lambda(t)-H,z_\\lambda(t)+H]\\) 中无标记，但紧接其右的 \\(2R_2\\) 个位置中有内部标记。',
+        ' 4 & \\(\\eta(t)\\) changes under a shift of magnitude at most \\(w_E\\).\n': ' 4 & \\(\\eta(t)\\) 在大小至多为 \\(w_E\\) 的某次平移下发生变化。\n',
+    }
+    for en, zh in witness_rows.items():
+        source = source.replace(en, zh)
+        if source.count(zh) != translated.count(zh):
+            raise ValueError("Monoid obstruction predicate changed")
+
+    def localize(math):
+        if not NOTE.search(math):
+            return math
+        normalized = " ".join(math.split())
+        for en, zh in glosses.items():
+            normalized = normalized.replace(en, zh)
+        return normalized
+
+    expected = MATH.sub(lambda m: localize(m[0]), source)
+    annotated = lambda s: [tokens(m[0]) for m in MATH.finditer(s) if NOTE.search(m[0])]
+    if annotated(expected) != annotated(translated):
+        raise ValueError("Monoid split formula changed")
+    cites = re.compile(r"\\cite\[([^\]]*)\]\{([^{}]+)\}")
+    if [(locators.get(" ".join(x.split())), k) for x, k in cites.findall(source)] != cites.findall(translated):
+        raise ValueError("Monoid height citation changed")
+
+    def redraw(match):
+        tex = match[0]
+        for en, zh in diagrams.items():
+            tex = tex.replace(en, zh)
+        return tex
+
+    expected = TIKZ.sub(redraw, expected)
+    if TIKZ.findall(expected) != TIKZ.findall(translated):
+        raise ValueError("Monoid seed or buffer diagram changed")
+    return expected
+
+
 def variable_wl_annotations(source, translated):
     """0257. Match all port glosses, consistency polarity and complete diagrams."""
     labels = {
@@ -1425,6 +1524,11 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"sections/clock.tex", "sections/aligned.tex", "sections/parameters.tex", "sections/outer.tex"} <= en:
+            try:
+                a = monoid_height_annotations(a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"figures/sort-gadget.tex", "sections/06-subcubic-realization.tex"} <= en:
             try:
                 a = variable_wl_annotations(a, b)

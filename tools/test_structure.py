@@ -899,5 +899,43 @@ class VariableWLChecks(unittest.TestCase):
                 variable_wl_annotations(a, wrong)
 
 
+class MonoidHeightChecks(unittest.TestCase):
+    def test_obstruction_branches(self):
+        from structure import monoid_height_annotations
+        a = " 0 & \\(q-t\\in W_1\\), or \\(\\mathcal A(t)\\) and no main trial is perfectly\n predicted at these boundaries;"
+        b = r" 0 & \(q-t\in W_1\)，或者 \(\mathcal A(t)\) 成立且在这些边界上没有任何主试验得到完美预测。"
+        monoid_height_annotations(a, b)
+        for wrong in (b.replace("或者", "并且"), b.replace("没有任何", "某个"), b.replace("W_1", "W_2")):
+            with self.assertRaises(ValueError):
+                monoid_height_annotations(a, wrong)
+
+    def test_stage_order_and_height(self):
+        from structure import monoid_height_annotations
+        a = r"\[\text{stage 4: secondary, primary}&2,\ 3\]"
+        b = r"\[\text{第 4 阶段，先次级切分、后初级切分}&2,\ 3\]"
+        monoid_height_annotations(a, b)
+        for wrong in (b.replace("先次级", "先初级"), b.replace("4", "3"), b.replace("2,", "1,")):
+            with self.assertRaises(ValueError):
+                monoid_height_annotations(a, wrong)
+
+    def test_first_mismatch(self):
+        from structure import monoid_height_annotations
+        a = r"\begin{tikzpicture}\node[below] at (11.1,-1.55) {first mismatch};\end{tikzpicture}"
+        b = a.replace("first mismatch", "首次失配")
+        monoid_height_annotations(a, b)
+        for wrong in (b.replace("-1.55", "1.55"), b.replace("首次", "最后一次"), a):
+            with self.assertRaises(ValueError):
+                monoid_height_annotations(a, wrong)
+
+    def test_height_locator(self):
+        from structure import monoid_height_annotations
+        a = r"\cite[\S3, Lemmas~3.2--3.4]{ref}"
+        b = r"\cite[第~3 节，引理~3.2--3.4]{ref}"
+        monoid_height_annotations(a, b)
+        for wrong in (b.replace("~3 ", "~4 "), b.replace("引理", "定理"), b.replace("ref", "other")):
+            with self.assertRaises(ValueError):
+                monoid_height_annotations(a, wrong)
+
+
 if __name__ == "__main__":
     unittest.main()

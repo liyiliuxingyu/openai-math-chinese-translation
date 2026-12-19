@@ -1,0 +1,329 @@
+\section{有限标签时钟}
+\label{sec:clock}
+
+前缀与后缀可能选取不同的辅助数据。我们需要一个有限的剩余类检验，使两侧的选择一致，
+或将所有成功通过检验而又有分歧的情形限制在一个固定的输入输出对上。后一种情形可以用确定性的仿射修正吸收，而不改变待恢复的线性部分。
+我们还需要许多可能的切分点。在增加副本时，因时钟而失效的切分点数必须保持有界。
+
+下面的引理同时给出这两条性质。其中的标签是有限的辅助数据，从不充当输入字母。其索引表是由可能的切分点副本的指标组成的有限集。
+模数可以随着索引表增大，但障碍数的上界不随之增大。本节中 $\log$ 始终表示自然对数。
+
+\begin{lemma}[标签时钟]
+\label{lem:clock}
+设 $\Lambda$ 是非空有限集，令 $m=|\Lambda|$，设 $\mathcal R$ 是任意有限集，
+并设 $B>0$。存在正整数 $n$、集合 $I_\alpha,J_\alpha\subseteq\mathbb Z/n\mathbb Z$（其中 $\alpha\in\Lambda$）、集合 $W\subseteq\mathbb Z/n\mathbb Z$ 以及剩余类 $v_p\in\mathbb Z/n\mathbb Z$（其中 $p\in\mathcal R$），
+具有下列性质。\begin{enumerate}[label=\textup{(\roman*)}] \item $n$ 的每个素因子都大于 $B$。
+\item 对每个 $\ell\in\mathbb Z/n\mathbb Z$，
+有向图
+\[
+ \mathcal E_\ell
+ =\{(\alpha,\beta)\in\Lambda^2:
+                 \ell\in I_\alpha+J_\beta\}
+\]
+或者包含于对角线 $\{(\alpha,\alpha):\alpha\in\Lambda\}$ 中，
+或者恰由一个有序对 $(\alpha,\beta)$ 组成，
+且 $\alpha\ne\beta$。
+\item 若 $\ell\notin W$，
+则 $\mathcal E_\ell$ 是完整的对角线。
+\item 对每个 $u\in\mathbb Z/n\mathbb Z$，
+都有
+\begin{equation}
+ \left|\left\{(p,p')\in\mathcal R^2:
+       p\ne p',\quad u+v_{p'}-v_p\in W\right\}\right|
+ \le c_{\mathrm{cl}}\log(2m),
+ \label{eq:clock-roster}
+\end{equation}
+其中绝对常数可取 $c_{\mathrm{cl}}=1\,300\,000$。
+\end{enumerate}
+特别地，$c_{\mathrm{cl}}$ 与 $B$、$m$ 和 $|\mathcal R|$ 都无关。
+\end{lemma}
+
+对有序对的估计将用来控制对一个字的原点的错误猜测。选择整数切分偏移量，使之分别与索引表上给它们指定的剩余类同余。
+假如一个实际切分点的偏移量为 $p$，原点为 $t$，而把它解释为偏移量 $p'$，则得到候选原点 $t+p-p'$。
+固定终点锚点 $q$ 时，相应的总长剩余类为 $q-t+p'-p$。因而，即使索引表中每种切分点有许多副本，
+性质~\textup{(iv)} 也给出了具有坏的总长剩余类的这类错误候选原点数目的上界。模数可能非常大，下文需要的是坏对的个数。
+
+\begin{proof}
+我们先指定有限多个循环坐标，在它们的直积中构造各集合和索引表上的取值，最后再把这个直积等同于单个循环群。置
+\[
+ a=\lceil64\log(2m)\rceil,\qquad
+ b=\lceil\log_2 m\rceil,\qquad K_{\mathrm{cl}}=400,
+ \qquad r=|\mathcal R|.
+\]
+这里 $K_{\mathrm{cl}}$ 一经选定便固定不变。
+
+\paragraph{划分与坐标安排。}选取 $a$ 种将 $\Lambda$ 分到左右两侧的分配方式，允许任意一侧为空，要求只要
+\begin{equation}
+ \alpha\ne\beta,\qquad
+       \{\alpha,\beta\}\ne\{\gamma,\delta\},
+ \label{eq:clock-separation-constraint}
+\end{equation}
+就有某个划分将 $\alpha$ 放在左侧、$\beta$ 放在右侧、$\gamma,\delta$ 放在同一侧。
+这里允许 $\gamma=\delta$。为证明其存在，独立地以 $1/2$ 的概率将每个标签分配到任一侧。所要求的分配是可行的。
+若 $\{\gamma,\delta\}$ 包含 $\alpha$，就将两者都放在左侧，若它包含 $\beta$，
+就将两者都放在右侧，若两者均不包含，就将它们都放在左侧。
+式~\eqref{eq:clock-separation-constraint} 中所排除的相等情形保证这些规定决不会迫使 $\alpha$ 和 $\beta$ 同侧。
+为至多四个不同的标签指定侧别，要求得到满足的概率至少为 $1/16$。约束至多有 $m^4$ 个。采用 $a$ 个独立的划分，
+所有划分都未满足的约束数的期望至多为
+\[
+ m^4(15/16)^a\le m^4\exp(-a/16)
+                  \le m^4(2m)^{-4}=1/16<1.
+\]
+遗漏数为非负整数，故可选到一组划分，使之没有遗漏。为这 $a$ 个划分各配一个坐标，称为\emph{首类坐标}。
+
+再选取 $b$ 个把标签分为类型~1 和类型~2 的划分，使每两个不同标签都能被某个划分分开。例如，用不同的二进制串为标签编号，
+串长为 $b$，每个位置上的比特给出一个划分。当 $m=1$ 时，$b=0$，没有这种划分。按如下方式给每个类型划分配一批坐标。
+考虑由 $K_{\mathrm{cl}}$ 个有向对 $(p,p')$ 构成的所有有序列表。每对包含索引表上的两个不同标号，
+并要求这些对所对应的无向边互不相同，且构成森林。这里森林是无圈的有限简单图。在该批中给每个这样的列表配一个专用坐标，
+必要时增加备用坐标，使该批的大小为正奇数。所有这些列表构成有限集。这样，在选择任何素数阶之前，
+就已经定义了有限坐标集 $\mathcal C$。
+
+选取两两不同的素数 $N_c$，其中 $c\in\mathcal C$，使得
+\begin{equation}
+ N_c>\max\{B,400,2^{r+1}\}.
+ \label{eq:clock-prime-threshold}
+\end{equation}
+可以递归地做到这一点。对于任一给定的有限上界，将不超过这个界的所有素数之积加一，就得到一个有大于该界的素因子的数。在每一步中，
+都把之前已经选定的素数计入该界。记
+\[
+ G=\prod_{c\in\mathcal C}\mathbb Z/N_c\mathbb Z.
+\]
+对 $x\in\mathbb Z/N_c\mathbb Z$，
+将 $x/N_c$ 与其在 $\mathbb T=\mathbb R/\mathbb Z$ 上的点等同。
+在这个圆周上记 $\|z\|_{\mathbb T}=\min_{j\in\mathbb Z}|z-j|$，
+并记 $\operatorname{dist}_{\mathbb T}(z,A)
+=\min_{a'\in A}\|z-a'\|_{\mathbb T}$，其中 $A$ 是非空有限集。
+
+\paragraph{首类坐标。}在对应于一个左右划分的坐标中，施加下列要求。
+\[
+\begin{array}{c|cc}
+ \alpha\text{ 所在侧} & I_\alpha\text{ 坐标}
+                         &J_\alpha\text{ 坐标}\\ \hline
+ \text{左侧} &\{0\}&(\mathbb Z/N_c\mathbb Z)\setminus\{0\}\\
+ \text{右侧}&(\mathbb Z/N_c\mathbb Z)\setminus\{0\}&\{0\}.
+\end{array}
+\]
+任一非零总和都可由一个对角对实现，只要把总和填入要求非零的加数，在另一个加数中填入零。但当总和为零时，
+同侧的两个标签之间不可能有边，因为那将使两个加数中恰有一个非零。
+
+假设非对角边 $\alpha\to\beta$ 在总和 $\ell\in G$ 处出现。
+对任意 $(\gamma,\delta)$，
+若它满足式~\eqref{eq:clock-separation-constraint}，则选取相应的分离划分。
+边 $\alpha\to\beta$ 迫使该坐标上的总和为零，因为它的两个加数都必须为零。
+与之竞争的边 $\gamma\to\delta$ 在该处不可能出现，因为其两个标签同侧。因而，
+能与 $\alpha\to\beta$ 共存的另一条边只有 $\beta\to\alpha$。这一论证也排除了每条对角边，
+因为约束中明确包括 $\gamma=\delta$ 的情形。
+
+\paragraph{类型~1 的坐标批，可实现全部和且差远离零。}引入两个中心集
+\[
+ A=\{0,1,3\}/6\subseteq\mathbb T,
+ \qquad D=\{2,4,5\}/6\subseteq\mathbb T.
+\]
+对于在某一批中为类型~1 的标签，在该批的每个坐标 $c$ 上要求
+\[
+ \operatorname{dist}_{\mathbb T}(i_c/N_c,A)\le1/16
+ \quad\text{对 }i\in I_\alpha,
+ \qquad
+ \operatorname{dist}_{\mathbb T}(j_c/N_c,D)\le1/16
+ \quad\text{对 }j\in J_\alpha.
+\]
+两个中心集合的和包含圆周上的每一个六等分点，因为
+\[
+ \{0,1,3\}+\{2,4,5\}=\mathbb Z/6\mathbb Z.
+\]
+因此，对每个目标 $z\in\mathbb T$，都有某个中心和与之相距不超过 $1/12$，记这个中心和为 $a'+d'$。
+选取带符号的调整量 $\theta$，使得 $|\theta|\le1/12$，且在圆周上有 $z=a'+d'+\theta$。
+连续的两个加数 $a'+\theta/2$ 与 $d'+\theta/2$ 到各自中心的距离至多为 $1/24$。
+若 $z$ 是 $N_c$ 等分网格上的点，则将第一个加数舍入到最近的网格点，
+并把第二个加数定义为 $z$ 减去舍入后的第一个加数。这样两个加数都在网格上，
+且各自的改变量按圆周距离计至多为 $1/(2N_c)$。由于 $N_c>24$，有
+\[
+ \frac1{24}+\frac1{2N_c}<\frac1{16}.
+\]
+所以类型~1 的和集是该批的整个直积群，各坐标上的选择可以独立进行。
+
+两个中心集合之间的圆周距离至少为 $1/6$。因此，类型~1 的每个差 $i-j$ 都满足
+\begin{equation}
+ \|(i_c-j_c)/N_c\|_{\mathbb T}
+ \ge \frac16-\frac2{16}=\frac1{24}
+ \quad\text{在该批的每个坐标上}.
+ \label{eq:clock-type-one-difference}
+\end{equation}
+
+\paragraph{类型~2 的坐标批，多数条件下的和与差。}设一批有 $2s+1$ 个坐标。
+若某个坐标值到零的圆周距离至多为 $1/100$，则称它为\emph{小值}。
+对于类型~2 的标签，$I_\alpha$ 与 $J_\alpha$ 都要求该批中严格过半的坐标，即至少 $s+1$ 个坐标，
+取小值。其余坐标没有限制。
+
+它们的和集包含每个至少有一个坐标取小值的目标向量 $z$。事实上，在一个这样的坐标上，将第一个加数设为 $z$ 在该坐标上的值，
+第二个加数设为零，二者都取小值。将其余 $2s$ 个坐标分成大小都为 $s$ 的两个集合。在第一个集合上使第一个加数为零，
+在第二个集合上使第二个加数为零。每个坐标上的另一个加数都由目标确定。两个向量各自都有至少 $s+1$ 个坐标取小值。反过来，
+若两个向量都满足多数条件，它们取小值的坐标集必相交。因此，类型~2 的每个差都满足
+\begin{equation}
+ \|(i_c-j_c)/N_c\|_{\mathbb T}\le2/100
+ \quad\text{对该批中至少一个坐标}.
+ \label{eq:clock-type-two-difference}
+\end{equation}
+这一论证也涵盖只有一个坐标，即 $s=0$ 的情形。
+
+\paragraph{有向图的两种互斥情形。}对每个标签，同时施加所有关于首类坐标和各批坐标的要求，
+定义 $I_\alpha\subseteq G$ 和 $J_\alpha\subseteq G$。这些要求涉及互不相交的坐标块。
+我们已经知道，一条非对角边只可能与它的反向边共存。
+若 $\alpha\to\beta$ 和 $\beta\to\alpha$ 同时出现，
+就有元素 $i_\alpha\in I_\alpha$、$j_\alpha\in J_\alpha$、$i_\beta\in I_\beta$ 及 $j_\beta\in J_\beta$，
+使得
+\[
+ i_\alpha+j_\beta=\ell=i_\beta+j_\alpha,
+ \qquad i_\alpha-j_\alpha=i_\beta-j_\beta.
+\]
+选取一个将 $\alpha$ 与 $\beta$ 分开的类型划分。在它所对应的坐标批中，
+上述公共的差将同时满足式~\eqref{eq:clock-type-one-difference} 和式~\eqref{eq:clock-type-two-difference} 中的界，
+这是不可能的，因为 $2/100<1/24$。这就在 $G$ 中证明了 \textup{(ii)} 中的二择一断言。
+
+令 $W\subseteq G$ 为出现以下任一障碍的情形所组成的集合。\begin{enumerate}[label=\textup{(\alph*)}] \item 总和在某个首类坐标上为零。
+\item 在某一批类型划分对应的坐标中，
+总和没有一个坐标取小值。
+\end{enumerate}
+若 $\ell\notin W$，则由上述关于和集的论证，对于每个对角对，都能在每个首类坐标和每一批坐标中将 $\ell$ 分解。
+将这些分解组合起来，对每个标签有 $\ell\in I_\alpha+J_\alpha$，其中标签 $\alpha$ 任意。
+由有向图的两种情形互斥，即知这张图是完整的对角线。这就证明了 \textup{(iii)}。关于 $W$，无须任何逆向断言。
+
+现在已经证明了有向图的二择一断言以及在 $W$ 外所有对角对的可用性。剩下要选取索引表上的剩余类，
+使得每次平移后只有少量有序对落入 $W$。首类坐标与各类型划分对应的坐标批需要采用不同的计数论证。
+
+\paragraph{首类坐标中的索引表取值。}枚举 $\mathcal R=\{p_0,\ldots,p_{r-1}\}$。在每个首类坐标中赋值
+\[
+ (v_{p_j})_c=2^j\pmod{N_c}.
+\]
+各个非零的有序整数差互不相同。对于满足 $j>i$ 的正差，由分解式
+\[
+ 2^j-2^i=2^i(2^{j-i}-1)
+\]
+可将 $i$ 确定为该差的素因子分解中 2 的指数，进而确定 $j$。符号区分正序与反序。当 $r\ge2$ 时，
+所有带符号的差都介于 $-(2^{r-1}-1)$ 和 $2^{r-1}-1$ 之间。
+由式~\eqref{eq:clock-prime-threshold}，它们的取值范围的长度小于 $N_c$。
+因此模 $N_c$ 后仍互不相同。固定任一 $u\in G$，至多有一个有序对 $p\ne p'$ 满足
+\[
+ u_c+(v_{p'})_c-(v_p)_c=0.
+\]
+当 $r\le1$ 时这也成立，因为不存在这样的对。
+
+\paragraph{专用坐标中的索引表取值。}考虑坐标 $c$，它专用于由下列有向对构成的列表。
+\[
+ (\pi_j,\pi'_j),\qquad 0\le j<K_{\mathrm{cl}}.
+\]
+选取 $d_j\in\mathbb Z/N_c\mathbb Z$，
+方法是将 $j/K_{\mathrm{cl}}$ 舍入到 $N_c$ 等分网格上的最近点，使得
+\[
+ \|d_j/N_c-j/K_{\mathrm{cl}}\|_{\mathbb T}
+ \le1/(2N_c).
+\]
+规定 $(v_{\pi'_j})_c-(v_{\pi_j})_c=d_j$。为了实现这些规定，为每个树分支定根，并给根赋值零。
+沿一条边走到一个尚未赋值的顶点时，加上 $d_j$（若从 $\pi_j$ 走向 $\pi'_j$），
+若沿反方向走则减去 $d_j$。由于没有圈，每个新顶点都恰被赋值一次，没有余下的一致性条件需要检验。对索引表中孤立的标号赋值零。
+各备用坐标中的索引表取值可任意选取，例如全部取零。在某一批的某个坐标中，索引表上的不同标号可以取相同的值，
+我们只会用到已规定的边上差值。
+
+对每个 $u_c\in\mathbb Z/N_c\mathbb Z$，
+等间距的点 $j/K_{\mathrm{cl}}$ 中必有一个到下述点的距离至多为 $1/(2K_{\mathrm{cl}})$，
+该点为 $-u_c/N_c$。对相应的边，有
+\begin{equation}
+ \bigl\|(u_c+(v_{\pi'_j})_c-(v_{\pi_j})_c)/N_c\bigr\|_{\mathbb T}
+ \le\frac1{2K_{\mathrm{cl}}}+\frac1{2N_c}
+ <\frac1{100},
+ \label{eq:clock-forest-net}
+\end{equation}
+这里用到了 $K_{\mathrm{cl}}=400$ 和 $N_c>400$。因此，每次平移后，
+这个专用坐标对应的森林中至少有一条边的差在该坐标上变成小值。
+
+\paragraph{对一批坐标的估计。}固定 $u\in G$ 和一批坐标，
+用 $S$ 表示由满足下述条件的有序对 $p\ne p'$ 组成的集合，
+即 $u+v_{p'}-v_p$ 在该批中没有取小值的坐标。假设 $|S|>4K_{\mathrm{cl}}^2$。略去方向，
+将每条无向边的两种定向合并，就得到以索引表上的非孤立标号为顶点的简单图。
+这个图含有一个具有 $K_{\mathrm{cl}}$ 条边的森林。为说明这一点，取一个生成森林，
+方法是在每个连通分支中逐步扩大一棵树，直到该分支的所有顶点都已到达。
+若生成森林的边数 $f$ 小于 $K_{\mathrm{cl}}$，则以 $v$ 表示其顶点数、$t$ 表示其分支数，就有
+\[
+ f=v-t,\qquad t\le v/2,\qquad v\le2f<2K_{\mathrm{cl}}.
+\]
+这里每个分支都至少有两个顶点，因为孤立顶点已经去掉。但这将导致 $|S|\le v(v-1)<4K_{\mathrm{cl}}^2$，矛盾。
+
+选取该森林中的 $K_{\mathrm{cl}}$ 条边，为每条边选择一个属于 $S$ 的定向，并将所得的有向对排序。
+这一批中已经有一个专用于该列表的坐标。由式~\eqref{eq:clock-forest-net}，
+列表中某一对的平移后的差在该坐标上取小值，这与它属于 $S$ 矛盾。因此，
+每一批坐标至多为障碍集贡献 $4K_{\mathrm{cl}}^2$ 个有序对。森林可以依赖于 $u$，
+因为所有可能的有向对列表都已预先分配了坐标。若无法用索引表上的标号构成这样的森林，单用生成森林的计数就能给出所需的界，
+备用坐标也不会影响它。
+
+\paragraph{合并各估计与循环坐标。}对 $a$ 个首类坐标和 $b$ 批坐标取并，得到
+\[
+ \left|\{(p,p'):p\ne p',\ u+v_{p'}-v_p\in W\}\right|
+ \le a+4K_{\mathrm{cl}}^2b.
+\]
+由于 $\log 2>1/2$，有
+\[
+ a\le66\log(2m),\qquad
+ b\le\frac{\log(2m)}{\log2}\le2\log(2m).
+\]
+所以上述计数的上界至多为
+\[
+ (66+8\cdot400^2)\log(2m)
+ \le c_{\mathrm{cl}}\log(2m).
+\]
+在此估计中，只有划分的数目起作用。每一批中的坐标数及最终的模数都可以依赖于整个索引表。
+
+最后置 $n=\prod_{c\in\mathcal C}N_c$。取剩余类的映射
+\[
+ \mathbb Z/n\mathbb Z\longrightarrow G,
+ \qquad x\longmapsto(x\bmod N_c)_{c\in\mathcal C},
+\]
+是加法群的同构。下面显式证明满射性。$n/N_c$ 模素数 $N_c$ 非零，
+故它的某个倍数 $e_c$ 同余于 $1$（模 $N_c$），而同一个 $e_c$ 在所有其他坐标上为零。因此，
+给定的元组 $(x_c)$ 是 $\sum_c x_ce_c$ 的像。
+核由能被每个 $N_c$ 整除、从而能被它们的乘积整除的整数构成，这就证明了单射性。
+通过此同构转移 $I_\alpha,J_\alpha,W$ 以及所有 $v_p$。关于和、差与平移的全部断言都得到保持，
+而且 $n$ 的每个素因子都满足 \textup{(i)}。
+
+当 $m=1$ 时，首类坐标的构造仍使用正数个坐标，数目为 $a$，但无须任何类型划分对应的坐标批。分离约束此时为空，
+只要所有首类坐标上的总和都非零，对角线就可用。因此这一情形也采用同一个证明，无须用到模数的空积。
+空索引表和单元素索引表都没有元素互异的有序对，前面也已包括在内。证明完毕。
+\end{proof}
+
+\subsection{在切分点处的解释}
+
+假设前缀检验选定 $\alpha$ 且知道整数 $i$，而后缀检验独立地选定 $\beta$ 且知道整数 $j$。它们的时钟要求是
+\[
+ i\bmod n\in I_\alpha,\qquad j\bmod n\in J_\beta.
+\]
+若在考虑的所有成功切分点中 $i+j=\ell$ 固定，则引理~\ref{lem:clock} 适用于每一对这样的检验。
+在对角情形中，两边的标签必须一致。在非对角情形中，
+每一对成功的检验都使用同一个前缀标签 $\alpha$ 和同一个后缀标签 $\beta$。在下面关于片段的应用中，有
+\[
+ i=k-t,\qquad j=q-k,\qquad \ell=q-t.
+\]
+只有在独立的终点守卫条件确定了实际锚点 $q$ 之后，才能使用这个公共总和。时钟本身并不确定锚点，也不能确定其他辅助数据是否有效。
+
+标签将包含向量空间中所声称的输入 $X$ 和输出 $Y$，前缀检验 $x=X(\alpha)$，
+后缀检验 $y=Y(\beta)$。因此，若唯一的边为非对角边，则每次成功的传送都有相同的输入和输出，且与仿射映射
+\[
+ v\longmapsto vT+Y(\beta)-X(\alpha)T
+\]
+一致，其中线性部分 $T$ 可任意指定。这就解释了为什么引理~\ref{lem:clock} 中的互斥情形已足以用于下文的仿射更新。
+若图中无边，则不允许任何成功的传送。
+
+关于可用性，若 $\ell\notin W$，则对每个所需的对角标签 $\alpha$，都有某个分解 $\ell=i+j$，
+满足 $i\in I_\alpha$ 及 $j\in J_\alpha$。因而，
+若一族候选切分点的第一个剩余类遍历 $\mathbb Z/n\mathbb Z$，并且对这个标签的其他检验在全族中都通过，
+则这族中有一个切分点满足该标签的两项要求。连续的 $n$ 个切分点具有这一性质，
+含 $n$ 个切分点且公差与 $n$ 互素的等差数列也具有这一性质。事实上，乘以一个与模数互素的公差给出剩余类的一个置换。
+
+最后，假设各整数偏移量 $p$ 已按索引表赋予剩余类 $v_p$，且 $q,t,\gamma$ 是固定的整数。则
+\[
+ q-(t+\gamma+p-p')\in W
+ \quad\Longleftrightarrow\quad
+ (q-t-\gamma)+v_{p'}-v_p\in W,
+\]
+其中的隶属关系按模 $n$ 的剩余类理解。式~\eqref{eq:clock-roster} 给出满足此条件的有序对数目的上界。
+对一个固定的有限平移集 $\Gamma$，对 $\gamma\in\Gamma$ 取并，
+所得的这样的对至多有 $|\Gamma|c_{\mathrm{cl}}\log(2m)$ 个。
+应用索引表估计时，$q$ 和每个 $\gamma$ 都保持固定。其后再选择一个可用偏移量并不改变这一上界。
