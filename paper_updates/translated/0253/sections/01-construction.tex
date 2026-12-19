@@ -1,0 +1,158 @@
+\section{带标号的竞赛图与嵌套谓词}
+\label{sec:construction}
+
+下面构造递归谓词，以及用来给出它们在零输入处的块敏感度下界的块。敏感度估计需要对每个输入都加以控制，
+因此我们还要定义逐层传递的普通敏感度参数和联合敏感度参数。
+
+固定整数 \(d\ge1\) 和 \(M\ge3\)，置
+\[
+ L=d+2,\qquad k=2M^2+1,\qquad r=\lceil\sqrt M\rceil,
+ \qquad t=16.
+\]
+我们将把 \(M\) 选为 \(d\) 的函数，具体选择见第~\ref{sec:separation} 节。
+竞赛图给每一对不同顶点指定一个方向，即 \(i\to j\) 与 \(j\to i\) 中恰有一个成立。
+取顶点集为 \([k]\)、每个顶点的出度均为 \(M^2\) 的竞赛图。例如，将顶点按循环次序排列，
+从每个顶点向紧随其后的 \(M^2\) 个顶点各引一条有向边。
+
+用竞赛图确定各行并选取阻断坐标的做法改自 Meiburg~\cite[第~3.1 节及第~5.2--5.5 节]{Meiburg2026} 的构造。
+普通敏感度的论证所需的具体标号性质，是独立随机标号的如下初等推论。
+
+\begin{lemma}
+\label{lem:labelling}
+可以用数 \(a(i,j)\in[r]\) 给各条边加上标号，使得不存在如下集合 \(I\subseteq[k]\)，
+其大小为 \(t\)，而且可以选取 \(m_j\in[r]\)（\(j\in I\)），使得
+\[
+ a(i,j)=m_j \qquad\text{对每条边 }i\to j\text{，其中两端点均在 }I.
+\]
+\end{lemma}
+\begin{proof}
+从 \([r]\) 中独立均匀地选取所有边的标号。对固定的 \(I\) 和固定的选择 \((m_j)_{j\in I}\)，
+上述等式全部成立的概率为 \(r^{-\binom t2}\)。需要考虑的选择至多有 \(k^t r^t\) 种，
+故出现任何违反要求的情形的概率至多为
+\[
+ k^{16}r^{-104}\le (3M^2)^{16}(\sqrt M)^{-104}
+ =3^{16}M^{-20}<1.
+\]
+这里 \(k\le3M^2\)，\(r\ge\sqrt M\)，并且 \(M\ge3\)。因此存在具有所需性质的标号。
+\end{proof}
+
+在接下来的构造中固定这样一种标号。对 \(0\le\ell\le d\)，置
+\[
+ H_\ell=d+1-\ell,\qquad N_\ell=LM(kr)^\ell.
+\]
+我们构造谓词 \(P_{\ell,q}:\{0,1\}^{N_\ell}\to\{0,1\}\)（\(1\le q\le H_\ell\)），
+它们满足如下嵌套关系。
+\[
+ P_{\ell,1}(x)\ge P_{\ell,2}(x)\ge\cdots
+ \ge P_{\ell,H_\ell}(x)\quad\text{对每个 }x.
+\]
+全文所说的嵌套均是对谓词下标而言，与输入比特无关。
+
+\subsection{初始谓词}
+将 \([LM]\) 划分为 \(M\) 个块 \(E_1,\ldots,E_M\)，
+每块的大小为 \(L\)。令 \(z_j\) 为恰在 \(E_j\) 上取一的比特串。
+用 \(\operatorname{dist}(x,z)\) 表示汉明距离，置
+\[
+ D(x)=\min_{j\in[M]}\operatorname{dist}(x,z_j),\qquad
+ P_{0,q}(x)=\mathbf1\{D(x)\le H_0-q\}.
+\]
+这些谓词是嵌套的。它们的半径取从 \(d\) 递减到零的各个整数，而不同的中心相距 \(2L=2d+4\)。
+
+\subsection{递归子句}
+设 \(1\le\ell\le d\)。
+将输入划分成 \(kr\) 个彼此不交的子输入 \(x_{j,c}\in\{0,1\}^{N_{\ell-1}}\)，
+排成 \(k\) 行，行号为 \(j\in[k]\)，每行有 \(r\) 个位置，编号为 \(c\in[r]\)。
+在这一层令 \(H=H_\ell\) 以及 \(Q=H+1=H_{\ell-1}\)。对 \(q\in[H]\)，
+令子句 \(i\) 在下标 \(q\) 处断言
+\begin{equation}\label{eq:predicate-definition}
+ \begin{aligned}
+ P_{\ell-1,Q}(x_{i,c})&=1 &&\text{对所有 }c\in[r],\\
+ P_{\ell-1,Q-q}(x_{j,a(i,j)})&=0 &&\text{对所有 }i\to j.
+ \end{aligned}
+\end{equation}
+称第一行的条件为其\emph{目标条件}，第二行的条件为其\emph{门控条件}。
+图~\ref{fig:clause} 给出了目标行和一条出边对应的门控条件。若至少有一个子句成立，
+定义 \(P_{\ell,q}(x)=1\)，否则取零。所有下标均在有效范围内，即 \(1\le Q-q\le H<Q\)。
+单个子句内的全部 \(r+M^2\) 个条件各用一个不同的子输入。事实上，目标条件使用第 \(i\) 行，各门控条件使用其他行，
+而且从 \(i\) 到任一给定行至多有一条边。因此，改变一个原始输入比特至多影响该子句的一个条件。同一比特可能影响多个子句，
+但我们用各个比特集合的并来估计上界时，这不会造成问题。
+
+由归纳可知，增大 \(q\) 会使每个门控条件更强。此时下标 \(Q-q\) 减小，要求嵌套族中取值较大的谓词等于零，
+限制就更严格。目标条件不变。因此，每个子句进而每个 \(P_{\ell,q}\) 都具有所说的嵌套性。
+这一递归定义的全布尔函数恰有 \(N_\ell=krN_{\ell-1}\) 个输入比特。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex, every node/.style={font=\small},
+  condition/.style={draw,rounded corners=2pt,inner sep=8pt,align=center}]
+ \node[condition] (target) at (0,0)
+   {第 \(i\) 行的全部 \(r\) 个子输入\\[2pt]
+    \(P_{\ell-1,Q}(x_{i,c})=1\)};
+ \node[condition] (gate) at (6,0)
+   {第 \(j\) 行的第 \(a(i,j)\) 个子输入\\[2pt]
+    \(P_{\ell-1,Q-q}(x_{j,a(i,j)})=0\)};
+ \draw[->] (target) -- node[above]{\(i\to j\)} (gate);
+ \node[below=5pt of target,align=center] {第 \(i\) 行的每个子输入\\对应一个目标条件};
+ \node[below=5pt of gate,align=center] {每个出邻点 \(j\)\\对应一个门控条件};
+\end{tikzpicture}
+\caption{一个递归子句。边标号在每个出邻点对应的行中选出唯一一个子输入。
+增大 \(q\) 会加强门控条件。所有目标条件都使用最强的子谓词，亦即下标为 \(Q\) 的子谓词。}
+\label{fig:clause}
+\end{figure}
+
+\subsection{敏感度参数及初始界}
+对 \(b\in\{0,1\}\)，定义
+\[
+ S_{\ell,b}=\max_{\substack{1\le q\le H_\ell,\ x\in\{0,1\}^{N_\ell}\\
+                           P_{\ell,q}(x)=b}}
+ \bigl|\{a\in[N_\ell]:P_{\ell,q}(x^a)=1-b\}\bigr|.
+\]
+我们还要跟踪两个不同谓词的同时变化。
+\[
+ J_{\ell,b}=\max_{\substack{1\le q<q'\le H_\ell,\ x\in\{0,1\}^{N_\ell}\\
+                         P_{\ell,q}(x)=P_{\ell,q'}(x)=b}}
+ \bigl|\{a\in[N_\ell]:P_{\ell,q}(x^a)=P_{\ell,q'}(x^a)=1-b\}\bigr|.
+\]
+若没有可取的情形，约定最大值为零。特别地，\(J_{d,0}=J_{d,1}=0\)，因为 \(H_d=1\)。
+在 \(J_{\ell,b}\) 的定义中，两个谓词在同一个输入处取值，并由同一个原始输入比特的翻转引起变化。
+
+\begin{lemma}
+\label{lem:base}
+初始敏感度参数满足
+\begin{equation}\label{eq:base-profile}
+ S_{0,0}\le L,\qquad S_{0,1}\le LM,\qquad
+ J_{0,0}=J_{0,1}=0.
+\end{equation}
+\end{lemma}
+\begin{proof}
+固定一个半径为 \(R=H_0-q\in\{0,\ldots,d\}\) 的谓词以及一个使其取零的输入 \(x\)。
+若翻转一个比特使该谓词取一，则以 \(R+1\) 为半径、以 \(x\) 为球心的球面上必有一个初始中心。
+在半径为 \(d+1\)、球心为 \(x\) 的球中，至多有一个这样的中心，
+因为两个这样的中心之间的距离至多为 \(2d+2<2L\)。因此，每个成功的比特翻转都必须朝同一个中心靠近，
+这样至多有 \(R+1\le d+1\le L\) 种可能。对 \(S_{0,1}\)，
+直接以输入比特数 \(LM\) 为上界即可。
+
+对相邻输入 \(x,y\)，由三角不等式得 \(D(x)\le D(y)+1\)，由对称性又得反向的不等式。
+因此 \(|D(x)-D(y)|\le1\)。要使整数半径不同的两个谓词都从零变为一，
+或者都从一变为零，\(D\) 的改变量的绝对值至少须为二。故两个联合敏感度均为零。
+\end{proof}
+
+\subsection{零输入处的不交块}
+\begin{lemma}
+\label{lem:blocks}
+在每一层 \(0\le\ell\le d\)，所有谓词在全零输入处都为零。存在 \(Mk^\ell\) 个两两不交的非空坐标块，
+每个大小为 \(Lr^\ell\)，使得从零输入出发翻转任意一个块，都会使该层的每个谓词变为一。
+\end{lemma}
+\begin{proof}
+在第零层，\(D(0)=L>d\)，且各块 \(E_j\) 具有所述性质，因为 \(0^{E_j}=z_j\)。
+设断言在第 \(\ell-1\) 层成立。在全零输入处，每个目标谓词都为零，因此在第 \(\ell\) 层没有一个子句成立。
+
+将上一层的块族编号为 \(B_1,\ldots,B_{Mk^{\ell-1}}\)。
+对每一行 \(i\) 以及块族中的每个下标 \(h\)，取 \(B_h\) 的全部 \(r\) 个副本之并，
+其中第 \(i\) 行的每个子输入中各取一个副本。翻转这一并集就使上述每个子输入的最强谓词取一，
+故子句 \(i\) 的所有目标条件都成立。子句 \(i\) 用作门控的子输入全在其他行，仍为零，
+故其门控条件对每个 \(q\) 都成立。因此，翻转后每个 \(P_{\ell,q}\) 都取一。同一行内的这些并集互不相交，
+因为在每个子输入中，上一层的各块互不相交。来自不同行的并集也互不相交。
+这些并集共有 \(k\cdot Mk^{\ell-1}=Mk^\ell\) 个，
+每个的大小为 \(r\cdot Lr^{\ell-1}=Lr^\ell\)，正如所需。
+\end{proof}

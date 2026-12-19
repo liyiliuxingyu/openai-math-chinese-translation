@@ -4,9 +4,9 @@ OpenAI math 中文全译工程与 Dot 对话全部续作工程文件，含原稿
 
 ## 论文全译进度
 
-[第 113–252 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [752 篇逐篇状态及单列旧稿](paper_updates/catalogue-752.csv) · [最新接续位置](paper_updates/progress.json)
+[第 113–253 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [752 篇逐篇状态及单列旧稿](paper_updates/catalogue-752.csv) · [最新接续位置](paper_updates/progress.json)
 
-第 001–252 篇已译完，合订本共 10,764 页。最新单行本为[第 252 篇《任意可图度序列的交换链均在多项式时间内混合》](paper_updates/output/252_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 500 篇，另列旧稿《VP 与 VNP 不同》。下一篇为[第 253 篇《敏感度与块敏感度之间的超二次分离》](paper_updates/next-253.json)。
+第 001–253 篇已译完，合订本共 10,774 页。最新单行本为[第 253 篇《敏感度与块敏感度之间的超二次分离》](paper_updates/output/253_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 499 篇，另列旧稿《VP 与 VNP 不同》。下一篇为[第 254 篇《Weisfeiler–Leman 等价的奇偶提升与有界树宽见证》](paper_updates/next-254.json)。
 
 [统一术语表](paper_updates/glossary.tsv) · [检查和恢复](MAINTENANCE.md) · [已发布的版本](https://github.com/liyiliuxingyu/openai-math-chinese-translation/releases)
 
