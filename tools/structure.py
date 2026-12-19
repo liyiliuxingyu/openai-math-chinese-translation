@@ -82,8 +82,10 @@ def math_tokens(s):
         note = s[start:j]
         # "a unit" is prose in a local equation. Preserve standalone a
         # and every variable inside inline math (including $a$).
-        # 0255. Exact bilingual conditions checked by identification_annotations.
-        if note.strip() in {r"when $B$ is a square in row $i$ on link $\ell$.",
+        # 0255–0256. The two WL checks separately enforce the full bilingual conditions.
+        if note.strip() in {r"on a horizontal edge in row $i$ at type $t$",
+                            r"on a vertical edge of link $\ell=tu$",
+                            r"when $B$ is a square in row $i$ on link $\ell$.",
                             r"for a horizontal edge in row $i$ at type $t$",
                             r"for a vertical edge on $\ell=tu$"}:
             note = note.replace(" a ", " ", 1)
@@ -255,6 +257,58 @@ def fourier_sectors(diagram):
     if (diagram.count("{坐标对}") != 2 or diagram.count("{单点}") != 2
             or "{打包}" not in diagram or r"宽度均形如 $2^k$" not in diagram):
         raise ValueError("Fourier sector legend changed")
+
+
+def wl_time_annotations(source, translated):
+    """0256. Bound quantifiers, diagonal cutoff, ports, references and seam."""
+    labels = {
+        'for every integer ': '对每个整数 ',
+        'for every ': '对每个 ',
+        ' and every ': ' 和每个 ',
+        'or': '或',
+        'on a horizontal edge in row $i$ at type $t$': '对第 $i$ 行类型 $t$ 处的水平边',
+        'on a vertical edge of link $\\ell=tu$': '对连接段 $\\ell=tu$ 上的竖直边',
+        ' for each true input port ': ' 对每个取值为真的输入端口 ',
+        'port 1 of ': '端口 1，所属的门为 ',
+        'port 2 of ': '端口 2，所属的门为 ',
+        ' does not accept the full word ': ' 对完整输入字 ',
+        ' within ': ' 未能在 ',
+        ' steps': ' 步内接受',
+        '-': '-',
+    }
+    locators = {
+        'Theorem~33 and Corollary~34': '定理~33 和推论~34',
+        'Main Theorem~1': '主定理~1',
+        'Theorem~1.2 and Sections~2--4': '定理~1.2 及第~2--4 节',
+        'Theorem~5': '定理~5',
+        'arXiv v2, Theorem~34': 'arXiv 第 2 版，定理~34',
+        'Theorem~1.1': '定理~1.1',
+        'Theorem~1': '定理~1',
+        'Section~6, Theorem~7': '第~6 节，定理~7',
+        'Section~2.2 and Theorem~1': '第~2.2 节和定理~1',
+        'Lemma~2': '引理~2',
+        'arXiv v2, Lemma~7': 'arXiv 第 2 版，引理~7',
+        'Section~5, Lemmas~19, 29, and~30': '第~5 节，引理~19、29 和~30',
+        'Section~4': '第~4 节',
+        'proof of Theorem~1': '定理~1 的证明',
+    }
+    diagram = {
+        'One square block': '一个方块',
+        'Site blocks for one address, $r=4$': '一个地址的位点块，$r=4$',
+        'row $4$ (seam)': '第 $4$ 行（接缝）',
+    }
+    text = re.compile(r"\\text\{([^{}]*)\}")
+    if [labels.get(x) for x in text.findall(source)] != text.findall(translated):
+        raise ValueError("WL time bound equation text changed")
+    cites = re.compile(r"\\cite\[([^\]]*)\]\{([^{}]+)\}")
+    if [(locators.get(" ".join(x.split())), k) for x, k in cites.findall(source)] != cites.findall(translated):
+        raise ValueError("WL time bound citation changed")
+    def localize(tex):
+        for en, zh in diagram.items():
+            tex = tex.replace(en, zh)
+        return tex
+    if [localize(x) for x in TIKZ.findall(source)] != TIKZ.findall(translated):
+        raise ValueError("Corner diagram or labels changed")
 
 
 def identification_annotations(source, translated):
@@ -1277,6 +1331,11 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"sections/02-compression.tex", "sections/04-diagonal.tex", "sections/05-transfer.tex"} <= en and name != "references.tex":
+            try:
+                wl_time_annotations(a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"sections/05-projection.tex", "sections/07-identification.tex"} <= en and name.startswith("sections/"):
             try:
                 b = identification_annotations(a, b)
