@@ -333,5 +333,20 @@ class DrawingAndBibliography(unittest.TestCase):
         self.assertEqual(features(en)["display"], features(zh)["display"])
         self.assertNotEqual(features(en)["display"], features(zh.replace("}e", "}f"))["display"])
 
+
+    def test_matching_bound(self):
+        en = r"\[s_d\le5C\quad\text{for every bin with a \(U\)-contact}\]"
+        zh = r"\[s_d\le5C\quad\text{对每个与 \(U\) 相接的箱}\]"
+        self.assertEqual(features(en)["display"], features(zh)["display"])
+        for old, new in (("U", "V"), ("5C", "4C"), (r"\le", r"\ge")):
+            self.assertNotEqual(features(en)["display"], features(zh.replace(old, new))["display"])
+
+    def test_matching_edge_copy(self):
+        en = r"\[\sum_{c\text{ a current copy of }e} h_c\]"
+        zh = r"\[\sum_{c\text{ 是边 }e\text{ 的当前副本}} h_c\]"
+        self.assertEqual(features(en)["display"], features(zh)["display"])
+        for old, new in (("}e", "}f"), ("h_c", "h_e")):
+            self.assertNotEqual(features(en)["display"], features(zh.replace(old, new))["display"])
+
 if __name__ == "__main__":
     unittest.main()

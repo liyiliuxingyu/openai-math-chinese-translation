@@ -173,6 +173,22 @@ def numeric_cells(s):
 
 
 def features(s):
+    # 0237: English/Chinese words in edges and math annotations, retaining every endpoint and formula.
+    for zh, en in (
+        (r"\text{对每个与 \(U\) 相接的箱}", r"\text{for every bin with a \(U\)-contact}"),
+        (r"\text{为普通弧}", r"{\rm ordinary}"),
+        (r"\text{各次剥离}", r"{\rm peels}"),
+        (r"\text{ 为环流}", r"\text{ a circulation}"),
+        (r"\text{ 是边 }e\text{ 的当前副本}", r"\text{ a current copy of }e"),
+        (r"node[above left] {空} (cz1)", r"node[above left] {null} (cz1)"),
+        (r"{限制到 Steiner 子树，\\消去度为二的顶点} (4.5,-2.45)",
+         r"{Steiner restriction and\\degree-two suppression} (4.5,-2.45)"),
+        (r"{实际汇弧容量 $16u(d_i)$}", r"{true sink capacity $16u(d_i)$}"),
+        (r"{回流量 $z$，目标函数 $-W\log(T-z)$, $T=16b$}",
+         r"{return flow $z$; objective $-W\log(T-z)$, $T=16b$}"),
+        (r"{缓存流量\\达到 $8u(d)$}", r"{cached flow\\reaches $8u(d)$}"),
+    ):
+        s = s.replace(zh, en)
     # 0236: distinguish the two parity conditions and logical connectives.
     if r"\substack" in s:
         for var in ("j", "k"):

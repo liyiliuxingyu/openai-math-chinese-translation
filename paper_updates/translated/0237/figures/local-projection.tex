@@ -1,0 +1,52 @@
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}[
+    font=\small, >=Stealth,
+    vertex/.style={circle,draw,fill=white,minimum size=7mm,inner sep=1pt},
+    arc/.style={->,semithick},
+    capacity label/.style={fill=white,inner sep=2pt},
+    panel/.style={draw=black!35,rounded corners=3pt,fill=black!2,
+      align=center,inner sep=7pt}
+  ]
+    \fill[blue!4,rounded corners=4pt] (1.8,-.9) rectangle (6.8,1.1);
+    \node[anchor=north,text=black!70] at (4.3,-.92)
+      {已展开的箱与已发现的行};
+    \node[vertex] (s) at (0,0) {$s_*$};
+    \node[vertex] (di) at (3,0) {$d_i$};
+    \node[vertex] (r) at (6,0) {$r$};
+    \node[vertex,draw=blue!65!black] (db) at (9,0) {$d$};
+    \node[vertex] (t) at (12,0) {$t_*$};
+    \node[anchor=north,text=blue!65!black] at (9,-.52) {边界};
+    \draw[arc] (s) -- node[capacity label,above] {$16b(d_i)$} (di);
+    \draw[arc] (di) to[bend left=20]
+      node[capacity label,above] {$16x_e$} (r);
+    \draw[arc] (r) to[bend left=20]
+      node[capacity label,below] {$16(L+1)$} (di);
+    \draw[arc] (r) -- node[capacity label,above] {$16(L+1)$} (db);
+    \draw[arc,blue!65!black] (db) --
+      node[capacity label,above] {$16(\beta+1)$} (t);
+    \draw[arc] (di.north) to[out=60,in=130]
+      node[capacity label,above,pos=.55] {实际汇弧容量 $16u(d_i)$} (t.north);
+    \draw[arc] (t.south) -- (12,-1.8) --
+      node[capacity label,below] {回流量 $z$，目标函数 $-W\log(T-z)$, $T=16b$}
+      (0,-1.8) -- (s.south);
+
+    \node[panel,text width=3.5cm] (optimistic) at (2.2,-3.6)
+      {未展开的边界\\[2pt]
+       汇弧区间 $[0,16(\beta+1)]$\\
+       实际余量 $u(d)>w_d/2$};
+    \node[panel,text width=3.8cm] (locked) at (9.6,-3.6)
+      {已展开并锁定\\[2pt]
+       汇弧区间 $[4u(d),16u(d)]$\\
+       加入新显露的弧};
+    \draw[arc] (optimistic.east) --
+      node[above,align=center] {缓存流量\\达到 $8u(d)$}
+      node[below] {$7u(d)<f<10u(d)$} (locked.west);
+  \end{tikzpicture}
+  \caption{引理~\ref{lem:projection} 中的局部阈值网络与边界状态变化。普通弧的标注是缩放后的容量上界。未标出的未加松弛量的下界为零。
+图中画出一个已展开的关联和一个边界关联。起初展开所有满足 $p_d\ge w_d/2$ 的种子，因而也展开了所有亏损箱。
+展开之前，边界箱没有从箱到行的出弧，源弧容量也不为正。计算引擎使用加了松弛量的界。
+展开时保留当前流，并永久锁定一个下界。若最后一步在处理新触发的请求前成功，其边界流仍满足
+$f<10u(d)<16u(d)$，所以除所加的松弛量外，实际汇弧容量限制仍得到遵守。}
+  \label{fig:local-projection}
+\end{figure}
