@@ -1,0 +1,284 @@
+\section{提取小顶点覆盖}
+\label{sec:soundness}
+
+\begin{proposition}[可靠性]
+\label{prop:soundness}
+ 若定理~\ref{thm:reduction} 中的实例可装入至多 \(B+c\) 个箱子，
+则相应的输入图有一个大小至多为 \(k+\rho n\) 的顶点覆盖。
+\end{proposition}
+
+我们先利用截止点前缀强制每个测试点得到覆盖。然后，两棵相互竞争的树迫使每个顶点的一侧获得大量全局资源。
+重复的边作业将正侧的资源分配转化为顶点覆盖，后者的大小受全局物品库存量的限制。
+
+本节始终固定这样一个装箱方案。由引理~\ref{lem:good-anchors}，对任一固定标号，
+至多有 \(3K\) 个锚不属于好元组。这一界适用于该标号的锚的任意子集，包括任意选出的一组截止点或键。需要时，
+对标号求和得到界 \(3nK\)。
+
+用 \(\mathcal M_v\) 表示好 \(\mathrm M\) 类元组中标号为 \(v\) 的全体。
+每个这样的元组都有一个行基准点 \(b\)、一个完成点坐标 \(h\le b\) 以及相应的覆盖区间 \([h,b)\)。
+用 \(x_v^+\) 和 \(x_v^-\) 分别表示其中使用长度为一的 \(\Up\) 物品或 \(\Um\) 物品的元组数。
+不同元组使用不同物品，故由库存量有
+\begin{equation}\label{eq:sound-global-budgets}
+ \sum_v x_v^+\le dk,\qquad
+ \sum_v x_v^-\le d(n-k),\qquad
+ \sum_v(x_v^++x_v^-)\le dn.
+\end{equation}
+ 以下所有区间计数都计入元组的重数。
+
+\subsection{覆盖与必获资源的一侧}
+
+对实数点 \(a\)，定义
+\[
+ A_v(a)=\#\{M\in\mathcal M_v:b(M)\le a\},\qquad
+ C_v(a)=\#\{M\in\mathcal M_v:h(M)\le a\},
+\]
+ 并令 \(I_v(a)\) 表示 \(\mathcal M_v\) 中包含 \(a\) 的区间数。由于 \(h\le b\)，
+即使端点重合，恒等式 \(\ind\{h\le a\}=\ind\{b\le a\}+\ind\{h\le a<b\}\) 仍成立。
+因此
+\begin{equation}\label{eq:sound-prefix-decomposition}
+ C_v(a)=A_v(a)+I_v(a).
+\end{equation}
+ 函数 \(B_v(a)\) 仍是定义截止点时所用的原始基准点前缀计数，在这一装箱方案中它未必等于 \(A_v(a)\)。
+
+\begin{lemma}[每个测试点处的覆盖]
+\label{lem:coverage}
+ 对每个标号 \(v\) 和它的任一半开测试区间内的每个点 \(a\)，有
+\begin{equation}\label{eq:sound-test-coverage}
+ I_v(a)\ge d-6K.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 恰好有 \(B_v(a)+d\) 个截止点不大于 \(a\)。它们的锚中至少有 \(B_v(a)+d-3K\) 个是好锚。
+它们互不相同的 \(\mathrm M\) 类匹配满足 \(h\le z\le a\)，
+这是由引理~\ref{lem:good-feasibility} 得到的，故
+\begin{equation}\label{eq:sound-completion-prefix}
+ C_v(a)\ge B_v(a)+d-3K.
+\end{equation}
+ 截止点公式用到了测试区间的半开约定。将 \(d\) 个副本从右端点 \(r_0\) 移到左端点 \(\ell_0\)，
+前缀计数的改变量为 \(d(\ind\{\ell_0\le a\}-\ind\{r_0\le a\})
+=d\ind\{\ell_0\le a<r_0\}\)。
+
+令 \(N'\) 为 \(\mathcal R_v\) 中满足 \(b_r\le a\) 的位置数。
+在这些位置上有 \(2dN'\) 个实际的 \(\Srow\) 行和 \(dN'\) 个键。
+这些键中至少有 \(dN'-3K\) 个具有好的 \(\mathrm G\) 类匹配。
+由引理~\ref{lem:good-feasibility} 中关于行次序的结论，它们的行均在同一个基准点前缀内。
+由于这些行互不相同，至多有
+\[
+ 2dN'-(dN'-3K)=dN'+3K
+\]
+ 个前缀内的 \(\Srow\) 行能出现在好的 \(\mathrm M\) 类元组中。
+在 \(dN'-3K<0\) 时这个不等式仍然有效。前缀内的行若另作他用，
+只会减少可用的行数。\(\Tp,\Tm\) 行的贡献至多是其全部原始基准点前缀计数。
+由于 \(B_v(a)\) 恰好包含 \(dN'\) 个假设的作业基准点，得到
+\begin{equation}\label{eq:sound-baseline-prefix}
+ A_v(a)\le B_v(a)+3K.
+\end{equation}
+ 将式~\eqref{eq:sound-baseline-prefix} 从式~\eqref{eq:sound-completion-prefix} 中减去，
+再利用式~\eqref{eq:sound-prefix-decomposition}，即得所证。
+\end{proof}
+
+\begin{lemma}[一侧的计数很大]
+\label{lem:side-choice}
+ 每个顶点 \(v\) 都满足
+\begin{equation}\label{eq:sound-side-choice}
+ x_v^+\ge d-6K\qquad\text{或}\qquad x_v^-\ge d-6K.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 长度为一的全局物品只能对其所在侧的覆盖作出贡献。事实上，负侧行的基准点至少为 \(4\)，且不是短行，
+完成点至少为 \(4-1-\lambda_1>1\)。每个正侧行，包括每个 \(\Srow\) 行，其基准点都至多为 \(1\)，
+故其区间不可能覆盖负侧的测试点。
+
+在每个树叶单元内选取一个内点。全局长度和局部长度都为零的元组，除非其行是短行，否则其区间为空。在短行的情形下，
+其区间恰好是它的作业测试区间，与所有叶单元均不相交。对全局长度为零而局部长度为正数 \(\lambda_\ell\) 的元组，
+区间长度至多为
+\[
+ \lambda_\ell+\Delta\le \frac{11}{10}\lambda_\ell<3\lambda_\ell.
+\]
+ 因此，由引理~\ref{lem:geometry}，在两棵树合起来的所有深度为 \(\ell\) 的闭单元中，它至多与一个相交。
+若存在这样的单元，就标记它的树顶点。特别地，若区间覆盖了某个选定的叶内点，该点就属于其深度为 \(\ell\) 的祖先单元，
+被标记的顶点正是这个祖先。这一推理只依赖于区间的长度，与行的基准点或深度无关。
+
+对所有全局长度为零而局部长度为正、标号为 \(v\) 的元组作这样的标记，并将在同一个树顶点上的重复标记合并。
+在深度 \(\ell\) 上，两棵树的标记总数至多等于使用的长度为 \(\lambda_\ell\) 的局部物品数，
+因而至多为 \(p_\ell\)。所有标记都在正深度处。引理~\ref{lem:competing-trees} 中深度保持不变，
+保证了每个叶都有上面所用的祖先。
+
+若式~\eqref{eq:sound-side-choice} 中的两个计数都小于 \(d-6K\)，
+则由引理~\ref{lem:coverage}，每个选定的叶内点都必须被某个全局长度为零而局部长度为正的元组覆盖。
+于是这些标记将击中两棵树中从根到叶的每条路径，这与引理~\ref{lem:competing-trees} 中的合并配额障碍矛盾。
+\end{proof}
+
+\subsection{作业位置与移位的行}
+
+每个顶点都有一侧必获资源，这尚不足以保证图的每条边都被覆盖。还必须将正侧的资源分配与关联的作业联系起来。一个键可能使用较早的行，
+所以为建立这种联系，需要显式计数移位的行，不能假设匹配逐个位置进行。
+
+对每个标号 \(v\)，若位置 \(r\in\mathcal R_v\) 的闭作业单元 \([b_r-\Delta,b_r]\) 与该标号下全局长度为零而局部长度为正的某个好 \(\mathrm M\) 类元组的覆盖区间相交，
+则排除这个位置。此定义使用闭单元，被检验的覆盖区间仍为半开区间。
+这类元组的区间长度至多为 \(\lambda_1+\Delta<g-\Delta\)，
+见引理~\ref{lem:geometry}。不同作业单元之间的间距至少为 \(g-\Delta\)，
+所以该区间至多与其中一个相交。至多有 \(P\) 件标号为 \(v\) 的正长度局部物品。因此，
+至多有 \(P\) 个位置在整个 \(\mathcal R_v\) 中被排除，每条关联边至少保留 \(R-P\) 个未排除的位置。
+
+对 \(r\in\mathcal R_v\)，令 \(L_{v,r}\) 为下述好 \(\mathrm G\) 类元组的个数，
+其键位于 \(r\)，且其行是同一位置的长行。
+
+\begin{lemma}[未排除作业处的长行匹配]
+\label{lem:job-matches}
+ 每个未排除的位置 \(r\in\mathcal R_v\) 都满足
+\begin{equation}\label{eq:sound-long-matches}
+ L_{v,r}\ge d-x_v^+-9K.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 在内点 \(a=b_r-\Delta/2\) 处作测试。由于位置间距至少为 \(g>\Delta\)，
+不大于 \(a\) 的作业基准点恰好是位置严格早于 \(r\) 的那些基准点。令 \(N'\) 为这些位置的个数，
+令 \(\xi\) 为键位于 \(r\) 而行来自严格更早位置的好元组的个数。
+
+较早位置上的好键至少消耗较早前缀内的 \(dN'-3K\) 个互异的行，
+所用的次序论证与引理~\ref{lem:coverage} 中相同。
+当前的键所形成的这 \(\xi\) 个匹配还要从该前缀中额外消耗 \(\xi\) 个行，因为它们的键不同于较早的键，
+装箱方案也不能在两个元组中使用同一个行。因此，在该前缀的 \(2dN'\) 个行中，
+至多有 \(dN'+3K-\xi\) 个行能出现在好的 \(\mathrm M\) 类元组中。再计入原来的树行前缀，
+就得到如下加强的界
+\begin{equation}\label{eq:sound-displaced-prefix}
+ A_v(a)\le B_v(a)+3K-\xi.
+\end{equation}
+
+令 \(u\) 为当前位置 \(r\) 的短行中用于好 \(\mathrm M\) 类元组的个数。覆盖 \(a\) 的每个区间都可按以下方式计数。
+\begin{itemize}
+\item 全局长度为一的元组合计至多贡献 \(x_v^+\)，
+因为负侧元组到达不了这个正侧点。
+\item 全局长度为零而局部长度为正的元组没有贡献，
+因为该位置未被排除。
+\item 两种长度都为零时，树行或长作业行的区间为空。短行只覆盖它自己的作业区间，
+所以只有当前位置的短行才能覆盖 \(a\)。
+\end{itemize}
+ 从而
+\begin{equation}\label{eq:sound-job-coverage-upper}
+ I_v(a)\le x_v^++u.
+\end{equation}
+ 全局长度为一的当前短行可能同时被计入 \(x_v^+\) 和 \(u\)，这只会使上界变大。
+
+合并式~\eqref{eq:sound-prefix-decomposition}、\eqref{eq:sound-completion-prefix}、\eqref{eq:sound-displaced-prefix} 和 \eqref{eq:sound-job-coverage-upper} 得到
+\[
+ B_v(a)+d-3K
+ \le B_v(a)+3K-\xi+x_v^++u.
+\]
+ 等价地，
+\begin{equation}\label{eq:sound-xi-correction}
+ u-\xi\ge d-x_v^+-6K.
+\end{equation}
+ 这里用同一个 \(3K\) 的损失就能控制较早的键构成的整个前缀，无须在每个位置上分别付出这一损失。
+
+至少有 \(d-3K\) 个位于 \(r\) 的键属于好元组。好匹配中恰有 \(\xi\) 个使用了较早的行，
+行次序的限制迫使其余每个好匹配都使用位于 \(r\) 的行。该处的短行中至多有 \(d-u\) 个可用于这些匹配，
+因为已有 \(u\) 个用在了好的 \(\mathrm M\) 类元组中。短行的任何其他用途只会减少这个可用数量。因此
+\[
+ L_{v,r}\ge d-3K-\xi-(d-u)
+          =u-\xi-3K
+          \ge d-x_v^+-9K,
+\]
+ 即得所证。
+\end{proof}
+
+\subsection{边容量与阈值覆盖}
+
+\begin{lemma}[阈值集合覆盖每一条边]
+\label{lem:edge-cover}
+ 集合
+\[
+ C=\{v:x_v^+>d/8\}
+\]
+ 是一个顶点覆盖。
+\end{lemma}
+
+\begin{proof}
+ 固定一条边的编号 \(e\)，其端点为 \(v_1,v_2\)。将许可物品和非许可物品都计算在内，
+恰好有 \(2dR(e-1)\) 件 \(\Waux\) 物品属于较早的边。这等于所有标号上较早的边的键的总数，
+因为每条边有两个端点。这些键中至少有 \(2dR(e-1)-3nK\) 个属于好元组。
+由引理~\ref{lem:good-feasibility} 中关于边次序的结论，
+每个这样的键都从较早的边的库存中消耗一件互不相同的 \(\Waux\) 物品。
+因此较早的边至多剩下 \(3nK\) 件物品可供所有其他用途使用，包括与边 \(e\) 的键形成好匹配。这是一个统一的全局损失界，
+与较早的边的条数无关。在其他元组中的使用只会减少剩余供应量。
+
+将长行与边 \(e\) 的键在完全相同的位置上匹配时，\(\mathrm G\) 类不等式变为
+\[
+ \beta_f-\beta_e+\Delta\ind\{\text{非许可物品}\}\le0,
+\]
+ 其中 \(f\) 是其 \(\Waux\) 物品所属的边。
+由引理~\ref{lem:good-feasibility} 得 \(f\le e\)。若 \(f=e\)，
+则该物品必须是许可物品。因而，计入 \(L_{v,(e,j)}\) 的每个匹配或者使用 \(dR\) 件属于边 \(e\) 的许可物品之一，
+或者使用一件较早的边的物品。对两个端点及所有位置求和，得到
+\begin{equation}\label{eq:sound-edge-capacity}
+ \sum_{v\in\{v_1,v_2\}}\sum_{j=1}^R L_{v,(e,j)}
+ \le dR+3nK.
+\end{equation}
+
+假设两个端点都在 \(C\) 之外，则其正侧计数均至多为 \(d/8\)。
+由 \(d\ge72K\) 和引理~\ref{lem:job-matches}，任一端点的每个未排除位置都将满足
+\[
+ L_{v,(e,j)}\ge d-\frac d8-9K\ge\frac{3d}{4}.
+\]
+ 每个端点至少有 \(R-P\) 个这样的位置。它们的总需求因而至少为 \(2(R-P)(3d/4)\)。
+它比式~\eqref{eq:sound-edge-capacity} 中的上界多出的量严格为正，具体为
+\begin{align*}
+ 2(R-P)\frac{3d}{4}-(dR+3nK)
+ &=\frac d2(R-3P)-3nK\\
+ &=\frac{97d}{2}P+(50d-3)nK+50d>0,
+\end{align*}
+ 这里用到了 \(R=100(P+nK+1)\) 和 \(d\ge1\)。这一矛盾证明每条边均与 \(C\) 相交。
+\end{proof}
+
+\begin{lemma}[提取出的覆盖的基数]
+\label{lem:cover-size}
+ 集合 \(C\) 如引理~\ref{lem:edge-cover} 中所定义，则它满足
+\[
+ |C|\le \frac{dk}{d-6K}+\frac{48Kn}{d}
+      \le k+\frac{60Kn}{d}
+      \le k+\rho n.
+\]
+\end{lemma}
+
+\begin{proof}
+ 令
+\[
+ V_+=\{v:x_v^+\ge d-6K\}.
+\]
+ 由于 \(d\ge72K\)，有 \(d-6K>d/8\)，故 \(V_+\subseteq C\)。
+由式~\eqref{eq:sound-global-budgets} 中的正侧物品预算得到
+\begin{equation}\label{eq:sound-large-plus-count}
+ |V_+|\le\frac{dk}{d-6K}.
+\end{equation}
+
+对 \(V_+\) 中的每个顶点，计入其正侧计数。对每个其他顶点，计入其负侧计数。
+由引理~\ref{lem:side-choice}，每个计入的量至少为 \(d-6K\)。即使一个顶点两侧的计数都很大，
+也只计入其中恰好一侧。因此，所计入的总量至少为 \(n(d-6K)\)，而全部计数之和至多为 \(dn\)。
+在 \(V_+\) 之外的每个正侧计数都未计入，故
+\begin{equation}\label{eq:sound-residual-plus}
+ \sum_{v\notin V_+}x_v^+\le dn-n(d-6K)=6Kn.
+\end{equation}
+ 属于 \(C\setminus V_+\) 的每个顶点对此和的贡献都大于 \(d/8\)。由此得到如下非严格上界，该集合为空时也成立，
+\[
+ |C\setminus V_+|\le\frac{48Kn}{d}.
+\]
+ 结合式~\eqref{eq:sound-large-plus-count}，就证明了所断言的第一个不等式。对第二个不等式，
+利用 \(k\le n\) 和 \(d\ge12K\) 估计得
+\[
+ \frac{dk}{d-6K}-k
+ =\frac{6Kk}{d-6K}\le\frac{12Kn}{d}.
+\]
+ 最后一个不等式由 \(d\ge120K/\rho\) 推出。
+\end{proof}
+
+\begin{proof}[命题~\ref{prop:soundness} 的证明] 从给定的装箱方案出发，
+引理~\ref{lem:edge-cover} 给出覆盖 \(C\)，
+而引理~\ref{lem:cover-size} 将其基数控制在 \(k+\rho n\) 以内。
+所有推导只用了规定的物品库存、好元组的性质和指定的参数，因而适用于任何至多使用 \(B+c\) 个箱子的装箱方案。
+\end{proof}
+
+第~\ref{sec:instance} 节的多项式时间构造、命题~\ref{prop:completeness} 的整数完备性以及上述可靠性证明共同确立了定理~\ref{thm:reduction}。

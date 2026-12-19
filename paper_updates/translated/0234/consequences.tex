@@ -1,0 +1,78 @@
+\section{推论}
+\label{sec:consequences}
+
+现在，归约与分数构造一起给出了无条件的构型间隙。然后，我们将利用一个可满足性间隙得到算法困难性结果。
+
+\subsection{无条件的构型间隙}
+
+\begin{proof}[定理~\ref{thm:unbounded-gap} 的证明] 固定整数 $c\ge0$，
+置 $\rho=1/8$，对四顶点团应用定理~\ref{thm:reduction} 中的具体构造，其中 $k=2$。所有参数，
+包括 $d$、两棵树以及 $R=100(P+4K+1)$，均按对上述常数所作的规定选取。此图的最小顶点覆盖的大小为三，而
+\begin{equation}\label{eq:clique-cover-contradiction}
+  k+\rho n=2+\frac48=\frac52<3.
+\end{equation}
+ 因此，命题~\ref{prop:soundness} 排除了所有至多使用 $B+c$ 个箱子的装箱方案。与此独立地，
+由命题~\ref{prop:fractional}，对逐副本构型和数值类型构型，构型线性规划的值都恰好为 $B$。
+这就证明了式~\eqref{eq:main-gap} 对每个 $c$ 都成立。
+\end{proof}
+
+这一结构性证明只用了四顶点团、有限构造、分数见证和可靠性界。PCP 定理仅用于下面的算法困难性论证。
+
+\subsection{具有完美完备性的顶点覆盖间隙}
+
+我们使用 PCP 定理的以下标准推论。存在绝对常数 $\eta>0$，使得区分如下两类公式是 NP 困难的。
+第一类是每个子句恰有三个文字位置的可满足公式，第二类是任何赋值所满足的子句比例都不超过 $1-\eta$ 的公式。
+可要求子句列表非空。H\aa stad 的定理~6.5~\cite{Hastad2001} 给出了 $\eta=1/16$ 时的上述结论，
+只需取 $\varepsilon=1/16$ 代入其 $7/8+\varepsilon$ 的可靠性界即可。特别地，
+是实例可完全满足，这正是我们的归约在完备性方向上所需要的。
+
+Karp~\cite[第~97 页]{Karp1972} 描述了从可满足性到团问题的归约图，我们使用其补图的文字位置版本。
+给定一个有 $M\ge1$ 个子句的此类公式，为每个子句的三个文字位置各建立一个顶点，并把这三个顶点连成一个三角形。此外，
+把任意两个由互补文字占据的位置也连接起来，若一条边被指定多次则只保留一条。所得为简单图，满足
+\begin{equation}\label{eq:clause-graph-parameters}
+  n=3M,\qquad k=2M=2n/3.
+\end{equation}
+ 每个顶点都在某个三角形中，因而该图没有孤立顶点，且至少有一条边。构造所需时间为公式的显式编码长度的多项式。
+
+独立集在任一子句中至多选取一个位置，且不会选中互补文字。令选中的文字为真，再任意扩充这一赋值，
+则所满足的子句数至少等于独立集的基数。反过来，给定任意赋值，在每个得到满足的子句中选取一个为真的位置。这些位置构成独立集。因此，
+用 $\operatorname{MAXSAT}(F)$ 表示可同时满足的最大子句数，
+用 $\alpha(G)$ 表示最大独立集的大小，用 $\tau(G)$ 表示最小顶点覆盖的大小，则有
+\begin{equation}\label{eq:clause-graph-identity}
+  \alpha(G)=\operatorname{MAXSAT}(F),
+  \qquad \tau(G)=3M-\operatorname{MAXSAT}(F).
+\end{equation}
+ 这个论证也允许出现重复的文字和子句。在可满足情形下，最小覆盖的大小为 $k$，在另一种情形下则至少为
+\begin{equation}\label{eq:vertex-cover-gap}
+  (2+\eta)M=k+\frac{\eta}{3}n
+\end{equation}
+
+\subsection{加性近似困难性与复杂性等价关系}
+
+\begin{proof}[定理~\ref{thm:additive-hardness} 的证明] 固定 $c\ge0$，
+再固定 $0<\rho<\eta/3$，例如取 $\rho=1/96$，其中 $\eta$ 如上选取。
+应用定理~\ref{thm:reduction} 于式~\eqref{eq:clause-graph-parameters} 中的子句图和目标值。
+在这些固定的参数下，所得有理数列表及整数 $B$ 的编码长度为多项式，并可在多项式时间内计算出来，
+其中固定参数为 $c,\rho$。
+
+在可满足情形下，图有一个大小为 $k$ 的覆盖，
+由命题~\ref{prop:completeness} 得到一个装入 $B$ 个箱子的方案。在另一种情形下，
+若有一个至多使用 $B+c$ 个箱子的方案，
+则由命题~\ref{prop:soundness} 将得到一个大小至多为 $k+\rho n$ 的覆盖。
+这与式~\eqref{eq:vertex-cover-gap} 矛盾。构造出的所有物品大小均超过 $1/6$。因此，
+在所给承诺下区分这两种情形是 NP 困难的。
+\end{proof}
+
+\begin{proof}[推论~\ref{cor:complexity-equiv} 的证明] 假设存在这样的算法，
+并固定一个非负整数 $c$，使其至少等于算法的加性常数 $C$。
+对定理~\ref{thm:additive-hardness} 中的“是”实例，
+算法返回的箱数必定至多为 $\OPT(I)+C\le B+c$。对“否”实例，不存在使用这么多个箱子的装箱方案。
+数出所返回的方案中的箱数，就能在确定性多项式时间内区分这两种情形。因此 $\classP=\classNP$。
+
+反之，假设 $\classP=\classNP$。给定显式列出的 $N$ 件物品的有理数大小及上界 $b\le N$，
+装箱可行性问题属于 $\classNP$。证书为每件物品指派一个箱子编号，
+每个容量约束都可利用精确的有理数算术在多项式比特时间内检验。即使某些物品的指派已经固定，同一结论仍然成立。由假设，
+这些判定问题可在多项式时间内求解。在 $0\le b\le N$ 上二分搜索可求出最优值。随后依次指派各件物品，
+每一步至多尝试 $b$ 个箱子编号，保留一个使剩余指派仍可完成的编号。至多再作 $N^2$ 次检验，即可构造最优装箱方案。
+空列表直接处理。这就给出了 $C=0$ 的所需算法。
+\end{proof}

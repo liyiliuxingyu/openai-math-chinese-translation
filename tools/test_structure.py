@@ -290,5 +290,19 @@ class DrawingAndBibliography(unittest.TestCase):
         bad = zh.replace("amplitude.north", "width.north")
         self.assertNotEqual(features(fig)["tikz_geometry"], features(bad)["tikz_geometry"])
 
+
+    def test_bin_tree_path(self):
+        en = r"\[q_\pi\ge d\quad\text{for every root-to-leaf path $\pi$ in $T^\sigma$}\]"
+        zh = r"\[q_\pi\ge d\quad\text{对每条从根到叶的路径 $\pi$（在 $T^\sigma$ 中）}\]"
+        self.assertEqual(features(en)["display"], features(zh)["display"])
+        for before, after in ((r"\sigma", r"\tau"), (r"\ge", r"\le"), (r"$\pi$", r"$\phi$")):
+            self.assertNotEqual(features(en)["display"], features(zh.replace(before, after))["display"])
+
+    def test_bin_edge_predicate(self):
+        en = r"\[v\text{ is an endpoint of }e\]"
+        zh = r"\[v\text{ 是 }e\text{ 的一个端点}\]"
+        self.assertEqual(features(en)["display"], features(zh)["display"])
+        self.assertNotEqual(features(en)["display"], features(zh.replace("}e", "}f"))["display"])
+
 if __name__ == "__main__":
     unittest.main()

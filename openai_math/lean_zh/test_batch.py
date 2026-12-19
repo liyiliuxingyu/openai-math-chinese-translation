@@ -2,7 +2,7 @@
 import unittest
 from batch import render
 from inventory import by_directory
-from verify import NOTICE
+from verify import NOTICE, notice_translations
 
 
 class BatchTests(unittest.TestCase):
@@ -30,6 +30,24 @@ class BatchTests(unittest.TestCase):
         raw, data = self.render_one("`x = y`", reason="纯公式")
         self.assertNotIn(NOTICE, raw.decode())
         self.assertEqual(data["counts"], {"notation": 1})
+
+    def test_license_notes(self):
+        item = dict(en="Copyright 2026 A. Apache 2.0 https://a.test/2.0",
+                    zh="版权所有 © 2026 A。Apache 2.0 许可 https://a.test/2.0")
+        self.assertIn(item["en"], notice_translations([item]))
+        for rows in [[item, item], [dict(item, zh=item["en"])],
+                     [dict(item, zh=item["zh"].replace("2026", "2025"))],
+                     [dict(item, zh=item["zh"].replace("a.test", "b.test"))]]:
+            with self.assertRaises(ValueError):
+                notice_translations(rows)
+
+    def test_original_license_unchanged(self):
+        header = "Copyright 2026 A.\nReleased under Apache 2.0 license."
+        raw, meta = self.render_one(header, keep="license")
+        self.assertIn(header, raw.decode())
+        self.assertEqual(meta["counts"], {"license": 1})
+        with self.assertRaises(ValueError):
+            self.render_one(header, "版权说明", keep="license")
 
     def test_report(self):
         rows = [("OAI/A/M.lean", "已译", 3), ("OAI/A/N.lean", "无注释", 0),

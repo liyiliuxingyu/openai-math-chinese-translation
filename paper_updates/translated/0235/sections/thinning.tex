@@ -1,0 +1,423 @@
+\section{用稀释抵偿信息增量}
+\label{thinning:section}
+
+仅含一个正的共同角点的典范最优解有一个有用的特点，即其代价与内部核心的质量成正比。我们将证明，
+信息速率增量至多为核心的增量乘以该质量。当质量为一时，一比特后验比较给出的代价就足以抵偿增量。
+由此可解决典范代价问题的整个高熵分支。
+
+下面用到的标量结论已在本文中证明，即
+\begin{equation}
+\label{thinning:scalar-inputs}
+ F(0)=0,\qquad F'(I)\ge2,\qquad
+ 0<F''(I)\le\frac{M}{(L-I)^2},\qquad
+ M=\frac{4L^2}{3},\qquad 2>3M.
+\end{equation}
+ 事实上，斜率界来自引理~\ref{scalar:profile-convexity}，
+曲率界来自引理~\ref{scalar:scaled-curvature}，
+严格的余裕来自引理~\ref{scalar:entropy-bounds}。证明将区分这两个界所起的作用。斜率提供一个正项，
+曲率则控制在一个熵区间上可能产生的损失。
+
+\subsection{共同输出路径}
+
+固定一个中心非负的有序内部点对 $a_c>b_c$，并记
+\[
+ x_c=\frac{a_c+b_c}{2}\ge0,\qquad
+ d_c=\frac{a_c-b_c}{2}>0,\qquad
+ h_c=\frac{H(a_c)+H(b_c)}2,\qquad
+ J_c=H(x_c)-h_c.
+\]
+ 对 $0<\lambda\le1$，将质量 $\lambda$ 置于该核心，
+将质量 $1-\lambda$ 置于 $(1,1)$。第二个原子是一个共同输出，其两个坐标相同，对熵和代价均无贡献。
+混合后的均值为 $x+d$ 和 $x-d$，其中
+\begin{equation}
+\label{thinning:path}
+ x=1-\lambda(1-x_c),\qquad d=\lambda d_c,
+ \qquad e=\lambda h_c.
+\end{equation}
+ 沿这条路径定义
+\begin{equation}
+\label{thinning:information}
+ \bar h=\frac{H(x+d)+H(x-d)}2,\qquad
+ \nu=\bar h-e,\qquad J=H(x)-\bar h,
+ \qquad I=\nu+J=H(x)-e.
+\end{equation}
+ 子状态的平均信息量为 $\nu$，而 $J$ 是对两个子状态均值取平均所增加的熵。由于 $0<d_c<1-x_c\le1$，
+混合后满足 $x\ge0$ 且 $0<d<1-x$。熵的凹性给出 $\nu\ge0$，严格凹性给出 $J>0$，
+而由 $e>0$ 得 $I<L$。因此，速率函数的每个自变量都落在 $[0,L)$ 内。
+
+这些量有如下信道解释。令 $X$ 为无偏随机符号，令 $B\in\{0,1\}$ 为独立的标志变量，
+满足 $\Pr(B=1)=\lambda$。给定 $X,B$，抽取随机符号 $U$，使其条件均值为
+\[
+ \E[U\mid X,B]=(1-B)+B(x_c+d_cX).
+\]
+ 因而 $B=0$ 选取共同输出，$B=1$ 选取核心。
+相关的三个熵为 $H(U)=H(x)$、$H(U\mid X)=\bar h$ 和 $H(U\mid X,B)=e$。
+因此链式法则写成
+\begin{equation}
+\label{thinning:flag-information}
+ I=I(U;X,B),\qquad \nu=I(U;B\mid X),\qquad
+ J=I(U;X),\qquad I=\nu+J.
+\end{equation}
+ 特别地，$\nu$ 是在输入揭示之后关于标志变量的信息量。
+
+\begin{theorem}[共同输出下的增量界]
+\label{thinning:payment}
+ 对式\eqref{thinning:path} 中的核心与质量，有
+\begin{equation}
+\label{thinning:value}
+ F(\nu+J)-F(\nu)\le\lambda F(J_c).
+\end{equation}
+\end{theorem}
+
+我们将证明 $[F(\nu+J)-F(\nu)]/\lambda$ 随 $\lambda$ 递增，进而证明这一定理。
+这种归一化与混合的代价 $\lambda c(a_c,b_c)$ 相匹配。先计算其导数，并找出一个能使导数非负的熵区间估计。
+
+\subsection{归一化后的导数}
+
+对式\eqref{thinning:path} 中的状态，置
+\begin{equation}
+\label{thinning:window-data}
+ \begin{gathered}
+ p=1+x,\qquad \sigma=1-x,\qquad b=\log(1+x),\\
+ q=e+\psi(x)=L-I,\qquad s=e+L-\bar h=L-\nu,\\
+ \kappa=-\frac12\log\left(1-\frac{d^2}{p^2}\right)>0.
+ \end{gathered}
+\end{equation}
+ 特别地，$s-q=J$ 且 $0<q<s\le L$。记
+\[
+ \Delta(\lambda)=F(I)-F(\nu),\qquad
+ A=\log\frac2{1+x}=L-b.
+\]
+ 对 $h_{\mathrm{bin}}(t)=H(1-2t)$，有熵恒等式
+\[
+ t h_{\mathrm{bin}}'(t)-h_{\mathrm{bin}}(t)=\log(1-t).
+\]
+ 先将它应用于 $I=h_{\mathrm{bin}}(\lambda(1-x_c)/2)-\lambda h_c$，
+然后再用于初始概率分别为 $(1-a_c)/2$ 与 $(1-b_c)/2$ 的两个子状态表达式并取平均。结果为
+\begin{equation}
+\label{thinning:path-derivatives}
+ \lambda I'=I-A,\qquad
+ \lambda\nu'=\nu-A-\kappa.
+\end{equation}
+ 对第二个恒等式，两个对数的平均值为
+\[
+ \frac12\log\frac{(1+x)^2-d^2}{4}=-A-\kappa.
+\]
+
+代入即得精确的 Euler 导数公式
+\begin{equation}
+\label{thinning:normalized-derivative}
+ \lambda\Delta'-\Delta
+ =\int_\nu^I(u-A)F''(u)\,du+F'(\nu)\kappa.
+\end{equation}
+ 事实上，在所选的 $\lambda$ 值处，
+将 $u$ 视为变量，对 $(u-A)F'(u)-F(u)$ 求导得到 $(u-A)F''(u)$。
+仅在这一步辅助积分中将 $A$ 的值视为固定，沿路径的两个导数都已计入。
+
+式\eqref{thinning:normalized-derivative} 中最后一项至少为 $2\kappa$。
+在 $u\ge A$ 的部分，凸性保证被积函数非负。在剩下的部分，
+利用曲率界 $F''(u)\le M/(L-u)^2$ 并作代换 $h=L-u$，得到
+\begin{equation}
+\label{thinning:derivative-loss}
+ \lambda\Delta'-\Delta
+ \ge2\kappa-M\int_q^s\frac{(h-b)_+}{h^2}\,dh.
+\end{equation}
+ 因此，只需证明该积分至多为 $3\kappa$，
+再利用严格的余裕 $2>3M$ 即可使 $(\Delta/\lambda)'$ 非负。
+截断点 $b$ 恰好标示出熵区间上曲率项可能为负的部分。我们将先对这个核证明一条区间估计，再用核心的熵核对其假设。
+
+这个正项也有信道解释。对式\eqref{thinning:flag-information} 中的信道，在输出为正时，无偏输入的后验分布为
+\[
+ \Pr(X=z\mid U=1)=\frac12\left(1+\frac{zd}{p}\right),
+ \qquad z\in\{-1,1\}.
+\]
+ 从而
+\[
+ \kappa=\frac12\sum_{z=\pm1}
+ \log\frac{1/2}{\Pr(X=z\mid U=1)}
+ =D_{\mathrm{KL}}\!\left(
+ \operatorname{Unif}\{-1,1\}\,\middle\|\,
+ \mathcal L(X\mid U=1)\right).
+\]
+ 这是将标志变量边缘化后，先验分布相对于正输出后验分布的相对熵。它是一个辅助的路径量，与典范代价 $\mathcal K$ 有别。
+
+\subsection{熵区间的一个估计}
+
+\begin{lemma}[带对数截断点的区间估计]
+\label{thinning:interval}
+ 设 $0\le x<1$，并置
+\[
+ p=1+x,\qquad \sigma=1-x,\qquad
+ \gamma=\frac{\sigma}{p},\qquad
+ \beta=\frac{\log(1+x)}L.
+\]
+ 假设
+\[
+ 0\le z<\gamma,\qquad \sigma-pz\le u\le1-z.
+\]
+ 对 $\beta>0$，定义 $k_\beta(v)=(v-\beta)_+/v^2$，其中 $v>0$，
+并令 $k_\beta(0)=0$。对 $\beta=0$，置 $k_0(v)=1/v$，其中 $v>0$。则
+\begin{equation}
+\label{thinning:interval-bound}
+ \int_u^{u+z}k_\beta(v)\,dv
+ \le-\frac32\log(1-\gamma z).
+\end{equation}
+ 若 $x>0$，也允许取端点 $z=\gamma$。在 $z=0$ 时，两边均为零。
+\end{lemma}
+
+\begin{proof}
+ 我们先用有理函数估计截断点，即
+\begin{equation}
+\label{thinning:cutoff-bound}
+ \beta\ge b_*:=\frac{4x}{3+x},\qquad
+ 1-\beta\le\frac{3\sigma}{3+x}\le\frac32\gamma.
+\end{equation}
+ 对 $0<x\le1$，令 $R(x)=(3+x)\log(1+x)/x$。直接求导给出
+\[
+ x^2R'(x)=N(x):=\frac{x(3+x)}{1+x}-3\log(1+x),
+ \qquad N'(x)=-\frac{x(1-x)}{(1+x)^2}\le0.
+\]
+ 由于 $N(0)=0$，$R$ 递减且 $R(x)\ge R(1)=4L$。这就证明了第一个不等式，
+由连续性还包括 $x=0$ 的情形。另两个不等式由 $1-b_*=3\sigma/(3+x)$ 以及 $x\le1$ 得到。
+
+考虑容许区间 $[u,u+z]$，其中 $z<\gamma$。由约束可得
+\[
+ a:=\frac{2-u}{1+z}\in[1,p].
+\]
+ 保持该 $a$ 和截断点 $\beta$ 不变，考察下述仿射区间族
+\begin{equation}
+\label{thinning:affine-intervals}
+ u_a(s)=2-a(1+s),\qquad v_a(s)=u_a(s)+s,
+ \qquad 0\le s\le z.
+\end{equation}
+ 由于 $1\le a\le p$，这些区间满足
+\[
+ 0<\sigma-ps\le u_a(s)\le v_a(s)\le1.
+\]
+ 初始区间的长度为零，最后的区间为 $[u,u+z]$。由 Leibniz 法则得
+\[
+ \frac{d}{ds}\int_{u_a(s)}^{v_a(s)}k_\beta(v)\,dv
+ =D_a(s):=a k_\beta(u_a(s))-(a-1)k_\beta(v_a(s)).
+\]
+ 我们断言
+\begin{equation}
+\label{thinning:interval-derivative}
+ D_a(s)\le\frac{3\gamma}{2(1-\gamma s)}.
+\end{equation}
+
+为证这一估计，简记 $u=u_a(s)$ 与 $v=v_a(s)$。
+在截断点上方，$k_\beta'(v)=(2\beta-v)/v^3$，因此 $k_\beta$ 先增后减，
+其中也包括 $\beta=0$ 时单调递减的情形。它在 $[u,1]$ 上的最小值在某个端点取得。从而
+\[
+ k_\beta(v)\ge\min\{k_\beta(u),1-\beta\}.
+\]
+ 若 $k_\beta(u)\le1-\beta$，则由此得到 $D_a\le k_\beta(u)\le1-\beta$，
+而式\eqref{thinning:interval-derivative} 则从式\eqref{thinning:cutoff-bound} 推出。
+
+否则置 $A_*=k_\beta(u)-(1-\beta)>0$。此时 $u>\beta$，并且
+\[
+ D_a\le aA_*+(1-\beta),\qquad
+ Y:=\frac{1-\gamma s}{\gamma}
+ =\frac2\sigma-\frac{2-u}{a}>0.
+\]
+ 为估计这两个量的乘积，在以下代数表达式中固定 $u,\beta,x$，令 $a$ 变化，
+\[
+ \Theta(a)=\{aA_*+(1-\beta)\}
+ \left\{\frac2\sigma-\frac{2-u}{a}\right\}.
+\]
+ 它随 $a$ 递增，因为
+\[
+ \Theta'(a)=\frac{2A_*}{\sigma}
+ +\frac{(2-u)(1-\beta)}{a^2}>0.
+\]
+ 实际取值满足 $a\le p$，故
+\begin{equation}
+\label{thinning:transport-bound}
+ YD_a\le\Theta(p)
+ =\{p k_\beta(u)-x(1-\beta)\}
+   \frac{4x+\sigma u}{\sigma p}.
+\end{equation}
+ 最后这个表达式随 $\beta$ 递减，因为其中的正因子与 $\beta$ 无关，
+而第一个因子的导数为 $-p/u^2+x<0$。由于 $u>\beta\ge b_*$，
+将 $\beta$ 换为 $b_*$ 仍使 $u$ 位于截断点上方，并给出一个上界。在当前这种较难的情形下，由假设还可得
+\[
+ u^2\{k_\beta(u)-(1-\beta)\}
+ =(1-u)\{(1-\beta)u-\beta\}>0.
+\]
+ 于是 $u<1$ 且 $u>\beta/(1-\beta)\ge b_*/(1-b_*)$。现在置 $t=b_*/u$，
+则 $0\le t<1/(1+u)$。利用 $x=3b_*/(4-b_*)$，代入并通分得到
+\[
+ \frac32-\left.\Theta(p)\right|_{\beta=b_*}
+ =\frac{\mathcal P(t,u)}{2(1-tu)(2+tu)},
+\]
+ 其中分子满足
+\begin{equation}
+\label{thinning:polynomial}
+ \begin{split}
+ \mathcal P(t,u):={}&3(2-tu-t^2u^2)\\
+ &-\{2(2+tu)(1-t)-3tu^2(1-tu)\}\{1+t(3-u)\}\ge0,
+ \qquad 0\le u\le1,\quad 0\le t\le\frac1{1+u}.
+ \end{split}
+\end{equation}
+ 为证明这个多项式不等式，置
+\[
+ C_2=12-8u+8u^2-6u^3,\qquad C_1=3u^2-u-8,\qquad
+ C_3=u(3-u)(2-3u^2).
+\]
+ 展开得
+\begin{equation}
+\label{thinning:polynomial-decomposition}
+ \mathcal P=2+C_1t+C_2t^2+C_3t^3.
+\end{equation}
+ 由于
+\[
+ C_3+u(1+u)=u(1-u)(7+6u-3u^2)\ge0,
+ \qquad t(1+u)\le1,
+\]
+ 我们有 $C_3t\ge-u$。当 $C_3\ge0$ 时这是显然的，而当 $C_3<0$ 时，
+它由 $C_3\ge-u(1+u)$ 和 $t\le1/(1+u)$ 推出。
+因此 $\mathcal P\ge2+C_1t+(C_2-u)t^2$。于是，利用精确恒等式
+\[
+ 8(C_2-u)-C_1^2
+ =4+(1-u)\{2(5u-3)^2+u^2(1+9u)+10\}\ge4
+\]
+ 即得
+\[
+ 8\mathcal P\ge(4+C_1t)^2+4t^2>0.
+\]
+ 这就证明了式\eqref{thinning:polynomial}，其中包括 $t=0$。前述差值的分母为正，
+因为 $tu=b_*<1$。因此 $YD_a\le3/2$，
+这就是式\eqref{thinning:interval-derivative}。从 $0$ 到 $z$ 积分，
+即证式\eqref{thinning:interval-bound}。
+
+当 $x=0$ 时，容许性迫使 $a=1$，区间族为 $[1-s,1]$，在 $s<1$ 时下端点为正。
+因此被积函数 $k_0(v)=1/v$ 不会在端点引起问题。当 $x>0$ 时，截断点为正，
+按所述方式延拓后 $k_\beta$ 在零点连续。又因 $\gamma<1$，
+故沿同一个区间族利用连续性可将此界延伸到 $z=\gamma$。长度为零的情形显然。
+\end{proof}
+
+\subsection{信道的熵区间}
+
+现在回到式\eqref{thinning:window-data} 中的各个量。为了对 $[q,s]$ 应用区间估计，
+需要给出其所在位置的下界和其长度 $J$ 的上界。两者都可由已定向的核心的熵推出。
+
+\begin{lemma}[稀释路径上的熵区间]
+\label{thinning:window}
+ 式\eqref{thinning:path} 中路径上的每个状态都满足
+\begin{equation}
+\label{thinning:window-bound}
+ \int_q^s\frac{(h-b)_+}{h^2}\,dh\le3\kappa.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 核心的中心非负，这提供了关键的熵下界。记 $h_{\mathrm{bin}}(t)=H(1-2t)$，
+令 $\sigma_c=1-x_c\le1$，并置
+\[
+ t=\frac{1-d_c/\sigma_c}{2}\in(0,1/2).
+\]
+ 核心处两个负输出的概率分别为 $\sigma_c t$ 和 $\sigma_c(1-t)$。
+由凹性及 $h_{\mathrm{bin}}(0)=0$ 得到
+\[
+ h_{\mathrm{bin}}(\sigma_c t)\ge\sigma_c h_{\mathrm{bin}}(t),\qquad
+ h_{\mathrm{bin}}(\sigma_c(1-t))
+ \ge\sigma_c h_{\mathrm{bin}}(1-t)=\sigma_c h_{\mathrm{bin}}(t).
+\]
+ 取平均再乘以 $\lambda$，同时利用 $\sigma=\lambda\sigma_c$ 及 $d/\sigma=d_c/\sigma_c$，
+得到
+\begin{equation}
+\label{thinning:entropy-floor}
+ e\ge\sigma H(d/\sigma).
+\end{equation}
+ 这是由定向的共同输出路径推出的结论，并未对所有具有相同均值的点对分布作此断言。现在由界 $H(r)\ge L(1-r^2)$，
+即引理~\ref{scalar:entropy-bounds} 中的熵下界，得到
+\begin{equation}
+\label{thinning:quadratic-floor}
+ q\ge e\ge L\left(\sigma-\frac{d^2}{\sigma}\right).
+\end{equation}
+
+展开 $J$ 中的二元熵，即得后验恒等式
+\[
+ J=\frac p2\psi(d/p)+\frac\sigma2\psi(d/\sigma).
+\]
+ 对两项都使用 $\psi(r)\le Lr^2$，得到
+\[
+ J\le\frac{Ld^2}{\sigma p}=:Lz,\qquad
+ 0<z<\frac\sigma p.
+\]
+ 这里 $z$ 的上界由 $d<\sigma$ 推出。结合式\eqref{thinning:quadratic-floor}，这些估计可写成
+\[
+ q\ge L(\sigma-pz),\qquad q+J=s\le L,
+ \qquad L(\sigma-pz)+Lz=L(\sigma-xz)\le L.
+\]
+ 因而可以将 $[q,s]$ 扩大为长度为 $Lz$ 且包含在 $[L(\sigma-pz),L]$ 内的区间。具体来说，
+将其下端点选为 $q_*:=\min\{q,L-Lz\}$。这两个候选值都至少为 $L(\sigma-pz)$，
+且 $q_*\le q$。相应的上端点或为 $q+Lz\ge s$，或为 $L\ge s$。由于被积函数非负，
+这一扩大只会使积分增大或保持不变。
+
+作尺度变换 $h=Lv$。令 $\beta=b/L$，则被积表达式变成 $k_\beta(v)\,dv$，
+没有额外的 $L$ 因子。下端点 $q_*/L$ 和长度 $z$ 满足引理~\ref{thinning:interval} 的条件，
+其中取这里的 $x$ 及 $\gamma=\sigma/p$。因此
+\[
+ \int_q^s\frac{(h-b)_+}{h^2}\,dh
+ \le-\frac32\log(1-\gamma z)
+ =-\frac32\log\left(1-\frac{d^2}{p^2}\right)
+ =3\kappa.
+\]
+ 这也包括 $x=0$ 的情形，沿该路径只有当 $\lambda=1$ 且 $x_c=0$ 时才可能发生这种情形。
+\end{proof}
+
+\begin{proof}[定理~\ref{thinning:payment} 的证明] 合并导数归约式\eqref{thinning:derivative-loss} 与引理~\ref{thinning:window}，
+得到
+\begin{align*}
+ \lambda\Delta'-\Delta
+ &\ge2\kappa-M\int_q^s\frac{(h-b)_+}{h^2}\,dh\\
+ &\ge(2-3M)\kappa\ge0.
+\end{align*}
+ 因而 $(\Delta/\lambda)'=(\lambda\Delta'-\Delta)/\lambda^2\ge0$。
+在 $\lambda=1$ 时，标志变量是确定的，所以 $\nu=0$、$I=J_c$，且 $\Delta=F(J_c)$。
+与这个端点作比较即证式\eqref{thinning:value}。无需令 $\lambda$ 趋于零取极限。
+\end{proof}
+
+\subsection{典范高熵情形的值}
+
+\begin{theorem}[典范高熵情形的值比较]
+\label{thinning:high-value}
+ 设 $x\ge0$、$d>0$ 且 $x+d<1$。定义
+\[
+ \bar h(x,d)=\frac{H(x+d)+H(x-d)}2,\qquad
+ e_0(x,d)=(1-x)H\!\left(\frac d{1-x}\right).
+\]
+ 对每个 $e_0(x,d)\le e\le\bar h(x,d)$，有
+\begin{equation}
+\label{thinning:high-value-bound}
+ \mathcal K(x,d,e)\ge
+ J_0(x,d,e):=F(H(x)-e)-F(\bar h(x,d)-e).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+ 由式\eqref{canonical:transition} 处的典范分类，
+这个闭的高熵分支中的每个状态都能用式\eqref{thinning:path} 表示，核心的中心非负，
+且 $\mathcal K(x,d,e)=\lambda c(a_c,b_c)$。置 $\alpha_c=1-x_c^2$。
+由引理~\ref{capacity:onebit}、$F$ 的凸性以及 $F(0)=0$，得到
+\[
+ c(a_c,b_c)\ge\alpha_c F(J_c/\alpha_c)\ge F(J_c).
+\]
+ 因此定理~\ref{thinning:payment} 蕴含
+\[
+ J_0(x,d,e)=F(\nu+J)-F(\nu)
+ \le\lambda F(J_c)
+ \le\lambda c(a_c,b_c)=\mathcal K(x,d,e).
+\]
+\end{proof}
+
+在这里，使用典范最优解只是为了算出拼接代价的一个下界。
+对均值为 $x\pm d$、各自的熵为 $e_a,e_b$ 的原始点对分布，$e$ 在式\eqref{thinning:high-value-bound} 中取二者的实际平均值。
+原来两个子状态的信息量仍为 $H(x+d)-e_a$ 和 $H(x-d)-e_b$，其平均值为 $\bar h(x,d)-e$。
+所以由 $F$ 的凸性，在这些原来的子状态处得到共同下界
+\[
+ \frac{F(H(x+d)-e_a)+F(H(x-d)-e_b)}2
+ \ge F(\bar h(x,d)-e).
+\]
+ 没有用典范分布的任何单独的熵矩替换原来任一子状态的熵。

@@ -135,6 +135,10 @@ def doubled_comparison(s):
 
 
 def features(s):
+    # 0234: a tree path predicate and incidence at an endpoint.
+    s = s.replace(r"\text{对每条从根到叶的路径 $\pi$（在 $T^\sigma$ 中）}",
+                  r"\text{for every root-to-leaf path $\pi$ in $T^\sigma$}")
+    s = s.replace(r"v\text{ 是 }e\text{ 的一个端点}", r"v\text{ is an endpoint of }e")
     # 0233: the normalized SDP, gap and uniform parameter law.
     s = s.replace(r"\theta\ \text{均匀取自}\ T", r"\theta\ \mathrm{uniform\ on}\ T")
     s = s.replace(r"\text{间隙}\gtrsim", r"\mathrm{gap}\gtrsim")
@@ -642,6 +646,17 @@ def compare(original, translated, *, pending=()):
                           listing + "{../verification/verify.py}")
         if name == "preamble.tex":
             # A system pdfTeX character map has no XeTeX counterpart.
+            # 0234: the pdfTeX system glyph map and the title-only
+            # center environment are replaced by ctexart's title.
+            if (r"\newcommand{\Zanc}{\mathrm{Z}}" in a and
+                    "glyphtounicode.tex" not in en and r"\pdfglyphtounicode" in a):
+                a = a.replace("\\input{glyphtounicode}\n", "")
+                a = re.sub(r"\\makeatletter\s*\\renewcommand\{\\@maketitle\}\{%?\s*"
+                           r"\\newpage\s*\\null\s*\\vskip 2em\s*\\begin\{center\}%?\s*"
+                           r"\{\\LARGE \\@title\\par\}%?\s*\\vskip 0\.8em\s*"
+                           r"\{\\large \\@author\\par\}%?\s*\\vskip 0\.5em\s*"
+                           r"\{\\@date\\par\}%?\s*\\end\{center\}%?\s*"
+                           r"\\vskip 1em\s*\}\s*\\makeatother", "", a)
             if "glyphtounicode.tex" not in en and a.rstrip().endswith("\\pdfgentounicode=1\n\\input{glyphtounicode}"):
                 a = a.rstrip().removesuffix("\\pdfgentounicode=1\n\\input{glyphtounicode}")
             if re.findall(r"^\\renewcommand\{\\AA\}.*$",a,re.M) != re.findall(r"^\\renewcommand\{\\AA\}.*$",b,re.M):
