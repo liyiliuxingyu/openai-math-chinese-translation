@@ -1,0 +1,293 @@
+\section{秩损失的指数级下界}
+\label{sec:rank}
+
+现在考虑这样一个幂等图，它的像是在恒等关系上添加一个非对角序对而得到的。我们要给出该图的秩损失的界。在放大步骤中，
+利用这个图的 $32$ 个共轭元构造出连续 $256$ 次向关系中添加序对的操作。它们的共同支集给出总秩损失的上界，
+而一个较小的关系角幺半群给出每次添加操作造成的损失的下界。
+
+对每个整数 $h\ge2$，置
+\begin{equation}\label{eq:rank-loss-function}
+ \Lfun(h)=2^{\lfloor(h-2)/31\rfloor}.
+\end{equation}
+下文所有的约化都是映射 $R_e$，见引理~\ref{lem:corners}。
+我们将这些映射的像看作相应的较小匹配幺半群的子幺半群。特别地，各个像的单位元都是所在幺半群的单位图，而且这些映射保持秩的绝对值。
+
+下面的定理先假设有一个到\emph{整个}关系幺半群的保幺满射，并且置换可以提升。若只满射到由所列添加操作生成的那些关系上，
+还不足以进行证明，因为还必须提升较小的关系角幺半群中的任意元素。
+推论~\ref{cor:divisor-degree} 通过转到一个秩最小的幂等元的角幺半群，去掉了关于提升的附加假设。
+
+\begin{theorem}[向关系中添加单个序对的秩损失]
+\label{thm:rank-loss}
+设 $H$ 为基数 $h\ge2$ 的有限集，$m\ge0$，
+且 $S\subseteq\D{m}$ 是包含 $\id$ 的子幺半群。假设 $\phi:S\to\R{H}$ 是保幺满射，
+且 $H$ 的每个置换在 $S$ 中都有一个本身是置换图的提升。若 $a\in S$ 是幂等元且
+\[
+ \phi(a)=\Id{H}\cup\{(x,y)\},\qquad x,y\in H,\quad x\ne y,
+\]
+则
+\[
+ m-\rank(a)\ge\Lfun(h).
+\]
+\end{theorem}
+
+\begin{proof}
+我们对 $h$ 作归纳，归纳命题同时涵盖所在幺半群的每种次数 $m$ 以及满足假设的 $S,\phi,a$ 的每一种选法。
+置 $t=16$。当 $2\le h<2t+1=33$ 时，有 $\Lfun(h)=1$。满秩图是置换，而幂等置换是恒等置换。
+由于 $\phi$ 保幺且 $\phi(a)\ne\Id{H}$，故 $a$ 的秩严格小于 $m$。这就证明了归纳的初始情形。
+
+现设 $h\ge33$，并假设定理对所有较小且至少为二的基数都成立。记
+\[
+ c=m-\rank(a).
+\]
+
+\paragraph{共轭元的共同支集上界。}选取两两不交的集合
+\[
+ U=\{u_1,\ldots,u_t\},\qquad
+ V=\{v_1,\ldots,v_t\},\qquad \{z\}
+\]
+它们都包含于 $H$。对每个由 $H$ 中两个不同点构成的有序对，都存在一个置换 $\pi$ 将 $(x,y)$ 映到这个有序对。
+取一个置换图提升 $\widetilde\pi\in S$。其逆也属于 $S$，因为置换图的阶有限。按路径顺序，有
+\[
+ \phi(\widetilde\pi^{-1}a\widetilde\pi)
+ =\pi^{-1}\bigl(\Id{H}\cup\{(x,y)\}\bigr)\pi
+ =\Id{H}\cup\{(\pi(x),\pi(y))\}.
+\]
+在这一构造中使用序对 $(u_i,z)$ 和 $(z,v_j)$，得到幂等元 $s_i,s'_j\in S$，满足
+\begin{equation}\label{eq:rank-conjugate-images}
+ \phi(s_i)=\Id{H}\cup\{(u_i,z)\},\qquad
+ \phi(s'_j)=\Id{H}\cup\{(z,v_j)\}
+ \quad(1\le i,j\le t).
+\end{equation}
+用置换图作共轭保持秩，所以这些幂等元的秩都是 $m-c$。由引理~\ref{lem:corners} (ii)，
+这些幂等元中每一个的支集大小至多为 $2c$。因此，集合
+\[
+ J=\bigcup_{i=1}^{t}\supp(s_i)
+       \ \cup\ \bigcup_{j=1}^{t}\supp(s'_j)
+ \subseteq[m]
+\]
+的大小至多为 $4tc$。每个乘积 $s_i s'_j$ 的支集都包含于 $J$，因为支集包含于某个固定集合的图构成一个子幺半群。
+
+\paragraph{由 $t^2$ 次添加操作组成的链。}置 $P_0=\Id{H\setminus\{z\}}$。
+取幂等元 $b_0\in S$ 满足 $\phi(b_0)=P_0$。为此，任取 $P_0$ 的一个提升，
+再取它的一个幂等的正整数次幂。其像仍为 $P_0$，因为 $P_0$ 是幂等元。对 $1\le i,j\le t$，定义
+\[
+ g_{ij}=b_0s_i s'_j b_0\in b_0Sb_0.
+\]
+按路径顺序，式~\eqref{eq:rank-conjugate-images} 中添加的两个序对给出路径 $u_i,z,v_j$。
+外侧的因子 $P_0$ 去掉以 $z$ 为端点的序对，故
+\begin{equation}\label{eq:rank-generator-image}
+ \phi(g_{ij})=P_0\cup\{(u_i,v_j)\}.
+\end{equation}
+图~\ref{fig:amplification} 说明如何用同一批 $2t$ 个共轭元得到全部 $t^2$ 种序对 $(u_i,v_j)$ 的选法。
+
+\input{figures/amplification}
+
+令 $r_0=\rank(b_0)$。应用引理~\ref{lem:corners} (iii)，
+在 $b_0$ 处对同一个集合 $J$ 进行约化，得到一个集合 $J_0\subseteq[r_0]$，
+满足 $|J_0|\le4tc$，且
+\begin{equation}\label{eq:rank-common-support}
+ \supp\bigl(R_{b_0}(g_{ij})\bigr)\subseteq J_0
+ \qquad(1\le i,j\le t).
+\end{equation}
+这一个集合适用于全部 $t^2$ 个生成元。
+
+将各对 $(i,j)\in[t]\times[t]$ 按任意次序不重复地列出。
+令 $E_\ell$ 为序对 $(u_i,v_j)$ 中位于前 $\ell$ 个位置的那些序对所成的集合，并置
+\[
+ P_\ell=P_0\cup E_\ell\qquad(0\le\ell\le t^2).
+\]
+所有添加的序对都从 $U$ 指向 $V$，而且 $U\cap V=\varnothing$。因此，
+任何两个添加的序对都无法相互复合，而 $P_0$ 中的恒等序对保持它们的端点不变。于是
+\begin{equation}\label{eq:rank-union}
+ (P_0\cup A)(P_0\cup B)=P_0\cup(A\cup B)
+ \qquad(A,B\subseteq U\times V).
+\end{equation}
+特别地，$P_\ell^2=P_\ell$。
+
+从 $b_0$ 出发，按下述方式构造 $b_\ell$。若 $(i,j)$ 出现在第 $\ell$ 个位置，
+就取 $b_\ell$ 为下式的一个幂等的正整数次幂
+\[
+ b_{\ell-1}g_{ij}b_{\ell-1}.
+\]
+由归纳可知，取幂之前的像为 $P_\ell$，
+这是由式~\eqref{eq:rank-generator-image} 和式~\eqref{eq:rank-union} 得到的。
+取幂之后的像相同。因此
+\begin{equation}\label{eq:rank-chain}
+ b_\ell^2=b_\ell,\qquad
+ b_\ell\in b_{\ell-1}Sb_{\ell-1},\qquad
+ \phi(b_\ell)=P_\ell.
+\end{equation}
+每个 $b_\ell$ 也都属于 $b_0Sb_0$。事实上，初始时这一点成立，
+而后一个集合是包含每个 $g_{ij}$ 的子幺半群，故上述构造保持这一性质。
+
+记
+\[
+ r_\ell=\rank(b_\ell)\quad(0\le\ell\le t^2),
+ \qquad
+ \Delta_\ell=r_{\ell-1}-r_\ell\quad(1\le\ell\le t^2).
+\]
+由式~\eqref{eq:rank-chain} 中的嵌套角幺半群以及引理~\ref{lem:rank-basic} 得 $\Delta_\ell\ge0$。
+在由 $b_0$ 处的约化得到的统一坐标系中，起始元素是单位元，且全部生成元的支集都包含于 $J_0$，
+见式~\eqref{eq:rank-common-support}。构造出的每个乘积及其幂也具有相同的支集限制，
+特别是 $R_{b_0}(b_{t^2})$ 也如此。由于约化保持秩，且由初等不等式知秩亏不超过支集大小，故
+\begin{equation}\label{eq:rank-total-budget}
+ \sum_{\ell=1}^{t^2}\Delta_\ell
+ =r_0-r_{t^2}
+ \le\bigl|\supp(R_{b_0}(b_{t^2}))\bigr|
+ \le|J_0|\le4tc.
+\end{equation}
+
+\paragraph{一次添加的损失。}我们断言，对每个 $1\le\ell\le t^2$，都有
+\begin{equation}\label{eq:rank-single-step}
+ 2\Delta_\ell\ge\Lfun(h-2t+1).
+\end{equation}
+每次局部论证都使用新的端口坐标，来证明这个关于已定义的秩的绝对差 $\Delta_\ell$ 的界，
+见式~\eqref{eq:rank-total-budget}。固定 $\ell$，设 $(i,j)$ 是与它对应的一对指标，
+置 $P=P_{\ell-1}$。在 $b_{\ell-1}$ 处作约化，定义
+\[
+ T=R_{b_{\ell-1}}(b_{\ell-1}Sb_{\ell-1})
+       \subseteq\D{r_{\ell-1}},\qquad
+ \beta=R_{b_{\ell-1}}(b_\ell)\in T.
+\]
+这里 $T$ 包含所在幺半群的单位元 $R_{b_{\ell-1}}(b_{\ell-1})=\id$。
+由引理~\ref{lem:unit-lifts} 关于保幺满射的断言得
+\[
+ \theta:T\longrightarrow P\R{H}P,
+ \qquad
+ \theta(R_{b_{\ell-1}}(w))=\phi(w)
+ \quad(w\in b_{\ell-1}Sb_{\ell-1}).
+\]
+此外，$\beta$ 是幂等元，$\theta(\beta)=P_\ell$，且由约化保持秩可得
+\begin{equation}\label{eq:rank-step-support}
+ \rank(\beta)=r_\ell,
+ \qquad |\supp(\beta)|\le2\Delta_\ell,
+\end{equation}
+其中支集现在指的是指标集 $[r_{\ell-1}]$ 中的支集。
+
+\paragraph{点数更少的全关系角幺半群。}置
+\[
+ F=\{u_i,v_j\}\cup\bigl(H\setminus(U\cup V\cup\{z\})\bigr),
+ \qquad E=\Id{F},\qquad Q=PEP.
+\]
+于是 $|F|=h-2t+1=h-31$。在 $P$ 可能多出的序对中，两个端点都在 $F$ 中的只有 $(u_i,v_j)$，
+但它还未加入。每个属于 $F$ 的点都不同于 $z$。因此
+\[
+ EPE=E.
+\]
+引理~\ref{lem:relation-corner} 表明，$Q$ 是幂等元，$PQ=QP=Q$，
+且限制映射 $Z\mapsto EZE$ 是从 $Q\R{H}Q$ 到 $\R{F}$ 的保幺同构。特别地，
+\[
+ Q(P\R{H}P)Q=Q\R{H}Q.
+\]
+由式~\eqref{eq:rank-union} 还可得 $PP_\ell=P_\ell P=P_\ell$。
+由于 $EQ=EP$ 及 $QE=PE$，有
+\begin{equation}\label{eq:rank-smaller-image}
+ E(QP_\ell Q)E
+ =EP P_\ell PE
+ =EP_\ell E
+ =\Id{F}\cup\{(u_i,v_j)\}.
+\end{equation}
+
+\paragraph{第二次约化与归纳假设。}在所有幂等元 $d\in T$ 中，
+限于满足 $\theta(d)=Q$ 的那些元素，选取一个秩最小的。这样的幂等元存在，因为 $\theta$ 是满射，
+而 $Q$ 的提升的一个幂等的幂仍然映到 $Q$。这里的最小值在 $T$ 内求取，
+所用的是它在 $\D{r_{\ell-1}}$ 中的当前坐标。置 $r'=\rank(d)$，再作一次约化，定义
+\[
+ T'=R_d(dTd)\subseteq\D{r'}.
+\]
+幺半群 $T'$ 的单位元是 $R_d(d)=\id$。从它到 $Q(P\R{H}P)Q$ 的诱导满射再复合到 $F$ 上的限制映射，就得到保幺满射
+\[
+ \psi:T'\longrightarrow\R{F},\qquad
+ \psi(R_d(w))=E\theta(w)E\quad(w\in dTd).
+\]
+由引理~\ref{lem:unit-lifts} 以及选取 $d$ 时的秩最小性可知，$Q(P\R{H}P)Q$ 的每个可逆元在 $T'$ 中都有置换图提升。
+限制同构保持可逆元，故 $F$ 的每个置换在 $\psi$ 下都有这样的提升。
+
+令 $J_\ell=\supp(\beta)\subseteq[r_{\ell-1}]$。在当前的匹配幺半群中，
+将引理~\ref{lem:corners} (iii) 用于幂等元 $d$。
+存在集合 $K\subseteq[r']$ 满足 $|K|\le|J_\ell|\le2\Delta_\ell$，且
+\[
+ \supp\bigl(R_d(d\beta d)\bigr)\subseteq K.
+\]
+夹乘的结果 $d\beta d$ 未必幂等。
+取 $v$ 为其约化 $R_d(d\beta d)$ 在 $T'$ 中的一个幂等的正整数次幂。取幂后支集仍包含于 $K$。
+由式~\eqref{eq:rank-smaller-image} 知，
+取幂前的像为 $\Id{F}\cup\{(u_i,v_j)\}$，这是一个幂等关系，故
+\[
+ v^2=v,
+ \qquad \psi(v)=\Id{F}\cup\{(u_i,v_j)\},
+ \qquad |\supp(v)|\le2\Delta_\ell.
+\]
+我们已经得到了 $\D{r'}$ 的一个含单位元的子幺半群、一个到 $\R{F}$ 的具有置换提升的保幺满射，
+以及一个映到添加单个非对角序对所得关系的所需幂等元。这样，定理的所有假设对基数 $|F|=h-31$ 都成立，
+而这个数介于 $2$ 与 $h-1$ 之间。因此，归纳假设和支集上界给出
+\[
+ \Lfun(h-31)\le r'-\rank(v)
+        \le|\supp(v)|\le2\Delta_\ell.
+\]
+这就证明了式~\eqref{eq:rank-single-step} 对选定的 $\ell$ 成立，因而对链上每一步都成立。
+
+\paragraph{完成递推。}表~\ref{tab:rank-budget} 汇总了以上各界。
+支集只在 $b_0$ 的坐标中度量一次，各个较小的角幺半群则分别为由此得到的秩损失预算中的各个加项提供依据。
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{lcc}
+\hline
+数量 & 一般表达式 & $t=16$ \\
+\hline
+共轭元数 & $2t$ & $32$ \\
+连续添加的次数 & $t^2$ & $256$ \\
+共同支集预算 & $4tc$ & $64c$ \\
+保留的关系底集点数 & $h-2t+1$ & $h-31$ \\
+每次添加的损失 & $\frac12\Lfun(h-2t+1)$ & $\frac12\Lfun(h-31)$ \\
+所需损失总量 & $\frac{t^2}{2}\Lfun(h-2t+1)$ & $128\Lfun(h-31)$ \\
+\hline
+\end{tabular}
+\caption{支集上界与由归纳法得到的秩损失下界都用于同一条链。这里 $c=m-\rank(a)$。}
+\label{tab:rank-budget}
+\end{table}
+
+将式~\eqref{eq:rank-single-step} 求和，再用式~\eqref{eq:rank-total-budget}，得到
+\[
+ 4tc\ge\sum_{\ell=1}^{t^2}\Delta_\ell
+      \ge\frac{t^2}{2}\Lfun(h-2t+1).
+\]
+取 $t=16$，便有
+\[
+ c\ge2\Lfun(h-31)
+   =2^{1+\lfloor(h-33)/31\rfloor}
+   =2^{\lfloor(h-2)/31\rfloor}
+   =\Lfun(h).
+\]
+归纳完成。
+\end{proof}
+
+\begin{corollary}[以关系幺半群为保幺因子时的次数下界]
+\label{cor:divisor-degree}
+设 $H$ 为基数 $h\ge2$ 的有限集。
+若含单位元的子幺半群 $S\subseteq\D{k}$ 有保幺满射 $\phi:S\to\R{H}$，则
+\[
+ k\ge\Lfun(h)=2^{\lfloor(h-2)/31\rfloor}.
+\]
+这里不需要关于置换提升的假设。
+\end{corollary}
+
+\begin{proof}
+选取幂等元 $e\in S$，使其在满足 $\phi(e)=\Id{H}$ 的所有幂等元中秩最小。可供选择的集合非空，
+因为 $S$ 的单位元就是这样的幂等元。置 $r=\rank(e)$。
+由引理~\ref{lem:corners} 和引理~\ref{lem:unit-lifts} 可知，约化后的角幺半群
+\[
+ T=R_e(eSe)\subseteq\D{r}
+\]
+包含所在幺半群的单位元，且保幺地满射到 $\Id{H}\R{H}\Id{H}=\R{H}$。
+选取秩最小的幂等元保证了 $H$ 的所有置换都有置换图提升。
+
+选取两个不同的点 $x,y\in H$。由满射性，可以在 $T$ 中找到 $\Id{H}\cup\{(x,y)\}$ 的一个提升。
+取此提升的一个幂等的正整数次幂，即得幂等元 $a\in T$，其像不变。
+将定理~\ref{thm:rank-loss} 应用于这个表示，就有
+\[
+ \Lfun(h)\le r-\rank(a)\le r\le k.\qedhere
+\]
+\end{proof}
