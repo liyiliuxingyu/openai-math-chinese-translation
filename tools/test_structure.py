@@ -698,5 +698,33 @@ class FourierChecks(unittest.TestCase):
                 fourier_sectors(wrong)
 
 
+class SwitchChecks(unittest.TestCase):
+    def test_switch_conditions(self):
+        from structure import switch_annotations
+        src = r"G'\text{ a switch neighbor of }G\quad\text{disjoint}"
+        zh = r"G'\text{ 交换相邻于 }G\quad\text{互不相交}"
+        self.assertEqual(features(src), features(switch_annotations(src, zh)))
+        with self.assertRaises(ValueError):
+            switch_annotations(src, zh.replace("互不相交", "交集大小为一"))
+
+    def test_citation_location(self):
+        from structure import switch_annotations
+        en = r"\cite[Theorems~2 and~7 and Appendix~A]{CK18}"
+        zh = r"\cite[定理~2 和~7 及附录~A]{CK18}"
+        self.assertEqual(zh, switch_annotations(en, zh))
+        for bad in (zh.replace("附录~A", "附录~B"), zh.replace("定理", "引理")):
+            with self.assertRaises(ValueError):
+                switch_annotations(en, bad)
+
+    def test_augmented_matrix(self):
+        from structure import switch_annotations
+        en = r"\begin{tabular}{ll}A path & $s_i-1$ (sum $1$)\end{tabular}"
+        zh = r"\begin{tabular}{ll}道 & $s_i-1$（列和为 $1$）\end{tabular}"
+        self.assertEqual(zh, switch_annotations(en, zh))
+        for wrong in (zh.replace("道", "单条边"), zh.replace("$1$", "$2$")):
+            with self.assertRaises(ValueError):
+                switch_annotations(en, wrong)
+
+
 if __name__ == "__main__":
     unittest.main()

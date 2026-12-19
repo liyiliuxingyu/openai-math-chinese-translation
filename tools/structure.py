@@ -252,6 +252,58 @@ def fourier_sectors(diagram):
         raise ValueError("Fourier sector legend changed")
 
 
+def switch_annotations(source, translated):
+    """0252. Match the six math glosses, citation locators and the four encodings."""
+    labels = {
+        ' is a switch neighbor of ': ' 交换相邻于 ',
+        ' a switch neighbor of ': ' 交换相邻于 ',
+        ' is constant': ' 为常数',
+        ' for every ': ' 对每个 ',
+        'intersection of size one': '交集大小为一',
+        'disjoint': '互不相交',
+    }
+    text = re.compile(r"\\text\{([^{}]*)\}")
+    if [labels.get(x) for x in text.findall(source)] != text.findall(translated):
+        raise ValueError("Switch condition or slice label changed")
+    locators = {
+        'Corollary~10.1': '推论~10.1',
+        'Equation~(1.11)': '式~(1.11)',
+        'Conjecture~1.1': '猜想~1.1',
+        'Theorem~3': '定理~3',
+        'Equation~(3.1)': '式~(3.1)',
+        'Theorems~2 and~7 and Appendix~A': '定理~2 和~7 及附录~A',
+        'Lemma~5.2': '引理~5.2',
+        'Lemmas~18 and~24': '引理~18 和~24',
+        'Section~3.1, Algorithm~1 and Theorem~6': '第~3.1 节、算法~1 及定理~6',
+        'Theorem~5.1': '定理~5.1',
+        'Section~2': '第~2 节',
+        'Section~1.1, Equations~(1.13)--(1.15)': '第~1.1 节，式~(1.13)--(1.15)',
+        'Section~2.3 of the arXiv version': 'arXiv 版第~2.3 节',
+        'Lemma~4.1': '引理~4.1',
+        'Definition~1.1': '定义~1.1',
+        'Section~1.1': '第~1.1 节',
+        'Sections~6.3--6.4': '第~6.3--6.4 节',
+    }
+    cites = re.compile(r"\\cite\[([^\]]*)\]\{([^{}]+)\}")
+    if [(locators.get(" ".join(x.split())), k) for x, k in cites.findall(source)] != cites.findall(translated):
+        raise ValueError("Switch citation locator changed")
+    table = re.compile(r"\\begin\{tabular\}(.*?)\\end\{tabular\}", re.S)
+    terms = {
+        "Internal graph": "内部图", "Extra column": "附加列", "Row sum at $i$": "第 $i$ 行的行和",
+        "Empty": "空图", "None": "无", "A single edge": "单条边", "A path": "道",
+        "A triangle": "三角形", " (sum $2$)": "（列和为 $2$）", " (sum $1$)": "（列和为 $1$）",
+    }
+    rows = [" ".join(x.split()) for x in table.findall(source)]
+    for key, value in terms.items():
+        rows = [x.replace(key, value) for x in rows]
+    if rows != [" ".join(x.split()) for x in table.findall(translated)]:
+        raise ValueError("Triple encoding table changed")
+    # Restore the English article in these two subscripts only after checking the relation.
+    return translated.replace(
+        r"G'\text{ 交换相邻于 }G", r"G'\text{ a switch neighbor of }G"
+    ).replace(r"H\text{ 交换相邻于 }G", r"H\text{ is a switch neighbor of }G")
+
+
 def tensor_labels(source, translated):
     """0251. Keep quantifiers, directions, slot labels and bare stage numbers."""
     labels = {
@@ -1074,6 +1126,11 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"sections/triples.tex", "sections/slice.tex", "sections/exact-sampling.tex"} <= en and name.startswith("sections/"):
+            try:
+                b = switch_annotations(a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if ("sections/04-packing-prices.tex" in en and "sections/07-pivots.tex" in en
                 and "sections/08-reflection.tex" in en and name.startswith("sections/")):
             try:

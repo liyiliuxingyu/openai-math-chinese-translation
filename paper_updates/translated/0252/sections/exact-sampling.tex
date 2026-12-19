@@ -1,0 +1,124 @@
+\section{精确均匀采样}
+\label{sec:exact-sampling}
+
+我们采用 G\"obel、Liu、Manurangsi 和 Pappik~\cite[第~3.1 节、算法~1 及定理~6]{GLMP2024} 的构造，以很小的概率混入残余分布。他们的推论~15 通过转移矩阵的幂计算近似分布。
+列联表采样器~\cite[第~6.3--6.4 节]{OpenAIContingency2026} 也采用了精确列表的方法。
+这里我们直接针对转移概率为有理数的交换链给出列表方法，并建立比特代价的上界。
+
+思路是通常从一个非常精确的有限时刻分布 $p$ 中采样，并在一个很少进入的分支上修正其残余偏差。取适当小的 $\delta>0$，
+将有 $(1-\delta)p\le\pi_d$ 逐点成立。于是
+\[
+ r=\frac{\pi_d-(1-\delta)p}{\delta}
+\]
+是概率分布，而混合分布 $(1-\delta)p+\delta r$ 恰为 $\pi_d$。
+只有在概率为 $\delta$ 的分支上，才枚举状态空间并将 $p$ 列成表，以便从 $r$ 中采样。
+我们将 $\delta$ 取为充分小的指数阶量，使得在期望意义下可以负担这次枚举的代价，同时该链仍能在多项式步数内达到所需精度。
+
+\begin{proof}[推论~\ref{cor:exact-sampling} 的证明]我们采用度向量通常的显式二进制编码，
+各个分量之间用分隔符隔开。令 $n$ 为 $d$ 的分量个数。对 $n<4$，枚举至多 $2^3$ 个简单图，
+保留那些具有指定带标号度数的图。下述无偏整数抽取方法可以从这个大小为常数量级的非空集合中均匀采样。因此下设 $n\ge4$，
+并采用第~\ref{sec:introduction} 节的记号。Havel 的度序列贪心实现过程~\cite{Havel55} 在遇到度数相同的情形时按确定的规则选取，
+可在多项式比特时间内构造出一个图 $G_0\in\Omega_d$。
+
+\paragraph{高精度有理分布。}置
+\begin{equation}\label{exact:parameters}
+\begin{gathered}
+ B=\binom n2,\qquad M=|\Omega_d|\le2^B,\qquad
+ q=12\binom n4,\\
+ D=4B+10,\qquad \delta=2^{-D},\qquad
+ t=\left\lceil\gamma_0^{-1}(B+2D+2)\right\rceil,
+\end{gathered}
+\end{equation}
+其中 $\gamma_0=[24n^2\binom n4]^{-1}$ 取自式~\eqref{mix:gamma}。
+于是 $D=O(n^2)$，$t=O(n^8)$。记 $p_G=P_d^t(G_0,G)$。若 $M>1$，
+由式~\eqref{mix:TV} 得
+\[
+ \|p-\pi_d\|_{\mathrm{TV}}
+ \le\frac12\sqrt M\,e^{-\gamma_0t}
+ \le\frac12\,2^{B/2}e^{-(B+2D+2)}
+ \le2^{-2D}=\delta^2.
+\]
+最后一个不等式由 $2<e$ 及 $B,D\ge0$ 推出。若 $M=1$，则 $p=\pi_d$，故同一个界仍成立。
+将全变差距离的界用于单点事件 $\{G\}$，得到 $p_G\le1/M+\delta^2$。
+由于 $M\delta\le2^{B-D}\le1$，有
+\begin{equation}\label{exact:domination}
+ (1-\delta)p_G
+ \le\frac{1-\delta}{M}+(1-\delta)\delta^2
+ \le\frac1M
+ \qquad(G\in\Omega_d).
+\end{equation}
+式~\eqref{exact:parameters} 中的参数，除了用于分析的量 $M$ 以外，
+都可以由 $n$ 在多项式比特时间内算出。下面的常规采样分支无须知道 $M$。
+
+对不同的 $G,H$，定理~\ref{thm:main} 的证明表明，$qP_d(G,H)$ 在二者由一次交换相邻时为一，否则为零。由行和恒等式得
+\[
+ qP_d(G,G)=q-\bigl|\{H\ne G:H\text{ 交换相邻于 }G\}\bigr|,
+\]
+这也是非负整数。因此 $A=qP_d$ 是非负整数矩阵，每一行之和为 $q$。
+从整数单位点质量 $a^{(0)}$（集中在 $G_0$ 处）出发，定义
+\begin{equation}\label{exact:law}
+ a^{(s+1)}=a^{(s)}A\quad(0\le s<t).
+ \qquad
+ p_G=\frac{a_G^{(t)}}{q^t},
+ \qquad
+ \sum_{G\in\Omega_d}a_G^{(t)}=q^t.
+\end{equation}
+所有分子都是非负整数。
+
+需要时，我们可以将这一分布精确地列成表。枚举全部 $2^B$ 个邻接比特串，仅保留带标号度数为 $d$ 的比特串，
+这样也就算出了 $M$。每次检验度数的比特代价均为多项式量级。对每一对保留下来的图，
+可以在多项式比特时间内检验它们是否由一次交换相邻，并算出 $A$ 的对应元素。
+采用稠密矩阵按式~\eqref{exact:law} 递推，至多使用 $tM^2$ 次整数乘加运算。在第 $s$ 步，
+每个分子和每个由非负项组成的部分和的上界分别为 $q^s$ 和 $q^{s+1}$。因此其比特长度为 $O(t\log q)$，
+即为 $n$ 的多项式量级。例如，采用通常的逐位整数运算法，全部枚举和列表所需的比特运算次数至多为
+\begin{equation}\label{exact:tabulation-cost}
+ 2^{2B}\operatorname{poly}(n)
+\end{equation}
+所枚举的图的全体仅取决于 $n$，与精度参数 $D$ 无关。
+
+\paragraph{精确修正。}先说明算法中通用的基本随机选择方法。给定整数 $K\ge1$，
+为从 $\{0,\ldots,K-1\}$ 中均匀抽取一个元素，
+生成 $\lceil\log_2 K\rceil$ 个相互独立的无偏比特，若得到的整数至少为 $K$，就重新抽取。
+对 $K=1$ 无须使用比特。每次尝试成功的概率大于 $1/2$，其中若所给整数是二的幂，成功的概率为一。这样抽取是精确的，
+几乎必然终止，尝试次数的期望小于二。每次尝试的比特代价是 $\log(K+1)$ 的多项式量级。
+
+另取 $D$ 个新的无偏比特。若它们不全为零，就恰好运行 $t$ 步，所用的链是 $P_d$，起始图是 $G_0$，并输出所得的图。
+每一步用一个比特决定是否停留，并用上面的整数抽取方法均匀选择一个四元顶点集及六个有序匹配对之一。选取四元集时，
+可以按它在字典序列表中的序号反求该集合，所需比特时间为多项式量级。这样便精确地实现了 $P_d$。这一分支的输出分布为 $p$，
+几乎必然终止，且期望比特代价为多项式量级。
+
+若这 $D$ 个比特全为零，则进行上述精确列表，并记 $a_G=a_G^{(t)}$。构造整数权重
+\begin{equation}\label{exact:weights}
+ w_G=2^Dq^t-M(2^D-1)a_G,
+ \qquad
+ \sum_{G\in\Omega_d}w_G=Mq^t.
+\end{equation}
+由式~\eqref{exact:domination} 知这些权重非负，求和时用到了 $\sum_Ga_G=q^t$。
+其比特长度为 $O(D+t\log q+\log M)$，仍是 $n$ 的多项式量级。
+从 $\{0,\ldots,Mq^t-1\}$ 中均匀抽取一个整数，在由权重 $w_G$ 累加划分的各区间中，
+选出该整数所在的区间。这样便精确地从如下概率分布采样。
+\[
+ r_G=\frac{w_G}{Mq^t}
+     =\frac{1/M-(1-\delta)p_G}{\delta}.
+\]
+决定分支之后的每次抽取都使用新的随机比特。修正分支的概率为 $\delta$，因此输出分布为
+\begin{equation}\label{exact:mixture}
+ (1-\delta)p_G+\delta r_G=\frac1M
+ \qquad(G\in\Omega_d).
+\end{equation}
+所以输出恰好服从均匀分布。
+
+\paragraph{比特代价与终止性。}修正分支上的每次枚举和整数计算都是有限的。所有拒绝采样都几乎必然终止，
+而在任一分支上都只调用有限次这样的采样。因此整个算法几乎必然终止。预处理、分支选择及常规分支的期望比特代价均为多项式量级。
+由式~\eqref{exact:tabulation-cost}，
+修正分支的条件期望代价至多为 $2^{2B}\operatorname{poly}(n)$，这包括最后的精确整数抽取与累加扫描。
+该分支对无条件期望的贡献为
+\[
+ \delta\,2^{2B}\operatorname{poly}(n)
+ =2^{-2B-10}\operatorname{poly}(n)
+ \le\operatorname{poly}(n).
+\]
+所有循环、图检验和整数计算均由同一个算法规定，且输入中显式列出了 $n$ 个度数。
+因此所得期望比特代价的上界是输入长度的一个固定多项式。修正分支可能花费指数时间，拒绝采样的次数也具有无界尾部。
+结论给出的是期望上界，并未断言每次执行都具有多项式上界。
+\end{proof}
