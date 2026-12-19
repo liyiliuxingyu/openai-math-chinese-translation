@@ -1,7 +1,7 @@
 """Check a parallel LaTeX tree (paper.tex or main.tex -> main.tex).
 
 Python 3.11+. This checks structure, not translation quality or proof validity.
-Supports inline thebibliography (0128, 0129, 0132) and plain, abbrv, amsplain, plainnat, alpha and alphaurl BibTeX (0130–0131, 0133–0135).
+Supports inline thebibliography (0128, 0129, 0132) and plain, abbrv, amsplain, abbrvnat, plainnat, alpha and alphaurl BibTeX (0130–0131, 0133–0135).
 For the latter, archive main.bbl from the original and append Chinese titles
 to its entries in references.tex. CI should regenerate the bbl independently.
 Source and translation must keep the same blank-line paragraph boundaries.
@@ -173,6 +173,27 @@ def numeric_cells(s):
 
 
 def features(s):
+    s = s.replace(r"\text{单指标情形}", r"\text{for a singleton}")
+    s = s.replace(r"\text{其他情形}", r"\text{otherwise}")
+    # 0241 labels attached to paths (without a standalone \node).
+    for zh, en in (
+            (r"\text{ 对第 $j$ 层的每个顶点 }", r"\text{ for every level-$j$ vertex }"),
+            (r"\text{次数 }", r"\text{degree }"),
+            (r"\text{ 的部分，取自 }", r"\text{ part of }"),
+            (r"\text{ 在层次 }", r"\text{ at level }"),
+            (r"\text{ 被占用}", r"\text{ occupied}"),
+            (r"\text{ 为强制选取的非叶顶点}", r"\text{ forced nonleaf}"),
+            (r"\text{额外的叶 }", r"\text{extra leaves }"),
+            (r"\text{ 合法的根}", r"\text{ valid root}"),
+            (r"\text{强制标号}", r"\text{forced labels}"),
+            (r"\text{合法，层次为 }", r"\text{valid at level }"),
+            (r"\text{ 合法}", r"\text{ valid}"),
+            (r"\text{合法的强制标号}", r"\text{valid forced labels}"),
+            (r"\text{当 }", r"\text{when }"),
+            (r"{对隐藏比特取平均}", r"{average hidden bits}"),
+            (r"{$2^b$ 个选定的叶子（图示 $b=3$）}", r"{$2^b$ selected leaves ($b=3$ shown)}"),
+            (r"{中间一半的平台上 $V_I=V_G$}", r"{middle-half plateau: $V_I=V_G$}")):
+        s = s.replace(zh, en)
     # 0237: English/Chinese words in edges and math annotations, retaining every endpoint and formula.
     for zh, en in (
         (r"\text{对每个与 \(U\) 相接的箱}", r"\text{for every bin with a \(U\)-contact}"),
@@ -673,7 +694,7 @@ def compare(original, translated, *, pending=()):
         bibfile = bib[1] + ".bib"
         styles = re.findall(r"\\bibliographystyle\{([^}]+)\}", main_source)
         if len(styles) != 1 or (styles[0],bib[1]) not in {
-            ("alpha","references"), ("alphaurl","references/references"), ("amsplain","references/references"), ("amsplain","references"), ("abbrv","references"), ("plain","references"), ("plain","refs"), ("plain","references/literature"), ("plain","refs/sources"), ("plainnat","references"), ("plainnat","bibliography")
+            ("alpha","references"), ("alphaurl","references/references"), ("amsplain","references/references"), ("amsplain","references"), ("abbrv","references"), ("plain","references"), ("plain","refs"), ("plain","references/literature"), ("plain","refs/sources"), ("abbrvnat","references"), ("plainnat","references"), ("plainnat","bibliography")
         }:
             raise ValueError("Unexpected BibTeX style or bibliography path")
         style = styles[0]
@@ -780,6 +801,9 @@ def compare(original, translated, *, pending=()):
             b = b.replace(listing + "{../../original/0136/verification/verify.py}",
                           listing + "{../verification/verify.py}")
         if name == "preamble.tex":
+            if re.findall(r"\\usepackage\[[^]]*\]\{natbib\}", a) != re.findall(
+                    r"\\usepackage\[[^]]*\]\{natbib\}", b):
+                errors.append([name, "natbib options changed"])
             # A system pdfTeX character map has no XeTeX counterpart.
             # 0234: the pdfTeX system glyph map and the title-only
             # center environment are replaced by ctexart's title.
@@ -833,8 +857,8 @@ def compare(original, translated, *, pending=()):
                     a = a.replace(r"\bibliography{" + bib[1] + "}", r"\bibliography{references}")
                 if bib[1] == "refs":
                     a = a.replace(r"\bibliography{refs}", r"\bibliography{references}")
-                if style == "plainnat":
-                    a = a.replace(r"\bibliographystyle{plainnat}", r"\bibliographystyle{plain}")
+                if style in {"plainnat", "abbrvnat"}:
+                    a = a.replace(r"\bibliographystyle{" + style + "}", r"\bibliographystyle{plain}")
                     if re.findall(r"\\usepackage\[[^]]*\]\{natbib\}",pa) != re.findall(r"\\usepackage\[[^]]*\]\{natbib\}",pb):
                         errors.append([name,"natbib options changed"])
                 if style == "abbrv" and bib[1] == "references":
@@ -932,10 +956,10 @@ def compare(original, translated, *, pending=()):
                                   r"\addcontentsline{toc}{section}{References}", 1)
                 if x.strip() != y:
                     errors.append([name, idx, "original citation altered"])
-            elif name.endswith(".bbl") and idx == 1 and style == "plainnat":
-                # plainnat supplies the URL/DOI definitions before item 1.
+            elif name.endswith(".bbl") and idx == 1 and style in {"plainnat", "abbrvnat"}:
+                # natbib supplies the URL/DOI definitions before item 1.
                 if x != y or not x.startswith(r"\begin{thebibliography}"):
-                    errors.append([name, idx, "plainnat bibliography preamble altered"])
+                    errors.append([name, idx, "natbib bibliography preamble altered"])
             elif not HAN.search(y) and x.strip() != y.strip() and re.search(r"[A-Za-z]{4}", x):
                 errors.append([name, idx, "missing Chinese prose"])
             elif (x == y and any(x in code for code in source_code)):

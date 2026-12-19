@@ -1,0 +1,310 @@
+\section{一个放大块中的词与重叠量}
+\label{sec:block}
+
+现在我们由前一对预言机构造一对更长的词。本节定义嵌套词，并证明两侧的重复段所需的相邻次幂重叠量估计。
+第~\ref{sec:layout} 节构造对这些词的观测，
+第~\ref{sec:coefficients} 节证明相应的得分估计。
+
+\begin{proposition}[一个放大块]
+\label{prop:block}
+对第~\ref{sec:scales} 节的参数，设 $1\le i\le D$，
+并假设一个第 $(i-1)$ 层的词对满足定义~\ref{def:invariant}，
+其中所用的常数为 $C,\omega,M_B$。置
+\[
+ C'=\max\{C,C_{\rm abs}/\omega\}.
+\]
+ 将 $C$ 换成 $C'$ 后，输入词对仍然符合要求，而且存在一个第 $i$ 层的词对，
+用同一组常数 $C',\omega,M_B$ 满足该定义，并且有
+\[
+ d_i=d_{i-1}+(b_i-1)/4-.05,
+ \qquad E_i\le\Delta+(\ell_i/\ell_{i-1})E_{i-1}.
+\]
+ 此前使用 $C$ 构造的每一层在改用 $C'$ 后也仍然符合要求，后面的各块将继续使用这个放大后的值。在所述的联合渐近情形下，结论关于所有层一致。
+\end{proposition}
+
+在证明中固定 $i$。数值 $C'$ 满足引理~\ref{lem:lift} 的假设。将 $C$ 换成 $C'$ 后，
+此前所有计数上界仍然成立，因为相应的指数 $2Bh+M_B$ 在层次 $h\ge0$ 上非负，
+而计数下界、得分和投影误差都不涉及 $C$。放大后的常数仍只依赖于 $\delta$，
+且满足 $\log C'=O(\Lambda)$。从现在起用 $C$ 表示 $C'$，
+在下文构造的计数及后面的各块中都采用这个放大后的共同常数。
+
+简记
+\[
+\begin{gathered}
+ b=b_i,\quad N=N_i,\quad d=d_{i-1},\quad d'=d_i,\\
+ x=x_{i-1},\quad y=y_{i-1},\quad \ell=\ell_{i-1},\quad k=k_{i-1}.
+\end{gathered}
+\]
+ 在这个块内，用 $a_0=a_0(b)$ 表示式\eqref{eq:contraction-exponent} 所定义的收缩指数。
+于是 $\ell\in[N^{a_0}/2,N^{a_0}]$。由于 $r_i\le r_{i-1}$，原有得分满足
+\begin{equation}\label{eq:old-score}
+ \left\|\frac{d\nu_{i-1}}{d\mu_{i-1}}-1\right\|_{L^{r_i}(\mu_{i-1})}^2
+       \le N^{-a_0d}.
+\end{equation}
+
+\subsection{嵌套的带符号词}
+
+两个新词在 $b$ 个深度上将采用同一嵌套模式。选取固定的次数截断值和抵消阶数如下
+\[
+ r_*=2^{10B+40},\qquad
+ s_*=\left\lceil100(d_D+r_*+B+10)/\epsilon\right\rceil,
+ \qquad L=2^{s_*}.
+\]
+ 令 $\mathcal I=\{0,\ldots,L-1\}$，并如下定义符号
+\[
+ \sum_{a\in\mathcal I}\sigma_a z^a
+       =\prod_{v=0}^{s_*-1}(1-z^{2^v}).
+\]
+ 将 $\sigma_a$ 在 $\mathcal I$ 之外补零延拓，
+并置 $\chi={\bf1}_{\mathcal I}$。阶数 $s_*=O_B((D+1)^2)$ 足够大，
+在每个块中都能用于下文的带符号平滑。由引理~\ref{lem:scale-margins} 一致地得到
+\begin{equation}\label{eq:block-losses}
+\begin{gathered}
+ L^{O_B(r_*B)}=N^{o(\epsilon)},\\
+ \exp\bigl(O_B((s_*+1)^2+(s_*+1)(D+1)\Lambda)\bigr)
+       =N^{o(\epsilon)}.
+\end{gathered}
+\end{equation}
+ 这里及下文中，固定深度的常数可以依赖于 $B$。
+
+从 $U_0^+=x$ 和 $U_0^-=y$ 出发，两者的长度都是 $S_0=\ell$，重叠量对应的计数为 $h_0=k$。
+一旦选定正整数 $P_j$，就按如下方式构造 $U_j^\tau$，其中 $\tau\in\{+1,-1\}$。
+将 $P_j$ 个第 $(j-1)$ 层的原子依次相连。一般取类型 $+$，
+但在标号为 $\lfloor P_j/2\rfloor+a$（其中 $a\in\mathcal I$）的地方取类型 $\tau\sigma_a$。
+我们在下文选取计数，使得这些标号落在 $[1,P_j]$ 内。公共长度为
+\[
+ S_j=P_jS_{j-1}.
+\]
+ 两个词互不相同，因为在模式中的标号处，它们的原子类型不同，而原子等长使得我们能够按固定方式分解，回到彼此不同的原有词。
+
+\subsection{词的大小、窗口和配对计数}
+
+以 $N^{a_j}$ 表示第 $j$ 层的一个词的目标长度。那么它约含 $N^{a_j-a_{j-1}}$ 个下一层的原子。
+用于产生重叠的块将含有 $h_{j-1}$ 个这样的原子，
+其中 $h_{j-1}$ 与相应的词长 $N^{a_{j-1}}$ 相差一个受控的信道因子。
+为留下约 $N^\epsilon$ 对块，按下式选取其余指数
+\[
+ a_j(b)=2a_{j-1}(b)+\epsilon\quad(1\le j\le b).
+\]
+ 这一递推式和式\eqref{eq:contraction-exponent} 给出以下恒等式
+\begin{equation}\label{eq:local-exponents}
+ a_j(b)=(1+\epsilon)2^{j-b}-\epsilon\quad(0\le j\le b),
+ \qquad a_b(b)=1.
+\end{equation}
+ 在这个放大块的其余部分中，$a_j$ 是 $a_j(b)$ 的简写。
+
+一个第 $j$ 层的子窗口将包含 $T_j$ 个第 $(j-1)$ 层的原子。定义
+\[
+ \kappa_j=a_{j-1}-3(2^j-1)\epsilon,
+ \qquad T_j=4\left\lfloor N^{\kappa_j}/4\right\rfloor
+       \quad(1\le j\le b).
+\]
+ 对于充分大的实例，各 $\kappa_j$ 一致为正，这在整个块中成立。由式\eqref{eq:local-exponents} 直接得到
+\begin{equation}\label{eq:kj}
+\begin{aligned}
+ 2\kappa_j-\kappa_{j+1}-\epsilon&=\epsilon\quad(1\le j<b),\\
+ \kappa_b&>\epsilon,\qquad
+ \kappa_j<a_{j-1}<a_j-a_{j-1}\quad(1\le j\le b).
+\end{aligned}
+\end{equation}
+ 第一个恒等式使得 $T_j$ 大于如下典型位移，
+即由 $T_{j+1}$ 组、每组约 $N^\epsilon$ 个均匀随机比特所产生的位移。窗口宽度的平方除以这个比特数，
+所得量的阶为 $N^\epsilon$。其余不等式为各个窗口在相应的词内留出了空间。我们还有
+\begin{equation}\label{eq:power_gap}
+ \sum_{j=1}^b\kappa_j<1,
+\end{equation}
+ 因为 $\kappa_j<a_{j-1}<2^{j-1-b}$。这将给出观测树的顶点数上界。
+
+对 $1\le j<b$，选取
+\[
+\begin{aligned}
+ P_j&=\left\lfloor N^{a_j}/S_{j-1}\right\rfloor,
+ &h_j&=\lceil C h_{j-1}P_j\rceil,\\
+ t_j&=2\left\lfloor P_j/[100(2h_{j-1}+1)]\right\rfloor.
+\end{aligned}
+\]
+ 对根，选取
+\[
+\begin{aligned}
+ J&=\left\lfloor\frac{\lfloor N/S_{b-1}\rfloor-T_b}
+                         {2h_{b-1}+1}\right\rfloor,
+ &P_b&=J(2h_{b-1}+1)+T_b,\\
+ h_b&=\lceil C h_{b-1}P_b\rceil.
+\end{aligned}
+\]
+ 计数 $t_j$ 和 $J$ 分别是用于局部位移和外层位移的成对块的对数。
+因子 $2$ 和 $4$ 出现在这些计数以及 $T_j$ 的定义中， 保证了分割所需的奇偶性和整除性。
+
+在使用这些词之前，先记下关于大小的推论。对 $j<b$，向下取整所损失的长度至多为 $S_{j-1}=o(N^{a_j})$，因此
+\[
+ S_j\in[N^{a_j}/2,N^{a_j}],\qquad
+ P_j\asymp N^{a_j-a_{j-1}},\qquad T_j=o(P_j).
+\]
+ 重叠量所对应的计数仍在声明的一致界内。事实上，由归纳有 $h_j\ge S_j$，且
+\[
+ \frac{h_j}{S_j}\le C\frac{h_{j-1}}{S_{j-1}}+1
+       \le C^2\frac{h_{j-1}}{S_{j-1}}
+\]
+ 因为 $h_{j-1}/S_{j-1}\ge1$ 且 $C>2$。从第 $(i-1)$ 层的界出发得到
+\begin{equation}\label{eq:nested-counts}
+ S_j\le h_j\le C^{2B(i-1)+M_B+2j}S_j
+             \le C^{2Bi+M_B}S_j\quad(0\le j\le b),
+\end{equation}
+ 特别地，计数中额外的因子至多为 $\exp(O_B((D+1)\Lambda))$。
+
+将这些界用于 $t_j$ 和 $J$ 的定义，得到
+\begin{equation}\label{eq:scale_t}
+ e^{-O_B((D+1)\Lambda)}N^\epsilon\le t_j\le O(N^\epsilon)
+       \quad(1\le j<b),
+\end{equation}
+ 对 $J$ 也有同样的上下界。所有这些计数都一致地趋于无穷。在根处，$J=o(T_b)$，这是因为 $\kappa_b>\epsilon$，且有
+\[
+ N-S_b=O((h_{b-1}+1)S_{b-1})
+ \le N^{2a_{b-1}+o(\epsilon)}
+ =N^{1-\epsilon+o(\epsilon)}=o(N).
+\]
+ 这里，计数的额外开销为 $N^{o(\epsilon)}$，
+这是由式\eqref{eq:uniform-absorption} 得到的，
+而 $2a_{b-1}=1-\epsilon$ 则由式\eqref{eq:local-exponents} 得到。
+因而还有 $S_b\in[N/2,N]$。在式中从 $\kappa_b>\epsilon$ 出发反向递推，
+见式\eqref{eq:kj}，就得到 $\kappa_j>\epsilon$ 在每个深度都成立。因此，
+由一致损失界式\eqref{eq:block-losses} 一致地得到 $L=o(T_j)$ 和 $L=o(P_j)$，
+所以可容纳上文使用的全部模式标号。取
+\[
+ x_i=U_b^+,\qquad y_i=U_b^-,\qquad \ell_i=S_b,\qquad k_i=h_b.
+\]
+
+下面的估计量化了隐藏的二项偏移量所提供的平滑作用。我们将在前面的重叠量比较及得分的主要证明中用到它。在这些应用中，
+局部参数 $m$ 取配对计数 $J$ 或 $t_j$ 中的一个，
+而 $g$ 是实际隐藏的取向试验的次数。\begin{lemma}[带符号的二项平滑]
+\label{lem:binomial-smoothing}
+设 $\sigma$ 为上述阶数为 $s_*$ 的 Prouhet--Thue--Morse 序列。
+设 $\pi$ 是成功概率为二分之一的二项分布的概率质量函数经整数平移或反射而得的，
+试验次数为 $g\ge c_0\omega^2m$，其中 $c_0>0$ 为绝对常数，且像构造中那样有 $m\to\infty$。
+则
+\begin{align}
+ \|\sigma*\pi\|_\infty
+ &\le \exp(O((s_*+1)^2+(s_*+1)\Lambda))\,
+       m^{-(s_*+1)/2},\nonumber\\
+ \|\sigma*\pi\|_2^2
+ &\le \exp(O((s_*+1)^2+(s_*+1)\Lambda))\,
+       m^{-s_*-1/2},\qquad
+ \|\pi\|_\infty\le O(\omega^{-1}m^{-1/2}).\label{eq:sig_conv}
+\end{align}
+ 各范数采用整数集上的计数测度，隐含常数可以依赖于 $c_0$。
+\end{lemma}
+
+\begin{proof}
+平移和反射不影响这些估计。对于前两个估计，使用 Fourier 反演与 Parseval 等式。在 $[-\pi,\pi]$ 上，
+符号序列的变换的模至多为 $2^{s_*(s_*-1)/2}|z|^{s_*}$，
+而二项分布的变换的模至多为 $e^{-cgz^2}$。高斯积分除贡献 $g$ 的一个幂以外，
+还贡献一个因子 $\exp(O((s_*+1)\log(s_*+1)))$。
+最后一个估计是由 Stirling 公式得到的二项分布最大点质量界。
+\end{proof}
+
+\subsection{各个嵌套原子的重叠量}
+\label{sec:side-overlap}
+
+\begin{lemma}[嵌套原子的重叠量]
+\label{lem:nested-overlap}
+在命题~\ref{prop:block} 的输入假设下，上文构造的词和计数对每个 $1\le j\le b$ 都满足
+\[
+ \ov\bigl(\Tr((U_j^+)^{h_j}),\Tr((U_j^+)^{h_j+1})\bigr)\ge\omega.
+\]
+\end{lemma}
+
+\begin{proof}
+由原有得分和两个投影误差得到
+\begin{equation}\label{eq:old_H}
+ H^2(\Tr(x),\Tr(y))\le O(N^{-a_0d}+E_{i-1}).
+\end{equation}
+ 事实上，得分给出了原有预言机分布之间 Hellinger 距离平方的上界，
+先用压缩性再用 Hellinger 距离的三角不等式就可处理两个投影误差。
+
+为对 $j$ 作归纳，假设在第 $j-1$ 层重叠量的论断成立。当 $j=1$ 时，它就是输入不变量。
+在引理~\ref{lem:lift} 中取基础词为 $U_{j-1}^+$，重叠量对应的计数为 $h_{j-1}$，
+复制次数为 $P_j$，并取 $F=h_j\ge C h_{j-1}P_j$。于是得到重叠量至少为 $2/3$，
+这里比较的是通过反复连接 $P_j$ 个 $U_{j-1}^+$ 的副本所得的两个纯重复词。
+将一个这样的长为 $S_j$ 的单元换成 $U_j^+$，至多改变 $L$ 个下一层的原子。因此，
+对 $h_j$ 或 $h_j+1$ 个重复单元，以 Hellinger 距离平方计的替换代价至多为
+\begin{equation}\label{eq:nested-replacement}
+ (h_j+1)L\,H^2(\Tr(U_{j-1}^+),\Tr(U_{j-1}^-)).
+\end{equation}
+
+深度安排中的两个阶段给出了这里所需的余量。
+由式\eqref{eq:local-exponents} 及 $\epsilon$ 的选取，
+当 $b=2$ 且 $d\ge2.20$ 时，有
+\begin{equation}\label{eq:b2gap}
+ a_0d-a_1>.03,\qquad 2a_0d>1.06.
+\end{equation}
+ 对 $i>j_0$，有 $b=B$ 且 $d\ge2^B+2.20$，得到
+\begin{equation}\label{eq:bbgap}
+ a_0d>1+2^{-B}.
+\end{equation}
+ 例如，在作 $\epsilon d$ 的修正之前，前两个左端分别至少为 $.05$ 和 $1.10$，
+最后一个左端至少为 $1+2.20\,2^{-B}$。
+由界 $d\le2.20+(B/4)D$ 及 $\epsilon=2^{-4B-100}/(D+1)$ 可知，
+所列的余量一致地得到保留。
+
+在满足 $i>j_0$ 的块中，两个第 $(j-1)$ 层的原子至多在 $L^{j-1}$ 个原有原子上不同。因此，
+由张量化、连接及式\eqref{eq:old_H}，
+可将式\eqref{eq:nested-replacement} 估计为 $o(1)$。
+这里利用了式\eqref{eq:bbgap}、$h_j\le e^{O_B((D+1)\Lambda)}N$、$L^b=N^{o(\epsilon)}$ 及 $E_{i-1}\le n(D+1)\Delta$。
+在预备块中，$b=2$。当 $j=1$ 时，
+同一论证使用 $h_1\le e^{O_B((D+1)\Lambda)}N^{a_1}$ 及式\eqref{eq:b2gap} 中的第一个不等式。
+当 $j=2$ 时，我们需要更精细的比较
+\begin{equation}\label{eq:side_refine}
+ H^2(\Tr(U_1^+),\Tr(U_1^-))
+ \le N^{-2a_0d+o(\epsilon)}+O(P_1E_{i-1}+\Delta),\qquad b=2.
+\end{equation}
+ 于是由式\eqref{eq:b2gap} 中的第二个不等式，
+式\eqref{eq:nested-replacement} 在根处也是 $o(1)$。
+
+为证明式\eqref{eq:side_refine}，报告一个由 $T_1$ 个彼此分开的原有预言机输出组成的窗口。
+它的名义起点位于 $A=\lfloor(P_1-T_1)/2\rfloor$ 个原有原子之后。
+在窗口前后放置 $t_1$ 对纯 $x$ 块，相应计数为 $h_0+E,h_0+1-E$，其中 $E$ 是相互独立的均匀随机比特。
+对输入的重叠量采用成对标志构造。在两侧用纯 $x$ 剩余段补足，计数为
+\[
+ A-t_1(h_0+1/2),\qquad P_1-T_1-A-t_1(h_0+1/2).
+\]
+ 这些都是非负整数。各块及剩余段都有固定的相对标号，每一段都报告一条不作分隔的普通迹，连同相应的标志和任何已揭示的比特。
+窗口起点的位移 $V$ 等于这 $t_1$ 个比特之和减去 $t_1/2$，故 $|V|\le t_1/2=o(T_1)$。
+因此每个模式标号都落在窗口内。
+
+给定取向比特后，对 $T_1$ 个窗口输出进行抽样，使它们彼此独立，并独立于两侧的所有标志和输出。按相应序位上的原子类型，
+使用 $\mu_{i-1}$ 对应于 $x$ 原子，使用 $\nu_{i-1}$ 对应于 $y$ 原子。在窗口内，
+报告原有预言机的输出及其相对序位，不报告绝对起点或类型标号。对这些输出独立地应用 $\mathcal K_{i-1}$，
+再按安排好的次序连接。给定取向比特后，对标志取平均就得到其余各部分精确且相互独立的迹分布。因此，在两种假设下，
+公共投影都以至多 $T_1E_{i-1}$ 的误差逼近真实的迹。
+
+除去概率为 $o(\Delta)$ 的侧面元数据，至少有 $\omega^2t_1/2$ 个取向被隐藏，
+这是由二项分布的集中性和式\eqref{eq:scale_t} 得到的。
+给定这样的元数据，$V$ 就是试验次数为这一数目的均匀二项随机变量经平移所得的随机变量。
+相对于 $Q=\mu_{i-1}^{\otimes T_1}$，令 $G_+,G_-$ 表示窗口输出的条件密度。对固定的 $V$，
+先在不同位置取至多 $L$ 个因子 $1+Z$ 的乘积，再对 $V$ 取平均，即得到每个密度，其中 $Z$ 是原有得分。
+引理~\ref{lem:moment} 对其次数为 $r$ 的齐次部分给出如下 $L^{r_i}(Q)$ 范数平方的上界
+\[
+ (C_1r_i)^{2r}N^{-a_0dr}\binom Lr.
+\]
+ 由凸性，可以对 $V$ 取平均而保持同样的界。对几何级数求和得到
+\[
+ \|G_\pm-1\|_{r_i}\le N^{-a_0d/2+o(\epsilon)},
+\]
+ 且次数至少为二的各项之和的范数平方至多为 $N^{-2a_0d+o(\epsilon)}$。在 $G_+-G_-$ 中，
+单指标系数数组在相差正负号的意义下是 $\sigma$ 与 $V$ 的分布的卷积。
+式~\eqref{eq:sig_conv} 和式\eqref{eq:scale_t} 对它的平方和给出的界足够强，使得
+\[
+ \|G_+-G_-\|_{r_i}^2\le N^{-2a_0d+o(\epsilon)};
+\]
+ 事实上，$t_1^{-s_*}\le N^{-\epsilon s_*}
+\exp(O_B((D+1)s_*\Lambda))$。
+
+在元数据典型时，由与引理中相同的矩论证知，区域 $G_+<1/2$ 在两种分布下的质量都是 $o(\Delta)$，
+见引理~\ref{lem:clipping}。在其补集上，密度差的平方给出 Hellinger 距离的界。
+再计入非典型元数据及投影误差，就证明了式\eqref{eq:side_refine}，
+其中固定的数值因子都吸收到了 $o(\epsilon)$ 中。
+因而式\eqref{eq:nested-replacement} 中的所有替换代价都是 $o(1)$。
+纯重复串的重叠量 $2/3$ 至多损失两次替换的全变差之和，仍然大于 $\omega<1/8$。这就完成了关于重叠量的归纳。
+\end{proof}
+
+现在，在每个嵌套深度上都有了观测所需的词、计数及重叠量。下一节将用两侧配成对的重复段来隐藏各模式的相对位置。

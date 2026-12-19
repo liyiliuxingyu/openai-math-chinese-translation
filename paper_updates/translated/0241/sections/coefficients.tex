@@ -1,0 +1,365 @@
+\section{似然的抵消和强制选取的二叉子树}
+\label{sec:coefficients}
+
+固定命题~\ref{prop:block} 中的放大块。
+对每个有正概率的确切取值 $\mathfrak d$（报告 $D_0$ 见第~\ref{sec:metadata} 节），
+记 $\E_{\mathfrak d}$ 为固定这一报告时对其余隐藏比特所取的期望。这个期望包含布局失败的情形，
+并未以 $\mathcal F$ 为条件。报告空间可数，故有正概率的取值承载了它的全部概率质量。
+
+令 $\mathcal L$ 为叶集，并采用条件参考分布
+\[
+ Q=\mu_{i-1}^{\otimes\mathcal L}.
+\]
+ 对 $v\in\mathcal L$，令 $Z_v$ 为该坐标处原有的似然得分。在 $Q$ 下，这些变量相互独立、均值为零，
+且有 $\|Z_v\|_{r_i}^2\le N^{-a_0d}$，见式\eqref{eq:old-score}。给定比特，
+类型 $-1$ 的叶的密度为 $1+Z_v$，类型 $+1$ 的叶的密度为一。因此两个条件替代密度为
+\begin{equation}\label{eq:conditional-densities}
+ G_\pm=\E_{\mathfrak d}\prod_{v\in\mathcal L}
+       \left(1+\frac{1-\tau_v^\pm}{2}Z_v\right).
+\end{equation}
+ 对每个有正概率的 $\mathfrak d$，这些密度的积分都为一，因为它们是乘积概率分布的混合。$\tau$ 的上标记录根的类型。
+
+\begin{lemma}[条件得分的增益]
+\label{lem:tree-score}
+对元数据的每个确切的典型值 $\mathfrak d$，式\eqref{eq:conditional-densities} 中的密度满足
+\[
+ \|G_+-G_-\|_{L^{r_i}(Q)}^2\le N^{-d'-.01}.
+\]
+ 这一界关于 $\mathfrak d$ 和放大块所在的层次 $i$ 一致。
+\end{lemma}
+
+现在固定一个典型的 $\mathfrak d$ 来证明该引理。
+
+\subsection{由输入得分处理高次项}
+
+固定比特时，每个第一层窗口至多有 $L$ 个负型叶，因为负类型仅能出现在其模式的支集上。
+这样的窗口有 $\prod_{j=2}^bT_j$ 个。即使布局失败，这一点仍成立，因此在固定比特时的任一密度中，
+因子 $1+Z_v$ 的数目至多为
+\[
+ L\prod_{j=2}^bT_j.
+\]
+ 原有得分与这一可能位置数之间的余量为
+\begin{equation}\label{eq:score-gap}
+ \lambda_d:=a_0d-\sum_{j=2}^b\kappa_j>8g_B(d+1),
+ \qquad g_B:=2^{-4B-10}.
+\end{equation}
+ 这里就要按先前所说用到深度安排的两个阶段。
+因为 $\sum_{j=2}^b\kappa_j<1-2^{1-b}$ 且 $a_0\ge2^{-b}-\epsilon$，
+所以当 $b=2$ 且 $d\ge2.20$ 时，
+\[
+ \lambda_d>d/4-1/2-\epsilon d.
+\]
+ 在预备阶段之后，当 $b=B$ 时，$d\ge2^B+2.20$，并且
+\[
+ \lambda_d>2^{-B}(d-2^B+2)-\epsilon d.
+\]
+ 在每种情形中，正的部分都等于一个只依赖于 $B$ 的固定正常数乘以 $d+1$。
+按照 $g_B$ 和 $\epsilon$ 的选取，式\eqref{eq:score-gap} 的界一致成立。
+
+固定比特时，由引理~\ref{lem:moment}，对任一密度，用 $L^{r_i}(Q)$ 范数衡量其 $r$ 次齐次部分时，范数的平方至多为
+\[
+ (C_1r_i)^{2r}N^{-a_0dr}
+       \binom{L\prod_{j=2}^bT_j}{r}
+ \le \bigl(N^{-\lambda_d+o(\epsilon)}\bigr)^r.
+\]
+ 由凸性可以在此界下对比特取平均。利用式\eqref{eq:score-gap}，对各范数按几何级数求和，得到
+\begin{equation}\label{eq:tree_high}
+ \|G_\pm-1\|_{r_i}\le N^{-g_B},\qquad
+ \|\text{次数 }\ge r_*\text{ 的部分，取自 }G_\pm\|_{r_i}^2
+       \le N^{-d'-1}.
+\end{equation}
+ 对第二个不等式，$r_*g_B(d+1)>d'+3$ 留出了所需的余量。现在只剩下固定的次数 $1\le r<r_*$。
+
+\subsection{固定的系数及其奇偶项}
+
+固定这样的次数 $r$ 及一个由叶组成的子集 $\mathcal S$，其大小为 $r$。它在 $G_+-G_-$ 中的系数为
+\begin{equation}\label{eq:fixed-coefficient}
+ c(\mathcal S)=\E_{\mathfrak d}\left[
+       \prod_{v\in\mathcal S}\frac{1-\tau_v^+}{2}
+       -\prod_{v\in\mathcal S}\frac{1-\tau_v^-}{2}\right].
+\end{equation}
+ 引理~\ref{lem:moment} 将该次部分的范数平方的估计归结为
+\begin{equation}\label{eq:degree-reduction}
+ \left\|\sum_{|\mathcal S|=r}c(\mathcal S)
+       \prod_{v\in\mathcal S}Z_v\right\|_{r_i}^2
+ \le (C_1r_i)^{2r}N^{-a_0dr}
+       \sum_{|\mathcal S|=r}|c(\mathcal S)|^2.
+\end{equation}
+ 为估计右端，在固定比特和固定的叶相对标号下展开被积函数，然后才对选取的每一项取平均。
+若一个顶点是 $\mathcal S$ 中某个叶的祖先（包括该叶自身），就称它被占用。
+
+对顶点 $I$ 及其子结点的一个标号 $h$，记
+\[
+ \xi_{I,h}=\begin{cases}h-X,&I=\varnothing,\\
+ h-w_j+Y_I,&I\text{ 在层次 }j<b,
+ \end{cases}
+ \qquad \chi_{Ih}=\chi(\xi_{I,h}),\quad
+ \sigma_{Ih}=\sigma_{\xi_{I,h}}.
+\]
+ 对被占用的顶点 $I$，令 $F_I(t)$ 表示其传入类型为 $t\in\{-1,1\}$ 时，下方选定的叶所作的贡献。
+在有 $m_I$ 个选定子结点的第一层顶点处，由类型规则得到已经作过抵消的表达式
+\begin{equation}\label{eq:coefficient-base}
+ F_I(t)=2^{-m_I}\prod_{h:\,Ih\in\mathcal S}
+       (\chi_{Ih}-\sigma_{Ih}t).
+\end{equation}
+ 特别地，每个选定的叶都贡献一个模式因子。在更高层的被占用顶点处，选定叶的乘积按各子树分解，得到代数递推式
+\begin{equation}\label{eq:coefficient-recursion}
+ F_I(t)=\prod_{h:\,Ih\text{ 被占用}}
+       F_{Ih}(1-\chi_{Ih}+\sigma_{Ih}t),\qquad t\in\{-1,1\}.
+\end{equation}
+ 代入的类型仍为 $+1$ 或 $-1$。这里没有断言各子结点的函数在概率意义下独立，所用的只是固定比特时一个叶指示函数乘积的因式分解。
+
+$\{-1,1\}$ 上的每个函数都有偶部和奇部。为了保留对各个模式的选择，
+将式\eqref{eq:coefficient-base} 至式\eqref{eq:coefficient-recursion} 展开为形如 $M_I t^{p_I}$ 的项，
+用 $t^2=1$ 约化幂次，其中 $p_I\in\{0,1\}$。下面的规则描述所选取的每一项。
+\begin{itemize}
+\item 在第一层，从每个选定叶的因子中选取 $\chi_{Ih}$ 或 $-\sigma_{Ih}t$。
+每个这样的叶都称为活跃的，$p_I$ 为带符号因子数的奇偶性。
+\item 在更高层的顶点处，
+从每个被占用的子结点选取一项 $M_{Ih}\tau_{Ih}^{p_{Ih}}$。若 $p_{Ih}=0$，
+它的贡献为 $M_{Ih}$。若 $p_{Ih}=1$，则代入类型规则，
+从 $1$、$-\chi_{Ih}$ 和 $\sigma_{Ih}t$ 中选择一项，
+作为 $M_{Ih}(1-\chi_{Ih}+\sigma_{Ih}t)$ 中相应的因子。选择第二或第三个加项时，
+称该子结点在 $I$ 处活跃。令 $p_I$ 为在 $I$ 处所选带符号加项数的奇偶性。
+\end{itemize}
+奇偶性描述的是这些选定项所起的作用，顶点或其完整的系数函数本身并不具有这种属性。在根处，
+差 $F_\varnothing(+1)-F_\varnothing(-1)$ 恰好保留奇项，并为每一项带来因子二。因此，
+除有界的标量因子外，式\eqref{eq:fixed-coefficient} 中的一个选定项就是其活跃的 $\sigma$ 和 $\chi$ 因子之积的期望。
+
+对固定的 $r$ 和 $b$，被占用顶点形成的有序树的形状数及展开方式数都有只依赖于 $r,b$ 的上界。
+形状规定邻接关系和兄弟结点的顺序，不规定子结点的数值标号。可以固定形状和相应的选择，对标号求系数的平方和并给出上界，
+再由 Cauchy--Schwarz 不等式合并这有限多个界。
+
+我们先将这个关于标号的和按中央和非中央两种标号方式分开。
+若某个第 $j$ 层顶点的一个活跃子结点的标号不在 $[T_j/3,2T_j/3]$ 内，那么对所有充分大的实例，
+要使相应的因子非零，必有 $|Y_I|>T_j/8$，这是因为 $w_j=T_j/2$ 且 $L=o(T_j)$。
+由式\eqref{eq:outer-anchor}，在根处这种情形不可能发生。因此，
+这种项的条件乘子的绝对值至多为 $\Prob(\mathcal F^c\mid D_0=\mathfrak d)\le\exp(-N^{\epsilon/4})$。
+标号方式至多有 $O_B(N^r)$ 种，见式\eqref{eq:power_gap}，
+所以最终它们对式\eqref{eq:degree-reduction} 右端的贡献至多为 $N^{-d'-1}$。从现在起，
+求和中所有活跃子结点的标号都落在各自的中央区间内。这里限制的是确定性的标号方式，并未对比特分布取条件。特别地，
+第 $(j+1)$ 层的一个父结点的两个强制选取的子结点将落在
+\[
+ [T_{j+1}/3,2T_{j+1}/3]\subset(T_{j+1}/4,3T_{j+1}/4],
+\]
+ 在这一区间内，它们的偏移量共有式\eqref{eq:global-plateau} 中的全局和。
+
+\subsection{只有一个活跃子结点的奇项}
+
+设顶点 $I$ 处选取的一个奇项恰有一个活跃子结点。活跃因子必带符号，因为带符号因子的数目是奇数。
+该顶点处其他所有局部选择的贡献均为一，或不贡献任何因子。
+
+我们需要精确说明其相对自变量的局部性。固定相对标识和展开方式后，
+局部和 $H_I$ 在替代模型的自变量 $\xi_{J,h}$ 中只在 $J=I$ 时出现。
+由式~\eqref{eq:prefix-offset}，在到达后一个兄弟结点所在的部分之前，局部前段和后段的偏差已抵消。
+较低层的相对自变量使用各自所在组中新生成的机制。后代子树实际的绝对位置可以随 $H_I$ 移动，但这些位置不在报告中，
+也不出现在其低层的相对自变量中。同样，$X$ 仅出现在根的自变量中。这个论断不需要子结点的各项相互独立，
+它们可能共有较低层的全局比特。
+
+除 $I$ 处隐藏的局部比特外，以其余每一个取向比特为条件。对根，仅将其隐藏的外层比特留作不取条件的随机量。
+于是其他每个活跃因子都已固定，唯一的带符号因子则与平移或反射后的均匀二项分布作卷积。
+其试验次数至少为 $\omega^2t_j/2$（在第 $j$ 层的顶点处，其中 $j<b$），
+在根处至少为 $\omega^2J/2$。式~\eqref{eq:sig_conv} 给出条件乘子的界
+\[
+ \exp(O((s_*+1)^2+(s_*+1)\Lambda))
+ \begin{cases}
+ t_j^{-(s_*+1)/2},&1\le j<b,\\
+ J^{-(s_*+1)/2},&j=b.
+ \end{cases}
+\]
+ 对其他比特取平均后这一估计仍成立。典型性已经是固定报告的性质，且这里没有以适配为条件。
+
+由 $J,t_j$ 的下界得到
+\[
+ J^{-(s_*+1)},\ t_j^{-(s_*+1)}
+ \le e^{O_B((s_*+1)(D+1)\Lambda)}
+       N^{-\epsilon(s_*+1)}.
+\]
+ 由于 $\epsilon s_*\ge100(d_D+r_*+B+10)$，
+这足以吸收 $O_B(N^r)$ 种标号方式和矩因子的平方 $(C_1r_i)^{2r}N^{-a_0dr}$。
+由此对 $r$ 次部分的范数平方所作的贡献最终至多为 $N^{-d'-1}$。
+
+\subsection{强制选取的子树和额外标号}
+
+对余下的一个根奇项，每个奇的非叶顶点至少有两个活跃子结点。在更高层顶点处，这些子结点携带选定的奇项，在第一层，它们就是选定的叶。
+从根出发，按兄弟结点的顺序选取前两个活跃子结点，并在选中的每个奇子结点处重复这一选择。
+这样便强制选出一棵有 $2^b$ 个叶的完全二叉子树。该选择依赖于形状和展开中所起的作用，与数值标号无关。
+因此 $r\ge2^b$，置 $e=r-2^b$。
+
+对每个强制选取的非叶顶点 $I$，令 $h_I<h'_I$ 为其两个强制选取的子结点的标号，称第一个为锚点。要使项非零，
+必有 $0<h'_I-h_I<L$，因为两个活跃自变量都属于 $\mathcal I$ 的同一个平移。定义非负的锚点核
+\[
+ f=\prod_{I\text{ 为强制选取的非叶顶点}}\chi(\xi_{I,h_I}).
+\]
+ 每个额外选定但未被强制选取的叶仍贡献一个取绝对值后的 $\chi$ 约束，
+见式\eqref{eq:coefficient-base}。舍去其他约束后，乘子的绝对值至多是下式乘以一个固定标量
+\begin{equation}\label{eq:anchor-extra-bound}
+ \E_{\mathfrak d}\left[f\prod_{\text{额外的叶 }Ih}
+       \chi(\xi_{I,h})\right].
+\end{equation}
+ 期望中没有额外的适配事件指示函数。中央区间限制和标号相近的限制都是针对求和所涉及的固定标号的。
+
+图~\ref{fig:forced-subtree-jitter} 示意了强制选取以及式\eqref{eq:prefix-offset} 至式\eqref{eq:global-plateau} 产生的共有全局偏移量。
+\input{figures/forced-subtree-jitter}
+
+
+先对额外标号求和，使得只剩下强制选取的锚点所对应的期望。固定强制标号及所有非叶标号。对于一种标号方式 $\mathbf h$，
+它给出 $e$ 个额外的叶标号，令 $a_{\mathbf h}$ 为式\eqref{eq:anchor-extra-bound} 中的非负期望。
+固定比特时，每个额外的叶至多有 $L$ 个标号满足其约束，即便若干约束共有一些比特也是如此。因而
+\[
+ \sum_{\mathbf h}a_{\mathbf h}\le L^e\E_{\mathfrak d}f,
+ \qquad
+ \sum_{\mathbf h}a_{\mathbf h}^2
+ \le\left(\sum_{\mathbf h}a_{\mathbf h}\right)^2
+ \le L^{2e}(\E_{\mathfrak d}f)^2.
+\]
+ 这样就避免了为每个额外的叶付出一个不受限制的因子 $T_1$。在根以外的每个正层次上，
+至多有 $e$ 个被占用但未被强制选取的顶点，因为在该层上，它们的后代集合互不相交，每个集合都含有一个额外的叶，
+且不含强制选取的叶。对它们的子结点标号求和的代价至多为 $(\prod_{j=2}^bT_j)^e$。
+固定强制标号后，$f$ 不依赖于选取了哪些非强制标号，因为在选取 $\mathcal S$ 之前，
+完整的树和每一组的机制就已经固定。
+
+\subsection{固定标号时的锚点因式分解}
+
+剩下要做的是对强制标号求 $(\E_{\mathfrak d}f)^2$ 的和。
+若一对强制选取的兄弟结点的两个标号都在中央区间内且其正差小于 $L$，就称这对兄弟结点合法。
+舍弃涉及非强制子结点的其他顺序限制只可能增大这个非负和。定义外层锚点卷积
+\[
+ K_{\rm out}^{\mathfrak d}(z)=\E_{\mathfrak d}\chi(z-X).
+\]
+ 它的 $\ell^1$ 质量为 $L$，且由根处的隐藏数目可知，
+其上确界至多为 $O(L\omega^{-1}J^{-1/2})$。计入与锚点相近的根的子结点至多有 $2L$ 种选择，
+所得平方和的代价为
+\begin{equation}\label{eq:outer-anchor-cost}
+ \sum_{\substack{u_1,u_2\text{ 合法的根}\\\text{强制标号}}}
+       K_{\rm out}^{\mathfrak d}(u_1)^2
+ \le \Gamma_{\rm out},\qquad
+ \Gamma_{\rm out}=O(L^3\omega^{-1}J^{-1/2}).
+\end{equation}
+
+对固定的强制标号方式，以 $\mathcal G_j$ 表示其中强制选取的第 $(j+1)$ 层父结点的集合。
+每个 $G\in\mathcal G_j$ 都有两个强制选取的第 $j$ 层子结点 $Gu_1(G),Gu_2(G)$，
+其标号 $u_1(G)<u_2(G)$ 是固定的，彼此不同，且位于正中间的一半区间内。
+对任一这样的固定的 $G$ 及兄弟结点标号 $u_1<u_2$，按下式定义它们的联合锚点核
+\begin{equation}\label{eq:joint-anchor}
+ \mathcal H_{j,G;u_1,u_2}^{\mathfrak d}(z_1,z_2)
+ =\E_{\mathfrak d}\left[
+   \chi(z_1-w_j+Y_{Gu_1})\chi(z_2-w_j+Y_{Gu_2})\right].
+\end{equation}
+ 这里的期望使用给定报告下该组的全局比特及两组局部比特。实际的 $G,u_1,u_2$ 选定了这些比特组，
+在下文的范数中只有 $z_1,z_2$ 是变量。该因子可随所有这些固定数据而变化。
+
+给定 $D_0=\mathfrak d$ 后，不同组的机制相互独立，因而对于这一固定的强制标号方式，有
+\begin{equation}\label{eq:anchor-factorization}
+ \E_{\mathfrak d}f
+ =K_{\rm out}^{\mathfrak d}(h_\varnothing)
+   \prod_{j=1}^{b-1}\prod_{G\in\mathcal G_j}
+   \mathcal H_{j,G;u_1(G),u_2(G)}^{\mathfrak d}
+       (h_{Gu_1(G)},h_{Gu_2(G)}).
+\end{equation}
+ 这一恒等式中的组集合及兄弟结点的标识，由固定的上层标号确定。特别地，$\mathcal G_{b-1}$ 包含根，
+其内部的全局和局部机制独立于定义 $X$ 的外层机制。
+
+对于平台上固定的不同兄弟结点，由式\eqref{eq:global-plateau} 得 $Y_{Gu_1}=V_G+H_{Gu_1}$ 和 $Y_{Gu_2}=V_G+H_{Gu_2}$。
+给定 $\mathfrak d$，两个局部隐藏和彼此独立，且与共有的全局隐藏和独立，不过它们的可见平移和隐藏数目可以不同。
+关于这些固定数据，我们一致地有
+\begin{equation}\label{eq:joint-anchor-norms}
+\begin{aligned}
+ \|\mathcal H_{j,G;u_1,u_2}^{\mathfrak d}\|_{\ell^1(\mathbb Z^2)}&\le L^2,\\
+ \|\mathcal H_{j,G;u_1,u_2}^{\mathfrak d}\|_{\ell^\infty(\mathbb Z^2)}
+ &\le C_{10}L^2\omega^{-2}(T_{j+1}t_j)^{-1/2}t_j^{-1/2}.
+\end{aligned}
+\end{equation}
+ 这里 $C_{10}$ 是绝对常数。先对两个指示函数求和再取平均，就得到第一个界。对于上确界，先固定所有全局比特，
+将 $Gu_2$ 处的局部平均以上界 $O(L\omega^{-1}t_j^{-1/2})$ 控制。此界关于全局偏移量一致，
+因此舍弃这一因子的约束。对另一个因子，关于其局部比特和全局比特取平均。
+后者包含的隐藏均匀随机试验次数至少为一个正常数乘以 $\omega^2T_{j+1}t_j$，
+从而给出 $O(L\omega^{-1}(T_{j+1}t_j)^{-1/2})$。相乘就证明了上面给出的联合界，
+其间没有将两个偏移量视为独立。
+
+将 $\ell^1$ 界和上确界的界相乘，就控制了 $\ell^2$ 平方和。允许每个锚点有一个与之相近的子结点，
+代价至多为 $(2L)^2$。因此，对于固定的合法的 $G,u_1,u_2$，有
+\begin{equation}\label{eq:group-anchor-cost}
+\begin{aligned}
+ \sum_{\substack{z_1,z'_1,z_2,z'_2\in\mathbb Z\\
+                  0<z'_1-z_1<L,\ 0<z'_2-z_2<L}}
+       \mathcal H_{j,G;u_1,u_2}^{\mathfrak d}(z_1,z_2)^2
+ &\le\Gamma_j,\\
+ \Gamma_j&=C_{11}L^6\omega^{-2}T_{j+1}^{-1/2}t_j^{-1},
+\end{aligned}
+\end{equation}
+ 其中绝对常数 $C_{11}$ 取得足够大，可用于每一组。
+
+我们明确写出嵌套求和的次序。对于第 $j$ 层两个固定的合法兄弟结点 $Gu_1,Gu_2$，
+用 $\mathcal R_j(G;u_1,u_2)$ 表示遍历后代的所有合法强制标号方式，
+对它们内部所有 $\mathcal H$ 因子（包括 $G$ 的因子）的乘积求得的平方和。置 $\mathcal R_0=1$。
+在开头两对处拆分后代标号，就得到精确的递推式
+\begin{equation}\label{eq:anchor-sum-recursion}
+\begin{aligned}
+ \mathcal R_j(G;u_1,u_2)
+ &=\sum_{\substack{(z_1,z'_1),(z_2,z'_2)\\
+                    \text{合法，层次为 }j}}
+ \mathcal H_{j,G;u_1,u_2}^{\mathfrak d}(z_1,z_2)^2
+ \prod_{v=1}^2\mathcal R_{j-1}(Gu_v;z_v,z'_v)\\
+ &\le \Gamma_j\left(\sup_{G',v_1,v_2\text{ 合法}}\mathcal R_{j-1}(G';v_1,v_2)\right)^2.
+\end{aligned}
+\end{equation}
+ 为得到不等式，先对合法且标号互异的子结点对使用后代的一致界。此后才将其余的相近标号之和放宽到至多 $2L$ 种选择，
+并应用式\eqref{eq:group-anchor-cost}。兄弟结点的标识相同时，不用任何关于组的估计。
+从叶开始向上迭代这个不等式，最后使用式\eqref{eq:outer-anchor-cost}，得到
+\begin{equation}\label{eq:forced-anchor-sum}
+ \sum_{\text{合法的强制标号}}(\E_{\mathfrak d}f)^2
+ \le \Gamma_{\rm out}\prod_{j=1}^{b-1}\Gamma_j^{2^{b-j-1}}.
+\end{equation}
+ 这一过程在固定了每个实际组的上层标识之后对它应用一致界，并没有将随组而变的核换成一个平稳核。
+
+\subsection{指数的增益和论证的完成}
+
+将对额外标号所作的化简、式\eqref{eq:forced-anchor-sum} 以及矩因子的平方 $(C_1r_i)^{2r}N^{-a_0dr}$ 结合起来。
+固定形状数和展开方式数、$L$ 及 $\omega^{-1}$ 的幂，
+以及正因子 $(C_1r_i)^{2r}$ 共贡献 $N^{o(\epsilon)}$，
+见引理~\ref{lem:scale-margins} 和式\eqref{eq:block-losses}。因此，对一个分支项，
+相应次数部分对范数平方的贡献至多为
+\[
+ N^{o(\epsilon)}J^{-1/2}
+ \prod_{j=1}^{b-1}\bigl[T_{j+1}^{-1/2}t_j^{-1}\bigr]^{2^{b-j-1}}
+ N^{-2^ba_0d}N^{-\lambda_de}.
+\]
+ 最后一个因子计入了每个额外的叶，由式\eqref{eq:score-gap} 它至多为一。利用 $J,t_j$ 的下界，其余因子的衰减指数至少为
+\begin{align*}
+ &\epsilon/2+\sum_{j=1}^{b-1}2^{b-j-1}(\kappa_{j+1}/2+\epsilon)
+       +2^ba_0d-o(\epsilon)\\
+ &\qquad\ge d+(b-1)/4
+       -\bigl[(2^b-1)d+3b\,2^{b-1}\bigr]\epsilon-o(\epsilon)
+       >d'+.03.
+\end{align*}
+ 在这一计算中，由式\eqref{eq:local-exponents} 得 $\kappa_{j+1}=2^{j-b}-(6\cdot2^j-2-2^{j-b})\epsilon$。
+它在深度 $j$ 处的主项贡献为 $2^{b-j-1}2^{j-b}/2=1/4$，
+这就是每组强制选取的兄弟结点由共有位置所获得的增益。由界 $d\le2.20+(B/4)D$ 及所选的 $\epsilon$，
+可吸收上式中的修正项，仍然留有严格超出 $d'=d+(b-1)/4-.05$ 的余量。
+
+对每个 $r<r_*$，在式\eqref{eq:degree-reduction} 中用 Cauchy--Schwarz 不等式合并固定形状的各估计。
+非中央项和只有一个活跃子结点的项的范数平方至多为 $N^{-d'-1}$，而分支项则有刚刚证明的余量。
+将有限多个次数的范数及式\eqref{eq:tree_high} 中的尾项相加，得到
+\[
+ \|G_+-G_-\|_{r_i}^2\le N^{-d'-.01},
+\]
+ 这就证明了引理~\ref{lem:tree-score}。
+
+将引理~\ref{lem:clipping} 应用于初步分布 $\widetilde\mu_i,\widetilde\nu_i$、它们的公共报告 $D_0$ 以及条件密度式\eqref{eq:conditional-densities}。
+报告典型的概率为 $1-o(\Delta)$，式\eqref{eq:tree_high} 给出 $\rho=g_B$，
+而引理~\ref{lem:tree-score} 给出密度差的估计。以元数据典型且 $G_+\ge1/2$ 这一公共事件为条件，
+就得到具备所需支配关系和得分的分布 $\mu_i,\nu_i$。每个初步分布的改变量为 $o(\Delta)$。
+仅在取这一条件之前用到了隐藏比特的分布。
+
+结合式\eqref{eq:projection_tree}，对所有充分大的实例，
+新增的取条件损失和布局失败损失合计至多为 $\Delta$。
+从前一层继承的损失至多为 $(\prod_jT_j)E_{i-1}\le(\prod_jP_j)E_{i-1}=(\ell_i/\ell)E_{i-1}$。
+因此可取
+\[
+ E_i\le\Delta+(\ell_i/\ell)E_{i-1},\qquad
+ \frac{E_i}{\ell_i}\le\frac{\Delta}{\ell_i}
+       +\frac{E_{i-1}}{\ell_{i-1}}\le(i+1)\Delta.
+\]
+ 长度和重叠量条件已在第~\ref{sec:block} 节证明，因而命题~\ref{prop:block} 得证。
+从命题~\ref{prop:initial} 出发迭代应用放大块，就证明了命题~\ref{prop:construction}。

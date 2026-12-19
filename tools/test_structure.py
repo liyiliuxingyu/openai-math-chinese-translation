@@ -3,6 +3,24 @@ import unittest
 from structure import features, doubled_comparison, manuscript_title, paragraphs, preamble, tikz_prose
 
 
+class TraceLowerBoundChecks(unittest.TestCase):
+    def test_displacement_range(self):
+        a = r"\[|Y_I|\le T_j/8\text{ for every level-$j$ vertex }I,\ 1\le j<b\]"
+        b = a.replace(" for every level-$j$ vertex ", " 对第 $j$ 层的每个顶点 ")
+        self.assertEqual(features(a), features(b))
+        for old, new in (("8", "6"), ("$j$", "$h$"), ("j<b", r"j\le b")):
+            self.assertNotEqual(features(a), features(b.replace(old, new)))
+
+    def test_shared_shift_on_path(self):
+        a = r"""\begin{tikzpicture}
+        \draw[->] (1,2)--(4,5) node[below] {middle-half plateau: $V_I=V_G$};
+        \end{tikzpicture}"""
+        b = a.replace("middle-half plateau: ", "中间一半的平台上 ")
+        self.assertEqual(features(a), features(b))
+        for old, new in (("V_G", "H_G"), ("4,5", "4,2"), ("->", "<-")):
+            self.assertNotEqual(features(a), features(b.replace(old, new)))
+
+
 class HellingerChecks(unittest.TestCase):
     def test_case_logic(self):
         en = r"\[Y_0>0\quad\hbox{or}\quad (Y_1>0\ \hbox{and}\ Y_2>0).\]"
