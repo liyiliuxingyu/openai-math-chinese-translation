@@ -1,0 +1,264 @@
+\section{匹配平均的一致光滑化}
+\label{sec:matching-smoothing}
+
+本附录证明一个独立的光滑化定理，考察在顶点单元之间指定边数后，对完美匹配所取的平均。单元的数目固定，
+但它们的大小和指定的计数可以任意变化。即使指定的计数表出现的概率很小，结论也仍然成立。除了算子范数估计以外，
+我们还得到一个统一的多项式，它描述给定划分下的所有低次平均值。
+
+与引理~\ref{lem:local-averaging} 一样，证明将四阶矩与特征空间的维数作比较。这里输入的是完美匹配的函数。
+去掉由有界数目的边指示函数组成的乘积后，可以使相关维数的增长达到顶点数的任意高次幂。
+
+固定正整数 \(\ell\)。对偶数 \(N\)，
+令 \(\mathcal X\) 为某个固定的 \(N\) 元顶点集上的完美匹配全体，
+令 \(\mathcal Z\) 为将顶点划分成大小为正整数 \(s_1,\ldots,s_\ell\) 的各单元的有序划分全体，
+其中 \(\sum_us_u=N\)。两个空间都配备均匀概率测度。
+一个匹配在给定划分下的\emph{计数表}记录它的各单元内部边数 \(t_{uu}\) 及不同单元之间的边数 \(t_{uv}=t_{vu}\)。
+若一张表的各项都是非负整数且
+\begin{equation}\label{smooth:eq-table-degrees}
+  2t_{uu}+\sum_{v\ne u}t_{uv}=s_u
+  \qquad (1\le u\le\ell).
+\end{equation}
+ 就称这张表是容许的。这些条件已经足够，因为可以在每个单元中分配所需的端点，将所分配的端点在单元之间配对，再在各单元内部匹配余下的顶点。
+
+对容许的计数表，按下式定义 \(T_t:L^2(\mathcal X)\longrightarrow L^2(\mathcal Z)\)
+\[
+  (T_tf)(Z)=\E[\,f(M)\mid M\text{ 的计数表为 }t\text{，所用划分为 }Z\,].
+\]
+ 令 \(\mathcal P_d\) 为至多 \(d\) 个边指示函数 \(x_e(M)=\mathbf1_{\{e\in M\}}\) 的乘积张成的空间，
+其中包括常数。令 \(\Pi_d\) 为到该空间的正交投影。
+
+\begin{theorem}[一致光滑化]
+\label{thm:matching-smoothing}
+ 对每组固定的 \(\ell\ge1\) 和 \(K>0\)，存在整数 \(d\ge1\) 及 \(N_0\)，
+使得对每个偶数 \(N\ge N_0\)、每组总和为 \(N\) 的正整数单元大小和每张容许表，都有
+\begin{equation}\label{smooth:eq-smoothing}
+  \normop{T_t(I-\Pi_d)}\le N^{-K}.
+\end{equation}
+ 此外，对每个固定的划分 \(Z\) 和函数 \(f\)，
+所有取值 \((T_t\Pi_df)(Z)\)（其中 \(t\) 遍历全部容许表）均由同一个总次数至多为 \(d\) 的多项式给出，
+其变量为单元间边数 \((t_{uv})_{u<v}\)。
+\end{theorem}
+
+式\eqref{smooth:eq-smoothing} 中的逼近误差是在 \(L^2(\mathcal Z)\) 中相对于划分的均匀选择来度量的。
+我们将一个四阶矩的多项式上界与 \(\mathcal P_d\) 以外的置换表示的维数下界结合起来，证明上述分析估计。随后，
+直接对包含关系计数即可得到关于多项式的断言。
+
+\subsection{四阶矩}
+
+\begin{lemma}
+\label{smooth:lem-fourth-moment}
+ 令 \(a_\ell=\ell(\ell+1)+1\) 和 \(b_\ell=2a_\ell+\ell^2\)。对每张容许表，均有
+\begin{equation}\label{smooth:eq-fourth-moment}
+  \tr\bigl((T_t^*T_t)^2\bigr)
+  \le e^{2a_\ell}(N+1)^{b_\ell}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 记 \(h=N/2\)。对一个固定的匹配，使它具有计数表 \(t\) 的划分数为
+\[
+ D_t=\frac{h!}{\prod_{u\le v}t_{uv}!}\,
+                  2^{\sum_{u<v}t_{uv}},
+ \qquad
+ |\mathcal Z|=\frac{N!}{\prod_us_u!}.
+\]
+ 第一个公式为 \(h\) 条边分配单元类型，并对每条单元间边选择哪个端点落在哪个单元。由置换作用的传递性可知，
+不论固定匹配还是固定划分，该表出现的概率都是 \(p_t=D_t/|\mathcal Z|\)。
+因此，\(T_t\) 相对于均匀测度的密度核就是这张表所对应的指示函数除以 \(p_t\)。
+
+令 \(J(M,M')\) 为使两个匹配都具有计数表 \(t\) 的划分数。于是，\(\mathcal A=T_t^*T_t\) 的密度核为
+\begin{equation}\label{smooth:eq-matching-kernel}
+ \kappa(M,M')=\frac{|\mathcal Z|}{D_t^2}J(M,M'),
+ \qquad
+ \tr(\mathcal A^2)=\E_{M,M'}\kappa(M,M')^2,
+\end{equation}
+ 其中 \(M,M'\) 相互独立且均匀分布。
+
+我们先利用 \(M\cup M'\) 的交错圈估计这个核。定义
+\[
+ \pi_u=\frac{s_u}{N},\qquad
+ \gamma_{uu}=\frac{2t_{uu}}N,\qquad
+ \gamma_{uv}=\frac{t_{uv}}N\quad(u\ne v).
+\]
+ 数组 \(\gamma\) 对称，各项总和为一，各行之和组成向量 \(\pi\)。对概率向量或概率数组，
+记 \(H(p)=-\sum_jp_j\log p_j\)，并约定 \(0\log0=0\)。由阶乘公式推出
+\begin{equation}\label{smooth:eq-table-entropy}
+ \log\frac{D_t^2}{|\mathcal Z|}
+ =N\bigl(H(\gamma)-H(\pi)\bigr)+\Delta,
+ \qquad
+ \Delta\ge-a_\ell\bigl(1+\log(N+1)\bigr).
+\end{equation}
+ 为一致地核对余项，包括表中含零项的情形，令 \(R_0=0\)，
+并置 \(R_j=\log(j!)-j\log j+j\)（当 \(j\ge1\) 时）。
+用积分比较得到 \(0\le R_j\le1+\log(j+1)\)，直接代入得到
+\[
+ \Delta=2R_h-2\sum_{u\le v}R_{t_{uv}}-R_N+\sum_uR_{s_u}.
+\]
+ 表中共有 \(\ell(\ell+1)/2\) 个按无序对计的项，由此即得所述下界。在首项中，
+将按无序对计的每个非对角频率拆分成两个按有序对计的频率，恰好计入了 \(D_t\) 中的二的幂因子。
+
+在 \(M\cup M'\) 中保留重边，使其各连通分支均为交错圈，包括长度为二的圈。对每个圈定向，
+用 \(c=c(M,M')\) 表示圈数。矩阵 \(W_{uv}=\gamma_{uv}/\pi_u\) 是非负随机矩阵。
+对用 \(1,\ldots,\ell\) 给顶点着色的每种着色，沿各条有向边将 \(W_{uv}\) 相乘作为该着色的权重，
+其中 \(u,v\) 分别为边尾和边头的颜色。
+
+每个计入 \(J(M,M')\) 的着色的权重都是
+\begin{equation}\label{smooth:eq-table-color-weight}
+ \exp\{-N(H(\gamma)-H(\pi))\}.
+\end{equation}
+ 事实上，每个顶点都恰好作一次边尾，故分母为 \(\prod_u\pi_u^{s_u}\)。对每种无序类型，
+两个匹配共贡献 \(2t_{uv}\) 条边。由 \(\gamma\) 的对称性，边的定向无关紧要，
+分子为 \(\prod_{u\le v}\gamma_{uv}^{2t_{uv}}\)，其中省去指数为零的因子。
+由这些表达式得到式\eqref{smooth:eq-table-color-weight}，
+且计入的任何着色都不会用到 \(\gamma\) 中的零元素。
+
+对长度为 \(a\) 的圈，其全部着色的权重之和为 \(\tr(W^a)\le\ell\)。因此，对所有顶点着色求和可知，
+计入 \(J\) 的着色的总权重至多为 \(\ell^c\)。
+由式\eqref{smooth:eq-matching-kernel} 至式\eqref{smooth:eq-table-color-weight} 得
+\begin{equation}\label{smooth:eq-matching-kernel-bound}
+ \kappa(M,M')\le e^{a_\ell}(N+1)^{a_\ell}\ell^{c(M,M')}.
+\end{equation}
+
+还需对圈数所带来的因子取平均。置 \(b=\ell^2\)。数 \(b^c\) 恰好给出使两个匹配的每条边两端颜色相同的着色数。
+固定 \(M\)，设其 \(h\) 条边的各种颜色的重数为 \(j_1,\ldots,j_b\)，这些重数之和为 \(h\)。
+对 \(M'\) 取平均，得到此类着色数对平均值的贡献为
+\[
+ \frac{h!}{\prod_i j_i!}
+ \frac{\prod_i(2j_i-1)!!}{(2h-1)!!}
+ =\frac{\prod_i\binom{2j_i}{j_i}}{\binom{2h}{h}}
+ \le1,
+\]
+ 其中 \((-1)!!=1\)。为说明不等式，将一个 \(2h\) 元集划分成大小为 \(2j_i\) 的各块。
+分子只计算这样的 \(h\) 元子集，即从每一块中取 \(j_i\) 个元素所成的子集。
+可能的重数向量至多有 \((h+1)^b\) 个。故 \(\E\ell^{2c}\le(h+1)^{\ell^2}\)。
+将式\eqref{smooth:eq-matching-kernel-bound} 平方并利用式\eqref{smooth:eq-matching-kernel}，
+就证明了式\eqref{smooth:eq-fourth-moment}。
+\end{proof}
+
+\subsection{边指示函数乘积张成空间之外的维数}
+
+单靠四阶矩界还不能使算子的范数变小。还要利用以下事实。
+将 \(T_t^*T_t\) 压缩到 \(\mathcal P_d^\perp\) 后，每个特征空间都是不变的，
+且其中每个非零空间都有很大的维数。这里用到复数域上对称群的标准表示论。不可约表示以杨图为指标，
+从 \(S_N\) 限制到 \(S_{N-1}\) 对应于删去一个角格，维数等于标准杨表的个数。
+单行图和单列图分别给出平凡表示和符号表示。
+文献\cite[定理~5.8、第~6 节和推论~7.1]{vershik-okounkov} 介绍了这些事实，
+包括上述分支法则。
+
+\begin{lemma}
+\label{smooth:lem-dimension}
+ 对每个固定整数 \(d\ge1\) 及所有充分大的 \(N\)，\(\mathcal P_d^\perp\) 的复化的每个不可约成分的维数都至少为
+\[
+ c_dN^{d/2},\qquad c_d=\frac1{2^dd!}.
+\]
+\end{lemma}
+
+\begin{proof}
+ 固定一个具有 \(d\) 个顶点的集合，令 \(G\cong S_{N-d}\) 置换其余顶点。
+匹配的一个 \(G\)-轨道由固定顶点上的内部匹配 \(F\) 确定。事实上，
+若两个匹配在固定顶点间给出的配对相同，则可先置换外部顶点，使与各固定顶点配对的外部顶点一一对应，再使剩下的外部边一一对应。轨道的指示函数为
+\[
+ \prod_{e\in F}x_e
+ \prod_{\substack{e\text{ 的端点都在固定顶点中}\\e\notin F}}(1-x_e).
+\]
+ 展开后，非零单项式只用到这 \(d\) 个顶点之间互不相交的边，
+因而至多用到 \(\lfloor d/2\rfloor\) 个边指示函数。因此，
+所有 \(G\)-不变函数都属于 \(\mathcal P_d\)。
+
+若一个杨图的第一行长度至少为 \(N-d\)，则由分支法则，其不可约表示中有一个 \(G\)-不动向量。只须不断移去角格，
+直到只剩下长度为 \(N-d\) 的一行为止。这样的表示不可能出现在 \(\mathcal P_d^\perp\) 中，
+因为其中若有这样的表示的副本，就会给出一个非零的 \(G\)-不动向量。
+
+类似地，若第一列的长度至少为 \(N-d\)，就会给出一个按 \(G\) 的符号特征标变换的向量。当 \(N>2d\) 时，
+任何非零的匹配函数都不具有这种变换规律。事实上，此时每个匹配都含有一条两个端点都在固定顶点以外的边。
+对换这条边的两个端点是 \(G\) 中的元素，它保持该匹配不变，却使函数变号。因此，这个函数必须在每个匹配上都为零。于是，
+出现在 \(\mathcal P_d^\perp\) 中的杨图，其第一行与第一列的长度都小于 \(N-d\)。
+
+设 \(\lambda\) 为余下的任一杨图。其第一行长度与第一列长度的乘积至少为 \(N\)。必要时将杨图转置，
+使第一行长度满足 \(b\ge\sqrt N\)。转置保持标准杨表数不变。保留这一行，
+并在该行下方保留一个恰有 \(d\) 个格子的杨子图。由于 \(N-b\ge d\)，这样的子图存在。
+
+当 \(N\) 充分大时，有 \(b\ge2d\)。将 \(1,\ldots,d\) 填入首行的前 \(d\) 个位置。
+任选 \(d\) 个标号填入下方各格，标号从余下的 \(b\) 个标号 \(d+1,\ldots,b+d\) 中选取。
+按固定的标准次序填好下方各格，再将未用过的标号递增地填入首行的其余位置。下方的每一格都在前 \(d\) 列之一中，
+故所得杨表是标准的。上述 \(\binom bd\) 种选择给出这个子图的互异杨表。对每一个这样的杨表，
+沿一条固定的逐次添加角格的链，用依次增大的标号添入其余各格，即可将其扩充到 \(\lambda\)。因此，
+维数 \(f^\lambda\) 满足
+\[
+ f^\lambda\ge\binom bd
+ \ge\frac{b^d}{2^dd!}
+ \ge c_dN^{d/2},
+\]
+ 正如所需。
+\end{proof}
+
+\subsection{从矩到光滑化，从乘积到多项式}
+
+\begin{proof}[定理~\ref{thm:matching-smoothing} 的证明] 复化不改变算子范数。
+算子 \(\mathcal A=T_t^*T_t\) 与顶点置换可交换，因为 \(T_t\) 交织了顶点置换在匹配和划分上的作用。
+投影 \(Q=I-\Pi_d\) 也与置换可交换，因为 \(\mathcal P_d\) 是不变的。因此，
+压缩所得的算子 \(B=Q\mathcal A Q\) 作用在 \(\mathcal P_d^\perp\) 上，既半正定又等变。
+此外，
+\[
+ \tr(B^2)\le\tr(\mathcal A^2),\qquad
+ \normop{B}=\normop{T_tQ}^2.
+\]
+ 第一个不等式用到正交压缩使 Hilbert--Schmidt 范数不增，无须 \(Q\) 与 \(\mathcal A\) 可交换。
+
+若 \(B\ne0\)，则其最大特征值对应的特征空间不变，并含有一个不可约成分。
+由引理~\ref{smooth:lem-dimension} 及四阶矩界得到
+\[
+ c_dN^{d/2}\normop{T_tQ}^4
+ \le e^{2a_\ell}(N+1)^{b_\ell}.
+\]
+ 若 \(B=0\)，同一不等式也成立。选取 \(d\)，使得 \(d/2>b_\ell+4K\)。对所有充分大的 \(N\)，
+这就证明了式\eqref{smooth:eq-smoothing}，且对各单元大小和计数表一致成立。
+
+为证明关于多项式的断言，固定一个划分及一个作为生成元的边指示函数乘积。重复的指示函数可以去掉，
+含有两条相异且有公共端点的边的乘积恒为零。其余情形下，指定的各边构成部分匹配。令 \(m_{uv}\) 为其各类型的边数，并令
+\[
+ a_u=2m_{uu}+\sum_{v\ne u}m_{uv}
+\]
+ 表示该部分匹配在单元 \(u\) 中的端点数。具有计数表 \(t\) 的匹配包含这些指定边的概率为
+\begin{equation}\label{smooth:eq-containment}
+ \frac{2^{\sum_um_{uu}}\prod_{u\le v}(t_{uv})_{m_{uv}}}
+      {\prod_u(s_u)_{a_u}},
+ \qquad
+ (z)_j=z(z-1)\cdots(z-j+1),\quad (z)_0=1.
+\end{equation}
+ 事实上，对任意一个具有计数表 \(t\) 的匹配，施以一个均匀随机选取的保持各单元不变的顶点置换。由传递性，
+所得匹配在所有这样的匹配中均匀分布。分母计算指定端点列表的单射数，而分子计入每种类型下互异边的选取方式和每条内部边的两种定向。
+由于 \(a_u\le s_u\)，分母为正。若对某个类型有 \(t_{uv}<m_{uv}\)，则其下降阶乘为零，正如所需。
+
+式\eqref{smooth:eq-containment} 的分子的总次数等于指定的边数。
+式~\eqref{smooth:eq-table-degrees} 将每个 \(t_{uu}\) 都表示为单元间边数的仿射函数。
+因此，上述包含概率是关于这些边数的多项式，次数符合要求。由线性性可知，对 \(\Pi_df\) 也有同样的结论。
+它按边指示函数乘积的展开式是固定的，与 \(t\) 无关，故所得多项式对全部容许表同时适用。
+\end{proof}
+
+
+当有三个单元时，计数表由三项单元间边数确定。
+
+\begin{corollary}[三个单元的光滑化]
+\label{cor:three-cell}
+ 对每个固定的 $K>0$，存在一个整数 $d\ge1$ 及 $N_0$，具有下述性质。
+设 $N\ge N_0$ 是偶数，$a,b,c$ 是和为 $N$ 的正整数。对划分为这些大小的单元的均匀随机有序划分，
+规定第一和第二个、第一和第三个、第二和第三个单元之间分别有 $x,y,z$ 条边。假设 $x,y,z$ 为非负整数，且
+\[
+ a-x-y,\qquad b-x-z,\qquad c-y-z
+\]
+ 均为非负偶数。令 $T_{x,y,z}$ 在满足这些计数的条件下对完美匹配上的函数取平均，
+令 $\Pi_d$ 为投影到次数至多为 $d$ 的边指示函数乘积张成的空间上的正交投影，均使用上述均匀测度。则
+\[
+ \normop{T_{x,y,z}(I-\Pi_d)}\le N^{-K}
+\]
+ 对所有单元大小和容许三元组一致成立。对每个固定的划分和匹配函数 $f$，
+各个值 $T_{x,y,z}\Pi_df$ 由同一个总次数至多为 $d$ 的关于 $(x,y,z)$ 的多项式给出，
+该多项式适用于全部容许三元组。
+\end{corollary}
+
+\begin{proof}
+ 应用定理~\ref{thm:matching-smoothing}，取 $\ell=3$，
+单元间边数为 $t_{12}=x$、$t_{13}=y$、$t_{23}=z$，
+内部边数为 $(a-x-y)/2$、$(b-x-z)/2$、$(c-y-z)/2$。
+\end{proof}

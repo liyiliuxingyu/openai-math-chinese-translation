@@ -1,0 +1,72 @@
+\section{半正定矩阵的正交分拆}
+\label{sec:splitting}
+
+下一个引理从半正定矩阵两两之间的重叠较小这一条件出发，给出它们共同所在空间的一个正交分解。将一个矩阵指定给分解的每个直和项，
+引理控制其余矩阵压缩到该直和项后的范数平方和。所得界依赖于矩阵个数，与矩阵维数无关。
+我们将把它应用于 Fourier 系数的 Gram 矩阵。
+
+\begin{lemma}[正交分拆]
+\label{lem:splitting}
+ 设 $A_1,\ldots,A_L$ 为有限维欧氏空间上的实对称半正定矩阵。
+存在两两正交的投影 $P_1,\ldots,P_L$，使得 $\sum_{s=1}^L P_s=I$ 且
+\begin{equation}\label{eq:orthogonal-splitting}
+  \sum_{z=1}^L\sum_{s\ne z}\normF{P_sA_zP_s}^{2}
+  \le C_L\sum_{z\ne z'}\tr(A_zA_{z'}),
+  \qquad C_L=2^{L-1}.
+\end{equation}
+ 右端的求和遍历所有由不同指标组成的有序对。允许出现零投影。
+\end{lemma}
+
+\begin{proof}
+ 先给出导出这一分解的双矩阵估计。对半正定矩阵 $A,B$，
+设 $P$ 为 $A-B$ 在其非负特征值对应的各特征空间之和上的谱投影，并设 $Q=I-P$。
+这与二元量子判别中用到的谱投影相同~\cite{helstrom}。这里需要的是压缩后的矩阵的 Frobenius 范数平方的界。
+在与 $P$ 和 $Q$ 相应的分块分解中，
+记 $A=(A_{uv})_{u,v=1}^2$ 及 $B=(B_{uv})_{u,v=1}^2$。
+由于 $P$ 与 $A-B$ 可交换，故 $A_{12}=B_{12}$，$A_{11}\succeq B_{11}$，
+且 $B_{22}\succeq A_{22}$。因此
+\begin{equation}\label{eq:two-matrix-splitting}
+\begin{split}
+  \tr(AB)
+  &=\tr(A_{11}B_{11})+\tr(A_{22}B_{22})
+       +2\normF{A_{12}}^2\\
+  &\ge \normF{PBP}^2+\normF{QAQ}^2.
+\end{split}
+\end{equation}
+ 这里用到了两个半正定矩阵之积的迹非负这一性质。
+
+现在对 $L$ 作归纳。当 $L=1$ 时，取 $P_1=I$ 即得结论。对 $L\ge2$，
+将前述构造应用于 $A=A_1$ 和 $B=\sum_{j=2}^L A_j$，并令 $P_1=P$。
+对压缩后的矩阵 $QA_jQ$（$2\le j\le L$）在 $Q$ 的值域上应用归纳假设。
+将所得投影在 $P$ 的值域上用零延拓，得到原空间上的 $P_2,\ldots,P_L$。
+
+式\eqref{eq:orthogonal-splitting} 左端所有涉及 $P_1$ 或 $A_1$ 的项之和至多为
+\begin{equation}\label{eq:splitting-first-label}
+  \sum_{j=2}^L\normF{PA_jP}^2
+    +\sum_{s=2}^L\normF{P_sA_1P_s}^2
+  \le \normF{PBP}^2+\normF{QA_1Q}^2
+  \le \tr(A_1B).
+\end{equation}
+ 第一个不等式对第一个和利用了两两乘积的迹非负这一事实，对第二个和则利用了 $QA_1Q$ 的正交分块分解。为估计压缩所引入的重叠，
+注意到对互异的 $j,j'\ge2$，有
+\begin{equation}\label{eq:compressed-overlap}
+\begin{split}
+  \tr(A_jQA_{j'}Q)
+  &=\normF{A_j^{1/2}QA_{j'}^{1/2}}^2\\
+  &\le 2\tr(A_jA_{j'})+2\tr(A_jPA_{j'}P).
+\end{split}
+\end{equation}
+ 这是对 $Q=I-P$ 应用三角不等式后取平方所得。此外，
+\[
+  \sum_{\substack{j,j'\ge2\\j\ne j'}}\tr(A_jPA_{j'}P)
+  \le \normF{PBP}^2
+  \le \tr(A_1B).
+\]
+ 将这些估计与归纳假设结合，得到式\eqref{eq:orthogonal-splitting} 左端的上界为
+\[
+  (1+2C_{L-1})\tr(A_1B)
+  +2C_{L-1}\sum_{\substack{j,j'\ge2\\j\ne j'}}\tr(A_jA_{j'}).
+\]
+ 遍历所有有序对的重叠总和为 $2\tr(A_1B)+\sum_{j\ne j',\,j,j'\ge2}\tr(A_jA_{j'})$。
+由于 $C_{L-1}\ge1$，上面的界至多为该总和的 $2C_{L-1}$ 倍。取 $C_L=2C_{L-1}$ 即完成归纳。
+\end{proof}

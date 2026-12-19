@@ -1,0 +1,281 @@
+\section{乘积平均下平方项的 Fourier 集中性}
+\label{sec:fourier}
+
+下面说明，如何对一个取值为半正定矩阵的函数求平均，得到一个平方和表示，使每个平方项都有各自的中心，
+相应的 Fourier 系数集中在该中心附近。我们假设每个坐标上的平均都满足一个标量方差界。这个界以相同的常数推广到矩阵值函数。
+我们将用它控制一个四阶 Gram 势函数，再把所得界转化为对 Fourier 系数的估计。
+
+固定整数 $a\ge1$，令 $L=2^a$，
+将 $Y_1,\ldots,Y_t$ 中的每一个集合与加法群 $(\mathbb F_2)^a$ 等同。
+另用一个副本 $\Lambda=(\mathbb F_2)^a$ 为它的特征标编号。
+对 $p=(p_1,\ldots,p_t)\in\Lambda^t$ 和 $y=(y_1,\ldots,y_t)\in\prod_iY_i$，
+定义
+\[
+  \chi_p(y)=(-1)^{\sum_{i=1}^t p_i\cdot y_i},
+\]
+ 其中各内积和指数均按模二计算。对于 $\prod_iY_i$ 上的均匀概率测度，这些实特征标构成一组标准正交基。对实矩阵值函数 $H$，记
+\[
+  \widehat H_p=\E_y[\chi_p(y)H(y)],
+  \qquad H(y)=\sum_{p\in\Lambda^t}\widehat H_p\chi_p(y).
+\]
+ 特征标 $\chi_p$ 的块次数为 $|\{i:p_i\ne0\}|$。所谓函数的块次数至多为 $D$，
+是指其 Fourier 系数在块次数大于 $D$ 的每个特征标处都为零。这一约定也包括零函数。
+我们还记 $\operatorname{dist}(p,q)=|\{i:p_i\ne q_i\}|$。
+乘以 $\chi_q$ 会将频率 $p$ 平移到 $p+q$，
+后者的块次数为 $\operatorname{dist}(p,q)$。特别地，
+若一个实函数的 Fourier 支撑包含在半径为 $D$、中心为 $q$ 的球内，则这样相乘后，
+它就变成块次数至多为 $D$ 的函数，而其平方不变。
+这种保持平方的 Fourier 支撑平移也出现在 Fawzi、Saunderson 和 Parrilo 对有限阿贝尔群上的稀疏平方和的构造中~\cite{fsp-sparse}。
+
+\begin{theorem}[矩阵平方的 Fourier 光滑化]
+\label{thm:fourier-smoothing}
+ 设 $t,r\ge1$ 为整数。对每个 $1\le i\le t$，
+令 $X_i$ 和 $\mathcal M_i$ 为配备均匀概率测度的非空有限集，
+令 $Y_i$ 为 $(\mathbb F_2)^a$ 的一个指定副本，其中 $a\ge1$，$L=2^a$。
+对于 $m\in\mathcal M_i$ 和 $y\in Y_i$，
+令 $\pi_{i,y}^m$ 为 $X_i$ 上的概率分布。假设存在 $\theta\ge0$，使得这些分布满足
+\begin{equation}\label{eq:channel-marginal}
+  \E_{m\in\mathcal M_i}\pi_{i,y}^m(x)=\frac1{|X_i|}
+  \qquad(x\in X_i, y\in Y_i)
+\end{equation}
+ 并且对每个实函数 $g:X_i\to\R$ 及每个 $y\in Y_i$，都有
+\begin{equation}\label{eq:channel-variance}
+  \E_{m\in\mathcal M_i}
+  \left(\sum_{x\in X_i}\pi_{i,y}^m(x)g(x)-\E_{x\in X_i}g(x)\right)^2
+  \le\theta\E_{x\in X_i}g(x)^2.
+\end{equation}
+ 设 $F:\prod_iX_i\to\mathbb S_+^r$ 满足 $\tr F(x)\le B$，这对所有 $x$ 成立，
+其中 $B>0$，$\mathbb S_+^r$ 是实对称半正定矩阵所成的锥，其中的矩阵为 $r$ 行 $r$ 列。
+固定满足下式的 $\lambda>1$
+\begin{equation}\label{eq:smoothing-parameter}
+  L\lambda^2C_L\theta\le1,
+\end{equation}
+ 其中 $C_L=2^{L-1}$ 是引理~\ref{lem:splitting} 中的常数。
+对 $m=(m_1,\ldots,m_t)\in\prod_i\mathcal M_i$，定义
+\begin{equation}\label{eq:product-average}
+  \overline F_m(y)
+  =\sum_{x\in\prod_iX_i}
+     \left(\prod_{i=1}^t\pi_{i,y_i}^{m_i}(x_i)\right)F(x).
+\end{equation}
+
+存在有限整数 $R$ 和一族函数 $H_q^m:\prod_iY_i\to\R^{R\times r}$，
+以 $m\in\prod_i\mathcal M_i$ 和 $q\in\Lambda^t$ 为指标，使得
+\begin{equation}\label{eq:smoothing-squares}
+  \overline F_m(y)=\sum_{q\in\Lambda^t}H_q^m(y)^{\mathsf T}H_q^m(y).
+\end{equation}
+ 对每个 $m,q$，将矩阵横向拼接并构造其 Gram 矩阵
+\begin{equation}\label{eq:smoothing-gram}
+  U_q^m=
+    \left[\lambda^{\operatorname{dist}(q,p)/2}
+           \widehat H_{q,p}^m\right]_{p\in\Lambda^t},
+  \qquad C_q^m=U_q^m(U_q^m)^{\mathsf T},
+\end{equation}
+ 其中 $\widehat H_{q,p}^m$ 是 $H_q^m$ 在 $p$ 处的 Fourier 系数。可以选取这一函数族，
+使得当各 $m_i$ 相互独立且均匀分布时，有
+\begin{equation}\label{eq:smoothing-potential}
+  \E_m\sum_{q\in\Lambda^t}\normF{C_q^m}^2\le2^tB^2.
+\end{equation}
+ 因此，至少存在一个 $m$ 满足
+\begin{equation}\label{eq:smoothing-coefficients}
+  \sum_{q,p\in\Lambda^t}
+    \lambda^{\operatorname{dist}(q,p)}\normF{\widehat H_{q,p}^m}^2
+  \le L^t\sqrt r\,B\,2^{t/2}.
+\end{equation}
+\end{theorem}
+
+式\eqref{eq:smoothing-coefficients} 中的权重对远离所在分支的中心 $q$ 的频率施加惩罚。
+为了说明势函数的意义，固定 $m,q$，省略这两个指标，
+并令 $w_p=\lambda^{\operatorname{dist}(q,p)}$。则
+\[
+  \tr C=\sum_p w_p\normF{\widehat H_p}^2,
+  \qquad
+  \normF{C}^2=\sum_{p,p'}w_pw_{p'}
+          \normF{\widehat H_p^{\mathsf T}\widehat H_{p'}}^2.
+\]
+ 因而，迹衡量的是我们希望控制的加权 Fourier 质量，而 Frobenius 范数的平方衡量的是系数矩阵之间重叠的平方。
+后一个量与方差假设中的范数平方相对应。
+
+我们依次处理各坐标来证明定理。通过直和构造的平方和实现每次新的平均，
+再由引理~\ref{lem:splitting} 将所得的新频率分到各个分支中。我们估计每一步 Gram 势函数的增量，
+最后利用所得 Gram 矩阵的秩估计它们的迹。
+
+\begin{proof}
+ 对于矩阵值函数 $Z$，设其定义域为 $X_i$，使用记号
+\[
+  T_{i,y}Z(m)=\sum_{x\in X_i}\pi_{i,y}^m(x)Z(x).
+\]
+ 逐元素应用式\eqref{eq:channel-variance} 再求和，得到
+\begin{equation}\label{eq:matrix-channel-variance}
+  \E_m\normF{T_{i,y}Z(m)-\E_xZ(x)}^2
+  \le\theta\E_x\normF{Z(x)}^2.
+\end{equation}
+ 对任意有限矩阵维数，这一不等式都以同一个 $\theta$ 成立。
+
+\paragraph{部分平均与势函数。}使用简记 $m_{\le i}=(m_1,\ldots,m_i)$ 和 $x_{>i}=(x_{i+1},\ldots,x_t)$，
+对 $y$ 也作类似约定。在第 $i$ 阶段，构造函数
+\[
+  H_q^{(i)}(y_{\le i};x_{>i}),\qquad q\in\Lambda^i,
+\]
+ 它们还依赖于 $m_{\le i}$，并满足
+\begin{equation}\label{eq:partial-squares}
+  \sum_{q\in\Lambda^i}(H_q^{(i)})^{\mathsf T}H_q^{(i)}
+  =\sum_{x_{\le i}}
+       \left(\prod_{j=1}^i\pi_{j,y_j}^{m_j}(x_j)\right)F(x).
+\end{equation}
+ 第 $i$ 阶段的所有矩阵有相同的行数 $R_i$ 和列数 $r$。它们的 Fourier 系数只针对已经处理的变量 $y_{\le i}$。定义
+\begin{equation}\label{eq:partial-gram}
+  U_q^{(i)}=
+    \left[\lambda^{\operatorname{dist}(q,p)/2}
+           \widehat H_{q,p}^{(i)}\right]_{p\in\Lambda^i},
+  \qquad C_q^{(i)}=U_q^{(i)}(U_q^{(i)})^{\mathsf T}.
+\end{equation}
+ 因此，$U_q^{(i)}$ 有 $rL^i$ 列，且是 $x_{>i}$ 的函数。势函数为
+\[
+  \Phi_i=\E_{m_{\le i},x_{>i}}
+          \sum_{q\in\Lambda^i}\normF{C_q^{(i)}}^2,
+\]
+ 其中列出的各变量相互独立且均匀分布。在第零阶段取 $R_0=r$ 和 $H_{\varnothing}^{(0)}=F^{1/2}$。
+于是 $C_{\varnothing}^{(0)}=F$，
+故 $\Phi_0\le\E_x(\tr F(x))^2\le B^2$。
+我们将证明 $\Phi_{i+1}\le2\Phi_i$，同时保持式\eqref{eq:partial-squares}。
+
+\paragraph{再实现一次平均。}固定 $m_{\le i}$、一个分支 $q\in\Lambda^i$ 以及 $x_{>i+1}$。
+对于新的坐标，将 $X_{i+1},Y_{i+1},m_{i+1}$ 简记为 $X,Y,m$，将其输入记为 $x$，
+特征标的变量记为 $y$。原来拼接所得的矩阵现在是一个矩阵值函数 $U(x)=U_q^{(i)}(x;x_{>i+1})$。令
+\[
+  Z(x)=U(x)^{\mathsf T}U(x).
+\]
+ 它是 $rL^i$ 行 $rL^i$ 列的矩阵，且
+\begin{equation}\label{eq:two-gram-norms}
+  \normF{Z(x)}^2=\normF{C_q^{(i)}(x)}^2.
+\end{equation}
+ 固定的数据确定了整个函数 $x\mapsto U(x)$，这在选取新的平均参数 $m$ 之前就已完成。
+
+固定 $m$，构造一个矩阵值函数 $H'$，其矩阵有 $R_{i+1}=L|X|R_i$ 行。
+为使 $y$ 的不同取值对应于互不相交的行块，我们用 $(y',x)\in Y\times X$ 标记各行块。
+这个额外的标号将消去下面计算 Fourier 重叠时不同 $y$ 值之间的乘积。位于 $(y',x)$ 处的行块为
+\begin{equation}\label{eq:tagged-stack}
+  H'(y_{\le i},y)_{(y',x)}
+  =\mathbf1_{\{y'=y\}}\sqrt{\pi_y^m(x)}\,
+       H_q^{(i)}(y_{\le i};x,x_{>i+1}).
+\end{equation}
+ 因此
+\[
+  H'^{\mathsf T}H'
+  =\sum_{x\in X}\pi_y^m(x)
+       H_q^{(i)}(y_{\le i};x,x_{>i+1})^{\mathsf T}
+       H_q^{(i)}(y_{\le i};x,x_{>i+1}).
+\]
+ 这样堆叠就实现了新的平均。接下来分拆所得矩阵的行坐标空间，以控制其 Fourier 系数。
+
+对 $z\in\Lambda$，将 $H'$ 在 $(p,z)$ 处的 Fourier 系数拼接起来，此时只用原有权重
+\[
+  V_z=\left[\lambda^{\operatorname{dist}(q,p)/2}
+                 \widehat H'_{p,z}\right]_{p\in\Lambda^i},
+  \qquad A_z=V_zV_z^{\mathsf T}.
+\]
+ 以 $(y',x)$ 为指标的行块在 $V_z$ 中为 $L^{-1}\chi_z(y')\sqrt{\pi_{y'}^m(x)}U(x)$。
+因此，将堆叠所得矩阵相乘，得到恒等式
+\begin{equation}\label{eq:new-frequency-overlap}
+  V_z^{\mathsf T}V_{z'}
+  =\frac1{L^2}\sum_{y\in Y}
+       \chi_z(y)\chi_{z'}(y)T_{i+1,y}Z(m).
+\end{equation}
+ 特别地，$\tr(A_zA_{z'})=\normF{V_z^{\mathsf T}V_{z'}}^2$。
+
+\paragraph{重叠估计。}当 $z=z'$ 时，
+利用 Jensen 不等式及式\eqref{eq:channel-marginal} 估计式\eqref{eq:new-frequency-overlap}，
+得到
+\[
+  \E_m\tr(A_z^2)
+  \le\frac1{L^2}\E_x\normF{Z(x)}^2.
+\]
+ 当 $z\ne z'$ 时，令 $\mu=\E_xZ(x)$。由特征标的正交性，可以减去 $\mu$，
+具体做法是从式\eqref{eq:new-frequency-overlap} 的每个求和项中都减去它。
+现在由 Jensen 不等式及式\eqref{eq:matrix-channel-variance} 得到
+\[
+\begin{split}
+  \E_m\tr(A_zA_{z'})
+  &\le\frac1{L^2}\E_y\E_m
+           \normF{T_{i+1,y}Z(m)-\mu}^2\\
+  &\le\frac\theta{L^2}\E_x\normF{Z(x)}^2.
+\end{split}
+\]
+ 结合式\eqref{eq:two-gram-norms}，这些估计表明
+\begin{equation}\label{eq:overlap-summary}
+  \E_m\tr(A_zA_{z'})
+  \le \frac1{L^2}\E_x\normF{C_q^{(i)}(x)}^2
+  \begin{cases}
+    1,&z=z',\\
+    \theta,&z\ne z'.
+  \end{cases}
+\end{equation}
+ 因此，按新频率得到的各 Gram 矩阵的总重叠在期望意义下很小。
+现在可以利用引理~\ref{lem:splitting} 将它们分配给不同分支，把压缩到非指定分支所产生的代价计入这一重叠。
+
+\paragraph{分拆堆叠所得的矩阵并更新权重。}对每个 $m$，
+将引理~\ref{lem:splitting} 应用于 $(A_z)_{z\in\Lambda}$，
+得到投影 $(P_s)_{s\in\Lambda}$。定义
+\[
+  H_{(q,s)}^{(i+1)}=P_sH'.
+\]
+ 由于 $\sum_sP_s=I$ 且 $P_s^2=P_s=P_s^{\mathsf T}$，
+有 $\sum_s(H_{(q,s)}^{(i+1)})^{\mathsf T}H_{(q,s)}^{(i+1)}
+=H'^{\mathsf T}H'$。对 $q$ 求和就证明了新阶段的式\eqref{eq:partial-squares}。
+
+这些投影可以依赖于 $m_{\le i+1}$ 和 $x_{>i+1}$，
+但不依赖于任何已经处理的变量 $y_{\le i+1}$。因此，它们与对这些变量取 Fourier 系数的运算可交换。
+即使投影的秩随剩余输入而变，我们仍保留每个投影后矩阵的全部 $R_{i+1}$ 行。这样，对这些输入的每个取值，
+各个分支都有共同的坐标系。由于所有集合都是有限的，可以同时为所有历史和剩余输入选定投影，无须用到后续的平均参数。
+
+新的距离满足 $\operatorname{dist}((q,s),(p,z))
+=\operatorname{dist}(q,p)+\mathbf1_{\{s\ne z\}}$。因此，采用新权重的 Gram 矩阵为
+\[
+  C_{(q,s)}^{(i+1)}
+  =\sum_{z\in\Lambda}\lambda^{\mathbf1_{\{s\ne z\}}}P_sA_zP_s.
+\]
+ 对这个由 $L$ 个矩阵组成的和应用 Cauchy--Schwarz 不等式，再应用引理~\ref{lem:splitting}，得到
+\begin{equation}\label{eq:one-step-potential}
+\begin{split}
+  \sum_s\normF{C_{(q,s)}^{(i+1)}}^2
+  &\le L\left(
+       \sum_z\normF{A_z}^2
+       +\lambda^2C_L\sum_{z\ne z'}\tr(A_zA_{z'})
+       \right).
+\end{split}
+\end{equation}
+ 对于 $s=z$ 的项，这里使用了 $\normF{P_zA_zP_z}\le\normF{A_z}$。
+共有 $L$ 个对角项和 $L(L-1)$ 个有序非对角项，见式\eqref{eq:overlap-summary}。
+在式\eqref{eq:one-step-potential} 中取期望，得到
+\[
+  \E_m\sum_s\normF{C_{(q,s)}^{(i+1)}}^2
+  \le\bigl(1+(L-1)\lambda^2C_L\theta\bigr)
+          \E_x\normF{C_q^{(i)}(x)}^2
+  \le2\E_x\normF{C_q^{(i)}(x)}^2.
+\]
+
+上述估计是对 $m_{\le i}$ 与 $x_{>i+1}$ 的每组固定取值证明的。在乘积概率分布下，
+新的 $m$ 与这些变量相互独立。尽管先前的投影可以使 $Z(x)$ 成为当前输入 $x$ 的任意函数，
+它仍与这个新的 $m$ 独立，正如应用式\eqref{eq:matrix-channel-variance} 时所要求的。于是，
+可以对 $q$ 求和，再对固定的数据取平均，得到 $\Phi_{i+1}\le2\Phi_i$。在 $i=t$ 时，
+这就证明了式\eqref{eq:smoothing-squares} 和式\eqref{eq:smoothing-potential}，
+其中 $R=R_t$。
+
+\paragraph{从 Gram 势函数到 Fourier 质量。}选取 $m$，
+使得 $\sum_q\normF{C_q^m}^2\le2^tB^2$。每个 $U_q^m$ 都有 $rL^t$ 列，
+因而无论行数如何，都有 $\rank(C_q^m)\le rL^t$。对于半正定矩阵 $C$，
+有 $\tr C\le\sqrt{\rank C}\,\normF{C}$。应用这个不等式，
+再对 $L^t$ 个分支应用 Cauchy--Schwarz 不等式，得到
+\[
+\begin{split}
+  \sum_{q,p}\lambda^{\operatorname{dist}(q,p)}
+                     \normF{\widehat H_{q,p}^m}^2
+  &=\sum_q\tr C_q^m\\
+  &\le\sqrt{rL^t}\sum_q\normF{C_q^m}\\
+  &\le\sqrt{rL^t}\sqrt{L^t}
+            \left(\sum_q\normF{C_q^m}^2\right)^{1/2}\\
+  &\le L^t\sqrt r\,B\,2^{t/2}.
+\end{split}
+\]
+ 这就是式\eqref{eq:smoothing-coefficients}。
+\end{proof}
