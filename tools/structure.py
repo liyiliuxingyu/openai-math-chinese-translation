@@ -238,6 +238,53 @@ MATCHING_ANNOTATIONS = {
 }
 
 
+def fourier_sectors(diagram):
+    """Check the four tensor sectors and the widths of their packed intervals in 0250."""
+    labels = re.findall(r"\\node(?:\[[^]]*\])?\s+at\s*\(([\d.]+),([\d.]+)\)\s*\{\$([^$]+)\$\};", diagram)
+    wanted = [("1.6", "3.2", r"C\otimes C"), ("4", "3.2", "C"), ("1.6", ".8", "C"),
+              ("4", ".8", "1"), ("8.7", "2.4", "4"), ("10.5", "2.4", "2"),
+              ("11.7", "2.4", "2"), ("12.6", "2.4", "1")]
+    colors = re.findall(r"\\fill\[(sector\w+)\]", diagram)
+    if labels != wanted or colors != ["sectorBlue", "sectorGreen", "sectorGold", "sectorPink"] * 2:
+        raise ValueError("Fourier sector order, labels or widths changed")
+    if (diagram.count("{坐标对}") != 2 or diagram.count("{单点}") != 2
+            or "{打包}" not in diagram or r"宽度均形如 $2^k$" not in diagram):
+        raise ValueError("Fourier sector legend changed")
+
+
+def fourier_annotations(source, translated):
+    """0250. Preserve order of the updates, gate roles, endpoints and cost units."""
+    labels = {
+        ' neighbors ': ' 相邻于 ',
+        'row': '行',
+        'update': '更新',
+        'gate grouping': '门的分组',
+        'one gate per target and its side wires': '每个目标与其侧连线共用一个门',
+        'one gate on the targets and center': '所有目标与中心共用一个门',
+        'one gate per source and its side wires': '每个源与其侧连线共用一个门',
+        'one gate on the sources and center': '所有源与中心共用一个门',
+        'physical wires touched': '所涉及的物理连线',
+        'label before tensoring with ': '作张量积前的标号，另一因子为 ',
+        'side': '侧连线',
+        'center': '中心连线',
+        'wire and edge': '连线与边',
+        'orthogonal residual': '正交余空间',
+        '(each)': '（各自）',
+        'auxiliary': '辅助连线',
+        ' gates': ' 个门',
+        ' depth': ' 的深度',
+        'the number of coordinates in preceding blocks': '排在前面的各块的坐标总数',
+    }
+    for key, name in (("source", "源"), ("last", "最后一次"), ("sink", "汇"), ("in", "输入")):
+        translated = translated.replace(r"\text{" + name + "}", r"\mathrm{" + key + "}")
+    text = re.compile(r"\\text\{([^{}]*)\}")
+    if [labels.get(x) for x in text.findall(source)] != text.findall(translated):
+        raise ValueError("Fourier network labels or cost units changed")
+    for en, zh in labels.items():
+        translated = translated.replace(r"\text{" + zh + "}", r"\text{" + en + "}")
+    return translated
+
+
 def liveness_picture(source, translated):
     """0249. Match labels and their formulas without changing diagram geometry."""
     labels = (
@@ -983,6 +1030,12 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if ("sections/synchronization.tex" in en and "sections/network.tex" in en
+                and "sections/synthesis.tex" in en and name.startswith("sections/")):
+            try:
+                b = fourier_annotations(a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if "figures/tour-test-ports.tex" in en and "figures/corner-reduction.tex" in en:
             try:
                 if name.startswith("figures/"):
@@ -1059,6 +1112,7 @@ def compare(original, translated, *, pending=()):
         # Standalone PDF originals redrawn as editable TikZ. Preserve
         # the placement, source width, figure caption and reference target.
         figures = {
+            "sections/synchronization.tex": (("sectors", r".92\linewidth"),),
             "sections/02_restriction.tex": (("reverse_paths", r"\textwidth"),),
             "latex/sections/02_setup.tex": (("parked_tree", r".94\textwidth"), ("budget_flow", r".98\textwidth")),
             "sections/00_introduction.tex": (("proof-map", r"\textwidth"), ("potential-replacement", r"\textwidth")),
@@ -1080,6 +1134,11 @@ def compare(original, translated, *, pending=()):
                     continue
                 key = "figures/" + fig
                 diagram, digest = read(translated / (key + ".tikz"))
+                if fig == "sectors":
+                    try:
+                        fourier_sectors(diagram)
+                    except ValueError as exc:
+                        errors.append([name, str(exc)])
                 if not HAN.search(diagram) or len(TIKZ.findall(diagram)) != 1:
                     errors.append([name, "missing translated TikZ figure", fig])
                 base = original.parent if name == "sections/02_restriction.tex" and fig == "reverse_paths" else original

@@ -1,0 +1,109 @@
+\section{用线性的数组操作量同步各张量因子}
+\label{sec:synchronization}
+
+本节把张量幂算法和局部编译器结合成一个作用在若干小坐标集的乘积上的变换。索引操作量的估计与标量运算量的估计同样重要。
+若在数组的每一个表项处都把所有轴重新扫描一遍，就会失去原有的节省。
+
+\subsection{线性时间的遍历规则}
+
+给定各位的基数 $r_1,\ldots,r_\ell\ge2$，令 $R=\prod_jr_j$。我们按混合进制数位元组排列坐标，
+其中第一位为最高位。递归遍历这些数位元组所访问的结点数小于 $2R$，因为
+\begin{equation}\label{eq:prefix-nodes}
+ \sum_{j=0}^{\ell}\prod_{i=1}^{j}r_i
+ \le R\sum_{j=0}^{\ell}2^{j-\ell}<2R.
+\end{equation}
+所以，只要每扩展一次前缀都能用固定次数的运算更新某个状态，就能在 $O(R)$ 时间内对全部坐标算出这个状态。
+深度优先遍历使用一个栈，无须在每次扩展时复制整个前缀。
+
+例如，一个张量单项矩阵将每个局部数位 $a_j$ 映到 $\pi_j(a_j)$ 并乘以标量 $c_j(a_j)$。
+按通常的乘法加法规则扩展原混合进制地址和置换后的混合进制地址，同时将当前累积系数乘以 $c_j(a_j)$。到达一个叶子时，
+移动一个表项并对它作数乘。由式~\eqref{eq:prefix-nodes} 得所用的运算次数为 $O(R)$，
+其中已经计入了标量之间的乘法。
+
+\subsection{扇区打包}
+
+在一条轴上，一层互不相交的 $C$ 的副本将坐标划分成有序对及没有用到的单个坐标。将这些块按任意一种次序排列。对于轴 $j$ 上的一个选定块，令
+\[
+ q_j\in\{1,2\},\qquad
+ p_j=\text{排在前面的各块的坐标总数},
+\]
+并用 $t_j\in\{0,\ldots,q_j-1\}$ 表示块内的位置。这些局部表是编译所得的层的一部分。
+记轴上的实际数位为 $a_j$，同一块中的这些数位在原坐标次序中不一定相邻。
+
+在每条轴上各选一个块，就确定了一个\emph{扇区}。它的宽度为 $Q=\prod_jq_j=2^k$，
+其中 $k$ 是选中的有序对的个数。按所选的块的字典序排列扇区，每个扇区内则按各数位 $t_j$ 排列。
+置 $\tau_j=\prod_{i>j}r_i$。
+
+\begin{samepage}
+\begin{lemma}
+\label{lem:sector-address}
+在打包后的数组中，所选扇区的起点为
+\begin{equation}\label{eq:sector-start}
+ S=\sum_{j=1}^{\ell}\left(\prod_{i<j}q_i\right)p_j\tau_j.
+\end{equation}
+预先算好局部表和后缀积后，打包置换及其逆，以及各扇区的起点、宽度和所含有序对的个数所组成的列表，都能用 $O(R)$ 次运算生成。
+\end{lemma}
+\end{samepage}
+\begin{proof}
+将排在前面的扇区分类，分类依据是它与所选扇区第一次选取不同块的轴 $j$。
+此前选中的各块贡献的宽度为 $\prod_{i<j}q_i$，轴 $j$ 上排在所选块之前的各块的总宽度为 $p_j$，
+此后全部轴的总宽度为 $\tau_j$。把这些互不相交的类合起来就得到式~\eqref{eq:sector-start}。
+
+遍历数位时维护四个状态，即扇区起点 $S$、前缀宽度 $Q$、扇区内的偏移量 $o$ 和原地址 $I$。
+它们的初值依次为 $0,1,0,0$。用实际的局部数位 $a_j$ 扩展前缀时，由表查出 $p_j,q_j,t_j$，按下式更新
+\begin{equation}\label{eq:sector-updates}
+ \begin{split}
+ S&\leftarrow S+Qp_j\tau_j,\qquad Q\leftarrow Qq_j,\\
+ o&\leftarrow oq_j+t_j,\qquad I\leftarrow Ir_j+a_j.
+ \end{split}
+\end{equation}
+在叶子处，打包后的地址为 $S+o$。由式~\eqref{eq:prefix-nodes} 即得打包和解包的代价。
+
+为枚举各次调用，改为遍历块的选法，维护 $S,Q$ 和有序对的个数。若轴 $j$ 上有 $b_j$ 个块，
+则 $b_j\le r_j$。因此，在每个深度上，块的前缀数都不超过该深度上的数位前缀数，故其总数也是 $O(R)$。
+这一论证也涵盖了只有一个块的轴。每个叶子给出一个连续的扇区，无须再扫描其中的各条轴。
+\end{proof}
+
+\begin{figure}[!ht] \centering \resizebox{.92\linewidth}{!}{\input{figures/sectors.tikz}} \caption{两条轴各分成一个有序对和一个单独的坐标。
+一个同时作用的配对层化为四次相互独立的张量幂调用。原来成对的两个坐标可以不相邻，
+借助局部表和式~\eqref{eq:sector-updates} 可在线性时间内完成重排。}
+\label{fig:sectors}
+\end{figure}
+
+\subsection{同步变换}
+
+\begin{samepage}
+\begin{proposition}
+\label{prop:tensor-fourier}
+设 $\ell\ge1$ 和 $r_1,\ldots,r_\ell\ge2$ 均为整数，并假定已给出所需的指定单位根。
+置 $R=\prod_jr_j$ 和 $r_{\max}=\max_jr_j$。
+映射 $\bigotimes_jF_{r_j}$ 所需的运算次数为
+\begin{equation}\label{eq:tensor-fourier}
+ O\!\left(R(\ell+1)^\theta(1+\log r_{\max})^4\right)
+   +\poly(\ell,r_{\max},\log(R+2))
+\end{equation}
+其中计入了编译、标量准备和数组操作。这里的多项式和隐含常数都是绝对的。
+\end{proposition}
+\end{samepage}
+\begin{proof}
+在每条轴上使用命题~\ref{loc:compiler}。把它给出的各个词细分并填充，就能使其具有相同的槽位类型序列，
+共 $O((1+\log r_{\max})^4)$ 个槽位。每个槽位或者是单项槽位，
+或者由若干互不相交的 $C$ 的副本以及单个坐标上的恒等映射组成。填充一个配对槽位，就是在该轴上只用单个坐标组成的块。
+
+在每个槽位将各轴上的映射作张量积。这些槽位相乘得到所求的张量变换，因为
+\begin{equation}\label{eq:tensor-multiply}
+ (\bigotimes_j A_j)(\bigotimes_j B_j)=\bigotimes_j(A_jB_j).
+\end{equation}
+特别地，只要一个局部词对任意输入都正确就足够了。其他轴可以在中间的槽位改变坐标，无须在执行该局部词的整个过程中始终保持它所借用的坐标不变。
+
+由前缀遍历可知，张量单项矩阵的代价为 $O(R)$。
+张量配对槽位分解成引理~\ref{lem:sector-address} 中的扇区。
+其中宽度为 $2^k$ 的扇区承载的恰是 $C^{\otimes k}$。由定理~\ref{net:tensor-bound}，
+其代价计入调用和移动后为 $O(2^k(k+1)^\theta)$。由于 $k\le\ell$，且各扇区的宽度之和为 $R$，
+其总代价为 $O(R(\ell+1)^\theta)$。
+打包、解包并且找出全部扇区（包括宽度为一的扇区）还需要 $O(R)$ 的代价。
+这就证明了式~\eqref{eq:tensor-fourier} 中的第一项。
+
+各局部编译器的工作量是其宽度的多项式。计算后缀积、构造局部块表以及其他整数准备工作的运算量为 $\ell,r_{\max},\log(R+2)$ 的多项式。
+累积标量时所作的所有乘法都已计入遍历的代价，因此多项式项只描述局部的准备工作。
+\end{proof}
