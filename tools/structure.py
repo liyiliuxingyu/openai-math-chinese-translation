@@ -220,6 +220,33 @@ THRESHOLD_ANNOTATIONS = {
 }
 
 
+# 0245. Conditions include two inline degrees, the parity cut test
+# and the domain of the matching table in the conditional expectation.
+MATCHING_ANNOTATIONS = {
+    ' and ': ' 且 ',
+    ' at ': '，所用划分为 ',
+    ' has table ': ' 的计数表为 ',
+    ' is a cut': ' 是一个割',
+    ' of ': '，其中配对取自 ',
+    ' on the fixed vertices': ' 的端点都在固定顶点中',
+    'for every internal pair ': '对每个内部配对 ',
+    'for every row and column': '对每一行和每一列',
+    'otherwise': '其他情形',
+    'with ': '其中 ',
+    'if \\(g\\) has block degree at most \\(D\\)': '若 \\(g\\) 的块次数至多为 \\(D\\)',
+    'for every real function \\(h\\) on \\(Y\\)': '对任意实值函数 \\(h\\)（定义在 \\(Y\\) 上）',
+}
+
+
+def matching_annotations(source, translated):
+    parts = re.compile(r"\\text\{([^{}]*)\}")
+    if [MATCHING_ANNOTATIONS.get(x) for x in parts.findall(source)] != parts.findall(translated):
+        raise ValueError("matching table, parity or degree qualification changed")
+    for eng, chn in MATCHING_ANNOTATIONS.items():
+        translated = translated.replace(r"\text{" + chn + "}", r"\text{" + eng + "}")
+    return translated
+
+
 def threshold_annotations(source, translated):
     parts = re.compile(r"\\text\{([^{}]*)\}")
     if [THRESHOLD_ANNOTATIONS.get(x) for x in parts.findall(source)] != parts.findall(translated):
@@ -836,6 +863,16 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if "figures/matching-cells.tex" in en and "sections/matching-smoothing.tex" in en:
+            if name.startswith("sections/"):
+                try:
+                    b = matching_annotations(a, b)
+                except ValueError as exc:
+                    errors.append([name, str(exc)])
+            if name == "figures/matching-cells.tex":
+                # One edge label is an inline TikZ node.
+                b = b.replace(r"node[midway,above] {$e=uv$ 不一致}",
+                              r"node[midway,above] {$e=uv$: disagreement}")
         if "figures/survivors.tex" in en and "sections/derandomization.tex" in en:
             if name.startswith("sections/"):
                 try:

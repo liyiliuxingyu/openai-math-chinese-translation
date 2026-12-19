@@ -1,0 +1,227 @@
+\section{具有扩张性的奇偶方程组}
+\label{sec:parity}
+
+现在构造一个函数，它在布尔块的乘积上非负，但可用一个线性泛函将它与低块次数函数的平方和分离。这些块记录一个图的各个关联位。
+在每个顶点处，这些位具有规定的奇偶性，且所有规定的奇偶值之和为奇数。因此，必有某条边两端的位不同。然而，
+分离泛函对这种不一致的总数赋予零值。该构造是用于 Tseitin 矛盾的低次泛函的块坐标版本，
+参见 Grigoriev~\cite{grigoriev}。我们给出完整的构造及其正性证明。
+
+固定常数
+\begin{equation}
+  d=100,\qquad \beta=\frac1{100},\qquad
+  \tau=\frac{\beta}{10}=\frac1{1000}.
+  \label{eq:parity-constants}
+\end{equation}
+ 下文多重图中的每条边都加以区分，即使它们有相同的端点也如此。计算割的大小和顶点的度时均按重数计边。
+给定多重图 \(H\) 及其顶点的一个子集 \(W\)，\(\delta_H(W)\) 由恰有一个端点在 \(W\) 中的所有边组成。
+当一个割所含的边很少时，扩张性将为该割选出唯一的较小一侧，从而确定我们所构造的泛函中的符号。
+
+\begin{lemma}[具有扩张性的多重图]
+\label{lem:expander}
+ 对每个充分大的偶整数 \(t\)，存在一个二分 \(d\)-正则多重图 \(H\)，其顶点集为 \([t]\)，使得
+\begin{equation}
+    |\delta_H(W)|\geq \beta d\min\{|W|,t-|W|\}
+    \qquad (W\subseteq[t]).
+    \label{eq:parity-expansion}
+  \end{equation}
+ 特别地，\(H\) 连通。
+\end{lemma}
+
+\begin{proof}
+ 写成 \(t=2l\)，将顶点分成大小均为 \(l\) 的两部分，在两侧之间独立均匀地抽取 \(d\) 个完美匹配并取其并。
+等价地，独立均匀地抽取 \(d\) 个 \([l]\) 上的置换。
+
+只需检验大小为 \(w\leq l\) 的顶点集。固定一个这样的非空集合 \(W\)，
+设它含第一侧的 \(a\) 个顶点和第二侧的 \(b\) 个顶点，因而 \(a+b=w\)。
+总有 \(|\delta_H(W)|\geq d|a-b|\)。因此，
+式\eqref{eq:parity-expansion} 只有在 \(|a-b|<.1w\) 时才可能不成立，此时
+\[
+    .45w\leq a,b\leq .55w.
+  \]
+ 若割中的边少于 \(\beta dw\) 条，则落在第二侧所选子集之外的像少于 \(.05da\) 个，
+这里考虑的是第一侧所选顶点的全部 \(da\) 个像。事实上，
+这些例外的像的数目至多为 \(\beta dw\leq (.01/.45)da<.05da\)。
+
+选取这些例外的像至多有 \(\exp(.21da)\) 种方式，其中每个像由定义域中的顶点和置换的标号指定。这里用到
+\[
+    \sum_{j\leq .05N}\binom Nj
+      \leq \exp\bigl(N[-.05\log(.05)-.95\log(.95)]\bigr)
+      \leq \exp(.21N).
+  \]
+ 给定任意一组非例外的像，由于在每个置换内是不放回抽样，
+故它们全部落在第二侧所选子集中的概率至多为以 \((b/l)\) 为底、以这些像的个数为指数的幂。因此，由不同置换之间的独立性可得
+\[
+    \Pr\bigl[|\delta_H(W)|<\beta dw\bigr]
+      \leq \exp(.21da)(.55w/l)^{.95da}.
+  \]
+ 指数 \(.21+.95\log(.55w/l)\) 为负。
+利用 \(da\geq45w\) 和 \(\binom{2l}{w}\leq(2el/w)^w\)，
+对所有大小为 \(w\) 的集合取并事件上界，所得结果至多为
+\[
+    \exp\!\left(
+      w\left[\log(2e)+45\bigl(.21+.95\log(.55)\bigr)
+                 +41.75\log(w/l)\right]\right)
+    \leq e^{-8w}.
+  \]
+ 最后一个不等式用到了 \(w/l\leq1\) 和 \(\log(2e)+45(.21+.95\log(.55))<-8\)。
+这里所有对数均为自然对数。由于 \(\sum_{w\geq1}e^{-8w}<1\)，
+存在一组置换使式\eqref{eq:parity-expansion} 成立。若存在由非空真顶点子集构成的连通分支，其对应的割便为空，
+故扩张不等式也给出了连通性。
+\end{proof}
+
+固定一个图 \(H\)，使其满足引理~\ref{lem:expander} 的条件，并将每个顶点处的 \(d\) 个关联排序。
+选取和为奇数的位 \(b_1,\ldots,b_t\)，可取 \(b_1=1\) 及 \(b_i=0\)（对 \(i>1\)）。
+在顶点 \(i\) 处，令
+\begin{equation}
+  Y_i=\left\{y_i\in\{0,1\}^d:
+               \sum_{j=1}^d y_{i,j}=b_i\pmod2\right\},
+  \qquad Y=\prod_{i=1}^tY_i.
+  \label{eq:parity-domain}
+\end{equation}
+ 前 \(d-1\) 个位可以自由选取，它们决定了 \(y_i\) 的最后一位。因此，
+每个 \(Y_i\) 都是大小为 \(L=2^{d-1}\) 的仿射布尔立方体，配备均匀概率测度。
+
+在这些自由坐标中使用第~\ref{sec:fourier} 节的块特征标。具体而言，
+置 \(\Lambda=\{0,1\}^{d-1}\)，加法为逐坐标模二相加，零元为 \(0\)。
+对 \(p=(p_1,\ldots,p_t)\in\Lambda^t\)，定义
+\[
+  \chi_p(y)=(-1)^{\sum_{i=1}^t\sum_{j=1}^{d-1}p_{i,j}y_{i,j}},
+  \qquad |p|_{\mathrm{blk}}=|\{i:p_i\ne0\}|.
+\]
+ 这些特征标构成 \(Y\) 上实函数空间的一组标准正交基。称一个函数的\emph{块次数至多为 \(D\)}，
+是指当 \(|p|_{\mathrm{blk}}>D\) 时它的 Fourier 系数均为零。
+
+对一条边 \(e=uv\)，将它的两个关联位记为 \(y_{u,e}\) 和 \(y_{v,e}\)。给定 \(\epsilon>0\)，定义
+\begin{equation}
+  f_\epsilon(y)=
+    \sum_{e=uv\in E(H)}\mathbf1_{\{y_{u,e}\ne y_{v,e}\}}-\epsilon.
+  \label{eq:parity-function}
+\end{equation}
+ 不一致指示变量之和为奇数。事实上，模二计算时，这个和等于所有关联位之和，
+而 \(\sum_i b_i\equiv1\pmod2\)。特别地，
+有 \(f_\epsilon\geq1-\epsilon>0\)（当 \(0<\epsilon<1\) 时）。
+
+\begin{proposition}[分离低次平方项的泛函]
+\label{prop:parity-functional}
+ 对每个充分大的偶数 \(t\)，设 \(H\)、\(Y\) 及 \(f_\epsilon\) 如上，
+并令 \(D=\lfloor\tau t\rfloor\)。存在一个实线性泛函 \(\mathcal D\)，
+定义在 \(Y\) 上全体实函数所成的空间上，使得
+\begin{align}
+    \mathcal D(1)&=1,
+      \label{eq:parity-functional-one}\\
+    \mathcal D(g^2)&\geq0
+      &&\text{若 \(g\) 的块次数至多为 \(D\)},
+      \label{eq:parity-functional-positivity}\\
+    \mathcal D(f_\epsilon)&=-\epsilon
+      &&(\epsilon>0),
+      \label{eq:parity-functional-value}\\
+    |\mathcal D(h)|&\leq L^t\norm{h}_\infty
+      &&\text{对任意实值函数 \(h\)（定义在 \(Y\) 上）}.
+      \label{eq:parity-functional-norm}
+  \end{align}
+\end{proposition}
+
+\begin{proof}
+ 先规定 \(\mathcal D\) 在特征标上的值。首先，将关联的任意集合映到那些在该集合中出现奇数次的边所成的集合。
+特征标指标 \(p\) 选取满足下述条件的关联 \((i,j)\)，即 \(j<d\) 且 \(p_{i,j}=1\)，
+将它们的像记为 \(E(p)\subseteq E(H)\)。这个关联映射在 \(\mathbb F_2\) 上是线性的，所以
+\[
+    E(p+p')=E(p)\mathbin\triangle E(p'),
+  \]
+ 其中 \(\triangle\) 表示对称差。
+
+若每条边两端的关联符号都相同，则 \(\chi_p\) 就是 \(E(p)\) 中各边的符号之积。
+将顶点集 \(S\) 上的各顶点奇偶恒等式相乘，
+便会规定符号 \((-1)^{\sum_{i\in S}b_i}\) 作为 \(\delta_H(S)\) 上各边符号之积，
+因为 \(S\) 内部每条边的符号出现两次，彼此抵消。一个割的互补两侧规定了相反的符号，因为所有规定的奇偶值之和为奇数。
+当 \(E(p)\) 是割且 \(p\) 的块次数较低时，扩张性选出唯一的较小一侧，从而确定泛函值。
+
+\emph{选取特征标上的值。}设 \(|p|_{\mathrm{blk}}\leq2D\)，
+且 \(E(p)\) 是 \(H\) 的一个割。由于 \(|E(p)|\leq2Dd\)，
+由扩张性得到这个割的一侧 \(S(p)\)，满足
+\begin{equation}
+    |S(p)|\leq\frac{2D}{\beta}
+       \leq\frac{2\tau t}{\beta}=\frac t5.
+    \label{eq:parity-small-side}
+  \end{equation}
+ 这一侧是唯一的，因为由连通性可知，产生同一个割的两个顶点集或者相同，或者互补。定义
+\begin{equation}
+    \mathcal D(\chi_p)=
+    \begin{cases}
+      (-1)^{\sum_{i\in S(p)}b_i},
+        & |p|_{\mathrm{blk}}\leq2D
+          \text{ 且 }E(p)\text{ 是一个割},\\
+      0,&\text{其他情形}.
+    \end{cases}
+    \label{eq:parity-functional-definition}
+  \end{equation}
+ 作线性延拓，就定义了 \(\mathcal D\) 在 \(Y\) 上每个实函数处的值。
+平凡特征标满足 \(S(0)=\varnothing\)，所以 \(\mathcal D(1)=1\)。
+
+\emph{在低次平方项上的正性。}令 \(\mathcal I_D=\{p\in\Lambda^t:|p|_{\mathrm{blk}}\leq D\}\)，
+并考虑矩阵
+\[
+    M_{p,p'}=\mathcal D(\chi_p\chi_{p'})
+             =\mathcal D(\chi_{p+p'})
+    \qquad(p,p'\in\mathcal I_D).
+  \]
+ 图 \(H\) 的所有割集构成 \(\mathbb F_2^{E(H)}\) 的一个向量子空间。
+将 \(\mathcal I_D\) 划分类别，分类的依据是 \(E(p)\) 属于这个子空间的哪个陪集。
+不同类之间的矩阵元素为零。在每一类内，所有元素均为正负一，所有对角元均为一。
+
+为证明这样的块半正定，在其中任取三个指标 \(p_1,p_2,p_3\)。任意两个指标之和的块次数至多为 \(2D\)，
+故相应的割有较小一侧 \(S_{ab}=S(p_a+p_b)\)。由关联映射和割映射的线性性得到
+\[
+    \delta_H(S_{12}\triangle S_{23}\triangle S_{31})=\varnothing.
+  \]
+ 取割的那个集合的大小至多为 \(3t/5<t\)，这是由式\eqref{eq:parity-small-side} 得到的。
+连通性迫使该集合为空。因此
+\[
+    M_{p_1,p_2}M_{p_2,p_3}M_{p_3,p_1}=1.
+  \]
+ 在类内固定参考指标 \(p_0\)，置 \(\sigma_p=M_{p,p_0}\)，
+得到 \(M_{p,p'}=\sigma_p\sigma_{p'}\)。所以每个块都是秩一半正定矩阵。
+若 \(g=\sum_{p\in\mathcal I_D}\widehat g(p)\chi_p\)，则由此可得
+\[
+    \mathcal D(g^2)=
+      \sum_{p,p'\in\mathcal I_D}\widehat g(p)\widehat g(p')M_{p,p'}
+      \geq0.
+  \]
+
+\emph{在不一致指示变量上的值。}下面证明，
+对每条边两端的位所对应的两个符号之积，\(\mathcal D\) 赋予的值都是一。固定一条边 \(e=uv\)，
+令 \(T\subseteq\{u,v\}\) 由以下端点组成，即 \(e\) 在该端点处的关联排在最后。在 \(Y_i\) 上，
+由奇偶约束得
+\[
+    (-1)^{y_{i,d}}=(-1)^{b_i}
+                        \prod_{j=1}^{d-1}(-1)^{y_{i,j}}.
+  \]
+ 在 \(T\) 中各顶点处使用这一恒等式，就能写成
+\[
+    (-1)^{y_{u,e}+y_{v,e}}
+       =(-1)^{\sum_{i\in T}b_i}\chi_p(y)
+       \qquad\text{其中 }|p|_{\mathrm{blk}}\leq2.
+  \]
+ 在作这些替换之前，选取的两个关联属于同一条边，在关联映射下给出空边集。将最后一个关联替换为其他 \(d-1\) 个关联，
+相当于把该顶点处的全部关联都切换一次选取状态。这些关联构成的星形在关联映射下的像为 \(\delta_H(\{i\})\)。
+因此 \(E(p)=\delta_H(T)\)，即使 \(u\) 与 \(v\) 之间有平行边也如此。
+当 \(t\) 充分大时，\(2\leq2D\) 且 \(|T|\leq2\leq t/5\)，
+故 \(T\) 是式\eqref{eq:parity-functional-definition} 中所用的较小一侧。
+两个符号抵消，得到
+\[
+    \mathcal D\bigl((-1)^{y_{u,e}+y_{v,e}}\bigr)=1.
+  \]
+ 由于 \(\mathbf1_{\{y_{u,e}\ne y_{v,e}\}}
+       =(1-(-1)^{y_{u,e}+y_{v,e}})/2\)，每个不一致指示变量的泛函值都为零。
+这就证明了 \(\mathcal D(f_\epsilon)=-\epsilon\)。
+
+\emph{范数界。}最后，全部 \(L^t\) 个特征标在式\eqref{eq:parity-functional-definition} 中的取值的绝对值都至多为一。
+对任意实函数 \(h\)，由均匀概率测度下的标准正交 Fourier 展开得到 \(\widehat h(p)=\E_{y\in Y}h(y)\chi_p(y)\)，
+因而 \(|\widehat h(p)|\leq\norm{h}_\infty\)。于是
+\[
+    |\mathcal D(h)|
+      \leq\sum_{p\in\Lambda^t}|\widehat h(p)|
+      \leq L^t\norm{h}_\infty,
+  \]
+ 证明完毕。
+\end{proof}

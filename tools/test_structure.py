@@ -40,6 +40,25 @@ class RecoveryChecks(unittest.TestCase):
             align(a, b.replace("至少", "至多"))
 
 
+class MatchingChecks(unittest.TestCase):
+    def test_parity_cut_and_low_degree(self):
+        from structure import matching_annotations as align
+        a = r"\text{if \(g\) has block degree at most \(D\)}\quad E(p)\text{ is a cut}"
+        b = r"\text{若 \(g\) 的块次数至多为 \(D\)}\quad E(p)\text{ 是一个割}"
+        self.assertEqual(align(a, b), a)
+        for key, value in (("至多", "至少"), ("是一个", "不是一个"), ("D", "2D")):
+            with self.assertRaises(ValueError):
+                align(a, b.replace(key, value))
+
+    def test_table_condition(self):
+        from structure import matching_annotations as align
+        a = r"M\text{ has table }t\text{ at }Z"
+        b = r"M\text{ 的计数表为 }t\text{，所用划分为 }Z"
+        self.assertEqual(align(a, b), a)
+        with self.assertRaises(ValueError):
+            align(a, b.replace("计数表", "划分"))
+
+
 class ThresholdChecks(unittest.TestCase):
     def test_partial_marginal_and_success_event(self):
         from structure import threshold_annotations as align
