@@ -1,0 +1,133 @@
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xurl,enumitem,xcolor,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usepackage[unicode,bookmarksnumbered=true,bookmarksdepth=3,hypertexnames=false,colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\raggedbottom\renewcommand{\proofname}{证明}\allowdisplaybreaks[1]
+\hypersetup{pdftitle={准多项式时间的统一迹重构算法},pdfauthor={OpenAI}}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\DeclareMathOperator{\re}{Re}
+\title{准多项式时间的统一迹重构算法}
+\author{OpenAI}
+\date{2026 年 10 月 5 日}
+\begin{document}
+\maketitle
+\begin{abstract}
+我们给出一个统一算法，在已知长度和有理数保留概率的条件下，利用相互独立的删除迹重构任意二元字符串。对每个固定的保留概率，
+所需迹的条数和比特复杂度都是串长的准多项式量级。更一般地，我们给出一个对所有有理数保留概率一致成立的显式样本界，
+运行时间则以样本预算和二进制输入长度的多项式为界。若删除概率至多为 $n^{-\varepsilon}$，
+其中 $\varepsilon>0$ 固定，则样本数和运行时间都有多项式界。对每个输入字符串，重构成功的概率至少为 $2/3$。
+\end{abstract}
+{\small\tableofcontents}
+\clearpage
+
+\section{引言}对一个二元字符串，以概率 $p$ 独立地保留每个位置，然后按顺序串接保留的比特，
+所得的就是这个字符串的一条删除迹。一条迹给出了其长度及所含的比特，但不标明它们原来的位置。
+迹重构要求根据独立重复这一试验所得的结果找出原字符串。我们考虑最坏情形，即未知字符串可以是任意的，
+对每个字符串都必须分别保证恢复概率。
+
+知道一组统计量能区分每一对不同的字符串，就能给出一个样本界，但高效的译码器还需要有办法找出未知字符串。
+我们把分离性推广到由矩数组组成的一个凸族，从而得到这样的译码器。由此得到的检验每次确定一个比特，并且可以用有理数运算实现。
+
+\subsection{统一保证}设已知原串长度 $n\ge2$，并且已知 $p=a/b\in(0,1]$，
+其中 $a,b$ 是互素的正整数。用 $L$ 表示 $a$ 和 $b$ 的二进制位长之和，并置 $q=1-p$。除非标明底数，
+所有对数都是自然对数。定义
+\begin{equation}\label{eq:budget}
+ \begin{split}
+ \mathsf X(n,p)&=
+ \begin{cases}
+  1+\dfrac{\log n}{1+\log(1/q)},&q>0,\\[3pt]
+  1,&q=0,
+ \end{cases}\\
+ B(n,p)&=p^{-1}(\log n)\mathsf X(n,p)^2
+                   (1+\log\mathsf X(n,p))^6.
+ \end{split}
+\end{equation}
+
+\begin{theorem}[统一迹重构]
+\label{thm:main}
+存在绝对常数 $C,c\ge1$ 和一台随机化多带图灵机 $\mathcal A$，具有如下性质。
+对每个 $n\ge2$、每个有理数 $p\in(0,1]$ 和每个 $x\in\{0,1\}^n$，
+给定以二进制表示的 $n,p$，并允许读取 $x$ 的相互独立的普通删除迹，该机请求的迹的条数至多为
+\[
+ M_C(n,p)=\left\lceil\exp\bigl(CB(n,p)\bigr)\right\rceil
+\]
+ 输出 $\{0,1\}^n$ 的一个元素，且返回 $x$ 的概率至少为 $2/3$。
+
+对每个内部随机比特序列，以及由长度至多为 $n$ 的字符串构成的每个格式正确的迹流，该机均在至多进行下列次数的比特操作后停机。
+\[
+ \bigl(n+L+M_C(n,p)\bigr)^c
+\]
+这一界包括预处理、所有参数计算和有限精度计算、接收的每个迹比特和分隔符，以及输出。唯一的预言机操作是在外部生成相互独立的删除迹。
+\end{theorem}
+
+固定 $p$ 时，式\eqref{eq:budget} 中的预算为 $O_p((\log n)^3(1+\log\log n)^6)$，
+这里取极限 $n\to\infty$。因此定理~\ref{thm:main} 中的两类资源都是准多项式量级。
+定理还涵盖保留概率随 $n$ 变化的信道，包括保留概率任意接近零或一的情形。其运行时间保证关于所允许的样本预算是多项式量级的。
+对每个固定的 $\kappa>0$，在 $q\le n^{-\kappa}$ 的范围内，样本复杂度以 $n$ 的多项式为界，
+比特复杂度以 $n+L$ 的多项式为界。事实上，$\mathsf X(n,p)\le1+1/\kappa$，
+且 $p^{-1}$ 以仅依赖于 $\kappa$ 的常数为界，因而 $B(n,p)=O_\kappa(\log n)$。
+
+\input{history}
+
+\subsection{证明策略及其他要素}译码器估计迹中指定序位上的比特的乘积，这些序位可以相距很远。然后，它检验一个候选前缀，
+具体做法是考察其余输入比特能否有一组矩，与上述估计在规定的容差内相符。我们对矩数组施加约束，要求对次数不超过指定上限的每个多项式，
+其模平方的期望都非负。实际的概率分布能给出这样的数组，但任意一个可行数组未必来自某个分布。
+
+核心断言将真实输入与固定了错误前缀的每个这样的数组分离开来。设 $d$ 为第一个错误位置，
+用 $\Delta[P]$ 表示数组在多项式 $P$ 上的值与该多项式在真实输入上的值之差。
+于是 $\Delta[X_d]=\pm1$，而严格位于 $d$ 之前的所有差值都为零。我们把这个局部信号向逐渐增大的距离尺度传播。
+在每个阶段，统计量都是对输入位置的严格递增元组所作的加权和，权重是各个间距的指数函数。我们以最后一个输入位置为指标，
+跟踪这些元组统计量之差的一个带指数阻尼的 Fourier 和。目标是在保留可检测差异的同时减小阻尼和频率。
+
+有两点使这种传播与凸松弛相容。第一，正性把多项式的矩化为内积。若沿一条由 $J$ 个向量组成的链，
+各向量的范数平方及相邻向量的内积与一之差的绝对值都至多为 $\xi$，则通过望远镜求和可将端点误差界为 $O(J^2\xi)$。
+将这一论证用于归一化的 Fourier 和及其乘积，就迫使存在一个可检测的、总频率很小的乘积。在 Cauchy 密度下，
+按规定的频率差将频率配对，就为这条链提供了足够多的频率对。
+
+第二，利用高斯积分的围道变形，可以把每个这样的乘积重新化为衰减和频率都较小的元组统计量。旧元组中相邻位置之间的连边所构成的路径，
+连同各路径端点之间的连接边，组成一个连通图。利用一棵生成树给新的间距指派彼此不同的边，就可以在各元组交错排列时控制系数的总质量。
+这样既保留了信号，元组的阶数也至多增至原来的四倍。
+
+在最后一个尺度之后，一个生成函数恒等式将输入统计量转移到普通的迹统计量上。在这个恒等式中，
+信道代换 $z=q+pw$ 把迹间距参数 $w$ 的单位圆盘映到圆盘 $|z-q|\le p$，
+后者位于相应的输入参数 $z$ 所在的平面内。通过复平面中的同一个带形区域，所有输入间距参数同时移入这些圆盘。
+这就给出了定量分离定理，而算法无须搜索任何一个用来见证分离性的解析对象。
+
+最后，当经验估计足够准确时，正确前缀有一个具有严格余量的矩补全。做法是把独立均匀的随机符号与真实补全混合，并赋给前者足够小的权重。
+这样，统计量仍满足容差要求，而矩矩阵变成正定的。我们利用这一余量，
+采用显式的有理数更新序列、精确的正性检验以及向固定二进网格的舍入。
+固定迭代次数上限就给出了定理~\ref{thm:main} 中对最坏迹流的界。
+
+第~\ref{sec:setup} 节引入松弛。第~\ref{sec:multiscale} 节证明多尺度步骤，
+第~\ref{sec:separation} 节将其信号转移到迹上。第~\ref{sec:decoding} 节构造译码器，
+并证明定理~\ref{thm:main}。
+
+\input{setup}
+\input{multiscale}
+\input{contour}
+\input{separation}
+\input{decoding}
+\phantomsection\addcontentsline{toc}{section}{参考文献}
+\begingroup\raggedright\small
+\input{references}
+\endgroup
+\end{document}

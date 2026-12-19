@@ -1,0 +1,128 @@
+\section{矩松弛与前缀分离}
+\label{sec:setup}
+
+我们先描述译码器所用的有限统计量集，以及这些统计量将把真实输入与之分离的凸集。全文记 $[n]=\{1,\ldots,n\}$，
+并以 $X_1,\ldots,X_n$ 表示形式布尔变量。乘积和次数都按利用关系 $X_i^2=X_i$ 化简后的结果理解。
+
+\subsection{可观测的迹矩}对非空的序位集 $I=\{\ell_1<\cdots<\ell_k\}\subseteq[n]$，
+相应的迹可观测量是这些序位上各比特的乘积，若迹的长度小于 $\ell_k$ 则取值为零。
+用 $T_I(X)$ 表示这一可观测量对信道随机性所取的期望，将它视为输入比特的多项式。更明确地，
+\[
+ T_I(X)=\sum_{i_1<\cdots<i_k}
+    c_{I;i_1,\ldots,i_k}\,X_{i_1}\cdots X_{i_k},
+\]
+ 其中 $c_{I;i_1,\ldots,i_k}$ 是所选输入位置在一条删除迹中依次出现在序位 $\ell_1,\ldots,\ell_k$ 上的概率。
+输入位置元组不同时，这些事件两两互斥。因此各系数非负，系数之和至多为一，次数至多为 $k$。当 $p$ 为有理数时，
+各系数也为有理数。算法将通过对相互独立的迹上的可观测量取平均来估计 $T_I(x)$。决定各系数的输入位置始终不可观测。
+
+\subsection{正矩数组}
+
+下面的布尔矩松弛是 Lasserre~\cite[第~2 节]{Lasserre2001} 和 Parrilo~\cite[第~4.2--4.3 节]{Parrilo2000} 的半定矩与平方和框架的一个特例。
+我们只用到其定义中的正性条件及下面将证明的初等推论。固定候选前缀 $u\in\{0,1\}^d$ 和整数 $D\ge1$。
+在其余位置 $U=\{d+1,\ldots,n\}$ 上使用符号变量 $Y_i=2X_i-1$，于是 $Y_i^2=1$。
+一个矩数组由实数 $m_J$ 组成，下标满足 $J\subseteq U$ 且 $|J|\le2D$，
+其中包括 $m_\varnothing=1$，并且要求
+\begin{equation}\label{eq:moment-matrix}
+ \mathcal M_D(m)=
+ \bigl(m_{I\triangle J}\bigr)_{
+       I,J\subseteq U,\ |I|,|J|\le D}\succeq0.
+\end{equation}
+ 只取实际存在的子集为下标，因此当 $D>|U|$ 或 $U$ 为空时，这一定义也适用。
+
+由这一数组定义泛函 $\EE$，其定义域是次数至多为 $2D$ 的多项式所成的空间。具体做法是，
+代入 $X_i=u_i$（对 $i\le d$），将其余比特展开为 $(1+Y_i)/2$，用 $Y_i^2=1$ 化简，
+并置 $\EE[\prod_{i\in J}Y_i]=m_J$。将这个泛函按复线性延拓。
+我们称它为\emph{阶数为 $2D$、固定 $u$ 的正矩泛函}。
+这个术语只断言式\eqref{eq:moment-matrix} 成立，并不意味着存在一个概率分布实现它的全部矩。
+
+\begin{lemma}[初等矩界]
+\label{lem:moment-bounds}
+对每个满足式\eqref{eq:moment-matrix} 的数组，有 $|m_J|\le1$，其中 $|J|\le2D$。
+在 $\EE$ 的作用下，任意至多 $2D$ 个不同输入比特的乘积所得的值的模至多为一。在次数至多为 $D$ 的多项式上，形式
+\[
+ \langle P,R\rangle_{\EE}=\EE[P\overline R]
+\]
+ 为半正定 Hermitian 型，且关于第一个自变量线性。它满足 Cauchy--Schwarz 不等式，并在对其零范数子空间取商后成为内积。
+\end{lemma}
+
+\begin{proof}
+空集对应的矩等于一。对每个非空集合 $J$，只要 $|J|\le2D$，就可将其划分为 $J=I\sqcup K$，
+其中 $|I|,|K|\le D$。下标 $I,K$ 在式\eqref{eq:moment-matrix} 中确定的主子矩阵的对角元为一，
+非对角元为 $m_J$，从而得到 $|m_J|\le1$。将未固定的比特之积展开为 $2^{-t}\prod(1+Y_i)$，
+得到的是这些符号单项式的凸组合，而固定的比特或者使某些因子消去，或者使乘积为零。这证明了第二个断言。对于最后一个断言，
+将式\eqref{eq:moment-matrix} 中的实对称半正定矩阵解释为 Gram 型，再延拓到复系数向量即可。
+对 $P+zR$ 应用正性，其中 $z\in\CC$，即得 Cauchy--Schwarz 不等式。
+它还表明每个零范数向量都与每个向量正交，因此商空间上的定义是良好的。
+\end{proof}
+
+固定一个真实输入 $x\in\{0,1\}^n$ 及一个前缀 $u$，设其长度为 $d$，且
+\[
+ u_i=x_i\quad(i<d),\qquad u_d=1-x_d.
+\]
+ 对固定 $u$ 的正矩泛函，记
+\[
+ \Delta[P]=\EE[P]-P(x).
+\]
+ 则 $\Delta[X_d]=\pm1$，
+并且 $\Delta[P]=0$ 在 $P$ 只涉及严格位于 $d$ 之前的位置时成立。
+若 $P$ 是次数至多为 $2D$ 的比特单项式的线性组合，则由引理~\ref{lem:moment-bounds} 得
+\begin{equation}\label{eq:delta-coefficients}
+ |\Delta[P]|\le2\sum_A |c_A|
+ \quad\text{当 }P=\sum_A c_A\prod_{i\in A}X_i.
+\end{equation}
+
+对 $p<1$，引入
+\begin{equation}\label{eq:aux-parameters}
+ q_* =\max(q,1/n),\qquad
+ Q=1+\log(1/q_*),\qquad
+ Y=1+\frac{\log n}{Q}.
+\end{equation}
+ 当 $q\ge1/n$ 时，$Y=\mathsf X(n,p)$。
+当 $q<1/n$ 时，$1\le\mathsf X(n,p)\le Y<2$。因而
+\[
+ \mathsf X(n,p)\le Y\le2\mathsf X(n,p),\qquad
+ QY=Q+\log n\le C\log n
+\]
+ 其中 $C$ 是绝对常数，这是因为 $n\ge2$。
+
+\begin{theorem}[与错误前缀的分离]
+\label{thm:separation}
+存在绝对常数 $C_{\mathrm{sep}}\ge1$ 和整数 $H\ge1$，具有如下性质。对 $n\ge2$ 及 $0<p<1$，定义
+\[
+ D_*=4^{\lceil\log_2 Y\rceil+H}\le4^{H+1}Y^2,
+\]
+ 其中用到了式\eqref{eq:aux-parameters}。
+对任意 $x\in\{0,1\}^n$、任意 $d\in[n]$ 以及任意一个阶数为 $2D$、固定了 $x_1,\ldots,x_{d-1},1-x_d$ 的正矩泛函（其中 $D\ge D_*$），
+都存在某个非空集合 $I\subseteq[n]$，使得 $|I|\le D_*$ 且
+\[
+ |\EE[T_I]-T_I(x)|>
+       \exp\bigl(-C_{\mathrm{sep}}B(n,p)\bigr).
+\]
+\end{theorem}
+
+定理针对的是每个可行数组，其中也包括不能由分布表示的数组。接下来两节将证明这一定理。有了这一结果，
+经验迹矩就能排除正确前缀的每个错误延伸。第~\ref{sec:decoding} 节将说明如何通过具有显式界的计算找出可行延伸。
+
+\subsection{指数加权的元组统计量}为进行解析证明，如上固定 $x,d,\EE$。对 $1\le k\le2D$，
+称以下形式的多项式序列为一个 \emph{$k$ 阶特征}
+\begin{equation}\label{eq:feature}
+ f_j=\sum_{i_1<\cdots<i_k=j}
+       X_{i_1}\cdots X_{i_k}
+       \prod_{h=1}^{k-1}z_h^{i_{h+1}-i_h},
+ \qquad j\in[n],
+\end{equation}
+ 其中 $z_h=\exp(-a_h+\ii\theta_h)$、$a_h>0$ 且 $\theta_h\in\RR$。
+在 $k=1$ 时，这意味着 $f_j=X_j$。置
+\[
+ H_f=\prod_{h=1}^{k-1}(1+1/a_h).
+\]
+ 对取正整数值的各间距分别求几何级数的和，可见 $H_f\ge1$ 是每个 $f_j$ 的系数绝对值之和的上界，
+因为 $(1-e^{-a})^{-1}\le1+1/a$ 对 $a>0$ 成立。对 $s>0$ 和 $\omega\in\RR$，
+定义其信号为
+\begin{equation}\label{eq:signal}
+ \mathcal S_f(s,\omega)=
+ \sum_{j=1}^n\Delta[f_j]e^{(-s+\ii\omega)(j-d)}.
+\end{equation}
+ 每个出现在 $f_j$ 中的单项式都只用到不超过 $j$ 的位置，因此 $\Delta[f_j]=0$ 在 $j<d$ 时成立。
+于是，尽管指数作了中心化，只有非负距离对式\eqref{eq:signal} 有贡献。多尺度论证的目的在于，
+在减小 $s$ 和 $|\omega|$ 的同时保留可检测的信号，代价则是增大 $k$。

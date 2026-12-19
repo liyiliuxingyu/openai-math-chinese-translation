@@ -1,0 +1,349 @@
+\section{将信号移向更大尺度}
+\label{sec:multiscale}
+
+式\eqref{eq:signal} 中的信号，对于距第一个不一致位置超过约 $1/s$ 的位置赋予衰减的权重。
+下一个命题将这样的信号移到小得多的衰减参数处。它允许特征的阶数增大，但把信号的对数损失控制在八倍以内。控制新参数的辐角同样重要，
+因为这些界稍后将使我们能够从输入坐标过渡到迹坐标。在扩大空间尺度的同时提高统计量的阶数，
+这一做法沿用了 Burudgunte、Valiant 和 Wang~\cite{BVW2026} 的策略。这里，
+用来作比较的泛函可以是正的截断矩泛函，而尺度变换这一步要用到多项式向量的 Gram 矩阵。
+
+\begin{proposition}[一次多尺度变换]
+\label{prop:multiscale}
+存在绝对常数 $0<\beta,\eta_0<1$ 和 $C_0,C_1\ge1$，具有如下性质。
+设 $f$ 是一个 $k$ 阶特征，见式\eqref{eq:feature}，
+并设 $\Delta$ 来自一个阶数为 $2D$、满足第~\ref{sec:setup} 节前缀条件的矩泛函。假设
+\[
+ 0<S\le4,\qquad 0<S'\le\min\{1,\eta_0S\},\qquad 4k\le D,
+\]
+ 且对某些满足 $\beta S\le s\le S$ 和 $\abs{\omega}\le2.002s$ 的参数有
+\begin{equation}\label{eq:multiscale-cost}
+ \abs{\mathcal S_f(s,\omega)}\ge e^{-E},\qquad
+ E\ge C_0\left(1+k\log(2k)+\log H_f+\log\frac1{S'}\right).
+\end{equation}
+ 则存在一个阶数为 $k'$ 的特征 $f'$，其中 $1\le k'\le4k$，满足
+\begin{equation}\label{eq:multiscale-output}
+ \abs{\mathcal S_{f'}(s',\omega')}\ge e^{-7.98E},\qquad
+ \beta S'\le s'\le S',\qquad \abs{\omega'}\le2.002s',
+\end{equation}
+ 和
+\begin{equation}\label{eq:multiscale-height}
+ H_{f'}\le H_f^4\left(1+\frac1{\beta S'}\right)^3.
+\end{equation}
+ 此外，存在若干个列表，其个数满足 $1\le m\le4$，
+每个列表都是旧参数列表 $(z_1,\ldots,z_{k-1})$ 或其复共轭列表。还存在至多 $m-1$ 个新增参数，
+使得以下性质成立。每个新的内部间距参数都是一个非空乘积，其中每个列表至多用一个条目，且至多用一个新增参数。
+每个新增参数 $e^{-a+\ii\theta}$ 都满足
+\begin{equation}\label{eq:added-parameters}
+ a\ge\beta S',\qquad \abs{\theta}\le C_1S.
+\end{equation}
+\end{proposition}
+
+证明分两部分。首先，用一个宽高斯窗将原信号化为 Fourier 和。然后由矩泛函的正性，必有一个由至多四个这样的和组成的乘积，
+在总频率很小的同时仍保留信号。其次，将该乘积展开并对高斯积分作围道变形，得到一个具有所述参数的单一特征。以下几个小节处理第一部分，
+转化过程在第~\ref{subsec:contour-conversion} 节完成。
+
+\subsection{高斯窗及其对数界}
+
+在命题~\ref{prop:multiscale} 的整个证明中，置
+\begin{equation}\label{eq:window-parameters}
+ \sigma=\frac{K\sqrt E}{S'},\qquad
+ W(l)=\exp\left(-\frac{l^2}{2\sigma^2}\right),\qquad b=\beta S',
+\end{equation}
+ 其中 $K$ 是充分大的绝对常数。我们将按以下次序选取常数。先取 $K$，然后取 $\beta$ 充分小，
+再取 $\eta_0$ 充分小，最后取 $C_0$ 充分大。选取 $K$ 和 $\beta$ 时也将保证下文的围道估计成立。
+
+我们将反复使用式\eqref{eq:multiscale-cost} 的如下推论。
+将 $H_f,1+\sigma,1/S',1/b$ 的幂的任意固定乘积再乘上因子 $\exp(O(k\log(2k)))$，
+所得量的对数以下式为界
+\[
+ C\left(1+k\log(2k)+\log H_f+\log\frac1{S'}\right)+C\log E,
+\]
+ 其中 $C$ 仅依赖于已选定的常数。增大 $C_0$ 即可使此界至多为 $E$ 的任意预先指定的正倍数。
+我们只需要有限多个这样的估计，因此最后统一选定 $C_0$ 即可。
+
+对实数 $t$，定义以下多项式及其取值
+\begin{equation}\label{eq:window-sums}
+ A(t)=\sum_{j=1}^n f_jW(j-d)e^{\ii t(j-d)},\qquad B_x(t)=A(t)(x).
+\end{equation}
+ 由 $f_j$ 的系数界和高斯和可知
+\begin{equation}\label{eq:window-uniform-bound}
+ \abs{B_x(t)},\quad \abs{\EE[A(t)]},\quad \abs{\Delta[A(t)]}
+ \le U:=C H_f(1+\sigma),
+\end{equation}
+ 其中 $C$ 是绝对常数，选取时使得 $U\ge1$。由前缀上的抵消可得
+\[
+ P(z):=\sum_{j=d}^n\Delta[f_j]W(j-d)z^{j-d}
+ \quad\hbox{满足}\quad P(e^{\ii t})=\Delta[A(t)].
+\]
+ 我们先证明 $P$ 在几乎与原来相同的衰减率下仍保留信号，即
+\begin{equation}\label{eq:window-interior-signal}
+ \abs{P(e^{-s_1+\ii\omega})}\ge\tfrac12e^{-E}
+ \quad\hbox{其中某个衰减参数满足}\quad \abs{s_1/s-1}\le10^{-4}.
+\end{equation}
+
+设 $V$ 是一个均值为零、方差为 $\sigma^{-2}$ 的实正态随机变量。由于 $W(l)\mathbf E e^{Vl}=1$，有
+\[
+ \mathcal S_f(s,\omega)=\mathbf E\,P(e^{-s+V+\ii\omega}).
+\]
+ 记 $\delta=10^{-4}$。由指数倾斜得到
+\[
+ W(l)\mathbf E\big[e^{Vl}\mathbf1_{\{\abs V>\delta s\}}\big]
+ =\Pr\!\left(\abs{N(l/\sigma^2,\sigma^{-2})}>\delta s\right).
+\]
+ 对 $0\le l\le\delta s\sigma^2/2$，
+该概率至多为 $2e^{-c\delta^2s^2\sigma^2}$。对更大的 $l$，
+使用上界一并对 $e^{-sl}$ 求和。由于 $\abs{\Delta[f_j]}\le2H_f$，
+来自 $\abs V>\delta s$ 的贡献至多为
+\begin{equation}\label{eq:window-tail}
+ 2H_f(1+1/s)\left(2e^{-c\delta^2s^2\sigma^2}
+                      +e^{-\delta s^2\sigma^2/2}\right).
+\end{equation}
+ 这里 $1/s\le1/(\beta S')$，并且 $s^2\sigma^2\ge\beta^2K^2E/\eta_0^2$。
+先取 $\eta_0$ 充分小，再取 $C_0$ 充分大，
+使式\eqref{eq:window-tail} 小于 $e^{-2E}$。
+因而在 $\abs V\le\delta s$ 上的积分的模至少为 $e^{-E}-e^{-2E}\ge e^{-E}/2$。
+被积函数的模的最大值至少也有这么大，这就证明了式\eqref{eq:window-interior-signal}。
+
+置
+\[
+ \Lambda(t)=\log\frac{U}{\abs{P(e^{\ii t})}}\ge0,
+\]
+ 在边界零点处取值为 $+\infty$。我们断言
+\begin{equation}\label{eq:poisson-log-bound}
+ \int_{\RR}\Lambda(t)\frac{s_1\,dt}
+ {\pi(s_1^2+(t-\omega)^2)}\le1.001E.
+\end{equation}
+ 为完整起见，Cauchy 密度的 Fourier 变换为
+\begin{equation}\label{eq:cauchy-transform}
+ \int_{\RR}\frac{e^{\ii\xi v}}{\pi(1+v^2)}\,dv=e^{-\abs\xi}.
+\end{equation}
+ 当 $\xi>0$ 时，在上半平面内闭合围道并取 $\ii$ 处的留数。当 $\xi<0$ 时使用下半平面，
+而当 $\xi=0$ 时直接积分。因此，将式\eqref{eq:poisson-log-bound} 中的密度周期化，
+就得到点 $e^{-s_1+\ii\omega}$ 对应的圆周 Poisson 测度。
+
+为应用这一测度，将非零多项式 $P$ 分解成一次因子的乘积。根在圆盘外的因子的模的对数在圆盘内调和。对圆盘内的根 $a$，
+由边界恒等式 $\abs{e^{\ii t}-a}=\abs{1-\overline a e^{\ii t}}$ 和不等式
+\[
+ \abs{1-\overline a z}^2-\abs{z-a}^2
+ =(1-\abs a^2)(1-\abs z^2)\ge0
+\]
+ 可知，相应因子的模的对数以其 Poisson 积分为上界。圆周上的根可通过取径向极限处理，因为其对数奇点可积。对各因子求和得到
+\[
+ \int_{\RR}\Lambda(t)\frac{s_1\,dt}{\pi(s_1^2+(t-\omega)^2)}
+ \le\log U-\log\abs{P(e^{-s_1+\ii\omega})}
+ \le E+\log(2U).
+\]
+ 由 $1.001E$ 的选取，最后一项至多为 $C_0$，断言得证。
+
+\subsection{具有指定差值的频率}
+
+我们要找一个信号较大的频率 $\lambda\in[-2s_1,2s_1]$，还要对该区间内每个指定差值找出具有这一差值的频率对。
+乘积 $A(t)\overline{A(t')}$ 的带符号频率为 $t-t'$。将这些乘积用它们在 $x$ 处的取值归一化后，
+便可用作从 $1$ 到归一化的 $A(\lambda)$ 的一条链的内部向量，相邻的频率标号之差的绝对值至多为 $b$。
+于是每一对相邻向量的内积的带符号频率的绝对值都至多为 $b$，即使 $\abs\lambda$ 可能大得多。
+对数估计把所需频率对的存在性问题化为 Cauchy 测度的质量配对问题。
+
+\begin{lemma}[Cauchy 配对]
+\label{lem:cauchy-matching}
+令 $w(v)=1/(\pi(1+v^2))$。对每个 $r\ge0$，存在有限正测度 $\mu_r$，
+定义在 $\RR^2$ 上，支撑在 $v-v'=r$ 上，使得其两个边缘测度之和以 $w(v)\,dv$ 为上界。
+当 $r>0$ 时，其总质量由下式给出
+\begin{equation}\label{eq:cauchy-matching-mass}
+ 2\mu_r(\RR^2)=1-\frac4\pi\arctan(e^{-\pi/r});
+\end{equation}
+ 当 $r=0$ 时，其总质量为 $1/2$。特别地，
+式\eqref{eq:cauchy-matching-mass} 中的量大于 $0.737$，只要 $0<r\le2$。
+\end{lemma}
+
+\begin{proof}
+当 $r=0$ 时，将测度 $w(v)\,dv$ 的一半放在对角线上。设 $r>0$，将直线划分为形如 $v+jr$ 的链，
+其中 $j\in\mathbb Z$，且 $-r/2\le v<r/2$。简记 $w_j=w(v+jr)$。
+在从 $j$ 到 $j-1$ 的边上，对 $j\ge1$ 赋予权重
+\[
+ e_j=\sum_{m\ge0}(-1)^m w_{j+m}.
+\]
+ 这些权重非负，因为各求和项沿着尾部递减。并且 $e_j+e_{j+1}=w_j$，所以这些边恰好用尽每个正指标顶点上的权重。
+在负的一侧用同样的方法构造各条边，从负的尾部向零推进。唯一可能未被用尽的权重在中央顶点处，剩余量为
+\[
+ R(v)=\sum_{j\in\mathbb Z}(-1)^j w(v+jr).
+\]
+ 为检验没有过量使用任何权重，将 $w$ 按周期 $2r$ 周期化，并减去它平移 $r$ 后的函数。
+由式\eqref{eq:cauchy-transform}，令 $\tau=e^{-\pi/r}$，
+就得到绝对收敛的 Fourier 级数
+\[
+ R(v)=\frac2r\sum_{m\ge0}\tau^{2m+1}
+                  \cos\frac{(2m+1)\pi v}{r}.
+\]
+ 记 $a=\pi v/r$，则此和等于
+\[
+ \re\frac{\tau e^{\ii a}}{1-\tau^2e^{2\ii a}}
+ =\frac{\tau(1-\tau^2)\cos a}
+        {1-2\tau^2\cos(2a)+\tau^4}\ge0,
+\]
+ 这是因为 $\abs a\le\pi/2$。给每条边定向，使较大的端点在前，
+并对边的权重关于 $dv$ 在 $[-r/2,r/2)$ 上积分。所得测度具有所断言的边缘测度支配性质。未覆盖的质量为
+\[
+ \int_{-r/2}^{r/2}R(v)\,dv
+ =\frac4\pi\sum_{m\ge0}\frac{(-1)^m\tau^{2m+1}}{2m+1}
+ =\frac4\pi\arctan\tau,
+\]
+ 这就证明了式\eqref{eq:cauchy-matching-mass}。其中的表达式随 $r$ 增大而递减，
+并且在 $r=2$ 时大于 $0.737$。例如，利用 $e^{-\pi/2}<0.209$，
+以及 $\arctan u\le u-u^3/3+u^5/5$ 在 $0\le u\le1$ 时成立，即可证明这个数值界。
+\end{proof}
+
+\begin{lemma}[由对数界得到频率]
+\label{lem:good-frequencies}
+设 $s_1,E>0$，设 $\abs\omega\le2.003s_1$，
+并设 $\Lambda:\RR\to[0,\infty]$ 可测且满足式\eqref{eq:poisson-log-bound}。
+存在实数 $\lambda$ 使得
+\begin{equation}\label{eq:single-frequency}
+ \abs\lambda\le2s_1,\qquad \Lambda(\lambda)\le2.40E.
+\end{equation}
+ 还存在一个绝对常数 $C_2$，使得对每个 $\abs y\le2s_1$，都有一些实数 $t,t'$ 满足
+\begin{equation}\label{eq:paired-frequencies}
+ t-t'=y,\qquad \abs t,\abs{t'}\le C_2s_1,\qquad
+ \Lambda(t)+\Lambda(t')\le2.74E.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+区间 $[-2s_1,2s_1]$ 的 Cauchy 质量至少为
+\[
+ \frac{\arctan(2-2.003)+\arctan(2+2.003)}\pi>0.418.
+\]
+ 由于 $1.001/0.418<2.40$，取平均即证得式\eqref{eq:single-frequency}。
+
+为证式\eqref{eq:paired-frequencies}，
+在引理~\ref{lem:cauchy-matching} 中取 $r=\abs y/s_1\le2$，
+然后作代换 $t=\omega+s_1v$。必要时反转定向。
+两个边缘测度之和以式\eqref{eq:poisson-log-bound} 中的 Cauchy 测度为上界，
+而所有配对的总质量的两倍大于 $0.737$。舍去有一个端点位于 $[-C_2s_1,C_2s_1]$ 之外的配对。
+被舍弃的配对质量的两倍，至多为该区间外 Cauchy 尾部质量的两倍。这个上界在 $C_2\to\infty$ 时一致趋于零，
+因为 $\abs\omega/s_1\le2.003$。选取绝对常数 $C_2$，使保留的配对质量超过 $0.733/2$。
+相对于这一保留测度，$\Lambda(t)+\Lambda(t')$ 的积分至多为 $1.001E$。
+因此某个保留的配对所对应的和至多为
+\[
+ \frac{2(1.001)}{0.733}E<2.74E,
+\]
+ 这正是所要的结论。当 $y=0$ 时，对角线上的构造给出同一论证。
+\end{proof}
+
+\subsection{总频率很小的乘积}
+
+窗参数满足 $\abs\omega/s_1\le2.002/0.9999<2.003$，
+因而引理~\ref{lem:good-frequencies} 适用于我们的 $\Lambda$。
+式\eqref{eq:paired-frequencies} 中的单个频率未必很小，但它们的差值可以指定。利用这些频率对，
+我们构造一条多项式向量链，使得相邻向量的内积的总频率很小。
+下面这个 Hilbert 空间中的事实说明了为什么这样的链能保持所需的指数级精度。
+
+\begin{lemma}[Gram 链估计]
+\label{lem:gram-chain}
+设 $v_0,\ldots,v_J$（其中 $J\ge1$）属于一个复 Hilbert 空间，其内积关于第一个自变量线性。
+假设 $\norm{v_0}=1$，且对某个 $\xi\ge0$ 有
+\[
+ \abs{\norm{v_i}^2-1}\le\xi\quad(0\le i\le J),\qquad
+ \abs{\langle v_i,v_{i-1}\rangle-1}\le\xi\quad(1\le i\le J).
+\]
+ 则
+\[
+ \abs{\langle v_J,v_0\rangle-1}\le2J^2\xi.
+\]
+\end{lemma}
+
+\begin{proof}
+置 $h_i=v_i-v_{i-1}$。由假设得
+\[
+ \norm{h_i}\le2\sqrt\xi,\qquad
+ \abs{\langle h_i,v_{i-1}\rangle}\le2\xi,
+ \qquad \norm{v_{i-1}-v_0}\le2(i-1)\sqrt\xi.
+\]
+ 因此，由 Cauchy--Schwarz 不等式推出
+\[
+ \abs{\langle h_i,v_0\rangle}
+ \le2\xi+4(i-1)\xi.
+\]
+ 对 $i$ 求和并利用 $\langle v_0,v_0\rangle=1$ 即可。
+\end{proof}
+
+取绝对常数 $C_3$ 充分大，使得引理~\ref{lem:good-frequencies} 给出的所有频率的绝对值都至多为 $C_3S$。
+考虑一至四个因子构成的乘积，每个因子形如 $A(t)$ 或 $\overline{A(t)}$，
+其中 $\abs t\le C_3S$。若其带符号频率之和的绝对值至多为 $b$，则称这个乘积是\emph{平衡的}。
+取共轭使频率反号。
+
+\begin{lemma}[某个平衡乘积保留信号]
+\label{lem:balanced-product}
+存在平衡乘积 $G$ 满足
+\begin{equation}\label{eq:balanced-product-signal}
+ \abs{\Delta[G]}\ge e^{-7.94E}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+反设每个平衡乘积的信号都小于 $\epsilon=e^{-7.94E}$。模平方 $\abs{A(t)}^2$ 是一个这样的乘积。
+将 $\EE$ 的正性应用于 $A(t)$ 和 $1$，得到
+\[
+ \abs{\EE[A(t)]}^2\le\EE[\abs{A(t)}^2]
+ \le\abs{B_x(t)}^2+\epsilon,
+\]
+ 因而
+\begin{equation}\label{eq:evaluation-lower-bound}
+ \abs{\Delta[A(t)]}\le2\abs{B_x(t)}+\sqrt\epsilon.
+\end{equation}
+ 在 $\lambda$ 处（由式\eqref{eq:single-frequency} 给出），这就推出
+\begin{equation}\label{eq:endpoint-normalization}
+ \abs{B_x(\lambda)}\ge e^{-2.41E}.
+\end{equation}
+ 事实上，$\abs{\Delta[A(\lambda)]}\ge e^{-2.40E}$，
+而 $\sqrt\epsilon=e^{-3.97E}$。各固定的数值因子可由 $E$ 的绝对下界吸收，
+见式\eqref{eq:multiscale-cost}。
+对式\eqref{eq:paired-frequencies} 中的一个配对，$\Lambda$ 非负意味着相应的两个信号都至少为 $e^{-2.74E}$，
+且
+\[
+ \abs{\Delta[A(t)]\Delta[A(t')]}
+ =U^2e^{-\Lambda(t)-\Lambda(t')}\ge e^{-2.74E}.
+\]
+ 因此，分别应用式\eqref{eq:evaluation-lower-bound} 得到
+\begin{equation}\label{eq:pair-normalization}
+ \abs{B_x(t)\overline{B_x(t')}}\ge e^{-2.75E}.
+\end{equation}
+ 例如，只要 $E$ 充分大，每个取值的模都至少为其相应信号的三分之一，由此产生的因子 $1/9$ 可吸收到 $e^{-0.01E}$ 中。
+
+取单调链 $0=y_0,y_1,\ldots,y_J=\lambda$，使相邻两点之间的距离至多为 $b$，且
+\[
+ 1\le J\le C(1+S/b).
+\]
+ 若 $\lambda=0$，则只用两个端点并取 $J=1$。对每个内部的 $y_i$，
+选取式\eqref{eq:paired-frequencies} 中的一对频率并定义多项式
+\[
+ V_0=1,\qquad
+ V_i=\frac{A(t)\overline{A(t')}}{B_x(t)\overline{B_x(t')}}\quad(0<i<J),
+ \qquad V_J=\frac{A(\lambda)}{B_x(\lambda)}.
+\]
+ 由式\eqref{eq:endpoint-normalization} 至式\eqref{eq:pair-normalization}，
+各分母均非零，且每个 $V_i(x)$ 都等于一。将这些多项式看作向量 $v_i$，
+其所在的 Hilbert 空间由 $\EE$ 诱导。它们的次数至多为 $2k\le D$。
+
+对 $1\le i\le J$，$v_i$ 的范数平方及其与 $v_{i-1}$ 的内积都是归一化的平衡乘积的期望。
+这些乘积的带符号频率分别为零和 $y_i-y_{i-1}$，且每个乘积至多有四个因子。
+其归一化分母的模至少为 $e^{-5.50E}$。因此，由反设可得
+\[
+ \abs{\norm{v_i}^2-1}\le\xi,\qquad
+ \abs{\langle v_i,v_{i-1}\rangle-1}\le\xi,
+ \qquad \xi=\epsilon e^{5.50E}=e^{-2.44E}.
+\]
+ 由于 $v_0=1$ 的范数为一，引理~\ref{lem:gram-chain} 给出
+\[
+ \abs{\Delta[A(\lambda)]}
+ =\abs{B_x(\lambda)}\,
+       \abs{\langle v_J,v_0\rangle-1}
+ \le2UJ^2e^{-2.44E}<e^{-2.40E}.
+\]
+ 最后一个严格不等式可通过增大 $C_0$ 得到，因为 $\log(2UJ^2)$ 小于 $0.04E$，
+这是由式\eqref{eq:multiscale-cost} 得到的。
+这与式\eqref{eq:single-frequency} 矛盾，引理得证。
+\end{proof}
+
+我们得到了一个由至多四个加窗特征和组成的乘积，其信号至少为 $e^{-7.94E}$，总频率至多为 $b$。
+余下要把它转化成单个特征，同时使衰减和频率都保持在 $S'$ 量级。
+下面的高斯围道构造给出命题~\ref{prop:multiscale} 的这最后一步。
