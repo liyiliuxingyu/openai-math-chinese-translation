@@ -282,6 +282,37 @@ class ManuscriptTitleChecks(unittest.TestCase):
 
 
 class DrawingAndBibliography(unittest.TestCase):
+    def test_split_report(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from shutil import copytree
+        from structure import compare
+        from check import merge_indexes
+
+        base = Path(__file__).resolve().parents[1] / "paper_updates"
+        with TemporaryDirectory() as tmp:
+            en = copytree(base / "original/0240/build", Path(tmp) / "en")
+            zh = copytree(base / "translated/0240", Path(tmp) / "zh")
+            self.assertEqual(compare(en, zh)["errors"], [])
+            for file, old, new in (
+                    ("summary.tex", "n^", "m^"),
+                    ("main.tex", "s-part-1", "s-other"),
+                    ("part-1.tex", "（2）", "（3）"),
+                    ("part-1.tex", r"\hypertarget{eq-8}", r"\hypertarget{eq-7}")):
+                p = zh / file
+                text = p.read_text(encoding="utf-8")
+                self.assertIn(old, text)
+                p.write_text(text.replace(old, new, 1), encoding="utf-8")
+                self.assertFalse(compare(en, zh)["ok"])
+                p.write_text(text, encoding="utf-8")
+            main = en / "main.tex"
+            main.write_bytes(main.read_bytes().replace(b"pages=-", b"pages=1"))
+            with self.assertRaisesRegex(ValueError, "Unexpected two-PDF driver"):
+                compare(en, zh)
+        self.assertEqual(merge_indexes(({"a": ""}, {}), ({}, {"k": "2"})), ({"a": ""}, {"k": "2"}))
+        with self.assertRaisesRegex(ValueError, "Duplicate key"):
+            merge_indexes(({"a": ""}, {}), ({"a": ""}, {}))
+
     def test_sibling_bibliography(self):
         from pathlib import Path
         from tempfile import TemporaryDirectory

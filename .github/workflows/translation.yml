@@ -187,7 +187,7 @@ jobs:
         timeout-minutes: 15
         run: |
           opts=(-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
-          packages=(texlive-xetex texlive-lang-chinese texlive-latex-extra texlive-fonts-recommended texlive-science lmodern)
+          packages=(texlive-xetex texlive-lang-chinese texlive-latex-extra texlive-fonts-recommended texlive-science lmodern fonts-dejavu-core)
           # Limit the download phase only. Never interrupt dpkg to switch mirrors.
           if ! sudo timeout 90s apt-get "${opts[@]}" update -qq ||
              ! sudo timeout 240s apt-get "${opts[@]}" --download-only install -y --no-install-recommends "${packages[@]}"; then
@@ -250,6 +250,8 @@ jobs:
         run: python -X utf8 -I -B paper_updates/qa/0238/recheck.py
       - name: Check trace moments, generating polynomials and Cauchy masses for 239
         run: python -X utf8 -I -B paper_updates/qa/0239/recheck.py
+      - name: Recompute the two rational tables and check all manual equation links for 240
+        run: python -X utf8 -I -B paper_updates/qa/0240/recheck.py
       - name: Enumerate the eight-vertex graph in both versions of paper 224
         working-directory: paper_updates
         run: python -I -B qa/0224/recheck.py original/0224/build/sections/10-examples.tex translated/0224/sections/10-examples.tex
