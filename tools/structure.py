@@ -261,6 +261,143 @@ def fourier_sectors(diagram):
         raise ValueError("Fourier sector legend changed")
 
 
+def ppad_annotations(source, translated):
+    """0262. Preserve gate thresholds, port loads, transcript transitions and locators."""
+    glosses = {
+        '\\text{or}': '\\text{或}',
+        '\\hbox{or}': '\\hbox{或}',
+        '\\text{and}': '\\text{且}',
+        '\\text{ inputs}': '\\text{ 的输入}',
+        '\\text{ gates}': '\\text{ 的门}',
+        '\\text{dummies}': '\\text{虚设位置}',
+        '\\text{A-parity set}': '\\text{A 校验位集}',
+        '\\text{B-parity set}': '\\text{B 校验位集}',
+        '\\text{some scratch recurrence or inactive-zero test fails on }W': 'W\\text{ 未通过某项暂存递推测试或非活动时为零的测试}',
+        '\\text{raw data, local public constants, and schedule metadata at one\n center}': '\\text{单个中心处的原始数据、局部公开常数及调度元数据}',
+        '\\hbox{for some valid }v': '\\hbox{对某个有效的 }v',
+        '\\text{raw checker rejects }s^*': '\\text{原始检查器拒绝 }s^*',
+        "\\text{number of direct reads at }(b',k',z')": "\\text{在 }(b',k',z')\\text{ 处的直接读取次数}",
+        '\\text{uses of any designated wire}': '\\text{任一指定导线的使用次数}',
+        '\\text{primary blocks }b': '\\text{主块 }b',
+        '\\text{ is independent of }': '\\text{ 不依赖于 }',
+        'j_\\alpha<t\\text{ for every }\\alpha\\in S': '\\text{对每个 }\\alpha\\in S\\text{ 都有 }j_\\alpha<t',
+        '\\text{otherwise}': '\\text{其他情形}',
+        '\\hbox{for all rows, including parity rows.}': '\\hbox{对所有行成立，包括校验行。}',
+        'E\\text{ monic of degree }t_{\\rm RS}': 'E\\text{ 首一且次数为 }t_{\\rm RS}',
+        '\\text{in }\\F_2': '\\text{在 }\\F_2\\text{ 中}',
+        '\\text{then}': '\\text{则}',
+        '\\text{ fixed-precision dyadics}': '\\text{ 为固定精度的二进有理数}',
+        '\\text{reads of external position }j': '\\text{对外部位置 }j\\text{ 的读取}',
+        '\\text{reads of internal base coordinate }j': '\\text{对内部基础坐标 }j\\text{ 的读取}',
+        '\\text{if }': '\\text{若 }',
+        '\\text{unmatched endpoints of }\\mathcal L': '\\mathcal L\\text{ 的未配对端点}',
+        '\\text{radius}': '\\text{半径}',
+        '\\text{trial}': '\\text{试验}',
+        '\\text{number of potential reads of position }j': '\\text{对位置 }j\\text{ 的潜在读取次数}',
+        '\\text{ a forward prefix of length }s': '\\text{ 为长度为 }s\\text{ 的正向前缀}',
+        '\\text{ a reconstruction prefix of length }2T-s': '\\text{ 为长度为 }2T-s\\text{ 的重构前缀}',
+        '\\text{ from }': '\\text{，起点为 }',
+        '\\text{ a valid full transcript}': '\\text{ 为有效的完整计算记录}',
+    }
+    locators = {
+        'Sections~3, 5, and~6': '第~3、5 和~6 节',
+        'Theorem~1.2 and Section~1.3': '定理~1.2 和第~1.3 节',
+        'Main Theorem': '主定理',
+        'p.~626': '第~626 页',
+        '\\texttt{mgg\\_graph\\_step}, \\texttt{mgg\\_numerical\\_radius}': '\\texttt{mgg\\_graph\\_step} 和 \\texttt{mgg\\_numerical\\_radius}',
+        '\\texttt{mgg\\_numerical\\_radius}': '\\texttt{mgg\\_numerical\\_radius}',
+        'Section~4.2, Algorithm~1 and Propositions~4.7--4.8': '第~4.2 节、算法~1 和命题~4.7--4.8',
+        'Lemma~3 and Theorems~2--3': '引理~3 和定理~2--3',
+        'Theorem~3.4 and Corollary~3.5': '定理~3.4 和推论~3.5',
+        'Section~3.1, Definition~3.1 and Claim~3.2': '第~3.1 节、定义~3.1 和断言~3.2',
+        'Generic Linear Self-Testing': '一般线性自测试',
+        'Section~III-A, Lemma~5 and Theorem~6': '第~III-A 节、引理~5 和定理~6',
+        'Proposition~2, Lemma~1, and Section~6': '命题~2、引理~1 和第~6 节',
+        'proof of Theorem~2, pp.~4--5': '定理~2 的证明，第~4--5 页',
+        'Definition~4 and Theorem~2': '定义~4 和定理~2',
+        'Theorem~1.1 and Section~2': '定理~1.1 和第~2 节',
+        'Theorem~4 and Appendix~B': '定理~4 和附录~B',
+        'Definition~1 and Theorem~1': '定义~1 和定理~1',
+        'Appendix~A, Remarks~1--2': '附录~A，注~1--2',
+        'Theorem~2.2 and Lemma~A.2': '定理~2.2 和引理~A.2',
+        'Appendix~B and Theorem~B.1': '附录~B 和定理~B.1',
+        'Definition~8 and Appendix~D': '定义~8 和附录~D',
+        'Appendix~C, Case~1': '附录~C，情形~1',
+        'Section~4.2': '第~4.2 节',
+        'Section~5.1': '第~5.1 节',
+        'Theorem~2': '定理~2',
+        'Conjecture~2': '猜想~2',
+        'Theorem~4.1': '定理~4.1',
+        'Section~2.2.2': '第~2.2.2 节',
+        'Theorem~1.1': '定理~1.1',
+        'Proposition~1': '命题~1',
+        'Sections~5--5.1': '第~5--5.1 节',
+        'Theorem~1': '定理~1',
+        'pp.~299--300': '第~299--300 页',
+        'pp.~525--526': '第~525--526 页',
+        'Sections~6.2--6.3': '第~6.2--6.3 节',
+        'Appendix~A': '附录~A',
+        'Sections~3.1--3.2': '第~3.1--3.2 节',
+        'Equation~(1)': '式~(1)',
+        'Section~7': '第~7 节',
+        'Lemma~5': '引理~5',
+        'Section~4': '第~4 节',
+        'Appendix~B.2--B.3': '附录~B.2--B.3',
+        'Section~2.2.1': '第~2.2.1 节',
+        'Section~2.1': '第~2.1 节',
+        'Proposition~4.4': '命题~4.4',
+        'Conjecture~10': '猜想~10',
+        'Theorem~4': '定理~4',
+        'Section~2.5': '第~2.5 节',
+        'Definition~1': '定义~1',
+        'Definition~2.6': '定义~2.6',
+        'Conjecture~1': '猜想~1',
+        'Remark~5.7': '注~5.7',
+        'Definition~2.1': '定义~2.1',
+        'Table~1': '表~1',
+        'Theorem~3.2': '定理~3.2',
+        'Lemma~B.2': '引理~B.2',
+    }
+    cells = {
+        'Start frame': '起始帧',
+        'Position $j$': '位置 $j$',
+        'fill $B_j$ forward': '正向填入 $B_j$',
+        'erase $B_j$': '擦除 $B_j$',
+        'erase $A_j$': '擦除 $A_j$',
+        'fill $A_j$ by reconstruction': '重构并填入 $A_j$',
+        'copy $B_j$ to $A_j$': '将 $B_j$ 复制到 $A_j$',
+        'copy $A_j$ to $B_j$': '将 $A_j$ 复制到 $B_j$',
+        'Reserved roles': '预留的角色',
+        'Word roles': '字的角色数',
+        'Piece roles': '片段的角色数',
+        'Self, predecessor, successor for two seeds': '两个种子各自的本身、前驱和后继',
+        'Four incident edges, seven pieces each': '四条关联边，每条七段',
+        'Two ordinary junctions': '两个普通接合处',
+        'Distinguished source and actual successor': '指定源点及其实际后继',
+        'Special vertical and bottom fillet': '特殊竖直段及底部过渡圆弧',
+        'Total upper bound': '总数上界',
+    }
+
+    def localize(match, pairs):
+        tex = match[0]
+        for en, zh in pairs.items():
+            tex = tex.replace(en, zh)
+        return tex
+
+    expected = MATH.sub(lambda m: localize(m, glosses), source)
+    annotated = lambda s: [tokens(m[0]) for m in MATH.finditer(s) if NOTE.search(m[0])]
+    if annotated(expected) != annotated(translated):
+        raise ValueError("PCP-for-PPAD formula changed")
+    cites = re.compile(r"\\(cite)\[([^\]]*)\]\{([^{}]+)\}")
+    if [(c, locators.get(" ".join(x.split())), k) for c, x, k in cites.findall(source)] != cites.findall(translated):
+        raise ValueError("PCP-for-PPAD citation changed")
+    table = re.compile(r"\\begin\{tabular\}.*?\\end\{tabular\}", re.S)
+    expected = table.sub(lambda m: localize(m, cells), expected)
+    if list(map(tokens, table.findall(expected))) != list(map(tokens, table.findall(translated))):
+        raise ValueError("PCP-for-PPAD table changed")
+    return expected
+
+
 def depth_five_annotations(source, translated):
     """0261. Check complete annotated formulas, including parity and layer membership."""
     glosses = {
@@ -1742,6 +1879,11 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"sections/02-macrograph.tex", "sections/09-inner-gadget.tex", "sections/11-weak-nash.tex"} <= en:
+            try:
+                a = ppad_annotations(a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"sections/04-moments.tex", "figures/pairings.tex", "sections/06-completion.tex"} <= en:
             try:
                 a = depth_five_annotations(a, b)

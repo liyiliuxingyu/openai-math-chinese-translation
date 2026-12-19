@@ -1052,5 +1052,52 @@ class DepthFiveChecks(unittest.TestCase):
                 depth_five_annotations(a, wrong)
 
 
+class PpadChecks(unittest.TestCase):
+    def test_gate_conditions(self):
+        from structure import ppad_annotations
+        a = r"\[(x_a\geq1-\eps\ \text{or}\ x_b\geq1-\eps)\Longrightarrow x_z\geq1-\eps.\]"
+        b = a.replace("or", "或")
+        ppad_annotations(a, b)
+        for wrong in (b.replace("或", "且"), b.replace("geq", "gt"), b.replace("x_z", "x_a")):
+            with self.assertRaises(ValueError):
+                ppad_annotations(a, wrong)
+
+    def test_global_quantifier(self):
+        from structure import ppad_annotations
+        a = r"\[j_\alpha<t\text{ for every }\alpha\in S\]"
+        b = r"\[\text{对每个 }\alpha\in S\text{ 都有 }j_\alpha<t\]"
+        ppad_annotations(a, b)
+        for wrong in (b.replace("每个", "某个"), b.replace("<", ">"), b.replace("_", "^")):
+            with self.assertRaises(ValueError):
+                ppad_annotations(a, wrong)
+
+    def test_tape_order(self):
+        from structure import ppad_annotations
+        a = r"\begin{tabular}{ll}copy $B_j$ to $A_j$ & erase $A_j$ \\\end{tabular}"
+        b = r"\begin{tabular}{ll}将 $B_j$ 复制到 $A_j$ & 擦除 $A_j$ \\\end{tabular}"
+        ppad_annotations(a, b)
+        for wrong in (b.replace("擦除", "填入"), b.replace("B_", "A_"), b.replace("j", "i")):
+            with self.assertRaises(ValueError):
+                ppad_annotations(a, wrong)
+
+    def test_local_program_reads(self):
+        from structure import ppad_annotations
+        a = r"\[\#\{\text{reads of external position }j\}\le C G_0/S_0\]"
+        b = r"\[\#\{\text{对外部位置 }j\text{ 的读取}\}\le C G_0/S_0\]"
+        ppad_annotations(a, b)
+        for wrong in (b.replace("外", "内"), b.replace("le", "ge"), b.replace("S_0", "m")):
+            with self.assertRaises(ValueError):
+                ppad_annotations(a, wrong)
+
+    def test_expander_locators(self):
+        from structure import ppad_annotations
+        a = r"\cite[Section~III-A, Lemma~5 and Theorem~6]{Zemor2001}"
+        b = r"\cite[第~III-A 节、引理~5 和定理~6]{Zemor2001}"
+        ppad_annotations(a, b)
+        for wrong in (b.replace("III", "II"), b.replace("引理", "定理"), b.replace("6", "7")):
+            with self.assertRaises(ValueError):
+                ppad_annotations(a, wrong)
+
+
 if __name__ == "__main__":
     unittest.main()
