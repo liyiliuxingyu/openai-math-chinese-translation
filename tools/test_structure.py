@@ -3,6 +3,42 @@ import unittest
 from structure import features, doubled_comparison, manuscript_title, paragraphs, preamble, tikz_prose
 
 
+class UnitSchedulingChecks(unittest.TestCase):
+    def test_drawing_options_and_caption(self):
+        a = r"\draw[dashed,black!60,rounded corners=2pt] (1,2) rectangle (4,5);"
+        self.assertNotIn("rounded corners", tikz_prose(a))
+        self.assertIn("rounded corners", tikz_prose(a + r"\node {rounded corners};"))
+        self.assertIn("time in the new frame", tikz_prose(a + r"\caption{time in the new frame}"))
+
+    def test_boundary_time(self):
+        a = r"\[ G\cap\{x:\text{\(x\) is scheduled at or before \(a\)}\}\]"
+        b = r"\[ G\cap\{x:\text{\(x\) 的调度时刻不晚于 \(a\)}\}\]"
+        self.assertEqual(features(a), features(b))
+        for old, new in ((r"\(x\)", r"\(z\)"), (r"\(a\)", r"\(b\)"), ("不晚于", "晚于")):
+            self.assertNotEqual(features(a), features(b.replace(old, new)))
+
+    def test_pgf_dependencies(self):
+        from structure import compare
+        import tempfile
+        from pathlib import Path
+        from shutil import copytree
+        src = Path(__file__).resolve().parents[1] / "paper_updates"
+        zh = src / "translated/0242"
+        with tempfile.TemporaryDirectory() as folder:
+            en = Path(folder) / "input"
+            copytree(src / "original/0242/build", en)
+            self.assertTrue(compare(en, zh)["ok"])
+            path = en / "tex/runtime/unexpected.tex"
+            path.write_text(r"\section{Added text}", encoding="utf8")
+            with self.assertRaisesRegex(ValueError, "PGF runtime"):
+                compare(en, zh)
+            path.unlink()
+            changed = next((en / "tex/runtime").rglob("*.tex"))
+            changed.write_bytes(changed.read_bytes() + b"\n% edited\n")
+            with self.assertRaisesRegex(ValueError, "PGF runtime"):
+                compare(en, zh)
+
+
 class TraceLowerBoundChecks(unittest.TestCase):
     def test_displacement_range(self):
         a = r"\[|Y_I|\le T_j/8\text{ for every level-$j$ vertex }I,\ 1\le j<b\]"

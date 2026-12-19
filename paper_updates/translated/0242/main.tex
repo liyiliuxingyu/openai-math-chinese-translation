@@ -1,0 +1,403 @@
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=23mm]{geometry}
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{needspace}
+\let\jobdescription\description
+\let\endjobdescription\enddescription
+\usepackage{enumitem}
+\let\description\jobdescription
+\let\enddescription\endjobdescription
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[unicode,bookmarksnumbered=true,hypertexnames=false,colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[nameinlink,capitalise,noabbrev]{cleveref}
+\newcommand{\doi}[1]{doi: \href{https://doi.org/#1}{\nolinkurl{#1}}}
+\hypersetup{pdftitle={三台机器上单位时间作业调度的多项式时间算法},pdfauthor={OpenAI},pdflang={zh-CN}}
+\renewcommand{\proofname}{证明}
+\urlstyle{same}
+\raggedbottom
+\allowdisplaybreaks[1]
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{2em}
+\setlist[enumerate]{itemsep=3pt,topsep=5pt}
+\setlist[itemize]{itemsep=3pt,topsep=5pt}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\newcommand{\F}{\mathcal F}
+\newcommand{\K}{\mathbf K}
+\newcommand{\Qual}{\mathcal Q}
+\newcommand{\key}{\operatorname{key}}
+\newcommand{\rk}{\lambda}
+\newcommand{\wP}[1]{\widehat P_{#1}}
+\newcommand{\wD}[1]{\widehat D_{#1}}
+\newcommand{\A}{\mathsf A}
+\newcommand{\dotcup}{\mathbin{\dot\cup}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\YES}{\mathsf{YES}}
+\newcommand{\NO}{\mathsf{NO}}
+\newcommand{\low}{\mathsf{low}}
+\newcommand{\high}{\mathsf{high}}
+\newcommand{\same}{\mathsf{same}}
+\newcommand{\switch}{\mathsf{switch}}
+
+\crefname{theorem}{定理}{定理}\Crefname{theorem}{定理}{定理}
+\crefname{proposition}{命题}{命题}\Crefname{proposition}{命题}{命题}
+\crefname{lemma}{引理}{引理}\Crefname{lemma}{引理}{引理}
+\crefname{definition}{定义}{定义}\Crefname{definition}{定义}{定义}
+\crefname{remark}{注}{注}\Crefname{remark}{注}{注}
+\crefname{corollary}{推论}{推论}\Crefname{corollary}{推论}{推论}
+\crefname{section}{节}{节}\Crefname{section}{节}{节}
+\crefname{figure}{图}{图}\Crefname{figure}{图}{图}
+\crefname{table}{表}{表}\Crefname{table}{表}{表}
+\crefname{equation}{式}{式}\Crefname{equation}{式}{式}
+\crefname{item}{项}{项}\Crefname{item}{项}{项}
+\AtBeginDocument{\def\crefpairconjunction{和}
+\def\crefmiddleconjunction{、}
+\def\creflastconjunction{和}
+\def\crefpairgroupconjunction{和}
+\def\crefmiddlegroupconjunction{、}
+\def\creflastgroupconjunction{和}
+\def\crefrangeconjunction{至}}
+\crefformat{section}{第~#2#1#3~节}
+\Crefformat{section}{第~#2#1#3~节}
+\crefmultiformat{section}{第~#2#1#3~节}{和第~#2#1#3~节}{、第~#2#1#3~节}{和第~#2#1#3~节}
+\Crefmultiformat{section}{第~#2#1#3~节}{和第~#2#1#3~节}{、第~#2#1#3~节}{和第~#2#1#3~节}
+\crefrangeformat{section}{第~#3#1#4~至第~#5#2#6~节}
+\Crefrangeformat{section}{第~#3#1#4~至第~#5#2#6~节}
+\title{三台机器上单位时间作业调度的多项式时间算法}
+\author{OpenAI}
+\date{2026 年 9 月 24 日}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+对于在三台相同的并行机器上调度具有任意优先约束的单位时间作业，我们给出一个统一的确定性多项式时间算法。该算法构造工期最短的调度，
+并能精确判定所有作业能否不晚于指定的截止期完成。在证明中，我们把可行调度重新组织成若干区间，每个区间的作业集都具有大小有界的描述。
+动态规划在由多项式多个这样的描述组成的族中搜索。通过施加全局边界条件并简化继承的信息，描述的大小在整个分解过程中始终有界。
+\end{abstract}
+{\footnotesize\linespread{1.03}\selectfont\tableofcontents}
+\clearpage
+
+\section{引言}
+\label{sec:introduction}
+
+带优先约束的调度必须遵守两类限制。具有优先关系的作业必须按次序运行，互无优先关系的作业则要争用可用的机器。
+即使每个作业只需一个单位时间，这两种限制之间的相互作用也很微妙。Fujii、Kasami 和 Ninomiya 研究了双处理器情形\citep{FujiiKasamiNinomiya1969,FujiiKasamiNinomiya1971Erratum}，Coffman 和 Graham 给出了最优的列表调度算法\citep{CG1972}。
+若允许将机器数作为输入的一部分，所得问题是 NP 完全的\citep[定理~1]{Ullman1975}。
+机器数固定为三时的判定问题被列为 Garey 和 Johnson 的著作\citep{GJ1979} 附录~A13 中的 OPEN8，
+此后一直是调度领域的一个核心复杂性问题\citep{NSW2025}。
+
+我们考虑的判定问题精确表述如下。输入是一个显式列出的有向无环图 \(G=(V,E)\)，
+其中 \(V=\{1,\ldots,n\}\)，以及整数 \(T\)，其中 \(1\le T\le n\)。
+每个顶点都是一个处理时间为一的不可抢占作业。问题是是否存在一个函数
+\[
+ \tau:V\longrightarrow\{1,\ldots,T\}
+\]
+ 使每个值至多被取到三次，且 \(\tau(u)<\tau(v)\) 对每条边 \((u,v)\in E\) 都成立。
+这里没有释放时间、通信延迟、机器适用性限制或额外资源。时间槽 \(t\) 表示在 \([t-1,t)\) 内执行，
+工期就是最后的完工时刻。即使允许非负实数开始时刻，最优值也不会改善。事实上，固定一个可行调度中的机器分配和各台机器上的次序。
+在图中增添表示机器上作业次序的弧之后，原调度就表明所得图仍然无环。按这个图的拓扑次序，
+把零和各前驱的完工时刻中的最大值取作该作业的开始时刻。由归纳可知，所得开始时刻都是整数，且任何作业的完工时刻均未推迟。
+该问题的标准记号是 \(P3\mid\mathrm{prec},p_j=1\mid C_{\max}\)\citep{GrahamLawlerLenstraRinnooyKan1979}。
+
+\begin{samepage}
+\begin{theorem}
+\label{thm:main}
+设一个显式列出的有限有向无环图规定了三台相同机器上 \(n\ge1\) 个不可抢占的单位时间作业的优先约束。
+存在一个统一的确定性算法，能构造工期最短的可行调度。若还给定一个整数截止期 \(1\le T\le n\)，它能精确判定可行性，
+并在答案为肯定时返回一个调度。在确定性多带图灵机上，两项任务均可在 \(O((L+2)^{150020})\) 步内完成，
+其中 \(L\) 是二进制输入的总长度。
+\end{theorem}
+\end{samepage}
+
+该定理从多项式时间可解的方向解决了上述三机调度的复杂性问题。其适用范围是前述显式模型。
+证明给出的多项式具有极大的常数指数，我们没有声称其运行时间可满足实际需要。
+
+\paragraph{已有工作与本文的出发点。}对优先关系施加结构限制，
+已经得到了重要的中间结果。Garey、Johnson、Tarjan 和 Yannakakis 对相向森林给出了三处理器上的线性时间算法。
+相向森林是一个入向森林与一个出向森林的不交并\citep[第~4 节]{GareyJohnsonTarjanYannakakis1983}。Dolev 和 Warmuth 得到了运行时间为 \(O(n^{h(m-1)+1})\) 的算法，
+条件是优先图以弧数计的高度为 \(h\)，
+且每个时间槽至多有 \(m\) 台处理器可用\citep[定理~3]{DW1984}。可用数量可以随时间变化。
+当 \(h\) 和 \(m\) 都固定时，这是多项式时间。他们把经规范化的最优调度称为零调整调度。在这样的调度中，存在一个时间槽，
+其中有后继的作业至多 \(m-1\) 个，这些作业确定了前缀和剩余的子问题，后者在同构意义下确定。当图的高度为正时，
+两个递归部分的高度都较小\citep[定理~2]{DW1984}。
+
+Nederlof、Swennenhuis 和 Węgrzycki 将这种结构方法发展成一个运行时间为 \((1+n/m)^{O(\sqrt{nm})}\) 的精确算法，
+用以将 \(n\) 个作业调度到 \(m\) 台机器上，因而对三台机器的情形，
+运行时间为 \(2^{O(\sqrt n\log n)}\)\citep[定理~1.1]{NSW2025}。
+尽管递归深度可能达到线性量级，他们在选定时间槽处分解，并对以源点集和汇点集描述的子问题进行记忆化，
+已经能够控制子问题的数目\citep[第~5--6 节]{NSW2025}。
+他们的适当分解定理假设至多有 \(m\) 个源点\citep[定义~1 和定理~3.1]{NSW2025}，
+其完整算法则可以处理任意优先图。下文的带标记区间建立在这一分解思路之上。
+我们直接证明所需的分隔槽结论并给出每个全局区间描述的大小上界。单将他们的次指数界特化，并不能推出这个多项式界。
+
+近似算法也揭示了有用的递归结构。对固定的机器数及固定的 \(\varepsilon>0\)，Levey 和 Rothvoß 利用线性规划（LP）层次得到了 \((1+\varepsilon)\) 近似\citep{LeveyRothvoss2016}，Garg 将运行时间改进到准多项式量级\citep{Garg2018}。Li 用组合猜测代替对 LP 取条件，
+得到了界 \(n^{O((m^4/\varepsilon^3)(\log\log n)^3)}\)\citep{Li2021}。Das 和 Wiese 后来给出了一种更简单的组合准多项式时间近似方案\citep{DasWiese2022}。
+这些工作从一个相关的角度考察了近优调度的递归结构。这里用到的关于精确分隔槽和全局描述的结论将另行证明。
+
+\paragraph{为何有限搜索就可能足够。}加入孤立作业后，可以假定每个时间槽中都有三个作业。若从可行调度中移去选定的时间槽，
+则可以独立地调度余下的各个开区间，即各个空档，因为在某一个空档内对作业重新排序，不会改变它们与任何外部作业的时间先后关系。
+由此想到一种递归搜索，其子问题就是这些空档中的作业集。困难在于这种集合的数目。仅仅用两个边界三元组指明一个空档，
+还不能确定它的作业集，而对从各祖先继承的描述反复求交，又可能需要大小无界的公式。
+
+我们证明，每个可行实例都有一种递归分解，其中的每个空档作为全体作业的一个子集，都由大小有界的布尔公式作\emph{全局}描述。
+允许的检验包括与一个作业三元组间两个方向的优先关系、是否属于该三元组，以及一个固定的线性扩张或其逆序中的秩阈值检验。
+这个界与分解深度无关。因此算法需要考虑的集合数仅为多项式量级。相容的选定三元组将已接受的较小空档作业集连接起来，
+依次拼接就得到调度。
+
+结构证明中选取字典序最小的调度仅作为存在性的见证。算法枚举的是描述，无须计算这些见证。固定一个扩张优先关系的优先级次序，
+称其当前的初段为低位，其余作业为高位。若每个较早的高位作业都是某个槽内作业在优先关系下的前驱，
+且每个较晚的低位作业都是某个槽内作业在优先关系下的后继，就说该选定的时间槽分隔这一截点。在规范化的区间中，
+我们每次将一个作业从高位提升到低位，并向前移动分隔槽。每对相继选定的时间槽都分隔同一个截点，
+因而中间空档的每个低位作业在左侧时间槽中都有前驱，每个高位作业在右侧时间槽中都有后继。
+
+中心时间槽的两侧用同一种构造处理，其中一侧要同时反转时间和优先关系。为了描述一个空档而无须记住它的全部祖先，我们维护一个短列表，
+其中的集合都对沿当前方向取后继的运算封闭。边界时间槽限制了能够保留下来的新列表项的数目。一个全局边界条件排除了远处的作业，
+另一个交换条件则使这种控制在以后重新排序后仍然有效。方向改变时，继承项具有的一种配对形式允许我们用有界公式代替它们的历史。
+仅在已知区间内部一致与给出对所有作业都有效的描述有所区别，正因为有这种区别，才需要最后这一步。
+
+\paragraph{文章结构。}\Cref{sec:preliminaries,sec:algorithm} 给出有限描述族和统一算法。\Cref{sec:separators} 给出公共截点，\Cref{sec:construction} 利用这些截点形成较小的子区间。\Cref{sec:lists} 给出所继承谓词信息量的上界，\Cref{sec:boundary} 证明全局边界不变量。\Cref{sec:descriptions} 用有界公式描述整个区间及带标记的分割，
+完成层次结构的证明。\Cref{sec:complexity} 给出显式的运行时间界。
+
+\section{满调度、坐标系与描述}
+\label{sec:preliminaries}
+
+记 \(x\prec y\) 表示存在一条长度为正的有向路径从 \(x\) 到 \(y\)。传递可达关系可在多项式时间内算出。
+下文对优先序所作的所有限制都是指对这一传递序的限制，即使原图中的一条路径用到了受限集合以外的顶点，也一概如此。
+
+\subsection{补齐与区间内的重新排序}
+
+若 \(n>3T\)，则拒绝。否则添加 \(3T-n\) 个孤立作业，所得集合记为 \(J\)，其中 \(N=|J|=3T\)。
+集合 \(W\subseteq J\) 的一个\emph{满调度}是将 \(W\) 划分成三元反链而得到的有序序列，
+且该序列遵守 \(\prec\)。其长度必为 \(|W|/3\)。空集有空的满调度。
+
+\begin{lemma}
+\label{lem:padding}
+原问题的截止期可行，当且仅当 \(J\) 有一个满调度。在所述输入编码下，补齐后的实例具有多项式大小。
+\end{lemma}
+\begin{proof}
+原作业的调度恰好留下 \(3T-n\) 个空位，分布在三台机器的 \(T\) 个时间槽中。用孤立作业填满它们。反过来，
+从一个满调度中删除孤立作业即可。由于 \(T\le n\)，且顶点是显式列出的，故 \(N=3T\le3n\) 有多项式上界。
+\end{proof}
+
+我们也用调度的时间槽表示相应的作业三元组。
+一个\emph{开区间} \((a,b)\) 包含严格位于两个边界时间槽之间的所有时间槽。
+用同一记号 \(W\) 表示这个区间的作业集。允许在第一个时间槽之前和最后一个时间槽之后设置虚拟边界。
+
+\begin{lemma}
+\label{lem:reorder}
+将一个开区间内部的调度换成其作业集的任一个满调度，整体调度仍然可行。
+\end{lemma}
+\begin{proof}
+所有外部作业要么早于整个区间，要么晚于整个区间。它们相对于每个内部作业的次序不变。由假设，替换进去的调度可行，故内部的优先关系也成立。
+\end{proof}
+
+\subsection{两个坐标系}
+
+固定 \(J\) 上的序的一个线性扩张，其秩为 \(\rk:J\to\{1,\ldots,N\}\)。每次移去一个极小作业，
+并在有多个选择时按作业标识符打破平局，就能确定性地选出这样的扩张。我们还使用反转后的序、时间和线性扩张。
+这就是我们的两个\emph{坐标系}。一个作业的两个秩之和为 \(N+1\)。除非另行指定坐标系，
+论证中的所有时间比较、优先关系和秩都属于该论证的工作坐标系。
+
+对一个实际的时间槽 \(a\)，将它视作其作业三元组，定义全局锥
+\[
+ D_a=\{x\in J:\exists y\in a,\ y\prec x\},
+ \qquad
+ P_a=\{x\in J:\exists y\in a,\ x\prec y\},
+ \qquad
+ \wD a=D_a\cup a,\quad \wP a=P_a\cup a .
+\]
+ 在左哨兵处，取 \(D_a=\wD a=J\) 和 \(P_a=\wP a=\varnothing\)。
+在右哨兵处采用相反的约定。反转互换 \(D\) 和 \(P\)，并互换它们的弱形式。
+在固定的坐标系中，\(D\) 锥和弱 \(D\) 锥都是上闭的，而 \(P\) 锥和弱 \(P\) 锥都是下闭的。
+
+即使是在某一区间上对公式求值，锥的隶属关系也始终针对整个偏序集 \(J\)。一个作业在时间上早于一个块，并不意味着它是该块的前驱。
+
+\subsection{一个固定的有限族}
+
+令 \(\F\) 为 \(J\) 的子集所成的族，其中各子集均可由至多有 \(K=10000\) 个叶的布尔公式描述。叶是以下原子检验或其否定。
+\begin{itemize}
+\item 真和假。
+\item 在任一坐标系中的秩阈值检验 \(\rk\le k\) 和 \(\rk\ge k\)，
+其中 \(0\le k\le N+1\)。
+\item 属于一个作业三元组，
+或属于它在任一坐标系中的四个锥 \(P,D,\widehat P,\widehat D\) 中的任意一个。
+\end{itemize}
+内部结点表示二元合取或析取。将公式取否定不增加其叶数，只需应用 De Morgan 律，把否定推到叶上即可。哨兵检验是常量。
+我们区分\emph{全局描述} \(W=F\)（其中 \(F\in\F\)）和\emph{相对描述} \(L=W\cap F\)。
+
+\begin{lemma}
+\label{lem:family}
+族 \(\F\) 可以在多项式时间内确定性地生成，并用 \(N\) 位向量表示。
+\end{lemma}
+\begin{proof}
+原子检验的数目为 \(O(N^3)\)。至多有 \(K\) 个叶的二叉树形状数及联结词赋值的数目是只依赖于 \(K\) 的常数。
+因此，给各叶加上标号就得到 \(O(N^{3K})\) 个公式，其中隐含因子是常数。预先算出可达关系后计算它们的真值集合，
+然后两两比较比特向量以去除重复项。这是代价为多项式的确定性有限过程。
+\end{proof}
+
+\section{算法及其结构证书}
+\label{sec:algorithm}
+
+算法按基数递增的顺序，对每个 \(W\in\F\) 决定接受或拒绝。用 \(\A(W)\) 表示其接受值，
+并约定 \(\A(U)\) 在 \(U\notin\F\) 时为假。将 \(\A(\varnothing)\) 设为真，
+并拒绝大小不能被三整除的集合。
+
+对其余每个非空的 \(W\)，构造状态
+\[
+ (L,Z,R),\qquad W=L\dotcup Z\dotcup R,
+\]
+ 其中 \(Z\) 是三元反链，且 \(L=W\cap F\) 对某个 \(F\in\F\) 成立。
+只有当状态的三个部分按所示次序\emph{相容}时，才保留该状态，即在优先关系下，
+较后部分中的任何作业都不先于较早部分中的任何作业。这项检验使用 \(J\) 上的传递序。若 \(\A(L)\) 为真，
+则将该状态定为初始状态，若 \(\A(R)\) 为真，则定为终止状态。添加一条边
+\[
+ (L,Z,R)\longrightarrow(L',Z',R')
+\]
+ 当且仅当
+\begin{equation}
+ L\cup Z\subseteq L',
+ \qquad
+ \A\bigl(L'\setminus(L\cup Z)\bigr)=\mathrm{true}.
+ \label{eq:transition}
+\end{equation}
+ 所查询的接受值全都对应于较小的集合。如果从某个初始状态可到达某个终止状态，就将 \(\A(W)\) 设为真，
+这里允许路径只含一个状态。返回 \(\YES\) 当且仅当 \(\A(J)\) 为真。
+
+\begin{proposition}
+\label{prop:algorithm}
+这是一个统一的确定性多项式时间算法。它接受的每个集合都具有满调度，算法能显式地返回该调度。取 \(K=10000\) 时，
+截止期判定和调度构造共需 \(O((L+2)^{150020})\) 个确定性多带图灵机步骤。
+\end{proposition}
+\begin{proof}
+为证明可靠性，考虑一条路径，其三元组为 \(Z_1,\ldots,Z_k\)，左侧集合为 \(L_1,\ldots,L_k\)。置
+\[
+ A_0=L_1,\qquad
+ A_i=L_{i+1}\setminus(L_i\cup Z_i)\ (1\le i<k),\qquad
+ A_k=R_k.
+\]
+ 式\eqref{eq:transition} 中的包含关系给出有序的不交划分
+\begin{equation}
+ W=A_0\dotcup Z_1\dotcup A_1\dotcup\cdots
+       \dotcup Z_k\dotcup A_k.
+ \label{eq:partition}
+\end{equation}
+ 每个 \(A_i\) 都比 \(W\) 小，而且已经被接受。由归纳假设，它具有满调度。
+式\eqref{eq:partition} 中任意两个不同的部分都由某个选定状态分开，其中较早的部分位于其左部或三元组中，
+较晚的部分位于其三元组或右部中。该状态的相容性排除了这两部分之间反向的优先关系。因此，将这些部分的调度与选定的三元组依次相连，
+就得到 \(W\) 的一个满调度。
+
+为了生成这一调度，每当首次到达一个状态时，就记录一个前驱，并将初始状态特别标为根。从某个已到达的终止状态沿记录回溯，
+并使用划分式\eqref{eq:partition}。每次转移都使 \(|L|\) 至少增加三，
+所以一条接受路径至多包含 \(N/3\) 个三元组。取出已经存储的、对应于各个较小空档作业集的调度，将它们与这些三元组依次相连。
+为 \(W\) 存储这一个显式调度，从而避免重复递归展开。
+
+由于允许的叶数 $K$ 是固定的，公式实例、集合、状态和状态对的数目均只有多项式量级。因此，
+顺序扫描它们的比特向量记录就给出了统一的多项式时间实现。\Cref{sec:complexity} 给出了在多带图灵机上所需步骤的具体计算，
+包括重构所需的扫描和复制，并证明了所述指数。
+\end{proof}
+
+完备性证书只用到区间、区间中标记的三元组以及描述，不限制层数。
+
+\Needspace{3\baselineskip}
+\begin{definition}
+\label{def:hierarchy}
+对于可行的 \(J\)，其\emph{描述有界的层次结构}以整个调度为根区间。在非空结点 \(W\) 处，
+可以先把它的调度换成同一作业集的一个满调度。随后标记至少一个实际的时间槽，依次取两个边界以及其间各标记，
+相邻两者间的非空的开区间就成为它的子结点。可以对不同子结点分别使用作为见证的外部调度的不同副本继续构造。
+要求存在下列描述。\begin{enumerate}[label=(\roman*)]\item 每个结点的作业集都属于 \(\F\)。
+\item 对每个标记的三元组，
+按原来的时间方向，结点内早于它的作业具有相对描述 \(W\cap F\)，其中 \(F\in\F\)。
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}
+\label{lem:hierarchy-dp}
+若可行的 \(J\) 具有描述有界的层次结构，则算法接受 \(J\)。
+\end{lemma}
+\begin{proof}
+对结点大小作归纳。由性质（ii），该结点中的标记按时间顺序给出相容的状态。相应的两端空档和转移空档或为空，或为该结点的子结点，
+都属于 \(\F\)，且由于有实际标记，其大小均严格变小。由归纳假设，它们已经被接受。
+因此这些状态给出一条从初始状态到终止状态的路径。根属于 \(\F\)，因为它的谓词恒为真。
+\end{proof}
+
+我们将在 \Cref{sec:separators,sec:construction,sec:lists,sec:boundary,sec:descriptions} 中证明下述结构断言。
+将允许的叶数取为大得多的 \(K=10000\)，就无须对常数作过于精细的估算。
+
+\begin{theorem}
+\label{thm:structure}
+每个可行的三机满调度都具有描述有界的层次结构。事实上，该层次结构中所需的全局结点谓词和相对分割谓词的叶数均少于 \(500\)。
+\end{theorem}
+
+\begin{proof}[\Cref{thm:main} 的证明，
+假定 \Cref{thm:structure} 成立]应用 \Cref{lem:padding,prop:algorithm,lem:hierarchy-dp,thm:structure}。
+算法对枚举的每个集合都是可靠的，且在 \(J\) 上完备。为使工期最短，检验所有截止期 \(1,\ldots,n\)，
+并取其中最小的可行值。拓扑排序给出一个长度至多为 \(n\) 的可行调度，故搜索必然成功。返回相应补齐实例所存储的满调度，
+删除用于补齐的孤立作业。将每个时间槽中余下的至多三个作业分配到不同机器上。由截止期的选择，
+所得调度具有最优工期。\Cref{prop:algorithm} 中的界已经计入了对所有这些截止期的试验。
+\end{proof}
+
+\input{separators}
+\input{construction}
+\input{lists}
+\input{boundary}
+\input{descriptions}
+\section{显式输入模型中的运行时间}
+\label{sec:complexity}
+
+前述结构证明确立了有限搜索的完备性。我们现在详细计算确定性多带图灵机所需的步骤，
+以兑现 \Cref{prop:algorithm} 中的论断。其目的在于给出统一的多项式时间保证。
+结构论证并不要求能高效地规范化调度，也不要求递归深度很小。
+
+\begin{proof}[\Cref{prop:algorithm} 中的运行时间界]先说明一个采用顺序扫描的保守实现。
+用 \(B=C_KN^{3K}\) 表示所枚举的公式数的一个上界，其中 \(C_K\) 只依赖于固定的 \(K\)。
+不同的集合至多有 \(B\) 个，且候选状态数至多为 \(S=BN^3\)，这里对每个 \(W\) 分别计数。
+在工作带上存储它们的比特向量、可达性标记以及前驱记录的编号。每条状态记录使用 \(O_K(N)\) 个比特，
+因为其各索引只需 \(O_K(\log N)\) 个比特。为此前已接受的每个集合存储一个显式满调度。
+此表使用 \(O_K(BN^2)\) 个比特，因为一个调度至多列出 \(N\) 个作业的标识符以及它们所在的时间槽。
+
+为获取或更新一条状态记录，完整扫描一次需要 \(O_K(SN)=O_K(BN^4)\) 步。
+在接受表中通过比较所有比特向量进行一次查找，需要 \(O_K(BN^2)\) 步。
+即使反复扫描 \(N\) 行 \(N\) 列的可达性表来核对所有需要的优先关系，代价也至多为 \(O(N^4)\)。因此，
+在无须常数时间随机访问的情况下，对一个有序状态对进行检验并更新可达性需要 \(O_K(BN^4)\) 步。从初始状态出发，
+对所有有序对至多扫描 \(S\) 遍，当源状态已有标记且式\eqref{eq:transition} 成立时就标记目标状态。
+经过这些扫描，可以找到每个可达状态。对所有集合合计，其代价至多为
+\[
+ O_K\bigl(BS^3BN^4\bigr)
+ =O_K(B^5N^{13})
+ =O_K(N^{15K+13}).
+\]
+ 通过扫描来生成公式、对公式求值并去除重复公式的代价至多为 \(O_K(B^2N^4)\)，
+而可达性的预处理、状态构造和表的初始化也都在上式给出的界以内。下标 \(K\) 表示与输入无关的固定常数。
+由于 \(N\le3n\)，且顶点已显式列出，较宽松的界 \(O((L+2)^{150020})\) 足以涵盖输入处理，
+甚至包括优化所需的全部 \(n\) 次截止期试验。
+\end{proof}
+
+\begin{remark}
+\label{rem:compact}
+对于截止期可行性的判定，同样的预处理也能应对这样一种编码，其中仅以 \(n\) 的二进制值来指明数目极其庞大的孤立顶点。
+检查 \(n\le3T\) 后，令 \(d\) 为出现在边中的顶点数。若 \(T\ge d\)，则接受，
+因为可以先按拓扑次序逐个调度这 \(d\) 个顶点，再用孤立顶点填入空位。否则 \(N=3T<3d\le6|E|\)，
+因而展开只需多项式代价。\Cref{thm:main} 中的显式编码不需要这一额外分支。
+\end{remark}
+
+\input{conclusion}
+
+\phantomsection\addcontentsline{toc}{section}{参考文献}
+\begingroup\raggedright\small
+\input{references}
+\endgroup
+\end{document}
