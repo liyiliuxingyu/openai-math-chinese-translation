@@ -1,0 +1,425 @@
+\section{三种切分构造}
+\label{sec:splits}
+
+现在所有时间安排数据都已固定。我们用它们定义三个确定性的片段更新以及相应的前缀和后缀检验。主更新的线性部分就是真正的幺半群作用。
+两个更大空间上的仿射更新利用指定的基向量作编码，前者编码主更新，后者再编码前者。我们从空的跳过类出发，按逆序构造它们的图像语言。
+本节证明这些检验在语义上的正确性，第~\ref{sec:compilation} 节确定相应表达式的高度。
+
+须区分三种不同的次序。沿着字，缓冲区 $1$ 先于缓冲区 $0$ 和主段出现。
+全定义更新表的定义次序为 $g_0,g_1,g_2$。图像检验则按第~1 阶段、第~0 阶段和主切分的次序构造。在选定切分之前，
+就在整个片段上固定了相应的片段更新。
+
+本节中，只要某个查看窗口不可用，或某个乘积区间的端点次序不对或不可用，检验就失败。特别地，一个候选列表所含的每个窗口都必不可少。
+检验决不会先去掉不可用的候选，再在其余候选中检验唯一性。
+引理~\ref{lem:placement} 中的布局保证下面所有按真实情况使用这些窗口时，它们都是可用的，
+包括错误候选原点处的窗口。
+
+\subsection{主更新与主切分}
+
+固定一个片段 $e\in E$，起点为 $s$，原点为 $t=s+L$，锚点为 $q$，终点为 $b=q+b_{\rm tail}$。记
+\[
+ T_e=T_{s,b},\qquad d_j=T_{B_{j-1},B_j}\quad(1\leq j\leq l),
+ \qquad \mathbf d=(d_1,\ldots,d_l).
+\]
+回顾一下，对剩余类 $\ell\in\mathbb Z/n\mathbb Z$，
+\[
+ \mathcal E(\ell)
+ =\{(\alpha,\lambda):\ell\in I_\alpha+J_\lambda\}
+\]
+是它的时钟边集。由引理~\ref{lem:clock}，这个集合或者包含于对角线中（可以为空），或者恰由一条非对角边组成。
+取 $\ell=q-t\pmod n$，定义 $g_{0,e}:V\to V$ 如下。
+\begin{equation}
+\label{eq:main-update}
+ g_{0,e}(x)=
+ \begin{cases}
+ xT_e+\beta(\mathbf d)T_{B_l,b},
+   &\mathcal E(\ell)\text{ 包含于对角线中},\\[2mm]
+ xT_e+Y(\lambda)-X(\alpha)T_e,
+   &\mathcal E(\ell)=\{(\alpha,\lambda)\},\quad\alpha\ne\lambda.
+ \end{cases}
+\end{equation}
+这里 $X(\alpha)$ 和 $Y(\alpha)$ 表示标签中的相应字段。
+两种情形下这都是线性部分为 $x\mapsto xT_e$ 的仿射映射。其定义中的各项都由片段确定。
+
+我们定义语言 $P_x^{\rm main},Q_y^{\rm main}$，其中 $x,y\in V$。规定前缀检验时，
+以 $s$ 表示其输入的起点。规定后缀检验时，以 $k$ 表示其输入的起点。这些坐标都是相对于输入而言的，无须使用外部的位置原点。
+
+前缀检验 $P_x^{\rm main}$ 选取一个标签
+\[
+ \alpha=(j,r,v,d_1,\ldots,d_{j-1},X,Y)
+\]
+及一个整数 $0\leq a<n$。其输入必须终止于
+\[
+ k=t+c_j+\delta_r a,\qquad t=s+L.
+\]
+它要求
+\[
+ k-t\pmod n\in I_\alpha,\qquad x=X,\qquad xT_{s,B_0}=v,
+\]
+并核对所声称的乘积 $d_f=T_{B_{f-1},B_f}$，其中 $f<j$。只用到在它的切分点之前的边界和查看操作。
+
+后缀检验 $Q_y^{\rm main}$ 选取自己的标签 $\lambda$，与前缀的选择相互独立。
+它首先对整个列表应用引理~\ref{lem:end-guard} 中的终点守卫条件，列表为
+\[
+ \{k-h:h\in\mathcal H\}.
+\]
+因此它要求在这些原点处 $\eta$ 的取值相同，并在列表中一个固定的参考原点应用精确终点规则。所得锚点记为 $q$，
+输入终点记为 $b=q+b_{\rm tail}$。检验要求
+\[
+ q-k\pmod n\in J_\lambda,\qquad y=Y(\lambda).
+\]
+将所选标签写为 $\lambda=(j,r,v,d_1,\ldots,d_{j-1},X,Y)$。对\emph{每一个}原点
+\[
+ \tau=k-c_j-\delta_r a,\qquad 0\leq a<n,
+\]
+检验都计算 $B_j(\tau),\ldots,B_l(\tau)$，使用的是 $\tau$ 处的安排，并提供后面各个乘积
+\[
+ d_f^{(\tau)}=T_{B_{f-1}(\tau),B_f(\tau)}\qquad(j<f\leq l).
+\]
+它检验下面这个以 $c\in M$ 为自变量的函数是否为常值。
+\begin{equation}
+\label{eq:main-line-test}
+ c\longmapsto
+ v\bigl(d_1\cdots d_{j-1}c\,d_{j+1}^{(\tau)}\cdots d_l^{(\tau)}\bigr)
+ +\beta\bigl(d_1,\ldots,d_{j-1},c,
+                   d_{j+1}^{(\tau)},\ldots,d_l^{(\tau)}\bigr).
+\end{equation}
+若其常值为 $z_\tau$，则进一步要求
+\[
+ z_\tau T_{B_l(\tau),b}=y.
+\]
+空乘积列表照例解释为单位元。所有这些检验都在后缀输入内部进行。特别地，只有在参考原点才运行精确终点规则。
+其他原点利用这一规则确定的固定锚点 $q$ 及有界控制数据。
+
+这个定义中出现了两个不同的列表。终点守卫条件使用每个 $h\in\mathcal H$，与所选标签无关，故即使后缀选错角色，
+它也包含真正原点。直线上的恒定性检验使用全部 $n$ 个与后缀自己的角色 $(j,r)$ 对应的原点。两个列表都是固定的，
+并保留它们的所有必需窗口。第一个列表保证终点正确，第二个列表将利用乘积传递来保证完备性。
+
+主切分跳过那些时钟、内部传递或终点稳定性可能失效的片段。它的剩余解码器将使用谓词 $A_0$，
+但首先必须由终点守卫条件得到共同的锚点。对这个解码器，我们要求 $A_1$ 在每个候选原点都不成立，
+这对切分点的所有选择都必须一致成立。这些原点为 $t+p-p'$，其中 $p,p'\in\mathcal P_0$，
+故其相对于 $t$ 的位移组成 $\Delta_0$。这一要求确定了第二个例外类。置
+\begin{equation}
+\label{eq:residual-domains}
+ \begin{split}
+ D_0&=\{e\in E:A_0(t,q)\text{ 或 }A_1(t)\},\\
+ D_1&=\{e\in D_0:\text{存在 }\gamma\in\Delta_0
+                              \text{ 使得 }A_1(t+\gamma)\},\\
+ D_2&=\varnothing.
+ \end{split}
+\end{equation}
+这样，$D_1$ 由已经属于 $D_0$ 且不满足全体候选的终点稳定性要求的那些片段组成。由于 $0\in\Delta_0$，
+属于 $D_0\setminus D_1$ 的片段满足 $A_0(t,q)$，
+且 $A_1$ 在每个 $t+\gamma$ 处都不成立，其中 $\gamma\in\Delta_0$。
+因此第 $0$ 阶段可以使用一个共同锚点，通过 $A_0$ 找出真正原点。第 $1$ 阶段则将在检验该原点的终点之前，
+先根据 $D_1$ 的定义中的有界终点不稳定性谓词作解码。
+
+两个缓冲区将实现下面定义的仿射提升 $g_1:U_1\to U_1$ 和 $g_2:U_2\to U_2$。三次切分安排如下。
+\begin{center}
+\begin{tabular}
+{@{}llll@{}} \toprule 切分 & 所检验的更新 & 片段类 & 跳过类 \\ \midrule 主切分 & $g_0$ & $E$ & $D_0$ \\ 第 $0$ 阶段 & $g_1$ & $D_0$ & $D_1$ \\ 第 $1$ 阶段 & $g_2$ & $D_1$ & $D_2=\varnothing$ \\ \bottomrule
+\end{tabular}
+\end{center}
+应用次序是第~1 阶段、第~0 阶段、主切分。
+
+\begin{proposition}[主切分]
+\label{prop:main-split}
+语言 $P_x^{\rm main},Q_y^{\rm main}$ 满足引理~\ref{lem:split} 的两个切分假设，
+其中片段更新为 $g_0$，$D=E$，$D'=D_0$。
+\end{proposition}
+
+\begin{proof}
+\emph{任意独立标签情形下的可靠性。}假设 $E^*$ 中某个字的前缀能分解为 $P_x^{\rm main}Q_y^{\rm main}$。
+由引理~\ref{lem:placement}，前缀长度为正，且其切分点早于第一个片段可能的最早终点。故存在第一个片段 $e$。
+若前缀选择了 $k=t+h$，其中 $h\in\mathcal H$，则真正原点 $t$ 属于后缀的终点守卫列表。
+该列表的直径为 $\operatorname{diam}\mathcal H<w$。
+因此引理~\ref{lem:end-guard} 强制连接所得的字恰好在 $e$ 的终点结束，且其锚点为真正的锚点 $q$。
+这一结论也适用于所提出的因子结束过早或延伸至后续片段的情形。这里没有预先假定后缀已正确识别出片段。
+
+设 $\alpha$ 和 $\lambda$ 为独立选定的前缀及后缀标签。
+两个剩余类检验给出 $(\alpha,\lambda)\in\mathcal E(q-t)$。若这个边集包含于对角线中，
+则 $\alpha=\lambda$。所以真正原点在后缀检验中所选角色 $(j,r)$ 的候选原点之列。在这个候选处，
+前缀检验保证传递的向量及前面的乘积正确，后缀检验保证后面的乘积正确。
+将式~\eqref{eq:main-line-test} 中的常值函数在实际的 $d_j$ 处求值，
+就得到 $B_l$ 处真正的修正后向量。将它传递到 $b$ 就证明了 $g_{0,e}(x)=y$。若只有一条非对角边，
+则前缀强制 $x=X(\alpha)$，后缀强制 $y=Y(\lambda)$。
+由式~\eqref{eq:main-update} 同样得到 $g_{0,e}(x)=y$。故无论猜测了哪些标签，
+每个被接受的切分都是可靠的。
+
+\emph{有一个可用尺度时的完备性。}设 $e\in E\setminus D_0$，并固定 $x\in V$。
+则 $q-t\pmod n\notin W$，有某个尺度 $r$ 在 $t$ 处可用，且 $A_1(t)$ 不成立。
+置 $v=xT_{s,B_0}$。由引理~\ref{lem:affine-line} 选取一个区间 $j$，
+使修正后的段函数在经过真正元组 $\mathbf d$ 的相应坐标直线上为常值。选取一个标签，
+使用上述 $j,r,v$、前面实际的乘积以及
+\[
+ X=x,\qquad Y=g_{0,e}(x).
+\]
+在 $W$ 之外整条对角线都可用。由于 $\gcd(\delta_r,n)=1$，
+切分点 $t+c_j+\delta_r a$ 在 $0\leq a<n$ 时遍历模 $n$ 的所有剩余类。
+因此其中有一个切分点对这个标签通过两项时钟检验。
+
+因为 $A_1(t)$ 不成立，所以终点守卫条件通过。所选角色的每个候选原点与 $t$ 相差 $\delta_r$ 的一个整数倍，
+差的绝对值至多为 $R_r$。由引理~\ref{lem:boundary-transport}，
+后面所有区间乘积以及从 $B_l$ 到 $b$ 的乘积都不变。因此，在后缀的全称检验中，
+每个候选原点都具有与真正候选原点相同的常值函数及相同的最终输出。注意这里只用到后面的乘积，
+无须对平移后的 $B_0$ 处的向量作任何断言。所选的切分点给出的切分以 $g_{0,e}(x)$ 为输出。
+\end{proof}
+
+\subsection{全定义表与仿射提升}
+
+为处理 $D_0$，我们把整个主更新，包括其仿射修正，都编码在 $U_1$ 上某个更新的线性部分中。
+在 $U_2$ 上重复这一构造就能处理第二个例外类。
+记号 $[v,c]$ 始终表示 $U_{i+1}=\F_2^{U_i\times M}$ 的一个基向量，即使 $v=0$ 也如此。
+特别地，$[0,1_M]$ 与 $U_{i+1}$ 的零向量不同。
+
+对每个片段，在 $a_i$ 处的一张\emph{全定义前缀表}是一族映射
+\[
+ \Phi_i(c):U_i\longrightarrow U_i\qquad(c\in M)
+\]
+它由锚点确定后的安排及从 $a_i$ 起的后缀数据决定，并且满足 $\Phi_i(T_{s,a_i})=g_{i,e}$。
+该表必须对每个 $c\in M$ 都有定义，包括相应长度的前缀无法取得的值。
+
+下面显式给出初始表。置
+\[
+ A=T_{a_0,b},\qquad C=T_{B_l,b}.
+\]
+主段元组 $\mathbf d$ 和时钟边集由 $a_0$ 之后的后缀确定。对每个 $c\in M$ 和 $v\in U_0=V$，定义
+\begin{equation}
+\label{eq:initial-prefix-table}
+ \Phi_0(c)(v)=
+ \begin{cases}
+ v(cA)+\beta(\mathbf d)C,
+       &\mathcal E(q-t)\text{ 包含于对角线中},\\[2mm]
+ v(cA)+Y(\lambda)-X(\alpha)(cA),
+       &\mathcal E(q-t)=\{(\alpha,\lambda)\},\quad\alpha\ne\lambda.
+ \end{cases}
+\end{equation}
+所有乘积都保持读取顺序。代入 $c=T_{s,a_0}$ 即得到式~\eqref{eq:main-update}，
+而公式本身无须知道这个真正的前缀乘积。
+
+\begin{lemma}[全定义表与仿射提升]
+\label{lem:table-lift}
+存在片段更新 $g_{1,e}:U_1\to U_1$ 及 $g_{2,e}:U_2\to U_2$，
+它们对每个 $e\in E$ 都是仿射的，并且具有下列性质。对 $i=0,1$，
+更新 $g_{i,e}$ 有一张全定义前缀表 $\Phi_i$，所在位置为 $a_i$。
+定义线性映射 $H_i:U_{i+1}\to U_{i+1}$，它在基向量上的作用为
+\[
+ [v,c]H_i=[\Phi_i(c)(v),1_M].
+\]
+记 $\mathbf d_i=(T_{B_{i,0},B_{i,1}},\ldots,
+               T_{B_{i,l_i-1},B_{i,l_i}})$，则下一个更新为
+\begin{equation}
+\label{eq:lift-update}
+ g_{i+1,e}(z)=
+ \left(z\rho_i(T_{s,a_i})
+       +\beta_i(\mathbf d_i)\rho_i(T_{B_{i,l_i},a_i})\right)H_i.
+\end{equation}
+它的线性部分 $L_{i+1,e}$ 满足
+\begin{equation}
+\label{eq:lift-linear-part}
+ L_{i+1,e}=\rho_i(T_{s,a_i})H_i,
+ \qquad
+ [v,1_M]L_{i+1,e}=[g_{i,e}(v),1_M]
+ \quad(v\in U_i).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+初始全定义表由式~\eqref{eq:initial-prefix-table} 给出。给定任意全定义表 $\Phi_i$，
+在基上规定 $H_i$ 就定义了唯一的线性映射。映射 $\Phi_i(c)$ 作为 $U_i$ 上的映射无须是线性的，
+它们的值只用来选定较大空间中基向量的像。因此式~\eqref{eq:lift-update} 是仿射的，
+其线性部分见式~\eqref{eq:lift-linear-part}。此外，
+\[
+ [v,1_M]\rho_i(T_{s,a_i})H_i
+   =[v,T_{s,a_i}]H_i
+   =[\Phi_i(T_{s,a_i})(v),1_M]
+   =[g_{i,e}(v),1_M].
+\]
+
+现在已用一张全定义表构造了提升。我们还须验证，下一个后缀无须先前的前缀就能算出这样的表。这正是缓冲区按逆序实际排列的作用。
+
+还须得到表 $\Phi_1$，以便构造 $g_2$。缓冲区按先 $1$ 后 $0$ 的次序排列，
+故 $a_1$ 位于缓冲区 $0$ 的所有段数据之前。对每个 $c\in M$ 和 $z\in U_1$，定义
+\begin{equation}
+\label{eq:lift-table}
+ \Phi_1(c)(z)=
+ \left(z\rho_0(cT_{a_1,a_0})
+       +\beta_0(\mathbf d_0)\rho_0(T_{B_{0,l_0},a_0})\right)H_0.
+\end{equation}
+实际元组 $\mathbf d_0$、上式中的后缀乘积以及整个映射 $H_0$ 都可从 $a_1$ 之后的后缀得到。
+事实上，$H_0$ 由全定义表 $\Phi_0$ 构造而成，表值只依赖于后面由锚点确定的安排及后缀乘积，
+无须知道 $T_{s,a_0}$ 的真实值。更明确地说，由这些后面的数据固定 $q,t,\mathbf d,A,C$ 后，
+后缀枚举式~\eqref{eq:initial-prefix-table} 在每个 $c'\in M$ 和 $v\in U_0$ 处的值。
+这些值给出 $H_0$ 的每个基向量的像，包括以无法实现的前缀值为指标的基向量的像。
+因此式~\eqref{eq:lift-table} 给出具有所需依赖关系的全定义表。
+代入 $c=T_{s,a_1}$ 就得到式~\eqref{eq:lift-update} 在 $g_1$ 情形下的表达式。
+再由前面的构造得到 $H_1$ 和 $g_2$。这些映射都由完整片段定义，与任何切分或跳过类无关。
+\end{proof}
+
+\begin{lemma}[在序列上的恢复]
+\label{lem:sequence-lift}
+对任意 $D\subseteq E$ 和 $i\in\{0,1\}$，
+由 $g_{i+1}$ 在 $D^*$ 上的图像检验通过有限布尔运算可得到 $g_i$ 在 $D^*$ 上的图像检验。因此，
+这一恢复过程不增加广义星高。
+\end{lemma}
+
+\begin{proof}
+对序列 $e_1\cdots e_k\in D^*$，
+仿射映射 $g_{i+1,e_1},\ldots,g_{i+1,e_k}$ 的复合的线性部分是按读取顺序得到的 $L_{i+1,e_1}\cdots L_{i+1,e_k}$。
+式~\eqref{eq:lift-linear-part} 表明，指定的基向量在每个片段之后又变成指定的基向量。由归纳法，
+这个乘积把 $[v,1_M]$ 送到
+\[
+ [g_{i,e_k}(\cdots g_{i,e_1}(v)\cdots),1_M].
+\]
+若 $R_{\xi,\zeta}$ 为 $U_{i+1}$ 上仿射复合的图像检验，
+则检验是否将 $v\in U_i$ 送到 $w\in U_i$ 的图像检验为
+\[
+ \bigcup_{f\in U_{i+1}}
+ \left(R_{[v,1_M],[w,1_M]+f}\cap R_{0,f}\right),
+\]
+这是由引理~\ref{lem:affine-recovery} 得到的。$R_{0,f}$ 中的零是 $U_{i+1}$ 的零向量。
+这一公式适用于包括空序列在内的整个序列，故断言得证。
+\end{proof}
+
+\subsection{两个对齐解码器}
+
+我们已经得到了仿射更新及对整个序列适用的恢复恒等式。还须给出两次剩余切分。两者的代数传递规则相同，
+但各自的原点解码器使用不同的谓词，检测终点的次序也不同。
+
+对 $i=0,1$，现在定义 $P_x^{(i)},Q_y^{(i)}$，其中输入与输出为 $x,y\in U_{i+1}$。
+这些检验实现 $g_{i+1}$ 在 $D_i$ 上的计算，跳过类为 $D_{i+1}$。
+
+前缀检验选择偏移量 $p\in\mathcal P_i$，并终止于 $k=s+p$。若分配给 $p$ 的种类为
+\[
+ (j,v,d_1,\ldots,d_{j-1}),
+\]
+则它检验
+\[
+ v=x\rho_i(T_{s,B_{i,0}}),\qquad
+ d_f=T_{B_{i,f-1},B_{i,f}}\quad(1\leq f<j).
+\]
+有关边界是相对于 $s$ 的固定缓冲区位置，所有这些检验都先于切分点。
+
+后缀列出候选原点
+\[
+ \tau_{p'}=k+L-p'\qquad(p'\in\mathcal P_i).
+\]
+它按以下方式解码和检验终点。\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*]\item 在第 $0$ 阶段，
+要求 $A_1(\tau_{p'})$ 对每个候选原点都不成立。对完整的候选列表应用终点守卫条件，得到相应的锚点 $q$。
+要求存在唯一的 $p'$ 使 $A_0(\tau_{p'},q)$ 成立。对 $A_0$ 的所有求值都使用同一个锚点，
+不再另作无界的终点搜索。
+\item 在第 $1$ 阶段，首先要求存在唯一的 $p'$ 使得
+\[
+ \text{存在 }\gamma\in\Delta_0
+                  \text{ 使得 }A_1(\tau_{p'}+\gamma).
+\]
+这项检验使用有界控制数据，与 $q$ 无关。解码出 $p'$ 之后，在 $\tau_{p'}$ 处应用精确终点规则，得到 $q$ 及输入终点。
+\end{enumerate}
+在第 $0$ 阶段，候选列表的直径为 $h_0<w$，符合终点守卫条件的要求。第 $1$ 阶段不用这一守卫条件，也无须对 $h_1$ 有这样的界。
+
+解码后置 $s'=k-p'$，使用分配给 $p'$ 的种类，设为 $(j,v,d_1,\ldots,d_{j-1})$。
+所有后续缓冲区位置都相对于 $s'$ 安排，后面的控制性检验使用 $t'=s'+L$ 和刚得到的锚点。
+后缀提供后面的乘积 $d_f$，其中 $j<f\leq l_i$，并检验下列函数是否为常值。
+\[
+ c\longmapsto
+ v\rho_i(d_1\cdots d_{j-1}c\,d_{j+1}\cdots d_{l_i})
+ +\beta_i(d_1,\ldots,d_{j-1},c,d_{j+1},\ldots,d_{l_i})
+ \quad(c\in M)
+\]
+若其值为 $z$，检验还要求
+\[
+ \bigl(z\rho_i(T_{B_{i,l_i},a_i})\bigr)H_i=y.
+\]
+映射 $H_i$ 用显式的全定义表，即式~\eqref{eq:initial-prefix-table} 和式~\eqref{eq:lift-table} 计算，
+其中解码得到的时间与锚点数据保持固定。这些表不调用任何片段序列上的图像检验。后缀仅使用自身的数据。
+若一个错误假设把所需数据放在它的输入之外，检验就拒绝这个输入。
+
+\begin{proposition}[对齐切分]
+\label{prop:aligned-splits}
+对 $i=0,1$，语言 $P_x^{(i)},Q_y^{(i)}$ 满足引理~\ref{lem:split} 的两条假设，
+其中更新为 $g_{i+1}$，$D=D_i$，$D'=D_{i+1}$。
+\end{proposition}
+
+\begin{proof}
+\emph{可靠性，解码出真正的偏移量并确定真正的终点。}考虑一个被接受的连接 $P_x^{(i)}Q_y^{(i)}$，
+它位于 $D_i^*$ 中某个字的开头。前缀的切分位置为正，且先于第一个片段的每个可能终点，
+所以存在第一个片段 $e\in D_i$。若前缀选择了 $p$，则相应的真正原点出现在后缀列表中，具体为
+\[
+ t=s+L=k+L-p=\tau_p.
+\]
+
+在第 $0$ 阶段，终点守卫条件于是强制恰好读完这个首片段，并给出其真正的 $q$。后缀还要求 $A_1(t)$ 不成立。
+由于 $e\in D_0$，这蕴含 $A_0(t,q)$。故真正的候选 $p$ 满足解码谓词，由唯一性，
+解码得到的 $p'$ 必须等于 $p$。
+
+在第 $1$ 阶段，$e$ 属于 $D_1$ 直接蕴含 $p$ 满足解码谓词。该谓词中的每个窗口都必不可少，
+并且在真正的片段上都位于片段内部。因此，所提出的后缀只要被接受，即使它提出的终点过早或过晚，看到的有界数据也相同。
+首先由唯一性必有 $p'=p$，然后在这一正确解码的原点处应用精确终点规则，就强制恰好读完 $e$。
+
+因此在两个阶段中，前缀和后缀用的都是同一种切分点及真正的缓冲区安排。前缀提供 $B_{i,0}$ 处的正确向量及前面的区间乘积，
+后缀提供正确的后续乘积。由直线上的恒定性便得到 $B_{i,l_i}$ 处真正的修正后向量。
+随后对其施加工作寄存器上的作用及末端映射 $H_i$，恰好得到式~\eqref{eq:lift-update}，
+这就证明了 $g_{i+1,e}(x)=y$。
+
+\emph{完备性，计算所需种类中损失的偏移量总数。}固定 $e\in D_i\setminus D_{i+1}$ 和 $x\in U_{i+1}$。
+对真正的缓冲区元组及下列向量应用引理~\ref{lem:affine-line}。
+\[
+ v=x\rho_i(T_{s,B_{i,0}}).
+\]
+由此得到一个区间 $j$，从而得到所需的一种切分点 $(j,v,d_1,\ldots,d_{j-1})$。
+该种类的每个偏移量都通过前缀检验。这样的偏移量多于 $C_i$ 个。
+
+在第 $0$ 阶段，条件 $e\notin D_1$ 使 $A_1$ 在所有 $t+\gamma$ 处都不成立，
+其中 $\gamma\in\Delta_0$。对每个切分点 $p$，所有候选原点都具有这种形式，
+故各项否定检验及稳定的终点守卫条件都通过，并给出真正的 $q$。此外，$A_0(t,q)$ 成立，所以真正候选通过当前的解码谓词。
+若偏移量 $p$ 没有通过唯一性检验，则存在某个 $p'\ne p$ 满足 $A_0(t+p-p',q)$。
+由命题~\ref{prop:inner-ambiguity}，至多有 $C_0$ 个有序对 $(p,p')$ 具有这一性质。
+特别地，至多有 $C_0$ 个偏移量 $p$ 不能通过唯一性检验。
+
+在第 $1$ 阶段，片段确实属于 $D_1$ 这一点为每个切分点提供了真正候选。唯一性不成立就给出一个有序对，其中 $p\ne p'$，且
+\[
+ \text{存在 }\gamma\in\Delta_0
+             \text{ 使得 }A_1(t+p-p'+\gamma).
+\]
+由引理~\ref{lem:end-ambiguity}，这样的对的数目以 $C_1$ 为界，因而损失的偏移量数也以此为界。
+
+在任一阶段，所需种类中都还剩下一个可用的副本。在由它正确解码得到的原点处，布局保证能读到所有后续数据，
+仿射直线检验给出所需输出 $g_{i+1,e}(x)$。这就证明了完备性。
+\end{proof}
+
+\subsection{恢复链}
+
+现在已确定了每次切分的输入和输出。图~\ref{fig:proof-stages} 展示了如何组装各图像语言。
+一次布尔恢复改变所检验的更新，同时保持片段定义域和高度上界不变。切分则扩大这一定义域，它是这条链中唯一会引入额外星运算的操作。
+
+\begin{figure}[tbp] \centering
+\input{figures/proof-stages.tex}
+\caption{序列图像语言的构造。水平箭头表示应用一次切分，竖直箭头表示通过有限布尔运算恢复下一级的更新。
+标号 $0,2,3,4$ 为第~\ref{sec:compilation} 节将要证明的高度上界。
+每次恢复的两个仿射检验都使用同一个字。}
+\label{fig:proof-stages}
+\end{figure}
+
+\begin{proposition}
+\label{prop:recursive-recovery}
+应用三次引理~\ref{lem:split}，其间穿插有限布尔运算，就能从上面定义的各组成语言构造出检验 $T$ 的值的表达式，
+定义域为 $E^*$。
+\end{proposition}
+
+\begin{proof}
+在 $D_2^*=\{\eps\}$ 上，$g_2$ 的图像检验在输入输出相等时为 $\{\eps\}$，否则为空。
+由命题~\ref{prop:aligned-splits} 的第 $1$ 阶段及引理~\ref{lem:split}，
+得到 $g_2$ 在 $D_1^*$ 上的图像检验。
+引理~\ref{lem:sequence-lift} 将这些检验转换为 $g_1$ 在 $D_1^*$ 上的图像检验。
+
+在第 $0$ 阶段应用命题~\ref{prop:aligned-splits} 时，把这些检验作为跳过类的检验。
+切分引理给出 $g_1$ 在 $D_0^*$ 上的图像检验，
+引理~\ref{lem:sequence-lift} 则恢复出 $g_0$ 在 $D_0^*$ 上的图像检验。
+这些正是命题~\ref{prop:main-split} 所要求的跳过类检验，
+应用该命题得到 $g_0$ 在 $E^*$ 上的图像检验。
+
+最后，引理~\ref{lem:affine-recovery} 恢复出映射 $g_{0,e}$ 的线性部分的乘积。
+由式~\eqref{eq:main-update}，这些线性部分就是真正的 $T_e$ 在 $V$ 上的作用。
+将它们的乘积作用于以 $1_M$ 为指标的基向量，就能确定整个片段序列的 $T$ 值。只有所述三次切分通过切分公式引入星运算，
+所有恢复运算都是有限布尔运算。第~\ref{sec:compilation} 节将证明各组成语言的高度上界并完成计数。
+\end{proof}

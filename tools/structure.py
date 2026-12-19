@@ -261,6 +261,84 @@ def fourier_sectors(diagram):
         raise ValueError("Fourier sector legend changed")
 
 
+def height_four_annotations(source, translated):
+    """0259. Check complete annotated formulas, including stages and quantifiers."""
+    glosses = {
+        '\\text{in }\\mathbb T': '\\text{在 }\\mathbb T\\text{ 中}',
+        '\\text{or no scale is usable at }t': '\\text{或在 }t\\text{ 处没有可用尺度}',
+        '\\text{hence}': '\\text{从而}',
+        '\\text{coordinate}': '\\text{该坐标}',
+        '\\text{ for some integer }': '\\text{ 对某个整数 }',
+        '\\text{ is contained in the diagonal}': '\\text{ 包含于对角线中}',
+        '\\text{ or }': '\\text{ 或 }',
+        '\\text{there exists }': '\\text{存在 }',
+        '\\text{ with }': '\\text{ 使得 }',
+        '\\text{stage 1}': '\\text{第 1 阶段}',
+        '\\text{stage 0}': '\\text{第 0 阶段}',
+        '\\text{main split}': '\\text{主切分}',
+    }
+    locators = {
+        'Theorem~3.4': '定理~3.4',
+        'Theorem~7.3': '定理~7.3',
+        'Theorem~8.1': '定理~8.1',
+        'Theorem~1.1': '定理~1.1',
+        'p.~537': '第~537 页',
+        'Corollary~4.7': '推论~4.7',
+        'Sections~2--4': '第~2--4 节',
+        'Section~2': '第~2 节',
+        'Lemma~2': '引理~2',
+        'Section~2, pp.~616--617': '第~2 节，第~616--617 页',
+        'Section~3, Lemmas~3.2--3.4': '第~3 节，引理~3.2--3.4',
+    }
+    diagrams = {
+        'buffer $1$\\\\stage $1$\\\\cuts': '缓冲区 $1$\\\\第 $1$ 阶段\\\\切分点',
+        'buffer $0$\\\\stage $0$\\\\cuts': '缓冲区 $0$\\\\第 $0$ 阶段\\\\切分点',
+        'inner controls\\\\$B_0,\\ldots,B_l$\\\\main cuts': '内部控制数据\\\\$B_0,\\ldots,B_l$\\\\主切分点',
+        'end controls\\\\and seed': '终点控制数据\\\\与种子',
+        'arbitrarily long\\\\periodic continuation': '任意长的\\\\周期延续',
+        'fixed tail': '定长尾部',
+        'Long-continuation case shown; all solid control regions have fixed finite span.': '图示为延续很长的情形。所有用实线画出的控制区域的跨度均固定且有限。',
+        'stage 1\\\\split': '第 1 阶段\\\\切分',
+        'stage 0\\\\split': '第 0 阶段\\\\切分',
+        'main\\\\split': '主切分',
+        'recover $g_1$': '恢复 $g_1$',
+        'recover $g_0$': '恢复 $g_0$',
+        '$g_2$ on $D_2^*$\\\\height $0$': '$g_2$ 在 $D_2^*$ 上\\\\高度 $0$',
+        '$g_2$ on $D_1^*$\\\\height $2$': '$g_2$ 在 $D_1^*$ 上\\\\高度 $2$',
+        '$g_1$ on $D_1^*$\\\\height $2$': '$g_1$ 在 $D_1^*$ 上\\\\高度 $2$',
+        '$g_1$ on $D_0^*$\\\\height $3$': '$g_1$ 在 $D_0^*$ 上\\\\高度 $3$',
+        '$g_0$ on $D_0^*$\\\\height $3$': '$g_0$ 在 $D_0^*$ 上\\\\高度 $3$',
+        '$g_0$ on $E^*$\\\\height $4$': '$g_0$ 在 $E^*$ 上\\\\高度 $4$',
+    }
+
+    def localize(math):
+        if not NOTE.search(math):
+            return math
+        normalized = " ".join(math.split())
+        for en, zh in glosses.items():
+            normalized = normalized.replace(en, zh)
+        return normalized
+
+    expected = MATH.sub(lambda m: localize(m[0]), source)
+    annotated = lambda s: [tokens(m[0]) for m in MATH.finditer(s) if NOTE.search(m[0])]
+    if annotated(expected) != annotated(translated):
+        raise ValueError("Height four formula changed")
+    cites = re.compile(r"\\(citep?)\[([^\]]*)\]\{([^{}]+)\}")
+    if [(c, locators.get(" ".join(x.split())), k) for c, x, k in cites.findall(source)] != cites.findall(translated):
+        raise ValueError("Height four citation changed")
+
+    def redraw(match):
+        tex = match[0]
+        for en, zh in diagrams.items():
+            tex = tex.replace(en, zh)
+        return tex
+
+    expected = TIKZ.sub(redraw, expected)
+    if TIKZ.findall(expected) != TIKZ.findall(translated):
+        raise ValueError("Height four timeline or stages diagram changed")
+    return expected
+
+
 def monoid_height_annotations(source, translated):
     """0258. Check complete annotated formulas, including stages and quantifiers."""
     glosses = {
@@ -1524,6 +1602,11 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"figures/episode-schedule.tex", "figures/proof-stages.tex", "sections/04-scales.tex"} <= en:
+            try:
+                a = height_four_annotations(a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"sections/clock.tex", "sections/aligned.tex", "sections/parameters.tex", "sections/outer.tex"} <= en:
             try:
                 a = monoid_height_annotations(a, b)
