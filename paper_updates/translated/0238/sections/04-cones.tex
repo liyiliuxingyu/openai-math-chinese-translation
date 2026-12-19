@@ -1,0 +1,216 @@
+\section{从种子到精化的构造}
+\label{sec:cones}
+
+初始表的近似因子很大。现在我们描述一次精化，它在减小这一因子的同时，控制估计值超过真实代价的期望超额。在整个构造中，
+固定整张种子表。精化引入的随机性与它独立。
+
+\begin{theorem}[精化]
+\label{thm:refinement}
+在大输入分支中，采用第~\ref{sec:geometry} 节的参数与区间树。设 $A$ 是二的幂，
+满足 $1\le A\le A_{\rm init}$，并设 $U$ 是一张定义在每个带标号树结点和每个有效目标状态上的整数表，
+满足
+\[
+ 0\le U(I,q)\le N,\qquad c(I,q)\le U(I,q)\le A c(I,q).
+\]
+ 令 $a=\max\{1,A/F\}$。存在一张可在有限步内计算的随机化精化表 $d_S$，使得对每个状态 $(I,q)$ 都有
+\begin{equation}\label{eq:refinement-guarantee}
+ d_S(I,q)\ge c(I,q)/a,\qquad
+ \E\bigl[\pos{d_S(I,q)-c(I,q)}\bigr]\le c(I,q)/\ell.
+\end{equation}
+ 第一个不等式对精化所用随机性的每个结果都成立，第二个不等式中的期望以固定的表 $U$ 为条件。在零代价状态上，无论出现何种结果，返回值都为零。
+\end{theorem}
+
+若种子的输入界 $c(I,q)\le U(I,q)\le A c(I,q)$ 在每个状态上同时成立，
+就称该种子是\emph{良好的}。本节和下一节定义精化表并建立其基本不变式。
+第~\ref{sec:comparison} 至第\ref{sec:accuracy} 节证明期望误差界。
+第~\ref{sec:numerics} 节和第~\ref{sec:work} 节给出数值算法和求值算法，
+其中也分析了种子表不准确时的工作量。这一区分很重要，因为当 $a>1$ 时，精化结果可能低估真实代价。
+
+\subsection{代价锥及其局部求值}
+
+数 $a$ 是二的整数次幂。定义
+\[
+ \widetilde U(I,q)=\max\{\ceil{U(I,q)/a},\abs{z(I,q)}\}.
+\]
+ 由于 $Fc(I,q)$ 是整数，舍入不破坏下列界。
+\begin{equation}\label{eq:scaled-seed}
+ \max\{c(I,q)/a,\abs{z(I,q)}\}
+ \le\widetilde U(I,q)\le Fc(I,q).
+\end{equation}
+这些界并不给出关于端点的正则性，相邻种子条目的高估量可能相差甚远。我们将缩放后的表替换为一族锥的下包络。
+离开中心时所付的代价 $L_0|q-r|_1$，其中中心为 $r$，既保持下界 $c/a$ 和 $|z|$，
+又使包络具有利普希茨性。为了只用少量种子查询就能对它求值，我们在若干代价尺度的网格上保留一些中心。
+真实代价所在尺度的网格将给出一个相近且代价低的中心，它的值进而迫使每个达到最小值的中心也都位于附近。
+
+尺度 $b$ 取遍从 $1$ 起到不超过 $N$ 的最大二的幂为止的所有二的幂。在尺度 $b$ 上，
+令 $g_b=\max\{1,b/P\}$。网格状态的两个坐标都在 $g_b\Z\cap[0,|y|]$ 中，且按非降次序排列。
+将 $r_b(q)$ 定义为把 $q$ 的两个坐标都向下舍入到这个网格上所得的状态。所有这些间距都是整数。若 $g_b=1$，
+则舍入是精确的，否则有
+\begin{equation}\label{eq:grid-error}
+ \abs{q-r_b(q)}_1<2b/P.
+\end{equation}
+
+在非叶结点 $I$ 处，考虑下列所有的锥
+\[
+ q\longmapsto \widetilde U(I,r)+L_0\abs{q-r}_1
+\]
+ 其中心为某个尺度 $b$ 上满足 $b/2\le U(I,r)\le4Ab$ 的网格状态。
+还要计入以每个满足下述条件的状态 $r$ 为中心的锥，即 $U(I,r)=0$，无论该状态是否在这些网格中的某一个上。
+定义 $w_0(I,q)$ 为这些锥的最小值。在叶结点处，令 $w_0(I,q)=c(I,q)$。
+后面所有的表也都采用这一精确的叶结点规则。
+
+\begin{lemma}[初始锥]
+\label{lem:initial-cones}
+对定理~\ref{thm:refinement} 中固定的种子，有
+\begin{equation}\label{eq:initial-cones}
+ \max\{c/a,|z|\}\le w_0\le2Fc,
+ \qquad \Lip(w_0(I,\cdot))\le L_0.
+\end{equation}
+ 在非叶结点处，以下局部规则精确地计算这一全局最小值。若 $U(I,q)=0$，返回零。否则略去零值中心的锥，枚举尺度
+\begin{equation}\label{eq:initial-local-scales}
+ U(I,q)/(16A^2)\le b\le4A U(I,q),
+\end{equation}
+ 并枚举与查询状态的上确界距离至多为 $U(I,q)$ 的网格中心，这里查询状态为 $q$，
+且仍须作资格检验 $b/2\le U(I,r)\le4Ab$。
+\end{lemma}
+
+\begin{proof}
+每个锥都支配 $c(q)/a$ 和 $|z(q)|$，
+这是由式\eqref{eq:scaled-seed} 和端点的利普希茨界得出的。每个锥的利普希茨常数都是 $L_0$，
+因此它们的最小值也具有这一性质。叶结点直接满足这些断言。
+
+若 $c(I,q)=0$，则种子满足 $U(I,q)=0$，且以该状态本身为中心的锥给出零。对 $c=c(I,q)>0$，
+选取 $b\le c<2b$ 并令 $r=r_b(q)$、$e=|q-r|_1$。
+由式~\eqref{eq:grid-error}，
+\[
+ c(I,r)\ge b-2b/P\ge b/2,
+ \qquad c(I,r)<2b+2b/P\le4b.
+\]
+ 因此 $r$ 是合格的中心。其锥的值至多为
+\[
+ Fc(I,r)+L_0e
+ \le Fc+(F+L_0)e
+ \le Fc+66Fb/P\le2Fc.
+\]
+
+因而，在正代价状态处，任何达到最小值的锥的中心距该状态至多为 $2Fc/L_0=c/16$。
+该中心的真实代价在 $[15c/16,17c/16]$ 中。零值中心不可能给出最小值，因为它距该状态至少为 $c$。因此，
+对给出最小值的非零中心，资格条件给出
+\[
+ b\ge \frac{U(I,r)}{4A}
+   \ge\frac{15c}{64A}\ge\frac{U(I,q)}{16A^2},
+ \qquad
+ b\le2U(I,r)\le\frac{17Ac}{8}\le4AU(I,q).
+\]
+ 它到该状态的上确界距离至多为 $c/16\le U(I,q)$。因此，局部列表包含一个全局极小点，
+而局部列表的每个成员都属于全局族。两个最小值相等。
+\end{proof}
+
+即使种子不准确，我们也以这一局部规则作为实际执行的定义，若非零分支没有候选项，就返回 $N$。即便没有任何种子保证，
+其工作量仍然有限。事实上，尺度区间两端的比值至多为 $64A^3$，且在该区间上 $U(I,q)/b\le16A^2$。因此，
+局部列表包含 $O((1+PA^2)^2(1+\log A))=H^{O(p_*+1)}$ 次原始种子查询。返回值为非负整数，
+大小为 $O((L_0+1)N)$。只对满足定理~\ref{thm:refinement} 的种子断言全局的锥恒等式和利普希茨连续性成立。
+
+\subsection{宽动作与 Bellman 传播}
+
+下一个算子将子结点估计值组合成父结点估计值。首先允许每个子结点独立选择自己的目标，并为空隙和重叠支付连接代价。在整个精化过程中，
+用较早的子表计算出的该算子的最小值将一直是父结点的可用选项，限制更多的选择则使用当前子表。用端点锥延拓每个动作的代价，
+可以保持空间正则性。反复传播还将提供用于预测子区间对齐的平均代价表。
+
+设非叶结点 $I=(l,u]$ 的子区间切分点为 $l=l_0\le l_1\le\cdots\le l_M=u$，
+因而 $I_i=(l_{i-1},l_i]$。称一对 $(b,r)$ 为\emph{代表元}，
+如果 $r$ 是尺度 $b$ 上的网格状态，且
+\begin{equation}\label{eq:representative}
+ b/(4a)\le w_0(I,r)\le8Fb.
+\end{equation}
+ 记 $p_0=r^--l$。宽动作集 $\mathcal A_{b,r}$ 由满足下列条件的有效子网格状态列表 $\alpha=(s_1,\ldots,s_M)$ 组成。
+\[
+ |s_i^--l_{i-1}-p_0|\le10b,
+ \qquad |s_i^+-l_i-p_0|\le10b.
+\]
+相继的目标区间无须衔接。它们之间的差异由连接代价 $\conn_r(\alpha)$ 支付，
+该代价在第~\ref{sec:geometry} 节中定义。对各子表 $f$，令
+\begin{align}
+ V_r(\alpha;f)&=\conn_r(\alpha)+\sum_{i=1}^M f(I_i,s_i),
+ \label{eq:action-cost}\\
+ \mathcal B_I(f)(q)
+ &=\min\left\{w_0(I,q),\;
+ \min_{(b,r)}\left[L|q-r|_1+
+        \min_{\alpha\in\mathcal A_{b,r}}V_r(\alpha;f)\right]\right\}.
+ \label{eq:bellman}
+\end{align}
+ 空集上的最小值一律取为 $+\infty$。
+
+算子 $\mathcal B_I$ 关于各子表单调，且以 $L$ 为利普希茨常数，变量为 $q$。
+它还保持下界 $\max\{c/a,|z|\}$。为证后一断言，若每个子结点都满足该下界，则
+\[
+ V_r(\alpha;f)
+ \ge\frac{\conn_r(\alpha)+\sum_i c(I_i,s_i)}a
+ \ge c(I,r)/a,
+\]
+ 而由偏移量的净变化不等式可得 $V_r(\alpha;f)\ge|z(I,r)|$。关于端点的利普希茨连续性使两个界都沿锥延拓，
+且 $w_0$ 也满足这些界。
+
+在非叶结点处，定义预热表如下。
+\begin{equation}\label{eq:warmup}
+ w_j(I,q)=\mathcal B_I(w_{j-1})(q)\quad(1\le j\le T),
+ \qquad
+ m=\frac1T\sum_{j=0}^{T-1}w_j,\qquad d_0=w_T.
+\end{equation}
+这里向算子传入的是各子结点上指定的表。由于 $w_1\le w_0$ 且算子单调，预热过程中各表单调不增。特别地，
+\begin{equation}\label{eq:warmup-invariants}
+ \max\{c/a,|z|\}\le d_0\le m\le w_0\le2Fc,
+ \qquad \mathcal B_I(d_0)\le d_0.
+\end{equation}
+ 再用一次同样的单调性就得到最后一个不等式。表 $w_j$ 和 $m$ 都是 $L$-利普希茨的。
+
+平均值 $m$ 的用处在于，将其迭代范围平移一位时，它的变化仅为从初值到终值的下降量除以 $T$，即
+\[
+ \frac1T\sum_{j=1}^T w_j
+ =m-\frac{w_0-w_T}{T}.
+\]
+ 对每个固定的代表元和宽动作，将不等式 $w_j(I,q)\le L|q-r|_1+V_r(\alpha;w_{j-1})$ 取平均，
+再对该动作取最小值，得到
+\[
+ m(I,q)-\frac{w_0(I,q)-w_T(I,q)}T
+ \le L|q-r|_1+\min_{\alpha\in\mathcal A_{b,r}}V_r(\alpha;m).
+\]
+ 因此，父结点和子结点的代价替代值允许相差一个可控的平均误差，从而近似满足 Bellman 比较不等式。
+第~\ref{sec:comparison} 节将对一棵比较状态树求这一误差之和。
+
+\subsection{后续各锥的局部求值}
+
+Bellman 最小值以及后面含有所选动作锥的最小值，都可用同一个局部求值规则计算。种子有误时，也正是这一规则给出了计算量的界。
+我们枚举完整的网格单元，因为第~\ref{sec:bands} 节将为每个单元作一次共享的选择，
+这一选择必须独立于首先请求该单元的是哪一个查询。
+
+\begin{lemma}[锥的局部性]
+\label{lem:cone-locality}
+固定如定理~\ref{thm:refinement} 中那样的一个良好种子。
+取 $w_0(I,q)$ 与任意一族斜率为 $L$ 的锥的最小值，这些锥在代表元 $(b,r)$ 处的基底代价非负。
+若 $w_0(I,q)=0$，则这一最小值为零。否则，只需枚举以下尺度
+\begin{equation}\label{eq:local-scales}
+ w_0(I,q)/(16F)\le b\le8a w_0(I,q)
+\end{equation}
+ 以及每个尺度上下述完整的单元。将端点对空间划分为半开单元，每个坐标轴方向的边长为 $\theta b$，
+下边界位于 $\theta b$ 的整数倍处。取半径为 $w_0(I,q)$、中心为 $q$ 的上确界范数下的闭正方形，
+枚举与之相交的单元，以及这些单元中所有有效的网格代表元。
+\end{lemma}
+
+\begin{proof}
+记 $w=w_0(I,q)>0$。任何有可能达到最小值的锥的值至多为 $w$，因此 $|q-r|_1\le w/L$。
+由于 $L_0/L=1/4$，有 $3w/4\le w_0(I,r)\le5w/4$。代表元的资格条件给出
+\[
+ b\ge3w/(32F)>w/(16F),\qquad b\le5aw<8aw.
+\]
+ 该代表元属于所枚举的正方形，因而属于所枚举的某个单元。反过来，枚举整个单元只会加入已经在全局族中的锥。这就证明了精确性。
+\end{proof}
+
+对任意按局部规则计算的 $w_0$，式~\eqref{eq:local-scales} 中的尺度数为 $O(1+\log(aF))$，
+它是 $\ell$ 的多项式量级。每个尺度有 $O((1+F/\theta)^2)$ 个单元，
+每个单元有 $O((1+P)^2)$ 个网格状态。事实上，$w_0(I,q)/b\le16F$，
+且 $\theta b/g_b\le P$。利用整数下标的范围生成单元和网格点，无须扫描无关位置。这些计数界不假定种子正确。
+列表为空时取 $w_0$ 这一选项。
+
+至此我们得到了单调不增的传播估计以及代价替代值 $m$。下一步使用 $m$ 确定共享的子区间对齐的窄集。
+对宽动作所作的高开销搜索将使用较早的表，而窄集则限制对当前表的调用次数。

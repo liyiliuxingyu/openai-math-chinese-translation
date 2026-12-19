@@ -1,0 +1,272 @@
+\section{同时成立的粗估计}
+\label{sec:seed}
+
+精化过程需要在每个区间状态上都有一个整数估计值，其中也包括由后续计算自适应选取的状态。我们将这些估计值构造成一张随机表，
+而只计算所请求的条目。这一构造建立在 Andoni、Krauthgamer 和 Onak~\cite{AndoniKrauthgamerOnak2010} 的树和精度采样思想之上。
+下面完整证明这里所需的各个界。
+
+\begin{theorem}[初始估计]
+\label{thm:seed}
+采用第~\ref{sec:geometry} 节的参数和带标号区间树，存在一张惰性求值的随机表 $U^{(0)}(I,q)$，
+其条目是 $[0,N]$ 中的整数，使得以至少 $0.99$ 的概率，在每个状态上同时有
+\begin{equation}\label{eq:seed-guarantee}
+ c(I,q)\le U^{(0)}(I,q)\le A_{\mathrm{init}}c(I,q).
+\end{equation}
+ 每次执行时，每个零代价状态的值都为零。给定对某个条目的任意一次首次请求和此前已揭示的随机性，
+其求值的条件期望代价至多为 $(1+|I|)2^{o(H)}$，这个界对各状态一致成立。这一代价界包括算术运算和随机采样，
+无须式\eqref{eq:seed-guarantee} 成立。
+\end{theorem}
+
+\subsection{确定性偏移树}
+
+以下分层表示改造自 Andoni、Krauthgamer 和 Onak~\cite[定义~3.2 和定理~3.3]{AndoniKrauthgamerOnak2010} 的 E 距离。我们在此证明其精确的界，
+其中包括对长度不等、空区间以及有界整数偏移量的处理。
+
+固定一个状态，记 $n_x=|I|$、$n_y=q^+-q^-$ 以及 $c=c(I,q)$。若 $n_y>2n_x$，
+则返回 $n_y$，由界 $n_y-n_x\le c\le n_y$ 即得所需的近似因子二。否则直接检验两个字符串是否相等，
+相等时就返回零。这些步骤的代价为 $O(1+n_x)$，因为在需要比较字符的分支中有 $n_y\le2n_x$。
+这些步骤也涵盖了 $n_x=0$ 的情形。
+
+在剩下的情形中，在较短字符串的右端用新的带标记符号填充，得到两个等长的字符串，长度为 $n\le2n_x$。
+记它们的距离为 $d$。长度差至多为 $c$，所以 $d\le2c$。反过来，从填充后两串的任一对齐中去掉填充部分。
+一端是填充符号、另一端是真实字符的对角步代价为一，可用代价相同的插入或删除替代。消耗填充符号的其他操作则可以去掉。因此
+\begin{equation}\label{eq:padding-comparison}
+ 1\le c\le d\le2c,\qquad 1\le n\le N,\qquad d\le n.
+\end{equation}
+ 最后一个界可由逐位置替换字符得到。
+
+对每个取值为二的幂的猜测值
+\[
+ k\in\{1,2,4,\ldots,2^{\ceil{\log_2 n}}\},
+\]
+ 用一棵完全平衡 $B$ 叉树划分填充后的第一个字符串，深度为 $D_0=\ceil{\log_B n}$。
+其叶结点的宽度为零或一。允许的偏移量是 $[-k,k]$ 中的整数。对于宽度为一的叶结点 $w$，若起始位置为 $j$，
+令 $T_w(v)$ 为它所含字符与填充后的第二个字符串在位置 $j+1+v$ 上的字符失配的指示函数。
+后一字符串之外的位置放置总是失配的虚拟符号。在宽度为零的叶结点，置 $T_w(v)=0$。在内部结点，定义
+\begin{equation}\label{eq:coarse-tree}
+ T_w(v)=\sum_{i=1}^B\min_{v'\in[-k,k]\cap\Z}
+       \{T_{w_i}(v')+2|v-v'|\}.
+\end{equation}
+ 取恒定的偏移量即知 $0\le T_w(v)\le |w|$，其中 $|w|$ 表示结点的宽度。
+
+虚拟符号从填充后两个字符串的字母表之外选取。因此每个叶结点的值都是以某个延拓后的目标串的有限区间为目标的编辑代价，
+可对它应用引理~\ref{lem:geometry}。
+
+\begin{lemma}
+\label{lem:shift-tree}
+在根结点 $o$ 处，有
+\[
+ d\le T_o(0),\qquad
+ T_o(0)\le(1+2BD_0)d\quad\hbox{若 }k\ge d.
+\]
+\end{lemma}
+\begin{proof}
+该递推式要求根结点的偏移量为零，最小化的目标是叶结点的失配数加上所有树边上偏移量之差的绝对值之和的两倍。对任一赋值，
+将偏移后各叶结点的目标区间串接起来。按深度优先次序遍历这棵树可知，相邻叶区间之间的跳跃总长连同到外侧端点的连接长度，
+至多为各边上偏移量差的绝对值之和的两倍。因此，
+由第~\ref{sec:geometry} 节的连接不等式及其允许虚拟位置的版本，$d$ 不超过这一赋值的代价。
+这就证明了第一个断言。
+
+为证第二个断言，固定填充后的一个最优对齐，在源串的每个切分点处依次选取点 $(j,b_j)$，
+其中 $b_0=0$，$b_n=n$。将偏移量 $b_j-j$ 赋给每个起始位置为 $j$ 的结点。
+因为只有插入步和删除步改变偏移量，所以这一偏移量的绝对值至多为 $d$。当 $k\ge d$ 时，这些赋值都是允许的。
+
+对每个子结点，它与父结点的偏移量之差的绝对值至多为所选两个起点之间那段对齐子路径的代价，因而至多为父结点的子路径的代价。
+每个父结点有 $B$ 个子结点，同一深度上各父结点的子路径构成对齐的一份划分。因此，在每个深度上，
+各边差值的绝对值之和都至多为 $Bd$，这样的深度共有 $D_0$ 个。失配的宽度为一的叶结点在对应子路径上的代价为正，
+因为零代价子路径只能是匹配的对角步。叶结点的失配数之和至多为 $d$，宽度为零的叶结点没有贡献。
+这个赋值的总代价至多为 $(1+2BD_0)d$。
+\end{proof}
+
+\subsection{剪枝与精度采样}
+
+非均匀加性精度是 Andoni、Krauthgamer 和 Onak~\cite[引理~3.12]{AndoniKrauthgamerOnak2010} 提出的采样原理，
+在文献~\cite[引理~1.2]{AndoniKrauthgamerOnak2011} 中得到改进，
+更早的多尺度采样先例则可见 Indyk 和 Woodruff~\cite{IndykWoodruff2005} 的工作。Andoni、Krauthgamer 和 Onak 的重构论证已经允许估计值依赖于采样得到的精度。
+这里我们使用有限的阈值分布，证明一个覆盖所有潜在区间状态的事件所满足的概率界，同时证明首次请求的条件代价界。
+
+计算式\eqref{eq:coarse-tree} 的全部值会过于昂贵。猜测值 $k$ 还将用作根处的加性容差。
+在同一个高概率事件上，对每个条目和每个猜测值，我们将同时得到一个估计值 $\widetilde T_o$，
+它介于 $T_o/2-k$ 与 $2T_o+k$ 之间。于是，
+对每个猜测值，$2(\widetilde T_o(0)+k)$ 都是 $d$ 的上界，
+而满足 $d\le k<2d$ 的猜测值给出一个 $O(1+BD_0)$ 近似。因此，只要一个结点的全部代价不超过其加性容差，
+就可将它的值替换为零。较大的猜测值允许更多剪枝，相应较大的容差则在返回的估计值中补回。令
+\[
+ Q_0=H^4,\qquad \lambda=\frac1{64H},\qquad a_o=k.
+\]
+ 在容差为 $a_w$ 的结点处，对它的各个子结点独立地抽取 $R_i$，其分布为 $\{1,\ldots,B\}$ 上的均匀分布，并令
+\begin{equation}\label{eq:coarse-threshold}
+ t_i=\frac{a_wR_i}{BQ_0},\qquad a_{w_i}=\lambda t_i.
+\end{equation}
+ 所有这些随机选择都可预先定义，即使在将被剪去的结点下方也不例外。实现时只揭示其中用到的部分。
+
+若 $|w|\le a_w$，则使用恒为零的估计 $\widetilde T_w$。在其他叶结点处使用精确数组。在未被剪去的内部结点处，先计算
+\[
+ \widehat s_i(v)=\min_{v'\in[-k,k]\cap\Z}
+       \{\widetilde T_{w_i}(v')+2|v-v'|\},
+\]
+ 然后置
+\begin{equation}\label{eq:coarse-estimate}
+ \widetilde T_w(v)=\sum_{i=1}^B
+     \ind_{\widehat s_i(v)\ge t_i}
+     \max\{\widehat s_i(v),a_w/Q_0\}.
+\end{equation}
+ 用于计算 $\widehat s_i(v)$ 的后代结点依赖于 $t_i$，因而在集中不等式中不能把这些子结点估计值视为固定的。
+下面的证明先将它们采样所得的贡献与由真实子结点代价构成的两个列表作比较，再证明这两个列表的集中性，
+其间并不假定任何子结点估计是准确的。
+
+\begin{lemma}
+\label{lem:coarse-precision}
+除去一个概率小于 $0.01$ 的事件，对所有初始条目、所有猜测值、它们的全部结点及所有偏移量，同时有
+\begin{equation}\label{eq:coarse-accuracy}
+ T_w(v)/f_w-a_w\le\widetilde T_w(v)\le f_wT_w(v)+a_w,
+ \qquad
+ f_w=\left(\frac{1+\lambda}{1-\lambda}\right)^{\operatorname{height}(w)}
+ \le2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+固定一个内部结点和一个偏移量，以 $s_i$ 表示式\eqref{eq:coarse-tree} 中子结点真实的带罚项最小值。
+令 $f'$ 为式\eqref{eq:coarse-accuracy} 中对应于其子结点的结构高度的因子。$s_i$ 和 $f'$ 都独立于所有阈值。
+暂且假设子结点的精度不等式对这个因子成立。加上非负罚项后，除以 $f'$ 所得的下界和乘以 $f'$ 所得的上界都仍然成立。
+取最小值得
+\[
+ s_i/f'-\lambda t_i\le\widehat s_i(v)\le f's_i+\lambda t_i.
+\]
+ 令 $u=a_w/Q_0$，并定义
+\[
+ \phi_i(h)=\ind_{h\ge t_i}\max\{h,u\},\qquad
+ h_i^- =\frac{s_i}{f'(1+\lambda)},\qquad
+ h_i^+=\frac{f's_i}{1-\lambda}.
+\]
+ 若 $h_i^-\ge t_i$，则 $\widehat s_i(v)\ge(1+\lambda)h_i^--\lambda t_i\ge h_i^-$。
+若 $\widehat s_i(v)\ge t_i$，
+则 $\widehat s_i(v)\le f's_i+\lambda\widehat s_i(v)$，
+因而 $\widehat s_i(v)\le h_i^+$。这些蕴涵关系证明了逐样本路径的夹逼不等式
+\begin{equation}\label{eq:threshold-sandwich}
+ \phi_i(h_i^-)\le\phi_i(\widehat s_i(v))\le\phi_i(h_i^+).
+\end{equation}
+
+现在，我们不依赖关于子结点精度的假设来证明集中性。仅以祖先结点的阈值为条件，$u$ 即已固定，
+各个 $t_i=uR_i/B$ 相互独立。对两个固定的自变量列表 $h_i=h_i^\pm$ 中的任意一个，
+若 $0\le h_i<u$，则
+\[
+ \phi_i(h_i)=u\,\operatorname{Bernoulli}
+       \left(\frac{\floor{Bh_i/u}}B\right);
+\]
+ 若 $h_i\ge u$，则它确定性地等于 $h_i$。因此
+\[
+ 0\le h_i-\E\phi_i(h_i)\le u/B,\qquad
+ \operatorname{Var}(\phi_i(h_i))\le uh_i,
+ \qquad |\phi_i(h_i)-\E\phi_i(h_i)|\le u.
+\]
+ 记 $V=\sum_i h_i$、$Z=\sum_i\phi_i(h_i)$。总偏差至多为 $u$。
+应用 Bernstein 不等式~\cite[定理~4.16]{Tropp2021Probability}，
+取偏离量 $z=\lambda V+a_w/2$，可得
+\[
+ \Pr(|Z-\E Z|>z)
+ \le2\exp\left(-\frac{z^2}{2uV+(2/3)uz}\right)
+ \le2\exp(-\lambda Q_0/12).
+\]
+ 在最后一个不等式中，若 $V\ge a_w$，则分母至多为 $3uV$ 且 $z^2\ge\lambda a_wV$。
+若 $V\le a_w$，则分母至多为 $3ua_w$ 且 $z^2\ge a_w^2/4$。由于 $u\le a_w/2$，
+加上偏差，即得在所述事件之外成立的不等式
+\begin{equation}\label{eq:threshold-concentration}
+ |Z-V|\le\lambda V+a_w
+\end{equation}
+
+这些条件界对祖先结点的各阈值一致成立，因而也无条件成立。对两个自变量列表及所有固定的结点与偏移量标号取相应事件的交。
+在这个交事件上，从叶结点起作归纳，结合式\eqref{eq:threshold-sandwich} 和式\eqref{eq:threshold-concentration}，
+所得的下界与上界为
+\[
+ \frac{1-\lambda}{f'(1+\lambda)}T_w(v)-a_w
+ \le\widetilde T_w(v)
+ \le\frac{f'(1+\lambda)}{1-\lambda}T_w(v)+a_w,
+\]
+ 这恰好给出了所需的因子更新。被剪去的结点也满足这些不等式，因为 $T_w(v)\le |w|\le a_w$。
+对精确计算的叶结点，不等式直接成立。因子满足 $f_w\le\exp(2/63)<2$，这是因为 $D_0\le H$。
+
+为完整起见，事件计数覆盖整个定义域，其中也包括未被请求的条目。带标号的主树状态有 $O(M(N+1)^3)$ 个，
+每个条目有 $O(H)$ 个猜测值，每棵粗估计树有 $O(BN)$ 个结点，每个猜测值有 $O(N)$ 个偏移量。因此，
+在所述的临界值条件下，两种列表的总数至多为
+\[
+ CMBH(N+1)^5\le\exp(20H)
+\]
+ 其中 $C$ 是绝对常数。这里可以利用这一范围内的 $B,M,H\le N$ 以及 $\log_2(N+2)\le H$。
+所有失败事件之并的概率至多为 $2\exp(20H-H^3/768)<0.01$。特别地，在计算集中界时，
+我们从未以任何后代结点的计算成功为条件。
+\end{proof}
+
+\subsection{将估计值转化为整数种子}
+
+对经过填充的条目，将下式向上取整
+\begin{equation}\label{eq:initial-output}
+ \min_k 2\bigl(\widetilde T_o(0)+k\bigr)
+\end{equation}
+ 再把结果截到 $[0,N]$ 内。在引理~\ref{lem:coarse-precision} 的事件上，
+每个候选值至少为 $T_o(0)\ge d\ge c$。所列猜测值中有一个满足 $d\le k<2d$，其舍入后的候选值至多为
+\[
+ 4(1+2BD_0)d+4k+1
+ \le (25+16BH)c
+ \le BH^4c=A_{\mathrm{init}}c.
+\]
+ 因为 $c\le N$，截断保持这两个界。结合直接处理的各个分支，就证明了定理~\ref{thm:seed} 的近似断言。
+
+\subsection{自适应请求的条件代价}
+
+接下来证明关于代价的断言，这也涵盖精度事件之外的执行。对数组 $E$，设其定义域为 $[-k,k]\cap\Z$，
+计算其罚函数变换时，从自然的初值出发自左向右扫描
+\[
+ L(v)=\min\{E(v),L(v-1)+2\}
+\]
+ 并对称地自右向左扫描。两者逐点的最小值为
+\[
+ \min_{v'}\{E(v')+2|v-v'|\}.
+\]
+ 两遍扫描共需 $O(k)$ 次操作。恒为零的子数组的变换也恒为零，用一个标记表示即可，无须分配数组。在未被剪去的内部结点处，
+数组工作量为 $O(Bk)$，其中包括访问所有子结点及为它们生成阈值。未被剪去的叶结点的代价为 $O(k)$。
+被剪去的结点只需作宽度检验并设置标记。
+
+设 $r$ 为一个结点在粗估计树中的深度。由式\eqref{eq:coarse-threshold}，沿任意固定路径都有
+\[
+ a_w=\frac{k\prod R_e}{(64BH^5)^r},\qquad
+ \E\left[\frac{a_{\mathrm{parent}}}{a_w}\,\middle|\,
+          a_{\mathrm{parent}}\right]
+ =64H^5\sum_{j=1}^B\frac1j\le H^8.
+\]
+ 从而 $\E[k/a_w]\le H^{8r}$。只有在 $|w|>a_w$ 时，结点才可能产生数组工作量，并且逐点有
+\[
+ k\ind_{|w|>a_w}\le |w|\frac{k}{a_w}.
+\]
+ 在每个深度处，宽度总和为 $n$。因此，单个猜测值的期望数组工作量，包括计在已展开的父结点名下的子结点开销，至多为
+\begin{equation}\label{eq:initial-array-work}
+ O\bigl(1+Bn(D_0+1)H^{8D_0}\bigr).
+\end{equation}
+ 这一估计仅用到随机容差，在估计数组不准确时仍然有效。
+
+全部算术运算和采样都可以用有限位二进制整数完成。式\eqref{eq:coarse-threshold} 中的量都是二进有理数，
+它们的后代结点上相应的量以及各数组所需的公分母有 $O(D_0(p_*+5)\log H+\log H)$ 位。
+取最小值和最大值选出的是已有的二进有理数，求和也保持这一公共精度。在带罚项的最小化中选取偏移量相同的候选项即得
+\[
+ \widetilde T_w(v)\le\sum_i\widetilde T_{w_i}(v)+Ba_w/Q_0.
+\]
+ 由于 $a_w\le k$，且结点数为 $O(Bn)$，所以所有估计值的绝对值都以 $n+O(B^2nk)$ 为界。
+它们的位长以及对它们作普通二进制算术运算的代价，都可包含在因子 $H^{O(D_0+p_*+1)}$ 中。
+每个 $R_i$ 恰需 $\log_2B$ 个均匀随机比特。零数组始终无须实际生成。
+
+猜测值有 $O(H)$ 个，且
+\[
+ D_0\le1+\frac{H}{p_*\log_2H},\qquad
+ \log_2\bigl(H^{O(D_0+p_*+1)}\bigr)
+ =O\left(\frac H{p_*}+(p_*+1)\log H\right)=o(H).
+\]
+ 因此，将算术运算的因子、所有猜测值、相等性检验和填充都计入后，
+式\eqref{eq:initial-array-work} 的期望为 $(1+|I|)2^{o(H)}$。
+即使存下完整的粗估计树及其所有偏移数组，也只需多项式空间，因为其中有 $O(Bn)$ 个结点，每个数组有 $O(n)$ 个条目，
+位长则如刚才所界定的那样。
+
+最后，给每个初始条目分配一个单独的随机流，以带标号的主树结点和端点对为键，并缓存算出的答案。计算该条目时不查询其他初始条目。
+在首次请求它之前，已经揭示的任何计算都不可能依赖于它尚未使用的随机流，因为若有这种依赖，就已经需要计算该条目。因此，
+给定此前的整个执行过程和这次自适应请求，该随机流仍具有原来的分布。期望代价界恰如断言所述，在这一条件下仍适用。
+重复请求使用缓存的答案，只需付出查找的工作量。这种延迟揭示方式实现的正是证明同时概率保证时所用的完整随机表，
+定理~\ref{thm:seed} 证毕。

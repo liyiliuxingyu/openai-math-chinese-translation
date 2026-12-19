@@ -1,0 +1,270 @@
+\section{比较树与按代价加权的曲率}
+\label{sec:comparison}
+
+对对齐路径施加多尺度限制，并用总偏差的界来控制这些限制，
+是 Mao 和 Rubinstein 的近似方案~\cite[第~2.3 节和第~6.1 节]{MaoRubinstein2026} 的核心。
+在这里，权重是预热阶段的代价估计值。各子结点权重之和未必恰好等于父结点权重，因而我们计算能量时还要计入它们之间的质量差，
+以及比较动作与代价最小的宽动作之间的代价差。
+
+固定一张满足定理~\ref{thm:refinement} 的假设的种子表。我们从精确对齐构造一棵比较树。
+在抽取本轮精化所用的随机量之前，它的各个状态就已固定。预热值提供这棵树上的权重。通过对能量作望远镜求和，
+可控制曲率较大或比较动作与代价最小的宽动作之间的代价差较大的结点的总代价。在其他结点处，速度检验的两种结果都很有用。通过检验时，
+比较动作位于计算所得的带内，未通过检验则意味着长度的不平衡几乎占了全部预热代价。
+第~\ref{sec:regret} 节将利用这两种情形来界定精化误差。
+
+\subsection{精确路径与舍入后的子状态}
+
+从状态 $(I,q)$ 出发，设其真实代价为 $D=c(I,q)$。若 $D=0$，则良好种子的界迫使其所有估计值都为零，
+故设 $D>0$。一条分支到达区间树的叶结点或代价为零的状态时就停止。在其余每个结点处，记 $c=c(I,q)>0$，
+选取二进尺度 $b$ 使 $b\le c<2b$，并置
+\[
+ r=r_b(q),\qquad e=|q-r|_1\le 2b/P.
+\]
+ 为 $(I,r)$ 选取一个最优对齐，并按路径次序在该路径上选取对应于各子区间切分点的点。
+在最外侧的两个切分点处取该路径的精确端点。对重复的切分点，可以重复选取路径上的同一个点，
+也可以将一个竖直线段分配给中间的某个空子区间。将内部的目标锚点向下舍入到尺度 $b$ 上的网格。
+所得子状态 $q_1,\ldots,q_M$ 仍按序排列并共享端点，且外侧端点恰为 $r$。记这个动作为 $\alpha^*$，
+并在其子状态上继续构造。
+
+对最优路径及切分点的所有选择固定一个确定的次序。于是整棵比较树连同其停止状态都只依赖于输入字符串及起始状态。特别地，
+它独立于精化中的每一次分组采样和在线抽样。这棵树只用于证明。
+
+\begin{lemma}[比较代价]
+\label{lem:comparison-tree}
+在比较树的每个非终止结点处，$(b,r)$ 是代表元，$b$ 满足局部尺度限制式~\eqref{eq:local-scales}，
+且 $\alpha^*$ 是一个宽动作，其端点的偏移量与初始偏移量之差的绝对值都至多为 $6b$，
+其中初始偏移量为 $p_0=r^- -l$。记 $c_i=c(I_i,q_i)$，则
+\begin{equation}\label{eq:comparison-split}
+ c(I,r)\le\sum_i c_i\le (1+4M/P)c,
+ \qquad c\le Le+\sum_i c_i.
+\end{equation}
+ 令 $C_{\mathrm{term}}$ 为所有终止结点的真实代价之和，则
+\begin{equation}\label{eq:comparison-totals}
+ \begin{aligned}
+ C_{\mathrm{term}}&\le(1+8MJ/P)D\le2D,\\
+ \sum_{\mathrm{nonterminal}}c&\le2JD,
+ &\sum_{\mathrm{nonterminal}}e&\le4JD/P.
+ \end{aligned}
+\end{equation}
+ 任一深度处的真实代价之和至多为 $2D$，即使将已停止的代价原样结转到以后的各个深度，这也成立。在每个终止结点处，
+都有 $m=c$，且每个精化估计值都等于 $c$。
+\end{lemma}
+
+\begin{proof}
+若网格间距为一，舍入就不会改变任何端点。否则，端点的移动距离小于 $b/P$。因此
+\[
+ c-e\le c(I,r)\le c+e.
+\]
+ 由初始锥的界可得
+\[
+ w_0(I,r)\ge c(I,r)/a\ge b/(4a),
+ \qquad
+ w_0(I,r)\le2F c(I,r)\le8Fb,
+\]
+ 所以 $(b,r)$ 是代表元。在 $q$ 处，
+由同样的界推出 $w_0(I,q)/(16F)\le b\le8a w_0(I,q)$，
+这正是式\eqref{eq:local-scales} 所要求的。
+
+沿一个对齐，偏移量的每次变化都由一次插入或删除引起，且变化幅度至多为相应那段路径的代价。因此，
+每个未舍入的锚点处的偏移量与 $p_0$ 之差的绝对值至多为 $c(I,r)$。舍入使之增加的量小于 $b/P$，所以该距离至多为
+\[
+ c+e+b/P<(2+3/P)b<6b.
+\]
+ 这就证明了关于宽动作及半径的断言。
+
+舍入前各精确子路径的代价之和为 $c(I,r)$。每个内部锚点影响两个子问题的端点。因此，由关于端点的利普希茨连续性可得
+\[
+ \sum_i c_i\le c(I,r)+2(M-1)b/P
+ \le c+2Mb/P\le(1+4M/P)c.
+\]
+ 利用串接可得式\eqref{eq:comparison-split} 第一部分中的另一个不等式，
+也可得 $c\le c(I,r)+e\le\sum_i c_i+Le$。这些论证原封不动地适用于重复的切分点和空子区间。
+
+在树的相继各层前沿上，将终止结点的代价原样结转。前沿上的和每前进一步至多变为原来的 $1+4M/P$ 倍。
+由参数界可得 $4MJ/P\le1/2$，从而
+\[
+ (1+4M/P)^J\le1+8MJ/P\le2.
+\]
+ 这就证明了终止结点以及各层的界。非终止层至多有 $J$ 层。
+对 $e\le2b/P\le2c/P$ 求和即证得式~\eqref{eq:comparison-totals} 中其余的界。
+
+在叶结点处，每张表都使用精确答案。在零代价状态处，良好种子为零，且上界 $w_0\le2Fc$ 迫使所有预热值和精化值均为零。
+这恰好涵盖了各种终止情形。
+\end{proof}
+
+\subsection{质量与能量的望远镜求和}
+
+如果各子结点的预热质量相加恰得父结点的质量，那么除了端点舍入误差外，各能量 $z^2/m$ 就会在求和中逐项抵消。实际上，
+质量并不精确相加，父结点的质量既可能大于也可能小于其子结点的质量之和。预热不等式控制了向上的总差额，
+而比较树上的质量守恒随之也控制了向下的总差额。正因如此，能量论证可以使用代价估计值，无须采用精确可加的权重。
+
+在非终止结点处，使用刚才构造的代表元和子状态，定义
+\[
+ m_q=m(I,q),\qquad m_i=m(I_i,q_i),\qquad W=\sum_i m_i,
+ \qquad G=W-Z,\qquad R=m_q-W.
+\]
+ 这里 $Z$ 是采用子表 $m$ 时宽动作的最小代价，见第~\ref{sec:bands} 节。比较动作的连接代价为零，
+因而 $W\ge Z$。由下界不变式和比较代价可得
+\begin{equation}\label{eq:comparison-masses}
+ 0<\max\{c(I,r)/a,|z(I,r)|\}\le Z\le W\le4Fc<8Fb.
+\end{equation}
+ 特别地，在每个非终止比较结点的代表元处，分母 $Z$ 都为正，因而可以定义 $\widehat v$。
+
+记 $z_i=z(I_i,q_i)$ 和 $z_r=z(I,r)$。由于各子结点的目标区间共享端点，$\sum_i z_i=z_r$。定义曲率量
+\begin{equation}\label{eq:curvature-definition}
+ K=\sum_i\frac{z_i^2}{m_i}-\frac{z_r^2}{W},
+\end{equation}
+ 约定 $0/0=0$。由下界不变式可知，若 $m_i$ 为零，则必有 $z_i=0$。令 $v=z_r/W$，加权方差恒等式为
+\begin{equation}\label{eq:weighted-variance}
+ K=\sum_{i:m_i>0}\frac{(z_i-vm_i)^2}{m_i}\ge0.
+\end{equation}
+ 这里的权重取自预热过程给出的代价，不是区间长度。
+
+\begin{lemma}[总曲率]
+\label{lem:curvature-telescope}
+在固定的比较树上，在每个非终止结点处置 $h=Le+w_0(I,q)/T$，则
+\begin{equation}\label{eq:curvature-structural}
+ \sum_{\mathrm{nonterminal}}(K+G)
+ \le4C_{\mathrm{term}}+3\sum_{\mathrm{nonterminal}}e
+                       +4\sum_{\mathrm{nonterminal}}h.
+\end{equation}
+ 从而
+\begin{equation}\label{eq:curvature-total}
+ \sum_{\mathrm{nonterminal}}(K+G)
+ \le5000F(1+J/P+J/T)D.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+先比较父结点和子结点的预热平均值。对每个宽动作，将父结点的预热不等式在下标 $1,\ldots,T$ 上取平均，
+所用的子结点下标为 $0,\ldots,T-1$。最小化所得的动作代价，即得
+\[
+ m_q-\frac{w_0(I,q)-w_T(I,q)}T\le Le+Z.
+\]
+ 因此
+\begin{equation}\label{eq:warmup-mass-slack}
+ R+G\le h,\qquad R_+\le h,\qquad G\le R_-+h,
+ \qquad R_\pm=\max\{\pm R,0\}.
+\end{equation}
+ 在整棵树上，各质量恰好抵消，即
+\[
+ \sum R=m_{\mathrm{root}}-C_{\mathrm{term}},
+ \qquad
+ \sum R_-\le\sum R_++C_{\mathrm{term}}
+             \le\sum h+C_{\mathrm{term}}.
+\]
+ 特别地，对 $G\le R_-+h$ 求和得到 $\sum G\le C_{\mathrm{term}}+2\sum h$。
+
+接下来，将任一比较状态的能量定义为
+\[
+ E(I,q)=z(I,q)^2/m(I,q),
+\]
+ 仍约定 $0/0=0$。在非终止结点处，置 $z_q=z(I,q)$。
+有 $|z_q|\le m_q$、$|z_r-z_q|\le e$ 以及 $|z_r|\le W$。此外，
+\[
+ e\le2c/P\le2a m_q/P\le m_q,
+\]
+ 这是因为 $a\le A_{\rm init}$ 且 $2A_{\rm init}<P$。因此 $|z_r|\le2m_q$。恒等式
+\[
+ \frac{z_q^2}{m_q}-\frac{z_r^2}{W}
+ =\frac{z_q^2-z_r^2}{m_q}
+  +\frac{z_r^2(W-m_q)}{m_qW}
+\]
+ 右端第一项至多为 $3e$。若 $W\le m_q$，则第二项非正，
+否则由界 $|z_r|\le W$ 和 $|z_r|\le2m_q$ 可知它至多为 $2(W-m_q)=2R_-$。由此推出
+\begin{equation}\label{eq:local-energy-telescope}
+ K\le\sum_iE(I_i,q_i)-E(I,q)+3e+2R_-.
+\end{equation}
+ 由式\eqref{eq:comparison-masses}，在非终止结点处不会有分母为零的情况，子结点质量为零的情形已经处理过。
+
+终止结点的能量至多为各自的真实代价，根结点的能量非负。因此，对式~\eqref{eq:local-energy-telescope} 求和得到
+\[
+ \sum K\le C_{\mathrm{term}}+3\sum e+2\sum R_-
+          \le3C_{\mathrm{term}}+3\sum e+2\sum h.
+\]
+ 加上前面对 $\sum G$ 所得的界就证明了式\eqref{eq:curvature-structural}。
+余下只需代入比较树的各个界。由引理~\ref{lem:comparison-tree} 和 $w_0\le2Fc$，
+\begin{equation}\label{eq:total-warmup-slack}
+ \sum h\le512FJD/P+4FJD/T.
+\end{equation}
+ 结合式~\eqref{eq:comparison-totals} 即得
+\[
+ \sum(K+G)\le8D+(2048F+12)JD/P+16FJD/T,
+\]
+ 这就推出式~\eqref{eq:curvature-total}。
+\end{proof}
+
+若 $K>bH^{-1/4}$ 或 $G>bH^{-1/4}$，就称该非终止结点为\emph{坏结点}，
+否则称为\emph{非坏结点}。这些条件只涉及确定的比较树及其预热值。
+
+\begin{corollary}
+\label{cor:bad-node-cost}
+坏结点的真实代价之和满足
+\begin{equation}\label{eq:bad-node-cost}
+ \sum_{\mathrm{bad}}c
+ \le10000FH^{1/4}(1+J/P+J/T)D.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+在坏结点处，$c<2b<2H^{1/4}(K+G)$。求和并应用引理~\ref{lem:curvature-telescope} 即可。
+\end{proof}
+
+\subsection{计算所得的带的覆盖性}
+
+前面的估计控制了例外结点的代价。下面我们证明，在其余每个通过速度检验的结点处，带和舍入的各项保护条件都会让比较动作保留下来。
+正是在这里，按代价加权的曲率为算法产生了可用的预测。
+
+\begin{lemma}[比较动作的带覆盖性]
+\label{lem:comparison-band}
+在满足 $|\widehat v|\le1-\tau$ 的非坏比较结点处，
+动作 $\alpha^*$ 属于 $\mathcal C_{b,r}$。其代表元不会被跳过。
+此时带非空，$h_\Sigma\le64Fb$，且舍入动作 $\beta(b,r)$ 通过了宽动作和不平衡量这两项检验。
+\end{lemma}
+
+\begin{proof}
+令 $p_j^*$ 为内部切分点 $j$ 处的比较偏移量，记 $M_j=\sum_{i\le j}m_i$。
+对 $\Phi_j(p_j^*)$ 的最小化问题，比较前缀是可行的，因而这个最小前缀代价至多为 $M_j$。反过来，
+将该最小化问题中任一可行前缀与比较后缀串接。前缀的最后一次跳跃恰好构成它与后缀的连接。所得宽动作的代价至少为 $Z$，所以
+\[
+ M_j-G\le\Phi_j(p_j^*)\le M_j.
+\]
+ 令 $v=z_r/W$，则还有
+\[
+ |v-\widehat v|W=|z_r|G/Z\le G.
+\]
+ 对式~\eqref{eq:weighted-variance} 使用加权 Cauchy--Schwarz 不等式得
+\[
+ \sum_i|z_i-vm_i|\le\sqrt{KW}.
+\]
+ 由端点共享可知 $p_j^*-p_0=\sum_{i\le j}z_i$。结合最后三点得到
+\begin{equation}\label{eq:band-coverage}
+ |p_j^*-p_0-\widehat v\Phi_j(p_j^*)|
+ \le\sqrt{KW}+2G\le\tau\theta b/M.
+\end{equation}
+ 为完整起见，最后一个数值不等式可由 $K,G\le bH^{-1/4}$、$W<8Fb$ 以及参数界如下得出。
+\[
+ \frac M b(\sqrt{KW}+2G)
+ \le\sqrt{8\ell}\,H^{-3/40}+2H^{-1/5}
+ \le\ell^{-44}=\tau\theta.
+\]
+事实上，由 $\ell^{200}\le H^{1/100}$ 可将中间的表达式上界估计为 $\sqrt{8\ell}\,\ell^{-1500}+2\ell^{-4000}$。
+半径和共享端点条件已在引理~\ref{lem:comparison-tree} 中证得。
+因此式~\eqref{eq:band-coverage} 证明了 $\alpha^*\in\mathcal C_{b,r}$。
+
+由带的直径界，按端点度量计，带中任一子状态距相应的比较子状态至多为 $4\theta b/M$，后者记作 $q_i$。由 $L_0$-利普希茨函数 $w_0$ 的性质，
+再计入向上取到二的幂所产生的至多为二的因子，得到
+\[
+ \begin{aligned}
+ h_\Sigma
+ &\le2b+2\sum_i w_0(I_i,q_i)+8L_0\theta b\\
+ &\le2b+4F\sum_i c_i+8L_0\theta b
+ \le64Fb.
+ \end{aligned}
+\]
+ 最后一步用到了式~\eqref{eq:comparison-split}、$c<2b$ 及参数范围。这就验证了关于总和的保护条件。
+
+在固定的良好种子下，一旦关于总和的保护条件成立，式\eqref{eq:rounded-guard} 之后的舍入验证就适用。
+它表明 $\beta(b,r)$ 是宽动作，且满足不平衡量的保护条件。舍入保持每个子结点两个端点的次序。不同子结点的间距不同，
+可能使共享端点分开，但总连接代价至多为 $2\theta h_\Sigma$。因此所有保护性检验均通过。
+\end{proof}

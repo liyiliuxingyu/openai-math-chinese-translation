@@ -1,0 +1,332 @@
+\section{条件遗憾与首次越界}
+\label{sec:regret}
+
+固定一张满足定理~\ref{thm:refinement} 的假设的种子表，
+并固定第~\ref{sec:comparison} 节中的比较树。我们将界定各结点在所有精化下标上累积的误差。当 $a>1$ 时，
+估计值可能低于真实代价。为避免这种低估抵消其他地方的误差，我们仅为分析而定义
+\[
+ \overline d_t(I,q)=\max\{c(I,q),d_t(I,q)\}.
+\]
+ 在非终止比较结点处，使用记号 $c,b,r,e,q_i,m_i,W,G,K$，其意义见第~\ref{sec:comparison} 节，并置
+\begin{equation}\label{eq:node-regret-definition}
+ \mathcal R_t(I,q)
+ =\overline d_t(I,q)-Le-\sum_i\overline d_t(I_i,q_i).
+\end{equation}
+ 这些量在固定的比较树上求和时会逐项抵消。我们先对任一结点界定它们关于时间的和，然后对比较动作属于某个计算所得的带的结点改进这一界。
+
+\subsection{每个比较结点处用望远镜求和得到的界}
+
+\begin{lemma}
+\label{lem:generic-regret}
+在每个非终止比较结点处，都有
+\begin{equation}\label{eq:generic-regret}
+ \sum_{t=1}^S\mathcal R_t
+ \le \sum_i\bigl(\overline d_0-\overline d_S\bigr)(I_i,q_i)
+ \le \sum_i(m_i-|z_i|)
+ \le W-|z(I,r)|,
+\end{equation}
+ 其中 $z_i=z(I_i,q_i)$。特别地，这个界至多为 $4Fc$。
+若该结点不是坏结点且 $|\widehat v|>1-\tau$，则它至多为 $(H^{-1/4}+4\tau F)c$。
+\end{lemma}
+
+\begin{proof}
+由 Bellman 选项和比较动作可得
+\[
+ d_t(I,q)\le Le+\sum_i d_{t-1}(I_i,q_i).
+\]
+ 将右端所有子结点值换成其截断值后，由式$c$ 可知所得结果至少为 ~\ref{eq:comparison-split}。
+因此它也是 $\overline d_t(I,q)$ 的上界。减去下标 $t$ 处的同一表达式再求和，
+就证明了式~\ref{eq:generic-regret} 中的第一个不等式。
+
+为证第二个不等式，单独考虑一个子结点。若 $d_0\le c_i$，则由单调性可知，首尾两个截断值都等于 $c_i$，
+所以它们的差为零，同时 $m_i\ge |z_i|$。若 $d_0>c_i$，
+则 $\overline d_0=d_0\le m_i$ 且 $\overline d_S\ge |z_i|$。
+这就在两种情形下都证明了所需的差值界，其中第一种情形无须 $\overline d_0\le m_i$ 成立。
+最后，$\sum_i|z_i|\ge|z(I,r)|$ 且 $W\le4Fc$。
+
+对于最后一个断言，由 $|\widehat v|=|z(I,r)|/Z>1-\tau$ 推出
+\[
+ W-|z(I,r)|\le G+\tau W
+ \le (H^{-1/4}+4\tau F)c,
+\]
+ 这里用到了在非坏结点处成立的 $G\le bH^{-1/4}$ 和 $b\le c$。
+\end{proof}
+
+\subsection{块质量固定时的熵不等式}
+
+指数加权及其势函数分析是在线学习中的经典方法，
+见 Freund 和 Schapire~\cite{FreundSchapire1997}。
+我们的带预测的目标函数具有 Rakhlin 和 Sridharan~\cite[第~2 节]{RakhlinSridharan2013} 所研究的乐观正则化领头者方法的形式。
+对我们的动作向量，每个子结点分得的总概率质量是固定的。不同子结点之间的代价降幅可能相差很大，但在同一子结点内，降幅的变动很小。
+以下确定性引理单独说明了为何这样较弱的变动界已经足够。
+
+\begin{lemma}[块质量固定时的单调代价]
+\label{lem:entropy}
+设 $\mathcal Q$ 是 $\mathbb R^d$ 中由概率向量组成的非空紧凸集，且包含一个每个坐标都为正的向量。
+将坐标划分成若干块，并假设对 $\mathcal Q$ 中的每个向量，各块的总质量分别相同。给定整数 $S\ge1$，
+设 $f_0,\ldots,f_S\in[0,1]^d$ 逐坐标单调不增。对 $\eta>0$ 和 $0<\kappa<1/2$，
+置
+\[
+ \widehat g_t=-f_{t-1},\qquad
+ \Delta_t=f_{t-1}-f_t,\qquad
+ u_t=\widehat g_t+(1-2\kappa)\Delta_t.
+\]
+ 假设 $\Delta_t$ 在每块内的极差至多为 $\kappa/\eta$，这对每个 $1\le t\le S$ 都成立。
+令 $\rho_t$ 使下式达到最大
+\[
+ \mathcal H(\rho)+
+ \eta\left\langle\sum_{j<t}u_j+\widehat g_t,\rho\right\rangle
+ \quad\text{其中 }\rho\in\mathcal Q,
+ \qquad \mathcal H(\rho)=-\sum_k\rho_k\ln\rho_k,
+\]
+ 其中约定 $0\ln0=0$。对每个 $\rho^*\in\mathcal Q$ 及每个整数 $0\le s\le S$，有
+\begin{equation}\label{eq:entropy-regret}
+\begin{split}
+ \sum_{t=1}^s
+ \left\langle f_t+\kappa\Delta_t,\rho_t\right\rangle
+ \le {}&
+ \sum_{t=1}^s
+ \left\langle f_t,\rho^*\right\rangle
+ +\frac{\ln d}{\eta}+2\kappa.
+\end{split}
+\end{equation}
+ 对任意 $\zeta\ge0$，若将左端每个 $\rho_t$ 换成与之相距至多 $\zeta$ 的向量（按 $\ell_1$ 距离计），
+则此界至多增加 $s\zeta$。
+\end{lemma}
+
+\begin{proof}
+单调代价向量逐坐标满足
+\begin{equation}\label{eq:increment-properties}
+ \Delta_t\ge0,
+ \qquad
+ \sum_{t=1}^S\Delta_t
+ =f_0-f_S\le1.
+\end{equation}
+ 定义势函数
+\[
+ \Psi(v)=\max_{\rho\in\mathcal Q}
+ \{\mathcal H(\rho)+\eta\langle v,\rho\rangle\}.
+\]
+ 由紧性存在极大化向量，熵的严格凹性使之唯一。该向量的每个坐标都为正。事实上，
+若从有零坐标的向量向正的可行向量移动很小的距离 $u$，
+则熵的增量为 $u\ln(1/u)+O(u)$ 的某个正倍数，而线性项的变化只有 $O(u)$。
+在正的极大化向量 $p$ 处，沿可行线段的一阶最优性条件给出
+\[
+ \langle\nabla\mathcal H(p)+\eta v,\rho-p\rangle\le0
+ \qquad(\rho\in\mathcal Q).
+\]
+ 由于 $\mathcal H(\rho)-\mathcal H(p)
+ =\langle\nabla\mathcal H(p),\rho-p\rangle-\KL(\rho\Vert p)$，我们得到精确的罚项
+\begin{equation}\label{eq:entropy-penalty}
+ \mathcal H(\rho)+\eta\langle v,\rho\rangle
+ \le \Psi(v)-\KL(\rho\Vert p).
+\end{equation}
+ 这里 $\KL(\rho\Vert p)=\sum_k\rho_k\ln(\rho_k/p_k)$，其中含零的求和项按零解释。
+因此，即使可行方向受限，这个带罚项的不等式在 $\mathcal Q$ 本身上也成立。
+
+置 $v_{t-1}=\sum_{j<t}u_j$。在新目标函数的极大化向量 $\rho_t$ 处计算旧目标函数，得到
+\begin{equation}\label{eq:predicted-potential-increment}
+ \Psi(v_{t-1}+\widehat g_t)-\Psi(v_{t-1})
+ \le\eta\langle\widehat g_t,\rho_t\rangle.
+\end{equation}
+ 即使增量为负，该不等式也仍然成立。为了再加上剩余的向量 $(1-2\kappa)\Delta_t$，令 $\mu$ 为如下向量，
+每个坐标的值是 $\Delta_t$ 在该坐标所在块中的最小值，并记 $v'=\Delta_t-\mu$。
+那么 $0\le\eta v'_k\le\kappa$ 且 $\mu\ge0$。
+此外，$\langle\mu,\rho\rangle$ 对所有 $\rho\in\mathcal Q$ 都相同，因为块质量固定。
+因此，各块中可能很大的最小值在每个可行向量处贡献完全相同的线性增量，只需对块内很小的余量作指数估计。
+于是由式~\ref{eq:entropy-penalty} 可知，势函数的剩余增量至多为
+\begin{equation}\label{eq:innovation-potential-increment}
+ \eta(1-2\kappa)\langle\mu,\rho_t\rangle
+ +\ln\sum_k\rho_{t,k}
+       \exp\bigl(\eta(1-2\kappa)v'_k\bigr).
+\end{equation}
+ 为说明对数项的来由，在整个概率单纯形上对含相对熵罚项的目标函数取上确界，并将下列权重 $\rho_{t,k}\exp(\eta(1-2\kappa)v'_k)$ 归一化。
+所得目标函数等于上式中的对数减去相对于这些归一化权重的相对熵，由相对熵的非负性即得所述界。
+
+对 $0\le x\le\kappa\le1/2$，有
+\begin{equation}\label{eq:entropy-exponential}
+ e^{(1-2\kappa)x}\le1+(1-\kappa)x.
+\end{equation}
+ 事实上，$\ln(1+(1-\kappa)x)-(1-2\kappa)x$ 的导数为
+\[
+ \frac{\kappa-(1-2\kappa)(1-\kappa)x}{1+(1-\kappa)x}\ge0,
+\]
+ 且该表达式在零点的值为零。在式~\ref{eq:entropy-exponential} 中取 $x=\eta v'_k\le\kappa$，
+再利用 $\ln(1+y)\le y$。因为 $\mu\ge0$，
+式~\ref{eq:innovation-potential-increment} 中的量至多为 $\eta(1-\kappa)\langle\Delta_t,\rho_t\rangle$。
+合并两次增量得到
+\[
+ \Psi(v_t)-\Psi(v_{t-1})
+ \le\eta\left\langle
+      \widehat g_t+(1-\kappa)\Delta_t,\rho_t\right\rangle.
+\]
+
+求和至 $s$，利用 $\Psi(0)\le\ln d$，并在 $\rho^*$ 处计算最后一个势函数。该向量的熵非负。
+在累积的比较对象目标函数中，将系数 $1-2\kappa$ 换为 $1$ 所造成的损失至多为
+\[
+ 2\kappa\left\langle\sum_{t=1}^s\Delta_t,\rho^*\right\rangle
+ \le2\kappa
+\]
+ 这是由式~\ref{eq:increment-properties} 得出的。最后，
+\[
+ \widehat g_t+\Delta_t=-f_t,\qquad
+ \widehat g_t+(1-\kappa)\Delta_t=-(f_t+\kappa\Delta_t).
+\]
+ 反转符号即得式~\eqref{eq:entropy-regret}。
+代价向量 $f_t+\kappa\Delta_t=\kappa f_{t-1}+(1-\kappa)f_t$ 属于 $[0,1]^d$，
+因此，按 $\ell_1$ 距离计至多为 $\zeta$ 的误差使每一项的代价至多增加 $\zeta$。
+\end{proof}
+
+将该引理应用于未跳过的一个带 $\mathcal C=\mathcal C_{b,r}$，以完整的子表为条件，
+其中包括预热表以及直至 $S$ 的所有下标处的表。
+于是带、各尺度 $h_i$ 及其动作向量的凸包 $\mathcal Q$ 都已固定。以各子结点的坐标为块，令
+\[
+ f_t(i,s)=d_t(I_i,s)/h_i.
+\]
+ 动作向量的凸包是紧凸集，对各动作向量取平均就得到一个正的可行向量。
+每个向量在子结点块中都有固定的质量 $h_i/h_\Sigma$，这里块的下标为 $i$。由精化不变式，
+在带内各坐标上有 $0\le d_S\le\cdots\le d_0\le w_0\le h_i$，因此，
+归一化代价满足引理中的单调性条件，并且取值在单位区间内。
+
+同一子结点块中的两个状态，其端点对相距至多 $4\theta b/M$。
+在两个方向上使用空间界~\eqref{eq:refinement-lipschitz}，并利用 $d_t\le h_i$，
+可将同一下标处两者的代价差的绝对值界为 $\delta h_i+4L\theta b/M$。下标零处更强的界当然也足够。
+由于 $h_i\ge b/M$，$\Delta_t$ 的块内极差至多为
+\begin{equation}\label{eq:increment-range}
+ 2\delta+8L\theta\le3\delta\le\kappa/\eta.
+\end{equation}
+ 这里 $8L\theta=1024\ell^{-39}\le\ell^{-10}$ 且 $3\eta\delta=3\ell^{-5}\le\kappa$。
+因此，引理恰好适用于目标函数\eqref{eq:online-objective}，其中 $d=d_{\mathcal C}$。
+以子表为条件后，父结点的分组样本和在线抽样仍具有规定的分布，因为它们的随机流与后代结点的随机流彼此分开。子表之间无须独立。
+
+为用动作代价表达结论，置
+\[
+ x_t(\alpha)=\sum_i d_t(I_i,s_i(\alpha)).
+\]
+ 由固定的坐标权重可得
+\[
+ \begin{aligned}
+ h_\Sigma\langle f_t,\rho(\alpha)\rangle&=x_t(\alpha),\\
+ h_\Sigma\langle f_t+\kappa\Delta_t,\rho(\alpha)\rangle
+ &=x_t(\alpha)+\kappa\bigl(x_{t-1}(\alpha)-x_t(\alpha)\bigr).
+ \end{aligned}
+\]
+ 若 $\alpha_t$ 从计算所得的混合中抽取，则其动作向量的期望为该混合的均值。因此，
+在引理~\ref{lem:entropy} 中取 $\zeta=H^{-3}$，
+就对每个固定的带内动作 $\alpha^*$ 及每个前缀 $0\le s\le S$ 得到条件界
+\begin{equation}\label{eq:band-action-regret}
+\begin{split}
+ \E\left[\sum_{t=1}^s
+   \left\{x_t(\alpha_t)
+       +\kappa\bigl(x_{t-1}(\alpha_t)-x_t(\alpha_t)\bigr)\right\}
+       \,\middle|\,\text{子表}\right]
+ \le{}&\sum_{t=1}^s x_t(\alpha^*)\\
+ &+h_\Sigma\left(\frac{\ln d_{\mathcal C}}{\eta}
+                         +2\kappa+sH^{-3}\right).
+\end{split}
+\end{equation}
+ 接下来的论证说明，左端的降幅项为何足以补偿父结点更新中的截断。
+
+\subsection{首次越界前后的截断}
+
+现在，我们在非坏且满足 $|\widehat v|\le1-\tau$ 的比较结点上应用熵不等式。
+引理~\ref{lem:comparison-band} 保证其比较动作 $\alpha^*$ 属于未跳过的带 $\mathcal C_{b,r}$，
+而且它通过所有保护性检验。记
+\[
+ A_t(\alpha)=Le+x_t(\alpha).
+\]
+ 熵界控制了这些动作代价。下面的命题将这一控制转移到截断后的父结点遗憾上。
+
+\begin{proposition}
+\label{prop:node-regret}
+在这样的比较结点处，以完整的子表为条件，则
+\begin{equation}\label{eq:node-regret}
+\begin{split}
+ \E\left[\sum_{t=1}^S\mathcal R_t
+       \,\middle|\,\text{子表}\right]
+ \le {}&h_\Sigma\left(
+       \frac{\ln d_{\mathcal C}}{\eta}
+       +2\kappa+SH^{-3}\right)\\
+       &+2\delta c+2SH^{-4}Fc.
+\end{split}
+\end{equation}
+ 这里 $h_\Sigma\le64Fb$ 且 $\ln d_{\mathcal C}\le4(p_*+21)\ell$。
+\end{proposition}
+
+\begin{proof}
+令 $t_\times$ 为满足以下条件的首个 $t\in\{1,\ldots,S\}$，
+条件是 $\min_{\alpha\in\mathcal C}A_t(\alpha)<c$。若不存在，
+则置 $t_\times=S+1$。该下标只依赖于作为条件的子表。它是分析中使用的辅助量，算法并不实际进行这一检验。
+我们将在固定的前缀上应用式~\eqref{eq:band-action-regret}，
+该前缀为 $1\le t<t_\times$。
+
+令 $E_t$ 为与这个代表元相关联的分组近似的失败事件。
+由引理~\ref{lem:group-accuracy}，$\Pr(E_t\mid\text{子表})\le H^{-4}$，
+且在其补事件上，式~\ref{eq:group-accuracy} 对带内每个动作都成立。
+对为这个带抽取的在线动作 $\alpha_t$，我们断言，在上述前缀上有
+\begin{equation}\label{eq:prefix-clipping}
+\begin{split}
+ \overline d_t(I,q)
+ \le {}&Le+x_t(\alpha_t)
+       +\kappa\bigl(x_{t-1}(\alpha_t)-x_t(\alpha_t)\bigr)\\
+       &+2Fc\,\ind_{E_t}.
+\end{split}
+\end{equation}
+ 在这个前缀上，每个动作的代价 $A_t(\alpha)$ 都至少为 $c$，
+且在线候选值满足 $Y_t(q)\le A_t(\alpha_t)$。
+若 $\overline d_t(I,q)\le A_t(\alpha_t)$，则由子结点处的单调性立刻得到该断言。否则，
+更新式~\ref{eq:refined-update} 迫使
+\[
+ \Pi_t(q)>(1+\delta)A_t(\alpha_t),
+ \qquad d_t(I,q)=\frac{\Pi_t(q)}{1+\delta}.
+\]
+ 较早下标处的 Bellman 选项还给出 $\Pi_t(q)\le Le+x_{t-1}(\alpha_t)$。于是，
+记 $\Delta x=x_{t-1}(\alpha_t)-x_t(\alpha_t)$，有
+\[
+ \Delta x>\delta A_t(\alpha_t)\ge\delta c\ge\delta b.
+\]
+ 在 $E_t^c$ 上，利用式~\ref{eq:group-accuracy} 和 $e_*\le\kappa\delta$，
+现在就可将超额完整地计算如下。
+\[
+ \begin{split}
+ d_t(I,q)-A_t(\alpha_t)
+ &\le\frac{e_*b-\delta Le}{1+\delta}
+ \le\frac{e_*b}{1+\delta}\\
+ &\le\frac{\kappa\delta b}{1+\delta}
+ \le\kappa\Delta x.
+ \end{split}
+\]
+在 $E_t$ 上，增加 $2Fc$ 这一项就已足够，因为 $\overline d_t(I,q)\le2Fc$。
+这就证明了式~\ref{eq:prefix-clipping}，其间无须所抽动作与分组事件独立。
+
+若 $t_\times\le S$，则选取一个达到越界条件的动作。在 $E_{t_\times}^c$ 上，其分组界给出
+\[
+ \Pi_{t_\times}(q)
+ \le Le+(1+\delta)x_{t_\times}(\alpha)+e_*b
+ <c+\delta c+e_*b\le c+2\delta c.
+\]
+ 因此该下标处截断后的遗憾至多为 $2\delta c$，若失败则允许再加上 $2Fc$。在以后的每个下标处，
+利用同一个越界动作和子结点处的单调性，都可推出 $\mathcal B_I(d_{t-1})(q)<c$。
+因而 $d_t(I,q)<c$，$\overline d_t(I,q)=c$，
+且由式~\ref{eq:comparison-split} 可知遗憾非正。
+
+余下只需在这一前缀上对式~\eqref{eq:prefix-clipping} 求和。
+在式~\eqref{eq:band-action-regret} 中取 $s=t_\times-1$，
+并使用比较动作 $\alpha^*$。由于 $x_t(\alpha^*)\le\sum_i\overline d_t(I_i,q_i)$，
+其作为比较对象的代价不超过每个遗憾中减去的子结点项。因而，前缀的期望遗憾至多为
+\[
+ h_\Sigma\left(\frac{\ln d_{\mathcal C}}{\eta}
+                  +2\kappa+SH^{-3}\right),
+\]
+ 此外还要加上式~\eqref{eq:prefix-clipping} 中显式列出的失败费用。
+前缀和可能出现的越界时刻共包含至多 $S$ 个失败事件，每个的条件概率至多为 $H^{-4}$。
+加上它们的期望代价以及越界费用就证明了式~\ref{eq:node-regret}。
+
+最后，在宽动作的偏移半径内，每个子结点至多有 $(21P)^2$ 个可能的状态。
+因此 $d_{\mathcal C}\le M(21P)^2$，
+由此可得 $\ln d_{\mathcal C}\le4(p_*+21)\ell$，
+这里利用了 $\log_2 H\le\ell$。关于 $h_\Sigma$ 的界是带的保护条件之一。
+\end{proof}
+
+命题~\ref{prop:node-regret} 中的期望针对固定子表后的单个结点。对它积分并在固定的比较树上求和，
+只用到了期望的线性性。无须引入递归计算中所有分组都成功这一事件。
