@@ -4,6 +4,36 @@ from structure import features, doubled_comparison, manuscript_title, paragraphs
 
 
 class RecoveryChecks(unittest.TestCase):
+    def test_superstring_layer_labels(self):
+        from structure import superstring_picture
+        a = (r"\foreach \j/\name in {1/top,4/middle,7/bottom}"
+             r"\draw[->] (0,0) -- (0,1) node[left] {up};"
+             r"\draw[->] (0,1) -- (1,1) node[right] {down};")
+        b = a.replace("1/top,4/middle,7/bottom", "1/顶层,4/中层,7/底层")
+        b = b.replace("{up}", "{上行}").replace("{down}", "{下行}")
+
+        def geometry(s):
+            return features(r"\begin{tikzpicture}" + s + r"\end{tikzpicture}")["tikz_geometry"]
+
+        x, y = superstring_picture(a, b)
+        self.assertEqual(geometry(x), geometry(y))
+        for old, new in (("4/中层", "5/中层"), ("下行", "上行")):
+            with self.assertRaises(ValueError):
+                superstring_picture(a, b.replace(old, new))
+        swapped = b.replace("上行", "临时").replace("下行", "上行").replace("临时", "下行")
+        for bad in (swapped, b.replace("->", "<-"), b.replace("(1,1)", "(2,1)")):
+            x, y = superstring_picture(a, bad)
+            self.assertNotEqual(geometry(x), geometry(y))
+
+    def test_superstring_placement(self):
+        from structure import superstring_annotations
+        a = r"\text{blocked occurrences of }s\text{ in }T"
+        b = r"\text{词 }s\text{ 在 }T\text{ 中受阻的出现}"
+        self.assertEqual(superstring_annotations(a, b), a)
+        for old, new in (("}s", "}t"), ("}T", "}U"), ("受阻", "未受阻")):
+            with self.assertRaises(ValueError):
+                superstring_annotations(a, b.replace(old, new))
+
     def test_grading_conditions(self):
         from structure import grading_annotations
         en = r"\[P=0\text{if }r+s<n-d,\quad Q=0\text{whenever }|r-s|>1\]"
