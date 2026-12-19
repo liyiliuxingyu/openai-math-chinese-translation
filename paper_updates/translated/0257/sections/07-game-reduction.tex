@@ -1,0 +1,234 @@
+\section{从块实现到双射博弈}
+\label{reduction:section}
+
+一般图构造具有两个作用不同的性质。相容偏移量以双射的方式作用于块所对应的整个部分，从而给出复制者要宣布的映射。反过来，
+带标记的零赋值得到的应答是一个合法仿射赋值，同时对零赋值作出的应答在共享读数上相同。我们将从这些应答恢复标量像实例的见证集。
+
+下面证明这两个性质已经足够。在这里精确陈述它们后，\Cref{graph:section} 中最大度至多为三的图的构造验证同样的条件后即可沿用本节的论证。
+本证明只用到~\Cref{offset:section} 的仿射块，无须后面的构造。
+
+\begin{proposition}[用于博弈的实现条件]
+\label{prop:game-reduction}
+设一个乘积标量像实例的地址长度为 \(r\ge3\)，置 \(K=r+1\)，并形成它的仿射块数据。
+设具有相同正阶数的有限简单图 \(W^0,W^1\) 有如下划分，
+\[
+ V(W^\eps)=\coprod_{B\in\cB}V_B^\eps
+ \qquad(\eps\in\{0,1\})
+\]
+且满足下列性质。
+\begin{enumerate}
+\item
+\label{item:game-local-maps}
+对每个块 \(B\) 和每个偏移量 \(\xi_B\in\cZ_B^1\)，
+都有一个固定双射 \(\Psi_{B,\xi_B}:V_B^0\to V_B^1\)，它只依赖于这个偏移量及所构造的图。
+只要一个块集上的偏移量在共享读数上相同，相应映射的并就是相应各部分上诱导子图之间的同构。
+\item
+\label{item:game-zero-decoding}
+对每个 \(B\)、\(\eps\) 及 \(z\in\cZ_B^\eps\)，
+都有一个非空集 \(\mathcal D_B^\eps(z)\subseteq V_B^\eps\)。
+固定 \(B,\eps\) 时，这些集合两两不交。在任意使用 \(K\) 个槽的必胜策略所达到的每段历史中，
+对 \(\mathcal D_B^0(0)\) 中带标记的顶点，
+给出的应答是 \(\mathcal D_B^1(\zeta_B)\) 中的一个顶点，
+其中 \(\zeta_B\in\cZ_B^1\)。若同时在不同块 \(B,C\) 中作出这样的标记，
+则解码所得的赋值 \(\zeta_B,\zeta_C\) 在每个共享读数上都相同。即使所有槽都被占用，这些断言也成立。
+\end{enumerate}
+在这些条件下，有
+\[
+ \text{实例一致}
+ \quad\Longleftrightarrow\quad
+ \text{复制者在 \(W^0,W^1\) 上用 \(K\) 个槽获胜}
+ \quad\Longleftrightarrow\quad W^0\equiv_r W^1.
+\]
+\end{proposition}
+
+在一般图构造中，查询集就是 \(\mathcal D_B^\eps(z)=\{(B,z)\}\)，
+这两条假设都由~\Cref{prop:general-realization} 得到。
+集合 \(\mathcal D_B^\eps(z)\) 允许一个赋值有多个查询顶点。得益于这种灵活性，构造最大度至多为三的图时，
+每个赋值就能用一个三角形来表示。
+
+\begin{proof}
+由~\Cref{lem:wl-game} 可得博弈与 WL 的等价性，因为 \(r\ge3\)。下面利用实现的这两条性质，
+分别证明涉及一致性的两个方向。
+
+\paragraph{由见证集得到必胜策略。}假设实例有见证。取非空族 $\cH_U$，
+这是~\Cref{prop:exact-projection} 对满足下述条件的每个块集 $U$ 给出的族，
+即 $\abs{U}\leq K$。回顾一下，它们的限制映射满足式~\eqref{eq:exact-projection}，
+而且这样的族中的每个列表在所有共享读数上都一致。
+
+若一个块所对应的部分 $V_B^0$ 包含第一张图中当前带有标记的顶点，就称该块为\emph{激活块}。复制者维持如下不变量。
+若 $U$ 为激活块集，则存在列表
+\[
+ \boldsymbol\xi=(\xi_B)_{B\in U}\in\cH_U
+\]
+使得每个带有标记的顶点 $v\in V_B^0$ 都与 $\Psi_{B,\xi_B}(v)$ 配对。由局部映射假设，
+这些映射的并是各激活部分上诱导子图之间的同构。特别地，带标记的顶点对构成部分同构。初始时 $U=\varnothing$，
+空列表满足此不变量。每次撤去若干顶点对后，把列表限制到余下的激活块集上。精确投影性质，具体说是其中关于限制的包含关系，
+保证它仍属于所需的族。
+
+假设要求使用一个空槽。此时至多占用 $K-1=r$ 个槽，故 $\abs{U}\leq r$。
+对\emph{每个}未激活块 $B$，都选取一个满足下式的列表。
+\begin{equation}
+\label{uniform:preselected-extension}
+ \boldsymbol\eta^{\,B}\in\cH_{U\cup\{B\}},
+ \qquad
+ \boldsymbol\eta^{\,B}|_U=\boldsymbol\xi.
+\end{equation}
+这样的列表由精确投影性质的扩张方向保证存在。所有这些选择都在破坏者选取顶点之前作出。例如，在每个由可能的偏移量列表组成的有限集上，
+可按固定顺序选择。在整个第一张图上定义如下映射。
+\[
+ f|_{V_B^0}=
+ \begin{cases}
+  \Psi_{B,\xi_B},&B\in U,\\
+  \Psi_{B,\eta^{\,B}_B},&B\notin U.
+ \end{cases}
+\]
+每一部分上的映射都是从 $V_B^0$ 到 $V_B^1$ 的双射，且这些部分分别给出两个顶点集的划分。
+因此 $f$ 是作用于两张图的整个顶点集的一个双射。复制者就宣布这个双射。
+
+若破坏者选取激活块中的顶点，则保留当前列表。否则，若选出的顶点属于 $V_B^0$，
+就用列表 $\boldsymbol\eta^{\,B}$（式~\eqref{uniform:preselected-extension} 中为这个块专门选出的列表）来维持新的不变量。
+它与每个原激活块的偏移量相同，并给出新选顶点的已宣布的像。在这一步中不会再有第二个未激活块被激活。
+因此无须使对两个不同未激活块所作的选择相容，因为只用其中一个选择来更新不变量。这就证明了复制者在每段有限历史中都能获胜。
+
+\paragraph{由必胜策略得到可达到的像集。}固定一个必胜策略。对每个块 \(B\)，
+一次选定一个顶点 \(z_B\in\mathcal D_B^0(0)\)，代表它的零赋值。这个集合非空，
+因为 \(0\in\cZ_B^0\)。所谓\emph{零查询历史}，是指在该固定策略下从空局面出发的一段有限历史，
+其中破坏者选取的每个顶点都属于上述 $z_B$ 之列，而对撤去顶点对不作限制。
+
+根据零赋值解码假设，对 \(z_B\) 的应答属于 \(\mathcal D_B^1(\zeta_B)\)，
+其中合法赋值 $\zeta_B\in\cZ_B^1$ 唯一确定。若不同块的零赋值代表同时带有标记，
+则相应的应答赋值在每个共享读数上都相同。这就是把第二条实现假设应用于当前历史的结果，即使 $K$ 个槽全部被占用也成立。
+在零查询历史中无须执行任何其他检验。一对顶点一经标记，其实际的应答顶点和解码所得的赋值都保持不变，直到这一对被撤去。
+
+对于类型 $t$ 和允许的完整地址 $\mathbf a\in\prod_{i=1}^r A_{t,i}$，
+记 $S_i(t,\mathbf a)$ 为具有读数 $x_{i,t,a_i,a_{i+1}}$ 的位点块，
+其中下标按循环方式理解。这 $r$ 个块的行指标互不相同，因而是不同的块。
+称它们为 $(t,\mathbf a)$ 处的\emph{位点环}。在恰好标记了这些位点各一个代表的零查询历史处，将其环和定义为
+\begin{equation}
+\label{uniform:ring-sum}
+ h_t=\sum_{i=1}^r
+ \zeta_{S_i(t,\mathbf a)}(x_{i,t,a_i,a_{i+1}})
+ \ \in\F^{d_t}.
+\end{equation}
+在这样的历史处，恰好有 $r$ 个槽被占用，排列任意，还有一个槽为空。为明确写出对具体历史的依赖关系，
+可记为 $h_t(\mathfrak h)$，其中历史为 $\mathfrak h$。
+
+对于实际类型 $P$ 及 $\mathbf a\in\{0,1\}^r$，
+用 $\mathfrak H_{P,\mathbf a}$ 表示在该固定策略下从空局面出发的所有如下有限零查询历史组成的集合，
+要求历史结束时恰好标记了 $(P,\mathbf a)$ 处的位点环，每个位点一对，在各槽中的排列任意。定义
+\begin{equation}
+\label{uniform:attained-sets}
+ Q_{P,\mathbf a}
+ =\{h_P(\mathfrak h):\mathfrak h\in\mathfrak H_{P,\mathbf a}\}
+ \subseteq\F^{d_P}.
+\end{equation}
+定义中取遍同一个固定策略下\emph{所有}这样的历史。从空局面直接查询环的 $r$ 个位点，
+就能看出每个 $Q_{P,\mathbf a}$ 都非空。下面将对这些集合逐一验证像的等式，
+无须要求该策略再次访问某个环时给出相同的应答。
+
+\paragraph{跨一个连接段传递一个环。}设 $\ell=tu$ 是一个连接段。
+固定允许的地址 $\mathbf a$（在 $t$ 处）和 $\mathbf b$（在 $u$ 处），
+使得 $(a_i,b_i)\in\cM_{\ell,i}$ 对每个 $i$ 都成立。本段中记
+\[
+ T_i=S_i(t,\mathbf a),\qquad U_i=S_i(u,\mathbf b),
+\]
+并令 $B_i$ 为第 $i$ 行中由匹配 $(a_i,b_i)$ 和 $(a_{i+1},b_{i+1})$ 确定的方块。
+其水平名称是 $T_i$ 和 $U_i$ 的读数，竖直名称则为
+\[
+ y_i=y_{i,\ell,a_i,b_i},\qquad
+ y_{i+1}=y_{i+1,\ell,a_{i+1},b_{i+1}}.
+\]
+一个连接段的两个端点类型互不相同，对细分后的环形模式也如此。上述各列表中，不同行的块互不相同，
+位点与方块也互不相同。\Cref{uniform:fig-ring-transfer} 展示了两个阶段以及备用槽的作用。
+
+从恰好标记了各 $T_i$ 的任一零查询历史开始。用 $\alpha_i$ 表示解码得到的相应水平向量，
+并固定这段起始历史给出的数值 $h_t=\sum_i\alpha_i$。对 $i=1,\ldots,r$，
+将 $z_{B_i}$ 放入空槽，\emph{然后才}撤去 $T_i$ 处的顶点对。放入时有 $r+1=K$ 个槽被占用。
+由于这时 $B_i$ 与 $T_i$ 同时带有标记，且共享它们的 $t$ 侧水平读数，
+新方块的应答中该水平读数就等于 $\alpha_i$。
+
+更明确地说，处理过第 $1,\ldots,j$ 行后，带标记的块恰为
+\[
+ B_1,\ldots,B_j,T_{j+1},\ldots,T_r.
+\]
+对 $i\leq j$，带标记的方块保留 $\alpha_i$ 作为其 $t$ 侧水平读数。对 $i>j$，原来的位点顶点对仍在，
+保留着 $\alpha_i$。由此归纳可知，第一阶段结束后，全部 $r$ 个方块都带有标记，
+且它们原来一侧的水平读数是最初的向量 $\alpha_i$，并没有重新选取环上的值。
+
+在这个全为方块的历史处，用 $\beta_i$ 表示应答在 $u$ 侧的水平读数（对应方块为 $B_i$）。
+相邻方块 $B_{i-1}$ 与 $B_i$ 共享名称 $y_i$，故二者在该名称上的值相同，记此公共值为 $\eta_i$。
+版本一中的合法赋值方程\eqref{eq:square-equation} 写成
+\[
+ L_{\ell,t}\alpha_i+L_{\ell,u}\beta_i+\eta_i+\eta_{i+1}
+   =\delta_i b_\ell.
+\]
+对所有行求和时，每个竖直值都出现两次，在 $\F$ 中相消。由于 $\sum_i\delta_i=1$，得到
+\begin{equation}
+\label{uniform:transfer-sum}
+ L_{\ell,t}h_t+L_{\ell,u}\sum_{i=1}^r\beta_i=b_\ell.
+\end{equation}
+
+\input{figures/ring-transfer}
+
+现在将每个 $B_i$ 换为 $U_i$，仍然先放入位点的零赋值代表，再撤去方块的顶点对。
+共享的 $u$ 侧水平读数使 $\beta_i$ 被复制到新位点的应答中。处理过第 $1,\ldots,j$ 行后，
+带标记的块是 $U_1,\ldots,U_j,B_{j+1},\ldots,B_r$，新位点保留其复制来的 $\beta_i$，
+余下的方块保留在全为方块的历史处固定下来的值。最后，恰好是 $u$ 环带有标记，其环和为 $h_u=\sum_i\beta_i$。
+于是起点和终点的环和满足
+\begin{equation}
+\label{uniform:attained-link}
+ L_{\ell,t}h_t+L_{\ell,u}h_u=b_\ell.
+\end{equation}
+每次替换中，已占用的槽数从 $r$ 增至 $r+1$，再减回 $r$。整个传递过程使用 $2r$ 次放置和 $2r$ 次撤去，
+每次选择的顶点仍然是固定的零赋值代表。
+
+从 $u$ 环出发同样可以实施这一构造。先把它的位点换为同样的方块，再把方块换为 $t$ 侧的位点。固定 $u$ 处的起始值，
+上述等式仍成立。某个顶点对撤去之后，我们并不要求它的应答再次出现。
+
+\paragraph{沿整条比较导线传递。}固定模式 $e:P\to R$ 和地址 $\mathbf a\in A_e$。
+沿该导线，使用 $\mathbf a$ 作为 $P$ 处及每个内部类型处的地址，
+在终点则使用 $\boldsymbol\sigma_e(\mathbf a)$ 作为 $R$ 处的地址。这些都是允许的地址，
+而且在每个连接段上，相邻两端的坐标都确实匹配。除最后一个连接段外，其余连接段均使用受限的恒等映射，
+最后一个连接段则使用 $(a_i,\sigma_{e,i}(a_i))$ 作为第 $i$ 个坐标上的匹配。
+
+任取 $h_P\in Q_{P,\mathbf a}$，
+选取式~\eqref{uniform:attained-sets} 中的一段见证历史，按刚刚证明的跨连接段传递方法将它延续下去。
+最终的历史仍是一段有限零查询历史，结束时恰好留下 $R,\boldsymbol\sigma_e(\mathbf a)$ 环。因此，
+其环和 $h_R$ 属于 $Q_{R,\boldsymbol\sigma_e(\mathbf a)}$。
+相继得到的环和满足式~\eqref{uniform:attained-link}。内部连接段的方程使相继的标量平移量相等，
+而两个端点方程表明，它们的公共值等于端点仿射形式的取值。于是
+\[
+ \phi_{e,0}(h_P)=\phi_{e,1}(h_R).
+\]
+由此证明了
+\[
+ \phi_{e,0}(Q_{P,\mathbf a})
+ \subseteq
+ \phi_{e,1}(Q_{R,\boldsymbol\sigma_e(\mathbf a)}).
+\]
+
+为证明反向包含关系，从为 $Q_{R,\boldsymbol\sigma_e(\mathbf a)}$ 中某个元素作见证的任一历史出发，
+反向沿导线行进。在导线的最后一个连接段上，只在各 $\sigma_{e,i}$ 的像上求其逆，
+即给定坐标 $\sigma_{e,i}(a_i)$ 有唯一允许的原像 $a_i$。其余反向匹配都是受限的恒等映射。
+因此反向传递到达 $P,\mathbf a$ 环，从而证明了另一个包含关系。
+这里并没有用到部分定义的坐标单射到整个二元集合上的满射性。
+
+若 $P=R$，两个端点环仍然是在历史中先后出现的。即使两个地址相同，解码所得的应答也可能不同。
+所达到的两个值都属于式~\eqref{uniform:attained-sets} 中相应的集合，而像的等式只需要这一点。同样，
+对不同的模式无须同时选定端点见证。对每个模式及域内的每个地址，我们都证明了式~\eqref{eq:scalar-images}，
+故一致性成立。
+\end{proof}
+
+
+\begin{corollary}[一般图实现的正确性]
+\label{cor:general-game}
+对地址长度为 \(r\ge3\) 的每个乘积标量像实例，其一般图实现满足
+\[
+ \text{实例一致}\quad\Longleftrightarrow\quad
+ G^0\equiv_r G^1.
+\]
+\end{corollary}
+\begin{proof}
+应用~\Cref{prop:game-reduction}，
+其中各部分、映射以及单点查询集由~\Cref{prop:general-realization} 给出。
+\end{proof}

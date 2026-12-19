@@ -861,5 +861,43 @@ class TimeBoundChecks(unittest.TestCase):
                 wl_time_annotations(a, wrong)
 
 
+class VariableWLChecks(unittest.TestCase):
+    def test_terminal_polarity(self):
+        from structure import variable_wl_annotations
+        a = r"M\text{ does not accept }w\text{the circuit has no true terminal test}\text{the scalar-image instance is consistent}"
+        b = r"M\text{ 不接受 }w\text{电路没有取值为真的末端检验门}\text{标量像实例一致}"
+        variable_wl_annotations(a, b)
+        for wrong in (b.replace("不接受", "接受"), b.replace("没有", "有"), b.replace("一致", "不一致")):
+            with self.assertRaises(ValueError):
+                variable_wl_annotations(a, wrong)
+
+    def test_response_slots(self):
+        from structure import variable_wl_annotations
+        a = r"\text{Duplicator wins on \(W^0,W^1\) with \(K\) slots}"
+        b = r"\text{复制者在 \(W^0,W^1\) 上用 \(K\) 个槽获胜}"
+        variable_wl_annotations(a, b)
+        for wrong in (b.replace("复制者", "破坏者"), b.replace("K", "K-1"), b.replace("W^1", "W^0")):
+            with self.assertRaises(ValueError):
+                variable_wl_annotations(a, wrong)
+
+    def test_connector_label_and_path(self):
+        from structure import variable_wl_annotations
+        a = r"\begin{tikzpicture}\node at (0,-2) {private color path};\end{tikzpicture}"
+        b = a.replace("private color path", "专属颜色路径")
+        variable_wl_annotations(a, b)
+        for wrong in (b.replace("-2", "2"), b.replace("专属", "共享"), a):
+            with self.assertRaises(ValueError):
+                variable_wl_annotations(a, wrong)
+
+    def test_variable_dimension_locator(self):
+        from structure import variable_wl_annotations
+        a = r"\citep[Section~2.2 and Theorem~1]{KieferNeuen2019}"
+        b = r"\citep[第~2.2 节和定理~1]{KieferNeuen2019}"
+        variable_wl_annotations(a, b)
+        for wrong in (b.replace("~1", "~2"), b.replace("定理", "引理"), b.replace("2019", "2020")):
+            with self.assertRaises(ValueError):
+                variable_wl_annotations(a, wrong)
+
+
 if __name__ == "__main__":
     unittest.main()

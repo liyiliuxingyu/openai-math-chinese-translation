@@ -1,0 +1,61 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+ x=1cm,y=1cm,line width=.6pt,font=\small,
+ stage/.style={draw,rounded corners=2pt,align=center,inner sep=5pt,
+               minimum height=1.55cm},
+ move/.style={-{Stealth[length=2mm]},shorten >=2pt,shorten <=2pt},
+ state/.style={draw,rounded corners=1pt,minimum height=.63cm,
+               inner xsep=5pt,align=center}]
+ \node[stage,text width=3.2cm] (start) at (1.75,0)
+   {\textbf{起始环}\\[4pt]
+    \(T_1,\ldots,T_r\)\\[3pt]
+    \(h_t=\sum_i\alpha_i\)};
+ \node[stage,text width=4.1cm] (middle) at (7.65,0)
+   {\textbf{所有方块均已标记}\\[4pt]
+    \(B_1,\ldots,B_r\)\\[3pt]
+    \(\sum_i(\eta_i+\eta_{i+1})=0\)};
+ \node[stage,text width=3.2cm] (end) at (13.55,0)
+   {\textbf{终止环}\\[4pt]
+    \(U_1,\ldots,U_r\)\\[3pt]
+    \(h_u=\sum_i\beta_i\)};
+ \draw[move] (start.east) -- node[above=3pt,align=center,font=\footnotesize]
+   {逐行\\替换} (middle.west);
+ \draw[move] (middle.east) -- node[above=3pt,align=center,font=\footnotesize]
+   {逐行\\替换} (end.west);
+
+ \node[align=center] at (7.65,-1.28)
+   {\(L_{\ell,t}\sum_i\alpha_i+
+       L_{\ell,u}\sum_i\beta_i=b_\ell\)};
+
+ \node[anchor=west,font=\small\bfseries] at (0,-2.0)
+   {第一阶段，保持 \(\alpha_i\)（\(t\) 侧水平读数）};
+ \node[anchor=west,font=\small\bfseries] at (8.0,-2.0)
+   {第二阶段，保持 \(\beta_i\)（\(u\) 侧水平读数）};
+ \node[state] (t) at (.55,-2.85) {\(T_i\)};
+ \node[state] (tb) at (3.65,-2.85) {\(T_i,\ B_i\)};
+ \node[state] (b) at (6.75,-2.85) {\(B_i\)};
+ \draw[move] (t.east) -- node[above=3pt,font=\footnotesize]
+   {放置 \(B_i\)} (tb.west);
+ \draw[move] (tb.east) -- node[above=3pt,font=\footnotesize]
+   {撤去 \(T_i\)} (b.west);
+ \node[state] (bb) at (8.55,-2.85) {\(B_i\)};
+ \node[state] (bu) at (11.65,-2.85) {\(B_i,\ U_i\)};
+ \node[state] (u) at (14.75,-2.85) {\(U_i\)};
+ \draw[move] (bb.east) -- node[above=3pt,font=\footnotesize]
+   {放置 \(U_i\)} (bu.west);
+ \draw[move] (bu.east) -- node[above=3pt,font=\footnotesize]
+   {撤去 \(B_i\)} (u.west);
+ \foreach \name/\count in {t/r,tb/{r+1},b/r,bb/r,bu/{r+1},u/r}
+   \node[below=4pt,font=\footnotesize] at (\name.south)
+     {\(\count\) 槽已占用};
+\end{tikzpicture}
+\caption{跨越单个连接段 \(\ell=tu\) 的传递。框内列出带标记的块，
+箭头表示博弈阶段，不表示输出图的边。下方每次逐行替换时，保持其余 \(r-1\) 个标记不动，
+先放置新的零代表元，再撤去旧石子对。同时存在的标记保持共享水平读数。
+每个 \(B_i\) 保留起始的 \(t\) 侧水平读数 \(\alpha_i\)。
+在所有方块均已标记的同一段博弈历史中，\(\beta_i\) 是它的 \(u\) 侧水平读数，
+\(\eta_i\) 是 \(y_i\) 上的共享值。将方块方程求和，每个 \(\eta_i\) 出现两次，在 \(\F\) 上相消，得到图中所示的关系。
+每个 \(U_i\) 保留该段历史中的 \(\beta_i\)。撤去一对石子后，无须重现对它的应答。}
+\label{uniform:fig-ring-transfer}
+\end{figure}
