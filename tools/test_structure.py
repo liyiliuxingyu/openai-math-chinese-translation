@@ -607,5 +607,19 @@ class DrawingAndBibliography(unittest.TestCase):
         for old, new in (("}e", "}f"), ("h_c", "h_e")):
             self.assertNotEqual(features(en)["display"], features(zh.replace(old, new))["display"])
 
+    def test_missing_loop_quantifier_and_sign(self):
+        from structure import missing_predicate
+        en = (r"xU_e^\sigma(z)x\text{ fails for }x\in C," + "\n"
+              + r"       \text{ where }C\subseteq D^\sigma")
+        zh = (r"xU_e^\sigma(z)x\text{ 对所有 }x\in C\text{ 均不成立}," + "\n"
+              + r"       \text{ 其中 }C\subseteq D^\sigma")
+        self.assertEqual(missing_predicate(en, zh), en)
+        for a, b in (("所有", "某个"), ("不成立", "成立"), ("C", "B"), (r"D^\sigma", r"D^+")):
+            with self.assertRaises(ValueError):
+                missing_predicate(en, zh.replace(a, b))
+        with self.assertRaises(ValueError):
+            missing_predicate(en.replace("fails", "holds"), zh)
+
+
 if __name__ == "__main__":
     unittest.main()
