@@ -1,0 +1,218 @@
+\section{工作长度与任意长度的变换}
+\label{sec:all-lengths}
+
+为在指定的长度 $n$ 上使用同步变换，我们先选取工作长度 $L$，使得 $2n\le L<4n$。
+下界保证可以进行下文的啁啾卷积，上界保证数组大小至多随 $n$ 线性增长。还需要一些较小的两两互素的因子，
+其宽度须以 $\log n$ 的多项式为界，才能使局部编译的代价只有多对数量级。取最小的若干个奇素数之积就能得到这些轴，
+再乘以二的一个幂补足到 $2n$ 所差的倍数。
+
+\subsection{足够多的两两互素的小因子}
+
+将奇素数依次记为 $r_1<r_2<\cdots$，并令 $R_\ell=\prod_{j=1}^{\ell}r_j$，
+其中 $R_0=1$。下面这个粗略估计就已足够，无须用到素数定理。
+
+\begin{lemma}
+\label{lem:prime-lengths}
+有 $r_j=O((j+1)^2)$ 且
+\[
+ \log R_\ell=\Theta(\ell\log(\ell+2)).
+\]
+取 $\ell$ 为满足 $R_\ell\le2n$ 的最大下标。当 $n\to\infty$ 时，
+\begin{equation}\label{eq:axis-count}
+ \ell=\Theta\!\left(\frac{\log n}{\log\log n}\right),
+ \qquad \log\ell=\Theta(\log\log n).
+\end{equation}
+要找出这些素数和上述 $\ell$ 的值，所需的运算次数为 $\log(n+2)$ 的多项式，只用到 $O(\log(n+2))$ 位的整数。
+\end{lemma}
+\begin{proof}
+用 $\pi(t)$ 表示不超过 $t$ 的素数个数。对于整数 $u\ge1$，有
+\begin{equation}\label{eq:binomial-primes}
+ \frac{4^u}{2u+1}\le\binom{2u}{u}\le(2u)^{\pi(2u)}.
+\end{equation}
+第一个不等式成立是因为中央二项式系数最大。在阶乘公式中，素数 $p$ 在 $\binom{2u}{u}$ 中的指数为
+\[
+ \sum_{a\ge1}\bigl(\lfloor2u/p^a\rfloor-2\lfloor u/p^a\rfloor\bigr)
+ \le\lfloor\log_p(2u)\rfloor.
+\]
+因此它贡献的素数幂至多为 $2u$，第二个不等式得证。
+取 $u=(j+1)^2$ 可知，$\pi(2u)>j+1$ 对所有充分大的 $j$ 成立，
+所以第 $j$ 个奇素数是 $O((j+1)^2)$。
+
+现在求和就得到 $\log R_\ell$ 的上界。对于下界，
+由 $r_j\ge j+2$ 知 $R_\ell\ge(\ell+2)!/2$。例如，仅取这批因子中的后半部分，
+取对数后就能得到常数倍的 $\ell\log\ell$。由极大性可知
+\[
+ R_\ell\le2n<R_\ell r_{\ell+1}.
+\]
+多出的一项对数为 $O(\log(\ell+2))$，从而 $\log n=\Theta(\ell\log\ell)$，
+故得式~\eqref{eq:axis-count}。
+
+直到第一个未取用的素数为止，所有素数都以 $\ell+1=O(\log(n+2))$ 的某个固定多项式为界。
+即使逐个检验每个候选数的可能因子，工作量也只是 $\log(n+2)$ 的多项式。逐步累乘，在乘积第一次超过 $2n$ 时停止。
+停止时的乘积至多为 $2n$ 乘以 $\log(n+2)$ 的一个多项式。
+所有这些整数都只有 $O(\log(n+2))$ 个比特。
+\end{proof}
+
+选取这样的 $\ell$，并令 $e\ge0$ 为使下式成立的最小整数
+\begin{equation}\label{eq:working-length}
+ L=R_\ell2^e\ge2n.
+\end{equation}
+则
+\begin{equation}\label{eq:working-bounds}
+ 2n\le L<4n,\qquad 2^e<2r_{\ell+1},\qquad
+ e=O(\log(\ell+2)).
+\end{equation}
+有界的长度可以直接处理，所以此后的渐近估计可设 $\ell\ge1$。
+
+\subsection{中国剩余定理给出的置换与工作长度上的变换}
+
+我们采用 Good 的互素张量分解~\cite[第~12 节]{good1958}，并把相应的下标置换计入代价。
+
+对于两两互素的因子 $q$，这里指 $L$ 的分解中的各个奇素数以及非平凡时的因子 $2^e$，选取 $d_q$ 使得
+\[
+ (L/q)d_q\equiv1\pmod q,
+ \qquad E_q=(L/q)d_q.
+\]
+整数 $E_q$ 是模 $L$ 的两两正交的幂等元。由中国剩余定理给出的下标映射
+\[
+ (j_q)_q\longmapsto \sum_q E_qj_q\pmod L
+\]
+是双射，对于按同样方式编制下标的 $k$，有
+\begin{equation}\label{eq:crt-fourier}
+ \zeta_L^{jk}=\prod_q\zeta_q^{d_qj_qk_q}.
+\end{equation}
+因此，置换输入和输出下标后，$F_L$ 就是各 $F_q$ 的张量积。局部的输出置换将一个数位乘以单位 $d_q$，按模 $q$ 计算。
+
+这些置换需要 $O(L)$ 次数组操作。准备好局部表 $E_qa\bmod L$ 和 $d_qa\bmod q$，
+然后枚举数位元组，同时维护累积和与混合进制地址。这里可以应用前缀上界式~\eqref{eq:prefix-nodes}，
+无须在每个数组表项处对所有因子逐一作除法。计算逆元 $d_q$ 和局部表的代价为 $n$ 的对数的多项式。
+
+将二的幂所对应的那条轴的数位依次固定为每个可能值，在各奇素数轴上应用命题~\ref{prop:tensor-fourier}。
+然后在剩下那条轴的各纤维上应用通常的基二 FFT。前者的代价为
+\[
+ O\!\left(L(\ell+1)^\theta(1+\log(\ell+2))^4\right)
+   +\poly(\log(n+2)),
+\]
+这是因为 $r_\ell=O((\ell+1)^2)$。后者的代价为 $O(L(1+e))$。各纤维共用局部表。
+标准的二进制递归使用 $O(q\log(q+1))$ 次运算，所处理的长度为 $q=2^e$，准备旋转因子的代价为 $O(q)$，
+每个阶段都使用通常的线性时间索引方法。这里 $q$ 仅为 $\ell+1$ 的多项式量级。
+
+所以，$F_L$ 和它的逆所需的总代价均为
+\begin{equation}\label{eq:working-transform}
+ O\!\left(L\bigl[(\ell+1)^\theta(1+\log(\ell+2))^4+1+e\bigr]\right)
+   +\poly(\log(n+2))+O(1).
+\end{equation}
+对于逆变换，由单位根的等比求和公式得 $F_L^2=LJ$，其中 $J$ 把下标按模 $L$ 取负。
+因此 $F_L^{-1}=L^{-1}JF_L$，额外工作量只有线性量级。绝对常数项包括构造固定网络的代价。
+
+\subsection{啁啾卷积与准备工作}
+
+这里的归约采用 Bluestein 的啁啾卷积~\cite{bluestein}，
+写成文献~\cite[第~II 节]{rabinerSchaferRader1969} 中的加权卷积形式。
+我们将明确计入准备固定卷积操作数所需的代价。
+
+置 $\eta=\zeta_{2n}$。对于 $0\le j,k<n$，
+\begin{equation}\label{eq:chirp}
+ \zeta_n^{jk}=\eta^{k^2}\eta^{-(k-j)^2}\eta^{j^2}.
+\end{equation}
+准备两个长度为 $L$ 的向量。依赖于输入的向量取值为 $\eta^{j^2}x_j$ 的位置是 $0\le j<n$，
+其他位置取零。固定向量取值为 $\eta^{-u^2}$ 的位置是由 $-(n-1)\le u\le n-1$ 表示的剩余类，
+其他位置取零。由 $L\ge2n$ 知这些剩余类各不相同。因此，对这两个向量作循环卷积，
+在每一个 $0\le k<n$ 处都得到式~\eqref{eq:chirp} 中乘以 $\eta^{k^2}$ 之前的和。
+
+求卷积时，对两个向量都施行 $F_L$，逐点相乘，再施行 $F_L^{-1}$。对固定向量的变换是标量准备的一部分，
+明确按一次完整变换计入代价。逐点使用其变换结果时，可变数据只与已经准备好的标量相乘。
+生成啁啾表及补零向量的工作量为 $O(L)=O(n)$，因为啁啾序列中相邻两项之比构成等比数列，无须在每个表项处单独计算高次幂。
+整个过程只用三次完整变换。
+
+现在给出定理~\ref{thm:main} 中所说的那一个指定单位根。取 $L$ 如式~\eqref{eq:working-length} 所示，令
+\begin{equation}\label{eq:master-root}
+ D_*=(2n)L\,2^{\lceil\log_2(16L)\rceil}.
+\end{equation}
+啁啾所用的根的阶为 $2n$，工作长度各因子所用的根的阶都整除 $L$。
+命题~\ref{loc:compiler} 需要阶为二的幂且至多为 $8r$ 的单位根，其中局部宽度 $r\le L$。
+每个这样的阶都整除式~\eqref{eq:master-root} 的最后一个因子。固定核只用到 $i$ 和有理常数。因此，
+所需的每个初始根都是所给的指定单位根 $\zeta_{D_*}$ 的整数次幂。而且
+\begin{equation}\label{eq:root-size}
+ D_*<64nL^2<1024n^3.
+\end{equation}
+用二进制幂算法可在 $O(\log(n+2))$ 次域运算内提取每个局部初始根。
+局部常数和指令的总数为 $\log(n+2)$ 的多项式量级，因此全部局部提取和编译工作的代价仍是该对数的多项式。
+
+局部标量程序是共用子表达式的算术 DAG。与命题~\ref{loc:compiler} 中一样，准备系数的共轭值时，
+对同一 DAG 求值，其中有理常量不变，将傅里叶变换所用的根换成其逆，包括 $i^{-1}=-i$。因此，
+既无须对可变输入数据取共轭，也无须判定复系数是否为零。
+整个数组上的标量乘法以及变换后的卷积核都已在式~\eqref{eq:working-transform} 中计入，
+只有\emph{局部}的准备代价是 $\log(n+2)$ 的多项式。
+
+\subsection{最后的估计}
+
+\begin{proof}[定理~\ref{thm:main} 和推论~\ref{cor:decimal} 的证明] 构造中的所有映射都是精确且确定的。
+局部词编译器和固定的有限网络都有明确指定的有限构造过程。算法关于输入数据是线性的，啁啾归约也在内，因为第二个卷积操作数是固定的。
+
+由式~\eqref{eq:working-bounds}，$e=O(\log(\ell+2))$ 且 $L=\Theta(n)$。
+由于 $\theta>0$，结合式~\eqref{eq:working-transform} 及变换次数为常数这一事实可得
+\[
+ T(n)=O(n\ell^\theta(\log\ell)^4)
+       +\poly(\log(n+2))+O(1).
+\]
+当输入长度充分大时，$\log(n+2)$ 的每个固定次幂与 $n\ell^\theta$ 相比均可忽略。
+代入式~\eqref{eq:axis-count} 即证得式~\eqref{eq:main-bound}。
+
+为了给出指数的精确界，在式~\eqref{eq:main-constants} 中直接作整数运算可得
+\[
+ \varepsilon:=\frac{\Delta}{mW_*}
+   =\frac{1717850673}{590295810358705651712}
+   >\frac{28}{10^{13}}.
+\]
+由于 $\log m<14$，取 $\eta_0=2/10^{13}$ 就有 $\eta_0\log m<\varepsilon$。
+利用 $\exp(-t)\ge1-t$，
+\[
+ \lambda=m(1-\varepsilon)<m\exp(-\eta_0\log m)
+       =m^{1-2\cdot10^{-13}}.
+\]
+因此 $\theta<1-2\cdot10^{-13}$。$\log\log n$ 的固定次幂在式~\eqref{eq:main-bound} 中作为因子出现，
+它小于 $(\log n)^{10^{-13}}$，只要 $n$ 充分大。由此得证推论~\ref{cor:decimal}。
+
+最后，所有长度、单位根的阶、下标的乘积和地址都以 $n$ 的多项式为界，其中各常数为绝对常数。
+式~\eqref{eq:root-size} 对最大的单位根阶数给出了显式估计。固定网络的表贡献绝对常数，
+局部表的大小是 $\log(n+2)$ 的多项式。
+数组移动和遍历均已计入定理~\ref{net:tensor-bound} 和引理~\ref{lem:sector-address} 的代价。
+因此，在整个过程中，每个整数只用固定个数的 $O(\log(n+2))$ 位的字就已足够，符合模型的要求。
+\end{proof}
+
+\subsection{双输入卷积与多项式乘法}
+\label{sec:convolution-consequence}
+
+上面的啁啾归约将输入数据与一个固定向量作卷积，所以仍然是线性的。对于两个可变的操作数，
+同一傅里叶恒等式给出推论~\ref{cor:polynomial-multiplication}，
+此时在每个变换坐标上要将两个依赖于输入的值相乘一次。
+
+\begin{proof}[推论~\ref{cor:polynomial-multiplication} 的证明] 置 $M=2n-1$，
+给 $a$ 和 $b$ 补零得到向量 $\widetilde a,\widetilde b$，长度均为 $M$。
+从它们的支集内各取一个下标相加，所得的和都在零和 $2n-2=M-1$ 之间，故长度为 $M$ 的循环卷积不发生回绕，
+恰为 $(c_0,\ldots,c_{M-1})$。按照 $F_M$ 采用正指数的约定，其卷积恒等式为
+\[
+ (F_Mc)_j
+ =\sum_{r,s=0}^{n-1}a_rb_s\zeta_M^{j(r+s)}
+ =(F_M\widetilde a)_j(F_M\widetilde b)_j
+ \qquad(0\le j<M).
+\]
+计算两次正向变换以及所得结果的 $M$ 个逐点乘积，得到向量 $p=F_Mc$。若 $J$ 将下标按模 $M$ 取负，
+则由单位根的等比求和公式得到 $F_M^2=MJ$，故
+\[
+ c=F_M^{-1}p=M^{-1}JF_Mp.
+\]
+因此，再作一次正向变换、下标反转和数乘就得到答案。
+
+对三次变换分别使用定理~\ref{thm:main}，长度均取为 $M$，每一次都计入标量准备、调度方案构造及索引操作的代价。
+三次调用可反复使用该长度所配备的同一个指定单位根。它的阶可以显式算出，且满足 $D_*<1024M^3<8192n^3$。等价地，
+模型的单位根运算返回这一个根。填充、逐点相乘、反转和对输出作数乘共需 $O(M)$ 次域运算和地址操作。为准备 $M^{-1}$，
+先构造复数域中的整数 $M$，从 $1$ 出发按二进制展开作倍增和加法，用 $O(\log(M+2))$ 次域运算即可完成，
+再用 $1$ 除以它。由于 $M\ge1$，分母非零。新增的下标和地址都能用固定个数的 $O(\log(n+2))$ 位的字表示。
+
+若 $T(M)$ 表示定理~\ref{thm:main} 中计入代价的运行时间，
+则总时间为 $3T(M)+O(M+\log(M+2))$。由于 $M=\Theta(n)$，这就给出了第一个上界，
+而推论~\ref{cor:decimal} 给出了长度充分大时用十进制数表示指数的上界。当 $n=1$ 时，同样的公式也适用。
+对于起始的一段有限范围，也可以直接处理。
+\end{proof}

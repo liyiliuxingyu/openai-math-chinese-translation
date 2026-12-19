@@ -648,5 +648,34 @@ class DrawingAndBibliography(unittest.TestCase):
             liveness_picture(en, zh.replace("启用", "?").replace("未用", "启用").replace("?", "未用"))
 
 
+class FourierChecks(unittest.TestCase):
+    def test_gate_roles_and_costs(self):
+        from structure import fourier_annotations
+        en = r"\text{side}\quad\text{center}\quad\text{ gates}\quad\text{ depth}"
+        zh = r"\text{侧连线}\quad\text{中心连线}\quad\text{ 个门}\quad\text{ 的深度}"
+        self.assertEqual(fourier_annotations(en, zh), en)
+        for bad in (zh.replace("侧连线", "中心连线"), zh.replace(" 个门", " 的深度")):
+            with self.assertRaises(ValueError):
+                fourier_annotations(en, bad)
+
+    def test_gate_endpoints(self):
+        from structure import fourier_annotations
+        en = r"\[\mathrm{source}\to1,\mathrm{last}\to\mathrm{sink}\]"
+        zh = r"\[\text{源}\to1,\text{最后一次}\to\text{汇}\]"
+        self.assertEqual(fourier_annotations(en, zh), en)
+        self.assertNotEqual(features(en), features(fourier_annotations(en, zh.replace("源", "汇"))))
+
+    def test_fourier_packing(self):
+        from pathlib import Path
+        from structure import fourier_sectors
+        path = Path(__file__).resolve().parents[1] / "paper_updates/translated/0250/figures/sectors.tikz"
+        data = path.read_text(encoding="utf-8")
+        fourier_sectors(data)
+        for wrong in (data.replace("$4$", "$2$"), data.replace("sectorGold", "sectorGreen"),
+                      data.replace("坐标对", "单点"), data.replace(r"C\otimes C", "C")):
+            with self.assertRaises(ValueError):
+                fourier_sectors(wrong)
+
+
 if __name__ == "__main__":
     unittest.main()
