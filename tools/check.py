@@ -83,7 +83,7 @@ def build(source, engine, entry, target):
                                  r"\AddToHook{env/verbatim/begin}{\small}" + "\n" + r"\begin{document}")
         tex.write_bytes(text.encode("utf8"))
     # A full plainnat citation list may shift the table of contents on the third pass.
-    passes = 4 if r'\bibliographystyle{plainnat}' in read(source/(entry+'.tex')) else 3
+    passes = 4 if re.search(r'\\bibliographystyle\{(?:plain|abbrv)nat\}', read(source/(entry+'.tex'))) else 3
     for i in range(passes):
         result = subprocess.run([engine, '-no-shell-escape', '-halt-on-error',
                                  '-interaction=nonstopmode', entry+'.tex'],

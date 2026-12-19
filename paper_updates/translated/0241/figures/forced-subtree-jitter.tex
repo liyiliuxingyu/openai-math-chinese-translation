@@ -1,0 +1,90 @@
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=Latex,
+  odd/.style={circle,draw=linkblue,fill=linkblue!10,inner sep=2pt,
+              minimum size=0.62cm,font=\scriptsize},
+  leaf/.style={circle,fill=linkblue,inner sep=0pt,minimum size=4.5pt},
+  box/.style={draw=linkblue,rounded corners=2pt,fill=linkblue!5,
+              align=center,inner sep=4pt}]
+  \node[anchor=west,font=\small\bfseries] at (0,0.35)
+    {(a) 所选项中只有一个活跃子结点时的平滑与强制选取};
+
+  \node[odd] (single-root) at (1.8,-0.25) {奇};
+  \node[leaf] (single-child) at (1.8,-1.10) {};
+  \draw[linkblue,thick] (single-root)--(single-child)
+    node[midway,right=3pt] {$\sigma$};
+  \node[align=center] at (1.8,-1.50) {一个活跃子结点};
+  \node[box,text width=3.8cm] (single-result) at (1.8,-3.00)
+    {带符号平滑\\[1pt]
+     可忽略项};
+  \draw[->,linkblue] (1.8,-1.75)--(single-result.north)
+    node[midway,right=3pt,font=\scriptsize] {对隐藏比特取平均};
+
+  \node[odd] (root) at (9.6,-0.25) {奇};
+  \node[anchor=west] at (10.07,-0.25) {根};
+  \node[odd] (a) at (7.6,-1.10) {奇};
+  \node[odd] (b) at (11.6,-1.10) {奇};
+  \node[odd] (aa) at (6.6,-1.95) {奇};
+  \node[odd] (ab) at (8.6,-1.95) {奇};
+  \node[odd] (ba) at (10.6,-1.95) {奇};
+  \node[odd] (bb) at (12.6,-1.95) {奇};
+  \foreach \parent/\child in {root/a,root/b,a/aa,a/ab,b/ba,b/bb}
+    \draw[linkblue,thick] (\parent)--(\child);
+  \foreach \parent/\xx/\yy in
+    {aa/6.1/7.1,ab/8.1/9.1,ba/10.1/11.1,bb/12.1/13.1} {
+    \node[leaf] (left-\parent) at (\xx,-2.80) {};
+    \node[leaf] (right-\parent) at (\yy,-2.80) {};
+    \draw[linkblue,thick] (\parent)--(left-\parent);
+    \draw[linkblue,thick] (\parent)--(right-\parent);
+  }
+  \draw[decorate,decoration={brace,mirror,amplitude=4pt},linkblue]
+    (5.98,-3.00)--(13.22,-3.00)
+    node[midway,below=5pt,text=black] {$2^b$ 个选定的叶子（图示 $b=3$）};
+
+  \draw[black!20] (0,-4.00)--(14.2,-4.00);
+  \node[anchor=west,font=\small\bfseries] at (0,-4.35)
+    {(b) 两个强制选取的兄弟结点共用一个全局偏移量};
+  \node[anchor=west] at (0,-5.10)
+    {固定组 $G$，其层次为 $j+1$，取不同的中央兄弟结点 $I_1=Gu_1$、$I_2=Gu_2$};
+  \fill[black!4] (0.8,-6.40) rectangle (13.6,-6.85);
+  \fill[linkblue!15] (4.0,-6.40) rectangle (10.4,-6.85);
+  \draw[black!50] (0.8,-6.40) rectangle (13.6,-6.85);
+  \draw[linkblue,dashed] (4.0,-6.30)--(4.0,-6.95);
+  \draw[linkblue,dashed] (10.4,-6.30)--(10.4,-6.95);
+  \node[anchor=north west] at (0.8,-6.90) {$1$};
+  \node[anchor=north east] at (13.6,-6.90) {$T_{j+1}$};
+  \node[anchor=south] at (4.0,-6.15) {$T_{j+1}/4$};
+  \node[anchor=south] at (10.4,-6.15) {$3T_{j+1}/4$};
+  \node[leaf] at (6.05,-6.625) {};
+  \node[leaf] at (8.35,-6.625) {};
+  \node[anchor=south] at (6.05,-6.32) {$I_1$};
+  \node[anchor=south] at (8.35,-6.32) {$I_2$};
+  \draw[decorate,decoration={brace,mirror,amplitude=4pt},linkblue]
+    (4.02,-7.00)--(10.38,-7.00)
+    node[midway,below=5pt,text=black] {中间一半的平台上 $V_I=V_G$};
+
+  \node[box,minimum width=2.1cm] (global) at (7.2,-8.35) {共有的 $V_G$};
+  \node[box,fill=white,minimum width=2.1cm] (local1) at (1.8,-8.35)
+    {局部的 $H_{I_1}$};
+  \node[box,fill=white,minimum width=2.1cm] (local2) at (12.6,-8.35)
+    {局部的 $H_{I_2}$};
+  \node[box,minimum width=4.1cm] (offset1) at (3.6,-9.65)
+    {$Y_{I_1}=V_G+H_{I_1}$};
+  \node[box,minimum width=4.1cm] (offset2) at (10.8,-9.65)
+    {$Y_{I_2}=V_G+H_{I_2}$};
+  \draw[->,linkblue,thick] (global.south)--([xshift=8mm]offset1.north);
+  \draw[->,linkblue,thick] (global.south)--([xshift=-8mm]offset2.north);
+  \draw[->,black!65] (local1.south)--([xshift=-8mm]offset1.north);
+  \draw[->,black!65] (local2.south)--([xshift=8mm]offset2.north);
+  \node[align=center] at (7.2,-10.50)
+    {$H_{I_1},H_{I_2},V_G$ 在给定 $D_0=\mathfrak d$ 后相互独立。};
+\end{tikzpicture}
+\caption{图（a）中的“奇”标明所选项的角色。只有一个活跃子结点的奇项，即使在根处，
+经带符号平滑后也可忽略。对余下的根奇项，递归地选取前两个活跃子结点就强制得到一棵二叉子树，
+其中有 $2^b$ 个选定的叶子，因而 $r\ge2^b$（图示 $b=3$）。选取方式由各项的角色和兄弟结点的次序确定。
+图（b）说明式\eqref{eq:prefix-offset} 至式\eqref{eq:global-plateau}，其中在同一组内固定两个不同的中央兄弟结点，
+其标号为 $u_1<u_2$，所在的组为 $G$。给定确切的典型报告 $D_0=\mathfrak d$ 后，
+局部和 $H_{I_1},H_{I_2}$ 与全局和 $V_G$ 相互独立，而总偏移量 $Y_{I_1},Y_{I_2}$ 共有 $V_G$，
+须加以联合估计。}
+\label{fig:forced-subtree-jitter}
+\end{figure}

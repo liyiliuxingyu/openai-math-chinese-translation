@@ -4,9 +4,9 @@ OpenAI math 中文全译工程与 Dot 对话全部续作工程文件，含原稿
 
 ## 论文全译进度
 
-[第 113–240 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [752 篇逐篇状态及单列旧稿](paper_updates/catalogue-752.csv) · [最新接续位置](paper_updates/progress.json)
+[第 113–241 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [752 篇逐篇状态及单列旧稿](paper_updates/catalogue-752.csv) · [最新接续位置](paper_updates/progress.json)
 
-第 001–240 篇已译完，合订本共 10,444 页。最新单行本为[第 240 篇《最坏情形迹重构中采用谱紧支撑掩码的最末锚点归纳法》](paper_updates/output/240_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 512 篇，另列旧稿《VP 与 VNP 不同》。下一篇为[第 241 篇《迹重构的定量下界》](paper_updates/next-241.json)。
+第 001–241 篇已译完，合订本共 10,481 页。最新单行本为[第 241 篇《迹重构的定量下界》](paper_updates/output/241_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 511 篇，另列旧稿《VP 与 VNP 不同》。下一篇为[第 242 篇《三台机器上单位时间作业调度的多项式时间算法》](paper_updates/next-242.json)。
 
 [统一术语表](paper_updates/glossary.tsv) · [检查和恢复](MAINTENANCE.md) · [已发布的版本](https://github.com/liyiliuxingyu/openai-math-chinese-translation/releases)
 

@@ -1,0 +1,133 @@
+\section{真实迹、精确长度与检验}
+\label{sec:transfer}
+
+命题~\ref{prop:construction} 现在给出了最终的词对及其辅助分布。我们先保留一个单条迹的界，
+然后再使用乘积观测。这样就能独立于样本复杂性的推导，证明关于最小全变差的定理。
+
+\begin{lemma}[还原与补齐]
+\label{lem:restoration}
+对第~\ref{sec:scales} 节中的参数，存在不同的词 $x,y\in\{0,1\}^n$，使得对每个正整数 $m$，都有
+\begin{equation}\label{eq:restored-product}
+ \TV\bigl(\Dcal_q(x)^{\otimes m},\Dcal_q(y)^{\otimes m}\bigr)
+ \le \sqrt{m n^{-d_D}}+2mn(D+1)\Delta.
+\end{equation}
+ 特别地，
+\begin{equation}\label{eq:restored-single}
+ \TV\bigl(\Dcal_q(x),\Dcal_q(y)\bigr)
+ \le n^{-d_D/2}+2n(D+1)\Delta.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+在 $x_D,y_D$ 后面附加同一个任意的二元尾串，使长度达到 $n$。它们仍然互不相同。先应用最终的公共预言机核，
+然后生成已知尾串的一条独立迹并将其接在后面，就能逼近补齐后的每个 $\delta$ 迹分布，
+全变差误差至多为 $E_D\le n(D+1)\Delta$。用这一核进行公共补齐，
+用到的就是文献\citet[引理 10 的证明]{MPV2014} 也曾使用的初等单调性原理。
+
+由最终的矩估计、概率空间上范数的单调性及 $r_D\ge2$ 得到
+\[
+ H^2(\mu_D,\nu_D)
+ \le\|d\nu_D/d\mu_D-1\|_{L^2(\mu_D)}^2
+ \le n^{-d_D}.
+\]
+ 由张量化和 $\TV\le H$，预言机乘积分布的距离至多为 $\sqrt{m n^{-d_D}}$。
+用真实分布逐一替换 $m$ 个投影因子，由张量积的裂项相消，对每种假设的代价至多为 $mE_D$。
+这就证明了式\eqref{eq:restored-product} 对 $\delta$ 成立。对各样本独立地应用附加删除核，
+就对要求的 $q$ 证明了相同的界。取 $m=1$ 即得式\eqref{eq:restored-single}。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:tv} 的证明]固定任意 $q\in(0,1)$。
+一次选定 $B=2$、$\zeta=1/2$ 及辅助系数 $c=1/(80\log2)<c_+=1/(40\log2)$，
+这些选择都与 $A$ 无关。初始设定中的不等式成立，因为其左端为 $1/(20\log2)$。对这些固定参数，构造仍然有效，
+其证明只要求它们为正，且所述不等式最终成立。此时 $\delta>0$ 为固定值，$D\to\infty$，
+且 $d_D=2.20+0.20D\to\infty$。对每个固定的 $A>0$，
+将式\eqref{eq:restored-single} 乘以 $n^A$ 得到
+\[
+ n^{A-d_D/2}+2(D+1)n^{A+1-100(d_D+B+1)}\longrightarrow0.
+\]
+ 对每个充分大的整数 $n$ 都可以作出这一构造，并不限于某个子序列。构造得到的词对的长度至多为 $n$，
+公共补齐使其恰好达到 $n$。这就证明了式\eqref{eq:min-tv}。
+关于样本复杂性的结论由定理~\ref{thm:main} 得出，下文对该定理的证明不使用定理~\ref{thm:tv}。
+事实上，$c\log(q^3\log n)\to\infty$ 对任何固定的容许值 $c>0$ 都成立。
+\end{proof}
+
+\subsection{具有严格指数余量的两点检验}
+
+对观测分布为 $P,Q$ 的两个等可能假设，每个随机化决策规则的平均成功概率至多为 $(1+\TV(P,Q))/2$。
+若 $\varphi$ 为选择第一个假设的条件概率，则其平均成功概率为
+\[
+ \frac12\bigl(1+\E_P\varphi-\E_Q\varphi\bigr)
+ \le\frac12(1+\TV(P,Q)),\qquad 0\le\varphi\le1.
+\]
+ 这是标准的两点比较，其在迹重构中的版本见文献\citet[附录 A.2]{HoldenLyons2020}。
+
+固定 $0<c<c_+<1/(4\log2)$，并选取 $B,\zeta$ 使得
+\[
+ \alpha:=\frac{(1-\zeta)((B-1)/4-.05)}{B\log2}>c_+.
+\]
+ 预备块的个数 $j_0$ 是只依赖于 $B$ 的固定数，因此
+\begin{equation}\label{eq:final-exponent}
+ d_D=\alpha\log H_{\rm del}+O_B(1).
+\end{equation}
+ 对充分小的绝对常数 $a>0$，当式\eqref{eq:restored-product} 中 $m\le a n^{d_D}$ 时，
+右端最终严格小于 $1/3$，因为第一项至多为 $\sqrt a$，第二项至多为
+\[
+ 2a(D+1)n^{d_D+1-100(d_D+B+1)}=o(1).
+\]
+ 因此，对这一词对，最大的平均成功概率至多为 $2/3$（事实上，对所有充分大的实例均严格小于该值）。
+回顾第~\ref{sec:introduction} 节的信道归约可知，$\log H_{\rm del}=\log(q^3\log n)+O(1)$ 关于 $q$ 一致成立。
+因此，由严格不等式 $\alpha>c_+$ 及式\eqref{eq:final-exponent} 可知，最终有
+\begin{equation}\label{eq:intermediate-threshold}
+ a n^{d_D}\ge n^{c_+\log(q^3\log n)}
+\end{equation}
+ 若能在最坏情形下以 $2/3$ 的成功概率精确重构，就能以同样的成功概率区分这一词对。
+因此这证明了通常的成功概率为 $2/3$ 时的下界，并留有下一步所需的额外余量。
+
+\subsection{任意固定的正重构成功概率}
+
+\begin{proof}[定理~\ref{thm:main} 的证明]按定理中的条件固定 $s\in(0,1]$ 和 $c$，
+并保留上文的 $c_+>c$。选择一个固定的正整数 $g$，使 $(2/3)^g<s$。
+置 $N=\lfloor n/g\rfloor$，采用与原实例要求相同的删除率，在长度 $N$ 上构造难以区分的词对，
+所要求的删除率为 $q$。其工作删除率仍为 $\delta=\min(q,1/2)$。由于
+\[
+ q^3\log N\sim q^3\log n\to\infty,
+ \qquad \log N=\log n+O_g(1),
+\]
+ 前述构造和检验界适用于每个构件。
+
+将长度除以 $g$ 后仍保留了指数余量。更明确地说，
+\[
+ \frac{(\log N)\log(q^3\log N)}
+      {(\log n)\log(q^3\log n)}\longrightarrow1,
+\]
+ 因而由 $c_+>c$ 可知，最终有
+\begin{equation}\label{eq:gadget-margin}
+ N^{c_+\log(q^3\log N)}
+ \ge n^{c\log(q^3\log n)}
+\end{equation}
+ 这就是在固定构件数之前先选择严格的中间指数的原因。
+
+独立地作 $g$ 次等概率选择，每次从两个长度为 $N$ 的词中选取一个，将选定的词相连，
+再附加一个长为 $n-gN$ 的公共已知尾串。这样得到 $2^g$ 个互不相同的长度为 $n$ 的假设。
+给估计量提供信息更强的观测，其中每条迹都在构件边界处分隔开，另有尾串的一条独立迹。通过连接就能精确模拟通常的观测。
+
+利用相互独立的困难块放大重构难度的做法也见于文献\citet[第 3.3 节]{MPV2014} 和\citet[第 4 节]{HoldenLyons2020}。
+对于上述固定的乘积先验，下面的后验计算说明了为何可以将最优成功概率相乘。
+
+在乘积先验下，不同构件的分隔数据相互独立。它们的后验分布也能分解成乘积，
+即对假设向量 $\theta=(\theta_1,\ldots,\theta_g)$ 及分隔数据 $z=(z_1,\ldots,z_g)$，
+有
+\[
+ \Prob(\theta\mid z)=\prod_{j=1}^g\Prob(\theta_j\mid z_j).
+\]
+ 因此，联合猜测正确的最大条件概率是各单个构件的最大后验概率之积。取平均，由各 $z_j$ 的独立性可知，
+最优的联合成功概率是各单个构件最优平均成功概率之积。尾串在每个假设下都服从同一分布，不改变任何一个后验分布。
+
+对任意正整数样本预算 $m\le n^{c\log(q^3\log n)}$，
+由式~\eqref{eq:intermediate-threshold} 和式~\eqref{eq:gadget-margin} 知，
+每个单独构件的成功概率至多为 $2/3$。因此联合平均成功概率至多为 $(2/3)^g<s$。当 $m=0$ 时，
+后验仍为均匀先验，故最优联合成功概率为 $2^{-g}\le(2/3)^g<s$。
+若某一重构程序在最坏情形下的成功概率至少为 $s$，则在这个有限先验下，其平均成功概率也至少为 $s$，
+即便在信息更强的试验中，这也导致矛盾。由此，没有一个不超过所声称阈值的非负整数预算足以完成重构，
+这就推出式\eqref{eq:main-bound}。
+\end{proof}
