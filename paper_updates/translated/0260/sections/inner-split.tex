@@ -1,0 +1,163 @@
+\section{第二次切分通过模板传递一张表}
+\label{inner:section}
+
+在成功的前段切分点处，后缀现已能恢复实际的模板槽位，从而恢复其辅助数据。这解决了种类独立选取所带来的问题，
+但跨越切分点的一个区间仍无法读取。我们用平移量表引理的任意函数形式来处理这一点。
+
+后缀先用一张表描述后面的计算，以整个前段区域的幺半群乘积为指标。表中每个幺半群值都有对应的表项，并不限于前缀能够实现的值。
+将这张表与对前段各块的值取乘积的运算复合，得到元组上的一个全定义函数。对这个函数，平移量表引理给出确定性的仿射修正，
+这样对每个输入状态都可以略去一个块。
+
+\subsection{根据后面字母算出的全定义表}
+
+记 $b'_*=b'_{g'}$，这是最后一个固定模板边界，
+并设 $e=[s,b)\in D$。$F_e$ 的齐次提升为线性映射 $\widehat F_e\colon U\to U$，
+其中 $U=V\oplus\mathbf F_2$。若 $F_e(v)=vL_e+\gamma_e$，则
+\begin{equation}
+              \widehat F_e(v,c)=(vL_e+c\gamma_e,c).
+ \label{inner:homogeneous-update}
+\end{equation}
+全部标记搜索、外层边界和终点数据都在 $b'_*$ 之后，见引理~\ref{schedule:margins}。因此，
+从 $b'_*$ 开始的片段后缀连同其原点和锚点，为每个 $m'\in M$ 确定下表的相应表项。
+
+置 $D_b=T_{b'_*,b}$，$m_b(m')=m'D_b$。
+定义仿射映射 $H_{e,m'}\colon V\to V$，所分的三种情形与 $F_e$ 相同。
+\begin{enumerate}
+\item 若实际时钟图仅由一条非对角边 $\{(\alpha,\lambda)\}$ 组成，置
+\[
+      H_{e,m'}(v)=v m_b(m')+Y(\lambda)-X(\alpha)m_b(m').
+      \]
+\item 否则使用 $u=(q-t)\bmod B$。若至少一个实际的 $f_j^u(t)$ 没有找到标记，
+置 $H_{e,m'}(v)=v m_b(m')$。
+\item 在其余情形中，所有这些搜索都找到了标记。
+将它们的值记为 $l_0<\cdots<l_g$，置
+\[
+      A(m')=m'T_{b'_*,l_0},\qquad C=T_{l_g,b},\qquad
+      d_i=T_{l_{i-1},l_i}.
+      \]
+使用 $f_{A(m'),C}$（见式~\eqref{outer:product-table}），置
+\[
+      H_{e,m'}(v)=
+      v f_{A(m'),C}(\mathbf d)
+      +\beta_{f_{A(m'),C}}(\mathbf d).
+      \]
+\end{enumerate}
+定义
+\begin{equation}
+ \psi_e\colon M\longrightarrow\operatorname{End}_{\rm lin}(U),
+ \qquad \psi_e(m')=\widehat H_{e,m'}.
+ \label{inner:total-table}
+\end{equation}
+帽号表示式~\eqref{inner:homogeneous-update}中的齐次提升。对每个 $m'$，即使它不可能是前缀乘积，
+在第三种情形中也由结合律得
+\[
+ A(m')d_1\cdots d_g C
+   =m'T_{b'_*,l_0}T_{l_0,l_g}T_{l_g,b}
+   =m'T_{b'_*,b}=m_b(m').
+\]
+所以仿射公式及其线性提升对每个表项都有定义。只有在表定义好之后，才代入实际的前段乘积，得到
+\begin{equation}
+                    \psi_e(T_{s,b'_*})=\widehat F_e.
+ \label{inner:actual-table-entry}
+\end{equation}
+
+这里每个依赖字母的量都在 $b'_*$ 之后读取，包括标记位置、锚点数据、各边界之间的乘积，
+以及从 $b'_*$ 到后面各位置的乘积。假想值 $m'$ 只是一个取值范围有限的代数输入。计算既不寻找被略去的前缀字母，
+也不查询片段序列的图像语言。
+
+在假设的后缀原点处，一旦其终点规则能应用且所有必要数据都可用，就应用完全相同的公式。若缺少某个必需区间，或该区间的端点次序有误，
+就拒绝整个后缀检验。不能舍去该原点，也不能从表中舍去 $m'$ 的个别值。
+这样就区分了实际后缀字母的可用性和 $\psi_e$ 的完整代数定义域。在真正的原点处，由裕量引理，所有必需的区间都可用。
+
+\subsection{例外域上的仿射更新}
+
+对 $1\le i\le g'$，置
+\[
+                         d'_i=T_{b'_{i-1},b'_i}.
+\]
+对任意表 $\psi\colon M\to\operatorname{End}_{\rm lin}(U)$，定义
+\begin{equation}
+ f'_\psi(a_1,\ldots,a_{g'})=\psi(a_1\cdots a_{g'}).
+ \label{inner:product-table}
+\end{equation}
+使用固定的平移量表 $\beta_{f'_\psi}$，
+它由引理~\ref{alg:shift-table}在状态空间为 $U$ 且维数为 $g'$ 时给出。
+在每个 $e\in D$ 上定义
+\begin{equation}
+ G_e(x)=x f'_{\psi_e}(\mathbf d')+
+                       \beta_{f'_{\psi_e}}(\mathbf d'),
+ \qquad x\in U.
+ \label{inner:affine-update}
+\end{equation}
+这是 $U$ 上的一个确定性的全定义仿射映射。其线性部分为 $\widehat F_e$，
+因为 $d'_1\cdots d'_{g'}=T_{s,b'_*}$，
+并且可应用式~\eqref{inner:actual-table-entry}。
+
+模板中的种类在选取时就包含了下述所有元组
+\[
+          (j,x,y,\mathbf d'_{-j},\psi),
+\]
+其中 $1\le j\le g'$，$x,y\in U$，$\mathbf d'_{-j}\in M^{g'-1}$，
+而 $\psi\colon M\to\operatorname{End}_{\rm lin}(U)$ 是任意的。
+每个种类的 $\mu$ 个副本的切分偏移量互异，但字段相同。
+第 $j$ 块的切分点严格位于 $(b'_{j-1},b'_j)$ 内，因而除略去的第 $j$ 个乘积外，
+所有列出的块乘积都可在某一侧检验。
+
+对 $x,y\in U$，如下定义内层前缀语言和后缀语言 $\widetilde P_x,\widetilde Q_y$。
+前缀选择一个槽位 $p\in\mathcal P$，其长度恰为 $p$，故终点为 $k=s+p$。
+若该槽位的种类为 $(j,x_p,y_p,\mathbf a_{-j},\psi)$，则前缀要求 $x_p=x$，
+并检验所有列出的较早的块乘积，即要求 $a_i=d'_i$ 对 $i<j$ 成立。对 $a\in M$，
+用 $\mathbf a[j\leftarrow a]$ 表示把 $a$ 插入所列分量的第 $j$ 个位置所形成的元组。
+前缀还检验有限证书
+\begin{equation}
+ x_p f'_\psi(\mathbf a[j\leftarrow a])
+ +\beta_{f'_\psi}(\mathbf a[j\leftarrow a])
+ =y_p\qquad(a\in M).
+ \label{inner:certificate}
+\end{equation}
+前缀不尝试对照自己看不见的字母去检验后面的分量或表 $\psi$。
+
+从 $k$ 开始的后缀执行引理~\ref{decode:decoder}中完整的解码过程，包括在需要时执行参考终点守卫条件，
+以及最后执行解码所得原点处的终点守卫条件。记解码出的槽位为 $p$，
+并使用其种类 $(j,x_p,y_p,\mathbf a_{-j},\psi)$。在解码出的原点处，
+后缀计算实际的搜索值、锚点及式~\eqref{inner:total-table}中表的全部表项。
+它要求所得的表等于槽位的 $\psi$，检验 $a_i=d'_i$ 对 $i>j$ 成立，并要求 $y_p=y$。
+比较两张表就是要求在每个输入 $m'\in M$ 上都相等。每个必需区间的起点都不早于后缀的起始位置。
+特别地，$b'_*$ 相对于 $k$ 的位移是固定的正偏移量 $(b'_*-s)-p$，因为每个模板槽位都在最后的模板边界之前。
+裕量引理将计算该表所需的全部数据都置于该边界之后。
+
+\begin{proposition}[第二次切分]
+\label{inner:split}
+ 对更新 $G_e$，在定义域 $D$ 上，语言 $\widetilde P_x,\widetilde Q_y$ 满足下列条件。
+\begin{enumerate}
+\item 对 $D^*$ 中的一个字，从该字开头起的每次 $\widetilde P_x\widetilde Q_y$ 匹配都恰好读完首片段 $e$，
+且满足 $G_e(x)=y$。
+\item 每个 $e\in D$ 对每个输入 $x\in U$ 都允许这样的切分。
+\end{enumerate}
+因此，这次切分的跳过域为空。
+\end{proposition}
+
+\begin{proof}
+为证可靠性，设任意一对成功检验始于 $D^*$ 中某个字的开头。前缀选择一个安排好的模板长度，
+故其终点 $k=s+p$ 位于首片段内部。解码器引理迫使后缀恰好选择这个槽位，并在实际的片段终点处结束。因此两个因子使用同一种类，
+尽管定义它们的语言时未作这一假设。
+
+前缀核验列出的每个较早的块乘积，后缀则核验每个列出的较晚的块乘积。
+后缀还在\emph{所有} $m'\in M$ 上比较算出的表与该种类的表。因此，
+列出的乘积是实际的 $d'_i$（$i\ne j$），表就是 $\psi_e$。
+跨过切分点的区间的实际乘积 $d'_j$ 属于 $M$，
+所以全称证书式~\eqref{inner:certificate}涵盖这个乘积。将其代入便证明了 $G_e(x)=y$。
+模板长度为正，故空字上不可能有一对成功检验。
+
+为证完备性，固定一个片段 $e\in D$ 及任一输入 $x\in U$。
+将引理~\ref{alg:shift-table}应用于全定义函数 $f'_{\psi_e}$ 及其实际元组 $\mathbf d'$。
+存在一个坐标 $j$，使平移后的输出沿该坐标为常值，等于 $G_e(x)$。取种类时，
+使用这个坐标、其他实际乘积、整张实际的表 $\psi_e$ 以及输入和输出字段 $x,G_e(x)$。该种类属于索引表，
+因为选取种类时包含了所有全定义表。其有限证书对缺失分量的每个可能取值都成立。由解码器引理，该种类至少留下一个可用副本。
+在这个副本处，全部乘积检查都针对实际可读的区间，表的比较结果完全相等，终点检查也通过。因此，对所选的 $x$ 存在切分。
+对每个输入重复这个论证就证明了关于所有输入的断言。既不要求不同输入略去相同的坐标，也不要求它们选取相同的副本。
+\end{proof}
+
+至此，我们已经得到两种切分构造，且完整地保证它们适用于所有输入。内层更新 $G_e$ 的线性部分为 $\widehat F_e$，
+外层更新 $F_e$ 的线性部分等于原来的幺半群作用。
+余下的任务是在原字母表上以所断言的高度表示每个定义域及每项单独的前缀或后缀检验，然后按次序应用仿射恢复和切分恒等式。

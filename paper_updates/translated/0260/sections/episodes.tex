@@ -1,0 +1,211 @@
+\section{片段与独立猜测下的共同终点}
+\label{episode:section}
+
+要正确计算时钟值，需要一个共同的时钟锚点。后缀可能提出一个与前缀不同的原点，甚至选择不同的角色，
+因而不能假定它自身的局部描述会给出该锚点。因此，我们用一条可以根据较晚的字母检验的规则来定义片段，
+并要求用一个守卫条件比较每个可能的外层原点。
+
+两种终点搜索各有分工。小范围搜索帮助定义片段的终点，大范围搜索则尽可能给出有界的时钟锚点。
+区分这两者还能让后面的解码器在考察伪原点时，无须越过实际终点去寻找新的失配。在定义片段之前，
+我们先将每个允许位移下的每次有界查看都放在最终得到的片段内部。
+
+\subsection{两种有界的终点搜索}
+
+独立于内部标记，另用引理~\ref{marker:local}，所取整数参数满足
+\begin{equation}\label{episode:marker-parameters}
+ S_\bullet>4(h+w+1),\qquad
+ d_\bullet>10BS_\bullet+10(h+w+1),\qquad
+ K_\bullet>3d_\bullet^2.
+\end{equation}
+称所得标记为\emph{终点标记}，记其查看半径为 $r_\bullet\ge K_\bullet$。对 $0\le u<B$，置
+\begin{equation}\label{episode:end-widths}
+ D_u^0=d_\bullet+uS_\bullet,
+ \qquad D_u^1=3d_\bullet+uS_\bullet.
+\end{equation}
+终点搜索的中心为 $z_\bullet(t)=t+o_\bullet$，其中固定偏移量 $o_\bullet$ 将在下面选定。
+在整数原点 $t$ 处，按以下规则定义 $\eta(t)$ 和 $\zeta(t)$，分别取 $\sigma=0$ 和 $1$。
+返回满足下式的最靠左的终点标记 $m_e$，
+\begin{equation}\label{episode:eligibility}
+ |m_e-z_\bullet(t)|\le D_u^\sigma,
+ \qquad u=(m_e-z_\bullet(t))\bmod B.
+\end{equation}
+若没有这样的标记则返回 $\bot$。用作指标的剩余类始终取 $\{0,\ldots,B-1\}$ 中的代表元。这些搜索是有界的。
+把 $[z_\bullet(t)-\max_uD_u^\sigma,z_\bullet(t)+\max_uD_u^\sigma]$ 向两侧各扩大 $r_\bullet$ 所得的区间包含全部查看范围。
+
+对 $\eta(t)$ 合格的标记集包含于对 $\zeta(t)$ 合格的标记集。这并不意味着二者返回的标记相同。
+大范围搜索可能有更早的合格标记。我们需要的蕴含关系跨越邻近原点也成立，即
+\begin{equation}\label{episode:nested-searches}
+ |t-t'|\le2h\text{ 且 }\eta(t')\ne\bot
+ \quad\Longrightarrow\quad \zeta(t)\ne\bot.
+\end{equation}
+事实上，$t'$ 处返回的标记落在半径为 $\max_uD_u^0+2h$、中心为 $z_\bullet(t)$ 的范围内，而
+\[
+ \min_uD_u^1=3d_\bullet>
+ d_\bullet+(B-1)S_\bullet+2h=\max_uD_u^0+2h.
+\]
+因此，不论其新的剩余类指标是什么，它在 $t$ 处都合格。使用两种搜索范围正是出于这一蕴含关系。
+
+若 $\eta(t)=\bot$，则 $[z_\bullet(t)-d_\bullet,z_\bullet(t)+d_\bullet]$ 中没有终点标记。
+此时种子
+\begin{equation}\label{episode:seed}
+ [z_\bullet(t),z_\bullet(t)+K_\bullet)
+\end{equation}
+具有小于 $d_\bullet$ 的周期，这是引理~\ref{marker:local}的结论。
+它具有小于 $d_\bullet$ 的周期的双向延续是唯一的。任意两个这样的延续都在种子上一致，种子长度超过两者周期的乘积，
+故由引理~\ref{marker:periodic}可知它们相同。我们只在 $\eta(t)$ 未找到标记时才使用这个延续。
+
+\subsection{裕量与片段规则}
+
+先确定所有必须留在完整片段内部的有界窗口。这可以防止因原点或终点不正确而漏掉某项必要的检验。置
+\[
+ \Delta=(\mathcal H-\mathcal H)\cup(\mathcal P-\mathcal P)\cup\{0\}.
+\]
+第一个差集包含真正的外层切分点处外层后缀原点相对于真正原点的每个可能位移，即使两个因子选择不同的角色也如此。
+第二个差集包含解码前段切分点所用的全部原点位移。两者都是固定的有限集。
+
+对内部数据，允许 $\Delta$ 中的每个原点位移，随后再施加 $[-w_0,w_0]$ 中的每个附加整数平移量。
+计入所有指标 $0\le u<B$、对内部标记的全部查看、延伸到 $H_u+H_{\rm ext}$ 的扩展搜索、引理~\ref{schedule:periodic-cuts}所用的短周期块及其延续的有限部分，
+以及有限的切分点安排。由此得到一个有界整数偏移量区间 $[A_{\rm in},B_{\rm in}]$，
+偏移量相对于 $t$ 而言。例如，可以选取这个区间，使之包含以下每个扩大后的区间
+\[
+ [o_j+\delta-v-r,
+   o_j+\delta+v+H_u+H_{\rm ext}+K+r]
+ \quad
+ (\delta\in\Delta,\ 0\le v\le w_0),
+\]
+以及每个切分偏移量。必要时再扩大该区间，使其包含紧邻各基准切分点之前的 $|M|$ 个周期，
+见引理~\ref{schedule:periodic-cuts}。所有这些扩大都是有限的，并在这一步就固定下来。
+
+对终点数据，允许 $\Delta$ 中的每个位移和 $[-w,w]$ 中的每个附加整数平移量。
+计入两种终点搜索的查看窗口、每个种子、每个可能的有界标记返回值及每个种子的右端点。
+将它们都收在有界整数区间 $[A_{\rm end},B_{\rm end}]$ 内，
+该区间相对于 $z_\bullet(t)$ 给出。为明确起见，只需取一个包含下列集合的区间，
+其中取遍所有 $\delta\in\Delta$ 和 $|v|\le w$。
+\[
+ [\delta+v-\max_uD_u^1-r_\bullet,
+   \delta+v+\max(\max_uD_u^1+r_\bullet,K_\bullet)].
+\]
+特别地，这些区间覆盖允许的平移量扫过的全部范围，并不限于有限多个标称原点。
+两个区间都不依赖于尚未选定的 $L,o_\bullet,L_{\rm tail}$。
+
+依次选取正整数 $L,o_\bullet,L_{\rm tail}$，使得
+\begin{equation}\label{schedule:margin-inequalities}
+ \begin{split}
+ L+A_{\rm in}&>\beta_{g'},\\
+ o_\bullet+A_{\rm end}&>B_{\rm in},\\
+ L_{\rm tail}&>\max\{1,\max_uD_u^0+B_{\rm end}\}.
+ \end{split}
+\end{equation}
+现在固定 $t=s+L$，其中字从 $s$ 开始。如下定义它的\emph{终点锚点} $q_0$。
+若 $\eta(t)$ 找到标记，置 $q_0=\eta(t)$。否则，
+使用式~\eqref{episode:seed}中种子的唯一周期延续，
+令 $q_0$ 为从种子的右端点起（含该端点）原字与该延续不同的首个字母位置。若有限字中尚未发生这种失配，
+则规则在该字中不给出完整片段。当 $q_0$ 存在时，所要求的终点为
+\begin{equation}\label{episode:endpoint}
+ b=q_0+L_{\rm tail}.
+\end{equation}
+规则要求的所有有界终点查看和种子数据都必须可用，直到 $b-1$ 为止的字母也必须可用。若一个字自己的终点恰为这个 $b$，
+就称它为\emph{完整片段}。记所有这些字组成的语言为 $E$，将它们的起始位置规范为 $s=0$。对每个完整片段，
+定义\emph{时钟锚点}
+\begin{equation}\label{episode:clock-anchor}
+ q=\begin{cases}
+     \zeta(t),&\zeta(t)\ne\bot,\\
+     q_0,&\zeta(t)=\bot.
+    \end{cases}
+\end{equation}
+这两个锚点的作用不同，但可能重合。终点始终为 $q_0+L_{\rm tail}$。时钟用的则是 $q$，
+只要 $\zeta$ 找到标记，它就是一个有界的标记返回值。例如，可能 $\eta$ 没有找到标记而 $\zeta$ 找到了。
+此时首次失配可以任意晚，因而终点也可以任意靠后，时钟锚点却仍是有界的。
+下文没有任何论证在这种情形下把 $q$ 和 $q_0$ 等同起来。
+
+\begin{lemma}[所有规定假设下的内部数据]
+\label{schedule:margins}
+ 以上选择将每个有界的内部窗口放在 $b'_{g'}$ 之后，将每个有界的终点窗口放在所有外层切分点之后，
+并将所有这些窗口都严格放在每个完整片段内部。这些断言对刚才指定的全部原点位移和附加平移量同时成立。
+\end{lemma}
+
+\begin{proof}
+前两个断言就是式~\eqref{schedule:margin-inequalities}中的前两个不等式。在片段规则的任一分支中都有
+\[
+ q_0\ge z_\bullet(t)-\max_uD_u^0.
+\]
+因而最后一个不等式给出
+\[
+ b=q_0+L_{\rm tail}>z_\bullet(t)+B_{\rm end},
+\]
+即终点越过了每个有界的终点窗口，从而也越过了之前的全部窗口。第一个不等式还将所有这些窗口都置于起始位置 $s=b'_0$ 之后。
+对该字的任意延续，同样的界都适用。
+\end{proof}
+
+图~\ref{schedule:schematic}概括了刚才确立的次序。这些大间隔也能容纳伪原点，不会在后缀作出猜测后重新选取。
+\input{figures/episode-schedule}
+\FloatBarrier
+
+以下各项前缀或后缀检验中，检查所需的字母必须在该项检验自己的输入中，且位于自己能读取的一侧。若某次查看不可进行，
+或某个必需的乘积区间无效，就拒绝，绝不会因此从全称检查中删去某个原点。片段规则中无界的部分是一直进行到候选终点的延续检验。
+它们无须把无界的查看窗口移到切分点之前。引理~\ref{schedule:inner-cuts}给出外层切分点两侧之间更精确的内部数据划分。
+
+\begin{lemma}
+\label{episode:prefix-code}
+语言 $E$ 是由非空字组成的前缀码。
+\end{lemma}
+
+\begin{proof}
+设从一个完整片段的起始位置起，在更长的字中读取它。由引理~\ref{schedule:margins}，
+每次有界搜索和种子查看都位于片段内部，故由局部性，在更长的字上得到的搜索值完全相同。若 $\eta$ 找到标记，
+就给出同一个 $q_0$。若没有找到，种子给出同一个延续，已经遇到的首次失配仍为首次失配。因此 $q_0$ 不会改变，
+从而 $b$ 也不会改变。一个完整片段不可能是另一个完整片段的真前缀。
+由引理~\ref{schedule:margins}中的严格次序和 $L_{\rm tail}>1$ 可知长度为正。
+\end{proof}
+
+以上定义都与位置平移可交换。单独的前缀从其起始位置 $s$ 读到其终点 $k$。单独的后缀始于 $k$。
+用相对于 $k$ 的偏移量指定的原点本身未必在该后缀中对应一个可见字母。在这样的原点处应用终点规则，
+要求后缀中有终点搜索和种子所需的数据，并且后缀恰好在规定的终点结束。它并不要求后缀验证被省去的前缀字母。
+
+\subsection{强制确定真正终点的守卫条件}
+
+在候选外层切分点 $k$ 处，让后缀检验以下全部原点
+\begin{equation}\label{episode:outer-origins}
+ \mathcal O_k=\{k-a:a\in\mathcal H\}.
+\end{equation}
+在 $\mathcal H$ 中一次选定一个参考偏移量。\emph{共同终点守卫条件}要求 $\eta$ 和 $\zeta$ 各自在整个 $\mathcal O_k$ 上为常值，
+这里的相等指绝对位置相同或值同为 $\bot$。要求具备全部相关的有界查看数据及种子块。
+后缀必须恰好在参考原点处的片段规则所规定的位置结束，
+并使用在那里由式~\eqref{episode:clock-anchor}算出的时钟锚点。
+
+\begin{lemma}[共同的终点与时钟锚点]
+\label{episode:shared-end}
+ 设 $E^*$ 中一个字的首片段的起始位置为 $s$，采样原点为 $t=s+L$，终点为 $b$，时钟锚点为 $q$。
+设 $k=t+a$ 为任意一个真正的外层切分点，其中 $a\in\mathcal H$。
+如果一个从 $k$ 开始的后缀满足共同终点守卫条件，则它读到的终点恰为 $b$，且它所用的时钟锚点恰为 $q$。
+
+反过来，从 $k$ 到 $b$ 的该片段的实际后缀满足守卫条件，
+只要 $t$ 处的两种终点搜索在所有能被 $B$ 整除且绝对值至多为 $w$ 的平移量下都保持不变。
+\end{lemma}
+
+\begin{proof}
+因为 $k=t+a$，其中 $a\in\mathcal H$ 是实际的偏移量，
+所以集合 $\mathcal O_k$ 包含 $t$。
+其余原点与 $t$ 之差都属于 $\mathcal H-\mathcal H$。
+由引理~\ref{schedule:margins}，它们的有界终点数据都位于首片段内部且在 $k$ 之后。
+候选后缀必须提供所有这些窗口。若它太短就拒绝，否则即便它提出的终点不正确，读到的也仍是这些窗口中的真实字母。
+
+先设 $\eta$ 的共同值是一个标记。由于 $t$ 是所考察的原点之一，这个值就是片段自身的 $q_0$，
+而参考终点检验要求 $q_0+L_{\rm tail}=b$。
+
+在剩下的情形中，所有小范围搜索都没有找到标记。设 $t_*$ 为参考原点。
+其种子与真正种子的起点间距小于 $w<d_\bullet$，
+两种子至少交叠 $K_\bullet-w>d_\bullet^2$ 个字母。
+因此由引理~\ref{marker:periodic}，它们的短周期延续完全相同。原字在两个种子上都与这一延续一致，
+因而在它们的并上也与之一致。若有一个种子较早结束，这种一致性仍持续到较晚结束的种子的末尾。所以，不论从哪一个种子之后开始，
+首次失配都在同一个位置。声称有更早的失配，会与上述一致性或真正的首次失配性质矛盾。声称有更晚的首次失配，则会越过真正的首次失配。
+因此，参考原点处的精确终点检验又一次强制确定了 $b$。现在 $\zeta$ 的共同值也强制确定了 $q$。若找到标记，
+就取真正的有界返回值，否则取共同的 $q_0$。
+
+反过来，从 $t$ 到 $\mathcal O_k$ 中任一成员的位移都能被 $B$ 整除，且绝对值小于 $w$。由假设的稳定性，
+每种搜索在该集合上都是常值。由裕量引理，实际后缀中的全部窗口都可用。共同返回一个标记时，真正的终点立即确定，未找到标记时，
+上述种子论证确定了共同的首次失配。因此，参考终点检验成功并给出真正的时钟锚点。
+\end{proof}
+
+现在可以在前缀与后缀的辅助数据真正相互独立的情况下使用时钟。即使两者提出的角色不同，
+守卫条件也能保证两个时钟自变量相加得到真正的总量 $\varphi(q-t)$。

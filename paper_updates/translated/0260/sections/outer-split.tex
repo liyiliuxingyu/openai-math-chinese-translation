@@ -1,0 +1,212 @@
+\section{第一次切分用时钟传递状态}
+\label{outer:section}
+
+现在可以利用切分安排和终点守卫条件对片段码 $E$ 作第一次切分。我们会先定义更新，再定义检验，
+使成功的选择无法改变片段执行的计算。更新是 $V$ 上的仿射映射，线性部分始终为原来的幺半群作用。
+在由内在性质确定的定义域 $D\subseteq E$ 之外要求检验完备，对 $E^*$ 上每一对成功检验都要求可靠。
+
+时钟使这样的可靠性成为可能。标签相同时，两个因子能够核验同一个前后一致的表证书。若标签不同，时钟只留下一个可能的有序对，
+我们选取仿射平移量来实现它指定的输入与输出。这个选择依据片段的实际时钟图作出，即便对没有切分可用的片段也要作出选择。
+
+本节始终以 $[s,b)$ 表示片段，$t=s+L$，
+锚点 $q_0,q$ 如第~\ref{episode:section}节所述。
+外层切分偏移量构成 $\mathcal H\subset B\mathbb Z$。所有查看都遵循该节确定的读取侧约定与拒绝约定。
+
+\subsection{例外域与全定义的仿射更新}
+
+定义 $Z(t)$ 表示 $\eta,\zeta$ 中至少有一个在下列集合上不为常值
+\[
+ \{t+v:v\in B\mathbb Z,\ |v|\le w\}.
+\]
+对位置 $Q$，令 $u=(Q-t)\bmod B$，取 $\{0,\ldots,B-1\}$ 中的元素为剩余类代表元。
+定义 $A_*(t,Q)$ 为以下三个条件的析取。
+\begin{enumerate}
+\item $\varphi(Q-t)\in W$。
+\item 存在某个 $0\le j\le g$ 及某个整数 $v$，
+满足 $|v|\le w_0$ 且 $f_j^u(t+v)\ne f_j^u(t)$。
+\item 对某个 $0\le j\le g$ 有 $f_j^u(t)=\bot$，
+但闭区间 $[z_j(t),z_j(t)+H_u+H_{\rm ext}]$ 中有内部标记。
+\end{enumerate}
+在第二个条件中，指标 $u$ 在平移 $t$ 时保持不变。搜索值是绝对位置，另约定 $\bot$ 只与 $\bot$ 相等。令
+\begin{equation}
+ D=\{e\in E: Z(t)\ \text{或}\ A_*(t,q)\}.
+ \label{outer:exceptional-domain}
+\end{equation}
+无须选取切分，片段本身便确定了这两个谓词。因此 $D$ 是固定语言。特别地，它并非由某种特定标签选择的失败来定义。
+同一个 $D$ 必须适用于每种输入状态及每对独立选取的标签。
+
+对 $A,C\in M$，记
+\begin{equation}
+ f_{A,C}(a_1,\ldots,a_g)\colon
+ v\longmapsto vA a_1\cdots a_g C.
+ \label{outer:product-table}
+\end{equation}
+这是从 $M^g$ 到 $\operatorname{End}_{\rm lin}(V)$ 的映射。对每个这样的映射，
+使用平移量表 $\beta_{f_{A,C}}$，它在引理~\ref{alg:shift-table}中已固定。
+我们如下定义 $F_e\colon V\to V$，其定义适用于\emph{每个}完整片段，包括 $D$ 中的每个片段。
+\begin{enumerate}
+\item 若 $\mathcal E_{\varphi(q-t)}$ 仅含一条非对角边 $\{(\alpha,\lambda)\}$，则置
+\begin{equation}
+      F_e(v)=vT_{s,b}+Y(\lambda)-X(\alpha)T_{s,b}.
+      \label{outer:off-diagonal-update}
+      \end{equation}
+\item 否则，置 $u=(q-t)\bmod B$。若至少一个 $f_j^u(t)$ 没有找到标记，
+则置 $F_e(v)=vT_{s,b}$。
+\item 在其余情形中，令 $l_j=f_j^u(t)$，
+其中 $0\le j\le g$。由前述安排，它们的次序为 $l_0<\cdots<l_g$。令
+\[
+      A=T_{s,l_0},\qquad C=T_{l_g,b},\qquad
+      d_i=T_{l_{i-1},l_i}\quad(1\le i\le g).
+      \]
+再置
+\begin{equation}
+      F_e(v)=v f_{A,C}(\mathbf d)+\beta_{f_{A,C}}(\mathbf d).
+      \label{outer:table-update}
+      \end{equation}
+\end{enumerate}
+这三种情形在每个片段上都恰好定义了一个映射。由时钟图的二择一性质，第一种情形没有歧义。其余情形用实际的剩余类和实际的标记数据，
+涵盖了所有包含于对角线的图，包括空图。在第三种情形中，$A d_1\cdots d_g C=T_{s,b}$，
+所以三个公式都具有同一个指定的线性部分。因此，$F_e$ 即便在 $D$ 上也是全定义且确定的，
+其定义没有用到 $M$ 中的消去律或逆元。
+
+\subsection{两个独立选取的标签}
+
+对每个 $x,y\in V$，通过对标签取有限并来定义语言 $P_x,Q_y$。前缀因子在 $[s,k)$ 上读取，
+后缀因子在 $[k,b)$ 上读取。这些位置在各自的相对坐标中描述检验，并不让任一因子得以读取另一个因子。
+
+每项前缀检验选择标签 $\alpha$，要求 $x=X(\alpha)$，选择一个形式符合该标签规定的切分点，并要求
+\begin{equation}
+                 \varphi(k-t)\in I_\alpha.
+ \label{outer:prefix-clock}
+\end{equation}
+每项后缀检验独立地选择标签 $\lambda$。它执行引理~\ref{episode:shared-end}的共同终点守卫条件，
+用到所有原点 $k-a$（$a\in\mathcal H$）。具体地说，
+两种终点搜索 $\eta,\zeta$ 在这些原点上各自都必须为常值。后缀必须恰在一个固定参考原点所规定的位置结束。
+所有必需的种子和查看数据都必须存在。记由此得到的时钟锚点为 $q$。后缀要求
+\begin{equation}
+ y=Y(\lambda),\qquad
+ \varphi(q-k)\in J_\lambda,\qquad
+ u(\lambda)=(q-k)\bmod B.
+ \label{outer:suffix-clock}
+\end{equation}
+字段 $u(\lambda)$ 是后缀标签的一部分。附加检验依赖于标签的形式，具体如下。
+
+\paragraph{主标签。} 主标签的字段为 $(j,u,A,C,\mathbf d_{-j},X,Y)$。它的前缀选择下列切分点之一
+\[
+                 k=t+c_j+aB,\qquad 0\le a<R.
+\]
+使用标签的固定指标 $u$，它要求各次边界搜索 $f_0^u(t),\ldots,f_{j-1}^u(t)$ 都找到标记。
+它对照切分点前缀一侧的区间，检验 $A$ 和列出的各乘积 $d_i$（$i<j$）。对 $a\in M$，
+用 $\mathbf d[j\leftarrow a]$ 表示将 $a$ 插入标签所列分量的第 $j$ 个位置所形成的元组。
+前缀还检验有限表证书
+\begin{equation}
+ X f_{A,C}(\mathbf d[j\leftarrow a])
+ +\beta_{f_{A,C}}(\mathbf d[j\leftarrow a])=Y
+ \qquad(a\in M).
+ \label{outer:main-certificate}
+\end{equation}
+该证书所用的字段就是标签的字段，并未对片段不可见的另一半作出假设。
+
+带有主标签 $(j,u,A,C,\mathbf d_{-j},X,Y)$ 的后缀要求，
+标号为 $j,\ldots,g$ 的各次搜索在使用这个固定的 $u$ 时都能找到标记，
+且每次搜索在以下所有原点处得到的绝对位置都相同
+\begin{equation}
+                  k-c_j-aB,\qquad 0\le a<R.
+ \label{outer:main-hypotheses}
+\end{equation}
+它用这些共同位置，对照后缀检验 $d_i$（$i>j$）和 $C$。
+在式~\eqref{outer:main-hypotheses}的每个原点处都要求进行每一次查看。只要有一次查看不可进行，
+就拒绝该后缀，不能舍去该原点。主切分点安排中读取侧的分离保证这些都是后缀上的检验，即使所用标签与配对前缀所选的标签不同也如此。
+
+\paragraph{周期标签。} 周期标签的字段为 $(j,u,m_p,X,Y)$，其中 $0\le j\le g$。它的前缀选择一个切分点
+\[
+ k=z_j(t)+H_u+L_{\rm lag}+aB,\qquad 0\le a<n d N_M,
+\]
+检验 $f_j^u(t)=\bot$，并检验 $m_p=T_{s,k}$。带有这个标签的后缀要求
+\begin{equation}
+                       Y=X m_p T_{k,b},
+ \label{outer:periodic-certificate}
+\end{equation}
+其中 $b$ 是共同终点守卫条件规定的后缀精确终点。后缀不假定独立选取的前缀标签与自己相同。
+
+这些规则完全确定了 $P_x$ 与 $Q_y$。标签、切分偏移量、表项和原点的所有选择都来自事先固定的有限集。特别地，
+式~\eqref{outer:main-certificate}中的全称证书是一项有限布尔检验。
+
+\subsection{任意成功检验对的正确性}
+
+\begin{proposition}[第一次切分]
+\label{outer:split}
+ 对上述全定义更新 $F_e$ 以及 $D\subseteq E$（见式~\eqref{outer:exceptional-domain}），
+语言 $P_x,Q_y$ 具有以下性质。
+\begin{enumerate}
+\item 对 $E^*$ 中的任意字，从该字开头开始的 $P_xQ_y$ 的一次匹配恰好读完它的首片段 $e$，
+且满足 $F_e(x)=y$。
+\item 对每个 $e\in E\setminus D$ 和每个 $x\in V$，$e$ 的某个切分点给出 $P_xQ_{F_e(x)}$ 的一次匹配。
+\end{enumerate}
+空字上没有匹配。
+\end{proposition}
+
+\begin{proof}
+\emph{可靠性。}设独立选取的标签 $\alpha,\lambda$ 见证了 $E^*$ 中某个字开头的一对成功检验。
+规定的前缀长度为正，对这样的非空字，前缀终止于严格位于其首片段内部的一个外层切分点。后缀所检查的原点中包含真正的原点。因此，
+即便两个标签提出了不同的形式或边界指标，引理~\ref{episode:shared-end}仍会强制确定真正的终点 $b$ 和时钟锚点 $q$。
+在空字上，正的前缀长度不可能匹配。
+
+现在，可以按实际的共同位置将时钟检验中的量相加，得到
+\[
+ \varphi(q-t)=\varphi(k-t)+\varphi(q-k)\in I_\alpha+J_\lambda.
+\]
+若图包含于对角线，则这条边迫使 $\alpha=\lambda$。由于 $k-t$ 能被 $B$ 整除，
+后缀的剩余类字段就是真实的 $u=(q-t)\bmod B$。对主标签，
+与其角色相应的假设式~\eqref{outer:main-hypotheses}中包含实际原点。
+前缀核验直至指标 $j-1$ 为止的各边界，后缀核验从指标 $j$ 起的各边界，两者共同核验 $A,C$ 和列出的每个区间乘积。
+因此所有实际边界都存在。将实际缺少的那个乘积代入全称证书式~\eqref{outer:main-certificate}，
+便得到 $F_e(x)=y$，这里用到式~\eqref{outer:table-update}。
+
+若相同的标签为周期标签，前缀就证实，按真实指标 $u$ 作的实际搜索没有找到标记。因此 $F_e$ 适用线性情形。
+已经核验的 $m_p=T_{s,k}$ 及后缀证书推出
+\[
+ y=xm_pT_{k,b}=xT_{s,b}=F_e(x).
+\]
+当时钟图为空时，上述两种成功情形都不可能出现。
+
+若图只含一条非对角边，则成功的一对必定恰为该边。
+两项独立的状态检查说明 $x=X(\alpha)$ 及 $y=Y(\lambda)$。
+式~\eqref{outer:off-diagonal-update}的定义正是为了使等式 $F_e(x)=y$ 成立。
+它们的其他字段无须一致。至此已穷尽所有成功检验对，可靠性得证。
+
+\emph{完备性。}固定 $e\in E\setminus D$ 及任意输入 $x\in V$。由 $Z(t)$ 的否定可知，
+每个安排好的外层切分点都满足共同终点守卫条件。置 $u=(q-t)\bmod B$。
+由于 $\varphi(q-t)\notin W$，
+每个标签 $\alpha$ 都有一个半径为 $\rho$ 的球包含在 $I_\alpha\cap(\varphi(q-t)-J_\alpha)$ 中，
+且时钟图是整条对角线。我们必须找出一个字母检验和证书都正确的标签，以及一个落入其球的切分点。
+
+若所有搜索 $f_i^u(t)$ 都找到标记，取相应的真实乘积 $A,C,\mathbf d$。由平移量表引理，
+存在一个对于这个元组和输入可以略去的坐标 $j$。在主标签中填入这些真实字段，并取 $X=x$，$Y=F_e(x)$。
+于是它的全称证书成立。在相应各主切分点处，时钟值为
+\[
+ \varphi(c_j)+\varphi(aB),\qquad 0\le a<R,
+\]
+这是固定网的一个平移，所以有一个切分点落入其球。在该切分点处，与这一角色相应的每个备选原点都形如 $t+(a-a')B$，
+位移的绝对值小于 $w_0$。在 $\neg A_*(t,q)$ 中关于稳定性的部分，固定 $u$ 就能使所需的后续标记位置相同。
+余下的检验是核对相应读取侧的实际乘积。因此主标签检验对成功。
+
+若某个 $f_j^u(t)$ 未找到标记，记 $z=z_j(t)$。
+由 $\neg A_*(t,q)$ 的最后一部分，$[z,z+H_u+H_{\rm ext}]$ 中没有标记。
+引理~\ref{schedule:periodic-cuts}给出周期 $d'<d$ 和切分点
+\begin{equation}
+ k_a=k_0+a d'N_MB,\qquad 0\le a<n,\qquad
+ k_0=z+H_u+L_{\rm lag},
+ \label{outer:periodic-progression}
+\end{equation}
+各切分点处的前缀乘积有共同的值 $m_p$。选择周期标签，
+其字段为上述 $j,u,m_p$ 以及 $X=x$，$Y=xT_{s,b}=F_e(x)$。
+整个等差数列用的是同一个标签，$m_p$ 的常值性由幺半群中幂的最终周期性得到，无须消去较早的因子。同一引理说明，
+其时钟值遍历完整时钟像的一个平移，因而包含固定网的一个平移。故有一个值落入这个标签的球内。由滞后量条件，
+核实标记缺失所需的查看都在切分点之前。后缀证书 $Y=Xm_pT_{k_a,b}$ 由 $m_pT_{k_a,b}=T_{s,b}$ 得到。
+共同终点守卫条件已经成立。这就对每个输入 $x$ 证明了周期情形的完备性。
+\end{proof}
+
+现在已经在整个 $E$ 上建立了第一次切分所需的条件，并为跳过的片段保留了同样的更新 $F_e$。为完成序列计算，
+还须处理 $D^*$。定义例外域的谓词原本是时钟构造的障碍，现在将用作更早的模板切分点处的原点见证。下一节证明，在整个模板范围内，
+这个见证通常是唯一的。
