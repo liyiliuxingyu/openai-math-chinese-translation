@@ -1,0 +1,235 @@
+\section{齐次深度五电路的秩}
+\label{sec:circuits}
+
+现在用电路的大小来估计秩度量的上界。无论将哪 $k$ 个矩阵层分给 $V$，论证都一致适用。
+第一步只用各因子的次数给出乘积的秩上界。然后，若某个中间层加法门的次数较大，就将它展开，显出下方各个线性形式的乘积。
+
+\begin{proposition}
+\label{prop:circuit}
+存在绝对常数 $C>0$ 和 $n_0$，具有如下性质。对 $n\ge n_0$，
+使用式~\eqref{eq:parameters}中的参数，并任意划分矩阵层，使 $k$ 层属于 $V$，$m$ 层属于 $U$。
+设 $K$ 为域，$g\in K[V,U]$ 为 $n$ 次齐次多项式，
+由语法齐次的 $\Sigma\Pi\Sigma\Pi\Sigma$ 电路计算，该电路的大小为 $S$。则
+\[
+ R(g)\le 2S^2D\exp(C\sqrt n)\,n^{-\sqrt n/100}.
+\]
+\end{proposition}
+
+本节所有阈值都吸收到同一个绝对常数 $n_0$ 中，它与域、电路以及划分无关。我们只用到引理~\ref{lem:parameters}中的参数估计。
+
+\subsection{乘积与中间维数}
+
+对正整数 $e$，定义
+\[
+ H_e=\sum_{i=0}^{e}q^{|i-\lambda e|}.
+\]
+这些量计入了一个乘积中双次数的全部可能选择。
+
+量 $H_e$ 使用的整数次数偏差与 Amireddy、Garg、Kayal、Saha 和 Thankey 的剩余量方法~\cite[定义~2.1 和引理~3.1]{AmireddyGargKayalSahaThankey2022Full}相同。
+这里，这些偏差控制微分与乘法算子分解所经过的中间齐次空间的维数。
+
+\begin{lemma}
+\label{lem:product-rank}
+设 $K$ 为域，$Q_1,\ldots,Q_r\in K[V,U]$ 为齐次多项式，
+其次数分别为正整数 $e_1,\ldots,e_r$，且 $\sum_{j=1}^r e_j=n$。则
+\[
+ R\left(\prod_{j=1}^r Q_j\right)
+ \le 2D\prod_{j=1}^r H_{e_j}.
+\]
+\end{lemma}
+
+\begin{proof}
+将每个因子分解成各个双次数分量。它们的乘积中用于定义秩度量的分量为
+\[
+ \left(\prod_{j=1}^r Q_j\right)_{[k,m]}
+ =\sum_{\substack{0\le i_j\le e_j\ (1\le j\le r)\\
+                   \sum_j i_j=k}}
+   \prod_{j=1}^r (Q_j)_{[i_j,e_j-i_j]}.
+\]
+固定此求和中的一种赋值，置 $\delta_j=i_j-\lambda e_j$。由于 $\lambda n=k$，
+有 $\sum_j\delta_j=0$。以 $\partial_V$ 和 $U$ 代换得到的算子可交换，
+故可先应用满足 $\delta_j>0$ 的因子。记它们的总双次数为
+\[
+ I=\sum_{\delta_j>0}i_j,
+ \qquad J=\sum_{\delta_j>0}(e_j-i_j).
+\]
+所得中间空间为 $\HH_V(a-I)\otimes\HH_U(b+J)$。由于 $I\le k\le a$，它有良好定义，
+另外还有 $J\le m$。该空间的维数给出这一项所贡献的秩的上界，即便正偏差的集合为空时也如此。
+
+相邻二项式系数的比值给出
+\begin{align*}
+ \frac{h(v,a-I)}{h(v,a)}
+ &=\prod_{t=0}^{I-1}\frac{a-t}{a+v-1-t}
+ \le\left(\frac{a}{a+v-1}\right)^I,\\
+ \frac{h(u,b+J)}{h(u,b)}
+ &=\prod_{t=1}^{J}\frac{b+u+t-1}{b+t}
+ \le\left(\frac{b+u}{b}\right)^J
+ =\beta^{-J}.
+\end{align*}
+第一个不等式成立是因为 $x/(x+v-1)$ 在 $x>0$ 时单调不减。由于 $\beta\ge\alpha^\rho$，由这些不等式可得
+\begin{equation}
+\label{eq:intermediate-dimension}
+ \frac{h(v,a-I)h(u,b+J)}{D}
+ \le \alpha^{I-\rho J}
+       \left(1-\frac1{a+v}\right)^{-I}
+ \le 2\alpha^{I-\rho J}.
+\end{equation}
+最后一个界对 $I\le n$ 一致成立，因为 $a+v=\Theta(n^3)$。比值公式中的空积等于 1。
+
+利用 $\lambda=\rho/(1+\rho)$ 和 $\sum_j\delta_j=0$，得到
+\[
+ I-\rho J
+ =(1+\rho)\sum_{\delta_j>0}\delta_j
+ =\frac{1+\rho}{2}\sum_j|\delta_j|.
+\]
+由于 $q=\alpha^{(1+\rho)/2}$，固定赋值所贡献的秩至多为
+\[
+ 2D\prod_j q^{|i_j-\lambda e_j|}.
+\]
+由秩的次可加性可以将这些上界相加。去掉约束 $\sum_j i_j=k$ 会使所得非负和增大或不变，
+并使之分解为 $2D\prod_jH_{e_j}$。在整个过程中，为零的双次数分量贡献的秩都是零。
+\end{proof}
+
+\subsection{次数取整数的代价}
+
+乘积估计之所以有效，是因为 $\lambda e$ 通常与整数相隔一段距离。较小的偶数次数尤其需要小心处理。
+它们对应的间距可能趋于零，所以若每个因子都有常数损失，代价就会过大。我们将估计它们合在一起的总误差。
+
+置
+\[
+ d_e=\dist(\lambda e,\Z),\qquad t_0=\frac{n}{4s}.
+\]
+\begin{lemma}
+\label{lem:degree-estimates}
+对每个整数 $e\ge1$，有
+\begin{equation}
+\label{eq:nearest-integer-bound}
+ H_e\le q^{d_e}\bigl(1+4q^{1-2d_e}\bigr)\le5.
+\end{equation}
+若 $1\le e<t_0$，则
+\begin{equation}
+\label{eq:low-degree-distances}
+ d_e=
+ \begin{cases}
+   se/(2n),&e\text{ 为偶数},\\
+   1/2-se/(2n),&e\text{ 为奇数},
+ \end{cases}
+ \qquad d_e\ge\frac{se}{2n}.
+\end{equation}
+在这一范围内，奇数次数满足 $H_e\le q^{d_e/2}$，而偶数次数满足
+\begin{equation}
+\label{eq:even-degree-bound}
+ H_e\le q^{d_e}\exp\bigl(4q^{1-se/n}\bigr).
+\end{equation}
+存在绝对常数 $C_1$，使得对任何有限正整数列 $e_1,\ldots,e_r$，只要满足 $\sum_j e_j\le n$，都有
+\begin{equation}
+\label{eq:even-corrections}
+ \sum_{\substack{j:\ e_j<t_0\\ e_j\text{ 为偶数}}}
+ q^{1-se_j/n}\le C_1\sqrt n.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+将定义 $H_e$ 的和扩大到所有整数。除去与 $\lambda e$ 最近的一个整数所对应的项，
+其余各项的和至多为 $2q^{1-d_e}/(1-q)$。即使最近的整数不唯一，这个结论仍成立。由于 $q\le1/2$，
+可得式~\eqref{eq:nearest-integer-bound}中的第一个不等式。
+第二个不等式则由 $0\le d_e\le1/2$ 及 $0<q<1$ 得到。
+
+对 $e<t_0$，写成
+\[
+ \lambda e=\frac e2-\frac{se}{2n},
+ \qquad 0<\frac{se}{2n}<\frac18.
+\]
+于是，最近的整数为 $e/2$（若 $e$ 为偶数）或 $(e-1)/2$（若 $e$ 为奇数）。
+这就证明了式~\eqref{eq:low-degree-distances}。若 $e$ 为奇数，则有 $d_e\ge3/8$。
+由 $q\le n^{-2/5}$，有
+\[
+ q^{-d_e/2}\ge n^{d_e/5}\ge n^{3/40}\ge5
+\]
+这里已适当增大 $n_0$。因此 $H_e\le5q^{d_e}\le q^{d_e/2}$。若 $e$ 为偶数，
+则将 $2d_e=se/n$ 代入式~\eqref{eq:nearest-integer-bound}并利用 $1+x\le\exp(x)$ 就得到式~\eqref{eq:even-degree-bound}。
+
+还须把这些偶数次数造成的误差加起来。增大 $n_0$ 使 $t_0>2$，并对实数 $z\in[2,t_0]$ 定义
+\[
+ f(z)=\frac{q^{1-sz/n}}{z}.
+\]
+其对数为凸函数，因为 $(\log f)''(z)=1/z^2>0$。
+所以 $f(z)\le\max\{f(2),f(t_0)\}$。
+利用关于 $q$ 的精确估计（引理~\ref{lem:parameters}），得
+\[
+ f(2)
+ =\frac12 n^{-1/2}
+   \exp\bigl(O(s\log n/n+1/a)\bigr)
+ =O(n^{-1/2}).
+\]
+在另一端点，由 $s\le\sqrt n$ 和 $q\le2n^{-1/2}$ 得
+\[
+ f(t_0)=\frac{4s}{n}q^{3/4}=O(n^{-7/8}).
+\]
+因此，对所有较小的偶数次数，一致地有 $q^{1-se/n}\le C_1e/\sqrt n$。
+求和并利用 $\sum_j e_j\le n$，即证式~\eqref{eq:even-corrections}。
+\end{proof}
+
+这些估计控制了各因子次数均低于 $t_0$ 的乘积，而不论系数如何。若某个因子的次数至少为 $t_0$，则通过底层展开，
+这个因子会提供许多个线性因子。
+
+\subsection{从门到乘积}
+
+\begin{proof}[命题~\ref{prop:circuit}的证明]若 $g=0$，结论立即成立。否则，
+其输出的形式次数为 $n$。事实上，对门作归纳可知，在形式次数为 $d$ 的齐次门处，每个非零的输出多项式都是 $d$ 次齐次的。
+
+我们先确切说明电路各层给出了什么。由于每个底层加法门的所有叶节点输入形式次数相同，它算出的要么是齐次线性形式，要么是标量。因此，
+形式次数为 $e>0$ 的下层乘法门计算的是一个标量乘以恰有 $e$ 个齐次线性形式出现的乘积。零次因子都吸收到该标量中。
+一旦有一个因子为零，整个乘积就为零，可以舍去它的贡献。无须给计算结果为零的门另行赋予不同的形式次数。
+
+无论是中间层的加法门还是输出加法门，都可以将来自同一前驱门的重复连线合并，做法是将其标量系数相加。不同的前驱至多有 $S$ 个。
+因此，$g$ 是至多 $S$ 个形如下式的乘积的标量倍之和
+\begin{equation}
+\label{eq:circuit-product-form}
+ G=\prod_{j=1}^{r}Q_j,
+ \qquad \deg Q_j=e_j\ge1,\qquad \sum_j e_j=n,
+\end{equation}
+而每个 $Q_j$ 是至多 $S$ 项之和，每一项都是 $e_j$ 个齐次线性形式之积的标量倍。上层中为零的项已舍去，
+余下各项的零次因子都已吸收到系数中。若允许空和或空积，它们的贡献也只是零或一个标量，处理方式相同。
+
+式~\eqref{eq:circuit-product-form}中乘法门的输入按重数计算，重复使用一个门就产生重复因子。
+它们的正次数之和为 $n$，所以 $r\le n$。共享子电路不影响各加法门不同前驱数的上界。特别地，这种描述既不计入连线的代价，
+也不对线性形式的支集作任何限制。
+
+先设对每个指标都有 $e_j<t_0$。由式~\eqref{eq:low-degree-distances}得
+\[
+ \sum_j d_{e_j}\ge\frac{s}{2n}\sum_j e_j=\frac s2.
+\]
+应用引理~\ref{lem:product-rank}和引理~\ref{lem:degree-estimates}，
+对偶数次数将 $q^{d_{e_j}}$ 放宽为 $q^{d_{e_j}/2}$。
+偶数次数的总修正因子至多为 $\exp(4C_1\sqrt n)$。于是
+\begin{equation}
+\label{eq:all-low-product}
+ R(G)\le2D\exp(4C_1\sqrt n)q^{s/4}
+ \le2D\exp(4C_1\sqrt n)n^{-\sqrt n/20},
+\end{equation}
+这里用到了 $q\le n^{-2/5}$ 和 $s\ge\sqrt n/2$。
+
+现在设有一次出现的因子的次数为 $e\ge t_0$。只对这一次出现使用其中间层加法门作展开，得到至多 $S$ 个乘积，
+每个都是 $e$ 个齐次线性形式的乘积。其余因子都保持不展开。即使同一个门还在其他位置出现，那些位置也不展开。也就是说，
+在 $Q^h$ 中只展开一次出现，其余 $h-1$ 次出现都不展开。
+
+在所得的每个乘积中，新出现的 $e$ 个线性因子贡献 $H_1^e\le q^{\lambda e/2}$（在引理~\ref{lem:product-rank}的估计中），
+因为 $d_1=\lambda$ 且 $1<t_0$。其余因子中，至多有 $n/t_0=4s$ 个因子的次数至少为 $t_0$，
+相应的 $H$ 因子每个至多为 5。余下较小的奇数次数的贡献至多为 1。对于余下较小的偶数次数，
+贡献至多为 $\exp(4C_1\sqrt n)$，这里已去掉有利的 $q$ 的幂。所以利用秩对上述展开的次可加性得到
+\begin{align}
+\label{eq:one-high-product}
+ R(G)
+ &\le2SD\,5^{4s}\exp(4C_1\sqrt n)q^{\lambda t_0/2}\notag\\
+ &\le2SD\,5^{4s}\exp(4C_1\sqrt n)n^{-3\sqrt n/160}.
+\end{align}
+最后一步中，由 $q\le n^{-2/5}$ 以及 $\lambda\ge3/8$、$t_0\ge\sqrt n/4$ 推出 $\lambda t_0/5\ge3\sqrt n/160$。
+
+因为 $5^{4s}\le\exp(4\log(5)\sqrt n)$，
+所以式~\eqref{eq:all-low-product}与式~\eqref{eq:one-high-product}都不超过
+\[
+ 2SD\exp(C\sqrt n)n^{-\sqrt n/100}
+\]
+其中 $C$ 是绝对常数。乘以非零标量不改变秩，乘以零得到的秩为零。将至多 $S$ 个上层乘法门的贡献加起来即证命题。
+\end{proof}
