@@ -1,0 +1,147 @@
+\section{噪声敏感度与不可知学习}
+\label{sec:consequences}
+
+影响度界有两个推论，它们不依赖于证明该界所用的加权分次。利用随机分桶，可以将这一界从翻转单个坐标的情形推广到独立噪声的情形。
+再利用这种噪声作光滑化，得到低次多项式逼近，进而通过 $L_1$ 回归得到一个不可知学习算法。
+
+\subsection{噪声敏感度}
+
+对 $0\le\eta\le1/2$，定义噪声敏感度 $\operatorname{NS}_{\eta}(f)=\Prb\{f(X)\ne f(Y)\}$，
+其中 $X$ 在立方体上均匀分布，$Y$ 则是把 $X$ 的每个坐标独立地以概率 $\eta$ 翻转所得的点。
+
+\begin{corollary}[布尔噪声敏感度]
+\label{cor:noise-sensitivity}
+ 设 $n\ge1$ 和 $d\ge0$ 为整数。若 $f=\sgn(p)$ 在 $\{-1,1\}^n$ 上成立，
+其中 $p$ 为次数至多为 $d$ 的实多项式，且 $\sgn(0)=1$，则
+\[
+ \operatorname{NS}_{\eta}(f)\le C d\sqrt\eta
+ \qquad(0<\eta\le1/2),
+\]
+ 其中 $C$ 是绝对常数。
+\end{corollary}
+
+\begin{proof}
+ 常函数的噪声敏感度为零。对整数 $q\ge2$，
+使用 Diakonikolas、Raghavendra、Servedio 和 Tan 的随机分桶归约~\cite[第~7.1 节式~(14)]{DRST2014}。
+独立均匀地选取符号 $a_i$，并独立均匀地选取桶 $b(i)\in\{1,\ldots,q\}$，令
+\[
+ g(z)=f(a_1z_{b(1)},\ldots,a_nz_{b(n)}),
+ \qquad z\in\{-1,1\}^q.
+\]
+ 对代入后的多项式作多重线性化，保持它在立方体上的取值（包括零值）不变，且所得次数至多为 $\min(d,q)$。因此，
+由定理~\ref{thm:main} 得 $I(g)\le8d\sqrt q$。若代入后得到常函数，则其贡献为零。
+
+相互独立地均匀选取 $z\in\{-1,1\}^q$ 和 $J\in\{1,\ldots,q\}$。
+置 $X_i=a_i z_{b(i)}$ 及 $Y_i=X_i(-1)^{\mathbf1_{\{b(i)=J\}}}$。
+给定 $J$ 时，翻转指示变量是参数为 $1/q$ 的相互独立的 Bernoulli 随机变量，且其联合分布不依赖于 $J$。
+给定 $b,J,z$ 时，随机符号使 $X$ 均匀分布，因而 $X$ 与翻转向量独立。
+所以 $(X,Y)$ 恰好服从噪声率为 $1/q$ 的噪声分布。
+由于将 $z$ 换成 $z^{\oplus J}$ 就得到 $Y$，先对 $z,J$ 取平均便得
+\[
+ \operatorname{NS}_{1/q}(f)=\frac{\E_{a,b}I(g)}q
+ \le\frac{8d}{\sqrt q}.
+\]
+
+本节余下部分的 Fourier 系数与 $L_1,L_2$ 范数均用立方体上的均匀概率测度归一化。
+特别地，$\widehat f(S)=\E[f(X)\chi_S(X)]$，并且
+\[
+ \operatorname{NS}_{\eta}(f)
+ =\frac12\sum_{S\subseteq[n]}
+ \bigl(1-(1-2\eta)^{|S|}\bigr)\widehat f(S)^2.
+\]
+ 这个表达式在 $0\le\eta\le1/2$ 上单调不减。取 $q=\lfloor1/\eta\rfloor$，
+于是 $\eta\le1/q\le1/2$ 且 $q\ge1/(2\eta)$，就以常数 $C=8\sqrt2$ 证明了断言。
+\end{proof}
+
+作为比较，Kane 证明，标准高斯噪声下的噪声敏感度为 $O(d\sqrt\varepsilon)$，隐含常数为绝对常数。
+该界适用于次数为 $d$ 的多项式阈值函数~\cite[定理~1]{Kane2011}。
+这里 $0<\varepsilon\le1$，
+一对输入为 $X$ 和 $(1-\varepsilon)X+\sqrt{2\varepsilon-\varepsilon^2}\,Z$，
+其中 $X,Z$ 是独立的标准高斯向量。他的证明计算沿高斯旋转发生的符号变化次数。
+推论~\ref{cor:noise-sensitivity} 对布尔立方体上各坐标独立翻转的情形给出了对次数和噪声率的同样依赖关系。
+
+\subsection{不可知学习}
+
+在不可知学习中，标签可以是任意的。目标是使预测表现接近给定函数类中最优的函数。
+我们采用 Kalai、Klivans、Mansour 和 Servedio 的 $L_1$ 多项式回归方法~\cite{KKMS2008}。
+文献~\cite[第~8 节]{DRST2014} 已将该方法用于多项式阈值函数。
+
+\begin{corollary}[边际分布均匀的不可知学习]
+\label{cor:agnostic-learning}
+ 设 $n,d\ge1$ 为整数，令 $\mathcal C_{n,d}$ 为形如 $\sgn(p)$ 的函数组成的类，
+其定义域为 $\{-1,1\}^n$，并且 $\deg p\le d$。
+设 $D$ 是 $\{-1,1\}^n\times\{-1,1\}$ 上第一边际分布均匀的任意分布，并置
+\[
+ \mathrm{OPT}=\min_{f\in\mathcal C_{n,d}}\Prb_{(X,Y)\sim D}\{f(X)\ne Y\}.
+\]
+ 存在绝对常数 $A$，使得对 $0<\alpha,\delta<1$，有一个学习算法使用从 $D$ 独立抽取的带标签样本，
+以至少 $1-\delta$ 的概率返回一个布尔假设 $h$，满足
+\[
+ \Prb_{(X,Y)\sim D}\{h(X)\ne Y\}\le\mathrm{OPT}+\alpha.
+\]
+ 它的运行时间和样本量都是 $(n+1)^k$、$1/\alpha$ 和 $\log(1/\delta)$ 的多项式量级，其中
+\[
+ k=\min\left\{n,\left\lceil A d^2\alpha^{-2}\log(4/\alpha)\right\rceil\right\}.
+\]
+ 对标签不作限制，且 $h$ 无须属于 $\mathcal C_{n,d}$。
+\end{corollary}
+
+\begin{proof}
+ 我们先构造 $L_1$ 逼近，所要逼近的是任意给定的 $f\in\mathcal C_{n,d}$。
+对 $0<\eta<1/2$ 和 $\rho=1-2\eta$，噪声算子为
+\[
+ T_\rho f=\sum_{S\subseteq[n]}\rho^{|S|}\widehat f(S)\chi_S.
+\]
+ 等价地，$T_\rho f(x)$ 是函数 $f$ 在施加了噪声率为 $\eta$ 的独立噪声之后的期望值，
+这里的输入点为 $x$。由于 $f$ 为布尔函数，且 $T_\rho f$ 的值落在 $[-1,1]$ 中，
+逐点有 $|f-T_\rho f|=1-fT_\rho f$。因此，
+由推论~\ref{cor:noise-sensitivity}，取 $C=8\sqrt2$，可得
+\[
+ \norm{f-T_\rho f}_1=2\operatorname{NS}_\eta(f)\le2Cd\sqrt\eta.
+\]
+ 取 $\eta=(\alpha/(8Cd))^2$ 及 $K=\lceil\log(4/\alpha)/(2\eta)\rceil$。
+令 $q$ 为 $T_\rho f$ 截断到次数至多为 $\min(K,n)$ 的 Fourier 展开式。若 $K<n$，
+则由 Parseval 恒等式得到
+\[
+ \norm{T_\rho f-q}_1\le\norm{T_\rho f-q}_2
+ \le\rho^{K+1}\le e^{-2\eta(K+1)}\le\alpha/4;
+\]
+ 若 $K\ge n$，则截断误差为零。第一项误差也至多为 $\alpha/4$，故
+\begin{equation}\label{eq:learning-approximation}
+ \norm{f-q}_1\le\alpha/2.
+\end{equation}
+ 取 $A=32C^2$，则在推论的陈述中有 $\min(K,n)=k$。
+
+为完整起见，下面说明这个直接得到的 $L_1$ 估计如何用于文献~\cite[定理~5 的证明]{KKMS2008} 的回归论证。
+使用 $M=\sum_{j=0}^k\binom nj\le(n+1)^k$ 个次数至多为 $k$ 的特征标作为特征。
+在训练样本 $Z$（大小为 $m$）上，通过最小化经验绝对损失，拟合一个以这些特征为变量的多项式 $P$，
+再选取 $t\in[-1,1]$ 使 $h=\sgn(P-t)$ 的经验误差最小。拟合是一个线性规划问题，
+阈值可通过对拟合值排序求出。用 $\widehat{\E}_Z$ 和 $\widehat{\operatorname{err}}_Z$ 表示经验均值与经验误差。
+若均匀随机选取阈值，则误差的期望至多为绝对损失的一半，故使经验误差最小的阈值满足
+\[
+ \widehat{\operatorname{err}}_Z(h)
+ \le\tfrac12\widehat{\E}_Z|Y-P(X)|
+ \le\tfrac12\widehat{\E}_Z|Y-q(X)|.
+\]
+ 选取一个最优的 $f\in\mathcal C_{n,d}$ 及其固定的逼近多项式 $q$。
+由三角不等式和式\eqref{eq:learning-approximation} 推出 $\E_Z\widehat{\operatorname{err}}_Z(h)\le\mathrm{OPT}+\alpha/4$。
+把 $M$ 个特征标作为坐标，这些假设就是相应特征空间中的半空间，因此其 VC 维至多为 $M+1$。利用通常的期望一致泛化界，
+如文献~\cite[定理~5 的证明]{KKMS2008} 中所做的那样，
+可以使 $\E_Z\operatorname{err}_D(h)\le\mathrm{OPT}+3\alpha/8$ 成立，
+只须令 $m$ 为 $M$ 和 $1/\alpha$ 的多项式量级。
+
+对非负随机变量 $\operatorname{err}_D(h)$ 应用 Markov 不等式。
+由于 $\mathrm{OPT}\le1$ 且 $\alpha<1$，有
+\[
+ \Prb_Z\{\operatorname{err}_D(h)>\mathrm{OPT}+\alpha/2\}
+ \le\frac{\mathrm{OPT}+3\alpha/8}{\mathrm{OPT}+\alpha/2}
+ \le1-\alpha/12.
+\]
+ 因而一次试验成功的概率至少为 $\alpha/12$。
+独立重复 $r=\lceil(12/\alpha)\log(2/\delta)\rceil$ 次。
+以至少 $1-\delta/2$ 的概率，某个候选假设的误差满足这一界。
+另取一个大小为 $\lceil8\alpha^{-2}\log(4r/\delta)\rceil$ 的独立验证样本，
+由 Hoeffding 不等式和并事件上界可知，对所有 $r$ 个误差的估计都与真值相差至多 $\alpha/4$，
+例外情形的概率至多为 $\delta/2$。因此，选取验证得分最好的假设，
+得到的误差至多为 $\mathrm{OPT}+\alpha$。所有训练、回归、重复试验和验证的开销都满足所述多项式界。
+\end{proof}
