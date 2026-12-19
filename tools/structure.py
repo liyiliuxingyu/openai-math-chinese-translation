@@ -82,8 +82,10 @@ def math_tokens(s):
         note = s[start:j]
         # "a unit" is prose in a local equation. Preserve standalone a
         # and every variable inside inline math (including $a$).
-        # 0255–0256. The two WL checks separately enforce the full bilingual conditions.
-        if note.strip() in {r"on a horizontal edge in row $i$ at type $t$",
+        # 0255–0257. The WL checks separately enforce the full bilingual conditions.
+        if note.strip() in {r"for a horizontal in row \(i\) at type \(t\)",
+                            r"for a vertical on \(\ell=tu\)", "is a vector space",
+                            r"on a horizontal edge in row $i$ at type $t$",
                             r"on a vertical edge of link $\ell=tu$",
                             r"when $B$ is a square in row $i$ on link $\ell$.",
                             r"for a horizontal edge in row $i$ at type $t$",
@@ -257,6 +259,97 @@ def fourier_sectors(diagram):
     if (diagram.count("{坐标对}") != 2 or diagram.count("{单点}") != 2
             or "{打包}" not in diagram or r"宽度均形如 $2^k$" not in diagram):
         raise ValueError("Fourier sector legend changed")
+
+
+def variable_wl_annotations(source, translated):
+    """0257. Match all port glosses, consistency polarity and complete diagrams."""
+    labels = {
+        ', port ': '，端口 ',
+        'for every ': '对每个 ',
+        'the instance is consistent': '实例一致',
+        'source type': '源类型',
+        'destination type': '目标类型',
+        ' for each true input port ': ' 对每个取值为真的输入端口 ',
+        'each coordinate image': '每个坐标的像',
+        ' is real': ' 是实际类型',
+        ' is internal to the wire of ': ' 是下列模式的导线的内部类型：',
+        'whenever ': '只要 ',
+        'for a horizontal in row \\(i\\) at type \\(t\\)': '对第 \\(i\\) 行类型 \\(t\\) 处的水平边',
+        'for a vertical on \\(\\ell=tu\\)': '对 \\(\\ell=tu\\) 上的竖直边',
+        'or': '或',
+        'on every support link ': '对支集中的每个连接段 ',
+        ' is a vector space': ' 是向量空间',
+        'to': '与',
+        'Duplicator wins on \\(W^0,W^1\\) with \\(K\\) slots': '复制者在 \\(W^0,W^1\\) 上用 \\(K\\) 个槽获胜',
+        ' does not accept ': ' 不接受 ',
+        'the circuit has no true terminal test': '电路没有取值为真的末端检验门',
+        'the scalar-image instance is consistent': '标量像实例一致',
+    }
+    locators = {
+        'Section~2.2 and Theorem~1': '第~2.2 节和定理~1',
+        'Sections~3--4': '第~3--4 节',
+        'Theorem~1.1': '定理~1.1',
+        'Theorem~5.2 and Corollary~6.5': '定理~5.2 和推论~6.5',
+        'Theorem~5 and the preceding question, p.~82:3': '定理~5 及其前的问题，第~82:3 页',
+        'Theorem~19': '定理~19',
+        'Sections~4 and~6': '第~4 节和第~6 节',
+        'Definition~4': '定义~4',
+        'author manuscript, Lemma~14 and Section~5.4': '作者手稿，引理~14 和第~5.4 节',
+        'Section~5': '第~5 节',
+        'Section~3': '第~3 节',
+    }
+    diagram = {
+        'one square in row \\(i\\)\\\\[3pt]on the link \\(\\ell=tu\\)': '第 \\(i\\) 行的一个方块\\\\[3pt]所在连接段为 \\(\\ell=tu\\)',
+        'deleted': '已删',
+        'block \\(B\\)': '块 \\(B\\)',
+        'block \\(C\\)': '块 \\(C\\)',
+        'proper\\\\spine': '非零通道的\\\\脊路径顶点',
+        'leaf \\(z\\)': '叶 \\(z\\)',
+        'leaf \\(w\\)': '叶 \\(w\\)',
+        'prefix\\\\path': '前缀\\\\路径',
+        'equality\\\\matching': '等值\\\\匹配',
+        'Starting ring': '起始环',
+        'All squares marked': '所有方块均已标记',
+        'Ending ring': '终止环',
+        'replace\\\\row by row': '逐行\\\\替换',
+        'First phase: keep \\(\\alpha_i\\) on the \\(t\\)-horizontal': '第一阶段，保持 \\(\\alpha_i\\)（\\(t\\) 侧水平读数）',
+        'Second phase: keep \\(\\beta_i\\) on the \\(u\\)-horizontal': '第二阶段，保持 \\(\\beta_i\\)（\\(u\\) 侧水平读数）',
+        'place \\(B_i\\)': '放置 \\(B_i\\)',
+        'place \\(U_i\\)': '放置 \\(U_i\\)',
+        'discard \\(T_i\\)': '撤去 \\(T_i\\)',
+        'discard \\(B_i\\)': '撤去 \\(B_i\\)',
+        '\\(\\count\\) occupied': '\\(\\count\\) 槽已占用',
+        '$c=\\operatorname{col}(v)$ edges': '$c=\\operatorname{col}(v)$ 条边',
+        'private color path': '专属颜色路径',
+        'edge for \\(vw\\)': '对应于 \\(vw\\) 的边',
+        'neighbor gadget\\\\cropped': '相邻构件\\\\仅示局部',
+    }
+    text = re.compile(r"\\text\{([^{}]*)\}")
+    try:
+        expected = text.sub(lambda m: r"\text{" + labels[m[1]] + "}", source)
+    except KeyError as exc:
+        raise ValueError("Unknown WL equation annotation") from exc
+    old = r"\text{ 是下列模式的导线的内部类型：}e"
+    new = r"\text{ 是模式 }e\text{ 的导线的内部类型}"
+    expected = expected.replace(old, new)
+    if expected.count(new) != translated.count(new) or text.findall(expected) != text.findall(translated):
+        raise ValueError("Variable-dimension WL equation text changed")
+    cites = re.compile(r"\\citep\[([^\]]*)\]\{([^{}]+)\}")
+    if [(locators.get(" ".join(x.split())), k) for x, k in cites.findall(source)] != cites.findall(translated):
+        raise ValueError("Variable-dimension WL citation changed")
+
+    def localize(match):
+        tex = match[0]
+        for en, zh in diagram.items():
+            tex = tex.replace(en, zh)
+        return tex
+
+    localized = TIKZ.sub(localize, source)
+    if TIKZ.findall(localized) != TIKZ.findall(translated):
+        raise ValueError("Variable-dimension WL diagram changed")
+    # The hyphen in scalar-image belongs to the validated English gloss.
+    return localized.replace(r"\text{the scalar-image instance is consistent}",
+                             r"\text{标量像实例一致}")
 
 
 def wl_time_annotations(source, translated):
@@ -1173,11 +1266,12 @@ def paragraphs(src):
 
 def tikz_prose(src):
     """Remove drawing keys that look like prose, retaining text and coordinates."""
+    src = re.sub(r"(\\draw\[)graph edge(?=[,\]])", r"\1graph-edge", src)
     src = re.sub(r"(\\draw\[[^]\n]*)\brounded corners=", r"\1rounded-corners=", src)
     src = re.sub(r"\\begin\{tikzpicture\}\[(?:[^\[\]]|\[[^\[\]]*\])*\]", "", src)
     src = re.sub(r"(\\draw\[[^\]\n]*)\bline width=", r"\1width=", src)
     src = re.sub(r"(\barc\[)\s*start angle=([^]\n]*?)end angle=", r"\1start=\2end=", src)
-    src = re.sub(r"(\bnode\[(?:vertex,label=)?(?:above|below)) (left|right)(?=[:\]])", r"\1\2", src)
+    src = re.sub(r"(\bnode\[(?:(?:vertex|connector),label=)?(?:above|below)) (left|right)(?=[:\]])", r"\1\2", src)
     return re.sub(r"(\\node\[[^\]\n]*anchor=)(north|south) (east|west)\b", r"\1\2\3", src)
 
 
@@ -1331,6 +1425,11 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"figures/sort-gadget.tex", "sections/06-subcubic-realization.tex"} <= en:
+            try:
+                a = variable_wl_annotations(a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"sections/02-compression.tex", "sections/04-diagonal.tex", "sections/05-transfer.tex"} <= en and name != "references.tex":
             try:
                 wl_time_annotations(a, b)
