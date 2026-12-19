@@ -1,0 +1,237 @@
+\section{定量界与分离}
+\label{sec:separation}
+
+主导项 $M^2S'_0$ 和 $S'_1$（见命题~\ref{prop:recurrences}）提示我们将 $S_{\ell,b}$ 除以 $M^{\ell+b}$ 作归一化。
+联合敏感度参数初始时为零。只要使 $M$ 相对于 $d$ 充分大，就能在指定深度内使这些参数的贡献保持很小。
+下述估计给出了明确的选取方法。
+
+\begin{lemma}
+\label{lem:quantitative-profiles}
+设 $d\geq 1$ 且 $M\geq 9^{d+1}$。
+对每个 $0\leq\ell\leq d$ 及 $b\in\{0,1\}$，构造中的谓词满足
+\[
+  S_{\ell,b}\leq 2L M^{\ell+b}.
+\]
+\end{lemma}
+
+\begin{proof}
+定义
+\[
+ u_\ell=\max_{b\in\{0,1\}}\frac{S_{\ell,b}}{M^{\ell+b}},
+ \qquad
+ v_\ell=\max_{b\in\{0,1\}}\frac{J_{\ell,b}}{M^{\ell+b}},
+ \qquad
+ \epsilon=\frac{\max(r,t)}{M}.
+\]
+由式~\eqref{eq:base-profile} 中的初始界得 $u_0\leq L$ 和 $v_0=0$。
+对 $1\leq\ell\leq d$，将命题~\ref{prop:recurrences} 中的四个不等式分别除以 $M$ 的相应幂次，
+得到
+\begin{align*}
+ \frac{S_{\ell,1}}{M^{\ell+1}}
+   &\leq \left(1+\frac rM\right)u_{\ell-1},
+ &\qquad
+ \frac{S_{\ell,0}}{M^\ell}
+   &\leq \left(1+\frac tM\right)u_{\ell-1}+3v_{\ell-1},\\
+ \frac{J_{\ell,1}}{M^{\ell+1}}
+   &\leq \frac rM u_{\ell-1}+v_{\ell-1},
+ &
+ \frac{J_{\ell,0}}{M^\ell}
+   &\leq \frac tM u_{\ell-1}+3v_{\ell-1}.
+\end{align*}
+因此，
+\begin{equation}
+\label{eq:normalized-recurrences}
+ \begin{split}
+  u_\ell&\leq (1+\epsilon)u_{\ell-1}+3v_{\ell-1},\\
+  v_\ell&\leq \epsilon u_{\ell-1}+3v_{\ell-1}.
+ \end{split}
+\end{equation}
+对 $v_\ell$，强迫项至多为 $\epsilon u_{\ell-1}$，而从上一层继承的贡献至多乘以三。
+因此我们要使 $\epsilon$ 相对于 $3^{-d}$ 足够小。由于 $M\geq81$，
+有 $r=\lceil\sqrt M\rceil\leq2\sqrt M$ 且 $t=16\leq2\sqrt M$。由此得
+\begin{equation}
+\label{eq:epsilon-choice}
+ \epsilon\leq\frac{2}{\sqrt M}\leq\frac{2}{3^{d+1}}.
+\end{equation}
+
+令 $U_0=L$，$V_0=0$，并如下定义比较序列。
+\[
+ U_\ell=(1+\epsilon)U_{\ell-1}+3V_{\ell-1},
+ \qquad
+ V_\ell=\epsilon U_{\ell-1}+3V_{\ell-1}.
+\]
+所有系数都非负，故由式~\eqref{eq:normalized-recurrences} 通过归纳得 $u_\ell\leq U_\ell$ 和 $v_\ell\leq V_\ell$。
+我们同时证明，对 $0\leq\ell\leq d$ 有
+\begin{equation}
+\label{eq:comparison-bounds}
+ U_\ell\leq2L,
+ \qquad
+ V_\ell\leq\epsilon L(3^\ell-1).
+\end{equation}
+当 $\ell=0$ 时这些界成立。设对某个 $1\leq\ell\leq d$，这些界在所有更小的下标处都成立。首先，
+\[
+ V_\ell
+ \leq 2\epsilon L+3\epsilon L(3^{\ell-1}-1)
+ =\epsilon L(3^\ell-1).
+\]
+其次，对 $U_j$ 的增量求和，并只使用下标 $j<\ell$ 处的界，得到
+\begin{align*}
+ U_\ell
+ &=L+\sum_{j=0}^{\ell-1}(\epsilon U_j+3V_j)\\
+ &\leq L+2\epsilon L\ell
+          +3\epsilon L\sum_{j=0}^{\ell-1}(3^j-1)\\
+ &=L+\epsilon L\left[\frac32(3^\ell-1)-\ell\right]
+ <2L.
+\end{align*}
+最后一个不等式由式~\eqref{eq:epsilon-choice} 推出，因为
+\[
+ \epsilon\left[\frac32(3^\ell-1)-\ell\right]
+ \leq\frac{3^{\ell+1}-3-2\ell}{3^{d+1}}<1.
+\]
+这就完成了同步归纳。特别地，$u_\ell\leq2L$，这正是所要证的界。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:main} 的证明]固定任意整数 $d\geq1$，
+并选取整数 $M\geq9^{d+1}$。引理~\ref{lem:labelling} 给出所需的竞赛图标号。
+按照 Ambainis 和 Sun~\cite[第~4 节，引理~1]{AmbainisSun2011} 的逻辑或平衡原理，
+取 $f$ 为 $M$ 个不交副本的逻辑或，每个副本都计算 $P_{d,1}$。每个副本的维数为 $LM(kr)^d$，
+所以 $f$ 是一个全布尔函数，其输入比特数为
+\begin{equation}
+\label{eq:final-dimension}
+ n=LM^2(kr)^d
+\end{equation}
+由引理~\ref{lem:blocks}，每个副本在自身的零输入处取零，翻转该引理所给块族中的任一块就会使这个副本取一。
+因此 $f(0)=0$，且 $f$ 非常值。
+
+在 $f$ 的一个取值为零的输入处，每个副本都取零，整个函数的敏感度至多为 $M S_{d,0}$。在取值为一的输入处，
+或者至少有两个副本接受，此时翻转单个比特不能使逻辑或变为零，或者恰有一个副本接受。后一种情形中，每个敏感比特都属于这个接受的副本，
+因而这样的比特至多有 $S_{d,1}$ 个。故由引理~\ref{lem:quantitative-profiles} 得
+\begin{equation}
+\label{eq:final-sensitivity}
+ s(f)\leq\max\{M S_{d,0},S_{d,1}\}
+       \leq2L M^{d+1}.
+\end{equation}
+
+每个副本都给出 $M k^d$ 个在零输入处敏感的两两不交的块，见引理~\ref{lem:blocks}。
+将各个不交副本的这些块族取并，就得到一个由 $M^2k^d$ 个两两不交的块组成的族，各块对 $f$ 在零输入处都是敏感的。
+特别地，
+\begin{equation}
+\label{eq:final-block-sensitivity}
+ \bs(f,0)\geq M^2k^d.
+\end{equation}
+由于 $f$ 非常值，故 $s(f)>0$。
+将式~\eqref{eq:final-sensitivity} 与式~\eqref{eq:final-block-sensitivity} 合并得
+\begin{equation}
+\label{eq:ratio-separation}
+ \frac{\bs(f)}{s(f)^2}
+ \geq\frac{\bs(f,0)}{s(f)^2}
+ \geq\frac{(k/M^2)^d}{4L^2}
+ \geq\frac{2^d}{4(d+2)^2}.
+\end{equation}
+最后一个表达式随 $d$ 趋于无穷而趋于无穷。任给一个候选常数 $C$，先选取 $d$ 使上述表达式超过 $C$，
+再选取 $M\geq9^{d+1}$，然后选取引理~\ref{lem:labelling} 给出的标号，并如上构造 $f$。
+所得有限维非常值全函数满足 $\bs(f)>C s(f)^2$。因此不存在普适的二次上界常数。
+\end{proof}
+
+\subsection{通过复合得到固定指数}
+
+上述构造还给出了一个固定的种子函数，其在零输入处的块敏感度大于其敏感度的平方。对这个种子函数反复作复合就得到幂次分离。
+这就是 Tal~\cite{Tal2013} 研究的利用复合取幂的原理。为使这一附加结论的论证自足，我们也给出关于复合的初等事实。
+
+\begin{lemma}
+\label{lem:composition}
+设 $f:\{0,1\}^a\to\{0,1\}$ 和 $g:\{0,1\}^b\to\{0,1\}$ 是全布尔函数。
+它们的不交复合是定义在 $ab$ 个比特上的函数，定义如下。
+\[
+ (f\circ g)(x_1,\ldots,x_a)
+   =f\bigl(g(x_1),\ldots,g(x_a)\bigr),
+ \qquad x_i\in\{0,1\}^b.
+\]
+则
+\[
+ s(f\circ g)\leq s(f)s(g).
+\]
+若 $g(0)=0$，则 $(f\circ g)(0)=f(0)$ 且
+\[
+ \bs(f\circ g,0)\geq\bs(f,0)\bs(g,0).
+\]
+更明确地说，任给两个分别含 $p$ 个和 $q$ 个块的族，各族内部的块互不相交，
+且分别是 $f$ 和 $g$ 在零输入处的敏感块，便可得到一个由 $pq$ 个互不相交的块组成的族，
+其中每个块都是 $f\circ g$ 在零输入处的敏感块。
+\end{lemma}
+
+\begin{proof}
+对输入 $x=(x_1,\ldots,x_a)$，置 $y=(g(x_1),\ldots,g(x_a))$。
+子输入 $x_i$ 中的一个比特对 $f\circ g$ 敏感，当且仅当该比特对 $g$ 在 $x_i$ 处敏感，
+并且坐标 $i$ 对 $f$ 在 $y$ 处敏感。因此
+\[
+ s(f\circ g,x)
+   =\sum_{i:\,f(y^{\{i\}})\ne f(y)}s(g,x_i)
+   \leq s(f,y)s(g)
+   \leq s(f)s(g).
+\]
+
+现设 $g(0)=0$。设 $C_1,\ldots,C_p\subseteq[a]$ 及 $D_1,\ldots,D_q\subseteq[b]$ 分别为 $f$ 和 $g$ 在零输入处的非空敏感块，
+每一组中的块两两不交。将复合函数的坐标集等同于 $[a]\times[b]$。
+对每个 $1\leq i\leq p$ 以及 $1\leq j\leq q$，置
+\[
+ E_{i,j}=C_i\times D_j.
+\]
+这些块非空且两两不交。事实上，不同的 $i$ 所用的子输入集合互不相交，而对固定的 $i$，
+不同的 $j$ 在每个子输入中使用互不相交的坐标集。在零输入处翻转 $E_{i,j}$，
+恰使下标属于 $C_i$ 的子输入对应的输出变为一，因为 $g(0)=0$，且 $D_j$ 在该处敏感。
+因此外层的输入变为 $0^{C_i}$，从而改变了 $f$ 的值。
+故每个 $E_{i,j}$ 都是 $f\circ g$ 在零输入处的敏感块。选取块数最大的族就证明了所述块敏感度不等式。
+若两个最大值中有一个为零，不等式显然成立。
+\end{proof}
+
+\begin{corollary}
+\label{cor:power-separation}
+存在实数 $\alpha>2$ 及非常值全布尔函数 $F_m$（其中 $m\geq1$ 为整数），使得
+\[
+ \bs(F_m,0)\geq s(F_m)^\alpha
+ \qquad\text{对每个 }m,
+ \qquad
+ \bs(F_m,0)\longrightarrow\infty.
+\]
+\end{corollary}
+
+\begin{proof}
+固定 $d=9$，选取整数 $M\geq9^{10}$，再任取一种容许的标号。
+令 $f$ 为用这些固定参数在定理~\ref{thm:main} 的证明中构造的函数。置
+\[
+ A=22M^{10},\qquad B=M^2k^9.
+\]
+这里 $L=11$，故由式~\eqref{eq:final-sensitivity} 和式~\eqref{eq:final-block-sensitivity} 得 $s(f)\leq A$ 及 $\bs(f,0)\geq B$，
+同时 $f(0)=0$。此外，
+\[
+ \frac{B}{A^2}
+   =\frac{(k/M^2)^9}{484}
+   \geq\frac{2^9}{484}
+   =\frac{128}{121}>1.
+\]
+特别地，$A>1$，$B>A^2$，且由下式定义的固定数大于二。
+\[
+ \alpha=\frac{\log B}{\log A}
+\]
+
+置 $F_1=f$，并对 $m\geq1$，置 $F_{m+1}=f\circ F_m$，其中使用 $F_m$ 的不交副本。
+由归纳知，$F_m$ 是定义在 $n^m$ 个比特上的全函数，
+其中 $n$ 是式~\eqref{eq:final-dimension} 中固定种子函数的维数，且 $F_m(0)=0$。
+引理~\ref{lem:composition} 给出
+\[
+ s(F_m)\leq A^m,
+ \qquad
+ \bs(F_m,0)\geq B^m.
+\]
+后一个界表明函数非常值，且该下界趋于无穷。由于 $A^\alpha=B$，还得到
+\[
+ s(F_m)^\alpha\leq A^{m\alpha}=B^m\leq\bs(F_m,0).
+\]
+同样的估计给出如下显式的比值下界。
+\[
+ \frac{\bs(F_m)}{s(F_m)^2}
+ \geq\left(\frac{B}{A^2}\right)^m
+ \geq\left(\frac{128}{121}\right)^m.\qedhere
+\]
+\end{proof}

@@ -252,6 +252,48 @@ def fourier_sectors(diagram):
         raise ValueError("Fourier sector legend changed")
 
 
+def sensitivity_annotations(source, translated):
+    """0253. Preserve gate direction, predicate indices and the attribution."""
+    labels = {
+        'for every edge ': '对每条边 ',
+        ' within ': '，其中两端点均在 ',
+        'for every ': '对每个 ',
+        'for all ': '对所有 ',
+        'and hence': '从而',
+    }
+    text = re.compile(r"\\text\{([^{}]*)\}")
+    if [labels.get(x) for x in text.findall(source)] != text.findall(translated):
+        raise ValueError("Sensitivity quantifier or inference changed")
+    locators = {
+        'Section~2': '第~2 节',
+        'Section~4': '第~4 节',
+        'Theorem~1': '定理~1',
+        'Theorem~1.5': '定理~1.5',
+        'Corollary~4.2': '推论~4.2',
+        'Sections~3.1 and~5.2--5.5': '第~3.1 节及第~5.2--5.5 节',
+        'Section~4, Lemma~1': '第~4 节，引理~1',
+        'Section~1': '第~1 节',
+    }
+    cites = re.compile(r"\\cite\[([^\]]*)\]\{([^{}]+)\}")
+    if [(locators.get(" ".join(x.split())), k) for x, k in cites.findall(source)] != cites.findall(translated):
+        raise ValueError("Sensitivity citation locator changed")
+    terms = {
+        r'Row \(i\): all \(r\) children': r'第 \(i\) 行的全部 \(r\) 个子输入',
+        r'Row \(j\): child \(a(i,j)\)': r'第 \(j\) 行的第 \(a(i,j)\) 个子输入',
+        r'One target condition\\per child in row \(i\)': r'第 \(i\) 行的每个子输入\\对应一个目标条件',
+        r'One gate condition\\per outgoing neighbour \(j\)': r'每个出邻点 \(j\)\\对应一个门控条件',
+    }
+    images = TIKZ.findall(source)
+    for before, after in terms.items():
+        images = [x.replace(before, after) for x in images]
+    if images != TIKZ.findall(translated):
+        raise ValueError("Target or gate condition changed")
+    foot = re.compile(r"\\footnote\{([^{}]*)\}")
+    for a, b in zip(foot.findall(source), foot.findall(translated), strict=True):
+        if not all(name in a and name in b for name in ("Meiburg", "GPT-5.6-Sol", "Lean")):
+            raise ValueError("Sensitivity footnote attribution changed")
+
+
 def switch_annotations(source, translated):
     """0252. Match the six math glosses, citation locators and the four encodings."""
     labels = {
@@ -1126,6 +1168,11 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"sections/01-construction.tex", "sections/02-recurrences.tex", "sections/03-separation.tex"} <= en and name.startswith("sections/"):
+            try:
+                sensitivity_annotations(a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"sections/triples.tex", "sections/slice.tex", "sections/exact-sampling.tex"} <= en and name.startswith("sections/"):
             try:
                 b = switch_annotations(a, b)

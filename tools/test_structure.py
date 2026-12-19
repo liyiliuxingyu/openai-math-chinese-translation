@@ -726,5 +726,32 @@ class SwitchChecks(unittest.TestCase):
                 switch_annotations(en, wrong)
 
 
+class SensitivityChecks(unittest.TestCase):
+    def test_predicate_conditions(self):
+        from structure import sensitivity_annotations
+        a = r"\text{for every edge }i\to j\text{ within }I"
+        b = r"\text{对每条边 }i\to j\text{，其中两端点均在 }I"
+        sensitivity_annotations(a, b)
+        with self.assertRaises(ValueError):
+            sensitivity_annotations(a, b.replace("每条边", "某条边"))
+
+    def test_gate_not_target(self):
+        from structure import sensitivity_annotations
+        a = r"\begin{tikzpicture}\node {One gate condition\\per outgoing neighbour \(j\)};\end{tikzpicture}"
+        b = r"\begin{tikzpicture}\node {每个出邻点 \(j\)\\对应一个门控条件};\end{tikzpicture}"
+        sensitivity_annotations(a, b)
+        for wrong in (b.replace("门控", "目标"), b.replace("出邻点", "入邻点")):
+            with self.assertRaises(ValueError):
+                sensitivity_annotations(a, wrong)
+
+    def test_footnote_credit(self):
+        from structure import sensitivity_annotations
+        a = r"\footnote{Meiburg, GPT-5.6-Sol, Lean}"
+        b = r"\footnote{Meiburg、GPT-5.6-Sol 和 Lean}"
+        sensitivity_annotations(a, b)
+        with self.assertRaises(ValueError):
+            sensitivity_annotations(a, b.replace("5.6", "6.5"))
+
+
 if __name__ == "__main__":
     unittest.main()
