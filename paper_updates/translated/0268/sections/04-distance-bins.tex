@@ -1,0 +1,292 @@
+\section{共享数据与距离分档比较}
+\label{sec:distance-bins}
+
+上一节的行列式检验需要付出先验密度最大值的双重对数这一代价。这里我们改为编码投影后每个单形高度的二进尺度。
+若先验密度以 $e^b$ 为上界，这些尺度的熵为 $O(1+b/d)$。投影后的相关量可以恢复高度项和标签密度项，
+所剩的就是这一尺度代价。由于选取的尺度依赖于辅助矩阵，关键步骤是在对矩阵取平均之前，将所选尺度与各固定尺度的一个混合作比较。
+
+本节始终对充分大的 $d$ 取
+\begin{equation}\label{eq:distance-dimensions}
+ k=\lfloor d/16\rfloor,\qquad q=\lfloor d/8\rfloor,\qquad
+ p=\lfloor d/2\rfloor.
+\end{equation}
+其中 $k$ 为实际行数，$q$ 为副本个数，$p$ 为辅助行数。
+特别地，$k\ge d/32$、$q\ge d/16$、$q\ge2$，
+且 $p-i+2\ge2k$ 对 $2\le i\le q$ 成立。
+
+\begin{theorem}[共享精确数据提供的信息量]
+\label{thm:distance-block}
+设 $P=f\sigma_d$ 为概率测度，具有非负 Borel 密度 $f\le e^b$，其中 $b\ge0$。
+设 $S\sim P$，设 $A$ 是独立的 $k\times d$ 标准高斯矩阵，置 $Y=AS$。
+从核中抽取有限值消息 $W$，该核以 $(A,Y)$ 为输入，抽取时给定这两个变量后与 $S$ 条件独立。
+设 $B$ 是 $p\times d$ 标准高斯矩阵，独立于产生 $(S,A,Y,W)$ 的整个联合实验。则
+\begin{equation}\label{eq:distance-block}
+ I(S;W\mid B,BS)\le\frac{H(W)}q+C\left(d+\frac bd\right)
+\end{equation}
+其中 $C$ 为绝对常数，该界对所有先验及消息核一致成立。
+\end{theorem}
+
+式~\eqref{eq:distance-block} 中的量级也可由定理~\ref{thm:gaussian-block} 推出。
+将 $k$ 个不使用的新行添加到 $A$ 后，先用前 $8k$ 行辅助观测，即 $B$ 的相应各行。
+高斯情形的定理给出熵项的分母 $2k+1\ge q$，并且 $8k\le p$。加入其余的独立辅助行只会使条件信息量不增，
+因为由辅助矩阵的独立性可得
+\[
+ I(S;W\mid B,BS)=I(S;W)-I(W;B,BS).
+\]
+最后有 $\log(2+b)\le\log(2+d)+b/d\le Cd+b/d$。下文直接证明先验代价即所选距离尺度的熵。
+
+\subsection{共享数据的分布及其仿射高度}
+
+用 $g_A^0$ 和 $g_A$ 分别表示 $\sigma_d$ 和 $P$ 的投影密度，
+采用式~\eqref{eq:finite-tilt} 中的版本。
+在开椭球上置 $\overline f(A,y)=g_A(y)/g_A^0(y)$。对满足 $g_A(y)>0$ 的标签，
+后验分布相对于相应纤维上的均匀分布的密度以 $\exp(b_{A,y})$ 为上界，其中
+\begin{equation}\label{eq:distance-posterior-budget}
+ b_{A,y}=b-\log\overline f(A,y)\ge0,\qquad
+ \E b_{A,Y}=b-\E_A\KL(g_A\Vert g_A^0)\le b.
+\end{equation}
+这些量均可积。密度比的对数的正部以 $b$ 为上界，负部则在对概率密度积分时由 $-z\log z\le1/e$ 控制，
+这里所用的概率密度是 $g_A^0$。
+
+给定 $(A,Y)$，从后验分布独立抽取 $S_1,\ldots,S_q$。在这一共享数据分布下，$AS_i=Y$，
+且每一对 $(S_i,A)$ 都服从原来信号和矩阵相互独立时的联合分布。定义
+\[
+ F_i=\aff(S_1,\ldots,S_{i-1}),\qquad
+ \rho_i=\dist(S_i,F_i),\qquad 2\le i\le q.
+\]
+下一个估计比单纯证明对数可积性更强，其中的先验代价除以了环境空间的维数。
+
+\begin{lemma}[一个高度的对数代价]
+\label{lem:distance-heights}
+各高度几乎必然为正，且满足
+\begin{equation}\label{eq:distance-height}
+ \rho_i\le2,\qquad
+ \E\log^-\rho_i\le C\left(1+\frac bd\right),
+ \qquad \log^-x:=\max\{0,-\log x\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+先给出一个关于球面均匀分布的距离估计。设 $U$ 在 $S^{n-1}$ 上均匀分布，其中 $n\le d$，
+设 $E$ 是维数为 $j$ 的线性子空间，其余维数 $h=n-j$ 至少为 $d/2$。用归一化高斯向量表示该均匀向量，
+其中两个独立的高斯分量为 $X\in\R^h$ 和 $Z\in\R^j$。当 $t\ge\log2$ 时，
+\[
+ \dist(U,E)<e^{-t}\quad\Longrightarrow\quad
+ \norm X\le2e^{-t}\norm Z.
+\]
+由高斯密度的上界和单位球体积的估计得 $\Prob\{\norm X\le a\}\le(Ca/\sqrt h)^h$。还有
+\[
+ \E e^{\norm Z^2/4}=2^{j/2},\qquad
+ \norm z^h\le(2h)^{h/2}e^{\norm z^2/4}.
+\]
+由于 $j\le d\le2h$，由这些不等式可得 $\E\norm Z^h\le(C\sqrt h)^h$。因此
+\[
+ \Prob\{\dist(U,E)<e^{-t}\}\le(Ce^{-t})^h.
+\]
+若对 $U$ 的分布用上界为 $e^a$ 的密度重新加权，则将右端乘以 $e^a$ 后再与一取较小值即可。对对数的尾概率积分，得到
+\begin{equation}\label{eq:distance-linear-log}
+ \E\log^-\dist(U,E)\le C+\frac ah.
+\end{equation}
+当 $j=0$ 时结论显然，此界也成立。
+
+现在以 $(A,Y,S_1,\ldots,S_{i-1})$ 为条件。设 $r$ 和 $s_0$ 分别为后验纤维的半径及中心，
+写成 $u_j=(S_j-s_0)/r$。这些向量位于 $\ker A$ 中的单位球面上，环境空间的维数为 $n=d-k$，
+下一个向量在该球面上的密度至多为 $e^{b_{A,Y}}$。此外，
+\[
+ \frac{\rho_i}{r}
+ =\dist(u_i,\aff(u_1,\ldots,u_{i-1}))
+ \ge\dist(u_i,\operatorname{span}(u_1,\ldots,u_{i-1})).
+\]
+后一个张成空间的维数至多为 $i-1$，余维数至少为 $d-k-q+1\ge d/2$。
+先应用式~\eqref{eq:distance-linear-log}，
+再应用式~\eqref{eq:distance-posterior-budget}。
+额外的贡献 $\E[-\log r]$ 以绝对常数为上界。事实上，对每个固定的信号，
+由 $A$ 的行空间的独立性与旋转不变性可知，$r$ 与一个均匀随机向量到某个 $k$ 维线性空间的距离同分布，
+因而可在式~\eqref{eq:distance-linear-log} 中取 $a=0$。这就证明了对数负部的界。
+若高度以正概率为零，该期望就会无穷大，所以各高度几乎必然为正。界 $\rho_i\le2$ 是因为所有信号均在单位球面上。
+\end{proof}
+
+置
+\[
+ h_k=\E[-\log g_A(Y)].
+\]
+由引理~\ref{lem:replica-logs} 知它是有限的。
+应用推论~\ref{cor:replica-likelihood}，将其中的行数取为当前的 $k$，差向量的个数取为 $q-1$，
+副本数取为 $q$。所需的关系 $k+q-1\le3d/16-1\le d-2$ 在这里的维数下成立。精确的似然为
+\begin{equation}\label{eq:distance-likelihood}
+ \frac{dQ}{d\bigl(P^{\otimes q}(d\mathbf s)\gamma_{k,d}^{F}(dA)\bigr)}
+ =(2\pi)^{-k(q-1)/2}J(\mathbf s)^{-k}g_A(As_1)^{1-q}.
+\end{equation}
+这里 $Q$ 是共享数据分布，$F$ 是所有差向量列张成的空间。
+求密度值时采用定理~\ref{thm:equal-label-measure} 的精确版本。
+
+由于 $J=\prod_{i=2}^q\rho_i$，
+式~\eqref{eq:distance-likelihood} 中的所有对数都可积，
+这由引理~\ref{lem:distance-heights} 和引理~\ref{lem:replica-logs} 得出。
+略去 $A$ 并应用数据处理不等式，得到有限上界
+\begin{equation}\label{eq:distance-correlation-upper}
+ \tc(S_1,\ldots,S_q)
+ \le(q-1)h_k-k\sum_{i=2}^q\E\log\rho_i
+             -\frac{k(q-1)}2\log(2\pi).
+\end{equation}
+
+\subsection{投影高度的分档}
+
+抽取独立的辅助矩阵 $B$，置 $C_i=BS_i$。给定元组后，$F_i$ 的方向空间的像几乎必然有秩 $i-2$。
+点 $S_i$ 相对于 $F_i$ 的正交残差的长度为 $\rho_i$。
+该残差在 $B$ 下的像是一个服从 $N(0,\rho_i^2 I_p)$ 分布的向量，独立于 $B$ 在该方向空间上的限制。
+向该方向空间的像的正交补作投影可见
+\begin{equation}\label{eq:distance-projected-height}
+ T_i:=\dist(C_i,BF_i)\ \stackrel{\mathrm{law}}=\ \rho_i\chi_{m_i},
+ \qquad m_i=p-i+2,
+\end{equation}
+这里的分布等式以元组为条件，$\chi_{m_i}$ 是服从卡分布的随机变量。特别地，$m_i\ge2k$。
+
+定义整数档号
+\[
+ K_i=\left\lceil\log_2(T_i/\sqrt{m_i})\right\rceil,
+\]
+在 $T_i=0$ 这一零概率事件上任取一个固定值。采用参照概率 $\pi_j=2^{-|j|}/3$，
+其中 $j\in\mathbb Z$，这些概率之和为一。由卡变量的二阶矩和高斯小球概率界可知，对 $m\ge1$ 一致地有
+\[
+ \E\log(\chi_m/\sqrt m)\le0,\qquad
+ \E|\log(\chi_m/\sqrt m)|\le C.
+\]
+第一个不等式只须对平方应用 Jensen 不等式。对于第二个不等式，正部的估计来自二阶矩，
+负部的估计则由对 $\Prob\{\chi_m/\sqrt m<e^{-t}\}\le\min\{1,(Ce^{-t})^m\}$ 积分得到。
+结合引理~\ref{lem:distance-heights}，可得
+\begin{equation}\label{eq:distance-bin-budget}
+ (\log2)\E K_i\le\E\log\rho_i+\log2,\qquad
+ H(K_i)\le\E[-\log\pi_{K_i}]
+       \le C\left(1+\frac bd\right).
+\end{equation}
+熵界就是初等的交叉熵不等式，因为 $-\log\pi_j=\log3+|j|\log2$，且档号的绝对值的期望有界。
+
+固定 $B$，用 $P_B$ 表示 $BS'$ 的分布，其中 $S'\sim P$。
+给定 $(B,C_1,\ldots,C_{i-1})$ 后，仿射集 $BF_i$ 已知。令 $E_j$ 为这一仿射集的管状邻域，
+半径为 $\sqrt{m_i}\,2^j$。分档事件 $K_i=j$ 包含于 $E_j$ 中。
+由于 $C_i$ 在给定 $B$ 时的边缘分布为 $P_B$，考虑条件相对熵再应用分档映射，就得到
+\begin{equation}\label{eq:distance-bin-information}
+ I(C_i;C_1,\ldots,C_{i-1}\mid B)
+ \ge-H(K_i\mid B,C_1,\ldots,C_{i-1})-\E\log P_B(E_{K_i}).
+\end{equation}
+为说明可以使用这些对数，注意到由式~\eqref{eq:distance-correlation-upper} 及逐坐标的数据处理不等式可知，
+投影后的总相关量有限。因此其链式法则中的各项条件散度都有限。应用分档映射后得到的散度也有限。参照分布下相应档的概率的负对数的期望，
+等于这个映射后的散度加上有限的条件分档熵。由于管状邻域的概率至少为该档的概率，$-\log P_B(E_{K_i})$ 可积。
+这也证明了式~\eqref{eq:distance-bin-information}，其中不会出现无定义的熵差。
+
+\subsection{对辅助矩阵取平均前先作固定混合}
+
+我们将证明如下单个高度的估计
+\begin{equation}\label{eq:distance-tube-goal}
+ \E\log P_B(E_{K_i})
+ \le k\E\log\rho_i-h_k+C\left(k+1+\frac bd\right).
+\end{equation}
+将它与式~\eqref{eq:distance-bin-information} 结合，
+就恢复了投影前相关量上界中的 $h_k-k\E\log\rho_i$ 项。所选的档号 $K_i$ 依赖于 $B$。
+我们先利用一个只依赖于 $A$ 的参照密度对每个固定档作估计，这样最终对标签取平均时就可使用原来的密度 $g_A$。
+
+固定共享数据的元组及其 $(A,Y)$，并固定 $i$。对候选点 $s'$，置 $\rho'=\dist(s',F_i)$。
+投影后该点到 $BF_i$ 的距离与 $\rho'\chi_{m_i}$ 同分布，
+计算与式~\eqref{eq:distance-projected-height} 相同。高斯小球概率界给出
+\[
+ \E_B P_B(E_j)
+ \le\int\min\left\{1,\left(\frac{4\cdot2^j}{\rho'}\right)^{m_i}\right\}P(ds').
+\]
+分母为零时，最小值取一。由于 $A$ 在整个仿射集上取同一个值 $Y$，而这一仿射集就是 $F_i$，
+所以 $\norm{As'-Y}\le\norm A_{\op}\rho'$。于是将 $P$ 通过 $A$ 推前，进一步得到界
+\begin{equation}\label{eq:distance-tube-kernel}
+ \E_B P_B(E_j)
+ \le\int\min\left\{1,
+       \left(\frac{4\cdot2^j\norm A_{\op}}{\norm{y'-Y}}\right)^{m_i}\right\}
+       g_A(y')\,dy'.
+\end{equation}
+
+对 $m>k$ 和 $\beta>0$，在 $\R^k$ 中作径向积分，得到核的精确质量
+\begin{equation}\label{eq:distance-kernel-mass}
+ \int_{\R^k}\min\{1,(\beta/\norm u)^m\}\,du
+ =v_k\beta^k\frac{m}{m-k}.
+\end{equation}
+事实上，内部的球贡献 $v_k\beta^k$，外部贡献 $kv_k\beta^k/(m-k)$。
+令 $a_{A,j}$ 为 $g_A$ 与上述归一化后的核作卷积所得的概率密度，
+这里取 $m=m_i$ 和 $\beta=4\cdot2^j\norm A_{\op}$。
+由于 $m_i\ge2k$ 且 $v_k\le(2\pi e/k)^{k/2}$，
+式~\eqref{eq:distance-tube-kernel} 变为
+\begin{equation}\label{eq:distance-fixed-bin}
+ 2^{-kj}\E_B P_B(E_j)
+ \le\left(\frac{C\norm A_{\op}}{\sqrt k}\right)^k a_{A,j}(Y).
+\end{equation}
+对每个固定的 $i$，该密度依赖于 $A$ 和 $j$，与副本元组无关，也不以 $Y$ 为参数。
+
+定义
+\[
+ a_A=\sum_{j\in\mathbb Z}\pi_j a_{A,j},\qquad
+ T_B=\sum_{j\in\mathbb Z}\pi_j2^{-kj}P_B(E_j).
+\]
+第一项是概率密度，只依赖于 $A$ 和固定的指标 $i$。给定共享数据实验的结果，由式~\eqref{eq:distance-fixed-bin} 得
+\[
+ \E_B T_B\le
+ \left(\frac{C\norm A_{\op}}{\sqrt k}\right)^k a_A(Y).
+\]
+取 $j=K_i$ 的那一项，就得到逐点不等式
+\begin{equation}\label{eq:distance-mixture}
+ \log P_B(E_{K_i})
+ \le kK_i\log2-\log\pi_{K_i}
+   +\log T_B.
+\end{equation}
+
+对各对数取平均前，我们验证其可积性。若 $Z_{A,j}=v_k(4\cdot2^j\norm A_{\op})^k m_i/(m_i-k)$，
+则当 $y$ 位于 $g_A$ 的支集内时，有
+\[
+ \frac{\pi_0}{Z_{A,0}}\le a_A(y)\le\sup g_A.
+\]
+下界成立是因为该支集的直径至多为 $2\norm A_{\op}$，故当 $j=0$ 时，未归一化的核在整个支集上都等于一。
+上界由有界密度与概率密度的卷积得到。由均匀分布的投影密度公式和高斯对数行列式的界，$\sup g_A$ 的对数的正部可积。$Z_{A,0}$ 的对数的绝对值也可积。
+事实上，$\log^+\norm A_{\op}$ 由算子范数的有限均值控制，
+而 $\log^-\norm A_{\op}\le\log^-\norm{Au_0}$ 对任意固定的单位向量 $u_0$ 都成立，
+这里该向量的像的范数服从卡分布。因此 $\log a_A(Y)$ 绝对可积。
+
+逐点不等式~\eqref{eq:distance-mixture} 给出了 $\log^-T_B$ 的上界，
+即 $-\log P_B(E_{K_i})$、$k|K_i|\log2$ 和 $-\log\pi_{K_i}$ 之和，三项均可积。
+对正部，有 $\E_B\log^+T_B\le\log(1+\E_BT_B)$，
+且式~\eqref{eq:distance-fixed-bin} 按上述方式利用 $a_A(Y)$ 和 $\norm A_{\op}$ 给出其右端的界。
+因此 $\log T_B$ 也绝对可积。
+
+现在由条件 Jensen 不等式得到
+\[
+ \E_B\log T_B\le
+ k\log\left(\frac{C\norm A_{\op}}{\sqrt k}\right)+\log a_A(Y).
+\]
+右端只依赖于 $(A,Y)$。在整个实验中，$Y\mid A$ 的密度为 $g_A$，故由 $\KL(g_A\Vert a_A)$ 的非负性可得
+\begin{equation}\label{eq:distance-reference-density}
+ \E\log a_A(Y)\le\E\log g_A(Y)=-h_k.
+\end{equation}
+这里用到了 $a_A$ 只依赖于 $A$ 这一事实。
+还有 $\E\log(C\norm A_{\op}/\sqrt k)\le C$，
+这由第~\ref{sec:gaussian} 节的高斯范数估计得出，因为 $k\ge d/32$。
+于是 $\E\log T_B\le Ck-h_k$。
+将此式与式~\eqref{eq:distance-mixture} 和式~\eqref{eq:distance-bin-budget} 结合即证式~\eqref{eq:distance-tube-goal}。
+
+将式~\eqref{eq:distance-tube-goal} 代入式~\eqref{eq:distance-bin-information}，
+利用式~\eqref{eq:distance-bin-budget} 中的熵界，
+再对 $i=2,\ldots,q$ 将各条件散度求和。投影后的相关量满足
+\begin{equation}\label{eq:distance-correlation-lower}
+ \tc(C_1,\ldots,C_q\mid B)
+ \ge(q-1)h_k-k\sum_{i=2}^q\E\log\rho_i
+          -C(q-1)\left(k+1+\frac bd\right).
+\end{equation}
+
+\begin{proof}[定理~\ref{thm:distance-block} 的证明]由共享数据生成 $W$，
+使之在给定 $(A,Y)$ 后独立于各副本。每个副本与消息都服从原来的信号与消息的联合分布，且 $B$ 独立于这一耦合。
+因此由相关量的有限上界式~\eqref{eq:distance-correlation-upper}，
+可以应用引理~\ref{lem:replica-information} 并取 $t=q$，得到
+\[
+ qI(S;W\mid B,BS)
+ \le H(W)+\tc(S_1,\ldots,S_q)-\tc(C_1,\ldots,C_q\mid B).
+\]
+将式~\eqref{eq:distance-correlation-lower} 从式~\eqref{eq:distance-correlation-upper} 中减去。
+测量结果的熵和所有高度的对数均相消。由于 $k\le d/16$，
+两边同除以 $q$ 就得到式~\eqref{eq:distance-block}。
+第~\ref{sec:streaming-consequences} 节应用这一界时，只以当前状态为条件，
+到较后阶段再单独消去时钟代价。
+\end{proof}

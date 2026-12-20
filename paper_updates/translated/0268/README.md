@@ -7,8 +7,11 @@
 | 1 | [sections/00-introduction.tex](sections/00-introduction.tex) | 1–241 |
 | 2 | [sections/01-model-endpoint.tex](sections/01-model-endpoint.tex) | 1–445 |
 | 3 | [sections/02-replicas.tex](sections/02-replicas.tex) | 1–498 |
+| 4 | [sections/03-gaussian.tex](sections/03-gaussian.tex) | 1–284 |
+| 5 | [sections/04-distance-bins.tex](sections/04-distance-bins.tex) | 1–355 |
+| 6 | [sections/08-streaming.tex](sections/08-streaming.tex) | 1–220 |
 
-从第 4 节[《消去仿射体积的高斯检验》](../../original/0268/build/sections/03-gaussian.tex)第 1 行及首段续译。其余模块见 [progress.json](../../progress.json) 的 `draft.pending`。仅作临时试编时，在仓库根目录运行以下命令。脚本在临时目录中补入未译的英文模块，核对标签和文献编号后清理试样。此目录暂不提供独立编译的成品。
+从第 7 节[《Haar 投影与后验副本的信息量》](../../original/0268/build/sections/05-haar.tex)第 1 行及首段续译。其余模块见 [progress.json](../../progress.json) 的 `draft.pending`。仅作临时试编时，在仓库根目录运行以下命令。脚本在临时目录中补入未译的英文模块，核对标签和文献编号后清理试样。此目录暂不提供独立编译的成品。
 
 ~~~sh
 python -c "import sys,json;sys.path.insert(0,'tools');import check;check.check_draft(json.load(open('paper_updates/progress.json',encoding='utf-8')))"
