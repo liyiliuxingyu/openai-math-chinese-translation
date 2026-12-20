@@ -108,8 +108,9 @@
 | [0098](batches/0098.json) | [齐性 Picard 层、齐次商与同调](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 48 |
 | [0099](batches/0099.json) | [超平面截取、理想层粘合与幂等直和项](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 54 |
 | [0100](batches/0100.json) | [内射分解、整数次齐次分量与整概形上的限制](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 41 |
+| [0101](batches/0101.json) | [仿射族的转移、外因子上同调与分类映射的自然性](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 43 |
 
-已纳入 **5,751** 个文件，其中 3,756 个含中文译文，共译 **13,638** 处注释。另有 230,152 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **5,771** 个文件，其中 3,776 个含中文译文，共译 **13,681** 处注释。另有 230,132 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
@@ -207,6 +208,7 @@
 - 第 0098 批（2026-12-20）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 48 处译注。核对 5,711 份副本与上游 Git 对象，另核对 1684 份批次原件。15 项测试通过。新增本批 SubalgebraChartEmbedding、HomologyInjective、HomologySpecifiedCycles 作为常规编译目标。同时补入早前依赖已齐的 ChartCrossMultiplication、ChartEndomorphismIdentity。其余 17 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 HomotopyBoundaryDetection.lean 开始。
 - 第 0099 批（2026-12-20）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 54 处译注。核对 5,731 份副本与上游 Git 对象，另核对 1704 份批次原件。15 项测试通过。本批尚缺译库内依赖，未增加常规编译目标。提交时本批均未验证编译，未运行 Comparator。下次从 InjectiveOpenSectionsCohomology.lean 开始。
 - 第 0100 批（2026-12-20）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 41 处译注。核对 5,751 份副本与上游 Git 对象，另核对 1724 份批次原件。15 项测试通过。新增本批 IntegralClosedSupport、IntegralFinite、IntegralScheme、InteriorPositiveCoefficientRelation 作为常规编译目标。其余 16 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 Intrinsic/AffineFamilyTransport.lean 开始。
+- 第 0101 批（2026-12-20）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 43 处译注。核对 5,771 份副本与上游 Git 对象，另核对 1744 份批次原件。15 项测试通过。本批尚缺译库内依赖，未增加常规编译目标。提交时本批均未验证编译，未运行 Comparator。下次从 Intrinsic/FamilyOperationData.lean 开始。
 
 ## 编译实测
 
@@ -288,6 +290,7 @@
 - [第 0097 批编译记录](validation/0097.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50640060830/job/156258004937)。固定工具链下 209 个目标均通过。本批 Coordinates、MultiplicationMatrices、ComponentMultiplication、IdealIncidence 首次编译通过。另补验早前的 HomogeneousQuotients、DegreewiseRelations、GradedIdealReconstruction、GradedRelations。本批其余 16 份未验证编译。按常规 CI 口径，第 0011–0097 批共 1664 份，208 份编译通过，1456 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0098 批编译记录](validation/0098.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50642720212/job/156266306167)。固定工具链下 214 个目标均通过。本批 SubalgebraChartEmbedding、HomologyInjective、HomologySpecifiedCycles 首次编译通过。另补验早前的 ChartCrossMultiplication、ChartEndomorphismIdentity。本批其余 17 份未验证编译。按常规 CI 口径，第 0011–0098 批共 1684 份，213 份编译通过，1471 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0099 批编译记录](validation/0099.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50646970535/job/156279666070)。固定工具链下 214 个目标均通过。本批 20 份均未验证编译。按常规 CI 口径，第 0011–0099 批共 1704 份，213 份编译通过，1491 份未验证。另有 RootAlias 通过。未运行 Comparator。
+- [第 0100 批编译记录](validation/0100.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50649234793/job/156286770267)。固定工具链下 218 个目标均通过。本批 IntegralClosedSupport、IntegralFinite、IntegralScheme、InteriorPositiveCoefficientRelation 首次编译通过。本批其余 16 份未验证编译。按常规 CI 口径，第 0011–0100 批共 1724 份，217 份编译通过，1507 份未验证。另有 RootAlias 通过。未运行 Comparator。
 
 ## 核对与接续
 
@@ -327,7 +330,7 @@ python3 batch.py extract --upstream /path/to/math --prefix OAI/ --limit 10 --out
 
 在生成的 JSON 中填写每条注释的 `zh`。保留换行、空行、Markdown 结构、标识符、数式、链接与原有署名。遇到公式、数字或文字与声明不符时，先核对相应 Lean 代码，并记录歧义。不要改动原文或添加占位译文。
 
-- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0100 批结束时共核对 353 处，按合并空白后的英文全文去重为 15 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
+- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0101 批结束时共核对 353 处，按合并空白后的英文全文去重为 15 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
 - `keep` 非空时原样保留。许可头与正文混排、嵌套注释等特殊情形需单独复核。
 - 只含记号或代码的注释可以把 `zh` 留空，并在 `reason` 中填“纯公式”“纯符号”或“纯代码”。有可译正文时必须填写译文。
 - 原文件没有注释时，保留空的注释数组。写入时逐字节复制该文件。
