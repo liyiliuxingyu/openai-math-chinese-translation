@@ -17,6 +17,16 @@ LOCATORS = {
     "pp.~301--304": "第~301--304 页",
 }
 ANNOTATIONS = {
+    r"\hbox{ sufficiently large}": r"\hbox{ 充分大}",
+    r"\hbox{for every fixed }": r"\hbox{对每个固定的 }",
+    r"\hbox{for all }": r"\hbox{对所有 }",
+    r"\hbox{or}": r"\hbox{或}",
+    r"\hbox{on sources with }": r"\hbox{在满足下式的源项上 }",
+    r"\hbox{whenever }": r"\hbox{只要 }",
+    r"\hbox{strict positive local $j$-increments}": r"\hbox{严格为正的局部 $j$ 增量}",
+    r"\hbox{if $w_A\ne0$ is visible, or in exact mode}": r"\hbox{若 $w_A\ne0$ 可见，或在精确模式下}",
+    r"\hbox{otherwise}": r"\hbox{其他情形}",
+    r"\hbox{on the physical graph}": r"\hbox{在物理图像上}",
     r"\text{first free}": r"\text{首个自由尺度}",
     r"\text{last dependent}": r"\text{最后一个依赖尺度}",
     r"\text{old last dependent}": r"\text{原来的最后一个依赖尺度}",
@@ -106,7 +116,7 @@ def compare(name, src, zh):
     s = expected(name, src)
     if CITE.findall(s) != CITE.findall(zh):
         raise ValueError("limit-cycle citation locator or key differs")
-    labels = re.compile(r"\\text\{[^{}]*\}")
+    labels = re.compile(r"\\(?:text|hbox)\{[^{}]*\}")
     if labels.findall(s) != labels.findall(zh):
         raise ValueError("limit-cycle math annotation or order differs")
     if name == "macros.tex" and s.strip() != zh.strip():

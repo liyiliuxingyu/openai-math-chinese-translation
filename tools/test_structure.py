@@ -1412,6 +1412,17 @@ class LimitCycles(unittest.TestCase):
         with self.assertRaises(ValueError):
             compare("sections/02-flags.tex", en, "+".join(reversed(zh.split("+"))))
 
+    def test_conditions_in_hbox(self):
+        from limit_cycles import compare
+        en = r"x\hbox{ sufficiently large},\quad\hbox{for every fixed }N"
+        zh = r"x\hbox{ 充分大},\quad\hbox{对每个固定的 }N"
+        compare("sections/02-flags.tex", en, zh)
+        for part in ("充分", "每个", "固定的"):
+            with self.assertRaises(ValueError):
+                compare("sections/02-flags.tex", en, zh.replace(part, "某个"))
+        with self.assertRaises(ValueError):
+            compare("sections/02-flags.tex", en, zh.replace(r"\hbox", r"\text"))
+
     def test_curves_and_words(self):
         from limit_cycles import compare
         name = "figures/retained-charges.tex"
