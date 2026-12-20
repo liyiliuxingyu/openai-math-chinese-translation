@@ -1,0 +1,433 @@
+\section{从有限相对熵出发的正则化}
+\label{l:finite-entropy:section}
+
+本节的论证在每个块之后恢复一个二进质量界。细分过程的输入可以是相对于当前单元上的均匀分布具有有限相对熵的任意后验分布。
+过程所需的步数可能没有上界，但尝试次数的期望和深度增量的期望均有限。利用这些界可以抵偿完整细分标签的代价，
+包括每一次判定样本点落在所有选中的后代单元之外所需的代价。即使后验密度没有一致上界，有限相对熵仍能给出这种关于终止时间期望的界。
+
+沿用半开立方体 \(Q_0\)、均匀概率测度 \(\mu_0\) 和图像映射 \(\phi\)，
+见第~\ref{l:dyadic} 节。本节记 \(Q_{\mathrm{ho}}=Q_0\)、\(\mu=\mu_0\)、\(s=\phi\) 及 \(n=d-1\)。
+二进单元仍取为半开的。对单元 \(C\)，以 \(\mu_C\) 表示 \(C\) 上的均匀概率测度。
+相对深度为 \(h\) 的后代单元的 \(\mu_C\)-质量为 \(2^{-nh}\)。
+
+对概率测度 \(P\ll\mu_C\)，若它在深度为 \(j\) 的单元内具有有限相对熵，则由参照测度的变换得到
+\begin{equation}\label{l:finite-entropy:cell-divergence}
+ D(P\Vert\mu)=D(P\Vert\mu_C)+nj\log2,
+\end{equation}
+这是因为 \(d\mu_C/d\mu=2^{nj}\) 在 \(C\) 上成立。深度项是由信号局限于该单元这一事实所保证的信息量，
+剩余的散度度量单元内部的集中程度。即使 \(P\) 的支集包含在 \(C\) 的真子集中，这个恒等式也成立，
+因此当前单元中的散度仍然反映了关于补集的各次决策。下文的细分用同一个总额控制剩余散度的期望和深度增量的期望，
+该总额等于细分前的散度加上一个绝对常数。保持当前单元不变的决策也计入其中。
+
+\begin{definition}
+\label{l:finite-entropy:regular}
+置 \(\alpha=1/2\)。设概率测度 \(P\) 的支集包含在某个单元 \(C\) 中。称它在 \(C\) 上正则，
+如果对于每个后代单元 \(E\)，只要其相对深度为 \(h\ge1\)，就有
+\[
+ P(E)\le2\,2^{-\alpha nh}.
+\]
+\end{definition}
+
+\subsection{细分及其终止性}
+
+\begin{lemma}[正则化所需的尝试次数期望有限]
+\label{l:finite-entropy:regularization}
+设 \(P\ll\mu_C\) 且 \(K_0=D(P\Vert\mu_C)<\infty\)。对一切充分大的 \(n\)，
+可用一个由 \(W\sim P\) 确定、取值可数的标签指明后代单元 \(C'\) 和一个条件分布 \(P'\)，
+该分布在 \(C'\) 上正则。标签是下面构造中的全部终止历史，包括关于补集的每次决策。分布 \(P'\) 以此标签为条件，
+未必等于 \(P(\,\cdot\mid C')\)。
+
+设 \(H\) 为单元深度的增量，\(A_*\) 为尝试次数。则有
+\[
+ \mathbb EH<\infty,\qquad
+ \mathbb EA_*\le2(1+\mathbb EH)<\infty,
+\]
+而且，令 \(b=(1-\alpha)(\log2)/2\)，有
+\begin{equation}\label{l:finite-entropy:budget}
+ \mathbb E D(P'\Vert\mu_{C'})+bn\,\mathbb EH\le K_0+2/e.
+\end{equation}
+假设中并未要求 \(dP/d\mu_C\) 有界。
+\end{lemma}
+
+\begin{proof}
+每次尝试时，考察当前单元内的当前条件分布。若真后代单元 \(E\) 的相对深度为 \(h\ge1\)，
+且其当前质量 \(m_E\) 超过 \(2^{-\alpha nh}\)，就称其为重单元。
+选取没有相对深度为正的重真祖先单元的所有重后代单元。由于从每个重单元回溯至当前单元的祖先链有限，
+每个重单元都有这样一个最先出现的重祖先单元。选出的单元构成一个两两不交的可数族。
+
+若 \(W\) 落在这些单元之一中，则披露它所在的单元，以此为条件，将当前单元换成该单元，并开始下一次尝试。否则，
+披露 \(W\) 落在补集中这一事实，记该补集的当前概率为 \(q\)，以该补集为条件并保持当前单元不变。
+若 \(q\ge1/2\) 则停止，若 \(0<q<1/2\) 则开始下一次尝试。略去概率为零的分支。
+这些操作均为 Borel 可测的。如果过程停止，标签就记录这些操作构成的有限序列。
+
+停止时，在最后一次关于补集的决策之前为重单元的每个后代单元都包含在某个选中的单元内，故其后验质量为零。
+深度为 \(h\) 的其余每个后代单元此前的质量至多为 \(2^{-\alpha nh}\)，
+而以概率至少为 \(1/2\) 的补集为条件，至多使该质量增至原来的两倍。因此所得分布正则。
+
+还要证明过程会停止，且代价满足式~\eqref{l:finite-entropy:budget}。
+令 \(f\) 为当前分布关于当前单元上均匀概率测度的密度。在转入深度为 \(h\) 的重单元时，它在样本点处的值变为
+\[
+ f(W)\frac{2^{-nh}}{m_E}.
+\]
+所以其对数至少减少 \((1-\alpha)nh\log2\)。转入补集时，对数增加 \(\log(1/q)\)。
+这些都是每个正概率分支上精确的密度更新公式。条件分布保留了先前各次取补集时施加的所有排除条件。
+
+在完成前 \(N\ge1\) 次尝试后截断过程，一条路径一旦停止就保持不变。
+以 \(H_N\) 表示在重单元上累积的深度，\(J_N\) 表示各次转入补集时对数增量之和，\(A_N\) 表示实际尝试次数。
+若 \(f_N\) 为所得的条件密度，则逐路径的更新给出
+\begin{equation}\label{l:finite-entropy:path}
+ \log f_N(W)+(1-\alpha)n(\log2)H_N
+ \le\log f_0(W)+J_N.
+\end{equation}
+在尚未停止的一次尝试中，将重单元分支上的补集增量计为零，则补集增量的条件期望为 \(q\log(1/q)\le1/e\)。因此
+\[
+ \mathbb EJ_N\le \mathbb EA_N/e\le N/e.
+\]
+
+在使用式~\eqref{l:finite-entropy:path} 之前，先说明可以对其中的对数取期望。对任一密度 \(f\)，
+若其参照测度为概率测度 \(\lambda\)，则
+\[
+ \int_{\{f<1\}} f\log(1/f)\,d\lambda\le1/e,
+\]
+这是因为 \(x\log(1/x)\le1/e\) 对 \(0<x<1\) 成立。于是，给定出现概率为正的任一历史，
+样本点处对数密度的负部的期望都有了上界。再由 \(K_0\) 有限，得到 \(\log f_0(W)\) 的正部可积。
+由上述逐路径不等式，\(\log f_N(W)\) 的正部至多为 \((\log f_0(W))^++J_N\)。
+因此 \(\mathbb E\log f_N(W)\) 有定义，且等于条件相对熵的期望，从而非负。
+对式~\eqref{l:finite-entropy:path} 取期望，首先得到 \(\mathbb EH_N<\infty\)。
+
+除首次尝试外，每次尝试的前一步要么是转入重单元，要么是转入补集后决定继续。转入重单元的次数至多为 \(H_N\)，
+因为每次至少使深度增加一。在尚未停止的每次尝试中，转入补集后决定继续的条件概率至多为 \(1/2\)。对这两类前一步计数并取期望，
+得到
+\begin{equation}\label{l:finite-entropy:attempts}
+ \mathbb EA_N\le1+\mathbb EH_N+\tfrac12\mathbb EA_N,
+ \qquad
+ \mathbb EA_N\le2(1+\mathbb EH_N).
+\end{equation}
+现在将 \(\mathbb EJ_N\le\mathbb EA_N/e\) 代入逐路径不等式取期望所得的式子，便有
+\begin{equation}\label{l:finite-entropy:truncated}
+ \mathbb E\log f_N(W)
+ +\bigl((1-\alpha)n\log2-2/e\bigr)\mathbb EH_N
+ \le K_0+2/e.
+\end{equation}
+当 \(n\) 充分大时，其中的系数至少为 \(bn=(1-\alpha)n(\log2)/2\)。
+于是 \(H_N\) 的期望以及由式~\eqref{l:finite-entropy:attempts} 所控制的 \(A_N\) 的期望都关于 \(N\) 一致有界。
+
+这两个序列在每条路径上都单调不减。由单调收敛定理，它们的极限 \(H,A_*\) 均有有限期望，
+且仍有 \(\mathbb EA_*\le2(1+\mathbb EH)\)。
+在永不停止的路径上有 \(A_N\to\infty\)，故不终止的概率为零。可能的终止历史构成一个由有限序列组成的可数集。
+
+同样由单调收敛定理，各次转入补集时对数增量之和的极限 \(J\) 还满足
+\[
+ \mathbb EJ\le\mathbb EA_*/e
+ \le(2/e)(1+\mathbb EH)<\infty.
+\]
+终止时，由逐路径不等式可知，最终密度的对数的正部可积，由上述条件上界可知其负部也可积。因此，可以直接在终止时的逐路径不等式中取期望。这样就得到
+\[
+ \mathbb E D(P'\Vert\mu_{C'})
+ +(1-\alpha)n(\log2)\mathbb EH
+ \le K_0+(2/e)(1+\mathbb EH),
+\]
+从而推出式~\eqref{l:finite-entropy:budget}。特别地，这里没有对可正可负的对数使用极限与期望的交换。
+\end{proof}
+
+\subsection{局部质量与精确投影密度}
+
+下面估计以正则分布开始的一个块所能提供的信息量。
+投影估计与 Sharan、Sidford 和 Valiant 的独立抽样高斯投影方法~\cite[第~7 节，引理~12]{SSV2019} 有关。
+我们对精确的多行观测和限制所得的有限测度证明下面的估计，并显式保留密度乘子。
+
+\begin{lemma}[环境空间中的球质量界]
+\label{l:finite-entropy:ball}
+设 \(d\ge3\)，且 \(P\) 在深度为 \(j\) 的单元上正则。令 \(z\) 为该单元中心在图像映射下的像，
+置 \(R=2\,2^{-j}\)。则 \(P\) 的像测度的支集包含在 \(B(z,R)\) 中。
+取 \(\beta=1/3\)，则存在绝对常数 \(C_0\ge1\)，使得
+\begin{equation}\label{l:finite-entropy:ball-bound}
+ P\{w:\|s(w)-x\|\le r\}
+ \le C_0^d(r/R)^{\beta d}
+ \quad(x\in\mathbb R^d,\ 0<r\le R).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+单元的直径为 \(2^{-j}\)，利用 \(2\)-Lipschitz 性即得所述的支集半径。对 \(r\le R/2\)，
+选取 \(h\ge1\) 使得 \(r\le R2^{-h}<2r\)。
+深度为 \((j+h)\) 的单元的边长介于 \(r/(2\sqrt n)\) 和 \(r/\sqrt n\) 之间，
+直径至多为 \(r\)。要求图像映射的像落在球内，就将 \(w\) 限制在半径为 \(r\) 的球内，
+该球位于前 \(n\) 个坐标组成的空间中。与该球相交的每个单元都包含在半径为 \(2r\) 的同心球内。
+比较两两不交的单元的体积，并利用引理~\ref{ld:cube-geometry} 中的单位球体积估计，得到这样的单元个数至多为
+\[
+ v_n(2r)^n(2\sqrt n/r)^n\le(4\sqrt{2\pi e})^n
+\]
+每个单元的 \(P\)-质量至多为 \(2\,2^{-\alpha nh}\)。
+由于 \(2^{-h}<2r/R\) 且 \(\alpha n=(d-1)/2\ge d/3=\beta d\)，
+可用 \(C_0^d(r/R)^{\beta d}\) 控制所有因子的乘积，其中 \(C_0\) 为绝对常数。
+当 \(R/2<r\le R\) 时，只要增大 \(C_0\) 并使用总质量为一的事实即可。
+\end{proof}
+
+\begin{lemma}[带有密度乘子的投影]
+\label{l:finite-entropy:projection}
+固定 \(\beta=1/3\)，置 \(\gamma=\beta/2=1/6\)，
+令 \(p=\lfloor\beta d/2\rfloor\ge2\)。设 \(1\le k\le\gamma d/2\)，
+并令 \(\rho\) 为 \(k\) 行 \(d\) 列的标准高斯矩阵的分布。
+设 \(\nu\) 是总质量至多为一的有限正 Borel 测度，其支集包含在 \(B(z,R)\) 中，其中 \(R>0\)，
+并假设对某个 \(a\ge0\) 有
+\[
+ \nu(B(x,r))\le e^{ad}C_0^d(r/R)^{\beta d}
+ \quad(x\in\mathbb R^d,\ 0<r\le R).
+\]
+则 \(\rho(dA)\nu(ds)\) 在映射 \((A,s)\mapsto(A,As)\) 下的像具有非负密度 \(g\)，
+参照测度为 \(\rho(dA)\,dy\)，且
+\begin{equation}\label{l:finite-entropy:projection-moment}
+ \int g(A,y)^p\,d\rho(A)\,dy
+ \le\left[2R^{-k}e^{(a+C_1)k/\gamma}\right]^{p-1}.
+\end{equation}
+其中 \(C_1\ge0\) 仅依赖于 \(C_0\)，此界对所述范围内的所有其余参数一致成立。
+\end{lemma}
+
+\begin{proof}
+设 \(F\) 为仿射子空间，其维数为 \(m\le p-2\)。对 \(0<r\le R\)，考虑极大 \(r\)-分离集，
+取在 \(B(z,R)\) 向 \(F\) 的投影中。其点数至多为 \((5R/r)^m\)，
+这是由半径为 \(r/2\) 的球的互不相交堆积得到的。
+在环境空间中以这些点为球心、半径为 \(2r\) 的球可以覆盖 \(B(z,R)\) 中到所给仿射子空间的距离至多为 \(r\) 的部分，
+这里的子空间为 \(F\)。若 \(2r>R\)，则在该半径处可以用平凡的质量上界代替局部界，因为局部界的右端本来就至少为一。
+由于 \(\beta d-m\ge\gamma d\)，吸收覆盖时出现的常数可得
+\begin{equation}\label{l:finite-entropy:tube}
+ \nu\{s:\operatorname{dist}(s,F)\le r\}
+ \le\min\{1,e^{(a+C_1)d}(r/R)^{\gamma d}\}.
+\end{equation}
+特别地，\(F\) 的 \(\nu\)-质量为零。置 \(r_0=R e^{-(a+C_1)/\gamma}\)。作分层积分，
+在分界点 \(r_0\) 以上利用总质量至多为一，得到
+\begin{equation}\label{l:finite-entropy:inverse}
+ \begin{split}
+ \int\operatorname{dist}(s,F)^{-k}\,d\nu(s)
+ &\le r_0^{-k}
+   +k r_0^{-\gamma d}\int_0^{r_0}r^{\gamma d-k-1}\,dr\\
+ &=r_0^{-k}\left(1+\frac{k}{\gamma d-k}\right)
+ \le2R^{-k}e^{(a+C_1)k/\gamma}=:B.
+ \end{split}
+\end{equation}
+最后一个不等式利用了 \(k\le\gamma d/2\)。
+
+取连续非负的概率密度 \(\varphi_\eta\)，其支集包含在 \(B(0,\eta)\subseteq\mathbb R^k\) 中，定义
+\[
+ g_\eta(A,y)=\int\varphi_\eta(y-As)\,d\nu(s).
+\]
+对 \(\nu^{\otimes p}\)-几乎所有的元组 \(s_1,\ldots,s_p\)，
+各差 \(s_i-s_1\)（\(2\le i\le p\)）线性无关。事实上，在第 \(i\) 步，
+前驱点的仿射包的维数至多为 \(i-2\le p-2\)，
+故由式~\eqref{l:finite-entropy:tube} 知其为零测集。对这样的元组，
+置 \(D=[s_2-s_1,\ldots,s_p-s_1]\)。这些差在 \(A\) 下的像组成的联合高斯向量的密度至多为
+\[
+ (2\pi)^{-k(p-1)/2}\det(D^{\mathsf T}D)^{-k/2}
+ \le\prod_{i=2}^p
+ \operatorname{dist}(s_i,\operatorname{aff}(s_1,\ldots,s_{i-1}))^{-k}.
+\]
+行列式的分解由 Gram--Schmidt 正交化给出。
+
+展开 \(g_\eta^p\)，将标签积分变量平移 \(As_1\)，并对各差的高斯像积分。将其密度用上式给出的上确界控制后，
+剩下 \(p\) 个概率核的乘积。先对 \(p-1\) 个差值变量积分，再对平移后的标签变量积分，所得积分为一。
+因此由 Tonelli 定理，依次对 \(s_p,\ldots,s_2\) 积分并利用式~\eqref{l:finite-entropy:inverse}，
+得到
+\[
+ \int g_\eta^p\,d\rho\,dy\le B^{p-1};
+\]
+最后一个变量给出的因子为 \(\nu(\mathbb R^d)\le1\)。
+
+对连续紧支集检验函数 \(v(A,y)\)，
+关于 \(g_\eta\) 的积分趋于 \(\int v(A,As)\,d\rho(A)d\nu(s)\)，
+这里令 \(\eta\downarrow0\)。对有限测度 \(\nu\)，用支集的收缩和有界收敛定理即可证明这一点。
+由 H\"older 不等式，极限泛函在 \(L^{p/(p-1)}(\rho(dA)\,dy)\) 上的范数至多为 \(B^{(p-1)/p}\)。
+由连续紧支集检验函数的稠密性和 \(L^p\) 对偶性可得具有该范数界的表示密度。在这些检验函数上的积分相等，
+说明它给出的就是精确像测度，故可取非负版本。
+这就证明了式~\eqref{l:finite-entropy:projection-moment}。在生成任何消息之前，
+辅助核已经去掉。
+\end{proof}
+
+\subsection{一条有限值消息中的信息量}
+
+\begin{lemma}[正则情形的块信息量]
+\label{l:finite-entropy:block}
+存在绝对常数 \(c_*>0\)，使得取 \(k=\lfloor c_*d\rfloor\) 时下述结论成立。
+令 \(W\) 服从任意分布 \(P\)，该分布在 \(Q_{\mathrm{ho}}\) 的某个单元上正则。
+令 \(A\) 为独立的 \(k\) 行 \(d\) 列标准高斯矩阵，置 \(Y=As(W)\)。
+设 \(U\) 至多取 \(m_d\) 个值，且它与 \(W\) 在给定 \((A,Y)\) 后条件独立。
+若 \(\log m_d=o(d^2)\)，则
+\begin{equation}\label{l:finite-entropy:block-information}
+ I(W;U)\le2d
+\end{equation}
+对一切充分大的 \(d\) 成立，且关于上述分布和信道一致。阈值可以依赖于字母表序列，但 \(c_*\) 和系数 \(2\) 是绝对常数。
+\end{lemma}
+
+\begin{proof}
+对每个以正概率出现的字母，令 \(p_u=\Pr(U=u)\) 及 \(\ell_u(w)=\Pr(U=u\mid W=w)\)。
+相对于 \(P\) 的后验密度为 \(\ell_u/p_u\)。置
+\[
+ B_u=\{w:\ell_u(w)/p_u>e^d\},\qquad \lambda=e^{-d}.
+\]
+由于此密度的积分为一，故 \(P(B_u)\le\lambda\)。在事件 \(W\in B_U\) 之外，
+对数后验密度至多为 \(d\)。我们将证明 \(\Pr(W\in B_U)\) 随 \(d\) 指数衰减，
+再利用字母表有限来估计这部分的贡献。
+
+沿用 \(z,R\)，见引理~\ref{l:finite-entropy:ball}。
+精确观测 \((A,Y)\) 的联合分布有密度 \(D(A,y)\)，
+这是在引理~\ref{l:finite-entropy:projection} 中取 \(a=0\) 得到的。
+测度 \(\lambda^{-1}P|_{B_u}\) 在图像映射下的像的质量至多为一，且满足球质量假设，
+其中乘子为 \(e^d\)，即取 \(a=1\)。令 \(g_u(A,y)\) 为其精确投影密度，
+见引理~\ref{l:finite-entropy:projection}。在原实验下，
+\[
+ b_u(A,Y):=\Pr(W\in B_u\mid A,Y)
+ =\frac{\lambda g_u(A,Y)}{D(A,Y)}
+\]
+几乎必然成立。这是限制后的联合测度相对于原联合测度的 Radon--Nikodym 导数，满足 \(D=0\) 的点在原分布下的概率为零。
+
+为控制这个比值，取绝对常数 \(C_2>2\sqrt{2\pi e}\)，定义
+\[
+ G=\{D(A,Y)\ge(C_2R)^{-k}\}.
+\]
+对支集内每个固定的 \(s\)，\(A(s-z)\) 是中心高斯向量，协方差至多为 \(R^2I_k\)。
+取指数参数为 \(1/4\)，由 Markov 不等式得
+\[
+ \Pr\{\|Y-Az\|>2\sqrt kR\}\le e^{-k}2^{k/2}.
+\]
+半径为 \(2\sqrt kR\) 的标签球的体积至多为 \((2\sqrt{2\pi e}R)^k\)。
+对该球内满足 \(D<(C_2R)^{-k}\) 的点，在对 \(A\) 积分后，
+所得概率至多为 \((2\sqrt{2\pi e}/C_2)^k\)。因此
+\begin{equation}\label{l:finite-entropy:good-probability}
+ \Pr(G^c)\le2e^{-c_2k}
+\end{equation}
+其中 \(c_2>0\) 为某个绝对常数。
+
+令 \(p=\lfloor\beta d/2\rfloor\)。在 \(G\) 上，分母中的密度有正下界，故
+\begin{equation}\label{l:finite-entropy:restricted-moment}
+ \begin{split}
+ \mathbb E[\mathbf1_G b_u(A,Y)^p]
+ &\le \lambda^p(C_2R)^{k(p-1)}
+              \int g_u(A,y)^p\,d\rho(A)\,dy\\
+ &\le \exp\{-dp+C_3k(p-1)\},
+ \end{split}
+\end{equation}
+这里可以取
+\[
+ C_3=\log C_2+(1+C_1)/\gamma+\log2
+\]
+因为 \(k\ge1\)。选取固定的 \(c_*>0\) 使得
+\[
+ c_*\le\gamma/2,\qquad C_3c_*\le1/4.
+\]
+于是可以应用投影引理，且上述矩至多为 \(e^{-3dp/4}\)，这对一切充分大的 \(d\) 成立。
+
+给定 \((A,Y)\)，由条件独立性假设，可以将 \(U\) 的选择和事件 \(W\in B_u\) 分开取平均。因此
+\[
+ \Pr(W\in B_U,G)\le\mathbb E[\mathbf1_G\max_u b_u(A,Y)].
+\]
+最大值的 \(p\) 次幂至多为各项的 \(p\) 次幂之和。由于最终有 \(\log m_d\le dp/4\)，
+由 H\"older 不等式和式~\eqref{l:finite-entropy:restricted-moment} 可知，
+这一概率至多为 \(e^{-d/2}\)。又因为最终有 \(k\ge c_*d/2\)，
+所以由式~\eqref{l:finite-entropy:good-probability} 得
+\[
+ q_0:=\Pr(W\in B_U)\le e^{-c_3d}
+\]
+其中适当减小了绝对常数 \(c_3>0\)，并增大了维数阈值。
+
+置 \(q_u=\Pr(U=u,W\in B_u)\le p_u\)，
+则事件 \(W\in B_U\) 对 \(\mathbb E\log(\ell_U(W)/p_U)\) 的贡献至多为
+\[
+ \sum_uq_u\log(1/p_u)
+ \le\sum_uq_u\log(1/q_u)
+ \le q_0\log(m_d/q_0).
+\]
+最后一个界是对至多 \(m_d\) 个字母的分布应用熵界得到的，此前先用 \(q_0\) 归一化。当 \(q_0=0\) 时，
+此界为零。由于 \(q_0\) 有上述指数上界，且 \(\log m_d=o(d^2)\)，这一贡献为 \(o(1)\)。
+在该事件之外，对数后验密度至多为 \(d\)。于是 \(I(W;U)\le d+o(1)\le2d\)，即得所证。
+\end{proof}
+
+\subsection{有限状态模型中的迭代}
+
+采用第~\ref{l:model} 节的有限状态模型，这里有 \(M(d)=o(d^2)\)。
+设原学习器对每个信号按角精度标准取得成功的概率至少为 \(2/3\)，其中 \(0<\epsilon\le1/10\)。
+在立方体实验中，先固定与数据无关的共享规则选择，使平均成功率大于 \(3/5\)。这是可以做到的，
+因为原成功率有 \(2/3\) 的下界，可对其取平均。图像映射的导数的前 \(n\) 行构成单位矩阵，
+故依次应用引理~\ref{l:prior-ac} 和引理~\ref{l:borel}，可为这一固定选择取 Borel 代表元，
+而不改变其在立方体先验下的分布。现在用按状态和层编号的独立均匀随机变量实现输出取有限多个值的转移核，
+并对各个终止状态与序号的组合独立地按输出分布抽样。将初始状态也纳入这些余下的选择中。给定已固定的共享种子，
+由第~\ref{l:model} 节中的联合独立性知，初始状态仍与信号及各行独立。对这些选择应用平均法可固定一个确定性程序，
+使其在立方体先验下的成功概率至少为 \(3/5\)。此归约仅针对立方体先验。
+
+取 \(L_*=\lceil T/k\rceil\) 个块，用独立抽取但不参与处理的行补齐最后一块。
+提前停止后本来会出现的行也预先生成。对仍在运行的块，消息记录继续运行的状态，或记录终止状态及块内停止偏移量，包括立即停止的情形。
+其后所有块均采用哑消息。于是每块的字母表大小至多为
+\begin{equation}\label{l:finite-entropy:alphabet}
+ m_d=(k+2)2^M+1,\qquad \log m_d=o(d^2).
+\end{equation}
+块的序号已经知道，故无须引入依赖于 \(T\) 的因子。各条消息确定终止状态、全局停止序号及固定的输出。
+
+在用来分析的历史中保留各条消息。每获得一条消息，
+立即附上引理~\ref{l:finite-entropy:regularization} 给出的完整正则化标签。
+初始分布为 \(\mu\)，它是正则的。在以正概率出现的每段历史下，当前分布都在该历史所指明的单元上正则。
+该历史只用到 \(W\)、过去的样本行和已固定的规则，未来的独立样本行仍与该历史及 \(W\) 独立。给定进入该块时的状态，
+下一条消息由作用于新块数据的信道给出。因此，在取条件后可以应用引理~\ref{l:finite-entropy:block}。
+哑消息的信息量为零。
+
+以 \(K_i\) 表示经过 \(i\) 次消息传递和正则化后，相对于当前单元上均匀分布的条件散度的期望，
+并以 \(j_i\) 表示当前深度的期望。两者的初值均为零。将当前密度 \(f\) 更新为以消息 \(u\) 为条件的密度，
+需要将其乘以 \(\ell_u/p_u\)，其中在这个分支上有 \(0\le\ell_u\le1\) 和 \(p_u>0\)。
+取对数再取平均可知，相对于旧单元上均匀分布的散度的期望恰好增加了该消息的条件互信息。每个分支上的熵仍有限。事实上，
+对数密度的正部至多增加 \(\log(1/p_u)\)，且其在新分布下的期望有限，
+因为新分布相对于原分布的密度至多为 \(1/p_u\)。负部则有上文所用的普适可积性界。由块引理，
+散度的平均增量至多为 \(2d\)。再在给定条件下应用正则化的代价界，得到
+\begin{equation}\label{l:finite-entropy:iteration}
+ K_{i+1}+bnj_{i+1}\le K_i+bnj_i+2d+2/e.
+\end{equation}
+由此也可归纳证明，下一步所需的熵有限假设成立。
+
+令 \(\mathcal H\) 为全部历史，其中包括关于补集的每次决策。刚证得的界保证散度与深度的期望均有限。历史的取值可数，
+故将式~\eqref{l:finite-entropy:cell-divergence} 用于各段历史下的条件分布并取平均，
+再利用给出互信息定义的 Radon--Nikodym 恒等式，得到
+\begin{equation}\label{l:finite-entropy:history-information}
+ \begin{split}
+ I(W;\mathcal H)
+ &=K_{L_*}+n(\log2)j_{L_*}\\
+ &\le\max\{1,\log2/b\}(2d+2/e)L_*
+ \le C_4dL_*
+ \end{split}
+\end{equation}
+其中 \(C_4\) 为绝对常数。这个计算包括所有辅助标签中的信息量，没有假设各个标签的 Shannon 熵有界。
+
+由 \(\mathcal H\) 可知确定性输出。根据引理~\ref{ld:cube-geometry}，
+任意固定输出按角精度标准取得成功的概率至多为 \((\sqrt{2\pi e}\,\epsilon)^n\)。
+在 \(W\) 与 \(\mathcal H\) 的边缘分布的乘积测度下，同一上界仍然成立，而在联合分布下，
+成功概率至少为 \(3/5\)。由式~\eqref{l:binary} 得到精确的终点估计
+\begin{equation}\label{l:finite-entropy:accuracy}
+ I(W;\mathcal H)
+ \ge\frac35n\log\frac1{\sqrt{2\pi e}\,\epsilon}-\log2.
+\end{equation}
+对 \(L=\log(1/\epsilon)\ge\log10\)，有
+\[
+ L-\log\sqrt{2\pi e}
+ \ge\left(1-\frac{\log\sqrt{2\pi e}}{\log10}\right)L,
+\]
+其中的系数为正的绝对常数。因此，对充分大的 \(d\)，
+式~\eqref{l:finite-entropy:accuracy} 给出的下界至少为 \(cdL\)，且关于精度一致。
+将其与式~\eqref{l:finite-entropy:history-information} 相结合，
+得到 \(\lceil T/k\rceil\ge c'L\)。当 \(L\ge2/c'\) 时，
+有 \(T\ge k(c'L-1)\ge c''dL\)，因为最终有 \(k\ge c_*d/2\)。当 \(T=0\) 时，
+零上界与正下界已经给出矛盾，因而不可能达到所要求的成功率。
+
+对 \(L\) 的其余取值，它们处于一个有界范围内，此时，原学习器满足 \(T>d/100\)。
+取在整个球面上均匀分布的信号 \(S\)，允许学习器使用预先生成的全部 \(T\le d/100\) 行。
+令 \(V\) 为这些行张成的空间，并置 \(p_V=P_VS\)。给定这些行和 \(p_V\)，
+残差均匀分布在半径为 \(\sqrt{1-\|p_V\|^2}\) 的球面上，该球面位于 \(V^\perp\) 中。
+将 \(S\) 写成归一化的高斯向量即可看出这一点。与行空间正交的高斯分量的方向独立于两个分量的长度及位于 \(V\) 中的分量，
+因而也独立于归一化后在行空间上的投影。由各向同性得
+\[
+ \mathbb E\|p_V\|^2\le T/d,\qquad
+ \Pr\{\|p_V\|>1/2\}\le4T/d.
+\]
+再以学习器所用的独立随机性为条件，其单位向量输出便已固定。该输出与残差的内积的均值为零，方差至多为 \(1/(d-T)\)。
+在 \(\|p_V\|\le1/2\) 上，按角精度标准取得成功要求这一内积至少为 \(0.4\)，
+因为 \(\cos(\epsilon)\ge0.9\)。因此，由 Chebyshev 不等式，成功概率至多为
+\begin{equation}\label{l:finite-entropy:linear}
+ \frac{4T}{d}+\frac1{0.4^2(d-T)}<\frac23
+\end{equation}
+其中 \(d\) 充分大，这就得到了矛盾。故在有界范围内也有 \(T=\Omega(dL)\)。各个下界中的常数均为绝对常数，
+而结论成立所需的维数阈值可以依赖于 \(M(d)/d^2\to0\) 的速率。

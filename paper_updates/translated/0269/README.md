@@ -8,8 +8,11 @@
 | 2 | [sections/01-model-information.tex](sections/01-model-information.tex) | 1–273 |
 | 3 | [sections/02-dyadic.tex](sections/02-dyadic.tex) | 1–576 |
 | 4 | [sections/drafts/dyadic-entropy/maximum-score.tex](sections/drafts/dyadic-entropy/maximum-score.tex) | 1–522 |
+| 5 | [sections/drafts/dyadic-entropy/finite-entropy.tex](sections/drafts/dyadic-entropy/finite-entropy.tex) | 1–578 |
+| 6 | [sections/drafts/dyadic-entropy/bounded-density-splitting.tex](sections/drafts/dyadic-entropy/bounded-density-splitting.tex) | 1–546 |
+| 7 | [sections/drafts/likelihood-truncation/likelihood-truncation.tex](sections/drafts/likelihood-truncation/likelihood-truncation.tex) | 1–712 |
 
-从第 5 节[《从有限相对熵出发的正则化》](../../original/0269/build/sections/drafts/dyadic-entropy/finite-entropy.tex)第 1 行及首段续译。其余模块见 [progress.json](../../progress.json) 的 `draft.pending`。仅作临时试编时，在仓库根目录运行以下命令。脚本在临时目录中补入未译的英文模块，核对标签和文献编号后清理试样。此目录暂不提供独立编译的成品。
+从第 8 节[《具有熵平衡性质的球面网格》](../../original/0269/build/sections/drafts/grid-side-projection/grid-entropy.tex)第 1 行及首段续译。其余模块见 [progress.json](../../progress.json) 的 `draft.pending`。仅作临时试编时，在仓库根目录运行以下命令。脚本在临时目录中补入未译的英文模块，核对标签和文献编号后清理试样。此目录暂不提供独立编译的成品。
 
 ~~~sh
 python -c "import sys,json;sys.path.insert(0,'tools');import check;check.check_draft(json.load(open('paper_updates/progress.json',encoding='utf-8')))"

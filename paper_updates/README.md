@@ -4,6 +4,8 @@
 
 [756 篇全目录及逐篇状态](catalogue-756.csv) · [752 篇视图](catalogue-752.csv) · [原 748 篇视图](catalogue-748.csv) · [机器可读进度](progress.json) · [合订本核验记录](combined-check.json) · [第 269 篇原始文件清单](next-269.json)
 
+[第 753–756 篇全文翻译定位表](plan-753-756.md)列出 12 月 19 日四篇新稿的源码行号、分部、文献和插图入口。[分段数据](plan-753-756.json)按各篇实际使用的章节命令登记。
+
 ## 逐篇阅读
 
 | 编号 | 论文及中文 PDF | 英文页数 | 中文页数 | 合订本页码 | 工程 |
@@ -179,7 +181,7 @@
 
 逐篇比对 PDF 路径后，[固定版](https://github.com/openai/math/tree/4eaee87548250b2682affda7d05d947c05554bae) 的 721 篇都能在[扩充版](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/CONTENTS.md) 的 748 篇中找到，前 128 篇的目录位置相同。[12 月 14 日版](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/CONTENTS.md) 增加 4 篇，保留原有编号，另编第 749–752 篇。[对照记录](upstream-2026-12-16.json)包含各篇 PDF、源目录与主文件的 Git 对象。[12 月 19 日版](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/CONTENTS.md) 新增第 753–756 篇，未改动已登记的论文文件。[增量记录](upstream-2026-12-20.json)列出 18 个 Git 对象、字节数和 SHA-256，包括第 756 篇的 6 份插图源码。已按固定版底稿核译 266 篇。按固定目录还剩 455 篇，按最新目录还剩 490 篇。第 264–265 篇暂未翻译，计入剩余篇数。第 712–748 篇共 37 篇均在计划内，已有的提要和节选不计作全文。另列旧稿《VP 与 VNP 不同》已有摘要，尚待译正文，不计入 756 篇。目录统计按稿件，未将同一成果的不同版本合并计数。
 
-第 269 篇《精确高斯观测的局部化代价与信息增长》[在译稿](translated/0269/)已译完第 1–4 节。从[原始清单](next-269.json)中的 `sections/drafts/dyadic-entropy/finite-entropy.tex` 第 1 行接续。[在译校读记录](qa/0269/notes.md)单独列出核验范围，未生成混排单行本。第 712–748 篇选译进度另存，选译线从第 737 篇第 2 节接续，先对照定理 2.1。
+第 269 篇《精确高斯观测的局部化代价与信息增长》[在译稿](translated/0269/)已译完第 1–7 节。从[原始清单](next-269.json)中的 `sections/drafts/grid-side-projection/grid-entropy.tex` 第 1 行接续。[在译校读记录](qa/0269/notes.md)单独列出核验范围，未生成混排单行本。第 712–748 篇选译进度另存，选译线从第 737 篇第 2 节接续，先对照定理 2.1。
 
 ## 编译与核验
 
