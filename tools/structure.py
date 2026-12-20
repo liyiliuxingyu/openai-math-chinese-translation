@@ -1905,6 +1905,12 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"figures/block-scaling.tex", "sections/streaming.tex"} <= en:
+            import regression
+            try:
+                a = regression.compare(a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"figures/divergence-trace-opening.tex", "figures/implementation-two-depths.tex"} <= en:
             import logconcave
             try:
