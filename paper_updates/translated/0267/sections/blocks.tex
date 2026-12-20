@@ -1,0 +1,90 @@
+\section{允许任意计算的单个块}
+\label{h:blocks}
+
+固定一个进入块时的状态和一个含 \(m\) 个高斯行的块。块中完整的精确数据为 \((A,As)\)。
+假设这个块将计算过程导向 \(N\) 个目标状态之一，且目标状态 \(j\) 的后续成功概率函数为 \(h_j(s)\)。
+我们允许路由使用整块的实值数据和新产生的随机性。这样，对块内数据的访问权限至少与流式学习器所拥有的一样大。
+
+\begin{lemma}[反向分块界]
+\label{h:block:bound}
+ 设 \(1\le m\le q\)、\(N\ge1\)。
+假设可测函数 \(h_1,\ldots,h_N:S^{d-1}\to[0,1]\) 的局部质量具有共同的尺度 \(R>0\)，
+如式~\eqref{h:local:bound} 所述。
+设 \(g_j:\R^{m\times d}\times\R^m\to[0,1]\) 为 Borel 可测的路由概率，
+满足 \(\sum_{j=1}^N g_j\le1\)，并定义
+\[
+ h(s)=\sum_{j=1}^N h_j(s)\int g_j(A,As)\,d\gamma_m(A).
+\]
+则对每个 \(z\in S^{d-1}\) 和 \(r>0\)，有
+\begin{equation}\label{h:block:mass}
+ \int_{B(z,r)}h\,d\sigma
+ \le\exp(Cd)N^{1/q}(Rr)^a.
+\end{equation}
+等价地，\(h\) 的局部质量具有如下尺度。
+\begin{equation}\label{h:block:scale}
+ R'=R\exp(Cd/a)N^{1/(aq)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 固定 \(z\in S^{d-1}\) 和 \(r>0\)，
+令 \(\mu_j=\ind_{B(z,r)}h_j\sigma\)。
+这是一个支撑在 \(B(z,r)\) 上的有限 Borel 测度。
+若环境空间中的球 \(B(x,t)\) 具有正的 \(\mu_j\) 质量，就在它与球面的交集中选一点。
+此交集包含在一个以所选球面点为中心、半径为 \(2t\) 的球中。故由局部界得
+\[
+ \mu_j(B(x,t))\le(2Rt)^a
+ \qquad(x\in\mathbb R^d,\ t>0).
+\]
+应用定理~\ref{h:dv:finite-density}，
+取指数 \(\beta=a\)、矩的阶数 \(p=q\)、系数 \(H=(2R)^a\) 和支集半径 \(r\)。
+由式~\eqref{h:proj:margin} 给出的余量可知，
+不等式 \(J_\ell\le\exp(Cd)\) 对所有 \(0\le\ell\le q-2\) 都成立。
+吸收因子 \(2^a\) 后，我们得到精确观测的联合密度 \(f_j\)，
+它们都支撑在 \(\mathcal E_{z,r}\) 上，且满足
+\[
+ \|f_j\|_{L^q(\lambda_m)}
+ \le\exp(Cd)R^a r^{a-m(1-1/q)}.
+\]
+这些密度表示未经归一化的成功质量，并非以到达某个状态为条件的后验分布。
+
+置 \(q'=q/(q-1)\)。由精确像测度恒等式并两次使用 H\"older 不等式，得
+\begin{align*}
+ \int_{B(z,r)}h\,d\sigma
+ &=\sum_j\int_{\mathcal E_{z,r}}f_jg_j\,d\lambda_m\\
+ &\le\exp(Cd)R^a r^{a-m(1-1/q)}
+   \sum_j\left(\int_{\mathcal E_{z,r}}g_j^{q'}\,d\lambda_m\right)^{1/q'}\\
+ &\le\exp(Cd)R^a r^{a-m(1-1/q)}N^{1/q}
+   \left(\int_{\mathcal E_{z,r}}\sum_jg_j^{q'}\,d\lambda_m\right)^{1/q'}.
+\end{align*}
+第一个不等式用于矩阵与标签的乘积空间，第二个不等式用于目标状态构成的有限集。
+由于 \(0\le g_j\le1\) 且 \(\sum_jg_j\le1\)，最后一个积分至多为
+\[
+ \lambda_m(\mathcal E_{z,r})\le C_{\mathrm E}^d r^m
+\]
+这里使用了引理~\ref{h:ev:ellipsoid}。乘上其 \(1/q'=1-1/q\) 次幂便恢复了半径的指数，亦即
+\[
+ r^{a-m(1-1/q)}(r^m)^{1-1/q}=r^a.
+\]
+将只含绝对常数的指数因子吸收进去，即证得式~\eqref{h:block:mass}，
+再开 \(a\) 次方即得式~\eqref{h:block:scale}。
+\end{proof}
+
+局部化半径并不改变尺度，因为密度界中因半径造成的损失与投影体积中由此得到的增益相消。
+只有密度界和体积界中的绝对常数以及目标状态的有限种选择影响尺度的更新。
+图~\ref{h:fig:block-scaling} 展示了这一相消。
+\input{figures/block-scaling}
+
+特别地，若 \(\log N\le d^2\)，则由式~\eqref{h:block:scale} 得 \(R'\le KR\)，
+其中 \(K\) 是绝对常数。这是因为 \(a\ge d/3\) 和 \(q\ge d/16\) 使得 \(Cd/a+(\log N)/(aq)\) 中的两项都以绝对常数为界。
+只要 \(\log((q+2)2^M)\le d^2\)，这一形式就适用于局部字母表。
+
+对于下一节将要证明的局部计数界 \(N\le(m+2)2^M\)，由式~\eqref{h:block:scale} 得到
+\[
+ \log(R'/R)
+ \le\frac{Cd}{a}+
+ \frac{M\log2+\log(m+2)}{aq}
+ \le C\left(1+\frac{M}{d^2}\right).
+\]
+二次量级的存储量正是在这里出现的。先用 \(q\asymp d\) 除选择数目的对数，
+再由 \(a\asymp d\) 将质量的增长转化为尺度的增长。

@@ -1,0 +1,346 @@
+\section{精确高斯投影}
+\label{h:projection}
+
+一块精确方程作用于各个后续过程的成功质量经局部化后的部分。我们将对任一在环境空间所有球上都有质量控制的有限测度证明相应的投影界。
+在公式中始终显式写出系数和支集半径，就能看出分块估计中的相消。同一定理稍后还将用于支撑在球面某个低维部分上的先验分布。
+
+对正整数 \(m\)，令 \(\gamma_m\) 表示元素为独立标准高斯随机变量的 \(m\) 行 \(d\) 列矩阵的分布，并置
+\[
+ \lambda_m(dA,dy)=\gamma_m(dA)\,dy.
+\]
+对有限非负 Borel 测度 \(\mu\)，
+令 \(\eta_\mu\) 为 \(\gamma_m(dA)\mu(ds)\) 在映射 \((A,s)\mapsto(A,As)\) 下的像测度。
+矩阵仍是观测数据的一部分，我们不对 \(\mu\) 作归一化。整数 \(m\) 表示行数，
+而下文中的 \(p\) 表示密度的矩的阶数。以 \(v_m\) 表示单位 \(m\) 维球的体积。
+给定包含支集的闭球 \(B(z,R)\)，定义
+\begin{equation}\label{h:dv:support-sets}
+ \mathcal E_{z,R}=\{(A,y):y\in Az+A B(0,R)\}
+ \subseteq
+ \mathcal S_{z,R}
+ =\{(A,y):\|y-Az\|\le R\|A\|_{\mathrm{op}}\}.
+\end{equation}
+精确观测的像测度集中于 \(\mathcal E_{z,R}\) 上。这是一个 Borel 集，
+因为它是连续函数 \((A,y)\mapsto\min_{\|v\|\le R}\|y-Az-Av\|\) 的零点集。
+改变 \((A,y)\) 时，这一最小值的改变量的绝对值至多为 \(\|y-y'\|+\|A-A'\|_{\mathrm{op}}(\|z\|+R)\)。
+
+本节中 \(H\) 是局部质量的系数，\(R\) 是包含支集的球的几何半径。
+这里的 \(R\) 与式~\eqref{h:local:bound} 中逐步传播的尺度含义不同。
+
+\begin{theorem}[由环境空间的球质量界得到精确投影密度]
+\label{h:dv:finite-density}
+ 设 \(d,m\ge1\) 和 \(p\ge2\) 为整数，
+且 \(\beta>m+p-2\)、\(H,R>0\)、\(z\in\mathbb R^d\)。
+设 \(\mu\) 是支撑在 \(B(z,R)\) 上的有限非负 Borel 测度，满足
+\begin{equation}\label{h:dv:ambient-bound}
+ \mu(B(x,r))\le Hr^\beta
+ \qquad(x\in\mathbb R^d,\ r>0).
+\end{equation}
+对 \(0\le j\le p-2\)，置
+\[
+ J_j=1+3^j2^\beta\frac{m}{\beta-j-m},
+\]
+并定义
+\begin{equation}\label{h:dv:moment-scale}
+ \mathcal B=(2\pi)^{-m(p-1)/(2p)}
+ H R^{\beta-m(1-1/p)}
+ \left(\prod_{j=0}^{p-2}J_j\right)^{1/p}.
+\end{equation}
+则 \(\eta_\mu\) 有一个非负的联合 Borel 可测密度 \(F\)（相对于 \(\lambda_m\)），
+可将它选成在 \(\mathcal E_{z,R}\) 之外取零，且有
+\begin{equation}\label{h:dv:finite-density-bound}
+ \|F\|_{L^p(\lambda_m)}\le\mathcal B.
+\end{equation}
+\end{theorem}
+
+投影使支集半径的指数减少 \(m(1-1/p)\)。投影所得的球像的体积将恰好补回这一幂次。为证明定理，
+我们先控制到仿射子空间的距离的倒数，再展开经平滑的密度的矩，最后在矩阵与标签的乘积空间上去掉平滑。
+文献~\cite[第~7 节，引理~12]{SSV2019} 对有噪声回归的分析中已经出现过与这里的独立副本矩和逐次正交化十分接近的做法。
+该结果在整体 \(L^2\) 密度条件下处理有噪声的单行区间。这里的假设是局部增长，结论涉及多行和精确标签。
+
+\subsection{仿射距离与 Gram 行列式}
+
+\begin{proposition}[仿射距离界与 Gram 行列式界]
+\label{h:dv:ambient-gram}
+ 在定理~\ref{h:dv:finite-density} 的假设下，采用该定理定义的因子 \(J_j\)。
+若 \(L\) 为仿射 \(j\) 维平面，其中 \(0\le j\le p-2\)，则对 \(0<t\le R\) 有
+\begin{align}
+ \mu\{s:\operatorname{dist}(s,L)\le t\}
+ &\le 3^j2^\beta H R^j t^{\beta-j},
+ \label{h:dv:tube}\\
+ \int\operatorname{dist}(s,L)^{-m}\,d\mu(s)
+ &\le J_j H R^{\beta-m}.
+ \label{h:dv:inverse-distance}
+\end{align}
+对元组 \((s_1,\ldots,s_p)\)，令 \(V=[s_2-s_1,\ldots,s_p-s_1]\)。
+矩阵 \(V\) 对 \(\mu^{\otimes p}\) 几乎每个元组都列满秩，且有
+\begin{equation}
+ \int\det(V^{\mathsf T}V)^{-m/2}\,d\mu^{\otimes p}
+ \le
+ H^p R^{\beta p-m(p-1)}
+ \prod_{j=0}^{p-2}J_j.
+ \label{h:dv:gram-product}
+\end{equation}
+式~\eqref{h:dv:gram-product} 的被积函数在矩阵秩亏的元组所成的零测集上可任意赋值。
+
+\end{proposition}
+
+\begin{proof}
+ 局部增长假设属于 Frostman 型，对距离的倒数取平均是经典的投影方法，
+参见~\cite[引理~3.5 和~5.1，第~230--231、236 页]{Mattila1975}。
+这里我们在整个计算中都保留系数与半径。
+
+将 \(B(z,R)\) 正交投影到 \(L\) 上，所得集合包含在一个\(j\) 维球内，球的半径为 \(R\)。
+这一球中的极大 \(t\) 分离集构成一个 \(t\) 网，其点数至多为 \((1+2R/t)^j\le(3R/t)^j\)，
+比较两两不交的半径为 \(t/2\) 的球与半径为 \(R+t/2\) 的球的体积即可看出这一点。当 \(j=0\) 时，
+取其唯一一点即可。在 \(B(z,R)\) 中，凡是与给定平面相距至多 \(t\) 的点，
+其在 \(L\) 上的投影都能用网点逼近，故该点本身与某个网点相距至多 \(2t\)。
+对这些环境空间中的球应用式~\eqref{h:dv:ambient-bound} 即证得式~\eqref{h:dv:tube}。
+又因 \(\beta-j>0\)，令 \(t\downarrow0\) 还得到 \(\mu(L)=0\)。
+
+总质量至多为 \(HR^\beta\)。将负幂的初等恒等式积分到半径 \(R\)，并用 Tonelli 定理，得到
+\begin{align*}
+ \int\operatorname{dist}(s,L)^{-m}\,d\mu(s)
+ &\le R^{-m}\mu(\mathbb R^d)
+   +m\int_0^R t^{-m-1}
+       \mu\{s:\operatorname{dist}(s,L)\le t\}\,dt\\
+ &\le
+ \left(1+3^j2^\beta\frac{m}{\beta-j-m}\right)
+ HR^{\beta-m}.
+\end{align*}
+由对 \(\beta\) 的假设知分母为正。这就证明了式~\eqref{h:dv:inverse-distance}。
+
+若 \(p-1>d\)，则 \(d\le p-2\)。
+将管状邻域估计用于 \(L=\mathbb R^d\) 并令 \(t\downarrow0\)，可知 \(\mu=0\)。
+此时有关 Gram 行列式的结论显然成立。否则，维数至多为 \(p-2\) 的仿射平面都是零测集，因而逐次积分可知，
+对几乎每个元组以及每个相应的下标，\(s_i\) 都落在 \(\operatorname{aff}(s_1,\ldots,s_{i-1})\) 之外，
+这里的下标范围为 \(2\le i\le p\)。故 \(V\) 几乎处处列满秩。
+在这一集合上，Gram--Schmidt 正交化给出
+\[
+ \det(V^{\mathsf T}V)^{-m/2}
+ =
+ \prod_{i=2}^p
+ \operatorname{dist}\bigl(s_i,
+       \operatorname{aff}(s_1,\ldots,s_{i-1})\bigr)^{-m}.
+\]
+相应的各个正高度之积等于 \((p-1)!\) 乘以 \((p-1)\) 维单纯形的体积。Drury 的仿射平面变换的 Jacobi 行列式中也出现了类似的单纯形体积因子~\cite[引理~1，第~497--498 页]{Drury1984}，
+但其归一化方式和指数均与这里的高斯计算不同。
+
+先对 \(s_p\) 积分，再对 \(s_{p-1}\) 积分，依次进行直至 \(s_2\)。对 \(s_i\) 积分时，
+先前各点的仿射包的维数几乎处处为 \(i-2\)，
+故由式~\eqref{h:dv:inverse-distance} 得到因子 \(J_{i-2}HR^{\beta-m}\)。
+最后对 \(s_1\) 的积分贡献至多为 \(HR^\beta\)。所有被积函数都非负，
+因此 Tonelli 定理保证上述积分次序合法，从而证明式~\eqref{h:dv:gram-product}。
+
+\end{proof}
+
+\subsection{平滑与精确标签}
+
+令 \(\phi_\delta\) 表示 \(N(0,\delta^2I_m)\) 分布在 \(\mathbb R^m\) 上的密度。
+先记下一个对所有元组都成立的高斯恒等式，其中也包括秩亏的元组。
+
+\begin{lemma}[高斯差分恒等式]
+\label{h:proj:gaussian}
+ 设 \(d,m\ge1\) 与 \(k\ge2\) 为整数，设 \(\delta>0\)，
+并设 \(t_1,\ldots,t_k\in\R^d\)。置 \(D=[t_2-t_1,\ldots,t_k-t_1]\)。
+若 \(A\) 服从分布 \(\gamma_m\)，则
+\begin{equation}\label{h:proj:gaussian-identity}
+\begin{split}
+ \E_A\int_{\R^m}\prod_{i=1}^k\phi_\delta(y-At_i)\,dy
+ ={}&(2\pi)^{-m(k-1)/2}\\
+ &{}\times
+ \det\!\left(D^{\mathsf T}D+
+ \delta^2(I_{k-1}+\mathbf1\mathbf1^{\mathsf T})\right)^{-m/2}.
+\end{split}
+\end{equation}
+若 \(D\) 列满秩，右端至多为 \((2\pi)^{-m(k-1)/2}\det(D^{\mathsf T}D)^{-m/2}\)。
+\end{lemma}
+
+\begin{proof}
+ 令 \(\eta_1,\ldots,\eta_k\) 为相互独立、服从 \(N(0,\delta^2I_m)\) 分布的向量。
+固定 \(A\)，将乘积对共同的位置变量 \(y\) 积分，得到下列 \(k-1\) 个差的联合密度在零点的值。
+\[
+ (At_i+\eta_i)-(At_1+\eta_1),\qquad 2\le i\le k.
+\]
+事实上，将 \(k\) 个向量变为第一个向量和上述各差的线性变换的行列式为一。
+对 \(A\) 取平均后，\(m\) 行中的每一行都是中心高斯差分向量，其协方差矩阵为
+\[
+ D^{\mathsf T}D+\delta^2(I_{k-1}+\mathbf1\mathbf1^{\mathsf T}).
+\]
+这 \(m\) 个行向量相互独立。在零点计算它们的联合密度即得式~\eqref{h:proj:gaussian-identity}。
+对固定的 \(\delta>0\)，条件差分密度连续，且关于 \(A\) 一致有界，故它们在零点的值的平均等于平均密度在零点的值。
+即使 \(D\) 秩亏，协方差矩阵也正定。
+
+若 \(G=D^{\mathsf T}D\) 正定而 \(B\) 半正定，
+则 \(\det(G+B)=\det G\,\det(I+G^{-1/2}BG^{-1/2})\ge\det G\)。
+取 \(B=\delta^2(I+\mathbf1\mathbf1^{\mathsf T})\) 应用此式即可。
+\end{proof}
+
+\Needspace{4\baselineskip} \begin{lemma}[保留完整质量因子的高斯平滑]
+\label{h:dv:gaussian-moment}
+ 在定理~\ref{h:dv:finite-density} 的假设下，采用尺度 \(\mathcal B\)，
+其定义见式~\eqref{h:dv:moment-scale}。
+设 \(\phi_\delta\) 为 \(N(0,\delta^2I_m)\) 分布的密度，置
+\[
+ F_\delta(A,y)=\int\phi_\delta(y-As)\,d\mu(s),
+ \qquad \delta>0.
+\]
+则 \(F_\delta\) 联合 Borel 可测，且记 \(V=[s_2-s_1,\ldots,s_p-s_1]\) 时，有
+\begin{align}
+ \int F_\delta^p\,d\lambda_m
+ &=(2\pi)^{-m(p-1)/2}
+   \int\det\!\left(
+     V^{\mathsf T}V+
+     \delta^2(I_{p-1}+\mathbf 1\mathbf 1^{\mathsf T})
+   \right)^{-m/2}\,d\mu^{\otimes p}
+ \notag\\
+ &\le \mathcal B^p.
+ \label{h:dv:gaussian-moment-bound}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+ 定义式中的被积函数非负且 Borel 可测，故其含参积分也 Borel 可测。
+展开 \(p\) 次幂并应用 Tonelli 定理。
+在一般的高斯差分恒等式~\eqref{h:proj:gaussian-identity} 中，
+取 \(k=p\)、\(m\) 行和元组 \(s_1,\ldots,s_p\)，便得到上式中的等号。特别地，
+共用的第一个噪声项贡献 \(\delta^2\mathbf1\mathbf1^{\mathsf T}\)，
+而式前的因子为 \((2\pi)^{-m(p-1)/2}\)。
+
+在命题~\ref{h:dv:ambient-gram} 中的满秩元组上，加上正定的噪声协方差矩阵只会使行列式增大。事实上，
+对正定矩阵 \(G\) 与半正定矩阵 \(Q\)，
+有 \(\det(G+Q)=\det(G)\det(I+G^{-1/2}QG^{-1/2})\ge\det(G)\)。
+秩亏元组构成的集合的乘积测度为零。由式~\eqref{h:dv:gram-product} 和 \(\mathcal B\) 的定义即得所求的界。
+\end{proof}
+
+为从一致矩界过渡到精确观测，我们使用下述以紧支集检验函数表述的 \(L^p\) 对偶性。
+
+\begin{lemma}[由紧支集检验函数得到密度]
+\label{h:proj:density-by-tests}
+ 设 \(E\) 为欧氏空间，\(\lambda\) 是 \(E\) 上局部有限且\ensuremath{\sigma} 有限的 Borel 测度，\(\eta\) 是 \(E\) 上的有限非负 Borel 测度。
+设 \(p>1\)、\(U\ge0\)，且
+\[
+ \left|\int\psi\,d\eta\right|
+ \le U\|\psi\|_{L^{p/(p-1)}(\lambda)}
+ \qquad\text{对每个实值函数 }\psi\in C_c(E).
+\]
+则 \(\eta=f\lambda\)，其中 \(f\in L^p(\lambda)\) 非负，且 \(\|f\|_p\le U\)。
+\end{lemma}
+
+\begin{proof}
+ 这里的局部有限 Borel 测度都具有 Radon 扩张~\cite[推论~2.11]{StanfordRadonMeasures}。
+在欧氏空间上，这些扩张就是 Borel 测度的完备化。对 \(\lambda\) 的完备化而言，
+空间 \(C_c(E)\) 在 \(L^{p/(p-1)}(\lambda)\) 中稠密~\cite[命题~416I]{FremlinRadonMeasures}。
+因而假设中的泛函可依连续性延拓到该空间。由实 \(L^p\) 空间的对偶性~\cite[定理~244K]{FremlinFunctionSpaces}，
+得到表示该泛函的函数 \(f\in L^p(\lambda)\)，其范数至多为 \(U\)。
+
+选取 \(f\) 的一个 Borel 可测代表元~\cite[第~241B(k) 节]{FremlinFunctionSpaces}。
+由 H\"older 不等式，\(f^+\lambda\) 与 \(f^-\lambda\) 在紧集上都有限。
+它们的 Radon 扩张满足
+\[
+ \int\psi\,d(f^+\lambda)
+ =\int\psi\,d(\eta+f^-\lambda)
+ \qquad(\psi\in C_c(E)).
+\]
+这些检验函数唯一确定 Radon 测度~\cite[命题~416E(b)]{FremlinRadonMeasures}。
+因此两测度相等。在满足 \(f<0\) 的 Borel 集上计算测度，得到 \(f^-\lambda=0\)，
+进而 \(\eta=f\lambda\)。
+\end{proof}
+
+\begin{proof}[定理~\ref{h:dv:finite-density} 的证明]取实值函数 \(\psi\in C_c(\mathbb R^{md}\times\mathbb R^m)\)，
+设 \(Z\sim N(0,I_m)\) 独立。则
+\[
+ \int\psi F_\delta\,d\lambda_m
+ =\int\mathbb E_Z\psi(A,As+\delta Z)\,
+          d\gamma_m(A)d\mu(s)
+ \longrightarrow\int\psi\,d\eta_\mu
+\]
+这是因为 \(\mu\) 有限，可以应用有界收敛定理。
+由 H\"older 不等式和引理~\ref{h:dv:gaussian-moment}，
+极限泛函的绝对值至多为 \(\mathcal B\|\psi\|_{L^{p/(p-1)}(\lambda_m)}\)。
+测度 \(\lambda_m\) 是局部有限且 \(\sigma\) 有限的 Borel 测度，\(\eta_\mu\) 是有限非负 Borel 测度。
+应用引理~\ref{h:proj:density-by-tests}，取 \(U=\mathcal B\)，
+即得式~\eqref{h:dv:finite-density-bound}。选取一个 Borel 可测代表元，
+并乘以 \(\mathcal E_{z,R}\) 的示性函数。
+像测度支撑在 Borel 集 \(\mathcal E_{z,R}\) 上，故其非负密度在该集以外几乎处处为零。
+\end{proof}
+
+\Needspace{4\baselineskip} \begin{corollary}[归一化的精确投影]
+\label{h:proj:normalized}
+ 采用式~\eqref{h:local:parameters} 中的参数，并设 \(1\le m\le q\)。
+设 \(\nu\) 为质量至多为一的有限非负 Borel 测度，支撑在 \(\mathbb R^d\) 中的单位球上，且满足
+\begin{equation}\label{h:proj:growth}
+ \nu(B(t,\rho))\le\rho^a
+ \qquad(t\in\supp\nu,\ \rho>0).
+\end{equation}
+\(\gamma_m(dA)\nu(dt)\) 在 \((A,t)\mapsto(A,At)\) 下的像有非负联合 Borel 密度 \(f_\nu\)（相对于 \(\lambda_m\)），
+且
+\begin{equation}\label{h:proj:norm}
+ \|f_\nu\|_{L^q(\lambda_m)}\le\exp(Cd).
+\end{equation}
+其中常数与 \(\nu\) 和 \(m\) 无关。
+\end{corollary}
+
+\begin{proof}
+ 零测度的情形显然。环境空间中任一半径为 \(\rho\) 且质量为正的球都含有一个支集中的点，
+并且包含在以该点为中心、半径为 \(2\rho\) 的球中。故其质量至多为 \((2\rho)^a\)。
+应用定理~\ref{h:dv:finite-density}，取 \(\beta=a\)、\(p=q\)、\(H=2^a\)，
+支集半径取 \(R=1\)。对 \(0\le j\le q-2\)，
+由式~\eqref{h:local:parameters} 中的参数得
+\begin{equation}\label{h:proj:margin}
+ a-j-m\ge n/2-2q+2\ge n/4+2,
+ \qquad \frac{m}{a-j-m}\le\frac12.
+\end{equation}
+于是 \(J_j\le\exp(Cd)\)，所述范数界随之成立。
+\end{proof}
+
+\subsection{投影后的共同支集}
+
+仅有密度界尚无法在整个标签空间上控制一个有界的路由函数。我们还需要一个平均体积可控的共同支集。精确像椭球提供了这样的支集。
+
+\begin{lemma}[精确投影体积，含短块情形]
+\label{h:ev:ellipsoid}
+ 设 \(1\le m\le d\)、\(z\in\mathbb R^d\) 且 \(R>0\)。
+采用 Borel 集 \(\mathcal E_{z,R}\)，其定义见式~\eqref{h:dv:support-sets}。
+存在绝对常数 \(C_{\mathrm E}\ge1\)，使得对标准高斯 \(m\) 行 \(d\) 列矩阵，有
+\begin{align}
+ \lambda_m(\mathcal E_{z,R})
+ &=v_mR^m\mathbb E_A\sqrt{\det(AA^{\mathsf T})}
+ \notag\\
+ &\le v_mR^m d^{m/2}
+ \le R^m(2\pi e d/m)^{m/2}
+ \le C_{\mathrm E}^dR^m .
+ \label{h:ev:ellipsoid-volume}
+\end{align}
+凡是支撑在 \(B(z,R)\) 上的测度，其精确像测度的任一密度在 \(\mathcal E_{z,R}\) 之外均几乎处处为零。
+\end{lemma}
+
+\begin{proof}
+ 像测度集中在 \(\mathcal E_{z,R}\) 上，故关于支集的断言成立。
+
+矩阵 \(A\) 几乎必然行满秩。在奇异值坐标下，\(A B(0,R)\) 是一个椭球，其半轴长为 \(R\) 乘以相应的奇异值，
+共有 \(m\) 个奇异值，均取自 \(A\)。
+故其体积恰为 \(v_mR^m\sqrt{\det(AA^{\mathsf T})}\)。由 Hadamard 不等式，
+此平方根不超过各行范数的乘积。事实上，Gram--Schmidt 正交化把每一行的范数换成该行垂直于此前各行的分量的长度，
+所得值不会增大。这些行相互独立，且每一行的范数的期望都至多为 \(\sqrt{\mathbb E\|a_i\|^2}=\sqrt d\)，
+这就给出了第一个不等式。又有
+\[
+ (2\pi)^{m/2}
+ =\int_{\mathbb R^m}e^{-\|y\|^2/2}\,dy
+ \ge e^{-m/2}v_m m^{m/2},
+\]
+由此证得 \(v_m\le(2\pi e/m)^{m/2}\)。
+
+为看出这一界对短块也一致成立，置 \(t=m/d\in(0,1]\)。由于 \(t\log(1/t)\le1/e\)，有
+\[
+ \frac1d\log\!\left((2\pi e d/m)^{m/2}\right)
+ =\frac t2\log(2\pi e)+\frac t2\log(1/t)
+ \le\frac12\log(2\pi e)+\frac1{2e}.
+\]
+这给出了一个可用于下述估计的绝对常数 \(C_{\mathrm E}\)，
+即式~\eqref{h:ev:ellipsoid-volume} 中的常数。
+对满足 \(m=p\) 且 \(d/16\le p\le d\) 的任一整块选取方式，也可直接用 \(d/p\le16\) 得到
+\begin{equation}\label{h:ev:full-ellipsoid}
+ \lambda_p(\mathcal E_{z,R})
+ \le \bigl(\sqrt{32\pi e}\,R\bigr)^p.
+\end{equation}
+\end{proof}

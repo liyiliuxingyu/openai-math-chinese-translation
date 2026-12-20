@@ -1144,5 +1144,33 @@ class Sampling(unittest.TestCase):
                 compare(a, b.replace(x, "X"))
 
 
+class Regression(unittest.TestCase):
+    def test_localization(self):
+        from regression import compare
+        a = r"\cite[Lemmas~3.5 and~5.1, pp.~230--231 and~236]{Drury1984}"
+        b = r"\cite[引理~3.5 和~5.1，第~230--231、236 页]{Drury1984}"
+        compare(a, b)
+        for x in ("3.5", "引理", "231", "236", "Drury"):
+            with self.assertRaises(ValueError):
+                compare(a, b.replace(x, "x"))
+
+    def test_drawing(self):
+        from regression import compare
+        a = r"\begin{tikzpicture}\node (x) {Exact ellipsoid support};\draw[arrow] (x)--(y);\end{tikzpicture}"
+        b = a.replace("Exact ellipsoid support", "精确的椭球支集")
+        compare(a, b)
+        for x in ("arrow", "支集", "(y)"):
+            with self.assertRaises(ValueError):
+                compare(a, b.replace(x, ""))
+
+    def test_qualifiers(self):
+        from regression import compare
+        a = r"\text{if this limit exists and is finite}"
+        b = r"\text{若此极限存在且有限}"
+        compare(a, b)
+        with self.assertRaises(ValueError):
+            compare(a, b.replace("且有限", ""))
+
+
 if __name__ == "__main__":
     unittest.main()
