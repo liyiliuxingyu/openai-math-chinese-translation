@@ -1,23 +1,18 @@
-# 无噪声高斯回归中的存储量与精度（在译）
+# 无噪声高斯回归中的存储量与精度
 
-[英文原稿](../../original/0267/paper.pdf)共 42 页。[入口](main.tex)已译题名和摘要，[文献](references.tex)完整保留 17 条原始著录并附中文题名。[图 1](figures/block-scaling.tex)的六个节点与图注均已翻译。下表列出已译正文，行号取自英文源码。本文未计入全文篇数，也未收入合订本。
+英文 42 页，中文 36 页。包含八节正文、四篇附录、一幅 TikZ 图及 17 条双语文献。
 
-| 节 | 译文源码 | 英文行号 |
-| --- | --- | --- |
-| 1 | [sections/introduction.tex](sections/introduction.tex) | 1–294 |
-| 2 | [sections/local-mass.tex](sections/local-mass.tex) | 1–76 |
-| 3 | [sections/projection.tex](sections/projection.tex) | 1–426 |
-| 4 | [sections/blocks.tex](sections/blocks.tex) | 1–103 |
-| 5 | [sections/streaming.tex](sections/streaming.tex) | 1–340 |
-| 6 | [sections/endpoint.tex](sections/endpoint.tex) | 1–138 |
-| 7 | [sections/alternative-selection.tex](sections/alternative-selection.tex) | 1–75 |
-| 8 | [sections/cube-application.tex](sections/cube-application.tex) | 1–438 |
-| 附录 A | [sections/density-variants.tex](sections/density-variants.tex) | 1–364 |
-
-从附录 B[《系数递推与支集的其他取法》](../../original/0267/build/sections/ellipsoid-variants.tex)第 1 行及首段续译。其余模块见 [progress.json](../../progress.json) 的 `draft.pending`。仅作临时试编时，在仓库根目录运行以下命令。脚本在临时目录中补入未译的英文模块，核对标签和文献编号后清理试样。此目录暂不提供独立编译的成品。
+在本目录下以 TeX Live 2026、Fandol 字体连续运行四次以下命令。
 
 ~~~sh
-python -c "import sys,json;sys.path.insert(0,'tools');import check;check.check_draft(json.load(open('paper_updates/progress.json',encoding='utf-8')))"
+xelatex -no-shell-escape -interaction=nonstopmode -halt-on-error main.tex
+~~~
+
+返回仓库根目录，在新路径生成修补过 CMEX10 字符映射的 PDF，再执行中英文结构与引用核验。
+
+~~~sh
+python tools/cmex.py paper_updates/translated/0267/main.pdf paper_updates/runtime/267_zh.pdf
+python tools/check.py
 ~~~
 
 参见[校读与复核范围](../../qa/0267/notes.md)。
