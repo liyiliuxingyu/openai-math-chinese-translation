@@ -2,7 +2,7 @@
 
 [浏览源码](lean/) · [各目录进度](PROGRESS.md) · [全部比较器入口](ENTRIES.md) · [论文与声明对照](BATCH-0001.md) · [逐文件校验记录](manifest.json) · [全库路径清单](paths.txt.gz)
 
-底本为 [openai/math 的固定提交 d8a83e9](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean)。全库共有 **212,303** 个 Lean 文件，其中 OAI 目录下 211,584 个，ComparatorChallenges 目录下 717 个，另有 OAI.lean 与 lakefile.lean。此处按源码路径分批提交，独立于论文正文的翻译进度。
+底本为 [openai/math 的固定提交 25d68c0](https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2/lean)。全库共有 **235,903** 个 Lean 文件，其中 OAI 目录下 235,179 个，ComparatorChallenges 目录下 722 个，另有 OAI.lean 与 lakefile.lean。此处按源码路径分批提交，独立于论文正文的翻译进度。
 
 ## 进度
 
@@ -74,13 +74,16 @@
 | [0064](batches/0064.json) | [平展性判据、图像丛偶次幂与正合对](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 40 |
 | [0065](batches/0065.json) | [Ext 的自然性与外张量积的截面](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 41 |
 | [0066](batches/0066.json) | [外张量积丛、经中间基的分解与忠实平坦性](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 44 |
+| [0067](batches/0067.json) | [族同构层、态射与截面的对应及平移方块](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 40 |
+| [0068](batches/0068.json) | [五个新比较器入口](lean/ComparatorChallenges/)、乘法界、光滑性的茎判据 | 7 | 7 | 92 |
+| [0069](batches/0069.json) | [六个证明入口](ENTRIES.md)，含前次更新中的 Beal 猜想两个入口 | 6 | 6 | 20 |
 
-已纳入 **5,098** 个文件，其中 3,103 个含中文译文，共译 **12,011** 处注释。另有 207,205 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **5,131** 个文件，其中 3,136 个含中文译文，共译 **12,164** 处注释。另有 230,772 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
 - [ComparatorChallenges](lean/ComparatorChallenges/) 存放供比较器使用的命题及其配置。命题中的 `sorry` 等占位符由上游保留。可从[总索引](ENTRIES.md)进入证明模块。
-- [OAI.lean](lean/OAI.lean) 直接导入的 928 个模块、全部 456 份比较器配置引用的入口和上游成果清单标出的 233 个声明文件均已收入。
+- [OAI.lean](lean/OAI.lean) 直接导入的 928 个模块、全部 463 份比较器配置引用的入口和[上游成果清单](lean/formalization.yaml)标出的 239 个声明文件均已收入。
 - 文件路径、声明所在行号、标识符和证明脚本按底本保留。含译文的文件使用原有空行加注中文副本标记。无空行时，标记与已有行注释同行。原有许可和署名照录，见 [Apache 2.0 许可](lean/LICENSE) 和 [Hodge 项目的第三方归属声明](lean/ComparatorChallenges/HodgeConjectureCMAbelianVarieties/NOTICE)。
 - 目前是逐批收入的源码副本，部分导入模块尚未收入。源文件核对不等于 Lean 内核验证。第 0011 批的[英文原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Abelian/)与副本已逐项核对 Git 对象、注释边界和非注释文本。该批 2 个模块已编译，4 个未验证，未运行 Comparator。
 - 第 0012 批（2026-12-14）的 13 份[英文原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Abelian/)与中文副本已逐一核对 Git 对象、SHA-256、行数、注释边界和非注释文本。该批的 Schemes.lean 等 4 个模块已编译，其余 9 个模块未验证，未运行 Comparator。
@@ -138,6 +141,10 @@
 - 第 0064 批（2026-12-20）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 40 处译注。核对 5,058 份副本与上游 Git 对象，另核对 1031 份批次原件。15 项测试通过。新增本批 EqualizerFiberLocus、EquifiberedOverDiagrams、EquivalenceRightAdjointCommutation、EtaleCotangentCriterion、EtaleDomainReduced、ExactKernelPair、EqualDimensionEtaleAlgebras 作为常规编译目标。补入依赖现已齐备的第 0054 批 Connected/FiberEquality 和第 0059 批 DifferentialCoordinatesEtale、DimensionEtaleRingMaps。其余 13 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 ExpandingLineBundleCohomology.lean 开始。
 - 第 0065 批（2026-12-20）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 41 处译注。核对 5,078 份副本与上游 Git 对象，另核对 1051 份批次原件。15 项测试通过。新增本批 ExtExactFunctorNaturality、ExtExactFunctorComposition、ExtCohomologyTransport 作为常规编译目标。其余 17 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 External/TensorBaseChange.lean 开始。
 - 第 0066 批（2026-12-20）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 44 处译注。核对 5,098 份副本与上游 Git 对象，另核对 1071 份批次原件。15 项测试通过。新增本批 FactoredBaseRecovery、FaithfulScalarExactness、FaithfullyFlatTensorEpi 作为常规编译目标。另补入依赖现已齐备的第 0036 批 Cartesian/BaseChangeMap、Cartesian/BaseChangeNaturality。其余 17 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 Family/FramedSectionEvaluation.lean 开始。
+- 第 0067 批（2026-12-20）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 40 处译注。核对 5,118 份副本与上游 Git 对象，另核对 1091 份批次原件。15 项测试通过。新增本批 SectionRestriction 作为常规编译目标。其余 19 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 FamilyGroup/BaseChangeEquations.lean 开始。
+- 第 0068 批（2026-12-20）按[上游更新记录](upstream-2026-12-20.json)换至 25d68c0。新增 23,600 个 Lean 路径，修订 28 个。新收录的 7 份中包括 5 份比较器命题、MultiplicationBounds 和此前待处理的修订稿 SmoothStalkCriterion。另将已经收录的 3 份修订稿同步到新版本，在 Lake 配置中增加 1 处译注，在[旧版目录](editions/d8a83e95f278/)保留新旧比对所需的 3 对旧原件和旧译注。第 0021 批的两条旧记录仍核对当时的文件。剩余 24 个修订路径尚未翻译。当前版逐一核对 5,125 份 Lean 副本与上游对象。下次从 FamilyGroup/BaseChangeEquations.lean 开始。
+- 第 0068 批提交时尚未编译。常规目标增加本批的 MultiplicationBounds、SmoothStalkCriterion 和第 0021 批的新版 SmoothFiberCriterion，同时重验新版 SmoothFiberAlgebra。另有本批 5 份命题及修订的 Lake 配置不在常规编译范围内。未运行 Comparator。五份配套 JSON 直接复制，纯公式 id × Spec σ 两处原样保留。ShaAV 和 ShaFiniteness 的 Mathlib 署名在相应代码中保留原文并附译文。
+- 第 0069 批（2026-12-20）核对了 463 份比较器配置，补齐所指的 6 个证明入口，含 4 个此次新增的模块和 2 个前一次更新中的模块。核对 5,131 份副本与上游对象，另核对 1,104 份批次原件和三个修订路径的两代文件。6 份入口尚未编译，未运行 Comparator。继续从 FamilyGroup/BaseChangeEquations.lean 开始。
 
 ## 编译实测
 
@@ -182,6 +189,7 @@
 - [第 0063 批编译记录](validation/0063.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50552019266/job/155983029024)。固定工具链下 99 个目标均通过。本批四个目标和第 0052 批 CommutingDifferenceAnnihilation 编译通过，本批其余 16 份未验证。第 0011–0063 批共 1011 份，98 份编译通过，913 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0064 批编译记录](validation/0064.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50558168049/job/156002292218)。固定工具链下 109 个目标均通过。本批七个目标，以及第 0054 批 Connected/FiberEquality 和第 0059 批 DifferentialCoordinatesEtale、DimensionEtaleRingMaps 编译通过。本批其余 13 份未验证。第 0011–0064 批共 1031 份，108 份编译通过，923 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0065 批编译记录](validation/0065.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50560497789/job/156009725741)。固定工具链下 112 个目标均通过。本批三个 Ext 目标编译通过，其余 17 份未验证。第 0011–0065 批共 1051 份，111 份编译通过，940 份未验证。另有 RootAlias 通过。未运行 Comparator。
+- [第 0066 批编译记录](validation/0066.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50563767224/job/156020001093)。固定工具链下 117 个目标均通过。本批三个目标和第 0036 批 Cartesian/BaseChangeMap、Cartesian/BaseChangeNaturality 编译通过。本批其余 17 份未验证。第 0011–0066 批共 1071 份，116 份编译通过，955 份未验证。另有 RootAlias 通过。未运行 Comparator。
 
 ## 核对与接续
 
@@ -209,7 +217,7 @@ python3 verify.py --upstream /path/to/math
 python3 prepare.py /path/to/new-math-zh
 ```
 
-这个可选步骤会在一个新目录检出锁定版本的完整 Lean 源码，下载量较大。也可用 `--upstream` 指向已有上游仓库的绝对路径。脚本先核对译本，再覆盖新目录中已有译文的文件。未收入的模块沿用上游原文。工具链见 [lean-toolchain](lean/lean-toolchain)，依赖版本见 [lake-manifest.json](lean/lake-manifest.json)。脚本不安装依赖或执行编译。参见 [上游构建说明](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/README.md)。
+这个可选步骤会在一个新目录检出锁定版本的完整 Lean 源码，下载量较大。也可用 `--upstream` 指向已有上游仓库的绝对路径。脚本先核对译本，再覆盖新目录中已有译文的文件。未收入的模块沿用上游原文。工具链见 [lean-toolchain](lean/lean-toolchain)，依赖版本见 [lake-manifest.json](lean/lake-manifest.json)。脚本不安装依赖或执行编译。参见 [上游构建说明](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/README.md)。
 
 ## 续译一批注释
 
@@ -221,7 +229,7 @@ python3 batch.py extract --upstream /path/to/math --prefix OAI/ --limit 10 --out
 
 在生成的 JSON 中填写每条注释的 `zh`。保留换行、空行、Markdown 结构、标识符、数式、链接与原有署名。遇到公式、数字或文字与声明不符时，先核对相应 Lean 代码，并记录歧义。不要改动原文或添加占位译文。
 
-- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0066 批结束时共核对 326 处，按合并空白后的英文全文去重为 11 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
+- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0069 批结束时共核对 336 处，按合并空白后的英文全文去重为 12 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
 - `keep` 非空时原样保留。许可头与正文混排、嵌套注释等特殊情形需单独复核。
 - 只含记号或代码的注释可以把 `zh` 留空，并在 `reason` 中填“纯公式”“纯符号”或“纯代码”。有可译正文时必须填写译文。
 - 原文件没有注释时，保留空的注释数组。写入时逐字节复制该文件。

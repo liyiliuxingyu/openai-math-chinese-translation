@@ -1,6 +1,6 @@
 # 中文全译工程的校验和恢复
 
-以 [progress.json](paper_updates/progress.json) 和 [逐篇清单](paper_updates/catalogue-752.csv) 为准。旧的 openai_math/handoff_state.json 只记载第 112 篇时的状态。VP 旧稿、独立附稿和同题异版各自登记。第 712–748 篇和新增的第 749–752 篇全部列入全文计划。每次变更同步原 748 篇视图及最新目录的状态，原编号不变。
+以 [progress.json](paper_updates/progress.json) 和 [逐篇清单](paper_updates/catalogue-756.csv) 为准。旧的 openai_math/handoff_state.json 只记载第 112 篇时的状态。VP 旧稿、独立附稿和同题异版各自登记。第 712–748 篇和新增的第 749–756 篇全部列入全文计划。每次变更同步原 748 篇、752 篇视图及最新目录的状态，原编号不变。
 
 ## 接续翻译
 
@@ -15,21 +15,28 @@
 
 ~~~sh
 python tools/test_structure.py
+python tools/test_upstream.py
 python tools/check.py
 python tools/upstream.py
-(cd openai_math/lean_zh && python -m unittest && python verify.py && python check_batch.py && python inventory.py --next 10)
+(cd openai_math/lean_zh && python -m unittest && python verify.py && python check_batch.py && python entries.py && python inventory.py --next 10)
 python paper_updates/combine.py
 mkdir -p runtime/release
 cp paper_updates/runtime/OpenAI-math-001-*-zh.{pdf,json} runtime/release/
 python tools/package.py
 ~~~
 
-[工作流](.github/workflows/translation.yml) 对分支推送和 PR 执行构建。第 128 篇起逐篇重编中英文并核对结构、标签和文献编号。在译稿按 progress.json 的 draft 字段单独核验，未译部分只在临时目录引用原文试编，不能发布混排样张。全文入库时移除 draft 字段并用完整模式重做检查。早期各篇采用存档构建证据，第 113 篇起复核文件摘要。合订本逐页比对文本、尺寸、链接及书签。每日上午 05:26（北京时间）检查上游路径、题名和 Git 对象，结果见 upstream 构件。发现新增、撤列、同题或修订时保留旧版，人工核对后再调整计划。2026-12-14 实测上游 0a7d702，目录 748 篇，另列 VP，未发现相对于扩充版的变更。2026-12-16 复核 d8a83e9，新增四篇，原有稿件的文件无改动。见[本次核对](paper_updates/upstream-2026-12-16.json)。
+[工作流](.github/workflows/translation.yml) 对分支推送和 PR 执行构建。第 128 篇起逐篇重编中英文并核对结构、标签和文献编号。在译稿按 progress.json 的 draft 字段单独核验，未译部分只在临时目录引用原文试编，不能发布混排样张。全文入库时移除 draft 字段并用完整模式重做检查。早期各篇采用存档构建证据，第 113 篇起复核文件摘要。合订本逐页比对文本、尺寸、链接及书签。每日上午 05:26（北京时间）检查上游路径、题名和 Git 对象，结果见 upstream 构件。发现新增、撤列、同题或修订时保留旧版，人工核对后再调整计划。2026-12-14 实测上游 0a7d702，目录 748 篇，另列 VP，未发现相对于扩充版的变更。2026-12-16 复核 d8a83e9，新增四篇，原有稿件的文件无改动。见[首轮增量](paper_updates/upstream-2026-12-16.json)。2026-12-20 复核 25d68c0，按路径、题名和对象号排除重列及改版，新增四篇。见[第二轮增量](paper_updates/upstream-2026-12-20.json)。根目录的总览单独跟踪。
 
 Lean 常规检查覆盖已登记副本去除注释后的摘要，第 0011 批起附带原件的批次还逐项比较。常规检查在锁定工具链及 mathlib 下编译 RootAlias 和各批次中列入工作流 targets 的选定模块（包括 BasisInteriorWitness、CommonChartPointEquality、FactorThroughConstants），按依赖顺序生成临时 olean 文件。每次以对应提交的 Actions 作业摘要为准。每周日北京时间 04:10 或手动勾选 build_batch 时，工作流检出完整上游 Lean 目录，对照所有原件并构建最近三个编号批次的目标。局部构建结果不计作全库通过。本机在非锁定版本 4.37.0-rc2 上单独编译过 RootAlias，第 0011–0013 批的 34 个模块在入库前均未完成锁定版编译，后续实测和逐项摘要见[编译记录](openai_math/lean_zh/validation/)，逐批记录见 [批次清单](openai_math/lean_zh/batches/)。工具链及依赖见 [lean-toolchain](openai_math/lean_zh/lean/lean-toolchain) 和 [lake-manifest.json](openai_math/lean_zh/lean/lake-manifest.json)。
 
 不同提交分别执行检查。下载依赖时 apt 设置连接超时并重试，安装 TeX 的步骤限时 15 分钟。默认源更新超过 90 秒、预下载超过 240 秒或任一命令失败时，在临时源配置中将 Azure 镜像换为 Ubuntu 主站，保留原签名检查后重试。只在下载阶段切换镜像。若下载异常，可在 Actions 中重跑失败作业。主分支推送通过常规检查后，发布任务串行核对当前 main，仅为仍是分支最新版本的提交创建独立标签及 Release。被后续提交取代的版本保留通过检查的构件，跳过发布。仅该任务需要写权限。发布包包含合订本、该次重建的检查记录、续作 ZIP 和摘要。ZIP 略去可再生缓存、历史合订本和会话存档。按 SOURCE_COMMIT.txt 的提交从公开仓库补取 openai_math/output 中的第 112 篇合订本即可重建，基线 SHA-256 见 progress.json。旧原件及历史工程可从同一提交恢复。不要以本地重建摘要覆盖旧发布记录。
 
+
+## 上游换版和 Lean 入口
+
+巡检同时记录上游 Lean 目录树、总览源码和 PDF 以及版本说明的 Git 对象。Lean 树号改变时，先在只读上游仓库中逐路径比较新旧提交，再更新清单。不得把尚未核对的修订稿标为已译。已译路径发生变化时，保留原件、译注和原批次的校验记录，单独核对新版本的非注释内容并重做编译检查。旧批次的验证结果仅对应当时的文件和环境。
+
+进入 `openai_math/lean_zh` 后可运行 `python entries.py --write`，根据锁定的配置和 `lean/formalization.yaml` 重建比较器入口索引。例行检查只读。脚本要求配置指向的命题、解答和清单列出的声明文件都存在且摘要相符，并逐条核对清单中的定理名。索引本身不检验 Lean 证明。
 
 ## 续作 ZIP 的核对及旧包补全
 

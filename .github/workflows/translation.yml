@@ -202,6 +202,7 @@ jobs:
           sudo apt-get "${opts[@]}" install -y --no-install-recommends "${packages[@]}"
           python -m pip install PyMuPDF==1.26.6
       - run: python tools/test_structure.py
+      - run: python tools/test_upstream.py
       - run: python tools/test_resumepack.py
       - run: python -m unittest discover -s tools -p test_certificate182.py
       - name: Recheck finite arithmetic in papers 188, 191, 197 and 201
@@ -332,6 +333,7 @@ jobs:
           python3 -m unittest
           python3 verify.py
           python3 check_batch.py
+          python3 entries.py
           python3 inventory.py --next 5
       - uses: actions/checkout@v4
         with:
@@ -468,13 +470,18 @@ jobs:
             "$hilbert/FaithfullyFlatTensorEpi.lean"
             "$hilbert/Cartesian/BaseChangeMap.lean"
             "$hilbert/Cartesian/BaseChangeNaturality.lean"
+            "$hilbert/Family/SectionRestriction.lean"
+            OAI/Algebra/Order/MultiplicationBounds.lean
+            "$hilbert/Spec/SmoothStalkCriterion.lean"
+            "$hilbert/Affine/SmoothFiberCriterion.lean"
           )
           inputs=(Mathlib/Util/AliasIn.lean)
           for file in "${targets[@]}"; do
             test -f "$source_root/$file"
             while read -r dep; do
               inputs+=("${dep//.//}.lean")
-            done < <(awk '$1 == "import" && $2 ~ /^Mathlib\./ { print $2 }' "$source_root/$file")
+            done < <(awk '$1 == "import" && $2 ~ /^Mathlib\./ { print $2 }
+                          $1 == "public" && $2 == "import" && $3 ~ /^Mathlib\./ { print $3 }' "$source_root/$file")
           done
           lake exe cache get "${inputs[@]}"
           echo "工具链 $pin，mathlib $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
@@ -499,7 +506,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: openai/math
-          ref: d8a83e95f2784780115951f4e26343f0de305676
+          ref: 25d68c071b4859f800ddbe07a3d51f37830104d2
           path: upstream
           persist-credentials: false
           sparse-checkout: lean

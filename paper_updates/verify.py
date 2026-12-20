@@ -57,18 +57,36 @@ def verify():
         data=list(csv.reader(f))[1:]
     check([x[0]for x in data]==[str(i) for i in range(1,state['current_total']+1)]+['VP'],'catalogue')
     check(len({x[5]for x in data})==state['current_total']+1,'sources')
-    # Keep the original 748-item view aligned with the live list, including VP.
-    with (root/'catalogue-748.csv').open(encoding='utf-8-sig') as legacy:
-        snapshot=list(csv.reader(legacy))[1:]
-    change=load(state['upstream_review'])
-    check(change['current']==state['current_commit'] and change['current_total']==state['current_total'],'catalogue pin')
-    check(len(snapshot)==749 and snapshot[-1][0]=='VP','legacy inventory')
-    for prev,cur in zip(snapshot, data[:748]+[data[-1]], strict=True):
-        check(prev[:5]+prev[6:] == cur[:5]+cur[6:] and
-              prev[5].split('/preprints/')[-1] == cur[5].split('/preprints/')[-1],prev[0])
-    for item in change['added_manuscripts']:
-        row=data[item['index']-1]
-        check(row[2]==item['title_en'] and row[5].endswith('/'+item['pdf_path']),'added source')
+    # Historical views have their own pinned URLs but the same progress and numbering.
+    prefix='https://github.com/openai/math/blob/'
+    check(all(len(x)==8 and x[5].startswith(prefix+state['current_commit']+'/preprints/') for x in data),'pin')
+    for view in state['catalogue_snapshots']:
+        n=view['total']
+        with (root/view['catalogue']).open(encoding='utf-8-sig',newline='') as legacy:
+            snapshot=list(csv.reader(legacy))[1:]
+        check(len(snapshot)==n+1 and snapshot[-1][0]=='VP',view['catalogue'])
+        for prev,cur in zip(snapshot,data[:n]+[data[-1]],strict=True):
+            check(prev[:5]+prev[6:]==cur[:5]+cur[6:] and
+                  prev[5]==cur[5].replace(state['current_commit'],view['commit']),prev[0])
+    current=state['current_commit']
+    total=state['current_total']
+    review=state['upstream_review']
+    while review:
+        change=load(review)
+        check(change['current']==current and change['current_total']==total,'catalogue pin')
+        check(change['previous_total']<total and [x['index'] for x in change['added_manuscripts']]==
+              list(range(change['previous_total']+1,total+1)),'added numbering')
+        for item in change['added_manuscripts']:
+            row=data[item['index']-1]
+            check(row[2]==item['title_en'] and row[5].endswith('/'+item['pdf_path']),'added source')
+            if 'files' in item:
+                objects={x['path']:x['sha'] for x in item['files']}
+                check(len(objects)==len(item['files'])==item['source_files'] and
+                      objects[item['pdf_path']]==item['pdf_blob'] and
+                      objects[item['next_source']]==item['main_blob'],row[0])
+        review=change.get('previous_review')
+        total,current=change['previous_total'],change['previous']
+    check(total==748 and current==state['catalogue_snapshots'][0]['commit'],'original scope')
     check(sum(x[4]=='全文已译' for x in data)==state['completed_count'],'scope')
     for r in state['papers']:
         line=data[r['index']-1]

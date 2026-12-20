@@ -1,6 +1,6 @@
 import Lake
 import Lake.Build.Library
--- 中文注释副本。仅翻译注释，程序与证明沿用 openai/math@0a7d702。
+-- 中文注释副本。仅翻译注释，程序与证明沿用 openai/math@25d68c0。
 open System Lake DSL
 
 package OAI where
@@ -114,6 +114,8 @@ lean_lib OAI.Algebra where
 lean_lib OAI.AlgebraicGeometry where
   roots := #[`OAI.AlgebraicGeometry]
   globs := #[`OAI.AlgebraicGeometry.+]
+lean_lib OAI.ArithmeticGeometry.FunctionField where
+  globs := #[`OAI.ArithmeticGeometry.FunctionField.+]
 lean_lib OAI.AlgebraicTopology where
   roots := #[`OAI.AlgebraicTopology]
   globs := #[`OAI.AlgebraicTopology.+]
@@ -165,6 +167,20 @@ lean_lib OAI.RepresentationTheory where
 lean_lib OAI.NumberTheory where
   roots := #[`OAI.NumberTheory]
   globs := #[`OAI.NumberTheory.+]
+
+-- 在 RADCOM 证明中保留 Lean 4.32 的精化行为。
+private def radcomOptions : Array LeanOption := #[
+  ⟨`backward.isDefEq.respectTransparency, false⟩,
+  ⟨`backward.inferInstanceAs.wrap.reuseSubInstances, false⟩
+]
+
+lean_lib OAI.NumberTheory.BSD.RADCOM where
+  leanOptions := radcomOptions
+
+lean_lib OAI.NumberTheory.BSD.RADCOM.Chase where
+  leanOptions := radcomOptions
+  precompileModules := true
+
 lean_lib OAI.MeasureTheory where
   roots := #[`OAI.MeasureTheory]
   globs := #[`OAI.MeasureTheory.+]

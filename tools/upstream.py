@@ -78,9 +78,14 @@ def parse_contents(text):
     return entries
 
 
-def snapshot(commit):
+def snapshot(commit, observed=None):
     # Do not recursively walk the repository root: lean/ exceeds GitHub limits.
     root = tree(api("commits/" + oid(commit))["tree"]["sha"])
+    if observed is not None:
+        # A single tree id detects any Lean source or dependency change, even
+        # when the full tree would be truncated by the recursive GitHub API.
+        observed.update({name: root.get(name, (None, None))[1] for name in
+                         ("lean", "overview.tex", "overview.pdf", "history.md")})
     kind, digest = root["CONTENTS.md"]
     check(kind == "blob" and root["preprints"][0] == "tree", "Unexpected layout")
     blob = api("blobs/" + digest)
@@ -126,7 +131,18 @@ def compare(index, previous, current):
     known = {p: old.get(p, {"title": x["title"], "note": ""}) for p, x in index.items()}
     changes = []
     inventory = []
-    seen = {}
+    # Include unlisted historical inputs and other titles from the same
+    # update. The result must not depend on which new path sorts first.
+    def group(entries, key):
+        result = {}
+        for path, value in entries.items():
+            result.setdefault(key(value), set()).add(path)
+        return result
+
+    old_blobs = group({p: before[p] for p in known}, str)
+    new_blobs = group({p: after[p] for p in new}, str)
+    old_titles = group(known, lambda x: title_key(x["title"]))
+    new_titles = group(new, lambda x: title_key(x["title"]))
     # Compare detailed non-PDF source objects, including supplementary files.
     other = []
     changed_companions = set()
@@ -155,22 +171,21 @@ def compare(index, previous, current):
         if prior and pdf and pdf != before[path]:
             flags.append("revised_pdf")
         if not prior:
-            same = [p for p in known if before[p] == pdf]
-            related = [p for p in known
-                       if title_key(known[p]["title"]) == title_key(active["title"])]
+            same = old_blobs.get(pdf, set())
+            concurrent = new_blobs[pdf] - {path}
+            key = title_key(active["title"])
+            related = sorted((old_titles.get(key, set()) | new_titles[key]) - {path})
             if same:
                 flags.append("same_blob_new_path")
-            elif pdf in seen:
+            elif concurrent:
                 flags.append("same_blob_in_snapshot")
             elif related:
                 flags.append("same_title_new_version")
             else:
                 flags.append("new")
-            record.update(same_blob=same or seen.get(pdf, [])[:], same_title=related)
+            record.update(same_blob=sorted(same | concurrent), same_title=related)
         if path.split("/")[1] in changed_companions and prior:
             flags.append("source_or_companion_changed")
-        if pdf:
-            seen.setdefault(pdf, []).append(path)
         record["changes"] = flags
         inventory.append(record)
         if flags:
@@ -184,12 +199,22 @@ def main():
     try:
         baseline, index = catalogue()
         head = oid(api("ref/heads/main")["object"]["sha"])
-        old = snapshot(baseline)
-        report = compare(index, old, old if baseline == head else snapshot(head))
+        before, after = {}, {}
+        old = snapshot(baseline, before)
+        if baseline == head:
+            after.update(before)
+            current = old
+        else:
+            current = snapshot(head, after)
+        report = compare(index, old, current)
+        roots = {name: {"before": obj, "after": after[name]}
+                 for name, obj in before.items() if obj != after[name]}
+        report.update(root_changes=roots, root_objects=after)
         report.update(status="ok", baseline=baseline, upstream=head)
         summary = (f"openai/math @ {head} | 在列 {report['listed']} 篇，"
                    f"稿件变动 {len(report['review'])} 项，"
-                   f"其他文件变动 {len(report['other_changed_blobs'])} 项。"
+                   f"其他预印本文件变动 {len(report['other_changed_blobs'])} 项，"
+                   f"另行跟踪的根目录对象变动 {', '.join(roots) or '无'}。"
                    "详见 runtime/upstream.json，需复核后再调整目录。")
     except Exception as exc:
         report = {"status": "error", "error_type": type(exc).__name__}

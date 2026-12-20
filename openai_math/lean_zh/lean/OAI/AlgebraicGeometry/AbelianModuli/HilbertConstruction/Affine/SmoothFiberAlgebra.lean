@@ -1,6 +1,10 @@
-import Mathlib.AlgebraicGeometry.Morphisms.SmoothFiber
--- 中文注释副本。仅翻译注释，程序与证明沿用 openai/math@0a7d702。
+module
+-- 中文注释副本。仅翻译注释，程序与证明沿用 openai/math@25d68c0。
+public import Mathlib.AlgebraicGeometry.Morphisms.SmoothFiber
+
 /-! # 光滑纤维的代数 -/
+
+public section
 
 namespace OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Affine.SmoothFiberAlgebra
 
