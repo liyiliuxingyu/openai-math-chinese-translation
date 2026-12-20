@@ -1816,6 +1816,34 @@ def report_inputs(original, en):
     return parts
 
 
+def lienard(name, source, translation):
+    """0276. Compare formulas, references and environments in reading order."""
+    from limit_cycles import events
+
+    if name == "sections/references.tex":
+        # Original items and URLs are checked again in the paragraph loop.
+        # Check formulas within each translated title before removing the gloss.
+        for src, zh in zip(paragraphs(source), paragraphs(translation)):
+            titles = TITLE.findall(zh)
+            if BIB.search(src) and (len(titles) != 1
+                                    or features(titles[0])["inline"] != features(src)["inline"]):
+                raise ValueError("Liénard bibliography title math differs")
+    elif name.startswith("sections/"):
+        source = source.replace(r"\text{for every }", r"\text{对每个 }")
+        source = source.replace(r"\cite[Sections~2.2--2.3]{Perko}",
+                                r"\cite[第~2.2--2.3 节]{Perko}")
+        if events(source) != events(translation):
+            raise ValueError("Liénard formula or reference sequence differs")
+        if source.count(r"\emph{") != translation.count(r"\emph{"):
+            raise ValueError("Liénard emphasis differs")
+    elif name == "figures/half-arcs.tex":
+        tikz = re.compile(r"\\begin\{tikzpicture\}.*?\\end\{tikzpicture\}", re.S)
+        if (len(tikz.findall(source)) != 1 or tikz.findall(source) != tikz.findall(translation)
+                or events(source) != events(translation)):
+            raise ValueError("Liénard diagram or caption formula differs")
+    return source
+
+
 def compare(original, translated, *, pending=()):
     errors, files, totals = [], {}, Counter()
     labels, keys, refs, cited, included = [], [], set(), set(), set()
@@ -1918,6 +1946,11 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"sections/arcs.tex", "figures/half-arcs.tex", "sections/fitting.tex"} <= en:
+            try:
+                a = lienard(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"sections/03-separation.tex", "figures/retained-charges.tex",
                 "sections/11-counting.tex"} <= en:
             import limit_cycles

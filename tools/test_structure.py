@@ -1388,6 +1388,35 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class QuinticLienard(unittest.TestCase):
+    def test_order_and_locator(self):
+        from structure import lienard
+        name = "sections/arcs.tex"
+        src = r"$x$ near \ref{first} for $y$ \cite[Sections~2.2--2.3]{Perko}"
+        zh = r"$x$ 在式~\ref{first} 附近，取 $y$，见文献~\cite[第~2.2--2.3 节]{Perko}"
+        lienard(name, src, zh)
+        for bad in (zh.replace("2.3", "2.4"), zh.replace("Perko", "OT"),
+                    r"$x$ 与 $y$ 均见式~\ref{first}，见文献~\cite[第~2.2--2.3 节]{Perko}"):
+            with self.assertRaises(ValueError):
+                lienard(name, src, bad)
+
+    def test_title_and_diagram(self):
+        from structure import lienard
+        src = r"\bibitem{Odani} Exactly $N$ solutions."
+        zh = src + "\n译名《恰有 $N$ 个解》。"
+        name = "sections/references.tex"
+        lienard(name, src, zh)
+        with self.assertRaises(ValueError):
+            lienard(name, src, zh.replace("$N$ 个", "$n$ 个"))
+        fig = r"\begin{tikzpicture}\draw (0,0)--(1,1);\end{tikzpicture}\caption{At $t$.}"
+        name = "figures/half-arcs.tex"
+        ok = fig.replace("At $t$.", "在 $t$ 处。")
+        lienard(name, fig, ok)
+        for bad in (ok.replace("1,1", "1,2"), ok.replace("$t$", "$h$")):
+            with self.assertRaises(ValueError):
+                lienard(name, fig, bad)
+
+
 class LimitCycles(unittest.TestCase):
     def test_retirement_table(self):
         from limit_cycles import compare, events
