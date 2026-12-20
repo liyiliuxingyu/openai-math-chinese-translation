@@ -1585,5 +1585,37 @@ class LimitCycles(unittest.TestCase):
                 compare("macros.tex", en, zh.replace(part, "例"))
 
 
+class StandardMap(unittest.TestCase):
+    def test_reference_type_and_position(self):
+        from structure import standard_map
+        name = "sections/introduction.tex"
+        en = r"By \cite[Conjecture~0.4]{B}, \cref{main:entropy} implies $p>0$."
+        zh = r"由文献~\cite[猜想~0.4]{B}，\cref{main:entropy} 蕴涵 $p>0$。"
+        standard_map(name, en, zh)
+        for bad in (zh.replace("0.4", "0.5"), zh.replace("cref", "ref"),
+                    r"由文献~\cite[猜想~0.4]{B}，$p>0$ 蕴涵 \cref{main:entropy}。"):
+            with self.assertRaises(ValueError):
+                standard_map(name, en, bad)
+
+    def test_power_condition(self):
+        from structure import standard_map
+        name = "sections/scales.tex"
+        en = r"Sum over $n\text{ a power of }2$."
+        zh = r"对 $n\text{ 为 }2\text{ 的幂}$ 求和。"
+        standard_map(name, en, zh)
+        with self.assertRaises(ValueError):
+            standard_map(name, en, zh.replace("的幂", "的倍数"))
+
+    def test_sweep(self):
+        from structure import standard_map
+        name = "figures/bridge-sweep.tex"
+        en = r"\begin{tikzpicture}\node at (1,2) {forward $Q$-level};\end{tikzpicture}"
+        zh = en.replace("forward $Q$-level", "正向 $Q$ 等值线")
+        standard_map(name, en, zh)
+        for bad in (zh.replace("正向", "反向"), zh.replace("(1,2)", "(2,1)")):
+            with self.assertRaises(ValueError):
+                standard_map(name, en, bad)
+
+
 if __name__ == "__main__":
     unittest.main()
