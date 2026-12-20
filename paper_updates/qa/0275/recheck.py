@@ -322,6 +322,45 @@ def inner_box():
     return count
 
 
+def right_amplitude():
+    """例 10.4。直接解 e^{-v} 的线性初值问题，与校正后的余量解比较。"""
+    count = 0
+    # u 和 b 分别是 e^{v_-} 和拟定的 e^{v_+}，a 是 e^S。
+    for u, b, a, chi in product((Q(1, 3), Q(2), Q(5, 2)), (Q(1, 7), Q(2), Q(4)),
+                                 (Q(1), Q(7, 5), Q(3)), (Q(0), Q(-1, 5), Q(1, 11))):
+        inverse_end = (1/u + chi) / a - chi
+        assert inverse_end > 0
+        tied = b / (u*a)
+        coefficient = chi*b / tied
+        assert coefficient == chi*u*a
+        residual = 1 / (1 - coefficient*(1 - 1/a))
+        assert residual == 1 / (1 - chi*u*(a-1))
+        assert u*a*residual == 1/inverse_end
+        assert residual/tied == 1/(inverse_end*b)
+        count += 1
+    return count
+
+
+def ratio_chain():
+    """式 (10.46)。以双变量多项式作测试，代入后按二项式展开独立求偏导。"""
+    from math import comb
+    count = 0
+    for q, s, m, n in product((Q(2), Q(7, 3)), (Q(0), Q(2, 7), Q(11)), range(6), range(6)):
+        top = q+s
+        ratio = s/q
+        ds = m*s**(m-1)*ratio**n if m else 0
+        dr = n*s**m*ratio**(n-1) if n else 0
+        dt, dq = Q(0), Q(0)
+        for j in range(m+n+1):
+            term = comb(m+n, j) * (-1)**(m+n-j) * top**j * q**(m-j)
+            dt += j*term/top
+            dq += (m-j)*term/q
+        assert dt == ds + dr/q
+        assert dq == -ds - top*dr/q**2
+        count += 1
+    return count
+
+
 if __name__ == "__main__":
     print("带上限的对数间隙", capped_gap())
     print("实格扫掠中的逆速度", sweep())
@@ -339,3 +378,5 @@ if __name__ == "__main__":
     print("留数计算中的乘积喷射", residue_jets())
     print("Euler 中心、接触档与共轭极点", euler_and_poles())
     print("内盒尺度变换", inner_box())
+    print("右端振幅和余量解", right_amplitude())
+    print("比值项的链式法则", ratio_chain())
