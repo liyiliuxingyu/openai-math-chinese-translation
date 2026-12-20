@@ -1,0 +1,448 @@
+\section{标准正交投影的积分矩}
+\label{p:projection}
+
+本节回答第一个问题。对标签在其整个取值空间上积分时，每个欧氏球上的质量界怎样控制随机标准正交投影后的密度？
+证明中的几何论证分为两部分。先通过标架计算，用若干点的仿射 Gram 行列式表示对这些点作投影的代价。然后用覆盖论证，
+借助球质量界对这个行列式的相应幂作积分。我们在密度范数中保留了依赖于维数的因子，因为在回归应用中它会与投影后支集的体积相抵消。
+
+对整数 \(1\le k<d\)，令 \(\mathcal V_{d,k}\) 为如下矩阵空间，
+其中的元素是 \(k\) 行 \(d\) 列矩阵 \(P\)，满足 \(PP^{\mathsf T}=I_k\)。
+用 \(\vartheta_{d,k}\) 表示均匀随机正交矩阵的前 \(k\) 行的分布。以下直接构造明确了概率归一化方式。
+对标准高斯方阵 \(G\)（它几乎必然可逆），置 \(O=G(G^{\mathsf T}G)^{-1/2}\)。
+则 \(O\) 是正交矩阵。固定正交矩阵 \(U,V\)，将同一公式应用于 \(UGV\)，得到 \(UOV\)，
+而这两个乘法均不改变高斯分布。因此 \(O\) 的分布是一个左右不变的概率测度，即这里使用的 Haar 概率测度。等价地，
+也可以逐列抽样，每一列都在此前各列的正交补的单位球面上均匀抽取。为验证二者等价，
+只需对任一不变标架分布在独立的 \(O\) 作用下取平均。由作用的传递性，平均所得的分布与初始标架无关。
+与第~\ref{p:geometry-model} 节相同，\(v_k\) 表示单位球的体积。
+
+\subsection{投影后的标架及其行列式}
+
+先列出经典的截断 Haar 矩阵的密度以及下文用到的仿射高度形式。Jiang~\cite[引理~2.5]{Jiang2006} 给出了这一公式，
+并提到更早的两种表述，一种由 Diaconis、Eaton 和 Lauritzen 给出，另一种由 Eaton 给出。
+为保留依赖于维数的归一化因子，我们在此给出推导。
+
+\Needspace{6\baselineskip} \begin{lemma}[投影后的标架的密度]
+\label{p:frame-density}
+设 \(k,m\ge1\) 且 \(k+m+1\le d\)。固定一个 \(d\) 行 \(m\) 列矩阵 \(E\)，
+其各列构成标准正交系，并抽取 \(P\sim\vartheta_{d,k}\)。
+则 \(k\) 行 \(m\) 列矩阵 \(PE\) 具有如下 Lebesgue 密度
+\begin{equation}\label{p:frame-density-exact}
+ \left(\prod_{j=0}^{m-1}
+ \frac{\Gamma((d-j)/2)}
+ {\pi^{k/2}\Gamma((d-j-k)/2)}\right)
+ \det(I_k-ZZ^{\mathsf T})^{(d-k-m-1)/2}
+ \1_{\{I_k-ZZ^{\mathsf T}>0\}}.
+\end{equation}
+这里 \(>0\) 表示正定。特别地，这个密度以 \((C\sqrt d)^{km}\) 为上界。
+
+若 \(x_1,\ldots,x_{m+1}\in\R^d\) 仿射无关，且
+\[
+ \delta_i=\dist\bigl(x_i,\aff(x_1,\ldots,x_{i-1})\bigr),
+ \qquad 2\le i\le m+1,
+\]
+则列向量 \(P(x_i-x_1)\)（\(2\le i\le m+1\)）的联合 Lebesgue 密度以如下量为上界
+\begin{equation}\label{p:frame-difference-density}
+ (C\sqrt d)^{km}\prod_{i=2}^{m+1}\delta_i^{-k}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+由右旋转不变性，可以用一个独立的均匀随机标准正交标架代替 \(E\) 的固定各列。给定 \(P\) 后，
+该标架的投影与该标架的前 \(k\) 个坐标同分布。依次抽取完整的列向量，
+并以 \(Z_j\) 表示由每一列的前 \(k\) 个坐标构成的矩阵，这里只取标架的前 \(j\) 列。置
+\[
+ S_j=I_k-Z_jZ_j^{\mathsf T},\qquad S_0=I_k.
+\]
+给定此前各个完整的列向量后，下一列在它们的 \(d-j\) 维正交补的单位球面上均匀分布。
+从该正交补取前 \(k\) 个坐标的坐标映射的行 Gram 矩阵为 \(S_j\)。当 \(S_j>0\) 时，
+左乘 \(S_j^{-1/2}\) 就能使其各行构成标准正交系。于是，
+由引理~\ref{p:coordinate-density} 以及线性换元可知，下一个投影后的列向量 \(z\) 的条件密度为
+\[
+ c(d-j,k)(\det S_j)^{-1/2}
+ (1-z^{\mathsf T}S_j^{-1}z)^{(d-j-k-2)/2}
+\]
+定义域为 \(z^{\mathsf T}S_j^{-1}z<1\)。此表达式只依赖于 \(Z_j\)，
+因而它也是给定这些投影后的列向量时的条件密度。由上述严格不等式知，
+几乎必然有 \(S_{j+1}=S_j-zz^{\mathsf T}>0\)。由行列式恒等式
+\[
+ \det S_{j+1}=\det S_j(1-z^{\mathsf T}S_j^{-1}z)
+\]
+可知，将这 \(m\) 个条件密度相乘时，所有中间的行列式都相消。
+剩下的因子为 \(\det S_m^{(d-k-m-1)/2}\)，
+从而证得式~\eqref{p:frame-density-exact}。其指数非负，且 \(0<\det S_m\le1\)。
+
+归一化常数具有所述的尺度。取伽马随机变量 \(G\)，其尺度参数为 1，形状参数为 \(a=(d-j-k)/2>0\)，
+由 Cauchy--Schwarz 不等式和伽马函数的递推关系得到
+\[
+ \frac{\Gamma((d-j)/2)}{\Gamma((d-j-k)/2)}
+ =\E G^{k/2}
+ \le(\E G^k)^{1/2}
+ =\left(\prod_{i=0}^{k-1}(a+i)\right)^{1/2}
+ \le d^{k/2}.
+\]
+结合因子 \(\pi^{-k/2}\)，得到每个 \(c(d-j,k)\) 都以 \((C\sqrt d)^k\) 为上界。
+
+对最后一个断言，利用 Gram--Schmidt 正交化可写成 \([x_2-x_1,\ldots,x_{m+1}-x_1]=ER\)，
+其中 \(E\) 的各列构成标准正交系，\(R\) 是三角矩阵，
+满足 \(\abs{\det R}=\prod_{i=2}^{m+1}\delta_i\)。
+右乘 \(R\) 这一作用在 \(k\) 行 \(m\) 列矩阵上的变换的雅可比为 \(\abs{\det R}^k\)，
+每行贡献一个因子。对前面得到的密度作此换元即证得式~\eqref{p:frame-difference-density}。
+\end{proof}
+
+式~\eqref{p:frame-difference-density} 中仿射高度的乘积等于如下体积的 \(m!\) 倍，
+即由这些点张成的单纯形的 \(m\) 维体积。
+类似的单纯形体积因子也出现在 Drury 的仿射平面雅可比中~\cite[引理~1，第~497--498 页]{Drury1984}。
+这里的指数和归一化因子均来自上面写出的 \(k\) 行矩阵换元。
+
+\subsection{从局部质量到精确密度的范数}
+
+下面的局部增长假设属于 Frostman 型条件，对距离倒数取平均是经典的投影方法，
+可参看 Mattila~\cite[第~236 页的引理~5.1 和第~237 页的定理~5.4]{Mattila1975}。
+我们将证明这里需要的仿射管状邻域的定量估计以及阶数递增的矩界。
+
+\Needspace{6\baselineskip} \begin{lemma}[到仿射子空间的距离的倒数]
+\label{p:affine-inverse}
+设 \(0<\beta\le d\)、\(K\ge0\) 且 \(R>0\)。
+设 \(\nu\) 是支集包含在 \(B(z,R)\subset\R^d\) 中的有限正 Borel 测度，满足
+\begin{equation}\label{p:all-ball-mass}
+ \nu(B(b,t))\le Kt^\beta
+ \qquad(b\in\R^d,\ t>0).
+\end{equation}
+若 \(F\) 是一个 \(j\) 维仿射平面，\(k\ge1\) 是整数，且 \(\beta-j-k\ge1\)，
+则 \(\nu(F)=0\)，并有
+\begin{equation}\label{p:affine-inverse-bound}
+ \int\dist(x,F)^{-k}\,d\nu(x)\le C^d K R^{\beta-k},
+\end{equation}
+其中要求 \(j,k\le d\)。
+\end{lemma}
+
+\begin{proof}
+对 \(0<t\le R\)，\(B(z,R)\) 在 \(F\) 上的投影包含在一个 \(j\) 维球内，其半径为 \(R\)。
+一个极大的 \(t\) 分离子集就是一个 \(t\) 网，并且至多有 \((3R/t)^j\) 个点。
+这可由 \(j\) 维球的堆积估计得到，所用的是半径为 \(t/2\) 的两两不交的球。当 \(j=0\) 时，一个点就够了。
+环境空间中相应的半径为 \(2t\) 的球覆盖了 \(B(z,R)\) 中距离不超过 \(t\) 的所有点，
+这里距离指到 \(F\) 的距离。因此
+\begin{equation}\label{p:affine-tube}
+ \nu\{\dist(x,F)\le t\}\le 3^j2^\beta K R^j t^{\beta-j}.
+\end{equation}
+由于 \(\beta-j>0\)，令 \(t\downarrow0\)，由测度的上连续性得 \(\nu(F)=0\)。
+距离大于 \(R\) 的部分的贡献至多为 \(R^{-k}\nu(B(z,R))\le KR^{\beta-k}\)。
+在壳层 \(2^{-h-1}R<\dist(x,F)\le2^{-h}R\) 上，
+由式~\eqref{p:affine-tube} 得到贡献至多为
+\[
+ 3^j2^{\beta+k}KR^{\beta-k}\,2^{-h(\beta-j-k)}.
+\]
+对 \(h\ge0\) 求和的结果至多为首项的两倍。由于 \(\beta,j,k\le d\)，所得因子以 \(C^d\) 为上界。
+\end{proof}
+
+\Needspace{6\baselineskip} \begin{theorem}[标准正交投影的积分矩]
+\label{p:frame-moment}
+设 \(d,k,q\) 为整数，\(\beta\) 为实数，满足 \(k\ge1\)、\(q\ge2\) 以及
+\begin{equation}\label{p:frame-margins}
+ k+q\le d,\qquad 0<\beta\le d,\qquad
+ \beta-k-(q-2)\ge1.
+\end{equation}
+设 \(\nu\) 是支集包含在 \(B(z,R)\) 中的有限正 Borel 测度，\(R>0\)，
+且式~\eqref{p:all-ball-mass} 对某个 \(K\ge0\) 成立。
+假设 \(P_\#\nu\) 相对于 Lebesgue 测度绝对连续，
+这对 \(\vartheta_{d,k}\) 意义下几乎每个 \(P\) 成立。
+则其密度有一个联合可测的版本 \(g(P,u)\)，满足
+\begin{equation}\label{p:frame-moment-bound}
+ \left(\int_{\mathcal V_{d,k}}\int_{\R^k}g(P,u)^q\,du\,
+ d\vartheta_{d,k}(P)\right)^{1/q}
+ \le C^d(C\sqrt d)^{k(1-1/q)}
+ K R^{\beta-k(1-1/q)}.
+\end{equation}
+对每个 \(P\)，当 \(\norm{u-Pz}>R\) 时，这个版本取值为零。
+\end{theorem}
+
+\begin{proof}
+当 \(K=0\) 时，该测度是零测度，断言显然成立。对 \(K>0\)，令 \(v_k\) 为单位球体积，定义
+\[
+ g_\delta(P,u)=\frac{\nu\{x:\norm{Px-u}\le\delta\}}{v_k\delta^k}.
+\]
+这些都是联合可测的非负函数。展开其 \(q\) 次幂并利用 Tonelli 定理，
+就能用 \(q\) 个点 \(x_1,\ldots,x_q\) 来表示积分矩，这些点按 \(\nu\) 抽取。
+以各标签为中心的 \(q\) 个半径为 \(\delta\) 的球的交集的体积至多为 \(v_k\delta^k\)。
+除非 \(\norm{P(x_i-x_1)}\le2\delta\) 对所有 \(i\ge2\) 成立，否则该交集为空。
+
+置 \(\delta_i=\dist(x_i,\aff(x_1,\ldots,x_{i-1}))\)。
+由引理~\ref{p:affine-inverse} 知，这里遇到的每个仿射平面的 \(\nu\) 质量都为零。事实上，
+其维数至多为 \(q-2\)，因而式~\eqref{p:frame-margins} 中的最后一个条件适用。因此，
+对 \(\nu^{\otimes q}\) 意义下几乎所有的选取，所得元组都仿射无关。对这样的元组，
+可以在引理~\ref{p:frame-density} 中取 \(m=q-1\)，
+条件 \(k+q\le d\) 正好就是引理中的行列式条件。全部 \(q-1\) 个不等式同时成立的概率至多为
+\[
+ (C\sqrt d)^{k(q-1)}
+ \prod_{i=2}^q\delta_i^{-k}
+ \bigl[v_k(2\delta)^k\bigr]^{q-1}.
+\]
+标签空间中的球的体积与 \(g_\delta\) 的定义中的体积相消。将 \(2^{k(q-1)}\) 吸收到 \(C\) 中，得到
+\begin{equation}\label{p:frame-before-integration}
+ \int\!\!\int g_\delta^q\,du\,d\vartheta_{d,k}
+ \le (C\sqrt d)^{k(q-1)}
+ \int\prod_{i=2}^q\delta_i^{-k}\,d\nu^{\otimes q}.
+\end{equation}
+退化元组构成一个零测集，在这个非负积分中可将其对应的上界取为无穷大。
+
+先对 \(x_q\) 积分，随后依次对 \(x_{q-1},\ldots,x_2\) 积分。
+每一步都由引理~\ref{p:affine-inverse} 给出当前因子的积分的上界 \(C^d K R^{\beta-k}\)。
+余下的第一个点的质量至多为 \(KR^\beta\)。因此，
+式~\eqref{p:frame-before-integration} 中最后一个积分至多为
+\[
+ C^{d(q-1)}K^qR^{q\beta-k(q-1)}.
+\]
+这就证明了将两边取 \(q\) 次幂后的式~\eqref{p:frame-moment-bound}，而且估计对 \(\delta\) 一致成立。
+
+定义 \(g(P,u)=\liminf_{j\to\infty}g_{1/j}(P,u)\)。
+由假设中的绝对连续性和 Lebesgue 微分定理~\cite[定理~1.6.19，第~146--147 页]{TaoMeasure2011} 可知，
+对几乎每个 \(P\)，这个函数就是 \(P_\#\nu\) 的一个密度，等式对几乎所有 \(u\) 成立。
+在乘积空间上应用 Fatou 引理~\cite[推论~1.4.47，第~110 页]{TaoMeasure2011} 即得式~\eqref{p:frame-moment-bound}。
+若 \(\norm{u-Pz}>R\)，则标签空间中相应的充分小的球与 \(P(B(z,R))\) 不相交，
+因为 \(P\) 不增大距离。此时上面给出的版本为零。这一取极限的计算针对精确的投影测度，观测中并未引入噪声。
+\end{proof}
+
+现在明确列出后面要用到的两组参数。虽然二者使用同一标架计算，但归一化方式有所不同。
+
+\Needspace{6\baselineskip} \begin{corollary}[所有半径下球面局部质量的投影]
+\label{p:frame-n30}
+对充分大的 \(d\)，置
+\[
+ n=d-1,\qquad k=q=\lfloor d/4\rfloor,\qquad \beta=n-q.
+\]
+设 \(0\le f\le1\) 是 \(S^{d-1}\) 上的 Borel 函数，并假设对某个 \(K\ge0\) 有
+\[
+ \int_{B(b,t)}f\,d\sigma\le Kt^\beta
+ \qquad(b\in\R^d,\ t>0).
+\]
+对 \(z\in\R^d\)、\(R>0\) 和 \(E=B(z,R)\)，
+测度 \(\1_E f\sigma\) 在 \(P\sim\vartheta_{d,k}\) 下的投影具有联合可测的 Lebesgue 密度 \(g(P,u)\)，
+满足
+\begin{equation}\label{p:frame-n30-bound}
+ \norm g_{L^q(\vartheta_{d,k}\,du)}
+ \le C^d(C\sqrt d)^{k(1-1/q)}
+ K R^{\beta-k(1-1/q)}.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+作限制后，所述对所有球成立的界仍然成立。对每个 \(P\)，\(\sigma\) 的投影由引理~\ref{p:coordinate-density} 可知是绝对连续的，
+因而限制后的加权测度的投影也绝对连续。各条件的确切余量为
+\[
+ k+q=2\lfloor d/4\rfloor\le d,\qquad
+ \beta-k-(q-2)=d+1-3\lfloor d/4\rfloor\ge d/4+1.
+\]
+因此可以应用定理~\ref{p:frame-moment}。
+这里还明确给出了非负的标架行列式指数 \((d-k-q)/2=(d-2\lfloor d/4\rfloor)/2\)。
+\end{proof}
+
+\Needspace{6\baselineskip} \begin{theorem}[单位球上测度的归一化矩]
+\label{p:frame-positive}
+对充分大的 \(d\)，置
+\[
+ k=p=\lfloor d/16\rfloor,\qquad \lambda=(d-1)/2.
+\]
+设 \(X\) 是 \(k\) 行 \(d\) 列的标准高斯矩阵，定义
+\[
+ H=(XX^{\mathsf T})^{1/2},\qquad P=H^{-1}X
+\]
+此定义用在矩阵行满秩这一概率为 1 的事件上。在其零测补集上将 \(P\) 取为一个固定的标架。
+令 \(m_k\) 是 \(\R^k\) 的单位球上的均匀概率测度。
+设 \(\nu\) 是不依赖于 \(X\) 而固定的有限正 Borel 测度，质量至多为 1，
+支集在 \(\R^d\) 的单位球内，且对某个固定的 \(D>0\) 有
+\[
+ \nu(B(b,t))\le D^d t^\lambda
+ \qquad(b\in\R^d,\ t>0).
+\]
+假设 \(P_\#\nu\) 对几乎每个 \(X\) 都绝对连续。则存在一个联合可测的非负函数 \(g_X(z)\)，
+使得对几乎每个 \(X\) 都有 \(P_\#\nu(dz)=g_X(z)\,dz/v_k\)。
+当 \(\norm z>1\) 时，这个版本取值为零，并且它满足
+\begin{equation}\label{p:frame-positive-bound}
+ \E_X\int g_X(z)^p\,dm_k(z)\le \exp(C_Ddp).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+由 \(X\) 的右旋转不变性可知，\(P\) 的分布为 \(\vartheta_{d,k}\)。
+后面用到的关于 \(P,H\) 的独立性断言将在下文证明。行列式条件与距离倒数条件的确切余量为
+\[
+ k+p=2\lfloor d/16\rfloor\le d,\qquad
+ \lambda-k-(p-2)
+ =\frac{d-1}{2}-2\lfloor d/16\rfloor+2
+ \ge\frac{3d}{8}+\frac32.
+\]
+在定理~\ref{p:frame-moment} 中取 \(q=p\)、\(\beta=\lambda\)、\(K=D^d\) 和 \(R=1\)。
+若 \(\ell(P,z)\) 是其中的 Lebesgue 密度，
+则 \(g_X(z)=v_k\ell(P,z)\) 就是所需的归一化密度。此外，
+\[
+ \left(\E_X\int g_X^p\,dm_k\right)^{1/p}
+ =v_k^{1-1/p}\norm\ell_{L^p(\vartheta_{d,k}\,dz)}.
+\]
+利用单位球体积估计式~\eqref{p:unit-ball-volume}。由于 \(k\ge d/32\) 对充分大的 \(d\) 成立，有
+\[
+ v_k^{1-1/p}(C\sqrt d)^{k(1-1/p)}\le C^d.
+\]
+现在，定理~\ref{p:frame-moment} 给出了归一化 \(L^p\) 范数的上界 \(\exp(C_Dd)\)，
+从而证得式~\eqref{p:frame-positive-bound}。密度版本及其支集承自该定理。
+这里明确保留了质量至多为 1 及绝对连续性这两个假设。
+\end{proof}
+
+\subsection{径向平均与保持维数的传递}
+
+接下来将对所有半径成立的估计用于实际的高斯数据。学习器既可以利用行向量的方向，又可以利用它们的长度和相关性。
+以下分解先保留全部这些径向信息，随后再通过平均将其计入路由权重。
+
+\Needspace{6\baselineskip} \begin{lemma}[高斯矩阵的径向因子与标架]
+\label{p:radial-factor}
+设 \(X\) 是 \(k\) 行 \(d\) 列的标准高斯矩阵，\(k<d\)。几乎必然有
+\[
+ X=HP,\qquad H=(XX^{\mathsf T})^{1/2},\qquad P=H^{-1}X.
+\]
+标架 \(P\) 的分布为 \(\vartheta_{d,k}\)，且它独立于 \(H\)。
+\end{lemma}
+
+\begin{proof}
+矩阵几乎必然行满秩，因为秩不足的矩阵构成一组不恒为零的子式的公共零点集，而高斯分布有密度。将 \(X\) 右乘一个固定的正交矩阵，
+不改变其分布，保持 \(H\) 不变，并使 \(P\) 发生右旋转。设 \(O\) 是一个独立的均匀随机正交矩阵。
+对有界可测函数 \(\phi,\psi\)，由不变性并取平均得到
+\[
+ \E[\phi(H)\psi(P)]
+ =\E\!\left[\phi(H)\int\psi(PO)\,d\mu(O)\right],
+\]
+其中 \(\mu\) 是正交群上的均匀概率测度。内层积分与 \(P\) 无关，
+因为在 \(\mathcal V_{d,k}\) 上的右作用是传递的，且 \(\mu\) 在该作用下不变。
+其值为 \(\int\psi\,d\vartheta_{d,k}\)。这样就对所有有界可测检验函数将期望分解为乘积，
+从而证明所述的分布及独立性。
+\end{proof}
+
+\Needspace{6\baselineskip} \begin{proposition}[单个块内对所有半径的传递]
+\label{p:haar-block}
+对充分大的 \(d\)，取 \(k=q=\lfloor d/4\rfloor\) 和 \(\beta=d-1-q\)。
+设 \(f_1,\ldots,f_N:S^{d-1}\to[0,1]\) 是满足下列条件的 Borel 函数
+\[
+ \int_{B(b,t)}f_w\,d\sigma\le Kt^\beta
+ \qquad(b\in\R^d,\ t>0,\ 1\le w\le N).
+\]
+设 \(Q_w(X,y)\) 是 \(\R^{k\times d}\times\R^k\) 上的非负 Borel 函数，
+满足 \(\sum_wQ_w\le1\)，并定义
+\[
+ f_{\mathrm{in}}(s)=\E_X\sum_{w=1}^N Q_w(X,Xs)f_w(s).
+\]
+则
+\begin{equation}\label{p:haar-block-bound}
+ \int_{B(z,R)}f_{\mathrm{in}}\,d\sigma
+ \le C^dN^{1/q}K R^\beta
+ \qquad(z\in\R^d,\ R>0).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+作分解 \(X=HP\)，如引理~\ref{p:radial-factor} 所示，并把路由规则中依赖于径向因子的部分全部平均掉，令
+\[
+ \tau_w(P,u)=\E_H Q_w(HP,Hu).
+\]
+这些权重均可测、非负，且满足 \(\sum_w\tau_w\le1\)。独立性给出精确恒等式
+\begin{equation}\label{p:haar-routing}
+ f_{\mathrm{in}}(s)=
+ \int\sum_w\tau_w(P,Ps)f_w(s)\,d\vartheta_{d,k}(P).
+\end{equation}
+固定 \(E=B(z,R)\)，令 \(g_w(P,u)\) 为推论~\ref{p:frame-n30} 中与 \(\1_Ef_w\sigma\) 对应的精确密度。
+将式~\eqref{p:haar-routing} 在 \(E\) 上积分后，
+利用推前测度的积分公式得到 \(\int\!\int\sum_w\tau_w g_w\,du\,d\vartheta_{d,k}\)。
+每个 \(g_w\) 的支集都包含在 \(\norm{u-Pz}\le R\) 中。在这个区域上，
+以 \(\tau_w\) 为密度的测度（相对于标架的概率测度、标签的 Lebesgue 测度以及关于 \(w\) 的计数测度三者的乘积）的总质量至多为 \(v_kR^k\)。
+因此，由 Hölder 不等式得到
+\[
+ \int_E f_{\mathrm{in}}\,d\sigma
+ \le (v_kR^k)^{1-1/q}
+ \left(\sum_w\int\!\!\int\tau_w g_w^q\,du\,d\vartheta_{d,k}\right)^{1/q}
+ \le (v_kR^k)^{1-1/q}N^{1/q}\max_w\norm{g_w}_{L^q}.
+\]
+代入式~\eqref{p:frame-n30-bound}。半径的各个指数之和恰为 \(\beta\)。
+又有 \(k\ge d/8\)，故由式~\eqref{p:unit-ball-volume} 得
+\[
+ v_k^{1-1/q}(C\sqrt d)^{k(1-1/q)}\le C_0^d.
+\]
+这就证明了式~\eqref{p:haar-block-bound}。原来的 \(Q_w\) 可以使用 \(H\) 的全部元素。
+我们先保留了这一依赖关系，之后才通过取平均将其计入 \(\tau_w\)。
+\end{proof}
+
+\subsection{后续运行成功概率的反向传递}
+
+现在将命题~\ref{p:haar-block} 应用于从每个状态新开始的后续运行的成功概率。
+其局部质量指数在经过每个块时都保持不变，所得的有限维估计完整保留了对 \(M\) 的依赖关系。
+
+\Needspace{6\baselineskip} \begin{proposition}[由标准正交投影得到的成功概率界]
+\label{p:haar-success-proposition}
+存在绝对常数 \(C\ge1\) 和 \(d_0\)，
+使得对每个整数 \(d\ge d_0\)、每个非负整数 \(M\)、每个 \(0<\epsilon\le1/10\) 以及每个确定性有限时限为 \(T\) 的学习器（见第~\ref{p:geometry-model} 节），
+以下结论成立。置
+\[
+ k=q=\lfloor d/4\rfloor,\qquad
+ b=\lceil T/k\rceil,\qquad N_*=(k+2)2^M.
+\]
+则
+\begin{equation}\label{p:haar-success}
+ \Prob\{\text{成功}\}\le
+ C^d\epsilon^q\bigl[C^dN_*^{1/q}\bigr]^b.
+\end{equation}
+常数和维数阈值均不依赖于 \(M,\epsilon,T\) 以及学习器的规则。
+\end{proposition}
+
+\begin{proof}
+采用第~\ref{p:geometry-model} 节中关于固定种子和 Borel 核的约定，
+并置 \(n=d-1\) 及 \(\beta=n-q\)。对每个终止状态和停止序号，
+令 \(h(s)\) 表示在其与信号无关的输出分布下取得成功的概率。由引理~\ref{p:cap-mass} 的球冠估计得
+\[
+ \int_{B(z,R)}h\,d\sigma
+ \le C^d\min\{R^n,\epsilon^n\}
+ \le C^d\epsilon^q R^\beta
+ \qquad(z\in\R^d,\ R>0).
+\]
+最后一个不等式分别考虑 \(R\le\epsilon\) 和 \(R\ge\epsilon\) 两种情形即可得到。因此，
+对每个终止函数，适用于所有半径的系数至多为 \(K_0=C^d\epsilon^q\)。
+
+把整个时限分成 \(b\) 个块，每个块含 \(k\) 行。最后一个块用独立的样本行补齐，规则处理时忽略这些行。
+从指定的状态和边界序号出发，用新抽取的未来样本和随机性来定义后续运行。这一定义没有以到达该状态为条件。
+后续运行函数是取值于 \([0,1]\) 的 Borel 函数，这由引理~\ref{p:borel-kernels} 得出。
+
+在一个块内，去向或者是下一个边界处的继续状态，或者是带有局部停止序号标记的终止状态。
+可能的局部停止序号为 \(0,1,\ldots,k\)，包括立即停止的情形。终止去向至多有 \((k+1)2^M\) 个，
+继续去向至多有 \(2^M\) 个，故总共至多有 \(N_*\) 个去向。由固定的块起点和这个局部序号可以确定全局停止序号，
+因此终止输出保留了所允许的对时间的全部依赖。
+
+对转移核作有限次复合，就得到这些去向的 Borel 路由概率 \(Q_w(X,y)\)，满足 \(\sum_wQ_w\le1\)。
+其后续运行函数 \(f_w\) 只用到未来的独立样本行及随机选择。对终止去向，使用上面的函数 \(h\)。因此，
+进入该块时的后续运行函数恰有如下形式
+\[
+ f_{\mathrm{in}}(s)=\E_X\sum_wQ_w(X,Xs)f_w(s)
+\]
+这正是命题~\ref{p:haar-block} 中的形式。高斯块是新抽取的。给定已固定的共享种子后，
+块内各行作为一个整体独立于信号和进入该块时的状态。这个状态只依赖于初始化、过去的样本对和过去的随机选择。
+
+按块反向归纳时，每经过一个块，适用于所有半径的系数至多乘以 \(C^dN_*^{1/q}\)。这个因子至少为 1，
+因此该系数也能控制任何较早终止的选择。将初始的后续运行函数在 \(B(0,1)\) 上积分，并对初始状态的条件分布取平均，
+该分布独立于信号和样本行。条件成功概率至多为式~\eqref{p:haar-success} 的右端。此界对固定的规则一致成立，
+故由共享种子的约定可知，原学习器也满足同一个界。若 \(T=0\)，终止界即给出结论。
+\end{proof}
+
+\Needspace{6\baselineskip} \begin{proof}[推论~\ref{p:finite-memory-tradeoff} 的证明及定理~\ref{p:regression} 的第一个证明] 置 \(L=\log(1/\epsilon)\)。
+选取一个绝对维数阈值，使得命题~\ref{p:haar-success-proposition} 适用且 \(k=q\ge d/8\)。
+若成功概率至少为 \(2/3\)，则式~\eqref{p:haar-success} 蕴含
+\[
+ qL\le (b+1)d\log C
+       +\frac bq\bigl(M\log2+\log(k+2)\bigr)
+       +\log(3/2).
+\]
+由于 \(b\le8T/d+1\) 且 \(\log(k+2)/q\) 以某个绝对常数为上界，由此可得绝对常数 \(C_1\)，使得
+\begin{equation}\label{p:haar-memory-arithmetic}
+ dL\le C_1(T+d)\left(1+\frac M{d^2}\right).
+\end{equation}
+这里没有用到对 \(M\) 的任何上界。由引理~\ref{p:haar-linear} 必有 \(T>d/8\)，
+因而 \(T+d<9T\)。代入式~\eqref{p:haar-memory-arithmetic} 即证得推论~\ref{p:finite-memory-tradeoff}，
+其中常数为绝对常数。
+
+最后，若 \(M(d)=o(d^2)\)，则 \(1+M(d)/d^2\le2\) 对所有充分大的 \(d\) 成立。
+由该推论即得定理~\ref{p:regression}，其中下界的常数为绝对常数，维数阈值可以依赖于存储量序列。
+这个证明对精度序列一致成立，而且只用到了块内的停止序号。
+\end{proof}

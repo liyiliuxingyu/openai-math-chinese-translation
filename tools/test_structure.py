@@ -1245,5 +1245,47 @@ class Localization(unittest.TestCase):
                 compare(a, b.replace(x, "X"))
 
 
+class CapProjection(unittest.TestCase):
+    def test_reference_context(self):
+        from cap_projection import compare
+        en = r"\cite[Section~5.2, Theorem~5.20(b), pp.~98--99]{SchnaubeltFA2025}"
+        zh = r"\cite[第~5.2 节，定理~5.20(b)，第~98--99 页]{SchnaubeltFA2025}"
+        compare(en, zh)
+        for part in ("5.20(b)", "99", "2025"):
+            with self.assertRaises(ValueError):
+                compare(en, zh.replace(part, "0"))
+        with self.assertRaises(ValueError):
+            compare(en.replace("(b)", "(c)"), zh)
+
+    def test_order_interval(self):
+        from cap_projection import compare
+        en = r"u\le v\text{ a.e. for some }v\in\mathcal C_K"
+        zh = r"\text{存在 }v\in\mathcal C_K\text{ 使得 }u\le v\text{ 几乎处处成立}"
+        compare(en, zh)
+        for part in ("存在", r"\le", "K", "几乎"):
+            with self.assertRaises(ValueError):
+                compare(en, zh.replace(part, ""))
+
+    def test_projection_support_and_level(self):
+        from cap_projection import compare
+        en = r"g_X(z)=0\text{ for }\norm z>1,\quad \sum_{i\text{ at level }j}"
+        zh = r"\text{当 }\norm z>1\text{ 时 }g_X(z)=0,\quad \sum_{i\text{ 位于第 }j\text{ 层}}"
+        compare(en, zh)
+        for part in (">", "0", "j", "层"):
+            with self.assertRaises(ValueError):
+                compare(en, zh.replace(part, "2"))
+
+    def test_forward_vs_backward(self):
+        from cap_projection import compare
+        en = (r"\begin{tabular}{ll}Positive cap domination & Forward propagation of joint "
+              r"signal--state laws; one final sum over stopping indices\\\end{tabular}")
+        zh = (r"\begin{tabular}{ll}球冠测度的正控制 & 正向传递信号与状态的联合分布，"
+              r"最后对停止序号求和一次\\\end{tabular}")
+        compare(en, zh)
+        for part in ("正向", "一次", "球冠"):
+            with self.assertRaises(ValueError):
+                compare(en, zh.replace(part, "反向"))
+
+
 if __name__ == "__main__":
     unittest.main()
