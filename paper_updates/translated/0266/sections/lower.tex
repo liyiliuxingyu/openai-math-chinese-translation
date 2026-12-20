@@ -1,0 +1,298 @@
+\section{对数级预言机下界}
+\label{sec:lower}
+
+即便目标为中心高斯分布且已知其极小点，下界也成立。因此，在给出上界时采用的同一个预言机模型中已经存在这一障碍。
+我们对~\citet[第~5.3.3 节、引理~39 和定理~45]{chewi2023lower}中的高斯分块 Krylov 方法作了调整，
+该方法在条件数固定时已能给出对维数的对数依赖。对本文的谱区间$[1,2]$和全变差精度$1/10$，
+我们给出适用于任意可测自适应算法的完整论证，允许不受限制的实数运算。
+
+\begin{theorem}
+\label{thm:lower}
+存在绝对常数$c>0$和$d_0$，使得$Q(d)\ge c\log d$对每个$d\ge d_0$都成立。
+即便把输入限制为形如$V(x)=x^TAx/2$且满足$I\preceq A\preceq2I$的势函数，这个界仍成立。
+每次执行都须遵守查询次数上限，且算法可使用任意独立于输入的私有随机性。
+\end{theorem}
+
+对这些势函数，梯度回答为$Ax$，而函数值$x^TAx/2$已由查询及相应的梯度回答确定。因此，
+一次精确的函数值与梯度查询等价于对$x\mapsto Ax$的一次查询。每个势函数都属于$\mathcal V_d$，
+其极小点为$0$，目标分布为$N(0,A^{-1})$。
+
+证明分三步。第一步，通过逐步揭示一个随机旋转所需的部分，把任意输出表示为高斯分块 Krylov 张成空间中的向量，
+这也包括落在实际查询及回答所张成的空间之外的输出。第二步，证明一个余弦统计量在这一扩大的随机张成空间上一致地小。最后，
+同一个统计量在目标高斯分布下有很大的偏差，从而可以用全变差距离区分这两个联合试验。这几步不使用采样上界中的任何结果。
+
+\subsection{自适应查询与尚未揭示的旋转}
+
+先给出任意算法输出的一种表示。其中的辅助高斯向量相互独立，但未必独立于输入矩阵。
+
+\begin{lemma}[推迟揭示旋转]
+\label{lem:deferred-haar}
+设$\Lambda$为固定的$d\times d$实对角矩阵，$O$在正交群上服从 Haar 分布，
+置$A=O\Lambda O^T$。考虑任意可测的随机化算法，其私有随机性独立于$O$，至多作$q$次自适应查询，
+查询对象为映射$x\mapsto Ax$，其中$2q+1<d$，算法产生输出$X\in\R^d$。可以将此试验扩充，
+使其承载相互独立的标准高斯向量$g_1,\ldots,g_{q+1}\in\R^d$，满足
+\begin{equation}\label{eq:krylov-span}
+ O^TX\in\operatorname{span}
+ \{\Lambda^j g_i:1\le i\le q+1,\ 0\le j\le q\}
+ \qquad\text{几乎必然}.
+\end{equation}
+原有变量的联合分布保持不变，其中包括算法的随机性及$O$。各向量$g_i$无须独立于$O$或$A$。
+\end{lemma}
+
+\begin{proof}
+将算法的全部随机性，包括输出时所用的任何随机性，都纳入一个独立于$O$的私有种子。暂时固定此种子。用查询零向量的办法补齐，
+使每次执行恰有$q$个查询槽位。
+
+我们使用 Haar 测度的以下条件性质。给定一个正交映射的固定限制$T:E\to W$，
+该映射在余下空间上的限制的条件分布是从$E^\perp$到$W^\perp$的全体等距同构上的均匀分布。
+在任一正交补空间中指定一个单位向量，与它配对的向量便均匀分布在另一正交补空间的单位球面上。揭示这一对向量之后，
+较小的两个正交补空间之间的映射又是均匀分布的。这来自在逐点固定$E$和$W$的正交变换下的不变性。依次应用这一法则时，
+还允许每个指定的方向是已经揭示的数据的可测函数。
+
+下文所有条件分布都是固定种子后有限维数据的分布。为可测地表示子空间与部分等距映射，
+按已揭示向量出现的次序进行 Gram--Schmidt 正交化，舍弃为零的残差，再依次考察标准坐标向量以补全一组基。
+这些运算在秩固定的每一层上都是 Borel 可测的。因此可以选取可测核来实现正则条件分布和逐次高斯抽样，无须算法的查询映射连续。
+
+初始时$E=W=\{0\}$。在每次回答后，揭示限制$T=O|_E$，
+其中$E$是迄今所有查询和回答在特征标架下的坐标所张成的空间，而$W=OE$是它们在原坐标中张成的空间。
+我们要保持的条件分布性质如下：给定完整的潜在历史，即种子、查询与回答的记录、上述限制及迄今构造的所有辅助变量后，
+尚未揭示的映射在两个正交补空间之间服从 Haar 分布。
+
+设$x$为下一次查询，给定上述历史后它就是固定的。写出分解$x=x_W+x_\perp$，
+对应于$W\oplus W^\perp$。$x_W$的原像已知。若$x_\perp\ne0$，置
+\[
+ w=\frac{x_\perp}{|x_\perp|},\qquad v=O^Tw\in E^\perp.
+\]
+给定历史后，$v$均匀分布在正交补空间的单位球面上。令$h$为$E$中的标准高斯向量，
+令$a$服从$\R^{d-\dim E}$中标准高斯向量的欧几里得范数的分布。给定历史后，抽取$h$和$a$，
+使二者彼此独立且与尚未揭示的映射独立，并定义
+\[
+                         g_i=h+av.
+\]
+由高斯向量的极分解可知，给定此前的全部历史后，$g_i$是$\R^d$中的标准高斯向量。而且，几乎必然有$a>0$，
+故$v=(g_i-h)/a\in E+\operatorname{span}\{g_i\}$。揭示$Ov=w$，
+并将$T$扩张到$E+\operatorname{span}\{v\}$。以整个向量$g_i$为条件，
+并不会揭示$O$的任何其他部分：其平行分量$h$与正交补分量的半径$a$是独立的辅助变量，而其归一化的正交补分量恰为$v$。因此，
+上述条件 Haar 分布的性质仍得保持。若$x_\perp=0$，则改为新抽取一个独立的标准高斯向量$g_i$，此步不作扩张。
+
+在这两种情形下，查询的原像$u=O^Tx$现在都已知，且属于$E+\operatorname{span}\{g_i\}$，
+这里用的是扩张前的空间。回答的原像为$\Lambda u$。将$\Lambda u$投影到扩张后的特征标架空间上。该投影的像已知。
+若残差非零，则揭示它的单位方向在$O$下的像，再将等距同构扩张一次。这是同一 Haar 揭示法则的另一种形式：
+特征标架中的方向由当前历史确定，而它的像均匀分布在尚未揭示的正交补空间的单位球面上。得到的回答恰为$Ax$，
+且上述条件分布性质得以保持。
+
+每个$g_i$在给定此前所有高斯向量及此前历史后的条件分布均为$N(0,I_d)$。因此这些向量相互独立。为核对多项式次数，
+令$E_i$为第$i$次回答后已揭示的特征标架空间。归纳可得
+\[
+ E_i\subseteq\operatorname{span}
+ \{\Lambda^j g_a:1\le a\le i,\ 0\le j\le i\}.
+\]
+事实上，新查询的原像属于$E_{i-1}+\operatorname{span}\{g_i\}$，
+而添加其回答只需作用一次$\Lambda$。所有原有方向都仍在所示的更大的张成空间中。
+
+最后，把算法的输出看成另一个查询方向，但不给出回答：用$g_{q+1}$重复原像构造。
+这样得到$O^TX\in E_q+\operatorname{span}\{g_{q+1}\}$，
+从而证明了式~\eqref{eq:krylov-span}。每次预言机查询至多揭示两维，输出至多揭示一维，
+所以假设中的维数不等式保证所需的每个正交补空间均可使用。构造从真正服从 Haar 分布的输入出发，自始至终未改变它。
+新增变量由原有变量和独立的辅助抽样通过可测核得到。因而这一构造对各个固定种子的算法联合可测，再对原来独立的种子积分，
+即证明了随机化算法的情形。
+\end{proof}
+
+\subsection{在分块张成空间上难以察觉的统计量}
+
+本节余下部分定义
+\begin{equation}\label{eq:lower-spectrum}
+ \theta_k=\frac{(k-1/2)\pi}{d},\qquad
+ \lambda_k=\frac{3+\cos\theta_k}{2},\qquad
+ \Lambda=\operatorname{diag}(\lambda_1,\ldots,\lambda_d),
+ \quad 1\le k\le d.
+\end{equation}
+所有特征值都严格介于$1$和$2$之间。对整数$q\ge0$，置
+\[
+ n=2q+1,\qquad p_k=\cos(n\theta_k),\qquad
+ D_p=\operatorname{diag}(p_1,\ldots,p_d).
+\]
+频率$n$大于式~\eqref{eq:krylov-span}中多项式次数的两倍。
+这使得二次型$u^TD_pu$对于该随机张成空间中的所有向量同时很小。
+
+\begin{lemma}
+\label{lem:lower-span-statistic}
+假设$4q+1<2d$，令$g_1,\ldots,g_{q+1}$为相互独立的标准高斯向量。置
+\[
+ \mathcal K_q=\operatorname{span}
+ \{\Lambda^j g_i:1\le i\le q+1,\ 0\le j\le q\},\qquad
+ \tau_d=\frac{40(q+1)^2}{\sqrt d}.
+\]
+若$\tau_d\le1/2$，则以至少$0.99$的概率有
+\begin{equation}\label{eq:lower-uniform-statistic}
+ |u^TD_pu|\le2\tau_d|u|^2
+ \qquad\text{对每个 }u\in\mathcal K_q.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+令$m=(q+1)^2$，构造一个$d\times m$矩阵$B$，其列以$(i,j)$为指标，
+其中$1\le i\le q+1$且$0\le j\le q$，具体为
+\[
+ B_{k,ij}=d^{-1/2}(g_i)_k c_j\cos(j\theta_k),
+ \qquad c_0=1,\quad c_j=\sqrt2\quad(j\ge1).
+\]
+函数$\cos(j\theta)$是次数为$j$的多项式，自变量为$\cos\theta$，且首项系数非零。
+由于$\cos\theta_k=2\lambda_k-3$，$B$的值域恰为$\mathcal K_q$。
+
+由离散余弦正交性得
+\begin{equation}\label{eq:lower-gram-means}
+                  \E B^TB=I_m,\qquad \E B^TD_pB=0.
+\end{equation}
+为求完整，注意在等距网格的各中点上有
+\begin{equation}\label{eq:lower-cosine-sum}
+ \sum_{k=1}^d\cos(\ell\theta_k)
+ =\frac{\sin(\ell\pi)}{2\sin(\ell\pi/(2d))}=0,
+ \qquad 1\le\ell<2d,\quad \ell\in\mathbb Z.
+\end{equation}
+这里的有限余弦和由等比数列求和得到，其分母在所示范围内不为零。将两个余弦的乘积展开，
+即得式~\eqref{eq:lower-gram-means}中的第一个恒等式。对第二个，
+展开频率为$n,j,j'$的三个余弦的乘积。因为$n>j+j'$，所得频率都非零，且绝对值至多为$4q+1<2d$。在两种情形下，
+不同高斯块之间的交叉项的均值都为零。
+
+这两个 Gram 矩阵的任一元素，都是各行所给出的相互独立的项之和。每一项中确定性系数的绝对值至多为$2/d$，
+而两个标准高斯元素之积的方差至多为$2$。因此每个元素的方差至多为$8/d$，且
+\[
+ \E\bigl[\|B^TB-I_m\|_{\HS}^2+
+               \|B^TD_pB\|_{\HS}^2\bigr]
+ \le\frac{16m^2}{d}.
+\]
+由 Markov 不等式，
+\[
+ \P\!\left(\|B^TB-I_m\|_{\HS}^2+
+                 \|B^TD_pB\|_{\HS}^2>\tau_d^2\right)
+ \le\frac{16m^2/d}{1600m^2/d}=0.01.
+\]
+因为$\|C\|_{\op}\le\|C\|_{\HS}$，在这一事件之外，
+两个算子范数都至多为$40m/\sqrt d=\tau_d$。只要这些界成立，对每个$a\in\R^m$都有
+\[
+ |Ba|^2\ge(1-\tau_d)|a|^2\ge\tfrac12|a|^2,
+ \qquad |(Ba)^TD_p(Ba)|\le\tau_d|a|^2.
+\]
+由这些不等式即知，式~\eqref{eq:lower-uniform-statistic}在$B$的整个值域上成立。
+\end{proof}
+
+这一引理中的一致性至关重要：输出在分块张成空间中的系数可以任意依赖于整个查询与回答的记录。无须这些系数、输入旋转及高斯向量之间具有任何独立性。
+
+\subsection{与目标高斯分布的分离}
+
+理想目标在同一频率上有可以检测到的偏差。记
+\[
+                         \varrho=3-\sqrt8\in(0,1).
+\]
+由几何级数公式得到绝对收敛的恒等式
+\begin{equation}\label{eq:lower-fourier}
+ \frac{2}{3+\cos\theta}
+ =\frac1{\sqrt2}
+   \left(1+2\sum_{j\ge1}(-\varrho)^j\cos(j\theta)\right).
+\end{equation}
+事实上，括号内级数的和为$(1-\varrho^2)/(1+2\varrho\cos\theta+\varrho^2)$，
+并且$1+\varrho^2=6\varrho$和$1-\varrho^2=4\sqrt2\,\varrho$。
+
+\begin{lemma}
+\label{lem:lower-target-statistic}
+设$U\sim N(0,\Lambda^{-1})$，
+其中$\Lambda$由式~\eqref{eq:lower-spectrum}给出，并设$n=2q+1<d$。则有
+\begin{align}
+ \mu_{d,q}:=\E[U^TD_pU]
+ &=\frac d{\sqrt2}(-\varrho)^n+R_{d,q},
+ & |R_{d,q}|&\le
+   \frac{\sqrt2\,d\,\varrho^{2d-n}}{1-\varrho},
+ \label{eq:lower-target-mean}\\
+ \Var(U^TD_pU)&\le2d,
+ & \E|U|^2&\le d,\qquad \Var(|U|^2)\le2d.
+ \label{eq:lower-target-variance}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+由各坐标的独立性得$\mu_{d,q}=\sum_k p_k/\lambda_k$。
+代入式~\eqref{eq:lower-fourier}。
+由式~\eqref{eq:lower-cosine-sum}可知常数项的贡献为零。当$1\le j<2d-n$时，
+对两个余弦的乘积使用恒等式
+\[
+ \cos(n\theta_k)\cos(j\theta_k)
+ =\tfrac12\cos((n-j)\theta_k)+\tfrac12\cos((n+j)\theta_k).
+\]
+若$j\ne n$，则两个频率的绝对值都非零且小于$2d$，故相应的和都为零。若$j=n$，则常数项的贡献为$d/2$，
+而频率$2n<2d$的贡献为零。因此，在此范围内仅$j=n$有贡献。余下每一项中余弦乘积的绝对值之和至多为$d$，
+故对几何级数的尾部求和，即证明了式~\eqref{eq:lower-target-mean}。最后，
+方差为$v$的中心正态随机变量满足$\Var(U_k^2)=2v^2$。
+由于$|p_k|\le1$且$\lambda_k\ge1$，
+将这些坐标方差相加即证明了式~\eqref{eq:lower-target-variance}。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:lower}的证明]取$A=O\Lambda O^T$，
+其中$O$服从 Haar 分布，$\Lambda$如式~\eqref{eq:lower-spectrum}所示。
+由本节开头的化归可将作用于$V_A(x)=x^TAx/2$的精确函数值与梯度算法视为查询$x\mapsto Ax$的算法，
+二者具有相同的查询次数上限及输出分布。
+
+任取一个在每次执行中至多查询$q$次的算法，其中
+\[
+ 0\le q\le c_0\log d,\qquad
+ c_0=\frac1{16\log(1/\varrho)}.
+\]
+引理~\ref{lem:deferred-haar}、\ref{lem:lower-span-statistic}和\ref{lem:lower-target-statistic}中的所有维数限制在$d$充分大时都成立，
+且关于这些$q$一致。令$\P_{\mathrm{alg}}$为 Haar 旋转与算法在相应输入下的输出的联合分布。
+在二元组$(O,x)$上定义事件
+\begin{equation}\label{eq:lower-separating-event}
+ \mathcal E_{d,q}=
+ \left\{(O,x): |O^Tx|^2\le2d,\quad
+       \left|(O^Tx)^TD_p(O^Tx)\right|>
+                         160(q+1)^2\sqrt d\right\}.
+\end{equation}
+这一事件是可测的。它也由$(A,x)$确定：
+若$T_n$是由$T_n(\cos\theta)=\cos(n\theta)$定义的多项式，
+则$OD_pO^T=T_n(2A-3I)$。为在比较的全过程中使用特征标架坐标，我们在记号中保留$O$。
+
+先对算法输出应用引理~\ref{lem:deferred-haar}，
+再对相应的辅助高斯向量应用引理~\ref{lem:lower-span-statistic}。在后一个引理给出的事件上，
+由式~\eqref{eq:lower-separating-event}中的范数条件，
+二次型至多为$2\tau_d(2d)=160(q+1)^2\sqrt d$。所以
+\begin{equation}\label{eq:lower-algorithm-event}
+                       \P_{\mathrm{alg}}(\mathcal E_{d,q})\le0.01.
+\end{equation}
+
+对于目标联合分布$\P_{\mathrm{target}}$，先从同一先验分布中抽取$O$，然后抽取$X$，
+其分布为$N(0,O\Lambda^{-1}O^T)$。给定$O$后，
+向量$U=O^TX$具有分布$N(0,\Lambda^{-1})$。由$c_0$的选取可得
+\[
+ \varrho^{2q+1}\ge\varrho d^{-1/8},\qquad
+ \frac{d\varrho^{2q+1}}{(q+1)^2\sqrt d}
+ \ge\frac{\varrho d^{3/8}}{(1+c_0\log d)^2}\longrightarrow\infty.
+\]
+式~\eqref{eq:lower-target-mean}中的余项一致满足
+\[
+ \frac{|R_{d,q}|}{d\varrho^n/\sqrt2}
+ \le\frac{2\varrho^{2d-2n}}{1-\varrho}\longrightarrow0
+\]
+因为$n\le1+2c_0\log d$。所以它与首项相比可忽略不计。特别地，
+记$T_{d,q}=160(q+1)^2\sqrt d$，则$|\mu_{d,q}|>T_{d,q}$（当$d$充分大时），
+且有如下界：
+\[
+ \P_{\mathrm{target}}(\mathcal E_{d,q}^c)
+ \le\frac2d+
+       \frac{2d}{(|\mu_{d,q}|-T_{d,q})^2}=o(1)
+\]
+这一估计由引理~\ref{lem:lower-target-statistic}和 Chebyshev 不等式得到，并且一致成立。
+因此，在两个联合试验中，$\mathcal E_{d,q}$的概率至少相差$0.99-o(1)$。
+
+为把这两个联合分布与对每个固定输入所要求的保证作比较，用$K_O$表示算法在$A=O\Lambda O^T$上的输出分布，
+并令$G_O=N(0,A^{-1})$。对可测的联合事件$\mathcal E$，
+记$\mathcal E_O=\{x:(O,x)\in\mathcal E\}$。两个分布采用相同的 Haar 先验分布，故
+\begin{align*}
+ \left|\P_{\mathrm{alg}}(\mathcal E)
+       -\P_{\mathrm{target}}(\mathcal E)\right|
+ &=\left|\int\bigl[K_O(\mathcal E_O)-G_O(\mathcal E_O)\bigr]
+                   \,d\operatorname{Haar}(O)\right|\\
+ &\le\int\|K_O-G_O\|_{\TV}\,d\operatorname{Haar}(O).
+\end{align*}
+逐点的采样保证将使最后一个积分至多为$1/10$。用来否定这项保证的事件是对联合分布的一种检验，算法无须知道或计算它。
+对于式~\eqref{eq:lower-separating-event}中的事件，不可能满足上述界。因此，
+不存在这样的算法能在$q\le c_0\log d$的条件下对所有输入都达到所需精度。必要时减小常数，即证得定理。
+\end{proof}
