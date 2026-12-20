@@ -1918,6 +1918,12 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"sections/01-residual-spheres.tex", "sections/07-beta-mixture.tex"} <= en:
+            import subsphere
+            try:
+                a = subsphere.compare(a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"sections/03-critical-radius.tex", "sections/06-fiber.tex"} <= en:
             import replacement
             try:
