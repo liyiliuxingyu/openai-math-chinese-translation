@@ -1886,7 +1886,7 @@ def compare(original, translated, *, pending=()):
         bibfile = bib[1] + ".bib"
         styles = re.findall(r"\\bibliographystyle\{([^}]+)\}", main_source)
         if len(styles) != 1 or (styles[0],bib[1]) not in {
-            ("alpha","references"), ("plainurl","references"), ("alphaurl","references/references"), ("amsplain","references/references"), ("amsplain","references"), ("abbrv","references"), ("plain","references"), ("plain","refs"), ("plain","references/literature"), ("plain","refs/sources"), ("abbrvnat","references"), ("plainnat","references"), ("plainnat","bibliography")
+            ("alpha","references"), ("plainurl","references"), ("alphaurl","references/references"), ("amsplain","references/references"), ("amsplain","references"), ("abbrv","references"), ("plain","references"), ("plain","refs"), ("plain","references/literature"), ("plain","refs/sources"), ("abbrvnat","references"), ("plainnat","references"), ("plainnat","references/references"), ("plainnat","bibliography")
         }:
             raise ValueError("Unexpected BibTeX style or bibliography path")
         style = styles[0]
@@ -1918,6 +1918,13 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"sections/03-separation.tex", "figures/retained-charges.tex",
+                "sections/11-counting.tex"} <= en:
+            import limit_cycles
+            try:
+                a = limit_cycles.compare(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"sections/01-residual-spheres.tex", "sections/07-beta-mixture.tex"} <= en:
             import subsphere
             try:
@@ -2225,6 +2232,8 @@ def compare(original, translated, *, pending=()):
                     a = a.replace(r"\bibliography{" + bib[1] + "}", r"\bibliography{references}")
                 if bib[1] == "refs":
                     a = a.replace(r"\bibliography{refs}", r"\bibliography{references}")
+                if style == "plainnat" and bib[1] == "references/references":
+                    a = a.replace(r"\bibliography{references/references}", r"\bibliography{references}")
                 if style in {"plainnat", "abbrvnat"}:
                     a = a.replace(r"\bibliographystyle{" + style + "}", r"\bibliographystyle{plain}")
                     if re.findall(r"\\usepackage\[[^]]*\]\{natbib\}",pa) != re.findall(r"\\usepackage\[[^]]*\]\{natbib\}",pb):

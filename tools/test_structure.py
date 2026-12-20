@@ -1388,5 +1388,57 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class LimitCycles(unittest.TestCase):
+    def test_quoted_locators(self):
+        from limit_cycles import compare
+        en = r"\citep[\S0.3, Theorem~1 in \S0.4, and \S1.1(5)]{IY}"
+        zh = r"\citep[第~0.3 节、第~0.4 节的定理~1 和第~1.1 节第~(5) 项]{IY}"
+        compare("section.tex", en, zh)
+        for part in ("0.3", "0.4", "定理~1", "1.1", "(5)", "IY"):
+            with self.assertRaises(ValueError):
+                compare("section.tex", en, zh.replace(part, "2"))
+        with self.assertRaises(ValueError):
+            compare("section.tex", en.replace("0.4", "0.5"), zh)
+
+    def test_flag_indices(self):
+        from limit_cycles import compare
+        en = r"Z_{\text{first free}}+Z_{\text{last dependent}}"
+        zh = r"Z_{\text{首个自由尺度}}+Z_{\text{最后一个依赖尺度}}"
+        compare("sections/02-flags.tex", en, zh)
+        for part in ("首个", "自由", "最后一个", "依赖"):
+            with self.assertRaises(ValueError):
+                compare("sections/02-flags.tex", en, zh.replace(part, "原先"))
+
+        with self.assertRaises(ValueError):
+            compare("sections/02-flags.tex", en, "+".join(reversed(zh.split("+"))))
+
+    def test_curves_and_words(self):
+        from limit_cycles import compare
+        name = "figures/retained-charges.tex"
+        en = (r"\begin{tikzpicture}\draw (0,0)--(2,2);"
+              r"\node {fixed $a\le K$};\node {fixed $b_f\le K$};"
+              r"\node {omitted\\$a>K$, $b_f>K$};"
+              r"\node {schematic charge region; not to scale};\end{tikzpicture}")
+        zh = (r"\begin{tikzpicture}\draw (0,0)--(2,2);"
+              r"\node {固定 $a\le K$};\node {固定 $b_f\le K$};"
+              r"\node {略去的区域\\$a>K$, $b_f>K$};"
+              r"\node {荷数区域示意图（未按比例绘制）};\end{tikzpicture}")
+        compare(name, en, zh)
+        for part in ("2,2", "固定", "b_f", "略去", r"\le", ">"):
+            with self.assertRaises(ValueError):
+                compare(name, en, zh.replace(part, "X"))
+        with self.assertRaises(ValueError):
+            compare("figures/unknown.tex", en, zh)
+
+    def test_macros(self):
+        from limit_cycles import compare
+        en = r"\newtheorem{assumption}[theorem]{Assumption}"
+        zh = r"\newtheorem{assumption}[theorem]{假设}"
+        compare("macros.tex", en, zh)
+        for part in ("假设", "[theorem]", "{assumption}"):
+            with self.assertRaises(ValueError):
+                compare("macros.tex", en, zh.replace(part, "例"))
+
+
 if __name__ == "__main__":
     unittest.main()
