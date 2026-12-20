@@ -21,7 +21,7 @@ ANNOTATIONS = {
     r"\hbox{for every fixed }": r"\hbox{对每个固定的 }",
     r"\hbox{for all }": r"\hbox{对所有 }",
     r"\hbox{or}": r"\hbox{或}",
-    r"\hbox{on sources with }": r"\hbox{在满足下式的源项上 }",
+    r"\hbox{on sources with }": r"\hbox{若源项满足 }",
     r"\hbox{whenever }": r"\hbox{只要 }",
     r"\hbox{strict positive local $j$-increments}": r"\hbox{严格为正的局部 $j$ 增量}",
     r"\hbox{if $w_A\ne0$ is visible, or in exact mode}": r"\hbox{若 $w_A\ne0$ 可见，或在精确模式下}",
@@ -112,6 +112,21 @@ def expected(name, src):
     return s
 
 
+# 同一段中交叉引用、公式或引文彼此交换位置，逐类计数仍可能相同。
+# 本文另比对它们混排的顺序。行内及展示式内部只合并空白，不忽略正负号和分隔符。
+EVENT = re.compile(
+    r"\\begin\{(equation\*?|align\*?|gather\*?|multline\*?|alignat\*?)\}.*?\\end\{\1\}"
+    r"|\\\[.*?\\\]|\\\(.*?\\\)|(?<!\\)\$.*?(?<!\\)\$"
+    r"|\\(?:label|(?:eq|[Cc])?ref|input|begin|end)\{[^{}]+\}"
+    r"|\\cite[pt]?(?:\[[^]]*\])?\{[^{}]+\}"
+    r"|\\(?:item|(?:sub)*section)\b", re.S,
+)
+
+
+def events(s):
+    return [" ".join(m[0].split()) for m in EVENT.finditer(s)]
+
+
 def compare(name, src, zh):
     s = expected(name, src)
     if CITE.findall(s) != CITE.findall(zh):
@@ -119,6 +134,10 @@ def compare(name, src, zh):
     labels = re.compile(r"\\(?:text|hbox)\{[^{}]*\}")
     if labels.findall(s) != labels.findall(zh):
         raise ValueError("limit-cycle math annotation or order differs")
+    if name.startswith("sections/") and s.count(r"\emph{") != zh.count(r"\emph{"):
+        raise ValueError("limit-cycle emphasis count differs")
+    if name.startswith("sections/") and events(s) != events(zh):
+        raise ValueError("limit-cycle formula or reference sequence differs")
     if name == "macros.tex" and s.strip() != zh.strip():
         raise ValueError("limit-cycle macro or theorem heading differs")
     if PICTURE.findall(s) != PICTURE.findall(zh):

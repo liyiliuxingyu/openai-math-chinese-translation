@@ -1412,6 +1412,20 @@ class LimitCycles(unittest.TestCase):
         with self.assertRaises(ValueError):
             compare("sections/02-flags.tex", en, "+".join(reversed(zh.split("+"))))
 
+    def test_limit_cycle_sequence(self):
+        from limit_cycles import compare
+        name = "sections/03-separation.tex"
+        en = r"By \eqref{eq:flags} the \emph{gap} $g$ satisfies \[g>0.\]"
+        zh = r"由式~\eqref{eq:flags} 可知\emph{间隙} $g$ 满足 \[g>0.\]"
+        compare(name, en, zh)
+        bad = [r"由式 $g$ 可知\emph{间隙} \eqref{eq:flags} 满足 \[g>0.\]",
+               zh.replace(r"\emph{间隙}", "间隙"),
+               zh.replace("g>0", "g<0"),
+               zh.replace(r"\[g>0.\]", r"\[g>0.\]\[g>0.\]")]
+        for changed in bad:
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                compare(name, en, changed)
+
     def test_conditions_in_hbox(self):
         from limit_cycles import compare
         en = r"x\hbox{ sufficiently large},\quad\hbox{for every fixed }N"
