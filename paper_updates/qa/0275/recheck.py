@@ -66,8 +66,57 @@ def right_edge():
     return count
 
 
+def seam_jumps():
+    """分段 Taylor 估计。逐段推进多项式的导数，与显式跳跃量之和比对。"""
+    from math import factorial
+    count = 0
+    for n, side, depth, sign in product(range(1, 9), (-1, 1), (2, 5, 11), (-1, 1)):
+        v = Q(side, depth)
+        nodes = [v / 5, v / 2, 3 * v / 4]
+        jets = [Q(0)] * n + [Q(sign * n, 3)]
+        direct = jets[n] * v**n / factorial(n)
+        bound = abs(direct)
+        left = Q(0)
+        for i, t in enumerate(nodes + [v]):
+            jets = [sum(jets[a + h] * (t - left)**h / factorial(h)
+                        for h in range(n - a + 1)) for a in range(n + 1)]
+            left = t
+            if t == v:
+                continue
+            for a in range(n):
+                jump = (-1)**(i + a) * t**(n + 1 - a) / (i + 2)
+                jets[a] += jump
+                direct += jump * (v - t)**a / factorial(a)
+                bound += abs(jump) * abs(v - t)**a / factorial(a)
+        assert jets[0] == direct and abs(jets[0]) <= bound
+        count += 1
+    return count
+
+
+def implicit_coefficients():
+    """标量例 J d + B d² + w (A + C d) = 0。按次递推，再逐系数代回。"""
+    count = 0
+    for j, b, a, c in product((-3, 1, 2), (Q(-1, 2), Q(2)), (-2, 1), (-1, 0, 3)):
+        d = [Q(0)]
+        for k in range(1, 11):
+            square = sum(d[h] * d[k - h] for h in range(1, k))
+            d.append(-(b * square + c * d[-1] + (a if k == 1 else 0)) / j)
+        residual = [j * x for x in d]
+        residual[1] += a
+        for u, x in enumerate(d):
+            if u + 1 < len(d):
+                residual[u + 1] += c * x
+            for v, y in enumerate(d[:len(d) - u]):
+                residual[u + v] += b * x * y
+        assert not any(residual)
+        count += 1
+    return count
+
+
 if __name__ == "__main__":
     print("带上限的对数间隙", capped_gap())
     print("实格扫掠中的逆速度", sweep())
     print("斜率与前一层精度尺度", separation_scale())
     print("右边界上的权与衰减", right_edge())
+    print("分段 Taylor 估计", seam_jumps())
+    print("隐式系数递推", implicit_coefficients())
