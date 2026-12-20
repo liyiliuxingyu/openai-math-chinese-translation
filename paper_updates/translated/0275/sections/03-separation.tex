@@ -1,0 +1,939 @@
+\section{展开包的分离}
+\label{sec:separation}
+
+
+我们沿一棵树逐次展开一个解析函数，即在下一层再次展开当前层的每个系数。
+这里既未断言也未使用关于全部 $h_i=\exp(-Z_i)$ 的级数的收敛性。当某个系数的形式数据为零时，这一区分尤为重要。
+须先加强该系数在自身所在层衰减到任意固定阶的结论，才能在前一层的展开中越过这一系数。
+
+由完整的渐近数据唯一确定解析函数，属于极限环研究中发展起来的拟解析方法~\citep{Ilyashenko1991,Ecalle1992}。
+对于其自身所涉及的展开类，基于超越级数的 Ilyashenko 代数给出了一个相关的单射性定理~\citep{GalalKaiserSpeissegger2020}。
+这里的假设是下文精确陈述的带域、转移和源项估计。证明直接针对这些数据建立所需的推论。
+
+\subsection{数据与量词}
+
+固定一个饱和旗标和引理~\ref{lem:flags-path} 中的路径。
+我们使用记号 $s=u+iv$、$f_i=\log Z_i$，并在实路径上记 $\Lambda_i=f_i'$，再令
+\[
+ V_i(u)=\frac{e^{f_i(u)}}{\Lambda_i(u)}.
+\]
+所有对数均选取其提升分支。下文的 $b_j$ 表示带域 $j$ 中有界背景量的整个向量，其各分量出现在旗标的三角形方程中。
+因此，$f_{k,j}$ 和 $Z_{k,j}$ 表示使用该向量计算得到的第 $k$ 个对数和相应的尺度。$b_j$ 的下标并不表示某一个三角形方程的指标。
+
+\emph{第 $i$ 层的良好围道}是指引理~\ref{lem:flags-contours} 中满足下式的两条围道之一
+\begin{equation}\label{eq:separation-good}
+ \cos(\Im f_i)=\frac{\epsilon_i}{\Lambda_i},\qquad
+ V_i=\frac{e^{f_i}}{\Lambda_i},
+\end{equation}
+其中 $\epsilon_i>0$ 固定，但可以取得任意小。
+围道总带有小的领形邻域。\emph{第 $i$ 层的侧边界}按如下方式定义。取下式的全纯近似量，
+其实部为正的区域的边界即为所求的侧边界
+\begin{equation}\label{eq:separation-barrier}
+ L_i=Z_i-A\sum_{k>i}Z_k-\frac{Z_i}{f_i^K}.
+\end{equation}
+这里，对所考察的有限计算而言，$A$ 充分大，而 $K$ 属于一个固定的区间，留有有限次调小它的余地，
+例如 $2\leq K\leq4$。下文将证明如何构造全纯近似量。构造之前，区域在角度上留有额外空间。
+随后增大 $A$ 并减小 $K$，就能使最终的侧边界严格落在所留空间之内。
+
+例外常数 $D_i$ 如引理~\ref{lem:flags-exceptional} 中所定义。
+取 $D_i=\log(2+x_0)$ 的条件是 $f_i$ 含有一个系数为 $x_0$ 且未加上限的慢加项。
+其余情形取 $D_i=1$，并令 $D_0=1$。这些常数在每条选定的路径上保持固定。当该路径的锚点趋于无穷时，它们未必保持有界。
+
+\Needspace{6\baselineskip} \begin{definition}[展开包数据]
+\label{def:packet}
+ 设 $t_c$ 为一个实的普通函数芽的基点。一个展开包由下列数据和估计组成，对符号 $+$ 与 $-$ 分别给出。
+
+\emph{树与实际函数。}对于每个前缀 $\alpha=(a_1,\ldots,a_{j-1})$，
+有一个原始函数 $S^{j,\pm}_{\alpha}$ 定义在带域 $j$ 中，
+并有一个子节点指数集 $E^{j,\pm}_{\alpha}\subset\RR$。
+每个这样的集合在任意有限上界以下都只有有限个元素。在第 $m+1$ 层，
+函数 $c^{\pm}_\alpha=S^{m+1,\pm}_\alpha$ 都是 $t_c$ 处的普通解析函数芽。
+第 $1$ 层的两个函数是同一个实际的全纯函数在实射线两侧的限制，该函数跨过射线全纯。可以插入缺少的指数，
+给它们配以恒等于零的展开包。因此支集是\emph{逐层左有限的}，即使前缀中靠前的坐标未必为正，结论也成立。
+
+\emph{独立检验。}要求沿第~\ref{sec:flags} 节中相互独立的自由路径配以独立的普通检验函数 $t(s)$ 时，
+各项估计成立。这些检验函数全纯，在射线上取实值，在普通变量的邻域内有界，且在任意指定的固定阶以内，各正阶导数均趋于零。
+在变动的锚点周围一个固定的窗口上，它们可以趋近任意指定的普通变量值，而在每条单独的路径上趋于无穷远时，它们都回到 $t_c$，
+各导数趋于零。背景量满足引理~\ref{lem:flags-background} 中受控的实 Taylor 比较。
+每当需要确定某分支自身的薄侧边界时，都将比较做到充分高的固定 Taylor 阶。
+
+\emph{有限要求与一致性。}下述要求适用于标号、规范化方式、预算和后退步长的每种有限选取。
+允许有限次缩小普通变量的邻域及缩窄区域。常数和充分靠后的起点可以依赖于这一有限要求。固定这样一项要求，
+考虑满足以下条件的受控检验族。它们对普通变量具有共同的界和裕量，对所需的有限阶喷射和 Taylor 误差具有共同的界，
+在所需的小喷射比较和旗标比较中具有共同的控制模。那么，随着锚点远去，上述常数与起点在这类检验族的整个前向区域上一致适用。特别地，
+源项的有限个数、前置因子、正的精度常数以及最终吸收所述 $o(U)$ 损失的结论都对该族一致。
+允许出现的例外常数 $D_i$ 在增长界中显式保留。这里的一致性针对一项固定的有限要求，并未要求对所有截断阶数一致。
+先前选取的内层函数与后来各项要求中使用的内层函数在重叠处一致。
+此后对任何固定预算给出的估计在\emph{同一条}路径上向无穷远走时最终都成立，即使相应的普通变量邻域较小、起点较远也如此。
+回到较小的普通变量邻域所需的时间可依赖于检验函数。对所有预算或所有这类返回时间并无统一起点。
+
+\begin{enumerate}
+ \item \emph{带域与背景量。}带域 $j$ 从前一层任意一条充分接近竖直方向的良好围道（连同领形邻域）延伸到式~\eqref{eq:separation-barrier} 所定义的本层侧边界。
+当 $j=1$ 时，其内边界是实射线，其数据跨过该射线真正全纯，且没有反全纯源项。每个带域都有一个受控背景量 $b_j$。
+在选定的第 $j$ 层良好围道的领形邻域内，有
+\begin{equation}\label{eq:separation-background-join}
+ b_j-b_{j+1}=O(e^{-cV_j}).
+\end{equation}
+为了在整个外缘上给出首项估计，我们还要求在缩窄区域后有
+\begin{equation}\label{eq:separation-background-fringe}
+ b_j-b_{j+1}=O(e^{-a\Re Z_{j,j}}),\qquad a>0.
+\end{equation}
+这两个估计比较的都是同一点处的分支。
+
+\item \emph{转移。}在带域 $j$ 的外缘上，从充分接近竖直方向的良好领形邻域到本带域的侧边界，
+对每个有限实数 $M$，都存在一个有限的截断值 $M'>M$，使得
+\begin{equation}\label{eq:separation-transition}
+ S^{j,\pm}_{\alpha}
+  =\sum_{\substack{a\in E^{j,\pm}_{\alpha}\\a<M'}}
+     e^{-aZ_{j,j}}S^{j+1,\pm}_{\alpha,a}
+       +O(e^{-M\Re Z_{j,j}}).
+\end{equation}
+外缘满足 $\cos(\Im f_{j,j})\leq\epsilon/\Lambda_j$，
+其中 $\epsilon$ 固定且充分小。对于这一预算，可增大 $A$，
+它出现在式~\eqref{eq:separation-barrier} 中。在本次或随后各次转移中重新选取围道，
+不会改变已经选定的内层接缝。
+
+\item \emph{增长与安全竖列。}在整个带域 $j$ 上，
+\begin{equation}\label{eq:separation-raw-growth}
+ \log^+|S^{j,\pm}_{\alpha}|
+       \leq C\Re Z_{j,j}+CD_{j-1}.
+\end{equation}
+在本带域自身的侧边界附近及安全竖列上，可去掉含 $D_{j-1}$ 的项。任给有限多个原始标号和带域，沿路径走到充分远处后，
+在每个给定长度的实区间内，都存在对它们同时安全的竖列。若
+\[
+ D_{j-1}>\frac{Z_j(u_*)}{f_j(u_*)^{K+3}},
+\]
+则在进入本带域的第 $(j-1)$ 层良好围道的领形邻域内，满足
+\[
+ |f_{j-1}(u)-f_{j-1}(u_*)|
+       \leq C_1\log(2+D_{j-1}),
+\]
+时也有相同的改进，其中 $C_1$ 可取为计算中所需要的任一固定值。各常数在这些安全集上一致适用。对于受控族，
+竖列本身可依赖于族中的成员。这里的同时性针对同一成员内有限多个标号和带域而言。搜寻区间的长度和所有的界均对整个族一致。
+
+\item \emph{反全纯源项。}在带域 $j>1$ 中，数据可以由局部全纯分支作 $C^1$ 插值得到。
+它们的 $\bar\partial_s$ 导数以有限多个 $e^{-cU}$ 之和为界，
+源项的支集位于这些分支或截断函数发生变化的地方。带域 $j$ 中允许的截断代价有如下几种，这里 $r$ 为依赖节点，
+\begin{equation}\label{eq:separation-costs}
+ U=e^{\Re f_{r,j}}\quad\hbox{或}\quad
+ U=e^{\Re f_{r,j}}\cos(\Im f_{k,j}),
+ \qquad r<j,\quad\sigma(r)\geq j,\quad k\geq j,
+\end{equation}
+也允许任何不小于其中某一种的某个固定正倍数的代价。将第 $i$ 层的接缝光滑化的代价为 $U=V_i$。
+在式~\eqref{eq:separation-costs} 中的截断源项处，
+到下一个接缝之前用到的固定原始展开包、背景量、插值和规范化中所有损失因子的对数均为 $o(U)$。截断函数的导数也服从同一规则。
+在当前第 $i$ 层良好接缝处，固定的规范化则可以产生对数损失 $C\Re Z_i\leq C'\epsilon_iV_i$，
+它未必为 $o(V_i)$。选取这一接缝时须将这有限多个损失计算在内。统一选取一个充分小的固定 $\epsilon_i$，
+使 $C'\epsilon_i$ 至多用去该接缝可用的正精度的一半，并在用到转移余项时增大有限的转移预算。
+所得的接缝误差记为 $e^{-cV_i}$，其中 $c>0$ 已相应减小。其余由后续速率、插值及固定阶求导引起的损失，
+其对数大小为 $o(V_i)$。所有这些选取都在下文改变权参数之前作出，对一项受控的有限要求统一适用。
+若后来各项要求在较早选定的接缝处只增加关于后续速率的规范化，则这些接缝保持不变。各个局部版本之间只相差所述误差。
+\end{enumerate}
+\end{definition}
+
+第~\ref{sec:calculus} 节所用的关于导数的加强条件还要对独立自变量的导数的每个固定有限集合施加这些要求。分离定理本身无须这种加强。
+
+插入零展开包，把两个支集配对，并将末端的指数向量按字典序排列，从指标 $1$ 开始。由逐层左有限性，
+非零的配对叶节点组成的每个非空集合都有首个元素。只要逐次选取具有非零后代的最小坐标即可。
+形式数据为零始终表示每个末端系数作为解析函数芽为零，仅在 $t_c$ 处取零值是不够的。
+
+\Needspace{6\baselineskip} \begin{theorem}[分离]
+\label{thm:separation}
+ 假设定义~\ref{def:packet} 中的数据在某个饱和旗标上满足该定义的要求。若所有配对的末端系数都为零，
+则在所考虑情形下，沿实旗标轨迹走到充分远处后，实际函数关于普通输入局部恒为零。否则，
+设 $\lambda=(\lambda_1,\ldots,\lambda_m)$ 为首个非零配对项的指数。
+两侧系数为同一普通解析函数芽，记为 $c^+_\lambda=c^-_\lambda=c_\lambda$。在实轨迹上局部一致地有
+\begin{equation}\label{eq:separation-leading}
+ \exp\!\left(\sum_{i=1}^m\lambda_i Z_i\right)S^1
+       \longrightarrow c_\lambda(t)
+\end{equation}
+
+对于每个已选定的主导前缀，若此前各棵子树都整体为零，也有相同的结论。在带域 $j$ 中，使用其原始展开包，
+并用余下已选定的指数作规范化，所有这些速率均用 $b_j$ 求值。
+耦合后的规范化分支在所选围道内以及所用的各带域上都有相同的首项极限。
+有了式~\eqref{eq:separation-background-fringe}，对于所需的任一固定规范化，
+首项估计就能延伸到所属带域的整个外缘。在这样的前缀处，若已越过带域 $p+1$ 中一棵全为零的子树，则该子树的大小为
+\begin{equation}\label{eq:separation-zero-fringe}
+ O(e^{-cV_p})
+\end{equation}
+这一估计适用于更接近竖直方向的第 $p$ 层领形邻域，以及其后使用该子树的外侧分支的那一段外缘。
+所有常数和围道的选取均针对固定的有限多个标号与要求。这里并未断言它们对整棵展开包树一致。
+\end{theorem}
+
+为在第 $p$ 层选取一个主导子节点，我们将该层的转移公式乘以 $e^{aZ_p}$，其中 $a$ 为选定的指数。于是，
+较早的指数 $b<a$ 所对应的子节点带有增长因子 $e^{(a-b)Z_p}$。即便该子节点的整棵形式子树为零，
+在它自身的较小尺度上衰减到每个固定阶的估计仍不足以在第 $p$ 层领形邻域上吸收这个因子。
+关键的分析步骤是在那里证明更强的界 $O(e^{-cV_p})$。
+由于在该领形邻域上 $\Re Z_p\asymp\epsilon_pV_p$，只须固定一个充分小的 $\epsilon_p$，
+就能吸收本次转移所需的、与较早指数对应的全部有限多个乘子。
+
+\subsection{耦合、全纯修正与增长}
+
+先说明这一论证中使用的固定耦合前缀。一旦分离出指数 $\lambda_1,\ldots,\lambda_{p-1}$，
+该前缀在带域 $j\leq p$ 中的函数便是
+\begin{equation}\label{eq:separation-coupling}
+ G=S^j_{\lambda_{<j}}
+       \exp\!\left(\sum_{j\leq l<p}\lambda_lZ_{l,j}\right).
+\end{equation}
+符号在实射线的两侧分别取相应的值，两个分支在中央对应同一个实际函数。在选定的第 $j$ 层接缝处，
+相邻公式相差 $O(e^{-cV_j})$。我们在横跨该接缝的领形邻域内作插值。
+插值的导数的对数代价至多是起控制作用的各速率的对数的多项式，因而为 $o(V_j)$。
+故其 $\bar\partial$ 源项仍保持同样的精度。
+
+每个内带域 $j<p$ 都止于这个选定的良好接缝。仅外带域 $p$ 延伸至自身的侧边界。故内层源项满足
+\begin{equation}\label{eq:separation-inner-cosine}
+ \cos(\Im f_{j,j})\geq c/\Lambda_j.
+\end{equation}
+当式~\eqref{eq:separation-costs} 中的次要余弦因子的指标小于 $p$ 时，这个下界将用来控制该因子。
+再乘以任一固定的后续规范化因子，原有的接缝误差仍保持原来的形式，只需把正数 $c$ 调小，因为在该领形邻域上，
+后续相位的实部均为 $o(V_j)$。
+
+我们从末端层朝树根方向归纳证明零子树的界。固定耦合至第 $n$ 层的前缀的函数和接缝。对于一棵全为零的子树，
+我们先对每个固定的 $N$ 证明实变量估计
+\[
+ |G(u)|\leq C_N e^{-NZ_n(u)}
+ \qquad (u\geq u_N).
+\]
+根据较深各层的归纳结论，对于选定的 $N$，只需越过有限多个子节点即可得到这个估计。其中的常数和起点可以依赖于 $N$，
+已经选定的内层函数和接缝则保持不变。随后用带权最大值估计消去这些常数，得到前一次转移处的衰减界。在第 $1$ 层没有源项，
+同一估计给出严格为零的结论。一旦能越过所有零子树，通过有限次转移就可分离出首个非零叶节点。比较它的两个侧向极限，
+即可确定它的普通系数。证明的最后将把整个归纳过程串联起来。
+
+图~\ref{fig:coupled-bands} 画出了这个区域及其接缝源项。下面两个引理将其中的后续速率修正为全纯函数，
+并把原始增长界传播到被替换的各内带域。
+\input{figures/coupled-bands}
+
+\Needspace{6\baselineskip} \begin{lemma}[全纯近似量与 Cauchy 修正]
+\label{lem:separation-proxies}
+ 在耦合至第 $p$ 层的区域上，指标 $l\geq p$ 的速率存在全纯近似量 $\widehat Z_l=Z_l+o(1)$，
+此估计在略小的区域上一致成立。它们的对数取指定的提升分支。必要时，$f_{p-1}$ 也有绝对误差为 $o(1)$ 的全纯近似量。
+第 $p$ 层的侧边界可由 $\Re\widehat L_p=0$ 定义，其中
+\[
+ \widehat L_p=\widehat Z_p-A\sum_{l>p}\widehat Z_l
+                 -\frac{\widehat Z_p}{(\log\widehat Z_p)^K}.
+\]
+在所得区域中包含实射线的连通分支上，第~\ref{sec:flags} 节的全部角度比较和实部支配估计仍成立。
+
+设 $a(s)$ 是包含于某个固定宽度的条带内的一个区域上的 $\bar\partial$ 源项，
+且 $|a(s)|\leq M e^{-u}$ 在 $u\geq u_b$ 时成立。
+则它的 Cauchy 变换的范数至多为 $C M e^{-u_b}$，其中 $C$ 仅依赖于条带宽度，
+并且当 $u\to\infty$ 时，该变换在这一固定区域上一致趋于零。对于具有共同的 $M$ 和条带宽度的族，范数界也一致适用。
+特别地，当各区域左端的起点 $u_b$ 趋于无穷时，该界趋于零。乘以全纯规范因子后，只要所得的源项具有上述包络，这些断言也适用。
+\end{lemma}
+
+\begin{proof}
+ 此处及下文在构造面积 Cauchy 变换时都将源项作零延拓。关于 $\bar\partial$ 的恒等式在内部成立。
+给定求值点 $s$，把以 $1/(\pi(s-\zeta))$ 为核的积分分成 $|s-\zeta|<1$ 内的积分及其补集上的积分。
+前一部分的核在单位圆盘上绝对可积，且积分有界，后一部分的核的模至多为一。因此
+\[
+ \left|\frac1\pi\iint
+        \frac{a(\zeta)}{s-\zeta}\,\dd A(\zeta)\right|
+ \leq C\|a\|_\infty+C\|a\|_1
+ \leq C M e^{-u_b}.
+\]
+从一个 $C^1$ 函数中减去这个变换便得到全纯函数。范数小和在固定区域上衰减是两个不同的断言。为证明后者，固定 $R>u_b$，
+按自变量实部分解为 $a=a_{\leq R}+a_{>R}$。当 $u>R+1$ 时，第一个变换的模以
+\[
+ \frac{\|a_{\leq R}\|_1}{\pi(u-R)},
+\]
+为界，此界关于 $v$ 一致。由上述近处和远处的核估计，第二个变换以 $CM e^{-R}$ 为界。
+先令 $u\to\infty$，同时保持 $R$ 固定，再令 $R\to\infty$。
+这就证明了固定路径上所述的绝对 $o(1)$ 估计，并未断言修正项具有任何逐点的指数衰减速率。对于变化的锚点，
+在相应的起点充分远的区域上改用一致范数估计。若源项的包络和条带宽度是共同的，则这一估计中的常数与锚点无关。
+
+下面验证各速率的源项具有所需的小包络。设主导指标为 $\sigma(r)<p$ 的截断函数在内带域 $j$ 上起作用，则
+\begin{equation}\label{eq:separation-early-logcost}
+ \Re f_{r,j}\geq
+ c\frac{Z_{\sigma(r)}(u)}{\operatorname{polylog}Z_{\sigma(r)}(u)}.
+\end{equation}
+事实上，若 $\Lambda_{\sigma(r)}\ll\Lambda_j$，则其主导余弦因子有正下界。
+否则 $\Lambda_j=O(\operatorname{polylog}Z_{\sigma(r)})$，
+由式~\eqref{eq:separation-inner-cosine} 即得结论。
+由引理~\ref{lem:flags-contours} 的实部比较，其仿射对数关系中的后续各项可忽略。对于次要余弦因子，
+除非其速率导数与 $\Lambda_j$ 可比，否则损失有界。在可比的情形下，
+这一余弦的负对数为 $O(\log(2+\Lambda_k))$，
+可由式~\eqref{eq:separation-early-logcost} 吸收。特别地，代价的对数支配 $f_l$，
+这里 $l>\sigma(r)$。当 $\sigma(r)=p-1$ 时，它仍支配 $f_{p-1}$，
+因为 $f_{p-1}=\log Z_{\sigma(r)}$。
+
+对于 $\sigma(r)\geq p$，
+由正性和式~\eqref{eq:separation-barrier} 中的多项式级角度缓冲量可得 $U\gg f_p$。
+更具体的定量验证包含在引理~\ref{lem:separation-source-ratios} 中。
+接缝代价也满足 $V_j\gg f_p$，这里 $j<p$。所有这些断言在耦合区域上一致成立，
+还可推出 $U/e^u\to\infty$。通过三角形公式对某个后续速率求导，除去允许的背景量损失，
+只会引入后续速率的某个固定的有限乘积，其对数大小为 $O(f_p)$。因而这些因子可吸收到 $e^{-cU}$ 中。在充分远处，
+考虑各速率的 $\bar\partial$ 导数。只要指标 $l\geq p$，
+导数的模就不超过 $e^{-u}$ 的任意小的倍数。由上述积分即可构造出它们的绝对误差为 $o(1)$ 的近似量。
+
+由 $Z_p$ 的连续提升对数以及估计 $\widehat Z_p/Z_p=1+o(1)/Z_p$ 可得 $\widehat Z_p$ 的一个连续对数。
+由于 $\widehat Z_p$ 全纯且处处非零，这个对数也是全纯的。
+它与 $f_p$ 之差相对于 $f_p(u)$ 是指数小量。若 $f_{p-1}$ 对应自由尺度，则它已经全纯。否则，
+它有一个用后续速率和有界背景量表示的精确仿射表达式，也可对它作相同的修正。
+
+先在留有额外空间的分片区域上构造这些修正。在竖直方向附近，$Z_p/f_p^K$ 中向内的旋转使其实部为正，
+大小至少为 $c|Z_p|/f_p(u)^{K+1}$。它趋于无穷的速度快于 $f_p(u)$ 的任何固定次幂，
+足以压倒绝对修正量。由引理~\ref{lem:flags-contours} 的平面比较可知，$\Re\widehat L_p$ 在增大 $A$ 和减小 $K$ 之后，
+会在所留空间内达到零。其正值区域的相应连通分支具有所述侧边界并满足上述比较。无论这一论证还是下文的最大值原理，
+都无须映射 $s\mapsto\log\widehat Z_p$ 是全局单射。
+\end{proof}
+
+\Needspace{6\baselineskip} \begin{lemma}[耦合后的增长界的传播]
+\label{lem:separation-growth}
+ 假设已经对前 $p-1$ 次转移完成分离和耦合。所得的耦合函数满足第 $p$ 层的界
+\begin{equation}\label{eq:separation-coupled-growth}
+ \log^+|G|\leq C\Re Z_p+CD_{p-1},
+\end{equation}
+其中的例外项在外侧边界及同时安全的竖列上可以去掉。若在良好领形邻域上以指数小的误差分离出第 $p$ 层的一项，
+并将它与其子节点耦合，则经过一个固定的后退步长后，相应的第 $(p+1)$ 层函数满足类似的界。若该次转移到达末端，所得函数有界。
+原有的接缝和源项类型全部保留。
+\end{lemma}
+
+\begin{proof}
+ 该断言以原始估计为起点。写 $n=p+1$。在选定的 $p$ 级领形邻域内，
+新的耦合函数与外侧的原始子节点函数相差 $O(e^{-cV_p})$。
+把这个耦合函数除以全纯函数 $\exp(C'\widehat Z_n)$，
+选取 $C'$ 以吸收子节点的 $\Re Z_n$ 增长。原有的源项，包括固定规范化因子的导数，仍然是指数小量。
+减去这些源项的 Cauchy 变换。此时在侧边界上函数模的对数至多为 $CD_p+O(1)$，而根据原有的内部界，
+对数增长为 $O(\Re Z_p)$ 加上一个依赖于路径的常数。
+
+在一个固定的后退步长所及的范围内，选取共同安全的左竖列 $u_b$。在该处，
+原有的界所需的代价为 $O(e^{f_p(u_b)})$。令 $X+iY=\log\widehat Z_p$。
+在良好围道围成的区域上，正调和函数
+\begin{equation}\label{eq:separation-growth-barriers}
+ \delta\Re(\widehat Z_p e^{a_0s}),\qquad
+ C_0e^{f_p(u_b)}e^{-\kappa(X-f_p(u_b))}\cos(\kappa Y)
+\end{equation}
+依次为无穷远处的障碍函数和左边界的障碍函数。取 $0<\kappa<1$。按良好围道的常数选取小量 $a_0>0$，
+使 $a_0|v|$ 小于角度裕量 $\epsilon_p/\Lambda_p$ 的一半，因而第一个实部为正。
+对于每个固定的 $\delta>0$，它都支配无穷远处的增长。在经截断得到的有界连通分支上应用对数最大值原理，
+再令右边界趋于无穷并令 $\delta$ 递减至零。只要选定一个固定的后退步长使 $f_p(u)>Bf_p(u_b)$ 成立，
+其中 $B$ 固定且充分大，则余下的左边界的贡献趋于零。由引理~\ref{lem:flags-path} 可知，
+这样的后退步长确实存在。恢复除去的因子和小的 Cauchy 修正，
+就得到了式~\eqref{eq:separation-coupled-growth} 中将 $p$ 换成 $n$ 后的估计。
+
+原始的外部已经具有安全竖列上的改进界。要把这一改进传播到被替换的内楔形域中，若 $D_p$ 不能被新的速率界吸收，
+则在盒 $|X-f_p(u_*)|\leq R$ 上使用安全的领形邻域，其中 $R=C_1\log(2+D_p)$。
+端部的边界损失 $CD_p$ 不超过下式的一个常数倍
+\[
+ D_p\frac{\cosh(\kappa(X-f_p(u_*)))\cos(\kappa Y)}
+               {\cosh(\kappa R)}.
+\]
+选取固定的 $C_1$，使上式在 $X=f_p(u_*)$ 处有界。由假设，侧边的领形邻域具有改进的界，源项仍然很小。
+由于 $R=o(f_p)$，该盒位于可用范围内。因此，由最大值原理，可在该竖列上去掉 $D_p$。
+外侧边界上的改进已经包含在原始估计中。当 $p=m$ 时，略去除数，利用有界的普通末端系数，同一证明便给出有界性。
+有限步只用到有限多个安全竖列和标号，正合所需。
+\end{proof}
+
+\subsection{源项的比较}
+
+现在对于固定的耦合区域，已得到了增长界。为加强零子树的估计，
+我们将把它的函数乘以 $\exp(H\widehat L_n-C\widehat Z_n)$，其中 $H>0$，且 $C$ 固定。
+记 $x=\Re\widehat L_n$。吸收固定的损失后，
+精度为 $e^{-cU}$ 的源项的大小至多为 $\exp(Hx-cU)$。因此，
+比值 $U/x$ 控制着源项所允许的权参数 $H$ 的大小。
+
+对于满足 $x_a>0$ 的目标点，将满足 $x\geq\rho x_a$ 的源项与满足 $x<\rho x_a$ 的源项分开考察，
+其中 $\rho>0$ 固定且很小。利用第一组中 $U/x$ 的下界，可抵消该组上的权因子，
+第二组的代价至多为 $\rho Hx_a$。下面的引理给出两种可能的斜率情形下所需的下界。它还证明，
+预留因子 $e^{-cU/2}$ 有共同的可积包络。由这一估计可使 Cauchy 修正的界中的常数与 $H$ 无关。
+
+\Needspace{6\baselineskip} \begin{lemma}[源项比值]
+\label{lem:separation-source-ratios}
+ 在耦合至第 $n$ 层的区域内，令 $x=\Re\widehat L_n$。当 $n>1$ 时，记
+\[
+ i=n-1,\qquad g=f_i-f_n,\qquad
+ r_0=\frac{g'(u_a)}{\Lambda_n(u_a)},\qquad g_0=g(u_a).
+\]
+对于位于第 $i$ 层充分接近竖直方向的领形邻域内或其后整段外缘上的目标点，有
+\begin{equation}\label{eq:separation-target-x}
+ x_a\asymp\Re Z_n(s_a)
+       \asymp e^{f_n(u_a)}\frac{r_0}{1+r_0}.
+\end{equation}
+对于每个固定的 $\rho>0$ 和 $r_0$ 的每个固定上界，满足 $x\geq\rho x_a$ 的每个耦合源项都有
+\begin{equation}\label{eq:separation-ratio-small}
+ \frac{U}{x}\geq c\frac{e^{g_0}}{g'(u_a)}.
+\end{equation}
+当 $r_0$ 以某个正常数为下界时，对于满足 $x_a\asymp e^{f_n(u_a)}$ 的中央目标点，这一估计也成立。
+
+当 $r_0$ 很大且中央目标点满足 $x_a\asymp e^{f_n(u_a)}$ 时，则有
+\begin{equation}\label{eq:separation-ratio-large}
+ \frac{U}{x}\geq e^{c g_0}
+ \quad\hbox{若源项满足 }x\geq\rho x_a.
+\end{equation}
+对于一个固定的耦合计算，在其源项上趋于无穷远时，$U/e^u\to\infty$ 和 $U/x\to\infty$ 一致成立。
+近似量的绝对误差不改变这些比较。
+\end{lemma}
+
+\begin{proof}
+ 所有估计都可以先对分片给出的速率进行。由于它们的缓冲量趋于无穷，$o(1)$ 修正没有影响。
+写 $t=f_n(u)$ 和 $\lambda=\Lambda_n(u)$，并用下标 $0$ 表示在目标点处的值。
+由引理~\ref{lem:flags-path} 得
+\begin{equation}\label{eq:separation-rate-derivatives}
+ c t\leq\lambda\leq t\operatorname{polylog}t,
+ \qquad
+ \left|\frac{\dd\log\lambda}{\dd t}\right|
+       \leq\frac{\operatorname{polylog}t}{t}.
+\end{equation}
+在目标点处，$f_n$ 的角度与 $f_i$ 的角度相差一个增益 $g'/\Lambda_i$。由于 $g'\to\infty$，
+相比之下，固定的良好围道裕量可以忽略。与 $\Re Z_n$ 相比，后续相位的实部可以忽略。
+这就证明了式~\eqref{eq:separation-target-x}。若把第 $i$ 层的角度移到更接近竖直方向之处，
+结论也同样成立。由引理~\ref{lem:flags-background}，背景量的喷射误差能被上述增益吸收。特别地，
+该增益大于第 $n$ 层侧边界所需的多项式级缓冲量。
+
+\emph{有界的目标斜率与接缝源项。}先设 $r_0\leq R$，其中 $R$ 固定。由源项约束和 $x\leq Ce^t$ 得
+\begin{equation}\label{eq:separation-backward-t}
+ t\geq t_0-O(1)-\log(1+1/r_0).
+\end{equation}
+由于 $g'_0\geq cg_0\to\infty$，有 $r_0\geq c/\lambda_0$，
+因此可能的后退区间的长度为 $O(\log\lambda_0)=O(\log t_0)$。
+在这个区间上，$\lambda\asymp\lambda_0$，
+这是由式~\eqref{eq:separation-rate-derivatives} 得到的。由间隙估计还有
+\[
+ \left|\frac{\dd\log g'}{\dd t}\right|
+   =\left|\frac{g''}{g'\lambda}\right|
+   \leq\frac{\operatorname{polylog}t_0}{t_0},
+\]
+因为在后退区间上 $g\leq g_0\leq C_R\lambda_0$。因此 $g'\asymp g'_0$，积分得到的间隙损失满足
+\begin{equation}\label{eq:separation-gap-backstep}
+ g(u)\geq g_0-O_R(1),
+\end{equation}
+这里用到了 $r_0\log(1+1/r_0)$ 在 $(0,R]$ 上有界。在前方各点，最终有
+\[
+ \frac{\dd}{\dd u}\log\frac{e^g}{g'}
+       =g'-\frac{g''}{g'}>0
+\]
+这是由 $g'\geq cg$ 和关于 $g''/g'$ 的多对数界得出的。这样，无论朝哪个方向，只要源项约束可能起作用，
+就有 $e^g/g'\geq c_R e^{g_0}/g'_0$。
+
+位于第 $j<n$ 层的接缝具有代价 $U=V_j$。记 $J=f_j-f_n$，由领形邻域的比较估计可得
+\[
+ x\leq C e^{f_n}\frac{1+J'}{\Lambda_j},\qquad
+ \frac{U}{x}\geq c\frac{e^J}{J'}.
+\]
+写成 $J=g+\Delta$，其中 $\Delta=f_j-f_i\geq0$。若 $j=i$，则 $\Delta=0$。
+否则 $\Delta'\leq\Delta\operatorname{polylog}\Delta$。
+由于 $g'\to\infty$，关于 $\Delta$ 的指数增长可吸收可能出现的 $\Delta'$ 损失，故
+\[
+ \frac{e^J}{J'}\geq c\frac{e^g}{g'}.
+\]
+这就对接缝证明了式~\eqref{eq:separation-ratio-small}。
+
+\emph{目标斜率有界时的截断源项。}考虑一个截断源项，设较早的标号为 $r<j\leq n$，
+令 $F=f_r(u)$ 和 $\sigma=\sigma(r)$。若 $\sigma<n$，
+则估计式~\eqref{eq:separation-early-logcost} 在该源项自身所在的内带域上适用。
+由于 $\sigma\leq i$ 且 $f_i\leq\log Z_\sigma$，其代价的对数与 $f_i$ 的比值趋于无穷。
+前文所述次要余弦因子的损失不改变这一结论。因此这比两项所需的比值估计都强。
+
+设 $\sigma\geq n$。有四个估计需要核对。若 $F\leq t^{3/2}$，
+则角度尺度至多为 $C/\lambda$，由 Taylor 公式和固定阶导数界可得
+\[
+ \Re f_{r,j}=F+O\!\left(
+              \frac{F\operatorname{polylog}F}{\lambda^2}
+                         \right)=F+o(1).
+\]
+对于简单代价，或者满足 $k\geq n$ 的混合代价，两边除以 $x$ 即得
+\begin{equation}\label{eq:separation-small-F}
+ \frac{U}{x}\geq c e^{F-f_n}.
+\end{equation}
+对于 $k<n$，该源项位于某个内带域 $j\leq k$ 上，其终点为相应的良好接缝。
+其次要余弦因子至少为 $c/\Lambda_k$，由角度比较可得
+\begin{equation}\label{eq:separation-cosine-ratio}
+ \frac{\cos(\Im f_{k,j})}{\cos(\Im f_{n,j})}
+       \geq\frac{c}{1+\Lambda_k-\Lambda_n}.
+\end{equation}
+因为 $r<j\leq k\leq i$，所以 $F\geq f_k$。令 $\Delta=f_k-f_i\geq0$。所得的比值至少为
+\[
+ c\frac{e^{g+\Delta}}{1+g'+\Delta'}
+       \geq c\frac{e^g}{g'}.
+\]
+结合已经证明的向后和向前比较，这就处理了 $F$ 较小的情形。
+
+若 $t^{3/2}<F\leq t^3$，由起主导作用的仿射关系可得 $F\asymp Z_\sigma$，
+且 $f_\sigma=\log F+O(1)=O(\log t)$。
+于是 $\Lambda_\sigma/\lambda\to0$，主导速率的幅角很小，并且
+\begin{equation}\label{eq:separation-middle-F}
+ \Re f_{r,j}\geq cF.
+\end{equation}
+若 $F>t^3$ 且 $\sigma>n$，则主导余弦因子至少为 $c/\lambda$，后续仿射项可忽略。于是
+\begin{equation}\label{eq:separation-large-F}
+ \Re f_{r,j}\geq cF/\lambda.
+\end{equation}
+最后，若 $\sigma=n$，则侧边界方程中的大常数 $A$ 吸收后续仿射项，并留下如下缓冲量
+\begin{equation}\label{eq:separation-sigma-n}
+ \Re f_{r,j}\geq cx+
+                    c\frac{e^t}{t^{K+1}}.
+\end{equation}
+在有关的内围道上这也成立。
+
+对于有界的目标斜率，$g_0\leq C_R\lambda_0$。
+在后方源项处，$t$ 可能下降的幅度仅为 $O(\log t_0)$。
+在前方源项处，$g_0\leq C_R\lambda_0\leq t\operatorname{polylog}t$。因此，
+式~\eqref{eq:separation-middle-F}--\eqref{eq:separation-sigma-n} 中的每个下界都支配 $t+g_0+\log(2+F)$。
+在式~\eqref{eq:separation-large-F} 中用到 $F/\lambda\geq t^2/\operatorname{polylog}t$ 以及 $\log F\leq t+O(1)$，
+这里 $\sigma>n$。次要余弦因子的负对数或者有界，或者为 $O(\log(2+F))$。若 $k<n$，
+就用它在内带域上的下界。若 $k\geq n$，就用侧边界的多项式级缓冲量和角度的排序。
+所有这些损失以及除以 $x\leq Ce^t$ 所造成的损失都能被吸收。
+这就对所有截断代价证明了式~\eqref{eq:separation-ratio-small}，
+即使在 $r_0\to0$ 时仍一致成立。
+
+\emph{大的目标斜率。}现在取大的目标斜率和一个中央目标点。源项约束蕴含 $t\geq t_0-O(1)$。
+由相邻间隙的界 $g'/g\leq C\lambda$ 可得
+\begin{equation}\label{eq:separation-large-backstep}
+ g(u)\geq c g_0
+ \quad\hbox{只要 }t\geq t_0-O(1).
+\end{equation}
+上述关于接缝和关于 $F$ 较小情形的计算给出 $U/x\geq e^{c g_0}$，这是因为相对于相应的发散间隙，
+分母中的导数只涉及多对数级的因子。对于 $\sigma=n$，
+目标点处的关系给出 $g_0\leq f_i(u_a)\leq f_r(u_a)\leq Ce^{t_0}$。
+于是由式~\eqref{eq:separation-sigma-n} 和源项约束 $x\geq\rho x_a\asymp e^{t_0}$ 可知，
+代价的对数中还剩下 $g_0$ 的一个固定正倍数。缓冲项吸收 $t$ 及次要余弦因子的损失，从而得到相同的比值界。
+
+还须论证在 $F>t^{3/2}$ 且 $\sigma>n$ 时如何处理额外的角度损失。令
+\[
+ J=f_n-f_\sigma,\quad
+ d=\frac{J'}{\lambda}=1-\frac{\Lambda_\sigma}{\lambda},\quad
+ \eta=\cos(\Im f_{n,j}),\quad q=\min(1,\eta+d).
+\]
+主导的实部贡献满足
+\begin{equation}\label{eq:separation-angular-F}
+ \Re f_{r,j}\geq cF(\eta+d).
+\end{equation}
+此外，$d\geq c/\lambda$，故 $L=\log(1/q)=O(\log t)$。由间隙的导数界得到
+\begin{equation}\label{eq:separation-logd}
+ \left|\frac{\dd\log d}{\dd t}\right|
+ =\left|\frac{J''}{J'\lambda}
+                    -\frac{f_n''}{\lambda^2}\right|
+       \leq\frac{\operatorname{polylog}t}{t}.
+\end{equation}
+把 $t$ 减小到 $t-L$，相应的实位置记为 $u'$。
+量 $d$ 的变化不超过一个有界因子（实际上该因子为 $1+o(1)$）。因为 $q\geq d$，
+所以 $dL\leq d\log(1/d)$ 有界。现在对 $\dd f_\sigma/\dd t=1-d$ 积分，得到
+\begin{equation}\label{eq:separation-angular-backshift}
+ Z_\sigma(u')
+  =Z_\sigma(u)
+     \exp\!\left(-L+\int_{t-L}^{t}d(\tau)\,\dd\tau\right)
+  \asymp qZ_\sigma(u).
+\end{equation}
+由于 $x\leq Ce^t\eta\leq Ce^tq$ 且 $x\geq\rho x_a$，
+有 $t-L\geq t_0-O(1)$。由指标关系 $r<j\leq n=i+1$ 得 $r\leq i$，故
+\[
+ g(u')\leq f_i(u')\leq f_r(u')\asymp Z_\sigma(u').
+\]
+将此式与式~\eqref{eq:separation-large-backstep} 和式~\eqref{eq:separation-angular-backshift} 结合，
+证明了 $F(\eta+d)\geq c g_0$。另一方面，
+由式~\eqref{eq:separation-middle-F} 或式~\eqref{eq:separation-large-F} 可得 $\Re f_{r,j}\gg t+\log(2+F)$。
+分别用代价的对数的一个充分小的固定比例应用这两个下界，即可吸收除以 $x$ 所造成的损失及次要余弦因子的全部损失，
+余下 $\log(U/x)\geq c g_0$。这就证明了式~\eqref{eq:separation-ratio-large}。
+
+\emph{共同的可积包络。}不指定目标点，用同样的估计即可得到所述在无穷远处的一致增长性。
+对于接缝，$U/x\geq ce^{f_j-f_n}/(f_j-f_n)'\to\infty$。对于 $F$ 较小的截断，
+所得的界具有相同的形式，只是间隙更大。其他情形下，代价的对数支配 $f_n$ 或它因相应角度而减小后的值。
+所有代价都支配 $e^u$，且这对定义~\ref{def:packet} 中对应有限要求的受控族一致成立。更明确地说，
+在接缝上最终有
+\[
+ \log U=f_j-\log\Lambda_j\geq\tfrac12 f_j
+                         \geq\tfrac12 e^u
+\]
+对于截断，在 $F$ 较小的情形下，扣除次要余弦因子的损失后仍有 $F-O(\log(2+F))\geq c f_n$。
+对于中等及较大的 $F$，相应估计和式~\eqref{eq:separation-sigma-n} 中的缓冲项也都至少留下 $c f_n$。
+较早指标的估计更强。因此，对有限的源项列表，适当减小固定常数 $c>0$ 后，有
+\begin{equation}\label{eq:separation-uniform-source-envelope}
+ U\geq\exp(c e^u).
+\end{equation}
+这里每一个阈值都只依赖于定义中规定的有限多个定量控制条件。特别地，任给固定的源项精度常数 $c_*>0$，
+剩余因子 $e^{-c_*U}$ 在整个前向区域上具有共同的包络 $M e^{-u}$，其中 $M$ 与各个锚点无关。
+由假设可一致吸收 $o(U)$，故计入所有固定损失后仍有同一结论。这些常数也独立于随后选取的任何权参数。
+\end{proof}
+
+\subsection{零子树估计}
+
+\Needspace{6\baselineskip} \begin{lemma}[带权最大值估计]
+\label{lem:separation-weighted}
+ 设 $G$ 已耦合至第 $n$ 层，且满足引理~\ref{lem:separation-growth} 的增长界。假设在实射线上有
+\begin{equation}\label{eq:separation-preliminary}
+ |G(u)|\leq C_N e^{-NZ_n(u)}
+ \quad(u\geq u_N),\qquad\hbox{对每个固定的 }N>0.
+\end{equation}
+常数 $C_N,u_N$ 可任意依赖于 $N$。
+固定耦合函数、它的各条接缝、一条安全的左竖列以及整个区域 $x=\Re\widehat L_n>0$。
+存在固定的 $C,C_0,c>0$，使得对于每个 $H>0$ 以及该区域的每个点，都有
+\begin{equation}\label{eq:separation-weighted}
+ \log|G|+Hx-C\Re\widehat Z_n
+ \leq C_0+\max\left\{
+ H\sup_{\rm left}x,
+ \sup_{\rm sources}(Hx-cU/2),\ 0\right\}.
+\end{equation}
+特别地，$C_0$ 与 $H$、$C_N$ 和 $u_N$ 无关。当 $n=1$ 时，没有源项，
+且由式~\eqref{eq:separation-preliminary} 可得严格为零的结论。
+\end{lemma}
+
+\begin{proof}
+ \emph{修正带权源项。}取 $C$ 大于耦合增长界在安全竖列和侧边界上的固定系数。将 $G$ 乘以下式
+\[
+ \exp(H\widehat L_n-C\widehat Z_n).
+\]
+这里的乘子是全纯规范因子。所得函数在侧边界上的模具有与 $H$ 无关的界，因为此处 $x=0$。在左边界上，
+其模的对数至多为 $H\sup_{\rm left}x+O(1)$。减小常数以吸收固定损失后，
+其源项的模至多为有限多个 $\exp(Hx-cU)$ 之和。令
+\[
+ K_H=\max\{0,\sup_{\rm sources}(Hx-cU/2)\}.
+\]
+由源项比值引理，$K_H$ 对每个固定的 $H$ 都有限。关键是将负的代价项保留一半
+\begin{equation}\label{eq:separation-spare-cost}
+ e^{Hx-cU}\leq e^{K_H}e^{-cU/2}.
+\end{equation}
+最后一个因子以 $e^{-u}$ 的一个固定倍数为界，并在宽度有界的区域上可积，这是因为 $U/e^u\to\infty$。
+故由引理~\ref{lem:separation-proxies} 可得范数至多为 $C_1e^{K_H}$ 的 Cauchy 修正，
+其中 $C_1$ 与 $H$ 无关。记 $F_H$ 为所得的全纯函数。
+根据式~\eqref{eq:separation-uniform-source-envelope}，$C_1$ 对于与有限要求相应的受控族也一致适用。
+此界用到它们的整个前向区域，仅用目标点周围的窗口还不够。它们返回较小的普通变量邻域所需的时间可能不同，这些时间不影响上述常数。
+
+\emph{对每个固定权的有界性。}对于每个固定的 $H$，初步的实衰减估计保证带权函数在实射线上有界。
+取 $N$ 大于此处所需的 $H+C$ 的固定倍数，并在求界时把 $u_N$ 之前的有限区间包括进去。
+这个界对 $H$ 的依赖可能无法控制，在最终估计中我们并不用它。为证明 $F_H$ 在两个半域上分别有界，
+写 $X+iY=\log\widehat Z_n$。其模的对数的增长为 $O_H(e^X)$ 加上一个依赖于路径的常数。
+在上半域用正调和障碍函数
+\[
+ \delta e^{aX}\cos(a(Y-\pi/4)),\qquad 1<a<2,
+\]
+在下半域则用 $\delta e^{aX}\cos(a(Y+\pi/4))$。侧边界的角度趋于 $\pm\pi/2$，
+故只要起点取得足够远，两个障碍函数便分别在相应的半域上为正。它们支配无穷远处的增长。对有限截断应用最大值原理，
+再令 $\delta\downarrow0$，即得在各半域上的有界性，因而得到在整个区域上的有界性。
+
+\emph{消去初步估计中的常数。}现在把有界函数的最大值原理应用于该\emph{整个}区域。实射线不再是边界。
+可先用 $\delta e^{a'X}\cos(a'Y)$，其中 $0<a'<1$，再令 $\delta\downarrow0$，
+从而论证最大值原理适用于这个无界区域。余下的边界只有侧边界和固定的安全左竖列。恢复 Cauchy 修正之后，
+这两处的界给出式~\eqref{eq:separation-weighted}，其中加性常数只依赖于 $C_1$ 和固定数据。
+这就解释了式~\eqref{eq:separation-preliminary} 中的任意常数为何消失。
+
+当 $n=1$ 时，固定后退步长使目标点的正值 $x_a$ 大于 $\sup_{\rm left}x$。此时无源项，
+由式~\eqref{eq:separation-weighted} 得
+\[
+ \log|G(s_a)|\leq C_0+C\Re\widehat Z_1(s_a)
+              -H(x_a-\sup_{\rm left}x).
+\]
+令 $H\to\infty$，可得 $G(s_a)=0$。对每个充分远的实目标点都可如此构造，故实轨迹上的恒等式成立。
+\end{proof}
+
+\Needspace{6\baselineskip} \begin{lemma}[在前一次转移处加强估计]
+\label{lem:separation-upgrade}
+ 当 $n>1$ 时，在引理~\ref{lem:separation-weighted} 的假设下，$G$ 的外层展开包满足 $|G|\leq Ce^{-cV_{n-1}}$，
+这一估计在第 $(n-1)$ 层充分接近竖直方向的领形邻域以及更外侧的外缘上成立。
+\end{lemma}
+
+\begin{proof}
+ 令 $i=n-1$，采用源项比值引理的记号。可以选取固定的后退步长，使
+\begin{equation}\label{eq:separation-left-small}
+ \sup_{\rm left}x\leq\rho x_a
+\end{equation}
+其中 $\rho>0$ 可以取为任意选定的固定小量。事实上，可使该竖列上的 $f_n$ 比 $f_n(u_a)$ 小一个固定倍数，
+而在目标点处 $x_a\geq c e^{f_n(u_a)}/\Lambda_n(u_a)$。所需的固定区间内存在安全竖列。
+
+\emph{有界斜率。}若 $r_0$ 有界，取
+\[
+ H=c_1\frac{e^{g_0}}{g'_0}
+\]
+其中 $c_1>0$ 充分小。在满足 $x\geq\rho x_a$ 的源项上，
+式~\eqref{eq:separation-ratio-small} 给出 $Hx-cU/2\leq0$。在其余源项上，
+这一表达式至多为 $\rho Hx_a$。因此，
+式~\eqref{eq:separation-weighted} 右边的最大值至多为 $\rho Hx_a$。
+在目标点处，$\Re\widehat Z_n\asymp x_a$ 且 $H\to\infty$，因而减去的固定增长项可以忽略。
+最后，
+\begin{equation}\label{eq:separation-bounded-slope-scale}
+ Hx_a\asymp
+ \frac{e^{g_0}}{g'_0}e^{f_n(u_a)}
+        \frac{g'_0/\Lambda_n(u_a)}{1+g'_0/\Lambda_n(u_a)}
+ =\frac{e^{f_i(u_a)}}{\Lambda_i(u_a)}=V_i(u_a).
+\end{equation}
+这就证明了斜率有界时的结论，且一致性一直保持到以 $r_0=0$ 为极限的情形。
+当 $r_0$ 始终属于 $(0,\infty)$ 的一个固定紧子区间时，同样的证明适用于第 $n$ 层的中央目标点。
+
+\emph{大斜率情形下中央区域内的衰减。}对于大斜率，先取第 $n$ 层的中央目标点。取 $H=\exp(c_2g_0)$，
+其中 $c_2$ 小于式~\eqref{eq:separation-ratio-large} 中的常数。完全沿用前面的论证可得
+\begin{equation}\label{eq:separation-central-large}
+ |G(s_a)|\leq
+       \exp\{-\exp(c_3 f_i(u_a))\}
+\end{equation}
+其中 $c_3>0$ 为某个固定常数，因为 $Hx_a\geq c\exp(f_n(u_a)+c_2g_0)$ 且 $f_i=f_n+g_0$。
+这一估计弱于前一次转移处所需的估计，因此还要再用一次最大值原理。
+
+\emph{大斜率情形下向前一层外缘的传递。}使用全纯坐标函数 $X+iY=\widehat f_i$。
+先在局部管状邻域 $|v|<2W/\Lambda_i(u)$ 中进行论证，在其实方向的两端竖列处留出固定裕量。在此管状邻域内，
+取下述矩形的原像中与实射线相交的连通分支
+\[
+ X_0-1<X<B_1X_0,\qquad |Y|<W,
+ \qquad X_0=f_i(u_a),
+\]
+其中 $W$ 为固定的大数。若 $\Lambda_i/\Lambda_n$ 首次降到某个固定值 $M_0\gg W$，
+则在相应的右侧实竖列处截断。只要起始比值充分大，由导数界可知，在向左作短距离延伸的部分，比值仍很大。在管状邻域的两面角度边壁上，
+由路径估计及近似量的绝对修正得 $Y=\pm2W+o(1)$ 和 $X=f_i(u)+o(1)$。
+所选的连通分支满足 $|Y|<W$，因此不可能与这两面边壁相交。这样便没有其他角向边界段需要估计。
+该分支所有点都留在这一局部管状邻域内，且相对于第 $n$ 层都位于中央，因为它们的 $f_n$ 角度至多为 $O(W/M_0)$。
+第 $i$ 层的目标点满足 $|Y|\sim\pi/2$，也在该分支内。
+
+在这一矩形内遇到的每个源项都满足
+\begin{equation}\label{eq:separation-rectangle-cost}
+ U\geq c\frac{e^X}{\Lambda_i}.
+\end{equation}
+对接缝而言，这就是上面的间隙计算。满足 $\sigma<n$ 的截断具有式~\eqref{eq:separation-early-logcost} 中更强的界。
+若 $\sigma\geq n$，则其主导角度很小。记 $F=f_r$ 且 $T=f_i$。
+当 $F\leq T^{3/2}$ 时，有 $\Re f_{r,j}=F+o(1)$，
+这是在 $W/\Lambda_i$ 尺度上作 Taylor 计算的结果。由于 $r\leq i$，这足以抵消 $e^X$。
+对于指标 $k\leq i$ 的次要余弦因子，至多损失一个 $\Lambda_k$ 的因子。
+而 $\Lambda_k/\Lambda_i$ 可由 $e^{F-f_i}$ 吸收，
+这里用到了与式~\eqref{eq:separation-cosine-ratio} 相同的间隙计算。若 $F>T^{3/2}$，
+则利用下述事实。在整个矩形内，指标至少为 $n$ 的每个相位的大小均为 $O(W/M_0)$。主导余弦因子有正下界，
+后续仿射项仍可忽略，从而 $\Re f_{r,j}\geq cF$。这个下界与 $T+\log(2+F)$ 的比值趋于无穷，
+足以抵消所有这类次要因子的损失。这就证明了式~\eqref{eq:separation-rectangle-cost}。
+
+取 $\kappa=\pi/(2W)<c_3$，令 $w$ 为下列正调和函数
+\begin{equation}\label{eq:separation-strip-weight}
+ w(X,Y)=c_4\frac{e^{X_0}}{\Lambda_i(u_a)}
+      \sinh(\kappa(X-X_0+1))\cos(\kappa Y).
+\end{equation}
+它是 $\widehat f_i$ 的某个全纯函数的实部，在左边及两条水平边上为零。由速率的导数界可得
+\begin{equation}\label{eq:separation-lambda-strip}
+ \left|\frac{\dd\log\Lambda_i}{\dd X}\right|
+      \leq\frac{\operatorname{polylog}X}{X}=o(1).
+\end{equation}
+因而，在整个矩形上有
+\[
+ \frac{w(X,Y)}{e^X/\Lambda_i(X)}
+ \leq Cc_4
+       \exp(-(1-\kappa-o(1))(X-X_0))
+\]
+只需除去向左延伸一个单位的无关紧要的部分。取充分小的 $c_4$，
+就可使权至多为式~\eqref{eq:separation-rectangle-cost} 中每个源项代价的一个固定小比例。
+
+在完整的右边 $X=B_1X_0$ 上，$w$ 的大小的对数至多为 $[1+\kappa(B_1-1)]X_0+O(\log\Lambda_i(u_a))$。
+选取
+\begin{equation}\label{eq:separation-right-factor}
+ B_1>\frac{1-\kappa}{c_3-\kappa}.
+\end{equation}
+这样，式~\eqref{eq:separation-central-large} 就能抵消该处的全部权。
+若区域已在比值有界的竖列处截断，则改用有界斜率情形的式~\eqref{eq:separation-bounded-slope-scale} 抵消权，
+此时须调小 $c_4$，调节时使用式~\eqref{eq:separation-lambda-strip}。其余各边上的权为零，
+由式~\eqref{eq:separation-central-large} 可得 $G$ 在那些边上的界。
+
+将 $G$ 乘以一个全纯规范因子，其对数的实部为 $w$。所得函数的源项仍保有使之可积的负半代价项，
+因而相应的 Cauchy 修正具有与目标点无关的界。于是对该有界连通分支应用最大值原理，就可用固定常数控制带权函数。在目标点处，
+式~\eqref{eq:separation-strip-weight} 中的余弦有正下界且 $\sinh\kappa>0$，
+故 $w(s_a)\geq cV_i(u_a)$。由此得到所需的 $e^{-cV_i}$ 界。
+这一论证只使用沿 $\widehat f_i$ 拉回的正调和函数，不要求坐标具有全局单射性。
+它也原样适用于第 $i$ 层更靠外的外缘。在那里，按逐点取值选用的各个截断版本之间只相差具有同一代价下界的误差，因此满足同样的界。
+\end{proof}
+
+\subsection{有限步分离与末端比较}
+
+
+
+\Needspace{6\baselineskip} \begin{lemma}[一次有限转移]
+\label{lem:separation-isolate}
+ 假设一个前缀已耦合至第 $p$ 层。固定一个子节点指数 $a$，并假设每个较早子节点的子树都整体为零，
+且满足引理~\ref{lem:separation-upgrade} 在第 $p$ 层给出的加强估计。
+那么可以选取一个充分接近竖直方向的固定良好领形邻域，使得
+\begin{equation}\label{eq:separation-isolate}
+ e^{aZ_{p,p}}S^p_{\lambda_{<p}}
+     =S^{p+1}_{\lambda_{<p},a}+O(e^{-cV_p})
+\end{equation}
+在两侧均成立，必要时插入零项。可将此前缀与该子节点耦合，并保留此前的所有接缝。
+\end{lemma}
+
+\begin{proof}
+ 由左有限性，排在 $a$ 之前的子节点只有有限多个。对于较早的指数 $b<a$，越过此前为它选定的接缝后，
+其外层展开包为 $O(e^{-c_bV_p})$。
+在更接近竖直方向的良好领形邻域上，$\Re Z_p\asymp\epsilon_pV_p$。
+取充分小的 $\epsilon_p>0$，
+使有限多个乘子中每一个 $\exp((a-b)\Re Z_p)$ 都能被相应的 $c_bV_p$ 的一半吸收。
+这只给出了有限多个限制。还可选取该领形邻域，使它越过每个较早子节点的选定接缝，同时位于所选子节点允许向内延伸的范围内。
+
+取大于 $a$ 的转移预算，并使用式~\eqref{eq:separation-transition}。
+对于纳入的每个后续指数 $b>a$，其正间隙 $b-a$ 抑制相应的原始展开包。事实上，在 $p$ 级领形邻域上有
+\[
+ \Re Z_{p+1}=o(V_p),\qquad D_p=o(V_p),
+\]
+而且这样的项只有有限多个。第一个估计来自围道的层次关系。对于第二个估计，
+任何未加上限的项的系数在固定后退步长所及范围内的贡献至多为 $O(\log\Lambda_p)$，
+而 $\log\Lambda_p=o(V_p)$。沿射线也有同样的结论。必要时增大预算后，
+尾部误差也为 $O(e^{-cV_p})$。这些观察给出式~\eqref{eq:separation-isolate}。
+
+在内带域中，把已有的耦合函数乘以 $\exp(a Z_{p,j})$，然后在这个领形邻域中切换到选定的外侧子节点。
+在原来第 $j$ 层的接缝处，其中 $j<p$，新速率的实部为 $o(V_j)$，故原有接缝误差的估计仍成立。
+背景量的改变在该处引起这一固定乘子的相对变化为指数小量。源项假设处理了插值和规范化的所有导数。
+新耦合的增长界由引理~\ref{lem:separation-growth} 得出。这里没有要求在较早的内带域上作新的转移。
+\end{proof}
+
+\Needspace{6\baselineskip} \begin{lemma}[末端系数的比较]
+\label{lem:separation-terminal}
+ 假设在两侧都已分离出一个完整的指数向量并作了耦合，
+且已如引理~\ref{lem:separation-isolate} 所述越过此前的所有子树。
+则它的两个末端普通系数为同一解析函数芽。完全规范化之后的耦合函数在实射线上、相应的内楔形域中以及各个已用带域上均趋于此函数芽。
+\end{lemma}
+
+\begin{proof}
+ 由增长界向末端的传播，取固定后退步长后，规范化函数在整个内部区域上有界。
+对于实锚点满足 $u_a\to\infty$ 的一族目标点，在固定的后退区间内选取安全左竖列 $u_b$。由有限要求假设，
+这个末端耦合所用的有限多个原始数据、背景量数据和源项数据在它们各自的整个前向区域上具有共同的界。特别地，
+由式~\eqref{eq:separation-uniform-source-envelope}，
+其修正后的源项有共同的 $M e^{-u}$ 包络。因此，
+相应 Cauchy 修正的范数至多为 $CM e^{-u_b}\to0$，对这族目标点一致成立。在单条固定路径上，
+引理~\ref{lem:separation-proxies} 中把左边紧致部分和尾部分开处理的论证给出相应的在无穷远处趋零的结论。
+记修正后的函数为 $\widetilde G$，它们全纯且一致有界。由末端转移可知，在两个外层领形邻域上，
+其值分别趋于 $c_+(t)$ 和 $c_-(t)$。
+
+我们来论证这两个边界极限必定相同。在一个充分小的实邻域内固定普通变量的值 $t_*$，取一族检验函数，
+使它们在变化的锚点周围的每个固定 $u$ 窗口上都趋近该值。这样的检验函数可以在无穷远处回到 $t_c$。例如，
+在所需的右半条带上采用
+\[
+ t(s)=t_c+(t_*-t_c)e^{-\delta_a(s-u_a)},
+ \qquad\delta_a\downarrow0,
+\]
+选取固定的后退范围和普通变量邻域时都留出裕量。它的各个固定正阶的导数均趋于零，而且在每条所选路径上它都回到 $t_c$。
+取 $0<\delta_a\leq\delta_0$，便在整个前向区域上得到共同的有限阶喷射界。令 $\delta_a\to0$，
+就得到小喷射的共同控制模及每个固定目标窗口上向 $t_*$ 的收敛性。返回较小的盒所需的时间可以趋于无穷，
+但这一时间只用于初步的实变量估计，其中的常数已经由引理~\ref{lem:separation-weighted} 消去。
+
+记 $X+iY=\log\widehat Z_m$。固定小量 $\eta>0$，则一旦锚点足够远，在目标点周围的一个窗口上，
+边界值与相应常数之差的模就不超过 $\eta$。沿 $X$ 方向从目标点到某个固定 $u$ 窗口两端的距离均趋于无穷，
+这是引理~\ref{lem:flags-path} 的结论。在该窗口上，
+对修正后的函数与 $c_+(t_*)$ 的差应用对数最大值原理。其模的对数在上边界上以 $\log\eta$ 为界，
+在下边界上以某个固定常数 $\log M$ 为界，在两端则由有界增长估计控制。用 $Y$ 的仿射函数对两侧的对数界作插值。
+实际角度趋于 $\pm\pi/2$，所以加入任意小的相对角度裕量，并在两端加上衰减的余弦障碍函数，可在实目标点处得到
+\[
+ \limsup\log|\widetilde G-c_+(t_*)|
+       \leq\tfrac12\log\eta+\tfrac12\log M.
+\]
+为使论证完整，指出两端的障碍函数可取为 $e^{-\kappa(X-X_-)}\cos(\kappa Y)$ 和 $e^{-\kappa(X_+-X)}\cos(\kappa Y)$ 的固定倍数，
+其中 $0<\kappa<1$。它们在目标点的值趋于零。先令目标点趋于无穷，再令角度裕量和 $\eta$ 趋于零。
+实射线上的极限就是 $c_+(t_*)$。从下边界出发作同样的论证，得到极限 $c_-(t_*)$。因此，
+对每个这样的实值 $t_*$，上述两个值都相同。由解析函数芽的恒等定理，这两个系数相等。
+
+既然在两侧边界上极限值相同，就对这一共同值与 $\widetilde G$ 之差应用同一个最大值原理。
+现在两个侧边界上的界均为 $\eta$，故估计在整个内楔形域上一致成立，包括目标点接近任一侧边界的情形。
+把趋零的 Cauchy 修正加回去并不影响结论。在较小的普通变量邻域上的一致性，既可以由具有共同有限裕量的上述估计得出，
+也可以通过反设存在一列违反结论的普通输入并对它们应用这一构造而得到。同一论证在已用带域上使用相应的耦合分支，
+便证明了所述关于这些分支的收敛性。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:separation} 的证明] 为区分有限要求与无穷多项要求，
+我们明确写出归纳过程。一个耦合前缀包含较早各个内带域上的固定函数、选定并固定下来的接缝、增长界以及源项类型的有限列表。
+关于该前缀的断言可以要求\emph{在已有路径的无穷远处}提高精度，但不能改变已经固定下来的这些函数或接缝。
+
+对层号 $n$ 作递降归纳。要证明的断言如下。对每个耦合前缀，若其第 $n$ 层的整棵子树的末端数据为零，
+则初步估计式~\eqref{eq:separation-preliminary} 对每个固定的 $N$ 成立。当 $n>1$ 时，
+由此可在前一次转移处得到加强估计，当 $n=1$ 时则可得严格为零的结论。
+
+当 $n=m$ 时，所有子节点的普通系数都为零。因此，给定任一固定预算，
+转移公式在充分接近竖直方向的 $m$ 级领形邻域上给出任意阶的指数衰减。等价地，
+可在任意指数 $a>N$ 处插入一个为零的末端子节点，并取大于 $a$ 的余项预算。
+乘以 $e^{aZ_m}$ 之后应用增长界传播的证明，经过一个固定的后退步长，就在内楔形域中得到一个有界函数。
+这给出实射线上的 $O(e^{-aZ_m})$ 界，
+因而推出式~\eqref{eq:separation-preliminary} 对所要求的 $N$ 成立。
+其中从未用到关于 $N$ 的一致性。现在应用带权估计引理和加强估计引理，即可在第 $m$ 层建立归纳断言。
+
+假设已经对第 $n$ 层严格下方的各层证明了这一断言，考虑一棵已耦合至第 $n$ 层的全零子树。
+固定所要求的一个有限实数阶 $N$。在这个坐标上选取指数 $a>N$，必要时在该处插入一个零子节点，并将转移预算增大到超过该指数。
+只有有限多个子节点排在 $a$ 之前。按递增次序依次越过它们。要越过其中某个子节点，
+先利用引理~\ref{lem:separation-isolate} 及对其较早兄弟节点已得到的加强估计，
+在该子节点自身的充分接近竖直方向的良好围道上将它分离出来。它在第 $n+1$ 层的耦合子树为零，
+因此由第 $n$ 层下方的归纳假设得到它的初步实变量估计和加强的 $e^{-cV_n}$ 估计。于是可以分离出下一个兄弟节点。
+只需处理有限多个兄弟节点，就可到达插入的指数为 $a$ 的零子节点。
+
+分离出这一子节点后，在实射线上由增长界传播引理得到
+\[
+ |G(u)|\leq C\exp(-aZ_n(u)+CZ_{n+1}(u)+CD_n)
+\]
+这里 $n<m$，在 $n=m$ 时则有去掉最后一个速率后的相应界。由于 $Z_{n+1}=o(Z_n)$，
+且 $D_n$ 在这条路径上为常数，因而在充分远处，这就给出了所要求的 $O(e^{-NZ_n})$ 估计。
+也可从该零子节点继续向下，一直走到末端的零节点。对于这一要求，两种构造都只用到有限次转移。
+我们已在第 $n$ 层证明了所有固定阶的初步估计，
+因而现在可以应用引理~\ref{lem:separation-weighted} 和引理~\ref{lem:separation-upgrade}。
+
+这里没有循环使用当前层的更强估计。第 $n$ 层的初步阶数估计只调用第 $n+1$ 层的加强估计，每次调用时剩余高度都减小。
+有限的宽度可以随 $N$ 增长，高度却至多为 $m$。此外，严格先于所考察子节点的所有接缝都保持固定。
+提高要求只需在该子节点或更深处增添标号，而任何新的固定后续乘子所需的代价均为 $o(V_j)$，
+这里考察的是原有的第 $j$ 层接缝。因此在带权估计引理的整个区域上，源项估计是固定的，与该引理中的乘子参数 $H$ 无关。
+随着 $H$ 改变，初步实变量估计的起点可以任意向远处移动，
+其中的常数在式~\eqref{eq:separation-weighted} 中会消失。至此完成递降归纳，
+且在 $n=1$ 时证明了严格为零的断言。
+
+若配对数组非零，选取其首个非零项的指数 $\lambda$。在第一个坐标上，只需越过排在前面的有限多棵子树。
+由 $\lambda$ 的定义，这些子树都为零。
+已建立的加强估计和引理~\ref{lem:separation-isolate} 可将 $\lambda_1$ 分离出来。
+在它的选定子节点处重复此过程，再移到下一个节点。经过这一有限过程，就到达 $\lambda$ 处那对普通系数。
+引理~\ref{lem:separation-terminal} 证明了二者相等以及实轨迹上的首项极限式~\eqref{eq:separation-leading}。
+该引理还证明了在所选围道内和沿已用带域的耦合规范化分支的相应极限。
+
+还需论证定理陈述中将估计延伸到本层外缘的结论。越过一个选定的主导接缝后，外层展开包正是刚刚证明了收敛性的那个展开包。
+在有限转移式~\eqref{eq:separation-transition} 中，在这一更接近竖直方向的部分上，
+每个较早项仍有 $e^{-cV_j}$ 的衰减，而每个后续项的当前指数严格为正。对有限多个较早的乘子取充分小的外缘常数，
+并取充分大的 $A$，使得 $\Re Z_j$ 支配后续各相位实部所造成的有限多个损失。可以要求转移余项达到所需的任意固定深度。
+因此，同样的规范化首项估计在整个这一外缘上成立。
+
+在最后的比较中，还必须比较两个背景量下的速率。
+估计式~\eqref{eq:separation-background-fringe} 已经足够。事实上，
+对于任一固定的后续速率 $Z_k$，其中 $k>j$，
+按三角形关系求导可知它关于这些变量的对数敏感性至多为 $C f_{j+1}$，
+而 $\Re Z_j$ 在留有缓冲的侧边界上支配 $f_j$ 的任何固定次幂。因此，在作了任何所需的固定规范化之后，
+每个这样的后续速率的绝对变化量均为 $o(1)$。已提取的当前因子始终保留在其自身的内层背景量下，不在下一个背景量下重新求值。
+在选定的良好接缝上，较强的 $e^{-cV_j}$ 比较已给出同样的结论。这就证明了所述的外缘延伸性质，定理得证。
+\end{proof}
+
+\subsection{含求导的演算中的一致性}
+
+前面的证明还给出了普通检验函数随其锚点变化时所需的一致估计。这里汇总其确切的适用范围，
+供第~\ref{sec:calculus} 节中含求导的演算使用。
+
+\Needspace{6\baselineskip} \begin{lemma}[受控的有限要求下的一致性]
+\label{lem:separation-family-uniformity}
+ 固定有限多个展开包标号、转移预算、耦合接缝和规范化方式，
+以及具有定义~\ref{def:packet} 中共同定量控制的一族检验函数。
+在耦合区域上用到的固定标号须在整个区域上都保持在其共同的普通变量取值范围内。只用于初步实变量估计的较深层标号可以有较小的取值范围，
+进入这些范围的时间可以依赖于族中的成员。
+
+上述关于近似量、增长、源项比值以及前一次转移的估计，都具有对该族一致的常数。
+若每个成员都有初步估计式~\eqref{eq:separation-preliminary}，
+则带权估计及其加强形式均不要求其中的 $C_N,u_N$ 或各个返回时间具有一致性。
+若检验函数在远去的锚点周围每个固定窗口上有共同的慢变控制模，则在这些锚点处的末端比较也一致成立。
+同样的断言也适用于任意固定的有限多棵满足求导版假设的导数展开包树。
+\end{lemma}
+
+\begin{proof}
+ 先按定义~\ref{def:packet} 的规定吸收当前层的有限多个损失，
+然后统一选取充分接近竖直方向的领形邻域和余下的正的接缝精度。在有限多个原始增长常数中取最大者，
+在正的源项精度常数中取最小者 $c_*$，并对源项数目及前置因子取共同的界。一致的 $o(U)$ 条件允许选取一个共同的起点，
+在它之后，每个固定源项的损失至多为 $c_*U/4$。
+于是由式~\eqref{eq:separation-uniform-source-envelope} 可得一个共同的可积包络 $M e^{-u}$，
+用来控制剩余的负代价项。因此在整个前向区域上，不加权的 Cauchy 修正的范数至多为 $CM e^{-u_b}$。对于带权修正，
+在相同的计算中把一半代价留作备用，即得界 $C_1e^{K_H}$，其中同一个 $C_1$ 既独立于 $H$，也独立于检验函数。
+这一论证使用固定标号在整个区域上的定量界，仅在互不相关的路径上各自最终成立的逐点界并不足够。
+
+全纯近似量的侧边界缓冲量一致地趋于无穷，能吸收这些绝对修正量。源项比值估计只使用有限多个共同的旗标实变量常数与角向常数，
+故其中的常数及有限阈值也都是共同的。在增长论证中，利用共同下界 $f_p'\geq cf_p$ 选取一个充分大的固定后退步长。
+左边界的贡献不超过下式的一个共同的常数倍
+\[
+ \exp((1+\kappa)f_p(u_b)-\kappa f_p(u_a)),
+\]
+按上述方式选取后退步长后，上式一致趋于零。可能出现的 $D_p$ 损失仍然显式保留。
+统一选取 $R=C_1\log(2+D_p)$ 并使 $\kappa C_1>1$，
+即可使 $D_p/\cosh(\kappa R)$ 一致有界。一致可选的安全竖列及入口处的领形邻域给出所需的边界估计。
+它们的具体位置可在固定的后退区间内随检验函数而变，无须让基数为连续统的整族检验函数共用一条竖列。
+在这些计算中从未用到返回较小的普通坐标盒所需时间的界。
+
+对每个固定的检验函数及 $H$，相应的初步实变量估计给出半域上的有界性。随后在整个区域上应用最大值原理时，
+只使用共同的侧边界估计和左边界估计以及共同的 $C_1e^{K_H}$ 界。
+因此对整个族可以取同一个 $C_0$ 用于式~\eqref{eq:separation-weighted}，
+而不论初步估计中的常数为何。接着，在所述的每一种斜率情形下，利用源项比值引理，
+可以在 $H=c_1e^{g_0}/g'_0$ 或 $H=e^{c_2g_0}$ 中选取相同的小乘数，
+并选取相同的宽条带常数 $W,M_0,B_1,c_4$。这就证明了加强估计的一致性。当 $n=1$ 时，
+对每个目标点分别取极限 $H\to\infty$，无须对所有 $H$ 选取共同的初步起点。
+
+对于末端比较，由于有限窗口上存在共同的控制模，给定任意固定的 $\eta>0$，在某个共同的、充分远的锚点之后，
+每一侧的误差都小于该值。Cauchy 误差一致地为 $O(e^{-u_b})$，
+并且固定窗口内到两端的 $X$ 距离均一致趋于无穷。因此，两端的余弦障碍函数一致趋于零。在实目标点处，
+仿射插值的两个权重都一致趋于 $1/2$，由此可将与任一末端系数之差的模控制在 $\eta$ 的某一正次幂的一个固定有界倍数以内。
+令 $\eta\downarrow0$，就可以在那里一致地确定两个系数相同。一旦知道二者相等，
+两侧边界上与共同系数的偏差都至多为 $\eta$。利用侧边界上的这一常数上界和趋于零的端部障碍函数，即得整个内楔形域中的收敛性，
+即便目标点趋近一条使两个插值权重之一趋于零的侧边界也不例外。这个证明要求在目标点附近慢变，
+且要求在整个区域上对固定标号有共同的估计，无须统一规定进入各个较深层的普通坐标盒的时间。
+\end{proof}

@@ -39,6 +39,35 @@ def sweep():
     return count
 
 
+def separation_scale():
+    """式 (3.35) 最后的等号。z 为 Z_n，ratio 为 exp(g)，rate 为 Λ_n。"""
+    count = 0
+    for z, ratio, rate, delta in product((10, 100, 10000), (2, 37, 503),
+                                          (Q(1, 5), Q(1), Q(117)),
+                                          (Q(1, 11), Q(1), Q(101), Q(800))):
+        slope = delta / rate
+        weighted = ratio / delta * z * slope / (1 + slope)
+        assert weighted == z * ratio / (rate + delta)
+        count += 1
+    return count
+
+
+def right_edge():
+    """按式 (3.40) 选取 B_1 后，核对右端的两个一次项系数。"""
+    count = 0
+    for width, offset, step in product(range(2, 16), range(1, 7), range(1, 9)):
+        kappa = Q(1, width)
+        c3 = kappa + (1 - kappa) * Q(offset, 7)
+        threshold = (1 - kappa) / (c3 - kappa)
+        assert 1 + kappa * (threshold - 1) == c3 * threshold
+        b1 = threshold + Q(step, 11)
+        assert 1 + kappa * (b1 - 1) < c3 * b1
+        count += 1
+    return count
+
+
 if __name__ == "__main__":
     print("带上限的对数间隙", capped_gap())
     print("实格扫掠中的逆速度", sweep())
+    print("斜率与前一层精度尺度", separation_scale())
+    print("右边界上的权与衰减", right_edge())
