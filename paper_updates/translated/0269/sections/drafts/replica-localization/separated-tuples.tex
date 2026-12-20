@@ -1,0 +1,638 @@
+\section{利用分离元组作局部化}
+\label{l:sep:section}
+
+这一论证度量在额外获得一个新抽取的精确观测块之后的集中程度。对实际处理的一个块，辅助披露有两种可能的效果，
+或将信号定位到一个更小的球内，或产生若干彼此充分分离且与同一组数据相容的信号。在第二种情形下，
+等标签约束上的一个精确比较使我们可以将学习器的有限值消息的代价除以信号数。半径的缩小抵偿了达到这种情形所需的各次披露的代价。
+
+令 \(S\) 在 \(S^{d-1}\) 上均匀分布。本节用 \(\sigma\) 表示未归一化的表面积，且令
+\[
+ k=\ell=\lfloor d/16\rfloor,\qquad q=\ell-1,\qquad n=d-1-k.
+\]
+取 \(d\) 充分大，使得 \(\ell\ge2\)。一个块为 \(B=(X_B,Y_B)\)，
+其中 \(X_B\) 由 \(k\) 个相互独立的标准高斯行组成，且 \(Y_B=X_BS\)。
+若一个块的矩阵独立于变量 \(U\) 与信号组成的数对 \((S,U)\)，则称该块相对于该变量是新抽取的。
+以 \(h_j\) 表示相对于 \(j\) 维球面上未归一化面积的熵，这里也包括仿射子空间中的球面。
+以 \(h\) 表示相对于 Lebesgue 测度的熵。条件熵均已取平均。所有对数均为自然对数。
+
+\subsection{球面切片与集中势函数}
+
+对行满秩矩阵 \(X\)，令 \(V=\operatorname{row}(X)\)，并定义
+\[
+ R_X(s)=\sqrt{1-\|P_Vs\|^2},\qquad
+ j_X(s)=\sqrt{\det(XX^{\mathsf T})}\,R_X(s).
+\]
+当 \(R_X(s)>0\) 时，纤维 \(\{z\in S^{d-1}:Xz=Xs\}\) 是一个 \(n\) 维球面，
+半径为 \(R_X(s)\)。以 \(\sigma_{X,y}\) 表示其未归一化的面积测度。
+
+余面积公式中的法向雅可比 为 \(j_X(s)\)，
+参见 Federer 的定义~2.10 和定理~3.1~\cite[第~423、426--427 页]{Federer1959}。
+这里给出坐标计算，包括此处所需的归一化。在 \(V\) 和 \(V^\perp\) 中分别选取标准正交坐标，
+写成 \(s=(u,R\theta)\)，其中 \(R=\sqrt{1-\|u\|^2}\)，\(\theta\in S^n\)。
+沿 \(\theta\) 的方向，面积缩放因子为 \(R^n\)。
+沿 \(u\) 的方向，Gram 矩阵为 \(I+uu^{\mathsf T}/R^2\)，行列式为 \(1/R^2\)，
+且这两组切向量相互正交。因此，表面积元为 \(R^{n-1}\,du\,d\sigma_n(\theta)\)。
+从 \(u\) 到 \(y=Xs\) 的映射的行列式的绝对值为 \(\sqrt{\det(XX^{\mathsf T})}\)，
+而纤维上的面积元为 \(R^n\,d\sigma_n(\theta)\)。
+令 \(\mathcal E_X=\{y:y^{\mathsf T}(XX^{\mathsf T})^{-1}y<1\}\)。
+于是，对任意非负 Borel 函数 \(g\)，有
+\begin{equation}
+ \int_{S^{d-1}}g(s)\,\sigma(ds)
+ =\int_{\mathcal E_X}\int_{\{Xs=y\}}
+       \frac{g(s)}{j_X(s)}\,\sigma_{X,y}(ds)\,dy.
+ \label{l:sep:area-disintegration}
+\end{equation}
+右端只用到了半径为正的纤维。略去的临界集 \(R_X=0\) 在整个球面上的面积为零。
+非负函数的这一公式由上述坐标和 Tonelli 定理直接得到，即使积分为无穷，也可用穷竭法得到。
+
+假设相关的条件对数密度可积，并置 \(Y=XS\)。
+若 \(p(s\mid X,U)\) 是整个球面上的密度，\(p_Y(y\mid X,U)\) 是标签密度，则条件切片密度为
+\[
+ \frac{p(s\mid X,U)}{j_X(s)\,p_Y(Xs\mid X,U)}.
+\]
+对其取对数可另得熵恒等式
+\begin{equation}
+ h_n(S\mid X,Y,U)
+ =h_{d-1}(S\mid X,U)-h(Y\mid X,U)+\mathbb E\log j_X(S).
+ \label{l:sep:entropy-slicing}
+\end{equation}
+面积恒等式~\eqref{l:sep:area-disintegration} 与熵恒等式~\eqref{l:sep:entropy-slicing} 将在下文不同的地方使用。
+
+下面核实后文各次应用所需的有限性。对于新抽取的高斯矩阵，\(R_X(S)^2\) 与 \(U/(U+V)\) 同分布，
+其中 \(U\sim\chi^2_{d-k}\) 和 \(V\sim\chi^2_k\) 相互独立。
+由卡方密度在零点附近的性态及其指数尾可知 \(\mathbb E|\log R_X(S)|<\infty\)。
+若 \(Z_j=\sum_{i=1}^j g_i^2\)，其中 \(g_i\) 为标准高斯变量，
+则由算术平均与几何平均不等式以及 Jensen 不等式得到
+\[
+ \log j+\mathbb E\log g_1^2
+ \le\mathbb E\log Z_j\le\log j.
+\]
+由此可得 \(\mathbb E\log R_X(S)\ge-C\)。
+对 \(X\) 的各行作 Gram--Schmidt 正交化，
+可将 \(\det(XX^{\mathsf T})\) 写成自由度依次为 \(d,d-1,\ldots,d-k+1\) 的卡方变量的乘积。
+因此
+\[
+ \mathbb E|\log\det(XX^{\mathsf T})|<\infty,\qquad
+ \mathbb E\log\det(XX^{\mathsf T})\ge k\log d-Cd.
+\]
+给定一个未经条件化的块，\(S\) 在对应的纤维上均匀分布。其切片面积为 \(|S^n|R_X(S)^n\)，
+对应的标签密度为该面积除以 \(j_X(S)|S^{d-1}|\)。因此，由前述估计可知，在抽样点处取值的各对数密度均可积。
+
+再加入取值可数且 Shannon 熵有限的变量 \(U\) 后，此性质仍然成立。事实上，
+再以 \(U\) 为条件后的分布相对于先前条件分布的平均散度至多为 \(H(U)\)。对似然比 \(v\)，
+其对数的负部在分子所对应的分布下的期望至多为 \(\int v(\log v)_-\,dQ\le1/e\)。因而对数似然比可积，
+从而新的各对数密度也可积。这一推理在以 \(X\) 为条件后仍然适用，即使 \(U\) 依赖于 \(X\) 也是如此。
+对每个辅助串，我们都会先证明其 Shannon 熵有限，再对该串使用式~\eqref{l:sep:entropy-slicing}。
+
+令 \(K\) 为取值可数的记录，满足 \(H(K)<\infty\)。设 \(K\) 指定了一个闭球 \(B(z,r)\)，
+它包含 \(S\)，其中 \(0<r\le1\)，且设
+\[
+ \Lambda=\mathbb E[-\log r]<\infty.
+\]
+存在绝对常数 \(C_v\)，使得任意仿射 \(n\) 维球面 \(\Sigma\) 均满足
+\begin{equation}
+ \operatorname{area}_n(\Sigma\cap B(z,r))
+       \le |S^n|(C_vr)^n.
+ \label{l:sep:area-bound}
+\end{equation}
+若半径 \(R\)（即 \(\Sigma\) 的半径）至多为 \(4r\)，则用整个球面的面积作上界。否则，在交集中取一点。
+该交集包含在以此点为中心、弦长半径为 \(2r\) 的球冠内，该球冠的极角至多为 \(Cr/R\)。
+由极坐标积分得该面积至多为 \(|S^{n-1}|R^n(Cr/R)^n/n\)。
+由球面面积公式或同一极坐标积分得 \(|S^{n-1}|/n\le C|S^n|\)。
+增大 \(C_v\) 即证得式~\eqref{l:sep:area-bound}。
+
+对一个新抽取的块 \(B\)，定义
+\begin{equation}
+ b_n=\log|S^n|+n\log C_v,\qquad
+ P=b_n-n\Lambda-h_n(S\mid K,B).
+ \label{l:sep:potential}
+\end{equation}
+块 \(B\) 是辅助观测，只用于计算这个势函数的值。记录改变后，用另一个独立新抽取的块计算更新后的势函数值。
+支承在面积为 \(v\) 的集合上的概率密度的熵至多为 \(\log v\)。
+将这个事实用于每条纤维并利用式~\eqref{l:sep:area-bound}，得到 \(P\ge0\)。
+即使作切片所用的块并非新抽取的，只要条件信息仍指明了包含信号的球，同样的结论也成立。当 \(r=1\) 且记录独立于信号和块时，有
+\[
+ P_0=n\log C_v-n\mathbb E\log R_X(S)=O(d).
+\]
+
+\Needspace{6\baselineskip} \begin{lemma}[由切片势函数控制的信息量]
+\label{l:sep:information}
+对上述 \(K,r\) 和一个新抽取的块，有
+\begin{align}
+ I(Y_B;K\mid X_B)&\le\frac{k}{d-1}I(S;K)+Cd,
+ &h(Y_B\mid X_B)&\ge-Cd,
+ \label{l:sep:subset-bounds}\\
+ I(S;K)&\le C(P+d\Lambda+d),
+ &-h(Y_B\mid X_B,K)&\le C(P+d\Lambda+d).
+ \label{l:sep:information-bounds}
+\end{align}
+\end{lemma}
+\begin{proof}
+下面对子集取平均的方法正是 Chung、Graham、Frankl 和 Shearer 的乘积定理~\cite[第~V 节，式~(22)，第~33--34 页]{ChungGrahamFranklShearer1986} 中使用的熵覆盖方法。
+我们给出此处所需的条件微分熵形式。令 \(Q\) 为独立的服从 Haar 分布的正交标架，
+并置 \(Z_i=\langle Q_i,S\rangle\)。令 \(N=d-1\)。
+对一个 \(k\) 元子集 \(E\subset\{1,\ldots,N\}\)，利用熵的链式法则并取条件，得到
+\[
+ h(Z_E\mid Q,K)
+ \ge\sum_{i\in E}h(Z_i\mid Q,K,Z_1,\ldots,Z_{i-1}).
+\]
+每个指标都出现在相同数目的 \(k\) 元子集中。对子集取平均，再对 \(Q\) 取平均，利用其分布在列置换下不变，得到
+\begin{equation}
+ h(Z_1,\ldots,Z_k\mid Q,K)
+ \ge\frac{k}{N}h(Z_1,\ldots,Z_N\mid Q,K).
+ \label{l:sep:subset-entropy}
+\end{equation}
+这里没有用到给定 \(K\) 后条件分布的任何旋转不变性。所有投影熵均有限。事实上，只要坐标数至多为 \(d-1\)，
+均匀分布的投影密度就具有可积的对数。如上所述，以有限熵变量为条件保持这一性质。
+
+以 \(h_j^0\) 表示球面上均匀随机点的 \(j\) 个固定正交坐标的熵。利用高斯最大熵界和协方差矩阵 \(I_j/d\) 得
+\[
+ h_k^0\le\frac{k}{2}\log(2\pi e/d).
+\]
+当 \(j=N\) 时，由两个半球的图像表示得到
+\[
+ h_N^0=\log(|S^{d-1}|/2)+\mathbb E\log|S_d|
+       \ge-\frac{N}{2}\log d-Cd.
+\]
+对最后一个不等式，使用球面面积公式和 Stirling 估计，并写成 \(S=g/\|g\|\)。
+由 Jensen 不等式，\(\mathbb E\log\|g\|\) 以 \(\tfrac12\log d\) 为上界，
+而 \(\mathbb E\log|g_d|\) 是一个有限的绝对常数。由数据处理不等式得
+\[
+ h(Z_1,\ldots,Z_N\mid Q,K)\ge h_N^0-I(S;K).
+\]
+因此，由式~\eqref{l:sep:subset-entropy}，
+标架的 \(k\) 个坐标中的信息量至多为 \(\tfrac{k}{N}I(S;K)+Cd\)。
+
+给定 \(X_B\) 后，其标签是信号在该矩阵行空间中的正交坐标的可逆线性变换。该行空间服从均匀分布，
+且独立于 \((S,K)\)。扩充一个标准正交行标架就得到上面的 \(Q\) 试验。
+因此同一信息量界也适用于 \(I(Y_B;K\mid X_B)\)。去掉条件 \(K\) 后，
+式~\eqref{l:sep:subset-entropy} 给出 \(h_k^0\ge(k/N)h_N^0\)。
+从正交坐标转到 \(Y_B\) 时，熵增加 \(\tfrac12\mathbb E\log\det(X_BX_B^{\mathsf T})\)，
+恰好抵消首项 \(-\tfrac{k}{2}\log d\)。
+这就证明了式~\eqref{l:sep:subset-bounds} 中的两个不等式。
+
+由 \(P\) 的定义，有
+\[
+ I(S;K\mid B)=P-P_0+n\Lambda.
+\]
+由于该块是新抽取的且 \(Y_B=X_BS\)，由链式法则得恒等式
+\[
+ I(S;K)=I(S;K\mid B)+I(Y_B;K\mid X_B).
+\]
+由于 \(k/(d-1)\le1/4\)，
+可以将式~\eqref{l:sep:subset-bounds} 中第一个不等式给出的相应项吸收到左端。
+这就证明了式~\eqref{l:sep:information-bounds} 中的信息量估计。
+最后，\(h(Y_B\mid X_B,K)=h(Y_B\mid X_B)-I(Y_B;K\mid X_B)\)，
+由上述两界即得负熵估计。
+\end{proof}
+
+\subsection{一个能终止的披露过程与一个分离元组}
+
+设 \(A=(X_A,Y_A)\) 为实际的下一个块，相对于 \(K\) 而言它是新抽取的。设 \(W\) 为该块发出的消息，
+可能取值至多有 \(e^b\) 个。记录中包含进入该块时学习器的状态，因此 \(W\) 的分布是 \((K,A)\) 的一个核。
+下面的构造使用自身的辅助随机性，不改变学习器的规则。
+
+对元组 \(\mathbf s=(s_1,\ldots,s_\ell)\)，定义
+\[
+ D_{\mathbf s}=[s_2-s_1,\ldots,s_\ell-s_1],\qquad
+ \mathsf V(\mathbf s)=\sqrt{\det(D_{\mathbf s}^{\mathsf T}D_{\mathbf s})}.
+\]
+这个量等于单纯形体积的 \(q!\) 倍，关于各点对称。Gram--Schmidt 正交化将其表示为各点依次到前驱点的仿射包的距离之积。
+
+\Needspace{6\baselineskip} \begin{lemma}[获得分离元组的熵代价]
+\label{l:sep:localization}
+存在固定的绝对常数 \(a\ge1\)、\(\delta>0\) 和 \(b_0>0\)，具有如下性质。
+置 \(\eta=e^{-a}\)、\(p_0=1/(4\ell)\) 以及 \(u_d=\log(1/p_0)+1\)。
+存在取值可数的串 \(C_*\)，它由 \((K,A,S)\) 及另取的随机性生成。
+还存在可积的整数值随机变量 \(N\ge0\)，
+使得 \(K,C_*\) 指定了一个半径为 \(r_*=re^{-aN}\) 且包含 \(S\) 的球。
+该串与 \(W\) 在给定 \((K,A,S)\) 后条件独立。
+事实上，\(W\) 与 \((S,C_*)\) 在给定 \((K,A)\) 后条件独立。此外，
+\begin{align}
+ H(C_*\mid K,A)&\le(b_0d+\ell a+u_d)\mathbb E N+u_d,
+ \label{l:sep:conditional-code}\\
+ H(C_*\mid K)&\le C_a d(1+\mathbb E N),
+ \label{l:sep:ambient-code}\\
+ 0\le P_{\mathrm{mid}}
+ &:=b_n+n\mathbb E\log r_*-h_n(S\mid K,A,C_*) \notag\\
+ &\le P-\delta da\,\mathbb E N+u_d.
+ \label{l:sep:refinement-payment}
+\end{align}
+给定 \((K,A,C_*)\) 后，存在对称分布 \(Q\)，它是 \(\ell\) 个点的联合分布，每个点的边缘分布均为信号的条件分布，且满足
+\begin{equation}
+ \mathsf V(\mathbf s)\ge(\eta r_*)^q,\qquad
+ D\!\left(Q\middle\|
+       \mathcal L(S\mid K,A,C_*)^{\otimes\ell}\right)\le\log2.
+ \label{l:sep:passing-tuple}
+\end{equation}
+\end{lemma}
+\begin{proof}
+下面在给定 \(K,A\) 的条件下描述一棵决策树。在一个结点处，令 \(\nu\) 为给定已记录前缀后的信号分布，
+其支集包含在当前球 \(B(z_0,r_0)\) 中。
+预先对一个由维数至多为 \(\ell-2\) 的仿射子空间组成的可数稠密族进行枚举，例如可取由有理点生成的那些仿射子空间。
+设 \(E\) 是枚举中第一个满足如下条件的子空间。
+\[
+ \nu\{s:\operatorname{dist}(s,E)<2\eta r_0\}>p_0
+\]
+若这样的子空间存在，就记录信号是否属于这个管状邻域。若回答为否，保持球不变，按条件分布继续。若回答为是，
+则用一个预先排好次序的固定极大 \(\eta r_0\)-分离网覆盖当前球，取距离阈值 \(\eta r_0\)，
+选取第一个与 \(S\) 相距不超过此阈值的中心。记下其指标，改用以该点为中心、半径为 \(\eta r_0\) 的球继续。
+
+环境空间中的整个网至多有 \((1+2/\eta)^d\) 个点。给定所选的子空间，
+至多有 \(\exp(b_0d+\ell a)\) 个指标可能出现，其中 \(b_0\) 不依赖于 \(a\ge1\)。为此，
+注意到合乎条件的中心都位于半径为 \(3\eta r_0\)、以 \(E\) 为轴的管状邻域内。
+该中心在 \(E\) 上的投影落在一个半径为 \(r_0\) 的球内，
+而这个球可用 \((1+2/\eta)^v\) 个半径为 \(\eta r_0\) 的球覆盖，其中 \(v=\dim E\)。
+在每个覆盖球上方，合乎条件的中心都落在环境空间中一个半径为 \(4\eta r_0\) 的球内。
+以它们为中心、半径为 \(\eta r_0/2\) 的两两不交的球都容纳在将该球扩大到半径 \(9\eta r_0/2\) 所得的球内，
+因而中心数至多为 \(9^d\)。由于 \(v\le\ell-2\)，增大 \(b_0\) 即可得到所述的指数界。
+
+若选不出这样的子空间，则对任意维数至多为 \(\ell-2\) 的仿射子空间，它的开管状邻域中的质量至多为 \(p_0\)，
+这里管状邻域的半径为 \(\eta r_0\)。事实上，
+可用上述可数族中某个子空间的距离函数在有界的当前球上一致逼近该仿射子空间的距离函数，误差不超过 \(\eta r_0\)。因此，
+若较小的开管状邻域的质量大于 \(p_0\)，则该族中的某个成员就会通过较大管状邻域的检验。
+
+在这种情形下，另抽取 \(\ell-1\) 个相互独立且服从 \(\nu\) 的点，以 \(S\) 为第一个点，并记录下式是否成立。
+\[
+ \mathsf V(s_1,\ldots,s_\ell)\ge(\eta r_0)^q.
+\]
+若失败，在同一尺度上用更新后的信号分布继续。若成功，则停止。在获知结果之前，元组中的各点独立同分布，分布为 \(\nu\)。
+如果体积小于 \((\eta r_0)^q\)，则依次得到的 \(q\) 个距离中至少有一个小于 \(\eta r_0\)。
+给定前驱点后，每个这样的事件的概率至多为 \(p_0\)。因此，通过检验的概率至少为 \(1-qp_0\ge1/2\)。
+
+记录决策类型、决策结果及可能用到的环境空间网点指标，额外的检验点则不记录。给定 \((K,A)\) 和前缀后，
+类型和所选子空间就已经确定。选取第一个通过检验的子空间是可测的，因为上述族可数，
+并且各管状邻域的概率都是 Borel 示性函数关于核的积分。使用按比例缩放的固定网，并按预定顺序处理并列情形，
+就可使各中心的选取可测。在各结点处采用正则条件分布，在零概率结点处任取默认值，便在标准 Borel 空间上用概率核完成了递归构造。
+各次辅助抽样彼此独立，从而 \(W\) 与 \((S,C_*)\) 在给定 \((K,A)\) 后条件独立。
+
+首先在作出 \(u\) 次决策后截断这棵树，以 \(C_u,N_u\) 分别表示所得的串与细分次数。在每个活跃结点上，
+取得进展（即作出细分或检验成功）的条件概率为 \(p\ge p_0\)。其二元熵至多为
+\[
+ p\{\log(1/p_0)+1\}=p u_d,
+\]
+这是因为 \(-p\log p\le p\log(1/p_0)\) 且 \(-(1-p)\log(1-p)\le p\)。
+取得进展的次数的期望至多为 \(\mathbb E N_u+1\)。将各结点的熵和合乎条件的指标的代价相加，得到
+\begin{equation}
+ H(C_u\mid K,A)
+ \le(b_0d+\ell a+u_d)\mathbb E N_u+u_d.
+ \label{l:sep:truncated-code}
+\end{equation}
+活跃决策次数的期望至多为 \(p_0^{-1}(\mathbb E N_u+1)\)。若编码要求只给定 \(K\) 就能解码，
+则在每个活跃结点用两个比特记录类型和结果，并在细分时用定长码记录该指标在环境空间整个网中的编号。解码者知道截断深度 \(u\)。
+若提前停止，记录的类型和结果就能确定停止的位置。利用环境空间网点的指标，无须知道所选子空间就能恢复下一个中心。
+此前缀编码的期望长度至多为 \(C_a d(1+\mathbb E N_u)\) 纳特，故
+\begin{equation}
+ H(C_u\mid K)\le C_a d(1+\mathbb E N_u).
+ \label{l:sep:truncated-ambient}
+\end{equation}
+
+在有限深度处，所有串的熵均有限。由面积界及条件互信息恒等式得
+\begin{align*}
+ 0\le P_{\mathrm{mid},u}
+ &=P-na\mathbb E N_u+I(S;C_u\mid K,A)\\
+ &\le P-\{(n-\ell)a-b_0d-u_d\}\mathbb E N_u+u_d.
+\end{align*}
+当 \(d\) 充分大时，\(n-\ell>d/2\) 且 \(u_d=O(\log d)\)。一次性选定充分大的 \(a\)，
+使得花括号中的系数至少为 \(\delta da\)，其中 \(\delta>0\) 是绝对常数。
+由此得 \(\sup_u\mathbb E N_u<\infty\)，进而活跃决策次数的期望关于 \(u\) 一致有界。
+由单调收敛定理，决策总次数可积，故这棵树几乎必然终止。分别以 \(C_*,N\) 表示其记录串和细分次数。
+
+终止时的同一前缀编码具有有限的期望长度，故 \(H(C_*\mid K)<\infty\)。截断所得的前缀逐步增长为完整的串，
+且 \(N_u\uparrow N\)。前缀中的条件信息量递增到取值可数的完整串中的条件信息量。由熵的有限性，
+利用链式法则和 \(H(C_*\mid C_u,K,A)\to0\) 也可以得到这一点。在前述各界中取极限，
+即证得式~\eqref{l:sep:conditional-code} 至式~\eqref{l:sep:refinement-payment}。
+因而，停止论证并未预先假定无限过程的熵有限。
+
+最后，以检验成功前一刻的终止前缀为条件，令此时信号分布为 \(\nu\)。
+以 \(E_{\mathrm{pass}}\) 表示相应的对称体积事件，
+置 \(Q=\nu^{\otimes\ell}(\,\cdot\mid E_{\mathrm{pass}})\)。由对称性，
+各边缘分布相同，而第一个边缘分布恰好是记录检验通过这一结果后的信号分布。称它为 \(\mu_*\)。
+若 \(p=\nu^{\otimes\ell}(E_{\mathrm{pass}})\ge1/2\)，
+则由以乘积分布为参照的分解得到
+\[
+ D(Q\|\mu_*^{\otimes\ell})
+ =D(Q\|\nu^{\otimes\ell})-\ell D(\mu_*\|\nu)
+ \le\log(1/p)\le\log2.
+\]
+所有项均有限，因为 \(dQ/d\nu^{\otimes\ell}
+=\mathbf1_{E_{\mathrm{pass}}}/p\)。在整个条件分布下体积界都成立。
+这就证明了式~\eqref{l:sep:passing-tuple}。
+\end{proof}
+
+\subsection{等标签约束上的精确比较}
+
+使用引理~\ref{l:sep:localization} 中给定 \((K,A,C_*)\) 时的耦合，
+并抽取一个共用的 \(W\)，所用分布为学习器在给定 \((K,A)\) 时的核。
+每个 \((S_i,K,A,C_*,W)\) 都具有相应的真实信号边缘分布。记
+\[
+ h_f=h_{d-1}(S\mid K,C_*),\qquad
+ h_{\mathrm{mid}}=h_n(S\mid K,A,C_*),
+\]
+又令 \(D_{\mathrm{coup}}\le\log2\) 为式~\eqref{l:sep:passing-tuple} 中散度的平均值。
+沿用 Watanabe~\cite{Watanabe1960} 的术语，我们把元组分布相对于其边缘分布的乘积的散度称为总相关量。
+概率分布形式的表述及乘积分解见文献~\cite[第~5 节，式~(26) 和命题~5.1]{Austin2020}。
+
+给定 \((K,C_*)\) 后，按以下方式构造一个参照分布。先独立抽取 \(\ell\) 个点，
+它们服从分布 \(\mathcal L(S\mid K,C_*)\)，再抽取 \(X\) 的各行，
+使每行均为 \((\operatorname{col}D_{\mathbf s})^\perp\) 中的标准高斯向量。
+以 \(\mathcal E\) 表示实际耦合元组与矩阵 \(X_A\) 的联合分布相对于这一参照分布的平均相对熵。
+
+\Needspace{6\baselineskip} \begin{lemma}[元组比较]
+\label{l:sep:comparison}
+散度 \(\mathcal E\) 有限，并且
+\begin{align}
+ \mathcal E
+ &=I(X_A;C_*\mid S,K)
+   +q\{h_f-h_{\mathrm{mid}}+\mathbb E\log j_{X_A}(S)\}
+       \notag\\
+ &\quad-\frac{kq}{2}\log(2\pi)
+       -k\mathbb E\log\mathsf V(\mathbf S)+D_{\mathrm{coup}}.
+ \label{l:sep:comparison-identity}
+\end{align}
+此外，
+\begin{equation}
+ \ell I(S;W\mid K,C_*)\le b+\mathcal E.
+ \label{l:sep:message-sharing}
+\end{equation}
+\end{lemma}
+\begin{proof}
+我们先为这两个奇异分布找出一个共同的测度。令 \(\mathcal R\) 为元组与矩阵所在的环境空间中由下述条件确定的开区域。
+要求 \(D_{\mathbf s}\) 的秩为 \(q\)，\(X\) 的秩为 \(k\)，
+且 \(j_X(s_i)>0\) 对每个 \(i\) 都成立。在关联约束 \(XD_{\mathbf s}=0\) 上，
+令 \(\gamma_{\mathbf s}\) 为以该约束为条件的高斯矩阵分布。
+在环境空间的高斯分布下，\(XD_{\mathbf s}\) 在零点的密度为
+\[
+ \phi_{\mathbf s}=(2\pi)^{-kq/2}\mathsf V(\mathbf s)^{-k}.
+\]
+事实上，每一行的协方差矩阵均为 \(D_{\mathbf s}^{\mathsf T}D_{\mathbf s}\)。
+用 \(p_X\) 表示环境空间中的高斯矩阵密度。在正则关联集上，局部有限测度
+\begin{equation}
+ \sigma^{\otimes\ell}(d\mathbf s)\,
+       \phi_{\mathbf s}\,\gamma_{\mathbf s}(dX)
+ \label{l:sep:common-tuple-first}
+\end{equation}
+也可按以下方式表示其积分
+\begin{equation}
+ p_X(X)\,dX\,\sigma(ds_1)
+       \prod_{i=2}^{\ell}
+       \frac{\sigma_{X,Xs_1}(ds_i)}{j_X(s_i)}.
+ \label{l:sep:common-matrix-first}
+\end{equation}
+
+为验证这一等式，取连续检验函数 \(G(\mathbf s,X)\)，其支集为 \(\mathcal R\) 内的紧集。
+在它关于 \(\sigma^{\otimes\ell}(d\mathbf s)p_X(X)dX\) 的积分中，
+插入一个半径为 \(\varepsilon\) 的球的归一化示性函数，该球位于 \(\mathbb R^{kq}\) 中，
+在 \(XD_{\mathbf s}\) 处对该函数求值。先固定元组，
+则给定 \(XD_{\mathbf s}=Z\) 后的条件分布为将 \(\gamma_{\mathbf s}\) 平移 \(Z(D_{\mathbf s}^{\mathsf T}D_{\mathbf s})^{-1}D_{\mathbf s}^{\mathsf T}\) 所得的分布。
+这个平移和高斯像密度都在 \(Z=0\) 处连续变化。
+在该紧支集到元组空间的投影上，\(D_{\mathbf s}\) 的最小奇异值有正的下界，故像密度一致有界。
+由控制收敛定理得到式~\eqref{l:sep:common-tuple-first}。
+
+改用另一种次序，固定 \(X,s_1\)，
+将面积恒等式~\eqref{l:sep:area-disintegration} 分别用于 \(s_2,\ldots,s_\ell\)，
+所用的标签为 \(X(s_i-s_1)\)。零标签附近的仿射纤维由单位球面经连续变化的平移和缩放得到。在位于正则区域的紧支集上，
+它们的半径和 \(j_X(s_i)\) 均有正的下界，故 \(G\) 的纤维积分在零点连续且一致有界。
+对标签向量应用控制收敛定理得到式~\eqref{l:sep:common-matrix-first}。
+两个局部有限 Borel 测度在所有紧支集连续检验函数上的积分相等，故它们在正则集上相同。因此，
+在该集上对非负可测函数积分时等式也成立。这是正则区域上的恒等式，并未假定未加权关联测度的总质量有限。
+
+比较中的两个概率分布均赋予这个区域以全质量。对于参照分布，单点分布具有关于球面面积的密度，
+故独立抽取的元组中的各点几乎必然仿射无关。受约束的各行所在空间的维数为 \(d-q>k\)，且几乎必然行满秩。在约束下，
+所有点在行空间上的投影相同。该投影的范数严格小于一。事实上，若 \(s_1\) 属于行空间，
+则 \(\langle s_1,s_i-s_1\rangle=0\) 就给出 \(\langle s_1,s_i\rangle=1\)，
+从而必有 \(s_i=s_1\)，这与仿射秩为满秩相矛盾。对于实际分布，体积下界给出满仿射秩，
+而 \((S_1,X_A)\) 的真实边缘分布保证几乎必然行满秩且残差半径为正。由于各点在行空间上的投影相同，
+在该约束下各个 \(j_X(s_i)\) 相等。
+
+现在以 \((K,C_*)\) 为条件。将各变量与相应条件变量合在一起，对其联合分布取 Radon--Nikodym 导数，
+然后作测度分解，即可得到联合可测的密度版本。绝对连续性来自上述有限熵条件化以及耦合界。
+以 \(p_c\) 表示整个球面上的边缘密度，\(p_{1,X}\) 表示 \((S_1,X_A)\) 的真实分布关于 \(\sigma\otimes dX\) 的密度，\(p_{\mathrm{sl}}(\,\cdot\mid A)\) 表示条件切片密度。
+以 \(t(\mathbf s\mid A)\) 表示耦合关于这些切片边缘分布的乘积的密度。
+参照分布关于式~\eqref{l:sep:common-tuple-first} 中测度的密度为
+\[
+ \frac{\prod_{i=1}^{\ell}p_c(s_i)}{\phi_{\mathbf s}}.
+\]
+利用式~\eqref{l:sep:common-matrix-first} 可知，实际分布关于同一测度的密度为
+\[
+ \frac{p_{1,X}(s_1,X)}{p_X(X)}
+       \prod_{i=2}^{\ell}
+       \{p_{\mathrm{sl}}(s_i\mid A)j_X(s_i)\}\,
+       t(\mathbf s\mid A).
+\]
+这里 \(A=(X,Xs_1)\) 由 \(X,s_1\) 确定。在实际分布下，
+各个 \(p_c(S_i)\) 都几乎必然有限且为正，因为对 \(A\) 取平均后，每个坐标都具有该边缘分布。因此，
+这些密度确立了实际分布关于参照分布的绝对连续性，无须在两个奇异分布之间任意转移零测集。
+
+第一个坐标对对数比期望的贡献为
+\begin{align*}
+ \mathbb E\log\frac{p_{1,X}(S_1,X_A)}
+                         {p_X(X_A)p_c(S_1)}
+ &=I(S;X_A\mid K,C_*)+I(X_A;C_*\mid K)\\
+ &=I(X_A;C_*\mid S,K).
+\end{align*}
+最后一个等号用到了进入该块时 \(X_A\) 独立于 \((S,K)\)。
+其余 \(q\) 个坐标中的每一个都贡献 \(h_f-h_{\mathrm{mid}}+\mathbb E\log j_{X_A}(S)\)。
+项 \(\log\phi_{\mathbf S}\) 的贡献为 \(-\tfrac{kq}{2}\log(2\pi)-k\mathbb E\log\mathsf V\)，
+而 \(\log t\) 的贡献为 \(D_{\mathrm{coup}}\)。这些对数积分都是有限的。
+由于 \(H(K,C_*)<\infty\)，信号和切片的对数密度可积。
+第一个坐标对应的散度至多为 \(H(C_*\mid K)\)，雅可比保留其原来的真实边缘分布，并且
+\[
+ q(\log\eta+\log r_*)\le\log\mathsf V(\mathbf S)\le q\log2
+\]
+其中 \(\mathbb E[-\log r_*]<\infty\)。由耦合的散度有限及通常的负部上界 \(1/e\)，
+耦合的对数似然可积。现在取对数比即证得式~\eqref{l:sep:comparison-identity}。
+
+由数据处理不等式，可以舍去 \(X_A\)。
+元组分布相对于其在给定 \((K,C_*)\) 后的条件边缘分布的乘积的散度至多为 \(\mathcal E\)。
+加入 \(W\)，并在上述参照分布中加入一个在给定 \((K,C_*)\) 后条件独立的 \(W\) 的副本，
+散度至多增加 \(H(W\mid K,C_*)\le b\)。在给定 \(W\) 后分解同一个有限散度，得到
+\[
+ \ell I(S;W\mid K,C_*)+
+ \mathbb E D\!\left(
+    \mathcal L(\mathbf S\mid K,C_*,W)
+    \middle\|
+    \mathcal L(S\mid K,C_*,W)^{\otimes\ell}\right).
+\]
+在引理之前已经说明各个信号与消息的联合边缘分布相同，因而第一项是同一信息量的 \(\ell\) 倍。第二项非负。
+这就证明了式~\eqref{l:sep:message-sharing}。
+\end{proof}
+
+\subsection{抵消与迭代}
+
+置 \(K_+=(K,C_*,W)\)，现在令 \(B\) 为相对于 \(K_+\) 新抽取的块。记
+\[
+ h_+=h_n(S\mid K_+,B),\qquad
+ \Lambda_+=\Lambda+a\mathbb E N.
+\]
+由熵恒等式~\eqref{l:sep:entropy-slicing} 得
+\begin{align*}
+ h_+&=h_f-I(S;W\mid K,C_*)-h(Y_B\mid X_B,K_+)
+                         +\mathbb E\log j_{X_B}(S),\\
+ h_{\mathrm{mid}}-h_f-\mathbb E\log j_{X_A}(S)
+   &=-h(Y_A\mid X_A,K,C_*)-I(S;X_A\mid K,C_*).
+\end{align*}
+雅可比的期望相同，因为在未取条件时，每个矩阵均服从标准高斯分布，且独立于均匀分布的信号。
+从 \(h_{\mathrm{mid}}\) 中减去第一个恒等式，
+再使用式~\eqref{l:sep:comparison-identity} 和式~\eqref{l:sep:message-sharing}。
+中间熵与整个球面上的熵之差的系数为 \(1-q/\ell=1/\ell\)。由链式法则以及进入该块时的独立性得
+\[
+ I(X_A;C_*\mid S,K)-I(S;X_A\mid K,C_*)
+       =I(X_A;C_*\mid K).
+\]
+所得不等式为
+\begin{align}
+ h_{\mathrm{mid}}-h_+
+ &\le h(Y_B\mid X_B,K_+)
+       -\frac{h(Y_A\mid X_A,K,C_*)}{\ell}
+       -\frac{kq}{2\ell}\log(2\pi) \notag\\
+ &\quad-\frac{k}{\ell}\mathbb E\log\mathsf V(\mathbf S)
+       +\frac{I(X_A;C_*\mid K)+b+D_{\mathrm{coup}}}{\ell}.
+ \label{l:sep:entropy-comparison}
+\end{align}
+特别地，选择实际样本行留下了显式代价 \(I(X_A;C_*\mid K)\)。选定后，这些行就不再视为新抽取的。
+
+令 \(z_*\) 为解码得到的最终中心。将新抽取的标签的分布与 \(N(X_Bz_*,r_*^2I_k)\) 作比较。
+由于 \(X_B\) 独立于 \((S,K_+)\) 且 \(\|S-z_*\|\le r_*\)，有
+\[
+ h(Y_B\mid X_B,K_+)
+ \le k\mathbb E\log r_*+\frac{k}{2}\log(2\pi e).
+\]
+结合 \(\log\mathsf V\ge q(\log\eta+\log r_*)\) 可知，
+式~\eqref{l:sep:entropy-comparison} 中依赖于尺度的各项之和至多为
+\[
+ k\mathbb E\log r_*-\frac{kq}{\ell}\mathbb E\log r_*+O_a(k)
+ =\frac{k}{\ell}\mathbb E\log r_*+O_a(k)\le O_a(k).
+\]
+余下的系数为正，且 \(\log r_*\le0\)。对于实际标签，有
+\[
+ -h(Y_A\mid X_A,K,C_*)
+ \le-h(Y_A\mid X_A,K)+H(C_*\mid K),\qquad
+ I(X_A;C_*\mid K)\le H(C_*\mid K).
+\]
+应用引理~\ref{l:sep:information} 和式~\eqref{l:sep:ambient-code}。
+由于 \(\ell\ge d/32\) 在 \(d\) 充分大时成立，当 \(b\le d^2\) 时，得到
+\begin{equation}
+ h_{\mathrm{mid}}-h_+
+ \le C_a d+\frac{C'}d(P+d\Lambda)+C_a\mathbb E N.
+ \label{l:sep:one-block}
+\end{equation}
+
+\Needspace{6\baselineskip} \begin{proposition}[受控时限内的递推关系]
+\label{l:sep:recurrence}
+设发出的消息至多取 \(e^b\) 个值，其中 \(b\le d^2\)。对上述局部化更新，
+存在绝对常数 \(\gamma,C_1,C_2>0\) 使得
+\begin{equation}
+ P_++\gamma d\Lambda_+
+ \le(1+C_1/d)(P+\gamma d\Lambda)+C_2d.
+ \label{l:sep:recurrence-formula}
+\end{equation}
+从半径为一且初始信息独立于信号的情形出发，经过 \(m\le d\) 个块后，若每条消息至多取 \(e^{d^2}\) 个值，则
+\begin{equation}
+ P_m+\gamma d\Lambda_m\le C d(m+1),\qquad
+ I(S;K_m)\le C d(m+1).
+ \label{l:sep:horizon}
+\end{equation}
+\end{proposition}
+\begin{proof}
+由定义，\(P_+=P_{\mathrm{mid}}+h_{\mathrm{mid}}-h_+\)。
+结合式~\eqref{l:sep:refinement-payment} 和式~\eqref{l:sep:one-block}，
+取 \(\gamma=\delta/2\)。当 \(d\) 充分大时，
+系数 \(-\delta da+C_a+\gamma da\)（对应于 \(\mathbb E N\)）非正。
+项 \(u_d=O(\log d)\) 可吸收到 \(C_2d\) 中。由于 \(P,\Lambda\ge0\)，
+余项 \(C'(P+d\Lambda)/d\) 以 \((C_1/d)(P+\gamma d\Lambda)\) 为上界。
+这就证明了式~\eqref{l:sep:recurrence-formula}。
+
+每段新记录均取值可数，熵有限，指定了新的包含信号的球，且 \(\Lambda_+<\infty\)。
+因此可以在后续各步生成新的矩阵并重复这一构造。从 \(P_0=O(d)\) 和 \(\Lambda_0=0\) 出发，
+迭代 \(m\le d\) 步，所得乘子为 \((1+C_1/d)^m\le e^{C_1}\)。
+这就证明了式~\eqref{l:sep:horizon} 中的势函数界。
+再由引理~\ref{l:sep:information} 得到信息量界。这里没有对块数不受限制的情况断言线性增长。
+\end{proof}
+
+\subsection{全部精度范围}
+
+\Needspace{6\baselineskip} \begin{theorem}[利用分离元组局部化得到的样本量界]
+\label{l:sep:theorem}
+设 \(M(d)=o(d^2)\) 取整数值，且 \(0<\epsilon(d)\le1/10\)。
+对于第~\ref{l:model} 节中的任意学习器，若在球面均匀分布下按角精度标准取得成功的概率至少为 \(2/3\)，则必有
+\[
+ T(d)\ge c\,d\log(1/\epsilon(d))
+\]
+此式对一切充分大的 \(d\) 成立，其中 \(c>0\) 为绝对常数。使结论最终成立的维数阈值可以依赖于存储量序列。
+若对每个固定信号的成功概率均至少为 \(2/3\)，则取平均即得同样的结论。
+\end{theorem}
+\begin{proof}
+置 \(L=\log(1/\epsilon)\)。对规则所用的共享随机性的几乎每个实现，
+引理~\ref{l:borel} 和引理~\ref{l:prior-ac} 给出在均匀先验下产生相同试验的 Borel 规则。
+下文各界均为该条件成功概率的数值界，所用常数与具体实现无关，故可对这些界取平均。无须联合选取一族 Borel 版本。
+共享随机性和初始状态组成的整体独立于信号及样本行，这保证对共享随机性的几乎每个取值，都能得到所需的独立于信号的初始记录。
+
+先说明为什么限制在 \(m\le d\) 就足够了。
+角半径为 \(\epsilon\) 的球冠的均匀质量至多为 \((2\epsilon)^{d-1}\)。例如，
+在用极坐标表示的面积之比中，分子至多为 \(\epsilon^{d-1}/(d-1)\)，
+分母则至少为 \((\pi/3)(\sqrt3/2)^{d-2}\)。当 \(d\) 充分大时便得到所述的界。
+终止时间与状态组成的数对至多有 \((T+1)2^M\) 个。对于每个数对，按其用新随机性生成输出的固定分布积分，
+所贡献的量至多为一个球冠的质量，即使在乘以到达这一对的概率之前也是如此。求和并对共享随机性取平均，得到
+\begin{equation}
+ (d-1)L\le M\log2+\log(T+1)+(d-1)\log2+\log(3/2).
+ \label{l:sep:output-count}
+\end{equation}
+在满足 \(T<dL\) 的指标处，有 \(\log(T+1)\le\log(d+1)+L\)。由于 \(M=o(d^2)\)，
+式~\eqref{l:sep:output-count} 推出沿这些指标有 \(L=o(d)\)。另外，最终有
+\[
+ b=\log((T+2)2^M)\le d^2
+\]
+而将样本量补齐为 \(k\) 的倍数以后，最终有
+\[
+ m=\lceil T/k\rceil\le 32L+1=o(d)\le d
+\]
+因此，所有可能的短时运行都在已经证明的时限内。
+
+在满足 \(T\ge dL\) 的指标处，取常数为一就有所述结论。对其余所有指标，刚才得到的时限界与宽度界最终适用。
+若程序提前停止，就保留终止状态和停止序号以补齐程序，此后忽略后续观测和为补齐最后一个块而添加的所有样本。在各块的边界处，
+程序的状态是一条至多有 \(e^b\) 个取值的消息。扩充记录保留了先前的所有辅助串，但学习器只使用自己的状态。
+后续各矩阵仍是新抽取的，因此可以应用命题~\ref{l:sep:recurrence}，
+其中 \(m=\lceil T/k\rceil\le d\)。对每个共享种子，
+有 \(I(S;K_m)\le C_0d(m+1)\)，其中 \(C_0\) 是绝对常数。
+
+令 \(\pi\) 为该种子下的成功概率。输出使用 \(K_m\) 中包含的信息和新的随机性。
+在输出的边缘分布与信号的均匀分布的乘积分布下，成功概率至多为 \((2\epsilon)^{d-1}\)。
+由数据处理不等式和式~\eqref{l:binary} 得
+\[
+ I(S;K_m)\ge
+ \pi(d-1)\log\frac1{2\epsilon}-\log2.
+\]
+将两个界结合，得到关于 \(\pi\) 的数值不等式。对共享种子取平均后，\(\pi\) 被原来的成功概率取代，
+该概率至少为 \(2/3\)。因此存在绝对常数 \(L_0,c_0>0\)，只要 \(L\ge L_0\)，就有
+\[
+ c_0dL\le C_0d(m+1)\le C_0d(T/k+2),
+\]
+故 \(T\ge k(c_0L/C_0-2)\)。取 \(L_1=\max\{L_0,4C_0/c_0\}\)。
+由于 \(k\ge d/32\)，可得
+\[
+ T\ge \frac{c_0}{64C_0}\,dL\qquad(L\ge L_1).
+\]
+当 \(L<L_1\) 时，引理~\ref{l:caps-endpoint} 中局部的全数据终点估计给出 \(T>d/4\)，
+故 \(T\ge dL/(4L_1)\)。取这些绝对常数和一的最小值，就适用于一切允许的精度序列，包括不单调的序列。
+\end{proof}
+
+\Needspace{6\baselineskip} \begin{remark}[样本量次线性时成功概率趋于零]利用全部数据的计算还给出一个更强的小样本结论。
+当 \(0\le T\le d-3\) 时，披露全部 \(T\) 个样本行及其标签。
+与引理~\ref{l:caps-endpoint} 中一样，信号的条件分布在半径为 \(R\) 的残差球面上均匀，
+且 \(\Pr\{R<1/2\}\le4T/(3d)\)。在 \(R\ge1/2\) 上，
+与该球面相交的半径为 \(\epsilon\) 的误差球包含在一个弦长半径为 \(2\epsilon\) 的球冠内，
+其中心取为交集中的一点。当 \(\epsilon\le1/10\) 时，
+该球冠的极角至多为 \(\theta_0=2\arcsin(1/5)\)。由于 \(\sin\theta_0<2/5\)，
+由极坐标积分可知，其条件质量至多为
+\[
+ \frac{\int_0^{\theta_0}\sin^{d-T-2}\theta\,d\theta}
+      {\int_0^\pi\sin^{d-T-2}\theta\,d\theta}
+ \le C\left(\frac4{5\sqrt3}\right)^{d-T-2}.
+\]
+因此，对任意基于这些数据及独立随机性的估计，其成功概率至多为
+\[
+ \frac{4T}{3d}+C\left(\frac4{5\sqrt3}\right)^{d-T-2}.
+\]
+当 \(T=o(d)\) 时，这个界趋于零，且对 \(0<\epsilon\le1/10\) 一致成立，因而对提前停止的有限状态学习器同样适用。
+\end{remark}

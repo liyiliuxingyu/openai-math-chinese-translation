@@ -1,0 +1,402 @@
+\section{具有熵平衡性质的球面网格}
+\label{l:grid:section}
+
+这一论证在每个样本块结束后都记录一个包含信号的单元。块结束时的存储状态可能使后验分布集中在该单元内部。为此，
+我们根据新的后验分布选取一个更细的单元，并把它的完整标签纳入分析所用的历史。单元尺度的缩小抵偿了这一额外信息的代价。
+再用投影估计控制块内获得的其余信息量。
+
+使用独立的点以及到它们逐次生成的仿射包的距离的倒数，
+与 Sharan、Sidford 和 Valiant 的投影方法~\cite[第~7 节，引理~12]{SSV2019} 有关。
+我们对精确高斯标签证明这里所用的估计。以下选取单元时在所有更细的层上求全局最大值，选出的层未必是沿网格逐层考察时的停止时间。
+
+采用第~\ref{l:model} 节关于信息量的约定，并在微分熵有限时用 $h$ 表示它。
+令 $\sigma$ 为 $S^{d-1}$ 上的均匀概率测度，取 $d$ 大于某个绝对常数。置
+\begin{equation}\label{l:grid:parameters}
+ k=p=\lfloor d/8\rfloor,\qquad q=d/2,\qquad \bar q=q+2.
+\end{equation}
+特别地，$q<d-1$ 且 $q-(p-1)-k$ 是 $d$ 的一个正常数倍。$C$ 表示可增大的正绝对常数。
+
+由引理~\ref{l:caps-endpoint} 中的球冠估计，对 $z\in S^{d-1}$ 及 $r>0$，有
+\begin{equation}\label{l:grid:cap}
+ \sigma(B(z,r))\le r^{d-1},
+\end{equation}
+其中 $B(z,r)$ 为欧氏闭球。
+
+对每个整数 $j\ge0$，令 $\delta_j=2^{-j}$，
+将 $\mathbb R^d$ 划分成边长为 $\delta_j/\sqrt d$ 的半开立方体，每层均采用同一个原点。
+各层的划分逐层嵌套。以 $Q_j(s)$ 表示包含 $s$ 的唯一立方体。它的直径为 $\delta_j$，
+故应用式~\eqref{l:grid:cap}，以它与球面交集中的任一点为中心，得到
+\begin{equation}\label{l:grid:cell-mass}
+ \sigma(Q_j(s))\le 2^{-(d-1)j}.
+\end{equation}
+至多有 $(C2^j)^d$ 个第 $j$ 层立方体与球面相交。事实上，
+它们的并包含在半径为 $1+\delta_j\le2$ 的球内，且它们的内部两两不交。
+单位球体积 $v_d$ 满足 $v_d\le(2\pi e/d)^{d/2}$，
+这只需将 $e^{-\|x\|^2/2}$ 在半径为 $\sqrt d$ 的球上积分，再与其在全空间上的高斯积分进行比较。
+现在用半径为二的球的体积除以立方体的体积，即得所述的个数上界。
+
+\Needspace{6\baselineskip} \begin{lemma}[计入标签代价的细分]
+\label{l:grid:refinement}
+令 $S\sim\sigma$，并设 $G,W$ 为取值可数的离散变量，满足 $H(G,W)<\infty$。
+设 $G$ 确定了整数 $a\ge0$ 和一个第 $a$ 层立方体，该立方体几乎必然包含 $S$，
+且 $\mathbb E a<\infty$。对每个以正概率出现的数对 $(g,w)$，
+置 $\mu=\mathcal L(S\mid G=g,W=w)$。对 $\mu$-几乎所有的 $s$，定义
+\[
+ J(s)=\max_{j\ge a}
+ \bigl\{\log\mu(Q_j(s))+q(j-a)\log2\bigr\},
+\]
+令 $b(s)$ 为达到这个最大值的最小层数。在联合分布下定义
+\[
+ N=\lfloor J(S)/d\rfloor,\qquad Z=(b(S),Q_{b(S)}(S)).
+\]
+这些选择可测且几乎必然有限。它们满足 $\mathbb E b<\infty$、$H(G,W,Z)<\infty$，并且
+\begin{align}
+ 0\le N&\le b-a,\label{l:grid:level-bound}\\
+ \mathbb E J
+ &\le-H(Z\mid G,W)+H(b\mid G,W)
+       +q(\log2)\mathbb E(b-a),\label{l:grid:label-charge}\\
+ H(b\mid G,W)+H(N\mid G,W)
+ &\le2\bigl(1+\mathbb E(b-a)\bigr)\log2.
+ \label{l:grid:level-entropies}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+固定 $(g,w)$，设其出现概率为 $P_{g,w}>0$。取条件得到 $\mu\le\sigma/P_{g,w}$。
+除去一个 $\mu$-零测集后，所有单元 $Q_j(s)$ 都有正的 $\mu$-质量。事实上，每层至多有可数多个单元，
+而对各层的零测集取可数并仍为零测集。在这个零测集上任意选取即可。在其余点处，第 $a$ 层的得分为零，
+由式~\eqref{l:grid:cell-mass} 知第 $j$ 层得分不超过
+\[
+ \log(1/P_{g,w})-(d-1-q)j\log2-qa\log2.
+\]
+这个上界趋于 $-\infty$，且关于 $s$ 一致。因此最大值可以达到，又因为得分可测并以整数为指标，
+达到最大值的最小指标也是可测的。在最大化点处得分非负，还可推出
+\[
+ (d-1-q)b\log2\le\log(1/P_{g,w}).
+\]
+取平均即证得 $\mathbb E b<\infty$。由于 $\log\mu(Q_b(S))\le0$，
+有 $J\le q(b-a)\log2\le d(b-a)$，这就证明了式~\eqref{l:grid:level-bound}。
+
+对均值有限的非负整数值变量 $V$，考虑相对于概率质量序列 $2^{-i-1}$ 的相对熵，可得
+\[
+ H(V)\le(1+\mathbb E V)\log2.
+\]
+在给定条件下，将此结果用于 $b-a$ 和 $N$。由于 $a$ 的值由 $G$ 确定，
+故 $H(b\mid G,W)=H(b-a\mid G,W)$。
+此外，$\mathbb E N\le\mathbb E(b-a)$。
+这就证明了式~\eqref{l:grid:level-entropies}。给定 $b=j$，
+单元标签至多有 $(C2^j)^d$ 种可能。
+因此 $H(Q_b(S)\mid G,W,b)\le d\log C+d(\log2)\mathbb E b$，
+且 $H(G,W,Z)$ 有限。
+
+还需计入选中的单元标签的代价。固定 $g,w$ 和一个条件概率为正的取值 $b=j$。
+将作出这一选择后的 $Q_j(S)$ 的条件分布与第 $j$ 层各单元在 $\mu$ 下的概率作比较。由相对熵的非负性得
+\[
+ \mathbb E[\log\mu(Q_j(S))\mid g,w,b=j]
+ \le-H(Q_j(S)\mid g,w,b=j).
+\]
+对此不等式取平均，再利用 $J$ 的定义式即得式~\eqref{l:grid:label-charge}。此论证以选中的层为条件，
+没有利用该层的任何停止时间性质。
+\end{proof}
+
+下一个引理度量从一个块获得的信息量。在按 $N$ 分组之前，其后验分布可能并不正则。状态字母表代价中的因子 $1/p$ 来自 $p$ 阶投影矩。
+
+\Needspace{6\baselineskip} \begin{lemma}[网格单元内获得的信息量]
+\label{l:grid:block}
+设 $S\sim\sigma$。令 $G$ 取值可数，且 $H(G)<\infty$。
+假设它确定了整数 $a\ge0$ 和一个第 $a$ 层的立方体，该立方体包含 $S$，
+并且 $\mathbb E a<\infty$。独立于 $(S,G)$，抽取标准高斯 $k$ 行 $d$ 列矩阵 $A$。
+给定 $(A,AS,G)$，由一个可测概率核生成 $W$，其可能取值至多有 $e^m$ 个，这对每个 $G=g$ 都成立，
+其中 $m\ge0$。仿照前述定义构造 $J,N$，所用变量为 $(G,W)$，
+见引理~\ref{l:grid:refinement}。则有
+\begin{equation}\label{l:grid:block-bound}
+ I(S;W\mid G)\le Cd+\frac mp+\mathbb E J+H(N\mid G,W).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+这里 $H(G,W)\le H(G)+m<\infty$，故可应用细分引理。我们先使用一个新抽取的高斯矩阵，
+对每一类给出投影密度的上界。然后，将经由 $W$ 选出的实际矩阵的分布与这一新抽取矩阵的分布作比较。
+
+固定以正概率出现的 $g,w,n$。置
+\[
+ \alpha=\mathbb P(N=n\mid g,w),\qquad
+ \mu_n=\mathcal L(S\mid g,w,n),\qquad \delta=2^{-a}.
+\]
+若一个第 $j$ 层立方体的 $\mu_n$-质量为正，则其中存在一个属于该类的点，满足 $J<(n+1)d$。
+由于该层的得分至多为 $J$，且 $\mu_n\le\mu/\alpha$，可得
+\begin{equation}\label{l:grid:class-cell}
+ \mu_n(Q_j)\le\alpha^{-1}e^{(n+1)d}(2^{a-j})^q
+ \qquad(j\ge a).
+\end{equation}
+对 $0<t\le1$，取 $j\ge a$ 满足 $t\delta/2\le\delta_j\le t\delta$。
+半径为 $t\delta$ 的球至多与 $C^d$ 个这样的立方体相交。事实上，
+这些立方体的并包含在一个半径为 $2t\delta$ 的球内，上文的体积估计消去了立方体体积倒数中的因子 $d^{d/2}$。
+因此由式~\eqref{l:grid:class-cell} 可知，
+这个球的质量至多为 $C^de^{(n+1)d}\alpha^{-1}t^q$。
+
+令 $V$ 为任意仿射平面，其维数为 $r\le p-1$。
+当前的第 $a$ 层立方体在 $V$ 上的投影包含在平面内半径为 $\delta$ 的一个球中。借助极大分离集，
+至多用 $(1+2/t)^r$ 个半径为 $t\delta$ 的球就能覆盖这个球。
+当前立方体中与所给平面相距至多 $t\delta$ 的点（这里平面为 $V$）就落在环境空间中相应的半径为 $2t\delta$ 的球内。
+当 $t\le1/2$ 时应用球质量估计，当 $t>1/2$ 时增大 $C$ 并利用总质量为一。由此得到
+\begin{equation}\label{l:grid:tube}
+ \mu_n\{u:\operatorname{dist}(u,V)\le t\delta\}
+ \le C^de^{(n+1)d}\alpha^{-1}t^{q-r}
+ \qquad(0<t\le1).
+\end{equation}
+特别地，每个这样的平面的质量均为零。对 $(\delta/\operatorname{dist}(u,V))^k$ 应用分层积分公式得到
+\begin{equation}\label{l:grid:negative-moment}
+ \int\operatorname{dist}(u,V)^{-k}\,d\mu_n(u)
+ \le\delta^{-k}C^de^{(n+1)d}\alpha^{-1}.
+\end{equation}
+事实上，这一积分乘以 $\delta^k$ 后至多为 $1+Kk/(q-r-k)$，
+其中 $K=C^de^{(n+1)d}/\alpha$，且 $q-r-k$ 是 $d$ 的一个正常数倍。
+
+固定任意 $s\in S^{d-1}$，独立抽取 $U_1,\ldots,U_p$，分布均为 $\mu_n$。
+令 $\Gamma_s$ 为向量 $U_i-s$ 的 Gram 矩阵。由 Gram--Schmidt 正交化，
+其行列式等于各个 $U_i$ 到 $s+\operatorname{span}\{U_h-s:h<i\}$ 的距离的平方之积。
+这些平面的维数至多为 $p-1$，由式~\eqref{l:grid:tube} 知这些距离几乎必然为正。
+利用式~\eqref{l:grid:negative-moment} 逐次积分可得
+\begin{equation}\label{l:grid:gram-moment}
+ \int(\det\Gamma_s)^{-k/2}\,d\mu_n^{\otimes p}
+ \le\bigl(\delta^{-k}C^de^{(n+1)d}\alpha^{-1}\bigr)^p.
+\end{equation}
+在此估计中，中心 $s$ 是固定的，无须服从分布 $\mu_n$。
+
+下面将这个体积倒数界转化为对相应类别的投影密度的 $p$ 阶矩估计。利用这个矩可在实际矩阵分布下控制该密度对数的平均值。
+由相对熵比较，至多花费 $m/p$ 就能计入经由 $W$ 作出选择的代价。
+
+令 $\phi_\eta$ 为 $N(0,\eta^2I_k)$ 的密度，并定义
+\[
+ \rho_\eta(A,y)=\int\phi_\eta(y-Au)\,d\mu_n(u).
+\]
+以 $\gamma_k$ 表示标准高斯 $k$ 行 $d$ 列矩阵的分布。
+对新抽取的 $\widetilde A\sim\gamma_k$，展开 $p$ 次幂得到
+\begin{equation}\label{l:grid:mollified-moment}
+ \mathbb E_{\widetilde A}
+       \rho_\eta(\widetilde A,\widetilde A s)^p
+ =(2\pi)^{-kp/2}\int
+       \det(\Gamma_s+\eta^2I_p)^{-k/2}\,d\mu_n^{\otimes p}.
+\end{equation}
+对每行，投影差向量的协方差矩阵为 $\Gamma_s$。加上 $p$ 个相互独立的光滑化高斯变量后，
+协方差矩阵增加 $\eta^2I_p$。在零点处计算其密度，再对相互独立的各行取乘积，就证明了这个恒等式。
+右端由式~\eqref{l:grid:gram-moment} 控制。
+
+下面选取一个密度版本，使其既在真实标签所对应的对角线上有效，也在实际选出的样本行的分布下有效。将球面均匀测度投影到 $k<d$ 个坐标上，所得密度为
+\[
+ \frac{\Gamma(d/2)}{\pi^{k/2}\Gamma((d-k)/2)}
+ (1-\|y\|^2)^{(d-k-2)/2}\mathbf1_{\{\|y\|<1\}}.
+\]
+为使论证完整，将均匀球面点写成归一化的标准高斯向量。其前 $k$ 个坐标的长度平方为比值 $X/(X+X')$，
+其中两个变量彼此独立，分别服从自由度为 $k$ 和 $d-k$ 的卡方分布。在它们的伽马密度中作变量替换，
+便得到参数为 $k/2,(d-k)/2$ 的贝塔密度。相应方向均匀分布且独立。利用极坐标即得所列密度。
+施行旋转和一个可逆的值域变换，就证明了对每个秩为 $k$ 的线性映射均有绝对连续性。
+对 $\sigma$ 成立的该性质也传递到满足 $\mu_n\ll\sigma$ 的分布上。
+
+因此，考虑 $(\widetilde A,\widetilde A U)$ 的分布，
+其中 $U\sim\mu_n$ 独立于 $\widetilde A$。该分布具有密度 $\rho_0$，
+其参照测度为 $\gamma_k(dA)\,dy$。函数 $\rho_\eta$ 收敛到 $\rho_0$，
+收敛是在这一联合 $L^1$ 空间中而言的。事实上，对几乎所有 $A$，利用其条件密度在 $L^1(dy)$ 中的平移连续性，
+并对高斯平移取平均。误差至多为二，所以可用控制收敛定理对 $A$ 取平均。选取一个序列 $\eta_j\downarrow0$，
+使得沿这一序列也有几乎处处收敛，并且处处定义
+\[
+ \rho(A,y)=\liminf_{j\to\infty}\rho_{\eta_j}(A,y).
+\]
+这是 $\rho_0$ 的一个版本。选取序列时没有指定 $s$ 的值。
+由于式~\eqref{l:grid:mollified-moment} 对每个固定的 $s$ 都有上述界，由 Fatou 引理，
+对这同一个版本以及每个固定的 $s$，有
+\begin{equation}\label{l:grid:diagonal-moment}
+ \left(\mathbb E_{\widetilde A}
+       \rho(\widetilde A,\widetilde A s)^p\right)^{1/p}
+ \le\delta^{-k}C^de^{(n+1)d}\alpha^{-1}.
+\end{equation}
+三元组 $(g,w,n)$ 只有可数多个，故可对每个出现的三元组作此构造。给定某个这样的三元组，
+实际矩阵的分布关于 $\gamma_k$ 绝对连续。此外，对几乎每个这样的矩阵，信号的条件分布关于 $\sigma$ 绝对连续，
+因为以离散事件 $W=w,N=n$ 为条件，只是对进入该块之前的分布重新加权。因此，
+它在满秩矩阵下的像具有 Lebesgue 密度。于是，
+矩阵及其标签的实际联合分布关于 $\gamma_k(dA)\,dy$ 绝对连续。特别地，在这一实际分布下取期望时，
+所选的版本 $\rho$ 仍然有效。
+
+新抽取矩阵的投影估计已经得到。为将其转化为信息量的界，置 $Y=AS$。
+利用新抽取矩阵的独立性和条件 Markov 性质 $S\longrightarrow Y\longrightarrow W$（条件为 $(A,G)$），
+得到
+\begin{align}
+ I(S;W\mid G)
+ &=I(Y;W\mid A,G)-I(A;S\mid G,W)\notag\\
+ &=h(Y\mid A,G)-h(Y\mid A,G,W)-I(A;S\mid G,W).
+ \label{l:grid:information-identity}
+\end{align}
+第一行是按两种次序展开 $I(S;A,W\mid G)$ 得到的。
+由此还可知 $I(A;S\mid G,W)\le I(S;W\mid A,G)\le m$。
+
+此论证中的所有微分熵均有限，包括以 $N$ 为条件后的微分熵。下面给出所需的可积性细节。由于 $d-k\ge2$，
+上文列出的坐标密度以一个依赖于 $d,k$ 的有限常数为上界。对秩为 $k$ 的矩阵，
+相应的界要乘以 $(\det AA^{\mathsf T})^{-1/2}$。对高斯行作 Gram--Schmidt 正交化，
+可将这个行列式写成各个残差长度的平方之积，每个平方都服从卡方分布，由相应的伽马密度可知其对数的绝对值可积。
+因此 $\mathbb E|\log\det AA^{\mathsf T}|<\infty$。给定 $G=g$，
+信号密度的上界为 $1/\mathbb P(G=g)$，这里以 $\sigma$ 为参照，而该上界的对数的期望为 $H(G)$。
+再以 $(W,N)$ 为条件，标签的条件密度至多乘以 $1/\mathbb P(W=w,N=n\mid A,G)$，
+此因子的对数的期望为 $H(W,N\mid A,G)\le H(W,N\mid G)<\infty$。
+这些事实控制了各个标签密度的对数的正部。为控制其负部，将它们与一个固定的标准高斯标签密度作比较。对两个密度 $f,g$，有
+\[
+ \int_{\{f<g\}} f\log(g/f)\le 1/e,
+\]
+这是因为 $t\log(1/t)\le1/e$ 对 $0\le t\le1$ 成立。剩下的高斯对数项可积，
+因为 $\mathbb E\|Y\|^2=k$。这就证明了所述的有限性，并说明上述熵恒等式成立。
+
+令 $c_G$ 为当前立方体的一个指定顶点，则 $\|S-c_G\|\le\delta=2^{-a}$。
+将标签的条件密度与 $N(Ac_G,\delta^2I_k)$ 的密度进行比较，
+并利用 $A$ 的独立性得到 $\mathbb E[\|A(S-c_G)\|^2\mid G]\le k\delta^2$，从而有
+\begin{equation}\label{l:grid:upper-entropy}
+ h(Y\mid A,G)\le k\mathbb E\log\delta+Ck.
+\end{equation}
+对于式~\eqref{l:grid:information-identity} 中的另外两项，先以 $N$ 为条件。在取此条件后，
+微分熵不会增大，且由于 $N$ 由 $(S,G,W)$ 确定，有
+\[
+ I(A;S\mid G,W)=I(A;N\mid G,W)+I(A;S\mid G,W,N).
+\]
+后一个条件互信息是从 $\mathcal L(S\mid A,G,W,N)$ 到其边缘分布 $\mu_N$ 的散度的平均值。
+对映射 $s\mapsto As$ 应用数据处理不等式，再使用两个标签密度之间相对熵的定义，得到
+\begin{align*}
+ &h(Y\mid A,G,W,N)+I(A;S\mid G,W,N)\\
+ &\quad\ge h(Y\mid A,G,W,N)
+  +\mathbb E D\!\left(\mathcal L(Y\mid A,G,W,N)
+       \,\middle\|\,\rho_{G,W,N}(A,y)\,dy\right)\\
+ &\quad=-\mathbb E\log\rho_{G,W,N}(A,AS).
+\end{align*}
+结合前面取条件和使用链式法则得到的不等式，这就证明了
+\begin{equation}\label{l:grid:lower-bracket}
+ h(Y\mid A,G,W)+I(A;S\mid G,W)
+ \ge-\mathbb E\log\rho_{G,W,N}(A,AS).
+\end{equation}
+这里比较的量均有限。条件互信息至多为 $m$，而真实密度的对数已证可积。对投影后的密度之比的对数，
+由同一 $1/e$ 上界知其负部可积，由数据处理不等式知其正部的积分有限。
+
+若 $P\ll P_0$ 且 $f\ge0$，则考虑相对于密度正比于 $f^p$ 的概率分布的相对熵，可得
+\begin{equation}\label{l:grid:entropy-tilt}
+ \mathbb E_P\log f\le
+ \frac1p\left(D(P\|P_0)+\log\mathbb E_{P_0}f^p\right).
+\end{equation}
+只要左端有定义且右端有限，对 $\log f$ 作截断就能证明此形式的不等式。在当前应用中，上一段已经给出了可积性。
+应用式~\eqref{l:grid:entropy-tilt}，所取条件为 $(s,g,w,n)$，所考察的分布为实际矩阵分布，
+取 $P_0=\gamma_k$ 和 $f(A)=\rho_{g,w,n}(A,As)$。
+这里 $n$ 的值已由 $(s,g,w)$ 确定，而在得到 $W$ 之前，矩阵独立于 $(S,G)$。因此，这一比较中的平均散度为
+\[
+ I(A;W\mid S,G)\le H(W\mid G)\le m.
+\]
+而 $-\log\alpha$ 的平均值为 $H(N\mid G,W)$。
+将式~\eqref{l:grid:diagonal-moment} 代入式~\eqref{l:grid:entropy-tilt} 再取平均，
+得到
+\[
+ \mathbb E\log\rho_{G,W,N}(A,AS)
+ \le-k\mathbb E\log\delta+Cd+\mathbb E[(N+1)d]
+       +H(N\mid G,W)+m/p.
+\]
+最后，$(N+1)d\le J+d$。将这个界和式~\eqref{l:grid:upper-entropy} 至式~\eqref{l:grid:lower-bracket} 代入式~\eqref{l:grid:information-identity}，
+即得式~\eqref{l:grid:block-bound}。
+\end{proof}
+
+\Needspace{6\baselineskip} \begin{proposition}[网格信息量平衡关系的迭代]
+\label{l:grid:iteration}
+设 $S\sim\sigma$，从固定的状态开始。设 $B\ge0$ 为整数。考虑 $B$ 个块，
+每块由 $k$ 个新抽取的标准高斯行及其精确标签组成。在每个块中，由进入该块时的状态和该块数据的一个可测核产生输出状态，
+其字母表大小的对数至多为 $m\ge0$。则存在一段取值可数且熵有限的分析历史 $G_B$，其中包含最终状态，并满足
+\begin{equation}\label{l:grid:final-information}
+ I(S;G_B)\le C\{d+B(d+m/p)\}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+从 $G_0=Q_0(S)$ 和深度 $a_0=0$ 开始。由网格单元计数，其熵至多为 $Cd$。每得到一个输出状态 $W$，
+就附上数对 $Z=(b,Q_b(S))$，见引理~\ref{l:grid:refinement}。扩充后的历史包含输出状态，
+以及一个包含 $S$ 且深度为 $b$ 的单元。其熵和深度的期望仍有限。由于这一细分只用到 $S$ 和已经处理的块，
+接下来的高斯行仍独立于 $(S,G)$。
+
+对深度为 $a$ 的当前历史，定义
+\[
+ F(G)=I(S;G)-\bar q(\log2)\mathbb E a.
+\]
+由于 $Z$ 是 $(S,G,W)$ 的函数，有
+\[
+ I(S;G,W,Z)-I(S;G)=I(S;W\mid G)+H(Z\mid G,W).
+\]
+由块估计、式~\eqref{l:grid:label-charge} 和式~\eqref{l:grid:level-entropies} 得到
+\[
+ F(G,W,Z)\le F(G)+Cd+m/p.
+\]
+这里 $q\log2$ 这一项抵偿所选单元的质量带来的代价，而深度每增加一个单位，
+余下的 $2\log2$ 同时抵偿深度熵和类别熵的代价。于是平衡关系中已计入整个标签 $Z$。
+
+对每个历史取值 $g$，相应条件信号分布的支集包含在指定的第 $a$ 层立方体内。
+相对于 $\sigma$ 的相对熵至少为该立方体的 $\sigma$-质量的负对数。事实上，
+先计算相对于立方体上归一化的 $\sigma$ 的相对熵，再减去该立方体质量的对数，就得到原来的相对熵。
+由式~\eqref{l:grid:cell-mass} 得
+\[
+ I(S;G)\ge(d-1)(\log2)\mathbb E a.
+\]
+因此 $F(G)\ge(1-\bar q/(d-1))I(S;G)$，其中系数为正，且在 $d$ 充分大时有正的常数下界。
+从 $F(G_0)\le Cd$ 开始迭代上述上界，即证得式~\eqref{l:grid:final-information}。
+\end{proof}
+
+\paragraph{在精度和有界停止中的应用。} \begin{corollary}[球面均匀先验下的精度]
+\label{l:grid:precision}
+设 $M(d)=o(d^2)$ 且 $0<\epsilon(d)\le1/10$。
+对第~\ref{l:model} 节的有限状态模型中的学习器，
+若其在球面均匀分布下按角精度标准取得成功的平均概率至少为 $2/3$，则必须有
+\[
+ T(d)\ge c\,d\log\frac1{\epsilon(d)}
+\]
+其中 $c>0$ 为绝对常数，且此式对一切充分大的 $d$ 成立。维数阈值可以依赖于存储量序列。
+\end{corollary}
+
+\begin{proof}
+对均匀先验采用引理~\ref{l:prior-ac} 之后给出的归约。先固定规则所用的共享随机性，使成功概率大于 $3/5$，
+并应用引理~\ref{l:borel}。再利用平均法固定独立的初始状态、有限值转移选择以及分配给每一对终止状态和停止序号的输出。
+所得确定性 Borel 学习器在均匀先验下的成功概率至少为 $3/5$，状态数与时限上界不变。
+
+置 $L=\log(1/\epsilon)$，其中 $0<\epsilon\le1/10$。
+当 $T\ge dL$ 时已得到所需的量级。在另一种情形下，计入每个可能的停止序号后，
+固定的学习器至多有 $(T+1)2^M$ 种终止输出。
+角误差至多为 $\epsilon$ 意味着欧氏误差至多为 $\epsilon$，
+因为 $2\sin(\theta/2)\le\theta$。对每个输出应用式~\eqref{l:grid:cap} 得
+\begin{equation}\label{l:grid:output-count}
+ \frac35\le(T+1)2^M\epsilon^{d-1},\qquad
+ (d-2)L\le M\log2+O(\log d).
+\end{equation}
+第二个不等式是将第一个不等式取对数，再利用 $T<dL$ 和 $\log(dL+1)\le\log(d+1)+L$ 得到的。因此，
+在这些假设的短时运行中，$M=o(d^2)$ 蕴含 $L=o(d)$，且最终有 $T\le d^2$。这是短时运行假设的推论，
+没有对精度序列另加限制。
+
+保留已停止的状态和相应的终止序号，停止后使用新抽取但不参与处理的样本。在其后任一序号处，
+至多有 $2^M$ 个活跃状态和 $(T+1)2^M$ 个带标记的终止状态。因此，即使再补齐最后一个块，所需宽度也至多为
+\begin{equation}\label{l:grid:padded-width}
+ (T+2)2^M,\qquad m=M\log2+\log(T+2)=o(d^2).
+\end{equation}
+取 $B=\lceil T/k\rceil$ 个块，必要时用不到 $k$ 个不参与处理的样本补齐。从最终的扩充历史可以恢复输出。
+在信号和输出的边缘分布的乘积测度下，按角精度标准取得成功的概率至多为 $\epsilon^{d-1}$，
+这是由式~\eqref{l:grid:cap} 得出的。若一个事件在两个分布下的概率分别为 $u$ 和 $v$，
+则对该事件应用数据处理不等式，得到相对熵至少为 $u\log(1/v)-\log2$。
+这只需展开二元相对熵并利用二元熵至多为 $\log2$ 即可。因此
+\begin{equation}\label{l:grid:precision-information}
+ I(S;G_B)\ge I(S;\widehat S)
+ \ge\frac35(d-1)L-\log2.
+\end{equation}
+由于 $m/p=o(d)$，式~\eqref{l:grid:final-information} 和式~\eqref{l:grid:precision-information} 推出 $L\le C(1+B)$。
+再由 $B\le T/k+1$ 即可得到 $T\ge cdL$，只要 $L$ 超过某个固定的绝对常数。
+
+最后，用本方法的线性样本量界处理 $L$ 有界的范围。允许学习器使用预先生成的全部 $T<d$ 个样本行及精确标签，
+包括它没有用到的那些。它们的行空间 $V$ 的维数几乎必然为 $T$。数据确定了 $P_VS$。给定数据后，
+残差 $S-P_VS$ 的方向在 $V^\perp$ 中均匀分布，半径为 $\sqrt{1-\|P_VS\|^2}$。
+将归一化的标准高斯向量分解为行空间和核空间中相互独立的分量，即可得到这一点。残差的条件均值为零，
+协方差为 $(1-\|P_VS\|^2)P_{V^\perp}/(d-T)$。对由数据确定的任意单位向量估计，
+甚至在对独立的输出随机性取平均之后，仍有
+\begin{equation}\label{l:grid:linear-endpoint}
+ \mathbb E\langle S,\widehat S\rangle^2
+ \le\mathbb E\|P_VS\|^2+\frac1{d-T}
+ =\frac Td+\frac1{d-T}.
+\end{equation}
+按角精度标准取得成功时，内积的平方至少为 $\cos^2(1/10)$。由于 $(3/5)\cos^2(1/10)>1/2$，
+平均成功概率 $3/5$ 在 $T\le d/2$ 且维数 $d$ 充分大时不可能达到。这一线性下界涵盖了 $L$ 的有界范围，
+证明完毕。
+\end{proof}

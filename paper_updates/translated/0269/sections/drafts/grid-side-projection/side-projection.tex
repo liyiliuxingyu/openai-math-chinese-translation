@@ -1,0 +1,445 @@
+\section{借助一个高斯辅助投影的自适应尺度}
+\label{l:side:section}
+
+现在采用另一种信息量平衡关系。若先验分布在较低维仿射平面附近的质量充分小，则一条有限值消息所携带的信息量很少。
+对于一般的有界密度先验，利用使相应量达到最大值的半径，可以将其分成具有上述性质的单元。利用一个独立的高斯投影，
+我们可以给出单元标签的条件熵的上界。我们在每个块的信息量估计中都计入这一披露代价，在关于记录的整个论证中始终使用同一个投影。
+这个投影是分析所用的变量，学习器接收的仍然只有规定的精确样本。
+
+本节所有对数和熵均采用自然单位。令 $\mu$ 为 $S^{d-1}$ 上的均匀概率测度。对充分大的 $d$，固定
+\begin{equation}\label{l:side:parameters}
+ k_*=p=\lfloor d/32\rfloor,\qquad q=p-1,\qquad
+ a=d/8,\qquad \alpha=d/4,\qquad \ell=\lfloor d/3\rfloor.
+\end{equation}
+用 $C$ 表示的常数都是正的绝对常数。
+
+在环境空间维数较低时，我们也要用到引理~\ref{l:caps-endpoint}。
+若 $\mu_n$ 为 $S^{n-1}$ 上的均匀概率测度，$n\ge2$，则由该引理，对于 $s\in S^{n-1}$ 有
+\begin{equation}\label{l:side:caps}
+ \mu_n(B(s,r))\le r^{n-1}\quad(0<r\le1/2),\qquad
+ \mu_n(B(s,r))\le(2r)^{n-1}\quad(r>0).
+\end{equation}
+
+\Needspace{6\baselineskip} \begin{lemma}[来自局部分散先验的一条有限值消息]
+\label{l:side:local-information}
+设 $\nu\ll\mu$ 为支承在 $B(c,R)$ 内的概率测度，其中 $c\in\mathbb R^d$ 且 $R>0$。
+假设对 $\nu$-几乎所有的 $s$，以下不等式对所有 $r>0$ 同时成立。
+\begin{equation}\label{l:side:local-mass}
+ \nu(B(s,r))\le K(r/R)^\alpha,\qquad K\ge1.
+\end{equation}
+抽取 $S\sim\nu$，并独立地抽取一个标准高斯 $k$ 行 $d$ 列矩阵 $A$，其中 $1\le k\le k_*$。
+由 $(A,AS)$ 的一个可测概率核生成消息 $Z$，其取值字母表的基数为 $w\ge1$。则有
+\begin{equation}\label{l:side:local-bound}
+ I(S;Z)\le C(d+\log K)+\frac{\log w}{p}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+首先控制从 $\nu$ 独立抽取的点所张成的单纯形的体积。使用高斯副本和 Gram--Schmidt 正交化中的各因子，
+与 Sharan、Sidford 和 Valiant 的投影论证~\cite[第~7 节，引理~12]{SSV2019} 有关。
+下面证明此处所需的几何矩估计和精确观测下消息的信息量估计。
+
+令 $V$ 为维数 $m\le p-2$ 的仿射子空间，且令 $0<u\le1$。在 $B(c,R)$ 内，
+与所给仿射子空间相距至多 $uR$ 的点在 $V$ 上的投影落在 $V\cap B(c,2R)$ 内。借助极大分离集，
+至多用 $(C/u)^m$ 个位于 $V$ 中且半径为 $uR$ 的球即可覆盖这个集合。当 $m=0$ 时，一个球就够了。
+原管状邻域内的相应各点落在环境空间中半径为 $2uR$ 的球内。若这样的球有正的 $\nu$-质量，
+它就包含一个满足式~\eqref{l:side:local-mass} 的点，
+并且它与 $\nu$ 的支集的交包含在以该点为中心、半径为 $4uR$ 的球内。因此
+\begin{equation}\label{l:side:tube}
+ \nu\{s:\operatorname{dist}(s,V)\le uR\}
+ \le KC^d u^{\alpha-m}.
+\end{equation}
+由参数的取值有 $\alpha-m-a\ge3d/32$。
+对 $(R/\operatorname{dist}(S,V))^a$ 作尾积分，
+在取值大于一时用式~\eqref{l:side:tube}，得
+\begin{equation}\label{l:side:height-moment}
+ \mathbb E_\nu (R/\operatorname{dist}(S,V))^a\le KC^d.
+\end{equation}
+事实上，该尾积分以 $1+KC^d a/(\alpha-m-a)$ 为上界。管状邻域的估计还表明，$V$ 的 $\nu$-质量为零。
+
+抽取 $(S_1,\ldots,S_p)\sim\nu^{\otimes p}$。
+令 $F$ 为以 $S_i-S_1$（$2\le i\le p$）为列的矩阵，
+置 $v=\sqrt{\det(F^{\mathsf T}F)}$。
+由 Gram--Schmidt 正交化，$v$ 等于各个 $S_i$ 到 $\operatorname{aff}(S_1,\ldots,S_{i-1})$ 的距离之积。
+由上述零质量结论逐次推知，这些距离几乎必然为正。先对最后一个点积分，
+反复应用式~\eqref{l:side:height-moment}，即证明了
+\begin{equation}\label{l:side:gram-moment}
+ \mathbb E_{\nu^{\otimes p}}(R^q/v)^a\le(KC^d)^q.
+\end{equation}
+
+我们在对后验副本作归一化比较时使用这个矩。暂且给标签加上独立的 $N(0,\sigma^2I_k)$ 向量 $\eta$，
+其中 $0<\sigma\le R$，并置 $b=AS+\eta$。将给定的消息核用于 $(A,b)$，
+记其输出为 $Z_\sigma$。以 $P_A$ 表示高斯矩阵的分布。以 $\varphi_\sigma$ 表示噪声密度，记
+\[
+ f_\sigma(b\mid A)=\int\varphi_\sigma(b-As)\,d\nu(s).
+\]
+从这个试验中抽取 $(A,b,Z_\sigma)$。给定这些变量后，独立抽取 $p$ 个点，
+每个点均服从 $S$ 在给定 $(A,b)$ 下的后验分布。这些点的条件分布不再依赖于 $Z_\sigma$。
+以 $P_\sigma$ 表示由此在 $(S_1,\ldots,S_p,A,b)$ 上得到的边缘分布，
+用 $Q_\sigma$ 表示它在点元组上的边缘分布。每个数对 $(S_i,Z_\sigma)$ 都具有原试验中的相应边缘分布。
+置 $D_Q=D(Q_\sigma\|\nu^{\otimes p})$，暂且允许它取值 $+\infty$。
+一旦 $D_Q$ 有限，相对于乘积分布的相对熵就给出了各边缘相对熵之和的上界。
+二者之差为联合分布相对于其自身各边缘分布的乘积的相对熵。以共同的消息为条件应用这一事实，并利用单点边缘分布相同这一点。
+于是由条件链式法则得到
+\begin{align}
+ pI(S;Z_\sigma)
+ &\le\mathbb E_{Z_\sigma}
+   D(Q_{\sigma,S_1,\ldots,S_p\mid Z_\sigma}\|\nu^{\otimes p})\notag\\
+ &=D_Q+I((S_1,\ldots,S_p);Z_\sigma)
+ \le D_Q+\log w.
+ \label{l:side:replica-message}
+\end{align}
+因此只需证明 $D_Q/p\le C(d+\log K)$，且该界关于 $\sigma$ 一致。为证明有限性以及这一界，
+我们将后验元组分布同一个归一化的参照分布作比较，该参照分布在元组上的边缘分布恰好是 $\nu^{\otimes p}$。
+
+以 $\nu^{\otimes p}\otimes P_A\otimes db$ 为参照测度，$P_\sigma$ 的密度为
+\begin{equation}\label{l:side:auxiliary-density}
+ \frac{\prod_{i=1}^p\varphi_\sigma(b-AS_i)}
+      {f_\sigma(b\mid A)^q}.
+\end{equation}
+
+对固定的元组，分子关于 $(A,b)$ 的积分为
+\begin{equation}\label{l:side:normalizer}
+ c_\sigma(F)=(2\pi)^{-kq/2}
+ \det\!\left(F^{\mathsf T}F+
+       \sigma^2(I_q+\mathbf1\mathbf1^{\mathsf T})\right)^{-k/2}.
+\end{equation}
+这里 $\mathbf1\in\mathbb R^q$ 为全一列向量。为验证此式，
+取 $p$ 个使用同一个矩阵 $A$ 且噪声相互独立的含噪标签。将它们的乘积密度对共同取值 $b$ 积分，
+得到其余标签分别减去第一个标签所得的 $q$ 个差的联合密度在零点的值。在一行中，
+投影后的信号之差的协方差矩阵为 $F^{\mathsf T}F$，
+而噪声之差的协方差矩阵为 $\sigma^2(I_q+\mathbf1\mathbf1^{\mathsf T})$。
+由于各行相互独立，这就证明了式~\eqref{l:side:normalizer}。对满秩元组，有
+\begin{equation}\label{l:side:normalizer-volume}
+ c_\sigma(F)\le(2\pi)^{-kq/2}v^{-k}.
+\end{equation}
+
+用下列密度定义参照概率分布 $R_\sigma$。
+\begin{equation}\label{l:side:reference-density}
+ \frac{\prod_{i=1}^p\varphi_\sigma(b-AS_i)}{c_\sigma(F)}
+ \quad\text{相对于 }\nu^{\otimes p}\otimes P_A\otimes db.
+\end{equation}
+对每个固定的元组，分母恰好等于相应的积分。因此这个参照分布在元组上的边缘分布就是 $\nu^{\otimes p}$，
+并非该分布的某个未归一化的倍数。
+
+固定 $\sigma>0$ 时，这一比较中的所有对数均可积。元组分布支承在 $B(c,R)^p$ 内，且
+\[
+ \sigma^2I_q\preceq F^{\mathsf T}F+
+       \sigma^2(I_q+\mathbf1\mathbf1^{\mathsf T})
+ \preceq(4qR^2+p\sigma^2)I_q.
+\]
+因此随着元组变化，$\log c_\sigma$ 保持有界。
+此外，$\log f_\sigma$ 至多为 $-\frac{k}{2}\log(2\pi\sigma^2)$，且至少为该值减去
+\[
+ \frac{(\|b-Ac\|+\|A\|_{\mathrm{op}}R)^2}{2\sigma^2}.
+\]
+后一项在含噪试验下可积。因此，数据处理不等式证明了 $D_Q<\infty$，并给出
+\begin{equation}\label{l:side:kl-comparison}
+ D_Q\le D(P_\sigma\|R_\sigma)
+ =\mathbb E_{P_\sigma}\log c_\sigma(F)
+       -q\mathbb E_{P_\sigma}\log f_\sigma(b\mid A).
+\end{equation}
+为估计第二项，将 $f_\sigma(\cdot\mid A)$ 与 $N(Ac,2R^2I_k)$ 的密度作比较。
+由于 $\mathbb E\|b-Ac\|^2\le kR^2+k\sigma^2\le2kR^2$，利用相对熵的非负性得到
+\[
+ -\mathbb E\log f_\sigma(b\mid A)
+ \le k\log R+\frac{k}{2}\log(4\pi e).
+\]
+结合式~\eqref{l:side:normalizer-volume}，可得下式，其中暂且允许右端的期望取广义实数值。
+\begin{equation}\label{l:side:kl-volume}
+ D_Q\le k\mathbb E_{Q_\sigma}\log(R^q/v)+Ckq.
+\end{equation}
+
+这里所需的期望实际上是有限的。置 $X=a\log(R^q/v)$。由 Hadamard 不等式得 $v\le(2R)^q$，
+故 $X\ge-aq\log2$。对有界的 $X'$，
+利用正比于 $e^{X'}\nu^{\otimes p}$ 的概率分布及相对熵的非负性，得到
+\[
+ \mathbb E_{Q_\sigma}X'
+ \le D_Q+\log\mathbb E_{\nu^{\otimes p}}e^{X'}.
+\]
+将此式用于 $X'=\min(X,n)$，再令 $n\to\infty$。将上述固定下界平移至零后，
+利用单调收敛定理和式~\eqref{l:side:gram-moment}，既可证明有限性，又得到
+\[
+ a\mathbb E_{Q_\sigma}\log(R^q/v)
+ \le D_Q+q(\log K+Cd).
+\]
+由于 $k/a\le1/4$，代入式~\eqref{l:side:kl-volume} 并将 $(k/a)D_Q$ 吸收到左端，得到
+\begin{equation}\label{l:side:kl-absorption}
+ D_Q/p\le C(d+\log K).
+\end{equation}
+
+将式~\eqref{l:side:kl-absorption} 与式~\eqref{l:side:replica-message} 结合，
+即证明了含噪试验中的式~\eqref{l:side:local-bound}，且这一界对 $0<\sigma\le R$ 一致成立。
+
+还需将这一不等式推广到给定的精确标签规则。此步直接使用该规则本身，无须比较含噪与无噪声试验在统计上的难易程度。
+对任意秩为 $k$ 的矩阵，只要 $k<d$，$\mu$ 在此矩阵下的像就有 Lebesgue 密度。
+一种直接的证明是利用归一化的标准高斯向量。
+其前 $k$ 个坐标组成的向量的长度平方是参数为 $k/2,(d-k)/2$ 的贝塔变量，由独立卡方变量构成的比值得到，
+其方向服从均匀分布。由此得到单位 $k$ 维球上的密度。作正交坐标变换和值域上的可逆变换，
+便对任意秩为 $k$ 的矩阵证明了该断言。绝对连续性 $\nu\ll\mu$ 使这一性质得以保持。由于高斯矩阵几乎必然行满秩，
+其本身又有 Lebesgue 密度，故 $(A,AS)$ 有联合 Lebesgue 密度。
+
+以 $g_z(A,b)$ 表示输出消息 $z$ 的概率。对于任意有界可测函数 $g$ 以及具有 Lebesgue 密度的随机向量 $X$，下式成立。
+\begin{equation}\label{l:side:weighted-translation}
+ \mathbb E|g(X+h)-g(X)|\longrightarrow0\quad(h\to0).
+\end{equation}
+为此，将输入密度限制在一个有界立方体上，并只保留密度值低于某一固定上界的部分，损失的概率可任意小。当 $h$ 较小时，
+将 $g$ 截断在一个较大的立方体上。剩下的积分以这个截断函数与其平移之间的 Lebesgue $L^1$ 距离的一个常数倍为上界。
+这个距离趋于零，因为紧支集连续函数在 $L^1$ 中稠密，且它们的平移在一个共同的紧集上一致收敛。
+这就证明了式~\eqref{l:side:weighted-translation}。将它用于标签坐标方向的平移，
+再利用有界收敛定理将它用于 $h=(0,\sigma G)$，其中 $G$ 为标准高斯向量。由字母表的有限性得到
+\begin{equation}\label{l:side:kernel-limit}
+ \sum_z\mathbb E|g_z(A,AS+\eta)-g_z(A,AS)|\longrightarrow0.
+\end{equation}
+对每个 $(S,A,\eta)$，按两个消息概率向量的共有质量对它们作耦合，
+使得二者不一致的概率 $\delta$ 等于式~\eqref{l:side:kernel-limit} 中各期望之和的一半。
+由于字母表有限，这个耦合是可测的。记二元熵为 $h_2(t)=-t\log t-(1-t)\log(1-t)$，
+其中约定 $0\log0=0$。借助不一致事件的示性变量，
+边缘熵之差和条件熵之差的绝对值都可以用 $h_2(\delta)+\delta\log w$ 控制。事实上，
+在不一致时至多有 $w$ 种可能取值，而对条件不一致概率取平均时可利用二元熵的凹性。因此
+\[
+ |I(S;Z_\sigma)-I(S;Z)|
+ \le2\{h_2(\delta)+\delta\log w\}\longrightarrow0.
+\]
+当 $w=1$ 时，两条消息均为常数，断言显然成立。
+于是由含噪情形的一致界即证明了式~\eqref{l:side:local-bound} 对精确标签 $AS$ 成立。
+\end{proof}
+
+\Needspace{6\baselineskip} \begin{lemma}[由独立辅助数据预测的自适应单元]
+\label{l:side:adaptive}
+设 $\nu$ 为概率测度，满足 $d\nu/d\mu\le B<\infty$。
+抽取 $S\sim\nu$ 以及与之独立的标准高斯 $k$ 行 $d$ 列矩阵 $A$，其中 $1\le k\le k_*$，
+并由一个可测核抽取消息 $Z$，其字母表大小为 $w\ge1$，核的输入为 $(A,AS)$。
+独立于信号、矩阵以及生成消息所用的随机性，抽取一个标准高斯 $\ell$ 行 $d$ 列矩阵 $W$，
+置 $D_*=(W,WS)$。则有
+\begin{equation}\label{l:side:adaptive-bound}
+ I(S;Z\mid D_*)\le
+ C\left[d+\log\left(C\left(2+\frac{\log B}{d}\right)\right)\right]
+ +\frac{\log w}{p}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+由于 $\nu$ 是概率测度，故 $B\ge1$。置 $m_s(r)=\nu(B(s,r))$，并置 $R_j=2^{1-j}$，
+其中 $j\ge0$ 为整数。令 $J(s)$ 为使 $2^{\alpha j}m_s(R_j)$ 达到最大值的最小指标，
+记 $J=J(S)$。在 $j=0$ 处得分为一，因为半径 $R_0=2$ 足以覆盖球面。
+由式~\eqref{l:side:caps} 中的第二个球冠界得
+\[
+ 2^{\alpha j}m_s(R_j)
+ \le B\,2^{2(d-1)-j(d-1-\alpha)}\longrightarrow0.
+\]
+各球的质量关于 $s$ 可测，这可通过对 $\|s-u\|\le R_j$ 的 Borel 示性函数积分看出。因此达到最大值的最小指标可测，且
+\begin{equation}\label{l:side:scale-entropy}
+ 0\le J(s)\le\frac{\log_2 B+2(d-1)}{d-1-\alpha},\qquad
+ H(J)\le\log\left(C\left(2+\frac{\log B}{d}\right)\right).
+\end{equation}
+其中的熵界由所列有限取值范围得出。对于 $R=R_{J(s)}$，将最大值与相应尺度的得分比较。
+不小于 $r$ 的最小二进半径用于 $r\le2$ 的情形，而 $R_0=2$ 用于 $r>2$ 的情形。这就证明了
+\begin{equation}\label{l:side:adaptive-growth}
+ m_s(r)\le2^\alpha m_s(R)(r/R)^\alpha\qquad(r>0).
+\end{equation}
+
+在每个尺度上，在球面上选取一个有限的极大 $R_j$-分离中心集。以这些中心为球心、半径为 $R_j$ 的球覆盖球面。
+给各中心编号，把每个点分配给与其相距至多 $R_j$ 的第一个中心。这是一个可测规则。
+用 $U=(J,i)$ 记录尺度与分配到的中心。由式~\eqref{l:side:scale-entropy} 以及每个网的有限性，
+其取值范围有限。对每个出现概率为正的单元 $u=(j,i)$，记其中心为 $c_u$，
+令 $b_u=\mathbb P(U=u)$，并令 $m_u^+=\nu(B(c_u,2R_j))$。
+
+在同一尺度上，一个点至多落在 $5^d$ 个扩大后的球 $B(c_u,2R_j)$ 中。事实上，
+以这些中心为球心、半径为 $R_j/2$ 的各球的内部两两不交，且都位于以该点为中心、半径为 $5R_j/2$ 的一个球内。
+比较体积即得所述的个数上界，积分得 $\sum_{u=(j,i)}m_u^+\le5^d$。
+记 $p_j=\mathbb P(J=j)$。在每个质量为正的尺度上，以 $b_u/p_j$ 为权重，利用对数函数的凹性得到
+\begin{equation}\label{l:side:overlap-entropy}
+ \sum_u b_u\log\frac{m_u^+}{b_u}
+ \le\sum_{j:p_j>0}p_j\log\frac{5^d}{p_j}
+ =d\log5+H(J).
+\end{equation}
+
+条件先验 $\nu_u$ 支承在 $B(c_u,R_j)$ 内，且仍关于 $\mu$ 绝对连续。若 $s$ 在该单元内，
+则 $m_s(R_j)\le m_u^+$。
+将式~\eqref{l:side:adaptive-growth} 除以 $b_u$ 即得，
+对 $\nu_u$-几乎所有的 $s$ 和所有的 $r>0$，有
+\[
+ \nu_u(B(s,r))\le
+ \frac{2^\alpha m_u^+}{b_u}(r/R_j)^\alpha.
+\]
+此处 $m_u^+\ge b_u$，故该因子至少为一。矩阵 $A$ 仍独立于 $(S,U)$，并且使用同一个消息核。
+应用引理~\ref{l:side:local-information}，对每个 $u$ 都这样做，
+再取平均并利用式~\eqref{l:side:overlap-entropy}，即得
+\begin{equation}\label{l:side:information-in-cell}
+ I(S;Z\mid U)\le C(d+H(J))+\frac{\log w}{p}.
+\end{equation}
+
+我们已经给出了每个单元内部信息量的上界。下面在已有辅助数据的情况下计入单元标签的代价。对已知的尺度 $j$，
+根据 $(W,y)$ 用下列归一化概率预测中心指标。
+\begin{equation}\label{l:side:predictor}
+ \pi_{j,i}(W,y)=
+ \frac{b_{(j,i)}\exp(-\|Wc_{(j,i)}-y\|^2/(2R_j^2))}
+ {\displaystyle\sum_{i'}b_{(j,i')}
+       \exp(-\|Wc_{(j,i')}-y\|^2/(2R_j^2))}.
+\end{equation}
+舍去概率为零的单元。在实际出现的尺度上，分母为正，指标集有限。中心的条件分布相对于这些预测概率的相对熵非负，
+因而 $H(i\mid D_*,J)$ 至多为对真实单元所给预测概率的负对数的期望。
+
+固定真实点 $s$，使得 $J(s)=j$，置 $R=R_j$。对该点的中心，有
+\[
+ \mathbb E_W\frac{\|W(c_U-s)\|^2}{2R^2}\le\ell/2.
+\]
+对任意候选中心 $c$，直接计算高斯积分得到
+\[
+ \mathbb E_W\exp(-\|W(c-s)\|^2/(2R^2))
+ =\left(1+\frac{\|c-s\|^2}{R^2}\right)^{-\ell/2}.
+\]
+在半径为 $2R$、以 $s$ 为中心的球内，各候选中心所对应的单元总概率至多为 $m_s(3R)$，
+因为各单元内的点与相应中心相距至多 $R$。与真实点的距离属于 $(2^tR,2^{t+1}R]$（$t\ge1$）的那些中心，
+其单元的总概率至多为 $m_s(2^{t+2}R)$，且每单位单元概率对应的核函数的期望至多为 $2^{-t\ell}$。因此，
+式~\eqref{l:side:predictor} 在 $y=Ws$ 处的分母的期望至多为
+\begin{align}
+ m_s(3R)+\sum_{t\ge1}2^{-t\ell}m_s(2^{t+2}R)
+ &\le m_s(R)\left(6^\alpha+
+       2^{3\alpha}\sum_{t\ge1}2^{-t(\ell-\alpha)}\right)\notag\\
+ &\le e^{Cd}m_s(R).
+ \label{l:side:shells}
+\end{align}
+第一个不等式用到了式~\eqref{l:side:adaptive-growth}。
+级数收敛是由于 $\ell-\alpha\ge1$ 在 $d$ 充分大时成立。
+
+对该分母的对数应用 Jensen 不等式，结合真实中心的平方项，
+可知在 $s$ 处的期望预测损失至多为 $Cd+\log(m_s(R)/b_U)$。这些对数均可积。事实上，
+分母至少等于真实中心对应的项，故其负对数至多为 $-\log b_U$ 加上一个高斯平方项。
+取平均并将 $m_S(R_J)\le m_U^+$ 用于式~\eqref{l:side:overlap-entropy}，得到
+\begin{equation}\label{l:side:cell-given-side}
+ H(U\mid D_*)
+ \le H(J)+Cd+\mathbb E\log\frac{m_S(R_J)}{b_U}
+ \le Cd+2H(J).
+\end{equation}
+
+最后，$U$ 是 $S$ 的函数，且 $Z$ 与 $D_*$ 在给定 $(S,U)$ 后条件独立。由于 $Z$ 取值有限，有
+\begin{align*}
+ I(S;Z\mid D_*,U)
+ &=H(Z\mid D_*,U)-H(Z\mid S,U)\\
+ &\le H(Z\mid U)-H(Z\mid S,U)=I(S;Z\mid U).
+\end{align*}
+于是由链式法则得到 $I(S;Z\mid D_*)\le H(U\mid D_*)+I(S;Z\mid U)$。
+将式~\eqref{l:side:scale-entropy}、式~\eqref{l:side:information-in-cell} 和式~\eqref{l:side:cell-given-side} 结合，
+即证得式~\eqref{l:side:adaptive-bound}。我们只在这一计算中披露单元，且已将它的全部条件熵计入代价。
+这里没有对给定原状态的后验分布假设任何局部正则性。
+\end{proof}
+
+\subsection{完整状态记录与精度的终点估计}
+\label{l:side:endpoint}
+
+现在给出推论~\ref{l:grid:precision} 的第二种证明。每个块的信息量界均以同一组辅助数据 $D_*$ 为条件，
+终点估计将考虑给出这些数据后剩下的球面。
+
+\begin{proof}[利用辅助数据证明推论~\ref{l:grid:precision}]取 $S\sim\mu$，
+采用引理~\ref{l:prior-ac} 后给出的归约。先固定规则所用的共享随机性，使均匀先验下的成功概率大于 $3/5$，
+应用引理~\ref{l:borel}，然后固定独立的初始状态，使成功概率至少为 $3/5$。转移和终止输出所用的新随机性可以保留，
+因为两个引理都允许使用有限值消息核，且下面的计算会对终止输出的分布积分。
+
+置 $L=\log(1/\epsilon)$，其中 $0<\epsilon\le1/10$。若 $T=0$，
+则固定的初始状态和终止规则给出的输出独立于 $S$，成功概率至多为 $\epsilon^{d-1}<3/5$，
+这是由式~\eqref{l:side:caps} 得到的。因此，下面考虑的达到成功要求的运行均满足 $T\ge1$。
+
+只需考虑 $T<dL$。由停止序号和状态组成的终止对至多有 $(T+1)2^M$ 个。对固定的一对 $h$，
+以 $\lambda_h$ 表示 $S$ 与到达 $h$ 这一事件的联合次概率分布，则 $\lambda_h\le\mu$。
+在给定 $h$ 后，输出的单位向量仅由相应的终止分布和新的随机性生成，故独立于 $S$。
+按角精度标准取得成功意味着欧氏误差至多为 $\epsilon$。可以应用式~\eqref{l:side:caps}，
+因为 $\epsilon\le1/10$。对终止输出的分布积分，再对各对求和，得到
+\begin{equation}\label{l:side:output-count}
+ \frac35\le(T+1)2^M\epsilon^{d-1},\qquad
+ (d-1)L\le M\log2+\log(T+1)+O(1).
+\end{equation}
+利用 $T<dL$ 和 $\log(dL+1)\le\log(d+1)+L$ 可得 $(d-2)L\le M\log2+O(\log d)$。
+沿一个满足 $M=o(d^2)$ 的序列，在当前的短时运行情形下，这意味着 $L=o(d)$，且最终有 $T\le d^2$。
+
+提前停止后，保留当时的状态及其终止序号，后续新样本一概忽略。将活跃状态与所有终止标记合在一起，得到全局宽度上界
+\begin{equation}\label{l:side:padded-width}
+ w=(T+2)2^M,\qquad \log w=M\log2+\log(T+2)=o(d^2).
+\end{equation}
+在终止标记处，输出分布就是原来的终止分布。
+将补齐后的 $T$ 个样本依次划分成 $N=\lceil T/k_*\rceil$ 个块，每块长度至多为 $k_*$。
+令 $\Pi_i$ 记录前 $i$ 个块结束时的每一个状态，并令 $\Pi_0$ 为空。这是完整的状态记录，包含的不只是最终状态。
+
+独立抽取一个矩阵 $W$，它有 $\ell$ 个高斯行，对所有块都保留同一组 $D_*=(W,WS)$。
+对每一个出现概率为正的历史 $h$（它是 $\Pi_{i-1}$ 的取值），相应的条件信号分布满足
+\begin{equation}\label{l:side:history-density}
+ \frac{d\nu_h}{d\mu}(s)
+ =\frac{\mathbb P(\Pi_{i-1}=h\mid S=s)}
+        {\mathbb P(\Pi_{i-1}=h)}
+ \le B_h:=\frac1{\mathbb P(\Pi_{i-1}=h)}.
+\end{equation}
+给定 $h$ 后，下一个块的矩阵仍是新抽取的高斯矩阵，且独立于 $S$，而 $W$ 仍独立于二者。
+从 $h$ 可知进入该块时的状态。由于持久存储量的限制，后继状态由该状态和该块全部精确数据的一个核生成，字母表大小至多为 $w$。
+该核无法使用 $D_*$。因此可以在给定每段历史的条件下应用引理~\ref{l:side:adaptive}。
+
+对历史取平均后，后验密度带来的代价很小。由于 $\Pi_{i-1}$ 是由至多 $N$ 个状态组成的元组，这些状态取自大小为 $w$ 的字母表，故
+\[
+ \mathbb E_h\log B_h=H(\Pi_{i-1})\le N\log w.
+\]
+由 Jensen 不等式得
+\begin{align*}
+ \mathbb E_h\log\left(C\left(2+\frac{\log B_h}{d}\right)\right)
+ &\le\log\left(C\left(2+\frac{N\log w}{d}\right)\right)
+ =O(\log d).
+\end{align*}
+这里 $N=O(d)$，这是因为 $T\le d^2$，且 $k_*\ge d/64$ 在 $d$ 充分大时成立。
+另有 $(\log w)/p=o(d)$，这是由式~\eqref{l:side:padded-width} 得到的。
+由链式法则将逐次得到的各状态的条件信息量界相加，可得一个绝对常数 $C_1$，使得
+\begin{equation}\label{l:side:transcript-upper}
+ I(S;\Pi_N\mid D_*)\le C_1dN.
+\end{equation}
+每次应用引理所用的局部单元 $U$ 都不能无偿地加入 $\Pi_N$。在相应块的条件信息量界中，
+式~\eqref{l:side:cell-given-side} 已经计入了披露它的代价。
+
+为给出同一信息量的下界，以 $D_*$ 为条件。几乎必然地，$W$ 的秩为 $\ell$。其标签确定 $P_WS$，
+其中 $P_W$ 是到该矩阵行空间的正交投影算子。剩余分量的方向在维数为 $d-\ell$ 的核空间中均匀分布，半径为
+\[
+ \rho=\sqrt{1-\|P_WS\|^2}.
+\]
+将 $S$ 写成归一化的标准高斯向量即可得到这个条件分布，因为核空间分量的方向独立于该分量的长度和行空间分量。
+事件 $\mathcal G=\{\rho\ge1/2\}$ 由 $D_*$ 确定，由 Markov 不等式得
+\begin{equation}\label{l:side:good-radius}
+ \mathbb P(\mathcal G^c)
+ \le\frac43\mathbb E\|P_WS\|^2
+ =\frac{4\ell}{3d}\le\frac49.
+\end{equation}
+在 $\mathcal G$ 上，条件球面中与任意固定估计的欧氏距离至多为 $\epsilon$ 的部分，
+其质量至多为 $(4\epsilon)^{d-\ell-1}$。如果该球与这个球面相交，就取一个交点。
+交集的其余部分与该点相距至多 $2\epsilon$。利用 $\rho\ge1/2$ 将残差球面缩放到单位球面后，
+半径至多为 $4\epsilon\le2/5<1/2$，
+所以式~\eqref{l:side:caps} 中的第一个界可用于环境维数为 $d-\ell$ 的情形。
+
+最终输出 $\widehat S$ 与 $S$ 在给定 $(\Pi_N,D_*)$ 后条件独立，因为记录中包含终止标记。
+对 $D_*$ 的每个取值，将 $(S,\Pi_N,\widehat S)$ 的实际联合分布与其在 $S$ 上的条件边缘分布和在 $(\Pi_N,\widehat S)$ 上的条件边缘分布的乘积作比较。
+在 $\mathcal G$ 上，该乘积分布下的成功概率至多为 $(4\epsilon)^{d-\ell-1}$。
+二元相对熵至少为事件的真实概率乘以它在乘积分布下的概率的负对数，再减去 $\log2$。在 $\mathcal G$ 上积分，
+并在其余部分利用非负性，得到
+\begin{align}
+ I(S;\Pi_N\mid D_*)
+ &=I(S;\Pi_N,\widehat S\mid D_*)\notag\\
+ &\ge\left(\frac35-\frac49\right)(d-\ell-1)
+       \log\frac1{4\epsilon}-\log2
+ \ge c_0dL
+ \label{l:side:transcript-lower}
+\end{align}
+其中 $c_0>0$ 为绝对常数，且 $d$ 充分大。系数 $3/5-4/9$ 计入了半径不达标事件之外的成功概率质量。
+最后一个不等式用到了 $d-\ell-1$ 是 $d$ 的一个正常数倍以及 $L-\log4\ge(1-\log4/\log10)L$。
+
+将式~\eqref{l:side:transcript-upper} 与式~\eqref{l:side:transcript-lower} 结合，
+并利用 $N=\lceil T/k_*\rceil\le T/k_*+1$，得到如下精确的中间界。
+\begin{equation}\label{l:side:precision-time}
+ T\ge k_*\left(\frac{c_0}{C_1}L-1\right).
+\end{equation}
+我们另外保留一个线性的终点估计，以吸收其中的加法常数。若 $T<d/3$，则披露预先生成的全部 $T$ 个样本行及其精确标签，
+即使提前停止也是如此。由同一个归一化高斯向量论证可知，相应条件分布在环境维数为 $d-T$ 的球面上均匀分布。
+其半径至少为 $1/2$，例外事件的概率至多为 $4T/(3d)<4/9$。因此，由前面的条件球冠论证可知，
+即使是利用全部数据的估计量，其成功概率也至多为
+\[
+ \frac49+(4\epsilon)^{d-T-1}<\frac35
+\]
+这里取 $d$ 充分大。这就产生了矛盾。故 $T\ge d/3$。当 $L\ge2C_1/c_0$ 时，
+由式~\eqref{l:side:precision-time} 推得 $T\ge cdL$。对更小的 $L$，将绝对常数减小后，
+由线性界得到同样的结论。当 $T\ge dL$ 时无须作任何归约。在整个论证中，学习器的每次观测都是精确内积。
+辅助噪声仅出现在上面从含噪情形过渡到精确观测下消息不等式的证明中。
+\end{proof}
