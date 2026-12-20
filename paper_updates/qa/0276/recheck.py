@@ -86,9 +86,120 @@ def fit_transport():
     return count
 
 
+def endpoint_algebra():
+    """用端点变量的二阶 Taylor 系数复核式 (4.19) 的第一等号和式 (4.28)。"""
+    def mul(x, y):
+        return tuple(sum(x[i]*y[k-i] for i in range(k+1)) for k in range(3))
+
+    def inv(x):
+        a, b, c = x
+        return 1/a, -b/a**2, (b*b-a*c)/a**3
+
+    count = reduced = 0
+    for m, n, ell, w, sch in product((Q(1, 3), Q(1), Q(7, 2)), (Q(1, 2), Q(1), Q(7, 2)),
+                                     (Q(1, 3), Q(1), Q(5)), (Q(-1), Q(0), Q(2, 7)),
+                                     (Q(-2), Q(0), Q(1))):
+        # 以 m 作局部坐标。n'=ℓ，ℓ'=ℓw，ℓ''=ℓ(𝒮+3w²/2)。
+        x = m, Q(1), Q(0)
+        y = n, ell, ell*w/2
+        g = ell, ell*w, ell*(sch+3*w*w/2)/2
+        den = inv((1+ell, g[1], g[2]))
+        def moment(a, b):
+            return mul(tuple(t-u for t, u in zip(mul(g, a), b)), den)
+        _, xp, xx = moment(inv(x), inv(y))
+        _, zp, zz = moment(x, y)
+        det = 2*(xp*zz-zp*xx)
+        d = (m-n)*sch+(1-2*n/m+ell*(2*m/n-1))*w+(m+n)*w*w/2
+        assert det == ell**2*(m+n)**2*d/(m*m*n*n*(1+ell)**3)
+        count += 1
+        if m == n:
+            continue
+        b = 1/n**2-1/m**2
+        f = 2*(1/m**3+1/n**3)/b
+        a0 = 6/m**4+6*ell/n**4-f*(2*ell/n**3-2/m**3)
+        ab = -2/m**3+2*ell/n**3-f*(1/m**2+ell/n**2+(1+ell)/(m*n))+(1+ell)*b/(m+n)
+        num = ell*m**4-2*ell*m**3*n+2*m*n**3-n**4
+        assert a0 == 2*(m+n)*num/(m**4*n**4*(m-n))
+        assert ab == -(1+ell)*(m+n)**2/(m**2*n**2*(m-n))
+        reduced += 1
+    return count, reduced
+
+
+def scaled_baseline():
+    """引理 4.4 第三种情形。式 (4.40)–(4.44) 的若干有理点，两种 T 符号及 T=0。"""
+    signs = set()
+    count = 0
+    for z in [Q(6, 5), Q(3, 2), Q(2), Q(3), Q(5)]:
+        values = [Q(1, 100), Q(1, 5), Q(2, 3), Q(8, 9)]
+        if z > 2:
+            values.append((z-2)/(z**2*(2*z-1)))
+        for ell in values:
+            w = 2*(ell*z**3*(z-2)+2*z-1)/(z**2*(z+1))
+            t = 2*ell*z**3-ell*z*z-z+2
+            a = 2*ell*z**3-3*ell*z*z+3*z-2
+            g = 1-2/z+ell*(2*z-1)
+            j = 2*ell*z**4-2*ell*z**3-ell*z*z+z*z+2*z-2
+            assert (g+(z+1)*w)*z*z == j
+            assert min(w, a, j) > 0
+            base = 3*(ell*ell-1/z**2)/2
+            assert (z-1)*base+g*w+(z+1)*w*w/2 == (z-1)*a*t/(2*z**4)
+            assert 1/z-ell-w == -(z-1)*t/((z+1)*z*z)
+            signs.add((t > 0)-(t < 0))
+            count += 1
+    assert signs == {-1, 0, 1}
+    return count
+
+
+def small_fit():
+    """引理 5.1。由前三个弧矩在单位宽度处的值和导数求二次拟合的校正项。"""
+    rows = [(Q(1, d), Q(2*j, d)) for j, d in enumerate((3, 15, 105), 1)]
+    (a, c), (b, d), (x, y) = rows
+    det = a*d-b*c
+    assert det == Q(2, 45)
+    slope, curvature = (x*d-y*b)/det, (a*y-c*x)/det
+    assert (slope, curvature) == (-Q(1, 35), Q(2, 7))
+    assert 2*curvature == Q(4, 7)
+    return slope, curvature
+
+
+def quintic_signs():
+    """以 u=r² 代入，逐项对半整数幂求导，核对式 (6.5)、(6.7)、(6.9) 及四种分支。"""
+    count = [0]*4
+    for r, a, c, e in product((Q(1, 10), Q(1), Q(8, 3), Q(9)),
+                               (0, 1, 3), (-2, 0, 1), (-1, 0, 2)):
+        u = r*r
+
+        def derivative(k):
+            total = Q(0)
+            for i, coef in enumerate((e, c, a)):
+                term = coef * r**(2*i+1-2*k)
+                for j in range(k):
+                    term *= Q(2*i+1, 2)-j
+                total += term
+            return total
+
+        third, second = derivative(3), derivative(2)
+        gap = u*second-derivative(1)
+        assert 8*r**5*third == 3*e-3*c*u+15*a*u*u
+        assert 4*r**3*second == -e+3*c*u+15*a*u*u
+        assert 4*r*gap == -3*e-3*c*u+5*a*u*u
+        case = 2*(e < 0)+(c < 0)
+        if case == 0 and not any((e, c, a)):
+            assert derivative(0) == 0
+        else:
+            assert (derivative(0), third, second, gap)[case] > 0
+        count[case] += 1
+    assert all(count)
+    return count
+
+
 if __name__ == "__main__":
     print("引言的振幅方程", amplitude())
     print("抛物线弧的变分及其导数", arc_moments())
     print("一周能量商的系数及两根处的导数已核对", energy())
     print("宽度恒等式的导数", width_formula())
     print("条件导数与拟合参数的输运", fit_transport())
+    print("端点行列式与两个系数", endpoint_algebra())
+    print("基准因式分解", scaled_baseline())
+    print("小宽度拟合", small_fit())
+    print("按两项系数符号分组的样本数", quintic_signs())

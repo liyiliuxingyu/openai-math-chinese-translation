@@ -1400,6 +1400,15 @@ class QuinticLienard(unittest.TestCase):
             with self.assertRaises(ValueError):
                 lienard(name, src, bad)
 
+    def test_endpoint_conditions(self):
+        from structure import lienard
+        src = r"\[ x>0\quad\hbox{whenever }m>n,\ \ell\ge1. \]"
+        zh = src.replace("whenever ", "只要 ")
+        lienard("sections/model.tex", src, zh)
+        for bad in ("仅当 ", "只要不满足 "):
+            with self.assertRaises(ValueError):
+                lienard("sections/model.tex", src, zh.replace("只要 ", bad))
+
     def test_title_and_diagram(self):
         from structure import lienard
         src = r"\bibitem{Odani} Exactly $N$ solutions."
