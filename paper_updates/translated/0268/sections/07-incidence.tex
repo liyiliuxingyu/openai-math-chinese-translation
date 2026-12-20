@@ -1,0 +1,802 @@
+\section{Stiefel 关联与条件分块信息量}
+\label{sec:incidence}
+
+这种比较直接用信号元组上两个分布之间的相对熵来估计条件信息量。在两个分布下，各信号都有一个相同的精确投影。在第一个分布下，
+用的是实际观测块。在第二个分布下，共同投影来自独立辅助投影的坐标空间内的一个标准正交标架。给定所有信号各自的辅助投影后，
+在第二个分布下，信号仍条件独立，各自服从原来的纤维分布。由于这种乘积结构，两个分布之间的散度是消息中所含信息量乘以信号个数的上界。
+
+几何方面的工作是相对于同一个关联测度表示这两个分布。我们先构造这两个分布，并证明它们之间的信息量比较结果。
+随后计算其确切的雅可比因子，在作除法之前转移密度的例外集，再估计所得的似然比。
+
+记 \(\sigma=\sigma_d\)，以 \(v_q\) 表示 \(\mathbb R^q\) 中单位球的体积。
+关于标准 Borel 空间上的条件链式法则，
+参见 Austin~\cite[第~3.3--3.4 节]{Austin2020}。对一切充分大的 \(d\)，我们取
+\begin{equation}\label{inc:dimensions}
+ n=k=\lfloor d/16\rfloor,\qquad
+ \ell=k-1,\qquad p=\lfloor d/4\rfloor .
+\end{equation}
+于是 \(\ell\ge2\)，而 \(p-n-\ell\) 和 \(d-n-\ell\) 均不小于 \(d\) 的某个绝对正常数倍。
+
+\begin{proposition}[单块中的信息量]
+\label{inc:block}
+设 \(\mu=f\sigma\) 为概率测度，具有 Borel 密度 \(0\le f\le F<\infty\)，
+其中 \(F\ge1\)。相互独立地抽取 \(S\sim\mu\) 和标准高斯矩阵 \(A\in\mathbb R^{n\times d}\)、\(B\in\mathbb R^{p\times d}\)。
+给定整数 \(w\ge1\)，消息 \(J\) 的取值属于一个固定的含 \(w\) 个符号的字母表（允许有未使用的符号），
+它由 \((A,AS)\) 通过任意可测概率核抽取。给定 \((A,AS)\) 后，消息的随机性与 \((S,B)\) 独立。
+存在绝对常数 \(C\)，使得
+\begin{equation}\label{inc:block-bound}
+ I_\mu(S;J\mid B,BS)
+ \le \frac{\log w}{k}+Cd+C\log(1+\log F).
+\end{equation}
+\end{proposition}
+
+此界对 \(F\) 的依赖是重对数阶的。因此，后面可以用一段完整的有限历史作为条件。
+概率为 \(a\) 的历史使均匀先验变为密度以 \(1/a\) 为上界的分布。
+
+\subsection{相容信号上的两个概率分布}
+\label{inc:laws}
+
+我们采用式~\eqref{eq:finite-tilt} 中的球面投影版本，先验为 \(\mu=f\sigma\)。在这里回顾一下。
+给定行满秩的 \(q\times d\) 矩阵 \(L\)，其中 \(1\le q\le d-2\)，再给定内部标签 \(t\)，
+令 \(\sigma_{L,t}\) 为球面纤维 \(Ls=t\) 上的均匀概率测度，
+令 \(p_L^0\) 为式~\eqref{eq:spherical-projection-density} 中均匀球面分布的投影密度。
+则
+\begin{equation}\label{inc:recalled-fibers}
+ p_L(t)=p_L^0(t)\int f\,d\sigma_{L,t},\qquad
+ \mu_{L,t}=\frac{f\,\sigma_{L,t}}{\int f\,d\sigma_{L,t}}
+ \quad\text{当 }p_L(t)>0.
+\end{equation}
+在不属于投影椭球体内部的各点令 \(p_L=0\)，并在未用到的纤维上固定一个可测概率核。
+这些联合可测的版本确定了下文的全部条件抽样。直到计算两个似然时，才会用到它们以有限测度表示的几何形式。
+
+以 \(\phi_j(A,y)\) 表示消息核的各个概率。对元组 \(\mathbf s=(s_1,\ldots,s_k)\)，置
+\[
+ U=[s_2-s_1,\ldots,s_k-s_1]\in\mathbb R^{d\times\ell}.
+\]
+记号 \(U^\perp\) 表示 \(U\) 的列空间的正交补，\(P_{U^\perp}\) 是到该正交补上的正交投影算子。
+令 \(\mathcal V_{n,h}\) 为各行标准正交的 \(n\times h\) 矩阵所成的流形，
+赋以欧氏矩阵范数诱导的度量。记 \(\upsilon_{n,h}\) 为其上的归一化黎曼体积。
+这一度量就是 Edelman、Arias 和 Smith~\cite[第~2.2.1 节]{EdelmanAriasSmith1998} 讨论的欧氏 Stiefel 度量。
+下文将计算相应的体积因子。
+
+引入辅助标架 \(C\in\mathcal V_{n,p}\)，置 \(D=CB\)。
+对满秩的 \(p\times\ell\) 矩阵 \(W\)，
+以 \(\upsilon_W\) 表示各行位于 \((\operatorname{col}W)^\perp\) 中的标架上的均匀分布。
+以 \(\gamma_{r,d}\) 表示 \(\mathbb R^{r\times d}\) 上的标准高斯测度，
+以 \(\gamma_U\) 表示 \(n\) 个独立的、服从 \(N(0,P_{U^\perp})\) 的行向量所成矩阵的分布。
+这些核在相应的秩条件成立的范围内均可测。例如，
+将高斯矩阵投影到 \((\operatorname{col}W)^\perp\) 上，再取极分解中各行标准正交的因子，
+就得到 \(\upsilon_W\)。由正交不变性可知，这与归一化诱导体积相同。在秩条件不成立的例外集上可以任意赋值。
+
+由下列实验定义 \(Q\)。
+\begin{enumerate}
+ \item 独立抽取 \(A\sim\gamma_{n,d}\) 和 \(s_1\sim\mu\)。置 \(y=As_1\)。
+抽取 \(J\)，使之服从 \(\phi(A,y)\)，并独立抽取 \(s_2,\ldots,s_k\)，
+使之服从 \(\mu_{A,y}\)，且这些信号与 \(J\) 在给定 \((A,y)\) 后条件独立。 \item 独立抽取 \(B\sim\gamma_{p,d}\)。
+给定 \((\mathbf s,B)\)，抽取 \(C\sim\upsilon_{BU}\)。
+\end{enumerate}
+ 于是 \(AU=0\)。给定 \((A,y)\) 后，全部 \(k\) 个信号相互独立，服从分布 \(\mu_{A,y}\)，
+它在一个半径为正、维数为 \(d-n-1\) 的球面上绝对连续。因此，每个新点都避开其前驱点的仿射包，
+故 \(U\) 几乎必然秩为 \(\ell\)。
+由于 \(B\) 是独立抽取的高斯矩阵，\(BU\) 几乎必然秩为 \(\ell\)，
+从而 \(\upsilon_{BU}\) 有定义，因为 \(p-\ell\ge n\)。每个边缘分布
+\begin{equation}\label{inc:q-marginals}
+ \mathcal L_Q(s_i,J,B,Bs_i)=\mathcal L_\mu(S,J,B,BS)
+ \qquad(1\le i\le k)
+\end{equation}
+都是命题~\ref{inc:block} 中的分布。
+
+矩阵 \(D=CB\) 在 \(Q\) 下有一个有用的条件分布，即
+\begin{equation}\label{inc:conditional-D}
+ \mathcal L_Q(D\mid \mathbf s,A,y,J)
+ =N(0,P_{U^\perp})^{\otimes n}.
+\end{equation}
+为验证这一点，将 \(B\) 的每一行分解成分别属于 \(\operatorname{col}U\) 和 \(U^\perp\) 的两个分量。
+第二个分量与 \(BU\) 独立。给定元组后，用来抽取 \(C\) 的核对 \(B\) 的依赖仅通过 \(BU\) 体现。
+它的标准正交行把独立的高斯第二分量映成 \(n\) 个相互独立的标准高斯行向量，均位于 \(U^\perp\) 中。
+第一个分量被 \(C\) 映为零。
+
+按另一种次序定义 \(R\)。先独立抽取 \(B\sim\gamma_{p,d}\) 和 \(C\sim\upsilon_{n,p}\)，
+于是 \(D=CB\) 为标准高斯矩阵。独立抽取 \(s_1\sim\mu\)，再给定 \((D,Ds_1)\)，
+独立抽取 \(s_2,\ldots,s_k\)，使之服从 \(\mu_{D,Ds_1}\)。
+独立地从 \(J\) 的 \(w\) 个可能取值中均匀抽样，最后抽取 \(A\sim\gamma_U\)。
+这里 \(U\) 的秩也为 \(\ell\)。给定 \((C,D)\) 后，
+其余 \(p-n\) 行（指对 \(B\) 作行的正交旋转后得到的行）是独立的标准高斯行，且在抽取元组时没有用到。
+由于 \(p-n\ge\ell\)，这些行使得 \(BU\) 几乎必然秩为 \(\ell\)。
+在这些实验中，\(A\) 和 \(D\) 也都几乎必然具有行秩 \(n\)。这是因为对二者中的每一个来说，它或者是标准高斯矩阵，
+或者具有条件高斯分布，其支集对应于 \(U^\perp\)，维数为 \(d-\ell\ge n\)。
+
+\begin{lemma}[条件乘积分布]
+\label{inc:product}
+置 \(Z_i=Bs_i\)。舍去 \(A,C\) 后，在 \(R\) 下有
+\begin{equation}\label{inc:product-law}
+ \mathcal L_R(\mathbf s\mid B,Z_1,\ldots,Z_k,J)
+ =\bigotimes_{i=1}^k\mu_{B,Z_i}.
+\end{equation}
+因此，
+\begin{equation}\label{inc:entropy-lower}
+ \operatorname{KL}(Q\|R)\ge kI_\mu(S;J\mid B,BS).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+暂时保留 \(B,C\)，置 \(t=Ds_1\)。给定 \((B,C,t)\) 后，各信号相互独立，
+服从 \(\mu_{D,t}\)。再按 \(z=Bs\) 对该分布作测度分解，得到 \(\mu_{B,z}\)。
+先前的等式 \(Ds=t\) 就是 \(Cz=t\)，已经由 \(z\) 确定。严格地说，
+对 \(z=Bs\) 的分布按 \(Cz\) 作测度分解，再把所得的条件核与 \(\mu_{B,z}\) 复合。
+这样得到的核就是给定 \(Ds=t\) 时的一个条件分布。这些恒等式在所需的值处成立，因为每个信号的边缘分布都是 \(\mu\)，
+这里以 \((B,C)\) 为条件。因此，用独立信号各自的 \(Z_i\) 作为条件，
+得到式~\eqref{inc:product-law} 中的乘积分布。该乘积不依赖于 \(C,t\)，故舍去它们不改变这一乘积。
+独立的均匀消息 \(J\) 和稍后用来抽取 \(A\) 的核均不改变这里考虑的边缘分布。
+
+由数据处理不等式和条件链式法则得
+\[
+ \operatorname{KL}(Q\|R)\ge
+ \mathbb E_Q\operatorname{KL}\!\left(
+ Q(\mathbf s\mid B,Z_1,\ldots,Z_k,J)
+ \,\middle\|\,\bigotimes_{i=1}^k\mu_{B,Z_i}\right).
+\]
+这个不等式在广义意义下成立，绝对连续性将在下文证明。相对于乘积分布的相对熵至少等于各边缘分布的相对熵之和。对其中的每个加项，
+由相对熵的凸性，取平均后可从其中第一个条件分布的条件中去掉其他 \(Z_j\)。所得结果至少为
+\[
+ \mathbb E_Q\operatorname{KL}\bigl(
+ Q(s_i\mid B,Z_i,J)\,\|\,\mu_{B,Z_i}\bigr)
+ =I_\mu(S;J\mid B,BS)
+\]
+这里用到了式~\eqref{inc:q-marginals}。对 \(i\) 求和即得。
+\end{proof}
+
+利用条件乘积分布，已将分块信息量的估计归结为一件事，
+即证明 \(\operatorname{KL}(Q\|R)\) 至多为 \(\log w\) 加上几何代价和先验密度代价。接下来，
+将两个分布都写成相对于同一个关联测度的形式。在作除法前去掉例外集后，利用确切的密度即可计算这一散度。
+
+\subsection{公共测度及其密度版本}
+\label{inc:common-measure}
+\label{inc:fibers}
+
+为比较两个分布，我们把它们的条件概率表示成同一个关联集上的有限测度归一化后的形式。所依据的几何公式是正则浸没情形的余面积公式，
+参见 Federer~\cite[定义~2.10 和定理~3.1，第~423、426--427 页]{Federer1959}。
+下面的计算给出这里所用的诱导纤维体积与概率归一化的具体形式。
+
+\begin{lemma}[球面投影测度]
+\label{inc:projection}
+假设 \(L\in\mathbb R^{q\times d}\) 行满秩，且 \(1\le q\le d-2\)。对于投影椭球体的内部
+\[
+ E_L=\{t:t^{\mathsf T}(LL^{\mathsf T})^{-1}t<1\}
+\]
+中的点，在 \(\{s\in\mathbb S^{d-1}:Ls=t\}\) 上用下式定义有限测度
+\begin{equation}\label{inc:fiber-measure}
+ \lambda_{L,t}(ds)=
+ \frac{f(s)}{|\mathbb S^{d-1}|\,j_L(s)}
+ \,d\operatorname{vol}_{d-1-q}(s),\qquad
+ j_L(s)=\det\!\bigl(L(I-ss^{\mathsf T})L^{\mathsf T}\bigr)^{1/2}.
+\end{equation}
+另令 \(\lambda_{L,t}=0\) 在 \(E_L\) 以外成立。
+其质量及归一化所得的测度恰好就是式~\eqref{inc:recalled-fibers} 中回顾的版本，即
+\[
+ p_L(t)=\lambda_{L,t}(\mathbb S^{d-1}),\qquad
+ \mu_{L,t}=\lambda_{L,t}/p_L(t)\quad\text{其中 }p_L(t)>0.
+\]
+这个有限测度核关于 \((L,t)\) 联合可测。此外，
+\begin{equation}\label{inc:ellipsoid-bound}
+ V_L\|p_L\|_\infty\le Fd^d,\qquad
+ V_L=|E_L|=v_q\det(LL^{\mathsf T})^{1/2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+在 \(s\) 处的切空间为 \(s^\perp\)。
+微分 \(L:s^\perp\to\mathbb R^q\) 的 Gram 矩阵为 \(L(I-ss^{\mathsf T})L^{\mathsf T}\)，
+这就证明了其法向雅可比的公式。置 \(P_L=L^{\mathsf T}(LL^{\mathsf T})^{-1}L\)，
+由行列式引理还得到
+\[
+ j_L(s)=\det(LL^{\mathsf T})^{1/2}\sqrt{1-\|P_Ls\|^2}.
+\]
+除非 \(s\) 属于 \(L\) 的行空间，否则微分为满射。该行空间内的单位球面的 \((d-1)\) 维表面测度为零。
+在其补集的坐标片上作变量替换，再穷竭整个补集，得到
+\[
+ \int h(s)\,d\mu(s)
+ =\int_{\mathbb R^q}\int h(s)\,\lambda_{L,t}(ds)\,dt
+ \quad(h\ge0).
+\]
+为了说明这些测度与先前所用的版本一致，置 \(s_0=L^{\mathsf T}(LL^{\mathsf T})^{-1}t\) 及 \(r=\sqrt{1-\|s_0\|^2}\)。
+内部纤维为 \(s_0+r\mathbb S(\ker L)\)，
+其中 \(\mathbb S(\ker L)\) 是 \(\ker L\) 的单位球面，且 \(j_L\) 在该纤维上为常数。
+其诱导体积为 \(|\mathbb S^{d-q-1}|r^{d-q-1}\)。
+将这个体积除以 \(|\mathbb S^{d-1}|j_L\)，恰好得到均匀分布的投影密度 \(p_L^0(t)\)，
+见式~\eqref{eq:spherical-projection-density}。因此，在每一条内部纤维上均有下列有限测度等式
+\[
+ \lambda_{L,t}=p_L^0(t)f\,\sigma_{L,t}.
+\]
+取总质量再归一化，就在密度为正的集合上逐点得到式~\eqref{inc:recalled-fibers}。
+要生成 \(\ker L\) 中的均匀随机方向，可将一个标准高斯向量投影到该子空间再归一化。
+投影矩阵是满秩矩阵 \(L\) 的可测函数，因而将有界 Borel 函数 \(f(s_0+r\theta)\) 对该核积分，
+就得到可测的 \(\lambda_{L,t}\)、\(p_L(t)\) 和 \(\mu_{L,t}\)，
+其中未使用的纤维按式~\eqref{inc:recalled-fibers} 中的固定约定处理。
+
+若各行标准正交且 \(f=1\)，则上面给出的纤维公式在单位球上产生一个与 \((1-\|t\|^2)^{(d-q-2)/2}\) 成正比的密度。
+其归一化积分至少为 \(\tfrac12v_qd^{-q/2}\)，
+只需将积分限制到半径为 \(d^{-1/2}\) 的球上并利用 \((1-1/d)^{(d-q-2)/2}\ge1/2\) 即可。
+因此，密度的最大值乘以 \(v_q\) 至多为 \(2d^{q/2}\le d^d\)。若 \(f\le F\)，
+则这一估计至多再乘以 \(F\)。最后，从标准正交行坐标到 \(L\) 的可逆变换使密度除以 \(\det(LL^{\mathsf T})^{1/2}\)，
+使椭球体的体积乘以同一因子。这就证明了式~\eqref{inc:ellipsoid-bound}。特别地，
+我们选取的 \(p_L\) 处处有限。
+\end{proof}
+
+
+\begin{lemma}[正则关联集上的积分次序交换]
+\label{inc:swap}
+设 \(X,Z\) 是满足第二可数公理的黎曼流形，\(G:X\times Z\to\mathbb R^a\) 光滑。
+设 \(\Omega\) 为 \(G^{-1}(0)\) 的一个相对开子集，
+假设其上两个偏微分 \(d_xG\) 和 \(d_zG\) 都是满射。记 \(J_xG,J_zG\) 为它们的法向雅可比。
+若 \(h\) 是 \(\Omega\) 上任意非负可测函数，则有
+\begin{align}
+ &\int_Z\int_{\{x:(x,z)\in\Omega\}}
+       \frac{h(x,z)}{J_xG(x,z)}
+       \,d\operatorname{vol}_{\dim X-a}(x)\,d\operatorname{vol}_Z(z)
+       \notag\\
+ &\qquad=
+ \int_X\int_{\{z:(x,z)\in\Omega\}}
+       \frac{h(x,z)}{J_zG(x,z)}
+       \,d\operatorname{vol}_{\dim Z-a}(z)\,d\operatorname{vol}_X(x).
+ \label{inc:swap-identity}
+\end{align}
+这里的纤维体积均为诱导体积。即使两边的共同值为无穷大，该非负积分等式仍成立。
+\end{lemma}
+
+\begin{proof}
+在 \(\Omega\) 中一点附近，选取坐标 \(x=(x',x'')\)、\(z=(z',z'')\)，
+使得 \(x''\) 和 \(z''\) 各有 \(a\) 个坐标，
+且 \(G_{x''}\) 和 \(G_{z''}\) 都可逆。
+设 \(u_X(x)\,dx\)、\(u_Z(z)\,dz\) 是这些坐标下的体积形式。
+将变量从 \((x',x'')\) 换成 \((x',G)\) 即知，诱导的 \(x\)-纤维体积除以 \(J_xG\) 为
+\[
+ \frac{u_X(x)}{|\det G_{x''}|}\,dx'.
+\]
+事实上，这一变量替换的切向体积因子和法向体积因子分别为诱导纤维体积和法向雅可比的倒数。因此，
+左端积分的局部密度为 \(u_Xu_Z/|\det G_{x''}|\)，采用的坐标为 \((x',z',z'')\)。
+右端积分的密度为 \(u_Xu_Z/|\det G_{z''}|\)，采用的坐标为 \((x',z',x'')\)。
+固定 \((x',z')\)，作隐式微分得
+\[
+ \frac{dx''}{dz''}=-G_{x''}^{-1}G_{z''},\qquad
+ \left|\det\frac{dx''}{dz''}\right|
+ =\frac{|\det G_{z''}|}{|\det G_{x''}|}.
+\]
+两个局部积分相等。将 \(\Omega\) 分拆为从属于某个可数坐标覆盖的可测部分，并用 Tonelli 定理求和。这也证明了关于无穷大积分的断言。
+\end{proof}
+
+令 \(\mathsf H\) 为如下概率分布。先抽取 \(\mathbf s\sim\mu^{\otimes k}\)，
+再独立抽取 \(B\sim\gamma_{p,d}\)，
+并在给定这两者的条件下独立地抽取 \(A\sim\gamma_U\) 和 \(C\sim\upsilon_{BU}\)。
+另加入独立均匀的 \(J\)。从 \(\mu\) 独立抽取的点几乎必然使 \(\operatorname{rank}U=\ell\)。
+再作与式~\eqref{inc:conditional-D} 中相同的高斯分解，
+可知 \(BU,A,D\) 在 \(\mathsf H\) 下均满秩。
+
+\begin{lemma}[除法前的精确恒等式与概率密度]
+\label{inc:densities}
+定义 \(\mathsf H\) 的以下边缘概率测度
+\[
+ \begin{split}
+ \mathsf H_A(d\mathbf s,dA)
+   &=\mu^{\otimes k}(d\mathbf s)\,\gamma_U(dA),\\
+ \mathsf H_C(d\mathbf s,dB,dC)
+   &=\mu^{\otimes k}(d\mathbf s)\,\gamma_{p,d}(dB)\,\upsilon_{BU}(dC).
+ \end{split}
+\]
+利用式~\eqref{inc:fiber-measure} 中尚未归一化的测度，在相应的精确关联集上用下式定义非负测度
+\begin{align}
+ \mathsf M_A(d\mathbf s,dA)
+  &=\mu(ds_1)\gamma_{n,d}(dA)
+       \prod_{i=2}^k\lambda_{A,As_1}(ds_i),\label{inc:MA}\\
+ \mathsf M_C(d\mathbf s,dB,dC)
+  &=\mu(ds_1)\gamma_{p,d}(dB)\upsilon_{n,p}(dC)
+       \prod_{i=2}^k\lambda_{D,Ds_1}(ds_i),\qquad D=CB.\label{inc:MC}
+\end{align}
+行不满秩时可将相应值置为零。下式右端的权重在相应的 Gram 矩阵秩亏的零测集上任取有限值。这些测度满足精确恒等式
+\begin{align}
+ \mathsf M_A
+  &=(2\pi)^{-n\ell/2}\det(U^{\mathsf T}U)^{-n/2}\,\mathsf H_A,
+       \label{inc:undivided-A}\\
+ \mathsf M_C
+  &=\kappa\det(U^{\mathsf T}B^{\mathsf T}BU)^{-n/2}\,\mathsf H_C,
+ \qquad
+ \kappa=\frac{|\mathcal V_{n,p-\ell}|}{|\mathcal V_{n,p}|}.
+       \label{inc:undivided-C}
+\end{align}
+这些都是非负测度之间的等式。
+
+对 \(L=A,D\)，数值 \(p_L(Ls_1)\) 在 \(\mathsf H\) 下几乎必然为正且有限，并等于下述球收缩时的极限
+\[
+ p_L(Ls_1)=\lim_{j\to\infty}
+ \frac{\mu\{z:\|Lz-Ls_1\|<2^{-j}\}}{v_n2^{-jn}}.
+\]
+在这一满测集上，\(Q\) 和 \(R\) 相对于 \(\mathsf H\) 的密度为
+\begin{align}
+ q_*&=w\phi_J(A,As_1)(2\pi)^{-n\ell/2}
+       \det(U^{\mathsf T}U)^{-n/2}p_A(As_1)^{-\ell},
+       \label{inc:q-density}\\
+ r_*&=\kappa\det(U^{\mathsf T}B^{\mathsf T}BU)^{-n/2}
+       p_D(Ds_1)^{-\ell}.\label{inc:r-density}
+\end{align}
+特别地，\(Q\ll R\)。
+\end{lemma}
+
+\begin{proof}
+我们先在不除以任何投影密度的情况下证明这些恒等式。在 \(\mathsf M_A\) 中，对元组变量积分，
+得到确切的 \((s_1,A)\) 边缘测度
+\begin{equation}\label{inc:MA-marginal}
+ \mu(ds_1)\gamma_{n,d}(dA)\,p_A(As_1)^\ell.
+\end{equation}
+对固定的满秩矩阵 \(A\)，由式~\eqref{inc:ellipsoid-bound} 知该权重有限。
+在其为正处，\(\lambda_{A,As_1}^{\otimes\ell}
+=p_A(As_1)^\ell\mu_{A,As_1}^{\otimes\ell}\)。因此，
+由实验 \(Q\) 中关于秩的论证可知，\(\operatorname{rank}U=\ell\) 在一个 \(\mathsf M_A\)-零测集以外成立。
+当权重为零时，纤维上的乘积测度质量为零。在 \(\mathsf M_C\) 中作同样的推理，
+得到确切的 \((s_1,B,C)\) 边缘测度
+\begin{equation}\label{inc:MC-marginal}
+ \mu(ds_1)\gamma_{p,d}(dB)\upsilon_{n,p}(dC)\,p_D(Ds_1)^\ell,
+\end{equation}
+而关于 \(R\) 的秩的论证排除了 \(U\) 或 \(BU\) 秩小于 \(\ell\) 的点集。
+乘以式~\eqref{inc:MC-marginal} 中的有限权重后，在原来测度下为零测的这些集合仍是零测集。
+
+在两个关联集各自余下的部分上，沿球面变量的偏微分都是正则的。事实上，若某个 \(s_i\) 属于 \(A\) 的行空间，
+其在行空间上的投影就会有单位范数。由等式 \(As_j=As_i\)，每个 \(s_j\) 都具有相同的行空间投影，
+又因为它们的范数都为一，故必有 \(s_j=s_i\) 对所有 \(j\) 成立，
+这与 \(\operatorname{rank}U=\ell\) 矛盾。同样的论证适用于 \(D\)。
+上述高斯矩阵的秩的结论也排除了行不满秩的情形。因此，去掉满秩正则部分的补集，
+既不会改变 \(\mathsf M_A,\mathsf M_C\)，
+也不会改变相应的 \(\mathsf H_A,\mathsf H_C\)。
+
+固定 \(s_1\)，将引理~\ref{inc:swap} 用于
+\[
+ x=(s_2,\ldots,s_k),\qquad z=A,\qquad G(x,z)=AU.
+\]
+对固定的 \(A\)，目标空间分为 \(\ell\) 个相互独立的块，每块有 \(n\) 个坐标，
+故偏微分的法向雅可比为 \(\prod_{i=2}^k j_A(s_i)\)。
+这些因子恰好是 \(\prod_{i=2}^k\lambda_{A,As_1}(ds_i)\) 中的各个分母。对固定的元组，
+微分为 \(\Delta A\mapsto\Delta A\,U\)。它由 \(n\) 个行映射组成，
+各行映射的 Gram 矩阵为 \(U^{\mathsf T}U\)，
+因而其法向雅可比为 \(\det(U^{\mathsf T}U)^{n/2}\)。在 \(A\)-纤维上，
+各行均属于 \(U^\perp\)。将环境空间的标准高斯密度限制到这一子空间，
+再相对于归一化的高斯测度 \(\gamma_U\) 来表示，就得到因子 \((2\pi)^{-n\ell/2}\)。
+这便在正则部分上证明了式~\eqref{inc:undivided-A}。除去刚才证明为零测的那些点集后，该式因而精确成立。特别地，
+在限制后的正则元组纤维上积分，至多得到 \(p_A(As_1)^\ell\)，且相对于原来的测度，
+对几乎所有 \((s_1,A)\) 均取等号。
+
+对第二个恒等式，固定 \((s_1,B)\)，采用 \(G(x,C)=CBU\)。置 \(W=BU\)。
+对元组求偏微分所得的法向雅可比为 \(\prod_{i=2}^k j_D(s_i)\)。当 \(CW=0\) 时，
+\[
+ T_C\mathcal V_{n,p}
+ =\{\Delta:\Delta C^{\mathsf T}+C\Delta^{\mathsf T}=0\}.
+\]
+各行均属于 \(\operatorname{col}W\) 的变分落在这个切空间内，因为 \(C W=0\)。
+它们构成受约束标架纤维的切空间的正交补。在这一法空间上，微分为 \(\Delta\mapsto\Delta W\)，
+法向雅可比为 \(\det(W^{\mathsf T}W)^{n/2}\)。在这些法向上没有额外的度量因子。赋予诱导度量后，
+受约束纤维与 \(\mathcal V_{n,p-\ell}\) 等距。将其未归一化的体积换为 \(\upsilon_W\)，
+就留下体积比 \(\kappa\)。现在由引理~\ref{inc:swap} 即证式~\eqref{inc:undivided-C}。
+同样，除去在原测度下为零测集的秩亏部分后，等式精确成立。相应的受限元组质量至多为 \(p_D(Ds_1)^\ell\)，
+而且对原测度下几乎所有 \((s_1,B,C)\) 均取等号。
+
+接下来，利用这些尚未作除法的测度转移密度的例外集。对满秩的 \(n\times d\) 矩阵 \(L\)，定义
+\[
+ b_j(L,t)=
+ \frac{\mu\{z:\|Lz-t\|<2^{-j}\}}{v_n2^{-jn}},
+\]
+并以 \(\mathcal E(L,s)\) 表示如下条件，即 \(p_L(Ls)\notin(0,\infty)\)，
+或 \(b_j(L,Ls)\) 的极限不存在，或该极限与 \(p_L(Ls)\) 不同。这是一个可测条件。置
+\[
+ \mathcal E_A=\{(\mathbf s,A):\mathcal E(A,s_1)\},\qquad
+ \mathcal E_D=\{(\mathbf s,B,C):\mathcal E(CB,s_1)\}.
+\]
+对每个固定的满秩矩阵 \(L\)，由 Lebesgue 微分定理和密度公式知 \(\mu\{s:\mathcal E(L,s)\}=0\)。
+因此，利用原来的精确边缘测度式~\eqref{inc:MA-marginal} 和式~\eqref{inc:MC-marginal}，
+其中对每个固定的原投影，密度权重均有限，得到
+\[
+ \mathsf M_A(\mathcal E_A)=0,\qquad
+ \mathsf M_C(\mathcal E_D)=0.
+\]
+在式~\eqref{inc:undivided-A} 和式~\eqref{inc:undivided-C} 的右端，
+所乘的 Gram 权重几乎必然严格为正且有限。若以 \(h\) 表示任一权重，
+则在 \(\{1/m\le h\le m\}\) 上，
+等式 \(\int_{\mathcal E}h\,d\mathsf H_\bullet=0\) 给出 \(\mathsf H_\bullet(\mathcal E\cap\{1/m\le h\le m\})=0\)。
+令 \(m\to\infty\) 就证明了 \(\mathcal E_A\) 为 \(\mathsf H_A\)-零测集且 \(\mathcal E_D\) 为 \(\mathsf H_C\)-零测集。
+即使尚未作除法的测度的总质量为无穷大，该论证仍然有效。再加入之前未用的概率核，便得到 \(\mathsf H\) 下的两个断言。
+
+到这一步才将各个未归一化的纤维测度换成归一化后的条件分布。在实验 \(Q\) 中，
+将式~\eqref{inc:undivided-A} 除以 \(p_A(As_1)^\ell\)，
+再为 \(B,C\) 添上与先前相同的核，并添上消息密度 \(w\phi_J(A,As_1)\)，
+这里参照的是均匀分布的 \(J\)。这就得到式~\eqref{inc:q-density}。在实验 \(R\) 中，
+将式~\eqref{inc:undivided-C} 除以 \(p_D(Ds_1)^\ell\)，
+并用原来的核 \(\gamma_U\) 生成 \(A\)，另添上均匀分布的 \(J\)，
+得到式~\eqref{inc:r-density}。在刚才得到的满测集上，上述除法都有意义。
+由于在该集合上 \(r_*>0\) 且有限，故 \(Q\ll R\)。
+\end{proof}
+
+\begin{lemma}[诱导的 Stiefel 体积]
+\label{inc:stiefel}
+对于 \(1\le n\le h\)，在欧氏矩阵范数诱导的度量下，
+\begin{equation}\label{inc:stiefel-volume}
+ |\mathcal V_{n,h}|=
+ 2^{n(n-1)/4}\prod_{j=1}^n|\mathbb S^{h-j}|.
+\end{equation}
+因此，对式~\eqref{inc:dimensions} 中的参数有
+\begin{equation}\label{inc:kappa}
+ \kappa=\pi^{-n\ell/2}\prod_{j=1}^n
+ \frac{\Gamma((p-j+1)/2)}{\Gamma((p-j+1-\ell)/2)}
+ \ge\left(\frac{p-n+1-\ell}{2\pi}\right)^{n\ell/2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+当 \(n=1\) 时，标架流形就是 \(\mathbb S^{h-1}\)，
+由此得到式~\eqref{inc:stiefel-volume} 的归纳起点。当 \(n\ge2\) 时，
+从 \(\mathcal V_{n,h}\) 到 \(\mathbb S^{h-1}\) 的取首行映射具有常数法向雅可比 \(2^{-(n-1)/2}\)。
+为计算它，先用一个正交变换把标架移到前 \(n\) 个坐标行向量的位置。此时，
+每个切矩阵由前 \(n\) 列的反对称块和其余任意的块组成。
+影响首行的 \(n-1\) 个反对称坐标中的每一个都在矩阵范数的平方中出现两次，
+因此取首行映射的相应奇异值为 \(2^{-1/2}\)。其余首行坐标对应的奇异值为一。
+纤维与 \(\mathcal V_{n-1,h-1}\) 等距。因此，作切片得到
+\[
+ |\mathcal V_{n,h}|=
+ 2^{(n-1)/2}|\mathbb S^{h-1}|\,|\mathcal V_{n-1,h-1}|.
+\]
+迭代即证式~\eqref{inc:stiefel-volume}。度量因子只依赖于 \(n\)，
+所以在定义 \(\kappa\) 的比值中消去。
+由球面面积公式 \(|\mathbb S^{h-1}|=2\pi^{h/2}/\Gamma(h/2)\) 得到式~\eqref{inc:kappa} 中的乘积。
+
+对于 \(a>0\) 和 \(\ell/2\ge1\)，设伽马随机变量 \(X\) 的形状参数为 \(a\)，尺度参数为一，
+则由 Jensen 不等式有 \(\Gamma(a+\ell/2)/\Gamma(a)=\mathbb E X^{\ell/2}
+\ge(\mathbb E X)^{\ell/2}=a^{\ell/2}\)。取 \(a=(p-j+1-\ell)/2\)，
+再用 \(a\ge(p-n+1-\ell)/2\)。
+\end{proof}
+
+\subsection{两个尺度下的逆核}
+\label{inc:inverse-section}
+
+引理~\ref{inc:densities} 中的密度比涉及 \(p_D(Ds_1)/p_A(As_1)\)。它没有可用的逐点界。
+我们转而控制其对数的正部，这是因为被 \(A\) 映为零的差空间正是决定 \(D\) 的条件高斯分布的空间。对 \(u>0\)，
+记 \(\log^+u=\max\{0,\log u\}\)，并令 \(\log^+0=0\)。
+
+\begin{lemma}[双尺度逆核]
+\label{inc:kernel}
+在 \(Q\) 下定义
+\[
+ \begin{split}
+ K&=\int
+   \operatorname{dist}(z-s_1,\operatorname{col}U)^{-n}\,d\mu(z),\\
+ p_A^*(t)&=\sup_{\rho>0}
+   \frac{\mu\{z:\|Az-t\|<\rho\}}{v_n\rho^n},\qquad
+ K_0=v_n\|A\|_{\mathrm{op}}^n p_A^*(As_1).
+ \end{split}
+\]
+则 \(K_0\ge2^{-n}\)，并且
+\begin{equation}\label{inc:kernel-bound}
+ K\le K_0L_F,\qquad
+ L_F=1+\frac{n}{d-\ell-n}+n\log(2/\tau),\qquad
+ \tau=\left(\frac{2^{-n}}{Fd^d}\right)^{1/(d-\ell-n)}.
+\end{equation}
+特别地，\(\log L_F\le C\log d+C\log(1+\log F)\) 且 \(K<\infty\)。此外，
+\begin{equation}\label{inc:conditional-density}
+ \mathbb E_Q[p_D(Ds_1)\mid\mathbf s,A,y,J]
+ \le (2\pi)^{-n/2}K .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对固定的 \(z\)，由式~\eqref{inc:conditional-D} 知 \(D(z-s_1)\) 的各坐标是相互独立的中心高斯变量，
+方差为 \(\operatorname{dist}(z-s_1,\operatorname{col}U)^2\)。因此
+\[
+ \frac{\Pr_Q\{\|D(z-s_1)\|<\rho\mid\mathbf s,A,y,J\}}{v_n\rho^n}
+ \le (2\pi)^{-n/2}
+       \operatorname{dist}(z-s_1,\operatorname{col}U)^{-n}.
+\]
+当距离为零时，右端理解为 \(+\infty\)。利用 Tonelli 定理对 \(z\) 积分，
+再沿 \(\rho=2^{-j}\) 应用条件 Fatou 引理。
+由引理~\ref{inc:densities} 及 \(Q\ll\mathsf H\) 可知，
+球上平均的几乎必然极限就是 \(p_D(Ds_1)\)。
+由此证明了式~\eqref{inc:conditional-density}，无须在一个有依赖关系的点上对任意密度版本求值。
+
+令 \(H(t)\) 表示按 \(\mu\) 计算的如下事件的概率，即 \(K\) 中的距离至多为 \(t\)。由于 \(AU=0\)，
+\[
+ \operatorname{dist}(z-s_1,\operatorname{col}U)\le t
+ \quad\Longrightarrow\quad
+ \|A(z-s_1)\|\le\|A\|_{\mathrm{op}}t.
+\]
+投影分布具有 Lebesgue 密度，故投影球的边界质量为零。因此，
+由 \(p_A^*\) 的定义知 \(H(t)\le K_0t^n\)。所有这些距离都至多为二，
+从上方取 \(t\downarrow2\) 还得到 \(K_0\ge2^{-n}\)。
+
+第二个估计用到向 \(U^\perp\) 的投影，该空间的维数为 \(d-\ell\le d-2\)。
+对表示这一投影、各行标准正交的矩阵应用引理~\ref{inc:projection}，
+得到投影密度的上界 \(Fd^d/v_{d-\ell}\)。因此，
+半径为 \(t\)、以 \(s_1\) 的投影为球心的球所占的概率至多为 \(Fd^dt^{d-\ell}\)。于是
+\begin{equation}\label{inc:two-scales}
+ H(t)\le\min\{K_0t^n,\;Fd^dt^{d-\ell}\}.
+\end{equation}
+指数 \(d-\ell\) 的获得用到了投影密度的有界性及条件 \(\ell\ge2\)。
+
+由分层积分公式，即使起初不排除积分为无穷大的可能，也有
+\[
+ K=2^{-n}+n\int_0^2H(t)t^{-n-1}\,dt.
+\]
+这里 \(d-\ell-n>0\) 且 \(\tau\le1\)。在式~\eqref{inc:two-scales} 中，
+直至 \(\tau\) 为止用第二个估计，其后用第一个估计，得到
+\[
+ \begin{split}
+ K&\le2^{-n}
+   +\frac{nFd^d\tau^{d-\ell-n}}{d-\ell-n}
+   +nK_0\log(2/\tau)\\
+ &\le K_0\left(1+\frac{n}{d-\ell-n}+n\log(2/\tau)\right).
+ \end{split}
+\]
+最后一个不等式用到了 \(Fd^d\tau^{d-\ell-n}=2^{-n}\le K_0\)。最后，
+\[
+ \log(1/\tau)
+ =\frac{n\log2+\log F+d\log d}{d-\ell-n}.
+\]
+由式~\eqref{inc:dimensions} 中的维数比得 \(L_F\le C(1+d\log d+\log F)\)。
+取对数即得所述界，且逆距离积分 \(K\) 有限。
+\end{proof}
+
+\begin{lemma}[实际标签处的极大平均]
+\label{inc:maximal}
+对每个满秩的 \(A\)，有
+\begin{equation}\label{inc:maximal-bound}
+ \int\log\frac{p_A^*(As)}{p_A(As)}\,d\mu(s)
+ \le Cd+C\log(1+\log F).
+\end{equation}
+被积函数几乎必然非负。
+\end{lemma}
+
+\begin{proof}
+由 Lebesgue 微分定理，\(p_A^*(t)\ge p_A(t)\) 对 \(A_\#\mu\)-几乎所有标签都成立。
+下面证明我们需要的这一特定的中心极大不等式。
+它在一维的渊源是 Hardy 和 Littlewood~\cite[第~III 节]{HardyLittlewood1930} 的极大函数理论。
+关于常用覆盖论证所付出的维数代价，参见 Stein 和 Str\"omberg~\cite[第~259 页]{SteinStromberg1983}。
+
+对于 \(a>0\)，\(\{t:p_A^*(t)>a\}\) 的任一紧子集都可用有限多个球覆盖，球心属于该集合，
+且每个球的投影测度都大于 \(a\) 乘以该球的体积。按半径从大到小选取互不相交的球。
+每个被舍去的球都与一个半径不小于它的已选球相交，因此它包含在某个已选球的三倍同心球内。所选各球的质量之和至多为一，
+故该紧集的体积至多为 \(3^n/a\)。由内正则性得
+\begin{equation}\label{inc:weak-maximal}
+ |\{t:p_A^*(t)>a\}|\le3^n/a\qquad(a>0).
+\end{equation}
+这个函数是可测的。事实上，由于存在密度，每个球的边界质量均为零，因而可将上确界限制为只对正有理半径取。
+
+令 \(E_A\) 为投影椭球体，\(V_A=|E_A|\)。由于 \(p_A^*\le\|p_A\|_\infty\)，
+对水平集积分时，先用上界 \(V_A\) 直到水平 \(1/V_A\) 为止，
+超过这一水平后用式~\eqref{inc:weak-maximal}，得到
+\[
+ \int_{E_A}p_A^*(t)\,dt
+ \le1+3^n\log^+(V_A\|p_A\|_\infty)
+ \le1+3^n(\log F+d\log d).
+\]
+接着，关于概率密度 \(p_A\) 应用 Jensen 不等式，得到
+\[
+ \int p_A(t)\log\frac{p_A^*(t)}{p_A(t)}\,dt
+ \le\log\int_{\{p_A>0\}}p_A^*(t)\,dt
+ \le\log\int_{E_A}p_A^*(t)\,dt.
+\]
+集合 \(\{p_A=0\}\) 上的取值不影响积分。
+上述估计和 \(n\asymp d\) 证明了式~\eqref{inc:maximal-bound}。
+\end{proof}
+
+\begin{proof}[命题~\ref{inc:block} 的证明]在引理~\ref{inc:densities} 的满测集上，
+对数似然比等于消息项 \(\log(w\phi_J(A,As_1))\)、下式
+\begin{equation}\label{inc:gram-term}
+ -\frac{n\ell}{2}\log(2\pi)-\log\kappa+
+ \frac n2\log
+ \frac{\det(U^{\mathsf T}B^{\mathsf T}BU)}{\det(U^{\mathsf T}U)},
+\end{equation}
+及 \(\ell\log(p_D(Ds_1)/p_A(As_1))\) 三者之和。消息项至多为 \(\log w\)。
+
+在 \(Q\) 下，\(B\) 与 \(U\) 独立。给定 \(U\) 后，
+置 \(V=U(U^{\mathsf T}U)^{-1/2}\)。
+于是 \(G=BV\) 是一个标准高斯 \(p\times\ell\) 矩阵，且
+\[
+ \frac{\det(U^{\mathsf T}B^{\mathsf T}BU)}{\det(U^{\mathsf T}U)}
+ =\det(G^{\mathsf T}G).
+\]
+由式~\eqref{inc:kappa} 中的下界及行列式与迹的不等式，式~\eqref{inc:gram-term} 的一个上界为
+\[
+ \frac{n\ell}{2}\log
+ \frac{\operatorname{tr}(G^{\mathsf T}G)}
+      {\ell(p-n+1-\ell)}.
+\]
+其正部的期望为 \(O(n\ell)\)。
+事实上，\(\mathbb E\operatorname{tr}(G^{\mathsf T}G)=p\ell\)，
+比值 \(p/(p-n+1-\ell)\) 有界，
+且 \(\mathbb E\log^+X\le\log(1+\mathbb E X)\) 对 \(X\ge0\) 成立。
+
+对于余下的比值，利用 \(\log^+u\le\log(1+u)\)、条件 Jensen 不等式以及式~\eqref{inc:conditional-density} 和式~\eqref{inc:kernel-bound}。
+由于几乎必然有 \(p_A^*(As_1)/p_A(As_1)\ge1\)，这样就得到
+\begin{align}
+ &\mathbb E_Q\!\left[
+   \log^+\frac{p_D(Ds_1)}{p_A(As_1)}
+   \,\middle|\,\mathbf s,A,y,J\right]\notag\\
+ &\quad\le \log2+
+  \log^+\!\bigl((2\pi)^{-n/2}v_n\|A\|_{\mathrm{op}}^n\bigr)
+  +\log L_F+\log\frac{p_A^*(As_1)}{p_A(As_1)}.
+ \label{inc:log-ratio-conditional}
+\end{align}
+高斯算子项的期望为 \(O(n)\)。下面给出初等估计。
+一个 \(1/4\)-网可在 \(\mathbb R^h\) 的单位球面上选取，使其大小至多为 \(9^h\)，
+这可由放置互不相交的半径为 \(1/8\) 的球得到。
+利用这两个维数下的网可知，\(\|A\|_{\mathrm{op}}\) 的上界可取为至多 \(9^{n+d}\) 个标准高斯双线性型的绝对值的最大值的两倍。
+由高斯尾概率界得 \(\mathbb E\|A\|_{\mathrm{op}}\le C\sqrt d\)。此外，
+在半径为 \(\sqrt n\) 的球上对高斯密度积分得 \(v_n\le(2\pi e/n)^{n/2}\)。因此
+\[
+ \log^+\!\bigl((2\pi)^{-n/2}v_n\|A\|_{\mathrm{op}}^n\bigr)
+ \le n\log(1+\sqrt{e/n}\,\|A\|_{\mathrm{op}}),
+\]
+由 Jensen 不等式知其期望为 \(O(n)\)，这里用到了 \(n\asymp d\)。
+
+\((A,s_1)\) 在 \(Q\) 下的边缘分布就是原来从高斯分布和先验分布独立抽样所得的分布。于是，
+对式~\eqref{inc:log-ratio-conditional} 取平均并应用引理~\ref{inc:kernel} 和引理~\ref{inc:maximal} 得
+\begin{equation}\label{inc:log-ratio}
+ \mathbb E_Q\log^+\frac{p_D(Ds_1)}{p_A(As_1)}
+ \le Cd+C\log(1+\log F).
+\end{equation}
+现在，对数似然比中所有项的正部都可积。由于 \(Q\ll R\)，其负部也可积。事实上，置 \(h=dQ/dR\)，
+则 \(\int_{\{h<1\}}-h\log h\,dR\le1/e\)。因此不会出现无定义的相减运算，且
+\[
+ \operatorname{KL}(Q\|R)
+ \le\log w+Ckd+Ck\log(1+\log F).
+\]
+将它与式~\eqref{inc:entropy-lower} 结合，再除以 \(k\) 即可。
+\end{proof}
+
+\Needspace{15\baselineskip}\subsection{有限历史与精度的终点估计}
+\label{inc:history-section}
+
+采用定义~\ref{def:streaming-model} 中精确观测的有限状态随机化模型，先就球面均匀先验下的平均成功概率陈述推论。
+
+\begin{theorem}[先验平均意义下的精度界]
+\label{inc:precision}
+存在普适常数 \(c>0\)，使得下述结论成立。设 \(M=M(d)\) 为非负整数，满足 \(M(d)=o(d^2)\)。
+以下结论对一切充分大的 \(d\) 成立，且维数阈值可以依赖于 \(M(d)/d^2\to0\) 的速率。
+设 \(S\sim\sigma\)，且定义~\ref{def:streaming-model} 中的一个学习器至迟在确定的整数时限 \(T\ge0\) 停止。
+若
+\[
+ \Pr\{\angle(\widehat S,S)\le\epsilon\}\ge2/3,
+ \qquad 0<\epsilon\le1/10,
+\]
+则
+\begin{equation}\label{inc:precision-bound}
+ T\ge c\,d\log(1/\epsilon).
+\end{equation}
+在此界中，允许在一次转移内进行任意计算。
+\end{theorem}
+
+为证明定理~\ref{inc:precision} 及下文的辅助引理，
+我们把引理~\ref{lem:padding} 中固定共享种子的部分用于定义~\ref{def:streaming-model} 中所述的学习器。
+以下在所得的 Borel 实验中讨论，其初始化与数据无关，在均匀先验下的成功概率至少为 \(2/3\)，
+并且保留转移和输出所用的新随机性。本小节始终采用这一归约。
+
+\begin{lemma}[短时限归约]
+\label{inc:short}
+置 \(L_\epsilon=\log(1/\epsilon)\)。保留停止时的状态及其停止时刻的下标，
+从而将停止后的过程补齐至 \(T\)。补齐后至多需要
+\begin{equation}\label{inc:width}
+ w=(T+2)2^M
+\end{equation}
+个状态。在定理~\ref{inc:precision} 的假设下，若 \(T<dL_\epsilon\)，则
+\begin{equation}\label{inc:short-bounds}
+ L_\epsilon=O(1+M/d)=o(d),\qquad
+ T=O(d^2),\qquad \log w=o(d^2).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+引理~\ref{lem:padding} 中关于补齐的计数包括在时刻零就停止的情形，由此得到式~\eqref{inc:width}。
+在生成忽略不用的新观测时，停止记录保持不变。
+由引理~\ref{lem:early-clock} 的输出容量界、成功概率至少为 \(2/3\) 以及 \((T+1)2^M\le w\) 得
+\[
+ \frac23\le w\epsilon^{d-1},\qquad
+ (d-1)L_\epsilon\le
+ M\log2+\log(T+2)+\log(3/2).
+\]
+由于 \(L_\epsilon\ge\log10\) 且 \(T<dL_\epsilon\)，
+故 \(\log(T+2)\le\log d+\log L_\epsilon+C\)。
+再用 \(\log L_\epsilon\le L_\epsilon\) 得
+\[
+ (d-2)L_\epsilon\le M\log2+\log d+C.
+\]
+这就证明了 \(L_\epsilon=O(1+M/d)=o(d)\)。
+其余断言由 \(T<dL_\epsilon\) 及 \(M=o(d^2)\) 推出。
+\end{proof}
+
+\begin{lemma}[沿历史累积的信息量]
+\label{inc:history}
+在引理~\ref{inc:short} 的短时限情形下，置 \(b=\lceil T/n\rceil\)，
+用不参与学习的新样本补齐至 \(bn\) 次观测。
+令 \(V_i\) 为前 \(i\) 个块的块末补齐状态的记录，\(V_0\) 为平凡记录。
+设 \(B\sim\gamma_{p,d}\) 独立于学习器的整个实验，且只用于分析。则对一切充分大的 \(d\)，有
+\begin{equation}\label{inc:history-bound}
+ I(S;V_b\mid B,BS)\le Cbd
+\end{equation}
+其中 \(C\) 为绝对常数。维数阈值可以依赖于 \(M/d^2\to0\) 的速率。
+\end{lemma}
+
+\begin{proof}
+对概率为正的历史 \(V_{i-1}=v\)，由引理~\ref{lem:conditional-priors} 得到贝叶斯密度
+\[
+ f_v(s)=\frac{\Pr\{V_{i-1}=v\mid S=s\}}{\Pr\{V_{i-1}=v\}}
+ \le F_v:=\frac1{\Pr\{V_{i-1}=v\}}
+\]
+这里的参照测度为 \(\sigma\)。由 Borel 学习器可以得到一个 Borel 版本。该历史确定了前一个补齐后的状态。
+利用下一个新块进行更新的规则是从 \((A,AS)\) 到至多 \(w\) 个下一状态的核。在第一块，可将独立初始化积分掉，
+纳入同一个核。矩阵 \(B\) 不参与学习器的运行，且独立于学习器的整个实验。在以 \(v\) 为条件后，
+它仍独立于包含信号、新块和消息的整个条件实验。因此，对每个这样的历史都可应用命题~\ref{inc:block}。
+
+有限历史的熵满足 \(H(V_{i-1})\le b\log w\)。故由 Jensen 不等式得
+\[
+ \mathbb E_v\log(1+\log F_v)
+ \le\log(1+H(V_{i-1}))
+ \le\log(1+b\log w)=O(\log d).
+\]
+最后一个界用到了当维数充分大时 \(b=O(d)\) 和 \(\log w=O(d^2)\)，
+这两式来自式~\eqref{inc:short-bounds} 和 \(n\asymp d\)。
+同样的界给出 \(\log w/k=o(d)\)。因此，对单块估计取平均，
+便知维数充分大时每个增量 \(I(S;V_i\mid V_{i-1},B,BS)\) 都以 \(Cd\) 为上界。
+应用条件链式法则，始终使用同一个独立的 \(B\)，即证式~\eqref{inc:history-bound}。
+\end{proof}
+
+\begin{lemma}[独立纤维内的精度]
+\label{inc:fiber-precision}
+设 \(S\sim\sigma\)，且单位向量输出 \(\widehat S\) 的角误差至多为 \(\epsilon\le1/10\) 的概率至少为 \(2/3\)。
+设 \(B\sim\gamma_{p,d}\)，其中 \(p=\lfloor d/4\rfloor\)，
+并且该矩阵独立于生成 \((S,\widehat S)\) 的整个实验。则对一切充分大的 \(d\)，
+\begin{equation}\label{inc:fiber-bound}
+ I(S;\widehat S\mid B,BS)
+ \ge \frac{d-p-1}{3}\log\frac1{4\epsilon}-\log2
+ \ge c_1dL_\epsilon
+\end{equation}
+其中 \(c_1>0\) 为绝对常数。在上述学习器模型中，即使保留全部观测，成功概率也不可能达到 \(2/3\)，只要 \(T\le d/4\)。
+\end{lemma}
+
+\begin{proof}
+应用引理~\ref{lem:residual-information}，取 \(V=\widehat S\)，
+输出核为恒等核，\(b=p\) 且 \(r_0=1/2\)。对残差半径 \(R=\|P_{\ker B}S\|\)，
+由引理~\ref{lem:residual-sphere} 得
+\[
+ \Pr\{R<1/2\}\le\frac{4p}{3d}\le\frac13.
+\]
+因此，成功概率至少为 \(2/3\)，扣除半径过小的部分后，所得事件的概率仍至少为 \(1/3\)。
+由式~\eqref{eq:residual-information} 得到式~\eqref{inc:fiber-bound} 中的第一个不等式。
+第二个不等式由
+\[
+ \log\frac1{4\epsilon}
+ \ge\left(1-\frac{\log4}{\log10}\right)L_\epsilon,
+\]
+推出，这是因为 \(d-p-1\) 至少为 \(d\) 的某个绝对正常数倍，
+而减去的 \(\log2\) 在 \(d\) 充分大时可以吸收到该下界中。
+
+对于最后一个断言，把直至时限的全部预生成观测都提供给学习器，包括停止后被忽略的行。它的输出由这些数据和独立的随机性通过一个核产生。
+由引理~\ref{lem:raw-sample-bound} 可知，
+要使成功概率至少为 \(3/5\)（因而特别是要使其至少为 \(2/3\)），
+就必须有 \(T>\lfloor d/2\rfloor\)，只要 \(d\) 充分大。特别地，\(T>d/4\)。
+该引理包括零行时确定的残差球面，所以此断言也涵盖 \(T=0\) 的情形。
+\end{proof}
+
+\begin{proof}[定理~\ref{inc:precision} 的证明]若 \(T\ge dL_\epsilon\)，
+所求的界立即成立。否则，应用引理~\ref{inc:short} 和引理~\ref{inc:history}。
+终端输出由最后一个补齐后的状态通过一个核生成，因而也可由 \(V_b\) 通过一个核生成。
+由条件数据处理不等式和引理~\ref{inc:fiber-precision} 得
+\[
+ Cbd\ge I(S;V_b\mid B,BS)
+ \ge I(S;\widehat S\mid B,BS)
+ \ge c_1dL_\epsilon.
+\]
+因此 \(b\ge c_0L_\epsilon\)，其中 \(c_0>0\) 为绝对常数。若 \(L_\epsilon\ge2/c_0\)，则
+\[
+ T>n(b-1)\ge(c_0/2)nL_\epsilon\ge c\,dL_\epsilon
+\]
+这里只需调整一个绝对常数。若 \(L_\epsilon<2/c_0\)，
+则利用单独得到的结论 \(T>d/4\)（见引理~\ref{inc:fiber-precision}），
+再调整绝对常数便得到同阶的界。这就证明了式~\eqref{inc:precision-bound}，
+且对所有允许的 \(\epsilon\) 一致成立。
+\end{proof}
+
+若保证对每个固定的单位信号成功概率都至少为 \(2/3\)，则也保证了均匀先验下的平均成功概率，因而有同样的推论。
+整个论证使用新的精确标签、有限的持久状态字母表和确定性时限。额外的投影与元组重抽样仅用于分析。
