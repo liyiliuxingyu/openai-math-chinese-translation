@@ -2,6 +2,12 @@
 
 以 [progress.json](paper_updates/progress.json) 和 [逐篇清单](paper_updates/catalogue-756.csv) 为准。旧的 openai_math/handoff_state.json 只记载第 112 篇时的状态。VP 旧稿、独立附稿和同题异版各自登记。第 712–748 篇和新增的第 749–756 篇全部列入全文计划。每次变更同步原 748 篇、752 篇视图及最新目录的状态，原编号不变。
 
+## 篇号与篇数
+
+按 `progress.json` 的 `next_index` 接续。暂未翻译的篇号列于 `deferred_indices`，仍留在目录和剩余篇数内。仅统计基线 112 篇和 `papers` 中实际收录的稿件。合订本标题、文件名和书签按实际篇号生成，缺号处另起一段。续作包和发行标签取最后收录的篇号，标签另带提交号。合订本页码在缺号处仍然连续。
+
+运行 `python paper_updates/test_binding.py` 检查缺号、重排和计数规则。`verify.py` 核对逐篇目录与发布记录。若补入早先保留的编号，须按篇号重新排序，重算后续页码、书签及各项摘要，并从暂未翻译清单移除该编号。
+
 ## 接续翻译
 
 1. 对照 main 和未合并的 PR。新建分支，从 next_source 的 next_line 开始，核对 next-编号.json 中的 Git 对象。按主文件的输入顺序保留全部原稿与译文，更新 [术语表](paper_updates/glossary.tsv)。
