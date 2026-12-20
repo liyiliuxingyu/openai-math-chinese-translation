@@ -148,6 +148,47 @@ def width_schur():
     return count
 
 
+def charge_tail():
+    """式 (6.16)、(6.23) 后的高次尾部不等式。包括分量为零和非整数的截断下限。"""
+    from math import ceil
+    count = 0
+    for m1, m2, b1, b2 in product(range(4), range(4), (1, 3, 5), (2, 5)):
+        a = 2 * m1 + 3 * m2
+        b_min = min(b1, b2)
+        cutoff = max(1, ceil(Q(2 * a, b_min)))
+        for n in (cutoff + 1, cutoff + 4, 3 * cutoff + 1):
+            for n1 in (0, n // 2, n):
+                n2 = n - n1
+                delta = b1 * n1 + b2 * n2 - a
+                assert 2 * delta >= b_min * n
+                for beta, nu in ((Q(2, 5), Q(-7, 6)), (Q(-3, 4), Q(-1, 5))):
+                    kappa = beta * m1 - 2 * beta * m2 + nu * n1 + 3 * nu * n2
+                    assert abs(kappa / delta) <= 2 * abs(beta) / 2 + 6 * abs(nu) / b_min
+                    count += 1
+    return count
+
+
+def primitive_operator():
+    """式 (6.41)。用有限和或零常数积分求原函数，逐项求导回代。"""
+    from math import factorial
+    count = 0
+    for degree, c, shift in product(range(10), (Q(0), Q(2), Q(-1, 3), Q(3, 5)), (1, 2, 4)):
+        f = [Q((-1)**j * (j + shift), j + 1) for j in range(degree + 1)]
+        y = [Q(0)] * (degree + 2)
+        if c:
+            for j, term in enumerate(f):
+                for k in range(j + 1):
+                    y[j-k] += (-1)**k * c**(-k-1) * term * factorial(j) / factorial(j-k)
+            assert y[-1] == 0
+        else:
+            for j, term in enumerate(f):
+                y[j+1] = term / (j + 1)
+            assert y[0] == 0
+        assert [c * y[j] + (j + 1) * y[j+1] for j in range(degree + 1)] == f
+        count += 1
+    return count
+
+
 if __name__ == "__main__":
     print("带上限的对数间隙", capped_gap())
     print("实格扫掠中的逆速度", sweep())
@@ -157,3 +198,5 @@ if __name__ == "__main__":
     print("隐式系数递推", implicit_coefficients())
     print("反向 Taylor 展开", reverse_taylor())
     print("升格和厚度代换的 Schur 补", width_schur())
+    print("非平衡项的高次尾部", charge_tail())
+    print("原函数算子与共振项", primitive_operator())

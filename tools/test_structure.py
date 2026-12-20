@@ -1389,6 +1389,19 @@ class Subsphere(unittest.TestCase):
 
 
 class LimitCycles(unittest.TestCase):
+    def test_retirement_table(self):
+        from limit_cycles import compare, events
+        name = "sections/06-additive.tex"
+        en = r"\toprule Case & Order\\[3pt] $r<l$ & at $r=s$\\ \bottomrule \[a>b\]"
+        zh = r"\toprule 情形 & 次序\\[3pt] $r<l$ & 在 $r=s$ 处\\ \bottomrule \[a>b\]"
+        compare(name, en, zh)
+        self.assertEqual(events(zh)[-1], r"\[a>b\]")
+        for part, replacement in (("r<l", "r>l"), ("r=s", "s=r"), ("3pt", "2pt"),
+                                  ("&", ""), (r"\bottomrule", ""), ("a>b", "a<b"),
+                                  (r"$r<l$ &", r"& $r<l$")):
+            with self.subTest(part=part), self.assertRaises(ValueError):
+                compare(name, en, zh.replace(part, replacement))
+
     def test_quoted_locators(self):
         from limit_cycles import compare
         en = r"\citep[\S0.3, Theorem~1 in \S0.4, and \S1.1(5)]{IY}"
