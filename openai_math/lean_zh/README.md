@@ -77,8 +77,9 @@
 | [0067](batches/0067.json) | [族同构层、态射与截面的对应及平移方块](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 40 |
 | [0068](batches/0068.json) | [五个新比较器入口](lean/ComparatorChallenges/)、乘法界、光滑性的茎判据 | 7 | 7 | 92 |
 | [0069](batches/0069.json) | [六个证明入口](ENTRIES.md)，含前次更新中的 Beal 猜想两个入口 | 6 | 6 | 20 |
+| [0070](batches/0070.json) | [族的群公理、开覆盖下降与纤维上的正合性](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 47 |
 
-已纳入 **5,131** 个文件，其中 3,136 个含中文译文，共译 **12,164** 处注释。另有 230,772 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **5,151** 个文件，其中 3,156 个含中文译文，共译 **12,211** 处注释。另有 230,752 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
@@ -145,8 +146,14 @@
 - 第 0068 批（2026-12-20）按[上游更新记录](upstream-2026-12-20.json)换至 25d68c0。新增 23,600 个 Lean 路径，修订 28 个。新收录的 7 份中包括 5 份比较器命题、MultiplicationBounds 和此前待处理的修订稿 SmoothStalkCriterion。另将已经收录的 3 份修订稿同步到新版本，在 Lake 配置中增加 1 处译注，在[旧版目录](editions/d8a83e95f278/)保留新旧比对所需的 3 对旧原件和旧译注。第 0021 批的两条旧记录仍核对当时的文件。剩余 24 个修订路径尚未翻译。当前版逐一核对 5,125 份 Lean 副本与上游对象。下次从 FamilyGroup/BaseChangeEquations.lean 开始。
 - 第 0068 批提交时尚未编译。常规目标增加本批的 MultiplicationBounds、SmoothStalkCriterion 和第 0021 批的新版 SmoothFiberCriterion，同时重验新版 SmoothFiberAlgebra。另有本批 5 份命题及修订的 Lake 配置不在常规编译范围内。未运行 Comparator。五份配套 JSON 直接复制，纯公式 id × Spec σ 两处原样保留。ShaAV 和 ShaFiniteness 的 Mathlib 署名在相应代码中保留原文并附译文。
 - 第 0069 批（2026-12-20）核对了 463 份比较器配置，补齐所指的 6 个证明入口，含 4 个此次新增的模块和 2 个前一次更新中的模块。核对 5,131 份副本与上游对象，另核对 1,104 份批次原件和三个修订路径的两代文件。6 份入口尚未编译，未运行 Comparator。继续从 FamilyGroup/BaseChangeEquations.lean 开始。
+- 第 0070 批（2026-12-20）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 47 处译注。核对 5,151 份副本与上游 Git 对象，另核对 1124 份批次原件。15 项测试通过。新增本批 FiberFlatCriterion、FiberScalar 作为常规编译目标。其余 18 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 Field/BoundPicardComparison.lean 开始。
 
 ## 编译实测
+
+[2026-12-20 周检记录](validation/weekly-2026-12-20.json)对应[完整依赖作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50550722503/job/155979028730)。当时的译库为 0f9e748，上游为 d8a83e9。核对了 5,018 份副本，锁定 Lean 4.34.1 和 mathlib 的 d13f23b。把副本覆盖到上游源码后，Lake 成功构建第 0060–0062 批的全部 60 个目标。另有 748 个译库依赖模块有明确的 Built 日志，逐文件 SHA-256 经当时提交复核。14,992 是作业数，不能当作译库编译通过数。未运行 Comparator。
+
+在第 0070 批入库时按文件路径及中文副本 SHA-256 汇总，常规作业覆盖 121 份现版，周检覆盖 806 份现版，两者重合 90 份，合计 837 份。另有 4,314 份在已归档的锁定环境作业中未验证。周检中的两个 SmoothFiber 旧版另计，对应新版已由常规作业重编。以下各单次记录保留各自的原始范围。最新汇总用 `python compilation.py` 查看，加 `--paths` 可列出所有已验证和未验证的相对路径。
+
 
 2026 年 12 月 14 日的 [Actions 作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49259590562/job/151549897370) 在锁定的 Lean 4.34.1、mathlib 和 Linux 环境下分别编译了 RootAlias.lean、Schemes.lean 和 ComplexExtension.lean。[逐文件摘要、工具链及提交](validation/0013.json)可用于复核。第 0011–0013 批的 34 个模块中，这次编译通过 2 个，其余 32 个待验证。先前本地 Windows 下载锁定工具链超时，以上结果取自 Actions。未运行 Comparator。
 - [锁定版编译记录](validation/0014.json)及 [Actions 日志](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/49271658269/job/151591194842)对应提交 944aeba。第 0011–0014 批共 49 份，其中 11 份在 Lean 4.34.1 和匹配的 mathlib 下编译通过，另 38 份未验证。第 0014 批通过 4 份，11 份未验证。RootAlias 另外通过。Comparator 未运行。批次文件保留入库时的状态。
@@ -190,6 +197,7 @@
 - [第 0064 批编译记录](validation/0064.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50558168049/job/156002292218)。固定工具链下 109 个目标均通过。本批七个目标，以及第 0054 批 Connected/FiberEquality 和第 0059 批 DifferentialCoordinatesEtale、DimensionEtaleRingMaps 编译通过。本批其余 13 份未验证。第 0011–0064 批共 1031 份，108 份编译通过，923 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0065 批编译记录](validation/0065.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50560497789/job/156009725741)。固定工具链下 112 个目标均通过。本批三个 Ext 目标编译通过，其余 17 份未验证。第 0011–0065 批共 1051 份，111 份编译通过，940 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0066 批编译记录](validation/0066.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50563767224/job/156020001093)。固定工具链下 117 个目标均通过。本批三个目标和第 0036 批 Cartesian/BaseChangeMap、Cartesian/BaseChangeNaturality 编译通过。本批其余 17 份未验证。第 0011–0066 批共 1071 份，116 份编译通过，955 份未验证。另有 RootAlias 通过。未运行 Comparator。
+- [第 0069 批编译记录](validation/0069.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50568923757/job/156036045127)。固定工具链下 121 个目标均通过。第 0067 批 SectionRestriction、第 0068 批 MultiplicationBounds 和 SmoothStalkCriterion、新版第 0021 批 SmoothFiberAlgebra 和 SmoothFiberCriterion 编译通过。第 0067–0069 批在这次常规构建中分别尚有 19、5、6 份未验证。修订的 Lake 配置也未验证。按常规 CI 口径，第 0011–0069 批共 1104 份，120 份编译通过，984 份未验证。另有 RootAlias 通过。未运行 Comparator。
 
 ## 核对与接续
 
@@ -229,7 +237,7 @@ python3 batch.py extract --upstream /path/to/math --prefix OAI/ --limit 10 --out
 
 在生成的 JSON 中填写每条注释的 `zh`。保留换行、空行、Markdown 结构、标识符、数式、链接与原有署名。遇到公式、数字或文字与声明不符时，先核对相应 Lean 代码，并记录歧义。不要改动原文或添加占位译文。
 
-- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0069 批结束时共核对 336 处，按合并空白后的英文全文去重为 12 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
+- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0070 批结束时共核对 336 处，按合并空白后的英文全文去重为 12 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
 - `keep` 非空时原样保留。许可头与正文混排、嵌套注释等特殊情形需单独复核。
 - 只含记号或代码的注释可以把 `zh` 留空，并在 `reason` 中填“纯公式”“纯符号”或“纯代码”。有可译正文时必须填写译文。
 - 原文件没有注释时，保留空的注释数组。写入时逐字节复制该文件。

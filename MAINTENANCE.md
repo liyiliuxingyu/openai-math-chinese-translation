@@ -18,7 +18,7 @@ python tools/test_structure.py
 python tools/test_upstream.py
 python tools/check.py
 python tools/upstream.py
-(cd openai_math/lean_zh && python -m unittest && python verify.py && python check_batch.py && python entries.py && python inventory.py --next 10)
+(cd openai_math/lean_zh && python -m unittest && python verify.py && python check_batch.py && python entries.py && python compilation.py && python inventory.py --next 10)
 python paper_updates/combine.py
 mkdir -p runtime/release
 cp paper_updates/runtime/OpenAI-math-001-*-zh.{pdf,json} runtime/release/
@@ -78,3 +78,5 @@ python3 -I -B tools/certificate182.py --run /tmp/new-certificate-182
 本地运行 `python tools/check.py` 默认逐篇处理。环境变量 `MATH_TEX_JOBS` 可设为 1 至 8。常规 CI 使用 3 个独立进程，每篇各用临时目录，避免多线程共享 PDF 对象。所有从第 128 篇起的完整稿都要重新编译。任一篇失败会报告篇号并使作业失败。合订本仍按编号顺序生成。
 
 `certificate-236` 在提交、PR 和手动运行时都核对中英文参数组、系数表及原版验证程序散列。变更第 236 篇原稿、译稿、核验目录或手动触发工作流时，还在独立 Python 环境中重跑 C++ 与 Python 的六个有限算术程序，逐步核查退出码、成功标记及重构的 17 组参数。发布依赖此作业通过。仅通过输入核对不算重新执行了算术程序。参见[复算入口](paper_updates/qa/0236/supplement.md)及[验证范围](paper_updates/qa/0236/notes.md)。
+
+[Lean 编译汇总](openai_math/lean_zh/compilation.py)只汇总有成功作业记录且路径及译文 SHA-256 相符的文件。入库周检时，在固定提交上核对命令行目标、工具链、依赖、上游提交和译文对象。另按日志中明确出现的 Built 条目核对编译的依赖模块，旧版摘要只归入历史。汇总脚本和去注释比较均不代替编译。

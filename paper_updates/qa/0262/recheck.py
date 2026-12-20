@@ -1,4 +1,4 @@
-"""第 1–10 节的小规模例检。仅检验列出的有限情形，不验证渐近结论。"""
+"""第 1–11 节及附录 A的小规模例检。仅检验列出的有限情形，不验证渐近结论。"""
 from itertools import product
 from fractions import Fraction
 from math import prod
@@ -453,6 +453,93 @@ def vertical():
     return count, clipped
 
 
+def ternary_gates():
+    # 用 -1 表示 ⊥。分别构造可实现的像和按定义给出的关系。
+    alphabet = (-1, 0, 1)
+    neg = lambda x: alphabet if x == -1 else (1-x,)
+    tested = purify = 0
+    for u, v, w in product(alphabet, repeat=3):
+        actual = set()
+        for a, b in product(neg(u), neg(v)):
+            actual.update((1,) if 1 in (a, b) else (0,) if a == b == 0 else alphabet)
+        expected = (0,) if u == v == 1 else (1,) if 0 in (u, v) else alphabet
+        assert (w in actual) == (w in expected)
+        tested += 1
+        forced = (u == -1 or u == v == w) and (v != -1 or w != -1)
+        purify += int(forced)
+    assert purify == 8+2
+    return tested, purify
+
+
+def relative_nash():
+    # 取两行、两列，收益的符号按行、列参与者区分。
+    n = 0
+    eps = Fraction(1, 4)
+    mesh = [Fraction(j, 4) for j in range(5)]
+    for entries, p, q, sign in product(product((0, 1, 2), repeat=4), mesh, mesh, (1, -1)):
+        a, b, c, d = (sign*u for u in entries)
+        payoff = p*q*a+p*(1-q)*b+(1-p)*q*c+(1-p)*(1-q)*d
+        if sign == 1:
+            best = max(q*a+(1-q)*b, q*c+(1-q)*d)
+            threshold = (1-eps)*best
+        else:
+            best = max(p*a+(1-p)*c, p*b+(1-p)*d)
+            threshold = (1+eps)*best
+        assert (payoff >= threshold) == (best-payoff <= eps*abs(best))
+        n += 1
+    return n
+
+
+def triangle_and_discount():
+    # 三角形的每条边按方向计入端点奖励。检验两种状态控制者。
+    n = 0
+    rewards = [Fraction(j, 8) for j in range(-8, 9)]
+    for x, y, c in product(rewards, rewards, (1, 2)):
+        a, b, d = (-y, x+y, 0) if c == 1 else (x, 0, x+y)
+        r = ((a+b)*Fraction(1, 2), (d-a)*Fraction(1, 2), (-b-d)*Fraction(1, 2))
+        assert r == (x/2, y/2, -(x+y)/2)
+        assert sum(r) == 0 and max(map(abs, r)) <= 1
+        assert d == 0 if c == 1 else b == 0
+        n += 1
+    # 在两个状态上直接求解归一化的折扣方程，让两个折扣下的价值逐分量比较。
+    beta = Fraction(1, 16)
+    def value(g, p, q, r):
+        a, b, c, d = 1-g*p, -g*(1-p), -g*q, 1-g*(1-q)
+        f = (1-g)/(a*d-b*c)
+        return f*(d*r[0]-b*r[1]), f*(a*r[1]-c*r[0])
+    m = 0
+    mesh = [Fraction(j, 4) for j in range(5)]
+    for p, q, r, g in product(mesh, mesh, product(mesh, repeat=2),
+                              (beta, Fraction(1, 4), Fraction(1, 2), Fraction(63, 64))):
+        tau = beta*(1-g)/(g*(1-beta))
+        assert 0 < tau <= 1
+        assert value(g, 1-tau+tau*p, tau*q, r) == value(beta, p, q, r)
+        m += 1
+    return n, m
+
+
+def progress_paths():
+    # 用阶段序号表示循环群元素；只检验附录的路径扩充分支。
+    m = 63
+    q = 4
+    vertices = set()
+    for c in range(m):
+        path = [((c-1) % m, 1, j) for j in reversed(range(q))]
+        path += [(c, 0, j) for j in range(q)]
+        assert vertices.isdisjoint(path) and len(set(path)) == 2*q
+        vertices.update(path)
+        nxt = (c, 1, q-1)
+        for (x, u, i), (y, v, j) in zip(path, path[1:]+[nxt], strict=True):
+            if u == v:
+                assert x == y and j-i == 1-2*u
+            elif u == 1:
+                assert i == j == 0 and y == (x+1) % m
+            else:
+                assert i == j == q-1 and x == y
+    assert len(vertices) == 2*q*m
+    return len(vertices)
+
+
 if __name__ == '__main__':
     print('gate comparisons:', thresholds())
     print('instances, vertices, directed edges, sinks:', endpoints())
@@ -469,4 +556,8 @@ if __name__ == '__main__':
     print('coarse and fine clipped arithmetic:', clipped_arithmetic())
     print('binary chord bounds:', chord_bound())
     print('vertical samples, with clipping:', vertical())
+    print('ternary gate triples, allowed PURIFY triples:', ternary_gates())
+    print('relative Nash sign checks:', relative_nash())
+    print('triangle edge allocations, discounted values:', triangle_and_discount())
+    print('cyclic progress labels:', progress_paths())
 
