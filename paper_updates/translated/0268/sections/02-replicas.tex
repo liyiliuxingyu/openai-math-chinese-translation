@@ -1,0 +1,391 @@
+\section{后验副本与精确的等标签测度}
+\label{sec:replicas}
+
+一个块的信息量估计分为两部分。首先，一条一般恒等式将一条有限值消息中的信息量转化为几个信号之间依赖程度的损失。其次，
+借助精确高斯观测，可以显式给出从同一后验分布抽取的各信号的联合分布。本节证明这两个结论。
+后面几节估计再作一次投影后仍可观察到多少依赖关系。
+
+以下使用的概率空间均为标准 Borel 空间。条件分布指可测的正则条件概率，条件相对熵包含对条件变量的积分。
+我们用 $\KL(P\Vert Q)$ 表示相对熵，并规定它在下述情形取值 $+\infty$，
+即 $P$ 不关于 $Q$ 绝对连续。对数均为自然对数，熵以奈特为单位。
+
+\subsection{消息中的信息量与相关量的损失}
+
+设 $Q$ 是 $(S_1,\ldots,S_t)$ 的联合分布，各边缘分布均为 $p$。它的\emph{总相关量}为
+\[
+ K=\KL(Q\Vert p^{\otimes t}).
+\]
+这一量由 Watanabe~\cite{Watanabe1960} 引入，关于其测度论形式及相关的信息恒等式，
+见 Austin~\cite[第~3.3、6 节]{Austin2020}。设 $B$ 与该元组独立，
+令 $U_i=\phi_B(S_i)$，其中 $(B,s)\mapsto\phi_B(s)$ 可测。
+记 $p_B=(\phi_B)_\#p$，定义投影后可观察到的相关量为
+\[
+ K'=\E_B\KL\bigl(Q_{U_1,\ldots,U_t\mid B}\Vert p_B^{\otimes t}\bigr).
+\]
+
+\begin{lemma}[副本信息不等式]
+\label{lem:replica-information}
+设 $t\ge1$，并假设 $K<\infty$。设 $W$ 取有限多个值，
+且每一对 $(S_i,W)$ 都与 $(S_1,W)$ 同分布。在结论中记 $S=S_1$。
+若 $B$ 与 $(S_1,\ldots,S_t,W)$ 独立，则
+\begin{equation}\label{eq:replica-information}
+ t I(S;W\mid B,\phi_B(S))\le H(W)+K-K',\qquad 0\le K'\le K.
+\end{equation}
+在一个条件实验中，若上述假设在其中都成立，包括各对的联合分布相同及 $B$ 的独立性，则同一结论仍然成立。等价地，
+左端也可以另外取一对服从这一共同的信号与消息联合分布的随机变量，只要它们与 $B$ 独立耦合即可。
+\end{lemma}
+
+\begin{proof}
+令 $K_W$ 为给定 $W$ 时的平均条件总相关量，计算时以各单坐标的条件边缘分布之积为参照。
+按两种次序分解 $(S_1,\ldots,S_t,W)$ 的分布相对于 $p^{\otimes t}\otimes Q_W$ 的相对熵，
+得到
+\begin{equation}\label{eq:replica-chain-before}
+ tI(S;W)=I((S_i)_{i=1}^t;W)+K-K_W.
+\end{equation}
+所分解的相对熵至多为 $K+H(W)$，因此上式中由链式法则产生的每个非负项都是有限的。投影后，用同样的方式定义 $K'_W$，
+此时以 $(B,W)$ 为条件。投影后对应的恒等式是
+\begin{equation}\label{eq:replica-chain-after}
+ tI(\phi_B(S);W\mid B)
+ =I((U_i)_{i=1}^t;W\mid B)+K'-K'_W.
+\end{equation}
+逐坐标应用数据处理不等式得 $K'\le K$ 和 $K'_W\le K_W$。
+由 $B$ 的独立性以及 $\phi_B(S)$ 由 $(B,S)$ 确定这一事实，还可得
+\[
+ I(S;W\mid B,\phi_B(S))=I(S;W)-I(\phi_B(S);W\mid B).
+\]
+因此将式~\eqref{eq:replica-chain-after} 从式~\eqref{eq:replica-chain-before} 中减去，
+就得到精确恒等式
+\[
+ tI(S;W\mid B,\phi_B(S))
+ =I((S_i)_{i=1}^t;W\mid B,(U_i)_{i=1}^t)
+   +(K-K')-(K_W-K'_W).
+\]
+关于整个元组的条件互信息至多为 $H(W)$，且 $K_W-K'_W\ge0$。这就证明了所述不等式。剩下的断言就是相对熵的非负性。
+\end{proof}
+
+本文使用的耦合恰好具有引理中关于成对分布的性质。设数据 $(A,Y)$ 由 $S$ 生成，并从由数据确定的核中抽取 $W$，
+使它与 $S$ 在给定数据后条件独立。给定同一组 $(A,Y)$，相互独立地抽取 $S_1,\ldots,S_t$，
+它们均服从 $S$ 的后验分布，并且还独立于 $W$。
+以数据为条件便知，$(S_i,W)$ 对每个 $i$ 都服从原来的信号与消息的联合分布。我们称这些信号为\emph{后验副本}。
+仅有各个信号的边缘分布相同尚不足以应用引理~\ref{lem:replica-information}。从后验分布重新抽样时，
+数据与信号的联合分布保持不变，这就是 Nishimori 恒等式。
+一般表述见 Lelarge 和 Miolane~\cite[命题~16]{LelargeMiolane2019}。
+在两个实验中都加入一个独立的 $B$ 时，各对分布相等也就给出了相应的 $(S_i,W,B)$ 的分布相等。
+故引理左端正是原信号与消息间的条件互信息。
+
+我们将使用如下熵检验。若 $Q\ll R$ 为概率测度，$F\ge0$ 可测且满足 $\E_R F\le1$，则
+\begin{equation}\label{eq:entropy-test}
+ \KL(Q\Vert R)\ge\E_Q\log F
+\end{equation}
+只要右端有定义即可。对于有界的正检验函数，以 $R$ 为基准，用 $F/\E_R F$ 作密度变换，再利用相对熵的非负性即可得证。
+通过有界截断即得所述形式。这就是本文所用形式的熵变分原理，
+见 Dupuis 和 Mao~\cite[式~(1.1)--(1.2)]{DupuisMao2022}。特别地，
+若相对熵有限，对 $(1+F)/2$ 的截断应用有界情形的结论，再用单调收敛定理，便得到
+\begin{equation}\label{eq:entropy-positive-log}
+ \E_Q\log(1+F)\le\KL(Q\Vert R)+\log2.
+\end{equation}
+因此，以下似然检验函数的对数的正部可积。
+
+\subsection{投影纤维与仿射体积的倒数}
+
+设 $\sigma_d$ 为 $S^{d-1}$ 上的均匀概率测度，$\gamma_{k,d}$ 为一个 $k\times d$ 矩阵的分布，
+该矩阵的元素相互独立且都服从标准高斯分布。对于子空间 $F\subset\R^d$，
+用 $\gamma_{k,d}^{F}$ 表示这样一个矩阵的分布，其各行相互独立且均为 $F^\perp$ 中的标准高斯向量。
+对于元组 $\mathbf u=(u_1,\ldots,u_t)$，记 $m=t-1$，置
+\begin{equation}\label{eq:equal-label-geometry}
+ D_{\mathbf u}=[u_2-u_1,\ldots,u_t-u_1],\qquad
+ F_{\mathbf u}=\col(D_{\mathbf u}),\qquad
+ J(\mathbf u)=\det(D_{\mathbf u}^{\mathsf T}D_{\mathbf u})^{1/2}.
+\end{equation}
+在列满秩时，$J$ 是各点依次到其前驱点的仿射包的距离之积。对于两个不同的点，
+其差 $v=u_2-u_1$ 满足 $Av\sim N(0,\norm v^2I_k)$，
+该分布在零点处的密度为 $(2\pi)^{-k/2}\norm v^{-k}$。这就是两点情形的体积倒数因子。
+若有 $m$ 个差向量，则 $AD_{\mathbf u}$ 的每一行的协方差矩阵均为 $D_{\mathbf u}^{\mathsf T}D_{\mathbf u}$，
+从而给出因子 $(2\pi)^{-km/2}J(\mathbf u)^{-k}$。
+下一个引理提供了确定约束 $Au_1=\cdots=Au_t$ 上的精确测度所需的可积性。
+
+\begin{lemma}[投影纤维与仿射体积的倒数]
+\label{lem:projection-fibers}
+设 $1\le k\le d-2$，并设 $P^0$ 为 $\sigma_d$ 或 $\R^d$ 上的标准高斯概率测度。
+对每个行满秩的 $k\times d$ 矩阵 $A$，$P^0$ 经它投影后都具有 Lebesgue 密度 $p_A^0$。
+记 $A^\dagger=A^{\mathsf T}(AA^{\mathsf T})^{-1}$，则球面情形的密度为
+\begin{equation}\label{eq:spherical-projection-density}
+ p_A^0(y)=\frac{\Gamma(d/2)}{\pi^{k/2}\Gamma((d-k)/2)}
+ \frac{(1-\norm{A^\dagger y}^2)^{(d-k-2)/2}}
+      {\sqrt{\det(AA^{\mathsf T})}}
+ \ind_{\{\norm{A^\dagger y}<1\}}.
+\end{equation}
+对于 $\norm{A^\dagger y}<1$，相应的条件分布 $P^0_{A,y}$ 是球面上的均匀分布，
+该球面以 $A^\dagger y$ 为中心，半径为 $\sqrt{1-\norm{A^\dagger y}^2}$，
+位于平行于 $\ker A$ 的仿射空间内。若以高斯分布为基准，
+则 $p_A^0$ 是 $N(0,AA^{\mathsf T})$ 的密度，
+条件分布下的点由 $A^\dagger y$ 加上 $\ker A$ 中的一个标准高斯向量得到。这些条件分布存在联合可测的版本。
+对于未用到的纤维，可赋予任意固定的概率分布。
+
+若 $m\ge1$、$t=m+1$，且 $k+m\le d-2$，则 $J>0$ 在 $(P^0)^{\otimes t}$ 下几乎必然成立，并且
+\begin{equation}\label{eq:inverse-affine-volume}
+ \int J(\mathbf u)^{-k}\,(P^0)^{\otimes t}(d\mathbf u)<\infty.
+\end{equation}
+若 $k+m\le d-3$，则将指数改为 $k+1$，同一断言仍成立。
+\end{lemma}
+
+\begin{proof}
+将一个标准高斯向量分解成在 $A$ 的行空间和核空间中的两个分量。它们的长度平方相互独立，
+分别服从自由度为 $k$ 和 $d-k$ 的卡方分布。按总长度归一化后，相应的比值服从贝塔分布。
+用行空间的标准正交坐标作极坐标积分得到式~\eqref{eq:spherical-projection-density}，
+从这些坐标变换到 $y$ 就产生了行列式因子。剩余的方向独立于上述长度，且在核空间的单位球面上均匀分布。
+这就是球面投影的贝塔分布律，Frankl 和 Maehara~\cite{FranklMaehara1990} 从几何角度讨论了它。
+不做归一化时，高斯向量的正交分量相互独立，由此即得高斯情形的断言。为保证可测性，另取一个独立高斯向量，
+用 Borel 矩阵 $I-A^\dagger A$ 作投影以生成核空间分量，球面情形下再将其长度归一化。
+在秩不足的情形及高斯向量投影为零这一零概率事件上，均赋予固定值。
+
+为估计负阶矩，先注意到对仿射 $j$ 维平面 $V$ 有
+\begin{equation}\label{eq:affine-tube}
+ \sigma_d\{u:\dist(u,V)\le r\}\le C^d r^{d-1-j},\qquad 0<r\le1.
+\end{equation}
+事实上，将 $V$ 中到单位球面距离不超过一的部分用至多 $(C/r)^j$ 个球覆盖，每个球的半径为 $r$。
+每个球与单位球面的非空交集都包含在一个半径为 $4r$、以球面上的点为中心的球中。
+利用引理~\ref{lem:spherical-ball} 中的球面球的界，必要时再用平凡上界一，
+就证明了式~\eqref{eq:affine-tube}。对于一个标准高斯点，
+其在 $V$ 的方向空间的正交补上的投影具有平移后的标准高斯密度。该密度对所有平移一致有界，
+因此相应的估计为 $C^d r^{d-j}$。
+
+由 Gram--Schmidt 正交化可得
+\[
+ J(\mathbf u)=\prod_{i=2}^t
+ \dist\bigl(u_i,\aff(u_1,\ldots,u_{i-1})\bigr).
+\]
+前驱点的仿射包的维数至多为 $i-2$。因此，
+式~\eqref{eq:affine-tube} 中球面情形的小距离概率的最小指数是 $d-1-(t-2)=d-m>k$。
+对尾概率积分即可得到每个距离的负 $k$ 阶矩关于先前各点的一致上界。具体地，对于非负的距离 $X$，有
+\[
+ \E X^{-k}\le1+k\int_0^1 r^{-k-1}\Prob\{X<r\}\,dr.
+\]
+先对最后一个点积分，再重复此过程。这就证明了乘积的相应矩有限。又由于每个低维仿射包在基准测度下的质量都为零，
+故元组几乎必然仿射满秩。高斯情形的指数更大。把 $k$ 换为 $k+1$，就得到条件 $k+m\le d-3$ 下的最后一个断言。
+\end{proof}
+
+\subsection{等标签条件下的精确有限测度}
+
+设 $f$ 是有界非负 Borel 函数，置 $\nu=fP^0$。测度 $\nu$ 是有限的，未必是概率测度。
+对于满秩的 $A$，按下式选取投影密度和归一化的条件概率
+\begin{equation}\label{eq:finite-tilt}
+ p_A(y)=p_A^0(y)h_A(y),\qquad
+ h_A(y)=\int f\,dP^0_{A,y},\qquad
+ \nu_{A,y}(du)=\frac{f(u)}{h_A(y)}P^0_{A,y}(du)
+ \quad\text{当 }h_A(y)>0.
+\end{equation}
+未用到的纤维上的条件概率可以任意选取。在球面情形，上列密度在开投影椭球之外为零。
+由引理~\ref{lem:projection-fibers} 中的构造可知，这些版本联合可测。
+
+下面的等式区分了两种自然的描述。左端先选取一个矩阵和一个共同标签，其中标签以 $p_A^t$ 加权，然后在相应纤维上独立选点。
+右端先独立选点，再选取使这些点的各差向量都映为零的高斯行向量，所用权重是仿射体积的负幂。这里的两端表示加权后的有限测度，
+并非那两个未经加权的概率实验本身。当 $\nu$ 为概率测度时，实际的共同标签具有密度 $p_A$，所以要恢复后验副本，
+就须在密度为正的纤维上将这一恒等式乘以 $p_A^{1-t}$。在做这一步除法之前，我们先确定这些测度及其零测集。
+一般背景是余面积公式~\cite[定理~3.1]{Federer1959}，
+相关的仿射单形体积雅可比因子可见 Drury~\cite[引理~1]{Drury1984}。
+以下证明确定了归一化常数及在恰好满足约束的标签处所用的版本。
+
+\begin{theorem}[相等的高斯标签所对应的有限测度]
+\label{thm:equal-label-measure}
+设 $k,m\ge1$，$t=m+1$，且 $k+m\le d-2$。
+设 $P^0$ 是 $S^{d-1}$ 上的均匀概率测度或 $\R^d$ 上的标准高斯概率测度，且 $\nu=fP^0$，
+其中 $f$ 是有界非负的 Borel 函数。
+采用式~\eqref{eq:equal-label-geometry} 和式~\eqref{eq:finite-tilt} 中的记号，
+则对每个非负 Borel 函数 $H(A,y,\mathbf u)$，有
+\begin{align}
+ &\int\gamma_{k,d}(dA)\int_{\R^k}p_A(y)^t
+       \int H(A,y,\mathbf u)\,\nu_{A,y}^{\otimes t}(d\mathbf u)\,dy
+ \notag\\
+ &\quad=(2\pi)^{-km/2}\int J(\mathbf u)^{-k}\,\nu^{\otimes t}(d\mathbf u)
+       \int H(A,Au_1,\mathbf u)\,\gamma_{k,d}^{F_{\mathbf u}}(dA).
+ \label{eq:equal-label-measure}
+\end{align}
+在代入检验函数 $H$ 之前，两端都是有限测度。它们都集中在如下集合上，
+即 $Au_i=y$ 对每个 $i$ 成立、$D_{\mathbf u}$ 列满秩且 $A$ 行满秩的点所成的集合。在球面情形，
+共同纤维的半径为正。因此，式~\eqref{eq:equal-label-measure} 是关于 $(A,y,\mathbf u)$ 的有限测度恒等式，
+其中右端将 $y$ 置于 $Au_1$。
+
+对于满秩的 $A$，还可以将 $p_A(y)$ 定义为其半径为 $1/n$ 的 Lebesgue 球平均的下极限，
+或其与协方差矩阵为 $n^{-2}I_k$ 的高斯密度卷积的下极限。每种选取均联合可测，
+且与式~\eqref{eq:finite-tilt} 的取值对 Lebesgue 几乎所有的 $y$ 都一致。
+三个版本在 $y=Au_1$ 处的值相同且为有限正数，这一结论关于如下有限参照测度几乎处处成立
+\begin{equation}\label{eq:equal-label-reference}
+ R(d\mathbf u,dA)=\nu^{\otimes t}(d\mathbf u)
+                 \gamma_{k,d}^{F_{\mathbf u}}(dA).
+\end{equation}
+当 $\nu=0$ 时，最后一个断言是空泛的。为得到该等式，先对基准分布 $P^0$，
+在两种积分次序下用球平均或高斯平均作为近似恒等算子，再将所得测度恒等式乘以各有界密度因子。
+\end{theorem}
+
+\begin{proof}
+先取 $\nu=P^0$。设 $\varphi_\eta$ 为半径 $\eta$ 的 $k$ 维球上的均匀密度，
+或 $N(0,\eta^2 I_k)$ 的密度。取一个连续的紧支集检验函数 $G(\mathbf u,A)$，
+其在矩阵变量上的支集位于行满秩矩阵所成的开集内。将
+\begin{equation}\label{eq:equal-label-approximation}
+ G(\mathbf u,A)\prod_{i=2}^t\varphi_\eta(A(u_i-u_1))
+\end{equation}
+关于 $(P^0)^{\otimes t}(d\mathbf u)\gamma_{k,d}(dA)$ 积分。
+
+首先固定 $A$，按各点的投影标签对每个点的分布作测度分解。给定第一个标签 $y$，在任一个概率型近似恒等算子的作用下，
+其余标签都趋近于 $y$。基准密度在其支集内部连续，条件纤维分布在其中也依弱收敛意义连续变化。球面情形下，
+投影分布赋予边界的概率为零。因此该积分收敛到
+\[
+ \int\gamma_{k,d}(dA)\int (p_A^0(y))^t
+       \int G(\mathbf u,A)(P^0_{A,y})^{\otimes t}(d\mathbf u)\,dy.
+\]
+为了说明可以这样取极限，先进一步以 $u_1$ 为条件。
+剩余积分的绝对值至多为 $\norm G_\infty(\sup p_A^0)^m$。密度的上确界在矩阵变量的紧支集上一致有界，
+这由指数非负的式~\eqref{eq:spherical-projection-density} 及高斯密度公式可知。
+由于每个 $\varphi_\eta$ 都是概率密度，该界对所有其他标签全局成立，包括在球面投影分布支集附近或其外部的标签。
+两个核均可应用控制收敛定理。
+
+换一个积分次序，先固定一个仿射满秩的元组。$AD_{\mathbf u}$ 的各行均为高斯向量，
+协方差矩阵为 $D_{\mathbf u}^{\mathsf T}D_{\mathbf u}$。这些行的联合密度在零点取得最大值
+\[
+ w_{k,m}(\mathbf u)=(2\pi)^{-km/2}J(\mathbf u)^{-k}.
+\]
+给定 $AD_{\mathbf u}=Z$ 时，
+矩阵 $A$ 可以由按 $\gamma_{k,d}^{F_{\mathbf u}}$ 抽取的矩阵加上 $Z(D_{\mathbf u}^{\mathsf T}D_{\mathbf u})^{-1}D_{\mathbf u}^{\mathsf T}$ 得到。
+当 $Z$ 趋于零时，这个平移量趋于零。于是，给定该元组后，
+式~\eqref{eq:equal-label-approximation} 所对应的积分收敛到
+\[
+ w_{k,m}(\mathbf u)\int G(\mathbf u,A)
+                 \gamma_{k,d}^{F_{\mathbf u}}(dA).
+\]
+对任一个核，积分的绝对值都至多为 $\norm G_\infty w_{k,m}(\mathbf u)$。事实上，
+整个矩阵 $Z=AD_{\mathbf u}$ 的联合密度以 $w_{k,m}$ 为上界，
+而 $\prod_{i=2}^t\varphi_\eta(Z_{:,i-1})$ 在 $\R^{k\times m}$ 上的 Lebesgue 积分为一。
+这个论证无须假设 $Z$ 的各列独立。由引理~\ref{lem:projection-fibers} 可知该界可积。
+利用控制收敛定理即得第二种积分次序下的极限，且两个极限相等。
+
+为明确起见，在确定左端测度之前，先说明它在行满秩矩阵所对应的开集上局部有限。若该空间中某紧集在矩阵坐标上的投影为 $K_A$，
+则左端测度赋予它的质量至多为
+\[
+ \int_{K_A}\!\int (p_A^0(y))^t\,dy\,\gamma_{k,d}(dA)
+ \le \sup_{A\in K_A}(\sup_y p_A^0(y))^m<\infty,
+\]
+这是因为 $\int p_A^0(y)\,dy=1$。
+所以两端都是这个局部紧、满足第二可数公理的空间上的局部有限 Borel 测度，
+且由式~\eqref{eq:inverse-affine-volume} 知右端测度还是全局有限的。
+利用连续紧支集检验函数即可确定二者在该开集上相等。用紧集穷竭这个开集可知，左端测度在其上的总质量等于右端测度的有限总质量。
+右端测度赋予其余矩阵的质量为零，因为其行向量所在空间的维数为 $d-m\ge k+2$。左端测度在这些矩阵上也没有质量，
+因为服从 $\gamma_{k,d}$ 的矩阵几乎必然满秩。因而等式可推广到所有非负 Borel 检验函数。
+由引理~\ref{lem:projection-fibers}，右端测度集中在仿射满秩的元组上，故左端也如此。在球面情形，
+其标签位于开椭球内，纤维半径为正。也可以这样看，边界纤维只能包含一个单位向量，
+从而不可能包含一个满足 $t\ge2$ 的仿射满秩元组。
+
+现在将基准情形的等式乘以 $\prod_{i=1}^t f(u_i)$。利用式~\eqref{eq:finite-tilt}，
+纤维一侧就化为 $p_A(y)^t\nu_{A,y}^{\otimes t}$，
+另一侧则变为 $w_{k,m}\nu^{\otimes t}\gamma_{k,d}^{F_{\mathbf u}}$。
+在 $h_A(y)=0$ 的纤维上，测度 $fP^0_{A,y}$ 为零，因此无论怎样选取未用到的条件概率，
+纤维一侧的两个表达式都等于零。这一变换从未在零纤维上做除法。由于 $f$ 有界，有限性得以保持。
+代入检验函数 $H(A,Au_1,\mathbf u)$ 就得到式~\eqref{eq:equal-label-measure}，
+因为两端都集中在标签相等之处。这里没有用 $\nu(\R^d)$ 作归一化。特别地，上述两个等标签极限计算只针对基准分布进行，
+其中既未用到 $f$ 的连续性，也未用到重新加权后的纤维核的连续性。
+
+还须说明为何能在这一约束上求密度的值。对 $\varphi$ 的任一种选法，置
+\[
+ \widetilde p_A(y)=\liminf_{n\to\infty}
+        \int\varphi_{1/n}(Au-y)\,\nu(du).
+\]
+积分与下极限均联合可测。对球平均和高斯平均这两种近似恒等算子应用 Lebesgue 微分定理可知，
+每个版本都与式~\eqref{eq:finite-tilt} 相符，即对几乎所有的 $y$ 相符，这对每个满秩 $A$ 都成立。
+在式~\eqref{eq:equal-label-measure} 的左端，
+共同标签所对应的测度具有 Lebesgue 密度 $p_A(y)^t$，因而避开了各版本不一致或未取有限正值的那些零测例外集。
+尚未做除法时两个有限测度的相等性将这一事实转移到右端。右端的权重 $w_{k,m}$ 在仿射满秩处有限且严格为正。
+参照测度 $R$ 的质量 $\nu(\R^d)^t$ 有限，且关于它几乎处处仿射满秩，
+因为 $\nu^{\otimes t}\ll(P^0)^{\otimes t}$。
+因此依次限制到 $\{1/j\le w_{k,m}\le j\}$ 上，
+就能将同一个零测集结论转移到式~\eqref{eq:equal-label-reference} 中未加权的参照测度上。
+满足 $p_A=0$ 的标签在左端的质量为零，因为它们的权重是 $p_A^t$，故这一论证没有在这些标签处做除法。
+若 $\nu=0$，则两个有限测度及 $R$ 均为零。对于可能不连续的 $f$，
+另外用到的极限结论只有本段对其投影的 $L^1$ 密度所用的通常的几乎处处微分定理。这样，在做任何以投影密度为除数的运算之前，
+就已证明关于各版本的断言。
+\end{proof}
+
+\begin{corollary}[后验副本的似然]
+\label{cor:replica-likelihood}
+在定理~\ref{thm:equal-label-measure} 的假设下，设 $p=fP^0$ 是概率测度。
+抽取 $A\sim\gamma_{k,d}$，使之独立于 $S\sim p$，置 $Y=AS$，再以 $(A,Y)$ 为条件，
+从后验分布独立抽取 $t$ 个副本，该后验分布为 $p_{A,Y}$。用 $Q$ 表示这些副本所成的元组与 $A$ 的联合分布，
+并令 $R=p^{\otimes t}(d\mathbf u)\gamma_{k,d}^{F_{\mathbf u}}(dA)$。
+则 $R$ 为概率测度，且
+\begin{equation}\label{eq:replica-likelihood}
+ \frac{dQ}{dR}(\mathbf u,A)
+ =(2\pi)^{-km/2}J(\mathbf u)^{-k}p_A(Au_1)^{-m}.
+\end{equation}
+特别地，$Q$ 在元组上的边缘分布关于 $p^{\otimes t}$ 绝对连续。
+\end{corollary}
+
+\begin{proof}
+在密度的各版本共同有限且为正的集合上，将两个相等的有限测度乘以 $p_A(Au_1)^{-m}$，先作有界截断，再用单调收敛定理。
+左端的指数 $t=m+1$ 变为一，故该端恰好是定义 $Q$ 的概率实验。右端给出上列相对于 $R$ 的密度。
+取边缘分布即得最后的断言。
+\end{proof}
+
+\begin{remark}[均匀分布情形及再高一阶的负阶矩]
+\label{rem:extra-inverse-moment}
+设副本数 $t\ge2$，且 $k+t+1<d$。
+这时定理~\ref{thm:equal-label-measure} 的球面均匀分布情形可取 $m=t-1$，
+引理~\ref{lem:projection-fibers} 还给出 $\int J^{-(k+1)}d\sigma_d^{\otimes t}<\infty$。
+利用这一更强的负阶矩估计，可在以 $J^{-k}$ 加权的参照测度下控制体积的对数。若要把似然论证推广到熵有限的无界密度，
+尚须另作证明。有界重新加权的定理未涵盖这一情形。
+\end{remark}
+
+\subsection{密度有界的球面先验的总相关量有限}
+
+上述有限测度恒等式适用于两种基准分布。前两个分块比较还需要一个关于对数的结论，该结论针对球面上的概率先验，
+并未断言对高斯分布的每一种重新加权都有熵界。
+
+\begin{lemma}[球面副本的对数可积性]
+\label{lem:replica-logs}
+在推论~\ref{cor:replica-likelihood} 中，设 $p=f\sigma_d$，
+其中 $0\le f\le L<\infty$。
+在副本分布 $Q$ 下，$\log p_A(Y)$ 和 $\log J(S_1,\ldots,S_t)$ 都绝对可积。
+因此元组的总相关量有限，且满足
+\begin{equation}\label{eq:replica-correlation-upper}
+ K\le -\frac{km}{2}\log(2\pi)-k\E_Q\log J-m\E_Q\log p_A(Y).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+用 $u_A$ 表示球面均匀分布的投影密度。由于 $p_A\le Lu_A$，
+由式~\eqref{eq:spherical-projection-density} 可知，$p_A(Y)$ 的对数的正部至多为一个依赖于 $d,k,L$ 的常数加上 $\tfrac12|\log\det(AA^{\mathsf T})|$。
+对高斯矩阵的行做 Gram--Schmidt 正交化，可将该行列式表示成若干独立卡方随机变量之积，
+它们的自由度依次为 $d,d-1,\ldots,d-k+1$。从各自密度在零点和无穷远处的性态可直接看出，它们的对数的绝对值可积。
+对负部，注意到 $p_A$ 的支集包含在半径为 $\norm A_{\op}$ 的球内，
+且 $-z\log z\le1/e$ 对 $0<z\le1$ 成立。这个球的体积的期望有限，
+因为有限维高斯矩阵的范数具有所有正阶矩。
+
+对于单形的高度，以 $(A,Y)$ 为条件，令 $\rho$ 为纤维半径。置 $q=d-k$。
+经平移并缩放至 $\ker A$ 中的单位球面后，后验密度至多为
+\[
+ L' =\frac{L u_A(Y)}{p_A(Y)}\ge1.
+\]
+对于 $a_i=\dist(S_i,\aff(S_1,\ldots,S_{i-1}))$，再以先前各点为条件，
+管状邻域估计式~\eqref{eq:affine-tube} 给出
+\[
+ \Prob\{a_i\le r\rho\mid A,Y,S_1,\ldots,S_{i-1}\}
+ \le\min\{1,L'C^q r^{q-1-(i-2)}\},\qquad 0<r\le1.
+\]
+这里的指数为正。记 $\log^-x=\max\{0,-\log x\}$，对尾概率积分可得
+\[
+ \E[\log^-(a_i/\rho)\mid A,Y,S_1,\ldots,S_{i-1}]
+ \le\log L'+Cq+1.
+\]
+此外，密度比有界保证了相应的相对熵有限，且有
+\begin{equation}\label{eq:posterior-tilt-budget}
+ 0\le\E\log L'=\log L-\E_A\KL(p_A\Vert u_A)\le\log L.
+\end{equation}
+为完整起见，说明密度比的对数的负部可积，这是因为有 $-z\log z\le1/e$，且积分所针对的 $u_A$ 是概率密度。
+其正部至多为 $\log L$。
+
+每一对 $(A,S_i)$ 都服从原来矩阵与信号相互独立时的分布。对每个固定的单位信号，
+由 $A$ 的旋转不变性可知，$\rho^2$ 是参数为 $(d-k)/2,k/2$ 的贝塔随机变量，其对数可积。
+因此 $\E[-\log\rho]<\infty$。每个未经缩放的高度都至多为二，故其对数的正部有界。
+对 Gram--Schmidt 乘积中各因子的对数的正、负部分别求和，就证明了 $\log J$ 的绝对可积性。
+现在可以对式~\eqref{eq:replica-likelihood} 的对数积分，
+所得即为有限的散度 $\KL(Q\Vert R)$。略去 $A$ 就把 $R$ 映为 $p^{\otimes t}$，
+所以由数据处理不等式即得式~\eqref{eq:replica-correlation-upper}。
+\end{proof}

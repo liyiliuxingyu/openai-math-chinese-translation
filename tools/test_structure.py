@@ -1172,5 +1172,34 @@ class Regression(unittest.TestCase):
             compare(a, b.replace("且有限", ""))
 
 
+class Replicas(unittest.TestCase):
+    def test_pages_and_citation_keys(self):
+        from replicas import compare
+        a = r"\cite[Definition~2.10 and Theorem~3.1, pp.~423 and 426--427]{Federer1959}"
+        b = r"\cite[定义~2.10 和定理~3.1，第~423、426--427 页]{Federer1959}"
+        compare(a, b)
+        for x in ("2.10", "定理", "423", "427", "1959"):
+            with self.assertRaises(ValueError):
+                compare(a, b.replace(x, "X"))
+
+    def test_condition_and_angle(self):
+        from replicas import compare
+        a = r"\text{conditionally on }\mathbf X\quad\text{angular error}"
+        b = r"\text{条件为 }\mathbf X\quad\text{角误差}"
+        compare(a, b)
+        for x in ("条件", "角误差"):
+            with self.assertRaises(ValueError):
+                compare(a, b.replace(x, "X"))
+
+    def test_state_and_history(self):
+        from replicas import compare
+        a = r"\begin{tabular}{ll}Haar frame & Current state \\ Stiefel incidence & Full history \\\end{tabular}"
+        b = r"\begin{tabular}{ll}Haar 标架 & 当前状态 \\ Stiefel 关联 & 全部历史 \\\end{tabular}"
+        compare(a, b)
+        for x in ("当前状态", "Haar", "Stiefel", "全部历史"):
+            with self.assertRaises(ValueError):
+                compare(a, b.replace(x, "X"))
+
+
 if __name__ == "__main__":
     unittest.main()
