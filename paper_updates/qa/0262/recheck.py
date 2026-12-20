@@ -1,6 +1,7 @@
-"""Finite examples from §§1–3. No claim about the asymptotic reduction."""
+"""第 1–6 节的小规模例检。仅检验列出的有限情形，不验证渐近结论。"""
 from itertools import product
 from fractions import Fraction
+from math import prod
 
 
 def thresholds():
@@ -148,7 +149,101 @@ def labelled_moves():
     return checks
 
 
+def transforms():
+    # 第 4 节。模 257，3 的阶为 256。逐个标准基向量比较各级蝶形与求和公式。
+    p, g = 257, 3
+    assert pow(g, 128, p) == p-1 and pow(g, 256, p) == 1
+    tests = 0
+    for v in range(1, 9):
+        d = 1 << v
+        root = pow(g, 256//d, p)
+        rev = [int(format(i, f'0{v}b')[::-1], 2) for i in range(d)]
+        for j in range(d):
+            a = [int(rev[z] == j) for z in range(d)]
+            w = [int(z == j) for z in range(d)]
+            for level in range(1, v+1):
+                step = 1 << level
+                half = step//2
+                for start in range(0, d, step):
+                    for t in range(half):
+                        u, z = start+t, start+t+half
+                        b = a[z]*pow(root, t*d//step, p)
+                        a[u], a[z] = (a[u]+b) % p, (a[u]-b) % p
+                        w[u], w[z] = (w[u]+w[z]) % p, (w[u]-w[z]) % p
+            for y in range(d):
+                assert a[y] == pow(root, j*y, p)
+                assert w[y] == (-1)**((j & y).bit_count() % 2) % p
+                tests += 1
+    return tests
+
+
+def lagrange():
+    # 对长度 256 的所有标准基向量，用两个对角因子和三次窗口求和实现循环卷积。
+    p, m, h = 257, 256, 8
+    omega = pow(3, m//h, p)
+    inv = pow(h, -1, p)
+    tests = 0
+    for j in range(h):
+        coeff = [inv*pow(omega, -j*a, p) % p for a in range(h)]
+        for i in range(h):
+            assert sum(c*pow(omega, i*a, p) for a, c in enumerate(coeff)) % p == (i == j)
+        for z in range(m):
+            f = [0]*m
+            f[z] = pow(omega, j*z, p)
+            for offset in (1, 2, 4):
+                f = [(v+f[(w-offset) % m]) % p for w, v in enumerate(f)]
+            for w, u in enumerate(f):
+                index = (w-z) % m
+                expected = coeff[index] if index < h else 0
+                assert u*inv*pow(omega, -j*w, p) % p == expected
+                tests += 1
+    return tests
+
+
+def edit():
+    # 第 5 节。在 F_7 中用多项式 x*x*y*3 检查重复出现、常因子和旧值同步读取。
+    # 先按各次出现枚举子集，再与逐点重新求值比较。仅检验主项代数，未构造编码器。
+    masks = range(16)
+    def table(x, y):
+        values = (x, x, y, 3)
+        return [prod(t for i, t in enumerate(values) if s & (1 << i)) % 7 for s in masks]
+
+    tests = 0
+    for x, y, dx, dy in product(range(7), repeat=4):
+        before = table(x, y)
+        after = table(x+dx, y+dy)
+        change = table(dx, dy)
+        for s in masks:
+            delta = sum(before[s ^ a]*change[a] for a in range(1, 8) if a & s == a)
+            assert (before[s]+delta) % 7 == after[s]
+            tests += 1
+    return tests
+
+
+def clipped_mean():
+    # 第 6 节。四个副本，一个分量，A=(I+J)/2，取 κ=1/2。
+    # 网格步长为 1/2，分子按 16 倍存放，比较两边的平方和，避免浮点误差。
+    def clip(x):
+        return min(32, max(-16, x))
+
+    trials = 0
+    for x in product(range(-16, 33, 8), repeat=4):
+        mu = sum(x)//4
+        averaged = [(v+mu)//2 for v in x]
+        spread = sum((v-mu)**2 for v in x)
+        for shift in range(-32, 33, 8):
+            err = sum((v-clip(a+shift))**2 for v, a in zip(x, averaged))
+            assert spread <= 4*err
+            assert len(x)*(mu-clip(mu+shift))**2 <= 4*err
+            trials += 1
+    return trials
+
+
 if __name__ == '__main__':
     print('gate comparisons:', thresholds())
     print('instances, vertices, directed edges, sinks:', endpoints())
     print('labelled inverse checks:', labelled_moves())
+    print('Fourier and Walsh entry pairs:', transforms())
+    print('Lagrange convolution entries:', lagrange())
+    print('simultaneous primary updates:', edit())
+    print('replica clipping trials:', clipped_mean())

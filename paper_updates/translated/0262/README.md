@@ -7,8 +7,11 @@
 | 1 | [sections/01-introduction.tex](sections/01-introduction.tex) | 1–393 |
 | 2 | [sections/02-macrograph.tex](sections/02-macrograph.tex) | 1–436 |
 | 3 | [sections/03-outer-codes.tex](sections/03-outer-codes.tex) | 1–1006 |
+| 4 | [sections/04-outer-programs.tex](sections/04-outer-programs.tex) | 1–864 |
+| 5 | [sections/05-outer-representation.tex](sections/05-outer-representation.tex) | 1–696 |
+| 6 | [sections/06-outer-composition.tex](sections/06-outer-composition.tex) | 1–1183 |
 
-从第 4 节[《附证书的程序与持久保存的带方程》](../../original/0262/build/sections/04-outer-programs.tex)第 1 行及首段续译。其余模块见 [progress.json](../../progress.json) 的 `draft.pending`。仅作临时试编时，在仓库根目录运行以下命令。脚本在临时目录中补入未译的英文模块，核对标签和文献编号后清理试样。此目录暂不提供独立编译的成品。
+从第 7 节[《内层路径及其代数表示》](../../original/0262/build/sections/07-inner-algebra.tex)第 1 行及首段续译。其余模块见 [progress.json](../../progress.json) 的 `draft.pending`。仅作临时试编时，在仓库根目录运行以下命令。脚本在临时目录中补入未译的英文模块，核对标签和文献编号后清理试样。此目录暂不提供独立编译的成品。
 
 ~~~sh
 python -c "import sys,json;sys.path.insert(0,'tools');import check;check.check_draft(json.load(open('paper_updates/progress.json',encoding='utf-8')))"
