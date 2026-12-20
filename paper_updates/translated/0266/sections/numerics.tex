@@ -1,0 +1,558 @@
+\section{两个流的有限公式}
+\label{sec:numerics}
+
+现在把概率输运和平稳中心化流写成由条件均值组成的有限公式。这些公式必须同时满足两个要求。一是在指定的输入分布下误差要小，
+二是每个新均值的求值中心都必须是先前各均值的仿射表达式，系数为标量且大小可控。后一性质使下一节的递归实现成为可能。
+
+主要结论是定理~\ref{thm:numerical-interface}。其证明的数值计算部分分三步。
+先用全局 Picard 迭代离散化概率输运，使依赖深度无须随时间网格单元数成比例增长。然后借助短程简谐轨道，
+给出中心化速度中向量$K(y)^TG$的计算公式。最后用 Picard 迭代离散化该平稳流。中间这一步需要两处抵消：
+导数为零消去了核积分下端点处的奇性，而只保留正向输运的\emph{校正项}则消去了基本问题的尺度$r$表面上带有的负幂。
+
+~\citet[算法~2 和定理~2.3]{lee2018odes}发展了用于采样的 Picard 迭代多项式配置法。
+高斯平滑和高阶 Picard 逼近也见于~\citet[附录~E、算法~E.1 和定理~E.2]{chen2026picard}。
+这里还需要标量系数的仿射公式，其依赖深度可以先于插值阶数确定。在本节中，精确条件均值始终作为一个解析节点。
+下一节再用有限次预言机计算替换这些节点。
+
+固定整数$K_0\ge2$及$t>0$，使得
+\begin{equation}\label{eq:numerical-parameters}
+ 40(K_0+2)t<\frac14,\qquad
+ R=\delta^t,\qquad \psi=\delta^{4t},\qquad h_0=\delta^w,\qquad 0<w<t.
+\end{equation}
+先由迭代次数确定一个深度界，再选取$w$，最后选取插值阶数。提高这些阶数不会改变深度界。对于中心化流，取$s=\sigma/2$，
+其中$\sigma>0$为父例程的均值噪声参数。因而中心化公式本身将逼近标准差为$\sigma/2$的噪声。
+在对该公式的数值分析中始终假设
+\begin{equation}\label{eq:numerical-size}
+ \max\{l,L/\sigma\}\le\polylog(d)\delta^b,\qquad b\ge\frac12.
+\end{equation}
+若只考虑概率输运，则只要求$l$满足相应的界。所有概率时间区间均包含于$[0,(1-cR^2)^{1/2}]$中，
+其中$c>0$固定。常数可依赖于固定的插值阶数和固定参数，但不依赖于中心、维数、基本问题的尺度$r$、噪声参数或预言机。
+下文用符号$B_d$表示恰好具有这种一致性的界$C(1+\log d)^C$。大小假设中的固定指数和常数也是固定参数的一部分。
+所有断言都针对充分大的$d$。
+
+\subsection{用全局 Picard 迭代进行概率输运}
+
+以至多为$h_0$的等步长在$-\log(1-\rho)$这一变量下划分概率时间区间。区间长度非零时，
+用变换后的长度除以$h_0$并向上取整，所得即为网格单元数。这样，
+每个单元的长度$\ell_c$在该单元上满足$\ell_c\le C h_0(1-\rho)$，而单元数为
+\[
+ O\bigl(1+h_0^{-1}(1+|\log R|)\bigr).
+\]
+长度为零的区间无须任何操作。在每个单元上取$m\ge2$个互异的等距节点作插值，两个端点都包括在内，
+然后对所得的$(m-1)$次多项式积分。同时算出到每个状态节点为止的部分积分。
+将$[0,1]$上的固定 Lagrange 基函数作尺度变换，可知它们的绝对值之和至多为$C_m$，
+其$k$阶导数的绝对值之和至多为$C_m\ell_c^{-k}$。因此，每一行部分积分权重的绝对值之和至多为$C_m$，
+这个界关于单元数一致。
+
+令$w_{ij}$表示从起始时刻$\rho_{\mathrm{in}}$至节点$\rho_i$的这些部分积分权重，
+反向积分时权重带符号。如有需要，可把共用端点复制为带有不同标号的节点。给定起始位置$y_{\mathrm{in}}$，
+使用如下同步更新：
+\begin{equation}\label{eq:probability-update}
+ y_i^{[0]}=y_{\mathrm{in}},\qquad
+ y_i^{[k+1]}=y_{\mathrm{in}}-
+ r\sum_j w_{ij}M_{\rho_j}(y_j^{[k]}).
+\end{equation}
+这种迭代在每一层都对整个区间积分，无须逐个单元依次推进。
+
+\begin{proposition}[概率流电路]
+\label{prop:probability-circuit}
+若输入位置的边缘分布为$\xi_{\rho_{\mathrm{in}}}$，则经$N_p$次迭代后，在全部状态节点上，
+相对于精确输运的均方根误差的最大值至多为
+\begin{equation}\label{eq:probability-picard}
+ C_m\polylog(d)\,l\sqrt d\,h_0^m
+       +(C_ml)^{N_p}CrD.
+\end{equation}
+每个算出的状态关于初始位置都全局 Lipschitz，常数为$C_m$。减去初始位置后，其 Lipschitz 常数至多为$C_ml$。
+\end{proposition}
+
+\begin{proof}
+用$Y_\rho$表示从给定随机输入出发的精确路径，记$Q_\rho=M_\rho(Y_\rho)$。
+命题~\ref{prop:transport}中的边缘分布恒等式和式~\eqref{eq:path-mean}给出
+\[
+ \|Q_\rho^{(m)}\|_2\le B_dL\sqrt d(1-\rho^2)^{-m}.
+\]
+在网格单元$I=[a_c,b_c]$上，设其长度为$\ell_c$，令$P$为$Q$的$m-1$次 Taylor 多项式，
+展开点为$a_c$。对积分余项应用 Minkowski 不等式，可得对每个$v\in I$都有
+\begin{equation}\label{eq:numerical-taylor-remainder}
+ \|Q_v-P(v)\|_2
+ \le \frac1{(m-1)!}\int_{a_c}^v
+       (v-z)^{m-1}\|Q_z^{(m)}\|_2\,dz
+ \le C_mB_dL\sqrt d\,h_0^m.
+\end{equation}
+最后一步用到了该单元上的$\ell_c\le Ch_0(1-z)$及$1-z^2\ge1-z$。同一估计在插值节点处也成立。
+由于插值能精确重现$P$，且各基函数的绝对值之和有界，$\|Q_v-\mathcal I_cQ(v)\|_2$也满足同样的界。
+在各单元上对这一逐点估计积分，所有单元的总长度至多为一。由此证得所需的求积误差界，部分积分及正反两个方向都适用。
+这里没有对随机路径取上确界。
+
+令$e_k=\max_i\|y_i^{[k]}-Y_{\rho_i}\|_2$。
+结合全局界$\Lip(M_\rho)\le CL$与各行的绝对值和，得到
+\[
+ e_{k+1}\le C_ml e_k+C_mB_dl\sqrt d\,h_0^m.
+\]
+在每个经精确输运得到的边缘分布下，由条件期望和基本问题的矩界可得$\|M_\rho\|_2\le CD$。
+对速度积分可知$e_0\le CrD$。由于$C_ml<1/2$对充分大的$d$成立，
+对几何型递推式求和即证得式~\eqref{eq:probability-picard}。
+这里用的范数是逐个节点计算均方根误差后所得的最大值，须与先取误差最大值再求均方根的结果区分开来。
+
+对于确定性输入，改用各节点上的最大范数后，同样的递推关系表明每次迭代所得映射的 Lipschitz 常数有界。
+在校正项$y_i^{[k+1]}-y_{\mathrm{in}}$中，
+因子$r$与具有$CL$-Lipschitz 性质的均值给出了更强的常数$C_ml$。
+\end{proof}
+
+\subsection{借助简谐轨道计算核的作用}
+
+式~\eqref{eq:centering-flow}中的位置速度含$K(y)^TG$。若先逼近$K$，再将误差乘以任意动量，
+就得不到 Picard 迭代所需的全局 Lipschitz 性质。我们改用短程简谐轨道和正向输运校正项，
+直接逼近核作用于向量的结果。
+
+计算核积分时，使用上述在$[0,b_*]$上的网格。其单元长度还满足$\ell_c\ge c'h_0(1-\rho)$，
+这对所有充分大的$d$都成立。这是取整构造的结果，因为变换后的区间长度趋于无穷大。
+令$C_\rho(y)=B_\rho(y)-I$。我们先描述在一个概率时间节点处计算$C_\rho(y)G$的电路，
+将该节点记为$\rho$。
+
+\paragraph{反向位置。}反向应用命题~\ref{prop:probability-circuit}，取输入位置$y$，
+起始时刻为$b_*$，得到$\widehat Y_\rho$作为$Y_\rho(y)$的近似。
+
+\paragraph{短程简谐轨道。}在固定的概率时间$\rho$处，势函数为$H_\rho$的哈密顿方程具有如下位置积分方程：
+\begin{equation}\label{eq:harmonic-integral}
+ W_z=\cos(z)Y_\rho+\sin(z)G
+      -r\rho\int_0^z\sin(z-v)M_\rho(W_v)\,dv.
+\end{equation}
+对每个需要的角度$z$，在单个网格单元$[0,z]$上插值。设$z_i$为其节点，$\ell_j(v)$为其 Lagrange 基函数，令
+\[
+ w_{ij}^{\sin}=\int_0^{z_i}\sin(z_i-v)\ell_j(v)\,dv.
+\]
+使用如下同步 Picard 更新：
+\begin{equation}\label{eq:harmonic-picard}
+ \begin{split}
+ W_i^{[0]}&=\cos(z_i)\widehat Y_\rho+\sin(z_i)G,\\
+ W_i^{[k+1]}&=\cos(z_i)\widehat Y_\rho+\sin(z_i)G
+      -r\rho\sum_jw_{ij}^{\sin}M_\rho(W_j^{[k]}).
+ \end{split}
+\end{equation}
+角度为零时没有积分项。自由演化的正弦项和余弦项都精确保留。
+
+\paragraph{对输运校正项求导。}令$d_j$为用角度节点$0,\psi,\ldots,(m-1)\psi$上的多项式插值在零点求导的权重。
+这些权重的绝对值之和为$C_m\psi^{-1}$。在每个这样的角度节点上，
+用正向概率流电路计算$T_\rho(W_z)-W_z$，在输出时只保留其积分校正项。对于精确路径，有
+\begin{equation}\label{eq:kernel-action-derivative}
+ \left.\frac{d}{dz}(T_\rho-\mathrm{id})(W_z)\right|_{z=0}
+       =(B_\rho-I)G=C_\rho G,
+\end{equation}
+这是因为$W_0=Y_\rho$且$W'_0=G$。所以，用系数$d_j$作加权求和，只需精确均值节点即可逼近$C_\rho G$。
+
+这里和下文用$m$表示的各个插值阶数均可独立提高。统一采用一个充分大的阶数只是为了简化误差公式。
+下面的估计对反向、简谐和正向计算采用相同的层数$N_p\ge1$作 Picard 迭代。
+
+\begin{lemma}[角度计算中的误差]
+\label{lem:kernel-angle-errors}
+设$y\sim\xi_*$与$G\sim N(0,I_d)$相互独立。
+对式~\eqref{eq:kernel-action-derivative}中角度求导的计算，若输入精确，则截断误差的均方根至多为
+\begin{equation}\label{eq:angle-stencil-error}
+ C_m l\sqrt d\,\psi^{m-1}R^{-2m}
+       =C_ml\sqrt d\,\delta^{2tm-4t}.
+\end{equation}
+在施加角度求导权重之前，算出的各个正向校正值的均方根误差至多为
+\begin{equation}\label{eq:kernel-value-error}
+ C_m\polylog(d)\,l\sqrt d\,(h_0^m+\delta^{2tm})
+       +(C_ml)^{N_p}CrD.
+\end{equation}
+每个这样的近似校正项关于$(y,G)$都全局 Lipschitz，常数至多为$C_ml$。
+\end{lemma}
+
+\begin{proof}
+对精确输入$(Y_\rho(y),G)$，
+简谐运动$\dot W=P$、$\dot P=-\nabla H_\rho(W)$保持$\xi_\rho\otimes N(0,I_d)$不变。
+向量场全局 Lipschitz，且其加权散度为零。它的李导数为$\nabla^*A\nabla$，其系数是常反对称矩阵，
+其中$(W,P)$分块为$-I$。因此可以应用引理~\ref{lem:stationary-derivatives}，
+取$\alpha=1$。取$a_0=l$来处理$T_\rho-\mathrm{id}$，取$a_0=L$来处理$M_\rho$。
+事实上，引理~\ref{lem:transport-derivatives}和式~\eqref{eq:jets}给出了所需的空间导数界。
+将单槽二分范数的界转化为 Frobenius 范数的界只需付出$\sqrt d$的代价。为了使用角度求导差分格式，
+减去$z\mapsto(T_\rho-\mathrm{id})(W_z)$在零点的 Taylor 多项式，取次数为$m-1$。
+该多项式在零点的导数是精确的，其余项在每个差分节点处的均方根范数至多为$C_ml\sqrt d\,\psi^mR^{-2m}$。
+乘以格式权重的绝对值之和$C_m/\psi$即证得式~\eqref{eq:angle-stencil-error}。
+这里使用的是平稳简谐路径上逐点的均方根余项。
+
+对于简谐状态方程，对$M_\rho(W_v)$作插值，见式~\eqref{eq:harmonic-integral}。
+由于$z\le(m-1)\psi$，其 Taylor 余项乘以前置因子$r$之后，
+以$C_ml\sqrt d\,\psi^mR^{-2m}
+=C_ml\sqrt d\,\delta^{2tm}$为界。积分产生的其他因子有界，可以略去。初始的自由路径误差至多为$CrD$，
+而 Picard 迭代的收缩因子为$C_ml$。沿用前面的行和论证，算出的简谐状态关于两个输入全局 Lipschitz，常数有界。
+
+接下来比较从精确简谐状态出发的正向概率输运校正项。该状态的边缘分布为$\xi_\rho$，
+故可用命题~\ref{prop:probability-circuit}。
+起始状态的误差通过近似校正项传播时所乘的因子为$C_ml$，而非量级为一的因子。这也控制住了经简谐计算传递的反向位置误差。
+合并这些估计就证明了式~\eqref{eq:kernel-value-error}和所述的全局 Lipschitz 界。
+\end{proof}
+
+\subsection{核积分的零端点}
+
+还需对$C_\rho G$的导数乘以$1/\rho$后作积分。精确恒等式$B'_0=0$消去了表面上的奇性，我们对插值多项式也施加这一恒等式。
+
+除第一个概率时间单元外，在其余所有单元上使用通常的$(m-1)$次插值。在第一个单元上取$m-1$个等距的函数值节点，
+包括两个端点，另外施加零点处导数为零的 Hermite 条件，一共$m$个条件，其中$m\ge3$。
+这样唯一确定一个次数至多为$m-1$的多项式，因为零空间中的多项式在零点有二重零点，此外还有$m-2$个互异的零点。
+令$q_i$为各函数值的权重，它们由这一分段插值函数的导数乘以$1/\rho$后积分得到。
+
+\begin{lemma}[零点处的导数求积]
+\label{lem:kernel-endpoint-quadrature}
+设$y\sim\xi_*$与$G\sim N(0,I_d)$相互独立。若给定$C_\rho(y)G$的精确值，
+则用此求积公式计算$\int_0^{b_*}B'_\rho(y)G\,d\rho/\rho$时，均方根误差至多为
+\[
+ C_m\polylog(d)\,l\sqrt d\,h_0^{m-2}.
+\]
+函数值的权重满足
+\begin{equation}\label{eq:kernel-weight-sum}
+ \sum_i|q_i|
+ \le C_mh_0^{-1}(1+|\log R|+|\log h_0|).
+\end{equation}
+即便给出的只是近似值，这些权重仍有良好定义，因为零点处的导数条件始终精确。
+\end{lemma}
+
+\begin{proof}
+由引理~\ref{lem:transport-derivatives}及$G$的独立性可知，
+对$m$阶导数而言，$C_\rho(y)G$的这一阶导数的均方根范数至多为$\polylog(d)l\sqrt d(1-\rho^2)^{-m}$。
+这里乘以独立高斯随机向量，将矩阵范数转化为 Frobenius 范数，至多付出$\sqrt d$的代价。
+
+在普通单元上，利用 Taylor 展开并对插值基函数作尺度变换，
+可知导数误差以这一导数界乘以$C_m\ell_c^{m-1}$为界。
+因此该误差至多为$C_m\polylog(d)l\sqrt d h_0^{m-1}/(1-\rho)$。
+乘以$1/\rho$后积分，所有普通单元的贡献至多为上式前面的因子乘以$C(1+|\log R|+|\log h_0|)$，
+这符合所述较宽松的$h_0^{m-2}$阶界。
+
+对第一个单元，减去在零点展开的$m-1$次 Taylor 多项式。它在零点的导数与精确的零导数相同。
+余项的二阶导数及余项的 Hermite 插值多项式的二阶导数，
+在均方根意义下都以$C_m\polylog(d)l\sqrt d\,\ell_c^{m-2}$为界。两者的一阶导数在零点均为零。
+若$E$为该单元上精确函数与其 Hermite 插值多项式之差，则
+\[
+ \|E'(\rho)\|_2
+ \le\int_0^\rho\|E''(v)\|_2\,dv
+ \le C_mB_dl\sqrt d\,\rho\ell_c^{m-2}.
+\]
+因此，$E'(\rho)/\rho$在第一个单元上的积分的均方根范数至多为$C_mB_dl\sqrt d\,\ell_c^{m-1}$。
+这符合所述较宽松的$h_0^{m-2}$阶界。
+
+在普通单元上，插值多项式的导数的系数绝对值之和至多为$C_m/\ell_c$。
+积分并利用$\ell_c\ge c'h_0(1-\rho)$，可得总和以下式为界：
+\[
+ C_mh_0^{-1}\int_{\rho_{\mathrm{first}}}^{b_*}
+                   \frac{d\rho}{\rho(1-\rho)}.
+\]
+这就给出了式~\eqref{eq:kernel-weight-sum}中的对数项。对第一个单元，缩放到单位区间上。
+多项式的导数在零点为零，且以到零点的距离乘以二阶导数的界为界，所以将该导数的绝对值除以这个距离后，所得积分有界。
+缩放回去就得到权重之和的界$C_m/\ell_c\le C_mh_0^{-1}$。这就证明了断言。
+\end{proof}
+
+\subsection{全局 Lipschitz 的近似中心化速度}
+
+记$\mathrm{corr}_{ij}(y,G)$为在概率节点$i$和角度节点$j$处由上述三步运算算出的正向校正项。
+近似位置速度有如下显式表达式：
+\begin{equation}\label{eq:kernel-approximate-velocity}
+ \widehat v_Y(y,G)=-\frac1{rs}\sum_iq_i\sum_jd_j
+                         \mathrm{corr}_{ij}(y,G).
+\end{equation}
+每个校正项只保留正向 Picard 公式的积分部分。把其中的权重记为$w_{ijk}$，均值记为$M_{ijk}$，则有
+\[
+ \mathrm{corr}_{ij}=-r\sum_kw_{ijk}M_{ijk},
+\]
+从而
+\begin{equation}\label{eq:kernel-scalar-expansion}
+ \widehat v_Y=\frac1s\sum_{i,j,k}q_i d_j w_{ijk}M_{ijk}.
+\end{equation}
+表面上出现的因子$1/r$已由代数运算消去。公式中不再有相加的正向状态项，且所有乘在均值上的系数均为确定性标量。
+动量速度用精确均值表达式$\widehat v_G(y,G)=(M_*(y)-M_0)/s$。特别地，动量出现于各角度状态内部，
+在输出端从不把它乘以另行近似的矩阵。
+
+\begin{proposition}[核作用电路]
+\label{prop:kernel-circuit}
+在平稳的乘积输入分布下，$\widehat v=(\widehat v_Y,\widehat v_G)$相对于式~\eqref{eq:centering-flow}的均方根误差，
+以$\polylog(d)$乘以下式为界：
+\begin{equation}\label{eq:kernel-velocity-error}
+ \begin{split}
+ &\frac L\sigma\sqrt d
+ \left[h_0^{m-2}+h_0^{-1}\delta^{-4t}
+                      (h_0^m+\delta^{2tm})\right]\\
+ &\hspace{12mm}+\delta^{-4t-w}(C_ml)^{N_p-1}
+                           r\frac L\sigma D.
+ \end{split}
+\end{equation}
+这一近似速度全局 Lipschitz，常数至多为
+\begin{equation}\label{eq:velocity-lipschitz}
+ C_m\polylog(d)\,(L/\sigma)\psi^{-1}h_0^{-1}.
+\end{equation}
+对每个固定的$J\ge1$，可使其均方根误差至多为$\polylog(d)\delta^J D$，
+为此只需取$N_p=O(J+1)$，且层数的界与$w$和各插值阶数无关。
+\end{proposition}
+
+\begin{proof}
+合用引理~\ref{lem:kernel-angle-errors}与\ref{lem:kernel-endpoint-quadrature}，
+再除以$rs$。函数值误差的放大因子只有$C_m\psi^{-1}$和式~\eqref{eq:kernel-weight-sum}中的权重之和。
+对精确值使用差分格式所产生的截断误差带有因子$\psi^{m-1}R^{-2m}=\delta^{2tm-4t}$，
+以及同一个概率求积权重之和。关键在于
+\[
+ \frac{l}{r\sigma}=\frac L\sigma,\qquad
+ \frac{l^{N_p}rD}{r\sigma}
+       =l^{N_p-1}r\frac L\sigma D.
+\]
+所以两处除法都没有引入可能很小的尺度$r$的负幂。所得估计即为式~\eqref{eq:kernel-velocity-error}。
+
+每个正向校正项关于其输入的 Lipschitz 常数为$C_ml$，而反向映射和简谐映射的相应常数有界。
+使用同样的权重绝对值之和并利用$l/(r\sigma)=L/\sigma$，
+得到式~\eqref{eq:velocity-lipschitz}。动量分量有更小的 Lipschitz 界$CL/\sigma$。
+
+对于最后一个断言，提高插值阶数，直到式~\eqref{eq:kernel-velocity-error}的第一行达到所需的阶。
+在式~\eqref{eq:numerical-size}的条件下，取足够多的 Picard 层（$O(J+1)$层），
+也能使第二行达到这一阶。下文给出的显式统一选法将验证层数的界与插值阶数和$w$无关。
+\end{proof}
+
+\subsection{均值公式与参数的选取顺序}
+
+现在可以离散化中心化流本身了。在唯一的时间单元$[0,1]$上作普通的$(m-1)$次插值，使用部分积分权重行$w_{ij}$。
+以$Z_0=(Y_0,G_0)$为锚点，置
+\[
+ Z_i^{[0]}=Z_0,\qquad
+ Z_i^{[k+1]}=Z_0+\sum_jw_{ij}\widehat v(Z_j^{[k]}).
+\]
+最后保留位置分量$y_j$，输出
+\begin{equation}\label{eq:mean-output}
+ sG_0+\sum_j\omega_jM_*(y_j),
+ \qquad \sum_j|\omega_j|\le C_m,
+\end{equation}
+其中$\omega_j$为全区间积分权重。
+
+\begin{proposition}[均值流电路]
+\label{prop:mean-circuit}
+对于理想的相互独立的锚点$Y_0\sim\xi_*$和$G_0\sim N(0,I_d)$，给定任意固定的$J\ge1$，
+可适当选取式~\eqref{eq:mean-output}中的电路，
+使其偏差的均方根至多为$\polylog(d)\sigma\delta^J D$，
+这里以式~\eqref{eq:centering-output}中的精确路径积分为准。
+近似联合状态的均方根误差至多为$\polylog(d)\delta^JD$。每次积分用$O(J+1)$层 Picard 迭代，
+且层数的界与$w$和所有插值阶数无关。
+\end{proposition}
+
+\begin{proof}
+先把精确流与对其精确速度作多项式积分的结果进行比较。
+对状态多取一阶导数并应用引理~\ref{lem:stationary-derivatives}，得到该求积误差的界
+\[
+ C_m\sqrt d\,\bigl((L/s)R^{-2}\bigr)^{m+1}.
+\]
+由平稳性，$\widehat v$在每个精确轨迹节点处的近似误差可用命题~\ref{prop:kernel-circuit}来界定。
+先前的状态误差按这一近似速度的全局 Lipschitz 常数和各行元素的绝对值之和传播。
+真正的中心化速度关于联合变量未必全局 Lipschitz，在这一递推中用的是近似速度的界。
+
+根据式~\eqref{eq:numerical-parameters}，由$b\ge1/2$及$w<t$得$b-4t-w>1/3$。
+因此当$d$充分大时，可吸收式~\eqref{eq:velocity-lipschitz}中的固定常数和多对数因子，
+使该递推的收缩因子至多为$\delta^{1/3}$。初始误差至多为$C(L/s)\sqrt d$，
+这是式~\eqref{eq:centering-initial-displacement}的推论。
+将求积误差和速度误差的阶选得足够高，再取$O(J+1)$层 Picard 迭代，即得命题所述的状态误差界。
+
+对输出，应用引理~\ref{lem:stationary-derivatives}，取函数为$M_*$，并令$a_0=L$。
+其路径求积误差至多为$C_mL\sqrt d\,((L/s)R^{-2})^m$，
+可使之至多为$\polylog(d)\sigma\delta^JD$。在近似位置处求值所引入的额外误差，
+以这些位置的均方根误差乘以$C_mL$为界，这里用到了$CL$这一 Lipschitz 常数界，它适用于$M_*$。
+由于$L/\sigma$很小，这一误差仍在同一容许范围内。
+\end{proof}
+
+我们先汇总精度和深度估计。然后再展开实际公式，得到递归实现所需的系数界和尺度界。
+
+\begin{corollary}[无须增加依赖深度即可达到的精度]
+\label{prop:exact-mean-circuits}
+固定$J\ge1$。上述所有概率积分、简谐积分和中心化积分都可至多取
+\[
+ N=\lceil10(J+2)\rceil
+\]
+层 Picard 迭代。任取固定的$w\in(0,t)$之后，只需选用同一个满足
+\begin{equation}\label{eq:interpolation-order-choice}
+ w(m-3)>J+10,\qquad t(m-3)>J+10,\qquad m>4(J+10)
+\end{equation}
+的固定插值阶数，以下结论便对一切充分大的$d$成立。从精确的起始边缘分布出发作概率输运，
+终点处均方根误差至多为$\polylog(d)\delta^JD$。除以一个与零保持正距离的端点参数后，此界仍成立。
+采用理想锚点的均值电路的均方根误差至多为$\polylog(d)\sigma\delta^JD$，
+误差以式~\eqref{eq:centering-output}为准。
+
+任一电路内部精确均值的依赖层数均为$O((N+1)^2)$，与$m$、$w$和网格单元数无关。
+所有网格节点、插值权重、标量参数及迭代次数都是给定参数和维数的确定性函数。
+\end{corollary}
+
+\begin{proof}
+当$d$很大时，概率流和简谐流的 Picard 迭代收缩因子$C_ml\le\polylog(d)\delta^b$可以$\delta^{1/3}$为界。
+核求值中额外出现的负幂只有$\delta^{-4t-w}$，
+这里已扣除命题~\ref{prop:kernel-circuit}中消去的除法因子。
+中心化迭代的收缩因子也至多为$\delta^{1/3}$。概率迭代余项至多为$C\delta^{N/3}D$。计入核权重后，
+迭代余项至多为$C\delta^{N/3-4t-w}D$。两个指数都比$J$大一个固定的正量。对截断项，只需检查下列指数：
+\[
+ wm,\quad w(m-2),\quad w(m-1)-4t,\quad
+ 2tm-4t-w,\quad (m+1)/3.
+\]
+前四个依次来自概率求积、零端点求积公式、经该公式放大的概率输运值误差，以及简谐和角度误差。对最后一个，
+在两种外层求积中均利用$(L/s)R^{-2}\le\delta^{1/3}$（当$d$充分大时），
+并将均值输出误差除以$\sigma$，再利用$L/\sigma\le\delta^{1/3}$。列出的每个指数都超过$J$，
+这是由式~\eqref{eq:interpolation-order-choice}保证的。
+外层 Picard 余项按同一个因子$\delta^{1/3}$收缩。因此，
+所有固定常数和多对数因子（包括依赖于$m$的那些因子）在$d\to\infty$时均可由指数的严格余量吸收。
+
+在一个概率流或简谐流的 Picard 层中，无论节点数有多少，所有节点都只依赖于前一层。
+一条经过一次核求值的路径会经过一次反向概率计算、一次简谐计算和一次正向概率计算，三者各至多有$N$层。
+这样的路径至多穿过外层中心化迭代的$N$层。这就给出深度$O((N+1)^2)$，最后的求积只增加有界层数。
+所有权重都由对已知多项式积分，或将多项式乘以正弦函数或$1/\rho$后积分而得，后一种情形须满足所述的零端点条件。
+这些权重不需要任何预言机信息，在本模型中可以用作实常数。
+\end{proof}
+
+选取顺序至关重要：先固定目标误差和 Picard 迭代深度，再固定网格指数$w$，最后固定插值阶数。求值次数可以依赖于该阶数，
+依赖关系的嵌套层数则不会。
+
+\subsection{精确电路的接口及其推导}
+
+为显式标明基本问题的参数，对$x'\in\R^d$和$0<r'\le1$，记
+\[
+ u_{x',r'}:=\int_{\R^d}g(x'+r'z)\,\nu_{x',r'}(dz).
+\]
+于是，对上面固定的基本问题有$u_{x,r}=u$。
+
+下面给出待实现的两个公式。本小节以$\mathcal C_M$和$\mathcal C_S$表示所列锚点的确定性映射，
+以基本问题的精确均值为解析节点。参数$\sigma$在$\mathcal C_M$中是父例程的噪声参数，
+故在构造时恰好作一次赋值$s=\sigma/2$。定义
+\begin{align}
+ \mathcal C_M(x,r,\sigma;y,G)
+   &=\frac\sigma2G+\sum_j\omega_jM_*(y_j),
+       \label{eq:exact-mean-circuit}\\
+ \mathcal C_S(x,r,\eta;y)
+   &=\rho_e^{-1}\widehat T_{0\to\rho_e}(y),
+ &\rho_e&=(1+\eta^2/4)^{-1/2},\quad R\le\eta\le1.
+       \label{eq:exact-sample-circuit}
+\end{align}
+第一行的位置$y_j$是以$(y,G)$为锚点，
+按式~\eqref{eq:kernel-approximate-velocity}进行中心化 Picard 迭代得到的末次迭代值。
+第二行用到了概率公式，即式~\eqref{eq:probability-update}。两个映射均未包含任何额外的高斯随机向量。
+下一节将分配额外的噪声，并构造$\mathcal C_M$所需的位置锚点。
+
+一条\emph{均值依赖路径}从一个均值节点出发，走向其中心表达式用到的某个均值，再反复如此进行。
+直接表达式的大小按该式中各项出现的次数计算，此时尚未展开其中各均值节点的中心表达式。
+
+\begin{theorem}[数值电路接口]
+\label{thm:numerical-interface}
+\label{lem:compiler-circuit}
+固定$J\ge1$、式~\eqref{eq:numerical-parameters}中的参数以及$N=\lceil10(J+2)\rceil$。
+按式~\eqref{eq:interpolation-order-choice}选取固定的插值阶数。对一切充分大的$d$，
+式~\eqref{eq:exact-mean-circuit}至式~\eqref{eq:exact-sample-circuit}中的映射具有下列性质。
+
+\begin{enumerate}[label=(\roman*),leftmargin=*] \item \emph{确定性的标量公式。}这两个映射的精确均值节点可排序为$M_1,\ldots,M_Q$，
+其中
+\begin{equation}\label{eq:exact-affine-centers}
+ M_i=u_{E_i,r_i},\qquad
+ E_i=b_i+\sum_{j<i}a_{ij}M_j,\qquad
+ E_f=b_f+\sum_ja_{fj}M_j.
+\end{equation}
+所有$a_{ij}$和$a_{fj}$都是确定性标量。无须知道任何均值或进行任何预言机查询，即可构造整个节点列表、各节点的尺度以及这些系数。
+
+\item \emph{直接项与尺度。}每个节点都满足$r_i=r\tau_i$且
+\[
+ \tau_i=\sqrt{1-\rho_i^2}\ge R/\sqrt5,\qquad
+ b_i=x+r(\ell_i y+m_iG).
+\]
+对于$\mathcal C_S$，没有含$G$的项，
+有$\rho_i\le\rho_e$且$(\ell_i,m_i)=(\rho_i,0)$。对于$\mathcal C_M$，
+有$\rho_i\le b_*$，且这一对系数为$(\rho_i,0)$或$(\rho_i\cos z,\rho_i\sin z)$，
+其中$|z|\le C_m\psi$。特别地，两个系数的绝对值都至多为一。对应于$M_0=u$的节点的中心为$x$，尺度为$r$。
+直接出现在$\mathcal C_M$最终表达式中的每个均值都是在某个计算所得位置处的$M_*$，尺度恰好是$rR$。
+均值和采样这两种情形的最终直接项分别为$b_f=\sigma G/2$及$b_f=y/\rho_e$。
+
+\item \emph{系数之和与直接表达式的大小。}可指定正的上界$A,A_f$，
+使得$\sum_{j<i}|a_{ij}|\le A$且$\sum_j|a_{fj}|\le A_f$，具体为
+\begin{equation}\label{eq:coefficient-bounds}
+ \begin{aligned}
+ A_M&=C_1(1+\log d)^{C_1}
+       \bigl[(r/\sigma)\delta^{-4t-c_1w}+r^2\bigr],
+ & A_S&=C_1r^2,\\
+ A_{f,M}&=C_1,
+ & A_{f,S}&=C_1r,
+ &c_1&=10.
+ \end{aligned}
+\end{equation}
+这里$C_1\ge1$仅依赖于固定的参数和阶数。每个直接表达式至多有$B_d\delta^{-c_1w}$项。
+每条均值依赖路径的长度至多为$D_0=3N^2+1$，换用$(N+1)^2$的某个更大的绝对常数倍也无妨。
+此深度界与$w$、$m$和网格单元数无关。
+
+\item \emph{在理想锚点分布下的误差。}在式~\eqref{eq:numerical-size}的条件下，
+对相互独立的$Y\sim\xi_*$和$G\sim N(0,I_d)$，有
+\begin{equation}\label{eq:ideal-mean-circuit-error}
+ W_2\bigl(\mathcal L(\mathcal C_M(x,r,\sigma;Y,G)),
+                  N(u,\sigma^2I_d/4)\bigr)
+       \le B_d\sigma\delta^JD(x).
+\end{equation}
+对$\mathcal C_S$，只需假设$l\le B_d\delta^b$，其中$b\ge1/2$。取$Y\sim N(0,I_d)$时，
+\begin{equation}\label{eq:ideal-sample-circuit-error}
+ W_2\bigl(\mathcal L(\mathcal C_S(x,r,\eta;Y)),
+                    \nu_{x,r}*N(0,\eta^2I_d/4)\bigr)
+       \le B_d\delta^JD(x).
+\end{equation}
+关于系数和依赖关系的断言是确定性的，对锚点的每一种选法均成立。分布估计则需要指定的理想锚点分布。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+我们仅展开状态的加法公式，一遇到先前的均值即止。正是这一约定使得系数界具有局部性：该先前均值内部的中心表达式作为单独的节点保留。
+
+\emph{三个输运公式。}概率流的 Picard 状态以其输入位置为直接项，且均值系数的绝对值之和至多为$C_mr$。
+简谐状态的直接项是$\cos z$乘以输入位置再加上$\sin z$乘以输入动量，均值系数的绝对值之和至多为$C_mr$。
+正弦加权的行和有界，因为相应积分区间的长度有界。这些断言在每次迭代时都成立：相加的直接项始终是最初的输入，
+而非上一次 Picard 迭代值。
+
+对一次核求值，由导数求积、角度差分格式和正向积分的权重界可知，
+式~\eqref{eq:kernel-scalar-expansion}中的标量展开式的系数绝对值之和至多为$B_d\sigma^{-1}\delta^{-4t-w}$。
+动量公式$(M_*-M_0)/s$的系数之和至多为$C/\sigma$。中心化 Picard 更新以最初的锚点为直接项，
+且外层积分的各权重行有界。因此，其位置和动量校正项分别具有相同的系数界。
+
+\emph{中心及其系数。}考虑上述任一公式中的一次均值求值。其物理中心为$x+r\rho v$，其中归一化位置为$v$，
+这是由式~\eqref{eq:conditional-tilt}得到的。代入相应的直接起始状态：反向概率状态从当前中心化位置出发，
+简谐状态从该反向位置和当前动量出发，正向概率状态则从简谐位置出发。每次代入都在遇到刚才所述的均值项时停止。只有自由项贯穿这条链。
+因此它们的锚点系数恰为$(\rho,0)$或$(\rho\cos z,\rho\sin z)$。采样时只有第一次概率计算，
+故系数为$(\rho,0)$。乘以$r\rho$并利用$\rho\le1$，得到均值情形下中心的系数之和的上界
+\[
+ B_d(r/\sigma)\delta^{-4t-w}+C_mr^2.
+\]
+其中$C_mr^2$项计入了反向、简谐和正向积分的校正项。在采样情形下，界仅为$C_mr^2$。为了便于实现，
+将这些正上界放大到式~\eqref{eq:coefficient-bounds}所示的量。
+均值输出就是式~\eqref{eq:exact-mean-circuit}中的单次求积，故其系数之和至多为$C_m$，
+且其所有均值的概率时间均为$b_*$。对采样而言，将概率校正项除以$\rho_e\ge2/\sqrt5$，
+可知输出的系数之和至多为$C_mr$。这些观察也给出了所述的最终直接项。
+
+概率时间$\rho$处的尺度为$r\sqrt{1-\rho^2}$。在均值计算中，$\rho\le b_*$，
+故$\tau\ge R$，其中输出均值取等号。在采样计算中，
+\[
+ \sqrt{1-\rho_e^2}=\frac\eta{\sqrt{4+\eta^2}}
+                 \ge\frac R{\sqrt5}.
+\]
+这就证明了关于锚点和尺度的所有断言。
+
+\emph{表达式的大小与深度。}令$P\le B_d\delta^{-w}$为任一概率网格的节点数上界。一旦$m$固定，
+角度差分格式、简谐求积和外层中心化求积就都有固定数目的节点。
+式~\eqref{eq:kernel-scalar-expansion}至多含有$C_mP^2$个均值项：
+其中一个因子$P$来自概率时间导数的求积，另一个来自正向输运积分。中心化位置的直接表达式也有同样的界，而其动量只有固定数目的项。
+将它们的自由状态代入反向、简谐或正向中心，至多增加一个反向列表、一个简谐列表和一个正向列表。遇到均值便不再继续代入。
+因此，$B_d\delta^{-2w}$已是直接表达式大小的上界，指数$c_1w=10w$是统一采用的保守选法。
+
+固定一层，其中所有 Picard 更新都只依赖于更早的各层。把核的内部计算排在其输入状态之后，依次是反向输运、简谐运动和正向输运。
+这一计算内部的一条均值路径在这些输入中的一条路径之上至多再增加$3N$个节点。外层 Picard 迭代至多有$N$层，
+式~\eqref{eq:exact-mean-circuit}中还有最后一层均值。因而$3N^2+1$是深度的上界。
+采样路径的深度至多为$N$。这就给出了式~\eqref{eq:exact-affine-centers}的一个无环次序。
+网格、权重、角度及部分积分权重行只依赖于给定的标量参数，构造其中任何一项都不需要精确均值。
+
+\emph{理想分布下的误差。}用同一组理想锚点将数值均值公式与精确中心化路径积分耦合。
+由推论~\ref{prop:exact-mean-circuits}，
+二者之差的均方根至多为$B_d\sigma\delta^JD(x)$，
+而命题~\ref{prop:centering-law}给出了精确输出的分布$N(u,\sigma^2I_d/4)$。
+这一耦合证明了式~\eqref{eq:ideal-mean-circuit-error}。对于采样，
+从标准高斯分布出发作精确概率输运，所得分布为$\xi_{\rho_e}$。除以$\rho_e$后，就得到下式中随机向量的分布：
+\[
+ Z+\frac{\sqrt{1-\rho_e^2}}{\rho_e}G
+       =Z+\frac\eta2G,
+ \qquad Z\sim\nu_{x,r},\quad G\sim N(0,I_d)\text{ 相互独立}.
+\]
+结合使用同一锚点时的均方根估计和$\rho_e\ge2/\sqrt5$，
+便证明了式~\eqref{eq:ideal-sample-circuit-error}。
+\end{proof}
+
+在实现中，我们取$J=K_0+2$。定理先固定$N$与$D_0$，随后才选取$w$。因此，实现时可根据递归次数选取$w$，
+然后选取$m$以满足式~\eqref{eq:interpolation-order-choice}。上述公式不引入随机失败事件。
+其误差是理想输入分布下的均方根估计，代数结构则对每个输入都成立。
