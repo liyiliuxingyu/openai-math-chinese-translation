@@ -1,0 +1,359 @@
+\section{配对坐标立方体的应用}
+\label{h:cube:section}
+
+有限测度的精确密度定理也适用于支撑在球面某个低维子集上的先验分布。我们以用配对坐标嵌入的立方体为例说明这一点。
+通过每对中的第一个坐标，可以把局部质量界转移到环境欧氏空间中的球上，而 Lipschitz 界则为投影得到的标签提供共同支集。
+这些正是一般投影估计和选择估计所需的假设。
+
+所得的成功概率界是针对立方体先验的。在高精度下，只要有立方体上的平均成功概率保证，就可由此得到样本量下界。
+对于在每个单位信号上都能成功的学习器，为涵盖其余精度，我们使用主证明中关于球面均匀分布的端点结果。
+
+\subsection{先验分布与终止时的质量}
+
+设 \(d\ge16\) 为整数，置 \(n=\lfloor d/2\rfloor\)，在
+\[
+ Q=[-1/2,1/2]^n
+\]
+上赋予 Lebesgue 概率测度 \(du\)。这一立方体的体积为一。定义
+\begin{equation}\label{h:cube:map}
+ \iota(u)=\frac1{\sqrt n}
+ \bigl(u_1,\ldots,u_n,\sqrt{1-u_1^2},\ldots,
+       \sqrt{1-u_n^2},0,\ldots,0\bigr)\in\mathbb R^d,
+\end{equation}
+其中有 \(d-2n\) 个零坐标。每对坐标对范数平方的贡献为 \(1/n\)，
+所以 \(\iota(Q)\subset S^{d-1}\)。信号的先验分布为 \(\iota_\#du\)。
+
+记 \(\operatorname{pr}:\mathbb R^d\to\mathbb R^n\) 为到前 \(n\) 个坐标上的投影。
+则 \(\operatorname{pr}\iota(u)=u/\sqrt n\)。在 \([-1/2,1/2]\) 上，
+函数 \(a\mapsto\sqrt{1-a^2}\) 的导数的绝对值至多为 \(1/\sqrt3\)。因此由中值定理得到
+\begin{equation}\label{h:cube:lipschitz}
+ \|\iota(u)-\iota(v)\|\le\frac2{\sqrt n}\|u-v\|
+ \qquad(u,v\in Q).
+\end{equation}
+
+置
+\begin{equation}\label{h:cube:parameters}
+ \alpha=\frac n4,\qquad \beta=n-\alpha=\frac{3n}{4},
+ \qquad p=\left\lfloor\frac n4\right\rfloor\ge2.
+\end{equation}
+对 \(z\in\mathbb R^n\) 和 \(r>0\)，简记
+\[
+ \mathcal B(z,r)=Q\cap B_n(z,\sqrt n\,r),
+\]
+其中 \(B_j(x,t)\) 表示 \(\mathbb R^j\) 中的欧氏闭球。对函数 \(f:Q\to[0,1]\)，我们采用如下局部界。
+\begin{equation}\label{h:cube:local}
+ \int_{\mathcal B(z,r)}f(u)\,du\le Lr^\beta
+ \qquad(z\in\mathbb R^n,\ r>0).
+\end{equation}
+我们将沿数据流反向传播系数 \(L\)。
+
+固定独立的、用于选取规则的种子之后，再固定一个终止状态和停止序号。相应的输出分布独立于信号。
+令 \(f_{\rm term}(u)\) 表示此输出的角误差至多为 \(\epsilon\) 的概率，
+此时信号取 \(\iota(u)\)。对固定的单位向量输出 \(\widehat s\)，
+角误差至多为 \(\epsilon\) 蕴涵弦长误差至多为 \(\epsilon\)。于是，投影到前一组坐标上可得
+\[
+ \|u-\sqrt n\,\operatorname{pr}\widehat s\|
+ \le\sqrt n\,\epsilon.
+\]
+令 \(\omega_j\) 为 \(\mathbb R^j\) 中单位球的体积。
+从高斯积分可得 \(\omega_j j^{j/2}\le(2\pi e)^{j/2}\)，
+只须将 \(e^{-\|x\|^2/2}\) 在半径为 \(\sqrt j\) 的球上积分，
+再与它在 \(\mathbb R^j\) 上的积分比较即可。\(\mathcal B(z,r)\) 中使输出成功的部分同时落在两个参数球内，
+所以其体积至多为这两个球的体积中的较小者。取 \(C_0=\sqrt{2\pi e}\)，由此可知终止时的成功概率函数满足
+\begin{equation}\label{h:cube:terminal}
+ \int_{\mathcal B(z,r)}f_{\rm term}(u)\,du
+ \le C_0^n\min(r,\epsilon)^n
+ \le C_0^n\epsilon^\alpha r^\beta.
+\end{equation}
+最后一个不等式用到了 \(\alpha+\beta=n\)。对独立于信号的输出分布积分，就得到随机输出情形的同一估计。
+
+\subsection{将局部质量界转移到嵌入所得的测度上}
+
+令 \(\gamma_k\) 表示元素为独立标准高斯随机变量的 \(k\) 行 \(d\) 列矩阵的分布，并置
+\[
+ \lambda_k(dA,dy)=\gamma_k(dA)\,dy.
+\]
+以下特例同时给出精确密度和共同支集。若参数函数关于 Lebesgue 完备化可测，
+可以先就 \(du\) 将其换成 Borel 版本，这不改变任何局部积分。
+
+\begin{lemma}[精确密度与共同的投影椭球]
+\label{h:cube:density}
+ 设 \(k\) 是满足 \(1\le k\le p\) 的整数，
+设 Borel 可测函数 \(f:Q\to[0,1]\) 满足式~\eqref{h:cube:local}，
+其中 \(L\ge0\)。对 \(z\in\mathbb R^n\) 和 \(r>0\)，定义有限联合测度
+\begin{equation}\label{h:cube:joint-measure}
+ \eta_{f,z,r}(E)
+ =\int\!\int_{\mathcal B(z,r)}
+       \mathbf 1_E(A,A\iota(u))f(u)\,du\,\gamma_k(dA)
+\end{equation}
+这里 \(E\subseteq\mathbb R^{k\times d}\times\mathbb R^k\) 为 Borel 集。
+存在普适常数 \(C_2\ge1\) 使 \(\eta_{f,z,r}=h_{f,z,r}\lambda_k\)，且非负密度满足
+\begin{equation}\label{h:cube:density-bound}
+ \|h_{f,z,r}\|_{L^p(\lambda_k)}
+ \le C_2^n Lr^{\beta-k(1-1/p)}.
+\end{equation}
+若 \(\mathcal B(z,r)\ne\varnothing\)，任意固定 \(u_*\in\mathcal B(z,r)\) 并置
+\begin{equation}\label{h:cube:ellipsoid-support}
+ \mathcal E_{u_*,r}
+ =\{(A,y):y\in A\iota(u_*)+A B_d(0,4r)\}.
+\end{equation}
+对同一组 \(z,r,u_*\)，每个这样的密度在 \(\mathcal E_{u_*,r}\) 之外都几乎处处为零，且有
+\begin{equation}\label{h:cube:ellipsoid-volume}
+ \lambda_k(\mathcal E_{u_*,r})\le C_2^n r^k.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 若 \(\mathcal B(z,r)\) 为空，便得到零测度。否则固定 \(u_*\in\mathcal B(z,r)\)，令
+\[
+ \mu=\iota_\#\bigl(\mathbf1_{\mathcal B(z,r)}f(u)\,du\bigr).
+\]
+任取 \(x\in\mathbb R^d\) 和 \(t>0\)，投影到前一组坐标上得到
+\begin{equation}\label{h:cube:ambient-growth}
+ \begin{split}
+ \mu(B_d(x,t))
+ &\le\int_{\mathcal B(\sqrt n\,\operatorname{pr}x,t)}f(u)\,du\\
+ &\le Lt^\beta.
+ \end{split}
+\end{equation}
+若 \(u\in\mathcal B(z,r)\)，
+则 \(u\) 到 \(u_*\) 的距离至多为 \(2\sqrt n\,r\)。
+故由式~\eqref{h:cube:lipschitz} 可知，\(\mu\) 集中在 \(B_d(\iota(u_*),4r)\) 内。
+
+若 \(L=0\)，将式~\eqref{h:cube:local} 用于包含 \(Q\) 的球可知 \(f=0\) 几乎处处成立，
+此时取零密度即可。现设 \(L>0\)。应用关于有限测度的一般结果，即定理~\ref{h:dv:finite-density}，取
+\[
+ H=L,\qquad R=4r,\qquad m=k,
+ \qquad \beta=3n/4,\qquad p=\lfloor n/4\rfloor.
+\]
+对其中的因子 \(J_j\)，所需的余量以及一致界分别为
+\begin{equation}\label{h:cube:margin}
+ \beta-j-k\ge\frac{3n}{4}-2p+2\ge\frac n4+2,
+ \qquad
+ J_j=1+3^j2^\beta\frac{k}{\beta-j-k}
+ \le1+3^{n/4}2^{3n/4}
+ \qquad(0\le j\le p-2).
+\end{equation}
+特别地，\(\beta>k+p-2\)。这里采用该定理的一般参数范围，并未将指数专门选在环境空间维数一半附近。定理给出的确切范数界为
+\[
+ (2\pi)^{-k(p-1)/(2p)}
+ L(4r)^{\beta-k(1-1/p)}
+ \left(\prod_{j=0}^{p-2}J_j\right)^{1/p}.
+\]
+第一个因子至多为一，对每个指标都有 \(J_j\le C^n\)，且 \(0<\beta-k(1-1/p)\le\beta\)。
+将 \(4^{\beta-k(1-1/p)}\le4^\beta\) 吸收到 \(C_2^n\) 中，
+便证明了式~\eqref{h:cube:density-bound}。
+这正是式~\eqref{h:cube:joint-measure} 所给精确联合测度的密度，我们并未假设相对于球面面积测度有密度。
+
+集合 \(\mathcal E_{u_*,r}\) 是包围球 \(B_d(\iota(u_*),4r)\) 的精确投影像。
+由引理~\ref{h:ev:ellipsoid} 知此集合为 Borel 集，并得到所述共同支集。同一引理还给出
+\[
+ \lambda_k(\mathcal E_{u_*,r})
+ \le C_{\mathrm E}^d(4r)^k\le C_2^n r^k,
+\]
+这里统一增大一次 \(C_2\) 即可，因为 \(d\le2n+1\) 且 \(k\le n/4\)。密度为零时这一计算也适用。
+\end{proof}
+
+\subsection{分块界及其在流式模型中的推论}
+
+共同支集的体积补回密度范数中损失的 \(r\) 的幂次。选择的代价仅为后续过程数的 \(p\) 次方根。
+
+\begin{corollary}[配对坐标先验下的单个块]
+\label{h:cube:block}
+ 设 \(k,N\) 为满足 \(1\le k\le p\) 和 \(N\ge1\) 的整数，
+并设 Borel 函数 \(f_1,\ldots,f_N:Q\to[0,1]\) 满足式~\eqref{h:cube:local}，
+其中采用相同的 \(L\ge0\)。假设 Borel 函数 \(g_v:\mathbb R^{k\times d}\times\mathbb R^k\to[0,\infty)\) 满足 \(\sum_{v=1}^N g_v(A,y)\le1\)。
+则函数
+\[
+ F(u)=\mathbb E_{A\sim\gamma_k}
+       \sum_{v=1}^N g_v(A,A\iota(u))f_v(u)
+\]
+满足式~\eqref{h:cube:local}，其中用 \(C_3^nN^{1/p}L\) 代替 \(L\)，
+这里 \(C_3\ge1\) 为普适常数。
+\end{corollary}
+
+\begin{proof}
+ 固定 \(z,r\)。若 \(\mathcal B(z,r)\) 为空，结论显然。否则，
+选取同一个 \(u_*\in\mathcal B(z,r)\) 用于所有 \(v\)。
+引理~\ref{h:cube:density} 中精确观测的各个联合密度共有该引理中的区域 \(\mathcal E_{u_*,r}\)。
+应用引理~\ref{h:alt:selection}，
+其中密度范数至多为 \(C_2^nLr^{\beta-k(1-1/p)}\)，数据域的测度至多为 \(C_2^nr^k\)。
+由像测度恒等式及该引理得
+\begin{equation}\label{h:cube:selection}
+ \int_{\mathcal B(z,r)}F(u)\,du
+ \le N^{1/p}C_2^n(C_2^n)^{1-1/p}Lr^\beta
+ \le C_3^nN^{1/p}Lr^\beta.
+\end{equation}
+半径的幂次相消，同一个 \(C_3\) 对所有 \(1\le k\le p\) 都适用。
+\end{proof}
+
+为把这一界用于模型中关于完备化可测的规则，先注意到 \(f=1\) 满足
+\[
+ |\mathcal B(z,r)|\le\min\{1,C_0^nr^n\}\le C_0^nr^\beta.
+\]
+取 \(k=1\)，在引理~\ref{h:cube:density} 中选取包含 \(Q\) 的参数球。
+于是新观测对 \((X,\langle X,\iota(u)\rangle)\)（其中 \(u\sim du\)）的分布相对于 \(\gamma_1(dx)\,dy\) 绝对连续。
+因此，在这一立方体先验下，可以采用第~\ref{h:stream:reduction} 节逐个种子进行的 Borel 化归以及从指定状态出发、使用新样本的后续过程。
+如同该节一样，求条件数值估计的平均时使用原来的可测实验，无须联合选取一族 Borel 替代版本。
+
+\Needspace{4\baselineskip} \begin{proposition}[立方体先验的精度界]
+\label{h:cube:success}
+ 存在普适常数 \(D\ge e\)、\(d_0\ge16\) 和 \(c>0\)，具有下列性质。
+设 \(d\ge d_0\)、\(M\ge0\)、\(T\ge0\) 为整数，
+且 \(M\le d^2\)、\(0<\epsilon\le1/10\)。
+对定义~\ref{h:model} 中满足这些存储量和样本量限制的任一学习器，
+在 \(s=\iota(u)\)、\(u\sim du\) 的情形下，按角距离衡量的成功概率至多为
+\begin{equation}\label{h:cube:success-bound}
+ \min\left\{1,\,
+       D^{n(m+1)}\epsilon^{n/4}\right\},
+ \qquad
+ m=\left\lceil\frac{T}{k_0}\right\rceil,\qquad
+ k_0=\left\lfloor\frac n4\right\rfloor.
+\end{equation}
+此概率对 \(u\)、新抽取的高斯样本和学习器所用的随机量取平均。若同一个学习器按角距离衡量的成功概率至少为 \(2/3\)，
+且这一保证对每个 \(s\in S^{d-1}\) 都成立，则
+\begin{equation}\label{h:cube:sample-result}
+ T\ge c\,d\log(1/\epsilon).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+ 采用刚建立的逐种子约定，先从任一指定的初始状态出发。对 \(T>0\)，
+把数据流划分为 \(m=\lceil T/p\rceil\) 个连续的块，每块长度至多为 \(p=k_0\)。
+在引理~\ref{h:stream:categories} 中采用角距离终止得分和信号 \(\iota(u)\)，
+就能用推论~\ref{h:cube:block} 的精确分块公式表示此前的成功概率函数。对于长为 \(k\) 的块，
+其 Borel 路由的目标数满足
+\begin{equation}\label{h:cube:destinations}
+ N\le(k+2)2^M
+\end{equation}
+停止偏移量只相对于本块计算，包含立即停止这一情形。继续运行类函数使用后续的新样本。这与上述引理对执行阶段和终止状态的约定相同。
+
+当 \(n\ge8\)、\(p\ge n/8\)、\(d\le2n+1\) 且 \(M\le d^2\) 时，
+\[
+ \frac{\log N}{p}
+ \le\frac{d^2\log2+\log(p+2)}p\le C_4n
+\]
+其中 \(C_4\) 是普适常数。选取普适常数 \(D\ge e\)，
+使 \(D\ge C_0\) 且 \(C_3^nN^{1/p}\le D^n\)。
+终止时的系数为 \(C_0^n\epsilon^{n/4}\)，见式~\eqref{h:cube:terminal}。
+反向归纳时应用分块界，并在较早停止时沿用终止估计，便得到对每个初始状态均适用的系数
+\[
+ L=D^{n(m+1)}\epsilon^{n/4}
+\]
+由于球 \(\mathcal B(0,1)\) 包含 \(Q\)，此系数给出了整个立方体上平均成功概率的上界。
+当 \(T=0\) 时，由终止界得到取 \(m=0\) 时的同一结论。
+所有常数对于按种子选定的 Borel 规则和指定的状态都是一致的。因此，利用给定种子后初始化的独立性，
+按第~\ref{h:stream:reduction} 节对原条件成功概率取平均，
+就对原学习器证明了式~\eqref{h:cube:success-bound}，其中包括末块较短的所有情形。
+
+只设立方体上的平均成功概率至少为 \(2/3\)。
+对式~\eqref{h:cube:success-bound} 取自然对数并用 \(m\le T/k_0+1\)，得
+\begin{equation}\label{h:cube:sample-bound}
+ \frac{T}{k_0}
+ \ge\frac{\log(1/\epsilon)}{4\log D}
+       -2-\frac{\log(3/2)}{n\log D}.
+\end{equation}
+若 \(\log(1/\epsilon)\ge24\log D\)，
+上式右端至少为 \(\log(1/\epsilon)/(8\log D)\)。
+由于 \(k_0\ge n/8\) 且 \(n\ge d/3\)，在这个精度范围内，
+已经得到 \(T\ge d\log(1/\epsilon)/(192\log D)\)。
+
+为证在整个精度范围内成立的式~\eqref{h:cube:sample-result}，假设有所述的逐信号保证。
+它蕴涵刚才用到的立方体平均成功概率条件，也表明同一个原学习器在球面均匀分布下的平均成功概率至少为 \(2/3\)。
+因此由反射法所得的式~\eqref{h:end:linear-threshold} 必有 \(T>d/4\)。
+当 \(\log(1/\epsilon)<24\log D\) 时，可由此推出
+\[
+ T>\frac d4>\frac{d\log(1/\epsilon)}{96\log D}.
+\]
+结合两个范围内的结论，便证得式~\eqref{h:cube:sample-result}。例如，按需增大普适的维数阈值后，
+可取 \(c=1/(192\log D)\)。特别地，
+存储量条件 \(M\le d^2\) 对每个序列 \(M(d)=o(d^2)\) 都最终成立。
+\end{proof}
+
+\subsection{用仿射距离解释}
+
+至此已完成这一应用。利用该嵌入还可以直接解释投影界所依据的 Gram 行列式矩。
+下面的另一种计算明确给出前一组坐标对仿射包所提供的保证。
+对 \(u,u_1,\ldots,u_j\in Q\)、\(j\ge1\)，有
+\begin{equation}\label{h:cube:affine}
+ \operatorname{dist}\bigl(\iota(u),
+       \operatorname{aff}(\iota(u_1),\ldots,\iota(u_j))\bigr)
+ \ge\frac1{\sqrt n}
+       \operatorname{dist}\bigl(u,\operatorname{aff}(u_1,\ldots,u_j)\bigr).
+\end{equation}
+事实上，当 \(\sum_i c_i=1\) 时，\(\iota(u)-\sum_i c_i\iota(u_i)\) 的投影为 \((u-\sum_i c_i u_i)/\sqrt n\)。
+投影不会增大范数，再取下确界便证得所述结论，即使这些点仿射相关也成立。
+
+\begin{lemma}[仿射距离的负阶矩]
+\label{h:cube:inverse}
+ 设 \(f:Q\to[0,1]\) 为 Borel 函数，满足式~\eqref{h:cube:local}，
+其中 \(L\ge0\)。设 \(k\) 为满足 \(1\le k\le p\) 的整数，
+并设 \(V\subseteq\mathbb R^n\) 为非空仿射子空间，其维数为 \(j\le p-2\)。
+存在普适常数 \(C_1\ge1\)，使得对每个 \(z\in\mathbb R^n\)、\(r>0\) 及 \(0<t\le1\)，
+均有
+\begin{align}
+ \int_{\mathcal B(z,r)}f(u)
+   \mathbf1_{\{\operatorname{dist}(u,V)\le\sqrt n\,tr\}}\,du
+ &\le C_1^n Lr^\beta t^{\beta-j},
+ \label{h:cube:tube}\\
+ \int_{\mathcal B(z,r)}f(u)
+   \left(\frac{\operatorname{dist}(u,V)}{\sqrt n}\right)^{-k}\,du
+ &\le C_1^n Lr^{\beta-k}.
+ \label{h:cube:inverse-bound}
+\end{align}
+第二个被积函数非负，在 \(V\) 上允许取扩充实数值。
+\end{lemma}
+
+\begin{proof}
+ 和前面一样，\(L=0\) 及参数球为空的情形均显然。
+在命题~\ref{h:dv:ambient-gram} 中取参数空间的维数为 \(n\)，
+把它用于 \(\mathbf1_{\mathcal B(z,r)}f(u)\,du\)，其中
+\[
+ H=Ln^{-\beta/2},\qquad R=\sqrt n\,r,\qquad m=k.
+\]
+增长假设成立，因为参数空间中半径为 \(a>0\) 的球与立方体相交后就是 \(\mathcal B(x,a/\sqrt n)\)，
+这里立方体为 \(Q\)。将该命题的管状邻域界用在 \(\sqrt n\,tr\) 处，得到
+\[
+ 3^j2^\beta (Ln^{-\beta/2})(\sqrt n\,r)^j
+                 (\sqrt n\,tr)^{\beta-j}
+ =3^j2^\beta Lr^\beta t^{\beta-j}.
+\]
+其距离倒数界为 \(J_jLn^{-k/2}r^{\beta-k}\)。
+乘以 \(n^{k/2}\) 便得到式~\eqref{h:cube:inverse-bound} 中的归一化。
+由式~\eqref{h:cube:margin} 的各界，可将两个常数都吸收到普适的 \(C_1^n\) 中。
+\end{proof}
+
+例如，令 \(G\) 为下列 \(p-1\) 个差的 Gram 矩阵，
+这些差为 \(\iota(u_i)-\iota(u_1)\)，\(2\le i\le p\)。几乎每个参数元组都仿射无关，
+因为 \(\mathbb R^n\) 中的仿射真子空间的 Lebesgue 测度为零。
+记 \(V_{i-1}=\operatorname{aff}(u_1,\ldots,u_{i-1})\)，
+由 Gram--Schmidt 正交化与式~\eqref{h:cube:affine} 得
+\begin{equation}\label{h:cube:gram}
+ \det G\ge
+ \prod_{i=2}^p
+ \left(\frac{\operatorname{dist}(u_i,V_{i-1})}{\sqrt n}\right)^2>0.
+\end{equation}
+因此，按 \(u_p,\ldots,u_2\) 的次序积分，最后对 \(u_1\) 积分，得到
+\[
+ \int_{\mathcal B(z,r)^p}\det G^{-k/2}
+             \prod_{i=1}^p f(u_i)\,du_1\cdots du_p
+ \le C_1^{n(p-1)}L^p r^{\beta p-k(p-1)}.
+\]
+这样，也可将这一 Gram 行列式估计代入第~\ref{h:projection} 节的高斯差分恒等式，
+再用紧支集检验函数过渡到极限，从而得到投影界。在上面的主要应用中，
+我们是通过式~\eqref{h:cube:ambient-growth} 给出的环境空间中的球质量界 使用一般有限测度定理的。
+
+\paragraph{改用包围球的做法。}也可以把共同的椭球包在下列更大的标签球内。
+\begin{equation}\label{h:cube:support}
+ \mathcal R_A=B_k\bigl(A\iota(u_*),4r\|A\|_{\rm op}\bigr).
+\end{equation}
+于是，对于引理~\ref{h:cube:density} 中的每个密度，取同一组 \(z,r,u_*\) 时，
+该密度在 \(\{(A,y):y\in\mathcal R_A\}\) 之外也几乎处处为零。体积满足如下估计。
+\begin{equation}\label{h:cube:volume}
+ \mathbb E_{A\sim\gamma_k}|\mathcal R_A|
+ =(4r)^k\mathbb E\,\vol_k B_k(0,\|A\|_{\rm op})
+ \le4^k e^{Cd}r^k\le C_2^n r^k,
+\end{equation}
+这里将普适常数 \(C_2\) 统一增大了一次，\(|\mathcal R_A|\) 是 \(k\) 维 Lebesgue 体积。
+这一估计由引理~\ref{h:proj:volume} 中的高斯网估计独立得出，并非由较小椭球的体积推出。它给出相同的分块界，
+不过上面的直接证明使用精确投影椭球，无须这样放大。

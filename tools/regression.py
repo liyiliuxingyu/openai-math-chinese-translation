@@ -31,7 +31,7 @@ ANNOTATIONS = {
     r"\text{if this limit exists and is finite}": r"\text{若此极限存在且有限}",
     r"\text{otherwise}": r"\text{其他情形}",
     r"\text{from }": r"\text{来自 }",
-    r"\text{as }": r"\text{当 }",
+    r"\hbox{as }": r"\hbox{当 }",
 }
 FIGURES = {
     r"Future success at scale \(R\)": r"尺度为 \(R\) 的后续成功概率",
