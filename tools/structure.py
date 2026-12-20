@@ -1918,6 +1918,12 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"sections/positive-caps.tex", "sections/riesz.tex"} <= en:
+            import cap_projection
+            try:
+                a = cap_projection.compare(a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"sections/02-dyadic.tex", "sections/14-cell-correction.tex"} <= en:
             import localization
             try:
