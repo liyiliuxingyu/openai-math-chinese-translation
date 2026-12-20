@@ -1388,6 +1388,32 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class ThreeTorus(unittest.TestCase):
+    def test_signal_and_locator(self):
+        from structure import three_torus
+        name = "sections/01-introduction.tex"
+        en = r"Let $f$ be \emph{real}. See \cite[\S 6, p.~76]{Ulam1960}, then $g$."
+        zh = r"设 $f$ 为\emph{实}函数。见文献~\cite[第~6 节，第~76 页]{Ulam1960}，再取 $g$。"
+        three_torus(name, en, zh)
+        for bad in (zh.replace("76", "67"), zh.replace("1960", "1961"),
+                    zh.replace(r"\emph", ""), zh.replace("$f$", "$g$"),
+                    zh.replace("再取", "\n\n再取")):
+            with self.assertRaises(ValueError):
+                three_torus(name, en, bad)
+
+    def test_enlarged_set_and_topology(self):
+        from structure import three_torus
+        en = (r"\[d(x)=b_r-q(x\bmod1)\quad\hbox{on a neighborhood of the enlarged }K_r.\]"
+              r"\[a\to b\quad\hbox{in }L^2.\]")
+        zh = (r"\[d(x)=b_r-q(x\bmod1)\quad\hbox{在扩大的 }K_r\hbox{ 的某个邻域上}.\]"
+              r"\[a\to b\quad\hbox{在 }L^2\hbox{ 中}.\]")
+        name = "sections/04-blocks.tex"
+        three_torus(name, en, zh)
+        for value in ("b_r", "某个邻域", "L^2", "K_r", "扩大"):
+            with self.assertRaises(ValueError):
+                three_torus(name, en, zh.replace(value, "X"))
+
+
 class QuinticLienard(unittest.TestCase):
     def test_order_and_locator(self):
         from structure import lienard
