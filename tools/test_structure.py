@@ -1388,6 +1388,40 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class MultipleMixing(unittest.TestCase):
+    def test_quantifier_and_locator(self):
+        from structure import multiple_mixing
+        name = "sections/02-reduction.tex"
+        en = r"\[f\geq\delta\quad\text{for every }b.\] See \cite[p.~251]{Ryzhikov1997}."
+        zh = r"\[f\geq\delta\quad\text{对每个 }b.\] 见文献~\cite[第~251 页]{Ryzhikov1997}。"
+        multiple_mixing(name, en, zh)
+        for bad in (zh.replace("每个", "某个"), zh.replace("251", "215"),
+                    zh.replace("1997", "1996"), zh.replace(r"\geq", r"\leq"),
+                    zh.replace(" 见", "\n\n见")):
+            with self.assertRaises(ValueError):
+                multiple_mixing(name, en, bad)
+
+    def test_arrow_and_label(self):
+        from structure import multiple_mixing, tikz_prose
+        name = "figures/operator-square.tex"
+        node = r"\node[conditioned cell] (Pr) at (0,0) {$z=Y_{P,r}$};"
+        self.assertNotIn("conditioned cell", tikz_prose(node))
+        self.assertIn("conditioned cell", tikz_prose(r"\node at (0,0) {conditioned cell};"))
+        en = node + r"\draw (At.west)--(As.east);\caption{At $E$, given $z$.}\label{fig:sq}"
+        zh = en.replace("At $E$, given $z$.", "固定 $E$ 时，给定 $z$。")
+        multiple_mixing(name, en, zh)
+        for bad in (zh.replace("west", "east"), zh.replace("$z$", "$x$"),
+                    zh.replace("fig:sq", "fig:rs"), zh.replace("Y_{P,r}", "Y_{P,s}")):
+            with self.assertRaises(ValueError):
+                multiple_mixing(name, en, bad)
+
+    def test_probability_command(self):
+        from structure import multiple_mixing
+        en = r"\renewcommand{\P}{\mathbb P}"
+        with self.assertRaises(ValueError):
+            multiple_mixing("preamble.tex", en, en.replace("mathbb", "mathcal"))
+
+
 class ThreeTorus(unittest.TestCase):
     def test_signal_and_locator(self):
         from structure import three_torus
