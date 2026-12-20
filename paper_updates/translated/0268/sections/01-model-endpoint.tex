@@ -1,0 +1,346 @@
+\section{有限状态与终点所需的信息量}
+\label{sec:model-endpoint}
+
+分块估计将给出已知一个独立投影后状态所含信息量的上界。明确学习器模型后，我们将说明，在该实验中，要达到给定精度，
+状态为何仍须携带量级为 $d\log(1/\epsilon)$ 的信息。我们还将给出对随机化规则、罕见状态和有界停止时间的归约，
+从而在后面的应用中只须指定块的维数及计入时钟代价的方式。
+
+\subsection{有限状态学习器}
+
+\begin{definition}[有限状态无噪声回归]
+\label{def:streaming-model}
+抽样前固定未知单位向量 $s\in S^{d-1}$。时刻 $j\ge1$，学习器接收
+\[
+ X_j\sim N(0,I_d),\qquad Y_j=\langle X_j,s\rangle,
+\]
+其中各 $X_j$ 相互独立。学习器不能选择某一行，也不能重新读取先前的行。在每个时刻，其持久状态至多有 $2^M$ 个取值。
+其转移和停止规则可以是依赖于当前状态及当前整个数据对 $(X_j,Y_j)$ 的任意可测随机化核。一次转移内部的计算不受限制，
+为以后各时刻保留的每一项信息都必须存放在有限状态中。
+
+学习器在某一时刻 $\tau\in\{0,\ldots,T\}$ 停止，其中整数 $T$ 是预先指定的确定性时限。
+只利用终止状态、时刻 $\tau$ 的规则和新的随机性抽取其输出的单位向量。特别地，最后一次观测只能通过终止状态影响输出。
+规则可以依赖于 $d$、目标精度和时刻，也可以由一个共享随机种子选定。初始状态与该种子作为一个整体独立于信号及整个样本序列。
+还可以使用新的转移和输出随机变量。每一个这样的变量在使用之前都独立于上述初始状态与种子所成的对、信号、样本序列及先前所有新引入的随机变量。
+存储量以比特数计，不以实数寄存器的个数计。
+
+从信号、预先生成的样本行、共享种子、初始化以及转移和输出所用的新随机性，到状态路径、停止时刻及输出，
+整个构造必须形成一个联合可测的概率实验。只要求样本核对每个固定种子可测，尚不足以定义对种子取混合所得的实验。
+\end{definition}
+
+对每个固定种子，允许转移和停止的各坐标关于如下完备化可测，
+即在测度 $\lambda(dx,dy)=\gamma_{1,d}(dx)\,dy$ 下对 $\R^d\times\R$ 上的 Borel \ensuremath{\sigma} 代数作完备化，
+其中 $\gamma_{1,d}$ 是 $\R^d$ 上的标准高斯概率测度。
+引理~\ref{lem:borel-rules} 为固定种子、采用均匀先验的实验给出 Borel 版本。
+原来的随机化实验仍须如定义所述联合可测。
+
+\subsection{球冠与残差纤维}
+
+\begin{lemma}[球面上的球]
+\label{lem:spherical-ball}
+设 $\sigma_q$ 为 $S^{q-1}$ 上的均匀概率测度，其中 $q\ge2$。对每个 $z\in S^{q-1}$ 和 $r>0$，有
+\begin{equation}\label{eq:spherical-ball}
+ \sigma_q\{u:\norm{u-z}\le r\}\le r^{q-1}.
+\end{equation}
+特别地，角半径为 $0<\epsilon\le\pi$ 的球冠的质量至多为 $\epsilon^{q-1}$。
+\end{lemma}
+
+\begin{proof}
+当 $r\le1$ 时，将 $z$ 旋转至北极。弦长球内各点的最后一个坐标至少为 $1-r^2/2\ge1/2$。
+将该曲面看作前 $q-1$ 个坐标的函数图像，其面积元至多为 Lebesgue 测度的两倍，
+且其投影包含在一个 $(q-1)$ 维球内，该球的半径为 $r$。投影两个半球可知，
+整个球面的面积至少为单位 $(q-1)$ 维球体积的两倍。这就证明了式~\eqref{eq:spherical-ball}。
+对 $r>1$，只须利用总质量为一这一事实。
+角距离至多为 $\epsilon$ 蕴含弦长距离至多为 $2\sin(\epsilon/2)\le\epsilon$，
+由此得证最后的断言。
+\end{proof}
+
+\begin{lemma}[残差球面与半径界]
+\label{lem:residual-sphere}
+设 $S\sim\sigma_d$，矩阵 $G$ 与 $S$ 独立，具有 $b$ 行，其中 $0\le b\le d-2$。
+当 $b\ge1$ 时，设 $G$ 为标准高斯矩阵，或为均匀分布的 Haar 标架，
+后者的 $b$ 个行向量构成 $\R^d$ 中的标准正交组。当 $b=0$ 时，将 $G$ 和 $GS$ 解释为空。
+给定 $(G,GS)$ 时，信号均匀分布在平行于 $\ker G$ 的一个仿射球面上，相应的核空间维数为 $d-b$，半径为
+\[
+ R=\norm{P_{\ker G}S}.
+\]
+当 $b=0$ 时，这就是原来的单位球面，且确定地有 $R=1$。当 $1\le b\le d-2$ 时，半径的平方满足
+\begin{equation}\label{eq:residual-beta}
+ R^2\sim\operatorname{Beta}\bigl((d-b)/2,b/2\bigr).
+\end{equation}
+对 $0<r_0<1$，有
+\begin{equation}\label{eq:residual-markov}
+ \Prob\{R<r_0\}\le \frac{b}{d(1-r_0^2)}.
+\end{equation}
+当 $0\le b\le d/2$ 时，在半径 $1/2$ 处有两个有用的界
+\begin{equation}\label{eq:residual-chebyshev}
+ \Prob\{R<1/2\}\le\frac{8}{d+2},
+ \qquad
+ \Prob\{R<1/2\}\le\frac{90}{d}.
+\end{equation}
+第二个不等式也可直接由两个高斯范数估计推出，无须使用贝塔分布的方差。
+\end{lemma}
+
+\begin{proof}
+零行情形是显然的。以空数据为条件不会改变分布，残差半径为一。这里不涉及形状参数为零的贝塔分布。
+
+设 $b\ge1$。高斯情形下矩阵几乎必然行满秩，Haar 情形下则由定义即知矩阵行满秩。固定 $G$，
+写成 $S=Z/\norm Z$，其中 $Z$ 为标准高斯向量，并将 $Z$ 分解为在 $G$ 的行空间及其核空间中的两个分量。
+两个分量的长度平方相互独立，分别服从自由度为 $b$ 和 $d-b$ 的卡方分布。
+由归一化后的比值得到式~\eqref{eq:residual-beta}。核空间中的方向与上述长度独立且服从均匀分布。给定投影后，
+信号在行空间中的分量就固定了，故剩余的信号均匀分布在所述仿射球面上。其半径满足
+\[
+ \E R^2=\frac{d-b}{d},\qquad
+ \operatorname{Var}(R^2)=\frac{2b(d-b)}{d^2(d+2)}.
+\]
+这些公式对零行情形下的确定性半径也成立。对 $1-R^2$ 应用 Markov 不等式，并利用其均值为 $b/d$，
+即得式~\eqref{eq:residual-markov}。若 $b\le d/2$，则 $R^2$ 的均值至少为 $1/2$，
+方差至多为 $1/(2(d+2))$。对偏离均值的距离 $1/4$ 应用 Chebyshev 不等式，
+即得式~\eqref{eq:residual-chebyshev} 中的第一个界。
+
+对于第二个界，仍设 $b\le d/2$，令 $Z_{\ker}$ 为 $Z$ 在核空间中的分量。
+其范数平方的均值为 $d-b\ge d/2$，方差至多为 $2d$，而 $\norm Z^2$ 的均值为 $d$，
+方差为 $2d$。由 Chebyshev 不等式得
+\[
+ \Prob\{\norm{Z_{\ker}}^2<d/3\}\le\frac{72}{d},\qquad
+ \Prob\{\norm Z^2>4d/3\}\le\frac{18}{d}.
+\]
+在这两个事件之外，$R^2\ge1/4$。对这两个事件取并得到界 $90/d$。如前所证，$b=0$ 时该概率为零。
+\end{proof}
+
+下一个估计将成功事件与一个使信号和输出条件独立的分布进行比较。这是利用二元相对熵估计事件概率的方法。
+有限空间上的信息量界可参见 Bassily 等~\cite[附录~A.1，引理~14--15]{BassilyEtAl2018}。
+这里的参照信号位于一个残差球面上。
+
+\begin{lemma}[残差球面上的信息量]
+\label{lem:residual-information}
+设 $S\sim\sigma_d$，$V$ 为取值于标准 Borel 空间、与 $S$ 有给定联合分布的随机变量，
+且 $G$ 与 $(S,V)$ 独立，行数满足 $0\le b\le d-2$。
+当 $b\ge1$ 时，$G$ 可以是标准高斯矩阵，也可以是具有 $b$ 个标准正交行向量的均匀 Haar 标架。
+当 $b=0$ 时，它为空。设 $\widehat S\in S^{d-1}$ 由 $V$ 通过一个与 $(S,G)$ 条件独立的核生成。
+记
+\[
+ p=\Prob\{\arccos\langle\widehat S,S\rangle\le\epsilon\},
+ \qquad R=\norm{P_{\ker G}S}.
+\]
+对 $2\epsilon<r_0\le1$，若 $\alpha:=p-\Prob\{R<r_0\}>0$，则
+\begin{equation}\label{eq:residual-information}
+ I(S;V\mid G,GS)\ge
+ \alpha(d-b-1)\log\frac{r_0}{2\epsilon}-\log2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+置 $Z=(G,GS)$。比较 $(S,V,Z)$ 的真实分布与 $P_ZP_{S\mid Z}P_{V\mid Z}$，
+并在这两个分布下都用同一个核生成 $\widehat S$，该核以 $V$ 为输入。加入这个核后散度保持不变，
+仍为 $I(S;V\mid Z)$。
+
+固定残差半径满足 $R\ge r_0$ 的辅助数据，再固定一个输出。若纤维上使恢复成功的点所成的集合非空，就选取其中一点。
+角误差达标蕴含到输出的欧氏距离至多为 $\epsilon$，故纤维上任意两个成功点之间的欧氏距离至多为 $2\epsilon$。
+将纤维平移并缩放到其单位球面后，成功点集便包含在一个弦长球内，
+它的半径为 $2\epsilon/R\le2\epsilon/r_0<1$，中心在该球面上。
+由引理~\ref{lem:spherical-ball}，其条件质量至多为 $(2\epsilon/r_0)^{d-b-1}$。
+在比较分布下，给定 $Z$ 时输出与信号条件独立，故成功且 $R\ge r_0$ 这一事件的概率至多为上述值。在真实分布下，
+该事件的概率至少为 $\alpha$。
+
+对 Bernoulli 分布的概率参数 $a,c$，相对熵满足
+\[
+ \KL(\operatorname{Bern}(a)\Vert\operatorname{Bern}(c))
+ \ge a\log(1/c)-\log2;
+\]
+这是因为可略去非负项 $(1-a)\log(1/(1-c))$，再利用二元熵至多为 $\log2$ 这一事实。
+对刚才所述的事件应用数据处理不等式。若比较分布下的概率为零，则结论立即成立。否则，
+由该概率的上界和真实概率的下界得到式~\eqref{eq:residual-information}。
+\end{proof}
+
+下面列出后文用到的三个带具体数值的形式。第一个形式使用角半径给出的球冠界。
+弦长半径 $4\epsilon$ 对应的角半径满足 $2\arcsin(2\epsilon)\le5\epsilon$，
+这里假设 $\epsilon\le1/10$。
+
+\begin{corollary}[终点估计的三种参数代入]
+\label{cor:replica-endpoints}
+在 $0<\epsilon\le1/10$ 的条件下考虑引理~\ref{lem:residual-information}。
+对充分大的 $d$，下列各界成立。\begin{enumerate}[label=(\roman*)] \item 若 $G$ 为高斯矩阵，$p\ge3/5$ 且 $0\le b\le d/2$，
+则由贝塔分布方差给出的界（$b=0$ 的确定性情形单独处理）和刚才所述的角半径球冠界得到
+\begin{equation}\label{eq:endpoint-gaussian}
+ I(S;V\mid G,GS)\ge
+ \tfrac12(d-b-1)\log\frac1{5\epsilon}-\log2.
+\end{equation}
+\item 若 $G$ 为 Haar 标架，$p\ge2/3$ 且 $b=\lfloor d/4\rfloor$，
+则由 Markov 界 $\Prob\{R<1/2\}\le4b/(3d)\le1/3$ 得到
+\begin{equation}\label{eq:endpoint-haar}
+ I(S;V\mid G,GS)\ge
+ \tfrac13(d-b-1)\log\frac1{4\epsilon}-\log2.
+\end{equation}
+\item 若 $G$ 为高斯矩阵，$p\ge3/5$ 且 $b=\lfloor d/2\rfloor$，
+则由直接得到的高斯界 $\Prob\{R<1/2\}\le90/d$ 得到
+\begin{equation}\label{eq:endpoint-bins}
+ I(S;V\mid G,GS)\ge
+ \tfrac12(d-b-1)\log\frac1{4\epsilon}-\log2.
+\end{equation}
+\end{enumerate}
+每一个右端都至少为 $c\,d\log(1/\epsilon)$，其中 $c>0$ 是绝对常数，且 $d$ 充分大。
+\end{corollary}
+
+\begin{proof}
+取 $r_0=1/2$。在 (i) 中，半径条件不成立的概率至多为 $8/(d+2)$，
+故真实分布下成功且满足半径条件的事件的质量至少为 $1/2$，只要 $d$ 充分大。
+由角半径得到的球冠界为 $(5\epsilon)^{d-b-1}$，代入二元熵计算即得所列形式。在 (ii) 中，
+利用 Markov 估计后，该事件的质量仍至少为 $1/3$，弦长球冠的质量界为 $(4\epsilon)^{d-b-1}$。
+在 (iii) 中，利用所述的 $90/d$ 这一估计后，质量仍至少为 $1/2$。
+最后的断言由 $d-b-1\ge d/2-1$ 及下式得出
+\[
+ \log\frac1{c_0\epsilon}\ge
+ \left(1-\frac{\log c_0}{\log10}\right)\log\frac1\epsilon
+ \qquad(c_0=4\text{ 或 }5).
+\]
+当维数充分大时，$d\log(1/\epsilon)$ 的正常数倍可吸收 $\log2$。
+\end{proof}
+
+\subsection{Borel 规则、随机性和有界停止时间}
+
+\begin{lemma}[平均实验的 Borel 版本]
+\label{lem:borel-rules}
+固定 $d\ge2$、有限时限 $T$ 及有限状态集。固定不依赖数据的规则参数后，
+假设转移和停止的每个坐标都关于 $\R^d\times\R$ 上的 Borel \ensuremath{\sigma} 代数在 $\lambda(dx,dy)=\gamma_{1,d}(dx)\,dy$ 下的完备化可测，
+其中 $\gamma_{1,d}$ 是 $\R^d$ 上的标准高斯概率测度。输出分布只依赖于终止状态及停止时刻。
+则存在具有相同状态集和输出分布的 Borel 转移核与停止核，使得当 $S\sim\sigma_d$ 时，
+信号、状态路径、停止时刻及输出的联合分布与原来相同。
+\end{lemma}
+
+\begin{proof}
+对每个状态和时刻，把下一状态和停止这两类选项合并成一个有限的目标集。对这一有限维概率向量的每个坐标选取 Borel 版本。
+关于完备化可测的实函数都有这样的版本，只须用简单函数逼近，并将它们的可数多个水平集各自换成相差一个零测集的 Borel 集。
+在所得向量有某个坐标为负或各坐标之和不等于一的 Borel 零测集上，用一个固定的点质量替换该向量。对所有状态和时刻取有限并，
+结果包含于同一个 Borel $\lambda$-零测集 $N$。
+
+对固定的非零 $x$，标量 $\langle x,S\rangle$ 在 $S\sim\sigma_d$ 且 $d\ge2$ 时具有 Lebesgue 密度。
+利用旋转及球面分布的单个坐标的分布即可直接看出这一点。事件 $x=0$ 的高斯测度为零。因此，
+预先生成的每个样本对 $(X_j,\langle X_j,S\rangle)$ 的分布都关于 $\lambda$ 绝对连续，
+且该样本对几乎必然不落在 $N$ 中。即使限制在到达某一特定状态的事件上，这一点也仍然成立，
+因为该事件与样本对落入 $N$ 这一事件的交集，包含于上述边缘分布下的零概率事件。对样本时刻取有限并仍得到零概率事件。现在，
+对每个原来的有限核及其 Borel 版本用同一个新抽取的均匀随机变量进行耦合，依归纳法可知二者的状态路径和停止决定均一致。
+在相同的终止状态与停止时刻处，二者的输出分布一致。
+\end{proof}
+
+这一引理保持的是对均匀信号取平均所得的实验，并未断言对每个固定信号都逐点保持不变。
+因而我们可以在转到定理~\ref{thm:streaming} 的均匀先验假设后应用该引理。若有共享种子，
+就在各个固定种子的实验中分别进行替换。原来联合可测的分布保证了条件成功概率及其平均值有良好定义。
+无须以联合可测的方式选取用于替换的 Borel 版本。
+
+\begin{lemma}[固定随机性与补齐至时限]
+\label{lem:padding}
+在均匀先验下考虑定义~\ref{def:streaming-model} 中的学习器。若其平均成功概率至少为 $p$，
+则存在一个固定共享种子后的条件实验，其成功概率至少为 $p$。此时初始化仍独立于信号和样本，
+对该固定种子作 Borel 替换后成功概率不变。在这一 Borel 实验中，初始化和所有其余的随机化规则都可以这样表示，
+先在抽样前选定与数据独立的变量，随后采用基于状态的确定性规则。对每个 $p'<p$，
+上述变量都有某个实现使得所得确定性规则的平均成功概率至少为 $p'$。
+
+将至迟在 $T$ 停止的学习器补齐，使其停机状态成为吸收态，同时保留停止时刻并推迟输出，
+这样每一层至多使用 $(T+2)2^M$ 个状态。因此，补齐后每个时刻的状态的熵至多为
+\begin{equation}\label{eq:padded-entropy}
+ h_T=M\log2+\log(T+2).
+\end{equation}
+可以额外生成一些不使用的样本，以补齐最后一块。
+\end{lemma}
+
+\begin{proof}
+原来的联合可测分布给出一个关于共享种子的可测条件成功概率函数，其平均值是原来的成功概率。取种子值的一个共同的全测集，
+使得在此集合上条件分布就是所述固定种子实验的分布，且条件初始化仍独立于信号和各行。
+后一性质源于初始状态和共享种子作为一个整体独立于信号及所有行。在此集合中存在某个种子，使得条件成功概率至少为 $p$。
+否则，$p$ 与该条件成功概率之差严格为正，从而其积分为正。
+对这一个固定种子实验应用引理~\ref{lem:borel-rules}。它在均匀先验下的成功概率不变。
+这一步无须对各种子联合可测地选取 Borel 替换。
+
+在由此得到的固定种子 Borel 实验中，对于目标集有限的核，利用一个独立的均匀随机变量和各坐标的累积概率来选取目标。
+状态与时刻组合所对应的规则只有有限多个，未用到的选择也可以预先生成。同样，对每一组终止状态和时刻，
+按指定分布预先生成一个独立于数据的输出。这些变量连同条件初始状态作为一个整体独立于信号和样本。给定它们的实现后，
+初始化及规则都是确定的，并且以状态为依据。这个有限的 Borel 构造联合可测，对它的成功概率取平均，
+得到的就是所选固定种子实验的成功概率。因此，对给定的 $p'<p$，总有某个实现使成功概率至少达到该较小值。
+
+在一层中，活动状态集至多有 $2^M$ 个值。每个先前的停止时刻都贡献一份该大小的状态集的冻结副本，这些副本两两不交。
+计入零时刻后，停止时刻至多有 $T+1$ 个。由此得到所述计数。冻结的二元组恰好保留了允许用来确定延后输出的信息，
+未使用的新样本不会给它增加信息。
+\end{proof}
+
+\begin{lemma}[以有限值变量的取值为条件的先验]
+\label{lem:conditional-priors}
+设 $S\sim\sigma_d$，且 $H$ 是与 $S$ 联合分布的有限值随机变量。对每个概率为正的取值 $h$，
+信号的条件密度以 $L_h=1/\Prob\{H=h\}$ 为上界，密度相对于 $\sigma_d$ 而言，且有
+\begin{equation}\label{eq:rare-event-entropy}
+ \E\log L_H=H(H).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+由 Bayes 公式得到 Borel 密度
+\[
+ \frac{dP_{S\mid H=h}}{d\sigma_d}(s)
+ =\frac{\Prob\{H=h\mid S=s\}}{\Prob\{H=h\}}\le L_h.
+\]
+对 $\log L_h$ 取平均即得式~\eqref{eq:rare-event-entropy}。
+特别地，$H$ 可以是单个补齐后的状态，也可以是补齐后的状态历史，二者的熵代价不同。
+\end{proof}
+
+\begin{lemma}[输出容量与时钟的初步估计]
+\label{lem:early-clock}
+考虑一族以 $d$ 为指标的学习器，设其在均匀先验下的成功概率至少为某个固定的 $p_0>0$，
+并令 $\beta=\log(1/\epsilon)$，其中 $0<\epsilon\le1/10$。各维数下的终止输出容量满足
+\begin{equation}\label{eq:output-capacity}
+ p_0\le (T+1)2^M\epsilon^{d-1}.
+\end{equation}
+在 $T\le d\beta$ 这一情形下，若 $M=o(d^2)$，则
+\begin{equation}\label{eq:early-clock}
+ \beta=o(d),\qquad T=o(d^2),\qquad h_T=o(d^2).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+先在原来的条件实验中固定一个共享种子。终止状态与时刻组成的二元组至多有 $(T+1)2^M$ 个。固定一个这样的二元组，
+用 $\nu_{j,v}$ 表示其指定的输出分布，用 $r_{j,v}(s)$ 表示给定 $S=s$ 时到达该二元组的条件概率。
+它对成功概率的贡献为
+\[
+ \int r_{j,v}(s)\int
+ \ind_{\{\arccos\langle u,s\rangle\le\epsilon\}}
+ \,\nu_{j,v}(du)\,\sigma_d(ds)
+ \le\epsilon^{d-1},
+\]
+这是因为 $r_{j,v}\le1$，且每个角半径球冠的质量至多为 $\epsilon^{d-1}$，
+见引理~\ref{lem:spherical-ball}。
+求和就对其条件成功概率得到式~\eqref{eq:output-capacity}。这一数值上界对几乎每个种子都成立，
+故将原来的条件成功概率取平均，就得到所述的联合可测混合分布下的界。
+
+当 $T\le d\beta$ 时，不等式 $\beta\ge\log10$ 和 $T+1\le2d e^\beta$ 蕴含
+\[
+ (d-2)\beta\le M\log2+\log(2d)+\log(1/p_0).
+\]
+除以 $d$ 即可证明，对次二次量级的存储量序列有 $\beta=o(d)$。于是，由这一情形的条件可得 $T=o(d^2)$，
+再由式~\eqref{eq:padded-entropy} 可得 $h_T=o(d^2)$。
+\end{proof}
+
+\begin{lemma}[原始样本的终点估计]
+\label{lem:raw-sample-bound}
+设 $0<\epsilon\le1/10$。设一个估计量使用全部精确测量结果 $(G,GS)$，
+这些结果来自 $b\le\lfloor d/2\rfloor$ 个独立高斯行向量，同时还可以使用独立的随机性。
+设 $S\sim\sigma_d$。其按角距离衡量的成功概率至多为
+\begin{equation}\label{eq:raw-sample-bound}
+ \frac{8}{d+2}+(4\epsilon)^{d-b-1}.
+\end{equation}
+另由高斯范数估计还能得到同样有效的界 $90/d+(4\epsilon)^{d-b-1}$。特别地，
+即使保留截至时限的全部原始数据，要使均匀先验下的成功概率至少为 $3/5$，
+也必须有 $T>\lfloor d/2\rfloor$，只要 $d$ 充分大。
+\end{lemma}
+
+\begin{proof}
+当 $d\le2$ 时，两个数值界都超过一。因此可设 $d\ge3$，
+此时 $b\le\lfloor d/2\rfloor\le d-2$。以全部数据为条件。于是估计量和信号条件独立，
+信号的条件分布就是引理~\ref{lem:residual-sphere} 中残差球面上的均匀分布。当半径至少为 $1/2$ 时，
+成功点集所在的弦长球冠的相对质量至多为 $(4\epsilon)^{d-b-1}$，
+见引理~\ref{lem:residual-information}。
+再加上式~\eqref{eq:residual-chebyshev} 给出的相应的失败概率即可。零行情形用到半径确定为一。
+
+若学习器至迟在 $T\le\lfloor d/2\rfloor$ 停止，
+就将前 $\lfloor d/2\rfloor$ 行及其标签全部交给它，包括未使用的行和标签。
+其输出是由这些数据和独立随机性确定的核。上列界对 $\epsilon\le1/10$ 一致趋于零，
+与成功概率达到 $3/5$ 矛盾。这就证明了最后的断言。用较弱的界把 $4\epsilon$ 换为 $5\epsilon$，
+即得第一种副本方法所用的角半径球冠界。
+\end{proof}
