@@ -361,6 +361,53 @@ def ratio_chain():
     return count
 
 
+def cyclic_rank():
+    """式 (11.6)。用有理数直接消元，k=1 时两个系数须相加。"""
+    from math import prod
+    count = 0
+    for k in range(1, 6):
+        for h in product((Q(1, 2), Q(1), Q(2)), repeat=k):
+            matrix = [[Q(0)]*k for _ in range(k)]
+            for j in range(k):
+                matrix[j][(j+1) % k] += 1
+                matrix[j][j] -= h[j]
+            rank = 0
+            for c in range(k):
+                pivot = next((r for r in range(rank, k) if matrix[r][c]), None)
+                if pivot is None:
+                    continue
+                matrix[rank], matrix[pivot] = matrix[pivot], matrix[rank]
+                row = matrix[rank]
+                for i in range(rank+1, k):
+                    a = matrix[i][c]/row[c]
+                    matrix[i] = [x-a*y for x, y in zip(matrix[i], row)]
+                rank += 1
+            assert rank == k - int(prod(h) == 1)
+            count += 1
+    return count
+
+
+def rotation():
+    """引理 11.8。检查迹恒等式、旋转项的符号及两种扰动下的总数下界。"""
+    def det(a, b):
+        return a[0]*b[1] - a[1]*b[0]
+
+    def apply(m, v):
+        return m[0]*v[0]+m[1]*v[1], m[2]*v[0]+m[3]*v[1]
+
+    identities = counts = 0
+    vec = list(product((-2, 0, 3), repeat=2))
+    for m in product((-2, 0, 3), repeat=4):
+        for a, b in product(vec, repeat=2):
+            assert det(apply(m, a), b)+det(a, apply(m, b)) == (m[0]+m[3])*det(a, b)
+            assert det(a, (-a[1], a[0])) == a[0]**2+a[1]**2
+            identities += 1
+    for odd, plus, minus in product(range(11), repeat=3):
+        assert max(odd+2*plus, odd+2*minus) >= odd+plus+minus
+        counts += 1
+    return identities, counts
+
+
 if __name__ == "__main__":
     print("带上限的对数间隙", capped_gap())
     print("实格扫掠中的逆速度", sweep())
@@ -380,3 +427,5 @@ if __name__ == "__main__":
     print("内盒尺度变换", inner_box())
     print("右端振幅和余量解", right_amplitude())
     print("比值项的链式法则", ratio_chain())
+    print("循环横截矩阵的秩", cyclic_rank())
+    print("旋转变分的行列式恒等式与符号计数", rotation())
