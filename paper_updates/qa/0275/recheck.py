@@ -235,6 +235,50 @@ def stable_conjugacy():
     return count
 
 
+def two_costs():
+    """例 8.4。卷积的系数按各单项式积分，与两个分支分别比较至 L 的十二次。"""
+    from math import factorial
+    count = 0
+    for a, b in product((Q(0), Q(1, 3), Q(2), Q(3, 2), Q(1, 11)), repeat=2):
+        for m in range(1, 13):
+            # ∫_0^L t^i (L-t)^j dt = i! j! L^(i+j+1)/(i+j+1)!
+            integral = sum((-a)**i * (-b)**(m-1-i) for i in range(m)) / factorial(m)
+            if a == b:
+                formula = (-a)**(m-1) / factorial(m-1)
+            else:
+                formula = ((-a)**m - (-b)**m) / ((b-a) * factorial(m))
+            assert integral == formula
+            count += 1
+    return count
+
+
+def residue_jets():
+    """式 (8.18) 后的乘积求导。逐次反解分母多项式，再核对弱分拆求和式。"""
+    from math import factorial
+
+    def powers(ds, q):
+        if len(ds) == 1:
+            return ds[0]**(-q)
+        return sum(ds[0]**(-j) * powers(ds[1:], q-j) for j in range(q + 1))
+
+    count = 0
+    for size in (1, 2, 3):
+        for ds in product((Q(-3, 2), Q(1, 5), Q(2)), repeat=size):
+            denominator = [Q(1)]
+            for d in ds:
+                denominator = [d * x + y for x, y in zip(denominator + [Q(0)],
+                                                          [Q(0)] + denominator)]
+            coefficients = [1 / denominator[0]]
+            for q in range(9):
+                if q:
+                    coefficients.append(-sum(denominator[j] * coefficients[q-j]
+                                             for j in range(1, min(size, q) + 1)) / denominator[0])
+                jet = (-1)**q * factorial(q) * powers(ds, q) / denominator[0]
+                assert factorial(q) * coefficients[q] == jet
+                count += 1
+    return count
+
+
 if __name__ == "__main__":
     print("带上限的对数间隙", capped_gap())
     print("实格扫掠中的逆速度", sweep())
@@ -248,3 +292,5 @@ if __name__ == "__main__":
     print("原函数算子与共振项", primitive_operator())
     print("端点层荷数与指数界", layer_weight())
     print("稳定模型的二次场共轭", stable_conjugacy())
+    print("两种代价的碰撞与分离", two_costs())
+    print("留数计算中的乘积喷射", residue_jets())

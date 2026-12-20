@@ -11,8 +11,9 @@
 | 5 | [sections/05-elimination.tex](sections/05-elimination.tex) | 1–1147 |
 | 6 | [sections/06-additive.tex](sections/06-additive.tex) | 1–1748 |
 | 7 | [sections/07-regular.tex](sections/07-regular.tex) | 1–679 |
+| 8 | [sections/08-mixed.tex](sections/08-mixed.tex) | 1–1561 |
 
-从第 8 节[《具有两个对数尺度的过渡》](../../original/0275/build/sections/08-mixed.tex)第 1 行及首段续译。其余模块见 [progress.json](../../progress.json) 的 `draft.pending`。仅作临时试编时，在仓库根目录运行以下命令。脚本在临时目录中补入未译的英文模块，核对标签和文献编号后清理试样。此目录暂不提供独立编译的成品。
+从第 9 节[《有限实细分与过渡词》](../../original/0275/build/sections/09-subdivision.tex)第 1 行及首段续译。其余模块见 [progress.json](../../progress.json) 的 `draft.pending`。仅作临时试编时，在仓库根目录运行以下命令。脚本在临时目录中补入未译的英文模块，核对标签和文献编号后清理试样。此目录暂不提供独立编译的成品。
 
 ~~~sh
 python -c "import sys,json;sys.path.insert(0,'tools');import check;check.check_draft(json.load(open('paper_updates/progress.json',encoding='utf-8')))"
