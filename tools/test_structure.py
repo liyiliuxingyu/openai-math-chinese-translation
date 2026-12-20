@@ -1201,5 +1201,49 @@ class Replicas(unittest.TestCase):
                 compare(a, b.replace(x, "X"))
 
 
+class Localization(unittest.TestCase):
+    def test_numbered_locator(self):
+        from localization import compare
+        a = r"\cite[Section~V, Equation~(22), pp.~33--34]{Kraft1949}"
+        b = r"\cite[第~V 节，式~(22)，第~33--34 页]{Kraft1949}"
+        compare(a, b)
+        for x in ("V", "式", "22", "34", "1949"):
+            with self.assertRaises(ValueError):
+                compare(a, b.replace(x, "X"))
+        with self.assertRaises(ValueError):
+            compare(a.replace("22", "12"), b)
+
+    def test_quantifier_and_relative_depth(self):
+        from localization import compare
+        a = r"\text{for every descendant $V$ at relative depth $j\ge0$}"
+        b = r"\text{对每个后代 $V$，其相对深度为 $j\ge0$}"
+        compare(a, b)
+        for x in ("每个", "V", "相对", r"\ge"):
+            with self.assertRaises(ValueError):
+                compare(a, b.replace(x, "X"))
+
+    def test_priors_and_sections(self):
+        from localization import compare
+        a = (r"\begin{tabular}{ll}The cube-chart prior & Maximum score (Section~\ref{m})\\"
+             r"The uniform spherical prior & Side projection (Section~\ref{s})\\\end{tabular}")
+        b = (r"\begin{tabular}{ll}立方体坐标图先验 & 最大得分（第~\ref{m} 节）\\"
+             r"球面均匀先验 & 辅助投影（第~\ref{s} 节）\\\end{tabular}")
+        compare(a, b)
+        for x in ("球面", "坐标图", "最大得分", "辅助投影", "{s}", "{m}"):
+            with self.assertRaises(ValueError):
+                compare(a, b.replace(x, "X"))
+
+    def test_covering_net(self):
+        from localization import compare
+        a = (r"\begin{tikzpicture}\node at (0,1) {One-dimensional covering net};"
+             r"\node at (1,1) {Scale and index: $k$ bits};\end{tikzpicture}")
+        b = (r"\begin{tikzpicture}\node at (0,1) {一维覆盖网};"
+             r"\node at (1,1) {尺度与索引共需 $k$ 比特};\end{tikzpicture}")
+        compare(a, b)
+        for x in ("一维", "比特", "索引", "(0,1)", "$k$"):
+            with self.assertRaises(ValueError):
+                compare(a, b.replace(x, "X"))
+
+
 if __name__ == "__main__":
     unittest.main()

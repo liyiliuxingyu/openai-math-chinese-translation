@@ -1,0 +1,407 @@
+\section{最大得分局部化}
+\label{l:maxscore:section}
+
+现在按深度对单元的后验质量加权，选取得分最大的单元。选择后的后验分布仍满足一个二进质量界，
+其中的松弛量反映了以选择事件为条件的影响。我们先给出选择方法，并估计该选择的熵。随后证明一个块信息量估计，
+其中只需计入传入的松弛量的一半。迭代之所以能得出所需结论，是因为按每层计算，由单元体积所保证的信息量超过指明单元所需代价的主项，
+而剩余松弛量可由深度熵控制。
+
+置 \(n=d-1\)，令 \(\tau\) 为下述立方体上的均匀概率测度
+\[
+ Q=[-1/(2\sqrt n),1/(2\sqrt n)]^n,\qquad
+ s(z)=(z,\sqrt{1-\|z\|^2}).
+\]
+对各条二进边界按一致的规则确定其归属，得到嵌套的 Borel 划分。
+引理~\ref{ld:cube-geometry} 的证明在这个闭包上仍然适用。
+深度为 \(i\) 的单元边长为 \(2^{-i}/\sqrt n\)，\(\tau\)-质量为 \(2^{-ni}\)，
+图像映射是 \(2\)-Lipschitz 映射，其前 \(n\) 个坐标给出 \(z\)。置
+\[
+ k=\ell=\lfloor n/8\rfloor,\qquad \beta=n/2,
+\]
+并取 \(n\) 充分大，使得 \(k=\ell\ge2\)。
+若概率测度 \(\mu\) 的支集包含在深度为 \(i\) 的单元 \(C\) 中，则松弛量为 \(a\ge0\) 的质量界是指
+\begin{equation}\label{l:maxscore:spread}
+ \mu(B)\le e^a2^{-\beta j}
+ \quad\text{对每个深度为 \((i+j)\) 的子单元 }B\subseteq C,
+ \quad j\ge0.
+\end{equation}
+
+\subsection{尺度的选取与标签的代价}
+
+处理完一个块后，我们考察样本点所在单元链上的所有深度，借此恢复上述质量界。我们披露第一次达到最大得分的深度及相应的单元。
+所得分布以该单元内的选择事件为条件，而该事件通常是这个单元的真子集。
+
+\begin{lemma}[按最大得分细分]
+\label{l:maxscore:refinement}
+设一段离散历史以正概率 \(P>0\) 出现，
+且给定这段历史的后验分布 \(\pi\)（对应于 \(Z\sim\tau\)）的支集包含在深度为 \(i\) 的单元 \(C\) 中。
+于是 \(\pi\le\tau/P\)。对 \(z\in C\)，
+以 \(C_{i+j}(z)\) 表示它所在的深度为 \((i+j)\) 的单元。选取使下式达到最大值的最小的 \(J\ge0\)
+\[
+ 2^{\beta j}\pi(C_{i+j}(Z)),\qquad j\ge0,
+\]
+并披露 \((J,B)\)，其中 \(B=C_{i+J}(Z)\)。这是一个可测的有限值选择，且
+\[
+ J\le\frac{\log(1/P)}{(n-\beta)\log2}.
+\]
+对条件概率为正的结果 \((j,B)\)，记其条件概率为 \(p>0\)，
+则所得后验分布满足式~\eqref{l:maxscore:spread}，其中所取单元为 \(B\)，
+松弛量为 \(a'=\log(\pi(B)/p)\ge0\)。给定原来的历史，有
+\begin{align}
+ \mathbb E a'&\le H(J)\le(1+\mathbb EJ)\log2,
+ \label{l:maxscore:slack-charge}\\
+ H(J,B)&\le(\beta+1)(\log2)\mathbb EJ+\log2.
+ \label{l:maxscore:label-charge}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+深度为零时得分为一。深度为 \(j\) 时，每个得分至多为
+\[
+ P^{-1}2^{-n(i+j)}2^{\beta j}
+ =P^{-1}2^{-ni}2^{-(n-\beta)j},
+\]
+该式关于 \(z\) 一致地趋于零。因此，最大值在有限多个深度中达到。每个得分在各个 Borel 单元上为常数，
+并且比较得分只涉及可数多个不等式，故首次达到最大值的深度可测。将其得分与一比较就证得了上述关于 \(J\) 的界。
+
+设 \(E_{j,B}\subseteq B\) 为实际的选择事件，其 \(\pi\)-质量为 \(p\)。
+与深度为零时的得分比较，得到 \(\pi(B)\ge2^{-\beta j}\)。
+若进一步细分得到的子单元 \(B'\subseteq B\) 的相对深度为 \(m\)，且在选择后的后验分布下质量为正，
+则它与 \(E_{j,B}\) 相交。在交点处利用得分最大的条件可知 \(\pi(B')\le2^{-\beta m}\pi(B)\)。
+因此它的新后验质量至多为 \(p^{-1}\pi(B')\le e^{a'}2^{-\beta m}\)。若选择后其质量为零，
+同一上界仍成立。由于 \(p\le\pi(B)\)，松弛量非负。
+
+固定 \(j\)，令 \(p_B\) 为在这个深度选中各个单元的概率，并置 \(p_j=\sum_Bp_B\)。
+这些 \(B\) 位于网格的同一层且两两不交，故 \(\sum_B\pi(B)\le1\)。于是由对数和不等式得到
+\[
+ \sum_Bp_B\log\frac{\pi(B)}{p_B}\le p_j\log(1/p_j).
+\]
+对 \(j\) 求和即证得 \(\mathbb E a'\le H(J)\)。
+将 \(J\) 的分布与概率向量 \((2^{-j-1})_{j\ge0}\) 作比较，
+由相对熵的非负性得 \(H(J)\le(1+\mathbb EJ)\log2\)。这些量均有限，
+因为上文已经给出了 \(J\) 的有限上界。最后，
+\[
+ \log(1/p)=\log(1/\pi(B))+a'\le\beta j\log2+a'.
+\]
+取平均便证得式~\eqref{l:maxscore:label-charge}。
+\end{proof}
+
+细分有两项代价，即标签的熵和选择后的后验分布中的松弛量。上述引理根据深度增量的期望给出了两者的上界。
+接下来要在式~\eqref{l:maxscore:spread} 的条件下控制一个新块中的信息量。
+下一个估计保留了限制所用事件的质量，因而随后可将它用于某条消息使后验密度变得很大的集合。
+
+\subsection{限制测度的投影矩}
+
+下面关于距离倒数的计算与 Sharan、Sidford 和 Valiant 的高斯投影方法~\cite{SSV2019} 有关。
+对精确块观测及任意可测的状态规则，我们给出完整的估计。限制所得的测度始终不作归一化。
+
+\begin{lemma}[限制测度的投影矩]
+\label{l:maxscore:projection}
+设 \(\mu\) 为概率测度，其支集包含在深度为 \(i\) 的单元 \(C\subseteq Q\) 中，
+且满足式~\eqref{l:maxscore:spread}，其中松弛量为 \(a\ge0\)。置 \(r=2^{-i}\)。
+存在绝对常数 \(C_2,C_3\ge1\)，使得取 \(K=C_2^ne^a\) 时以下断言成立。
+对每个 \(\mu\)-可测集 \(F\subseteq C\)，记其质量为 \(f=\mu(F)\)，
+则对每个仿射子空间 \(P\subseteq\mathbb R^d\)，只要其维数至多为 \(\ell\)，就有
+\begin{equation}\label{l:maxscore:fractional}
+ \int_F\operatorname{dist}(s(z),P)^{-k}\,d\mu(z)
+ \le 2r^{-k}K^{1/3}f^{2/3}.
+\end{equation}
+令 \(\gamma_{k,d}\) 为 \(k\) 行 \(d\) 列的标准高斯矩阵 \(A\) 的分布。
+测度 \(\gamma_{k,d}(dA)\,\mu|_F(dz)\) 在映射 \((A,z)\mapsto(A,As(z))\) 下的联合像具有非负密度 \(v_F(A,b)\)，
+其参照测度为 \(\gamma_{k,d}(dA)\,db\)，并且
+\begin{equation}\label{l:maxscore:moment}
+ \int v_F(A,b)^\ell\,d\gamma_{k,d}(A)\,db
+ \le f\left[C_3^k r^{-k}K^{1/3}f^{2/3}\right]^{\ell-1}.
+\end{equation}
+特别地，对几乎所有 \(A\)，\(v_F(A,\cdot)\) 是以下像测度的密度，
+该像测度由未归一化测度 \(\mu|_F\) 经映射 \(As\) 得到。当 \(f=0\) 时，这些测度和积分均为零。
+\end{lemma}
+
+\begin{proof}
+令 \(z_c\) 为 \(C\) 的中心，并置 \(s_c=s(z_c)\)。单元 \(C\) 的半径为 \(r/2\)，
+故其在图像映射下的像包含在 \(B(s_c,r)\) 中。对 \(0<h\le r\)，
+取 \(j\ge0\) 使得 \(r2^{-j}\le h<2r2^{-j}\)。
+深度为 \((i+j)\) 的单元若与环境空间中半径为 \(h\) 的球在去掉末坐标后所得的投影相交，
+则它包含在同心的 \(n\) 维球内，其半径为 \(3r2^{-j}\)。这些单元的内部两两不交，
+体积均为 \((r2^{-j}/\sqrt n)^n\)。因此，
+利用单位球的体积估计 \(v_n\le(2\pi e/n)^{n/2}\)，可知它们的个数至多为 \(C^n\)，
+其中 \(C\) 为绝对常数，证明见引理~\ref{ld:cube-geometry} 中的高斯积分论证。
+由式~\eqref{l:maxscore:spread} 得
+\begin{equation}\label{l:maxscore:ball}
+ \mu\{z:\|s(z)-x\|\le h\}
+ \le C^ne^a(h/r)^\beta.
+\end{equation}
+增大 \(C\) 后，该界在 \(h>r\) 时也显然成立。
+
+若 \(P\) 的维数为 \(m\le\ell\)，
+则 \(B(s_c,r)\) 在 \(P\) 上的投影包含在一个 \(m\) 维球内，该球半径为 \(r\)。
+该球内的一个极大 \(h\)-分离集至多有 \((1+2r/h)^m\) 个点，
+因为以这些点为球心、半径为 \(h/2\) 的两两不交的球都能容纳在一个半径为 \(r+h/2\) 的同心球中。
+以这些点为球心、半径为 \(2h\) 的环境空间中的球覆盖 \(B(s_c,r)\) 中到指定平面的距离至多为 \(h\) 的点，
+这里的平面为 \(P\)。应用球的质量界并吸收覆盖时出现的常数，可取绝对常数 \(C_2\)，使得
+\begin{equation}\label{l:maxscore:tube}
+ \mu\{z:\operatorname{dist}(s(z),P)\le h\}
+ \le K(h/r)^{\beta-m}\qquad(0<h\le r).
+\end{equation}
+此估计还表明 \(P\) 的 \(\mu\)-质量为零。
+
+设 \(f>0\)，置 \(\theta=k/(\beta-m)\)。由于 \(m\le\ell=k\le n/8\)，
+有 \(\theta\le1/3\)。对 \(t\ge1\)，考虑 \(\mu\)-质量，
+仅计入 \(F\) 中满足 \((r/\operatorname{dist}(s(z),P))^k>t\) 的点，
+所得质量至多为 \(\min\{f,Kt^{-1/\theta}\}\)。对这一尾概率积分，
+在 \(t=(K/f)^\theta\ge1\) 处分开，得到
+\[
+ \int_F\left(\frac r{\operatorname{dist}(s(z),P)}\right)^k\,d\mu
+ \le\frac{K^\theta f^{1-\theta}}{1-\theta}
+ \le2K^{1/3}f^{2/3}.
+\]
+最后一个不等式利用了 \(K\ge1\)、\(0<f\le1\) 和 \(\theta\le1/3\)。
+这就证明了式~\eqref{l:maxscore:fractional}。
+
+令 \(\nu_A\) 为 \(\mu|_F\) 在映射 \(z\mapsto As(z)\) 下的像。
+若 \(F\) 仅关于完备化可测，则将其换成一个模 \(\mu\) 的 Borel 代表元，限制测度保持不变。对 \(h>0\)，
+以 \(v_k\) 表示 \(\mathbb R^k\) 中单位球的体积，并如下定义球平均密度
+\[
+ v_{F,h}(A,b)=\frac{\nu_A(B(b,h))}{v_kh^k}.
+\]
+展开 \(\ell\) 次幂，引入变量 \(z_1,\ldots,z_\ell\) 并对测度 \((\mu|_F)^{\otimes\ell}\) 积分，
+置 \(s_j=s(z_j)\)。各球 \(B(As_j,h)\) 的交集体积至多为 \(v_kh^k\)，
+且只有在 \(\|A(s_j-s_1)\|\le2h\) 对所有 \(2\le j\le\ell\) 均成立时，该交集才可能非空。
+固定一个元组，依次以前面各个差的像为条件。逐行对高斯向量作正交分解可知，第 \(j\) 步的条件像具有一个独立的中心化残差，
+其协方差为 \(\operatorname{dist}(s_j,P_j)^2I_k\)，其中
+\[
+ P_j=s_1+\operatorname{span}\{s_t-s_1:2\le t<j\}.
+\]
+由子空间估计，出现距离为零的情形的元组构成零测集。对其余每个元组，半径为 \(2h\) 的球的条件概率至多为
+\[
+ v_k(2h)^k(2\pi)^{-k/2}
+ \operatorname{dist}(s_j,P_j)^{-k}.
+\]
+将这些界相乘，除以 \((v_kh^k)^\ell\)，再计入交集的体积，所有 \(h\) 和 \(v_k\) 因子都相消。
+依次对 \(z_\ell,\ldots,z_2\) 积分，
+每一步都应用式~\eqref{l:maxscore:fractional}，最后剩下的因子为 \(\mu(F)=f\)，
+来自对 \(z_1\) 的积分。将高斯估计和半径所引入的数值因子吸收到 \(C_3^k\) 中，便证得
+\[
+ \int v_{F,h}^\ell\,d\gamma_{k,d}\,db
+ \le f[C_3^kr^{-k}K^{1/3}f^{2/3}]^{\ell-1}
+\]
+该式对 \(h>0\) 一致成立。
+
+对矩阵与标签空间上的每个连续紧支集检验函数，
+关于这些球平均密度的积分在 \(h\downarrow0\) 时收敛于该函数关于精确联合像测度的积分。
+只需在不断缩小的球上对检验函数的平移取平均，再应用有界收敛定理即可得此结论。由 H\"older 不等式，
+极限泛函在 \(L^{\ell/(\ell-1)}(\gamma_{k,d}(dA)\,db)\) 上的范数至多为上式右端的 \(\ell\) 次方根。
+对于这个局部有限的参照测度，连续紧支集检验函数构成稠密子集。因此，
+由延拓和 \(L^p\) 对偶性可得满足式~\eqref{l:maxscore:moment} 的联合可测的表示密度。
+在上述检验函数上积分相等，说明它确实给出精确像测度，且非负。最后，
+用由有理端点的标签盒构成的可数代数和任意可测矩阵集检验联合恒等式，就确定了几乎所有 \(A\) 所对应的条件密度。
+这里的平均操作仅用来证明关于精确标签的结论，观测规则中不含此操作。
+\end{proof}
+
+\subsection{只计入松弛量的一半}
+
+\begin{lemma}[一个块所提供的信息量]
+\label{l:maxscore:block}
+在引理~\ref{l:maxscore:projection} 的设定下，令 \(Z\sim\mu\) 与 \(A\) 相互独立。
+假设变量 \(U\) 至多取 \(W\le(k+2)2^{d^2}\) 个值，
+由精确数据 \((A,As(Z))\) 通过一个可测概率核生成。则存在绝对常数 \(C_0\)，使得对一切充分大的 \(d\)，有
+\begin{equation}\label{l:maxscore:block-information}
+ I(Z;U)\le C_0d+\frac a2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+以 \(q_u(A,b)\) 表示该核给出的概率，故 \(q_u\ge0\) 且 \(\sum_uq_u=1\)。
+利用上文的中心 \(s_c\)，定义
+\[
+ E=\{\|As(Z)-As_c\|\le3r\sqrt k\},\qquad
+ V=v_k(3r\sqrt k)^k\le(3\sqrt{2\pi e}\,r)^k.
+\]
+对每个固定的 \(Z\)，向量 \(A(s(Z)-s_c)\) 服从高斯分布，其协方差至多为 \(r^2I_k\)。于是
+\[
+ \Pr(E^c\mid Z)\le e^{-9k/4}2^{k/2}\le e^{-k},
+\]
+这里用到了 Markov 不等式以及恒等式 \(\mathbb E\exp(\|G\|^2/4)=2^{k/2}\)，
+其中 \(G\in\mathbb R^k\) 是标准高斯向量。定义比较概率
+\[
+ \lambda_u=\mathbb E_A\frac1V
+       \int_{B(As_c,3r\sqrt k)}q_u(A,b)\,db,
+ \qquad \sum_u\lambda_u=1.
+\]
+计算这些概率时所用的辅助标签在上述球上均匀分布，且在给定 \(A\) 后独立抽取。
+
+对可测集 \(F\)，记其质量为 \(f\)。
+对其精确联合密度 \(v_F\) 和函数 \(q_u(A,b)\mathbf1_{\{\|b-As_c\|\le3r\sqrt k\}}\) 应用 H\"older 不等式。
+由于 \(0\le q_u\le1\)，后一个函数在共轭指数下的范数至多为 \((V\lambda_u)^{1-1/\ell}\)。
+因此由引理~\ref{l:maxscore:projection} 得
+\[
+ \Pr(Z\in F,U=u,E)
+ \le (V\lambda_u)^{1-1/\ell}
+       \{f[C_3^kr^{-k}K^{1/3}f^{2/3}]^{\ell-1}\}^{1/\ell}.
+\]
+各个 \(r\) 的幂相消。变量 \(f\) 的确切指数为
+\[
+ \frac{1+(2/3)(\ell-1)}{\ell}
+ =\frac23+\frac1{3\ell}.
+\]
+由于 \(f\le1\)，可以将指数放宽到 \(2/3\)。
+而 \(K\) 的指数为 \((\ell-1)/(3\ell)\le1/3\)。所以存在绝对常数 \(C_4\ge1\)，使得
+\begin{equation}\label{l:maxscore:event}
+ \Pr(Z\in F,U=u,E)
+ \le L_0\lambda_u^{1-1/\ell}f^{2/3},
+ \qquad L_0=C_4^ne^{a/3}.
+\end{equation}
+
+置 \(p_u=\Pr(U=u,E)\)。当 \(p_u>0\) 时，
+令 \(\nu_u=\mathcal L(Z\mid U=u,E)\) 及 \(f_u=d\nu_u/d\mu\)。
+在式~\eqref{l:maxscore:event} 中取 \(F=C\)，可得
+\[
+ D_u^*=\frac{L_0\lambda_u^{1-1/\ell}}{p_u}\ge1;
+\]
+特别地，\(\lambda_u>0\)。由于 \(\mu\{f_u>e^t\}\le e^{-t}\)，对该集合再次应用上述估计，得到
+\[
+ \nu_u\{\log f_u>t\}\le\min\{1,D_u^*e^{-2t/3}\}
+ \qquad(t\ge0).
+\]
+对这一上界积分得到 \(\tfrac32(\log D_u^*+1)\)。相对熵不超过对数密度正部的期望，所以
+\begin{equation}\label{l:maxscore:posterior-kl}
+ D(\nu_u\Vert\mu)\le\frac32(\log D_u^*+1).
+\end{equation}
+这一计算说明了指数项 \(a/3\)（见 \(L_0\) 的定义）为何最终变为 \(a/2\)。
+
+令 \(p_E=\sum_up_u\)。由对数和不等式及字母表大小至多为 \(W\) 时的熵界得到
+\[
+ \sum_up_u\log\frac{\lambda_u}{p_u}\le p_E\log(1/p_E),
+ \qquad
+ \sum_up_u\log(1/p_u)\le p_E\log(1/p_E)+p_E\log W.
+\]
+因此，由恒等式
+\[
+ \log\frac{\lambda_u^{1-1/\ell}}{p_u}
+ =\left(1-\frac1\ell\right)\log\frac{\lambda_u}{p_u}
+       +\frac1\ell\log(1/p_u)
+\]
+可知这些比值的对数的加权和至多为 \(1+(\log W)/\ell\)。这里省略所有零项。对结果 \((U,E^c)\)，
+相对于 \(\mu\) 的各个散度的加权和至多为
+\[
+ p_{E^c}\log(1/p_{E^c})+p_{E^c}\log W.
+\]
+事实上，先以 \(E^c\) 为条件，密度至多乘以 \(1/p_{E^c}\)，随后披露 \(U\)，
+额外增加的量至多为它的条件熵。当 \(p_{E^c}=0\) 时，这一上界为零。
+
+有限值变量对 \((U,\mathbf1_E)\) 与信号的互信息就是好坏两种情形下上述加权散度之和。
+将刚得到的各个界与式~\eqref{l:maxscore:posterior-kl} 相结合，得到
+\[
+ I(Z;U)\le I(Z;U,\mathbf1_E)
+ \le Cn+\frac a2+C\frac{\log W}{\ell}
+          +e^{-k}\log W+C.
+\]
+在所述的宽度范围内，有 \((\log W)/\ell=O(d)\) 及 \(e^{-k}\log W=O(1)\)。
+将各个常数项吸收即证得式~\eqref{l:maxscore:block-information}。
+\end{proof}
+
+\subsection{迭代与精度界}
+
+采用第~\ref{l:model} 节的有限状态观测模型，时限取整数 \(T\ge0\)。
+
+\begin{proposition}[最大得分信息量上界]
+\label{l:maxscore:iteration}
+设 \(M\le d^2\)。令 \(N=\lceil T/k\rceil\)，则在 \(Z\sim\tau\) 时，
+学习器有一段扩充的离散历史 \(\mathcal H_N\) 满足
+\begin{equation}\label{l:maxscore:total-information}
+ I(Z;\mathcal H_N)\le C_6dN,\qquad
+ I(Z;\widehat S)\le C_6dN
+\end{equation}
+其中 \(C_6\) 为绝对常数，且上述不等式对一切充分大的 \(d\) 成立。若由与数据无关的共享种子选择规则，
+则给定该种子后第一个不等式仍以同一常数成立，而上式中的输出信息量界在对种子取平均后成立。该命题适用于每个有限的 \(T\)。
+\end{proposition}
+
+\begin{proof}
+若存在与数据无关的共享种子，先固定它的一个实现。图像映射的导数的前 \(n\) 行构成单位矩阵，
+故引理~\ref{l:prior-ac} 适用于立方体先验。对这个固定的种子，
+引理~\ref{l:borel} 给出处处有定义的 Borel 规则，并保持先验下的分布不变。对所考虑的每个种子值分别这样做，
+无须联合选取一族 Borel 版本。以初始有限状态为 \(\mathcal H_0\)。根据第~\ref{l:model} 节，
+共享种子和初始状态联合地与信号及所有样本行独立，故以固定种子为条件时，这一状态所含的关于 \(Z\) 的信息量为零，
+且未来的样本行仍与二者独立。对学习器在块开始时仍在运行的情形，在块结束时记录继续运行的状态，或记录终止状态及其块内停止位置，
+包括立即停止的情况。给定先前历史，至多有 \((k+2)2^M\) 种这样的去向。停止之后，后面的消息可以是哑消息，
+因为先前历史已记录了终止状态和停止序号。用不参与处理的高斯行补齐最后一个块并无影响。这个计数只依赖于块长，与总时限无关。
+
+从深度 \(i_0=0\) 和松弛量 \(a_0=0\) 开始。在第 \(t\) 步，
+将引理~\ref{l:maxscore:block} 用于该步发出的消息 \(U_t\)。
+然后应用引理~\ref{l:maxscore:refinement}，
+所用的后验分布以 \(\mathcal H_t^-=(\mathcal H_{t-1},U_t)\) 为条件，
+并附上选出的 \((J_t,B_t)\)，构成 \(\mathcal H_t\)。
+新的深度为 \(i_t=i_{t-1}+J_t\)，相应的松弛量为 \(a_t\)。
+新增标签只用到 \(Z\) 和已经观测到的历史。未来的高斯行仍然与这些变量组成的整体独立。给定起始状态，
+消息由新块数据的一个核给出，故块引理对以正概率出现的每段历史均适用。
+
+对每段出现概率为 \(P\) 的此类历史，相应的后验测度至多为 \(\tau/P\)。下面用到的各个熵均有限。事实上，
+块消息的字母表有限，而引理~\ref{l:maxscore:refinement} 中的深度上界不超过某个常数乘以 \(\log(1/P)\)，
+因此在对先前历史取平均时可积。再由标签代价不等式归纳可知，历史的熵始终有限。
+
+由信息量的链式法则，再应用式~\eqref{l:maxscore:slack-charge} 和式~\eqref{l:maxscore:label-charge}，
+得到
+\[
+ \begin{split}
+ I(Z;\mathcal H_N)
+ &\le\sum_{t=1}^N
+ \left(C_0d+\tfrac12\mathbb E a_{t-1}
+       +H(J_t,B_t\mid\mathcal H_t^-)\right)\\
+ &\le C_5dN+
+       (\beta+\tfrac32)(\log2)\sum_{t=1}^N\mathbb EJ_t
+ \end{split}
+\]
+其中 \(C_5\) 为绝对常数。另一方面，最终后验分布的支集包含在深度为 \(i_N\) 的单元内，
+该单元的先验质量为 \(2^{-ni_N}\)。因此相对于 \(\tau\) 的相对熵至少为 \(ni_N\log2\)，
+因为相对于该单元上的均匀分布的条件散度非负。取平均得到
+\[
+ I(Z;\mathcal H_N)\ge
+ n(\log2)\mathbb Ei_N
+ =n(\log2)\sum_{t=1}^N\mathbb EJ_t.
+\]
+比值 \((\beta+3/2)/n=1/2+3/(2n)\) 在 \(n\) 充分大时与一保持正的间隔。
+将最后这个界代入前面的上界，并将相应项移至左端，即证得 \(I(Z;\mathcal H_N)\le C_6dN\)。
+
+历史记录了终止状态和停止序号。给定这些数据后，输出只用到新的随机性，
+所以由数据处理不等式得 \(I(Z;\widehat S)\le I(Z;\mathcal H_N)\)。对每个固定的种子，
+引理~\ref{l:borel} 保持了原来的条件先验分布，故刚证得的输出信息量界对原分布也成立。
+将原实验中可测的条件信息量对共享种子 \(R\) 积分，利用该种子与 \(Z\) 独立，得到
+\[
+ I(Z;\widehat S)\le I(Z;\widehat S,R)
+ =\mathbb E_R I(Z;\widehat S\mid R)\le C_6dN.
+\]
+当 \(T=0\) 时，同一论证中没有观测块，输出与 \(Z\) 独立。因此也证得了此时所述的零上界。
+\end{proof}
+
+对固定的单位向量输出，按角精度标准取得成功意味着 \(Z\) 与相应投影点相距至多 \(\epsilon\)，
+其中投影点由该输出的前 \(n\) 个坐标组成。由上文的球体积估计和立方体体积 \(n^{-n/2}\)，
+这一事件的先验质量至多为 \((\sqrt{2\pi e}\,\epsilon)^n\le(5\epsilon)^n\)。
+若学习器对每个单位信号都以至少 \(2/3\) 的概率成功，则在立方体先验下也有同样的成功概率下界。
+在联合分布和乘积分布下对成功事件应用式~\eqref{l:binary}，
+再利用式~\eqref{l:maxscore:total-information}，得到
+\begin{equation}\label{l:maxscore:accuracy}
+ \frac23 n\log\frac1{5\epsilon}-\log2
+ \le C_6d\lceil T/k\rceil.
+\end{equation}
+对 \(L=\log(1/\epsilon)\ge\log10\)，有
+\[
+ L-\log5\ge
+ \left(1-\frac{\log5}{\log10}\right)L.
+\]
+因此 \(L\le C(T/k+1)\)，这里 \(d\) 充分大，
+且此式对 \(0<\epsilon\le1/10\) 一致成立。若 \(L\ge2C\)，
+则 \(T\ge k(L/C-1)\ge kL/(2C)\ge cdL\)。
+
+对于余下的情形 \(L<2C\)，原学习器所需样本量满足 \(T>d/10\)。
+对整个球面上均匀分布的信号 \(S\) 将其逐信号成功保证取平均，并允许它使用预先生成的全部 \(T\) 行，包括未用到的行。
+若 \(T\le d/10\)，则引理~\ref{l:caps-endpoint} 适用于这一原始的随机化学习器。
+以 \(V\) 表示行空间，将 \(r_0\) 降至 \(\epsilon\)，由式~\eqref{l:raw-success} 得
+\begin{equation}\label{l:maxscore:reflection}
+ \Pr(\text{成功})
+ \le\frac12+\frac12\Pr\{\|P_{V^\perp}S\|\le\epsilon\}
+ \le\frac12+\frac{T}{2d(1-\epsilon^2)}.
+\end{equation}
+当 \(T\le d/10\) 且 \(\epsilon\le1/10\) 时，右端小于 \(2/3\)。
+将此线性下界与 \(L\) 较大时的下界相结合，即证得 \(T=\Omega(d\log(1/\epsilon))\)。
+其中的常数是绝对常数，而 \(M(d)=o(d^2)\) 保证了最终有 \(M\le d^2\)。
+论证中没有限制 \(T\) 的大小，也没有限制 \(L\) 的增长速度。
