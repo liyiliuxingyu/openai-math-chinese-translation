@@ -1,0 +1,355 @@
+\section{球冠测度的正控制}
+\label{p:cap-section}
+
+本节通过沿数据流正向传递信号与各个存储状态的联合分布来证明样本量下界。我们用球冠上的均匀测度的正系数和来控制每个这样的分布。
+每一项的代价要计入它的质量和半径倒数的某个幂。主要步骤是证明，经过一个观测块后，总代价增加的倍数可以控制。
+从对检验函数的估计过渡到实际给出一个起控制作用的测度，需要用到 $L^1$ 范数下的紧性。
+
+我们通过正向论证来证明定理~\ref{p:regression}，
+所用的是第~\ref{p:geometry-model} 节的有限状态试验。
+采用该节的固定种子约定以及引理~\ref{p:borel-kernels} 给出的 Borel 核。
+下面所有的界都对固定的规则一致成立。最后对共享种子取平均，得到相应的标量概率结论。
+
+\subsection{球面试验与所需的投影结果}
+
+以 $\sigma$ 表示 $S^{d-1}$ 上的均匀概率测度，并置
+\begin{equation}\label{p:cap-parameters}
+ n=d-1,\qquad k=p=\lfloor d/16\rfloor,\qquad
+ \alpha=\lambda=\frac n2,\qquad \theta=1-\frac1p.
+\end{equation}
+取 $d$ 充分大，使得 $p\ge2$ 且 $k,p\ge d/32$。对 $c\in S^{d-1}$ 和 $0<r\le2$，定义
+\[
+ B(c,r)=\{s\in S^{d-1}:\norm{s-c}\le r\},\qquad
+ \mu_{c,r}(ds)=\frac{\1_{B(c,r)}(s)}{\sigma(B(c,r))}\,\sigma(ds).
+\]
+它们分别为球冠及相应的归一化概率测度。对环境空间 $\R^d$ 中的球，
+另用记号 $D(b,t)=\{u\in\R^d:\norm{u-b}\le t\}$。
+
+引理~\ref{p:cap-mass} 给出双边估计
+\begin{equation}\label{p:cap-volume-bound}
+ (ar)^n\le\sigma(B(c,r))\le(A_0r)^n,
+ \qquad a=(2\pi)^{-1},\quad A_0=1.
+\end{equation}
+特别地，每个 $\mu_{c,r}$ 都有良好定义。
+
+设 $X$ 是一个 $k\times d$ 矩阵，各元素为独立的标准高斯随机变量，并置
+\[
+ H=(XX^{\mathsf T})^{1/2},\qquad P=H^{-1}X
+\]
+这里考虑的是 $X$ 行满秩这一概率为 1 的事件。在其余的零测集上任意定义 $P$，可使这个定义满足可测性。
+在满秩事件上，$PP^{\mathsf T}=I_k$ 且 $X=HP$。右乘正交矩阵不改变 $P$ 的分布。
+以 $v_k$ 表示 $\R^k$ 中单位球的 Lebesgue 体积，
+以 $m_k(dz)=v_k^{-1}\1_{\{\norm z\le1\}}\,dz$ 表示该球上的均匀概率测度。
+
+用独立副本处理投影的高阶矩，这与 Sharan、Sidford 和 Valiant 的论证~\cite[第~7 节，引理~12]{SSV2019} 有关。
+我们使用归一化矩定理（定理~\ref{p:frame-positive}），
+参数取式~\eqref{p:cap-parameters} 中的值。
+该定理中距离倒数条件的余量满足 $\lambda-(p-2)-k\ge3d/8$。下文对每个有限正检验测度，
+先核实该定理中关于支集在单位球内、质量、局部增长、独立性和绝对连续性的假设，再使用其归一化密度界。
+
+\subsection{单个块中从有界检验函数到控制测度的过渡}
+
+固定一个父球冠 $B=B(c,r)$。设 $\mathcal W$ 是有限集，$K_w(X,Y)\in[0,1]$（$w\in\mathcal W$）是以一个 $k\times d$ 矩阵和一个 $\R^k$ 中的向量为自变量的 Borel 函数，
+满足 $\sum_wK_w\le1$。定义
+\begin{equation}\label{p:cap-reference-probabilities}
+ \begin{split}
+ f_w(s)&=\E_X K_w(X,Xs),\\
+ q_w&=\E_X\int K_w(X,Xc+rHz)\,dm_k(z).
+ \end{split}
+\end{equation}
+函数 $f_w$ 可测。第二行中的变量 $z$ 独立于 $X$，只用于定义一个参照分布。核仍能获得完整的矩阵 $X$，
+并通过上式中的标签获得径向因子 $H$。特别地，$\sum_wq_w\le1$。
+
+\Needspace{6\baselineskip} \begin{proposition}[经过一个块后的正控制]
+\label{p:cap-domination}
+对每个 $w\in\mathcal W$，存在可数多个球冠 $B(c_i,\rho_i)$，
+其半径满足 $0<\rho_i\le r$，并存在系数 $a_i\ge0$，使得
+\begin{equation}\label{p:cap-domination-bound}
+ f_w\mu_{c,r}\le\sum_i a_i\mu_{c_i,\rho_i},
+ \qquad
+ \sum_i a_i(r/\rho_i)^\alpha\le\exp(Cd)q_w^\theta.
+\end{equation}
+第一个不等式是 $S^{d-1}$ 上有限正测度之间的不等式，即两边在任意可测集上取值后，不等式都成立。常数 $C$ 不依赖于父球冠和各个核。
+\end{proposition}
+
+\begin{proof}
+我们先证明对非负检验函数的估计，再将其转化为可数和给出的正控制。
+
+\smallskip\noindent \emph{球冠检验及其局部质量。} 置 $\rho_j=r2^{-j}$，
+并在球面上选取一个有限的 $\rho_j/2$ 网 $N_j$，对每个 $j\ge0$ 都如此。取以下球冠作为字典，
+包含以 $*$ 为指标的父球冠以及所有 $B(c',\rho_j)$，其中 $c'\in N_j$。重复的球冠可以有各自的指标。
+对这个可数指标集 $I$，记 $B_i=B(c_i,\rho_i)$，并置
+\[
+ \phi_i=\frac{\1_{B(c_i,\rho_i)}}{\sigma(B(c_i,\rho_i))},
+ \qquad b_i=(r/\rho_i)^\alpha.
+\]
+于是 $\phi_*\,d\sigma=\mu_{c,r}$，每个 $\phi_i$ 都是概率密度，$b_*=1$，
+且第 $j$ 层的权重为 $2^{\alpha j}$。若 $h\in L^\infty(\sigma)$ 非负且满足
+\begin{equation}\label{p:cap-dual-constraints}
+ \int h\phi_i\,d\sigma\le b_i\qquad(i\in I),
+\end{equation}
+则它对字典中测度的任一正系数和的积分至多为该和的加权代价。我们将对每个这样的检验函数给出 $\int h f_w\,d\mu_{c,r}$ 的上界。
+
+令 $\nu$ 为 $h\mu_{c,r}$ 在映射 $s\mapsto(s-c)/r$ 下的像。由父球冠对应的约束知，
+它的支集在单位球内且质量至多为 1。我们断言，存在绝对常数 $D\ge1$，使得
+\begin{equation}\label{p:cap-test-ball-bound}
+ \nu(D(b,t))\le D^d t^\lambda
+ \qquad(b\in\R^d,\ t>0).
+\end{equation}
+对 $0<t\le1/4$，假设该球与缩放后的球冠相交，并选取一点 $s_0\in B$，使其像落在该球内。
+相应的球面点全都落在一个半径为 $2rt$ 的球内，其中心为 $s_0$。置
+\[
+ j=\left\lfloor\log_2\frac1{4t}\right\rfloor,\qquad \rho=\rho_j;
+ \qquad 4rt\le\rho<8rt,\quad \rho\le r.
+\]
+从 $N_j$ 中取一个中心，使以它为心、半径为 $\rho/2$ 的闭球包含 $s_0$。由此得到的字典中的球冠包含上述各点，
+因为 $2rt+\rho/2\le\rho$。由它所对应的约束和球冠的双边估计可知
+\begin{align*}
+ \nu(D(b,t))
+ &\le\frac{\sigma(B_i)}{\sigma(B)}\int h\,d\mu_{c_i,\rho_i}\\
+ &\le(A_0/a)^n(\rho/r)^{n-\alpha}
+ \le(A_0/a)^n(8t)^\lambda.
+\end{align*}
+若交集为空，则质量为零。对 $t>1/4$，使用质量界和 $1\le4^\lambda t^\lambda$。
+这些估计证明了式~\eqref{p:cap-test-ball-bound}。
+
+\smallskip\noindent \emph{检验函数的定量估计。} 定理~\ref{p:frame-positive} 的所有假设现在对 $\nu$ 都成立。
+事实上，在抽取新的矩阵 $X$ 之前，检验函数、父球冠和测度就已经固定。对每个标准正交 $k$ 标架 $P$，
+由引理~\ref{p:coordinate-density} 中的坐标密度得 $P_\#\sigma\ll dz$。
+由于 $h\mu_{c,r}\ll\sigma$，其投影也绝对连续，且由仿射缩放关系
+\[
+ P((s-c)/r)=(Ps-Pc)/r
+\]
+可对 $P_\#\nu$ 得出同样的结论。因此，该定理给出一个联合可测的密度，对几乎每个 $X$ 都满足
+\[
+ P_\#\nu=g_Xm_k,\qquad \text{当 }\norm z>1\text{ 时 }g_X(z)=0,
+ \qquad \E_X\int g_X^p\,dm_k\le\exp(C_Ddp).
+\]
+密度是相对于单位球上的 $dm_k=dz/v_k$ 而言的。由于 $D$ 是绝对常数，新的常数也是绝对常数。
+由 $s=c+ru$ 得 $Xs=Xc+rHPu$，
+因而对 $X$ 和 $z$ 的乘积分布应用 Tonelli 定理和 Hölder 不等式得到
+\begin{equation}\label{p:cap-dual-test}
+\begin{split}
+ \int h f_w\,d\mu_{c,r}
+ &=\E_X\int K_w(X,Xc+rHz)g_X(z)\,dm_k(z)\\
+ &\le\left(\E_X\int g_X^p\,dm_k\right)^{1/p}
+ \left(\E_X\int K_w(X,Xc+rHz)^{p'}\,dm_k\right)^{1/p'}\\
+ &\le\exp(Cd)q_w^\theta,\qquad p'=p/(p-1).
+\end{split}
+\end{equation}
+最后一行用到了 $0\le K_w\le1$。
+因此每个满足式~\eqref{p:cap-dual-constraints} 的检验函数都满足式~\eqref{p:cap-dual-test}。
+
+\smallskip\noindent \emph{用球冠测度的正系数和表示。} 几何估计至此完成。
+余下这一步只用到字典及其检验函数界。若 $q_w=0$，则由可行的检验函数 $h=1$ 可知 $f_w\mu_{c,r}=0$，
+此时取空和即可。否则置 $K=\exp(Cd)q_w^\theta>0$，
+其中常数取自式~\eqref{p:cap-dual-test}，并在实空间 $L^1(\sigma)$ 中定义
+\[
+ \mathcal C_K=\left\{\sum_{i\in I}a_i\phi_i:
+ a_i\ge0,\ \sum_i a_ib_i\le K\right\}.
+\]
+每个级数都在 $L^1$ 中收敛，这是因为 $b_i\ge1$ 且 $\norm{\phi_i}_{L^1}=1$。
+这个凸集在范数拓扑下是紧的。为说明这一点，任取一个序列，为其中每一项选择一个系数数组。
+由于 $0\le a_i\le K/b_i$，用对角线法可取到一个各个系数分别收敛的子序列。由 Fatou 引理，
+极限数组的代价至多为 $K$。截至任意一层 $J$ 都只有有限多个指标，并且对所有容许的数组一致地有
+\begin{equation}\label{p:cap-compact-tail}
+ \left\|\sum_{j>J}\sum_{i\text{ 位于第 }j\text{ 层}}a_i\phi_i\right\|_{L^1}
+ =\sum_{j>J}\sum_{i\text{ 位于第 }j\text{ 层}}a_i
+ \le K2^{-\alpha(J+1)}.
+\end{equation}
+极限数组也满足相同的估计。先用有限层上的收敛性，再用式~\eqref{p:cap-compact-tail}，
+即得在 $L^1$ 中的收敛性。这就证明了序列紧性，
+从而也证明了度量空间 $L^1(\sigma)$ 中的紧性~\cite[第~1.3 节，定理~1.37，第~29 页]{SchnaubeltFA2025}。
+
+这个集合在允许函数取正负值时的向下闭包
+\[
+ \mathcal D_K=\{u\in L^1(\sigma):\text{存在 }v\in\mathcal C_K\text{ 使得 }u\le v\text{ 几乎处处成立}\}
+\]
+是凸集，包含每个非正的 $L^1$ 函数，且在范数拓扑下闭。事实上，
+若 $u_m\to u$ 且 $u_m\le v_m\in\mathcal C_K$，则由紧性可取子序列，
+使得 $v_m\to v\in\mathcal C_K$。于是
+\[
+ \norm{(u-v)_+}_{L^1}
+ \le\norm{u-u_m}_{L^1}+\norm{v_m-v}_{L^1}\longrightarrow0.
+\]
+置 $F=f_w\phi_*$。若 $F\notin\mathcal D_K$，
+则对闭凸集 $\mathcal D_K$ 和紧的单点集 $\{F\}$ 应用严格分离定理~\cite[第~5.2 节，定理~5.20(b)，第~98--99 页]{SchnaubeltFA2025}，
+得到一个连续实线性泛函 $\ell$，使得
+\[
+ \ell(F)>\sup_{u\in\mathcal D_K}\ell(u).
+\]
+概率测度是可局部化的~\cite[定理~211L]{FremlinTaxonomy}，
+因此由实空间 $L^1$ 与 $L^\infty$ 的对偶性~\cite[定理~243G(b)]{FremlinFunctionSpaces} 得到表示式 $\ell(u)=\int hu\,d\sigma$，
+其中 $h\in L^\infty(\sigma)$ 是实值函数。上确界有限迫使 $h\ge0$。事实上，
+若 $h\le-\delta$ 在某个正测度集合 $E$ 上成立，
+那么函数 $-t\1_E\in\mathcal D_K$ 就会使该上确界为无穷大。定义
+\[
+ S_h=\sup_i\frac{\int h\phi_i\,d\sigma}{b_i},\qquad
+ 0\le S_h\le\norm h_{L^\infty}.
+\]
+则
+\begin{equation}\label{p:cap-support-functional}
+ \sup_{u\in\mathcal D_K}\int hu\,d\sigma=KS_h.
+\end{equation}
+由代价界得到上界不等式，而取单项 $(K/b_i)\phi_i$ 再对 $i$ 取上确界可得反向不等式。这里无须上确界能够取到。
+若 $S_h=0$，则由父球冠这一项知 $\int h\phi_*\,d\sigma=0$，
+而 $0\le f_w\le1$ 蕴含 $\ell(F)=0$，与严格分离矛盾。若 $S_h>0$，
+则函数 $h/S_h$ 满足式~\eqref{p:cap-dual-constraints}，
+故式~\eqref{p:cap-dual-test} 同样与分离矛盾。因此 $F\in\mathcal D_K$。存在一个容许级数，
+几乎处处控制它的密度。积分即得所断言的测度不等式和代价界。其总质量至多为 $K$。
+\end{proof}
+
+\subsection{传递、有界停止与精度的终点估计}
+
+前一个命题适用于联合状态分布上界中的每个球冠。由于所有的测度都是正测度，在作任何估计之前，迭代都是线性的。
+
+\Needspace{6\baselineskip} \begin{lemma}[正向经过一个块的代价]
+\label{p:cap-forward-step}
+设 $\mathcal V$ 和 $\mathcal W$ 为有限状态集，且 $\abs{\mathcal W}\le2^M$。
+对每个 $v\in\mathcal V$，
+设 $K_{v,w}$ 是式~\eqref{p:cap-reference-probabilities} 中那一类块核，
+相应的似然为 $f_{v,w}$。设 $\eta_v$ 是球面上的有限正测度，并假设
+\[
+ \eta_v\le\sum_i a_{v,i}\mu_{c_{v,i},r_{v,i}},\qquad
+ \mathcal P=\sum_{v,i}a_{v,i}(2/r_{v,i})^\alpha<\infty,
+\]
+其中每个和均为可数和，$a_{v,i}\ge0$ 且 $0<r_{v,i}\le2$。定义离开该块时的测度为
+\[
+ \eta'_w(E)=\sum_v\int_E f_{v,w}(s)\,\eta_v(ds).
+\]
+则各个 $\eta'_w$ 都可以由球冠测度的可数正系数和控制，且总代价 $\mathcal P'$ 满足
+\begin{equation}\label{p:cap-cost-multiplier}
+ \mathcal P'\le\mathcal P\exp(Cd)2^{M/p}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+用非负可测函数乘不等式两边的测度后，测度不等式仍然成立。先对简单函数验证这一点，再用单调收敛定理即可。因此，对进入该块时的状态和球冠项求和得到
+\[
+ \eta'_w\le\sum_{v,i}a_{v,i}f_{v,w}\mu_{c_{v,i},r_{v,i}}.
+\]
+对每一项分别应用命题~\ref{p:cap-domination}。固定进入该块时的一个球冠，
+以 $q_{v,i,w}$ 表示其参照概率。这些概率既依赖于该球冠，也依赖于起始状态，
+且满足 $\sum_wq_{v,i,w}\le1$。对有限和应用 Hölder 不等式得
+\[
+ \sum_wq_{v,i,w}^{\theta}
+ \le\abs{\mathcal W}^{1/p}\left(\sum_wq_{v,i,w}\right)^\theta
+ \le2^{M/p}.
+\]
+若与这个父球冠相应的离开该块时的各项的系数为 $\beta_j$、半径为 $\rho_j$，则它们对全局代价的贡献至多为
+\begin{align*}
+ \sum_j a_{v,i}\beta_j(2/\rho_j)^\alpha
+ &=a_{v,i}(2/r_{v,i})^\alpha
+       \sum_j \beta_j(r_{v,i}/\rho_j)^\alpha\\
+ &\le a_{v,i}(2/r_{v,i})^\alpha\exp(Cd)q_{v,i,w}^\theta.
+\end{align*}
+先对 $w$ 求和，再对进入该块时的可数多项求和，就得到式~\eqref{p:cap-cost-multiplier}。
+由于每个加项都非负，始终可以使用 Tonelli 定理。
+
+在有限多个块边界中的每一处，都只有可数多个以状态与球冠的配对为指标的项。为每一项选取一个起控制作用的和，
+就得到证明中使用的一种确定性表示，在下一个边界处又得到一个可数和。这里不需要按随机信号或新抽取的矩阵来选取。
+这里的状态测度一直是未归一化的联合测度。整个论证中从不将它们除以各自的总质量。
+\end{proof}
+
+\Needspace{6\baselineskip} \begin{lemma}[球冠分布下的终止成功概率]
+\label{p:cap-terminal}
+设 $Q$ 为单位向量输出上的任一概率分布，独立于信号，
+并置 $h_Q(s)=Q\{z:\arccos\inner{z}{s}\le\epsilon\}$，
+其中 $0<\epsilon\le1/10$。则对每个球冠 $B(c,r)$，有
+\begin{equation}\label{p:cap-terminal-bound}
+ \int h_Q\,d\mu_{c,r}\le\exp(Cd)(\epsilon/r)^\alpha.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对固定的单位向量输出 $z$，记 $\vartheta=\arccos\inner{z}{s}$。
+按角误差标准取得成功就意味着 $\norm{s-z}=2\sin(\vartheta/2)\le\epsilon$。
+若 $\epsilon<r$，则由引理~\ref{p:cap-mass} 知，该事件在 $\mu_{c,r}$ 下的概率至多为
+\[
+ \frac{\sigma(B(z,\epsilon))}{\sigma(B(c,r))}
+ \le(A_0/a)^n(\epsilon/r)^n
+ \le\exp(Cd)(\epsilon/r)^\alpha.
+\]
+若 $\epsilon\ge r$，则利用概率至多为 1 以及 $(\epsilon/r)^\alpha\ge1$ 即可。
+再对 $Q$ 积分就证得结论。
+\end{proof}
+
+\Needspace{6\baselineskip} \begin{proposition}[固定的停止序号]
+\label{p:cap-fixed-stop}
+对所有充分大的 $d$，设学习器满足第~\ref{p:geometry-model} 节的观测和信息限制，
+精度满足 $0<\epsilon\le1/10$，状态占用的比特数为任意非负整数 $M$，时限为 $T$，
+并令 $\mathsf T$ 为其停止序号。对每个固定的整数 $0\le t\le T$，有
+\begin{equation}\label{p:cap-fixed-stop-explicit}
+ \Prob\{\mathsf T=t\text{ 且 }\arccos\inner{\widehat S}{S}\le\epsilon\}
+ \le\exp(Cd)(\epsilon/2)^\alpha
+       \left[\exp(Cd)2^{M/p}\right]^{\lceil t/k\rceil}.
+\end{equation}
+特别地，若给定序列 $M(d)=o(d^2)$，则右端最终至多为
+\begin{equation}\label{p:cap-fixed-stop-asymptotic}
+ \exp\bigl(Cd(1+\lceil t/k\rceil)\bigr)(\epsilon/2)^\alpha,
+\end{equation}
+其中 $C$ 是绝对常数，维数阈值可以依赖于存储量序列。
+\end{proposition}
+
+\begin{proof}
+在整个论证中固定 $t>0$，将前 $t$ 个序号分成 $b=\lceil t/k\rceil$ 个连续的块，
+每块长度至多为 $k$。在最后一个边界之前的各个边界处，只保留尚未停止且可以继续运行的路径。在最后一个块中，
+恰好保留在 $t$ 处停止的路径及其终止状态。固定起始状态，给定一个由样本对构成的块，对内部随机性取积分，
+就得到每个保留的块末状态的概率。这些概率给出 Borel 核，其和至多为 1，因为所有未计入的路径都已丢弃。
+较短的块用不参与处理的独立高斯行向量补齐，核忽略这些行。因此，对信号 $s$ 而言，似然就是 $f_{v,w}(s)$，
+见式~\eqref{p:cap-reference-probabilities}。给定已固定的种子后，
+块内新抽取的高斯特征行向量作为一个整体独立于信号和进入该块时的状态。事实上，它们独立于信号、初始化、过去的各行和过去的随机选择。
+给定信号后，过去的情况只能通过起始状态和固定的序号影响这个似然。
+
+在每个进行计数的边界处，以 $\eta_v(E)$ 表示 $S\in E$ 且路径在状态 $v$ 下被计入的概率。
+这些都是未归一化的联合测度，离开该块时的分布恰好由引理~\ref{p:cap-forward-step} 中的公式给出。
+初始时，$B(c,2)=S^{d-1}$ 且 $\mu_{c,2}=\sigma$。记初始有限状态为 $V_0$。
+对固定的共享种子 $\xi$，由初始化的联合独立性可得
+\[
+ \eta_v^\xi(E)=\pi_\xi(v)\sigma(E),
+ \qquad \pi_\xi(v)=\Prob\{V_0=v\mid\xi\},\qquad
+ \sum_v\pi_\xi(v)=1.
+\]
+因此，在移除任何应丢弃的路径之前，初始总代价为 1，移除之后则至多为 1。将该引理应用 $b$ 次后，
+计入的终止测度可由球冠测度的正系数和控制，总代价至多为 $[\exp(Cd)2^{M/p}]^b$。
+
+对每个固定的终止状态和序号 $t$，利用新的随机性从一个固定的分布中抽取输出。
+对控制该测度的球冠测度之和中的每一项应用引理~\ref{p:cap-terminal}。
+系数为 $a$、半径为 $r$ 的项的贡献至多为 $\exp(Cd)(\epsilon/2)^\alpha a(2/r)^\alpha$。
+求和即证得式~\eqref{p:cap-fixed-stop-explicit} 的条件版本。若 $t=0$，
+则直接使用初始时的控制及相同的终止估计。由于序号自始至终固定，每个块末边界处只计入了至多 $2^M$ 个状态。
+无须为 $t$ 的取值额外计入状态。
+
+起控制作用的可数和只在固定共享种子之后才选取。由于界对这个种子一致成立，
+按第~\ref{p:geometry-model} 节中的共同约定，可以对原来的条件成功概率取平均。
+无须对不同共享种子可测地选取球冠分解。最后，对 $M(d)=o(d^2)$，最终有 $M(d)\le d^2$。
+由于 $p\ge d/32$，此时额外因子 $2^{M/p}$ 的对数至多为 $32(\log2)d$。
+将这一项吸收到指数中的绝对常数里，即证得式~\eqref{p:cap-fixed-stop-asymptotic}。
+\end{proof}
+
+现对所有可能的停止时刻将固定序号的估计求和，用共用的全数据界吸收所得低阶项。
+
+\Needspace{6\baselineskip} \begin{proof}[利用球冠测度的正控制证明定理~\ref{p:regression}] 置 $L=\log(1/\epsilon)$。
+
+对给定的序列 $M(d)=o(d^2)$，
+在所有充分大的维数下使用式~\eqref{p:cap-fixed-stop-asymptotic}。各个停止事件两两不交。
+由于 $k\ge d/32$、$\alpha\ge d/3$ 且 $\lceil t/k\rceil\le t/k+1$，
+对 $0\le t\le T$ 求和得到
+\begin{equation}\label{p:cap-total-success}
+ \Prob\{\text{成功}\}
+ \le(T+1)\exp(C_1d+C_2T-dL/3).
+\end{equation}
+这里 $(\epsilon/2)^\alpha\le\exp(-dL/3)$，而 $C_1,C_2$ 是绝对常数。
+若成功概率至少为 $2/3$，则取对数得到
+\[
+ \frac{dL}{3}
+ \le C_1d+C_2T+\log(T+1)+\log(3/2)
+ \le C_1d+(C_2+1)T+\log(3/2),
+\]
+这是因为 $\log(T+1)\le T$ 对每个 $T\ge0$ 都成立。
+由引理~\ref{p:haar-linear} 还可知 $T>d/8$，因此 $T\ge1$。从而
+\[
+ dL\le3(8C_1+C_2+2)T.
+\]
+这就以绝对常数证明了所述的界，并且该界在整个精度范围内一致成立。只有从多大维数起能吸收存储量所贡献的因子这一点可能依赖于序列 $M(d)$。
+\end{proof}

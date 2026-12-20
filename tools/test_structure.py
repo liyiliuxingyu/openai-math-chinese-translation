@@ -1257,6 +1257,14 @@ class CapProjection(unittest.TestCase):
         with self.assertRaises(ValueError):
             compare(en.replace("(b)", "(c)"), zh)
 
+    def test_support_sufficiency(self):
+        from cap_projection import compare
+        en = r"R(X,y)=0 \quad\hbox{if}\quad \norm{y-Xz}>\norm X_{\mathrm{op}}\rho"
+        zh = en.replace("if", "只要")
+        compare(en, zh)
+        with self.assertRaises(ValueError):
+            compare(en, zh.replace("只要", "当且仅当"))
+
     def test_order_interval(self):
         from cap_projection import compare
         en = r"u\le v\text{ a.e. for some }v\in\mathcal C_K"

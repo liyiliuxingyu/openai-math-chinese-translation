@@ -1,0 +1,453 @@
+\section{固定仿射偏移量处的 Riesz 估计}
+\label{p:riesz-section}
+
+密度的积分范数无法指定密度在依赖于矩阵的标签图像上的取值。下面我们构造一个统一的密度版本，使其矩在每个固定仿射偏移量处都得到控制。
+这个界利用了原测度在环境空间中的 Riesz 势的上确界。我们先证明这一分析估计，再将它应用到按距离划分的壳层上，
+以反向传递有限状态后续运行的成功概率。壳层论证中显式保留了一个对数损失。
+
+本节始终固定整数 $d\ge16$，并置
+\begin{equation}\label{p:riesz-parameters}
+ k=q=\lfloor d/8\rfloor,\qquad \alpha=d/2.
+\end{equation}
+由这些取值可得
+\[
+ q\ge2,\qquad d/16\le k=q\le d/8,\qquad
+ \alpha-k-q\ge1,\qquad d-1-\alpha\ge1.
+\]
+始终用 $X$ 表示 $k$ 行 $d$ 列标准高斯矩阵。用 $C\ge1$ 表示绝对常数，每次使用时可增大其值。
+
+\subsection{环境空间中的势与仿射距离}
+
+对可测函数 $h:S^{d-1}\to[0,1]$，将它在环境空间中的 Riesz 势的上确界定义为
+\begin{equation}\label{p:riesz-potential}
+ V(h)=\sup_{z\in\R^d}
+       \int_{S^{d-1}}\frac{h(s)}{\norm{s-z}^{\alpha}}\,d\sigma(s).
+\end{equation}
+对测度 $\mu$，未归一化的 Riesz 势为 $U_\alpha^\mu(z)=\int\norm{s-z}^{-\alpha}\,d\mu(s)$，
+见文献~\cite[第~1 节，第~2 页]{CalefHardin2008v1}。
+因此，$V(h)$ 是在 $\mu=h\sigma$ 时对环境空间中的所有中心取的势的上确界，须与 Riesz 能量区分。
+在 $s=z$ 处将核理解为可取扩展实数值的非负函数。
+记 $B_r(z)=\{x\in\R^d:\norm{x-z}\le r\}$，
+并在对 $\sigma$ 积分时将这样的球与球面相交。
+
+\Needspace{6\baselineskip} \begin{lemma}[环境空间中的势的估计]
+\label{p:riesz-potential-finite}
+对每个 $z\in\R^d$ 和 $0<r\le1/10$，有
+\begin{equation}\label{p:riesz-cap}
+ \sigma(B_r(z))\le C^d r^{d-1}.
+\end{equation}
+每个可测函数 $h:S^{d-1}\to[0,1]$ 的势都是有限的。此外，对 $0<\epsilon\le1/10$，有
+\begin{equation}\label{p:riesz-inner}
+ \sup_{z\in\R^d}
+ \int_{\norm{s-z}\le\epsilon}\norm{s-z}^{-\alpha}\,d\sigma(s)
+ \le C^d\epsilon^{d-1-\alpha}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+环境空间中的估计式~\eqref{p:riesz-cap} 可由引理~\ref{p:cap-mass} 得到，
+只须把 $2^{d-1}$ 吸收到 $C^d$ 里即可。取二进的外半径 $r_m=\epsilon2^{-m}$，
+则壳层 $r_m/2<\norm{s-z}\le r_m$ 的贡献至多为 $(2/r_m)^\alpha C^d r_m^{d-1}$。
+点 $s=z$ 的 $\sigma$ 测度为零，且 $\sum_{m\ge0}2^{-m(d-1-\alpha)}\le2$。
+求和即证得式~\eqref{p:riesz-inner}。对半径 $1/10$ 作同样的论证，
+再结合球外的核的上界 $10^\alpha$，便证明了 $V(h)<\infty$ 对 $0\le h\le1$ 一致成立。
+\end{proof}
+
+对经过环境空间中某个中心的任一仿射子空间，该势都能控制其管状邻域的测度。在计算高斯投影矩时，我们将利用这一事实来对依次得到的距离的倒数积分。
+
+\Needspace{6\baselineskip} \begin{lemma}[到经过给定基点的仿射空间的距离的倒数]
+\label{p:riesz-distance}
+设 $h:S^{d-1}\to[0,1]$ 可测，$z\in\R^d$，$\rho>0$，
+并设 $F$ 是经过 $z$ 的仿射子空间，维数为 $\ell\le q-1$。
+则 $F\cap B_\rho(z)$ 的 $h\,d\sigma$ 质量为零，且
+\begin{equation}\label{p:riesz-distance-bound}
+ \int_{B_\rho(z)}
+       \operatorname{dist}(s,F)^{-k}h(s)\,d\sigma(s)
+ \le C^d V(h)\rho^{\alpha-k}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对环境空间中的每个中心 $c$ 和半径 $r>0$，由定义式~\eqref{p:riesz-potential} 得
+\begin{equation}\label{p:riesz-ball-control}
+ \int_{B_r(c)}h\,d\sigma\le V(h)r^\alpha .
+\end{equation}
+固定 $0<r\le\rho$。考虑极大的 $r$ 分离子集，取为 $F\cap B_\rho(z)$ 的子集。
+这样的子集至多有 $(1+2\rho/r)^\ell
+\le(3\rho/r)^\ell$ 个点，
+这是将半径为 $r/2$ 的两两不交的球（位于 $F$ 中）与半径为 $(\rho+r/2)$ 的球相比较得到的。
+这个子集是一个 $r$ 网。到 $F$ 上的正交投影把 $B_\rho(z)$ 中的每个点都映入 $F\cap B_\rho(z)$，
+因为 $z\in F$。因此，$B_\rho(z)$ 中距离不超过 $r$ 的部分（距离是指到 $F$ 的距离）被环境空间中相应的半径为 $2r$ 的球覆盖。
+由式~\eqref{p:riesz-ball-control} 得到
+\begin{equation}\label{p:riesz-tube}
+ \int_{B_\rho(z)\cap\{\operatorname{dist}(s,F)\le r\}}
+       h(s)\,d\sigma(s)
+ \le 3^\ell2^\alpha V(h)\rho^\ell r^{\alpha-\ell}.
+\end{equation}
+这包括 $\ell=0$ 的情形，此时网只有一个点。由于 $\alpha-\ell>0$，
+令 $r$ 递减到零可知，$F\cap B_\rho(z)$ 的质量为零。
+
+$B_\rho(z)$ 中每个点的距离均不超过 $\rho$，这里度量的是该点到 $F$ 的距离。
+将式~\eqref{p:riesz-tube} 用于各个壳层，取壳层的外边界距离为 $r_m=\rho2^{-m}$，
+并在相应壳层上用 $(2/r_m)^k$ 控制距离的负次幂。各壳层的贡献之和至多为
+\[
+ 3^\ell2^{\alpha+k}V(h)\rho^{\alpha-k}
+ \sum_{m\ge0}2^{-m(\alpha-\ell-k)}.
+\]
+这里 $\alpha-\ell-k\ge\alpha-(q-1)-k\ge2$，因此级数的和至多为 $2$。
+由于 $\ell\le d/8$、$\alpha=d/2$ 且 $k\le d/8$，剩下的常数至多为 $C^d$。
+这就证明了式~\eqref{p:riesz-distance-bound}。
+\end{proof}
+
+\subsection{固定仿射偏移量处的密度}
+
+下一个估计用到 $q$ 个以所选中心 $z$ 为基点的点。这些点在每一高斯行下的像的协方差矩阵是以该中心为基点的 Gram 矩阵。
+用刚证得的距离倒数界可对联合高斯密度中行列式的负次幂积分。
+
+\Needspace{6\baselineskip} \begin{lemma}[确定性偏移量处的投影密度]
+\label{p:riesz-density}
+设 $z\in\R^d$，$\rho>0$，
+设 $H\subset S^{d-1}\cap B_\rho(z)$ 为可测集，$h:S^{d-1}\to[0,1]$ 为可测函数。
+在抽取一个 $k$ 行 $d$ 列的标准高斯矩阵 $X$ 之前先固定这些对象。
+对 $h\mathbf 1_H\,d\sigma$ 在 $s\mapsto Xs$ 下的推前测度，
+存在一个统一的联合 Borel 可测函数
+\[
+ R:\R^{k\times d}\times\R^k\longrightarrow[0,\infty]
+\]
+使得 $R(X,\cdot)$ 是该推前测度的 Lebesgue 密度，这对每个行满秩的 $X$ 成立，并且对每个固定的 $b\in\R^k$ 都有
+\begin{equation}\label{p:riesz-density-bound}
+ \left(\E_X R(X,Xz+b)^q\right)^{1/q}
+ \le C^d V(h)\rho^{\alpha-k}.
+\end{equation}
+对所有偏移量都用同一个函数 $R$，即它与 $b$ 的选取无关。此外，
+\begin{equation}\label{p:riesz-density-support}
+ R(X,y)=0
+ \quad\hbox{只要}\quad
+ \norm{y-Xz}>\norm X_{\mathrm{op}}\rho .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+令 $\mu$ 为由 $\mu(E)=\int_E h\mathbf1_H\,d\sigma$ 在球面上的 Borel 子集上定义的有限 Borel 测度。
+对 $\eta>0$，令 $B_\eta^k=\{u\in\R^k:\norm u\le\eta\}$，
+以 $\operatorname{vol}_k$ 表示 $k$ 维 Lebesgue 测度。定义
+\begin{equation}\label{p:riesz-ball-average}
+ R_\eta(X,y)=
+ \frac{1}{\operatorname{vol}_k(B_\eta^k)}
+ \int \mathbf1_{\{\norm{Xt-y}\le\eta\}}\,d\mu(t).
+\end{equation}
+被积函数关于 $(X,y,t)$ 是 Borel 可测的，所以这个含参积分关于 $(X,y)$ 也 Borel 可测。
+先证明式~\eqref{p:riesz-density-bound} 中用 $R_\eta$ 代替 $R$ 后的估计，
+并且估计对 $\eta$ 一致。
+
+利用 Tonelli 定理展开它在指定标签处的 $q$ 阶矩，这个标签为 $Xz+b$。
+展开时用到 $t_1,\ldots,t_q$，它们分别来自 $q$ 份 $\mu$ 的副本。固定一个元组后，
+列向量 $X(t_j-z)$ 构成一个矩阵，其 $k$ 行是独立的中心高斯向量，协方差矩阵为
+\[
+ G=\bigl(\inner{t_i-z}{t_j-z}\bigr)_{1\le i,j\le q}.
+\]
+若 $G$ 非奇异，则其联合密度处处以 $(2\pi)^{-kq/2}(\det G)^{-k/2}$ 为上界。因此，
+所有列向量都落在半径为 $\eta$、中心为 $b$ 的球中的概率至多为这个上界乘以 $\operatorname{vol}_k(B_\eta^k)^q$。
+
+奇异元组的 $\mu^q$ 质量为零。事实上，考察第一个与此前各向量线性相关的向量 $t_j-z$，
+相应的点 $t_j$ 落在 $z+\operatorname{span}(t_1-z,\ldots,t_{j-1}-z)$ 中，
+这是一个经过 $z$、维数至多为 $q-1$ 的仿射空间。由引理~\ref{p:riesz-distance} 知，
+它的 $\mu$ 质量为零。退化集合可测，对每个 $j$ 分别应用 Fubini 定理即证得断言。对非奇异元组，
+借助 Gram--Schmidt 正交化可将以 $t_j-z$ 为列向量的矩阵化为三角形，对角元等于依次得到的正交距离。
+对其 Gram 矩阵取行列式，得到
+\begin{equation}\label{p:riesz-gram}
+ (\det G)^{-k/2}
+ =\prod_{j=1}^q
+ \operatorname{dist}\!\left(
+ t_j,z+\operatorname{span}(t_1-z,\ldots,t_{j-1}-z)
+ \right)^{-k}.
+\end{equation}
+对该乘积先关于 $t_q$ 积分，再关于 $t_{q-1}$ 积分，依此类推。对每个非奇异前缀，
+由引理~\ref{p:riesz-distance} 知，
+下一次积分的结果至多为 $C^dV(h)\rho^{\alpha-k}$。由同样的退化性论证，例外前缀构成乘积测度下的零测集。
+因此式~\eqref{p:riesz-gram} 的积分至多为 $(C^dV(h)\rho^{\alpha-k})^q$。
+矩展开式中的球体积相消，而高斯密度中的前因子至多为 1。于是
+\[
+ \E_X R_\eta(X,Xz+b)^q
+ \le \bigl(C^dV(h)\rho^{\alpha-k}\bigr)^q
+\]
+这对每个 $\eta>0$ 和每个固定的 $b$ 都成立。
+
+现在一次性选定函数
+\begin{equation}\label{p:riesz-density-version}
+ R(X,y)=\liminf_{m\to\infty}R_{1/m}(X,y).
+\end{equation}
+它联合 Borel 可测。为说明它给出一个密度，固定一个行满秩的 $X$。
+置 $D=(XX^{\mathsf T})^{1/2}$ 和 $P=D^{-1}X$，
+则 $D$ 可逆，$P$ 的各行构成标准正交系，且 $X=DP$。
+由引理~\ref{p:coordinate-density} 知 $P_\#\sigma$ 绝对连续，
+而可逆映射 $D$ 保持绝对连续性。由于 $\mu\le\sigma$，推前测度 $X_\#\mu$ 也绝对连续。
+将 Lebesgue 微分定理~\cite[定理~1.6.19]{TaoMeasure2011} 应用于其 $L^1$ 密度，
+得到式~\eqref{p:riesz-density-version} 对几乎所有 $y$ 都等于该密度。
+高斯矩阵 $X$ 几乎必然行满秩，因为依次抽取的每个高斯行向量几乎必然避开此前各行的线性张成空间。
+
+对每个固定的 $b$，恒等式 $R(X,Xz+b)=\liminf_m R_{1/m}(X,Xz+b)$ 由统一选取的函数 $R$ 的定义成立。
+现在应用 Fatou 引理~\cite[推论~1.4.47]{TaoMeasure2011}，对 $X$ 取期望，
+即得式~\eqref{p:riesz-density-bound}。这是对每个确定的 $b$ 分别给出的矩估计。
+这里没有断言存在关于 $X$ 的、对所有偏移量同时成立的几乎必然界。最后，
+若 $\norm{y-Xz}>\norm X_{\mathrm{op}}\rho$，
+则每个 $Xt$（其中 $t\in H$）都与指定标签相距至少 $\norm{y-Xz}-\norm X_{\mathrm{op}}\rho>0$，
+这里指定的标签是 $y$。于是式~\eqref{p:riesz-ball-average} 中的平均值最终为零，
+从而证得式~\eqref{p:riesz-density-support}。
+\end{proof}
+
+式~\eqref{p:riesz-density-version} 所作的明确选取是下一步所必需的。
+如果仅在相差一个关于 $y$ 的 Lebesgue 零测集的意义下为每个 $X$ 选取密度，
+就不足以论证在依赖于矩阵的点 $Xz+b$ 处的矩估计。
+积分型的 $L^q(dX\,dy)$ 估计只能在相差乘积零测集的意义下控制密度，而图像 $y=Xz+b$ 的乘积测度正是零。
+球冠测度的正控制则用球冠测度的正系数和来控制每个 Borel 集的测度。
+两个结论都不能给出引理~\ref{p:riesz-density} 中指定偏移量处的矩，
+因此这里单独保留了以给定点为基点的行列式估计和显式取极限的论证。
+
+\subsection{后续运行的成功概率与终止势}
+
+将指定偏移量处的估计应用于第~\ref{p:geometry-model} 节的有限状态试验。
+固定非负整数 $M,T$ 以及精度 $0<\epsilon\le1/10$，记
+\[
+ p_{\mathrm{succ}}=\Prob\{\arccos\inner{\widehat S}{S}\le\epsilon\},
+ \qquad L=\log(1/\epsilon),\qquad
+ N=\lceil T/k\rceil,\qquad W=(T+2)2^M.
+\]
+计算成功概率时对均匀信号、高斯特征向量和学习器的随机性取平均。因子 $W$ 用于对保留的状态连同可能的停止序号一起计数。
+
+\Needspace{6\baselineskip} \begin{proposition}[Riesz 成功概率估计]
+\label{p:riesz-success}
+存在绝对常数 $C_0\ge1$，使得刚才指定的每个学习器都满足
+\begin{equation}\label{p:riesz-success-bound}
+ p_{\mathrm{succ}}\le B J^N,\qquad
+ B=C_0^d\epsilon^{\,d/2-1},\qquad
+ J=1+C_0^d(1+L)W^{1/q}.
+\end{equation}
+这里包括 $T=0$ 的情形。该估计对 $M$ 无须作任何渐近假设。
+\end{proposition}
+
+我们先给出每个终止输出分布对应的势的上界。为控制势经过一个块时的增量，
+我们将引理~\ref{p:riesz-density} 应用于 $Xz+b$ 处，然后对 $b$ 积分。
+因子 $1+L$ 在式~\eqref{p:riesz-success-bound} 中用来计算距离壳层的个数，
+并在最后的参数论证中保留下来。
+
+采用第~\ref{p:geometry-model} 节中关于固定种子和 Borel 核的约定。先固定一个容许的共享种子，
+在该条件下初始状态独立于信号和各行，再应用引理~\ref{p:borel-kernels} 选取 Borel 规则。
+这些规则从每个状态定义了后续运行。下面所有的界对固定的规则都一致成立。证得条件界后，再对种子取原条件成功概率的平均值。
+
+任意补全未用到的规则和终止分布，强制学习器至迟在 $T$ 时停机。停机后保留一个由停止序号和终止状态组成的标签，并忽略后续样本。
+在任一时刻，仍在运行的状态至多有 $2^M$ 个，上述标签至多有 $(T+1)2^M$ 个，其中也包括可能立即停机的情形。因此，
+前面给出的上界 $W$ 适用。在 $T$ 之后加入不参与处理的独立高斯行向量，把最后一个块补齐至长度 $k$。
+令 $\mathcal V_i$ 是第 $i$ 个块结束后的边界处的状态集，$0\le i\le N$。
+于是 $\lvert\mathcal V_i\rvert\le W$。
+
+对每个 $v\in\mathcal V_i$ 和 $s\in S^{d-1}$，
+令 $h_i(v,s)$ 表示从该边界状态出发执行余下程序时的成功概率。即使是原来的运行中未到达的状态，这个定义也适用。
+在 $i=N$ 时，它就是与终止状态相应的固定输出分布下的成功概率。这些函数是 Borel 可测的，且取值于 $[0,1]$。
+对终止情形，只须将 Borel 可测的成功事件示性函数对输出分布积分即可得到这一结论。在更早的边界处，则由下面的公式归纳得出。
+若 $X$ 是新抽取的 $k$ 行 $d$ 列标准高斯矩阵，则对 $1\le i\le N$，有
+\begin{equation}\label{p:riesz-recursion}
+ h_{i-1}(v,s)
+ =\E_X\sum_{w\in\mathcal V_i}K^{(i)}_{v,w}(X,Xs)h_i(w,s).
+\end{equation}
+这里 $K^{(i)}_{v,w}(X,y)$ 表示给定精确的逐行数据对后，块转移从 $v$ 到 $w$ 的概率，
+所给数据对记为 $(X,y)$。这些核 Borel 可测、非负，且对 $w$ 求和的结果为 1，这对每个 $(X,y)$ 都成立。
+核已计入内部随机化以及停机后忽略的行。函数 $h_i(w,\cdot)$ 的选定与 $X$ 无关。
+新抽取的高斯块与信号、初始化、过去的各行以及过去的随机选择独立。
+因此从指定状态开始后续运行所得到的恰为式~\eqref{p:riesz-recursion}。
+状态和边界序号包含所有保留下来的依赖于样本的信息。
+
+\Needspace{6\baselineskip} \begin{lemma}[终止势]
+\label{p:riesz-terminal-lemma}
+设 $Q$ 是单位向量输出上的概率分布，独立于信号，
+并令 $h(s)=Q\{u:\arccos\inner{u}{s}\le\epsilon\}$。则
+\begin{equation}\label{p:riesz-terminal}
+ V(h)\le C^d\epsilon^{d-1-\alpha}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+由引理~\ref{p:cap-mass} 得 $\int h\,d\sigma\le\epsilon^{d-1}$，
+这对随机化的输出分布也成立。对环境空间中的任意中心 $z$，
+利用 $h\le1$ 和式~\eqref{p:riesz-inner} 估计 $B_\epsilon(z)$ 内的部分。在球外，
+用 $\epsilon^{-\alpha}$ 控制核，并使用总质量界。
+两部分之和至多为 $C^d\epsilon^{d-1-\alpha}$，这一估计对 $z$ 一致成立，
+从而证得式~\eqref{p:riesz-terminal}。
+\end{proof}
+
+置
+\[
+ V_i=\max_{v\in\mathcal V_i}V(h_i(v,\cdot)).
+\]
+由引理~\ref{p:riesz-potential-finite} 知，最大值有限。
+引理~\ref{p:riesz-terminal-lemma} 给出 $V_N\le C^d\epsilon^{d-1-\alpha}$。
+下面估计式~\eqref{p:riesz-recursion} 中单个距离壳层的贡献。
+
+\subsection{单个块与距离壳层}
+
+\Needspace{6\baselineskip} \begin{lemma}[经过一个块时的单个壳层]
+\label{p:riesz-shell}
+对 $1\le i\le N$、$v\in\mathcal V_{i-1}$、$z\in\R^d$ 和 $\rho>0$，
+令 $H_\rho(z)=\{s\in S^{d-1}:\rho/2<\norm{s-z}\le\rho\}$。则
+\begin{equation}\label{p:riesz-shell-bound}
+ \int_{H_\rho(z)}
+   \frac{h_{i-1}(v,s)}{\norm{s-z}^{\alpha}}\,d\sigma(s)
+ \le C^d W^{1/q}V_i.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对每个后继状态 $w$，使用投影密度 $R_w(X,y)$，
+即引理~\ref{p:riesz-density} 对测度 $h_i(w,\cdot)\mathbf1_{H_\rho(z)}\,d\sigma$ 所给出的那个特定版本。
+由 Tonelli 定理、式~\eqref{p:riesz-recursion} 和推前测度的积分公式得到
+\begin{equation}\label{p:riesz-shell-pushforward}
+\begin{split}
+ \int_{H_\rho(z)}
+    \frac{h_{i-1}(v,s)}{\norm{s-z}^{\alpha}}\,d\sigma(s)
+ &\le (2/\rho)^\alpha
+       \E_X\int_{\R^k}
+       \sum_wK^{(i)}_{v,w}(X,y)R_w(X,y)\,dy\\
+ &\le (2/\rho)^\alpha
+       \E_X\int_{\norm{y-Xz}\le\norm X_{\mathrm{op}}\rho}
+       \max_wR_w(X,y)\,dy .
+\end{split}
+\end{equation}
+第一个不等式中用到的推前恒等式对每个行满秩的 $X$ 都成立，因而几乎必然成立。
+第二个不等式利用了 $K^{(i)}$ 为概率向量这一性质以及式~\eqref{p:riesz-density-support}。
+
+对 $X$ 取平均后，积分区域须为非随机的。取充分大的绝对常数 $D_0$，将矩阵分档如下
+\[
+ E_1=\{\norm X_{\mathrm{op}}\le D_0\sqrt d\},\qquad
+ E_j=\{D_0(j-1)\sqrt d<\norm X_{\mathrm{op}}\le D_0j\sqrt d\}
+ \quad(j\ge2).
+\]
+各档满足
+\begin{equation}\label{p:riesz-bins}
+ \P(E_j)\le \exp\bigl(-4(j-1)^2d\bigr)\qquad(j\ge2).
+\end{equation}
+为完整起见，取半径为 $1/4$ 的网，分别取在 $\R^d$ 和 $\R^k$ 的单位球面上。由两两不交的球的体积论证，
+极大分离集的点数分别至多为 $9^d$ 和 $9^k$。把每个单位向量用相应的网点近似，
+给双线性型带来的误差至多为 $\norm X_{\mathrm{op}}/2$。
+故 $\norm X_{\mathrm{op}}$ 至多为双线性型在这两个网上的绝对值的最大值的两倍。
+每个这样的双线性型的值均服从标准高斯分布，故由其初等尾界及并集界得到
+\begin{equation}\label{p:riesz-operator-tail}
+ \P\{\norm X_{\mathrm{op}}>t\}
+ \le 2\cdot9^{d+k}\exp(-t^2/8).
+\end{equation}
+取 $t=D_0(j-1)\sqrt d$ 即可证明式~\eqref{p:riesz-bins}，只须适当增大 $D_0$，
+因为 $k\le d/8$。
+
+对每个确定的 $b\in\R^k$，由 Hölder 不等式及式~\eqref{p:riesz-density-bound} 得到
+\begin{equation}\label{p:riesz-bin-holder}
+\begin{split}
+ \E_X\!\left[\mathbf1_{E_j}\max_wR_w(X,Xz+b)\right]
+ &\le \P(E_j)^{1-1/q}
+       \left(\sum_w\E_X R_w(X,Xz+b)^q\right)^{1/q}\\
+ &\le \P(E_j)^{1-1/q}W^{1/q}
+       C^dV_i\rho^{\alpha-k}.
+\end{split}
+\end{equation}
+这里无须使用密度引理的条件版本。分档事件的代价已由 Hölder 不等式计入。对 $E_j$ 中的固定矩阵，
+作平移换元 $y=Xz+b$，则式~\eqref{p:riesz-shell-pushforward} 中余下的积分区域为 $\norm b\le D_0j\sqrt d\,\rho$。
+由联合可测性，可以用 Tonelli 定理对式~\eqref{p:riesz-bin-holder} 在这个确定的球上积分。
+
+该球的体积至多为 $C^d j^k\rho^k$。事实上，
+由式~\eqref{p:unit-ball-volume} 中的单位球体积界得到 $v_k\le(2\pi e/k)^{k/2}$。
+由于 $d/k\le16$，有 $v_k(D_0j\sqrt d\,\rho)^k\le C^d j^k\rho^k$。
+又由 $q\ge2$ 和式~\eqref{p:riesz-bins} 得到
+\[
+ \sum_{j\ge1}j^k\P(E_j)^{1-1/q}
+ \le 1+\sum_{j\ge2}
+       \exp\bigl(k\log j-2(j-1)^2d\bigr)
+ \le 2 .
+\]
+最后一个界是先利用 $k\log j\le(d/8)(j-1)^2$（对 $j\ge2$ 成立），
+再对所得的几何级数上界求和得到的。将体积估计和分档估计与式~\eqref{p:riesz-shell-pushforward} 结合起来，
+即证得式~\eqref{p:riesz-shell-bound}。壳层半径的各次幂恰好相消，即
+\[
+ \rho^{-\alpha}\rho^{\alpha-k}\rho^k=1.
+\]
+\end{proof}
+
+\Needspace{6\baselineskip} \begin{proof}[命题~\ref{p:riesz-success} 的证明] 在 $B_\epsilon(z)$ 以外使用以下壳层
+\[
+ 2^m\epsilon<\norm{s-z}\le2^{m+1}\epsilon,
+ \qquad m=0,1,\ldots .
+\]
+对环境空间中任意的 $z$，这些壳层中至多有 $C(1+L)$ 个与球面相交。若 $\norm z\le3$，
+则所有距离均至多为 $4$，故非空壳层至多有 $\lceil\log_2(4/\epsilon)\rceil$ 个。
+若 $\norm z>3$，则距离介于 $\norm z-1$ 和 $\norm z+1$ 之间，后者与前者之比小于 $2$，
+因而与这个区间相交的二进壳层的个数有常数上界。
+
+在 $B_\epsilon(z)$ 内使用 $h_{i-1}\le1$ 和式~\eqref{p:riesz-inner}。
+在余下的每个壳层上使用引理~\ref{p:riesz-shell}。对 $z$ 取上确界、对 $v$ 取最大值得
+\begin{equation}\label{p:riesz-step}
+ V_{i-1}\le C^d\epsilon^{d-1-\alpha}
+          +C^d(1+L)W^{1/q}V_i .
+\end{equation}
+取 $C_0$ 充分大，使得这里的第一项和终止值 $V_N$ 都不超过 $B$（见式~\eqref{p:riesz-success-bound}），
+且第二项的系数至多为 $J-1$。置 $U_i=\max\{V_i,B\}$，
+由式~\eqref{p:riesz-step} 得 $U_{i-1}\le J U_i$，而 $U_N=B$。
+因此 $V_0\le BJ^N$，即使 $N=0$ 也如此。
+
+取 $z=0$ 时，式~\eqref{p:riesz-potential} 中的核在单位球面上等于 1，
+因而对每个初始状态都有 $\int h_0(v,s)\,d\sigma(s)\le V_0$。对几乎每个固定的共享种子，
+关于相应的初始状态条件分布取平均后这个界仍成立，因为该分布独立于信号和各行。随后再对共享种子取平均，所平均的是原来的条件成功概率，
+该界仍然成立。这就证明了式~\eqref{p:riesz-success-bound}。
+\end{proof}
+
+\subsection{对数下界}
+
+现在，我们利用 Riesz 成功概率估计证明定理~\ref{p:regression}。
+参数论证中保留了 $W$ 中的停止序号因子和壳层计数因子 $1+L$。在唯一仍需证明的情形，即 $T<dL$ 时，
+对终止标签计数即可控制这两个因子。
+
+\Needspace{6\baselineskip} \begin{proof}[用 Riesz 方法证明定理~\ref{p:regression}] 通过对可能的终止标签计数，
+可以得到一个有用的界。对如上固定的规则，用 $p_{\mathrm{succ},\mathrm{rule}}$ 表示条件成功概率。
+对标签 $a$，令 $f_a(s)$ 为给定 $s$ 后到达该标签的概率，令 $g_a(s)$ 为其输出分布下的成功概率。
+这个输出分布只依赖于标签，且 $0\le f_a\le1$。
+由引理~\ref{p:cap-mass} 得 $\int g_a\,d\sigma\le C^d\epsilon^{d-1}$，
+这也包括随机化的输出分布。对至多 $W$ 个标签求和，得到
+\begin{equation}\label{p:riesz-packing}
+ p_{\mathrm{succ},\mathrm{rule}}=\sum_a\int f_a(s)g_a(s)\,d\sigma(s)
+ \le W C^d\epsilon^{d-1}.
+\end{equation}
+右端与所选规则无关，故取平均还得到 $p_{\mathrm{succ}}\le W C^d\epsilon^{d-1}$。
+
+记 $L=\log(1/\epsilon)$。若 $T\ge dL$，则结论已经成立。在余下的 $T<dL$ 情形中，
+假设 $p_{\mathrm{succ}}\ge2/3$。先对式~\eqref{p:riesz-packing} 取平均再取对数，
+得到
+\[
+ (d-1)L
+ \le M\log2+\log(T+2)+d\log C+\log(3/2).
+\]
+对给定的存储量序列，最终有 $M\le d^2$。由于 $L\ge\log10$ 且 $T<dL$，还有
+\[
+ \log(T+2)\le\log(2d)+\log L\le\log(2d)+L
+\]
+只要 $d$ 足够大即可。由此得到 $(d-2)L\le d^2\log2+d\log C+\log(2d)+\log(3/2)$。
+因此，仅在这个余下的情形中，有
+\begin{equation}\label{p:riesz-short-run}
+ L\le Cd,\qquad \log W=M\log2+\log(T+2)\le Cd^2 .
+\end{equation}
+于是命题~\ref{p:riesz-success} 中的乘性因子满足
+\[
+ \log J
+ \le \log2+d\log C_0+\log(1+L)+\frac{\log W}{q}
+ \le Cd ,
+\]
+这里用到了 $q\ge d/16$。特别地，壳层计数项仍然保留，只是给出了它的上界。
+
+现在，由式~\eqref{p:riesz-success-bound} 和 $p_{\mathrm{succ}}\ge2/3$ 得到
+\begin{equation}\label{p:riesz-final}
+ (d/2-1)L
+ \le d\log C_0+N\log J+\log(3/2)
+ \le Cd(1+N)+\log(3/2)
+ \le C'(d+T),
+\end{equation}
+这是因为 $N=\lceil T/k\rceil\le16T/d+1$。
+由共用的全数据界（引理~\ref{p:haar-linear}）可知 $T>d/8$，
+因而加性项 $d$ 在式~\eqref{p:riesz-final} 的右端至多为 $8T$。对 $d\ge4$，
+左端的系数至少为 $d/4$，所以 $T\ge c\,dL$，其中 $c>0$ 是绝对常数。
+将这一结果与已经单独处理的 $T\ge dL$ 情形合并，证明即告完成。
+\end{proof}

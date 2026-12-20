@@ -26,6 +26,7 @@ LOCATORS = {
 }
 
 ANNOTATIONS = {
+    r"\hbox{if}": r"\hbox{只要}",
     r"u\le v\text{ a.e. for some }v\in\mathcal C_K":
         r"\text{存在 }v\in\mathcal C_K\text{ 使得 }u\le v\text{ 几乎处处成立}",
     r"\text{ and }": r"\text{ 且 }",
@@ -87,3 +88,4 @@ def compare(src, zh):
     if list(map(table, TABULAR.findall(s))) != list(map(clean, TABULAR.findall(zh))):
         raise ValueError("projection comparison table differs")
     return s
+
