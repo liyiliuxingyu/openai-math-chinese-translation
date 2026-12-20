@@ -1295,5 +1295,56 @@ class CapProjection(unittest.TestCase):
                 compare(en, zh.replace(part, "反向"))
 
 
+class RowReplacement(unittest.TestCase):
+    def test_comparison_locators(self):
+        from replacement import compare
+        en = r"\cite[Lemma~3.6 and Equations~(13)--(18)]{Austin2020}"
+        zh = r"\cite[引理~3.6 及式~(13)--(18)]{Austin2020}"
+        compare(en, zh)
+        for part in ("3.6", "(13)", "(18)", "Austin"):
+            with self.assertRaises(ValueError):
+                compare(en, zh.replace(part, "5"))
+        with self.assertRaises(ValueError):
+            compare(en.replace("3.6", "3.5"), zh)
+
+    def test_shared_row_conditions(self):
+        from replacement import compare
+        en = r"\text{almost surely under the actual law}"
+        zh = r"\text{在实际分布下几乎必然成立}"
+        compare(en, zh)
+        for part in ("实际", "几乎"):
+            with self.assertRaises(ValueError):
+                compare(en, zh.replace(part, "独立"))
+        en = r"\text{for \(F\)-almost every \(s\)}"
+        zh = r"\text{对 \(F\) 几乎处处的 \(s\) 成立}"
+        compare(en, zh)
+        for part in ("F", "s", "几乎处处"):
+            with self.assertRaises(ValueError):
+                compare(en, zh.replace(part, "所有"))
+
+    def test_independence_and_cases(self):
+        from replacement import compare
+        en = r"G \text{ independent of }(S,V),\quad 0,\text{otherwise}"
+        zh = r"G \text{ 独立于 }(S,V),\quad 0,\text{其他情形}"
+        compare(en, zh)
+        with self.assertRaises(ValueError):
+            compare(en, zh.replace("独立", "依赖"))
+        with self.assertRaises(ValueError):
+            compare(en, zh.replace("其他", "这些"))
+
+    def test_row_roles(self):
+        from replacement import compare
+        en = (r"\begin{tabular}{lcccc}Comparison & Total rows & Actual rows & Fresh rows & Moment\\"
+              r"One level & \(m\) & \(k\) & \(j=m-k\) & \(q\)\\"
+              r"Two labels & \(k\) & \(n\) & \(l=k-n\) & \(q\)\\\end{tabular}")
+        zh = (r"\begin{tabular}{lcccc}比较方法 & 总行数 & 实际行数 & 新行数 & 矩阶数\\"
+              r"单层 & \(m\) & \(k\) & \(j=m-k\) & \(q\)\\"
+              r"双标签 & \(k\) & \(n\) & \(l=k-n\) & \(q\)\\\end{tabular}")
+        compare(en, zh)
+        for part in ("实际行数", "单层", "双标签", "m-k", "k-n", "q"):
+            with self.assertRaises(ValueError):
+                compare(en, zh.replace(part, "0"))
+
+
 if __name__ == "__main__":
     unittest.main()
