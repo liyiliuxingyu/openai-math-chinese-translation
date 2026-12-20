@@ -279,6 +279,49 @@ def residue_jets():
     return count
 
 
+def euler_and_poles():
+    """引理 9.2、式 (9.1) 与例 9.3。记录有限测试点数。"""
+    count = 0
+    for n in range(-72, 73):
+        q = Q(n, 24)
+        complement = abs(1 + q) > 2 * abs(q)
+        assert complement == (Q(-1, 3) < q < 1)
+        if complement:
+            assert Q(2, 3) < 1 + q < 2
+        count += 1
+    for base, shift, k in product((Q(1, 3), Q(5)), (Q(1, 24), Q(1, 211)), range(-5, 7)):
+        tau = base + shift
+        assert shift / tau * tau**k == base**(k-1) * shift * (1 + shift/base)**(k-1)
+        count += 1
+    for eps, j in product((Q(1, 11), Q(1, 43), Q(1, 1001)), range(-10, 11)):
+        y = 1 + Q(j, 40)
+        u = eps * y
+        original = 1 / (u*u + eps*eps)
+        assert original / eps == eps**(-3) / (1 + y*y)
+        assert original * eps**2 >= Q(16, 41)
+        count += 1
+    return count
+
+
+def inner_box():
+    """对式 (9.10) 直接代入 r=s z，按商法则求导并与式 (9.13) 比对。"""
+    count = 0
+    for i, s, z, h, gamma in product(range(2, 8), (Q(1, 7), Q(1, 23)), range(-3, 4),
+                                      (Q(-2), Q(1, 5)), (Q(0), Q(-2, 3), Q(5, 7))):
+        r = s*z
+        ai = Q(-7, 3)
+        d = [Q((-1)**l, l + 1) for l in range(i-1)]
+        a = [ai * d[l] * s**(i-l) for l in range(i-1)] + [Q(0), ai]
+        tail = 1 / (2 + r*r)
+        field = sum(x*r**l for l, x in enumerate(a)) + ai*r**(i+1)*tail
+        via_quotient = (s*h*field - r*gamma*s) / s**2
+        via_scale = h*ai*s**(i-1) * (z**i + sum(x*z**l for l, x in enumerate(d))
+                                     + s*z**(i+1)*tail) - gamma*z
+        assert via_quotient == via_scale
+        count += 1
+    return count
+
+
 if __name__ == "__main__":
     print("带上限的对数间隙", capped_gap())
     print("实格扫掠中的逆速度", sweep())
@@ -294,3 +337,5 @@ if __name__ == "__main__":
     print("稳定模型的二次场共轭", stable_conjugacy())
     print("两种代价的碰撞与分离", two_costs())
     print("留数计算中的乘积喷射", residue_jets())
+    print("Euler 中心、接触档与共轭极点", euler_and_poles())
+    print("内盒尺度变换", inner_box())
