@@ -1867,6 +1867,9 @@ def multiple_mixing(name, source, translation):
             raise ValueError("Operator square drawing differs")
     elif name.startswith("sections/"):
         source = mixing_words(source)
+        if [t.count("sigma-finite") for t in paragraphs(source)] != [
+                t.count(r"\ensuremath{\sigma} 有限") for t in paragraphs(translation)]:
+            raise ValueError("Mixing sigma-finiteness differs")
     elif name == "preamble.tex":
         for key in (r"\renewcommand{\P}", r"\DeclareMathOperator"):
             if [s for s in source.splitlines() if s.startswith(key)] != [
