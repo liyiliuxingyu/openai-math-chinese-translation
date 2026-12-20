@@ -189,6 +189,52 @@ def primitive_operator():
     return count
 
 
+def layer_weight():
+    """式 (7.11)。取 q 和 D 为 log 2 的整数倍，另核对平衡投影与导子的符号。"""
+    count = 0
+    for a, b, t in product(range(8), range(8), range(1, 11)):
+        for j in range(t + 1):
+            left = Q(1, 2**j)
+            right = Q(1, 2**(t-j))
+            p = Q(1, 2**t)
+            value = left**a * right**b
+            assert value == p**b * Q(2)**((b - a) * j) <= p**min(a, b)
+            if a == b:
+                assert value == p**a
+            derivative = -a * left * left**(a - 1) * right**b
+            derivative += b * left**a * right * right**(b - 1)
+            assert derivative == (b - a) * value
+            count += 1
+    return count
+
+
+def stable_conjugacy():
+    """式 (7.8)–(7.10)。常系数二次场，直接核对有理变换及其前九个非线性项。"""
+    count = 0
+    for h, v, coefficient, c in product((Q(1, 16), Q(1, 23), Q(1, 61)),
+                                        (Q(-1, 5), Q(0), Q(1, 7)), (-1, 0, 2), (-2, 1)):
+        a = v / h - coefficient * v - c * v**2
+        b = coefficient + 2 * c * v
+        diagonal = -1 + h * b
+        ratio = h * c / diagonal
+
+        def g(y):
+            return a + coefficient * y + c * y**2
+
+        assert -v + h * g(v) == 0
+        for u in (Q(-1, 4), Q(0), Q(2, 7)):
+            y = v + u / (1 - ratio * u)
+            derivative = 1 / (1 - ratio * u)**2
+            assert diagonal * u * derivative == -y + h * g(y)
+            assert (y - v) / (1 + ratio * (y - v)) == u
+        series = [v] + [ratio**j for j in range(10)]
+        for m in range(2, 11):
+            nonlinear = c * sum(series[j] * series[m-j] for j in range(1, m))
+            assert (m - 1) * diagonal * series[m] == h * nonlinear
+        count += 1
+    return count
+
+
 if __name__ == "__main__":
     print("带上限的对数间隙", capped_gap())
     print("实格扫掠中的逆速度", sweep())
@@ -200,3 +246,5 @@ if __name__ == "__main__":
     print("升格和厚度代换的 Schur 补", width_schur())
     print("非平衡项的高次尾部", charge_tail())
     print("原函数算子与共振项", primitive_operator())
+    print("端点层荷数与指数界", layer_weight())
+    print("稳定模型的二次场共轭", stable_conjugacy())
