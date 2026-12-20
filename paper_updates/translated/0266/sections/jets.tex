@@ -1,0 +1,230 @@
+\section{高斯输运与张量导数}
+\label{sec:jets}
+
+为证明定理~\ref{thm:primitive}，下一步要描述一种从高斯分布到辅助分布的输运。其速度将是梯度的条件均值。
+尽管原势函数只有二阶导数，利用非退化高斯分布取条件分布却使这个均值变得光滑。对于将槽位分成两组的每一种方式，
+我们都要把它的每个导数张量视为矩阵并给出界。这些界使得后续的张量缩并无须在每一步都引入一个维数因子。
+插值本身是~\citet[第~5.1 节、式~(5.5)--(5.6)]{albergo2025interpolants}中的高斯随机插值。
+我们使用其条件速度，并证明采样构造所需的张量估计。
+
+沿用第~\ref{sec:preliminaries}节中基本问题的记号，假设$l\le 1/2$，这对所有充分大的$d$都成立。
+对相互独立的$Z\sim\nu$和$N\sim N(0,I_d)$，令
+\[
+ a=1-\rho^2,\qquad Y=\rho Z+\sqrt a\,N,\qquad
+ \xi_\rho=\mathcal L(Y),\qquad 0\le\rho<1.
+\]
+写成$\xi_\rho(dy)=e^{-H_\rho(y)}\,dy$，其中归一化常数已纳入$H_\rho$，并定义
+\[
+ M_\rho(y)=\E[f(Z)\mid Y=y].
+\]
+我们采用由条件密度在每一点$y$处定义的版本。将其二次项配方可得
+\begin{equation}
+ \mathcal L(Z\mid Y=y)(dz)
+ \ \propto\
+ \exp\left(-\frac{|z-\rho y|^2}{2a}-F(x+rz)\right)dz.
+ \label{eq:conditional-tilt}
+\end{equation}
+作变量代换$z=\rho y+\sqrt a\,w$后，$M_\rho(y)$恰为以$x+r\rho y$为中心、尺度为$r\sqrt a$的基本均值。
+特别地，$M_0=u$。因此，这个条件均值是式~\eqref{eq:primitive-law}中已定义的问题在指定中心和较小正尺度下的新实例。
+这是一个关于密度的恒等式，如何通过有限次梯度查询对该均值求值仍是构造的一部分。
+
+\subsection{由 Poincaré 不等式得到累积量估计}
+
+关于经高斯平滑的对数凹势函数的相关导数与累积量估计，见~\citet[附录~C.2]{chen2026picard}。
+这里我们需要对每个张量的每种非平凡展开都给出界。下面直接由 Poincaré 不等式推导这种形式的界。
+
+给定张量$T\in(\R^D)^{\otimes n}$，将它的$n$个槽位分为两个非空集合$A$和$B$，便可将它视为矩阵。
+在$A$中的槽位上作缩并就定义了一个线性映射$(\R^D)^{\otimes |A|}\to(\R^D)^{\otimes |B|}$，
+其中两个张量空间都赋予欧几里得范数，即 Frobenius 范数。我们称这个矩阵的算子范数为\emph{二分范数}。等价地，
+它是$|T:(V\otimes W)|$关于系数张量$V,W$的上确界，这两个张量的 Frobenius 范数均不超过一，
+槽位分别属于$A,B$。冒号表示对所有配对槽位作缩并。给出$|T|_{\mathrm{split}}$的界，
+是指对每一种这样的划分都有该界。置换槽位只会置换这些范数。张量本身的 Frobenius 范数记作$|T|_F$。
+
+我们使用~\citet[第~2.3 节]{anshelevich2004appell}中描述的多元 Appell 多项式。
+它们的低阶导数期望为零，这一性质把 Poincaré 不等式与张量协方差界联系起来，
+见~\citet[命题~3.2 和定理~3.3]{adamczak2015concentration}和~\citet[第~4.2 节]{kothari2017agnostic}。
+我们给出直接的$L^2$论证，包括对多项式次数的依赖，然后利用含两组变量的对数来控制累积量张量的每一种二分。
+
+我们要使用 Poincaré 不等式的下述推论，包括将它用于分布在环境空间中未必有密度的随机向量。
+
+\Needspace{13\baselineskip} \begin{lemma}[所有二分下的累积量界]
+\label{lem:appell-cumulants}
+设$S$为$\R^D$中的随机向量，其矩母函数在零的某邻域内有限。假设存在$\beta\ge0$，使得
+\[
+ \Var(P(S))\le\beta\E|\nabla P(S)|^2
+\]
+对每个多项式$P$都成立，这里多项式定义在$\R^D$上。对每个整数$n\ge2$，
+将其累积量张量定义为$\kappa_n(S)=\left.\nabla_\theta^n\log\E e^{\theta\cdot S}\right|_{\theta=0}$。
+则存在绝对常数$C$，使得
+\[
+ |\kappa_n(S)|_{\mathrm{split}}
+ \le C^n n^{Cn}\beta^{n/2}
+\]
+对每种非平凡二分都成立。该常数既不依赖于$D$，也不依赖于$S$的均值。
+\end{lemma}
+
+\begin{proof}
+我们先对中心化的多项式张量证明一个与维数无关的协方差界，再由这些协方差恢复累积量。若$\beta=0$，
+将假设用于坐标函数可知$S$几乎必然为常量，故结论中的每个累积量都为零。所以可以假设$\beta>0$。
+
+用下式定义对称的 Appell 张量多项式：
+\[
+ P_j(s)=
+ \left.\nabla_\theta^j
+ \frac{\exp(\theta\cdot s)}{\E\exp(\theta\cdot S)}
+ \right|_{\theta=0}.
+\]
+对系数张量$T$，设其阶数为$j$，令$Q_T(s)=T:P_j(s)$，其中冒号表示对所有槽位作缩并。对生成函数关于$s$求导，
+相当于给它乘上若干份$\theta$。因此
+\[
+ \E\nabla^h Q_T(S)=0\quad(0\le h<j),\qquad
+ \nabla^j Q_T=j!\operatorname{Sym}(T).
+\]
+这里$\operatorname{Sym}(T)$是对所有槽位置换取的平均，
+故$|\operatorname{Sym}(T)|_F\le|T|_F$。
+对$\nabla^h Q_T$的每个分量应用 Poincaré 不等式再求和。从$h=0$到$h=j-1$逐次迭代，得到
+\begin{equation}
+ \E|T:P_j(S)|^2\le \beta^j(j!)^2|T|_F^2.
+ \label{eq:appell-l2}
+\end{equation}
+每次应用时仅用到上列 Poincaré 不等式中的一阶导数。
+
+特别地，若$T$和$V$的阶数分别为$j,k\ge1$，则
+\begin{equation}\label{eq:appell-covariance}
+ \left|\E\bigl[(T:P_j(S))(V:P_k(S))\bigr]\right|
+ \le\beta^{(j+k)/2}j!k!\,|T|_F|V|_F.
+\end{equation}
+这就是直接的协方差估计。这一估计适用于包括一维检验方向的乘积在内的任意系数张量，因而可以控制二分所得的矩阵。
+
+为了在从协方差转到累积量时保持指定的二分，考虑二元生成函数
+\[
+ \mathcal G(\theta,\omega)=
+ \frac{\E\exp((\theta+\omega)\cdot S)}
+ {\E\exp(\theta\cdot S)\,\E\exp(\omega\cdot S)}.
+\]
+分别作$j\ge1$阶的$\theta$偏导数和$k\ge1$阶的$\omega$偏导数，
+在$(0,0)$处的值为交叉矩张量$\E[P_j(S)\otimes P_k(S)]$。
+若把$\theta$的槽位与$\omega$的槽位分居两侧，则其算子范数至多为$\beta^{(j+k)/2}j!k!$，
+这是由式~\eqref{eq:appell-covariance}得到的。
+
+$\mathcal G(\theta,0)$与$\mathcal G(0,\omega)$均恒等于一。
+所以$\mathcal G-1$中的每个非零项都含有来自两组的变量。在形式恒等式
+\[
+ \log\mathcal G
+ =\sum_{m\ge1}\frac{(-1)^{m+1}}m(\mathcal G-1)^m,
+\]
+中，只有$m\le n$的项才可能对总阶为$n$的部分有所贡献。求导后所得的每个乘积，除两侧各自内部的置换外，
+都是上述交叉矩算子的张量积。因此其范数至多为各个范数的乘积。为估计系数总和，
+将$n$个带标号的求导槽位分配给至多$n$个有序的非空因子。这样的分配至多有$n^{n+1}$种，
+每种分配中各个阶乘的乘积至多为$n!$。增大一个绝对常数，即可用$C^n n^{Cn}$控制其总和。
+
+$\log\mathcal G$的混合导数正好是$\log\E\exp((\theta+\omega)\cdot S)$的相应导数，
+因为另外两个对数各自只含一组变量。这些导数就是累积量，而两组变量可以表示$n$个槽位的任意指定的非平凡二分。这就证明了所述结论。
+\end{proof}
+
+在条件密度中，$y$通过线性倾斜参数$\rho y/a$出现，
+所以每次对$M_\rho$关于$y$求导都会带来一个因子$\rho$。我们除去这些因子，以便给出在$\rho=0$处仍有意义的界。
+
+\Needspace{19\baselineskip} \begin{proposition}[高斯喷射的界]
+\label{prop:gaussian-jets}
+在上述假设下，特别是当$l\le1/2$时，对每个整数$q\ge1$定义
+\[
+ U_q(\rho,y)=\rho^{-q}\nabla^q M_\rho(y)\qquad(\rho>0).
+\]
+这些张量在$\rho=0$处有光滑延拓。存在绝对常数$C$，使对所有$0\le\rho<1$、$y\in\R^d$及每种二分均有
+\begin{equation}
+ |U_q(\rho,y)|_{\mathrm{split}}
+ \le C^q q^{Cq}L(\sqrt a)^{-(q-1)}.
+ \label{eq:jets}
+\end{equation}
+这里和下文均将向量输出槽位计入张量的槽位。该常数关于维数、基本问题及其中心和尺度以及求导阶数$q$均一致。
+此外，$DM_\rho$与$U_1$都是对称的，且
+\begin{equation}
+ \nabla H_\rho(y)=y+r\rho M_\rho(y),\qquad
+ \|\nabla^2H_\rho\|_{\op}\le C.
+ \label{eq:interpolation-score}
+\end{equation}
+对$j\ge1$，张量$\nabla^j\nabla^2 H_\rho$的每种二分所对应的范数都以下式为上界：
+\begin{equation}
+ C^{j+1}(j+1)^{C(j+1)}(\sqrt a)^{-j}.
+ \label{eq:score-derivatives}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+式~\eqref{eq:conditional-tilt}中的条件势函数的黑塞矩阵介于$(a^{-1}-l)I$和$(a^{-1}+l)I$之间。
+由引理~\ref{lem:convex-preliminaries}，其 Poincaré 常数至多为$Ca$。在该条件分布下，
+映射
+\[
+ z\longmapsto S(z)=(z,f(z)/L)
+\]
+的导数范数至多为$\sqrt2$，因为$f$是$L$-Lipschitz 的。拉回环境空间中的检验函数，
+可知$S$的分布即使可能是奇异的，也满足常数为$Ca$的 Poincaré 不等式。每个线性泛函在此分布下都有指数矩，
+这是因为$f$至多呈线性增长，而条件分布有高斯尾界。故可应用引理~\ref{lem:appell-cumulants}。
+这样反复使用 Poincaré 不等式无须反复对$f$求导。每次应用时都拉回环境空间中一个新的多项式，而且只用到$Df$。
+
+在条件密度中，$z$的线性倾斜参数为$\rho y/a$。对期望关于线性倾斜参数反复求导，得到联合累积量。写成坐标形式即
+\begin{equation}
+ (U_q)_{i,k_1,\ldots,k_q}
+ =a^{-q}\operatorname{cum}
+       (f_i(Z),Z_{k_1},\ldots,Z_{k_q}\mid Y=y).
+ \label{eq:jet-cumulant}
+\end{equation}
+也可引入一个与$f_i$耦合的辅助参数，直接对条件矩母函数的对数求导来验证这一点。
+将$S$的累积量限制在一个$f/L$坐标和$q$个普通坐标上。
+引理~\ref{lem:appell-cumulants}给出因子$L a^{(q+1)/2}$，
+再乘上前面的因子$a^{-q}$便得式~\eqref{eq:jets}。
+
+对这里用到的所有条件积分，作为$(\rho,y)$的函数，它们在$\rho<1$时都是光滑的。对密度求导即可看出这一点：
+在参数的紧集上，每次求导都会引入一个多项式，所得被积函数有可积的高斯型控制函数。
+式~\eqref{eq:jet-cumulant}给出了零点处的光滑延拓，无须除以$\rho$。为后面的分部积分，
+我们记下一个稍强的正则性事实。在$\rho<1$内的每个紧区间上，任意固定阶的条件矩关于$y$至多呈多项式增长。事实上，
+条件众数满足
+\[
+ z_0=\rho y-ar g(x+rz_0),
+\]
+故$|z_0|\le C(|y|+r|g(x)|)$。利用条件势函数黑塞矩阵的上、下界，
+可在这个众数附近将密度和归一化积分与高斯积分比较。这就证明了所述的矩增长性质。同一论证也适用于条件积分的时间导数。
+为论证此处的正则性，允许常数依赖于维数，并不影响上面各个定量估计关于维数的一致性。
+
+条件分部积分给出$\E[Z\mid Y=y]=\rho y-arM_\rho(y)$。再对边缘密度求导，
+就得到式~\eqref{eq:interpolation-score}中的第一个恒等式。当$\rho>0$时，
+由此可知$DM_\rho$对称，因而$U_1$也对称。零点处的结论由连续性得到。
+对该恒等式求导并结合式~\eqref{eq:jets}，
+便得到黑塞矩阵有界及式~\eqref{eq:score-derivatives}。特别地，这些结论仅用到原有的$C^2$正则性，
+即$F$所具有的正则性。
+\end{proof}
+
+\subsection{输运方程}
+
+\begin{proposition}[概率输运]
+\label{prop:transport}
+常微分方程
+\begin{equation}
+ \frac{dY_\rho}{d\rho}=-rM_\rho(Y_\rho)
+ \label{eq:transport}
+\end{equation}
+将$\xi_0=N(0,I_d)$输运到$\xi_\rho$，这对每个$\rho<1$都成立。
+速度关于空间变量全局满足常数为$Cl$的 Lipschitz 条件。在概率时间的每个紧区间上，它沿两个方向都有光滑的流。
+\end{proposition}
+
+\begin{proof}
+对定义$\xi_\rho$所用的随机插值，有
+\[
+ \frac{d}{d\rho}(\rho Z+\sqrt a\,N)
+ =\frac{Z-\rho Y}{a}.
+\]
+由前面的条件分部积分恒等式，这个导数的条件均值为$-rM_\rho(Y)$。所以对紧支集光滑函数$\phi$，有
+\[
+ \frac{d}{d\rho}\int\phi\,d\xi_\rho
+ =-r\int M_\rho\cdot\nabla\phi\,d\xi_\rho.
+\]
+另一方面，在式~\eqref{eq:jets}中取$q=1$可得$r\|DM_\rho\|_{\op}\le Cl$。
+速度至多呈线性增长，所以相应的光滑常微分方程在$\rho<1$内的每个紧区间上都具有在全空间定义的流及其逆。为确定推前分布，
+固定一个光滑的紧支集终端检验函数，沿此流反向输运它。输运所得检验函数的物质导数为零。由线性增长界，
+这些函数的支集在该区间上均处于某个有界集合内。于是由上一个展示式可知，其在$\xi_\rho$下的期望为常数，
+从而证明了关于推前的断言。
+\end{proof}
+
+高斯插值已给出空间光滑性。余下的分析难点在于控制\emph{沿着}输运的反复求导，
+同时使向量输出只需付出一个$\sqrt d$因子的代价。下一节就来建立这样的控制。

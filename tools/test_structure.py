@@ -1115,5 +1115,34 @@ class OneTape(unittest.TestCase):
                 one_tape_schedule(a, wrong)
 
 
+class Sampling(unittest.TestCase):
+    def test_locators(self):
+        from logconcave import compare
+        a = r"\citep[Theorem~1.1 and Corollary~1.4]{a}"
+        b = r"\citep[定理~1.1 和推论~1.4]{a}"
+        compare(a, b)
+        for x in ("1.1", "推论", "a", "p"):
+            with self.assertRaises(ValueError):
+                compare(a, b.replace(x, "x"))
+
+    def test_picture(self):
+        from logconcave import compare
+        a = r"\begin{tikzpicture}\draw[dashed] (a)--node[below] {supplies center} (b);\end{tikzpicture}"
+        b = a.replace("supplies center", "提供中心")
+        compare(a, b)
+        for x in ("dashed", "中心", "below", "(a)"):
+            with self.assertRaises(ValueError):
+                compare(a, b.replace(x, ""))
+
+    def test_children(self):
+        from logconcave import compare
+        a = r"\text{term of }E_f\text{ in an }\mathsf S\text{ parent}"
+        b = r"\mathsf S\text{ 型父例程中 }E_f\text{ 的项}"
+        compare(a, b)
+        for x in ("父", "S", "E_f"):
+            with self.assertRaises(ValueError):
+                compare(a, b.replace(x, "X"))
+
+
 if __name__ == "__main__":
     unittest.main()
