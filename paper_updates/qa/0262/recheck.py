@@ -1,4 +1,4 @@
-"""第 1–8 节的小规模例检。仅检验列出的有限情形，不验证渐近结论。"""
+"""第 1–10 节的小规模例检。仅检验列出的有限情形，不验证渐近结论。"""
 from itertools import product
 from fractions import Fraction
 from math import prod
@@ -239,7 +239,6 @@ def clipped_mean():
     return trials
 
 
-
 def boolean_difference():
     # 三比特上的全部布尔函数。由取值反演多重线性系数，再比较所有平移差的次数。
     points = range(8)
@@ -366,6 +365,94 @@ def bilinear_tables():
     return checks
 
 
+def clipped_arithmetic():
+    # 第 9 节，用有理数复核精细直接误差界的理想恒等式，另查任意 p,n 时的粗界。
+    zero, one = Fraction(0), Fraction(1)
+    xx = [Fraction(i, 16) for i in range(17)]
+    ts = [Fraction(i, 8) for i in range(1, 9)]
+    sums = []
+    for k in range(17):
+        x = [one]*k + [zero]*(16-k)
+        a = zero
+        for v in x:
+            a = min(one, a+v/16)
+        assert 3*a-1 == sum(3*v-1 for v in x)/16
+        sums.append(a)
+    checks = exact = 0
+    for a, t, p, n in product(sums, ts, xx, xx):
+        h = max(min(a+t*p, one)-t*n, zero)
+        checks += 1
+        assert abs(h-a) <= 2*t
+        if p*n == 0:
+            assert 3*h-1 == min(2, max(-1, 3*a-1+3*t*(p-n)))
+            exact += 1
+    return checks, exact
+
+
+def chord_bound():
+    # 对长度 4 的三个二元字，清除平方距离中的分母 4·16²。
+    checks = 0
+    for a, b, c in product(range(16), repeat=3):
+        unequal = (a ^ b).bit_count()
+        for s in range(17):
+            dist = sum(((16-s)*((a >> j) & 1)+s*((b >> j) & 1)
+                        -16*((c >> j) & 1))**2 for j in range(4))
+            assert dist >= min(s, 16-s)**2*unequal
+            checks += 1
+    return checks
+
+
+def vertical():
+    # 第 10 节。m=2，H_* 为零。前一块取 (x,x)，第四块取 (μ-y,μ+y)，
+    # 另外两块为零。在竖直段处 T=-e。以 (向上系数，向内系数) 表示场。
+    tau = Fraction(1, 4096)
+    beta = tau/4
+    radii = [tau*j/16 for j in range(65)] + [Fraction(i, 8) for i in range(1, 17)]
+    means = {Fraction(i, 16) for i in range(8, 33)} | {2-tau/16}
+    directions = ((0, 1, 1), (3, 4, 5), (4, 3, 5), (1, 0, 1))
+    count = clipped = 0
+    for r, mu, (u, z, d) in product(radii, sorted(means), directions):
+        x, y = r*u/d, r*z/d
+        assert x*x+y*y == r*r
+        if mu+y > 2 or mu-y < -1:
+            continue
+        h = min(1, 2*mu-1)
+        # 直接用 Φ 的四段定义，在公共边界上同时取两边。
+        phi = []
+        if r <= tau:
+            phi.append((r/tau-1, 1/tau))
+        if tau <= r <= 2*tau:
+            phi.append((r/tau-1, (2*tau-r)/(tau*r)))
+        if 2*tau <= r <= 3*tau:
+            phi.append(((3*tau-r)/tau+(r-2*tau)/tau, 0))
+        if r >= 3*tau:
+            phi.append((1, 0))
+        assert len(set(phi)) == 1
+        b, w = phi[0]
+        w += h
+        # 独立按外部的系数表计算。
+        expected = (1/tau if r <= tau else (2/r-1/tau if r <= 2*tau else 0))
+        assert (b, w) == (min(1, r/tau-1), expected+h)
+        assert abs(b) <= 1 and 0 <= w <= 1/tau+1 and 2*(b*b+w*w*r*r) >= 1
+        if mu == Fraction(1, 2):
+            assert (b, w) == phi[0]
+        if mu == 2 and not r:
+            assert b == -1
+        # 按实际分量作截断，检查这一组参数在外部情形的证明中相应的下界。
+        def motion(v, speed):
+            return min(2, max(-1, v+beta*speed))-v
+        horizontal = motion(x, -w*x)
+        lower = motion(mu-y, b+w*y)
+        upper = motion(mu+y, b-w*y)
+        norm2 = horizontal**2 + (lower**2+upper**2)/2
+        assert horizontal == -beta*w*x
+        assert norm2 >= (beta*tau/4)**2
+        clipped += (upper != beta*(b-w*y) or lower != beta*(b+w*y))
+        count += 1
+    assert clipped > 0
+    return count, clipped
+
+
 if __name__ == '__main__':
     print('gate comparisons:', thresholds())
     print('instances, vertices, directed edges, sinks:', endpoints())
@@ -379,3 +466,7 @@ if __name__ == '__main__':
     print('stack entries:', projection_stacks())
     print('coefficient contractions:', line_masks())
     print('bilinear splits:', bilinear_tables())
+    print('coarse and fine clipped arithmetic:', clipped_arithmetic())
+    print('binary chord bounds:', chord_bound())
+    print('vertical samples, with clipping:', vertical())
+
