@@ -1,7 +1,11 @@
-import OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Spec.SmoothStalkCriterion
-import OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Affine.SmoothFiberAlgebra
--- 中文注释副本。仅翻译注释，程序与证明沿用 openai/math@0a7d702。
+module
+-- 中文注释副本。仅翻译注释，程序与证明沿用 openai/math@25d68c0。
+public import OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Spec.SmoothStalkCriterion
+public import OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Affine.SmoothFiberAlgebra
+
 /-! # 光滑纤维判据 -/
+
+public section
 
 namespace OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Affine.SmoothFiberCriterion
 
