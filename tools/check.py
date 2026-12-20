@@ -151,7 +151,7 @@ def check_draft(plan):
             repair(tmp/"test/main.pdf",tmp/"copyable.pdf")
         if a != b or (len(a[0]),len(a[1])) != (spec["numbered_labels"],spec["bibcite_count"]):
             raise ValueError("在译稿标签、编号或引文变化")
-        print(f"在译 {n}，{len(spec['pending'])} 节仅以英文原文试编，不计入全文。")
+        print(f"在译 {n}，{len(spec['pending'])} 个未译模块仅以英文原文试编，不计入全文。")
 
 def compare_printed_source(original, rebuilt, translation, *, numbered=0):
     """Check releases with title-linked citations against the actual upstream PDF."""

@@ -1817,6 +1817,70 @@ def report_inputs(original, en):
     return parts
 
 
+def standard_words(s):
+    """0279. Formula annotations, citation locators and labels on all three diagrams."""
+    for en, zh in (
+        (r"\text{at the initial point}", r"\text{在初始点处}"),
+        (r"\text{selected}", r"\text{选取的球}"),
+        (r"\text{near }0", r"\text{在 }0\text{ 附近}"),
+        (r"\text{ for every sufficiently large }", r"\text{ 对每个充分大的 }"),
+        (r"\text{ for all }", r"\text{ 对所有 }"),
+        (r"\text{two rays}", r"\text{两条射线}"),
+        (r"\text{for every }", r"\text{对每个 }"),
+        (r"\hbox{satisfies}", r"\hbox{满足}"),
+        (r"\hbox{at every cosine zero.}", r"\hbox{在余弦函数的每个零点处成立。}"),
+        (r"\hbox{uniformly on }[-1,1]", r"\hbox{在 }[-1,1]\hbox{ 上一致成立}"),
+        (r"n\text{ a power of }2", r"n\text{ 为 }2\text{ 的幂}"),
+        (r"\hbox{on }F", r"\hbox{在 }F\hbox{ 上}"),
+        (r"\hbox{vaguely on }\mathcal U", r"\hbox{在 }\mathcal U\hbox{ 上模糊收敛}"),
+        ("[Section~2.2]", "[第~2.2 节]"),
+        ("[Conjecture~0.4]", "[猜想~0.4]"),
+        ("[Theorem~5.1]", "[定理~5.1]"),
+        ("[Theorems~3.3--3.4]", "[定理~3.3--3.4]"),
+        ("[Section~2.2, Definition~2.10]", "[第~2.2 节，定义~2.10]"),
+        ("{left endpoint}", "{左端点}"),
+        ("{right endpoint}", "{右端点}"),
+        ("{a matched pair: ", "{一对匹配指标，"),
+        # Give the two translated labels clearance from the frame and the dashed guide.
+        ("[above,leafblue] at (3.18,4.32)", "[above,leafblue,yshift=3pt] at (3.18,4.32)"),
+        ("[above,sweeporange] at (5.74,3.25)",
+         "[above,sweeporange,xshift=-5pt,yshift=2pt,fill=white,inner sep=1pt] at (5.74,3.25)"),
+        ("{forward $Q$-level}", "{正向 $Q$ 等值线}"),
+        ("{backward $F$-levels}", "{反向 $F$ 等值线}"),
+        ("{No unit ray}", "{没有单位速射线}"),
+        ("{One unit ray}", "{一条单位速射线}"),
+        ("{Two unit rays}", "{两条单位速射线}"),
+        ("{all secants have speed ", "{所有割线的速度 "),
+        ("{unit speed}", "{单位速度}"),
+        ("{slow half-line}", "{慢速半直线}"),
+    ):
+        s = s.replace(en, zh)
+    return s
+
+
+def standard_map(name, source, translation):
+    """0279. Preserve the sequence within paragraphs and the labelled diagrams."""
+    from limit_cycles import events
+    if name == "paper.tex":
+        for key in (r"\newcommand", r"\DeclareMathOperator", r"\numberwithin"):
+            if [s for s in source.splitlines() if s.startswith(key)] != [
+                    s for s in translation.splitlines() if s.startswith(key)]:
+                raise ValueError("Standard map macro or counter differs")
+        return source
+    if not name.startswith(("sections/", "figures/")):
+        return source
+    source = standard_words(source)
+    if TIKZ.findall(source) != TIKZ.findall(translation):
+        raise ValueError("Standard map diagram or label differs")
+    if [events(t) for t in paragraphs(source)] != [events(t) for t in paragraphs(translation)]:
+        raise ValueError("Standard map formula, reference or environment sequence differs")
+    for mark in (r"\emph{", r"\paragraph{", r"\subsection*{"):
+        if [t.count(mark) for t in paragraphs(source)] != [
+                t.count(mark) for t in paragraphs(translation)]:
+            raise ValueError("Standard map paragraph heading or emphasis differs")
+    return source
+
+
 def mixing_words(s):
     """0278. Translate the locators and the text within the displayed equations."""
     for en, zh in (
@@ -2055,6 +2119,11 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"sections/cancellation.tex", "sections/local-scarcity.tex", "figures/bridge-sweep.tex"} <= en:
+            try:
+                a = standard_map(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"sections/03-arrays.tex", "sections/04-operators.tex", "figures/operator-square.tex"} <= en:
             try:
                 a = multiple_mixing(name, a, b)

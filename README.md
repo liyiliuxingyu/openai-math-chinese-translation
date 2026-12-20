@@ -6,7 +6,7 @@ OpenAI math 中文全译工程与 Dot 对话全部续作工程文件，含原稿
 
 [第 113–263、266–272、275–278 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [756 篇逐篇状态及单列旧稿](paper_updates/catalogue-756.csv) · [最新接续位置](paper_updates/progress.json)
 
-第 001–263、266–272、275–278 篇已译完，共 274 篇。合订本共 11,670 页。最新单行本为[第 278 篇《单个变换的 Rokhlin 多重混合问题》](paper_updates/output/278_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 482 篇，其中第 264–265、273–274 篇暂未翻译。另列旧稿《VP 与 VNP 不同》。下一篇为[第 279 篇《大参数下标准映射的正度量熵》](paper_updates/next-279.json)。
+第 001–263、266–272、275–278 篇已译完，共 274 篇。合订本共 11,670 页。最新单行本为[第 278 篇《单个变换的 Rokhlin 多重混合问题》](paper_updates/output/278_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 482 篇，其中第 264–265、273–274 篇暂未翻译。另列旧稿《VP 与 VNP 不同》。[第 279 篇《大参数下标准映射的正度量熵》在译稿](paper_updates/translated/0279/)已译完第 1–4 节，第 5 节从原稿第 1 行开始，未计入完成篇数。
 
 [统一术语表](paper_updates/glossary.tsv) · [检查和恢复](MAINTENANCE.md) · [已发布的版本](https://github.com/liyiliuxingyu/openai-math-chinese-translation/releases)
 
