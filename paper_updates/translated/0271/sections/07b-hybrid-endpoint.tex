@@ -1,0 +1,78 @@
+\subsection{混合比较中的停止与终止信息量}
+\label{subsec:r-hybrid-application}
+
+下面将取平均后的块估计同共用的停止化归结合起来。我们需要一个终止信息量的界，对取平均时涉及的所有辅助行数都一致成立。
+
+\Needspace{6\baselineskip} \begin{lemma}[成功的终止状态中的信息量]
+\label{rhyb:terminal}
+ 设 \(V\) 为补齐后的最终状态，其单位向量输出在均匀先验下达到角精度要求的成功概率至少为 \(2/3\)，
+这里 \(0<\epsilon\le1/10\)。对每个 \(k_0\le k\le k_1\)，有
+\begin{equation}\label{rhyb:terminal-information}
+ J_k(V)\ge\frac{d-k-1}{14}\log\frac1{5\epsilon}-\log2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 对每个 \(k_0\le k\le k_1\)，辅助矩阵的行数为 \(k\le d/2\)。因此，取 \(\rho=2/5\)，
+由式~\eqref{eq:r-residual-markov} 得到
+\[
+ \Pr\{R<2/5\}\le\frac{k/d}{1-4/25}\le\frac{25}{42}.
+\]
+成功概率至少为 \(2/3\)，且 \(2/3-25/42=1/14\)。
+现在由引理~\ref{lem:r-residual-terminal} 即得式~\eqref{rhyb:terminal-information}，
+因为 \(\rho/(2\epsilon)=1/(5\epsilon)\)。当 \(\epsilon\le1/10\) 时，
+该引理的半径条件成立。
+\end{proof}
+
+\Needspace{6\baselineskip} \begin{theorem}[由混合投影得到的精度下界]
+\label{rhyb:conclusion}
+ 设 \(M(d)\) 为满足 \(M(d)=o(d^2)\) 的非负整数序列，
+且 \(0<\epsilon(d)\le1/10\)。对每个 \(d\)，
+考察定义~\ref{def:r-streaming-model} 中的一个学习器，存储量上界为 \(M(d)\)，
+精度为 \(\epsilon(d)\)，确定的时限为 \(T(d)\ge0\)，先验为 \(S^{d-1}\) 上的均匀分布。若
+\[
+ \mathbb P\{\angle(\widehat S,S)\le\epsilon(d)\}\ge\frac23,
+\]
+则有下界
+\[
+ T(d)\ge c\,d\log\frac1{\epsilon(d)}
+\]
+该式对一切充分大的 \(d\) 成立。常数 \(c>0\) 为绝对常数，维数阈值可以依赖于存储量序列。
+\end{theorem}
+
+\begin{proof}
+ 对原先联合可测的试验应用引理~\ref{lem:r-seed-reduction}，取 \(p_0=2/3\)。
+固定一个满足式~\eqref{eq:r-seed-factorization} 的种子，
+使在此条件下均匀先验试验的成功概率至少为 \(2/3\)，保留相应的初始状态条件分布，
+然后应用引理~\ref{lem:r-borel-kernels}。固定种子后的联合试验、状态数上界及时限均保持不变。
+
+置 \(b=\log(1/\epsilon)\)。在满足 \(T>db\) 的维数下结论已经成立。对其余各维数，
+由引理~\ref{lem:r-stopping-reduction} 可补齐计算过程，
+使其具有 \(W=(T+2)2^M\) 个状态，且 \(B=\log W=o(d^2)\)，
+故从某一维数起有 \(B\le d^2\)。将补齐后的计算过程分成每块含 \(h_0\) 次观测的若干块，必要时最后一块可以较短。
+补齐后的初始状态 \(\overline U_0\) 与 \(S\) 独立，
+而辅助矩阵与有序对 \((S,\overline U_0)\) 独立。
+因此 \(J_k(\overline U_0)=0\) 对每个 \(k\) 都成立，且相应的平均信息势为零。
+由命题~\ref{rhyb:block} 得到
+\[
+ \overline J(V_{\rm final})
+ \le Cd\left\lceil\frac{T}{h_0}\right\rceil
+ \le C'(T+d)\le C''T.
+\]
+最后一个不等式使用了另行得到的界 \(T>d/4\)，见引理~\ref{lem:r-stopping-reduction}。因此，
+它也适用于最后一块较短的情形。
+
+引理~\ref{rhyb:terminal} 对平均式中的每个 \(k\) 都给出反向的界。
+由于 \(k\le d/2\) 且 \(b\ge\log10\)，有
+\[
+ \log\frac1{5\epsilon}=b-\log5
+ \ge\frac{\log2}{\log10}\,b.
+\]
+因此，式~\eqref{rhyb:terminal-information} 的右边至少为 \(c'db\)，
+这在 \(d\) 充分大时对所有允许的精度一致成立。比较这两个界即可证明 \(T\ge cdb\)。
+满足 \(T>db\) 的维数前面已处理。
+\end{proof}
+
+若学习器对每个单位信号都以至少 \(2/3\) 的概率成功，则它也满足均匀先验假设，故定理适用于这一最坏信号保证。
+证明开头利用联合独立性所作的化归已涵盖共享种子的情形，并保留了使用新随机量的转移核和输出核。证明使用精确标签，不要求转移具有线性，
+也不限制转移内部的计算精度。

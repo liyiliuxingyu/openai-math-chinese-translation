@@ -1,0 +1,93 @@
+\subsection{有限高斯纤维测度下的比较}
+\label{subsec:r-fiber-application}
+
+我们将命题~\ref{rfib:block} 用于定义~\ref{def:r-streaming-model}，
+并沿用其中的公共记号 \(\Xi,U_0,(X_t)_{t\ge1}\)。这种方法在选定种子后还固定其余的随机量，
+因此在终止时计数所用的是一个确定性解码器。
+
+\Needspace{6\baselineskip} \begin{corollary}[球面均匀分布下的样本量下界]
+\label{rfib:streaming}
+ 设 \(M(d)\ge0\) 取整数值且满足 \(M(d)=o(d^2)\)，
+又设 \(0<\epsilon(d)\le1/10\)。
+假设定义~\ref{def:r-streaming-model} 中的学习器在 \(S\sim\sigma\) 时满足
+\[
+ \Pr\{\arccos\langle\widehat S,S\rangle\le\epsilon(d)\}\ge2/3,
+\]
+其中概率计入了信号、各行和学习器的随机性。则
+\[
+ T(d)\ge c\,d\log(1/\epsilon(d))
+\]
+其中 \(c>0\) 为绝对常数，且不等式对一切充分大的 \(d\) 成立。维数阈值可以依赖于存储量序列。
+\end{corollary}
+
+\begin{proof}
+ 对原先联合可测的均匀先验试验应用引理~\ref{lem:r-seed-reduction}，取 \(p_0=2/3\)。
+固定一个种子 \(\xi\)，使式~\eqref{eq:r-seed-factorization} 成立且条件成功概率至少为 \(2/3\)，
+并保留相应的初始状态条件分布。然后在该固定种子试验中应用引理~\ref{lem:r-borel-kernels}。特别地，
+在构造式~\eqref{rfib:routing} 和有限测度 \(Q\) 之前，已固定所有转移函数的全局 Borel 延拓。
+两点恒等式适用于这些 Borel 函数，无须将实际观测分布下的零测集当作垂直方向上的行分布的零测集。
+
+在此固定种子试验的一个乘积扩张上，选取由相互独立的均匀随机变量组成的数组 \(\mathcal R\)。
+其中包括 \(R_t\)（\(0\le t\le T\)）以及 \(R^{\mathrm{out}}_{t,j}\)（\(0\le t\le T\)，\(1\le j\le2^M\)）。
+选取时使整个数组独立于 \((U_0,S,(X_t)_{t\ge1})\)。于是，
+由分解式~\eqref{eq:r-seed-factorization} 可知，
+给定种子后的完整选择向量 \((U_0,\mathcal R)\) 独立于 \((S,(X_t)_{t\ge1})\)。
+
+对每个有限状态字母表，用编号 \(j\le2^M\) 枚举其元素。在第一个样本之前用 \(R_0\) 作出是否停止的选择。
+在时刻 \(t\ge1\)，用 \(R_t\) 通过相应的有限概率向量的逆分布函数，实现下一状态和是否停止的联合选择。
+用 \(R^{\mathrm{out}}_{t,j}\) 实现由停止序号和终止状态组成的二元组 \((t,j)\) 处的单位向量输出核。
+对于标准 Borel 球面上的概率核，将球面映到 \([0,1]\) 的一个 Borel 子集，再用逆分布函数，
+就可以选取 Borel 可测的这种实现。所得固定种子试验联合可测，且具有与 Borel 学习器相同的条件分布。
+
+它的成功概率对 \((U_0,\mathcal R)\) 取平均后至少为 \(2/3\)。
+由 Fubini 定理和平均法可得一个完整的实现，使均匀先验下的成功概率至少为 \(3/5\)。固定这一实现。
+现在初始状态、全部转移和停止规则以及全部终止输出都是确定的。由完整选择向量的独立性，信号和全部行的联合分布保持不变。因此，
+在作任何状态比较之前，已固定包括种子和初始化在内的完整向量 \((\xi,U_0,\mathcal R)\)。
+其中未使用的分量不会增加学习器的持久状态。
+
+置 \(X_*=d\log(1/\epsilon)\)，限于 \(T<X_*\) 的情形。
+将引理~\ref{lem:r-stopping-reduction} 用于上述成功概率至少为 \(3/5\) 的固定解码器。
+由其输出计数得到
+\begin{equation}\label{rfib:output-count}
+ (d-1)\log(1/\epsilon)
+ \le M\log2+\log(T+1)+\log(5/3).
+\end{equation}
+共用的短时限估计给出 \(X_*=O(M+1)\)，而补齐后的吸收状态的宽度有如下上界及相应的对数估计
+\begin{equation}\label{rfib:width}
+ \begin{aligned}
+ N&=(T+2)2^M,\\
+ \log N&\le M\log2+\log(X_*+2)=O(M+1)\le d^2
+ \end{aligned}
+\end{equation}
+这些关系在 \(d\) 充分大时成立。补齐后的解码器是此状态的函数，停止后生成的行仍为新行。
+
+再补齐至 \(\lceil T/n\rceil\) 个完整的 \(n\) 行块。每个块的行矩阵均独立于由信号和旧状态组成的有序对，
+而标签仍然精确。完全固定随机量后，补齐后的初始状态是确定的，因此其信息势为零。迭代应用命题~\ref{rfib:block}，
+对于补齐后的最终状态 \(F\) 得到
+\begin{equation}\label{rfib:iteration}
+ \Phi(F)\le Kd\lceil T/n\rceil.
+\end{equation}
+为求下界，使用独立的 \(k\) 行矩阵，即 \(\Phi(F)\) 中的矩阵。由式~\eqref{eq:r-residual-markov} 得到
+\[
+ \Pr\{R<1/2\}\le\frac{4k}{3d}\le\frac49.
+\]
+固定解码器的成功概率至少为 \(3/5\)。应用引理~\ref{lem:r-residual-terminal}，
+取 \(p=3/5\)、\(\rho=1/2\) 和 \(\eta=4/9\)，并记 \(p_0=3/5-4/9>0\)。由此得到
+\begin{align}
+ \Phi(F)
+ &\ge p_0(d-k-1)\log(1/(4\epsilon))-\log2 \notag\\
+ &\ge c\,d\log(1/\epsilon)                              \label{rfib:terminal}
+\end{align}
+其中 \(d\) 充分大。常数是绝对的，因为 \(d-k-1\ge d/2\)，
+且在所述精度范围内有 \(\log(1/(4\epsilon))\ge
+ (1-\log4/\log10)\log(1/\epsilon)\)。
+
+最后，由引理~\ref{lem:r-stopping-reduction} 可知 \(T>d/4\ge n\)，
+这也排除了 \(T=0\) 的情形。于是 \(\lceil T/n\rceil\le2T/n\)，
+且 \(d/n\) 在 \(d\) 充分大时有绝对上界。
+因此式~\eqref{rfib:iteration} 给出的上界为 \(O(T)\)。
+将它与式~\eqref{rfib:terminal} 结合即证得推论。
+\end{proof}
+
+若学习器对每个固定信号达到角精度要求的成功概率都至少为 \(2/3\)，则在球面均匀分布下对这一保证取平均，
+就得到推论~\ref{rfib:streaming} 的假设。因此，在所述最坏信号假设下，同一推论给出相同的下界。

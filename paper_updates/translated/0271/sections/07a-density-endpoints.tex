@@ -1,0 +1,108 @@
+\subsection{密度层级比较}
+\label{rlevels:endpoints}
+
+我们把两项比较都用于定义~\ref{def:r-streaming-model}。
+假设原均匀先验试验中达到角精度要求的成功概率至少为 \(2/3\)，
+且 \(0<\epsilon\le1/10\)、\(M=M(d)=o(d^2)\)。用 \(T\) 表示其确定的有限时限。
+置 \(L=\log(1/\epsilon)\ge\log10\)。若先假定对最坏信号成功概率也至少为 \(2/3\)，
+则通过积分可推出这个均匀先验下的假设。
+
+对原先联合可测的试验应用引理~\ref{lem:r-seed-reduction}，取 \(p_0=2/3\)。
+固定一个种子 \(\xi\)，使式~\eqref{eq:r-seed-factorization} 成立且条件成功概率至少为 \(2/3\)，
+保留 \(\mathcal L(U_0\mid\Xi=\xi)\)，
+然后应用引理~\ref{lem:r-borel-kernels}。这些化归保持固定种子、均匀先验下的联合分布，
+并保持状态数上界及时限。本小节关于学习器的所有陈述都针对这一试验。我们将证明 \(T\ge c dL\)，
+其中 \(c>0\) 为绝对常数，且该式在一切充分大的维数下成立。维数阈值可以依赖于存储量序列。
+
+为叙述完整起见，将式~\eqref{rlevels:binary-kl} 用于信号与输出的乘积分布下的成功事件，
+结合引理~\ref{lem:r-caps}，可得无条件下界
+\begin{equation}\label{rlevels:output-information}
+ I(S;\widehat S)\ge\tfrac23(d-1)L-\log2.
+\end{equation}
+
+限于 \(T<dL\) 的情形。引理~\ref{lem:r-stopping-reduction} 给出了补齐后具有吸收性的状态、只依赖于状态的终止输出、独立于数据的初始状态 \(\overline U_0\) 以及未来的新块。
+特别地，由其中的时钟界可得
+\begin{equation}\label{rlevels:clock}
+ L\le C\frac{M+1+\log d}{d},\qquad T=O(M+d),\qquad
+ H_*:=M\log2+\log(T+2)=o(d^2).
+\end{equation}
+该引理还给出
+\begin{equation}\label{rlevels:linear}
+ T>d/4.
+\end{equation}
+
+下面两项比较都使用这一补齐后的学习器。它们各自所用的辅助矩阵和块长仍然不同。
+
+对单层比较，回到式~\eqref{rlevels:one-parameters}，
+使用 \(B_{\mathrm{one}}=\lceil T/k\rceil\) 个补齐后的块。对其中一块，
+令 \(Z\) 和 \(U\) 分别为进入和离开时的状态。接下来的矩阵 \(X\) 独立于有序对 \((S,Z)\)。
+抽取 \(B\)，使之独立于 \((S,Z,X,U)\)，并置 \(G=(X;B)\)，
+与命题~\ref{rlevels:one-comparison} 中一样。给定 \((G,GS)\) 后，
+整个块的数据 \((X,XS)\) 均为已知。此时从 \(Z\) 到 \(U\) 的转移核不再依赖于 \(S\)。
+由条件数据处理不等式得到
+\[
+ \widetilde{\mathcal D}(U)
+ \le I_{\mathrm{act}}(S;Z\mid G,GS)=\mathcal D(Z),
+\]
+其中等式利用了 \(G\) 与 \((S,Z)\) 的独立性。
+由式~\eqref{rlevels:clock} 可知，\(H(U)\le H_*\le d^2\) 从某一维数起成立，
+所以命题~\ref{rlevels:one-comparison} 给出的每块代价至多为 \(Cd\)。
+初始边界状态 \(\overline U_0\) 独立于 \(S\)，
+其辅助矩阵 \(G\) 独立于有序对 \((S,\overline U_0)\)。
+因此 \(\mathcal D(\overline U_0)=0\)，并且对补齐后的最终状态有
+\begin{equation}\label{rlevels:one-recurrence}
+ \mathcal D(U_f)\le CdB_{\mathrm{one}}
+\end{equation}
+
+取独立的 \(m\) 行矩阵，即 \(\mathcal D\) 的定义中使用的矩阵。其残差半径 \(R\) 满足
+\[
+ \Pr\{R<1/2\}\le \frac{m/d}{3/4}\le\frac13.
+\]
+在引理~\ref{lem:r-residual-terminal} 中取 \(p=2/3\)、\(\rho=1/2\) 和 \(\eta=1/3\)，
+得到
+\begin{equation}\label{rlevels:one-endpoint}
+ \mathcal D(U_f)
+ \ge\frac{d-m-1}{3}(L-\log4)-\log2
+ \ge c_0dL
+\end{equation}
+其中 \(c_0>0\) 为绝对常数，结论在充分大的维数下成立。末个不等式对 \(L\ge\log10>\log4\) 一致成立。
+由于 \(T>d/4\ge k\)，共用的原始数据界给出 \(\lceil T/k\rceil\le2T/k\)。
+故式~\eqref{rlevels:one-recurrence} 给出的上界为 \(O(T)\)，
+与式~\eqref{rlevels:one-endpoint} 比较即证得 \(T\ge cdL\)。
+
+对双标签比较，使用式~\eqref{rlevels:two-parameters} 及 \(B_{\mathrm{two}}=\lceil T/n\rceil\) 批补齐后的数据。
+用 \(V_i\) 表示处理完 \(i\) 批之后的状态。处理一批数据时，新到达的 \(A\) 独立于 \((S,V_i)\)，
+而 \(B\) 独立于整个实际试验。将命题~\ref{rlevels:two-comparison} 用于离开时的状态 \(V_{i+1}\)。
+所需的熵界由式~\eqref{rlevels:clock} 在 \(T<dL\) 的情形下给出。给定 \((D,DS)\) 后，
+该批精确数据 \((A,AS)\) 已知，所以在此条件下，更新是一个以 \(V_i\) 为输入的信道，不能再访问 \(S\)。因此
+\[
+ \mathcal J(V_{i+1})
+ \le I_{\mathrm{act}}(S;V_{i+1}\mid D,DS)+Cd
+ \le I_{\mathrm{act}}(S;V_i\mid D,DS)+Cd
+ =\mathcal J(V_i)+Cd.
+\]
+最后一个等号使用了 \(D\) 与 \((S,V_i)\) 的独立性。置 \(V_0=\overline U_0\)。
+它独立于 \(S\)，且其辅助矩阵 \(G\) 独立于有序对 \((S,V_0)\)。
+故 \(\mathcal J(V_0)=0\)。迭代即得
+\begin{equation}\label{rlevels:two-recurrence}
+ \mathcal J(V_{B_{\mathrm{two}}})\le CdB_{\mathrm{two}}\le C'(T+d).
+\end{equation}
+
+对独立的 \(k\) 行矩阵，即定义 \(\mathcal J\) 所用的矩阵，
+在式~\eqref{eq:r-residual-markov} 中取 \(\rho=1/4\)，得到
+\[
+ \Pr\{R<1/4\}\le\frac{16}{15}\frac{k}{d}\le\frac8{15}.
+\]
+在引理~\ref{lem:r-residual-terminal} 中取 \(p=2/3\) 和 \(\eta=8/15\)，得到
+\begin{equation}\label{rlevels:two-endpoint}
+ \mathcal J(V_{B_{\mathrm{two}}})
+ \ge\frac2{15}(d-k-1)(L-\log8)-\log2.
+\end{equation}
+此量至少为 \(cdL\)，且对 \(L\ge\log10\) 一致成立，
+这是因为 \(L-\log8\ge(1-\log8/\log10)L>0\) 且 \(d-k-1\ge d/3\)。
+式~\eqref{rlevels:two-recurrence} 给出的上界为 \(O(T)\)，
+这是由 \(T>d/4\) 得到的。这就证明了 \(T\ge cdL\)。
+之前略去的 \(T\ge dL\) 情形已经达到同一量级。
+
+在两种论证中，辅助行都是分析变量。学习器只接收规定的、带有精确标签的新高斯数据流。在满足持久状态为有限状态的限制下，
+这些比较允许每次转移时作任意计算。
