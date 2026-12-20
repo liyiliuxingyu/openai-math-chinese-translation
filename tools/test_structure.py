@@ -1346,5 +1346,47 @@ class RowReplacement(unittest.TestCase):
                 compare(en, zh.replace(part, "0"))
 
 
+class Subsphere(unittest.TestCase):
+    def test_normalized_law_locators(self):
+        from subsphere import compare
+        en = r"\cite[Section~8, Theorem~4 and Corollary~1]{Mezzadri2007}"
+        zh = r"\cite[第~8 节，定理~4 和推论~1]{Mezzadri2007}"
+        compare(en, zh)
+        for part in ("8", "4", "1", "Mezzadri"):
+            with self.assertRaises(ValueError):
+                compare(en, zh.replace(part, "5"))
+        with self.assertRaises(ValueError):
+            compare(en.replace("Corollary~1", "Corollary~2"), zh)
+
+    def test_beta_and_dimension_conditions(self):
+        from subsphere import compare
+        en = r"\text{if }q<A,\quad \text{for every }s\in S^{d-1}"
+        zh = r"\text{若 }q<A,\quad \text{对每个 }s\in S^{d-1}"
+        compare(en, zh)
+        for part in ("若", "对每个"):
+            with self.assertRaises(ValueError):
+                compare(en, zh.replace(part, "存在"))
+
+    def test_success_and_output(self):
+        from subsphere import compare
+        en = r"\mathrm{success}\quad \mathrm{output}\quad\text{current state}"
+        zh = r"\text{成功}\quad \text{输出}\quad\text{当前状态}"
+        compare(en, zh)
+        for part in ("成功", "输出", "当前状态"):
+            with self.assertRaises(ValueError):
+                compare(en, zh.replace(part, "其他"))
+
+    def test_residual_diagram(self):
+        from subsphere import compare
+        en = (r"\begin{tikzpicture}\draw (0,0) -- (1.6,1.2) node[midway,right=5pt] "
+              r"{\(\rho v\in K\)};\node {uniform residual\\direction in \(K\)};\end{tikzpicture}")
+        zh = (r"\begin{tikzpicture}\draw (0,0) -- (1.6,1.2) node[midway,right=16pt] "
+              r"{\(\rho v\in K\)};\node {\(K\) 中均匀分布的\\残差方向};\end{tikzpicture}")
+        compare(en, zh)
+        for part in ("16pt", "1.6", "1.2", "残差方向", "K"):
+            with self.assertRaises(ValueError):
+                compare(en, zh.replace(part, "误"))
+
+
 if __name__ == "__main__":
     unittest.main()

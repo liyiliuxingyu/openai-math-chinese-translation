@@ -1,0 +1,111 @@
+\section{停止与剩余可用维数}
+\label{s:stopping}
+
+下面每用一次块估计都要损失两个维数。在迭代使用这种估计之前，必须知道还剩下足够多的维数。对于假设存在的任何短时限运行，
+通过对终止状态计数即可得到这一事实。常数精度情形另用一个基于全部数据的论证处理。这两种化归都按单个样本计数，并允许提前停止。
+
+本节始终取 \(W=2^M\)，成功概率对独立的均匀信号取平均。记为 \(\log_2\) 的对数以二为底。
+
+\Needspace{6\baselineskip} \begin{lemma}[终止计数与补齐]
+\label{s:terminal-count}
+ 当 \(d\ge3\) 时，时限为 \(T\) 的学习器满足
+\begin{align}
+ \Prob(\text{成功})
+ &\le (T+1)W(c_d/2)\epsilon^{d-1},\label{s:output-count-sharp}\\
+ \Prob(\text{成功})
+ &\le (T+1)W(2\epsilon)^{d-1}.\label{s:output-count-angular}
+\end{align}
+可以把学习器补齐到任意指定的后续样本层，保持成功事件的分布不变，且宽度至多为
+\begin{equation}\label{s:padded-width}
+ W_*=(T+2)W.
+\end{equation}
+\end{lemma}
+\begin{proof}
+ 固定引理~\ref{s:borel} 涵盖的一个种子实现并使用相应的 Borel 版本。其初始状态的分布独立于信号。
+对每个终止序号与状态的有序对 \((t,v)\)，用 \(q_{t,v}(s)\) 表示信号为 \(s\) 时到达它的概率，
+用 \(\pi_{t,v}\) 表示相应的独立于目标的输出分布。这样的有序对至多有 \((T+1)W\) 个。
+将 \(q_{t,v}(s)\) 换成一，再对均匀信号积分计算 \(\pi_{t,v}\) 所给的成功概率，
+就可用单个角度球冠的质量控制这个有序对的贡献。达到角精度要求意味着弦误差至多为 \(\epsilon\)，
+故由式~\eqref{s:sharp-cap} 得到式~\eqref{s:output-count-sharp}，
+由式~\eqref{s:angular-cap} 得到式~\eqref{s:output-count-angular}。
+同一数值上界对几乎每个固定的种子都成立，因此可依引理~\ref{s:borel} 对原条件成功概率取平均。
+
+补齐时，把每个已经停机的状态连同原停止序号一起保留为吸收状态，忽略其后的样本。在最后一层使用原来的输出分布。在任何一层，
+活动状态至多有 \(W\) 个，已经停机的序号与状态标签至多有 \((T+1)W\) 个，
+从而得到式~\eqref{s:padded-width}。这也包括在序号零处停止的情形。
+\end{proof}
+
+终止计数还指明了仅靠输出限制就能得出结论的范围。若成功概率至少为 \(2/3\)，由式~\eqref{s:output-count-sharp} 得
+\[
+ T+1\ge \frac{4}{3c_d}\,2^{-M}\epsilon^{-(d-1)}.
+\]
+对固定的 \(\alpha>0\)，要达到精度 \(\epsilon=2^{-\alpha d}\)，
+就必须有 \(T\ge2^{(\alpha-o(1))d^2}\)，这里假设 \(M=o(d^2)\)。除了对终止输出计数之外，
+对块的分析还给出一项额外限制。为应用这些论证，下面从同一终止计数中推导出剩余可用维数的估计。
+
+\Needspace{6\baselineskip} \begin{lemma}[短时限运行的可用维数]
+\label{s:short-run}
+ 固定常数 \(c>0\) 和 \(\alpha>0\)，置 \(L=\log_2(1/\epsilon)\)。
+假设 \(M(d)=o(d^2)\)。对于使均匀先验下的成功概率至少为 \(\alpha\) 且满足 \(T\le cdL\) 的任何维数序列，
+都有
+\begin{equation}\label{s:short-run-conclusions}
+ L=o(d),\qquad T=o(d^2),\qquad \log_2 W_*=o(d^2).
+\end{equation}
+因此，对任何满足 \(k\ge c_0d\) 的块长，其中 \(c_0>0\) 固定，
+在该序列上都有 \(\lceil T/k\rceil=o(d)\)。
+\end{lemma}
+\begin{proof}
+ 由于 \(L\ge1\)，有 \(T+1\le(c+1)dL\) 且 \(\log_2 L\le L\)。
+对式~\eqref{s:output-count-sharp} 取对数并利用 \(c_d\le\sqrt d\)，得到估计
+\begin{equation}\label{s:sharp-short-run}
+ (d-2)L
+ \le M+\frac32\log_2d+\log_2\frac{c+1}{2\alpha}.
+\end{equation}
+这就证明了 \(L=o(d)\)，并且在所指的这些维数下对精度和规则一致成立。假设中的样本量上界给出 \(T=o(d^2)\)，
+于是 \(\log_2 W_*=M+\log_2(T+2)=o(d^2)\)。
+将 \(T\) 除以 \(k\ge c_0d\) 即证得关于块数的断言。
+
+短时限运行的假设不可缺少。结论 \(L=o(d)\) 只适用于所指的那些维数。
+\end{proof}
+
+\Needspace{6\baselineskip} \begin{lemma}[给定全部数据时的残差界]
+\label{s:full-data}
+ 设 \(0\le T\le d-3\)。把对应于均匀信号的全部 \(T\) 个高斯行及其标签交给估计量，
+允许它根据这些数据及独立随机量输出任意单位向量。置 \(D=d-T\)。对每个 \(0<r_0<1\)，
+它达到角精度要求的成功概率至多为
+\begin{equation}\label{s:full-data-bound}
+ \frac{T}{d(1-r_0^2)}
+ +\min\left\{1,\ \frac{c_D}{2}(2\epsilon/r_0)^{D-1},\
+                    (8\epsilon/r_0)^{D-1}\right\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+ 当 \(T\ge1\) 时，行空间 \(R_X\) 的维数几乎必然为 \(T\)。给定全部行和标签后，
+行空间投影 \(p=P_{R_X}S\) 已知，因为行矩阵在其行空间上是单射。残差分布为
+\[
+ S=p+rU,\qquad r=\sqrt{1-\norm p^2},\qquad
+ U\sim\sigma_{R_X^\perp}.
+\]
+给定数据后，残差方向服从均匀分布。固定行空间时，
+由球对称性得到 \(\E\norm p^2=T/d\)。Markov 不等式给出 \(\Prob(r<r_0)\le T/[d(1-r_0^2)]\)。
+在 \(r\ge r_0\) 时，满足成功条件的残差方向落在弦半径为 \(2\epsilon/r_0\) 的球冠内，
+这可由引理~\ref{s:caps} 中重新选取球心的论证得到。精细的球冠界和仿射情形的终止球冠界给出最小值中的三个备选项。
+可以在给定全部数据之后对输出的随机性取平均。当 \(T=0\) 时，
+取 \(R_X=\{0\}\)、\(p=0\) 和 \(r=1\)，对原来的整个球面使用同样的论证即可。
+\end{proof}
+
+对 \(T\le d/4\)，取 \(r_0=1/2\)，由式~\eqref{s:full-data-bound} 可得如下结论。
+由于 \(D\ge3d/4\) 且 \(2\epsilon/r_0\le0.4\)，有
+\[
+ \Prob(\text{成功})
+ \le\frac13+(c_D/2)0.4^{D-1}=\frac13+o(1)
+\]
+这对上述范围内的 \(T\) 一致成立。因此，若均匀先验下的成功概率至少为 \(1/2\)，就要求
+\begin{equation}\label{s:quarter-endpoint}
+ T>d/4
+\end{equation}
+对所有充分大的 \(d\) 成立。
+
+
+
+给定全部数据时的这些估计也适用于已经提前停止的学习器，因为揭示全部预先生成的行及其标签只会让它获得更多信息。
