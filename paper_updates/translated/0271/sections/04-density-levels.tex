@@ -1,0 +1,552 @@
+\section{后验密度层级与辅助投影}
+\label{rlevels:section}
+\label{sec:r-density-levels}
+
+一个状态之所以能提供信息，可能是因为它的后验分布集中在球面的一小部分上。本节中的两种比较用二进半径度量这种集中程度。
+每种比较都是在分析中先引入独立高斯观测，再考察状态。将其中一些行换成当前块后，状态更新就成为一个条件 Markov 信道。
+任务是控制从当前行换回独立行所需的信息代价。
+
+两种论证使用不同的细分。第一种仅保留归一化球质量的最大值所在的层级，利用网来估计独立投影的熵。第二种既保留首次达到最大值的半径，
+也保留密度层级，其覆盖估计直接消去了半径。这两种选择导致不同的行数，并给出互为补充的精确密度估计。
+
+沿用关于测度、高斯分布 \(\gamma_t\) 和熵的约定，见第~\ref{sec:r-experiments} 节。
+本节暂将球面维数记为 \(N=d-1\)，以免与第二项比较中的实际行数 \(n\) 混淆。行数等符号的含义见下表，
+具体取值在各小节中给出。
+\begin{center}
+\begin{tabular}
+{lcccc} \toprule 比较方法 & 总行数 & 实际行数 & 新行数 & 矩阶数 \\ \midrule 单层 & \(m\) & \(k\) & \(j=m-k\) & \(q\) \\ 双标签 & \(k\) & \(n\) & \(l=k-n\) & \(q\) \\ \bottomrule
+\end{tabular}
+\end{center}
+ 常数 \(C,C_0\) 均为正的绝对常数，取值可以增大。所有断言均针对充分大的 \(d\)，若无另行说明，维数阈值为绝对常数。
+
+我们使用本文关于球面上的球及投影密度的结果，
+即引理~\ref{lem:r-caps} 和引理~\ref{lem:r-projection-density}。特别地，
+对每个 \(z\in\mathbb R^d\) 和 \(\rho>0\)，都有
+\begin{equation}\label{rlevels:ambient-cap}
+ \sigma(B(z,\rho))\le (2\rho)^N.
+\end{equation}
+对 \(\nu\le K\sigma\) 及任一行满秩的矩阵 \(g\)，若其行数小于 \(N\)，
+则用 \(p_\nu(g,\cdot)\) 表示 \(gS\) 在 \(S\sim\nu\) 时的密度，
+取用立方体平均值得到的联合可测版本。对相互独立的高斯矩阵 \(G\) 与 \(S\sim\nu\)，
+对数 \(\log p_\nu(G,GS)\) 可积。当有限状态与各行相关时，
+同一引理还给出下文所需的实际条件像密度和可积的对数比值。这些密度结论涉及的是精确观测。
+
+在式~\eqref{eq:r-entropy-variational} 中取 \(f=q\log F\)，以如下形式使用该式
+\begin{equation}\label{rlevels:tilt}
+ \mathbb E_P\log F
+ \le \frac{D(P\Vert Q)+\log\mathbb E_Q F^q}{q},
+ \qquad P\ll Q,\quad q>0,\quad F\ge0.
+\end{equation}
+通过截断可得可积情形的结论，以及左端为负无穷大时的上界。
+
+\subsection{使用一个密度层级的比较}
+\label{rlevels:one-level}
+
+本小节暂取
+\begin{equation}\label{rlevels:one-parameters}
+ m=\lfloor d/4\rfloor,\qquad k=\lfloor d/32\rfloor,\qquad
+ j=m-k,\qquad q=\lfloor d/16\rfloor.
+\end{equation}
+辅助投影有 \(m\) 行，其中 \(k\) 行可以是实际行，另有 \(j\) 行保持独立。整数 \(q\) 为矩阶数。当 \(d\) 充分大时，有
+\[
+ m<N,\qquad m-k-(q-1)\ge1.
+\]
+
+对概率测度 \(\nu\le K\sigma\)，其中 \(K<\infty\)，置 \(r_i=2^{1-i}\)，\(i\ge0\)，并定义
+\begin{equation}\label{rlevels:one-maximal}
+ L_\nu(s)=\max_{i\ge0} r_i^{-m}\nu(B(s,r_i)).
+\end{equation}
+其中 \(i=0\) 项等于 \(2^{-m}\)。另一方面，
+\[
+ r_i^{-m}\nu(B(s,r_i))\le K2^N r_i^{N-m},
+\]
+右端关于 \(s\) 一致趋于零。故在开头至多 \(C(1+d+\log K)\) 个尺度中即可取到最大值，并且
+\[
+ 2^{-m}\le L_\nu(s)\le Ke^{Cd}.
+\]
+对 Borel 示性函数 \(\ind_{\{\|s-u\|\le r_i\}}\) 积分可知，球质量函数是 Borel 函数。
+因此 \(L_\nu\) 和首次达到最大值的尺度都是 Borel 可测的。对 \(a=2^b\)，
+其中 \(b\in\mathbb Z\)，令
+\[
+ F_a=\{s:a\le L_\nu(s)<2a\},\qquad w_a=\nu(F_a).
+\]
+至多有 \(C(1+d+\log K)\) 个层级可以非空，且每个非空层级都满足 \(a\ge2^{-m}\)。
+
+\Needspace{6\baselineskip} \begin{lemma}[由网估计独立投影的熵]
+\label{rlevels:one-net}
+ 若 \(G\sim\gamma_m\) 与 \(S\sim\nu\le K\sigma\) 独立，则
+\begin{equation}\label{rlevels:one-net-bound}
+ \mathbb E\log p_\nu(G,GS)
+ \ge \mathbb E\log L_\nu(S)-Cd
+       -\log\!\bigl(C(1+d+\log K)\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 在每个相关尺度 \(i\) 上，在球面上取一个极大 \(r_i\) 分离中心集，将每一点分配给最近的中心，
+距离相同时按固定顺序选取。将各单元和中心分别记为 \(C_{ih}\) 及 \(c_{ih}\)。
+每个单元都包含在 \(B(c_{ih},r_i)\) 中。至多有 \(7^d\) 个中心与给定中心的距离不超过 \(3r_i\)，
+因为以这些中心为球心、半径为 \(r_i/2\) 的环境空间中的球的内部两两不交，
+并且这些球都包含在一个半径为 \(7r_i/2\) 的球中。
+
+令 \(b_{ih}\) 为各有关单元的 \(\nu\) 质量之和，
+这里取中心落在半径为 \(3r_i\)、球心为 \(c_{ih}\) 的闭球中的所有单元。对 \(s\in C_{ih}\)，
+有 \(\nu(B(s,r_i))\le b_{ih}\)，并且 \(\sum_h b_{ih}\le7^d\)。
+按首次达到最大值的尺度 \(i(s)\) 以及该尺度上的所属单元将球面分割。用 \(w_{ih}\) 表示这些类的质量，
+略去质量为零的类。若相关尺度的数目为 \(N_0\le C(1+d+\log K)\)，则由 Jensen 不等式得到
+\begin{equation}\label{rlevels:one-net-weight}
+ \mathbb E\log\frac{\nu(B(S,r_{i(S)}))}
+                       {w_{i(S),h(S)}}
+ \le \log\sum_{i,h:w_{ih}>0}b_{ih}
+ \le d\log7+\log N_0.
+\end{equation}
+
+在类 \((i,h)\) 中，令 \(\nu_{ih}\) 为 \(S\) 的条件分布。该类中的点与中心相距至多 \(r_i\)，
+中心为 \(c_{ih}\)。将 \(GS\) 的密度与均值为 \(Gc_{ih}\)、协方差为 \(r_i^2I_m\) 的高斯密度作比较，
+利用相对熵的非负性得到
+\[
+ \mathbb E_{G,S\sim\nu_{ih}}\log p_{\nu_{ih}}(G,GS)
+ \ge m\log(1/r_i)-Cm,
+\]
+因为由独立性可知 \(\mathbb E\|G(S-c_{ih})\|^2\le mr_i^2\)。
+又有 \(p_\nu\ge w_{ih}p_{\nu_{ih}}\) 几乎处处成立。对这一不等式取对数后在每个类上取平均，
+再由恒等式 \(L_\nu(S)=r_{i(S)}^{-m}\nu(B(S,r_{i(S)}))\) 得到
+\[
+ \mathbb E\log p_\nu(G,GS)
+ \ge \mathbb E\log L_\nu(S)
+ -\mathbb E\log\frac{\nu(B(S,r_{i(S)}))}
+                       {w_{i(S),h(S)}}-Cm.
+\]
+应用式~\eqref{rlevels:one-net-weight} 即可。这是有限细分，
+且每个类的分布都受 \(\sigma\) 的有限倍控制。
+引理~\ref{lem:r-projection-density} 保证了所有这些对数期望都有意义。
+\end{proof}
+
+下面将用同一密度层级控制投影，随后允许其中 \(k\) 行依赖于状态。取平均的顺序至关重要，须先对 \(j\) 个独立行取平均，
+再对其余各行取 \(q\) 阶矩。
+
+\Needspace{6\baselineskip} \begin{lemma}[单个层级上的矩]
+\label{rlevels:one-moment}
+ 设 \(w_a>0\) 且 \(\mu=\nu(\,\cdot\,\mid F_a)\)。
+取相互独立的 \(X\sim\gamma_k\)、\(B\sim\gamma_j\)，并令 \(G=(X;B)\)，则
+\begin{equation}\label{rlevels:one-moment-bound}
+ \left[\mathbb E_X
+   \bigl(\mathbb E_B p_\mu(G,Gs)\bigr)^q\right]^{1/q}
+ \le e^{Cd}\frac{a}{w_a}(1+d+\log K)
+\end{equation}
+这对 \(\mu\) 几乎处处的 \(s\) 成立。
+\end{lemma}
+
+\begin{proof}
+ 对环境空间中的任意球以及 \(t>0\)，有
+\begin{equation}\label{rlevels:one-two-powers}
+ \mu(B(z,t))\le C_0^d\frac{a}{w_a}t^m,
+ \qquad
+ \mu(B(z,t))\le C_0^d\frac{K}{w_a}t^N
+\end{equation}
+这里两个不等式使用同一个绝对常数 \(C_0\)。为证第一个估计，若该球具有正的 \(\mu\) 质量，
+则取 \(s_0\in F_a\cap B(z,t)\)。当 \(t\le1\) 时，以所选点为中心，
+取介于 \(2t\) 和 \(4t\) 之间的二进半径，所得球包含 \(B(z,t)\cap F_a\)，
+且其 \(\nu\) 质量至多为 \(2a(4t)^m\)。当 \(t>1\) 时，
+利用总质量为一及 \(a\ge2^{-m}\) 即可。
+第二个估计由 \(\mu\le(K/w_a)\sigma\) 与式~\eqref{rlevels:ambient-cap} 得到。
+
+应用关于共用行和新行的矩定理，即定理~\ref{thm:r-mixed-moment}，
+取 \(k\) 个共用行、\(j\) 个新行，总行数为 \(m\)，矩阶数为 \(q\)，并取
+\[
+ B_0=C_0^d a/w_a,\qquad D_0=C_0^d K/w_a.
+\]
+其角向余量为 \(m-k-(q-1)\ge1\)，径向余量为 \(N-m>0\)。该定理中单点积分的倒数因子恰为
+\[
+ \|u-s\|^{-j}\operatorname{dist}(u-s,V)^{-k},
+ \qquad \dim V\le q-1.
+\]
+比值 \(D_0/B_0=K/a\) 不含 \(w_a\)，且 \(\log^+(K/a)\le\log K+m\log2\)。
+因此，该定理给出式~\eqref{rlevels:one-moment-bound} 右端的界，对每个固定的 \(s\)，
+此界都关于立方体平均的尺度一致成立。
+
+为完整起见，现说明过渡到精确密度时具有这里所述的几乎处处的适用范围。在 \(Gs\) 处，
+立方体平均值对几乎每个 \((G,s)\) 都收敛，这里所用的测度为 \(\gamma_m\otimes\mu\)。事实上，
+先给定 \(G\)，利用相应像分布的绝对连续性和 Lebesgue 微分定理，再应用 Fubini 定理即可。
+对 \(\mu\) 几乎处处的固定点 \(s\)，先对 \(B\) 应用 Fatou 引理，然后对 \(X\) 再应用该引理，
+第二次应用之前先取 \(q\) 次幂，即得式~\eqref{rlevels:one-moment-bound}。
+这一取极限步骤估计的是精确标签，学习器所接收的观测保持不变。
+该矩定理所依据的对独立点的展开与 Sharan、Sidford 和 Valiant 的投影矩方法~\cite[第~7 节，引理~12]{SSV2019} 有关。
+此处所用的多行估计就是将上述参数代入本文的定理所得的结果。
+\end{proof}
+
+现在具体说明两个试验。设有限值变量 \(V\) 与 \(S\sim\sigma\) 具有某个联合分布，定义
+\[
+ \mathcal D(V)=I_{\mathrm{ind}}(S;V\mid G,GS),
+ \qquad G\sim\gamma_m
+ \text{ 独立于 }(S,V).
+\]
+在实际试验中，\(X\sim\gamma_k\) 与 \(S\sim\sigma\) 独立，\(U\) 是与 \((S,X)\) 有联合分布的任意有限值变量，
+且 \(B\sim\gamma_j\) 独立于 \((S,X,U)\)。置 \(G=(X;B)\)，并令
+\[
+ \widetilde{\mathcal D}(U)=I_{\mathrm{act}}(S;U\mid G,GS).
+\]
+对于有限细分 \(V\)，只要它由 \((S,U)\) 确定，也采用同一定义。
+因此，\(G\) 和 \(S\) 在两个试验的边缘分布下都独立，但在实际试验中，\(G\) 可以依赖于 \(U\)。
+独立试验采用的 \((S,U)\) 边缘分布与实际试验相同。
+
+\Needspace{6\baselineskip} \begin{proposition}[单层辅助行比较]
+\label{rlevels:one-comparison}
+ 对于上述试验和参数，有
+\begin{equation}\label{rlevels:one-comparison-bound}
+ \mathcal D(U)\le\widetilde{\mathcal D}(U)
+ +C\left(d+\log(1+d+H(U))+\frac{H(U)}d\right).
+\end{equation}
+此命题适用于具有指定联合分布的每个有限值变量 \(U\)。
+\end{proposition}
+
+\begin{proof}
+ 先取 \(V=U\)，或令它为 \(U\) 的一个由 \((S,U)\) 确定的有限细分。用 \(P\) 表示实际分布，
+用 \(Q\) 表示具有相同的 \((S,V)\) 边缘分布且独立抽取 \(G\sim\gamma_m\) 的分布。
+它们的 \((G,S)\) 边缘分布也相同。记 \(\nu_v=P_{S\mid V=v}=Q_{S\mid V=v}\)。
+由命题~\ref{prop:r-information-comparison} 得到精确恒等式
+\begin{equation}\label{rlevels:one-information-identity}
+ \mathcal D(V)-\widetilde{\mathcal D}(V)
+ =I_P(V;GS\mid G)-I_Q(V;GS\mid G)-I_P(S;G\mid V).
+\end{equation}
+其密度界在此化为
+\begin{equation}\label{rlevels:one-density-comparison}
+ \mathcal D(V)-\widetilde{\mathcal D}(V)
+ \le \mathbb E_P\log p_{\nu_V}(G,GS)
+       -\mathbb E_Q\log p_{\nu_V}(G,GS).
+\end{equation}
+式~\eqref{rlevels:one-information-identity} 中的负项恰可抵偿条件像密度变化的代价。
+由引理~\ref{lem:r-projection-density} 以及 \(I_P(S;G\mid V)\le H(V)\)，
+所有这些量都有限。
+
+对具有正概率的 \(u\)，令 \(K_u=P(U=u)^{-1}\)，于是 \(\nu_u\le K_u\sigma\)。
+令 \(J\) 为满足 \(S\in F_{2^J}\) 的整数，此处所用的是 \(L_{\nu_U}\) 的各层级，
+并置 \(V=(U,J)\)。由层级计数和 Jensen 不等式得到
+\begin{equation}\label{rlevels:one-label-entropy}
+ H(J\mid U)
+ \le \mathbb E\log\!\bigl(C(1+d+\log K_U)\bigr)
+ \le \log\!\bigl(C(1+d+H(U))\bigr).
+\end{equation}
+在 \(Q\) 下，细分使投影对数密度的均值增加 \(I_Q(J;GS\mid G,U)\ge0\)。因此，
+将引理~\ref{rlevels:one-net} 应用于每个 \(\nu_u\) 得到
+\begin{equation}\label{rlevels:one-independent-lower}
+ \mathbb E_Q\log p_{\nu_V}(G,GS)
+ \ge \mathbb E\log L_{\nu_U}(S)-Cd
+       -\log\!\bigl(C(1+d+H(U))\bigr).
+\end{equation}
+
+为求实际分布下的上界，以 \(S=s,V=v=(u,b)\) 为条件，并记 \(a=2^b\)。
+给定 \((s,v,X)\) 后，\(B\) 仍然独立，服从 \(\gamma_j\)。
+对 \(B\) 应用 Jensen 不等式可知，\(\log p_{\nu_v}(G,Gs)\) 的条件均值至多为在 \(P_{X\mid s,v}\) 下 \(\log\mathbb E_Bp_{\nu_v}((X;B),(X;B)s)\) 的均值。
+应用式~\eqref{rlevels:tilt}，取参照分布为 \(\gamma_k\)，阶数为 \(q\)，
+并用引理~\ref{rlevels:one-moment}。条件散度的平均值为
+\begin{equation}\label{rlevels:one-row-kl}
+ \mathbb E D(P_{X\mid S,V}\Vert\gamma_k)
+ =I_P(X;V\mid S)=I_P(X;U\mid S)\le H(U).
+\end{equation}
+第一个等号用到 \(X,S\) 在边缘分布下独立。第二个等号用到 \(J\) 由 \((S,U)\) 确定。因此，
+细分没有增加条件行信息量。平均散度有限还说明 \(P_{X\mid S,V}\ll\gamma_k\) 几乎处处成立。
+精确矩估计仅须对 \(\nu_v\) 几乎处处的 \(s\) 成立，所用的测度正是给定 \(V=v\) 时信号的条件分布。
+
+若 \(w_a=\nu_u(F_a)\)，则矩界的对数为
+\[
+ Cd+\log a+\log(1/w_a)+\log(1+d+\log K_u).
+\]
+取平均，利用 \(\mathbb E\log(1/w_a)=H(J\mid U)\) 并再用一次 Jensen 不等式，得到
+\begin{equation}\label{rlevels:one-actual-upper}
+ \mathbb E_P\log p_{\nu_V}(G,GS)
+ \le Cd+\mathbb E\log a+H(J\mid U)
+       +\log(1+d+H(U))+\frac{H(U)}q.
+\end{equation}
+已经证得的可积性保证了这些对数期望以及通过截断应用式~\eqref{rlevels:tilt} 的合理性。
+
+最后，由于 \(\log a\le\log L_{\nu_U}(S)\)，
+式~\eqref{rlevels:one-independent-lower} 与式~\eqref{rlevels:one-actual-upper} 中的局部密度项相互抵消。
+由细分得到
+\[
+ \mathcal D(U)\le\mathcal D(V),\qquad
+ \widetilde{\mathcal D}(V)
+ \le\widetilde{\mathcal D}(U)+H(J\mid U).
+\]
+将这些不等式与式~\eqref{rlevels:one-density-comparison} 和式~\eqref{rlevels:one-label-entropy} 结合起来。
+由于 \(q\) 占 \(d\) 的固定正比例（当 \(d\) 充分大时），
+故得到式~\eqref{rlevels:one-comparison-bound}。
+\end{proof}
+
+\subsection{同时保留半径和层级的比较}
+\label{rlevels:two-level}
+
+现在增加辅助行数，并将首次达到最大值的半径保留为第二个标签。这样便可用覆盖论证估计独立试验中的熵，无须使用上面的网点权重平均。本小节的局部参数为
+\begin{equation}\label{rlevels:two-parameters}
+ k=\lfloor d/2\rfloor,\qquad n=\lfloor d/8\rfloor,\qquad
+ l=k-n,\qquad q=n.
+\end{equation}
+此处 \(n\) 为实际行数，球面指数仍取 \(N=d-1\)。特别地，有
+\[
+ N-k\ge d/3,\qquad k-q-n\ge1,\qquad N-q-n\ge1
+\]
+其中 \(d\) 充分大。
+
+对有限值变量 \(V\) 和 \(S\sim\sigma\)，令
+\[
+ \mathcal J(V)=I_{\mathrm{ind}}(S;V\mid G,GS),
+ \qquad G\sim\gamma_k
+ \text{ 独立于 }(S,V).
+\]
+在实际试验中，\(A\sim\gamma_n\) 与 \(S\sim\sigma\) 独立，\(V\) 可与 \((S,A)\) 有任意联合分布，
+且 \(B\sim\gamma_l\) 独立于 \((S,A,V)\)。置 \(D=(A;B)\)。于是，
+在边缘分布下，\(D\) 与 \(S\) 独立且服从 \(\gamma_k\)，
+但其在给定 \((S,V)\) 时的条件分布未必是高斯分布。
+定义 \(\mathcal J(V)\) 所用的独立试验保持实际的 \((S,V)\) 边缘分布不变。
+
+\Needspace{6\baselineskip} \begin{proposition}[双标签辅助行比较]
+\label{rlevels:two-comparison}
+ 在上述实际试验中，若 \(V\) 取值有限，且 \(H(V)\le d^2\)，则
+\begin{equation}\label{rlevels:two-comparison-bound}
+ \mathcal J(V)\le I_{\mathrm{act}}(S;V\mid D,DS)+Cd.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+ 令 \(P\) 表示实际分布。先构造细分，并导出由此得到的两个几何估计。对 \(\pi_v=P(V=v)>0\)，
+记 \(\nu_v=P_{S\mid V=v}\le\pi_v^{-1}\sigma\)，并定义
+\[
+ \lambda_v(s)=\max_{i\ge0} r_i^{-k}\nu_v(B(s,r_i)),
+ \qquad r_i=2^{1-i}.
+\]
+令 \(j\) 为首次达到最大值的指标，并令 \(b=\lfloor\log_2\lambda_v(s)\rfloor\)。
+最大值可以取到，因为 \(i=0\) 项等于 \(2^{-k}\)，
+而 \(\pi_v^{-1}2^N r_i^{N-k}\) 是第 \(i\) 项的上界且趋于零。球质量函数是 Borel 函数，
+故两个标签都可测。同样的界给出
+\[
+ b\ge-k,\qquad 2^b\le\pi_v^{-1}C^d,\qquad
+ 2^{-k}\le\pi_v^{-1}C^d r_j^{N-k}.
+\]
+因为 \(N-k\ge d/3\)，最后一个不等式蕴含 \(j\le C(1+\log(1/\pi_v)/d)\)。
+固定 \(v\) 时，数对 \((j,b)\) 的个数至多为 \(C(d+1+\log(1/\pi_v))^2\)。
+将 \(W=(V,j,b)\) 在 \(s=S\) 处求值，以上论证说明其取值有限，并给出
+\begin{equation}\label{rlevels:two-label-entropy}
+ H(W\mid V)\le C+2\log(d+1+H(V)).
+\end{equation}
+
+对于 \(w=(v,j,b)\)，若 \(\pi_w=P(W=w)>0\)，则置 \(R=r_j\)。令 \(E_w\) 为球面上的相应子集，并记
+\[
+ \nu_w=P_{S\mid W=w}
+       =\alpha_w\,\nu_v|_{E_w},\qquad
+ \alpha_w=\frac{\pi_v}{\pi_w}.
+\]
+每个 \(s_0\in E_w\) 都满足
+\[
+ \nu_v(B(s_0,R))\ge2^bR^k,\qquad
+ \nu_v(B(s_0,r_i))\le2^{b+1}r_i^k\quad(i\ge0).
+\]
+在 \(E_w\) 中依次选取中心，使每个新选的中心与已选各中心的距离均大于 \(2R\)，
+直到以这些点为中心、半径为 \(2R\) 的球覆盖 \(E_w\)。以这些点为中心、半径为 \(R\) 的球两两不交，
+且每个球的 \(\nu_v\) 质量至少为 \(2^bR^k\)。因此，至多选出 \((2^bR^k)^{-1}\) 个中心后，
+这一过程就会停止。将每个点分配给覆盖它的某个球。对独立矩阵 \(G\) 而言，若还对这一有限值指标取条件，
+则计入熵的增量至多为 \(-b\log2-k\log R\)。在一个球内，与协方差为 \((2R)^2I_k\) 的高斯分布比较，
+至多增加 \(k\log R+Ck\)，因为 \(\mathbb E\|G(S-z)\|^2\le4kR^2\)，
+其中 \(z\) 为该球的中心。因此
+\begin{equation}\label{rlevels:two-independent-entropy}
+ h_{\mathrm{ind}}(GS\mid G,W=w)\le-b\log2+Ck.
+\end{equation}
+由引理~\ref{lem:r-projection-density} 可知这些熵均有限。
+
+用相同的标签可得，对所有 \(z\in\mathbb R^d\) 和 \(\rho>0\) 均有
+\begin{equation}\label{rlevels:two-two-powers}
+ \nu_w(B(z,\rho))
+ \le C_0^d\min\{U_w\rho^k,\ \Gamma_w\rho^N\},
+ \qquad U_w=\alpha_w2^b,\quad \Gamma_w=\pi_w^{-1}.
+\end{equation}
+为证第一个界，若球中有属于 \(E_w\) 的点，则选取这样一点，将半径加倍，
+并取 \([2\rho,4\rho]\) 内的二进半径，这里假设 \(\rho\le1\)。利用以该点为中心的球的质量上界，
+并在限制造成的质量变化中计入因子 \(\alpha_w\)，即得所述结论。对于更大的 \(\rho\)，
+利用总质量为一以及 \(U_w\ge2^{-k}\)。
+第二个界由 \(\nu_w\le\Gamma_w\sigma\) 和式~\eqref{rlevels:ambient-cap} 得到。
+注意 \(\alpha_w\ge1\)，\(\Gamma_w\ge1\)，且 \(U_w\ge2^{-k}\)。
+
+接下来用精确投影密度表示信息量之差。令 \(Q\) 表示保持 \((S,W)\) 分布不变的独立分布。把两个矩阵视为同一变量后，
+实际分布的 \((D,S)\) 边缘分布与独立分布的 \((G,S)\) 边缘分布相同。
+于是 \(h_Q(GS\mid G)=h_P(DS\mid D)\)。
+由命题~\ref{prop:r-information-comparison} 得到
+\begin{equation}\label{rlevels:two-information-identity}
+ \mathcal J(W)-I_P(S;W\mid D,DS)
+ =h_Q(GS\mid G,W)-h_P(DS\mid D,W)-I_P(S;A\mid W).
+\end{equation}
+这里由于 \(B\) 独立于 \((S,A,W)\)，\(I_P(S;D\mid W)\) 可化为 \(I_P(S;A\mid W)\)。
+引理~\ref{lem:r-projection-density} 保证基准熵和条件熵有限，还给出了实际条件像分布的密度。因此，
+式~\eqref{rlevels:two-information-identity} 是有限量之间的恒等式，且负号如式中所示。
+
+对矩阵 \(D\)，令 \(p_{w,D}\) 为 \(\nu_w\) 在映射 \(s\mapsto Ds\) 下的像的一个密度。
+这个分母使用的是尚未对实际行取条件时的 \(\nu_w=P_{S\mid W=w}\)。对
+\[
+ \mathbb E D(P_{S\mid A,W}\Vert\nu_W)=I_P(S;A\mid W)
+\]
+在映射 \(s\mapsto Ds\) 下使用收缩性，并注意 \(B\) 仍然独立，得到
+\begin{equation}\label{rlevels:two-cross-entropy}
+ -h_P(DS\mid D,W)-I_P(S;A\mid W)
+ \le \mathbb E_P\log p_{W,D}(DS).
+\end{equation}
+收缩后的分子是给定 \((D,W)\) 时真实条件像分布的密度。它与 \(p_{W,D}\) 之比的对数可积，因为相对熵有限，
+且对数似然比负部的期望至多为 \(1/e\)。从可积的实际对数密度中减去此对数比值，即知右端可积。
+
+这里选择一个在每个固定目标 \(s\) 处都保有估计的密度版本。对每个正整数 \(a\)，
+令 \(\varphi_\delta^a\) 为协方差为 \(\delta^2I_a\) 的中心高斯密度，
+并固定序列 \(\delta_t\downarrow0\)。对任意概率测度 \(\nu\le K\sigma\)，定义
+\[
+ F_\delta^\nu(g,s)
+   =\int\varphi_\delta^k(g(u-s))\,\nu(du),\qquad
+ p^\flat_\nu(g,y)
+   =\liminf_{t\to\infty}
+       \int\varphi_{\delta_t}^k(gu-y)\,\nu(du).
+\]
+这些函数均可测。对每个行满秩的 \(g\)，高斯近似恒等核的卷积在像密度的 Lebesgue 点处收敛到该密度，
+故 \(p^\flat_\nu(g,\cdot)\) 是一个密度版本。在例外集上可以用下极限来定义它，
+这一选取在处理固定目标时很有用。由于实际条件像分布绝对连续，
+此版本可以用于式~\eqref{rlevels:two-cross-entropy}。
+
+在独立分布下，取对数之前可以对密度一阶矩的极限过程给出定量估计。
+对于相互独立的 \(G\sim\gamma_k\) 和 \(S\sim\nu\)，由高斯积分和 Tonelli 定理得到
+\begin{align}
+ \mathbb E_{G,S}F_\delta^\nu(G,S)
+ &= (2\pi)^{-k/2}\iint
+       (\|u-s\|^2+\delta^2)^{-k/2}\,\nu(du)\nu(ds) \notag\\
+ &\le (2\pi)^{-k/2}\iint
+       \|u-s\|^{-k}\,\nu(du)\nu(ds)<\infty.
+ \label{rlevels:two-first-density}
+\end{align}
+末项积分关于 \(s\) 一致有界。对角线的质量为零，在二进壳层上用球心位于球面上的球冠界可得
+\[
+ \sup_{s\in S^{d-1}}\int\|u-s\|^{-k}\,\nu(du)
+ \le 1+K2^k\sum_{i\ge0}2^{-i(N-k)}<\infty.
+\]
+在 \(GS\) 处，由像测度的绝对连续性、Lebesgue 微分定理和 Fubini 定理，
+近似恒等核的卷积在独立分布下几乎必然收敛。因此，
+在式~\eqref{rlevels:two-first-density} 中应用 Fatou 引理得到
+\[
+ \mathbb E_{G,S}p^\flat_\nu(G,GS)
+ \le (2\pi)^{-k/2}\iint\|u-s\|^{-k}\,\nu(du)\nu(ds)<\infty.
+\]
+这直接证明了对数正部的可积性。为处理负部，与标准高斯密度 \(\phi\) 作比较，
+该密度定义在 \(\mathbb R^k\) 上。
+用 \(t(\log t)_-\le1/e\) 控制 \(\log(p^\flat_\nu/\phi)\) 的负部，
+并用 \(\mathbb E\|GS\|^2=k\) 控制相对于 \(\phi\) 的交叉熵。
+这样便对这一密度版本重新得到了独立分布下的对数可积性。
+由式~\eqref{rlevels:two-cross-entropy} 之前的收缩性论证可得实际分布下的对数可积性。
+下文中取 \(p_{w,D}=p^\flat_{\nu_w}(D,\cdot)\)。此处的磨光核只用于指定和估计精确标签处的密度。
+
+还须在改变 \(A\) 的分布之前，在各行独立时对这些密度给出估计。我们断言，
+对每个具有正概率的固定 \(w\) 和每个 \(s\in S^{d-1}\)，都有
+\begin{equation}\label{rlevels:two-moment}
+ \left[\mathbb E_A
+ \bigl(\mathbb E_B p^\flat_{\nu_w}((A;B),(A;B)s)\bigr)^q
+ \right]^{1/q}
+ \le e^{Cd}U_w(1+\log\Gamma_w),
+\end{equation}
+在此期望中，\(A\sim\gamma_n\) 与 \(B\sim\gamma_l\) 独立。先证明关于 \(\delta\) 一致的版本，其中用到
+\[
+ F_\delta(A,B,s)
+   =\int\varphi_\delta^k((A;B)(u-s))\,\nu_w(du).
+\]
+对 \(h=u-s\)，有
+\[
+ \mathbb E_B\varphi_\delta^l(Bh)
+ =(2\pi)^{-l/2}(\|h\|^2+\delta^2)^{-l/2}.
+\]
+展开 \(q\) 次幂便引入了 \(u_1,\ldots,u_q\) 及 \(h_i=u_i-s\)。
+记它们的 Gram 矩阵为 \(K=(\langle h_i,h_j\rangle)_{i,j}\)，
+对 \(n\) 个共用行作高斯积分，恰得
+\[
+ \mathbb E_A\prod_{i=1}^q\varphi_\delta^n(Ah_i)
+ =(2\pi)^{-nq/2}\det(K+\delta^2I_q)^{-n/2}.
+\]
+利用 \(\det(K+\delta^2I_q)\ge\det K\) 和 Gram--Schmidt 正交化可得
+\begin{equation}\label{rlevels:two-gram}
+ \mathbb E_A\bigl(\mathbb E_B F_\delta(A,B,s)\bigr)^q
+ \le (2\pi)^{-kq/2}
+ \int\prod_{i=1}^q
+   \|u_i-s\|^{-l}\operatorname{dist}(u_i-s,L_{i-1})^{-n}
+   \,\nu_w^{\otimes q}(d\mathbf u),
+\end{equation}
+其中 \(L_{i-1}\) 是 \(u_1-s,\ldots,u_{i-1}-s\) 所张成的空间，
+起始时取 \(\{0\}\)。在 Gram 矩阵奇异时容许上界为无穷大。迄今的积分都是非负函数的积分。
+
+现给出相应单点积分的界，此界对 \(s\) 及每个线性子空间 \(L\) 一致成立，这里要求维数至多为 \(q\)。
+在径向壳层 \(R/2<\|u-s\|\le R\)（\(R=2^{1-i}\)）上，
+差向量与给定子空间相距至多 \(2^{-a}R\) 的部分（该子空间为 \(L\)）可用至多 \((3\cdot2^a)^q\) 个半径为 \(2^{1-a}R\) 的球覆盖。
+事实上，只需将半径为 \(R\)、位于 \(L\) 中的投影球用一个 \(2^{-a}R\) 网覆盖。
+由式~\eqref{rlevels:two-two-powers} 可知，该部分的 \(\nu_w\) 质量至多为
+\[
+ C^d\min\{
+ U_w2^{-a(k-q)}R^k,\,
+ \Gamma_w2^{-a(N-q)}R^N\}.
+\]
+特别地，距离为零的集合的质量为零。在带状区域 \(2^{-a-1}R<\operatorname{dist}(u-s,L)\le2^{-a}R\) 上，
+被积函数 \(\|u-s\|^{-l}\operatorname{dist}(u-s,L)^{-n}\) 至多为 \(2^k2^{an}R^{-k}\)。
+先对横向的带状区域求和。由于余量 \(k-q-n\) 和 \(N-q-n\) 均为正，两次求和都是几何级数求和，
+故该径向壳层上的积分至多为
+\[
+ C^d\min\{U_w,\Gamma_wR^{N-k}\}.
+\]
+对径向求和，置 \(a_0=N-k\ge d/3\)。
+在 \(\min\{1,(\Gamma_w/U_w)2^{a_0(1-i)}\}\) 之和中，
+至多有 \(2+(\log_2(\Gamma_w/U_w))_+/a_0\) 项达到饱和值，接着是几何级数的尾项。
+因为 \(U_w\ge2^{-k}\) 且 \(\Gamma_w\ge1\)，所以证得
+\begin{equation}\label{rlevels:two-inverse}
+ \int\|u-s\|^{-l}\operatorname{dist}(u-s,L)^{-n}\,\nu_w(du)
+ \le e^{Cd}U_w(1+\log\Gamma_w).
+\end{equation}
+在式~\eqref{rlevels:two-gram} 中从最后一个点向第一个点依次积分，
+每次都应用式~\eqref{rlevels:two-inverse}。这样就证明了所断言的关于 \(\delta\) 一致的界。
+
+现在利用下极限版本得到固定目标处的精确结论。对每个固定的 \(s\)，有
+\[
+ \mathbb E_Bp^\flat_{\nu_w}((A;B),(A;B)s)
+ \le\liminf_{t\to\infty}\mathbb E_BF_{\delta_t}(A,B,s)
+\]
+这是对 \(B\) 应用 Fatou 引理的结果。取 \(q\) 次幂后对 \(A\) 应用 Fatou 引理。
+一致矩界证明了式~\eqref{rlevels:two-moment}，
+即使在仅指定几乎处处的密度版本不足以给出结论的目标点处也成立。这就是本项比较特有的在固定目标处取极限的步骤。
+
+最后计入实际行的依赖性代价。它们的条件相对熵满足
+\begin{equation}\label{rlevels:two-row-kl}
+ \mathbb E D(P_{A\mid S,W}\Vert\gamma_n)
+ =I_P(A;W\mid S)=I_P(A;V\mid S)\le H(V).
+\end{equation}
+这里 \(A,S\) 在边缘分布下相互独立，而 \(W\) 所增加的仅为 \((S,V)\) 的一个函数。
+给定 \((S,W,A)\) 后，\(B\) 仍然独立。先对 \(B\) 应用 Jensen 不等式，
+再应用式~\eqref{rlevels:tilt}，
+考察真实分布 \(P_{A\mid S,W}\) 相对于 \(\gamma_n\) 的情形，
+并利用式~\eqref{rlevels:two-moment}，得到
+\begin{equation}\label{rlevels:two-actual-upper}
+ \mathbb E_P\log p^\flat_{\nu_W}(D,DS)
+ \le \frac{H(V)}q+Cd+
+ \mathbb E\bigl[\log\alpha_W+b\log2+
+                    \log(1+\log\Gamma_W)\bigr].
+\end{equation}
+平均散度有限保证了所需的绝对连续性。当某个对数期望为负无穷大时，可通过截断使用条件不等式。
+由式~\eqref{rlevels:two-cross-entropy} 可知，积分后的交叉熵有限。
+
+其中的 \(b\log2\) 项与式~\eqref{rlevels:two-independent-entropy} 中的相应项抵消，
+这里将上述熵界与式~\eqref{rlevels:two-actual-upper} 一同代入式~\eqref{rlevels:two-information-identity} 至式~\eqref{rlevels:two-cross-entropy}。
+此外，
+\[
+ \mathbb E\log\alpha_W=H(W\mid V),\qquad
+ \mathbb E\log(1+\log\Gamma_W)\le\log(1+H(W)).
+\]
+去掉细分还要付出 \(H(W\mid V)\) 的代价，因为
+\[
+ \mathcal J(V)\le\mathcal J(W),\qquad
+ I_P(S;W\mid D,DS)\le I_P(S;V\mid D,DS)+H(W\mid V).
+\]
+所以，合计得到的完整定量界为
+\begin{equation}\label{rlevels:two-budget}
+ \mathcal J(V)-I_P(S;V\mid D,DS)
+ \le Cd+\frac{H(V)}q+2H(W\mid V)+\log(1+H(W)).
+\end{equation}
+到此才使用 \(H(V)\le d^2\)、\(q=\lfloor d/8\rfloor\) 和式~\eqref{rlevels:two-label-entropy}。
+由此可知右端至多为 \(Cd\)，从而证得式~\eqref{rlevels:two-comparison-bound}。
+\end{proof}
+
+
+这两项比较的应用以及各自不同的残差球面常数均在第~\ref{rlevels:endpoints} 小节中证明。

@@ -1,0 +1,592 @@
+\section{通过独立核空间比较实际投影与新投影}
+\label{rhyb:section}
+\label{sec:r-hybrids}
+
+揭示同一信号的独立辅助测量后，我们比较进入一个块时的状态和该块结束时的状态所含的信息量。比较时对辅助行数取平均。
+
+我们采用定义~\ref{def:r-streaming-model} 中的球面均匀试验及第~\ref{sec:r-experiments} 节关于熵的约定。
+用 \(\gamma=N(0,I_d)\) 表示单行的分布。
+所有中间引理都针对由引理~\ref{lem:r-seed-reduction} 及引理~\ref{lem:r-borel-kernels} 中的 Borel 化归所给出的固定种子试验。
+特别地，初始化仍独立于信号与所有行组成的整体。转移可以使用新随机量，终止输出只使用其状态与序号。辅助行是分析变量，
+按下文所述的方式与信号及学习器变量的整体独立。常数 \(c,C>0\) 均为绝对常数，其值可以增大。
+各估计均针对充分大的整数 \(d\)。
+
+对非负整数 \(j\)，用 \(D'_j=(Z,ZS)\) 表示 \(j\) 次新测量。
+矩阵 \(Z\) 与信号和已经生成的全部学习器变量所构成的联合向量独立，\(D'_0\) 为空。置
+\begin{equation}\label{rhyb:parameters}
+ k_0=\lceil d/4\rceil,\qquad k_1=\lfloor d/2\rfloor,\qquad
+ N_k=k_1-k_0+1,\qquad h_0=\lfloor d/8\rfloor,\qquad
+ q=\lfloor d/32\rfloor.
+\end{equation}
+对于有限状态 \(V\)，取新行独立于 \((S,V)\)，定义
+\begin{equation}\label{rhyb:potential}
+ J_k(V)=I(S;V\mid D'_k),\qquad
+ \overline J(V)=\frac1{N_k}\sum_{k=k_0}^{k_1}J_k(V).
+\end{equation}
+这些量均非负，且至多为 \(H(V)\)，因而有限。
+
+考察由 \(1\le m\le h_0\) 次实际观测构成的一个块，进入状态为 \(U\)，结束状态为 \(V\)。
+假设 \(H(V)\le B<\infty\)。块内各行 \(X_1,\ldots,X_m\) 独立于 \((S,U)\)。
+在块转移中，\(V\) 由一个可测核根据 \(U\) 和块内数据生成，且给定这些输入后与 \(S\) 条件独立。
+
+\Needspace{6\baselineskip} \begin{proposition}[每个块的平均信息增量]
+\label{rhyb:block}
+ 对于上述块，若 \(1\le m\le h_0\) 且 \(H(V)\le B\)，则
+\begin{equation}\label{rhyb:block-cost}
+ \overline J(V)-\overline J(U)
+ \le Cm+\frac{m}{N_k}\left(C+\frac{B}{h_0}\right)+\frac{B}{q}.
+\end{equation}
+当 \(B\le d^2\) 时，右端至多为 \(C'd\)，其中 \(C'\) 是绝对常数。
+\end{proposition}
+
+让 \(V\) 保持为实际块产生的状态，逐行将新的辅助行替换为学习器实际看到的行。给定结束状态可能使实际行有偏，
+总的行信息代价至多为 \(H(V)\)。用独立的随机核空间控制随之而来的熵代价，再对辅助行数取平均，
+可将相继各步的条件熵之差化为两个端点项。
+
+\subsection{残差几何与标签熵的有限性}
+
+下面关于残差球面的估计保证了对熵作减法的合理性，也将用于行比较中的归一化。
+
+\Needspace{6\baselineskip} \begin{lemma}[残差球面估计]
+\label{rhyb:residual}
+ 设 \(D_j=(X,XS)\) 由 \(j\) 次独立的高斯测量构成，其中 \(0\le j<d\)，置 \(n=d-j\)。
+给定 \(D_j\) 后，信号在仿射解空间内一个半径为 \(R\) 的球面上均匀分布。就边缘分布而言，有
+\begin{equation}\label{rhyb:radius}
+ R^2\stackrel{\mathrm{law}}=
+ \frac{G_n}{G_n+G_j},
+ \qquad
+ \mathbb E R^{-2}=1+\frac{j}{n-2}\quad(n>2),
+\end{equation}
+其中 \(G_n,G_j\) 为相互独立的卡方变量，规定 \(G_0=0\)。
+
+若 \(j\le 3d/4\)，则下一个标签在给定其所在行和 \(D_j\) 时的条件熵介于两个绝对常数之间，
+且其条件对数密度绝对可积。联合标签熵以及额外给定有限状态 \(V\) 所得的条件标签熵都是有限的，
+只要总行数至多为 \(3d/4\)。相应的条件对数密度绝对可积。去掉 \(V\) 至多使任一这样的联合熵增加 \(H(V)\)。
+
+设 \(\sigma_R\) 为半径 \(R>0\) 的球面上的均匀概率测度，该球面位于 \(n\) 维仿射空间中。
+以任意点为中心、半径为 \(a\) 的欧氏球的 \(\sigma_R\) 质量至多为 \((2a/R)^{n-1}\)，
+这里要求 \(2a/R\le 1/2\)。当 \(n\ge3\) 时，有
+\begin{equation}\label{rhyb:reciprocal-sphere}
+ \sup_{s\in\operatorname{supp}\sigma_R}
+ \int\frac{\sigma_R(dt)}{\|t-s\|}
+ \le \frac{C}{R}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 这些行几乎必然行满秩。相应的标签确定 \(S\) 在行空间中的分量。由旋转不变性，在给定剩余分量的长度和观测数据的条件下，
+剩余方向在核空间中均匀分布。将球面均匀随机点表示为标准高斯向量除以其范数，
+即可证明式~\eqref{rhyb:radius} 中的比值分布。当 \(n>2\) 时，
+利用独立性和卡方密度可得 \(\mathbb E G_n^{-1}=1/(n-2)\) 与 \(\mathbb E G_j=j\)，
+由此证得负阶矩公式。
+
+令 \(P\) 为到核空间的投影，令 \(x\) 为一个新行。给定 \(D_j,x\) 后，新标签等于一个固定的平移量加上
+\[
+ R\|Px\|U_1,
+\]
+其中 \(U\) 在 \(S^{n-1}\) 上均匀分布。\(U_1\) 的密度正比于 \((1-u^2)^{(n-3)/2}\)，
+定义域为 \((-1,1)\)。归一化积分至少为 \(c/\sqrt n\)，
+只须在 \(|u|\le1/\sqrt n\) 上积分即可看出。对这里用到的维数，该密度至多为 \(C\sqrt n\)，因而
+\[
+ h(U_1)\ge-\log(C\sqrt n).
+\]
+它的对数密度可积，因为在端点附近，这归结为 \(t^\alpha|\log t|\) 在 \(\alpha>-1\) 时的可积性。
+
+另外，\(\|Px\|^2\) 服从自由度为 \(n\) 的卡方分布。
+当 \(j\le3d/4\) 时，\(R\) 和 \(\|Px\|/\sqrt n\) 的负阶矩有绝对常数上界。例如，
+由 Jensen 不等式得到
+\[
+ \mathbb E\log R\ge-\tfrac12\log\mathbb E R^{-2}\ge-C,
+ \qquad
+ \mathbb E\log(\|Px\|/\sqrt n)\ge-C.
+\]
+用通常的正阶矩可控制对数的正部。利用缩放下的熵公式，现在就得到了下一个标签的条件熵的一个绝对下界。
+其上界为 \(\tfrac12\log(2\pi e)\)，即该标签的边缘标准正态分布的熵。
+这些计算还给出了条件对数密度的绝对可积性。按任意次序应用链式法则，对行数满足上述限制的所有有序标签子集都可得出相同结论。
+还可在加入 \(V\) 之前把额外的独立行作为条件，因为这些行不改变上述基准分布。
+
+加入有限状态会使联合标签熵减少一个条件互信息量，其值至多为 \(H(V)\)。为同时验证绝对可积性，
+令 \(r=dQ/dP\) 为条件联合分布相对于由各条件分布之积构成的参照分布的密度比。\(\int\log r\,dQ\) 中负部的积分至多为 \(1/e\)，
+因为 \(-r\log r\le1/e\) 在 \(0<r\le1\) 时成立。因此，相对熵有限也保证了正部可积。
+给定 \(V\) 之后的对数密度是基准对数密度与这一可积的对数比值之和。所以刚才使用的标签熵链式法则只涉及有限的量。
+
+若 \(n=1\)，则球冠界就是平凡上界一。若 \(n\ge2\)，先缩放到 \(R=1\)，并以球面上一点为球心。
+若其半径为 \(a\le1/2\)，则它在切坐标平面上的投影落在一个 \((n-1)\) 维球中，该球的半径为 \(a\)。
+相应图像的面积因子至多为 \(2\)，而整个球面的面积至少为单位 \((n-1)\) 维球的体积的两倍。
+故球冠的质量至多为 \(a^{n-1}\)。若中心任意，则在交集非空时取交集中的一个球面点，并把半径加倍。即得上式中任意球心的界。
+
+最后，对于球面上一点 \(s\)，将以该点为中心的球冠估计关于 \(t^{-2}\,dt\) 在 \(0<t\le R/2\) 上积分，
+所得积分以如下量为上界
+\[
+ R^{-(n-1)}\int_0^{R/2}t^{n-3}\,dt\le C/R
+\]
+这里要求 \(n\ge3\)。对于 \(t>R/2\) 的部分，利用总质量为一可知其至多为 \(C/R\)。
+对 \(\|t-s\|^{-1}\) 使用分层积分公式，即证得式~\eqref{rhyb:reciprocal-sphere}。
+\end{proof}
+
+\subsection{块的化归及其行信息代价}
+
+对此块记
+\[
+ X_{\le i}=(X_1,\ldots,X_i),\qquad
+ Y_{\le i}=X_{\le i}S,\qquad
+ D_i=(X_{\le i},Y_{\le i}),\qquad L_i=(V,D_i)
+\]
+其中 \(0\le i\le m\)，在 \(i=0\) 时相应的元组自然取为空元组。以 \(V\) 为条件之前，
+各行服从高斯分布。得知 \(V\) 后，它们的条件分布未必是高斯分布。
+
+对于相互独立的新行序列 \(z_1,z_2,\ldots\)，定义逐次条件熵
+\begin{equation}\label{rhyb:slopes}
+ a_j^{(i)}
+ =h(z_jS\mid z_j,D'_{j-1},L_i),
+ \qquad j\ge1,\quad i+j\le3d/4.
+\end{equation}
+下文所用的熵涉及的总行数都至多为 \(3d/4\)，故可应用引理~\ref{rhyb:residual}。
+
+\Needspace{6\baselineskip} \begin{lemma}[单行混合恒等式]
+\label{rhyb:hybrid}
+ 对于 \(k_0\le k\le k_1\) 及 \(0\le i\le m\)，
+令 \(Z^{(i,k)}\) 为由 \(k-i\) 个新行组成的矩阵，并定义
+\[
+ G_i(k)=
+ h\bigl((Y_{\le i},Z^{(i,k)}S)\mid X_{\le i},Z^{(i,k)},V\bigr)
+ +I(S;X_{\le i}\mid V).
+\]
+当 \(i<m\) 时，置 \(x=X_{i+1}\)，\(Y=xS\)，\(L=L_i\)，\(r=k-i-1\)。
+用 \(F_r=(Z,ZS)\) 表示大小为 \(r\) 的共用新数据，则
+\begin{equation}\label{rhyb:hybrid-step}
+ G_i(k)-G_{i+1}(k)
+ =a_{r+1}^{(i)}
+ -\bigl[h(Y\mid x,F_r,L)+I(S;x\mid F_r,L)\bigr].
+\end{equation}
+实际行的散度代价为
+\begin{align}
+ K_i&:=\mathbb E D_{\rm KL}
+ \bigl(\mathcal L(X_{i+1}\mid S,L_i)\,\|\,\gamma\bigr)
+ =I(X_{i+1};V\mid S,X_{\le i}),\label{rhyb:row-cost}\\
+ \sum_{i=0}^{m-1}K_i
+ &=I(X_1,\ldots,X_m;V\mid S)\le H(V)\le B.\label{rhyb:row-budget}
+\end{align}
+最后，有
+\begin{equation}\label{rhyb:block-reduction}
+ J_k(V)\le J_k(U)+G_0(k)-G_m(k).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 我们先说明 \(G_i(k)\) 与条件信息量之间的联系，在此过程中无须对具有奇异分布的信号的微分熵作减法。
+设 \(D=(A,AS)\) 的边缘分布为 \(k\) 次独立高斯测量的分布，尽管其中的行可能参与了 \(V\) 的生成。
+由条件相对熵的链式法则得到
+\[
+ I(S;V\mid D)-I(S;V)=I(D;V\mid S)-I(D;V).
+\]
+这里每一项都以 \(H(V)\) 为上界，因而有限。标签由 \(A,S\) 确定，
+且 \(A\) 与 \(S\) 在边缘分布下相互独立。因此，展开涉及 \(V\) 的有限项，得到
+\begin{equation}\label{rhyb:information-identity}
+ I(S;V\mid D)=I(S;V)-h(AS\mid A)+h(AS\mid A,V)+I(S;A\mid V).
+\end{equation}
+由引理~\ref{rhyb:residual} 可知标签熵有限。在混合试验中，新行对最后一项互信息的贡献为零。
+所有混合试验的基准熵 \(h(AS\mid A)\) 都相同。于是
+\[
+ J_k(V)-I(S;V\mid D_m,D'_{k-m})=G_0(k)-G_m(k).
+\]
+给定 \(D_m,D'_{k-m}\) 后，块转移是从 \(U\) 到 \(V\) 的 Markov 核，
+且在此条件下独立于 \(S\)。由条件数据处理不等式得到
+\[
+ I(S;V\mid D_m,D'_{k-m})
+ \le I(S;U\mid D_m,D'_{k-m})=J_k(U).
+\]
+等号成立是因为这 \(k\) 行相对于 \((S,U)\) 而言都是新行。这就证明了式~\eqref{rhyb:block-reduction}。
+
+为证单行恒等式，用相同的 \(r\) 个新行 \(Z\) 实现两个相邻的混合试验，另为 \(G_i(k)\) 增加一个新行，
+而将实际行 \(x\) 用于 \(G_{i+1}(k)\)。
+按 \(Y_{\le i},ZS,\text{最后一个标签}\) 的顺序展开标签。加入末行前，公共部分为
+\[
+ h(Y_{\le i}\mid X_{\le i},V)
+ +I(S;X_{\le i}\mid V)+h(ZS\mid Z,L).
+\]
+对 \(G_i(k)\)，剩余项是 \(a_{r+1}^{(i)}\)。对于 \(G_{i+1}(k)\)，
+在前两组标签的条件中加入实际行，就要分别减去
+\[
+ I(Y_{\le i};x\mid X_{\le i},V)
+ \quad\hbox{和}\quad I(ZS;x\mid Z,L).
+\]
+新增加的行信息量项最初为 \(I(S;x\mid X_{\le i},V)\)。
+第一次相减后剩下 \(I(S;x\mid L)\)，因为已有标签由 \(S,X_{\le i}\) 确定。
+第二次相减后剩下 \(I(S;x\mid F_r,L)\)，因为新矩阵 \(Z\) 独立，
+且 \(ZS\) 由 \(S,Z\) 确定。最后一个标签再贡献 \(h(Y\mid x,F_r,L)\)。
+这样便证明了式~\eqref{rhyb:hybrid-step}，同时保留了此前两组标签各自对应的减项。
+
+给定 \(S,X_{\le i}\) 后，\(X_{i+1}\) 在未加其他条件时的分布为 \(\gamma\)，
+而 \(L_i\) 中的标签是多余的。由条件互信息的定义即证得式~\eqref{rhyb:row-cost}。
+将该式求和就是对 \(X_1,\ldots,X_m\) 使用条件链式法则。所得信息量至多为 \(H(V)\)，
+从而证得式~\eqref{rhyb:row-budget}。特别地，
+实际行的条件分布相对于 \(\gamma\) 的散度几乎必然有限。
+\end{proof}
+
+这一恒等式已把以 \(V\) 为条件所引起的问题单独分离出来。
+下面我们为式~\eqref{rhyb:hybrid-step} 中的方括号给出下界。相应的参照后验分布将排除实际行，
+而从高斯行变为实际行的代价将通过 \(K_i\) 计入。
+
+\subsection{独立核空间与有偏行的比较}
+
+给出相同新标签的两个信号之差是新矩阵核空间中的向量。后验分布会非均匀地选取这些方向，因此需要一个体积倒数估计，对下文允许的每种选择规则都成立。
+
+\Needspace{6\baselineskip} \begin{lemma}[独立核空间中的体积倒数]
+\label{rhyb:inverse-volume}
+ 设整数 \(r,q\) 满足
+\[
+ d/8\le r<d,\qquad 1\le q\le r/2,\qquad r-q\ge2.
+\]
+生成相互独立的标准高斯矩阵，每个矩阵有 \(r\) 行 \(d\) 列，记为 \(Z_1,\ldots,Z_q\)。
+在生成 \(Z_j\) 后，通过概率核选取一个单位向量 \(u_j\in\ker Z_j\)。
+此概率核可以依赖于 \(Z_j\) 以及此前所有的矩阵和选择，但不能依赖于未来的矩阵。则有
+\begin{equation}\label{rhyb:volume-moment}
+ \mathbb E\,\operatorname{vol}(u_1,\ldots,u_q)^{-1}\le C^q,
+\end{equation}
+此界对所有这样的选择核一致成立。特别地，该体积几乎必然为正。
+\end{lemma}
+
+\begin{proof}
+ 固定此前张成的空间 \(P\)，设其维数为 \(p<q\)，令 \(E\) 为下一个矩阵的行空间。若 \(p>0\)，置
+\[
+ \xi(P,E)=\inf_{\substack{v\in P\\\|v\|=1}}\|P_Ev\|,
+\]
+并规定 \(\xi=1\) 在 \(p=0\) 时成立。算子及其伴随的范数相同，
+故 \(\|P_P|_{E^\perp}\|=\|P_{E^\perp}|_P\|\)。当 \(p>0\) 时，
+用一减去它们的范数的平方可知，对每个单位向量 \(u\in E^\perp\)，都有
+\begin{equation}\label{rhyb:adjoint}
+ \operatorname{dist}(u,P)^2
+ \ge1-\|P_P|_{E^\perp}\|^2
+ =\inf_{\substack{v\in P\\\|v\|=1}}\|P_Ev\|^2
+ =\xi(P,E)^2.
+\end{equation}
+若 \(p=0\)，则该距离和 \(\xi\) 均为一，下文各界均立即成立。因此，在计算小球概率时可设 \(p>0\)。
+
+新的 \(E\) 是均匀随机的 \(r\) 维子空间，独立于此前的选择。对固定的单位向量 \(v\) 及 \(0<t\le1/4\)，有
+\begin{equation}\label{rhyb:fixed-vector-small-ball}
+ \mathbb P\{\|P_Ev\|\le2t\}\le(Ct)^r.
+\end{equation}
+事实上，\(\|P_Ev\|\) 与 \(\|g\|/(\|g\|^2+\|g'\|^2)^{1/2}\) 同分布，
+其中两个独立标准高斯向量的维数分别为 \(r\) 及 \(d-r\)。上述事件蕴含 \(\|g\|\le Ct\|g'\|\)。
+将高斯积分限制在半径为 \(\sqrt r\) 的球中，
+得到 \((2\pi)^{r/2}\ge e^{-r/2}v_r r^{r/2}\)，
+从而 \(v_r\le(C/\sqrt r)^r\)。给定 \(g'\) 后，利用这一体积估计与高斯密度界，
+可知该事件的概率至多为 \((Ct\|g'\|/\sqrt r)^r\)。对 \(z\ge0\)，有
+\[
+ z^{r/2}\le(2r/e)^{r/2}e^{z/4},
+ \qquad
+ \mathbb E e^{\|g'\|^2/4}=2^{(d-r)/2}.
+\]
+由于 \(r\ge d/8\)，上述估计给出 \(\mathbb E\|g'\|^r\le(C\sqrt d)^r\)。
+取平均即证得式~\eqref{rhyb:fixed-vector-small-ball}。
+
+取一个极大 \(t\) 分离集，所在空间为 \(P\) 中的单位球面。这个集合是一个 \(t\) 网，
+至多有 \((1+2/t)^p\le(3/t)^p\) 个点，
+因为半径为 \(t/2\) 的两两不交的小球都包含在半径为 \(1+t/2\) 的球中，比较体积即可。投影不增大距离，
+故 \(\xi\le t\) 蕴含某个网点的投影长度至多为 \(2t\)。
+由式~\eqref{rhyb:fixed-vector-small-ball} 得
+\begin{equation}\label{rhyb:subspace-small-ball}
+ \mathbb P\{\xi\le t\}\le(3/t)^p(Ct)^r
+ \le(C_0t)^{r-p},\qquad 0<t\le1/4.
+\end{equation}
+这里 \(C_0\) 是绝对常数，因为 \(p<q\le r/2\)。
+选定 \(t_0\le1/4\) 使得 \(C_0t_0\le1/2\)。由于 \(r-p>1\)，
+对式~\eqref{rhyb:subspace-small-ball} 积分得到
+\[
+ \mathbb E\xi^{-1}
+ =1+\int_0^1\mathbb P\{\xi<t\}\,\frac{dt}{t^2}
+ \le C.
+\]
+当 \(t\ge t_0\) 时，使用平凡的概率上界即可。此估计对此前张成的空间 \(P\) 一致成立。
+
+通过 Gram--Schmidt 正交化，体积可以表为各向量到此前各向量所张成空间的距离之积。在给定此前所有选择的条件下，
+由 \(p=0\) 时的结论及式~\eqref{rhyb:adjoint}，无论新的选择核选出哪个向量，
+下一个距离的倒数都以 \(\xi^{-1}\) 为上界。新的行空间仍独立于这一历史。因此，
+反复取条件期望可得体积倒数的乘积表达式的期望至多为 \(C^q\)，同时还说明每个距离为零的概率都是零。
+\end{proof}
+
+回到固定的一对 \(i,k\)，见引理~\ref{rhyb:hybrid}。
+此时 \(x=X_{i+1}\)，\(L=(V,D_i)\)，\(r=k-i-1\)，且 \(F_r=(Z,ZS)\) 是新数据。
+定义参照后验分布及其距离倒数尺度
+\begin{equation}\label{rhyb:reciprocal-scale}
+ \mu=\mathcal L(S\mid L,F_r),
+ \qquad
+ A(s,L,F_r)=\int\frac{\mu(ds')}{\|s'-s\|}.
+\end{equation}
+后验分布 \(\mu\) 的条件中包括结束状态，却不包括实际行 \(x\)。这一区别至关重要，我们将比较 \(x\) 的实际条件分布与高斯行的分布。
+
+\Needspace{6\baselineskip} \begin{lemma}[受结束状态影响而有偏的行]
+\label{rhyb:row-comparison}
+ 在上述试验中，\(A(S,L,F_r)\ge1/2\) 几乎必然成立，
+并且 \(\mathbb E A(S,L,F_r)<\infty\)，这对每个固定的 \(d\) 都成立。
+对几乎每个高斯行 \(x\)，测度 \(\mu\) 在 \(s\mapsto xs\) 下的投影具有 Lebesgue 密度 \(p_{\mu,x}\)。
+取 \(q=\lfloor d/32\rfloor\)，则
+\begin{align}
+ h(xS\mid x,L,F_r)+I(S;x\mid L,F_r)
+ &\ge-\mathbb E\log p_{\mu,x}(xS),\label{rhyb:cross-entropy}\\
+ \mathbb E\log\frac{p_{\mu,x}(xS)}{A(S,L,F_r)}
+ &\le C+\frac{K_i}{q}.\label{rhyb:row-log-bound}
+\end{align}
+两处期望都采用实际行的分布。上式中的对数均绝对可积。
+\end{lemma}
+
+\begin{proof}
+ 给定 \(D_i,F_r\) 之后，在尚未加入条件 \(V\) 时，信号在一个残差球面上均匀分布，相应的仿射维数为
+\[
+ n=d-i-r=d-k+1>2.
+\]
+对于状态 \(v\)，若 \(\pi_v=\mathbb P\{V=v\mid D_i,F_r\}>0\)，
+则相应后验分布关于残差球面均匀分布的密度至多为 \(1/\pi_v\)。这可直接由 Bayes 公式得到，
+因为在给定信号和这些数据后，\(V=v\) 的条件概率至多为一。因此由引理~\ref{rhyb:residual} 得到
+\[
+ A(s,L,F_r)\le\frac{C}{R\pi_v}
+\]
+这对残差球面上的每个点 \(s\) 成立。先对 \(s\) 和 \(v\) 取平均，因子 \(\pi_v\) 抵消。
+和中至多有 \(W\) 项，条件是 \(V\) 的取值个数至多为 \(W\)。因此
+\begin{equation}\label{rhyb:scale-integrability}
+ \mathbb E A(S,L,F_r)\le CW\,\mathbb E R^{-1}<\infty.
+\end{equation}
+最后一个不等式由式~\eqref{rhyb:radius} 中的负阶矩得到。单位球面上任意两点间的距离至多为二，
+故 \(A\ge1/2\)。特别地，\(\log A\) 绝对可积。
+
+该后验分布无原子，且相对于残差球面上的均匀分布绝对连续。对投影到残差核空间后非零的每一行，
+由引理~\ref{rhyb:residual} 中的单坐标公式，该均匀分布的投影具有 Lebesgue 密度。
+例外行构成的集合的高斯测度为零。绝对连续性传递到投影后的后验分布，因而证得关于 \(p_{\mu,x}\) 的断言。
+
+对这一后验分布再加上条件 \(x\) 的信息代价有限。事实上，\(x\) 和 \(F_r\) 在给定 \(S,L\) 时条件独立，
+故由条件链式法则得到
+\[
+ I(S;x\mid L)-I(S;x\mid L,F_r)=I(x;F_r\mid L)\ge0.
+\]
+此外，对 \(K_i\) 中的相对熵应用链式法则得到
+\[
+ K_i=I(S;x\mid L)+
+ \mathbb E D_{\rm KL}\bigl(\mathcal L(x\mid L)\,\|\,\gamma\bigr).
+\]
+因此
+\begin{equation}\label{rhyb:information-charge}
+ I(S;x\mid L,F_r)\le I(S;x\mid L)\le K_i.
+\end{equation}
+于是，\(S\) 在给定 \(x,L,F_r\) 时的实际条件分布几乎必然关于 \(\mu\) 绝对连续。
+通过 \(s\mapsto xs\) 投影会使相对熵不增，故实际投影分布相对于参照投影分布绝对连续，
+且散度的期望至多为 \(I(S;x\mid L,F_r)\)。
+引理~\ref{rhyb:residual} 给出了实际标签条件分布的一个可积的对数密度。
+对有限的投影散度使用该引理中关于密度比的对数的论证可知，\(\log p_{\mu,x}(xS)\) 也绝对可积。
+现在可以展开投影散度，得到
+\[
+ -\mathbb E\log p_{\mu,x}(xS)-h(xS\mid x,L,F_r)
+ \le I(S;x\mid L,F_r).
+\]
+这正是式~\eqref{rhyb:cross-entropy}。
+
+还须证明式~\eqref{rhyb:row-log-bound}。固定一个典型取值 \((s,L)\)，
+这里采用 \((S,L)\) 的联合分布。生成 \(q\) 份相互独立的副本 \(Z_1,\ldots,Z_q\)，
+每份由 \(r\) 个新行组成，置 \(F^{(j)}=(Z_j,Z_js)\)。
+令 \(\mu_j,A_j\) 为式~\eqref{rhyb:reciprocal-scale} 中相应的后验分布和尺度。
+起初令 \(x\sim\gamma\) 独立于所有这些矩阵。我们断言
+\begin{equation}\label{rhyb:product-moment}
+ \mathbb E_{Z_1,\ldots,Z_q,x}
+ \prod_{j=1}^q\frac{p_{\mu_j,x}(xs)}{A_j}\le C^q.
+\end{equation}
+
+对 \(\delta>0\)，将第 \(j\) 个因子中的密度换成它的对称薄层平均值
+\[
+ p^\delta_{\mu_j,x}(xs)
+ =\frac{1}{2\delta}
+ \mu_j\{s':|x(s'-s)|\le\delta\}.
+\]
+分别抽取 \(s'_j\)，所用的分布为 \(\mu_j\)，
+并记 \(\Delta_j=s'_j-s\)，\(u_j=\Delta_j/\|\Delta_j\|\)。后验分布无原子，
+故这些差向量几乎必然非零。给定这些差向量后，向量 \((x\Delta_1,\ldots,x\Delta_q)\) 服从高斯分布。
+其密度至多为
+\begin{equation}\label{rhyb:gaussian-density}
+ (2\pi)^{-q/2}
+ \prod_{j=1}^q\|\Delta_j\|^{-1}
+ \operatorname{vol}(u_1,\ldots,u_q)^{-1};
+\end{equation}
+在元组奇异时可以用 \(+\infty\) 作上界。
+这是协方差矩阵为 \((\langle\Delta_j,\Delta_\ell\rangle)_{j,\ell}\) 时通常的高斯密度界。
+该向量落入 \([-\delta,\delta]^q\) 的概率至多为式~\eqref{rhyb:gaussian-density} 乘以 \((2\delta)^q\)。
+
+除以 \(\prod_j A_j\) 后，
+由非负函数的积分可将所得上界写成 \((2\pi)^{-q/2}\) 乘以体积倒数的期望。给定各个 \(Z_j\) 时，
+这一期望中所选点的概率分布为
+\begin{equation}\label{rhyb:normalized-kernel}
+ \nu_j(ds')=\frac{\mu_j(ds')}{\|s'-s\|A_j}.
+\end{equation}
+每个分布都用各自的 \(A_j\) 归一化。对每个典型的 \(Z_j\)，其总质量为一，
+因此各矩阵的边缘联合分布仍是它们原来的高斯分布之积。特别地，各矩阵的分布并未经倾斜。
+由于 \(s\) 与 \(s'_j\) 都满足标签约束 \(Z_js\)，故 \(u_j\in\ker Z_j\)。
+在给定各自的矩阵和 \((s,L)\) 之后分别作出的这些选择满足引理~\ref{rhyb:inverse-volume} 的假设。
+事实上，
+\[
+ r=k-i-1\ge k_0-h_0\ge d/8,\qquad q\le r/2,\qquad r-q\ge2
+\]
+这里 \(d\) 充分大。由该引理，平滑后的乘积的期望至多为 \(C^q\)，此界对 \(\delta\) 一致成立。
+
+下面给出一个密度版本，借此可严格地过渡到精确取值。在无偏的单副本试验中，\(x\) 独立于 \((S,L,F_r)\)，
+故给定 \(L,F_r,x\) 后，信号服从分布 \(\mu\)。
+对可积密度 \(p_{\mu,x}\) 应用一维 Lebesgue 微分定理可知，\(xS\) 几乎必然为 Lebesgue 点，
+且对称薄层平均值收敛到 \(p_{\mu,x}(xS)\)。每个薄层平均值关于核参数和取值点联合可测。因此，
+沿 \(\delta=2^{-n}\) 取极限，在不存在有限极限时赋值为零，即得一个联合可测的密度版本，
+且在这些取值点处与上面的取值相符。由 Fubini 定理，对几乎每个固定的 \((s,L)\) 都可得到同一断言。对这样一对取值，
+结论对全部 \(q\) 份副本同时成立，因为 \(q\) 有限。
+现在由 Fatou 引理即证得式~\eqref{rhyb:product-moment}。
+
+只把 \(x\) 的分布从无偏分布换成给定 \(S=s,L\) 时的实际条件分布。各 \(Z_j\) 仍然与它独立且彼此独立。
+相对于无偏乘积试验的散度恰为 \(D_{\rm KL}(\mathcal L(x\mid s,L)\,\|\,\gamma)\)。
+对于概率分布 \(Q\ll P\) 和非负函数 \(g\)，由熵的变分不等式得到
+\begin{equation}\label{rhyb:entropy-inequality}
+ \mathbb E_Q\log g
+ \le D_{\rm KL}(Q\|P)+\log\mathbb E_P g.
+\end{equation}
+当 \(g\) 为有界正函数时，对 \(g/(dQ/dP)\) 应用 Jensen 不等式即可得到这一结果。
+通过截断可得其扩充形式。这就是文献~\cite[式~(1.1)--(1.2)]{DupuisMao2022} 中记录的标准变分恒等式。
+将它应用于式~\eqref{rhyb:product-moment} 中的乘积。由于行分布之间的散度有限，
+无偏分布下几乎必然成立的密度结论可传递到实际分布下。
+由式~\eqref{rhyb:cross-entropy} 和式~\eqref{rhyb:scale-integrability} 可知，
+各对数均可积。乘积的对数的期望是单副本期望的 \(q\) 倍，因为 \(q\) 份新副本的边缘分布相同。
+除以 \(q\) 再对 \((S,L)\) 取平均。
+由式~\eqref{rhyb:row-cost} 即得式~\eqref{rhyb:row-log-bound}。
+\end{proof}
+
+独立核空间估计在尺度 \(A\) 上控制了实际投影密度。为将此尺度与新行的条件熵作比较，在 \(r\) 个共用行之后再用两个新行。
+其中第二行给出的斜率紧接着混合恒等式中已经出现的那个斜率。
+
+\subsection{距离倒数倾斜与两个新行}
+
+\Needspace{6\baselineskip} \begin{lemma}[下一个新行的熵斜率]
+\label{rhyb:tilted-coupling}
+ 对于式~\eqref{rhyb:reciprocal-scale} 中的后验分布和尺度，有
+\begin{equation}\label{rhyb:next-slope}
+ a_{r+2}^{(i)}\le-\mathbb E\log A(S,L,F_r)+C.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 记 \(C_*=(L,F_r)\)。给定 \(C_*\) 后，信号服从分布 \(\mu\)。对整数 \(N\ge1\)，定义
+\[
+ w_N(s,t)=\min\{N,\|t-s\|^{-1}\},\qquad
+ A_N(s,C_*)=\int w_N(s,t)\,\mu(dt),
+\]
+其中 \(w_N(s,s)=N\)。给定 \(S=s,C_*\) 后，按下列概率核抽取辅助点 \(S^*\)
+\[
+ \nu_s^N(dt)=\frac{w_N(s,t)}{A_N(s,C_*)}\,\mu(dt).
+\]
+单位球面上两点间的距离至多为二，故 \(1/2\le A_N\le N\) 且 \(d\nu_s^N/d\mu\le2N\)。\(S^*\) 的边缘分布未必等于 \(\mu\)。
+
+将 \((S,S^*)\) 的条件联合分布与 \(\mu\otimes\mu\) 作比较。其散度为
+\[
+ \mathbb E\log\frac{w_N(S,S^*)}{A_N(S,C_*)}.
+\]
+由相对熵的链式法则，此量等于 \(I(S;S^*\mid C_*)\) 加上 \(S^*\) 的实际边缘分布相对于 \(\mu\) 的散度。因此
+\begin{align}
+ I(S;S^*\mid C_*)
+ &\le\mathbb E\log\frac{w_N(S,S^*)}{A_N(S,C_*)}\notag\\
+ &\le-\mathbb E\log\|S-S^*\|
+       -\mathbb E\log A_N(S,C_*).\label{rhyb:tilt-information}
+\end{align}
+相对于参照分布的散度有限，至多为 \(\log(2N)\)。由于 \(\mu\) 无原子，这两点几乎必然不同。
+它们之间距离的对数绝对可积。事实上，其正部至多为 \(\log2\)。在 \(\mu\otimes\mu\) 下，
+其负部受 \(\|S-S^*\|^{-1}\) 的一个可积的倍数控制，
+见式~\eqref{rhyb:scale-integrability}，而倾斜后的密度至多为 \(2N\)。所以，
+式~\eqref{rhyb:tilt-information} 中的两个不等式所涉及的量均有定义且有限。
+
+抽取 \(S^*\) 后，生成相互独立的新高斯行 \(x_1,x_2\) 和标签 \(b_1=x_1S\)、\(b_2=x_2S\)。
+在把 \(S^*\) 加入条件之前，引理~\ref{rhyb:residual} 给出了这些标签的联合条件密度，且其对数可积，
+因为 \(i+r+2=k+1\le3d/4\)。由新行的独立性和数据处理不等式得到
+\begin{align}
+ I(b_2;S^*\mid b_1,x_1,x_2,C_*)
+ &\le I((b_1,b_2);S^*\mid x_1,x_2,C_*)\notag\\
+ &\le I(S;S^*\mid C_*).\label{rhyb:remove-coupling}
+\end{align}
+此量有限。因此，由引理~\ref{rhyb:residual} 中关于密度比的对数的论证，将 \(S^*\) 加入条件之后，
+联合标签和第一个标签的条件对数密度都可积。由它们的熵链式法则可知，下面所用的第二个标签的条件熵有意义。
+
+给定 \(b_1,x_1,x_2,C_*,S^*\)，
+将 \(b_2\) 的密度与中心为 \(x_2S^*\)、尺度为 \(|b_1-x_1S^*|\) 的 Cauchy 密度作比较。
+该尺度几乎必然为正。令 \(\Delta=S-S^*\)，则这一参照密度在 \(b_2\) 处的负对数的期望为
+\begin{align}
+ &\log\pi+\mathbb E\log|x_1\Delta|
+ +\mathbb E\log\left(1+\frac{(x_2\Delta)^2}{(x_1\Delta)^2}\right)
+ \notag\\
+ &\hspace{35mm}=\mathbb E\log\|\Delta\|+C_1,\label{rhyb:cauchy}
+\end{align}
+其中 \(C_1\) 是绝对常数。在给定非零 \(\Delta\) 后，将两个投影分别除以 \(\|\Delta\|\)，
+得到相互独立的标准正态变量 \(G_1,G_2\)。由于 \(\mathbb E|\log|G_1||<\infty\)，
+第一个对数可积。对含有比值的那一项，有
+\[
+ \log\bigl(1+(G_2/G_1)^2\bigr)
+ =\log(G_1^2+G_2^2)-\log G_1^2,
+\]
+右边两个对数的可积性分别由两个自由度和一个自由度的卡方密度得到。于是，由交叉熵不等式得到
+\[
+ h(b_2\mid b_1,x_1,x_2,C_*,S^*)
+ \le\mathbb E\log\|\Delta\|+C_1.
+\]
+
+在这一熵界中去掉条件 \(S^*\)，再使用式~\eqref{rhyb:tilt-information} 至式~\eqref{rhyb:remove-coupling}，
+就可消去 \(\mathbb E\log\|\Delta\|\)。得到
+\[
+ h(b_2\mid b_1,x_1,x_2,C_*)\le-\mathbb E\log A_N(S,C_*)+C_1.
+\]
+左端恰为 \(a_{r+2}^{(i)}\)，与 \(N\) 无关。
+最后，\(A_N\uparrow A\) 且 \(\log A_N\ge-\log2\)。
+利用单调收敛定理和已经证明的 \(\log A\) 的可积性，便得到式~\eqref{rhyb:next-slope}。
+\end{proof}
+
+\subsection{对辅助测量的次数取平均}
+
+到此，经过行比较和双行耦合，只剩下相邻两个新行熵斜率之差。对 \(k\) 的连续取值求平均会使这些差逐项抵消。
+
+\begin{proof}[命题~\ref{rhyb:block} 的证明] 式~\eqref{rhyb:cross-entropy} 和式~\eqref{rhyb:row-log-bound} 给出式~\eqref{rhyb:hybrid-step} 中方括号内的量的下界 \(-\mathbb E\log A-C-K_i/q\)。
+再由式~\eqref{rhyb:next-slope} 得到
+\[
+ h(xS\mid x,L,F_r)+I(S;x\mid L,F_r)
+ \ge a_{r+2}^{(i)}-C-K_i/q.
+\]
+由于 \(r=k-i-1\)，混合恒等式化为
+\begin{equation}\label{rhyb:slope-difference}
+ G_i(k)-G_{i+1}(k)
+ \le a_{k-i}^{(i)}-a_{k-i+1}^{(i)}+C+K_i/q.
+\end{equation}
+
+固定 \(i\) 后，各次新观测在给定 \(L_i\) 时可交换。将相邻两次新观测的序号互换，再把额外的前一次观测作为条件。
+条件熵只可能减小，故相继各斜率 \(a_j^{(i)}\) 在其取值有限的范围内单调不增。另外，
+\[
+ a_j^{(i)}\le\tfrac12\log(2\pi e)
+\]
+这是与边缘分布为标准正态分布的标签作比较得到的。
+
+当 \(i+j\le k_1+1\) 时，有如下有用的下界
+\begin{equation}\label{rhyb:slope-lower}
+ a_j^{(i)}\ge-C-B/h_0.
+\end{equation}
+为证此式，利用单调性可知，\(a_j^{(i)}\) 不小于随后 \(h_0\) 个斜率的平均值。
+这些斜率之和是接下来 \(h_0\) 个新标签在给定其对应的行、\(D'_j\) 和 \(L_i\) 时的联合熵。
+从条件中去掉 \(V\)，熵至多增加 \(H(V)\le B\)。若不给定 \(V\)，
+则实际行的前缀和所有新行都服从通常的独立行分布。相继各标签的基准熵都至少为 \(-C\)，
+这是由引理~\ref{rhyb:residual} 得到的，因为总行数至多为
+\[
+ i+j+h_0\le k_1+1+h_0\le3d/4
+\]
+这里 \(d\) 充分大。因此上述和至少为 \(-Ch_0-B\)，从而证得式~\eqref{rhyb:slope-lower}。
+
+将式~\eqref{rhyb:slope-difference} 在 \(k_0\le k\le k_1\) 的范围内取平均。
+对每个 \(i\)，其中的斜率项恰为
+\[
+ \frac1{N_k}\sum_{k=k_0}^{k_1}
+ \bigl(a_{k-i}^{(i)}-a_{k-i+1}^{(i)}\bigr)
+ =\frac{a_{k_0-i}^{(i)}-a_{k_1-i+1}^{(i)}}{N_k}
+ \le\frac{C+B/h_0}{N_k}.
+\]
+现在对 \(i=0,\ldots,m-1\) 求和，
+利用 \(\sum_iK_i\le B\)（见式~\eqref{rhyb:row-budget}），
+并应用式~\eqref{rhyb:block-reduction}。由此即得式~\eqref{rhyb:block-cost}。最后，
+因为 \(N_k,h_0,q\ge cd\) 且 \(m\le d/8\)，所以当 \(B\le d^2\) 时，
+上述块代价至多为 \(C'd\)。
+\end{proof}
+
+
+第~\ref{subsec:r-hybrid-application} 小节将这个块估计与停止时钟及终点处的残差球面界结合起来。
