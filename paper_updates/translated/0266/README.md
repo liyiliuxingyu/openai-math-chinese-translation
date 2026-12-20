@@ -10,8 +10,9 @@
 | 4 | [sections/divergence.tex](sections/divergence.tex) | 1–535 |
 | 5 | [sections/centering.tex](sections/centering.tex) | 1–414 |
 | 6 | [sections/numerics.tex](sections/numerics.tex) | 1–779 |
+| 7 | [sections/implementation.tex](sections/implementation.tex) | 1–729 |
 
-从第 7 节[《嵌套条件均值的有限求值》](../../original/0266/build/sections/implementation.tex)第 1 行及首段续译。其余模块见 [progress.json](../../progress.json) 的 `draft.pending`。仅作临时试编时，在仓库根目录运行以下命令。脚本在临时目录中补入未译的英文模块，核对标签和文献编号后清理试样。此目录暂不提供独立编译的成品。
+从第 8 节[《从带噪条件样本到目标分布》](../../original/0266/build/sections/sampling.tex)第 1 行及首段续译。其余模块见 [progress.json](../../progress.json) 的 `draft.pending`。仅作临时试编时，在仓库根目录运行以下命令。脚本在临时目录中补入未译的英文模块，核对标签和文献编号后清理试样。此目录暂不提供独立编译的成品。
 
 ~~~sh
 python -c "import sys,json;sys.path.insert(0,'tools');import check;check.check_draft(json.load(open('paper_updates/progress.json',encoding='utf-8')))"
