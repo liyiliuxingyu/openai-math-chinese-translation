@@ -1,0 +1,260 @@
+\section{半径加权块估计}
+\label{s:weighted-proof}
+
+下面对任意有界后续函数建立球冠矩方法。用半径的幂给仿射子球面上的平均值加权，可以在各个尺度上使用同一检验。
+所得的块不等式与学习器无关，它还给出成功概率为二分之一时的精度界。
+
+对 Borel 函数 \(g:S^{d-1}\to[0,1]\)、指数 \(a=d/16\) 和整数 \(1\le n\le d\)，定义
+\begin{equation}\label{s:weighted-norm}
+ B_n(g)=\sup_{\substack{\dim H=n\\ z\perp H,\ R>0\\
+                         \norm z^2+R^2=1}}
+ R^a\int g(z+R\omega)\,d\sigma_H(\omega).
+\end{equation}
+特别地，\(B_d(g)=\int g\,d\sigma_{\R^d}\)。半径权重允许小的子球面承载更多的质量，同时在各个尺度上维持相同的检验。
+
+该块可以在任意有界后续函数之间作选择。
+
+\Needspace{6\baselineskip} \begin{theorem}[半径加权块估计]
+\label{s:weighted-theorem}
+ 存在绝对常数 \(C\ge1\) 和 \(d_*\)，使下述结论对每个整数 \(d\ge d_*\) 成立。置
+\[
+ k=m=\lfloor d/16\rfloor,\qquad a=d/16.
+\]
+设 \(W\ge1\)，\(\mathcal V\) 为非空有限集，满足 \(|\mathcal V|\le W\)，
+并设 \(\kappa_v:\R^{k\times d}\times\R^k\to[0,1]\) 为满足 \(\sum_{v\in\mathcal V}\kappa_v\le1\) 的 Borel 函数。
+对于 Borel 函数 \(g_v:S^{d-1}\to[0,1]\)，置
+\[
+ g_{\rm in}(s)=
+ \E_X\sum_{v\in\mathcal V}\kappa_v(X,Xs)g_v(s),
+\]
+其中 \(X\) 的 \(k\) 行相互独立，均服从 \(N(0,I_d)\) 分布。对每个整数 \(n\)，
+只要 \(d/2\le n\le d\)，就有
+\begin{equation}\label{s:weighted-block}
+ B_n(g_{\rm in})
+ \le W^{1/m}C^d\max_{v\in\mathcal V}B_{n-2}(g_v).
+\end{equation}
+若 \(\epsilon>0\)，\(\pi\) 为 \(S^{d-1}\) 上任意概率测度，且
+\[
+ g_\pi(s)=\int\ind_{\{\arccos\ip us\le\epsilon\}}\,\pi(du),
+\]
+则在 \(n\) 的上述取值范围内有
+\begin{equation}\label{s:weighted-terminal}
+ B_n(g_\pi)\le C^d\epsilon^a.
+\end{equation}
+\end{theorem}
+
+宽度因子体现处理完该块之后选择后续运行的代价。维数减少二则反映出，在估计每个方向的条件平均值时用到了纬球面检验。我们先建立联系这两点的矩估计。
+
+\subsection{球冠与子空间矩}
+
+这里使用副本矩和逐次正交化，与 Sharan、Sidford 和 Valiant 的工作~\cite[第~7 节，引理~12]{SSV2019} 有关。
+在此前各方向张成的空间附近，密度会变大。下面的引理表明，只要维数有足够余量，球冠估计就能保证这种奇性可积。
+给出显式常数使这一论证还可用于定量估计。
+
+\Needspace{6\baselineskip} \begin{lemma}[球冠与子空间矩]
+\label{s:cap-moment}
+ 设 \(E\) 的维数为 \(N\le d\)，且 \(L\) 为均匀抽取的 \(K\) 维子空间，所在空间为 \(E\)。
+各整数满足 \(1\le h<K\le N\)。记 \(b=N-K\)。
+设 \(f:S(E)\to[0,1]\) 为 Borel 函数。
+假设存在有限的 \(\Lambda\ge0\)、常数 \(A_0,A_1\ge1\) 及 \(0\le a<N-1\)，使得
+\begin{align}
+ \int f\,d\sigma_E&\le A_0^d\Lambda,\label{s:cap-total}\\
+ \int_{\norm{y-y_0}\le\delta}f(y)\,d\sigma_E(y)
+ &\le A_1^d\Lambda\delta^{N-1-a}
+ \quad(y_0\in S(E),\ \delta>0).\label{s:cap-hypothesis}
+\end{align}
+若
+\begin{equation}\label{s:moment-margin}
+ N-1-a-(h-1)-b\ge1,
+\end{equation}
+则
+\begin{equation}\label{s:moment-bound}
+ \E_L\left(\int f\,d\sigma_L\right)^h
+ \le\left([4\max\{A_0,9A_1\}]^d\Lambda\right)^h.
+\end{equation}
+对由至多 \(W\) 个函数组成的非空函数族，若各函数以相应的数 \(\Lambda_v\) 满足相同的条件，则
+\begin{equation}\label{s:moment-maximum}
+ \E_L\max_v\int f_v\,d\sigma_L
+ \le W^{1/h}[4\max\{A_0,9A_1\}]^d\max_v\Lambda_v.
+\end{equation}
+特别地，取 \(A_0=1,A_1=4\) 就得到常数 \(144^d\)。
+\end{lemma}
+\begin{proof}
+ 置 \(\alpha=N-1-a\) 和 \(Q_0=\max\{A_0,9A_1\}\)。
+设一个 \(j\) 维子空间为 \(V\subset E\)，其中 \(1\le j<h\)，并设 \(0<\delta<1\)。
+考虑半径为 \(\delta\) 的闭管状邻域，中心子空间为 \(V\)。
+其中每个球面点与其归一化投影相距至多 \(2\delta\)，这里投影取在 \(S(V)\) 上。
+考虑极大 \(\delta\) 分离集。在 \(S(V)\) 上，任一这样的集合都至多有 \((3/\delta)^j\) 个点。
+事实上，以这些点为中心、半径为 \(\delta/2\) 的开球两两不交，并且包含在半径为 \(1+\delta/2\) 的球内，
+所有这些球都在 \(V\) 中。以这些点为中心、半径为 \(3\delta\) 的球冠覆盖该管状邻域。因此
+\begin{equation}\label{s:tube}
+ \int_{\dist(y,V)\le\delta}f\,d\sigma_E
+ \le A_1^d3^{\alpha+j}\Lambda\delta^{\alpha-j}
+ \le Q_0^d\Lambda\delta^{\alpha-j}.
+\end{equation}
+最后一个不等式用到了 \(\alpha,j\le d\)。当 \(\delta=1\) 时，
+由式~\eqref{s:cap-total} 得到相同的界。由于 \(j<N\)，距离为零的点集的球面测度为零。因此，
+利用壳层 \(2^{-i-1}<\dist(y,V)\le2^{-i}\) 可得
+\begin{align}
+ \int f(y)\dist(y,V)^{-b}\,d\sigma_E(y)
+ &\le Q_0^d\Lambda\,2^b
+       \sum_{i\ge0}2^{-i(\alpha-j-b)}\notag\\
+ &\le Q_0^d\Lambda\,2^{b+1}
+ \le (4Q_0)^d\Lambda.\label{s:inverse-distance}
+\end{align}
+这里 \(\alpha-j-b\ge1\) 由式~\eqref{s:moment-margin} 推出，
+且 \(b+1\le2d\)。当 \(j=0\) 时，单位向量到 \(\{0\}\) 的距离为一，从总质量直接得到同一结论。
+因此这种情形既无须构造网，也无须对壳层求和。
+
+给定 \(L\)，独立抽取 \(Y_1,\ldots,Y_h\)，其分布均为 \(\sigma_L\)。
+把式~\eqref{s:moment-bound} 中的幂展开，得到 \(\E\prod_{i=1}^h f(Y_i)\)。
+由引理~\ref{s:directions} 和式~\eqref{s:inverse-distance} 可知，
+最后一个条件因子至多为 \((4Q_0)^d\Lambda\)。继续按条件化的逆序进行，对第一个方向利用总质量。
+这就证明了式~\eqref{s:moment-bound}。最后，记 \(F_v(L)=\int f_v\,d\sigma_L\)，
+由 Jensen 不等式得
+\[
+ \E\max_vF_v(L)
+ \le\E\left(\sum_vF_v(L)^h\right)^{1/h}
+ \le\left(\sum_v\E F_v(L)^h\right)^{1/h},
+\]
+从而证得式~\eqref{s:moment-maximum}。
+\end{proof}
+
+该引理通过管状邻域估计的指数计入此前各副本所张成空间的影响。每个副本无须再消耗一个归纳维数，
+因为每个条件因子都用 \(S(E)\) 上同一个球冠假设来检验。在应用时，仿射子球面上的一个纬球面就能给出这一假设。
+
+\subsection{块估计的证明及其应用}
+
+在正交补所对应的环境球面上，纬球面的线性维数比原检验的线性维数小二。它的半径加权平均值给出球冠假设。最后再用一个贝塔积分对残差半径取平均。
+
+\Needspace{6\baselineskip} \begin{proof}[定理~\ref{s:weighted-theorem} 的证明] 取充分大的 \(d\)，
+采用定理中的参数。先考虑终止函数 \(g_\pi\) 以及检验 \((z,H,R)\)，其维数为 \(n\ge d/2\)。
+若 \(R\ge2\epsilon\)，则对于任意固定的输出，
+满足成功条件的方向落在弦半径为 \(2\epsilon/R\le1\) 的球冠内。由式~\eqref{s:sharp-cap}，
+其质量至多为 \((c_n/2)(2\epsilon/R)^{n-1}\)。由于 \(n-1\ge a\)，
+乘以 \(R^a\) 后，上界为 \((c_n/2)(2\epsilon)^a\le C^d\epsilon^a\)。
+若 \(R<2\epsilon\)，则由总质量得到上界 \(R^a\le(2\epsilon)^a\)。再对输出分布取平均，
+就证明了式~\eqref{s:weighted-terminal}。
+
+为证明块估计，固定检验 \((z,H,R)\)，设其维数为 \(n\)。
+用 \(V\) 表示在 \(H\) 中由 \(k\) 个投影后的行张成的空间。置
+\[
+ p=R P_V\omega,\qquad r=\sqrt{R^2-\norm p^2},\qquad
+ K=H\cap V^\perp,\qquad q=n-k.
+\]
+几乎必然有 \(p\ne0\) 且 \(r>0\)。给定矩阵和 \(p\)，目标为 \(z+p+rU\)，
+其中 \(U\sim\sigma_K\)，其标签为 \(X(z+p)\)。由引理~\ref{s:state-maximum}，
+块函数的平均值至多为
+\begin{equation}\label{s:weighted-max}
+ \E_p\E_{K\mid p}\max_v
+       \int g_v(z+p+rU)\,d\sigma_K(U).
+\end{equation}
+这里 \(K\mid p\) 为均匀抽取的 \(q\) 维子空间，所在空间为 \(H'=H\cap p^\perp\)，
+后者的维数为 \(N=n-1\)。事实上，\(p\) 的长度确定贝塔比值，它的方向确定 \(e\)，
+故由引理~\ref{s:residual} 得到这一条件分布。
+
+固定 \(p\) 及一个函数 \(g=g_v\)。在 \(S(H')\) 上置
+\[
+ f(U)=g(z+p+rU),\qquad \Lambda=r^{-a}B_{n-2}(g).
+\]
+对 \(w\in S(H')\)，以纬球面坐标 \(t=\ip Uw\in(-1,1)\) 为条件。该纬球面上的目标均匀分布在
+\[
+ z+p+rtw+r\sqrt{1-t^2}\,S(H'\cap w^\perp).
+\]
+这是一个容许的仿射子球面，线性维数为 \(n-2\)，球心垂直于 \(H'\cap w^\perp\)，
+而球心范数的平方与半径的平方之和为 \(\norm z^2+\norm p^2+r^2=1\)。
+因此由 \(B_{n-2}\) 的定义知，\(f\) 在该纬球面上的平均值至多为 \(\Lambda(1-t^2)^{-a/2}\)。
+
+在维数为 \(N\) 时，坐标密度中余下的指数为 \((N-3-a)/2\ge0\)。分别在整个区间和球冠对应的区间上积分，得到
+\begin{align}
+ \int f\,d\sigma_{H'}&\le2c_N\Lambda,\label{s:weighted-total}\\
+ \int_{\norm{U-w}\le\eta} f(U)\,d\sigma_{H'}(U)
+ &\le c_N\Lambda\eta^{N-1-a}
+ \qquad(0<\eta\le1).\label{s:weighted-cap}
+\end{align}
+对于第二行，坐标所在区间的长度至多为 \(\eta^2/2\)，且在该区间上有 \(1-t^2\le\eta^2\)。
+若 \(\eta>1\)，则利用总质量估计，只需再乘上底数为绝对常数的指数因子，即可推广球冠界。
+由于 \(2c_N\le2\sqrt d\le4^d\)，这些估计满足引理~\ref{s:cap-moment} 的条件，
+其中 \(A_0,A_1\) 是绝对常数。
+
+应用该引理，取环境维数 \(N=n-1\)、子空间维数 \(q=n-k\)、矩阶数 \(m=k\)。
+奇性对应的幂次为 \(N-q=k-1\)。当 \(d\) 充分大时，所需不等式均成立，
+即 \(1\le m<q\le N\)、\(0\le a<N-1\)，且对 \(0\le l<m\) 有
+\[
+ N-1-a-l-(N-q)
+ =n-1-a-l-k
+ \ge n-a-2k
+ \ge5d/16\ge1.
+\]
+所得矩估计为
+\begin{equation}\label{s:weighted-moment}
+ \E_{K\mid p}\left(\int g(z+p+rU)\,d\sigma_K(U)\right)^m
+ \le\left(C^d r^{-a}B_{n-2}(g)\right)^m.
+\end{equation}
+每个副本均使用同一族 \(n-2\) 维纬球面检验。对各个副本积分的过程中，归纳维数没有额外的损失。
+
+由最大值不等式~\eqref{s:moment-maximum}，式~\eqref{s:weighted-max} 中的内层期望至多为
+\[
+ W^{1/m}C^d r^{-a}\max_v B_{n-2}(g_v).
+\]
+余下只需对残差半径取平均。由引理~\ref{s:residual}，\(t=(r/R)^2\sim\Beta(q/2,k/2)\)。
+相应贝塔积分中的分母满足
+\[
+ \mathrm B(q/2,k/2)
+ \ge \frac12\,4^{-(q/2-1)_+-(k/2-1)_+}
+ \ge 4^{-d},
+\]
+这是把积分限制在 \([1/4,3/4]\) 上得到的，其中 \(x_+=\max\{x,0\}\)。乘以 \(t^{-a/2}\) 后，分子满足
+\begin{equation}\label{s:weighted-beta-integral}
+ \int_0^1 t^{(q-a)/2-1}(1-t)^{k/2-1}\,dt\le2.
+\end{equation}
+事实上，由 \(q-a\ge2\) 可知第一个指数非负。若 \(k\ge2\)，则第二个指数也非负。若 \(k=1\)，
+则相应的积分至多为 \(\int_0^1(1-t)^{-1/2}\,dt=2\)。所以 \(\E(R/r)^a\le C^d\)。
+这一直接利用贝塔积分的论证无须假设 \(a/2\) 为整数。
+把式~\eqref{s:weighted-max} 乘以 \(R^a\)，取平均，再对原来的检验取上确界，
+即证得式~\eqref{s:weighted-block}。
+\end{proof}
+
+现在利用块估计定理就能从这些范数推出完整的下界。这里使用的成功概率为 \(1/2\)，
+已足以应用常数精度估计式~\eqref{s:quarter-endpoint}。
+
+\Needspace{6\baselineskip} \begin{corollary}[由半径权重得到的精度界]
+\label{s:weighted-application}
+ 存在绝对常数 \(c>0\)，使得对于每个 \(M(d)=o(d^2)\)、所有充分大的 \(d\) 和所有 \(0<\epsilon\le1/10\)，
+若学习器在均匀先验下达到角精度要求的成功概率至少为 \(1/2\)，则
+\[
+ T\ge c\,d\log_2(1/\epsilon).
+\]
+维数阈值可以依赖于存储量序列。
+\end{corollary}
+\begin{proof}
+ 置 \(L=\log_2(1/\epsilon)\)。对于满足 \(T\ge dL\) 的维数，结论已经成立。对于其余维数，
+由引理~\ref{s:short-run}，利用式~\eqref{s:sharp-short-run}，
+得到 \(L=o(d)\)、\(T=o(d^2)\) 和 \(\log_2 W_*=o(d^2)\)。
+将运行补齐到 \(b=\lceil T/k\rceil=o(d)\) 个块，
+每个块包含 \(k=\lfloor d/16\rfloor\) 个样本，宽度为 \(W_*\)，
+做法见引理~\ref{s:terminal-count}。若最后一块长度不足，则用不参与计算的新行补齐。
+
+令 \(G_{i,v}\) 表示从状态 \(v\) 出发的 Borel 可测后缀成功概率，出发时已经处理完 \(i\) 个块。
+递推式~\eqref{s:recursion} 和定理~\ref{s:weighted-theorem} 在每个边界处都适用。
+取维数 \(n=d-2i\) 用于第 \(i\) 阶段。对所考察的所有充分大的维数，每个用到的维数，包括终止维数，都满足
+\begin{equation}\label{s:weighted-budget}
+ d-2i\ge d-2b\ge d/2\qquad(0\le i\le b).
+\end{equation}
+迭代使用式~\eqref{s:weighted-block}，再用式~\eqref{s:weighted-terminal}，得到
+\begin{equation}\label{s:weighted-iteration}
+ \frac12\le
+       [W_*^{1/m}C^d]^b C^d\epsilon^a.
+\end{equation}
+对每个初始状态及独立选定并固定下来的每组规则，同一上界都成立，因此可以对它们取平均。
+
+当 \(d\) 充分大时，\(m\ge d/32\) 且 \(\log_2 W_*/m\le d\)。
+对式~\eqref{s:weighted-iteration} 取以二为底的对数，利用 \(a=d/16\)，
+可得 \(L\le C_1(b+1)\)，其中 \(C_1\ge1\) 为绝对常数。若 \(L\ge4C_1\)，
+则由 \(b\le T/k+1\) 得到
+\[
+ T\ge kL/(2C_1).
+\]
+由于维数充分大时有 \(k\ge d/32\)，这就给出了所断言的增长阶。对于 \(L<4C_1\)，
+由式~\eqref{s:quarter-endpoint} 得到同样的增长阶，只是绝对常数较小。至此涵盖了所有精度范围。
+\end{proof}
