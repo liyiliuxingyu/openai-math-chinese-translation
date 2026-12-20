@@ -8,8 +8,13 @@
 | 2 | [sections/local-mass.tex](sections/local-mass.tex) | 1–76 |
 | 3 | [sections/projection.tex](sections/projection.tex) | 1–426 |
 | 4 | [sections/blocks.tex](sections/blocks.tex) | 1–103 |
+| 5 | [sections/streaming.tex](sections/streaming.tex) | 1–340 |
+| 6 | [sections/endpoint.tex](sections/endpoint.tex) | 1–138 |
+| 7 | [sections/alternative-selection.tex](sections/alternative-selection.tex) | 1–75 |
+| 8 | [sections/cube-application.tex](sections/cube-application.tex) | 1–438 |
+| 附录 A | [sections/density-variants.tex](sections/density-variants.tex) | 1–364 |
 
-从第 5 节[《从单个块到有限数据流》](../../original/0267/build/sections/streaming.tex)第 1 行及首段续译。其余模块见 [progress.json](../../progress.json) 的 `draft.pending`。仅作临时试编时，在仓库根目录运行以下命令。脚本在临时目录中补入未译的英文模块，核对标签和文献编号后清理试样。此目录暂不提供独立编译的成品。
+从附录 B[《系数递推与支集的其他取法》](../../original/0267/build/sections/ellipsoid-variants.tex)第 1 行及首段续译。其余模块见 [progress.json](../../progress.json) 的 `draft.pending`。仅作临时试编时，在仓库根目录运行以下命令。脚本在临时目录中补入未译的英文模块，核对标签和文献编号后清理试样。此目录暂不提供独立编译的成品。
 
 ~~~sh
 python -c "import sys,json;sys.path.insert(0,'tools');import check;check.check_draft(json.load(open('paper_updates/progress.json',encoding='utf-8')))"

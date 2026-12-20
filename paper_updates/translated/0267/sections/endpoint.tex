@@ -1,0 +1,112 @@
+\section{常数精度与主要下界}
+\label{h:end:section}
+
+将时限向上取整为整块数所造成的损失不足一个块。在高精度下，这点损失可忽略。对其余精度，
+即使保留全部数据的估计量也需要线性量级的方程。关于这些方程的行空间作反射即可证明这一点，无须确定信号的完整条件分布。
+
+\begin{lemma}[全数据情形的反射法]
+\label{h:ev:reflection}
+ 设 \(d\ge1\) 为整数，\(T\ge0\)。设 \(S\) 在 \(S^{d-1}\) 上均匀分布。
+设矩阵 \(A\) 有 \(d\) 列，独立于 \(S\)，其行空间 \(U\) 的维数至多为 \(T\)。
+设输出 \(\widehat S\) 按一个只依赖于 \((A,AS)\) 的概率核抽取。
+置 \(u=P_US\) 和 \(v=(I-P_U)S\)。
+对 \(\mathbb R^d\) 中的任意输出以及 \(0<\epsilon<1\)，有
+\begin{equation}\label{h:ev:direct-residual}
+ \Pr\{\|\widehat S-S\|\le\epsilon\}
+ \le\frac12+\frac{T}{2d(1-\epsilon^2)}.
+\end{equation}
+更一般地，对 \(0<b_0<1\) 和 \(0\le\epsilon<\sqrt{1-b_0}\)，有
+\begin{equation}\label{h:ev:antipodal}
+ \Pr\{\|\widehat S-S\|\le\epsilon\}
+ \le\frac12+\frac12\Pr\{\|u\|^2\ge b_0\}
+ \le\frac12+\frac{T}{2b_0d}.
+\end{equation}
+对单位向量输出还有
+\begin{equation}\label{h:ev:reflection-expectation}
+ \mathbb E\langle\widehat S,v\rangle=0,\qquad
+ \mathbb E\langle\widehat S,S\rangle
+ \le\mathbb E\|u\|\le\sqrt{T/d}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 投影 \(P_U\) 是 \(A\) 的 Borel 可测函数，
+因为 \(P_U=\lim_{\eta\downarrow0}A^{\mathsf T}(AA^{\mathsf T}+\eta I)^{-1}A\)。
+若矩阵没有行，投影为零。给定 \(A\)，关于 \(U\) 的反射将 \(S=u+v\) 映为 \(u-v\)。
+这一反射保持球面均匀测度不变，也保持数据 \((A,AS)\) 不变，后一点由 \(Av=0\) 可知，
+故两个信号对应的输出核相同。若 \(\|v\|>\epsilon\)，则互为反射像的两个信号相距大于 \(2\epsilon\)，
+一个固定的估计至多能对其中一个成功。对这一对信号按共同的输出核求平均，在此事件上的成功概率至多为二分之一。在补事件上采用上界一。
+于是
+\[
+ \Pr\{\|\widehat S-S\|\le\epsilon\}
+ \le\frac12+\frac12\Pr\{\|u\|^2\ge1-\epsilon^2\}.
+\]
+由球面分布的各向同性和 \(A\) 的独立性得
+\[
+ \mathbb E(\|u\|^2\mid A)=\frac{\dim U}{d}\le\frac Td.
+\]
+用 Markov 不等式即证得式~\eqref{h:ev:direct-residual}。
+在事件 \(\|u\|^2<b_0\) 上有 \(\|v\|>\sqrt{1-b_0}>\epsilon\)，
+在该事件上作同样的配对便证得式~\eqref{h:ev:antipodal}。对单位向量输出，
+反射使 \(\mathbb E\langle\widehat S,v\rangle\) 中的贡献两两相消，
+另一方面有 \(\langle\widehat S,u\rangle\le\|u\|\)。
+由 Cauchy--Schwarz 不等式及同一二阶矩恒等式证得式~\eqref{h:ev:reflection-expectation}。
+\end{proof}
+
+对几乎每个固定的共享种子，使用第~\ref{h:stream:section} 节论证过的保持先验实验不变的 Borel 规则。
+预先生成全部 \(T\) 个高斯行，把完整矩阵和标签都提供给学习器。对独立于信号的初始状态以及新作出的随机选择取平均后，
+学习器停止时的输出分布是这些数据的一个 Borel 核。
+角误差至多为 \(\epsilon\) 蕴涵欧氏误差至多为 \(\epsilon\)。
+若 \(T\le d/4\) 且 \(\epsilon\le1/10\)，
+则由式~\eqref{h:ev:direct-residual} 得成功概率至多为
+\[
+ \frac12+\frac1{8(1-\epsilon^2)}
+ \le\frac{62}{99}<\frac23.
+\]
+这个一致上界对原条件成功概率也成立，因而对这些概率关于种子的平均也成立。于是，任何达到规定的平均成功概率的学习器都必须满足
+\begin{equation}\label{h:end:linear-threshold}
+ T>d/4.
+\end{equation}
+
+\begin{proof}[定理~\ref{h:main} 的证明]固定定理中的有限常数 \(A>0\)。
+取 \(d\) 大于命题~\ref{h:stream:success} 中的绝对阈值，
+并充分大到使 \(a\ge1\) 和 \(q\ge d/16\) 成立。置
+\[
+ K_A=\exp(C(1+A))>1,\qquad
+ L=\log(1/\epsilon),\qquad B=\lceil T/q\rceil,
+\]
+其中 \(C\) 是该命题中的绝对常数。由于 \(M\le Ad^2\) 且先验成功概率至少为 \(2/3\)，有
+\[
+ \frac23\le(2\epsilon K_A^B)^a.
+\]
+开 \(a\) 次方得到 \(\epsilon K_A^B\ge1/3\)。由于 \(B\le T/q+1\)，有
+\begin{equation}\label{h:end:rounding}
+ T\ge q\left(\frac{L-\log3}{\log K_A}-1\right).
+\end{equation}
+令 \(H_A=2(\log3+\log K_A)\)。若 \(L\ge H_A\)，由此得到
+\[
+ T\ge\frac{qL}{2\log K_A}\ge\frac{dL}{32\log K_A}.
+\]
+若 \(L<H_A\)，则改用式~\eqref{h:end:linear-threshold} 得到 \(T>d/4>dL/(4H_A)\)。
+因此，取同一个常数
+\[
+ c_A=\min\left\{\frac1{32\log K_A},\frac1{4H_A}\right\}>0
+\]
+即可使结论对所有 \(0<\epsilon\le1/10\) 及 \(M\le Ad^2\) 一致成立，
+其中 \(A\) 取上述固定值。我们并不主张存在一个在 \(A\) 趋于无穷大时仍一致有效的正常数。
+\end{proof}
+
+\begin{proof}[推论~\ref{h:subquadratic} 的证明]由于 $M(d)=o(d^2)$，
+存在维数阈值 $d_M$，从这一维数起有 $M(d)\le d^2$。应用定理~\ref{h:main}，具体取 $A=1$，
+对每个 $d\ge d_M$ 都这样做，于是在上述证明中有 $K_1=e^{2C}$。相应的常数 $c_1$ 是绝对常数，
+而结论最终成立的维数阈值可通过 $d_M$ 依赖于存储量序列。
+此论证对每个精度 $0<\epsilon(d)\le1/10$ 分别适用，因此既不要求这个序列单调，
+也不要求存储量和精度之间有任何关系。
+\end{proof}
+
+\begin{proof}[推论~\ref{h:worst-signal} 的证明]在选取 Borel 版本之前，
+先对原来的固定信号实验按 $S\sim\sigma$ 取平均。由该实验的可测性，所得成功概率就是各固定信号的成功概率的积分。因此，
+若对每个信号成功概率至少为 $2/3$，则均匀先验下的成功概率至少为 $2/3$。
+定理~\ref{h:main} 和推论~\ref{h:subquadratic} 给出相应的结论，所用常数与维数阈值均不变。
+即使某个版本在个别例外信号上改变了行为，引理~\ref{h:stream:borel} 也保证这些论证所用的平均值不变。
+\end{proof}
