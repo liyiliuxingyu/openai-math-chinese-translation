@@ -1,0 +1,278 @@
+\section{从行比较到流式学习的下界}
+\label{sec:r-streaming}
+
+为将行比较用于定义~\ref{def:r-streaming-model} 中的学习器，我们先在选定的均匀先验试验中，
+将关于完备化可测的规则换成 Borel 版本。接着计入停止序号的代价，并定量考察揭示独立辅助行之后，为准确输出所必须保留的信息量。
+经过这些共同的化归之后，每项比较仍有各自的块估计、行数参数及终止时的残差半径界。
+
+\subsection{固定共享种子之后的 Borel 规则}
+\label{subsec:r-borel-reduction}
+
+引理~\ref{lem:r-seed-reduction} 用于原先联合可测的试验。由该引理可选定一个种子，
+使式~\eqref{eq:r-seed-factorization} 成立且仍能达到所需的均匀先验下的成功概率。
+只有在作出这一选择之后，才进行下面的化归。这里并没有断言对每个单独的信号都保持原有行为。
+
+\Needspace{6\baselineskip} \begin{lemma}[有限状态规则的 Borel 版本]
+\label{lem:r-borel-kernels}
+ 固定一个满足式~\eqref{eq:r-seed-factorization} 的种子、维数 \(d\ge2\) 和确定的有限时限 \(T\)。
+保留在该种子下 \(U_0\) 的条件分布。假设对每个正的样本序号，
+相应的转移概率和停止概率在 \(\R^d\times\R\) 上均关于 Borel \ensuremath{\sigma} 代数在下述测度下的完备化可测
+\[
+ \lambda(dx,dy)=\gamma_1(dx)\,dy .
+\]
+则存在处处有定义的 Borel 转移核和停止核，状态集及终止输出核与原来相同，并且在固定种子和均匀先验下，
+信号、状态路径、停止序号和输出的联合分布与原来相同。相应的块转移概率是进入状态和整个块数据的 Borel 函数，
+在原运行过程中概率为零的状态和数据处也如此。
+\end{lemma}
+
+\begin{proof}
+ 对每个状态和正序号，将下一状态和是否停止这两项选择合并为一个有限的目标集，给目标加上继续或终止的标记。
+相应的核是由有限多个以 \((x,y)\) 为自变量、关于完备化可测的非负函数组成的向量，这些函数之和为一。
+每个关于完备化可测的实函数都有一个 Borel 版本。事实上，用简单函数逼近它，
+再把简单函数的水平集换成与之只差零测集的 Borel 集即可。对每个坐标选取这样的一个版本。
+各例外集之并包含于一个 Borel \(\lambda\) 零测集内。在选得的向量不是概率向量的 Borel 集上，
+将它换成固定的点质量。该集合也是零测集。由于时限和所有状态集都有限，
+存在一个 Borel \(\lambda\) 零测集 \(Z\)，包含全部修改样本对之处。序号零处的停止选择利用新随机量，
+仅依赖初始状态和固定的种子，无样本自变量要替换。
+
+在固定种子的分布下，由式~\eqref{eq:r-seed-factorization} 可知 \(S\sim\sigma\) 仍与预先生成的高斯行独立。
+对非零行 \(x\)，测度 \(\sigma\) 在映射 \(s\mapsto\langle x,s\rangle\) 下的像在 \(d\ge2\) 时具有 Lebesgue 密度。
+这可由球面上的单坐标公式经旋转并乘以 \(\|x\|\) 得到。零行的高斯概率为零。因此，
+每个样本对 \((X_t,\langle X_t,S\rangle)\) 的边缘分布都关于 \(\lambda\) 绝对连续。
+特别地，
+\[
+ \Prob\{(X_t,\langle X_t,S\rangle)\in Z\}=0.
+\]
+对任意状态 \(u\)，即便它是根据此前的观测选出的，
+时刻 \(t\) 之前的状态为 \(u\) 且当前样本对属于 \(Z\) 的概率仍以上述等于零的概率为上界。因此，
+对预先生成的各序号取有限并，可见几乎必然不会遇到任何经过修改的输入。
+
+每一步都用同一个新的均匀随机变量耦合原来的有限核与 Borel 有限核。由归纳法可知，二者的状态路径和停止选择几乎必然相同。
+终止状态与序号都相同时，二者的输出核一致，因而也可以使输出在耦合下相同。这就证明了所述联合分布的相等性。对任一指定的进入状态，
+将这些处处有定义的 Borel 核作有限次复合，便得到在每个块数据向量上都有定义的 Borel 块转移概率。
+这个转移函数描述从指定状态开始继续运行的情形，未必是以已经到达该状态为条件的条件分布。
+\end{proof}
+
+这些化归的次序很重要。原试验的联合可测性使条件成功概率成为共享种子的可测函数，
+从而可在引理~\ref{lem:r-seed-reduction} 中取平均。随后，
+引理~\ref{lem:r-borel-kernels} 单独对选定的种子选取版本。无须对各个种子值联合可测地选取替换版本。
+特别地，在构造有限纤维比较中的奇异比较测度之前，其中使用的全局 Borel 延拓就已固定。
+这里没有把实际分布下的零测集当作垂直方向上的高斯分布的零测集。
+
+在下面每个固定种子试验中，尚未使用的未来各行仍然独立于由信号和当前状态组成的联合向量。
+这可由预先生成的行的乘积分布、式~\eqref{eq:r-seed-factorization} 及模型中转移所用的新随机量推出。
+若允许在序号零处停止，用 \(\overline U_0\) 表示包含这一状态标记的补齐后的初始状态。
+它由 \(U_0\) 和时刻零的新随机量产生，因此在固定种子分布下有
+\[
+ \overline U_0\ \perp\!\!\!\perp\
+       (S,(X_t)_{t\ge1})
+\]
+每当引入辅助矩阵时，抽取的矩阵都独立于由 \(S\) 和所考察的状态组成的有序对。正是这些联合独立性保证了初始信息势为零，且可以对新块作比较。
+
+\subsection{共用的停止估计和终止估计}
+\label{subsec:r-stopping-reduction}
+
+五项比较采用不同的信息势。将它们应用于学习器时，都要用到两个估计。首先，在进行任何分析上的比较之前，先计入停止序号的代价。然后，
+估计在揭示辅助行之后取得成功所需的信息量。
+
+\Needspace{6\baselineskip} \begin{lemma}[补齐、输出容量及不受限制的数据]
+\label{lem:r-stopping-reduction}
+ 考察由引理~\ref{lem:r-seed-reduction} 和引理~\ref{lem:r-borel-kernels} 得到的固定种子 Borel 学习器。
+设其精度满足 \(0<\epsilon\le1/10\)，持久状态至多有 \(2^M\) 个取值，确定的有限时限为 \(T\)。
+记 \(L=\log(1/\epsilon)\)。它允许作吸收扩张，可以一直扩张到加长的最后一块的末尾，每层的取值个数至多为
+\[
+ N=(T+2)2^M
+\]
+终止输出是只依赖于扩张状态的核。初始扩张状态独立于信号和行序列组成的整体。在每个确定的块边界处，
+尚未使用的未来各行独立于由信号和进入时的扩张状态组成的有序对。块转移是该状态与精确块数据的 Borel 核。
+
+若它在均匀先验下达到角精度要求的成功概率为 \(p\)，则
+\begin{equation}\label{eq:r-common-output-capacity}
+ p\le (T+1)2^M\epsilon^{d-1}.
+\end{equation}
+对由此类学习器组成且满足 \(p\ge3/5\) 和 \(M(d)=o(d^2)\) 的序列，在 \(T\le dL\) 的情形下有
+\begin{equation}\label{eq:r-common-clock}
+ dL=O(M+1),\qquad L=o(d),\qquad
+ \log N=M\log2+\log(T+2)=o(d^2).
+\end{equation}
+所有这些估计对允许的精度一致成立。当 \(d\) 充分大时，即使让学习器获得它的全部精确观测，也必须有 \(T>d/4\)，
+才能使成功概率至少为 \(3/5\)。
+\end{lemma}
+
+\begin{proof}
+ 停止之后，把终止状态连同停止序号保留在一个吸收状态中。将输出推迟到扩张结束时，再应用原来的状态与序号所对应的核。
+活动状态与所有停止时的状态和序号对合计至多为 \((T+2)2^M\) 个。在序号零处，
+停止标记由独立于数据的初始化和新随机量产生。于是各项独立性均可由预先生成的行的乘积分布推出。将 Borel 规则作有限次复合，
+即得所述块转移核，即使对原运行中从未遇到的输入也成立。
+
+标记终止状态和序号的标签至多有 \((T+1)2^M\) 个。对每个标签，其输出核都不再依赖于信号。在该标签对应的成功概率积分中，
+将到达它的条件概率用一来控制。对输出核取平均，
+由引理~\ref{lem:r-caps} 得到余下积分的上界为 \(\epsilon^{d-1}\)。
+求和即证得式~\eqref{eq:r-common-output-capacity}，对随机化输出也成立。
+当 \(p\ge3/5\) 时，取对数得到
+\[
+ (d-1)L\le M\log2+\log(T+1)+\log(5/3).
+\]
+当 \(d\) 充分大时，对 \(L\ge\log10\) 一致地有 \((d-1)L\ge3dL/4\) 和 \(\log(dL+1)\le dL/4\)。
+在 \(T\le dL\) 的情形下，相减得到 \(dL=O(M+1)\)。
+因此 \(L=o(d)\)、\(T=o(d^2)\) 且 \(\log N=o(d^2)\)。这只是对上述情形所得的结论，
+未对精度序列施加任何限制。
+
+为证数据不受限制时的界，设 \(T\le d/4\)，并允许输出使用预先生成的全部 \(T\) 行及其标签，
+包括停止后未使用的数据对。给定这些数据后，余下的信号在一个半径为 \(R\) 的球面上均匀分布，
+该球面位于一个 \((d-T)\) 维仿射空间中。事实上，行空间分量已确定，而由旋转不变性，核空间中的方向仍为均匀分布。更一般地，
+若 \(U\) 是 \(t<d\) 个独立高斯行张成的空间，则由各向同性及独立性得到
+\begin{equation}\label{rlevels:residual-mean}
+ \mathbb E\|P_US\|^2=t/d.
+\end{equation}
+取 \(t=T\)，即得 \(\mathbb E(1-R^2)=T/d\)，所以
+\[
+ \Pr\{R<1/2\}\le\frac{4T}{3d}\le\frac13.
+\]
+在其补事件上，若半径为 \(\epsilon\) 的输出球与该残差球面相交，
+则它包含于一个半径为 \(2\epsilon\)、球心位于残差球面上的球内。按 \(R\ge1/2\) 作尺度变换，
+应用引理~\ref{lem:r-caps} 即知条件成功概率至多为 \((4\epsilon)^{d-T-1}\)。
+给定全部数据后，学习器其余的随机量不再含有信号信息，故对其输出取平均后同一估计仍成立。因此，成功概率至多为
+\[
+ \frac13+(2/5)^{3d/4-1}<\frac35
+\]
+其中最后一个不等式在 \(d\) 充分大时成立，从而得到矛盾。这一论证包括 \(T=0\) 的情形，此时残差球面就是原单位球面。
+\end{proof}
+
+\Needspace{6\baselineskip} \begin{lemma}[成功状态中的剩余信息量]
+\label{lem:r-residual-terminal}
+ 设 \(S\sim\sigma\)，\(V\) 是与 \(S\) 有联合分布的有限状态，\(G\) 由 \(0\le k<d-1\) 个相互独立的标准高斯行组成，
+且独立于 \((S,V)\)。假设按一个只依赖于 \(V\) 的核抽取单位向量作为输出，
+达到角精度要求的成功概率至少为 \(p\)，所取的精度为 \(\epsilon>0\)。
+令 \(R\) 为信号 \(S\) 在给定 \((G,GS)\) 时所在的条件球面的半径。若
+\[
+ 0<\rho\le1,\qquad 2\epsilon<\rho,\qquad
+ \Pr\{R<\rho\}\le\eta<p,
+\]
+则可得下界
+\begin{equation}\label{eq:r-residual-terminal}
+ I(S;V\mid G,GS)
+ \ge(p-\eta)(d-k-1)\log\frac{\rho}{2\epsilon}-\log2.
+\end{equation}
+当 \(\rho<1\) 时，半径过小的概率有如下可用的上界
+\begin{equation}\label{eq:r-residual-markov}
+ \Pr\{R<\rho\}\le\frac{k}{d(1-\rho^2)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 令 \(Q\) 保持辅助数据 \((G,GS)\) 的边缘分布及给定这些数据后 \(S,V\) 各自的条件边缘分布，
+同时使 \(S\) 与 \(V\) 条件独立。在两种分布下使用相同的状态输出核。计入输出后，
+两种分布的相对熵为 \(I(S;V\mid G,GS)\)。
+
+达到角精度要求且 \(R\ge\rho\) 这一事件的实际概率至少为 \(p-\eta\)。在 \(Q\) 下，再对输出取条件。
+残差信号在 \(G\) 的核空间中的相应球面上仍均匀分布，且独立于输出。
+达到角精度要求意味着欧氏误差至多为 \(\epsilon\)。若相应的输出球与残差球面相交，则把球心移到交集中的一点，
+半径至多放大到 \(2\epsilon\) 即可。将残差球面的半径缩放为一，
+应用引理~\ref{lem:r-caps} 即得条件成功概率的上界为 \((2\epsilon/\rho)^{d-k-1}\)。
+
+对实际概率为 \(a\)、参照概率至多为 \(b\) 的任意事件，其中 \(0<b\le1\)，由二元相对熵和数据处理不等式得到
+\begin{equation}\label{rlevels:binary-kl}
+ D(P\Vert Q)\ge a\log(1/b)-\log2.
+\end{equation}
+事实上，参数为 \(a\) 的二元熵至多为 \(\log2\)。
+将这一不等式用于前述事件即证得式~\eqref{eq:r-residual-terminal}。最后，
+由式~\eqref{rlevels:residual-mean} 得 \(\mathbb E(1-R^2)=k/d\)，
+再应用 Markov 不等式即证得式~\eqref{eq:r-residual-markov}。
+\end{proof}
+
+现在将各项比较用于这些扩张状态。临界半径比较、密度层级比较和混合比较使用离开块时状态的熵上界，纤维比较使用这一状态的取值个数。
+同一个宽度界可以同时保证两类假设成立。每种方法保留各自的辅助维数及终止时的残差球面估计。
+
+\Needspace{10\baselineskip} \subsection{临界半径比较}
+\label{subsec:r-critical-application}
+
+\Needspace{6\baselineskip} \begin{theorem}[临界半径对流式学习的推论]
+\label{thm:r-critical-streaming}
+ 设 \(M(d)\) 为满足 \(M(d)=o(d^2)\) 的非负整数序列，
+且 \(0<\epsilon(d)\le1/10\)。对每个 \(d\)，
+考察定义~\ref{def:r-streaming-model} 中的一个学习器，其确定的有限时限为 \(T(d)\)。
+若在计入学习器的所有随机量后，它在球面均匀分布下达到角精度要求的成功概率至少为 \(3/5\)，则
+\[
+ T(d)\ge c\,d\log\frac1{\epsilon(d)}
+\]
+其中 \(c>0\) 为绝对常数，不等式在 \(d\) 充分大时成立。结论成立所需的维数阈值可以依赖于存储量序列。
+\end{theorem}
+
+\begin{proof}
+ 应用引理~\ref{lem:r-seed-reduction}，取 \(p_0=3/5\)，
+再应用引理~\ref{lem:r-borel-kernels}。所得固定种子、均匀先验试验中，成功概率仍至少为 \(3/5\)，
+初始状态的条件分布、状态数上界和时限均保持不变。转移和终止输出仍使用新随机量。
+
+置 \(L=\log(1/\epsilon)\ge\log10\)。在 \(T\ge dL\) 的情形下已经达到所需的量级。
+在 \(T<dL\) 时，由引理~\ref{lem:r-stopping-reduction} 可得补齐后的状态，
+其熵至多为 \(H_*=M\log2+\log(T+2)\le d^2\)，其中后一不等式从某一维数起成立。特别地，
+其中的输出容量估计在此给出
+\begin{equation}\label{eq:r-critical-output-capacity}
+ \frac35\le(T+1)2^M\epsilon^{d-1}.
+\end{equation}
+使用 \(B=\lceil T/m\rceil\) 个补齐后的完整块，其中 \(m=\lfloor d/10\rfloor\)，
+与式~\eqref{eq:r-critical-parameters} 相同。
+
+对边界状态 \(U\)，定义
+\[
+ J(U)=I(S;U\mid G,GS)
+\]
+所用的独立矩阵有 \(\ell\) 行，记作 \(G\)，其中 \(\ell=\lfloor d/2\rfloor\)，
+抽取时独立于有序对 \((S,U)\)。在一个块内，以 \(U,W\) 表示进入和离开时的状态，
+以 \(A\) 表示该块的 \(m\) 行。矩阵 \(A\) 独立于 \((S,U)\)。
+添上一个独立的、行数为 \(r=\ell-m\) 的矩阵 \(C\)，置 \(G=(A;C)\)。
+在对齐试验中，\((G,GS)\) 揭示全部精确块数据 \((A,AS)\)。给定这些数据和 \(U\) 后，
+块转移不再依赖于 \(S\)。因此条件数据处理不等式给出
+\[
+ I_1(S;W\mid G,GS)
+ \le I_1(S;U\mid G,GS)=J(U).
+\]
+其中等式利用了 \(G\) 与有序对 \((S,U)\) 的独立性。
+由定理~\ref{thm:r-critical-comparison} 及离开状态满足的界 \(H(W)\le H_*\le d^2\) 得
+\[
+ J(W)\le J(U)+Kd.
+\]
+补齐后的初始状态 \(\overline U_0\) 与 \(S\) 独立，
+且其辅助矩阵独立于 \((S,\overline U_0)\)，所以 \(J(\overline U_0)=0\)。
+迭代后对于补齐后的最终状态 \(W_f\) 得到
+\begin{equation}\label{eq:r-critical-iteration}
+ J(W_f)\le Kd\left\lceil\frac{T}{m}\right\rceil .
+\end{equation}
+
+下面给出该最终信息量的下界。给定 \((G,GS)\) 后，\(S\) 在行空间上的投影已确定，
+而残差方向在 \(\ker G\) 中均匀分布。若 \(a=d-\ell\)，则相应半径 \(R\) 的边缘分布可表示为
+\[
+ R^2\stackrel{\mathrm{law}}=\frac{X}{X+Y},
+ \qquad X\sim\chi_a^2,\quad Y\sim\chi_\ell^2
+\]
+其中 \(X,Y\) 相互独立。将标准高斯向量归一化即可得到这一表示。由于 \(a\ge d/2\)，
+两个事件 \(X\ge0.75a\) 和 \(X+Y\le1.4d\) 同时发生即蕴含 \(R\ge1/2\)。
+利用方差 \(2a\) 和 \(2d\)，由 Chebyshev 不等式得到
+\begin{equation}\label{eq:r-critical-radius-tail}
+ \Prob\{R<1/2\}
+ \le\frac{32}{a}+\frac{25}{2d}=O(1/d).
+\end{equation}
+
+当 \(d\) 充分大时，由式~\eqref{eq:r-critical-radius-tail} 中的半径尾界可知，
+至少有 \(1/2\) 的概率使得学习成功且 \(R\ge1/2\)。
+应用引理~\ref{lem:r-residual-terminal}，取 \(\rho=1/2\) 并使用该尾界，得到
+\begin{equation}\label{eq:r-critical-required-information}
+ J(W_f)\ge\frac{a-1}{2}\bigl(L-\log4\bigr)-\log2
+          \ge c_0dL
+\end{equation}
+其中 \(c_0>0\) 为绝对常数，不等式在 \(d\) 充分大时成立。这对 \(L\ge\log10\) 一致成立，因为
+\[
+ L-\log4\ge
+ \left(1-\frac{\log4}{\log10}\right)L>0 .
+\]
+
+共用的停止化归给出 \(T>d/4\ge m\)，所以 \(\lceil T/m\rceil\le2T/m\)。
+因此式~\eqref{eq:r-critical-iteration} 给出一个 \(O(T)\) 上界。
+将其与式~\eqref{eq:r-critical-required-information} 比较，
+就证明了 \(T\ge cdL\) 对所述各精度一致成立。
+\end{proof}
+
+\input{sections/07a-density-endpoints}
+\input{sections/07b-hybrid-endpoint}
+\input{sections/07c-fiber-endpoint}

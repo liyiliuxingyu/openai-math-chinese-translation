@@ -1,0 +1,513 @@
+\section{有限高斯纤维测度下的比较}
+\label{sec:r-fiber}
+
+现在，我们比较沿测量纤维对状态似然取平均的两种方式，从而给出经过一个精确高斯测量块后所保留的信息量的上界。
+用来比较的测度是有限测度，但其质量未必为一。其边缘测度由一个逆距离核给出，其中涉及转移实际使用的那些行。然后，借助同一个局部质量，
+我们将此边缘测度与一个独立于新状态的投影联系起来。
+
+我们沿用第~\ref{sec:r-experiments} 节中关于测度和熵的约定。用 \(K\) 表示的常数均为正的绝对常数，
+可逐次增大。本节使用的行数等参数为
+\begin{equation}\label{rfib:parameters}
+ n=\lfloor d/10\rfloor,\qquad
+ k=\lfloor d/3\rfloor,\qquad
+ \ell=\lfloor d/10\rfloor.
+\end{equation}
+这里 \(n\) 是在一个块中读入的行数，\(k\) 是辅助投影的行数，\(\ell\) 是整数矩阶数。取 \(d\) 充分大，
+使得 \(\ell\ge2\) 且 \(k-\ell-n\ge d/10\)。
+
+\subsection{投影纤维与条件信息量}
+
+先记录在块估计和终止状态处都要用到的几何事实。若 \(\sigma_m\) 为 \(S^{m-1}\) 上的均匀概率测度，
+则对 \(m\ge2\)、\(z\in S^{m-1}\) 和 \(0<r\le1/2\)，有
+\begin{equation}\label{rfib:cap}
+ \sigma_m(B(z,r))\le r^{m-1}.
+\end{equation}
+这就是引理~\ref{lem:r-caps} 在 \(m\) 维情形下给出的球心位于球面上的球估计。
+
+对于行满秩的 \(b\times d\) 矩阵 \(C\)，其中 \(1\le b\le d-2\)，置
+\[
+ P_C=C^{\mathsf T}(CC^{\mathsf T})^{-1}C,\qquad
+ x_C(z)=C^{\mathsf T}(CC^{\mathsf T})^{-1}z .
+\]
+用 \(S(H)=\{u\in H:\|u\|=1\}\) 表示子空间 \(H\) 的单位球面。
+设 \(S\sim\sigma\)。给定 \(CS=z\) 时的条件分布记作 \(\sigma_{C,z}\)。
+该分布固定了 \(P_CS=x_C(z)\)，并在余下的球面上均匀分布，该球面为
+\[
+ x_C(z)+\sqrt{1-\|x_C(z)\|^2}\,
+       S(\ker C),\qquad \|x_C(z)\|<1.
+\]
+此公式在所示集合上给出一个 Borel 概率核。
+例如，\(\ker C\) 中的均匀方向可以实现为 \((I-P_C)Z/\|(I-P_C)Z\|\)，
+其中 \(Z\) 为标准高斯向量。此映射在一个零测集之外是 Borel 映射。在不满足满秩及内点条件之处，
+将该核取为一个固定的点质量。为验证上述公式，将球面上的均匀随机点写为标准高斯向量除以其长度。在作除法之前，
+行空间分量及其正交补分量的长度平方是相互独立的卡方变量，自由度分别为 \(b\) 和 \(d-b\)。
+第一个变量除以二者之和服从参数为 \(b/2\) 和 \((d-b)/2\) 的贝塔分布，且两个方向相互独立并各自均匀分布。因此，
+在标准正交坐标下，行空间上的投影具有密度
+\begin{equation}\label{rfib:projection-density}
+ c_{d,b}(1-\|x\|^2)^{(d-b-2)/2}\quad(\|x\|<1),
+ \qquad
+ c_{d,b}=\frac{\Gamma(d/2)}
+               {\pi^{b/2}\Gamma((d-b)/2)} .
+\end{equation}
+此密度在单位球外为零。特别地，上述关于条件分布的陈述对几乎每个观测都成立。
+因为 \(\|x_C(z)\|^2=z^{\mathsf T}(CC^{\mathsf T})^{-1}z\)，所以，
+若以 \(p_C\) 表示 \(CS\) 的 Lebesgue 密度，则
+\begin{equation}\label{rfib:label-density}
+ p_C(z)=
+ \begin{cases}
+ \displaystyle
+ \frac{c_{d,b}}{\det(CC^{\mathsf T})^{1/2}}
+ \bigl(1-\|x_C(z)\|^2\bigr)^{(d-b-2)/2},
+       &\|x_C(z)\|<1,\\
+ 0,    &\text{其他情形}.
+ \end{cases}
+\end{equation}
+边界值不影响下文的任何积分。
+
+当 \(b=k\) 时，式~\eqref{rfib:projection-density} 中的指数非负。
+在半径为 \(1/2\) 的球上对该密度积分并利用归一性可知，
+它的上确界乘以 \(k\) 维单位球的体积至多为 \(2^k(4/3)^{d/2}\)。因此，对行空间中任意一个球 \(D\)，
+若其半径为 \(r\)，则
+\begin{equation}\label{rfib:projection-ball}
+ \Pr\{P_CS\in D\}\le 2^k(4/3)^{d/2}r^k\le e^{Kd}r^k.
+\end{equation}
+此估计针对未加权的均匀测度 \(\sigma\)。
+
+设 \(V\) 的取值属于有限集 \(\mathcal V\)，且与 \(S\) 有联合分布。选取状态似然的 Borel 版本
+\[
+ f_v(s)=\Pr\{V=v\mid S=s\},\qquad
+ \bar f_v(C,z)=\int f_v(t)\,d\sigma_{C,z}(t).
+\]
+必要时在一个 \(\sigma\) 零测的 Borel 集上修改第一族函数，
+使得 \(f_v\ge0\) 和 \(\sum_v f_v=1\) 处处成立。这些函数表示似然，
+并未对每个状态分别归一化为概率密度。若 \(C\) 含有 \(k\) 个相互独立的标准高斯行且独立于 \((S,V)\)，
+则由测度分解可知，\(\bar f_v(C,z)\) 就是 \(\Pr\{V=v\mid C,CS=z\}\)。因此，
+由条件相对熵的链式法则得到
+\begin{equation}\label{rfib:potential}
+ \begin{aligned}
+ \Phi(V)&:=I(S;V\mid C,CS)
+ =\mathbb E\log\frac{f_V(S)}{\bar f_V(C,CS)}\\
+ &=H(V\mid C,CS)-H(V\mid S).
+ \end{aligned}
+\end{equation}
+这里 \(H\) 表示以纳特计的 Shannon 熵。
+该链式法则在标准 Borel 空间中的形式见文献~\cite[第~3.3 节]{Austin2020}。
+由条件相对熵非负及上式中的差得到 \(0\le\Phi(V)\le\log|\mathcal V|\)。
+略去对应于零概率状态或纤维事件的项。
+
+\Needspace{6\baselineskip} \begin{proposition}[经过高斯块后保留的信息量]
+\label{rfib:block}
+ 设 \(S\sim\sigma\)，\(V\) 只取有限多个值，\(A\) 由 \(n\) 个相互独立的标准高斯行组成，
+且独立于 \((S,V)\)。设 \(W\) 至多取 \(N\) 个值，其中 \(N\ge1\) 为整数，
+且它由 \((V,A,AS)\) 经一个 Borel 转移核产生。若 \(\log N\le d^2\)，
+则在式~\eqref{rfib:parameters} 所给的维数下，当 \(d\) 充分大时有
+\begin{equation}\label{rfib:drift}
+ \Phi(W)\le\Phi(V)+Kd .
+\end{equation}
+每处 \(\Phi\) 中的辅助矩阵都独立于该处信号与状态组成的有序对。
+\end{proposition}
+
+证明中首先将实际分布与一个有限测度作比较。接下来，我们通过一个关于两点的 Borel 测度恒等式，
+确定后者在信号和状态上的边缘测度。最后，分别用两种不同的几何方法证明两个估计，将该边缘测度和新投影的似然各自与同一局部质量作比较。
+
+\subsection{有限测度及其精确的边缘测度}
+
+将转移概率写作 \(h_{vw}(A,AS)\)。定义
+\begin{equation}\label{rfib:routing}
+ g_w(A,t)=\sum_v f_v(t)h_{vw}(A,At),\qquad
+ f_w(t)=\mathbb E_A g_w(A,t).
+\end{equation}
+于是 \(0\le g_w\le1\)，\(0\le f_w\le1\)，且这两族函数各自对 \(w\) 求和都等于一。
+函数 \(f_w\) 恰为给定 \(S=t\) 时新状态的似然。
+特别地，\(g_w\) 和 \(f_w\) 都未除以状态 \(w\) 的边缘概率。
+
+在 \(A\) 后添上 \(k-n\) 个独立高斯行，所得矩阵记为 \(C\)，因此 \(A\) 是它的前 \(n\) 行。
+取乘积测度 \(\mathfrak m\)，
+其各因子为 \(C\) 的高斯分布、\(\sigma(ds)\) 及两个状态集上的计数测度。
+实际分布 \(P\) 和比较测度 \(Q\) 在 \((C,S,V,W)\) 上相对于该乘积测度的密度分别为
+\begin{align}
+ \frac{dP}{d\mathfrak m}(C,s,v,w)
+   &=f_v(s)h_{vw}(A,As),\notag\\
+ \frac{dQ}{d\mathfrak m}(C,s,v,w)
+   &=p_C(Cs)\bar f_v(C,Cs)h_{vw}(A,As).
+   \label{rfib:PQ}
+\end{align}
+乘上因子 \(p_C(Cs)\)，就把纤维上的条件平均值 \(\bar f_v(C,Cs)\) 化为在 \(Cs\) 处的投影密度，
+这里投影的是测度 \(f_v\,d\sigma\)。
+这一未归一化的等标签测度将给出引理~\ref{rfib:two-point} 中的逆距离核。\(Q\) 中的转移权重仍为实际权重 \(h_{vw}(A,As)\)。
+有 \(P\ll Q\)，这是因为 \(p_C(Cs)>0\) 几乎必然成立，
+并且在满足 \(\bar f_v(C,Cs)=0\) 的纤维上，几乎处处有 \(f_v=0\)。
+
+比较测度的总质量是严格正的有限数。事实上，先对转移概率求和，再对旧状态的似然求和，得到
+\[
+ m_Q:=Q(\Omega)
+ =\mathbb E_C\int p_C(Cs)\,d\sigma(s)
+ =\mathbb E_C\int p_C(z)^2\,dz
+ \le\mathbb E_C\sup_z p_C(z)<\infty.
+\]
+由式~\eqref{rfib:label-density} 可知最后一个期望有限。对高斯行作 Gram--Schmidt 正交化，
+即可将 \(\det(CC^{\mathsf T})^{1/2}\) 写成相继得到的垂直分量长度之积，
+这些长度的条件分布为自由度依次为 \(d,d-1,\ldots,d-k+1\) 的卡分布。
+自由度为 \(\nu>1\) 的卡变量具有有限的负一阶矩 \(2^{-1/2}\Gamma((\nu-1)/2)/\Gamma(\nu/2)\)，
+而这里各个自由度均大于一。严格正性是因为 \(p_C\) 在其支集内部为正。
+
+使用可取正负值的有限参照测度相对熵 \(D_{\mathrm{fin}}(P\|Q)=\mathbb E_P\log(dP/dQ)\)，
+见引理~\ref{lem:r-finite-reference}。在式~\eqref{rfib:PQ} 中约去公因子，
+再利用 \(C\) 与 \((S,V)\) 的独立性，可得
+\begin{equation}\label{rfib:finite-entropy}
+ D_{\mathrm{fin}}(P\|Q)=\Phi(V)+\mathbb E[-\log p_C(CS)]
+ \le\Phi(V)+\frac{k}{2}\log(2\pi e).
+\end{equation}
+这里 \(\log p_C(CS)\) 可积。事实上，由上述卡分布因子分解可知，行列式的对数具有有限的对数矩，而由贝塔分布可知，
+式~\eqref{rfib:label-density} 中的残差因子也具有有限的对数矩。为证不等式，
+令 \(\varphi_k\) 为标准高斯密度。
+利用 \(D(p_C\,dz\|\varphi_k\,dz)\) 的非负性并对 \(C\) 积分，
+得到 \(\mathbb E[-\log p_C(CS)]\le\mathbb E[-\log\varphi_k(CS)]\)。
+在无条件分布下，\(CS\) 服从标准高斯分布，因为 \(S\) 的长度为一且独立于高斯行。
+这个断言并未说给定 \(C\) 或状态后的条件分布是高斯分布。
+
+在使用概率测度的数据处理不等式之前，必须先将 \(Q\) 归一化。置 \(Q_0=Q/m_Q\)，
+令 \(\pi\) 为任意可测映射。\(Q\) 及其像测度的质量都为 \(m_Q\)，所以
+\begin{align}
+ D_{\mathrm{fin}}(P\|Q)&=D(P\|Q_0)-\log m_Q, \notag\\
+ D_{\mathrm{fin}}(\pi_\#P\|\pi_\#Q)
+   &=D(\pi_\#P\|\pi_\#Q_0)-\log m_Q \notag\\
+   &\le D(P\|Q_0)-\log m_Q
+     =D_{\mathrm{fin}}(P\|Q).                         \label{rfib:finite-dp}
+\end{align}
+此处未使用 \(D_{\mathrm{fin}}(P\|Q)\) 的非负性。
+
+令 \(q_w(s)\) 表示 \((S,W)\) 边缘测度的密度，这一边缘测度取自 \(Q\)，
+密度相对于 \(\sigma\) 与计数测度之积而言。相应的实际密度为 \(f_w(s)\)。
+由式~\eqref{rfib:finite-entropy} 和式~\eqref{rfib:finite-dp} 得到
+\begin{equation}\label{rfib:marginal-entropy}
+ \mathbb E\log\frac{f_W(S)}{q_W(S)}
+ \le\Phi(V)+Kd ,
+\end{equation}
+这里的期望和下文所有与状态有关的期望都按实际分布计算。各密度 \(q_w\) 之和未必是概率密度。
+
+接下来我们将这一边缘测度算成便于作几何估计的形式。用 \(\gamma_b\) 表示 \(b\) 个不受约束的标准高斯行的分布。
+对单位向量 \(u\)，用 \(\gamma_{b,\perp u}\) 表示 \(b\) 个相互独立的高斯行的分布，
+每行的协方差为 \(I-uu^{\mathsf T}\)，分布支撑在 \(u^\perp\) 上。
+
+\Needspace{6\baselineskip} \begin{lemma}[两点高斯纤维测度]
+\label{rfib:two-point}
+ 假设 \(1\le k<d-1\)。对每个有界 Borel 函数 \(H(C,s,t)\)，
+其定义域为 \(\mathbb R^{k\times d}\times S^{d-1}\times S^{d-1}\)，都有
+\begin{align}
+ &\int \gamma_k(dC)\int\sigma(ds)\,p_C(Cs)
+       \int\sigma_{C,Cs}(dt)\,H(C,s,t) \notag\\
+ &\quad=(2\pi)^{-k/2}\int\sigma(ds)\int\sigma(dt)\,
+       \|s-t\|^{-k}
+       \int\gamma_{k,\perp\widehat{s-t}}(dC)\,H(C,s,t),
+                                                        \label{rfib:two-point-id}
+\end{align}
+其中在对角线以外，\(\widehat{s-t}=(s-t)/\|s-t\|\)。对角线的乘积测度为零，赋给它什么值都无关紧要。
+两边均定义有限 Borel 测度。
+\end{lemma}
+
+\begin{proof}
+ 对 \(\delta>0\)，令 \(\kappa_\delta(z)=(2\pi\delta^2)^{-k/2}
+ e^{-\|z\|^2/(2\delta^2)}\)。先设 \(H\) 有界连续，考虑下列积分
+\[
+ H(C,s,t)\kappa_\delta(C(t-s))
+ \quad\text{所用测度为}\quad
+ \gamma_k(dC)\sigma(ds)\sigma(dt).
+\]
+固定行满秩的 \(C\) 以及点 \(s\)，使得 \(\|P_Cs\|<1\)。按 \(z=Ct\) 作测度分解，则关于 \(t\) 的积分变为
+\[
+ \int\kappa_\delta(z-Cs)\,p_C(z)
+       \left(\int H(C,s,t)\,d\sigma_{C,z}(t)\right)dz.
+\]
+与 \(\kappa_\delta\) 相乘的函数在 \(Cs\) 处连续。事实上，上面给出的纤维参数化在观测值为内点时连续，
+且测试函数有界连续。该函数的绝对值至多为 \(\|H\|_\infty\sup_zp_C(z)\)。因此，
+用高斯逼近恒等核所得的积分收敛到式~\eqref{rfib:two-point-id} 左边的被积函数。由前述行列式倒数估计，
+这个上界关于 \(C\) 可积。
+
+另一种做法是固定 \(s\ne t\)，先对 \(C\) 积分。记 \(v=t-s\)，则每个行积分的总权重为
+\[
+ (2\pi)^{-1/2}(\|v\|^2+\delta^2)^{-1/2}.
+\]
+除以这个权重后，该行服从中心高斯分布，协方差为 \(I-vv^{\mathsf T}/(\|v\|^2+\delta^2)\)。
+当 \(\delta\downarrow0\) 时，这一分布收敛到 \(v^\perp\) 上的高斯分布。
+这 \(k\) 行仍然相互独立，故极限就是式~\eqref{rfib:two-point-id} 右边的被积函数。
+其绝对值受 \((2\pi)^{-k/2}\|H\|_\infty\|s-t\|^{-k}\) 控制。
+该上界关于 \(\sigma\otimes\sigma\) 可积。事实上，取以 \(s\) 为中心的二进环域，
+并在半径较小时使用式~\eqref{rfib:cap}，由于 \(k<d-1\)，所得几何级数收敛。
+
+两种积分次序算得同一极限。这就证明了在所示的波兰空间上，两个有限 Borel 测度对有界连续测试函数的积分相等。
+由有限 Borel 测度的唯一性，该等式对有界 Borel 测试函数也成立。正是这最后一步使我们能在应用中使用可测的转移函数。
+\end{proof}
+
+在纤维 \(Ct=Cs\) 上，前 \(n\) 行给出 \(At=As\)。因此，
+使用式~\eqref{rfib:routing} 而不将其中的权重归一化，可得
+\[
+ q_w(s)=\mathbb E_C\left[
+   p_C(Cs)\int g_w(A,t)\,d\sigma_{C,Cs}(t)\right].
+\]
+将引理~\ref{rfib:two-point} 用于 \(H(C,s,t)=\psi(s)g_w(A,t)\)，
+其中 \(\psi\) 为有界 Borel 函数。额外的 \(k-n\) 行不出现在 \(g_w\) 中，故将其积掉，
+恰好剩下 \(n\) 个实际行的边缘分布。由此得到，对 \(\sigma\) 几乎处处的 \(s\)，有
+\begin{equation}\label{rfib:kernel}
+ q_w(s)=(2\pi)^{-k/2}\int
+   \|s-t\|^{-k}
+   \mathbb E_{A\sim\gamma_{n,\perp\widehat{s-t}}}g_w(A,t)
+   \,d\sigma(t).
+\end{equation}
+这是有限测度 \(Q\) 的边缘密度恒等式，右边没有额外的归一化因子。
+
+\subsection{同一局部质量的两个估计}
+
+置 \(a_w=\int f_w\,d\sigma=\Pr\{W=w\}\)，略去满足 \(a_w=0\) 的状态。定义
+\begin{equation}\label{rfib:local-mass}
+ L_{w,r}(s)=r^{-k}\int_{B(s,r)}f_w(t)\,d\sigma(t),
+ \qquad L_w(s)=\sup_{r>0}L_{w,r}(s).
+\end{equation}
+对每个 \(r\)，其中的积分是 \(s\) 的 Borel 函数。在取上确界时，只需考虑有理半径。事实上，对任意半径从上方逼近，
+使用有限测度 \(f_w\sigma\) 的从上连续性即可。因此 \(L_w\) 是 Borel 函数。直径为二的球给出其下界，
+而式~\eqref{rfib:cap}（当 \(r\le1/2\) 时）和总质量至多为一这一事实（当半径更大时）给出上界，即
+\begin{equation}\label{rfib:local-bounds}
+ 2^{-k}a_w\le L_w(s)\le2^k .
+\end{equation}
+选取依赖于状态数的截断参数
+\begin{equation}\label{rfib:cutoff}
+ J=1+\left\lceil\frac{\log_2N}{d-1-k}\right\rceil,\qquad
+ r_*=2^{-J}.
+\end{equation}
+则有 \(r_*\le1/2\)、\(Nr_*^{d-1-k}\le1\) 和 \(J=O(d)\)，
+因为 \(d-1-k\ge d/2\) 在 \(d\) 充分大时成立，且 \(\log N\le d^2\)。
+
+\Needspace{6\baselineskip} \begin{lemma}[与独立投影的比较]
+\label{rfib:first-ratio}
+ 设 \(C'\) 由 \(k\) 个相互独立的标准高斯行组成，并独立于 \((S,W)\)。则
+\begin{equation}\label{rfib:ratio-fresh}
+ \mathbb E\frac{L_W(S)}{\bar f_W(C',C'S)}\le e^{Kd}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 固定一个行满秩的 \(C'\) 和半径 \(r\le2\)。
+在球面上选取一个有限极大 \(r\) 分离集 \(\{z_i\}\)，
+将球面划分为 Borel 单元 \(E_i\subseteq B(z_i,r)\)，遇到距离相等时按指标决定归属。
+放大后的球 \(B(z_i,2r)\) 的重叠次数至多为 \(5^d\)。事实上，
+以这些彼此分离的中心为球心、半径为 \(r/2\) 的球内部两两不交，对于给定的一点，
+所有对应放大球含有该点的小球都包含在以该点为中心、半径为 \(5r/2\) 的环境空间中的球内。
+
+在 \(E_i\) 上，
+\[
+ L_{w,r}(s)\le r^{-k}\int_{B(z_i,2r)}f_w\,d\sigma.
+\]
+用 \(R\) 表示 \(C'\) 的行空间，\(p_R\) 表示式~\eqref{rfib:projection-density} 中的密度，\(\sigma_x\) 表示相应的纤维均匀分布。
+以 \(P_{C'}S=x\) 为条件，得到
+\begin{align*}
+ \int_{E_i}\frac{f_w(s)}{\bar f_w(C',C's)}\,d\sigma(s)
+ &=\int_R p_R(x)
+   \frac{\int_{E_i}f_w(s)\,d\sigma_x(s)}
+        {\bar f_w(C',C'x)}\,dx\\
+ &\le\Pr\{P_{C'}S\in B(P_{C'}z_i,r)\}
+ \le e^{Kd}r^k .
+\end{align*}
+在分母为零的纤维上将比值定义为零，在其余纤维上分子均不大于分母。在投影落在所示球以外的纤维上，分子为零。
+最后的概率是未加权先验下的概率，由式~\eqref{rfib:projection-ball} 得其上界。将上述两个估计相乘，
+再对各单元求和，计入至多 \(5^d\) 次的重叠，得到
+\begin{equation}\label{rfib:fixed-radius}
+ \int\frac{f_w(s)L_{w,r}(s)}
+           {\bar f_w(C',C's)}\,d\sigma(s)
+ \le e^{Kd}a_w .
+\end{equation}
+
+对 \(r\ge r_*\)，格点半径 \(2,1,1/2,\ldots,r_*\) 中有一个可使 \(L_{w,r}\le2^k L_{w,\mathrm{grid}}\) 成立。
+半径超过二时，半径为二的表达式已给出上界。对 \(r<r_*\)，
+由式~\eqref{rfib:cap} 得 \(L_{w,r}\le r^{d-1-k}\le r_*^{d-1-k}\)。
+再次以投影为条件可得 \(\int f_w/\bar f_w(C',C'\cdot)\,d\sigma\le1\)。
+因此可以将式~\eqref{rfib:fixed-radius} 对各格点和各状态求和，从而得到
+\[
+ \sum_w\int\frac{f_wL_w}{\bar f_w(C',C'\cdot)}\,d\sigma
+ \le 2^k(J+2)e^{Kd}\sum_w a_w+Nr_*^{d-1-k}
+ \le e^{Kd}.
+\]
+此界对所有行满秩的 \(C'\) 一致成立，取平均即得结论。
+\end{proof}
+
+另一项比较是与实际行给出的有限测度的边缘测度作比较，即
+\begin{equation}\label{rfib:ratio-kernel}
+ \mathbb E\frac{q_W(S)}{L_W(S)}\le e^{Kd}.
+\end{equation}
+现在证明这一点。对每个质量为正的状态，引入有限测度
+\[
+ d\nu_w(s)=\frac{f_w(s)}{L_w(s)}\,d\sigma(s).
+\]
+由式~\eqref{rfib:local-bounds} 得到 \(\nu_w(S^{d-1})\le2^k\)。更局部地，
+对环境空间中的每个中心 \(z\) 和每个 \(r>0\)，都有
+\begin{equation}\label{rfib:nu-ball}
+ \nu_w(B(z,r))\le(2r)^k .
+\end{equation}
+事实上，若 \(m=\int_{B(z,r)}f_w\,d\sigma>0\)，
+则该球中位于球面上的每一点 \(s\) 均满足 \(L_w(s)\ge(2r)^{-k}m\)。
+在球上对 \(f_w/L_w\) 积分即得此界。当 \(m=0\) 时，结论显然成立。
+
+代入式~\eqref{rfib:kernel} 可知式~\eqref{rfib:ratio-kernel} 左边等于 \(\sum_w\int q_w\,d\nu_w\)。
+先考察 \(\|s-t\|\le r_*\) 的部分。对 \(s\)，
+利用二进环域及式~\eqref{rfib:cap} 得到如下一致界
+\begin{equation}\label{rfib:near}
+ \int_{\{\|s-t\|\le r_*\}}\|s-t\|^{-k}\,d\sigma(t)
+ \le\frac{2^k r_*^{d-1-k}}
+          {1-2^{-(d-1-k)}}.
+\end{equation}
+利用 \(g_w\le1\)，将至多 \(N\) 个满足 \(\nu_w(S^{d-1})\le2^k\) 的质量相加，
+并保留式~\eqref{rfib:kernel} 中的前置因子，可知这一部分至多为
+\[
+ (2\pi)^{-k/2}\,
+ \frac{N\,2^{2k} r_*^{d-1-k}}
+      {1-2^{-(d-1-k)}}\le e^{Kd}.
+\]
+因此，在靠近奇点的部分，状态数带来的代价由式~\eqref{rfib:cutoff} 中所选的截断参数抵偿。
+
+对于余下的距离，使用环域 \(r/2<\|s-t\|\le r\)，外半径取 \(r=2,1,\ldots,2r_*\)。
+固定 \(w,t,r\)，把 \(r^{-k}\nu_w\) 限制到该环域上，
+再取它在单位方向映射 \(u=(s-t)/\|s-t\|\) 下的像测度，记为 \(\mu\)。其总质量至多为 \(2^k\)，
+见式~\eqref{rfib:nu-ball}。
+若 \(E\) 是维数为 \(0\le j\le\ell-1\) 的线性子空间且 \(0<\eta\le1\)，则这些方向满足
+\begin{equation}\label{rfib:tube}
+ \mu\{u:\operatorname{dist}(u,E)\le\eta\}
+ \le3^j4^k\eta^{k-j}.
+\end{equation}
+事实上，相应的 \(s\) 到仿射子空间的距离至多为 \(\eta r\)，这里仿射子空间为 \(t+E\)。
+它们在该空间上的投影位于半径为 \(r\)、球心为 \(t\) 的球内。由环境空间中的填充估计，
+这个 \(j\) 维球有一个 \(\eta r\) 网，至多含 \((3/\eta)^j\) 个点。
+以这些点为中心、半径为 \(2\eta r\) 的球覆盖所有这些 \(s\)。
+应用式~\eqref{rfib:nu-ball} 再乘以 \(r^{-k}\)，即证得式~\eqref{rfib:tube}。
+
+\Needspace{6\baselineskip} \begin{lemma}[对垂直方向上的高斯分布取平均]
+\label{rfib:mixture}
+ 设 \(\mu\) 是 \(S^{d-1}\) 上的有限测度，其质量至多为 \(2^k\)，
+且式~\eqref{rfib:tube} 对每个维数为 \(j\le\ell-1\) 的线性子空间都成立。
+在 \(n\times d\) 矩阵空间上定义有限测度
+\[
+ \lambda=\int\gamma_{n,\perp u}\,d\mu(u).
+\]
+这是 Borel 测度，因为行与指定方向垂直的矩阵可以实现为 \(Z(I-uu^{\mathsf T})\)，
+其中 \(Z\sim\gamma_n\)。则该矩阵空间上的每个有界 Borel 函数 \(H\) 均满足
+\begin{equation}\label{rfib:mixture-dual}
+ \left|\int H\,d\lambda\right|
+ \le e^{Kd}\|H\|_{L^{\ell/(\ell-1)}(\gamma_n)} .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 对于子空间 \(E\)，设其维数为 \(j\le\ell-1\)，用分层积分法处理式~\eqref{rfib:tube}，得到负阶矩估计
+\begin{equation}\label{rfib:inverse-distance}
+ \int\operatorname{dist}(u,E)^{-n}\,d\mu(u)
+ \le2^k+\frac{n\,3^j4^k}{k-j-n}\le e^{Kd}.
+\end{equation}
+这里 \(\operatorname{dist}(u,E)\le1\)，在一以下的分层积分为 \(n\int_0^1\eta^{-n-1}
+\mu\{\operatorname{dist}(u,E)\le\eta\}\,d\eta\)。分母为正，
+这是因为 \(k-j-n\ge k-\ell+1-n\ge d/10\)。
+
+对 \(u_1,\ldots,u_\ell\)，
+令 \(G=(\langle u_i,u_j\rangle)_{i,j\le\ell}\)。
+在管状邻域估计中令 \(\eta\downarrow0\)，
+可见由前面至多 \(\ell-1\) 个方向张成的每个真子空间的 \(\mu\) 质量为零。
+故 \(G\) 对 \(\mu^{\otimes\ell}\) 几乎处处的元组均可逆。由 Gram--Schmidt 正交化得
+\[
+ \det G=\prod_{i=1}^{\ell}
+ \operatorname{dist}\bigl(u_i,\operatorname{span}(u_1,\ldots,u_{i-1})
+                    \bigr)^2 .
+\]
+依次对 \(u_\ell,u_{\ell-1},\ldots,u_1\) 积分，
+每一步都应用式~\eqref{rfib:inverse-distance}。这就证明了
+\begin{equation}\label{rfib:inverse-gram}
+ \int(\det G)^{-n/2}\prod_{i=1}^{\ell}d\mu(u_i)
+ \le e^{Kd\ell}.
+\end{equation}
+
+还要从这个行列式的矩估计过渡到行的奇异分布。对 \(0<\delta\le1\)，置
+\[
+ \begin{aligned}
+ \alpha_\delta&=\Pr\{|Z|\le\delta\},\qquad Z\sim N(0,1),\\
+ D_\delta(A)&=\int
+ \frac{\mathbf 1_{\{\|Au\|_\infty\le\delta\}}}{\alpha_\delta^n}
+ \,d\mu(u).
+ \end{aligned}
+\]
+存在绝对常数 \(c>0\) 使得 \(\alpha_\delta\ge c\delta\)。
+将 \(\ell\) 阶矩（阶数为整数）按分布 \(\gamma_n\) 展开，
+得到一个元组 \(u_1,\ldots,u_\ell\)。若 Gram 矩阵 \(G\) 可逆，
+则每个不受约束的高斯行在这些方向上的投影组成的向量的密度至多为 \((2\pi)^{-\ell/2}(\det G)^{-1/2}\)。
+投影允许落入的长方体的体积为 \((2\delta)^\ell\)。因此，
+由各行的独立性及式~\eqref{rfib:inverse-gram} 得到
+\[
+ \mathbb E_{\gamma_n}D_\delta^\ell
+ \le
+ \left(\frac{(2\delta)^\ell(2\pi)^{-\ell/2}}
+             {\alpha_\delta^\ell}\right)^n e^{Kd\ell}
+ \le e^{Kd\ell}.
+\]
+上面已经排除了线性相关元组构成的零测集。故 \(\|D_\delta\|_{L^\ell(\gamma_n)}\le e^{Kd}\) 对 \(\delta\) 一致成立。
+
+测度 \(D_\delta\,d\gamma_n\) 是以 \(\mu\) 为混合测度、由给定 \(\|Au\|_\infty\le\delta\) 时的条件分布混合而成的。
+对每个 \(u\)，取此条件保持各个相互独立的垂直分量不变，并使沿 \(u\) 的分量都趋于零。
+因而对任意有界连续测试函数 \(H\)，关于 \(u\) 应用有界收敛定理，
+得到 \(\int H D_\delta\,d\gamma_n\longrightarrow\int H\,d\lambda\)。
+由 Hölder 不等式即得对这些测试函数成立的式~\eqref{rfib:mixture-dual}。\(\gamma_n\) 与 \(\lambda\) 都是欧氏空间上的有限 Borel 测度。
+有界连续函数在 \(L^{\ell/(\ell-1)}(\gamma_n+\lambda)\) 中稠密，在这个空间中作逼近，
+即可将不等式推广到每个有界 Borel 函数 \(H\)。特别地，在得到该对偶估计之前，
+并未假设由奇异分布混合得到的 \(\lambda\) 具有绝对连续性。
+\end{proof}
+
+为估计远处各环域对 \(\sum_w\int q_w\,d\nu_w\) 的贡献，
+将引理~\ref{rfib:mixture} 应用于上述环域测度及 \(H(A)=g_w(A,t)\)。
+由于 \(0\le g_w\le1\)，有
+\[
+ \int\mathbb E_{\gamma_{n,\perp u}}g_w(A,t)\,d\mu(u)
+ \le e^{Kd}\bigl(\mathbb E_{\gamma_n}g_w(A,t)\bigr)^{1-1/\ell}
+ =e^{Kd}f_w(t)^{1-1/\ell}.
+\]
+在相应环域上，\(\|s-t\|^{-k}\le2^kr^{-k}\)。因此，由 \(\mu\) 的定义可知，
+关于 \(s\) 的环域积分在式~\eqref{rfib:kernel} 中至多为 \(2^ke^{Kd}f_w(t)^{1-1/\ell}\)，
+这里未计入式中核的前置因子。由凹性，对每个 \(t\) 均有
+\[
+ \sum_w f_w(t)^{1-1/\ell}
+ \le N^{1/\ell}\left(\sum_wf_w(t)\right)^{1-1/\ell}
+ \le N^{1/\ell}\le e^{Kd}.
+\]
+远处共有 \(J+1=O(d)\) 个环域。对这些环域求和并对 \(t\) 积分，再加上近处的贡献，
+即证得式~\eqref{rfib:ratio-kernel}。
+
+\subsection{取对数并合并各项}
+
+现在可以完成命题~\ref{rfib:block} 的证明。
+按照 \((S,W)\) 的实际分布及与之独立的 \(C'\) 的分布，以下分解中所有对数都可积。事实上，
+\[
+ \mathbb E[-\log f_W(S)]=H(W\mid S)\le\log N,\qquad
+ \mathbb E[-\log\bar f_W(C',C'S)]=H(W\mid C',C'S)\le\log N.
+\]
+此外，由式~\eqref{rfib:local-bounds} 和 \(\mathbb E[-\log a_W]=H(W)\le\log N\) 可知 \(\log L_W(S)\) 可积。
+最后，\(P_{S,W}\ll Q_{S,W}\)。对任意有限测度 \(Q'\) 和满足 \(P'\ll Q'\) 的概率测度，
+对数密度比的负部有如下积分界
+\[
+ \int_{\{r<1\}}r\log(1/r)\,dQ'\le Q'(\Omega)/e,
+ \qquad r=\frac{dP'}{dQ'}.
+\]
+将此界用于边缘测度的比较，再利用式~\eqref{rfib:marginal-entropy} 给出的有限上界，
+可知 \(\log(f_W(S)/q_W(S))\) 可积。因此 \(\log q_W(S)\) 也可积，
+并且在实际分布下 \(q_W(S)>0\) 几乎必然成立。
+
+因此，在新状态的信息势中使用新矩阵 \(C'\)，可写出
+\begin{align*}
+ \Phi(W)
+ &=\mathbb E\log\frac{f_W(S)}{q_W(S)}
+   +\mathbb E\log\frac{q_W(S)}{L_W(S)}\\
+ &\quad+\mathbb E\log\frac{L_W(S)}{\bar f_W(C',C'S)}\\
+ &\le \Phi(V)+Kd
+   +\log\mathbb E\frac{q_W(S)}{L_W(S)}\\
+ &\quad+\log\mathbb E\frac{L_W(S)}{\bar f_W(C',C'S)}
+ \le\Phi(V)+Kd .
+\end{align*}
+第一个不等式用到式~\eqref{rfib:marginal-entropy} 和 Jensen 不等式，
+最后一个不等式用到式~\eqref{rfib:ratio-kernel} 和引理~\ref{rfib:first-ratio}。
+命题得证。额外的 \(k-n\) 行使两项局部比较都能使用指数 \(k\)，
+而垂直方向上的混合分布的矩只涉及 \(n\) 个实际行。
+
+
+第~\ref{subsec:r-fiber-application} 小节把这一估计应用于学习器，结合停止条件和终止时的精度，得到样本量下界。
