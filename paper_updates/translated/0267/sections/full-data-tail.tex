@@ -1,0 +1,88 @@
+\section{更精细的全数据残差界}
+\label{h:end:tail-section}
+
+反射估计已足以证明主定理。下面通过完整确定条件分布下的残差球面，给出更精细的成功概率界。它允许任意基于数据的欧氏空间值输出，包括随机化的输出。
+
+\begin{lemma}[与存储量无关的常数精度界]
+\label{h:end:linear}
+ 对所有充分大的 $d$，设 $0\le T\le d/4$ 为整数。设 $S$ 在 $S^{d-1}$ 上均匀分布，
+设 $X$ 为独立于信号的 $T$ 行 $d$ 列标准高斯矩阵，置 $Y=XS$。对每个 $0<\epsilon\le1/10$，
+任何可作随机化的估计量 $W\in\mathbb R^d$，只要基于完整的数据对 $(X,Y)$，均满足
+\begin{equation}\label{h:end:full-data-bound}
+ \mathbb P\{\|W-S\|\le\epsilon\}
+ \le \frac13+\left(\frac25\right)^{3d/4-1}
+ <\frac23.
+\end{equation}
+因此，若学习器在球面均匀分布下按角距离衡量的成功概率至少为 $2/3$，相应精度 $\epsilon\le1/10$，
+则必须有 $T>d/4$，即使存储量不受限制且能访问全部预先生成的样本也是如此。
+\end{lemma}
+
+\begin{proof}
+ 设 $U$ 是 $X$ 的行空间，记 $r=\dim U\le T$，置 $k=d-r$。标签确定 $u=P_US$，
+因为 $X$ 在 $U=(\ker X)^\perp$ 上的限制是单射。具体而言，当 $T>0$ 时，
+将 $XX^{\mathsf T}$ 对角化可知，相容的标签 $Y$ 确定
+\[
+ u=\lim_{\eta\downarrow0}
+ X^{\mathsf T}(XX^{\mathsf T}+\eta I_T)^{-1}Y.
+\]
+这也表明 $u$ 是数据的可测函数。类似的极限
+\[
+ P_U=\lim_{\eta\downarrow0}X^{\mathsf T}
+ (XX^{\mathsf T}+\eta I_T)^{-1}X
+\]
+表明投影关于 $X$ 可测。时限为空即 $T=0$ 时，$X$ 没有行，且 $U=\{0\}$、$u=0$。只要行空间为零，
+就有同样的取值，包括矩阵全为零的情形。在上述各种情形下，残差半径 $\rho=\sqrt{1-\|u\|^2}$ 等于一。
+
+对实际的联合分布和 Borel 数据映射 $(X,S)\mapsto(X,XS)$，
+标准 Borel 空间上的测度分解给出一个条件概率核~\cite[定理~2.3]{GagnePanangaden2023}。
+为几乎处处确定它，先以任意固定的矩阵 $X$ 为条件，其中 $r<d$，用独立标准高斯向量生成信号 $S$，
+写成 $G/\|G\|$。该向量的正交分量 $G_U$ 和 $G_{U^\perp}$ 相互独立。
+在 $U^\perp$ 的极坐标下，高斯体积元等于一个常数乘以 $e^{-\varrho^2/2}\varrho^{k-1}\,d\varrho\,d\omega$，
+其中 $\varrho>0$，$d\omega$ 表示球面面积元。故
+\[
+ V=\frac{G_{U^\perp}}{\|G_{U^\perp}\|}
+\]
+在 $U^\perp$ 的单位球面上均匀分布，且独立于 $(G_U,\|G_{U^\perp}\|)$。
+这里几乎必然有 $\|G_{U^\perp}\|>0$，因为 $k=d-r\ge d-T>0$。由分解式
+\[
+ S=u+\rho V,\qquad
+ u=\frac{G_U}{\sqrt{\|G_U\|^2+\|G_{U^\perp}\|^2}},
+ \qquad
+ \rho=\frac{\|G_{U^\perp}\|}
+ {\sqrt{\|G_U\|^2+\|G_{U^\perp}\|^2}}
+\]
+可知，$V$ 和 $(u,\rho)$ 在给定 $X$ 后相互独立。由于 $u$ 和 $\rho$ 由 $(X,Y)$ 确定，
+对几乎每个数据对而言，给定数据后残差信号的条件分布是在半径为 $\rho$、位于 $U^\perp$ 中的球面上的均匀分布。
+当 $U=\{0\}$ 时，该球面就是整个单位球面，且 $\rho=1$。这一论证直接使用高斯向量的方向，也包括秩为零的情形。
+
+$X$ 和 $S$ 的独立性与 $\mathbb E SS^{\mathsf T}=I_d/d$ 一起给出
+\[
+ \mathbb E\|u\|^2
+ =\mathbb E\frac{\dim U}{d}
+ \le\frac Td\le\frac14.
+\]
+因此由 Markov 不等式得
+\begin{equation}\label{h:end:radius}
+ \mathbb P\{\rho<1/2\}
+ =\mathbb P\{\|u\|^2>3/4\}\le\frac13.
+\end{equation}
+在满足 $\rho\ge1/2$ 的数据上，固定任意候选估计值 $w\in\mathbb R^d$。
+若 $\|w-S\|\le\epsilon$，则正交投影到 $U^\perp$ 上再除以 $\rho$ 得
+\[
+ \left\|V-\frac{P_{U^\perp}w}{\rho}\right\|
+ \le\frac{\epsilon}{\rho}\le\frac15.
+\]
+若此球与 $U^\perp$ 中的单位球面相交，就在交集中选一点。整个交集都落在以该球面点为中心、半径为 $2/5$ 的球内。
+将引理~\ref{h:local:caps} 用于环境空间维数 $k\ge d-T\ge3d/4$，
+得到该交集在条件球面分布下的概率至多为
+\[
+ \left(\frac25\right)^{k-1}
+ \le\left(\frac25\right)^{3d/4-1}.
+\]
+空交集的概率为零。这一界对每个 $w$ 成立，故按任意基于数据的输出概率核取平均后仍成立。
+将它与式~\eqref{h:end:radius} 结合，
+就证得式~\eqref{h:end:full-data-bound} 对充分大的 $d$ 成立。最后，对单位向量，
+角误差至多为 $\epsilon$ 意味着欧氏误差至多为 $\epsilon$，
+因为 $2\sin(\theta/2)\le\theta$。提供预先生成的所有行后，全数据估计量便可模拟任一较早停止的规则，
+由此得到所述推论。
+\end{proof}
