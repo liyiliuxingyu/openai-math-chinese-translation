@@ -1,0 +1,565 @@
+\section{似然截断与选中的二进单元}
+\label{sec:l-likelihood-truncation}
+
+本节利用球面的一个立方体坐标图，从前往后推导精度下界。给定进入时的状态，块末状态在某个信号处的似然，
+就是固定该信号后新块结束于该状态的概率。一个块可能使信号的条件分布集中，但高斯投影估计限制了典型状态的似然增幅。接下来，
+我们选取一个二进单元用于分析，并以该单元被选中这一事件为条件。取此条件的代价和单元的深度一同出现在一个密度上界中。迭代该上界可知，
+少数几个块无法将信号局部化到输出所要求的精度。
+
+使用高斯投影的高阶矩，在方法上有 Sharan、Sidford 和 Valiant 的工作~\cite[第~7 节，引理~12]{SSV2019} 作为先例。
+我们将证明这里用到的精确标签估计，包括它对作限制所用集合的质量的依赖关系。本节的下界以对每个信号的成功保证为出发点。
+这一假设既给出了前向论证所用的立方体先验下的平均保证，也给出了常数精度情形所用的球面均匀分布下的平均保证。
+
+\subsection{学习器、立方体先验和可测规则}
+\label{subsec:l-lt-model}
+
+采用第~\ref{l:model} 节的有限状态学习器，包括实验的联合可测性、规则所用的共享种子和初始化联合地与信号及样本行独立，
+以及对每个种子允许使用关于完备化可测的规则等约定。确定性时限为 \(T\ge0\)，输出用到终止状态、停止序号和新的随机性。
+
+\begin{theorem}[由似然截断得到的精度下界]
+\label{thm:l-lt-precision}
+设 $M(d)=o(d^2)$ 为取非负整数值的存储量上界，并设 $0<\epsilon(d)\le1/10$。假设上述模型中的一族学习器满足
+\[
+ \mathbb P\!\left\{\arccos\langle\widehat s,s\rangle
+              \le\epsilon(d)\right\}\ge\frac23
+ \qquad\text{对每个 }s\in S^{d-1}.
+\]
+则存在绝对常数 $c>0$，使得对一切充分大的 $d$ 都有
+\[
+ T(d)\ge c\,d\log_2\frac1{\epsilon(d)}.
+\]
+结论成立所需的维数阈值可以依赖于存储量序列。
+\end{theorem}
+
+置 $p=d-1$，考虑归一化的立方体分布
+\begin{equation}\label{l:lt:chart}
+ Q_*=\left[-\frac1{2\sqrt p},\frac1{2\sqrt p}\right)^p,\qquad
+ \mu=\operatorname{Unif}(Q_*),\qquad
+ s(z)=\bigl(z,\sqrt{1-\|z\|^2}\bigr).
+\end{equation}
+参数分布在立方体上的密度为 \(p^{p/2}\)。这就是引理~\ref{ld:cube-geometry} 中的立方体坐标图，
+只是将 \(n\) 改记为 \(p\)。该引理证明了 \(s\) 是 \(2\)-Lipschitz 映射，
+且对每个固定的单位向量输出 \(v\)，有
+\begin{equation}\label{l:lt:output-mass}
+ \mu\{z:\arccos\langle v,s(z)\rangle\le\epsilon\}
+ \le\bigl(\sqrt{2\pi e}\,\epsilon\bigr)^p\le(5\epsilon)^p.
+\end{equation}
+记 \(V_h\) 为 \(\mathbb R^h\) 中单位球的体积。
+同一高斯积分论证给出 \(V_h\le(\sqrt{2\pi e}/\sqrt h)^h<(5/\sqrt h)^h\)，
+下文也将用到这一点。
+
+下面的归约将学习器化为分块论证所需的形式。它明确给出了两步操作的次序。先固定选择规则所用的共享随机性，
+再为所得的立方体先验实验选取 Borel 版本。
+
+\begin{lemma}[立方体实验中的确定性 Borel 学习器]
+\label{lem:l-lt-borel}
+固定 $d\ge2$、$M$ 及有限时限 $T$。若所述模型中的学习器的平均成功概率至少为 $2/3$，
+这里的先验由式~\eqref{l:lt:chart} 给出，则存在一个确定性学习器，其转移和停止规则均为 Borel 可测的，
+状态数和时限的上界不变，每一对终止状态与停止序号构成的标签都对应一个固定的单位向量输出，
+并且在该先验下平均成功概率至少为 $3/5$。
+\end{lemma}
+\begin{proof}
+取一个共享种子值，使得给定该值时，立方体先验下的成功概率大于 \(3/5\)。
+第~\ref{l:model} 节中的联合实验使得这样取条件有意义，且初始状态的条件分布仍与信号和样本行独立。
+坐标图的导数的前 \(p\) 行构成单位矩阵，故由引理~\ref{l:prior-ac} 知单个数据对的分布绝对连续。
+于是引理~\ref{l:borel} 给出处处有定义的 Borel 有限核，
+并保持该固定种子和立方体先验下信号、路径、停止序号及输出的联合分布不变。
+
+采用该引理之后给出的有限随机性归约。按条件分布抽取初始状态，
+为按状态和序号编号的所有有限值选择抽取独立的均匀随机变量（包括在序号为零时无须输入的停止选择），
+并从每个终止状态与停止序号所对应的输出分布中抽取一个输出。这有限多次选择与输入独立。用平均法固定一个实现，
+仍可使立方体先验下的成功概率至少为 \(3/5\)。所得状态规则为 Borel 可测的，状态数和时限的上界均不变。
+\end{proof}
+
+\subsection{正则单元内的投影估计}
+\label{subsec:l-lt-projection}
+
+下面考察一个块，设进入该块时的参数分布在每个更小的二进尺度上都有集中程度的上界。对充分大的 $d$，置
+\begin{equation}\label{l:lt:parameters}
+ n=\lfloor d/32\rfloor,\qquad
+ k=\lfloor d/8\rfloor,\qquad
+ \lambda=p/2,\qquad Q=\lambda-k,\qquad \alpha=\frac nQ.
+\end{equation}
+这里 $n$ 为一个块中的行数，$k$ 为矩的阶数。
+例如，$d\ge64$ 保证 $n\ge1$、$k\ge2$、$Q\ge d/3$ 及 $\alpha\le1/4$。
+
+沿每个坐标方向对 $Q_*$ 作二进细分，采用半开单元，使每个参数在每一深度都属于唯一的单元。单元 $C$ 若深度为 $l$，
+则边长为 $R/\sqrt p$，其中 $R=2^{-l}$。
+相对深度为 $j$ 的后代单元是指深度为 $l+j$ 且位于 $C$ 中的单元。
+设 Borel 概率测度 $P$ 的支集包含在 $C$ 中。若下式成立，就称该测度正则
+\begin{equation}\label{l:lt:regular}
+ P(V)\le2^d2^{-\lambda j}
+ \quad\text{对每个后代 $V$，其相对深度为 $j\ge0$}.
+\end{equation}
+
+我们需要一个投影估计，其中要保留参数被限制到的那个集合的概率。作似然截断时，该集合由使某一特定状态出现的概率异常大的信号组成。
+利用下面的因子 $\rho^{1-\alpha}$，在投影和选择状态两步之后，
+所得估计仍然反映该集合质量 $\rho$ 很小这一事实。
+
+\begin{lemma}[限制集的质量与精确投影矩]
+\label{lem:l-lt-projection}
+存在绝对常数 $C_0,C_1,C_2\ge1$，使得在式~\eqref{l:lt:parameters} 的参数选取下，
+对一切充分大的 $d$，下述结论成立。设 $P$ 在单元 $C$ 中正则，该单元的尺度为 $R$。
+对每个 $x\in\mathbb R^d$、$u>0$ 及每个仿射子空间 $H\subseteq\mathbb R^d$，
+只要其维数至多为 $k$，就有
+\begin{align}
+ P\{z:s(z)\in B(x,u)\}
+ &\le C_0^d(u/R)^\lambda, \label{l:lt:ball}\\
+ P\{z:\operatorname{dist}(s(z),H)\le u\}
+ &\le(C_1u/R)^Q. \label{l:lt:tube}
+\end{align}
+对任意 Borel 集 $E\subseteq C$，若其质量为 $\rho=P(E)>0$，则
+\begin{equation}\label{l:lt:inverse}
+ \int_E\operatorname{dist}(s(z),H)^{-n}\,dP(z)
+ \le C_2^dR^{-n}\rho^{1-\alpha}.
+\end{equation}
+
+记 $\gamma_{n,d}$ 为矩阵空间 $\mathbb R^{n\times d}$ 上的标准高斯概率测度，
+置 $\beta(dA,dy)=\gamma_{n,d}(dA)\,dy$。对 $\eta>0$，
+令 $\varphi_\eta$ 为 $\mathbb R^n$ 上协方差为 $\eta^2I_n$ 的中心高斯密度，并定义
+\[
+ J_\eta(A,y)=\int_E\varphi_\eta(y-As(z))\,dP(z).
+\]
+则有
+\begin{equation}\label{l:lt:moment}
+ \int J_\eta^k\,d\beta
+ \le \bigl(C_2^dR^{-n}\bigr)^{k-1}
+       \rho^{\,1+(k-1)(1-\alpha)}.
+\end{equation}
+对乘积空间中的每个 Borel 集 $B\subseteq
+\mathbb R^{n\times d}\times\mathbb R^n$，若 $\beta(B)<\infty$，则精确观测满足
+\begin{equation}\label{l:lt:exact-set}
+ \mathbb P_{z\sim P,\,A\sim\gamma_{n,d}}
+       \{z\in E,\ (A,As(z))\in B\}
+ \le \beta(B)^{1-1/k}
+       \bigl(C_2^dR^{-n}\bigr)^{1-1/k}\rho^{1-\alpha}.
+\end{equation}
+当 $E$ 所对应的质量 $\rho=0$ 时，有关该集合的这些断言显然成立。
+\end{lemma}
+\begin{proof}
+对 $0<u<R$，取整数 $j\ge1$ 使得 $R2^{-j}\le u<2R2^{-j}$，
+记 $\delta=R2^{-j}$。将 $B(x,u)$ 投影到前 $p$ 个坐标上。
+与投影所得球相交的每个相对深度为 $j$ 的单元的直径均为 $\delta$，
+故这些单元的并包含在半径为 $u+\delta<3\delta$ 的球中。各单元的内部两两不交，
+体积为 $(\delta/\sqrt p)^p$。利用式~\eqref{l:lt:output-mass} 中所用的单位球估计，
+得到这些单元的个数至多为
+\[
+ \frac{V_p(3\delta)^p}{(\delta/\sqrt p)^p}\le15^p.
+\]
+对每个单元应用式~\eqref{l:lt:regular}，
+得到 $P\{s(z)\in B(x,u)\}\le15^p2^d2^{-\lambda j}$。
+由于 $2^{-j}\le u/R$，这就证明了式~\eqref{l:lt:ball}，其中 $C_0$ 取为适当的绝对常数。
+当 $u\ge R$ 时，该界由 $P(C)=1$ 得出。
+
+令 $s_0$ 为单元 $C$ 的中心的提升。该单元在参数空间中的欧氏半径为 $R/2$，
+故由 Lipschitz 界知 $\|s(z)-s_0\|\le R\le2R$ 对 $z\in C$ 成立。
+到 $H$ 上的正交投影是非扩张的。因此，所有这些提升点的投影都落在半径为 $2R$ 的球内，该球位于 $H$ 中，
+球心为 $s_0$ 的投影。利用两两不交的球的堆积可知，至多用 $(1+4R/u)^k$ 个半径为 $u$ 的球就能覆盖上述球。
+若某点到指定仿射子空间的距离至多为 $u$，该子空间为 $H$，且该点的投影落在覆盖中的某个球内，
+则该点与这个球的球心相距至多 $2u$。对 $u\le R$，将式~\eqref{l:lt:ball} 用于此覆盖得到
+\[
+ P\{\operatorname{dist}(s(z),H)\le u\}
+ \le (1+4R/u)^k C_0^d(2u/R)^\lambda
+ \le C^d(u/R)^{\lambda-k}.
+\]
+这里及下文的 $C$ 表示可以增大的绝对常数。
+由关系式 $Q=(d-1)/2-\lfloor d/8\rfloor\ge d/3$ 在 $d$ 充分大时成立，
+可将 $C^d$ 吸收到 $C_1^Q$ 中。当 $u>R$ 时，增大 $C_1$ 使右端至少为一。
+这就证明了式~\eqref{l:lt:tube}。特别地，每个具有所述维数的仿射子空间的 $P$-质量均为零，
+只要令 $u$ 递减到零即可。
+
+为证明式~\eqref{l:lt:inverse}，
+对 $(\operatorname{dist}(s(z),H)/R)^{-n}\mathbf 1_E$ 应用分层积分公式。
+在高度 $t>0$ 处，其尾部的质量至多为 $\min\{\rho,C_1^Qt^{-Q/n}\}$。
+令 $t_0=C_1^n\rho^{-n/Q}$，则
+\begin{align*}
+ \int_0^\infty\min\{\rho,C_1^Qt^{-Q/n}\}\,dt
+ &\le \rho t_0+C_1^Q\int_{t_0}^\infty t^{-Q/n}\,dt\\
+ &=\frac{C_1^n}{1-\alpha}\rho^{1-\alpha}.
+\end{align*}
+由于 $\alpha\le1/4$ 且 $n\le d$，可取一个绝对常数 $C_2$，使前面的系数至多为 $C_2^d$。
+补回因子 $R^{-n}$ 即得所证。
+
+下面由仿射距离转向投影矩。由 Tonelli 定理，
+可将 $\int J_\eta^k\,d\beta$ 展开为关于 $z_1,\ldots,z_k\in E$ 的积分。
+记 $s_i=s(z_i)$。固定 $A$ 和该元组后，
+将 $\prod_{i=1}^k\varphi_\eta(y-As_i)$ 对共同标签 $y$ 积分，
+所得结果等于以下差向量在零点处的密度。该向量由 $k-1$ 个差组成，
+即把分别独立地作光滑化所得的各个标签 $As_i+\eta Z_i$ 中的第一个从其余每一个中减去。对 $A$ 取平均后，
+各差组成中心高斯向量，行与行之间相互独立，每行的协方差矩阵为
+\begin{equation}\label{l:lt:covariance}
+ G+\eta^2(I+\mathbf1\mathbf1^{\mathsf T}),\qquad
+ G=\bigl(\langle s_i-s_1,s_j-s_1\rangle\bigr)_{i,j=2}^k.
+\end{equation}
+它们在零点处的密度为
+\[
+ (2\pi)^{-n(k-1)/2}
+ \det\!\left(G+\eta^2(I+\mathbf1\mathbf1^{\mathsf T})\right)^{-n/2}
+ \le \det(G)^{-n/2},
+\]
+其中 $G$ 奇异时将上界理解为无穷大。若 $G$ 非奇异，则将 $G^{1/2}$ 作为因子提出，
+并注意到 $I+\eta^2G^{-1/2}(I+\mathbf1\mathbf1^{\mathsf T})G^{-1/2}$ 的所有特征值都至少为一，
+即得此不等式。由 Gram--Schmidt 正交化得
+\[
+ \det(G)^{-n/2}
+ =\prod_{i=2}^k
+   \operatorname{dist}\bigl(s_i,
+      \operatorname{aff}(s_1,\ldots,s_{i-1})\bigr)^{-n}.
+\]
+这里的仿射空间的维数至多为 $k-2$。逐次应用式~\eqref{l:lt:tube} 所蕴含的零质量结论，
+可知退化元组在相应的乘积 $P$-测度下构成零测集。从 $z_k$ 到 $z_2$ 依次对上式积分，
+每步都利用式~\eqref{l:lt:inverse}，再对 $z_1$ 积分，其质量为 $\rho$。所得结果为
+\[
+ \rho\bigl(C_2^dR^{-n}\rho^{1-\alpha}\bigr)^{k-1},
+\]
+即式~\eqref{l:lt:moment}。
+
+现在由 H\"older 不等式，$B$ 的光滑化测度至多为
+\[
+ \beta(B)^{1-1/k}
+ \bigl(C_2^dR^{-n}\bigr)^{1-1/k}
+ \rho^{\,1-\alpha+\alpha/k}.
+\]
+由于 $\rho\le1$，这一结果蕴含关于 $\rho$ 的较弱幂次估计，即式~\eqref{l:lt:exact-set}。
+若 $B$ 为开集，则用同一个随机向量将各个光滑化标签耦合为 $As(z)+\eta Z$，其中 $Z$ 是独立的标准高斯向量。
+当 $\eta$ 递减到零时，若 $(A,As(z))$ 属于 $B$，则各逼近点最终也属于这个集合。因而由 Fatou 引理，
+同一上界也适用于精确观测测度。高斯与 Lebesgue 测度的乘积 $\beta$ 是欧氏乘积空间上的局部有限正则 Borel 测度。
+由其外正则性，该界从开集推广到每个有限测度的 Borel 集 $B$。特别地，精确测度在 $\beta$-零测集上为零，
+所以同一上界也推广到 $\beta$ 的完备化。光滑化核只用于上述计算，
+式~\eqref{l:lt:exact-set} 中的观测仍是精确标签。
+\end{proof}
+
+下面将精确观测的集合估计应用于这样一类信号，即某一个状态的似然超过其边缘概率的指定倍数的那些信号。
+证明中把标签限制在以单元中心的投影为球心的一个球内。这样得到的、产生不同状态的观测集合两两不交，
+因而可用它们的参照总体积控制对状态的求和。
+
+\begin{lemma}[正则单元内的似然截断]
+\label{lem:l-lt-likelihood}
+存在绝对常数 $a,c_1>0$ 和一个维数阈值，使得下述结论成立。
+设 $P$ 在单元 $C$ 内正则，$A\sim\gamma_{n,d}$ 独立于 $z\sim P$，并令
+\[
+ W=f(A,As(z))
+\]
+其中 Borel 映射 $f$ 至多取 $N$ 个值。假设 $N^{1/k}\le2^d$，置
+\[
+ q_w(z)=\mathbb P_A\{f(A,As(z))=w\},\qquad
+ b_w=\int q_w\,dP.
+\]
+则有
+\begin{equation}\label{l:lt:likelihood-tail}
+ \mathbb P\{q_W(z)>2^{ad}b_W\}\le2^{-c_1d}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+对决定去向的 Borel 示性函数积分，得到的函数 $q_w$ 是 Borel 可测的。对 $b_w>0$，
+定义 $E_w=\{z:q_w(z)>2^{ad}b_w\}$。由 Markov 不等式得 $P(E_w)\le2^{-ad}$。
+满足 $b_w=0$ 的状态被访问的概率为零，因而没有贡献。
+
+沿用上一证明中的 $s_0$，即 $C$ 的中心的提升。给定 $z$，
+向量 $A(s(z)-s_0)$ 与 $\|s(z)-s_0\|Z$ 同分布，
+其中 $Z\in\mathbb R^n$ 是标准高斯向量。由于 $\|s(z)-s_0\|\le2R$，有
+\begin{equation}\label{l:lt:label-tail}
+ \mathbb P\{\|As(z)-As_0\|>4R\sqrt n\}
+ \le \mathbb P\{\|Z\|^2>4n\}
+ \le 2^{n/2}e^{-n}.
+\end{equation}
+最后一个不等式利用了 $\mathbb E e^{\|Z\|^2/4}=2^{n/2}$。
+由于 $n\ge d/64$ 对充分大的 $d$ 成立，右端随 $d$ 指数衰减。
+
+定义联合区域
+\[
+ \mathcal D=\{(A,y):\|y-As_0\|\le4R\sqrt n\}
+\]
+并令 $B_w=\mathcal D\cap f^{-1}(\{w\})$。这些 Borel 集两两不交，且由体积界得
+\[
+ \sum_w\beta(B_w)\le\beta(\mathcal D)
+ =V_n(4R\sqrt n)^n\le(20R)^n.
+\]
+将式~\eqref{l:lt:exact-set} 用于 $E_w$ 和 $B_w$，再对 $w$ 求和。
+在有限状态集上应用 H\"older 不等式得到
+\begin{align}
+ \sum_w\mathbb P\{z\in E_w,(A,As(z))\in B_w\}
+ &\le \bigl(C_2^dR^{-n}\bigr)^{1-1/k}
+       2^{-ad(1-\alpha)}
+       N^{1/k}\left(\sum_w\beta(B_w)\right)^{1-1/k}\notag\\
+ &\le C_4^dN^{1/k}2^{-ad(1-\alpha)}
+ \label{l:lt:width-tail}
+\end{align}
+其中 $C_4\ge1$ 为绝对常数。各个 $R$ 的幂恰好相消。
+由于 $1-\alpha\ge3/4$ 且 $N^{1/k}\le2^d$，
+可取 $a$ 使得 $3a/4\ge\log_2 C_4+3$。于是上式至多为 $2^{-2d}$。
+再加上式~\eqref{l:lt:label-tail}，并在必要时减小绝对常数 $c_1>0$，
+即证得式~\eqref{l:lt:likelihood-tail} 对充分大的 $d$ 成立。
+\end{proof}
+
+\begin{remark}
+上述投影估计也验证了引理~\ref{lem:l-lt-borel} 中用到的立方体先验的绝对连续性。
+在根结点处有 $\mu(V)=2^{-pj}$，其中单元的深度为 $j$，故 $\mu$ 正则。
+取 $P=\mu$ 和 $E=Q_*$，由式~\eqref{l:lt:exact-set} 可知精确观测块的联合分布关于 $\beta$ 绝对连续。
+考虑单个数据对的参照测度 $\lambda_d(dx,dy)=\gamma_d(dx)\,dy$，
+见第~\ref{l:model} 节。一个 $\lambda_d$-零测集在单行投影下的原像是 $\beta$-零测集，
+这可由乘积结构和 $\sigma$-有限性得出。因此，单个数据对的边缘分布也绝对连续。
+\end{remark}
+
+\subsection{利用选择事件恢复正则性}
+\label{subsec:l-lt-selection}
+
+固定一个确定性 Borel 学习器，将它补齐为 $m$ 个块，每块 $n$ 行。设在每个块的边界处，
+其状态字母表大小至多为 $N$，其中 $N^{1/k}\le2^d$。对已经停止的路径，保留一个记录终止状态和停止序号的标记。
+下面的定量应用会给出这一补齐方法。对于固定的起始状态，
+下一个边界状态是整个精确观测块 $(A,As(z))$ 的 Borel 函数。停止之后的各行仍然生成，但不再使用。
+
+历史仅用于证明，它记录各个边界状态、选中的二进单元，以及是否在下面定义的删去操作后仍得到保留。在时刻 $t$，
+它是由参数及前 $t$ 个块确定的事件。我们只以正概率出现的历史为条件。给定这样的历史和参数，未来各行仍是相互独立的标准高斯行，
+因为这些行与参数和之前的所有块独立。
+
+令 $\mu_C$ 为单元 $C$ 上的均匀概率测度，置 $D=a+2$，
+其中 $a$ 取自引理~\ref{lem:l-lt-likelihood}。经过 $t$ 个块后，我们将保持以下两个性质。
+历史指定了一个单元 $C$，其深度为 $l$，参数分布 $P$ 在 $C$ 中正则，并且
+\begin{equation}\label{l:lt:density-depth}
+ P\le K\mu_C,\qquad K=2^{Ddt-(p-\lambda)l}.
+\end{equation}
+这里测度之间的不等式是指对每个 Borel 集都成立。初始时 $C=Q_*$、$P=\mu$、$t=l=0$，故两个性质均成立。
+
+\begin{lemma}[一个块和一个选中的单元]
+\label{lem:l-lt-selection-step}
+设经过 $t$ 个块后，一段以正概率出现的历史所对应的状态固定，
+且条件分布满足式~\eqref{l:lt:regular} 和式~\eqref{l:lt:density-depth}，
+其中所取单元 $C$ 的深度为 $l$。可以删去一部分结果，所删部分的条件概率至多为
+\begin{equation}\label{l:lt:one-step-deletion}
+ 3\cdot2^{-c_1d}+(\lfloor J_t\rfloor+1)2^{-d},
+ \qquad
+ J_t=\frac{ad+1+Ddt}{p-\lambda},
+\end{equation}
+然后将其余结果划分为有限多段以正概率出现的历史，使它们在时刻 $t+1$ 仍满足这两个性质。
+\end{lemma}
+\begin{proof}
+运行下一个新块，令 $\mathcal E=\{q_W(z)>2^{ad}b_W\}$ 为式~\eqref{l:lt:likelihood-tail} 中的事件。
+记 $\delta=\mathbb P(\mathcal E)\le2^{-c_1d}$。删去 $\mathcal E$。
+对 $b_w>0$，令 $r_w=\mathbb P(\mathcal E^c\mid W=w)$，
+并且还要删去满足 $r_w<1/2$ 的每个状态。这些状态的质量至多为 $2\delta$，因为
+\[
+ \sum_{w:r_w<1/2}b_w
+ \le2\sum_{w:r_w<1/2}\mathbb P(\mathcal E\cap\{W=w\})
+ \le2\delta.
+\]
+因此，两次删去操作的总代价至多为 $3\delta$。
+
+对余下的一个状态 $w$，以 $W=w$ 和 $\mathcal E^c$ 为条件。相应的参数分布 $P'$ 由下式给出
+\[
+ P'(B)=\frac1{b_wr_w}
+ \int_B \mathbf1_{\{q_w(z)\le2^{ad}b_w\}}q_w(z)\,dP(z)
+\]
+其中 $B$ 为 Borel 集。由于 $r_w\ge1/2$，有
+\begin{equation}\label{l:lt:posterior-inflation}
+ P'\le2^{ad+1}P\le2^{ad+1}K\mu_C.
+\end{equation}
+
+对 $z\in C$，以 $U_j(z)$ 表示包含 $z$、相对深度为 $j$ 的单元。在使下述得分达到最大值的所有深度中，
+选取最小的 $j\ge0$
+\begin{equation}\label{l:lt:score}
+ 2^{\lambda j}P'(U_j(z)).
+\end{equation}
+在 $j=0$ 时得分为一。由于 $\mu_C(U_j(z))=2^{-pj}$，
+由式~\eqref{l:lt:posterior-inflation} 得
+\[
+ 2^{\lambda j}P'(U_j(z))
+ \le2^{ad+1}K2^{-(p-\lambda)j}
+ \le2^{ad+1+Ddt-(p-\lambda)j}.
+\]
+这个上界趋于零。故最大值能够达到，并且每个选中的深度都至多为 $J_t$，因为选中的得分至少为一。
+选取最小的最大化点这一规则没有歧义。它是 Borel 可测的，因为可能的深度只有有限多个，
+每个深度上的单元都是 $z$ 的 Borel 函数，而每个得分在相应单元上都是固定的数。
+
+对每个可能选中的单元 $U$，定义实际选择事件
+\begin{equation}\label{l:lt:selection-event}
+ F_U=\{z:\text{式~\eqref{l:lt:score} 中的规则选中 }U\}\subseteq U.
+\end{equation}
+这些 Borel 事件构成 $C$ 的一个有限划分。删去满足 $P'(F_U)<2^{-d}P'(U)$ 的那些事件。
+在固定的深度，所有单元构成 $C$ 的划分，故其 $P'$-质量之和为一。
+对至多 $\lfloor J_t\rfloor+1$ 个深度求和，
+就得到这一步删去的质量以式~\eqref{l:lt:one-step-deletion} 的第二项为上界。
+质量为零的事件无须指定条件分布。
+
+固定余下的一个正质量事件 $F_U$，令 $j$ 为 $U$ 的相对深度。置 $P''=P'(\,\cdot\mid F_U)$。
+若后代单元 $V$ 比 $U$ 再深 $i$ 层，且与 $F_U$ 相交，则取 $z\in V\cap F_U$。
+由这个参数所在单元链上的得分最大性得
+\[
+ 2^{\lambda j}P'(U)\ge2^{\lambda(j+i)}P'(V).
+\]
+因而
+\[
+ P''(V)\le\frac{P'(V)}{P'(F_U)}
+ \le2^d2^{-\lambda i},
+\]
+这里用到了 $P'(F_U)\ge2^{-d}P'(U)$。若 $V\cap F_U$ 为空，则相应的 $P''$-质量为零。
+这就证明了在 $U$ 中的正则性。
+
+所选得分至少为一，故 $P'(U)\ge2^{-\lambda j}$ 且 $P'(F_U)\ge2^{-d-\lambda j}$。
+相应的单元参照测度满足 $\mu_C|_U=2^{-pj}\mu_U$。因此
+\begin{align}
+ P''
+ &\le2^{ad+1}K
+       \frac{2^{-pj}}{P'(F_U)}\,\mu_U\notag\\
+ &\le2^{(a+1)d+1}K2^{-(p-\lambda)j}\mu_U
+ \le2^{Dd}K2^{-(p-\lambda)j}\mu_U. \label{l:lt:depth-update}
+\end{align}
+最后一个不等式用到了 $(a+1)d+1\le(a+2)d=Dd$ 对 $d\ge1$ 成立。代入 $K$ 的值得到
+\[
+ P''\le2^{Dd(t+1)-(p-\lambda)(l+j)}\mu_U,
+\]
+这正是新时刻、新总深度下的式~\eqref{l:lt:density-depth}。归一化时始终用 $P'(F_U)$，
+即使 $F_U$ 是 $U$ 的真子集也如此。
+\end{proof}
+
+\begin{proposition}[有限时限下立方体先验的成功概率界]
+\label{prop:l-lt-forward}
+对充分大的 $d$，考虑如上所述的确定性 Borel 计算，将其补齐为 $m\ge0$ 个块，每块 $n$ 行。
+假设它在块边界处的字母表大小至多为 $N$，其中 $N^{1/k}\le2^d$，并假设它的最终边界状态确定了其单位向量输出。
+则它在式~\eqref{l:lt:chart} 的先验下的平均成功概率至多为
+\begin{equation}\label{l:lt:forward-bound}
+ \Delta_m+2^{2Ddm}(5\epsilon)^p,\qquad
+ \Delta_m=3m2^{-c_1d}
+       +2^{-d}\sum_{t=0}^{m-1}(\lfloor J_t\rfloor+1).
+\end{equation}
+当 $m=0$ 时，求和为空和。特别地，$\Delta_m=o(1)$ 对任意满足 $m=o(d)$ 的序列均成立。
+\end{proposition}
+\begin{proof}
+在每个块上，对每段保留下来的历史应用引理~\ref{lem:l-lt-selection-step}。
+每个时刻的历史都只有有限多种。删去部分的条件概率界一致，故删去部分的无条件概率之和至多为 $\Delta_m$，
+因为每个时刻保留下来的各段历史的概率之和至多为一。又有 $p-\lambda=(d-1)/2$，故 $J_t=O(t+1)$，
+其中的绝对常数只依赖于已经固定的 $a$。因此
+\[
+ \Delta_m\le3m2^{-c_1d}+C(m^2+m)2^{-d},
+\]
+当 $m=o(d)$ 时，该式趋于零。
+
+在保留下来的终止历史下，对式~\eqref{l:lt:density-depth} 积分必有 $K\ge1$。
+于是 $(p-\lambda)l\le Ddm$。由于 $\mu(C)=2^{-pl}$，相对于原来立方体概率测度的界变为
+\begin{equation}\label{l:lt:terminal-density}
+ P\le2^{Ddm+\lambda l}\mu\le2^{2Ddm}\mu.
+\end{equation}
+最后一个不等式利用了 $\lambda=p-\lambda$。历史确定了最终边界状态，因而也确定了输出。
+由式~\eqref{l:lt:output-mass}，条件成功概率至多为 $2^{2Ddm}(5\epsilon)^p$。
+在保留下来的历史上取平均，并加上已删去的质量，便得到式~\eqref{l:lt:forward-bound}。对 $m=0$，
+同一论证就是在根结点处对固定输出给出的界。
+\end{proof}
+
+有限时限估计式~\eqref{l:lt:forward-bound} 对每个 $m$ 成立。
+只有考察假设的短时运行序列时才会得到 $m=o(d)$，
+这是在定理~\ref{thm:l-lt-precision} 的证明中进行的。
+
+\subsection{常数精度的终点估计及精度要求导致的矛盾}
+\label{subsec:l-lt-endgame}
+
+前向估计在第一个块就要计入固定的代价。常数精度下的样本量界由另一个允许使用全部数据的论证给出。即使披露了所有标签，
+信号在残差球面上仍有一个未定的方向。我们将用这个方向的二阶矩控制成功概率。
+
+\begin{lemma}[利用残差球面得到的样本量界]
+\label{lem:l-lt-residual}
+对 $0<\epsilon\le1/10$ 及一切充分大的 $d$，
+任何对每个单位信号的成功概率均至少为 $2/3$ 的学习器都必须满足 $T>d/4$。
+即使在学习器给出输出之前向它提供全部 $T$ 次观测，这一结论仍成立。
+\end{lemma}
+\begin{proof}
+令 \(S\) 在 \(S^{d-1}\) 上均匀分布，并独立于预先生成的 \(T\) 个高斯行。
+原来的联合可测实验在先验下的成功概率等于对其在各固定信号下的成功概率取积分。对每个容许的固定共享种子，
+引理~\ref{l:prior-ac} 和引理~\ref{l:borel} 给出在均匀先验下保持分布不变的 Borel 规则。
+下面的界关于这些规则一致，因而在对种子取平均之前就给出了原条件成功概率的上界。这里回到了原学习器，
+没有沿用在立方体先验下选出的程序。
+
+若 $T\le d/4$，则这些行所张成的空间 $U$ 几乎必然具有维数 $T$。给定各行，标签就确定了 $P_US$，
+因为行矩阵所给出的映射在 $U$ 上是单射。给定各行和 $P_US$，
+残差 $(I-P_U)S$ 均匀分布在 $U^\perp$ 中半径为 $r=(1-\|P_US\|^2)^{1/2}$ 的球面上。
+例如，可将 $S$ 表示成归一化的标准高斯向量，并利用其在 $U^\perp$ 中的分量的旋转不变性得到这一点。
+
+由球面对称性得 $\mathbb E\|P_US\|^2=T/d$，故由 Markov 不等式可得
+\[
+ \mathbb P\{r<1/2\}
+ =\mathbb P\{\|P_US\|^2>3/4\}
+ \le\frac{4T}{3d}\le\frac13.
+\]
+设 $r\ge1/2$，并以各行和标签为条件。固定任一可能的输出，令 $w$ 为该输出在 $U^\perp$ 上的投影。
+若 $w=0$，则其残差误差为 $r>1/10$。若 $w\ne0$，则用 $\Theta$ 表示单位残差方向，
+并置 $e=w/\|w\|$。当 $|\langle\Theta,e\rangle|<1/2$ 时，$r\Theta$ 在与 $e$ 正交的方向上的分量的长度大于 $\sqrt3\,r/2>1/10$，
+因而这一输出不可能成功。对内积 $\langle\Theta,e\rangle$，
+若方向在 $(d-T)$ 维空间 $U^\perp$ 中均匀选取，则其二阶矩为 $1/(d-T)$。因此，
+由 Markov 不等式，该固定输出的成功概率至多为 $4/(d-T)$。学习器的条件输出分布仅用到了已披露的数据和独立随机性，
+故对该分布取平均后此界仍成立。按角精度标准取得成功蕴含这里用到的欧氏误差界。
+
+因此，均匀先验下的成功概率至多为 $1/3+4/(d-T)$。这个上界小于 $2/3$，
+只要 $d$ 充分大且 $T\le d/4$。而由对每个信号的成功保证，均匀先验下的平均成功概率至少为 $2/3$，矛盾。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:l-lt-precision} 的证明]记 $L=\log_2(1/\epsilon)$，
+沿用已固定的绝对常数 $a,c_1,D$。选取
+\begin{equation}\label{l:lt:endgame-constants}
+ L_0\ge\max\{32D,\,2\log_2 5\},\qquad
+ 0<c\le\min\left\{1,\frac1{4L_0},\frac1{2048D}\right\}.
+\end{equation}
+为得矛盾，假设在无穷多个维数下存在达到成功要求的学习器满足
+\begin{equation}\label{l:lt:short-run}
+ T<c\,dL.
+\end{equation}
+下面的所有渐近归约都只针对这些维数。
+
+首先从终止标签集合的有限性推出精度必须满足的范围。固定共享规则后，终止状态与停止序号组成的标签至多有 $(T+1)2^M$ 个。
+以 $\mathcal O_{t,u}$ 表示其中一个标签处的输出分布。对每个参数，
+相应成功概率至多为对所有终止标签的输出分布各自的成功概率求和所得的结果。这里去掉了到达每个标签的概率因子，因为其至多为一。
+对 $z$ 积分，再对各个 $\mathcal O_{t,u}$ 积分，
+利用式~\eqref{l:lt:output-mass} 可知，
+立方体先验下的成功概率至多为 $(T+1)2^M(5\epsilon)^p$。该上界关于所固定的共享规则一致，
+故也适用于原随机化学习器。由它对每个信号的成功保证，立方体先验下的平均成功概率至少为 $2/3$。于是
+\begin{equation}\label{l:lt:output-count}
+ p(L-\log_2 5)
+ \le M+\log_2(T+1)+\log_2(3/2).
+\end{equation}
+
+由于 $L\ge\log_2 10$，绝对常数 $c_0=1-\log_2 5/\log_2 10$ 为正，
+且 $L-\log_2 5\ge c_0L$。在式~\eqref{l:lt:short-run} 和 $c\le1$ 的条件下，有
+\[
+ \log_2(T+1)\le1+\log_2 d+\log_2 L\le1+\log_2 d+L.
+\]
+对充分大的 $d$，将最后一项 $L$ 吸收到 $c_0pL$ 中，后者在式~\eqref{l:lt:output-count} 的左端。由此得到
+\begin{equation}\label{l:lt:precision-reduction}
+ L=O\!\left(\frac{M+\log d}{d}\right)=o(d),
+ \qquad T=o(d^2).
+\end{equation}
+这个界中的常数均为绝对常数。特别地，对固定的存储量序列，
+它将所有出现在短时运行假设下的 $L$（见式~\eqref{l:lt:short-run}）都控制在同一个 $o(d)$ 序列之下。
+
+在每个这样的维数下，引理~\ref{lem:l-lt-borel} 给出一个确定性 Borel 学习器，
+其在立方体先验下的成功概率至少为 $3/5$。保留已停止路径的终止状态和停止序号，借此将路径补齐。在其后任一层，
+继续运行的状态和所有终止标记合计的宽度至多为
+\begin{equation}\label{l:lt:global-width}
+ N=(T+2)2^M.
+\end{equation}
+用不参与处理的行补齐最后一块，置 $m=\lceil T/n\rceil$。
+由式~\eqref{l:lt:precision-reduction} 可知 $\log_2 N=o(d^2)$ 且 $m=o(d)$。
+由于 $k=\Theta(d)$，对所考虑的一切充分大的维数都有 $N^{1/k}\le2^d$。
+应用命题~\ref{prop:l-lt-forward} 得
+\begin{equation}\label{l:lt:asymptotic-bound}
+ \frac35\le \Delta_m+2^{2Ddm}(5\epsilon)^p
+            =o(1)+2^{2Ddm}(5\epsilon)^p.
+\end{equation}
+固定存储量序列后，上式中的 $o(1)$ 项对所有对应于短时运行的精度一致成立，这是由刚得到的关于 $L$ 的一致界保证的。
+
+若 $L\le L_0$，则由式~\eqref{l:lt:short-run} 和 $c\le1/(4L_0)$ 得 $T<d/4$。
+将引理~\ref{lem:l-lt-residual} 用于原学习器及其球面均匀分布下的平均成功率，
+当 $d$ 充分大时便得到矛盾。这样使用原学习器保留了该引理中的先验。
+
+余下只需考虑 $L>L_0$。当 $d$ 充分大时，$n\ge d/64$，故
+\[
+ m\le64cL+1,\qquad
+ 2Ddm\le128Dc\,dL+2Dd\le dL/8.
+\]
+最后一个不等式由 $c\le1/(2048D)$ 和 $L\ge32D$ 得出。
+又有 $p=d-1\ge d/2$ 及 $L\ge2\log_2 5$，从而
+\[
+ p(L-\log_2 5)\ge dL/4.
+\]
+所以式~\eqref{l:lt:asymptotic-bound} 中的第二项至多为 $2^{-dL/8}$。
+它与 $\Delta_m$ 都趋于零，这与固定的下界 $3/5$ 矛盾。
+满足式~\eqref{l:lt:short-run} 的无穷子序列不存在。于是证得所述样本量界，
+其中绝对常数 $c$ 取自式~\eqref{l:lt:endgame-constants}。
+\end{proof}

@@ -1,0 +1,426 @@
+\section{后验密度有界时的有限划分}
+\label{l:bounded-split:section}
+
+我们将一个密度有界的后验分布分拆为有限多个分量。每个分量的支集都包含在某个二进单元中，并且在每个更小的尺度上都满足一个质量界。
+披露所属分量要付出熵的代价。把参照测度从父单元上的均匀分布精确地换成选中单元上的均匀分布，
+就能将这一代价与单元深度所提供的信息量进行比较。我们先构造划分，再证明块估计，最后将二者结合，
+得到有限多个块的信息量界和学习器的样本量下界。
+
+置 \(n=d-1\)，采用闭立方体
+\[
+ Q=[-1/(2\sqrt n),1/(2\sqrt n)]^n,\qquad
+ s(z)=(z,\sqrt{1-\|z\|^2}).
+\]
+以 \(\tau\) 表示其上的均匀概率测度，并按一致的规则确定二进边界的归属。
+引理~\ref{ld:cube-geometry} 中的几何证明也适用于这个闭包。
+映射 \(s\) 是 \(2\)-Lipschitz 映射，
+深度为 \(h\) 的单元边长为 \(2^{-h}/\sqrt n\)，质量为 \(2^{-nh}\)，
+且从图像的前 \(n\) 个坐标可以恢复 \(z\)。对于单元 \(A\)，令 \(\tau_A\) 为其上的均匀概率测度。
+本节始终取
+\[
+ k=\lfloor n/64\rfloor,\qquad J=2k,\qquad p=\lfloor n/8\rfloor,
+\]
+并取 \(n\) 充分大，使得 \(k\ge1\) 且 \(p\ge2\)。
+这里 \(k\) 为块长，\(J\) 为将两个块上下叠放后所得的行数，\(p\) 为投影矩的阶数。
+用 \(C,c\) 表示的常数均为正的绝对常数，在不同估计中可以不同。这里利用独立抽样和到所张成空间的距离来计算投影，
+与 Sharan、Sidford 和 Valiant 的计算~\cite{SSV2019} 有关。
+下面给出精确标签密度估计与块估计的证明。
+
+\subsection{有限划分及相应的熵恒等式}
+
+\begin{lemma}[有界密度的分拆]
+\label{l:bounded-split:decomposition}
+设概率测度 \(\mu\) 的支集包含在二进单元 \(A\) 中，且相对于 \(\tau_A\) 有有界密度。
+则存在一个有限可测划分，各部分用标签 \(i\) 标记，且均有正概率。相应的概率记为 \(p_i\)，
+对应的后代单元为 \(A_i\)，其相对深度为 \(j_i\)，另有数 \(q_i\in(0,1]\)。
+记 \(\mu_i=\mu(\,\cdot\mid i)\) 和 \(Q_i=\log(1/q_i)\)，
+则每个 \(\mu_i\) 的支集包含在 \(A_i\) 中，并且满足
+\begin{equation}\label{l:bounded-split:spread}
+ \mu_i(D)\le q_i^{-1}2^{-n\ell/2}
+\end{equation}
+其中相对深度为 \(\ell\) 的后代单元 \(D\) 可任取，其祖先为 \(A_i\)。此外，有
+\begin{align}
+ -\log p_i&\le\tfrac12n(\log2)j_i+Q_i,
+ &\mathbb E_iQ_i&\le1+\mathbb E_i j_i.
+ \label{l:bounded-split:label-cost}
+\end{align}
+\begin{equation}\label{l:bounded-split:entropy-identity}
+ \mathbb E_iD(\mu_i\Vert\tau_{A_i})
+ =D(\mu\Vert\tau_A)+H(i)-n(\log2)\mathbb E_i j_i.
+\end{equation}
+这里后代单元的界包括 \(\ell=0\) 的情形，\(\mathbb E_i\) 表示以 \(p_i\) 为权重取期望。
+\end{lemma}
+
+\begin{proof}
+在结点单元 \(C\) 处，使用原分布 \(\mu\) 以 \(C\) 为条件所得的分布。
+在条件质量超过给定阈值的所有二进真后代单元中，选出按包含关系极大的全部单元 \(D\)。
+这里阈值为 \(2^{-n\ell/2}\)，其中 \(\ell\) 是相对于 \(C\) 的深度。它们两两不交，
+因为两个二进单元或者不交，或者彼此嵌套，而嵌套将与极大性矛盾。落在选中单元内的点转入该单元。其余每个点都停在当前单元的剩余部分。
+在选中的单元上重复此过程。标签记录终止结点及其剩余部分。
+
+令 \(K=\|d\mu/d\tau_A\|_\infty<\infty\)，必有 \(K\ge1\)。
+沿着一条到达相对深度 \(j\) 的非平凡路径，所选各单元的条件质量之积大于 \(2^{-nj/2}\)。
+由于停止之前没有作过关于补集的决策，到达路径上的单元与属于该单元是同一个事件。
+因此上述乘积也就是该单元原来的 \(\mu\)-质量，至多为 \(K2^{-nj}\)。于是
+\[
+ j<\frac{2\log K}{n\log2}.
+\]
+这就对每条非平凡路径的深度给出了一致上界，因而只剩下有限多个网格单元。在每个结点处，条件密度有界，
+同样排除了重后代单元的深度无界的可能性，故要选取的按包含关系极大的后代单元确实存在。因此该构造给出一棵有限树，
+并确定了一个有限划分。
+
+令 \(q_i\) 为在终止结点处落入其剩余部分的条件概率，略去概率为零的剩余部分。若在判定是否落入剩余部分之前，
+某个真后代单元的质量超过了它的阈值，那么它包含在一个选中的单元内，在剩余部分中的质量为零。
+其他各个后代单元的条件质量至多增至原来的 \(q_i^{-1}\) 倍。
+这就证明了式~\eqref{l:bounded-split:spread}，而 \(\ell=0\) 的情形显然成立。
+将路径上的质量之积乘以 \(q_i\) 即得 \(p_i\)，
+故由该乘积的下界得到 \(-\log p_i\le\tfrac12n(\log2)j_i+Q_i\)。
+
+现考察剩余部分的代价的期望。若到达某一结点的概率为 \(r\)，其剩余部分的条件概率为 \(q\)，
+则该结点贡献的项为 \(rq\log(1/q)\)，计入期望 \(\mathbb E_iQ_i\)。这一项至多为 \(r\)，
+因为 \(q\log(1/q)\le1\)，其中在 \(q=0\) 时取值为零。在有限树上求和，
+得到 \(\mathbb E_iQ_i\) 的上界为访问的结点数的期望。每次移动都使深度至少增加一，
+故这个期望至多为 \(1+\mathbb E_i j_i\)。
+
+在带有标签 \(i\) 的部分上，相对于 \(\tau_{A_i}\) 的密度等于相对于 \(\tau_A\) 的原密度乘以 \(p_i^{-1}2^{-nj_i}\)。
+取其对数，在相应部分上积分，再对 \(i\) 取平均，
+即证得式~\eqref{l:bounded-split:entropy-identity}。划分有限，每个条件密度有界，
+故所有项均有限。
+\end{proof}
+
+熵恒等式中，变更单元可以抵消 \(n(\log2)\mathbb E_i j_i\) 的代价。指明分量至多耗去这一数额的一半，
+另加 \(\mathbb E_iQ_i\)。接下来要证明，在分量 \(i\) 下，下一个块的信息量至多为 \(Cn+CQ_i\)。
+这样，利用界 \(\mathbb E_iQ_i\le1+\mathbb E_i j_i\) 就能抵偿因依赖于剩余部分的概率而产生的代价。
+
+\subsection{中心化后的精确投影密度}
+
+将状态似然平方会在同一信号处引入两个独立的 \(k\) 行矩阵。因此需要对它们上下叠放后所得的 \(J=2k\) 行给出密度估计。
+下面证明中的 \(p\) 次独立信号抽样另有用途，它们用于展开该密度的 \(p\) 阶矩。
+
+考虑任意概率测度 \(\mu\)，它定义在深度为 \(h\) 的单元 \(A\) 上，
+满足式~\eqref{l:bounded-split:spread}，其中 \(q\in(0,1]\)。
+置 \(Q_*= \log(1/q)\)、\(R=2^{-h}\)，并令 \(s_0\) 为单元中心在图像映射下的像。
+单元的半径为 \(R/2\)，因而 \(\|s(z)-s_0\|\le R\)。以下估计只用到这一二进质量假设。
+密度有界的前提用于构造有限划分。
+
+\begin{lemma}[精确标签的局部密度]
+\label{l:bounded-split:density}
+设 \(\mu\) 是深度为 \(h\) 的二进单元 \(A\) 上的概率测度，并且存在某个 \(q\in(0,1]\)，
+使得相对深度为 \(\ell\) 的每个后代单元 \(D\) 都满足 \(\mu(D)\le q^{-1}2^{-n\ell/2}\)。
+置 \(Q_*=\log(1/q)\)、\(R=2^{-h}\) 和 \(s_0=s(\operatorname{center}A)\)，
+其中 \(J,p\) 如上选定。令矩阵 \(X'\) 有 \(J\) 个相互独立的标准高斯行，并独立于 \(z\sim\mu\)，
+置 \(b=X'(s(z)-s_0)\)。
+在开区域 \(\Omega=\{b\in\mathbb R^J:\|b\|<3\sqrt J R\}\) 上，\((X',b)\) 的联合分布具有密度 \(f\)，
+其参照测度为 \(dP_{X'}\,db\)。若 \(h_R\) 是 \(N(0,R^2I_J)\) 的密度，则
+\begin{equation}\label{l:bounded-split:reference-norm}
+ \left\|\mathbf1_\Omega f/h_R\right\|_
+ {L^p(dP_{X'}h_R(b)\,db)}
+ \le C^J e^{C(J/n)Q_*},
+\end{equation}
+其中将 \(\mathbf1_\Omega f/h_R\) 在 \(\Omega\) 之外用零延拓。
+\end{lemma}
+
+\begin{proof}
+我们先用二进质量界控制独立的中心化信号向量的 Gram 行列式的倒数。这些行列式的倒数给出平滑后的投影密度的矩的上界。
+随后去掉平滑，并将精确密度与高斯参照密度进行比较。
+
+对每个 \(y\in\mathbb R^d\) 及 \(0<r\le1\)，有
+\begin{equation}\label{l:bounded-split:ball}
+ \Pr_\mu\{\|s(z)-y\|\le rR\}\le C^ne^{Q_*}r^{n/2}.
+\end{equation}
+事实上，选取 \(\ell\ge0\) 使得 \(2^{-\ell-1}<r\le2^{-\ell}\)。
+若相对深度为 \(\ell\) 的一个单元与该球在前 \(n\) 个坐标上的投影相交，
+则它包含在半径为 \(2\,2^{-\ell}R\) 的同心球中。其边长为 \(2^{-\ell}R/\sqrt n\)。因此，
+由引理~\ref{ld:cube-geometry} 中的单位球体积估计可知，这样的两两不交的单元至多有 \(C^n\) 个。
+乘以它们各自的质量上界 \(e^{Q_*}2^{-n\ell/2}\)，再利用 \(2^{-\ell}<2r\) 即可。
+
+若 \(U\subseteq\mathbb R^d\) 是维数为 \(m\le n/8\) 的线性子空间，
+考虑其中一个极大 \(rR\)-分离集，所取区域为半径为 \(R\) 的球。这个集合至多有 \((1+2/r)^m\) 个点。
+由极大性，以这些点为球心、半径为 \(rR\) 的球覆盖原球。由于 \(\|s-s_0\|\le R\)，
+在平移后的各个中心处取半径为 \(2rR\) 的环境空间中的球，
+就能覆盖事件 \(\operatorname{dist}(s-s_0,U)\le rR\)。
+由式~\eqref{l:bounded-split:ball} 并在 \(r>1/2\) 时使用平凡的质量上界，得到
+\begin{equation}\label{l:bounded-split:tube}
+ \Pr_\mu\{\operatorname{dist}(s-s_0,U)\le rR\}
+ \le C^ne^{Q_*}r^{n/2-m}\qquad(0<r\le1).
+\end{equation}
+
+对 \(m\le p-1\)，置 \(a=n/2-m\ge3n/8\) 和 \(D_U=R^{-1}\operatorname{dist}(s-s_0,U)\)。
+则 \(0<D_U\le1\) 几乎必然成立。令 \(\mathcal A=C^ne^{Q_*}\ge1\)。
+由于 \(J\le a/2\)，对 \(\Pr(D_U<r)\le\min\{1,\mathcal A r^a\}\) 作分层积分，
+在 \(\mathcal A^{-1/a}\) 处分开，得到
+\begin{equation}\label{l:bounded-split:inverse}
+ \begin{split}
+ \mathbb E_\mu D_U^{-J}
+ &=1+J\int_0^1r^{-J-1}\Pr(D_U<r)\,dr\\
+ &\le\frac a{a-J}\mathcal A^{J/a}
+ \le2\mathcal A^{J/a}\le(Ce^{CQ_*/n})^J.
+ \end{split}
+\end{equation}
+独立抽取 \(z_1,\ldots,z_p\sim\mu\)，置 \(s_i=s(z_i)\)，
+并以 \(G\) 表示向量 \(e_i=s_i-s_0\) 的 Gram 矩阵。给定前驱向量后，
+每个 \(e_i\) 到这些前驱向量所张成的空间的距离几乎必然为正，
+这是由式~\eqref{l:bounded-split:tube} 得到的。利用 Gram--Schmidt 正交化，
+并在式~\eqref{l:bounded-split:inverse} 中逐次取条件，得到
+\begin{equation}\label{l:bounded-split:gram}
+ \mathbb E(\det G)^{-J/2}
+ \le(Ce^{CQ_*/n}/R)^{Jp}.
+\end{equation}
+
+取一个在 \([-t,t]^J\) 中均匀分布的独立向量，其中 \(t>0\)，将它加到精确标签 \(b\) 上。所得联合密度为
+\[
+ f_t(X',b)=(2t)^{-J}\mathbb E_\mu
+   \mathbf1_{\{\|X'(s-s_0)-b\|_\infty\le t\}}.
+\]
+展开该密度的整数次幂，即 \(p\) 次幂，所用的独立向量为 \(e_1,\ldots,e_p\)。固定 \(b\)，
+由 Tonelli 定理及 \(J\) 行的独立性得
+\[
+ \int f_t(X',b)^p\,dP_{X'}
+ =(2t)^{-Jp}\mathbb E_{e_1,\ldots,e_p}
+ \prod_{j=1}^J
+ \Pr_x\{|\langle x,e_i\rangle-b_j|\le t\text{ 对所有 }i\le p\}.
+\]
+对几乎所有元组，一行所对应的内积向量均服从高斯分布，其协方差矩阵 \(G\) 非奇异。
+它的密度至多为 \((2\pi)^{-p/2}(\det G)^{-1/2}\)。
+落入每个盒子的概率至多为 \((2t)^p\) 乘以这个上确界。各个 \(2t\) 的幂相消，
+由式~\eqref{l:bounded-split:gram} 可得对 \(t,b\) 一致成立的估计
+\[
+ \int f_t(X',b)^p\,dP_{X'}
+ \le(Ce^{CQ_*/n}/R)^{Jp}.
+\]
+因此，在 \(\Omega\) 上积分得到局部 \(p\) 次幂积分的上界 \(|\Omega|(Ce^{CQ_*/n}/R)^{Jp}\)。
+
+对矩阵空间与 \(\Omega\) 的乘积上的连续紧支集检验函数，当 \(t\downarrow0\) 时，
+其关于加扰动后的分布的积分收敛于关于精确分布的积分。只需将检验函数在 \(\Omega\) 的某个紧子集以外用零延拓，
+再应用有界收敛定理。由 H\"older 不等式，
+这些极限积分的绝对值至多为局部 \(L^p\) 范数界乘以检验函数的 \(L^{p/(p-1)}(dP_{X'}\,db)\) 范数。
+由这类检验函数的稠密性和 \(L^p\) 对偶性，精确分布在此开区域上有密度，满足
+\begin{equation}\label{l:bounded-split:local-lp}
+ \int_\Omega\int f(X',b)^p\,dP_{X'}\,db
+ \le|\Omega|(Ce^{CQ_*/n}/R)^{Jp}.
+\end{equation}
+在这些检验函数上的积分相等，说明所表示的测度就是限制后的精确分布。这里断言密度存在的区域为 \(\Omega\)，下文也只用到这一区域。
+
+在 \(\Omega\) 上，高斯参照密度满足 \(h_R(b)\ge(CR)^{-J}\)。另外，
+由球体积估计得 \(|\Omega|\le(CR)^J\)。在 \(f^ph_R^{1-p}\) 的积分中，
+关于 \(R\) 的各个幂次结合式~\eqref{l:bounded-split:local-lp} 后给出
+\[
+ R^{-Jp}R^JR^{J(p-1)}=1.
+\]
+开 \(p\) 次方即得式~\eqref{l:bounded-split:reference-norm}。应用精确观测规则之前，辅助扰动已经去掉。
+\end{proof}
+
+\subsection{块的两个副本与状态信息量}
+
+\begin{lemma}[分散条件下的块信息量]
+\label{l:bounded-split:block}
+设 \(\mu\) 为深度 \(h\) 的二进单元 \(A\) 上的概率测度，且存在某个 \(q\in(0,1]\)，
+使相对深度为 \(\ell\) 的每个后代单元 \(D\) 都满足 \(\mu(D)\le q^{-1}2^{-n\ell/2}\)，
+并置 \(Q_*=\log(1/q)\)。假设 \(\log W\le n^2\)，
+同上取 \(k=\lfloor n/64\rfloor\)。从一个固定的进入状态出发，
+令 \(u\) 为任一至多取 \(W\) 个值的变量，
+它由一个可测概率核根据 \(k\) 行标准高斯矩阵 \(X\) 和精确标签 \(Xs(z)\) 生成，
+其中 \(X\) 独立于 \(z\sim\mu\)。则有
+\begin{equation}\label{l:bounded-split:block-information}
+ I_\mu(z;u)\le Cn+CQ_*.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+置 \(R=2^{-h}\) 和 \(s_0=s(\operatorname{center}A)\)。
+将核给出的概率记为 \(g_u(X,Y)\in[0,1]\)，
+其中 \(\sum_ug_u(X,Y)=1\) 对每一对矩阵和标签 \((X,Y)\) 成立。定义
+\[
+ \mathcal G=\{\|X(s-s_0)\|\le2\sqrt k R\},\qquad
+ K_u(s)=\mathbb E_X[\mathbf1_{\mathcal G}g_u(X,Xs)],
+\]
+并如下定义一个比较概率向量
+\[
+ \rho_u=\mathbb E_{X,Z}g_u(X,Xs_0+RZ),
+ \qquad Z\sim N(0,I_k)\text{ 独立抽取}.
+\]
+在 \(\mathbb E_\mu K_u(s)^2\) 中，对同一信号 \(s\) 使用两个独立的块矩阵。
+将它们上下叠放后共有 \(J=2k\) 行。当两个块都满足 \(\mathcal G\) 时，
+叠放后所得残差的范数至多为 \(2\sqrt J R<3\sqrt J R\)，故残差在 \(\Omega\) 内。
+对这个精确的联合分布应用引理~\ref{l:bounded-split:density} 和 H\"older 不等式。
+在高斯参照分布下，两个矩阵及两个残差向量在块与块之间独立。两个 \(g_u\) 的乘积落在 \([0,1]\) 中，
+在参照分布下的期望为 \(\rho_u^2\)。估计其在共轭指数下的范数时去掉好事件的示性函数，得到
+\begin{equation}\label{l:bounded-split:square}
+ \mathbb E_\mu K_u(s)^2
+ \le C^J e^{C(J/n)Q_*}\rho_u^{2(1-1/p)}.
+\end{equation}
+因此 \(\rho_u=0\) 蕴含 \(K_u=0\) 几乎必然成立。
+
+对每个固定的 \(s\)，\(\mathcal G^c\) 的概率至多为
+\[
+ e^{-k}2^{k/2}=e^{-ck}=:\delta<1
+\]
+其中 \(c>0\) 是绝对常数，这可由参数取 \(1/4\) 时的高斯指数矩得到。
+置 \(g_0(s)=\sum_uK_u(s)\ge1-\delta\) 和 \(P_g=\mathbb E_\mu g_0(s)\)。
+在 \(u\) 之外附上好事件的示性变量，信息量只会增加或保持不变。这个示性变量的代价至多为 \(\log2\)，
+坏事件下的条件信息量加权后的代价至多为 \(\delta\log W\)。
+
+好事件下的条件信息量加权后至多为
+\begin{equation}\label{l:bounded-split:good-kl}
+ \mathbb E_\mu\sum_uK_u(s)
+       \log\frac{K_u(s)}{g_0(s)\rho_u}.
+\end{equation}
+事实上，将实际的条件边缘分布 \(\Pr(u\mid\mathcal G)\) 换成 \(\rho\)，
+所增加的量为 \(P_gD(\Pr(u\mid\mathcal G)\Vert\rho)\ge0\)。
+由式~\eqref{l:bounded-split:square} 知，概率为零的状态不会造成问题。
+项 \(-\log g_0(s)\) 的贡献至多为 \(\log(1/(1-\delta))\)。对于余项，
+在权重为 \(\mu(ds)K_u(s)/P_g\) 的概率测度下应用 Jensen 不等式，得到
+\[
+ \begin{split}
+ \mathbb E_\mu\sum_uK_u(s)\log\frac{K_u(s)}{\rho_u}
+ &\le P_g\log\left(\frac1{P_g}
+      \sum_{u:\rho_u>0}\frac{\mathbb E_\mu K_u(s)^2}{\rho_u}\right)\\
+ &\le P_g\log\left(
+      \frac{C^J e^{C(J/n)Q_*}W^{2/p}}{P_g}\right).
+ \end{split}
+\]
+最后一个不等式利用了式~\eqref{l:bounded-split:square} 和 \(\sum_u\rho_u^{1-2/p}\le W^{2/p}\)，
+后者由 \(p\ge2\) 时的凹性得到。所有求和均为有限和。合并各项得到
+\[
+ I_\mu(z;u)\le Cn+CQ_*+\frac2p\log W+e^{-ck}\log W.
+\]
+由于 \(k,p\) 与 \(n\) 成正比，且 \(\log W\le n^2\)，最后两项均为 \(O(n)\)。引理得证。
+\end{proof}
+
+\subsection{有限多个块的信息量界}
+
+现在可以将分拆恒等式与块估计结合起来，无须对精度或停止作任何假设。分析所用的历史保留了每个分拆标签，故上界中必须计入它们的熵。
+
+\begin{proposition}[有限分拆后的信息量]
+\label{l:bounded-split:iteration}
+令 \(z\sim\tau\)，设 \(B\ge0\) 及 \(W\ge1\) 为满足 \(\log W\le n^2\) 的整数。
+独立于 \(z\)，抽取相互独立的标准高斯 \(k\times d\) 矩阵 \(X_1,\ldots,X_B\)，
+其中 \(k\) 如上选定。考虑一项计算，其初始状态 \(u_0\) 固定，在各块边界处至多有 \(W\) 个状态。
+在第 \(b\) 个块，输出状态 \(u_b\) 是 \((u_{b-1},X_b,X_bs(z))\) 的一个处处有定义的 Borel 函数。
+
+在每个块之前，可以披露一个由有限划分给出的标签 \(i_b\)，它由 \(z\) 及先前用于分析的历史确定，使得完整历史
+\[
+ \mathcal H=(i_1,u_1,\ldots,i_B,u_B)
+\]
+取值有限，并且满足 \(I(z;\mathcal H)\le4C'nB\)，其中 \(C'>0\) 为绝对常数，
+且此式对一切充分大的 \(n\) 成立。各个标签指明一列包含 \(z\) 的嵌套二进单元，它们不改变计算中的状态规则。
+\end{proposition}
+
+\begin{proof}
+在每个块开始前，将引理~\ref{l:bounded-split:decomposition} 应用于以分析记录为条件的分布，
+记下相应的标签。在块结束后还要记下输出的边界状态。初始单元是整个立方体，分布为 \(\tau\)。对以正概率出现的每段历史，
+后验分布相对于当前单元上的均匀分布都有有界密度。这是因为分拆保持此性质，
+而以某个状态为条件只需将密度乘以取值于 \([0,1]\) 的似然，再除以该状态的正概率。每次分拆都是有限的，
+故每个阶段只有有限多段历史。未来的高斯行仍与信号及这些历史独立，因为这些历史只依赖于信号及过去的块。给定进入时的状态，
+一个块的输出是由其精确数据决定的可测概率核给出的。
+因此可以在每个选中的分量中应用引理~\ref{l:bounded-split:block}。
+
+对深度为 \(h\)、条件分布为 \(\mu\) 的当前单元，定义
+\begin{equation}\label{l:bounded-split:potential}
+ \Phi=\tfrac14n(\log2)h+D(\mu\Vert\tau_A).
+\end{equation}
+该量非负。由式~\eqref{l:bounded-split:entropy-identity} 可得，在一次分拆下，其变动的期望满足
+\[
+ H(i)-\tfrac34n(\log2)\mathbb E_i j_i
+ \le-\tfrac14n(\log2)\mathbb E_i j_i+\mathbb E_iQ_i.
+\]
+在分量 \(i\) 内，以其输出状态为条件，单元保持不变，相对熵的期望恰好增加 \(I_{\mu_i}(z;u)\)。
+只需将密度乘以 \(\Pr(u\mid z,i)/\Pr(u\mid i)\)，取对数并取平均即可得到这一点。由块引理，
+这一增量至多为 \(Cn+CQ_i\)。因此合计的条件漂移至多为
+\begin{equation}\label{l:bounded-split:drift}
+ \begin{split}
+ Cn-\tfrac14n(\log2)\mathbb E_i j_i+(C+1)\mathbb E_iQ_i
+ &\le Cn+(C+1)
+   +(C+1-\tfrac14n\log2)\mathbb E_i j_i\\
+ &\le C'n
+ \end{split}
+\end{equation}
+这里 \(n\) 充分大，且用到了 \(\mathbb E_iQ_i\le1+\mathbb E_i j_i\)。
+对于 \(Q_i\)，只用到了这一期望上界。
+
+初始势函数值为零，故经过 \(B\) 个块后有 \(\mathbb E\Phi\le C'nB\)。
+对最终记录 \(\mathcal H\)，它在相应的深度为 \(h\) 的单元中的后验分布满足
+\[
+ D(P(z\mid\mathcal H)\Vert\tau)
+ =n(\log2)h+D(P(z\mid\mathcal H)\Vert\tau_A)
+ \le4\Phi.
+\]
+在取值有限的历史上取平均得到
+\begin{equation}\label{l:bounded-split:total-information}
+ I(z;\mathcal H)\le4C'nB.
+\end{equation}
+\end{proof}
+
+\subsection{在学习器中的应用}
+
+采用第~\ref{l:model} 节的有限状态模型，设 \(M(d)=o(d^2)\)，时限 \(T\) 为整数，且对每个信号，
+按角精度标准取得成功的概率均至少为 \(2/3\)，其中 \(0<\epsilon\le1/10\)。
+我们将证明 \(T\ge c d\log(1/\epsilon)\)，其中常数为绝对常数，维数阈值可以依赖于存储量序列。
+先写出本方法对原来的随机化学习器另行给出的样本量界
+\begin{equation}\label{l:bounded-split:linear}
+ T\ge d/16.
+\end{equation}
+取在整个球面上均匀分布的信号，预先生成全部 \(T\) 行，包括未用到的行。令 \(V\) 为这些行张成的空间。
+给定各行和 \(P_VS\)，残差的均值为零。再以学习器的独立随机带为条件后，这一点仍然成立。
+所有标签和输出都是作为条件的变量的函数。因此
+\[
+ \mathbb E\langle S,\widehat S\rangle
+ \le\mathbb E\|P_VS\|
+ \le\sqrt{\mathbb E\|P_VS\|^2}
+ \le\sqrt{T/d}.
+\]
+最后一个不等式用到了各向同性以及样本行与信号的独立性。由成功概率保证可得
+\[
+ \mathbb E\langle S,\widehat S\rangle
+ \ge(2/3)\cos(1/10)-1/3>1/4,
+\]
+这就证明了式~\eqref{l:bounded-split:linear}。
+
+置 \(L=\log(1/\epsilon)\)。在立方体实验中，先固定选择规则时所用的共享随机性，
+使成功概率大于 \(1/2\)。图像映射的导数满秩，
+故由引理~\ref{l:prior-ac} 和引理~\ref{l:borel}，可以对这个固定选择取 Borel 代表元。
+再用平均法将转移及输出所用的其余随机性连同初始状态一起固定。根据第~\ref{l:model} 节中的联合独立性，给定共享种子后，
+这些选择与信号及各行独立。这样得到一个在立方体先验下成功概率至少为 \(1/2\) 的确定性程序。
+它的终止状态和停止序号确定了输出，故至多有 \((T+1)2^M\) 种可能的输出。
+由引理~\ref{ld:cube-geometry} 可知，对每个固定输出，
+立方体先验下成功事件的质量至多为 \((5\epsilon)^n\)。因此
+\begin{equation}\label{l:bounded-split:output-count}
+ n(L-\log5)\le M\log2+\log(2(T+1)).
+\end{equation}
+
+只需考虑 \(T<dL\)，因为在其余情形下已有所需下界。对 \(L\ge\log10\)，
+置 \(a_0=\log2/\log10>0\)，则 \(L-\log5\ge a_0L\)。
+另有 \(\log(2(T+1))\le C+\log d+\log L\le C+\log d+L\)。因此
+\[
+ (a_0n-1)L\le M\log2+C+\log d,
+\]
+从而 \(L=o(d)\)。确定性程序若提前停止，则在其后作补齐，保留终止状态和停止序号，并忽略后续样本。宽度
+\begin{equation}\label{l:bounded-split:width}
+ W=(T+2)2^M
+\end{equation}
+已足以容纳这个补齐后的程序。由于 \(T<dL\)、\(L=o(d)\) 及 \(M=o(d^2)\)，
+它满足 \(\log W=o(n^2)\)，从而最终有 \(\log W\le n^2\)。
+采用 \(B=\lceil T/k\rceil\) 个块，在最后一块中补入不参与处理的新行。
+
+现在，固定的初始状态、相互独立的各个块和 Borel 转移规则满足命题~\ref{l:bounded-split:iteration} 的条件。
+令 \(\mathcal H\) 为该命题中的扩充历史。补齐后的状态保留了终止状态和停止序号，
+因而输出是 \(\mathcal H\) 的函数。
+
+在联合分布下，输出的前 \(n\) 个坐标组成的向量与信号坐标之间的距离至多为 \(\epsilon\)，
+这里信号坐标为 \(z\)，这一事件的概率至少为 \(1/2\)。在乘积分布下，该概率至多为 \((5\epsilon)^n\)，
+这是由引理~\ref{ld:cube-geometry} 中坐标空间里的球体积计算得到的。
+由式~\eqref{l:binary} 得
+\begin{equation}\label{l:bounded-split:accuracy}
+ I(z;\mathcal H)\ge\tfrac12n(L-\log5)-\log2\ge cnL
+\end{equation}
+这里 \(n\) 充分大，且此式对 \(L\ge\log10\) 一致成立。
+将式~\eqref{l:bounded-split:total-information} 与式~\eqref{l:bounded-split:accuracy} 相结合，
+得到 \(B\ge c_1L\)。由于 \(B\le T/k+1\)，有
+\[
+ T\ge k(c_1L-1).
+\]
+当 \(L\ge2/c_1\) 时，此式给出 \(\Omega(dL)\) 的下界。
+当 \(\log10\le L<2/c_1\) 时，
+另由式~\eqref{l:bounded-split:linear} 的独立估计可得同一量级。
+先前排除的情形 \(T\ge dL\) 显然满足所需下界。这就在所述的每个精度序列下证明了最坏信号情形的精度下界，
+其中常数均为绝对常数，维数阈值可以依赖于存储量序列。
