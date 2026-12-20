@@ -1830,6 +1830,8 @@ def lienard(name, source, translation):
                 raise ValueError("Liénard bibliography title math differs")
     elif name.startswith("sections/"):
         source = source.replace(r"\text{for every }", r"\text{对每个 }")
+        source = source.replace(r"\hbox{whenever }", r"\hbox{只要 }")
+        source = source.replace(r"\hbox{at }", r"\hbox{这里 }")
         source = source.replace(r"\cite[Sections~2.2--2.3]{Perko}",
                                 r"\cite[第~2.2--2.3 节]{Perko}")
         if events(source) != events(translation):
