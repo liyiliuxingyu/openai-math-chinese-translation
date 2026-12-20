@@ -201,6 +201,7 @@ jobs:
           fi
           sudo apt-get "${opts[@]}" install -y --no-install-recommends "${packages[@]}"
           python -m pip install PyMuPDF==1.26.6
+      - run: python paper_updates/test_binding.py
       - run: python tools/test_structure.py
       - run: python tools/test_upstream.py
       - run: python tools/test_resumepack.py
@@ -298,6 +299,8 @@ jobs:
         run: python -X utf8 -I -B paper_updates/qa/0261/recheck.py
       - name: Check finite circuit, tape, code, clipped arithmetic and geometric examples for 262
         run: python -X utf8 -I -B paper_updates/qa/0262/recheck.py
+      - name: Recheck homogeneous lookup, crossings and local replay in paper 263
+        run: python -X utf8 -I -B paper_updates/qa/0263/recheck.py
       - name: Enumerate the eight-vertex graph in both versions of paper 224
         working-directory: paper_updates
         run: python -I -B qa/0224/recheck.py original/0224/build/sections/10-examples.tex translated/0224/sections/10-examples.tex
@@ -554,9 +557,12 @@ jobs:
             exit 0
           fi
           book=$(ls OpenAI-math-001-*-zh.pdf)
-          tag="zh-${book:16:3}-${GITHUB_SHA:0:12}"
+          last=$(jq -er '.appended[-1].index' "${book%.pdf}.json")
+          count=$(jq -er '112 + (.appended|length)' "${book%.pdf}.json")
+          test -f "resume-${last}.zip"
+          tag="zh-${last}-${GITHUB_SHA:0:12}"
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$tag" ./* --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$tag" ./* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "${book%.pdf}" --notes "含合订本、逐页核验记录、续作源文件和 SHA-256。Lean 常规编译范围见本次 Actions 作业摘要，未覆盖全部副本。未独立证明论文结论。"
+            gh release create "$tag" ./* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "${book%.pdf}" --notes "收录 ${count} 篇，篇号范围见文件名。含合订本、逐页核验记录、续作源文件和 SHA-256。Lean 常规编译范围见本次 Actions 作业摘要，未覆盖全部副本。未独立证明论文结论。"
           fi

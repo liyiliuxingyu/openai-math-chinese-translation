@@ -1,6 +1,10 @@
 """合并给定基线与后续中文单行本，逐页验证文本、版心尺寸及链接位置与目标。"""
 from pathlib import Path
 import fitz,hashlib,json,sys,os
+if __package__:
+    from . import binding
+else:
+    import binding
 from concurrent.futures import ProcessPoolExecutor
 
 def sha(p):
@@ -87,10 +91,13 @@ def combine(previous,singles,target,report,additional=()):
         ranges.append((n,p,start-1,end-start+1))
         rows.append(dict(index=n,title=title,sha256=sha(p),first=start,last=end))
     base.set_toc(toc)
-    base.set_metadata({**base.metadata,'title':f'OpenAI math 中文全译 · 第 001 至 {n:03d} 篇'})
+    ids = list(range(1, rows[0]['index'])) + [r['index'] for r in rows]
+    book_title = binding.title(ids)
+    base.set_metadata({**base.metadata, 'title': book_title})
     base.save(target,garbage=1,deflate=True,use_objstms=1,compression_effort=75,no_new_id=True)
     base.close()
     with fitz.open(target) as out:
+        assert out.metadata['title'] == book_title
         assert out.get_toc()==expected and len(out)==rows[-1]['last']
         print('combined',len(out),'pages',len(expected),'bookmarks', flush=True)
     tasks=[]
@@ -114,7 +121,7 @@ if __name__=='__main__':
     root=Path(__file__).resolve().parent
     plan=json.loads((root/'progress.json').read_text(encoding='utf8'))
     prior=Path(sys.argv[1]) if len(sys.argv)>1 else root.parent/'openai_math'/plan['base']['pdf']
-    target=Path(sys.argv[2]) if len(sys.argv)>2 else root/f"runtime/OpenAI-math-001-{plan['completed_count']:03d}-zh.pdf"
+    target=Path(sys.argv[2]) if len(sys.argv)>2 else root/"runtime"/(binding.stem(binding.numbering(plan)) + ".pdf")
     assert not target.exists(), '请选用新的输出文件名'
     report=json.loads((root/'combined-check.json').read_text(encoding='utf8'))
     digest=sha(prior)
@@ -132,3 +139,5 @@ if __name__=='__main__':
         files.append((r['index'],r['bookmark'],paper))
     data=combine(prior,files,target,target.with_suffix('.json'))
     assert data['pages']==plan['pages']
+    if digest == plan['base']['sha256']:
+        binding.check_rows(plan, data)

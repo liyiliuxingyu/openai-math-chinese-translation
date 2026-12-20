@@ -122,7 +122,7 @@ def check_draft(plan):
     from structure import compare
     spec = plan["draft"]
     n = plan["next_index"]
-    if spec["index"] != n or not spec["pending"] or n <= plan["completed_count"]:
+    if spec["index"] != n or not spec["pending"] or n in plan.get("deferred_indices", []) or any(p["index"] == n for p in plan["papers"]):
         raise ValueError("无效的在译断点")
     en = ROOT/f"original/{n:04d}/build"
     zh = ROOT/f"translated/{n:04d}"
@@ -254,6 +254,8 @@ if __name__ == '__main__':
     msg = (f"全文 {plan['completed_count']} / {plan['current_total']}，另列 VP 旧稿。"
            f"合订本 {plan['pages']} 页。Lean 副本 {lean['lean']} / {total}，"
            f"余 {total-lean['lean']} 个文件，已译 {lean['translated']} 处注释。")
+    if plan.get("deferred_indices"):
+        msg += " 暂未翻译且未收入合订本的篇号为 " + "、".join(map(str,plan["deferred_indices"])) + "。"
     print(msg)
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf8') as f:

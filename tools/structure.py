@@ -261,6 +261,32 @@ def fourier_sectors(diagram):
         raise ValueError("Fourier sector legend changed")
 
 
+def one_tape_schedule(a, b):
+    """0263. Check loop nesting, call order and scratch lifetimes in the tabbing program."""
+    program = re.compile(r"\\begin\{tabbing\}(.*?)\\end\{tabbing\}", re.S)
+    src, dst = program.findall(a), program.findall(b)
+    if len(src) != 1 or len(dst) != 1:
+        raise ValueError("one-tape schedule missing or duplicated")
+
+    def compact(x):
+        return re.sub(r"\s+", "", x)
+
+    wanted = compact(src[0])
+    wanted = re.sub(r"\\textbf\{for\}(\$[^$]+\$):", r"\\textbf{依次对}\1\\textbf{执行}", wanted)
+    for en, zh in (
+        ("(no coordinate or $Y$ loop is active)", "（没有正在执行的坐标循环或 $Y$ 循环）"),
+        ("(local lookup)", "（局部查表）"),
+        ("release lookup scratch, keeping the scalar $u$", "释放查表临时存储，保留标量 $u$"),
+        ("release lookup scratch, keeping scalar $c$ in the frame", "释放查表临时存储，在栈帧中保留标量 $c$"),
+        ("(retain $c$ across this call)", "（跨此次调用保留 $c$）"),
+        (r";\textit{ discard $b_i$}", r"，\textit{丢弃 $b_i$}"),
+        ("discard data from the coordinate, $Y$, and factor loops", "丢弃坐标循环、$Y$ 循环和因子循环的数据"),
+    ):
+        wanted = wanted.replace(compact(en), compact(zh))
+    if wanted != compact(dst[0]):
+        raise ValueError("one-tape schedule differs")
+
+
 def ppad_annotations(source, translated):
     """0262. Preserve gate thresholds, port loads, transcript transitions and locators."""
     glosses = {
@@ -1879,6 +1905,11 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if name == "sections/evaluation.tex" and "figures/epoch-path.tex" in en:
+            try:
+                one_tape_schedule(a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"sections/02-macrograph.tex", "sections/09-inner-gadget.tex", "sections/11-weak-nash.tex"} <= en:
             try:
                 a = ppad_annotations(a, b)

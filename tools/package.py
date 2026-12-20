@@ -6,9 +6,13 @@ root=Path('paper_updates')
 plan=json.loads((root/'progress.json').read_text(encoding='utf8'))
 dest=Path(sys.argv[1] if len(sys.argv)>1 else 'runtime/release')
 dest.mkdir(parents=True,exist_ok=True)
-last=plan['completed_count']
-pdf=dest/f'OpenAI-math-001-{last:03d}-zh.pdf'
+sys.path.insert(0,str(root.resolve()))
+import binding
+ids=binding.numbering(plan)
+last=ids[-1]
+pdf=dest/(binding.stem(ids)+'.pdf')
 report=json.loads(pdf.with_suffix('.json').read_text(encoding='utf8'))
+binding.check_rows(plan,report)
 def sha(p):
     with p.open('rb') as f:
         return hashlib.file_digest(f,'sha256').hexdigest()

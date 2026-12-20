@@ -1099,5 +1099,21 @@ class PpadChecks(unittest.TestCase):
                 ppad_annotations(a, wrong)
 
 
+class OneTape(unittest.TestCase):
+    def test_schedule(self):
+        from structure import one_tape_schedule
+        a = r"""\begin{tabbing}\textbf{for} $i=1,\ldots,N$:\\
+        \>\> $\Add(A_i,-s',q_A)$ \quad (retain $c$ across this call)
+        \end{tabbing}"""
+        b = r"""\begin{tabbing}\textbf{依次对} $i=1,\ldots,N$\textbf{执行}\\
+        \>\> $\Add(A_i,-s',q_A)$ \quad （跨此次调用保留 $c$）
+        \end{tabbing}"""
+        one_tape_schedule(a, b)
+        for wrong in (b+b, "", b.replace(r"\>", "", 1), b.replace("-", ""),
+                      b.replace("保留", "释放"), b.replace("$c$", "$u$")):
+            with self.assertRaises(ValueError):
+                one_tape_schedule(a, wrong)
+
+
 if __name__ == "__main__":
     unittest.main()

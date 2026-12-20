@@ -1,5 +1,9 @@
 """校验续译目录及单篇文件。Python 3.11+，不需要第三方模块。"""
 import csv, hashlib, json
+if __package__:
+    from . import binding
+else:
+    import binding
 from pathlib import Path
 root=Path(__file__).resolve().parent
 def digest(p):
@@ -18,8 +22,10 @@ def verify():
         check(root in p.parents and digest(p)==expected,rel)
     state=load('progress.json')
     page=state['base']['pages']+1
-    for index,row in enumerate(state['papers'],113):
-        check(index==row['index'] and row['first']==page, str(index))
+    published=binding.numbering(state)
+    for row in state['papers']:
+        index=row['index']
+        check(row['first']==page, str(index))
         check(digest(root/row['pdf'])==row['pdf_sha256'],row['pdf'])
         check(digest(root/row['original'])==row['original_sha256'],row['original'])
         page+=row['translated_pages']
@@ -32,12 +38,11 @@ def verify():
     check(state['combined_pdf_sha256']==report['sha256'],'combined sha256')
     check(report['bookmarks_match'] and report['page_text_size_link_rectangles_and_destinations_match'],'combined')
     check(report['previous_sha256']==state['base']['sha256'] and report['previous_pages']==state['base']['pages'] and len(report['appended'])==len(state['papers']),'previous')
-    for addition in report['appended']:
-        row=state['papers'][addition['index']-113]
-        check(addition['sha256']==row['pdf_sha256'] and all(row[k]==addition[k] for k in ('first','last')),row['pdf'])
-    check(len(state['papers'])+112==state['completed_count'],'count')
-    check(state['current_total']-state['completed_count']==state['current_remaining'],'remaining')
-    check(state['next_index']==load(f"next-{state['next_index']}.json")['sequence']==state['completed_count']+1,'next')
+    binding.check_rows(state,report)
+    if state['next_index']<=state['current_total']:
+        nxt=load(f"next-{state['next_index']}.json")
+        check(state['next_index']==nxt['sequence'] and state['next_english']==nxt['title_en']
+              and state['next_source'] in {x['path'] for x in nxt['source_files']},'next')
     for item in state['supplements']:
         check(item['counted'] is False and item['index']==123,item['id'])
         for field in ('original','pdf'):
@@ -46,7 +51,7 @@ def verify():
         check(item['translated_pages']==review['chinese_pages'],item['id'])
         for name,h in review['translations_sha256'].items():
             check(digest((root/item['entrypoint']).parent/name)==h,name)
-    for i in range(123,state['completed_count']+1):
+    for i in published[122:]:
         directory=root/'original'/f'{i:04d}'
         index=load(f'qa/{i:04d}/source_provenance.json')
         for item in index['source_files']:
@@ -87,7 +92,10 @@ def verify():
         review=change.get('previous_review')
         total,current=change['previous_total'],change['previous']
     check(total==748 and current==state['catalogue_snapshots'][0]['commit'],'original scope')
-    check(sum(x[4]=='全文已译' for x in data)==state['completed_count'],'scope')
+    check([x[0] for x in data if x[4]=='全文已译']==list(map(str,published)),'scope')
+    check(all(data[i-1][4]=='待译' for i in state.get('deferred_indices',[])),'deferred')
+    check(state['baseline_remaining']==state['baseline_total']-sum(
+        data[i-1][1].isdigit() for i in published),'baseline')
     for r in state['papers']:
         line=data[r['index']-1]
         check(line[4]=='全文已译',line[0])
