@@ -1865,6 +1865,19 @@ def compare(original, translated, *, pending=()):
                     "latex/references.tex" in en and
                     read(original / "latex/references.tex")[0].strip() ==
                     "\\bibliographystyle{plain}\n\\bibliography{references}")
+    # 0269 loads only the two BibTeX commands through references.tex.
+    # Bind that loader to its original bytes and compare the regenerated
+    # main.bbl to the bilingual references.tex. Never drop an inline work.
+    root_loader = False
+    if ({"sections/02-dyadic.tex", "sections/14-cell-correction.tex", "references.tex"} <= en
+            and main_source.count(r"\input{references}") == 1
+            and r"\bibliography{" not in main_source):
+        loader, digest = read(original / "references.tex")
+        if loader.strip() == "\\bibliographystyle{plain}\n\\bibliography{references}":
+            root_loader = True
+            main_source += "\n" + loader
+            del targets["references.tex"]
+            files["references.tex"] = dict(source_sha256=digest, loader="main.bbl")
     if separate_bib:
         main_source += "\n" + read(original / "latex/references.tex")[0]
     bib = re.search(r"\\bibliography\{(references(?:/references|/literature)?|refs(?:/sources)?|bibliography)\}", main_source)
@@ -1878,7 +1891,7 @@ def compare(original, translated, *, pending=()):
             raise ValueError("Unexpected BibTeX style or bibliography path")
         style = styles[0]
     if bibtex:
-        if "references.tex" in en:
+        if "references.tex" in en and not root_loader:
             raise ValueError("Unexpected mixture of BibTeX and references.tex")
         data, bibhash = read(original / bibfile)
         dbkeys = re.findall(r"(?im)^@\w+\s*\{\s*([^,}\s]+)\s*,", data)
@@ -1905,6 +1918,12 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"sections/02-dyadic.tex", "sections/14-cell-correction.tex"} <= en:
+            import localization
+            try:
+                a = localization.compare(a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"sections/02-replicas.tex", "sections/03-gaussian.tex"} <= en:
             import replicas
             try:
@@ -2180,7 +2199,7 @@ def compare(original, translated, *, pending=()):
             # together with the rest of the document inputs.
             a = "".join(r"\input{" + path + "}" for path in modules(pa)) + a
             b = "".join(r"\input{" + path + "}" for path in modules(pb)) + b
-            if bibtex and not separate_bib:
+            if bibtex and not separate_bib and not root_loader:
                 # Check style and path separately; only normalize the citation loader.
                 if bib[1] == "bibliography":
                     a = a.replace(r"\bibliography{bibliography}", r"\bibliography{references}")
