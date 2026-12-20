@@ -1,0 +1,346 @@
+\section{由逆距离核构造凸势函数}
+\label{lk:section}
+
+显式披露是抵偿后验分布集中所带来的代价的一种方式。本节采用另一种计算代价的方法。
+我们从后验分布的相对熵中减去一个逆距离平均值的对数。所得泛函是凸的，因此在一个块结束后，
+可以忘掉进入该块时的状态而不使这个泛函增大。随后利用一个混合投影估计，只对学习器实际见过的样本行计入代价。
+
+本节中，\(\sigma\) 是 \(S^{d-1}\) 上的均匀概率测度，\(n=d-1\)，\(k=\lfloor d/16\rfloor\)，
+且 \(p=2k\)。取维数充分大，使得 \(k\ge1\) 且 \(2p<n\)。
+对概率测度 \(\nu\le H\sigma\)，其中 \(H<\infty\)，置
+\begin{equation}\label{lk:definition}
+ J_\nu(s)=\int\|u-s\|^{-p}\,d\nu(u),\qquad
+ B(\nu)=\int\log J_\nu(s)\,d\nu(s),\qquad
+ \Phi(\nu)=D(\nu\|\sigma)-B(\nu).
+\end{equation}
+球面的直径为二，故 \(J_\nu\ge2^{-p}\)。
+利用引理~\ref{l:caps-endpoint} 给出的以球面上的点为中心的球的质量界，对二进环带求和，
+可给出 \(J_\nu\) 关于 \(s\) 的一致上界，这是因为 \(p<n\)。
+故式~\eqref{lk:definition} 中各项均有限。
+
+\Needspace{6\baselineskip} \begin{lemma}[凸性与强制性]
+\label{lk:coercive}
+泛函 \(\Phi\) 关于有界密度概率测度的有限混合是凸的，并且
+\[
+ \Phi(\nu)\ge\tfrac12D(\nu\|\sigma)-Cd,\qquad
+ \Phi(\sigma)\le p\log2
+\]
+其中 \(C\) 是绝对常数。
+\end{lemma}
+\begin{proof}
+记 \(f=d\nu/d\sigma\)，
+则 \(\Phi(\nu)=\int f\log(f/J_\nu)\,d\sigma\)，
+被积函数在 \(f=0\) 处取值为零。\(f\) 和 \(J_\nu\) 均线性依赖于 \(\nu\)。
+当 \(x>0,y>0\) 时，\(x\log(x/y)\) 的 Hessian 矩阵对应的二次型为 \((a-bx/y)^2/x\)。
+由在 \(x=0\) 处的连续性，得到在 \(x\ge0,y>0\) 上的联合凸性。积分即证明了关于混合的断言。
+
+由 Jensen 不等式和旋转不变性，有
+\[
+ \int J_\nu(s)^2\,d\sigma(s)
+ \le\int\!\int\|u-s\|^{-2p}\,d\sigma(s)d\nu(u)
+ \le e^{Cd}.
+\]
+对最后一个界，大于一的距离的贡献至多为一。在 \(2^{-i-1}<\|u-s\|\le2^{-i}\) 上，
+贡献至多为 \(2^{2p}2^{-i(n-2p)}\)。由于 \(n-2p>0\)，对这些贡献求和所得级数收敛。
+应用熵不等式~\eqref{l:tilt}，
+即等价形式 \(\E_\nu F\le D(\nu\|\sigma)+\log\E_\sigma e^F\)，
+其中取 \(F=2\log J_\nu\)。对固定的 \(\nu\)，这个对数有界。
+由此得 \(2B(\nu)\le D(\nu\|\sigma)+Cd\)。
+最后，\(D(\sigma\|\sigma)=0\) 且 \(J_\sigma\ge2^{-p}\)。
+\end{proof}
+
+\subsection{精确投影密度与核熵}
+
+我们将使用精确标签的微分熵。在使用信息量恒等式之前，下面关于密度的初等结论确定所用的版本，并给出相应的可积性。
+
+\Needspace{6\baselineskip} \begin{lemma}[投影密度的版本与对数]
+\label{lk:density}
+设 \(1\le\ell<d-1\)，令 \(G\) 有 \(\ell\) 个相互独立的标准高斯行，
+设 \(\nu\le H\sigma\) 为概率测度。对每个行满秩的 \(g\)，
+像测度 \(g_\#\nu\) 具有 Lebesgue 密度。考虑下式的极限。
+\[
+ p_{\nu,a}(g,y)=(2a)^{-\ell}
+     \nu\{u:\|gu-y\|_\infty\le a\},
+ \qquad a=1,1/2,1/3,\ldots,
+\]
+在极限存在且有限处取该极限，在其余各处取零，就得到密度的一个联合 Borel 版本 \(p_\nu(g,y)\)。
+在 \(G\) 与 \(S\sim\nu\) 相互独立的分布下，\(\log p_\nu(G,GS)\) 可积。
+
+若改为假设 \(G\) 与 \(S\sim\sigma\) 在二者的边缘联合分布下独立，
+而 \(W\) 取值有限且可以与它们有任意联合分布，
+则 \(GS\) 在给定 \((G,W)\) 后的实际条件分布具有 Lebesgue 密度。
+该密度的对数以及 \(\log p_{\nu_W}(G,GS)\) 在实际分布下均可积，
+其中 \(\nu_w=P_{S\mid W=w}\)。若先以一个取值有限的进入该块时的变量 \(V\) 为条件，
+则同样的断言仍然成立，前提是新抽取的 \(G\) 独立于 \((S,V)\) 这一整体。等价地，
+在给定 \(V\) 的任意正概率取值后，\((G,S)\) 的联合分布必须是原来的高斯行分布与 \(S\) 的条件分布的乘积。
+\end{lemma}
+\begin{proof}
+写成 \(H_g=(gg^{\mathsf T})^{1/2}\)，作正交坐标变换和非奇异的标签坐标变换，得到
+\[
+ p_\sigma(g,y)=
+ \frac{c_{d,\ell}}{\det(gg^{\mathsf T})^{1/2}}
+ \left(1-\|H_g^{-1}y\|^2\right)^{(d-\ell-2)/2}
+ \ind_{\{\|H_g^{-1}y\|<1\}}.
+\]
+将归一化的标准高斯向量分成其 \(\ell\) 个行空间坐标及其余坐标，即得球面坐标公式。
+投影长度的平方服从 \(\operatorname{Beta}(\ell/2,(d-\ell)/2)\) 分布。
+由控制关系得 \(\nu\) 的投影绝对连续。由 Lebesgue 微分定理可证关于立方体极限的断言，
+定义这些极限所用的积分是联合 Borel 可测的。
+
+在 \(G\otimes\sigma\) 下，上述公式中的对数可积。贝塔密度在两个端点处的对数均可积。
+由 Gram--Schmidt 正交化可将 \(\det(GG^{\mathsf T})\) 表示为若干自由度为正的卡方变量的乘积，
+每个变量的对数均可积。利用 \(H\) 给出的控制关系可知，对 \(S\sim\nu\) 仍保持这一基准可积性。由数据处理不等式，
+投影后的似然比 \(p_\nu/p_\sigma\) 所对应的相对熵至多为 \(D(\nu\|\sigma)\le\log H\)。
+其对数的负部的期望至多为 \(1/e\)，因为在参照概率测度下有 \(t\log^-(t)\le1/e\)。于是正部的期望也有限。
+这就证明了第一个可积性断言。
+
+对一个以正概率出现的 \(w\)，\((G,S)\) 在给定 \(w\) 后的实际分布以 \(P(W=w)^{-1}\) 倍的 \(G\otimes\sigma\) 为上界。
+因此其像分布具有密度，且基准密度的对数可积。对 \(w\) 取平均便恢复了它原来的有限期望。
+实际像密度与 \(p_\sigma\) 之比的对数所对应的相对熵为 \(I(W;GS\mid G)\le H(W)\)，
+负部的期望至多为 \(1/e\)。故实际密度的对数可积。此外，
+\[
+ \E D(P_{S\mid G,W}\|\nu_W)=I(S;G\mid W)\le H(W),
+\]
+其中最后一个不等式用到了 \(I(S;G)=0\) 和链式法则。在映射 \(s\mapsto Gs\) 下应用数据处理不等式，
+得到实际像密度与 \(p_{\nu_W}\) 之比的对数可积。减去这一对数即证明了余下的断言。若先固定一个进入该块时的有限值变量，
+其信号分布关于 \(\sigma\) 的密度有界，则可将同样的论证用于每一种概率为正的情形，再用于它们的有限平均。
+\end{proof}
+
+\Needspace{6\baselineskip} \begin{lemma}[用核控制投影熵]
+\label{lk:entropy}
+令矩阵 \(X\) 有 \(p\) 个相互独立的标准高斯行，并独立于 \(S\sim\nu\le H\sigma\)，
+其中 \(H\ge1\)。取充分大的绝对常数 \(C_0\)，
+置 \(b_H=\lceil C_0(d+\log(2H))\rceil\)。则有
+\[
+ h(XS\mid X)\le -B(\nu)+Cd+2\log(b_H+2).
+\]
+\end{lemma}
+\begin{proof}
+对 \(r_i=2^{1-i}\)，令 \(m_i(s)=\nu(B(s,r_i))\)。利用二进壳层得到
+\[
+ J_\nu(s)\le 2^p\sum_{i\ge0}r_i^{-p}m_i(s).
+\]
+由于 \(m_i(s)\le H(2r_i)^n\) 且 \(n-p\ge1\)，选择充分大的 \(C_0\)，
+就能使对 \(i>b_H\) 求和得到的和至多为 \(2^{-p}\)。
+而 \(i=0\) 所对应的项本身就是 \(2^{-p}\)。选取第一个达到最大值的指标 \(j=j(s)\le b_H\)。
+这一选择可测，且满足
+\[
+ \log(r_j^{-p}m_j(s))
+ \ge\log J_\nu(s)-Cd-\log(b_H+2).
+\]
+
+对固定的 \(X\)，将实际投影密度与下式比较
+\[
+ Q_X(y)=\frac1{b_H+1}\sum_{i=0}^{b_H}
+       \int \gamma_{r_i}(y-Xu)\,d\nu(u),
+\]
+其中 \(\gamma_r\) 是 \(N(0,r^2I_p)\) 的密度。在 \(y=Xs\) 处，
+保留第 \(j\) 项并将其积分限制在 \(B(s,r_j)\) 上。对这一限制测度归一化后，
+对对数函数应用 Jensen 不等式，再利用 \(\E_X\|X(s-u)\|^2=p\|s-u\|^2\le pr_j^2\)，
+得到
+\[
+ \E_X\log Q_X(Xs)
+ \ge\log(r_j^{-p}m_j(s))-\log(b_H+1)
+     -\tfrac p2\log(2\pi)-\tfrac p2.
+\]
+对 \(s\) 积分。由这一估计和作为有限高斯混合的比较密度所具有的有限上界，可知相应的交叉熵有限。
+由引理~\ref{lk:density}，实际微分熵有限。利用相对于 \(Q_X(y)\,dy\) 的相对熵非负即得结论。
+\end{proof}
+
+\subsection{混合估计与实际样本行的代价}
+
+下面是文献~\cite[定理~3.1]{OpenAIRow2026} 中正尺度情形的断言。我们明确列出各参数，
+因为应用它时角向余量只有一个单位。该断言的证明见那篇配套论文，下文的重新加权和样本行分布的变换则在这里证明。
+
+\Needspace{6\baselineskip} \begin{theorem}[混合投影估计]
+\label{lk:mixed-input}
+设 \(m,r,q\ge1\) 为整数，\(\ell=m+r<n=d-1\)，且 \(\ell-m-(q-1)\ge1\)。
+令 \(\rho\) 为球面上的有限测度，使得对环境空间中的每个 \(z\) 以及每个 \(t>0\)，
+都有 \(\rho(B(z,t))\le Bt^\ell\) 和 \(\rho(B(z,t))\le Dt^n\)，
+其中 \(B,D>0\)。对独立高斯矩阵 \(X,Z\)，行数分别为 \(m,r\)，置 \(G=(X;Z)\)，并令
+\[
+ p_{\rho,\delta}(G,y)=(2\delta)^{-\ell}
+      \int\ind_{\{\|Gu-y\|_\infty\le\delta\}}\,d\rho(u).
+\]
+则对每个固定的 \(s\in S^{d-1}\) 和每个 \(\delta>0\)，有
+\[
+ \left[\E_X\left(\E_Zp_{\rho,\delta}(G,Gs)\right)^q\right]^{1/q}
+ \le e^{Cd}B\bigl(1+\log^+(D/B)\bigr).
+\]
+\end{theorem}
+
+该估计适用于正尺度的立方体平均以及每个固定信号。在下面的应用中，我们先在 \(\delta>0\) 时变换实际样本行的分布，
+之后才在它们的实际分布下过渡到精确标签。这里没有使用任何关于任意密度版本在固定信号处取值的断言。
+
+\Needspace{6\baselineskip} \begin{lemma}[利用势函数重新加权]
+\label{lk:reweight}
+对 \(\nu\le H\sigma\)，定义 \(d\rho=d\nu/J_\nu\)。则
+\[
+ \rho(B(z,r))\le(2r)^p,\qquad \rho\le2^pH\sigma.
+\]
+由定理~\ref{lk:mixed-input}，对相互独立的 \(k\) 行高斯矩阵 \(A,A'\)，
+令 \(X=(A;A')\)，则对每个 \(s\in\sphere\) 和每个 \(\delta>0\)，有
+\begin{equation}\label{lk:moment}
+ \left[\E_A\left(\E_{A'}p_{\rho,\delta}(X,Xs)\right)^k\right]^{1/k}
+ \le e^{Cd}(b_H+2).
+\end{equation}
+\end{lemma}
+\begin{proof}
+对 \(s\in B(z,r)\)，有 \(J_\nu(s)\ge(2r)^{-p}\nu(B(z,r))\)。
+在球内对其倒数积分即证明了第一个不等式。若球的 \(\nu\)-质量为零，则无须证明。
+第二个不等式用到了 \(J_\nu\ge2^{-p}\)。
+
+应用定理~\ref{lk:mixed-input}，
+取 \(m=r=q=k\)、\(\ell=p=2k\)、\(B=2^p\) 和 \(D=2^{p+n}H\)，
+并利用引理~\ref{l:caps-endpoint} 给出的以环境空间中任意点为中心的球冠界。
+角向余量恰好为 \(p-k-(k-1)=1\)，径向余量为 \(n-p>0\)。
+此外，\(1+\log^+(D/B)\le C(d+1+\log H)\le C(b_H+2)\)，
+因子 \(2^p\) 可吸收到 \(e^{Cd}\) 中。这就证明了式~\eqref{lk:moment}。
+代入时的局部倒数因子为 \(\|u-s\|^{-k}\dist(u-s,E)^{-k}\)，
+其中 \(E\) 是满足 \(\dim E\le k-1\) 的线性子空间。
+\end{proof}
+
+\Needspace{6\baselineskip} \begin{proposition}[核泛函的漂移]
+\label{lk:drift}
+令 \(S\sim\sigma\)，设 \(V\) 至多取 \(N\) 个值，
+令一个 \(k\) 行高斯矩阵 \(A\) 独立于 \((S,V)\)。设 \(W\) 至多取 \(N\) 个值，
+且由 \((V,A,AS)\) 的一个 Borel 概率核和独立的随机性生成。若 \(\log N\le d^2\)，
+则对充分大的 \(d\)，有
+\[
+ \E\Phi(P_{S\mid W})\le \E\Phi(P_{S\mid V})+Cd.
+\]
+\end{proposition}
+\begin{proof}
+先以正概率事件 \(V=v\) 为条件。置 \(\nu=P_{S\mid v}\) 和 \(H_v=P(V=v)^{-1}\)。
+在这个条件试验中，\(w\) 始终只取满足 \(P(V=v,W=w)>0\) 的值。对这些值，
+置 \(\nu_w=P_{S\mid v,w}\) 和 \(H_{vw}=P(V=v,W=w)^{-1}\)。
+这两个后验分布分别以 \(H_v\sigma\) 和 \(H_{vw}\sigma\) 为上界。
+引入一个 \(k\) 行高斯矩阵 \(A'\)，使其独立于 \((S,V,A,W)\)，
+并置 \(X=(A;A')\)，\(Y=XS\)。在条件试验内，\(X\) 独立于 \(S\)，
+且 \(W\) 对 \(S\) 的依赖仅通过 \((X,Y)\) 体现。由链式法则得
+\begin{equation}\label{lk:identity}
+ I(S;W)=h(Y\mid X)-h(Y\mid X,W)-I(X;S\mid W).
+\end{equation}
+例如，\(I(S;W)=I(X,Y;W)-I(X;W\mid S)\)，
+而 \(I(X;S)=0\) 将两个关于样本行的信息量项之差化为 \(-I(X;S\mid W)\)。
+由引理~\ref{lk:density}，所列的各微分熵均有限，且 \(I(X;S\mid W)\le H(W)\)。
+
+对固定的 \(w\)，以非零有限测度 \(\rho_w=\nu_w/J_{\nu_w}\) 为参照测度，
+记 \(a_w=\rho_w(\sphere)\)。
+先将这一参照测度归一化。\((X,S)\) 的实际条件分布相对于 \(P_{X\mid w}\otimes(\rho_w/a_w)\) 的相对熵为
+\[
+ I(X;S\mid w)+B(\nu_w)+\log a_w<\infty.
+\]
+事实上，\(\log J_{\nu_w}\) 对这组 \(v,w\) 有界，且 \(I(X;S\mid w)<\infty\)。
+对映射 \((X,s)\mapsto(X,Xs)\) 应用概率测度的数据处理不等式，可知映射后相应的相对熵有限。
+对概率分布 \(P\ll Q\)，初等界
+\[
+ \int_{\{dP/dQ<1\}}-\log(dP/dQ)\,dP\le 1/e
+\]
+表明相对熵有限时，密度之比的对数可积。映射后的比值是实际条件标签密度除以 \(p_{\rho_w}(X,Y)/a_w\)。
+因此其对数可积。由引理~\ref{lk:density}，实际条件标签密度的对数也可积，
+故 \(\log p_{\rho_w}(X,Y)\) 在实际条件分布下可积。
+这里 \(p_{\rho_w}\) 是由立方体极限得到的密度版本，同样的构造也适用于有限测度。
+
+现在可以展开以有限测度为参照的两个散度，并从概率测度的数据处理不等式两端减去 \(\log a_w\)。
+映射前的散度为 \(I(X;S\mid w)+B(\nu_w)\)，
+映射后的散度则为 \(-h(Y\mid X,w)-\E[\log p_{\rho_w}(X,Y)\mid w]\)。因此
+\begin{equation}\label{lk:finite-reference}
+ -h(Y\mid X,w)-I(X;S\mid w)
+ \le B(\nu_w)+\E[\log p_{\rho_w}(X,Y)\mid w].
+\end{equation}
+这正是第~\ref{l:model} 节证明的以有限测度为参照的数据处理结论，其中也包括 \(\rho_w\) 的质量大于一的情形。
+
+现在估计在选出的实际样本行下最后一个对数的大小。以 \(Q\) 表示 \(A\) 原来的高斯分布，仍以 \(v\) 为条件，
+并以 \(\kappa_w(a,as)\) 表示消息 \(w\) 的 Borel 块概率。
+对 \(r_w(s)=\int\kappa_w(a,as)\,Q(da)>0\)，取条件行分布
+\[
+ Q_{s,w}(da)=\frac{\kappa_w(a,as)}{r_w(s)}\,Q(da);
+\]
+当 \(r_w(s)=0\) 时，赋值 \(Q_{s,w}=Q\)。在实际分布下，对几乎所有的 \((s,w)\)，
+归一化因子为正，且该式给出了行分布的一个条件版本。特别地，\(Q_{s,w}\ll Q\)。又有
+\[
+ \E_{s,w}D(Q_{s,w}\|Q)=I(A;W\mid S)\le H(W)\le\log N,
+\]
+所以在该分布下，对几乎所有 \((s,w)\)，散度有限。
+新抽取的 \(A'\) 在给定 \((A,s,w)\) 后仍保持其独立的高斯分布。
+对几乎所有这样的数对以及 \(\delta>0\)，先对 \(A'\) 应用 Jensen 不等式，
+再在式~\eqref{l:tilt} 中取指数 \(k\)，得到
+\begin{align}
+ &\E[\log(1+p_{\rho_w,\delta}(X,Xs))\mid s,w]\notag\\
+ &\quad\le\frac{D(Q_{s,w}\|Q)}k+
+ \frac1k\log\E_{A\sim Q}
+       \left(1+\E_{A'}p_{\rho_w,\delta}(X,Xs)\right)^k\notag\\
+ &\quad\le\frac{D(Q_{s,w}\|Q)}k+Cd+\log(b_{H_{vw}}+2).
+ \label{lk:row-charge}
+\end{align}
+最后一步使用了 \(L^k\) 的三角不等式和式~\eqref{lk:moment}，
+其中对新抽取的矩阵的矩估计对每个固定的 \(s\in\sphere\) 都成立。
+上面估计样本行代价的不等式只在实际分布下对几乎所有 \((s,w)\) 使用，且使用时 \(\delta\) 为正。
+
+下面精确说明上述过程中零测集的转移。对每个满秩的 \(X\)，
+由 Lebesgue 微分定理，\(p_{\rho_w,1/a}(X,y)\) 收敛到 \(p_{\rho_w}(X,y)\)，
+这对 Lebesgue 几乎所有 \(y\) 成立。由立方体平均的定义，收敛失效的集合是联合 Borel 集。
+在给定 \((v,w)\) 后的实际条件分布下，\((X,S)\) 的分布以 \(\gamma_p\otimes\sigma\) 的有限倍为上界。
+取像测度可知，\((X,Y)\) 的分布关于 \(\gamma_p(dX)\,dy\) 绝对连续。因此它避开这个失效集，
+即使在实际样本行的分布因 \(w\) 而发生倾斜之后也是如此。
+对非负量 \(\log(1+p_{\rho_w,1/a}(X,Y))\) 应用 Fatou 引理，
+此前先将式~\eqref{lk:row-charge} 对 \(s,w\) 积分，
+就对 \(\log(1+p_{\rho_w}(X,Y))\) 证明了同一个积分上界，
+从而对 \(\log p_{\rho_w}\) 也证明了这一上界。
+这一论证没有用到对 \(\rho_w\)-几乎每个固定信号的未经光滑化的矩。
+
+前面的估计给出了对数正部的定量上界，正负两部分的可积性已在式~\eqref{lk:finite-reference} 之前确立。
+把引理~\ref{lk:entropy} 和式~\eqref{lk:finite-reference} 至式~\eqref{lk:row-charge} 代入式~\eqref{lk:identity}，
+并利用 \(I(S;W)=\E_wD(\nu_w\|\sigma)-D(\nu\|\sigma)\)，得到
+\[
+ \E_w\Phi(\nu_w)\le\Phi(\nu)+Cd+2\log(b_{H_v}+2)
+       +\E_w\log(b_{H_{vw}}+2)+\frac{\log N}{k}.
+\]
+恢复关于 \(v\) 的平均。有 \(\E\log H_V=H(V)\le\log N\) 和 \(\E\log H_{VW}=H(V,W)\le2\log N\)。
+由 Jensen 不等式知，截断项的平均值至多为 \(C\log(d+1+2\log N)\)，
+而 \(\log N/k\le Cd\)。
+对固定的 \(w\)，\(P_{S\mid W=w}\) 是 \(\nu_w=P_{S\mid v,w}\) 关于 \(v\) 的有限混合。
+由引理~\ref{lk:coercive}，可以忘掉 \(v\)，漂移估计得证。
+\end{proof}
+
+\subsection{精度与全局停止序号}
+
+\begin{corollary}
+\label{lk:regression}
+设 \(M(d)=o(d^2)\) 且 \(0<\epsilon(d)\le1/10\)。
+在第~\ref{l:model} 节的模型中，若学习器在球面均匀分布下按角精度标准取得成功的平均概率至少为 \(2/3\)，
+则必有 \(T(d)\ge c d\log(1/\epsilon(d))\)，其中 \(c>0\) 为绝对常数，且维数充分大。
+阈值可以依赖于存储量序列。
+\end{corollary}
+\begin{proof}
+固定规则所用的共享随机性，使均匀先验下的成功概率至少为 \(2/3\)，
+并应用引理~\ref{l:prior-ac} 和引理~\ref{l:borel}。保留内部转移和输出所用的随机性。
+置 \(L=\log(1/\epsilon)\)。在 \((S,\widehat S)\) 的两个边缘分布的乘积分布下，
+按角精度标准取得成功的概率至多为 \(\epsilon^{d-1}\)，
+这是由引理~\ref{l:caps-endpoint} 得到的。故由式~\eqref{l:binary} 得
+\begin{equation}\label{lk:output}
+ I(S;\widehat S)\ge\tfrac23(d-1)L-\log2.
+\end{equation}
+
+假设 \(T<dL\)。在另一种情形下已得到所需结论。终止状态和停止序号组成的数对至多有 \((T+1)2^M\) 个取值，
+故式~\eqref{lk:output} 的左端至多为 \(M\log2+\log(T+1)\)。
+由于 \(\log(T+2)\le C+\log d+\log(L+1)\le C+\log d+L\)，吸收相应项即得
+\[
+ L\le C\frac{M+1+\log d}{d},\qquad T=O(d+M).
+\]
+对 \(M=o(d^2)\)，保留已停止状态原有的终止标签和序号以作补齐，再加入不使用的样本行以补齐最后一个块。
+补齐后的每一层至多有 \(N=(T+2)2^M\) 个状态，且 \(\log N=o(d^2)\)。
+
+信号的初始条件分布是 \(\sigma\)，因为按模型的规定，在给定已经固定的规则共享随机性后，初始化独立于信号。
+对命题~\ref{lk:drift} 迭代 \(\lceil T/k\rceil\) 个块，
+再应用引理~\ref{lk:coercive}。对补齐后的最终状态 \(F\)，有
+\[
+ I(S;F)=\E D(P_{S\mid F}\|\sigma)
+ \le Cd\bigl(1+\lceil T/k\rceil\bigr).
+\]
+输出由 \(F\) 和新的随机性生成。由数据处理不等式和式~\eqref{lk:output} 得 \(L\le C(1+T/d)\)。
+取成功概率为 \(2/3\)，由引理~\ref{l:caps-endpoint}，对同一先验和精确观测模型有 \(T>d/4\)。
+因此 \(1+T/d\le5T/d\)，这就证明了所述的样本量界。全局时钟的计算只控制补齐后的宽度，
+依赖于精度的结论来自块的漂移估计。
+\end{proof}

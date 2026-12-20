@@ -14,8 +14,10 @@
 | 8 | [sections/drafts/grid-side-projection/grid-entropy.tex](sections/drafts/grid-side-projection/grid-entropy.tex) | 1–522 |
 | 9 | [sections/drafts/grid-side-projection/side-projection.tex](sections/drafts/grid-side-projection/side-projection.tex) | 1–569 |
 | 10 | [sections/drafts/replica-localization/separated-tuples.tex](sections/drafts/replica-localization/separated-tuples.tex) | 1–843 |
+| 11 | [sections/drafts/replica-localization/predecessor-span.tex](sections/drafts/replica-localization/predecessor-span.tex) | 1–798 |
+| 12 | [sections/13-kernel-potential.tex](sections/13-kernel-potential.tex) | 1–436 |
 
-从第 11 节[《前驱点仿射包附近的局部化》](../../original/0269/build/sections/drafts/replica-localization/predecessor-span.tex)第 1 行及首段续译。其余模块见 [progress.json](../../progress.json) 的 `draft.pending`。仅作临时试编时，在仓库根目录运行以下命令。脚本在临时目录中补入未译的英文模块，核对标签和文献编号后清理试样。此目录暂不提供独立编译的成品。
+从第 13 节[《所有尺度下的最大单元质量与体积倒数》](../../original/0269/build/sections/14-cell-correction.tex)第 1 行及首段续译。其余模块见 [progress.json](../../progress.json) 的 `draft.pending`。仅作临时试编时，在仓库根目录运行以下命令。脚本在临时目录中补入未译的英文模块，核对标签和文献编号后清理试样。此目录暂不提供独立编译的成品。
 
 ~~~sh
 python -c "import sys,json;sys.path.insert(0,'tools');import check;check.check_draft(json.load(open('paper_updates/progress.json',encoding='utf-8')))"

@@ -1,0 +1,636 @@
+\section{前驱点仿射包附近的局部化}
+\label{l:span:section}
+
+从同一个精确观测块的后验分布中抽取的若干信号满足相同的线性方程组。它们的仿射体积反映了每个新信号与其前驱点的仿射包有多接近。
+我们分两步使用这一体积。首先，通过相对熵计算，将该块的有限值消息的信息代价除以后验抽样次数。抽到的点若靠近其前驱点的仿射包，
+就要付出额外代价。其次，用一段简短的离散描述将该点定位在一个更小的球内，由半径的缩小来抵偿额外代价。
+
+在本节中，\(\mu\) 为 \(S^{d-1}\) 上的均匀概率测度，所有对数均为自然对数。
+信号和所有辅助变量都取值于标准 Borel 空间。若给定 \(A\) 后信号的条件分布为 \(f_A\mu\)，则记
+\[
+ \mathcal D(A)=\mathbb E D(f_A\mu\|\mu).
+\]
+变量 \(A\) 用于分析，可以包含连续信息。学习器仅保留第~\ref{l:model} 节所规定的有限状态。
+
+\subsection{精确等标签情形下所用的结果与一个额外的矩}
+
+对整数 \(1\le r\le d-2\)，
+令 \(\gamma_r\) 为一个 \(r\) 行 \(d\) 列标准高斯矩阵的分布。若 \(X\) 行满秩，
+用 \(\rho_{0,r}(X,y)\) 表示 \(Xs\) 的密度，其中 \(s\sim\mu\)，
+用 \(\mu_{X,y}\) 表示给定该标签后的信号条件分布。置
+\[
+ X^\dagger=X^{\mathsf T}(XX^{\mathsf T})^{-1}.
+\]
+在开椭球 \(\|X^\dagger y\|<1\) 内，条件分布在如下球面上均匀分布。
+该球面的中心是 \(X^\dagger y\)，半径为 \(\sqrt{1-\|X^\dagger y\|^2}\)，
+所在仿射空间平行于 \(\ker X\)。其标签密度为
+\begin{equation}
+ \rho_{0,r}(X,y)=
+ \begin{cases}
+ \displaystyle
+ \frac{\Gamma(d/2)}{\pi^{r/2}\Gamma((d-r)/2)}
+ \frac{(1-\|X^\dagger y\|^2)^{(d-r-2)/2}}
+      {\sqrt{\det(XX^{\mathsf T})}},
+ &\|X^\dagger y\|<1,\\
+ 0,&\text{其他情形}.
+ \end{cases}
+ \label{l:span:base-density}
+\end{equation}
+核实指数的一种方法是采用相互正交的行空间和核空间坐标，
+将单位球面参数化为 \((u,\sqrt{1-\|u\|^2}\,\theta)\)。
+核空间中球面的缩放贡献因子 \((1-\|u\|^2)^{(d-r-1)/2}\)，
+关于 \(u\) 的各偏导数的 Gram 行列式贡献因子 \((1-\|u\|^2)^{-1/2}\)。这两组切向量相互正交。
+将这一密度归一化，并把行空间坐标换成 \(y\)，就得到式~\eqref{l:span:base-density}。
+将另一个高斯向量投影到 \(\ker X\) 上再作归一化，即可得到一个联合可测的纤维核。对没有用到的纤维赋予固定的值。
+在秩亏矩阵上，将密度置为零，并采用固定的纤维概率测度。
+
+对 \(p\ge2\) 和 \(\mathbf s=(s_1,\ldots,s_p)\)，置
+\[
+ B_{\mathbf s}=[s_2-s_1,\ldots,s_p-s_1],\qquad
+ F_{\mathbf s}=\operatorname{col}(B_{\mathbf s}),\qquad
+ J(\mathbf s)=\sqrt{\det(B_{\mathbf s}^{\mathsf T}B_{\mathbf s})}.
+\]
+当 \(B_{\mathbf s}\) 列满秩时，
+以 \(\gamma_{r,B_{\mathbf s}}\) 表示各行均为 \(F_{\mathbf s}^\perp\) 中相互独立的标准高斯向量的矩阵的概率分布。
+
+所用的几何结果是文献~\cite[定理~3.3]{OpenAIReplica2026} 中关于等标签的有限测度定理。
+我们使用该定理在球面上密度为一的情形，下面用本文的记号陈述。\par\Needspace{6\baselineskip} \begin{proposition}[等标签的有限测度]
+\label{l:span:equal-label-assumption}
+设 \(r\ge1\)、\(p\ge2\) 且 \(r+p-1\le d-2\)。对每个非负 Borel 函数 \(H\)，有
+\begin{align}
+ &\int\gamma_r(dX)\int_{\mathbb R^r}\rho_{0,r}(X,y)^p
+       \int H(X,y,\mathbf s)\,\mu_{X,y}^{\otimes p}(d\mathbf s)\,dy
+       \notag\\
+ &\quad=(2\pi)^{-r(p-1)/2}
+       \int J(\mathbf s)^{-r}\,\mu^{\otimes p}(d\mathbf s)
+       \int H(X,Xs_1,\mathbf s)\,\gamma_{r,B_{\mathbf s}}(dX).
+ \label{l:span:equal-label-input}
+\end{align}
+在引入 \(H\) 之前，两边均为有限测度。它们支承在满足以下条件的集合上，
+即 \(Xs_1=\cdots=Xs_p=y\)，\(X\) 和 \(B_{\mathbf s}\) 均满秩，且球面纤维半径为正。
+所引结果使用的是上面指定的精确密度与纤维版本。对该有限测度而言，除去一个零测集后，球平均版本与高斯逼近版本在受约束的标签处一致。
+更一般的定理允许取相对于球面概率测度或高斯概率测度的有界非负密度。下文只用到球面上密度为一的情形。
+\end{proposition}
+\begin{proof}
+应用文献~\cite[定理~3.3]{OpenAIReplica2026} 中的结果，取行数为 \(r\)，
+差向量个数为 \(p-1\)，元组大小为 \(p\)，基础测度和重新加权后的测度均为 \(\mu\)。
+其中的维数条件恰好是 \(r+p-1\le d-2\)，
+其行列式量和受约束的高斯分布就是上面的 \(J\) 和 \(\gamma_{r,B_{\mathbf s}}\)。
+\end{proof}
+
+我们所需的负幂比 \(r=k\) 时的恒等式中出现的负幂还要多一个倒数因子。下一个引理中严格不等式所留的余量明确体现了这一用途。
+
+\Needspace{6\baselineskip} \begin{lemma}[体积倒数的一个额外矩]
+\label{l:span:extra-moment}
+设 \(k\ge1\)、\(p\ge2\) 且 \(k+p+1<d\)。则有
+\[
+ \int J^{-(k+1)}\,d\mu^{\otimes p}<\infty.
+\]
+\end{lemma}
+\begin{proof}
+新抽取的球面点几乎必然不落在其前驱点张成的真仿射子空间中，
+故 \(J>0\) 对 \(\mu^{\otimes p}\)-几乎所有元组成立。
+另将式~\eqref{l:span:equal-label-input} 用于 \(r=k+1\) 的情形。其维数条件为
+\[
+ r+(p-1)=k+p\le d-2,
+\]
+由整数不等式 \(k+p+1<d\) 可知该条件成立。下面直接核实标签一侧的总质量有限。
+式~\eqref{l:span:base-density} 中的指数为 \((d-k-3)/2\ge0\)，从而
+\[
+ \int \rho_{0,k+1}(X,y)^p\,dy
+ \le c_{d,k+1}^{\,p-1}
+       \det(XX^{\mathsf T})^{-(p-1)/2}.
+\]
+这里 \(c_{d,k+1}\) 是式~\eqref{l:span:base-density} 中的正归一化常数。
+对高斯行作 Gram--Schmidt 正交化，
+可将 \(\sqrt{\det(XX^{\mathsf T})}\) 表示为各行依次正交化所得长度的乘积。给定前面的各行后，
+这些长度依次服从维数为 \(d,d-1,\ldots,d-k\) 的chi 分布。
+维数为 \(v\) 的 chi 随机变量具有有限的 \(p-1\) 阶负矩，只要 \(v>p-1\) 成立即可。
+这可通过在零和无穷附近对其密度 \(c_v t^{v-1}e^{-t^2/2}\) 作相应积分看出。
+这里的最小维数满足 \(d-k>p-1\)，因此逐次取条件即可证明所列行列式界可积。
+
+令 \(H=1\)，应用 \(r=k+1\) 的情形。由于受约束的矩阵分布是概率测度，
+右端为正常数 \((2\pi)^{-(k+1)(p-1)/2}\) 乘以 \(\int J^{-(k+1)}d\mu^{\otimes p}\)。
+由标签一侧的质量有限即得所述结论。这一论证与后面的对数估计彼此独立。
+\end{proof}
+
+\subsection{密度无须有界的有限熵先验}
+
+设 \(A\) 包含一个块开始时的状态。假设信号的条件分布 \(f_A\mu\) 支承在一个 \(A\)-可测的闭球 \(B(c_A,r_A)\) 内，
+其中 \(0<r_A\le1\)，并且
+\begin{equation}
+ \mathcal D(A)<\infty,\qquad
+ \mathbb E|\log r_A|<\infty.
+ \label{l:span:incoming}
+\end{equation}
+这里没有对 \(f_A\) 作有界性假设。为得到联合可测的版本，
+将 \((A,S)\) 的联合分布对 \(\mathcal L(A)\otimes\mu\) 取 Radon--Nikodym 导数。
+所需的绝对连续性可由假设的条件绝对连续性对 \(A\) 积分得到。测度分解表明，此导数就是 \(f_A\)，
+这对几乎所有 \(A\) 成立。将导数在取无穷值的集合上换为零，就得到一个取有限值的 Borel 版本，而不改变上述条件分布。
+下文所有条件公式都只对 \(A\) 的这一满测度取值集作出断言。在其余地方可以任意赋值。
+
+固定 \(1\le k\)，使得 \(k+p+1<d\)。抽取 \(X\sim\gamma_k\)，
+使其独立于 \((A,S)\)，置 \(Y=XS\)，并抽取块的到达状态 \(w\)，
+所用的核为学习器以进入该块时的状态和 \((X,Y)\) 为输入的核。假设 \(w\) 至多取 \(W\) 个值。
+给定 \((A,X,Y,w)\) 后，独立抽取 \(s_1,\ldots,s_p\)，
+所用分布为 \(S\) 在给定 \((A,X,Y)\) 后的条件分布。这些数据一旦已知，到达状态就不再提供额外信息。因此，
+每个 \((s_i,A,X,Y,w)\) 的分布都与原来的 \((S,A,X,Y,w)\) 的分布相同。
+
+我们将用一个信号替换 \(S\)，使其与 \((A,w)\) 的联合分布保持不变，
+并将 \((A,w)\) 扩充为分析变量 \(A'\)。它确定一个支承球 \(B(c',r')\)，
+其中 \(0<r'\le r_A\)。对任意固定的系数 \(a\ge k+p\)，我们的单块目标是
+\[
+ \mathcal D(A')+a\mathbb E\log r'
+ \le \mathcal D(A)+a\mathbb E\log r_A
+       +\frac{\log W}{p}+\frac{k}{2}+Cp+2a\log2,
+\]
+其中 \(C\) 为绝对常数。为得到这个界，我们保留一个均匀选出的后验抽样点及其前驱点，再用离散方式在前驱点的仿射包附近定位该点。
+首先推导元组的精确似然，证明所涉及的对数可积，以便应用熵的链式法则。
+
+对固定的 \(A\) 和行满秩的 \(X\)，定义
+\[
+ \rho_A(X,y)=
+ \begin{cases}
+ \displaystyle \rho_{0,k}(X,y)\int f_A(s)\,\mu_{X,y}(ds),
+ &\rho_{0,k}(X,y)>0\ \text{且 }\displaystyle\int f_A\,d\mu_{X,y}<\infty,\\
+ 0,&\text{其他情形}.
+ \end{cases}
+\]
+若秩条件不成立，则置 \(\rho_A=0\)。由核积分得到 \((A,X,y)\) 的联合可测函数。
+测度分解表明它是一个条件标签密度。对几乎所有 \((A,X)\)，
+在纤维平均值为无穷时赋值为零的做法只在一个 Lebesgue 零测集上改变这个密度。
+分段定义还避免了在未用到的纤维上出现乘积 \(0\cdot\infty\)。
+实际标签几乎必然满足 \(0<\rho_A(X,Y)<\infty\)，在该集合上信号的后验分布为
+\[
+ \frac{\rho_{0,k}(X,Y)}{\rho_A(X,Y)}f_A\,\mu_{X,Y}.
+\]
+这一定义确定了下文使用的版本。
+
+用 \(\pi_A\) 表示这一试验中 \((\mathbf s,X)\) 的分布，这里已舍去 \(w\)。定义概率测度
+\[
+ \lambda(d\mathbf s,dX)
+   =\mu^{\otimes p}(d\mathbf s)\,
+      \gamma_{k,B_{\mathbf s}}(dX),
+\]
+其中在 \(\mu^{\otimes p}\)-零测集 \(J=0\) 上可任意定义。
+
+\Needspace{6\baselineskip} \begin{lemma}[对数有限的副本似然]
+\label{l:span:likelihood}
+在式~\eqref{l:span:incoming} 的条件下，有
+\begin{equation}
+ \frac{d\pi_A}{d\lambda}(\mathbf s,X)
+  =(2\pi)^{-k(p-1)/2}J(\mathbf s)^{-k}
+       \frac{\prod_{i=1}^p f_A(s_i)}
+            {\rho_A(X,Xs_1)^{p-1}}.
+ \label{l:span:likelihood-formula}
+\end{equation}
+除非 \(J>0\) 且分母有限并为正，否则将乘子定义为零。在副本试验下，
+对各个 \(\log f_A(s_i)\) 以及 \(\log\rho_A(X,Y)\) 和 \(\log J\)，
+在关于 \(A\) 取平均后都有绝对可积性。
+\end{lemma}
+\begin{proof}
+对 \(A\) 的每个这样的取值，在式~\eqref{l:span:equal-label-input} 的标签一侧取 \(r=k\) 并插入处处有定义的非负 Borel 乘子
+\[
+ \begin{cases}
+ \displaystyle\frac{\prod_i f_A(s_i)}{\rho_A(X,y)^{p-1}},
+       &0<\rho_A(X,y)<\infty,\\
+ 0,&\text{其他情形}.
+ \end{cases}
+\]
+先将恒等式用于有界截断，再由单调收敛定理将它用于这个乘子。在标签一侧，
+相应测度变为先按实际标签分布 \(\rho_A(X,y)\,dy\) 抽样，再按归一化的后验分布抽样 \(p\) 次所得的测度。
+另一侧则是式~\eqref{l:span:likelihood-formula} 的右端以 \(\lambda\) 为参照测度所得的测度。
+这就证明了似然公式。特别地，对 \(f_A\) 没有使用任何要求后验密度有界的定理。
+用到的唯一几何结果是关于 \(\mu\) 的恒等式。无效标签纤维上的取值由乘子本身处理，
+因此没有未经证明就把 Lebesgue 零测集转移到奇异参照测度下。
+
+在作任何熵的差之前，我们先说明各对数的可积性。由于 \(s_i\mid A\) 具有密度 \(f_A\)，有
+\[
+ \int f_A(\log f_A)_-\,d\mu\le 1/e.
+\]
+结合 \(\mathcal D(A)<\infty\)，即得 \(\log f_A(s_i)\) 在取平均后绝对可积。
+令 \(g\) 为 \(\mathbb R^k\) 上的标准高斯密度。对几乎所有 \((A,X)\)，有
+\[
+ \int\rho_A(X,y)
+       \left(\log\frac{g(y)}{\rho_A(X,y)}\right)_+dy
+ \le \frac1e\int g(y)\,dy=\frac1e.
+\]
+此外，\(\mathbb E\|Y\|^2=k\)，因为 \(X\) 是新抽取的且 \(\|S\|=1\)。
+由于 \(-\log g(Y)=\tfrac{k}{2}\log(2\pi)+\tfrac12\|Y\|^2\)，
+故 \(\log\rho_A(X,Y)\) 的负部可积。
+
+置 \(c=(2\pi)^{-k(p-1)/2}\)，并令
+\[
+ Z=c\int J^{-k}\,d\mu^{\otimes p}.
+\]
+由 \(r=k\) 时所用的结果知 \(0<Z<\infty\)。
+令 \(Q\) 为密度为 \(cJ^{-k}/Z\) 的概率测度，参照测度取 \(\lambda\)。
+似然公式给出 \(\pi_A\ll\lambda\)。
+由于 \(0<J<\infty\) 在 \(\lambda\) 下几乎必然成立，\(Q\) 的密度在那里有限且严格为正。
+因此 \(Q\) 和 \(\lambda\) 有相同的零测集，且 \(\pi_A\ll Q\)。于是可以写成
+\begin{equation}
+ \log\frac{d\pi_A}{dQ}
+   =\log Z+\sum_{i=1}^p\log f_A(s_i)
+       -(p-1)\log\rho_A(X,Y).
+ \label{l:span:tilted-log}
+\end{equation}
+其正部满足
+\[
+ \left(\log\frac{d\pi_A}{dQ}\right)_+
+ \le |\log Z|+\sum_i(\log f_A(s_i))_+
+       +(p-1)(\log\rho_A(X,Y))_-,
+\]
+故由刚刚证明的两个界知它可积，这里没有用到 \(\log J\)。其负部的积分至多为 \(1/e\)。事实上，
+若 \(v=d\pi_A/dQ\)，则 \(\int v(\log v)_-\,dQ\le1/e\)。
+因此 \(\mathbb E D(\pi_A\|Q)<\infty\)，
+且式~\eqref{l:span:tilted-log} 中的对数似然在取平均后绝对可积。现在移项整理该恒等式，
+就证明了 \(\log\rho_A(X,Y)\) 的正部与负部都可积。这一步未使用 \(\log J\)。
+
+由引理~\ref{l:span:extra-moment}，有
+\[
+ \int e^{(\log J)_-}\,dQ
+ \le \frac cZ\left(
+       \int J^{-k}\,d\mu^{\otimes p}
+       +\int J^{-(k+1)}\,d\mu^{\otimes p}\right)<\infty.
+\]
+对于概率测度 \(P,Q\) 以及非负函数 \(F\)，由指数倾斜可得
+\[
+ \mathbb E_P F\le D(P\|Q)+\log\mathbb E_Q e^F
+\]
+先对有界的 \(F\) 证明此式，再由截断将其推广到非负 \(F\)。
+这就是文献~\cite[式~(1.1)--(1.2)]{DupuisMao2022} 中的有界情形的变分不等式，
+取极限的步骤已在这里给出。将它用于 \(F=(\log J)_-\)，所取条件为 \(A\)，然后取平均。右端有限。
+又因每条弦的长度至多为二，由 Hadamard 不等式，\(\log J\) 的正部至多为 \((p-1)\log2\)。
+可积性的证明至此完成。
+\end{proof}
+
+\subsection{一个选中的抽样点中的信息量}
+
+对 \(i\ge2\)，令
+\[
+ \delta_i=\operatorname{dist}\!
+   \left(s_i,\operatorname{aff}(s_1,\ldots,s_{i-1})\right),
+ \qquad
+ \Delta_i=\max\{0,\log(r_A/\delta_i)\},
+ \qquad \Delta_1=0.
+\]
+由 Gram--Schmidt 正交化得 \(J=\prod_{i=2}^p\delta_i\)。由似然公式可知，
+元组的边缘分布关于 \(\mu^{\otimes p}\) 绝对连续，因而各个距离几乎必然满足 \(\delta_i>0\)。
+又有 \(\delta_i\le2\) 及 \(\Delta_i\le(-\log\delta_i)_+\)。因此
+\[
+ (-\log\delta_i)_+
+ \le(-\log J)_++(p-2)\log2,
+\]
+由引理~\ref{l:span:likelihood} 可得 \(\mathbb E\Delta_i<\infty\)。
+
+独立且均匀地选取 \(I\in\{1,\ldots,p\}\)，以 \(s_I\) 作为下一块的信号，并置
+\[
+ A_*=(A,w,I,s_1,\ldots,s_{I-1}).
+\]
+三元组 \((s_I,A,w)\) 具有原来 \((S,A,w)\) 的分布，因为每个抽样点都有这一边缘分布，
+且 \(I\) 是独立选取的。均匀选取将熵的链式法则中的平均值转化为有关选中抽样点的信息量。
+我们并不对每个固定的抽样点断言下述的界都成立。
+
+\Needspace{6\baselineskip} \begin{lemma}[选中抽样点的信息量]
+\label{l:span:selected}
+给定 \(A_*\) 后的信号条件分布关于 \(\mu\) 绝对连续，并且
+\begin{equation}
+ \mathcal D(A_*)\le \mathcal D(A)+\frac{\log W}{p}
+                    +\frac{k}{2}+k\,\mathbb E\Delta_I.
+ \label{l:span:selected-bound}
+\end{equation}
+\end{lemma}
+\begin{proof}
+在式~\eqref{l:span:likelihood-formula} 中取对数是合理的，
+这由引理~\ref{l:span:likelihood} 保证。利用数据处理不等式舍去 \(X\)，再以 \(w\) 为条件。
+后一步使散度增加元组与 \(w\) 的条件互信息，至多为 \(\log W\)。因此，利用以乘积分布为参照的链式法则，
+采用文献~\cite[第~3.3 节，式~(13)--(18)]{Austin2020} 所讨论的有限情形，
+得到
+\begin{align}
+ \mathbb E D(\mathcal L(\mathbf s\mid A,w)\|\mu^{\otimes p})
+ &\le \log W+p\mathcal D(A)
+       +(p-1)\mathbb E[-\log\rho_A(X,Y)] \notag\\
+ &\quad-\frac{k(p-1)}2\log(2\pi)-k\mathbb E\log J.
+ \label{l:span:tuple-kl}
+\end{align}
+标签熵以它与 \(N(Xc_A,r_A^2I_k)\) 的交叉熵为上界。由于矩阵是新抽取的，并且信号在给定的球内，
+故 \(\mathbb E(\|Y-Xc_A\|^2/r_A^2\mid A)\le k\)，从而
+\[
+ \mathbb E[-\log\rho_A(X,Y)]
+ \le \frac{k}{2}\log(2\pi)+k\mathbb E\log r_A+\frac{k}{2}.
+\]
+由式~\eqref{l:span:incoming} 和前一个引理，所有项均有限。
+将此估计及 \(\log J=\sum_{i=2}^p\log\delta_i\) 代入式~\eqref{l:span:tuple-kl}。
+由于 \(\log(r_A/\delta_i)\le\Delta_i\)，所得结果为
+\[
+ \mathbb E D(\mathcal L(\mathbf s\mid A,w)\|\mu^{\otimes p})
+ \le \log W+p\mathcal D(A)+\frac{k(p-1)}2
+            +k\mathbb E\sum_{i=1}^p\Delta_i.
+\]
+相对熵有限还意味着，给定前驱点后各坐标的条件分布几乎必然都关于 \(\mu\) 绝对连续。
+由以乘积分布为参照的链式法则和 \(I\) 的均匀选取，得到精确恒等式
+\[
+ \mathcal D(A_*)
+ =\frac1p\,\mathbb E D\!\left(
+     \mathcal L(\mathbf s\mid A,w)\middle\|\mu^{\otimes p}\right).
+\]
+将前面的界除以 \(p\) 并利用 \((p-1)/p\le1\)，即得式~\eqref{l:span:selected-bound}。
+\end{proof}
+
+\subsection{利用前驱点的仿射包缩小半径以抵偿代价}
+
+当选中的抽样点靠近其前驱点的仿射包时，我们接下来对一个较小的球编码。虽然已包含在 \(A_*\) 中的各前驱点的坐标是连续的，编码仍是离散的。
+
+\Needspace{6\baselineskip} \begin{lemma}[较小球的离散描述]
+\label{l:span:localization}
+存在一个离散码 \(C\)，它由 \((A_*,s_I)\) 确定。
+还存在一个 \(A'=(A_*,C)\)-可测的球 \(B(c',r')\)，它支承信号的条件分布，且有
+\begin{align}
+ 0<r'&\le r_A,&
+ \log r'&\le\log r_A-\Delta_I+2\log2,
+ \label{l:span:radius}\\
+ H(C\mid A_*)&\le p\,\mathbb E\Delta_I+C_1p,&
+ \mathcal D(A')&\le\mathcal D(A_*)+H(C\mid A_*).
+ \label{l:span:code}
+\end{align}
+其中 \(C_1\) 是绝对常数。\(\mathcal D(A')\) 与 \(\mathbb E|\log r'|\) 均有限。
+\end{lemma}
+\begin{proof}
+若 \(I=1\)，则置 \(j=0\)。对 \(I\ge2\)，置
+\[
+ j=\max\{0,\lfloor\log_2(r_A/\delta_I)\rfloor\}.
+\]
+当 \(j=0\) 时，保留原来的球。当 \(j\ge1\) 时，前驱点的仿射包的维数几乎必然为 \(v=I-2\)。
+在这个仿射包内采用以 \(s_1\) 为原点的标准正交坐标。向量 \(s_I-s_1\) 的投影的范数至多为 \(2r_A\)，
+因为这两点均在原球内。
+
+对每对整数 \((j,v)\)，固定一个有序的 \(2^{-j}\)-网，
+用以覆盖 \(\mathbb R^v\) 中半径为二的球，网点数至多为 \((1+4\cdot2^j)^v\)。
+极大 \(2^{-j}\)-分离集具有这个大小上界，
+比较以其各点为中心、半径为 \(2^{-j-1}\) 的两两不交的球和包含这些球的球的体积即可。维数为零时取一个点。
+记录第一个与所给坐标相距至多 \(2^{-j}\) 的网点，这里的坐标是投影坐标除以 \(r_A\) 所得。作反向缩放和平移后，
+以 \(c'\) 表示前驱点的仿射包内相应的点。仿射包内的误差和垂直方向的误差均至多为 \(r_A2^{-j}\)。
+因此，\(B(c',2r_A2^{-j})\) 包含 \(s_I\)。置 \(r'=2r_A2^{-j}\)。
+这一半径至多为 \(r_A\)，只要 \(j\ge1\) 即可。
+
+图~\ref{l:span:net-figure} 描绘了这一步，
+图中记 \(\eta=r_A2^{-j}\) 和 \(F=\operatorname{aff}(s_1,\ldots,s_{I-1})\)。
+只需对 \(v\) 维投影编码，垂直方向的误差由解码所得的半径吸收。半径不会增大，但各球未必嵌套。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.12cm,y=1.12cm,>=Latex,
+  every node/.style={font=\small}]
+  \fill[blue!4] (1.6,-.4) circle[radius=1.3];
+  \draw[gray,dashed] (-.5,.2) circle[radius=2.6];
+  \draw[blue!70!black,thick] (1.6,-.4) circle[radius=1.3];
+  \draw[gray] (-3.3,-.4) -- (3.1,-.4);
+  \node[anchor=west] at (3.12,-.4) {$F$};
+  \node[anchor=west,align=left] at (3.7,.9)
+    {$F=\operatorname{aff}(s_1,\ldots,s_{I-1})$\\
+     $\dim F=v=I-2$};
+  \fill (-2.1,-.4) circle[radius=.035];
+  \node[below=4pt] at (-2.1,-.4) {$s_1$};
+  \fill (-.7,-.4) circle[radius=.035];
+  \node[below=4pt] at (-.7,-.4) {$s_2$};
+  \fill (1.1,.12) circle[radius=.045];
+  \node[above left=2pt] at (1.1,.12) {$s_I$};
+  \draw[densely dashed] (1.1,.12) -- (1.1,-.4);
+  \draw (1.1,-.29) -- (1.21,-.29) -- (1.21,-.4);
+  \fill (1.1,-.4) circle[radius=.03];
+  \node[below left=3pt] at (1.1,-.4) {$P$};
+  \draw[<->] (.85,.12) -- (.85,-.4);
+  \node[anchor=east,fill=white,inner sep=1.5pt]
+    at (.77,-.12) {$\delta_I\le\eta$};
+  \fill[blue!70!black] (1.6,-.4) circle[radius=.05];
+  \node[below right=3pt,blue!70!black] at (1.6,-.4) {$c'$};
+  \draw[<->] (1.1,-.94) -- (1.6,-.94);
+  \node[below=2pt] at (1.35,-.94) {$\le\eta$};
+  \draw[blue!70!black,->] (1.6,-.4) -- (2.54,.5);
+  \node[anchor=west,blue!70!black,fill=white,inner sep=1.5pt]
+    at (2.25,.05) {$r'=2\eta$};
+  \draw[gray,->] (-.5,.2) -- (-1.99,2.32);
+  \fill[gray] (-.5,.2) circle[radius=.03];
+  \node[above left=2pt,gray,fill=white,inner sep=1.5pt]
+    at (-.5,.2) {$c_A$};
+  \node[anchor=east,gray] at (-1.36,1.36) {$r_A$};
+  \node[anchor=west,align=left] at (3.7,.2)
+    {$\eta=r_A2^{-j}$, $j\ge1$};
+  \begin{scope}[shift={(3.8,-.9)},x=.58cm,y=.58cm]
+    \draw[gray] (0,0) -- (5.4,0);
+    \draw[gray,densely dotted] (-.5,0) -- (0,0);
+    \draw[gray,densely dotted] (5.4,0) -- (5.9,0);
+    \draw[blue!55,thick] (0,.10) -- (1.75,.10);
+    \draw[blue!55,thick] (.92,.18) -- (2.92,.18);
+    \draw[blue!55,thick] (2.52,.10) -- (4.52,.10);
+    \draw[blue!55,thick] (3.97,.18) -- (5.4,.18);
+    \foreach \x in {.75,1.92,3.52,4.97}
+      \fill[blue!70!black] (\x,0) circle[radius=.065];
+    \fill (1.42,0) circle[radius=.05];
+    \node[below=3pt] at (1.42,0) {$P$};
+    \node[below right=3pt,blue!70!black] at (1.92,0) {$c'$};
+    \draw[<->] (1.92,.64) -- (2.92,.64);
+    \node[above=1pt] at (2.42,.64) {$\eta$};
+  \end{scope}
+  \node[anchor=north west,align=left] at (3.7,-1.45)
+    {一维覆盖网\\[4pt]
+     $\#\text{网}\le(1+4\cdot2^j)^v$\\[4pt]
+     尺度与索引共需 $(v+1)j+O(v+1)$ 比特};
+\end{tikzpicture}
+\caption{在前驱点仿射包附近作局部化的二维示意图。只对 \(s_I\) 在 \(F\) 上的投影作量化。
+投影点 \(P\) 落在半径为 \(2r_A\)、中心为 \(s_1\) 的球中，这个球位于 \(v\) 维仿射包内。
+利用一个固定的 \(\eta\)-覆盖，按给定次序取第一个合乎条件的网点 \(c'\)。插图展示了这样一个一维覆盖的一部分，
+略去的区段以点线表示。两项误差都至多为 \(\eta\)，故 \(B(c',2\eta)\) 包含 \(s_I\)。
+尺度和网点索引的码长满足图中所示的上界，其中维数为 \(v\)。新半径不增大，但新球未必包含在原球内。}
+\label{l:span:net-figure}
+\end{figure}
+
+当 \(j\ge1\) 时，\(j\log2\le\Delta_I<(j+1)\log2\)。因此
+\[
+ \log r_A-\Delta_I\le \log r'
+       \le\log r_A-\Delta_I+2\log2.
+\]
+当 \(j=0\) 时，或者 \(\Delta_I=0\)，或者 \(\Delta_I<\log2\)，
+取 \(r'=r_A\) 有同样的上界。这些不等式给出式~\eqref{l:span:radius}，结合已经证明的各期望的有限性，
+还可得到 \(\mathbb E|\log r'|<\infty\)。
+
+对 \(j\) 用长度为 \(j+1\) 比特的一元前缀码编码。当 \(j\ge1\) 时，
+再附加一个长度固定为 \(\lceil v\log_2(1+4\cdot2^j)\rceil\) 比特的网点索引。
+给定 \(A_*\) 后，维数 \(v\) 已知，因此组合所得的码是无前缀码。
+由于 \(1+4\cdot2^j\le5\cdot2^j\)，其长度至多为 \((1+v)j+C v+2\)。
+现在 \(1+v\le p\) 且 \(j\log2\le\Delta_I\)，
+故以纳特计的期望长度至多为 \(p\mathbb E\Delta_I+C_1p\)。下面明确给出涉及可数条件熵的一步。
+对条件期望长度有限的一个条件取值 \(a_*\)，令 \(\ell_{a_*}(c)\) 为比特长度，
+令 \(p_{a_*}(c)\) 为条件码字分布。由 Kraft 不等式~\cite{Kraft1949}，
+取文献~\cite[第~2.4.2 节，定理~2.4.2]{Duchi2023} 中陈述的有限或可数情形，得
+\[
+ 0<K_{a_*}:=\sum_c2^{-\ell_{a_*}(c)}\le1.
+\]
+作归一化，令 \(q_{a_*}(c)=2^{-\ell_{a_*}(c)}/K_{a_*}\)。相应的交叉熵为
+\[
+ \sum_c p_{a_*}(c)\log\frac1{q_{a_*}(c)}
+ =(\log2)\mathbb E[\ell_{a_*}(C)\mid a_*]+\log K_{a_*}
+ \le(\log2)\mathbb E[\ell_{a_*}(C)\mid a_*]<\infty.
+\]
+将码字母表有限划分，将剩下的尾部合成一个原子。由相对熵的非负性，划分熵至多为它关于 \(q_{a_*}\) 的交叉熵，
+而这个交叉熵至多为上面列出的完整交叉熵。逐步细化这样的划分，由单调收敛定理得到可数情形的熵。
+因此 \(H(C\mid a_*)\le(\log2)\mathbb E[\ell_{a_*}(C)\mid a_*]\)。
+条件期望长度的平均值有限，故对几乎所有的 \(a_*\)，该条件期望长度有限。
+再取平均就证明了式~\eqref{l:span:code} 中的第一个不等式。
+
+按固定约定作 Gram--Schmidt 正交化，由前驱点之差给出可测的标准正交坐标。网点出现并列时按固定次序选取。
+在退化的零测集上任意定义编码。于是解码所得的球是可测的。由逐点构造，在退化零测集之外，\(s_I\) 落在解码所得的球内。
+事件 \(\{\|s_I-c'(A')\|\le r'(A')\}\) 是 Borel 事件，且概率为一。
+关于 \(A'\) 对它作测度分解，可知对几乎所有 \(A'\)，其条件概率为一。因此，解码所得的球支承信号的条件分布。
+对一个绝对连续的分布，以离散码为条件后几乎必然仍保持绝对连续性。
+由条件熵的链式法则得式~\eqref{l:span:code} 中的第二个不等式，其右端有限就证明了余下的有限性断言。
+\end{proof}
+
+\subsection{样本量界}
+
+用前两个引理即可给出完整的势函数论证。这个结果使用本文的模型以及第~\ref{l:model} 节给出的球冠估计和利用全部数据所作的计算。
+所用的配套论文结果仍然只有式~\eqref{l:span:equal-label-input}。
+
+\Needspace{6\baselineskip} \begin{proposition}[利用前驱点仿射包得到的块估计]
+\label{l:span:block-bound}
+对充分大的 \(d\)，置 \(K=p=\lfloor d/8\rfloor\)。
+考虑第~\ref{l:model} 节中一个时限为 \(T\)、持久存储量为 \(M\) 比特的学习器，
+置 \(W=(T+2)2^M\)。若 \(\log W\le2d^2\)，
+则该学习器在球面均匀分布下按角精度标准取得成功的概率 \(\pi\) 在 \(0<\epsilon\le1/10\) 时满足
+\begin{equation}
+ \pi(d-1)\log(1/\epsilon)
+ \le C d\left(\left\lceil T/K\right\rceil+1\right)
+ \label{l:span:success-bound}
+\end{equation}
+其中 \(C\) 为绝对常数。特别地，成功概率至少为 \(2/3\) 蕴含
+\[
+ \left\lceil T/K\right\rceil
+       \ge c\log(1/\epsilon)-C'
+\]
+其中 \(c>0,C'>0\) 为绝对常数。
+\end{proposition}
+\begin{proof}
+以规则所用的共享随机性为条件。对其几乎每个取值，由第~\ref{l:model} 节初始化时的联合独立性知，
+初始状态仍独立于信号和所有样本行。由引理~\ref{l:borel} 和引理~\ref{l:prior-ac}，
+在给定条件后的均匀先验试验中，各规则都有 Borel 版本。对每个这样的取值，我们用其条件成功概率证明所列的数值界。
+最后对这个界取平均，就能处理共享随机性，无须联合选取各 Borel 版本。
+
+若程序提前停止，就保留其终止状态与停止序号，忽略余下的样本对，以补齐到 \(T\) 次观测。在每个序号处，
+补齐后的状态至多有 \(W\) 个取值，最终输出分布只使用这一状态。将各次观测划分成长度为 \(K\) 的块，允许最后一块较短。置
+\[
+ a=K+p,\qquad
+ \Phi(A,r_A)=\mathcal D(A)+a\mathbb E\log r_A.
+\]
+对每个非空的块，其长度 \(1\le k\le K\) 满足不等式 \(k+p+1<d\)，且有 \(a\le(d-1)/2\)，
+只要 \(d\) 充分大即可。最初，\(A\) 是独立于信号的初始状态，包含信号的球为 \(B(0,1)\)，
+故 \(\Phi=0\)。
+
+在一个块中，按上述方法选取一个副本并对它的新球编码。
+将式~\eqref{l:span:selected-bound} 至式~\eqref{l:span:code} 结合，得到
+\begin{align}
+ \Phi(A',r')
+ &\le\Phi(A,r_A)+\frac{\log W}{p}+\frac{k}{2}+C_1p+2a\log2
+           +(k+p-a)\mathbb E\Delta_I \notag\\
+ &\le\Phi(A,r_A)+C_2d.
+ \label{l:span:drift}
+\end{align}
+事实上，\(k+p-a\le0\)，而 \(p\ge d/16\) 和 \(\log W\le2d^2\) 使宽度所带来的代价为 \(O(d)\)。
+这种抵消可以直接解释。似然产生代价 \(k\Delta_I\)，编码产生的代价至多为 \(p\Delta_I\)，
+而缩小半径可以抵偿的量为 \(a\Delta_I=(K+p)\Delta_I\)。
+
+每个后验抽样点与该块的到达状态都具有正确的联合边缘分布。因此，均匀选取一个抽样点保持了学习器的状态与信号的联合边缘分布，
+记录它的编码也不会改变任何边缘分布。生成下一个高斯块时，使之独立于当前信号和扩充后的分析变量组成的数对。
+由于学习器的转移只通过状态使用过去的信息，由归纳法知，在每个边界处都保持了状态与信号的实际联合边缘分布。
+前驱点和编码始终不提供给学习器。由引理~\ref{l:span:localization}，所有需要的有限性均逐步保持。因此，
+在 \(b=\lceil T/K\rceil\) 个块之后，有
+\[
+ \Phi\le C_2db.
+\]
+对于 \(T=0\)，取 \(b=0\) 即可直接得到此式。
+
+记 \(n=d-1\)。引理~\ref{l:caps-endpoint} 给出 \(\mu(B(c_A,r_A))\le(2r_A)^n\)。
+支承在集合 \(E\) 中的密度的相对熵至少为 \(-\log\mu(E)\)，
+这是与 \(\mu(\,\cdot\mid E)\) 比较得到的。因此
+\[
+ D(f_A\mu\|\mu)\ge-n\log(2r_A)
+\]
+几乎必然成立，并且
+\begin{equation}
+ \Phi\ge\left(1-\frac an\right)\mathcal D(A)-a\log2
+       \ge\frac12\mathcal D(A)-a\log2.
+ \label{l:span:coercivity}
+\end{equation}
+信号的无条件分布仍为 \(\mu\)，故 \(\mathcal D(A)=I(S;A)\)。
+最后的 \(A\) 包含补齐后的状态 \(w\)，因而 \(\mathcal D(A)\ge I(S;w)\)。
+
+在 \(\mu\) 与输出边缘分布的乘积分布下，按角精度标准取得成功的概率至多为 \(\epsilon^n\)，
+这是由引理~\ref{l:caps-endpoint} 得到的。依次对终止输出和成功事件应用数据处理不等式，得到
+\[
+ I(S;w)\ge I(S;\widehat S)
+       \ge \pi n\log(1/\epsilon)-\log2
+\]
+这里用到了式~\eqref{l:binary}。此式中的成功概率对应于固定的共享种子。
+将其与势函数的上界和式~\eqref{l:span:coercivity} 结合，
+即证得式~\eqref{l:span:success-bound}，且其中的常数独立于该种子。
+取平均就对原来的共享随机性也证明了所述的界。
+\end{proof}
+
+\Needspace{6\baselineskip} \begin{theorem}[由前驱点仿射包附近的局部化处理全部精度范围]
+\label{l:span:theorem}
+设 \(M(d)=o(d^2)\) 取整数值，且 \(0<\epsilon(d)\le1/10\)。
+第~\ref{l:model} 节中的一族学习器，若对球面上均匀分布的信号按角精度标准取得成功的概率至少为 \(2/3\)，
+则其所需的观测次数必满足
+\[
+ T(d)\ge c\,d\log(1/\epsilon(d))
+\]
+该式对一切充分大的 \(d\) 成立，其中 \(c>0\) 是绝对常数。使结论最终成立的阈值可以依赖于存储量序列。
+若对每个固定的信号，成功概率均至少为 \(2/3\)，也可得到相同的结论。
+\end{theorem}
+\begin{proof}
+置 \(L=\log(1/\epsilon)\ge\log10\)。最后一个断言可由对均匀信号取平均得到，
+故只需证明平均情形下的断言。终止时间与状态组成的数对至多有 \((T+1)2^M\) 个。对每个固定的数对，
+利用球冠估计并对其采用新随机性的输出分布积分，可知它取得成功的均匀质量至多为 \(\epsilon^{d-1}\)。更明确地说，
+对终止对 \(h\)，用 \(a_h(s)\) 表示在该固定输出分布下信号为 \(s\) 时的成功概率，
+并令 \(t_h(s)=\Pr(h\text{ 被访问}\mid S=s)\)。该数对的贡献为
+\[
+ \int t_h(s)a_h(s)\,\mu(ds)
+ \le\int a_h(s)\,\mu(ds)\le\epsilon^{d-1},
+\]
+这是因为 \(0\le t_h(s)\le1\)。对所有数对求和，可得对几乎每个共享种子均成立、从而在取平均后也成立的不等式
+\[
+ \frac23\le (T+1)2^M\epsilon^{d-1}.
+\]
+等价地，
+\begin{equation}
+ (d-1)L\le M\log2+\log(T+1)+\log(3/2).
+ \label{l:span:output-count}
+\end{equation}
+
+在满足 \(T\ge dL\) 的指标处，结论显然成立。在其余指标处，式~\eqref{l:span:output-count} 给出
+\[
+ (d-1)L\le M\log2+\log(dL+1)+\log(3/2).
+\]
+对一切充分大的 \(d\)，在 \(L\ge\log10\) 的范围内一致地有 \(\log(dL+1)\le dL/6\)，
+而 \((d-1)L\ge dL/2\)。因此，
+沿这些短时运行的指标有 \(dL\le3M\log2+3\log(3/2)=o(d^2)\)。特别地，
+最终有 \(\log((T+2)2^M)\le2d^2\)，所以可应用命题~\ref{l:span:block-bound}，得到
+\[
+ T\ge K\{c_0L-C_0-1\}
+\]
+其中 \(c_0>0,C_0\) 为绝对常数。当 \(L\) 超过一个充分大的绝对常数阈值时，
+利用 \(K\ge d/16\) 并吸收常数项，得到 \(T\ge c_1dL\)。
+
+为求完整，用本文基于全部数据的论证，给出余下常数精度范围内的显式常数。若 \(T\le d/8\)，则披露所有样本行及其标签。
+在给定这些数据的条件下，未知分量在半径为 \(R\) 的残差球面上均匀分布。由各向同性以及 Markov 不等式得
+\[
+ \Pr\{R<1/2\}\le \frac{4T}{3d}\le\frac16.
+\]
+在 \(R\ge1/2\) 上，残差球面上的对径点所对应的信号相距至少为一。因此，
+半径为 \(\epsilon\) 且满足 \(\epsilon\le1/10\) 的误差球至多包含每一对中的一个点。
+条件成功概率至多为 \(1/2\)，即使对随机化估计也是如此。总成功概率至多为
+\[
+ \frac16+\frac56\cdot\frac12=\frac7{12}<\frac23.
+\]
+故 \(T>d/8\)。这就证明了 \(T\ge c_2dL\) 在上面余下的 \(L\) 的整个有界范围内成立。
+取各绝对常数的最小值即完成证明，其中也包括非单调的精度序列和提前停止的情形。
+\end{proof}
