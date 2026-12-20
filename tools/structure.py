@@ -1746,6 +1746,7 @@ def paragraphs(src):
 
 def tikz_prose(src):
     """Remove drawing keys that look like prose, retaining text and coordinates."""
+    src = re.sub(r"(\\node\[(?:conditioned|operator)) cell\]", r"\1-cell]", src)
     src = re.sub(r"(\\draw\[)graph edge(?=[,\]])", r"\1graph-edge", src)
     src = re.sub(r"(\\draw\[[^]\n]*)\brounded corners=", r"\1rounded-corners=", src)
     src = re.sub(r"\\begin\{tikzpicture\}\[(?:[^\[\]]|\[[^\[\]]*\])*\]", "", src)
@@ -1814,6 +1815,72 @@ def report_inputs(original, en):
     parts["main.tex"] = header.replace(r"\date{}", r"\date{October 5, 2026}") + MARKER + (
         "\n\\label{s-summary}\\input{summary}\n\\label{s-part-1}\\input{part-1}\n\\end{document}")
     return parts
+
+
+def mixing_words(s):
+    """0278. Translate the locators and the text within the displayed equations."""
+    for en, zh in (
+        ("Section~1.1", "第~1.1 节"),
+        ("Section~1", "第~1 节"),
+        ("Sections~1.2 and~3.4, preprint version", "预印本第~1.2 和~3.4 节"),
+        ("Theorem~6.8", "定理~6.8"),
+        ("Theorem~1.11", "定理~1.11"),
+        ("Propositions~3.1 and~3.2, preprint version", "预印本命题~3.1 和~3.2"),
+        ("p.~251", "第~251 页"),
+        ("Proposition~3.2, preprint version", "预印本命题~3.2"),
+        ("preprint version, proof of Theorem~3.11 and Lemma~3.12", "预印本定理~3.11 的证明及引理~3.12"),
+        ("Section~2.2, Proposition~17", "第~2.2 节，命题~17"),
+        ("Sections~2.3 and~3.2", "第~2.3 和~3.2 节"),
+        ("Theorem~I", "定理~I"),
+        ("Theorem~1 and its proof", "定理~1 及其证明"),
+        ("Theorems~1.4--1.5 and p.~339", "定理~1.4--1.5 及第~339 页"),
+        ("Theorem~4.1", "定理~4.1"),
+        ("Section~1.7, p.~7", "第~1.7 节，第~7 页"),
+        ("Section~9", "第~9 节"),
+    ):
+        s = s.replace(r"\cite[" + en + "]", r"\cite[" + zh + "]")
+    for en, zh in (
+        (r"\text{for every }", r"\text{对每个 }"),
+        (r"\text{ depends on }O\text{ only through }", r"\text{ 对 }O\text{ 的依赖仅通过 }"),
+        (r"\text{for }\nu\text{-almost every }", r"\text{对 }\nu\text{-几乎每个 }"),
+        (r"\text{ bounded and measurable}", r"\text{ 有界且可测}"),
+        (r"\text{-almost surely}", r"\text{-几乎必然}"),
+        (r"\text{for almost every actual pair }", r"\text{对几乎每个实际取到的有序对 }"),
+        (r"\text{ finite}", r"\text{ 有限}"),
+        (r"\text{the projection onto }\Ker B_{i,u}", r"\text{到 }\Ker B_{i,u}\text{ 上的投影}"),
+        (r"\text{for }\pi_i^u\text{-almost every }", r"\text{对 }\pi_i^u\text{-几乎每个 }"),
+        (r"\pi\text{-almost every }", r"\pi\text{-几乎每个 }"),
+        (r"\text{-almost everywhere}", r"\text{-几乎处处}"),
+        (r"\text{ for some defined }", r"\text{ 对某个有定义的 }"),
+    ):
+        s = s.replace(en, zh)
+    return s
+
+
+def multiple_mixing(name, source, translation):
+    """0278. Retain the order of each argument and all operator arrows."""
+    from limit_cycles import events
+    if name == "figures/operator-square.tex":
+        head, sep, tail = source.partition(r"\caption{")
+        if (not sep or not translation.startswith(head + sep)
+                or not translation.endswith(tail[tail.rindex(r"\label{"):])):
+            raise ValueError("Operator square drawing differs")
+    elif name.startswith("sections/"):
+        source = mixing_words(source)
+    elif name == "preamble.tex":
+        for key in (r"\renewcommand{\P}", r"\DeclareMathOperator"):
+            if [s for s in source.splitlines() if s.startswith(key)] != [
+                    s for s in translation.splitlines() if s.startswith(key)]:
+                raise ValueError("Operator or probability notation differs")
+        return source
+    else:
+        return source
+    if [events(t) for t in paragraphs(source)] != [events(t) for t in paragraphs(translation)]:
+        raise ValueError("Mixing formula, reference or environment sequence differs")
+    if [t.count(r"\emph{") for t in paragraphs(source)] != [
+            t.count(r"\emph{") for t in paragraphs(translation)]:
+        raise ValueError("Mixing emphasis differs")
+    return source
 
 
 def torus_words(s):
@@ -1985,6 +2052,11 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"sections/03-arrays.tex", "sections/04-operators.tex", "figures/operator-square.tex"} <= en:
+            try:
+                a = multiple_mixing(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"sections/02-passages.tex", "sections/03-signals.tex", "sections/04-blocks.tex"} <= en:
             try:
                 a = three_torus(name, a, b)
