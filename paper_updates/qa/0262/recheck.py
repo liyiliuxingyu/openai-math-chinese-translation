@@ -1,4 +1,4 @@
-"""第 1–6 节的小规模例检。仅检验列出的有限情形，不验证渐近结论。"""
+"""第 1–8 节的小规模例检。仅检验列出的有限情形，不验证渐近结论。"""
 from itertools import product
 from fractions import Fraction
 from math import prod
@@ -239,6 +239,133 @@ def clipped_mean():
     return trials
 
 
+
+def boolean_difference():
+    # 三比特上的全部布尔函数。由取值反演多重线性系数，再比较所有平移差的次数。
+    points = range(8)
+    def coeff(f):
+        return [sum(f[y] for y in points if y & x == y) % 2 for x in points]
+
+    def degree(c):
+        return max((x.bit_count() for x in points if c[x]), default=-1)
+
+    checks = 0
+    for f in product(range(2), repeat=8):
+        c = coeff(f)
+        for x in points:
+            assert sum(c[y] for y in points if y & x == y) % 2 == f[x]
+        for h in points:
+            df = [f[x ^ h] ^ f[x] for x in points]
+            assert degree(coeff(df)) <= max(-1, degree(c)-1)
+            checks += 1
+    return checks
+
+
+def radix_shifts():
+    # 分别取 L 和 C 的全部张量积标准基。移位直接截断，拉回按进位、借位各自计算。
+    checks = 0
+    for b, a in product((2, 3, 4), (1, 2, 3)):
+        digits = [tuple(x // b**s % b for s in range(a)) for x in range(b**a)]
+        for j, mask in enumerate(digits):
+            for k, point in enumerate(digits):
+                plus = minus = 0
+                for r in range(a):
+                    if mask[r+1:] != point[r+1:]:
+                        continue
+                    plus += (mask[r] == point[r]-1 and
+                             all(mask[s] == b-1 and point[s] == 0 for s in range(r)))
+                    minus += (mask[r] == point[r]+1 and
+                              all(mask[s] == 0 and point[s] == b-1 for s in range(r)))
+                assert plus == (j+1 == k) and minus == (j-1 == k)
+                checks += 2
+    return checks
+
+
+def multiply(x, y):
+    # F_8 = F_2[X]/(X^3 + X + 1)
+    z = 0
+    for _ in range(3):
+        if y & 1:
+            z ^= x
+        y >>= 1
+        x = (x << 1) ^ (0b1011 if x & 4 else 0)
+    return z
+
+
+def projection_stacks():
+    # 检查单轴栈的闭式、递推和两种进度更新。9 个槽位包括充零区。
+    field = range(8)
+    g = 2
+    orbit = [1]
+    for _ in range(6):
+        orbit.append(multiply(g, orbit[-1]))
+    assert sorted(orbit) == list(range(1, 8)) and multiply(g, orbit[-1]) == 1
+    step = [1 ^ multiply(g, x ^ 1) for x in field]
+    assert sorted(step) == list(field)
+    f = [1]*8
+    checks = 0
+    for _ in range(7):  # 全部单项式 1, Z, ..., Z^6
+        before = [[0]*9 for x in field]
+        for t in range(8):
+            c = [[0]*9 for x in field]
+            for x in field:
+                for j in range(t):
+                    c[x][j] = f[1 ^ multiply(orbit[t-1-j], x ^ 1)]
+            for x in field:
+                projected = 0
+                for j, v in enumerate(c[x]):
+                    tail = c[step[x]][j+1] if j+1 < 9 else 0
+                    assert v == tail ^ (f[x] if j == t-1 else 0)
+                    if t > 0:
+                        if j:
+                            up = before[x][j-1]
+                        else:
+                            up = f[x] if t == 1 else before[step[x]][0]
+                        assert up == v
+                        assert before[x][j] == (c[x][j+1] if j+1 < 9 else 0)
+                    projected ^= v
+                    checks += 1
+                if t == 7:
+                    assert projected == f[1]
+            before = c
+        f = [multiply(x, v) for x, v in enumerate(f)]
+    return checks
+
+
+def line_masks():
+    # 仅核对 ℓ=2 时的系数编码公式。用 Horner 法独立计算直线取值。
+    checks = 0
+    field = range(8)
+    for c in product(field, repeat=4):
+        for t in field:
+            direct = 0
+            for v in reversed(c):
+                direct = v ^ multiply(t, direct)
+            contracted = 0
+            for j, a in enumerate((1, t)):
+                for l, b in enumerate((1, multiply(t, t))):
+                    contracted ^= multiply(a, multiply(b, c[j+2*l]))
+            assert contracted == direct
+            checks += 1
+    return checks
+
+
+def bilinear_tables():
+    # 两个二维 F_2 变量。遍历全部双线性函数，包括零，并分别遍历拆分值。
+    checks = 0
+    pts = range(4)
+    for matrix in range(16):
+        table = [[sum((matrix >> (2*i+j) & 1) * (x >> i & 1) * (y >> j & 1)
+                      for i, j in product(range(2), repeat=2)) % 2 for y in pts] for x in pts]
+        weight = sum(map(sum, table))
+        assert (weight >= 4 if matrix else weight == 0)
+        for x, y, r, s in product(pts, repeat=4):
+            bit = table[r][s] ^ table[x ^ r][s] ^ table[r][y ^ s] ^ table[x ^ r][y ^ s]
+            assert bit == table[x][y]
+            checks += 1
+    return checks
+
+
 if __name__ == '__main__':
     print('gate comparisons:', thresholds())
     print('instances, vertices, directed edges, sinks:', endpoints())
@@ -247,3 +374,8 @@ if __name__ == '__main__':
     print('Lagrange convolution entries:', lagrange())
     print('simultaneous primary updates:', edit())
     print('replica clipping trials:', clipped_mean())
+    print('Boolean finite differences:', boolean_difference())
+    print('radix pullback entries:', radix_shifts())
+    print('stack entries:', projection_stacks())
+    print('coefficient contractions:', line_masks())
+    print('bilinear splits:', bilinear_tables())
