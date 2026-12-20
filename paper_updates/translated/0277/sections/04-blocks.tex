@@ -1,0 +1,390 @@
+\section{有限块与预测}
+\label{sec:blocks}
+
+引理~\ref{lem:refresh-transmit}中的信号可以任意弱。我们使用许多这样的信号，
+并在每个块内始终固定同一个中心化函数。对一个满足 $n\lambda^2$ 与 $\delta$ 同阶的块，
+平方根积分的损失为 $O(\delta^2)$，而估计量的均方误差为 $O(1/\delta)$。
+对来自 $K$ 个块的估计量取平均，所得均方误差为 $O((K\delta)^{-1})$，
+总损失为 $O(K\delta^2)$。于是可以让 $K\delta$ 增大，同时使 $K\delta^2$ 趋于零。
+
+\Needspace{10\baselineskip}\begin{proposition}[带标记的波包和的预测]
+\label{prop:prediction}
+设 $S$ 是在固定的保体积物理坐标图中表示的中间映射。设
+\[
+ F_r=\sum_{m\in\mathcal M_r} A_{r,m}(u,a)\ee(m\theta),
+ \qquad F=\sum_r F_r,
+\]
+给出有限种颜色的光滑波包，其支集紧含于好弧内。
+假设各有限集 $\mathcal M_r\subset\Z\setminus\{0\}$ 两两不交，$|A_{r,m}(u,a)|$ 与 $a$ 无关，
+且这组数据在复共轭下不变，即 $F_{r^*}=\overline{F_r}$。特别地，$F$ 为实值。
+以 $p_r$ 表示相应的谱密度，置 $p=\sum_r p_r$，并假设
+\[
+ \int_\T p(z)\,\dd z\le \frac32.
+\]
+给各颜色指定常数 $b_r\in\C$，使得 $b_{r^*}=\overline{b_r}$。
+
+任给 $\eps,\tau,\kappa>0$ 以及物理映射和其逆映射在光滑拓扑下的任意邻域，
+都存在有限次相继的过渡、最后得到的中间映射 $S'$、最终的波包 $F'_r$ 和一个光滑函数 $\Psi:\T\to\C$，使得
+\begin{align}
+ \sum_r\|F'_r-F_r\|_2&<\eps,
+ \label{eq:prediction-transport}\\
+ \int_\T\sqrt{p'(z)}\,\dd z
+ &\ge \int_\T\sqrt{p(z)}\,\dd z-\tau,
+ \qquad p'=\sum_r p'_r,
+ \label{eq:prediction-hellinger}\\
+ \left\|\sum_r b_rF'_r-
+       \Psi(U_{S'})\sum_r F'_r\right\|_2&<\eps.
+ \label{eq:prediction-error}
+\end{align}
+这里，式~\eqref{eq:prediction-transport}中的差在原来的物理 $L^2$ 空间中度量。
+可以使所有物理映射及其逆映射都留在指定的邻域内。最终的好弧 $I'$ 满足 $|\T\setminus I'|<\kappa$。
+各输出颜色的非零角向指标集仍彼此不交，波包的模仍与备用坐标无关，且仍具有共轭对称性。
+乘子可以选得满足 $\Psi(-z)=\overline{\Psi(z)}$。
+\end{proposition}
+
+先准确叙述证明中所需的平均结论。在下面的引理中，
+变量 $w_1,\ldots,w_n$ 的 Laurent 多项式指单项式 $w^\nu=\prod_i w_i^{\nu_i}$ 的有限线性组合，
+其中 $\nu\in\Z^n$。
+
+\Needspace{9\baselineskip}\begin{lemma}[有限个相位检验]
+\label{lem:phase-tests}
+固定有限多个表达式
+\[
+ P_j(z,w)=\sum_{\nu\in\mathcal E_j}c_{j,\nu}(z)w^\nu,
+ \qquad c_{j,\nu}\in L^1(\T),
+\]
+各 $\mathcal E_j$ 均为有限集。任给 $\eta>0$，可依次选取充分大的正整数 $L_1,\ldots,L_n$，
+使对所有 $j$ 同时有
+\begin{equation}
+ \left|\int_\T P_j\bigl(z,\ee(L_1z),\ldots,\ee(L_nz)\bigr)\,\dd z
+ -\int_\T\int_{\T^n}P_j\bigl(z,\ee(y_1),\ldots,\ee(y_n)\bigr)
+             \,\dd y\,\dd z\right|<\eta.
+ \label{eq:phase-tests}
+\end{equation}
+每次选择时，还可以要求 $L_i$ 超过由先前各次选择及当时的构造数据所确定的任何有限下界。
+\end{lemma}
+
+\begin{proof}
+取 $D$ 为所有指数的绝对值的上界，这里考虑的是全部 $\mathcal E_j$ 中的指数。
+非常数单项式在乘积环面上的积分为零。在一维对角线上，
+它的贡献为 $c_{j,\nu}$ 在频率 $-\sum_i\nu_iL_i$ 处的 Fourier 系数。
+每个 $L^1$ 函数的 Fourier 系数都趋于零。这是因为可以在 $L^1$ 中用三角多项式作逼近，
+而三角多项式的充分高阶 Fourier 系数为零。系数表是有限的，故可选取 $R$，
+使得所有这些非常数项的贡献的界之和小于 $\eta$，只要相应频率的绝对值都大于 $R$。依次选取各整数，使其满足
+\[
+ L_j>R+D\sum_{i<j}L_i,
+\]
+并同时满足附加的有限下界。若 $j$ 是 $\nu$ 的最后一个非零分量的位置，则
+\[
+ \left|\sum_i\nu_iL_i\right|
+ \ge L_j-D\sum_{i<j}L_i>R.
+\]
+这就证明了断言。这里既无须也没有对整条对角线上的分布作任何独立性断言。
+\end{proof}
+
+\Needspace{6\baselineskip}\begin{proof}[命题~\ref{prop:prediction}的证明]可以略去为零的颜色。
+若所有颜色均为零，则作一次中性过渡，使输出波包为零，并取 $\Psi=0$，便可证明断言，包括对新好弧的要求。
+因此以下假设至少有一种非零颜色。将所有标记除以 $\max(1,\max_r|b_r|)$，并相应减小所要求的预测容许误差，
+便可把证明归结为 $|b_r|\le1$ 的情形。输运和平方根积分的容许误差仍可各自独立调节。直到证明结束都采用这一归一化。
+
+\paragraph{一个块开始时固定的数据。}暂设当前的波包质量至多为 $2$。将实际密度记为 $p_r$，
+置 $p=\sum_rp_r$，并在 $\{p>0\}$ 上令
+\[
+ t_r=\frac{p_r}{p},\qquad
+ \beta=\sum_r t_rb_r.
+\]
+令 $\beta=0$ 在 $\{p=0\}$ 上成立。则 $|\beta|\le1$，
+且 $\beta(-z)=\overline{\beta(z)}$。固定 $0<\delta\le1/100$。
+存在圆周上的光滑函数 $q$，满足
+\begin{equation}
+ |q|\le2,\qquad q(-z)=\overline{q(z)},\qquad
+ \int_\T\sqrt p\,|\beta-q|^2\,\dd z<\delta.
+ \label{eq:block-centering}
+\end{equation}
+事实上，将 $\beta$ 与一族偶的、非负的光滑逼近恒等核作卷积。所得卷积的绝对值至多为 $1$，具有所需的对称性，
+且几乎处处收敛到 $\beta$。由于 $\sqrt p\in L^1$，
+由控制收敛定理得到式~\eqref{eq:block-centering}。特别地，这样选取时无须对 $q$ 的导数给出任何一致界。
+
+令 $A$ 为时间频率圆周上任一固定的有界函数。在迭代中，$A$ 将是已经完成的 $k$ 个块的估计量之和。
+在为当前块选取任何频率之前，就已固定 $q$ 和 $A$。
+下面各个模型中的密度 $p_r$ 都是这些在\emph{进入该块之前}实际得到的密度。
+
+\paragraph{先固定过渡次数，再作锚定。}选取充分大的整数 $c_0$，
+使不同原指标对应的整个紧值域 $m(c_0+\phi(\T))$ 彼此分离且不含零，
+符合引理~\ref{lem:passage}的要求。特别地，这就使以下波包的紧像集
+\[
+ m(c_0+\phi(u)),\qquad
+ u\in\operatorname{proj}_u\supp A_{r,m},
+\]
+对所有不同的原指标 $m$ 彼此分离。令 $K_r$ 为属于颜色 $r$ 的各像集的并。这些 $K_r$ 是互不相交的紧集，
+且 $K_{r^*}=-K_r$。先选取它们稍大一些的紧邻域，仍使这些邻域互不相交且不含零，再选取闭包为紧集的互不相交的开邻域。
+我们将在这两族邻域之间留出足够的余地，以容纳整个块内支集的全部移动。
+在 $\R\setminus\{0\}$ 上存在一个光滑的紧支集函数，满足
+\begin{equation}
+ d(-x)=\overline{d(x)},\qquad
+ d(x)=b_r-q(x\bmod1)
+ \quad\hbox{在扩大的 }K_r\hbox{ 的某个邻域上}.
+ \label{eq:block-band-function}
+\end{equation}
+例如，取支集互不相交的光滑截断函数，使其在相应集合附近等于一，且使这一选取与反射相容，
+再将第 $r$ 个截断函数乘以 $b_r-q(x\bmod1)$。固定 $0<b_0<D_0$，
+使所保留的所有邻域都严格位于 $\{b_0<|x|<D_0\}$ 的内部。
+
+将引理~\ref{lem:signal}应用于这个固定的 $d$ 和上述频带的界。
+由此得到一个模数 $P$ 和可以任意小的正强度 $\gamma$，二者都与今后的角向尺度无关。置
+\[
+ \lambda=\gamma\frac{|(\Z/P\Z)^\times|}{P}.
+\]
+取 $\gamma$ 充分小，使得 $6\lambda<1$ 且 $\lambda^2\le\delta/2$，并选取整数 $n\ge1$ 使得
+\begin{equation}
+ \frac\delta2\le n\lambda^2\le\delta.
+ \label{eq:block-budget}
+\end{equation}
+可以取 $n=\lfloor\delta/\lambda^2\rfloor$。
+至此，$q,c_0,K_r,d,P,\gamma,\lambda,n$ 全部固定下来。特别地，
+它们是在选定锚定过渡所用的整数\emph{之前}就已选定的。
+下面所用的各项目标误差只依赖于这些数据、已经固定的 $A,k$ 以及所要求的容许误差 $\nu$。
+所以现在执行锚定之前就能将它们固定下来。
+
+现在用已经固定的 $c_0$ 作一次中性过渡，根据精度要求选择抖动和这次过渡所用的整数 $N_0$。
+取 $B=N_0$ 为输出角向尺度。由引理~\ref{lem:passage}和引理~\ref{lem:neutral}可得各颜色的密度，
+它们与 $p_r$ 的距离在 $L^1$ 中可以任意小。在保留下来的支集上，
+归一化指标 $x=j/N_0$ 落在 $K_r$ 的任意小的扩大集内。若 $J_0$ 为这次过渡选取的有界抖动，则实际时间频率满足
+\[
+ z=x+xJ_0(a)/N_0\pmod1.
+\]
+所以，$\dist_{\T}(x\bmod1,z)$ 可以在固定 $J_0$ 后通过增大 $N_0$ 而变得任意小。
+
+在这次锚定之后，接着作 $n$ 对更新与传递，见引理~\ref{lem:refresh-transmit}。
+每次过渡都按 $B'=NcB$ 改变尺度。
+支集估计式~\eqref{eq:signal-index-drift}--\eqref{eq:signal-temporal-drift}对中性过渡和传递过渡都适用，
+可分别控制归一化指标和时间频率的移动。选取 $c$ 以及充分小的支集扩大幅度，以满足对移动量的限制。特别地，
+扩大幅度要小于时间频率的容许误差，因为它对此误差的贡献并不除以 $N$。接着固定有界抖动 $J$，最后为其余各项选取 $N$。
+因此，即使中性抖动的变化范围任意大，也仍然能够跟踪时间频率。
+
+这个块内只有 $2n+1$ 次过渡。给各次过渡分配充分小的容许移动量，
+使所有归一化指标都留在式~\eqref{eq:block-band-function}成立的邻域内，
+并使 $\dist_{\T}(x\bmod1,z)$ 始终小于任意预先指定的正容许误差。由固定函数 $q$ 的一致连续性，便可使
+\begin{equation}
+ |d(x)-(b_r-q(z))|
+ \label{eq:block-substitution}
+\end{equation}
+在颜色 $r$ 的每个保留支集上一致地小到符合要求。由于各集合间留有正的间隔，角向指标支集仍然不交。
+每次过渡都保持波包的模与备用坐标无关的性质以及共轭对称性。
+
+\paragraph{乘积模型及其逼近。}置 $a_r(z)=b_r-q(z)$，则 $|a_r|\le3$。
+把第 $i$ 次传递所用的整数记为 $L_i$。在 $i$ 次传递之后，模型为
+\begin{equation}
+ h_r^{(i)}(z)=p_r(z)\prod_{j=1}^i f_{r,j}(z),\qquad
+ f_{r,j}(z)=1+2\lambda\Rea\{a_r(z)\ee(-L_jz)\}.
+ \label{eq:block-model}
+\end{equation}
+所有因子均为正，且 $f_{r,j}\le M=1+6\lambda<2$。
+记 $g_r^{(i)}$ 为经过这些更新与传递对之后的实际密度，其中 $g_r^{(0)}$ 为锚定后的密度。由更新与传递引理，
+计入式~\eqref{eq:block-substitution}中的替换，可以做到
+\[
+ \sum_r\|g_r^{(i)}-g_r^{(i-1)}f_{r,i}\|_1<\eta_i,
+ \qquad
+ \sum_r\|g_r^{(0)}-p_r\|_1<\eta_0.
+\]
+事实上，替换所引起的误差至多为 $2\gamma\omega\sum_r\int g_r^{(i-1)}$，
+这里假设替换的一致误差为 $\omega$。其余误差可自由调节。可以先将移动的容许误差选得充分小，
+以适用于有限多个 $\eta_i$，再对每一对过渡的实际有限输入实施这对过渡。因此
+\begin{equation}
+ E_i:=\sum_r\|g_r^{(i)}-h_r^{(i)}\|_1
+ \le ME_{i-1}+\eta_i,
+ \qquad
+ E_n\le M^n\eta_0+\sum_{i=1}^nM^{n-i}\eta_i.
+ \label{eq:block-error-propagation}
+\end{equation}
+任给 $e_0>0$，只须对每个指标都取 $\eta_i<e_0/((n+1)M^n)$，即可得到 $E_n<e_0$。
+这一精度要求中的所有量都在锚定之前就已固定。即使 $\lambda$ 极小而 $n$ 和 $M^n$ 极大，
+它们也都是已知的有限数。
+
+仍可自由选取频率 $L_i$ 使其依次超过任意给定的下界。特别地，
+引理~\ref{lem:phase-tests}可用于任意有限个 Laurent 多项式，
+只要它们的系数函数仅依赖于进入本块前的数据
+\begin{equation}
+ p_r,\ t_r,\ q,\ A,\ b_r,\ n,\ \lambda.
+ \label{eq:block-fixed-data}
+\end{equation}
+实际波包依赖于先前各次选择，但只出现在式~\eqref{eq:block-error-propagation}中，
+不出现在这个固定的系数表中。在第 $i$ 对过渡中，先选定更新步骤和传递时应在过渡整数之前选定的全部数据，
+随后取 $L_i$ 充分大，同时满足物理空间中的构造要求和相位检验的下界。因此，平均过程与构造过程对同一个整数施加的下界是相容的。
+
+\paragraph{平方根积分。}引入独立的 Haar 相位 $Z_1,\ldots,Z_n$，
+只用于计算引理~\ref{lem:phase-tests}中的乘积环面平均值。对每个固定的 $z$，置
+\[
+ H_r=\prod_{i=1}^n
+       [1+\lambda(a_r\overline{Z_i}+\overline{a_r}Z_i)],
+ \qquad R=\sum_r t_rH_r.
+\]
+以下在 $\{p>0\}$ 上逐点计算，各被积函数均乘有 $p_r$ 或 $\sqrt p$，并在补集上作零延拓。于是
+\begin{equation}
+ \mathbb E H_r=1,
+ \qquad
+ \mathbb E(H_rH_s)
+       =(1+2\lambda^2\Rea(a_r\overline{a_s}))^n,
+ \qquad \mathbb E R=1.
+ \label{eq:block-second-moment-identity}
+\end{equation}
+对实数 $y$ 和整数 $n\ge1$，由二项式展开可得
+\[
+ |(1+y)^n-1-ny|
+ \le\sum_{j=2}^n\frac{(n|y|)^j}{j!}
+ \le\frac{(n|y|)^2}{2}\exp(n|y|).
+\]
+取 $y=2\lambda^2\Rea(a_r\overline{a_s})$ 应用这一估计，
+此时 $n|y|\le18\delta$。由于 $\sum_rt_r=1$，
+式~\eqref{eq:block-second-moment-identity}中各一次项之和为 $2n\lambda^2|\sum_rt_ra_r|^2$。
+因此
+\begin{equation}
+ \mathbb E(R-1)^2
+ \le2\delta|\beta-q|^2+162e^{18\delta}\delta^2.
+ \label{eq:block-second-moment-bound}
+\end{equation}
+这个界关于颜色的数目及以后所有几何参数都是一致的。
+
+对每个 $x\ge0$，有
+\begin{equation}
+ \sqrt x\ge1+\frac{x-1}{2}-(x-1)^2.
+ \label{eq:block-square-root-bound}
+\end{equation}
+事实上，令 $t=\sqrt x$，则两边之差为 $(t-1)^2(t^2+2t+1/2)$。
+把式~\eqref{eq:block-square-root-bound}乘以 $\sqrt p$，对独立相位取期望，
+再用式~\eqref{eq:block-centering}和式~\eqref{eq:block-second-moment-bound}，
+可知取平均后的多项式下界至少为
+\[
+ \int_\T\sqrt p\,\dd z
+ -2\delta^2-162e^{18\delta}\delta^2\int_\T\sqrt p\,\dd z
+ \ge \int_\T\sqrt p\,\dd z-300\delta^2.
+\]
+这里用到了 $\int\sqrt p\le\sqrt2$ 和 $\delta\le1/100$。
+
+表达式
+\[
+ \sqrt p\,[1+(R-1)/2-(R-1)^2]
+\]
+是以相位为变量的 Laurent 多项式，其系数为固定的可积函数。因此，
+由引理~\ref{lem:phase-tests}可以将这一下界传递到对角相位 $Z_i=\ee(L_i z)$，
+误差可小于任意预先指定的正数。在该对角线上有 $pR=\sum_r h_r^{(n)}$。
+不必对 $\sqrt R$ 本身运用这一引理。最后，对单位圆周上的非负密度 $g,h$，有
+\begin{equation}
+ \left|\int_\T\sqrt g-\int_\T\sqrt h\right|
+ \le\left(\int_\T|g-h|\right)^{1/2},
+ \label{eq:block-density-hellinger-error}
+\end{equation}
+这是由 $(\sqrt g-\sqrt h)^2\le|g-h|$ 和 Cauchy--Schwarz 不等式得到的。因此，
+对于任意选定的容许误差，只要构造得足够精确，实际输出密度 $p^{\rm out}=\sum_rg_r^{(n)}$ 就满足下式，
+其中容许误差为 $\nu>0$。
+\begin{equation}
+ \int_\T\sqrt{p^{\rm out}}\,\dd z
+ \ge\int_\T\sqrt p\,\dd z-300\delta^2-\nu.
+ \label{eq:block-hellinger-step}
+\end{equation}
+
+\paragraph{预测与已有的估计量。}用同样的形式相位，置
+\[
+ D=q+\frac1{n\lambda}\sum_{i=1}^n Z_i.
+\]
+对固定的颜色 $r$ 和固定的 $z$，$H_r$ 是乘积相位环面上的正概率密度，且在这一密度下各相位仍然独立。对一个因子直接积分可得
+\[
+ \mathbb E_{H_r}Z_i=\lambda a_r,
+ \qquad
+ \mathbb E_{H_r}|Z_i-\lambda a_r|^2
+       =1-\lambda^2|a_r|^2.
+\]
+因此
+\begin{equation}
+ \mathbb E_{H_r}D=b_r,
+ \qquad
+ \mathbb E_{H_r}|D-b_r|^2
+ =\frac{1-\lambda^2|a_r|^2}{n\lambda^2}
+ \le\frac2\delta.
+ \label{eq:block-estimator-moments}
+\end{equation}
+对于任意固定的有界的已有估计量 $A$，这意味着与 $A-kb_r$ 的交叉项\emph{在每个 $z$ 处}都为零，即
+\[
+ \mathbb E_{H_r}|A+D-(k+1)b_r|^2
+ =|A-kb_r|^2+\mathbb E_{H_r}|D-b_r|^2.
+\]
+乘以 $p_r$ 后求和并积分，就得到该均方值的增量至多为 $4/\delta$。
+
+表达式
+\[
+ \sum_r p_rH_r|A+q+(n\lambda)^{-1}\textstyle\sum_iZ_i-(k+1)b_r|^2
+\]
+是另一个有限 Laurent 多项式，其固定的可积系数由式~\eqref{eq:block-fixed-data}中的数据给出。
+对它和前面检验平方根积分下界的表达式同时应用引理~\ref{lem:phase-tests}。记
+\begin{equation}
+ D(z)=q(z)+\frac1{n\lambda}\sum_{i=1}^n\ee(L_i z)
+ \label{eq:block-diagonal-estimator}
+\end{equation}
+为由此得到的实际乘子。其范数以 $2+1/\lambda$ 为界，与 $L_i$ 的选择无关。从模型密度换到实际的颜色密度时，
+预测积分所产生的误差至多为 $W E_n$，其中
+\begin{equation}
+ W=(\|A\|_\infty+2+1/\lambda+k+1)^2.
+ \label{eq:block-estimator-error-weight}
+\end{equation}
+在选取锚定精度或任何传递频率之前，这个有限数就是已知的。例如，取
+\[
+ e_0<\min\{(\nu/4)^2,\nu/(4W)\},
+\]
+并使两项相位检验的误差都小于 $\nu/2$。结合式~\eqref{eq:block-error-propagation}，这就证明了
+\begin{equation}
+ \sum_r\int_\T p_r^{\rm out}|A+D-(k+1)b_r|^2\,\dd z
+ \le\sum_r\int_\T p_r|A-kb_r|^2\,\dd z
+            +\frac4\delta+\nu,
+ \label{eq:block-prediction-step}
+\end{equation}
+且式~\eqref{eq:block-hellinger-step}也同时成立。
+同样的 $e_0$ 和支集精度要求都可在锚定之前规定。因此，强度小只会使所需的有限精度要求更高，参数的选择并无循环依赖。
+
+\paragraph{块的迭代。}每次过渡都能在输运全部颜色向量时使物理空间中各范数误差之和任意小。为这类误差预留的总量要小于
+\[
+ \min\{\eps,\sqrt2-\sqrt{3/2}\}.
+\]
+由于各颜色误差之和控制其和的误差，所有中间步骤的波包和的范数平方都小于 $2$。这样，每一步都满足上面所用的质量界，且留有余量。
+映射及其逆映射在光滑拓扑下的误差同样可以分配给有限多个块。在一个块内选定 $n$ 后，
+又可将它们分配给该块内的 $2n+1$ 次过渡。只要在指定邻域内选取一个由有限多个光滑范数确定的基本邻域，就能明确给出这种分配。
+每次过渡还可以使新排除的弧任意小，特别是在最后一次过渡时要用到这一点。
+
+在每个块中取 $\nu\le\delta^2$。从 $A_0=0$ 开始，令 $A_{k+1}=A_k+D_{k+1}$，
+这是在第 $k+1$ 个块完成后的更新规则。在每个新块开始时，根据该块实际的输入密度选择一个\emph{新的} $q$。随后，
+这个 $q$ 在整个块内保持不变。频带函数、筛的模数、强度和长度都可以因块而异。
+各项估计仅依赖于 $|b_r|\le1$、$|q|\le2$、质量界 $2$ 和式~\eqref{eq:block-budget}，
+既无须各强度有一致的正下界，也无须相继选取的中心化函数的导数有一致界。
+
+经过 $K$ 个块之后，对式~\eqref{eq:block-hellinger-step}和式~\eqref{eq:block-prediction-step}分别作望远镜求和，
+得到
+\begin{align}
+ \int_\T\sqrt{p^{(K)}}\,\dd z
+ &\ge\int_\T\sqrt{p^{(0)}}\,\dd z-400K\delta^2,
+ \label{eq:block-total-hellinger}\\
+ \sum_r\int_\T p_r^{(K)}
+       |A_K/K-b_r|^2\,\dd z
+ &\le\frac5{K\delta}.
+ \label{eq:block-total-prediction}
+\end{align}
+第二个估计用到初始误差为零以及 $4/\delta+\delta^2\le5/\delta$。给定预测容许误差 $\eps$，
+先取 $\delta>0$ 充分小，再置
+\[
+ K=\left\lceil\frac{10}{\eps^2\delta}\right\rceil.
+\]
+可以同时要求 $\delta\le1/100$ 和
+\[
+ 400\left(\frac{10\delta}{\eps^2}+\delta^2\right)<\tau.
+\]
+这样，$K\delta$ 就大到足以得到式~\eqref{eq:block-total-prediction}，
+而 $K\delta^2$ 就小到足以得到式~\eqref{eq:block-total-hellinger}。
+这些选择在开始处理任何块之前就已作出，不依赖于以后各块的强度或长度。
+
+置 $\Psi=A_K/K$。由于角向指标支集不交，不同颜色的循环子空间彼此正交，故由谱密度公式恰得
+\[
+ \left\|\sum_r b_rF_r^{(K)}-
+          \Psi(U_{S^{(K)}})\sum_rF_r^{(K)}\right\|_2^2
+ =\sum_r\int_\T p_r^{(K)}|b_r-\Psi|^2\,\dd z.
+\]
+这就证明了所需的范数估计。每个乘子 $D$ 都由式~\eqref{eq:block-diagonal-estimator}给出，
+因而光滑且具有共轭对称性，故 $\Psi$ 也是如此。将各标记恢复到原来的尺度，就证明了原命题。
+\end{proof}

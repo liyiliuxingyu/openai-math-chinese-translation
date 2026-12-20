@@ -91,8 +91,73 @@ def moments():
     return count
 
 
+def product_model():
+    """式 (4.12)、(4.13)、(4.17)。枚举相位网格，取均值比较二阶矩、方差和交叉项。"""
+    from math import exp as real_exp, prod
+
+    count = 0
+    # 各相位的 Laurent 次数不超过 3，五次单位根的平均值给出这些项的积分。
+    grid = [phase(Q(i, 5)) for i in range(5)]
+    b = [0.5+0.25j, -0.75+0.25j, -0.5j]
+    weights = [0.25, 0.25, 0.5]
+    beta = sum(t*v for t, v in zip(weights, b))
+    previous = 1-2j
+    for n, q in product((1, 2, 3, 4), (beta, 1.5j, -1)):
+        lam = 1/25
+        delta = n*lam**2
+        assert delta <= 1/100
+        a = [v-q for v in b]
+        rows = []
+        for zz in product(grid, repeat=n):
+            h = [prod(1+2*lam*(v*z.conjugate()).real for z in zz) for v in a]
+            assert min(h) > 0
+            r = sum(t*y for t, y in zip(weights, h))
+            rows.append((h, r, q+sum(zz)/(n*lam)))
+
+        def avg(f):
+            return sum(f(*row) for row in rows)/len(rows)
+
+        assert abs(avg(lambda h, r, d: r)-1) < 1e-12
+        assert avg(lambda h, r, d: (r-1)**2) <= (
+            2*delta*abs(beta-q)**2+162*real_exp(18*delta)*delta**2)
+        for i, x in enumerate(a):
+            assert abs(avg(lambda h, r, d: h[i])-1) < 1e-12
+            for j, y in enumerate(a):
+                target = (1+2*lam**2*(x*y.conjugate()).real)**n
+                assert abs(avg(lambda h, r, d: h[i]*h[j])-target) < 1e-12
+            assert abs(avg(lambda h, r, d: h[i]*d)-b[i]) < 1e-12
+            var = (1-lam**2*abs(x)**2)/(n*lam**2)
+            assert abs(avg(lambda h, r, d: h[i]*abs(d-b[i])**2)-var) < 1e-10
+            err = avg(lambda h, r, d: h[i]*abs(previous+d-3*b[i])**2)
+            assert abs(err-abs(previous-2*b[i])**2-var) < 1e-10
+            count += 1
+    return count
+
+
+def square_root():
+    """式 (4.14)、(5.6)–(5.7)。在有理离散模型中保留零密度的补项。"""
+    for i in range(65):
+        t = Q(i, 8)
+        x = t*t
+        remainder = t-(1+(x-1)/2-(x-1)**2)
+        assert remainder == (t-1)**2*(t*t+2*t+Q(1, 2)) >= 0
+    count = 0
+    for values in product((Q(0), Q(1, 2), Q(1), Q(3, 2)), repeat=3):
+        # 每个纤维有两个正交方向，平坦向量选在第二个方向。
+        out = [(a/a, Q(0)) if a else (Q(0), Q(1)) for a in values]
+        assert all(b*b+c*c == 1 and a*b == a and a*c == 0
+                   for a, (b, c) in zip(values, out))
+        distance = sum((b-a)**2+c*c for a, (b, c) in zip(values, out))/len(values)
+        assert distance == sum((a-1)**2 for a in values)/len(values)
+        assert distance == 1+sum(a*a-2*a for a in values)/len(values)
+        count += 1
+    return count
+
+
 if __name__ == "__main__":
     print("坐标变换和逆映射", chart())
     print("实频率与换元因子", frequencies())
     print("剩余类求和的样本数", moments())
 
+    print("独立相位下的二阶矩及预测误差", product_model())
+    print("含白化补项的离散样本数", square_root())
