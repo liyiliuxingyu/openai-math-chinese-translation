@@ -1816,6 +1816,43 @@ def report_inputs(original, en):
     return parts
 
 
+def torus_words(s):
+    """0277. Keep citation keys and their exact locations, including section and page numbers."""
+    for en, zh in (
+        (r"\cite[\S 6, p.~76]{Ulam1960}", r"\cite[第~6 节，第~76 页]{Ulam1960}"),
+        (r"\cite[\S 4, no.~7, p.~107]{Rokhlin1949}", r"\cite[第~4 节第~7 条，第~107 页]{Rokhlin1949}"),
+        (r"\cite[\S 7, p.~13]{Rokhlin1960}", r"\cite[第~7 节，第~13 页]{Rokhlin1960}"),
+        (r"\cite[p.~196, Theorem~(a)]", r"\cite[第~196 页，定理~(a)]"),
+        (r"\cite[p.~95, equation~(2)]", r"\cite[第~95 页，式~(2)]"),
+        (r"\cite[Theorem~", r"\cite[定理~"),
+        (r"\hbox{on a neighborhood of the enlarged }K_r", r"\hbox{在扩大的 }K_r\hbox{ 的某个邻域上}"),
+        (r"\hbox{for every }", r"\hbox{对每个 }"),
+        (r"\hbox{approximates }", r"\hbox{逼近 }"),
+        (r"\hbox{in }L^2", r"\hbox{在 }L^2\hbox{ 中}"),
+    ):
+        s = s.replace(en, zh)
+    return s
+
+
+def three_torus(name, source, translation):
+    """0277. Verify the ordered formulas and references for each paragraph."""
+    from limit_cycles import events
+    if name == "main.bbl":
+        for src, zh in zip(paragraphs(source), paragraphs(translation)):
+            titles = TITLE.findall(zh)
+            if BIB.search(src) and (len(titles) != 1
+                                    or features(titles[0])["inline"] != features(src)["inline"]):
+                raise ValueError("Three-torus bibliography title math differs")
+    elif name.startswith("sections/"):
+        source = torus_words(source)
+        if [events(t) for t in paragraphs(source)] != [events(t) for t in paragraphs(translation)]:
+            raise ValueError("Three-torus formula or reference sequence differs")
+        if [t.count(r"\emph{") for t in paragraphs(source)] != [
+                t.count(r"\emph{") for t in paragraphs(translation)]:
+            raise ValueError("Three-torus emphasis differs")
+    return source
+
+
 def lienard(name, source, translation):
     """0276. Compare formulas, references and environments in reading order."""
     from limit_cycles import events
@@ -1948,6 +1985,11 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"sections/02-passages.tex", "sections/03-signals.tex", "sections/04-blocks.tex"} <= en:
+            try:
+                a = three_torus(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"sections/arcs.tex", "figures/half-arcs.tex", "sections/fitting.tex"} <= en:
             try:
                 a = lienard(name, a, b)
