@@ -6,7 +6,7 @@ OpenAI math 中文全译工程与 Dot 对话全部续作工程文件，含原稿
 
 [第 113–263 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [756 篇逐篇状态及单列旧稿](paper_updates/catalogue-756.csv) · [最新接续位置](paper_updates/progress.json)
 
-第 001–263 篇已译完，共 263 篇。合订本共 11,127 页。最新单行本为[第 263 篇《用五分之二次幂空间模拟单带机时间》](paper_updates/output/263_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 493 篇，其中第 264–265 篇暂未翻译。另列旧稿《VP 与 VNP 不同》。[第 266 篇《良态对数凹采样的次多项式查询复杂度》在译稿](paper_updates/translated/0266/)已译至第 3 节末，第 4 节从原稿第 1 行开始，未计入完成篇数。
+第 001–263 篇已译完，共 263 篇。合订本共 11,127 页。最新单行本为[第 263 篇《用五分之二次幂空间模拟单带机时间》](paper_updates/output/263_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 493 篇，其中第 264–265 篇暂未翻译。另列旧稿《VP 与 VNP 不同》。[第 266 篇《良态对数凹采样的次多项式查询复杂度》在译稿](paper_updates/translated/0266/)已译至第 5 节末，第 6 节从原稿第 1 行开始，未计入完成篇数。
 
 [统一术语表](paper_updates/glossary.tsv) · [检查和恢复](MAINTENANCE.md) · [已发布的版本](https://github.com/liyiliuxingyu/openai-math-chinese-translation/releases)
 
