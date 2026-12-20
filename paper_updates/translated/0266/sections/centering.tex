@@ -1,0 +1,311 @@
+\section{用于带噪均值的平稳流}
+\label{sec:centering}
+
+概率输运将条件均值转化为样本。现在我们构造与之互补的运算，即构造一个路径积分，使其分布为$N(u,s^2I_d)$，
+其中$s>0$预先指定。关键是将中心化的观测量$M_*-u$表示为矩阵的伴随散度。
+这个矩阵把服从分布$\xi_*$的位置与高斯动量耦合，同时保持二者的乘积分布。随后对动量方程积分即可产生带噪均值。
+这仍是一个精确的数学构造，其中的速度和理想初始分布都要在后面加以实现。
+
+沿用第~\ref{sec:preliminaries}至第~\ref{sec:divergence}节关于基本问题和插值的记号。
+于是$L=\lambda r$，$l=\lambda r^2\le1/2$，$M_0=u$，
+并且对称的一阶喷射满足$DM_\rho=\rho U_1$。固定
+\[
+ 0<R<1/2,\qquad b_*=(1-R^2)^{1/2},
+\]
+用星号表示在$\rho=b_*$处求值。正的平滑半径$R$使所有系数都保持光滑，尽管$F$本身仅为$C^2$函数。
+本节中$\rho$为高斯插值参数，新的平稳流将使用另一个时间变量$t$。
+
+\subsection{输运的雅可比矩阵与零端点}
+
+令$T_\rho=T_{\rho\to b_*}$表示式~\eqref{eq:transport}中从时刻$\rho$到时刻$b_*$的概率输运。
+给定终端位置$y$，定义
+\[
+ Y_\rho(y)=T_\rho^{-1}(y),\qquad
+ B_\rho(y)=DT_\rho(Y_\rho(y))=(DY_\rho(y))^{-1}.
+\]
+特别地，$Y_{b_*}(y)=y$。反向路径满足$Y_\rho'=-rM_\rho(Y_\rho)$及这一终端条件。
+它的空间雅可比矩阵$J_\rho=DY_\rho$满足
+\[
+ J_\rho'=-rDM_\rho(Y_\rho)J_\rho,\qquad J_{b_*}=I_d.
+\]
+对它的逆矩阵求导，便得到下式中所示的乘法次序：
+\begin{equation}\label{eq:backward-jacobian}
+ B_\rho'=rB_\rho DM_\rho(Y_\rho)
+         =r\rho B_\rho U_1(\rho,Y_\rho),\qquad B_0'=0.
+\end{equation}
+最后一个等式是精确的端点恒等式，并非渐近估计。还有$\|B_\rho\|_{\op}\le C$，
+因为$r\|DM_\rho\|_{\op}\le Cl$且时间区间的长度至多为一。下述估计既控制核的空间求导，
+也控制$B_\rho$的时间插值。
+
+\begin{lemma}[输运的导数]
+\label{lem:transport-derivatives}
+对每个固定的$k\ge1$，考虑如下的$k$阶空间导数：在$[0,b_*]$中任取两个时刻，对它们之间的输运减去恒等映射后求导。
+这些导数的所有非平凡二分范数都不超过
+\[
+ C_k lR^{-(k-1)}.
+\]
+对每个固定的$m\ge1$和固定的有限实数$p\ge1$，一致地对$0\le\rho\le b_*$有
+\[
+ \big\|\|B_\rho^{(m)}(y)\|_{\op}\big\|_{L^p(y\sim\xi_*)}
+ \le \polylog(d)\,l(1-\rho^2)^{-m}.
+\]
+其中的常数和多对数因子可依赖于固定的阶数和$p$，但不依赖于基本问题的中心或尺度。
+\end{lemma}
+
+\begin{proof}
+对输运方程关于起始位置求导。由 Gronwall 不等式可知，一阶导数有界，且有一个$O(l)$的界控制它与$I_d$之差。
+对于阶数$k>1$，链式法则中的各项均由速度的一个$j$阶导数和状态的若干导数组成，
+后者的阶数为$i_1,\ldots,i_j\ge1$，其中$i_1+\cdots+i_j=k$。
+由式~\eqref{eq:jets}，外层张量的每个二分范数至多为$C_j lR^{-(j-1)}$。逐个接上内层张量。
+每次接合都是一次单槽缩并，保留外层输出槽位和内层求导槽位，
+所以应用引理~\ref{lem:split-contraction}时不会带来维数因子。用常数控制状态的一阶导数，
+对状态的所有更高阶导数应用归纳假设。由于$l\le1$，因子$R^{-1}$的总指数至多为
+\[
+ (j-1)+\sum_{\nu=1}^j(i_\nu-1)=k-1,
+\]
+而且每个外力项都保留外层因子$l$。含未知的$k$阶状态导数的项是线性的，系数以$Cl$为界，该导数的初值为零。
+用 Gronwall 不等式即得断言。以区间长度的绝对值作同样论证，也适用于反向输运。
+
+为证第二个断言，记$C_\rho=rDM_\rho(Y_\rho)=r\rho U_1(\rho,Y_\rho)$，
+于是$B_\rho'=B_\rho C_\rho$。乘积法则将$B_\rho^{(m)}$表示为有序乘积的有限和。
+每个乘积由$B_\rho$和$k\ge1$个因子$C_\rho^{(j_1)},\ldots,C_\rho^{(j_k)}$组成，
+其中$j_1+\cdots+j_k=m-k$。由零阶喷射界及式~\eqref{eq:path-jet}可知，对每个固定的矩阶数都有
+\[
+ \big\|\|C_\rho^{(j)}\|_{\op}\big\|_{L^p}
+ \le \polylog(d)\,l(1-\rho^2)^{-j}.
+\]
+这里可以使用路径估计，因为输运的逆把$y\sim\xi_*$映到$Y_\rho(y)\sim\xi_\rho$。
+对每个乘积用 Hölder 不等式，所取矩阶数固定且充分大。
+利用$l^k\le l$和$(1-\rho^2)^{-(m-k)}\le(1-\rho^2)^{-m}$就得到所述较为宽松的指数。
+如有需要，低于一阶的矩可由$L^1$界得到。
+\end{proof}
+
+\subsection{中心化观测量的核}
+
+对矩阵场$K$，逐行定义其伴随散度为
+\[
+ (\nabla_{\xi_*}^*K)_i
+ =\sum_j\{-\partial_jK_{ij}+(\partial_jH_*)K_{ij}\}.
+\]
+所以，$\nabla_{\xi_*}^*K=h$是指$\E_{\xi_*}[h_i\phi]=\E_{\xi_*}\sum_jK_{ij}\partial_j\phi$对光滑紧支集标量检验函数$\phi$成立。
+我们希望在$h=M_*-u$时得到这个恒等式。
+
+这是一个 Stein 型分部积分恒等式。经典的坐标 Stein 核对于分布$\xi$所表示的观测量则是$y-\E_\xi y$。Courtade、Fathi 和 Pananjady 在谱隙假设下构造了这样的核~\citep[arXiv 第~2 版、定义~2.1 和定理~2.4]{courtade2019stein}。
+我们的观测量是$M_*-u$，由条件期望可知其均值为零。下面的输运公式给出它的一个特定的伴随散度表示以及逐点的导数界。
+求积时需要这些界，所引的存在性结论本身推不出它们。我们不要求$K$对称或为正。
+
+定义
+\begin{equation}\label{eq:stein-kernel}
+ K(y)^T=\int_0^{b_*}B_\rho(y)U_1(\rho,Y_\rho(y))\,d\rho
+       =\frac1r\int_0^{b_*}B_\rho'(y)\,\frac{d\rho}{\rho}.
+\end{equation}
+第一个积分给出了第二个式子中被积函数在零点处的定义，
+即$B_\rho'/(r\rho)=B_\rho U_1(\rho,Y_\rho)$能光滑地延拓到该处。这里的转置至关重要，
+因为伴随散度将作用在$K$的各行上，而位置的速度将用到$K^T$。
+
+\begin{lemma}[中心化核]
+\label{lem:centering-kernel}
+场$K$光滑且满足
+\[
+ \nabla_{\xi_*}^*K=M_*-u,\qquad \|K(y)\|_{\op}\le CL.
+\]
+对每个固定的$j\ge1$，$\nabla^jK$的每个非平凡二分范数都逐点以$C_jLR^{-j}$为界。
+\end{lemma}
+
+\begin{proof}
+固定输出坐标$i$和光滑紧支集标量函数$\phi$。随输运移动的检验函数$\phi\circ T_\rho$的物质导数为零，
+因为它沿每条概率输运路径都是常数。在随输运变化的分布下，对它与$M_{\rho,i}$的乘积的期望求导。
+引理~\ref{lem:material-identities}给出$\mathcal DM_\rho=\nabla_{\xi_\rho}^*U_1$，
+故由分部积分和链式法则可得
+\[
+ \frac{d}{d\rho}\E_{\xi_\rho}[M_{\rho,i}\,\phi\circ T_\rho]
+ =\E_{\xi_\rho}\sum_{j,k}(U_1)_{ik}(DT_\rho)_{jk}
+                                  (\partial_j\phi)\circ T_\rho.
+\]
+紧时间区间上的光滑输运和高斯尾界保证上述求导合法。也可以先截断检验函数，再对所得的恒等式取极限。
+将期望推前到$y\sim\xi_*$。由于$U_1$对称，其中$\partial_j\phi(y)$的系数为
+\[
+ \sum_k (U_1)_{ik}(\rho,Y_\rho(y))(B_\rho(y))_{jk}
+       =(B_\rho(y)U_1(\rho,Y_\rho(y)))_{ji}.
+\]
+终端期望是$\E_{\xi_*}[M_{*,i}\phi]$。
+在零点处，$M_0=u$且$(T_0)_\#\xi_0=\xi_*$，故初始期望是$u_i\E_{\xi_*}\phi$。
+将上列导数关于$\rho$积分，便证得
+\[
+ \E_{\xi_*}[(M_{*,i}-u_i)\phi]
+   =\E_{\xi_*}\sum_jK_{ij}\partial_j\phi.
+\]
+由此得到弱意义下的伴随散度恒等式，光滑性又使它逐点成立。
+
+现在证明各个界。由$\|B_\rho\|_{\op}\le C$和$\|U_1\|_{\op}\le CL$立即得到$\|K\|_{\op}\le CL$。
+对于正阶空间导数，将引理~\ref{lem:transport-derivatives}同时用于$DT_\rho$和$Y_\rho$。
+对$j$阶导数，$DT_\rho$的各二分范数都至多为$C_jlR^{-j}$。
+同样求$j$阶导数时，$U_1$的各二分范数至多为$C_jLR^{-j}$，见式~\eqref{eq:jets}。
+把这些场与$Y_\rho$复合时，如前一引理中那样，用单条边把链式法则中的每个张量接入。$Y_\rho$的一阶导数有界，
+阶数为$i>1$的导数代价为$C_i lR^{-(i-1)}$。乘积中每个$j$阶项的总代价都不超过$C_jLR^{-j}$，
+因为$l\le1$。每个因子都保有自由槽位，所以单次缩并界能保持每一种非平凡二分的估计。在长度至多为一的区间上积分即证得断言。
+由高斯条件积分以及$\rho\le b_*<1$上的光滑输运可知，各阶导数都光滑。这里没有使用未经平滑的原梯度的高阶导数。
+\end{proof}
+
+\subsection{平稳性与路径积分}
+
+下述动力系统是 Ma、Chen 和 Fox 的反对称矩阵构造~\citep[第~2.1 节、式~(3)、定理~1]{ma2015recipe}的一个特例。
+从输运得到的$K$使动量位移编码了$M_*-u$。我们直接证明完备性和不变性，
+因为仅对平稳密度作形式计算无法保证解在整个积分区间上存在。
+
+\begin{proposition}[由路径积分产生带噪均值]
+\label{prop:centering-law}
+给定$s>0$，设$(Y_0,G_0)$服从分布$\xi_*\otimes N(0,I_d)$，求解
+\begin{equation}\label{eq:centering-flow}
+ \dot Y_t=-K(Y_t)^TG_t/s,\qquad
+ \dot G_t=(M_*(Y_t)-u)/s.
+\end{equation}
+解在每个有限时刻都存在，且分布保持为$\xi_*\otimes N(0,I_d)$。特别地，
+\begin{equation}\label{eq:centering-output}
+ sG_0+\int_0^1M_*(Y_t)\,dt\ \stackrel{\mathrm{law}}=
+ u+sG,\qquad G\sim N(0,I_d).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+向量场$v$见式~\eqref{eq:centering-flow}，它是光滑的，故局部 Lipschitz。
+由$K$的界及$M_*$的全局 Lipschitz 界可知$|v(y,g)|\le C_{x,r,s}(1+|y|+|g|)$。
+因而由 Gronwall 不等式，解在正向或反向的有限时间内都不可能逃至无穷远。由局部唯一性得到完备的光滑流$\Phi_t$，
+其逆为$\Phi_{-t}$。这里仅需要局部 Lipschitz 连续性。由于含有因子$G$，
+联合向量场一般并不全局 Lipschitz。
+
+将乘积密度写为
+\[
+ p(y,g)=(2\pi)^{-d/2}\exp(-H_*(y)-|g|^2/2).
+\]
+分别对位置变量和动量变量求导，按关于核的引理中逐行计算的约定，得到
+\[
+ \operatorname{div}_y(pv_Y)
+   =\frac{p}{s}\sum_i g_i(\nabla_{\xi_*}^*K)_i
+   =\frac{p}{s}\,g\cdot(M_*-u),\qquad
+ \operatorname{div}_g(pv_G)
+   =-\frac{p}{s}\,g\cdot(M_*-u).
+\]
+所以$\operatorname{div}(pv)=0$。现在，由完备流的雅可比公式逐点得到
+\[
+ \frac{d}{dt}\{p(\Phi_t(z))\det D\Phi_t(z)\}
+   =\operatorname{div}(pv)(\Phi_t(z))\det D\Phi_t(z)=0.
+\]
+行列式的初值为一，并且始终为正。于是由变量代换即证得$\Phi_t$保持概率密度$p$。
+
+为便于以后求导，我们把同一抵消关系记为算子恒等式。相对于乘积分布，李导数为
+\begin{equation}\label{eq:centering-skew-operator}
+ \mathcal L=\nabla^*A\nabla,\qquad
+ A=\begin{pmatrix}0&K^T/s\\-K/s&0\end{pmatrix}.
+\end{equation}
+事实上，由反对称性可知二阶部分为零。一阶系数在位置分量上为$-K^Tg/s$，
+在动量分量上为$\nabla_{\xi_*}^*K/s=(M_*-u)/s$，
+正如式~\eqref{eq:centering-flow}所示。
+
+最后，在$[0,1]$上对动量方程积分，得到逐路径恒等式
+\[
+ sG_0+\int_0^1M_*(Y_t)\,dt=u+sG_1.
+\]
+由平稳性可知$G_1$服从标准高斯分布，这就证明了式~\eqref{eq:centering-output}。
+\end{proof}
+
+平稳性还使得$G_1$与$Y_1$独立。但这并不意味着$G_1$与初始锚点$(Y_0,G_0)$独立。
+精确均值$u=M_0$仍然出现在动量的变化速度中，并且该命题假设有来自$\xi_*$的理想样本。因此，
+该命题给出的是用作比较的构造，尚未得到预言机例程。
+第~\ref{sec:numerics}节将用有限次精确均值求值来表示这一构造的近似，
+第~\ref{sec:compiler}节将替换每一次这样的求值，包括对$M_0$的求值。上列输出本身无须再另加$u$。
+
+\subsection{平稳轨道上的导数}
+
+为了用高阶求积逼近路径积分，需要给出每一固定时刻的时间导数界。借助平稳性，可以在固定的乘积测度下证明这些界。
+下述引理把这一论证与核的具体选择分开，无须估计随机路径的上确界。
+
+\begin{lemma}[平稳流的时间导数]
+\label{lem:stationary-derivatives}
+固定$0<R\le1$。设$\R^n$上有一个光滑概率密度，其中$n\le Cd$，这个密度有高斯尾界，负对数为$H$。
+假设其黑塞矩阵有界，并且得分的每个正阶导数$\nabla^j\nabla H$的所有单槽二分范数都至多为$C_jR^{-(j-1)}$，
+其中$j\ge1$。所谓单槽二分，是指单独取一个张量槽位作为矩阵输入，其余所有槽位合在一起作为输出。
+设某个平稳自治流的李导数为$\mathcal L=\nabla^*A\nabla$，其中伴随算子相对于这一密度定义，$A$反对称，
+并且
+\[
+ |\nabla^jA|_{\text{单槽二分}}\le C_j\alpha R^{-j}
+ \quad(j\ge0)
+\]
+对每个单槽二分都成立。设$\phi_0$为光滑的标量值或向量值函数，并满足
+\[
+ |\nabla^j\phi_0|_F\le C_ja_0\sqrt d\,R^{-j}
+ \quad(j\ge1).
+\]
+假设所用的场及其各阶导数都至多呈多项式增长。则对每个固定的$k\ge1$，考虑沿平稳流的$k$阶时间导数，
+函数$\phi_0$的这个导数的均方根范数至多为
+\begin{equation}\label{eq:stationary-derivatives}
+ C_k a_0\sqrt d\,(\alpha R^{-2})^k.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+令$\phi_k=\mathcal L^k\phi_0$。我们将对$j\ge0$和$k\ge1$证明如下更强的估计：
+\begin{equation}\label{eq:stationary-spatial-induction}
+ \|\nabla^j\phi_k\|_{F,2}
+ \le C_{j,k}a_0\sqrt d\,\alpha^kR^{-(j+2k)}.
+\end{equation}
+当$k=0$时，仅对$j\ge1$假设同样的界，这就已经足够，因为在迭代中，先对$\phi_{k-1}$求导，再乘以$A$。
+下面所有$L^2$范数都相对于不变密度计算。
+
+令$V=A\nabla\phi_{k-1}$。由 Leibniz 法则及归纳假设，对每个$h\ge0$有
+\[
+ \|\nabla^h V\|_{F,2}
+ \le C_{h,k}a_0\sqrt d\,\alpha^k
+                         R^{-(h+1+2(k-1))}.
+\]
+要看出为何不出现维数因子，可在每个系数张量$\nabla^vA$中单独取出与$\phi_{k-1}$的梯度缩并的槽位。
+用其单槽二分的算子范数乘以另一个因子的 Frobenius 范数即可。把 Leibniz 展开中有限多项相加后，上述估计保持成立。
+
+现在将$j$个导数与$\phi_k=\nabla^*V$中的伴随散度交换次序。主项为$\nabla^*(\nabla^jV)$。
+由 Frobenius 范数估计式~\eqref{eq:divergence-l2}可知，
+其$L^2$范数以$\|\nabla^jV\|_{F,2}+\|\nabla^{j+1}V\|_{F,2}$的常数倍为界。
+这两项分别含有幂因子$R^{-(j+2k-1)}$和$R^{-(j+2k)}$。
+余下每个交换子都将得分的一个$v$阶导数（$1\le v\le j$）与$\nabla^{j-v}V$缩并。
+这里仍只需系数的单槽二分范数。因子$R^{-1}$的总指数为
+\[
+ (v-1)+(j-v+1+2(k-1))=j+2k-2.
+\]
+所有这些项都能用式~\eqref{eq:stationary-spatial-induction}控制，因为$0<R\le1$。
+这样就完成了归纳，其中也包括$j=0$在$k\ge1$时的情形。借助截断函数，利用高斯尾界和多项式增长可知各处分部积分均合法。
+
+沿自治系统的轨道，$k$阶时间导数作用在$\phi_0$上，所得结果为$\phi_k$在当前状态处的值。由平稳性，
+它在每个时刻的均方根范数都等于式~\eqref{eq:stationary-spatial-induction}取$j=0$时关于固定测度的范数。
+\end{proof}
+
+对式~\eqref{eq:centering-flow}，环境维数为$2d$，
+而式~\eqref{eq:centering-skew-operator}在取$\alpha=L/s$时满足引理中的系数界。
+乘积势函数为$H_*(y)+|g|^2/2$，其得分的导数界由式~\eqref{eq:jets}及高斯因子得到。
+对联合状态取$a_0=1$，因为它的一阶导数的 Frobenius 范数为$\sqrt{2d}$，而所有高阶导数均为零。
+对$M_*$取$a_0=L$。事实上，在式~\eqref{eq:jets}中单独取出任意一个求导槽位，
+就得到一个输入维数为$d$的矩阵，故从算子范数转到 Frobenius 范数至多损失因子$\sqrt d$。因此，
+在平稳状态下的每个时刻都有
+\[
+ \left\|\frac{d^k}{dt^k}(Y_t,G_t)\right\|_2
+       \le C_k\sqrt d\,((L/s)R^{-2})^k,\qquad
+ \left\|\frac{d^k}{dt^k}M_*(Y_t)\right\|_2
+       \le C_kL\sqrt d\,((L/s)R^{-2})^k.
+\]
+本构造中对半径选取的严格限制$0<R<1/2$满足上述抽象引理的假设$0<R\le1$。
+
+后面的迭代还需要一个初始位移估计。由条件期望和基本问题的 Poincaré 不等式得到
+\[
+ \E_{\xi_*}|M_*-u|^2
+ \le\E_\nu|f-u|^2\le CL^2d.
+\]
+在平稳状态下的每个时刻，$G_t$与$Y_t$独立，故
+\[
+ \E|K(Y_t)^TG_t|^2
+   =\E\|K(Y_t)\|_F^2\le CL^2d.
+\]
+对速度积分并应用 Minkowski 不等式，得到
+\begin{equation}\label{eq:centering-initial-displacement}
+ \|(Y_t,G_t)-(Y_0,G_0)\|_2
+ \le Ct(L/s)\sqrt d\le C(L/s)\sqrt d
+ \qquad(0\le t\le1).
+\end{equation}
+这些是在固定时刻对精确平稳流的均方根估计。它们给出了下一节用有限公式逼近其路径积分所用的导数界和初始误差界。
