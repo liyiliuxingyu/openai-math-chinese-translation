@@ -5,8 +5,9 @@
 | 节 | 译文源码 | 英文行号 |
 | --- | --- | --- |
 | 1 | [sections/01-introduction.tex](sections/01-introduction.tex) | 1–284 |
+| 2 | [sections/02-flags.tex](sections/02-flags.tex) | 1–917 |
 
-从第 2 节[《有限对数旗标与角路径》](../../original/0275/build/sections/02-flags.tex)第 1 行及首段续译。其余模块见 [progress.json](../../progress.json) 的 `draft.pending`。仅作临时试编时，在仓库根目录运行以下命令。脚本在临时目录中补入未译的英文模块，核对标签和文献编号后清理试样。此目录暂不提供独立编译的成品。
+从第 3 节[《展开包的分离》](../../original/0275/build/sections/03-separation.tex)第 1 行及首段续译。其余模块见 [progress.json](../../progress.json) 的 `draft.pending`。仅作临时试编时，在仓库根目录运行以下命令。脚本在临时目录中补入未译的英文模块，核对标签和文献编号后清理试样。此目录暂不提供独立编译的成品。
 
 ~~~sh
 python -c "import sys,json;sys.path.insert(0,'tools');import check;check.check_draft(json.load(open('paper_updates/progress.json',encoding='utf-8')))"
