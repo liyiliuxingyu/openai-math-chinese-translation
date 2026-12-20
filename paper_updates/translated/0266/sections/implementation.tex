@@ -1,0 +1,509 @@
+\section{嵌套条件均值的有限求值}
+\label{sec:compiler}
+
+设一个确定性数值公式要求在某一中心处计算条件均值，而这个中心又依赖于其他条件均值。在这里，即使是很精确的无偏估计也不好用：
+它的误差会改变下一个中心，于是必须在这一随机中心处分析下一次调用。我们的做法是给每一个算出的中心都加上一个指定的高斯随机向量。
+借助下层例程的一个平移恒等式，可把这一高斯随机向量吸收到例程的随机种子中。该恒等式恢复了在预定中心处调用例程时的分布，
+给定父公式的随机输入锚点后，这个中心就是固定的。
+
+我们先证明这一恒等式，再给出完整的有限递归构造，包括其终止性、每次执行的查询次数上限和分布误差。
+分析方面的输入是由精确条件均值组成的一族有限仿射公式。
+定理~\ref{thm:numerical-interface}给出了这些公式及其完整的数值构造。现在我们来实现这些公式，
+从而证明定理~\ref{thm:primitive}。
+
+\subsection{高斯中心噪声为何有用}
+
+尺度为$r>0$的带种子均值例程是一个可测的确定性映射$\mathsf Q(x;z_1,\ldots,z_m)\in\R^d$，
+它以中心$x\in\R^d$和$m$个种子槽位$z_j\in\R^d$为输入。它可以查询一个固定的预言机。
+称向量$v=(v_1,\ldots,v_m)\in\R^m$给出一个\emph{保持查询不变的平移}，
+如果对每个中心、位移及固定的种子列表，都有
+\begin{equation}\label{eq:mean-shift-warmup}
+ \mathsf Q(x+\Delta;z+v\otimes\Delta/r)=\mathsf Q(x;z),
+\end{equation}
+且两次计算发出的实际预言机查询完全相同。这里$(v\otimes a)_j=v_ja$。这是一个确定性恒等式，无须种子相互独立或服从高斯分布。
+
+\begin{lemma}[吸收中心的高斯位移]
+\label{lem:compiler-absorption}
+设$D_s>0$，并设$\mathsf Q$满足式~\eqref{eq:mean-shift-warmup}，其中$\|v\|_2\le D_s$。置
+\[
+ n=\frac r{2D_s},\qquad
+ P=\left(I_m-\frac{vv^T}{4D_s^2}\right)^{1/2}.
+\]
+给定确定的$x\in\R^d$，令$Z,G_1,\ldots,G_m$为$\R^d$中相互独立的标准高斯向量。
+那么，$\mathsf Q(x+nZ;(P\otimes I_d)G)$的输出与$\mathsf Q(x;G)$的输出具有完全相同的分布。
+\end{lemma}
+\begin{proof}
+$P$的特征值都在$[\sqrt3/2,1]$内。利用平移恒等式，第一个输出可改写为
+\[
+ \mathsf Q\left(x;PG-\frac{v\otimes Z}{2D_s}\right).
+\]
+对于作用于槽位空间的矩阵，我们略去与$I_d$的张量积。此式中的种子数组是中心高斯的，其槽位间的协方差矩阵为
+\[
+ PP^T+\frac{vv^T}{4D_s^2}=I_m.
+\]
+因此各槽位是相互独立的标准高斯向量。它们仍可能与$Z$相关。这无妨，因为改写后的调用是在确定的中心$x$处进行的。
+\end{proof}
+
+用$P$降低协方差是必不可少的。若直接使用未经修改的新种子，把带噪中心平移回去就会增加方差。有了$P$，
+中心噪声恰好补回了从种子中扣除的方差。下面的构造在每一层都保持上述确定性平移恒等式，从而可以递归运用这一论证。
+
+\subsection{数值输入与实现任务}
+
+沿用第~\ref{sec:preliminaries}节关于基本问题的记号：$g=\nabla F$，$\operatorname{Lip}(g)\le\lambda=\delta=d^{-e}$，$0<r\le1$，
+而$\nu_{x,r}$是式~\eqref{eq:primitive-law}中的分布。
+记$u_{x,r}=\E_{\nu_{x,r}}g(x+rZ)$、$L=\lambda r$、$l=\lambda r^2$以及$D(x)=\sqrt d+|g(x)|$。
+我们使用式~\eqref{eq:primitive-moments}中的一致矩界和引理~\ref{lem:coupling-smoothing}中的条件耦合法则。
+实现时只需对$g$求值。
+
+固定$K_0,t$，其取值如定理~\ref{thm:primitive}所述，并沿用以下数值参数：
+\[
+ R=\delta^t,\qquad b_*=(1-R^2)^{1/2},\qquad
+ \psi=\delta^{4t},\qquad J=K_0+2.
+\]
+定理~\ref{thm:numerical-interface}给出两个有限无环电路$\mathcal C_M$和$\mathcal C_S$，
+其中的节点都是精确条件均值。沿用该定理的记号，用$A$表示为中心的系数绝对值之和指定的正上界，用$A_f$表示输出的相应上界，
+用$D_0$表示均值依赖深度，用$c_1$表示扇出指数中的绝对常数。
+中心具有形式$x+r(\ell_i y+m_iG)+\sum_{j<i}a_{ij}u_{x_j,r_j}$，
+其中$r_i=r\tau_i$。所有这些标量数据都是给定数值参数的确定性函数，与中心、锚点及预言机回答无关。
+在构造平移和推算各量大小时，我们将使用电路定理中显式给出的系数界和尺度界。电路本身仅用作比较公式，并不额外提供运行时的预言机。
+
+对均值电路，传入的参数是父例程的$\sigma$。其底层的中心化流使用一次$s=\sigma/2$，
+所以输出的直接项为$(\sigma/2)G$。在指定的理想锚点分布下，其误差满足
+\[
+ W_2\bigl(\mathcal L(\mathcal C_M),N(u_{x,r},\sigma^2I_d/4)\bigr)
+ \le\polylog(d)\sigma\delta^JD(x).
+\]
+采样电路的输出直接项为$y/\rho_e$，其中$\rho_e=(1+\eta^2/4)^{-1/2}$，
+理想目标为$\nu_{x,r}*N(0,\eta^2I_d/4)$。
+这些数值结论要求锚点具有定理~\ref{thm:numerical-interface}指定的分布，并满足该定理中的大小假设。
+用到这些假设时再逐一验证。
+
+余下的任务是用有限次查询替换每个精确均值，同时保留足够的独立高斯噪声，以便使用吸收恒等式。下面的构造先给出每次执行的查询次数上限。
+随后的精度证明先在不准确的中心处利用逐路径稳定性，再在理想带噪中心处施行吸收，最后才用到单独进行一次子调用时的分布。
+
+\subsection{两个例程与两种不同的深度}
+
+我们构造均值例程$\mathsf M(x,r,\sigma;b,p)$，以$u_{x,r}+\sigma G$为目标，
+并构造采样例程$\mathsf S(x,r,\eta;b,p)$，以$Z+\eta G$为目标，
+其中$Z\sim\nu_{x,r}$与标准高斯向量$G$相互独立。顶层调用为$\mathsf S(x,r,1;1,K_0)$。
+下文中，可达调用是指从此调用派生的后代调用，包括顶层调用本身。第一个标号$b$记录大小条件
+\begin{equation}\label{eq:routine-sizes}
+ \max\{l,L/\sigma\}\le\polylog(d)\delta^b\quad(\mathsf M),
+ \qquad l/\eta\le\polylog(d)\delta^b\quad(\mathsf S),
+\end{equation}
+其中$R\le\eta\le1$。第二个标号$p$记录所要求的误差幂次。
+预期的误差分别为$\polylog(d)\sigma\delta^pD(x)$及$\polylog(d)\delta^pD(x)$。
+一个调用是终止调用当且仅当$p\le b$，当$p>b$时它是非终止调用。每个采样例程都预留最终噪声$\eta G/2$，
+在自身的查询中不用它。加入这一预留噪声之前，目标分布是$\nu_{x,r}*N(0,3\eta^2I_d/4)$。
+
+对非终止的采样调用，使用$\mathcal C_S$，取一个标准高斯向量作为位置锚点，
+另提供大小为$n=\eta/\sqrt2$的最终噪声，随后再加入预留噪声。对非终止的均值调用，
+将父例程的参数$\sigma$传给$\mathcal C_M$，并提供大小为$n=\sqrt3\sigma/2$的最终噪声。
+为获得其位置锚点，在相同的中心和尺度下调用$\mathsf S$，取$\eta=R/b_*$，再将该输出乘以$b_*$。
+这样的理想锚点恰好具有所需的分布，即$b_*Z+RN$的分布。动量锚点是一个独立的标准高斯向量。
+当$d$充分大时，$R/b_*\in[R,1]$，故提供锚点的调用具有容许的噪声参数。
+
+表达式中的依赖关系和例程调用起着不同的作用。例如，
+设某一父电路包含$E_f=a\,u_{x_2,r_2}$和$x_2=x+c\,u_{x_1,r_1}$。
+对$E_f$求值会调用两个新的均值例程：一个帮助提供$x_2$，另一个在这样提供的中心处调用。
+它们都是\emph{同一个父例程}的子例程。下一级例程从它们各自的内部电路开始。
+这两个嵌套的仿射表达式不会使父例程的精度标号连续损失两次。图~\ref{fig:two-depths}明确展示了这一区别。
+
+\input{figures/implementation-two-depths}
+
+
+为了对一个表达式求值，我们将其均值依赖关系展开为一棵不使用缓存的树，均值每出现一次，就连同为之提供中心的整棵子树一起复制一份。
+在表达式的任何一层，所有均值调用都是当前求值电路所属例程的直接子调用。
+
+标号为$(b,p)$的父例程按以下规则给子例程分配标号：
+\begin{equation}
+ \begin{array}{c|c}
+ \text{子例程的作用}&\text{子例程的标号}\\ \hline
+ \mathsf M\text{ 型父例程中 }E_f\text{ 的项}&(b+t,p)\\
+ \mathsf S\text{ 型父例程中 }E_f\text{ 的项}&(b,p)\\
+ \text{其他任一项或 }\mathsf M\text{ 的位置锚点}
+       &(b-10t,p-1/4).
+ \end{array}
+ \label{eq:compiler-labels}
+\end{equation}
+在最后一行，始终以父例程的标号为准，沿其表达式树向下时不逐层递减。
+
+\begin{lemma}[例程树的高度有界]
+\label{lem:compiler-height}
+从$(b,p)=(1,K_0)$出发，按式~\eqref{eq:compiler-labels}中的规则得到一棵有限例程树，
+其高度至多为常数$H=H(K_0,t)$。每个可达标号均满足$b>1/2$。
+\end{lemma}
+\begin{proof}
+在递减转移的次数达到$4K_0+1$之前，$b$的总损失小于$10t(4K_0+1)<1/4$，故$b>3/4$。
+一旦达到这么多次转移，便有$p\le K_0-(4K_0+1)/4<0$，从而必然终止。因此，
+任何分支上的这类转移都不能多于这个数目。递增转移使$b$增加$t$，而非终止调用满足$b<p\le K_0$。因此，
+递增转移的总次数可用$K_0,t$和已经有界的$b$的总降幅来界定。
+中性转移是从$\mathsf S$到$\mathsf M$的转移。要再有一次中性转移，必须先到达另一个$\mathsf S$，
+这只有通过一次递减转移才可能做到。这样中性转移的次数也有界，两个断言均得证。
+\end{proof}
+
+例程是其中心、标量参数、预言机及一个由$d$维种子槽位组成的有限有序列表的确定性函数。单独使用例程时，
+用相互独立的标准高斯向量填充这些槽位。此外，每个例程都将配备一个确定的标量系数向量$v$，每个槽位对应一个系数，满足
+\begin{equation}
+ \|v\|_2\le D_s,\qquad D_s:=\delta^{-t}.
+ \label{eq:shift-budget}
+\end{equation}
+对\emph{每个}固定的种子列表，将$x$改为$x+\Delta$并给种子加上$v\otimes\Delta/r$，
+都将保持每个实际查询点不变。$\mathsf M$的输出将保持不变，
+而$\mathsf S$的归一化输出将减少$\Delta/r$。这些是逐路径成立的性质，并不限于高斯种子。
+
+在每次调用内记$u=u_{x,r}$和$\nu=\nu_{x,r}$。对于终止调用，定义
+\begin{align*}
+ \mathsf M&=g(x+rZ)+\sigma G,\\
+ \mathsf S&=Z-rg(x+rZ)+(\sqrt3\eta/2)G_1+(\eta/2)G_2,
+\end{align*}
+其中各随机向量占用不同的种子槽位。$\mathsf S$中的最后一项是预留噪声。取$v=-1$作为$Z$所在槽位上的系数，
+在其余槽位取零，就证明了平移性质和$\|v\|_2=1$。
+
+
+
+\subsection{在带噪中心处对表达式求值}
+
+固定一个父电路及其锚点，把它的精确均值节点记为$M_i=u_{x_i,r_i}$。
+对每个表达式$E=b_0+\sum_i a_iM_i$，
+运算$\operatorname{Eval}(E,n)$要逼近的是该式的精确值加上一个独立的$N(0,n^2I_d)$噪声。
+每一项每出现一次，都为它、为提供其中心的计算以及为各个剩余噪声分配互不相交的种子块，且所有这些块均与锚点分开。于是，在单独调用时，
+给定锚点后，各项的种子块条件独立。
+
+假定子例程及其平移向量都已构造完毕，递归求值规则如下。对中心表达式取$A'=A$，在输出端取$A'=A_f$，
+并置$\sigma_i=n/(2A')$。对于尺度为$r_i=r\tau_i$的项，先对其中心表达式求值，所用噪声大小为
+\begin{equation}
+ n_i=\frac{r_i}{2D_s}.
+ \label{eq:compiler-center-noise}
+\end{equation}
+在这样提供的中心处运行子例程$\mathsf M$，尺度为$r_i$，噪声大小为$\sigma_i$，
+标号取自式~\eqref{eq:compiler-labels}。若其平移向量为$v_i$，
+则对其新取的种子块$G_i$施以下列槽位空间上的确定性变换：
+\begin{equation}
+ P_i=\left(I-\frac{v_iv_i^T}{4D_s^2}\right)^{1/2},
+ \qquad\text{并使用种子 }(P_i\otimes I_d)G_i.
+ \label{eq:compiler-seed-transform}
+\end{equation}
+记该例程的输出为$Q_i$。返回
+\begin{equation}
+ b_0+\sum_i a_iQ_i+
+ \left(n^2-\sum_i a_i^2\sigma_i^2\right)^{1/2}G_E,
+ \label{eq:compiler-eval}
+\end{equation}
+其中$G_E$占用单独的槽位。平方根有定义，因为
+\[
+ \sum_i a_i^2\sigma_i^2
+ \le\left(\sum_i|a_i|\right)^2\frac{n^2}{4(A')^2}
+ \le n^2/4.
+\]
+若没有任何项，则返回$b_0+nG_E$。均值节点的次序保证了表达式递归是有限的。在父例程的输出端使用上面指定的$n$值，
+对于$\mathsf S$再加入预留噪声。输入相关种子时，例程仍执行相同的确定性运算，规则不作任何更改。
+
+若所提供的中心是理想的$x_i+n_iZ$，由引理~\ref{lem:compiler-absorption}可知，
+该子调用具有它在$x_i$处单独调用时的分布。我们还需要构造平移向量并证明所提供的带噪中心是准确的。下面依此次序证明。
+
+\subsection{保持查询不变的平移与确定性上限}
+
+接下来证明引理~\ref{lem:compiler-absorption}所需的平移向量存在，
+且满足通用界\eqref{eq:shift-budget}。这也将验证定义中没有循环依赖，并且查询次数有确定性的上限。
+
+对非终止的$\mathsf S$，将其高斯位置锚点平移$-\rho_e\Delta/r$。对非终止的$\mathsf M$，
+我们要求位置锚点$y_*$平移$-\Delta/(b_*r)$，且动量锚点保持不变。为此，
+对提供锚点的$\mathsf S$调用施行其相应的平移，并把该调用的预留种子额外平移一个向量，
+即系数$-2R/b_*$乘以$\Delta/r$。通常的平移使其输出改变$-\Delta/r$。
+由于预留噪声的标准差为$R/(2b_*)$，额外的改变量为$-R^2\Delta/(b_*^2r)$。乘以$b_*$后，总改变量为
+\[
+ -\left(b_*+\frac{R^2}{b_*}\right)\frac{\Delta}{r}
+ =-\frac{\Delta}{b_*r}.
+\]
+这个额外使用的槽位不参与任何查询，所以保持了查询不变性。
+
+对于尺度为$r\tau_i$的项，这时所提供中心的直接部分改变$k_i\Delta$，其中
+\[
+ k_i=1-\ell_i\rho_e\quad(\mathsf S),
+ \qquad
+ k_i=1-\ell_i/b_*\quad(\mathsf M).
+\]
+这些系数满足$|k_i|/\tau_i\le C$。对$\mathsf S$，
+由$\rho_i\le\rho_e$得到$1-\rho_i\rho_e\le2(1-\rho_i)\le2\tau_i$。
+对$\mathsf M$，其两种可能的系数都满足
+\[
+ 0\le1-\rho_i\cos z/b_*
+ \le C(1-\rho_i)+Cz^2,
+\]
+当没有余弦因子时取$z=0$。这里用到了$1-\rho_i\le\tau_i$、$\tau_i\ge cR$以及$z^2/R\le C\delta^{7t}\to0$。
+
+将该子例程未经变换的种子块平移
+\begin{equation}
+ \frac{k_i}{\tau_i}P_i^{-1}v_i\otimes\frac{\Delta}{r}.
+ \label{eq:compiler-child-shift}
+\end{equation}
+若子例程满足式~\eqref{eq:shift-budget}，则$P_i$的最小特征值至少为$\sqrt3/2$，
+故$\|P_i^{-1}\|_{\op}\le2$。
+式~\eqref{eq:compiler-child-shift}引起的恰好是与中心位移$k_i\Delta$对应的子例程平移。
+让所有剩余噪声槽位保持不动。从叶表达式向上归纳可知，每个均值输出都不变，因而所提供中心的实际改变量恰为其直接项的改变量。
+所有查询均保持不变。父例程的最终直接项在$\mathsf M$中不变，
+改变量为$-\Delta/r$的则是$\mathsf S$的最终直接项。输出的变化正如所要求的那样。
+
+提供中心的子树与所调用的子例程占用互不相交的槽位。特别地，
+因子$k_i/\tau_i$在式~\eqref{eq:compiler-child-shift}中只乘在该子例程的平移量上，
+不乘在为它提供中心的各例程的平移量上。后者是同一父例程的其他直接子例程，其平移量在该父例程的总平移向量中只计一次。
+
+\begin{lemma}[构造的良定义性与查询次数上限]
+\label{lem:compiler-count}
+可以先选取$w>0$，使之仅依赖于$K_0,t$和固定的 Picard 迭代次数，再选取插值阶数，
+使整个构造对一切充分大的$d$都有良好定义。从顶层调用可达的每个例程都满足式~\eqref{eq:shift-budget}。
+它在每次执行中所用的种子槽位数和预言机查询次数之和至多为$\polylog(d)\delta^{-t}$。
+\end{lemma}
+\begin{proof}
+令$D_0$为定理~\ref{thm:numerical-interface}中的依赖深度界，令$F_0$为其中的直接扇出界。
+将一个电路展开为表达式树，至多需$(D_0+1)(1+F_0)^{D_0}$个节点。
+因此其大小为$\polylog(d)\delta^{-C_2w}$，其中$C_2$依赖于 Picard 迭代次数，
+但与$w$和插值阶数无关。这就控制了它的直接子调用次数以及它自身的锚点槽位和剩余噪声槽位的数目。
+沿着高度$H$（见引理~\ref{lem:compiler-height}）展开，
+得到$\polylog(d)\delta^{-C_3w}$个槽位和终止查询。插值阶数只改变这些界中的固定乘法常数，
+不改变$C_2$或$C_3$。
+
+终止调用的平移向量范数为$1$。假定子例程满足平移界，上述比值和逆矩阵范数均有界，
+因此父例程的平移向量范数至多为一个固定常数乘以下述量，即一加上其所有直接子例程的平移向量范数之和，其中包括提供锚点的调用。
+预留槽位的额外平移系数有界。即使锚点的通常平移与额外平移影响同一槽位，用三角不等式就够了。沿着固定的例程树高度迭代，
+就得到同样的界$\polylog(d)\delta^{-C_3w}$，必要时可增大$C_3$。
+
+取$w>0$使得
+\[
+ C_3w<t/2,\qquad w<t,\qquad c_1w<t,
+\]
+然后才选取定理~\ref{thm:numerical-interface}所需的固定插值阶数。对充分大的$d$，
+最后得到的平移界小于$D_s=\delta^{-t}$。这是有效的自底向上归纳：在父例程中使用每个子例程的逆变换之前，
+已先证明该子例程满足所需的界。计数的上界也至多为$\polylog(d)\delta^{-t}$。
+
+为明确参数的选取顺序，先固定 Picard 迭代次数，从而固定$D_0,H,C_3$，再固定$w$，最后固定插值阶数。
+通用标量$D_s$确定了每一处中心噪声的容许量。在计算任何平移向量之前，
+电路形状、标号、所要求的噪声和槽位数都已由这些标量参数确定。先算出子例程的平移向量，再计算它们的矩阵和父例程的平移向量。
+这个有限构造及计数都不涉及任何中心值、预言机回答、数值误差估计或假设\eqref{eq:routine-sizes}。
+只有终止例程才查询$g$，各查询一次。因此，这个界是每次执行的查询次数上限，并非期望查询次数的界。
+\end{proof}
+
+\subsection{终止调用的误差与尺度的传播}
+
+现在，有限构造及其查询次数上限已经确立，这与精度无关。接下来验证其终止误差以及数值估计所需的大小条件。
+
+\begin{lemma}[终止调用的精度]
+\label{lem:compiler-terminal}
+单独使用时，满足式~\eqref{eq:routine-sizes}的终止调用有
+\begin{align*}
+ W_2\bigl(\mathcal L(\mathsf M),N(u,\sigma^2I_d)\bigr)
+ &\le\polylog(d)\sigma\delta^pD(x),\\
+ W_2\bigl(\mathcal L(\mathsf S_{\rm pre}),
+          \nu_{x,r}*N(0,3\eta^2I_d/4)\bigr)
+ &\le\polylog(d)\delta^pD(x),
+\end{align*}
+其中$\mathsf S_{\rm pre}$表示加入预留噪声$\eta G_2/2$之前的输出。
+给两个分布加入同一个独立的预留噪声后，采样误差界仍成立。固定种子时，
+关于中心的 Lipschitz 常数至多为$\lambda$（对$\mathsf M$而言）及$r\lambda$（对$\mathsf S$而言）。
+\end{lemma}
+\begin{proof}
+对于标准高斯种子$Z$，由基本问题的矩界可得
+\[
+ \|g(x+rZ)-u\|_{L^2}
+ \le CL\bigl(\sqrt d+r|g(x)|\bigr)\le CLD(x).
+\]
+由于$L/\sigma\le\polylog(d)\delta^b$且$p\le b$，这一误差在均值误差的容许范围内。
+对所添加的高斯随机向量采用恒等耦合。
+
+令$z_0$为$\nu_{x,r}$的众数，故$z_0=-rg(x+rz_0)$。于是
+\[
+ \|Z-rg(x+rZ)-(Z+z_0)\|_{L^2}
+ \le l\|Z-z_0\|_{L^2}\le ClD(x).
+\]
+另有$W_2(N(z_0,I_d),\nu_{x,r})\le Cl\sqrt d$。
+应用引理~\ref{lem:convex-preliminaries}中的同步比较，
+取高斯势函数$H_0(z)=|z-z_0|^2/2$（收缩常数为$1$）和倾斜势函数$H(z)=|z|^2/2+F(x+rz)$。
+二者的梯度之差为$r[g(x+rz)-g(x+rz_0)]$，
+其$L^2(\nu_{x,r})$范数至多为$l\|Z-z_0\|_{L^2(\nu_{x,r})}\le Cl\sqrt d$。
+这样就证明了上述 Wasserstein 界，所用的恰好是该引理中$C^2$及黑塞矩阵有界的假设。加入同一组独立的比较噪声，
+便得采样误差界$ClD(x)\le\polylog(d)\eta\delta^bD(x)$。
+由于$\eta\le1$且$p\le b$，它不超过所要求的界。去掉$G_2$，就证明了加入预留噪声之前的断言。
+两个 Lipschitz 界直接来自上面列出的两个终止调用公式。
+\end{proof}
+
+\begin{lemma}[大小条件沿例程树向下传递]
+\label{lem:compiler-sizes}
+若顶层调用满足式~\eqref{eq:routine-sizes}，则在容许一个一致的多对数因子的意义下，
+每个后代调用在分配给它的标号下也都满足这一条件。在每个非终止电路中，
+\begin{equation}
+ \lambda A\le\polylog(d)\delta^{1/3}.
+ \label{eq:small-coefficients}
+\end{equation}
+对于表达式中的非最终项，若父例程为$\mathsf M$，则$\sigma_i\le C\sigma$，
+若父例程为$\mathsf S$，则$r\sigma_i\le C$。
+\end{lemma}
+\begin{proof}
+对于父例程$\mathsf M$的最终项，输出只用到尺度为$rR$的均值，所以$r_i=rR$，
+而$\sigma_i$是$\sigma$的固定正常数倍。
+因此，$L_i/\sigma_i$多出因子$R$，$l_i$多出因子$R^2$，从而可以使用标号$(b+t,p)$。
+对于父例程$\mathsf S$的最终项，$\sigma_i$是$\eta/r$的固定正常数倍。
+因此$L_i/\sigma_i\le Cl/\eta$且$l_i\le l$，从而可以保持标号不变。
+
+对于非最终项，令$r\tau_{\rm prev}$为当前正在为之提供中心的节点的尺度。无论该节点出现在哪一层，
+其表达式求值所用的噪声大小都为$r\tau_{\rm prev}/(2D_s)$。因而
+\[
+ \sigma_i=\frac{r\tau_{\rm prev}}{4D_sA},
+ \qquad
+ \frac{L_i}{\sigma_i}
+ \le \frac{CD_s\lambda A}{R}.
+\]
+由系数估计得到$\lambda A\le\polylog(d)\delta^{b-4t-c_1w}$，
+这里父例程为$\mathsf M$。对父例程$\mathsf S$，
+有$\lambda A=C_1l\le\polylog(d)\delta^b$，因为$\eta\le1$。
+利用$D_s/R=\delta^{-2t}$和$c_1w<t$所付出的代价小于容许的降幅$10t$，这里的降幅指$b$的减少量。
+另有$l_i\le l$。对于提供位置锚点的$\mathsf S$调用（其父例程是$\mathsf M$），
+有$l/\eta\le l/R$，这也在相同的容许范围之内。由例程树的高度有界，大小条件便得证。
+所有累积的固定因子和多对数因子合起来仍是一个多对数因子。
+
+因为$b>1/2$且$4t+c_1w<5t<1/6$，系数界推出式~\eqref{eq:small-coefficients}。
+最后，所指定的$A$的正上界中包含$r/\sigma$的一个固定倍数（父例程为$\mathsf M$时），
+故$\sigma_i\le r/(4D_sA)\le C\sigma$。对$\mathsf S$，
+由$A=C_1r^2$得$r\sigma_i\le1/(4C_1D_s)\le C$。
+\end{proof}
+
+\subsection{任意固定种子下的稳定性}
+
+\begin{lemma}[固定种子下的稳定性]
+\label{lem:compiler-lipschitz}
+对每个种子数组，包括含有相关性的数组或经过变换的数组，
+实现后的$\mathsf M$的输出作为$x$的函数，Lipschitz 常数至多为$\polylog(d)\lambda$，
+而归一化的$\mathsf S$输出的相应常数至多为$\polylog(d)r\lambda$。
+若把非终止例程$\mathsf M$的各锚点视为单独的输入，
+则其关于位置锚点的 Lipschitz 常数至多为$\polylog(d)L$。
+\end{lemma}
+\begin{proof}
+对例程树的高度作归纳，终止情形由引理~\ref{lem:compiler-terminal}给出。先将锚点固定。
+中心的直接项以$1$为关于$x$的 Lipschitz 常数，关于位置锚点的常数至多为$Cr$。
+提供中心的表达式把各子例程的输出组合起来，系数的绝对值之和至多为$A$。由子例程$\mathsf M$的界，
+先前所提供各中心的敏感度的贡献至多为$\polylog(d)\lambda A$乘以这些敏感度中的最大值。
+由式~\eqref{eq:small-coefficients}，这个因子很小。于是沿有界的表达式深度作归纳，
+可知各中心的敏感度至多为其直接项的敏感度的常数倍，这里还容许一个多对数因子。
+
+在最终表达式中，系数之和为$A_f$。固定锚点时，其直接项不依赖于中心。对$\mathsf M$，它也不依赖于位置锚点。
+因此该式对中心的敏感度至多为$\polylog(d)A_f\lambda$，
+而在$\mathsf M$中对位置锚点的敏感度至多为$\polylog(d)A_f\lambda r$。
+这些就是将锚点视为单独输入时所述的界。$\mathsf S$的高斯锚点的确与中心无关。$\mathsf M$的位置锚点由同一中心处的$\mathsf S$提供，
+由归纳假设，后者关于中心的 Lipschitz 常数为$\polylog(d)r\lambda$。
+其额外贡献至多为$\polylog(d)Lr\lambda=\polylog(d)L^2$，且$L^2\le\lambda$，
+这里用到了$r\le1$和$\lambda\le1$。所有种子变换都只依赖于标量参数，与$x$无关。
+证明只用到固定种子下的恒等式与 Lipschitz 界，无须种子独立。
+\end{proof}
+
+\subsection{单独调用的精度与基本问题定理}
+
+我们对例程树的高度作归纳，证明相应的分布保证。只有在这个阶段才假设例程的种子是相互独立的标准高斯向量。对一个子例程，
+只有在吸收恒等式恢复了它单独调用时的完整种子分布之后，才会用到这一假设。
+
+\begin{proposition}[实现后的例程的精度]
+\label{prop:compiler-accuracy}
+对从顶层标号到达的每次调用，单独使用的例程满足
+\begin{align*}
+ W_2(\mathcal L(\mathsf M),N(u,\sigma^2I_d))
+ &\le\polylog(d)\sigma\delta^pD(x),\\
+ W_2\bigl(\mathcal L(\mathsf S_{\rm pre}),
+       \nu_{x,r}*N(0,3\eta^2I_d/4)\bigr)
+ &\le\polylog(d)\delta^pD(x),
+\end{align*}
+其中$\mathsf S_{\rm pre}$表示加入预留噪声之前的输出。给两个分布都加入预留噪声之后，后一界仍成立，且有
+\[
+ \|\mathcal L(\mathsf S)-\nu_{x,r}*N(0,\eta^2I_d)\|_{\TV}
+ \le\polylog(d)\frac{\delta^pD(x)}{\eta}.
+\]
+\end{proposition}
+
+\begin{proof}
+终止情形就是引理~\ref{lem:compiler-terminal}。下文所有随机变量都有有限的二阶矩：
+实际算法是仿射映射和全局 Lipschitz 的预言机求值的有限次复合，而理想的倾斜随机变量满足基本问题的矩界。因此，
+所有$W_2$比较都有定义。
+
+对于非终止的$\mathsf M$，先将由$\mathsf S$近似产生的位置锚点与一个理想锚点耦合，
+使该耦合与其余所有种子块相互独立。子例程的标号为$(b-10t,p-1/4)$。
+由归纳假设和引理~\ref{lem:compiler-lipschitz}，替换这个锚点的代价至多为
+\[
+ \polylog(d)L\delta^{p-1/4}D(x).
+\]
+除以均值误差单位$\sigma\delta^pD(x)$后，代价至多为$\polylog(d)\delta^{b-1/4}$，
+从而当$d$很大时有界。现在可以假定位置锚点具有$b_*Z+RN$的分布，
+其中$Z\sim\nu_{x,r}$且$N$为标准高斯向量，动量锚点是一个独立的标准高斯向量。
+这恰好是定理~\ref{thm:numerical-interface}中的输入分布。
+
+令$x_i$为在这些锚点下确定性的精确均值电路的各个中心，并置$D_i=\sqrt d+|g(x_i)|$。它们关于锚点的均方根满足
+\begin{equation}
+ \max_i\|D_i\|_{L^2}\le\polylog(d)D(x).
+ \label{eq:compiler-center-moments}
+\end{equation}
+事实上，位置锚点和动量锚点的均方根都至多为$CD(x)$。
+利用$|g(x_i)|\le|g(x)|+\lambda|x_i-x|$和电路的直接项。
+先前中心处的一个基本问题的精确均值的大小至多为$CD_j$。在这个对各均方根的最大值进行的递推中，
+这些均值的贡献至多为$C\lambda A$乘以此前的最大值。由式~\eqref{eq:small-coefficients}，
+这一因子很小。直接项的代价至多为$CD(x)$。
+按节点次序归纳即可证明式~\eqref{eq:compiler-center-moments}，无须在期望内取最大值。
+
+以锚点为条件。对于表达式$E$，用$\epsilon_E$表示如下的$W_2$误差：
+将$\operatorname{Eval}(E,n)$与该表达式的确定性精确值加上$N(0,n^2I_d)$噪声所得的量进行比较。
+将为其第$i$项提供的中心与$x_i+n_iZ$耦合，使误差达到相应的条件$W_2$误差$\epsilon_{E_i}$。
+在这两个中心处使用相同的经变换的子例程种子，种子的抽取与此耦合独立。由固定种子下的 Lipschitz 界，
+代价至多为$\polylog(d)\lambda\epsilon_{E_i}$。在理想带噪中心处，
+由引理~\ref{lem:compiler-absorption}可知子例程的分布就是在$x_i$处单独调用它时的分布。
+因此归纳假设给出的额外误差为$\polylog(d)\sigma_i\delta^{p_i}D_i$。
+
+各项每次出现时用到的种子块彼此不相交，因此给定锚点后，其输出条件独立。通过乘积耦合，把它们与加噪后相互独立的精确均值作比较。
+再合并式~\eqref{eq:compiler-eval}中的独立剩余项，理想的和的协方差恰为$n^2I_d$。于是得到
+\begin{equation}
+ \epsilon_E\le\sum_i|a_i|
+ \left[\polylog(d)\lambda\epsilon_{E_i}
+       +\polylog(d)\sigma_i\delta^{p_i}D_i\right].
+ \label{eq:compiler-error-recursion}
+\end{equation}
+注意这一论证的次序：对于所提供的不准确的中心，只用逐路径稳定性。只有在吸收了高斯噪声后才用到单独调用的精度。
+我们没有断言实际算法的中间状态具有理想输入分布。
+
+关于锚点取均方根，并沿有限表达式树展开式~\eqref{eq:compiler-error-recursion}。在根部，
+直接子例程有$p_i=p$，且
+\[
+ \sum_i|a_i|\sigma_i
+ \le A_f\frac{n}{2A_f}=n/2.
+\]
+因此它们的固有误差在所要求的容许范围内。在第$j\ge2$层，系数绝对值之和与 Lipschitz 因子合起来的贡献至多为
+\[
+ A_f\bigl(\polylog(d)\lambda A\bigr)^{j-1}.
+\]
+所有这样的子例程的精度标号都只损失一次，即$p_i=p-1/4$，并不在表达式的每一层都损失一次。
+它们的噪声单位至多为$C\sigma$（父例程为$\mathsf M$时）或$C/r$（父例程为$\mathsf S$时），
+见引理~\ref{lem:compiler-sizes}。这些单位分别与$A_f=C_1$或$C_1r$结合。
+仅第一个因子$\polylog(d)\lambda A\le\polylog(d)\delta^{1/3}$就足以抵消$\delta^{-1/4}$的损失，
+还剩下正幂因子$\delta^{1/12}$。表达式深度有界，故可将后续所有层及多对数因子的贡献相加。
+叶节点处仿射表达式的误差为零。由此证明了所需的最终求值误差界。
+
+给定锚点后，理想的最终求值结果是相应的确定性精确均值电路的值加上一个具有所指定的固定协方差的高斯随机向量。
+因此可以取其噪声与锚点独立。根据引理~\ref{lem:compiler-sizes}，
+可应用定理~\ref{thm:numerical-interface}。
+该定理将理想均值电路与$N(u,\sigma^2I_d/4)$比较，
+将理想采样电路与$\nu_{x,r}*N(0,\eta^2I_d/4)$比较，
+误差分别为$\polylog(d)\sigma\delta^JD(x)$和$\polylog(d)\delta^JD(x)$。
+由于$J=K_0+2$且$p\le K_0$，两个误差均满足所要求的界。在每次比较中，对独立的求值噪声采用恒等耦合。
+对$\mathsf M$，该噪声的方差$3\sigma^2/4$使高斯目标的方差从$\sigma^2/4$增至$\sigma^2$。
+对$\mathsf S$，其方差$\eta^2/2$使高斯卷积的方差从$\eta^2/4$增至$3\eta^2/4$。
+这就完成了单独调用时的归纳论证。加入共同的预留噪声保持了$W_2$界，再以其标准差$\eta/2$作高斯平滑，
+由式~\eqref{eq:gaussian-smoothing}即得所述的全变差界。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:primitive}的证明]采用顶层$\mathsf S$调用，
+取$(b,p,\eta)=(1,K_0,1)$。由于$l=\delta r^2\le\delta$，其大小条件以常数$1$成立。
+由命题~\ref{prop:compiler-accuracy}，
+相对于目标分布，$W_2$误差和全变差误差均至多为$\polylog(d)\delta^{K_0}D(x)$，
+这里的目标分布为$\nu_{x,r}*N(0,I_d)$，并且该界关于$x$及$0<r\le1$一致。
+由引理~\ref{lem:compiler-count}，每次执行至多需$\polylog(d)\delta^{-t}$次求值，
+所求值的函数为$g$。输出具有形式$X_{\rm pre}+G/2$，
+其中预留的标准高斯向量$G$独立于$X_{\rm pre}$及所有查询。
+由命题~\ref{prop:compiler-accuracy}中关于加入预留噪声之前的结论，
+得到$W_2(\mathcal L(X_{\rm pre}),\nu_{x,r}*N(0,3I_d/4))
+\le\polylog(d)\delta^{K_0}D(x)$。精确均值和用于数值比较的分布都只用来分析这一有限算法，
+其预言机运算只有终止调用中的求值。
+\end{proof}
