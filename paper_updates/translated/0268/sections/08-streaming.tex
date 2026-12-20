@@ -1,0 +1,176 @@
+\section{当前状态的递推式与流式学习界}
+\label{sec:streaming-consequences}
+
+现在通过两种针对当前状态的迭代，完成高斯行列式检验和距离分档检验在流式学习中的应用。
+这两种迭代在整个数据流上始终使用同一个独立辅助矩阵。它们都以当前补齐后的状态为条件，在所得条件实验中应用完整的有界先验分块界，
+此后才对状态的各个取值求平均。因而，在推导信息量上界时，始终不会将两个可能都是无穷大的条件总相关量平均值相减。
+
+\subsection{高斯副本法中的时钟}
+
+\begin{proposition}[高斯副本的当前状态迭代]
+\label{prop:gaussian-streaming}
+设 $M(d)=o(d^2)$ 取非负整数值，且 $0<\epsilon(d)\le1/10$。
+若定义~\ref{def:streaming-model} 中的学习器在均匀先验下按角距离衡量的成功概率至少为 $3/5$，则有
+\[
+ T(d)\ge c\,d\log(1/\epsilon(d))
+\]
+其中 $c>0$ 是绝对常数，且 $d$ 充分大。维数的阈值可以依赖于存储量序列。
+\end{proposition}
+
+\begin{proof}
+用引理~\ref{lem:padding} 的第一步选取一个固定共享种子后的条件实验，使其成功概率至少为 $3/5$，
+再对它作 Borel 替换。其初始化独立于信号及所有行，转移和输出所用的新随机性仍保留在核中。这一选取利用原来的联合可测实验，
+无须有一个联合可测的 Borel 替换族。
+
+置 $\beta=\log(1/\epsilon)$。若 $T>d\beta$，则结论立即成立。在其余情形下，
+由引理~\ref{lem:padding} 和引理~\ref{lem:early-clock} 得到补齐后的状态，各状态的熵至多为
+\begin{equation}\label{eq:gaussian-clock-width}
+ h_T=M\log2+\log(T+2)=o(d^2),
+ \qquad \beta=o(d),\qquad T=o(d^2).
+\end{equation}
+令
+\[
+ k=2\lfloor d/16\rfloor,\qquad t=k+1,\qquad
+ \ell=4k,\qquad n=\lceil T/k\rceil.
+\]
+追加一些不使用的新样本，使补齐后的数据流共有 $n$ 个完整的块。用 $V_i$ 表示第 $i$ 块结束时补齐后的状态，
+其中 $V_0$ 是独立于数据的补齐后的初始状态。后者包括可能在零时刻作出的停止决定。
+只抽取一个 $\ell\times d$ 标准高斯矩阵 $B$，使它独立于选定的整个学习器实验和全部追加行，并置 $Z=BS$。
+
+考虑概率为正的取值 $V_i=v$，并置 $p_v=\Prob\{V_i=v\}$。
+由引理~\ref{lem:conditional-priors}，其条件信号分布有一个 Borel 密度 $f_v$，满足
+\[
+ f_v\le L_v:=1/p_v
+ \quad\hbox{相对于 }\sigma_d,\qquad
+ \sum_v p_v\log L_v=H(V_i).
+\]
+下一块的矩阵独立于二元组 $(S,V_i)$，因为该状态只用到信号、已经处理的各行及学习器的随机性，而新的各行是新抽取的。
+给定 $v$，下一状态由一个以新矩阵 $A$ 及其精确标签 $AS$ 为输入的有限值核给出。
+辅助矩阵 $B$ 仍然独立于由条件信号、块和消息构成的整个实验。
+因此可以应用定理~\ref{thm:gaussian-block}，其中取 $L=L_v$，消息为 $V_{i+1}$。
+
+先在每个 $v$ 处应用上述数值界，然后再取平均。由 $x\mapsto\log(2+x)$ 的凹性及熵界得
+\begin{align}
+ I(S;V_{i+1}\mid V_i,B,Z)
+ &\le \frac{H(V_{i+1}\mid V_i)}{t}
+      +Cd+C\sum_vp_v\log(2+\log L_v) \notag\\
+ &\le \frac{h_T}{t}+Cd+C\log(2+H(V_i)) \notag\\
+ &\le \frac{h_T}{t}+Cd+C\log(2+h_T).
+ \label{eq:gaussian-current-step}
+\end{align}
+分块定理已表明，每次在给定条件下应用时，先验密度都有界，条件副本总相关量都有限。
+由于 $t\asymp d$ 且 $h_T=o(d^2)$，最后一行至多为 $C_1d$，
+这对一切充分大的 $d$ 都以同一个绝对常数 $C_1$ 成立。
+
+记 $\mathcal I(V)=I(S;V\mid B,Z)$。由链式法则和数据处理不等式得
+\[
+ \mathcal I(V_{i+1})
+ \le \mathcal I(V_i)+I(S;V_{i+1}\mid V_i,B,Z).
+\]
+这里 $\mathcal I(V_0)=0$，因为初始化和零时刻的决定独立于 $(S,B,Z)$。
+迭代式~\eqref{eq:gaussian-current-step} 得
+\begin{equation}\label{eq:gaussian-information-clock}
+ \mathcal I(V_n)\le C_1dn.
+\end{equation}
+
+辅助行数满足 $\ell=8\lfloor d/16\rfloor\le d/2$。
+延后的输出由以 $V_n$ 为输入、利用新随机性的核给出，所以由式~\eqref{eq:endpoint-gaussian} 得
+\begin{equation}\label{eq:gaussian-streaming-endpoint}
+ \mathcal I(V_n)\ge
+ \tfrac12(d-\ell-1)\log\frac1{5\epsilon}-\log2
+ \ge c_1d\beta
+\end{equation}
+其中 $d$ 充分大。引理~\ref{lem:raw-sample-bound} 还给出 $T>\lfloor d/2\rfloor$。
+特别地，$T>0$，且当 $d\ge32$ 时，不等式 $k\ge d/16$ 给出如下显式的时钟比较
+\[
+ dn\le d(T/k+1)\le16T+d\le18T.
+\]
+将此式与式~\eqref{eq:gaussian-information-clock} 和式~\eqref{eq:gaussian-streaming-endpoint} 结合即证命题。
+\end{proof}
+
+\subsection{距离分档法中的时钟}
+
+\begin{proposition}[距离分档的当前状态迭代]
+\label{prop:distance-streaming}
+在定理~\ref{thm:streaming} 的假设下，
+距离分档的分块估计式~\eqref{eq:distance-block} 同样给出 $T(d)\ge c\,d\log(1/\epsilon(d))$，
+其中 $c>0$ 为绝对常数，且 $d$ 充分大。
+\end{proposition}
+
+\begin{proof}
+在引理~\ref{lem:padding} 中取 $p=2/3$ 和 $p'=3/5$。它先用原来的联合可测实验固定一个共享种子，
+再在该条件实验中选取 Borel 版本，并固定其中独立的初始化和其余的新随机性。
+这样就得到了基于状态的确定性 Borel 规则及一个输出，其均匀先验下的成功概率至少为 $3/5$。停止后补齐，并延后这一输出。
+最终输出是带标记的最终状态的函数。
+
+对这一方法，保留如下便于使用的时钟界
+\begin{equation}\label{eq:distance-clock-width}
+ \mathfrak m_T=M\log2+\log(T+3).
+\end{equation}
+事实上，引理~\ref{lem:padding} 中的精确计数为 $(T+2)2^M$，
+所以补齐后的每个状态的熵至多为 $h_T\le\mathfrak m_T$。取
+\[
+ k=\lfloor d/16\rfloor,\qquad q=\lfloor d/8\rfloor,\qquad
+ p=\lfloor d/2\rfloor,\qquad n=\lceil T/k\rceil,
+\]
+并追加不使用的新行直至补齐最后一块。用 $V_0,\ldots,V_n$ 表示各块末的状态，
+序列的起点是与数据独立的带标记初始状态。抽取一个 $p\times d$ 标准高斯矩阵 $B$，
+使之独立于整个确定性学习器实验和所有行。它只用于分析。
+置 $Z=BS$ 及 $\mathcal D(V)=I(S;V\mid B,Z)$。
+
+对于从 $V$ 到 $W$ 的一个块，以概率为正的状态值 $v$ 为条件，记其概率为 $p_v>0$。
+由引理~\ref{lem:conditional-priors}，条件信号密度以 $\exp(b_v)$ 为上界，
+其中 $b_v=\log(1/p_v)$。下一个标准高斯矩阵 $A$ 独立于 $(S,V)$，
+块末状态是 $(v,A,AS)$ 的函数，且 $B$ 仍独立于整个条件实验。
+在定理~\ref{thm:distance-block} 中先固定该 $v$，然后取平均。
+由于 $\sum_vp_vb_v=H(V)$，故
+\begin{align}
+ I(S;W\mid V,B,Z)
+ &\le \frac{H(W\mid V)}q+C\left(d+\frac{H(V)}d\right) \notag\\
+ &\le C_2\left(d+\frac{\mathfrak m_T}{d}\right).
+ \label{eq:distance-current-step}
+\end{align}
+最后一个不等式用到了 $q\ge d/16$，这对充分大的 $d$ 成立。在这一计算中，
+先验代价 $b_v/d$ 以线性方式取平均，无须保留全部历史。
+由链式法则得 $\mathcal D(W)-\mathcal D(V)\le I(S;W\mid V,B,Z)$，
+且 $\mathcal D(V_0)=0$。所以
+\begin{equation}\label{eq:distance-information-clock}
+ \mathcal D(V_n)\le C_2 n\left(d+\frac{\mathfrak m_T}{d}\right).
+\end{equation}
+
+对于恰为 $p=\lfloor d/2\rfloor$ 的辅助行数，独立的残差球面终点估计式~\eqref{eq:endpoint-bins} 给出
+\begin{equation}\label{eq:distance-streaming-endpoint}
+ \mathcal D(V_n)\ge
+ \tfrac12(d-p-1)\log\frac1{4\epsilon}-\log2
+ \ge c_2d\beta,\qquad \beta=\log(1/\epsilon),
+\end{equation}
+其中 $d$ 充分大。这里使用的是距离分档法中的直接半径估计 $90/d$ 和质量至少为 $1/2$ 的事件。
+引理~\ref{lem:raw-sample-bound} 中相应的原始数据界还给出了 $T>\lfloor d/2\rfloor$，
+这等价于 $T>d/2$，因为 $T$ 是整数。该引理中的零行实验的残差半径为一。
+
+若 $T\ge d\beta$，则所述下界立即成立。否则，
+由 $\mathcal D(V_n)\le H(V_n)\le\mathfrak m_T$ 及式~\eqref{eq:distance-streaming-endpoint} 得时钟不等式
+\[
+ c_2d\beta\le M\log2+\log(T+3)
+ \le M\log2+\log(d\beta+3).
+\]
+由于 $d\beta+3\le(d+3)(\beta+1)$ 且 $\log(1+\beta)\le\beta$，对充分大的 $d$，由此可得
+\begin{equation}\label{eq:distance-short-clock}
+ \beta\le \frac{C(M+\log d+1)}d=o(d).
+\end{equation}
+所以 $T<d\beta=o(d^2)$ 且 $\mathfrak m_T=o(d^2)$。
+因而式~\eqref{eq:distance-information-clock} 的右端至多为 $C_3nd$。
+当 $d\ge32$ 时，$k\ge d/32$，又由 $T>d/2$ 得
+\[
+ dn\le32T+d\le34T.
+\]
+将由此得到的上界 $\mathcal D(V_n)\le C_4T$ 与式~\eqref{eq:distance-streaming-endpoint} 比较即证命题。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:streaming} 的证明]定理假设的均匀先验下的成功概率 $2/3$ 不低于 $3/5$ 这一要求，
+该要求见命题~\ref{prop:gaussian-streaming}，故定理得证。
+命题~\ref{prop:distance-streaming} 利用线性的熵代价给出了第二种证明。后面几节还给出三种证明，
+即命题~\ref{haar:streaming} 中以当前状态为条件的 Haar 论证，
+以及命题~\ref{syn:streaming} 和定理~\ref{inc:precision} 中以全部历史为条件的合成投影论证和关联论证。
+每种证明都使用同一个学习器模型，同时各自采用不同的辅助分布、条件实验和时钟估计。
+\end{proof}

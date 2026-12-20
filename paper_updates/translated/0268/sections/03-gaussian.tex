@@ -1,0 +1,230 @@
+\section{消去仿射体积的高斯检验}
+\label{sec:gaussian}
+
+我们来证明定理~\ref{thm:gaussian-block}。
+固定其中的维数 $k=m=2\lfloor d/16\rfloor$、$t=m+1$ 和 $\ell=4k$，
+并设 $p=f\sigma_d$，其中 $0\le f\le L$。抽取分块数据 $(A,Y)$，这里 $Y=AS$，
+然后以这些数据为条件，抽取 $t$ 个独立的后验副本。用 $Q$ 表示各副本与 $A$ 的联合分布，
+用 $D,F,J$ 分别表示它们的差分矩阵、差向量张成的空间和仿射体积，
+见式~\eqref{eq:equal-label-geometry}。
+
+对充分大的 $d$，有 $k+m\le d-2$。应用推论~\ref{cor:replica-likelihood}，其中取
+\[
+ c=(2\pi)^{-km/2},\qquad
+ R(d\mathbf s,dA)=p^{\otimes t}(d\mathbf s)\gamma_{k,d}^{F}(dA).
+\]
+所求值的密度采用定理~\ref{thm:equal-label-measure} 给出的共同精确版本。
+若 $K$ 是各副本的总相关量，则引理~\ref{lem:replica-logs} 给出
+\begin{equation}\label{eq:gaussian-correlation-upper}
+ K\le\log c-k\E_Q\log J-m\E_Q\log p_A(Y)<\infty.
+\end{equation}
+可能很大的项是 $J$ 的对数的相反数。我们将从一个由投影后的副本确定的检验函数中恢复这一项。将它消去后，只剩下两个等标签投影密度之间的比较。
+
+\subsection{投影后的可观测检验}
+
+设 $B$ 是具有 $\ell$ 行的独立矩阵，见定理~\ref{thm:gaussian-block}，
+置 $U_i=BS_i$。投影后的元组确定了
+\[
+ BD=[U_2-U_1,\ldots,U_t-U_1].
+\]
+在它满秩这一几乎必然的情形下，选取一个 $k\times\ell$ 矩阵 $C_0$，
+使其各行在 $BD$ 的列空间的正交补中构成标准正交组，并使它是 $BD$ 的可测函数。将标准基投影，
+按顺序选取最先能使 Gram--Schmidt 正交化成功的向量，就给出了这样的规则。由于 $\ell-m=3k$，
+有足够的维数容纳这些行。在秩不足处任意定义该选择函数。置
+\[
+ \widetilde A=C_0B.
+\]
+从 $(B,U_1,\ldots,U_t)$ 可知这一矩阵，
+且它对每个副本都满足 $\widetilde A S_i=C_0U_1$。它提供了一个可观测的等标签似然，
+可用来与式~\eqref{eq:gaussian-correlation-upper} 中的实际似然作比较。
+
+\begin{lemma}[投影似然检验]
+\label{lem:gaussian-test}
+设 $G$ 是一个 $\ell\times m$ 的标准高斯矩阵，置
+\[
+ Z_{k,m}=\E\det(G^{\mathsf T}G)^{-k/2}.
+\]
+该常数有限且为正。考虑下述非负函数
+\begin{equation}\label{eq:gaussian-projected-test}
+ \Lambda(B,U_1,\ldots,U_t)
+ =\frac{c}{Z_{k,m}}
+  \det((BD)^{\mathsf T}(BD))^{-k/2}
+  p_{C_0B}(C_0U_1)^{-m},
+\end{equation}
+并在零测例外集上将其值取为零。在抽取 $B$ 并将相互独立且服从 $p$ 分布的各信号投影所得的分布下，该函数的期望为一。
+给定副本元组及其原来的矩阵 $A$，$\widetilde A$ 的分布为 $\gamma_{k,d}^{F}$，
+这一分布只依赖于元组。若 $K'$ 是各副本投影后的总相关量，则
+\begin{equation}\label{eq:gaussian-correlation-loss}
+ K-K'\le Ckm+
+ m\E\!\left[\log p_{\widetilde A}(\widetilde A S_1)-\log p_A(Y)\right].
+\end{equation}
+上式中的每个对数都绝对可积。
+\end{lemma}
+
+\begin{proof}
+对固定的满秩元组，写成 $D=ET$，其中 $E$ 的各列构成 $F$ 的一组标准正交基，且 $T$ 可逆。于是 $G=BE$ 是标准高斯矩阵，并且
+\[
+ \det((BD)^{\mathsf T}(BD))
+ =J^2\det(G^{\mathsf T}G).
+\]
+矩阵 $B$ 在 $F^\perp$ 上的作用与 $G$ 独立。给定 $G$ 及该元组后，$C_0$ 固定，其各行构成标准正交组，
+且 $C_0BE=0$。所以 $\widetilde A=C_0B$ 的分布为 $\gamma_{k,d}^{F}$，
+且在给定元组后独立于 $G$。由于 $B$ 与副本实验独立，进一步给定原来的 $A$ 后，这一分布仍然不变。
+由 $(B,U_1,\ldots,U_t)$ 可以观测到这一检验函数，
+因为它们确定了 $C_0$、$C_0B$ 以及代入的标签 $C_0U_1$。
+定理~\ref{thm:equal-label-measure} 中的共同密度版本使最后一个因子可测，
+且在独立元组的参照分布下几乎必然有限并为正。副本元组的分布相对于该参照分布在元组上的边缘分布绝对连续，所以同一断言对副本也成立。
+
+在独立信号的参照分布下，先对因子 $\det(G^{\mathsf T}G)^{-k/2}$ 积分。它的贡献为 $Z_{k,m}$。余下的期望为
+\[
+ \int cJ^{-k}p_{\widetilde A}(\widetilde A S_1)^{-m}
+       p^{\otimes t}(d\mathbf s)\gamma_{k,d}^{F}(d\widetilde A)=1
+\]
+这由推论~\ref{cor:replica-likelihood} 得出。
+这就证明了式~\eqref{eq:gaussian-projected-test} 的归一化性质。
+
+下面给出所需的高斯行列式界。由 Gram--Schmidt 正交化可将 $\det(G^{\mathsf T}G)$ 写成独立的卡方随机变量之积，
+各自的自由度为 $\nu=\ell,\ell-1,\ldots,\ell-m+1$。Edelman 和 Rao~\cite[第~5 节]{EdelmanRao2005} 也叙述了这种标准的高斯归约。
+最小的自由度为 $3k+1>k$。由于 $k$ 为偶数，直接对卡方密度积分得到
+\[
+ \E(\chi_\nu^2)^{-k/2}
+ =\prod_{j=1}^{k/2}(\nu-2j)^{-1}\le(2k)^{-k/2}.
+\]
+特别地，$Z_{k,m}<\infty$。
+同理由密度知对数绝对可积，Jensen 不等式给出 $\E\log\det(G^{\mathsf T}G)\le m\log\ell$。
+从而
+\begin{equation}\label{eq:gaussian-wishart-remainder}
+ \log Z_{k,m}+\frac{k}{2}\E\log\det(G^{\mathsf T}G)\le Ckm.
+\end{equation}
+
+在对检验函数取对数前，先控制其投影密度的对数的正部。对固定的元组置
+\[
+ \delta(s')=\norm{P_{F^\perp}(s'-S_1)}.
+\]
+在独立元组的参照分布下，定理~\ref{thm:equal-label-measure} 中由球平均给出的密度版本在 $\widetilde A S_1$ 处成立，
+因而在副本分布下也成立。向量 $\widetilde A(s'-S_1)$ 的各坐标是相互独立的中心高斯随机变量，
+方差为 $\delta(s')^2$。一个球的概率至多为其体积乘以高斯密度的最大值。对球平均应用此界，再用 Fatou 引理，得
+\begin{equation}\label{eq:gaussian-negative-moment}
+ \E_{\widetilde A}p_{\widetilde A}(\widetilde A S_1)
+ \le (2\pi)^{-k/2}\int\delta(s')^{-k}\,p(ds').
+\end{equation}
+这里及下文中的这类条件估计均对几乎所有元组成立。仿射空间 $S_1+F$ 的维数为 $m$，故由式~\eqref{eq:affine-tube} 得
+\[
+ p\{\delta\le r\}\le LC^d r^{d-1-m},\qquad 0<r\le1.
+\]
+由于 $d-1-m>k$，对尾概率积分就能在固定 $d,L$ 时一致地控制负阶矩，
+故 $\log^+p_{\widetilde A}(\widetilde A S_1)$ 可积。
+
+投影后的分布相对于独立信号参照分布的散度满足 $K'\le K<\infty$。
+由检验函数的归一化性质和式~\eqref{eq:entropy-positive-log} 可知 $(\log\Lambda)^+$ 可积。
+按其定义有恒等式
+\begin{equation}\label{eq:gaussian-test-log}
+ \begin{aligned}
+ \log\Lambda
+ &=\log c-\log Z_{k,m}-k\log J
+   -\frac{k}{2}\log\det(G^{\mathsf T}G)\\
+ &\qquad-m\log p_{\widetilde A}(\widetilde A S_1).
+ \end{aligned}
+\end{equation}
+这个表达式的负部可由一个常数以及 $J$、高斯行列式和最后一个密度这三者的对数的正部控制。
+分别由引理~\ref{lem:replica-logs}、卡方分布的计算及式~\eqref{eq:gaussian-negative-moment} 可知这些量可积。
+因此 $\log\Lambda$ 绝对可积。由式~\eqref{eq:gaussian-test-log} 解出最后一个对数，
+就证明了它也绝对可积。
+
+现在可以应用熵检验式~\eqref{eq:entropy-test}，得到 $K'\ge\E\log\Lambda$。
+将这一界从式~\eqref{eq:gaussian-correlation-upper} 中减去。
+由式~\eqref{eq:gaussian-test-log} 可见 $-k\E\log J$ 恰好相消，
+而式~\eqref{eq:gaussian-wishart-remainder} 给出了剩余各行列式项的上界 $Ckm$。
+这就得到式~\eqref{eq:gaussian-correlation-loss}。
+\end{proof}
+
+\subsection{比较剩余的投影密度}
+
+实际矩阵 $A$ 和可观测矩阵 $\widetilde A$ 都将 $F$ 映为零。前一个引理已经从信息量界中消去了仿射体积。
+剩下的是比较式~\eqref{eq:gaussian-correlation-loss} 中的两个密度。
+我们先用实际密度的若干平均值之和来控制新密度的条件均值。和式中各个半径将只依赖于 $A$，
+从而允许我们按实际标签原来的密度 $p_A$ 对它取平均。
+
+\begin{lemma}[密度的二进比较]
+\label{lem:gaussian-density}
+在具有独立辅助矩阵及上面定义的 $\widetilde A=C_0B$ 的副本实验中，有
+\begin{equation}\label{eq:gaussian-density-comparison}
+ \E\!\left[\log p_{\widetilde A}(\widetilde A S_1)-\log p_A(Y)\right]
+ \le Ck+C\log(2+\log L).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+固定元组及其实际的 $(A,Y)$，仍记 $\delta(s')=\norm{P_{F^\perp}(s'-S_1)}$。
+给定这些数据后，$\widetilde A$ 的分布为 $\gamma_{k,d}^{F}$。
+对式~\eqref{eq:gaussian-negative-moment} 中的负阶矩界，我们利用 $A$ 作进一步改进。
+选取确定的整数
+\begin{equation}\label{eq:gaussian-cutoff}
+ J_0=1+\left\lceil
+       \frac{\log_2 L+C_1d}{d-1-m-k}\right\rceil
+\end{equation}
+其中 $C_1$ 是充分大的绝对常数。分母至少为 $d$ 的某个正常数倍，该常数为绝对常数。
+计入高斯常数后，$\delta\le2^{-J_0}$ 对负阶矩的贡献至多为
+\[
+ (2\pi)^{-k/2}
+ \sum_{j\ge J_0}2^{(j+1)k}LC^d2^{-j(d-1-m)}\le1.
+\]
+对其余距离按 $\delta\in(r/2,r]$ 分档，其中 $r=2,1,\ldots,2^{-J_0+1}$。
+由于 $\delta(s')\le\norm{s'-S_1}\le2$，这些档覆盖了所有剩余取值。
+由于 $A$ 将 $F$ 映为零，故
+\[
+ \norm{As'-Y}\le\norm A_{\op}\,\delta(s').
+\]
+设 $v_k$ 是单位 $k$ 维球的体积，$\overline p_A^{\,a}(y)$ 是 $p_A$ 在半径为 $a$、中心为 $y$ 的球上的平均值。
+单个档的贡献至多为
+\[
+ (2/r)^k p\{\delta\le r\}
+ \le 2^k v_k\norm A_{\op}^{k}
+       \overline p_A^{\,\norm A_{\op}r}(Y).
+\]
+将 $e^{-\norm z^2/2}$ 在半径为 $\sqrt{k}$ 的球上积分，得到 $v_k\le(2\pi e/k)^{k/2}$。因此
+\begin{equation}\label{eq:gaussian-density-sum}
+ \E_{\widetilde A}p_{\widetilde A}(\widetilde A S_1)
+ \le1+\left(\frac{C\norm A_{\op}}{\sqrt{k}}\right)^k
+       \sum_r\overline p_A^{\,\norm A_{\op}r}(Y).
+\end{equation}
+右端仅通过 $(A,Y)$ 依赖于该元组。
+
+除以有限的正密度值 $p_A(Y)$，先对 $\widetilde A$ 应用 Jensen 不等式。
+由引理~\ref{lem:gaussian-test} 知所有对数均可积。
+只有在得到式~\eqref{eq:gaussian-density-sum} 后，我们才对 $Y$ 取条件平均，此时给定 $A$。
+这时标签仍服从原分布 $p_A(y)\,dy$，并且对于每个由 $A$ 确定的半径，都有
+\[
+ \E_{Y\mid A}\frac{\overline p_A^{\,a}(Y)}{p_A(Y)}\le1,\qquad
+ \E_{Y\mid A}\frac1{p_A(Y)}
+ \le v_k\norm A_{\op}^{k}.
+\]
+第一个不等式是在 $\{p_A>0\}$ 上对经平均的概率密度积分得到的，第二个不等式的左端是该集合的体积，
+而该集合包含在半径为 $\norm A_{\op}$ 的球内。因此再用一次 Jensen 不等式，得到密度比的对数的期望的上界
+\begin{equation}\label{eq:gaussian-density-jensen}
+ k\E\log\!\left(C\left(1+\frac{\norm A_{\op}}{\sqrt{k}}\right)\right)
+       +\log(J_0+2).
+\end{equation}
+这里取平均的次序至关重要。元组尚未消去时，若进一步给定条件，标签的条件密度未必仍为 $p_A$。
+
+为使论证完整，选取两个 $1/4$-网，分别对应 $\R^d$ 和 $\R^k$ 中的单位球面，
+其点数分别至多为 $9^d$ 和 $9^k$。算子范数至多为这两个网上高斯双线性型绝对值的最大值的两倍。
+由指数矩估计，$N$ 个标准正态随机变量的绝对值的最大值的期望至多为 $\sqrt{2\log(2N)}$，
+且无须假设它们相互独立。因此 $\E\norm A_{\op}\le C\sqrt d$。
+由于 $k$ 占 $d$ 的一个固定正比例，
+利用 Jensen 不等式可将式~\eqref{eq:gaussian-density-jensen} 中的第一项控制在 $Ck$ 以内。
+由截断点的定义式~\eqref{eq:gaussian-cutoff} 得 $\log(J_0+2)\le C\log(2+\log L)$，
+引理得证。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:gaussian-block} 的证明]生成 $W$ 时以 $(A,Y)$ 为条件，
+并使之与各副本条件独立。每一对 $(S_i,W)$ 都服从原来的成对分布，辅助矩阵 $B$ 独立于整个构造。
+依次应用引理~\ref{lem:replica-information}、引理~\ref{lem:gaussian-test} 及引理~\ref{lem:gaussian-density}，
+得到
+\[
+ tI(S;W\mid B,BS)
+ \le H(W)+Ckm+m\bigl(Ck+C\log(2+\log L)\bigr).
+\]
+这里代表信号与 $B$ 独立耦合，恰如原来的分块实验。由于 $t=m+1$，且 $k$ 与 $d$ 成正比，
+两端同除以 $t$ 即证式~\eqref{eq:gaussian-block}。
+\end{proof}
