@@ -1,0 +1,122 @@
+\section{带显式常数的仿射不变量}
+\label{s:affine-invariant}
+
+半径加权范数把同一维数的所有检验汇总成一个数。与此密切相关的另一种表述是，同时在每个仿射子球面上递推一个显式上界。
+这种表述采用不同的矩阶数，且半径指数为偶数，故半径倒数矩可用有限的贝塔乘积精确计算。这里保留其中的数值常数。
+
+本节中 \(m\) 为块长，\(k\) 为块数。置
+\begin{equation}\label{s:affine-parameters}
+ m=\lfloor d/16\rfloor,\qquad p=\lfloor d/8\rfloor,\qquad
+ a=2\lfloor d/32\rfloor,\qquad n_0=\lceil d/2\rceil,\qquad
+ C_*=1000^{32}.
+\end{equation}
+
+\Needspace{6\baselineskip} \begin{proposition}[全体仿射子球面上的后缀估计]
+\label{s:affine-proposition}
+ 对所有充分大的 \(d\)，考虑一个 Borel 学习器，将其补齐到 \(k\) 个块，每块含 \(m\) 个精确高斯样本。
+学习器的宽度至多为 \(W\)，末层的单位向量输出分布独立于目标。
+随机化试验、共享种子、初始化和新随机量满足定义~\ref{s:model} 中的联合可测性、独立性及信息限制。
+这里 \(0<\epsilon\le1/10\)，成功是指角误差至多为 \(\epsilon\)。假设
+\begin{equation}\label{s:affine-budget}
+ n_0+2k\le d,\qquad W^{1/p}\le2^d.
+\end{equation}
+固定使相应规则满足这些假设的任一共享种子。对状态 \(v\)，若它位于第 \((k-\ell)m\) 层，
+则用 \(g_v(s)\) 表示从该状态启动后缀计算的成功概率。对 \(0\le\ell\le k\)，
+式~\eqref{s:affine-sphere} 中满足 \(\dim H=n\ge n_0+2\ell\) 的每个仿射子球面都有
+\begin{equation}\label{s:affine-invariant-bound}
+ \int g_v(z+r\xi)\,d\sigma_H(\xi)
+ \le (R_\ell/r)^a,\qquad R_\ell=16C_*^\ell\epsilon.
+\end{equation}
+这一断言对上述固定种子一致成立，且包括从初始层不可达的状态。
+\end{proposition}
+\begin{proof}
+ 当 \(\ell=0\) 时，固定一个终止输出。若 \(16\epsilon/r\ge1\)，则由总质量即得所需的界。否则，
+满足成功条件的方向落在弦半径为 \(2\epsilon/r\) 的球冠内。该球冠的极角至多为 \(4\epsilon/r\)，
+因此由引理~\ref{s:caps} 中关于极角的计算，它的质量至多为 \((16\epsilon/r)^{n-1}\)。
+由于 \(n-1\ge a\)，这一上界至多为 \((16\epsilon/r)^a\)。再对输出分布取平均。
+
+假设断言对 \(\ell\) 成立。对一个 \(n\) 维检验，考虑前一个块，并设 \(n\ge n_0+2(\ell+1)\)。
+在引理~\ref{s:residual} 中取 \(b=m\)，得到一个贝塔比值 \(t\)、一个方向 \(e\)，
+以及一个均匀抽取的、维数为 \(K=n-m\) 的残差空间 \(L\)，它包含在 \(E=H\cap e^\perp\) 中，
+后者的维数为 \(N=n-1\)。置
+\[
+ z'=z+r\sqrt{1-t}\,e,\qquad \rho=r\sqrt t,\qquad
+ f_u(y)=g_u(z'+\rho y),\qquad F_u(L)=\int f_u\,d\sigma_L.
+\]
+由引理~\ref{s:state-maximum}，所求平均值至多为
+\begin{equation}\label{s:affine-state-max}
+ \E_{t,e}\E_L\max_u F_u(L).
+\end{equation}
+这里对下一个边界处的所有状态取最大值，从而已经消去了状态选择对该块其余精确数据可能存在的依赖。
+
+固定 \(t,e,u\) 并记 \(\Lambda=(R_\ell/\rho)^a\)。
+检验 \(z'+\rho S(E)\) 是容许的，维数为 \(n-1\)，
+故由归纳假设得到 \(\int f_u\,d\sigma_E\le\Lambda\)。
+对以 \(y_0\in S(E)\) 为中心的球冠，给定均匀方向的极角 \(\theta\)。相应目标在一个仿射子球面上均匀分布，
+该子球面的球心为 \(z'+\rho\cos\theta\,y_0\)，半径为 \(\rho\sin\theta\)，
+所在的方向空间为 \(E\cap y_0^\perp\)，维数为 \(n-2\ge n_0+2\ell\)。
+其平均值至多为 \(\Lambda(\sin\theta)^{-a}\)。
+
+对 \(0<\delta\le1\)，由弦长确定的球冠的极角至多为 \(2\delta\)。
+将纬球面上的界对由 \(\sin^{N-2}\theta\) 归一化得到的密度积分。指数 \(N-2-a\) 非负，
+原归一化积分至少为 \(2^{-(N-2)}\)。利用 \(\sin\theta\le\theta\) 得到
+\begin{equation}\label{s:affine-cap}
+ \int_{\norm{y-y_0}\le\delta}f_u\,d\sigma_E
+ \le4^d\Lambda\delta^{N-1-a}.
+\end{equation}
+对 \(\delta>1\)，由总质量可证同一上界。
+
+应用引理~\ref{s:cap-moment}，取 \(A_0=1,A_1=4\)，矩阶数为 \(p\)，
+奇性指数为 \(N-K=m-1\)。这时有 \(1\le p<K\le N\)、\(0\le a<N-1\)，
+且对 \(0\le j<p\) 有
+\[
+ N-1-a-j-(m-1)
+ \ge n-a-p-m
+ \ge d/4+2(\ell+1)\ge1.
+\]
+事实上，\(n\ge n_0+2(\ell+1)\ge d/2+2(\ell+1)\)，
+而 \(a\le d/16\)、\(p\le d/8\)、\(m\le d/16\)。
+式~\eqref{s:tube} 中管状邻域估计的系数为 \(36^d\)，
+由式~\eqref{s:inverse-distance} 得到 \(144^d\Lambda\)。因此
+\[
+ \E_L F_u(L)^p\le(144^d\Lambda)^p,\qquad
+ \E_L\max_uF_u(L)\le W^{1/p}144^d\Lambda\le288^d\Lambda.
+\]
+
+剩下的半径比值满足 \(t\sim\Beta((n-m)/2,m/2)\)。
+这里 \(q=a/2=\lfloor d/32\rfloor\) 为整数。分母中的形状参数满足
+\[
+ (n-m)/2-q\ge3d/16>0.
+\]
+由于 \(n/2\le d/2\)，有限乘积中的每个比值至多为 \((d/2)/(3d/16)=8/3<3\)。
+由引理~\ref{s:beta-identities} 得到
+\begin{equation}\label{s:affine-beta}
+ \E t^{-a/2}
+ =\prod_{j=1}^{q}\frac{n/2-j}{(n-m)/2-j}\le3^d.
+\end{equation}
+代入式~\eqref{s:affine-state-max} 得 \(864^d(R_\ell/r)^a\)。
+当 \(d\) 充分大时，\(a\ge d/32\)，故 \(C_*^a\ge1000^d\ge864^d\)。
+据此取 \(R_{\ell+1}=C_*R_\ell\)，归纳步骤即告完成。
+\end{proof}
+
+为应用该命题，令 \(h=\log_2(1/\epsilon)\)，假设 \(M(d)=o(d^2)\)，
+并设均匀先验下的成功概率至少为 \(2/3\)。在满足 \(T>dh\) 的维数下，所需的增长阶已经达到。
+在满足 \(T\le dh\) 的维数下，应用引理~\ref{s:short-run}，
+取 \(c=1\) 和 \(\alpha=2/3\)。得到 \(h=o(d)\)、\(T=o(d^2)\)，
+且补齐后宽度的对数为 \(o(d^2)\)。将运行补齐到 \(k=\lceil T/m\rceil=o(d)\) 个块，
+宽度为 \(W=(T+2)2^M\)。当这些维数充分大时，式~\eqref{s:affine-budget} 成立。
+事实上，\(n_0+2k\le d\)，又由 \(\log_2 W=o(d^2)\) 及 \(p\ge d/16\) 可知，
+在维数充分大时有 \(W^{1/p}\le2^d\)。
+
+在初始球面 \(z=0,r=1,H=\R^d\) 上，先给定共享种子，将所得界对初始化取平均，再对该种子取平均。由于 \(a\ge1\)，有
+\begin{equation}\label{s:affine-endgame}
+ \frac23\le(16C_*^k\epsilon)^a,\qquad
+ h\le k\log_2C_*+\log_2 24
+ \le(T/m+1)\log_2C_*+\log_2 24.
+\end{equation}
+当 \(h\ge2(\log_2C_*+\log_2 24)\) 时，对充分大的维数，由此得到
+\[
+ T\ge \frac{mh}{2\log_2C_*},\qquad m\ge d/32
+\]
+当 \(h\) 较小时，由式~\eqref{s:quarter-endpoint} 得到同样的 \(d h\) 阶估计，
+其中的系数为绝对常数。至此，针对全体仿射子球面的证明完成，终止维数与精度有界的情形也都包括在内。

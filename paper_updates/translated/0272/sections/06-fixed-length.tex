@@ -1,0 +1,155 @@
+\section{不同维数下的定长定理}
+\label{s:fixed-length}
+
+同一个方向的条件分布还给出另一个中间定理。前面在 \(\R^d\) 中的每个仿射子球面上检验同一个后续运行，
+这里则比较不同环境维数下的学习器。该定理允许输出任意欧氏向量，误差容限也可以是任意正数。
+用一个维数较小的高斯学习器来模拟纬球面上的情形，归纳所述的仍是样本的实际分布。
+
+\Needspace{6\baselineskip} \begin{proposition}[以维数为参数的成功概率界]
+\label{s:fixed-proposition}
+ 存在绝对常数 \(C\ge2\) 和 \(d_*\)，使得对每个整数 \(d\ge d_*\) 都有以下结论。置
+\[
+ k=p=\lfloor d/32\rfloor,\qquad \gamma=d/32.
+\]
+设 \(j\ge0\) 和 \(m\) 为满足 \(d/2+2j\le m\le d\) 的整数。考虑一个定长学习器，
+其输入为 \(jk\) 个相互独立的精确高斯样本，每个样本的维数为 \(m\)。学习器采用 Borel 规则，
+每层至多有 \(2^{d^2}\) 个状态。其输出可以是 \(\R^m\) 中的任意向量。其规则可以使用独立于目标的任意固定参数。
+对它的随机化试验、初始化、所用的任何共享规则种子及新随机量，
+都要求满足定义~\ref{s:model} 中的联合可测性、独立性和信息限制，其中用 \(m\) 代替 \(d\)。
+若目标 \(s\) 在 \(S^{m-1}\) 上均匀分布，则对每个 \(\eta>0\)，有
+\begin{equation}\label{s:fixed-bound}
+ \Prob\{\norm{\text{输出}-s}\le\eta\}
+ \le(C^{j+1}\eta)^\gamma.
+\end{equation}
+\end{proposition}
+\begin{proof}
+ 我们对 \(j\) 作归纳，同时处理所述的所有维数、学习器、固定参数和容限。下面引入的一切数值因子都是绝对常数，
+与最后如何选取 \(C\) 无关。可以给定共享种子，并从某个固定状态出发。由联合独立性与可测性的要求，
+就可以像引理~\ref{s:borel} 中那样对原条件概率取平均。
+
+若 \(j=0\)，则输出独立于目标。当 \(\eta\ge1\) 时，式~\eqref{s:fixed-bound} 显然成立。
+当 \(\eta<1\) 时，零输出不可能成功。对非零输出 \(v\)，成功意味着
+\[
+ \left\lVert \frac{v}{\norm v}-s\right\rVert
+ \le \left|1-\norm v\right|+\norm{v-s}\le2\eta.
+\]
+因此由式~\eqref{s:sharp-cap} 可知，成功概率至多为 \(K_0^d\eta^\gamma\)，
+这里用到了 \(m-1\ge\gamma\) 和 \(\eta<1\)。取 \(C\) 充分大就证明了归纳的起始情形，
+其中也包括随机输出的情形。
+
+设 \(j\ge1\)。用 \(A\) 表示前 \(k\) 行组成的矩阵，用 \(R\) 表示其行空间，并置
+\[
+ N_0=R^\perp,\qquad u=P_Rs,\qquad r=\sqrt{1-\norm u^2}.
+\]
+几乎必然有 \(u\ne0\) 且 \(r>0\)。给定 \(A,u\) 后，目标为 \(u+rz\)，
+其中 \(z\sim\sigma_{N_0}\)，第一批标签为 \(Au\)。因此，在此条件下，
+处理第一个块时选定的状态不再提供任何关于 \(z\) 的额外信息。
+
+固定 \(u\)，令 \(E=u^\perp\) 和 \(D=m-1\)。
+用 \(\Prob_{v,s}\) 表示从状态 \(v\) 出发、目标为 \(s\) 时后续运行的分布，
+用 \(\widehat s\) 表示其输出。在 \(S(E)\) 上定义
+\[
+ f_v(z)=\Prob_{v,u+rz}\{\norm{\widehat s-(u+rz)}\le\eta\}.
+\]
+这些 Borel 函数使用新样本，不依赖矩阵的其余数据。
+条件成功概率至多为 \(\max_v\int f_v\,d\sigma_{N_0}\)。由引理~\ref{s:residual}，
+给定 \(u\) 后，\(N_0\) 是均匀选取的 \((m-k)\) 维子空间，所在空间为 \(E\)。
+这里 \(u=\sqrt{1-t}\,e\) 确定了该引理中的贝塔比值与方向。先对状态取最大值，再用这一子空间的边缘分布。
+
+利用归纳假设，我们给出 \(f=f_v\) 的球冠估计。固定 \(e\in S(E)\) 和坐标 \(t\in(-1,1)\)，置
+\[
+ H=E\cap e^\perp,\qquad
+ c=u+rt e,\qquad \rho=r\sqrt{1-t^2}.
+\]
+这一纬球面上的目标为 \(c+\rho z'\)，其中 \(z'\sim\sigma_H\)，
+并且 \(\dim H=m-2\)、\(c\perp H\)。将后续运行模拟为以 \(z'\) 为目标的 \(H\) 上的学习器。
+取得新数据对 \((x',\ip{x'}{z'})\)（来自 \(H\)）后，抽取标准高斯向量 \(x''\)，
+使它位于 \(H^\perp\) 中，且与 \(z'\)、\(x'\) 及学习器先前所用的全部随机量组成的整体独立。
+向原后续运行提供
+\begin{equation}\label{s:latitude-simulation}
+ x=x'+x'',\qquad
+ y=\ip{x''}{c}+\rho\ip{x'}{z'}=\ip{x}{c+\rho z'}.
+\end{equation}
+这恰好是 \(\R^m\) 中对应于该纬球面目标的一个新的标准高斯数据对。额外的高斯向量只在转移内部使用，所以状态集不会增大。
+参数 \(H,c,\rho,v\) 固定，与变化的目标 \(z'\) 无关。最后将原输出投影到 \(H\)，
+再除以 \(\rho\)。若原误差至多为 \(\eta\)，则模拟后的误差至多为 \(\eta/\rho\)。
+
+模拟所得的学习器使用 \((j-1)k\) 个样本，并且 \(m-2\ge d/2+2(j-1)\)。因此由归纳假设得到如下纬球面平均值估计
+\[
+ \int f(t e+\sqrt{1-t^2}\,z')\,d\sigma_H(z')
+ \le\left(\frac{C^j\eta}{r\sqrt{1-t^2}}\right)^\gamma.
+\]
+置 \(B=C^j\eta/r\)。对于维数 \(D\) 下的坐标密度，
+余下的指数为 \((D-3-\gamma)/2\ge0\)。将纬球面上的界对该密度积分，得到
+\begin{equation}\label{s:fixed-cap}
+ \int_{\norm{z-e}\le\tau}f(z)\,d\sigma_E(z)
+ \le(c_D/2)B^\gamma\tau^{D-1-\gamma}
+ \qquad(\tau>0).
+\end{equation}
+事实上，坐标区间的长度至多为 \(\tau^2/2\)，而且在整个区间上有 \(1-t^2\le\tau^2\)。
+当 \(\tau=2\) 时，球冠即为整个球面。由于 \(c_D\le\sqrt d\) 且 \(D\le d\)，
+球冠估计与这一总质量估计中的系数均至多为 \(4^d\)。
+
+因此可以对每个函数应用引理~\ref{s:cap-moment}。对 \(f_v\)，
+取环境维数 \(D=m-1\)、子空间维数 \(m-k\)、矩阶数 \(p=k\)、指数 \(a=\gamma\) 以及 \(\Lambda=B^\gamma\)，
+并取 \(A_0=A_1=4\)。当 \(d\) 充分大时，该引理的假设均成立，
+即 \(1\le p<m-k\le D\le d\)、\(0\le\gamma<D-1\) 且
+\[
+ D-1-\gamma-(p-1)-(k-1)
+ =m-\gamma-2k\ge13d/32+2j\ge1.
+\]
+将该引理关于最大值的结论用于至多 \(2^{d^2}\) 个状态，便得到
+\begin{equation}\label{s:fixed-moment}
+ \E\left[\max_v\int f_v\,d\sigma_{N_0}\,\middle|\,u\right]
+ \le2^{d^2/p}144^d(C^j\eta/r)^\gamma.
+\end{equation}
+这样，纬球面模拟给出了球冠假设，而共用的矩引理则处理了残差空间内各方向之间的全部依赖关系。
+
+余下只需对半径的倒数取平均。由引理~\ref{s:residual}，\(r^2\sim\Beta((m-k)/2,k/2)\)。
+由实数指数恒等式~\eqref{s:beta-real} 得
+\begin{equation}\label{s:fixed-radius}
+ \E r^{-\gamma}
+ =\frac{\mathrm B((m-k-\gamma)/2,k/2)}
+        {\mathrm B((m-k)/2,k/2)}
+ \le4^d.
+\end{equation}
+为说明这个上界，注意 \(m-k-\gamma\ge7d/16+2j\)，所以当 \(d\) 充分大时，
+分子中贝塔积分的两个指数均非负，该积分至多为一。将分母的积分区间限制在 \([1/4,3/4]\) 上便得到
+\[
+ \mathrm B((m-k)/2,k/2)
+ \ge\tfrac12\,4^{-(m/2-2)}\ge4^{-d}.
+\]
+特别地，这一论证适用于实数指数 \(\gamma=d/32\)。
+
+最后，\(p\ge d/64\) 对充分大的 \(d\) 成立。
+对式~\eqref{s:fixed-moment} 取平均并用式~\eqref{s:fixed-radius}，可知成功概率至多为
+\[
+ (2^{64}\cdot576)^d(C^j\eta)^\gamma.
+\]
+由于 \(\gamma=d/32\)，可选取充分大的绝对常数 \(C\)，
+使 \(C^\gamma\) 吸收这一因子与归纳起始情形中的因子。同时归纳完成。
+\end{proof}
+
+在应用这一命题时，维数条件不可缺少。下面给出保证这一条件成立的完整化归。令 \(F=\log(1/\epsilon)\)，
+这里取自然对数，并置 \(F_0=8\log C\)。选取绝对常数 \(a_0>0\)，使得
+\begin{equation}\label{s:fixed-end-constants}
+ a_0\le\frac1{8F_0},\qquad a_0\le\frac1{256\log C}.
+\end{equation}
+假设对任意大的维数，都存在存储量满足 \(M(d)=o(d^2)\) 的学习器，
+它在均匀先验下达到角精度要求的成功概率至少为 \(2/3\)，且满足 \(T<a_0dF\)。
+应用引理~\ref{s:short-run}，
+取 \(L=F/\log2\)、\(c=a_0\log2\)、\(\alpha=2/3\)。只在假设中所说的序列上，
+得到 \(F=o(d)\)、\(T=o(d^2)\)，且补齐后宽度的对数为 \(o(d^2)\)。
+
+将运行补齐到 \(n=\lceil T/k\rceil=o(d)\) 个块。
+补齐后的宽度 \((T+2)2^M\) 在维数充分大时至多为 \(2^{d^2}\)，且 \(d/2+2n\le d\)。
+若 \(F\le F_0\)，则由所假设的样本数上界和式~\eqref{s:fixed-end-constants} 得到 \(T<d/8\)，
+与式~\eqref{s:quarter-endpoint} 矛盾。若 \(F>F_0\)，则 \(k\ge d/64\) 且
+\[
+ (n+1)\log C
+ \le(64a_0F+2)\log C\le F/2.
+\]
+在命题~\ref{s:fixed-proposition} 中取 \(m=d,j=n\) 和 \(\eta=\epsilon\)。
+原来单位向量输出达到角精度要求的事件蕴含欧氏误差至多为 \(\epsilon\)，而由该命题，
+在欧氏误差意义下的成功概率至多为 \(\exp(-\gamma F/2)<2/3\)，这里取 \(d\) 充分大。
+这一矛盾通过定长方法证明了精度下界，同时保留了允许输出任意向量这一更强的中间结论。
