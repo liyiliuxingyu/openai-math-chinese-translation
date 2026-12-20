@@ -1,0 +1,510 @@
+\section{合成高斯投影}
+\label{sec:synthetic}
+
+第~\ref{sec:gaussian} 节中的高斯检验从投影后的差空间的正交补中选取一组标准正交向量。
+这里我们改在该正交补中抽取额外的高斯行。它们与辅助矩阵复合后，协方差是随机的，在比较似然时必须对其取平均。为了将这一比较归一化，
+我们对投影后的先验应用以高斯测度为基准的等标签恒等式，而不只对原先验应用该恒等式的球面情形。
+
+这个随机协方差矩阵的行列式倒数所给出的尺度消去了投影后单形体积的尺度。接着，一个临界逆距离核给出重对数阶的密度代价。
+尽管该代价与第~\ref{sec:gaussian} 节中的同阶，比较分布和相消方式却有所不同。
+我们将在以全部状态历史为条件时使用这个界。
+
+沿用第~\ref{sec:replicas} 节关于球面和高斯分布的记号。固定 \(d\ge16\)，置
+\begin{equation}\label{syn:parameters}
+ k=\ell=\left\lfloor\frac d8\right\rfloor,\qquad
+ u=\ell-1,\qquad m=\left\lfloor\frac d2\right\rfloor,\qquad q=m-u.
+\end{equation}
+特别地，
+\begin{equation}\label{syn:dimension-margins}
+ k+u\le m-2,\qquad q-k-1=m-2k>0,\qquad
+ d-1-u-k=d-2k\ge\frac{3d}{4},\qquad
+ \frac{m}{q-k-1}\le2.
+\end{equation}
+本节中，字母 \(m\) 表示辅助投影的维数。定理~\ref{thm:equal-label-measure} 中的差向量个数将取为 \(u\)。
+
+\begin{proposition}[独立高斯投影之外的信息量]
+\label{syn:block}
+设 \(P=f\sigma_d\) 为概率测度，其中 \(f\) 为非负 Borel 函数，
+满足 \(f\le\Lambda<\infty\)，且 \(\Lambda\ge1\)。
+独立抽取 \(X\sim P\) 和 \(A\sim\gamma_{k,d}\)。
+设 \(z=z(A,AX)\) 是一个至多取 \(K\ge1\) 个值的可测函数。
+独立于这整个实验抽取 \(B\sim\gamma_{m,d}\)，置 \(Y=BX\)。
+采用式~\eqref{syn:parameters} 中的参数，有
+\begin{equation}\label{syn:block-bound}
+ I(X;z\mid B,Y)
+ \le \frac{\log K}{\ell}
+       +C\bigl[d+\log(1+\log\Lambda)\bigr],
+\end{equation}
+其中 \(C\) 为绝对常数，与 \(P,\Lambda,K\) 及消息生成规则无关。
+\end{proposition}
+
+证明中，通过让 \(\ell\) 个信号具有相同的实际测量结果，将它们耦合起来。
+推论~\ref{cor:replica-likelihood} 给出了它们的联合分布。我们比较施以 \(B\) 前后的总相关量。
+在施以 \(B\) 后的比较中，我们要求一个高斯矩阵将投影后的各差向量映为零。下面先构造由此得到的概率分布，再估计其密度，
+并显式保留它对 \(B\) 的依赖关系。
+
+\subsection{实际副本分布和投影后的副本分布}
+
+对于元组 \(\mathbf x=(x_1,\ldots,x_\ell)\)，设其各分量属于 \(\R^h\)，
+其中 \(h\) 将取为 \(d\) 或 \(m\)，记
+\[
+ D_{\mathbf x}=[x_2-x_1,\ldots,x_\ell-x_1],\qquad
+ L_{\mathbf x}=\col(D_{\mathbf x}),\qquad
+ \Delta(\mathbf x)=\det(D_{\mathbf x}^{\mathsf T}D_{\mathbf x})^{1/2}.
+\]
+这样，\(L_{\mathbf x}\) 和 \(\Delta(\mathbf x)\) 分别对应于 \(F_{\mathbf x}\) 和 \(J(\mathbf x)\)，
+见式~\eqref{eq:equal-label-geometry}，其中差向量个数为 \(u\)。当仿射秩为满秩时，定义
+\begin{equation}\label{syn:tuple-weight}
+ w(\mathbf x)=(2\pi)^{-ku/2}\Delta(\mathbf x)^{-k}.
+\end{equation}
+
+在矩阵复合前后，我们需要使用投影密度的同一个版本。若 \(\nu\) 是有限测度，\(C\) 有 \(r\) 行，记
+\begin{equation}\label{syn:density-version}
+ g_C^\nu(v)=\liminf_{j\to\infty}
+       \int\varphi_{1/j,r}(Cs-v)\,\nu(ds),\qquad
+ \varphi_{\eta,r}(v)=(2\pi\eta^2)^{-r/2}
+               \exp\!\left(-\frac{\norm v^2}{2\eta^2}\right).
+\end{equation}
+即使矩阵秩亏，该式也定义了一个联合可测函数。在下文每次应用时，矩阵几乎必然行满秩。
+定理~\ref{thm:equal-label-measure} 表明这一版本给出了投影密度，
+并将其取有限正值的性质转移到受约束的求值上。我们把 \(g_C^P\) 简记为 \(g_C\)。
+
+固定命题~\ref{syn:block} 中的各项数据。在推论~\ref{cor:replica-likelihood} 中，
+取环境空间维数为 \(d\)、行数为 \(k\)、差向量个数为 \(u\)、先验为 \(P\)。
+条件 \(k+u\le d-2\) 由式~\eqref{syn:dimension-margins} 推出。
+先抽取 \(A\sim\gamma_{k,d}\)，再抽取共同标签 \(b\)，其密度为 \(g_A\)，
+最后抽取 \(X_1,\ldots,X_\ell\)，它们是从 \(P\) 在给定 \(AX=b\) 时的条件分布独立抽取的，
+并令 \(z=z(A,b)\)。把这一分布记为 \(Q\)。其元组与矩阵的联合似然为
+\begin{equation}\label{syn:actual-replica}
+ Q(d\mathbf x,dA)
+ =P^{\otimes\ell}(d\mathbf x)\gamma_{k,d}^{L_{\mathbf x}}(dA)
+       w(\mathbf x)g_A(Ax_1)^{-u}.
+\end{equation}
+每一对 \((X_i,z)\) 都服从原来的信号与消息的联合分布。独立抽取 \(B\)，置 \(Y_i=BX_i\)。
+对固定的 \(B\)，令 \(P^B=B_\#P\)，并定义
+\[
+ \mathcal C_X=\KL(Q_{\mathbf X}\Vert P^{\otimes\ell}),\qquad
+ \mathcal C_Y=\E_B\KL(Q_{\mathbf Y\mid B}\Vert(P^B)^{\otimes\ell}).
+\]
+在引理~\ref{lem:replica-logs} 中同样代入，取密度上界 \(L=\Lambda\)，
+即知 \(\log g_A(b)\) 与 \(\log w(\mathbf X)\) 绝对可积，且有
+\begin{equation}\label{syn:correlation-upper}
+ \mathcal C_X
+ \le \E\log w(\mathbf X)-u\,\E\log g_A(b)<\infty.
+\end{equation}
+对逐坐标映射 \(x_i\mapsto Bx_i\) 应用数据处理不等式，
+得到 \(0\le\mathcal C_Y\le\mathcal C_X\)。
+
+接下来构造一个用于检验 \(\mathcal C_Y\) 的概率密度。几乎所有的 \(B\) 都行满秩。固定这样的 \(B\)，
+在球面投影公式即式~\eqref{eq:spherical-projection-density} 中取 \(m\) 行，
+并利用 \(P\le\Lambda\sigma_d\)，
+可知 \(P^B\) 具有支集包含在某个紧椭球体内的有界 Lebesgue 密度。这里 \(d-m-2\ge0\)。
+标准高斯密度在该椭球体上的最小值为正，故 \(P^B\) 相对于 \(\R^m\) 上的标准高斯概率测度具有有界密度。
+这个上界对每个这样的 \(B\) 都有限，且允许依赖于 \(B\)。
+
+应用推论~\ref{cor:replica-likelihood}，取环境空间维数为 \(m\)，行数仍为 \(k\)，
+差向量个数仍为 \(u\)。其维数条件为 \(k+u\le m-2\)，
+见式~\eqref{syn:dimension-margins}。所得等标签元组分布的密度为
+\begin{equation}\label{syn:comparison-density}
+ R_B(\mathbf y)
+ =w(\mathbf y)\,
+   \E_{F\sim\gamma_{k,m}^{L_{\mathbf y}}}g_{FB}(Fy_1)^{-u}
+\end{equation}
+这里以 \((P^B)^{\otimes\ell}\) 为参照测度。事实上，所选密度版本在复合下逐点一致，即
+\begin{equation}\label{syn:composition-version}
+ g_F^{P^B}(v)
+ =\liminf_j\int\varphi_{1/j,k}(Fy-v)\,P^B(dy)
+ =g_{FB}^{P}(v).
+\end{equation}
+在取负次幂前，有限测度情形的定理就已将涉及版本不一致、取零值和取无穷大值的例外集转移过去。因此，
+相对于乘积分布，\(R_B\) 几乎处处有限且为正，并且其积分为一。
+可以将它选成关于 \(B,\mathbf y\) 联合可测的函数。具体地，在仿射满秩集上，
+利用投到 \(L_{\mathbf y}^{\perp}\) 上的 Borel 正交投影来实现投影后的高斯行，
+在零测的补集上则赋以固定值。
+
+实际分布 \(Q_{\mathbf Y\mid B}\) 关于 \((P^B)^{\otimes\ell}\) 绝对连续，
+因为 \(Q_{\mathbf X}\ll P^{\otimes\ell}\) 且 \(B\) 独立于元组。
+在实际的 \((B,\mathbf Y)\) 处，抽取 \(F\)，
+其条件分布见式~\eqref{syn:comparison-density}，置
+\[
+ \Xi=g_{FB}(FY_1).
+\]
+由同样的零测集转移可知，在这一扩大后的实验中，\(\Xi\) 几乎必然有限且为正。
+
+\subsection{合成密度及其临界核}
+
+比较密度 \(R_B\) 含有一个 \(u\) 阶负矩，即 \(\Xi\) 的相应负阶矩。
+为将该密度的对数与式~\eqref{syn:correlation-upper} 中的实际似然作比较，我们将控制 \(\Xi\)，
+为此要用到实际矩阵 \(A\) 和标签 \(b\)。下一个引理先在固定元组下对合成高斯分布的协方差取平均，
+再用函数 \(U_A(b)\) 控制所得的逆距离积分。其总质量的界可与元组无关。
+
+\begin{lemma}[合成似然与临界核]
+\label{syn:synthetic}
+设 \(P=f\sigma_d\) 如命题~\ref{syn:block} 中所述。
+固定元组 \(\mathbf x\in(S^{d-1})^\ell\)，设其仿射秩为 \(u\)，置
+\[
+ x=x_1,\qquad L=L_{\mathbf x},\qquad
+ \delta(s)=\dist(s-x,L).
+\]
+抽取 \(B\sim\gamma_{m,d}\)。给定 \(B\)，抽取 \(F\sim\gamma_{k,m}^{BL}\)，
+从而 \(F\) 的每一行都是 \((BL)^\perp\) 中的标准高斯向量。则
+\begin{equation}\label{syn:synthetic-bound}
+ \E_{B,F}g_{FB}(FBx)
+ \le (2\pi)^{-k/2}a_q\int\delta(s)^{-k}\,P(ds),\qquad
+ a_q=\E\det(HH^{\mathsf T})^{-1/2}\le(q-k-1)^{-k/2},
+\end{equation}
+其中 \(H\) 是一个标准高斯 \(k\times q\) 矩阵。
+
+存在绝对常数 \(C_0>0\)，使得取
+\begin{equation}\label{syn:cutoff}
+ r_*=\exp\!\left[-\frac{C_0(d+\log\Lambda)}{d-1-u-k}\right]\in(0,1).
+\end{equation}
+后，以下结论成立。对每个行满秩的 \(k\times d\) 矩阵 \(A\)，置 \(a=\norm A_{\op}\)，并定义
+\begin{align}
+ U_A(b)={}&(2\pi)^{-k/2}\ind_{\{\norm b\le a\}}
+ \left[1+a^k\int g_A(v)\ind_{\{\norm{v-b}\le2a\}}\right. \notag\\[-2mm]
+ &\hspace{42mm}\left.
+       {}\cdot\min\{(ar_*)^{-k},\norm{v-b}^{-k}\}\,dv\right].
+ \label{syn:majorant}
+\end{align}
+当 \(v=b\) 时，最小值中的第二项理解为 \(+\infty\)。若 \(Ax=b\) 且 \(L\subset\ker A\)，则
+\begin{equation}\label{syn:kernel-bound}
+ (2\pi)^{-k/2}\int\delta(s)^{-k}\,P(ds)\le U_A(b).
+\end{equation}
+以 \(V_k\) 表示 \(\R^k\) 中欧氏单位球的体积，则同一个函数还满足
+\begin{align}
+ \int U_A(b)\,db
+ &\le (2\pi)^{-k/2}V_k a^k[2+k\log(2/r_*)],
+ \label{syn:majorant-mass}\\
+ \E_{A\sim\gamma_{k,d}}\log\int U_A(b)\,db
+ &\le C\bigl[d+\log(1+\log\Lambda)\bigr].
+ \label{syn:majorant-log}
+\end{align}
+最后一个展示式中的对数绝对可积，且 \(\E_A\log(1+\int U_A)<\infty\)。
+\end{lemma}
+
+\begin{proof}
+对这个固定的元组，\(B\) 在 \(L\) 上的限制几乎必然秩为 \(u\)。
+选取一个列标准正交的 \(m\times q\) 矩阵 \(N\)，使其各列张成 \((BL)^\perp\)，
+选取时只用到 \(BD_{\mathbf x}\)。按固定顺序应用 Gram--Schmidt 正交化，
+可以在满秩集上作出可测的选取。引入独立的标准高斯 \(k\times q\) 矩阵 \(H\)，
+则所需的 \(F\) 的条件分布可由下式实现
+\begin{equation}\label{syn:synthetic-realization}
+ F=HN^{\mathsf T}.
+\end{equation}
+选取 \(N\) 时只用到了 \(B|_L\)。高斯矩阵的限制 \(B|_{L^\perp}\) 与 \(B|_L\) 独立。
+写成 \(s-x=v+w\)，其中 \(v\in L\)，\(w\in L^\perp\)。
+则 \(N^{\mathsf T}Bv=0\)，而在给定 \(B|_L\) 的条件下，
+向量 \(N^{\mathsf T}Bw\) 服从分布 \(N(0,\norm w^2I_q)\)。因此，
+在给定 \(H\) 和 \(B|_L\) 的条件下，
+\begin{equation}\label{syn:covariance}
+ FB(s-x)\sim N(0,\delta(s)^2HH^{\mathsf T}).
+\end{equation}
+这个条件分布的计算已将 \(F\) 对 \(B\) 的依赖计入。
+
+对 \(\eta>0\)，由 Tonelli 定理和式~\eqref{syn:covariance} 得
+\[
+ \E_{B,F}\int\varphi_{\eta,k}(FB(s-x))\,P(ds)
+ =(2\pi)^{-k/2}\int
+   \E_H\det(\delta(s)^2HH^{\mathsf T}+\eta^2I_k)^{-1/2}\,P(ds).
+\]
+当 \(\eta\downarrow0\) 时，右端的被积函数单调递增。
+由管状邻域估计式~\eqref{eq:affine-tube} 可知，\(\delta(s)>0\) 对 \(P\)-几乎处处的 \(s\) 成立。
+该估计还表明 \(k\) 阶负矩有限，因为 \(d-1-u>k\)。矩阵 \(H\) 几乎必然行满秩。
+沿 \(\eta=1/j\) 取极限，对右端应用单调收敛定理，对左端应用 Fatou 引理，
+即证式~\eqref{syn:synthetic-bound} 中的第一个不等式。
+
+为完整起见，注意 \(H\) 各行依次正交化时所得残差的长度平方相互独立，并且
+\[
+ V_i\sim\chi^2_{q-i+1},\qquad
+ \det(HH^{\mathsf T})=\prod_{i=1}^kV_i.
+\]
+事实上，给定前面的行，新的一行在维数为 \(q-i+1\) 的正交补上的分量是标准高斯向量。这一条件分布不随前面的行而变，
+也就证明了各残差长度的独立性。这就是 Edelman 和 Rao~\cite[第~5 节]{EdelmanRao2005} 所述的初等高斯正交约化。
+这里用到的矩形矩阵乘积公式由上述条件分布计算得到。直接对卡方密度积分得 \(\E V^{-1}=1/(p-2)\)，
+其中 \(V\sim\chi_p^2\)，\(p>2\)。因此，由 Cauchy--Schwarz 不等式得
+\[
+ a_q=\prod_{i=1}^k\E V_i^{-1/2}
+ \le\prod_{i=1}^k(q-i-1)^{-1/2}
+ \le(q-k-1)^{-k/2}.
+\]
+
+接着使用实际观测。若 \(Ax=b\) 且 \(L\subset\ker A\)，则对 \(v=P_L(s-x)\) 有
+\begin{equation}\label{syn:actual-kernel}
+ \norm{As-b}=\norm{A(s-x-v)}\le a\,\delta(s).
+\end{equation}
+令 \(\alpha=d-1-u\)。这次把管状邻域估计用于 \(x+L\)，得到
+\[
+ P\{\delta\le t\}\le\Lambda C^d t^\alpha,\qquad 0<t\le1.
+\]
+因此，利用分层积分法，对 \(0<r\le1\) 有
+\[
+ \int_{\{\delta\le r\}}\delta^{-k}\,dP
+ \le \Lambda C^d
+       \left(1+\frac{k}{\alpha-k}\right)r^{\alpha-k}.
+\]
+由于 \(\alpha-k=d-2k\ge3d/4\)，可取绝对常数 \(C_0\)，
+使得在 \(r=r_*\) 时这个量至多为一。在 \(\{\delta>r_*\}\) 上，
+式~\eqref{syn:actual-kernel} 同时给出 \(\delta^{-k}\le r_*^{-k}\) 和 \(\delta^{-k}\le a^k\norm{As-b}^{-k}\)。
+将 \(P\) 经 \(A\) 推前所得的测度具有密度 \(g_A\)，
+并且 \(As\) 和 \(b\) 的范数都至多为 \(a\)。对这两个界积分，
+就得到式~\eqref{syn:kernel-bound}，其中支集按式~\eqref{syn:majorant} 截断两次。
+
+余下的奇性具有临界指数 \(k\)，所在空间的维数也是 \(k\)。沿径向积分，得到确切的总质量
+\begin{equation}\label{syn:critical-mass}
+ \int_{\{\norm w\le2a\}}
+       \min\{(ar_*)^{-k},\norm w^{-k}\}\,dw
+ =V_k[1+k\log(2/r_*)].
+\end{equation}
+半径为 \(ar_*\) 的球贡献 \(V_k\)，而环域贡献 \(kV_k\int_{ar_*}^{2a}dt/t\)。
+在式~\eqref{syn:majorant} 中，仅对卷积项去掉外层截断，再利用 \(\int g_A=1\)，
+即证式~\eqref{syn:majorant-mass}。
+
+在取对数前，先记下这一界的尺度。在半径为 \(\sqrt k\) 的球上对标准高斯密度积分得 \((2\pi)^{-k/2}V_k\le(e/k)^{k/2}\)。
+另有 \(\E\norm A_{\op}\le C\sqrt d\)。为看出这一点，分别在两个单位球面上选取 \(1/4\)-网，
+使其基数分别至多为 \(9^k\) 和 \(9^d\)。算子范数的上界为这些网上标量双线性型最大值的两倍。
+对其标准高斯尾概率用并集界，再积分即可。由 Jensen 不等式得
+\[
+ \E\log\bigl[(2\pi)^{-k/2}V_k\norm A_{\op}^k\bigr]
+ \le\frac k2(1-\log k)+k\log(C\sqrt d)\le Cd.
+\]
+截断式~\eqref{syn:cutoff} 与式~\eqref{syn:dimension-margins} 给出
+\[
+ \log[2+k\log(2/r_*)]
+ \le C+\log d+\log(1+\log\Lambda).
+\]
+由这些估计即证式~\eqref{syn:majorant-log}。最后，\(\log\norm A_{\op}\) 的负部可积，
+这是因为该范数不小于一个标准高斯矩阵元的绝对值。保留 \(U_A\) 的第一项，
+得到其总质量的下界 \((2\pi)^{-k/2}V_k\norm A_{\op}^k\)。
+把这些事实与式~\eqref{syn:majorant-mass} 合用，就证明了余下的两个可积性断言。
+\end{proof}
+
+\subsection{相关量代价的可积性与相消}
+
+现在，这个控制函数给出了实际标签处合成密度的上界。在将两个相关量界相减之前，先验证用于比较的各对数的可积性。
+这里既要用到实际相关量的有限性，也要用到 \(R_B\) 的归一化。
+
+\begin{lemma}[投影后比较中各量的可积性]
+\label{syn:logs}
+在副本实验 \(Q\) 中加入上述独立的 \(B\) 和按上述条件分布生成的 \(F\)，则
+\[
+ \E|\log w(\mathbf Y)|+\E|\log\Xi|
+       +\E|\log R_B(\mathbf Y)|<\infty.
+\]
+若 \(G\) 是标准高斯 \(m\times u\) 矩阵，则
+\begin{align}
+ \E\log w(\mathbf Y)
+ &=\E\log w(\mathbf X)-\frac{k}{2}\E\log\det(G^{\mathsf T}G),
+ \label{syn:gram-log}\\
+ \frac12\E\log\det(G^{\mathsf T}G)&\le\frac u2\log m.
+ \label{syn:gram-upper}
+\end{align}
+此外，
+\begin{equation}\label{syn:correlation-lower}
+ \mathcal C_Y
+ \ge\E\log R_B(\mathbf Y)
+ \ge\E\log w(\mathbf Y)-u\,\E\log\Xi.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+固定仿射满秩的 \(\mathbf X\)，写成 \(D_{\mathbf X}=UR\)，其中 \(U\) 的各列标准正交。
+由于 \(B\) 独立，\(BU\) 是一个标准高斯 \(m\times u\) 矩阵。于是
+\[
+ \Delta(\mathbf Y)\stackrel{\mathrm{law}}{=}
+ \Delta(\mathbf X)\det(G^{\mathsf T}G)^{1/2}
+ \quad\text{条件为 }\mathbf X.
+\]
+\(\Delta(\mathbf X)\) 的对数可积，见引理~\ref{lem:replica-logs}。
+利用高斯列向量的残差，可将 \(\det(G^{\mathsf T}G)\) 分解为相互独立的卡方变量的乘积，
+它们的自由度分别为 \(m,m-1,\ldots,m-u+1\)。由这些变量的密度在零点和无穷远处的性态可知，其对数绝对可积。
+这就证明了式~\eqref{syn:gram-log} 和所断言的 \(\log w(\mathbf Y)\) 的可积性。
+对每个因子应用 Jensen 不等式，得到式~\eqref{syn:gram-upper}。
+
+在实际的等标签实验中有 \(L_{\mathbf X}\subset\ker A\)。
+给定 \((A,b,\mathbf X)\) 后，矩阵 \(B\) 仍保持独立，
+且 \(F\) 的条件分布为 \(\gamma_{k,m}^{B L_{\mathbf X}}\)。
+故由引理~\ref{syn:synthetic} 得
+\begin{equation}\label{syn:conditional-mean}
+ \E[\Xi\mid A,b,\mathbf X]\le a_qU_A(b).
+\end{equation}
+由此可知 \(\E\log(1+\Xi)<\infty\)。由于 \(g_A(b)\) 可能取很小的值，下面详述所需的论证。
+由条件 Jensen 不等式，只需证明 \(\log(1+U_A(b))\) 可积。在 \(g_A\) 实际取有限正值的集合上，
+\[
+ \log(1+U_A(b))
+ \le\log(1+g_A(b))+\log(1+U_A(b)/g_A(b)).
+\]
+由引理~\ref{lem:replica-logs} 知第一项可积。对第二项，
+按 \(b\) 的密度 \(g_A\) 取平均并应用 Jensen 不等式，
+所得结果至多为 \(\log(1+\int U_A)\)。由引理~\ref{syn:synthetic} 可知后者的平均值有限。
+因此 \((\log\Xi)^+\) 可积。
+
+按如下方式从乘积参照分布抽样。先抽取 \(B\)，再独立抽取 \(\ell\) 个服从 \(P^B\) 的点。
+实际联合分布相对于该参照分布的散度为 \(\mathcal C_Y<\infty\)，
+而 \(R_B\) 在该参照分布下的积分为一。由式~\eqref{eq:entropy-positive-log} 得
+\begin{equation}\label{syn:positive-comparison-log}
+ \E(\log R_B(\mathbf Y))^+
+ \le\E\log(1+R_B(\mathbf Y))\le\mathcal C_Y+\log2<\infty.
+\end{equation}
+给定 \(B,\mathbf Y\) 后，式~\eqref{syn:comparison-density} 的右端有限且为正，
+故 \(\E_F\Xi^{-u}<\infty\)。因此，
+在几乎每条这样的纤维上都有 \(\E_F(\log\Xi)^-<\infty\)。
+前面的联合估计也给出在这些纤维上 \(\E_F(\log\Xi)^+<\infty\)。现在可以应用条件 Jensen 不等式，
+得到
+\[
+ \log R_B(\mathbf Y)
+ \ge\log w(\mathbf Y)-u\,\E_F\log\Xi.
+\]
+整理这一不等式得
+\[
+ u\,\E_F(\log\Xi)^-
+ \le(\log R_B(\mathbf Y))^+
+       +|\log w(\mathbf Y)|+u\,\E_F(\log\Xi)^+.
+\]
+其右端期望有限，从而证明了 \((\log\Xi)^-\) 关于联合分布可积。同一个 Jensen 下界还给出
+\[
+ (\log R_B(\mathbf Y))^-
+ \le|\log w(\mathbf Y)|+u\,\E_F|\log\Xi|,
+\]
+故用于比较的对数的负部也可积。最后，把归一化的检验函数 \(R_B\) 代入式~\eqref{eq:entropy-test}。
+现在所有对数都可积，结合这一检验与条件 Jensen 界即证式~\eqref{syn:correlation-lower}。
+\end{proof}
+
+\begin{proof}[命题~\ref{syn:block} 的证明]由上一个引理，所有似然项和相关量项都可以相减。
+在式~\eqref{syn:conditional-mean} 中应用条件 Jensen 不等式得
+\[
+ \E[\log\Xi\mid A,b,\mathbf X]\le\log a_q+\log U_A(b).
+\]
+最后一个对数在实际标签分布下可积，因为此时 \(U_A(b)\) 以 \((2\pi)^{-k/2}\) 为下界，
+且在引理~\ref{syn:logs} 的证明中已控制了其对数的正部。固定 \(A\)，
+对 \(b\sim g_A\) 应用 Jensen 不等式得
+\[
+ \int g_A(b)\log\frac{U_A(b)}{g_A(b)}\,db
+ \le\log\int U_A(b)\,db.
+\]
+结合式~\eqref{syn:synthetic-bound} 和式~\eqref{syn:majorant-log}，得到
+\begin{equation}\label{syn:likelihood-difference}
+ \E\log\Xi-\E\log g_A(b)
+ \le-\frac k2\log(q-k-1)
+       +C[d+\log(1+\log\Lambda)].
+\end{equation}
+将式~\eqref{syn:correlation-upper}、式~\eqref{syn:gram-log}、式~\eqref{syn:gram-upper}、式~\eqref{syn:correlation-lower} 和式~\eqref{syn:likelihood-difference} 合用，
+结果为
+\begin{align}
+ \mathcal C_X-\mathcal C_Y
+ &\le\frac{ku}{2}\log\frac{m}{q-k-1}
+       +Cu[d+\log(1+\log\Lambda)] \notag\\
+ &\le C\ell[d+\log(1+\log\Lambda)].
+ \label{syn:correlation-loss}
+\end{align}
+第一项为 \(O(k u)\)，这是由式~\eqref{syn:dimension-margins} 得到的。这样，
+来自投影后高斯行列式的尺度消去了合成似然中行列式倒数的尺度。对临界核先积分再取对数，
+因而只留下 \(\log(1+\log\Lambda)\)。
+
+应用引理~\ref{lem:replica-information}，
+取 \(t=\ell\)、代表元 \(S=X_1\)、消息 \(W=z\) 和映射 \(\phi_B(x)=Bx\)。
+每个副本与消息的联合分布都符合要求，\(B\) 独立于整个元组及消息，且 \(\mathcal C_X<\infty\)。
+由该引理的结论及 \(H(z)\le\log K\) 得
+\[
+ \ell I(X_1;z\mid B,BX_1)
+ \le\log K+\mathcal C_X-\mathcal C_Y.
+\]
+这里 \((B,X_1,z)\) 的联合分布是 \(B\) 的分布与原来 \((X,z)\) 的分布的乘积。因此，
+代入式~\eqref{syn:correlation-loss} 即证式~\eqref{syn:block-bound}。
+\end{proof}
+
+\subsection{沿全部状态历史迭代}
+
+\begin{proposition}[用合成投影法证明样本量界]
+\label{syn:streaming}
+对于每个取非负整数值的 \(M(d)=o(d^2)\) 和每个序列 \(0<\epsilon(d)\le1/10\)，
+考虑定义~\ref{def:streaming-model} 中的学习器，设其确定性时限为 \(T(d)\)，
+信号为 \(X\sim\sigma_d\)。
+若就均匀分布的信号、各行及学习器的随机性取平均所得的角度成功概率至少为 \(2/3\)，则
+\[
+ T(d)\ge c\,d\log(1/\epsilon(d))
+\]
+对一切充分大的 \(d\) 均成立，其中 \(c>0\) 为绝对常数。阈值可以依赖于内存序列。
+\end{proposition}
+
+\begin{proof}
+应用引理~\ref{lem:padding}，取 \(p=2/3\) 和 \(p'=s_0=16/25=0.64\)，
+将其用于定义~\ref{def:streaming-model} 中的学习器。
+这样得到基于状态的确定性 Borel 规则及与数据无关的初始化，均匀先验下的成功概率至少为 \(s_0\)。其余随机性全部固定。
+预先生成全部 \(T\) 行，包括提前停止后的各行。
+
+置 \(L_\epsilon=\log(1/\epsilon)\)。
+只需考虑满足 \(T\le dL_\epsilon\) 的维数。在其余维数下，所断言的下界已经成立。
+在引理~\ref{lem:early-clock} 中取 \(p_0=s_0\)，得到
+\begin{equation}\label{syn:output-count}
+ s_0\le(T+1)2^M\epsilon^{d-1},\qquad
+ L_\epsilon=o(d),\qquad T=o(d^2).
+\end{equation}
+先补齐至时刻 \(T\)，再补齐至 \(k\) 的倍数中不小于 \(T\) 的最小者，
+所用的是引理~\ref{lem:padding} 中的停止时刻标记和忽略不用的新数据对。由该引理对每个时刻给出的确切状态数，得到
+\begin{equation}\label{syn:padded-width}
+ K=(T+2)2^M,\qquad \log K=o(d^2).
+\end{equation}
+
+由于 \(s_0>3/5\)，由引理~\ref{lem:raw-sample-bound} 得 \(T>\lfloor d/2\rfloor\)，
+只要 \(d\) 充分大。这里用到的是下述较弱的推论
+\begin{equation}\label{syn:linear-endpoint}
+ T>d/4.
+\end{equation}
+
+令 \(p=\lceil T/k\rceil\)。以 \(H_i\) 表示前 \(i\) 个块各自末尾的状态所成的元组，
+其中 \(H_0\) 为常量。始终使用同一个独立抽取的 \(B\sim\gamma_{m,d}\)，并令 \(Y=BX\)。
+若一段历史 \(h\) 的概率为 \(p_h>0\)，
+则引理~\ref{lem:conditional-priors} 给出相应的条件信号密度
+\[
+ \frac{\Prob\{H_{i-1}=h\mid X=x\}}{p_h}\le\frac1{p_h}
+ \quad\text{相对于 }\sigma_d.
+\]
+下一块的矩阵与 \((X,H_{i-1})\) 独立。给定 \(h\) 后，起始状态固定，
+下一状态是新块及其精确标签的一个取值范围大小至多为 \(K\) 的可测函数。辅助矩阵仍独立于这个条件实验。
+故可应用命题~\ref{syn:block}，取 \(\Lambda=1/p_h\)。对各段历史取平均得
+\begin{align}
+ I(X;H_i\mid H_{i-1},B,Y)
+ &\le\frac{\log K}{\ell}
+   +C\left[d+\sum_h p_h\log(1+\log(1/p_h))\right] \notag\\
+ &\le\frac{\log K}{\ell}
+   +C[d+\log(1+(i-1)\log K)].
+ \label{syn:history-step}
+\end{align}
+最后一行用到了 \(t\mapsto\log(1+t)\) 的凹性及 \(H(H_{i-1})\le(i-1)\log K\)。
+特别要指出的是，此处先应用先验密度有界时的分块定理，再对其中的密度代价取平均。
+由于 \(p=o(d)\)、\(\ell\ge d/16\) 且 \(\log K=o(d^2)\)，故右端至多为 \(Cd\)，
+其中可取统一的绝对常数 \(C\)，只要 \(d\) 充分大。再由链式法则得
+\begin{equation}\label{syn:history-information}
+ I(X;H_p\mid B,Y)\le Cdp\le C(T+d).
+\end{equation}
+推迟到最后才生成的确定性输出是最后一个带标记状态的函数，因而也是 \(H_p\) 的函数。
+
+为得到与之匹配的终点估计，在引理~\ref{lem:residual-information} 中取 \(S=X\)、\(V=H_p\)、\(G=B\) 及 \(r_0=1/4\)。
+输出是 \(H_p\) 的函数，且 \(B\) 独立于包含信号和历史的整个实验。
+此外，\(2\epsilon<1/4\) 且 \(m\le d/2\le d-2\)。
+对于残差半径 \(\rho_B=\norm{P_{\ker B}X}\)，
+由式~\eqref{eq:residual-markov} 得
+\[
+ \Prob\{\rho_B<1/4\}
+ \le\frac{m/d}{1-1/16}\le\frac8{15}.
+\]
+因此可以应用该引理，其中成功概率减去半径条件不成立的概率至少为 \(s_0-8/15=8/75\)，从而得到
+\begin{align}
+ I(X;H_p\mid B,Y)
+ &\ge\frac8{75}(d-m-1)\log\frac1{8\epsilon}-\log2 \notag\\
+ &\ge c_1dL_\epsilon
+ \label{syn:history-lower}
+\end{align}
+这对一切充分大的 \(d\) 均成立，其中 \(c_1>0\) 为绝对常数。事实上，
+\[
+ \log\frac1{8\epsilon}
+ \ge\left(1-\frac{\log8}{\log10}\right)L_\epsilon,
+\]
+且 \(d-m-1\ge d/2-1\)。
+
+由式~\eqref{syn:linear-endpoint}，\(T+d<5T\)。于是，
+结合式~\eqref{syn:history-information} 和式~\eqref{syn:history-lower} 可得 \(T\ge c_2dL_\epsilon\)，
+其中 \(c_2>0\) 为绝对常数。各常数都是绝对常数，结论最终成立所需的阈值仅来自 \(M(d)=o(d^2)\)。
+所有副本和辅助投影都只用来估计信息量。学习器的观测仍是模型所规定的新的高斯行及精确标签。
+\end{proof}
