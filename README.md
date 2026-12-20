@@ -6,7 +6,7 @@ OpenAI math 中文全译工程与 Dot 对话全部续作工程文件，含原稿
 
 [第 113–261 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [752 篇逐篇状态及单列旧稿](paper_updates/catalogue-752.csv) · [最新接续位置](paper_updates/progress.json)
 
-第 001–261 篇已译完，合订本共 10,988 页。最新单行本为[第 261 篇《迭代矩阵乘法的齐次深度五电路下界》](paper_updates/output/261_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 491 篇，另列旧稿《VP 与 VNP 不同》。[第 262 篇《PCP-for-PPAD 猜想的拟线性约化》在译稿](paper_updates/translated/0262/)已译至第 6 节末，第 7 节从原稿第 1 行开始，未计入完成篇数。
+第 001–261 篇已译完，合订本共 10,988 页。最新单行本为[第 261 篇《迭代矩阵乘法的齐次深度五电路下界》](paper_updates/output/261_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 491 篇，另列旧稿《VP 与 VNP 不同》。[第 262 篇《PCP-for-PPAD 猜想的拟线性约化》在译稿](paper_updates/translated/0262/)已译至第 8 节末，第 9 节从原稿第 1 行开始，未计入完成篇数。
 
 [统一术语表](paper_updates/glossary.tsv) · [检查和恢复](MAINTENANCE.md) · [已发布的版本](https://github.com/liyiliuxingyu/openai-math-chinese-translation/releases)
 
