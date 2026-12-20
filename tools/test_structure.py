@@ -1401,6 +1401,15 @@ class MultipleMixing(unittest.TestCase):
             with self.assertRaises(ValueError):
                 multiple_mixing(name, en, bad)
 
+    def test_counting_measure(self):
+        from structure import multiple_mixing
+        name = "sections/05-labels-blocks.tex"
+        en = r"Thus the measures are sigma-finite."
+        zh = r"因此，这些测度都是 \ensuremath{\sigma} 有限的。"
+        multiple_mixing(name, en, zh)
+        with self.assertRaises(ValueError):
+            multiple_mixing(name, en, "因此，这些测度都是有限的。")
+
     def test_arrow_and_label(self):
         from structure import multiple_mixing, tikz_prose
         name = "figures/operator-square.tex"

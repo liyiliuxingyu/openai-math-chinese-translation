@@ -97,7 +97,64 @@ def rectangles():
     return count
 
 
+def transitions():
+    """第 5 节。两点参数和五个标号，比较正反两个转移及其值域。"""
+    points = list(product(range(2), range(5)))
+
+    def kernel(f, r=1):
+        a = pow(2, r, 5)
+        return {(u, i): (f[0, a*i % 5]+f[1, a*i % 5])/2 for u, i in points}
+
+    count = 0
+    for a in points:
+        e = {z: Q(a == z) for z in points}
+        f = kernel(e)
+        for b in points:
+            assert f[b] == kernel({z: Q(b == z) for z in points}, -1)[a]
+        for r in (1, -1):
+            # (47)，(50)
+            assert kernel(kernel(kernel(e, r)), -r) == f
+            count += 1
+        v = kernel(f, -1)
+        assert kernel(kernel(e, -1)) == v == kernel(e, 0)
+        assert kernel(v, 0) == v
+        # (51) 的 F 取为上面的 f
+        g = kernel(f)
+        for (u, i), w in product(points, range(2)):
+            assert f[w, 2*i % 5] == g[u, i]
+    # (49)，用单点块和由正负两点组成的块，正向时间乘 2，G 乘 3。
+    blocks = (frozenset([0]), frozenset([1, 4]), frozenset([2, 3]))
+    for partition in (blocks, tuple(frozenset([i]) for i in range(5))):
+        for r, block in product(range(-6, 7), partition):
+            shifted = {pow(3, r, 5)*i % 5 for i in block}
+            assert shifted in partition
+            assert {pow(2, r, 5)*i % 5 for i in shifted} == block
+    return count
+
+
+def telescoping():
+    """第 8 节。在十一点均匀空间上核对平移后的指标函数乘积之差。"""
+    count = 0
+    for k in range(3, 6):
+        n = 11
+        sets = [{x for x in range(n) if (x*(i+1)+2*i) % n < n-2-i}
+                for i in range(k)]
+        for r in product(range(3), repeat=k):
+            def mass(s):
+                return Q(sum(all((x+i*i+s[i]) % n in sets[i] for i in range(k))
+                             for x in range(n)), n)
+            a = mass(r)
+            b = mass([0]*k)
+            bound = sum(Q(len({(x-r[i]) % n for x in s} ^ s), n)
+                        for i, s in enumerate(sets))
+            assert abs(a-b) <= bound
+            count += 1
+    return count
+
+
 if __name__ == "__main__":
     print("中心化及变号", witness())
     print("局部条件核", local())
     print("条件矩形与伴随方向", rectangles())
+    print("转移与部分酉算子", transitions())
+    print("平移与乘积差估计", telescoping())
