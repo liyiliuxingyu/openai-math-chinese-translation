@@ -113,6 +113,41 @@ def implicit_coefficients():
     return count
 
 
+def reverse_taylor():
+    """式 (5.5)。在 w 点截断，检验 A(w) = (1+aw)^p 在 0 的值与截去的第 p 次项。"""
+    from math import comb
+    count = 0
+    for p, a, w in product(range(1, 10), (-3, 2, 4), (Q(-1, 7), Q(1, 13), Q(3, 19))):
+        scaled = a * w
+        value = sum(comb(p, j) * (-scaled)**j * (1 + scaled)**(p - j) for j in range(p))
+        assert 1 - value == (-scaled)**p
+        count += 1
+    return count
+
+
+def width_schur():
+    """式 (5.6) 到 (5.8) 和 (5.20) 的一维低层块。先求两列全导数再消元。"""
+    count = 0
+    for yq, yu, rq, ru, radius, u, lw in product((-2, 3), (-1, 0, 2),
+                                                   (-2, 5), (0, 3), (Q(1, 11), Q(2, 15)),
+                                                   (-1, 0, 1), (-1, 2)):
+        # dL = ly dY + lw dW + lr dR + direct，q 和 u 是独立输入。
+        ly, lr, direct = Q(7, 3), Q(-2, 5), Q(5, 4)
+        k = ru - Q(rq * yu, yq)
+        for w in (-radius, radius):
+            wq = w * (ly * yq + lr * rq) / (1 - w * lw)
+            wu = w * (ly * yu + lr * ru + direct) / (1 - w * lw)
+            assert wu - wq * yu / yq == w * (direct + lr * k) / (1 - w * lw)
+        for j in (1, 2, 4):
+            h = radius**j
+            w = h * u
+            wq = w * j * (ly * yq + lr * rq) / (1 - w * j * lw)
+            wu = (h + w * j * (ly * yu + lr * ru)) / (1 - w * j * lw)
+            assert wu - wq * yu / yq == h * (1 + u * j * lr * k) / (1 - w * j * lw)
+        count += 1
+    return count
+
+
 if __name__ == "__main__":
     print("带上限的对数间隙", capped_gap())
     print("实格扫掠中的逆速度", sweep())
@@ -120,3 +155,5 @@ if __name__ == "__main__":
     print("右边界上的权与衰减", right_edge())
     print("分段 Taylor 估计", seam_jumps())
     print("隐式系数递推", implicit_coefficients())
+    print("反向 Taylor 展开", reverse_taylor())
+    print("升格和厚度代换的 Schur 补", width_schur())

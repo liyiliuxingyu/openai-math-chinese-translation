@@ -8,8 +8,9 @@
 | 2 | [sections/02-flags.tex](sections/02-flags.tex) | 1–917 |
 | 3 | [sections/03-separation.tex](sections/03-separation.tex) | 1–1428 |
 | 4 | [sections/04-calculus.tex](sections/04-calculus.tex) | 1–1144 |
+| 5 | [sections/05-elimination.tex](sections/05-elimination.tex) | 1–1147 |
 
-从第 5 节[《普通消元与绝对孤立零点》](../../original/0275/build/sections/05-elimination.tex)第 1 行及首段续译。其余模块见 [progress.json](../../progress.json) 的 `draft.pending`。仅作临时试编时，在仓库根目录运行以下命令。脚本在临时目录中补入未译的英文模块，核对标签和文献编号后清理试样。此目录暂不提供独立编译的成品。
+从第 6 节[《两个加性过渡模型》](../../original/0275/build/sections/06-additive.tex)第 1 行及首段续译。其余模块见 [progress.json](../../progress.json) 的 `draft.pending`。仅作临时试编时，在仓库根目录运行以下命令。脚本在临时目录中补入未译的英文模块，核对标签和文献编号后清理试样。此目录暂不提供独立编译的成品。
 
 ~~~sh
 python -c "import sys,json;sys.path.insert(0,'tools');import check;check.check_draft(json.load(open('paper_updates/progress.json',encoding='utf-8')))"
