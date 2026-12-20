@@ -1,0 +1,198 @@
+\section{近二次型采样问题}
+\label{sec:preliminaries}
+
+引言中的条件密度是一个高斯密度乘以一个黑塞矩阵较小的因子。现在我们对这一更广泛的扰动类表述采样问题。中心可以任意选取，
+这是因为后面的调用必须能在先前随机计算所提供的中心处进行，而该处的梯度没有给定的界。我们先陈述所需的一致保证，
+再证明在构造中自始至终都会用到的比较和平滑性质。
+
+\subsection{记号与辅助定理}
+
+向量取欧几里得范数，除非另有说明，矩阵取由该范数诱导的算子范数。对随机向量或随机张量，
+记\(\norm{X}_2=(\E|X|^2)^{1/2}\)，其中使用选定的逐点范数。
+记号\(\norm{X}_{\HS,2}\)表示逐点取 Frobenius 范数。
+距离\(\Wtwo\)指欧几里得空间上的二阶 Wasserstein 距离。
+全变差为\(\norm{\mu-\eta}_{\TV}=\sup_B|\mu(B)-\eta(B)|\)。
+所有概率分布和预言机过程都是可测的。
+
+固定\(0<e<1\)，令\(\delta=d^{-e}\)。设\(F:\R^d\to\R\)为\(C^2\)函数，
+其梯度\(g=\nabla F\)的 Lipschitz 常数不超过给定的上界\(\lambda=\delta\)。
+无须能得到\(F\)的函数值。对\(x\in\R^d\)和\(0<r\le1\)，定义
+\begin{equation}\label{eq:primitive-law}
+ \nu_{x,r}(dz)=
+ \frac{\exp(-|z|^2/2-F(x+rz))\,dz}
+ {\int_{\R^d}\exp(-|v|^2/2-F(x+rv))\,dv},
+ \qquad f(z)=g(x+rz),\qquad u=\E_{\nu_{x,r}}f.
+\end{equation}
+常简记\(\nu=\nu_{x,r}\)，并采用如下记号：
+\begin{equation}\label{eq:primitive-scales}
+ L=\lambda r,\qquad l=\lambda r^2=rL,\qquad
+ D(x)=\sqrt d+|g(x)|.
+\end{equation}
+这里\(x\)为实际输入的中心，无须是\(F\)的极小点。正数\(\lambda\)是给定的上界，
+因此这一记法也适用于仿射或常值的\(F\)。
+式~\eqref{eq:primitive-law}中的完整势函数的黑塞矩阵介于\((1-l)I\)与\((1+l)I\)之间。
+由于\(l\le\delta<1\)对\(d\ge2\)成立，故即使\(F\)不凸，归一化积分也有限。在定量构造中，
+我们取\(d\)充分大，使\(l\le1/2\)。
+
+在整个构造中，\(\polylog(d)\)表示一个以\(C(1+\log d)^C\)为上界的因子。
+其中的常数可以依赖于固定参数\(e\)、精度阶数和下文引入的其他固定阶数，但绝不依赖于\(F,x,r\)或预言机的回答。
+不同处的常数可以不同。凡是要求维数充分大的地方，所用阈值都具有同样的一致性。
+
+\begin{theorem}[带噪近二次型采样]
+\label{thm:primitive}
+固定\(0<e<1\)、整数\(K_0\ge2\)以及满足下式的\(t>0\)：
+\begin{equation}\label{eq:t-choice}
+                 40(K_0+2)t<\frac14.
+\end{equation}
+存在仅依赖于\(e,K_0,t\)的常数和维数阈值，使得下述性质成立。对每个超过该阈值的整数\(d\)，
+令\(\delta=d^{-e}\)。存在同一个可测的随机化预言机过程，对所有满足条件的输入都适用。具体地说，
+任取\(F\in C^2(\R^d)\)使\(\Lip(\nabla F)\le\delta\)，
+并任取\(x\in\R^d\)和\(0<r\le1\)。给定对\(g=\nabla F\)的求值权限，
+该过程每次执行至多作\(\polylog(d)\delta^{-t}\)次对\(g\)的求值，并返回
+\[
+                  X=X_{\mathrm{pre}}+\tfrac12G,
+\]
+其中\(G\sim N(0,I_d)\)与\(X_{\mathrm{pre}}\)及全部查询独立，且
+\begin{equation}\label{eq:primitive-pre-noise}
+ \Wtwo\!\left(\mathcal L(X_{\mathrm{pre}}),
+       \nu_{x,r}*N(0,\tfrac34I_d)\right)
+       \le \polylog(d)\delta^{K_0}D(x).
+\end{equation}
+因此，以下两个量
+\[
+ \Wtwo\!\left(\mathcal L(X),\nu_{x,r}*N(0,I_d)\right)
+ \quad\hbox{和}\quad
+ \norm{\mathcal L(X)-\nu_{x,r}*N(0,I_d)}_{\TV}
+\]
+都不超过\(\polylog(d)\delta^{K_0}D(x)\)。这些界中的所有常数关于\(F,x,r\)一致。
+该过程的标量参数、计算结构和查询次数上限均与\(x\)及基本问题无关。这个过程无须对\(F\)本身求值。
+\end{theorem}
+
+证明占第~\ref{sec:jets}至第~\ref{sec:compiler}节。独立高斯随机向量保留到所有查询结束后才使用。
+在一个耦合的两边加上同一个预留的随机向量，输运误差保持不变。用这个预留的随机向量作平滑，
+结合下面的引理~\ref{lem:coupling-smoothing}，即得关于全变差的结论。
+这里的目标分布包含一次与完整的独立标准高斯分布的卷积。
+第~\ref{sec:sampling}节将在返回原问题的样本之前消去这些辅助噪声。
+
+\subsection{凸性、矩与比较}
+
+我们回顾证明所需的基本扩散性质，包括相应的正则性要求。
+这些都是用曲率法研究泛函不等式时的常见结果~\citep{bakry2014analysis}。以下给出本文所用的论证。
+
+\begin{lemma}[一致凸分布]
+\label{lem:convex-preliminaries}
+设\(H\in C^2(\R^n)\)满足\(mI\preceq\nabla^2H\preceq MI\)，
+其中\(0<m\le M<\infty\)。记\(\mu(dx)\propto e^{-H(x)}dx\)，
+令\(z_0\)为其唯一的众数。则
+\[
+ \E_\mu|X-z_0|^2\le n/m,\qquad
+ \Var_\mu h\le m^{-1}\E_\mu|\nabla h|^2.
+\]
+后一不等式尤其适用于函数值和梯度均至多呈多项式增长的\(C^1\)函数。扩散过程
+\[
+                  dX_t=-\nabla H(X_t)\,dt+\sqrt2\,dB_t
+\]
+以\(\mu\)为不变分布，且同步解之间的距离以因子\(e^{-mt}\)收缩。
+
+若\(\bar H\)是另一个黑塞矩阵有界的强凸\(C^2\)势函数，相应的分布为\(\eta\)，则
+\begin{equation}\label{eq:synchronous-comparison}
+ \Wtwo(\mu,\eta)
+ \le \frac1m
+       \left(\E_\eta|\nabla H-\nabla\bar H|^2\right)^{1/2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+强凸性蕴含高斯尾界和唯一极小点的存在性。分部积分给出\(\E_\mu (X-z_0)\cdot\nabla H(X)=n\)，
+由\(\nabla H\)的强单调性得到矩的上界。漂移项全局 Lipschitz，故扩散过程不爆炸。
+对同步解之间的距离平方求导并利用强单调性，就得到收缩性。
+
+先假设\(H\)光滑且二阶及以上各阶导数有界。对光滑紧支集函数\(h\)，
+令\(P_th(x)=\E[h(X_t)\mid X_0=x]\)。对同步流关于初始状态求导，
+得到的一阶和二阶导数在有界时间区间上都有界。由伊藤公式和半群恒等式得到
+\[
+ \partial_tP_th=P_t\mathcal Ah=\mathcal AP_th,
+ \qquad \mathcal A=\Delta-\nabla H\cdot\nabla.
+\]
+上式中与\(\mathcal AP_th\)相等这一点也可由对\(P_{t+s}h=P_s(P_th)\)在\(s=0\)处求导得到。
+它至多呈线性增长，因而关于\(\mu\)可积。由分部积分得\(\int\mathcal AP_th\,d\mu=0\)，
+故不变性成立。将起点与服从不变分布的起点耦合，并利用收缩性，可知\(P_th\to\mu h\)在\(L^2(\mu)\)中成立。
+因此
+\[
+ \Var_\mu h=2\int_0^\infty
+                \int|\nabla P_th|^2\,d\mu\,dt.
+\]
+流的导数的算子范数至多为\(e^{-mt}\)。于是由 Jensen 不等式和不变性可知，
+内层积分以\(e^{-2mt}\int|\nabla h|^2d\mu\)为上界，从而证明了 Poincaré 不等式。
+
+对\(C^2\)势函数，将其与半径趋于零的光滑紧支集磨光核作卷积。黑塞矩阵的上、下界都保持不变，每次磨光后所有更高阶导数都有界。
+由一致的二次尾界可知，归一化后的分布按全变差收敛（先减去势函数在零点的值）。由于原梯度全局 Lipschitz，
+磨光后的梯度一致收敛。因此由 Gronwall 不等式，在每个有界时间区间上，磨光后的扩散过程的解收敛到原扩散过程的同步解，
+收敛关于二者的共同起点一致。用有界 Lipschitz 函数检验不变性，即可将其传递到极限。对 Poincaré 不等式，
+先用光滑紧支集检验函数取极限，再通过截断和逼近推广到所述的函数类。
+
+为证明式~\eqref{eq:synchronous-comparison}，使两个扩散过程各自以相应的不变分布为初始边缘分布，
+两者初始时任意耦合，且使用同一个布朗运动。
+记\(a(t)=(\E|X_t-Y_t|^2)^{1/2}\)及\(\beta=(\E_\eta|\nabla H-\nabla\bar H|^2)^{1/2}\)，
+则由强单调性和 Cauchy--Schwarz 不等式，在通常的上导数意义下有
+\[
+                         a'(t)\le-ma(t)+\beta.
+\]
+边缘分布保持不变，故\(\Wtwo(\mu,\eta)\le a(t)\)。令\(t\)趋于无穷大，便证得所述结论。
+\end{proof}
+
+这些估计适用于辅助分布，无须假定\(F\)凸。对\(\nu_{x,r}\)，众数方程为\(z_0=-r g(x+rz_0)\)。
+特别地，当\(l\le1/2\)时，
+\begin{equation}\label{eq:primitive-moments}
+ |z_0|\le\frac{r|g(x)|}{1-l},\qquad
+ \bigl(\E_\nu|Z|^2\bigr)^{1/2}
+      \le C(\sqrt d+r|g(x)|),\qquad |u|\le CD(x).
+\end{equation}
+事实上，\(|g(x+rz_0)-g(x)|\le L|z_0|\)证明了第一个界，
+而上述引理给出\(\norm{Z-z_0}_2\le\sqrt{d/(1-l)}\)。
+由三角不等式和\(|u|\le|g(x)|+L\norm{Z}_2\)得到其余各界。
+因此，\(D(x)\)对所有中心一致地控制着所需的矩，梯度很大的中心也包括在内。
+
+\subsection{耦合与平滑的约定}
+
+对确定性映射在指定输入分布下求值产生的误差，我们用均方根来度量。随机化输出的误差则以\(\Wtwo\)度量。
+下面的规则使我们可以将这两种概念区分开来。
+
+\begin{lemma}[条件比较与平滑]
+\label{lem:coupling-smoothing}
+设\((\mu_z)\)和\((\eta_z)\)是有限维欧几里得空间上的概率核，设\(Z\)的分布为\(\zeta\)。只要相关的二阶矩有限，就有
+\[
+ \Wtwo^2\!\left(\int\mu_z\,d\zeta(z),\int\eta_z\,d\zeta(z)\right)
+       \le\int\Wtwo^2(\mu_z,\eta_z)\,d\zeta(z).
+\]
+对有限族，独立随机变量之和满足
+\[
+ \Wtwo\!\left(\mathcal L\Bigl(\sum_i a_iX_i\Bigr),
+             \mathcal L\Bigl(\sum_i a_iY_i\Bigr)\right)
+ \le\sum_i|a_i|\Wtwo(\mathcal L(X_i),\mathcal L(Y_i)),
+\]
+其中仅要求两个族各自内部独立，无须两族之间独立。对\(s>0\)，有
+\begin{equation}\label{eq:gaussian-smoothing}
+ \norm{\mu*N(0,s^2I)-\eta*N(0,s^2I)}_{\TV}
+                       \le s^{-1}\Wtwo(\mu,\eta).
+\end{equation}
+此外，施加同一个概率核不会增大全变差，并且
+\[
+ \left\|\int\mu_z\,d\zeta(z)-\int\eta_z\,d\zeta(z)\right\|_{\TV}
+       \le\int\norm{\mu_z-\eta_z}_{\TV}\,d\zeta(z).
+\]
+\end{lemma}
+
+\begin{proof}
+对第一个不等式使用条件近优耦合，对第二个不等式使用这些耦合的独立乘积，再应用\(L^2\)中的三角不等式。
+即使不选取精确的最优耦合核，也可看出此类条件比较的可测性。把每个输出分布量化到一个长方体内的有限网格上，将长方体以外的点都映到零。
+把有限多个基本可行解按固定顺序排列，即可在有限集合上可测地选取一个使代价最小的输运方案。利用各网格单元内的条件测度将该方案提升，
+再逐步加细网格并扩大长方体。由无条件二阶矩有限及三角不等式，即得所述极限。
+
+对确定的中心\(x,y\)，分布\(N(x,s^2I)\)相对于\(N(y,s^2I)\)的相对熵为\(|x-y|^2/(2s^2)\)。
+由 Pinsker 不等式，全变差至多为\(|x-y|/(2s)\)。关于任意耦合对这一估计积分，
+再应用 Cauchy--Schwarz 不等式，即得式~\eqref{eq:gaussian-smoothing}，且常数尚有余量。
+用取值于\([0,1]\)的可测函数作检验，即直接得到关于全变差的规则。
+\end{proof}
+
+我们还会反复将确定性映射的均方根误差与系数绝对值之和结合使用。这里用的是通常的\(L^2\)三角不等式，无须独立性。
