@@ -356,6 +356,101 @@ def cone_disks():
     return count
 
 
+def profile_series():
+    """引理 7.4。只比较 x=v² 的前 13 项，不推断收敛半径或解析延拓。"""
+    from math import factorial
+
+    def times(a, b):
+        return [sum(a[j]*b[n-j] for j in range(n+1)) for n in range(len(a))]
+
+    def cube(a):
+        return times(times(a, a), a)
+
+    N = 12
+    a = [Q(3, (2*j+1)*(2*j+3)) for j in range(N+1)]
+    b = [0]
+    for n in range(1, N+1):
+        b.append(a[n]-sum(b[j]*a[n-j] for j in range(1, n)))
+        assert 0 <= b[n] <= a[n]
+        if n > 1:
+            assert b[n] >= b[n-1]*(a[n]/a[n-1]-a[1])
+    assert times(a, [Q(1)]+[-t for t in b[1:]]) == [1]+[0]*N
+    for trig in (True, False):
+        one = [Q(1)]+[Q(0)]*N
+        sn = [Q((-1)**j, factorial(2*j+1)) for j in range(N+1)]
+        g = a
+        if trig:
+            # sin v - v cos v 的 v^(2j+3) 系数。
+            g = [3*(-1)**(j+1)*(Q(1, factorial(2*j+3))-Q(1, factorial(2*j+2)))
+                 for j in range(N+1)]
+        assert g[0] == 1
+        for j, v in enumerate(g):
+            assert (1+Q(2*j, 3))*v == (sn[j] if trig else Q(1, 2*j+1))
+        # 比较 P³ (sin v / v)³ 与 g²，双曲情形去掉正弦因子。
+        mult = cube(sn) if trig else one
+        p = one.copy()
+        for n in range(1, N+1):
+            p[n] = (times(g, g)[n]-times(cube(p), mult)[n])/3
+            assert p[n] >= 0
+        assert times(cube(p), mult) == times(g, g)
+        assert p[1] == (Q(1, 10) if trig else Q(2, 15))
+        # 令 v(w)=w H(w²)/2，由 wv'=vP(v) 逐项确定 H。
+        h = one.copy()
+        for n in range(1, N+1):
+            h2 = times(h, h)
+            power = h.copy()
+            total = Q(0)
+            for j in range(1, n+1):
+                power = times(power, h2)
+                total += power[n-j]*p[j]/4**j
+            h[n] = total/(2*n)
+            assert h[n] >= 0
+        assert h[1] == p[1]/8 > 0
+    return N, 2*(N+1), 2*(N+1)
+
+
+def bootstrap_exponents():
+    """单侧估计的两项相同幂次、集中估计的尾指数和角度预算的幂次。"""
+    count = 0
+    for i, j in product(range(1, 25), range(15)):
+        a, beta = Q(i, 5), Q(j, 30)
+        gamma = 1/(1+a)
+        e = -4/(4-gamma)
+        m = 4*(2-gamma)/(4-gamma)
+        assert e+1 < 0
+        assert e*(gamma-2) == 2*e+4 == m < 2
+        p = 2/m
+        theta = 1-1/p
+        zeta = min((1-2*beta)/2, theta/2)
+        assert p > 1 and 0 < zeta < 1
+        # 取 R 为 sigma^(-1/2) 的常数倍。
+        assert -(2*beta-1)/2 >= zeta and (1-Q(1, 2))*theta >= zeta
+        eta = zeta/(1-zeta)
+        assert 1 < 1+eta/2 < 1/(1-zeta)
+        count += 1
+    for i, j in product(range(1, 16), range(1, 16)):
+        alpha, eps1 = Q(i, 32), Q(j, 16)
+        eps = min(1-2*alpha, eps1)/2
+        assert eps > 0 and max(1+2*alpha, 2-eps1) < 2-eps
+    return count, 225
+
+
+def ancestor_kernel():
+    """将周期长度统一缩放到一，检验平移可比性所用的逐点不等式。"""
+    def dist(t):
+        return min(t % 1, (-t) % 1)
+    count = 0
+    for n, j, i in product((5, 11, 16, 32), range(-33, 34), range(-6, 7)):
+        d, u = Q(1, n), Q(j, 41)
+        h = i*d/2
+        assert abs(h) <= 3*d and dist(u+h) <= dist(u)+abs(h)
+        a = d*d+dist(u+h)**2
+        b = d*d+dist(u)**2
+        assert a <= 19*b and b <= 19*a
+        count += 1
+    return count
+
+
 if __name__ == "__main__":
     print("中点、正弦核与驻值作用量系数", midpoint())
     print("Dirichlet 差分逆", mesh())
@@ -373,3 +468,6 @@ if __name__ == "__main__":
     print("快场的核方程", kernel_potentials())
     print("冻结作用量与能量系数", frozen_actions())
     print("平静剖面的圆盘边界", cone_disks())
+    print("倒数、模型 P 与逆函数级数", profile_series())
+    print("自举、尾指数及角度预算", bootstrap_exponents())
+    print("祖先核的平移估计", ancestor_kernel())
