@@ -1388,6 +1388,35 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class DistinctSlopes(unittest.TestCase):
+    def test_counting_roles(self):
+        from structure import distinct_slopes as compare
+        en = r"\[M_i^G=|\mathcal A_i^G|\quad\text{for core roles},\qquad n\text{ on the grid}.\]"
+        zh = en.replace("for core roles", "对核心角色").replace("on the grid", "在网格上")
+        compare("sections/arithmetic.tex", en, zh)
+        for bad in (zh.replace("核心角色", "侧项"), zh.replace("在网格上", "不在网格上"), zh.replace("M_i", "M_j")):
+            with self.assertRaises(ValueError):
+                compare("sections/arithmetic.tex", en, bad)
+
+    def test_summation_conditions(self):
+        from structure import distinct_slopes as compare
+        en = r"\[\sum_{G\ {\rm current}}\sum_{m\ {\rm core}}c_{m,G}\]"
+        zh = r"\[\sum_{G\ {\text{为当前组}}}\sum_{m\ {\text{为核心模式}}}c_{m,G}\]"
+        compare("sections/analytic.tex", en, zh)
+        for bad in (zh.replace("为当前组", "被选中"), zh.replace("为核心模式", "为侧项"), zh.replace("m,G", "G,m")):
+            with self.assertRaises(ValueError):
+                compare("sections/analytic.tex", en, bad)
+
+    def test_scope_and_citation(self):
+        from structure import distinct_slopes as compare
+        en = r"\[0\quad\text{for every rational }c\in[1,2].\] \cite[Section~6.3--6.4, especially Lemma~6.3]{V}"
+        zh = r"\[0\quad\text{对每个有理数 }c\in[1,2].\] \cite[第~6.3--6.4 节，特别是引理~6.3]{V}"
+        compare("sections/transfer.tex", en, zh)
+        for bad in (zh.replace("每个", "某个"), zh.replace("6.3]", "6.4]"), zh.replace("引理", "命题")):
+            with self.assertRaises(ValueError):
+                compare("sections/transfer.tex", en, bad)
+
+
 class FourfoldErgodic(unittest.TestCase):
     def test_row_and_column(self):
         from structure import fourfold_ergodic as compare
