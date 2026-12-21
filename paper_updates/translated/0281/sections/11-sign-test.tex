@@ -1,0 +1,780 @@
+\section{符号检验与最后一个移动位置}
+\label{sign:section}
+
+我们来完成对有限临界边界的排除。由 \Cref{model:angle-budget-activated} 得到角度预算及 \Cref{cor:critical-polynomial-bounds} 中的多项式界。
+特别地，取 \(d_k=e^{-k}\)，并将水平平均归一化为总质量为一，则
+\begin{equation}\label{sign:polynomial-input}
+ \mu(k)\le C(1+k),\qquad
+ d_k\sup_x\bigl(|f|+\sqrt{|q|}\bigr)
+       (x+\ii(H-d_k))\le C(1+k)^2.
+\end{equation}
+ 由实对称性，在下边界也有同样的估计。以下所有常数都可以依赖于所固定的台球及区域块的固定扩张，但都不依赖于大参数 \(K\) 和 \(L\)。
+
+本节始终固定
+\begin{equation}\label{sign:alpha}
+ \alpha=\frac1{100}.
+\end{equation}
+ 本节第一部分的目的是找到一条确定的形状水平行，使得在其上几乎每一点处，\(|f|\) 要么很小，要么很大。
+两种情形都会抑制奇周期 Jacobi 系统中相应位置的运动，所依据的恒等式各不相同。
+最后的论证将这一抑制作用用于最后一个穿过被检验水平行的位置。
+
+\subsection{一个离散占用量估计}
+
+先将行矩很小时所需的概率估计单独列出。它不要求对下鞅的初值作任何估计。
+
+\begin{lemma}[离散 Tanaka 估计]
+\label{lem:discrete-tanaka}
+ 设 \((X_m)_{0\le m\le M}\) 是可积的实值下鞅，并假设
+\[
+ V=\sum_{m=0}^{M-1}\E(X_{m+1}-X_m)^2<\infty.
+\]
+ 对 \(0<h<R\)，置
+\[
+ \mathcal C_h=
+ \sum_{m=0}^{M-1}\E\left[
+ \ind_{\{|X_m|\le h\}}
+ \min\{(X_{m+1}-X_m)^2,h^2\}\right].
+\]
+ 存在一个绝对常数 \(C\)，使得
+\begin{equation}\label{sign:tanaka-bound}
+ \mathcal C_h\le
+ C h(h+R+\sqrt V)
+ +C M h^2\min\left\{1,\frac{V}{(R-h)^2}\right\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 使用递增凸函数
+\[
+ \Phi(x)=\sqrt{h^2+x^2}+x.
+\]
+ 它的导数介于 \(0\) 与 \(2\) 之间，函数本身非负，且 \(\Phi(x)\le h+2x^+\)。
+此外，\(\Phi''(x)\ge c/h\) 在 \([-2h,2h]\) 上成立。
+将这个二阶导数在长度为 \(\min\{|y-x|,h\}\) 的起始段上积分（线段从 \(x\) 指向 \(y\)），便证得
+\begin{equation}\label{sign:ramp-remainder}
+ \Phi(y)-\Phi(x)-\Phi'(x)(y-x)
+ \ge \frac c h\ind_{\{|x|\le h\}}\min\{(y-x)^2,h^2\}.
+\end{equation}
+ 这也包括位移超出 \([-2h,2h]\) 的情形，因为由凸性可知剩下的余项非负。
+
+设 \(T\) 为首次出现 \(X_m>R\) 的下标，并以 \(M\) 为上限。若 \(X_0>R\)，置 \(T=0\)。
+对式~\eqref{sign:ramp-remainder} 求和，只取 \(m<T\) 的项。
+由于 \(\Phi'\ge0\) 且条件漂移非负，取条件期望后，线性项的符号使我们可以将其舍去。
+所得和至多为 \(C h\E[\Phi(X_T)-\Phi(X_0)]\)。起点高于 \(R\) 的路径贡献为零。对其余路径，
+终值的正部至多为
+\[
+ R+\max_{m<M}|X_{m+1}-X_m|,
+\]
+ 这里已计入穿越时的增量。因此，由 Cauchy--Schwarz 不等式，\(T\) 之前的代价至多为 \(C h(h+R+\sqrt V)\)。
+
+记
+\[
+ b_m=\E[X_{m+1}-X_m\mid\mathcal F_m]\ge0,\qquad
+ Z_n=\sum_{m<n}\ind_{\{T\le m\}}
+       (X_{m+1}-X_m-b_m).
+\]
+ 这是从零出发的平方可积鞅，终值的二阶矩至多为 \(V\)。若一条链从高于 \(R\) 的位置出发，或曾向上越过 \(R\)，
+随后又回到 \([-h,h]\)，则 \(\sup_n|Z_n|\ge R-h\)，因为累积漂移不会有助于这次向下移动。
+由鞅的极大不等式，发生任何这种返回的概率至多为 \(C\min\{1,V/(R-h)^2\}\)。
+在此事件上，\(T\) 之后的全部代价至多为 \(Mh^2\)。
+两个估计相加即证得式~\eqref{sign:tanaka-bound}。特别地，这里没有用到以发生穿越为条件的任何条件估计。
+\end{proof}
+
+\subsection{矩较大的情形}
+
+\begin{lemma}
+\label{sign:large-moment}
+ 假设沿某个序列 \(K\to\infty\)，
+存在 \(j\in[0.9K,2.1K]\) 满足 \(\mu(j)\ge K^\alpha\)。
+则存在确定的 \(k\in[0.8K,2.2K]\) 使得
+\begin{equation}\label{sign:row-small-exception}
+ \frac1{2\pi}\left|\left\{x\in[0,2\pi]:
+ \left|\log|f(x+\ii(H-e^{-k}))|\right|
+           \le K^{\alpha/2}\right\}\right|\longrightarrow0.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 固定一个小量 \(c>0\)，满足 \(c<1/4\)，
+并求 \(\mu(l)e^{-c|l-j|}\) 在 \(l\ge k_0\) 上的最大值。
+由式~\eqref{sign:polynomial-input}，这个最大值存在。任一最大值点 \(k\) 满足
+\[
+ |k-j|=O(\log K),\qquad B:=\mu(k)\ge K^\alpha,
+ \qquad \mu(l)\le B e^{c|l-k|}.
+\]
+ 对均匀分布的随机中心 \(x\)，采用归一化剖面
+\begin{equation}\label{sign:profile-normalization}
+ F_{K,x}(Z)=\frac{d_k}{B}f(x+\ii H+d_k Z),\qquad
+ Q_{K,x}(Z)=\frac{d_k^2}{B^2}q(x+\ii H+d_k Z).
+\end{equation}
+ 它们的定义域穷竭下半平面。在固定的上边界领形邻域内取深度 \(0<D\le e^{k-k_0}\)，则矩包络给出
+\begin{equation}\label{sign:profile-moments}
+ \E\bigl(|F_{K,x}(X-\ii D)|^2+|Q_{K,x}(X-\ii D)|\bigr)
+ \le C D^{-2}e^{2c|\log D|}.
+\end{equation}
+ 这个界对水平坐标 \(X\) 一致成立。由固定圆盘上的次平均值估计得到在局部一致收敛拓扑下的紧性。更明确地说，
+取一个可数的紧集穷竭，在相应连续函数空间的乘积中考察各个限制，对尚未包含在定义域中的紧集暂以零函数代替。由紧性和对角子列的选取，
+得到彼此相容的全纯极限。由于原中心均匀分布，每个极限分布在所有实平移下都保持不变。
+
+缩放后的方程为
+\[
+ F_{K,x}''=B^2Q_{K,x}F_{K,x}.
+\]
+ 因此，每个极限 \((F,Q)\) 都是纯的，即 \(FQ=0\)，故这两个全纯函数中至少有一个恒为零。
+极限分布在 \((0,0)\) 处没有原子。
+为准确核对 \Cref{thm:no-trivial-profile} 所需的附加假设，取 \(1/2<\eta<1-c\)。
+在一个固定的扩大锥域内，将较粗的深度范围 \(1\le D\le\delta_b/d_k\) 分成二进带。
+由于 \(\delta_b\) 的选取方式（见 \Cref{sec:critical}），即使把区域块按固定倍数扩大，
+仍处于 \(d_kD\le e^{-k_0}\) 内，
+也就是式~\eqref{sign:profile-moments} 的适用范围。每条带只包含有界个数的区域块，其大小与深度可比。
+由式~\eqref{sign:profile-moments} 和次平均值不等式，量
+\[
+ D^\eta\bigl(|F_{K,x}|+\sqrt{|Q_{K,x}|}\bigr)
+\]
+ 在这些区域块上的二阶矩有可求和的上界 \(C D^{-2(1-c-\eta)}\)。因此，所需锥域估计的随机常数具有紧性。
+若平凡函数对具有正质量，就可以选取中心，使得剖面趋于该函数对，同时这一常数保持有界。事实上，
+先舍去一个概率小于所假设的原子质量一半的集合，再使用零点的逐次缩小的紧邻域。矩包络的粗层级指数为 \(c<1/2\)，
+细层级指数为 \(c>0\)，故上述选取与 \Cref{thm:no-trivial-profile} 矛盾。
+
+还有一种退化情形需要排除。以概率一，非零的极限 \(Q\) 不会沿整条直线 \(\Im Z=-1\) 取实值。否则，
+以它在该直线上取实值且不恒为零为条件，这个事件在平移下不变。关于该直线作 Schwarz 反射，将 \(Q\) 延拓为整函数。
+对每个固定的 \(D\ge1\)，式~\eqref{sign:profile-moments} 对所有充分大的 \(k\) 都成立，
+故由 Fatou 引理得
+\[
+ \E|Q(X-\ii D)|\le C D^{-2(1-c)}.
+\]
+ 取条件期望仅使常数乘以该事件概率的倒数。通过反射，在反射所得的半平面内也有同样的界。每个点要么本身在深度至少为一处，
+要么是这样一个点的反射像。因此，模的条件均值在整个平面上有界。在半径为 \(R\) 的圆周上应用 Cauchy 导数估计，
+再取期望，得 \(\E|Q'(z)|\le C/R\)。令 \(R\to\infty\)，可知 \(Q\) 几乎必然为常数。
+而在深处的衰减性表明此常数为零。这与所取的条件事件矛盾。
+
+现在考察任意一列收敛到某个容许极限的确定性剖面。若 \(F\not\equiv0\)，则在一个固定水平线段上，避开其离散的零点后，有
+\[
+ \log|f(x+\ii H+d_kZ)|=k+\log B+\log|F_{K,x}(Z)|.
+\]
+ 在避开这些零点的紧子集上，右端一致地超过 \(K^{\alpha/2}\)。因此，在极限过程中，零点的任意小邻域最终包含所有例外点。
+
+另设 \(Q\not\equiv0\)。由于它在 \(\Im Z=-1\) 上的虚部是不恒为零的实解析函数，
+其在紧水平区间内的零点是离散的。除去这些点的任意小邻域，用有限多个短区间覆盖该水平行，并取这些区间的复邻域，
+使得在其上相容的分支 \(p_K=\sqrt{Q_{K,x}}\) 满足
+\[
+ \Re p_K\ge c_1>0
+\]
+ 且导数一致有界。用缩放后的变量表示时，原函数 \(g(Z)=f(x+\ii H+d_kZ)\) 满足 \(g''=B^2Q_{K,x}g\)。
+在每个这样的区间上，一组基解具有形式
+\begin{equation}\label{sign:wkb-basis}
+ g_\pm(u)=Q_{K,x}(u-\ii)^{-1/4}
+  \exp\left(\pm B\int_{u_0}^u p_K(v-\ii)\,\dd v\right)
+  (1+O(B^{-1})).
+\end{equation}
+ 这里及下文的误差在所选闭区间上一致。为求完整，说明如下。去掉最后一个因子，
+所得表达式满足在原方程中加入一个一致有界的势项后的方程。它们的朗斯基行列式的模与 \(B\) 可比。应用常数变易法，
+对增长的表达式从左端开始，对衰减的表达式从右端开始，就得到相对因子的 Volterra 方程。除以主项后，核的非常数部分含有因子
+\[
+ \exp\left(-2B\int_v^u p_K(r-\ii)\,\dd r\right),\qquad v\le u,
+\]
+ 其模至多为 \(e^{-2Bc_1(u-v)}\)，核的其余部分的大小为 \(O(B^{-1})\)。因此，
+由逐次逼近法或积分形式的 Gronwall 不等式得到相对误差 \(O(B^{-1})\)。两个解线性无关，
+因为它们的模之比沿该区间改变了一个指数因子。这就证明了式~\eqref{sign:wkb-basis}。
+
+写成 \(g=A_+g_++A_-g_-\)，允许系数依赖于 \(K\)。若两个系数均非零，
+则两主项的模的对数之差的导数至少为 \(2c_1B-O(1)\)。
+这个差的模不超过 \(\sqrt B\) 的点所成的集合长度为 \(O(B^{-1/2})\)。在其外，
+一个项的模至少是另一项的 \(e^{\sqrt B+O(1)}\) 倍。每个主项的模的对数都严格单调，
+且斜率的绝对值至少为 \(c_1B-O(1)\)，
+故相应区间的长度至多为 \(O((K^{\alpha/2}+1)/B)=o(1)\)，
+这里考察的是它与零的距离不超过 \(K^{\alpha/2}+1\) 的区间。当一个系数为零时，同一结论仍成立。因此，
+在每个固定的缩放后区间上，不满足式~\eqref{sign:row-small-exception} 的部分所占的比例趋于零。
+
+上面用到的连续函数空间的可数乘积是 Polish 空间。
+由 Skorokhod 表示定理 \cite[第~10 章，定理~4，第~239 页]{Pollard2002}，
+剖面分布的任一弱收敛子列都可以实现为几乎必然收敛的耦合。因此，上述确定性判据几乎必然适用。局部坏点比例以一为界，故其期望趋于零。
+通过平移取平均，可知这个期望就是选定水平行上整个周期内的坏点比例。对每个子列都能得到同一结论，引理得证。
+\end{proof}
+
+\subsection{行矩较小时的振幅控制}
+
+在本小节余下部分假设
+\begin{equation}\label{sign:low-moments}
+ \mu(v)\le K^\alpha\qquad (0.9K\le v\le2.1K).
+\end{equation}
+ 对形状域中的点 \(z\)，记
+\[
+ \delta(z)=H-|\Im z|,\qquad
+ a(z)=\log|f(z)|,\qquad
+ \mathcal A(z)=\log\bigl(|f(z)|+\delta(z)|f'(z)|\bigr).
+\]
+ 函数 \(\mathcal A\) 取有限值且连续。事实上，若 \(f\) 与 \(f'\) 有公共零点，
+就会推出 \(f\equiv0\)，这是由方程 \(f''=qf\) 得到的。
+另一方面，\(a\) 在 \(f\) 的孤立零点处有对数奇性。下面的估计将这两个问题分开处理。
+
+\begin{lemma}[局部振幅与对数亏量]
+\label{sign:amplitude}
+ 设 \(z_0=x+\ii(H-d)\)、\(d<H/4\)，并置
+\[
+ H_b=1+\sup_{B(z_0,d/2)}\delta\sqrt{|q|}.
+\]
+ 在 \(B(z_0,d/8)\) 上，\(\mathcal A\) 的振幅至多为 \(CH_b\)。
+此外，\(L^2\) 范数按面积归一化时，\(\mathcal A-a\) 在该圆盘上的这一范数，
+以及它在水平直径上按长度归一化的 \(L^2\) 范数，都至多为 \(CH_b\)。对固定的较小圆盘，
+以及长度与 \(d\) 可比且在内部留有固定余量的水平线段，同样的估计成立。
+\end{lemma}
+
+\begin{proof}
+ 以 \(d/8\) 为尺度作缩放，记
+\[
+ F(\zeta)=f(z_0+(d/8)\zeta),\qquad
+ Q(\zeta)=(d/8)^2q(z_0+(d/8)\zeta).
+\]
+ 这些函数在 \(|\zeta|<4\) 上全纯，且 \(|Q|^{1/2}\le H_b/4\)。
+无处为零的向量 \(Y=(F,F'/H_b)\) 满足
+\[
+ Y'=\begin{pmatrix}0&H_b\\ Q/H_b&0\end{pmatrix}Y.
+\]
+ 矩阵范数至多为 \(CH_b\)。沿直线段在两个方向上应用 Gronwall 不等式，
+可知 \(\log\|Y\|\) 在固定的内部圆盘上的改变量至多为 \(CH_b\)。
+由于这些圆盘内原坐标下的深度与 \(d\) 可比，将 \(\log\|Y\|\) 换成 \(\mathcal A\)，
+振幅的变化至多为 \(C\log(2+H_b)\)。特别地，
+\begin{equation}\label{sign:amplitude-oscillation}
+ |\mathcal A(z)-\mathcal A(z_0)|\le CH_b
+       \qquad (|z-z_0|\le3d/8).
+\end{equation}
+
+置 \(A_0=\mathcal A(z_0)\) 及 \(G=e^{-A_0}F\)。
+在一个充分小的固定圆周上应用 Cauchy 估计，
+便知存在一点 \(|\zeta_*|\le1/16\) 使得 \(\log|G(\zeta_*)|\ge-C\)。
+事实上，\(\sup_{|\zeta|\le1/16}|F(\zeta)|\) 的一个固定倍数是 \(|F(0)|+8|F'(0)|=e^{A_0}\) 的上界。
+在 \(|\zeta|\le3\) 上，由式~\eqref{sign:amplitude-oscillation} 得 \(\log|G|\le CH_b\)。
+取 \(M= C_0H_b\) 充分大，并置 \(U=M-\log|G|\ge0\)。
+则 \(U(\zeta_*)\le CH_b\)。
+
+以 \(\zeta_*\) 为圆心，在 \([2,9/4]\) 内取一个半径使圆周不经过零点。
+在这个圆周上应用 Jensen 公式，可知零点数至多为 \(CH_b\)，
+这里在 \(B(\zeta_*,7/4)\) 内按重数计数。再在 \([3/2,7/4]\) 内取一个半径使圆周避开零点。
+函数 \(U\) 的边界平均值至多为 \(U(\zeta_*)\)，
+这是由 \(\log|G|\) 的次平均值不等式得到的。Poisson--Jensen 公式将 \(U\) 在后一个圆内的值表为上述非负边界数据的调和延拓与各零点对应的正的圆盘 Green 函数之和。
+在 \(|\zeta|\le1\) 上，调和项以 \(CH_b\) 为界。在那里，每个 Green 函数均以下式为界
+\[
+ C+\log^-|\zeta-\zeta_j|,
+\]
+ 它在单位圆盘及其水平直径上都有一致有界的 \(L^2\) 范数。对于线段上的断言，
+利用 \(\log^-|t+\ii b-\zeta_j|\le\log^-|t-\Re\zeta_j|\) 和 \(|\log|t||^2\) 的可积性。
+零点至多有 \(CH_b\) 个，故由三角不等式，所需的 \(L^2\) 范数（对 \(U\) 而言）至多为 \(CH_b\)。
+最后，
+\[
+ \mathcal A-a=(\mathcal A-A_0-M)+U,
+\]
+ 而式~\eqref{sign:amplitude-oscillation} 给出另一项的界。对较小的固定圆盘及可比线段，
+沿用相同比例或作有限覆盖即可。
+\end{proof}
+
+对 \Cref{sign:amplitude} 涉及的区域块上的量，有
+\begin{equation}\label{sign:tile-L2}
+ \E_x H_b(x,d_v)^2\le CK^{2\alpha},\qquad
+ \E_x(\mathcal A-a)^2(x+\ii(H-d_v))\le CK^{2\alpha},
+\end{equation}
+ 只要固定倍数的扩张仍位于式~\eqref{sign:low-moments} 所给的带内。为说明第一个断言，
+对 \(|q|\) 应用次平均值不等式，再对中心取平均，得
+\[
+ \E_x H_b^2\le C\left(1+
+ d_v\int_{d_v/4}^{7d_v/4}
+ \E_x|q(x+\ii(H-t))|\,\dd t\right)\le CK^{2\alpha}.
+\]
+ 对 \Cref{sign:amplitude} 的线段估计关于中心积分，即得第二个断言。对较大的固定区域块或开度，
+只需为覆盖多付出一个固定因子。下方水平行的情形由对称性得到。
+
+从形状带实轴上一个周期内均匀分布的点出发，作普通布朗运动。在首次击中深度为 \(e^{-v}\) 的两条水平行中的任一条时，
+以 \(a(v)\) 记 \(a\) 的值。在任意递增的有限网格上抽样时，这些随机变量组成一个可积下鞅。事实上，
+在下一个子带中对 \(\max\{\log|f|,-T\}\) 应用次调和比较原理，再令 \(T\to\infty\) 即可。
+各行上的对数都是可积的，包括在孤立零点附近。由平移不变性，每次抽样时的水平坐标都均匀分布，而对称性使两侧等可能。
+
+\begin{lemma}[对数增量]
+\label{sign:increments}
+ 在式~\eqref{sign:low-moments} 的假设下，
+对 \(1.1K\le v\le1.9K\) 和 \(2\le s\le4\) 一致地有
+\begin{equation}\label{sign:increment-L2}
+ \E|a(v+s)-a(v)|^2\le CK^{2\alpha}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 从深度为 \(d=e^{-v}\) 的上方水平行出发，
+在首次击中深度为 \(d'=de^{-s}\) 的两条水平行中的任一条时停止。以 \(U\) 记未对周期取模的水平位移。
+到上方目标直线的距离为 \(d-d'\asymp d\)。若忽略下方目标直线，就得到离开半平面的问题，其 Cauchy 密度为
+\[
+ \frac{d-d'}{\pi((d-d')^2+u^2)}.
+\]
+ 因此
+\begin{equation}\label{sign:jump-tails}
+ \Prob(\text{同侧},\ |U|>Rd)\le C/R\quad(R\ge1),
+ \qquad \Prob(\text{异侧})\le Cd.
+\end{equation}
+ 第二个估计也就是两条水平直线之间的初等线性击中概率公式。给定位移及起点、终点各自所在的一侧后，
+起点的水平坐标模 \(2\pi\) 仍均匀分布，终点的水平坐标是它的平移，因而也均匀分布。将布朗路径及其起点一起平移，
+即可直接得到这一点。
+
+对同侧位移 \(u\)，若 \(R=|u|/d\le e^{K/20}\)，则用一条预先指定的路径连接两个端点，
+先到达深度 \(D=d+|u|\)，再沿水平方向移动 \(u\)，然后到达深度 \(d'\)。用固定的小相对步长细分竖直段。
+水平段只需有界个数的尺度与深度相当的区域块。整条链至多含有 \(C(1+\log(1+R))\) 个区域块。
+当 \(K\) 充分大时，它们的固定倍数扩张都在低矩带内。固定 \(u\) 后，
+各区域块的中心都是将均匀分布的起点平移固定的量得到的。
+由 \Cref{sign:amplitude}、式~\eqref{sign:tile-L2} 和 Minkowski 不等式，得
+\[
+ \|\mathcal A(\text{终点})-\mathcal A(\text{起点})\|_{L^2(dx/(2\pi))}
+ \le CK^\alpha(1+\log(1+R)).
+\]
+ 由式~\eqref{sign:jump-tails}，最后一个因子的平方的期望有界。
+
+对于其余所有转移，从每个端点各取一条链通到一个固定的实领形邻域，在那里按模周期相连，据此比较振幅。
+由全局估计式~\eqref{sign:polynomial-input}，各区域块的代价之和至多为 \(C(1+K)^3\)，
+因为共有 \(O(K)\) 个层级，层级 \(j\) 上的代价为 \(O((1+j)^2)\)。因此，
+即使某个端点靠近 \(f\) 的零点，振幅差也有逐点的多项式界。
+其余转移的概率至多为 \(C(e^{-K/20}+e^{-v})\)，
+这是由式~\eqref{sign:jump-tails} 得到的。它们对振幅差的二阶矩的贡献为 \(o(1)\)。这样就证明了
+\[
+ \E|\mathcal A(\text{终点})-\mathcal A(\text{起点})|^2
+       \le CK^{2\alpha}.
+\]
+ 最后，在两个端点处分别减去 \(\mathcal A-a\)。
+由两端点均匀的水平边缘分布及式~\eqref{sign:tile-L2}，
+每个误差的平方的期望以 \(CK^{2\alpha}\) 为界。这就证明了式~\eqref{sign:increment-L2}。
+对于小概率的转移，我们只对振幅差作了逐点估计，无须对对数奇性作逐点估计。
+\end{proof}
+ \subsection{从曲率见证点到占用代价}
+
+置
+\begin{equation}\label{sign:h0}
+ h_0=K^{6\alpha}.
+\end{equation}
+ 将 \Cref{lem:discrete-tanaka} 应用于步长为 \(s\)、位于 \([1.1K,1.9K]\) 内的网格，
+计入起点在该区间中的最后一个增量。增量个数为 \(O(K)\)，
+由 \Cref{sign:increments} 得 \(V\le CK^{1+2\alpha}\)。
+取 \(R=K^{1/2+10\alpha}\)。于是
+\[
+ h_0(h_0+R+\sqrt V)=O(K^{1/2+16\alpha}),\qquad
+ K h_0^2\frac{V}{(R-h_0)^2}=O(K^{1-6\alpha}).
+\]
+ 这两个量均为 \(o(K/\log K)\)，这里取式~\eqref{sign:alpha} 中的指数。
+先让网格的初始偏移量在长度为 \(s\) 的区间上变化并对它积分，再对 \(2\le s\le4\) 积分。每个起始层级恰计一次。
+我们得到
+\begin{equation}\label{sign:occupation-cost}
+ \int_{1.1K}^{1.9K}\int_2^4
+ \E\left[\ind_{\{|a(v)|\le h_0\}}
+ \min\{|a(v+s)-a(v)|^2,h_0^2\}\right]\,\dd s\,\dd v
+       =o(K/\log K).
+\end{equation}
+ 末尾有界个数的增量所需的估计由式~\eqref{sign:low-moments} 中预留的余量保证。
+
+\begin{lemma}[见证点迫使对数发生振荡]
+\label{sign:witness-cost}
+ 设式~\eqref{sign:low-moments} 成立，
+则 \((x,k)\in[0,2\pi]\times[1.2K,1.8K]\) 中满足
+\[
+ |a(x+\ii(H-e^{-k}))|\le h_0/4
+\]
+ 的比例趋于零。
+\end{lemma}
+
+\begin{proof}
+ 将开度及所有固定的扩张倍数取得充分大，使得可以应用 \Cref{cone:no-quiet-witness}，
+采用式~\eqref{sign:polynomial-input} 中的多项式指数。
+该命题给出固定常数 \(L_0,C_1,C_2,c_*>0\)。对每个目标点 \((x,k)\)，都有一个见证点 \(z\) 满足
+\begin{equation}\label{sign:quiet-witness-window}
+ |\Re z-x|\le L_0\delta(z),\qquad
+ k-C_1\log k\le-\log\delta(z)\le k+C_2,
+ \qquad \delta(z)(|f(z)|+\sqrt{|q(z)|})\ge c_*.
+\end{equation}
+ 增大固定的余量，可使下文所有圆盘及路径都留在这个扩大的锥形窗口内。
+
+在上述中间带内均匀选取目标点 \((x,k)\)。由式~\eqref{sign:tile-L2} 和 Markov 不等式，以趋于一的概率有
+\begin{equation}\label{sign:typical-target}
+ (\mathcal A-a)(x+\ii(H-e^{-k}))\le K^{2\alpha},
+ \qquad \delta\sqrt{|q|}\le K^{2\alpha}
+\end{equation}
+ 其中第二个不等式在所需的每个扩大锥形区域块上处处成立。为证明后一个断言，在每个单位对数深度带内用有界个数的区域块覆盖窗口，
+再对 \(O(\log K)\) 个带应用并集上界。失效概率为 \(O(K^{-2\alpha}\log K)=o(1)\)。
+
+称这样的目标点为典型的。若它还具有适中的大小，即 \(|a|\le h_0/4\)，
+则将 \Cref{sign:amplitude} 用于长度为 \(O(1+\log K)\) 的区域块链，得到
+\begin{equation}\label{sign:cone-amplitude}
+ |\mathcal A|\le h_0/3
+\end{equation}
+ 这在所需的锥域小格内对所有充分大的 \(K\) 都成立。事实上，
+初始误差及总变差都是 \(O(K^{2\alpha}(1+\log K))=o(h_0)\)。
+在整个窗口内，\(\delta|f|\le\exp(-1.1K+h_0/3)\)，只要 \(K\) 充分大。
+因此第一场无法给出式~\eqref{sign:quiet-witness-window} 所要求的下界。
+故在某个见证点 \(z_1\) 处有
+\begin{equation}\label{sign:q-witness}
+ \delta_1\sqrt{|q(z_1)|}\ge c_*/2,
+       \qquad \delta_1=\delta(z_1).
+\end{equation}
+
+设 \(\mathcal D_1\) 是以 \(z_1\) 为圆心的圆盘，
+半径为 \(\delta_1\) 的一个充分小的固定倍数。存在固定的 \(c_2>0\)，使得对每个实数 \(z\) 都有
+\begin{equation}\label{sign:log-oscillation}
+ \frac1{|\mathcal D_1|}\int_{\mathcal D_1}
+       |a-z|\,\dd\mathrm{area}\ge c_2.
+\end{equation}
+ 这里 \(|\mathcal D_1|\) 表示该圆盘的面积。为证明一致性，假设沿某一序列上述断言不成立。
+将各圆盘缩放到同一个固定圆盘，并将 \(f\) 乘以 \(e^{-z}\)。
+所得的全纯函数 \(g_n\) 满足 \(\log|g_n|\to0\)，这里收敛是在 \(L^1\) 中而言的。
+由次平均值不等式，\(|g_n|\) 在紧含于内部的子圆盘上一致有界，因而有一个子列全纯收敛。极限不恒为零，
+因为若在一个子圆盘上一致趋于零，就与对数的 \(L^1\) 收敛性矛盾。由同一收敛性，在零点之外，极限的模为一。
+因此极限是非零常数。于是在圆心处 \(g_n''/g_n\to0\)，
+与缩放后坐标中的式~\eqref{sign:q-witness} 矛盾。
+这样就证明了式~\eqref{sign:log-oscillation}，无须给见证点处的曲率加上与 \(K\) 无关的上界。
+
+对 \(|z|\le h_0/2\)，将积分限制到 \(|a|\le h_0\)，
+并将 \(|a-z|\) 在 \(h_0\) 处截断后，下界仍然成立。事实上，
+由式~\eqref{sign:cone-amplitude} 和 \Cref{sign:amplitude} 得
+\[
+ \frac1{|\mathcal D_1|}\int_{\mathcal D_1}(\mathcal A-a)^2
+                 \,\dd\mathrm{area}\le CK^{4\alpha}.
+\]
+ 在 \(|a|>h_0\) 上，由于有上界 \(a\le\mathcal A\le h_0/3\)，必有 \(a<-h_0\)，
+因而 \(\mathcal A-a\ge2h_0/3\)。
+所舍弃的 \(L^1\) 质量（对 \(|a-z|\) 而言）至多为 \(CK^{4\alpha}/h_0=o(1)\)，
+这是由 Cauchy--Schwarz 不等式或初等尾部估计 \(\E[e\ind_{e>t}]\le\E e^2/t\) 得到的。
+在保留的集合上，\(|a-z|\le3h_0/2\)，故在 \(h_0\) 处截断后至少保留了它的三分之二。
+现在由 Cauchy--Schwarz 不等式得
+\begin{equation}\label{sign:truncated-witness}
+ \frac1{|\mathcal D_1|}\int_{\mathcal D_1}\ind_{\{|a|\le h_0\}}
+          \min\{|a-z|^2,h_0^2\}\,\dd\mathrm{area}
+       \ge c_3>0\qquad (|z|\le h_0/2).
+\end{equation}
+
+再取一个圆盘 \(\mathcal D_2\)，其圆心水平坐标与前一个相同，圆心深度为 \(e^{-3}\delta_1\)，
+半径为该深度的一个固定小倍数。它位于同一个扩大锥形窗口内。
+由式~\eqref{sign:cone-amplitude} 及圆盘亏量估计，除去归一化面积为 \(o(1)\) 的部分后，
+其余各点都满足 \(|a|\le h_0/2\)。对 \(\mathcal D_1\) 内每个起点，
+将向对数深度增加 \(s\in[2,4]\) 后的上方水平行的转移概率关于 \(s\) 积分，
+所得测度控制 \(\mathcal D_2\) 上的归一化面积测度的一个固定正倍数。这里将半径取得充分小，
+使所有高度增量都落在 \([2,4]\) 内，且留有余量。对这些位移，
+带的上边界离开分布的 Poisson 核的密度至少为 \(c/\delta_1\)，
+因为水平位移及至目标行的竖直距离均为 \(O(\delta_1)\)，且后者与 \(\delta_1\) 可比。此外，
+在与 \(\delta_1\) 可比的深度处，归一化面积元与 \(\dd x\,\dd v/\delta_1\) 可比，
+对第二个圆盘只需计入固定因子。
+
+对起点 \(x'+\ii(H-e^{-v})\)，令
+\[
+ C(x',v)=\int_2^4\E_{x',v}\left[
+ \ind_{\{|a(x',v)|\le h_0\}}
+ \min\{|a(v+s)-a(x',v)|^2,h_0^2\}\right]\,\dd s,
+\]
+ 其中的条件期望是就形状带内的普通布朗运动首次到达下一对水平行之一的离开分布而言的，\(a(x',v)\) 是起始值的简记。
+先在 \(\mathcal D_1\) 上对核的下界积分，
+再对 \(\mathcal D_2\) 中满足 \(|a|\le h_0/2\) 的终点积分。
+用每个这样的终值作为式~\eqref{sign:truncated-witness} 中的 \(z\)，
+便知每个典型且大小适中的目标点都迫使
+\begin{equation}\label{sign:target-cost}
+ 1\le C\int_{\mathcal W(x,k)}C(x',v)
+                     \frac{\dd x'\,\dd v}{e^{-v}},
+\end{equation}
+ 其中 \(\mathcal W(x,k)\) 为整个扩大的锥形窗口。由于被积函数非负，可以用这个窗口代替见证点处的圆盘，
+这也避免了见证点的可测选取问题。
+
+对所有典型且大小适中的目标点将式~\eqref{sign:target-cost} 积分。对固定的源点 \((x',v)\)，
+窗口包含该点的目标中心所占的水平测度为 \(O(e^{-v})\)，恰与因子 \(e^v\) 抵消。
+它们容许的 \(k\) 的范围长度为 \(O(\log K)\)。因此，由 Fubini 定理，这些目标点未归一化的测度至多为
+\[
+ C\log K\int_{1.1K}^{1.9K}\int_0^{2\pi}C(x',v)\,\dd x'\,\dd v.
+\]
+ 由于水平分布均匀且到达上侧的概率为 \(1/2\)，
+最后一个积分至多为式~\eqref{sign:occupation-cost} 中积分的一个固定倍数。
+所得结果为 \(o(K)\)。非典型目标点所占的比例已经是 \(o(1)\)，引理得证。
+\end{proof}
+
+\begin{theorem}[确定性水平行的符号检验]
+\label{thm:row-sign}
+ 对每个充分大的 \(K\)，存在确定的 \(k=k(K)\in[0.8K,2.2K]\)，
+使得在深度为 \(e^{-k}\) 的每一条形状水平行上，
+\begin{equation}\label{sign:row-test}
+ |\log|f||>K^{\alpha/2}
+\end{equation}
+ 在一个例外集之外成立。当 \(K\to\infty\) 时，该例外集的相对水平测度趋于零。
+\end{theorem}
+
+\begin{proof}
+ 若 \(\mu(j)\ge K^\alpha\) 对某个 \(j\in[0.9K,2.1K]\) 成立，
+则应用 \Cref{sign:large-moment}。否则式~\eqref{sign:low-moments} 成立，
+而 \Cref{sign:witness-cost} 在 \([1.2K,1.8K]\) 内给出一条确定的水平行，
+对更强的阈值 \(h_0/4\)，其例外集所占比例也趋于零。由于 \(K^{\alpha/2}=o(h_0)\)，
+这也给出式~\eqref{sign:row-test}。由实对称性，从上方水平行的结论可得下方水平行的结论。
+以上对序列的证明蕴含 \(K\to\infty\) 时所述的结论，无须限制在一个固定子列上只考虑某一种情形。
+\end{proof}
+
+\subsection{符号检验的稳健性}
+
+\begin{proposition}[符号保持稳定的圆盘]
+\label{prop:robust-sign}
+ 对 \Cref{thm:row-sign} 中的确定性层级，置
+\begin{equation}\label{sign:h1-radius}
+ h_1=\tfrac12K^{\alpha/2},\qquad
+ r_{\mathrm{rob}}=e^{-k-h_1/4}.
+\end{equation}
+ 在两条受检水平行中的任一条上，除去相对水平测度趋于零的一个集合外，每一点 \(z\) 都满足
+\[
+ |\log|f(\zeta)||\ge h_1
+       \qquad (|\zeta-z|\le r_{\mathrm{rob}}),
+\]
+ 且符号在该圆盘上保持不变。在奇周期切片的布朗运动试验中，对每个固定位置，它首次达到受检形状深度时落在不具有这种性质的点上的概率趋于零。
+\end{proposition}
+
+\begin{proof}
+ 记 \(d=e^{-k}\)。由式~\eqref{sign:polynomial-input}，\(|q|\le C d^{-2}K^4\) 在两条受检水平行各自的固定邻域内处处成立，
+这些邻域的尺度与深度相当。在此邻域内，\(f\) 的零点之间的距离至少为 \(c dK^{-2}\)。事实上，
+在一个零点周围以 \(r=c dK^{-2}\) 为尺度缩放，其中 \(c\) 取小值。在一个固定圆盘上，
+缩放后的势的上确界可任意小，而将解归一化使之在圆心处导数为一、函数值为零，便有
+\[
+ F(\zeta)=\zeta+
+       \int_0^\zeta(\zeta-u)Q(u)F(u)\,\dd u.
+\]
+ 在一个较小的固定圆盘上，积分方程给出 \(|F(\zeta)-\zeta|\le C\|Q\|_\infty
+|\zeta|^3\)。因此，该零点是这个圆盘内唯一的零点。这也在此情形下重新证明了零点的单性。
+
+在周期带内排入半径与 \(dK^{-2}\) 可比的圆盘，若带宽为 \(O(d)\)，
+则可知其中零点个数至多为 \(C d^{-1}K^4\)。从受检水平行上删去以所有这些零点为圆心、以下式为半径的圆盘的投影
+\[
+ r_{\mathrm{exc}}=d e^{-h_1/10}
+\]
+ 其相对长度之和至多为 \(CK^4e^{-h_1/10}=o(1)\)。带外的零点相距太远，不会影响下面较小的圆盘。
+
+在余下的任一点及以它为圆心、半径为 \(r_{\mathrm{rob}}\) 的整个圆盘内，都有
+\begin{equation}\label{sign:log-derivative}
+ \left|\frac{f'}f\right|\le C/r_{\mathrm{exc}}.
+\end{equation}
+ 下面给出证明这个界的局部零点判据。若 \(\lambda=f'(z)/f(z)\) 的模远大于 \(r_{\mathrm{exc}}^{-1}\)，
+则以 \(1/\lambda\) 为尺度重新缩放，并除以 \(f(z)\)。在 \(|u|\le2\) 上，
+所得方程的势可以任意小，因为 \(\sup|q|/|\lambda|^2\le CK^4e^{-h_1/5}\)，
+且初值为 \(F(0)=F'(0)=1\)。由积分方程知 \(F\) 一致地接近 \(1+u\)。由 Rouché 定理，
+在 \(u=-1\) 附近有一个零点，从而在距离至多为 \(2/|\lambda|\) 的范围内就有零点，
+这里距离是相对于 \(z\) 而言的。这与到所删去的零点圆盘的距离矛盾。
+由于 \(r_{\mathrm{rob}}/r_{\mathrm{exc}}=e^{-3h_1/20}\)，
+同一论证适用于保证符号稳健性的整个圆盘。
+
+圆盘内没有零点，故沿线段对式~\eqref{sign:log-derivative} 积分，
+得到 \(\log|f|\) 的改变量至多为 \(Ce^{-3h_1/20}=o(1)\)。原检验的阈值为 \(2h_1\)，
+故舍去其例外集就证明了所述断言。对于布朗运动的断言，由 \Cref{odd:time-change} 可知，
+各位置的无条件首次击中分布都受一个固定倍数的普通形状布朗运动的相应分布控制，后者从水平坐标均匀分布的起点出发。在每条受检水平行上，
+普通布朗运动的击中点的水平分布都是均匀的。因此，首次击中落在坏点上的概率为 \(o(1)\)，
+这里也计及了该位置在到达受检水平行前就已停止的路径。
+\end{proof}
+ \subsection{最后一个移动位置}
+
+回到 \Cref{lem:odd-matrices,thm:stopped-geometry} 中的奇周期相位切片。
+奇整数 \(N\) 与实参数 \(t_0=2\pi/N\) 都固定。以 \(u\) 表示相位带中的布朗时间，
+所以导数 \(s_j'\) 始终表示关于复相位坐标 \(y\) 的导数，并非时间导数。沿用记号
+\[
+ a_j=\log|f(s_j)|,\qquad
+ k_j=-\log(H-|\Im s_j|),\qquad
+ K_j(u)=\sup_{v\le u}k_j(v),\qquad
+ w_{\max}=\max_j|w_j|.
+\]
+ 停时 \(\tau_L\) 是某个历史层级 \(K_j\) 首次到达 \(L\) 的时刻。
+由 \Cref{thm:boundary-contact}，对所有充分大的 \(L\)，它几乎必然在离开相位带前发生。
+
+\begin{lemma}[确定性的历史层级空隙]
+\label{sign:history-gap}
+ 存在一个固定的有限指数集，其中各指数满足 \(0<\gamma_m<1\)，使得对每个充分大的 \(L\)，
+都可以确定性地选取其中一个指数，令 \(K=L^{\gamma_m}\)，从而下述事件的概率大于 \(0.9\)。
+每个终端历史层级 \(K_j(\tau_L)\) 要么至多为 \(K^{\alpha/8}\)，要么至少为 \(3K\)。
+至少有一个历史层级属于第二类。
+\end{lemma}
+
+\begin{proof}
+ 固定一个整数 \(M>10N\)。选取正指数 \(\gamma_1<\cdots<\gamma_M<1\)，
+使它们充分小且彼此分隔，满足 \(\gamma_m<\gamma_{m+1}\alpha/8\)。于是各区间
+\[
+ (L^{\gamma_m\alpha/8},3L^{\gamma_m}),\qquad 1\le m\le M,
+\]
+ 两两不交，且均位于 \(L\) 以下，只要 \(L\) 充分大。对于每条路径，至多有 \(N\) 个候选指数不符合要求，
+因为一个终端历史层级至多落入其中一个区间。对各候选指数的失效概率取平均，就得到一个确定的选择，
+其失效概率至多为 \(N/M<0.1\)。有一个历史层级等于 \(L\)，这是在 \(\tau_L\) 处的取值，
+故较大的一类非空。由于候选指数集固定且有限，以下所有 \(o(1)\) 估计都可以对其中的选择一致成立。
+\end{proof}
+
+固定按此方式选出的 \(K\)，并置
+\begin{equation}\label{sign:h2}
+ u_0=K^{\alpha/8},\qquad h_2=K^{\alpha/4}=u_0^2.
+\end{equation}
+ 在 \Cref{sign:history-gap} 中的事件上，记浅层下标集为 \(I\)，其非空补集为 \(J\)。
+这些集合依赖于走到终端的路径。不过在下文估计中，每个候选集合都是在应用停止论证之前就已固定的。
+
+\begin{lemma}[两个导数界]
+\label{sign:derivative-bounds}
+ 除去概率趋于零的例外事件外，直至 \(\tau_L\) 为止都有以下结论。对每个位置，
+\begin{equation}\label{sign:site-suppression}
+ |s_i'|\le e^{o(h_2)-|a_i|}w_{\max}.
+\end{equation}
+ 每固定一个非空候选集 \(J\)，置 \(I=J^c\)，
+并在 \(I\) 内任何一个历史层级达到 \(2u_0\) 时额外停止。直至该停时为止，有
+\begin{equation}\label{sign:deep-controls-all}
+ w_{\max}\le e^{Ch_2}\max_{j\in J}|s_j'|.
+\end{equation}
+ 例外概率对这个有限候选族一致地趋于零。特别地，在最终的分类事件上取实际的分类，则在整个 \([0,\tau_L]\) 上，
+以上两个界对实际集合 \(I,J\) 都成立，只须除去一个概率趋于零的事件。
+\end{lemma}
+
+\begin{proof}
+ 利用候选指数中的最小值来选取 \Cref{thm:stopped-geometry} 中可任意小的固定指数。于是，
+其几何代价为 \(o(u_0)\)，直至 \(\tau_L\) 为止一致成立。这样便控制了正弦与弦长的对数，
+因而对 \(M_0\) 的所有元素，控制所需的代价为 \(o(h_2)\)。
+恒等式~\eqref{odd:w-definition} 和 \eqref{odd:jacobi-angle} 写成
+\begin{equation}\label{sign:two-identities}
+ w_i=c\sin d_i^0\,f_i^{-2}s_i',\qquad
+       2f_i s_i'=(M_0w)_i.
+\end{equation}
+ 若 \(a_i<0\)，则第一个恒等式给出 \(|s_i'|\le e^{o(h_2)+2a_i}w_{\max}\)，
+从而推出式~\eqref{sign:site-suppression}。若 \(a_i\ge0\)，
+则由第二个恒等式直接得到该不等式。
+
+下面详细说明第二个界所需的一致逆矩阵估计。固定 \(I\) 及一个子集 \(F\subset J\)。
+保留 \(I\) 中的位置及其实际曲率，保留 \(F\) 中的位置并将其曲率置零，删除所有其他位置。
+这是 \Cref{lem:odd-matrices} 中在一般情形下可逆的修正矩阵之一。它至少有一个位置被删除或被置为零曲率，
+因为 \(J\ne\varnothing\)。在浅层历史层级首次达到 \(2u_0\) 时停止，同时使用刚才选定的几何截断。
+对保留实际曲率的位置，\(a_i\) 的上界为 \(O(u_0)\)，
+这是由式~\eqref{sign:polynomial-input} 得到的。因此，
+该固定矩阵的每个元素及其行列式的模的对数均以 \(Cu_0\) 为上界。在实起点处，它的行列式非零，
+且其模在紧的实周期上有一致的正下界。应用 \Cref{odd:log-deficit} 中停止后的对数亏量估计，
+取下限阈值为 \(u_0^{3/2}\)。除去概率为 \(O(u_0^{-1/2})\) 的例外情形，
+行列式的倒数的代价至多为 \(e^{u_0^{3/2}}\)。伴随矩阵的代价为 \(e^{Cu_0}\)，所以
+\begin{equation}\label{sign:modified-inverse}
+ \|B_{I,F}^{-1}\|
+       \le \exp(O(u_0^{3/2}))=e^{o(h_2)}.
+\end{equation}
+ 空矩阵的行列式为一。这也是 \Cref{odd:modified-inverses} 在上限阈值为 \(O(u_0)\)、下限阈值为 \(u_0^{3/2}\) 时的特例。
+在使用任何随时间而变的集合之前，先对所有固定的二元组 \((I,F)\) 取有限并。
+
+在给定时刻，置
+\[
+ F=\{j\in J:a_j<-h_2\},\qquad D=J\setminus F.
+\]
+ 在 \(\mathcal H w=0\) 中，消去块 \(I\cup F\)，
+所用的是式~\eqref{sign:modified-inverse}。在 \(F\) 上去掉的曲率项满足
+\[
+ |\mathcal V_j|=
+ \left|\frac{2f_j^3}{c\sin d_j^0}\right|
+       \le e^{-3h_2+o(h_2)}.
+\]
+ 由逆矩阵估计可吸收相应的对角扰动。与 \(D\) 的耦合项的代价只有 \(e^{o(h_2)}\)。
+因此 \(w_{\max}\le e^{o(h_2)}\max_{j\in D}|w_j|\)。若 \(D\) 为空，
+则同样的吸收论证给出 \(w=0\)，所以所需不等式仍然成立。否则，\(a_j\ge-h_2\) 在 \(D\) 上成立，
+由式~\eqref{sign:two-identities} 中的第一个恒等式得
+\[
+ |w_j|\le e^{2h_2+o(h_2)}|s_j'|.
+\]
+ 这就证明了式~\eqref{sign:deep-controls-all}。所有可能的曲率置零集合都已包括在先前的有限并中，
+无须对其切换时刻作任何断言。在最终的浅层分类事件上，额外的历史截断时刻在 \(\tau_L\) 之后，这就证明了最后一个断言。
+\end{proof}
+
+\begin{theorem}[由最后一个位置导出的矛盾]
+\label{thm:last-site}
+ 非迷向的有限临界边界情形不可能出现。
+\end{theorem}
+
+\begin{proof}
+ 应用 \Cref{thm:row-sign}，其中取刚才确定的 \(K\)，
+并令 \(k\in[0.8K,2.2K]\) 为对应的确定性受检层级。记 \(d=e^{-k}\)，
+并沿用 \(h_1=K^{\alpha/2}/2\) 和 \(r_{\mathrm{rob}}=d e^{-h_1/4}\)，
+见 \Cref{prop:robust-sign}。注意各尺度严格分离
+\begin{equation}\label{sign:scale-separation}
+ 1\ll u_0\ll u_0^{3/2}\ll h_2\ll h_1\ll K.
+\end{equation}
+
+对每个位置 \(j\)，令 \(\sigma_j\) 为它首次达到形状深度 \(d\) 的时刻，
+若它在离开相位带之前始终未达到这个深度，则置 \(\sigma_j=\infty\)。定义剩余的内蕴时钟
+\[
+ Q_j=\int_{\sigma_j\wedge\tau_L}^{\tau_L}|s_j'(y_u)|^2\,\dd u.
+\]
+ 由 \Cref{odd:time-change} 中形状布朗运动在时间变换后的延长及强 Markov 性质，得
+\begin{equation}\label{sign:remaining-clock}
+ \Prob\{Q_j>d^2e^{\sqrt{h_2}}\}
+       \le C e^{-\sqrt{h_2}/2}.
+\end{equation}
+ 事实上，首次击中后，该点距最近边界为 \(d\)。在延长后的布朗运动中，离开形状带的时刻不迟于首次击中该边界的时刻。
+对从距一条直线 \(d\) 处出发的一维布朗运动，
+由反射原理得 \(\Prob(T_{\mathrm{line}}>t)\le C d/\sqrt t\)。
+代入 \(t=d^2e^{\sqrt{h_2}}\) 即可。若至 \(\tau_L\) 时仍未到达受检水平行，
+则 \(Q_j=0\)。因此式~\eqref{sign:remaining-clock} 是无条件的，
+与 \(j\) 后来是否属于某个分类集合无关。
+
+对每个固定的非空子集 \(J\)，定义
+\begin{equation}\label{sign:last-hit-stop}
+ T_J=\max_{j\in J}(\sigma_j\wedge\tau_L).
+\end{equation}
+ 这是有限多个停时的最大值，故为停时，且 \(T_J\le\tau_L\)。在 \(J\) 是实际深层下标集的事件上，
+其中每个位置的历史层级都达到 \(3K\)。由于 \(k<3K\)，
+此时各 \(\sigma_j\) 均严格早于 \(\tau_L\)，且 \(T_J\) 确实是各首次击中时刻中最晚的一个。
+在几何量、逆矩阵及时钟均满足良好估计的事件上，
+对实际分类应用估计式~\eqref{sign:deep-controls-all} 得
+\begin{equation}\label{sign:w-clock}
+ \int_{T_J}^{\tau_L}w_{\max}^2\,\dd u
+ \le e^{Ch_2}\sum_{j\in J}
+       \int_{\sigma_j}^{\tau_L}|s_j'|^2\,\dd u
+ \le d^2e^{C'h_2}.
+\end{equation}
+ 常数中已计入固定的位置个数以及式~\eqref{sign:deep-controls-all} 中指数因子平方所产生的影响。
+
+终端分类和最后击中的次序在时刻零尚未知，故须先对固定的候选对象作位移估计。
+固定 \(J\ne\varnothing\) 及 \(i\in J\)。在时刻 \(T_J\)，
+取一个半径为 \(r_{\mathrm{rob}}\) 的圆盘，
+其圆心是关于 \(\mathcal F_{T_J}\) 可测的点 \(s_i(y_{T_J})\)。
+记 \(\eta_{J,i}\) 为从 \(T_J\) 起首次离开此圆盘的时刻，以 \(\tau_L\) 为上限。
+考虑 \(J\) 为实际深层下标集且 \(i\) 确为最后一个位置的事件，因此 \(\sigma_i=T_J\)。
+排除 \Cref{prop:robust-sign} 中首次击中时检验失效的情形，对所有位置取有限并后，
+其无条件概率为 \(o(1)\)。在所考虑的事件上，\(|a_i|\ge h_1\) 一直成立到 \(\eta_{J,i}\) 为止。
+由式~\eqref{sign:site-suppression} 和 \eqref{sign:w-clock} 得
+\begin{equation}\label{sign:suppressed-clock}
+ \int_{T_J}^{\eta_{J,i}}|s_i'|^2\,\dd u
+       \le d^2\exp(C''h_2-2h_1)=:q_K.
+\end{equation}
+ 选择固定常数 \(C''\)，使之留有充分的余量以吸收所有确定性的 \(o(h_2)\) 代价。
+
+对实际的复位移鞅 \(s_i(y_u)-s_i(y_{T_J})\) 应用极大不等式。在 \(\eta_{J,i}\) 处停止，
+并在自 \(T_J\) 起的标量二次变差时间达到 \(2q_K\) 时也停止。终端位移的二阶矩至多为 \(Cq_K\)。
+可先在紧含于内部的子带上局部化再取极限。在式~\eqref{sign:suppressed-clock} 中的好事件上，
+额外的时钟截断不早于 \(\eta_{J,i}\)。因此，在该好事件上离开圆盘的概率至多为
+\begin{equation}\label{sign:escape-probability}
+ C\frac{q_K}{r_{\mathrm{rob}}^2}
+ \le C\exp(C''h_2-\tfrac32h_1)=o(1).
+\end{equation}
+ 这是对每个固定的 \((J,i)\) 所作的无条件鞅估计。事后才与分类事件、最后击中恒等式、几何估计和稳健性成立的事件取交。
+若有多个位置并列最后，任选其中一个下标纳入同一有限并即可。
+
+\input{figures/last-site}
+
+但在分类事件上必然离开圆盘。实际的最后一个位置深度为 \(d\)（在 \(T_J=\sigma_i\) 时），
+随后达到至多为 \(e^{-3K}\) 的深度，且不迟于 \(\tau_L\)。此前不可能已达到这一深度，
+否则早就穿过了受检水平行。深度函数是 \(1\)-Lipschitz 连续的，因此在 \(\tau_L\) 之前，
+该位置的位移至少为
+\[
+ d-e^{-3K}\ge d/2>r_{\mathrm{rob}}
+\]
+ 只要 \(K\) 充分大。因此它必定离开 \Cref{fig:last-site} 所示的圆盘。
+对式~\eqref{sign:escape-probability} 涉及的所有候选对象 \(J,i\) 取有限并，
+可得此事件的概率为 \(o(1)\)。另一方面，
+由 \Cref{sign:history-gap} 及对所有已排除的失效情形的估计可知，概率至少为 \(0.9-o(1)\)。
+这一矛盾证明了定理。
+\end{proof}
+
+\newpage\subsection{刚性定理证明的完成}
+
+\begin{proof}[\Cref{thm:main} 的证明] 由实际台球的焦散线领形邻域假设，
+应用 \Cref{thm:analytic} 得到解析边界，
+进而得到 \Cref{thm:joint-parametrization} 中具有偶性的联合参数化及非零的面积系数。
+由延拓定理和排除局部跨界延拓的定理得到极大形状带 \(D_H\)，
+并且有 \Cref{cor:shape-natural-boundary} 中的自然边界结论，
+只要 \(H<\infty\) 即可。
+
+若亚纯法向量 \(a=e^{\ii\phi}\) 在带内有零点或极点，
+由 \Cref{thm:isotropic-classification} 已知边界是椭圆。
+其余情形下，\Cref{thm:shape-lift} 和 \Cref{lem:f-zeros} 给出上述全纯形状场与内蕴碰撞点提升。
+若 \(f\) 为常数，就得到圆。对于非常数 \(f\)，\Cref{thm:infinite-growth-exclusion} 既排除了 \(H=\infty\) 的情形，
+也排除了有限边界处的上增长阶为无穷大的情形。
+在有限边界处，\Cref{prop:subcritical-exclusion} 排除了上增长阶小于一的情形，
+而 \Cref{thm:finite-superlinear-exclusion} 排除了所有大于一的有限上增长阶。
+唯一余下的可能性是有限临界边界。由临界自举、\Cref{thm:sequence-exclusion} 及奇周期切片的构造可知，
+这一情形满足 \Cref{thm:last-site} 的假设，因而同样被排除。
+
+故边界只能是椭圆（包括圆）。由凸性，区域恰为该椭圆的内部，平移后即可用正定二次型描述，定理得证。
+\end{proof}
