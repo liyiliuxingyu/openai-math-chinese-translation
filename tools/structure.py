@@ -1817,6 +1817,59 @@ def report_inputs(original, en):
     return parts
 
 
+def caustic_words(s):
+    """0280. Match the printed hypotheses, citation locators and envelope diagram."""
+    for en, zh in (
+        (r"\text{for every }", r"\text{对每个 }"),
+        (r"\hbox{for every }", r"\hbox{对每个 }"),
+        (r"\hbox{satisfies}", r"\hbox{满足}"),
+        (r"{analytic invariant line graphs}", r"{有向直线空间中的解析不变图像}"),
+        (r"{support\\envelope}", r"{支撑\\包络}"),
+        (r"{nested support envelopes}", r"{嵌套的支撑包络线}"),
+        ("[Definition~1.1]", "[定义~1.1]"),
+        ("[Appendix, Proposition~A.1]", "[附录，命题~A.1]"),
+        ("[Lemma~2.2]", "[引理~2.2]"),
+        ("[Lemma~2.3 and Proposition~2.4]", "[引理~2.3 和命题~2.4]"),
+        ("[Lemma~2.3]", "[引理~2.3]"),
+        ("[Proposition~2.4]", "[命题~2.4]"),
+        ("[Lemma~3.6]", "[引理~3.6]"),
+        ("[Definition~1.1 and Theorem~1.2]", "[定义~1.1 和定理~1.2]"),
+        ("[Proposition~3.3]", "[命题~3.3]"),
+        ("[Theorem~1.2]", "[定理~1.2]"),
+        ("[Lemma~3.5]", "[引理~3.5]"),
+        ("[Section~3]", "[第~3 节]"),
+        ("[Section~2.7]", "[第~2.7 节]"),
+    ):
+        s = s.replace(en, zh)
+    for domain in (r"\mathcal D_{11}^{1/2}", r"\mathcal D_{11}^{1}", r"Y_{13}",
+                   r"\mathcal D_{17}^{0}", r"\mathcal D_{17}^{1/2}", r"\mathcal D_{18}^{1}"):
+        s = s.replace(r"\hbox{on }" + domain, r"\hbox{在 }" + domain + r"\hbox{ 上}")
+    return s
+
+
+def caustic_collar(name, source, translation):
+    """0280. Keep each statement's formulas, calls to the companion and drawing."""
+    from limit_cycles import events
+    if name == "main.tex":
+        for key in (r"\newcommand", r"\numberwithin"):
+            if [s for s in source.splitlines() if s.startswith(key)] != [
+                    s for s in translation.splitlines() if s.startswith(key)]:
+                raise ValueError("Billiard macro or counter differs")
+        return source
+    if not name.startswith(("sections/", "figures/")):
+        return source
+    source = caustic_words(source)
+    if TIKZ.findall(source) != TIKZ.findall(translation):
+        raise ValueError("Support envelope drawing differs")
+    if [events(t) for t in paragraphs(source)] != [events(t) for t in paragraphs(translation)]:
+        raise ValueError("Billiard formula, reference or environment sequence differs")
+    for mark in (r"\emph{", r"\paragraph{", r"\subsection{"):
+        if [t.count(mark) for t in paragraphs(source)] != [
+                t.count(mark) for t in paragraphs(translation)]:
+            raise ValueError("Billiard paragraph or emphasis differs")
+    return source
+
+
 def standard_words(s):
     """0279. Formula annotations, citation locators and labels on all three diagrams."""
     for en, zh in (
@@ -2121,6 +2174,11 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"sections/caustics.tex", "sections/joint.tex", "figures/phase-to-caustic.tex"} <= en:
+            try:
+                a = caustic_collar(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"sections/cancellation.tex", "sections/local-scarcity.tex", "figures/bridge-sweep.tex"} <= en:
             try:
                 a = standard_map(name, a, b)
