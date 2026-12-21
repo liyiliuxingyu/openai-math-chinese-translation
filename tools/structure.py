@@ -1839,6 +1839,63 @@ def permanence_words(s):
     return s
 
 
+def fourfold_ergodic_words(s):
+    """0291. Keep the conditions, diagram text and citation numbers attached."""
+    for en, zh in (
+        (r"\text{if}", r"\text{当}"),
+        (r"\text{corner}", r"\text{角点}"),
+        (r"\text{ uses row }", r"\text{ 用第 }"),
+        (r"\text{ off the corner}", r"\text{ 行除角点外的项}"),
+        (r"\text{for }", r"\text{对 }"),
+        (r"\text{-almost every }", r"\text{ 几乎处处的 }"),
+        (r"\text{for almost every }", r"\text{对几乎处处的 }"),
+        (r"\text{whenever every }", r"\text{当所有 }"),
+        (r"\text{ lies in }", r"\text{ 都属于 }"),
+        (r"\text{ in increasing role order}", r"\text{ 按角色递增的顺序排列}"),
+        (r"\text{ for all }", r"\text{ 对所有 }"),
+        (r"\cite[Lemma~6.1 and Proposition~7.3]", r"\cite[引理~6.1 和命题~7.3]"),
+        (r"\cite[Part~I, Section~7]", r"\cite[第~I 部分，第~7 节]"),
+        (r"\cite[Proposition~2.2]", r"\cite[命题~2.2]"),
+        (r"\cite[Section~1, Equation~(1.2)]", r"\cite[第~1 节，式~(1.2)]"),
+        (r"\cite[Theorems~1.1 and~1.2]", r"\cite[定理~1.1 和~1.2]"),
+        (r"\cite[Theorem~3.11 and Lemma~3.12]", r"\cite[定理~3.11 和引理~3.12]"),
+    ):
+        s = s.replace(en, zh)
+    for number in ("1.1", "2.2", "2.5", "4.1", "4.2", "C"):
+        s = s.replace(r"\cite[Theorem~" + number + "]", r"\cite[定理~" + number + "]")
+    return s
+
+
+def fourfold_ergodic(name, source, translation):
+    from limit_cycles import events
+    source = fourfold_ergodic_words(source)
+    if name == "sections/06-activation.tex":
+        def squares(s):
+            return ["".join(x.split()) for x in TIKZ.findall(s)]
+        if squares(source) != squares(translation):
+            raise ValueError("Fourfold square: geometry, colour or label differs")
+    if name == "main.tex":
+        def abstract(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+        a, b = abstract(source), abstract(translation)
+    elif name == "references.tex":
+        for x, y in zip(paragraphs(source), paragraphs(translation)):
+            if BIB.search(x):
+                titles = TITLE.findall(y)
+                if len(titles) != 1 or features(titles[0])["inline"] != features(x)["inline"]:
+                    raise ValueError("Fourfold bibliography title math differs")
+        return source
+    else:
+        a, b = source, translation
+    first, second = paragraphs(a), paragraphs(b)
+    if [events(t) for t in first] != [events(t) for t in second]:
+        raise ValueError("Fourfold math, citation locator or order differs")
+    for mark in (r"\paragraph{", r"\item", r"\emph{", r"\caption{", r"\input{"):
+        if [t.count(mark) for t in first] != [t.count(mark) for t in second]:
+            raise ValueError("Fourfold prose structure differs")
+    return source
+
+
 def pointwise_multiple_words(s):
     """0290. Translate exact math annotations and retain every citation locator."""
     for en, zh in (
@@ -2748,6 +2805,12 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if ({"sections/06-activation.tex", "sections/07-lower-length.tex"} <= en
+                and name in en):
+            try:
+                a = fourfold_ergodic(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if ({"sections/selected.tex", "sections/packing.tex", "figures/square.tex"} <= en
                 and name in en):
             try:

@@ -1388,6 +1388,27 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class FourfoldErgodic(unittest.TestCase):
+    def test_row_and_column(self):
+        from structure import fourfold_ergodic as compare
+        name = "sections/06-activation.tex"
+        en = r"\begin{tikzpicture}\node[blue] at (2,-2) {$q\text{ uses row }b$};\end{tikzpicture}"
+        zh = en.replace("uses row", "用第")
+        compare(name, en, zh)
+        for bad in (zh.replace("2,-2", "2,-1"), zh.replace("blue", "orange"), zh.replace("用第", "用列")):
+            with self.assertRaises(ValueError):
+                compare(name, en, bad)
+
+    def test_pointwise(self):
+        from structure import fourfold_ergodic as compare
+        en = r"\[F=0\quad\text{for almost every }y\in K_*.\] \cite[Theorems~1.1 and~1.2]{A}"
+        zh = en.replace("for almost every", "对几乎处处的").replace("Theorems", "定理").replace("and", "和")
+        compare("sections/07-lower-length.tex", en, zh)
+        for bad in (zh.replace("几乎", ""), zh.replace("1.2", "1.3"), zh.replace("K_*", "K")):
+            with self.assertRaises(ValueError):
+                compare("sections/07-lower-length.tex", en, bad)
+
+
 class PointwiseMultiple(unittest.TestCase):
     def test_square(self):
         from structure import pointwise_multiple as compare
