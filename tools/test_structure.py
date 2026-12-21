@@ -1388,6 +1388,39 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class CausticCollar(unittest.TestCase):
+    def test_twist_and_locator(self):
+        from structure import caustic_collar
+        name = "sections/geometry.tex"
+        en = r"See \citet[Appendix, Proposition~A.1]{FS}. \[G^q(x)>x\quad\text{for every }x.\]"
+        zh = r"见 \citet[附录，命题~A.1]{FS}。\[G^q(x)>x\quad\text{对每个 }x.\]"
+        caustic_collar(name, en, zh)
+        for bad in (zh.replace("每个", "某个"), zh.replace("A.1", "A.2"), zh.replace(">", "<"),
+                    zh.replace("citet", "cite"), zh.replace("FS", "NB")):
+            with self.assertRaises(ValueError):
+                caustic_collar(name, en, bad)
+
+    def test_domain(self):
+        from structure import caustic_collar
+        name = "sections/joint.tex"
+        en = r"\[v=O(\eps)\quad\hbox{on }\mathcal D_{17}^{0}.\]"
+        zh = r"\[v=O(\eps)\quad\hbox{在 }\mathcal D_{17}^{0}\hbox{ 上}.\]"
+        caustic_collar(name, en, zh)
+        with self.assertRaises(ValueError):
+            caustic_collar(name, en, zh.replace("17", "18"))
+
+    def test_envelope(self):
+        from structure import caustic_collar
+        name = "figures/phase-to-caustic.tex"
+        en = (r"\begin{tikzpicture}\node at (0,1) {nested support envelopes};"
+              r"\fill (2,0) circle (2pt);\end{tikzpicture}")
+        zh = en.replace("nested support envelopes", "嵌套的支撑包络线")
+        caustic_collar(name, en, zh)
+        for bad in (zh.replace("嵌套的", ""), zh.replace("2pt", "5pt")):
+            with self.assertRaises(ValueError):
+                caustic_collar(name, en, bad)
+
+
 class MultipleMixing(unittest.TestCase):
     def test_quantifier_and_locator(self):
         from structure import multiple_mixing

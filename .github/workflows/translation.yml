@@ -184,7 +184,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install TeX and PDF tools
-        timeout-minutes: 15
+        timeout-minutes: 22
         run: |
           opts=(-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
           packages=(texlive-xetex texlive-lang-chinese texlive-latex-extra texlive-fonts-recommended texlive-science lmodern fonts-dejavu-core)
@@ -193,10 +193,8 @@ jobs:
              ! sudo timeout 240s apt-get "${opts[@]}" --download-only install -y --no-install-recommends "${packages[@]}"; then
             echo "::warning::Trying Ubuntu's main archive for the TeX packages"
             sources=$(mktemp -d "$RUNNER_TEMP/tex-sources-XXXXXX")
-            cp -a /etc/apt/sources.list.d/. "$sources/"
-            find "$sources" -type f \( -name '*.sources' -o -name '*.list' \) -exec \
-              sed -i -E 's#https?://azure\.archive\.ubuntu\.com/ubuntu#https://archive.ubuntu.com/ubuntu#g' {} +
-            opts+=(-o "Dir::Etc::sourceparts=$sources")
+            python tools/tex_mirror.py "$sources"
+            opts+=(-o "Dir::Etc::sourcelist=$sources/sources.list" -o "Dir::Etc::sourceparts=$sources/sources.list.d")
             sudo apt-get "${opts[@]}" update -qq
           fi
           sudo apt-get "${opts[@]}" install -y --no-install-recommends "${packages[@]}"
@@ -204,6 +202,7 @@ jobs:
       - run: python paper_updates/test_binding.py
       - run: python tools/test_structure.py
       - run: python tools/test_upstream.py
+      - run: python tools/test_tex_mirror.py
       - run: python tools/source_plan.py
       - run: python tools/test_resumepack.py
       - run: python -m unittest discover -s tools -p test_certificate182.py
@@ -326,6 +325,8 @@ jobs:
         run: python -X utf8 -I -B paper_updates/qa/0278/recheck.py
       - name: Check transfer matrices, shortfall counts and local estimates in paper 279
         run: python -X utf8 -I -B paper_updates/qa/0279/recheck.py
+      - name: Check support envelopes, Fourier weights and estimates in paper 280
+        run: python -X utf8 -I -B paper_updates/qa/0280/recheck.py
       - name: Enumerate the eight-vertex graph in both versions of paper 224
         working-directory: paper_updates
         run: python -I -B qa/0224/recheck.py original/0224/build/sections/10-examples.tex translated/0224/sections/10-examples.tex
