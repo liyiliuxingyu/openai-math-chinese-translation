@@ -1388,6 +1388,35 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class PositiveVolume(unittest.TestCase):
+    def test_switch(self):
+        from structure import positive_volume
+        en = r"\begin{tikzpicture}\node {slow};\end{tikzpicture} \Cref{lem:rates}"
+        zh = en.replace("slow", "慢方向")
+        positive_volume("sections/04-switching.tex", en, zh)
+        for bad in (zh.replace("慢", "快"), zh.replace("lem:", "thm:")):
+            with self.assertRaises(ValueError):
+                positive_volume("sections/04-switching.tex", en, bad)
+
+    def test_probability(self):
+        from structure import positive_volume
+        en = r"\[P\{u_j=v_j\text{ for all }j\}\le\zeta^d\] \cite[\S1]{T}"
+        zh = r"\[P\{u_j=v_j\text{ 对所有 }j\}\le\zeta^d\] \cite[第~1 节]{T}"
+        positive_volume("sections/05-words.tex", en, zh)
+        for bad in (zh.replace("所有", "某个"), zh.replace(r"\le", r"\ge"),
+                    zh.replace("1 节", "2 节")):
+            with self.assertRaises(ValueError):
+                positive_volume("sections/05-words.tex", en, bad)
+
+    def test_interface(self):
+        from structure import positive_volume
+        en = r"\toprule Law & Point \\ \bottomrule"
+        zh = r"\toprule 分布 & 点 \\ \bottomrule"
+        positive_volume("sections/07-obstruction.tex", en, zh)
+        with self.assertRaises(ValueError):
+            positive_volume("sections/07-obstruction.tex", en, zh.replace("点", "Point"))
+
+
 class EntropyCounterexample(unittest.TestCase):
     def test_clock(self):
         from structure import entropy_counter

@@ -1,0 +1,209 @@
+\section{导数增长的平稳估计}
+\label{sec:stationary}
+
+在切换构造中，需要控制一段很长的有限轨道上的导数。精度可以依赖于该轨道段的长度，但误差的平方必须在二进长度上可和。
+我们先对任意有界平稳过程得到这一可和性。再把所得结果应用于导数的一种三角表示，就能得到具有所需控制的轨道段的大测度集合。
+
+\subsection{与二进弦的偏差}
+
+设 $(Y_t)_{t\in\Z}$ 是实值平稳过程，满足 $\E Y_0^2<\infty$。平稳性是指，
+将任一有限列随机变量的下标同时平移后，联合分布不变。对 $h\geq 0$，分别定义块平均与归一化最大弦偏差为
+\[
+ A_h=2^{-h}\sum_{t=0}^{2^h-1}Y_t,
+ \qquad
+ Z_h=2^{-h}\max_{0\leq u\leq 2^h}
+ \left|\sum_{t=0}^{u-1}Y_t-uA_h\right|.
+\]
+ 这里最大值对整数 $u$ 取，空和为零。特别地，$Z_0=0$。此处弦的斜率用的是当前所考察的那个块上的平均值，并未取平稳过程的均值作为直线斜率。
+
+\begin{lemma}[二进弦估计]
+\label{lem:dyadic}
+ 对于上述过程，置
+\[
+ v_l=\E A_{l-1}^2-\E A_l^2,\qquad l\geq 1.
+\]
+ 则 $v_l\geq 0$，$\sum_{l\geq 1}v_l\leq\E Y_0^2$，且
+\begin{equation}\label{eq:dyadic-convolution}
+ \|Z_h\|_{L^2}
+ \leq \frac12\sum_{a=0}^{h-1}2^{-a/2}\sqrt{v_{h-a}}
+ \qquad(h\geq 1).
+\end{equation}
+ 因而有
+\begin{equation}\label{eq:dyadic-square-sum}
+ \sum_{h\geq 1}\|Z_h\|_{L^2}^2
+ \leq C\,\E Y_0^2
+\end{equation}
+ 其中 $C$ 是绝对常数。对于从任一确定的整数时刻开始的块，同样的估计也成立。
+\end{lemma}
+
+\begin{proof}
+ 考察长度为 $2^l$ 的一个块，设 $U$ 和 $V$ 分别为其左、右两半上的平均值。整个块上的平均值为 $W=(U+V)/2$。由恒等式
+\[
+ \frac{(U-W)^2+(V-W)^2}{2}
+   =\frac{U^2+V^2}{2}-W^2
+\]
+ 和平稳性得到
+\[
+ v_l
+ =\E\frac{(U-W)^2+(V-W)^2}{2}
+ =\E(U-W)^2.
+\]
+ 最后一个等号也可由 $V-W=-(U-W)$ 逐点推出。因此 $v_l\geq0$，再将二阶矩的差作相消求和，
+就证明了所断言的和的上界。这里没有用到两半的独立性。
+
+下面比较 $[0,2^h]$ 上的累积和折线及其弦。对 $a=0,\ldots,h$，令 $F_a$ 为分段线性插值函数，
+使其在 $2^{h-a}$ 的整数倍处与累积和相同。于是 $F_0$ 就是弦，而 $F_h$ 在每个整数时刻都与累积和一致。
+从 $F_a$ 过渡到 $F_{a+1}$ 时，要在 $2^a$ 个长度为 $2^{h-a}$ 的区间中各插入一个中点。
+若 $U_j,W_j$ 分别是第 $j$ 个这样的区间的左子区间和整个父区间上的平均值，
+则在该区间中点处的位移为 $2^{h-a-1}(U_j-W_j)$。两个插值函数之差在新旧顶点之间为线性函数，故
+\[
+ 2^{-h}\|F_{a+1}-F_a\|_\infty
+ \leq 2^{-a-1}\max_{1\leq j\leq 2^a}|U_j-W_j|.
+\]
+ 用平方和控制最大值的平方，并利用各区间上的平稳性，得到
+\[
+ \left\|2^{-h}\|F_{a+1}-F_a\|_\infty\right\|_{L^2}
+ \leq 2^{-a-1}\bigl(2^a v_{h-a}\bigr)^{1/2}.
+\]
+ 先对折线的一致范数应用三角不等式，再在 $L^2$ 中应用三角不等式，即证得式~\eqref{eq:dyadic-convolution}。
+
+将序列 $(\sqrt{v_l})_{l\geq1}$ 在非正指标处补零延拓。
+其 $\ell^2$ 范数的平方至多为 $\E Y_0^2$。
+式~\eqref{eq:dyadic-convolution} 的右端是它与可和序列 $(2^{-a/2-1})_{a\geq0}$ 的卷积。
+因此，对它的各个平移的 $\ell^2$ 范数使用三角不等式，
+就证明了式~\eqref{eq:dyadic-square-sum}。最后，由平稳性可知，每个平移后的块都与刚才考察的块同分布。
+\end{proof}
+
+\subsection{导数的平稳三角表示}
+
+固定紧致光滑流形 $M$，其维数为 $d\geq1$，
+再固定一个光滑 Riemann 度量、一个光滑微分同胚 $S:M\to M$ 以及一个 $S$ 不变概率测度 $\nu$。
+在切换论证中，$\nu$ 将具有光滑正密度。本节无须这一附加假设。这些构造也适用于具有光滑边界的紧致流形。
+
+紧标架扩张与三角余循环在 Oseledets 对乘法遍历定理的证明中已有经典先例~\cite[第~4 节，第~208--209 页，式~(6)--(10)]{Oseledets1968}。
+我们使用全正交标架丛，并约定取对角元为正的上三角矩阵。下面的有限时间估计来自平稳过程的弦估计引理，
+无须使用极限 Lyapunov 分解，也不需要乘法遍历定理中的收敛速率。
+
+标准正交标架丛 $\mathcal F M$ 由线性等距同构 $e:\R^d\to T_xM$ 组成，
+丛投影为 $\pi(e)=x$。对每个标架，均有唯一的对角元为正的 QR 分解
+\begin{equation}\label{eq:frame-qr}
+ D S_x\circ e=\widetilde S(e)\,R(e),
+\end{equation}
+ 其中 $\widetilde S(e)$ 是 $Sx$ 处的标准正交标架，$R(e)$ 是对角元为正的上三角矩阵。
+这就是按所给顺序作通常的 Gram--Schmidt 正交化，每一步都取新得到的正交分量的长度为正。
+它连续地、甚至光滑地依赖于标架与基点。
+
+映射 $\widetilde S$ 可逆。若 $DS_x e=e'R$，
+则 $(DS_x)^{-1}e'=D(S^{-1})_{Sx}e'=eR^{-1}$，
+其中逆线性映射的定义域为 $T_{Sx}M$，陪域为 $T_xM$。矩阵 $R^{-1}$ 仍是对角元为正的上三角矩阵。因此，
+先应用逆映射的导数，再取对角元为正的 QR 分解，就恢复了 $e$。这也证明了逆映射的连续性。构造使用整个标准正交标架丛，
+无须整体标架或定向。
+
+存在一个 $\widetilde S$ 不变概率测度 $\widetilde\nu$，它的投影为 $\nu$。为说明这一点，
+先在 $\nu$ 上方的每条纤维上赋予正交群的归一化 Haar 测度。局部平凡化之间的正交变换保持这一纤维测度，
+所以无须选取整体截面就能定义所得概率测度。它在 $\widetilde S$ 作用下的各次迭代像都投影为 $\nu$。
+由于 $\mathcal F M$ 是紧的，Cesàro 平均有弱收敛子列。
+平均的推前与该平均本身之差作用在任意连续函数上都趋于零，故其极限不变。由 $\pi$ 的连续性，
+在取极限时边缘分布 $\nu$ 得以保持。
+
+由紧性和可逆性可知，存在常数 $A_*>1$ 使得
+\begin{equation}\label{eq:qr-uniform-bounds}
+ \|R(e)\|,\ \|R(e)^{-1}\|\leq A_*
+ \qquad(e\in\mathcal F M).
+\end{equation}
+ 特别地，$A_*^{-1}\leq R(e)_{jj}\leq A_*$。函数
+\[
+ g_j(e)=\ln R(e)_{jj},\qquad 1\leq j\leq d,
+\]
+ 连续有界，且 $(g_j(\widetilde S^t e))_{t\in\Z}$ 在 $\widetilde\nu$ 下平稳。
+
+\begin{proposition}[好的有限轨道段]
+\label{prop:good-frames}
+ 对每个 $\eta>0$，存在正数序列 $(b_k)_{k\geq1}$ 满足
+\begin{equation}\label{eq:b-summability}
+ b_k\geq 2^{-k/10},
+ \qquad
+ \sum_{k\geq1}b_k^2<\infty,
+\end{equation}
+ 且存在紧集 $\widetilde{\mathcal G}_k\subset\mathcal F M$ 和 $\mathcal G_k=\pi(\widetilde{\mathcal G}_k)\subset M$，
+使得
+\[
+ \widetilde\nu(\widetilde{\mathcal G}_k)\geq1-\eta/100,
+ \qquad \nu(\mathcal G_k)\geq1-\eta/100.
+\]
+ 对于 $n=2^k$、$b=b_k$ 和 $e\in\widetilde{\mathcal G}_k$，定义
+\[
+ A_t=R(\widetilde S^t e)\quad(-n\leq t<n),
+ \qquad
+ \lambda_j=\frac1{2n}\sum_{t=-n}^{n-1}\ln(A_t)_{jj}.
+\]
+ 则对每个 $j$ 和每个整数 $-n\leq u\leq n$，都有
+\begin{equation}\label{eq:good-chord}
+ \left|\sum_{t=-n}^{u-1}\ln(A_t)_{jj}
+          -(u+n)\lambda_j\right|\leq bn.
+\end{equation}
+ 因此，在每个子区间 $-n\leq u\leq v\leq n$ 上，都有
+\begin{equation}\label{eq:good-subinterval}
+ \left|\sum_{t=u}^{v-1}\ln(A_t)_{jj}
+          -(v-u)\lambda_j\right|\leq2bn.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+ 将 \Cref{lem:dyadic} 应用于每个 $g_j$。
+令 $c_{j,h}$ 表示对该过程所得的式~\eqref{eq:dyadic-convolution} 的右端，
+并置 $\alpha_h^2=\sum_{j=1}^d c_{j,h}^2$。
+由引理得 $\sum_h\alpha_h^2<\infty$。例如可以取
+\[
+ b_k=40\eta^{-1/2}\alpha_{k+1}+2^{-k/10}.
+\]
+ 此序列具有式~\eqref{eq:b-summability} 中的性质。区间 $[-n,n)$ 的长度为 $2^{k+1}$。
+由平稳性并对平方应用 Markov 不等式，得到
+\[
+ \widetilde\nu\!\left(
+ \max_{\substack{1\leq j\leq d\\-n\leq u\leq n}}
+ \left|\sum_{t=-n}^{u-1}g_j(\widetilde S^t e)
+                  -(u+n)\lambda_j\right|>b_kn
+ \right)
+ \leq \frac{4\alpha_{k+1}^2}{b_k^2}
+ \leq\frac{\eta}{400}.
+\]
+ 用互补的非严格不等式定义 $\widetilde{\mathcal G}_k$。这些不等式为数有限，且是紧丛上的连续不等式，
+故该集合及其投影都是紧的。此外还有
+\[
+ \pi^{-1}(M\setminus\mathcal G_k)
+   \subset\mathcal F M\setminus\widetilde{\mathcal G}_k.
+\]
+ 由推前恒等式 $\pi_*\widetilde\nu=\nu$ 就得到所述的基底测度估计。
+无须在 $\mathcal G_k$ 的每个点上方以可测的方式选取标架。最后，将 $u$ 处的弦误差从 $v$ 处的弦误差中减去，
+得到式~\eqref{eq:good-subinterval}，其中的速率 $\lambda_j$ 不变。
+\end{proof}
+
+称 $\widetilde{\mathcal G}_k$ 中的标架在尺度 $k$ 上是好的，
+也称 $\mathcal G_k$ 中的基点在该尺度上是好的。每个好基点都有一个见证其为好基点的好标架。
+下面的估计对每个这样的见证标架都成立，不同点或不同尺度处的见证标架无须按相容的方式选取。
+我们并不要求某个给定的点在一切充分大的尺度上都是好的。
+
+至此，利用平稳性的论证已给出控制切换代价所需的可和量。固定 $\eta$ 及其对应的序列 $(b_k)$，在尺度 $n=2^k$ 上采用如下参数
+\begin{equation}\label{eq:smooth-scales}
+ \begin{aligned}
+ b&=b_k,& B&=b^{1/8},& g&=b^{1/2},\\
+ L&=\lceil b^{1/4}n\rceil,&
+ h_0&=e^{-Bn},&r&=e^{-2Bn},&\delta&=e^{-3Bn/2}.
+ \end{aligned}
+\end{equation}
+ 参数 $b$ 控制对角元的弦误差 $bn$。$g$ 将用作有限区间上各速率之间的分离裕量，$L$ 是作比较的短时间长度，$B$ 则确定空间尺度，
+并给出分划胞腔数的对数的上界 $CBn$。
+这里 $h_0$ 和 $r$ 将是空间长度，$\delta$ 将是某个轨道构造中所用的邻域半径。
+由于 $b_k\to0$ 且 $bn\geq n^{9/10}$，故
+\begin{equation}\label{eq:smooth-hierarchy}
+ \ln n=o(bn),\quad bn=o(gL),\quad gL=o(gn),\quad
+ gn=o(L),\quad L=o(Bn).
+\end{equation}
+ 在 $L$ 中向上取整不影响这些比较。还有
+\[
+ \sum_k B_k^{16}=\sum_k b_k^2<\infty,
+ \qquad Bn\geq n^{79/80}.
+\]
+ 此后所有渐近估计都是在 $k\to\infty$ 时作出的。常数可依赖于给定的光滑数据、维数及 $\eta$，
+但不依赖于点、该点的好见证标架或尺度。
