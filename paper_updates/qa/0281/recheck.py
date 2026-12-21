@@ -86,7 +86,96 @@ def balance():
     return nrows, 60
 
 
+def discrete_flux():
+    """对有限 Dirichlet 链求和再代回，并逐列核对循环算子的恒等式。"""
+    count = 0
+    for q in range(2, 18):
+        for l in (1, 3, -5):
+            # t 只用作非零步长，不将有理步长当作圆周上的有理转角。
+            t = Q(l, q)
+            a = [Q(1, 4)+Q(i-q, 200) for i in range(q)]
+            f = [Q((i*l+3)**2-4, q) for i in range(1, q)]
+            offset = [t*t*sum(f[:j]) for j in range(q)]
+            first = -sum(x/b for x, b in zip(offset, a))/sum(1/b for b in a)
+            xi = [Q(0)]
+            for x, b in zip(offset, a):
+                xi.append(xi[-1]+(first+x)/b)
+            assert xi[0] == xi[-1] == 0
+            for i in range(1, q):
+                assert (a[i]*(xi[i+1]-xi[i])-a[i-1]*(xi[i]-xi[i-1]))/t**2 == f[i-1]
+            count += 1
+        for col in range(q):
+            # 取循环置换 T，使 (T x)_i=x_{i+1}，直接作用于每个基向量。
+            r = [sum(Q(j, q) for j in range(q) if (i+j) % q == col) for i in range(q)]
+            assert all(r[(i+1) % q]-r[i] == int(i == col)-Q(1, q) for i in range(q))
+            count += 1
+    return count
+
+
+def newton_powers():
+    """重算归纳中 d_0 与 2 的指数。"""
+    count = 0
+    for B, i in product((1, 2, 5, 8, 17, 32), range(22)):
+        p = 4*B+4
+        assert -B+Q(7, 4)*p-p == 2*B+3
+        assert B*i-Q(7, 4)*p*i+p*(i+1) == p-(2*B+3)*i
+        assert -B+Q(3, 4)*p == 2*B+3
+        assert B*i-Q(3, 4)*p*i == -(2*B+3)*i
+        count += 1
+    return count
+
+
+
+def difference_factorization():
+    """式 (3.8)。在三次与五次项组成的反对称模型上比较两种线性化。"""
+    count = 0
+    for j, q, alpha, beta in product(range(-6, 7), (5, 7, 9, -6), (-2, 0, 3), (-1, 1)):
+        y = Q(j, 10)
+        t = Q(beta, q)
+        U = lambda x: x+x**3/12
+        Uy = lambda x: 1+x**2/4
+        Uyy = y/2
+        v = lambda x: x**2-x/5+1
+        vy = 2*y-Q(1, 5)
+        # h 是两端坐标之差，作用量为 -h^3/24-alpha*h^5/5。
+        d1 = lambda h: h**2/8+alpha*h**4
+        d12 = lambda h: h/4+4*alpha*h**3
+        diff = lambda x: U(x)-U(y)
+        s, u = y+t, y-t
+        h, k = diff(s), diff(u)
+        residual = d1(h)-d1(k)
+        dy = d12(h)*(Uy(s)-Uy(y))-d12(k)*(Uy(u)-Uy(y))
+        E = Uy(y)*residual/t**3
+        Ey = (Uyy*residual+Uy(y)*dy)/t**3
+        delta = lambda x: Uy(x)*v(x)
+        dR = d12(h)*(delta(s)-delta(y))-d12(k)*(delta(u)-delta(y))
+        direct = ((Uyy*v(y)+Uy(y)*vy)*residual+Uy(y)*dR)/t**3
+        ap = d12(h)*Uy(y)*Uy(s)/t
+        am = d12(-k)*Uy(u)*Uy(y)/t
+        flux = (ap*(v(s)-v(y))-am*(v(y)-v(u)))/t**2
+        assert direct == flux+Ey*v(y)+E*vy
+        count += 1
+    return count
+
+
+def area_form():
+    """式 (3.31) 的二次项代入 dp∧dΘ。固定 y 求导，保留角度变化项。"""
+    count = 0
+    for p, v, r, theta2 in product(range(-4, 5), (1, 2, 7), (2, 5, 11), (-5, 0, 2)):
+        speed = Q(v, 3)
+        c = r*speed**3
+        py0 = p*speed
+        pt1 = 2*p*theta2-r*speed**2/4
+        assert py0*2*theta2-pt1*speed == c/4 > 0
+        count += 1
+    return count
+
+
 if __name__ == "__main__":
     print("中点、正弦核与驻值作用量系数", midpoint())
     print("Dirichlet 差分逆", mesh())
     print("频率权重及归纳指数", balance())
+    print("离散通量与循环投影", discrete_flux())
+    print("线性化与自动因式分解", difference_factorization())
+    print("Newton 归纳指数", newton_powers())
+    print("拉回面积形式的一次项", area_form())
