@@ -1,0 +1,480 @@
+\section{在体积受控的条件下切换过去与未来}
+\label{sec:switching}
+
+利用有限区间上的估计，现在可以对彼此相近的点对进行一种几何操作。它把一个点的未来与另一个点的过去拼接起来。
+我们既要控制所得点的轨道，也要控制它的分布。为此，需要构造两个互补的拼接点，并估计它们的联合 Jacobian。
+
+拼接的几何构造与双曲动力系统的典范局部乘积坐标有关~\cite[第~I.7 节]{Smale1967}。先求解线性差分方程，
+再求解非线性压缩映射的不动点问题，这在跟踪理论中也有标准的先例~\cite[引理~3.2 和命题~4.1]{ChowLinPalmer1989}。
+这里的慢组可以包含零增长率或正增长率。我们直接证明有限区间上的边值问题的可逆性。要得到测度不等式，
+还需要下文关于行列式与单射性的论证。
+
+\begin{theorem}[光滑切换]
+\label{thm:switching}
+ 设 $M$ 为有限正维紧致光滑流形，设 $\nu$ 为 \Cref{sec:introduction} 所定义的密度意义下的光滑正概率体积，
+并设 $S:M\to M$ 是保持 $\nu$ 的光滑微分同胚。固定 Riemann 距离 $d_M$ 以及 $\eta>0$。
+存在正数 $B_k$ 满足 $\sum_k B_k^{16}<\infty$，并存在常数 $C$，使得对所有充分大的 $k$，
+取 $n=2^k$ 时有以下结论。
+
+存在一个有限可测分划 $\mathcal D_k$，它是 $M$ 的分划，
+使得 $\#\mathcal D_k\le \exp(CB_kn)$。定义概率测度
+\begin{equation}\label{eq:pair-law}
+ \rho_k=\sum_{\substack{Q\in\mathcal D_k\\\nu(Q)>0}}
+       \frac{(\nu|_Q)\otimes(\nu|_Q)}{\nu(Q)}.
+\end{equation}
+ 也就是说，先按胞腔的 $\nu$ 权重选出一个胞腔，再在该胞腔内独立抽取两点。
+存在可测集 $G_k\subset M\times M$，满足 $\rho_k(G_k)\ge1-\eta$，
+并且存在可测映射 $z_k:G_k\to M$，使得
+\begin{equation}\label{eq:switch-law}
+ (z_k)_*(\rho_k|_{G_k})\le 2\nu
+\end{equation}
+ 且
+\begin{equation}\label{eq:switch-shadow}
+ \sup_{(x,y)\in G_k}\left[
+ \max_{0\le t\le n}d_M(S^t z_k(x,y),S^t x)
+ +\max_{-n\le t\le0}d_M(S^t z_k(x,y),S^t y)
+ \right]\longrightarrow0.
+\end{equation}
+ 式~\eqref{eq:switch-law} 左端的测度在限制到 $G_k$ 之后没有再作归一化。若 $M$ 有光滑边界，上述结论仍成立。
+\end{theorem}
+
+本节其余部分给出证明。前两步构造出两个互补的切换点 $(z,w)$。最后两步说明，所得的点对映射是单射，
+且体积 Jacobian 为 $1+o(1)$。由此将得到式~\eqref{eq:switch-law}。
+
+\subsection{网格、保留的点对及固定的端点投影}
+
+可以假设 $0<\eta<1$。应用 \Cref{prop:good-frames}，所取参数为 $\eta/2$。
+由此得到 $b=b_k\ge n^{-1/10}$、$\sum_k b_k^2<\infty$ 和一个由好基点组成的紧集。
+这里将该紧集记作 $\mathcal A_k$，以区别于所保留的点对构成的集合。
+这些基点具有定义在 $[-n,n]$ 上的适当标架轨道，
+且 $\nu(M\setminus\mathcal A_k)<\eta/100$。置
+\begin{equation}\label{eq:switch-scales}
+ B=b^{1/8},\quad h_0=e^{-Bn},\quad r=e^{-2Bn},\quad
+ L=\lceil b^{1/4}n\rceil,\quad g=b^{1/2},\quad
+ \delta=e^{-3Bn/2}.
+\end{equation}
+ 这里及下文的常数都只依赖于给定的光滑数据、维数与 $\eta$。它们一概不依赖于点、分箱、见证标架或 $k$。特别地，有
+\begin{equation}\label{eq:switch-scale-order}
+ \log n=o(bn),\quad bn=o(gL),\quad gL=o(gn),\quad
+ gn=o(L),\quad L=o(Bn).
+\end{equation}
+ 在下文用到这些关系的地方，它们可以吸收以 $e^{Cbn}$ 或 $e^{Cgn}$ 为界的量的任意固定次幂。
+
+选取有限多个坐标邻域，其中较小的坐标盒覆盖 $M$，且每个较小坐标盒的闭包都包含在相应的坐标邻域中。
+将每个点分配给第一个包含它的较小坐标盒。这样就得到互不相交的坐标区域，它们的边界落在有限多个光滑的坐标面上。在稍大的紧坐标邻域上，
+坐标映射、其逆映射以及 $\nu$ 的坐标密度都有一致界，密度还有一致的正下界。
+在每个区域内使用边长为 $h_0$ 的坐标立方体构成的网格，只保留闭包在该区域内的立方体。称这些立方体为\emph{粗分箱}。
+舍弃部分的体积为 $O(h_0)$，因为它包含在这有限多个区域边界的邻域内，邻域的宽度为 $h_0$ 的一个固定倍数。
+在公共起点分箱或公共端点分箱内进行的全部比较，都使用该分箱固定的同一个坐标映射。
+
+对于起点分箱 $Q$，若它与 $\mathcal A_k$ 相交，
+则 \Cref{lem:bin-spaces} 给出一个公共阈值 $\gamma_Q\in[g,Cg]$、一个快空间维数 $p_Q$ 以及时刻零的参考空间 $E_Q^s,E_Q^f$。
+从 $Q$ 出发的每条好标架轨道的相应空间与这些空间的距离至多为 $e^{-cgL}$。
+这些空间的互补投影及分别在两个空间内取标准正交基所组成的基矩阵的逆，范数都至多为 $e^{Cbn}$。
+对该分箱只选取一次阈值与参考空间。每个尺度只涉及有限次选择，无须在 $\mathcal A_k$ 上以标架为值选取可测函数。
+
+在起点坐标卡中，令 $E_Q:\R^{d-p_Q}\times\R^{p_Q}\to\R^d$ 为分别以这些标准正交的慢、快基向量为列的矩阵。
+用平行多面体 $E_Q([0,r)^d+rj)$（$j\in\Z^d$）铺砌该坐标卡，保留闭包在 $Q$ 内的那些平行多面体。
+网格的平移无关紧要。这些平行多面体称为\emph{乘积胞腔}。
+尽管逆矩阵的界为 $\|E_Q^{-1}\|\le e^{Cbn}$，正向范数却满足 $\|E_Q\|\le\sqrt2$，
+因为对 $(a,b)$ 有 $|E_Q(a,b)|\le |a|+|b|$。因此，每个胞腔的实际直径至多为 $C_dr$，
+而体积至少为 $e^{-Cbn}r^d$ 乘以一个固定因子。于是完整胞腔的总数至多为
+\begin{equation}\label{eq:cell-count}
+ C e^{Cbn}r^{-d}\le e^{CBn}.
+\end{equation}
+ 粗分箱中到其各壁的距离大于 $C_dr$ 的每一点都属于一个完整乘积胞腔。故将不完整胞腔所造成的损失在所有粗分箱上求和，
+得到 $O(r/h_0)=o(1)$。把所有遗漏的点以及不与 $\mathcal A_k$ 相交的分箱归入另一个胞腔。
+网格边界是零测集，可任意分配。这样就完成了分划 $\mathcal D_k$ 的构造，
+且不影响式~\eqref{eq:cell-count}。
+
+对于同一胞腔中用乘积坐标表示的两点 $x=(x_s,x_f)$ 和 $y=(y_s,y_f)$，理想交换
+\[
+ z_0=(y_s,x_f),\qquad w_0=(x_s,y_f)
+\]
+ 所得的点都留在该胞腔内。它们将一个输入的慢坐标与另一个输入的快坐标组合在一起。对于下面保留的点对，
+我们将构造实际的轨道拼接点 $z,w$，它们的乘积坐标分别与 $z_0,w_0$ 相差 $o(r)$。因此，
+除去一些狭窄的坐标条带就能使这些拼接点留在原来的胞腔内。这就是胞腔要沿这两个未必正交的参考空间来选取的原因，
+见 \Cref{fig:ideal-cell-exchange}。
+
+\begin{figure}[htbp] \centering \begin{tikzpicture}[x=.9cm,y=.9cm,>=Stealth,
+ point/.style={circle,fill,inner sep=1.6pt}]
+ \draw[thick] (0,0)--(4.8,0)--(6.3,2.8)--(1.5,2.8)--cycle;
+ \draw[dashed,gray] (1.104,0)--(2.604,2.8);
+ \draw[dashed,gray] (3.504,0)--(5.004,2.8);
+ \draw[dashed,gray] (.39,.728)--(5.19,.728);
+ \draw[dashed,gray] (1.05,1.96)--(5.85,1.96);
+ \node[point,label=above left:{$x$}] at (2.154,1.96) {};
+ \node[point,label=below right:{$y$}] at (3.894,.728) {};
+ \node[point,label=above right:{$z_0$}] at (4.554,1.96) {};
+ \node[point,label=below left:{$w_0$}] at (1.494,.728) {};
+ \draw[->] (0,-.4)--(1.5,-.4) node[midway,below] {慢方向};
+ \draw[->] (-.45,0)--(.05,.933) node[midway,above left] {快方向};
+\end{tikzpicture}
+ \caption{乘积胞腔内理想交换的二维示意图。沿每条虚线有一个乘积坐标保持不变。两个坐标方向可以不正交。对于保留的点对，
+实际拼接点分别与 $z_0,w_0$ 相差 $o(r)$，证明见 \Cref{lem:switch-orbits}。}
+\label{fig:ideal-cell-exchange}
+\end{figure}
+
+固定一个小的正数 $\tau>0$，它与 $k$ 无关。在这一步保留的乘积胞腔内部由这样的点构成，
+即每一个乘积坐标与胞腔对应的两个面相距都至少为 $\tau r$。
+舍去的各坐标条带占该胞腔 Euclid 体积的比例至多为 $2d\tau$。$E_Q$ 的常行列式在这个比值中约去。此外，
+在实际胞腔上，光滑密度的最大值与最小值之比为 $1+O(r)$，对 $Q$ 一致。
+因此这些条带的光滑总体积至多为 $2d\tau+o(1)$。粗分箱中宽为 $\tau h_0$ 的相应条带也满足同样的界。
+这些都是对原测度 $\nu$ 的估计，没有以点属于 $\mathcal A_k$ 为条件。
+
+若 $M$ 有边界，还要排除所有在 $[-n,n]$ 中某个整数时刻的迭代像位于宽度为 $c_0h_0$ 的闭边界带内（即到 $\partial M$ 的距离不超过该宽度）的点，
+其中 $c_0>0$ 为定值。光滑边界的领形邻域的体积为 $O(h_0)$，
+故由不变性可知这部分损失至多为 $O(nh_0)=o(1)$。后一个极限由 $Bn\ge n^{79/80}$ 得到。
+为了一致地估计导数，可以将局部坐标延拓到边界之外。下面构造的所有轨道管都位于原流形内。
+
+令 $R_k$ 为满足下列条件的点构成的 Borel 集。这些点属于 $\mathcal A_k$，位于完整乘积胞腔的保留内部，
+两个端点 $S^{\pm n}u$ 到所在粗分箱各面的坐标距离至少为 $\tau h_0$，必要时还须满足上述关于边界的要求。
+与 $\mathcal A_k$ 不相交的分箱不含这样的点。由上面的估计和不变性得到
+\begin{equation}\label{eq:retained-point-loss}
+ \nu(M\setminus R_k)\le \eta/100+C_d\tau+o(1).
+\end{equation}
+ 选取 $\tau$ 使得 $C_d\tau<\eta/100$，然后增大 $k$ 使右端小于 $\eta/4$。
+式~\eqref{eq:pair-law} 的两个边缘测度恰好都是 $\nu$。因此，有
+\begin{equation}\label{eq:retained-pairs}
+ G_k=(R_k\times R_k)\cap
+       \bigcup_{Q'\text{ 为完整乘积胞腔}}(Q'\times Q'),
+ \qquad \rho_k(G_k)\ge1-\eta/2\ge1-\eta.
+\end{equation}
+ 测度 $\rho_k$ 集中在同一分划胞腔内的点对上，而 $R_k$ 仅与完整乘积胞腔相交。
+因此 $\rho_k(G_k)=\rho_k(R_k\times R_k)$，两个边缘测度的界给出上式中的估计。
+无须假设好点在各胞腔内均匀分布。
+
+下面固定用来规定切换的映射。对每个起始分箱 $Q$ 以及每个端点分箱 $U$（它在时刻 $n$ 由 $\mathcal A_k\cap Q$ 中某点到达），
+选取一个有代表性的端点快空间。令 $P^+_{Q,U}:\R^d\to\R^{p_Q}$ 为到该空间的正交投影再复合一个固定的到 $\R^{p_Q}$ 的标准正交同构。
+类似地，对于端点分箱 $V$，若有点在时刻 $-n$ 到达该分箱，
+则利用一个有代表性的慢空间定义 $P^-_{Q,V}:\R^d\to\R^{d-p_Q}$。
+由 \Cref{lem:bin-spaces} 中关于端点的结论，这些投影限制在每条相应好路径实际的端点快空间和慢空间上都是同构，
+且逆映射的范数至多为 $2$（只要 $k$ 充分大）。这些映射只依赖于所列出的分箱和起始阈值，与后来在这些分箱内如何选取输入无关。
+零维投影和行列式按通常的空空间约定理解。
+
+对于保留的点对 $(x,y)$，记其起始粗分箱为 $Q$，
+并用 $U_x,V_x,U_y,V_y$ 分别表示 $S^nx,S^{-n}x,S^ny,S^{-n}y$ 所在的粗分箱。
+若用 $\chi_U$ 表示与分箱相配的坐标映射，则在相应坐标有定义的开集上定义如下光滑映射：
+\begin{equation}\label{eq:endpoint-maps}
+ \begin{aligned}
+ F_x(u)&=P^+_{Q,U_x}\chi_{U_x}(S^nu),&
+ P_x(u)&=P^-_{Q,V_x}\chi_{V_x}(S^{-n}u),\\
+ F_y(u)&=P^+_{Q,U_y}\chi_{U_y}(S^nu),&
+ P_y(u)&=P^-_{Q,V_y}\chi_{V_y}(S^{-n}u).
+ \end{aligned}
+\end{equation}
+ 下标表示固定的分箱标号。我们要找出 $z,w$ 使得
+\begin{equation}\label{eq:four-switch-equations}
+ F_x(z)=F_x(x),\quad P_y(z)=P_y(y),\qquad
+ F_y(w)=F_y(y),\quad P_x(w)=P_x(x).
+\end{equation}
+ 下一步既要在指定的两个半轨道附近解出这些方程，又要给出一个更大的邻域，
+使每个解在其中唯一。\Cref{fig:switch-data} 展示了所需的端点数据交换。
+
+\begin{figure}[htbp] \centering \begin{tikzpicture}[>=Stealth,
+ point/.style={circle,draw,minimum size=7mm,inner sep=1pt},
+ future/.style={->,thick,blue!65!black},
+ past/.style={->,thick,dashed,orange!75!black}]
+ \node[point] (x) at (-3,0.85) {$x$};
+ \node[point] (y) at (-3,-0.85) {$y$};
+ \node[point] (z) at (3,0.85) {$z$};
+ \node[point] (w) at (3,-0.85) {$w$};
+ \draw[future] (x) -- node[above] {$F_x$} (z);
+ \draw[future] (y) -- node[below] {$F_y$} (w);
+ \draw[past] (x) -- node[pos=0.27,above,sloped] {$P_x$} (w);
+ \draw[past] (y) -- node[pos=0.27,below,sloped] {$P_y$} (z);
+\end{tikzpicture}
+ \caption{两次互补切换的端点方程。实箭头复制投影后的未来坐标，虚箭头复制投影后的过去坐标。箭头表示端点数据，并不表示流形中的轨道。}
+\label{fig:switch-data}
+\end{figure}
+
+\subsection{边值问题的逆算子与非线性轨道}
+
+\begin{lemma}
+\label{lem:switch-orbits}
+ 对每个充分大的 $k$ 及每个 $(x,y)\in G_k$，
+式~\eqref{eq:four-switch-equations} 中前两个方程有解 $z$ 满足
+\begin{equation}\label{eq:sharp-shadow}
+ \max_{0\le t\le n}d_M(S^tz,S^tx)
+ +\max_{-n\le t\le0}d_M(S^tz,S^ty)
+ \le e^{Cgn}r.
+\end{equation}
+ 在沿这两个半轨道固定的正则坐标中，该解在上确界范数至多为 $\delta$ 的位移数组中唯一。
+互补解 $w$ 具有将 $x,y$ 交换后所得的相应性质。在同一胞腔的乘积坐标中，
+若 $x=(x_s,x_f)$ 且 $y=(y_s,y_f)$，则
+\begin{equation}\label{eq:ideal-switch}
+ z=(y_s,x_f)+o(r),\qquad w=(x_s,y_f)+o(r),
+\end{equation}
+ 对所有保留的点对一致成立。两个输出都留在原乘积胞腔中，相应端点仍分处原来的四个端点分箱。
+\end{lemma}
+
+\begin{proof}
+ \emph{一致坐标。} 在每个参考位置，从有限多个略大的正则坐标邻域中选取一个包含该位置的固定半径邻域的坐标邻域。在时刻零，
+两段轨道都使用 $\chi_Q$，在终止时刻则使用已经指定的端点坐标图。将固定半径缩小一次后，
+单步坐标映射 $\chi_{t+1}\circ S\circ\chi_t^{-1}$ 及其一、二阶导数在所用之处都有一致界。
+单步逆映射也有一致的一、二阶导数界。例如，对逆映射恒等式求导，
+便可用正向二阶导数界与逆向一阶导数界的三次方之积的某个固定倍数来控制逆向二阶导数。
+这由具有嵌套紧坐标邻域的有限图册以及紧致的 $M$ 上的光滑性得到，与步数无关。在每个中间时刻都可以单独选取坐标邻域。
+我们没有对迭代映射 $S^n$ 赋予一致的二阶导数界。
+
+用位移变量 $v_t^+$ 描述 $S^tx$ 附近的位置（$0\le t\le n$），
+用位移变量 $v_t^-$ 描述 $S^ty$ 附近的位置（$-n\le t\le0$）。
+用 $A_t^+,A_t^-$ 表示这些坐标图中的单步导数。在时刻零匹配两个位置，并施加终端方程，得到线性系统
+\begin{equation}\label{eq:linear-boundary-system}
+ \begin{aligned}
+ v_{t+1}^{\pm}-A_t^{\pm}v_t^{\pm}&=f_t^{\pm},\\
+ v_0^+-v_0^-&=m,\\
+ P^+_{Q,U_x}v_n^+&=h_+,\qquad
+ P^-_{Q,V_y}v_{-n}^-=h_-.
+ \end{aligned}
+\end{equation}
+ 实际问题的匹配数据为 $m=\chi_Q(y)-\chi_Q(x)$，其范数为 $O(r)$。实际的终端数据均为零。
+
+\emph{加权坐标中的逆算子。} 令 $\gamma=\gamma_Q$，
+置 $\widetilde v_t=e^{-\gamma t}v_t$。对方程数据采用同样的权重，
+其中单步数据在其输出时刻 $t+1$ 加权。由 \Cref{prop:finite-splitting}，
+慢空间上的正向加权传播算子与快空间上的反向加权传播算子的范数至多为 $e^{Cbn}e^{-g|t-s|}$。
+相应投影的范数至多为 $e^{Cbn}$。几何级数求和所付出的因子至多为 $C/g\le e^{Cbn}$，
+这是式~\eqref{eq:switch-scale-order} 和 $b$ 的下限所保证的。
+
+在未来半段上指定一个慢向量 $a\in E_0^s(x)$。利用常数变易法，将 $a$ 正向传播并加上投影后的单步数据，
+就得到每一时刻的慢分量。若 $s_n$ 是由此得到的时刻 $n$ 的慢分量，则该时刻的快分量唯一地由下式给出：
+\[
+ c_n=(P^+_{Q,U_x}|_{E_n^f(x)})^{-1}
+                (\widetilde h_+-P^+_{Q,U_x}s_n).
+\]
+ 将 $c_n$ 及快方向的单步数据反向传播。所有受迫项的范数至多为 $e^{Cbn}$ 乘以加权数据的上确界范数。
+时刻零所得的快分量对 $a$ 的依赖关系由如下映射给出：
+\begin{equation}\label{eq:future-kernel-graph}
+ K_+=-\widetilde A_x(0,n)|_{E_n^f(x)}
+       (P^+_{Q,U_x}|_{E_n^f(x)})^{-1}
+       P^+_{Q,U_x}\widetilde A_x(n,0)|_{E_0^s(x)},
+ \qquad \|K_+\|\le e^{-2gn+Cbn}.
+\end{equation}
+ 这里 $\widetilde A(t,s)=e^{-\gamma(t-s)}A(t,s)$。
+式~\eqref{eq:future-kernel-graph} 中的两个衰减因子都存在，并未假设端点投影将慢空间映为零。
+因此 $\widetilde v_0^+=a+K_+a+q_+$，其中 $q_+$ 如上所述由加权数据控制。
+
+在过去半段上指定 $b'\in E_0^f(y)$，反向传播快分量，用慢空间的端点投影确定时刻 $-n$ 的慢分量，
+然后正向传播慢分量。这样得到 $\widetilde v_0^-=b'+K_-b'+q_-$，其中
+\begin{equation}\label{eq:past-kernel-graph}
+ \|K_-\|\le e^{-2gn+Cbn},\qquad
+ \|q_-\|\le e^{Cbn}\|\text{加权数据}\|_{\infty}.
+\end{equation}
+ 映射 $(a,b')\mapsto a-b'$ 从 $E_0^s(x)\oplus E_0^f(y)$ 映到起始坐标空间，
+其逆映射的范数至多为 $e^{Cbn}$。事实上，相应的参考空间互补并满足这个界，而它们所受的扰动为 $e^{-cgL}$。
+乘以参考映射的逆之后，扰动仍趋于零。项 $K_+a-K_-b'$ 还要小。因此用 Neumann 级数即可解出匹配方程，
+求逆所付出的因子为 $e^{Cbn}$。由此证明了整个加权系统的逆算子满足 $e^{Cbn}$ 的界。
+去掉权重至多付出一个因子 $e^{2\gamma(n+1)}$，故不加权时的逆算子 $\mathcal L^{-1}$ 满足
+\begin{equation}\label{eq:boundary-inverse}
+ \|\mathcal L^{-1}\|_{\infty\to\infty}\le Q_k,
+ \qquad Q_k=e^{Cgn}.
+\end{equation}
+ 若有一组为空，就略去这一组的变量、传播公式和终端数据。其余空间上的匹配映射以及同样的界仍然适用，这也包括 $p_Q=0,d$ 的情形。
+
+\emph{压缩性与较大的唯一性半径。} 对每个单步映射作 Taylor 展开，得到余项 $\mathcal R(v)$，它满足
+\begin{equation}\label{eq:one-step-remainder}
+ \|\mathcal R(v)\|_\infty\le C\|v\|_\infty^2,
+ \qquad
+ \|\mathcal R(v)-\mathcal R(u)\|_\infty
+       \le C\delta\|v-u\|_\infty
+\end{equation}
+ 上式在半径为 $\delta$ 的上确界范数球上成立。余项的每个坐标仅依赖于对应的一步，所以常数中没有因子 $n$。
+匹配方程和终端方程都是仿射的，非线性余项为零。
+非线性问题可写为 $v=\mathcal L^{-1}(a_0+\mathcal R(v))$，
+其中 $\|a_0\|_\infty\le Cr$。由尺度关系得到
+\[
+ CQ_k\delta\longrightarrow0,\qquad Q_kr/\delta\longrightarrow0.
+\]
+ 当 $k$ 足够大时，上述映射将半径为 $\delta$ 的球映入其中半径为 $\delta/2$ 的球，
+且 Lipschitz 常数至多为 $1/4$。它在较大的球内有唯一不动点，且 $\|v\|_\infty\le 2CQ_kr$。
+精确的单步方程和匹配方程使这个数组给出一条真正的轨道，记它在时刻零的点为 $z$。
+由坐标图的界得到式~\eqref{eq:sharp-shadow}。在有边界的情形下，
+它与每条相应参考轨道的距离为 $o(h_0)$，因此它始终留在 $M$ 内。
+
+\emph{时刻零的坐标及到各壁的余量。} 对于单步数据和终端数据都为零的线性解，
+两个初始位移空间是式~\eqref{eq:future-kernel-graph} 和式~\eqref{eq:past-kernel-graph} 中的图像。
+在参考乘积坐标下，它们与慢坐标空间和快坐标空间分别相差至多 $e^{Cbn}(e^{-cgL}+e^{-2gn+Cbn})$。
+因此，解这两个空间的匹配方程所得的结果与理想地交换快慢坐标所得的结果相差至多
+\begin{equation}\label{eq:linear-switch-error}
+ e^{Cbn}\bigl(e^{-cgL}+e^{-2gn+Cbn}\bigr)r=o(r).
+\end{equation}
+ 所有来自换基和匹配映射求逆的因子都已计入常数 $C$。在通常坐标下，
+非线性解与线性解相差至多 $CQ_k(2CQ_kr)^2=e^{Cgn}r^2$，
+在乘积坐标下也仍只相差 $e^{Cgn}r^2=o(r)$。这就证明了式~\eqref{eq:ideal-switch}。
+交换两个输入便得到 $w$ 的完全相同的证明。
+
+增大 $k$，使得每个乘积坐标上的误差都小于 $\tau r/4$。理想交换点到每个乘积面的距离至少为 $\tau r$，
+因为两个输入都具有这个性质。因此 $z,w$ 在原胞腔内的坐标余量至少为 $3\tau r/4$。类似地，在固定的端点坐标图中，
+式~\eqref{eq:sharp-shadow} 给出的界小于 $\tau h_0/4$，
+故每个相应端点在原粗分箱中的余量仍至少为 $3\tau h_0/4$。这些严格的余量将使我们能从输出恢复所有标号。
+所得的点与辅助的内部坐标图无关，也与为论证这些估计而采用的见证标架无关。任意两个这样的构造有相同的端点方程，
+且都满足更精确的半径界 $e^{Cgn}r=o(\delta)$。因此，在任一构造的坐标图中，两者都位于其唯一性球内，从而重合。
+\end{proof}
+
+\subsection{相对子式与联合行列式}
+
+我们已经构造了两个互补的轨道拼接点。单个拼接点的 Jacobian 未必便于处理，所以现在两个都保留。它们的端点坐标经过了置换，
+这将使很大的膨胀与收缩因子相互抵消。
+
+对于一个保留点对的固定标号，定义
+\begin{equation}\label{eq:joint-endpoint-map}
+ H_{ab}(u)=(F_a(u),P_b(u)),\qquad a,b\in\{x,y\}.
+\end{equation}
+ 每个目标空间的维数均为 $p_Q+(d-p_Q)=d$，并且都采用投影像空间中固定的标准正交坐标。
+
+\begin{lemma}
+\label{lem:switch-jacobian}
+ 四个导数 $DH_{xx}(x)$、$DH_{yy}(y)$、$DH_{xy}(z)$ 和 $DH_{yx}(w)$ 都非奇异。
+在局部，方程组 \eqref{eq:four-switch-equations} 定义了一个光滑的点对映射 $\Phi(x,y)=(z,w)$，
+它满足
+\begin{equation}\label{eq:pair-jacobian}
+ J_{\nu\otimes\nu}\Phi(x,y)=1+o(1),
+\end{equation}
+ 该式对所有保留点对一致成立。慢组或快组为空的情形也包括在结论之内。
+\end{lemma}
+
+\begin{proof}
+ 置 $p=p_Q$。对于 $x$ 处的未来映射，先使用实际的快、慢空间，在各自内部取标准正交基。
+快方向的 $p$ 阶子式的绝对值至少为 $e^{\Lambda_x n-Cbn}$，
+其中 $\Lambda_x$ 是各个快增长率之和。
+这由 \Cref{prop:finite-splitting} 中快方向的体积下界以及端点投影的限制一致可逆得到。
+其余每个最高阶子式都包含一个起始慢向量，在两组均非空时其绝对值至多为 $e^{(\Lambda_x-2g)n+Cbn}$。
+用公共参考基代替实际的基，其空间改变了 $e^{-cgL}$。在各个空间内部作标准正交基变换后，由多重线性及整个外幂的范数界可知，
+主导子式仍然非零，其余最高阶子式都是该子式绝对值的 $o(1)$ 倍。起始基可能是斜基，
+由其逆矩阵引入的因子至多为 $e^{Cbn}$。记由此得到的主导子式的绝对值为 $A_x$。更明确地说，若 $0<p<d$，
+则公共参考基下未来映射的每个非主导最高阶子式 $\Delta$ 都满足
+\[
+ \frac{|\Delta|}{A_x}
+ \le C\left(e^{-2gn+Cbn}+e^{-cgL+Cbn}\right)=o(1).
+\]
+ 第一项来自混合外幂估计。第二项来自空间的变化，这里用到了整个外幂的上界及主导子式的下界。增大 $C$ 即可计入斜基带来的因子。
+若 $p=0$ 或 $p=d$，则未来映射没有非主导的最高阶子式，无须进行这一比较。
+
+同样定义 $A_y$，对应于 $y$ 的未来。对于过去映射，主导列是慢方向的列，反向外幂增长率为
+\[
+ \Omega_x=-\sum_{\text{在 }x\text{ 处为慢方向}}\lambda_j(x).
+\]
+ 记相应主导子式的绝对值为 $B_x,B_y$。
+它们的下界分别为 $e^{\Omega_x n-Cbn}$ 和 $e^{\Omega_y n-Cbn}$，
+所有其余最高阶子式相对而言都可忽略。在扰动估计中并不预先规定 $\Lambda_x$ 或 $\Omega_x$ 的符号。
+
+我们必须把未来映射的各子式从 $x$ 转移到 $z$，并以 $A_x$ 为基准作相对估计，即使这个主导量很小也要如此。
+对两条邻近轨道都采用沿 $x$ 的未来选取的参考坐标图。由式~\eqref{eq:sharp-shadow}，
+它们的单步导数相差至多 $C\delta$，只要 $k$ 充分大。在每个未受扰动的子区间上，
+第 $p$ 次外幂的范数至多为 $e^{\Lambda_x\ell+Cbn}$。
+应用 \Cref{lem:relative-exterior}，对每个固定的 $C_0$ 都有
+\begin{equation}\label{eq:relative-minor-transfer}
+ \left\|\bigwedge^pD(S^n)_z-
+                   \bigwedge^pD(S^n)_x\right\|
+       =o\bigl(e^{\Lambda_xn-C_0bn}\bigr),
+\end{equation}
+ 其中导数都用这些公共的起始坐标和端点坐标表示。为了看清这里的尺度，注意展开式中有 $q\ge1$ 个因子发生改变的项具有上界
+\[
+ e^{\Lambda_x(n-q)+(q+1)C_1bn}(C\delta)^q.
+\]
+ 二项式求和所得的结果除以 $e^{\Lambda_xn-C_0bn}$ 后趋于零，
+因为 $n\delta e^{Cbn}\to0$。不论增长率的符号如何，有界因子 $e^{q|\Lambda_x|}$ 都能处理。
+反向使用同样的推理时用到 $\Omega_y$ 和 $e^{q|\Omega_y|}$。
+固定的端点投影和公共起始基仍使式~\eqref{eq:relative-minor-transfer} 成立，
+若需计入逆基矩阵引入的因子，则增大 $C_0$ 即可。因此在 $z$ 处，
+未来和过去映射的主导子式的绝对值分别为 $A_x(1+o(1))$ 和 $B_y(1+o(1))$，
+其余子式的相对小量估计保持不变。在 $w$ 处，相应的两个主导量为 $A_y$ 和 $B_x$。
+
+沿未来映射的 $p$ 行将每个完整的行列式展开。主导乘积只有一个，来自未来映射的快方向列和过去映射的慢方向列。
+每个其余项都含有一个相对而言可忽略的最高阶子式。因此，在公共起始基下，四个行列式的绝对值为
+\begin{equation}\label{eq:four-leading-products}
+ \begin{array}{c|cccc}
+ \text{映射与点}&H_{xx}(x)&H_{yy}(y)&H_{xy}(z)&H_{yx}(w)\\ \hline
+ \text{行列式绝对值}&
+ A_xB_x(1+o(1))&A_yB_y(1+o(1))&
+ A_xB_y(1+o(1))&A_yB_x(1+o(1)).
+ \end{array}
+\end{equation}
+ 所有主导因子都为正。特别地，这些映射局部可逆。若 $p=0$，则未来映射的目标空间和子式为空，且 $A_x=A_y=1$。
+若 $p=d$，则过去映射的子式满足 $B_x=B_y=1$。同样的行列式和结论仍然适用，只是没有涉及缺失类型的混合子式。
+
+由定义方程可知，$(H_{xy}(z),H_{yx}(w))$ 是对 $(H_{xx}(x),H_{yy}(y))$ 作固定置换而得到的。求导可得
+\begin{equation}\label{eq:exact-switch-determinant}
+ |\det D\Phi(x,y)|=
+ \frac{|\det DH_{xx}(x)|\,|\det DH_{yy}(y)|}
+ {|\det DH_{xy}(z)|\,|\det DH_{yx}(w)|}.
+\end{equation}
+ 用公共乘积基表示每个完整导数时，所得行列式与坐标导数的行列式相差一个因子 $\det E_Q$。分子和分母各有两个这样的因子，
+恰好相消。代入式~\eqref{eq:four-leading-products} 后，$A_x,B_x,A_y,B_y$ 逐个约去，
+无须比较 $x$ 与 $y$ 的增长率。因此坐标 Jacobian 为 $1+o(1)$。
+四个起始点都位于同一个直径为 $O(r)$ 的胞腔内。因此，
+两个输出点处的光滑密度之积与两个输入点处的密度之积的比也是 $1+o(1)$。
+这就证明了式~\eqref{eq:pair-jacobian}。
+\end{proof}
+
+\subsection{可测性、标号的恢复与整体单射性}
+
+Jacobian 的计算是局部的。要将其转化为所需的测度不等式，就必须保证选取不同分箱或局部分支时不会产生重数。
+
+\begin{lemma}
+\label{lem:switch-injective}
+ 映射 $\Phi:G_k\to M\times M$，$\Phi(x,y)=(z,w)$ 可测且为单射。
+它在可数个可测分片上的限制分别与光滑局部微分同胚一致，
+这些局部微分同胚的 Jacobian 如式~\eqref{eq:pair-jacobian} 所示。
+\end{lemma}
+
+\begin{proof}
+ 先固定一个保留点对。由于到各壁有正的余量，其胞腔及四个端点标号在附近的保留输入中局部为常数。
+由 \Cref{lem:switch-jacobian}，隐式方程在其输出附近定义了点对映射的一个光滑局部分支。
+这个分支在附近保留的输入上与所构造的切换一致。事实上，对这个固定的 $k$，
+由有限多个映射 $S^t$（$|t|\le n$）的连续性，输入充分接近时，相应的参考半轨道就可以任意接近。
+构造的解相对于这些半轨道满足更精确的半径界 $e^{Cgn}r=o(\delta)$。因此，
+原来的局部隐式分支与对邻近点对的构造都落在原来的 $\delta$ 管内，且满足同样的固定端点方程，其右端取邻近输入所给的值。
+即使数据这样改变，压缩映射唯一性论证仍表明两者一致。
+原球内的两个解 $u,v$ 满足 $\mathcal L(v-u)=\mathcal R(v)-\mathcal R(u)$，
+故 $\|v-u\|_\infty\le CQ_k\delta\|v-u\|_\infty$ 迫使两者相等。
+这里两个候选数组都使用原来的参考半轨道。因此，它们的匹配数据都是原来的同一个坐标差，只有指定的端点值随邻近输入而改变。
+在这一邻域中，沿原来点对的坐标图可以保持固定。特别地，选取好见证标架时不需要任何正则性。
+
+保留集是 Borel 集，且 $M\times M$ 满足第二可数性公理。这些相对邻域中有可数个就能覆盖该集合。
+逐个减去排在前面的各集合，便将其分划为可数个 Borel 片。在每一片上，$\Phi$ 都是所述光滑局部微分同胚的限制，
+由此既证明了可测性，又得到了用于变量替换的分片。
+
+为证单射性，设 $\Phi(x,y)=\Phi(x',y')=(z,w)$。各乘积胞腔的内部互不相交，且两个输出都留在原胞腔内。
+因此两个输入点对位于同一乘积胞腔中，从而有相同的起始分箱 $Q$、阈值和维数。由有序输出点对可按下式恢复四个端点分箱的标号：
+\begin{equation}\label{eq:recovered-bin-labels}
+ (U_x,V_x,U_y,V_y)=
+ \bigl(\operatorname{bin}(S^nz),\operatorname{bin}(S^{-n}w),
+       \operatorname{bin}(S^nw),\operatorname{bin}(S^{-n}z)\bigr).
+\end{equation}
+ 四个端点在各自的分箱内都有正的余量。因此对这两组输入，这些标号相同，
+式~\eqref{eq:endpoint-maps} 中相应的四个投影及坐标映射也完全相同。
+
+在未来半段上，$x$ 和 $x'$ 都落在半径为 $e^{Cgn}r$、以 $z$ 为中心的闭球内，在过去半段上，
+二者到 $w$ 的距离都不超过这个界。因此，
+它们在 $[-n,n]$ 上的整段轨道彼此相距至多 $2e^{Cgn}r=o(\delta)$。此外，恢复出的方程给出
+\[
+ F_x(x')=F_x(z)=F_x(x),\qquad
+ P_x(x')=P_x(w)=P_x(x).
+\]
+ 应用 \Cref{lem:switch-orbits} 中边值问题的唯一性论证，两个参考半段都取自 $x$ 的真正好轨道。
+这里用到 $x$ 的端点投影，并取匹配数据和终端数据均为零。$x$ 的轨道是一个解。
+在同样的坐标图中，$x'$ 的轨道是其 $\delta$ 球内的另一个解，因为即使作固定的坐标图变换，
+其距离仍为 $o(\delta)$。由唯一性得 $x'=x$。同样的论证给出 $y'=y$。只要求真正的输入轨道是好的，
+既不要求 $z$ 也不要求 $w$ 属于 $\mathcal A_k$ 或 $R_k$。
+\end{proof}
+
+\begin{proof}[\Cref{thm:switching} 的证明] 上面的构造对所有充分大的 $k$ 都适用。
+式~\eqref{eq:switch-scales} 给出 $\sum_kB_k^{16}=\sum_kb_k^2<\infty$，
+未用到的有限多项可任取正值。分划的界由式~\eqref{eq:cell-count} 得到，
+保留量的估计由式~\eqref{eq:retained-pairs} 得到，
+一致跟踪则由式~\eqref{eq:sharp-shadow} 得到。
+
+还有待证明输出测度的界。在任一正体积胞腔 $Q'$ 的平方上，原分布 $\rho_k$ 具有密度 $1/\nu(Q')$，
+这里以 $\nu\otimes\nu$ 为参考测度。映射 $\Phi$ 将该平方内保留的点对映入同一个平方内。
+由 \Cref{lem:switch-jacobian}，逆映射的体积 Jacobian 至多为 $2$，只要 $k$ 充分大。
+在 \Cref{lem:switch-injective} 的可数个分片上应用变量替换。由整体单射性，各片的像互不相交。
+因此求和得到
+\[
+ \Phi_*(\rho_k|_{G_k})\le 2\rho_k.
+\]
+ 因子 $1/\nu(Q')$ 保持不变。无论限制到按端点标号分出的片上，还是限制到 $G_k$ 上，都不再归一化。
+零体积的胞腔没有贡献。取第一边缘测度便证明了式~\eqref{eq:switch-law}，
+因为 $\rho_k$ 的第一边缘测度是 $\nu$。构造中已经处理了可能有光滑边界的情形。
+\end{proof}

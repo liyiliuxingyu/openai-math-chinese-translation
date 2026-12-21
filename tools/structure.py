@@ -1839,6 +1839,70 @@ def permanence_words(s):
     return s
 
 
+def positive_volume_words(s):
+    """0288. Formula annotations, bibliographic locators and labels in the vector figures."""
+    for en, zh in (
+        (r"{\rm large}", r"\text{充分大}"),
+        (r"\text{ a full product cell}", r"\text{ 为完整乘积胞腔}"),
+        (r"\text{weighted data}", r"\text{加权数据}"),
+        (r"\text{slow at }x", r"\text{在 }x\text{ 处为慢方向}"),
+        (r"\text{map and point}", r"\text{映射与点}"),
+        (r"\text{absolute determinant}", r"\text{行列式绝对值}"),
+        (r"\text{ for }1\le j\le d'", r"\text{ 对 }1\le j\le d'"),
+        (r"\text{ for all }j", r"\text{ 对所有 }j"),
+        (r"\hbox{and}", r"\hbox{且}"),
+        (r"\cite[Theorem~2]", r"\cite[定理~2]"),
+        (r"\cite[\S1]", r"\cite[第~1 节]"),
+        (r"\cite[pp.~324--326]", r"\cite[第~324--326 页]"),
+        (r"\cite[Proposition~4 and Corollary~2]", r"\cite[命题~4 和推论~2]"),
+        (r"\cite[p.~2607]", r"\cite[第~2607 页]"),
+        (r"\cite[Theorems~1--2 and Corollary~4]", r"\cite[定理~1--2 和推论~4]"),
+        (r"\cite[Theorem~B]", r"\cite[定理~B]"),
+        (r"\cite[\S4, pp.~208--209, equations~(6)--(10)]", r"\cite[第~4 节，第~208--209 页，式~(6)--(10)]"),
+        (r"\cite[\S I.7]", r"\cite[第~I.7 节]"),
+        (r"\cite[Lemma~3.2 and Proposition~4.1]", r"\cite[引理~3.2 和命题~4.1]"),
+        (r"\cite[\S4.1 and Proposition~43]", r"\cite[第~4.1 节和命题~43]"),
+        (r"\cite[\S\S4.2.3--4.2.4]", r"\cite[第~4.2.3--4.2.4 节]"),
+        (r"\cite[Theorems~6.1.4--6.1.6]", r"\cite[定理~6.1.4--6.1.6]"),
+        (r"\cite[Theorems~1--3]", r"\cite[定理~1--3]"),
+        (r"\cite[Definition~3.3 and Theorem~3.4]", r"\cite[定义~3.3 和定理~3.4]"),
+        ("{slow};", "{慢方向};"), ("{fast};", "{快方向};"),
+        ("{past list};", "{过去列表};"), ("{future list};", "{未来列表};"),
+        ("{each arrow has lag $D=4$};", "{每支箭头的滞后均为 $D=4$};"),
+    ):
+        s = s.replace(en, zh)
+    return s
+
+
+def positive_volume(name, source, translation):
+    """0288. Match ordered mathematics even in captions and preserve the labelled objects."""
+    from limit_cycles import events
+    source = positive_volume_words(source)
+    if name == "preamble.tex":
+        for kind, zh in (("lemma", "引理"), ("proposition", "命题"), ("theorem", "定理"),
+                         ("table", "表"), ("figure", "图")):
+            fmt = r"\Crefname{" + kind + "}{" + zh + "}{" + zh + "}"
+            if translation.count(fmt) != 1 or translation.count(r"\Crefname{" + kind + "}") != 1:
+                raise ValueError("Positive volume cross-reference kind differs")
+        pairs = re.compile(r"^\\DeclarePairedDelimiter.*$", re.M)
+        if pairs.findall(source) != pairs.findall(translation):
+            raise ValueError("Positive volume delimiter differs")
+    if name.startswith("sections/"):
+        if TIKZ.findall(source) != TIKZ.findall(translation):
+            raise ValueError("Positive volume vector diagram or text differs")
+        first, second = paragraphs(source), paragraphs(translation)
+        if [events(t) for t in first] != [events(t) for t in second]:
+            raise ValueError("Positive volume formula, reference order or locator differs")
+        for mark in (r"\item", r"\emph{", r"\paragraph{", r"\caption{", r"\begin{lemma}["):
+            if [t.count(mark) for t in first] != [t.count(mark) for t in second]:
+                raise ValueError("Positive volume text structure differs")
+        for table in re.findall(r"\\toprule(.*?)\\bottomrule", translation, re.S):
+            for row in table.split(r"\\"):
+                if row.strip() and not all(HAN.search(x) for x in row.split("&")):
+                    raise ValueError("Positive volume table cell translation absent")
+    return source
+
+
 def entropy_counter_words(s):
     """0287. Translate just the printed text in seven formula fragments and the clock."""
     for en, zh in (
@@ -2560,6 +2624,12 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if ({"sections/04-switching.tex", "sections/05-words.tex",
+             "sections/07-obstruction.tex"} <= en and name in en):
+            try:
+                a = positive_volume(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if ({"clock-figure.tex", "construction.tex", "orbits.tex", "entropy.tex",
              "homology.tex"} <= en and name in en):
             try:

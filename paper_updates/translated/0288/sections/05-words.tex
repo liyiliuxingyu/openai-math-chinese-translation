@@ -1,0 +1,418 @@
+\section{具有指定关系和可识别边界的词}
+\label{sec:words}
+
+现在构造将用来定义符号系统的有限词族。在每一层上，尽管指定的标号对满足一个双线性关系，组成词的标号所成的短列表仍有很大的熵。
+我们还要求从一个足够精确的副本中就能识别出一个词及其对齐方式。本节的构造每一步都是完全有限的，暂不选取不变概率测度。
+
+嵌套词的构造以及对频率和移位比较的概率控制在~\cite[第~4.1 节和命题~43]{ForemanRudolphWeiss2011} 中已有先例。
+相关的词和相位框架见~\cite[第~4.2.3--4.2.4 节]{ForemanWeiss2022}。
+这里的图约束与下述逐词条件将另行证明。特别地，我们既不要求每个低层词在每个母词中都出现，也不从那些构造中引入唯一遍历性。
+
+有限词的所有位置从零开始编号。对词 $u$，记 $u[t,t+q)$ 为长度为 $q$、起点为 $t$ 的连续子词。
+对两个等长的词，$d_{\mathrm H}(u,v)$ 表示它们取值不同的坐标个数。因此，视所用字母表而定，
+这一距离数的是符号或组成词的标号。对于有限集上的概率测度 $p,q$，我们采用
+\[
+  \TV(p,q)=\frac12\sum_a |p(a)-q(a)|.
+\]
+ 记 $\mathcal L(Y)$ 为随机变量 $Y$ 的分布。
+
+\subsection{参数与词的四条性质}
+
+每个新词都由前一族中的词串接而成。我们要控制两种抽样试验。其一是在一个词族中均匀抽取一个词，其二是固定下一层的一个母词，
+从它的各个组成词中均匀抽取一个。我们比较这样选出的两个词中内部偏移量相同的窗口的分布。要求对每个母词都有这样的近似，
+便可在最后得到的不变测度中允许任意的母词权重。
+
+在构造中，先抽取组成词列表，使之在相互独立的各组内满足所要求的关系。接着保留满足逐母词近似条件的列表，
+最后选出一个具有所需窗口分布和距离的词族。下面的参数为这些选择提供了足够多的组和候选词。
+
+固定
+\begin{equation}\label{eq:word-parameters}
+  \varepsilon_i=2^{-i-2},\qquad
+  L_i=2^{2s_i}-1,\qquad \ell_i=\log L_i,\qquad
+  K_i=\lfloor\sqrt{\ell_i}\rfloor,
+\end{equation}
+ 并置
+\begin{equation}\label{eq:word-lengths}
+  N_i=2^{K_i},\qquad H_i=2^{\lfloor K_i/2\rfloor},\qquad
+  D_i^*=2^{\lfloor K_i/8\rfloor},\qquad
+  m_1=1,\qquad m_{i+1}=m_iN_i.
+\end{equation}
+ 从整数 $s_1$ 出发，将 $2s_{i+1}$ 定义为不超过下述量的最大偶数：
+\begin{equation}\label{eq:word-recursion}
+  X_i:=\frac{\varepsilon_i}{100}N_i\ell_i.
+\end{equation}
+ 下文的证明表明，只要 $K_1\ge256$，这一递推在每一层上都有良好定义。无须优化这个初始大小。
+
+令 $\mathcal A_i=\F_2^{2s_i}\setminus\{0\}$。在整个向量空间上采用非退化交错型
+\[
+  [u,v]_i=\sum_{a=1}^{s_i}
+     \bigl(u_a v_{s_i+a}+u_{s_i+a}v_a\bigr)\in\F_2.
+\]
+ 固定的符号字母表为 $\mathcal A=\mathcal A_1$。
+每个词族 $\mathcal W_i\subset\mathcal A^{m_i}$ 将有 $L_i$ 个成员。将它构造出来后，
+选定它与 $\mathcal A_i$ 之间的一个双射，从而在它的词标号上赋予型 $[\cdot,\cdot]_i$。特别地，
+只通过这个固定的双射将词标号与其向量标号等同起来。
+
+每当 $w$ 由 $N_i$ 个属于 $\mathcal W_i$ 的词串接而成时，记
+\[
+  c_i(w)=(u_0,\ldots,u_{N_i-1})\in\mathcal W_i^{N_i}
+\]
+ 为其组成词列表。由于 $\mathcal W_i$ 中所有的词长度相同且互不相同，这个列表没有歧义。
+这里 $m_i$ 是用符号数表示的长度，$L_i$ 是第 $i$ 层不同词的个数，$N_i$ 则是一个第 $(i+1)$ 层词中组成词出现的次数，
+允许重复。在下面的性质中，$H_i$ 是组长，$D_i^*$ 是窗口长度与指定的取值为二的幂的滞后的上界，
+这些长度和滞后均以第 $i$ 层组成词的位置为单位。固定近似容差
+\begin{equation}\label{eq:word-tv-tolerance}
+  \vartheta=10^{-4}.
+\end{equation}
+
+\begin{proposition}[有限词族]
+\label{prop:words}
+ 选取 $s_1$ 使 $K_1\ge256$，
+并按式~\eqref{eq:word-parameters}--\eqref{eq:word-recursion} 定义各参数。
+存在词族 $\mathcal W_i\subset\mathcal A^{m_i}$，其基数为 $L_i$，
+其中 $\mathcal W_1=\mathcal A$，
+使得每个 $w\in\mathcal W_{i+1}$ 都由 $N_i$ 个属于 $\mathcal W_i$ 的词串接而成，
+且下列性质成立。\begin{enumerate}[label=\textup{(W\arabic*)},ref=W\arabic*,leftmargin=*] \item
+\label{word:graph}
+\textup{\textbf{组内关系。}} 记 $c_i(w)=(u_0,\ldots,u_{N_i-1})$。
+对每个 $0\le b<N_i/H_i$、每个 $0\le k\le\lfloor K_i/8\rfloor$ 和每个 $0\le r<r+2^k<H_i$，
+有
+\[
+  [u_{bH_i+r},u_{bH_i+r+2^k}]_i=0.
+\]
+ \item
+\label{word:distance}
+\textup{\textbf{词之间及与移位词之间的距离。}} 若 $v,w\in\mathcal W_{i+1}$ 互不相同，则
+\[
+  d_{\mathrm H}\bigl(c_i(v),c_i(w)\bigr)
+     \ge(1-\varepsilon_i)N_i.
+\]
+ 对所有 $v,w,z\in\mathcal W_{i+1}$（允许重复）以及所有 $1\le t<N_i$，有
+\[
+  d_{\mathrm H}\bigl((c_i(v)c_i(w))[t,t+N_i),c_i(z)\bigr)
+     \ge(1-\varepsilon_i)N_i.
+\]
+ \item
+\label{word:window}
+\textup{\textbf{短窗口的分布。}} 设 $U$ 在 $\mathcal W_{i+1}$ 上服从均匀分布。
+对每个 $0\le t\le N_i-D_i^*$，存在概率测度 $Q_{i,t}$，
+定义在 $\mathcal W_i^{D_i^*}$ 上，满足
+\[
+  \TV\bigl(\mathcal L(c_i(U)[t,t+D_i^*)),Q_{i,t}\bigr)
+     \le\vartheta.
+\]
+ 此外，对 $1\le d'\le D_i^*$、任意互异的位置 $0\le r_1<\cdots<r_{d'}<D_i^*$ 及任意指定的标号 $v_1,\ldots,v_{d'}\in\mathcal W_i$，
+有
+\begin{equation}\label{eq:word-sublist}
+  Q_{i,t}\{u:u_{r_j}=v_j\text{ 对 }1\le j\le d'\}
+       \le 2\left(\frac{2^{2K_i}}{L_i}\right)^{d'}.
+\end{equation}
+ \item
+\label{word:frequency}
+\textup{\textbf{每一个词内的近似。}} 假设 $i\ge2$。
+对每个固定的 $w\in\mathcal W_{i+1}$，记 $c_i(w)=(u_0,\ldots,u_{N_i-1})$，
+并设 $J$ 在 $\{0,\ldots,N_i-1\}$ 上服从均匀分布。
+若 $U$ 在 $\mathcal W_i$ 上服从均匀分布，
+则对每个 $0\le t\le N_{i-1}-D_{i-1}^*$ 有
+\[
+ \TV\left(
+   \mathcal L\bigl(c_{i-1}(u_J)[t,t+D_{i-1}^*)\bigr),
+   \mathcal L\bigl(c_{i-1}(U)[t,t+D_{i-1}^*)\bigr)
+ \right)\le\vartheta.
+\]
+ 第一个分布只对单个固定词 $w$ 的各个组成词取平均，并未在 $\mathcal W_{i+1}$ 上取平均。
+\end{enumerate}
+\end{proposition}
+
+性质~(\ref{word:frequency}) 比较上面所述的两种抽样试验。下面的初等估计既能控制每个母词内部的经验分布，
+又能控制在整个选定词族上得到的经验分布。
+
+\begin{lemma}[概率向量的平均]
+\label{lem:word-tv}
+ 设 $Y_1,\ldots,Y_q$ 是定义在基数为 $A$ 的集合上的相互独立的随机概率向量，共同的均值为 $p$。则
+\[
+  \E\,\TV\left(\frac1q\sum_{b=1}^qY_b,p\right)
+     \le\frac12\sqrt{\frac Aq}.
+\]
+ 每个向量内部的各个坐标无须独立。
+\end{lemma}
+\begin{proof}
+ 对 $\widehat p=q^{-1}\sum_bY_b$，由向量之间的独立性得到
+\[
+ \sum_a\operatorname{Var}(\widehat p(a))
+   =\frac1{q^2}\sum_{b,a}\operatorname{Var}(Y_b(a))
+   \le\frac1{q^2}\sum_b\E\sum_aY_b(a)^2
+   \le\frac1q.
+\]
+ 逐坐标应用不等式 $\E|Z|\le(\E|Z|^2)^{1/2}$，再对 $A$ 个坐标的和应用 Cauchy--Schwarz 不等式。
+\end{proof}
+
+\begin{proof}[\Cref{prop:words} 的证明] \emph{固定参数的增长。} 只要 $X_i\ge6$，
+由式~\eqref{eq:word-recursion} 中的取整得到
+\begin{equation}\label{eq:word-rounding}
+  X_i-3<\ell_{i+1}\le X_i,\qquad
+  \ell_{i+1}\ge\frac{X_i}{2}
+       =\frac{\varepsilon_i}{200}2^{K_i}\ell_i.
+\end{equation}
+ 事实上，$X_i-2<2s_{i+1}\le X_i$，
+并且 $2s_{i+1}-1<\log(2^{2s_{i+1}}-1)<2s_{i+1}$，只要 $2s_{i+1}\ge2$。
+我们用归纳法断言
+\begin{equation}\label{eq:word-growth}
+ K_i\ge256,\qquad
+ \varepsilon_iK_i\ge32\,2^{i-1},\qquad
+ K_{i+1}\ge2^{K_i/3}\ge K_i^2\ge4K_i.
+\end{equation}
+ 前两个不等式在 $i=1$ 时成立。若它们在第 $i$ 层成立，则由 $\ell_i\ge K_i^2$ 推出
+\[
+  X_i\ge\frac8{25}K_i2^{K_i}\ge6,
+  \qquad
+  \ell_{i+1}\ge\frac4{25}K_i2^{K_i}\ge2^{K_i}.
+\]
+ 因此 $K_{i+1}\ge2^{K_i/2}-1\ge2^{K_i/3}\ge K_i^2\ge4K_i$。
+这些初等不等式对所有 $K_i\ge256$ 都成立。例如，$K/3-2\log K$ 在此范围内递增，且在 $256$ 处为正。
+由于 $\varepsilon_{i+1}=\varepsilon_i/2$，
+式~\eqref{eq:word-growth} 中的第二个界也可以递推下去。特别地，
+所有参数都有定义且为正，$H_i$ 整除 $N_i$，并且 $D_i^*\le H_i$。
+
+\smallskip\noindent \emph{按关系抽样。} 设已固定 $\mathcal W_i$ 及其向量标号。
+生成一个列表 $(U_0,\ldots,U_{N_i-1})$，每连续 $H_i$ 个位置为一组，各组相互独立。
+在每个组内从左到右依次进行。每次选取新标号时，
+考察同一组内所有滞后量为 $2^k$（$0\le k\le\lfloor K_i/8\rfloor$）的在前标号，
+从与这些标号都正交的非零向量中均匀抽取一个。线性方程至多有 $\lfloor K_i/8\rfloor+1\le K_i$ 个。
+无论这些方程是否独立，其公共核的余维数都至多为 $K_i$。由于 $2s_i\ge\ell_i\ge K_i^2$，
+非零向量的可选数目至少为
+\begin{equation}\label{eq:word-choices}
+  2^{2s_i-K_i}-1
+    \ge2^{2s_i-K_i-1}
+    \ge\frac{L_i}{2^{2K_i}}.
+\end{equation}
+ 将这个定义在 $\mathcal W_i^{N_i}$ 上的无条件分布记为 $P_i^0$。
+抽到的每一个列表都满足性质~(\ref{word:graph}) 中的关系。
+
+为便于后文使用，在本证明中置 $\zeta_i=2^{2K_i}/L_i$。在给定所有在前位置的标号后，
+任一位置取任一指定标号的条件概率至多为 $\zeta_i$。若 $r_1<\cdots<r_{d'}$ 是指定的位置，
+则先在 $r_{d'}$ 处取条件概率，再依次在各个较早的指定位置处取条件概率，得到
+\begin{equation}\label{eq:word-raw-sublist}
+  P_i^0\{U_{r_j}=v_j\text{ 对所有 }j\}\le\zeta_i^{d'}.
+\end{equation}
+ 所有未指定的标号都已积分消去。这个论证不要求组内独立性。
+
+尽管如此，每个 $U_r$ 在 $\mathcal W_i$ 上的边缘分布都是均匀的。为了看出这一点，
+注意保持该交错型的线性映射所成的群在非零向量集上传递地作用。给定这样的向量 $v$，
+由非退化性存在 $w$ 使得 $[v,w]_i=1$。由 $v,w$ 张成的平面非退化，
+其正交补上带有一个维数比原来少二的非退化交错型。用归纳法将 $v,w$ 扩充成一组辛基，将一组这样的基映到另一组基便证明了传递性。
+顺序选取的规则（包括其中的均匀选取）在这些映射下是等变的，因而每个边缘分布都在一个传递作用下不变，从而是均匀分布。
+
+\smallskip\noindent \emph{对每个词施加近似条件。} 对 $i\ge2$ 和偏移量 $0\le t\le N_{i-1}-D_{i-1}^*$，
+令
+\[
+ f_t(u)=c_{i-1}(u)[t,t+D_{i-1}^*),\qquad u\in\mathcal W_i,
+\]
+ 并记 $p_t$ 为均匀抽取 $u$ 时它的分布。对独立抽样得到的 $q_i=N_i/H_i$ 个组，
+分别用每组中的 $H_i$ 个值 $f_t(U_r)$ 构成经验概率向量。由刚刚证明的单个标号的边缘分布的均匀性，
+其均值为 $p_t$。这些独立向量的平均恰好就是 $f_t(U_J)$ 的分布，
+这里 $J$ 在整个抽得的列表的位置上服从均匀分布。$f_t$ 的字母表的基数至多为 $A_i=L_{i-1}^{D_{i-1}^*}$。
+因此，利用 \Cref{lem:word-tv} 和 Markov 不等式，再对至多 $N_{i-1}$ 个偏移量取并，
+便知违反性质~(\ref{word:frequency}) 中任一要求的概率至多为
+\begin{equation}\label{eq:word-filter-budget}
+  F_i:=\vartheta^{-1}N_{i-1}
+       \sqrt{\frac{L_{i-1}^{D_{i-1}^*}}{N_i/H_i}}.
+\end{equation}
+ 下面将证明 $F_i<1/2$ 在每一层 $i\ge2$ 都成立。
+
+设 $\mathcal E_i$ 为所有这些要求都满足的事件，
+并令 $P_i=P_i^0(\,\cdot\mid\mathcal E_i)$。对 $i=1$，
+取 $\mathcal E_1$ 为整个样本空间，且取 $P_1=P_1^0$。在所有情形下，
+都有 $P_i^0(\mathcal E_i)\ge1/2$，故式~\eqref{eq:word-raw-sublist} 给出
+\begin{equation}\label{eq:word-filtered-sublist}
+ P_i\{U_{r_j}=v_j\text{ 对所有 }j\}\le2\zeta_i^{d'}.
+\end{equation}
+ 对整个事件取条件分布时，因子二只出现一次。对于 $P_i$，我们并未断言边缘分布均匀或各组相互独立。在其支集上，各个关系都成立，
+而且每个列表都满足性质~(\ref{word:frequency})。
+
+\smallskip\noindent \emph{选取有限词族。} 置 $M_i=L_{i+1}$，
+独立抽取 $M_i$ 个服从分布 $P_i$ 的完整列表。对每个偏移量 $0\le t\le N_i-D_i^*$，
+令 $Q_{i,t}$ 为在分布 $P_i$ 下长度为 $D_i^*$、起点为 $t$ 的窗口的分布。
+它满足式~\eqref{eq:word-sublist}，
+这是由式~\eqref{eq:word-filtered-sublist} 得到的。
+这 $M_i$ 个样本的经验窗口分布是在大小为 $L_i^{D_i^*}$ 的字母表上相互独立的单点质量概率向量的平均。
+再次应用 \Cref{lem:word-tv} 及 Markov 不等式，这一次对至多 $N_i$ 个偏移量取并，
+便知所要求的窗口近似有任一个不成立的概率至多为
+\begin{equation}\label{eq:word-window-budget}
+  E_i:=\vartheta^{-1}N_i
+        \sqrt{\frac{L_i^{D_i^*}}{L_{i+1}}}.
+\end{equation}
+ 我们将证明在每一层都有 $E_i<1/4$。
+
+还需使距离条件成立，包括某些样本词的指标相同的比较。先使用这样一个参考分布，
+在每个由不同指标确定的列表中，$N_i$ 个标号相互独立且均匀分布。考虑一次不同指标间的两两比较，
+或是将一个目标列表与从两个源列表中截取的一个移位窗口作一次比较。在后一种情形中，记偏移量为 $t$，
+其中 $1\le t<N_i$，三个指标中任意几个都可以相同。
+
+对于一个指定的匹配位置集合，构造一个多重图，其顶点是由（样本指标，位置）确定的变量，边则是要求成立的等式。
+每个目标位置都只出现一次。源位置也只出现一次，
+因为用到的是第一个源列表中的 $t,\ldots,N_i-1$ 和第二个源列表中的 $0,\ldots,t-1$，即使源指标相同，
+这两个范围也不相交。因此，即使重复边按重数计，度数也至多为二。图中没有自环。在两两比较时，指标不同，而在移位比较时，
+源位置与目标位置的差为 $t$ 模 $N_i$。
+
+有 $v$ 个顶点的一个连通分支要求 $v-1$ 个独立等式成立，在参考分布下其概率为 $L_i^{-(v-1)}$。
+路径的边数比顶点数少一，圈的边数和顶点数相等，且至少有两条边。因此每个分支所施加的独立等式数至少是边数的一半，
+这也包括由两条平行边构成的情形。若指定 $e$ 个位置匹配，则其概率至多为 $L_i^{-e/2}$。
+一个距离条件不成立意味着至少有 $\lceil\varepsilon_iN_i\rceil$ 个位置匹配。
+对这些位置可能构成的集合求和，这样的集合至多有 $2^{N_i}$ 个，得到上界
+\begin{equation}\label{eq:word-reference-distance}
+  2^{N_i}L_i^{-\varepsilon_iN_i/2}.
+\end{equation}
+
+由式~\eqref{eq:word-choices}，
+完整列表在 $P_i^0$ 下相对于参考分布的似然比至多为 $2^{2K_iN_i}$，
+在 $P_i$ 下则至多为 $2\,2^{2K_iN_i}$。每次比较至多用到三个不同的样本列表，所以在实际抽样分布下，
+相应概率至多为 $(2\,2^{2K_iN_i})^3$ 乘以式~\eqref{eq:word-reference-distance}。
+重复的指标不会引入额外的独立列表。两两比较和移位比较总共少于 $4N_iM_i^3$ 次。因此，至少一次比较不满足要求的概率至多为
+\begin{equation}\label{eq:word-distance-budget}
+  T_i:=32N_iL_{i+1}^3\,
+       2^{(6K_i+1)N_i}L_i^{-\varepsilon_iN_i/2}.
+\end{equation}
+ 我们将验证 $T_i<1/4$。
+
+这些估计分别针对不同的要求。初始抽样分布保证各个关系成立，取条件分布保证每个词内的近似，最后独立抽样则保证窗口分布和距离满足要求。
+现在来验证，固定的初始大小使上述三个概率界在每一步都成立。
+
+\smallskip\noindent \emph{一次初始选取给出的一致界。} 对 $K\ge256$，置
+\[
+  B_0(K)=14+K+\tfrac12\,2^{K/8}(K+1)^2.
+\]
+ 两个初等不等式 $14+K\le2^{K/8}$ 及 $(K+1)^2\le2^{K/8}$ 在 $256$ 处成立，
+此后也一直成立，因为各式左端与右端之比递减。因此
+\begin{equation}\label{eq:word-common-bound}
+ B_0(K)\le2^{K/4}\le\tfrac18\,2^{K/3}.
+\end{equation}
+ 还有 $\log(\vartheta^{-1})<14$ 及 $K_i^2\le\ell_i<(K_i+1)^2$。
+对第一个概率界，置 $K=K_{i-1}$ 并利用 $\log(N_i/H_i)\ge K_i/2$，得到
+\[
+ \log F_i
+   \le B_0(K)-\frac{K_i}{4}
+   \le-\frac18\,2^{K/3}.
+\]
+ 对第二个界，置 $K=K_i$。由于 $\ell_{i+1}\ge2^K$，有
+\[
+ \log E_i
+   \le B_0(K)-\frac{\ell_{i+1}}2
+   \le2^{K/4}-\frac{2^K}{2}
+   \le-\frac{2^K}{4}.
+\]
+ 最后，由式~\eqref{eq:word-rounding} 及 $\varepsilon_i\ell_i\ge\varepsilon_iK_i^2\ge32K_i$ 得到
+\begin{align*}
+ \log T_i
+ &\le5+K_i+N_i
+       \left(6K_i+1-\frac{47}{100}\varepsilon_i\ell_i\right)\\
+ &\le5+K_i-9K_i2^{K_i}
+  \le-K_i2^{K_i}.
+\end{align*}
+ 从而
+\begin{equation}\label{eq:word-uniform-budgets}
+ F_i\le2^{-2^{K_{i-1}/3}/8}<\tfrac12\quad(i\ge2),\qquad
+ E_i\le2^{-2^{K_i}/4}<\tfrac14,\qquad
+ T_i\le2^{-K_i2^{K_i}}<\tfrac14.
+\end{equation}
+ 各右端都是相应自变量 $K$ 的递减函数。由式~\eqref{eq:word-growth}，它们在每一层都同时适用，以后不再调整 $s_1$。
+
+因此，用作条件的事件具有正概率。在条件分布下，随后两种失败情形的概率之和小于 $1/2$，故存在一个满足所有要求的元组。
+其中两两距离的要求是对不同的样本指标施加的，并且给出了一个正下界。若两个样本词相同，其距离就会是零，
+故该元组恰好有 $L_{i+1}$ 个不同的成员。将它们各自的组成词列表展平，形成 $\mathcal W_{i+1}$。
+此时经验分布恰好是这个集合上的均匀分布，无须去重或改变权重。因此它具有所断言的全部四条性质。
+选定它与 $\mathcal A_{i+1}$ 的双射，再继续归纳。
+\end{proof}
+
+\subsection{在每个符号偏移量下的识别}
+
+\Cref{prop:words} 中的距离涉及组成词的标号。下面的推论将其转化为固定字母表 $\mathcal A$ 上的距离，
+其中包括不遵循任何较低层边界的移位。用编码理论的术语说，下面两个结论分别是最小距离为正和\emph{无逗号指数}为正，
+后者度量的是与两个合法词的每一个非平凡拼接词之间的距离。这就是~\cite[第~1 节]{Tonchev2003} 所述的同步概念，
+这里的递归下界将直接证明。
+
+\begin{lemma}[词及对齐方式的识别]
+\label{lem:recognition}
+ 对于 \Cref{prop:words} 中的词族，置
+\[
+ d_i=\prod_{j=1}^{i-1}(1-\varepsilon_j),\qquad
+ d_*=\prod_{j=1}^{\infty}(1-\varepsilon_j)>0.
+\]
+ 互不相同的 $v,w\in\mathcal W_i$ 满足
+\[
+ d_{\mathrm H}(v,w)\ge d_i m_i\ge d_*m_i.
+\]
+ 对所有 $v,w,z\in\mathcal W_i$ 及每个 $1\le t<m_i$，有
+\[
+ d_{\mathrm H}\bigl((vw)[t,t+m_i),z\bigr)
+     \ge d_i m_i\ge d_*m_i.
+\]
+ 这些距离计算的是 $\mathcal A$ 中符号不同的位置数，并且允许源词重复。
+\end{lemma}
+\begin{proof}
+ 有限乘积都有下界 $1-\sum_{j\ge1}\varepsilon_j=3/4$，这就证明了 $d_*>0$。在第一层上，
+不同的单符号词之间的距离为一，关于偏移量的断言则空泛成立。
+
+假设两个断言在第 $i$ 层都成立。不同的第 $(i+1)$ 层词至少有 $(1-\varepsilon_i)N_i$ 个组成词标号不同，
+这由 \Cref{prop:words} 的性质~(\ref{word:distance}) 得到。
+每一对不相同的组成词至少贡献 $d_i m_i$ 个不匹配的符号，从而得到下界 $d_{i+1}m_{i+1}$。
+
+现在考虑非零偏移量 $t<m_{i+1}$，将从两个串接的第 $(i+1)$ 层词中按此偏移量截取的词与第三个同层词作比较。
+若 $m_i$ 整除 $t$，则偏移量 $t/m_i$ 介于 $1$ 与 $N_i-1$ 之间。
+组成词标号的偏移条件给出至少 $(1-\varepsilon_i)N_i$ 对不相同的组成词，由前面关于不同词的界，
+再次得到至少有 $d_{i+1}m_{i+1}$ 个符号不匹配。若 $m_i$ 不整除 $t$，
+则目标词中对齐的 $N_i$ 个组成词中的每一个，都对应源词中一个长度为 $m_i$ 的窗口，
+这些窗口具有相同的非零偏移量（模 $m_i$）。这个源窗口恰好跨越两个相邻的合法的第 $i$ 层词。因此，
+由归纳假设中关于偏移量的断言，每个目标组成词上至少有 $d_i m_i$ 个位置不匹配。
+即使这两个源组成词分别位于两个较大源词的接合处两侧，断言仍适用。
+对互不相交的目标组成词求和得到 $d_i m_{i+1}\ge d_{i+1}m_{i+1}$，归纳完成。
+\end{proof}
+
+\subsection{可用尺度的数目及大小}
+
+构造词时，必须在各层间保留足够多的标号信息，才能与光滑切换的可和代价相比较。下面的估计为这一比较提供定量依据。
+
+\begin{lemma}[词的速率]
+\label{lem:rates}
+ 令 $R_i=\ell_i/m_i$。每个 $m_i$ 都是二的幂，且
+\[
+  \log m_i=\sum_{j<i}K_j.
+\]
+ 各速率满足
+\begin{equation}\label{eq:word-rate-decay}
+  R_{i+1}\le\frac{\varepsilon_i}{100}R_i,
+  \qquad R_i\longrightarrow0.
+\end{equation}
+ 它们还具有下界
+\begin{equation}\label{eq:word-rate-lower}
+ R_i\ge R_1\,200^{-(i-1)}
+          2^{-(i-1)(i+4)/2}
+     \ge R_1\,2^{-(i-1)(i+20)/2},
+\end{equation}
+ 并且
+\begin{equation}\label{eq:word-rate-divergence}
+  \sum_{i=1}^{\infty}K_iR_i^{16}=\infty.
+\end{equation}
+\end{lemma}
+\begin{proof}
+ 关于 $m_i$ 的公式由 $m_1=1$ 和 $N_i=2^{K_i}$ 得到。
+将式~\eqref{eq:word-rounding} 除以 $m_{i+1}=N_i m_i$ 得到
+\[
+ \frac{\varepsilon_i}{200}R_i
+ \le R_{i+1}\le\frac{\varepsilon_i}{100}R_i.
+\]
+ 由于 $\varepsilon_i\le1/8$，由上界推出 $R_i\le800^{-(i-1)}R_1\to0$，
+这就证明了式~\eqref{eq:word-rate-decay}。
+迭代下界并利用 $\sum_{j<i}(j+2)=(i-1)(i+4)/2$ 便证明了式~\eqref{eq:word-rate-lower} 中的第一个不等式。
+第二个不等式用到 $\log200<8$。另外，
+式~\eqref{eq:word-growth} 蕴含 $K_i\ge K_1^{2^{i-1}}$。因此
+\[
+ \log(K_iR_i^{16})
+  \ge 2^{i-1}\log K_1+16\log R_1-8(i-1)(i+20)
+  \longrightarrow\infty.
+\]
+ 特别地，式~\eqref{eq:word-rate-divergence} 中的通项不趋于零，故该级数发散。
+\end{proof}
+
+至此已固定词族。逐词近似将短窗口熵传递给所得序列空间上的任一不变测度。\Cref{lem:recognition} 由小的符号误差恢复块标号与相位。
+下面构造该空间并证明所需的测度论断言。
