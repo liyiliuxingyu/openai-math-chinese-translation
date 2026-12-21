@@ -1,0 +1,249 @@
+\section{互不相交的熵增益窗口}
+\label{sec:windows}
+
+对每段充分长的块序列，命题~\ref{prop:pair-bands} 都在一个有限的对数深度区间内给出了线性量级的等权配对权重。
+现在将这一权重转化为熵增益。困难在于，深度区间可以延伸到任意远处。我们选取若干段块序列，使相应的深度区间彼此分离，
+并证明它们的增益占据互不相交的块指标窗口。在每个实际尺度上，总增益都有界，而对尺度取平均后，每个选定的区间都贡献相同的正量。
+
+本节沿用第~\ref{sec:types} 节的环境和常数。
+因此，$\sigma_j=-\log|R_j|$ 是经过 $j$ 个块后的压缩深度，$D$ 是每一块的深度上界，$\mathcal F_j=\sigma(\omega_0,\ldots,\omega_{j-1})$ 记录前 $j$ 个类型。
+特别地，$\sigma_j\le Dj$。对数深度带为 $[a_n,B_n]$，
+其中 $a_n=\lceil An\rceil-1$，且在事件 $E_n=\{\sigma_n\le A'n\}$ 上，
+它们的总权重的期望至少为 $cn$。
+
+用 $\theta$ 表示类型序列的左移。定义后缀的分布时，把从初始尺度开始的压缩也计入，令
+\[
+ \tau_j=\mathsf D_{R_j}\mu_{\theta^j\omega},\qquad j\ge0.
+\]
+ 在给定条件下相互独立地抽取各块，得到逐路径成立的恒等式
+\begin{equation}\label{eq:suffix-convolution}
+ \tau_j=(\mathsf D_{R_j}\nu_{\theta^j\omega,n})*\tau_{j+n},
+ \qquad n\ge1.
+\end{equation}
+ 所有这些分布都具有紧支撑。分布中保留 $R_j$ 的符号，只在变换尺度时使用 $|R_j|$。
+
+由引理~\ref{lem:nonsaturation}，可选取 $\delta>0$ 使得
+\[
+ \Delta_v(\mu):=1-G_{v,2v}(\mu)\ge\delta\qquad(v>0).
+\]
+ 固定整数 $M>4$ 使得 $5/M<\delta/2$。对整数目标深度 $L\ge1$，记 $r=2^{-L}$ 并定义
+\begin{equation}\label{eq:window-entropy}
+ g_j=G_{r/M,Mr}(\tau_j).
+\end{equation}
+ 在这里和下文中，$g_j$ 都依赖于 $L$ 和 $\omega$。窗口两尺度之比为整数 $M^2$，
+因此由引理~\ref{lem:entropy-calculus} 及式~\eqref{eq:suffix-convolution} 可知，
+对每个环境都有
+\begin{equation}\label{eq:window-monotonicity}
+ 0\le g_j\le2\log M,\qquad g_j\ge g_{j+1}.
+\end{equation}
+
+\subsection{对未观测的未来取平均后的增益}
+
+单个条件尾分布未必满足 $\mu$ 的不饱和性估计。为了使用这一估计，我们只以截至产生等权点对的有限块段末端的各个类型为条件。
+再对尚未观测的未来类型取平均，就能将尾分布还原为 $\mu$ 的一个伸缩副本。
+
+\begin{lemma}[条件配对增益]
+\label{lem:conditional-gain}
+ 对所有整数 $j\ge0$、$n\ge1$ 和 $L\ge1$，
+若 $g_j$ 如式~\eqref{eq:window-entropy} 所定义，则
+\begin{equation}\label{eq:conditional-gain}
+ \E\bigl[g_j-g_{j+n}\mid\mathcal F_{j+n}\bigr]
+ \ge \frac{\delta}{2}
+ c_{L-\lceil\sigma_j\rceil}(\nu_{\theta^j\omega,n}).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 以 $\mathcal F_{j+n}$ 为条件，并置 $\ell=L-\lceil\sigma_j\rceil$。此时，
+有限分布 $\nu_{\theta^j\omega,n}$、带符号的乘积 $R_j,R_{j+n}$ 以及 $\ell$ 均已固定。
+选取一个达到 $c_\ell(\nu_{\theta^j\omega,n})$ 的等权配对分解。
+这一选取可做到关于 $\mathcal F_{j+n}$ 可测。事实上，对固定的 $j,n,L$，初始类型序列只有有限多种，
+故可对每一种预先固定一个使目标取到最大值的分解。
+
+对选出的一个间距为 $u\in[2^{-\ell},2^{1-\ell})$ 的点对，伸缩后的间距为 $v=|R_j|u$。
+由于 $r=2^{-L}$，有
+\[
+ \frac vr\in
+ \bigl[2^{\lceil\sigma_j\rceil-\sigma_j},
+       2^{1+\lceil\sigma_j\rceil-\sigma_j}\bigr)
+ \subset[1,4).
+\]
+ 所以 $r/M<v<Mr$，并且
+\[
+ \frac{r/M}{v}+\frac{v}{Mr}\le\frac5M.
+\]
+ 即使 $R_j$ 为负，将伸缩后点对的端点排序，所得分布仍是 $\{0,v\}$ 上等权分布的一个平移。
+由平移不变性和引理~\ref{lem:two-point} 可知，这个点对使 $\tau_{j+n}$ 的窗口熵增加的量至少为
+\[
+ \Delta_v(\tau_{j+n})-\frac5M.
+\]
+
+从指标 $j+n$ 开始的类型与 $\mathcal F_{j+n}$ 独立。
+由于对环境取平均可将 $\mu_\omega$ 还原为 $\mu$，故相应的条件均值由下述测度恒等式给出
+\[
+ \E[\tau_{j+n}\mid\mathcal F_{j+n}]
+   =\mathsf D_{R_{j+n}}\mu.
+\]
+ 泛函 $\Delta_v=1-G_{v,2v}$ 的凸性由引理~\ref{lem:entropy-calculus} 给出。
+在当前条件下，每个选定的距离 $v$ 都已固定。因此，由 Jensen 不等式及带符号的伸缩公式得
+\begin{align*}
+ \E[\Delta_v(\tau_{j+n})\mid\mathcal F_{j+n}]
+ &\ge\Delta_v(\mathsf D_{R_{j+n}}\mu)\\
+ &=\Delta_{v/|R_{j+n}|}(\mu)\ge\delta.
+\end{align*}
+
+对前缀分布中选出的各个点对以及剩下的正测度应用 $G_{r/M,Mr}$ 的凹性。若剩余质量非零，则将剩余测度归一化为概率分布。
+由引理~\ref{lem:entropy-calculus}，与这个分布作卷积带来的增益非负，因为尺度比为 $M^2$。
+剩余质量为零时，此断言无须检验。于是，对所有选定点对的条件下界求和便得
+\[
+ \E[g_j-g_{j+n}\mid\mathcal F_{j+n}]
+ \ge\left(\delta-\frac5M\right)
+       c_\ell(\nu_{\theta^j\omega,n})
+ \ge\frac\delta2c_\ell(\nu_{\theta^j\omega,n}),
+\]
+ 这正是所要证明的结论。
+\end{proof}
+
+\subsection{选取互不相交的块窗口}
+
+固定任意正整数 $q$。依次选取充分大的整数 $n_1<\cdots<n_q$，
+使得命题~\ref{prop:pair-bands} 适用，$a_{n_i}\ge1$，并且
+\begin{equation}\label{eq:separated-bands}
+ a_{n_i}-A'n_i-1>B_{n_h}\qquad(h<i).
+\end{equation}
+ 这是可能的，因为此前选定的各 $B_{n_h}$ 有限，且
+\[
+ a_n-A'n-1=\lceil An\rceil-A'n-2
+ \ge(A-A')n-2\longrightarrow\infty.
+\]
+ 特别地，选取时无须知道 $B_n$ 增长速率的任何上界。将 $[a_{n_i},B_{n_i}]$ 称为尺度带 $i$。
+指标 $i$ 越大，对应的实际尺度越细，因为由式~\eqref{eq:separated-bands} 得 $a_{n_i}>B_{n_h}$，
+其中 $h<i$。
+
+选取偶整数 $T$ 使得
+\begin{equation}\label{eq:target-range}
+ \frac T2>\max_{1\le i\le q}B_{n_i}.
+\end{equation}
+ 对尺度带 $i$，取下列候选起点
+\begin{equation}\label{eq:candidate-starts}
+ J_i=\left\{kn_i:k\in\mathbb Z,\ 0\le k\le
+                  \left\lfloor\frac{T}{2Dn_i}\right\rfloor\right\}.
+\end{equation}
+ 对每个目标 $L\in\{1,\ldots,T\}$，恰在下述事件发生时保留窗口 $[j,j+n_i)$（$j\in J_i$）
+\begin{equation}\label{eq:retention}
+ \mathcal A_{i,j,L}=
+ \left\{\sigma_{j+n_i}-\sigma_j\le A'n_i,\quad
+ a_{n_i}\le L-\lceil\sigma_j\rceil\le B_{n_i}\right\}.
+\end{equation}
+ 这一事件属于 $\mathcal F_{j+n_i}$，
+它正是引理~\ref{lem:conditional-gain} 中用作条件的那个 \ensuremath{\sigma} 代数。
+
+分离条件的作用很容易看清。随着块的起点 $j$ 向前移动，
+调整后的目标深度 $L-\lceil\sigma_j\rceil$ 单调不增。在较细尺度带中经过一个保留窗口，
+这一深度下降的幅度不足以使其落入任何较粗的尺度带。下面的引理对每一个环境精确地描述了这种次序。
+
+\Needspace{5\baselineskip} \begin{lemma}[保留窗口互不相交]
+\label{lem:disjoint-windows}
+ 对每个固定的环境及目标 $L\in\{1,\ldots,T\}$，式~\eqref{eq:retention} 中所有保留窗口两两不交。因此，
+\begin{equation}\label{eq:telescoping-windows}
+ \sum_{i=1}^q\sum_{j\in J_i}
+ \mathbf1_{\mathcal A_{i,j,L}}(g_j-g_{j+n_i})
+ \le2\log M.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 置 $x_j=L-\lceil\sigma_j\rceil$，它随 $j$ 单调不增。
+若尺度带 $i$ 中的窗口 $[j,j+n_i)$ 得以保留，则
+\[
+ \lceil\sigma_{j+n_i}\rceil-\lceil\sigma_j\rceil
+ \le\sigma_{j+n_i}-\sigma_j+1\le A'n_i+1,
+\]
+ 故
+\begin{equation}\label{eq:window-end-depth}
+ x_{j+n_i}\ge a_{n_i}-A'n_i-1.
+\end{equation}
+ 若 $[k,k+n_h)$ 是较粗的尺度带 $h<i$ 中的一个保留窗口，则 $x_k\le B_{n_h}$。
+由式~\eqref{eq:separated-bands} 及式~\eqref{eq:window-end-depth}，
+\[
+ x_{j+n_i}>B_{n_h}\ge x_k.
+\]
+ 由 $x_j$ 的单调性必有 $k>j+n_i$。因此，较细尺度带的窗口结束之后，较粗尺度带的窗口才开始。对同一尺度带，
+不同的起点是窗口长度 $n_i$ 的不同整数倍，因而这些半开窗口也互不重叠。
+
+将各保留窗口按递增顺序列为 $[u_1,v_1),\ldots,[u_N,v_N)$，其中 $v_t\le u_{t+1}$。
+由式~\eqref{eq:window-monotonicity}，
+\[
+ \sum_{t=1}^N(g_{u_t}-g_{v_t})
+ \le g_{u_1}-g_{v_N}\le2\log M.
+\]
+ 空和为零。这就证明了式~\eqref{eq:telescoping-windows}。
+\end{proof}
+
+图~\ref{fig:disjoint-windows} 给出了这一证明中来自两个不同尺度带的保留窗口的次序。
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=0.86cm,y=0.86cm,>=stealth]
+ \draw[->] (0,0)--(12.7,0) node[right] {块指标};
+ \draw[line width=1.5pt] (1,0)--(5,0);
+ \draw[line width=1.5pt] (8,0)--(10.5,0);
+ \foreach \x in {1,5,8,10.5}{\draw (\x,-0.12)--(\x,0.12);}
+ \node[below] at (1,-0.12) {$j$};
+ \node[below] at (5,-0.12) {$j+n_i$};
+ \node[below] at (8,-0.12) {$k$};
+ \node[below] at (10.5,-0.12) {$k+n_h$};
+ \node[above] at (3,0.15) {尺度带 $i$};
+ \node[above] at (9.25,0.15) {尺度带 $h<i$};
+ \draw[<->] (5,0.8)--(8,0.8);
+ \node[above] at (6.5,0.8) {$x_{j+n_i}>B_{n_h}\ge x_k$};
+\end{tikzpicture}
+ \caption{在固定的目标深度，来自较细尺度带的保留窗口结束之后，来自较粗尺度带的任何保留窗口才会开始。
+这里，$x_j=L-\lceil\sigma_j\rceil$ 随块指标单调不增。图中未按实际比例绘制。}
+\label{fig:disjoint-windows}
+\end{figure}
+
+\subsection{对目标深度求和}
+
+窗口不交引理给出了在一个实际尺度上总增益的界。对所有目标求和，就能重新计入每条尺度带中的每个配对尺度。事实上，对候选起点 $j\in J_i$，有
+\[
+ 0\le\sigma_j\le Dj\le T/2.
+\]
+ 由于 $T$ 为偶数，还有 $0\le\lceil\sigma_j\rceil\le T/2$。因此，
+每个整数 $\ell\in[a_{n_i},B_{n_i}]$ 作为 $L-\lceil\sigma_j\rceil$ 的值在 $1\le L\le T$ 时恰好出现一次。
+只需取 $L=\ell+\lceil\sigma_j\rceil$。它的下界为 $1$，
+上界则至多为 $B_{n_i}+T/2<T$。
+
+每条尺度带至少有 $T/(2Dn_i)$ 个候选起点。对目标求和之后，每个起点贡献的配对质量的期望至少为 $cn_i$。块长相消，
+因此每条尺度带都贡献 $T$ 的一个固定倍数。对式~\eqref{eq:telescoping-windows} 取期望。
+由于保留事件的示性函数是 $\mathcal F_{j+n_i}$-可测的，
+可以对每个求和项应用条件期望的塔式性质及引理~\ref{lem:conditional-gain}。
+再对 $L=1,\ldots,T$ 求和，利用前面的精确对应得到
+\begin{align}
+ 2T\log M
+ &\ge\frac\delta2\sum_{i=1}^q\sum_{j\in J_i}
+ \E\left[
+ \mathbf1_{E_{n_i}}(\theta^j\omega)
+ \sum_{\ell=a_{n_i}}^{B_{n_i}}
+ c_\ell(\nu_{\theta^j\omega,n_i})\right]
+ \notag\\
+ &\ge\frac{\delta c}{2}\sum_{i=1}^q |J_i|n_i
+ \ge\frac{\delta c qT}{4D}.
+ \label{eq:final-window-count}
+\end{align}
+ 第二个不等式利用了命题~\ref{prop:pair-bands} 以及类型环境在 $\theta^j$ 作用下分布不变这一事实，
+无须不同候选窗口之间相互独立。最后一个不等式来自精确计数
+\[
+ |J_i|=\left\lfloor\frac{T}{2Dn_i}\right\rfloor+1
+ \ge\frac{T}{2Dn_i}.
+\]
+ 约去 $T$ 后，由式~\eqref{eq:final-window-count} 得到任意选取的整数 $q$ 以 $8D\log M/(\delta c)$ 为上界。
+此界中的所有常数都在选取 $q$ 之前就已固定，所以这是不可能的。
+
+\begin{proof}[定理~\ref{thm:main} 证明的最后一步] 由标准的上界得 $\dim_H\mu\le\min\{1,h/\chi\}$。
+若不等式严格成立，则 $d=\dim_H\mu$ 满足 $d<1$ 和 $d\chi<h$。
+这时第~\ref{sec:types} 节就会给出上面用到的配对尺度带，
+而式~\eqref{eq:final-window-count} 将导出矛盾。因此，
+等式 $\dim_H\mu=\min\{1,h/\chi\}$ 对给定的正概率向量 $p$ 成立。由于 $p$ 是任意的，
+结论对每个这样的向量都成立，包括 $h=\chi$ 和 $h>\chi$ 这两种情形。
+\end{proof}

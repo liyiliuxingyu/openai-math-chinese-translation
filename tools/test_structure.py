@@ -1388,6 +1388,38 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class EntropyRate(unittest.TestCase):
+    def test_entropy(self):
+        from structure import entropy_rate
+        name = "sections/types.tex"
+        source = r"See \cite[Section~6.4, Lemma~6.6]{A}. \[d\chi<h,\quad 0<|r_i|<1.\]"
+        text = r"见 \cite[第~6.4 节，引理~6.6]{A}。\[d\chi<h,\quad 0<|r_i|<1.\]"
+        entropy_rate(name, source, text)
+        for bad in (text.replace("6.4", "6.5"), text.replace("{A}", "{B}"),
+                    text.replace("<h", r"\le h"), text.replace("|r_i|", "r_i")):
+            with self.assertRaises(ValueError):
+                entropy_rate(name, source, bad)
+
+    def test_host_book(self):
+        from structure import entropy_rate
+        source = r"\bibitem{Simon1996} \newblock In {\em Ergodic Theory and {$\mathbb Z^d$} Actions}"
+        text = source + "\n" + r"译名《重叠的柱集——由动力系统定义的 Cantor 集的大小》（载《遍历论与 $\mathbb Z^d$ 作用》）。"
+        entropy_rate("main.bbl", source, text)
+        for bad in (text.replace("^d", "^n"), text.replace("Cantor", "Borel"), text.replace("1996", "1997")):
+            with self.assertRaises(ValueError):
+                entropy_rate("main.bbl", source, bad)
+
+    def test_window(self):
+        from structure import entropy_rate
+        name = "sections/windows.tex"
+        source = r"\begin{tikzpicture}\node at (3,0.15) {band $i$};\end{tikzpicture}"
+        text = source.replace("band", "尺度带")
+        entropy_rate(name, source, text)
+        for bad in (text.replace("3,0.15", "2,0.15"), text.replace("$i$", "$j$")):
+            with self.assertRaises(ValueError):
+                entropy_rate(name, source, bad)
+
+
 class BilliardRigidity(unittest.TestCase):
     def test_moment(self):
         from structure import billiard_rigidity
