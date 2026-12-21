@@ -1388,6 +1388,28 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class UniformPermanence(unittest.TestCase):
+    def test_increase(self):
+        from structure import uniform_permanence
+        name = "sections/trapping.tex"
+        source = r"See \cite[Section~3]{O}. \[r\cdot f(x)>0\quad\text{if }r\notin S^\perp.\]"
+        text = r"见 \cite[第~3 节]{O}。\[r\cdot f(x)>0\quad\text{若 }r\notin S^\perp.\]"
+        uniform_permanence(name, source, text)
+        for bad in (text.replace("若", "除非"), text.replace(">", "<"),
+                    text.replace(r"\notin", r"\in"), text.replace("3", "4")):
+            with self.assertRaises(ValueError):
+                uniform_permanence(name, source, bad)
+
+    def test_endpoints(self):
+        from structure import uniform_permanence
+        name = "figures/intervals.tex"
+        source = r"\begin{tikzpicture}\fill (0.6,2.5) circle (0.07);\end{tikzpicture}"
+        uniform_permanence(name, source, source)
+        for bad in (source.replace("0.6", "1.6"), source.replace("fill", "draw")):
+            with self.assertRaises(ValueError):
+                uniform_permanence(name, source, bad)
+
+
 class EntropyRate(unittest.TestCase):
     def test_entropy(self):
         from structure import entropy_rate
