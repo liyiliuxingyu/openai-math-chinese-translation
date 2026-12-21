@@ -1817,6 +1817,53 @@ def report_inputs(original, en):
     return parts
 
 
+def permanence_words(s):
+    """0283. Match the literal case conditions and each external locator."""
+    for en, zh in (
+        (r"\text{and thus}", r"\text{从而}"),
+        (r"\text{if }", r"\text{若 }"),
+        (r"\text{whenever }", r"\text{只要 }"),
+        (r"\text{for every slope $r$ of type $k-1$.}", r"\text{对每个斜率 $r$ 都成立，只要其类型为 $k-1$。}"),
+        (r"\cite[Corollary~4.11]", r"\cite[推论~4.11]"),
+        (r"\cite[Definition~4.1]", r"\cite[定义~4.1]"),
+        (r"\cite[Lemma~2.1 and Corollary~2.2]", r"\cite[引理~2.1 和推论~2.2]"),
+        (r"\cite[Remark~6.1.E]", r"\cite[注~6.1.E]"),
+        (r"\cite[Section~3]", r"\cite[第~3 节]"),
+        (r"\cite[Section~8, final remark]", r"\cite[第~8 节末注]"),
+        (r"\cite[Theorems~1.1 and~1.3]", r"\cite[定理~1.1 和~1.3]"),
+        (r"\cite[Theorem~4.2]", r"\cite[定理~4.2]"),
+        (r"\cite[Theorem~5.1]", r"\cite[定理~5.1]"),
+        (r"\cite[Theorem~6.4]", r"\cite[定理~6.4]"),
+    ):
+        s = s.replace(en, zh)
+    return s
+
+
+def uniform_permanence(name, source, translation):
+    """0283. Preserve the closed and open intervals, cut orientations and signs."""
+    from limit_cycles import events
+    if name == "main.tex":
+        # Only the bibliography font size is grouped in this driver.
+        style = r"\bibliographystyle{amsplain}"
+        loader = r"\bibliography{references}"
+        block = "\n".join((style, r"\begingroup", r"\small", loader, r"\endgroup"))
+        if source.count(block) != 1:
+            raise ValueError("Permanence bibliography driver differs")
+        return source.replace(block, style + "\n" + loader)
+    if not name.startswith(("sections/", "figures/")):
+        return source
+    source = permanence_words(source)
+    if TIKZ.findall(source) != TIKZ.findall(translation):
+        raise ValueError("Permanence interval drawing differs")
+    if [events(t) for t in paragraphs(source)] != [events(t) for t in paragraphs(translation)]:
+        raise ValueError("Permanence formula, reference or environment sequence differs")
+    for mark in (r"\emph{", r"\medskip", r"\noindent", r"\subsection{", r"\caption{"):
+        if [t.count(mark) for t in paragraphs(source)] != [
+                t.count(mark) for t in paragraphs(translation)]:
+            raise ValueError("Permanence paragraph or caption differs")
+    return source
+
+
 def entropy_words(s):
     """0282. The ranges, locators, signed slopes and node positions remain literal."""
     for en, zh in (
@@ -2343,6 +2390,11 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"sections/permanence.tex", "sections/affine.tex", "figures/intervals.tex"} <= en:
+            try:
+                a = uniform_permanence(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"sections/pairs.tex", "sections/windows.tex", "sections/types.tex", "sections/entropy.tex"} <= en:
             try:
                 a, b = entropy_rate(name, a, b)
