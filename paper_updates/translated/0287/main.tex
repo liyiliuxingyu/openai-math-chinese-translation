@@ -1,0 +1,162 @@
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{needspace,float,flafter}
+\let\jobdescription\description
+\let\endjobdescription\enddescription
+\usepackage{enumitem}
+\let\description\jobdescription
+\let\enddescription\endjobdescription
+\usepackage{booktabs,longtable,array,graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[unicode,bookmarksopen=true,bookmarksopenlevel=1,bookmarksnumbered=true,hypertexnames=false,colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[figure]{hypcap}
+\hypersetup{pdftitle={熵猜想的一个 C¹ 反例},pdfauthor={OpenAI},pdflang={zh-CN},pdfsubject={紧致光滑流形上连续可微自映射的拓扑熵与同调作用}}
+\renewcommand{\proofname}{证明}
+\urlstyle{same}
+\raggedbottom
+\allowdisplaybreaks[1]
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{2em}
+\setlist[enumerate]{itemsep=3pt,topsep=5pt}
+\setlist[itemize]{itemsep=3pt,topsep=5pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\usepackage[section]{placeins}
+\usepackage[capitalise,nameinlink,noabbrev]{cleveref}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\htop}{h_{\mathrm{top}}}
+\newcommand{\id}{\mathrm{id}}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\pr}{pr}
+\makeatletter
+\def\TheoremNeedspace{\if@nobreak\else\Needspace{6\baselineskip}\fi}
+\makeatother
+\AddToHook{env/theorem/before}{\TheoremNeedspace}
+\AddToHook{env/lemma/before}{\TheoremNeedspace}
+\AddToHook{env/proposition/before}{\TheoremNeedspace}
+\AddToHook{env/corollary/before}{\TheoremNeedspace}
+\AddToHook{env/remark/before}{\TheoremNeedspace}
+\hypersetup{pdfkeywords={熵猜想，拓扑熵，奇异同调，谱半径，自映射}}
+\title{熵猜想的一个 \(C^1\) 反例}
+\author{OpenAI}
+\date{2026 年 9 月 25 日}
+\postdisplaypenalty=9500
+\AddToHook{cmd/section/before}{\Needspace{8\baselineskip}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+我们否证了 Shub 熵猜想关于一般 \(C^1\) 自映射的表述。
+我们在无边界紧致光滑流形上构造了不可逆的 \(C^1\) 自映射，它的拓扑熵为零，而在二阶实同调上的作用有特征值 \(2\)。
+故拓扑熵严格小于同调谱半径的对数。
+\end{abstract}
+\tableofcontents
+\clearpage
+
+\section{引言}
+\label{sec:introduction}
+
+设 \(M\) 是非空紧致光滑流形，\(f:M\to M\) 连续。对一个与拓扑相容的度量 \(d\)，记
+\[
+ d_n(x,y)=\max_{0\le j<n}d(f^j(x),f^j(y)),
+\]
+ 并令 \(s_f(n,\varepsilon)\) 表示具有下述性质的集合的最大基数，
+即任意两相异点均满足 \(d_n(x,y)>\varepsilon\)。拓扑熵为
+\[
+ \htop(f)=\lim_{\varepsilon\downarrow0}
+ \limsup_{n\to\infty}\frac1n\log s_f(n,\varepsilon).
+\]
+ 它与 \(d\) 的选取无关。全文所说的同调均指实系数奇异同调。诱导映射 \(f_*\) 作用在有限维空间
+\[
+ H_*(M;\R)=\bigoplus_{k=0}^{\dim M}H_k(M;\R),
+\]
+ 上，用 \(\rho(f_*)\) 表示其谱半径。
+
+Shub 的熵猜想把轨道的复杂性同在同调中体现出来的增长联系在一起~\cite{Shub1974}。Shub 在后来的论述中明确地将自同态和微分同胚都纳入考虑，
+并区分了 Pugh 所讨论的早先的 Lipschitz 反例与 \(C^1\) 情形的问题~\cite[第~2 节]{Shub2007}。
+按照 Saghin 和 Xia 对一般 \(C^1\) 自映射所作的表述~\cite[猜想~1]{SaghinXia2010}，
+猜想问不等式
+\begin{equation}\label{eq:conjecture}
+ \htop(f)\ge \log\rho(f_*)
+\end{equation}
+ 是否对无边界紧致光滑流形上的每一个 \(C^1\) 映射都成立。
+一些肯定结果说明了这个问题在哪些情形下已有解答。Manning 不等式对每个连续映射在 \(H_1(M;\R)\) 上的作用都给出了估计~\cite{Manning1975,Manning1976}。Misiurewicz 和 Przytycki 在 \(C^1\) 情形的下界涉及拓扑度，
+因而涉及最高维同调~\cite{MisiurewiczPrzytycki1977,Manning1976}。Yomdin 通过用体积增长控制同调增长，
+证明了式~\eqref{eq:conjecture} 对 \(C^\infty\) 映射成立~\cite{Yomdin1987}。Gromov 阐释了正则性估计及其在 \(C^\infty\) 情形的推论~\cite[第~2.2--2.3 节]{Gromov1987}。
+在一些受限制的 \(C^1\) 映射类中，Saghin 和 Xia 对中心为一维的部分双曲微分同胚证明了这一下界~\cite[定理~1]{SaghinXia2010}，Liao、Viana 和 Yang 则对远离同宿切触的微分同胚证明了这一下界~\cite[定理~A]{LiaoVianaYang2013}。
+下文同时用到有限正则性、不可逆性和中间维同调，上述结论都未涵盖这一情形。
+
+\Needspace{8\baselineskip}
+\begin{theorem}
+\label{thm:main}
+ 存在正整数 \(q\) 和一个 \(C^1\) 自映射 \(f\)，它作用在紧致光滑流形
+\[
+ M=(\R/100\Z)\times(S^2)^{q+1}
+\]
+ 上，满足 \(\htop(f)=0\)，且 \(f_*:H_2(M;\R)\to H_2(M;\R)\) 有特征值 \(2\)。特别地，
+\[
+ \htop(f)=0<\log 2\le \log\rho(f_*).
+\]
+\end{theorem}
+
+因此，熵猜想对一般 \(C^1\) 自映射的表述得到了否定的回答。定理~\ref{thm:main} 中的映射不可逆，
+所找到的特征值出现在 \(H_2\) 上，而 \(\dim M=2q+3\ge5\)。由此可见，
+该结论与关于第一同调或最高维同调的肯定结果并不矛盾。
+
+\paragraph{构造与证明思路。} 用 \(\Sigma=\C\cup\{\infty\}\) 表示 Riemann 球面。
+一个球面坐标记作 \(z\)，它通常按 \(z\mapsto z^2\) 演化。用一个圆周坐标充当时钟。在某一读数附近，
+时钟前进的速度可以变得任意小。其余球面坐标 \(v_1,\ldots,v_q\) 用来存储复值信号，称为寄存器。
+
+在时钟的一次完整通过中，准备阶段会写入小信号，供随后可能发生的读出使用。
+一个预定在 \(m\) 步后读出的信号含有一个次数为 \(2^m\) 量级的角向幂和一个 \(L^{-m}\) 量级的系数，
+其中 \(L>2\) 充分大。这个小系数抵消了绕转次数高所导致的角向一阶导数的增大，中间各步的增益则使信号在读出时恢复其大小。
+另一个范数估计保证每个寄存器在读出之前都处于线性区域，从而说明这种放大是合理的。每个读出项或者与当前平方值同向，或者为零。
+准备阶段和读出阶段的平台区间保证主坐标的模在这次通过结束前就大于一。
+
+构造的主要步骤是对可能的等待时间作无穷求和。由于 \(L\) 既大于角向增长率，又大于预测映射导数的一致上界，
+该级数的一阶导数一致收敛。每次通过时，每个寄存器至多读出一次，并在下一个准备区间之前复位。利用这些特点，可以先论证增益的计算，
+再论证相位的计算，无须假定饱和的寄存器仍作线性演化。无穷预测级数在论证中必不可少，因为经过任意长的延迟后，
+有限截断未必还能给出所必需的贡献。
+
+于是，每条正向轨道都趋近于下列两个紧不变集之一。一是时钟读数固定且 \(z=0\) 的集合，
+二是 \(z=\infty\) 且所有寄存器均为零的圆周。映射在这两个集合上的限制的熵都为零。我们用分离集直接证明，
+只要逐点趋近于它们的并集，就足以将熵局部化，无须一致的进入时间。最后，
+到主球面的投影在同调上将原映射的作用与 \(z\mapsto z^2\) 的作用交织起来。这里的交织关系成立于同调上，
+并不构成动力系统间的半共轭。
+
+第~\ref{sec:construction} 节定义映射并证明其正则性。
+第~\ref{sec:orbits} 节给出轨道的分类。第~\ref{sec:entropy} 节论证熵的结论，
+其中包括抽象形式的局部化引理。第~\ref{sec:homology} 节完成同调计算。
+
+\input{construction}
+\input{orbits}
+\input{entropy}
+\input{homology}
+
+\Needspace{12\baselineskip}
+\begingroup \raggedright
+\phantomsection
+\addcontentsline{toc}{section}{参考文献}
+\linespread{1.14}\small
+\let\origbib\thebibliography\renewcommand{\thebibliography}[1]{\origbib{#1}\interlinepenalty=10000\relax}
+\input{references}
+\endgroup
+\end{document}

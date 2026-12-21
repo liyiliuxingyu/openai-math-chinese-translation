@@ -1388,6 +1388,27 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class EntropyCounterexample(unittest.TestCase):
+    def test_clock(self):
+        from structure import entropy_counter
+        en = r"\begin{tikzpicture}\node[phase] {Reset\\\(t\in[2,5]\)};\end{tikzpicture}"
+        zh = en.replace("Reset", "复位")
+        entropy_counter("clock-figure.tex", en, zh)
+        for bad in (zh.replace("5", "8"), zh.replace("phase", "prep"), zh.replace("复位", "读出")):
+            with self.assertRaises(ValueError):
+                entropy_counter("clock-figure.tex", en, bad)
+
+    def test_entropy_and_degree(self):
+        from structure import entropy_counter
+        en = r"\item \[\text{for every }x\in X.\] \cite[Theorem~2.10]{Hatcher2002}."
+        zh = r"\item \[\text{对每个 }x\in X.\] \cite[定理~2.10]{Hatcher2002}。"
+        entropy_counter("entropy.tex", en, zh)
+        for bad in (zh.replace("每个", "某个"), zh.replace("2.10", "2.1"),
+                    zh.replace(r"\item", ""), zh.replace(r"\in", r"\notin")):
+            with self.assertRaises(ValueError):
+                entropy_counter("entropy.tex", en, bad)
+
+
 class TriangleErgodicity(unittest.TestCase):
     def test_kind_and_locator(self):
         from structure import triangle_ergodicity

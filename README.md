@@ -4,9 +4,9 @@ OpenAI math 中文全译工程与 Dot 对话全部续作工程文件，含原稿
 
 ## 论文全译进度
 
-[第 113–263、266–272、275–286 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [756 篇逐篇状态及单列旧稿](paper_updates/catalogue-756.csv) · [最新接续位置](paper_updates/progress.json)
+[第 113–263、266–272、275–287 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [756 篇逐篇状态及单列旧稿](paper_updates/catalogue-756.csv) · [最新接续位置](paper_updates/progress.json)
 
-第 001–263、266–272、275–286 篇已译完，共 282 篇。合订本共 11,928 页。最新单行本为[第 286 篇《含无理角的三角形台球的遍历性》](paper_updates/output/286_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 474 篇，其中第 264–265、273–274 篇暂未翻译。另列旧稿《VP 与 VNP 不同》。下一篇为[第 287 篇《熵猜想的一个 C¹ 反例》](paper_updates/next-287.json)。
+第 001–263、266–272、275–287 篇已译完，共 283 篇。合订本共 11,942 页。最新单行本为[第 287 篇《熵猜想的一个 C¹ 反例》](paper_updates/output/287_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 473 篇，其中第 264–265、273–274 篇暂未翻译。另列旧稿《VP 与 VNP 不同》。下一篇为[第 288 篇《没有光滑正体积模型的零熵系统》](paper_updates/next-288.json)。
 
 [统一术语表](paper_updates/glossary.tsv) · [检查和恢复](MAINTENANCE.md) · [已发布的版本](https://github.com/liyiliuxingyu/openai-math-chinese-translation/releases)
 

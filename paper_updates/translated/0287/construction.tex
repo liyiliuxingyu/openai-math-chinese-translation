@@ -1,0 +1,250 @@
+\section{构造}
+\label{sec:construction}
+
+我们构造一个映射，它有一个圆周时钟、一个主球面坐标和有限多个称为寄存器的辅助球面坐标。主坐标通常作平方运算。在每个时钟周期的前段，
+映射将小信号写入寄存器，稍后又在同一个周期内将放大后的信号加到主坐标上。所写入的信号预测将来某次平方所得的相位。
+其系数随所预测的延迟增大而减小，从而使所得无穷级数连续可微。本节定义映射并证明其正则性，
+第~\ref{sec:orbits} 节分析其轨道。
+
+置 $\Sigma=\mathbb C\cup\{\infty\}$，赋予它 Riemann 球面的光滑结构，
+并用 $t$ 表示 $\mathbb R/100\mathbb Z$ 上的坐标。在给出一个时钟周期上的函数时，
+也用 $t$ 表示它的一个实数提升。凡出现平方映射 $z\mapsto z^2$ 作用在 $\Sigma$ 上的情形，
+都包括 $\infty\mapsto\infty$。
+
+\subsection{时钟及其各个区间}
+
+每迭代一次，时钟至多前进一个单位，且只可能在 $t=50$ 附近减速。
+取周期为 $100$ 的光滑函数 $b\colon\mathbb R\to[0,1]$，使得
+\begin{equation}
+\label{eq:clock-barrier}
+\begin{gathered}
+ b(t)=0\quad\Longleftrightarrow\quad t=50\pmod{100},
+ \qquad b(t)=1\quad\text{若 }|t-50|\ge2\text{（限于 }[0,100]\text{）},\\
+ t+b(t)\le50\qquad(0\le t\le50).
+\end{gathered}
+\end{equation}
+ 这些要求是相容的。事实上，设 $\eta\colon\mathbb R\to[0,1]$ 光滑，在 $[-1,1]$ 上等于一，
+且支集包含在 $(-2,2)$ 中。在 $[0,100]$ 上取
+\[
+ b(t)=\eta(t-50)\frac{(t-50)^2}{4}+1-\eta(t-50),
+\]
+ 并作周期延拓。当 $x=50-t\in[0,1]$ 时，函数值为 $x^2/4\le x$。
+当 $x\in[1,2]$ 时，$x^2/4$ 和 $1$ 都不超过 $x$。当 $x\ge2$ 时，函数值为 $1\le x$。
+这就证明了式~\eqref{eq:clock-barrier} 中的最后一个条件。其余条件直接由公式得到，
+该公式在周期区间两端点附近均取常值。
+
+取光滑函数 $e\colon\Sigma\to[0,1]$，使其在 $\{|z|\le1/2\}$ 上为零，
+在 $\{|z|\ge3/4\}\cup\{\infty\}$ 上为一，并置
+\begin{equation}
+\label{eq:clock-increment}
+ h(t,z)=b(t)+(1-b(t))e(z).
+\end{equation}
+ 在仿射坐标卡内取一个在零和无穷远点附近各为常数的径向截断函数，即可得到这样的 $e$。
+于是 $0\le h\le1$，$h\ge b$，并且 $h=1$ 成立的一个充分条件是 $b=1$ 或 $e=1$。特别地，
+在下面指定的整个准备区间和读出区间上，增量恰好都是一。
+
+按如下方式选取值在 $[0,1]$ 中的光滑函数。
+\begin{enumerate}
+ \item $\alpha\colon\mathbb R\to[0,1]$ 的支集包含在 $(8,12)$ 中，
+且它在 $[9,11]$ 上等于一。
+\item 取一个有限整数 $q\ge1$。
+函数 $\beta_\ell\colon\mathbb R\to[0,1]$（$1\le \ell\le q$）的支集分别包含在长度小于一的区间 $J_\ell\subset(74,80)$ 中，
+并且满足
+\begin{equation}
+      \label{eq:readout-cover}
+       \forall t\in[76,77]\quad
+       \exists \ell\in\{1,\ldots,q\}\quad \beta_\ell(t)=1.
+      \end{equation}
+ \item $\chi\colon\Sigma\to[0,1]$ 的支集远离零和无穷远点，
+且它在 $\{1/2\le |z|\le1\}$ 上等于一。
+\end{enumerate}
+ 对于第二项，用有限多个较小的区间覆盖 $[76,77]$，使它们的闭包分别落在上述区间 $J_\ell$ 中，
+再选取 $\beta_\ell$ 使之在相应闭包上等于一。第一项和第三项取通常的光滑截断函数即可。以
+\[
+ \bar\beta_\ell(t)=\sum_{k\in\mathbb Z}\beta_\ell(t-100k)
+\]
+ 表示周期为 $100$ 的周期化。各平移后的支集互不相交，故 $0\le\bar\beta_\ell\le1$。
+在一个提升后的周期内作预测时，将用到函数 $\beta_\ell$ 本身，而不用 $\bar\beta_\ell$。
+图~\ref{fig:clock} 概括了这些时钟区间和下面指定的复位区间的先后次序。
+
+\subsection{预测输入与更新规则}
+
+为预测稍后的时钟读数，暂时略去主坐标上的加项，定义光滑映射
+\begin{equation}
+\label{eq:prediction-map}
+ G\colon\mathbb R\times\Sigma\longrightarrow\mathbb R\times\Sigma,
+ \qquad G(t,z)=(t+h(t,z),z^2),
+ \qquad T_m=\operatorname{pr}_1\circ G^m\quad(m\ge1).
+\end{equation}
+ 固定一个乘积 Riemann 度量 $dt^2+g_\Sigma$，其定义域为 $\mathbb R\times\Sigma$。
+映射 $G$ 与第一坐标上平移 $100$ 的变换可交换。因此，由 $[0,100]\times\Sigma$ 的紧致性可知，
+存在常数 $B\ge1$，使得处处有 $\|DG\|\le B$。固定
+\begin{equation}
+\label{eq:gain-choice}
+ L>\max\{B,2\}.
+\end{equation}
+ 式~\eqref{eq:gain-choice} 中的两个不等式将分别用来控制时钟预测的导数和角向幂的导数。
+
+各寄存器在零附近须能乘以 $L$，在整体上仍为球面坐标。取光滑函数 $p\colon[0,\infty)\to[0,3]$ 使得
+\[
+ p(r)=r\quad(0\le r\le1),\qquad
+ p\text{ 在 }[0,3L]\text{ 上单调不减},\qquad
+ p(r)=0\quad\text{对所有充分大的 }r.
+\]
+ 为说明它的存在性，从 $0$ 到 $r$ 对一个取值于 $[0,1]$ 的光滑函数积分，该函数在 $[0,1]$ 上等于一，
+在 $[2,\infty)$ 上等于零。所得积分单调不减，在 $r$ 不超过 $1$ 时与积分上限相等，
+而当积分上限超过 $2$ 时，其值恒为一个不超过 $2$ 的常数。
+再乘以一个在 $[0,3L]$ 上等于一且对充分大的半径为零的光滑截断函数，就得到所需的 $p$。定义
+\begin{equation}
+\label{eq:register-saturation}
+ S\colon\Sigma\longrightarrow\mathbb C,
+ \qquad
+ S(v)=p(|v|)\frac{v}{|v|}\quad(0<|v|<\infty),
+ \qquad S(0)=S(\infty)=0.
+\end{equation}
+ 这个映射在零附近为恒等映射，在无穷远点附近恒为零，因而是光滑的。此外，处处有 $|S(v)|\le3$，
+在闭单位圆盘上有 $S(v)=v$。取周期为 $100$ 的光滑函数 $a\colon\mathbb R\to[0,L]$ 使得
+\begin{equation}
+\label{eq:register-gain}
+ a(t)=0\quad(t\in[2,5]),\qquad
+ a(t)=L\quad(t\in[7,90]).
+\end{equation}
+ 例如，可将 $L$ 乘以一个支集包含在 $(6,96)$ 中且在 $[7,90]$ 上等于一的光滑截断函数，再作周期延拓。
+
+对 $0\le t<100$ 和 $1\le \ell\le q$，定义
+\begin{equation}
+\label{eq:input}
+ U_\ell(t,z)=\frac{\alpha(t)}{10}
+ \sum_{m=1}^{\infty} L^{1-m}\beta_\ell(T_m(t,z))\,
+ \chi(z)\left(\frac{z}{|z|}\right)^{2^{m+1}}.
+\end{equation}
+ 约定含 $\chi$ 的乘积在 $z=0,\infty$ 处为零。将 $U_\ell$ 本身关于 $t$ 作周期延拓。
+下文将证明这个级数及其一阶导数的收敛性。注意，级数中的因子是实直线上的函数 $\beta_\ell$，这里不用它的周期化，
+只有落在 $J_\ell\subset(74,80)$ 中的预测读数才有贡献。指标 $m$ 表示 $G$ 的迭代次数，
+并不表示时钟的位移。
+
+置
+\[
+ M=(\mathbb R/100\mathbb Z)\times\Sigma\times\Sigma^q,
+\]
+ 其坐标为 $(t,z,v_1,\ldots,v_q)$。用如下同步更新规定 $f\colon M\to M$
+\begin{equation}
+\label{eq:map}
+\begin{aligned}
+ t'&=t+h(t,z)\pmod{100},\\
+ z'&=z^2+20\sum_{\ell=1}^q\bar\beta_\ell(t)S(v_\ell),\\
+ v_\ell'&=a(t)S(v_\ell)+U_\ell(t,z),\qquad 1\le \ell\le q.
+\end{aligned}
+\end{equation}
+ 约定 $z'=\infty$ 在 $z=\infty$ 时成立。每个寄存器的输出都落在仿射复坐标卡内。
+所有右端都用更新前的状态计算。特别地，读数 $t\in[2,5]$ 使每个寄存器复位到零，
+因为此时 $a(t)$ 与 $U_\ell(t,z)$ 均为零。
+
+下面说明式~\eqref{eq:input} 中各时刻的安排。以 $z_i$ 表示第 $i$ 次迭代时的主坐标。
+时刻 $i$ 计算出的信号在时刻 $i+1$ 进入其寄存器。如果该信号要用于时刻 $i+m$ 的主坐标更新，
+那么在这期间它会经历 $m-1$ 次增益。只要在这些更新中 $a=L$ 成立且寄存器始终留在单位圆盘内，
+初始因子 $L^{1-m}$ 就恰被这些增益抵消。如果主坐标按平方规律演化，则在时刻 $i+m$，
+其平方的相位为 $(z_i/|z_i|)^{2^{m+1}}$，这里假设 $z_i\ne0,\infty$。
+这就是式~\eqref{eq:input} 中的相位。另外，$h=1$ 在整个 $[70,82]$ 上成立，且与主坐标无关，
+该区间包含所有读出函数的支集。以上是对公式在一定条件下的解释。在利用该公式分析主坐标之前，
+我们会在第~\ref{sec:orbits} 节中证明实际时钟与预测时钟一致，并给出所需的界，
+以保证寄存器在读出前一直留在单位圆盘内。
+
+\input{clock-figure}
+
+\subsection{连续可微性}
+
+\begin{proposition}
+\label{prop:regularity}
+ 按上述选择，若 $q$ 有限且 $L>\max\{B,2\}$，
+则级数 \eqref{eq:input} 定义 $C^1$ 映射 $U_\ell\colon(\mathbb R/100\mathbb Z)\times\Sigma\to\mathbb C$。
+因此，式~\eqref{eq:map} 定义了一个 $C^1$ 自映射，它作用在非空紧致光滑流形 $M$ 上。
+\end{proposition}
+
+\begin{proof}
+ 我们先在已固定的乘积 Riemann 度量下估计输入级数，再转入源空间的坐标。由链式法则和 $\|DG\|\le B$ 得
+\begin{equation}
+\label{eq:prediction-derivative}
+ \|D(G^m)\|\le B^m,\qquad \|DT_m\|\le B^m.
+\end{equation}
+ 第二个界用到实投影 $\operatorname{pr}_1$，其导数的范数处处为一。特别地，无须选取 $G^m$ 的输出坐标卡。
+
+对整数 $k\ge1$，令
+\[
+ \Phi_k(z)=\chi(z)(z/|z|)^k\quad(z\in\mathbb C\setminus\{0\}),
+ \qquad \Phi_k(0)=\Phi_k(\infty)=0.
+\]
+ 这些都是光滑复值函数。$\chi$ 的支集落在一个固定的紧圆环内，
+角向映射 $z\mapsto z/|z|$ 及其一阶导数在该圆环上都有界。因此，由乘积法则和链式法则可知，
+存在常数 $C_\chi$，与 $k$ 无关，使得
+\begin{equation}
+\label{eq:angular-derivative}
+ \|\Phi_k\|_\infty\le1,\qquad
+ \|D\Phi_k\|_\infty\le C_\chi(1+k).
+\end{equation}
+ 所作的延拓在两极的固定邻域内都为零。
+
+把第 $m$ 项连同前面的因子写为
+\[
+ F_{\ell,m}(t,z)=\frac{L^{1-m}}{10}
+             \alpha(t)\beta_\ell(T_m(t,z))\Phi_{2^{m+1}}(z).
+\]
+ 它的微分为
+\begin{align*}
+ DF_{\ell,m}=\frac{L^{1-m}}{10}\bigl(&
+ \alpha'(t)\beta_\ell(T_m)\Phi_{2^{m+1}}\,dt\\
+ &+\alpha(t)\beta_\ell'(T_m)\Phi_{2^{m+1}}\,DT_m\\
+ &+\alpha(t)\beta_\ell(T_m)D\Phi_{2^{m+1}}\bigr).
+\end{align*}
+ 由于 $\beta_\ell$ 只有有限多个，它们的一阶导数有一个共同的界。
+由式~\eqref{eq:prediction-derivative} 和式~\eqref{eq:angular-derivative} 得到一个常数 $C$，
+它与 $\ell$ 和 $m$ 无关，且满足
+\begin{equation}
+\label{eq:input-derivative-bound}
+ \|F_{\ell,m}\|_\infty+\|DF_{\ell,m}\|_\infty
+ \le C L^{1-m}\bigl(1+B^m+2^{m+1}\bigr).
+\end{equation}
+ 由乘积法则，预测的导数和角向导数出现在不同的项中，两者的界相加。由式~\eqref{eq:gain-choice} 可知，
+由此得到的三个几何级数各自收敛。
+
+为使论证完整，选取 $[0,100]\times\Sigma$ 的一个有限覆盖，由源空间中相对紧的坐标邻域 $V_j$ 组成，
+使它们的闭包分别包含在较大的坐标卡 $W_j\subset\mathbb R\times\Sigma$ 内。
+若 $\kappa_j$ 是 $W_j$ 上的坐标卡，
+则 $D\kappa_j^{-1}$ 在 $\kappa_j(\overline{V_j})$ 上的范数以一个常数 $C_j$ 为界，
+此常数与 $m$ 无关。因此，$F_{\ell,m}\circ\kappa_j^{-1}$ 的坐标导数满足式~\eqref{eq:input-derivative-bound} 中的估计，
+只须再乘上固定因子 $C_j$。所以，函数级数及其所有一阶坐标导数的级数在每个这样的邻域上一致收敛。
+现在可以应用通常的级数逐项求导定理。具体地说，在较小的坐标球中，将各部分和的一阶导数沿线段积分，再取一致极限。这样就可判明，
+极限函数的导数正是各导数的连续极限。因此，每个 $U_\ell$ 在基本带上都是 $C^1$ 的。
+
+这个证明也涵盖所预测的到访时间可以任意晚的初始数据。
+若对于给定的初始数据，$\beta_\ell(T_m)=0$ 对每个 $m$ 都成立，则各项及其一阶导数均为零，
+因为可微的非负函数在其任一零点处的导数均为零。导数级数的尾和一致趋于零，因而即使在附近非零项的指标趋于无穷大，也能保证连续性。
+这里无须所选的某个到达时间具有任何正则性。
+
+由于 $\alpha$ 在 $0$ 和 $100$ 的附近为零，输入及其一切一阶导数都在周期拼接处的邻域内为零。因此，
+周期延拓是 $C^1$ 的。由于 $\chi$ 在零和无穷远点附近为零，两极的固定邻域内也有同样的消失性质，
+故角向表达式不会引入坐标奇点。我们还有如下一致界
+\begin{equation}
+\label{eq:input-size}
+ |U_\ell(t,z)|\le\frac1{10}\sum_{m=1}^{\infty}L^{1-m}
+             =\frac{L}{10(L-1)}.
+\end{equation}
+
+式~\eqref{eq:map} 的时钟分量光滑且在模 $100$ 的意义下良定义。每个寄存器分量都是 $C^1$ 的，
+取值在仿射坐标卡内半径为 $3L+L/(10(L-1))$ 的固定圆盘中。
+这包括源空间中所有满足 $v_\ell=\infty$ 的取值，因为 $S$ 光滑且在无穷远点附近为零。
+
+还须检查主分量在 $z=\infty$ 处的情形。置
+\[
+ C_0(t,v_1,\ldots,v_q)=20\sum_{\ell=1}^q\bar\beta_\ell(t)S(v_\ell),
+ \qquad |C_0|\le60q.
+\]
+ 这是关于所有变元的光滑函数。在源空间的倒数坐标 $w=1/z$ 及输出的相应倒数坐标下，主分量为
+\begin{equation}
+\label{eq:infinity-chart}
+ w'=\frac{w^2}{1+C_0w^2}.
+\end{equation}
+ 当 $|w|<[2(60q+1)]^{-1/2}$ 时，分母的模大于 $1/2$，这一估计关于 $t$ 及各寄存器一致。因此，
+式~\eqref{eq:infinity-chart} 可光滑延拓到 $w=0$，且在该处取值为零。对于所有有限的 $z$，
+包括 $z=0$ 在内，主分量在仿射坐标卡中已是光滑的。至此，所断言的整体 $C^1$ 正则性对映射 $f$ 得证。
+\end{proof}
