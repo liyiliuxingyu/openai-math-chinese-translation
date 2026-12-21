@@ -1839,6 +1839,65 @@ def permanence_words(s):
     return s
 
 
+def entropy_counter_words(s):
+    """0287. Translate just the printed text in seven formula fragments and the clock."""
+    for en, zh in (
+        (r"\text{if }|t-50|\ge2\text{ in }[0,100]",
+         r"\text{若 }|t-50|\ge2\text{（限于 }[0,100]\text{）}"),
+        (r"p\text{ nondecreasing on }[0,3L]", r"p\text{ 在 }[0,3L]\text{ 上单调不减}"),
+        (r"\text{for all sufficiently large }r", r"\text{对所有充分大的 }r"),
+        (r"\text{and}", r"\text{且}"),
+        (r"\text{for every }x\in X", r"\text{对每个 }x\in X"),
+        (r"\text{on }H_2(M;\R)", r"\text{在 }H_2(M;\R)\text{ 上}"),
+        (r"\cite[Conjecture~1]", r"\cite[猜想~1]"),
+        (r"\cite[Proposition~2.30 and Lemma~2.49]", r"\cite[命题~2.30 和引理~2.49]"),
+        (r"\cite[Sections~2.2--2.3]", r"\cite[第~2.2--2.3 节]"),
+        (r"\cite[Section~2]", r"\cite[第~2 节]"),
+        (r"\cite[Section~3]", r"\cite[第~3 节]"),
+        (r"\cite[Theorem~1]", r"\cite[定理~1]"),
+        (r"\cite[Theorem~2.10]", r"\cite[定理~2.10]"),
+        (r"\cite[Theorem~A]", r"\cite[定理~A]"),
+        (r"{Reset\\", r"{复位\\"),
+        (r"{Preparation\\", r"{准备\\"),
+        (r"\\add \(U_\ell(t,z)\)", r"\\加上 \(U_\ell(t,z)\)"),
+        (r"{Possible delay\\", r"{可能延迟\\"),
+        (r"\\speed set by \(z\)", r"\\速率由 \(z\) 决定"),
+        (r"{Readout\\", r"{读出\\"),
+        (r"\\add aligned terms to \(z^2\)", r"\\给 \(z^2\) 加同向项"),
+        (r"\(a(t)=L\) throughout preparation, delay and readout",
+         r"准备、延迟和读出期间始终有 \(a(t)=L\)"),
+    ):
+        s = s.replace(en, zh)
+    return s
+
+
+def entropy_counter(name, source, translation):
+    """0287. Check event order, the entire vector drawing and both bibliography links."""
+    from limit_cycles import events
+    source = entropy_counter_words(source)
+    if name == "clock-figure.tex":
+        if len(TIKZ.findall(source)) != 1 or TIKZ.findall(source) != TIKZ.findall(translation):
+            raise ValueError("Clock diagram, text or timing differs")
+    if name == "main.tex":
+        tag = "\\phantomsection\n\\addcontentsline{toc}{section}"
+        old = tag + "{References}\n"
+        if source.count(old) != 1 or translation.count(tag+"{参考文献}") != 1:
+            raise ValueError("References bookmark differs")
+        source = source.replace(old, "")
+        def main(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\input{construction}")]
+        a, b = main(source), main(translation)
+    else:
+        a, b = source, translation
+    first, second = paragraphs(a), paragraphs(b)
+    if [events(t) for t in first] != [events(t) for t in second]:
+        raise ValueError("Entropy counterexample formula, locator or order differs")
+    for mark in (r"\item", r"\paragraph{", r"\input{", r"\caption{", r"\begin{lemma}["):
+        if [t.count(mark) for t in first] != [t.count(mark) for t in second]:
+            raise ValueError("Entropy counterexample list or caption differs")
+    return source
+
+
 def triangle_ergodicity_words(s):
     """0286. Match each external locator and the parameter fixed in the first limit."""
     for en, zh in (
@@ -2501,6 +2560,12 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if ({"clock-figure.tex", "construction.tex", "orbits.tex", "entropy.tex",
+             "homology.tex"} <= en and name in en):
+            try:
+                a = entropy_counter(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if (name == "main.tex" and en == {"main.tex"} and
                 r"\label{cor:quantum}" in a and r"\label{lem:bounded-modes}" in a):
             try:
