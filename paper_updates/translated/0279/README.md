@@ -1,18 +1,18 @@
-# 大参数下标准映射的正度量熵（在译）
+# 大参数下标准映射的正度量熵
 
-[英文原稿](../../original/0279/paper.pdf)共 45 页。[入口](main.tex)已译题名和摘要，[图 1](sections/cancellation.tex)及[图 2](figures/bridge-sweep.tex)均保留可编辑的 TikZ 源码，已译图内文字与图注。图 3 随末个源码模块处理。[文献](references.tex)完整保留 17 条原始著录并附中文题名。下表列出已译正文，行号取自英文源码。本文未计入全文篇数，也未收入合订本。
+英文 45 页，中文 38 页。包含八节正文、3 幅 TikZ 图及 17 条双语文献。
 
-| 节 | 译文源码 | 英文行号 |
-| --- | --- | --- |
-| 1 | [sections/introduction.tex](sections/introduction.tex) | 1–191 |
-| 2 | [sections/setup.tex](sections/setup.tex) | 1–127 |
-| 3 | [sections/cancellation.tex](sections/cancellation.tex) | 1–472 |
-| 4 | [sections/local-scarcity.tex](sections/local-scarcity.tex) | 1–553 |
-
-从第 5 节[《跨越快速桥的乘积估计》](../../original/0279/build/sections/bridge.tex)第 1 行及首段续译。其余模块见 [progress.json](../../progress.json) 的 `draft.pending`。仅作临时试编时，在仓库根目录运行以下命令。脚本在临时目录中补入未译的英文模块，核对标签和文献编号后清理试样。此目录暂不提供独立编译的成品。
+在本目录下以 TeX Live 2026、Fandol 字体连续运行四次以下命令。
 
 ~~~sh
-python -c "import sys,json;sys.path.insert(0,'tools');import check;check.check_draft(json.load(open('paper_updates/progress.json',encoding='utf-8')))"
+xelatex -no-shell-escape -interaction=nonstopmode -halt-on-error main.tex
+~~~
+
+返回仓库根目录，在新路径生成修补过 CMEX10 字符映射的 PDF，再执行中英文结构与引用核验。
+
+~~~sh
+python tools/cmex.py paper_updates/translated/0279/main.pdf paper_updates/runtime/279_zh.pdf
+python tools/check.py
 ~~~
 
 参见[校读与复核范围](../../qa/0279/notes.md)。

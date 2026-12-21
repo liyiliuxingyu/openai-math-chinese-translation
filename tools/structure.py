@@ -1826,6 +1826,8 @@ def standard_words(s):
         (r"\text{ for every sufficiently large }", r"\text{ 对每个充分大的 }"),
         (r"\text{ for all }", r"\text{ 对所有 }"),
         (r"\text{two rays}", r"\text{两条射线}"),
+        (r"^{\rm dyadic}", r"^{\text{二的幂}}"),
+        (r"\int_{\rm two\ rays}", r"\int_{\text{两条射线}}"),
         (r"\text{for every }", r"\text{对每个 }"),
         (r"\hbox{satisfies}", r"\hbox{满足}"),
         (r"\hbox{at every cosine zero.}", r"\hbox{在余弦函数的每个零点处成立。}"),
