@@ -1817,6 +1817,109 @@ def report_inputs(original, en):
     return parts
 
 
+def billiard_words(s):
+    """0281. Translate the annotations without normalizing any math or locators."""
+    s = caustic_words(s)
+    for en, zh in (
+        (r"\text{for all sufficiently large }", r"\text{对所有充分大的 }"),
+        (r"\text{for every fixed }", r"\text{对每个固定的 }"),
+        (r"\hbox{as an ordinary holomorphic germ at }t=0",
+         r"\hbox{作为 }t=0\hbox{ 处的普通全纯函数芽}"),
+        (r"\hbox{line angle}", r"\hbox{直线角}"),
+        (r"\hbox{constant}", r"\hbox{为常数}"),
+        (r"\text{ is in the parameter disk}", r"\text{ 在参数圆盘内}"),
+        (r"\text{arc minus chord}", r"\text{弧长减弦长}"),
+        (r"\text{if}", r"\text{若}"),
+        (r"\text{on the circle}", r"\text{在圆周上}"),
+        (r"\text{on those arcs and a collar}", r"\text{在上述弧及一个领形邻域上}"),
+        (r"\hbox{on }C_n", r"\hbox{在 }C_n\hbox{ 上}"),
+        (r"\hbox{or}", r"\hbox{或}"),
+        (r"\hbox{on the nonsteep collars}", r"\hbox{在非陡方向的领形邻域上}"),
+        (r"\hbox{and}", r"\hbox{且}"),
+        (r"\hbox{on }|\Im T'|<\eta_1", r"\hbox{在 }|\Im T'|<\eta_1"),
+        (r"\hbox{ and collars}", r"\hbox{ 及其领形邻域上}"),
+        (r"\text{disk-average}", r"\text{圆盘平均}"),
+        (r"\hbox{for almost every }", r"\hbox{对几乎所有 }"),
+        (r"\text{when }|t|\le r_{x,k}/2", r"\text{当 }|t|\le r_{x,k}/2\text{ 时}"),
+        (r"\text{for real }|t|\le c\,d_k/N(k)", r"\text{在实轴上，} |t|\le c\,d_k/N(k)"),
+        (r"\text{ real}", r"\text{ 为实数}"),
+        (r"\text{fixed tile}", r"\text{固定小块}"),
+        (r"\text{in }\nu_n\text{-probability}", r"\text{依 }\nu_n\text{ 概率}"),
+        (r"\text{ is convex as a function of }D", r"\text{ 是 }D\text{ 的凸函数}"),
+        (r"\text{ or }", r"\text{ 或 }"),
+        (r"\hbox{uniformly for }|h|\le P_j^{-1/2}",
+         r"\hbox{对 }|h|\le P_j^{-1/2}\hbox{ 一致成立}"),
+        (r"\text{ on the row }h_n+\ell_n\Im S", r"\text{ 在高度 }h_n+\ell_n\Im S\text{ 处的值}"),
+        (r"\hbox{harmonic}", r"\hbox{为调和函数}"),
+        (r"\hbox{down the cone}", r"\hbox{沿锥域向下}"),
+        (r"\hbox{for }|T|\le c_\eps D^{\lambda+\eps}",
+         r"\hbox{当 }|T|\le c_\eps D^{\lambda+\eps}\hbox{ 时}"),
+        (r"\text{ hits some }D_T\text{ before exiting }R",
+         r"\text{ 击中某个 }D_T\text{ 的时间早于离开 }R\text{ 的时间}"),
+        (r"\text{there}", r"\text{在该处}"),
+        (r"\text{on the concentric square }Q^*\text{ of side }9\rho",
+         r"\text{在同心正方形 }Q^*\text{ 上，边长为 }9\rho"),
+        (r"\text{on }B(c,10\rho)", r"\text{在 }B(c,10\rho)\text{ 上}"),
+        (r"\text{on }\gamma_j\cup\sigma_j^-\cup\sigma_j^+",
+         r"\text{在 }\gamma_j\cup\sigma_j^-\cup\sigma_j^+\text{ 上}"),
+        (r"\text{uniformly on }", r"\text{一致成立于 }"),
+        (r"\text{ odd}", r"\text{ 为奇数}"),
+        (r"\text{same side}", r"\text{同侧}"),
+        (r"\text{opposite side}", r"\text{异侧}"),
+        (r"\text{start}", r"\text{起点}"),
+        (r"\text{end}", r"\text{终点}"),
+        ("[Appendix~A]", "[附录~A]"),
+        ("[Chapters~II, IV and V]", "[第~II、IV、V 章]"),
+        ("[Chapter~10, Theorem~4, p.~239]", "[第~10 章，定理~4，第~239 页]"),
+        ("[Chapter~I, Lemma~1.2]", "[第~I 章，引理~1.2]"),
+        ("[Chapter~I, Theorem~5.3]", "[第~I 章，定理~5.3]"),
+        ("[Chapter~II, p.~91]", "[第~II 章，第~91 页]"),
+        ("[Theorem~3.7, p.~43]", "[定理~3.7，第~43 页]"),
+        ("[Theorem~6.1.1]", "[定理~6.1.1]"),
+        ("[Theorem~6.2.1]", "[定理~6.2.1]"),
+        ("{A full caustic collar}", "{完整的焦散线领形邻域}"),
+        ("{Reflection in line coordinates}", "{直线坐标下的反射}"),
+        ("{starting slab}", "{起始带}"),
+        (r"{steps $\pm t$}", r"{步长 $\pm t$}"),
+        ("with a fixed enlarged margin", "留出加宽的固定余量"),
+        ("{shape wall}", "{形状带边界}"),
+        ("{depth $", "{深度 $"),
+        (r"Reaching the row nearer the wall\\requires leaving the disk.",
+         r"要到达更靠近边界的水平线，\\必须离开圆盘。"),
+        ("{Robust radius $", "{稳健半径 $"),
+        ("quadratic-time cost", "二次时间代价"),
+        ("{target point}", "{目标点}"),
+        ("$ on the connecting paths", "$ 在连接路径上成立"),
+        ("$ and the chosen finite collection of far endpoint jets return unchanged.",
+         "$ 和选定的有限个远端点喷射均原样返回。"),
+    ):
+        s = s.replace(en, zh)
+    return s
+
+
+def billiard_rigidity(name, source, translation):
+    """0281. Match equations and references within each block and all six TikZ drawings."""
+    from limit_cycles import events
+    if name == "main.tex":
+        for key in (r"\newcommand", r"\DeclareMathOperator", r"\numberwithin", r"\AddToHook"):
+            if [s for s in source.splitlines() if s.startswith(key)] != [
+                    s for s in translation.splitlines() if s.startswith(key)]:
+                raise ValueError("Billiard rigidity macro, hook or counter differs")
+        return source
+    if not name.startswith(("sections/", "figures/")):
+        return source
+    source = billiard_words(source)
+    if TIKZ.findall(source) != TIKZ.findall(translation):
+        raise ValueError("Rigidity drawing or annotation differs")
+    if [events(t) for t in paragraphs(source)] != [events(t) for t in paragraphs(translation)]:
+        raise ValueError("Rigidity formula, reference or environment sequence differs")
+    for mark in (r"\emph{", r"\paragraph{", r"\subsection{", r"\item", r"\Needspace{"):
+        if [t.count(mark) for t in paragraphs(source)] != [
+                t.count(mark) for t in paragraphs(translation)]:
+            raise ValueError("Rigidity paragraph, list or emphasis differs")
+    return source
+
+
 def caustic_words(s):
     """0280. Match the printed hypotheses, citation locators and envelope diagram."""
     for en, zh in (
@@ -2175,6 +2278,11 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"sections/01-introduction.tex", "sections/11-sign-test.tex", "figures/mesh.tex"} <= en:
+            try:
+                a = billiard_rigidity(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"sections/caustics.tex", "sections/joint.tex", "figures/phase-to-caustic.tex"} <= en:
             try:
                 a = caustic_collar(name, a, b)
