@@ -522,6 +522,143 @@ def grid_contacts():
     return count
 
 
+def odd_cycles():
+    """只以有限组正权重检验奇圈上的代数式，不从这些数据构造台球桌。"""
+    from math import prod
+
+    def det(matrix):
+        a = [row[:] for row in matrix]
+        value = Q(1)
+        for i in range(len(a)):
+            pivot = next((j for j in range(i, len(a)) if a[j][i]), None)
+            if pivot is None:
+                return Q(0)
+            if pivot != i:
+                a[i], a[pivot] = a[pivot], a[i]
+                value = -value
+            value *= a[i][i]
+            for j in range(i+1, len(a)):
+                if a[j][i]:
+                    r = a[j][i]/a[i][i]
+                    for k in range(i+1, len(a)):
+                        a[j][k] -= a[i][k]*r
+        return value
+
+    cycles = minors = matrices = 0
+    for n, seed in product((3, 5, 7), (1, 3)):
+        ell = [Q(i+seed, 1+i*i+seed) for i in range(n)]
+        w = [Q(2*i+seed+1, 1+(i+seed) % n) for i in range(n)]
+        gamma = [w[i]*w[(i+1) % n]/ell[i] for i in range(n)]
+        area = n/sum(1/g for g in gamma)
+        # 以 v_0=0 起算，核对两相邻端点的行列式与一周后 v 的增量。
+        v = [Q(0)]
+        for i in range(n):
+            j = (i+1) % n
+            v.append(w[j]*(v[-1]/w[i]+area/gamma[i]))
+            assert (w[i]*v[i+1]-v[i]*w[j])/ell[i] == area
+        assert v[n] == n*w[0]
+        m = [[Q(0)]*n for _ in range(n)]
+        for i in range(n):
+            for j, k in product((i, (i+1) % n), repeat=2):
+                m[j][k] += 1/ell[i]
+        assert det(m) == 4/prod(ell)
+        curvature = [sum(x*y for x, y in zip(row, w))/w[i] for i, row in enumerate(m)]
+        h = [row[:] for row in m]
+        for i in range(n):
+            h[i][i] -= curvature[i]
+            assert sum(x*y for x, y in zip(h[i], w)) == 0
+            assert h[i][i]*w[i]**2 == -gamma[i-1]-gamma[i]
+            assert h[i][(i+1) % n]*w[i]*w[(i+1) % n] == gamma[i]
+        assert det(h) == 0
+        for i in range(n):
+            keep = [k for k in range(n) if k != i]
+            cofactor = det([[h[j][k] for k in keep] for j in keep])
+            assert (-1)**(n-1)*area/n*prod(ell)*cofactor == w[i]**2
+            minors += 1
+        # 三种选择分别编码删除、实际曲率和曲率置零。
+        for state in product((0, 1, 2), repeat=n):
+            if all(s == 1 for s in state):
+                continue
+            keep = [i for i, s in enumerate(state) if s]
+            b = [[(h if state[i] == 1 else m)[i][j] for j in keep] for i in keep]
+            assert (-1)**state.count(1)*det(b) > 0
+            matrices += 1
+        cycles += 1
+    return cycles, minors, matrices
+
+
+def stopped_powers():
+    """关于初始幂次、空隙指数和改进幅度的有理数样本。"""
+    count = 0
+    for i, n in product(range(1, 25), (3, 5, 7, 19)):
+        rho = Q(i, 25)
+        rho1 = (rho+1)/2
+        gamma = (3+rho1)/4
+        eps1 = (1-rho1)/4
+        assert rho < rho1 < gamma < 1 and 1+rho1+eps1-gamma < gamma
+        sigma = (1+gamma)/2
+        for _ in range(4):
+            eps = (1-sigma)/4
+            assert sigma*(sigma+eps) < (sigma+sigma**2)/2 < sigma < sigma+eps < 1
+            eta = eps/(4*(n+1))
+            for j in range(n+1):
+                xi = sigma+eps/3+(2*j+1)*eta
+                assert sigma+eps/3 < xi < xi+eta/4 < xi+eta/2 < xi+eta < sigma+eps
+                count += 1
+            sigma = (sigma+sigma**2)/2
+    return count
+
+
+def tanaka_samples():
+    """只抽查离散 Tanaka 使用的凸余项。用有理上下界包住平方根。"""
+    from math import isqrt
+
+    def root(a):
+        den = 10**12
+        m = isqrt(a.numerator*den**2//a.denominator)
+        lo, hi = Q(m, den), Q(m+1, den)
+        assert lo*lo <= a < hi*hi
+        return lo, hi
+
+    count = 0
+    for h, i, j in product([Q(1, 2), Q(1), Q(7, 3)], range(-8, 9), range(-32, 33)):
+        x, y = h*i/8, h*j/8
+        if x == y:
+            continue
+        # 余项化为 sqrt(h²+y²) - (h²+xy)/sqrt(h²+x²)。
+        a, b = root(h*h+x*x)
+        c, _ = root(h*h+y*y)
+        t = h*h+x*y
+        lower = c-t/(a if t >= 0 else b)
+        assert lower >= Q(1, 24)/h*min((y-x)**2, h*h)
+        count += 1
+    return count
+
+
+def sign_scales():
+    """核对占用量、零点圆盘与末次首次击中所用的幂次。"""
+    alpha = Q(1, 100)
+    h0, R, V = 6*alpha, Q(1, 2)+10*alpha, 1+2*alpha
+    assert h0+max(h0, R, V/2) == Q(1, 2)+16*alpha < 1
+    assert 1+2*h0+V-2*R == 1-6*alpha < 1
+    assert 4*alpha-h0 < 0 and 1+6*alpha < Q(11, 10)
+    # 除 d 外，以下指数均以 h1 为单位。
+    robust, excluded = -Q(1, 4), -Q(1, 10)
+    assert robust-excluded == -Q(3, 20) and 2*excluded == -Q(1, 5)
+    assert -2-2*robust == -Q(3, 2)
+    u0, h2, h1 = alpha/8, alpha/4, alpha/2
+    assert 0 < u0 < Q(3, 2)*u0 < h2 == 2*u0 < h1 < 1
+    count = 0
+    for n in (3, 5, 7, 9, 15, 19):
+        m = 10*n+1
+        assert Q(n, m) < Q(1, 10)
+        powers = [Q(1, 2)*Q(alpha/16)**j for j in reversed(range(m))]
+        for a, b in zip(powers, powers[1:]):
+            assert 0 < a < b*alpha/8 < b < 1
+            count += 1
+    return count
+
+
 if __name__ == "__main__":
     print("中点、正弦核与驻值作用量系数", midpoint())
     print("Dirichlet 差分逆", mesh())
@@ -545,3 +682,7 @@ if __name__ == "__main__":
     print("带权抽样与水平平移", biased_moments())
     print("能量导数、二次项及单零点主部", limiting_energy())
     print("共边与共角的网格穿越", grid_contacts())
+    print("奇圈、余子式与修正矩阵", odd_cycles())
+    print("停止几何的指数空隙", stopped_powers())
+    print("离散 Tanaka 凸余项", tanaka_samples())
+    print("符号检验及候选指数间距", sign_scales())
