@@ -1388,6 +1388,27 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class BernoulliConvolution(unittest.TestCase):
+    def test_graph_and_locators(self):
+        from structure import bernoulli_convolution as compare
+        en = r"\begin{tikzpicture}\draw (a)--node {$-\sigma$} (c);\end{tikzpicture} \cite[Theorem~11]{H}"
+        zh = en.replace("Theorem", "定理")
+        compare("nonpisot.tex", en, zh)
+        for bad in (zh.replace("11", "1"), zh.replace("-", ""), zh.replace("(a)", "(z)")):
+            with self.assertRaises(ValueError):
+                compare("nonpisot.tex", en, bad)
+
+    def test_certificate(self):
+        from structure import bernoulli_convolution as compare
+        en = (r"\begin{tabular}{rr}1 & -1234\\\end{tabular}" "\n\n"
+              r"\begin{verbatim}repeat five times: value = [value*value]\end{verbatim}")
+        zh = en.replace("repeat five times:", "重复五次:")
+        compare("certificate.tex", en, zh)
+        for bad in (zh.replace("-1234", "1234"), zh.replace("五", "四"), zh.replace("*", "+")):
+            with self.assertRaises(ValueError):
+                compare("certificate.tex", en, bad)
+
+
 class PositiveVolume(unittest.TestCase):
     def test_switch(self):
         from structure import positive_volume
