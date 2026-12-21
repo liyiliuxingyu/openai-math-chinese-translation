@@ -451,6 +451,77 @@ def ancestor_kernel():
     return count
 
 
+def biased_moments():
+    """第 9.2 小节。只对正抽样密度的有限循环模型校验归一化与平移。"""
+    count = 0
+    for n in range(2, 14):
+        row = [Q((i-2)**2+abs(3*i-5), 7) for i in range(n)]
+        m02 = sum(row)/n
+        h = [v/m02 for v in row]
+        assert sum(h) == n and min(h) > 0
+        for level, s in product(range(1, 6), range(n)):
+            target = [Q((i-level)**2+abs(i+level), level) for i in range(n)]
+            # 第一场的平方与第二场的模都除以 m_x²。
+            avg = sum(h[i]*target[(i+s) % n]/(m02*h[i]) for i in range(n))/n
+            assert avg == sum(target)/(n*m02)
+            count += 1
+    return count
+
+
+def limiting_energy():
+    """逐项对照 J³g(wJ/2) 的 J 导数与二次项，另查单零点处的 Laurent 主部。"""
+    from math import factorial
+    for k in range(15):
+        # g(z)=3(sin z-z cos z)/z³。
+        gk = 3*(-1)**(k+1)*(Q(1, factorial(2*k+3))-Q(1, factorial(2*k+2)))
+        assert (3+2*k)*gk == 3*Q((-1)**k, factorial(2*k+1))
+        if k == 1:
+            assert gk == -Q(1, 10)
+            for m in range(-30, 31):
+                f = Q(m, 7)
+                da = f*f/120
+                assert 3*da+gk*(f/2)**2 == 0
+    for i, j in product(range(-15, 16), range(-8, 9)):
+        if not i:
+            continue
+        a, b = Q(i, 5), Q(j, 3)
+        # F=a t + b t³ + …，F⁻² 的 t⁻¹ 系数为零。
+        f2 = (a*a, 0, 2*a*b)
+        inv2 = (1/a**2, 0, -2*b/a**3)
+        assert [sum(f2[k]*inv2[n-k] for k in range(n+1)) for n in range(3)] == [1, 0, 0]
+        assert a*(-inv2[0]) == -1/a
+    return 15, 61, 510
+
+
+def grid_contacts():
+    """第 9.7 小节。好格只能共边，坏格也可共角。穷举小矩形的染色。"""
+    def crossing(w, h, colors, good):
+        choices = [i for i in range(w*h) if bool(colors & (1 << i)) == good]
+        def coord(i):
+            return i % w if good else i // w
+        reachable = {i for i in choices if coord(i) == 0}
+        todo = list(reachable)
+        while todo:
+            i = todo.pop()
+            if coord(i) == (w if good else h)-1:
+                return True
+            for j in choices:
+                if j in reachable:
+                    continue
+                x, y = abs(i % w-j % w), abs(i // w-j // w)
+                if (x+y if good else max(x, y)) == 1:
+                    reachable.add(j)
+                    todo.append(j)
+        return False
+
+    count = 0
+    for w, h in ((1, 1), (1, 4), (4, 1), (2, 2), (3, 3), (3, 4), (4, 3)):
+        for colors in range(1 << (w*h)):
+            assert crossing(w, h, colors, True) != crossing(w, h, colors, False)
+            count += 1
+    return count
+
+
 if __name__ == "__main__":
     print("中点、正弦核与驻值作用量系数", midpoint())
     print("Dirichlet 差分逆", mesh())
@@ -471,3 +542,6 @@ if __name__ == "__main__":
     print("倒数、模型 P 与逆函数级数", profile_series())
     print("自举、尾指数及角度预算", bootstrap_exponents())
     print("祖先核的平移估计", ancestor_kernel())
+    print("带权抽样与水平平移", biased_moments())
+    print("能量导数、二次项及单零点主部", limiting_energy())
+    print("共边与共角的网格穿越", grid_contacts())
