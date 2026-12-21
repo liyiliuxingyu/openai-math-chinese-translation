@@ -1388,6 +1388,28 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class BoundedPersistence(unittest.TestCase):
+    def test_active_at(self):
+        from structure import persistence_sections
+        name = "sections/03-dynamics.tex"
+        en = r"\[x\in B_h,\ \lambda\text{ active at }x\]"
+        zh = r"\[x\in B_h,\ \lambda\text{ 活动于 }x\]"
+        persistence_sections(name, en, zh)
+        for wrong in (zh.replace("活动于", "不活动于"), zh.replace("B_h", "B_H")):
+            with self.assertRaises(ValueError):
+                persistence_sections(name, en, wrong)
+
+    def test_preprint_locator(self):
+        from structure import persistence_sections
+        name = "sections/01-introduction.tex"
+        en = r"See \cite[Section~8, final remark, p.~81]{Craciun2026}."
+        zh = r"见 \cite[第~8 节末注，第~81 页]{Craciun2026}。"
+        persistence_sections(name, en, zh)
+        for bad in (zh.replace("81", "18"), zh.replace("2026", "2019")):
+            with self.assertRaises(ValueError):
+                persistence_sections(name, en, bad)
+
+
 class UniformPermanence(unittest.TestCase):
     def test_increase(self):
         from structure import uniform_permanence
