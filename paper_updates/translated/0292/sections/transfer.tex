@@ -1,0 +1,574 @@
+\section{从局部估计到逐点收敛}
+\label{sec:transfer}
+
+现在证明定理~\ref{thm:main} 可由定理~\ref{thm:local} 推出。本节不依赖于解析证明内部的记号。
+我们沿用文献~\cite[第~2--3 节]{V} 的转移方案，包括其中对有符号光滑剖面函数的使用。这里给出全部细节，
+既为了处理任意整数斜率，也为了区分两个假设各自的作用。局部估计给出每个可逆保概率测度系统上光滑平均的几乎处处收敛性，
+混合性则确定其极限。
+
+在本节中，\(b_0=0,b_1,b_2,b_3\) 始终为给定的本原斜率，\(S\) 为可逆保测度变换，\(e_j\) 为式~\eqref{eq:bezout} 中的整数。
+本节所有常数均可依赖于斜率。
+
+\subsection{光滑剖面函数与消去核}
+
+\begin{definition}[平均剖面函数]
+\label{def:tr-profile}
+ 所谓平均剖面函数，是指满足下列条件的实值函数 \(\varphi\in C_c^\infty(\R)\)：
+\begin{equation}
+ \int_\R\varphi=1,
+ \qquad \int_\R t^j\varphi(t)\,dt=0\quad(1\leq j\leq3),
+ \label{eq:tr-moments}
+\end{equation}
+ 并且存在 \(G\geq1\)，使得
+\begin{equation}
+ \|\varphi^{(n)}\|_\infty
+ \leq \bigl(G(n+2)\bigr)^{G(n+2)}\qquad(n\geq0).
+ \label{eq:tr-gevrey}
+\end{equation}
+ 记 \(\varphi_a(t)=a^{-1}\varphi(t/a)\)，其中 \(a>0\)。剖面函数必变号，
+因为质量为一的非负光滑函数的二阶矩非零。
+\end{definition}
+
+满足式~\eqref{eq:tr-gevrey} 中导数条件的函数类在固定的平移、伸缩、求导及有限线性组合下封闭。
+这个类包含质量为一的非负隆起函数 \(\rho\)，其支集包含在 \([-1,1]\) 中。为完整起见，将下列函数归一化：
+\[
+ \rho_0(t)=
+ \begin{cases}
+  \exp\bigl(-1/(1-t^2)\bigr),& |t|<1,\\
+  0,& |t|\geq1.
+ \end{cases}
+\]
+ 对 \(|t|<1\)，置 \(d=1-t^2\)。在半径为 \(cd\)、中心为 \(t\) 的复圆盘上，
+只要绝对常数 \(c>0\) 充分小，\((1-z^2)^{-1}\) 的实部至少为 \(c'/d\)。由 Cauchy 估计，
+\[
+ |\rho_0^{(n)}(t)|\leq n!(cd)^{-n}e^{-c'/d}.
+\]
+ 对每个 \(n\)，该式在端点处趋于零，
+且在 \(0<d\leq1\) 上的最大值至多为 \(C^{n+1}n!(n+1)^n\)。故按零延拓后所得函数光滑，
+且满足式~\eqref{eq:tr-gevrey}，只需将 \(G\) 增大。
+引理~\ref{lem:tr-density} 将构造任意接近区间示性函数的平均剖面函数。
+
+固定一个剖面函数 \(\varphi\)，置
+\begin{equation}
+ \psi=\varphi_2-\varphi,
+ \qquad
+ \Delta_k(t)=\varphi_{2^{k+1}}(t)-\varphi_{2^k}(t)
+            =2^{-k}\psi(2^{-k}t).
+ \label{eq:tr-difference}
+\end{equation}
+
+\begin{lemma}[尺度差的实现]
+\label{lem:tr-kernel}
+ 存在二进整数 \(D\geq1\)、常数 \(C_0\geq1\) 和实值函数 \(\mathcal W\in C_c^\infty(\R^2)\)，
+它们仅依赖于 \(\varphi\) 和斜率，且具有下述性质。给定区间 \(I\)，
+设其长度为 \(r=D2^k\)、中点为 \(m_I\)，则核
+\[
+ w_I(x,t)=\mathcal W\left(\frac{x-m_I}{r},\frac{t}{r}\right)
+\]
+ 对定理~\ref{thm:local} 而言是容许的，其中内部余量为 \(\delta_0=1/8\)，导数常数为 \(C_0\)。此外，
+\begin{equation}
+ \frac1r\int_\R\mathcal W(z,t/r)\,dz=\Delta_k(t)
+ \qquad(t\in\R).
+ \label{eq:tr-kernel-integral}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 函数 \(\psi\) 的零至三阶矩均为零。事实上，
+它的 \(j\) 阶矩为 \((2^j-1)\int t^j\varphi(t)\,dt\)。
+取 \(B\geq1\) 使得 \(\operatorname{supp}\psi\subseteq[-B,B]\)，并定义
+\[
+ g(t)=\frac16\int_{-\infty}^t(t-v)^3\psi(v)\,dv.
+\]
+ 当 \(t>B\) 时，展开三次式并利用四个矩均为零这一事实即知 \(g(t)=0\)。它在 \(t<-B\) 时也为零。
+因此 \(g\in C_c^\infty(\R)\)，\(g^{(4)}=\psi\)，
+且 \(g\) 满足式~\eqref{eq:tr-gevrey}，其中的常数可能需要增大。事实上，
+对 \([-B,B]\) 积分即可得到前四阶导数的界，其后的各阶导数都是 \(\psi\) 的导数。
+
+用前面构造的隆起函数取 \(u(z)=8\rho(8z)\)。选取二进整数 \(D>4B\max_j|b_j|\)，并令
+\[
+ F(z,\sigma)=u(z)D^{-3}g(D\sigma),\qquad
+ L_j=\partial_\sigma-b_j\partial_z,\qquad
+ \mathcal W=\prod_{j=0}^3L_jF.
+\]
+ 这些常系数算子两两可交换。在 \(\mathcal W\) 的支集上，
+\[
+ |z+b_j\sigma|\leq\frac18+\frac{|b_j|B}{D}<\frac38.
+\]
+ 因此，重新定标后，每个 \(x+b_jt\) 都落在 \(I\) 内，到两个端点的距离均大于 \(r/8\)。
+置 \(G_j=\prod_{i\ne j}L_iF\)。链式法则给出
+\[
+ w_I(v-b_jt,t)
+ =r\frac{d}{dt}
+   G_j\left(\frac{v-b_jt-m_I}{r},\frac{t}{r}\right).
+\]
+ 被求导函数关于 \(t\) 有紧支集，因而该导数的积分为零。这就证明了沿四个方向的直线消去性。
+乘积法则及式~\eqref{eq:tr-gevrey} 给出所需的导数界，
+其中固定的 \(D,b_j\) 均吸收到 \(C_0\) 中。
+
+最后，对 \(z\) 积分就消去了 \(\prod_jL_jF\) 中含 \(z\) 导数的所有项。由于 \(\int u=1\)，
+\[
+ \int_\R\mathcal W(z,\sigma)\,dz=Dg^{(4)}(D\sigma)=D\psi(D\sigma).
+\]
+ 除以 \(r=D2^k\) 即得式~\eqref{eq:tr-kernel-integral}。
+\end{proof}
+
+我们用 \(\mathcal V_B\) 表示第~\ref{sec:local} 节中衡量块内大小和变差的量。
+块的端点始终是确定性的，输入的值可以依赖于空间变量。
+
+\begin{lemma}[实直线上的检验]
+\label{lem:tr-real}
+ 设 \(0\leq k_-\leq k_+\)，
+将 \(\{k_-,\ldots,k_+\}\) 划分为 \(w\) 个非空的连续块。
+设有界 Borel 函数 \(h_1,h_2,h_3\) 和 \(h_{0,k}\) 的支集都包含在同一个长度为 \(L>0\) 的区间中，\(|h_j|\leq1\) 对 \(1\leq j\leq3\) 成立，
+且 \(\mathcal V_{B_0}(h_0)\leq w^{-1/2}\) 在每个块 \(B_0\) 上成立。则
+\begin{equation}
+ \left|\sum_{k=k_-}^{k_+}\int_{\R^2}
+ h_{0,k}(x)\prod_{j=1}^3h_j(x+b_jt)\Delta_k(t)\,dx\,dt\right|
+ \leq C_{\varphi,b}(L+D2^{k_+}).
+ \label{eq:tr-real}
+\end{equation}
+ 常数与尺度范围、划分和输入无关。
+\end{lemma}
+
+\begin{proof}
+ 置 \(r_k=D2^k\) 及 \(R=r_{k_+}\)。对 \(0\leq a<R\)，使用平移二进格
+\[
+ \mathcal D_a
+ =\{[a+m2^q,a+(m+1)2^q):m,q\in\Z\}.
+\]
+ 在尺度 \(r_k\) 上，使用引理~\ref{lem:tr-kernel} 中的核。
+只有与公共支集所在区间相交的长度为 \(R\) 的根才可能有贡献，因为在核的支集上，第零个坐标属于该核对应的区间。
+这些根的总长度至多为 \(L+2R\)。
+
+将所有输入限制到每个这样的根上。这不会改变任何局部型，因为在相应核的支集上，四个坐标都属于参与求和的区间。在对应的有根树中，
+深度为 \(s=k_+-k\)。反转尺度次序保持块内的大小和变差不变。因此，
+第零个位置满足定理~\ref{thm:local} 的调度假设，三个固定位置也都满足该假设，各用一个块即可。
+对各根将该定理给出的估计相加，得到
+\begin{equation}
+ \left|\sum_{k=k_-}^{k_+}
+    \sum_{\substack{I\in\mathcal D_a\\|I|=r_k}}
+    r_k H_I(h_{0,k},h_1,h_2,h_3)\right|
+ \leq C_{b,1/8,C_0}(L+2R).
+ \label{eq:tr-root-sum}
+\end{equation}
+ 对 \(r=r_k\)，下式中的和具有周期 \(r\)，这里以 \(a\) 为变量。由于 \(r\) 整除 \(R\)，将一个周期的积分展开就得到
+\begin{align*}
+ \frac1R\int_0^R
+  \sum_{\substack{I\in\mathcal D_a\\|I|=r}}r^{-1}w_I(x,t)\,da
+ &=\frac1r\int_0^r\sum_{m\in\Z}r^{-1}
+   \mathcal W\left(\frac{x-a-(m+1/2)r}{r},\frac tr\right)\,da\\
+ &=\frac1r\int_\R\mathcal W(z,t/r)\,dz
+ =\Delta_k(t).
+\end{align*}
+ 由于 \(rH_I\) 是以 \(r^{-1}w_I\) 为核的积分，
+将式~\eqref{eq:tr-root-sum} 关于 \(a\) 取平均，就得到式~\eqref{eq:tr-real}。
+所有积分和求和次序的交换都只涉及有限多个尺度、有界支集及个数有一致有限上界的相关区间。
+\end{proof}
+
+\subsection{整数序列与有限轨道段}
+
+下一步正是本原性发挥作用之处。我们并不假设存在差为一的一对斜率。
+
+\begin{lemma}[整数序列检验]
+\label{lem:tr-integer}
+ 在引理~\ref{lem:tr-real} 的尺度与块的假设下，
+改令 \(h_1,h_2,h_3\) 及 \(h_{0,k}\) 为 \(\Z\) 上的序列，
+支集都包含在同一个基数为 \(L\geq1\) 的整数区间内。假设同样的逐点大小界及块内变差界成立。则
+\begin{equation}
+ \left|\sum_{k=k_-}^{k_+}\sum_{m,n\in\Z}
+ h_{0,k}(m)\prod_{j=1}^3h_j(m+b_jn)\Delta_k(n)\right|
+ \leq C'_{\varphi,b}(L+D2^{k_+}).
+ \label{eq:tr-integer}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 记 \(E_b=\sum_j|e_j|\)，并固定充分小的 \(0<\rho<1/4\)，使得
+\begin{equation}
+ \rho\bigl(2+\max_j|b_j|E_b\bigr)<1.
+ \label{eq:tr-radius}
+\end{equation}
+ 在各半开区间 \([m-\rho,m+\rho)\) 上取序列在区间中心的值，其他各处取零。
+所得 Borel 函数满足相同的大小界和变差界，
+它们的实支集同处于一个长度至多为 \(L-1+2\rho\leq L\) 的区间中。
+
+设一个构型落在四个这样的区间内，区间的整数中心为 \(p_j\)。记 \(\delta_j=x+b_jt-p_j\)，
+则除去零测的边界后有 \(|\delta_j|<\rho\)。令
+\[
+ m=p_0,\qquad n=\sum_je_jp_j,\qquad
+ \xi=x-m,\qquad\eta=t-n.
+\]
+ 由式~\eqref{eq:bezout}，有 \(\eta=\sum_je_j\delta_j\)。因此
+\[
+ |p_j-(m+b_jn)|
+ \leq |\delta_j|+|\xi|+|b_j\eta|
+ <\rho(2+|b_j|E_b)<1.
+\]
+ 绝对值内的表达式是整数，所以在全部四个位置上都有 \(p_j=m+b_jn\)。反过来，除去边界，一个构型落在以上述整数为中心的区间内当且仅当
+\[
+ (\xi,\eta)\in P_\rho
+ :=\{(\xi,\eta)\in\R^2:|\xi+b_j\eta|<\rho\ (0\leq j\leq3)\},
+\]
+ 这个多边形的面积 \(A_\rho\) 为正且有限。事实上，它包含零的一个邻域，且由于两个互异的坐标线性型线性无关，它是有界的。
+互异的整数对 \((m,n)\) 给出的区域除边界外互不相交，这是因为中心唯一且式~\eqref{eq:bezout} 成立。
+在 \(P_\rho\) 上，有 \(|\eta|\leq\rho E_b\)。
+
+由此可见，尺度 \(k\) 上的实直线积分恰为
+\[
+ I_k=\sum_{m,n\in\Z}h_{0,k}(m)\prod_{j=1}^3h_j(m+b_jn)
+       \int_{P_\rho}\Delta_k(n+\eta)\,d\xi\,d\eta.
+\]
+ 记 \(D_k\) 为尺度 \(k\) 上式~\eqref{eq:tr-integer} 中的离散和。
+利用导数界 \(\|\Delta_k'\|_\infty=2^{-2k}\|\psi'\|_\infty\)，得到
+\[
+ |\Delta_k(n+\eta)-\Delta_k(n)|
+ \leq \rho E_b\|\psi'\|_\infty2^{-2k}.
+\]
+ 若此差不为零，则 \(|n|\leq B2^k+\rho E_b\)。由于 \(k\geq0\)，
+有 \(O_{\varphi,b}(2^k)\) 个这样的整数 \(n\)，而至多有 \(L\) 个整数 \(m\) 有贡献。
+每个系数乘积的绝对值都至多为一。因此
+\[
+ |I_k-A_\rho D_k|\leq A_\rho C_{\varphi,b}L2^{-k}.
+\]
+ 对 \(k\) 求和，利用 \(\sum_{k\geq0}2^{-k}=2\)，
+并对这样构造的输入应用引理~\ref{lem:tr-real}。
+除以 \(A_\rho>0\) 即证得式~\eqref{eq:tr-integer}。
+\end{proof}
+
+对概率空间上满足 \(|f_j|\leq1\) 的可测函数，令
+\begin{equation}
+ F_n(x)=\prod_{j=1}^3f_j(S^{b_jn}x),\qquad
+ V_k^\varphi(x)=\sum_{n\in\Z}\varphi_{2^k}(n)F_n(x)
+ \quad(k\geq0).
+ \label{eq:tr-orbit-averages}
+\end{equation}
+ 所有和都是有限和。若 \(\operatorname{supp}\varphi\subseteq[-B_\varphi,B_\varphi]\)，
+其中 \(B_\varphi\geq1\)，则
+\begin{equation}
+ |V_k^\varphi(x)|\leq(2B_\varphi+1)\|\varphi\|_\infty.
+ \label{eq:tr-uniform}
+\end{equation}
+
+\begin{proposition}[有限轨道振荡]
+\label{prop:tr-oscillation}
+ 对每个确定性的列表 \(0\leq k_1<\cdots<k_{w+1}\)，有
+\begin{equation}
+ \sum_{i=1}^w\int_X
+ \max_{k_i\leq\ell\leq k_{i+1}}
+       |V_\ell^\varphi-V_{k_i}^\varphi|\,d\mu
+ \leq C''_{\varphi,b}\sqrt w.
+ \label{eq:tr-oscillation}
+\end{equation}
+ 该结论在每个可逆保概率测度系统上都成立，常数与该系统、函数和端点均无关。
+\end{proposition}
+
+\begin{proof}
+ 先取绝对值以一为界的序列 \(h_j\)，其支集包含在整数区间 \(\mathcal K\) 中，区间的基数为 \(L\)。令
+\[
+ \mathsf V_k(m)=\sum_n\varphi_{2^k}(n)
+                   \prod_{j=1}^3h_j(m+b_jn).
+\]
+ 让 \(m\) 取遍一个子集 \(\mathcal E\subseteq\mathcal K\)。
+令 \(\ell_i(m)\) 为使 \(|\mathsf V_\ell(m)-\mathsf V_{k_i}(m)|\) 在有限范围 \(k_i\leq\ell\leq k_{i+1}\) 内达到最大值的最小下标。
+记 \(d_i(m)=\mathsf V_{\ell_i(m)}(m)-\mathsf V_{k_i}(m)\)。
+取 \(\alpha_i(m)=\overline{d_i(m)}/|d_i(m)|\)（当 \(d_i(m)\ne0\) 时），
+其余情形取零。在块 \(k_i\leq k<k_{i+1}\) 内，置
+\[
+ h_{0,k}(m)=
+ \begin{cases}
+  \alpha_i(m)/(4\sqrt w),&m\in\mathcal E, k<\ell_i(m),\\
+  0,&\text{其他情形}.
+ \end{cases}
+\]
+ 在每个块上，该序列的大小至多为 \((4\sqrt w)^{-1}\)，并且至多发生一次这样大小的跳跃。
+因而它在块内的大小与变差之和至多为 \(w^{-1/2}\)。尽管前缀和相位依赖于 \(m\)，块的端点仍是确定性的。
+
+利用恒等式 \(\Delta_k=\varphi_{2^{k+1}}-\varphi_{2^k}\) 作望远镜求和，
+故由引理~\ref{lem:tr-integer} 得到
+\begin{equation}
+ \sum_{m\in\mathcal E}\sum_{i=1}^w
+  \max_{k_i\leq\ell\leq k_{i+1}}
+       |\mathsf V_\ell(m)-\mathsf V_{k_i}(m)|
+ \leq4C'_{\varphi,b}\sqrt w\,(L+D2^{k_{w+1}}).
+ \label{eq:tr-sequence-oscillation}
+\end{equation}
+ 事实上，该引理所检验的和恰好是这里非负的左端的 \((4\sqrt w)^{-1}\) 倍，
+因为 \(\alpha_i(m)d_i(m)=|d_i(m)|\)。
+
+现在使用有限轨道段，这是 Calder\'on 转移原理~\cite{Calderon} 的初等形式。固定各端点，并选取整数
+\[
+ Q\geq B_\varphi\max_j|b_j|\,2^{k_{w+1}}.
+\]
+ 对每个 \(M\geq1\) 和 \(x\in X\)，使用序列
+\[
+ h_{j,x}(r)=
+ \begin{cases}
+  f_j(S^rx),&1-Q\leq r\leq M+Q,\\
+  0,&\text{其他情形}.
+ \end{cases}
+\]
+ 它们的公共支集的基数为 \(M+2Q\)。对 \(1\leq m\leq M\) 及端点列表中的所有尺度，平均中的项都未被截去，
+所以 \(\mathsf V_k(m)=V_k^\varphi(S^mx)\)。
+应用式~\eqref{eq:tr-sequence-oscillation}，
+其中取 \(\mathcal E=\{1,\ldots,M\}\)，关于 \(x\) 积分，并利用 \(S^m\) 下的不变性，
+得到
+\[
+ M\sum_{i=1}^w\int_X
+  \max_{k_i\leq\ell\leq k_{i+1}}
+       |V_\ell^\varphi-V_{k_i}^\varphi|\,d\mu
+ \leq4C'_{\varphi,b}\sqrt w\,(M+2Q+D2^{k_{w+1}}).
+\]
+ 式中的最大值是可测的有限族的最大值。除以 \(M\) 并令 \(M\to\infty\)，在此过程中各端点保持固定，
+因而 \(Q\) 也保持固定。这就证明了式~\eqref{eq:tr-oscillation}。
+\end{proof}
+
+\begin{lemma}[振荡推出收敛]
+\label{lem:tr-cauchy}
+ 设 \((Z_k)_{k\geq0}\) 为概率空间上一致有界的可测复值函数序列。
+假设对每组确定性的 \(0\leq k_1<\cdots<k_{w+1}\)，都有
+\[
+ \sum_{i=1}^w\int_X
+  \max_{k_i\leq\ell\leq k_{i+1}}|Z_\ell-Z_{k_i}|\,d\mu
+ \leq C\sqrt w.
+\]
+ 则 \(Z_k\) 在一个补集为零测集的可测集上收敛。
+\end{lemma}
+
+\begin{proof}
+ 我们给出标准的有限块论证，可与文献~\cite{Bourgain,JKRW} 中的振荡方法比较。可测函数
+\[
+ \omega(x)=\lim_{K\to\infty}\sup_{p,q\geq K}|Z_p(x)-Z_q(x)|
+\]
+ 恰好在序列为 Cauchy 序列的点处为零。若其取正值的集合有正测度，
+则存在 \(\delta>0\) 及 \(E=\{\omega>2\delta\}\)，满足 \(\mu(E)=d>0\)。
+对每个 \(K\)，
+\[
+ \sup_{\ell\geq K}|Z_\ell-Z_K|
+ \geq\tfrac12\omega>\delta\quad\text{在 }E\text{ 上}.
+\]
+ 由这些有限最大值的单调收敛性，存在确定性的 \(L>K\) 使得 \(\int\max_{K\leq\ell\leq L}|Z_\ell-Z_K|\,d\mu\geq\delta d/2\)。
+从 \(k_1=0\) 开始，依此方法逐次选取端点。假设中的估计将给出 \(w\delta d/2\leq C\sqrt w\)，
+且对每个 \(w\) 都成立，矛盾。因此 \(\omega=0\) 几乎处处成立，由 \(\C\) 的完备性即得结论。
+\end{proof}
+
+命题~\ref{prop:tr-oscillation}、式~\eqref{eq:tr-uniform} 和引理~\ref{lem:tr-cauchy} 已经给出 \(V_k^\varphi\) 的几乎处处收敛性。
+到目前为止还没有用到混合性。
+
+\subsection{利用混合性确定极限}
+
+我们给出范数论证，以明确说明它适用于任意互异的非零斜率及时间的正负两个方向。利用简单函数作一致逼近，
+由 \(S\) 的集合混合性假设可知，对有界可测函数 \(g,h\)，有
+\begin{equation}
+ \int_Xg\,(h\circ S^m)\,d\mu
+ \longrightarrow\left(\int_Xg\,d\mu\right)
+                 \left(\int_Xh\,d\mu\right)
+ \quad(|m|\to\infty).
+ \label{eq:tr-functional-mixing}
+\end{equation}
+
+\begin{lemma}[Hilbert 空间中的 van der Corput 判别法]
+\label{lem:tr-vdc}
+ 设 \((u_n)_{n\geq1}\) 是复 Hilbert 空间中的有界向量列，内积关于第一个变量线性。若极限
+\[
+ \gamma_h=\lim_{N\to\infty}\frac1N
+            \sum_{n=1}^{N-h}\langle u_{n+h},u_n\rangle
+\]
+ 对每个 \(h\geq1\) 都存在，并且当 \(h\to\infty\) 时趋于零，
+则 \(N^{-1}\sum_{n=1}^Nu_n\to0\) 在范数意义下成立。
+\end{lemma}
+
+\begin{proof}
+ 我们写出该判别法所依据的有限估计，可参看文献~\cite[引理~D.1]{HostKra}。
+将 \(u_n\) 在 \(\{1,\ldots,N\}\) 外按零延拓。由恒等式
+\[
+ H\sum_{n=1}^Nu_n
+ =\sum_{m=1}^{N+H-1}\sum_{j=0}^{H-1}u_{m-j}
+\]
+ 与 Cauchy 不等式可得
+\begin{align*}
+ \left\|\frac1N\sum_{n=1}^Nu_n\right\|^2
+ \leq\frac{N+H-1}{N^2H^2}\bigg(&H\sum_{n=1}^N\|u_n\|^2\\
+ &+2\sum_{h=1}^{H-1}(H-h)
+      \operatorname{Re}\sum_{n=1}^{N-h}\langle u_{n+h},u_n\rangle
+ \bigg).
+\end{align*}
+ 若 \(\|u_n\|\leq M\)，则先令 \(N\to\infty\)，保持 \(H\) 固定，得到
+\[
+ \limsup_N\left\|\frac1N\sum_{n=1}^Nu_n\right\|^2
+ \leq\frac{M^2}{H}+\frac2H\sum_{h=1}^{H-1}|\gamma_h|.
+\]
+ 当 \(H\) 趋于无穷时，右端趋于零，因为 \((|\gamma_h|)\) 的 Cesàro 平均趋于零。
+\end{proof}
+
+\begin{lemma}[互异斜率下的范数收敛]
+\label{lem:tr-norm}
+ 若 \(S\) 是混合的，\(a_1,\ldots,a_r\) 为互异的非零整数，且 \(g_1,\ldots,g_r\) 为有界可测函数，则
+\begin{equation}
+ \frac1N\sum_{n=1}^N\prod_{j=1}^rg_j\circ S^{a_jn}
+ \longrightarrow\prod_{j=1}^r\int_Xg_j\,d\mu
+ \quad\text{在 }L^2(\mu)\text{ 中}.
+ \label{eq:tr-norm}
+\end{equation}
+ 因此，取 \(F_n\) 如式~\eqref{eq:tr-orbit-averages} 所定义，
+并令 \(p=\prod_{j=1}^3\int_Xf_j\,d\mu\)，
+则每个积分为一的 \(\chi\in C_c^1(\R)\) 都满足
+\begin{equation}
+ \sum_{n\in\Z}a^{-1}\chi(n/a)F_n\longrightarrow p
+ \quad\text{在 }L^2(\mu)\text{ 中},\qquad a\to\infty.
+ \label{eq:tr-weighted-norm}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 记 \(U^mf=f\circ S^m\)。这些算子在 \(L^2(\mu)\) 上是酉算子，
+这里内积为 \(\langle f,g\rangle=\int f\overline g\,d\mu\)。
+我们对 \(r\) 作归纳，从空积 \(r=0\) 开始。先假设 \(g_j\) 中有一个的均值为零。置
+\[
+ u_n=\prod_{j=1}^rU^{a_jn}g_j,
+ \qquad q_{j,h}=(U^{a_jh}g_j)\overline{g_j}.
+\]
+ 由不变性，
+\[
+ \langle u_{n+h},u_n\rangle
+ =\int_Xq_{1,h}\prod_{j=2}^rU^{(a_j-a_1)n}q_{j,h}\,d\mu.
+\]
+ 对固定的 \(h\)，归纳假设适用于互异的非零斜率 \(a_j-a_1\)，\(2\leq j\leq r\)。因此该相关量的平均趋于
+\[
+ \gamma_h=\prod_{j=1}^r\int_Xq_{j,h}\,d\mu.
+\]
+ 在这里，去掉最后 \(h\) 项并除以 \(N\) 而非 \(N-h\) 不会改变极限。
+由式~\eqref{eq:tr-functional-mixing}，
+第 \(j\) 个因子趋于 \(|\int g_j\,d\mu|^2\)，其中 \(h\to\infty\)。至少有一个极限为零，
+故 \(\gamma_h\to0\)。由引理~\ref{lem:tr-vdc} 即得中心化情形下的式~\eqref{eq:tr-norm}。
+对于一般的输入，将每个 \(g_j\) 写成其均值与一个零均值函数之和并展开。常数项就是所断言的极限，
+而其他每一项都含有一个已中心化的因子，所以可以应用中心化的情形。归纳至此完成。归纳中仅用到固定的 \(h\)，
+无须对 \(h\) 一致的估计。
+
+将式~\eqref{eq:tr-norm} 用于 \(b_j\) 和 \(-b_j\)。考虑部分和
+\[
+ R_N^\pm=\sum_{n=1}^N(F_{\pm n}-p)
+ \quad\text{满足}\quad \|R_N^\pm\|_2=o(N).
+\]
+ 取 \(B\geq1\)，使得以零为中心、以此数为半径的闭区间包含 \(\chi\) 的支集，
+并置 \(M_a=\lfloor Ba\rfloor+1\)、\(w_n^\pm=a^{-1}\chi(\pm n/a)\)。
+则 \(w_{M_a}^\pm=0\)，由分部求和得到
+\[
+ \sum_{n=1}^{M_a}w_n^\pm(F_{\pm n}-p)
+ =\sum_{n=1}^{M_a-1}(w_n^\pm-w_{n+1}^\pm)R_n^\pm.
+\]
+ 其范数至多为 \(a^{-2}\|\chi'\|_\infty\sum_{n<M_a}\|R_n^\pm\|_2=o(1)\)。
+为说明最后一个等式，在固定的 \(N_0\) 处拆分求和，
+并用估计 \(\|R_n^\pm\|_2\leq\epsilon n\)，它在超过 \(N_0\) 后成立。
+尾部为 \(O_B(\epsilon)\)，有限的起始部分则趋于零。
+与 \(n=0\) 对应的项的范数为 \(O(a^{-1})\)，
+而 Riemann 和 \(a^{-1}\sum_n\chi(n/a)\) 趋于一。
+将正负两部分以及零项相加就证明了式~\eqref{eq:tr-weighted-norm}。
+\end{proof}
+
+对每个平均剖面函数，引理~\ref{lem:tr-norm} 给出 \(V_k^\varphi\to p\) 在 \(L^2\) 中成立。
+因此其几乎处处极限为 \(p\)。更明确地说，若 \(E_\varphi\) 是补集为零测集的可测收敛集，则由 Fatou 引理，
+\[
+ \int_{E_\varphi}|\lim_kV_k^\varphi-p|^2\,d\mu
+ \leq\liminf_k\|V_k^\varphi-p\|_2^2=0.
+\]
+
+\subsection{去掉光滑权}
+
+矩的限制未必会妨碍 \(L^1\) 中的逼近。
+以下取自文献~\cite[引理~2.8]{V} 的校正方法将少量有符号的质量移至一个大尺度上。
+我们既不声称也不需要对支集或导数常数有一致控制。
+
+\begin{lemma}[用剖面函数逼近区间示性函数]
+\label{lem:tr-density}
+ 对每个 \(c\in[1,2]\) 及每个 \(\epsilon>0\)，存在平均剖面函数 \(\varphi\) 满足
+\[
+ \|\varphi-h_c\|_{L^1(\R)}<\epsilon,
+ \qquad h_c=c^{-1}\mathbf1_{(0,c]}.
+\]
+\end{lemma}
+
+\begin{proof}
+ 令 \(\rho\) 为上面构造的质量为一的隆起函数，
+置 \(\rho_\delta(t)=\delta^{-1}\rho(t/\delta)\)。
+若 \(\delta>0\) 充分小，则实值光滑函数 \(v=h_c*\rho_\delta\) 的质量为一，
+且 \(\|v-h_c\|_1<\epsilon/2\)。事实上，
+\[
+ \|h_c(\,\cdot-s)-h_c\|_1=2\min(|s|,c)/c,
+\]
+ 对此恒等式以 \(\rho_\delta\) 为权取平均即证得断言。
+此外，\(\|v^{(n)}\|_\infty\leq\delta^{-n-1}\|\rho^{(n)}\|_\infty\)，
+所以 \(v\) 满足式~\eqref{eq:tr-gevrey}。固定 \(v\)，
+并记 \(m_j=\int t^jv(t)\,dt\)，其中 \(1\leq j\leq3\)。
+
+选取四个互异的实数 \(z_0,z_1,z_2,z_3\)，定义
+\[
+ P_j(z)=\int_\R(z+u)^j\rho(u)\,du,
+ \qquad \rho_{i,A}(t)=A^{-1}\rho(t/A-z_i)
+ \quad(A\geq1).
+\]
+ 对 \(j\) 阶矩而言，\(\rho_{i,A}\) 的矩为 \(A^jP_j(z_i)\)。
+由于 \(P_j\) 是首一的 \(j\) 次多项式，
+固定矩阵 \(\mathsf M=(P_j(z_i))_{j,i=0}^3\) 可由 Vandermonde 矩阵 \((z_i^j)_{j,i=0}^3\) 经过可逆三角变换得到。
+解方程
+\[
+ \mathsf M\beta=(0,-m_1/A,-m_2/A^2,-m_3/A^3)^{\mathsf T}.
+\]
+ 逆矩阵是固定的，故 \(\sum_i|\beta_i|=O_v(A^{-1})\)。因此
+\[
+ \varphi=v+\sum_{i=0}^3\beta_i\rho_{i,A}
+\]
+ 的质量为一，其一至三阶矩都严格为零，而且引入的 \(L^1\) 误差为 \(O_v(A^{-1})\)。
+取 \(A\) 充分大使该误差小于 \(\epsilon/2\)。
+有限次相加及固定的伸缩保持式~\eqref{eq:tr-gevrey} 成立，故该紧支集实值函数就是所需的剖面函数。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:main} 的证明（续完）] 仍设 \(|f_j|\leq1\)，记
+\[
+ A_N(x)=\frac1N\sum_{n=1}^NF_n(x),
+ \qquad p=\prod_{j=1}^3\int_Xf_j\,d\mu.
+\]
+ 对每个有理数 \(c\in[1,2]\) 与整数 \(h\geq1\)，
+选取平均剖面函数 \(\varphi_{c,h}\) 使得 \(\|h_c-\varphi_{c,h}\|_1<2^{-h}\)。
+由前面的结果，存在补集为零测集的可测集，在该集合上 \(V_k^{\varphi_{c,h}}\to p\)。
+对上述可数族取这些集合的交，得到满测集 \(E\)。
+
+对 \(N_k=\lfloor c2^k\rfloor\)，由 \(h_c\) 的端点选取可得如下精确恒等式：
+\[
+ 2^{-k}\sum_{n\in\Z}h_c(n/2^k)F_n(x)
+ =\frac{N_k}{c2^k}A_{N_k}(x).
+\]
+ 由于 \(|F_n|\leq1\)，对每个剖面函数 \(\varphi\)，都有
+\begin{equation}
+ |A_{N_k}(x)-V_k^\varphi(x)|
+ \leq\frac1{c2^k}
+      +2^{-k}\sum_{n\in\Z}|h_c(n/2^k)-\varphi(n/2^k)|.
+ \label{eq:tr-approximation}
+\end{equation}
+ 第二项趋于 \(\|h_c-\varphi\|_1\)，因为其求和项是有界且有紧支集的 Riemann 可积函数，
+可能的间断点只有 \(0,c\)。将式~\eqref{eq:tr-approximation} 用于 \(\varphi_{c,h}\)，
+再令 \(h\to\infty\)。对每个 \(x\in E\)，有
+\begin{equation}
+ A_{\lfloor c2^k\rfloor}(x)\longrightarrow p
+ \quad\text{对每个有理数 }c\in[1,2].
+ \label{eq:tr-rational-scales}
+\end{equation}
+
+固定整数 \(s\geq1\)，使用有限有理网格 \(c_i=1+i/s\)，\(0\leq i\leq s\)。
+若 \(2^k\leq N<2^{k+1}\)，
+则取最大的 \(i\) 使得 \(n=\lfloor c_i2^k\rfloor\leq N\)。
+于是 \(0\leq N-n\leq2^k/s+1\)。由绝对值不超过一的项所成的平均，
+在 \(1\leq n\leq N\) 时满足
+\[
+ |A_N-A_n|\leq\frac{2(N-n)}{N}.
+\]
+ 由式~\eqref{eq:tr-rational-scales}，当 \(x\in E\) 时，有限网格上的最大误差趋于零。因而
+\[
+ \limsup_{N\to\infty}|A_N(x)-p|\leq2/s\qquad(x\in E).
+\]
+ 令 \(s\to\infty\) 即得沿所有正整数的收敛性。
+
+最后撤销对函数所作的归一化，并与最初的化归一样，使用 \(S=T^g\) 和 \(b_j=\lambda_j/g\)。
+若仅以本质有界的等价类给出函数，则选取有界代表，并去掉其例外集的所有整数平移的并。这仍是一个可测零测集。
+上文用到的其他例外集也都是可测的，所取的交都是可数交。因此，证明无须假设概率空间具有标准性或完备性。
+\end{proof}

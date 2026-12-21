@@ -1839,6 +1839,84 @@ def permanence_words(s):
     return s
 
 
+def distinct_slopes_words(s):
+    """0292. Preserve locator numbers, modal qualifications and counting roles."""
+    for en, zh in (
+        ("as ", "当 "),
+        ("for almost every ", "对几乎处处的 "),
+        ("almost everywhere on ", "几乎处处成立于 "),
+        ("otherwise", "其他情形"),
+        ("satisfy", "满足"),
+        ("for every rational ", "对每个有理数 "),
+        (" a product of ", " 是 "),
+        (" helper averages", " 个辅助平均的乘积"),
+        ("relevant to", "相关于"),
+        (" of controlled height", " 的高度受控"),
+        ("matched", "匹配"),
+        ("for some ", "存在 "),
+        ("for some", "对某个"),
+        (" on the grid", " 在网格上"),
+        ("for core roles", "对核心角色"),
+        ("for a side", "对侧项"),
+        (" in the base segment", " 在基础段中"),
+        (" in the subtree", " 在子树中"),
+        (" a summation cell", " 是求和单元"),
+    ):
+        s = s.replace(r"\text{" + en + "}", r"\text{" + zh + "}")
+    s = s.replace(r"\hbox{or}", r"\hbox{或}")
+
+    s = s.replace(r"\text{on }E", r"\text{在 }E\text{ 上}")
+    s = s.replace(r"\text{in }L^2(\mu)", r"\text{在 }L^2(\mu)\text{ 中}")
+    s = s.replace(r"\text{ an attempt root below }R_0", r"\text{ 是 }R_0\text{ 下方的尝试根}")
+
+    # Translate summation conditions, retaining all symbolic subscripts.
+    for en, zh in (
+        (r"{\rm current}", r"{\text{为当前组}}"),
+        (r"{\rm used}", r"{\text{被使用}}"),
+        (r"{\rm in\ the\ retained\ hull}", r"{\text{ 属于保留包}}"),
+        (r"{\rm selected}", r"{\text{被选中}}"),
+        (r"{\rm core}", r"{\text{为核心模式}}"),
+    ):
+        s = s.replace(en, zh)
+
+    def locator(m):
+        t = m[1].replace("Section~8, subsection on fixing offsets", "第~8 节中关于固定偏移量的小节")
+        t = re.sub(r"Sections?~([\d.]+(?:--[\d.]+)?)", r"第~\1 节", t)
+        for a, b in (("Lemmas~", "引理~"), ("Lemma~", "引理~"), ("Theorem~", "定理~"),
+                     ("Proposition~", "命题~"), ("Corollary~", "推论~"),
+                     ("Definition~", "定义~"), ("p.~340", "第~340 页"), (", especially ", "，特别是"),
+                     (", and ", " 及"), (", ", "、"), (" and ", " 和")):
+            t = t.replace(a, b)
+        return r"\cite[" + t + "]"
+
+    return re.sub(r"\\cite\[([^\]]+)\]", locator, s)
+
+
+def distinct_slopes(name, source, translation):
+    from limit_cycles import events
+    source = distinct_slopes_words(source)
+    if name == "main.tex":
+        def abstract(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+        a, b = abstract(source), abstract(translation)
+    elif name == "references.tex":
+        for x, y in zip(paragraphs(source), paragraphs(translation)):
+            if BIB.search(x):
+                titles = TITLE.findall(y)
+                if len(titles) != 1 or features(titles[0])["inline"] != features(x)["inline"]:
+                    raise ValueError("Distinct slopes bibliography title math differs")
+        return source
+    else:
+        a, b = source, translation
+    first, second = paragraphs(a), paragraphs(b)
+    if [events(t) for t in first] != [events(t) for t in second]:
+        raise ValueError("Distinct slopes math, citation locator or order differs")
+    for mark in (r"\paragraph{", r"\item", r"\emph{", r"\caption{", r"\input{"):
+        if [t.count(mark) for t in first] != [t.count(mark) for t in second]:
+            raise ValueError("Distinct slopes prose structure differs")
+    return source
+
+
 def fourfold_ergodic_words(s):
     """0291. Keep the conditions, diagram text and citation numbers attached."""
     for en, zh in (
@@ -2805,6 +2883,12 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if ({"sections/analytic.tex", "sections/arithmetic.tex", "sections/transfer.tex",
+             "sections/local.tex", "sections/completion.tex"} <= en and name in en):
+            try:
+                a = distinct_slopes(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if ({"sections/06-activation.tex", "sections/07-lower-length.tex"} <= en
                 and name in en):
             try:
