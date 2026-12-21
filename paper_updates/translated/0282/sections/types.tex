@@ -1,0 +1,254 @@
+\section{以块类型为条件}
+\label{sec:types}
+
+设 $\Phi=(\varphi_i)_{i\in\Lambda}$ 为 $\R$ 上的有限仿射迭代函数系统，
+其中 $\varphi_i(x)=r_ix+t_i$ 且 $0<|r_i|<1$。
+设 $p=(p_i)_{i\in\Lambda}$ 是严格正的概率向量，$\mu$ 是相应的自相似测度。
+用 $G_n$ 表示由 $n$ 个服从分布 $p$ 的独立符号得到的完整随机仿射映射，
+记其熵率为 $h=\lim_{n\to\infty}H(G_n)/n$。本节始终假设
+\begin{equation}\label{eq:types-loss}
+ d:=\dim_H\mu<1,
+ \qquad d\chi<h,
+ \qquad \chi=-\sum_{i\in\Lambda}p_i\log|r_i|.
+\end{equation}
+ 所有对数均以 $2$ 为底。我们将找到一些有限支撑的条件编码分布，其精确熵超出其在指定尺度上的熵，
+超出量至少为块数的某个正常数倍。随后利用引理~\ref{lem:pair-bound}，
+就能在由任意精细的尺度构成的有限尺度带上，将这一熵亏转化为配对质量。
+
+我们以短块内每个符号的出现次数为条件。这些计数确定了该块的带符号压缩比。各块的压缩比一经确定，平移量就决定了整个复合映射。
+记录计数所需的熵代价很小，因此取条件后的平移量保留了映射的几乎全部熵。这一论证允许不同的字定义同一个映射。
+按块类型作测度分解的方法由 Galicer--Saglietti--Shmerkin--Yavicoli \cite[第~6.4 节，引理~6.6]{GalicerSagliettiShmerkinYavicoli2016} 提出，Saglietti--Shmerkin--Solomyak \cite[引理~6.2]{SagliettiShmerkinSolomyak2018} 又作了进一步发展。K\"aenm\"aki--Orponen 明确允许指标不同的映射重复出现 \cite[第~2.2 节，命题~2.8]{KaenmakiOrponen2023}。
+我们保留压缩比的符号，并在合并碰撞项之后估计完整映射的熵。
+
+\subsection{参数与条件编码分布}
+
+记 $m=|\Lambda|$。由式~\eqref{eq:types-loss} 中的第二个不等式可知 $h>0$，
+故 $m\ge2$。选取 $\alpha>\chi$ 使得 $d\alpha<h$。当 $d>0$ 时，
+可取 $\chi<\alpha<h/d$。当 $d=0$ 时，可取 $\alpha=\chi+1$。
+选取充分大的整数 $b\ge1$ 使得
+\[
+ m\log(b+1)<b\bigl(h-d\alpha\bigr),
+\]
+ 并置
+\begin{equation}\label{eq:types-parameters}
+ A=b\alpha,
+ \qquad A'=\frac{b(\chi+\alpha)}2,
+ \qquad h_b=bh-m\log(b+1).
+\end{equation}
+ 则
+\begin{equation}\label{eq:types-gap}
+ b\chi<A'<A,
+ \qquad \gamma:=h_b-dA>0.
+\end{equation}
+ 在证明的余下部分，这些参数始终固定。
+
+将服从分布 $p$ 的独立同分布符号分组，得到字 $W_0,W_1,\ldots\in\Lambda^b$。
+对 $w\in\Lambda^b$，令 $\operatorname{type}(w)=(\kappa_i)_{i\in\Lambda}$，
+其中 $\kappa_i$ 记录符号 $i$ 在 $w$ 中出现的次数。
+类型集 $\mathcal T_b$ 由满足 $\sum_i\kappa_i=b$ 的非负整数向量组成，
+其基数至多为 $(b+1)^m$。对 $\kappa\in\mathcal T_b$，定义
+\[
+ N_\kappa=\frac{b!}{\prod_i\kappa_i!},
+ \qquad q_\kappa=N_\kappa\prod_i p_i^{\kappa_i},
+ \qquad Q_\kappa
+   =\Law\bigl(W_0\mid\operatorname{type}(W_0)=\kappa\bigr).
+\]
+ 类型为 $\kappa$ 的每个字的概率均为 $\prod_i p_i^{\kappa_i}$，
+故 $Q_\kappa$ 是其对应的 $N_\kappa$ 个字上的均匀分布。等价地，我们可以按以下方式生成原来的编码。
+先独立选取类型 $\omega_0,\omega_1,\ldots$，其分布为 $q$，
+然后分别按条件分布 $Q_{\omega_0},Q_{\omega_1},\ldots$ 独立选取各个字。
+将任一有限块序列的各项概率相乘即可看出这一点。特别地，这一做法保持了原先可能互不相等的符号权重 $p_i$。
+
+记类型序列为 $\omega=(\omega_h)_{h\ge0}$，
+其移位为 $\theta\omega=(\omega_{h+1})_{h\ge0}$。对 $j\ge0$，
+令 $\mathcal F_j$ 为由 $\omega_0,\ldots,\omega_{j-1}$ 生成的 \ensuremath{\sigma} 代数，$\mathcal F_0$ 为平凡的 \ensuremath{\sigma} 代数。
+对类型 $\kappa$ 和环境 $\omega$，定义
+\begin{equation}\label{eq:types-products}
+ r(\kappa)=\prod_{i\in\Lambda}r_i^{\kappa_i},
+ \qquad R_j=R_j(\omega)=\prod_{h<j}r(\omega_h),
+ \qquad \sigma_j=-\log|R_j|,
+\end{equation}
+ 其中 $R_0=1$，$\sigma_0=0$。因此，$R_j$ 连同其符号都是 $\mathcal F_j$-可测的。令
+\[
+ D=\max_{\kappa\in\mathcal T_b}\bigl(-\log|r(\kappa)|\bigr).
+\]
+ 序列 $\sigma_j$ 的增量是独立同分布的有界正随机变量，均值为 $b\chi$，并且 $0\le\sigma_j\le Dj$。
+
+给定 $\omega$，用上述按条件分布独立抽取各块的方法定义
+\begin{equation}\label{eq:types-laws}
+ \nu_{\omega,n}
+ =\Law_{\omega}\!\left(\sum_{h=0}^{n-1}
+       R_h\varphi_{W_h}(0)\right),
+ \qquad
+ \mu_\omega
+ =\Law_{\omega}\!\left(\sum_{h=0}^{\infty}
+       R_h\varphi_{W_h}(0)\right).
+\end{equation}
+ 这里，$\Law_\omega$ 表示按上述条件分布抽取各个字时所得的分布。由于各块的平移量组成一个有限集，
+且 $\max_i|r_i|<1$，上述无穷和一致收敛。
+分布 $\nu_{\omega,n}$ 只依赖于 $\mathcal F_n$，
+而 $\mu_\omega$ 则可能依赖于整个环境。对类型取平均，得到 $\mu=\E\mu_\omega$。
+对任意实数 $u\ne0$ 和任意分布 $\lambda$，记 $\mathsf D_u\lambda=\Law(uX)$，
+其中 $X$ 服从分布 $\lambda$。这一记号保留了 $u$ 的符号。
+
+对 $n\ge1$，令 $\Omega_n=(\omega_0,\ldots,\omega_{n-1})$ 为前 $n$ 个类型构成的元组，并置
+\begin{equation}\label{eq:types-scales}
+ \rho_n=2^{-\lceil An\rceil},
+ \qquad E_n=\{\omega:\sigma_n\le A'n\},
+ \qquad a_n=\lceil An\rceil-1.
+\end{equation}
+
+\begin{lemma}[给定类型后保留的熵]
+\label{lem:type-deficit}
+ 对满足式~\eqref{eq:types-loss} 的系统，
+取式~\eqref{eq:types-parameters} 中的参数和式~\eqref{eq:types-laws} 中的条件分布，
+则对每个 $n\ge1$ 和 $s>0$，有
+\begin{align}
+ \E H(\nu_{\omega,n})
+ &=H(G_{bn}\mid\Omega_n)
+ \ge nh_b,\label{eq:types-exact-entropy}\\
+ \E H_s^0(\nu_{\omega,n})
+ &\le H_s^0(\mu)+1.\label{eq:types-grid-entropy}
+\end{align}
+ 此外，存在 $\varepsilon>0$ 和整数 $n_0$，使得对每个 $n\ge n_0$，都有
+\begin{equation}\label{eq:types-deficit}
+ \E\!\left[\mathbf1_{E_n}
+    \bigl(H(\nu_{\omega,n})-H_{\rho_n}^0(\nu_{\omega,n})\bigr)
+    \right]\ge\varepsilon n.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 固定 $\Omega_n$。一组允许的块 $(w_0,\ldots,w_{n-1})$ 所对应的复合映射为
+\[
+ \varphi_{w_0\cdots w_{n-1}}(x)
+   =R_nx+\sum_{h<n}R_h\varphi_{w_h}(0).
+\]
+ 其带符号的斜率 $R_n$ 由 $\Omega_n$ 确定，平移量服从分布 $\nu_{\omega,n}$。因此，
+在这一条件下，整个映射与其平移量相互确定，即便有多个字给出同一个映射也如此。于是
+\[
+ \E H(\nu_{\omega,n})=H(G_{bn}\mid\Omega_n).
+\]
+ 由于类型至多有 $(b+1)^m$ 种，且各块的类型相互独立，故 $H(\Omega_n)\le nm\log(b+1)$。
+由熵率的定义知 $H(G_{bn})\ge bnh$。因此
+\begin{align*}
+ H(G_{bn}\mid\Omega_n)
+ &\ge H(G_{bn})-H(\Omega_n)\\
+ &\ge bnh-nm\log(b+1)=nh_b.
+\end{align*}
+ 这个条件熵不等式不要求 $\Omega_n$ 是 $G_{bn}$ 的函数，不同的类型元组可能产生相同的映射。
+这就证明了式~\eqref{eq:types-exact-entropy}。
+
+接着，在固定网格尺度上比较有限和与原测度。平移使固定网格熵至多改变一比特。具体而言，对任意有界随机变量 $X$ 和 $t\in\R$，有
+\begin{equation}\label{eq:types-grid-translation}
+ H_s^0(X+t)\ge H_s^0(X)-1.
+\end{equation}
+ 这正是引理~\ref{lem:entropy-calculus} 的式~\eqref{eq:entropy-grid-comparison} 中的固定网格估计。
+
+现在只以 $\mathcal F_n$ 为条件。初始 $bn$ 个位置之后的原符号仍相互独立，服从分布 $p$，并与前缀独立。
+因此，给定 $\mathcal F_n$ 时完整编码的条件分布为
+\[
+ \lambda_\omega
+   =\nu_{\omega,n}*\mathsf D_{R_n}\mu,
+ \qquad \mu=\E\lambda_\omega.
+\]
+ 对每个固定的类型前缀，这个卷积都是 $\nu_{\omega,n}$ 的各个平移的混合。先对这些平移，
+再对类型的混合应用固定网格熵的凹性，并利用式~\eqref{eq:types-grid-translation}，得到
+\[
+ H_s^0(\mu)
+ \ge\E H_s^0(\lambda_\omega)
+ \ge\E H_s^0(\nu_{\omega,n})-1.
+\]
+ 由于各分布均有有界支撑，所有的熵都有限。在这一论证中，$R_n$ 的符号只影响随机平移量。
+这就证明了式~\eqref{eq:types-grid-entropy}。
+
+置 $V_n=H(\nu_{\omega,n})-H_{\rho_n}^0(\nu_{\omega,n})$。
+量化值是精确取值的函数，而后者只有有限个可能值，所以
+\begin{equation}\label{eq:types-deficit-bound}
+ 0\le V_n\le H(\nu_{\omega,n})\le nb\log m.
+\end{equation}
+ 由引理~\ref{lem:entropy-dimension}，$\limsup_{s\downarrow0}H_s^0(\mu)/\log(1/s)\le d$。
+选取 $\eta=\gamma/(4A)>0$。对充分大的 $n$，由上得
+\begin{align*}
+ \E V_n
+ &\ge nh_b-(d+\eta)\lceil An\rceil-1\\
+ &\ge\tfrac34\gamma n-(d+\eta)-1
+ \ge\tfrac12\gamma n.
+\end{align*}
+ 由大数定律及 $b\chi<A'$ 得 $\P(E_n^c)\to0$。
+利用式~\eqref{eq:types-deficit-bound}，将 $n$ 的门槛增大后便有
+\[
+ \E[\mathbf1_{E_n^c}V_n]
+ \le nb\log m\,\P(E_n^c)\le\tfrac14\gamma n.
+\]
+ 因此，式~\eqref{eq:types-deficit} 对 $\varepsilon=\gamma/4$ 成立。
+\end{proof}
+
+\subsection{从熵亏到具有配对质量的尺度带}
+
+上一引理给出了在尺度 $\rho_n$ 上看不到的熵。为了应用有限分布估计，
+还必须控制在给定条件下前缀的若干独立副本之和的可能取值数目。固定类型后，就能对所有环境一致地估计这个数目。
+
+\begin{proposition}[有限尺度带内的配对质量]
+\label{prop:pair-bands}
+ 沿用引理~\ref{lem:type-deficit} 的假设和记号。存在 $c>0$ 和整数 $n_0$，
+使得对每个 $n\ge n_0$，都有一个确定的有限整数 $B_n\ge a_n$ 满足
+\begin{equation}\label{eq:types-pair-bands}
+ \E\!\left[\mathbf1_{E_n}
+       \sum_{\ell=a_n}^{B_n}c_\ell(\nu_{\omega,n})\right]\ge cn.
+\end{equation}
+ 这里，$c_\ell(\nu)$ 是所有两点间距在 $[2^{-\ell},2^{1-\ell})$ 内的等权两点分布所能取得的最大总权重，
+要求这些分布的加权和是 $\nu$ 的子测度，正如引理~\ref{lem:pair-bound} 中所述。
+常数 $b,A,A',c,n_0$ 与 $n$ 和 $\omega$ 无关。我们不对 $B_n$ 的增长给出任何界。
+\end{proposition}
+
+\begin{proof}
+ 令 $\mathcal D_b=\{\varphi_w(0):w\in\Lambda^b\}$，它至多有 $m^b$ 个元素。
+对固定的类型，记 $S=\supp\nu_{\omega,n}$。由于各个 $R_h$ 均由类型确定，故
+\[
+ S\subseteq\sum_{h<n}R_h\mathcal D_b,
+ \qquad kS\subseteq\sum_{h<n}R_h(k\mathcal D_b)
+ \quad(k\ge1).
+\]
+ 取 $k$ 个 $\mathcal D_b$ 中的元素，其和由各数码出现的次数决定。
+次数均在 $\{0,\ldots,k\}$ 中，故 \mbox{$|k\mathcal D_b|\le(k+1)^{m^b}$}，
+进而
+\begin{equation}\label{eq:types-sumset}
+ \log|kS|\le nm^b\log(k+1).
+\end{equation}
+ 无论所表示的和之间是否发生碰撞，也无论各 $R_h$ 的符号如何，这都是一个上界。
+
+在 $b$ 和 $\varepsilon$ 已经固定的情况下，选取足够大的整数 $k$ 使得
+\[
+ m^b\log(k+1)<\frac{k\varepsilon}{2}.
+\]
+ 应用引理~\ref{lem:pair-bound}，其中分布依次取各个 $\nu_{\omega,n}$，
+尺度取 $\rho_n$。由此得到一个正常数 $C_k$，它只依赖于 $k$，使得
+\[
+ k\bigl(H(\nu_{\omega,n})-H_{\rho_n}^0(\nu_{\omega,n})\bigr)
+ \le\log|kS|+C_k\sum_{\ell\ge a_n}c_\ell(\nu_{\omega,n});
+\]
+ 指标范围来自等价关系，即 $2^{-\ell}\le2\rho_n$ 当且仅当 $\ell\ge a_n$。
+乘以 $\mathbf1_{E_n}$ 取期望，
+由引理~\ref{lem:type-deficit} 和式~\eqref{eq:types-sumset} 得
+\[
+ C_k\E\!\left[\mathbf1_{E_n}
+       \sum_{\ell\ge a_n}c_\ell(\nu_{\omega,n})\right]
+ \ge k\varepsilon n-nm^b\log(k+1)
+ \ge\frac{k\varepsilon n}{2}.
+\]
+
+对固定的 $n$，类型前缀只有有限多个，因而分布 $\nu_{\omega,n}$ 也只有有限多个，并且都具有有限支撑。
+对所有这些分布，把各自支撑中任意两个不同点构成的点对所在的二进尺度带的指标收集成一个有限集 $J_n\subset\mathbb Z$，
+并置
+\[
+ B_n=\max\bigl(\{a_n\}\cup J_n\bigr).
+\]
+ 对每个环境，等式 $c_\ell(\nu_{\omega,n})=0$ 在 $\ell>B_n$ 时都成立。因此，
+上一个不等式中的无穷和就等于从 $a_n$ 到 $B_n$ 的和，
+故式~\eqref{eq:types-pair-bands} 成立，其中取 $c=k\varepsilon/(2C_k)$。
+\end{proof}
+
+命题~\ref{prop:pair-bands} 中的尺度带可以远远延伸到比 $2^{-An}$ 更细的尺度。它们是有限的，
+这就够了。下一步，我们将在先前各上端点 $B_n$ 已知之后，再依次选取后续的块长。
+这里没有用到不同柱映射的平移量之间的任何定量分离性质。

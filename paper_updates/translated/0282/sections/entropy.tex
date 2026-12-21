@@ -1,0 +1,242 @@
+\section{两个尺度之间的熵}
+\label{sec:entropy}
+
+我们先建立一些熵估计，借此将一对彼此分离的平移量转化为一个确定的增益。这里起决定作用的是自相似测度的一致不饱和性。若其维数小于一，
+则每个宽度为一比特的尺度区间都留有正的熵亏。中间用到的熵恒等式适用于直线上任意紧支撑概率测度。
+
+对取有限个值的随机变量 $Z$，记 $H(Z)=-\sum_z\P(Z=z)\log\P(Z=z)$，
+其中约定 $0\log0=0$。条件熵是条件分布的熵的平均值，互信息为 $I(Z;Y)=H(Z)-H(Z\mid Y)$。
+条件互信息的定义与此类似。我们将使用熵的链式法则和条件互信息的非负性。对有界实随机变量 $X$ 和 $s>0$，定义
+\[
+ H_s^0(X)=H(\lfloor X/s\rfloor),\qquad
+ \mathcal H_s(X)=\int_0^1H(\lfloor X/s+u\rfloor)\,du.
+\]
+ 对 $X$ 的分布也采用相同的记号。对 $s,t>0$，置
+\[
+ G_{s,t}=\mathcal H_s-\mathcal H_t,
+ \qquad \Delta_s=1-G_{s,2s}.
+\]
+ 与全文一样，所有对数和熵均以 $2$ 为底。记微分熵为 $h(f)=-\int f\log f$，
+用 $V_s$ 表示在 $[0,s]$ 上服从均匀分布的独立随机变量。
+
+平滑恒等式和嵌套网格恒等式属于文献 \cite[第~2.2 节，引理~5、6 和~10]{VarjuAbsolute2019} 中的平均熵演算，
+我们在此给出证明。
+
+\begin{lemma}[熵演算]
+\label{lem:entropy-calculus}
+ 对每个紧支撑实值分布，都有
+\begin{equation}\label{eq:entropy-smoothing}
+ \mathcal H_s(X)=h(X+V_s)-\log s,
+ \qquad
+ \mathcal H_s(aX+b)=\mathcal H_{s/|a|}(X)
+ \quad(a\ne0).
+\end{equation}
+ 若 $t/s=N$ 是正整数，则 $G_{s,t}$ 是分布的凹函数，且有
+\begin{equation}\label{eq:entropy-integer-window}
+ 0\le G_{s,t}\le\log N,
+ \qquad G_{s,t}(X+Y)\ge G_{s,t}(X)
+\end{equation}
+ 其中 $X,Y$ 相互独立且有界。对任意 $z\ge s>0$，有
+\begin{equation}\label{eq:entropy-scale-comparison}
+ \mathcal H_s-\log(z/s+2)\le\mathcal H_z\le\mathcal H_s+1.
+\end{equation}
+ 此外，
+\begin{equation}\label{eq:entropy-grid-comparison}
+ |\mathcal H_s(X)-H_s^0(X)|\le1,
+ \qquad |H_s^0(X+b)-H_s^0(X)|\le1.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 随机变量 $X+V_s$ 的密度几乎处处为 $f_s(z)=s^{-1}\P(X\in[z-s,z))$。
+该密度以 $1/s$ 为上界且支撑有界，故即使 $X$ 的分布带有原子，微分熵也有限。
+置 $p_j(u)=\P((j-u)s\le X<(j+1-u)s)$。当 $z=(j+1-u)s$ 时，
+几乎处处有 $p_j(u)=sf_s(z)$。因此，在对 $-p_j(u)\log p_j(u)$ 积分再求和的式子中作变量代换，
+得到
+\[
+ \mathcal H_s(X)=-\int_{\R}f_s(z)\log(sf_s(z))\,dz.
+\]
+ 这就证明了第一个恒等式。平移相当于将网格偏移量模 $1$ 作旋转，正的伸缩则改变单元长度。反射也保持平均熵不变。
+事实上，$-X+V_s$ 是 $-(X+V_s')$ 的一个平移，其中 $V_s'=s-V_s$ 是独立的均匀随机变量。
+由此即得允许斜率带符号的仿射恒等式。
+
+设 $t=Ns$。令 $A$ 为在 $[0,t)$ 上均匀分布的独立随机变量，并定义
+\[
+ F=\left\lfloor\frac{X+A}{s}\right\rfloor,
+ \qquad C=\left\lfloor\frac{X+A}{t}\right\rfloor.
+\]
+ 这对应于作同一平移的两个嵌套网格，且 $C=\lfloor F/N\rfloor$。对其熵取平均，得到
+\begin{equation}\label{eq:nested-conditional-entropy}
+ G_{s,t}(X)=H(F\mid C,A).
+\end{equation}
+ 每个粗单元包含 $N$ 个细单元，从而得到上下两界。对分布的混合，若再以混合变量为条件，右端只会减小或保持不变。这就证明了凹性，
+对一般的概率混合也成立。卷积是各平移的混合，故平移不变性给出卷积不等式。
+
+最后，对单元长度满足 $s\le z$ 的任意两个平移网格，
+一个长度为 $z$ 的单元至多与 $\lfloor z/s\rfloor+2$ 个细单元相交，
+一个长度为 $s$ 的单元至多与两个粗单元相交。由链式法则，两个条件熵分别以 $\log(z/s+2)$ 和 $1$ 为上界。
+取平均即得式~\eqref{eq:entropy-scale-comparison}。对单元长度相同的两个网格作同样的论证，
+即得式~\eqref{eq:entropy-grid-comparison}。
+\end{proof}
+
+在我们应用凹性时，比值为整数这一假设至关重要。下文只在比值为 $2$、某个选定的整数 $K$ 或某个选定的整数 $M$ 的平方时才应用凹性。
+
+\begin{lemma}[熵与维数]
+\label{lem:entropy-dimension}
+ 设 $\nu$ 是 $\R$ 上紧支撑的精确维数概率测度，维数为 $d$。则
+\begin{equation}\label{eq:entropy-dimension-upper}
+ \limsup_{s\downarrow0}
+ \frac{\max\{\mathcal H_s(\nu),H_s^0(\nu)\}}
+ {\log(1/s)}\le d.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 固定 $\eta>0$。由精确维数性，存在可测集 $E$，质量至少为 $1-\eta$，且有公共阈值 $r_0>0$ 使得
+\[
+ \nu(B(x,r))\ge r^{d+\eta}
+ \qquad(x\in E, 0<r<r_0).
+\]
+ 事实上，取固定的正整数倒数为阈值，考虑在该阈值以下上述不等式恒成立的点集。让阈值依次减小，这些集合便穷尽一个满测度集。
+借助有理半径和单调性即可保证这一构造的可测性。
+
+对任意单元长度为 $s<2r_0$ 的平移网格，从每个与 $E$ 相交的单元中选出 $E$ 的一个点。
+将单元指标按模 $3$ 分为三个剩余类，在每一类内，以所选各点为中心、半径为 $s/2$ 的球两两不交。
+每个球的质量至少为 $(s/2)^{d+\eta}$。因此，至多有 $3(2/s)^{d+\eta}$ 个单元与 $E$ 相交。
+由紧支撑性，具有正质量的单元总数以 $C/s$ 为上界，此界对网格的平移量和充分小的 $s$ 一致成立。
+以样本是否属于 $E$ 为条件来考察单元标号，得
+\[
+ H(\text{单元标号})
+ \le1+\nu(E)\log\bigl(3(2/s)^{d+\eta}\bigr)
+       +\nu(E^c)\log(C/s)
+ \le(d+2\eta)\log(1/s)+O_{\eta,\nu}(1).
+\]
+ 这同时控制了固定网格上的熵和它的平移平均。除以 $\log(1/s)$ 并令 $\eta\downarrow0$。
+\end{proof}
+
+对于 Bernoulli 卷积，下面的不饱和性质见 Breuillard--Varj\'u \cite[引理~13]{BreuillardVarju2019}。
+以下停时论证将其推广到压缩比不相等且可正可负的情形。
+
+\Needspace{5\baselineskip} \begin{lemma}[一致不饱和性]
+\label{lem:nonsaturation}
+ 设 $\mu$ 是有限仿射系统 $x\mapsto r_i x+t_i$ 的自相似概率测度，其中 $0<|r_i|<1$。
+若 $\mu$ 具有精确维数 $d<1$，则
+\begin{equation}\label{eq:uniform-nonsaturation}
+ \delta:=\inf_{v>0}\Delta_v(\mu)>0.
+\end{equation}
+ 这里无须任何分离假设或定向假设。
+\end{lemma}
+
+\begin{proof}
+ 由引理~\ref{lem:entropy-calculus}，$0\le\Delta_v\le1$。我们将证明，
+若一比特区间上的熵亏趋于零，就会迫使一个固定的较宽尺度区间上的熵接近最大值。再由停时处的自相似性将这个估计传递到每个更小的尺度，
+便与精确维数性给出的熵界矛盾。设存在 $v_n>0$ 使得 $\Delta_{v_n}(\mu)\to0$。
+对 $X\sim\mu$，令 $\lambda_v$ 为 $X+V_v$ 的分布。取一个独立的公平比特 $J$，则有
+\begin{equation}\label{eq:one-bit-information}
+ \Delta_v(\mu)
+ =h(X+V_{2v})-h(X+V_v)
+ =I(J;X+V_v+vJ).
+\end{equation}
+ 所以，将 $\lambda_v$ 与其平移 $v$ 所得的分布等权混合后，样本所携带的关于输入标号的信息很少。
+
+下面给出这一观察的定量形式。对两个分布 $P,Q$，
+记 $\|P-Q\|_{\mathrm{TV}}=\sup_B|P(B)-Q(B)|$。
+通过观测混合分布的样本是否落在 $B$ 中，
+可知式~\eqref{eq:one-bit-information} 中的信息量以下式为下界
+\[
+ h_2\bigl((P(B)+Q(B))/2\bigr)
+ -\tfrac12h_2(P(B))-\tfrac12h_2(Q(B)),
+\]
+ 其中 $h_2$ 为二元熵。由于 $h_2''(u)=-1/(\ln(2)u(1-u))\le-4/\ln2$，
+该表达式至少为 $(P(B)-Q(B))^2/(2\ln2)$。因此，
+若记 $e_v=\|\lambda_v-T_v\lambda_v\|_{\mathrm{TV}}$，
+其中 $T_v$ 表示平移 $v$，则
+\begin{equation}\label{eq:small-information-tv}
+ e_v\le\sqrt{2\ln(2)\Delta_v(\mu)}.
+\end{equation}
+
+固定整数 $K\ge2$。各分布 $P_i=T_{iv}\lambda_v$（$0\le i<K$）具有密度 $f_i$，
+且满足 $\|P_i-P_0\|_{\mathrm{TV}}\le i e_v$。
+它们的公共密度 $f_*:=\min_{0\le i<K}f_i$ 的质量为 $m_v$，满足
+\begin{equation}\label{eq:common-density-mass}
+ 1-m_v\le\sum_{i=1}^{K-1}\int(f_0-f_i)_+
+ \le\frac{K(K-1)}2 e_v.
+\end{equation}
+ 对每个输入标号，将其分布分解为这一相同的公共子测度与一个质量为 $1-m_v$ 的剩余子测度。
+指明取公共部分还是剩余部分的标志可以独立于输入标号抽取。在公共分支上，输出不提供任何信息。在剩余分支上，
+它至多提供 $\log K$ 的信息。因此，均匀混合的互信息至多为 $(1-m_v)\log K$。
+这个混合分布就是 $\mu*\Law(V_{Kv})$，其各个条件微分熵均等于 $h(X+V_v)$。对这个固定的 $K$，有
+\begin{equation}\label{eq:large-window-saturation}
+ G_{v_n,Kv_n}(\mu)\longrightarrow\log K.
+\end{equation}
+
+接着把这种接近饱和的性质传递到每个更小的尺度。置 $a_*:=\min_i|r_i|>0$。对 $0<s<v$，
+在首次出现压缩比绝对值至多为 $s/v$ 的前缀时停止独立编码。由于 $\max_i|r_i|<1$，停时有界。
+停止时的压缩比的绝对值属于 $(a_*s/v,s/v]$，余下的编码与此前的部分独立，且服从分布 $\mu$。
+因此，$\mu$ 可表示为有限个分布的混合，各分布都是该测度自身在具有上述压缩比的仿射映射下的像。
+由带符号的伸缩公式及整数比情形下的凹性，得到
+\begin{align}
+ G_{s,Ks}(\mu)
+ &\ge\inf_{z\in[v,v/a_*]}G_{z,Kz}(\mu)\notag\\
+ &\ge G_{v,Kv}(\mu)-C_* ,
+ \qquad C_*:=\log(1/a_*+2)+1.
+ \label{eq:stopped-scale-transfer}
+\end{align}
+ 为得第二个不等式，在式~\eqref{eq:entropy-scale-comparison} 中分别将两个尺度参数取为 $(v,z)$ 和 $(Kv,Kz)$。
+损失 $C_*$ 与 $K$ 及各尺度无关。
+
+选取整数 $K$ 使得 $(1-d)\log K>C_*+2$。
+再选取一个 $v=v_n$ 使得 $G_{v,Kv}(\mu)>\log K-1$，
+这是由式~\eqref{eq:large-window-saturation} 保证的。对每个 $0<s<v$，有
+\[
+ G_{s,Ks}(\mu)>B:=\log K-C_*-1>d\log K.
+\]
+ 在 $s_m=vK^{-m}$ 处作望远镜求和，得到
+\[
+ \mathcal H_{s_m}(\mu)-\mathcal H_v(\mu)
+ =\sum_{j=1}^mG_{vK^{-j},vK^{-(j-1)}}(\mu)>mB.
+\]
+ 相应熵比值的下极限至少为 $B/\log K>d$，与引理~\ref{lem:entropy-dimension} 矛盾。引理得证。
+\end{proof}
+
+下一个估计说明熵亏如何产生增益。凹性结论需要尺度之比为整数，这个估计则无此要求。
+等权配对的比较沿用文献 \cite[命题~20 和引理~22]{VarjuAbsolute2019} 的方法。
+
+\begin{lemma}[两点增益]
+\label{lem:two-point}
+ 设 $X$ 有界，$J$ 为独立的公平比特。对 $0<s<v<t$，有
+\begin{equation}\label{eq:two-point-gain}
+ G_{s,t}(X+vJ)-G_{s,t}(X)
+ \ge\Delta_v(X)-s/v-v/t.
+\end{equation}
+ 与任意两点间距离为 $v$ 的等权两点分布作卷积时，同样的估计也成立。
+\end{lemma}
+
+\begin{proof}
+ 置 $Y=X+vJ$。对每个 $a>0$，令 $U_a$ 为在 $[0,1)$ 上均匀分布的独立随机变量，
+并记 $Z_a=\lfloor Y/a+U_a\rfloor$。由平均熵的平移不变性得
+\[
+ D_a:=\mathcal H_a(Y)-\mathcal H_a(X)=I(J;Z_a\mid U_a).
+\]
+ 均匀平滑还给出 $D_v=h(X+V_{2v})-h(X+V_v)=\Delta_v(X)$。
+
+为比较 $s$ 和 $v$，取相互独立的偏移量 $U_s,U_v$ 以及同一个样本 $Y$。由互信息的链式法则得
+\[
+ I(J;Z_v\mid U_s,U_v)
+ \le I(J;Z_s\mid U_s,U_v)
+       +H(Z_v\mid Z_s,U_s,U_v).
+\]
+ 由于未用到的偏移量是独立的，前两项分别为 $D_v$ 和 $D_s$。对每个固定的细网格及其中每个概率为正的单元，
+样本的条件分布都与 $U_v$ 独立。该单元的长度为 $s<v$，在对 $v$ 网格所作的所有平移中，
+恰有比例为 $s/v$ 的平移使该单元包含一个粗网格边界点。没有边界点时，粗单元标号是确定的。出现边界点时，粗单元标号至多有两种。
+因此取平均得到 $H(Z_v\mid Z_s,U_s,U_v)\le s/v$，从而 $D_s\ge D_v-s/v$。
+
+对于粗尺度上的增益，将 $X$ 加入观测量，得到
+\[
+ D_t\le I(J;Z_t,X\mid U_t)=I(J;Z_t\mid X,U_t).
+\]
+ 固定 $X=x$ 时，$x$ 和 $x+v$ 处的两个标号在比例为 $v/t$ 的平移下互不相同。此时条件信息量为一比特，
+其余情形下则为零。因此 $D_t\le v/t$。相减即得式~\eqref{eq:two-point-gain}。
+这一证明允许出现原子，因为恰好落在边界上的情形只发生在偏移量的零测集上。最后，
+任意一对等权点在将两点排序后都是 $\{0,v\}$ 的一个平移，故平移不变性证明了最后一个断言，对经过反射的点对也成立。
+\end{proof}

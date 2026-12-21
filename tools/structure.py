@@ -1817,6 +1817,71 @@ def report_inputs(original, en):
     return parts
 
 
+def entropy_words(s):
+    """0282. The ranges, locators, signed slopes and node positions remain literal."""
+    for en, zh in (
+        (r"\text{ Borel}", r"\text{ 为 Borel 集}"),
+        (r"\text{for $\mu$-almost every $x$}", r"\text{对 $\mu$-几乎处处的 $x$ 成立}"),
+        (r"\text{cell label}", r"\text{单元标号}"),
+        (r"\text{subject to}", r"\text{约束条件为}"),
+        (r"c\text{ a new internal cut of }A_i", r"c\text{ 是 }A_i\text{ 内部的新分点}"),
+        ("{block index}", "{块指标}"),
+        ("{band $i$}", "{尺度带 $i$}"),
+        ("{band $h<i$}", "{尺度带 $h<i$}"),
+        ("Section~2.2, Lemmas~5, 6, and~10", "第~2.2 节，引理~5、6 和~10"),
+        ("Section~2.2, Propositions~20--21, and Lemma~22", "第~2.2 节，命题~20--21 及引理~22"),
+        ("Section~2.2, Proposition~2.8", "第~2.2 节，命题~2.8"),
+        ("Corollary~1.4 and Theorem~1.8", "推论~1.4 和定理~1.8"),
+        ("Proposition~20 and Lemma~22", "命题~20 和引理~22"),
+        ("Section~6.4 and Lemma~6.6", "第~6.4 节和引理~6.6"),
+        ("Section~6.4, Lemma~6.6", "第~6.4 节，引理~6.6"),
+        ("Section~1", "第~1 节"),
+        ("Section~2.2", "第~2.2 节"),
+        ("Section~4.1", "第~4.1 节"),
+        ("footnote~3", "脚注~3"),
+    ):
+        if en.startswith(("{", "\\", "c\\")):
+            s = s.replace(en, zh)
+        else:
+            s = s.replace(r"\cite[" + en + "]", r"\cite[" + zh + "]")
+    for en, zh in (("Theorem", "定理"), ("Proposition", "命题"), ("Lemma", "引理")):
+        s = s.replace(r"\cite[" + en + "~", r"\cite[" + zh + "~")
+    return s
+
+
+def entropy_rate(name, source, translation):
+    """0282. Keep each entropy window, cut, theorem and citation in source order."""
+    from limit_cycles import events
+    if name == "main.tex":
+        for command in (r"\renewcommand{\P}", r"\numberwithin", r"\DeclareMathOperator"):
+            if [s for s in source.splitlines() if s.startswith(command)] != [
+                    s for s in translation.splitlines() if s.startswith(command)]:
+                raise ValueError("Entropy probability command, operator or numbering differs")
+    elif name == "main.bbl":
+        # Simon's chapter has no formula in its title. The containing book does.
+        # Check the two printed titles, then count both together in TITLE below.
+        title = "重叠的柱集——由动力系统定义的 Cantor 集的大小"
+        book = r"遍历论与 $\mathbb Z^d$ 作用"
+        full = f"译名《{title}》（载《{book}》）。"
+        original = r"\newblock In {\em Ergodic Theory and {$\mathbb Z^d$} Actions}"
+        if original not in source or translation.count(full) != 1 or not any(
+                t.startswith(r"\bibitem{Simon1996}") and original in t and full in t
+                for t in paragraphs(translation)):
+            raise ValueError("Simon chapter title or host book differs")
+        translation = translation.replace(full, f"译名《{title}（载{book}）》。")
+    elif name.startswith("sections/"):
+        source = entropy_words(source)
+        if TIKZ.findall(source) != TIKZ.findall(translation):
+            raise ValueError("Entropy window diagram or annotation differs")
+        if [events(t) for t in paragraphs(source)] != [events(t) for t in paragraphs(translation)]:
+            raise ValueError("Entropy formula, reference or environment sequence differs")
+        for mark in (r"\emph{", r"\paragraph{", r"\subsection{", r"\Needspace{", r"\caption{"):
+            if [t.count(mark) for t in paragraphs(source)] != [
+                    t.count(mark) for t in paragraphs(translation)]:
+                raise ValueError("Entropy paragraph, heading or caption differs")
+    return source, translation
+
+
 def billiard_words(s):
     """0281. Translate the annotations without normalizing any math or locators."""
     s = caustic_words(s)
@@ -2278,6 +2343,11 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"sections/pairs.tex", "sections/windows.tex", "sections/types.tex", "sections/entropy.tex"} <= en:
+            try:
+                a, b = entropy_rate(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"sections/01-introduction.tex", "sections/11-sign-test.tex", "figures/mesh.tex"} <= en:
             try:
                 a = billiard_rigidity(name, a, b)
