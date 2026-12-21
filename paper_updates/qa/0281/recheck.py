@@ -233,6 +233,129 @@ def angles_and_disks():
     return 64, 64, 81
 
 
+def pole_runs():
+    """有理剖面中连续各极点的阶、分歧指标及 n=1 时的平移式。"""
+    from math import gcd
+
+    for n, length in product(range(4, 93), range(9)):
+        d = gcd(n+3, n-3)
+        alpha, gamma = (n+3)//d, (n-3)//d
+        m = alpha-gamma
+        p = [alpha**(length-j)*gamma**j for j in range(length+1)]
+        assert gcd(alpha, gamma) == 1 and m*d == 6
+        assert all(alpha*b == gamma*a for a, b in zip(p, p[1:]))
+        assert alpha*p[0] == m*sum(p)+gamma*p[-1]
+        if m >= 2:
+            assert alpha*p[0]-1 >= 2*sum(p)
+        elif gamma >= 2:
+            assert p[-1] % gamma**length == 0
+            assert alpha*p[0]-1 + sum(x-1 for x in p) >= 2*sum(p)
+        else:
+            assert alpha == 2 and alpha*p[0] > sum(p)
+    for j in range(-32, 33):
+        w = Q(2*j+1, 4)
+        R = [s*(s+1) for s in (w, w+1, w+2)]
+        a, b = R[1]/R[0], R[2]/R[1]
+        assert (1+b)*(1+1/a) == 4
+        assert 2/(b-1) == 2/(a-1)+1 == w+1
+    return 89*9, 65
+
+
+def ellipse_support():
+    """用有理单位向量及正定矩阵复算支撑函数的曲率半径。"""
+    count = 0
+    for a, b, c, j in product(range(1, 5), range(-2, 3), range(1, 5), range(-8, 9)):
+        det = a*c-b*b
+        if det <= 0:
+            continue
+        t = Q(j, 4)
+        x, y = (1-t*t)/(1+t*t), 2*t/(1+t*t)
+        q = a*x*x+2*b*x*y+c*y*y
+        dq = 2*((c-a)*x*y + b*(x*x-y*y))
+        ddq = 2*(a+c)-4*q
+        assert q > 0
+        assert q*ddq/2-dq*dq/4+q*q == det
+        count += 1
+    return count
+
+
+def shape_fifth():
+    """从 a'=ifa 及 g f²=1 生成导数，独立计算弦长展开的五次项。"""
+    from math import comb
+
+    count = 0
+    for a, b, c, d in product((1, 2, 5), range(-4, 5), range(-2, 3), (-2, 0, 3)):
+        f = [Q(a, 3), Q(b, 2), Q(c, 3), Q(d, 5), Q(7, 4)]
+        def deriv(u, v, n):
+            return sum(comb(n, j)*u[j]*v[n-j] for j in range(n+1))
+        f2 = [deriv(f, f, n) for n in range(5)]
+        re, im, g = [Q(1)], [Q(0)], [1/f2[0]]
+        for n in range(4):
+            re.append(-deriv(f, im, n))
+            im.append(deriv(f, re, n))
+            g.append(-deriv(f2, g+[0], n+1)/f2[0])
+        # 两个中点积分互为共轭，取乘积平方根的正首项。
+        X, Y = deriv(g, re, 2)/24, deriv(g, im, 2)/24
+        norm4 = X*X+Y*Y+2*g[0]*deriv(g, re, 4)/1920
+        assert g[2]/24-X == Q(1, 24)
+        d5 = g[4]/1920-(norm4-X*X)/(2*g[0])
+        assert 1920*d5 == -(f2[0]+8*f[2]/f[0])
+        assert -16*d5 == (f2[0]+8*f[2]/f[0])/120
+        count += 1
+    return count
+
+
+def kernel_potentials():
+    """核方程中虚部的符号及两个实部系数。复数用实部、虚部表示。"""
+    count = 0
+    for i, j, k, sign in product(range(-3, 4), range(-4, 5), range(-2, 3), (-1, 1)):
+        f, df, q = Q(i, 2), Q(j, 3), Q(k, 5)
+        # g = F exp(i h)，h' = -sign F/2。去掉共同指数后求二阶导数。
+        dh, ddh = -sign*f/2, -sign*df/2
+        ddg = (q*f-f*dh**2, 2*df*dh+f*ddh)
+        assert ddg == (f*(q-f*f/4), -sign*3*df*f/2)
+        count += 1
+    return count
+
+
+def frozen_actions():
+    """由微分方程生成正弦与双曲正切级数，核对两个冻结作用量及其能量。"""
+    sn, th = [Q(0), Q(1)], [Q(0), Q(1)]
+    for n in range(2, 10):
+        sn.append(-sn[n-2]/(n*(n-1)))
+        th.append(-sum(th[j]*th[n-1-j] for j in range(n))/n)
+    count = 0
+    for series, a, b in ((sn, 2, 1920), (th, 1, 240)):
+        # 分母 λ³ 约去前，取 λ^n J^n 的系数。
+        for n in range(1, 8):
+            p = -a*series[n]/2**n + (Q(a, 2) if n == 1 else 0)
+            E = a*(1-n)*series[n]/2**n
+            assert E == (n-1)*p
+            if n < 7:
+                assert p == {3: Q(1, 24), 5: -Q(1, b)}.get(n, 0)
+                assert E == {3: Q(1, 12), 5: -Q(4, b)}.get(n, 0)
+            if n == 3:
+                assert n*E == Q(1, 4)
+            count += 1
+    return count
+
+
+def cone_disks():
+    """平静剖面的二次圆盘边界上，较近碰撞点的深度与水平位移。"""
+    count = 0
+    for j in range(-72, 73):
+        t = Q(j, 11)
+        x, y = (1-t*t)/(1+t*t), 2*t/(1+t*t)
+        sign = 1 if y >= 0 else -1
+        for step in (Q(1, 2), Q(3, 2)):
+            depth = (x*x-y*y)/4 + step*sign*y
+            horizontal = x*y/2 - step*sign*x
+            assert depth >= Q(1, 4)
+            assert abs(horizontal) < 50*depth
+            count += 1
+    return count
+
+
 if __name__ == "__main__":
     print("中点、正弦核与驻值作用量系数", midpoint())
     print("Dirichlet 差分逆", mesh())
@@ -244,3 +367,9 @@ if __name__ == "__main__":
     print("弦长减弧长的三次项", endpoint_chords())
     print("临界长度、端点与平方根", endpoint_limit())
     print("曲率归一化、剪切与二次圆盘", angles_and_disks())
+    print("极点段与平移式", pole_runs())
+    print("椭圆支撑函数", ellipse_support())
+    print("形状作用量的五次项", shape_fifth())
+    print("快场的核方程", kernel_potentials())
+    print("冻结作用量与能量系数", frozen_actions())
+    print("平静剖面的圆盘边界", cone_disks())
