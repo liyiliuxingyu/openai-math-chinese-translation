@@ -1606,6 +1606,17 @@ class StandardMap(unittest.TestCase):
         with self.assertRaises(ValueError):
             standard_map(name, en, zh.replace("的幂", "的倍数"))
 
+    def test_dyadic_and_rays(self):
+        from structure import standard_map
+        name = "sections/geometry.tex"
+        en = r"\[\sum_{n_0\le n<N}^{\rm dyadic}\int_{\rm two\ rays}G\,\dd\mu\]"
+        zh = r"\[\sum_{n_0\le n<N}^{\text{二的幂}}\int_{\text{两条射线}}G\,\dd\mu\]"
+        standard_map(name, en, zh)
+        for bad in (zh.replace("二的幂", "二的倍数"), zh.replace("两条", "一条"),
+                    zh.replace("n<N", "n>N")):
+            with self.assertRaises(ValueError):
+                standard_map(name, en, bad)
+
     def test_sweep(self):
         from structure import standard_map
         name = "figures/bridge-sweep.tex"

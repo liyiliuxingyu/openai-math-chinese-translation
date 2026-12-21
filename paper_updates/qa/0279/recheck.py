@@ -107,9 +107,98 @@ def reciprocal():
     return count
 
 
+def dirichlet():
+    """式 (5.9)、(5.11) 的有限模型，主对角元任取，自变量的方向导数取 c_p U_p。"""
+    count = 0
+    for j in range(1, 6):
+        for v in product((-3, -2, 2, 4), repeat=j):
+            t = [1]
+            for p, x in enumerate(v):
+                t.append(x*t[p]-(t[p-1] if p else 0))
+            assert t[j] != 0
+            u = [Q(0)]*(j+1)
+            u[j-1] = Q(1, t[j])
+            for p in reversed(range(1, j)):
+                u[p-1] = v[p]*u[p]-u[p+1]
+            assert v[0]*u[0]-u[1] == 1
+            for p in range(j):
+                col = [t[min(l, p)]*u[max(l, p)] for l in range(j)] + [0]
+                for l, x in enumerate(v):
+                    assert x*col[l]-col[l-1]-col[l+1] == int(l == p)
+            c = [Q((-1)**p*(p+2), 3) for p in range(j)]
+            dt = [0]
+            for p, x in enumerate(v):
+                dt.append(c[p]*u[p]*t[p]+x*dt[p]-(dt[p-1] if p else 0))
+            assert dt[j]/t[j] == sum(t[p]*u[p]**2*c[p] for p in range(j))
+            count += 1
+    return count
+
+
+def dyadic():
+    """(6.19) 和 (8.6) 之前的有限相消。只检验代数消去，不取极限。"""
+    count = 0
+    for w in product(range(-2, 3), repeat=4):
+        def h(r, t):
+            return 1-Q(abs(sum(w[i % 4] for i in range(r, r+t))), 2*t)
+
+        def averages(t, f):
+            return sum(f(h(r, t)) for r in range(4))/4
+
+        def square(x):
+            # 用有理数权重检验相消顺序。该权重无需满足封顶函数的光滑过渡条件。
+            return x*x
+
+        def mean(t):
+            return averages(t, lambda x: x)
+
+        j_sum, v_sum, g_sum = 0, 0, 0
+        for n, r in product((1, 2, 4, 8), range(4)):
+            a, b, c = h(r, n), h(r+n, n), h(r, 2*n)
+            u = (a+b)/2
+            j, v = c-u, (a-b)**2
+            assert 0 <= u <= c <= 1
+            assert v/4 == (a*a+b*b)/2-u*u <= (a*a+b*b)/2-c*c+2*j
+            j_sum += j/4
+            v_sum += v/4
+            g_sum += (square(c)-(square(a)+square(b))/2)/4
+            count += 1
+        assert j_sum == mean(16)-mean(1)
+        assert v_sum/4 <= averages(1, square)-averages(16, square)+2*j_sum
+        assert g_sum == averages(16, square)-averages(1, square)
+    return count
+
+
+def rays():
+    """(7.6) 的示例。外侧速度为 1，中间段可退化为一点的原像。"""
+    delta = Q(1, 10)
+    bound = 2+6/delta
+    count = 0
+    for length, speed in product((Q(k, 4) for k in range(4, 8)),
+                                 (Q(0), Q(1, 4), Q(1, 2))):
+        def x(t):
+            return t-(1-speed)*max(0, min(t, length))
+        for i, t in product(range(-16, 17), (1, 2, 3, 4, 8, 16, 32, 64, 128)):
+            z, t = Q(i, 4), Q(t, 4)
+            loss = t-abs(x(z+t)-x(z))
+            assert 0 <= loss <= bound*length
+            if z+t <= 0 or z >= length:
+                assert loss == 0
+            if z <= 0 and length <= z+t:
+                u, v, d = -z, z+t-length, x(length)
+                s = (u+v-d-abs(x(z+t)-x(z)))/2
+                assert loss == length+d+2*s
+                if s <= 0:
+                    assert loss <= length+d <= 2*length
+            count += 1
+    return count
+
+
 if __name__ == "__main__":
     print("坐标变换与导数", transfers())
     print("亏量计数", shortfalls())
     print("边值恒等式，另列分母为零的情形", boundary())
     print("逆矩阵链指数", chains())
     print("倒数的四阶导数", reciprocal())
+    print("Dirichlet 逆矩阵和行列式的对数导数", dirichlet())
+    print("二进尺度上的两半与整体", dyadic())
+    print("双射线模型中的绝对亏量", rays())
