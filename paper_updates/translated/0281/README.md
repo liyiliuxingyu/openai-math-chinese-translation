@@ -7,8 +7,9 @@
 | 1 | [sections/01-introduction.tex](sections/01-introduction.tex) | 1–193 |
 | 2 | [sections/02-analytic.tex](sections/02-analytic.tex) | 1–956 |
 | 3 | [sections/03-joint.tex](sections/03-joint.tex) | 1–815 |
+| 4 | [sections/04-continuation.tex](sections/04-continuation.tex) | 1–1523 |
 
-从第 4 节[《端点确定性与亚纯延拓》](../../original/0281/build/sections/04-continuation.tex)第 1 行及首段续译。其余模块见 [progress.json](../../progress.json) 的 `draft.pending`。仅作临时试编时，在仓库根目录运行以下命令。脚本在临时目录中补入未译的英文模块，核对标签和文献编号后清理试样。此目录暂不提供独立编译的成品。
+从第 5 节[《形状带及其内蕴坐标》](../../original/0281/build/sections/05-shapes.tex)第 1 行及首段续译。其余模块见 [progress.json](../../progress.json) 的 `draft.pending`。仅作临时试编时，在仓库根目录运行以下命令。脚本在临时目录中补入未译的英文模块，核对标签和文献编号后清理试样。此目录暂不提供独立编译的成品。
 
 ~~~sh
 python -c "import sys,json;sys.path.insert(0,'tools');import check;check.check_draft(json.load(open('paper_updates/progress.json',encoding='utf-8')))"

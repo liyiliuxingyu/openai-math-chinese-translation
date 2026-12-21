@@ -171,6 +171,68 @@ def area_form():
     return count
 
 
+def endpoint_chords():
+    """弦长减弧长的三次项。用 g^(3/2) 乘两项，避免浮点平方根。"""
+    count = 0
+    for i, j, k in product(range(-4, 5), range(-5, 6), range(-3, 4)):
+        v, r, third = Q(i, 3), Q(j, 2), Q(k, 4)
+        g = 1+v*v
+        # 对弦长，先展开根号内除去步长平方后的表达式。
+        linear = v*r
+        quadratic = r*r/4+v*third/3
+        chord3 = g*quadratic/2-linear**2/8
+        # 对弧长，展开速度并积分。
+        arc3 = (g*(r*r+v*third)/2-(v*r)**2/2)/3
+        assert chord3-arc3 == -r*r/24
+        count += 1
+    return count
+
+
+def endpoint_limit():
+    """点端点的缩放极限中，直接检验分部求和、齐次关系与两根的指标。"""
+    count = 0
+    for k, r, x, seed in product(range(2, 11), (Q(-3, 2), Q(2, 7)), (Q(1), Q(-1, 5), Q(0)), range(4)):
+        f = [0]+[Q((j+seed)**2-5, j+2) for j in range(1, k)]+[0]
+        u = [Q(j*j, k*k) for j in range(k+1)]
+        left = right = 0
+        for i in range(1, k+1):
+            z, delta, sigma = u[i]-u[i-1], f[i]-f[i-1], f[i]+f[i-1]
+            left += (u[i]+u[i-1])*delta
+            right -= sigma*z
+            value = -r*r*z**3/24-r*x*sigma*z/2+x*x*delta**2/(2*z)
+            dz = -r*r*z**2/8-r*x*sigma/2-x*x*delta**2/(2*z*z)
+            dx = -r*sigma*z/2+x*delta**2/z
+            assert z*dz == 3*value-2*x*dx
+            assert (r*z/2+x*delta/z)**2 == -2*dz-2*r*x*f[i-1]
+            assert (r*z/2-x*delta/z)**2 == -2*dz-2*r*x*f[i]
+        assert left == right
+        count += 1
+    return count
+
+
+def angles_and_disks():
+    """曲率归一化恒等式、剪切后的指标和二次圆盘边界的分区。"""
+    for a, b in product(range(1, 9), range(1, 9)):
+        c, dphi = Q(a, b), Q(b, 3)
+        square = c**2/dphi**4
+        determinant = c**2/dphi**3
+        assert determinant**4 / square**3 == c*c
+    for n in range(64):
+        index = 1-2*n
+        shear_index = index+2*n
+        assert shear_index == 1
+        assert -shear_index-2*n == 1-2*(n+1)
+    for j in range(-40, 41):
+        t = Q(j, 9)
+        co, si = (1-t*t)/(1+t*t), 2*t/(1+t*t)
+        assert co*co+si*si == 1
+        if abs(si) < Q(1, 2):
+            assert co*co-si*si >= Q(1, 2)
+        else:
+            assert abs(si) > Q(1, 3)
+    return 64, 64, 81
+
+
 if __name__ == "__main__":
     print("中点、正弦核与驻值作用量系数", midpoint())
     print("Dirichlet 差分逆", mesh())
@@ -179,3 +241,6 @@ if __name__ == "__main__":
     print("线性化与自动因式分解", difference_factorization())
     print("Newton 归纳指数", newton_powers())
     print("拉回面积形式的一次项", area_form())
+    print("弦长减弧长的三次项", endpoint_chords())
+    print("临界长度、端点与平方根", endpoint_limit())
+    print("曲率归一化、剪切与二次圆盘", angles_and_disks())
