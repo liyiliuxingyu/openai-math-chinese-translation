@@ -1839,6 +1839,46 @@ def permanence_words(s):
     return s
 
 
+def weak_mixing_words(s):
+    """0285. Qualifiers in the weak limits and precise companion locators."""
+    for en, zh in (
+        (r"\text{in }", r"\text{成立于 }"),
+        (r"\text{hence}", r"\text{从而}"),
+        (r"\text{a.e.}", r"\text{几乎处处}"),
+        (r"\text{for almost every }", r"\text{对几乎每个 }"),
+        (r"\text{for every }", r"\text{对每个 }"),
+        (r"\text{ locally in distributions}", r"\text{ 在分布意义下局部成立}"),
+        (r"\text{locally in distributions on }", r"\text{在分布意义下局部成立于 }"),
+        (r"\cite[Lemma~3.3, Corollary~4.2, and Lemma~5.1]",
+         r"\cite[引理~3.3、推论~4.2 和引理~5.1]"),
+        (r"\cite[Theorem~4.1 and Corollary~4.2]", r"\cite[定理~4.1 和推论~4.2]"),
+        (r"\cite[Theorem~6.1.4]", r"\cite[定理~6.1.4]"),
+        (r"\cite[Section~2]", r"\cite[第~2 节]"),
+        (r"\cite[Section~3]", r"\cite[第~3 节]"),
+        (r"\cite[Sections~2--6]", r"\cite[第~2--6 节]"),
+        (r"\cite[Sections~3--4]", r"\cite[第~3--4 节]"),
+        (r"\cite[Sections~4--5]", r"\cite[第~4--5 节]"),
+        (r"\cite[Sections~3.2--3.5]", r"\cite[第~3.2--3.5 节]"),
+    ):
+        s = s.replace(en, zh)
+    return s
+
+
+def weak_mixing_sections(name, source, translation):
+    """0285. Keep angular indices, spectral phases, limit order and citations."""
+    if not name.startswith("sections/"):
+        return source
+    from limit_cycles import events
+    source = weak_mixing_words(source)
+    if [events(t) for t in paragraphs(source)] != [events(t) for t in paragraphs(translation)]:
+        raise ValueError("Weak mixing formula, reference or environment sequence differs")
+    for mark in (r"\paragraph{", r"\emph{", r"\begin{proof}[", r"\begin{lemma}["):
+        if [t.count(mark) for t in paragraphs(source)] != [
+                t.count(mark) for t in paragraphs(translation)]:
+            raise ValueError("Weak mixing heading or emphasis differs")
+    return source
+
+
 def persistence_words(s):
     """0284. Shared affine lemma and the distinct locators of the earlier paper."""
     s = permanence_words(s)
@@ -2420,6 +2460,13 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"sections/rigidity.tex", "sections/energy.tex", "sections/geometry.tex",
+                "sections/conclusion.tex", "sections/introduction.tex"} == {
+                    t for t in en if t.startswith("sections/")}:
+            try:
+                a = weak_mixing_sections(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"sections/02-affine.tex", "sections/03-dynamics.tex", "figures/interval-gluing.tex"} <= en:
             try:
                 a = persistence_sections(name, a, b)

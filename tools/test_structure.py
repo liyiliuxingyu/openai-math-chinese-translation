@@ -1388,6 +1388,30 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class TriangleWeakMixing(unittest.TestCase):
+    def test_phase_and_quantifier(self):
+        from structure import weak_mixing_sections
+        name = "sections/geometry.tex"
+        en = r"\[f\circ\Phi_t=e^{i\lambda t}f\quad\text{in }L^2\quad\text{for every }t\in\R.\]"
+        zh = r"\[f\circ\Phi_t=e^{i\lambda t}f\quad\text{成立于 }L^2\quad\text{对每个 }t\in\R.\]"
+        weak_mixing_sections(name, en, zh)
+        for bad in (zh.replace("每个", "几乎每个"), zh.replace("{i", "{-i"),
+                    zh.replace("L^2", "L^1")):
+            with self.assertRaises(ValueError):
+                weak_mixing_sections(name, en, bad)
+
+    def test_companion_and_weak_convergence(self):
+        from structure import weak_mixing_sections
+        name = "sections/rigidity.tex"
+        en = r"See \cite[Sections~4--5]{Companion}.\[YAw_\eps\rightharpoonup0\quad\text{in }L^2(SM).\]"
+        zh = r"见 \cite[第~4--5 节]{Companion}。\[YAw_\eps\rightharpoonup0\quad\text{成立于 }L^2(SM).\]"
+        weak_mixing_sections(name, en, zh)
+        for bad in (zh.replace("4--5", "4--6"), zh.replace("rightharpoonup", "to"),
+                    zh.replace("Companion", "FM")):
+            with self.assertRaises(ValueError):
+                weak_mixing_sections(name, en, bad)
+
+
 class BoundedPersistence(unittest.TestCase):
     def test_active_at(self):
         from structure import persistence_sections
