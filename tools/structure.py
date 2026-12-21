@@ -1839,6 +1839,36 @@ def permanence_words(s):
     return s
 
 
+def persistence_words(s):
+    """0284. Shared affine lemma and the distinct locators of the earlier paper."""
+    s = permanence_words(s)
+    for en, zh in (
+        (r"\text{ active}", r"\text{ 活动}"),
+        (r"\text{ active at }", r"\text{ 活动于 }"),
+        (r"\cite[Corollary~5.10]", r"\cite[推论~5.10]"),
+        (r"\cite[Lemma~4.7]", r"\cite[引理~4.7]"),
+        (r"\cite[Proposition~5.3 and Corollaries~5.4--5.5]",
+         r"\cite[命题~5.3 和推论~5.4--5.5]"),
+        (r"\cite[Proposition~A.3.2(a)]", r"\cite[命题~A.3.2(a)]"),
+        (r"\cite[Section~1.1]", r"\cite[第~1.1 节]"),
+        (r"\cite[Section~8, final remark, p.~81]", r"\cite[第~8 节末注，第~81 页]"),
+        (r"\cite[Theorem~6]", r"\cite[定理~6]"),
+        (r"\cite[preprint, Theorem~1]", r"\cite[预印本，定理~1]"),
+        (r"\cite[preprint, Theorem~4.1]", r"\cite[预印本，定理~4.1]"),
+    ):
+        s = s.replace(en, zh)
+    return s
+
+
+def persistence_sections(name, source, translation):
+    """0284. Check the dynamics and the closed segments on the interval diagram."""
+    if name.startswith(("sections/", "figures/")):
+        if source.count(r"\mbox{") != translation.count(r"\mbox{"):
+            raise ValueError("Persistence bound grouping differs")
+        return uniform_permanence(name, persistence_words(source), translation)
+    return source
+
+
 def uniform_permanence(name, source, translation):
     """0283. Preserve the closed and open intervals, cut orientations and signs."""
     from limit_cycles import events
@@ -2390,6 +2420,11 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if {"sections/02-affine.tex", "sections/03-dynamics.tex", "figures/interval-gluing.tex"} <= en:
+            try:
+                a = persistence_sections(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"sections/permanence.tex", "sections/affine.tex", "figures/intervals.tex"} <= en:
             try:
                 a = uniform_permanence(name, a, b)
