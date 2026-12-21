@@ -1,0 +1,167 @@
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{needspace,float,flafter}
+\let\jobdescription\description
+\let\endjobdescription\enddescription
+\usepackage{enumitem}
+\let\description\jobdescription
+\let\enddescription\endjobdescription
+\usepackage{booktabs,longtable,array,graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,automata,calc}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[unicode,bookmarksopen=true,bookmarksopenlevel=1,bookmarksnumbered=true,hypertexnames=false,colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[figure,table]{hypcap}
+\hypersetup{pdftitle={Bernoulli 卷积的算术分类与非 Pisot 情形的奇异性},pdfauthor={OpenAI},pdflang={zh-CN},pdfsubject={无偏 Bernoulli 卷积的测度类型、四次 Salem 数与一个 31 次例子}}
+\renewcommand{\proofname}{证明}
+\urlstyle{same}
+\raggedbottom
+\allowdisplaybreaks[1]
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{2em}
+\setlist[enumerate]{itemsep=3pt,topsep=5pt}
+\setlist[itemize]{itemsep=3pt,topsep=5pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\usepackage[section]{placeins}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pbb}{\mathbb P}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Var}{Var}
+\numberwithin{equation}{section}
+\makeatletter
+\def\TheoremNeedspace{\if@nobreak\else\Needspace{6\baselineskip}\fi}
+\makeatother
+\AddToHook{env/theorem/before}{\TheoremNeedspace}
+\AddToHook{env/lemma/before}{\TheoremNeedspace}
+\AddToHook{env/proposition/before}{\TheoremNeedspace}
+\AddToHook{env/corollary/before}{\TheoremNeedspace}
+\AddToHook{env/remark/before}{\TheoremNeedspace}
+\hypersetup{pdfkeywords={Bernoulli 卷积，绝对连续性，奇异性，Pisot 数，Salem 数}}
+\title{Bernoulli 卷积的算术分类与\\非 Pisot 情形的奇异性}
+\author{OpenAI}
+\date{2026 年 10 月 3 日}
+\postdisplaypenalty=9500
+\setcounter{tocdepth}{2}
+\AddToHook{cmd/section/before}{\Needspace{8\baselineskip}}
+\AddToHook{cmd/subsection/before}{\Needspace{6\baselineskip}}
+\begin{document}
+\maketitle
+\begin{abstract}
+对每个参数 $\lambda\in(0,1)$，我们给出无偏 Bernoulli 卷积为奇异测度或绝对连续测度的算术分类。
+这一判据用明确给出的代数单位有限集对参数作单侧逼近。它是一个无穷逼近条件，并不给出有限步的归属判定算法。
+我们还给出了 Pisot 数的倒数以外的奇异例子。对 $(1,2)$ 内每个四次 Salem 数的倒数，
+以及显式给出的 $31$ 次多项式的某个指定非 Pisot 根的倒数，都有奇异性。
+\end{abstract}
+\begingroup
+\linespread{1.1}\small
+\tableofcontents
+\endgroup
+\clearpage
+
+\section{引言}
+\label{sec:introduction}
+ 对 $0<\lambda<1$，无偏 Bernoulli 卷积 $\nu_\lambda$ 是下述随机变量的分布：
+\begin{equation}\label{intro:series}
+ Y_\lambda=\sum_{n=0}^{\infty}\varepsilon_n\lambda^n,
+ \qquad \Pbb(\varepsilon_n=1)=\Pbb(\varepsilon_n=-1)=\tfrac12,
+\end{equation}
+ 其中各符号相互独立。该级数绝对收敛。我们也使用二进位形式 $\mu_\lambda$，即下述随机变量的分布：
+\[
+ X_\lambda=\sum_{n=0}^{\infty}u_n\lambda^n,
+ \qquad \Pbb(u_n=0)=\Pbb(u_n=1)=\tfrac12.
+\]
+ 关系 $Y_\lambda=2X_\lambda-(1-\lambda)^{-1}$ 保持奇异性与绝对连续性。
+若某个 Lebesgue 测度为零的 Borel 集承载一个测度的全部质量，就称该测度是奇异的。Bernoulli 卷积具有纯型，
+即它们或为奇异的，或为绝对连续的~\cite[定理~11]{JessenWintner1935}。分类问题要问的是，
+对每一个参数（包括例外参数），究竟哪一种情形成立。
+
+对 $\lambda<1/2$，直接用区间覆盖即可证明奇异性。
+在 $\lambda=1/2$ 时，$\nu_\lambda$ 是 $[-2,2]$ 上的均匀分布。
+算术上的困难出现在区间 $(1/2,1)$ 内。\emph{Pisot 数}是一个实代数整数 $\beta>1$，
+其余共轭数的模都小于一。Erd\H{o}s 证明了当 $\lambda^{-1}$ 是 Pisot 数时的奇异性，
+方法是证明 Fourier 变换不趋于零~\cite{Erdos1939}。
+随后 Garsia 对另一类由算术条件刻画的参数证明了绝对连续性，
+其中包括范数的绝对值为二且所有共轭数的模均大于一的代数整数的倒数~\cite{Garsia1962}。
+
+关于几乎处处成立的结果，已有的理论给出了互补的图景。Solomyak 证明了 $\nu_\lambda$ 具有 $L^2$ 密度，
+这对 Lebesgue 几乎处处的 $\lambda\in(1/2,1)$ 成立~\cite{Solomyak1995}。Hochman 的工作把维数下降与柱集位置的极强集中性联系起来~\cite{Hochman2014}。Shmerkin 证明，
+该区间内所有可能的奇异参数构成一个 Hausdorff 维数为零的集合~\cite{Shmerkin2014}。Varj\'u 对该区间内每个超越参数都证明了满维性~\cite{VarjuTranscendental2019}。
+这些结论仍未解决例外参数处的测度类型问题，单凭满维性不能推出绝对连续性。
+综述~\cite{PeresSchlagSolomyak2000} 介绍了这一领域的经典发展历程以及算术、重叠和 Fourier 衰减在其中的作用。
+
+Garsia 将奇异性与有限和的熵联系起来~\cite{Garsia1963}。
+代数逼近在维数理论中也起着核心作用。Breuillard 与 Varj\'u 证明，若某参数对应的维数小于一，
+就能用一些代数参数极为精确地逼近它，并且这些代数参数对应的 Bernoulli 卷积的维数也小于一~\cite[定理~1]{BreuillardVarju2019}。
+下面的判据处理测度类型，同时还记录附近的代数逼近目标的数目和系数方向。
+
+\emph{Salem 数}是一个实代数整数 $\beta>1$，其余共轭数由 $\beta^{-1}$ 及单位圆上的共轭数构成。
+在四次情形中，恰有一对非实共轭数。Salem 证明，$\nu_\lambda$ 的 Fourier 变换趋于零，
+只要 $\lambda^{-1}$ 不是 Pisot 数~\cite{Salem1943}。因此，
+对 Salem 参数不能靠 Fourier 变换的不衰减性来证明奇异性。Marshall-Maldonado 和 Solomyak 最近得到了这些卷积的定量衰减估计~\cite[附录~B]{MarshallMaldonadoSolomyak2026}，
+但这些估计不能判定绝对连续性。近期的文献~\cite{BakerEtAl2026,KernSterk2026} 明确将是否存在参数的倒数不是 Pisot 数的奇异例子列为公开问题。
+
+本文对每个参数给出算术判据，并证明两类非 Pisot 情形下的奇异性结果。
+定理~\ref{cls:classification} 中的判据使用由实代数单位组成的有限集。
+这些单位的极小多项式的系数属于 $\{-1,0,1\}$，次数按要求指定，且模二约化不可约。对于一个目标单位，
+若在占固定正比例的坐标象限中，邻近的单位能在每个这样的象限内提供足够多的互异起始系数向量，就保留这一目标单位。
+奇异性等价于可以用这些保留下来的目标按固定的几何速率作单侧逼近。所有目标集都用有限的多项式代数运算定义，
+构造时无须知道任何 Bernoulli 卷积的类型。所得的分类以逼近性质表述，未必能对给定的实参数提供简短的归属检验。
+
+判据背后的主要步骤是一个实现引理。测度的集中性产生许多对有限二进词，每对中两个词所对应的和彼此接近而首位不同。
+它们的差向量可补全为高度为一的多项式，且该多项式有一个严格大于给定参数的根。一个一致的有限阶非消失估计保证符号变化得以保留，
+而 $\mathbb F_2$ 上算术级数中的素多项式则在不改变起始系数的前提下保证不可约性。这样就把集中性论证与代数实现分开，
+并给出了一种将重叠信息转化为带约束的代数逼近的方法。
+
+两个非 Pisot 情形下的结果都是直接证明的，随后由判据得出相应的逼近性质。
+定理~\ref{sal:main} 证明了对 $(1,2)$ 内每个四次 Salem 数的倒数都有奇异性。我们构造一些代数乘子，
+使其单位圆共轭嵌入下的像趋小的速度超过相应余弦损失累积的速度。再利用迹恒等式，
+将许多 Fourier 相位局部化到互不相交的随机符号窗口上。它们的平均在 Bernoulli 卷积下呈现集中性，
+而在 Lebesgue 测度下依均方趋于零。由此，即使 Fourier 变换趋于零，也能得到奇异性。
+这一构造特别适用于推论~\ref{sal:examples} 中指定的两个四次多项式。
+
+定理~\ref{np:main} 处理显式给出的 $31$ 次多项式的一个根，该多项式在单位圆外有一对复共轭根。
+此时对词求值得到的点落在一个格中，容纳这些点的盒子的体积随词长而增长，增长的速率略高于以参数的倒数为底的指数增长率。
+若干取正值的三角函数因子的乘积具有有界的 Lebesgue 积分，却在典型的词取值处呈指数增长。
+这样获得的节省超过了体积的额外增长。用有限状态来描述几乎相消的频率，就能控制该积分。显式的有理数计算则验证了所需的矩不等式。
+附录~\ref{cert:section} 给出这项计算所用的根的包围区域、有限递推和解析误差界。
+
+第~\ref{cls:section-criterion}--\ref{cls:section-classical} 节证明上述分类，
+并重新得到基本的 Pisot 及 Garsia 情形。
+第~\ref{sal:section} 节和第~\ref{np:section} 节证明两个非 Pisot 情形下的结果。
+除非指定了底数，所有对数均为自然对数。估计中出现的所有小数常数都表示精确的有理数。
+
+\input{classification}
+\input{salem}
+\input{nonpisot}
+\appendix
+\input{certificate}
+\Needspace{12\baselineskip}
+\begingroup \raggedright
+\phantomsection
+\addcontentsline{toc}{section}{参考文献}
+\linespread{1.14}\small
+\let\origbib\thebibliography\renewcommand{\thebibliography}[1]{\origbib{#1}\interlinepenalty=10000\relax}
+\input{references}
+\endgroup
+\end{document}

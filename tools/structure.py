@@ -1839,6 +1839,66 @@ def permanence_words(s):
     return s
 
 
+def bernoulli_convolution_words(s):
+    """0289. Normalize only annotations, algorithm prose, headings and exact locators."""
+    for en, zh in (
+        (r"\text{ for }", r"\text{ 对 }"),
+        (r"\text{for }", r"\text{对 }"),
+        (r"\text{ retained}", r"\text{ 被保留}"),
+        (r"\text{ monic}", r"\text{ 首一}"),
+        (r"\text{ admissible}", r"\text{ 容许}"),
+        (r"\text{in probability}", r"\text{依概率}"),
+        (r"\text{in case }", r"\text{在情形 }"),
+        (r"\hbox{at all other displayed centers}", r"\hbox{在列出的所有其余中心处}"),
+        (r"\hbox{ big}", r"\hbox{ 为大行}"),
+        (r"\ {\rm big}", r"\ \text{为大行}"),
+        (r"\ {\rm small}", r"\ \text{对应小行}"),
+        (r"\cite[Appendix~B]", r"\cite[附录~B]"),
+        (r"\cite[Chapter~III, Section~3, Theorem~III, pp.~28--29]",
+         r"\cite[第~III 章第~3 节，定理~III，第~28--29 页]"),
+        (r"\cite[Lemma~4.5 and Example~4.7]", r"\cite[引理~4.5 和例~4.7]"),
+        (r"\cite[Section~1.1, Theorem~1.2]", r"\cite[第~1.1 节，定理~1.2]"),
+        (r"\cite[Theorem~1]", r"\cite[定理~1]"),
+        (r"\cite[Theorem~11]", r"\cite[定理~11]"),
+        (r"\cite[Theorem~3.2 and Lemma~3.3]", r"\cite[定理~3.2 和引理~3.3]"),
+        (r"\normalfont Real numerator", r"\normalfont 实部分子"),
+        (r"\normalfont Imaginary numerator", r"\normalfont 虚部分子"),
+        ("repeat five times:", "重复五次:"),
+        ("in increasing order:", "按递增次序:"),
+        ("(single)", "（单个）"),
+        ("(pair)", "（成对）"),
+    ):
+        s = s.replace(en, zh)
+    return s
+
+
+def bernoulli_convolution(name, source, translation):
+    """0289. Require exact rational centers, both algorithm blocks and the labeled graph."""
+    from limit_cycles import events
+    source = bernoulli_convolution_words(source)
+    if name == "nonpisot.tex":
+        if TIKZ.findall(source) != TIKZ.findall(translation):
+            raise ValueError("Digit automaton differs")
+    if name == "certificate.tex":
+        for env in ("verbatim", "tabular"):
+            parts = re.compile(r"\\begin\{" + env + r"\}.*?\\end\{" + env + r"\}", re.S)
+            if parts.findall(source) != parts.findall(translation):
+                raise ValueError("Rational table or recurrence differs")
+    if name == "main.tex":
+        def body(t):
+            return t[t.index(r"\begin{abstract}"):t.index(r"\input{classification}")]
+        a, b = body(source), body(translation)
+    else:
+        a, b = source, translation
+    first, second = paragraphs(a), paragraphs(b)
+    if [events(t) for t in first] != [events(t) for t in second]:
+        raise ValueError("Bernoulli convolution math, citation or order differs")
+    for mark in (r"\paragraph{", r"\emph{", r"\texttt{", r"\caption{"):
+        if [t.count(mark) for t in first] != [t.count(mark) for t in second]:
+            raise ValueError("Bernoulli convolution prose structure differs")
+    return source
+
+
 def positive_volume_words(s):
     """0288. Formula annotations, bibliographic locators and labels in the vector figures."""
     for en, zh in (
@@ -2624,6 +2684,12 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if ({"classification.tex", "nonpisot.tex", "salem.tex", "certificate.tex"} <= en
+                and name in en):
+            try:
+                a = bernoulli_convolution(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if ({"sections/04-switching.tex", "sections/05-words.tex",
              "sections/07-obstruction.tex"} <= en and name in en):
             try:

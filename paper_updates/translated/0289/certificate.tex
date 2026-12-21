@@ -1,0 +1,563 @@
+\section{31 次例子的有理数证书}
+\label{cert:section}
+
+本附录证明命题~\ref{np:roots} 中关于根的界以及命题~\ref{np:moments} 中关于预测量的估计。
+根的计算采用精确有理数运算。矩的计算把有限个有理数的乘积与对无穷尾部的解析估计结合起来。我们指定舍入方式及运算顺序，
+使得式~\eqref{cert:weights} 中的有理权重完全确定。
+随附脚本 \texttt{verification/verify\_degree31.py} 仅用 Python 的整数和有理分数实现了这些步骤。
+下文的递推式独立于这一实现，给出了完整的证书。本附录中每个有限小数均表示其精确的有理数值。
+
+\subsection{确定所有根的位置}
+\label{cert:roots}
+\label{cert:root-proof}
+
+回顾多项式
+\[
+ p(t)=\sum_{j=0}^{9}(-t^{3j}+t^{3j+1})-2t^{30}+t^{31}.
+\]
+ 置 $E=10^{40}$。表~\ref{cert:root-table} 中的各项分别是中心 $z=(a+\mathrm i b)/E$ 的实部和虚部的分子。
+对每个非实中心，再加入其共轭。这样，该表就指定了 $31$ 个圆盘，半径均为 $\delta=10^{-35}$。
+将表中的第一个和第六个中心分别记为 $z_\beta$ 和 $z_\alpha$。
+
+\begin{table}[htbp] \centering \begingroup\scriptsize\ttfamily
+\begin{tabular}{rr}
+\normalfont 实部分子 & \normalfont 虚部分子\\\hline
+18392867573155250211326543340571993487329 & 0\\
+-9741384652837567528189111907762645564212 & 960611633124778624015947511546714789832\\
+-9390979934023233037686839914141181659013 & 2848063934279278841200845525848576791934\\
+-8707010393241200595697704637503228167256 & 4634358961359777463662031763152574795910\\
+-7723118558199735333585947045021501410451 & 6250214494152701297733561366714273855663\\
+-6480873022754265587670654805348739312397 & 7617033927823246411701558316834470378693\\
+-3296776282962928450195355562079974291919 & 9362810613239308448752821856735617305389\\
+-1442513481645415489053007250852371013818 & 9733039088635544125591234293715446465839\\
+473579005983151143865690217073943282984 & 9759329295153416086962240697595385836176\\
+2372858204750359429049351486827380431084 & 9430908396110323024329804770889268443510\\
+4184061662454447896993374181551299054853 & 8750376307352230997951514116951420713869\\
+5840543823426662247726359012202878127980 & 7733999914049269380846159864123679516166\\
+7280042164772721585016920411987150804420 & 6409668313572020921539025901166241650504\\
+8444162922855313595050499086097221186662 & 4814843758334683329011653039104490553475\\
+9275649862302447872891854755866108397375 & 2996533501299661135726051235425500195711\\
+9715324892541617145821300300817663390044 & 1019107767839771580294306582422817927060
+\end{tabular}
+ \endgroup \caption{各根的有理中心，两列的分母均为 $10^{40}$。}
+\label{cert:root-table}
+\end{table}
+
+对复数记 $\|z\|_1=|\Re z|+|\Im z|$ 和 $\|z\|_\infty=\max(|\Re z|,|\Im z|)$。
+用 Horner 法精确求值，在列出的每个中心处得到
+\begin{equation}\label{cert:residual}
+ |z|<2,\qquad \|p'(z)\|_\infty>1,\qquad
+ 2\cdot10^{35}\|p(z)\|_1<\|p'(z)\|_\infty.
+\end{equation}
+ 下面给出作这些比较的整数运算步骤。对 $q(t)=\sum_{j=0}^d q_jt^j$ 和 Gauss 整数 $Z=Ez$，
+将初值置为 $(V,h)=(q_d,1)$，并对 $j=d-1,d-2,\ldots,0$ 依次作如下更新：
+\[
+ h\leftarrow Eh,\qquad V\leftarrow ZV+hq_j.
+\]
+ 最终得到 $q(z)=V/h$。将此法用于 $p$ 和 $p'$，
+再消去式~\eqref{cert:residual} 中的正分母。比较距离的平方可得 $|z-z'|>.01$，
+这里考虑任意两个不同的中心，包括共轭中心。比较坐标及模的平方还得到
+\begin{equation}\label{cert:center-bounds}
+ \begin{gathered}
+ 1.83928<z_\beta<1.83929,\qquad
+ 1.0002090<|z_\alpha|^2<1.0002093,\\
+ |z|<.9939\quad\hbox{在列出的所有其余中心处}.
+ \end{gathered}
+\end{equation}
+ 当 $|h|=\delta$ 时，$p(z+h)-p(z)-p'(z)h$ 中次数至少为二的各项的模之和至多为
+\[
+ \delta^2\sum_{j=0}^{31}|p_j|3^j<10^{17}\delta^2.
+\]
+ 事实上，$|z|<2$ 且 $\delta<1$，所以逐项作二项式展开就能得到这个界。
+由式~\eqref{cert:residual}，常数项的模小于 $|p'(z)|\delta/2$，
+而上列余项的模也小于 $|p'(z)|\delta/2$。因此，由 Rouch\'e 定理，每个圆盘内恰有一个根（计重数）。
+这些圆盘两两不交，数目等于多项式的次数，故这些根就是全部的根，而且都是单根。由共轭对称性，以实数为中心的圆盘内的根为实数。
+其他各圆盘都不与实轴相交，因此其余的根构成十五对非实共轭根。
+由半径 $10^{-35}$ 和式~\eqref{cert:center-bounds} 可推出命题~\ref{np:roots} 中的所有界，
+包括 $|1/\alpha|<.9999$。
+
+\subsection{舍入后的系数数组与有限乘积}
+\label{cert:algorithm}
+
+数值输入是序列 $C_0,C_1$，其定义见正文式~\eqref{np:coefficients}。我们逼近相应的单个矩与成对矩
+\begin{equation}\label{cert:exact-moments}
+ P_A=\prod_{m\in\mathbb Z}\cos(\pi C_A(m)),\qquad
+ P_{AB}^{\sigma}(k)=
+ \prod_{m\in\mathbb Z}\cos\bigl(\pi(C_A(m)+\sigma C_B(m+k))\bigr),
+\end{equation}
+ 其中 $A,B\in\{0,1\}$，$\sigma\in\{1,-1\}$，且 $k\ge0$。由于系数呈指数衰减，
+这两个乘积都收敛。符号 $+$ 和 $-$ 分别表示 $\sigma=1$ 和 $\sigma=-1$。
+
+下面指定定义权重所用的近似值。采用
+\[
+ S=10^{30},\qquad R=3000,\qquad H=100,\qquad K=2000,
+ \qquad W=10^9.
+\]
+ 对实有理数 $x$ 置
+\[
+ [x]=\frac{\lfloor Sx+1/2\rfloor}{S},
+\]
+ 对复数则逐分量舍入。因此，若 $x=u/v$，其中 $u,v$ 为整数且 $v>0$，
+则舍入后的分子为 $\lfloor(2Su+v)/(2v)\rfloor$。除非显式写出方括号，
+加法、减法、取共轭及乘以整数都是精确的。置
+\[
+ \pi'=\frac{3141592653589793238462643383279}{S}.
+\]
+ 为得到不等式 $|\pi'-\pi|<1/S$，
+在下述 Machin 恒等式中取 $30$ 项来逼近 $\arctan(1/5)$，
+取 $10$ 项来逼近 $\arctan(1/239)$，两者都用交错级数。
+该恒等式为 $\pi=16\arctan(1/5)-4\arctan(1/239)$。总的余项界为
+\[
+ \frac{16}{61\cdot5^{61}}+\frac4{21\cdot239^{21}}.
+\]
+ 特别地，这一验证也只用到有理数运算。
+
+与正文一样，分别用 $I$ 和 $D$ 表示收缩根和扩张根的集合。对每个代表中心 $z$，先求出 $r_z=[1/p'(z)]$，
+其中 $p'(z)$ 精确求值。按如下方式存储一个底数和一个系数：
+\begin{equation}\label{cert:base-pairs}
+ (a_z,v_z)=
+ \begin{cases}
+ ([z],r_z),&|z|<1,\\
+ ([1/z],-[[1/z]r_z]),&|z|>1.
+ \end{cases}
+\end{equation}
+ 对收缩根的代表，从 $v=v_z$ 出发，把 $2\Re v$ 加到 $c_0(-1)$ 上，
+再依次加到 $c_0(-2),c_0(-3),\ldots$ 上，每次加完后都作更新 $v\leftarrow[va_z]$。
+对扩张根的代表，在 $c_0(0),c_0(1),\ldots$ 上作同样的运算，实根对应的乘数为 $1$，
+非实代表对应的乘数为 $2$。所有数组的初值均为零。计算 $c_0(m)$，其下标范围为
+\[
+ -R-K-5\le m\le H+K+5
+\]
+ 凡以下三项都有定义之处，置
+\begin{equation}\label{cert:shift-array}
+ c_1(m)=c_0(m+3)-c_0(m)+c_0(m-1).
+\end{equation}
+ 端点处额外计算的几项保证了下文每次使用 $c_1$ 时下标都在其定义范围内。这些数组逼近正文中的序列 $C_0,C_1$。
+
+对有理数输入 $c$，令 $g(c),h(c)$ 分别为下面舍入后的余弦值和正弦值。以下循环确定了求和的次序。
+\begin{verbatim}
+x = [pi' c];  y = [x*x]
+t = 1;  u = x;  g = t;  h = u
+for j = 1,...,50:
+    t = [-t*y/(2*j*(2*j-1))]
+    u = [-u*y/(2*j*(2*j+1))]
+    g = g+t;  h = h+u
+return (g,h)
+\end{verbatim}
+ 记 $g_A(m)=g(c_A(m))$ 和 $h_A(m)=h(c_A(m))$。
+
+接近单位圆的扩张根只有 $\alpha$ 及其共轭。为处理它们产生的长尾，置
+\begin{equation}\label{cert:weak-coefficients}
+ a=1/\alpha,\qquad u_0=-a/p'(\alpha),\qquad
+ u_1=u_0(a^3-1+1/a).
+\end{equation}
+ 它们对 $C_A(m)$ 在 $m\ge H$ 时的贡献为 $u_Aa^m+\overline{u_Aa^m}$。
+令 $(a',u'_0)$ 为式~\eqref{cert:base-pairs} 中对应于 $z_\alpha$ 的数对。计算
+\[
+ a'_0=1,\qquad a'_{n+1}=[a'a'_n]\quad(0\le n<K),\qquad
+ u'_1=[u'_0(a'_3-1+[1/a'])].
+\]
+ 这里 $a'_n$ 的下标为幂数组的下标。
+
+对单个矩，取 $w=u'_A$ 和 $k=0$。
+对类型为 $A,B\in\{0,1\}$、符号为 $\sigma\in\{1,-1\}$、滞后量为 $0\le k\le K$ 的成对矩，
+取 $w=u'_A+\sigma[u'_Ba'_k]$。在这两种情形下，以下计算都返回矩的近似值。
+它保留下标满足 $-R-k\le m<H$ 的有限个因子，略去收敛很快的负向尾部。处理正向尾部时，
+分别对 $2$ 次、$4$ 次和 $6$ 次项（取自 $-\log\cos$ 的展开）利用几何级数求和。
+它们的和保存在变量 \texttt{pen} 中，除数 $2,12,45$ 是相应的 Taylor 展开中的分母。
+为计算 $e^{-\texttt{pen}}$，算法先逼近 $e^{-\texttt{pen}/32}$，随后连续平方五次。
+先算出这个尾部值，再按 $m$ 的递增次序逐一乘上有限部分的各因子。
+第~\ref{cert:error} 节给出所有略去部分及舍入误差的界。
+\begin{verbatim}
+U = [w*a'_H]
+q_0 = 1;  q_i = [q_{i-1}*U]       for i = 1,...,6
+b_0 = 1;  b_i = [b_{i-1}*pi']     for i = 1,...,6
+pen = 0
+for d = 2,4,6:
+    mom = 0
+    for j = 0,...,d:
+        num = [q_j*conj(q_{d-j})]
+        den = 1-[a'_j*conj(a'_{d-j})]
+        mom = mom+binomial(d,j)*Re([num/den])
+    pen = pen+[b_d*mom/f_d]       (f_2,f_4,f_6) = (2,12,45)
+x = [-pen/32];  t = 1;  value = t
+for j = 1,...,40:
+    t = [t*x/j];  value = value+t
+重复五次: value = [value*value]
+for m = -R-k,...,H-1, 按递增次序:
+    v = g_A(m)                               （单个）
+    v = [g_A(m)*g_B(m+k)-sigma*h_A(m)*h_B(m+k)] （成对）
+    value = [value*v]
+return value
+\end{verbatim}
+ 将输出分别记为 $\widetilde P_A$ 和 $\widetilde P_{AB}^{\sigma}(k)$。
+
+我们只用滞后量 $30\le k\le2000$。
+规定 $s=0$ 对应于 $\sigma=1$，$s=1$ 对应于 $\sigma=-1$。
+置 $r=\widetilde P_{00}^{\sigma}(k)$，并令
+\begin{equation}\label{cert:weights}
+ w_{ks}=\frac{\operatorname{sgn}(r)}{W}
+ \left\lfloor .68W\max(0,|r|-.00026)+\frac12\right\rfloor,
+ \qquad 30\le k\le2000.
+\end{equation}
+ 取 $\operatorname{sgn}(0)=0$，在以后的求和中略去零权重。上面的递推式和这个公式确定了所有权重，
+无须另作选择或指定数值容差。
+
+\subsection{矩计算的一致误差界}
+\label{cert:error}
+
+我们证明
+\begin{equation}\label{cert:delta}
+ |\widetilde P_A-P_A|<\Delta,
+ \qquad
+ |\widetilde P_{AB}^{\sigma}(k)-P_{AB}^{\sigma}(k)|<\Delta,
+ \qquad \Delta=5\cdot10^{-6},
+\end{equation}
+ 对上文用到的所有类型、符号和滞后量都成立。关键在于弱收缩底数 $a=1/\alpha$。如果把它的幂截断到 $H=100$，
+精度就会不足。尾部计算中的几何级数求和保留了所有这些幂。
+
+\paragraph{系数与三角函数的误差。} 当 $|z|<2.001$ 时，逐项求导得到
+\[
+ |p''(z)|<4\cdot10^{13}.
+\]
+ 因此，在中心及其对应根两处，$p'$ 的值相差小于 $4\cdot10^{-22}$。
+由式~\eqref{cert:residual}，
+利用倒数的求导法则及式~\eqref{cert:base-pairs} 中的舍入，得到底数误差小于 $2/S$，
+系数误差小于 $10^{-21}$。直接比较模的平方可知，$|a_z|<1$ 和 $|v_z|\le1$ 对存储的每一对数都成立。
+相应精确系数的模小于 $1.001$。因此每一步递推 $v\leftarrow[va_z]$ 都以至多为 $1$ 的因子传播已有误差，
+并新增小于 $4/S$ 的误差。计算所需的任一项都不到 $5100$ 步。
+因此每个系数与幂的乘积项的误差小于 $2\cdot10^{-21}$，并有
+\begin{equation}\label{cert:coefficient-errors}
+ |c_0(m)-C_0(m)|<7\cdot10^{-20},\qquad
+ |c_1(m)-C_1(m)|<2.1\cdot10^{-19}.
+\end{equation}
+
+有限递推还给出如下有理数比较结果：
+\begin{equation}\label{cert:array-bounds}
+ \begin{gathered}
+ \max_{A,m}|c_A(m)|<.847,\qquad
+ \max_{m\ge-20}|c_0(m)|<.018,\qquad
+ \max_A|u'_A|<.0087,\\
+ .8460<\max_{A,m}|c_A(m)|<.8462.
+ \end{gathered}
+\end{equation}
+ 这里的最大值取遍算出的各项，对复系数 $u'_A$ 则使用模的平方。要复现这些结果，
+只需作式~\eqref{cert:base-pairs} 中的系数递推和式~\eqref{cert:shift-array} 中的加法，
+并按上面列出的定义计算 $u'_1$。作这些比较既不需求三角函数值，也不需要求根程序。
+
+此后每个三角函数的输入都是这些系数中至多四项之和（计重数）。其误差小于 $10^{-18}$，
+舍入后的角及其平方满足 $|x|\le13$ 和 $|y|\le170$。角度误差小于 $4\cdot10^{-18}$。
+在固定 $y$ 的 Taylor 递推中，每次对单项舍入所产生的误差对最终和的贡献至多为 $e^{14}/S$，
+这是因为后续的阶乘分母使放大倍数至多为 $\sum_{j\ge0}170^j/(2j)!<e^{14}$。
+将 $x^2$ 换成 $y$ 带来的误差至多为 $100e^{14}/S$，这可通过对各项绝对值之和求导而得。
+略去的 Taylor 尾项在 $|x|\le13$ 时小于 $10^{-30}$。合并这些影响可知，对计算出的角而言，
+误差小于 $10^{-20}$，而对真实的余弦值和正弦值而言，误差小于 $10^{-16}$。特别地，
+每个单个或成对的有限因子的误差小于 $10^{-15}$。
+
+有限部分至多有 $R+K+H=5100$ 个因子。真实因子的模至多为 $1$，近似因子的模至多为 $1+10^{-15}$。
+对乘积作望远镜分解，并计入乘积的舍入误差，便知若初值的模至多为 $2$，则这些误差的贡献小于 $3\cdot10^{-11}$。
+
+\paragraph{两端略去的项。} 在负向一端，对收缩根各项求和，
+可得 $|C_0(m)|\le32(.994)^{-1-m}$，这里 $m<0$。计入类型 $1$ 所涉及的三个平移后，
+单个或成对的系数在 $m<-R-k$ 时的绝对值至多为
+\[
+ 200(.994)^{-4-(m+k)}.
+\]
+ 利用 $1-\cos u\le u^2/2$ 并对乘积作望远镜分解，略去整个乘积部分所引入的误差至多为
+\[
+ \frac{3.142^2\,200^2}{2}
+ \frac{(.994)^{5994}}{1-(.994)^2}<5\cdot10^{-8}.
+\]
+ 例如，仅用有理数不等式 $(.994)^{2996}<3\cdot10^{-8}$ 就足以得到这个估计。在正向一端，
+系数中略去的项只来自 $\beta$。它们的底数小于 $.545$，类型 $0$ 和类型 $1$ 的系数的模至多为 $4$。
+因此余弦函数的 Lipschitz 界给出总误差至多为 $3.142\cdot8\cdot(.545)^{100}/(1-.545)<10^{-20}$。
+
+\paragraph{几何级数尾部及其舍入。} 单个矩的情形取 $w_*=u_A$，
+成对矩的情形取 $w_*=u_A+\sigma u_Ba^k$。置 $U_*=w_*a^H$。
+由弱扩张根产生的尾部各项的偶次幂之和精确地等于
+\begin{equation}\label{cert:geometric-moments}
+ \mu_d=\sum_{n\ge0}(U_*a^n+\overline{U_*a^n})^d
+ =\sum_{j=0}^d\binom dj\Re
+ \frac{U_*^j\overline{U_*}^{d-j}}{1-a^j\bar a^{d-j}}
+ \quad(d=2,4,6).
+\end{equation}
+ 这一等式由二项式定理和绝对收敛的几何级数得到。特别地，$\mu_d\ge0$。
+
+幂数组的误差满足 $|a'_n-a^n|\le3n/S$。由于 $|a|,|a'|>.99$，
+由 $u'_1$ 的公式可得误差小于 $5\cdot10^{-21}$，这对两个 $u'_A$ 都成立，
+且 $|u_A|\le.00871$。因此计算出的 $U$ 的误差小于 $10^{-19}$，
+其直至 $6$ 次的各次幂的误差都小于 $10^{-18}$。在算法的每一个商中，分子误差小于 $3\cdot10^{-18}$，
+分母误差小于 $10^{-28}$。真实分母与计算所得分母的模均大于 $.00019$，只需利用
+\[
+ |1-a^j\bar a^{d-j}|\ge1-|a|^d
+ >1-(.9999)^2>.00019
+\]
+ 及上面给出的舍入误差即可。因此每个商的误差小于 $2\cdot10^{-14}$，
+计算所得的每个 $\mu_d$ 的误差小于 $2\cdot10^{-12}$，
+且由同一分母界可知 $|\mu_d|<4\cdot10^5$。
+底数为 $\pi'$、次数不超过 $6$ 的各个幂在舍入后误差小于 $10^{-22}$。
+所以 \texttt{pen} 逼近非负数
+\begin{equation}\label{cert:penalty}
+ P=\frac{\pi^2\mu_2}{2}+\frac{\pi^4\mu_4}{12}
+       +\frac{\pi^6\mu_6}{45}
+\end{equation}
+ 误差小于 $10^{-9}$。
+
+对 $m\ge H$，弱扩张根所贡献的系数对应的角的绝对值有如下上界：
+\[
+ 3.142\cdot4\cdot.00871\cdot(.9999)^m
+ <.11(.9999)^m.
+\]
+ 对此界的各次幂求和可得
+\[
+ P\le\frac{.11^2}{2(1-.9999^2)}
+      +\frac{.11^4}{12(1-.9999^4)}
+      +\frac{.11^6}{45(1-.9999^6)}<31.
+\]
+ 因此，在计算指数函数时，$|\texttt{pen}|<32$ 且 $|x|<1.1$。
+取 $40$ 项的指数函数递推的 Taylor 余项小于 $10^{-40}$。利用 $e^{1.1}$ 可对其舍入误差作估计，
+与 $10^{-9}$ 相比可以忽略。每次平方将已有误差至多放大到 $3$ 倍，因为以计算所得的惩罚项为准，
+中间各步的真值至多为 $e^{10^{-9}}$。计入式~\eqref{cert:penalty} 中的误差后，
+返回的指数函数值与真值相差不超过 $4\cdot10^{-9}$，这里真值为 $e^{-P}$。
+
+\paragraph{尾部的解析余项。} 对实数 $z$，若 $|z|\le.11$，则
+\begin{equation}\label{cert:logcos-remainder}
+ \left| -\log\cos z-\frac{z^2}{2}-\frac{z^4}{12}
+                         -\frac{z^6}{45}\right|\le.1z^8.
+\end{equation}
+ 下面用初等估计证明所给的常数。置 $y=z^2$、$h=1-\cos z$ 及 $h_0=y/2-y^2/24+y^3/720$。
+于是 $0\le h\le y/2$ 且 $|h-h_0|\le y^4/40320$。
+在 $-\log(1-h)=h+h^2/2+h^3/3+\cdots$ 中，
+第三项以后所有项的和以 $h^4/(4(1-h))<.016y^4$ 为界。
+在前三项中代入 $h_0$ 所引入的误差小于 $.00004y^4$。
+直至 $3$ 次的各项之和为 $y/2+y^2/12+y^3/45$。其余系数的绝对值之和小于 $.03$，
+所以这些项的贡献小于 $.03y^4$，这里 $0\le y\le.0121$。
+由这些界即得式~\eqref{cert:logcos-remainder}。
+
+将式~\eqref{cert:logcos-remainder} 用于弱扩张根尾部的所有角，得到
+\[
+ \left|\sum_{m\ge H}-\log\cos
+       \bigl(\pi(w_*a^m+\overline{w_*a^m})\bigr)-P\right|
+ \le\frac{.1(.11)^8}{1-(.9999)^8}<3\cdot10^{-6}.
+\]
+ 两个惩罚项均非负，故相应的负指数函数值之差的绝对值也满足同一个界。再结合舍入误差、有限部分的因子误差以及两端略去的项引起的误差，
+便证得式~\eqref{cert:delta}。事实上，所列各项误差之和小于 $3.055\cdot10^{-6}$。
+
+\subsection{相关量、方差与 Gram 矩阵各项的绝对值之和}
+\label{cert:moments}
+\label{cert:moment-proof}
+
+在本附录的其余部分，简记 $Z_i=\mathcal Z_i^{(0)}$ 和 $G_i=\mathcal G_i$，
+见式~\eqref{np:stationary} 及式~\eqref{np:predictor}。
+所有期望均在双边独立二进位的平稳分布下计算。
+
+上述计算确定了精确的有理权重，并给出了各矩误差的一致界。下面对这些矩求和，
+证明命题~\ref{np:moments} 的前三个估计。最后再用一个有限乘积估计证明第四个估计。
+
+记 $X=-.001$、$Y=.0055$，令 $\mathcal R$ 为非零行 $(w_{ks},k,s)$ 所成的集合，
+其中 $30\le k\le2000$。定义
+\[
+ b_A=\widetilde P_A,\qquad
+ m_{k0}=\widetilde P_{00}^{+}(k),\quad
+ m_{k1}=\widetilde P_{00}^{-}(k),\qquad
+ e=\widetilde P_{01}^{+}(33).
+\]
+ 近似相关量为
+\begin{equation}\label{cert:corr-sum}
+ \widetilde c=Xb_0+Ye+\sum_{(w,k,s)\in\mathcal R}wm_{ks}.
+\end{equation}
+ 对每个滞后量 $k$，令 $J_{k0}$ 和 $J_{k1}$ 分别为下述数对的第二项（减号）和第一项（加号）：
+\[
+ \begin{cases}
+ (\widetilde P_{10}^{+}(k-33),\widetilde P_{10}^{-}(k-33)),&k\ge33,\\
+ (\widetilde P_{01}^{+}(33-k),\widetilde P_{01}^{-}(33-k)),&k<33.
+ \end{cases}
+\]
+ 范数平方及 Gram 矩阵各项绝对值之和的近似值为
+\begin{align}
+ \widetilde v={}&X^2+Y^2+2XYb_1
+ +2\sum_{(w,k,s)\in\mathcal R}w(Xb_0+YJ_{ks})
+ \notag\\[-2pt]
+ &+\sum_{(w,k,s),(v,l,t)\in\mathcal R}
+           wv\,m_{|k-l|,\,\mathbf1_{s=t}},\label{cert:var-sum}\\
+ \widetilde T={}&
+ \sum_{\substack{(w,k,s),(v,l,t)\in\mathcal R\\k,l\ge50}}
+       |wv\,m_{|k-l|,\,\mathbf1_{s=t}}|.\label{cert:T-sum}
+\end{align}
+ 两个二重和都对有序对求和。对相位对中的一个相位取共轭时，若符号相同则需用带减号的矩，若符号相反则需用带加号的矩。
+这就解释了下标 $\mathbf1_{s=t}$，其中也包括对角线情形。
+
+精确的有限计算给出
+\begin{equation}\label{cert:exact-output}
+ \begin{aligned}
+ |\mathcal R|&=753,\\
+ |X|+|Y|+\sum_{\mathcal R}|w|&=198442946/W,\\
+ |X|+|Y|+\sum_{\substack{(w,k,s)\in\mathcal R\\k<50}}|w|
+     &=11816095/W,\\
+ WS\widetilde c&=211815537786494774284357596751188225,\\
+ W^2S\widetilde v&=143920884250294630908494564120361905955993456,\\
+ W^2S\widetilde T&=105303788239450118397416374596041413014338334.
+ \end{aligned}
+\end{equation}
+ 这些是整数等式。先计算第~\ref{cert:algorithm} 节中的数组和乘积，
+按式~\eqref{cert:weights} 对权重舍入，
+再用式~\eqref{cert:corr-sum}--\eqref{cert:T-sum} 中未舍入的有理数之和。特别地，
+\[
+ 211810<10^9\widetilde c<211820,\quad
+ 143910<10^9\widetilde v<143930,\quad
+ 105300<10^9\widetilde T<105310.
+\]
+ 因此，由三角不等式有 $|G_i|<.199$ 及 $|G_i^{(N)}(x)|<.199$。
+相关量的总误差至多为 $\Delta\cdot.199$，范数平方的误差至多为 $\Delta\cdot.199^2$。故
+\[
+ \mathbb E\Re(Z_iG_i)>.0002108205>.000210,
+ \qquad
+ \mathbb E|G_i|^2<.000144119<.000145.
+\]
+
+为准备最后一个估计，称常数行、类型 $1$ 的行以及满足 $k<50$ 的行为\emph{小行}，其余各行为\emph{大行}。
+权重为 $w_v$ 的行具有相位 $U_v=\exp(\pi\mathrm i\sum_m f_v(m)e_m)$，
+其中 $e_m=2b_{i+m}-1$。相应序列 $f_v$ 在常数行情形下恒为零，
+取值为 $C_1(m+33)$ 时对应类型 $1$ 的行，取值为 $(1-2s)C_0(m+k)$ 时对应行 $(w,k,s)$。
+定义真实的 Gram 矩阵各项绝对值之和
+\begin{equation}\label{cert:true-T}
+ T=\sum_{v,v'\ \text{为大行}}|w_vw_{v'}\mathbb E U_v\overline{U_{v'}}|.
+\end{equation}
+ 这个和与式~\eqref{cert:T-sum} 所给近似值之间的误差至多为 $\Delta\cdot.199^2$，
+这是因为 $||x|-|y||\le|x-y|$。于是
+\begin{equation}\label{cert:T-bound}
+ T<.000116,\qquad \sqrt T<.011.
+\end{equation}
+ 所有小行权重的绝对值之和小于 $.012$。
+
+\subsection{控制余下的矩的有限乘积}
+\label{cert:finite-products}
+
+现在估计 $\mathbb E(Z_i^2G_i^2)$ 的绝对值的上界。
+大行在 $71$ 个位置 $-70\le m\le0$ 上具有很小的系数。更确切地说，取 $t=.06$，
+由式~\eqref{cert:coefficient-errors} 和式~\eqref{cert:array-bounds} 得到
+\begin{equation}\label{cert:tangent-bound}
+ |\tan(\pi f_v(m))|\le t
+ \quad(v\hbox{ 为大行},\ -70\le m\le0).
+\end{equation}
+ 事实上，对这些行有 $m+k\ge-20$，
+利用系数界 $.018$ 以及 $\sin u\le u$ 和 $\cos u\ge1-u^2/2$ 就已足够。
+
+对任意实序列 $V$，置 $c_m=|\cos(\pi V(m))|$ 和 $s_m=|\sin(\pi V(m))|$。下面需要用到的有限乘积为
+\begin{align}
+ B_2(V)&=\prod_{m=-70}^0
+  \min\left(1,\frac{(1+t^2)c_m+2ts_m}{1-t^2}\right),\notag\\
+ B_1(V)&=\prod_{m=-70}^0
+  \min\left(1,\frac{c_m+ts_m}{\sqrt{1-t^2}}\right),\label{cert:B-def}\\
+ B_0(V)&=\prod_{m=-200}^0c_m.\notag
+\end{align}
+ 它们的界为
+\begin{equation}\label{cert:B-bounds}
+ B_2(2C_0)<.011,\qquad
+ \max_{f\ \text{对应小行}}B_1(2C_0+f)<.015,\qquad
+ \max_{f,g\ \text{对应小行}}B_0(2C_0+f+g)<.0032.
+\end{equation}
+ 这里的最大值取遍小行实际对应的相位序列。除了常数行和类型 $1$ 的行以外，其中八个非零行如下：
+\[
+\begin{array}{c|rrrrrrrr}
+ k&32&36&37&39&40&43&44&47\\
+ s&0&1&0&1&0&0&1&1\\
+ Ww_{ks}&-536932&1265024&331701&47119&1483338&436861&458216&756904
+\end{array}
+\]
+
+为求完整，下面用向上舍入的计算验证式~\eqref{cert:B-bounds} 中的全部不等式。
+对其中三种情形中的每一种以及每种指定的小行选法，构造近似序列 $V'$，方法是将 $C_A$ 换成 $c_A$。
+初始化 $v=1$。在相应区间内按递增次序取 $m$，计算
+\begin{align*}
+ b&=|g(V'(m))|+10^{-15},& y&=|h(V'(m))|+10^{-15},\\
+ F_0&=b,&
+ F_1&=S^{-1}+[1.002(b+.06y)],\\
+ &&F_2&=S^{-1}+[1.004(1.0036b+.12y)],\\
+ v&\leftarrow S^{-1}+[v\min(1,F_j)]&&\text{在情形 }j.
+\end{align*}
+ 因子 $1.002$ 和 $1.004$ 分别是 $(1-t^2)^{-1/2}$ 和 $(1-t^2)^{-1}$ 的上界。
+加上的 $10^{-15}$ 大于前面证明的三角函数误差，每次加上 $S^{-1}$ 则补偿可能发生的向下舍入。因此，
+这一计算给出了上界，对 $B_0$ 也是如此，因为其真实因子至多为 $1$。在尺度 $S$ 下，
+最终分子的最大值按 $B_2,B_1,B_0$ 的次序分别为
+\begin{equation}\label{cert:B-output}
+ \begin{gathered}
+ 10861284406435197401851134503,\\
+ 14731866010915969694738277129,\\
+ 3155364376927094122833206055.
+ \end{gathered}
+\end{equation}
+ 乘以 $10^6/S$ 后，三者分别以 $10862$、$14732$ 和 $3156$ 为上界，
+由此证得式~\eqref{cert:B-bounds}。
+
+\subsection{由有限乘积推得各向异性界}
+\label{cert:walsh}
+
+刚刚得到的估计涉及单个系数和有限乘积。最后，我们说明如何用它们控制全部相位之和，而无须展开每个三相位矩。
+按前面的划分写成 $G_i=G_{\rm small}+G_{\rm big}$，
+并固定任意子集 $J\subset\{-70,\ldots,0\}$。
+将大行的相位按相互独立的符号 $e_m$ 在 $J$ 上展开，得到
+\begin{equation}\label{cert:walsh-expansion}
+ G_{\rm big}=\sum_{A\subset J}\mathrm i^{|A|}e_AH_A,
+ \qquad e_A=\prod_{m\in A}e_m,
+\end{equation}
+ 其中
+\[
+ H_A=\sum_{v\ \text{为大行}}w_vU_v^{\rm out}
+       \prod_{m\in J}\cos(\pi f_v(m))
+       \prod_{m\in A}\tan(\pi f_v(m)).
+\]
+ 相位 $U_v^{\rm out}$ 只依赖于 $J$ 之外的符号，所以每个 $H_A$ 都与 $J$ 上的符号独立。
+
+我们断言
+\begin{equation}\label{cert:H-bound}
+ \|H_A\|_2\le\sqrt T\,t^{|A|}(1-t^2)^{-|J|/2}.
+\end{equation}
+ 对两个大行，由独立性可知，其完整的 Gram 矩阵元等于外部的 Gram 矩阵元乘以
+\[
+ \prod_{m\in J}\cos(\pi f_v(m))\cos(\pi f_{v'}(m))
+       \bigl(1+\tan(\pi f_v(m))\tan(\pi f_{v'}(m))\bigr).
+\]
+ 根据式~\eqref{cert:tangent-bound}，各项中最后一个因子均至少为 $1-t^2$。
+在 $\|H_A\|_2^2$ 的展开式中，额外出现的正切乘积的模至多为 $t^{2|A|}$。因此，
+逐项取绝对值可知范数平方至多为 $Tt^{2|A|}(1-t^2)^{-|J|}$，
+由此证得式~\eqref{cert:H-bound}。
+
+先考虑 $\mathbb E(Z_i^2G_{\rm big}^2)$，并置 $V=2C_0$。
+取两个子集 $A,A'\subset J$（见式~\eqref{cert:walsh-expansion}）。
+对 $J$ 上的符号求平均，在每个位置都会贡献一个因子。
+这个因子的模为 $c_m$（若该位置同时属于或同时不属于 $A,A'$）或 $s_m$（若只属于其中之一）。
+外部期望的绝对值至多为 $\|H_A\|_2\|H_{A'}\|_2$，
+这可由 Cauchy--Schwarz 不等式及 $Z_i^2$ 的外部部分的模为一得到。在每个位置对四种归属选择求和，得到
+\[
+ |\mathbb E(Z_i^2G_{\rm big}^2)|
+ \le T\prod_{m\in J}\frac{(1+t^2)c_m+2ts_m}{1-t^2}.
+\]
+ 选取 $J$，使之恰由上式中相应因子小于 $1$ 的位置组成。于是得到
+\begin{equation}\label{cert:big-square}
+ |\mathbb E(Z_i^2G_{\rm big}^2)|\le T B_2(2C_0).
+\end{equation}
+
+对固定的小行相位 $U$，设其序列为 $f$，取 $V=2C_0+f$ 作同样的展开。现在只有一个子集 $A$，
+对两种归属选择求和得到 $c_m+ts_m$。外部期望的绝对值至多为 $\|H_A\|_2$。与前面一样优化 $J$，得到
+\[
+ |\mathbb E(Z_i^2UG_{\rm big})|
+ \le\sqrt T B_1(2C_0+f).
+\]
+ 对序列为 $f,g$ 的两个小行相位，由独立性直接得到完整矩的绝对值以 $B_0(2C_0+f+g)$ 为界。
+只需舍去其他所有余弦绝对值因子即可，因为它们至多为 $1$。
+
+最后，将这些界按各行权重的绝对值加权求和。
+利用式~\eqref{cert:T-bound}、式~\eqref{cert:B-bounds} 以及小行权重绝对值之和的界 $.012$，
+得到
+\[
+ \begin{split}
+ |\mathbb E(Z_i^2G_i^2)|
+ &\le T\cdot.011+2(.012)\sqrt T\cdot.015
+                           +(.012)^2\cdot.0032\\
+ &<.000116\cdot.011+2\cdot.012\cdot.011\cdot.015
+                           +.012^2\cdot.0032\\
+ &=.0000056968<.000007.
+ \end{split}
+\]
+ 这就证明了命题~\ref{np:moments} 中余下的估计。
