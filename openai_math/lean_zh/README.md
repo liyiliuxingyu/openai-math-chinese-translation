@@ -139,8 +139,9 @@
 | [0129](batches/0129.json) | [诺特基底上的唯一性与挠点、非消失轨迹、平衡坐标卡](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 46 |
 | [0130](batches/0130.json) | [归一化坐标卡、图像线丛、秩轨迹与关联概形](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 44 |
 | [0131](batches/0131.json) | [归一化标架、图像线丛与开基变换](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 41 |
+| [0132](batches/0132.json) | [像开集上的截面、限制与上同调、正向像及粘合](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 45 |
 
-已纳入 **6,371** 个文件，其中 4,376 个含中文译文，共译 **15,079** 处注释。另有 229,532 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **6,391** 个文件，其中 4,396 个含中文译文，共译 **15,124** 处注释。另有 229,512 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
@@ -270,6 +271,7 @@
 - 第 0129 批（2026-12-21）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 46 处译注。核对 6,331 份副本与上游 Git 对象，另核对 2304 份批次原件。15 项测试通过。新增本批 ZeroDimensionalFinite、NontrivialBasicLocalization、AlgebraTrace 作为常规编译目标。同时补入早前依赖已齐的 AlgebraTraceBaseChange。其余 17 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 Normalized/BalancedChartIdentity.lean 开始。
 - 第 0130 批（2026-12-21）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 44 处译注。核对 6,351 份副本与上游 Git 对象，另核对 2324 份批次原件。15 项测试通过。本批尚缺译库内依赖，未增加常规编译目标。提交时本批均未验证编译，未运行 Comparator。下次从 Normalized/LevelFrameParameter.lean 开始。
 - 第 0131 批（2026-12-21）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 41 处译注。核对 6,371 份副本与上游 Git 对象，另核对 2344 份批次原件。15 项测试通过。新增本批 TracePushout、OneDimensionalKernelAugmentation、AffinePointDetection 作为常规编译目标。其余 17 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 Open/ImageFunctions.lean 开始。
+- 第 0132 批（2026-12-21）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 45 处译注。核对 6,391 份副本与上游 Git 对象，另核对 2364 份批次原件。15 项测试通过。新增本批 IsomorphismKernelCokernel、ProductCharts、RangeCriterion、RestrictionCoefficientSections、RestrictionPushforward、RestrictionSectionFiniteness、SectionAgreement、SectionDifference、SubsetGluing、ParameterPoints 作为常规编译目标。同时补入早前依赖已齐的 ProductOpens、FunctionsBaseChange、ChartCoefficientSections、FunctionSheafAffineCriterion。其余 10 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 Open/SupportedModules.lean 开始。
 
 ## 编译实测
 
@@ -382,6 +384,7 @@
 - [第 0128 批编译记录](validation/0128.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50851161129/job/156948267416)。固定工具链下 344 个目标均通过。本批 NestedOpenModuleFrames、AffineGluing、AffineTestMorphisms、ConnectedComponents、FiniteExact、SpecializationConstancy、TestMonomorphism、AffineGluingRecognition 首次编译通过。另补验早前的 FiniteCycles、AffineNeighborhoods、CohomologyCokernel、HomologyExactSequences。本批其余 12 份未验证编译。按常规 CI 口径，第 0011–0128 批共 2284 份，343 份编译通过，1941 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0129 批编译记录](validation/0129.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50858650948/job/156974281690)。固定工具链下 348 个目标均通过。本批 ZeroDimensionalFinite、NontrivialBasicLocalization、AlgebraTrace 首次编译通过。另补验早前的 AlgebraTraceBaseChange。本批其余 17 份未验证编译。按常规 CI 口径，第 0011–0129 批共 2304 份，347 份编译通过，1957 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0130 批编译记录](validation/0130.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50869698780/job/157013035420)。固定工具链下 348 个目标均通过。本批 20 份均未验证编译。按常规 CI 口径，第 0011–0130 批共 2324 份，347 份编译通过，1977 份未验证。另有 RootAlias 通过。未运行 Comparator。
+- [第 0131 批编译记录](validation/0131.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50878356988/job/157043124353)。固定工具链下 351 个目标均通过。本批 TracePushout、OneDimensionalKernelAugmentation、AffinePointDetection 首次编译通过。本批其余 17 份未验证编译。按常规 CI 口径，第 0011–0131 批共 2344 份，350 份编译通过，1994 份未验证。另有 RootAlias 通过。未运行 Comparator。
 
 ## 核对与接续
 
@@ -421,7 +424,7 @@ python3 batch.py extract --upstream /path/to/math --prefix OAI/ --limit 10 --out
 
 在生成的 JSON 中填写每条注释的 `zh`。保留换行、空行、Markdown 结构、标识符、数式、链接与原有署名。遇到公式、数字或文字与声明不符时，先核对相应 Lean 代码，并记录歧义。不要改动原文或添加占位译文。
 
-- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0131 批结束时共核对 357 处，按合并空白后的英文全文去重为 16 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
+- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0132 批结束时共核对 357 处，按合并空白后的英文全文去重为 16 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
 - `keep` 非空时原样保留。许可头与正文混排、嵌套注释等特殊情形需单独复核。
 - 只含记号或代码的注释可以把 `zh` 留空，并在 `reason` 中填“纯公式”“纯符号”或“纯代码”。有可译正文时必须填写译文。
 - 原文件没有注释时，保留空的注释数组。写入时逐字节复制该文件。

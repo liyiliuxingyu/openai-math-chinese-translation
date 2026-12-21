@@ -1388,6 +1388,26 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class PointwiseMultiple(unittest.TestCase):
+    def test_square(self):
+        from structure import pointwise_multiple as compare
+        en = r"\[\colorbox{blue!10}{$y_{1b}$}\quad\text{column }b\]\caption{Square.}"
+        zh = en.replace("column", "列").replace("Square.", "方阵。")
+        compare("figures/square.tex", en, zh)
+        for bad in (zh.replace("1b", "b1"), zh.replace("blue", "green"), zh.replace("列", "行")):
+            with self.assertRaises(ValueError):
+                compare("figures/square.tex", en, bad)
+
+    def test_roles_and_quantifiers(self):
+        from structure import pointwise_multiple as compare
+        en = r"\[A_L\to b\quad\text{for $\mu$-almost every }x\] \cite[Theorem~2.5(ii)$'$]{J}"
+        zh = en.replace("for $\\mu$-almost every", "对 $\\mu$ 几乎处处的").replace("Theorem", "定理")
+        compare("sections/introduction.tex", en, zh)
+        for bad in (zh.replace("几乎", ""), zh.replace("(ii)", "(i)"), zh.replace("$'$", "")):
+            with self.assertRaises(ValueError):
+                compare("sections/introduction.tex", en, bad)
+
+
 class BernoulliConvolution(unittest.TestCase):
     def test_graph_and_locators(self):
         from structure import bernoulli_convolution as compare
