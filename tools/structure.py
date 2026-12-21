@@ -1839,6 +1839,47 @@ def permanence_words(s):
     return s
 
 
+def triangle_ergodicity_words(s):
+    """0286. Match each external locator and the parameter fixed in the first limit."""
+    for en, zh in (
+        (r"\text{ fixed}", r"\text{ 固定}"),
+        (r"\cite[Sections~3.2 and~3.5]", r"\cite[第~3.2 节和第~3.5 节]"),
+        (r"\cite[Definition~1.3 and Theorem~1.1]", r"\cite[定义~1.3 和定理~1.1]"),
+        (r"\cite[Section~3.4]", r"\cite[第~3.4 节]"),
+        (r"\cite[Sections~3.2--3.5]", r"\cite[第~3.2--3.5 节]"),
+        ("\\cite[Lemma~3.3, Corollary~4.2,\nand Lemma~5.1]",
+         r"\cite[引理~3.3、推论~4.2 和引理~5.1]"),
+        (r"\cite[Section~2]", r"\cite[第~2 节]"),
+        (r"\cite[Definition~3.1]", r"\cite[定义~3.1]"),
+        (r"\cite[Definition~1.16]", r"\cite[定义~1.16]"),
+        (r"\cite[Theorem~2 and Remark~2.1]", r"\cite[定理~2 和注~2.1]"),
+        (r"\cite[Theorem~1.1, equations~(1.3)--(1.5), and Section~7]",
+         r"\cite[定理~1.1、式~(1.3)--(1.5) 和第~7 节]"),
+        (r"\cite[Theorem~1.6]", r"\cite[定理~1.6]"),
+    ):
+        s = s.replace(en, zh)
+    return s
+
+
+def triangle_ergodicity(source, translation):
+    """0286. Retain the lemma and proposition kinds of the source environments."""
+    from limit_cycles import events
+    source = triangle_ergodicity_words(source)
+    for kind, zh in (("lemma", "引理"), ("proposition", "命题"), ("theorem", "定理")):
+        fmt = r"\Crefname{" + kind + "}{" + zh + "}{" + zh + "}"
+        if translation.count(fmt) != 1 or translation.count(r"\Crefname{" + kind + "}") != 1:
+            raise ValueError("Triangle theorem reference name differs")
+    def body(s):
+        return s[s.index(r"\section{"):s.rindex(r"\begingroup")]
+    first, second = (paragraphs(body(t)) for t in (source, translation))
+    if [events(t) for t in first] != [events(t) for t in second]:
+        raise ValueError("Triangle ergodicity formula or locator differs")
+    for mark in (r"\item", r"\medskip", r"\noindent", r"\emph{", r"\Needspace{", r"\paragraph{"):
+        if [t.count(mark) for t in first] != [t.count(mark) for t in second]:
+            raise ValueError("Triangle ergodicity paragraph or list differs")
+    return source
+
+
 def weak_mixing_words(s):
     """0285. Qualifiers in the weak limits and precise companion locators."""
     for en, zh in (
@@ -2460,6 +2501,12 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if (name == "main.tex" and en == {"main.tex"} and
+                r"\label{cor:quantum}" in a and r"\label{lem:bounded-modes}" in a):
+            try:
+                a = triangle_ergodicity(a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if {"sections/rigidity.tex", "sections/energy.tex", "sections/geometry.tex",
                 "sections/conclusion.tex", "sections/introduction.tex"} == {
                     t for t in en if t.startswith("sections/")}:

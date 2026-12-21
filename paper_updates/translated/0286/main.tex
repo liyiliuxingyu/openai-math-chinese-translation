@@ -1,0 +1,668 @@
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{needspace,float,flafter}
+\let\jobdescription\description
+\let\endjobdescription\enddescription
+\usepackage{enumitem}
+\let\description\jobdescription
+\let\enddescription\endjobdescription
+\usepackage{booktabs,longtable,array,graphicx}
+\usepackage{xcolor}
+\usepackage[unicode,bookmarksopen=true,bookmarksopenlevel=1,bookmarksnumbered=true,hypertexnames=false,colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[figure]{hypcap}
+\hypersetup{pdftitle={含无理角的三角形台球的遍历性},pdfauthor={OpenAI},pdflang={zh-CN},pdfsubject={无理三角形台球中的经典遍历性、量子遍历性与节域}}
+\renewcommand{\proofname}{证明}
+\urlstyle{same}
+\raggedbottom
+\allowdisplaybreaks[1]
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{2em}
+\setlist[enumerate]{itemsep=3pt,topsep=5pt}
+\setlist[itemize]{itemsep=3pt,topsep=5pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\usepackage[section]{placeins}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\newtheorem{theorem}{定理}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\dd}{\,d}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\pa}{\partial}
+\newcommand{\pb}{\bar\partial}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\ip}[2]{\left\langle#1,#2\right\rangle}
+\makeatletter
+\def\TheoremNeedspace{\if@nobreak\else\Needspace{6\baselineskip}\fi}
+\makeatother
+\AddToHook{env/theorem/before}{\TheoremNeedspace}
+\AddToHook{env/lemma/before}{\TheoremNeedspace}
+\AddToHook{env/proposition/before}{\TheoremNeedspace}
+\AddToHook{env/corollary/before}{\TheoremNeedspace}
+\AddToHook{env/remark/before}{\TheoremNeedspace}
+\crefname{theorem}{定理}{定理}\Crefname{theorem}{定理}{定理}
+\crefname{proposition}{命题}{命题}\Crefname{proposition}{命题}{命题}
+\crefname{lemma}{引理}{引理}\Crefname{lemma}{引理}{引理}
+\crefname{definition}{定义}{定义}\Crefname{definition}{定义}{定义}
+\crefname{remark}{注}{注}\Crefname{remark}{注}{注}
+\crefname{corollary}{推论}{推论}\Crefname{corollary}{推论}{推论}
+\crefname{section}{节}{节}\Crefname{section}{节}{节}
+\crefname{figure}{图}{图}\Crefname{figure}{图}{图}
+\crefname{table}{表}{表}\Crefname{table}{表}{表}
+\crefname{equation}{式}{式}\Crefname{equation}{式}{式}
+\crefname{item}{项}{项}\Crefname{item}{项}{项}
+\AtBeginDocument{\def\crefpairconjunction{和}
+\def\crefmiddleconjunction{、}
+\def\creflastconjunction{和}
+\def\crefpairgroupconjunction{和}
+\def\crefmiddlegroupconjunction{、}
+\def\creflastgroupconjunction{和}
+\def\crefrangeconjunction{至}}
+\crefformat{section}{第~#2#1#3~节}
+\Crefformat{section}{第~#2#1#3~节}
+\hypersetup{pdfkeywords={三角形台球，遍历性，平坦曲面，量子遍历性，节域}}
+\title{含无理角的三角形台球的遍历性}
+\author{OpenAI}
+\date{2026 年 9 月 25 日}
+\postdisplaypenalty=9500
+\AddToHook{cmd/section/before}{\Needspace{8\baselineskip}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+我们证明，在每个至少有一个内角与 \(\pi\) 之比为无理数的非退化欧氏三角形中，单位速率台球流关于归一化面积测度与均匀角度测度的乘积具有遍历性。
+无须任何一般性条件或丢番图条件。考察该流时，舍去碰到顶点的轨道所构成的零测集。
+\end{abstract}
+\tableofcontents
+\clearpage
+
+\section{引言}
+
+欧氏三角形中的台球轨道以单位速率运动，在各边的相对内部作镜面反射，即速度的切向分量保持不变，法向分量变号。
+自然的概率测度是台面上归一化面积测度与均匀角度测度的乘积。遍历性问题问的是，在此流下不变的每个可测集的概率是否都为零或一。
+直边没有能使轨道发散的曲率，碰到顶点的轨道也没有规定的延拓方式。因此，动力学上的主要困难在于反复反射所产生的影响。
+
+通过展开将反射轨道拉直，就把多边形台球与平坦几何联系起来。Zemlyakov 和 Katok \cite{ZK} 明确给出了相空间的构造，
+并指出碰到顶点的例外轨道构成零测集。对于各内角都是 \(\pi\) 的有理数倍的有理多边形，
+有限反射群把整个相空间分成按方向确定的不变曲面。Kerckhoff、Masur 和 Smillie 证明了几乎每个方向上的唯一遍历性 \cite{KMS}，
+亦见 Masur 和 Tabachnikov 的论述 \cite[第~3.2 节和第~3.5 节]{MT}。
+同一项工作还对一个稠密的 \(G_\delta\) 台面族得到了整个流的遍历性。
+其中使用有理逼近和 Baire 纲的论证并未断言每个无理三角形都具有遍历性。
+
+Vorobets 给出了一个用逼近表述的定量充分条件和具有遍历性的具体例子 \cite[定义~1.3 和定理~1.1]{Vorobets}。
+这个条件要求对各内角同时作异常迅速的有理逼近，他的例子包括无理直角三角形。最近，Chaika 和 Forni 证明，
+存在一个稠密的 \(G_\delta\) 集，其中的 \(n\) 边形的整个台球流都具有弱混合性，
+这对每个固定的 \(n\ge3\) 均成立 \cite{CF}。这些结果针对一般的台面或具有特殊逼近性质的台面，
+与涵盖每个含无理角的三角形的结论有所区别。
+对无理直角三角形和三个内角均为无理角的等腰三角形所作的数值研究曾使人怀疑它们是否具有遍历性 \cite{WCP,ZSBJ}。
+这些有限时间的数值证据未能确立正测度不变集的存在性，也未排除平均值收敛得极为缓慢的可能。
+
+\Needspace{18\baselineskip}
+\begin{theorem}
+\label{thm:main}
+ 设 \(Q\) 是一个内角为 \(\alpha,\beta,\gamma\) 的非退化欧氏三角形的内部。假设下列三个数中
+\[
+ \alpha/\pi,\qquad \beta/\pi,\qquad \gamma/\pi
+\]
+ 至少有一个是无理数。在各边相对内部作镜面反射的单位速率台球流 \(\Phi_t\) 在 \(Q\times S^1\) 上关于下述概率测度具有遍历性
+\[
+ d\mu=\frac{dA\,d\theta}{2\pi\operatorname{Area}(Q)}.
+\]
+ 这里舍去沿正、反任一时间方向碰到顶点的轨道。特别地，
+若可测集 \(A\) 满足 \(\mu(\Phi_t^{-1}A\mathbin\triangle A)=0\) 对每个 \(t\in\R\) 都成立，
+则 \(\mu(A)\in\{0,1\}\)。
+\end{theorem}
+
+特别地，定理适用于三个角度比均为无理数的每一个三角形，也涵盖具有一个有理角和两个无理角的三角形。
+这里不加任何一般性条件或丢番图条件。结论针对整个单位速率相空间，断言的是关于指定概率测度的遍历性，并未断言唯一遍历性或混合性，
+也未对每条轨道分别作出断言。
+
+对定理~\ref{thm:main} 中每个固定的三角形，
+上述经典动力学的结论还可对任意一组 Dirichlet 或 Neumann 特征基给出内部和边界的量子遍历性。
+对每一组这样的实特征基，节域数沿某个密度为一的子序列趋于无穷大。
+我们将在 \Cref{sec:spectral} 中给出精确的谱论结论并验证其假设。
+
+主要困难在于正则性低。Forni 和 Moll 为带锥点的平坦曲面给出了一个分析框架 \cite{FM}。
+他们的角向 Fourier 分解与 Cauchy--Riemann 恒等式将输运不变性和系数导数之间的递推关系联系起来。
+在和乐非有理的假设下，他们的定理~4.1 证明了在两个水平方向下均不变的 \(L^2\) 函数必为常数。他们的推论~4.2 证明，
+属于水平 Sobolev 空间 \(H^{1,0}\) 的测地流不变函数必为常数。该空间由适应锥点的光滑定义域取完备化得到，
+要求两个水平方向上的导数均平方可积 \cite[第~3.4 节]{FM}。对于有界不变示性函数，
+不能预先假定它有这样的正则性。我们直接处理有界不变函数，其中包括不变示性函数。
+由 \Cref{sec:energy} 的局部化能量估计，首先得到每个角向系数都具有 \(L^2\) 梯度。这个界逐个控制系数，
+尚未说明梯度族平方可和。余下的一步是证明每一个这样的梯度都为零。
+
+\paragraph{证明思路。} 将三角形的两个副本沿对应的边粘合，得到其定向平坦倍化曲面，奇点位于三个顶点处。
+在该曲面的单位切丛上，令 \(X\) 表示沿测地线求导，\(Y\) 表示沿与测地线垂直的平行方向求导。
+方程 \(Xf=0\) 将不变函数 \(f\) 的相邻角向 Fourier 系数联系起来。对每个整数 \(m\)，
+角向模态 \(m,m+2,m+4,\ldots\) 的和沿 \(X\) 的导数只含一个端点系数的导数。我们必须证明这个端点项为零。
+
+我们在远离三个锥点的地方只对位置变量作光滑化。沿避开锥点的长轨道段取平均，便得到接近 \(f\) 的有界检验函数，其输运导数很小。
+将光滑化后的端点方程沿这些轨道段积分，得到一个趋于零的配对。当光滑化尺度趋于零时，能量估计控制了这一配对中两个系数的梯度。
+所得的弱极限满足精确的局部输运方程。再次应用有界系数估计，就得到一个与剩下的逼近参数无关的新界。
+到这时才让这些弱极限趋于 \(f\)。这第二次取极限证明了端点导数为零，进而证明了每个系数的梯度都为零。
+我们没有对 \(f\) 施加水平 Sobolev 假设。
+
+平行系数必须与绕锥点一周所产生的旋转相容。只要有一个无理角就可消去所有非零角向模态，再由连通性可知余下的模态为常数。
+这样就把角度假设与分析论证分开了。
+
+这一过程中所需的全部分析步骤都在下文证明。常数可以依赖于固定的三角形，但与 Fourier 指标和小的光滑化参数无关。
+
+\Cref{sec:geometry} 介绍倍化曲面与系数丛。\Cref{sec:smoothing} 给出带支集条件的光滑化恒等式，\Cref{sec:energy} 证明逐个系数的估计。\Cref{sec:rigidity} 先后两次取极限。\Cref{sec:conclusion} 完成和乐论证，\Cref{sec:spectral} 推出谱论方面的结论。
+
+\section{倍化曲面与角向系数}
+\label{sec:geometry}
+
+我们转到一个曲面上，使反射成为沿直线继续前进。在整个分析论证中，三角形固定且非退化，
+直到 \Cref{sec:conclusion} 才需要无理性假设。
+
+将闭三角形的两个副本沿对应的边粘合，给它们赋予相反的定向，并去掉三个顶点。所得的是一个连通定向平坦曲面 \(M\)。
+它的完备化是紧的，三个锥角分别为 \(2\alpha,2\beta,2\gamma\)，
+锥点集就是删去的点所成的有限集 \(V\)。各边的相对内部都是正则的。将一个副本上的欧氏坐标卡作反射，就可描述跨过相应边的延拓。
+与定向相容的平坦坐标卡之间的转移变换由旋转和平移给出。
+
+设 \(SM\) 是其单位切丛，\(\nu\) 是相应的归一化 Liouville 测度，\(\Psi_t\) 是其测地流。
+折回到原三角形即将这一流映为台球流。除各边外，有权重相等的两叶，故折叠映射将 \(\nu\) 推前为 \(\mu\)。
+每个正则台球轨道段从任一初始叶都可提升，其时间映射给出两种叶选择的一个置换。碰到顶点的轨道所成的集合为零测集。事实上，
+对每个固定的有限穿边序列，展开后，碰到顶点就等价于一条直线轨道经过某个固定点。在位置与方向构成的空间中，满足此条件的点集为零测集。
+对穿边序列、顶点及两个时间方向取可数并，所得集合仍为零测集。
+
+有限时间内发生无穷多次反射不会造成额外的障碍。这种聚集只可能发生在顶点处，因为各边的相对内部在倍化曲面上是正则的，
+而在远离顶点的地方，紧性保证存在正则邻域。在顶点附近，考虑由该顶点处的固定正角确定的楔形区域，将其中的相继反射展开。
+一条避开锥尖的直线，其极角至多扫过 \(\pi\)，所以只会穿过有限多个相邻的楔形扇区。一条止于锥尖的直线在到达锥尖之前，
+同样只会穿过有限多个这样的扇区。因此，在有限时间内流无法延拓的所有情形均已包含在所排除的集合中。在其补集上，
+正则测地流对所有时刻都有定义。在平坦坐标卡中，它是固定角度的平移，保持面积测度与角度测度的乘积。沿正则轨道依次利用这种局部保测性，
+就证明了 \(\nu\) 的不变性。折回后便得到 \(\mu\) 的同样结论。穿过各边在倍化曲面上不产生奇性。
+
+在平坦坐标卡中，记 \(v=(\cos\theta,\sin\theta)\)，并置
+\[
+ \pa=\tfrac12(\pa_{x_1}-i\pa_{x_2}),\qquad
+ \pb=\tfrac12(\pa_{x_1}+i\pa_{x_2}),
+\]
+\begin{equation}\label{eq:XY}
+ X=e^{i\theta}\pa+e^{-i\theta}\pb,\qquad
+ Y=i e^{i\theta}\pa-i e^{-i\theta}\pb.
+\end{equation}
+ 它们是 \(SM\) 上沿前进方向和垂直方向的水平向量场，局部可交换。以下的所有分布方程都在正则部分的单位切丛上考虑。特别地，
+若一个有界函数在每个 \(\Psi_t\) 下几乎处处不变，则用紧支撑光滑函数检验可知，它满足 \(Xf=0\)。
+我们对每个时刻分别在 \(L^2\) 中使用这些等式，在时间积分号下则借助 Fubini 定理使用它们。我们不要求存在一个代表元，
+使它在同一个例外集之外对所有实数时刻都逐点不变。
+
+我们采用 Forni 和 Moll 为平坦曲面上的测地流发展起来的角向 Fourier 分析框架 \cite[第~3.2--3.5 节]{FM}，
+并直接推导这里所需的坐标变换规则。逐纤维的 Fourier 投影在整体上有定义。在局部写成
+\[
+ P_j u=u_j(x)e^{ij\theta},\qquad j\in\Z.
+\]
+ 对于坐标卡变换 \(z'=e^{i\phi}z+c\)，
+有 \(\theta'=\theta+\phi\) 和 \(u'_j=e^{-ij\phi}u_j\)。因此，
+各系数都是平坦酉线丛的截面。它们的局部导数按下式变换
+\[
+ (\pa u_j)'=e^{-i(j+1)\phi}\pa u_j,\qquad
+ (\pb u_j)'=e^{-i(j-1)\phi}\pb u_j.
+\]
+ 系数的平坦梯度指它在这些平凡化下的弱梯度，以支集紧含于正则曲面的光滑截面作检验。所谓梯度属于 \(L^2\)，
+始终是指它在该曲面上的整体范数有限。这既不规定锥尖处的迹，也不要求函数属于某个完备化的算子定义域。
+我们用归一化面积测度计算系数范数，用 \(\nu\) 计算丛上的范数，这样 Parseval 等式中就没有额外因子。
+平坦梯度记为 \(\nabla\)。对于具有水平导数的场，有
+\[
+ \norm{\nabla u}_2^2=\norm{Xu}_2^2+\norm{Yu}_2^2
+       =\sum_j\norm{\nabla u_j}_2^2.
+\]
+ 内积是复内积，且对第一个变元线性。各模态满足下列恒等式，它们在分布意义下也成立
+\begin{equation}\label{eq:modes}
+ (Xu)_j=\pa u_{j-1}+\pb u_{j+1},\qquad
+ (Yu)_j=i\pa u_{j-1}-i\pb u_{j+1}.
+\end{equation}
+ 每个和中的两项都具有相同的酉转移因子。
+
+\section{远离顶点处的光滑化}
+\label{sec:smoothing}
+
+下面的构造使我们无须在锥点处指定函数值就可以求导并作分部积分。将光滑化后的场补零延拓时，支集与边界之间预留的距离至关重要。
+
+在完备化后的倍化曲面中置 \(r(x)=d(x,V)\)。存在 \(K>0\)，使得对于一切充分小的 \(\eps>0\)，
+以满足 \(r(x)>K\eps\) 的每个点为中心，都有一个半径为 \(4\eps\) 的嵌入平坦圆盘。在一个固定的锥点附近，
+半径为 \(c r(x)\) 的圆盘是嵌入的，其中 \(c>0\) 取为某个常数。远离各端时，所述结论则由紧性得到。此外，
+对每个固定的 \(L\)，有
+\begin{equation}\label{eq:area}
+ \operatorname{Area}\{r\le L\eps\}=O_L(\eps^2).
+\end{equation}
+
+在单位圆盘内取一个总质量为一的非负光滑径向核，记作 \(\rho\)，
+并置 \(\rho_\eps(y)=\eps^{-2}\rho(y/\eps)\)。在满足 \(r>K\eps\) 的中心处，定义
+\[
+ (S_\eps u)(x,\theta)
+   =\int_{\mathbb R^2}\rho_\eps(y)u(x-y,\theta)\,dy
+\]
+ 其中积分在一个嵌入平坦圆盘内进行，方向保持平行。公式用的是该坐标卡内通常的欧氏面积测度。
+核的径向性保证这一公式与所取的定向平坦坐标卡无关。称 \(\{r>K\eps\}\) 为安全区域。在底空间的一个集合上取范数时，
+指的是在该集合于 \(SM\) 中的原像上取范数。
+
+\begin{lemma}
+\label{lem:smoothing}
+ 刚才定义的算子具有以下性质。
+\begin{enumerate}
+ \item 在安全区域内，\(S_\eps\) 和 \(\eps\nabla S_\eps\) 作为从 \(L^2(SM)\) 到 \(L^2\) 的算子一致有界。
+它们与 \(X,Y\) 局部可交换，在分布上也是如此，
+并且 \(\norm{S_\eps u}_\infty\le\norm{u}_\infty\)。
+\item 对于每个固定的 \(u\in L^2(SM)\)，
+有
+\begin{equation}\label{eq:small-derivative}
+ \eps\norm{Y S_\eps u}_{L^2(r>K\eps)}\longrightarrow0.
+\end{equation}
+ 在紧的正则集上，\(S_\eps u\to u\) 在局部 \(L^2\) 意义下成立。
+\item 固定 \(L>K+4\)。
+若 \(g\in L^2(SM)\) 在 \(\{r<L\eps\}\) 上为零，
+则 \(S_\eps g\) 的支集包含在 \(\{r\ge(L-1)\eps\}\) 中，
+并可补零延拓成一个空间支集紧含于 \(M\) 的场。对 \(u\in L^2(SM)\)，有
+\begin{equation}\label{eq:adjoint}
+ \ip{Y S_\eps u}{g}=-\ip{u}{Y S_\eps g}.
+\end{equation}
+ 左边的配对只用到安全区域内的中心。去掉 \(Y\) 后的相应恒等式表达了对称性。若在分布意义下有 \(Xg\in L^2\)，则
+\begin{equation}\label{eq:commute}
+ X(S_\eps g)=S_\eps(Xg),\qquad
+ \norm{X S_\eps g}_2\le C\norm{Xg}_2,
+\end{equation}
+ 这里沿用同一补零延拓约定。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+ 在包含卷积圆盘的一个平坦坐标卡内，这一运算就是固定角度时通常的空间卷积。
+其核以及核的一阶空间导数乘以 \(\eps\) 所得的函数，关于任一空间变量的绝对值积分都一致有界。平行移动保持角度测度。因而，
+通常的 \(L^2\) 核估计就证明了所述范数界。同理得到局部可交换性、正性和 \(L^\infty\) 估计。
+
+对于紧支撑的光滑输入，式~\eqref{eq:small-derivative} 中的表达式直接趋于零，因为在小尺度下，
+其卷积仍远离锥尖，且一阶导数在 \(L^2\) 中一致有界。这样的输入在 \(L^2(SM)\) 中稠密，
+故由带有尺度因子的导数的一致界，可对任意固定输入证明所述断言。由通常的逼近恒等算子的论证即得局部收敛性。
+
+对于第三条断言，核有贡献的点对的两个底点之间距离至多为 \(\eps\)。若其中一点在 \(g\) 的支集中，
+则两点都严格位于安全区域的内部。将连接它们的短线段反向，平行移动也随之反向，径向核则保持不变。由此得到对称性。
+在公共的平坦坐标卡内，借助平行移动将角度等同后，核满足 \(Y_x K_\eps(x-y)=-Y_y K_\eps(x-y)\)。
+对核求导并用 Fubini 定理就得到式~\eqref{eq:adjoint}。这里无须对 \(g\) 求导。
+
+支集估计来自 \(r\) 的三角不等式。特别地，卷积在安全区域边界的一个邻域内为零，所以补零延拓不会产生边界导数。
+由分布意义下的局部可交换性可证得式~\eqref{eq:commute}。\(Xg\) 的支集包含在 \(g\) 的同一个闭空间支集内，
+再由 \(L^2\) 核估计即得最后一个不等式。
+\end{proof}
+
+\section{局部化系数估计}
+\label{sec:energy}
+
+下面的估计只在输运不变性失效之处用到完整梯度。这就能将截断不变函数所产生的代价限制在小的锥面圆环内。
+证明中用到的平方可和性是正则化后的检验场所具有的性质，我们不会对原来的不变函数作这一假设。
+两个 Cauchy--Riemann 导数的范数相等以及按奇偶性进行的递推也是 Forni 和 Moll 在 Sobolev 空间中所作论证的基础 \cite[引理~3.3、推论~4.2 和引理~5.1]{FM}。我们在正则曲面的紧子集上证明这里所需的、按支集局部化的版本。
+
+\begin{lemma}
+\label{lem:energy}
+ 设 \(w\in L^2(SM)\) 在 \(M\) 中具有紧的空间支集，
+且在分布意义下有 \(Xw,Yw\in L^2(SM)\)。若 \(Xw\) 在 \(M\setminus E\) 上方为零，
+其中 \(E\subset M\) 可测，则对每个 \(j\in\Z\) 都有
+\begin{equation}\label{eq:energy}
+ \norm{\nabla w_j}_2^2
+ \le 4\norm{Xw}_2\norm{\ind_E\nabla w}_2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 对每个系数，分部积分得
+\begin{equation}\label{eq:CR-norms}
+ \norm{\pa w_j}_2^2=\norm{\pb w_j}_2^2
+                  =\tfrac14\norm{\nabla w_j}_2^2.
+\end{equation}
+ 事实上，前两个范数的平方之差与 \(dw_j\wedge d\overline{w_j}\) 的积分成正比。
+原形式 \(w_j\,d\overline{w_j}\) 在整体上有定义，因为其中的常值酉转移因子相消，
+而且其支集在正则曲面中是紧的。由 Stokes 公式，积分为零。起初只须考虑关于空间变量光滑的场，
+再由通常的局部 Sobolev 逼近即得所述的一般情形。
+
+置 \(D_j=\norm{\pa w_j}_2^2\)。由式~\eqref{eq:modes} 和式~\eqref{eq:CR-norms} 得
+\[
+ D_j-D_{j+2}
+ =\operatorname{Re}\ip{(Xw)_{j+1}}{\pa w_j-\pb w_{j+2}}.
+\]
+ 该配对只在 \(E\) 上计算，因为第一个因子在其余地方为零。
+此外，\(D_k\to0\) 当 \(k\to+\infty\) 时成立，
+因为 \(w\) 的水平导数的 Fourier 模态平方可和。以二为步长求和消项，并应用 Cauchy--Schwarz 不等式，
+得
+\[
+ D_j\le\norm{Xw}_2
+ \left(\sum_{k\ge0}
+  \norm{\ind_E(\pa w_{j+2k}-\pb w_{j+2k+2})}_2^2\right)^{1/2}.
+\]
+ 对底空间变量逐点而言，其中和式的上界为
+\[
+ 2\sum_{\ell\in\Z}(|\pa w_\ell|^2+|\pb w_\ell|^2)
+       =\sum_{\ell\in\Z}|\nabla w_\ell|^2.
+\]
+ 由 Parseval 等式和式~\eqref{eq:CR-norms} 便证得式~\eqref{eq:energy}。
+\end{proof}
+
+\begin{lemma}
+\label{lem:bounded-modes}
+ 在一个固定的非退化三角形的倍化曲面的正则部分 \(M\) 上，
+设 \(h\in L^\infty(SM)\)，\(\norm{h}_\infty\le H\)，
+且 \(Xh=0\) 在分布意义下局部成立。则每个系数都具有整体平方可积的平坦梯度，并且
+\begin{equation}\label{eq:bounded-modes}
+ \norm{\nabla h_j}_2\le CH\qquad(j\in\Z).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 取光滑的空间截断函数 \(\chi_\eps\)，使它在 \(r\le(K+1)\eps\) 时等于零，
+在 \(r\ge(K+2)\eps\) 时等于一，且 \(|\nabla\chi_\eps|\le C/\eps\)。
+当 \(\eps\) 很小时，它的过渡区域是互不相交的锥面圆环。置 \(w=\chi_\eps S_\eps h\)，
+并在顶点附近补零延拓。这个场具有紧的空间支集和平方可积的水平导数。由局部可交换性得
+\[
+ Xw=(X\chi_\eps)S_\eps h.
+\]
+ 因而 \(Xw\) 的支集位于过渡圆环 \(E_\eps\) 中，这些圆环的总面积为 \(O(\eps^2)\)。在这些圆环上，
+由核的导数估计及 \(h\) 的有界性得
+\[
+ |Xw|+|\nabla w|\le CH/\eps.
+\]
+ 式~\eqref{eq:energy} 右边的两个范数都至多为 \(CH\)。
+故 \(\norm{\nabla w_j}_2\le CH\)，这个界与 \(\eps,j\) 无关。
+
+对于每个固定的 \(j\)，利用局部 \(L^2\) 意义下 \(w_j\) 到 \(h_j\) 的收敛性及整体有界的梯度族的弱紧性，
+在正则坐标卡内作检验，即可确定梯度的弱极限为 \(\nabla h_j\)。
+由下半连续性得式~\eqref{eq:bounded-modes}。这一论证既没有在锥尖处指定迹，
+也没有断言关于 \(j\) 的平方可和性。
+\end{proof}
+
+\Cref{lem:bounded-modes} 的假设是局部分布方程，无须假定函数在整体有定义的可测流下不变。正因为有这一区别，
+下一节才可以把该引理应用于弱极限，而不必先另证一个整体不变性结论。
+
+\section{从流不变性到平行系数}
+\label{sec:rigidity}
+
+现在我们证明刚才逐个得到的梯度都为零。证明两次用到正则化后的系数估计，先把一个固定模态的配对关系传递到光滑化极限，
+再将其传递到第二次逼近的极限。两个极限所用的一致估计不同。
+
+\begin{proposition}
+\label{prop:rigidity}
+ 若 \(f\in L^\infty(SM)\) 在 \(\Psi_t\) 下几乎处处不变，且这对每个 \(t\in\R\) 都成立，则
+\[
+ \pa f_j=\pb f_j=0\qquad(j\in\Z)
+\]
+ 在正则曲面上按分布意义成立。
+\end{proposition}
+
+\begin{proof}
+ 记 \(H=\norm{f}_\infty\)。\(H=0\) 的情形是显然的。已知 \(Xf=0\)，
+故可应用 \Cref{lem:bounded-modes}。在以下整个论证中固定 \(m\in\Z\)。
+
+\medskip\noindent\emph{端点方程。} 定义
+\begin{equation}\label{eq:tail}
+ U=\sum_{k\ge0}P_{m+2k}f\in L^2(SM),\qquad
+ B=e^{i(m-1)\theta}\pb f_m\in L^2(SM).
+\end{equation}
+ 后一个表达式是模态为 \(m-1\) 的整体场。由递推式~\eqref{eq:modes} 可知
+\begin{equation}\label{eq:endpoint}
+ XU=B
+\end{equation}
+ 在分布意义下成立。用有限尾和 \(U_N\) 可作如下严格验证
+\[
+ XU_N=B+e^{i(m+2N+1)\theta}\pa f_{m+2N}.
+\]
+ 末端的场 \(R_N\) 在 \(L^2\) 中一致有界，这可由 \Cref{lem:bounded-modes} 看出。
+它们的角向模态指标趋于无穷大。对任意固定的 \(\varphi\in L^2(SM)\)，有
+\[
+ |\ip{R_N}{\varphi}|
+ \le CH\norm{P_{m+2N+1}\varphi}_2\longrightarrow0.
+\]
+ 因此它们弱收敛于零，范数无须趋于零。由于 \(U_N\to U\) 在 \(L^2\) 中成立，
+便得到式~\eqref{eq:endpoint}。在安全区域内的圆盘上，光滑化给出
+\begin{equation}\label{eq:smoothed-equation}
+ X Y S_\eps U=Y S_\eps B.
+\end{equation}
+ 我们的目标是证明 \(\ip{B}{P_{m-1}Yf}=0\)。
+由递推式~\eqref{eq:modes} 得 \(P_{m-1}Yf=-2iB\)，所以这一恒等式将迫使 \(B=0\)。
+下面的构造在不假设 \(Yf\in L^2\) 的条件下得出该恒等式。
+
+\medskip\noindent\emph{与锥点保持距离的长轨道段。} 固定 \(s>0\)，置 \(T=s/\eps\)，
+并固定 \(L>K+4\)。这一时间尺度使舍去的质量保持在 \(s\) 的量级，而当 \(\eps\to0\) 时，
+只要 \(s\) 固定，端点误差就会趋于零。令 \(G_\eps\) 为满足如下条件的正则状态所成的集合，
+即其轨道满足 \(r(\Psi_t z)>L\eps\) 在整个 \(0\le t\le T\) 内成立。
+距离函数沿单位速率路径是 \(1\)-Lipschitz 的。
+取间距至多为 \(\eps\)、点数至多为 \(T/\eps+2\) 的时间网格，每当上述条件不成立时，
+网格都能检测到轨道进入 \(\{r\le(L+1)\eps\}\)。因此，由保测性及式~\eqref{eq:area} 得
+\begin{equation}\label{eq:bad-measure}
+ \nu(SM\setminus G_\eps)\le C(T\eps+\eps^2)
+                                  =C(s+\eps^2).
+\end{equation}
+ 奇异状态构成的零测集可以略去。
+
+置 \(a_\eps=f\ind_{G_\eps}\)，并取负时间平均
+\begin{equation}\label{eq:average}
+ g_\eps=\frac1T\int_0^T a_\eps\circ\Psi_{-t}\dd t.
+\end{equation}
+ 它的绝对值至多为 \(H\)。若被积函数在 \(z\) 处非零，则 \(z\) 是一段良好轨道在时刻 \(t\) 的状态，
+这段轨道从 \(\Psi_{-t}z\) 出发。因此 \(g_\eps=0\) 在 \(\{r<L\eps\}\) 上成立。
+由 \(f\) 的不变性、Minkowski 不等式和式~\eqref{eq:bad-measure} 可知
+\begin{equation}\label{eq:average-bounds}
+ \norm{g_\eps-f}_2\le CH\sqrt{s+\eps^2},\qquad
+ \norm{Xg_\eps}_2\le\frac{2H}{T}.
+\end{equation}
+ 对于第二条断言，取有限时间平均给出弱恒等式
+\[
+ Xg_\eps=\frac{a_\eps-a_\eps\circ\Psi_{-T}}{T}.
+\]
+ 用一个紧支撑光滑正则场检验式~\eqref{eq:average}，借助流作变量替换，并对其关于 \(t\) 的导数积分，
+即可得到这一恒等式。这里没有对 \(G_\eps\) 的示性函数求导。
+
+\medskip\noindent\emph{对光滑化后的方程积分。} 尽管未作角向光滑化，
+沿良好轨道段仍可对式~\eqref{eq:smoothed-equation} 应用微积分基本定理。我们来说明这一点。
+对每个固定的 \(\eps\)，选取一个由平坦坐标卡构成的可数覆盖，将坐标卡扩大到包含所需的卷积圆盘。
+在每个坐标卡的几乎每个角向切片上，光滑化后的场都有关于空间变量光滑的代表元，并且它们的微分恒等式对位置变量处处成立。
+重叠区域上的恒等式也具有同样的性质，把这些恒等式的例外角度集也纳入这一可数族。
+
+正则轨道每次经过平坦坐标卡时，卡内的角度保持不变。若它与某个例外切片相交，就会在一个开时间区间内留在该切片中，
+而这个区间包含某个有理时刻。对于每个坐标卡和每个有理时刻，由保测性可知，这样的初始状态构成零测集。去掉它们的可数并后，
+几乎每一条良好轨道段每次经过坐标卡时都可以进行上述微积分运算。关于空间变量光滑的代表元在重叠区域上相符，
+因而可以沿整段轨道对它们满足的恒等式积分。利用端点处的正则延拓，这个论证也适用于两个端点。
+
+现在，在与式~\eqref{eq:average} 所给平均的配对中作变量替换，并应用微积分基本定理，得
+\begin{equation}\label{eq:segment-identity}
+ \ip{Y S_\eps B}{g_\eps}
+ =\frac1T\int_{G_\eps}\overline{f(z)}
+   \bigl[(Y S_\eps U)(\Psi_T z)-(Y S_\eps U)(z)\bigr]\dd\nu(z).
+\end{equation}
+ 两个端点都位于安全区域内。由 Cauchy--Schwarz 不等式和保测性，右边的绝对值至多为
+\[
+ \frac{2H}{s}\,\eps\norm{Y S_\eps U}_{L^2(r>K\eps)}=o(1)
+                 \qquad(\eps\to0,\ s\text{ 固定}),
+\]
+ 这里用到了式~\eqref{eq:small-derivative}，其中 \(U\) 固定。
+
+置 \(w_\eps=S_\eps g_\eps\)，采用 \Cref{lem:smoothing} 中带支集条件的延拓。
+该引理中的伴随恒等式将式~\eqref{eq:segment-identity} 化为
+\begin{equation}\label{eq:pairing-small}
+ \ip{B}{Yw_\eps}=o(1).
+\end{equation}
+ 由同一引理及式~\eqref{eq:average-bounds} 得
+\[
+ \norm{\nabla w_\eps}_2\le CH/\eps,\qquad
+ \norm{Xw_\eps}_2\le CH/T.
+\]
+ 这个场在 \(M\) 中的空间支集是紧的。应用 \Cref{lem:energy} 并取 \(E=M\)，得到
+\begin{equation}\label{eq:fixed-s-bound}
+ \norm{\nabla(w_\eps)_j}_2^2\le CH^2/s\qquad(j\in\Z).
+\end{equation}
+
+\medskip\noindent\emph{第一次取极限，固定 \(s\)。} 取一个序列 \(\eps\to0\)，
+并取其一个子序列，使得沿此子序列 \(w_\eps\) 在 \(L^2\) 中弱收敛到 \(g^{(s)}\)。
+闭凸集 \(\{|u|\le H\}\subset L^2\) 是弱闭的，
+故 \(\norm{g^{(s)}}_\infty\le H\)。对固定的紧支撑光滑检验场 \(\varphi\)，
+由卷积的对称性，当 \(\eps\) 充分小时有
+\[
+ \ip{w_\eps-g_\eps}{\varphi}
+       =\ip{g_\eps}{S_\eps\varphi-\varphi}\longrightarrow0.
+\]
+ 由一致的 \(L^2\) 界和这些检验场的稠密性可知，\(g_\eps\) 具有相同的弱 \(L^2\) 极限。因此
+\begin{equation}\label{eq:limit-function}
+ Xg^{(s)}=0,\qquad
+ \norm{g^{(s)}-f}_2\le CH\sqrt{s}.
+\end{equation}
+ 第一个等式由式~\eqref{eq:average-bounds} 或者由对 \(Xw_\eps\) 的估计得到，第二个结论由弱下半连续性得到。
+
+只有模态 \(m\) 和 \(m-2\) 的系数导数对式~\eqref{eq:pairing-small} 有贡献，
+因为 \(B\) 的模态为 \(m-1\)。固定 \(s\) 后，
+由式~\eqref{eq:fixed-s-bound} 可再取一个子序列，
+使这两个梯度都在相应的整体 \(L^2\) 空间中弱收敛。在正则坐标卡中作检验，
+可知极限为 \(g^{(s)}\) 的相应系数的梯度。由于 \(B\) 是 \(L^2\) 中的固定元素，取极限得
+\begin{equation}\label{eq:first-limit}
+ \ip{B}{P_{m-1}Yg^{(s)}}=0.
+\end{equation}
+ 这里，投影后的导数指式~\eqref{eq:modes} 中那两个系数导数的组合。
+我们并未断言有 \(L^2\) 估计可以控制整个导数 \(Yg^{(s)}\)。
+
+\medskip\noindent\emph{第二次取极限，令 \(s\to0\)。} 这次取极限时，
+我们不用式~\eqref{eq:fixed-s-bound} 中随之变差的界。由于 \(g^{(s)}\) 以 \(H\) 为界，
+且满足式~\eqref{eq:limit-function} 中精确的局部方程，
+故由 \Cref{lem:bounded-modes} 得
+\[
+ \norm{\nabla(g^{(s)})_j}_2\le CH,
+\]
+ 这个界关于 \(s\) 一致。取 \(s_n\downarrow0\)，并对每个 \(s_n\) 取刚才构造的极限。
+由式~\eqref{eq:limit-function} 可知，它们强收敛到 \(f\)，
+这里的强收敛指 \(L^2\) 中的收敛。相关的梯度在 \(L^2\) 中有界，且由局部检验可知，
+每个弱收敛子序列的极限都是 \(f\) 的相应系数的梯度。因此由式~\eqref{eq:first-limit} 可得
+\[
+ \ip{B}{P_{m-1}Yf}=0.
+\]
+ 方程 \(Xf=0\) 在模态 \(m-1\) 上表明 \(\pa f_{m-2}=-\pb f_m\)。
+由式~\eqref{eq:modes} 得
+\[
+ P_{m-1}Yf=-2iB,\qquad
+ 0=\ip{B}{-2iB}=2i\norm{B}_2^2.
+\]
+ 故 \(\pb f_m=0\)。由于 \(m\) 是任意的，
+递推关系还给出 \(\pa f_j=0\) 对每个 \(j\) 都成立，这就证明了命题。
+\end{proof}
+
+\section{和乐与结论}
+\label{sec:conclusion}
+
+\begin{proof}[\Cref{thm:main} 的证明] 将顶点重新编号，使 \(\alpha/\pi\) 为无理数。
+设 \(A\) 是定理所述的可测不变集，将它的示性函数提升为有界不变函数 \(f\)，定义在 \(SM\) 上。
+由 \Cref{prop:rigidity} 知，每个系数的平坦梯度都为零。因此，在每个正则坐标卡内，它都有一个常值代表元，
+而且这些常数在酉转移变换下相符。每个系数都是平行截面。
+
+绕内角为 \(\alpha\) 的顶点延拓一周，和乐是转角为 \(-2\alpha\) 的旋转，转角按模 \(2\pi\) 计算。
+将该处锥角为 \(2\alpha\) 的去心锥面展开即可看出这一点。因此，
+模态为 \(j\) 的平行系数必须在乘以相位因子 \(e^{2ij\alpha}\) 后保持不变。若 \(j\ne0\)，
+则由 \(\alpha/\pi\) 的无理性可知这个相位因子不等于一，所以该系数为零。零次系数在连通曲面 \(M\) 上为常数。
+由 Fourier 系的完备性可知，\(f\) 几乎处处为常数。它是一个示性函数，质量与 \(A\) 的测度相同，其积分为零或一。
+因此 \(\mu(A)\in\{0,1\}\)。
+\end{proof}
+
+\begin{remark}
+ 最后一步清楚地表明了所需的准确角度条件。所有分析论证都适用于任意固定的非退化三角形的倍化曲面。只要有一个无理角，
+就足以消去每个非零的平行模态。正因如此，\Cref{thm:main} 既涵盖有一个有理角的三角形，也涵盖有三个无理角的三角形。
+由于三内角之和为 \(\pi\)，一个无理角和两个有理角的情形不可能出现。分析估计中的常数可以依赖于三角形。
+\end{remark}
+
+\section{量子遍历性与节域}
+\label{sec:spectral}
+ 关于整个流的定理对其适用范围内每个固定的三角形都有谱论方面的推论。下述命题明确写出了 Cauchy 数据及其极限测度对边界条件的依赖关系。
+
+\begin{corollary}
+\label{cor:quantum}
+ 设 \(Q\) 满足定理~\ref{thm:main} 的假设，
+固定 Dirichlet（\(B=D\)）或 Neumann（\(B=N\)）边界条件中的一种。
+设 \((u_j)_{j\ge1}\) 是 \(L^2(Q)\) 中相应 Laplace 算子的任意一组完备标准正交特征基，满足
+\[
+ -\Delta_B u_j=\lambda_j^2u_j,\qquad
+ 0\le\lambda_1\le\lambda_2\le\cdots,
+\]
+ 这里频率按重数列出。称集合 \(S\subset\mathbb N\) 的密度为一，
+是指 \(\#(S\cap\{1,\ldots,N\})/N\to1\)。则有以下结论。
+\begin{enumerate}
+ \item 存在一个密度为一的集合 \(S_{\mathrm{int}}\)，使得对每个经典零阶伪微分算子 \(A\)，
+只要其 Schwartz 核的支集紧含于 \(Q\times Q\)，就有
+\[
+ \lim_{\substack{j\to\infty\\j\in S_{\mathrm{int}}}}
+ \langle Au_j,u_j\rangle_{L^2(Q)}
+ =\int_{Q\times S^1}\sigma_0(A)\dd\mu.
+\]
+ 这里用欧氏度量将单位余切向量全体与 \(Q\times S^1\) 等同，
+并把 \(\sigma_0(A)\) 限制到这些单位余切向量上。
+\item 设 \(\Gamma\) 是边界的正则部分，
+即三条边的相对内部之并。对 \(\lambda_j>0\)，置 \(h_j=\lambda_j^{-1}\)，
+并在各边的相对内部定义如下 Cauchy 数据
+\[
+ u_j^b=\begin{cases}
+ h_j\,\partial_\nu u_j|_\Gamma,&B=D,\\
+ u_j|_\Gamma,&B=N,
+ \end{cases}
+\]
+ 其中 \(\nu\) 是外单位法向量。记 \(B^*\Gamma=\{(s,\eta)\in T^*\Gamma:|\eta|<1\}\)，
+在每条边上使用弧长 \(s\) 和带符号的切向余向量 \(\eta\)。
+存在一个密度为一的集合 \(S_\partial\subset\{j:\lambda_j>0\}\)，
+使得对每个 \(a\in C_c^\infty(T^*\Gamma)\) 及其具有适当支撑的零阶半经典量子化 \(A_h=\operatorname{Op}_h(a)\)，
+都有
+\[
+ \lim_{\substack{j\to\infty\\j\in S_\partial}}
+ \langle A_{h_j}u_j^b,u_j^b\rangle_{L^2(\Gamma)}
+ =\frac{2}{\pi\operatorname{Area}(Q)}
+  \int_{B^*\Gamma}a(s,\eta)w_B(\eta)\dd s\,d\eta,
+\]
+ 其中
+\[
+ w_D(\eta)=\sqrt{1-\eta^2},\qquad
+ w_N(\eta)=(1-\eta^2)^{-1/2}.
+\]
+ 这里不对 Cauchy 数据作进一步归一化以使其边界范数为一。
+\item 若特征基取实值，
+则存在一个密度为一的集合 \(S_{\mathrm{nod}}\)，使得 \(u_j\) 的节域数，
+即 \(Q\setminus\{u_j=0\}\) 的连通分支数，
+当 \(\lambda_j\to\infty\) 且 \(j\in S_{\mathrm{nod}}\) 时趋于无穷大。
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+ 将 \(\overline Q\) 放在一个充分大的平坦环面中。三角形的边界是 Lipschitz 的，
+由三条边的光滑相对内部以及一个余维为二的有限奇点集组成。相邻的边横截相交。因而，
+该三角形满足文献 \cite[第~2 节]{Burq}、~\cite[定义~3.1]{HZ} 和 \cite[定义~1.16]{Hezari} 中分片光滑性的假设，
+包括最后一篇文献中关于度量延拓的条件。定理~\ref{thm:main} 给出了所需的台球流的遍历性。
+第一个结论就是 Zelditch 和 Zworski 的内部量子遍历性定理 \cite{ZZ}，
+这里采用文献 \cite[定理~2 和注~2.1]{Burq} 所回顾的适用于 Dirichlet 和 Neumann 两种边界条件的表述。
+
+对于边界上的结论，舍去碰到顶点和切向碰撞这两类零测集。碰撞截面为 \(B^*\Gamma\)，
+不变测度为 \(ds\,d\eta\)。在略去零测集后，用边界与自由飞行时间作坐标，
+可以将该流等同于碰撞映射在正的自由飞行时间 \(\tau\) 下的悬挂流。Liouville 测度与 \(ds\,d\eta\,dt\) 成正比，
+其中 \(0\le t<\tau\)。顶函数 \(\tau\) 几乎处处为正，且以 \(Q\) 的直径为上界。因此，
+若存在一个正测度的碰撞不变集，其补集也有正测度，则经悬挂就得到一个非平凡的流不变集，与定理~\ref{thm:main} 矛盾。
+故碰撞映射是遍历的。现在由 Hassell 和 Zelditch 的边界定理 \cite[定理~1.1、式~(1.3)--(1.5) 和第~7 节]{HZ} 得到第二个结论，
+该定理中的前置因子为 \(4/(\operatorname{vol}(S^1)\operatorname{Area}(Q))
+=2/(\pi\operatorname{Area}(Q))\)。他们采用内法向量，而我们采用外法向量，
+这使 Dirichlet 数据相差一个符号，二次配对保持不变。
+
+最后，Hezari 关于具有分片光滑边界的二维遍历台球的节域定理 \cite[定理~1.6]{Hezari} 对实值特征函数给出了第三个结论。
+有限多个零频率项对密度没有影响。若要在同一个子序列上同时得到这些结论，可以把三个密度为一的集合换成它们的有限交。
+\end{proof}
+
+这些子序列可以依赖于固定的三角形、边界条件和特征基。仍然可能存在密度为零的例外子序列。这些结论既没有断言量子唯一遍历性，
+也没有给出等分布或节域计数的速率，亦未断言混合性或任何谱统计规律。
+
+
+\begingroup \raggedright
+\phantomsection
+\addcontentsline{toc}{section}{参考文献}
+\linespread{1.14}\small
+\let\origbib\thebibliography\renewcommand{\thebibliography}[1]{\origbib{#1}\interlinepenalty=10000\relax}
+\input{references}
+\endgroup
+\end{document}

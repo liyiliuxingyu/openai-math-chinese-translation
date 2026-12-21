@@ -1388,6 +1388,32 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class TriangleErgodicity(unittest.TestCase):
+    def test_kind_and_locator(self):
+        from structure import triangle_ergodicity
+        head = (r"\Crefname{lemma}{引理}{引理}\Crefname{proposition}{命题}{命题}"
+                r"\Crefname{theorem}{定理}{定理}")
+        en = r"\section{A}\Cref{lem:energy} \cite[Definition~3.1]{HZ}.\begingroup"
+        zh = head + r"\section{甲}\Cref{lem:energy} \cite[定义~3.1]{HZ}。\begingroup"
+        triangle_ergodicity(en, zh)
+        for bad in (zh.replace("引理", "定理"), zh.replace("lem:", "thm:"),
+                    zh.replace("3.1", "1.3")):
+            with self.assertRaises(ValueError):
+                triangle_ergodicity(en, bad)
+
+    def test_limits_and_list(self):
+        from structure import triangle_ergodicity
+        head = (r"\Crefname{lemma}{引理}{引理}\Crefname{proposition}{命题}{命题}"
+                r"\Crefname{theorem}{定理}{定理}")
+        en = r"\section{A}\item \[\eps\to0,\ s\text{ fixed}.\]\begingroup"
+        zh = head + r"\section{甲}\item \[\eps\to0,\ s\text{ 固定}.\]\begingroup"
+        triangle_ergodicity(en, zh)
+        for bad in (zh.replace("固定", "趋零"), zh.replace(r"\item", ""),
+                    zh.replace(r"\eps", "s")):
+            with self.assertRaises(ValueError):
+                triangle_ergodicity(en, bad)
+
+
 class TriangleWeakMixing(unittest.TestCase):
     def test_phase_and_quantifier(self):
         from structure import weak_mixing_sections
