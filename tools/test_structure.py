@@ -1388,6 +1388,39 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class BilliardRigidity(unittest.TestCase):
+    def test_moment(self):
+        from structure import billiard_rigidity
+        name = "sections/09-model.tex"
+        en = r"\[m(1)=1,\quad m(D)\le D^{-1},\quad\log m\text{ is convex as a function of }D.\]"
+        zh = r"\[m(1)=1,\quad m(D)\le D^{-1},\quad\log m\text{ 是 }D\text{ 的凸函数}.\]"
+        billiard_rigidity(name, en, zh)
+        for bad in (zh.replace("凸", "凹"), zh.replace("-1", "1"), zh.replace(r"\le", r"\ge")):
+            with self.assertRaises(ValueError):
+                billiard_rigidity(name, en, bad)
+
+    def test_mesh(self):
+        from structure import billiard_rigidity
+        name = "figures/mesh.tex"
+        en = r"\begin{tikzpicture}\node at (0,1) {target point};\end{tikzpicture}"
+        zh = en.replace("target point", "目标点")
+        billiard_rigidity(name, en, zh)
+        for bad in (zh.replace("目标点", "顶点"), zh.replace("0,1", "1,0")):
+            with self.assertRaises(ValueError):
+                billiard_rigidity(name, en, bad)
+
+    def test_terms(self):
+        from structure import billiard_rigidity
+        name = "sections/10-odd-slice.tex"
+        en = r"See \Cref{sec:model}, \cite[Chapter~I, Lemma~1.2]{R}. \[N\ge3\text{ odd}\]"
+        zh = r"见 \Cref{sec:model} 和 \cite[第~I 章，引理~1.2]{R}。\[N\ge3\text{ 为奇数}\]"
+        billiard_rigidity(name, en, zh)
+        for bad in (zh.replace("奇数", "偶数"), zh.replace("1.2", "2.1"),
+                    zh.replace("sec:model", "sec:odd"), zh.replace("{R}", "{T}")):
+            with self.assertRaises(ValueError):
+                billiard_rigidity(name, en, bad)
+
+
 class CausticCollar(unittest.TestCase):
     def test_twist_and_locator(self):
         from structure import caustic_collar
