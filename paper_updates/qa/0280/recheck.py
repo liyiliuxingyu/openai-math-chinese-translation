@@ -100,8 +100,69 @@ def smoothing():
     return count
 
 
+def discrete_flux():
+    """对有限 Dirichlet 链求和再代回，并逐列核对循环算子的恒等式。"""
+    count = 0
+    for q in range(2, 18):
+        for l in (1, 3, -5):
+            # t 只用作非零步长，不将有理步长当作圆周上的有理转角。
+            t = Q(l, q)
+            a = [Q(1, 4)+Q(i-q, 200) for i in range(q)]
+            f = [Q((i*l+3)**2-4, q) for i in range(1, q)]
+            offset = [t*t*sum(f[:j]) for j in range(q)]
+            first = -sum(x/b for x, b in zip(offset, a))/sum(1/b for b in a)
+            xi = [Q(0)]
+            for x, b in zip(offset, a):
+                xi.append(xi[-1]+(first+x)/b)
+            assert xi[0] == xi[-1] == 0
+            for i in range(1, q):
+                assert (a[i]*(xi[i+1]-xi[i])-a[i-1]*(xi[i]-xi[i-1]))/t**2 == f[i-1]
+            count += 1
+        for col in range(q):
+            # 取循环置换 T，使 (T x)_i=x_{i+1}，直接作用于每个基向量。
+            r = [sum(Q(j, q) for j in range(q) if (i+j) % q == col) for i in range(q)]
+            assert all(r[(i+1) % q]-r[i] == int(i == col)-Q(1, q) for i in range(q))
+            count += 1
+    return count
+
+
+def newton_powers():
+    """重算归纳中 d_0 与 2 的指数。"""
+    count = 0
+    for B, i in product((1, 2, 5, 8, 17, 32), range(22)):
+        p = 4*B+4
+        assert -B+Q(7, 4)*p-p == 2*B+3
+        assert B*i-Q(7, 4)*p*i+p*(i+1) == p-(2*B+3)*i
+        assert -B+Q(3, 4)*p == 2*B+3
+        assert B*i-Q(3, 4)*p*i == -(2*B+3)*i
+        count += 1
+    return count
+
+
+def inward():
+    """取有理二阶喷射，检验固定法向角时的支撑函数二次项及反向反射。"""
+    count = 0
+    for j, k, speed in product(range(-7, 8), range(1, 10), (Q(1, 3), Q(1), Q(7, 5))):
+        h, hp, hpp = Q(4+j, 3), Q(j, 7), Q(2*k-j, 3)
+        rho = h+hpp
+        da = speed/2
+        # h(theta+a) cos(a) - h'(theta+a) sin(a)
+        linear = (hp-hp)*da
+        quadratic = ((hpp-h)/2-hpp)*da**2
+        assert linear == 0 and -quadratic == rho*speed**2/8 > 0
+        n, v = unit(Q(j, 5)), unit(Q(k, 4))
+        def reflect(w):
+            return tuple(x-2*dot(w, n)*y for x, y in zip(w, n))
+        assert reflect(tuple(-x for x in reflect(v))) == tuple(-x for x in v)
+        count += 1
+    return count
+
+
 if __name__ == "__main__":
     print("反射与扭转", reflection())
     print("椭圆支撑包络", envelopes())
     print("频率权重", weights())
     print("光滑化与归纳", smoothing())
+    print("离散通量与循环投影", discrete_flux())
+    print("Newton 归纳指数", newton_powers())
+    print("向内位移与反向反射", inward())

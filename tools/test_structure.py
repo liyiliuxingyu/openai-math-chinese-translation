@@ -1400,6 +1400,16 @@ class CausticCollar(unittest.TestCase):
             with self.assertRaises(ValueError):
                 caustic_collar(name, en, bad)
 
+    def test_final_residual_domain(self):
+        from structure import caustic_collar
+        name = "sections/joint.tex"
+        en = r"\[E(V+\Delta V)-E(V)-E_V(\Delta V)=O(\eps^2)\quad\hbox{on }\mathcal D_{20}^{1},\]"
+        zh = r"\[E(V+\Delta V)-E(V)-E_V(\Delta V)=O(\eps^2)\quad\hbox{在 }\mathcal D_{20}^{1}\hbox{ 上},\]"
+        caustic_collar(name, en, zh)
+        for bad in (en, zh.replace("{20}", "{2}"), zh.replace("eps^2", "eps")):
+            with self.assertRaises(ValueError):
+                caustic_collar(name, en, bad)
+
     def test_domain(self):
         from structure import caustic_collar
         name = "sections/joint.tex"

@@ -1842,7 +1842,8 @@ def caustic_words(s):
     ):
         s = s.replace(en, zh)
     for domain in (r"\mathcal D_{11}^{1/2}", r"\mathcal D_{11}^{1}", r"Y_{13}",
-                   r"\mathcal D_{17}^{0}", r"\mathcal D_{17}^{1/2}", r"\mathcal D_{18}^{1}"):
+                   r"\mathcal D_{17}^{0}", r"\mathcal D_{17}^{1/2}", r"\mathcal D_{18}^{1}",
+                   r"\mathcal D_{20}^{1}"):
         s = s.replace(r"\hbox{on }" + domain, r"\hbox{在 }" + domain + r"\hbox{ 上}")
     return s
 

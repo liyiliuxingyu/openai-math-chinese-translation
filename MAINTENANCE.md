@@ -35,7 +35,7 @@ python tools/package.py
 
 Lean 常规检查覆盖已登记副本去除注释后的摘要，第 0011 批起附带原件的批次还逐项比较。常规检查在锁定工具链及 mathlib 下编译 RootAlias 和各批次中列入工作流 targets 的选定模块（包括 BasisInteriorWitness、CommonChartPointEquality、FactorThroughConstants），按依赖顺序生成临时 olean 文件。每次以对应提交的 Actions 作业摘要为准。每周日北京时间 04:10 或手动勾选 build_batch 时，工作流检出完整上游 Lean 目录，对照所有原件并构建最近三个编号批次的目标。局部构建结果不计作全库通过。本机在非锁定版本 4.37.0-rc2 上单独编译过 RootAlias，第 0011–0013 批的 34 个模块在入库前均未完成锁定版编译，后续实测和逐项摘要见[编译记录](openai_math/lean_zh/validation/)，逐批记录见 [批次清单](openai_math/lean_zh/batches/)。工具链及依赖见 [lean-toolchain](openai_math/lean_zh/lean/lean-toolchain) 和 [lake-manifest.json](openai_math/lean_zh/lean/lake-manifest.json)。
 
-不同提交分别执行检查。下载依赖时 apt 设置连接超时并重试，安装 TeX 的步骤限时 15 分钟。默认源更新超过 90 秒、预下载超过 240 秒或任一命令失败时，在临时源配置中将 Azure 镜像换为 Ubuntu 主站，保留原签名检查后重试。只在下载阶段切换镜像。若下载异常，可在 Actions 中重跑失败作业。主分支推送通过常规检查后，发布任务串行核对当前 main，仅为仍是分支最新版本的提交创建独立标签及 Release。被后续提交取代的版本保留通过检查的构件，跳过发布。仅该任务需要写权限。发布包包含合订本、该次重建的检查记录、续作 ZIP 和摘要。ZIP 略去可再生缓存、历史合订本和会话存档。按 SOURCE_COMMIT.txt 的提交从公开仓库补取 openai_math/output 中的第 112 篇合订本即可重建，基线 SHA-256 见 progress.json。旧原件及历史工程可从同一提交恢复。不要以本地重建摘要覆盖旧发布记录。
+不同提交分别执行检查。下载依赖时 apt 设置连接超时并重试，安装 TeX 的步骤限时 22 分钟。默认源更新超过 90 秒、预下载超过 240 秒或任一命令失败时，用 [tex_mirror.py](tools/tex_mirror.py) 复制系统的 list 和 deb822 软件源配置，在临时副本中将 Azure 地址及运行器默认镜像列表地址换为 Ubuntu 主站，保留原签名检查后重试。只在下载阶段切换镜像。若下载异常，可在 Actions 中重跑失败作业。主分支推送通过常规检查后，发布任务串行核对当前 main，仅为仍是分支最新版本的提交创建独立标签及 Release。被后续提交取代的版本保留通过检查的构件，跳过发布。仅该任务需要写权限。发布包包含合订本、该次重建的检查记录、续作 ZIP 和摘要。ZIP 略去可再生缓存、历史合订本和会话存档。按 SOURCE_COMMIT.txt 的提交从公开仓库补取 openai_math/output 中的第 112 篇合订本即可重建，基线 SHA-256 见 progress.json。旧原件及历史工程可从同一提交恢复。不要以本地重建摘要覆盖旧发布记录。
 
 
 ## 上游换版和 Lean 入口
