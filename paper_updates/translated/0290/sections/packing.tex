@@ -1,0 +1,188 @@
+\section{张量打包}
+\label{sec:packing}
+
+封闭性的证明用到以下确定性事实：对于一个几乎正交的张量族，
+维数增长适度的子空间只能使其中很小一部分张量在该子空间上的投影具有相当大的范数。
+我们在这里复述~\cite[定理~4.1]{FourfoldCompanion} 中的论证，给出相同的定量估计。
+本附录均用实 Hilbert 空间、Hilbert 张量积和自然对数。
+
+\begin{theorem}[张量打包]
+\label{thm:packing}
+ 存在具有下述性质的普适常数 $C$。设 $0<\varepsilon\le1$，且 $d\ge1$ 和 $L\ge0$ 为整数。
+设 $x_1,\ldots,x_m$ 和 $y_1,\ldots,y_m$ 分别位于实 Hilbert 空间 $H_1,H_2$ 的单位球内。
+对每一族向量，假设在 $\{1,\ldots,m\}$ 上有一个最大度数至多为 $L$ 的图，
+它包含内积绝对值超过 $\eta$ 的每一对不同下标，其中
+\[
+ 0\le\eta\le\varepsilon^2/10^4.
+\]
+ 两个例外图可以不同。对于每个正交投影 $P$，若其作用于 $H_1\otimes H_2$ 上且秩至多为 $d$，则有
+\begin{equation}\label{eq:packing-quantitative}
+ \#\{j:\norm{P(x_j\otimes y_j)}\ge\varepsilon\}
+ \le C(1+L)\varepsilon^{-2}
+       \exp\!\left(C\varepsilon^{-2}\sqrt d\log(2+d)\right).
+\end{equation}
+ 当 $d=d_m$ 如式~\eqref{eq:channel-dimension} 所定义时，
+这个界为 $o_{\varepsilon,L}(m)$，
+且关于 Hilbert 空间、向量、投影以及允许的 $\eta$ 值一致成立。
+\end{theorem}
+
+证明中先分离出检验空间具有较大方差的那些方向，再对剩下的方向使用高斯比较。
+这里的比较指有限情形的 Sudakov--Fernique 不等式，
+见~\cite[第~1 节，式~(1.2)]{Fernique1974} 和~\cite{Sudakov1971}。
+下面的矩阵估计使用矩阵 Khintchine 不等式背后以高斯分部积分估计矩的方法，
+参见~\cite[引理~6.1 和命题~7.3]{Tropp2018}。
+为了使估计保留对协方差算子迹的依赖，避免引入环境空间的维数，我们给出证明。
+
+\begin{lemma}[高斯矩阵估计]
+\label{lem:packing-gaussian}
+ 设 $B_1,\ldots,B_r$ 是两个有限维实 Hilbert 空间之间的矩阵，并置
+\[
+ H_j=\begin{pmatrix}0&B_j\\B_j^*&0\end{pmatrix},
+ \qquad S=\sum_{j=1}^rH_j^2.
+\]
+ 若 $\norm{S}_{\rm op}\le\sqrt d$ 且 $\tr S\le2d$，其中 $d\ge1$，
+则对相互独立的标准正态变量 $g_j$，有
+\begin{equation}\label{eq:packing-gaussian-bound}
+ \E\left\|\sum_{j=1}^rg_jB_j\right\|_{\rm op}
+       \le C d^{1/4}\sqrt{\log(2+d)}.
+\end{equation}
+ 这个常数与两个空间的维数无关。
+\end{lemma}
+
+\begin{proof}
+ 记 $H=\sum_jg_jH_j$。先作高斯分部积分，再对矩阵幂求导，便对每个整数 $q\ge2$ 得到
+\[
+ \E\tr H^{2q}
+ =\sum_{j=1}^r\sum_{a=0}^{2q-2}
+      \E\tr(H_jH^aH_jH^{2q-2-a}).
+\]
+ 对固定的自伴矩阵 $H$（其特征值为 $\lambda_u$）及自伴矩阵 $K$，这种迹的绝对值至多为
+\[
+ \sum_{u,v}|K_{uv}|^2
+       |\lambda_v|^a|\lambda_u|^{2q-2-a}
+ \le\tr(K^2|H|^{2q-2}).
+\]
+ 该不等式由加权算术平均与几何平均不等式及对称性 $|K_{uv}|=|K_{vu}|$ 得到。对 $j$ 求和给出
+\begin{equation}\label{eq:packing-moment-recursion}
+ \E\tr H^{2q}
+ \le(2q-1)\norm{S}_{\rm op}\E\tr|H|^{2q-2}.
+\end{equation}
+ 由于 $\E\tr H^2=\tr S$，迭代得到
+\[
+ \E\tr H^{2q}
+ \le(2q-1)!!\,\norm{S}_{\rm op}^{q-1}\tr S.
+\]
+ 算子 $H$ 的算子范数与 $\sum_jg_jB_j$ 的相等。开 $2q$ 次方并利用假设，得到该范数的期望的如下上界：
+\[
+ C\sqrt q\,d^{1/4}(2\sqrt d)^{1/(2q)}.
+\]
+ 选取整数 $q\ge2$ 使其与 $\log(2+d)$ 同阶，就得到式~\eqref{eq:packing-gaussian-bound}。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:packing} 的证明] 我们先记下关于例外图的假设的一个初等推论。
+若单位球内的向量 $v_j$ 两两内积的绝对值都至多为 $\eta$，允许的例外局限在度数为 $L$ 的一个图内，
+则对每个非空下标集 $A$ 有
+\begin{equation}\label{eq:packing-cluster}
+ \left\|\frac1{|A|}\sum_{j\in A}v_j\right\|^2
+       \le\frac{1+L}{|A|}+\eta.
+\end{equation}
+ 事实上，展开式中的对角有序对或例外有序对至多有 $(1+L)|A|$ 个。因此，平均向量范数的下界给出了参与平均的向量个数的上界。
+
+只需在 $x_j$ 与 $y_j$ 各自张成的有限维空间中进行论证。为说明这一点，令 $Q$ 为到这两个空间的张量积上的投影，
+将检验子空间 $\operatorname{Ran}P$ 换为 $Q(\operatorname{Ran}P)$。
+对于该张量积中的任意向量 $z$，它在新子空间上的投影的范数至少为 $\norm{Pz}$。事实上，
+在定义 $\norm{Pz}$ 的上确界中，将每个单位检验向量换为其在 $Q$ 下的像，后者范数至多为一，
+与 $z$ 的配对值不变。维数并未增加。
+
+把张量等同于从 $H_2$ 到 $H_1$ 的矩阵。
+选取检验空间关于 Hilbert--Schmidt 内积的标准正交基 $A_1,\ldots,A_r$，其中 $r\le d$。
+矩阵
+\[
+ R_1=\sum_jA_jA_j^*,\qquad R_2=\sum_jA_j^*A_j
+\]
+ 的迹都为 $r$。令 $E_1,E_2$ 为这两个矩阵分别对应于严格大于 $\sqrt d$ 的特征值的谱子空间，
+每个子空间的维数都至多为 $\sqrt d$。
+
+若 $x_j$ 在 $E_1$ 上的投影的范数大于 $\varepsilon/10$，就舍去相应的下标，
+对 $y_j,E_2$ 也作同样处理。任一个例外子空间的单位球都可以用至多 $(1+80/\varepsilon)^{\sqrt d}$ 个半径为 $\varepsilon/40$ 的球覆盖。
+如果其中一个球包含 $s$ 个被舍去的投影，则它们的平均向量的范数至少为 $\varepsilon/20$。
+将式~\eqref{eq:packing-cluster} 用于原向量，
+并利用 $\eta\le\varepsilon^2/10^4$，得到 $s\le C(1+L)\varepsilon^{-2}$。
+因此舍去的下标个数至多为
+\begin{equation}\label{eq:packing-discarded}
+ C(1+L)\varepsilon^{-2}
+   \exp\!\bigl(\sqrt d\log(1+80/\varepsilon)\bigr).
+\end{equation}
+
+令 $Q_1,Q_2$ 分别为到 $E_1^\perp,E_2^\perp$ 上的投影，并置 $B_j=Q_1A_jQ_2$。
+系数映射 $z\mapsto(\ip{A_j}{z}_{\rm HS})_{j=1}^r$ 是范数不超过一的线性映射。
+对于剩下的下标，有
+\[
+ \norm{x_j\otimes y_j-Q_1x_j\otimes Q_2y_j}
+ \le\norm{(1-Q_1)x_j}+\norm{(1-Q_2)y_j}
+ \le\varepsilon/5.
+\]
+ 因此，式~\eqref{eq:packing-quantitative} 中计数的每个剩余下标都对应于系数向量
+\[
+ v_j=(\ip{x_j}{B_ay_j})_{a=1}^r,
+ \qquad\norm{v_j}\ge\varepsilon/2.
+\]
+ 从 $x_j\otimes y_j$ 到 $v_j$ 的映射仍不增大范数。在两个例外图的并之外，
+张量的内积的绝对值至多为 $\eta^2$，而这个并图的度数至多为 $2L$。
+以其中一个系数向量为中心作半径为 $\varepsilon/8$ 的球，
+位于该球内的一族这样的系数向量的平均向量的范数至少为 $3\varepsilon/8$。
+将式~\eqref{eq:packing-cluster} 用于其原像张量，
+可知这一族的大小至多为 $C(1+L)\varepsilon^{-2}$。因此，
+取一个极大的 $\varepsilon/8$ 分离子集，其基数 $l$ 满足如下条件：
+仍需计数的下标个数至多为 $C(1+L)\varepsilon^{-2}l$。
+
+现在估计这个分离集的大小。对于 $G=\sum_ag_aB_a$，中心化高斯变量 $Z_j=\ip{x_j}{Gy_j}$ 满足
+\[
+ \E|Z_j-Z_{j'}|^2=\norm{v_j-v_{j'}}^2.
+\]
+ 当 $l\ge2$ 时，由高斯比较得到
+\begin{equation}\label{eq:packing-comparison}
+ c\varepsilon\sqrt{\log l}
+       \le\E\max_j Z_j\le\E\norm{G}_{\rm op}.
+\end{equation}
+ 为完整起见，我们说明如何比较两个有限的中心化高斯族。沿二者的独立高斯插值，
+对 $\beta^{-1}\log\sum_j e^{\beta z_j}$ 应用高斯分部积分即可。相应的导数为
+\[
+ \frac\beta4\E\sum_{j,j'}p_jp_{j'}
+ \left(\E|Z_j-Z_{j'}|^2-\E|Z'_j-Z'_{j'}|^2\right),
+ \qquad p_j=\frac{e^{\beta z_j}}{\sum_a e^{\beta z_a}}.
+\]
+ 当第一族的增量方差占优时，该导数非负。令 $\beta\to\infty$，就得到了最大值的期望之间的比较。
+为了得到式~\eqref{eq:packing-comparison}，
+取 $Z'_j$ 为方差为 $\varepsilon^2/128$ 的相互独立的正态变量，
+并利用 $\E\max_{j\le l}g_j\ge c\sqrt{\log l}$。
+
+由压缩得到
+\[
+ \sum_jB_jB_j^*\le Q_1R_1Q_1,\qquad
+ \sum_jB_j^*B_j\le Q_2R_2Q_2.
+\]
+ 这些算子的范数至多为 $\sqrt d$，迹至多为 $d$。
+因此可以应用引理~\ref{lem:packing-gaussian}。
+结合式~\eqref{eq:packing-comparison}，就得到
+\[
+ \log l\le C\varepsilon^{-2}\sqrt d\log(2+d).
+\]
+ 所得的界在 $l\le1$ 时也成立。将它与式~\eqref{eq:packing-discarded} 合并，
+再利用 $\log(1+80/\varepsilon)\le C\varepsilon^{-2}$ 吸收相应的项，
+就证明了式~\eqref{eq:packing-quantitative}。
+
+当 $d=d_m$ 时，指数为 $O_\varepsilon((\log m)^{3/4}\log\log m)=o(\log m)$，
+这就证明了所断言的 $o(m)$ 界。
+\end{proof}
+
+由于投影的范数至多为一，从上述估计还得到
+\begin{equation}\label{eq:packing-average}
+ \frac1m\sum_{j=1}^m\norm{P(x_j\otimes y_j)}
+ \le\varepsilon+
+ \frac{C(1+L)}{m\varepsilon^2}
+ \exp\!\left(C\varepsilon^{-2}\sqrt{d_m}\log(2+d_m)\right)
+\end{equation}
+ 这里要求 $\operatorname{rank}P\le d_m$。此处先固定 $\varepsilon$，
+再固定 $\eta$，然后才让 $m$ 增大，而 $L$ 可以依赖于所选取的 $\eta$。
+这恰好是命题~\ref{prop:channel-closure} 中混合性所给出的量词顺序。

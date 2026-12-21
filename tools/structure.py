@@ -1839,6 +1839,70 @@ def permanence_words(s):
     return s
 
 
+def pointwise_multiple_words(s):
+    """0290. Translate exact math annotations and retain every citation locator."""
+    for en, zh in (
+        (r"\text{for $\mu$-almost every }", r"\text{对 $\mu$ 几乎处处的 }"),
+        (r"\text{as}", r"\text{当}"),
+        (r"\text{for arbitrarily large integers }", r"\text{其中可取任意大的整数 }"),
+        (r"\text{for every }", r"\text{对每个 }"),
+        (r"\text{ in groups }", r"\text{ 所在组属于 }"),
+        (r"\text{(an output role)}", r"\text{（输出角色）}"),
+        (r"\text{(an input role)}", r"\text{（输入角色）}"),
+        (r"\text{in }", r"\text{在空间 }"),
+        (r"\text{-almost surely}", r"\text{ 几乎必然}"),
+        (r"\text{row parameter}", r"\text{行参数}"),
+        (r"\text{row }", r"\text{行 }"),
+        (r"\text{column }", r"\text{列 }"),
+        (r"\text{ old parameters }", r"\text{ 原参数 }"),
+        (r"\cite[Corollary~1.8]", r"\cite[推论~1.8]"),
+        (r"\cite[Lemma~2.3]", r"\cite[引理~2.3]"),
+        (r"\cite[Lemma~3.9]", r"\cite[引理~3.9]"),
+        (r"\cite[Lemma~6.1 and Proposition~7.3]", r"\cite[引理~6.1 和命题~7.3]"),
+        (r"\cite[Proposition~2.2]", r"\cite[命题~2.2]"),
+        (r"\cite[Proposition~3.5]", r"\cite[命题~3.5]"),
+        (r"\cite[Proposition~3.5 and Lemma~3.6]", r"\cite[命题~3.5 和引理~3.6]"),
+        (r"\cite[Sections~3--6]", r"\cite[第~3--6 节]"),
+        (r"\cite[Sections~5--6]", r"\cite[第~5--6 节]"),
+        (r"\cite[Section~1, Equation~(1.2)]", r"\cite[第~1 节，式~(1.2)]"),
+        (r"\cite[Section~5]", r"\cite[第~5 节]"),
+        (r"\cite[Section~6]", r"\cite[第~6 节]"),
+    ):
+        s = s.replace(en, zh)
+    for number in ("1.1", "2.5(ii)$'$", "3.11", "3.4", "4.1", "4.2", "C"):
+        s = s.replace(r"\cite[Theorem~" + number + "]", r"\cite[定理~" + number + "]")
+    return s
+
+
+def pointwise_multiple(name, source, translation):
+    from limit_cycles import events
+    source = pointwise_multiple_words(source)
+    if name == "figures/square.tex":
+        def square(s):
+            return "".join(s.split(r"\caption{", 1)[0].split())
+        if square(source) != square(translation):
+            raise ValueError("Ordered array, highlight or row/column parameter differs")
+    if name == "main.tex":
+        style = r"\bibliographystyle{amsplain}"
+        loader = r"\bibliography{references}"
+        block = "\n".join((style, r"\begingroup\raggedright", loader, r"\endgroup"))
+        if source.count(block) != 1:
+            raise ValueError("Multiple averages bibliography driver differs")
+        source = source.replace(block, style + "\n" + loader)
+        def abstract(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+        a, b = abstract(source), abstract(translation)
+    else:
+        a, b = source, translation
+    first, second = paragraphs(a), paragraphs(b)
+    if [events(t) for t in first] != [events(t) for t in second]:
+        raise ValueError("Multiple averages math, citation locator or order differs")
+    for mark in (r"\paragraph{", r"\item", r"\emph{", r"\caption{", r"\input{"):
+        if [t.count(mark) for t in first] != [t.count(mark) for t in second]:
+            raise ValueError("Multiple averages prose structure differs")
+    return source
+
+
 def bernoulli_convolution_words(s):
     """0289. Normalize only annotations, algorithm prose, headings and exact locators."""
     for en, zh in (
@@ -2684,6 +2748,12 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if ({"sections/selected.tex", "sections/packing.tex", "figures/square.tex"} <= en
+                and name in en):
+            try:
+                a = pointwise_multiple(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if ({"classification.tex", "nonpisot.tex", "salem.tex", "certificate.tex"} <= en
                 and name in en):
             try:
