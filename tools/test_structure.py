@@ -1388,6 +1388,44 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class EuclideanPlane(unittest.TestCase):
+    def test_circle_quantifier(self):
+        from structure import euclidean_paper as compare
+        en = r"\[ \sigma(A\cap I)>0\text{ for every open arc }I\ni a \]"
+        zh = en.replace(" for every open arc ", " 对每条开弧 ")
+        compare("sections/transitions.tex", en, zh)
+        for bad in (zh.replace("每条", "某条"), zh.replace(">", "<"), zh.replace("I", "J")):
+            with self.assertRaises(ValueError):
+                compare("sections/transitions.tex", en, bad)
+
+    def test_placement_options(self):
+        from structure import tikz_prose
+        en = r"\path[draw, line width=.25pt] (0,0) -- node[above right=2pt] {above right} (1,0);"
+        self.assertEqual(tikz_prose(en),
+                         r"\path[draw, width=.25pt] (0,0) -- node[aboveright=2pt] {above right} (1,0);")
+
+    def test_law_citation(self):
+        from structure import euclidean_paper as compare
+        en = r"\citet[Theorem~G.2.1 and Proposition~G.2.2(ii)]{Bekka2008}"
+        zh = r"\citet[定理~G.2.1 和命题~G.2.2(ii)]{Bekka2008}"
+        compare("sections/spectral.tex", en, zh)
+        with self.assertRaises(ValueError):
+            compare("sections/spectral.tex", en, zh.replace("(ii)", "(i)"))
+
+    def test_coordinate_boxes(self):
+        from structure import euclidean_paper as compare
+        en = r"\begin{tabular}{cr} \(B\)&\(-0.0045\)\\ \end{tabular}"
+        compare("sections/angular.tex", en, en)
+        with self.assertRaises(ValueError):
+            compare("sections/angular.tex", en, en.replace("-0.0045", "0.0045"))
+
+    def test_placement(self):
+        from structure import euclidean_paper as compare
+        en = r"\begin{tikzpicture}\draw (0,0)--(1,0);\end{tikzpicture}"
+        with self.assertRaises(ValueError):
+            compare("figures/moser-placement.tex", en, en.replace("(1,0)", "(2,0)"))
+
+
 class ListColoring(unittest.TestCase):
     def test_eligible_set(self):
         from structure import list_coloring_paper as compare
