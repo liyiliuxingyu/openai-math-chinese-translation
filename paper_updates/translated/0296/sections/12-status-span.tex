@@ -1,0 +1,395 @@
+\section{状态约束的求解}
+\label{sec:status-span}
+
+为与\Cref{prop:limit-overlap} 导出矛盾，我们需要一张通过筛选的表以及一些配对列表，使其满足标量方案，
+且所有一元状态重叠量均为正。我们先在具有正重叠的数值状态向量的张成空间中解标量方程。在没有预测的情形，若对偶关系出现得足够频繁，
+就会在有限键空间上产生一个共同预测。在有预测的情形，预处理所得的相位条件使每个对偶关系在目标值上都为零。然后将标量解转化为列表，
+每条交叉边至多用七个生成元，并且每个端点处的标号各不相同。
+
+将两个单元的端点分别记为 $(A,1),(A,2)$ 和 $(B,1),(B,2)$。
+在本节中，$h_{A,i}$ 或 $h_{B,j}$ 表示原子的角色比特 $a(\mathrm{atom})$，不表示通道维数。
+将一个端点处的基状态向量记为 $\mathbf x$，其维数是记录下来的该端点有效空间 $C_i$ 的维数。
+
+\subsection{生成元与耦合线性方程组}
+
+固定两个定向阵列 $\theta_A,\theta_B$，
+使其满足\Cref{lem:limit-model} 中几乎必然成立的结论。在每个端点处可以排除一些标号。特别地，
+总要按\Cref{eq:label-budget} 的要求排除那些必须排除的支集。
+
+\begin{definition}[可用生成元]
+\label{def:status-generator}
+ 在交叉边 $(i,j)$ 上，一个可用生成元由一个向量
+\begin{equation}
+\label{eq:status-generator-vector}
+g=(q,h_{A,i},h_{B,j},\mathbf x_{A,i},\mathbf x_{B,j},p_{A,i},p_{B,j})
+\end{equation}
+ 及一份\emph{证书}组成。证书包括一个共同标记、两端各一个保留下来的标号以及使这些分量具有如式~\eqref{eq:limit-positive-generator} 所示的正重叠的容许类型。
+对式~\eqref{eq:status-generator-vector} 中未列出的检验器摘要的各分量求和。
+所有能作为见证的证书都保留可用。因此，数值向量相同而证书不同的生成元可作为不同的出现项来使用。
+生成元的和及张成空间均指其数值向量的和及张成空间。
+
+令 $V_{ij}$ 为这些生成元在二元域上的张成空间。它的\emph{基础投影}舍去最后两个 $p$ 分量，目标空间为
+\[
+B_{ij}=\F\oplus\F\oplus\F\oplus
+             \F^{\dim C_{A,i}}\oplus\F^{\dim C_{B,j}}.
+\]
+\end{definition}
+
+对保留下来的每一对标号和每个标记，每个基础向量在完整的一般型中都至少有一个具有这些标号和该标记的可用生成元。事实上，
+固定 $q$ 后，对任意指定的角色与基比特赋值，
+相应的状态密度之和由\Cref{lem:limit-model} 知几乎处处有一个正下界。
+两个这样的和的乘积在共同特征序列空间上的积分为正。按两个 $p$ 比特的取值拆分这个有限和，就得到一个可用生成元。
+在完整的一般型中，两种对角比特都可行。因此
+\begin{equation}
+\label{eq:status-full-projection}
+V_{ij}\longrightarrow B_{ij}\text{ 是满射},\qquad
+\dim\ker(V_{ij}\longrightarrow B_{ij})\le2.
+\end{equation}
+ 只要排除后还留有一般型标号，这一结论就仍然成立。
+
+固定一张小表。局部目标的基坐标向量是
+\[
+(a+(u_{B,j}U_{A,i})^*)|_{C_{A,i}},\qquad
+(a+(u_{A,i}U_{B,j})^*)|_{C_{B,j}},
+\]
+ 在所记录的基上的取值。分别将这些向量记为 $\mathbf t_{A,i;j}$ 和 $\mathbf t_{B,j;i}$。
+我们要对每条交叉边求一个和向量 $v_{ij}\in V_{ij}$，使它们满足
+\begin{equation}
+\label{eq:status-local-targets}
+\begin{aligned}
+q_{ij}&=1,& h_{A,i;ij}+h_{B,j;ij}&=1,\\
+\mathbf x_{A,i;ij}&=\mathbf t_{A,i;j},&
+\mathbf x_{B,j;ij}&=\mathbf t_{B,j;i},
+\end{aligned}
+\end{equation}
+\begin{equation}
+\label{eq:status-coupled-targets}
+\begin{aligned}
+\sum_{i=1}^2(p_{A,i;ij}+h_{A,i;ij})&=0 &&(j=1,2),\\
+\sum_{j=1}^2(p_{B,j;ij}+h_{B,j;ij})&=0 &&(i=1,2).
+\end{aligned}
+\end{equation}
+ 这些恰好是标量方案方程 \eqref{eq:recipe-scalars}。同一个端点在两个不同的和中出现时，
+用它的边下标加以区分。由\Cref{thm:gradient-realization}，这些正是完整梯度所需的有效空间条件。
+所选原子上的条件由式~\eqref{eq:recipe-gradients} 给出。这里无需假定各固定方向仅支承在单个端点上。
+实现定理已经通过投影及单射性假设处理了混合的固定方向空间。
+
+\begin{lemma}[对偶关系]
+\label{lem:status-duality}
+ 标量方程组的任何可解性障碍都对应一个非零权向量 $(s_1,s_2,r_1,r_2)\in\F^4$。
+在每条边的张成空间 $V_{ij}$ 上，这些权给出如下关系
+\begin{equation}
+\label{eq:status-dual-relation}
+s_j(p_{A,i}+h_{A,i})+r_i(p_{B,j}+h_{B,j})
+=\mathbf c_{ij}\cdot\mathbf x_{A,i}
+ +\mathbf c'_{ij}\cdot\mathbf x_{B,j}
+ +\beta_{ij}(h_{A,i}+h_{B,j})+\gamma_{ij}q
+\end{equation}
+ 其中系数适当选取。若每个这样的关系的右端在各局部目标处的取值之和为零，则标量方程组有解。
+\end{lemma}
+
+\begin{proof}
+ 对 $\bigoplus_{i,j}V_{ij}$ 上的线性约束映射应用有限维对偶性。四个耦合方程的系数为 $s_j,r_i$，
+在每条边上分别给出式~\eqref{eq:status-dual-relation}。若这些系数全为零，
+则到 $(q,h_{A,i}+h_{B,j},\mathbf x_{A,i},\mathbf x_{B,j})$ 上的局部投影由式~\eqref{eq:status-full-projection} 知为满射，
+迫使所有其余对偶系数也都为零。因而非零障碍必然要用到某个耦合方程。反之，约束的目标值属于像当且仅当它使每个对偶关系都为零。
+耦合方程的目标值为零，故在目标值处求值所得的贡献就是引理中所述的和。
+\end{proof}
+
+\subsection{频繁出现的对偶关系给出共同预测}
+
+若在每个端点处存在大小至多为 $B_*$ 且包含所有必需排除项的总排除集，并存在一组不全为零的权，
+使得式~\eqref{eq:status-dual-relation} 处处成立，就称该阵列对\emph{可能有障碍}。
+我们并不要求该关系在某张特定的表的目标值处取非零值。考虑这个更强的事件是有用的，因为其补事件对每张表都适用。
+
+一个阵列对上的对偶关系未必能给出许多单元所共有的预测。下一个引理表明，如果可能有障碍的阵列对的质量至少为 $.1$，
+就会在质量超过 $10^{-6}$ 的单元上得到一个共同预测。估计涵盖限额内的所有排除方式，因而在选取最终列表时仍然可以预留标号。
+
+\begin{lemma}[提取全局预测]
+\label{lem:status-global-prediction}
+ 在\Cref{prop:status-preparation} 的无预测情形，独立同分布的基础阵列构成可能有障碍的阵列对的概率小于 $.1$。
+\end{lemma}
+
+\begin{proof}
+ 假设不然。令 $E_s$ 表示存在一个见证关系使某个 $s_j=1$ 的事件，类似地定义 $E_r$。
+交换这两个独立同分布的单元就会交换这两个事件，因而它们的概率相同。它们的并是可能有障碍的事件。
+因此 $\PP(E_s)\ge .05$。
+
+固定一个满足 $s_j=1$ 的见证。对第一侧的每个端点 $i$，将其边上的关系改写为
+\begin{align}
+p_{A,i}+\mathbf c_{ij}\cdot\mathbf x_{A,i}
+                 +(1+\beta_{ij})h_{A,i}
+={}&r_i p_{B,j}+\mathbf c'_{ij}\cdot\mathbf x_{B,j}
+                 +(r_i+\beta_{ij})h_{B,j}+\gamma_{ij}q.
+\label{eq:status-deterministic-comparison}
+\end{align}
+ 对保留下来的标号和类型的任意选法以及任何共同可行的 $(l,q)$，以相同的特征序列为条件，在两个状态分布的乘积分布下，
+这个等式几乎必然成立。否则，就会有一对违反等式的数值状态具有正重叠，从而成为违反该关系的生成元。固定特征序列时，
+式~\eqref{eq:status-deterministic-comparison} 两边的两个比特条件独立。
+若两个独立比特几乎必然相等，则两者几乎必然恒取同一个值。事实上，设它们取一的概率为 $a,b$，
+则不匹配的概率 $a(1-b)+(1-a)b$ 仅在 $(a,b)=(0,0)$ 或 $(1,1)$ 时为零。
+
+将第一侧所有保留下来的选择都与 $(B,j)$ 处一个固定的、保留下来的一般型选择相比较。
+后者在每个特征序列空间上的条件状态总质量为一，且其一般型允许 $q$ 的两种取值。
+于是对 $(A,i)$ 处余下的所有标记、可行比特、标号及类型，同时有
+\begin{equation}
+\label{eq:status-extracted-prediction}
+p_{A,i}=T(\lambda_{A,i},\mathrm{atom})+\alpha_{A,i}h_{A,i}
+                    +f_i(l,q,\xi),
+\end{equation}
+ 其中 $\lambda_{A,i}$ 是由 $\mathbf c_{ij}$ 指定的基向量线性组合，
+且 $\alpha_{A,i}=1+\beta_{ij}$。对这些选择，系数是共同的。偏移量也为它们所共有，
+不对每个标号或类型重新选取偏移量。
+
+固定第二侧的阵列后，可能的偏移量很少。若 $r_i=0$，
+则 $(B,j)$ 处一般型的角色和基赋值的正性迫使 $\mathbf c'_{ij}=0$ 且 $\beta_{ij}=0$，
+见式~\eqref{eq:status-deterministic-comparison}。此时偏移量是零或 $q$。
+若 $r_i=1$，则在相差 $q$ 的一个共同倍数的意义下，它是下式的确定值
+\begin{equation}
+\label{eq:status-opposite-offset}
+p_{B,j}+\mathbf c'\cdot\mathbf x_{B,j}+\alpha' h_{B,j}.
+\end{equation}
+ 对这个固定的阵列及端点，纵使允许的排除方式有所不同，连同系数在内，
+至多有一个可能的、取确定值的表达式~\eqref{eq:status-opposite-offset}。事实上，
+任意两个大小至多为 $B_*$ 的候选排除集都有一个共同保留下来的一般型标号，因为标号全集的大小大于 $2B_*$。在该标号处，
+以特征序列为条件，每个角色与基比特赋值的密度都为正。因此，将两个声称取确定值的表达式相减，就迫使它们的系数差全为零，
+因而它们的偏移函数在每个 $(l,q)$ 空间上几乎处处相等。对所有标记和对角比特都可以使用同一个一般型标号。
+
+因此，固定第二侧的阵列后，$j$ 的每种选法对第一侧的每个端点至多给出四个偏移量，
+即 $q$ 的两个倍数以及唯一的函数 \eqref{eq:status-opposite-offset} 分别加上这两个倍数（若该函数存在）。
+合计 $j$ 的两种选法，至多有 $2\cdot4^2=32$ 个函数对 $(f_1,f_2)$。
+
+这里用到的所有事件都可测。类别、状态向量、系数和排除集都只有有限多种，
+而判定生成元是否可用只需检验联合可测的密度的乘积的积分是否为正。由富比尼定理，可以选定一个第二侧的阵列，
+使 $E_s$ 在第一侧的质量超过 $.04$。于是，在至多 32 对偏移函数中，
+有一对使式~\eqref{eq:status-extracted-prediction} 在第一侧质量至少为 $\delta_0=.04/32$ 的集合上成立，
+其中允许系数和排除集随第一侧的阵列而变。这远大于 $10^{-6}$。
+
+现在将这两个固定的特征序列函数转化为有限问题中的预测。之所以需要这一步，是因为预测的定义要求使用实际键的全局函数。
+给定 $\varepsilon>0$，对每个固定的二值函数 $f_i$，
+取二值柱函数 $f_i^{(\varepsilon)}$ 加以逼近，使两者不一致的集合的测度至多为 $\varepsilon$，
+在有限多个 $(l,q)$ 参照空间上都如此。要得到这种逼近，只须用有限柱集构成的代数中的集合依测度逼近可测事件 $f_i=1$。
+每个类别的一元总测度都是其参照测度，因而替换 $f_i$ 使式~\eqref{eq:status-extracted-prediction} 中每个关系的误差至多增加 $\varepsilon$。
+
+固定柱函数并固定系数比特及排除项的一种选法后，所有这些误差概率都是状态与柱集所对应的坐标的有限线性组合。
+它们在余下各一元类别上的最大值是连续的。在允许的有限多种系数和排除项的选法中取最小值，对每种离散坐标格式而言也都是连续的。因此，
+这个最小值严格小于 $2\varepsilon$ 的事件在极限中的概率至少为 $\delta_0$。由弱收敛性，当指标充分大时，
+取极限前它的概率超过 $\delta_0/2$。用连续函数从下方逼近由严格误差不等式定义的开事件的示性函数，就可以直接看出这一点。
+
+选取递减的 $\varepsilon_m\to0$ 以及使上一个质量界成立的递增的取极限前的指标。对第 $m$ 个指标，
+使用在实际全局键的特征序列上计算 $f_i^{(\varepsilon_m)}$ 得到的两个全局函数。保留属于严格误差事件的定向，
+并为它们各选一份满足要求的系数与排除项记录。保留的质量至少为 $\delta_0/2>10^{-6}$，
+余下所有一元类别上的最大关系误差一致趋于零。利用给定 $q$ 时的条件误差，对不加条件的类型检验也能得到同样的结论。
+这些恰好是\Cref{def:prediction} 的要求。无预测分支上只有第一批有效空间，并且只作了可忽略的删减，
+因而有了上述质量余量，在这次删减之前也能得到一个预测。此矛盾证明了引理。
+\end{proof}
+
+\subsection{有预测时的对偶关系}
+
+在有预测的各种情形中，除必须排除的支集外，还要排除已存储的预测例外。
+将带标注型记为 $\lambda_{A,i}$ 和 $\lambda_{B,i}$。固定端点指标后，
+常数 $\alpha_i$ 和函数 $f_i$ 在各单元上相同。置 $d_i=1+\alpha_i$。
+预处理所得的类 $e_i=(d_i,[f_i])$ 如式~\eqref{eq:status-class} 所示。
+先将在所有标记与比特的特征序列空间上几乎处处相等的函数视为相同，再模去单个函数 $q$ 张成的空间，
+其中在这些空间上所用的系数相同。
+
+在极限中的表计算里，使用记号
+\begin{equation}
+\label{eq:status-table-delta}
+\mathsf u_{B,j}(\Delta_A)
+ =\sum_{i=1}^2 (u_{B,j}U_{A,i})^*(\lambda_{A,i}),
+\qquad
+\mathsf u_{A,i}(\Delta_B)
+ =\sum_{j=1}^2 (u_{A,i}U_{B,j})^*(\lambda_{B,j}).
+\end{equation}
+ 这些是用所记录的表的坐标所作的有限次缩并。这个记号并不要求在紧化时保留一个环境张量 $\Delta$。
+
+\begin{lemma}[有预测时的标量相容性]
+\label{lem:status-predicted}
+ 对于有预测且有一张表满足\Cref{prop:status-preparation} 中相容性条件的定向对，
+方程组 \eqref{eq:status-local-targets}–\eqref{eq:status-coupled-targets} 有解。
+只要还留有一般型标号，再排除有界多个标号后该断言仍然成立。
+\end{lemma}
+
+\begin{proof}
+ 极限中的精确预测为
+\[
+p_{A,i}=\boldsymbol\lambda_{A,i}\cdot\mathbf x_{A,i}
+                 +\alpha_i h_{A,i}+f_i,
+\qquad
+p_{B,j}=\boldsymbol\lambda_{B,j}\cdot\mathbf x_{B,j}
+                 +\alpha_j h_{B,j}+f_j,
+\]
+ 其中粗体的 $\boldsymbol\lambda$ 表示在有效空间的基下的坐标。
+将其代入对偶关系 \eqref{eq:status-dual-relation}。固定特征序列时，
+两个一般型状态分布允许每一对角色与基比特赋值。比较各系数，必有
+\begin{align}
+\mathbf c_{ij}&=s_j\boldsymbol\lambda_{A,i},&
+\mathbf c'_{ij}&=r_i\boldsymbol\lambda_{B,j},&
+\beta_{ij}&=s_jd_i=r_id_j,
+\label{eq:status-forced-coefficients}\\
+s_jf_i+r_if_j&=\gamma_{ij}q.
+\label{eq:status-forced-functions}
+\end{align}
+ 因此
+\begin{equation}
+\label{eq:status-class-equations}
+s_je_i=r_ie_j\qquad(i,j\in\{1,2\}).
+\end{equation}
+ 这里函数的相等性恰好是在预处理时对相应子序列的类所记录的几乎处处相等性。
+
+若两个 $e_i$ 都为零，则\Cref{lem:empty-status} 给出对所有原子都成立的精确恒等式 $p_i=T(\lambda_i,\mathrm{atom})+h_i$。
+因此在每个张成空间上都有 $p_i+h_i=\boldsymbol\lambda_i\cdot\mathbf x_i$。
+在局部目标处，固定 $j$，由空状态相容性知首个耦合和为
+\[
+\sum_i a(\lambda_{A,i})+
+       \mathsf u_{B,j}(\Delta_A)
+=c+\mathsf u_{B,j}(\Delta_A)=0
+\]
+ 反向的耦合和也同样为零。因此在这种情形下，由局部满射性即可解出满足所有约束的解。
+
+假设有某个 $e_i$ 非零。式~\eqref{eq:status-class-equations} 只有在所有非零的 $e_i$ 都相等时才可能有非零解，
+此时两个权向量都是它们的支集 $S$ 的示性向量。为在不对函数空间的维数作任何假设的情况下验证这一点，先考虑只有一个指标的支集，
+例如 $e_1\ne0,e_2=0$。非对角方程迫使 $r_2=s_2=0$，而就非零解而言，
+对角方程给出 $s_1=r_1=1$。若两个 $e_i$ 都非零，则对角方程给出 $s_i=r_i$。
+由非对角方程 $s_2e_1=s_1e_2$，两个权或者都为零，或者都为一且 $e_1=e_2$。这些情形穷尽了所有可能。
+
+若两个非零类不相等，就不存在对偶障碍。否则，令 $d$ 为 $S$ 上共同的首比特。
+取 $s_i=r_i=\1_{i\in S}$ 时，
+式~\eqref{eq:status-forced-functions} 关于 $i,j$ 对称。其对角线为零。
+由于函数 $q$ 在这一族参照空间上不恒为零，
+由此得到 $\gamma_{ij}=\gamma_{ji}$ 及 $\gamma_{ii}=0$。
+因此目标值处所有四项 $q$ 的贡献之和为零。角色的总贡献为
+\[
+\sum_{i,j}\beta_{ij}=|S|d\quad\text{在 }\F\text{ 中}.
+\]
+
+在局部目标处计算式~\eqref{eq:status-forced-coefficients} 中的基坐标项。
+各个 $a$ 项之和为 $|S|c+|S|c=0$，
+因为\Cref{prop:status-preparation} 在两个单元上都固定了相同的值 $c=\sum_i a(\lambda_i)$。
+余下各项之和为
+\[
+\sum_{j\in S}\mathsf u_{B,j}(\Delta_A)
+ +\sum_{i\in S}\mathsf u_{A,i}(\Delta_B).
+\]
+ 由式~\eqref{eq:phase-compatibility}，这等于 $|S|d$。将其与角色的贡献相加得到零。
+因此每个对偶关系在目标值处都为零，故由\Cref{lem:status-duality} 证得可解性。
+论证仅用到保留的一般型标号以及这些标号上的预测，因此再按所述方式排除一些标号不影响这一论证。
+\end{proof}
+
+\begin{lemma}[正质量集上的标量可解性]
+\label{lem:status-span}
+ 在\Cref{prop:status-preparation} 中每一种质量为正的情形下，
+共同试验中都有正质量的通过筛选且具有单射性的表，使得标量方程组有解，并且作下文所需的排除后仍然如此。在无预测分支上，
+只要每个端点处总共排除的标号数不超过 $B_*$，这一结论就成立。在有预测的分支上，排除所存储的例外后，再任意排除有界多个标号，
+只要还留有一般型标号，这一结论就成立。
+\end{lemma}
+
+\begin{proof}
+ 在无预测的情形下，基础阵列对可能有障碍的概率小于 $.1$，
+见\Cref{lem:status-global-prediction}。这一断言使用未加标志的独立同分布的基础分布。
+在完整的条件分布试验中，存在通过筛选且具有单射性的表的事件的质量至少为 $.99$，
+见\Cref{lem:limit-model}。因此二者交集的质量大于 $.89$。在此交集上，
+对所述限额内的任何排除方式都不存在非零对偶模式，
+因而\Cref{lem:status-duality} 对每张这样的表都能解出标量方程组。这里没有假定这两个事件相互独立。
+
+在有预测的情形下，同一个试验中存在通过筛选、相容且具有单射性的表的事件具有正质量。在该事件上，
+精确预测以及一切几乎必然成立的一元性质仍然成立，于是由\Cref{lem:status-predicted} 即得断言。
+\end{proof}
+
+\subsection{稳定的张成空间与使用新标号的短列表}
+
+还要将边的张成空间中的一个向量换成由实际生成元组成的短列表，使得在同一个端点处，两个列表所用的标号全都互异。
+基础空间的维数可能很大，但是每个基础向量都可以用尚未使用的一般型标号提升为单个生成元。需要校正的仅是核中的差。
+由式~\eqref{eq:status-full-projection}，核的维数至多为二。我们将选取核的一组基，
+使得每个基向量至多用三个生成元，从而得到上界 $1+3+3=7$。
+
+\begin{lemma}[使用新标号且至多含七个生成元的列表]
+\label{lem:fresh-lists}
+ 对\Cref{lem:status-span} 中标量方程组有解的每个定向对，可再排除有界多个标号，
+使得所得四条边的张成空间上的每个标量解都能用每条边一至七个可用生成元实现。每个生成元的两个端点标号连同它的证书一并保留，
+同一端点处两张关联列表所用的标号全都互异。实现出的每个配对位置都具有正的状态重叠。
+\end{lemma}
+
+\begin{proof}
+ 先排除必须排除的支集，在有预测的情形下还要排除所存储的例外。
+只要能在每个端点处再删去至多 100 个标号而使四条边的张成空间中至少一个缩小，就作这样的删除。
+每个张成空间仍然满射到其整个基础空间。它的维数至多比基础空间的维数大二，因而总共至多有八个降维步骤。到最后，
+在每个端点处再删去至多 100 个标号也不会改变任何一条边的张成空间。一般型标号仍有剩余，
+因为由式~\eqref{eq:selector-size} 知标号全集的大小远大于所有这些有界的排除数。在无预测分支上，
+总限额计入稍后为使用新标号所作的删除后至多为 $B_0+900<B_*$。在有预测的分支上，至多为所存储的例外数加上这个量，
+仍会留下许多一般型标号。由\Cref{lem:status-span}，标量可解性得以保留。在这些已稳定的张成空间上固定一个解。
+
+在较早处理的各条边已用过的标号也都预留起来之后，我们对一条边证明一个断言。将其已稳定的张成空间记为 $V$，基础空间记为 $B$，
+投影记为 $\pi$。令 $G_L$ 为避开当前预留集 $L$ 的生成元所成的集合。它们的张成空间仍然是 $V$。
+令 $H_L$ 为下述各个和的张成空间，每个和由 $G_L$ 中一个、两个或三个元素组成，其基础投影之和为零，
+并且在这个字中它们的端点标号彼此不交。我们断言
+\begin{equation}
+\label{eq:status-short-kernel}
+H_L=\ker\pi.
+\end{equation}
+
+为证明该断言，对同一个 $b\in B$ 取两个生成元提升。还有第三个 $b$ 的一般型提升，
+其标号可避开前两个提升所用的标号及 $L$。将原来的两个提升各自与第三个提升比较，就得到由两个生成元组成且表示核中元素的容许字。
+因此，$b$ 的所有提升模 $H_L$ 都属于同一个类。将此类记为 $\ell(b)$。
+投影到基础空间零向量的生成元本身就是一个只含一个生成元且表示核中元素的容许字，所以 $\ell(0)=0$。
+为 $b,c,b+c$ 选取所用标号两两不交的一般型提升。它们的和是一个由三个生成元组成且表示核中元素的容许字，
+故 $\ell(b)+\ell(c)=\ell(b+c)$。这些生成元张成 $V$，
+所以这个可加提升给出 $V/H_L$ 与 $B$ 之间的同构，诱导投影就是 $\ell$ 的逆。
+这就证明了式~\eqref{eq:status-short-kernel}，其中也包括基础投影为零的情形。
+
+对于 $V$ 中所需的向量，先为它的基础投影选取一个由单个一般型生成元给出的提升。预留其标号。剩下的差属于 $\ker\pi$，
+该核的维数至多为二。在余下的标号上，式~\eqref{eq:status-short-kernel} 仍然成立，
+因为由稳定性，$V$ 保持不变。若核为零，就无须校正。若核为一维，就选一个表示核中非零元素的短字，必要时用它校正。若核为二维，
+先选一个非零短字，在两端各预留它用到的至多三个标号，再次应用式~\eqref{eq:status-short-kernel}。
+新的短字仍然张成整个核，所以其中有一个不在第一个字张成的直线上。这两个字构成一组基，所求的差是它们的适当子集之和。
+这样至多用到 $1+3+3=7$ 个生成元。起初的提升总是保留，故列表非空。每次选取之前都预留已用标号，
+因而即使两个生成元有相同的数值比特向量，也能保证标号互不相交。
+
+在四条边上依次执行这个过程。每个端点只关联两个列表，总共至多用到十四个标号。
+过程中所作的所有删除以及为保证标号未用过而作的辅助比较，都在稳定性所容许的 100 个标号的限额之内。
+各生成元保留了它们的正重叠证书，从而证明了引理。
+\end{proof}
+
+\subsection{预处理后每种正质量情形下的正重叠}
+
+\begin{proposition}[正质量情形下的重叠]
+\label{prop:positive-overlap}
+ 对\Cref{prop:status-preparation} 中每种正质量情形，存在一个固定的数值选项，使得沿某个子序列，
+其未经归一化的成功查询重叠量的期望以一个正常数为下界。因此它满足式~\eqref{eq:overlap-criterion}。
+这一结论包括那里所允许的、质量的倒数为 $2^{o(N)}$ 的预处理限制。
+\end{proposition}
+
+\begin{proof}
+ 若结论不成立，由于选项集有限，沿所考察的序列就有式~\eqref{eq:limit-vanishing-overlap}。
+构造\Cref{lem:limit-model} 的共同模型，并应用\Cref{prop:limit-overlap}。
+
+由\Cref{lem:status-span}，在模型中有一个正质量事件，其上存在两个标志都通过筛选的表，
+且有一个在作所需排除后仍然成立的标量解。应用\Cref{lem:fresh-lists}，
+就对每条边得到一至七个使用新的容许标号的配对生成元。
+它们的和向量满足式~\eqref{eq:status-local-targets} 和式~\eqref{eq:status-coupled-targets}。
+等价地，这些列表满足全部标量方案方程。对每个生成元，此前只是对未指定的检验器比特作了汇总。
+将正的重叠积分按两份完整检验器摘要展开为有限和，就至少能得到一对摘要，使重叠量仍然为正。在每个位置独立地作这种细化。
+
+根据\Cref{sec:realization} 中的标量相容性论证，
+特别是式~\eqref{eq:recipe-gradients}，
+现在可以用这些摘要和 $p$ 比特为所需的同一端点内的二元比特给出相容的数值指定。
+这些数据与已经通过筛选的表一起定义一个可用的数值选项。
+对参数增加的筛选条件恰好只有式~\eqref{eq:limit-success-format} 中的一元状态和所指定的二元条件。
+在每个配对位置处，细化后的状态重叠量都为正。
+由\Cref{lem:limit-density} 对完整密度的确定以及极限参照分布下一元投影的独立性，
+可将极限中的完整查询重叠量表示为 $\kappa_A\kappa_B$ 乘以这些配对重叠量之积关于两个经标志筛选的定向分布的积分。
+因此在一个正质量事件上，这个可用选项与\Cref{prop:limit-overlap} 矛盾。
+
+无须为这些单个正积分给出逐点一致的下界。选项集有限，每个乘积都只有有限多个非负因子。若在一个正质量事件上某个这样的乘积为正，
+则至少有一个选项的期望为正。在所选的子序列上，这个下界是一个常数，无论该常数多么小。因此前述矛盾证明了所断言的沿子序列的下界。
+
+最后，成功查询密度相对于保留的分布未经归一化，
+且\Cref{prop:collision} 明确计入了对分布所作的任何质量倒数为 $2^{o(N)}$ 的限制的代价。
+一个正常数或它与这类限制代价的乘积为 $2^{-o(N)}$。
+由此得到的四条缺边同时出现的概率的指数至多为 $k_{\max}+.03+o(1)$，而
+\[
+100g-(k_{\max}+.03)=44g+55.97>0.
+\]
+ 因此这些重叠量达到了\Cref{thm:raw-supersaturation} 所需的量级。
+\end{proof}
