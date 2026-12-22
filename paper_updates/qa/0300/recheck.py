@@ -144,9 +144,99 @@ def cut():
     print("第 4 节核投影与余量转移",trials,"组，一元多项式的零点剩余类计数",checked,"组。")
 
 
+def relative():
+    """第 5 节。选择向量、混合立方体与加权测度变换。"""
+    from itertools import combinations
+    from collections import Counter
+    from math import factorial
+    # 将（各变量之和）的 j 次幂作为 j 个因子的乘积展开，独立于阶乘公式计数。
+    coefficients = pairs = 0
+    for j in range(1,6):
+        for q in range(1,j+1):
+            alpha = tuple(i%2 for i in range(q))
+            for beta in product(range(2),repeat=q):
+                active = [i for i in range(q) if alpha[i]==beta[i]]
+                want = [j-q+1]+[1]*(q-1)
+                found = sum([seq.count(i) for i in range(q)]==want
+                            for seq in product(active,repeat=j))
+                assert found==(factorial(j)//factorial(j-q+1) if alpha==beta else 0)
+                coefficients += 1
+    for n,q in product(range(2,6),range(1,4)):
+        sites = list(product((0,1),repeat=q))
+        # 同一立方体不同顶点。固定第一个顶点后按增量枚举第二个。
+        for a,b in combinations(sites,2):
+            outcomes = Counter(sum((s-t)*u for s,t,u in zip(a,b,h))%n
+                               for h in product(range(n),repeat=q))
+            assert outcomes=={v:n**(q-1) for v in range(n)}
+            pairs += 1
+        clones = [tuple((1+copy if x else 0) for x in v)
+                  for copy in range(4) for v in sites if any(v)]
+        assert len(set(clones))==4*(2**q-1)
+    # 包含零质量点的测度。以 ν 为权改换测度后检验所有指示函数。
+    weights = [0,2,3,5,7]
+    site = [0,4,1,2,8]
+    mu = [F(v,sum(weights)) for v in weights]
+    m = [F(v*len(site),sum(site)) for v in site]
+    rel = [F(sum(weights),len(weights))*v/w if w else 0 for v,w in zip(m,weights)]
+    assert sum(mu)==1
+    for flags in product((0,1),repeat=5):
+        assert sum(v*f for v,f in zip(m,flags))/5==sum(u*r*f for u,r,f in zip(mu,rel,flags))
+    assert F(8,9)-F(1,8)==F(55,72) and F(55,72)**2>F(1,2)
+    print("第 5 节选择向量的系数",coefficients,"组，顶点对",pairs,"组，32 个掩码的换测度及截断常数通过。")
+
+
+def forward():
+    """第 6 节。线性同余输出下的形式截面，以及停止后的末端质量。"""
+    from math import gcd,comb,lcm
+    for ell,j in product(range(1,5),range(1,5)):
+        degrees = [sum(e) for e in product(range(j+1),repeat=ell)]
+        assert sum(0<d<=j for d in degrees)==comb(ell+j,j)-1
+        assert sum(d<j for d in degrees)==comb(ell+j-1,j-1)
+    for z in range(2,41):
+        M = 1
+        for p in range(2,z+1):
+            if all(p%k for k in range(2,p)):
+                q = p
+                while q*p<=z:
+                    q *= p
+                M *= q
+        assert M==lcm(*range(1,z+1))
+    # v_f=2, b(x,r)=x_1+c x_2+r。模 p 的解筛去奇异矩阵后逐层比较。
+    count = 0
+    for p,c in product((2,3,5),range(4)):
+        first = None
+        for depth in (1,2):
+            q = p**depth
+            solutions = [(a,b,u,v) for a,b,u,v in product(range(q),repeat=4)
+                         if (a+c*u-1)%q==0 and (b+c*v+1)%q==0 and gcd(a*v-u*b,p)==1]
+            if first is None:
+                first = set(solutions)
+            assert all(tuple(x%p for x in mat) in first for mat in solutions)
+            assert F(len(solutions),q*q)==F(len(first),p*p)==F(p-1,p)
+            # 直接核对增量 (s,h) 和改变基点前后的输出，不假设系数有界。
+            for a,b,u,v in solutions:
+                for x,y,r,s,h in [(2,0,-4,1,1),(-1,7,64,-2,3),(0,-2,0,0,-5)]:
+                    out=x+a*s+b*h+c*(y+u*s+v*h)+r+h
+                    assert (out-(x+c*y+r)-s)%q==0
+                count += 1
+    # 以零计入停止的结果，遍历四个末端值及三个阈值。
+    tails = 0
+    for Y in product([F(i,4) for i in range(5)],repeat=4):
+        mean = sum(Y)/4
+        for a in (F(1,4),F(1,2),F(3,4)):
+            eta = F(1,8)
+            if mean >= (1-eta)*a:
+                threshold = (1-2*eta)*a
+                assert F(sum(v>=threshold for v in Y),4)>=mean-threshold>=eta*a
+                tails += 1
+    print("第 6 节检验 16 组单项式计数、39 个最小公倍数、",count,"个截面与",tails,"组末端均值。")
+
+
 if __name__ == "__main__":
     dyadic()
     patches()
     coordinates()
     cut()
+    relative()
+    forward()
 

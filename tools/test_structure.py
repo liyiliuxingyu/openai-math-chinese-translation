@@ -1389,6 +1389,15 @@ class Subsphere(unittest.TestCase):
 
 
 class ArithmeticProgressions(unittest.TestCase):
+    def test_indicator_qualifiers(self):
+        from structure import ap_paper as compare
+        a = r"\[ \E_U 1_{\rm boundary}\,1_{\rm current\ strict}\le e_j+\delta. \]"
+        b = r"\[ \E_U 1_{\text{边界}}\,1_{\text{当前严格约束}}\le e_j+\delta. \]"
+        compare("sections/04-scalar.tex",a,b)
+        for v in (b.replace("严格","扩大"), b.replace("e_j","e_i"), b.replace(r"\le",r"\ge")):
+            with self.assertRaises(ValueError):
+                compare("sections/04-scalar.tex",a,v)
+
     def test_rank_event(self):
         from structure import ap_paper as compare
         a = r"\[ \Pr(\text{full rank and exponent}>B)\le e^{-p}. \]"

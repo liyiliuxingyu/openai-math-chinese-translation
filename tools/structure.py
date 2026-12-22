@@ -1846,6 +1846,27 @@ def permanence_words(s):
 
 def ap_words(s):
     """0300. Translate the qualifiers in the formulas and the three diagrams."""
+    # In prose qualifiers \rm also occurs as a legacy alternative to \text.
+    # Translate event descriptions exactly and keep variable names and tags.
+    for x,y in (
+            (r"\mathrm{no\ bad}", r"\text{无坏标志}"),
+            (r"\mathrm{selected\ origins}", r"\text{为选定的起点}"),
+            (r"\mathrm{injective}", r"\text{为单射}"),
+            (r"\mathrm{omitted}", r"\text{被略去}"),
+            (r"\mathrm{nonomitted}", r"\text{未略去}"),
+            (r"{\rm blocks}", r"{\text{块}}"),
+            (r"{\rm columns}", r"{\text{列}}"),
+            (r"\mathrm{column}", r"\text{列}"),
+            (r"{\rm chart}", r"{\text{坐标图}}"),
+            (r"{\rm good}", r"{\text{良好}}"),
+            (r"{\rm cube}", r"{\text{立方体}}"),
+            (r"{\rm boundary}", r"{\text{边界}}"),
+            (r"{\rm current\ strict}", r"{\text{当前严格约束}}"),
+            (r"{\rm no\ bad}", r"{\text{无坏标志}}"),
+            (r"{\rm cube\ in}", r"{\text{为立方体，位于}}"),
+            (r"{\rm in\ layer}", r"{\text{位于层}}"),
+            (r"{\rm in\ the\ slice}", r"{\text{在切片中}}")):
+        s = s.replace(x,y)
     s = s.replace(r"\text{active axes in layer }h",r"\text{第 }h\text{ 层中的活跃轴}")
     s = s.replace(r"\text{bad at every }\varpi\mid d",r"\text{对每个 }\varpi\mid d\text{ 都坏}")
     s = s.replace(r"\hbox{over }\Z/M\Z",r"\hbox{在 }\Z/M\Z\hbox{ 上}")
