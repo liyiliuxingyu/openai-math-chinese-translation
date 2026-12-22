@@ -176,9 +176,55 @@ def list_sums():
     print("列表长度配置", 10, "对称矩阵实例", matrices, "指定值三元组", requests, "可实现", accepted)
 
 
+def quadratic_bias():
+    """逐一检验四维二元空间中次数至多为二的布尔多项式及其仿射限制。"""
+    points = range(16)
+    zero = frozenset([0])
+    spaces, todo = {zero}, [zero]
+    while todo:
+        U = todo.pop()
+        for a in set(points) - U:
+            W = U.union(a ^ x for x in U)
+            if W not in spaces:
+                spaces.add(W)
+                todo.append(W)
+    # 每个线性子空间按平移取遍互异的仿射陪集，包括点和全空间。
+    flats = {U: {frozenset(a ^ x for x in U) for a in points} for U in spaces}
+    assert len(flats) == 67 and sum(map(len, flats.values())) == 307
+    pairs = list(combinations(range(4), 2))
+    tested = 0
+    for coefficients in range(1 << len(pairs)):
+        q = [sum(((coefficients >> k) & (x >> i) & (x >> j) & 1)
+                 for k, (i, j) in enumerate(pairs)) % 2 for x in points]
+        # 直接数极化型的根空间元素，不从符号和反推秩。
+        def polar_rank(U):
+            size = sum(all(q[x ^ y] == (q[x] ^ q[y]) for y in U) for x in U)
+            assert size > 0 and size & (size-1) == 0
+            return len(U).bit_length() - size.bit_length()
+        rank = polar_rank(points)
+        assert rank % 2 == 0
+        bounds = []
+        for U, cosets in flats.items():
+            c = 5 - len(U).bit_length()
+            r = polar_rank(U)
+            assert r % 2 == 0 and r >= rank - 2*c
+            bounds.extend((A, len(U) >> (r//2)) for A in cosets)
+        for affine in range(32):
+            signs = [1 - 2*(q[x] ^ (((x | 16) & affine).bit_count() & 1)) for x in points]
+            if coefficients or affine:
+                degree = 2 if coefficients else int(bool(affine & 15))
+                assert signs.count(-1) >= 16 >> degree
+            for A, bound in bounds:
+                assert abs(sum(signs[x] for x in A)) <= bound
+                tested += 1
+    assert tested == 2048 * 307
+    print("四维布尔多项式", 2048, "仿射子空间", 307, "符号和检查", tested)
+
+
 if __name__ == "__main__":
     holes()
     cuts()
     graph_bounds()
 
     list_sums()
+    quadratic_bias()
