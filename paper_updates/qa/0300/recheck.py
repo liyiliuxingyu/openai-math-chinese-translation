@@ -306,6 +306,89 @@ def payoffs():
           "个乘积见证、",pairs,"对群元素及",discounts,"组折减。")
 
 
+def active():
+    """第 8 节。在非交换群中核对左右顺序，另把期望的周期性与逐项周期性分开。"""
+    def mul(a,b):
+        x,y,z = a
+        u,v,w = b
+        return x+u,y+v,z+w+x*v
+    def inv(a):
+        x,y,z = a
+        return -x,-y,x*y-z
+    group = list(product(range(-1,2),repeat=3))
+    unit = (0,0,0)
+    errors = 0
+    for x,y in product(group,repeat=2):
+        ratio = mul(x,inv(y))
+        assert mul(ratio,y)==x
+        assert (ratio==unit)==(x==y)
+        errors += int(mul(y,ratio)!=x)
+        for s in group:
+            assert mul(inv(mul(s,x)),mul(s,y))==mul(inv(x),y)
+    assert errors>0
+    # 对角求值在交换输入时的修正项。
+    for v,z,w in product(range(-2,3),repeat=3):
+        def P(x,t):
+            return x,t,x*x+x*t
+        a,b = P(v+z,w),P(v+w,w)
+        u = mul(a,inv(b))
+        assert mul(u,b)==a and (w!=z or u==unit)
+    # 模 2 的两个代表 t,t+2。均匀常数平移后取期望。
+    tests = 0
+    for q in (3,5,7):
+        for t in range(6):
+            for f in [lambda u:int(u==0), lambda u:F(u,q)]:
+                avg = [sum(F(f((s+i)%q)) for i in range(q))/q for s in (t,t+2)]
+                assert avg[0]==avg[1]
+                tests += 1
+        assert F(0,q)!=F(2%q,q)
+    print("第 8 节核对 729 个比值、19683 组公共左因子消去、125 组带标记修正与",tests,
+          "组平均。把比值改为从右侧乘入有",errors,"个反例。")
+
+
+def extraction():
+    """第 9 节。选取一个仿射测试例，在非域上逐点核对截面公式。"""
+    from collections import Counter
+    from math import gcd
+    discounts = 0
+    for eta,lam in product((F(1,100),F(1,4)),(F(1,7),F(1,2),F(1))):
+        for p,n,ok in product(range(4),range(4),range(2)):
+            for weight in (ok*(1-eta),F(1),1+eta):
+                assert weight*(p-lam*(1-eta)*n/(1+eta)) >= (1-eta)*(ok*p-lam*n)
+                discounts += 1
+    # 额外列的系数恰为一。独立枚举可能的整数列值，不作模约化。
+    inactive = 0
+    for x,a,b,s in product(range(-8,9),range(-2,3),range(-2,3),range(1,5)):
+        actual = [t for t in range(-3,4) if t%s==0 and 1+a*b+t==x]
+        t = x-1-a*b
+        assert actual==([t] if abs(t)<=3 and t%s==0 else [])
+        inactive += 1
+    # v_f=2, m_b=1, l=J=2, b(x,r)=x_1+c x_2+r。选择行列式为单位的矩阵。
+    # 比较两侧测度在每个单点的值，原点只枚举一次。
+    cases = 0
+    for m,c in product((4,6,8,9,10,12),(-2,0,3)):
+        matrices = [(a,b,u,v) for a,b,u,v in product(range(m),repeat=4)
+                    if (a+c*u-1)%m==0 and (b+c*v+1)%m==0 and gcd(a*v-u*b,m)==1]
+        weight = F(len(matrices),m**2)
+        origins = [(x,y,V) for x,y in product(range(m),repeat=2) if (x+c*y)%m==0
+                   for V in matrices]
+        assert F(len(origins),m**3)==weight<=1
+        for B,r in product(range(m),repeat=2):
+            counts = Counter()
+            for x,y,(a,b,u,v) in origins:
+                z,w = x+a*B+b*r,y+u*B+v*r
+                assert (z+c*w+r-B)%m==0
+                assert (z-a*B-b*r,w-u*B-v*r)==(x,y)
+                counts[z%m,w%m] += 1
+            for x,y in product(range(m),repeat=2):
+                left = F(m,m**2)*int((x+c*y+r-B)%m==0)*weight
+                right = F(counts[x,y],m**3)
+                assert left==right
+                cases += 1
+    print("第 9 节核对",discounts,"组去标志折减、",inactive,
+          "组非活跃整数代换及",cases,"个截面测度等式。")
+
+
 if __name__ == "__main__":
     dyadic()
     patches()
@@ -314,4 +397,6 @@ if __name__ == "__main__":
     relative()
     forward()
     payoffs()
+    active()
+    extraction()
 
