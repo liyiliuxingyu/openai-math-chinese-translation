@@ -1866,7 +1866,7 @@ def hadwiger_words(s):
         ("almost everywhere, for almost every ", "几乎处处成立，对几乎所有的 "),
         ("some relevant ", "某个相关的 "), (" fails its feasible hit bound", " 不满足其可行命中界"),
         ("early tolerances", "前期容差"), ("small linear errors", "较小的线性误差"),
-        ("record-cell count", "记录单元格数"), ("tested scalar Gram bits", "被检验的标量格拉姆比特数"),
+        ("record-cell count", "记录划分块数"), ("tested scalar Gram bits", "被检验的标量格拉姆比特数"),
     ):
         s = s.replace(r"\text{" + en + "}", r"\text{" + zh + "}")
     for en, zh in (

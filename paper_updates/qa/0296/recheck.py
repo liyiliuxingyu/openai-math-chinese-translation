@@ -221,6 +221,45 @@ def quadratic_bias():
     print("四维布尔多项式", 2048, "仿射子空间", 307, "符号和检查", tested)
 
 
+def status_checks():
+    """第 13 节中类方程及短字的有限代数检查，不模拟概率极限。"""
+    # 三维二元空间中的有序类对和所有权向量，含零类、零权。
+    for e in product(range(8), repeat=2):
+        support = tuple(int(bool(x)) for x in e)
+        solutions = set()
+        for s1, s2, r1, r2 in product(range(2), repeat=4):
+            s, r = (s1, s2), (r1, r2)
+            if all(s[j]*e[i] == r[i]*e[j] for i, j in product(range(2), repeat=2)):
+                solutions.add((s, r))
+        if e == (0, 0):
+            assert len(solutions) == 16
+        else:
+            expected = {((0, 0), (0, 0))}
+            if len(set(e) - {0}) == 1:
+                expected.add((support, support))
+            assert solutions == expected
+    # 取两个有效空间的维数均为零。基础空间对应 (q,h_A,h_B)，另两位对应 p_A,p_B。
+    # 每个基础向量取一个提升，假定在任意新标号处均可取得相同的提升。
+    # 如此可逐一枚举全部提升函数。基础向量为零时，提升也保留为非空列表中的项。
+    B = range(8)
+    triples = [(a, b, c) for a, b, c in combinations(B, 3) if a ^ b ^ c == 0]
+    ranks = Counter()
+    for ps in product(range(4), repeat=8):
+        lifts = [(i << 2) | p for i, p in enumerate(ps)]
+        span = {0}
+        for v in lifts:
+            span |= {u ^ v for u in span}
+        kernel = {x for x in span if x < 4}
+        # 重复字母在二元域中成对消去。用至多两个长度不超过三的字作校正。
+        short = {0, lifts[0]} | {lifts[a] ^ lifts[b] ^ lifts[c] for a, b, c in triples}
+        corrections = {u ^ v for u in short for v in short}
+        assert corrections == kernel
+        assert span == {x ^ u for x in lifts for u in corrections}
+        ranks[len(kernel).bit_length()-1] += 1
+    assert ranks == {0: 64, 1: 5952, 2: 59520}
+    print("类方程实例", 8**2 * 16, "提升函数", sum(ranks.values()), "核维数分布", sorted(ranks.items()))
+
+
 if __name__ == "__main__":
     holes()
     cuts()
@@ -228,3 +267,4 @@ if __name__ == "__main__":
 
     list_sums()
     quadratic_bias()
+    status_checks()
