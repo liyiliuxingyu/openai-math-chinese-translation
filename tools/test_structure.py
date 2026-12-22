@@ -1388,6 +1388,44 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class TripleMixing(unittest.TestCase):
+    def test_refinement_and_role(self):
+        from structure import triple_mixing as compare
+        en = r"\[\sigma_n\text{ refines }\pi_n,\quad\text{in a \(B\) role}\]"
+        zh = r"\[\sigma_n\text{ 细于 }\pi_n,\quad\text{在 \(B\) 角色中}\]"
+        compare("sections/rows.tex", en, zh)
+        for bad in (zh.replace("细于", "粗于"), zh.replace(r"\(B", r"\(U"), zh.replace("pi_n", "pi_m")):
+            with self.assertRaises(ValueError):
+                compare("sections/rows.tex", en, bad)
+
+    def test_citation_and_summation(self):
+        from structure import triple_mixing as compare
+        en = r"\[\sum_{I\ {\rm used\ at}\ s}x_I\] Equation~\Heq{19} of \cite[Section~7, Side estimate]{H}"
+        zh = r"\[\sum_{I\ {\text{用在深度}}\ s}x_I\] 式~\Heq{19}，见 \cite[第~7 节，侧项估计]{H}"
+        compare("sections/localization.tex", en, zh)
+        for bad in (zh.replace("19", "18"), zh.replace("用在", "不在"), zh.replace("7 节", "6 节")):
+            with self.assertRaises(ValueError):
+                compare("sections/localization.tex", en, bad)
+
+    def test_depth_diagram(self):
+        from structure import triple_mixing as compare
+        en = r"\begin{tikzpicture}\node at (1,2) {common test cell};\end{tikzpicture}"
+        zh = en.replace("common test cell", "公共检验单元")
+        compare("figures/frozen-depths.tex", en, zh)
+        for bad in (zh.replace("公共检验单元", "实际使用"), zh.replace("1,2", "2,1")):
+            with self.assertRaises(ValueError):
+                compare("figures/frozen-depths.tex", en, bad)
+
+    def test_table(self):
+        from structure import triple_mixing as compare
+        en = r"\begin{tabular}{lc}Piece & Observation depth\\Initial sum $q_0$ & $s+h_0$\\\end{tabular}"
+        zh = en.replace("Piece & Observation depth", "部分 & 观测深度").replace("Initial sum", "初始和")
+        compare("sections/rows.tex", en, zh)
+        for bad in (zh.replace("观测", "支集"), zh.replace("s+h", "s-h")):
+            with self.assertRaises(ValueError):
+                compare("sections/rows.tex", en, bad)
+
+
 class DistinctSlopes(unittest.TestCase):
     def test_counting_roles(self):
         from structure import distinct_slopes as compare

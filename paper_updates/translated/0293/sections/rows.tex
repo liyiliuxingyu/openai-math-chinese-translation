@@ -1,0 +1,685 @@
+\section{输入随深度变化的 Bessel 行}
+\label{sec:rows}
+
+我们要把固定输入的算子估计用于从同一输入序列中读取不同项的各行。允许将深度划分为有限多个连续块，输入在每一块上的总变差有界。
+各行还具有空间方面的结构：在一个持续保留的列目录中，这些行的伴随算子的系数是常数，各列带有私有坐标。我们先对这样的行证明结论，
+再处理载波固定的光滑零均值行。
+
+本节始终设 $R$ 为长度为正的有界二进区间。无特别说明时，$L^2$ 范数采用未经归一化的 Lebesgue 测度。
+复 Hilbert 空间的内积对第一个变元线性。二进区间取为半开区间。
+区间 $R$ 的一个有限二进划分由两两不交且并为 $R$ 的二进子区间组成；若一个划分中的每个单元都包含在另一个划分的某个单元内，
+就说前者细于后者。因此，同一划分的各单元可以有不同的深度。选取整数 $s_R$，
+将二进单元 $I\subset R$ 的空间深度定义为
+\[
+ s(I)=s_R+\log_2\frac{|R|}{|I|}.
+\]
+ 对整数 $h\ge s_R$，深度为 $h$ 的完整划分由 $R$ 中深度为 $h$ 的所有单元组成。
+在二进子根 $R'\subset R$ 上仍取 $s_{R'}=s(R')$，从而其中各单元的空间深度不变。
+
+\subsection{输入的大小界和变差界}
+
+设
+\[
+ \mathsf S=\{s_-,s_-+1,\ldots,s_+\}
+\]
+ 为一个非空有限整数区间。将 $\mathsf S$ 依次划分成 $W\ge1$ 个非空连续块 $\mathsf S_1,\ldots,\mathsf S_W$。
+该划分固定，与空间点无关。对于取值于 Hilbert 空间的强可测函数 $F_s:R\to\mathcal H$，块归一化是指
+\begin{equation}
+ \max_{s\in\mathsf S_b}\|F_s(y)\|_{\mathcal H}
+ +\sum_{\substack{s,s+1\in\mathsf S_b}}
+       \|F_{s+1}(y)-F_s(y)\|_{\mathcal H}
+ \le W^{-1/2}
+ \quad (1\le b\le W)
+ \label{eq:row-input-normalization}
+\end{equation}
+ 对几乎处处的 $y\in R$ 成立。由于数据有限，可以对所有块取同一个例外零测集。
+
+\begin{lemma}[各深度输入的大小和变差]
+\label{lem:depth-input-size}
+ 假设式~\eqref{eq:row-input-normalization} 成立。
+对每个正测度可测集 $E\subset R$、每个 $s\in\mathsf S$ 及 $1\le q\le\infty$，有
+\[
+ \|F_s\|_{q,E}\le W^{-1/2}\le1,
+ \qquad
+ \|\mathbf1_EF_s\|_2\le W^{-1/2}|E|^{1/2}\le |E|^{1/2}.
+\]
+ 这里第一个范数使用 $E$ 上的归一化测度，$q=\infty$ 时照常理解为本质上确界。
+
+设 $\mathcal J$ 为一个由端点对 $[r,t]$ 构成的有限族，
+其中 $r,t\in\mathsf S$ 且 $r\le t$。定义其边重叠度为
+\[
+ \mathfrak m=
+ \max_{s_-\le j<s_+}
+       \#\{[r,t]\in\mathcal J:r\le j<t\},
+\]
+ 其中约定空集上的最大值为零。则
+\begin{equation}
+ \sum_{[r,t]\in\mathcal J}
+       \|\mathbf1_E(F_t-F_r)\|_2^2
+ \le \mathfrak m\left(1+\frac{4(W-1)}W\right)|E|
+ \le 5\mathfrak m|E|.
+ \label{eq:row-variation}
+\end{equation}
+ 特别地，常数与块数和深度数无关。对调度方案中指标单调不减的子序列，同样的断言也成立；允许指标重复，并在该子序列中计算重叠度。
+\end{lemma}
+
+\begin{proof}
+ 大小方面的断言由式~\eqref{eq:row-input-normalization} 逐点得到。为证明变差估计，
+在例外零测集之外固定一点，并置
+\[
+ d_j=\|F_{j+1}(y)-F_j(y)\|_{\mathcal H},
+ \qquad
+ v_b=\sum_{j,j+1\in\mathsf S_b}d_j.
+\]
+ 于是 $v_b\le W^{-1/2}$。对区间 $[r,t]$，若两个端点都属于 $\mathsf S_b$，
+令 $\delta_{r,t}=\|F_t(y)-F_r(y)\|_{\mathcal H}$。
+由三角不等式得 $\delta_{r,t}\le\sum_{j=r}^{t-1}d_j\le v_b$。因此
+\[
+ \sum_{\substack{[r,t]\in\mathcal J\\r,t\in\mathsf S_b}}
+       \delta_{r,t}^2
+ \le v_b
+       \sum_{\substack{[r,t]\in\mathcal J\\r,t\in\mathsf S_b}}
+          \sum_{j=r}^{t-1}d_j
+ \le \mathfrak m v_b^2.
+\]
+ 若一个区间的两个端点位于不同的块，它就跨过相邻两块之间的一条边。把该区间指派给它跨过的第一条这样的边。
+至多有 $\mathfrak m$ 个区间被指派给这 $W-1$ 条边中的每一条。由两个端点处的大小界，
+每个这样的差的范数至多为 $2W^{-1/2}$。因而所有差的平方范数的逐点和至多为
+\[
+ \mathfrak m\sum_{b=1}^Wv_b^2+
+       4\mathfrak m(W-1)W^{-1}
+ \le \mathfrak m\left(1+\frac{4(W-1)}W\right).
+\]
+ 在 $E$ 上积分就证明了式~\eqref{eq:row-variation}。
+
+对一个单调不减的指标列表，每个重复的指标对变差的贡献都为零。在相继的不同指标之间应用三角不等式，每条原来的边至多计入一次。
+这就对限制后每个非空的块证明了同一个界，这里保留原来的 $W$ 个块标号，空块则赋值为零。此外，
+若列表中的区间具有边重叠度 $\mathfrak m$，
+那么原来连接 $j$ 和 $j+1$ 的边至多被跨过 $\mathfrak m$ 次：每个跨过它的区间都跨过列表中唯一的一处分界，
+该分界将不大于 $j$ 的指标与大于 $j$ 的指标分开。因此，上述证明可以原样照用。通过延长第一个块或最后一个块，
+也可以在调度方案之前或之后作常值延拓。
+\end{proof}
+
+标量输入与它在带私有坐标的空间中的提升 $F_s=(f_s,0)$ 具有相同的逐点范数和变差。因此，
+引理~\ref{lem:depth-input-size} 适用于下文在每个子根上使用的实际输入。
+
+\subsection{持续保留的目录与极大估计}
+
+我们使用文献~\cite[第~3 节]{H} 中的私有列构造，允许用 Hilbert 空间替代其中的物理标量坐标。
+固定二进根 $R$ 及有限标号集 $\mathcal V$。无须用下文的预算控制 $\mathcal V$ 的基数。
+对每个 $v\in\mathcal V$，
+选取二进出生单元 $J_v\subset R$、取值于某个 Hilbert 空间的强可测函数 $\phi_v:J_v\to\mathcal H_0$ 和非零标量 $\gamma_v$。
+在
+\[
+ \mathcal H=\mathcal H_0\oplus\ell^2(\mathcal V)
+\]
+ 中一次性定义
+\[
+ \Phi_v(y)=(\phi_v(y),\gamma_v\mathbf e_v),\qquad y\in J_v.
+\]
+ 方向 $\mathbf e_v$ 是 $v$ 私有的，即使两个物理函数重合也如此。在后代单元 $Q$ 上，可用标号为
+\[
+ \mathcal V(Q)=\{v\in\mathcal V:Q\subset J_v\}.
+\]
+ 它们在 $Q$ 上的列就是将同一批函数 $\Phi_v$ 限制到该单元上。示性函数乘以这样的限制列表示在该单元之外将其按零延拓。
+这就是这里所说的持续保留。遮罩可以在某次使用中略去一个标号，但这样做不会从目录中删去这一标号，也不改变它在以后的后代单元上的函数。
+假设 $D\ge2$ 且
+\begin{equation}
+ \|\Phi_v\|_{L^\infty(J_v;\mathcal H)}\le D,\qquad
+ |\gamma_v|\ge D^{-1},\qquad
+ \sum_{v\in\mathcal V}\mathbf1_{J_v}(y)\le D
+ \quad\hbox{对几乎处处的 }y\in R.
+ \label{eq:row-catalog-budget}
+\end{equation}
+ 最后一个界计数一条路径上出生的所有标号，包括当前遮罩中未选取的标号。
+
+\begin{lemma}[私有目录的界]
+\label{lem:row-catalog}
+ 对每个二进单元 $Q\subset R$ 及每个向量 $a=(a_v)_{v\in\mathcal V(Q)}$，有
+\begin{equation}
+ D^{-1}\|a\|_{\ell^2}
+ \le \left\|\sum_{v\in\mathcal V(Q)}a_v\Phi_v(y)\right\|_{\mathcal H}
+ \le D^{3/2}\|a\|_{\ell^2}
+ \quad\hbox{对几乎处处的 }y\in Q.
+ \label{eq:row-catalog-comparison}
+\end{equation}
+ 特别地，这种表示中的常系数是唯一的。通过按零延拓，可把系数都看成同一个空间 $\ell^2(\mathcal V)$ 中的向量；
+将 $Q$ 上的组合限制到一个后代时，组合的系数向量不变。
+
+上述断言及 $D$ 的同一取值在限制到二进子根 $R'\subset R$ 后仍然适用。具体地，
+舍去与 $R'$ 不相交的出生单元，将满足 $R'\subset J_v$ 的继承标号的出生单元改为 $R'$，
+保留其余包含于 $R'$ 的出生单元。
+\end{lemma}
+
+\begin{proof}
+ 在一个公共零测集之外，和的私有分量的范数平方为 $\sum_v|\gamma_v|^2|a_v|^2$，
+至少等于 $D^{-2}\|a\|_{\ell^2}^2$。利用 Cauchy--Schwarz 不等式及路径计数得到
+\[
+ \left\|\sum_va_v\Phi_v(y)\right\|_{\mathcal H}
+ \le \left(\sum_{v:y\in J_v}\|\Phi_v(y)\|_{\mathcal H}^2\right)^{1/2}
+       \|a\|_{\ell^2}
+ \le D^{3/2}\|a\|_{\ell^2}.
+\]
+ 由于 $\mathcal V$ 有限，零测集可取成公共的。下界证明了唯一性。可用性在后代上是单调的，且限制不改变列的两个分量，
+故关于系数向量的断言成立。最后，两个相交的二进单元总是嵌套的。因此，在 $R'$ 上按所述方式改变出生单元，
+恰好保留了能在那里出现的各个旧列，并使其值和方向都保持不变。
+这不会增大式~\eqref{eq:row-catalog-budget} 中三个界的任何一个。
+\end{proof}
+
+现在给出行估计。它的假设区分了支撑一行的划分和在其上观测该行伴随算子的系数的更细划分。这两个划分的先后次序保证，每次作停止决定时，
+都将一整行分配给一个指标集。
+
+\begin{lemma}[局部目录行的极大估计]
+\label{lem:row-maximal}
+ 取满足式~\eqref{eq:row-catalog-budget} 的根和目录。设 $N\ge1$，
+对 $1\le n\le N$，设 $\pi_n$ 和 $\sigma_n$ 为 $R$ 的有限二进划分，满足
+\[
+ \sigma_n\text{ 细于 }\pi_n,\qquad
+ \pi_{n+1}\text{ 细于 }\sigma_n\quad(1\le n<N).
+\]
+ 设 $\mathcal R_1,\ldots,\mathcal R_N$ 为两两不交的有限行指标集，
+其并为 $\mathcal R$。对每个 $\nu\in\mathcal R_n$，
+设 $\mathcal Y_\nu$ 是 Hilbert 空间，取 $Q_\nu\in\pi_n$，
+并设 $A_\nu:L^2(R;\mathcal H)\to\mathcal Y_\nu$ 是有界线性算子。假设有以下两个性质。
+\begin{enumerate}
+ \item 整行的支集为 $Q_\nu$，即 $A_\nu=A_\nu\mathbf1_{Q_\nu}$。
+对每个 $K\in\sigma_n$ 及每个 $c\in\mathcal Y_\nu$，
+存在空间上为常数的系数 $a_{\nu,K,v}(c)$，使得在 $L^2(R;\mathcal H)$ 中有
+\[
+       \mathbf1_K A_\nu^*c
+       =\mathbf1_K\sum_{v\in\mathcal V(K)}
+                        a_{\nu,K,v}(c)\Phi_v.
+      \]
+ 这里没有断言这些系数有一致界。 \item 对某个 $B\ge0$，原来的各行满足联合算子估计
+\[
+       \sum_{\nu\in\mathcal R}\|A_\nu z\|_{\mathcal Y_\nu}^2
+       \le B^2\|z\|_{L^2(R;\mathcal H)}^2
+       \qquad(z\in L^2(R;\mathcal H)).
+      \]
+\end{enumerate}
+ 允许有不含行的单元和空轮次，也允许多行具有同一个支集单元。定义
+\[
+ L_D=1+\lceil5\log_2D\rceil,\qquad
+ \mathfrak C_D=\frac83\sqrt{9+L_D^2}
+ \le \frac{40}{3}\log_2(2D).
+\]
+ 对 $1\le p\le q\le N$ 以及这些轮次中的任意检验向量 $c_\nu\in\mathcal Y_\nu$，置
+\[
+ \begin{split}
+ E_c&=\sum_{n=p}^q\sum_{\nu\in\mathcal R_n}\|c_\nu\|_{\mathcal Y_\nu}^2,\\
+ g_n&=\sum_{\nu\in\mathcal R_n}A_\nu^*c_\nu,\qquad
+ S_j=\sum_{n=p}^j g_n,\quad S_{p-1}=0,\\
+ M(y)&=\max_{p-1\le j\le q}\|S_j(y)\|_{\mathcal H}.
+ \end{split}
+\]
+ 则对每个 $\lambda>0$，有
+\begin{equation}
+ |\{y\in R:M(y)>\lambda\}|
+ \le \min\left\{|R|,
+       \frac{\mathfrak C_D^2 B^2 E_c}{4\lambda^2}\right\},
+ \qquad
+ \|M\|_{L^1(R)}
+ \le \mathfrak C_D B\,|R|^{1/2}E_c^{1/2}.
+ \label{eq:row-maximal}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 限制到第 $p,\ldots,q$ 轮，并从一开始重新编号。固定检验向量 $c$ 和 $\lambda>0$。
+为作用于检验向量的有限多个伴随算子的输出按所述逐单元形式选取代表元，并去掉它们的例外零测集和目录的零测集。
+在单元 $K\in\sigma_n$ 上，
+所得函数 $g_n$ 具有唯一的系数向量 $a_n(K)\in\ell^2(\mathcal V)$，
+其支集包含在 $\mathcal V(K)$ 中，这是引理~\ref{lem:row-catalog} 的结论。
+由局部性恒等式还得到 $A_\nu^*=\mathbf1_{Q_\nu}A_\nu^*$。因此在 $K$ 上，
+只有支撑在 $\pi_n$ 中包含 $K$ 的唯一那个单元上的行才对 $a_n(K)$ 有贡献。
+
+置
+\[
+ T=2^{\lceil5\log_2D\rceil},\qquad
+ \tau=\frac{\lambda}{4D^{3/2}}.
+\]
+ 我们将选取 $T$ 个互不相交的整行子族，使得除去有 $T$ 次命中的路径后，
+每个部分和都等于已完成的各桶之和所成序列的某个前缀和，加上一个范数至多为 $\lambda/4$ 的余项。目录的上界控制余项；
+下界及原来的 Bessel 不等式控制有 $T$ 次命中的路径所占的测度。此后，二进制前缀估计仅需付出 $\log T$ 的代价。
+
+按照如下方法将整行分配到桶 $1,\ldots,T$ 中。第一轮开始时，每个单元的当前桶号为 $1$，当前系数向量为零。归纳地，
+在第 $n$ 轮开始时，这两个状态在每个单元 $Q\in\pi_n$ 上都是常值，
+且向量的支集包含在 $\mathcal V(Q)$ 中。将支集为 $Q$ 的每一行分配到它的当前桶中，
+除非该桶的编号为 $T+1$，此时就略去这一行。对每个单元 $K\in\sigma_n$，
+若它包含于 $Q$ 且当前桶号不超过 $T$，则将 $a_n(K)$ 加到当前系数向量上。若所得向量的范数大于 $\tau$，
+就判定命中一次，转入下一个桶，并将当前向量置零。否则保留所得向量和当前桶。桶 $T$ 一旦命中，就保持状态 $(T+1,0)$，
+不再作任何加法。
+
+这一归纳在整个单元上是良定义的。事实上，新状态在 $\sigma_n$ 的单元上为常值。所有系数都对应于同一个全局标号空间：
+较早的列及其系数原样限制到 $K$ 上，它们的标号在那里仍然可用。由于 $\pi_{n+1}$ 细于 $\sigma_n$，
+下一轮开始时各状态在每个支集单元上都是常值。特别地，每一行在整个支集上都分配给同一个桶，绝不会因出现命中的集合而被拆开。
+所有命中集都是有限多个单元的并，因而可测。
+
+图~\ref{fig:row-chronology} 示意了使这种分配得以按整行进行的加细过程。
+\begin{figure}[ht]
+\centering
+\input{figures/row-chronology}
+ \caption{连续轮次中空间划分的一条分支的示意图。在检验是否有新命中之前，$Q$ 上的行已经进入桶 $b$。
+各观测单元上的命中情况可以不同。下一轮的每个支集单元都落在一个观测单元中，所以该轮的每一行仍只分配给一个桶；
+底部标号给出这些桶号。}
+\label{fig:row-chronology}
+\end{figure}
+
+令 $\mathcal B_i$ 为分配给桶 $i$ 的各行所成的集合，并置
+\[
+ v_i=\sum_{\nu\in\mathcal B_i} A_\nu^*c_\nu,\qquad 1\le i\le T.
+\]
+ 对每个子集 $J\subset\{1,\ldots,T\}$，由假设中联合算子的伴随得到
+\begin{equation}
+ \left\|\sum_{i\in J}v_i\right\|_2^2
+ \le B^2\sum_{\nu\in\bigcup_{i\in J}\mathcal B_i}
+                   \|c_\nu\|_{\mathcal Y_\nu}^2.
+ \label{eq:row-bucket-bessel}
+\end{equation}
+ 虽然各集 $\mathcal B_i$ 依赖于固定的检验向量，但它们确实是原行指标集的子集。因此，
+式~\eqref{eq:row-bucket-bessel} 就是将原算子不等式用于某些坐标置零的检验向量。特别地，
+\[
+ \sum_{i=1}^T\|v_i\|_2^2\le B^2E_c.
+\]
+
+令 $\Omega_T$ 为其路径在这些轮次中命中 $T$ 次的点所成的集。在任意点 $y$，
+若 $\mathcal B_i$ 中某一行的支集不含 $y$，则其伴随算子作用于检验向量所得的函数在那里为零。
+若该行的支集含 $y$，则该行被分配给桶 $i$ 恰好是在这条路径的当前桶号为 $i$ 的时候；反过来，在停止之前，
+每个支集含 $y$ 的行的伴随算子作用于检验向量所得的项都进入这个当前桶。因此，
+在 $\Omega_T$ 上，$v_i(y)$ 恰好是桶 $i$ 中累积到使其命中的那一轮为止的和，包括这一轮。
+该和的系数向量的范数大于 $\tau$。它的所有标号在包含 $y$ 的最后一个观测单元上仍然可用，
+故由式~\eqref{eq:row-catalog-comparison} 得到 $\|v_i(y)\|_{\mathcal H}>D^{-1}\tau$，
+其中 $1\le i\le T$。因此
+\begin{equation}
+ |\Omega_T|
+ \le \frac{B^2E_c}{TD^{-2}\tau^2}
+ =\frac{16D^5B^2E_c}{T\lambda^2}.
+ \label{eq:row-many-hits}
+\end{equation}
+
+在 $\Omega_T$ 外的任意一个中间轮次，
+部分和等于已完成的各桶的和 $v_i(y)$ 的一个前缀和加上当前尚未完成的桶中的和。后者的系数范数至多为 $\tau$，
+因而其 Hilbert 范数至多为 $D^{3/2}\tau=\lambda/4$。这个断言也包括命中的时刻，
+只要把新完成的桶放进前缀，并令未完成的和为零即可。因此，令
+\[
+ M_T(y)=\max_{0\le j\le T}\left\|\sum_{i=1}^jv_i(y)\right\|_{\mathcal H},
+\]
+ 就有
+\begin{equation}
+ M(y)\le M_T(y)+\lambda/4\qquad(y\notin\Omega_T)
+ \label{eq:row-prefix-domination}
+\end{equation}
+ 该式在固定的零测集之外成立。
+
+还须估计 $M_T$，所用的是式~\eqref{eq:row-bucket-bessel}。
+我们采用 Rademacher--Menshov 型的二进制前缀论证，
+可比较文献~\cite[引理~2.7]{KrauseLacey2020}。对每个 $0\le k\le\log_2T$，
+令 $\mathcal D_k$ 为将 $\{1,\ldots,T\}$ 分成长度为 $2^k$ 的连续二进指标区间所得的划分，
+并置 $v_J=\sum_{i\in J}v_i$。
+每个前缀都是从每个 $\mathcal D_k$ 中至多取一个区间所得到的不交并。因此由三角不等式逐点得到
+\[
+ M_T\le
+ \sum_{k=0}^{\log_2T}
+       \left(\sum_{J\in\mathcal D_k}\|v_J\|_{\mathcal H}^2\right)^{1/2}.
+\]
+ 对固定的 $k$，由式~\eqref{eq:row-bucket-bessel} 及指标区间的互不相交性可知
+\[
+ \int_R\sum_{J\in\mathcal D_k}\|v_J(y)\|_{\mathcal H}^2\,dy
+ =\sum_{J\in\mathcal D_k}\|v_J\|_2^2
+ \le B^2E_c.
+\]
+ 现在由 $L^2(R)$ 中的 Minkowski 不等式得到
+\begin{equation}
+ \|M_T\|_2\le (1+\log_2T)B E_c^{1/2}=L_D B E_c^{1/2}.
+ \label{eq:row-binary-prefix}
+\end{equation}
+
+由式~\eqref{eq:row-many-hits} 至式~\eqref{eq:row-binary-prefix} 及 Chebyshev 不等式可见
+\[
+ \begin{split}
+ |\{M>\lambda\}|
+ &\le |\Omega_T|+|\{M_T>3\lambda/4\}|\\
+ &\le \frac{16B^2E_c}{\lambda^2}
+             \left(\frac{D^5}{T}+\frac{L_D^2}{9}\right)
+ \le \frac{16(9+L_D^2)B^2E_c}{9\lambda^2},
+ \end{split}
+\]
+ 因为 $T\ge D^5$。这就是所述的弱估计，因为 $\mathfrak C_D^2/4=16(9+L_D^2)/9$。
+对该估计与 $|R|$ 的最小值在 $\lambda>0$ 上积分，便证明了 $L^1$ 估计。事实上，
+对 $H=(\mathfrak C_D/2)BE_c^{1/2}>0$，有
+\[
+ \int_0^\infty\min\{|R|,H^2/\lambda^2\}\,d\lambda
+ =2H|R|^{1/2}.
+\]
+ 若 $H=0$，则由弱估计得到 $M=0$ 几乎处处成立。最后，令 $x=\log_2D\ge1$。
+由于 $L_D\le5x+2$ 且 $9+(5x+2)^2\le25(x+1)^2$，
+即得所述的 $\mathfrak C_D$ 的上界。
+\end{proof}
+
+\begin{lemma}[输入随深度变化的行估计]
+\label{lem:row-depth}
+ 设根、目录、划分及各行满足引理~\ref{lem:row-maximal} 的所有假设。
+设 $(F_s)_{s\in\mathsf S}$ 满足式~\eqref{eq:row-input-normalization}，
+这里取的区间是 $R$。选取 $s_n\in\mathsf S$，使得 $s_1\le s_2\le\cdots\le s_N$，
+并让第 $n$ 轮的每一行都读取同一输入 $F_{s_n}$。这些读取指标标记输入调度方案，与支集单元的空间深度无关。则
+\begin{equation}
+ \left(\sum_{n=1}^N\sum_{\nu\in\mathcal R_n}
+          \|A_\nu F_{s_n}\|_{\mathcal Y_\nu}^2\right)^{1/2}
+ \le \mathfrak C_D B\,|R|^{1/2}
+ \le \frac{40}{3} B\log_2(2D)\,|R|^{1/2}.
+ \label{eq:row-depth}
+\end{equation}
+ 常数与行数、深度数及输入块数均无关。
+\end{lemma}
+
+\begin{proof}
+ 在各行空间的有限 Hilbert 直和中任取 $c=(c_\nu)_{\nu\in\mathcal R}$，用它检验输出向量。
+读取指标属于某个指定块 $\mathsf S_b$ 的轮次是连续的，也可能没有这样的轮次，因为 $s_n$ 单调不减。
+在一个非空的这样的范围 $p\le n\le q$ 上，构造 $g_n,S_n,M$，
+方法与引理~\ref{lem:row-maximal} 中相同。依照给定的内积约定，逐点作 Abel 求和得到
+\[
+ \sum_{n=p}^q\langle F_{s_n},g_n\rangle_{\mathcal H}
+ =\langle F_{s_q},S_q\rangle_{\mathcal H}
+   +\sum_{n=p}^{q-1}
+       \langle F_{s_n}-F_{s_{n+1}},S_n\rangle_{\mathcal H}.
+\]
+ 这个表达式的绝对值至多为
+\[
+ \left(\|F_{s_q}\|_{\mathcal H}
+       +\sum_{n=p}^{q-1}\|F_{s_{n+1}}-F_{s_n}\|_{\mathcal H}\right)M
+ \le W^{-1/2}M.
+\]
+ 最后一个不等式成立，是因为单调不减的读取指标对块内的每条边至多经过一次；重复读取的贡献为零。
+积分并利用式~\eqref{eq:row-maximal}，就得到这个块的配对的绝对值至多为
+\[
+ \mathfrak C_D B\,W^{-1/2}|R|^{1/2}
+       \left(\sum_{n=p}^q\sum_{\nu\in\mathcal R_n}
+                         \|c_\nu\|_{\mathcal Y_\nu}^2\right)^{1/2}.
+\]
+ 所有和都是有限和，且由 $L^2$ 不等式可知每个配对都可积，所以可以对逐点恒等式积分。记 $E_b$ 为上式中的系数平方和，
+若对应的块未出现，则令 $E_b=0$。由伴随恒等式并对 $W$ 个块使用 Cauchy--Schwarz 不等式，得到
+\[
+ \begin{split}
+ \left|\sum_{n=1}^N\sum_{\nu\in\mathcal R_n}
+              \langle A_\nu F_{s_n},c_\nu\rangle_{\mathcal Y_\nu}\right|
+ &\le \mathfrak C_D B\,|R|^{1/2}
+                  W^{-1/2}\sum_{b=1}^W E_b^{1/2}\\
+ &\le \mathfrak C_D B\,|R|^{1/2}
+        \left(\sum_{\nu\in\mathcal R}\|c_\nu\|_{\mathcal Y_\nu}^2\right)^{1/2}.
+ \end{split}
+\]
+ 在有限 Hilbert 直和中用对偶性即证得式~\eqref{eq:row-depth}。
+\end{proof}
+
+实际得到的有限多行、划分和目录可以依赖于给定的深度输入，只要满足前面的全部假设，且在用任意输入检验其通常的算子不等式时保持固定。
+
+\subsection{投影增量}
+
+下面给出关于 H 中继承的局部投影的一条有用推论。它也说明了为何将这些投影按支集单元拆分可以保持原有的 Bessel 界。
+
+\begin{corollary}[继承投影的增量]
+\label{cor:row-projections}
+ 使用引理~\ref{lem:row-catalog} 中的目录。令整数 $h\ge s_R$ 取遍一个有限区间，
+记 $\mathcal P_h$ 为 $R$ 按深度 $h$ 的单元所作的完整划分。
+在每个 $Q\in\mathcal P_h$ 上，
+令 $P_{h,Q}$ 为 $L^2(Q;\mathcal H)$ 中到标号子集 $\mathcal M_h(Q)\subset\mathcal V(Q)$ 对应各列的常系数组合所成空间的正交投影。
+假设有继承性：若 $Q'\in\mathcal P_{h+1}$ 包含于 $Q$，
+则 $\mathcal M_h(Q)\subset\mathcal M_{h+1}(Q')$。
+令 $P_h$ 为各 $P_{h,Q}$ 在 $L^2(R;\mathcal H)$ 上的直和。
+
+假设 $(F_s)_{s\in\mathsf S}$ 满足式~\eqref{eq:row-input-normalization}。
+对任意整数 $J\ge1$ 以及投影深度范围中满足
+\[
+ r_1\le t_1\le r_2\le t_2\le\cdots\le r_J\le t_J
+\]
+ 的各个深度和单调不减的 $s_1,\ldots,s_J\in\mathsf S$，有
+\begin{equation}
+ \sum_{j=1}^J\|(P_{t_j}-P_{r_j})F_{s_j}\|_2^2
+ \le \mathfrak C_D^2|R|.
+ \label{eq:row-disjoint-increments}
+\end{equation}
+ 若可将这些区间分成 $\mathfrak m$ 个这样的有序族，每一族的读取指标均单调不减，则右端乘以 $\mathfrak m$。
+
+对每个 $s\in\mathsf S$，若 $s\ge s_R$，
+则令 $\mathcal U_s$ 为深度是 $s$ 且包含在 $R$ 中的单元的任意子族。特别地，固定整数 $\ell$，
+仅保留这样的 $s$，即 $s+\ell$ 及 $s+\ell+1$ 都在投影范围内。则
+\begin{equation}
+ \sum_s\sum_{I\in\mathcal U_s}|I|\,
+       \|(P_{s+\ell+1}-P_{s+\ell})F_s\|_{2,I}^2
+ \le \mathfrak C_D^2|R|.
+ \label{eq:row-increment}
+\end{equation}
+ 对每个整数 $L\ge0$，仅保留 $s\in\mathsf S$ 中满足 $s\ge s_R$ 且使 $s$ 与 $s+L$ 都落在投影范围内的那些指标，
+就有
+\begin{equation}
+ \left(\sum_s\sum_{I\in\mathcal U_s}|I|\,
+       \|(P_{s+L}-P_s)F_s\|_{2,I}^2\right)^{1/2}
+ \le L\mathfrak C_D|R|^{1/2}
+ \le (1+L)\mathfrak C_D|R|^{1/2}.
+ \label{eq:row-delay}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+ $P_h$ 的像空间包含于 $P_{h+1}$ 的像空间：将 $Q$ 上的常系数组合限制到各子单元，再利用继承性即可。因此，
+各 $P_h$ 是嵌套的正交投影。对 $r\le t$，$P_t-P_r$ 是一个正交投影，
+且内部互不相交的各区间对应的投影的像空间两两正交。
+
+对单元 $Q\in\mathcal P_r$，$P_r$ 和 $P_t$ 都与乘以 $\mathbf1_Q$ 的算子可交换，
+因为定义这两个投影的划分都细于 $\mathcal P_r$。行
+\[
+ A_{j,Q}=(P_{t_j}-P_{r_j})\mathbf1_Q:
+        L^2(R;\mathcal H)\longrightarrow L^2(R;\mathcal H),
+ \qquad Q\in\mathcal P_{r_j},
+\]
+ 的输入和输出的支集都包含在 $Q$ 中。因此
+\[
+ \sum_{Q\in\mathcal P_{r_j}}\|A_{j,Q}z\|_2^2
+ =\|(P_{t_j}-P_{r_j})z\|_2^2,
+ \qquad
+ \sum_{j,Q}\|A_{j,Q}z\|_2^2\le\|z\|_2^2.
+\]
+ 这就建立了拆分后的联合 Bessel 界。$A_{j,Q}$ 的伴随为 $\mathbf1_Q(P_{t_j}-P_{r_j})$。
+在 $\mathcal P_{t_j}$ 的单元上，第一项是该单元上的常系数组合，
+第二项是将一个深度为 $r_j$ 的单元上的这种组合限制到这里得到的。两者所用的标号在这个深度为 $t_j$ 的单元上均可用。
+因此，引理~\ref{lem:row-depth} 中的支集划分和观测划分分别是 $\mathcal P_{r_j}$ 和 $\mathcal P_{t_j}$。
+所述的区间次序给出了要求的加细关系，在引理~\ref{lem:row-depth} 中取 $B=1$ 就证明了式~\eqref{eq:row-disjoint-increments}。
+将 $\mathfrak m$ 个子族的估计相加即证得允许重叠的版本。舍去 $r=t$ 时的零增量后，
+只要按左端点递增排列时读取指标单调不减，就可以按这个次序用通常的贪心着色法将边重叠度为 $\mathfrak m$ 的区间作上述划分：
+在一个左端点处，先前开始且右端点仍然更大的区间所占用的颜色不足 $\mathfrak m$ 种。
+
+对固定的 $\ell$，各区间 $[s+\ell,s+\ell+1]$ 首尾相接，其读取指标 $s$ 递增。
+应用式~\eqref{eq:row-disjoint-increments}。
+对每个 $s$，$\mathcal U_s$ 中的各单元互不相交，
+且 $|I|\|z\|_{2,I}^2=\|\mathbf1_Iz\|_2^2$。将输出限制到这些单元只会使平方和不增，
+这就证明了式~\eqref{eq:row-increment}。最后，
+\[
+ (P_{s+L}-P_s)F_s
+ =\sum_{\ell=0}^{L-1}(P_{s+\ell+1}-P_{s+\ell})F_s.
+\]
+ 在对 $(s,I)$ 取的 Hilbert 直和中使用 Minkowski 不等式，
+并结合式~\eqref{eq:row-increment}，就证明了式~\eqref{eq:row-delay}。
+当 $L=0$ 时，其中第一个不等式的两边都为零。
+\end{proof}
+
+\subsection{载波固定的光滑行}
+
+其余各行在支集单元上有光滑的零均值检验函数，再乘以一个可以任意振荡的固定函数。作二进差分可使其系数在较细单元上为常数。
+然后只须付出可控的代价就能添入私有坐标。
+
+\begin{lemma}[作用于各深度输入的光滑零均值行]
+\label{lem:smooth-depth}
+ 设 $R$ 为有限二进根，$\mathcal N$ 为载波标号的有限集。对每个 $\nu\in\mathcal N$，
+固定一个可测函数 $m_\nu:R\to\mathbb C$，满足 $\|m_\nu\|_\infty\le1$。
+使用标号 $\nu$ 的各区间所用的是同一个函数。设 $\mathcal E$ 是由有序对 $(I,\nu)$ 组成的有限集，
+其中 $I\subset R$ 是深度为 $s(I)$ 的二进区间，且 $\nu\in\mathcal N$。
+因此对给定的有序对 $(I,\nu)$ 至多选取一行。
+
+对每个选中的有序对，设 $\omega_{I,\nu}\in C^1(\overline I)$ 满足
+\[
+ \int_I\omega_{I,\nu}(y)\,dy=0,\qquad
+ \|\omega_{I,\nu}\|_\infty+
+       |I|\|\omega_{I,\nu}'\|_\infty\le A
+\]
+ 其中 $A\ge0$ 为同一个常数。假设选中的物理行
+\[
+ \mathcal W_{I,\nu}f
+   =|I|^{-1/2}\int_I m_\nu(y)\omega_{I,\nu}(y)f(y)\,dy
+\]
+ 对某个 $B_H\ge0$ 满足
+\[
+ \sum_{(I,\nu)\in\mathcal E}|\mathcal W_{I,\nu}f|^2
+ \le B_H^2\|f\|_{L^2(R)}^2\qquad(f\in L^2(R)).
+\]
+ 设标量函数 $(f_s)_{s\in\mathsf S}$ 满足式~\eqref{eq:row-input-normalization}，
+其中用绝对值代替 Hilbert 范数，并假设每个 $s(I)$ 都属于 $\mathsf S$。置
+\[
+ d=2+\#\mathcal N,\qquad h_0=\lceil10\log_2(2d)\rceil.
+\]
+ 则
+\begin{equation}
+ \begin{split}
+ \left(\sum_{(I,\nu)\in\mathcal E}
+           |\mathcal W_{I,\nu}f_{s(I)}|^2\right)^{1/2}
+ &\le \mathfrak C_d\left[
+       (h_0+1)(B_H+3A)
+       +2A\sqrt d\,(h_0+3)2^{-h_0}\right]|R|^{1/2}\\
+ &\le 760(B_H+A)\bigl(\log_2(2d)\bigr)^2|R|^{1/2}.
+ \end{split}
+ \label{eq:smooth-depth}
+\end{equation}
+ 这个估计只用到所选集合 $\mathcal E$ 的上述 Bessel 不等式，无须假设任何更大的区间和载波阵列满足该不等式。
+\end{lemma}
+
+\begin{proof}
+ 若 $\mathcal E$ 为空，结论显然。将各 $\omega_{I,\nu}$ 在 $I$ 外按零延拓。
+令 $\mathbb E_h$ 为关于深度是 $h$ 的完整划分（在 $R$ 上所作）的二进条件期望；
+我们对每个整数 $h\ge s_R$ 都要用到它们。它们是 $L^2(R)$ 中嵌套的正交投影。对 $s=s(I)$，
+由均值恰为零及按零延拓得到 $\mathbb E_s\overline{\omega_{I,\nu}}=0$。
+对 $h\ge1$ 定义差分项，并如下定义初始和：
+\[
+ \begin{aligned}
+ q_{I,\nu,h}
+ &=|I|^{-1/2}(\mathbb E_{s+h}-\mathbb E_{s+h-1})
+                         \overline{\omega_{I,\nu}}\quad(h\ge1),\\
+ q_{I,\nu,0}
+ &=|I|^{-1/2}\mathbb E_{s+h_0}\overline{\omega_{I,\nu}}
+ =\sum_{h=1}^{h_0}q_{I,\nu,h}.
+ \end{aligned}
+\]
+ 每个 $q_{I,\nu,h}$ 的支集都包含在 $I$ 中，且对 $h\ge1$，它在深度为 $(s+h)$ 的单元上为常数，
+属于鞅差空间 $\operatorname{range}(\mathbb E_{s+h}-\mathbb E_{s+h-1})$。
+初始和在深度为 $(s+h_0)$ 的单元上为常数。按零延拓不会造成困难，因为这些深度的单元不会跨过 $I$ 的边界。
+
+对于深度为 $(s+h-1)$ 的一个单元的任一子单元，$\omega_{I,\nu}$ 在子单元上的平均值与在父单元上的平均值之差的绝对值，
+至多等于它在父单元上的振幅。因此，由导数界得
+\begin{equation}
+ \|q_{I,\nu,h}\|_2\le 2A\,2^{-h}\qquad(h\ge1).
+ \label{eq:smooth-difference-size}
+\end{equation}
+ 固定 $\nu$ 和 $h$，当 $I$ 在选中的有序对中变动时，这些函数两两正交。事实上，不同的支集深度给出不同的鞅差空间。
+在同一深度，不同区间互不相交，且对 $(I,\nu)$ 至多选取一行。因此，这些函数的分析算子的范数至多为 $2A2^{-h}$。
+由于乘以同一个固定函数 $m_\nu$ 是压缩算子，
+故滞后 $h$ 的各物理行（其伴随对应于 $q_{I,\nu,h}\overline{m_\nu}$）的联合算子范数至多为
+\begin{equation}
+ B_{\mathrm{phys},h}\le 2A\sqrt{\#\mathcal N}\,2^{-h}
+ \le 2A\sqrt d\,2^{-h}.
+ \label{eq:smooth-physical-lag}
+\end{equation}
+ 这个论证用到了 $m_\nu$ 的固定性和有界性，无须对它提出正则性或频率分离的要求。
+
+由导数界可知，在 $I$ 上，$\mathbb E_{s+H}\omega_{I,\nu}$ 一致收敛到 $\omega_{I,\nu}$（当 $H\to\infty$ 时）。
+从而
+\[
+ |I|^{-1/2}\overline{\omega_{I,\nu}}
+ =q_{I,\nu,0}+\sum_{h>h_0}q_{I,\nu,h}.
+\]
+ 由式~\eqref{eq:smooth-physical-lag}，相应的物理行级数也依算子范数收敛。从所选的原行算子中减去级数的尾项便得
+\[
+ B_{\mathrm{phys},0}
+ \le B_H+2A\sqrt{\#\mathcal N}\,2^{-h_0}
+ \le B_H+A.
+\]
+ 最后一个不等式用到了 $2^{-h_0}\le(2d)^{-10}$ 和 $d\ge2$。
+
+对每个完整载波添加一个私有方向。具体地，取 $\mathcal H^{\mathrm{aug}}=\mathbb C\oplus\ell^2(\mathcal N)$ 以及在根处出生的列
+\[
+ \Phi_\nu(y)=(\overline{m_\nu(y)},\mathbf e_\nu),\qquad y\in R.
+\]
+ 它们的范数至多为 $\sqrt2$，私有常数的模为一，且任何路径上的标号数都是 $\#\mathcal N\le d$。
+它们满足式~\eqref{eq:row-catalog-budget}，其中 $D=d$。对 $h=0$ 及 $h>h_0$，
+如下定义增广标量行：
+\[
+\widetilde{\mathcal W}_{I,\nu,h}Z
+ =\langle Z,q_{I,\nu,h}\Phi_\nu\rangle_{L^2(R;\mathcal H^{\mathrm{aug}})}.
+\]
+ 记 $\widetilde{\mathcal W}_h$ 为在 $(I,\nu)\in\mathcal E$ 上由这些行组成的联合算子。
+单行的伴随将 $c$ 映到 $c\,q_{I,\nu,h}\Phi_\nu$。对于物理输入 $Z=(f,0)$，有
+\[
+ \widetilde{\mathcal W}_{I,\nu,h}(f,0)
+ =\langle m_\nu f,q_{I,\nu,h}\rangle_{L^2(R)},
+\]
+ 这正是对应的隆起函数分项给出的物理行。
+
+对于私有输入 $z=(z_\nu)_{\nu\in\mathcal N}$，
+滞后 $h$ 的分析映射的各分量为 $\langle z_\nu,q_{I,\nu,h}\rangle$。
+先利用已经证明的固定 $\nu$ 时的正交性，再利用各私有坐标之间的正交性，得到该映射的范数至多为 $2A2^{-h}$。
+物理输入和私有输入这两个直和分量相互正交。对它们的两个范数界应用 Cauchy--Schwarz 不等式，
+并用式~\eqref{eq:smooth-physical-lag}，得到
+\begin{equation}
+ \|\widetilde{\mathcal W}_h\|
+ \le 2A\sqrt{\#\mathcal N+1}\,2^{-h}
+ \le 2A\sqrt d\,2^{-h}\qquad(h>h_0).
+ \label{eq:smooth-augmented-lag}
+\end{equation}
+ 对于初始和，由恒等式 $q_{I,\nu,0}=\sum_{h=1}^{h_0}q_{I,\nu,h}$ 和算子的三角不等式得到，
+其私有部分的范数至多为 $2A\sum_{h=1}^{h_0}2^{-h}\le2A$。物理部分有上面得到的界 $B_H+A$。
+因此
+\begin{equation}
+ \|\widetilde{\mathcal W}_0\|\le B_H+3A.
+ \label{eq:smooth-augmented-main}
+\end{equation}
+
+两部分都以同一个选定的集合 $\mathcal E$ 为指标集，有如下数据：
+\begin{center}
+ \small
+\begin{tabular}
+{@{}lccc@{}}
+\hline
+部分 & 观测深度 & \shortstack{联合增广\\算子范数} & \shortstack{支集深度\\分剩余类的模数}\\
+\hline
+初始和 $q_0$ & $s+h_0$ & $B_H+3A$ & $h_0+1$\\
+滞后项 $q_h$, $h>h_0$ & $s+h$ & $2A\sqrt d\,2^{-h}$ & $h+1$\\ \hline
+\end{tabular}
+\end{center}
+ 对其中任一部分，令 $\ell$ 表示其观测偏移量，即 $h_0$ 或 $h$。每一行的支集都取为它的整个单元 $I$，
+该单元的深度为 $s=s(I)$，而其伴随算子的系数在深度为 $(s+\ell)$ 的单元上为常数。
+将所选的支集深度按模 $\ell+1$ 的剩余类划分。在每一类内，将同一深度 $s$ 的所有选中行编为一轮，
+采用深度为 $s$ 的完整支集划分和深度为 $(s+\ell)$ 的完整观测划分，两者都是 $R$ 的划分；
+未用的单元不配备任何行。相继的支集深度之差至少为 $\ell+1$，故下一次的支集划分细于前一次的观测划分。
+同一轮的所有行都读取同一个 $F_s=(f_s,0)$，而且这些指标在 $\mathsf S$ 中递增。目录满足 $D=d$，
+且将上述任一阵列限制到某个剩余类上不改变其算子界。因此，引理~\ref{lem:row-depth} 适用于每一个这样的剩余类，
+其数目至多为 $\ell+1$。
+
+用 $V_0\in\ell^2(\mathcal E)$ 表示初始和作用于各自的 $F_{s(I)}$ 所得的输出向量，
+用 $V_h\in\ell^2(\mathcal E)$ 表示相应的滞后 $h$ 的向量。
+将每个剩余类的向量按零延拓到所选各行的全空间，并用该空间中的三角不等式，得到
+\[
+ \|V_0\|_{\ell^2(\mathcal E)}
+ \le (h_0+1)\mathfrak C_d(B_H+3A)|R|^{1/2},
+ \qquad
+ \|V_h\|_{\ell^2(\mathcal E)}
+ \le (h+1)\mathfrak C_d\,2A\sqrt d\,2^{-h}|R|^{1/2}.
+\]
+ 这些界关于 $h>h_0$ 可求和。由隆起函数的一致收敛展开，逐行得到 $\mathcal W_{I,\nu}f_{s(I)}
+= (V_0)_{I,\nu}+\sum_{h>h_0}(V_h)_{I,\nu}$。选中的行只有有限多行；
+也可以直接由刚得到的可求和界推出其 Hilbert 直和中的收敛性。结合 Minkowski 不等式和
+\[
+ \sum_{h>h_0}(h+1)2^{-h}=(h_0+3)2^{-h_0}
+\]
+ 就证明了式~\eqref{eq:smooth-depth} 中的第一个不等式。为证明其中最后一个不等式，
+置 $l=\log_2(2d)\ge2$。
+则 $h_0+1\le11l$、$h_0+3\le12l$ 且 $\sqrt d\,2^{-h_0}\le1$。
+该式中的方括号至多为 $57(B_H+A)l$，而 $\mathfrak C_d\le(40/3)l$。
+两者之积至多为 $760(B_H+A)l^2$，即得所述结论。
+\end{proof}

@@ -1839,6 +1839,104 @@ def permanence_words(s):
     return s
 
 
+def triple_mixing_words(s):
+    """0293. Translate role and partition conditions, figure text and table headers."""
+    for en, zh in (
+        (" and ", " 且 "),
+        (" and every rational ", " 及每个有理数 "),
+        (" for some available triple ", " 对某个可用三元组 "),
+        (" refines ", " 细于 "),
+        ("as ", "当 "),
+        (r"for $\mu$-almost every ", r"对 $\mu$ 几乎处处的 "),
+        ("for almost every ", "对几乎处处的 "),
+        ("for every ", "对每个 "),
+        ("for one shared input ", "对同一个公共输入 "),
+        (r"in a \(B\) role", r"在 \(B\) 角色中"),
+        (r"in a \(U\) role", r"在 \(U\) 角色中"),
+        ("in either role", "在两类角色中均成立"),
+        ("otherwise", "其他情形"),
+    ):
+        s = s.replace(r"\text{" + en + "}", r"\text{" + zh + "}")
+    s = s.replace(r"\text{in }L^2(\mu)", r"\text{在 }L^2(\mu)\text{ 中}")
+    s = s.replace(r"\hbox{on }[-1/3,1/3]", r"\hbox{在 }[-1/3,1/3]\hbox{ 上}")
+    for en, zh in (("can be replaced by", "可换成"), ("for almost every ", "对几乎处处的 "),
+                   ("one lower-rank source", "一个较低级别的源")):
+        s = s.replace(r"\hbox{" + en + "}", r"\hbox{" + zh + "}")
+    for en, zh in (
+        ("charged", "被计入"), ("dyadic", "为二进尺度"),
+        ("owned", "的归属对象"), ("by", "为"),
+        (r"on\ the\ path", "在路径上"),
+        (r"attempt\ root", "为尝试根"), (r"for\ the\ segment", "对应于段"),
+        ("current", "为当前组"), ("used", "被使用"), (r"used\ at", "用在深度"),
+        (r"minimal\ CURRENT", "为极小当前图分量"),
+        ("core", "为核心模式"), ("tops", "各顶单元"),
+        (r"at\ that\ length", "为该长度"), (r"in\ the\ full\ hull", "在完整包内"),
+    ):
+        s = s.replace(r"{\rm " + en + "}", r"{\text{" + zh + "}}")
+    for en, zh in (
+        ("Section~1.8, item~5", "第~1.8 节第~5 项"),
+        ("Sections~2 and~10", "第~2、10 节"),
+        ("Sections~3--10", "第~3--10 节"),
+        ("Section~7, Side estimate", "第~7 节，侧项估计"),
+        ("Section~10, One attempt and its restarts", "第~10 节，一次尝试及其重新开始"),
+        ("Section~10, Summing the base expansion", "第~10 节，对基础展开求和"),
+    ):
+        s = s.replace(r"\cite[" + en + "]", r"\cite[" + zh + "]")
+    s = re.sub(r"\\cite\[Section~(\d+[BC]?)\]", r"\\cite[第~\1 节]", s)
+    for word, zh in (("Theorem", "定理"), ("Lemma", "引理")):
+        s = s.replace(r"\cite[" + word + "~", r"\cite[" + zh + "~")
+    if r"\begin{tikzpicture}" in s:
+        for en, zh in (
+            ("{depth}", "{深度}"), ("{actual uses}", "{实际使用}"),
+            ("$4K$ depths", "$4K$ 个深度"), ("freeze $Z", "冻结 $Z"),
+            ("common test cell", "公共检验单元"), ("block begins", "块开始"),
+            ("block ends", "块结束"), ("support cells", "支集单元"),
+            ("observation cells", "观测单元"),
+            ("one row on $Q$, assigned to bucket $b$", "$Q$ 上的一行，分配到桶 $b$"),
+            ("{no new hit}", "{无新命中}"), ("{a new hit}", "{有新命中}"),
+            (r"chronological\\order", r"时间\\顺序"),
+        ):
+            s = s.replace(en, zh)
+    if r"\begin{tabular}" in s:
+        for en, zh in (
+            ("Piece & Observation depth", "部分 & 观测深度"),
+            (r"Joint augmented\\operator norm", r"联合增广\\算子范数"),
+            (r"Residue modulus\\for support depths", r"支集深度\\分剩余类的模数"),
+            ("Initial sum $q_0$", "初始和 $q_0$"), ("Lag $q_h$", "滞后项 $q_h$"),
+        ):
+            s = s.replace(en, zh)
+    return s
+
+
+def triple_mixing(name, source, translation):
+    from limit_cycles import events
+    if name == "preamble.tex":
+        return source  # Shared checks compare macros, theorem names and numbering.
+    source = triple_mixing_words(source)
+    if name.startswith("figures/"):
+        if "".join(source.split()) != "".join(translation.split()):
+            raise ValueError("Triple averages diagram text, chronology or geometry differs")
+    if name == "main.tex":
+        def abstract(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+        a, b = abstract(source), abstract(translation)
+    else:
+        a, b = source, translation
+    first, second = paragraphs(a), paragraphs(b)
+    if [events(t) for t in first] != [events(t) for t in second]:
+        raise ValueError("Triple averages math, citation locator or order differs")
+    tables = re.compile(r"\\begin\{tabular\}.*?\\end\{tabular\}", re.S)
+    if ["".join(t.split()) for t in tables.findall(a)] != ["".join(t.split()) for t in tables.findall(b)]:
+        raise ValueError("Rows table heading or data differs")
+    for mark in (r"\paragraph{", r"\item", r"\emph{", r"\caption{", r"\input{"):
+        if [t.count(mark) for t in first] != [t.count(mark) for t in second]:
+            raise ValueError("Triple averages prose structure differs")
+    heq = re.compile(r"\\Heq\{([^}]+)\}")
+    if [heq.findall(t) for t in first] != [heq.findall(t) for t in second]:
+        raise ValueError("Reference to equation of paper H differs")
+    return source
+
+
 def distinct_slopes_words(s):
     """0292. Preserve locator numbers, modal qualifications and counting roles."""
     for en, zh in (
@@ -2883,6 +2981,12 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if ({"sections/ergodic.tex", "sections/rows.tex", "sections/localization.tex",
+             "figures/row-chronology.tex", "figures/frozen-depths.tex"} <= en and name in en):
+            try:
+                a = triple_mixing(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if ({"sections/analytic.tex", "sections/arithmetic.tex", "sections/transfer.tex",
              "sections/local.tex", "sections/completion.tex"} <= en and name in en):
             try:
