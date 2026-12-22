@@ -438,6 +438,99 @@ def closing():
     print("第 11 节检查",sums,"组有限分部求和及",gamma,"组整数指数尾积分。")
 
 
+def symbols():
+    """附录 A 和 B。高斯整数的小例子全部在双精度的精确整数范围内。"""
+    def cubes(f,j,m=0):
+        n,z = 0,0
+        # 只须从有支撑的根点及 j 个相邻顶点出发。
+        for x,*v in product(f,repeat=j+1):
+            a = 1
+            for w in product((0,1),repeat=j):
+                y = x+sum(i*(b-x) for i,b in zip(w,v))
+                if m:
+                    y %= m
+                if y not in f:
+                    break
+                a *= f[y].conjugate() if sum(w)%2 else f[y]
+            else:
+                n += 1
+                z += a
+        return n,z
+    for T in range(1,6):
+        f = {i:complex(2-i,2*i-3) for i in range(T)}
+        for j in range(1,4):
+            n,z = cubes(f,j)
+            assert (n,z)==cubes(f,j,4*T) and z.imag==0 and z.real>=0
+            if j==1:
+                assert n==T*T and z==sum(f.values())*sum(f.values()).conjugate()
+            else:
+                N,Z = 0,0
+                for h in range(1-T,T):
+                    d = {i:f[i]*f[i+h].conjugate() for i in f if i+h in f}
+                    a,b = cubes(d,j-1)
+                    N,Z = N+a,Z+b
+                assert n==N and z==Z
+    faces = 0
+    for side in [(1,3),(2,3),(2,1,4),(2,3,2)]:
+        def phi(x):
+            a,v = 1,1
+            for t,i in zip(side,x):
+                v += a*i
+                a *= 4*t
+            assert 1<=v<=a
+            return v
+        Q = list(product(*(range(t) for t in side)))
+        for u,v,w,z in product(Q,repeat=4):
+            assert (phi(u)+phi(v)==phi(w)+phi(z))==all(
+                a+b==c+d for a,b,c,d in zip(u,v,w,z))
+            faces += 1
+    print("附录 A 检查 15 组立方体和、10 组加权差分及",faces,"组二维面。")
+    # (u,du) 表示 u+εdu，ε²=0。用整数 Heisenberg 群直接相乘。
+    def mul(a,b):
+        return a[0]*b[0],a[1]*b[0]+a[0]*b[1]
+    def plus(*xs):
+        return tuple(map(sum,zip(*xs)))
+    def sub(a,b):
+        return tuple(x-y for x,y in zip(a,b))
+    def mult(a,b):
+        x,y,z = a
+        r,s,t = b
+        return plus(x,r),plus(y,s),plus(z,t,mul(x,s))
+    def val(a):
+        return tuple(x[0] for x in a)
+    def diff(a):
+        return tuple(x[1] for x in a)
+    def adj(a,v):
+        x,y,_ = val(a)
+        r,s,t = v
+        return r,s,t+x*s-y*r
+    def inv0(a):
+        x,y,z = val(a)
+        return ((-x,0),(-y,0),(x*y-z,0))
+    def Y(a):
+        return diff(mult(a,inv0(a)))
+    def insert(v):
+        return tuple((0,-x) for x in v)
+    def arc(t,c):
+        return ((t*c,c),(t+c,1),(c*t*t,2*c*t))
+    cases = 0
+    for t,i,j,k in product(range(-2,3),repeat=4):
+        a,p,b = arc(t,i),arc(t,j),arc(t,k)
+        q = mult(mult(a,p),b)
+        e,m = (i,k,0),(j,t,0)
+        relative = mult(mult(insert(e),q),mult(insert(m),inv0(q)))
+        assert val(relative)==(0,0,0)
+        assert diff(relative)==sub(sub(Y(q),e),adj(q,m))
+        assert Y(q)==plus(Y(a),adj(a,Y(p)),adj(mult(a,p),Y(b)))
+        r = (j,-k,t)
+        s = sub(Y(q),adj(q,r))
+        sp = adj(inv0(a),sub(s,Y(a)))
+        rp = sub(adj(b,r),Y(b))
+        assert Y(p)==plus(sp,adj(p,rp))
+        cases += 1
+    print("附录 B 复算",cases,"组对偶数上的相对乘积、乘积法则和因子变换。")
+
+
 if __name__ == "__main__":
     dyadic()
     patches()
@@ -449,4 +542,5 @@ if __name__ == "__main__":
     active()
     extraction()
     closing()
+    symbols()
 
