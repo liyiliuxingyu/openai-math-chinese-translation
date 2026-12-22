@@ -351,6 +351,97 @@ def gradient_checks():
     print("两侧商映射检验、被消去的矩阵与向量对、相容的行和", trials, solutions, compatible)
 
 
+def filtered_collisions():
+    """第 8 节。用非均匀次概率测度核对碰撞、重叠和逐对剪枝。"""
+    trials = 0
+    params = ((F(1, 2), F(1, 2)), (F(1, 3), F(2, 3)), (F(1), F(0)))
+    for m in (2, 3, 4):
+        den = 24
+        weights = (2, 1, 5, 3, 2, 6, 4, 1)
+        for left, right in product(params, repeat=2):
+            for threshold in (1, 3, 5, 7):
+                collision = pruned = F(0)
+                masses = [[F(0)]*m for _ in range(2)]
+                for a, b in product(range(2), repeat=2):
+                    cells = [Counter(), Counter()]
+                    for side, (x, y) in enumerate(((a, b), (b, a))):
+                        for i, weight in enumerate(weights):
+                            # 接受和键只用本侧参数。记录划分可用对侧的参数。
+                            if (i + x + 2*side) % 5 == 0:
+                                continue
+                            key = (i + x + side) % m
+                            cells[side][key, (i + y*(i//2)) % 3] += weight
+                            masses[side][key] += left[a]*right[b]*F(weight, den)
+                    def mass(pos, key, t):
+                        return F(sum(c for (k, r), c in cells[pos].items() if k == key and c >= t), den)
+                    pre, post = (sum(mass(0, k, t)*mass(1, k, t) for k in range(m))
+                                 for t in (0, threshold))
+                    assert 0 <= pre-post <= 2*3*F(threshold, den)
+                    collision += left[a]*right[b]*pre
+                    pruned += left[a]*right[b]*post
+                overlap = sum((m*x)*(m*y)*F(1, m) for x, y in zip(*masses))
+                assert overlap == m*collision
+                assert 0 <= overlap - m*pruned <= 2*m*3*F(threshold, den)
+                trials += 1
+    print("次概率测度的重叠与剪枝", trials)
+
+
+def four_phases():
+    """第 9 节。单对通道的特征标均值和四相位比特的反演。"""
+    count = 0
+    for n in range(1, 4):
+        vectors = range(1 << n)
+        for rows in product(vectors, repeat=n):
+            actions = [sum((((x & row).bit_count() & 1) << i) for i, row in enumerate(rows))
+                       for x in vectors]
+            average = F(sum((-1)**((y & z).bit_count() % 2) for y, z in product(vectors, actions)),
+                        len(vectors)**2)
+            assert average == F(1, len(set(actions)))
+            count += 1
+    def sign(x, v):
+        return (-1)**((x & v).bit_count() % 2)
+    distribution = (0, 3, 12, 15)
+    means = [F(sum(sign(x, v) for x in distribution), 4) for v in range(16)]
+    assert [v for v, mean in enumerate(means) if mean == 1] == list(distribution)
+    for x in range(16):
+        assert sum(sign(x, v)*p for v, p in enumerate(means))/16 == F(x in distribution, 4)
+    assert (1-15*F(5, 1000))/16 > F(1, 32)
+    assert (1-F(5, 1000))/2 > F(49, 100)
+    print("二元双线性特征标均值、四比特反演", count, 16)
+
+
+def affine_product_check():
+    """第 10.1 节。在两个三维空间上穷举两仿射函数的积。"""
+    size = 3
+    v = range(1 << size)
+
+    def value(f, x, y):
+        return ((f & (1 | (x << 1) | (y << (size+1)))).bit_count() & 1)
+
+    count = 0
+    for f, g in product(range(1 << (2*size+1)), repeat=2):
+        def h(x, y):
+            return value(f, x, y) * value(g, x, y)
+        rows = []
+        for j in range(size):
+            x = 1 << j
+            row = 0
+            for k in range(size):
+                y = 1 << k
+                diff = h(x, y) ^ h(x, 0) ^ h(0, y) ^ h(0, 0)
+                expected = ((f >> (1+j) & 1) * (g >> (1+size+k) & 1)
+                            ^ (g >> (1+j) & 1) * (f >> (1+size+k) & 1))
+                assert diff == expected
+                row |= diff << k
+            rows.append(row)
+        # 三行必有非零线性关系，相当于秩不超过二。
+        assert any(((rows[0] if mask & 1 else 0) ^
+                    (rows[1] if mask & 2 else 0) ^
+                    (rows[2] if mask & 4 else 0)) == 0 for mask in v[1:])
+        count += 1
+    print("布尔交叉系数矩阵", count)
+
+
 if __name__ == "__main__":
     tree_points()
     hyperbolic()
@@ -361,4 +452,7 @@ if __name__ == "__main__":
     sparse_channels()
     boolean_moments()
     gradient_checks()
+    filtered_collisions()
+    four_phases()
+    affine_product_check()
 

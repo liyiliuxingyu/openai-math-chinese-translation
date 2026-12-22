@@ -1857,6 +1857,7 @@ def verdiere_words(s):
         s = s.replace(r"\text{" + en + "}", r"\text{" + zh + "}")
     for en, zh in (
         (r"\text{ is well-signed for }G", r"\text{ 符合 }G\text{ 的符号条件}"),
+        (r"\mathrm{failure}", r"\text{失败}"),
         (r"\hbox{by}", r"\hbox{替换成}"),
         (r"\hbox{for every retained }", r"\hbox{对保留的每一对 }"),
         (r"\hbox{on all of }\cX", r"\hbox{在整个 }\cX\hbox{ 上}"),
