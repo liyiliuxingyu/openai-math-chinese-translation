@@ -57,7 +57,96 @@ def patches():
     print("图 1 四个顶点与唯一整点、", checks, "步宽度递推、100 组目标折减通过。")
 
 
+def coordinates():
+    """第 3 节。二维本原直线、整系数提升和小盒的立方体归一化。"""
+    from math import gcd
+    cases = lifts = 0
+    for a,b in product(range(-5,6),repeat=2):
+        if gcd(a,b) != 1:
+            continue
+        # W 由 (a,b) 张成。(-b,a) 点乘所得的投影坐标是层片指标。
+        r,s = next((u,v) for u,v in product(range(-5,6),repeat=2) if a*v-b*u==1)
+        for x,y in product(range(-3,4),repeat=2):
+            z,w = b*x-a*y, s*x-r*y
+            assert (x+z*r,y+z*s)==(w*a,w*b)
+            assert (x,y)==(w*a-z*r,w*b-z*s)
+            for m in (2,3,5):
+                assert ((b*(x%m)-a*(y%m))%m,(s*(x%m)-r*(y%m))%m)==(z%m,w%m)
+                assert ((w*a-z*r)%m,(w*b-z*s)%m)==(x%m,y%m)
+            cases += 1
+    # 二次例子。C(s)=(1+δ)s² + 1/3，ψ(t)=2t−3，中心 1/3。
+    # 对三种宽度和不同代表元核对原始槽位与提升的负号。
+    for d in (1024,2048,4096):
+        for t,h in product(range(6),range(-3,4)):
+            u = 2*t-3
+            c = F(1,3)+h
+            C = (1+F(1,d))*u*u+F(1,3)
+            y,beta,l,b0 = F(u*u,d),u*u-h,-F(1,3),h
+            assert C-c == y+beta and abs(y)<F(1,16)
+            assert beta+b0 == u*u and beta+b0-C-l == b0-c-l-y
+            assert 4-4*(1+F(1,d)) == -F(4,d)
+            lifts += 1
+    # 一维区间。逐一核对所有顶点及起点数，常函数的归一化幂应为一。
+    counts = []
+    for n,q in product(range(1,6),range(1,4)):
+        count = 0
+        const = 1
+        for h in product(range(1-n,n),repeat=q):
+            sites = [sum(a*b for a,b in zip(h,w)) for w in product((0,1),repeat=q)]
+            valid = [x for x in range(n) if all(0<=x+v<n for v in sites)]
+            assert len(valid)==max(0,n-sum(map(abs,h)))
+            count += len(valid)
+        # 与分层求差分时的维数递推比较，包含退化立方体。
+        def power(size,degree):
+            if degree==0:
+                return size*const
+            return sum(power(size-abs(h),degree-1) for h in range(1-size,size))
+        assert count>=n and F(power(n,q),count)==1
+        counts.append(count)
+    print("幺模坐标与剩余类",cases,"组，整系数提升",lifts,"组，15 个小盒实例中立方体合计",sum(counts),"个。")
+
+
+def cut():
+    """第 4 节。核投影和整数组转移。仅核对具体数据上的代数等式。"""
+    import math
+    trials = 0
+    for u,h,t in product(range(-3,4),range(1,8),range(-4,5)):
+        # λ=(1,h)，e=(1−ht,t)，λe=1。
+        old = (F(3*u*u-4,7),F(u+5,11))
+        sec = (1-h*t,t)
+        lam = lambda x:x[0]+h*x[1]
+        new = [x-lam(old)*a for x,a in zip(old,sec)]
+        assert lam(sec)==1 and lam(new)==0
+        for a,b in product(range(-1,2),repeat=2):
+            const = (F(1,19),F(-1,17))
+            error = (F(u,65536),F(-u,131072))
+            incoming_b = (a,b)
+            for i in (0,1):
+                integer = (u*u-2,u+1)[i]
+                incoming = old[i]-new[i]-const[i]-integer-error[i]
+                old_b = (u+h,a-t)[i]
+                new_b = old_b-incoming_b[i]-integer
+                assert new_b+incoming_b[i]+integer==old_b
+                assert old_b-old[i] == (new_b-new[i])+(incoming_b[i]-incoming)-const[i]-error[i]
+            trials += 1
+    # 独立枚举小模数上的一元二次式，检查引理 4.5 证明中 Vandermonde 步骤。
+    checked = 0
+    for p,e in ((2,1),(2,2),(2,3),(3,1),(3,2),(5,1)):
+        size = p**e
+        for a,b,c in product(range(size),repeat=3):
+            if math.gcd(a,b,c,p)!=1:
+                continue
+            roots = [x for x in range(size) if (a*x*x+b*x+c)%size==0]
+            ell = (e+5)//6
+            assert len({x%(p**ell) for x in roots})<=2
+            assert len(roots)*p**ell <= 2*size
+            checked += 1
+    print("第 4 节核投影与余量转移",trials,"组，一元多项式的零点剩余类计数",checked,"组。")
+
+
 if __name__ == "__main__":
     dyadic()
     patches()
+    coordinates()
+    cut()
 

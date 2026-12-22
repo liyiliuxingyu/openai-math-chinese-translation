@@ -162,8 +162,9 @@
 | [0152](batches/0152.json) | [射影嵌入的坐标变换、指定闭族与预层](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 42 |
 | [0153](batches/0153.json) | [素数幂同余、主开覆盖的下降与乘积族的比较](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 41 |
 | [0154](batches/0154.json) | [参数乘积的投影、图像恢复及射影坐标 Čech 复形](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 39 |
+| [0155](batches/0155.json) | [射影系数 Čech 复形、投射维数与嵌入的基变换](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 50 |
 
-已纳入 **6,831** 个文件，其中 4,836 个含中文译文，共译 **16,132** 处注释。另有 229,072 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **6,851** 个文件，其中 4,856 个含中文译文，共译 **16,182** 处注释。另有 229,052 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
@@ -316,6 +317,7 @@
 - 第 0152 批（2026-12-22）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 42 处译注。核对 6,791 份副本与上游 Git 对象，另核对 2764 份批次原件。15 项测试通过。新增本批 PresheafFiberSheaf、PresheafLocalizedRestriction、PresheafModuleBasisMaps、PresheafRestrictionTransport 作为常规编译目标。其余 16 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 PrimeBinomialDivisibility.lean 开始。
 - 第 0153 批（2026-12-22）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 41 处译注。核对 6,811 份副本与上游 Git 对象，另核对 2784 份批次原件。15 项测试通过。新增本批 PrimeBinomialDivisibility、PrincipalCoverExtension、PrincipalLocalizationCartesian、MonoidHomAxes、OfErasedProducts 作为常规编译目标。同时补入早前依赖已齐的 LocalizationMapCartesian、ImmersionPrincipalCriterion、OpenImmersionIsomorphism、ImmersionTransport、ImmersionPresentation、ModelConjugation、TensorImmersion、CoefficientImmersionFlattening。其余 15 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 ParameterProjections.lean 开始。
 - 第 0154 批（2026-12-22）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 39 处译注。核对 6,831 份副本与上游 Git 对象，另核对 2804 份批次原件。15 项测试通过。新增本批 SectionFibers、ShearIsomorphisms 作为常规编译目标。其余 18 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 ClosedFamilyIntrinsicPullback.lean 开始。
+- 第 0155 批（2026-12-22）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 50 处译注。核对 6,851 份副本与上游 Git 对象，另核对 2824 份批次原件。15 项测试通过。新增本批 DimensionBasic 作为常规编译目标。同时补入早前依赖已齐的 ProjectiveDimension。其余 19 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 FamilyGroupUniqueness.lean 开始。
 
 ## 编译实测
 
@@ -490,7 +492,7 @@ python3 batch.py extract --upstream /path/to/math --prefix OAI/ --limit 10 --out
 
 在生成的 JSON 中填写每条注释的 `zh`。保留换行、空行、Markdown 结构、标识符、数式、链接与原有署名。遇到公式、数字或文字与声明不符时，先核对相应 Lean 代码，并记录歧义。不要改动原文或添加占位译文。
 
-- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0154 批结束时共核对 366 处，按合并空白后的英文全文去重为 16 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
+- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0155 批结束时共核对 367 处，按合并空白后的英文全文去重为 17 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
 - `keep` 非空时原样保留。许可头与正文混排、嵌套注释等特殊情形需单独复核。
 - 只含记号或代码的注释可以把 `zh` 留空，并在 `reason` 中填“纯公式”“纯符号”或“纯代码”。有可译正文时必须填写译文。
 - 原文件没有注释时，保留空的注释数组。写入时逐字节复制该文件。
