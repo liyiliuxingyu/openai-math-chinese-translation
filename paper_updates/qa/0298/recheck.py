@@ -269,6 +269,49 @@ def packing():
     print("割与路径填充", cuts, "可行规格", nonempty, "最小路径系（第二类、第一类）", single, double)
 
 
+def recursion():
+    """抽查 (33)、(38)–(40)、(46)–(49)、(52)–(55) 所用的整数余量。"""
+    count = pairs = schedules = 0
+    for m in range(1, 51):
+        rounds = [(x, x) for x in range(m)]+list(combinations(range(m), 2))
+        assert len(rounds) == m*(m+1)//2
+        assert {frozenset(x) for x in rounds} == {frozenset(x) for x in product(range(m), repeat=2)}
+        schedules += 1
+    for a in range(25, 101):
+        B = [set(range(i, a, 3)) for i in range(3)]
+        r = 2*ceil(F(a, 3))
+        districts = [x | y for x, y in combinations(B, 2)]
+        assert 4*r <= 3*a and r < a and 2*a <= 3*r
+        assert all(len(J) <= r for J in districts)
+        assert all(sum(x in J for J in districts) == 2 for x in range(a))
+        for x, y in combinations(range(a), 2):
+            assert any({x, y} <= J for J in districts)
+            pairs += 1
+        for L, gamma, incidence in product((1, 37), (1, 100, 10001), (3204, 5000)):
+            # 只代入满足相应算术限制的参数，不假定已达到渐近引理的阈值。
+            K0, t = 100000*gamma, 64*a
+            D = max(400*incidence, 12800*K0)+1
+            cf = 4*L+6*incidence+25
+            ch, c0 = cf+6*(K0+1)+2, 4*L+5
+            S = max(ch+K0+2, (cf+6*(K0+1)+2)//2, (ch+1+c0+2*D+3)//2)+1
+            assert S > ch+K0+2 and 2*S-cf > 6*(K0+1)+2
+            assert (2*S-ch-1-c0)*t > (2*D+3)*t > 2*D*t+2
+            K = 128*D+15
+            assert (K-14)*a > 2*D*t
+            c42 = 4*L+42+5
+            A = 10+64*(c42+6*K0+2*S)
+            Q = max(4*A+18*K, A+64*S)+1
+            assert Q*a-7*a-c42*t > 6*K0*t
+            r0 = Q*a-10*a-(c42+6*K0)*t
+            assert r0 > 3*S*t
+            delta = r0-2*S*t-6*K*r-Q*r
+            assert delta == Q*(a-r)-A*a-6*K*r
+            assert 4*delta >= (Q-4*A-18*K)*a > 0
+            assert (Q+6*K)*(a+1) <= 2*(Q+6*K)*a
+            count += 1
+    print("分块轮次表", schedules, "三块中标号对", pairs, "可分性与递归余量", count)
+
+
 if __name__ == "__main__":
     bounded_samples()
     parameters()
@@ -277,4 +320,5 @@ if __name__ == "__main__":
     budgets()
     loss()
     packing()
+    recursion()
 
