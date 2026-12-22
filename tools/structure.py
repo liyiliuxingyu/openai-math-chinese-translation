@@ -1839,6 +1839,52 @@ def permanence_words(s):
     return s
 
 
+def borsuk_words(s):
+    """0295. Retain support conditions, citation locators and figure data."""
+    for en, zh in (
+        (r"\text{for some }x\in\mathbb P(V)", r"\text{对某个 }x\in\mathbb P(V)\text{ 成立}"),
+        (r"I\text{ a facet of }K", r"I\text{ 是 }K\text{ 的极大面}"),
+        (r"\text{ for every }", r"\text{ 对每个 }"),
+        (r"\text{ on }x^\perp", r"\text{ 在 }x^\perp\text{ 上}"),
+        ("(a) A complementary pair", "(a) 一对互补三元组"),
+        ("(b) Link at $a$", "(b) $a$ 处的链环"),
+        ("(c) Link at $b$", "(c) $b$ 处的链环"),
+        ("{present};", "{存在};"), ("{absent};", "{不存在};"),
+    ):
+        s = s.replace(en, zh)
+
+    def locator(m):
+        x = " ".join(m[1].split()).replace("proof of Corollary~1", "推论~1 的证明")
+        x = re.sub(r"Section~([\d.]+)", r"第~\1 节", x)
+        for a, b in (("Theorem~", "定理~"), ("Lemma~", "引理~"),
+                     ("Corollary~", "推论~"), ("Proposition~", "命题~"), (" and ", "和"), (", ", "、")):
+            x = x.replace(a, b)
+        return r"\cite[" + x + "]"
+    return re.sub(r"\\cite\[([^]]+)\]", locator, s)
+
+
+def borsuk_paper(name, source, translation):
+    from limit_cycles import events
+    a = source = borsuk_words(source)
+    b = translation
+    if name == "main.tex":
+        def abstract(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+        a, b = abstract(a), abstract(b)
+    if name.startswith("figures/"):
+        def geometry(s):
+            return ["".join(t.split()) for t in TIKZ.findall(s)]
+        if geometry(a) != geometry(b):
+            raise ValueError("Borsuk link, block or matching figure differs")
+    first, second = paragraphs(a), paragraphs(b)
+    if [events(t) for t in first] != [events(t) for t in second]:
+        raise ValueError("Borsuk paper math, locator or order differs")
+    for mark in (r"\item", r"\emph{", r"\caption{", r"\input{", r"\paragraph{"):
+        if [t.count(mark) for t in first] != [t.count(mark) for t in second]:
+            raise ValueError("Borsuk paper prose structure differs")
+    return source
+
+
 def tiling_words(s):
     """0294. Keep conditions, seed counts and the two constructions in order."""
     for en, zh in (
@@ -3044,6 +3090,13 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if ({"sections/six-labels.tex", "sections/ten-labels.tex",
+             "figures/partner-blocks.tex", "figures/partner-links.tex"} <= en and name in en
+                and name != "preamble.tex"):
+            try:
+                a = borsuk_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if ({"sections/02-word-rule.tex", "sections/07-three-dimensions.tex",
              "figures/proof-route.tex", "figures/rigidity.tex"} <= en and name in en):
             try:

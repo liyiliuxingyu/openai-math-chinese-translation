@@ -1388,6 +1388,52 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class BorsukCover(unittest.TestCase):
+    def test_support(self):
+        from structure import borsuk_paper as compare
+        en = r"\[I\subseteq S(x)\ \text{for some }x\in\mathbb P(V).\]"
+        zh = en.replace("for some", "对某个").replace("(V)", r"(V)\text{ 成立}")
+        compare("sections/geometry.tex", en, zh)
+        for bad in (zh.replace("某个", "每个"), zh.replace("subseteq", "supseteq")):
+            with self.assertRaises(ValueError):
+                compare("sections/geometry.tex", en, bad)
+
+    def test_cycle(self):
+        from structure import borsuk_paper as compare
+        en = r"\[\sum_{I\text{ a facet of }K} I\]"
+        zh = r"\[\sum_{I\text{ 是 }K\text{ 的极大面}} I\]"
+        compare("sections/topology.tex", en, zh)
+        for bad in (zh.replace("极大", "极小"), zh.replace("K", "L")):
+            with self.assertRaises(ValueError):
+                compare("sections/topology.tex", en, bad)
+
+    def test_locators(self):
+        from structure import borsuk_paper as compare
+        en = r"\cite[Section~5, Theorem~2]{ArnouxMarin1991}"
+        zh = r"\cite[第~5 节、定理~2]{ArnouxMarin1991}"
+        compare("sections/introduction.tex", en, zh)
+        for bad in (zh.replace("定理", "推论"), zh.replace("5", "4"), zh.replace("2", "3")):
+            with self.assertRaises(ValueError):
+                compare("sections/introduction.tex", en, bad)
+
+    def test_multiline(self):
+        from structure import borsuk_paper as compare
+        en = "\\cite[Proposition~2B.6 and\n Corollary~2B.7]{Hatcher2002}"
+        zh = r"\cite[命题~2B.6和推论~2B.7]{Hatcher2002}"
+        compare("sections/topology.tex", en, zh)
+        with self.assertRaises(ValueError):
+            compare("sections/topology.tex", en, zh.replace("和", "或"))
+
+    def test_links(self):
+        from structure import borsuk_paper as compare
+        en = r"\begin{tikzpicture}\node at (1,2) {(c) Link at $b$};\node at (1,0) {absent};\end{tikzpicture}"
+        zh = en.replace("Link at $b$", "$b$ 处的链环").replace("absent", "不存在")
+        compare("figures/six-label-paths.tex", en, zh)
+        for bad in (zh.replace("不", ""), zh.replace("$b$", "$a$"), zh.replace("(1,2)", "(1,3)")):
+            with self.assertRaises(ValueError):
+                compare("figures/six-label-paths.tex", en, bad)
+
+
 class TranslationalTile(unittest.TestCase):
     def test_word_conditions(self):
         from structure import tiling_paper as compare
