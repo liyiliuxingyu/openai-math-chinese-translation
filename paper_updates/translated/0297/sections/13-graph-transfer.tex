@@ -1,0 +1,272 @@
+\section{从分布检验到有限图}
+\label{sec:graph-transfer}
+
+现在证明\Cref{thm:base-graphs}。
+本节用到的概率论结果只有\Cref{thm:distribution-tests}，
+它的两部分已在\Cref{prop:coloured-distribution,prop:asymmetric-distribution} 中证明。
+抽样使用稀疏化后的分布 \(\pi\)。记
+\begin{equation}\label{eq:transfer-scales}
+ Q_N=2^{3000gN},\qquad \epsilon_N=2^{-100gN},\qquad
+ m=2^{1000gN},\qquad \Omega=\supp\pi.
+\end{equation}
+ 本节中的空间都是有限的。特别地，\(\pi\) 在 \(\Omega\) 上严格为正，
+而且 \(\log|\Omega|=O(N^2)\)，因为指定标架的所有矩阵元要用 \(O(N^2)\) 比特，
+通过稀疏化限制支集只会使支集的大小减小。在这个估计中，我们将已经固定的构造参数视为常数。
+
+\subsection{熵与终止覆盖}
+
+设 \(p,q\) 是有限空间上的概率分布，且 \(q>0\)，定义
+\[
+ \mathsf D(p\Vert q)=\sum_xp(x)\log\frac{p(x)}{q(x)},
+ \qquad 0\log0=0.
+\]
+ 熵的表达式中的对数都是自然对数。
+
+以下是有限情形下的凸信息投影不等式，它是\citet{csiszar1975} 所用熵方法的基础。
+
+\begin{lemma}[删除后的熵增量]
+\label{gt:entropy}
+ 设 \(\mathcal P\) 是由概率分布组成的非空紧凸族，
+且 \(p\) 使 \(\mathsf D(\cdot\Vert q)\) 在 \(\mathcal P\) 上取到最小值。
+则 \(p\) 在各可行支集的并集上为正。对每个 \(p'\in\mathcal P\)，若它支承在 \(S\) 上，则有
+\[
+ \mathsf D(p'\Vert q)-\mathsf D(p\Vert q)
+ \ge \mathsf D(p'\Vert p)\ge-\log p(S).
+\]
+\end{lemma}
+\begin{proof}
+ 由连续性知最小值存在。若 \(p(x)=0<p'(x)\)，
+则熵沿 \((1-t)p+tp'\) 在零点处的右导数为 \(-\infty\)，而 \(p\) 的支集上的各项的导数都有限。
+这与极小性矛盾。现在在共同的可行支集上求导，得到
+\[
+ \sum_x(p'(x)-p(x))\log\frac{p(x)}{q(x)}\ge0.
+\]
+ 将两个熵相减即证第一个不等式。若 \(p'\) 支承在 \(S\) 上，则
+\[
+ \mathsf D(p'\Vert p)
+ =\mathsf D(p'\Vert p(\cdot\mid S))-\log p(S).
+\]
+ 相对熵非负，只需在 \(\log t\le t-1\) 中取 \(t=q(x)/p'(x)\)，再对 \(p'\) 的正支集求和。第二式得证。
+\end{proof}
+
+我们需要给带颜色的单元找一个兼顾四种不同容量的终止覆盖。下述初等分离论证给出了这里所需的有限线性规划对偶性。
+
+\begin{lemma}[资源价格]
+\label{gt:prices}
+ 设 \(\mathcal R\) 是一个非空的有限对象集，每个对象都有一个非负负载向量 \(v_r\in\R^d\)，
+并设 \(c\in\R_{\ge0}^d\) 是容量向量。
+若不存在概率分布 \((p_r)_{r\in\mathcal R}\) 使得 \(\sum_rp_rv_r\le c\) 逐坐标成立，
+则存在非负价格 \(w\in\R^d\)，满足
+\[
+ w\cdot c<1,\qquad w\cdot v_r\ge1\quad(r\in\mathcal R).
+\]
+\end{lemma}
+\begin{proof}
+ 紧凸集 \(C=\operatorname{conv}\{v_r:r\in\mathcal R\}\) 与 \(B=\prod_{j=1}^d[0,c_j]\) 不相交。
+选取距离最小的一对点 \(z\in C,b\in B\)，置 \(u=z-b\ne0\)。
+对固定的 \(z\)，\(B\) 中的最近点就是将它逐坐标截断所得的点，
+因此 \(b_j=\min(z_j,c_j)\)，\(u\ge0\) 且 \(u\cdot b=u\cdot c\)。
+对每个 \(v\in C\)，与 \((1-t)z+tv\) 在 \(t=0\) 处作比较，
+得到 \(u\cdot(v-z)\ge0\)。所以
+\[
+ u\cdot v\ge u\cdot z
+   =u\cdot c+\|u\|^2>u\cdot c\ge0.
+\]
+ 取 \(w=u/(u\cdot z)\) 即可。这样只用欧氏空间紧子集上的极小化就证明了两个断言。
+\end{proof}
+
+\begin{lemma}[带颜色的终止覆盖]
+\label{gt:coloured-cut}
+ 固定一个调色板 \([q]=\{1,\ldots,q\}\)。
+假设集合 \(R\subseteq\Omega^2\times[q]\) 上不存在同时满足下列条件的概率分布 \(\sigma\)，
+即两个端点边际分布均至多为 \(M\pi\)，在 \(\Omega^2\) 上的投影至多为 \(Q_N\pi^2\)，
+且每种颜色上的质量至多为 \(\eta_{\mathrm{col}}\)。
+则存在集合 \(S\subseteq\Omega\)、\(E\subseteq\Omega^2\) 和 \(C\subseteq[q]\)，
+使得
+\begin{equation}\label{eq:coloured-terminal-cover}
+ \pi(S)<\frac8M,\qquad
+ \pi^2(E)<\frac4{Q_N},\qquad
+ |C|<\frac4{\eta_{\mathrm{col}}},
+\end{equation}
+ 且对每个 \((x,y,c)\in R\)，\(x\in S\)、\(y\in S\)、\((x,y)\in E\) 和 \(c\in C\) 中至少有一个成立。
+\end{lemma}
+\begin{proof}
+ 若 \(R\) 为空，断言显然成立。否则，对每个左顶点、右顶点、有序对和颜色分别引入一种资源，它们的容量依次为
+\[
+ M\pi(x),\quad M\pi(y),\quad Q_N\pi(x)\pi(y),\quad
+ \eta_{\mathrm{col}},
+\]
+ 一个对象 \((x,y,c)\) 在它所用的四种资源中各占用一个单位。应用\Cref{gt:prices}。
+将所得价格记为 \(\ell_x,r_y,e_{xy},d_c\)。它们按容量加权的和小于一，
+并且 \(\ell_x+r_y+e_{xy}+d_c\ge1\) 在 \(R\) 上成立。
+选取所有价格至少为 \(1/4\) 的资源。它们覆盖 \(R\)。令 \(S\) 为高价左顶点集与高价右顶点集的并集。事实上
+\[
+ \pi(S)\le4\sum_x\pi(x)(\ell_x+r_x)<4/M<8/M.
+\]
+ 相应的有序对和颜色的不等式为 \(\pi^2(E)<4/Q_N\) 和 \(|C|<4/\eta_{\mathrm{col}}\)。
+这里用的是对有序对投影所施加的容量约束，因而同一有序对的所有颜色共用同一个有序对资源。
+\end{proof}
+
+下面的覆盖使用了带容量的最大流最小割论证~\citep{fordfulkerson1956}。对于这里使用的实数容量，我们给出有限情形的证明。
+
+\begin{lemma}[无颜色的终止覆盖]
+\label{gt:flow-cut}
+ 若 \(R\subseteq\Omega^2\) 上不存在两个边际分布都至多为 \(L\pi\) 且联合分布至多为 \(Q_N\pi^2\) 的概率分布，
+则存在 \(S\subseteq\Omega\) 及 \(E\subseteq\Omega^2\)，满足
+\begin{equation}\label{eq:uncoloured-terminal-cover}
+ \pi(S)<1/L,\qquad \pi^2(E)<1/Q_N,
+\end{equation}
+ 且使得 \(R\) 中的每个有序对都至少有一个端点属于 \(S\) 或者该有序对属于 \(E\)。
+在集合 \(T\subseteq\Omega\) 上不存在以 \(L\pi\) 为上界的概率分布，
+当且仅当 \(\pi(T)<1/L\)。
+\end{lemma}
+\begin{proof}
+ 构造一个有向网络，从源点到 \(\Omega\) 的一个左副本，再到右副本，最后到汇点。
+源点出弧和汇点入弧的容量分别为 \(L\pi(x)\) 和 \(L\pi(y)\)。
+中间弧 \(x\to y\) 在 \((x,y)\in R\) 时存在，容量为 \(Q_N\pi(x)\pi(y)\)。
+流值为一的流恰好就是一个可行的单元分布，流值更大的流可以按比例缩小到流值为一。
+
+由紧性，最大流存在，且其流值小于一。剩余网络中不存在从源点到汇点的路径，否则以这种路径上的最小剩余容量作增广即可增大流值。
+令 \(Z\) 为从源点可达的顶点集。每一条离开 \(Z\) 的原弧都已饱和，每一条进入 \(Z\) 的原弧都没有流量。因此，
+对 \(Z\) 内各点的流量守恒式求和可知，相应的割容量等于最大流值，因而小于一。
+
+令 \(A\) 为 \(Z\) 以外的左侧类型组成的集合，\(B\) 为 \(Z\) 以内的右侧类型组成的集合。割不等式写为
+\[
+ L\pi(A)+L\pi(B)
+ +Q_N\pi^2\bigl(R\cap((\Omega\setminus A)
+                         \times(\Omega\setminus B))\bigr)<1.
+\]
+ 取 \(S=A\cup B\)，取 \(E\) 为末项中的有序对集。这就证明了覆盖断言和两个界。对关于点的断言，
+在 \(T\) 上存在总质量为一且以 \(L\pi\) 为上界的分布，当且仅当 \(L\pi(T)\ge1\)。必要性由求和即得，
+将 \(\pi|_T\) 归一化就得到充分性。
+\end{proof}
+
+\subsection{有限指纹}
+
+若两个带颜色的单元颜色不同且四个交叉对都是缺边，则称它们相邻。这样得到一个有限简单图。由于顶点与自身不构成缺边，
+单元不能与自身冲突。固定调色板，考虑该图的独立集。另考虑一个二部图，它的一侧是原始单元，另一侧是 \(\Omega\) 中的点，
+相邻表示边与点冲突。在这个图中，我们关心的对象是集合对 \((I,J)\)，其中 \(I\) 和 \(J\) 之间没有邻接关系。
+
+记录和重演的构造沿用 Kleitman 和 Winston 的图指纹方法~\citep{kleitmanwinston1982}，
+另见\citet{samotij2015}。这里势函数取为有约束的熵极小值。由于这个极小值不断增大，终止集的数目就很小。
+
+\begin{lemma}[指纹界]
+\label{gt:fingerprints}
+ 存在一个终止集族和一个终止集对族，使得上述每个独立集都包含在某个终止集中，
+上述每个集合对 \((I,J)\) 都分别包含在某个终止集对中，且具有以下性质。
+对每个带颜色的终止集，\Cref{gt:coloured-cut} 所述的带颜色区域不可行。
+对二部图的每个终止集对，\Cref{gt:flow-cut} 中的两个可行域至少有一个为空。两类终止对象的数目均为
+\begin{equation}\label{eq:transfer-terminal-count}
+ \exp\bigl(O(N^3 2^{100gN})\bigr)=\exp(o(m)).
+\end{equation}
+ 常数可以依赖于固定的调色板和 \(L\)。
+\end{lemma}
+\begin{proof}
+ 一开始取整个相应的图作为剩余集。只要可行域非空，就在其中选取熵极小化分布，所有选择都按确定的规则作出。对带颜色的单元，
+参照概率分布取为 \(\pi^2\) 与 \([q]\) 上的均匀分布的乘积。由有序对投影的上界，
+相对于这个参照分布的密度至多为 \(qQ_N\)。因此，熵极小值属于 \([0,\log(qQ_N)]\)。
+由\Cref{thm:distribution-tests}(i)，
+剩余邻域在极小化分布下的平均质量至少为 \(\epsilon_N\)。选取一个邻域质量最大的顶点。若它属于要容纳的独立集，
+就记录它并删去它的邻点。否则只删去这个顶点。经过这些操作，剩余集仍包含目标独立集。
+
+对二部图问题，在两侧的剩余集上分别以 \(\pi^2\) 和 \(\pi\) 为参照分布选取熵极小化分布。
+两个极小值之和属于 \([0,\log Q_N+\log L]\)。
+由\Cref{thm:distribution-tests}(ii)，在某一侧存在一个顶点，
+其邻域在对侧的极小化分布下的质量至少为 \(\epsilon_N\)。按确定的规则选取一个这种质量最大的顶点，
+选择时也要确定它所在的一侧。若它属于相应的目标集，就记录它并删去它在对侧的邻点，否则只删去所选的顶点。
+由于 \(I\) 和 \(J\) 之间没有边，两侧都保持了包含关系。
+
+在这两种过程中，每一步都会删去顶点，因为记录下来的顶点的邻域非空。可行性一旦丧失就停止（二部图情形下，只要有一侧不可行就停止）。
+删去顶点只可能使各个熵极小值增大或保持不变。若某次记录后相应的可行域仍非空，则由\Cref{gt:entropy}，
+其极小值至少增加 \(-\log(1-\epsilon_N)\ge\epsilon_N\)。所以记录的次数至多为
+\begin{equation}\label{eq:transfer-fingerprint-length}
+ 1+\left\lceil
+ \frac{\max\{\log(qQ_N),\log Q_N+\log L\}}
+      {\epsilon_N}\right\rceil
+ =O(N2^{100gN}).
+\end{equation}
+ 额外加一是为了容许最后一次记录使可行域变空。
+
+一个顶点一经记录，它的剩余邻域就永远为空。由于每次选中的顶点的邻域质量都是正的，已记录的顶点不会再次被选中。因此，
+记录下来的顶点集（二部图情形还标明所在的一侧）就决定了整个过程。重演按确定规则作出的各次选择，只在选中的顶点属于该集合时记录它，
+否则就删去它。特别地，这样也就确定了终止对象。所有可供选取的顶点总数的对数为 \(O(N^2)\)。把顶点总数加一，再取相应的幂，
+就给出了长度不超过式~\eqref{eq:transfer-fingerprint-length} 所示上界的指纹总数的上界，
+从而证明了式~\eqref{eq:transfer-terminal-count}。
+\end{proof}
+
+\subsection{同一个样本同时满足三条性质}
+
+选取颜色阈值 \(\eta_{\mathrm{col}}>0\)，如\Cref{thm:distribution-tests}(i) 所述，并固定
+\begin{equation}\label{eq:transfer-a-L}
+ 0<a<\min\{1/100,\eta_{\mathrm{col}}/800\},\qquad
+ L>10^6/\beta.
+\end{equation}
+ 这里可假设 \(0<\beta\le1\)，因为增大 \(\beta\) 只会减弱对图的性质的要求。
+选取次序是先取 \(\eta_{\mathrm{col}},a\)，再取 \(\beta,L\)，
+随后如\Cref{sec:parameters} 中所述选取其余构造参数。
+令 \(X_1,\ldots,X_m\) 为从 \(\pi\) 独立抽取的样本。以位置 \([m]\) 为顶点集，
+两个不同的位置之间有边当且仅当它们的类型不构成缺边。类型可以重复。由\Cref{lem:hole-triangle-free}，
+对每个样本，这个图的独立数都至多为二。
+
+先考虑任意一个匹配，假设其边已分为若干类，每类的大小至多为 \(am\)。依次将相继的各类合并，
+直至合并所得的类的大小首次达到或超过 \(am\)，再重复此过程，最后可能余下一个较小的类。
+合并后每类的大小至多为 \(2am\)。由于一个匹配至多有 \(m/2\) 条边，合并后的类数至多为
+\[
+ q=\left\lceil\frac1{2a}\right\rceil+1
+\]
+ 用固定的调色板 \([q]\) 给这些类分配颜色。合并后颜色不同的边原来必定分属不同的类。
+
+对带颜色的每个终止集，固定一个覆盖 \((S,E,C)\)，见\Cref{gt:coloured-cut}。
+置 \(k=\lceil m/100\rceil\)。至少有 \(k\) 个样本位置落在 \(S\) 中的概率至多为
+\[
+ \binom mk(8/M)^k\le(800e/M)^k=\exp(-\Omega(m)).
+\]
+ 固定一组 \(k\) 个互不相交的有序位置对，它们给出服从 \(\pi^2\) 的独立样本，
+全部落在 \(E\) 中的概率小于 \((4/Q_N)^k\)。这样的组至多有 \(m^{2k}\) 个，所以并集界为
+\begin{equation}\label{eq:transfer-pair-tail}
+ m^{2k}(4/Q_N)^k=2^{-(1000gN-2)k}.
+\end{equation}
+ 对式~\eqref{eq:transfer-terminal-count} 中计数的终止集取并。
+以 \(1-\exp(-\Omega(m))\) 的概率，下述结论对所有带颜色的终止集同时成立。
+例外位置少于 \(m/100\) 个，互不相交的例外有序对也少于 \(m/100\) 个。
+严格不等式用到了 \(k-1<m/100\)。
+
+假设存在一个大小至少为 \(m/20\) 的匹配，原来的不同类之间没有冲突。任意定向各条匹配边，按上述方法合并各类，
+再取所得的带颜色原始类型组成的集合。这是带颜色的冲突图中的独立集，因而包含在某个终止集中。
+每条匹配边都由一个例外位置、一个例外有序对或一个例外颜色覆盖。前两种覆盖各自覆盖的边都少于 \(m/100\) 条，
+最后一种覆盖的边数小于
+\[
+ \frac4{\eta_{\mathrm{col}}}\,2am
+ <m/100
+\]
+ 三者之和小于 \(3m/100<m/20\)，矛盾。这样就证明了图的第一条性质。抽样得到的多条边可以有相同的原始类型。
+计数时使用了它们的样本位置互不相交的性质，并未假设类型各不相同。
+
+对二部图的终止集对，置 \(k_\beta=\lceil\beta m/100\rceil\)。若其中单元区域不可行，
+则固定 \((S,E)\)，如\Cref{gt:flow-cut} 所述。若其中点区域不可行，
+则整个点区域的 \(\pi\) 质量小于 \(1/L\)。对这些顶点集中的每一个，样本位置数的尾概率至多为
+\[
+ \binom m{k_\beta}L^{-k_\beta}
+ \le\left(\frac{100e}{\beta L}\right)^{k_\beta}
+ =\exp(-\Omega_\beta(m)).
+\]
+ 例外有序对数的尾概率至多为
+\[
+ m^{2k_\beta}Q_N^{-k_\beta}=2^{-1000gNk_\beta}.
+\]
+ 再对式~\eqref{eq:transfer-terminal-count} 中计数的终止集对取并可知，以趋于一的概率，
+所有这些集合同时都含有少于 \(\beta m/100\) 个样本位置，所有有序对例外集也都含有少于这一数目的互不相交的有序对。
+
+若一个匹配和一个顶点集的大小都至少为 \(\beta m/10\)，而它们之间没有边与点的冲突，
+则相应的原始类型集将给出一个包含在二部图某个终止集对中的集合对 \((I,J)\)。不可行的点区域不可能包含这个顶点集。
+不可行的单元区域只能覆盖少于 \(2\beta m/100\) 条匹配边，也导致矛盾。这样，
+即使把阈值加强到 \(\beta m/10\)，第二条性质也得到了证明。并不要求原顶点集与匹配不相交，
+冲突本身就能保证其中的点与边的两个端点均不同。
+
+最后，设 \(A,B\subseteq[m]\) 的大小均至少为 \(\beta m\)。在 \(A\) 导出的子图中，
+极大匹配至多留下两个未匹配点，因为它们独立，且全图独立数至多为二。
+匹配大小至少为 \((|A|-2)/2\ge\beta m/10\)，只要 \(m\) 充分大即可。
+对该匹配和 \(B\) 应用第二条性质。所得的边与点的冲突给出从 \(A\) 到 \(B\) 的缺边，第三条性质得证。
+
+所要求的所有事件以趋于一的概率同时成立。因此，对每个充分大的容许值 \(n\)，这些事件的交集中都含有一个有限样本。
+由于 \(m=2^{1000gM_0n}\) 趋于无穷，这就证明了\Cref{thm:base-graphs}。

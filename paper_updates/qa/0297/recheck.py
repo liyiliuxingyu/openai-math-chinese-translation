@@ -596,6 +596,156 @@ def status_checks():
     print("类方程实例", 8**2 * 16, "提升函数", sum(ranks.values()), "核维数分布", sorted(ranks.items()))
 
 
+def cuts():
+    """将测度放大 36 倍，逐一求残量网络中可达的顶点，再穷举割核对。"""
+    w = (1, 2, 3)
+    m, W = 2, sum(w)
+    pairs = list(product(range(3), repeat=2))
+    for B in (2, 4, 8):
+        count = 0
+        for mask in range(512):
+            R = [(i, j) for h, (i, j) in enumerate(pairs) if mask >> h & 1]
+            C = [[0]*8 for _ in range(8)]
+            for i in range(3):
+                C[0][1+i] = C[4+i][7] = m*w[i]*W
+            for i, j in R:
+                C[1+i][4+j] = B*w[i]*w[j]
+            residual = [row[:] for row in C]
+            flow = 0
+            while True:
+                parent = {0: None}
+                queue = [0]
+                for x in queue:
+                    for y, cap in enumerate(residual[x]):
+                        if cap and y not in parent:
+                            parent[y] = x
+                            queue.append(y)
+                if 7 not in parent:
+                    break
+                path, x = [], 7
+                while x:
+                    path.append((parent[x], x))
+                    x = parent[x]
+                delta = min(residual[x][y] for x, y in path)
+                flow += delta
+                for x, y in path:
+                    residual[x][y] -= delta
+                    residual[y][x] += delta
+            assert flow == min(
+                sum(C[x][y] for x in range(7) if x in Z for y in range(1, 8) if y not in Z)
+                for Z in ({0} | {z for z in range(1, 7) if bits >> (z-1) & 1}
+                          for bits in range(64)))
+            if flow >= W**2:
+                continue
+            count += 1
+            L0 = {i for i in range(3) if i+1 not in parent}
+            R0 = {i for i in range(3) if i+4 in parent}
+            S = L0 | R0
+            E0 = {(i, j) for i, j in R if i not in L0 and j not in R0}
+            assert m*sum(w[i] for i in S) < W
+            assert B*sum(w[i]*w[j] for i, j in E0) < W**2
+            assert all(i in S or j in S or (i, j) in E0 for i, j in R)
+        print("终止割", B, "全部关系", 512, "无可行分布", count)
+
+
+def scales():
+    """用有理数复核附录 A 的部分系数与余量。不展开天文数量级的幂。"""
+    from fractions import Fraction as F
+    from math import ceil
+    C0, g = 1000, 10**9 + 1
+    D, kmax = 4*C0*g, 56*(g-1)
+    zeta = F(1, 1000*kmax)
+    K1 = ceil(4*(D+1)/zeta)
+    r, L0 = 2*K1+2, 100*(D+10)
+    d0 = 4*r*L0
+    u0 = 10*(K1+d0+1)
+    K = ceil(10*(D+K1+u0+10)/zeta)
+    R = 2*(K+20)
+    assert g % 2 and D == 4000*g
+    assert 4*K1+2*d0 < u0 and 2*(K+14) <= R
+    assert F(48, 100)*L0 - D > 0
+    assert 28*2*(g-1) == kmax and 2*zeta*kmax == F(2, 1000)
+    # (A.15) 两边移项后除以 g-1，再比较 r₀ 的系数。
+    assert F(g-4*D//g, 2)-2*1000 == F(g-20000, 2) > 0
+    # 对数点质量界在 t=1、k=kmax 处的松弛量及斜率。
+    slack = (1-2*zeta)-F(95, 100)
+    assert slack > 0 and slack-F(1, 100)-2*zeta*kmax > 0
+    assert F(1, 2)-F(95, 100) == -F(45, 100)
+    gap = 100*g-kmax-F(3, 100)
+    assert gap == 44*g+F(5597, 100) > 0
+    assert 2*C0*g-D == -2000*g
+    print("附录 A", "k_max", kmax, "碰撞指数余量", gap)
+
+
+def channel():
+    """引理 15.1 的单分量计算。每个通道各取一列，固定四个取值的坐标可重叠。"""
+    count = diags = 0
+    for n in range(4, 9):
+        N = 1 << n
+        for shift in (0, 1, 2):
+            # 固定 x 的位 0、1 与 y 的位 shift、shift+1。
+            R = n-2-shift
+            C = Counter()
+            D = Counter()
+            for x, y in product(range(N), repeat=2):
+                q = (x & y).bit_count() % 2
+                z = (x & 3, (y >> shift) & 3)
+                C[q, z] += 1
+                if x and y:
+                    D[q, z] += 1
+            keys = list(product(range(4), repeat=2))
+            for z in keys:
+                total = C[0, z] + C[1, z]
+                assert total == N*N//16
+                assert F(abs(C[0, z]-C[1, z]), total) in (0, F(1, 2**R))
+                count += 1
+            for q in range(2):
+                mass = sum(D[q, z] for z in keys)
+                assert mass == (N-1)*(N//2-1+q)
+                v = {z: F(D[q, z], mass) for z in keys}
+                tv = sum(abs(p-F(1, 16)) for p in v.values())/2
+                # 条件化再去掉零向量，与均匀分布的距离。
+                assert tv <= F(1, 2**R) + F(4, N)
+                for mask, target in [(1, F(1, 2)), (2, F(1, 2)), (3, F(1, 4))]:
+                    sign = {(a, b): (-1)**((a & b & mask).bit_count()) for a, b in keys}
+                    assert F(sum(sign.values()), 16) == target
+                    assert abs(sum(sign[z]*v[z] for z in keys)-target) <= 2*tv
+                    diags += 1
+    assert F(49, 100)**2-F(1, 100) > F(22, 100)
+    assert F(1, 10)/8/2 > F(1, 10**6)
+    print("固定通道取值", count, "去除零向量后的符号平均", diags)
+
+
+def cylinder():
+    """引理 B.2 在八个原子、三层前缀划分上的条件平均，包含零质量分块。"""
+    cases = 0
+    for weights in [(1,)*8, (1, 3, 2, 1, 4, 5, 1, 3), (2, 0, 0, 0, 1, 0, 0, 0)]:
+        def inner(x, y):
+            return sum(w*a*b for w, a, b in zip(weights, x, y))
+        for m in range(256):
+            f = [(m >> i) & 1 for i in range(8)]
+            prev = [0]*8
+            increments = []
+            for k in range(4):
+                cols = list(range(8))
+                for a in range(2**k):
+                    block = [i for i in range(8) if i >> (3-k) == a]
+                    w = sum(weights[i] for i in block)
+                    y = sum(weights[i]*f[i] for i in block)
+                    for i in block:
+                        cols[i] = F(y, w) if w else 0
+                    assert sum(cols[i]*weights[i] for i in block) == y
+                assert all(0 <= x <= 1 for x in cols)
+                diff = [x-y for x, y in zip(cols, prev)]
+                assert all(inner(diff, h) == 0 for h in increments)
+                increments.append(diff)
+                assert inner(cols, cols) <= inner(f, f)
+                prev = cols
+            assert sum(inner(x, x) for x in increments) == inner(f, f)
+            cases += 1
+    print("前缀条件平均", cases)
+
+
 if __name__ == "__main__":
     tree_points()
     hyperbolic()
@@ -613,4 +763,8 @@ if __name__ == "__main__":
     four_corner()
     projection_trace()
     status_checks()
+    channel()
+    cuts()
+    scales()
+    cylinder()
 
