@@ -1839,6 +1839,77 @@ def permanence_words(s):
     return s
 
 
+def verdiere_words(s):
+    """0297. Keep matrix and graph conditions, figure text and reference locators aligned."""
+    for en, zh in (
+        ("when ", "当 "), (" has the Strong Arnold Property", " 具有强阿诺德性质"),
+        (" candidate", " 为候选组"), (" conflict", " 冲突"), (" fails", " 不成立"),
+        (" have four cross holes and different colours", " 之间有四条交叉缺边且颜色不同"),
+        (" is a hole", " 是缺边"), (" all coincide", " 全都相同"),
+        ("as a whole diagonal block", "整个对角块为零"), ("as a whole group block", "整个组块为零"),
+        ("asymmetric tolerances", "非对称情形的容差"), ("entrywise", "逐项成立"),
+        ("entrywise strictly positive", "各项均严格为正"),
+        ("for every two retained units ", "对任意两个保留的单元 "),
+        ("group has a negative eigenvalue", "该组有负特征值"), ("if the nonzero ", "若非零的 "),
+        ("mixer parameters", "混合器参数"), ("omitted coordinates", "舍去的坐标"),
+        ("on every retained pair ", "对每个保留的配对 "), ("on retained pairs", "对保留的配对"),
+    ):
+        s = s.replace(r"\text{" + en + "}", r"\text{" + zh + "}")
+    for en, zh in (
+        (r"\text{ is well-signed for }G", r"\text{ 符合 }G\text{ 的符号条件}"),
+        (r"\mathrm{failure}", r"\text{失败}"),
+        (r"{\rm iid\ channels}", r"{\text{独立同分布的通道}}"),
+        (r"\hbox{by}", r"\hbox{替换成}"),
+        (r"\hbox{for every retained }", r"\hbox{对保留的每一对 }"),
+        (r"\hbox{on all of }\cX", r"\hbox{在整个 }\cX\hbox{ 上}"),
+        (r"{edge \(A\)}", r"{边 \(A\)}"), (r"{edge \(B\)}", r"{边 \(B\)}"),
+        ("cut edge $xy$", "割边 $xy$"), ("root labels absent at $y$", "$y$ 处缺失的根标号"),
+        ("at least $2q$ in total", "总共至少 $2q$ 个"), ("groups at $z$", "$z$ 处的组"),
+        ("absent at $x$", "在 $x$ 处不出现"),
+        ("First normalization", "第一次归一化"), ("coordinate pairs", "坐标对"),
+        ("Pair differences $R$", "配对之差 $R$"), ("pair sums $H$", "配对之和 $H$"),
+        ("have small trace", "迹很小"), ("Second normalization", "第二次归一化"),
+        ("within candidate groups", "在各候选组内"), ("Exact complements $Q_eL_e$", "精确补空间 $Q_eL_e$"),
+        ("$k_e$ extra directions", "$k_e$ 个额外方向"), ("orthogonal to $R_e$", "与 $R_e$ 正交"),
+        (r"one common\\tree bag", r"树上的\\同一个袋"),
+        (r"small cross Gram\\via $H$", r"由 $H$ 得较小的\\交叉格拉姆矩阵"),
+        ("pp.~572--574", "第~572--574 页"), ("p.~35", "第~35 页"),
+        (r"\S1.3 and Theorem~2.4", "第~1.3 节和定理~2.4"),
+        ("Section~2, equation~(11)", "第~2 节，式~(11)"),
+        ("Corollary~1.2", "推论~1.2"),
+    ):
+        s = s.replace(en, zh)
+    return hadwiger_words(s)
+
+
+def verdiere_paper(name, source, translation):
+    from limit_cycles import events
+    a = source = verdiere_words(source)
+    b = translation
+    if name == "main.tex":
+        def abstract(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+        a, b = abstract(a), abstract(b)
+    if TIKZ.search(a) or TIKZ.search(b):
+        def geometry(s):
+            return ["".join(t.split()) for t in TIKZ.findall(s)]
+        if geometry(a) != geometry(b):
+            raise ValueError("TikZ diagram geometry or labels differ")
+    first, second = paragraphs(a), paragraphs(b)
+    if [events(t) for t in first] != [events(t) for t in second]:
+        raise ValueError("Colin de Verdiere math, locator or order differs")
+    for mark in (r"\item", r"\emph{", r"\caption{", r"\input{", r"\paragraph{"):
+        if [t.count(mark) for t in first] != [t.count(mark) for t in second]:
+            raise ValueError("Colin de Verdiere paper prose structure differs")
+    if name == "sections/14-parameters.tex":
+        def cells(s):
+            for m in re.finditer(r"\\begin\{tabular\}(.+?)\\end\{tabular\}", s, re.S):
+                yield [[events(cell) for cell in row.split("&")] for row in m[1].split(r"\\")]
+        if list(cells(a)) != list(cells(b)):
+            raise ValueError("Parameter table cells differ")
+    return source
+
+
 def hadwiger_words(s):
     """0296. Translate prose embedded in math, locators and the four-hole diagram."""
     for en, zh in (
@@ -3171,6 +3242,13 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if ({"sections/matrix-trees.tex", "sections/matrix-rank.tex",
+             "sections/12b-asymmetric.tex", "sections/15-measures.tex"} <= en and name in en
+                and name != "preamble.tex"):
+            try:
+                a = verdiere_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if ({"sections/01-history.tex", "sections/03-frame-laws.tex",
              "sections/13-rare-overlap.tex", "sections/14-parameters.tex"} <= en and name in en
                 and name != "preamble.tex"):

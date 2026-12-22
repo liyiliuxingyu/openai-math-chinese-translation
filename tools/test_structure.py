@@ -1388,6 +1388,44 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class VerdiereMatrices(unittest.TestCase):
+    def test_admissible_matrix(self):
+        from structure import verdiere_paper as compare
+        en = r"\[ M\text{ is well-signed for }G,\quad n_-(M)=1,\quad M\text{ has the Strong Arnold Property} \]"
+        zh = r"\[ M\text{ 符合 }G\text{ 的符号条件},\quad n_-(M)=1,\quad M\text{ 具有强阿诺德性质} \]"
+        compare("sections/01-introduction.tex", en, zh)
+        for bad in (zh.replace("强", ""), zh.replace("n_-", "n_+"), zh.replace("G", "H")):
+            with self.assertRaises(ValueError):
+                compare("sections/01-introduction.tex", en, bad)
+
+    def test_cuts_and_labels(self):
+        from structure import verdiere_paper as compare
+        en = r"\begin{tikzpicture}\draw[dashed,thick] (4.85,-.9)--(4.85,2.4);\node at (4.85,-.92) {cut edge $xy$};\end{tikzpicture}"
+        zh = en.replace("cut edge", "割边")
+        compare("sections/matrix-trees.tex", en, zh)
+        for bad in (zh.replace("dashed", "solid"), zh.replace("xy", "yz"), zh.replace("割边", "边")):
+            with self.assertRaises(ValueError):
+                compare("sections/matrix-trees.tex", en, bad)
+
+    def test_first_gram(self):
+        from structure import verdiere_paper as compare
+        en = r"\[ A_s=I-B_s,\qquad B_s\ge0\ \text{entrywise} \]"
+        zh = en.replace("entrywise", "逐项成立")
+        compare("sections/matrix-rank.tex", en, zh)
+        for bad in (zh.replace("-", "+"), zh.replace("ge", "le"), zh.replace("逐项", "有时")):
+            with self.assertRaises(ValueError):
+                compare("sections/matrix-rank.tex", en, bad)
+
+    def test_section_equation(self):
+        from structure import verdiere_paper as compare
+        en = r"\citet[Section~2, equation~(11)]{CornectMartinezPedroza2025Tree}"
+        zh = r"\citet[第~2 节，式~(11)]{CornectMartinezPedroza2025Tree}"
+        compare("sections/matrix-trees.tex", en, zh)
+        for bad in (zh.replace("(11)", "(1)"), zh.replace("2 节", "3 节")):
+            with self.assertRaises(ValueError):
+                compare("sections/matrix-trees.tex", en, bad)
+
+
 class HadwigerBound(unittest.TestCase):
     def test_sources_bibliography(self):
         from pathlib import Path
