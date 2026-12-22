@@ -159,8 +159,9 @@
 | [0149](batches/0149.json) | [多项式的正则序列、图像丛的正幂与 Čech 微分](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 40 |
 | [0150](batches/0150.json) | [非负扭转的 Čech 复形、张量幂与拉回](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 50 |
 | [0151](batches/0151.json) | [张量幂的拉回、截面之比与射影嵌入](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 55 |
+| [0152](batches/0152.json) | [射影嵌入的坐标变换、指定闭族与预层](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 42 |
 
-已纳入 **6,771** 个文件，其中 4,776 个含中文译文，共译 **16,010** 处注释。另有 229,132 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **6,791** 个文件，其中 4,796 个含中文译文，共译 **16,052** 处注释。另有 229,112 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
@@ -310,6 +311,7 @@
 - 第 0149 批（2026-12-22）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 40 处译注。核对 6,731 份副本与上游 Git 对象，另核对 2704 份批次原件。15 项测试通过。新增本批 VariableRegularity、PositiveCycleHomology、RationalCommonDenominator、RationalKernelPoint、NaturalKernelPoint 作为常规编译目标。其余 15 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 PositiveTwist/CechDifferentialValues.lean 开始。
 - 第 0150 批（2026-12-22）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 50 处译注。核对 6,751 份副本与上游 Git 对象，另核对 2724 份批次原件。15 项测试通过。新增本批 DifferencePolynomial 作为常规编译目标。同时补入早前依赖已齐的 MixedPowerFiniteDifferences、IntegerMixedPowerDifferences。其余 19 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 Power/PullbackUnits.lean 开始。
 - 第 0151 批（2026-12-22）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 55 处译注。核对 6,771 份副本与上游 Git 对象，另核对 2744 份批次原件。15 项测试通过。新增本批 ScalingDescent 作为常规编译目标。其余 19 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 PowerEmbedding/LinearCoordinateChange.lean 开始。
+- 第 0152 批（2026-12-22）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 42 处译注。核对 6,791 份副本与上游 Git 对象，另核对 2764 份批次原件。15 项测试通过。新增本批 PresheafFiberSheaf、PresheafLocalizedRestriction、PresheafModuleBasisMaps、PresheafRestrictionTransport 作为常规编译目标。其余 16 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 PrimeBinomialDivisibility.lean 开始。
 
 ## 编译实测
 
@@ -442,6 +444,7 @@
 - [第 0148 批编译记录](validation/0148.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/51120592947/job/157864856238)。固定工具链下 477 个目标均通过。本批 DilationMonomial、EventualGrid、Homogenization、Reindex、DehomogenizationKernel、FirstDifference、IntegerMultiples、IntegerStep 首次编译通过。另补验早前的 EventualPolynomialScaling。本批其余 12 份未验证编译。按常规 CI 口径，第 0011–0148 批共 2684 份，476 份编译通过，2208 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0149 批编译记录](validation/0149.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/51126674869/job/157886190545)。固定工具链下 482 个目标均通过。本批 VariableRegularity、PositiveCycleHomology、RationalCommonDenominator、RationalKernelPoint、NaturalKernelPoint 首次编译通过。本批其余 15 份未验证编译。按常规 CI 口径，第 0011–0149 批共 2704 份，481 份编译通过，2223 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0150 批编译记录](validation/0150.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/51132309738/job/157905984695)。固定工具链下 485 个目标均通过。本批 DifferencePolynomial 首次编译通过。另补验早前的 MixedPowerFiniteDifferences、IntegerMixedPowerDifferences。本批其余 19 份未验证编译。按常规 CI 口径，第 0011–0150 批共 2724 份，484 份编译通过，2240 份未验证。另有 RootAlias 通过。未运行 Comparator。
+- [第 0151 批编译记录](validation/0151.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/51139385977/job/157930729772)。固定工具链下 486 个目标均通过。本批 ScalingDescent 首次编译通过。本批其余 19 份未验证编译。按常规 CI 口径，第 0011–0151 批共 2744 份，485 份编译通过，2259 份未验证。另有 RootAlias 通过。未运行 Comparator。
 
 ## 核对与接续
 
@@ -481,7 +484,7 @@ python3 batch.py extract --upstream /path/to/math --prefix OAI/ --limit 10 --out
 
 在生成的 JSON 中填写每条注释的 `zh`。保留换行、空行、Markdown 结构、标识符、数式、链接与原有署名。遇到公式、数字或文字与声明不符时，先核对相应 Lean 代码，并记录歧义。不要改动原文或添加占位译文。
 
-- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0151 批结束时共核对 366 处，按合并空白后的英文全文去重为 16 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
+- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0152 批结束时共核对 366 处，按合并空白后的英文全文去重为 16 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
 - `keep` 非空时原样保留。许可头与正文混排、嵌套注释等特殊情形需单独复核。
 - 只含记号或代码的注释可以把 `zh` 留空，并在 `reason` 中填“纯公式”“纯符号”或“纯代码”。有可译正文时必须填写译文。
 - 原文件没有注释时，保留空的注释数组。写入时逐字节复制该文件。
