@@ -1844,6 +1844,105 @@ def permanence_words(s):
     return s
 
 
+def ap_words(s):
+    """0300. Translate the qualifiers in the formulas and the three diagrams."""
+    s = s.replace(r"\text{active axes in layer }h",r"\text{第 }h\text{ 层中的活跃轴}")
+    s = s.replace(r"\text{bad at every }\varpi\mid d",r"\text{对每个 }\varpi\mid d\text{ 都坏}")
+    s = s.replace(r"\hbox{over }\Z/M\Z",r"\hbox{在 }\Z/M\Z\hbox{ 上}")
+    for x,y in (
+            (" fails the rank test", " 未通过秩检验"), (" for every ", " 对每个 "),
+            (" for some ", " 对某个 "), (" from below", " 为下界"),
+            (" squarefree", " 无平方因子"), (" such that", " 使得"),
+            (" warm bounded", " 受暖限额控制"),
+            ("all dimension forecasts", "所有维数的预测值"), ("allowed bound", "允许的界"),
+            ("ambient cubes", "环境空间中的立方体"), ("and a sufficient ", "以及一个足够大的 "),
+            ("complexity", "复杂度"), ("counts, caps, and coefficient masses", "数量、上限及系数质量"),
+            ("dedicated blocks ", "专用块 "), ("discarded pair", "被舍弃的对"),
+            ("enormous", "极大"), ("family size", "族的大小"), ("for every ", "对每个 "),
+            ("for every coefficient, including ", "对每个系数，包括 "),
+            ("for some integer ", "对某个整数 "), ("full rank and exponent", "满秩且指数"),
+            ("inactive", "非活跃"), ("into", "取值于"), ("moderate", "适中"),
+            ("logarithmic complexity and slice cost", "对数复杂度及切片代价"),
+            ("otherwise", "其他情形"), ("phase", "相位"),
+            ("positive fractions, scores, and errors", "正比例、得分及误差"),
+            ("pre requirements", "预先要求"), ("prescribed approximation errors", "指定的逼近误差"),
+            ("prescribed small error", "指定的小误差"), ("quantity", "量"),
+            ("retained ", "保留的 "), ("scale", "尺度"), ("score", "得分"),
+            ("slice,test", "切片，检验"), ("survival", "留存"),
+            ("terminal input mean", "末端输入的均值"),
+            ("there exists an allowed slice ", "存在允许的切片 "), ("warm log data", "暖对数数据"),
+            ("and", "和"), ("everywhere", "处处成立"), ("is injective", "是单射"),
+            ("on the no-bad set", "在无坏事件的集合上"), ("or", "或")):
+        for cmd in (r"\text", r"\hbox"):
+            s = s.replace(cmd+"{"+x+"}",cmd+"{"+y+"}")
+    for x,y in (
+            (r"Integer slots", "整数槽位"), (r"Residual coordinates", "余量坐标"),
+            (r"Prepare the cell\\", r"预处理单元\\"),
+            (r"rank cuts preserve the certificate\\", r"按秩切分，保留证书\\"),
+            (r"Descend along constrained paths\\", r"沿受约束路径下降\\"),
+            (r"reach terminal boxes\\", r"到达末端盒\\"),
+            (r"Apply the absolute increment\\", r"应用绝对增量\\"),
+            (r"obtain a quantitative score\\", r"得到定量得分\\"),
+            (r"Return through the layers\\", r"逐层返回\\"),
+            (r"passive and active replacement\\", r"被动替换与主动替换\\"),
+            (r"Extract a triangular cell\\", r"提取三角单元\\"),
+            (r"preserve the required losses\\", r"维持所需的损失界\\"),
+            (r"Close the budgets and iterate\\", r"封闭各项限额并迭代\\"),
+            (r"prove the density bound\\", r"证明密度界\\"),
+            (r"Proposition~\ref{ap:major:preparation}};", r"命题~\ref{ap:major:preparation}};"),
+            (r"Proposition~\ref{ap:scalar:forward}};", r"命题~\ref{ap:scalar:forward}};"),
+            (r"Lemma~\ref{ap:absolute}};", r"引理~\ref{ap:absolute}};"),
+            (r"Sections~\ref{ap:ascent} and~\ref{ap:active}};", r"第~\ref{ap:ascent} 节和第~\ref{ap:active} 节};"),
+            (r"Proposition~\ref{ap:macro:extraction}};", r"命题~\ref{ap:macro:extraction}};"),
+            (r"Section~\ref{ap:iteration}};", r"第~\ref{ap:iteration} 节};"),
+            (r"Warm data at $j$\\$p$, dimensions, higher-layer budgets",
+             r"第 $j$ 层的暖数据\\ $p$、维数及上层限额"),
+            (r"Bound for $Q'_j-Q_j$\\independent of $Q_{\le j}$",
+             r"$Q'_j-Q_j$ 的界\\不依赖于 $Q_{\le j}$"),
+            (r"Current width $Q_j$\\and forecast preparation losses",
+             r"当前宽度 $Q_j$\\及预测的预处理损失"),
+            (r"Cold and late budget $U_j$\\models, rank, path and side scales",
+             r"冷限额及后期限额 $U_j$\\模型、秩、路径及边长尺度"),
+            (r"Warm input at layer $j-1$\\higher data may now include $U_j$",
+             r"第 $j-1$ 层的暖输入\\上层数据现可包含 $U_j$")):
+        s = s.replace(x,y)
+
+    def locator(m):
+        t = m[1]
+        for x,y in (("Proposition", "命题"), ("Problem", "问题"), ("Theorem", "定理"),
+                    ("Lemma", "引理"), ("Appendix", "附录"), ("Corollary", "推论"), (" and ", " 和")):
+            t = t.replace(x,y)
+        t = re.sub(r"^Sections?~(.*)$", r"第~\1 节",t)
+        return r"\cite[" + t + "]"
+    return re.sub(r"\\cite\[([^]]+)\]", locator, s)
+
+
+def ap_paper(name, src, tr):
+    """Check ordered expressions, citation locators, headings, diagram labels and table cells."""
+    from limit_cycles import events
+    a = source = ap_words(src)
+    b = tr
+    if name == "main.tex":
+        def abstract(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+        a,b = abstract(a),abstract(b)
+    if [tokens(x) for x in TIKZ.findall(a)] != [tokens(x) for x in TIKZ.findall(b)]:
+        raise ValueError("Arithmetic progression diagram differs")
+    first, second = paragraphs(a), paragraphs(b)
+    if [events(t) for t in first] != [events(t) for t in second]:
+        raise ValueError("Arithmetic progression formula, reference or order differs")
+    for mark in (r"\item", r"\emph{", r"\caption{", r"\input{", r"\paragraph{", r"\footnote{"):
+        if [t.count(mark) for t in first] != [t.count(mark) for t in second]:
+            raise ValueError("Arithmetic progression prose structure differs")
+    for block in re.findall(r"\\begin\{tabular\}\{.*?\\toprule(.*?)\\bottomrule", b, re.S):
+        for line in re.split(r"\\\\(?:\[[^]]*\])?", block.strip()):
+            for cell in line.split("&"):
+                cell = MATH.sub("",cell)
+                if re.search(r"\b[A-Za-z]{4,}\s+[a-z]{3,}\b",cell):
+                    raise ValueError("Untranslated text in arithmetic progression table")
+    return source
+
+
 def euclidean_words(s):
     """0299. Translate the fixed qualifiers and labels while retaining their mathematical arguments."""
     for x, y in (
@@ -3357,7 +3456,12 @@ def compare(original, translated, *, pending=()):
     # No untranslated section may be present in the translated tree.
     # The command line used for publication never permits pending sections.
     for name in pending:
-        if name not in en or not name.startswith("sections/") or name in zh:
+        # 0300. Only numbered appendix files explicitly included by this driver
+        # can be left out of an in-progress copy. Figures and drivers are required.
+        appendix = ("foundations/foundations.tex" in en and "sections/00-introduction.tex" in en
+                    and re.fullmatch(r"foundations/\d\d-[a-z-]+\.tex",name)
+                    and name[:-4] in INPUT.findall(read(original / "foundations/foundations.tex")[0]))
+        if name not in en or name in zh or not (name.startswith("sections/") or appendix):
             raise ValueError(f"Invalid pending section {name}")
         src = read(original / name)[0]
         labels.extend(LABEL.findall(src))
@@ -3373,6 +3477,13 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if ({"sections/00-introduction.tex", "foundations/07-lifting.tex", "figures/proof-route.tex",
+             "foundations/figures/patch-coordinates.tex"} <= en
+                and (name == "main.tex" or name.startswith(("sections/", "figures/", "foundations/")))):
+            try:
+                a = ap_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if ({"sections/rigidity.tex", "sections/angular.tex",
              "figures/moser-placement.tex", "figures/exclusion-continuum.tex"} <= en
                 and (name == "main.tex" or name.startswith(("sections/", "figures/")))):
