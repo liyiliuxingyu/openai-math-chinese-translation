@@ -260,6 +260,35 @@ def status_checks():
     print("类方程实例", 8**2 * 16, "提升函数", sum(ranks.values()), "核维数分布", sorted(ranks.items()))
 
 
+def scales():
+    """用有理数复核附录 A 的部分系数与余量。不展开天文数量级的幂。"""
+    from fractions import Fraction as F
+    from math import ceil
+    C0, g = 1000, 10**9 + 1
+    D, kmax = 4*C0*g, 56*(g-1)
+    zeta = F(1, 1000*kmax)
+    K1 = ceil(4*(D+1)/zeta)
+    r, L0 = 2*K1+2, 100*(D+10)
+    d0 = 4*r*L0
+    u0 = 10*(K1+d0+1)
+    K = ceil(10*(D+K1+u0+10)/zeta)
+    R = 2*(K+20)
+    assert g % 2 and D == 4000*g
+    assert 4*K1+2*d0 < u0 and 2*(K+14) <= R
+    assert F(48, 100)*L0 - D > 0
+    assert 28*2*(g-1) == kmax and 2*zeta*kmax == F(2, 1000)
+    # (A.13) 两边移项后除以 g-1，再比较 r₀ 的系数。
+    assert F(g-4*D//g, 2)-2*1000 == F(g-20000, 2) > 0
+    # 对数点质量界在 t=1、k=kmax 处的松弛量及斜率。
+    slack = (1-2*zeta)-F(95, 100)
+    assert slack > 0 and slack-F(1, 100)-2*zeta*kmax > 0
+    assert F(1, 2)-F(95, 100) == -F(45, 100)
+    gap = 100*g-kmax-F(3, 100)
+    assert gap == 44*g+F(5597, 100) > 0
+    assert 2*C0*g-D == -2000*g
+    print("附录 A", "k_max", kmax, "碰撞指数余量", gap)
+
+
 if __name__ == "__main__":
     holes()
     cuts()
@@ -268,3 +297,4 @@ if __name__ == "__main__":
     list_sums()
     quadratic_bias()
     status_checks()
+    scales()
