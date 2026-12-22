@@ -1388,6 +1388,42 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class ListColoring(unittest.TestCase):
+    def test_eligible_set(self):
+        from structure import list_coloring_paper as compare
+        en = r"\[ \sum_{v\in I}w(v)\le 1\text{ for every stable set }I \]"
+        zh = en.replace(" for every stable set ", " 对每个稳定集 ")
+        compare("sections/02-preliminaries.tex", en, zh)
+        for bad in (zh.replace("每个", "某个"), zh.replace("le", "ge"), zh.replace("w(v)", "w(I)")):
+            with self.assertRaises(ValueError):
+                compare("sections/02-preliminaries.tex", en, bad)
+
+    def test_drawing_keys(self):
+        from structure import tikz_prose
+        src = r"\draw[rounded corners,fill=blue] (b2.south west)--(j12.north east);"
+        self.assertEqual(tikz_prose(src), r"\draw[rounded-corners,fill=blue] (b2.southwest)--(j12.northeast);")
+        label = r"\node at (1,0) {north east and rounded corners};"
+        self.assertEqual(tikz_prose(label), label)
+
+    def test_two_paths(self):
+        from structure import list_coloring_paper as compare
+        en = r"\begin{tikzpicture}\node at (4.5,4.45) {\(\mathcal Q_1\): two paths per start};\end{tikzpicture}"
+        zh = en.replace(": two paths per start", "，每个起点两条路")
+        compare("figures/separability.tex", en, zh)
+        for bad in (zh.replace("两", "三"), zh.replace("Q_1", "Q_2"), zh.replace("4.45", "4.35")):
+            with self.assertRaises(ValueError):
+                compare("figures/separability.tex", en, bad)
+
+    def test_routing_locators(self):
+        from structure import list_coloring_paper as compare
+        en = r"\cite[Definition~2.4 and Lemmas~2.5--2.6]{Postle2020}"
+        zh = r"\cite[定义~2.4 和引理~2.5--2.6]{Postle2020}"
+        compare("sections/06-routing.tex", en, zh)
+        for bad in (zh.replace("引理", "定理"), zh.replace("2.5", "2.6"), zh.replace("2020", "2021")):
+            with self.assertRaises(ValueError):
+                compare("sections/06-routing.tex", en, bad)
+
+
 class VerdiereMatrices(unittest.TestCase):
     def test_admissible_matrix(self):
         from structure import verdiere_paper as compare
