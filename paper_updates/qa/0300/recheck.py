@@ -628,6 +628,103 @@ def counting():
           "次槽位代换和",crt,"组局部化的取整余量。")
 
 
+def scalar():
+    """附录 E。单素数收缩、截断投影和分支深度递推的低维算例。"""
+    tests = 0
+    for l,q in [(2,2),(2,4),(2,8),(3,3),(3,9),(5,5)]:
+        for k in range(1,4):
+            f = [q*i**k-sum(t**k for t in range(q)) for i in range(q)]
+            assert sum(f)==0
+            norm = sum(x**2 for x in f)
+            out = sum(sum(f[(x+a*u+b*v)%q] for u,v in product(range(q),repeat=2))**2
+                      for x,a,b in product(range(q),repeat=3))
+            # 除以 q^3 和 q^4 得输出的平方范数，输入的平方范数为 norm/q。
+            assert out*l*l<=norm*q**6
+            if l==q:
+                assert out*l*l==norm*q**6
+            tests += 1
+    # 五个二元坐标的坐标和为偶数的均匀分布，只在最高层有别于均匀乘积测度。
+    X = list(product(range(2),repeat=5))
+    idx = range(32)
+    nu = [2*(sum(x)%2==0) for x in X]
+    def chi(s,x):
+        return (-1)**sum(z for j,z in enumerate(x) if s&(1<<j))
+    basis = [[chi(s,x) for x in X] for s in idx]
+    def mean(x,y):
+        return F(sum(a*b for a,b in zip(x,y)),32)
+    assert all(mean(nu,basis[s])==int(s in (0,31)) for s in idx)
+    assert 0 in nu and max(nu)==2
+    for j in range(17):
+        f = [(j*i+3*i*i+1)%13 for i in idx]
+        h = [v*w for v,w in zip(f,nu)]
+        co = [mean(h,b) for b in basis]
+        assert sum(v*v for v in co)==mean(h,h)
+        cut = [s for s in idx if s.bit_count()<=2]
+        P = [sum(co[s]*basis[s][i] for s in cut) for i in idx]
+        A = sum(co[s]**2 for s in cut)
+        assert A==mean(P,P)==mean(h,P)==mean(nu,[v*v for v in P])
+        assert A<=2*max(f)*mean(nu,f)
+    depth = 0
+    for d in range(17):
+        N = 0
+        for j in range(1,9):
+            N = d+(d+1)*N
+            assert N==(d+1)**j-1
+            depth += 1
+    print("附录 E 复算",tests,"组单素数收缩、17 组二次截断投影与",depth,"步事件数递推。")
+
+
+def sampling():
+    """附录 F。抽象密度与实际归一化、布尔余式和混合差分的有限算例。"""
+    from itertools import combinations_with_replacement
+    from math import factorial,prod,comb
+    totals = 0
+    by_order = 0
+    for q,h in product(range(1,5),repeat=2):
+        # 齐次坐标为 a0, a1, ..., aq, z。用 a_i^2=a0*a_i 和 z=0 取余。
+        points = [(1,)+w+(0,) for w in product(range(2),repeat=q)]
+        normal = {}
+        for mon in combinations_with_replacement(range(q+2),h):
+            values = tuple(prod(x[i] for i in mon) for x in points)
+            if q+1 in mon:
+                assert not any(values)
+            else:
+                S = tuple(sorted(set(mon)-{0}))
+                reduced = (0,)*(h-len(S))+S
+                assert values==tuple(prod(x[i] for i in reduced) for x in points)
+                normal[S] = values
+            totals += 1
+        # 按子集包含关系取出一个单位下三角子矩阵。
+        sets = sorted(normal,key=lambda x:(len(x),x))
+        for j,S in enumerate(sets):
+            row = points.index((1,)+tuple(int(i in S) for i in range(1,q+1))+(0,))
+            assert normal[S][row]==1 and all(not normal[T][row] for T in sets[j+1:])
+        assert len(sets)==sum(comb(q,i) for i in range(min(q,h)+1))
+        by_order += 1
+    # h 次多项式的 h 重差分只留下首项，差分间距允许为负或零。
+    checks = 0
+    for h in range(1,5):
+        for v in range(-2,3):
+            for steps in product(range(-2,3),repeat=h):
+                def value(e):
+                    y = v+sum(a*b for a,b in zip(e,steps))
+                    return 3*y**h+sum((j+1)*y**j for j in range(h))
+                out = sum((-1)**(h-sum(e))*value(e) for e in product(range(2),repeat=h))
+                assert out==factorial(h)*3*prod(steps)
+                checks += 1
+    # 有限模型的均匀参照分布与非均匀推前分布不同。用正密度作倾斜变换。
+    norm = 0
+    for N in range(2,18):
+        D = [F(2*i,N+1) for i in range(1,N+1)]
+        rho = [w/N for w in D]
+        assert sum(D)==N and sum(rho)==1
+        Z = sum(a*b for a,b in zip(D,rho))
+        assert Z>1 and sum(a*b/Z for a,b in zip(D,rho))==1
+        norm += 1
+    print("附录 F 核对",totals,"个单项式、",by_order,"组余式基、",checks,
+          "组混合差分和",norm,"个倾斜分布的归一化常数。")
+
+
 if __name__ == "__main__":
     dyadic()
     patches()
@@ -642,4 +739,6 @@ if __name__ == "__main__":
     symbols()
     shift()
     counting()
+    scalar()
+    sampling()
 
