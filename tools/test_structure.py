@@ -1388,6 +1388,44 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class TranslationalTile(unittest.TestCase):
+    def test_word_conditions(self):
+        from structure import tiling_paper as compare
+        en = r"\[p\mid x\text{ and }p^2\nmid x\quad\text{in }\Fp\]"
+        zh = r"\[p\mid x\text{ 且 }p^2\nmid x\quad\text{在 }\Fp\text{ 中}\]"
+        compare("sections/02-word-rule.tex", en, zh)
+        for bad in (zh.replace("且", "或"), zh.replace(r"\nmid", r"\mid"), zh.replace("^2", "^3")):
+            with self.assertRaises(ValueError):
+                compare("sections/02-word-rule.tex", en, bad)
+
+    def test_locators(self):
+        from structure import tiling_paper as compare
+        en = r"\citet[Theorem~4.7, Lemma~4.8, and Section~4.2]{GTUndecidable}"
+        zh = r"\citet[定理~4.7、引理~4.8及第~4.2 节]{GTUndecidable}"
+        compare("sections/02-word-rule.tex", en, zh)
+        for bad in (zh.replace("引理", "定理"), zh.replace("4.8", "4.9"), zh.replace("4.2", "4.3")):
+            with self.assertRaises(ValueError):
+                compare("sections/02-word-rule.tex", en, bad)
+
+    def test_assembly(self):
+        from structure import tiling_paper as compare
+        en = r"\begin{tikzpicture}\node at (1,2) {construct a solution, then a tiling};\end{tikzpicture}"
+        zh = en.replace("construct a solution, then a tiling", "先构造解，再构造铺砌")
+        compare("figures/proof-route.tex", en, zh)
+        for bad in (zh.replace("解", "反例"), zh.replace("(1,2)", "(2,1)")):
+            with self.assertRaises(ValueError):
+                compare("figures/proof-route.tex", en, bad)
+
+    def test_seed_labels(self):
+        from structure import tiling_paper as compare
+        en = r"\begin{tabular}{llll}Region & Inactive seeds & Label space & Number of copies\\$S_0$ & $\eta_1,\eta_2$ & $\Zmod2\times\Zmod3$ & $(D-7)/6$\\\end{tabular}"
+        zh = en.replace("Region & Inactive seeds & Label space & Number of copies", "区域 & 非活动种子 & 标号空间 & 副本数")
+        compare("sections/05-common-solution.tex", en, zh)
+        for bad in (zh.replace("非", ""), zh.replace("D-7", "D+7"), zh.replace("eta_2", "eta_1")):
+            with self.assertRaises(ValueError):
+                compare("sections/05-common-solution.tex", en, bad)
+
+
 class TripleMixing(unittest.TestCase):
     def test_refinement_and_role(self):
         from structure import triple_mixing as compare

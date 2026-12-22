@@ -1839,6 +1839,69 @@ def permanence_words(s):
     return s
 
 
+def tiling_words(s):
+    """0294. Keep conditions, seed counts and the two constructions in order."""
+    for en, zh in (
+        (" and ", " 且 "), (" for every ", " 对每个 "), ("for every ", "对每个 "),
+        ("there exist ", "存在 "), (" with ", " 满足 "), ("whenever ", "只要 "),
+        ("or", "或"), (" uniform in ", " 均匀分布于 "),
+    ):
+        s = s.replace(r"\text{" + en + "}", r"\text{" + zh + "}")
+    for token in (r"\Fp", r"\Zmod{r_i^2}", r"\Zmod{a_i}", r"\Zmod{b_i}", r"\Zmod{a_{i'}}"):
+        s = s.replace(r"\text{in }" + token, r"\text{在 }" + token + r"\text{ 中}")
+    s = s.replace(r"\text{on }P_i", r"\text{在 }P_i\text{ 上}")
+    s = s.replace("Region & Inactive seeds & Label space & Number of copies",
+                  "区域 & 非活动种子 & 标号空间 & 副本数")
+
+    def locator(m):
+        x = m[2].replace("proof of Theorem~2", "定理~2 的证明")
+        x = re.sub(r"Sections?~([\d.]+(?:--[\d.]+)?)", r"第~\1 节", x)
+        for a, b in (("Theorems~", "定理~"), ("Theorem~", "定理~"),
+                     ("Lemma~", "引理~"), ("Definition~", "定义~"),
+                     ("Corollary~", "推论~"), ("p.~346", "第~346 页"),
+                     (", and ", "及"), (", ", "、"), (" and~", "和~"), (" and ", "和")):
+            x = x.replace(a, b)
+        return m[1] + x + "]"
+    s = re.sub(r"(\\cite[pt]\[)([^]]+)\]", locator, s)
+    for en, zh in (
+        (r"Word arrays\\with nonconstant\\columns", r"各列都不是\\常值列的词数组"),
+        (r"Common solution\\in $\Z^2\times V$\\$V$ cyclic", r"公共解\\位于 $\Z^2\times V$\\$V$ 为循环群"),
+        (r"One tile $F$\\in $\Z^2\times\Zmod Q$", r"一个铺砌块 $F$\\位于 $\Z^2\times\Zmod Q$"),
+        (r"One finite tile $T$\\and its thickening", r"有限铺砌块 $T$\\及其加厚集"),
+        ("construct a solution, then a tiling", "先构造解，再构造铺砌"),
+        ("a fully periodic tiling would give a forbidden vertical period",
+         "完全周期铺砌将产生一个不允许出现的竖直周期"),
+    ):
+        s = s.replace(en, zh)
+    return s
+
+
+def tiling_paper(name, source, translation):
+    from limit_cycles import events
+    a = source = tiling_words(source)
+    b = translation
+    if name == "paper.tex":
+        def intro(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\input{sections/01-introduction}")].replace(
+                r"\tableofcontents", "").replace(r"\clearpage", "")
+        a, b = intro(a), intro(b)
+    if name.startswith("figures/"):
+        def geometry(s):
+            return ["".join(t.split()) for t in TIKZ.findall(s)]
+        if geometry(a) != geometry(b):
+            raise ValueError("Tiling diagram text or geometry differs")
+    first, second = paragraphs(a), paragraphs(b)
+    if [events(t) for t in first] != [events(t) for t in second]:
+        raise ValueError("Tiling paper math, locator or order differs")
+    for mark in (r"\item", r"\emph{", r"\caption{", r"\input{"):
+        if [t.count(mark) for t in first] != [t.count(mark) for t in second]:
+            raise ValueError("Tiling paper prose structure differs")
+    tab = re.compile(r"\\begin\{tabular\}.*?\\end\{tabular\}", re.S)
+    if ["".join(t.split()) for t in tab.findall(a)] != ["".join(t.split()) for t in tab.findall(b)]:
+        raise ValueError("Tiling seeds table differs")
+    return source
+
+
 def triple_mixing_words(s):
     """0293. Translate role and partition conditions, figure text and table headers."""
     for en, zh in (
@@ -2981,6 +3044,12 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if ({"sections/02-word-rule.tex", "sections/07-three-dimensions.tex",
+             "figures/proof-route.tex", "figures/rigidity.tex"} <= en and name in en):
+            try:
+                a = tiling_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if ({"sections/ergodic.tex", "sections/rows.tex", "sections/localization.tex",
              "figures/row-chronology.tex", "figures/frozen-depths.tex"} <= en and name in en):
             try:

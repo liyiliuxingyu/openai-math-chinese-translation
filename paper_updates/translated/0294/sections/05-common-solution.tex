@@ -1,0 +1,270 @@
+\section{铺砌方程的一个公共解}
+\label{sec:model}
+
+现在构造一个满足 \cref{sec:encoding,sec:activation} 中所有方程的函数图像。
+每个普通通道的编码输出将恰好激活符号 $f(L_i(x))$，见 \cref{word:model}。
+高位坐标将记录带标号的块内的位置。再对水平剩余类的集合 $S$ 作一次标号，就能让两个种子检验使用同一个公共输出 $z$。
+
+\subsection{带标号的块及其逆映射}
+
+对每个通道 $i$ 和数位 $j\in J_i$，固定 $\Zmod{r_{ij}}$ 的一个划分，
+使各子集的大小为 $a_i$ 或 $b_i$，这里使用 $r_{ij}$ 的非负整数组合表示，
+见 \cref{sec:encoding}。对于每个大小为 $d\in\{a_i,b_i\}$ 的子集，
+用 $\Zmod d$ 对其中各点作一一对应的标号。
+在 $K_i=\prod_{j'\in J_i}\Zmod{r_{ij'}}$ 中其余数位的每种取值下，都照搬这个划分和这些标号。
+于是得到一个划分 $\mathcal B_{i,j}$，把 $K_i$ 划分成带标号的块。每个块固定了除 $j$ 以外的所有数位；
+点的标号记录它在该块的第 $j$ 个数位所对应的子集中的位置。这些块都是不构成子群的子集，其标号也不必保持 $K_i$ 中的加法。
+
+定义映射 $C_{i,j}:K_i\to P_i$，并对每个整数 $t$ 定义置换 $T_{i,j}(t)$，
+其作用的集合为 $K_i$。具体地说，若 $k_i$ 的标号为 $y$，所在块的大小为 $d$，则置
+\[
+ C_{i,j}(k_i)=
+ \begin{cases}
+ (y,0),&d=a_i,\\
+ (0,y),&d=b_i.
+ \end{cases}
+\]
+ 置换 $T_{i,j}(t)$ 将这个点送到同一块内标号为 $y+t$ 的点，加法在 $\Zmod d$ 中进行。
+映射 $C_{i,j}$ 与除 $j$ 以外的所有数位无关，因为对其他数位的各个取值，都原样复制了相同的划分和标号。
+它确实依赖于 $j$：每个块都至少有两个位置的编码输出不同。
+
+之所以在 \cref{act:fibre-orderings} 中引入纤维上的排序，原因就在下面的逆映射计算中。
+
+\begin{lemma}[块上的逆映射]
+\label{model:block-inverse}
+ 固定 $i,j$、目标水平坐标 $x_1\in\Z$ 及目标低位坐标 $k_i\in K_i$。
+对每个 $(l,\delta)\in K_i\times\Delta_i$，选取整数 $h_1(l,\delta)$ 满足
+\[
+ h_1(l,\delta)\equiv l\pmod{r_i},\qquad
+ h_1(l,\delta)\equiv\rho^a(\delta)\pmod{a_i},\qquad
+ h_1(l,\delta)\equiv\rho^b(\delta)\pmod{b_i}.
+\]
+ 则映射
+\begin{equation}\label{model:block-map}
+ (l,\delta)\longmapsto
+ \left(
+ C_{i,j}(k_i-l)+e_\delta,
+ T_{i,j}\bigl(x_1-h_1(l,\delta)\bigr)(k_i-l)
+ \right)
+\end{equation}
+ 是从 $K_i\times\Delta_i$ 到 $P_i\times K_i$ 的双射。
+\end{lemma}
+
+\begin{proof}
+ 固定一个目标 $((\alpha^*,\xi^*),\beta_i^*)$。
+点 $\beta_i^*$ 确定一个块 $B\in\mathcal B_{i,j}$ 及它在其中的标号 $q$。
+因为每个 $T_{i,j}(t)$ 都保持其所在的块，所以对任一原像，相应的源点 $k_i'=k_i-l$ 必须属于 $B$。
+
+先设 $B$ 的大小为 $a_i$。按以下两个条件选取 $\delta$：
+\begin{equation}\label{model:a-inverse}
+ \begin{aligned}
+ e_\delta^b&=\xi^* &&\text{在 }\Zmod{b_i}\text{ 中},\\
+ e_\delta^a+\rho^a(\delta)&=\alpha^*+x_1-q
+       &&\text{在 }\Zmod{a_i}\text{ 中}.
+ \end{aligned}
+\end{equation}
+ 由第一种纤维排序可知，选取是唯一的。置 $y=\alpha^*-e_\delta^a$，
+取 $k_i'$ 为 $B$ 中标号为 $y$ 的唯一一点，并置 $l=k_i-k_i'$。
+这时式~\eqref{model:block-map} 中的编码输出为 $(\alpha^*,\xi^*)$。高位输出的标号为
+\[
+ y+x_1-h_1(l,\delta)
+ =\alpha^*+x_1-
+   \bigl(e_\delta^a+\rho^a(\delta)\bigr)
+ =q
+ \quad\text{在 }\Zmod{a_i}\text{ 中},
+\]
+ 因而这个输出就是 $\beta_i^*$。反之，这两个目标坐标也迫使我们恰好这样选取 $\delta,y,k_i'$ 和 $l$。
+
+若 $B$ 的大小为 $b_i$，则用第二种纤维排序选取唯一的 $\delta$，使其满足
+\begin{equation}\label{model:b-inverse}
+ \begin{aligned}
+ e_\delta^a&=\alpha^* &&\text{在 }\Zmod{a_i}\text{ 中},\\
+ e_\delta^b+\rho^b(\delta)&=\xi^*+x_1-q
+       &&\text{在 }\Zmod{b_i}\text{ 中}.
+ \end{aligned}
+\end{equation}
+ 现在由 $y=\xi^*-e_\delta^b$ 确定 $k_i'$ 在 $B$ 中的位置，仍有 $l=k_i-k_i'$。
+高位标号为 $\xi^*+x_1-(e_\delta^b+\rho^b(\delta))=q$，
+其中等式在 $\Zmod{b_i}$ 中成立。这些选取既必要又充分，两种情形下的双射性均得证。
+\end{proof}
+
+对普通通道 $i$，置 $j_i(x)=f(L_i(x))$ 并定义
+\begin{equation}\label{model:ordinary-outputs}
+ c_i(x,k)=C_{i,j_i(x)}(k_i),\qquad
+ \beta_i(x,k)=T_{i,j_i(x)}(x_1)k_i.
+\end{equation}
+ 于是其活动集恰好为 $\{j_i(x)\}$，且 $c_i$ 按要求只依赖于 $(L_i(x),k_i)$。
+
+在这个通道的激活检验中固定目标基点 $(x,k)$。每一批都满足 $h\in\Z u_i$，
+所以其源点 $x'=x-h$ 满足 $L_i(x')=L_i(x)$。因此所有这些源点都使用同一个块划分。
+它们的低位坐标为 $k_i'=k_i-l$，高位输出为 $T_{i,j_i(x)}(x_1-h_1)k_i'$。
+由剪切变换式~\eqref{enc:shear}，当这一批把 $h_1$ 加到 $v_i$ 上时，这个高位输出保持不变。
+因此各批的 $(c_i,\beta_i)$ 值恰由式~\eqref{model:block-map} 给出。
+由 \cref{model:block-inverse,act:fibre-criterion}，普通通道的激活方程成立。
+其自由变化的 $z$ 坐标对接下来要定义的公共输出不施加任何条件。
+
+\subsection{种子区域与单个公共输出}
+
+选取互不相交的子集 $S_{\eta_1},S_{\eta_2}\subset S$，使得
+\begin{equation}\label{model:seed-regions}
+ \begin{gathered}
+ \abs{S_{\eta_1}}=3,\qquad \abs{S_{\eta_2}}=4,\\
+ S_{\eta_t}\subset
+ \{(s_1,s_2)\in S:s_1\equiv0,\ s_2\equiv t\pmod p\}
+ \qquad(t=1,2).
+ \end{gathered}
+\end{equation}
+ 所指定的两个剩余类中各有 $p^2$ 个点，故可以作出上述选取。
+记 $S_0=S\setminus(S_{\eta_1}\cup S_{\eta_2})$。
+由于 $p>200$ 是素数，$D=p^4\equiv1\pmod6$，因此 $\abs{S_0}=D-7$ 能被 $6$ 整除。
+回顾 $a_{\eta_1}=2$ 且 $a_{\eta_2}=3$。
+
+\needspace{9\baselineskip}按下表将三个区域分别划分为若干标号空间。
+标号空间只是配备了表中所示双射的一个子集；这里的陈述并不涉及 $S$ 的子群。
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+区域 & 非活动种子 & 标号空间 & 副本数\\
+\midrule
+$S_{\eta_1}$ & $\eta_2$ & $\Zmod3$ & $1$\\
+$S_{\eta_2}$ & $\eta_1$ & $\Zmod2$ & $2$\\
+$S_0$ & $\eta_1,\eta_2$ & $\Zmod2\times\Zmod3$ & $(D-7)/6$\\
+\bottomrule
+\end{tabular}
+\end{center}
+ 对于种子 $i$，若它在 $s$ 处不活动，就将它的标号坐标记作 $y_i(s)\in\Zmod{a_i}$。
+于是，$S$ 中的点由所在区域、该区域中的具体标号空间副本以及它的非活动种子标号确定。
+
+对 $t\in\Z$，定义置换 $R(t)$，它作用于 $S$，保持每个标号空间不变，并把 $t$ 加到其中的每个标号坐标上。
+特别地，$R(t)$ 保持三个区域不变，其逆为 $R(-t)$。固定任意双射 $\lambda:S\to\Zmod D$，置
+\begin{equation}\label{model:shared-output}
+ z(x,k)=\lambda\bigl(R(x_1)s(x)\bigr).
+\end{equation}
+ 对 $\lambda$ 和 $R(t)$ 均不要求它是同态。集合 $S$ 仅用作这个循环输出坐标的取值的指标集。
+
+对种子 $i$，其数位集为单点集 $\{*\}$。将 $C_{i,*}$ 和 $T_{i,*}$ 分别简记为 $C_i$ 和 $T_i$。定义
+\begin{equation}\label{model:seed-outputs}
+ (c_i(x,k),\beta_i(x,k))=
+ \begin{cases}
+ \bigl(C_i(k_i),T_i(x_1)k_i\bigr),&s(x)\in S_i,\\
+ \bigl((y_i(s(x)),0),k_i\bigr),&s(x)\notin S_i.
+ \end{cases}
+\end{equation}
+ 编码输出仅依赖于 $(s(x),k_i)$，符合式~\eqref{enc:dependence} 的要求。
+它唯一的数位恰在 $s(x)\in S_i$ 时是活动的。
+
+\subsection{各个种子检验的逆映射}
+
+我们用式~\eqref{model:shared-output} 和式~\eqref{model:seed-outputs} 定义的同一组函数验证两个种子方程。
+固定种子 $i$，用 $i'$ 表示另一个种子，并固定目标基点 $(x,k)$。
+以 $(l,\delta,\tau)$ 为指标的批次的偏移量 $h=h(l,\delta,\tau)$ 是预先确定的。其源点满足
+\[
+ x'=x-h,\qquad s'=s(x')=s(x)-\tau,\qquad k_i'=k_i-l.
+\]
+ 除了 \cref{model:block-inverse} 所用的同余式之外，种子偏移量还满足
+\begin{equation}\label{model:other-seed-congruence}
+ h_1\equiv0\pmod{a_{i'}}.
+\end{equation}
+ 对每个目标
+\[
+ \bigl(c_i^*,\beta_i^*,z^*\bigr)
+ \in P_i\times K_i\times\Zmod D,
+ \qquad c_i^*=(\alpha^*,\xi^*).
+\]
+ 我们将恢复唯一的一个批次。由 \cref{act:fibre-criterion}，这正是所要求的铺砌性质。
+置 $s''=\lambda^{-1}(z^*)$。因为 $R(x_1')$ 保持每个标号空间不变，
+点 $s'$ 和 $s''$ 必须位于同一区域中标号空间的同一个副本内。
+
+\paragraph{种子在源点处活动。} 假设 $s''\in S_i$。在这个区域中，唯一的标号坐标属于另一个种子 $i'$。
+由式~\eqref{model:other-seed-congruence} 得
+\[
+ y_{i'}(s'')=y_{i'}(s')+x_1-h_1
+            =y_{i'}(s')+x_1
+ \quad\text{在 }\Zmod{a_{i'}}\text{ 中}.
+\]
+ 因此，$s'$ 由 $s''$ 唯一确定：保持其所属的标号空间副本不变，并从标号中减去 $x_1$。等价地，
+在这个区域内有 $s'=R(-x_1)s''$。现在我们知道了 $\tau=s(x)-s'$。对这个固定的 $\tau$，
+将 \cref{model:block-inverse} 应用于偏移量 $h_1(l,\delta,\tau)$ 和固定的种子划分。
+用相应的公式，即式~\eqref{model:a-inverse} 或式~\eqref{model:b-inverse}，
+恢复 $\delta$；随后源点的标号确定 $k_i'$ 和 $l$。所得源点具有指定的 $s'$，
+并将它的 $z$ 坐标送到 $z^*$。所以这种情形下每个目标都恰有一个原像。
+
+\paragraph{种子在源点处不活动。} 假设 $s''\notin S_i$，令 $q=y_i(s'')$。
+源点的高位坐标等于它的低位坐标，所以必有
+\[
+ k_i'=\beta_i^*,\qquad l=k_i-\beta_i^*.
+\]
+ 目标的编码输出以及轮换后的 $i$ 标号给出条件
+\[
+ e_\delta^b=\xi^*,\qquad
+ y_i(s')=\alpha^*-e_\delta^a,\qquad
+ q=y_i(s')+x_1-\rho^a(\delta).
+\]
+ 因此，$\delta$ 是满足式~\eqref{model:a-inverse} 的唯一指标。
+这些等式进而确定了源点的标号 $y_i(s')$。如果另一个种子在这个区域中也不活动，那么它在源点的标号唯一地由下式确定：
+\[
+ y_{i'}(s')=y_{i'}(s'')-x_1
+ \quad\text{在 }\Zmod{a_{i'}}\text{ 中},
+\]
+ 这里用到了式~\eqref{model:other-seed-congruence}。若另一个种子活动，
+则没有第二个标号需要恢复。在已知标号空间副本的情况下，这些标号唯一确定 $s'$，
+随后 $\tau=s(x)-s'$ 确定余下的批次指标。这样恢复的批次的偏移量满足计算中用到的所有同余式，
+所以它恰好产生所需的目标。恢复过程只用到 $h_1$ 的指定剩余类，
+故以恢复所得的 $(l,\delta,\tau)$ 为指标的偏移量在标号上的作用恰好就是用来确定这些指标的作用。
+这里不依赖于后来对整数提升的选取。每一步恢复都是必要的，这就证明了唯一性。
+
+特别要指出的是，在 $S_0$ 上，两个标号都在同一个标号空间中恢复。在对 $i$ 的检验中，这两个标号经正向映射所得的值为
+\[
+ \begin{aligned}
+ y_i(s'')&=\alpha^*+x_1-
+                  \bigl(e_\delta^a+\rho^a(\delta)\bigr),\\
+ y_{i'}(s'')&=y_{i'}(s')+x_1.
+ \end{aligned}
+\]
+ 第一行利用纤维排序选出 $\delta$，再确定 $y_i(s')$；第二行直接确定 $y_{i'}(s')$。
+将 $i$ 与 $i'$ 互换，就用完全相同的共用输出 $z$ 证明了另一个种子方程。对于一个目标，
+每个方程各有唯一的批次能给出该目标的表示；并不要求这两个批次相同。
+
+\subsection{所有方程的相容性}
+
+由式~\eqref{model:ordinary-outputs}、\eqref{model:shared-output} 和 \eqref{model:seed-outputs} 的定义，
+对于每个通道，在每个基点都指定了 $c_i(x,k)$、$\beta_i(x,k)$ 以及 $z(x,k)$，
+这里基点记作 $(x,k)$。由式~\eqref{enc:shear}，
+每个选定的 $\beta_i$ 都确定唯一的 $v_i\in\Zmod{r_i^2}$，其低位坐标为 $k_i$。
+对所有 $(x,k)$ 取这些点，就定义了同一个集合 $A\subset G$，
+它满足函数图像方程 $A\oplus H_0=G$。
+
+逆映射的计算对每个整数 $x_1$ 都成立，包括负整数，因为所有轮换都使用相应有限标号群中的加法。
+这些计算只用到了 $h_1$ 的上述剩余类，以及种子检验中的 $s(h)=\tau$ 和普通通道检验中的 $L_i(h)=0$。
+因此对中国剩余定理给出的提升，无论怎样作容许的选取，包括为了区分不同批次而作的选取，验证过程都是一样的。
+实际整数 $x_1$ 出现在高位输出及 $z$ 中，并不会带来额外的约束：
+依赖性方程 \eqref{enc:dependence} 只限制编码输出 $c_i$，不限制 $\beta_i$ 或 $z$。
+编码输出恰好满足规定的依赖条件，而且刚才已在这同一个函数图像上核对了所有激活方程。
+
+还须验证排除方程。在每个 $x$ 处，唯一的活动普通词是
+\[
+ \bigl(f(L_0(x)),\ldots,f(L_{N-1}(x))\bigr),
+\]
+ 由 \cref{word:model}，它是容许的。因此，不可能有一个禁用的普通词的全部标号都活动。
+若种子 $\eta_t$ 在 $x$ 处活动，
+则由式~\eqref{model:seed-regions} 得 $L_n(x)\equiv t\pmod p$，
+其中 $n$ 为任意普通通道。因为 $t\in\{1,2\}$ 模 $p$ 非零，所以 $f(L_n(x))=t$。
+于是被禁止的种子与普通符号的配对也不会同时活动。
+现在由 \Cref{enc:exclusion} 就可验证每个排除铺砌块都满足要求。
+
+将这个公共解与 \cref{act:nonperiodic} 中已证的障碍结合起来，就得到所需的中间结果。
+
+\begin{theorem}
+\label{model:system}
+ 存在有限循环群 $V$ 和有限多个非空有限集 $F_1,\ldots,F_s\subset G=\Z^2\times V$，使得联立铺砌方程
+\[
+ A\oplus F_\nu=G\qquad(1\leq\nu\leq s)
+\]
+ 有公共解，但没有公共解能在 $G$ 的任一有限指数子群的作用下保持不变。
+\end{theorem}
+
+\begin{proof}
+ 使用 \cref{sec:encoding,sec:activation} 中构造的函数图像、依赖性、排除和激活这四类铺砌块。
+它们都是非空有限集，其有限坐标群 $V$ 是循环群。
+本节构造的函数图像满足它们的全部方程。\Cref{act:nonperiodic} 排除了所有完全周期的公共解。
+\end{proof}
