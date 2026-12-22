@@ -1751,6 +1751,10 @@ def tikz_prose(src):
     src = re.sub(r"(\\draw\[[^]\n]*)\brounded corners(?=[=,\]])", r"\1rounded-corners", src)
     src = re.sub(r"(\([\w-]+\.(?:north|south)) (east|west)\)", r"\1\2)", src)
     src = re.sub(r"\\begin\{tikzpicture\}\[(?:[^\[\]]|\[[^\[\]]*\])*\]", "", src)
+    src = re.sub(r"((?:\\draw|\\path|node)\[[^]\n]*)\bdensely (dashed|dotted)\b", r"\1densely-\2", src)
+    src = re.sub(r"(\\path\[[^]\n]*)\bline width=", r"\1width=", src)
+    src = re.sub(r"(\\draw\[[^]\n]*)\bline cap=", r"\1cap=", src)
+    src = re.sub(r"(\bnode\[(?:above|below)) (left|right)=", r"\1\2=", src)
     src = re.sub(r"(\\draw\[[^\]\n]*)\bline width=", r"\1width=", src)
     src = re.sub(r"(\barc\[)\s*start angle=([^]\n]*?)end angle=", r"\1start=\2end=", src)
     src = re.sub(r"(\bnode\[(?:(?:vertex|connector),label=)?(?:above|below)) (left|right)(?=[:\]])", r"\1\2", src)
@@ -1838,6 +1842,82 @@ def permanence_words(s):
     ):
         s = s.replace(en, zh)
     return s
+
+
+def euclidean_words(s):
+    """0299. Translate the fixed qualifiers and labels while retaining their mathematical arguments."""
+    for x, y in (
+        (r"Arbitrary proper\\five-coloring", r"任意的正常\\五染色"),
+        (r"Invariant probability\\on proper labelings", r"正常标号上的\\不变概率测度"),
+        (r"Continuous\\translation factor", r"连续平移因子"),
+        (r"Weak measurable\\five-coloring", r"弱可测五染色"),
+        (r"Angular palettes\\of size at most two", r"大小至多为二的\\角调色板"),
+        (r"Common exclusion\\continua on a cycle\\of length $3$, $4$, or $5$",
+         r"长度为 $3$、$4$ 或 $5$\\的圈上的共同\\排斥连续统"),
+        (r"$3$: Moser graph\\$4$: parity obstruction\\$5$: six-step words",
+         r"$3$，莫泽图\\$4$，奇偶性障碍\\$5$，六步词"),
+        ("{Contradiction};", "{矛盾};"),
+        (r"\quad and\quad", r"\quad 且\quad"),
+        (r"\text{a proper $k$-coloring of $\R^2$ exists}", r"\text{正常 $k$-染色在 $\R^2$ 上存在}"),
+        (r"\text{a weak measurable $k$-coloring of $\R^2$ exists}", r"\text{弱可测 $k$-染色在 $\R^2$ 上存在}"),
+        (r"\text{ is wild}", r"\text{ 是野性的}"),
+        (r"\text{ is continuous on }", r"\text{ 在 }"),
+        (r"\text{ in its usual topology}", r"\text{ 的通常拓扑下连续}"),
+        (r"\text{for some }", r"\text{其中存在 }"),
+        (r"\text{ with }", r"\text{ 满足 }"),
+        (r"\text{for every }", r"\text{对每个 }"),
+        (r"\text{, some }", r"\text{，有某个 }"),
+        (r"\text{ belongs to }", r"\text{ 属于 }"),
+        (r"\text{ for every }", r"\text{ 对每个 }"),
+        (r"\text{ for every open arc }", r"\text{ 对每条开弧 }"),
+        (r"\text{for almost every }", r"\text{对几乎所有 }"),
+        (r"\text{almost everywhere}", r"\text{几乎处处}"),
+        (r"\text{almost everywhere on the smaller arc}", r"\text{在较小的弧上几乎处处}"),
+        (r"\text{in }L^1\text{ on the smaller arc}", r"\text{在较小的弧上按 }L^1\text{ 收敛}"),
+        (r"\text{in }L^1(S\times S)", r"\text{按 }L^1(S\times S)"),
+        (r"\text{in }C^1(I)", r"\text{按 }C^1(I)"),
+        (r"\text{ in }L", r"\text{ 于 }L"),
+        (r"\text{ near }", r"\text{ 接近 }"),
+        (r"\text{ contains a cycle}", r"\text{ 含有圈}"),
+        (r"\text{ in the four-cycle}", r"\text{ 在四圈中}"),
+        (r"\text{there are }", r"\text{存在 }"),
+        (r"\text{if both states are different from }", r"\text{若两个状态均不同于 }"),
+        ("[pp.~15--19]", "[第~15--19 页]"),
+        ("[Section~2.1]", "[第~2.1 节]"),
+        ("[Section~1.A]", "[第~1.A 节]"),
+        ("[Sections~3--5]", "[第~3--5 节]"),
+    ):
+        s = s.replace(x, y)
+    def locator(m):
+        t = m[2]
+        for x, y in (("Theorems", "定理"), ("Theorem", "定理"), ("Lemmas", "引理"),
+                     ("Lemma", "引理"), ("Propositions", "命题"), ("Proposition", "命题"),
+                     ("Remark", "注"), (" and~", " 和~"), (" and ", " 和")):
+            t = t.replace(x, y)
+        return m[1] + t + "]"
+    return re.sub(r"(\\cite[pt]?\[)([^]]+)\]", locator, s)
+
+
+def euclidean_paper(name, source, translation):
+    from limit_cycles import events
+    a = source = euclidean_words(source)
+    b = translation
+    if name == "main.tex":
+        def abstract(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+        a, b = abstract(a), abstract(b)
+    for pattern in (TIKZ, re.compile(r"\\begin\{tabular\}.*?\\end\{tabular\}", re.S)):
+        def figures(s):
+            return ["".join(t.split()) for t in pattern.findall(s)]
+        if figures(a) != figures(b):
+            raise ValueError("Euclidean plane figure or coordinate table differs")
+    first, second = paragraphs(a), paragraphs(b)
+    if [events(t) for t in first] != [events(t) for t in second]:
+        raise ValueError("Euclidean plane formula, reference or order differs")
+    for mark in (r"\item", r"\emph{", r"\caption{", r"\input{", r"\paragraph{", r"\footnote{"):
+        if [t.count(mark) for t in first] != [t.count(mark) for t in second]:
+            raise ValueError("Euclidean plane prose structure differs")
+    return source
 
 
 def list_coloring_words(s):
@@ -3293,6 +3373,13 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if ({"sections/rigidity.tex", "sections/angular.tex",
+             "figures/moser-placement.tex", "figures/exclusion-continuum.tex"} <= en
+                and (name == "main.tex" or name.startswith(("sections/", "figures/")))):
+            try:
+                a = euclidean_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if ({"sections/04-list-transfer.tex", "sections/06-routing.tex",
              "sections/07-separability.tex", "figures/three-districts.tex"} <= en
                 and (name == "main.tex" or name.startswith(("sections/", "figures/")))):
