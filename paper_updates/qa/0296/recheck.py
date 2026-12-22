@@ -141,8 +141,44 @@ def graph_bounds():
         oldbit = bit
 
 
+def list_sums():
+    """复核引理 6.2 的对称矩阵补全步骤。对两非空列表之并重新编号。"""
+    from functools import reduce
+    from operator import xor
+
+    matrices = requests = accepted = 0
+    for n in range(2, 6):
+        V = range(2**n)
+        for k in range(1, n):
+            a, b = 2**k - 1, 2**n - 2**k
+            possible = set()
+            # 全部对称矩阵的对角线与两组行和。
+            for diag in V:
+                for mask in range(2**(n*(n-1)//2)):
+                    rows = [diag & (1 << i) for i in range(n)]
+                    for bit, (i, j) in enumerate(combinations(range(n), 2)):
+                        if mask >> bit & 1:
+                            rows[i] |= 1 << j
+                            rows[j] |= 1 << i
+                    possible.add((diag, reduce(xor, rows[:k]), reduce(xor, rows[k:])))
+                    matrices += 1
+            # 独立枚举三元组，仅按两个自配对条件和一个相互配对条件筛选。
+            prescribed = set()
+            for d, x, y in product(V, repeat=3):
+                requests += 1
+                if ((d ^ x) & a).bit_count() % 2 or ((d ^ y) & b).bit_count() % 2:
+                    continue
+                if (x & b).bit_count() % 2 == (y & a).bit_count() % 2:
+                    prescribed.add((d, x, y))
+            assert possible == prescribed and len(possible) == 2**(3*n-3)
+            accepted += len(possible)
+    assert (matrices, requests, accepted) == (134280, 144448, 18056)
+    print("列表长度配置", 10, "对称矩阵实例", matrices, "指定值三元组", requests, "可实现", accepted)
+
+
 if __name__ == "__main__":
     holes()
     cuts()
     graph_bounds()
 
+    list_sums()
