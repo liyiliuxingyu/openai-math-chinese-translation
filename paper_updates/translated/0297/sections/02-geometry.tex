@@ -1,0 +1,289 @@
+\section{张量几何与缺边关系}
+\label{sec:geometry}
+
+我们从张量方程出发，构造一种不含三角形的缺边关系。这个关系的补图将作为我们的基础图，
+后面几节中的矩方法论证将迫使它具有所需的冲突性质。
+构造中的所有向量空间、线性映射、张量积和秩都在 \(\F=\mathbb F_2\) 上考虑。我们使用矩阵的逐项配对
+\[
+ \pair{A}{B}=\sum_{r,c}A_{rc}B_{rc}=\Tr(A\trans B).
+\]
+ 概率和熵取实数值。
+
+\subsection{参数的选取次序}
+
+我们先固定参数的层次，再定义系数空间、其取值于张量空间的标架嵌入以及缺边方程。
+下面的固定常数给出了为一个单元保留的信息量以及用相等性来证实冲突的向量个数的界。这样的选取次序保证先选颜色类的尺度，再选图的阈值，
+先选稀疏化率，再选环境维数乘子。
+
+构造有一个渐近参数 \(n\)。下文的每个数值参数，包括维数乘子 \(M_0\)，都在 \(n\) 趋于无穷大之前固定。置
+\begin{equation}\label{eq:early-constants}
+ C_0=1000,\qquad g=10^9+1,\qquad
+ D=4C_0g,\qquad M=2^{1000},\qquad
+ k_{\max}=56(g-1).
+\end{equation}
+ 特别地，\(g\) 是奇数。第一阶段的固定方向预算和熵余量如下。
+\begin{equation}\label{eq:pin-budgets}
+ \zeta=\frac{1}{1000k_{\max}},
+ \qquad K_1=\left\lceil\frac{4(D+1)}{\zeta}\right\rceil.
+\end{equation}
+ 为了估计相位并给出所有固定方向空间维数的共同上界，定义
+\begin{equation}\label{eq:law-budgets}
+ \begin{gathered}
+ r=2K_1+2,\qquad L_0=\lceil100(D+10)\rceil,\qquad
+ d_0=4rL_0,\\
+ u_0=10(K_1+d_0+1),\qquad
+ K=\left\lceil\frac{10(D+K_1+u_0+10)}{\zeta}\right\rceil .
+ \end{gathered}
+\end{equation}
+ 预算 \(K\) 是一个保守的上界。构造只用到第一次剥离，
+此时固定方向空间的维数至多为 \(K_1\)。\Cref{sec:phases} 中另外引入的概率阈值只用到这些前期参数和固定的数值容差。
+它们不依赖于选择器或通道的维数。
+
+由前期的概率余量确定颜色质量上界 \(\eta_{\rm col}>0\)，进而确定图中类的尺度 \(a>0\)。
+给定图的阈值 \(\beta>0\)，选取端点密度界 \(L\)，
+使其满足\Cref{sec:graph-transfer} 的要求。
+接着选取选择器参数 \(j_*,b\) 及直至 \(J\) 为止的混合器参数，选取方式见\Cref{sec:moments}。
+完成这些选取并固定所有密度界后，选取充分大的 \(r_0\)，置 \(h=1000r_0\)。选好 \(h\) 后，
+按下文所述选取充分小的稀疏化率 \(\rho>0\)，见\Cref{sec:distributions}。
+最后选取充分大的整数 \(M_0\)，要求它相对于 \(1/\rho\) 也充分大，并置
+\begin{equation}\label{eq:parameter-order}
+ \begin{gathered}
+ (C_0,g,D,M,k_{\max},\zeta,K_1;\ r,L_0,d_0,u_0,K)\\
+ \longrightarrow\ (\eta_{\rm col},a)
+ \ \longrightarrow\ (\beta,L)
+ \ \longrightarrow\ (j_*,b,\text{混合器参数},J)\\
+ \longrightarrow\ (r_0,h=1000r_0)
+ \ \longrightarrow\ \rho
+ \ \longrightarrow\ M_0,\qquad
+ N=M_0n,\qquad m=2^{C_0gN}.
+ \end{gathered}
+\end{equation}
+ 始终取 \(n\ge 2r_0\)，以后再按需要提高其下界。下面用到的矩阵的维数依赖于 \(n\)。对每个 \(n\)，
+都先选取这些矩阵使之满足\Cref{lem:generic-mixers}，然后才考虑任何单元的分布。
+完整的不等式清单见\Cref{sec:parameters}。
+
+下文所说的 \(O(n)\) 比特数中的常数仅依赖于在 \(M_0\) 之前选取的参数。因此，
+可以使这个比特数至多占 \(N\) 的一个指定的小比例。此界与 \(o(N)\) 界有区别。
+固定 \(M_0\) 后，\(n/N=1/M_0\) 为常数。以后固定的检验和容差可能改变对 \(n\) 的大小要求，
+但不会改变任何先前选定的构造参数。
+
+\subsection{矩矩阵与割型}
+
+设
+\[
+ \cI=\mathbb Z/g\mathbb Z,\qquad
+ \cE=\binom{\cI}{2},\qquad
+ I_d=\{d+1,\ldots,d+(g-1)/2\}\subset\cI .
+\]
+ \(\cI\) 的元素称为\emph{标记}，\(\cE\) 的元素称为\emph{分量}。普通变量又称基础变量，
+分成 \(g^2+3\) 个块，每块 \(n\) 比特，分别为
+\[
+ O_{d,t}\quad(d,t\in\cI),\qquad S,\quad \#,\quad Z.
+\]
+ 另有一个 \(b\) 比特的选择器。为与标记相区别，将它的取值 \(s\in\F^b\) 称为\emph{标号}。
+
+\(O\) 块带有一些检验器，能否使用它们依赖于标记，而 \(S\) 带有在每个标记处均可用的检验器。
+另设的 \(\#\) 块使下文定义的自格拉姆型 \(E\) 能够区分不同的选择器标号。\(Z\) 块不出现在 \(E\) 中，
+其自由坐标和换基对称性将在后面的参数检验中用到。
+
+设
+\[
+ p_*=\sum_{j=0}^{j_*}\binom bj,\qquad
+ \cB=\F^{p_*}\otimes\F^{\,1+(g^2+3)n}.
+\]
+ 第一个因子以次数至多为 \(j_*\) 的无平方因子选择器单项式为指标，第二个因子以常数项和各个基础变量为指标。
+若 \(p_s\) 是选择器单项式的取值向量，\(z\) 是基础变量的一组取值，则记
+\begin{equation}\label{eq:point-evaluation}
+ v(s,z)=p_s\otimes(1,z)\in\cB.
+\end{equation}
+ 这样，行坐标和列坐标所表示的单项式的基础次数都至多为一，选择器次数都至多为 \(j_*\)。
+
+令 \(W\subset\cB\otimes\cB\) 为点矩 \(v(s,z)v(s,z)\trans\) 所张成的空间。
+对 \(l\in\cI\)，令 \(W_l\) 为满足下列条件的点矩所张成的空间。
+\[
+ O_{d,t}=0\quad\text{只要 }l\notin I_d.
+\]
+ 定义 \(W_*\) 时则要求每个 \(O\) 块都为零。割型空间为
+\begin{equation}\label{eq:cut-profile-space}
+ \cX=
+ \left\{x=(x_{\{l,l'\}})_{\{l,l'\}\in\cE}:
+ x_{\{l,l'\}}=w_l+w_{l'},\quad w_l\in W_l\right\}.
+\end{equation}
+ 如上式中的元组 \(w=(w_l)_{l\in\cI}\) 称为 \(x\) 的一个\emph{表示}。
+
+\begin{lemma}
+\label{lem:cut-kernel}
+ 对任意严格超过半数的标记，取相应 \(W_l\) 的交，所得为 \(W_*\)。同一割型的两个表示之差是取值于 \(W_*\) 的常值元组。
+\end{lemma}
+\begin{proof}
+ 固定 \(O_{d,t}\) 中的一个基础坐标。恰有 \((g-1)/2\) 个标记允许使用它。因此，
+严格超过半数的标记中一定有一个标记不允许使用这个坐标。对该标记，在 \(W_l\) 中涉及这一坐标的每一行和每一列都为零。
+于是交空间中的矩阵在所有 \(O\) 坐标处的行和列都为零。
+
+令所有 \(O\) 变量为零的坐标投影把每个点矩送到定义 \(W_*\) 的一个点矩上。把它作用在矩阵的两个因子上，
+刚才所述的矩阵不变。因此，这个矩阵属于 \(W_*\)，从而证明了非平凡方向的包含关系。
+
+若 \(w,w'\) 给出相同的差，则对每一对标记都有 \(w_l+w'_l=w_{l'}+w'_{l'}\)。
+它们之差是常值元组。其值属于每个 \(W_l\)，因而属于 \(W_*\)。反之，每个这样的常值元组都属于割映射的核。
+\end{proof}
+
+在每个 \(O_{d,t}\) 块及 \(S\) 中，将前 \(2r_0\) 个坐标配成互不相交的有序对。相应地，矩上的线性泛函为
+\[
+ \eta_{d,t}\bigl(v(s,z)v(s,z)\trans\bigr)
+   =\sum_{\rho=1}^{r_0}z_{O_{d,t},2\rho-1}z_{O_{d,t},2\rho},
+ \qquad
+ \eta_S\bigl(v(s,z)v(s,z)\trans\bigr)
+   =\sum_{\rho=1}^{r_0}z_{S,2\rho-1}z_{S,2\rho}.
+\]
+ 选取所指明的有序矩阵元就能良定义这些泛函。置
+\[
+ \eta_O=\sum_{d,t}\eta_{d,t},\qquad \eta=\eta_O+\eta_S.
+\]
+ 对以 \(w\) 表示的割型，定义
+\begin{equation}\label{eq:cut-functionals}
+ \begin{aligned}
+ a_t(x)&=\sum_{l,d}\eta_{d,t}(w_l),&
+ a(x)&=\sum_t a_t(x)=\sum_l\eta_O(w_l),\\
+ b_t(x)&=\sum_{l\ne t}\eta_S(w_l),&
+ \chi_*(w)&=\sum_l\eta(w_l).
+ \end{aligned}
+\end{equation}
+ 函数 \(a_t,a,b_t\) 在 \(\cX\) 上良定义。事实上，核中常值元组的值属于 \(W_*\)，
+它对每个 \(O\) 检验器的贡献均为零，
+而它所作的贡献 \((g-1)\eta_S(w_*)=0\) 则是对 \(b_t\) 而言的。
+量 \(\chi_*(w)\) 仅在已指定表示时使用。
+
+定义对称双线性型 \(T^0\)，其定义域为 \(\cX\)，令
+\begin{equation}\label{eq:T-zero}
+ T^0=a\otimes a+\sum_{t\in\cI}(a_t\otimes b_t+b_t\otimes a_t).
+\end{equation}
+ 对 \(1\le j\le J\) 及有序的分量对 \(e,f\)，选取自同态 \(L_j^{ef},R_j^{ef}\)，
+它们作用在 \(\cB\) 上。所需的性质将在\Cref{lem:generic-mixers} 中证明。置
+\begin{equation}\label{eq:T-one}
+ \begin{split}
+ B^1(x,y)&=\sum_{j=1}^J\sum_{e,f\in\cE}
+   \pair{x_e}{L_j^{ef}y_f(R_j^{ef})\trans},\\
+ T^1(x,y)&=B^1(x,y)+B^1(y,x),\qquad
+ T=T^0+T^1,\qquad
+ r(x)=a+T(x,\cdot)\in\cX^*.
+ \end{split}
+\end{equation}
+ 这里及下文用字母 \(r\)（如 \(r(x)\) 中所示）表示仿射梯度映射，
+而前面选定的整数 \(r\)（见\Cref{eq:law-budgets}）是另行指定的秩预算。
+由于 \(T^0(x,x)\) 中的混合项相消，\(T^1\) 是交错型，且 \(a(x)^2=a(x)\)，故有
+\begin{equation}\label{eq:T-diagonal}
+ T(x,x)=a(x)\qquad(x\in\cX).
+\end{equation}
+
+指定的标架自身的格拉姆矩阵记为 \(E\)。它是 \(\eta\) 的各有序检验器矩阵与一个矩阵 \(E^\#\) 之和，
+后者由取值向量上的下式刻画。
+\begin{equation}\label{eq:E-sharp}
+ v(s,z)\trans E^\#v(s',z')
+   =\sum_{\rho=1}^b(s_\rho+s'_\rho)\,z_\#\trans M_\rho z'_\# ,
+\end{equation}
+ 其中 \(M_\rho\) 是 \(n\) 行 \(n\) 列的矩阵，
+选取方式见\Cref{lem:generic-mixers}。这个表达式是 \(\cB\) 上的一个双线性型，
+因为 \(j_*\ge1\)。当输入的两个点重合时，它的值为零。因而
+\begin{equation}\label{eq:E-moments}
+ \pair{E}{w}=\eta(w)\qquad(w\in W).
+\end{equation}
+ \(Z\) 块不出现在 \(E\) 中。特别地，对 \(Z\) 变量作任意可逆线性变换都保持 \(E\) 不变。在一元概率估计中将用到这一对称性。
+
+\subsection{原始顶点}
+
+对每个 \(e\in\cE\)，取两个空间 \(V_e^+,V_e^-\)，它们都是 \(\F^N\) 的副本，
+二者通过通常的点积配对。借助这一配对，将 \(V_e^-\) 视为 \(V_e^+\) 的对偶。
+一个原始顶点也称为一个\emph{定向}，它在每个分量处由四个映射组成，分别为
+\[
+ P_e,Q_e:\cB\longrightarrow V_e^+,V_e^-,
+ \qquad X_e,Y_e:\F^h\longrightarrow V_e^+,V_e^-,
+\]
+ 其中各映射的目标空间按相应的次序取第一个或第二个空间。它们满足
+\begin{equation}\label{eq:raw-frame-law}
+ [P_e,X_e]\text{ 和 }[Q_e,Y_e]\text{ 均为单射},\qquad
+ P_e\trans Q_e=E,\quad X_e\trans Q_e=0,\quad P_e\trans Y_e=0.
+\end{equation}
+ 不对 \(X_e\trans Y_e\) 的值作任何指定。
+
+记 \(d=\dim\cB\)。当 \(n\) 充分大时有 \(N\ge2(d+h)\)，
+这是由最后对 \(M_0\) 的选取保证的。此时标架集非空。例如，取正侧的列为前 \(d+h\) 个坐标向量。
+指定完整的 \((d+h)\) 阶格拉姆矩阵为 \(\begin{psmallmatrix}E&0\\0&0\end{psmallmatrix}\)。
+利用前 \(d+h\) 个坐标将其各列提升为负侧的向量，再在一个维数为 \(d+h\) 的补空间中给各列分别附加互异的坐标向量。
+所得的负侧各列线性无关，且具有所需的格拉姆配对值。
+
+在这个有限标架集上取均匀分布，各分量相互独立。令 \(\Omega_n\) 为原始顶点空间，
+以 \(\rawlaw=\rawlaw_n\) 表示这个分布。称 \(P_e,Q_e\) 为主映射，
+称 \(X_e,Y_e\) 为通道映射。抽样分布 \(\pi=\pi_n\) 在\Cref{sec:distributions} 中定义，
+它将保持 \(\rawlaw\) 下所有主映射的联合边际分布，并限制给定条件下对通道的选择。本节的所有恒等式都对每个原始顶点成立，
+因而在两个分布下都成立。原始顶点至多有 \(2^{2|\cE|N(d+h)}\) 个，所以
+\begin{equation}\label{eq:raw-space-size}
+ \log_2|\Omega_n|=O(N^2).
+\end{equation}
+
+使用共同的环境张量空间
+\[
+ \cV=\bigoplus_{e\in\cE}V_e^+\otimes V_e^-.
+\]
+ 对原始顶点 \(o\)，定义
+\begin{equation}\label{eq:raw-embedding}
+ U_o x=(P_{o,e}x_eQ_{o,e}\trans)_{e\in\cE},
+ \qquad
+ u_o(\xi)=\sum_{e\in\cE}\pair{Y_{o,e}X_{o,e}\trans}{\xi_e}.
+\end{equation}
+ 在简单张量 \(pq\trans\) 上，若它位于分量 \(e\) 中，则后一个配对为
+\[
+ u_o(pq\trans)=(Y_{o,e}\trans p)\cdot(X_{o,e}\trans q).
+\]
+ 因此，负通道与第一个张量因子配对，正通道与第二个张量因子配对。虽然环境空间 \(V_e^\pm\) 是共用的，
+但不同顶点所附的系数空间副本彼此不同。
+
+每个 \(U_o\) 都是单射。用 \(P_{o,e}\) 的一个左逆和 \(Q_{o,e}\) 的一个左逆的转置，
+就可以恢复 \(x_e\)，所需的输入为 \(P_{o,e}x_eQ_{o,e}\trans\)。\Cref{eq:raw-frame-law} 中的两个零化条件还给出
+\begin{equation}\label{eq:self-contraction-zero}
+ u_oU_o=0.
+\end{equation}
+
+\begin{definition}
+\label{def:hole}
+ 若两个原始顶点 \(i,j\) 满足以下条件，则称它们之间有一条\emph{缺边}。
+存在 \(\lambda_i,\lambda_j\in\cX\)，使得
+\begin{equation}\label{eq:hole-equations}
+ \begin{gathered}
+ U_i\lambda_i=U_j\lambda_j,\qquad
+ u_jU_i=r(\lambda_i),\qquad u_iU_j=r(\lambda_j),\\
+ a(\lambda_i)+a(\lambda_j)=1.
+ \end{gathered}
+\end{equation}
+ 中间两个恒等式是在整个割型空间上成立的线性泛函恒等式。
+\end{definition}
+
+\begin{lemma}
+\label{lem:hole-triangle-free}
+ 缺边关系对称、无自环且不含三角形。
+\end{lemma}
+\begin{proof}
+ 交换端点即得对称性。若有自环，则 \(U_i\lambda_i=U_i\lambda_j\)，
+由单射性可知 \(\lambda_i=\lambda_j\)，
+这与\Cref{eq:hole-equations} 中的最后一个方程矛盾。
+
+假设三个互异的原始顶点两两之间都有缺边。对有向关联 \(ij\)，记 \(x_{ij}\) 为它在 \(i\) 处的见证。
+对互异的 \(i,j,k\)，将 \(ij\) 的梯度恒等式作用于 \(x_{ik}\)，得到
+\[
+ u_j(U_ix_{ik})=a(x_{ik})+T(x_{ij},x_{ik}).
+\]
+ 对 \((i,j,k)\) 的六种有序选取求和。固定 \(j\) 时，
+左端的两个自变量由剩下那条边 \(ik\) 的共享方程可知相等，因而相消。固定 \(i\) 时，
+两个双线性项由 \(T\) 的对称性相消。余下的和为
+\[
+ \sum_{\{i,j\}}\bigl(a(x_{ij})+a(x_{ji})\bigr)=1+1+1=1,
+\]
+ 矛盾。
+\end{proof}
+
+按分布独立抽取 \(m\) 个原始顶点，该分布为 \(\pi\)，其定义见\Cref{sec:distributions}。
+在这些顶点的\emph{位置}上构造 \(G\)，若两个相异位置的原始类型之间没有缺边，就令这两个位置相邻。即使类型重复，
+所得的仍是有限简单图。由于缺边关系没有自环，原始类型相同的不同位置相邻。因此，
+三个独立的位置将给出构成缺边三角形的三个互异的原始类型。由\Cref{lem:hole-triangle-free}，有
+\begin{equation}\label{eq:sample-independence}
+ \alpha(G)\le2,\qquad \chi(G)\ge\lceil m/2\rceil.
+\end{equation}

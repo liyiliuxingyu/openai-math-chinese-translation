@@ -150,8 +150,9 @@
 | [0140](batches/0140.json) | [Poincaré 族的支集、上同调与基变换](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 40 |
 | [0141](batches/0141.json) | [Poincaré 族的有限平坦参数、点配对和线丛](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 40 |
 | [0142](batches/0142.json) | [Poincaré 图像丛、张量幂和零点处的茎](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 44 |
+| [0143](batches/0143.json) | [Poincaré 茎模型的上同调、支集与点坐标的射影作用](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 40 |
 
-已纳入 **6,591** 个文件，其中 4,596 个含中文译文，共译 **15,596** 处注释。另有 229,312 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **6,611** 个文件，其中 4,616 个含中文译文，共译 **15,636** 处注释。另有 229,292 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
@@ -292,6 +293,7 @@
 - 第 0140 批（2026-12-22）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 40 处译注。核对 6,551 份副本与上游 Git 对象，另核对 2524 份批次原件。15 项测试通过。本批尚缺译库内依赖，未增加常规编译目标。提交时本批均未验证编译，未运行 Comparator。下次从 Poincare/FieldSpecialization.lean 开始。
 - 第 0141 批（2026-12-22）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 40 处译注。核对 6,571 份副本与上游 Git 对象，另核对 2544 份批次原件。15 项测试通过。本批尚缺译库内依赖，未增加常规编译目标。提交时本批均未验证编译，未运行 Comparator。下次从 Poincare/PolarizationCohomology.lean 开始。
 - 第 0142 批（2026-12-22）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 44 处译注。核对 6,591 份副本与上游 Git 对象，另核对 2564 份批次原件。15 项测试通过。本批尚缺译库内依赖，未增加常规编译目标。提交时本批均未验证编译，未运行 Comparator。下次从 PoincareStalk/HomologySupport.lean 开始。
+- 第 0143 批（2026-12-22）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 40 处译注。核对 6,611 份副本与上游 Git 对象，另核对 2584 份批次原件。15 项测试通过。新增本批 PointLineBundleTriviality 作为常规编译目标。其余 19 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 PointedFamilyFiberConnectedness.lean 开始。
 
 ## 编译实测
 
@@ -415,6 +417,7 @@
 - [第 0139 批编译记录](validation/0139.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/51049866512/job/157618961410)。固定工具链下 465 个目标均通过。本批 PicardSheaf、BaseChange、FamilyMaps、LocalIsomorphisms、FamilySheafMaps、LocalEquality 首次编译通过。另补验早前的 Picard、ClosedPicardClasses、Data、RepresentingIsoPoints。本批其余 14 份未验证编译。按常规 CI 口径，第 0011–0139 批共 2504 份，464 份编译通过，2040 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0140 批编译记录](validation/0140.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/51056970470/job/157643189701)。固定工具链下 465 个目标均通过。本批 20 份均未验证编译。按常规 CI 口径，第 0011–0140 批共 2524 份，464 份编译通过，2060 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0141 批编译记录](validation/0141.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/51062810122/job/157663214958)。固定工具链下 465 个目标均通过。本批 20 份均未验证编译。按常规 CI 口径，第 0011–0141 批共 2544 份，464 份编译通过，2080 份未验证。另有 RootAlias 通过。未运行 Comparator。
+- [第 0142 批编译记录](validation/0142.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/51071752760/job/157693850142)。固定工具链下 465 个目标均通过。本批 20 份均未验证编译。按常规 CI 口径，第 0011–0142 批共 2564 份，464 份编译通过，2100 份未验证。另有 RootAlias 通过。未运行 Comparator。
 
 ## 核对与接续
 
@@ -454,7 +457,7 @@ python3 batch.py extract --upstream /path/to/math --prefix OAI/ --limit 10 --out
 
 在生成的 JSON 中填写每条注释的 `zh`。保留换行、空行、Markdown 结构、标识符、数式、链接与原有署名。遇到公式、数字或文字与声明不符时，先核对相应 Lean 代码，并记录歧义。不要改动原文或添加占位译文。
 
-- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0142 批结束时共核对 365 处，按合并空白后的英文全文去重为 16 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
+- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0143 批结束时共核对 365 处，按合并空白后的英文全文去重为 16 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
 - `keep` 非空时原样保留。许可头与正文混排、嵌套注释等特殊情形需单独复核。
 - 只含记号或代码的注释可以把 `zh` 留空，并在 `reason` 中填“纯公式”“纯符号”或“纯代码”。有可译正文时必须填写译文。
 - 原文件没有注释时，保留空的注释数组。写入时逐字节复制该文件。
