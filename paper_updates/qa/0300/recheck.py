@@ -389,6 +389,55 @@ def extraction():
           "组非活跃整数代换及",cases,"个截面测度等式。")
 
 
+def closing():
+    """第 10 节的三角上界，第 11 节的分部求和及尾积分。"""
+    # 三个权，从最高权向下取每次都达到上界的情形。
+    steps = 0
+    for initial in product(range(3),repeat=3):
+        for T,d0 in product(range(1,9),range(1,5)):
+            def increments(d):
+                a,b,c = d
+                return (d0+(b+c*c)**2,d0+c*c,d0)
+            env = list(initial)
+            for i in (2,1,0):
+                env[i] += T*increments(env)[i]
+            d = list(initial)
+            for _ in range(T):
+                d = [x+y for x,y in zip(d,increments(d))]
+                assert all(x<=y for x,y in zip(d,env))
+                steps += 1
+    horizons = 0
+    for b,a,q in product(range(1,17),range(1,17),range(1,6)):
+        if a>b:
+            continue
+        target,gain = F(a,2*b),1+F(1,q)
+        n = 0
+        while target*gain**n<1:
+            n += 1
+        T = n+1
+        assert target*gain**(T-2)<1<=target*gain**(T-1)<target*gain**T
+        horizons += 1
+    print("第 10 节检查",steps,"步三层维数递推及",horizons,"组密度与增益。")
+    sums = 0
+    for vals in product((0,1),repeat=8):
+        A = [sum(vals[:u]) for u in range(9)]
+        for x in range(1,9):
+            tail = sum(F(vals[n-1],n) for n in range(x+1,9))
+            partial = F(A[8],8)-F(A[x],x)+sum(F(A[m],m*(m+1)) for m in range(x,8))
+            assert tail==partial
+            sums += 1
+    # b 为正整数时反复分部积分，约去 exp(-v0) 后比较多项式。
+    gamma = 0
+    for b in range(1,11):
+        for v0 in range(2*b,2*b+21):
+            value = 1
+            for i in range(1,b+1):
+                value = v0**i+i*value
+            assert v0**b<=value<=2*v0**b
+            gamma += 1
+    print("第 11 节检查",sums,"组有限分部求和及",gamma,"组整数指数尾积分。")
+
+
 if __name__ == "__main__":
     dyadic()
     patches()
@@ -399,4 +448,5 @@ if __name__ == "__main__":
     payoffs()
     active()
     extraction()
+    closing()
 
