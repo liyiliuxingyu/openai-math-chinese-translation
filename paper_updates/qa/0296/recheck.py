@@ -1,0 +1,148 @@
+"""第 296 篇的有限实例复算。仅用 Python 标准库，不验证渐近构造或一般证明。"""
+from itertools import combinations, permutations, product
+from collections import Counter
+
+
+def holes():
+    """按式 (2.1) 在 F₂² 上枚举对称型和线性泛函，不预设缺边的对称性。"""
+    def dot(x, y):
+        return (x & y).bit_count() % 2
+    for dim in (2, 3):
+        ambient = range(2**dim)
+        # 二元域上两个互异非零列恰好线性无关。第三个非零向量为列之和。
+        maps = [(0, p, q, p ^ q) for p, q in permutations(ambient[1:], 2)]
+        frames = list(product(maps, ambient))
+        pull = {(u, U): dot(u, U[1]) + 2*dot(u, U[2]) for U, u in frames}
+        total = 0
+        for a, aa, ab, bb in product(range(4), range(2), range(2), range(2)):
+            col1, col2 = aa + 2*ab, ab + 2*bb
+            r = [a ^ t for t in (0, col1, col2, col1 ^ col2)]
+            pairs = [(x, y) for x, y in product(range(4), repeat=2)
+                     if dot(a, x) != dot(a, y)]
+            neighbors = []
+            for U, u in frames:
+                row = set()
+                for j, (V, v) in enumerate(frames):
+                    left, right = pull[v, U], pull[u, V]
+                    if any(U[x] == V[y] and left == r[x] and right == r[y] for x, y in pairs):
+                        row.add(j)
+                neighbors.append(row)
+            for i, row in enumerate(neighbors):
+                assert i not in row
+                for j in row:
+                    assert i in neighbors[j] and row.isdisjoint(neighbors[j])
+                total += len(row)
+        assert total > 0
+        print("缺边关系", dim, "维环境，顶点类型", len(frames),
+              "参数组", 32, "有序对检查", 32*len(frames)**2, "有向缺边总数", total)
+
+
+def cuts():
+    """将测度放大 36 倍，逐一求残量网络中可达的顶点，再穷举割核对。"""
+    w = (1, 2, 3)
+    m, W = 2, sum(w)
+    pairs = list(product(range(3), repeat=2))
+    for B in (2, 4, 8):
+        count = 0
+        for mask in range(512):
+            R = [(i, j) for h, (i, j) in enumerate(pairs) if mask >> h & 1]
+            C = [[0]*8 for _ in range(8)]
+            for i in range(3):
+                C[0][1+i] = C[4+i][7] = m*w[i]*W
+            for i, j in R:
+                C[1+i][4+j] = B*w[i]*w[j]
+            residual = [row[:] for row in C]
+            flow = 0
+            while True:
+                parent = {0: None}
+                queue = [0]
+                for x in queue:
+                    for y, cap in enumerate(residual[x]):
+                        if cap and y not in parent:
+                            parent[y] = x
+                            queue.append(y)
+                if 7 not in parent:
+                    break
+                path, x = [], 7
+                while x:
+                    path.append((parent[x], x))
+                    x = parent[x]
+                delta = min(residual[x][y] for x, y in path)
+                flow += delta
+                for x, y in path:
+                    residual[x][y] -= delta
+                    residual[y][x] += delta
+            assert flow == min(
+                sum(C[x][y] for x in range(7) if x in Z for y in range(1, 8) if y not in Z)
+                for Z in ({0} | {z for z in range(1, 7) if bits >> (z-1) & 1}
+                          for bits in range(64)))
+            if flow >= W**2:
+                continue
+            count += 1
+            L0 = {i for i in range(3) if i+1 not in parent}
+            R0 = {i for i in range(3) if i+4 in parent}
+            S = L0 | R0
+            E0 = {(i, j) for i, j in R if i not in L0 and j not in R0}
+            assert m*sum(w[i] for i in S) < W
+            assert B*sum(w[i]*w[j] for i, j in E0) < W**2
+            assert all(i in S or j in S or (i, j) in E0 for i, j in R)
+        print("终止割", B, "全部关系", 512, "无可行分布", count)
+
+
+def graph_bounds():
+    """穷举至六阶。用删点、缩边逐阶求 h，另行枚举两两接触的匹配。"""
+    order = []
+    for n in range(1, 7):
+        edges = list(combinations(range(n), 2))
+        bit = {e: 1 << i for i, e in enumerate(edges)}
+        def cross(e, f):
+            return sum(bit[tuple(sorted((x, y)))] for x in e for y in f)
+        matchings = []
+        for k in range(n//2, 0, -1):
+            for matching in combinations(edges, k):
+                if len(set().union(*matching)) == 2*k:
+                    matchings.append((k, sum(bit[e] for e in matching),
+                                      [cross(e, f) for e, f in combinations(matching, 2)]))
+        def minor(v, u=None):
+            # 删除 v；若给定 u，先将 v 合并到 u。
+            m = {}
+            for i, (x, y) in enumerate(edges):
+                a, b = (u if z == v else z - (z > v) for z in (x, y))
+                if a is None or b is None or a == b:
+                    continue
+                m[i] = oldbit[tuple(sorted((a, b)))]
+            return list(m.items())
+        if n > 1:
+            smaller = order
+            moves = [(0, minor(v)) for v in range(n)]
+            moves += [(bit[u, v], minor(v, u)) for u, v in edges]
+        order = []
+        counts = Counter()
+        for G in range(1 << len(edges)):
+            if G == (1 << len(edges))-1:
+                h = n
+            else:
+                h = 1
+                for need, move in moves:
+                    if need and not G & need:
+                        continue
+                    H = 0
+                    for j, target in move:
+                        if G >> j & 1:
+                            H |= target
+                    h = max(h, smaller[H])
+            order.append(h)
+            c = next((size for size, required, contacts in matchings
+                      if G & required == required and all(x & G for x in contacts)), 0)
+            assert 3*h <= n + 4*c + 2
+            counts[h] += 1
+        assert len(order) == 2**(n*(n-1)//2) and counts[1] == counts[n] == 1
+        print("图阶", n, "带标号简单图", len(order), "按哈德维格数", sorted(counts.items()))
+        oldbit = bit
+
+
+if __name__ == "__main__":
+    holes()
+    cuts()
+    graph_bounds()
+

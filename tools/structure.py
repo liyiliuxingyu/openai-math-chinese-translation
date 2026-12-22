@@ -1839,6 +1839,87 @@ def permanence_words(s):
     return s
 
 
+def hadwiger_words(s):
+    """0296. Translate prose embedded in math, locators and the four-hole diagram."""
+    for en, zh in (
+        ("and", "且"), (" and ", " 和 "), ("whenever ", "只要 "), (" are injective", " 均为单射"),
+        ("all those images equal prescribed vectors", "所有这些像都等于指定的向量"),
+        ("unequal pairs", "不相等的对"), ("a specified exact-image constraint of rank ", "指定的秩为 "),
+        (" modulo the pins", " 的精确像约束（模固定方向）"),
+        ("refined event", "细化后的事件"), (" has its prescribed value for all ", " 取指定值，对所有 "),
+        (" for every ", " 对每个 "), ("for every ", "对每个 "),
+        ("table evaluation of $d$ against $Y_z$", "按表计算 $d$ 与 $Y_z$ 的配对值"),
+        ("table evaluation of $d$ against $X_z$", "按表计算 $d$ 与 $X_z$ 的配对值"),
+        ("list toward ", "指向 "), (" is an atom of the list toward ", " 是列表中的原子，该列表指向 "),
+        (" is an atom toward ", " 是原子，指向 "), (" in opposite units", " 分属两个单元"),
+        ("independent leaf pair", "独立叶对"), ("failure", "失败"),
+        ("all four bits equal ", "四个比特都等于 "), ("if ", "若 "),
+        ("and all nonzero ", "且所有非零的 "), (" coincide", " 都相同"), ("their first bit", "它们的首比特"),
+        ("plus", "正"), ("minus", "负"), ("at every synthetic point", "在每个合成点处"),
+        ("the specified summary and basis bits", "指定的摘要和基比特"), ("summary", "摘要"),
+        ("assignment", "赋值"), ("an orientation-only flag", "仅依赖定向的标志"),
+        (r"a unary status indicator at $\ell$", r"位置 $\ell$ 处的一元状态示性函数"),
+        ("the specified binary and Gram indicators", "指定的二元示性函数和格拉姆示性函数"),
+        ("for every numerical option ", "对每个数值选项 "), ("flag vector", "标志向量"),
+        ("-almost everywhere", " 几乎处处"), ("almost surely", "几乎必然"),
+        (" is surjective", " 是满射"), (" is feasible at ", " 可行，所取参数为 "),
+        ("almost everywhere, for almost every ", "几乎处处成立，对几乎所有的 "),
+        ("some relevant ", "某个相关的 "), (" fails its feasible hit bound", " 不满足其可行命中界"),
+        ("early tolerances", "前期容差"), ("small linear errors", "较小的线性误差"),
+        ("record-cell count", "记录单元格数"), ("tested scalar Gram bits", "被检验的标量格拉姆比特数"),
+    ):
+        s = s.replace(r"\text{" + en + "}", r"\text{" + zh + "}")
+    for en, zh in (
+        (r"\text{on }\cX", r"\text{在 }\cX\text{ 上}"),
+        (r"\text{on all of }\cX", r"\text{在整个 }\cX\text{ 上}"),
+        (r"\text{in }\F", r"\text{在 }\F\text{ 中}"),
+        (r"\sum_{\text{指向 }z}", r"\sum_{\text{指向 }z\text{ 的列表}}"),
+        (r"\hbox{against}", r"\hbox{与}"),
+        (r"\mathrm{iid\ channels}", r"\text{独立同分布的通道}"),
+        (r"{unit \(A\)}", r"{单元 \(A\)}"), (r"{unit \(B\)}", r"{单元 \(B\)}"),
+        (r"{solid: edges of \(G\) \qquad dashed: holes}", r"{实线表示 \(G\) 的边 \qquad 虚线表示缺边}"),
+    ):
+        s = s.replace(en, zh)
+
+    def locator(m):
+        x = " ".join(m[2].split())
+        x = x.replace("Section~2, especially Lemma~2.1", "第~2 节，特别是引理~2.1")
+        for a, b in (("Section~2", "第~2 节"), ("Theorems~", "定理~"),
+                     ("Theorem~", "定理~"), ("Lemma~", "引理~"),
+                     (" and~", "和~"), (" and ", "和"), ("p.~148", "第~148 页")):
+            x = x.replace(a, b)
+        return m[1] + x + "]"
+    return re.sub(r"(\\cite[pt]\[)([^]]+)\]", locator, s)
+
+
+def hadwiger_paper(name, source, translation):
+    from limit_cycles import events
+    a = source = hadwiger_words(source)
+    b = translation
+    if name == "main.tex":
+        def abstract(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+        a, b = abstract(a), abstract(b)
+    if name == "sections/01-introduction.tex":
+        def geometry(s):
+            return ["".join(t.split()) for t in TIKZ.findall(s)]
+        if geometry(a) != geometry(b):
+            raise ValueError("Four-hole diagram geometry or labels differ")
+    first, second = paragraphs(a), paragraphs(b)
+    if [events(t) for t in first] != [events(t) for t in second]:
+        raise ValueError("Hadwiger math, locator or order differs")
+    for mark in (r"\item", r"\emph{", r"\caption{", r"\input{", r"\paragraph{"):
+        if [t.count(mark) for t in first] != [t.count(mark) for t in second]:
+            raise ValueError("Hadwiger paper prose structure differs")
+    if name == "sections/14-parameters.tex":
+        def cells(s):
+            for m in re.finditer(r"\\begin\{tabular\}(.+?)\\end\{tabular\}", s, re.S):
+                yield [[events(cell) for cell in row.split("&")] for row in m[1].split(r"\\")]
+        if list(cells(a)) != list(cells(b)):
+            raise ValueError("Parameter table cells differ")
+    return source
+
+
 def borsuk_words(s):
     """0295. Retain support conditions, citation locators and figure data."""
     for en, zh in (
@@ -3052,13 +3133,13 @@ def compare(original, translated, *, pending=()):
             files["references.tex"] = dict(source_sha256=digest, loader="main.bbl")
     if separate_bib:
         main_source += "\n" + read(original / "latex/references.tex")[0]
-    bib = re.search(r"\\bibliography\{(references(?:/references|/literature)?|refs(?:/sources)?|bibliography)\}", main_source)
+    bib = re.search(r"\\bibliography\{(references(?:/references|/literature)?|refs(?:/sources)?|bibliography|sources/references)\}", main_source)
     bibtex = bool(bib)
     if bibtex:
         bibfile = bib[1] + ".bib"
         styles = re.findall(r"\\bibliographystyle\{([^}]+)\}", main_source)
         if len(styles) != 1 or (styles[0],bib[1]) not in {
-            ("alpha","references"), ("plainurl","references"), ("alphaurl","references/references"), ("amsplain","references/references"), ("amsplain","references"), ("abbrv","references"), ("plain","references"), ("plain","refs"), ("plain","references/literature"), ("plain","refs/sources"), ("abbrvnat","references"), ("plainnat","references"), ("plainnat","references/references"), ("plainnat","bibliography")
+            ("alpha","references"), ("plainurl","references"), ("alphaurl","references/references"), ("amsplain","references/references"), ("amsplain","references"), ("abbrv","references"), ("plain","references"), ("plain","refs"), ("plain","references/literature"), ("plain","refs/sources"), ("abbrvnat","references"), ("plainnat","references"), ("plainnat","references/references"), ("plainnat","bibliography"), ("plainnat","sources/references")
         }:
             raise ValueError("Unexpected BibTeX style or bibliography path")
         style = styles[0]
@@ -3090,6 +3171,13 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if ({"sections/01-history.tex", "sections/03-frame-laws.tex",
+             "sections/13-rare-overlap.tex", "sections/14-parameters.tex"} <= en and name in en
+                and name != "preamble.tex"):
+            try:
+                a = hadwiger_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if ({"sections/six-labels.tex", "sections/ten-labels.tex",
              "figures/partner-blocks.tex", "figures/partner-links.tex"} <= en and name in en
                 and name != "preamble.tex"):
@@ -3513,7 +3601,7 @@ def compare(original, translated, *, pending=()):
                 # Check style and path separately; only normalize the citation loader.
                 if bib[1] == "bibliography":
                     a = a.replace(r"\bibliography{bibliography}", r"\bibliography{references}")
-                if bib[1] in ("references/literature", "refs/sources"):
+                if bib[1] in ("references/literature", "refs/sources", "sources/references"):
                     a = a.replace(r"\bibliography{" + bib[1] + "}", r"\bibliography{references}")
                 if bib[1] == "refs":
                     a = a.replace(r"\bibliography{refs}", r"\bibliography{references}")

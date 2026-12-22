@@ -1388,6 +1388,80 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class HadwigerBound(unittest.TestCase):
+    def test_sources_bibliography(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from structure import compare
+        with TemporaryDirectory() as tmp:
+            en, zh = (Path(tmp)/k for k in ("en", "zh"))
+            (en/"sources").mkdir(parents=True)
+            zh.mkdir()
+            main = (r"\documentclass{article}"+"\n"+r"\title{Coloring}"+"\n"+r"\author{Test}"+"\n"+r"\date{2026}"+"\n"
+                    r"\begin{document}\maketitle\begin{abstract}Text.\end{abstract}"
+                    r"See~\citep{g}.\bibliographystyle{plainnat}"
+                    r"\bibliography{sources/references}\end{document}")
+            target = (r"\documentclass{ctexart}"+"\n"+r"\title{染色}"+"\n"+r"\author{Test}"+"\n"+r"\date{2026}"+"\n"
+                      r"\begin{document}\maketitle\begin{abstract}正文。\end{abstract}"
+                      r"见~\citep{g}。\input{references}\end{document}")
+            bbl = "\\begin{thebibliography}{1}\n\n\\bibitem{g}\nA. Graphs. 2026."
+            tail = "\n\n\\end{thebibliography}\n"
+            for d, name, data in ((en, "main.tex", main), (zh, "main.tex", target),
+                                  (en, "sources/references.bib", "@book{g, title={Graphs}}\n"),
+                                  (en, "main.bbl", bbl+tail),
+                                  (zh, "references.tex", bbl+"\n译名《图》。"+tail)):
+                (d/name).write_bytes(data.encode())
+            report = compare(en, zh)
+            self.assertTrue(report["ok"], report["errors"])
+            (en/"main.tex").write_bytes(main.replace("plainnat", "plain").encode())
+            with self.assertRaisesRegex(ValueError, "Unexpected BibTeX style"):
+                compare(en, zh)
+
+    def test_caps(self):
+        from structure import hadwiger_paper as compare
+        en = r"\[\PP\{\text{all those images equal prescribed vectors}\}\le 2^{-(1-\epsilon)tN}\]"
+        zh = en.replace("all those images equal prescribed vectors", "所有这些像都等于指定的向量")
+        compare("sections/03-frame-laws.tex", en, zh)
+        for bad in (zh.replace("所有", "部分"), zh.replace("1-", "1+"), zh.replace("tN", "t")):
+            with self.assertRaises(ValueError):
+                compare("sections/03-frame-laws.tex", en, bad)
+
+    def test_locators(self):
+        from structure import hadwiger_paper as compare
+        en = r"\citet[Theorem~2.5.3 and Lemma~11.6.1]{cover2006}"
+        zh = r"\citet[定理~2.5.3和引理~11.6.1]{cover2006}"
+        compare("sections/09-histograms.tex", en, zh)
+        for bad in (zh.replace("引理", "定理"), zh.replace("11.6", "11.7")):
+            with self.assertRaises(ValueError):
+                compare("sections/09-histograms.tex", en, bad)
+
+    def test_four_holes(self):
+        from structure import hadwiger_paper as compare
+        en = r"\begin{tikzpicture}\draw[dashed] (a1)--(b2);\node at (0,1) {unit \(A\)};\end{tikzpicture}"
+        zh = en.replace("unit", "单元")
+        compare("sections/01-introduction.tex", en, zh)
+        for bad in (zh.replace("dashed", "solid"), zh.replace("b2", "b1"), zh.replace("A", "B")):
+            with self.assertRaises(ValueError):
+                compare("sections/01-introduction.tex", en, bad)
+
+    def test_ledger(self):
+        from structure import hadwiger_paper as compare
+        en = r"\begin{tabular}{ll}Effective space & \(\dim C_i\le K^2\)\\\end{tabular}"
+        zh = en.replace("Effective space", "有效空间")
+        compare("sections/14-parameters.tex", en, zh)
+        for bad in (zh.replace("K^2", "K"), zh.replace("& ", "").replace(r"\\", r"&\\")):
+            with self.assertRaises(ValueError):
+                compare("sections/14-parameters.tex", en, bad)
+
+    def test_component_signs(self):
+        from structure import hadwiger_paper as compare
+        en = r"\[\pair{\text{plus}(1,\xi,\upsilon)}{\text{minus}(1,\xi',\upsilon')}\]"
+        zh = en.replace("plus", "正").replace("minus", "负")
+        compare("sections/08-preparation.tex", en, zh)
+        with self.assertRaises(ValueError):
+            compare("sections/08-preparation.tex", en, zh.replace("负", "正"))
+
+
 class BorsukCover(unittest.TestCase):
     def test_support(self):
         from structure import borsuk_paper as compare

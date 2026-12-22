@@ -1,0 +1,230 @@
+\section{从超饱和性到有限图}
+\label{sec:distributions}
+
+一个\emph{单元}是两个原始顶点组成的有序对，两个端点之间没有缺边。一个单元的端点可以相依。独立抽取两个单元时，
+在这四个端点中，属于同一单元的两端都不要求相互独立。我们关心的事件是四个交叉对全为缺边，
+如\Cref{fig:four-holes} 所示。
+
+\begin{theorem}[原始空间上的超饱和性]
+\label{thm:raw-supersaturation}
+ 对\Cref{sec:geometry,sec:parameters} 指定的构造参数，当 \(n\) 充分大时，
+单元上的任意概率分布 \(\sigma\) 只要满足
+\begin{equation}\label{eq:raw-law-caps}
+ \sigma_1\le M\mu,\qquad \sigma_2\le M\mu,\qquad
+ \sigma\le 2^{DN}\mu^2
+\end{equation}
+ 就具有如下性质。按 \(\sigma\) 独立抽取两个单元，
+出现全部四条交叉缺边的概率至少为 \(2^{-100gN}\)。\Cref{eq:raw-law-caps} 中的不等式是有限原始空间上测度的逐点不等式。
+\end{theorem}
+
+\Cref{thm:raw-supersaturation} 的证明将在随后各节中展开，
+并在\Cref{sec:rare-overlap} 中完成。这里先证明它对图的推论。
+标架估计和对容许单元分布的预处理从\Cref{sec:frame-laws} 开始。
+
+\subsection{熵极小化分布与终止时的割}
+
+我们采用 Csisz\'ar~\citep{csiszar1975} 的信息投影论证的有限形式。其中关于支集的断言在这里至关重要。
+凡是能在某个可行分布下出现的点，极小化分布都必须赋予正质量。相对熵采用自然对数，即
+\[
+ \mathsf D(\rho\Vert q)=\sum_x\rho(x)\log\frac{\rho(x)}{q(x)}.
+\]
+ 这里 \(q\) 是严格为正的概率测度，并约定 \(0\log0=0\)。
+
+\begin{lemma}
+\label{lem:entropy-support}
+ 设 \(\mathcal P\) 是有限集上概率测度组成的非空紧凸集，
+设 \(\rho\) 使 \(\mathsf D(\cdot\Vert q)\) 在 \(\mathcal P\) 上取最小值。
+则 \(\rho\) 在 \(\mathcal P\) 中各测度的支集之并上取正值。
+对每个 \(\rho'\in\mathcal P\)，有
+\[
+ \mathsf D(\rho'\Vert q)-\mathsf D(\rho\Vert q)
+ \ge \mathsf D(\rho'\Vert\rho).
+\]
+ 若 \(\rho'\) 支承在集合 \(S\) 上，则右端至少为 \(-\log\rho(S)\)。
+\end{lemma}
+\begin{proof}
+ 若在某个可行支集点处有 \(\rho(x)=0<\rho'(x)\)，则沿 \((1-t)\rho+t\rho'\) 考察熵，
+新获得正质量的点使其右导数为 \(-\infty\)，这里的导数取在零点处。在所有满足 \(\rho>0\) 的点处，
+相应各项的导数均有限。这与极小性矛盾，因而支集断言得证。
+
+所以向任意可行 \(\rho'\) 求方向导数时，只需考虑 \(\rho>0\) 的点。极小化分布处的右导数非负，故
+\[
+ \sum_x(\rho'(x)-\rho(x))\log\frac{\rho(x)}{q(x)}\ge0,
+\]
+ 这里，两个测度的总质量均为一，因而导数中的常数项相消。利用精确恒等式
+\[
+ \mathsf D(\rho'\Vert q)-\mathsf D(\rho\Vert q)
+ =\mathsf D(\rho'\Vert\rho)
+  +\sum_x(\rho'(x)-\rho(x))\log\frac{\rho(x)}{q(x)}
+\]
+ 即得第二个断言。最后，若 \(\rho'\) 支承在 \(S\) 上，则与归一化的限制测度 \(\rho(\cdot\mid S)\) 比较，得到
+\[
+ \mathsf D(\rho'\Vert\rho)
+ =\mathsf D(\rho'\Vert\rho(\cdot\mid S))-\log\rho(S)
+ \ge-\log\rho(S).
+\]
+ 为完整起见，相对熵非负可由 \(\log t\le t-1\) 得到，
+只需代入 \(t=q(x)/\rho'(x)\) 再对 \(\rho'\) 的正支集求和。
+\end{proof}
+
+下一个引理就是 Ford 和 Fulkerson~\citep{fordfulkerson1956} 的最大流最小割原理，
+其中容量的选取将三个密度界编码在内。我们给出有限情形下的剩余网络割论证，它适用于这里所用的实数容量。
+
+\begin{lemma}
+\label{lem:terminal-cut}
+ 设 \(R\subseteq\Omega_n^2\)。
+若不存在支承在 \(R\) 上且满足\Cref{eq:raw-law-caps} 的概率分布，
+则存在集合 \(S\subseteq\Omega_n\) 和 \(E_0\subseteq\Omega_n^2\)，使得
+\[
+ \mu(S)<1/M,\qquad \mu^2(E_0)<2^{-DN},
+\]
+ 且 \(R\) 中的每一对或者有一个端点落在 \(S\) 中，或者本身属于 \(E_0\)。
+\end{lemma}
+\begin{proof}
+ 构造一个有向网络，包含源点 \(s\)、\(\Omega_n\) 的左右两个副本和汇点 \(t\)。
+赋予从 \(s\) 到左侧 \(x\) 的边以容量 \(M\mu(x)\)，
+从右侧 \(y\) 到 \(t\) 的边以容量 \(M\mu(y)\)，
+并赋予从左侧 \(x\) 到右侧 \(y\) 的边以容量 \(2^{DN}\mu(x)\mu(y)\)，
+其中后一类边对每个 \((x,y)\in R\) 设置一条。值为一的流恰好对应于满足这三个上界的分布。
+值更大的流可以按比例缩小到值为一，故最大流值小于一。
+
+可行流构成一个紧多面体，所以存在使流值最大的流 \(f\)。在其剩余网络中，只要边的容量大于流量，就加入一条正向边，只要流量为正，
+就加入一条反向边。不存在从 \(s\) 到 \(t\) 的剩余路径，因为沿这样的路径按其最小正剩余容量增广就会增加流值。
+令 \(Z\) 为从 \(s\) 可达的顶点所成的集合。从 \(Z\) 跨向其补集的每条正向边都饱和，
+沿相反方向跨过这个割的每条正向边流量都为零，否则其反向剩余边就会从 \(Z\) 指向外部。
+对 \(Z\) 中各顶点的流量守恒等式求和，可知该割的容量等于 \(f\) 的流值，因而小于一。
+
+令 \(L_0\) 为左侧副本在 \(Z\) 外的原始类型所成的集合，\(R_0\) 为右侧副本在 \(Z\) 内的原始类型所成的集合。
+割容量不等式为
+\[
+ M\mu(L_0)+M\mu(R_0)
+ +2^{DN}\mu^2\bigl(R\cap((\Omega_n\setminus L_0)
+                         \times(\Omega_n\setminus R_0))\bigr)<1.
+\]
+ 取 \(S=L_0\cup R_0\)，并取 \(E_0\) 为最后一个加项中的对集。
+该对集的测度及 \(S\) 的测度满足所述的界。若 \(R\) 中的一个对没有端点属于 \(S\)，则它必属于 \(E_0\)。
+\end{proof}
+
+\subsection{容器与随机样本}
+
+现在来改造 Kleitman 和 Winston~\citep{kleitmanwinston1982} 的独立集指纹方法，
+另见\citet[第~2 节]{samotij2015}。这里用可行分布的最小相对熵来度量进展。当这样的分布不复存在时，
+用前面的割引理来处理终止集。
+
+\begin{proposition}
+\label{prop:raw-to-graph}
+ 假定\Cref{thm:raw-supersaturation} 的结论对某个给定的充分大的 \(n\) 成立。
+取 \(m=2^{C_0gN}\)，则\Cref{sec:geometry} 中定义的抽样图满足
+\[
+ \alpha(G)\le2,\qquad \cm(G)<m/100
+\]
+ 的概率为 \(1-\exp(-\Omega(m))\)。隐含的正常数与 \(n\) 无关。
+\end{proposition}
+\begin{proof}
+ \textbf{由熵控制的指纹。}作一个有限的\emph{冲突图}，其顶点为原始单元，当两个单元给出全部四条交叉缺边时，
+就令它们相邻。图中没有自环，因为若同一个单元与自身冲突，就要求某个原始顶点与自身之间有缺边。
+置 \(\varepsilon_N=2^{-100gN}\)。
+
+给定由原始单元组成的独立集 \(I\)，以所有单元为初始剩余集 \(R\)。
+若存在满足\Cref{eq:raw-law-caps} 的、定义在 \(R\) 上的可行分布，
+就在其中选取关于 \(\mu^2\) 的相对熵最小者。这样的极小化分布存在，因为可行分布构成紧凸多面体，
+而相对熵在有限概率单纯形上连续。始终固定确定性的选择规则。
+在这一分布 \(\rho\) 下，\(\rho(N_R(v))\) 的平均值就是按 \(\rho\) 独立抽取两个单元时的冲突概率，
+因而至少为 \(\varepsilon_N\)。选取使此邻域质量最大的单元 \(v\in R\)。若 \(v\in I\)，
+则记录 \(v\)，并删去它的整个邻域 \(N_R(v)\)。若 \(v\notin I\)，则只删去 \(v\)。
+这两种操作都保持 \(I\subseteq R\)。每一步都至少删去一个单元，所以这一过程终止于不再存在可行分布的剩余集。
+
+若一次记录后剩余集仍可行，则由\Cref{lem:entropy-support} 可知，
+新的最小熵比原来的至少大 \(-\log(1-\varepsilon_N)\)。其他删去操作也不会使最小值减小。
+每个可行分布的熵都在 \([0,DN\log2]\) 内，因为其密度至多为 \(2^{DN}\)。再允许最后作一次记录，
+使剩余集不再可行，就得到指纹的长度至多为
+\begin{equation}\label{eq:fingerprint-length}
+ L_N=1+\left\lceil
+       \frac{DN\log2}{-\log(1-\varepsilon_N)}
+      \right\rceil
+ =O(1+DN\,2^{100gN}).
+\end{equation}
+
+指纹决定终止集。事实上，一个单元一经记录，它在剩余集中的邻域就为空，并且随着剩余集缩小而保持为空。只要存在可行分布，
+就总有一个单元的邻域质量严格为正，所以已经记录过的单元绝不会再被选中。给定被记录的单元集，重演上述确定性过程，
+当且仅当所选单元属于该集合时才记录它。其他被选中的单元一律删去。这样就能重现每一步并得到原来的终止集。
+
+由\Cref{eq:raw-space-size}，原始单元总数的对数为 \(O(N^2)\)。
+可能的指纹数以及由此得到的终止集数均至多为 \((|\Omega_n|^2+1)^{L_N}\)。这个上界的对数为
+\begin{equation}\label{eq:container-count}
+ O(N^3\,2^{100gN})=o(m),
+\end{equation}
+ 因为 \(m=2^{1000gN}\)。
+
+\medskip\noindent\textbf{样本中与终止集对应的例外。}对每个终止集，固定集合 \(S,E_0\)，
+其存在性由\Cref{lem:terminal-cut} 保证。令 \(k=\lceil m/200\rceil\)。
+至少有 \(k\) 个抽样位置的原始类型属于 \(S\) 的概率至多为
+\[
+ \binom mk\mu(S)^k
+ \le \left(\frac{em}{kM}\right)^k
+ \le (200e/M)^k
+ =\exp(-\Omega(m)).
+\]
+ 固定一族 \(k\) 个两两不交的有序对，每一对由两个不同的抽样位置组成。它们给出按 \(\mu^2\) 独立抽取的样本。
+它们全都落在 \(E_0\) 内的概率至多为 \(2^{-kDN}\)。这样的族至多有 \(m^{2k}\) 个，
+所以存在这样一个全都落在该集合内的族的概率至多为
+\begin{equation}\label{eq:pair-exception-bound}
+ m^{2k}2^{-kDN}
+ =2^{(2C_0g-D)Nk}
+ =2^{-2C_0gNk}.
+\end{equation}
+ 对 \(\exp(o(m))\) 个终止集取并，这里用到了\Cref{eq:container-count}。
+除去一个概率为 \(\exp(-\Omega(m))\) 的事件，对于每个终止集，例外位置都少于 \(m/200\) 个，
+而其例外对集中两两不交的位置对也少于 \(m/200\) 个。这里的严格不等式来自 \(k-1<m/200\)。
+
+假定在这一事件上，\(G\) 有一个规模至少为 \(m/100\) 的两两接触的匹配。将其各边任意定向，
+令 \(I\) 为由此实现的原始单元类型集。它在冲突图中是独立集，因为若四个交叉对全为缺边，
+就意味着在 \(G\) 中这两个端点集之间没有边。抽样所得的不同匹配边可能具有相同的原始类型，这个对应不必是单射。
+对这一集合 \(I\) 运行容器构造过程。每次出现的匹配边类型都属于它的终止集，从而由 \(S\) 或 \(E_0\) 覆盖。
+由于匹配使用互异的抽样位置，其中只有少于 \(m/200\) 条边能用到类型属于 \(S\) 的位置。
+余下的边给出属于 \(E_0\) 的两两不交的有序位置对，这样的对也少于 \(m/200\) 个。
+两者之和小于 \(m/100\)，矛盾。
+
+最后，\(\alpha(G)\le2\) 由\Cref{lem:hole-triangle-free} 保证，对每个抽样结果都成立。
+\end{proof}
+
+\subsection{团子式的界}
+
+一旦证明了原始空间上的超饱和性，\Cref{prop:raw-to-graph} 就给出了连通匹配所需的界。
+下面的计数论证把这一界转换成引言中使用的团子式估计。
+
+下面的初等估计对小分支集进行计数，采用与 Cambie~\citep{cambie2021} 相同的连通匹配方法。
+这里有意取了一个较粗的界，它对每个有限图都成立。
+
+\begin{proposition}
+\label{prop:matching-minor}
+ 对任意有限非空图 \(G\)，若其阶数为 \(m\)，则
+\[
+ \had(G)\le\frac{m+4\cm(G)+2}{3}.
+\]
+ 特别地，若 \(\alpha(G)\le2\) 且 \(\cm(G)<m/100\)，则
+\[
+ \had(G)<\frac{26m}{75}+\frac23<\frac m2\le\chi(G)
+ \qquad(m\ge5).
+\]
+\end{proposition}
+\begin{proof}
+ 考虑一个具有 \(b\) 个分支集的完全图子式模型。设其中有 \(s\) 个单点集，另有 \(e\) 个分支集含两个顶点。
+每个双顶点分支就是一条边。各单点集的顶点构成一个团，将它们配对就又得到 \(\lfloor s/2\rfloor\) 条边。
+所有这些边合起来构成一个两两接触的匹配。它们的顶点集互不相交，而原有各分支的邻接性保证了所有所需的接触关系。
+记 \(c=\cm(G)\)，则得到
+\[
+ c\ge e+\lfloor s/2\rfloor,\qquad s\le2(c-e)+1.
+\]
+ 其余每个分支都至少有三个顶点，故
+\[
+ m\ge s+2e+3(b-s-e)=3b-2s-e.
+\]
+ 合并这些不等式得
+\[
+ 3b\le m+2s+e\le m+4c-3e+2\le m+4c+2.
+\]
+ 对所有完全图子式模型取最大值即可。为证明最后一个断言，注意当 \(\alpha(G)\le2\) 时，每个色类至多有两个顶点，
+故 \(\chi(G)\ge m/2\)。
+再结合 \(c<m/100\) 以及不等式 \(26m/75+2/3<m/2\)（\(m\ge5\)）即得。
+\end{proof}
