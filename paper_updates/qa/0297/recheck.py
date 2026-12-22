@@ -2,7 +2,7 @@
 from fractions import Fraction as F
 from functools import lru_cache
 from itertools import combinations, product
-from math import acosh, cosh, dist, isclose, log, sinh, sqrt
+from math import acosh, cosh, dist, isclose, log, sinh
 from collections import Counter
 
 
@@ -179,10 +179,186 @@ def constants():
     print("矩阵障碍的 100 组有理参数")
 
 
+def frame_orbits():
+    """第 5.1 节。枚举固定格拉姆矩阵的单射标架及同时线性作用。"""
+    def scalar(x, y):
+        return (x & y).bit_count() % 2
+
+    def images(columns):
+        vals = [0]
+        for col in columns:
+            vals += [x ^ col for x in vals]
+        return vals
+
+    checked = orbits = 0
+    for n in [1, 2, 3]:
+        frames = {p: [u for u in product(range(1, 1 << n), repeat=p)
+                      if len(set(images(u))) == 1 << p] for p in range(1, n + 1)}
+        actions = []
+        for cols in frames[n]:
+            # 先确定对偶基，再以点积守恒检验整张作用表。
+            dual = [next(x for x in range(1 << n) if all(scalar(x, cols[i]) == (i == j)
+                        for i in range(n))) for j in range(n)]
+            left, right = images(cols), images(dual)
+            assert all(scalar(left[i], right[j]) == scalar(i, j)
+                       for i, j in product(range(1 << n), repeat=2))
+            actions.append((left, right))
+        for p, q in product(frames, repeat=2):
+            groups = {}
+            for a, b in product(frames[p], frames[q]):
+                gram = tuple(scalar(x, y) for x in a for y in b)
+                groups.setdefault(gram, set()).add((a, b))
+            for group in groups.values():
+                a, b = next(iter(group))
+                orbit = {(tuple(l[x] for x in a), tuple(r[y] for y in b)) for l, r in actions}
+                assert orbit == group
+                orbits += 1
+            upper = F(1, 1 << (p*q))
+            lower = upper * (1-F(1 << p, 1 << n)) * (1-F(1 << (p+q), 1 << n))
+            for g in product(range(2), repeat=p*q):
+                probability = F(len(groups.get(g, ())), 1 << (n*(p+q)))
+                assert lower <= probability <= upper
+                checked += 1
+    print("单射标架轨道、逐个格拉姆矩阵概率", orbits, checked)
+
+
+def sparse_channels():
+    """第 5.2 节的留存率与平移事件，只检验单个分量的一侧。"""
+    count = 0
+    for n in [2, 3]:
+        universe = range(1 << n)
+        for x, y in combinations(universe[1:], 2):
+            nonzero = {x, y, x ^ y}
+            usable = [{i for i in universe if mask >> i & 1} for mask in range(1 << len(universe))]
+            survived = [s for s in usable if nonzero <= s]
+            # h = 2，p = 1/2，非零像有三个。零也是一个独立的隶属比特。
+            assert 8 * len(survived) == len(usable)
+            for v in universe[1:]:
+                shifted = {a ^ v for a in nonzero}
+                extra = shifted - nonzero
+                hits = sum(bool(s & shifted) for s in survived)
+                assert ((0 in extra) == (v in nonzero))
+                prob = F(hits, len(survived))
+                assert prob == (1 if shifted & nonzero else 1 - F(1, 1 << len(extra)))
+                count += 1
+    print("通道像留存与非零平移", count)
+
+
+def boolean_moments():
+    """第 6.1 节。小维数布尔点矩的秩与选择器标号。"""
+    def rank(rows):
+        pivots = {}
+        for v in rows:
+            while v:
+                bit = v.bit_length()
+                if bit not in pivots:
+                    pivots[bit] = v
+                    break
+                v ^= pivots[bit]
+        return len(pivots)
+
+    def xor_all(values):
+        x = 0
+        for y in values:
+            x ^= y
+        return x
+
+    def evaluate(s, degree, bits):
+        return sum(1 << p for p in range(1 << bits)
+                   if p.bit_count() <= degree and (s & p) == p)
+
+    def point(z, dim):
+        return tuple(z if z >> i & 1 else 0 for i in range(dim))
+
+    def span(basis):
+        rows = [tuple(0 for _ in basis[0])]
+        for v in basis:
+            rows += [tuple(a ^ b for a, b in zip(x, v)) for x in rows]
+        return rows
+
+    for d in range(1, 5):
+        all_rows = {tuple(r) for r in span([point(2*z+1, d+1) for z in range(1 << d)])}
+        assert len(all_rows) == 1 << (1 + d*(d+1)//2)
+        assert all((r[i] >> i & 1) == (r[0] >> i & 1) for r in all_rows for i in range(d+1))
+    independent = 0
+    for k in range(1, 5):
+        for choice in combinations(range(8), k):
+            assert rank([evaluate(s, k-1, 3) for s in choice]) == k
+            independent += 1
+    base = [2*z+1 for z in range(4)]
+    original = span([point(z, 3) for z in base])
+    assert len(set(original)) == 16
+    arrays = []
+    for s in range(4):
+        vector = evaluate(s, 2, 2)
+        block = span([point(sum(z << (3*i) for i in range(4) if vector >> i & 1), 12)
+                      for z in base])
+        arrays.append(list(zip(block, map(rank, original))))
+    count = 0
+    for items in product(*arrays):
+        blocks, ranks = zip(*items)
+        r = rank([xor_all(row) for row in zip(*blocks)])
+        assert sum(x != 0 for x in ranks) <= r == sum(ranks)
+        count += 1
+    print("选择器插值、布尔点矩分解的秩", independent, count)
+
+
+def gradient_checks():
+    """第 7 节的商空间与对称矩阵兼容条件。各坐标按二元域计算。"""
+    trials = solutions = 0
+    for d in range(1, 5):
+        pairs = list(combinations(range(d+1), 2))
+        # 把非对角元和左上角全部枚举，对角元按仿射点矩恒等式填入。
+        for bits in product((0, 1), repeat=1+len(pairs)):
+            m = [[0]*(d+1) for _ in range(d+1)]
+            m[0][0] = bits[0]
+            for (i, j), b in zip(pairs, bits[1:]):
+                m[i][j] = m[j][i] = b
+            for j in range(1, d+1):
+                m[j][j] = m[0][j]
+            for y in product((0, 1), repeat=d):
+                v = (1,) + y
+                trials += 1
+                # 商映射 x -> x[1:] + x[0] y 同时作用于两个因子。
+                killed = all((m[i][j] ^ v[i]*m[0][j] ^ v[j]*m[i][0] ^
+                              v[i]*v[j]*m[0][0]) == 0
+                             for i, j in product(range(1, d+1), repeat=2))
+                if killed:
+                    solutions += 1
+                    assert all(m[i][j] == m[0][0]*v[i]*v[j]
+                               for i, j in product(range(d+1), repeat=2))
+    assert solutions == 2 * sum(1 << d for d in range(1, 5))
+    compatible = 0
+    for n in range(2, 6):
+        # 先减去给定的对角矩阵。用两个连续的非空列表分割坐标。
+        # 置换坐标不影响该问题。
+        for split in range(1, n):
+            a = (1 << split) - 1
+            b = ((1 << n)-1) ^ a
+            realized = set()
+            for bits in product((0, 1), repeat=n*(n-1)//2):
+                rows = [0]*n
+                for u, (i, j) in zip(bits, combinations(range(n), 2)):
+                    rows[i] |= u << j
+                    rows[j] |= u << i
+                realized.add(tuple(sum(((r & v).bit_count() % 2) << k
+                                       for k, r in enumerate(rows)) for v in (a, b)))
+            allowed = {(p, q) for p, q in product(range(1 << n), repeat=2)
+                       if (a & p).bit_count() % 2 == (b & q).bit_count() % 2 == 0
+                       and (a & q).bit_count() % 2 == (b & p).bit_count() % 2}
+            assert allowed == realized
+            compatible += len(allowed)
+    print("两侧商映射检验、被消去的矩阵与向量对、相容的行和", trials, solutions, compatible)
+
+
 if __name__ == "__main__":
     tree_points()
     hyperbolic()
     inverse_roots()
     constants()
     chromatic()
+    frame_orbits()
+    sparse_channels()
+    boolean_moments()
+    gradient_checks()
 
