@@ -442,6 +442,160 @@ def affine_product_check():
     print("布尔交叉系数矩阵", count)
 
 
+def quadratic_bias():
+    """逐一检验四维二元空间中次数至多为二的布尔多项式及其仿射限制。"""
+    points = range(16)
+    zero = frozenset([0])
+    spaces, todo = {zero}, [zero]
+    while todo:
+        U = todo.pop()
+        for a in set(points) - U:
+            W = U.union(a ^ x for x in U)
+            if W not in spaces:
+                spaces.add(W)
+                todo.append(W)
+    # 每个线性子空间按平移取遍互异的仿射陪集，包括点和全空间。
+    flats = {U: {frozenset(a ^ x for x in U) for a in points} for U in spaces}
+    assert len(flats) == 67 and sum(map(len, flats.values())) == 307
+    pairs = list(combinations(range(4), 2))
+    tested = 0
+    for coefficients in range(1 << len(pairs)):
+        q = [sum(((coefficients >> k) & (x >> i) & (x >> j) & 1)
+                 for k, (i, j) in enumerate(pairs)) % 2 for x in points]
+        # 直接数极化型的根空间元素，不从符号和反推秩。
+        def polar_rank(U):
+            size = sum(all(q[x ^ y] == (q[x] ^ q[y]) for y in U) for x in U)
+            assert size > 0 and size & (size-1) == 0
+            return len(U).bit_length() - size.bit_length()
+        rank = polar_rank(points)
+        assert rank % 2 == 0
+        bounds = []
+        for U, cosets in flats.items():
+            c = 5 - len(U).bit_length()
+            r = polar_rank(U)
+            assert r % 2 == 0 and r >= rank - 2*c
+            bounds.extend((A, len(U) >> (r//2)) for A in cosets)
+        for affine in range(32):
+            signs = [1 - 2*(q[x] ^ (((x | 16) & affine).bit_count() & 1)) for x in points]
+            if coefficients or affine:
+                degree = 2 if coefficients else int(bool(affine & 15))
+                assert signs.count(-1) >= 16 >> degree
+            for A, bound in bounds:
+                assert abs(sum(signs[x] for x in A)) <= bound
+                tested += 1
+    assert tested == 2048 * 307
+    print("四维布尔多项式", 2048, "仿射子空间", 307, "符号和检查", tested)
+
+
+def four_corner():
+    """式 (12.7)。用未经归一化的整数和计算两个三点均匀分布的例子。"""
+    points = range(3)
+    pairs = list(product(points, repeat=2))
+    functions = list(product((-1, 1), repeat=3))
+    checks = 0
+    for signs in product((-1, 1), repeat=len(pairs)):
+        mat = dict(zip(pairs, signs))
+        direct = sum(mat[x, y] * mat[x, j] * mat[i, y] * mat[i, j]
+                     for x, i, y, j in product(points, repeat=4))
+        squares = sum(sum(mat[x, y] * mat[x, j] for x in points)**2 for y, j in pairs)
+        assert direct == squares >= 0
+        for left, right in product(functions, repeat=2):
+            value = sum(mat[x, y] * left[x] * right[y] for x, y in pairs)
+            # 左边除以 9 的四次方，右边除以 3 的四次方。
+            assert value**4 <= 81*direct
+            checks += 1
+    assert checks == 512 * 64
+    print("三个点上的四角不等式", checks)
+
+
+def projection_trace():
+    """引理 13.3。非均匀三点空间，两侧叶数和叶的概率都不同。"""
+    I = range(3)
+    w = (F(1, 6), F(1, 3), F(1, 2))
+    A = (F(3, 4), F(1, 4))
+    B = (F(1, 10), F(3, 5), F(3, 10))
+
+    def prod(U, V):
+        return [[sum(U[i][k]*V[k][j] for k in I) for j in I] for i in I]
+
+    def inner(x, y):
+        return sum(w[i]*x[i]*y[i] for i in I)
+
+    def op(a, rows):
+        return [[w[j]*sum(p*x[i]*x[j] for p, leaf in zip(a, rows) for x in leaf)
+                 for j in I] for i in I]
+
+    def row(k):
+        return tuple(F((k >> i) & 1) for i in I)
+
+    count = 0
+    for k in range(8):
+        X = [(row(k+i), row(7-k+i)) for i in range(2)]
+        Y = [(row(k+2*j), row(k+2*j+3)) for j in I]
+        CA, CB = op(A, X), op(B, Y)
+        for part in [(0, 0, 0), (0, 0, 1), (0, 1, 0), (0, 1, 1), (0, 1, 2)]:
+            mass = [sum(w[j] for j in I if part[i] == part[j]) for i in I]
+            P = [[w[j]*int(part[j] == part[i])/mass[i] for j in I] for i in I]
+            Q = [[int(i == j) - P[i][j] for j in I] for i in I]
+            assert prod(P, P) == P
+
+            def cond(x):
+                return tuple(sum(w[j]*x[j] for j in I if part[j] == part[i])/mass[i]
+                             for i in I)
+
+            total = adaptive = 0
+            for p, left in zip(A, X):
+                for q, right in zip(B, Y):
+                    errors = [abs(inner(x, y)-inner(cond(x), cond(y)))
+                              for x, y in product(left, right)]
+                    total += p*q*sum(z*z for z in errors)
+                    adaptive += p*q*max(errors)
+            T = prod(prod(Q, CA), prod(Q, CB))
+            assert adaptive**2 <= total == sum(T[i][i] for i in I)
+            count += 1
+    assert count == 40
+    print("有限投影与迹", count)
+
+
+def status_checks():
+    """第 14 节中类方程及短字的有限代数检查，不模拟概率极限。"""
+    # 三维二元空间中的有序类对和所有权向量，含零类、零权。
+    for e in product(range(8), repeat=2):
+        support = tuple(int(bool(x)) for x in e)
+        solutions = set()
+        for s1, s2, r1, r2 in product(range(2), repeat=4):
+            s, r = (s1, s2), (r1, r2)
+            if all(s[j]*e[i] == r[i]*e[j] for i, j in product(range(2), repeat=2)):
+                solutions.add((s, r))
+        if e == (0, 0):
+            assert len(solutions) == 16
+        else:
+            expected = {((0, 0), (0, 0))}
+            if len(set(e) - {0}) == 1:
+                expected.add((support, support))
+            assert solutions == expected
+    # 取两个有效空间的维数均为零。基础空间对应 (q,h_A,h_B)，另两位对应 p_A,p_B。
+    # 每个基础向量取一个提升，假定在任意新标号处均可取得相同的提升。
+    # 如此可逐一枚举全部提升函数。基础向量为零时，提升也保留为非空列表中的项。
+    B = range(8)
+    triples = [(a, b, c) for a, b, c in combinations(B, 3) if a ^ b ^ c == 0]
+    ranks = Counter()
+    for ps in product(range(4), repeat=8):
+        lifts = [(i << 2) | p for i, p in enumerate(ps)]
+        span = {0}
+        for v in lifts:
+            span |= {u ^ v for u in span}
+        kernel = {x for x in span if x < 4}
+        # 重复字母在二元域中成对消去。用至多两个长度不超过三的字作校正。
+        short = {0, lifts[0]} | {lifts[a] ^ lifts[b] ^ lifts[c] for a, b, c in triples}
+        corrections = {u ^ v for u in short for v in short}
+        assert corrections == kernel
+        assert span == {x ^ u for x in lifts for u in corrections}
+        ranks[len(kernel).bit_length()-1] += 1
+    assert ranks == {0: 64, 1: 5952, 2: 59520}
+    print("类方程实例", 8**2 * 16, "提升函数", sum(ranks.values()), "核维数分布", sorted(ranks.items()))
+
+
 if __name__ == "__main__":
     tree_points()
     hyperbolic()
@@ -455,4 +609,8 @@ if __name__ == "__main__":
     filtered_collisions()
     four_phases()
     affine_product_check()
+    quadratic_bias()
+    four_corner()
+    projection_trace()
+    status_checks()
 
