@@ -531,6 +531,103 @@ def symbols():
     print("附录 B 复算",cases,"组对偶数上的相对乘积、乘积法则和因子变换。")
 
 
+def shift():
+    """附录 C。在 Z/5Z 中检验局部矩比较，再在有理 Heisenberg 群检验投影。"""
+    checked = positive = 0
+    family = [(a,b,c,0,0) for a,b,c in product((-1,0,1),repeat=3)]
+    for S in [(0,),(-1,0,1),(0,1,3,4)]:
+        # 乘去等式两侧相同的求和分母。差中第二个变量始终带负号。
+        def moment(a,b,j,sgn):
+            return sum(sum(a[i]*b[(s+sgn*t-sgn*i)%5] for i in range(5))**j
+                       for s,t in product(S,repeat=2))
+        cross = {(a,j):moment(a,a,j,-1) for a in family for j in range(1,7)}
+        assert min(cross.values())>=0
+        positive += len(cross)
+        for a,b,j in product(family,family,(2,4,6)):
+            assert moment(a,b,j,1)**2<=cross[a,j]*cross[b,j]
+            checked += 1
+    def mul(a,b):
+        x,y,z = a
+        u,v,w = b
+        return x+u,y+v,z+w+x*v
+    def inv(a):
+        x,y,z = a
+        return -x,-y,x*y-z
+    def same(a,b):
+        return all(t.denominator==1 for t in mul(inv(a),b))
+    cases = bad = 0
+    for i,j,k,m,n in product(range(-2,3),repeat=5):
+        E,b,z = (F(i,5),F(m,3),1),(F(j,3),F(k,2),0),(F(i,2),F(j,3),F(1,5))
+        lattice,kap = (k,m,n),(m,n,j)
+        R = mul(lattice,z)
+        Z = mul(mul(E,b),mul(R,kap))
+        base = mul(inv(E),Z)
+        actual = mul(mul(base,inv(kap)),inv(z))
+        assert actual==mul(b,lattice) and same(actual,b)
+        bad += not same(mul(mul(base,inv(z)),inv(kap)),b)
+        cases += 1
+    assert bad
+    print("附录 C 检查",positive,"个非负矩、",checked,"组局部矩比较及",cases,
+          "组投影。互换末两逆元使其中",bad,"组投影不再相等。")
+
+
+def counting():
+    """附录 D。核的混合系数、轴压缩、整系数代换和取整槽位。"""
+    # 把 ±sqrt(b(1-b)) 视为同一个随机变量，直接对两种取值作平均。
+    kernels = 0
+    for i,u,v in product(range(13),range(8),range(8)):
+        b = F(i,12)
+        a,c = 1+b*(u-1),1+b*(v-1)
+        d = b*(1-b)*(u-1)*(v-1)
+        assert a*c+d==1-b+b*u*v
+        assert a*c-d==1+b*(u+v-2)+(2*b*b-b)*(u-1)*(v-1)
+        if b==F(1,4):
+            assert a*c-d==F(3+3*u+3*v-u*v,8)
+        if b==1:
+            assert a*c-d==u*v
+        kernels += 1
+    # M_r 中两类乘法损失的指数。一轮压缩所乘的新因子只进入第二个指数。
+    grid = 0
+    for sides in product(range(1,6),repeat=4):
+        A,xi,eps = 1,1,0
+        coeff = 0
+        for r,x in enumerate(sides,1):
+            coeff += F(1,A)
+            A *= x
+            xi *= x
+            eps = x*(eps+1)
+            assert xi==A and F(eps,A)==coeff<=r
+            grid += 1
+    # 原始多项式片有两个槽位，权分别为一和二。
+    changes = 0
+    for u,b,c in product(range(-5,6),repeat=3):
+        x = b+4*u
+        y = c+20*u*b+45*u*u+2*b*b
+        A = F(13,3)*u
+        def B(z):
+            return F(7,3)*u*z+F(11,5)*z*z
+        assert (x-A,y-B(x))==(b-F(u,3),c-F(3*b*b-u*b-7*u*u,15))
+        changes += 1
+    crt = 0
+    for p,q in [(3,5),(5,7),(7,11)]:
+        N = p*q
+        values = set()
+        for u,v in product(range(p),range(q)):
+            t = u*q*pow(q,-1,p)+v*p*pow(p,-1,q)-N*(3*u+1)
+            slot,n = divmod(t,N)
+            assert (n%p,n%q)==(u,v)
+            values.add(n)
+            for center in (F(1,4),F(1,2),F(3,4)):
+                r = slot-F(t,N)+center
+                assert center-r==F(n,N)
+                if abs(r)<F(1,4):
+                    assert 0<n<N and abs(1+r)>F(1,4) and abs(r-1)>F(1,4)
+                    crt += 1
+        assert values==set(range(N))
+    print("附录 D 检查",kernels,"组配对核、",grid,"步压缩、",changes,
+          "次槽位代换和",crt,"组局部化的取整余量。")
+
+
 if __name__ == "__main__":
     dyadic()
     patches()
@@ -543,4 +640,6 @@ if __name__ == "__main__":
     extraction()
     closing()
     symbols()
+    shift()
+    counting()
 
