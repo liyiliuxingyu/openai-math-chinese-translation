@@ -197,6 +197,8 @@ def check(row):
         build_dir = build_dir / 'latex'
     if (build_dir/'build/main.tex').is_file():
         build_dir = build_dir/'build'
+    if (build_dir/'paper/main.tex').is_file():
+        build_dir = build_dir/'paper'
     if (build_dir/'manuscript/main.tex').is_file():
         build_dir = build_dir/'manuscript'
     cmd = [sys.executable, 'tools/structure.py', str(build_dir), str(zh.parent)]
