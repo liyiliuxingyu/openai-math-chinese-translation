@@ -1,0 +1,281 @@
+\section{列表染色中的提取与加性删除}
+\label{sec:list-transfer}
+
+我们先建立连通子图提取的列表染色版本，再证明同时删除一个小集及另一个满足适当稀疏条件的集合，所损失的颜色数仅为线性量级。本节中，
+列表指派所用的调色板可以是任意有限集。
+
+\begin{lemma}
+\label{list:elementary}
+ 对每个有限图 $P$，下列结论成立。\begin{enumerate}[label=\textup{(\roman*)}] \item 若 $H$ 是 $P$ 的子图，
+则 $\ell(H)\le \ell(P)$。
+\item 对每个 $Z\subseteq V(P)$，有
+\[
+\ell(P-Z)\ge \ell(P)-|Z|.
+\]
+ \item 若 $P$ 是 $q$-退化图，其中 $q$ 是非负整数，则 $\ell(P)\le q+1$。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+ 对第一个断言，任取 $H$ 上的一个列表指派，其中各列表的大小都至少为 $\ell(P)$。将它扩充到 $P$ 的其他顶点上，
+同时保留 $V(H)$ 上给定的列表。将 $P$ 的一个列表染色限制到 $H$ 上就得到后者的列表染色。$V(H)$ 中各顶点之间可能有的额外边不会造成困难。
+
+对第二个断言，记 $s=\ell(P-Z)$，给 $P$ 的每个顶点一个大小至少为 $s+|Z|$ 的列表。
+对 $P[Z]$ 作贪心染色。在每一步中，至多有 $|Z|-1$ 种颜色需要避开。
+从其余每个顶点的列表中删去其在 $Z$ 内的邻点所用的颜色。每个列表至多删去 $|Z|$ 项，
+故可按余下的列表给 $P-Z$ 染色。这就证明了 $\ell(P)\le s+|Z|$。按我们的约定，涉及空图的情形也成立。
+
+对第三个断言，反复从当前图中删去一个度至多为 $q$ 的顶点。按删除的逆序染色时，每个顶点至多有 $q$ 个已染色的邻点，
+故大小至少为 $q+1$ 的列表就已足够。
+\end{proof}
+
+我们使用 Gir\~ao 和 Narayanan~\cite{GiraoNarayanan2022} 的约束预算方法，
+选取适当余量以得到这里所需的提取估计，另见文献~\cite[第~3.4 节]{Postle2020}。
+预染色的不变量用来负担给分离集染色时引入的约束。$A$ 上的正常列表预染色是指 $P[A]$ 的一个正常染色，
+其中给每个 $v\in A$ 赋予的颜色均来自其给定的列表。
+
+\begin{lemma}
+\label{list:constrained-coloring}
+ 设 $k\ge1$ 和 $m\ge0$ 为整数。假设对每个 $k$-连通子图，只要它是 $P$ 的导出子图，
+其列表色数就至多为 $m$。给每个顶点 $v$ 一个列表 $\mathcal L(v)$，大小至少为 $m+6k$。
+再作如下假设。\begin{enumerate}[label=\textup{(\roman*)}] \item 集合 $A\subseteq V(P)$ 上已有一个正常列表预染色 $\varphi$。
+\item 对每个 $v\notin A$，
+指定一个有限的禁用颜色集 $B_v$，满足 $|B_v|<k$。
+\item 各项约束满足
+\begin{equation}\label{list:eq-budget}
+k|A|+\sum_{v\notin A}|B_v|\le2k^2.
+\end{equation}
+\end{enumerate}
+ 则 $P$ 有一个正常 $\mathcal L$-染色，它延拓 $\varphi$，并且避开 $B_v$ 中的颜色，
+对每个 $v\notin A$ 都是如此。
+\end{lemma}
+
+\begin{proof}
+ 对 $|V(P)|$ 作归纳。关于 $k$-连通导出子图的假设由 $P$ 的导出子图继承。由预算界有 $|A|\le2k$。
+
+若 $|V(P)|\le2k$，则用贪心法延拓 $\varphi$。在每个顶点处，已染色的顶点至多用过 $2k-1$ 种颜色，
+禁用的颜色至多有 $k-1$ 种。由于各列表的大小至少为 $m+6k$，总有颜色可选。这也包括空图的情形。
+
+若 $P$ 是 $k$-连通的，则由假设得 $\ell(P)\le m$。对每个 $v\notin A$，
+将 $B_v$ 中的颜色和已预染色的邻点所用的颜色从 $\mathcal L(v)$ 中删去。余下的列表大小至少为
+\[
+m+6k-|A|-|B_v|\ge m+3k+1\ge m.
+\]
+ 由引理~\ref{list:elementary}，$\ell(P-A)\le m$，故用这些列表可给 $P-A$ 染色。
+将这个染色与 $\varphi$ 合并，就证明了此情形下的断言。若 $P-A$ 为空，就无须延拓。
+
+余下的情形是 $|V(P)|>2k$ 且 $P$ 不是 $k$-连通的。取一个划分
+\[
+V(P)=V_1\,\dot\cup\,Z\,\dot\cup\,V_2,
+\]
+ 其中 $V_1,V_2$ 非空且二者之间没有边，又有 $|Z|<k$。为每个顶点指定其约束代价
+\[
+w(v)=
+\begin{cases}
+k,&v\in A,\\
+|B_v|,&v\notin A,
+\end{cases}
+\qquad
+w(U)=\sum_{v\in U}w(v).
+\]
+ 必要时交换两侧，使得 $w(V_1)\ge w(V_2)$。我们先给约束代价较大的一侧染色，留下另一侧来负担将整个分离集预染色的代价。特别地，
+\begin{equation}\label{list:eq-second-side-cost}
+w(V_2)\le k^2.
+\end{equation}
+
+先给 $P_1=P[V_1\cup Z]$ 染色。保留 $A_1=A\cap(V_1\cup Z)$ 上的预染色。对其余顶点采用下列禁用集
+\[
+B'_v=
+\begin{cases}
+B_v\cup\{\varphi(x):x\in A\cap V_2,\ xv\in E(P)\},&v\in Z\setminus A,\\
+B_v,&v\in V_1\setminus A.
+\end{cases}
+\]
+ 新增的禁用条件使分离集最终的染色与另一侧已预染色的顶点相容。其总代价满足
+\begin{align}
+k|A_1|+\sum_{v\in V(P_1)\setminus A_1}|B'_v|
+&\le w(V(P))-w(V_2)+|Z|\,|A\cap V_2|\notag\\
+&\le w(V(P))-k|A\cap V_2|+(k-1)|A\cap V_2|\notag\\
+&\le2k^2.
+\label{list:eq-first-side-cost}
+\end{align}
+ 同一种颜色多次出现只会使左端减小。
+
+各集合 $B'_v$ 的大小未必都小于 $k$，但每个都满足
+\[
+|B'_v|\le(k-1)+|A\cap V_2|\le3k-1.
+\]
+ 现在将每个满足 $|B'_v|\ge k$ 的顶点改为预染色顶点。逐个处理这些顶点。
+从 $\mathcal L(v)$ 中选一种颜色，避开 $B'_v$ 以及它在 $P_1$ 中当前已预染色的所有邻点所用的颜色，
+然后去掉这个刚预染色的顶点的禁用集。它对约束代价的贡献从 $|B'_v|$ 变为 $k$，故总代价不会增加。特别地，
+整个过程中至多有 $2k$ 个预染色顶点。因此，每次选择只须避开至多
+\[
+(3k-1)+2k=5k-1<m+6k
+\]
+ 种颜色，总能作出选择。每个这样改为预染色的顶点都属于 $Z\setminus A$，
+因为 $V_1\setminus A$ 中原有的禁用集大小均小于 $k$。
+所选颜色也避开了它在 $V_2$ 中所有预染色邻点所用的颜色，这是由 $B'_v$ 的定义保证的。
+
+经过上述转换，$P_1$ 上的约束满足引理的全部假设，即预染色正常，余下禁用集的大小都小于 $k$，总代价至多为 $2k^2$。
+由于 $V_2$ 非空，有 $|V(P_1)|<|V(P)|$，由归纳假设得到一个染色 $\psi_1$，
+其定义域是 $P_1$ 的顶点集。它遵守 $P_1$ 中原有的全部约束。对于每种颜色 $\varphi(x)$，
+它还保证在分离集中与 $x\in A\cap V_2$ 相邻的顶点都避开该颜色。这由原有的预染色、上述转换或保留下来的禁用集保证。
+
+接着考虑 $P_2=P[V_2\cup Z]$。给 $Z$ 预染色，所用的染色为 $\psi_1$，
+并将 $\varphi$ 保留在 $A\cap V_2$ 上。由前面的相容性可知，
+所得的 $Z\cup(A\cap V_2)$ 上的预染色是正常的。对 $V_2\setminus A$ 的每个顶点，
+保留原有的禁用集 $B_v$。新的约束代价为
+\[
+k|Z|+k|A\cap V_2|+
+\sum_{v\in V_2\setminus A}|B_v|
+=k|Z|+w(V_2)
+\le k(k-1)+k^2<2k^2,
+\]
+ 这里用到了式~\eqref{list:eq-second-side-cost}。剩余禁用集的大小都小于 $k$。
+由于 $V_1$ 非空，可以对 $P_2$ 应用归纳假设。由此得到的染色与 $\psi_1$ 在 $Z$ 上一致。因此，
+这两个染色可以合并为 $P$ 的一个正常染色，因为 $V_1$ 和 $V_2$ 之间没有边。它们延拓了原来的预染色，
+并遵守原有的每个禁用集。
+\end{proof}
+
+\begin{lemma}[列表染色的连通子图提取]
+\label{lem:list-extraction}
+ 对每个整数 $k\ge1$，若 $\ell(P)>6k$，则存在一个 $k$-连通图 $H$，它是 $P$ 的导出子图，且满足
+\[
+\ell(H)\ge\ell(P)-6k.
+\]
+\end{lemma}
+
+\begin{proof}
+ 反设结论不成立，置 $m=\ell(P)-6k-1$，这是一个非负整数。则每个 $k$-连通导出子图的列表色数都至多为 $m$。
+在没有预染色顶点也没有禁用颜色的情形下应用引理~\ref{list:constrained-coloring}。
+它表明各列表大小至少为 $m+6k=\ell(P)-1$ 的每个列表指派均可染色，与 $\ell(P)$ 的定义矛盾。
+\end{proof}
+
+删除估计要为一个小顶点集预留颜色。只有在这个集合中有很多邻点的顶点，才需要用概率方法给出其列表中预留颜色数的上界。
+由排除子式的条件可得这类顶点的数目上界，它与全图的阶无关。
+
+\begin{lemma}
+\label{list:high-neighbor-count}
+ 设 $t\ge2$ 为整数，$h(P)<t$，又设 $X\subseteq V(P)$。则
+\[
+\bigl|\{v\in V(P)\setminus X:|N_P(v)\cap X|\ge t\}\bigr|
+\le\binom{|X|}{2}.
+\]
+\end{lemma}
+
+\begin{proof}
+ 按任意次序处理上述外部顶点。给每个外部顶点分配一个由它在 $X$ 中的两个邻点组成且尚未用过的无序对。
+假设在处理顶点 $v$ 时无法进行这样的分配。选取 $t$ 个不同的顶点，均取自 $N_P(v)\cap X$。
+所选顶点中的每一对都已经分配给先前处理过的一个与二者均相邻的外部顶点，且不同的对分配给不同的外部顶点。
+相应的长为二的路径的内部顶点互不相同，且全都在 $X$ 外。这些路径构成 $K_t$ 的一个细分，从而给出一个 $K_t$ 子式，
+矛盾。故分配总能完成，且给出到 $X$ 的二元子集族的单射。
+\end{proof}
+
+\begin{lemma}[列表染色的加性损失]
+\label{lem:additive-deletion}
+ 设 $L\ge1$ 为命题~\ref{prop:small-list} 中的整数常数。对每个固定的整数 $d\ge0$，置
+\[
+c_d=4L+d+5.
+\]
+ 对每个充分大的整数 $t$，下述命题成立。设 $h(P)<t$，又设 $X,Y\subseteq V(P)$ 是两个不交的集合，
+满足以下条件。\begin{enumerate}[label=\textup{(\roman*)}] \item $|X|\le t^{11/10}$。
+\item $P[Y]$ 是 $dt$-退化图。
+\item $X\cup Y$ 以外的每个顶点至多有 $dt$ 个邻点在 $Y$ 中。
+\end{enumerate}
+ 则
+\[
+\ell(P-X-Y)\ge\ell(P)-c_dt.
+\]
+ 这里的阈值与 $P$ 及其阶无关，也与所有列表指派及其调色板无关。
+\end{lemma}
+
+\begin{proof}
+ 记 $R=P-X-Y$ 和 $s=\ell(R)$，置
+\[
+u=s+(4L+d+5)t.
+\]
+ 我们证明 $P$ 是 $u$-可选的。给定大小至少为 $u$ 的任意列表，先将各列表限制为恰含 $u$ 项。
+记所得的指派为 $\mathcal L$。
+其总调色板 $\mathcal C=\bigcup_{v\in V(P)}\mathcal L(v)$ 有限，除此以外，
+对它的大小没有限制。
+
+对 $\mathcal C$ 中的各种颜色相互独立地作预留，每种颜色的预留概率为
+\[
+p=\frac{2Lt}{u}.
+\]
+ 由于 $u\ge(4L+d+5)t>2Lt$，这个概率严格介于零与一之间。预留在全图统一进行，同一种颜色在各处同时预留。
+对每个顶点 $v$，记 $Z_v$ 为列表 $\mathcal L(v)$ 中预留项的数目。
+它服从 $\operatorname{Bin}(u,p)$ 分布，均值为 $\mu=2Lt$。这一均值与 $s$ 无关，
+而不同列表之间的重叠也不影响这个边际分布。
+
+为完整起见，注意对每个实数 $\lambda$，其指数矩满足
+\[
+\mathbb E e^{\lambda Z_v}
+=(1-p+pe^\lambda)^u
+\le\exp\bigl(\mu(e^\lambda-1)\bigr).
+\]
+ 分别取 $\lambda=-\log2$ 和 $\lambda=\log2$ 应用马尔可夫不等式，得到
+\begin{align}
+\Pr(Z_v<\mu/2)
+&\le\exp\bigl(-\tfrac{1-\log2}{2}\mu\bigr),
+\label{list:eq-lower-tail}\\
+\Pr(Z_v>2\mu)
+&\le\exp\bigl(-(2\log2-1)\mu\bigr).
+\label{list:eq-upper-tail}
+\end{align}
+
+令
+\[
+T=\{v\in V(P)\setminus X:|N_P(v)\cap X|\ge t\}.
+\]
+ 由引理~\ref{list:high-neighbor-count}，$|T|\le\binom{|X|}{2}$。
+置 $\eta=\min\{(1-\log2)/2,\,2\log2-1\}>0$。
+用式~\eqref{list:eq-lower-tail} 和式~\eqref{list:eq-upper-tail} 取并集界可知，
+以下两个失败事件
+\[
+Z_x<Lt\quad\text{对某个 }x\in X,
+\qquad
+Z_v>4Lt\quad\text{对某个 }v\in T
+\]
+ 中至少一个发生的概率至多为
+\[
+(|X|+|T|)e^{-2\eta Lt}
+\le2t^{11/5}e^{-2\eta Lt}<1
+\]
+ 只要 $t$ 充分大即可。即使 $P$ 的顶点任意多，所检验的顶点也只有多项式个。不要求不同顶点处的失败事件相互独立。
+固定一种使两种失败情形均不发生的预留方案。
+
+用预留项给 $P[X]$ 染色。每个顶点处都有至少 $Lt$ 种预留颜色，
+可以应用命题~\ref{prop:small-list}，因为 $|X|\le t^{11/10}$ 且 $h(P[X])<t$。
+若 $X$ 为空，就无须作这一步。记所得染色为 $\varphi_X$。
+
+对每个顶点 $v\notin X$，从其列表中删去它在 $X$ 中的邻点所用的颜色，得到
+\[
+\mathcal L_1(v)=\mathcal L(v)\setminus
+\{\varphi_X(x):x\in N_P(v)\cap X\}.
+\]
+ 若 $v\in T$，则删去的每一项都是预留项，所以至多删去 $4Lt$ 项。若 $v\notin T$，
+则删去的项数小于 $t$，因为 $v$ 只有少于 $t$ 个邻点在 $X$ 中。特别地，我们得到一致的界
+\begin{equation}\label{list:eq-first-pruning}
+|\mathcal L_1(v)|\ge u-(4L+1)t=s+(d+4)t
+\end{equation}
+ 这里只删去了 $X$ 中邻点实际使用的颜色，无须在其他顶点处舍弃全部预留项。
+
+式~\eqref{list:eq-first-pruning} 给出的下界至少为 $dt+1$。因此，
+由引理~\ref{list:elementary}，$dt$-退化图 $P[Y]$ 有一个按这些列表进行的染色 $\varphi_Y$。
+这个染色与 $\varphi_X$ 没有冲突。
+
+最后，对 $R$ 的每个顶点，从 $\mathcal L_1(v)$ 中删去其在 $Y$ 中的邻点所用的颜色。
+这样的邻点至多有 $dt$ 个，所以所得列表的大小至少为
+\[
+u-(4L+1)t-dt=s+4t\ge s.
+\]
+ 由 $s=\ell(R)$ 的定义，利用这些列表可以给 $R$ 染色。若 $R$ 为空，则无须操作。
+这三个染色合并后得到的是正常染色，因为两次删减都排除了先前已染色部分中的邻点所用的颜色。
+这样就对每个 $u$-列表指派完成了 $P$ 的染色，从而证明了
+\[
+\ell(P)\le u=\ell(P-X-Y)+c_dt.
+\]
+ 只有命题~\ref{prop:small-list} 中的固定阈值及最后比较指数函数与多项式的估计要求 $t$ 充分大。
+两者都与图的阶及调色板大小无关。
+\end{proof}

@@ -88,8 +88,193 @@ def bins():
     print("颜色分箱", tests, "有限级数", 101)
 
 
+def neighborhood_sets():
+    """引理 4.4。用边收缩递推求团子式数，遍历外部顶点的所有处理顺序。"""
+    from functools import lru_cache
+    from itertools import permutations
+
+    @lru_cache(None)
+    def hadwiger(n, edges):
+        if len(edges) == n*(n-1)//2:
+            return n
+        # 也要允许删点，特别是收缩后仍有其他连通分量或孤立顶点的情形。
+        h = 1
+        for u in range(n):
+            E = frozenset((i-(i > u), j-(j > u)) for i, j in edges if u not in (i, j))
+            h = max(h, hadwiger(n-1, E))
+        for x, y in edges:
+            a = list(range(n))
+            a[y] = x
+            for i in range(y+1, n):
+                a[i] -= 1
+            E = frozenset(tuple(sorted((a[i], a[j]))) for i, j in edges if a[i] != a[j])
+            h = max(h, hadwiger(n-1, E))
+        return h
+
+    tests = orders = 0
+    for n in range(1, 6):
+        A = list(combinations(range(n), 2))
+        for g in range(1 << len(A)):
+            E = frozenset(e for i, e in enumerate(A) if g >> i & 1)
+            h = hadwiger(n, E)
+            N = [{u for e in E if v in e for u in e if u != v} for v in range(n)]
+            for b in range(1 << n):
+                X = {v for v in range(n) if b >> v & 1}
+                for t in range(h+1, n+2):
+                    T = [v for v in range(n) if v not in X and len(X & N[v]) >= t]
+                    assert len(T) <= len(X)*(len(X)-1)//2
+                    tests += 1
+                    if T:
+                        for order in permutations(T):
+                            used = set()
+                            for v in order:
+                                available = set(combinations(sorted(X & N[v]), 2))-used
+                                assert available
+                                used.add(min(available))
+                            assert len(used) == len(T)
+                            orders += 1
+    print("外部邻域界", tests, "非空时的分配次序", orders)
+
+
+def budgets():
+    """式 (15)–(17) 中的代价与引理 4.5 中的二项尾概率。"""
+    from math import comb, exp
+    tests = tails = 0
+    for k in range(1, 10):
+        for w1 in range(2*k*k+1):
+            for w2 in range(min(w1, 2*k*k-w1)+1):
+                assert w2 <= k*k
+                for z in range(k):
+                    assert k*z+w2 < 2*k*k
+                    for a in range(w2//k+1):
+                        wz = 2*k*k-w1-w2
+                        assert w1+wz+z*a <= 2*k*k-w2+z*a <= 2*k*k
+                        assert k-1+a <= 3*k-1 and (3*k-1)+2*k < 6*k
+                        tests += 1
+    for L, d, t, s in product((1, 3, 6), (0, 1, 4), (2, 3, 5), (0, 1, 12)):
+        u = s+(4*L+d+5)*t
+        mu = 2*L*t
+        assert u-(4*L+1)*t-d*t == s+4*t
+        mass = [comb(u, j)*mu**j*(u-mu)**(u-j) for j in range(u+1)]
+        assert sum(mass) == u**u
+        left = F(sum(mass[:L*t]), u**u)
+        right = F(sum(mass[4*L*t+1:]), u**u)
+        assert left < exp(-(1-log(2))*mu/2)
+        assert right < exp(-(2*log(2)-1)*mu)
+        tails += 1
+    print("预算上界", tests, "双侧尾界", tails)
+
+
+def loss():
+    """第 5 节。以实际合并端点、去环并重边的结果核对式 (26) 及两条局部估计。"""
+    tests = extra = subsets = 0
+    for n in range(1, 6):
+        V = set(range(n))
+        A = list(combinations(range(n), 2))
+        for g in range(1 << len(A)):
+            E = [e for i, e in enumerate(A) if g >> i & 1]
+            adj = [{w for e in E if v in e for w in e if w != v} for v in V]
+
+            def contracted(U):
+                image = [-1 if v in U else v for v in range(n)]
+                return len({tuple(sorted((image[x], image[y]))) for x, y in E
+                            if image[x] != image[y]})
+
+            for m in range(1, 1 << n):
+                H = {v for v in V if m >> v & 1}
+                reached = {min(H)}
+                while True:
+                    new = (set.union(*(adj[v] for v in reached)) & H)-reached
+                    if not new:
+                        break
+                    reached |= new
+                if H != reached:
+                    continue
+                N = set.union(*(adj[v] for v in H))-H
+                internal = sum(x in H and y in H for x, y in E)
+                L = len(E)-contracted(H)
+                assert L == internal+sum(len(adj[w] & H)-1 for w in N)
+                tests += 1
+                for w in N:
+                    assert contracted(H)-contracted(H | {w}) == 1+len(adj[w] & N)
+                    extra += 1
+                # S 在 H 并 N 之外的部分不影响 H 中顶点的度数。
+                for k in range(len(N)+1):
+                    for W in combinations(N, k):
+                        S = H | set(W)
+                        a = sum(len(adj[v] & S) for v in H)
+                        assert a-k == 2*internal+sum(len(adj[w] & H)-1 for w in W)
+                        assert a-k <= 2*L
+                        subsets += 1
+    print("连通集收缩", tests, "单点扩充", extra, "保留邻点子集", subsets)
+
+
+def packing():
+    """引理 6.1、6.8。枚举路径系，允许路径先在内部经过源点和目标。"""
+    nonempty = single = double = cuts = 0
+    for n in range(2, 6):
+        V = set(range(n))
+        pairs = list(combinations(range(n), 2))
+        for g in range(1 << len(pairs)):
+            E = [e for i, e in enumerate(pairs) if g >> i & 1]
+            adj = [{w for e in E if v in e for w in e if w != v} for v in V]
+
+            def paths(p):
+                yield p
+                for v in adj[p[-1]]-set(p):
+                    yield from paths(p+(v,))
+
+            allpaths = [p for v in V for p in paths((v,)) if len(p) > 1]
+            for a in range(1, n):
+                for b in range(1, n-a+1):
+                    # 每种基数取一对标准集合。图有标号，重标号可给出其他位置。
+                    A, B = set(range(a)), set(range(a, a+b))
+                    candidates = [p for p in allpaths if p[0] in A and p[-1] in B]
+                    cap = next(k for k in range(min(a, b)+1)
+                               if any(all(set(p).intersection(X) for p in candidates)
+                                      for X in combinations(V, k)))
+                    cuts += 1
+                    for both in (False, True):
+                        if both and 2*a > b:
+                            continue
+                        for q in ([2*a] if both else range(1, min(a, b)+1)):
+                            best = n+1
+                            witnesses = []
+                            for family in combinations(candidates, q):
+                                length = sum(len(p)-1 for p in family)
+                                if length > best:
+                                    continue
+                                if both and Counter(p[0] for p in family) != {v: 2 for v in A}:
+                                    continue
+                                U = set().union(*family)
+                                if len(U) != length+(a if both else q):
+                                    continue
+                                if length < best:
+                                    best, witnesses = length, []
+                                witnesses.append(family)
+                            if not both:
+                                assert bool(witnesses) == (q <= cap)
+                            nonempty += bool(witnesses)
+                            for family in witnesses:
+                                U = set().union(*family)
+                                assert all((A | B).isdisjoint(p[1:-1]) for p in family)
+                                assert all(len(adj[v].intersection(p)) <= 3 for v in V-U for p in family)
+                                S = U-A if both else U.copy()
+                                while S:
+                                    v = min(S, key=lambda x: len(adj[x] & S))
+                                    assert len(adj[v] & S) <= 2*q
+                                    S.remove(v)
+                                single += not both
+                                double += both
+    print("割与路径填充", cuts, "可行规格", nonempty, "最小路径系（第二类、第一类）", single, double)
+
+
 if __name__ == "__main__":
     bounded_samples()
     parameters()
     bins()
+    neighborhood_sets()
+    budgets()
+    loss()
+    packing()
 
