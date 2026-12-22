@@ -232,6 +232,80 @@ def forward():
     print("第 6 节检验 16 组单项式计数、39 个最小公倍数、",count,"个截面与",tails,"组末端均值。")
 
 
+def payoffs():
+    """第 7 节。只核对截断函数的体积、有限标志、纤维积示例和目标值折减。"""
+    from math import prod
+    # 分段线性函数在各断点之间按梯形求积。
+    volumes = 0
+    for r,g in product((F(1,8),F(2,5),F(3,2)),(F(1,100),F(1,8),F(1,4))):
+        def integral(a,b):
+            return 2*(a*r + (b-a)*r/2)
+        for d in range(1,9):
+            lo = integral(1-g,1)**d
+            hi = integral(1+g,1+2*g)**d
+            assert lo==((2-g)*r)**d and hi==((2+3*g)*r)**d
+            assert 1<=hi/lo<=(1+3*g)**d
+            volumes += 1
+    # 式 (7.8) 与 (7.9)。在 Z=13 下遍历每一种坏素数集合。
+    primes = (2,3,5,7,11,13)
+    flags = witnesses = 0
+    Z = 13
+    for logT,bits in product(range(1,7),product((0,1),repeat=6)):
+        T = 2**logT
+        bad = [p for p,m in zip(primes,bits) if m]
+        trunc = sum((-1)**sum(mask) for mask in product((0,1),repeat=len(bad))
+                    if prod(p for p,m in zip(bad,mask) if m)<=T)
+        if prod(bad)<=T:
+            assert trunc==int(not bad)
+        else:
+            assert abs(trunc-int(not bad))<=1+T
+            if not any(p>T for p in bad):
+                d = 1
+                for p in bad:
+                    d *= p
+                    if d>T:
+                        break
+                assert T<d<=T*T and prod(bad)%d==0
+                Q = 1
+                for p in bad:
+                    if d%p==0:
+                        power = p
+                        while power*p<=Z:
+                            power *= p
+                        Q *= power
+                assert Q%d==0 and Q<=Z**(2*logT)
+                witnesses += 1
+        flags += 1
+    # 式 (7.12) 的一个有限模型。取 Heisenberg 群与加法群的直积，投影遗忘第四坐标。
+    pairs = 0
+    for p in (2,3,5):
+        points = list(product(range(p),repeat=4))
+        def mul(a,b):
+            x,y,z,t = a
+            u,v,w,r = b
+            return ((x+u)%p,(y+v)%p,(z+w+x*v)%p,(t+r)%p)
+        def image(a):
+            x,y,z,t = a
+            return ((x,y,t),(x,y,z))
+        assert len(set(map(image,points)))==len(points)
+        assert set(map(image,points))=={(l,r) for l,r in product(product(range(p),repeat=3),repeat=2)
+                                       if l[:2]==r[:2]}
+        for a,b in product(points,repeat=2):
+            l,r = image(a)
+            u,v = image(b)
+            assert image(mul(a,b))==(tuple((i+j)%p for i,j in zip(l,u)),
+                                     mul((*r,0),(*v,0))[:3])
+            pairs += 1
+    discounts = 0
+    for m,n,i,j in product(range(5),range(5),range(-1,2),range(-1,2)):
+        for eta,lam in product((F(1,100),F(1,7),F(1,2)),(F(1,9),F(3,4),F(1))):
+            a,b = m*(1+i*eta),n*(1+j*eta)
+            assert m-lam*(1-eta)*n/(1+eta)>=(a-lam*b)/(1+eta)
+            discounts += 1
+    print("第 7 节核对",volumes,"组体积、",flags,"组标志、",witnesses,
+          "个乘积见证、",pairs,"对群元素及",discounts,"组折减。")
+
+
 if __name__ == "__main__":
     dyadic()
     patches()
@@ -239,4 +313,5 @@ if __name__ == "__main__":
     cut()
     relative()
     forward()
+    payoffs()
 
