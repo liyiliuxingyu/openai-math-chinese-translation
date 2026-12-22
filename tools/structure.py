@@ -1748,7 +1748,8 @@ def tikz_prose(src):
     """Remove drawing keys that look like prose, retaining text and coordinates."""
     src = re.sub(r"(\\node\[(?:conditioned|operator)) cell\]", r"\1-cell]", src)
     src = re.sub(r"(\\draw\[)graph edge(?=[,\]])", r"\1graph-edge", src)
-    src = re.sub(r"(\\draw\[[^]\n]*)\brounded corners=", r"\1rounded-corners=", src)
+    src = re.sub(r"(\\draw\[[^]\n]*)\brounded corners(?=[=,\]])", r"\1rounded-corners", src)
+    src = re.sub(r"(\([\w-]+\.(?:north|south)) (east|west)\)", r"\1\2)", src)
     src = re.sub(r"\\begin\{tikzpicture\}\[(?:[^\[\]]|\[[^\[\]]*\])*\]", "", src)
     src = re.sub(r"(\\draw\[[^\]\n]*)\bline width=", r"\1width=", src)
     src = re.sub(r"(\barc\[)\s*start angle=([^]\n]*?)end angle=", r"\1start=\2end=", src)
@@ -1837,6 +1838,56 @@ def permanence_words(s):
     ):
         s = s.replace(en, zh)
     return s
+
+
+def list_coloring_words(s):
+    """0298. Compare the translated math qualifications, cited locators and TikZ labels."""
+    for x, y in (
+        (r"\text{ for every stable set }I", r"\text{ 对每个稳定集 }I"),
+        (r"\text{for some }x\in X", r"\text{对某个 }x\in X"),
+        (r"\text{for some }v\in T", r"\text{对某个 }v\in T"),
+        (r"\text{and hence}", r"\text{从而}"),
+        (r"\text{ is }", r"\text{ 是 }"), (r"\text{-connected}", r"\text{-连通的}"),
+        ("(a) Original minimizing systems", "(a) 原始的极小化路径系"),
+        ("old footprint", "原足迹"), ("new region", "新区域"),
+        (r"\(\mathcal Q_1\): two paths per start", r"\(\mathcal Q_1\)，每个起点两条路"),
+        ("(b) One label after combination, rerouting, and grouping",
+         "(b) 合并、改道和分组后的一个标号"),
+        (r"old bag \(B_j\)", r"原来的袋 \(B_j\)"),
+        (r"\(C_j\subseteq J\), if \(j\in I\)", r"\(C_j\subseteq J\)，若 \(j\in I\)"),
+        ("Statement~(1.3)", "断言~(1.3)"),
+        ("Definition~2.4 and Lemmas~2.5--2.6", "定义~2.4 和引理~2.5--2.6"),
+        ("Definition~5.7 and Theorem~5.8", "定义~5.7 和定理~5.8"),
+    ):
+        s = s.replace(x, y)
+    names = {"Conjecture": "猜想", "Corollary": "推论", "Definition": "定义",
+             "Lemma": "引理", "Theorem": "定理", "Section": "第"}
+    def locate(m):
+        kind, number = m.groups()
+        return r"\cite[" + names[kind] + "~" + number + (" 节" if kind == "Section" else "") + "]"
+    return re.sub(r"\\cite\[(Conjecture|Corollary|Definition|Lemma|Theorem|Section)~(\d+(?:\.\d+)*)\]", locate, s)
+
+
+def list_coloring_paper(name, source, translation):
+    from limit_cycles import events
+    a = source = list_coloring_words(source)
+    b = translation
+    if name == "main.tex":
+        def abstract(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+        a, b = abstract(a), abstract(b)
+    if TIKZ.search(a) or TIKZ.search(b):
+        def geometry(s):
+            return ["".join(t.split()) for t in TIKZ.findall(s)]
+        if geometry(a) != geometry(b):
+            raise ValueError("TikZ diagram geometry or labels differ")
+    first, second = paragraphs(a), paragraphs(b)
+    if [events(t) for t in first] != [events(t) for t in second]:
+        raise ValueError("List coloring math, locator or order differs")
+    for mark in (r"\item", r"\emph{", r"\caption{", r"\input{", r"\paragraph{", r"\footnote{"):
+        if [t.count(mark) for t in first] != [t.count(mark) for t in second]:
+            raise ValueError("List coloring paper prose structure differs")
+    return source
 
 
 def verdiere_words(s):
@@ -3242,6 +3293,13 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if ({"sections/04-list-transfer.tex", "sections/06-routing.tex",
+             "sections/07-separability.tex", "figures/three-districts.tex"} <= en
+                and (name == "main.tex" or name.startswith(("sections/", "figures/")))):
+            try:
+                a = list_coloring_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if ({"sections/matrix-trees.tex", "sections/matrix-rank.tex",
              "sections/12b-asymmetric.tex", "sections/15-measures.tex"} <= en and name in en
                 and name != "preamble.tex"):
