@@ -1388,6 +1388,35 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class Ryser(unittest.TestCase):
+    def test_merge(self):
+        from structure import ryser_paper as compare
+        a = r"\begin{tikzpicture}\node at (1.3,0) {$q-4$ blocks};\end{tikzpicture}"
+        b = a.replace("blocks","个块")
+        compare("figures/merge-split.tex",a,b)
+        for x,y in (("个块","个合并块"), ("q-4","q+4"), ("1.3","1.5")):
+            with self.assertRaises(ValueError):
+                compare("figures/merge-split.tex",a,b.replace(x,y))
+
+    def test_rx_order(self):
+        from structure import ryser_paper as compare
+        a = r"\item $u_1$ and $u_3$ \cite[Section~4, proof of Theorem~10, part~II]{a}"
+        b = r"\item $u_1$ 与 $u_3$ \cite[第~4 节，定理~10 的证明第~II 部分]{a}"
+        compare("deletion.tex",a,b)
+        for x,y in (("10","11"), ("II","I"), (r"\item",""), ("1$ 与 $u_3","3$ 与 $u_1")):
+            with self.assertRaises(ValueError):
+                compare("deletion.tex",a,b.replace(x,y))
+
+    def test_cylinder(self):
+        from structure import ryser_paper as compare
+        a = r"\[\Prb(\mathcal A,\hbox{ prescribed choices in }s\hbox{ slots}\mid M)\le(K_*/q)^s.\]"
+        b = r"\[\Prb(\mathcal A,\hbox{ 在 }s\hbox{ 个槽位中作出指定选择}\mid M)\le(K_*/q)^s.\]"
+        compare("selection.tex",a,b)
+        for x,y in (("指定",""), ("^s","^t"), (r"\mid M",r"\mid N"), (r"\le",r"\ge")):
+            with self.assertRaises(ValueError):
+                compare("selection.tex",a,b.replace(x,y))
+
+
 class Sidorenko(unittest.TestCase):
     def test_bit_tables(self):
         from structure import sid_paper as compare
