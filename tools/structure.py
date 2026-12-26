@@ -1844,6 +1844,102 @@ def permanence_words(s):
     return s
 
 
+def hindman_words(s):
+    """0305. Translate the prose in the proof map, formulas and locators."""
+    for src, tr in (
+            (r"Arithmetic scales and divisor weights\\", r"算术尺度与约数权重\\"),
+            (r"Rough progressions and cube lifts\\", r"公差为粗数的等差数列与立方体提升\\"),
+            (r"Weighted counts and bounded models\\", r"加权计数与有界模型\\"),
+            (r"Finite polynomial recurrence\\", r"有限多项式回返\\"),
+            (r"Product-chain selection and a positive weighted count\\", r"乘积链的选取与正的加权计数\\"),
+            (r"Section~\ref{sec:arithmetic}};", r"第~\ref{sec:arithmetic} 节};"),
+            (r"Sections~\ref{sec:rough-progressions}--\ref{sec:cube-limits}};",
+             r"第~\ref{sec:rough-progressions}--\ref{sec:cube-limits} 节};"),
+            (r"Prediction, Sections~\ref{sec:correlation}--\ref{sec:prediction}};",
+             r"预测，第~\ref{sec:correlation}--\ref{sec:prediction} 节};"),
+            (r"Alignment, Section~\ref{sec:alignment}};", r"对齐，第~\ref{sec:alignment} 节};"),
+            (r"Theorem~\ref{thm:main} and Corollary~\ref{cor:distinct-expressions}};",
+             r"定理~\ref{thm:main} 和推论~\ref{cor:distinct-expressions}};"),
+            (r"\text{for every }", r"\text{对每个 }"),
+            (r"\text{on }", r"\text{在区间 }"),
+            (r"\text{for all }", r"\text{对所有 }"),
+            (r"\text{ and all blocks }", r"\text{ 及所有块 }"),
+            (r"\text{for every fixed }", r"\text{对每个固定的 }"),
+            (r"\text{ for some }", r"\text{ 对某些 }"),
+            (r"\text{ for every }", r"\text{ 对每个 }"),
+            (r"\text{ fails}", r"\text{ 不成立}"),
+            (r"\text{ holds}", r"\text{ 成立}"),
+            (r"\text{ invariant}", r"\text{ 不变}"),
+            (r"\hbox{and}", r"\hbox{和}"),
+            (r"\text{periodized cube at }", r"\text{周期化立方体的值，参数为 }"),
+            (r"\text{ is }", r"\text{ 是 }"),
+            (r"\text{-smooth}", r"\text{-光滑的}"),
+            (r"\text{Haar image on }", r"\text{下列空间上的 Haar 像测度 }"),
+            (r"\hbox{is}", r"\hbox{为}"),
+            (r"\text{ for all }", r"\text{ 对所有 }"),
+            (r"\text{holds for some prescribed slot }", r"\text{成立于某个指定位置 }"),
+            (r"\text{or}", r"\text{或}"),
+            (r"\text{center}", r"\text{中心值}"),
+            (r"\text{translated value}", r"\text{平移后的值}")):
+        s = s.replace(src, tr)
+    locators = (
+        ("Conjecture~1.2 and Theorem~1.3", "猜想~1.2 和定理~1.3"),
+        ("Corollary~3.7", "推论~3.7"),
+        ("Definitions~A.5--A.6 and Lemma~2.9", "定义~A.5--A.6 和引理~2.9"),
+        ("Definition~3.1 and Section~5", "定义~3.1 和第~5 节"),
+        ("Equation~(1.1)", "式~(1.1)"),
+        ("Proposition~11.5, proof of Proposition~11.2, and Appendix~E", "命题~11.5、命题~11.2 的证明和附录~E"),
+        ("Proposition~2.4", "命题~2.4"),
+        ("Question~17.18", "问题~17.18"),
+        ("Section~2 and Appendix~A", "第~2 节和附录~A"),
+        ("Section~5, Steps~II--IV", "第~5 节，步骤~II--IV"),
+        ("Theorems~1.5 and 1.7", "定理~1.5 和~1.7"),
+        ("Theorem~1.4 and Corollary~1.5", "定理~1.4 和推论~1.5"),
+        ("Theorem~2 and Corollary~1.1", "定理~2 和推论~1.1"),
+        ("p.~3 and Section~3, arXiv:1311.6170v3", "第~3 页及第~3 节，arXiv:1311.6170v3"),
+        ("p.~82", "第~82 页"),
+        ("proof of Proposition~4.1", "命题~4.1 的证明"),
+        *((f"Section~{i}",f"第~{i} 节") for i in (2,4,5)),
+        *((f"Theorem~{v}",f"定理~{v}") for v in ("1.1","1.19","1.2","1.23","1.3","2.5","2.9","8.6")),
+    )
+    names = dict(locators)
+    def locator(m):
+        key = " ".join(m[1].split())
+        return r"\cite[" + names.get(key, m[1]) + "]"
+    return re.sub(r"\\cite\[([^]]+)\]", locator, s)
+
+
+def hindman_paper(name, src, tr):
+    """Compare each paragraph, the full diagram and all translated qualifiers."""
+    from limit_cycles import events
+    a = hindman_words(src)
+    if name == "references.tex":
+        for x, y in zip(paragraphs(a), paragraphs(tr)):
+            if not BIB.search(x):
+                continue
+            title = TITLE.findall(y)
+            if len(title) != 1 or features(x)["inline"] != features(title[0])["inline"]:
+                raise ValueError("Hindman bibliography title math differs")
+        return a
+    b = tr
+    if name == "main.tex":
+        def body(s):
+            abstract = s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+            return abstract + "\n\n" + "\n".join(INPUT.findall(s[s.index(r"\end{abstract}"):]))
+        if INPUT.findall(a[a.index(r"\end{abstract}"):]) != INPUT.findall(b[b.index(r"\end{abstract}"):]):
+            raise ValueError("Hindman section order differs")
+        a, b = body(a), body(b)
+    if [tokens(x) for x in TIKZ.findall(a)] != [tokens(x) for x in TIKZ.findall(b)]:
+        raise ValueError("Hindman proof map differs")
+    left, right = paragraphs(a), paragraphs(b)
+    if [events(x) for x in left] != [events(x) for x in right]:
+        raise ValueError("Hindman paragraph events differ")
+    for mark in (r"\item", r"\emph{", r"\paragraph{", r"\caption{", r"\footnote{", r"\noindent"):
+        if [x.count(mark) for x in left] != [x.count(mark) for x in right]:
+            raise ValueError("Hindman text structure differs")
+    return hindman_words(src)
+
+
 def cover_words(s):
     """0304. Translate only the stated diagram, equation and locator strings."""
     for src,tr in (
@@ -3760,6 +3856,11 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if ({"sections/03_arithmetic.tex", "sections/08_alignment.tex"} <= en and name in en):
+            try:
+                a = hindman_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if ({"linecover.tex", "incidence.tex", "figures/two-coordinates.tex"} <= en and name in en):
             try:
                 a = cover_paper(name, a, b)
