@@ -1388,6 +1388,45 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class Sidorenko(unittest.TestCase):
+    def test_bit_tables(self):
+        from structure import sid_paper as compare
+        a = r"\begin{tabular}{cc@{\qquad}ll}Position&Value&&\\1&0&$0,1$&$9$\end{tabular}"
+        b = a.replace("Position&Value","位置&取值")
+        compare("sections/complex.tex",a,b)
+        for x,y in (("1&0","0&1"), ("0,1","1,0"), ("9","8"), ("位置","取值")):
+            with self.assertRaises(ValueError):
+                compare("sections/complex.tex",a,b.replace(x,y))
+
+    def test_qualifier_and_locator(self):
+        from structure import sid_paper as compare
+        a = r"\[Q\text{ and }Q-L\text{ are nonsingular}\] \cite[Section~2.6, Lemma~2.4]{a}"
+        b = r"\[Q\text{ 和 }Q-L\text{ 均非奇异}\] \cite[第~2.6 节，引理~2.4]{a}"
+        compare("sections/transverse.tex",a,b)
+        for x,y in (("非",""), ("Q-L","L-Q"), ("2.6","2.5")):
+            with self.assertRaises(ValueError):
+                compare("sections/transverse.tex",a,b.replace(x,y))
+
+    def test_two_outer_labels(self):
+        from structure import sid_paper as compare
+        a = (r"\begin{tikzpicture}\node[blue!60!black] at (-2.4,1.35) {$U_e$};"
+             r"\node[orange!70!black] at (2.4,1.35) {$U_f$};\end{tikzpicture}")
+        b = a.replace("1.35","1.62")
+        compare("figures/corner-activation.tex",a,b)
+        for x,y in (("1.62","1.35"), ("-2.4","2.4"), ("U_e","U_f")):
+            with self.assertRaises(ValueError):
+                compare("figures/corner-activation.tex",a,b.replace(x,y))
+
+    def test_dependency_figure(self):
+        from structure import sid_paper as compare
+        a = r"\begin{tikzpicture}\node at (0,1) {Rank-layer limit\\Lemma~\ref{lem:rank-layer}};\end{tikzpicture}"
+        b = a.replace("Rank-layer limit","秩层极限").replace("Lemma","引理")
+        compare("figures/proof-overview.tex",a,b)
+        for x,y in (("秩层","秩"), ("0,1","1,0"), ("lem:","eq:")):
+            with self.assertRaises(ValueError):
+                compare("figures/proof-overview.tex",a,b.replace(x,y))
+
+
 class VanDerWaerden(unittest.TestCase):
     def test_parity_and_quantifier(self):
         from structure import wd_paper as compare
