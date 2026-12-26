@@ -1388,6 +1388,35 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class RyserCover(unittest.TestCase):
+    def test_map(self):
+        from structure import cover_paper as compare
+        a = r"\begin{tikzpicture}\node at (1.3,0) {Special vertex in $V_d$};\end{tikzpicture}"
+        b = a.replace("Special vertex in $V_d$","$V_d$ 中的特殊顶点")
+        compare("figures/two-coordinates.tex",a,b)
+        for x,y in (("特殊","普通"), ("V_d","V_c"), ("1.3","1.5")):
+            with self.assertRaises(ValueError):
+                compare("figures/two-coordinates.tex",a,b.replace(x,y))
+
+    def test_extract(self):
+        from structure import cover_paper as compare
+        a = r"\item $u$ and $v$ \cite[Section 4, Lemma 11 and Proposition 12]{Gowers1998}"
+        b = r"\item $u$ 与 $v$ \cite[第~4 节，引理~11 和命题~12]{Gowers1998}"
+        compare("incidence.tex",a,b)
+        for x,y in (("11","10"), ("12","13"), (r"\item",""), ("u$ 与 $v","v$ 与 $u")):
+            with self.assertRaises(ValueError):
+                compare("incidence.tex",a,b.replace(x,y))
+
+    def test_lines(self):
+        from structure import cover_paper as compare
+        a = r"\[|F\cap P_0|\leq H_0\text{for every }F\in\mathcal F\text{ which is not one of the tuple lines}.\]"
+        b = r"\[|F\cap P_0|\leq H_0\text{对每个 }F\in\mathcal F\text{ 且不属于该元组中的直线}.\]"
+        compare("linecover.tex",a,b)
+        for x,y in (("不",""), ("每个","某个"), ("H_0","H_1"), (r"\leq",r"\geq")):
+            with self.assertRaises(ValueError):
+                compare("linecover.tex",a,b.replace(x,y))
+
+
 class Ryser(unittest.TestCase):
     def test_merge(self):
         from structure import ryser_paper as compare
