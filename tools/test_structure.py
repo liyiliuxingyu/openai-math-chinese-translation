@@ -1401,11 +1401,11 @@ class ArithmeticProgressions(unittest.TestCase):
     def test_rank_event(self):
         from structure import ap_paper as compare
         a = r"\[ \Pr(\text{full rank and exponent}>B)\le e^{-p}. \]"
-        b = a.replace("full rank and exponent","满秩且指数")
+        b = a.replace("full rank and exponent","满秩且幂指数")
         compare("foundations/06-cube.tex",a,b)
-        for text in ("降秩且指数", "满秩或指数"):
+        for text in ("降秩且幂指数", "满秩或幂指数", "满秩且指数"):
             with self.assertRaises(ValueError):
-                compare("foundations/06-cube.tex",a,b.replace("满秩且指数",text))
+                compare("foundations/06-cube.tex",a,b.replace("满秩且幂指数",text))
 
     def test_reference(self):
         from structure import ap_paper as compare

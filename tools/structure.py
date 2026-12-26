@@ -1881,7 +1881,7 @@ def ap_words(s):
             ("dedicated blocks ", "专用块 "), ("discarded pair", "被舍弃的对"),
             ("enormous", "极大"), ("family size", "族的大小"), ("for every ", "对每个 "),
             ("for every coefficient, including ", "对每个系数，包括 "),
-            ("for some integer ", "对某个整数 "), ("full rank and exponent", "满秩且指数"),
+            ("for some integer ", "对某个整数 "), ("full rank and exponent", "满秩且幂指数"),
             ("inactive", "非活跃"), ("into", "取值于"), ("moderate", "适中"),
             ("logarithmic complexity and slice cost", "对数复杂度及切片代价"),
             ("otherwise", "其他情形"), ("phase", "相位"),

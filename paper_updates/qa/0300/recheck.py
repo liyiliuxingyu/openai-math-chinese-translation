@@ -725,6 +725,62 @@ def sampling():
           "组混合差分和",norm,"个倾斜分布的归一化常数。")
 
 
+def cubical():
+    """附录 G。核格的归一化、布尔射流像及检测转逼近的常数。"""
+    from math import gcd
+    cells = 0
+    for a,b in product(range(-4,5),repeat=2):
+        g = gcd(a,b)
+        if not g:
+            continue
+        # 秩一映射 (a,b) 的核的一个本原生成元。
+        x,y = b//g,-a//g
+        assert a*x+b*y==0 and gcd(x,y)==1
+        assert (x*x+y*y)*g*g==a*a+b*b
+        for s,t,p in product((2,3,7),(1,4),(2,5,8)):
+            cov2 = F(x*x,s*s)+F(y*y,t*t)
+            j2 = F((a*s)**2+(b*t)**2,p*p)
+            assert cov2==F(p*p,(g*s*t)**2)*j2
+            cells += 1
+    # 在两个端点 u 与 u+a 上求值，取射流 (P(u),P(u+a)-P(u))。
+    # 检查像格的隶属掩码和指数。给定系数长度后逐项加上单项式的像。
+    images = weights = 0
+    for a,h,u in product((2,3,4),(1,2),range(-3,4)):
+        M = a**h
+        counts = {(0,0):1}
+        for k in range(h+1):
+            delta = (u+a)**k-u**k
+            out = {}
+            for (v,w),n in counts.items():
+                for c in range(M):
+                    key = ((v+c*u**k)%M,(w+c*delta)%M)
+                    out[key] = out.get(key,0)+n
+            counts = out
+        assert len(counts)*a==M*M
+        for v,w in product(range(M),repeat=2):
+            assert F(counts.get((v,w),0),M**(h+1))==F(a*int(w%a==0),M*M)
+            weights += 1
+        # 实仿射插值在两点处分别取 0 和 1，分母整除公共覆盖参数。
+        assert F(M,a).denominator==1
+        assert tuple(F(t-u,a) for t in (u,u+a))==(0,1)
+        images += 1
+    # 按 |U| 归一化的四点例子。分别验证径向截断损失和二阶矩下界。
+    assert F(8,9)-F(1,8)==F(55,72) and F(55,72)**2>F(1,2)
+    assert F(8,9)+2*F(1,18)==1
+    clips = 0
+    for f in product(range(-6,7),repeat=4):
+        chi = [F(a,4) for a in f]
+        v = [min(F(1),max(-F(1),a)) for a in chi]
+        loss = sum(abs(x-y) for x,y in zip(chi,v))/4
+        if sum(map(abs,chi))/4>=F(8,9) and loss<=F(1,8):
+            assert sum(map(abs,v))/4>=F(55,72)
+            assert sum(x*y for x,y in zip(chi,v))>=sum(y*y for y in v)>2
+            clips += 1
+    assert clips>0
+    print("附录 G 复算",cells,"组核格缩放、",images,"个射流像、",weights,
+          "个剩余类权重与",clips,"组截断不等式。")
+
+
 if __name__ == "__main__":
     dyadic()
     patches()
@@ -741,4 +797,5 @@ if __name__ == "__main__":
     counting()
     scalar()
     sampling()
+    cubical()
 
