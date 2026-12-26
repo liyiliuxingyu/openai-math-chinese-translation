@@ -1388,6 +1388,36 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class Hindman(unittest.TestCase):
+    def test_weights(self):
+        from structure import hindman_paper as compare
+        a = r"\[p^{A+B}-1,\quad \mathcal T_p\text{ fails}.\]"
+        b = a.replace(" fails", " 不成立")
+        compare("sections/03_arithmetic.tex", a, b)
+        for x,y in (("不",""), ("+","-"), ("T_p","T_q")):
+            with self.assertRaises(ValueError):
+                compare("sections/03_arithmetic.tex", a, b.replace(x,y))
+
+    def test_proof_map(self):
+        from structure import hindman_paper as compare
+        a = r"\begin{tikzpicture}\node (w) {Weighted counts and bounded models\\Section~\ref{sec:arithmetic}};\draw (w) -- (x);\end{tikzpicture}"
+        b = a.replace("Weighted counts and bounded models", "加权计数与有界模型").replace(
+            r"Section~\ref{sec:arithmetic}", r"第~\ref{sec:arithmetic} 节")
+        compare("sections/01_introduction.tex", a, b)
+        for x,y in (("arithmetic","alignment"), ("有界","无界"), ("(x)","(w)")):
+            with self.assertRaises(ValueError):
+                compare("sections/01_introduction.tex", a, b.replace(x,y))
+
+    def test_locators(self):
+        from structure import hindman_paper as compare
+        a = "\\cite[Theorem~1.4 and\nCorollary~1.5]{Moreira}"
+        b = r"\cite[定理~1.4 和推论~1.5]{Moreira}"
+        compare("sections/01_introduction.tex", a, b)
+        for x,y in (("1.5","1.6"), ("推论","引理"), ("Moreira","Alweiss")):
+            with self.assertRaises(ValueError):
+                compare("sections/01_introduction.tex", a, b.replace(x,y))
+
+
 class RyserCover(unittest.TestCase):
     def test_map(self):
         from structure import cover_paper as compare

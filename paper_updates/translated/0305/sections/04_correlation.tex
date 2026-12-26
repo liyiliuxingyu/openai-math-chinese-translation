@@ -1,0 +1,544 @@
+\section{去除乘法掩码并检测平移后的误差}
+\label{sec:correlation}
+
+本节的目的是把含有任意乘法掩码的相关量化为对加法立方体上一个函数的检验。应用柯西--施瓦茨不等式的步数将只依赖于链中块的数目。
+当我们在确定拉姆齐界之前选取分析中的容许误差时，需要步数与主指标的数目无关。
+
+固定主指标集上的一条链
+\[
+ B_k=T_k\cup\{i_k\},\qquad
+ T_1<\cdots<T_m<l<i_1<\cdots<i_m,
+\]
+其中每个尾部都非空。再固定正尺度 $c_k=h_{B_k}a_k$，
+取自第~\ref{sec:arithmetic} 节允许的有限列表。记 $V=V_l$、$R=R_l$，
+令 $\mathcal P_l$ 为这个间隙中的素数集，其分布为
+\[
+ \lambda(p)=\frac{1}{pS_l},\qquad
+ S_l=\sum_{p\in\mathcal P_l}\frac1p.
+\]
+本节中 $z_k$ 服从分布 $\mu_{i_k}$，且对不同的 $k$ 相互独立。简记 $\nu_k=\nu_{B_k}$，
+于是对所有整数都有 $0\le\nu_k\le V$。对 $\emptyset\ne J\subseteq[m]$ 置
+\[
+ a(J)=\max J,\qquad
+ L_J(z)=\sum_{k\in J}\frac{c_k}{c_{a(J)}}z_k.
+\]
+当 $w$ 充分大时，所列的系数都是整数，且除锚点系数外，每个系数都是 $W$ 的倍数。各尺度 $c_k$ 都是正整数，
+没有大于 $w$ 的素因子。我们考察
+\begin{equation}
+ \mathcal C=
+ \E_z\left[
+   \prod_{\emptyset\ne U\subseteq[m]}b_U(z_U)
+   \prod_{\emptyset\ne J\subseteq[m]}g_J(L_J(z))
+ \right],
+ \qquad z_U=\prod_{k\in U}z_k,
+ \label{eq:correlation-initial}
+\end{equation}
+其中各函数都为实值函数，$|b_U|\le1$，
+且 $|g_J(y)|\le1+\nu_{a(J)}(y)$ 对每个整数 $y$ 都成立。固定 $J_*$，
+满足 $|J_*|\ge2$，记 $g_*=g_{J_*}$、$a_* = a(J_*)$。必要时允许在正整数集以外作有界延拓。
+
+我们始终保留 $g_*$ 的一个副本。先去除乘积掩码，再消去其他线性因子，最后确定保留下来的立方体的根顶点的抽样分布。
+
+下文所有估计对这些函数都一致成立。一个 $o(1)$ 项可以依赖于固定的主数据和一个固定的正整数 $J_0$，但与函数无关。
+对由 $J_0$ 的取值组成的任何固定有限集也有一致性。特别地，这里并未断言收敛速度对不断增长的主指标数目一致。
+
+\subsection{插入素数与带权去除掩码}
+
+\begin{lemma}[插入素数]
+\label{lem:prime-insertion}
+设 $i>l$，令 $Y$ 服从分布 $\mu_i$。对每个固定的 $A>0$，对所有函数 $F$，只要满足 $|F|\le V^A$，就一致地有
+\begin{equation}
+ \E_Y F(Y)=\E_{p,Y}F(pY)+o(1).
+ \label{eq:prime-average-insertion}
+\end{equation}
+对固定的正整数 $k$，若它与 $W$ 互素且以 $P_l^++V$ 的一个固定次幂为上界，则还有
+\begin{equation}
+ \E_Y F(kY)=\E_Y k\1_{k\mid Y}F(Y)+o(1),
+ \label{eq:prime-fixed-dilation}
+\end{equation}
+且对 $k$ 一致成立。乘以 $F$ 之前的总质量误差小于 $P_l^++V$ 的每个固定负次幂。将其他独立变量作为参数时，这些断言仍然成立。
+\end{lemma}
+
+\begin{proof}
+关于伸缩的断言就是引理~\ref{lem:sampling}，这里应用该引理时，
+截断参数的对数支配 $P_l^++V$ 的所有固定次幂。右边的加权分布与左边的分布具有相同的调和密度，只有端点不同，
+相应的区间为 $[X_i,X_i^2)$ 和 $[kX_i,kX_i^2)$。
+对数边界质量为 $O(\log k/\log X_i)$，另有该引理给出的剩余类计数误差。
+尺度的分离使二者之和小于 $P_l^++V$ 的任何指定的负次幂。
+
+对式~\eqref{eq:prime-fixed-dilation} 中的乘子取平均得到
+\[
+ A_l(Y)=\E_p p\1_{p\mid Y}
+       =\frac1{S_l}\sum_{p\in\mathcal P_l}\1_{p\mid Y}.
+\]
+对模数 $p$ 和 $pq$ 作周期计数，计入 $W$-单位限制，所得概率为相应模数的倒数，相对误差一致地可以忽略。因此
+\begin{align*}
+ \E A_l&=1+o(V^{-C}),\\
+ \E A_l^2
+ &=\frac1{S_l^2}
+   \left(\sum_p\frac1p+\sum_{p\ne q}\frac1{pq}\right)
+   +o(V^{-C})\\
+ &=1+\frac1{S_l}-\frac1{S_l^2}\sum_p\frac1{p^2}+o(V^{-C})
+\end{align*}
+对每个固定的 $C$ 都成立。于是 $\|A_l-1\|_{L^2(\mu_i)}\le S_l^{-1/2}+o(V^{-C})$。
+由柯西--施瓦茨不等式，把 $A_l$ 换成 $1$ 所产生的误差至多为 $V^A(S_l^{-1/2}+o(V^{-C}))=o(1)$，
+因为 $S_l$ 支配 $V$ 的每个固定次幂。这些估计对 $F$ 的参数一致成立，因而随后可以对这些参数作积分。
+\end{proof}
+
+行模板指一个向量 $A_R=(A_{R,1},\ldots,A_{R,m})$，其非零分量是有限多个形式素数变量的单项式。
+同一行的两个不同列中不会出现同一个素数变量。对 $a(R)=\max\{k:A_{R,k}\ne0\}$，相应的线性形式和权重为
+\begin{equation}
+ \ell_R(z)=\sum_k\frac{c_k}{c_{a(R)}}A_{R,k}z_k,
+ \qquad W_R(y)=1+\nu_{a(R)}(y).
+ \label{eq:correlation-row-template}
+\end{equation}
+模板的平行性始终指在以形式素数变量为变元的有理函数域上的平行性。这一限定至关重要，代入数值后偶然出现的相等关系属于例外事件，并非模板恒等式。
+
+在有限域情形的文献~\cite[命题~2.4]{GreenSanders} 的证明中，
+也先用互为倒数的倍数作伸缩以保持一个乘积不变，再用柯西--施瓦茨不等式去掉与此乘积对应的有界因子。这里借助整除性权重，
+可以对整数变量作相应的代换，而且我们对全体乘积掩码实施消去。
+
+\begin{lemma}[带权去除乘法掩码]
+\label{lem:mask-removal}
+置 $q_{\mathrm{mask}}=2^m-1$ 及 $K_m=q_{\mathrm{mask}}2^{q_{\mathrm{mask}}}$。
+从式~\eqref{eq:correlation-initial} 出发，可以得到一个族 $\mathcal R$，
+由至多 $K_m$ 个两两不平行的行模板组成，其中有一个指定行 $*$，并得到可以依赖于所引入素数的函数 $f_R$，使得
+\begin{equation}
+ |\mathcal C|^{2^{q_{\mathrm{mask}}}}
+ \le C_m\left|\E_{\boldsymbol p,z}
+                 \prod_{R\in\mathcal R}f_R(\ell_R(z))\right|+o(1).
+ \label{eq:mask-removal-output}
+\end{equation}
+这里 $|f_R|\le W_R$，指定的函数恰为 $f_*=g_*$，其支集是 $J_*$。
+每个素数参数都服从分布 $\lambda$，且在剔除例外元组之前相互独立。
+行模板、参数个数和 $C_m$ 都只依赖于 $m$ 以及 $J_*$ 的选取。它们与尺度和函数无关。
+\end{lemma}
+
+\begin{proof}
+起初，各行是非空子集 $J$（底集为 $[m]$）的示性向量。它们两两不平行。我们按固定次序去除掩码，
+同时保持式~\eqref{eq:correlation-row-template}、权重界以及 $g_*$ 的一个指定副本。
+
+\paragraph{保持掩码不变的代换。}考察支集为 $U$ 的掩码。若指定支集中有一个指标 $u\notin U$，
+就作变换 $D(p)z$，它由 $z_u\mapsto pz_u$ 给出。否则，在指定支集中选取互异的 $u,v$，
+二者必都在 $U$ 内，并作如下代换
+\begin{equation}
+ z_u\mapsto z_u/p,\qquad z_v\mapsto pz_v,
+ \qquad \eta_p(z)=p\1_{p\mid z_u}.
+ \label{eq:balanced-prime-substitution}
+\end{equation}
+在第一种情形有 $\eta_p=1$。引理~\ref{lem:prime-insertion} 直接给出了第一种情形的依据。
+对第二种情形，先将 $p$ 插入坐标 $v$ 中，
+然后应用式~\eqref{eq:prime-fixed-dilation} 于坐标 $u$，其中的函数在 $z_u/p$ 处取值。
+这样，只在所列示性函数的支集上才用到除以 $p$ 的运算，并且保留了它的乘子。此时，
+所有未加权函数和行权重的一切乘积都有 $V$ 的某个固定次幂作为上界。即使是中间出现的固定素数乘子，
+也可以由式~\eqref{eq:prime-fixed-dilation} 中更强的端点误差估计吸收。因此，
+两种代换的误差都是 $o(1)$。在这两种情形下，$z_U$ 均保持不变。
+
+若 $\ell_R(D(p)z)$ 的系数向量是 $\ell_R(z)$ 的系数向量的标量倍，就称该行在这一步不变。
+相应的标量为 $1,p$ 或 $p^{-1}$。由于 $\nu_{a(R)}$ 中的所有约数都小于素数集中的素数，
+故乘以 $p$ 或在允许的情况下除以它都不改变相应的整除条件。因此
+\[
+ W_R(\ell_R(D(p)z))=W_R(\ell_R(z))
+\]
+在所用的支集上成立。置 $\Omega(z)=\prod_{R\text{ 不变}}W_R(\ell_R(z))$。
+在对新引入的素数所取的平均中，将每个不变行的函数除以相应的权重，并将余下的被积函数记作 $H_p$。
+用 $\boldsymbol r$ 表示在先前各步中引入的所有素数参数。
+当前的掩码和行函数可以依赖于 $\boldsymbol r$。在外层期望中，对所有这些先前的参数连同 $z$ 一起作积分。因而，
+代换后的相关量为
+\[
+ I=\E_{\boldsymbol r,z}
+ b_U(\boldsymbol r;z_U)\Omega(\boldsymbol r,z)
+       \E_p\eta_p(z)H_p(\boldsymbol r,z).
+\]
+这里新的参数 $p$ 独立于 $(\boldsymbol r,z)$。在外层的联合概率空间上应用加权柯西--施瓦茨不等式，得到
+\begin{equation}
+ |I|^2\le
+ \bigl(\E_{\boldsymbol r,z}\Omega(\boldsymbol r,z)\bigr)
+ \E_{\boldsymbol r,z,p,q}
+ \Omega(\boldsymbol r,z)\eta_p(z)\eta_q(z)
+ H_p(\boldsymbol r,z)H_q(\boldsymbol r,z).
+ \label{eq:mask-weighted-cs}
+\end{equation}
+两个分支共用原来的元组 $\boldsymbol r$，而 $p$ 和 $q$ 是新引入的相互独立的参数。该不等式适用于整个素数平均。
+
+若有 $s_{\rm inv}$ 个不变行，则第一个因子等于 $2^{s_{\rm inv}}+o(1)$，
+因而其上界只依赖于行数。事实上，将 $\Omega$ 展开为各 $\nu$ 的乘积之和，
+再应用命题~\ref{prop:linear-forms}，把 $\boldsymbol r$ 也列入其中的素数参数。
+每个锚点系数都是素数集中素数的单项式，从而在每个素数 $w<\pi\le V$ 处都是单位。
+两个模板的一个非零子式在实际的行中要乘以光滑的行因子和列因子，这些因子在这样的 $\pi$ 处也是单位，
+因而其可能为零的情形可由一个固定的多项式检验涵盖。这一界用到了对 $\boldsymbol r$ 所取的平均。
+
+\paragraph{两个素数分支。}在单坐标情形中，两个分支的乘子 $p$ 和 $q$ 都作用在 $u$ 上。在双坐标情形中，
+先舍弃 $p=q$ 的情形。由于所有余下因子都以 $V^{O_m(1)}$ 为上界，其贡献至多为
+\[
+ V^{O_m(1)}\sum_p\lambda(p)^2p^2\PP(p\mid z_u)
+ \le (1+o(1))V^{O_m(1)}\sum_p p\lambda(p)^2
+ =\frac{V^{O_m(1)}}{S_l}+o(1)=o(1).
+\]
+对 $p\ne q$，乘子为 $pq\1_{pq\mid z_u}$。
+用式~\eqref{eq:prime-fixed-dilation} 吸收它，即将 $z_u$ 换成 $pqz_u$。
+这时两个分支在 $(u,v)$ 上的乘子为
+\begin{equation}
+ (q,p)\quad\hbox{和}\quad(p,q).
+ \label{eq:prime-two-branches}
+\end{equation}
+余下的每个乘法掩码都是原单项式的一个标量倍的有界函数。它的两个副本可以合成一个支集不变的掩码。
+
+对一个不变行，两个经标量变换后的自变量为 $\alpha_p\ell_R(z)$ 和 $\alpha_q\ell_R(z)$，
+必要时先作吸收。在实际用到的自变量上，这一行的新函数为
+\[
+ t\longmapsto
+ \frac{f_R(\alpha_p t)f_R(\alpha_q t)}{W_R(t)},
+\]
+且其绝对值以 $W_R(t)$ 为上界。此公式说明了为何最后只剩下一个权重。在其他地方按相同的界延拓。特别地，在双坐标情形下，
+支集仅含 $u$ 的一个不变行得到自变量 $qt$ 和 $pt$。原来在 $pqt$ 处计算的权重等于 $W_R(t)$。
+至于每个非不变行，它在代换得到的两行上给出两个函数，二者各自仍以原来的权重为界。
+
+\paragraph{保持行结构。}新的模板两两不平行。对从不同旧行衍生的行，若在符号意义下平行，
+则令 $p=q=1$ 就得到旧行平行，矛盾。对从同一行衍生的两行，用指数来描述代换，即一列乘以 $p^{e_k}$，
+其中 $e_k\in\{0,1\}$ 或 $\{-1,0,1\}$。两个分支 $p$ 和 $q$ 平行，
+当且仅当该行支集上的所有 $e_k$ 都相等。这恰好是不变行的定义。
+把同一列都乘以 $pq$（见式~\eqref{eq:prime-two-branches}），这一操作在有理函数域上可逆，
+不影响上述论证。指定行不是不变行，因为它既含一个受影响的坐标，又含一个受影响方式与之不同的坐标。固定跟踪它的两个副本中的一个。
+其函数仍是 $g_*$，支集也没有改变。
+
+由式~\eqref{eq:prime-two-branches} 可以直接看出，每个新参数在每行至多出现于一列。
+因此模板的这一不变性质得以保持。素数值重复以及多项式值完全重合的概率小于 $V$ 的每个固定负次幂。吸收之后，
+被积函数以 $V^{O_m(1)}$ 为上界，因而删去或补回这些事件只需付出 $o(1)$ 的代价。
+对 $p=q$ 补回的代换后形式的项也具有同样的无害上界。吸收前较大的对角项已经在上文单独估计过。所以，新参数总可以独立抽取。
+在下一步，现有的整个元组（包括这一步的 $p$ 和 $q$）就是两个分支共用的外层元组 $\boldsymbol r$。
+上述先删去再补回的论证在下一步之前恢复了它的独立乘积分布。
+命题~\ref{prop:linear-forms} 的限制形式涵盖暂时保留的任何只涉及素数的定义域。
+基础变量和独立展开的约数抽样仍保持原来的分布。
+
+每一步去除一个掩码，作一次平方，行数至多加倍。共有 $q_{\mathrm{mask}}$ 个掩码，
+起初有 $q_{\mathrm{mask}}$ 行，因而最后至多有 $K_m$ 行。
+迭代应用式~\eqref{eq:mask-weighted-cs}，利用其中有界的前置因子和一致的误差，
+就证明了式~\eqref{eq:mask-removal-output}。固定掩码的次序、坐标的选取及所跟踪的分支，
+就使每个模板都只依赖于 $m$ 和 $J_*$。由相同的线性形式估计，原来的相关量和中间各步的相关量都以常数为界，
+因而将不等式两边取这些固定次幂后，误差仍为 $o(1)$。
+\end{proof}
+
+\subsection{恰有一行响应为零的方向}
+
+乘积掩码已经去除。为了用柯西--施瓦茨不等式消去一个非目标行，
+我们需要一个保持该行不动、却使其他每一行（包括目标行）都发生变化的平移。我们选取这些平移，使目标行对它们的响应都相等。
+
+现在让 $\mathcal R$ 表示引理~\ref{lem:mask-removal} 给出的行族，
+并令 $d=|\mathcal R|-1$。对非零整数 $n$，
+分别用 $|n|_{>w}$ 和 $|n|_{\le w}$ 表示它的粗数部分和光滑部分，计入重数。
+
+\begin{lemma}[多项式方向和整数平移]
+\label{lem:row-directions}
+对每个 $R\ne *$，都存在一个整系数多项式向量 $w_R$，使得
+\[
+ A_Rw_R=0,\qquad A_Iw_R\ne0\quad(I\ne R).
+\]
+还存在整系数多项式向量 $w_0$，使得 $A_*w_0=0$，并且 $A_Iw_0\ne0$ 对 $I\ne *$ 成立。
+可以从一个完全由行模板决定的有限列表中作出这些选取。置
+\begin{equation}
+ d_R=A_*w_R,\qquad D=\prod_{R\ne *}d_R,\qquad
+ M(\boldsymbol p)=M|D(\boldsymbol p)|_{>w}.
+ \label{eq:correlation-modulus}
+\end{equation}
+对于引理~\ref{lem:master-scales} 所安排的良好素数元组，向量
+\begin{equation}
+ v_{R,k}=M(\boldsymbol p)\frac{c_{a_*}}{c_k}
+                  \frac{w_{R,k}}{d_R},\qquad
+ v_{0,k}=M\frac{c_{a_*}}{c_k}w_{0,k}
+ \label{eq:correlation-integer-directions}
+\end{equation}
+属于 $W\Z^m$，且大小以 $P_l^++V$ 的一个固定次幂为上界。它们的响应满足
+\begin{equation}
+ \ell_*(v_R)=M(\boldsymbol p),\qquad
+ \ell_R(v_R)=0,\qquad \ell_*(v_0)=0.
+ \label{eq:correlation-direction-responses}
+\end{equation}
+其余每个响应都非零。在素数 $w<\pi\le V$ 处，响应是单位，除非一个固定列表中有某个多项式模 $\pi$ 为零，
+其中列出的是以各素数参数为变元的非零整系数多项式。
+\end{lemma}
+
+\begin{proof}
+下面给出从有限个候选向量中明确选取核向量的方法。对行 $A_R$，选取一列 $j$，满足 $A_{R,j}\ne0$。多项式向量
+\[
+ b_k=A_{R,j}e_k-A_{R,k}e_j\qquad(k\ne j)
+\]
+在有理函数域上张成它的核。将它们列作 $b_0,\ldots,b_{m-2}$，
+并置 $w_R(t)=\sum_{h=0}^{m-2}t^hb_h$。对 $I\ne R$，
+多项式 $A_Iw_R(t)$ 不恒为零，否则 $A_I$ 将在 $A_R$ 的核上为零，从而与它平行。
+这些多项式的乘积的次数至多为 $(|\mathcal R|-1)(m-2)$，这里对 $t$ 计算次数。因此，
+在最前面的 $(|\mathcal R|-1)(m-2)+1$ 个正整数中，至少有一个不是它在该域上的根。取第一个这样的整数。
+这一选取是确定的，给出整系数多项式坐标，且所要求的各个非零响应也都非零。对 $A_*$ 作相同的构造即得到 $w_0$。
+
+将 $D$、所有非零响应多项式和所需的行子式都列入选取 $M$ 和间隙尺度时所用的有限多项式列表。这个列表与函数无关。
+删去有多项式值为零或有素数值重复的元组，并删去满足 $\pi^{e_0}\mid D$ 对某个 $\pi\le w$ 成立的元组。
+删去的概率为 $o(1)$，其中前两部分的概率甚至随 $V$ 超多项式地减小。此处对加权期望进行删去操作仍是合理的。事实上，
+不同的行权重的任意乘积在只涉及素数的定义域 $E$ 上的积分都等于 $2^t\PP(E)+o(1)$，其中 $t$ 为权重个数，
+这由展开并应用命题~\ref{prop:linear-forms} 关于限制定义域的断言可得。因而，
+概率为 $o(1)$ 的定义域的加权质量为 $o(1)$。此后，我们在剩下的良好元组上归一化素数分布，这些元组的概率趋于一。
+
+为说明整性，写 $D=\epsilon S Q$，
+其中 $\epsilon\in\{-1,1\}$、$S=|D|_{\le w}$、$Q=|D|_{>w}$。
+在良好元组上有 $S\mid W^{e_0-1}$。由于 $M/c_k$ 是一个能被 $W^{e_0+1}$ 整除的整数，
+式~\eqref{eq:correlation-integer-directions} 中的表达式可写成
+\[
+ v_{R,k}=
+ \epsilon\frac{M/c_k}{S}\,c_{a_*}w_{R,k}\frac{D}{d_R}.
+\]
+其所有因子都是整数，且 $(M/c_k)/S$ 是 $W$ 的倍数。关于 $v_0$ 的断言直接由它的公式得到。
+由多项式向量的次数和系数的界得到 $|v_{R,k}|+|v_{0,k}|\le(P_l^++V)^{O_m(1)}$。
+所有尺度 $c_k$ 都至多为 $M\le V$。
+
+直接代入即可证明式~\eqref{eq:correlation-direction-responses}。更一般地，有
+\[
+ \ell_I(v_R)=M(\boldsymbol p)\frac{c_{a_*}}{c_{a(I)}}
+                   \frac{A_Iw_R}{d_R},\qquad
+ \ell_I(v_0)=M\frac{c_{a_*}}{c_{a(I)}}A_Iw_0.
+\]
+对第一式除去整除 $D(A_Iw_R)$ 的素数，对第二式除去整除 $A_Iw_0$ 的素数，
+则两式各自在余下的素数 $w<\pi\le V$ 处都是单位。光滑因子在这些素数处是单位。这既证明了关于响应的断言，
+也说明了所有例外检验都只涉及有限多个多项式。
+\end{proof}
+
+\subsection{加法消去与余下权重的去除}
+
+\begin{lemma}[带权加法消去]
+\label{lem:additive-elimination}
+采用引理~\ref{lem:row-directions} 的各行、良好元组上的分布和模数，固定 $J_0\in\N$ 并置
+\begin{equation}
+ L(\boldsymbol p)=\left\lfloor\frac{R}{J_0M(\boldsymbol p)}\right\rfloor.
+ \label{eq:correlation-shift-length}
+\end{equation}
+给定各素数后，令每个 $u_R^0,u_R^1$ 均匀分布于 $[0,L(\boldsymbol p))\cap\Z$ 上，
+其中 $R\ne *$，且这些变量条件独立。则
+\begin{equation}
+ \left|\E_{\boldsymbol p,z}\prod_{I\in\mathcal R}f_I(\ell_I(z))
+ \right|^{2^d}
+ \le C_m\left|\E_{\boldsymbol p,z,u}
+       \prod_{\omega\in\{0,1\}^d}
+       g_*\left(\ell_*(z)+M(\boldsymbol p)
+                    \sum_{R\ne *}u_R^{\omega_R}\right)\right|+o(1).
+ \label{eq:additive-elimination-output}
+\end{equation}
+常数与 $J_0$ 无关。误差是在 $J_0$ 固定的情形下给出的。
+\end{lemma}
+
+\begin{proof}
+应用加权柯西--施瓦茨不等式后，将剩下一个 $g_*$ 的立方体乘以保留下来的行权重。我们先形成该立方体，
+再利用方向 $v_0$ 在一个加权二阶矩中去除保留的权重。
+
+式~\eqref{eq:correlation-shift-length} 中每个区间的长度支配 $V$ 的所有固定次幂，
+且对素数元组一致成立。事实上，$M(\boldsymbol p)$ 以 $P_l^++V$ 的一个固定次幂为上界，
+而 $R$ 支配所有这些幂。在这些区间上插入独立均匀的 $u_R$，然后作平移
+\[
+ z\longmapsto z+\sum_{R\ne *}v_Ru_R.
+\]
+这些平移向量属于 $W\Z^m$。其大小至多为 $R(P_l^++V)^{O_m(1)}$，因而在每个枢轴截断参数下都可以忽略，
+即使将全变差误差乘以 $V^{O_m(1)}$ 之后也是如此。因此，由引理~\ref{lem:sampling} 知，
+平均的改变量为 $o(1)$。
+
+按固定的次序消去各个非指定行。在分配给行 $R$ 的那一步，该行当前的所有副本都与 $u_R$ 无关，
+因为 $\ell_R(v_R)=0$。令 $H_{\mathrm{out}}$ 为它们的乘积，
+令 $\Omega_R$ 为各自的界 $W_R$ 的乘积。所有其他因子，包括在先前各步中保留的权重，
+都归入 $H_{\mathrm{in}}$。把 $u_R$ 以外的所有变量放在外层，精确的不等式为
+\begin{align}
+ &\left|\E_{\mathrm{out}}H_{\mathrm{out}}
+                   \E_{u_R}H_{\mathrm{in}}\right|^2\notag\\
+ &\hspace{6mm}\le
+   (\E_{\mathrm{out}}\Omega_R)
+   \E_{\mathrm{out},u_R^0,u_R^1}
+       \Omega_R H_{\mathrm{in}}(u_R^0)H_{\mathrm{in}}(u_R^1).
+ \label{eq:additive-weighted-cs}
+\end{align}
+这是以 $\Omega_R$ 为密度应用柯西--施瓦茨不等式，
+并利用 $|H_{\mathrm{out}}|\le\Omega_R$ 得到的。特别地，这一步所对应的函数消失，
+而它们的权重出现一次，内层平均中的每个因子则都被复制成两个副本。在整个过程中，所有的素数参数始终处于外层。
+
+我们逐一核实命题~\ref{prop:linear-forms} 在式~\eqref{eq:additive-weighted-cs} 中每一次应用的条件。
+基础行 $I$ 的当前副本具有形式
+\[
+ \ell_I(z)+\sum_Q\ell_I(v_Q)u_Q^{\eta_Q},
+\]
+其中 $\eta_Q$ 是已经复制出的两个选项之一，或为当前的单个变量。不同基础行可由其 $z$ 的系数向量区分。
+对于同一行的两个副本，存在某个经过复制的坐标 $Q\ne I$，在该坐标上二者的选取不同，
+且它的响应 $\ell_I(v_Q)$ 非零。因此，二者之差中有一个独立变量 $u_Q^0$ 或 $u_Q^1$ 的系数非零。
+与一个锚点 $z$ 列取子式，就证明了在引理~\ref{lem:row-directions} 的响应多项式检验所涉及的例外情形之外，
+对每个相关素数都有两两线性无关性。行的锚点系数仍然是素数集中素数的单项式，
+因而每一行在所有 $w<\pi\le V$ 处都是本原的。最后，给定各素数后，基础变量是相互独立的调和变量或独立的区间变量，
+而区间的长度支配 $V$ 的各次幂。它们模固定个数的任意抽样约数之积的联合剩余类均匀分布，误差小于 $V$ 的每个固定负次幂。
+这些事实验证了本原性、容许多项式例外的两两线性无关性以及抽样假设。现在展开各权重可知，
+式~\eqref{eq:additive-weighted-cs} 中每一个前置因子都以一个只依赖于行副本个数的常数为上界。
+
+经过全部 $d$ 步后，各非指定函数都已消失。余下的目标因子为
+\[
+ G(z,u)=\prod_{\omega\in\{0,1\}^d}
+ g_*\left(\ell_*(z)+M(\boldsymbol p)
+                   \sum_Ru_R^{\omega_R}\right).
+\]
+对每个被消去的行 $I$，在各方向 $R\ne I$ 上对复制后的变量每作一种选取，就有一个保留的权重与之对应。因此，保留下来的乘积为
+\begin{equation}
+ \Psi(z,u)=
+ \prod_{I\ne *}\ \prod_{\eta\in\{0,1\}^{[d]\setminus\{I\}}}
+ W_I\left(\ell_I(z)+\sum_{R\ne I}\ell_I(v_R)u_R^{\eta_R}\right),
+ \label{eq:correlation-retained-weights}
+\end{equation}
+这里把各非指定行与 $[d]$ 作了等同。权重因子共有 $t=d2^{d-1}$ 个。
+迭代已证明式~\eqref{eq:additive-elimination-output} 左端的上界为一个常数乘以 $|\E G\Psi|+o(1)$。
+
+还须说明在这一相关量中把 $\Psi$ 换成 $2^t$ 的依据。单凭它的均值，并不足以说明这种替换合理。
+再将 $z$ 平移 $v_0u_0$，其中 $u_0$ 均匀分布于 $[0,R)\cap\Z$ 上。抽样误差仍为 $o(1)$，
+并且目标 $G$ 保持不变，因为 $\ell_*(v_0)=0$。置
+\[
+ B(z,u)=\prod_{\omega\in\{0,1\}^d}
+  \left(1+\nu_{a_*}\left(\ell_*(z)+M(\boldsymbol p)
+                 \sum_Ru_R^{\omega_R}\right)\right),
+ \qquad H(z,u)=\E_{u_0}\Psi(z+v_0u_0,u).
+\]
+则 $|G|\le B$。对各行作同样的检验得到
+\begin{equation}
+ \E B=2^{2^d}+o(1),\qquad
+ \E BH=2^{2^d+t}+o(1),\qquad
+ \E BH^2=2^{2^d+2t}+o(1).
+ \label{eq:auxiliary-weight-moments}
+\end{equation}
+为完整起见，我们说明，在最后一个表达式中，把 $u_0$ 独立复制为 $u_0^0,u_0^1$。
+来自不同基础行的副本可由 $z$ 区分。来自同一基础行而对先前平移量的选取不同的副本，可由先前的某个 $u_R^\eta$ 区分。
+先前的选取完全相同而 $u_0$ 的分支不同的副本，可由非零响应 $\ell_I(v_0)$ 区分。
+各目标行的立方体平移量的选取不同，且对 $u_0$ 没有响应。因此，每个矩展开后，其中的所有形式都互异，
+且恰好满足上文检验过的本原性条件和关于多项式子式的条件。
+展开每个 $1+\nu$ 并将每个由 $\nu$ 组成的乘积换成它的主项 $1$，就得到以 $2$ 为底的全部三个幂，
+见式~\eqref{eq:auxiliary-weight-moments}。
+
+因此
+\[
+ \E B(H-2^t)^2=o(1).
+\]
+现在以 $B$ 为密度应用柯西--施瓦茨不等式，得到
+\[
+ |\E G(H-2^t)|
+ \le (\E B)^{1/2}\bigl(\E B(H-2^t)^2\bigr)^{1/2}=o(1).
+\]
+这就是所需的带权替换。将其与 $d$ 个不等式（式~\eqref{eq:additive-weighted-cs}）结合，
+就证明了式~\eqref{eq:additive-elimination-output}。
+\end{proof}
+
+\subsection{单变量立方体估计}
+
+\begin{proposition}[一致相关性检验]
+\label{prop:correlation-test}
+对每个 $m\ge2$ 和每个非单元素的目标支集 $J_*$，
+上述构造确定一个整系数多项式模板 $D$ 的有限族及相应的良好素数元组分布，使得对每条固定的主指标集上的链和每个有效间隙 $l$，
+下述结论都成立。存在整数 $1\le d\le K_m-1$、常数 $C_m$ 以及 $\theta>0$，
+它们都有只依赖于 $m$ 的界，使得
+\begin{equation}
+ \boxed{\quad
+ |\mathcal C|
+ \le o(1)+C_m\left|
+  \E_{\boldsymbol p,y,u}
+  \prod_{\omega\subseteq[d]}
+  g_*\left(y+M(\boldsymbol p)
+                  \sum_{R\in\omega}(u_R^1-u_R^0)\right)
+                       \right|^{\theta}.
+ \quad}
+ \label{eq:correlation-test}
+\end{equation}
+这里 $y$ 服从分布 $\mu_{i_{a_*}}$，独立于素数和平移量。
+素数服从引理~\ref{lem:row-directions} 所给出的归一化的良好元组分布。$M(\boldsymbol p)$ 由式~\eqref{eq:correlation-modulus} 给出，
+平移量具有式~\eqref{eq:correlation-shift-length} 中的条件分布。
+可以取 $\theta=2^{-(q_{\mathrm{mask}}+d)}$。
+间隙长度 $R_l$ 是每个出现的 $M(\boldsymbol p)$ 的倍数。
+
+这一估计对式~\eqref{eq:correlation-initial} 中所有的掩码和函数（包括 $g_*$）以及正整数 $J_0$ 的每个固定有限取值集都一致成立。$d$、$C_m$ 和 $\theta^{-1}$ 均不依赖于 $N$，
+也不依赖于尺度或函数。在选取 $M$ 和各素数集之前，就固定了多项式模板和方向的选取。特别地，同一组检验既可用于有界误差，
+也可用于以 $1+\nu_{a_*}$ 为界的误差。
+\end{proposition}
+
+\begin{proof}
+应用引理~\ref{lem:mask-removal} 和引理~\ref{lem:additive-elimination} 后，
+只剩下立方体根顶点的分布的推前有待处理。对固定的素数和平移量，写
+\begin{equation}
+ Y_* = \ell_*(z)+M(\boldsymbol p)\sum_Ru_R^0
+      = kz_{a_*}+h,
+ \qquad k=A_{*,a_*}.
+ \label{eq:correlation-root}
+\end{equation}
+目标支集仍为 $J_*$，因而它包含某个 $j<a_*$。
+系数 $b=(c_j/c_{a_*})A_{*,j}$ 与 $k$ 互素，原因在于不同列中的素数参数位置互不相交，
+在良好元组上这些参数的数值互异，且所有尺度之比都是 $w$-光滑的，而素数集中的所有素数都超过 $V\ge w$。
+此外，$k$ 与 $W$ 互素，且 $W\mid h$。
+
+先以所有 $z$ 变量（$z_{a_*}$ 除外）为条件。
+置 $X=X_{i_{a_*}}$、$\delta_W=\phi(W)/W$。对作为条件的各变量，可以一致地取
+\[
+ 0\le h\le H:=M(P_l^+)^{B_m}\sum_{j<a_*}X_{i_j}^2+dR/J_0
+\]
+其中 $B_m$ 为固定常数。$X$ 的对数支配 $H+k+W$ 的每个固定次幂，特别地，最终有 $H<X/2$。
+由引理~\ref{lem:sampling} 中对伸缩和平移所作的计算，得到
+\begin{equation}
+ \mathcal L(kz_{a_*}+h)
+   = k\1_{y\equiv h\pmod{k}}\mu_{i_{a_*}}(dy)+\mathcal E_h,
+ \qquad \|\mathcal E_h\|_{\mathrm{TV}}=o(V^{-C})
+ \label{eq:correlation-root-progression}
+\end{equation}
+这对每个固定的 $C$ 都成立。更明确地说，总质量误差至多为
+\begin{equation}
+ O\left(\frac{\log(2k)}{\log X}+\frac H X+
+                  \frac{Wk^2}{\delta_W X\log X}\right).
+ \label{eq:correlation-root-tv-bound}
+\end{equation}
+为直接看出这一点，令 $Z_i$ 为 $\mu_i$ 的归一化常数，则 $Z_i\asymp\delta_W\log X$。
+精确的像测度的密度为 $k/(Z_i(y-h))$，取在 $[kX+h,kX^2+h)$ 中的剩余类 $h\pmod k$ 上，
+且要求 $(y,W)=1$。用来比较的密度为 $k/(Z_i y)$，取在 $[X,X^2)$ 中的相同剩余类上。
+两者的 $W$-单位限制一致，因为 $W\mid h$ 且 $(k,W)=1$。在区间的交集上，相对偏差至多为 $H/X$。
+在余下的两个边界区间上作等差数列的调和计数，
+在归一化之前得到对数主项 $O(\delta_W\log(2k))$ 及误差 $O(Wk^2/X)$。
+这就证明了式~\eqref{eq:correlation-root-tv-bound}。由尺度分离，
+三项都小于 $V$ 的每个固定负次幂。这里用粗略的界 $\delta_W^{-1}\le W$ 就够了。
+
+现在以余下的所有变量（$z_j$ 除外）为条件。由于 $i_j>l$，
+由引理~\ref{lem:sampling} 知，$z_j$ 模 $k$ 均匀分布，其相对误差至多为
+\[
+ O\left(\frac{Wk^2}{\delta_W X_{i_j}\log X_{i_j}}\right)=o(V^{-C})
+\]
+这对每个固定的 $C$ 都成立。对 $h=bz_j+h_0$ 模 $k$ 也有同样的结论，因为 $(b,k)=1$。所以，
+对式~\eqref{eq:correlation-root-progression} 中的密度取平均，得到
+\[
+ \E_{z_j} k\1_{y\equiv h\pmod{k}}=1+o(V^{-C})
+\]
+此式对 $y$ 及作为条件的素数和平移量一致成立。因此，$Y_*$ 的条件分布在将所有 $z$ 积分掉后，
+与 $\mu_{i_{a_*}}$ 的总质量距离为 $o(V^{-C})$，且对素数和平移量一致成立。
+这一论证也包括 $k=1$ 的情形，此时没有需要取平均的剩余类条件。
+
+利用这个根顶点，每个余下的立方体自变量都可以表示为
+\[
+ Y_*+M(\boldsymbol p)
+                 \sum_{R\in\omega}(u_R^1-u_R^0).
+\]
+已无其他依赖于 $z$ 的因子。目标函数的各个界的乘积至多为 $(1+V)^{2^d}$，
+所以刚证明的总质量误差在立方体期望中仍为 $o(1)$。
+代入式~\eqref{eq:additive-elimination-output} 再代入式~\eqref{eq:mask-removal-output}，
+就得到带有所述指数的式~\eqref{eq:correlation-test}。所有常数都来自行权重和平方次数的固定计数，
+因而只依赖于 $m$。至少还存在一个其他行，所以 $d\ge1$。
+
+最后，$M(\boldsymbol p)$ 整除 $M|D(\boldsymbol p)|$，
+而后者整除 $R_l$ 这一点已在引理~\ref{lem:master-scales} 中作了安排。
+关于有限模板的断言可由对掩码和核向量的确定性选取得到。上文用到的每一项抽样估计和每一项带限制的线性形式估计对函数都一致成立。
+将误差对 $J_0$ 的有限多个取值取最大值，就证明了最后一个一致性断言。
+\end{proof}
+
+\begin{remark}[下一节所用的检验]
+\label{rem:correlation-dual-interface}
+式~\eqref{eq:correlation-test} 中的基顶点为 $g_*(y)$。所以其余所有顶点都可以看作下述对偶检验的输入
+\[
+ \mathcal D(y)=\E_{\boldsymbol p,u}e(\boldsymbol p)
+  \prod_{\emptyset\ne\omega\subseteq[d]}
+  h_{\omega,\boldsymbol p}\left(y+M(\boldsymbol p)
+              \sum_{R\in\omega}(u_R^1-u_R^0)\right),
+ \quad |e|\le1,\quad |h_{\omega,\boldsymbol p}|\le1+\nu_{a_*}.
+\]
+特别地，取所有的 $h_{\omega,\boldsymbol p}=g_*$ 以及 $e=1$，
+就以 $\E_{\mu_{i_{a_*}}}g_*\mathcal D$ 的形式恢复了其立方体期望。
+扩大后的检验类包括独立选取的输入以及有界的依赖于素数的符号，其确定与稠密模型无关。
+命题~\ref{prop:correlation-test} 本身断言的是对重复使用的目标函数成立的不等式。
+扩大后的检验类的伪随机性将在第~\ref{sec:prediction} 节证明。
+\end{remark}

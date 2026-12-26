@@ -1,0 +1,610 @@
+\section{模型的有限对齐}
+\label{sec:alignment}
+
+我们证明原理~\ref{pr:alignment}。论证分成两部分，一是有限染色构造，二是通过整数变量实现这个构造。
+有限构造在知道阈值和模型复杂度之前就固定了所有选取。整数实现用到前两节得到的边缘立方体对称性。从存在性过渡到正概率时，
+损失的因子仅为这些有限选取的数目。
+
+本节始终用目标指满足相应非空条件的块 $B=T\cup\{i\}$，即 $\mathcal E_B\ne\varnothing$。
+枢轴 $i$ 处的一对块指 $e=(B,A)$，其中
+\[
+ B=T\cup\{i\},\qquad A=P\cup\{j\},\qquad
+ \varnothing\ne P<T<\{j\}<\{i\}.
+\]
+下文所有列表都是有限的。它们的大小可以依赖于 $n,r,s$，但始终与 $w$、$\tau$ 及模型的复杂度无关。
+
+单个变换在整数上的含义很简单。在中心 $tp$ 处，$t$ 为尾部积，$p$ 为枢轴变量，
+整数位移 $q$ 未必能被 $t$ 整除。由于 $(t,M)=1$，
+选取整数 $\rho$ 使 $t\rho\equiv q\pmod M$，并置 $\Delta=(q-t\rho)/M$。于是
+\[
+ t(p+m\rho)+mM\Delta=tp+mq\qquad(m\in\Z).
+\]
+变化 $p\mapsto p+m\rho$ 给出模 $M$ 的正确剩余类，
+余下的变化 $m\Delta$ 发生在模型在该剩余类上的等差数列的项号中。我们将通过模型状态的一个变换来实现这两种变化。
+为某个目标选取的变换也可能移动其他目标的状态。正因如此，有限构造使用由可能不交换的变换组成的字，
+并保护为先前目标已经得到的比较关系。一般的字未必对整数变量 $p$ 作平移。在给出有限方案之后，
+我们再具体构造剩余类的选取以及这些变换所作用的状态。
+
+\subsection{字与有理尺度的有限方案}
+
+置 $p_\ell=2^{n-\ell}$ 及 $p_I=\sum_{\ell\in I}p_\ell$。
+在一次以 $B_0=T_0\cup\{i\}$ 为目标的更新中，对乘子元组 $\kappa_{i,T_0}(k)$ 作如下定义，
+其中 $k\in\N$，
+\begin{equation}\label{eq:alignment-scale-update}
+ \kappa_\ell(k)=
+ \begin{cases}
+ k^{p_\ell},&\ell<i,\\
+ k^{-p_{T_0}},&\ell=i,\\
+ 1,&\ell>i.
+ \end{cases}
+ \qquad b'=b\kappa(k).
+\end{equation}
+这里元组的乘法逐坐标进行。因此 $b'_{B_0}=b_{B_0}$。对该枢轴处的每一对块 $e=(U,A)$，
+其中 $U=C\cup\{i\}$，有
+\begin{equation}\label{eq:alignment-positive-exponents}
+ \frac{b'_A}{b'_U}=\frac{b_A}{b_U}k^{\lambda_e},
+ \qquad \lambda_e=p_A-p_C+p_{T_0}>0.
+\end{equation}
+事实上，若 $a=\min P$，则 $p_a>\sum_{\ell>a}p_\ell\ge p_C$，
+因而已经有 $p_P>p_C$。这就对该枢轴处的每一对块证明了正性，包括 $C\ne T_0$ 的情形。
+这些补偿性的尺度调整沿用了文献~\cite[命题~4.1 的证明]{Alweiss} 中的方法。
+这里不同目标的变换可能不交换，所以必须在一次更新后仍然成立的比较关系将以字为指标。
+
+对每个枢轴 $i$，令一个群 $G_i$ 作用于一个集合，这里群的幂零类至多为 $s$，
+所作用的集合记作 $\mathcal X_i$。给该枢轴处的每一对块 $e=(B,A)$ 配上一个元素 $L_e\in G_i$。
+对该枢轴处的每个目标 $B$ 和每个正有理数 $a$，
+令 $C_{B,a}:\mathcal X_i\to\{0,1\}^r$ 为任意映射，称为其色表。
+下述有限选取必须适用于每一组这样的作用和映射。
+
+字模板指由字母 $(e,\gamma)$ 及其逆组成的字，其中 $\gamma\in\Q$。在尺度 $b$ 下，按下式将它解释为群中的字
+\begin{equation}\label{eq:alignment-letter}
+ (e,\gamma)[b]=L_e^{q_0\gamma b_A/b_U},\qquad e=(U,A).
+\end{equation}
+正整数 $q_0$ 在给出有限方案之后选取，届时实际使用的指数都将是整数。字从左边作用，所以 $wJx$ 表示先作用 $J$，
+再作用 $w$。允许空字。在中心 $x\in\mathcal X_i$ 处，
+对块 $B$、前置乘子列表 $\mathcal L$ 和字列表 $\mathcal W$ 的一项要求为
+\begin{equation}\label{eq:alignment-word-requirement}
+ C_{B,a b_B}(x)=C_{B,a b_B}(w[b]x)
+ \quad(a\in\mathcal L,\ w\in\mathcal W).
+\end{equation}
+
+幂零多项式回返理论由 Leibman~\cite{Leibman1994} 以及通过多项式 Hales--Jewett 定理开展这项工作的 Bergelson 和 Leibman~\cite{BergelsonLeibman1999,BergelsonLeibman2003} 发展起来。
+我们使用文献~\cite[推论~3.7]{ZorinKranich} 中幂零多项式回返关于有限染色的推论。
+这里所需的形式是，对有限多个有序的字
+\[
+ w_j(k)=a_{j,1}^{P_{j,1}(k)}\cdots a_{j,l_j}^{P_{j,l_j}(k)},
+ \qquad P_{j,l}\in\Z[k],\quad P_{j,l}(0)=0,
+\]
+若它们位于步数有界的幂零群中，则对每个有限染色，都存在 $k>0$ 及 $J$，
+使得 $J,w_1(k)J,\ldots,w_q(k)J$ 同色。只涉及由有限多个字母生成的子群。该子群可数，符合此推论的要求。
+回返结论允许这种不交换的有序乘积。为使左右作用的方向相符，
+对取逆所得的字和染色 $g\mapsto C(g^{-1})$ 应用该结论的左平移形式，再对得到的配置取逆。
+为验证在这一特例中多项式假设成立，令 $D\ge1$ 为指数的次数上界，把降中心列拉长成如下滤过，$H_0=G$，
+且 $H_j=\gamma_{\lceil j/D\rceil}(G)$ 对 $j\ge1$ 成立。
+映射 $\alpha\mapsto a^{P(|\alpha|)}$ 对此滤过为 IP 多项式，
+因为反复求导对应于对其指数作普通的有限差分。
+由文献~\cite[定理~2.5]{ZorinKranich} 所述的对乘积与取逆的封闭性，所需的有序的字也在其中。
+把恒等字也列入回返族。这里 $k=|\alpha|$，其中 $\alpha$ 是非空有限指标集，因此参数为正。
+拉长滤过验证了回返假设，作用群的幂零类仍至多为 $s$。
+
+这一结论有一个有用的一致有限版本。取步数为 $s$ 的自由幂零群，使之对有限多种字母类型中的每一种各有一个生成元。固定有限色表，
+考虑该群的所有相应染色所成的紧空间，每对满足要求的 $(k,J)$ 都定义了一个开柱集。前述回返结论表明这些柱集覆盖整个空间。
+取有限子覆盖就得到有限多对 $(k,J)$。借助将生成元解释为群元素的同态把染色拉回，
+便可在每个步数至多为 $s$ 的幂零群中证明同一断言。这些有限的备选项只依赖于字模板、多项式指数、色表大小和 $s$，
+而与赋予生成元的具体数值无关。
+
+\begin{lemma}[字的有限方案]
+\label{lem:finite-word-plan}
+给定 $n,r,s$，存在正整数 $q_0$ 以及尺度更新和由字给出的跳转的有限列表，具有以下性质，
+且对刚才指定的作用和色表映射以及所有枢轴的初始中心一致成立。从尺度元组 $(1,\ldots,1)$ 开始，按递增次序处理各枢轴，
+并固定其各个目标的次序。在每个枢轴处，都能从这些列表中选取更新（式~\eqref{eq:alignment-scale-update}）和跳转，
+使得在所得尺度 $b$ 和中心处，所有目标的最终色表比较关系同时成立。
+这些比较关系就是式~\eqref{eq:alignment-word-requirement}，其中前置乘子为 $d_B$，字为
+\begin{equation}\label{eq:alignment-terminal-word}
+ \prod_{A\in D}\bigl((B,A),d_A/d_B\bigr)[b],
+\end{equation}
+乘积按固定次序取，且要求遍及每个目标 $B$、每个 $D\subset\mathcal E_B$ 及由后续指定更新能得到的每个乘子元组 $d$。
+处理后面的枢轴时，本枢轴处的中心保持不变。这些最终要求已经包括后面所有尺度的改变。
+
+所有这些列表都只依赖于 $n,r,s$。存在有限列表 $\mathcal B\subset\Q_{>0}^n$ 和 $\mathcal A\subset\Q_{>0}$，
+分别包含最终尺度元组以及构造过程中查用的每个色表指标。所有中间尺度也都属于有限列表。
+列表 $\mathcal A$ 还包含 $\mathcal B$ 中的元组的各分量的每个所需乘积。
+式~\eqref{eq:alignment-letter} 中用到的所有幂的指数都是整数。
+若每个 $L_e$ 还把一个辅助整数坐标 $v_e$ 平移 $1$，
+则从 $v=0$ 出发所经过的所有辅助指标都在预先指定的有限位置列表中。
+\end{lemma}
+
+\begin{proof}
+我们给出逆向递归，其中包括为保护较早目标而施加的要求。在一个固定的枢轴处，设依次排列的目标为 $B_1,\ldots,B_q$。
+假定在第 $j$ 次更新之后对 $B_1,\ldots,B_j$ 所要求的列表已经指定，
+记为 $\mathcal L_{j,B}$ 和 $\mathcal W_{j,B}$。在 $j=q$ 时，
+这些就是引理陈述中的最终列表。把前置乘子列表和字列表取全体笛卡儿积，只会加强所作的要求。
+
+以 $B_j$ 为第 $j$ 次更新的目标。它的前置乘积不变。对字 $w$，
+用 $I_k(w)$ 表示将每个字母 $(e,\gamma)$ 换成 $(e,\gamma k^{\lambda_e})$ 后得到的原尺度下的模板。
+由式~\eqref{eq:alignment-positive-exponents} 得到精确恒等式
+\begin{equation}\label{eq:alignment-word-inflation}
+ w[b\kappa(k)]=I_k(w)[b].
+\end{equation}
+对 $B_j$ 及固定的当前中心 $x$，
+按映射 $g\mapsto(C_{B_j,a b_{B_j}}(g x))_{a\in\mathcal L_{j,B_j}}$ 给作用群染色。
+颜色数至多为 $2^{r|\mathcal L_{j,B_j}|}$。
+把 $\mathcal W_{j,B_j}$ 中所需的原尺度下的每个有理字母视为单独的一个抽象生成元。
+各字 $I_k(w)$ 是这些生成元的 $\pm k^{\lambda_e}$ 次幂的有序乘积，所有指数在零处都为零。因此，
+回返的有限版本给出一个有限集 $\Omega_j$，其元素为备选的 $(k,J)$，
+可以使 $B_j$ 的所需等式在 $J[b]x$ 处、尺度 $b\kappa(k)$ 下成立。这个集合与传入的尺度的数值无关。
+
+对每个已处理的 $B=B_l$，$l<j$，定义前一步的列表，办法是对每个 $(k,J)\in\Omega_j$ 都将下述各项纳入其中
+\begin{align}
+ \mathcal L_{j-1,B}&\supset
+   \{a\kappa_B(k):a\in\mathcal L_{j,B}\},
+       \label{eq:alignment-leading-budget}\\
+ \mathcal W_{j-1,B}&\supset
+   \{J\}\cup\{I_k(w)J:w\in\mathcal W_{j,B}\}.
+       \label{eq:alignment-word-budget}
+\end{align}
+对所有备选项取并集，结果仍是有限的。若在 $(x,b)$ 处满足前一步的这些要求，
+那么对每个新的前置指标 $a b_B\kappa_B(k)$，
+它们都会把同一个原中心 $x$ 分别与 $J[b]x$ 和 $I_k(w)[b]J[b]x$ 作比较。
+通过原中心得到的相等关系和式~\eqref{eq:alignment-word-inflation} 给出
+\[
+ C_{B,a b'_B}(J[b]x)
+   =C_{B,a b'_B}(w[b']J[b]x).
+\]
+这恰是更新后的要求。因此，式~\eqref{eq:alignment-leading-budget}--\eqref{eq:alignment-word-budget} 证明了保持性，
+无须假设跳转保持先前的目标不动。当 $j=1$ 时，没有需要保护的先前目标。逆向归纳确定整个方案，再用正向归纳实施。
+
+接着按递减次序为各枢轴制订方案。一旦固定了大于 $i$ 的枢轴处的方案，就取它们所有可能的乘子元组的逐坐标乘积，
+将所得有限列表记作 $\mathcal D_i$。用 $\mathcal D_i$ 作为最终要求中的 $d$ 的列表，
+这里考虑的是枢轴 $i$。前面的构造给出只依赖于该列表和固定数据的乘子备选项，因而与未知的传入尺度无关。
+最后一个枢轴从只含单个元素的后续列表 $\{(1,\ldots,1)\}$ 开始。
+
+令所有尺度都从 $1$ 开始，在这些有限的备选项中枚举所有中间路径和终止路径。
+这就在每个检查点给出有限的尺度列表及有限多个有理色表指标 $a b_B$。定义 $\mathcal B$ 使之包含最终尺度，
+并定义 $\mathcal A$ 使之包含所有这些指标以及最终尺度的各分量按子集所取的所有需要的乘积。现在选择 $q_0$，
+使之能被沿任何枚举出的路径求值的任何字中用到的每个有理数 $\gamma b_A/b_U$ 的分母整除。这不影响抽象的回返选取，
+因为 $q_0$ 只改变了解释各个原尺度生成元的同态。
+
+最后，用现在已是整数的指数枚举所有字的所有前缀、它们的累积跳转以及最终的检验。将它们在辅助平移坐标中的值求和，
+就得到一个有限的位置列表，再将它扩大到包含 $0$。对字的中间求值只用到这个列表。在整个作用群上定义染色时，
+可以给其他位置指定任意色表。构造的每一步都只用到了 $n,r,s$。
+\end{proof}
+
+\subsection{整数剩余类位移与多项式数组}
+
+固定一个有目标的枢轴 $i$，起初以较早的原始变量为条件。记 $p=t_i$，置 $L=MW^w$，
+并对该枢轴处的每一对块 $e=(U,A)$ 写出 $U=C\cup\{i\}$，定义
+\begin{equation}\label{eq:alignment-residue-data}
+ q_e=\frac{h_A}{q_0h_U}t_A,\qquad
+ t_Cr_e\equiv q_e\pmod L,\quad 0\le r_e<L,
+ \qquad \Delta_e=\frac{q_e-t_Cr_e}{M}.
+\end{equation}
+对所有充分大的 $w$，这些量都是整数。事实上，$h_A/h_U$ 是 $W^w$ 的倍数，后者最终能被 $q_0W$ 整除，
+而 $t_C$ 是模光滑模数 $L$ 的单位。因此
+\begin{equation}\label{eq:alignment-residue-divisibility}
+ W\mid q_e,\qquad W\mid r_e,\qquad W^w\mid\Delta_e.
+\end{equation}
+最后一个断言由同余式中使用完整的模数 $MW^w$ 得到。特别地，每一个固定的正整数最终都整除 $\Delta_e$。
+对整数位置向量 $v$，置 $s(v)=\sum_e v_er_e$。实现一个以自身为目标的字母所用的恒等式为
+\begin{equation}\label{eq:alignment-integer-identity}
+ t_C(p+m r_e)+mM\Delta_e=t_Cp+m q_e\qquad(m\in\Z).
+\end{equation}
+这里不需要 $q_e$ 能被 $t_C$ 整除。
+
+令 $D_i^-=\prod_{\ell<i}X_\ell^2$，在枢轴变量中取微区间，长度按下式给出
+\begin{equation}\label{eq:alignment-microcell}
+ R=M\left\lfloor H_i^{1/2}/M\right\rfloor,
+ \qquad N_{\rm loc}=R/M.
+\end{equation}
+由容许性，$R$ 的增长快于 $M+D_i^-$ 的每个固定次幂，
+且 $D_i^-R/H_i\to0$ 和 $R/X_i\to0$。由于 $W^w\le M$，
+下面所有位置位移及所有在有界指标处的数组求值的大小都至多为 $M+D_i^-$ 的一个固定次幂，因而在枢轴变量中为 $o(R)$。
+
+舍去两端不完整的微区间后，以一个微区间和 $r_0=p\bmod M$ 为条件。该区间内属于这一剩余类的第一个点记作 $p_*$，则
+\[
+ p=p_*+M\ell,\qquad 0\le\ell<N_{\rm loc}.
+\]
+因为 $r_0$ 是 $W$-单位，所以该等差数列的每一点都是 $W$-单位。其调和权重之比为 $1+O(R/X_i)$，
+故 $\ell$ 的条件分布与均匀分布的全变差距离为 $o(1)$，且此结论对较早的变量一致成立。
+
+对 $B=T\cup\{i\}$，置 $t=t_T$。
+对每个指定的位置及每个指定的有界整数数组指标 $u=(u_e)_{e=(B,A)}$，我们将用到的数值自变量为
+\begin{equation}\label{eq:alignment-array-argument}
+ t(p+s(v))+M\sum_{e=(B,A)}u_e\Delta_e.
+\end{equation}
+除去概率为 $o(1)$ 的一组条件取值，在整个微区间上，所有这些自变量都落在同一个 $H_i$-区间内，
+这对每个 $B$ 都成立。这里及下文的常数可以依赖于固定的有限字列表。为了对有关边界的断言作一致验证，
+考察枢轴变量的一个二进区间 $[Y,2Y)$，
+其中 $H_i$-区间的边界的原像有 $O(Yt/H_i+1)$ 个长为 $O(R)$ 的邻域。
+一个长为 $a$ 的区间有 $a\phi(W)/W+O(\phi(W))$ 个 $W$-单位。因此，
+就 $W$-单位在 $[Y,2Y)$ 中的总数而言，这些邻域造成的损失为
+\[
+ O\left(\frac{t(R+W)}{H_i}+\frac{R+W}{Y}\right)=o(1).
+\]
+在每个二进区间上，调和权重至多使该界相差一个常数因子。对各区间取平均并使用 $t\le D_i^-$，即证得该断言。两端微区间造成的损失更小。
+
+在良好的条件取值下，对 $S_{B,a,c}$ 选取在这个共同区间及剩余类 $r_v=t(p+s(v))\bmod M$ 处的幂零序列公式。
+对每组 $v,a,c$，将该公式写成 $F(g^k x\Gamma)$，其中使用了群代表元 $x$，
+并将 $k$ 的固定原点吸收到 $x$ 中。保留整个取值于群的多项式数组
+\begin{equation}\label{eq:alignment-polynomial-array}
+ u\longmapsto
+ g^{(t(p+s(v))-r_v)/M+\sum_{e=(B,A)}u_e\Delta_e}x.
+\end{equation}
+只有有限多个求值结果必须与模型一致，数组本身则对每个 $u$ 都有定义。
+
+我们说明这些数组为何位于固定的紧幂零流形中。若 $G$ 的李代数的降中心列为 $\mathfrak g_j$，
+则令 $\mathfrak a_q(G)$ 由以下 $q$ 个实变量的多项式构成，其常数项系数属于 $\mathfrak g$，
+而总次数为 $j>0$ 的项的系数属于 $\mathfrak g_j$。逐点取李括号保持这个空间。
+两个次数 $j,k$ 均为正的项的李括号属于 $\mathfrak g_{j+k}$，而与常数项系数取李括号则落入更深的容许层中。
+这是步数至多为 $s$ 的有限维有理幂零李代数。它的单连通群 $\mathcal P_q(G)$ 由相应的数组配以逐点乘法构成。
+集合
+\[
+ \mathcal P_q(\Gamma)
+   =\{a\in\mathcal P_q(G):a(z)\in\Gamma\text{ 对每个 }z\in\Z^q\}
+\]
+是一个格。为证明离散性，注意到在足够多个整数点处的求值决定对数的每一个系数。一个收敛的格值数组序列在这些点处的值最终不变，
+因而序列本身最终不变。为证明余紧性，选取与降中心列相容的一组有理基。
+对数坐标与有序 Mal'cev 坐标之间的变换是常数项为零的有理多项式。清除其中有限多个分母可知，
+若整数系数向量能被充分大的指定整数整除，则它的指数在每个整数输入处都取值于格中。因此，
+在 $\mathfrak a_q(G)$ 的一组有理 Mal'cev 基中，
+各基向量乘以固定的整数倍后经指数映射就落入 $\mathcal P_q(\Gamma)$。
+从对 Mal'cev 旗标中的下一个理想取商开始，依次模去这些元素来约化有序坐标，
+即可使每个陪集都有代表元落入一个有界的坐标长方体中。这就证明了余紧性。
+
+整数输入的平移 $u\mapsto u+\mathbf e$ 保持该李代数及这个格，
+并且在固定的整数输入处求值诱导商空间之间的光滑映射。
+式~\eqref{eq:alignment-polynomial-array} 属于这个群，因为在它的 BCH 对数中，
+次数为 $j$ 的项（以 $u$ 为变量）至少含有 $j$ 个 $\log g$，因而属于 $\mathfrak g_j$。
+
+对每个目标，将这些数组商空间对所有 $v,a,c$ 取乘积，记为 $K_B/\Lambda_B$，并置
+\[
+ K/\Lambda=\prod_B K_B/\Lambda_B.
+\]
+由于原模型的复杂度有界，所有选取均来自一个固定的有限列表。将 $\ell$ 增加 $1$，
+就相当于在每个数组左边乘以常值数组 $g^t$。因此联合状态是 $K/\Lambda$ 上的一条线性轨道，与其降中心滤过适配，
+且步数至多为 $s$。将它在 $\ell$ 处的状态记作 $Y(\ell)$。对目标自身的一对块 $e=(B,A)$，
+用 $\mathcal S_e$ 表示整个分量 $K_B$ 上保持格且将相应输入坐标平移 $1$ 的自同构。
+
+\subsection{典型的边缘立方体不变性}
+
+状态 $Y(\ell)$ 现在保存了在这个枢轴处所需的每一个模型读数。我们必须证明，对典型的条件取值，
+其边缘立方体分布允许数组平移 $\mathcal S_e$。从抽样公差中去掉粗数尾部因子就能给出这些对称性。
+
+\begin{lemma}[条件下的面不变性]
+\label{lem:conditional-face-invariance}
+固定复杂度有界的模型族以及上面的有限列表。对较早的变量、枢轴微区间及其剩余类的一组良好条件取值，
+形成刚才构造的联合轨道 $Y(\ell)$。固定立方体维数 $a\le s+1$、正整数 $d$、常数 $0<c<C$，
+并给定检验函数的上确界范数和 Lipschitz 范数的上界。
+对变量 $(\ell_0,\ldots,\ell_a)$ 在 $[-CN_{\rm loc},CN_{\rm loc}]^{a+1}$ 内各边长度至少为 $cN_{\rm loc}$ 的所有长方体、模 $d$ 的所有固定剩余类向量、一个边缘立方体的所有此类检验函数以及目标自身的每一对块所对应的自同构，
+边缘立方体平均与在一个余维为一的上侧面上施行该自同构后所得平均之差，关于条件取值依概率趋于零，且收敛是一致的。
+
+因此，给定概率一致有正下界的任意一些条件取值集合，均可从中选出一个序列，使得沿此序列，边缘的面不变性对所有这些固定数据同时成立。
+再取一条命题~\ref{prop:local-cube-law} 适用的子序列，
+则每个投影所得的局部立方体陪集在不超过 $s+1$ 的各维中都有相应的面对称性。最后这一断言中的模数可以取为该命题所选取的周期。
+\end{lemma}
+
+\begin{proof}
+固定目标 $B=T\cup\{i\}$，记 $t=t_T$。条件所定的微区间之外的公式指已经选定的幂零序列公式的延拓，
+故陈述中所有按有界倍数伸缩的长方体都有定义。我们将把相应的平均与公差中不含因子 $t$ 的平均作比较。
+
+\paragraph{保留多项式依赖关系的揭示方式。}我们通过改变揭示次序来证明依概率成立的断言。我们必须固定目标的模型公式，
+同时保留它的尾部变量，以便作等差数列比较。尾部变化时，仅固定一个枢轴微区间无法做到这一点。
+我们改为以 $tp$ 所在的一个短区间为条件。最终的微区间原点将进入基坐标 $x_0$，不会成为多项式族的系数。
+揭示 $T$ 以外的较早变量、模 $L=MW^w$ 的剩余类（对 $T$ 内的各个变量而言）、二进区间 $[S_\ell,2S_\ell)$（对每个 $\ell\in T$ 而言）、枢轴剩余类 $r_0\bmod M$ 以及 $tp$ 所在的一个宽为 $t_{\rm lo}R$ 的区间，
+其中 $t_{\rm lo}=\prod_{\ell\in T}S_\ell$。这一阶段不揭示确切的枢轴微区间。
+于是 $t_{\rm lo}\le t\le2^{|T|}t_{\rm lo}$。每个 $r_e$ 都已固定，
+因为较早的剩余类决定 $q_e\bmod L$ 和 $t_C\bmod L$。对目标自身的各对块 $e=(B,A)$，
+整个整数 $q_e$ 都已固定，这是因为 $A\cap T=\varnothing$。因此所有位置位移 $s(v)$ 都已固定。
+下列量也已固定
+\[
+ r_*=tr_0\bmod M,\qquad r_v=t(r_0+s(v))\bmod M.
+\]
+
+考察所揭示的区间在 $p$ 中的原像。我们可以要求对所指明的各二进区间之积中的每个 $t$，
+原像都完全包含于 $[X_i+2R,X_i^2-2R]$，否则便舍去该区间。
+这种舍弃意味着实际的 $p$ 必须落在某个截断端点的固定乘法邻域内，至多再扩大 $O(R)$。
+其调和概率为 $O_n(1/\log X_i)+o(1)$。还要舍去 $tp$ 的那些区间，
+其中到某个边界的距离不超过 $t_{\rm lo}R$ 的一个充分大的固定倍数，这里考虑的是 $H_i$-区间的边界。
+由引理之前的边界计数可知，此项舍弃的概率为 $o(1)$。选取该常数，
+使得所给的按有界倍数伸缩的长方体、所有位置及所有需要的有界数组指标均在覆盖范围内。在余下的区间上，
+为这个目标选取各个公式所依据的区间和剩余类，在整个揭示过程中都是固定的。因此，
+其所有参数 $F,g,x$ 在 $T$ 中的变量变化时都是固定的。
+
+为供后面使用，注意到这些变量的条件分布受以下乘积分布的一个常数倍控制，其中常数只依赖于 $n$，
+该乘积分布的各因子是在各自的二进区间及模 $L$ 的指定剩余类上取的均匀分布。在以 $tp$ 所在的区间为条件之前，
+它们在每个二进区间内的调和密度与均匀密度之比对每个变量至多相差因子 $2$。
+若所揭示的区间为 $[Q,Q+t_{\rm lo}R)$，则给定 $t$ 时其原像的长度为 $t_{\rm lo}R/t$，
+介于 $2^{-|T|}R$ 和 $R$ 之间。该原像完全在枢轴的截断范围内。在剩余类 $r_0\bmod M$ 上，
+该处未归一化的枢轴质量为
+\[
+ (1+o(1))\frac1M\int_{Q/t}^{(Q+t_{\rm lo}R)/t}\frac{du}{u}
+ = (1+o(1))\frac1M\log\left(1+\frac{t_{\rm lo}R}{Q}\right),
+\]
+这对 $t$ 一致成立。离散化的相对误差为 $O(M/R)$，而共同的归一化因子会消去。特别地，
+以这个区间为条件只使前面的乘积分布比较相差一个有界因子。这就是所需的控制关系，导出它时没有固定确切的微区间。
+
+\paragraph{将尾部积放入抽样公差。}令 $p_*$ 为剩余类 $r_0\bmod M$ 在最终实际选定的微区间内的第一个点。
+置 $Y_*=\lfloor Q/M\rfloor$，按下式变换基坐标和增量坐标
+\begin{equation}\label{eq:alignment-cube-coordinates}
+ x_0=\frac{t(p_*+M\ell_0)-r_*}{M}-Y_*,
+ \qquad x_j=t\ell_j\quad(1\le j\le a).
+\end{equation}
+未知的微区间原点已进入 $x_0$，没有成为多项式系数。由于 $p_*$ 与实际枢轴的距离不超过 $R$，
+这些坐标落在下列尺度的某个固定倍数范围内的长方体中
+\[
+ Z=\frac{t_{\rm lo}R}{M},
+\]
+且长方体的所有边长都与 $Z$ 相当。原来对 $\ell_0,\ldots,\ell_a$ 的剩余类限制化为一个模 $dt$ 的剩余类向量条件，
+施加于 $x$。将一个端点改变不到 $dt$ 的距离，所导致的相对计数损失趋于零，故这些平均恰为所容许的归一化长方体平均。
+
+在顶点 $\omega\in\{0,1\}^a$ 处置 $X=x_0+\sum_{j=1}^a\omega_jx_j$。其数组的指数为
+\begin{equation}\label{eq:alignment-joint-polynomial-exponent}
+ X+Y_*+\frac{r_*+t s(v)-r_v}{M}
+       +\sum_{e=(B,A)}u_e\frac{q_e-tr_e}{M}.
+\end{equation}
+这里除 $X$ 和 $t$ 之外的每个参数均已在揭示时固定。上式中的指数是次数至多为二的多项式，
+其中仅有的可能的二次项形如 $tu_e$。于是由 BCH 公式可知，在固定的数组群中看这些数组，
+它们的对数是关于 $x$ 和各变量 $t_\ell$（$\ell\in T$）的次数有界的普通联合多项式。
+无须对它们的系数加以限制。正是这种联合多项式性质使我们能够应用命题~\ref{prop:rough-step}。
+
+\paragraph{逐个去掉公差的因子。}我们比较在模 $dt$ 的一个剩余类中抽样与在模 $d$ 的同一剩余类中抽样的情形，
+按固定次序去掉 $t$ 的各个因子。考虑去掉 $t_\ell$ 的这一步，并以所有其他因子的值为条件。
+令 $w'$ 为去掉这一因子之后仍在公差中的各因子之积。当前公差为 $dw't_\ell$。对其基坐标，
+存在一个代表元 $a_0$，所取模数为 $dw'$。该代表元可以选得与 $t_\ell$ 无关，
+只须允许模 $d$ 的有限多个剩余类全部参与即可。事实上，基坐标模 $w'$ 的同余式为
+\begin{equation}\label{eq:alignment-origin-congruence}
+ M(x_0+Y_*)+r_*\equiv0\pmod {w'},
+\end{equation}
+而各增量满足的同余式为 $x_j\equiv0\pmod {w'}$。由于 $w'$ 是若干 $W$-单位的乘积，
+故 $(M,w')=1$，并且还有 $(d,w')=1$，只要 $w$ 充分大。
+因此由中国剩余定理得到代表元 $a_j\in[0,dw')$，它们由这些同余式及选定的模 $d$ 的剩余类决定，
+与 $t_\ell$ 无关。
+
+代入 $x_j=a_j+dw'y_j$。当前的限制化为模 $t_\ell$ 的单个剩余类向量条件，施加于 $y$，
+而去掉这一限制后便得到不受限制的整数 $y$。这里没有用到 $w'$ 与 $t_\ell$ 互素，
+因为原来的两个剩余类对应于嵌套的同余条件，且 $x_j-a_j$ 除以整数 $dw'$ 恰好整除。
+新的公共长方体尺度为 $Z/(dw')$。该尺度的增长快于 $S_\ell$ 的每个固定次幂，这由 $R$ 的选取可知，
+且对其他因子的取值一致成立。代换的系数与 $t_\ell$ 无关，因而保留了对数关于 $(y,t_\ell)$ 的联合多项式性质。
+变量 $t_\ell$ 落在模 $L=MW^w$ 的一个固定剩余类内，取值范围为 $[S_\ell,2S_\ell)$，且有
+\[
+ S_\ell/L\longrightarrow\infty.
+\]
+命题~\ref{prop:rough-step} 的所有假设均成立。
+
+该命题对例外情形所占比例给出的界，关于多项式系数、所有容许的长方体、剩余类向量和检验函数一致成立。关于端点的一致性至关重要，
+因为确切的微区间及其端点可能依赖于揭示后抽样所得的枢轴。
+对其他因子的每种选取，$t_\ell$ 中例外者所占的比例均为 $o(1)$，且有一致的界。
+先关于各个二进区间内指定剩余类上的独立均匀分布积分，再利用已经证明的条件分布控制关系。因此，
+每次去掉因子的操作失败的概率均为 $o(1)$。对有限多个因子应用并集界，再由三角不等式可知，
+原边缘立方体分布与只保留模 $d$ 的剩余类限制所得的分布相符，误差依概率趋于零。
+相同论证也适用于将检验函数与固定的面自同构复合所得的函数，因为它的 Lipschitz 界仍是固定的。
+
+在后一分布中，将 $\mathcal S_e$ 作用于上侧面 $\omega_j=1$，
+就相当于将 $x_j$ 换成 $x_j+\Delta_e$，
+这是就式~\eqref{eq:alignment-joint-polynomial-exponent} 而言的，
+而且对这个分量的所有位置和所有观测函数同时成立。
+由式~\eqref{eq:alignment-residue-divisibility}，最终有 $d\mid\Delta_e$。
+此外，$|\Delta_e|/Z\to0$ 一致成立，因为分子的大小至多为 $M+D_i^-$ 的某个固定次幂，
+而 $R$ 的增长快于所有这些次幂。平移相应的长方体只使归一化计数平均改变 $O(|\Delta_e|/Z+d/Z)=o(1)$。
+对两边都作比较，就得到所断言的面不变性。对目标及其自身的各对块取有限并无碍。此论证证明的是边缘分布的不变性，未对其他分量作出断言。
+
+\paragraph{可数对角化与周期。}枚举由下述数据组成的条件，模数为正整数，立方体维数至多为 $s+1$，
+上界为 $C\in\N$，边长下界为 $c=1/j$，Lipschitz 界取自 $\N$，容许误差为 $1/j$。
+刚刚证明的断言对每一此类条件下的不可数多个端点及检验函数一致成立。开头有限多个条件中的每一个不成立的概率都趋于零。沿某条子序列，
+给定概率至少为 $\epsilon>0$ 的事件，选取开头越来越多的条件，
+使其中至少一项不成立的概率小于 $\epsilon/2$，再从所给事件中选取一组不在这一失败事件并集内的条件取值。
+令初始列表长度及精度依次增加，就得到一个序列，对每个固定条件都能满足，且误差趋于零。
+
+现在沿一条子序列固定环境群的有限多种选取，并应用命题~\ref{prop:local-cube-law}。
+其中的有理滤过、周期 $d_0$ 及有理代表元都可能依赖于这个序列。面不变性对每个固定的正整数模数都已有保证，
+因而也对 $d_0$ 成立。对任意固定的小的长方体相对尺度 $\alpha>0$，
+给定宏观位置 $\beta$ 附近的基长方体及零附近的增量长方体，在施加该命题指定的剩余类限制时都满足这些不变性。先沿序列取极限，
+再令 $\alpha\downarrow0$。因此，投影所得的局部立方体 Haar 测度在该面自同构下不变。
+由于它在其紧立方体陪集上有全支撑，且该自同构是同胚，所以这个陪集保持不变。这就按所要求的极限次序证明了最后一个断言。
+\end{proof}
+
+\subsection{从字的方案到正的条件质量}
+
+固定枢轴 $i$ 处有限多个传入尺度元组中的一个。
+引理~\ref{lem:finite-word-plan} 给出有限多个完整的备选项，
+每项记录一个累积跳转的字、所得的尺度元组及其所处位置。将备选项个数的上界扩大到一个共同的界 $Q_i\ge1$，
+并令 $V_i\ge1$ 为可能的位置数的上界，二者对所有传入尺度一致适用。这些常数只依赖于 $n,r,s$。
+
+给定较早的变量及整数枢轴值 $x\in\N$，用 $\mathcal P_i(b;x)$ 表示如下事件。
+从传入尺度出发的某个容许结果 $b'$（传入尺度为 $b$），
+对每个目标 $B=T\cup\{i\}$、每个 $d\in\mathcal D_i$、颜色 $c$ 以及 $D\subset\mathcal E_B$ 均满足
+\begin{equation}\label{eq:alignment-pivot-property}
+ S_{B,b'_Bd_B,c}(t_Tx)>2\tau
+ \ \Longrightarrow\ %
+ S_{B,b'_Bd_B,c}\left(t_Tx+
+       \sum_{A\in D}\frac{h_A b'_A d_A}{h_B b'_B d_B}t_A\right)>\tau.
+\end{equation}
+在所考虑的充分大的 $w$ 下，上式中的每个位移都是整数。这既可以由容许性及有限的有理数列表推出，
+也可以直接由幂的指数为整数以及式~\eqref{eq:alignment-residue-data} 推出。
+
+\begin{lemma}[对齐的条件质量]
+\label{lem:alignment-mass}
+对每个固定的 $\tau>0$ 和每个容许的复杂度有界的模型族，除去概率趋于零的一组较早变量、微区间及剩余类的条件取值，
+按枢轴的条件均匀分布计算，下述事件的概率
+\[
+ \mathcal P_i(b;p+s(v))\quad\text{成立于某个指定位置 }v
+\]
+至少为 $1/(2Q_i)$。对条件调和概率也有相同的结论，必要时将该常数换成 $1/(3Q_i)$ 即可。这些常数与阈值和模型复杂度无关。
+\end{lemma}
+
+\begin{proof}
+假设关于均匀分布的断言在某些条件取值集合上不成立，并且沿某条子序列这些集合的概率有正下界。
+由引理~\ref{lem:conditional-face-invariance}，在这些集合内选取一个序列，
+使其具有该引理给出的全部经验面不变性。取子序列，固定作为环境空间的数组幂零流形，
+并应用命题~\ref{prop:local-cube-law}。在一组条件取值下，只有有限多个观测函数公式。
+由于这些函数有共同的上确界范数界和 Lipschitz 界，由紧性可再取子序列，使它们全部一致收敛。
+将极限观测函数记作 $F_{B,a,c,v}$。
+
+对每个存储的因子和整数输入 $u$，按下式定义联合状态 $y\in K/\Lambda$ 的读数
+\begin{equation}\label{eq:alignment-intrinsic-reading}
+ \mathcal R_{B,a,c;v,u}(y)
+ =F_{B,a,c,v}\bigl(\operatorname{ev}_u\pi_{B,a,c,v}y\bigr).
+\end{equation}
+这里 $\pi_{B,a,c,v}$ 选出所指明的数组因子，$\operatorname{ev}_u$ 在整数输入 $u$ 处对它求值。$u$ 的坐标以目标自身的各对块 $(B,A)$ 为指标。
+将 $u$ 加到位置向量上时，在所有其他块对处补零。这些读数是 $y$ 的连续函数，在点分布陪集上选取任何提升之前就已有定义。
+
+考虑该命题中的一个点分布陪集
+\[
+ h(\beta)H\sigma_r\Lambda/\Lambda,
+\]
+及其 Haar 像测度 $\mu_{\beta,r}$。
+前面的引理和命题~\ref{prop:face-lift} 将目标自身的每一对块所对应的数组平移，
+提升为联合覆盖坐标 $z\in\mathfrak h$ 的多项式剪切变换。这样的提升可能移动其他目标分量。
+再附加其平移 $v\mapsto v+\mathbf e_e$，将结果称为 $L_e$。
+引理~\ref{lem:shear-haar} 将这些变换连同普通的位置平移一起置于步数至多为 $s$ 的幂零群中。
+记 $\Theta(z)=h(\beta)\exp(z)\sigma_r\Lambda$。在位置 $v$ 处，用下述色表给状态染色
+\begin{equation}\label{eq:alignment-limit-palette}
+ C_{B,a}(z,v)=
+ \bigl(\1_{\{\mathcal R_{B,a,c;v,0}(\Theta(z))>3\tau/2\}}\bigr)_{c\in[r]}.
+\end{equation}
+这些色表至多有 $2^r$ 个值，符合有限方案的要求。
+
+从任意 $(z,0)$ 出发，逐点应用这个方案。
+它给出 $Q_i$ 个备选项中的一个、一个跳转后的中心以及在该处成立的最终色表等式。在 $B$ 的最终字中只出现目标自身的字母。
+记这些字母的整数指数为 $m=(m_e)_e$。
+它们在整个这个分量上的投影恰是彼此交换的数组平移 $u\mapsto u+(m_e)_e$，
+而它们对位置的作用为 $v\mapsto v+m$，其中采用刚才指定的补零方式。因此，
+在中心状态 $y$ 和位置 $v$ 处的两个读数为 $\mathcal R_{B,a,c;v,0}(y)$ 及 $\mathcal R_{B,a,c;v+m,m}(y)$。
+即使较早的跳转涉及属于其他目标的字母，这一断言也仍然成立。
+
+为核对其数值含义，用相应的取极限前的观测函数，在实际的数组状态 $Y(\ell)$ 上计算同样的读数，
+其中 $p=p_*+M\ell$。中心值是模型在 $t(p+s(v))$ 处的值，平移后的值是模型在下式所给点处的值
+\begin{align}
+ t\left(p+s(v)+\sum_e m_er_e\right)
+       +M\sum_e m_e\Delta_e
+ &=t(p+s(v))+\sum_e m_eq_e.
+       \label{eq:alignment-own-letter-reading}
+\end{align}
+每次出现时，都在它的新位置使用与相应剩余类匹配的正确观测函数。对结果 $b'$ 及后续乘子 $d$ 所对应的最终字，幂的指数为
+\[
+ m_e=q_0\frac{b'_A}{b'_B}\frac{d_A}{d_B}\quad(e=(B,A),\ A\in D),
+ \qquad m_e=0\quad(A\notin D).
+\]
+由方案可知它们是整数，且 $m_eq_e=(h_A b'_A d_A/(h_B b'_B d_B))t_A$。
+前置指标为 $b'_Bd_B$。因此式~\eqref{eq:alignment-own-letter-reading} 恰好给出式~\eqref{eq:alignment-pivot-property}，
+其中 $x=p+s(v)$。这一数值解释用于由目标自身的字母组成的最终字。任意的累积跳转未必是实际枢轴轨道的平移。
+
+对备选项 $o$，设其尺度结果为 $b'$、位置为 $v$，
+令 $F_o\subset K/\Lambda$ 由满足每个所需比较关系的状态 $y$ 组成。具体地，对每组 $B,d,c,D$，
+置 $a=b'_Bd_B$，如上选取 $m$，并要求
+\begin{equation}\label{eq:alignment-closed-comparison}
+ \mathcal R_{B,a,c;v,0}(y)\le3\tau/2\quad\text{或}\quad
+ \mathcal R_{B,a,c;v+m,m}(y)\ge3\tau/2.
+\end{equation}
+由读数的连续性，这有限多个条件都是闭条件。它们只依赖于状态、备选项的有限数据以及极限公式。特别地，它们与提升的选取无关。
+对每个起始覆盖坐标，逐点的色表构造都使跳转后的状态中取值于 $K/\Lambda$ 的坐标落入 $F_o$，
+此事至少对一个备选项 $o$ 成立。色表相等蕴含式~\eqref{eq:alignment-closed-comparison}，
+恰好等于阈值时也不例外。
+
+从不断扩大的加权长方体中抽取 $z$，这些长方体由引理~\ref{lem:shear-haar} 给出。
+对每个固定的备选项 $o$，令 $Y_o$ 为相应的累积跳转之后的状态中取值于 $K/\Lambda$ 的坐标。
+该跳转通过固定的剪切变换作用于覆盖坐标 $z$，所以 $Y_o$ 的分布收敛到 $\mu_{\beta,r}$。由逐点覆盖性得到
+\[
+ 1\le\sum_o\Pr\{Y_o\in F_o\}.
+\]
+分别对有限多个加项应用 Portmanteau 定理中关于闭集的方向，得到
+\begin{equation}\label{eq:alignment-haar-positive-mass}
+ 1\le\sum_o\mu_{\beta,r}(F_o),\qquad
+ \mu_{\beta,r}\left(\bigcup_o F_o\right)\ge\frac1{Q_i}.
+\end{equation}
+最后一个推论也可通过对示性函数不等式 $\sum_o\1_{F_o}\le Q_i\1_{\cup_oF_o}$ 求和得到。
+从逐点回返过渡到点分布测度时，定量上的损失仅此一处。虽然剪切变换可能依赖于陪集，集合 $F_o$ 却与陪集无关。
+因此可以对宏观位置与剩余类的混合分布积分式~\eqref{eq:alignment-haar-positive-mass}，
+无须可测地选取提升。
+
+将每个比较关系式~\eqref{eq:alignment-closed-comparison} 换成开条件给出的比较关系
+\begin{equation}\label{eq:alignment-open-comparison}
+ \text{中心值}<7\tau/4\quad\text{或}\quad
+ \text{平移后的值}>5\tau/4,
+\end{equation}
+并取相同的有限交与并。这样就定义了一个包含 $\bigcup_oF_o$ 的开集，故它的混合测度至少为 $1/Q_i$。
+命题~\ref{prop:local-cube-law} 给出实际的条件均匀抽样下的状态分布到这个混合分布的弱收敛。
+由 Portmanteau 定理对开集的结论，这个开事件的概率的下极限至少为 $1/Q_i$。对充分靠后的项，
+所有观测函数一致收敛的误差小于 $\tau/4$。若实际中心值大于 $2\tau$，则其极限读数大于 $7\tau/4$，
+从而式~\eqref{eq:alignment-open-comparison} 中第二种情形必定成立，
+实际的平移后读数就大于 $\tau$。良好的边界条件保证这些实际读数用到的恰为所选取的模型公式。
+由式~\eqref{eq:alignment-own-letter-reading}，
+上述开事件蕴含在某个 $p+s(v)$ 处成功。
+
+这与所选的条件概率小于 $1/(2Q_i)$ 矛盾。因此，例外集合的概率趋于零。
+式~\eqref{eq:alignment-microcell} 之后从均匀分布到调和分布的全变差估计证明了最后一个断言。
+由紧性选出的子序列以及要到多靠后的项这些估计才成立，可能依赖于 $\tau$ 和固定的模型复杂度。
+常数 $Q_i$ 及所给出的下界则与它们无关。
+\end{proof}
+
+\subsection{回到原始变量及依次处理各枢轴}
+
+条件分布下的结论允许使用一个长度有界的枢轴平移量列表。现在我们先去掉这些平移，再转到下一个枢轴。这一步只以较早的原始变量为条件，
+并不声称在固定的微区间内部具有平移不变性。
+
+用 $T_a$ 表示平移 $a$。对原始枢轴分布 $\mu_i$，置 $X=X_i$。
+由引理~\ref{lem:sampling} 的第 (2) 项，对任意 $a\in W\Z$，只要 $|a|=o(X)$，就有
+\begin{equation}\label{eq:alignment-raw-translation}
+ \norm{T_a\mu_i-\mu_i}_{\TV}
+ \le\frac{|a|}{X(\log X-W/X)}
+ \le (1+o(1))\frac{|a|}{X\log X}.
+\end{equation}
+这里概率测度的全变差距离为引理~\ref{lem:sampling} 中所用总质量范数的一半。
+
+在我们的应用中，每个指定位置都满足
+\[
+ W\mid s(v),\qquad |s(v)|\le C MW^w\le CM^2=o(X_i),
+\]
+且对所有较早的原始变量一致成立。因此，式~\eqref{eq:alignment-raw-translation} 对每个这样的位置都一致地给出 $o(1)$。
+特别地，对依赖于较早变量的任意事件积分后，该结论仍然成立。
+
+\begin{proof}[原理~\ref{pr:alignment} 的证明]对给定的 $n,r,s$，
+取引理~\ref{lem:finite-word-plan} 中的各列表和全部限额。令 $I$ 为有目标的枢轴组成的集合，并定义
+\begin{equation}\label{eq:alignment-delta}
+ \delta=\prod_{i\in I}\frac1{3Q_iV_i}>0,
+\end{equation}
+其中空积等于 $1$。这一定义先于容许参数、模型和 $\tau$ 的选取。
+现在固定任意这样的参数、任意步数至多为 $s$ 且在定义~\ref{def:piecewise-model} 的意义下复杂度有界的模型族以及任意固定的 $\tau>0$。
+
+设 $E$ 是一条给定的有限路径上只涉及较早原始变量的事件，传入尺度为 $b$，并且较早的枢轴处的所有要求均已有保证。
+对枢轴微区间及剩余类积分，由引理~\ref{lem:alignment-mass} 得到
+\begin{equation}\label{eq:alignment-extension-shifted}
+ \frac1{3Q_i}\PP(E)-o(1)
+ \le\sum_v\PP\bigl(E,\mathcal P_i(b;p+s(v))\bigr).
+\end{equation}
+例外的条件取值集合的无条件概率为 $o(1)$，故它与 $E$ 的交集也只造成 $o(1)$ 的损失。给定较早的变量后，
+每个 $s(v)$ 都是固定的。因此，由式~\eqref{eq:alignment-raw-translation} 知，
+各加项的变化量都只有 $o(1)$，这里所作的替换是将 $p+s(v)$ 换成 $p$。至多有 $V_i$ 个位置，因而
+\begin{equation}\label{eq:alignment-extension}
+ \PP\bigl(E,\mathcal P_i(b;p)\bigr)
+ \ge\frac1{3Q_iV_i}\PP(E)-o(1).
+\end{equation}
+这个估计对有限列表中的传入尺度和有限多个路径事件一致成立。这里没有对 $E$ 使用任何条件密度假设。
+
+在成功延拓的事件上，按固定的枚举次序选取第一个成功的尺度结果。这是从有限列表中作的可测选取，它将该事件分割为有限多个新的路径事件。
+这些事件只依赖于截至当前枢轴的原始变量。在下一个枢轴处对每条路径应用式~\eqref{eq:alignment-extension}。
+没有目标的枢轴不施加任何条件，可以跳过。将有限多个路径估计相加并进行迭代，得到总的成功概率至少为 $\delta-o(1)$。
+
+为求完整，具体考察在枢轴 $i$ 处得到保证的一项要求，当时所得尺度为 $b^{(i)}$。
+此后每次更新都将尺度乘以用于构造 $\mathcal D_i$ 的有限多个元组之一。在任一后续路径上，
+它们的总乘积为某个 $d\in\mathcal D_i$。
+式~\eqref{eq:alignment-pivot-property} 在枢轴 $i$ 处的要求，
+正是对这个 $d$ 在最初的较早原始变量和最初的原始枢轴处提出的。后面的步骤不改变其中任何原始变量。因此，
+在最终尺度 $b^{\rm fin}=b^{(i)}d$ 下，前置指标恰为 $b^{\rm fin}_B$，
+且每个位移的比值恰为 $h_A b^{\rm fin}_A/(h_B b^{\rm fin}_B)$。这就验证了枢轴之间的保持性，
+加上式~\eqref{eq:alignment-leading-budget}--\eqref{eq:alignment-word-budget} 中证明的同一枢轴内部的保持性，
+两者均已证得。
+
+这样，每条成功的最终路径都给出 $b^{\rm fin}\in\mathcal B$，
+使得对每个块 $B$、颜色 $c$ 及 $D\subset\mathcal E_B$，同时有
+\[
+ S_{B,b^{\rm fin}_B,c}(t_B)>2\tau
+ \quad\Longrightarrow\quad
+ S_{B,b^{\rm fin}_B,c}\left(t_B+
+       \sum_{A\in D}\frac{h_A b^{\rm fin}_A}
+                             {h_B b^{\rm fin}_B}t_A\right)>\tau.
+\]
+对没有加项块对的块，唯一的比较关系是恒等关系，它自动成立。取 $w\to\infty$ 时的通常下极限，
+得到概率至少为 $\delta$。这些列表及 $\delta$ 只依赖于 $n,r,s$，而收敛速度可以依赖于固定的阈值及模型族。
+这些恰好是原理~\ref{pr:alignment} 中的量词。
+\end{proof}

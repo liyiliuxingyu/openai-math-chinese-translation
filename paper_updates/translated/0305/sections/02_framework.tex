@@ -1,0 +1,348 @@
+\section{两条原理与组合推导}
+\label{sec:framework}
+
+我们先按照证明定理~\ref{thm:main} 时所用的确切形式陈述两条分析原理。这样也就固定了所有参数的选取次序。
+预测原理的证明占第~\ref{sec:arithmetic}--\ref{sec:prediction} 节，
+其中用到的关于缺失顶点的引理~\ref{lem:cube-corner} 在第~\ref{sec:cube-limits} 节独立证明。
+第~\ref{sec:rough-progressions} 节和第~\ref{sec:cube-limits} 节发展对齐原理所需的幂零序列工具，
+对齐原理在第~\ref{sec:alignment} 节证明。
+
+\subsection{有序块与容许尺度}
+
+对非空子集 $A,B\subseteq[n]$，$A<B$ 表示 $\max A<\min B$。
+我们用 $A<i$ 表示 $A<\{i\}$。对一列用于作乘积的量 $u_1,\ldots,u_n$，
+置 $u_A=\prod_{j\in A}u_j$。特别地，这一约定适用于 $t_A,h_A,b_A$ 和 $x_A$。
+若出现空积，则其值为一。
+
+所谓\emph{块}，是指形如 $B=T\cup\{i\}$ 的集合，其中 $\varnothing\ne T<i$。
+我们称 $i$ 为它的\emph{枢轴}，称 $T$ 为它的\emph{尾部}。对这样的块，令
+\begin{equation}\label{eq:adding-blocks}
+ \mathcal E_B=
+ \bigl\{P\cup\{j\}:\varnothing\ne P<T<j<i\bigr\}.
+\end{equation}
+在锚点 $B$ 处要加上这些块的值。一条\emph{长度为 $m$ 的链}是一个列表 $B_d=T_d\cup\{i_d\}$，$d\in[m]$，
+满足
+\begin{equation}\label{eq:block-chain}
+ \varnothing\ne T_1<T_2<\cdots<T_m<i_1<\cdots<i_m.
+\end{equation}
+链中的各个块两两不交。此外，若 $k<d$，则 $B_k\in\mathcal E_{B_d}$。正是出于后一性质，
+我们对尾部和枢轴采用了这种特定的排序方式。
+
+下文所有渐近参数都以正整数 $w\to\infty$ 为指标，并且
+\[
+ W=W(w)=\prod_{p\le w}p,
+\]
+其中乘积取遍素数。一个整数称为 \emph{$w$-光滑的}，若其所有素因子都不超过 $w$。
+称正量 $A$ \emph{支配量 $B\ge2$ 的各次幂}，
+若 $A/B^C\to\infty$ 对每个固定的 $C>0$ 都成立。按照这一约定，除非另行说明一致性，
+否则每个有限指标集、复杂度上界和容许误差都保持固定。从区间抽样始终指从其中的整数点抽样。
+
+自始至终固定一个非主超滤 $\mathcal U$，其底集为正整数 $w$ 所成的集合，
+用 $\lim_{\mathcal U}$ 表示沿它的极限。每个有界实数列都有这样的极限，并且通常意义下的极限存在时，二者相同。
+属于 $\mathcal U$ 的每个集合都与 $w$ 的每个充分靠后的尾段相交。这些就是下文所用的极限和抽取性质。
+
+\begin{definition}[容许参数]
+\label{def:admissible}
+固定 $n$。一个容许族由正整数 $M,h_1,\ldots,h_n,H_1,\ldots,H_n$、二的正整数次幂 $X_1,\ldots,X_n$ 以及独立的随机变量 $t_1,\ldots,t_n$ 组成，
+它们都依赖于 $w$，且满足以下性质。
+\begin{enumerate}
+\item $M$ 及每个 $h_i$ 都是 $w$-光滑的 $W^w$ 的倍数。
+对每个块 $B$ 及每个单元素集 $\{i\}$，都有 $h_B\le M$。对每个 $A\in\mathcal E_B$，
+比值 $h_A/h_B$ 是 $W^w$ 的整数倍。
+\item 每个 $H_i$ 都是 $M$ 的倍数，
+且支配 $2+M+\prod_{\ell<i}X_\ell$ 的各次幂。
+量 $\log X_i$ 支配 $H_i$ 的各次幂。
+\item $t_i$ 的分布是如下的调和 $W$-单位概率测度
+\begin{equation}\label{eq:harmonic-law}
+ \mu_i(y)=\frac{\1_{X_i\le y<X_i^2}\1_{(y,W)=1}}{Z_i y},
+ \qquad
+ Z_i=\sum_{\substack{X_i\le y<X_i^2\\(y,W)=1}}\frac1y.
+\end{equation}
+\end{enumerate}
+\end{definition}
+
+固定的正有理因子，其分母只有有限多个素因子，且分母在这些素数处的赋值固定。因此，$W^w$ 可以吸收这些分母，
+只需 $w$ 充分大。特别地，下文中每个用作染色函数自变量的量最终都是正整数。
+对一条链和固定的正有理数 $a_1,\ldots,a_m$，
+比值 $h_{B_k}a_k/(h_{B_d}a_d)$（$k<d$）最终都是正整数，
+因为相应的块对满足式~\eqref{eq:adding-blocks} 的关系。借助这些事实，就可以使用有理尺度列表，
+而始终无须在非整数处计算染色函数。
+
+\subsection{分段幂零序列模型}
+
+一个\emph{步数至多为 $s$ 的幂零序列}是形如
+\begin{equation}\label{eq:nilsequence-definition}
+ k\longmapsto F(g^k x),\qquad k\in\Z,
+\end{equation}
+的序列，其中 $G$ 是一个连通、单连通且步数至多为 $s$ 的幂零李群，$\Gamma\subset G$ 是一个格，$x\in G/\Gamma$，$g\in G$，
+而 $F$ 是 $G/\Gamma$ 上的 Lipschitz 函数。全文中，若一个族的各幂零流形属于一个固定的有限列表，
+并且对固定的光滑度量，各观测函数的上确界范数和 Lipschitz 范数都有一致上界，就说该族的\emph{复杂度有界}。
+对平移元素 $g$ 或点 $x$ 不设任何界。常数也包括在内。通过取乘积幂零流形可知，
+对任意固定有限个这样的族取乘积或作 Lipschitz 组合，得到的仍是复杂度有界的幂零序列，步数上界仍为原来的最大步数。
+
+\begin{definition}[分段模型]
+\label{def:piecewise-model}
+固定有限集 $\mathcal A\subset\Q_{>0}$ 和 $[r]$，并固定一个容许族。
+一族步数至多为 $s$ 的模型由函数 $S_{B,a,c}:\Z\to[0,1]$ 组成，
+每个块 $B$、$a\in\mathcal A$ 和 $c\in[r]$ 对应一个这样的函数。若 $i=\max B$，
+则在每个区间 $[kH_i,(k+1)H_i)$ 和模 $M$ 的每个剩余类的交上，此函数是以等差数列的项号为自变量的幂零序列。
+复杂度对 $w$、所有分段和所有模型指标一致有界。
+表示这些序列的观测函数可以选为在各自的整个幂零流形上取值于 $[0,1]$ 的函数，我们也确实如此选取。
+\end{definition}
+
+在固定的有限列表所允许的范围内，不同分段所用的序列及其幂零流形都可以不同。在应用逆定理的论证中，这种自由度是必需的。
+先取实部再截断到 $[0,1]$，就能在不增加幂零步数的情形下使定义~\ref{def:piecewise-model} 的最后一句成立。
+
+对块 $B=T\cup\{i\}$，在整个 $\Z$ 上如下定义其约数权重
+\begin{equation}\label{eq:divisor-weight}
+ \nu_B(y)=\E_{\sigma=t_T}\sigma\1_{\sigma\mid y}.
+\end{equation}
+期望只用到尾部变量的原始分布。对固定的尾部积 $\sigma$，有 $(\sigma,W)=1$，
+所以 $\sigma t_i$ 在 $y$ 处的条件概率质量为
+\[
+ \frac{\sigma\1_{\sigma\mid y}\1_{(y,W)=1}}{Z_i y}
+ \quad\text{在区间 }[\sigma X_i,\sigma X_i^2).
+\]
+因此，$\nu_B$ 平均了乘以尾部积所引入的整除性因子。
+推论~\ref{cor:product-law} 控制把端点换回 $[X_i,X_i^2)$ 的两个端点所产生的变化，
+并证明 $\operatorname{Law}(t_B)$ 和 $\nu_B\mu_i$ 的概率质量之差的绝对值之和趋于零。
+每当把一个权重的若干个副本展开时，都为它们分别独立地抽取约数。特别地，除非明确说明，
+否则两次出现的 $\nu_B$ 不共用同一个样本。
+
+\subsection{预测与对齐}
+
+我们使用有限列表 $\mathcal B\subset\Q_{>0}^n$ 和 $\mathcal A\subset\Q_{>0}$，它们满足
+\begin{equation}\label{eq:scale-list-closure}
+ b_B\in\mathcal A\quad\text{对所有 }b\in\mathcal B
+ \text{ 及所有块 }B.
+\end{equation}
+染色是映射 $\chi:\N\to[r]$。
+
+\begin{principle}[预测]
+\label{pr:prediction}
+对每个 $m\ge2$，都存在整数 $s=s(m)$ 具有以下性质。
+给定 $n,r,\chi$、满足式~\eqref{eq:scale-list-closure} 的有限列表及容许误差 $0<\tau<1/4$、$\eta>0$，
+存在容许参数和步数至多为 $s$ 的模型，使得沿固定的超滤 $\mathcal U$ 对 $w$ 取极限时有下列结论。
+\begin{enumerate}
+\item 对每个 $B,a,c$，有
+\begin{equation}\label{eq:prediction-calibration}
+ \lim_{\mathcal U}\PP\bigl(
+ \chi(h_Bat_B)=c,\ S_{B,a,c}(t_B)\le2\tau\bigr)
+ \le3\tau+\eta.
+\end{equation}
+\item 固定一条链 $B_1,\ldots,B_m$、一个 $b\in\mathcal B$ 及一种颜色 $c\in[r]$。置
+\[
+ c_d=h_{B_d}b_{B_d},\qquad
+ f_d(y)=\1_{\chi(c_dy)=c},\qquad
+ \nu_d=\nu_{B_d},\qquad S_d=S_{B_d,b_{B_d},c}.
+\]
+这里 $f_d$ 在正整数上定义，在其他地方可按零延拓。对 $\varnothing\ne J\subseteq[m]$，
+记 $d(J)=\max J$，并置
+\begin{align}
+ L_J(z)&=\sum_{k\in J}\frac{c_k}{c_{d(J)}}z_k,
+ \label{eq:sum-forms}\\
+ U(z)&=\prod_{\varnothing\ne J\subseteq[m]}
+ \1_{\chi(\prod_{k\in J}c_kz_k)=c}.
+ \label{eq:product-mask}
+\end{align}
+那么，对非负加权计数
+\begin{equation}\label{eq:weighted-count}
+ \mathcal I_{b,c,\mathbf B}=
+ \E_{z\sim\bigotimes_{d=1}^m\mu_{i_d}}
+ U(z)\prod_{d=1}^m\nu_d(z_d)
+ \prod_{\substack{J\subseteq[m]\\|J|\ge2}}
+ (f_{d(J)}\nu_{d(J)})(L_J(z))
+\end{equation}
+取 $z(t)_d=t_{B_d}$，就有
+\begin{equation}\label{eq:prediction-counting}
+ \lim_{\mathcal U}
+ \abs*{\mathcal I_{b,c,\mathbf B}
+ -\E_t U(z(t))
+ \prod_{\substack{J\subseteq[m]\\|J|\ge2}}
+ S_{d(J)}(L_J(z(t)))}\le\eta.
+\end{equation}
+\end{enumerate}
+\end{principle}
+
+步数上界只依赖于所要求的链长 $m$。复杂度上界可以依赖于所有固定的数据和容许误差。
+在式~\eqref{eq:weighted-count} 中有意给各个和形式加上额外权重，
+这样每一个和处的函数与其最后一个加数处的函数就有同一个上界函数。这个加权计数为正仍然能给出一个真正的单色配置。
+
+\begin{principle}[对齐]
+\label{pr:alignment}
+对每个 $n,r,s$，都存在有限列表 $\mathcal B,\mathcal A$ 满足式~\eqref{eq:scale-list-closure}，
+并且存在常数 $\delta>0$，它们只依赖于 $n,r,s$，使得下述结论成立。
+对任意容许族、任意一族步数至多为 $s$ 的模型及任意固定的 $\tau>0$，定义 $\mathsf A_w$ 为下述事件，
+即存在某个 $b\in\mathcal B$，
+使得对每个块 $B$、颜色 $c\in[r]$ 和子集 $D\subseteq\mathcal E_B$，下式同时成立
+\begin{equation}\label{eq:alignment-implication}
+ \begin{split}
+ S_{B,b_B,c}(t_B)>2\tau\quad\Longrightarrow\quad
+ S_{B,b_B,c}\left(
+ t_B+\sum_{A\in D}\frac{h_Ab_A}{h_Bb_B}t_A\right)>\tau.
+ \end{split}
+\end{equation}
+则
+\begin{equation}\label{eq:alignment-probability}
+ \liminf_{w\to\infty}\PP(\mathsf A_w)\ge\delta.
+\end{equation}
+特别地，$\delta$ 与 $\tau$ 及模型复杂度上界无关。
+\end{principle}
+
+式~\eqref{eq:alignment-probability} 并未断言收敛速度对所有复杂度一致。其正下界是一致的。
+有了这一区别，就能在构造模型之前选定很小的校准容许误差。
+
+\subsection{一种有限组合选取}
+
+我们使用有限和定理的下述有限形式。对每个 $m,r$，都存在 $F=F(m,r)$，使得对于 $[F]$ 的每个 $r$-染色，
+都能找到正整数 $u_1,\ldots,u_m$，它们的非空子集和全都落在 $[F]$ 中且同色。
+这就是 Folkman--Rado--Sanders 的有限和定理~\cite[定理~2 和推论~1.1]{Sanders}，
+也可由 Hindman 的有限和定理和紧致性推出~\cite{Hindman,HindmanStrauss}。事实上，
+若有限形式不成立，按限制作序的坏的有限染色所组成的有限分支树就有一条无穷分支。它在 $\N$ 上给出的极限染色将与有限和定理矛盾。
+这里不要求辅助的 $u_d$ 互异。
+
+以下选取采用文献~\cite[第~5 节，步骤~II--IV]{Alweiss} 中先按基数使用拉姆齐定理、再使用有限和定理的论证。
+有序尾部和枢轴的选取是为了配合式~\eqref{eq:adding-blocks} 中的加法平移。
+
+\begin{lemma}[乘积链的选取]
+\label{lem:chain-selection}
+对每个 $m,r$，都存在 $n=n(m,r)$，
+使得对每个染色 $\chi:\N\to[r]$ 和每个列表 $x_1,\ldots,x_n\in\N$，
+都有一条链 $B_1,\ldots,B_m$，
+使得 $x_{B_1},\ldots,x_{B_m}$ 的所有非空子集积都落在同一个颜色类中。
+\end{lemma}
+
+\begin{proof}
+如上选取 $F$，置 $n_0=2F$。反复应用有限拉姆齐定理，就得到一个 $n$，
+使得对 $[n]$ 的非空指标子集所作的每个染色，都存在一个 $n_0$ 元子集，在这个子集上颜色只依赖于基数，
+这里颜色数取 $r$。更确切地说，对子集的各个大小 $1,\ldots,n_0$ 依次应用有限拉姆齐定理，
+反向选取各步所需的环境集大小的界。将其用于染色 $A\mapsto\chi(x_A)$，
+所得的基数染色记作 $\kappa(q)$，$1\le q\le n_0$。
+
+给 $a\in[F]$ 涂上颜色 $\kappa(2a)$。由有限和定理选取 $u_1,\ldots,u_m$，
+并置 $q_d=2u_d$。则 $q_d\ge2$、$\sum_dq_d\le n_0$，
+而且各 $q_d$ 的所有非空子集和都有相同的 $\kappa$-颜色。在得到的齐次有序指标集中，
+依次选取大小分别为 $q_1-1,\ldots,q_m-1$ 的各组指标作为 $T_1,\ldots,T_m$，
+再取 $m$ 个指标作为枢轴 $i_1<\cdots<i_m$。这样共用去 $\sum_dq_d$ 个指标，
+并满足式~\eqref{eq:block-chain}。相应块积的一个子集积为 $x_{\bigcup_{d\in J}B_d}$，
+其指标集的大小为 $\sum_{d\in J}q_d$。所有这些大小都具有所选定的颜色。
+\end{proof}
+
+\subsection{主定理的推导}
+
+\begin{proof}[假定两条原理成立时定理~\ref{thm:main} 的证明]在 $m=1$ 的情形，
+任选一个整数 $a_1>R$ 即可。对 $m\ge2$，
+固定 $s=s(m)$ 如原理~\ref{pr:prediction} 所述，
+并固定 $n=n(m,r)$ 如引理~\ref{lem:chain-selection} 所述。
+应用原理~\ref{pr:alignment}，固定 $\mathcal B,\mathcal A$ 和 $\delta>0$。
+令 $C$ 为标记各校准事件的三元组 $(B,a,c)$ 的数目，
+令 $K$ 为由一个尺度向量、一条长度为 $m$ 的链和一种颜色所组成的三元组的数目。这些都是由已经选定的数据确定的固定有限数。
+
+先选取 $0<\tau<1/4$，然后选取 $\eta>0$，使得
+\begin{equation}\label{eq:outer-tolerances}
+ 3C\tau<\frac\delta4,\qquad
+ C\eta<\frac\delta4,\qquad
+ K\eta<\frac{\delta\tau^{2^m}}4.
+\end{equation}
+现在应用原理~\ref{pr:prediction}。定义 $\mathsf G_w$ 为其中没有一次校准失败的事件。
+由并集界和式~\eqref{eq:prediction-calibration} 得到
+\[
+ \lim_{\mathcal U}\PP(\mathsf G_w^c)
+ \le C(3\tau+\eta)<\frac\delta2.
+\]
+由于通常的下极限是每个超滤极限的下界，由式~\eqref{eq:alignment-probability} 得到
+\begin{equation}\label{eq:good-alignment-mass}
+ \lim_{\mathcal U}\PP(\mathsf A_w\cap\mathsf G_w)
+ \ge\frac\delta2.
+\end{equation}
+
+当交事件发生时，选取一个见证它的 $b\in\mathcal B$，
+并应用引理~\ref{lem:chain-selection} 于 $x_i=h_ib_it_i$，这里当 $w$ 充分大时，
+这些数都是正整数。由此得到一条链和一种颜色 $c$，使得 $U(z(t))=1$。特别地，
+由单元素子集的乘积掩码可知，$\chi(h_{B_d}b_{B_d}t_{B_d})=c$ 对每个 $d$ 都成立。
+由于 $\mathsf G_w$ 发生，所有中心值 $S_d(t_{B_d})$ 都大于 $2\tau$。
+
+对一个非单元素子集 $J\subseteq[m]$，令 $d=\max J$。
+每个 $B_k$（$k\in J\setminus\{d\}$）都属于 $\mathcal E_{B_d}$。因此，
+式~\eqref{eq:alignment-implication} 的相应情形给出
+\[
+ S_d\bigl(L_J(z(t))\bigr)>\tau.
+\]
+这样的因子共有 $q=2^m-m-1$ 个。因而，考察 $K$ 个非负的模型被积函数，
+见式~\eqref{eq:prediction-counting}。其中至少有一个大于 $\tau^q\ge\tau^{2^m}$，
+只要 $\mathsf A_w\cap\mathsf G_w$ 发生。
+将期望相加并应用式~\eqref{eq:good-alignment-mass}，
+可知其和的超滤极限至少为 $\delta\tau^{2^m}/2$。
+由式~\eqref{eq:prediction-counting} 和式~\eqref{eq:outer-tolerances} 得到
+\begin{equation}\label{eq:positive-total-count}
+ \lim_{\mathcal U}
+ \sum_{b,c,\mathbf B}\mathcal I_{b,c,\mathbf B}>0.
+\end{equation}
+特别地，在某个属于 $\mathcal U$ 的集合上，这个有限和以一个正数为下界。对于不同的样本或 $w$ 的不同取值，
+我们无须固定选取同一条见证链。
+
+对某个充分大的 $w$，有一个加权计数为正。由于它是非负的有限平均，其支集中确实存在一个元组 $z$，使得每个因子都为正。
+置 $a_d=c_dz_d$。乘积掩码保证各 $a_d$ 的每一个非空子集积都具有颜色 $c$，单元素子集的值也包括在内。
+对每个非单元素子集 $J$，由其颜色因子为正得到
+\[
+ \chi\left(c_{d(J)}L_J(z)\right)
+ =\chi\left(\sum_{k\in J}a_k\right)=c.
+\]
+额外的约数因子不会造成误判，它们只限制哪些元组能对计数有贡献。
+
+还需得到指定的分离性。有限有理尺度列表给出一个常数 $C_0$，使得对所有这些计数都有 $c_d\le C_0M$，
+而一旦它是正整数，就有 $c_d\ge1$。若 $d<e$，则
+\[
+ a_d<C_0M X_{i_d}^2,\qquad a_e\ge X_{i_e}.
+\]
+对 $e\ge2$，置 $V_e=2+M+\prod_{j<i_e}X_j$。存在常数 $C_1$，只依赖于固定的有限数据，
+使得支集中的每个元组都满足
+\[
+ \sum_{d<e}a_d+\prod_{d<e}a_d\le C_1 V_e^{3m}.
+\]
+事实上，每个在先的 $a_d$ 都至多为 $C_0V_e^3$，而这样的项至多有 $m-1$ 个。
+由容许性，$X_{i_e}$ 支配 $V_e$ 的每个固定次幂。因此，对于指定的 $R,D$，当 $w$ 充分大时，
+支集中的所有元组都满足式~\eqref{eq:separated-elements}。首项大于 $R$，
+这是由于 $a_1\ge X_{i_1}\to\infty$。
+式~\eqref{eq:positive-total-count} 中计数为正的集合属于非主超滤，
+因而与 $w$ 的每个充分靠后的尾段相交。在该交集中选取 $w$。这样既证明了单色性，也证明了分离性，
+定理~\ref{thm:main} 得证。
+\end{proof}
+
+\begin{proof}[推论~\ref{cor:distinct-expressions} 的证明]应用定理~\ref{thm:main}，
+取 $R=2$ 和 $D=1$。每个 $a_j$ 都既大于所有前项之和，也大于所有前项之积，且每个元素都至少为二。
+若两个子集和相等，就消去它们的公共项。两边剩余的指标中，最大的那个将大于另一边的和，矛盾。对于乘积，消去公共因子，
+并将剩下的最大因子同在它之前的所有因子的乘积比较。消去后一边若为空，其积为一，也小于剩下的每一个因子。因此，
+两个以子集为自变量的映射都是单射。
+
+要比较一个子集和与一个子集积，先比较二者的最大指标。若它们不同，则最大指标较大的表达式大于另一个表达式。
+若二者的最大指标均为 $j$，则和落在 $[a_j,2a_j)$ 内，而非单元素子集的积至少为 $2a_j$。
+单元素子集的积等于 $a_j$，它与最大指标为 $j$ 的一个和相等，只可能是该和也只含这一项。因此，交集恰为 $A$，
+由此得到所述的基数。
+\end{proof}
+
+\begin{corollary}[具有指定整除性的有限区间形式]
+\label{cor:finite-interval}
+固定整数 $r,m,q\ge1$ 和实数 $R\ge2$、$D\ge1$。存在 $N$，
+使得对每个 $r$-染色（染色的集合为 $[N]$），都有 $A=\{a_1<\cdots<a_m\}\subset q\N$，
+使得 $\FS(A)\cup\FP(A)\subseteq[N]$ 是单色的，并且
+\[
+ a_1>R,\qquad
+ a_d>R\left(\sum_{k<d}a_k+\prod_{k<d}a_k\right)^D
+ \quad(2\le d\le m).
+\]
+这些子集和与子集积具有推论~\ref{cor:distinct-expressions} 中的互异性。
+\end{corollary}
+
+\begin{proof}
+先给整个 $\N$ 染色，再用模 $q$ 的剩余类细分给定颜色。对这一有限染色应用定理~\ref{thm:main}，
+取 $\max(m,2)$ 个元素。它们共同的剩余类 $v$ 也是前两个元素之和的剩余类，
+因而 $v=2v$ 在模 $q$ 意义下成立，故 $v=0$。保留前 $m$ 个元素。分离性和单色性依然成立，
+而前面的证明给出了关于互异性的断言。
+
+若没有一个 $N$ 符合要求，则避开这种配置的有限染色就会构成一棵有限分支树，它对限制封闭且在每个深度都有节点。
+一条无穷分支将给出 $\N$ 的一个染色，其中不含刚才证明必然存在的配置。事实上，
+每个有限配置连同它的所有和与积都落在某个初始区间中。这一矛盾就证明了有限区间断言。
+\end{proof}
+
+这个紧致性论证给出了一个有限的界，不过证明没有给出 $N$ 的数值估计。
