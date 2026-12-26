@@ -1,0 +1,85 @@
+\section{初等关联估计和集中性估计}
+\label{sec:elementary}
+
+本附录中的论断不依赖于上述构造。关联恒等式对每个有限域和每个点集都成立，包括由先前的随机选择得到的点集。
+两个概率估计分别适用于指定的滤过或独立试验，在应用时仍须给出相应的停止规则和并集界。
+
+\begin{lemma}[仿射二阶矩]
+\label{lem:affine-second-moment}
+设 $q$ 是素数幂，设 $U\subseteq\F_q^2$，并设 $\mathcal L$ 是全体仿射直线组成的集合。则
+\begin{align*}
+ \sum_{\ell\in\mathcal L}|U\cap\ell|&=(q+1)|U|,\\
+ \sum_{\ell\in\mathcal L}|U\cap\ell|^2&=|U|^2+q|U|,\\
+ \sum_{\ell\in\mathcal L}\left(|U\cap\ell|-\frac{|U|}{q}\right)^2
+ &=q|U|-\frac{|U|^2}{q}\le\frac{q^3}{4}.
+\end{align*}
+对每个方向 $d$，定义
+\[
+ V_d=\frac1q\sum_{\ell\parallel d}
+       \left(|U\cap\ell|-\frac{|U|}{q}\right)^2.
+\]
+则 $\sum_d V_d=|U|-|U|^2/q^2\le |U|\le q^2$。
+\end{lemma}
+
+\begin{proof}
+每个点都在 $q+1$ 条仿射直线上，这就证明了第一个恒等式。每个由两个不同点组成的有序点对都恰好在一条直线上，
+而 $|U|$ 个两点相同的点对各在 $q+1$ 条直线上。因此第二个和为 $|U|(|U|-1)+(q+1)|U|$。
+展开平方并利用 $|\mathcal L|=q(q+1)$ 就得到第三个恒等式。为得到其中的上界，
+只须求 $qx-x^2/q$ 在 $0\le x\le q^2$ 上的最大值，其最大值为 $q^3/4$，
+在 $x=q^2/2$ 处取得。最后，各平行类构成 $\mathcal L$ 的一个划分，
+故除以 $q$ 即得到按方向求和的恒等式。
+\end{proof}
+
+\newpage 下一个估计采用 Azuma~\cite{Azuma1967} 的有界增量指数矩论证，
+表述成适用于具有可预测漂移的过程的形式。我们保留了一个将各增量中心化的影响考虑在内的常数。
+
+\begin{lemma}[有界漂移下的集中性]
+\label{lem:bounded-drift-concentration}
+设 $(X_t)_{t=0}^T$ 为适应于滤过 $(\mathcal F_t)_{t=0}^T$ 的实值过程，
+其中 $T\ge1$ 为整数。假设 $L>0$，
+并且几乎必然有 $|X_{t+1}-X_t|\le L$ 对 $0\le t<T$ 成立。
+置 $d_t=\E[X_{t+1}-X_t\mid\mathcal F_t]$。
+对每个 $u>0$ 和每个固定整数 $0\le t\le T$，有
+\[
+ \Prb\left(\left|X_t-X_0-\sum_{j<t}d_j\right|\ge u\right)
+ \le2\exp\left(-\frac{u^2}{8TL^2}\right).
+\]
+\end{lemma}
+
+\begin{proof}
+令 $Z_j=X_{j+1}-X_j-d_j$。
+则 $\E[Z_j\mid\mathcal F_j]=0$ 且 $|Z_j|\le2L$。对任意实数 $\theta$，
+由区间 $[-2L,2L]$ 上的凸性，$e^{\theta Z_j}$ 不超过由其端点值给出的线性插值。取条件期望得到
+\[
+ \E[e^{\theta Z_j}\mid\mathcal F_j]
+ \le\cosh(2L\theta)\le\exp(2L^2\theta^2).
+\]
+例如，将 $(\log\cosh x)'=\tanh x\le x$ 在 $x\ge0$ 上积分并利用偶性，即得最后一个不等式。
+因此，逐次取条件期望得到 $\E\exp(\theta\sum_{j<t}Z_j)\le\exp(2TL^2\theta^2)$。
+当 $\theta>0$ 时，由马尔可夫不等式，
+阈值 $u$ 处的上尾概率以 $\exp(-\theta u+2TL^2\theta^2)$ 为上界。
+选取 $\theta=u/(4TL^2)$ 得到 $\exp(-u^2/(8TL^2))$。对 $-Z_j$ 作相同的论证，
+再将两个尾概率相加。这样证明的是每个固定时刻的界，没有对各时刻取最大值。
+\end{proof}
+
+\begin{lemma}[独立试验的跳跃]
+\label{lem:independent-trial-jumps}
+设 $Y$ 是独立试验 $\xi_1,\ldots,\xi_T$ 的可积实值函数。
+假设只改变第 $i$ 次试验时，$Y$ 的改变量至多为 $c_i$，其中 $c_i\ge0$。
+依次揭示这些试验得到的杜布鞅的第 $i$ 个增量的绝对值至多为 $c_i$，其条件方差至多为 $c_i^2$。特别地，
+若 $T\ge1$，且 $c_i\le L$ 对某个常数 $L>0$ 成立，则对每个 $u>0$，有
+\[
+ \Prb(|Y-\E Y|\ge u)\le
+ 2\exp\left(-\frac{u^2}{8TL^2}\right).
+\]
+\end{lemma}
+
+\begin{proof}
+固定前 $i-1$ 次试验的取值。对任一可能的取值 $z$，令第 $i$ 次试验取这个值，就后面各次独立试验对 $Y$ 取平均，
+得到 $f_i(z)$。对两个取值 $z,z'$，让后续试验取值相同来进行耦合，
+得到 $|f_i(z)-f_i(z')|\le c_i$。独立性保证对这两个取值而言，这都是后续试验的条件分布。
+因此 $f_i$ 的值域长度至多为 $c_i$。它与其对第 $i$ 次试验所取均值之差的绝对值至多为 $c_i$，
+这个差恰好就是第 $i$ 个杜布鞅增量。它的条件二阶矩至多为 $c_i^2$，故条件方差也满足此界。该鞅从 $\E Y$ 出发，
+以 $Y$ 结束，条件漂移为零。应用引理~\ref{lem:bounded-drift-concentration}，
+取时刻 $T$ 即可。
+\end{proof}

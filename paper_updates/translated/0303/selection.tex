@@ -1,0 +1,441 @@
+\section{选择拆分直线}
+\label{sec:selection}
+
+候选图在每个槽位中都提供了许多选择。现在必须从每个槽位中选一个顶点，同时避免产生冲突。我们还要求这一选择具备两个性质。第一，
+指定若干槽位中所选顶点的事件必须具有很小的概率。这样的事件称为\emph{柱集}，它的概率界使我们能够对例外的线束配置计数。第二，
+选出的拆分直线必须在每条仿射直线上都留下该线最初可用点中占正比例的一部分。
+
+我们在一个关于图的命题中同时证明这两个性质，其中的界对满足假设的所有输入都一致成立。柱集界所估计的事件中包括过程成功这一要求。
+我们没有对单次选择以最终成功为条件来计算概率。
+
+\begin{proposition}[柱集概率有界的选择]
+\label{sel:selection}
+固定常数 $c_*,C_*>0$ 及 $0<c_0\le1$，置 $\beta=1/8$。对于每个充分大的整数 $q$，
+设一个有限图的顶点集划分为 $n=2(q+1)$ 个槽位 $Q_i$，槽位内部没有边。用 $N(v)$ 表示顶点的邻域。假设
+\begin{align}
+ c_*q\le |Q_i|\le q,&\qquad |N(v)|\le C_*q,
+ \qquad |N(v)\cap Q_i|\le q^\beta,\label{sel:graph-bounds}\\
+ |J(v)|\le q^\beta,&\qquad
+ |N(v)\cap N(w)|\le q^\beta\quad(w\notin J(v)),\label{sel:exceptional}
+\end{align}
+其中每个 $w\in J(v)$ 要么与 $v$ 相邻，要么与它同属一个槽位。存在常数 $K_*,\rho>0$，
+仅依赖于 $c_*,C_*,c_0$，还存在一个随机过程，它或者失败，
+或者返回一个独立横截集 $(V_i)_{i\in I_0}$，其中 $I_0$ 为槽位集，且 $V_i\in Q_i$。
+若 $\mathcal A$ 表示该过程返回横截集的事件，则
+\begin{equation}\label{sel:success}
+ \Prb(\mathcal A)=1-o(1).
+\end{equation}
+对任意 $s$ 个不同的槽位 $i_1,\ldots,i_s$ 以及任意指定的顶点 $v_j\in Q_{i_j}$，有
+\begin{equation}\label{sel:cylinder}
+ \Prb\bigl(\mathcal A, V_{i_j}=v_j\ (1\le j\le s)\bigr)
+ \le (K_*/q)^s.
+\end{equation}
+
+再假设用 $(g,k)$ 标记各槽位，仿射平面的每个方向 $g$ 对应两个槽位，该平面的阶为 $q$。
+给槽位 $(g,k)$ 中的每个顶点配上一条方向为 $g$ 的直线，要求在这个槽位内的对应为单射。对每条仿射直线 $\ell$，
+令 $T_\ell\subseteq\ell$ 为一个固定的点集，至少含 $c_0q$ 个点。
+从 $T_\ell$ 中移除落在某条已选直线上的每个点，这里只考虑不同于 $\ell$ 的已选直线。
+把余下的点集记作 $T_\ell^{\rm fin}$。则同一个过程满足
+\begin{equation}\label{sel:occupancy-conclusion}
+ \Prb\bigl(\mathcal A, \min_\ell |T_\ell^{\rm fin}|<\rho q\bigr)
+ =o(1).
+\end{equation}
+式~\eqref{sel:success} 和式~\eqref{sel:occupancy-conclusion} 中的误差对所述全部输入数据一致。
+由每个槽位内的单射性可知，式~\eqref{sel:cylinder} 也适用于指定候选直线的情形。
+\end{proposition}
+
+选择分两个阶段进行。在主阶段，我们反复选取一个槽位及一个顶点，删去与之冲突的顶点，然后对剩余的选择进行稀疏化，
+使所有顶点的存活概率相等。这样各候选域的大小就按相同的速率减小。由于所选槽位也随之消失，剩余度数减小得更快。我们将证明，
+这个差别使留下的图足够稀疏，可以用局部引理完成最后几个槽位的选择。
+先作部分随机选择再用局部引理完成选择的做法也见于 Loh 和 Sudakov~\cite[第~4 节]{LohSudakov2007}。
+这里还要跟踪每条仿射直线的占用情况，并对返回的完整横截集证明柱集界。
+
+主要技术问题是剩余度数的集中性。选到 $J(v)$ 中的一个顶点可能会删掉 $v$ 的许多邻点，
+但这样也会删掉 $v$ 本身或者移除它所在的槽位。我们将利用这一蕴含关系，在作出这样的选择后停止跟踪 $v$，
+同时保留后续步骤所需的全部度数估计。
+
+\subsection{主要选择过程}
+
+我们先具体说明主阶段，包括在哪些事件上中止。按所列次序选取常数 $P_*,s_{\min},B_*,\rho,a$，
+同时如下定义依赖于 $q$ 的参数 $\alpha,h_0,t_{\max}$。
+\begin{align}
+ P_*&=4C_*/c_*+4,& \alpha&=P_*/q,&
+ s_{\min}&=\exp(-6P_*),\label{sel:constants-one}\\
+ B_*&=2/(s_{\min}c_*),&
+ \rho&=c_0\exp(-6B_*)/4,\label{sel:constants-two}\\
+ 0<a&<\min\{1,\rho/2,c_*/(100(C_*+1))\},&
+ h_0&=\lceil aq\rceil,& t_{\max}&=n-h_0.\label{sel:constants-three}
+\end{align}
+之后所有断言都针对充分大的 $q$。主阶段至多运行 $t_{\max}$ 步，若顺利完成，则留下 $h_0$ 个槽位。
+在时刻 $t$，即下一步开始之前，令 $I(t)$ 为余下的槽位集，令 $h(t)=n-t$，
+并以 $Q_i(t)$ 表示各槽位中尚存活的顶点组成的候选域。置
+\begin{equation}\label{sel:scales}
+ L_i(t)=|Q_i(t)|,\qquad
+ s(t)=(1-\alpha)^t,\qquad b(t)=s(t)h(t)/n.
+\end{equation}
+初始时所有槽位和顶点都在。因子 $s(t)$ 和 $b(t)$ 分别给出候选域大小及剩余度数的尺度。
+在整个范围 $0\le t\le t_{\max}$ 内，有
+\begin{equation}\label{sel:scale-lower}
+ s_{\min}\le s(t)\le1,\qquad s_{\min}a/3\le b(t)\le1.
+\end{equation}
+这是因为 $n\le3q$，$h(t)\ge aq$，且 $\log(1-P_*/q)\ge-2P_*/q$ 在 $q$ 充分大时成立。
+
+主阶段的每一步都从两项检查开始。首先，若某个余下的候选域满足
+\begin{equation}\label{sel:size-barrier}
+ L_i(t)<s(t)c_*q/2.
+\end{equation}
+就中止。对剩余槽位中每个存活的顶点 $v$，定义
+\begin{equation}\label{sel:degree-hazard}
+ D_v(t)=\sum_{i\in I(t)}|N(v)\cap Q_i(t)|,\qquad
+ r_v(t)=\frac1{h(t)}\sum_{i\in I(t)}
+            \frac{|N(v)\cap Q_i(t)|}{L_i(t)}.
+\end{equation}
+这里 $r_v(t)$ 是指从余下的槽位中均匀选取一个槽位，再从中均匀选取一个顶点，所得顶点与 $v$ 相邻的概率。第二项检查中，
+只要有一个这样的 $r_v(t)>\alpha$，就中止。
+
+若两项检查均通过，就均匀选取一个槽位 $G\in I(t)$，再均匀选取一个顶点 $W\in Q_G(t)$。
+记录 $W$ 为槽位 $G$ 的选择，并删去它的所有邻点。对这一步之前存活的每个顶点 $u$，若它不与 $W$ 相邻，
+就独立地按下列概率将它删去
+\begin{equation}\label{sel:thinning-rate}
+ \lambda_u=\frac{\alpha-r_u(t)}{1-r_u(t)}.
+\end{equation}
+在选取 $G,W$ 之前算出所有这些概率。步前检查保证 $0\le\lambda_u\le\alpha<1$。为了下面的估计，
+在槽位 $G$ 中也假想地执行这种稀疏化。记录下来的选择 $W$ 无论在假想的稀疏化中是否被删去都予以保留。最后移除槽位 $G$。
+因此，在移除槽位前，每个先前存活的顶点都有相同的条件存活概率
+\begin{equation}\label{sel:equal-survival}
+ (1-r_u(t))(1-\lambda_u)=1-\alpha.
+\end{equation}
+
+在该步完成后作最后一项检查。对这一步开始时存在的每个候选域以及每个集合 $N(v)\cap\bigcup_{i\in I(t)}Q_i(t)$，
+计算稀疏化删去的顶点数，其中每个这样的集合在当时由相应的 $D_v(t)$ 计数。若任何一个这样的计数超过 $q^\beta$，
+就中止，这里包括在 $G$ 中假想执行的稀疏化。这项检查限制了集中性论证所用的增量大小。
+
+对所有通过步前检查的历史，步后中止的概率都一致地很小。以这样的历史及 $G,W$ 为条件，每一项检验的计数都是独立伯努利变量之和，
+总均值至多为 $\mu_*=P_*\max\{1,C_*\}$。对任一这样的和 $Z$ 及任意整数 $k\ge1$，有
+\begin{equation}\label{sel:bernoulli-tail}
+ \Prb(Z\ge k)\le \E\binom Zk\le\mu_*^k/k!
+ \le(e\mu_*/k)^k.
+\end{equation}
+中间的不等式由展开阶乘矩得到，这里用到由 $k$ 个不同试验的成功概率组成的各乘积之和至多为 $\mu_*^k/k!$。
+取 $k=\lfloor q^\beta\rfloor+1$，把最后的界记为 $\varepsilon_q$。
+它小于 $q^{-m}$，其中 $m$ 是任意固定的数，而 $q$ 充分大。每步要检验 $O(q^2)$ 个集合，
+步数至多为 $3q$。因此，发生任意一次步后中止的概率为 $O(q^3\varepsilon_q)=o(1)$。
+
+\subsection{停止与截尾下的集中性}
+
+现在证明，当主阶段到达只剩最后 $h_0$ 个槽位的时刻时，候选域仍然很大，而剩余度数已很小。
+以 $\mathcal F_t$ 表示恰在下一次随机选取槽位和顶点之前的原始历史。本小节的所有条件期望都使用这一滤过。特别地，
+下一个槽位仍在余下槽位中均匀分布。
+
+我们使用若干辅助过程，它们在停止之前与所考察的量一致。停止就是保持最后一个值不变。步前中止不产生增量。若实际执行了一步，
+则先计入这一步所规定的增量，再作任何步后停止。下文对过大的减量作截尾时，只替换辅助过程的更新，实际选择过程保持不变。
+
+所用的集中性工具是引理~\ref{lem:bounded-drift-concentration}，
+即附录中给出的 Azuma--Hoeffding 估计的形式~\cite{Azuma1967}。对适应过程 $X_t$，
+设 $|X_{t+1}-X_t|\le L$ 在 $0\le t<T$ 时成立，
+置 $d_t=\E[X_{t+1}-X_t\mid\mathcal F_t]$。该引理在固定时刻的结论为
+\begin{equation}\label{sel:azuma}
+ \Prb\left(\left|X_t-X_0-\sum_{j<t}d_j\right|\ge u\right)
+ \le 2\exp\left(-\frac{u^2}{8TL^2}\right)
+ \qquad(t\le T).
+\end{equation}
+停止后的辅助过程满足相同的增量假设。对候选域大小，我们将估计累积漂移的绝对值。对度数有上界即可，对占用量则要用下界。
+
+\paragraph{候选域大小。}对每个初始槽位 $i$，让一个辅助过程从 $L_i(0)$ 开始，
+在该槽位仍存在时跟踪 $L_i(t)/s(t)$。在实际执行的一步中，
+以 $L_i^+$ 表示删去冲突顶点并作稀疏化之后、移除 $G$ 之前该候选域的大小。这个定义包括 $G=i$ 时的假想更新。
+由式~\eqref{sel:equal-survival} 中存活概率相等可得
+\begin{equation}\label{sel:size-expectation}
+ \E[L_i^+\mid\mathcal F_t]=(1-\alpha)L_i(t).
+\end{equation}
+若这个候选域中因稀疏化被删去的顶点数超过 $q^\beta$，就把分子 $L_i^+$ 换成 $L_i(t)$，
+把辅助过程的值更新为 $L_i(t)/s(t+1)$，然后停止这个过程。否则更新为实际值 $L_i^+/s(t+1)$，
+并在 $G=i$ 或整个过程已中止时，于本次更新之后停止。在发生这样的停止之前，辅助过程与 $L_i(t)/s(t)$ 一致。
+
+这一替换使分子的条件期望至多改变 $q\varepsilon_q$。因此，
+这个经过尺度变换的跟踪过程的条件漂移的绝对值至多为 $q\varepsilon_q/s_{\min}$。
+它的增量为 $O(q^\beta)$。这是因为一个槽位中由冲突导致的删除数至多为 $q^\beta$，
+见式~\eqref{sel:graph-bounds}，而在没有发生替换的一步中，由稀疏化导致的删除数至多为 $q^\beta$。
+尺度变化的贡献仅为 $O(1)$，见式~\eqref{sel:scale-lower}。在发生替换的一步中，只有尺度变化有贡献。
+
+\paragraph{剩余度数。}对每个初始顶点 $v$，从 $D_v(0)$ 开始跟踪 $D_v(t)/b(t)$，
+只要 $v$ 存活且其所在槽位仍存在就继续跟踪。下降得更快的尺度 $b(t)$ 体现了移除所选槽位的影响。为验证所需的漂移估计，
+以 $\widetilde D_v$ 表示在实际执行一步后真正更新的邻点数，包括移除 $G$ 的影响，无论 $v$ 自身是否存活。
+对每个当前计入的邻点 $u$，它在移除槽位前存活的概率为 $1-\alpha$。若选中 $u$ 自己所在的槽位，
+它就不可能与 $W$ 冲突，因为槽位内部没有边。因此
+\[
+ \Prb(u\hbox{ 在移除前存活且其所在的槽位为 }G
+       \mid\mathcal F_t)=(1-\lambda_u)/h(t)
+       \ge(1-\alpha)/h(t).
+\]
+从 $1-\alpha$ 减去这一因移除槽位而损失的概率，再对当前计入的邻点求和，可得
+\begin{equation}\label{sel:degree-drift}
+ \E[\widetilde D_v\mid\mathcal F_t]
+ \le(1-\alpha)(1-1/h(t))D_v(t)
+ =\frac{b(t+1)}{b(t)}D_v(t).
+\end{equation}
+
+下面估计增量。当 $W\notin J(v)$ 时，冲突至多删去 $q^\beta$ 个计入的邻点，
+见式~\eqref{sel:exceptional}，移除槽位则至多损失 $q^\beta$ 个，
+见式~\eqref{sel:graph-bounds}。若 $W\in J(v)$，
+或者当前邻点集中因稀疏化而被删去的顶点数超过 $q^\beta$，则对辅助过程的更新作截尾，
+即把 $\widetilde D_v$ 替换成 $D_v(t)$，更新到 $D_v(t)/b(t+1)$，然后停止跟踪。
+在其他每种情形下，都更新到 $\widetilde D_v/b(t+1)$，
+再在 $v$ 已被删去、其槽位已被移除或者整个过程已中止时停止。
+
+作出例外选择的条件概率至多为
+\begin{equation}\label{sel:exception-probability}
+ \Prb(W\in J(v)\mid\mathcal F_t)
+ \le\frac{|J(v)|}{h(t)\min_iL_i(t)}
+ \le\frac{2q^\beta}{a s_{\min}c_*q^2}
+ =O(q^{\beta-2}).
+\end{equation}
+由于 $D_v(t)\le C_*q$，截尾使分子的条件期望增加的量至多为 $O(q^{\beta-1})+C_*q\varepsilon_q$。
+由式~\eqref{sel:degree-drift} 和式~\eqref{sel:scale-lower}，
+经过尺度变换的跟踪过程的条件漂移因此至多为 $O(q^{\beta-1})$。其增量的绝对值为 $O(q^\beta)$。
+不发生替换时，未经尺度变换的减量至多为 $3q^\beta$。发生替换时，
+该减量为零。$b(t)$ 的相对改变量为 $O(1/q)$，且由于 $h(t)\ge aq$，这一估计一致成立，
+故尺度变化的贡献仍为 $O(1)$。
+
+正是在这里，我们用到了例外集 $J(v)$ 的位置以及它的大小。若 $W\in J(v)$，
+则 $W$ 与 $v$ 相邻或属于它所在的槽位。因此，这一步之后，$v$ 已被删去或者其槽位已被移除。
+由于这一原因而停止的跟踪过程，在以后的阈值检查中不会再用到。
+
+\paragraph{同时成立的估计及不中止性。}现在候选域和度数的过程已有式~\eqref{sel:azuma} 所需的有界增量及漂移估计。
+取偏差为 $q^{4/5}/2$，对每个跟踪过程和每个时刻分别应用这个固定时刻的界。
+共有 $O(q^2)$ 个跟踪过程和 $O(q)$ 个时刻。单次例外概率至多为
+\[
+ 2\exp\{-\Omega(q^{8/5-1-2\beta})\}
+ =2\exp\{-\Omega(q^{7/20})\}.
+\]
+候选域大小的跟踪过程的总漂移绝对值为 $o(1)$，度数的跟踪过程的总漂移上界为 $O(q^\beta)$。
+由并集界和 $s(t),b(t)\le1$ 可得，以 $1-o(1)$ 的概率，
+\begin{equation}\label{sel:concentration}
+ |L_i(t)-s(t)L_i(0)|\le q^{4/5},\qquad
+ D_v(t)\le b(t)D_v(0)+q^{4/5}
+\end{equation}
+在辅助值仍与真正经过尺度变换的量一致的每个时刻都成立。
+
+现在可以排除中止。先排除步后中止事件，其概率已估计为 $o(1)$。若有首次步前中止，
+则此时每个余下的槽位和每个存活的顶点仍有与其实际的尺度变换值相符的跟踪过程。若先前曾因稀疏化而截尾，就已经发生了步后中止。
+若先前曾作出例外选择，就已经删掉了该顶点或移除了它的槽位。
+因此在这次中止检查本身就可以应用式~\eqref{sel:concentration}。
+其中第一个不等式排除了式~\eqref{sel:size-barrier}，这里 $q$ 充分大。第二个不等式给出
+\begin{equation}\label{sel:hazard-barrier}
+ r_v(t)
+ \le \frac{s(t)(h(t)/n)C_*q+q^{4/5}}
+              {h(t)(s(t)c_*q-q^{4/5})}
+ =\frac{C_*}{c_*n}+o(q^{-1})<P_*/q.
+\end{equation}
+误差对 $s(t)\ge s_{\min}$ 和 $h(t)\ge aq$ 一致。故在这个事件上不会发生步前中止。
+
+为进入完成阶段作准备，在 $t=t_{\max}$ 时作最后一次检查。
+除非余下的最小候选域大小 $L_{\min}$ 和最大度数 $\Delta$ 满足
+\begin{equation}\label{sel:tail-check}
+ L_{\min}\ge s(t_{\max})c_*q/2,
+ \qquad \Delta/L_{\min}\le1/8.
+\end{equation}
+否则就中止。同样的估计推出
+\[
+ \frac{\Delta}{L_{\min}}
+ \le\frac{h_0}{n}\frac{C_*}{c_*}+o(1)
+ \longrightarrow \frac{aC_*}{2c_*}<\frac18.
+\]
+因此，主过程以 $1-o(1)$ 的概率到达并通过最后的检查，这对输入图一致成立。
+
+\subsection{在每条直线上保留点}
+
+前面的估计控制了可用顶点。接着，在命题~\ref{sel:selection} 的额外几何假设下，我们要控制仿射直线上留下的点。
+固定直线 $\ell$，从 $T_\ell$ 出发，移除它与主阶段选定的、不同于 $\ell$ 的直线的交点。
+记 $T(t)$ 为仍然留下的点数。每一步使 $T(t)$ 减少的量至多为一。
+
+考虑一个槽位，其方向与直线 $\ell$ 的方向不同。给定当前历史，这个槽位中至多有 $T(t)$ 条候选直线经过某个余下的点，
+因为每一条这样的直线都由其与 $\ell$ 的交点确定，且槽位内直线的指派是单射。按我们的约定，
+方向与 $\ell$ 相同的直线不会删去任何点。因此，由候选域大小的阈值条件得到
+\begin{equation}\label{sel:occupancy-drift}
+ \Prb(T(t+1)=T(t)-1\mid\mathcal F_t)
+ \le \frac{B_*T(t)}q,
+ \qquad
+ \E[T(t+1)\mid\mathcal F_t]\ge(1-B_*/q)T(t).
+\end{equation}
+跟踪 $T(t)/(1-B_*/q)^t$，在中止时将其值固定不变，若在步后固定，则先计入实际执行这一步产生的增量。
+当 $t\le3q$ 时，其分母至少为 $e^{-6B_*}$。该过程的条件漂移非负，且增量的绝对值有一个与 $q$ 无关的界，
+因为原始点数的变化至多为一，而 $T(t)\le q$ 控制了尺度变化。
+
+对这些停止后的过程应用式~\eqref{sel:azuma} 给出的下尾界，再对 $q(q+1)$ 条仿射直线取并集界。
+主阶段顺利完成而某条直线在主阶段结束时的点数小于
+\begin{equation}\label{sel:occupancy-main}
+ c_0 e^{-6B_*}q/2=2\rho q
+\end{equation}
+的概率为 $o(1)$。无论怎样完成余下 $h_0$ 个槽位的选择，在任一条直线上至多再删去 $h_0$ 个点。
+由 $a<\rho/2$ 及 $h_0=\lceil aq\rceil$ 可知，最终的点数至少为 $\rho q$，
+这里 $q$ 充分大。因此，在这些历史下，尾阶段的任何成功完成方式都满足所需的占用估计。
+
+\subsection{完成最后若干槽位的选择}
+
+在通过式~\eqref{sel:tail-check} 的检查后，余下的图已足够稀疏，可以应用 Lov\'asz 局部引理。
+我们既需要一个独立横截集，也需要在用来选取它的分布下给出作出指定选择的概率界。
+下面的条件形式利用 Erd\H{o}s 和 Lov\'asz~\cite[第~2 节]{ErdosLovasz1975} 的局部引理论证同时给出这两个结论。
+
+\begin{lemma}[尾阶段取条件]
+\label{sel:tail-cylinder}
+设一个图划分成大小为 $L_i$ 的各个槽位，槽位内部没有边。令 $L_{\min}=\min_iL_i$，
+设图的最大度数为 $\Delta$。若 $L_{\min}\ge3$ 且 $\Delta/L_{\min}\le1/8$，
+则从各槽位独立均匀地作选择，有正概率得到独立横截集。在以这一事件为条件的分布下，若一个柱集在槽位集 $J$ 中指定了取值，
+该集合由 $s$ 个槽位组成，则此柱集的概率至多为
+\begin{equation}\label{sel:tail-cylinder-bound}
+ e^{s/2}\prod_{i\in J}L_i^{-1}.
+\end{equation}
+不可能作出的指定选择的概率为零。
+\end{lemma}
+
+\begin{proof}
+对每条边 $e=uv$，设其两端分别属于槽位 $i,j$。令 $B_e$ 为这两个端点都被选中的事件，
+并置 $x_e=2/(L_iL_j)$。若两个事件的边用到了同一槽位，则称这两个事件相邻。
+每个 $B_e$ 都与其邻域之外的所有其他事件联合独立。对每个槽位 $i$，
+\[
+ \sum_{e\text{ 用到 }i}x_e
+ \le\sum_{u\in Q_i}\frac{2\deg(u)}{L_iL_{\min}}
+ \le\frac{2\Delta}{L_{\min}}\le\frac14.
+\]
+故一个依赖邻域内的总 $x$ 权重至多为 $1/2$。由于 $x_e<1/2$，有
+\[
+ \Prb(B_e)=x_e/2
+ \le x_e\prod_{f\sim e}(1-x_f),
+\]
+这里用到了 $\prod(1-x_f)\ge1-\sum x_f\ge1/2$。
+
+下面写出取条件的论证，因为它也能控制柱集。对待避开的其他事件所成的集合 $S$ 的大小作归纳，可证避开这些事件的概率为正，且
+\begin{equation}\label{sel:lll-induction}
+ \Prb(B_e\mid\bigcap_{f\in S}B_f^c)\le x_e.
+\end{equation}
+把 $S$ 按是否相邻分成两部分，即非邻居集 $T$ 和邻居集 $U$，邻接关系是相对于 $e$ 而言的。若 $U$ 为空，
+则由联合独立性即得结论。否则，对 $U$ 中的事件依次使用归纳假设，得到
+\[
+ \Prb\left(\bigcap_{f\in U}B_f^c
+                  \,\middle|\,\bigcap_{f\in T}B_f^c\right)
+ \ge\prod_{f\in U}(1-x_f).
+\]
+乘积中涉及的每个条件事件集都比 $S$ 小。若只以避开 $T$ 中的事件为条件，
+则由联合独立性可知分子至多为 $\Prb(B_e)$。除以上面给出的下界，
+再用 $\Prb(B_e)\le x_e\prod_{f\sim e}(1-x_f)$，
+即证得式~\eqref{sel:lll-induction}。对每一种大小，逐个避开相应事件并应用前一大小所对应的界，便得概率为正。
+因此，归纳法同时证明了概率界和正性。
+
+现在固定一个可能出现的柱集 $C$，它涉及的槽位集为 $J$。将坏事件分成与 $J$ 不相交的和用到 $J$ 中槽位的两类。
+避开前一类事件不改变 $\Prb(C)=\prod_{i\in J}L_i^{-1}$，因为这些事件只涉及其他槽位。
+由式~\eqref{sel:lll-induction} 可知，避开后一类事件至多使上界增大到原来的若干倍，
+倍数是这些事件对应的 $(1-x_e)^{-1}$ 的乘积。因此
+\[
+ \Prb(C\mid\hbox{无坏事件发生})
+ \le\Prb(C)\prod_{e\text{ 用到 }J}(1-x_e)^{-1}
+ \le\Prb(C)\exp\left(2\sum_{e\text{ 用到 }J}x_e\right)
+ \le e^{s/2}\Prb(C).
+\]
+这里用到 $-\log(1-x)\le2x$ 在 $0\le x\le1/2$ 时成立，
+而且每个槽位所关联的权重至多为 $1/4$。在对指定槽位求和时若将某个事件计算两次，只会增大上界。
+\end{proof}
+
+对通过式~\eqref{sel:tail-check} 检查的每段历史，
+按照引理~\ref{sel:tail-cylinder} 中的条件分布进行尾阶段的选择。当 $q$ 充分大时，该引理的假设成立，
+因为通过检查还意味着 $L_{\min}\ge s_{\min}c_*q/2\ge3$。尾阶段的选择彼此相容，
+先前删除邻点的操作则保证它们与每个主阶段选择都相容。此后不会再失败。这样就证明了式~\eqref{sel:success}。
+占用估计允许以任意方式成功完成最后 $h_0$ 个槽位的选择，
+从而也证明了式~\eqref{sel:occupancy-conclusion}。
+
+\subsection{整个选择过程的柱集概率}
+
+还需证明式~\eqref{sel:cylinder}。我们必须估计作出指定选择且过程成功这一联合事件的概率，
+不能在计算主阶段的选择概率时以过程后来成功为条件。为此，一开始就对所有槽位采样一个均匀随机排列 $\pi$，
+使用其前 $n-h_0$ 项来实现槽位的随机次序。选取 $\pi$ 时，使它独立于顶点选择和稀疏化所用的一切随机性。
+这与先前是同一个过程。确定各个概率及决定是否中止都不使用 $\pi$ 尚未揭示的部分，而在原有的滤过下，
+排列的下一项在余下的槽位中均匀分布。
+
+直到现在，为计算柱集概率，才以整个排列为条件。
+这便确定地把指定的槽位分为 $s_{\rm m}$ 个主阶段槽位和 $s_{\rm t}$ 个尾阶段槽位，
+其中 $s_{\rm m}+s_{\rm t}=s$。对中止前到达的任一指定的主阶段槽位，当 $\pi$ 固定后，
+顶点在其当前的候选域内仍均匀分布。于是，步前候选域大小的阈值条件给出选到指定值的概率上界
+\[
+ \frac{2}{s_{\min}c_*q}.
+\]
+把各个指定的主阶段步骤上的这些条件上界相乘，就得到了到达全部这些步骤并满足所有指定要求的概率上界。中间发生中止只会降低这个概率。
+给定任意一段已完成且通过尾阶段检查的历史，引理~\ref{sel:tail-cylinder} 给出尾阶段满足指定要求的概率上界
+\[
+ \left(\frac{2e^{1/2}}{s_{\min}c_*q}\right)^{s_{\rm t}}.
+\]
+从尾阶段开始，按逆序对各个指定的主阶段步骤依次取条件期望，得到
+\[
+ \Prb(\mathcal A,\hbox{ 全部指定条件成立}\mid\pi)
+ \le\left(\frac{2}{s_{\min}c_*q}\right)^{s_{\rm m}}
+      \left(\frac{2e^{1/2}}{s_{\min}c_*q}\right)^{s_{\rm t}}.
+\]
+再对 $\pi$ 取平均，并取
+\begin{equation}\label{sel:cylinder-constant}
+ K_* =\max\{1,2e^{1/2}/(s_{\min}c_*)\}.
+\end{equation}
+这就证明了式~\eqref{sel:cylinder}，也完成了命题~\ref{sel:selection} 的证明。
+槽位次序在这里有两种不同的用法。所有漂移估计都是在原有的滤过下作出的，此时下一个槽位仍均匀分布。固定整个排列仅用于把柱集界相乘。
+在这一条件下，我们既没有断言也没有使用任何漂移恒等式。
+
+\subsection{应用于删除直线}
+\label{sec:selection-application}
+
+现在将关于图的结果应用于几何构造。命题~\ref{prop:candidate-graph} 给出候选域和度数的界、共度的界以及例外集，
+这些是命题~\ref{sel:selection} 所要求的。在每个槽位中，由保留的候选项到其直线的映射都是单射，
+而独立横截集就是相容的拆分元组集。为了得到占用结论，取
+\[
+ T_\ell=
+ \begin{cases}
+  \ell,&\ell\in\{M_g^1:g\in\mathcal G\},\\
+  \ell\setminus\bigcup_g M_g^1,&\text{其他情形}.
+ \end{cases}
+\]
+同一个关于图的命题给出 $|T_\ell|\ge c_0q$。
+回忆式~\eqref{eq:det-core} 中的定义，$R_0$ 避开所有删除直线，而 $R$ 仅避开选出的拆分直线。
+若 $\ell$ 既不是选出的拆分直线，也不属于 $M_g^1$ 这些直线之列，
+则其最终跟踪的集合恰为 $\ell\cap R_0$。对 $\ell=M_g^1$，最终的集合是 $\ell\cap R$，
+因为组成直线不可能成为候选拆分直线。故式~\eqref{sel:occupancy-conclusion} 给出了确定性构造所需的直线占用性。
+
+为描述由此得到的删除直线的分布，把组成直线的采样也纳入试验。与第~\ref{sec:candidates} 节一样，
+在每个方向上独立地、有放回地采样两个偏移量。若所得数据不满足候选图条件，或者某个方向上的两条组成直线重合，就中止，
+否则运行选择过程。记 $\mathcal A$ 为整个试验返回一个集合的事件。
+由命题~\ref{prop:candidate-graph} 及式~\eqref{sel:success}，
+存在固定的 $a_0>0$ 使得
+\begin{equation}\label{sel:unconditional-success}
+ \Prb(\mathcal A)\ge a_0
+\end{equation}
+对所有充分大的 $q$ 成立。对每个固定的偏移量结果 $M$，有
+\begin{equation}\label{sel:conditional-offset-cylinder}
+ \Prb(\mathcal A,\hbox{ 在 }s\hbox{ 个槽位中作出指定选择}\mid M)
+ \le(K_*/q)^s.
+\end{equation}
+这些指定要求可以选为 $M$ 的函数，但一旦 $M$ 固定下来，它们也就确定了。若这一偏移量结果未能通过初始检查，则左端为零。
+这个估计使我们可以在不改变初始偏移量分布的情况下，比较返回的删除集的分布与均匀分布。
+
+\begin{corollary}[删除直线分布的控制]
+\label{sel:deletion-domination}
+设 $D$ 由前述试验中选出的拆分直线及直线 $M_g^1$ 组成。
+在 $\mathcal A$ 条件下，$D$ 的分布逐点不超过下述均匀分布的 $\exp(O(q))$ 倍，
+这里取均匀分布的集合族由在每个方向恰含三条不同直线的集合组成。
+\end{corollary}
+
+\begin{proof}
+固定这样一个无序的删除集 $D_0$。对每个方向，
+把其中三条直线分别指派给 $M_g^1$、拆分槽位 1 和拆分槽位 2 共有六种方式。在所有方向上固定一种指派后，
+指定的 $M_g^1$ 取值出现的初始概率为 $q^{-(q+1)}$。以全部偏移量数据为条件，
+所有指定的拆分直线都被选中且 $\mathcal A$ 发生的概率至多为 $(K_*/q)^{2(q+1)}$，
+见式~\eqref{sel:conditional-offset-cylinder}。对未加约束的偏移量 $M_g^0$ 取平均，
+再对所有角色指派求和，得到
+\[
+ \Prb(\mathcal A,D=D_0)
+ \le\left(\frac{6K_*^2}{q^3}\right)^{q+1}.
+\]
+均匀分布 $U$ 赋给 $D_0$ 的概率为 $\binom q3^{-(q+1)}$。
+再除以式~\eqref{sel:unconditional-success} 中的概率，得到
+\begin{equation}\label{sel:deletion-ratio}
+ \frac{\Prb(D=D_0\mid\mathcal A)}{U(D_0)}
+ \le a_0^{-1}\left[K_*^2(1-1/q)(1-2/q)\right]^{q+1}
+ \le a_0^{-1}K_*^{2(q+1)}=\exp(O(q)).
+\end{equation}
+在最后这次取条件之前，所有概率都采用原来各偏移量相互独立的分布。事件 $\mathcal A$ 保证候选图条件成立，且每对组成直线互不重合。
+\end{proof}

@@ -1844,6 +1844,62 @@ def permanence_words(s):
     return s
 
 
+def ryser_words(s):
+    """0303. Translate only the stated diagram, equation and locator strings."""
+    for src,tr in (
+            ("original class:", "原平行类："), (r"$q-4$ other lines", r"其余 $q-4$ 条直线"),
+            ("new blocks:", "新块："), ("$q-4$ blocks", "$q-4$ 个块"),
+            ("$1$ merged block", "$1$ 个合并块"), ("$4$ pair blocks", "$4$ 个二元块"),
+            (r"\text{for every }", r"\text{对每个 }"),
+            (r"\text{$D$-visible profiles}", r"\text{$D$ 型可见分布}"),
+            (r"\text{$C$-visible profiles}", r"\text{$C$ 型可见分布}"),
+            (r"\text{some }C\text{ has }",r"\text{存在 }C\text{ 使 }"),
+            (r"\hbox{ survives before removal and its slot is }",r"\hbox{ 在移除前存活且其所在的槽位为 }"),
+            (r"\text{ using }",r"\text{ 用到 }"),
+            (r"\hbox{no bad event}",r"\hbox{无坏事件发生}"),
+            (r"\hbox{ all prescriptions}",r"\hbox{ 全部指定条件成立}"),
+            (r"\text{otherwise}",r"\text{其他情形}"),
+            (r"\hbox{ prescribed choices in }s\hbox{ slots}",r"\hbox{ 在 }s\hbox{ 个槽位中作出指定选择}"),
+            (r"\text{ and these choices}",r"\text{ 且作出这些选择}"),
+            (r"\text{ and the local condition fails at some }",r"\text{ 且局部条件在某个点处不成立，该点为 }"),
+            (r"\text{extension bound}",r"\text{扩展界}"), (r"\text{alignment}",r"\text{对齐}")):
+        s = s.replace(src,tr)
+
+    def locator(m):
+        t = re.sub(r"Section~([0-9.]+)",r"第~\1 节",m[1])
+        t = t.replace(r"after Theorem~2",r"定理~2 之后")
+        t = t.replace(r"proof of Theorem~10, part~II",r"定理~10 的证明第~II 部分")
+        for x,y in (("Result","结果"), ("Conjecture","猜想"), ("Theorem","定理"),
+                    ("Lemma","引理"), ("Corollary","推论"), (", ", "，")):
+            t = t.replace(x,y)
+        return r"\cite[" + t + "]"
+    return re.sub(r"\\cite\[([^]]+)\]", locator, s)
+
+
+def ryser_paper(name, src, tr):
+    """Compare the two pictures and the order of all events within paragraphs."""
+    from limit_cycles import events
+    a = source = ryser_words(src)
+    b = tr
+    if name == "paper.tex":
+        def body(s):
+            start = s.index(r"\begin{abstract}")
+            end = s.index(r"\end{abstract}", start)
+            stop = s.index(r"\input{elementary}", end)
+            return s[start:end] + "\n\n" + s[s.index(r"\section{",end):stop] + r"\input{elementary}"
+        a,b = body(a),body(b)
+    if [tokens(x) for x in TIKZ.findall(a)] != [tokens(x) for x in TIKZ.findall(b)]:
+        raise ValueError("Ryser diagram differs")
+    first, second = paragraphs(a), paragraphs(b)
+    if [events(t) for t in first] != [events(t) for t in second]:
+        raise ValueError("Ryser formula, reference or order differs")
+    for mark in (r"\item",r"\emph{",r"\caption{",r"\input{",r"\paragraph{",r"\footnote{",
+                 r"\textup{", r"\appendix"):
+        if [t.count(mark) for t in first] != [t.count(mark) for t in second]:
+            raise ValueError("Ryser prose structure differs")
+    return source
+
+
 def sid_words(s):
     """0302. Bind translated qualifiers, captions within figures and table cells."""
     # Separate the two outer set labels from the ellipse strokes.
@@ -3643,6 +3699,11 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if ({"deletion.tex", "selection.tex", "figures/merge-split.tex"} <= en and name in en):
+            try:
+                a = ryser_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if ({"sections/planted.tex", "sections/complex.tex", "figures/corner-activation.tex"} <= en
                 and (name == "main.tex" or name.startswith(("sections/", "figures/")))):
             try:
