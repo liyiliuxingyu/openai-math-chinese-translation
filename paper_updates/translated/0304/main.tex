@@ -1,0 +1,258 @@
+\PassOptionsToPackage{dvipsnames}{xcolor}
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{needspace,float,flafter}
+\let\jobdescription\description
+\let\endjobdescription\enddescription
+\usepackage{enumitem}
+\let\description\jobdescription
+\let\enddescription\endjobdescription
+\usepackage{booktabs,longtable,array,graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,positioning,fit,calc,matrix,patterns,decorations.pathreplacing,shapes.geometric}
+\usepackage{xcolor}
+\usepackage[unicode,bookmarksopen=true,bookmarksopenlevel=1,bookmarksnumbered=true,hypertexnames=false,colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[figure,table]{hypcap}
+\hypersetup{pdftitle={赖泽覆盖猜想的一个反例},pdfauthor={OpenAI},pdflang={zh-CN},pdfsubject={相交超图与有限仿射平面}}
+\renewcommand{\proofname}{证明}
+\urlstyle{same}
+\raggedbottom
+\allowdisplaybreaks[1]
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{4em}
+\setlist[enumerate]{itemsep=3pt,topsep=5pt}
+\setlist[itemize]{itemsep=3pt,topsep=5pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\usepackage[section]{placeins}
+\hypersetup{pdfkeywords={赖泽覆盖猜想，单色树覆盖，有限射影平面，和积估计，独立横截集}}
+\hypersetup{bookmarksdepth=2}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\newtheorem{definition}[theorem]{定义}
+\newcommand{\F}{\mathbb F}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\E}{\mathbb E}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\supp}{supp}
+\usepackage{needspace,etoolbox}
+\makeatletter
+\def\statementspace{%
+  \if@nobreak\else\par\Needspace{4\baselineskip}\fi}
+\makeatother
+\BeforeBeginEnvironment{theorem}{\statementspace}
+\BeforeBeginEnvironment{lemma}{\statementspace}
+\BeforeBeginEnvironment{proposition}{\statementspace}
+\BeforeBeginEnvironment{corollary}{\statementspace}
+\BeforeBeginEnvironment{definition}{\statementspace}
+\BeforeBeginEnvironment{remark}{\statementspace}
+\setlist{itemsep=3pt,topsep=5pt}
+\renewcommand{\refname}{参考文献}
+\setlength{\emergencystretch}{5em}
+\setcounter{tocdepth}{2}
+\title{赖泽覆盖猜想的一个反例}
+\author{OpenAI}
+\date{2026 年 9 月 23 日}
+\postdisplaypenalty=9500
+
+% 仅适用于 xeCJK 3.11.0。TikZ 对齐分组结束时可能没有保存相应的段落号。
+\ExplSyntaxOn
+\cs_if_exist:NT \__xeCJK_boundary_par_carry:
+  {
+    \tl_if_in:cnT { ver@xeCJK.sty } { 3.11.0 }
+      {
+        \cs_new_eq:NN \mathzh_saved_par_carry: \__xeCJK_boundary_par_carry:
+        \AtBeginEnvironment{tikzpicture}
+          {
+            \cs_set_protected:Npn \__xeCJK_boundary_par_carry:
+              {
+                \tl_if_exist:cT
+                  { g__xeCJK_boundary_par_level_ \int_eval:n { \tex_currentgrouplevel:D + 1 } _tl }
+                  { \mathzh_saved_par_carry: }
+              }
+          }
+      }
+  }
+\ExplSyntaxOff
+\begin{document}
+\maketitle
+\begin{abstract}
+对每个充分大的素数 $s\equiv2\pmod3$，以及每个充分大的奇数 $n$（其阈值依赖于 $s$），
+我们构造一个相交的 $(s^n+1)$-部 $(s^n+1)$-一致超图，其覆盖数为 $s^n+1$。
+这就否定了赖泽覆盖猜想的相交情形。
+\end{abstract}
+\begingroup
+\small\linespread{1.01}\selectfont
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\clearpage
+
+\section{引言}
+
+有限超图 $H$ 的顶点覆盖是与每条边都相交的顶点集。它的覆盖数 $\tau(H)$ 是这种集合的最小基数，
+匹配数 $\nu(H)$ 是两两不相交的边的最大条数。对整数 $r\ge2$，
+一个 $r$-部 $r$-一致超图的顶点分成互不相交的各部 $V_1,\ldots,V_r$，每条边在每一部都恰含一个顶点。
+赖泽覆盖猜想断言，每个这样的超图都满足
+\begin{equation}\label{eq:ryser}
+ \tau(H)\le(r-1)\nu(H).
+\end{equation}
+若非空超图的任意两条不同的边都相交，就称该超图是相交的，等价地说，它的匹配数为一。
+此时猜想要求存在一个大小至多为 $r-1$ 的覆盖。覆盖的顶点可以分属几个不同的部，这是构造反例的主要障碍。
+
+当 $r=2$ 时，不等式~\eqref{eq:ryser} 就是 K\H{o}nig 匹配定理。Henderson 在 1971 年的学位论文中给出了一个等价表述~\cite{Henderson1971}。Best 和 Wanless 讨论了把这一猜想归于赖泽的历史沿革~\cite{BestWanless2018}。Aharoni 完全证明了三部情形~\cite{Aharoni2001}。
+在相交情形中，秩不超过四时的结果归功于 Gy\'arf\'as，秩为五时的结果归功于 Tuza，
+见 Kir\'aly 和 T\'othm\'er\'esz 的记述~\cite{KiralyTothmeresz2017}，
+另见 Tuza 早期对覆盖猜想的研究~\cite{Tuza1983}。Haxell 和 Scott 证明了上界 $\tau(H)\le(r-\epsilon)\nu(H)$ 对某个 $\epsilon>0$ 成立，
+这里 $r=4$ 或 $5$，无须假设超图是相交的~\cite{HaxellScott2012}。White 证明了秩为四时 $\nu(H)=2$ 这一特殊情形，
+得到 $\tau(H)\le6$~\cite{White2026}。\footnote{White 在其预印本的“方法”一节中提到，GPT-5.6 Sol 和 Claude 提供了帮助。}在任意两条不同的边恰交于一个顶点这一附加假设下，Franceti\'{c}、Herke、McKay 和 Wanless 证明了秩不超过九时的相交情形~\cite{FranceticHerkeMcKayWanless2017}。
+当对每对边的交都给定了更大的大小要求时，Bishnoi、Das、Morris 和 Szab\'o 得到了一些界~\cite{BDMS2021}。
+
+有限平面给出了达到等号的经典例子。从一个 $q$ 阶射影平面中删去一点及经过该点的所有直线。按经过剩余各点的被删直线把这些点分部，
+并将剩余直线作为超边。所得超图是相交的，有 $q+1$ 部，覆盖数为 $q$。因此，只要 $r-1$ 是素数幂，
+所猜想的界就有达到等号的例子。Mansour、Song 和 Yuster~\cite{MansourSongYuster2009} 以及 Aharoni、Bar\'{a}t 和 Wanless~\cite{AharoniBaratWanless2016} 的工作研究了等号例子的结构和稀疏性。Abu-Khazneh、Bar\'{a}t、Pokrovskiy 和 Szab\'{o} 利用截短平面中最小覆盖的刚性，
+添入例外边，又得到了一些达到等号的例子~\cite{AbuKhaznehBaratPokrovskiySzabo2019}。
+在那个构造中，部数和覆盖数都增加一。Haxell 和 Scott 把仿射平面与相交配置结合起来，
+得到覆盖数至少为 $r-4$ 的例子，这对每个充分大的 $r$ 都成立，还可把下界提高到 $r-3$，
+只要 $r$ 为偶数~\cite{HaxellScott2017}。
+
+我们的构造也从有限平面出发，插入例外边，同时保留与环境平面的每个方向相对应的一部。通过改变这些部内的直线标号，
+使覆盖数超过 $q$。下述定理精确给出了能这样做的域的阶。
+
+\begin{theorem}
+\label{thm:main}
+存在 $s_0$，使得对每个素数 $s\ge s_0$，若 $s\equiv2\pmod3$，
+就有一个整数 $n_0(s)\ge3$ 具有下述性质。对每个奇数 $n\ge n_0(s)$，置 $q=s^n$。
+存在有限的相交 $(q+1)$-部 $(q+1)$-一致超图 $H$，满足
+\[
+ \tau(H)=q+1.
+\]
+特别地，式~\eqref{eq:ryser} 的相交情形不成立。
+\end{theorem}
+
+非空相交超图的每条边本身都是一个覆盖，故断言 $\tau(H)\le q+1$ 自动成立。证明的任务是构造一个相交超图，
+并排除每个大小至多为 $q$ 的覆盖。我们先固定任意一个充分大且符合条件的素数 $s$，在 $\F_s^2$ 中构造一个配置，
+然后在奇数中取充分大的 $n$。此后的所有阈值都可以依赖于这个固定的配置。结果是渐近的，证明并未给出具体的数值阈值。
+
+姊妹篇~\cite{OpenAI2026Balanced} 证明了另一个定理。对每个充分大的素数 $q$，它构造了一个这样的超图，
+每一部都恰有 $q+1$ 个顶点，且没有孤立顶点。那里的构造直接在素数阶平面中修改直线划分。
+这里域的阶是一个素数的高于一次的奇次幂，证明用到小域上的一个配置和非线性坐标变换。两种构造给出了不同的秩的范围。
+从姊妹篇引入的结果仅有其附录 A 中的三个初等估计，
+即仿射二阶矩恒等式（引理~A.1）、有界漂移下的集中性（引理~A.2）和独立试验的揭示界（引理~A.3）。
+
+Lov\'asz 提出了一个更强的断言，即总能通过删去 $r-1$ 个顶点来减小匹配数。Clow、Haxell 和 Mohar 在 $r=3$ 时否定了这一断言~\cite{CHM2025}。
+随后 Abiad、Garbe、Povill 和 Spiegel 在 $r=3$ 时给出了一个无穷反例族，
+并在 $r=4$ 时给出了反例~\cite{AbiadGarbePovillSpiegel2025}。
+这些例子与式~\eqref{eq:ryser} 并不矛盾。它们排除了一种指定的减小匹配数的方法，
+而定理~\ref{thm:main} 违反了覆盖不等式本身。
+
+\subsection*{单色树覆盖}
+
+这里的 $r$-边染色给每条边恰好赋以 $r$ 种颜色中的一种。单色树覆盖是一个单色树族，其顶点集覆盖全图，允许各树重叠，
+也允许单点树。Gy\'arf\'as 的猜想问，是否用 $r-1$ 棵这样的树就足以覆盖每个边作了 $r$ 色染色的完全图，
+见~\cite[猜想~1]{Milicevic2017}。这是文献中定理~2 之后记载的覆盖表述，
+见~\cite[第~3 节]{ErdosGyarfasPyber1991}。
+其中另有一个编号为猜想~2 的顶点不交树划分猜想，二者有别。
+
+\begin{corollary}
+\label{cor:tree-cover}
+设 $s_0$ 和 $n_0(s)$ 如定理~\ref{thm:main} 所述。
+对每个素数 $s\ge s_0$（满足 $s\equiv2\pmod3$）及每个奇数 $n\ge n_0(s)$，
+置 $r=s^n+1$。存在一个有限简单完全图及其一种 $r$-边染色，使得覆盖其顶点所需的单色树的最小数目恰好为 $r$。
+用连通单色子图或极大单色连通分支代替树，也得到相同的最小值。
+\end{corollary}
+
+\begin{proof}
+取超图 $H$ 如定理~\ref{thm:main} 所述，设其各部为 $V_1,\ldots,V_r$。
+对 $e\in E(H)$，令 $x_i(e)$ 为 $e\cap V_i$ 中唯一的顶点。构造完全图 $K$，
+其顶点集为 $E(H)$。对每一对不同的超边 $e,f$，选取一个指标 $i$ 使 $x_i(e)=x_i(f)$，
+并将边 $ef$ 染成颜色 $i$。由于 $H$ 是相交的，这样的指标必定存在。即使两条超边在多个部中相交，也只选取一种颜色。
+
+沿着一条颜色为 $i$ 的路，$x_i$ 的值不变。因此，每个颜色为 $i$ 的连通子图都确定了 $V_i$ 中的一个顶点，
+该子图的顶点所标识的每一条超边都含有这个顶点。对单点，任取一种颜色和相应超边中与该颜色对应的顶点。
+若 $t$ 个连通单色子图覆盖了 $K$ 的顶点，则如此选出的至多 $t$ 个超图顶点与 $H$ 的每条边都相交。
+故 $t\ge\tau(H)=r$。
+
+反过来，固定 $K$ 的一个顶点。以它为中心的 $r$ 个单色星图，每种颜色一个，允许单点星图，覆盖了 $K$ 的所有顶点。
+它们给出大小至多为 $r$ 的树覆盖。所述下界也适用于树和极大单色连通分支，并且可以将各星图扩大为极大连通分支。
+这样就证明了所述的三个最小值。
+\end{proof}
+
+因此，Gy\'arf\'as 的覆盖猜想在这些扩域所对应的秩处不成立。在这些例子中，即使不限制直径，
+也无法用 $r-1$ 个连通单色子图作覆盖。
+因此它们还否定了 Mili\'cevi\'c 的有界直径加强形式~\cite[猜想~6]{Milicevic2017}，
+该形式的直径界可以依赖于 $r$，也否定了 DeBiasio、Kamel、McCourt 和 Sheats 的猜想在 $\alpha=1$ 时的情形~\cite[猜想~2.8]{DeBiasioKamelMcCourtSheats2021}，
+后一个猜想的直径界仅依赖于独立数 $\alpha$。事实上，$\alpha(K)=1$，
+故后一猜想也要求存在一个由至多 $r-1$ 个这样的子图组成的覆盖。
+
+\subsection*{证明策略}
+
+在仿射平面模型中，各部以 $q+1$ 个方向为指标，即 $\F_q^2$ 中的各个方向，
+而每一部的顶点就是相应方向的 $q$ 条直线。一个点 $x$ 定义一条边，它由各方向上经过该点的那条直线组成。
+两个点所对应的边相交于这两点的连线，但一个完整的平行类总能给出一个大小为 $q$ 的覆盖。我们保留这些点所对应的许多条边，
+并添加在某些方向上改变了标号的例外边。构造有三项任务，即保持相交性，限制对保留下来的点所对应的边的小覆盖，
+并使这些覆盖无法负担再覆盖例外边所需的代价。
+
+\paragraph{限制普通覆盖。}进行 $O(q)$ 次独立试验，每次删去有界多个经过平移的图形。这些图形是直线，
+或与每条直线都至多交于有界多个点的曲线。因此一个图形与一条直线的交点数有界，除非该图形就是这条直线。
+第~\ref{sec:linecover} 节证明，在明确给出的一致存留假设下，若用至多 $q$ 条直线覆盖几乎所有存留点，
+这些直线中就包含几乎一个完整的线束。这里的线束是经过一个射影点的一族直线，当该点在无穷远处时包括平行类的情形。于是，
+每条未删直线上的存留点迫使覆盖包含这个线束的每一个未删成员。为了在所需的扩域上得到这个关于线束的结论，
+第~\ref{sec:incidence} 节先用 Bourgain、Katz 和 Tao 的和积方法~\cite{BKT2004} 证明一个改进的关联界。
+对每个真子域的阶都至多为 $q^{1/3}$ 的域，其中的常数是一致的。
+
+\paragraph{同一配置的两套坐标。}在固定的素数阶平面 $\F_s^2$ 中，对每个有限非零方向都删去一条直线，
+把剩下的点集记作 $Y$。坐标变换 $f(x,y)=(x^3,y)$ 在 $s\equiv2\pmod3$ 时为双射。
+原有直线标号确定了必须删去环境平面中哪些点所对应的边，才能保证与例外边相交。至于改变了标号的方向，对每个点，
+标号取自经过 $f(w)$ 的直线，其中 $w\in Y$。映射 $f$ 保持水平和竖直平行类，从而保证例外配置内部的相交性。
+它在其他直线上的非线性作用使它们的像成为与任一直线至多有三个交点的曲线。在这种新坐标中应用删除引理，得到关键的障碍。
+若覆盖 $f(Y)$ 所用的 $a$ 条直线和 $b$ 个单点满足 $a+b/2\le s$，就必须恰好用一个完整的平行类，
+并且不用任何单点。第~\ref{sec:gadget} 节证明这一断言及后面要用到的普通坐标下的占用性质。
+
+\paragraph{放置各配置并分配覆盖限额。}将 $Y$ 的各个经线性变换的副本嵌入 $\F_q^2$，
+使环境平面的每一个方向都恰在一个或两个副本中改换标号。任意平移可能产生互不相交的例外边。因此对每个副本，
+我们独立抽取固定个数的候选平移。第~\ref{sec:selection} 节沿用 Haxell~\cite{Haxell1995,Haxell2001} 的独立横截集论证方法，
+证明可以从这些候选池中选取相容的代表。第~\ref{sec:placement} 节在作出选择之前，
+证明了对整个独立候选池的删除估计。仅保留选中的删除操作会恢复一些普通点，因而由确定性的包含关系就可以转移所需的估计。
+
+第~\ref{sec:hypergraph} 节给出每条边的标号，证明相交性，并排除大小至多为 $q$ 的覆盖。
+在普通边迫使覆盖包含一个线束之后，接下来的论证由线束的中心决定。当中心在无穷远处时，覆盖尚未被覆盖的例外配置所需的顶点数，
+大于缺失的平行线所腾出的顶点数。当中心在一个嵌入的配置内时，剩余限额将给出对 $f(Y)$ 的一个至多用 $s$ 条直线的覆盖，
+其中包括两条互不平行的轴线。当中心在所有配置之外时，每条被删去的线束直线都会给出五条尚未覆盖的例外边，而每个额外顶点至多覆盖五条。
+在这三种情形中，可用的限额都不够。
+
+\paragraph{约定。}一个方向是 $\F_q^2$ 的一个一维线性子空间，作为子空间它包含零。
+射影完备化为每个方向添加一个无穷远点。一个线束由经过一个射影点的所有仿射直线组成。当中心是有限点时，它有 $q+1$ 条直线，
+当中心在无穷远处时，它有 $q$ 条直线。因而，共点总是包括平行的情形。对正整数 $j$，
+记 $(a)_j=a(a-1)\cdots(a-j+1)$。所有渐近常数都可以依赖于明确固定的参数。
+若一个事件的概率沿所指定的域的序列趋于一，就说该事件以高概率发生。在环境域的阶趋于无穷之前，先固定小域。
+
+\input{incidence}
+\input{linecover}
+\input{selection}
+\input{construction}
+
+\Needspace{32\baselineskip}
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{参考文献}
+\markboth{参考文献}{参考文献}
+\begingroup
+\small\linespread{1.03}\selectfont
+\let\origbib\thebibliography
+\renewcommand{\thebibliography}[1]{\origbib{#1}\rightskip=0pt plus 3.3em\relax\interlinepenalty=10000\relax}
+\input{references}
+\endgroup
+\end{document}

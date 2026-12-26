@@ -1844,6 +1844,67 @@ def permanence_words(s):
     return s
 
 
+def cover_words(s):
+    """0304. Translate only the stated diagram, equation and locator strings."""
+    for src,tr in (
+            (r"Ambient coordinates", r"环境平面坐标"),
+            (r"Small-plane coordinates", r"小平面坐标"),
+            (r"Ordinary vertex in $V_d$", r"$V_d$ 中的普通顶点"),
+            (r"Special vertex in $V_d$", r"$V_d$ 中的特殊顶点"),
+            (r"{embed}", r"{嵌入}"),
+            (r"{apply $f$}", r"{应用 $f$}"),
+            (r"\text{so that }", r"\text{因而 }"),
+            (r"\text{on each side}", r"\text{在每一侧均成立}"),
+            (r"\text{for every projective line }", r"\text{对每条射影直线 }"),
+            (r"\text{witnesses }", r"\text{个见证 }"),
+            (r"\text{for every affine line }", r"\text{对每条仿射直线 }"),
+            (r"\text{for every }", r"\text{对每个 }"),
+            (r"\text{ which is not one of the tuple lines}", r"\text{ 且不属于该元组中的直线}"),
+            (r"\text{for every admissible tuple}", r"\text{对每个容许元组}"),
+            (r"\text{past}", r"\text{过去的信息}"),
+            (r"\text{ in the chunk}", r"\text{ 在该批中}"),
+            (r"\text{for regular }", r"\text{对正则的 }"),
+            (r"\text{for every proper subfield }", r"\text{对每个真子域 }"),
+            (r"\cite[Conjecture~1]", r"\cite[猜想~1]"),
+            (r"\cite[Conjecture~2.8]", r"\cite[猜想~2.8]"),
+            (r"\cite[Conjecture~6]", r"\cite[猜想~6]"),
+            (r"\cite[Lemma 3.2 and Proposition 3.3]", r"\cite[引理~3.2 和命题~3.3]"),
+            (r"\cite[Lemmas~A.2--A.3]", r"\cite[引理~A.2--A.3]"),
+            (r"\cite[Lemma~A.1]", r"\cite[引理~A.1]"),
+            (r"\cite[Lemma~A.2]", r"\cite[引理~A.2]"),
+            (r"\cite[Lemma~A.3]", r"\cite[引理~A.3]"),
+            (r"\cite[Proposition 2.1 and Section 3]", r"\cite[命题~2.1 和第~3 节]"),
+            (r"\cite[Section 1.1, Proposition 1.5]", r"\cite[第~1.1 节，命题~1.5]"),
+            (r"\cite[Section 4, Lemma 11 and Proposition 12]", r"\cite[第~4 节，引理~11 和命题~12]"),
+            (r"\cite[Section 5, Lemmas 5.1--5.2]", r"\cite[第~5 节，引理~5.1--5.2]"),
+            (r"\cite[Section 6]", r"\cite[第~6 节]"),
+            (r"\cite[Sections 3--4 and 6]", r"\cite[第~3--4 节和第~6 节]"),
+            (r"\cite[Section~3]", r"\cite[第~3 节]"),
+            (r"\cite[Theorem (1.6) and Proposition (2.1)]", r"\cite[定理 (1.6) 和命题 (2.1)]"),
+            (r"\cite[p.~324]", r"\cite[第~324 页]")):
+        s = s.replace(src,tr)
+    return s
+
+
+def cover_paper(name, src, tr):
+    """0304. Check the two coordinate systems, markers and the footnote."""
+    a = cover_words(src)
+    if name == "paper.tex":
+        def body(s):
+            start = s.index(r"\begin{abstract}")
+            end = s.index(r"\end{abstract}", start)
+            stop = s.index(r"\input{construction}", end)
+            return s[start:end] + "\n\n" + s[s.index(r"\section{",end):stop] + r"\input{construction}"
+        first,second = body(a),body(tr)
+        expected = [r"White 在其预印本的“方法”一节中提到，GPT-5.6 Sol 和 Claude 提供了帮助。"]
+        if re.findall(r"\\footnote\{([^{}]*)\}",second) != expected:
+            raise ValueError("White footnote differs")
+        ryser_paper("introduction.tex",first,second)
+    else:
+        ryser_paper(name,a,tr)
+    return a
+
+
 def ryser_words(s):
     """0303. Translate only the stated diagram, equation and locator strings."""
     for src,tr in (
@@ -3699,6 +3760,11 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if ({"linecover.tex", "incidence.tex", "figures/two-coordinates.tex"} <= en and name in en):
+            try:
+                a = cover_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if ({"deletion.tex", "selection.tex", "figures/merge-split.tex"} <= en and name in en):
             try:
                 a = ryser_paper(name, a, b)
