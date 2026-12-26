@@ -1844,6 +1844,101 @@ def permanence_words(s):
     return s
 
 
+def sid_words(s):
+    """0302. Bind translated qualifiers, captions within figures and table cells."""
+    # Separate the two outer set labels from the ellipse strokes.
+    for src,tr in (
+            (r"\node[blue!60!black] at (-2.4,1.35) {$U_e$};",
+             r"\node[blue!60!black] at (-2.4,1.62) {$U_e$};"),
+            (r"\node[orange!70!black] at (2.4,1.35) {$U_f$};",
+             r"\node[orange!70!black] at (2.4,1.62) {$U_f$};"),
+            ("bit positions at which the two faces on $e$\n differ", "边 $e$ 上两个面取值不同的比特位"),
+            ("for every $a,b$ and every nonempty $\\alpha$.", "对每个 $a,b$ 和每个非空的 $\\alpha$。"),
+            ("if $\\alpha\\cap\\beta=\\varnothing$ and\n $\\alpha\\cup\\beta\\ne\\varnothing$.",
+             "若 $\\alpha\\cap\\beta=\\varnothing$ 且 $\\alpha\\cup\\beta\\ne\\varnothing$。"),
+            (r"\text{ is nonsingular}",r"\text{ 非奇异}"),
+            (r"\text{ and }",r"\text{ 和 }"),
+            (r"\text{ are nonsingular}",r"\text{ 均非奇异}"),
+            (r"\text{ nonsingular}",r"\text{ 非奇异}"),
+            (r"\text{ nonsingular of sign }",r"\text{ 非奇异且符号为 }"),
+            (r"\text{ is nonsingular for every }\ell",r"\text{ 非奇异，对每个 }\ell"),
+            (r"\text{ nonsingular for every }e\in E",r"\text{ 非奇异，对每个 }e\in E"),
+            (r"\text{ for every }",r"\text{ 对每个 }"),
+            (r"\text{is a bijection from }",r"\text{是从 }"),
+            (r"\text{ to }\Lag(S^\perp/S).",r"\text{ 到 }\Lag(S^\perp/S)\text{ 的双射。}"),
+            (r"\text{ is isotropic}",r"\text{ 是迷向的}"),
+            (r"\text{tuple}",r"\text{元组}"),
+            (r"\text{actual parameter tuples}",r"\text{实际参数元组}"),
+            (r"\text{the prescribed profile on }j",r"\text{在 }j\text{ 上指定的维数数据}"),
+            (r"\text{ in class}",r"\text{ 在该类中}"),
+            (r"\text{profile}",r"\text{维数数据}"),
+            (r"\text{or}",r"\text{或}"),
+            (r"\text{ even for every }",r"\text{ 为偶数，对每个 }")):
+        s = s.replace(src,tr)
+
+    for src,tr in (
+            (r"Face&\multicolumn{3}{c}{Points}&\multicolumn{3}{c}{Opposite face}&Bits",
+             r"面&\multicolumn{3}{c}{点}&\multicolumn{3}{c}{对面}&比特"),
+            ("{Bit class}&Face order&New points after the first face","{比特类}&面的次序&首面之后新增的点"),
+            ("Position&Value&&","位置&取值&&"),
+            ("Choice & Upper-bound factor","选择 & 上界因子"),
+            ("Common space and its three containments","公共空间及其三个包含关系"),
+            ("Center intersection and normalized incidence conditions","中心交空间与归一化关联条件"),
+            (r"Subspaces \(R_i\) inside the reduced center",r"约化中心内的子空间 \(R_i\)"),
+            ("Nullities of the restricted difference forms","限制后的差形式的零度"),
+            (r"Fixed triple system\\Section~\ref{sec:complex}",r"固定的三元系\\第~\ref{sec:complex} 节"),
+            (r"Activation supports\\and type scores\\Section~\ref{sec:kernel}",
+             r"激活支集\\与类型得分\\第~\ref{sec:kernel} 节"),
+            (r"Transverse contribution\\Section~\ref{sec:transverse}",r"横截部分的贡献\\第~\ref{sec:transverse} 节"),
+            (r"Weighted singular\\bound\\Sections~\ref{sec:orbits}--\ref{sec:tail}",
+             r"奇异部分的\\加权界\\第~\ref{sec:orbits}--\ref{sec:tail} 节"),
+            (r"Rank-layer limit\\Lemma~\ref{lem:rank-layer}",r"秩层极限\\引理~\ref{lem:rank-layer}"),
+            (r"Negative averaged coefficient\\in one limiting oriented density",
+             r"一个极限定向密度中的\\负平均系数"),
+            (r"Dilution and crossed product\\symmetric kernel with a strict deficit",
+             r"稀释与交叉乘积\\具有严格亏量的对称核"),
+            (r"Sampling a finite simple host $G$\\Lemma~\ref{lem:finite-host}",
+             r"采样得到有限简单宿主图 $G$\\引理~\ref{lem:finite-host}")):
+        s = s.replace(src,tr)
+
+    def locator(m):
+        t = re.sub(r"Sections?~([0-9.-]+)",r"第~\1 节",m[1])
+        for x,y in (("Theorems", "定理"), ("Theorem", "定理"), ("Lemma", "引理"),
+                    ("Proposition", "命题"), ("equation","式"), ("Conjecture", "猜想"),
+                    ("Exercises", "习题"), ("Exercise", "习题"), (", and ", " 以及"),
+                    (" and ", " 和"), (", ", "，")):
+            t = t.replace(x,y)
+        return r"\cite[" + t + "]"
+    return re.sub(r"\\cite\[([^]]+)\]", locator, s)
+
+
+def sid_paper(name, src, tr):
+    """Compare the expression order within paragraphs, both diagrams and the three tabulars."""
+    from limit_cycles import events
+    a = source = sid_words(src)
+    b = tr
+    if name == "main.tex":
+        def abstract(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+        a,b = abstract(a),abstract(b)
+    for env in ("tikzpicture", "tabular"):
+        pattern = re.compile(r"\\begin\{"+env+r"\}.*?\\end\{"+env+r"\}", re.S)
+        if [tokens(x) for x in pattern.findall(a)] != [tokens(x) for x in pattern.findall(b)]:
+            raise ValueError("Sidorenko " + env + " differs")
+    first, second = paragraphs(a), paragraphs(b)
+    if [x.count("sigma-field") for x in first] != [x.count(r"\ensuremath{\sigma}-代数") for x in second]:
+        raise ValueError("Sidorenko conditioning differs")
+    # A TikZ line break directly before a new math span occurs at the corner.
+    def ordered(t):
+        return events(t.replace(r"\\$", r"\\ $"))
+    if [ordered(t) for t in first] != [ordered(t) for t in second]:
+        raise ValueError("Sidorenko formula, reference or order differs")
+    for mark in (r"\item", r"\emph{", r"\caption{", r"\input{", r"\paragraph{", r"\footnote{"):
+        if [t.count(mark) for t in first] != [t.count(mark) for t in second]:
+            raise ValueError("Sidorenko prose structure differs")
+    return source
+
+
 def wd_words(s):
     """0301. Bind formula predicates, figure text and citation locators to their source."""
     for src,tr in (
@@ -3548,6 +3643,12 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if ({"sections/planted.tex", "sections/complex.tex", "figures/corner-activation.tex"} <= en
+                and (name == "main.tex" or name.startswith(("sections/", "figures/")))):
+            try:
+                a = sid_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if ({"sections/05-dichotomy.tex", "sections/06-perturbation.tex", "figures/norm-band.tex"} <= en
                 and (name == "paper.tex" or name.startswith(("sections/", "figures/")))):
             try:
