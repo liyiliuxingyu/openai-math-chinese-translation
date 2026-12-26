@@ -1388,6 +1388,43 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class ArithmeticProgressions(unittest.TestCase):
+    def test_indicator_qualifiers(self):
+        from structure import ap_paper as compare
+        a = r"\[ \E_U 1_{\rm boundary}\,1_{\rm current\ strict}\le e_j+\delta. \]"
+        b = r"\[ \E_U 1_{\text{边界}}\,1_{\text{当前严格约束}}\le e_j+\delta. \]"
+        compare("sections/04-scalar.tex",a,b)
+        for v in (b.replace("严格","扩大"), b.replace("e_j","e_i"), b.replace(r"\le",r"\ge")):
+            with self.assertRaises(ValueError):
+                compare("sections/04-scalar.tex",a,v)
+
+    def test_rank_event(self):
+        from structure import ap_paper as compare
+        a = r"\[ \Pr(\text{full rank and exponent}>B)\le e^{-p}. \]"
+        b = a.replace("full rank and exponent","满秩且幂指数")
+        compare("foundations/06-cube.tex",a,b)
+        for text in ("降秩且幂指数", "满秩或幂指数", "满秩且指数"):
+            with self.assertRaises(ValueError):
+                compare("foundations/06-cube.tex",a,b.replace("满秩且幂指数",text))
+
+    def test_reference(self):
+        from structure import ap_paper as compare
+        a = r"\cite[Theorem~5.4 and Corollary~5.5]{SchoenSisask2016}"
+        b = r"\cite[定理~5.4 和推论~5.5]{SchoenSisask2016}"
+        compare("sections/00-introduction.tex",a,b)
+        with self.assertRaises(ValueError):
+            compare("sections/00-introduction.tex",a,b.replace("5.5","5.4"))
+
+    def test_residual(self):
+        from structure import ap_paper as compare
+        a = r"\begin{tikzpicture}\node at (1,0) {Residual coordinates};\end{tikzpicture}"
+        b = a.replace("Residual coordinates","余量坐标")
+        compare("foundations/figures/patch-coordinates.tex",a,b)
+        for modified in (b.replace("余量","整数"), b.replace("1,0","0,1")):
+            with self.assertRaises(ValueError):
+                compare("foundations/figures/patch-coordinates.tex",a,modified)
+
+
 class EuclideanPlane(unittest.TestCase):
     def test_circle_quantifier(self):
         from structure import euclidean_paper as compare
