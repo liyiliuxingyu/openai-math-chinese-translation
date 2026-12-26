@@ -1844,6 +1844,56 @@ def permanence_words(s):
     return s
 
 
+def wd_words(s):
+    """0301. Bind formula predicates, figure text and citation locators to their source."""
+    for src,tr in (
+            (r"\text{ prime}", r"\text{ 为素数}"),
+            (r"\text{in }\T^D", r"\text{在 }\T^D\text{ 中}"),
+            (r"\hbox{or}", r"\hbox{或}"),
+            (r"\text{for every }", r"\text{对每个 }"),
+            (r"\text{ is used by }", r"\text{ 用于 }"),
+            (r"\text{ for all }", r"\text{ 对所有 }"),
+            (r"\text{if $b$ is even}", r"\text{若 $b$ 为偶数}"),
+            (r"\text{if $b$ is odd}", r"\text{若 $b$ 为奇数}"),
+            (r"Each half-line contributes a piece\par", r"每条半直线截出一段，\par"),
+            (r"of length at most $1$.\par", r"长度至多为 $1$。\par"),
+            (r"Sampled points are at least $1$ apart:\par", r"采样点的间距至少为 $1$，\par"),
+            ("at most $2$ points per piece.", "故每段至多有 $2$ 个点。")):
+        s = s.replace(src,tr)
+
+    def locator(m):
+        t = m[1]
+        for x,y in (("Proposition", "命题"), ("Theorems", "定理"), ("Theorem", "定理"),
+                    ("Equation", "式"), ("Lemma", "引理"), (" and ", " 和")):
+            t = t.replace(x,y)
+        t = re.sub(r"^Section~(.*)$", r"第~\1 节",t)
+        t = re.sub(r"^pp?\.~([-\d]+)", r"第~\1 页",t)
+        return r"\cite[" + t.replace(", (2)", "，(2)") + "]"
+    return re.sub(r"\\cite\[([^]]+)\]", locator, s)
+
+
+def wd_paper(name, src, tr):
+    """Check ordered expressions, citation locators, headings and diagram labels."""
+    from limit_cycles import events
+    a = source = wd_words(src)
+    b = tr
+    if name == "paper.tex":
+        def abstract(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+        a,b = abstract(a),abstract(b)
+    if [tokens(x) for x in TIKZ.findall(a)] != [tokens(x) for x in TIKZ.findall(b)]:
+        raise ValueError("Van der Waerden diagram differs")
+    first, second = paragraphs(a), paragraphs(b)
+    if [x.count("sigma-algebra") for x in first] != [x.count(r"\ensuremath{\sigma}-代数") for x in second]:
+        raise ValueError("Van der Waerden independence condition differs")
+    if [events(t) for t in first] != [events(t) for t in second]:
+        raise ValueError("Van der Waerden formula, reference or order differs")
+    for mark in (r"\item", r"\emph{", r"\caption{", r"\input{", r"\paragraph{", r"\footnote{"):
+        if [t.count(mark) for t in first] != [t.count(mark) for t in second]:
+            raise ValueError("Van der Waerden prose structure differs")
+    return source
+
+
 def ap_words(s):
     """0300. Translate the qualifiers in the formulas and the three diagrams."""
     # In prose qualifiers \rm also occurs as a legacy alternative to \text.
@@ -3498,6 +3548,12 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if ({"sections/05-dichotomy.tex", "sections/06-perturbation.tex", "figures/norm-band.tex"} <= en
+                and (name == "paper.tex" or name.startswith(("sections/", "figures/")))):
+            try:
+                a = wd_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if ({"sections/00-introduction.tex", "foundations/07-lifting.tex", "figures/proof-route.tex",
              "foundations/figures/patch-coordinates.tex"} <= en
                 and (name == "main.tex" or name.startswith(("sections/", "figures/", "foundations/")))):
@@ -3907,6 +3963,11 @@ def compare(original, translated, *, pending=()):
             if re.findall(r"\\usepackage\[[^]]*\]\{natbib\}", a) != re.findall(
                     r"\\usepackage\[[^]]*\]\{natbib\}", b):
                 errors.append([name, "natbib options changed"])
+            # 0301. Only the two system maps in this pdfTeX preamble
+            # are not source inputs for the XeLaTeX edition.
+            if ({"sections/05-dichotomy.tex", "sections/06-perturbation.tex", "figures/norm-band.tex"} <= en
+                    and not {"glyphtounicode.tex", "glyphtounicode-cmex.tex"} & en):
+                a = a.replace("\\input{glyphtounicode.tex}\n\\input{glyphtounicode-cmex.tex}\n", "")
             # A system pdfTeX character map has no XeTeX counterpart.
             # 0234: the pdfTeX system glyph map and the title-only
             # center environment are replaced by ctexart's title.

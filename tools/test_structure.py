@@ -1388,6 +1388,43 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class VanDerWaerden(unittest.TestCase):
+    def test_parity_and_quantifier(self):
+        from structure import wd_paper as compare
+        a = r"\[ b-2,\text{if $b$ is even} \quad\hbox{or}\quad u_j=0\text{ for all }j. \]"
+        b = r"\[ b-2,\text{若 $b$ 为偶数} \quad\hbox{或}\quad u_j=0\text{ 对所有 }j. \]"
+        compare("sections/07-transfers.tex",a,b)
+        for x,y in (("偶数","奇数"), ("对所有","对某个"), ("或","且"), ("b-2","b-1")):
+            with self.assertRaises(ValueError):
+                compare("sections/07-transfers.tex",a,b.replace(x,y))
+
+    def test_locator_and_order(self):
+        from structure import wd_paper as compare
+        a = r"\Cref{a,b} \cite[Lemma~2.1 and Proposition~2.4]{hunter}"
+        b = r"\Cref{a,b} \cite[引理~2.1 和命题~2.4]{hunter}"
+        compare("sections/02-setup.tex",a,b)
+        for x,y in (("2.4","2.1"), ("a,b","b,a"), ("引理","定理")):
+            with self.assertRaises(ValueError):
+                compare("sections/02-setup.tex",a,b.replace(x,y))
+
+    def test_sigma_algebra(self):
+        from structure import wd_paper as compare
+        a = "the joint sigma-algebra"
+        b = r"共同生成的\ensuremath{\sigma}-代数"
+        compare("sections/04-outer.tex",a,b)
+        with self.assertRaises(ValueError):
+            compare("sections/04-outer.tex",a,b.replace(r"\sigma",r"\Sigma"))
+
+    def test_half_lines(self):
+        from structure import wd_paper as compare
+        a = r"\begin{tikzpicture}\node at (1,0) {at most $2$ points per piece.};\end{tikzpicture}"
+        b = a.replace("at most $2$ points per piece.","故每段至多有 $2$ 个点。")
+        compare("figures/norm-band.tex",a,b)
+        for x,y in (("1,0","0,1"), ("至多","至少"), ("$2$","$1$")):
+            with self.assertRaises(ValueError):
+                compare("figures/norm-band.tex",a,b.replace(x,y))
+
+
 class ArithmeticProgressions(unittest.TestCase):
     def test_indicator_qualifiers(self):
         from structure import ap_paper as compare
