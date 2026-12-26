@@ -1,0 +1,148 @@
+\section{标签的一种外层染色}
+\label{sec:outer}
+
+借助模式数的估计，我们可以用$\cL$的同一种染色使下文所需的所有检验都达到均衡。
+固定一个形如\Cref{setup:cyclic}的循环等差数列。若一个全标签在该数列中的重数至多为$k/M$，
+就称它为\emph{轻标签}，否则称为\emph{重标签}。位置的轻重与其标签相同。即便稍后只考察由数列中的一些位置组成的短块，
+这些称谓也始终是就整个数列而言的。
+
+先给出所需的概率工具，采用其有限非对称形式。关于局部引理的由来，
+参见埃尔德什与洛瓦兹~\cite{erdosLovasz1975}。这里给出所用形式的证明。
+
+\begin{lemma}[有限非对称局部引理]
+\label{outer:lll}
+设$\mathcal E$为有限事件族。假设在$\mathcal E$上有一个图，邻点集记为$\Gamma(E)$，
+并假设每个$E$都独立于由$\{E\}\cup\Gamma(E)$以外的事件生成的\ensuremath{\sigma}-代数。
+若一组数$z_E\in(0,1)$满足
+\begin{equation}\label{outer:lll-condition}
+ \Pp(E)\le z_E\prod_{F\in\Gamma(E)}(1-z_F)
+ \qquad(E\in\mathcal E),
+\end{equation}
+则$\Pp(\bigcap_{E\in\mathcal E}E^c)>0$。
+\end{lemma}
+
+\begin{proof}
+对$T\subseteq\mathcal E$，记$A_T=\bigcap_{F\in T}F^c$。对$|T|$作归纳，同时证明
+\begin{equation}\label{outer:conditional}
+ \Pp(A_T)>0,
+ \qquad
+ \Pp(E\mid A_T)\le z_E\quad\text{对每个 }E\notin T.
+\end{equation}
+当$T=\varnothing$时，正性是显然的，而条件概率的界由\Cref{outer:lll-condition}得到。
+设对基数更小的集合已知这些断言成立。删去任一$F\in T$，应用条件概率的界，得到
+\[
+ \Pp(A_T)=\Pp(A_{T\setminus\{F\}})
+ \bigl(1-\Pp(F\mid A_{T\setminus\{F\}})\bigr)>0.
+\]
+为证明$E\notin T$时的条件概率界，令$T_1=T\cap\Gamma(E)$和$T_2=T\setminus T_1$。
+若$T_1=\varnothing$，由独立性直接得到$\Pp(E\mid A_T)=\Pp(E)\le z_E$。否则，
+将$T_1$中的元素排序，从$A_{T_2}$开始，依次将这些事件的补事件加入条件中。
+每次作为条件的事件集的大小至多为$|T|-1$，故由归纳假设得
+\[
+ \Pp(A_{T_1}\mid A_{T_2})
+ \ge\prod_{F\in T_1}(1-z_F).
+\]
+在分子中利用与$T_2$中事件的独立性，得到
+\[
+ \Pp(E\mid A_T)
+ \le\frac{\Pp(E\mid A_{T_2})}
+             {\Pp(A_{T_1}\mid A_{T_2})}
+ \le\frac{\Pp(E)}{\prod_{F\in T_1}(1-z_F)}
+ \le z_E.
+\]
+最后一个不等式用到了\Cref{outer:lll-condition}和$T_1\subseteq\Gamma(E)$。
+归纳完成，取$T=\mathcal E$即得结论。
+\end{proof}
+
+\begin{proposition}[均衡的外层染色]
+\label{outer:coloring}
+对所有充分大的$k$，存在映射$c_*:\cL\to\{0,1\}$具有下列性质。\begin{enumerate}[label=\textup{(\roman*)}]
+\item 对每个至少有$\delta k$个轻位置的循环等差数列，
+按$c_*$给标签染色后，每个比特值都至少出现在四分之一的轻位置上。
+\item 在\Cref{count:eligible}的每个合格记录模式中，
+每个比特值都至少出现在四分之一的正则位置上。
+\end{enumerate}
+这里对$k$的阈值是绝对的。
+\end{proposition}
+
+\begin{proof}
+给每个$\beta\in\cL$赋予一个独立的均匀随机比特$\xi_\beta$。我们引入两个有限的坏事件族。
+
+为构造第一族，考虑由具有$L_0\ge\delta k$个轻位置的循环等差数列产生的每个不同的全标签词。
+记$w_{\max}$为轻标签重数的最大值。把标签相同的轻位置放在一起分组，排出轻位置的一个次序，所有选择都规定为该词的函数。
+将所得列表循环分配到$w_{\max}$行中。每组至多有$w_{\max}$个位置，故每个标签在每行中至多出现一次。
+每行的位置数至少为
+\begin{equation}\label{outer:row-size}
+ \floor{\frac{L_0}{w_{\max}}}
+ \ge\delta M-1
+\end{equation}
+因为$w_{\max}\le k/M$。对每行，令其坏事件为有某个比特值出现的位置严格少于该行位置总数的四分之一。
+这类事件总共至多有$kT_{\mathrm{glob}}$个，
+其中$T_{\mathrm{glob}}$为\Cref{count:global}中的数。
+
+对第二族，每个合格记录模式连同其离散参数$h,t$给出一个事件，其中$h_0<h\le2M$。相应的坏事件是，
+有某个比特值出现的正则位置数严格少于正则位置总数的四分之一。由合格性，所检验的标签两两不同，且个数至少为$h/2$。
+哑位置不用任何变量。尽管模式的实现涉及实参数，这两个事件族都是有限的，因为$\cL$、词长以及$h,t$的选法都是有限的。
+
+因此，每个事件$E$都检验$l(E)$个互不相同且相互独立的标签变量。若$X$为$l=l(E)$个这样的变量中取值为一的个数，则
+\[
+ \E e^{\pm(X-l/2)}=(\cosh(1/2))^l\le e^{l/8}.
+\]
+事实上，由$(2j)!\ge2^j j!$，逐项比较幂级数即得$\cosh t\le e^{t^2/2}$。
+于是对相对于$l/2$的两个方向的偏差应用马尔可夫不等式，得到
+\begin{equation}\label{outer:tail}
+ \Pp(E)
+ \le\Pp(X-l/2\le-l/4)+\Pp(X-l/2\ge l/4)
+ \le2e^{-l(E)/8}.
+\end{equation}
+无论$l$能否被四整除，尾概率中的非严格不等式都涵盖了定义坏事件时的严格不等式。
+
+赋予$E$权重$z_E=e^{-l(E)/32}$。由\Cref{count:global,outer:row-size}，
+第一族全部事件的总权重至多为
+\begin{equation}\label{outer:first-weight}
+ kT_{\mathrm{glob}}e^{-(\delta M-1)/32}=o(1).
+\end{equation}
+固定一个标签$\beta$。由\Cref{count:local}，第二族中使用$\xi_\beta$的事件的总权重至多为
+\begin{equation}\label{outer:second-weight}
+ \sum_{h_0<h\le2M}(CDh)^{6D}e^{-h/64}
+ \le\sum_{h>D^2}(CDh)^{6D}e^{-h/64}=o(1).
+\end{equation}
+为说明最后一个估计一致成立，取$C\ge1$。函数$\log(CDh)/h$在$h\ge D^2$时递减，只要$D$充分大，因而
+\[
+ \sup_{h>D^2}\frac{6D\log(CDh)}{h}
+ \le\frac{6\log(CD^3)}{D}=o(1).
+\]
+因此，对所有充分大的$k$，\Cref{outer:second-weight}中无穷和的每个加数都至多为$e^{-h/128}$。
+该级数的尾和在$D\to\infty$时趋于零。
+
+由\Cref{outer:first-weight,outer:second-weight}可知，对所有标签$\beta$一致地有
+\begin{equation}\label{outer:incident-weight}
+ \sum_{E:\,\xi_\beta\text{ 用于 }E}z_E\le\frac1{500}
+\end{equation}
+只要$k$充分大。每当两个不同事件的支集含有同一个标签变量，就在这两个事件之间连边。由于所有标签比特相互独立，
+这就给出了满足\Cref{outer:lll}要求的依赖图，也就是说，
+每个事件都独立于其全部非邻点对应的事件共同生成的\ensuremath{\sigma}-代数。
+把\Cref{outer:incident-weight}对全部$l(E)$个由$E$使用的标签求和，得到
+\[
+ \sum_{F\in\Gamma(E)}z_F\le\frac{l(E)}{500}.
+\]
+第一族有下界$l(E)\ge\delta M-1$，第二族有下界$l(E)\ge h/2>D^2/2$，
+这保证了最终有$l(E)\ge100$。特别地，$z_E<1/2$。
+由于$\log(1-z)\ge-2z$在$0\le z\le1/2$时成立，得到
+\begin{align}
+ z_E\prod_{F\in\Gamma(E)}(1-z_F)
+ &\ge\exp\!\left[-\left(\frac1{32}+\frac2{500}\right)l(E)\right]
+ \notag\\
+ &\ge2e^{-l(E)/8}\ge\Pp(E).
+ \label{outer:criterion}
+\end{align}
+对于第二个不等式，注意正差值$1/8-1/32-2/500$与$100$的乘积大于$\log2$。
+因此由\Cref{outer:lll}可选取所有标签的比特值，使所有坏事件都不发生。固定这个选择，记为$c_*$。
+对轻位置的划分中的各行，将其均衡计数相加就证明了第~\textup{(i)} 项。
+第二个事件族给出第~\textup{(ii)} 项。所有估计中用到的都是绝对常数，且估计只依赖于$k$，故阈值是绝对的。
+\end{proof}
+
+从现在起固定这样一个染色，定义它在群上的拉回为
+\begin{equation}\label{outer:pullback}
+ c_0(n)=c_*(L(n))\qquad(n\in G).
+\end{equation}

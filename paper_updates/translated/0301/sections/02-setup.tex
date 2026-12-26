@@ -1,0 +1,216 @@
+\section{循环模型及其坐标网格}
+\label{sec:setup}
+
+现在选取循环群和两种坐标划分，二染色的构造将以它们为基础。凡未注明底数的对数均为自然对数。
+在循环群上的整个构造中，$k$都是超过某个绝对阈值的整数。除非用下标明确指明，$O(\cdot)$中的隐含常数都是绝对常数，
+所有极限断言都指$k\to\infty$时的情形。特别地，构造中的阈值都不依赖于最终的颜色数$r$。
+
+令
+\begin{equation}\label{setup:parameters}
+\begin{gathered}
+ c=10^{-5},\qquad \delta=\frac1{10},\qquad \gamma=\frac1{100},\qquad
+ D=\ceil{k^{1/10}},\qquad M=\ceil{k^{1/2}},\\
+ h_0=D^2,\qquad p=k^{-1/20},\qquad H=k^{-2},\qquad
+ \eta=\frac1{1000D}.
+\end{gathered}
+\end{equation}
+我们取$k$充分大，使得$h_0<2M<k$。参数$p$将作为稍后引入扰动的概率。整数伸缩因子
+\begin{equation}\label{setup:dilation-definition}
+ \lambda=\prod_{\substack{\ell\le h_0\\ \ell\text{ 为素数}}}
+ \ell^{\floor{\log(2M)/\log\ell}}
+\end{equation}
+消去所有不超过$2M$的周期的小素因子。最小公倍数伸缩也出现在 Fox 与 Hunter~\cite{foxHunter2026}的循环群构造中。
+这里所选取的素数幂因子是为适应不断增长的维数而定的，具体见下一个引理。
+
+\begin{lemma}[短周期的伸缩]
+\label{setup:dilation}
+有$\log\lambda\le h_0\log(2M)$。若$1\le h\le2M$，
+则$h$的每个以不超过$h_0$的素数为底的素数幂因子都整除$\lambda$。
+因而，$h\mid\lambda$在$h\le h_0$时成立，且对每个整数$t$，分母
+\begin{equation}\label{setup:denominator}
+ s=\frac{h}{\gcd(h,\lambda t)}
+\end{equation}
+要么等于$1$，要么大于$h_0$。
+\end{lemma}
+
+\begin{proof}
+\Cref{setup:dilation-definition}中的每个因子至多为$2M$，而因子至多有$h_0$个。
+若$\ell^a\mid h\le2M$且$\ell\le h_0$，
+则$a\le\floor{\log(2M)/\log\ell}$。
+所以，$\ell$的幂中整除$h$的最高次幂整除$\lambda$，从而也整除$\gcd(h,\lambda t)$。
+因此，$s$的所有素因子均大于$h_0$。这就证明了各项断言，也包括$t=0$的情形，此时$s=1$。
+\end{proof}
+
+\begin{lemma}[一个初等素数界]
+\label{setup:prime}
+对所有充分大的整数$k$，存在素数$P$满足$k<P\le2k^2$。
+\end{lemma}
+
+\begin{proof}
+令$n=k^2$。对素数$\ell$，用$v_\ell(a)$表示$\ell$在正整数$a$的素因数分解中的指数。
+对$\ell$的各次幂，在阶乘中计数其倍数，得到
+\[
+ v_\ell\binom{2n}{n}
+ =\sum_{a\ge1}\left(\floor{\frac{2n}{\ell^a}}
+              -2\floor{\frac n{\ell^a}}\right)
+ \le\floor{\log_\ell(2n)},
+\]
+这是因为各个加数都是$0$或$1$，且在$\ell^a>2n$时为零。因此，
+假如$\binom{2n}{n}$的每个素因子都至多为$k$，则该二项式系数至多为$(2n)^k$。另一方面，
+中央二项式系数在全部$2n+1$个二项式系数中最大，故展开$(1+1)^{2n}$可得
+\[
+ \binom{2n}{n}\ge\frac{4^n}{2n+1}.
+\]
+对$n=k^2$，这个下界的对数为$k^2\log4-\log(2k^2+1)$，
+而$(2n)^k$的对数为$k\log(2k^2)$。对所有充分大的$k$，前者较大。因此存在素因子$P>k$。它至多为$2n$，
+因为它整除$(2n)!$。
+\end{proof}
+
+选取这样的素数$P$，令$q$为$P$的不小于$k^{ck/D}$的最小幂。由极小性得
+\begin{equation}\label{setup:q-bounds}
+ k^{ck/D}\le q\le2k^2 k^{ck/D},\qquad
+ ck\log k\le D\log q\le ck\log k+D\log(2k^2).
+\end{equation}
+这里$q$是素数幂，本身未必是素数。由于$h_0<k<P$对充分大的$k$成立，
+由\Cref{setup:dilation-definition}可知$\gcd(\lambda,q)=1$。其余尺度定义如下。
+\begin{equation}\label{setup:mesh-parameters}
+ H_x=\frac H\lambda,\qquad \alpha=q^{-(D+1)}.
+\end{equation}
+下面用到的参数估计包括
+\begin{equation}\label{setup:orders}
+ D=O(k^{1/10}),\quad M=O(k^{1/2}),\quad
+ \log\lambda=O(k^{1/5}\log k),\quad
+ \log q=O(k^{9/10}\log k).
+\end{equation}
+这些估计可由\Cref{setup:parameters,setup:dilation,setup:q-bounds}直接推出。
+
+记$N=q^D$及$G=\Z/N\Z$。我们希望得到$G$的一种二染色，使得不存在下列形式的单色等差数列。
+\begin{equation}\label{setup:cyclic}
+ n_j=n_0+jd\quad(0\le j<k),\qquad n_0,d\in G,\qquad d\ne0.
+\end{equation}
+这个素数幂阶循环群的每个非零元的阶都至少为$P>k$，故上面列出的$k$项互不相同。
+在周长为一且配备通常距离的圆周$\T=\R/\Z$上，采用下列同态。
+\begin{equation}\label{setup:coordinates}
+ x_i(n)=\frac n{q^i}\pmod1,\qquad
+ y_i(n)=\lambda x_i(n)\qquad(1\le i\le D).
+\end{equation}
+它们在$G$上良定义，因为$q^i\mid N$。
+记$x(n)=(x_i(n))_{i=1}^D$及$y(n)=(y_i(n))_{i=1}^D$，并固定其代表元
+\[
+ \hat x(n)\in[0,1)^D,\qquad \tilde y(n)\in[-1/2,1/2)^D.
+\]
+第一组坐标将用来区分模某个有理返回周期的各个剩余类。第二组坐标中的伸缩消去了周期至多为$h_0$的有理运动。
+利用选取这组代表元时所用的切点附近的网格，我们就能在这种情形下证明存在全局仿射提升。
+第二组代表元的切点为圆周上的点$1/2=-1/2$。到该点的距离函数为
+\begin{equation}\label{setup:cut-distance}
+ \rho(Y)=\dist_{\T}(Y,1/2).
+\end{equation}
+因此$0\le\rho\le1/2$，且$\rho$为$1$-利普希茨函数。
+
+第一种划分记为$U$，由下列区间组成。
+\[
+ [aH_x,(a+1)H_x),\qquad 0\le a<k^2\lambda.
+\]
+这些区间恰好划分$[0,1)$，因为$H_x^{-1}=k^2\lambda$是整数。第二种划分在其切点附近更细。
+正尺度$\alpha$使这个网格保持有限。在\Cref{dichotomy:main}的短周期论证中，
+我们会将所选的这一尺度与离散的步长格作比较。令
+\begin{equation}\label{mesh:definition}
+ R=\log\left(1+\frac1{2\alpha}\right),\qquad
+ m=\ceil{k^2R},\qquad
+ a_\ell=\alpha\bigl(e^{\ell R/m}-1\bigr)\quad(0\le\ell\le m).
+\end{equation}
+用$V$表示$[-1/2,1/2)$的如下区间划分。
+\begin{equation}\label{mesh:intervals}
+ [-1/2+a_\ell,-1/2+a_{\ell+1}),\qquad
+ [1/2-a_{\ell+1},1/2-a_\ell)
+ \quad(0\le\ell<m).
+\end{equation}
+由于$a_0=0$且$a_m=1/2$，这$2m$个区间构成代表元区间的一个划分。零归入其右侧的区间，
+切点归入以$-1/2$为起点的区间。我们也用这些区间表示它们在$\T$中的像。区间的闭包和邻域都在圆周上取，$|I|$表示弧长。
+
+对圆周上的一个点，$U(X)$或$V(Y)$表示按上述半开区间约定得到的单个区间标签。全标签空间及标签映射为
+\begin{equation}\label{setup:labels}
+ \begin{split}
+ \cL&=U^D\times V^D,\\
+ L(X,Y)&=\bigl((U(X_i))_{i=1}^D,(V(Y_i))_{i=1}^D\bigr),\\
+ L(n)&=L(x(n),y(n)).
+ \end{split}
+\end{equation}
+特别地，给定一个标签就确定了每个区间本身，包括它在圆周上的位置。
+
+\Needspace{3\baselineskip} \begin{lemma}[自适应网格的宽度]
+\label{mesh:width}
+对每个$I\in V$和每个$Y\in\overline I$，均有
+\begin{equation}\label{mesh:width-bounds}
+ \frac14H\bigl(\rho(Y)+\alpha\bigr)
+ \le |I|\le2H\bigl(\rho(Y)+\alpha\bigr)\le2H.
+\end{equation}
+此外，$|V|=2m=O(k^3\log k)$。
+\end{lemma}
+
+\begin{proof}
+当$k$充分大时，$\alpha\le1/4$且$R\ge1$。若$\theta=R/m$，
+由估计$k^2R\le m\le k^2R+1\le2k^2R$得$H/2\le\theta\le H$。
+任取一个指标$\ell$。对\Cref{mesh:intervals}中以此为指标的两个区间中的任一个，
+量$\rho(Y)+\alpha$在其闭包上的取值介于$b=\alpha e^{\ell\theta}$与$be^\theta$之间，
+而$|I|=b(e^\theta-1)$。因此
+\[
+ 1-e^{-\theta}\le\frac{|I|}{\rho(Y)+\alpha}\le e^\theta-1.
+\]
+对$0\le\theta\le1$，最左边的式子以$\theta/2$为下界，最右边的式子以$2\theta$为上界。
+这就证明了\Cref{mesh:width-bounds}中的前两个不等式，
+最后一个不等式由$\rho(Y)+\alpha\le3/4<1$得到。最后，有
+\[
+ R\le(D+1)\log q=O(k\log k)
+\]
+这是由\Cref{setup:q-bounds}得到的，故$2m\le2k^2R+2=O(k^3\log k)$。
+\end{proof}
+
+\begin{lemma}[一致邻域]
+\label{mesh:neighbors}
+对$I\in V$，令$w=|I|$，并令
+\[
+ N(I)=\{Y\in\T:\dist_{\T}(Y,\overline I)\le w\}.
+\]
+对每个$J\in V$，若其闭包与$N(I)$相交，则$|J|\ge w/16$。弧$N(I)$包含的网格端点至多有$49$个。
+\end{lemma}
+
+\begin{proof}
+固定$Y_0\in\overline I$并令$r_0=\rho(Y_0)+\alpha$。
+任意$Y\in N(I)$与该定点的圆周距离都至多为$2w$。以$Y_0$为参照点，
+利用\Cref{mesh:width}和$\rho$的利普希茨性质，得
+\[
+ \rho(Y)+\alpha\ge r_0-2w\ge(1-4H)r_0\ge r_0/2,
+\]
+其中最后一个不等式在$H\le1/8$时成立。在$\overline J\cap N(I)$中的一点应用宽度的下界便得
+\[
+ |J|\ge\frac18Hr_0\ge\frac{w}{16}.
+\]
+弧$N(I)$的长度为$3w<1$。按弧上的线性次序，相邻网格端点之间夹着一个完整的网格区间，由刚证明的断言，
+其长度至少为$w/16$。若有$b$个这样的端点，则$(b-1)w/16\le3w$，故$b\le49$。
+\end{proof}
+
+为在旋转坐标中作局部计数，我们忽略距切点小于$\eta$处的细网格。将截断输出定义为
+\begin{equation}\label{mesh:truncation-definition}
+ V_\eta(Y)=
+ \begin{cases}
+ V(Y),&\rho(Y)\ge\eta,\\
+ *,&\rho(Y)<\eta,
+ \end{cases}
+\end{equation}
+其中$*$是一个与所有区间标签都不同的符号。特别地，恰好达到阈值时输出实际的区间标签。
+
+\begin{lemma}[截断后的局部复杂度]
+\label{mesh:truncated}
+在每段长度至多为$4H$的圆弧上，输出$V_\eta$在至多$16004D$个分点之间分段为常值。它在分点处的取值也已确定，
+且可以与两侧的值都不相等。
+\end{lemma}
+
+\begin{proof}
+圆弧上满足$\rho\ge\eta$的部分至多有两个连通分支。在同一分支内，相邻网格端点的间距至少为$H\eta/4$，
+这是在中间的网格区间的任一端点处应用\Cref{mesh:width}得到的。因此，
+这些分支内的网格端点总数至多为$4H/(H\eta/4)+2=16/\eta+2$。
+再加上至多两个满足$\rho=\eta$的阈值点。在$\{\rho<\eta\}$内部，输出为常值，故不再需要其他端点。
+这样就得到至多$16/\eta+4=16000D+4\le16004D$个分点。在各个分点处，对$V$采用半开区间约定，
+并使用\Cref{mesh:truncation-definition}中的非严格不等式。这也涵盖了网格端点与阈值点重合的情形。
+\end{proof}

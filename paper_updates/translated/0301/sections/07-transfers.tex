@@ -1,0 +1,179 @@
+\section{整数区间与两种增长方式}
+\label{sec:transfers}
+
+循环群上的染色可以通过确定性的乘积构造来扩展。关键的数位是公差从低位算起第一个非零位。除以相应的底数幂时不会引入进位。
+关于埃尔德什与图兰~\cite[第~263 页]{erdosTuran1936}的相关数位构造以及最低非零位的论证，
+可参见 Fox 与 Hunter~\cite[第~2 节]{foxHunter2026}的回顾。
+我们直接证明这里所需的任意进制的乘积结论。
+
+\begin{proposition}[数位乘积]
+\label{transfer:product}
+设$N,k\ge2$为整数。假定有一种染色$C:\Z/N\Z\to\{0,1\}$，
+使得不存在单色等差数列$a,a+d,\ldots,a+(k-1)d$满足$d\ne0$（在$\Z/N\Z$中）。
+那么对每个正整数$m$，都有
+\[
+ W_{2^m}(k)>N^m.
+\]
+因此，$W_r(k)>N^{\lfloor\log_2r\rfloor}$对每个整数$r\ge2$成立。
+\end{proposition}
+
+\begin{proof}
+对$0\le n<N^m$，将其按$N$进制展开为
+\[
+ n=\sum_{i=0}^{m-1}n_iN^i,\qquad 0\le n_i<N,
+\]
+并赋予它颜色
+\[
+ \bigl(C(n_0),\ldots,C(n_{m-1})\bigr)\in\{0,1\}^m.
+\]
+这里及下文都把一个数位与它模底数的剩余类等同起来。
+假设$a,a+d,\ldots,a+(k-1)d$是这个区间中的一个单色等差数列，其中$d>0$。由于$k\ge2$，
+有$d<N^m$。因此，存在最大的整数$i\in\{0,\ldots,m-1\}$使得$N^i\mid d$。
+令$e=d/N^i$，则$N\nmid e$。对每个$j\in\{0,\ldots,k-1\}$，精确的恒等式
+\begin{equation}
+ \left\lfloor\frac{a+jd}{N^i}\right\rfloor
+ =\left\lfloor\frac a{N^i}\right\rfloor+je
+ \label{transfer:division}
+\end{equation}
+成立，因为$je$是整数。将式~\eqref{transfer:division}模$N$约化可知，
+第$i$位上的数字构成一个循环等差数列，其公差$e\pmod N$非零。若颜色元组全都相同，则$C$在该数列上取常值，矛盾。
+
+现在平移一个单位，即得到$[N^m]$的一种染色，使用$2^m$种颜色且没有单色$k$项等差数列。这就证明了第一项断言。
+为证第二项，取$m=\lfloor\log_2r\rfloor\ge1$，将至多$2^m\le r$个颜色元组嵌入$[r]$。
+\end{proof}
+
+特别地，取$m=1$，就是把循环群上的染色限制在一个长度为$N$的普通区间上。无论有多少个数位，乘积构造在每个数位上都使用同一个固定的染色$C$。
+
+\begin{proof}[定理~\ref{main:intro}的证明] 由定理~\ref{perturb:cyclic}，
+对每个超过某个绝对阈值的整数$k$，存在这样的循环群染色，且有
+\[
+ N=q^D\ge k^{ck},\qquad c=10^{-5}.
+\]
+由命题~\ref{transfer:product}，对所有整数$r\ge2$同时有
+\[
+ W_r(k)>N^{\lfloor\log_2r\rfloor}
+ \ge k^{ck\lfloor\log_2r\rfloor}.
+\]
+这里对$k$的阈值在引入$r$之前就已固定，因而它是绝对的，且对颜色数一致。
+\end{proof}
+
+\subsection{随颜色数的增长}
+
+固定等差数列的长度时，另一种构造给出一个有用的界，其阈值与长度无关。这个构造记录每个数位所在的一个粗区间，使中点关系逐坐标成立，
+同时记录范数平方，以排除非常值的中点构形。这就是贝伦德~\cite{behrend1946}的数位与球面的几何方法，
+这里用它将整个区间划分成不含相应等差数列的各个色类。
+
+\begin{theorem}
+\label{transfer:large-r}
+对任意一对整数$r\ge256$和$k\ge3$，有
+\[
+ W_r(k)>\exp\!\left(\frac{(\log r)^2}{64\log2}\right).
+\]
+\end{theorem}
+
+\begin{proof}
+设
+\[
+ b=\lfloor r^{1/4}\rfloor,\qquad
+ s=\left\lfloor\frac{\log r}{4\log2}\right\rfloor.
+\]
+两者都为正，且$b\ge2$。将数字集$\{0,\ldots,b-1\}$分成
+\[
+ H_0=\{0,\ldots,\lceil b/2\rceil-1\},\qquad
+ H_1=\{\lceil b/2\rceil,\ldots,b-1\},
+\]
+并用$h(u)\in\{0,1\}$记录$u$所在的那一半。
+整数$0\le n<b^s$有唯一的数字向量$x=(x_0,\ldots,x_{s-1})$，
+使得$n=\sum_{i=0}^{s-1}x_i b^i$。给它赋予颜色
+\begin{equation}
+ \left(h(x_0),\ldots,h(x_{s-1}),\ \sum_{i=0}^{s-1}x_i^2\right).
+ \label{transfer:norm-color}
+\end{equation}
+这样的颜色至多有$2^s(1+s(b-1)^2)\le2^s(1+sb^2)$种。对每个整数$s\ge1$，
+都有$s+1\le2^s$，而$2^s\le r^{1/4}$且$b^2\le r^{1/2}$。因此
+\begin{equation}
+ 2^s(1+sb^2)
+ \le r^{1/4}(s+1)r^{1/2}
+ \le r.
+ \label{transfer:color-count}
+\end{equation}
+
+下面证明这个染色不含非常值的单色三项等差数列。设三个等间距的整数的数字向量为$x,y,z$，且这三个整数的颜色相同。它们的中点关系为
+\begin{equation}
+ \sum_{i=0}^{s-1}(x_i-2y_i+z_i)b^i=0.
+ \label{transfer:midpoint}
+\end{equation}
+对每个$i$，三个数字$x_i,y_i,z_i$都在同一半中，即同属$H_0$或同属$H_1$。
+每一半的直径都至多为$\lceil b/2\rceil-1$，故
+\[
+ |x_i-2y_i+z_i|
+ \le2(\lceil b/2\rceil-1)
+ =\begin{cases}
+ b-2,&\text{若 $b$ 为偶数},\\
+ b-1,&\text{若 $b$ 为奇数}.
+ \end{cases}
+\]
+特别地，这个绝对值严格小于$b$。将式~\eqref{transfer:midpoint}模$b$约化，可知其零次项系数必须为零，
+因为它能被$b$整除且绝对值小于$b$。除以$b$再重复这一论证，可得$x_i-2y_i+z_i=0$对每个$i$成立。
+因此，$x+z=2y$在$\R^s$中成立。
+又由式~\eqref{transfer:norm-color}中的末项相等得$\norm{x}_2^2=\norm{y}_2^2=\norm{z}_2^2$，
+故
+\[
+ \norm{x-z}_2^2
+ =2\norm{x}_2^2+2\norm{z}_2^2-4\norm{y}_2^2=0.
+\]
+于是$x=y=z$，所以原来的三个整数相等。这样就排除了公差为正、长度为$k\ge3$的每个单色等差数列，
+因为它的前三项就会构成一个被禁止的三元组。将区间平移一个单位并利用式~\eqref{transfer:color-count}，
+得到$W_r(k)>b^s$。
+
+最后，令$L=\log r\ge8\log2$。由于$\lfloor u\rfloor\ge u/2$在$u\ge1$时成立，由参数的选取有
+\[
+ s\ge\frac{L}{8\log2},\qquad
+ \log b\ge\frac L4-\log2\ge\frac L8.
+\]
+因此$\log(b^s)\ge L^2/(64\log2)$，这就对每个$r\ge256$证明了所述的界，与$k\ge3$无关。
+\end{proof}
+
+\subsection{一致增长结论}
+
+\begin{corollary}
+\label{transfer:limits}
+以下两个下确界中的参数都取整数，则有
+\[
+ \lim_{k\to\infty}
+ \inf_{\substack{r\in\Z\\r\ge2}}
+ \frac{\log W_r(k)}{k\log r}=\infty,
+ \qquad
+ \lim_{r\to\infty}
+ \inf_{\substack{k\in\Z\\k\ge3}}
+ \frac{\log W_r(k)}{\log r}=\infty.
+\]
+特别地，$W_r(k)^{1/k}\to\infty$对每个固定的整数$r\ge2$成立，
+且$W_r(k)/r^A\to\infty$在$r\to\infty$时成立，这里可任意固定整数$k\ge3$和实数$A>0$。
+\end{corollary}
+
+\begin{proof}
+对$r\ge2$，由不等式$\lfloor\log_2r\rfloor\ge(\log r)/(2\log2)$和定理~\ref{main:intro}，
+对所有$k\ge K_0$都有
+\[
+ \inf_{\substack{r\in\Z\\r\ge2}}
+ \frac{\log W_r(k)}{k\log r}
+ \ge\frac{c}{2\log2}\log k.
+\]
+由定理~\ref{transfer:large-r}，对所有$r\ge256$都有
+\[
+ \inf_{\substack{k\in\Z\\k\ge3}}
+ \frac{\log W_r(k)}{\log r}
+ \ge\frac{\log r}{64\log2}.
+\]
+两个右端都趋于无穷大。对固定的$r\ge2$，
+定理~\ref{main:intro}还给出$W_r(k)^{1/k}>k^{c\lfloor\log_2r\rfloor}\to\infty$。
+对固定的$A>0$，由定理~\ref{transfer:large-r}得
+\[
+ \log\frac{W_r(k)}{r^A}
+ >\frac{(\log r)^2}{64\log2}-A\log r\longrightarrow\infty,
+\]
+且对所有整数$k\ge3$一致成立。
+\end{proof}
+
+这些参数限制是必要的。精确值$W_1(k)=k$、$W_r(1)=1$和$W_r(2)=r+1$将与有限性一起在附录~\ref{sec:upper}中证明。
