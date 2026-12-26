@@ -67,6 +67,25 @@
 \date{2026 年 9 月 23 日}
 \postdisplaypenalty=9500
 
+% 仅适用于 xeCJK 3.11.0。TikZ 对齐分组结束时可能没有保存相应的段落号。
+\ExplSyntaxOn
+\cs_if_exist:NT \__xeCJK_boundary_par_carry:
+  {
+    \tl_if_in:cnT { ver@xeCJK.sty } { 3.11.0 }
+      {
+        \cs_new_eq:NN \mathzh_saved_par_carry: \__xeCJK_boundary_par_carry:
+        \AtBeginEnvironment{tikzpicture}
+          {
+            \cs_set_protected:Npn \__xeCJK_boundary_par_carry:
+              {
+                \tl_if_exist:cT
+                  { g__xeCJK_boundary_par_level_ \int_eval:n { \tex_currentgrouplevel:D + 1 } _tl }
+                  { \mathzh_saved_par_carry: }
+              }
+          }
+      }
+  }
+\ExplSyntaxOff
 \begin{document}
 \maketitle
 \begin{abstract}
