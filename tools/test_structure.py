@@ -1388,6 +1388,35 @@ class Subsphere(unittest.TestCase):
                 compare(en, zh.replace(part, "误"))
 
 
+class Crossing(unittest.TestCase):
+    def test_local_order(self):
+        from structure import crossing_paper as compare
+        a = r"\[1, e\text{ precedes }f,\quad-1, f\text{ precedes }e.\]"
+        b = a.replace(" precedes ", " 先于 ")
+        compare("sample", a, b)
+        for x,y in (("先于","晚于"), ("-1","1"), ("f","g")):
+            with self.assertRaises(ValueError):
+                compare("sample", a, b.replace(x,y))
+
+    def test_caption_and_spoke(self):
+        from structure import crossing_paper as compare
+        a = r"\begin{tikzpicture}\draw[->](1,2)--(0,3);\node at (0,0) {left shift};\end{tikzpicture}\caption{At $u_4$}"
+        b = a.replace("left shift","左移").replace("At ","位于 ")
+        compare("figure", a, b)
+        for x,y in (("左","右"), ("(0,3)","(0,4)"), ("->","<-"), ("u_4","u_5")):
+            with self.assertRaises(ValueError):
+                compare("figure", a, b.replace(x,y))
+
+    def test_citation_order(self):
+        from structure import crossing_paper as compare
+        a = r"\cite[Section~4]{BipartiteCompanion} and \cite{Tutte1970}"
+        b = r"\cite[第~4 节]{BipartiteCompanion} 和 \cite{Tutte1970}"
+        compare("sample", a, b)
+        for x,y in (("4","5"), ("第~4 节","定理~4"), ("Tutte1970","Guy1960")):
+            with self.assertRaises(ValueError):
+                compare("sample", a, b.replace(x,y))
+
+
 class Hindman(unittest.TestCase):
     def test_weights(self):
         from structure import hindman_paper as compare

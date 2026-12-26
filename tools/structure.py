@@ -1844,6 +1844,73 @@ def permanence_words(s):
     return s
 
 
+def crossing_words(s):
+    """0306. Qualifiers, the local ordering, the two diagrams and the two-page drawing."""
+    for src, tr in (
+            (r"\text{ precedes }", r"\text{ 先于 }"),
+            (r"\text{ points out of }w", r"\text{ 从 }w\text{ 出发}"),
+            (r"\text{ points into }", r"\text{ 指向 }"),
+            (r"w\text{ an endpoint}\\\text{of both }e,f", r"w\text{ 为 }e,f\\\text{的公共端点}"),
+            (r"\text{ incident with }", r"\text{ 关联于 }"),
+            (r"\text{if }", r"\text{若 }"),
+            (r"\text{for every }", r"\text{对每个 }"),
+            (r"\text{otherwise}", r"\text{其余情形}"),
+            (r"\text{as a polynomial in }u,v", r"\text{视为关于 }u,v\text{ 的多项式}"),
+            # Keep C and E clear of the disk boundary; the chords do not move.
+            (r"\node[below right] at (.57,0) {$C$}", r"\node[below right] at (.88,0) {$C$}"),
+            (r"\node[above right] at (0,.62) {$E$}", r"\node[above right] at (0,.85) {$E$}"),
+            (r"{right shift}", r"{右移}"),
+            (r"{left shift}", r"{左移}"),
+            (r"{same spoke}", r"{同一辐条}"),
+            (r"{average: $", r"{平均值为 $"),
+            (r"{factor out\\", r"{提出因子\\"),
+            (r"{delete nodes\\", r"{删去节点\\"),
+            (r"{First page: $", r"{第一页取 $"),
+            (r"{Second page: $", r"{第二页取 $"),
+            (r"$ crossings}", r"$ 个交叉点}"),
+            (r"\cite[Appendix~A]", r"\cite[附录~A]"),
+            (r"\cite[Lemma~3.1]", r"\cite[引理~3.1]"),
+            (r"\cite[Sections~2--3]", r"\cite[第~2--3 节]"),
+            (r"\cite[Section~3]", r"\cite[第~3 节]"),
+            (r"\cite[Section~4]", r"\cite[第~4 节]"),
+            (r"\cite[Section~5.1]", r"\cite[第~5.1 节]"),
+            (r"\cite[Theorems~1--3]", r"\cite[定理~1--3]"),
+            (r"\cite[Theorem~1]", r"\cite[定理~1]"),
+            (r"\cite[Theorem~4]", r"\cite[定理~4]")):
+        s = s.replace(src, tr)
+    return s
+
+
+def crossing_paper(name, src, tr):
+    """Keep full formula, theorem, reference and diagram sequences within each block."""
+    from limit_cycles import events
+    a, b = crossing_words(src), tr
+    if name == "main.tex":
+        def body(s):
+            start = s.index(r"\begin{abstract}")
+            front = s[start:s.index(r"\end{abstract}", start)]
+            end = s.rindex(r"\end{proof}") + len(r"\end{proof}")
+            return front + "\n\n" + s[s.index(r"\section{", start):end]
+        a, b = body(a), body(b)
+    if [tokens(x) for x in TIKZ.findall(a)] != [tokens(x) for x in TIKZ.findall(b)]:
+        raise ValueError("crossing diagram differs")
+    left, right = paragraphs(a), paragraphs(b)
+    if [events(x) for x in left] != [events(x) for x in right]:
+        raise ValueError("crossing paragraph events differ")
+    for mark in (r"\emph{", r"\caption{", r"\appendix", r"\footnote{"):
+        if [x.count(mark) for x in left] != [x.count(mark) for x in right]:
+            raise ValueError("crossing prose structure differs")
+    # The English driver declares its title, author and date after the document
+    # starts. Match all three with the ctexart preamble using the usual checks.
+    if name == "main.tex":
+        head = ("\\title{The crossing number of complete graphs}\n"
+                "\\author{OpenAI}\n\\date{September 23, 2026}\n")
+        if src.count(MARKER + "\n" + head) != 1:
+            raise ValueError("crossing title block differs")
+        src = src.replace(MARKER + "\n" + head, head + MARKER + "\n")
+    return crossing_words(src)
+
+
 def hindman_words(s):
     """0305. Translate the prose in the proof map, formulas and locators."""
     for src, tr in (
@@ -3856,6 +3923,12 @@ def compare(original, translated, *, pending=()):
         if name == entry and sibling_bib in main_source:
             a = a.replace(sibling_bib, r"\input{references}")
         b, bh = read(translated / target)
+        if ({"figures/local-pairing.tex", "figures/interpolation.tex", "figures/two-page.tex"}
+                <= en and name.endswith(".tex")):
+            try:
+                a = crossing_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if ({"sections/03_arithmetic.tex", "sections/08_alignment.tex"} <= en and name in en):
             try:
                 a = hindman_paper(name, a, b)

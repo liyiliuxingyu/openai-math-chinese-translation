@@ -1,0 +1,821 @@
+\PassOptionsToPackage{dvipsnames}{xcolor}
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{needspace,float,flafter}
+\let\jobdescription\description
+\let\endjobdescription\enddescription
+\usepackage{enumitem}
+\let\description\jobdescription
+\let\enddescription\endjobdescription
+\usepackage{booktabs,longtable,array,graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,positioning,fit,calc,matrix,patterns,decorations.pathreplacing,shapes.geometric}
+\usepackage{xcolor}
+\usepackage[unicode,bookmarksopen=true,bookmarksopenlevel=1,bookmarksnumbered=true,hypertexnames=false,colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[figure,table]{hypcap}
+\hypersetup{pdftitle={完全图的交叉数},pdfauthor={OpenAI},pdflang={zh-CN},pdfsubject={哈拉里--希尔猜想}}
+\renewcommand{\proofname}{证明}
+\urlstyle{same}
+\raggedbottom
+\allowdisplaybreaks[1]
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{4em}
+\setlist[enumerate]{itemsep=3pt,topsep=5pt}
+\setlist[itemize]{itemsep=3pt,topsep=5pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\usepackage[section]{placeins}
+\hypersetup{pdfkeywords={完全图，交叉数，圈配对，多项式插值，双页画法}}
+\hypersetup{bookmarksdepth=2}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\numberwithin{equation}{section}
+\newcommand{\R}{\mathbb R}
+\newcommand{\crn}{\operatorname{cr}}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\SSS}{\mathcal S}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\ee}{\mathbf e}
+\usepackage{needspace,etoolbox}
+\makeatletter
+\def\statementspace{%
+  \if@nobreak\else\par\Needspace{4\baselineskip}\fi}
+\makeatother
+\BeforeBeginEnvironment{theorem}{\statementspace}
+\BeforeBeginEnvironment{lemma}{\statementspace}
+\BeforeBeginEnvironment{proposition}{\statementspace}
+\BeforeBeginEnvironment{corollary}{\statementspace}
+\BeforeBeginEnvironment{remark}{\statementspace}
+\setlist{leftmargin=*,itemsep=3pt,topsep=5pt}
+\renewcommand{\refname}{参考文献}
+\setlength{\emergencystretch}{5em}
+\setcounter{tocdepth}{2}
+\title{完全图的交叉数}
+\author{OpenAI}
+\date{2026 年 9 月 23 日}
+\postdisplaypenalty=9500
+
+% 仅适用于 xeCJK 3.11.0。TikZ 对齐分组结束时可能没有保存相应的段落号。
+\ExplSyntaxOn
+\cs_if_exist:NT \__xeCJK_boundary_par_carry:
+  {
+    \tl_if_in:cnT { ver@xeCJK.sty } { 3.11.0 }
+      {
+        \cs_new_eq:NN \mathzh_saved_par_carry: \__xeCJK_boundary_par_carry:
+        \AtBeginEnvironment{tikzpicture}
+          {
+            \cs_set_protected:Npn \__xeCJK_boundary_par_carry:
+              {
+                \tl_if_exist:cT
+                  { g__xeCJK_boundary_par_level_ \int_eval:n { \tex_currentgrouplevel:D + 1 } _tl }
+                  { \mathzh_saved_par_carry: }
+              }
+          }
+      }
+  }
+\ExplSyntaxOff
+\begin{document}
+\maketitle
+\begin{abstract}
+我们证明哈拉里--希尔猜想。对每个正整数 $n$，完全图 $K_n$ 的普通交叉数为
+\[
+ \frac14\left\lfloor\frac n2\right\rfloor
+ \left\lfloor\frac{n-1}{2}\right\rfloor
+ \left\lfloor\frac{n-2}{2}\right\rfloor
+ \left\lfloor\frac{n-3}{2}\right\rfloor.
+\]
+\end{abstract}
+\tableofcontents
+\clearpage
+
+\section{引言}
+
+有限简单图的一种普通平面画法把各顶点置于互不相同的点上，并用内部避开所有顶点的简单连续弧表示各条边。
+边的内部仅在有限多个真正的二重交叉点处相交，没有相切、重叠或三重交叉。
+用 \(c(D)\) 表示画法 \(D\) 中交叉点的数目，两条边多次相交时逐次计数。
+普通交叉数为
+\[
+\crn(G)=\min_D c(D).
+\]
+对顶点的位置和边的走向都不作限制。
+完全图 $K_n$ 的 $n$ 个顶点中，每一对顶点之间都有一条边。
+
+其他交叉参数对每一对相交的边只计一次，或只计交叉奇数次的边对。
+这些计数目标与逐个计数交叉点有所区别，限制相邻边的交叉对它们的影响也不尽相同~\cite{PachToth2000,FulekEtAl2012}。
+本文始终采用普通的逐点计数约定。
+
+给出一个具体画法就得到了交叉数的一个上界。
+哈拉里--希尔问题问，是否有画法能够改进某个经典构造。
+Harary 和 Hill~\cite[第~3 节]{HararyHill1963} 描述了 Hill 的构造，并提出了关于完全图交叉数公式的猜想。
+他们将首个公开发表的上界归于 Guy 在 1960 年发表的短文~\cite{Guy1960}，同时提到了几项独立的发现。
+他们在表述中已经明确区分了曲线边画法与直线边画法。
+
+关于下界的研究沿着求解小规模情形的精确值、给出渐近估计及分析受限画法等方向发展。
+Pan 和 Richter 的计算机辅助证明给出了 $\crn(K_{11})=100$，进而得到 $\crn(K_{12})=150$~\cite{PanRichter2007}。
+Aichholzer 随后报告了 $\crn(K_{13})=225$ 的一个计算机辅助证明，由此推出 $\crn(K_{14})=315$~\cite{Aichholzer2021}。
+对一般的阶数，de Klerk、Maharry、Pasechnik、Richter 和 Salazar 用半正定方法得到了至少为 $0.83$ 的渐近比值，这里取的是交叉数与猜想值之比~\cite{deKlerkEtAl2006}。
+Balogh、Lidick\'y 和 Salazar 后来证明这个比值的极限大于 $0.98559895$~\cite[定理~1]{BaloghLidickySalazar2019}。
+他们运用 Razborov 的旗代数~\cite{Razborov2007}，限制了小型旋转系统在一个大型画法中共同出现的方式，这些旋转系统记录了各顶点处边的循环次序。
+
+双页画法把所有顶点置于一条直线上，将每条边置于以这条直线为界的两个半平面之一。
+双页构造也达到了 Hill 的上界。{\'A}brego、Aichholzer、Fern\'andez-Merchant、Ramos 和 Salazar 将几何中的边计数推广到拓扑情形，由此证明了双页画法的精确最优值~\cite{AbregoEtAl2013}。
+他们后来给出的可剥性判据固定一个区域及一个有序顶点集。
+任取其中一个至少含两个顶点的连续子序列，删去所选顶点中在该子序列之外的顶点后，子序列的两个端点必须位于包含原固定区域的区域的边界上。
+只要能依次剥去至少 $n/2$ 个顶点，就足以得到猜想中的下界。
+这个判据将双页画法、柱面画法和 $x$-有界画法统一起来。
+在柱面画法中，顶点位于两个同心圆上，没有边穿过这两个圆。
+在后一类画法中，每条边始终位于过其两个端点的两条竖直线之间~\cite{AbregoEtAl2014Shellable}。
+对于球面上处于一般位置、用最短测地弧连接的顶点，Streltsova 和 Wagner 证明了这个界~\cite[定理~4]{StreltsovaWagner2025}。
+这些结果都是在画法受到一定限制时建立下界的。
+Hebbar 和 Mangam 通过计算依次构造的一系列画法中的交叉次数，也声称得到了完全图和完全二部图的两个公式~\cite[定理~1--3]{HebbarMangam2018}。
+对指定画法计算交叉次数给出的是上界，确定所有画法中的最小值还需要一个下界论证。
+对不加限制的普通画法，我们证明下列公式。
+
+\begin{theorem}
+\label{thm:main}
+对每个整数 \(n\ge3\)，
+\[
+\crn(K_n)=Z(n):=
+\frac14\left\lfloor\frac n2\right\rfloor
+\left\lfloor\frac{n-1}2\right\rfloor
+\left\lfloor\frac{n-2}2\right\rfloor
+\left\lfloor\frac{n-3}2\right\rfloor.
+\]
+\end{theorem}
+
+于是定理~\ref{thm:main} 肯定地解决了哈拉里--希尔猜想。\(n=1,2\) 时存在没有交叉的画法，上述取整式的乘积也等于零。
+按奇偶性分别写出这个值，即为
+\begin{equation}\label{eq:parity}
+Z(2s+1)=\binom{s}{2}^{\!2},
+\qquad
+Z(2s)=\frac{s(s-1)^2(s-2)}4.
+\end{equation}
+
+我们利用画法的代数信息来得到下界，无须限制边的走向。
+Tutte 建立了交叉数的代数理论~\cite{Tutte1970}。
+Woodall 的循环序图利用关联边的次序以及这些次序之间的距离，给出完全二部图画法中交叉次数的界~\cite[第~2--3 节]{Woodall1993}。
+这里用带符号的交数保留每次交叉的定向信息。
+这些交数与局部次序一起给出一个经修正的双线性配对，它在每一对圈上都为零。
+多项式插值再将这个恒等式转化为交叉次数的下界。
+
+在奇数情形 $n=2s+1$ 下，给每个顶点选取一个实数标号，各标号互异。
+我们使用四个变量的多项式，变量代表两条边的端点。
+每个多项式关于任一条边的两个端点都对称，且关于每个变量的次数都至多为 $s-2$。
+这个空间的维数为 $Z(2s+1)$。
+对带符号交叉次数非零的每个独立边的有序对，求这些多项式在该点的值。
+核心任务是证明这些值决定了多项式。
+
+配套的二部图论文构造了适用于奇数个节点的次序检测器~\cite[第~4 节]{BipartiteCompanion}。
+这里用经典的拉格朗日权重~\cite[第~2--3 节]{BerrutTrefethen2004} 构造一个适用于偶数个节点的检测器，从圈恒等式中恢复各顶点处的局部信息。
+它迫使求值映射的核中的多项式在不同边的端点重合时为零。
+由此得到的差因子可以除去，所得多项式仍在核中且保持端点对称性。
+反复进行这一步将使次数无限下降，所以核为零。
+
+第二次应用圈恒等式，这次乘上端点间全部六个差的乘积，便可说明求值映射的像是全迷向的，即在一个非退化的对称对角型下，任意两个像向量的配对都为零。
+由标准的正交补维数公式，这个像的维数至多为其坐标数的一半。
+支撑中的每个无序边对都需要一次交叉，由此得到奇数情形的下界。
+删去顶点就得到偶数情形。
+所需的几何与代数结论均在本文中给出证明，检测器适用于任意互异实节点的任意次序。
+
+下界不依赖于二部图的交叉数公式。
+第~\ref{sec:cycles} 节建立几何恒等式，第~\ref{sec:interpolation} 节和第~\ref{sec:lower} 节证明下界，第~\ref{sec:upper} 节给出达到下界的构造。
+附录~\ref{sec:normalization} 给出从连续弧画法出发的化归。
+
+\section{圈的带符号交数}
+\label{sec:cycles}
+
+我们的第一个目标是建立一个恒等式，将边内部的交叉与各顶点处边的循环次序联系起来。
+第~\ref{sec:lower} 节将把它应用于以多项式为权的圈。
+
+由引理~\ref{lem:normalization}，可以选取一种达到最小值的折线画法，使得在每个顶点及每个交叉点附近各边都是直的，而且相邻边之间没有交叉。
+我们称这样的画法为\emph{规范化画法}。
+独立边仍可能交叉多次。
+
+对按这种方式画出的有限简单图，给每条边固定一个定向。
+它的实边空间以这些有向边为基。
+反转定向相当于将边向量取负。
+对 \(K_n\)，我们用 \([ip]\) 表示从 \(i\) 到 \(p\) 的边，所以 \([pi]=-[ip]\) 且 \([ii]=0\)。
+以顶点符号为基，边界映射由 \(\partial[ip]=\ee_p-\ee_i\) 给出。\emph{圈}是属于 \(\ker\partial\) 的链。
+
+令 \(I(e,f)\) 为两条不同的有向基边在内部各交叉点处的符号之和。
+如果两条边依次排列的切向给出平面的正定向，则符号为正。
+置 \(I(e,e)=0\)。
+在每个顶点 \(w\) 处，在向外辐条的循环次序中选一个空隙，从那里开始按逆时针方向列出关联边。
+置
+\[
+T_w(e,f)=
+\begin{cases}
+1,&e\text{ 先于 }f,\\
+-1,&f\text{ 先于 }e,\\
+0,&e=f,
+\end{cases}
+\qquad
+\sigma_{we}=
+\begin{cases}
+1,&e\text{ 从 }w\text{ 出发},\\
+-1,&e\text{ 指向 }w.
+\end{cases}
+\]
+给出在基边上的值来定义一个双线性型
+\begin{equation}\label{eq:J}
+J(e,f)=I(e,f)+\frac12
+\sum_{\substack{w\text{ 为 }e,f\\\text{的公共端点}}}
+\sigma_{we}\sigma_{wf}T_w(e,f).
+\end{equation}
+它是斜对称的。
+式~\eqref{eq:J} 中的定向符号使其双线性延拓与反转任一条边的方向相容。
+
+\begin{lemma}[圈配对]
+\label{lem:cycles}
+对任意两个圈 \(z,z'\)，有 \(J(z,z')=0\)。
+\end{lemma}
+
+\begin{proof}
+以下论证也见于配套论文\cite[引理~3.1]{BipartiteCompanion}，适用于每个有限简单图。
+边界映射的核由带符号的图的简单圈张成。
+事实上，选取一片生成森林，对每条不在森林中的边，减去相应的基本圈乘以适当的系数，便得到一个支撑在森林上的圈。
+依次剥去叶子可知剩下的链为零。
+因此只须处理图中的两个有向简单圈。
+
+我们将把第一个圈换成一条闭折线游走 \(\gamma\)，把第二个圈换成两条闭折线游走 \(\eta_+,\eta_-\)。
+将 \(\gamma\) 与这两条游走的带符号交数取平均，所得结果将是 \(J(z,z')\)。
+以各顶点为中心的小圆盘外部的交叉贡献 \(I\)，而圆盘内部的贡献取平均后给出式~\eqref{eq:J} 中的修正项。
+每个总交数都为零，这一点将在论证的最后证明。
+
+\emph{局部贡献。}考虑一个圆盘中的两条有向弦 \(C,E\)，它们在边界上的四个端点互异。
+赋予弦的起点系数 \(-1\)，终点系数 \(+1\)，用 \(\epsilon_C\) 和 \(\epsilon_E\) 分别表示两条弦的端点系数。
+若 \(T(u,v)\) 从一个避开各端点的切口出发，按逆时针次序比较边界点，则这两条弦的带符号交数为
+\begin{equation}\label{eq:chord}
+I(C,E)=\frac12
+\sum_{u\in\partial C}\sum_{v\in\partial E}
+\epsilon_C(u)\epsilon_E(v)T(u,v).
+\end{equation}
+将切口移过一个端点，等式右端的变化量为另一条弦的端点系数之和的某个倍数，因而为零。
+在 \(C\) 的起点紧前方切开，上式就变成 \(\epsilon_E\) 在从 \(C\) 的起点逆时针走到其终点的边界开弧上的和的相反数。
+这条弧位于有向弦的右侧。
+端点不交替时上式为零。
+若交叉从右向左发生，则上式为 \(+1\)，这里穿过有向弦的是 \(E\)，反向穿过时则为 \(-1\)。
+这些恰是交叉的符号。
+图~\ref{fig:local-pairing} 示出了这个约定，以及下文所用的在共用辐条处取平均的方法。
+
+\input{figures/local-pairing}
+
+\emph{分开共用轨迹。}在顶点处选取互不相交的小圆盘，使它们只与直的辐条相交。
+在每个顶点圆盘内，将第一个圈通过圆盘的那一段换成从进入边界点到离开边界点的弦。
+圆盘外部保留原来的边轨迹，得到一条闭折线游走 \(\gamma\)。
+
+构造第二个圈的两个版本 \(\eta_+,\eta_-\)。
+在顶点圆盘外，分别相对于固定的基边定向，将每条轨迹略向左或略向右平移。
+在顶点圆盘内，用弦连接位移后的端点。
+下面给出两圈共用边时所需的局部细节。
+另在各交叉点和不成平角的转折点处放置互不相交的小圆盘，使它们只与关联的直线段相交。
+将圆盘间的每一直线段移到平行位置。
+通过交叉点圆盘时，沿平移后的直线继续前进。
+它避开自身原来的直线，与另一条原来的线段交叉一次，符号不变。
+在转折点处，平移后的两个端点位于原折线轨迹的同一侧。
+左移时，它们分别位于入边向外射线的顺时针一侧和出边射线的逆时针一侧。
+在转折点圆盘被原轨迹分出的这个连通分支内用折线路径连接它们。
+右移时使用另一个分支。
+
+截短后，圆盘间不同的直线段都是紧的且两两不交。
+因此由有限性可取一个共同的充分小的位移量，不引入额外的交点。
+顶点处的切口及不同辐条之间的次序比较都保持不变。
+接合处平移后的端点与原端点互异，弦的内部留在各自的圆盘内，预定的交叉点也严格位于交叉点圆盘的内部。
+把这些局部替换的结果接起来，就得到闭折线游走 \(\eta_+,\eta_-\)。\(\gamma\) 与任一条游走之间的每个交点都是横截的，且避开它们的折点。
+直线段上不必要的细分点可以去掉。
+
+在任一版本中，按通过的次数计数，顶点圆盘外部的带符号交数为
+\[
+\sum_{e,f}z_ez'_f I(e,f).
+\]
+对共用轨迹仍是如此。
+平移后的边避开它自身的原副本，而当两个圈都使用两条边时，不同边的交叉给出按两种次序排列的两项贡献。
+
+在一个共用的顶点圆盘中，第一条弦在辐条 \(e\) 上的端点系数为 \(\sigma_{we}z_e\)，因为沿入边通过时对应于弦的起点，沿出边通过时对应于弦的终点。
+第二条弦的系数为 \(\sigma_{wf}z'_f\)。
+对不同的辐条，式~\eqref{eq:chord} 中的比较符号对两种平移都为 \(T_w(e,f)\)。
+对共用辐条，平移后的两个端点位于原端点的两侧，所以它们的比较符号的平均值为零。
+因此，顶点的平均贡献为
+\[
+\frac12\sum_{e,f\text{ 关联于 }w}
+z_ez'_f\sigma_{we}\sigma_{wf}T_w(e,f).
+\]
+反向走过圈时，系数会改变，取平均的方式保持不变。
+特别地，对沿相反方向走过一条共用边的情形，共用辐条处的两个相反的比较符号乘以同一个系数，平均值仍为零。
+
+\emph{带符号总交数。}平面内两条闭折线游走若在折点以外横截相交，则按通过的次数计数，带符号总交数为零。
+为在不假定游走简单的条件下看出这一点，将第一条游走的每个有向线段 \([u,v]\) 与同一个点 \(o\) 相连作锥，形成有向三角形 \([o,u,v]\)。
+选取 \(o\) 时，避开会造成退化、使某条锥边经过第二条游走的折点或导致非横截相交的有限多条直线。
+每个三角形的边界与第二条游走的带符号总交数为零，因为沿闭合的第二条游走，进入与离开时的符号相反。
+在三角形边界之和中，附加的锥边相消，只留下第一条游走。
+这就证明了上述断言。
+
+对 \((\gamma,\eta_+)\) 和 \((\gamma,\eta_-)\) 应用这个结论并取平均。
+刚才计算的外部贡献与顶点贡献之和为 \(J(z,z')\)，从而引理得证。
+\end{proof}
+
+\section{适用于偶数个节点的次序检测器}
+\label{sec:interpolation}
+
+圈恒等式保留了各顶点处辐条的次序。
+接下来我们证明，结合插值权重，可以利用这一次序，通过一个多项式与指定检验空间的配对来检测该多项式。
+指定次序无须与节点按数值大小排列的次序一致。
+
+对非负整数 \(a,b\)，令 \(\PP_{a,b}\) 为关于 \(u,v\) 的次数分别至多为 \(a,b\) 的实多项式所成的空间。
+
+\begin{lemma}[插值权重]
+\label{lem:weights}
+对互异的实节点 \(u_1,\ldots,u_N\)，置 \(G(t)=\prod_{p=1}^{N}(t-u_p)\)。
+则
+\[
+\sum_{p=1}^{N}\frac{A(u_p)}{G'(u_p)}=0
+\qquad\text{若 }\deg A\le N-2.
+\]
+\end{lemma}
+
+\begin{proof}
+拉格朗日公式
+\[
+A(t)=\sum_p A(u_p)\frac{G(t)}{(t-u_p)G'(u_p)}
+\]
+在 \(\deg A\le N-1\) 时成立，因为两边的次数都至多为 \(N-1\)，并且在全部 \(N\) 个节点处取值相同。
+比较 \(t^{N-1}\) 的系数，即得所述断言。
+\end{proof}
+
+下面的引理是文献\cite[第~4 节]{BipartiteCompanion} 中所用的双三角形插值在节点数为偶数时的对应结果。
+两个次数矩形在归纳过程中互换角色。
+
+\begin{lemma}[双三角形插值]
+\label{lem:triangles}
+设 \(s\ge2\)，又设 \(u_1,\ldots,u_{2s}\) 为互异的实数。
+置
+\[
+L_s=\{(p,q):1\le q<p\le s\}
+\;\cup\;\{(p,q):s<p<q\le2s\}.
+\]
+在各点 \((u_p,u_q)\)（\((p,q)\in L_s\)）处求值，分别给出从 \(\PP_{s-1,s-2}\) 和 \(\PP_{s-2,s-1}\) 到 \(\R^{L_s}\) 的同构。
+\end{lemma}
+
+\begin{proof}
+两个空间和目标空间的维数都是 \(s(s-1)\)，所以只须同时对这两个空间证明单射性。
+当 \(s=2\) 时，两点的第一坐标互异，第二坐标也互异。
+无论选哪一个变量，这两点都能确定该变量的一个仿射多项式。
+
+对于更大的 \(s\)，设 \(P\in\PP_{s-1,s-2}\) 在上述图式上为零。
+在 \(p=s,s+1\) 这两行中，每行都含有 \(s-1\) 个点。
+于是多项式 \(P(u_s,v)\) 和 \(P(u_{s+1},v)\) 都恒为零，因为它们的次数至多为 \(s-2\)。
+于是
+\[
+P(u,v)=(u-u_s)(u-u_{s+1})R(u,v),
+\qquad R\in\PP_{s-3,s-2}.
+\]
+从节点列表中去掉这两个下标。
+余下的两个三角形构成图式 \(L_{s-1}\)，除去的因子在该图式上都不为零。
+由第二个次数矩形的归纳假设得到 \(R=0\)。
+
+对 \(P\in\PP_{s-2,s-1}\)，改用 \(q=1,2s\) 这两列，每列有 \(s-1\) 个点。
+提出因子 \((v-u_1)(v-u_{2s})\) 后，在 \(\PP_{s-2,s-3}\) 中剩下一个多项式，它在 \(L_{s-1}\) 上为零，故由归纳假设中关于第一个次数矩形的结论可知，它是零多项式。
+两个断言均得证。
+\end{proof}
+
+图~\ref{fig:interpolation} 示出了 \(s=4\) 时的消行步骤。
+\input{figures/interpolation}
+
+任意固定这 \(2s\) 个节点的一个线性序，记
+\[
+S(p,q)=
+\begin{cases}
+\tfrac12,&p\text{ 先于 }q,\\
+-\tfrac12,&q\text{ 先于 }p,\\
+0,&p=q.
+\end{cases}
+\]
+用多项式 \(G\)（见引理~\ref{lem:weights}）定义
+\begin{equation}\label{eq:M}
+M(A,B)=\sum_{p,q}
+S(p,q)\frac{u_p-u_q}{G'(u_p)G'(u_q)}
+A(u_p,u_q)B(u_p,u_q).
+\end{equation}
+
+\begin{lemma}[次序检测]
+\label{lem:detector}
+配对 \(M\) 在 \(\PP_{s-1,s-2}\times\PP_{s-2,s-1}\) 上非奇异。
+因此
+\begin{equation}\label{eq:detector}
+A\in\PP_{s-2,s-2},\quad
+M(A,B)=0\ \text{对每个 }B\in\PP_{s-1,s-1}
+\quad\Longrightarrow\quad A=0.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+设 \(A\in\PP_{s-1,s-2}\) 且 \(B\in\PP_{s-2,s-1}\)。
+乘积 \((u-v)A(u,v)B(u,v)\) 关于每个变量的次数都至多为 \(2s-2\)。
+因此，将 \(S(p,q)\) 替换为 \(S(p,q)+r_p+c_q\) 不改变 \(M(A,B)\)。
+这是因为增加的 \(r_p\) 项在对 \(q\) 作加权求和后由引理~\ref{lem:weights} 知为零，而 \(c_q\) 项则在对 \(p\) 作加权求和后为零。
+对角元不起作用，因为在对角线上 \(u_p-u_q=0\)。
+
+按指定次序给节点重新标号，它们的数值仍可为任意互异实数。
+在对角线以外，\(S(p,q)=\tfrac12-\mathbf1_{\{q<p\}}\)。
+因此，配对中的 \(S\) 可以换成
+\[
+K(p,q)=
+\begin{cases}
+-1,&1\le q<p\le s,\\
+ 1,&s<p<q\le2s,\\
+ 0,&\text{其余情形}.
+\end{cases}
+\]
+事实上，在对角线以外，这就是 \(S(p,q)-\tfrac12+\mathbf1_{\{p>s\}}\)，即作了加上一个行项和一个常数的容许变动。
+于是
+\[
+M(A,B)=\sum_{(p,q)\in L_s}
+K(p,q)\frac{u_p-u_q}{G'(u_p)G'(u_q)}
+A(u_p,u_q)B(u_p,u_q).
+\]
+上式中的每个权重都非零。
+引理~\ref{lem:triangles} 通过求值将两个多项式空间分别与 \(\R^{L_s}\) 等同起来。
+在这两组坐标系下，配对呈对角形式且对角元均非零，所以它非奇异。
+
+要得到引理的后一结论，注意 \(A\) 所在的较小空间包含于非奇异配对的第一个空间中，而对 \(B\) 给定的检验空间包含第二个空间。
+由非奇异性必有 \(A=0\)。
+\end{proof}
+
+\section{下界}
+\label{sec:lower}
+
+先设 \(n=2s+1\ge5\)。
+固定一种规范化的最小画法，将其顶点标为 \(1,\ldots,n\)，并构造 \(J\)，如式~\eqref{eq:J} 所示。
+选取互异的实数标号 \(t_1,\ldots,t_n\)，并置
+\[
+F(t)=\prod_{i=1}^{n}(t-t_i),\qquad w_i=\frac1{F'(t_i)}.
+\]
+
+\begin{lemma}[多项式圈检验]
+\label{lem:tests}
+对每个多项式 \(H(x,u,y,v)\)，若其关于每个变量的次数都至多为 \(n-2\)，则
+\begin{equation}\label{eq:test}
+\sum_{i,p,k,q}
+J([ip],[kq])w_iw_pw_kw_q H(t_i,t_p,t_k,t_q)=0.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对指数 \(a,b\le n-2\)，链
+\[
+z_{a,b}=\sum_{i,p}w_iw_p t_i^a t_p^b[ip]
+\]
+的边界为
+\[
+\left(\sum_iw_i t_i^a\right)\sum_pw_p t_p^b\ee_p
+-
+\left(\sum_pw_p t_p^b\right)\sum_iw_i t_i^a\ee_i=0
+\]
+这由引理~\ref{lem:weights} 得到。
+对单项式 \(H=x^au^by^cv^h\)，式~\eqref{eq:test} 就是 \(J(z_{a,b},z_{c,h})=0\)，这由引理~\ref{lem:cycles} 得到。
+由线性性即得结论。
+\end{proof}
+
+令 \(\TT\) 为满足如下条件的所有\emph{无向边的有序对}的集合，即两条边没有公共端点，且带符号交叉次数 \(J\) 非零。
+这个条件与选取的边定向无关。
+每个坐标记录一个边对，这两条边可以多次交叉。
+支撑中的每个无序边对都需要至少一次交叉，所以
+\begin{equation}\label{eq:support}
+c(D)\ge\frac{|\TT|}{2}.
+\end{equation}
+
+令 \(\SSS\) 为多项式 \(P(x,u,y,v)\) 所成的空间，要求每个变量的次数都至多为 \(s-2\)，并且在 \((x,u)\) 内和 \((y,v)\) 内分别对称。
+这里\emph{不}要求在交换这两对变量时具有对称性。
+一对变量的对称多项式空间有一组以指数对 \(0\le a\le b\le s-2\) 为指标的基。
+于是
+\begin{equation}\label{eq:dim}
+\dim\SSS=\binom{s}{2}^{\!2}.
+\end{equation}
+由两种对内对称性可知，求值映射
+\[
+E:\SSS\longrightarrow\R^\TT,\qquad
+E(P)_{(\{i,p\},\{k,q\})}=P(t_i,t_p,t_k,t_q)
+\]
+是良定义的。
+我们将先证明，这些求值结果决定了 \(\SSS\) 中的每个多项式。
+随后再用一次圈恒等式证明，求值映射的像的维数至多为坐标数的一半。
+
+\begin{lemma}[单射性]
+\label{lem:injectivity}
+映射 \(E\) 是单射。
+\end{lemma}
+
+\begin{proof}
+假设 \(E(P)=0\)。
+我们先推出在有公共端点时多项式必为零，再利用由此得到的多项式因子进行次数递降。
+
+\emph{在公共端点处局部化。}在引理~\ref{lem:tests} 中取
+\begin{equation}\label{eq:localtest}
+H=P(x,u,y,v)(u-v)(u-y)(v-x)U(x)V(y)B(u,v),
+\end{equation}
+其中 \(\deg U,\deg V\le s\) 且 \(B\in\PP_{s-1,s-1}\)。
+由三个因子组成的权重关于各变量的次数分别为 \((1,2,1,2)\)，所以各变量的总次数均至多为 \(2s-1=n-2\)。
+
+独立边所对应的项为零，因为或者有 \(E(P)=0\)，或者其 \(J\) 为零。
+上述权重使重合情形 \(p=q\)、\(p=k\) 和 \(q=i\) 的项为零，而自环的边向量本来就为零。
+只有 \(i=k\) 的情形保留下来，此时 \(p,q\) 都不同于 \(i\) 且彼此不同。
+由于相邻边不交叉，且两条边都定向为从 \(i\) 向外，故有
+\[
+J([ip],[iq])=\tfrac12 T_i(ip,iq)=:S_i(p,q).
+\]
+置 \(S_i(p,p)=0\) 及 \(F_i(t)=\prod_{p\ne i}(t-t_p)\)。
+对 \(p\ne i\)，有 \((t_p-t_i)w_p=1/F_i'(t_p)\)，所以式~\eqref{eq:test} 化为
+\begin{equation}\label{eq:local}
+0=\sum_i w_i^2U(t_i)V(t_i)
+\sum_{\substack{p\ne i\\q\ne i}}
+S_i(p,q)\frac{t_p-t_q}{F_i'(t_p)F_i'(t_q)}
+P(t_i,t_p,t_i,t_q)B(t_p,t_q).
+\end{equation}
+
+对每个固定的 \(B\)，乘积 \(U(t)V(t)\) 张成所有次数至多为 \(2s=n-1\) 的多项式，因为每个单项式的指数都可以拆成两个至多为 \(s\) 的部分。
+用这些乘积的线性组合就能在 \(n\) 个节点上插出任意给定的值。
+由于 \(w_i\ne0\)，式~\eqref{eq:local} 中的内层和对每个 \(i\) 和每个 \(B\) 都分别为零。
+更明确地说，对固定的 \(B\)，由线性性可将 \(U V\) 换成在 \(t_i\) 处等于一、在其余所有节点处等于零的拉格朗日多项式。
+对每个 \(i\)，内层和就是在 \(2s\) 个节点上的次序配对，这些节点均异于 \(t_i\)。
+它的第一个多项式 \(P(t_i,u,t_i,v)\) 属于 \(\PP_{s-2,s-2}\)。
+由引理~\ref{lem:detector} 得到
+\[
+P(t_i,u,t_i,v)=0
+\quad\text{视为关于 }u,v\text{ 的多项式},\quad\text{对每个 }i.
+\]
+
+\emph{除去重合因子。}多项式 \(P(x,u,x,v)\) 的次数至多为 \(2s-4<n\)，这里考虑的是关于 \(x\) 的次数。
+对按 \(u,v\) 展开的各个系数应用一元多项式的根数界，可知这个多项式恒为零。
+于是 \(x-y\) 整除 \(P\)。
+由两种对内对称性可知，它也能被 \(x-v\)、\(u-y\) 和 \(u-v\) 整除。
+每个差都是素元，因为多项式环对此因子取商相当于将它的两个变量等同，所得的环仍是多项式环，其中没有零因子。
+这四个因子两两不相伴，故能被它们分别整除就蕴含能被它们的乘积整除，该乘积为
+\begin{equation}\label{eq:C}
+C=(x-y)(x-v)(u-y)(u-v).
+\end{equation}
+
+我们已证明 \(C\) 整除核中的每个多项式。
+对于非零多项式，这就已经迫使其关于每个变量的次数都至少为二。
+如果核中含有非零多项式，则在其中选取 \(P\)，使它关于 \(x\) 的次数最小，写成 \(P=CR\)，其中 \(R\ne0\)。
+乘积 \(C\) 在每种对内交换下都不变。
+作任一种交换再消去 \(C\)，可知 \(R\) 具有同样的两种对称性。
+它关于每个变量的次数都比 \(P\) 低二，因而 \(R\in\SSS\)。
+此外，\(C\) 在求值所用的每个独立边对处都非零，故 \(E(R)=0\)。
+这与选取 \(P\) 时的极小性矛盾。
+\end{proof}
+
+\begin{proposition}[奇数阶情形的下界]
+\label{prop:odd}
+对 \(K_{2s+1}\)，若 \(s\ge2\)，则其每个规范化的最小画法都有至少 \(\binom{s}{2}^{2}\) 次交叉。
+\end{proposition}
+
+\begin{proof}
+定义全部差的乘积
+\[
+\Delta=(x-u)(y-v)(x-y)(x-v)(u-y)(u-v).
+\]
+对 \(P,Q\in\SSS\)，多项式 \(PQ\Delta\) 关于每个变量的次数都至多为 \(2(s-2)+3=2s-1\)，所以引理~\ref{lem:tests} 适用。
+只有来自 \(\TT\) 的项才可能非零，因为只要有公共端点，\(\Delta\) 就为零。
+
+给各边固定代表定向。
+对 \(\TT\) 中的每个有序对，其端点定向的四种选法给出的贡献相等。
+反转任一条边，都使 \(J\) 和 \(\Delta\) 同时改变符号，而 \(P,Q\) 和节点权重的乘积不变。
+除以四后得到
+\[
+\sum_{\alpha\in\TT}a_\alpha E(P)_\alpha E(Q)_\alpha=0,
+\quad
+a_{(\{i,p\},\{k,q\})}
+=J([ip],[kq])w_iw_pw_kw_q
+\Delta(t_i,t_p,t_k,t_q).
+\]
+每个 \(a_\alpha\) 均非零，故这是 \(\R^\TT\) 上的非退化\emph{对称对角}型。
+特别地，它与斜对称型 \(J\) 不同。
+将两条边整体交换，得到的是另一个坐标，其系数与原系数互为相反数，从而给出一个块 \(\operatorname{diag}(a,-a)\)。
+这不会破坏非退化性。
+
+像 \(W=E(\SSS)\) 包含于它的正交补。
+为说明维数计数的依据，令 \(V=\R^\TT\)。
+非退化型将 \(V\) 与其对偶空间等同起来。
+将 \(V\) 上的线性泛函限制到 \(W\) 上给出一个到 \(W^*\) 的满射，因为 \(W\) 的任一组基都能扩充为 \(V\) 的一组基。
+由此得到的映射 \(V\to W^*\) 的核为 \(W^\perp\)，因此 \(\dim W^\perp=|\TT|-\dim W\)，从而 \(2\dim W\le|\TT|\)。
+由引理~\ref{lem:injectivity} 及式~\eqref{eq:support} 和式~\eqref{eq:dim}，有
+\[
+c(D)\ge\frac{|\TT|}{2}\ge\dim W=\binom{s}{2}^{\!2}.
+\]
+多次交叉处的符号相消只可能从 \(\TT\) 中去掉坐标，所以不会使这个不等式失效。
+\end{proof}
+
+\begin{corollary}
+\label{cor:lower}
+对每个 \(n\ge3\)，有 \(\crn(K_n)\ge Z(n)\)。
+\end{corollary}
+
+\begin{proof}
+命题~\ref{prop:odd} 证明了奇数阶 \(n\ge5\) 的情形。
+对 \(n=2s>4\)，从一个规范化的最小画法出发，每次删去一个顶点，轮遍所有顶点。
+每次交叉涉及四个不同的顶点，因而在所有删除操作中，恰有 \(n-4\) 次该交叉被保留下来。
+所得的每一种 \(K_{n-1}\) 的画法，无论是否达到最小值，都有至少 \(\binom{s-1}{2}^{2}\) 次交叉。
+因而
+\[
+(n-4)c(D)\ge n\binom{s-1}{2}^{\!2},
+\qquad
+c(D)\ge\frac{s(s-1)^2(s-2)}4.
+\]
+对 \(n=3,4\)，由非负性即得所断言的零下界。
+\end{proof}
+
+\section{达到下界的双页画法}
+\label{sec:upper}
+
+我们采用 de Klerk、Pasechnik 和 Salazar~\cite[第~5.1 节]{DPSBookPreprint} 给出的端点和构造。
+这一构造以 Bla\v{z}ek 和 Koman~\cite{BlazekKoman1964} 以及 Damiani、D'Antona 和 Salemi~\cite{DamianiEtAl1994} 的书式画法为基础，在双页情形达到经典上界。
+顶点位于一条称为\emph{书脊}的直线上，每条边位于以书脊为界的两个半平面之一。
+我们直接计算交叉次数，包括处理循环枚举中的奇偶性问题。
+
+将标号为 \(0,\ldots,n-1\) 的各顶点依次放在 \((a_0,0),\ldots,(a_{n-1},0)\) 处，其中 \(a_0<\cdots<a_{n-1}\)。
+置 \(m=\lfloor n/2\rfloor\)。
+把剩余类 \(0,\ldots,m-1\) 染成一种颜色，将 \(m,\ldots,n-1\) 染成另一种颜色。
+边 \(ij\) 取 \(i+j\pmod n\) 的颜色。
+将第一种颜色的边画成书脊上方的半圆，第二种颜色的边画成书脊下方的半圆，两种情形都以边的两个端点为直径两端。
+
+在不同半平面中的两条边内部不交。
+在同一个半平面中，两个半圆交叉当且仅当它们的四个端点沿书脊交替出现，此时它们恰好交叉一次。
+事实上，端点为 \(a<b\) 的半圆满足
+\[
+ y^2=(x-a)(b-x).
+\]
+两个半圆相应等式右端之差是 \(x\) 的仿射函数。
+对四个互异的端点，考察两个直径区间重叠部分的两端。
+端点交替出现时，该差在这两端的符号相反，区间互相嵌套时符号相同，而不交的区间没有重叠部分。
+这也表明共用端点的两条弧只在该端点处相交。
+每个内部交点都是横截交点，因为圆心在书脊上的两个圆只有在书脊上的点才可能相切。
+
+选取处于一般位置的各点，以排除内部的三重交叉。
+为求完整，具体做法是在预先指定的开区间中依次选取各 \(a_i\)，这些区间两两不交并从左到右依次排列。
+内部的三重交叉必定涉及六个互异的端点，因为共用端点的边没有其他交点。
+当放置这些端点中的最后一个时，和它配对的端点 \(a\) 已经固定，另两个半圆可能的交点 \((x,y)\)（\(y\ne0\)）也已经固定。
+若 \(x=a\)，则不存在这样的半圆。
+否则，未知端点 \(b\) 必须满足
+\[
+ b=x+\frac{y^2}{x-a},
+\]
+这至多排除 \(b\) 的一个位置。
+需要排除的选取只有有限多个。
+因此，所得画法是容许的，其中发生交叉的恰好是端点交替出现的同色边对。
+是否交替只依赖于标号 \(0,\ldots,n-1\) 的循环次序，我们将在下面的计数中利用这一点。
+
+图~\ref{fig:two-page} 示出了 \(n=7\) 时的构造。
+\input{figures/two-page}
+
+\begin{proposition}
+\label{prop:upper}
+此画法恰有 \(Z(n)\) 次交叉，这对每个 \(n\ge3\) 均成立。
+\end{proposition}
+
+\begin{proof}
+每个四元顶点集有一对端点交替的边，即它的两条对角线。
+我们计数以标号 \(a\) 为起点的循环元组，相继的正整数间距为 \(g_1,g_2,g_3,g_4\)，其和为 \(n\)。
+四个顶点依次为
+\[
+ a,\quad a+g_1,\quad a+g_1+g_2,\quad a+g_1+g_2+g_3
+ \pmod n.
+\]
+每个四元集出现四次，以每个顶点为起点各一次。
+两条对角线的端点标号之和的剩余类为
+\[
+r=2a+g_1+g_2,\qquad r+k,\qquad k=g_1+g_3.
+\]
+对 \(2\le k\le n-2\)，置 \(\ell=\min(k,n-k)\)，并令 \(R_k\) 为满足下述条件的剩余类 \(r\) 组成的集合，即 \(r,r+k\) 同色。
+平移 \(\ell\le m\) 时，每一块中都有 \(\ell\) 个剩余类改变颜色，所以
+\[
+|R_k|=n-2\ell.
+\]
+对每个 \(k\)，间距有 \((k-1)(n-k-1)\) 种选法，即选取 \(1\le g_1\le k-1\) 以及 \(1\le g_2\le n-k-1\)，其余间距就随之确定。
+
+我们断言，将所有 \(a\) 都计入时，对这个 \(k\) 得到的同色元组数为
+\begin{equation}\label{eq:gapcount}
+(k-1)(n-k-1)|R_k|.
+\end{equation}
+当 \(n\) 为奇数时，乘以二给出剩余类的一个置换，所以每种固定的间距选法就贡献 \(|R_k|\)。
+在偶数情形 \(n=2m\) 下，当 \(a\) 变化时，\(r=2a+g_1+g_2\) 遍历与 \(g_1+g_2\) 奇偶性相同的每个剩余类两次。
+我们须核实，即使有这一限制，对间距的选法求和后仍可得到式~\eqref{eq:gapcount}。
+分三种情形。
+若 \(m\) 为奇数，则 \(R_k\) 在加上 \(m\) 后不变，而这一加法改变奇偶性，所以其中奇偶两类的大小相等。
+若 \(m,k\) 均为偶数，则 \(R_k\) 由两个长度为偶数 \(m-\ell\) 的循环区间组成，奇偶两类的数目仍然相等。
+最后，若 \(m\) 为偶数而 \(k\) 为奇数，则对 \(k-1\) 种不同的 \(g_1\) 选法和每个固定的 \(g_2\)，\(g_1+g_2\) 取奇数和偶数的次数相同。
+对相应的两倍奇偶类计数取平均，在这种情形下也就证明了式~\eqref{eq:gapcount}。
+
+将总数除以四，并将 \(k\) 与 \(n-k\) 配对，得到
+\begin{align*}
+c(D)
+&=\frac14\sum_{k=2}^{n-2}
+(k-1)(n-k-1)\bigl(n-2\min(k,n-k)\bigr)\\
+&=\frac12\sum_{k=1}^{m}
+(k-1)(n-k-1)(n-2k).
+\end{align*}
+补入的 \(k=1\) 项为零，可能出现的中间项 \(k=n/2\) 也为零。
+置
+\[
+B_k=k(k-1)(n-k-1)(n-k-2).
+\]
+直接相减得到
+\[
+B_k-B_{k-1}=2(k-1)(n-k-1)(n-2k).
+\]
+由于 \(B_0=0\)，交叉次数为 \(c(D)=B_m/4\)。
+当 \(n=2m+1\) 时，它等于 \(m^2(m-1)^2/4\)。
+当 \(n=2m\) 时，它等于 \(m(m-1)^2(m-2)/4\)。
+这些值正是 \(Z(n)\)，其中也包括 \(n=3,4\) 时的零值。
+\end{proof}
+
+推论~\ref{cor:lower} 和命题~\ref{prop:upper} 完成了定理~\ref{thm:main} 的证明。
+
+\appendix
+\section{连续弧画法的规范化}
+\label{sec:normalization}
+
+下列化归也用于文献\cite[附录~A]{BipartiteCompanion}，它保证下界适用于普通交叉数。
+消去相邻边的交叉在这里是一种标准的化归~\cite{FulekEtAl2012}，下面的证明包含处理连续弧时的细节。
+
+\begin{lemma}
+\label{lem:normalization}
+对每个有限简单图，都可以选取一种达到最小值的普通画法，使得各边都是折线，在每个顶点和交叉点附近都是直的，且有公共端点的边之间没有交叉。
+\end{lemma}
+
+\begin{proof}
+存在只有有限多个交叉点的画法，所以这些画法的交叉次数有一个最小的非负整数值，且有画法达到该值。
+从这样一个最小画法出发，称其顶点和交叉点为\emph{标记点}。
+在 \([0,1]\) 上对每条边作单射参数化。
+对每条边，给各标记点所对应的参数选择两两不交、闭包也两两不交的相对参数邻域，在端点处取单侧邻域。
+
+以各标记点为中心，选取两两不交的小闭圆盘。
+可以将它们取得足够小，使得边每次到达一个圆盘时，相应的参数都落在对应的参数邻域中，而不关联的边避开这个圆盘。
+事实上，邻域之外的紧参数集的像避开该标记点，因而与它有正距离。
+若标记点不在这条边上，则使用整条紧的边。
+这样的条件只有有限多个。
+
+对边内部的一个标记点，去掉这条边从首次到达闭圆盘到最后一次到达闭圆盘的整段，包括中途离开圆盘的所有部分。
+在起始顶点处，一直删到最后一次到达圆盘为止。
+在终止顶点处，从第一次到达圆盘开始删去。
+这些区间沿每条边互不相交。
+保留的中间段是有限条两两不交的紧弧，它们在圆周上的端点互异，内部则位于所有闭圆盘之外。
+这一步无须假定边只到达一个圆周有限多次。
+
+给各中间段选取两两不交的开邻域。
+在圆周上的端点处，沿径向取一条伸出圆盘的短线段。
+可以在选定邻域与所有圆盘的公共开外部的交集内，将短线段的末端连到原中间段上附近的一个内点。
+事实上，在这个端点处取一个足够小的外侧环扇形邻域即可包含这两点，用径向路径和一小段同心圆弧就能将它们连接起来。
+在两端都这样做，再使用所选两个内点之间的那一段中间段。
+
+平面开子集内的一条紧路径在该开集内可用端点相同的折线路径替换。
+用开集内的小球覆盖它的像，细分它的参数区间，使每条子弧都落在一个球中，再用相应球中的弦即可。
+在两条径向短线段的末端之间应用这一步骤，再接上这两条短线段。
+在交点及端点处细分所得有限条线段的并，共线的重叠部分也要分割并等同起来。
+取所得到的有限嵌入图中的一条简单路径，就给出简单的折线替代。
+由于各邻域互不相交，不同的外部段不会相遇。
+
+在每个交叉点圆盘内用直弦连接相应的各对端点。
+圆周上的四个端点互异，故两条弦至多交叉一次，且若交叉则为横截交叉。
+在每个顶点圆盘内用直辐条连向圆心。
+圆周上的端点互异给出互异的射线，故辐条只在顶点处相交。
+沿每条边按原来的次序重新拼接，得到的边都是简单的，因为一条边在每个圆盘内至多使用一股线，且所有外部段彼此不交。
+每个交叉点都落在某个原来的交叉点圆盘内，每个这样的圆盘内至多有一次交叉。
+所得画法为折线画法且交叉次数没有增加，故它也是最小画法。
+
+假设两条边 \(vu,vw\) 交叉。
+在一个这样的交叉点周围取一个小圆盘，使其只包含这两条边在此处交叉的直线段。
+交换从 \(v\) 出发直至该圆盘的两段前缀，再用互不相交的弦将它们接到原来的后缀上。
+新的配对的端点不交替。
+由此得到两条端点符合要求的游走，并且消去了这一次交叉。
+在圆盘外，两条游走总共把原来的两条轨迹各使用了一次。
+
+\Needspace{7\baselineskip}
+在转折点和其余交点处细分，擦去重复经过的细分顶点之间的闭子游走，直到两条游走都成为简单游走。
+在这两条边原有的某个交叉点处，两股轨迹或者属于不同的新游走，此时每一段保留下来的通路都仍是直的，或者都属于同一条游走。
+只有后一种情形，在擦去回路时才可能出现转折，此时另一条游走和第三条边都不经过该点。
+与第三条边的交叉点所在的轨迹，两条游走合起来至多经过一次，因而在那里保留下来的通路也仍是直的。
+这没有引入新的交点、重叠或不合要求的接触，所有边的内部仍避开图的顶点。
+这样就得到一种交叉次数更少的容许画法，矛盾。
+因此，达到最小值的折线画法没有相邻边的交叉。
+\end{proof}
+
+\par\medskip
+\phantomsection
+\addcontentsline{toc}{section}{参考文献}
+\markboth{参考文献}{参考文献}
+\begingroup
+\small\linespread{1.0}\selectfont
+\let\origbib\thebibliography
+\renewcommand{\thebibliography}[1]{\origbib{#1}\rightskip=0pt plus 4em\relax\interlinepenalty=10000\relax}
+\input{references}
+\endgroup
+\end{document}
