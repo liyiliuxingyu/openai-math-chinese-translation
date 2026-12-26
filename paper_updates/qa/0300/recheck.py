@@ -781,6 +781,72 @@ def cubical():
           "个剩余类权重与",clips,"组截断不等式。")
 
 
+def positive():
+    """附录 H。检验式 (H.6) 的选择、折减得分及式 (H.11) 的槽位恢复。"""
+    from math import factorial
+    gaps = 0
+    for s in (1,2,3,4):
+        gamma = F(1,2**s*factorial(s))
+        for depths in product(range(8),repeat=s):
+            a = max(depths)
+            if a==0:
+                continue
+            # 同一个深度列分别尝试所有合法的指标替换。
+            queue = [h for h in range(1,s+1) if depths[h-1]==a]
+            while queue:
+                h = queue.pop()
+                b = depths[h-1]
+                larger = [j for j in range(h+1,s+1) if 2*h*depths[j-1]>=b]
+                if larger:
+                    queue.extend(larger)
+                else:
+                    k = max(depths[h:],default=0)
+                    assert b>=gamma*a and 2*h*k<b
+                    assert 2*(b-h*k)>b and b-h*k<=a-k
+                    gaps += 1
+    scores = 0
+    for eps in (F(1,2),F(1,4),F(1,10)):
+        delta = eps/(2-eps)
+        assert (1-delta)/(1+delta)==1-eps
+        for z1,z2,l,t,u in product(range(5),range(5),range(5),(-1,0,1),(-1,0,1)):
+            f = (F(z1,4),F(z2,4))
+            lam = F(l,4)
+            base = (F(1,2),F(1,3))
+            actual = (base[0]*(1+t*delta),base[1]*(1+u*delta))
+            old = sum((x-lam)*w for x,w in zip(f,actual))/2
+            new = sum((x-(1-eps)*lam)*w for x,w in zip(f,base))/2
+            assert old<=(1+delta)*new
+            if old>0:
+                assert new>0
+                scores += 1
+    # 秩一、两行且本原的整数基。直接由实值舍入取得候选小提升，
+    # 在每个单元内比较所有实际有贡献的点，检查投影、余量与剩余类。
+    cells = lifts = 0
+    for b,M in product((-3,-2,1,4),(1,2,3,5)):
+        q = 16*M*abs(b)
+        for j in range(q):
+            center = F(j,q)
+            seen = set()
+            for k,t in product(range(-2,3),range(-2,3)):
+                loc = center+F(t,2*q)
+                p = M*(k+loc)
+                beta = tuple(round(x*p) for x in (1,b))
+                y = tuple(x*p-n for x,n in zip((1,b),beta))
+                if max(map(abs,y))>F(1,4):
+                    continue
+                e = k-(p/M-center)
+                assert abs(e)<=F(1,4)
+                beta0 = tuple(n-x*M*k for n,x in zip(beta,(1,b)))
+                assert y==tuple(x*M*(center-e)-n for x,n in zip((1,b),beta0))
+                seen.add((beta0,beta[1]-b*beta[0],tuple(n%M for n in beta)))
+                lifts += 1
+            assert len(seen)<=1
+            cells += bool(seen)
+    assert cells>0 and gaps>0 and scores>0
+    print("附录 H 检验",gaps,"条深度选择路径、",scores,"组正得分、",
+          cells,"个有贡献的单元及",lifts,"次小提升恢复。")
+
+
 if __name__ == "__main__":
     dyadic()
     patches()
@@ -798,4 +864,5 @@ if __name__ == "__main__":
     scalar()
     sampling()
     cubical()
+    positive()
 
