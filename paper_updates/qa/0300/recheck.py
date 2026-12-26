@@ -847,6 +847,76 @@ def positive():
           cells,"个有贡献的单元及",lifts,"次小提升恢复。")
 
 
+def lifting():
+    """附录 I。一维平移群的势，三角片的最低层和带权维数。"""
+    # V(b) = b^d 在一个权为一的坐标上，比较两次差分、群乘法与分解。
+    group = 0
+    for d,b,x,z in product(range(1,6),range(-4,5),range(-3,4),range(-3,4)):
+        V = lambda t: t**d
+        U = lambda w,t: V(t)-V(t-w)
+        assert U(x,b-z)+U(z,b)==U(x+z,b)
+        assert U(x,b+x)+U(-x,b)==0
+        assert d*V(b)==b*d*b**(d-1)
+        # 以 E(t)=2t^(d-1)、Q(t)=1-t^(d-1) 为两个外因子的多项式坐标。
+        e,a = F(x-z,3),F(z,2)
+        A = e+x+a
+        E = lambda t: 2*t**(d-1)
+        Q = lambda t: 1-t**(d-1)
+        actual = E(b-a-x)+U(x,b-a)+Q(b)
+        separated = E(b-A+e)-V(b-A+e)+Q(b)+V(b-a)
+        assert actual==separated
+        group += 1
+    # 两个一次槽位，严格下三角矩阵仅在第二行第一列有非零项。
+    # 以 t=0 为锚点，I(t)=(t,-t)，P(t) 含小振幅扰动。
+    frozen = alternatives = 0
+    for m,t,h,j in product(range(-2,3),range(-3,4),range(-2,3),range(-2,3)):
+        pred = (t,-t)
+        eps = F(1,16)
+        def residual(c):
+            a = c[0]-t-F(h,8)-F(t,64)
+            b = c[1]+t-F(j+m*h,8)-F((m-1)*t,64)
+            return a,b-m*a
+        r0 = -F(h,8),-F(j,8)
+        r = residual(pred)
+        assert r==(r0[0]-F(t,64),r0[1]+F(t,64))
+        assert max(abs(x-y) for x,y in zip(r,r0))<=eps<F(1,12)
+        tent = lambda r: max(F(0),1-4*max(map(abs,r)))
+        assert abs(tent(r)-tent(r0))<=4*eps
+        for u,v in product(range(-2,3),repeat=2):
+            if u or v:
+                alt = residual((t+u,-t+v))
+                i = 0 if u else 1
+                assert abs(alt[i]-r[i])>=1 and max(map(abs,alt))>F(1,4)
+                alternatives += 1
+        frozen += 1
+    # 枚举每种可达维数向量的一步变换，不将环境副本的维数计入值空间维数。
+    steps = 0
+    for j,D in product(range(1,6),range(1,6)):
+        states = {(0,)*(j-1)+(D,)}
+        weight = lambda r: sum((i+1)*n for i,n in enumerate(r))
+        for q in range(j*D):
+            out = set()
+            for r in states:
+                assert sum(r)<=D and weight(r)==j*D-q
+                for i,n in enumerate(r):
+                    if not n:
+                        continue
+                    t = list(r)
+                    t[i] -= 1
+                    if i:
+                        t[i-1] += 1
+                    assert weight(t)==weight(r)-1 and sum(t)<=sum(r)
+                    out.add(tuple(t))
+                    steps += 1
+            states = out
+        assert states=={(0,)*j}
+    for s,r in product(range(1,10),range(1,7)):
+        eps = F(1,r)
+        assert (1-eps/(s+1))**(s+1)>=1-eps
+    print("附录 I 核对",group,"组平移与势函数恒等式，",frozen,
+          "组固定最低层的估计，排除",alternatives,"个备选元组，复算",steps,"次维数变换。")
+
+
 if __name__ == "__main__":
     dyadic()
     patches()
@@ -865,4 +935,5 @@ if __name__ == "__main__":
     sampling()
     cubical()
     positive()
+    lifting()
 
