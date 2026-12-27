@@ -1586,6 +1586,45 @@ class Sidorenko(unittest.TestCase):
                 compare("figures/proof-overview.tex",a,b.replace(x,y))
 
 
+class WeakPinnedDistances(unittest.TestCase):
+    def test_complement(self):
+        from structure import pin_paper as check
+        a = (r"\begin{tikzpicture}\node at (1,2) {Giant $G$};"
+             r"\node at (2,3) {$\{6,7,8\}$};\node at (3,3) {$\{6,7,8\}$};\end{tikzpicture}")
+        b = a.replace("Giant", "巨胞")
+        check("figures/giant.tex",a,b)
+        for old,new in (("3,3","4,3"), ("6,7,8","6,8"), ("巨胞","余集")):
+            with self.assertRaises(ValueError):
+                check("figures/giant.tex",a,b.replace(old,new,1))
+
+    def test_marginals(self):
+        from structure import pin_paper as check
+        a = r"\begin{tabular}{ll}\hline $q$ & $q_X$ and $q_Y$ \\ \hline\end{tabular}"
+        b = a.replace("and","和")
+        check("sections/extremal.tex",a,b)
+        for old,new in (("$ & $q_X$","$ $q_X$ &"), ("q_X","q_Y"), ("ll","lc"), (r"\hline","")):
+            with self.assertRaises(ValueError):
+                check("sections/extremal.tex",a,b.replace(old,new,1))
+
+    def test_giant(self):
+        from structure import pin_paper as check
+        a = r"$g(r)=\1_{\{G(r)\text{ exists}\}}$"
+        b = a.replace("exists","存在")
+        check("sections/hierarchies.tex",a,b)
+        for old,new in (("存在","不存在"), ("G(r)","G(t)")):
+            with self.assertRaises(ValueError):
+                check("sections/hierarchies.tex",a,b.replace(old,new))
+
+    def test_convergence(self):
+        from structure import pin_paper as check
+        a = r"\cite[Theorem~3.2]{WeakCompactness} \[ X_k\to0\text{ in probability}. \]"
+        b = a.replace("Theorem","定理").replace(" in probability","（依概率收敛）")
+        check("sections/bounded.tex",a,b)
+        for old,new in (("依概率","几乎必然"), ("3.2","4.2"), ("to0","to1")):
+            with self.assertRaises(ValueError):
+                check("sections/bounded.tex",a,b.replace(old,new))
+
+
 class HigherDistances(unittest.TestCase):
     def test_motion_bound(self):
         from structure import hd_paper as check

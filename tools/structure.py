@@ -2279,6 +2279,63 @@ def sid_paper(name, src, tr):
     return source
 
 
+def pin_words(s):
+    """0309. Keep qualifiers, the multiset, and each citation locator explicit."""
+    for en, zh in ((" exists", " 存在"), (" in probability", "（依概率收敛）"),
+                   (" on ", " 于 "), ("$Q$-almost surely", "$Q$-几乎必然"),
+                   ("-almost surely", "-几乎必然")):
+        s = s.replace(r"\text{" + en + "}", r"\text{" + zh + "}")
+    for en, zh in (("Introduction", "引言"), ("Section~2.1", "第~2.1 节"),
+                   ("Section~2, Equation~(5)", "第~2 节，式~(5)"), ("Problem~16", "问题~16"),
+                   ("Conjecture~4.7", "猜想~4.7"), ("Theorems~3.1 and~4.1", "定理~3.1 和~4.1"),
+                   ("Theorems~7.14--7.15 and Lemma~8.6", "定理~7.14--7.15 和引理~8.6"),
+                   ("Proposition~5.3 and Theorems~4.2,~3.2", "命题~5.3 和定理~4.2、~3.2"),
+                   ("Proposition~5.3 and Theorem~4.2", "命题~5.3 和定理~4.2")):
+        s = s.replace(r"\cite[" + en + "]", r"\cite[" + zh + "]")
+    s = s.replace(r"\cite[Theorem~", r"\cite[定理~")
+    if r"\begin{tikzpicture}" in s:
+        s = s.replace("Original partition, ", "原划分，").replace("Giant $G$", "巨胞 $G$")
+        s = s.replace("Transformed multiset", "变换后的多重集")
+    return s
+
+
+def pin_paper(name, src, tr):
+    """0309. Verify both tables by cell and preserve the two copies in Fig. 1."""
+    from limit_cycles import events
+    a = source = pin_words(src)
+    b = tr
+    if name == "main.tex":
+        def abstract(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+        a,b = abstract(a),abstract(b)
+    if [tokens(x) for x in TIKZ.findall(a)] != [tokens(x) for x in TIKZ.findall(b)]:
+        raise ValueError("pinned distance diagram differs")
+
+    def tables(t):
+        for tab in re.findall(r"\\begin\{tabular\}(.*?)\\end\{tabular\}", t, re.S):
+            spec = re.search(r"\\(?:toprule|hline)\b", tab)
+            if spec is None:
+                raise ValueError("pinned distance table header missing")
+            yield tokens(tab[:spec.start()])
+            for row in tab[spec.start():].split(r"\\"):
+                yield [(events(col), re.findall(r"\\(?:toprule|midrule|bottomrule|hline)\b", col))
+                       for col in row.split("&")]
+
+    if list(tables(a)) != list(tables(b)):
+        raise ValueError("pinned distance table differs")
+    first, second = paragraphs(a), paragraphs(b)
+    if [events(t) for t in first] != [events(t) for t in second]:
+        raise ValueError("pinned distance formula or reference sequence differs")
+    for mark in (r"\item", r"\emph{", r"\caption{", r"\paragraph{", r"\footnote{",
+                 r"\section{", r"\subsection{", r"\noindent", r"\textbf{"):
+        if [t.count(mark) for t in first] != [t.count(mark) for t in second]:
+            raise ValueError("pinned distance prose structure differs")
+    for pat in (r"\\text\{[^{}]*\}", r"\\input\{[^{}]*\}", r"\\cite\[[^]]+\]"):
+        if [re.findall(pat,t) for t in first] != [re.findall(pat,t) for t in second]:
+            raise ValueError("pinned distance qualifier or input differs")
+    return source
+
+
 def hd_words(s):
     """0308. Bind Chinese predicates, citation locators, and diagram annotations."""
     words = {
@@ -4119,6 +4176,12 @@ def compare(original, translated, *, pending=()):
                 and (name == "main.tex" or name.startswith(("sections/", "figures/")))):
             try:
                 a = sid_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if ({"sections/extremal.tex", "sections/hierarchies.tex", "figures/giant.tex"} <= en
+                and (name == "main.tex" or name.startswith(("sections/", "figures/")))):
+            try:
+                a = pin_paper(name, a, b)
             except ValueError as exc:
                 errors.append([name, str(exc)])
         if ({"sections/sparse-cones.tex", "sections/secants.tex", "figures/motion-partition.tex"} <= en
