@@ -1,0 +1,287 @@
+\subsection{从对偶式的分子到球袋}
+\label{hb:section}
+
+我们给出几何构造，并明确写出损失。此构造不使用边界比或连通性假设，这些假设到后面的计费估计中才会用到。
+本小节中，$\mathcal T$ 是有限图 $G=(V,E)$ 的一个层次结构，$X_v\in\{0,1\}^d$，
+且 $U:\mathbb R^d\to\mathbb R^E$ 是算子范数不超过一的线性映射。对有向边 $e=uv$，置
+\[
+ X_e=X_u-X_v,\qquad a_e=\langle u_e,X_e\rangle,\qquad
+ d_e=\|X_e\|_2^2=\|X_e\|_1.
+\]
+这里 $u_e^{\mathsf T}$ 是第 $e$ 行，取自矩阵 $U$。我们假设 $a_e\ge0$。
+给各行分别乘以正负号不改变压缩性，并可将每个 $a_e$ 换成 $|a_e|$，这只可能使所考虑的各个边界和的平方增大。
+特别地，$a_e^2\le d_e$。每条边均按其重数计数，且至多出现在两个集合 $O(t)$ 中。
+
+\begin{definition}[球、球袋与几何序列]
+\label{hb:definitions}
+令 $Q=[0,1]^d$，并置
+\[
+ B_Q(x,r)=\{y\in Q:\|y-x\|_1<r\}\qquad(r>0).
+\]
+\emph{球袋}是由两两不交的这种球组成的非空集合，其中所有球的半径都相同，且球心均取自各 $X_v$。
+称它的类型为 $(\delta)$，如果这一半径为 $\delta$。又称它的类型为 $(\delta,\Delta)$，
+如果还满足任意两个球心间的距离至多为 $\Delta$。球袋的大小 $|\mathrm{Bag}|$ 就是其中球的个数。
+对 $\beta>1$，称类型为 $(\delta,\Delta)$ 的球袋是\emph{$\beta$-紧致的}，如果
+\[
+ |\mathrm{Bag}|\ge2,\qquad
+ \beta\Delta\le\delta|\mathrm{Bag}|.
+\]
+两个球心的中点属于 $Q$，所以两个不交的半径为 $\delta$ 的球的球心间距至少为 $2\delta$。因此，
+紧致球袋满足 $\Delta\ge2\delta$。
+
+称半径为 $\delta$ 的一个球袋\emph{以强度 $\eta$ 指派给 $t$}，如果
+\[
+ |\mathrm{Bag}_t|\ge\eta|O(t)|,
+\]
+且每个球都有这样的球心 $X_u$，其中 $u\in V(t)$，并存在一条边 $uv\in O(t)$，
+使得 $d_{uv}<\delta$。球袋的一个\emph{族}非空，且其中所有球袋里的所有球两两不交。
+若紧致族的各个球袋都具有共同类型 $(\delta,\Delta)$，则称该族也具有这一类型。
+称指派族具有类型 $(\delta,T)$，如果其中各个球袋被指派给 $T$ 中互不相同的节点，且半径为 $\delta$。
+
+对 $0<\lambda<1$，若由类型为 $(\delta_i,\Delta_i)$ 的紧致族组成的序列满足下述条件，
+就称它为 \emph{$\lambda$-几何的}，
+即 $\Delta_{i+1}<\lambda\delta_i$ 对任意相邻两族成立。
+由类型为 $(\delta_i,T_i)$ 的指派族组成的序列称为 $\lambda$-几何的，
+如果 $\delta_{i+1}<\lambda\delta_i$ 且各集合 $T_i$ 两两不交。序列的\emph{质量}为
+\[
+ \mathsf M=\sum_i\delta_i
+       \sum_{\mathrm{Bag}\in\mathcal F_i}|\mathrm{Bag}|.
+\]
+\end{definition}
+
+\input{sections/hierarchy_bags_spectral}
+
+\subsubsection{齐性与两种构造}
+
+\begin{definition}[坏节点与齐性子集]
+\label{hb:bad}
+对 $0<\alpha\le1$，若非根节点 $t$ 满足 $O(t)\ne\varnothing$，
+则在下式成立时称它为\emph{$\alpha$-坏的}。
+\[
+ \left(\frac{\sum_{e\in O(t)}a_e}{|O(t)|}\right)^2
+ \ge\frac{\alpha}{|O(t)|}\sum_{e\in O(t)}d_e.
+\]
+只需保留边界和为正的节点。称一个边集是\emph{$c$-齐性的}，如果其中各边的 $a_e^2$ 均为正，
+且任意两个之比小于 $c$，并且各边的 $d_e$ 也满足相同条件。
+称子集 $O'(t)\subseteq O(t)$ 是\emph{$\gamma$-支配的}，如果
+\[
+ \left(\sum_{e\in O'(t)}a_e\right)^2
+ \ge\gamma\left(\sum_{e\in O(t)}a_e\right)^2.
+\]
+\end{definition}
+
+\begin{lemma}[两次初等截断]
+\label{hb:bucketing}
+定义
+\[
+ J=1+\left\lceil\log_2(256/\alpha^2)\right\rceil,
+ \qquad \gamma=\frac1{4J^4}.
+\]
+每个边界和为正的 $\alpha$-坏节点都具有一个 $2$-齐性且 $\gamma$-支配的子集 $O'(t)$。
+\end{lemma}
+\begin{proof}
+固定该节点，记 $m=|O(t)|$，并按 $O(t)$ 上的均匀分布取期望。记 $\mu=\mathbb E a_e>0$，
+则坏节点的条件表明 $\mathbb E d_e\le\mu^2/\alpha$。
+删去满足 $a_e<\mu/4$ 或 $d_e>16\mu^2/\alpha^2$ 的边。第一类边的贡献至多为 $\mu/4$，
+这里指对 $\mathbb E a_e$ 的贡献。对第二类边，由 Markov 不等式知其概率至多为 $\alpha/16$，
+故由 Cauchy--Schwarz 不等式和 $a_e^2\le d_e$ 得到
+\[
+ \mathbb E\bigl[a_e\mathbf1_{\{d_e>16\mu^2/\alpha^2\}}\bigr]
+ \le\sqrt{\mathbb E a_e^2\,
+          \mathbb P\{d_e>16\mu^2/\alpha^2\}}
+ \le\mu/4.
+\]
+余下各边对边界和的贡献至少为 $m\mu/2$。
+对这些边，$a_e^2$ 和 $d_e$ 均落在 $[\mu^2/16,16\mu^2/\alpha^2]$ 内。
+将此区间划分为半开的二进尺度区间，必要时在末尾增补一个区间。每个量至多有 $J$ 种选择，因而成对的选择至多有 $J^2$ 种。
+其中必有一对，使得相应各边的 $a_e$ 之和至少为 $m\mu/(2J^2)$。这些边构成 $2$-齐性集，
+将最后这个估计平方即得所断言的支配性。
+\end{proof}
+
+\begin{lemma}[一个齐性族]
+\label{hb:homogeneous-bags}
+设 $T$ 是由边界和为正的 $\alpha$-坏节点组成的非空集合，且 $0<\gamma\le1$。
+假设 $O'(t)$ 是 $\gamma$-支配的，这对每个 $t\in T$ 都成立，
+并且 $F=\bigcup_{t\in T}O'(t)$ 是 $4$-齐性的。记
+\[
+ s=\frac{\alpha\gamma}{32},\qquad
+ c_1=\min_{e\in F}a_e^2,
+ \qquad
+ S'=\sum_{t\in T}\frac1{|O(t)|}
+                     \left(\sum_{e\in O'(t)}a_e\right)^2.
+\]
+对 $\beta>1$ 和 $0<\epsilon<1/3$，置 $C=C_1(\epsilon)=1024\epsilon^{-2}$。若
+\begin{equation}\label{hb:smallness}
+ s^\epsilon\le\frac1{48\beta C},
+\end{equation}
+则存在一个球袋族，其中的球袋或者全是 $\beta$-紧致的，
+或者全以强度 $s^{1+2\epsilon}$ 指派给 $T$ 的某个子集中的节点。这个族的质量至少为
+\begin{equation}\label{hb:one-mass}
+ \frac{s^\epsilon}{192\beta C}\,S'.
+\end{equation}
+该族的半径，以及紧致情形下的直径参数，都属于 $[sc_1,12c_1/s]$。
+\end{lemma}
+\begin{proof}
+置 $m_t=|O(t)|$，$m'_t=|O'(t)|$，$N=\sum_{t\in T}m_t$，$N'=|F|$ 以及 $c_2=\max_{e\in F}d_e$。
+各集合 $O'(t)$ 都非空。由齐性、支配性和坏节点条件，对每个 $t$ 都有
+\[
+ 4c_1(m'_t)^2
+ \ge\left(\sum_{O'(t)}a_e\right)^2
+ \ge\gamma\left(\sum_{O(t)}a_e\right)^2
+ \ge\alpha\gamma m_t\sum_{O(t)}d_e
+ \ge\frac{\alpha\gamma}{4}\,m_tm'_tc_2.
+\]
+约去 $m'_t$ 再求和。由于 $\sum_t m'_t\le2N'$，得到
+\begin{equation}\label{hb:density}
+ c_1N'\ge sNc_2.
+\end{equation}
+又有 $N\ge N'$，且 $c_1\le c_2$，后者是因为 $a_e^2\le d_e$。因此
+\[
+ s\le\widetilde\alpha:=sN/N'\le c_1/c_2\le1.
+\]
+令 $Y_v=UX_v$。与第 $e$ 行对应的那个坐标，在向量 $Y_u-Y_v$ 中为 $a_e$。
+此外，$\|Y_u-Y_v\|_2^2\le d_e$，故
+\[
+ (\mathbb E_{e\in F}a_e)^2
+ \ge c_1\ge\widetilde\alpha c_2
+ \ge\widetilde\alpha\mathbb E_{e\in F}\|Y_e\|_2^2.
+\]
+引理~\ref{hb:spectral-packing} 给出 $b$ 个两两不交的欧氏球，半径的平方为 $r$，
+球心取自端点的像 $Y_v$，且满足
+\[
+ b\ge\widetilde\alpha N'/C,
+ \qquad br\ge\widetilde\alpha^\epsilon c_1N'/C.
+\]
+各球心间距离的平方至少为 $4r$。因此，由压缩性和二值坐标恒等式，对所选的不同球心有 $\|X_u-X_v\|_1\ge4r$。
+于是相应的 $Q$ 中半径为 $r$ 的球两两不交。将其共同半径缩小到 $\delta$，使得
+\begin{equation}\label{hb:normalized-mass}
+ b\delta=w:=\widetilde\alpha^\epsilon c_1N'/C.
+\end{equation}
+将这 $b$ 个小球组成的族记为 $\mathcal A$。不同的端点球心至多有 $2N'$ 个。因此
+\[
+ \frac{s^\epsilon c_1}{2C}\le\delta
+ \le c_1\widetilde\alpha^{\epsilon-1}\le c_1/s.
+\]
+由于 $\epsilon<1/2$，条件~\eqref{hb:smallness} 蕴涵 $s^{1-\epsilon}\le s^\epsilon\le1/(2C)$，
+故
+\begin{equation}\label{hb:radius-range}
+ sc_1\le\delta\le c_1/s.
+\end{equation}
+最后，由齐性和重数的界可得
+\begin{equation}\label{hb:numerator-mass}
+ S'\le4c_1\sum_t\frac{(m'_t)^2}{m_t}
+ \le8c_1N'\le8Cs^{-\epsilon}w.
+\end{equation}
+
+设 $V'(t)$ 由 $O'(t)$ 中各边落在 $V(t)$ 内的端点组成，令 $V'=\bigcup_tV'(t)$。
+定义 $D=\max\{\delta,2c_2\}$。选取一个极大的两两不交的球的集合 $\mathcal B$，
+其中各球的半径为 $D$，球心为 $X_u$，这里 $u\in V'$。每个这样的球心与某个选中的球心的距离都不超过 $2D$，
+否则可以再加入它所对应的球。每个小球的球心都是 $F$ 中一条边的端点，故在距它不超过 $c_2$ 处有一个属于 $V'$ 的点，
+从而它与某个选中的球心的距离不超过 $3D$。
+
+若 $|\mathcal B|<w/(12\beta D)$，则将每个小球指派给离它最近的选中球心，
+并按统一规则处理距离相等的情形。指派给同一球心的各球的球心集直径至多为 $6D$。所得球袋中，
+恰好保留那些含有至少 $6\beta D/\delta$ 个球的球袋。
+删去的各袋所含的球数小于 $|\mathcal B|6\beta D/\delta<b/2$。
+每个保留下来的球袋都是 $\beta$-紧致的，类型为 $(\delta,6D)$。这个数值阈值大于 $2$，
+因为 $D\ge\delta$ 且 $\beta>1$。这些球袋中的球仍两两不交，且质量至少为 $w/2$，
+这就推出了式~\eqref{hb:one-mass}。
+
+在另一情形下，$|\mathcal B|\ge w/(12\beta D)$。
+将 $\mathcal B$ 中每个球指派给一个节点 $t$，使其球心属于 $V'(t)$。保留指派给 $t$ 的球袋，条件为
+\[
+ |\mathrm{Bag}_t|\ge\frac{|\mathcal B|m_t}{2N}.
+\]
+丢弃其他球袋所损失的球数小于 $|\mathcal B|/2$。对每个保留的球，其球心都在 $V(t)$ 中，
+且 $O'(t)$ 中有一条边的长度至多为 $c_2<D$。此外，
+\begin{equation}\label{hb:assignment-size}
+ \frac{|\mathrm{Bag}_t|}{m_t}
+ \ge\frac{w}{24\beta DN}.
+\end{equation}
+若 $D=\delta$，则右端为 $b/(24\beta N)$，它至少为 $s/(24\beta C)$，
+这是由对 $b$ 的估计得到的。若 $D=2c_2$，则右端至少为 $s^{1+\epsilon}/(48\beta C)$，
+这是由式~\eqref{hb:density} 和式~\eqref{hb:normalized-mass} 得到的。无论哪种情形，
+式~\eqref{hb:smallness} 都保证右端至少为 $s^{1+2\epsilon}$。因此，
+这些球袋满足所述的指派条件。它们的质量至少为 $D|\mathcal B|/2\ge w/(24\beta)$，
+由式~\eqref{hb:numerator-mass} 即得式~\eqref{hb:one-mass}。
+
+在两种情形下，式~\eqref{hb:density} 都给出 $c_2\le c_1/s$，从而 $D\le2c_1/s$。
+再结合式~\eqref{hb:radius-range}，
+可知所有半径以及紧致情形下的直径 $6D$ 都在 $[sc_1,12c_1/s]$ 内。
+\end{proof}
+
+\Needspace{18\baselineskip} \subsubsection{选取相互分离的尺度}
+
+\begin{proposition}[按几何尺度提取球袋]
+\label{prop:hierarchy-bags}
+设 $T$ 是由边界和为正的 $\alpha$-坏节点组成的非空有限集，其中 $0<\alpha\le1$。定义
+\[
+ \begin{aligned}
+ J&=1+\lceil\log_2(256/\alpha^2)\rceil,
+ &C_2(\alpha)&=128J^4,
+ &s&=\alpha/C_2(\alpha),\\
+ L&=2+\lceil\log_2(1/s)\rceil,
+ &H&=1+\lceil\log_2(24/(\lambda s^2))\rceil,
+ &C_1(\epsilon)&=1024\epsilon^{-2}.
+ \end{aligned}
+\]
+设 $\beta>1$，$0<\epsilon<1/3$，$0<\lambda<1$，
+并且 $s^\epsilon\le(48\beta C_1(\epsilon))^{-1}$。
+则存在一个由球袋族组成的 $\lambda$-几何序列，其中的球袋或者全是 $\beta$-紧致的，
+或者全以强度 $s^{1+2\epsilon}$ 指派给 $T$ 中互不相同的节点，且序列的质量满足
+\begin{equation}\label{hb:extraction-bound}
+ \mathsf M\ge
+ \frac{s^\epsilon}{384\beta C_1(\epsilon)C_2(\alpha)LH}
+ \sum_{t\in T}\frac1{|O(t)|}
+                  \left(\sum_{e\in O(t)}a_e\right)^2.
+\end{equation}
+特别地，所有损失都是 $\alpha,\epsilon,\beta$ 和 $\lambda$ 的函数，与顶点数及层次结构的深度无关。
+\end{proposition}
+\begin{proof}
+引理~\ref{hb:bucketing} 给出 $2$-齐性子集 $O'(t)$，
+其中 $\gamma=1/(4J^4)=32/C_2(\alpha)$。定义
+\[
+ A_t=\min_{e\in O'(t)}a_e^2,
+ \qquad B_t=\min_{e\in O'(t)}d_e,
+ \qquad s_t=\frac{(\sum_{O'(t)}a_e)^2}{|O(t)|}.
+\]
+这些量都为正。对 $m=|O(t)|$ 和 $m'=|O'(t)|$，仍用上面的逐点论证，这次利用 $2$-齐性，得到
+\[
+ 2A_t(m')^2\ge\gamma\left(\sum_{O(t)}a_e\right)^2
+ \ge\alpha\gamma mm'B_t.
+\]
+因此
+\begin{equation}\label{hb:local-scale-ratio}
+ 1\le B_t/A_t\le2/(\alpha\gamma)=1/(16s).
+\end{equation}
+按照两个整数 $n=\lfloor\log_2 A_t\rfloor$ 和 $m=\lfloor\log_2 B_t\rfloor$ 将节点分组。
+对每个固定的 $n$，由式~\eqref{hb:local-scale-ratio} 可知至多有 $L$ 个可能的 $m$ 值。
+只保留一个取值 $m(n)$，使得相应组内各 $s_t$ 之和最大，并将所得的节点集记为 $T_n$。对 $n$ 求和得到
+\begin{equation}\label{hb:retained-sum}
+ \sum_n\sum_{t\in T_n}s_t
+ \ge\frac1L\sum_{t\in T}s_t
+ \ge\frac1{C_2(\alpha)L}
+       \sum_{t\in T}\frac{(\sum_{O(t)}a_e)^2}{|O(t)|}.
+\end{equation}
+最后一个不等式用到了 $\gamma\ge1/C_2(\alpha)$。
+
+各 $O'(t)$ 在 $T_n$ 上的并集是 $4$-齐性的。事实上，
+其中的 $a_e^2$ 均落在 $[2^n,2^{n+2})$ 内，
+而 $d_e$ 均落在 $[2^{m(n)},2^{m(n)+2})$ 内。
+将引理~\ref{hb:homogeneous-bags} 应用于每个非空的 $T_n$。
+记 $\mathcal F_n$ 为所得的族。它的半径至少为 $s2^n$ 且至多为 $24\,2^n/s$，
+后一个上界也适用于紧致情形下的直径参数。其质量至少为 $s^\epsilon\sum_{t\in T_n}s_t/(192\beta C_1(\epsilon))$。
+
+将这些族按对应的整数 $n$ 模 $H$ 的余数以及该族是紧致族还是指派族来分类。所得的 $2H$ 个类中，
+有一类的质量至少占总质量的 $1/(2H)$。将这一类按 $n$ 递减排列。若 $n'$ 紧随 $n$，
+则 $n'\le n-H$，由 $H$ 的定义可知
+\[
+ \frac{24\,2^{n'}}s
+ \le\frac{24\,2^{n-H}}s
+ <\lambda s2^n.
+\]
+这样便验证了几何条件，包括紧致族所需的更强的直径条件。整个序列中接受指派的节点互不相同，这是因为原来的各 $T_n$ 互不相交，
+且每次构造只用到自身所对应的 $T_n$ 的一个子集。最后，
+将所选类至少占 $1/(2H)$ 的质量比例与式~\eqref{hb:retained-sum} 以及对每个 $\mathcal F_n$ 的质量保证结合起来，
+所得正是式~\eqref{hb:extraction-bound}。
+\end{proof}

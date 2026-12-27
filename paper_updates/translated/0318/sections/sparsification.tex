@@ -1,0 +1,264 @@
+\section{可用于验证树填充的向量表示}
+\label{sec:auxiliary}
+
+下面的表示给出一个矩阵不等式，它足以保证定理~\ref{thm:packing} 中的全部划分不等式成立。
+构造这一表示时使用严格为正的边权，从而保持每个子集的秩。
+归一化所用的是径向各向同性位置背后的对数行列式变分法~\cite[第~2.2 节]{Barthe1998}。这里，
+边权的目标向量是给定的各棵边不交树的边集示性向量的平均。我们给出一种使用正权重的近似形式，它使每个子集的秩都保持不变。
+
+\begin{lemma}[保秩的各向同性表示]
+\label{lem:auxiliary-representation}
+设 $B$ 是 $q\geq1$ 棵边不交生成树的并，它们定义在一个含 $n$ 个顶点的集合上，其中 $n\geq2$。
+对任意 $\rho>0$，都存在一族向量 $z_e\in\mathbb R^{n-1}$，分别以 $B$ 中的每条边为指标，满足
+\begin{equation}
+ \sum_{e\in B}z_ez_e^{\mathsf T}=I_{n-1},
+ \qquad \|z_e\|^2\leq\frac{1+\rho}{q}.
+ \label{eq:auxiliary-isotropy}
+\end{equation}
+此外，存在可逆线性映射 $M:\mathbf1^\perp\to
+\mathbb R^{n-1}$ 和正数 $s_e$，使得 $z_e=s_eMb_e$。因此，对每个边子集，
+相应的关联向量族和向量族 $z_e$ 具有相同的秩。
+\end{lemma}
+
+\begin{proof}
+在 $\mathbf1^\perp$ 上选取标准正交坐标，记 $b_e$ 为该坐标下的关联列向量。
+将给定的各棵树记为 $T_1,\ldots,T_q$。对 $a\in\mathbb R^{E(B)}$，令
+\[
+ N(a)=\sum_{e\in B}\exp(a_e)b_eb_e^{\mathsf T},
+ \qquad
+ h(a)=\log\det N(a)-\frac1q\sum_{e\in B}a_e.
+\]
+每个 $N(a)$ 都正定，因为 $T_1$ 的列向量构成一组基，且其权重均为正。故 $h$ 是处处取有限值的光滑函数。
+
+设 $c_t>0$ 为以 $T_t$ 为指标的各列构成的基的行列式的平方。先用 Cauchy--Binet 公式，再用算术平均与几何平均不等式，得到
+\begin{align*}
+ \det N(a)
+ &\geq\sum_{t=1}^q c_t\exp\left(\sum_{e\in T_t}a_e\right)\\
+ &\geq q\left(\prod_{t=1}^q c_t\right)^{1/q}
+       \exp\left(\frac1q\sum_{e\in B}a_e\right).
+\end{align*}
+这里最后一个指数用到了各个 $T_t$ 构成 $E(B)$ 的一个划分这一事实。特别地，
+\[
+ h(a)\geq L:=\log q+\frac1q\sum_{t=1}^q\log c_t.
+\]
+对 $\gamma>0$，函数 $h(a)+\gamma\|a\|^2$ 连续且具有强制性，
+因而有一个极小化点 $a^\gamma\in\mathbb R^{E(B)}$。与 $a=0$ 时比较可知，
+记 $K=h(0)-L\geq0$，则有
+\[
+ \gamma\|a^\gamma\|^2\leq K,
+ \qquad
+ \|\nabla h(a^\gamma)\|
+ =2\gamma\|a^\gamma\|\leq2\sqrt{\gamma K}.
+\]
+第二个公式中的等号由驻点方程给出。因此，可以选取一个有限的 $a=a^\gamma$，
+使 $\nabla h(a)$ 的每个坐标的绝对值都至多为 $\rho/q$。这一结论在 $K=0$ 时仍然成立，
+因为此时上式给出的梯度上界为零。
+
+由行列式的求导公式，得
+\[
+ \frac{\partial h}{\partial a_e}
+ =\exp(a_e)b_e^{\mathsf T}N(a)^{-1}b_e-\frac1q.
+\]
+定义 $z_e=\exp(a_e/2)N(a)^{-1/2}b_e$。这些向量的外积之和恰为单位矩阵，
+而由梯度界可得所断言的范数界。公共映射 $N(a)^{-1/2}$ 可逆，每个 $\exp(a_e/2)$ 都为正。
+这些操作保持所有子集的秩，包括平行边之间的线性相关关系。
+\end{proof}
+
+\begin{lemma}[投影后的迹与填充]
+\label{lem:projected-trace-packing}
+取引理~\ref{lem:auxiliary-representation} 中的向量，设 $A\subseteq E(B)$ 和 $c>0$ 满足
+\[
+ \sum_{e\in A}z_ez_e^{\mathsf T}\succeq cI_{n-1}.
+\]
+则 $(V,A)$ 至少包含 $\lfloor cq/(1+\rho)\rfloor$ 棵边不交生成树。
+\end{lemma}
+
+\begin{proof}
+固定一个各部分均非空的划分 $\mathcal P=\{V_1,\ldots,V_d\}$。
+设 $W$ 为下述向量 $z_e$ 所张成的空间，这些向量的指标取遍 $B$ 中两个端点位于同一部分的所有边。
+相应的关联向量属于各部分上坐标和为零的子空间的直和。因此由这一表示可得
+\[
+ \dim W\leq\sum_{j=1}^d(|V_j|-1)=n-d.
+\]
+设 $P$ 是到 $W^\perp$ 上的正交投影，因而 $\operatorname{tr}P\geq d-1$。
+先乘以 $P$ 再取迹，所述半正定不等式仍然成立。
+事实上，$\operatorname{tr}(PQ)\geq0$ 对半正定矩阵 $P,Q$ 成立。
+记 $E_A(\mathcal P)$ 为 $A$ 中跨越该划分的边所成的集合，则有
+\begin{align*}
+ c(d-1)
+ &\leq c\operatorname{tr}P
+ \leq\operatorname{tr}\left(P\sum_{e\in A}z_ez_e^{\mathsf T}\right)\\
+ &=\sum_{e\in E_A(\mathcal P)}\|Pz_e\|^2
+ \leq\frac{1+\rho}{q}|E_A(\mathcal P)|.
+\end{align*}
+由 $P$ 的选取，各部分内部的项消失。因此，
+每个划分至少有 $\lfloor cq/(1+\rho)\rfloor(d-1)$ 条跨部边。
+应用定理~\ref{thm:packing} 即完成证明。如果向下取整所得的数为零，结论显然成立。
+\end{proof}
+
+\section{一次稀疏化}
+\label{sec:sparsification}
+
+我们先从 Marcus--Spielman--Srivastava 随机向量定理~\cite[定理~1.4]{MSS} 推出这里所需的确切结论。
+利用确定性的补齐方法，可以允许协方差矩阵奇异，并同时控制两个半部。
+
+\begin{lemma}[双侧分拆]
+\label{lemma:two-system-split}
+设有有限多个向量 $w_e\in\mathbb R^D$，
+记 $\Sigma=\sum_e w_ew_e^{\mathsf T}\preceq2I_D$，
+并假设 $\|w_e\|^2\leq\epsilon$ 对每个 $e$ 都成立，其中 $\epsilon>0$。
+则指标集有一个子集 $A$，使得
+\begin{equation}
+ \frac12\Sigma-\tau I_D
+ \preceq\sum_{e\in A}w_ew_e^{\mathsf T}
+ \preceq\frac12\Sigma+\tau I_D,
+ \qquad \tau=2\sqrt\epsilon+\epsilon.
+ \label{eq:two-sided-split}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+对各个 $e$ 独立地令 $v_e\in\mathbb R^{2D}$ 分别取 $(w_e,0)$ 或 $(0,w_e)$，
+概率各为 $1/2$。于是
+\[
+ M:=\sum_e\mathbb E[v_ev_e^{\mathsf T}]
+   =\operatorname{diag}(\Sigma/2,\Sigma/2)\preceq I_{2D},
+ \qquad \mathbb E\|v_e\|^2=\|w_e\|^2\leq\epsilon.
+\]
+为了使协方差恰好具有各向同性，将半正定矩阵 $I_{2D}-M$ 对角化。
+对每个正特征值 $\lambda$ 及相应的单位特征向量 $f$，
+令 $m_\lambda=\lceil\lambda/\epsilon\rceil$，
+并引入 $m_\lambda$ 个均为 $\sqrt{\lambda/m_\lambda}\,f$ 的确定性向量。
+这样的向量只有有限多个，每个向量的范数平方至多为 $\epsilon$，且它们的外积之和为 $I_{2D}-M$。
+确定性向量的分布只支撑在一个点上，并且它与所有其他向量独立。因此可以对扩充后的向量族应用定理~\ref{thm:mss}。
+
+在满足该定理结论的结果中，记 $A$ 为分配到第一个分块的指标所成的集合，
+令 $S_A=\sum_{e\in A}w_ew_e^{\mathsf T}$。从定理的结论中减去固定的补齐矩阵，得到
+\[
+ \operatorname{diag}(S_A,\Sigma-S_A)
+ \preceq M+\bigl((1+\sqrt\epsilon)^2-1\bigr)I_{2D}
+ =M+\tau I_{2D}.
+\]
+第一个分块给出式~\eqref{eq:two-sided-split} 中的上界，第二个分块给出其中的下界。
+\end{proof}
+
+\begin{proposition}[保持填充的稀疏化]
+\label{prop:step}
+存在绝对整数常数 $r_{\mathrm{step}}$，使得对每个整数 $r\geq r_{\mathrm{step}}$，
+以下结论成立。若 $H$ 至少有两个顶点并包含 $r$ 棵边不交生成树，令
+\[
+ u=r^{-1/16},\qquad q=\lfloor(1-u)r\rfloor,
+ \qquad \epsilon=6r^{-1/2},\qquad
+ \tau=2\sqrt\epsilon+\epsilon.
+\]
+则 $H$ 有一个生成子图 $H'$，它所含的边不交生成树至少有
+\begin{equation}
+ r'=\left\lfloor\frac{(1-4u)r}{2}\right\rfloor
+ \label{eq:step-packing-count}
+\end{equation}
+棵，且每个非空真子集 $S\subset V(H)$ 都满足
+\begin{equation}
+ |\delta_{H'}(S)|\leq
+ \left(\frac12+3\tau\right)|\delta_H(S)|.
+ \label{eq:step-cut-bound}
+\end{equation}
+还可以选取阈值使得
+\begin{equation}
+ \frac5{16}\leq\frac{r'}r\leq\frac12,
+ \qquad
+ \frac{\frac12+3\tau}{r'/r}\leq1+15u.
+ \label{eq:step-ratio-bound}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+记 $n=|V(H)|$。把阈值选得充分大以适用定理~\ref{thm:extraction}，
+并且还要求 $r\geq16^{16}$，从而 $u\leq1/16$。提取定理给出一个正定矩阵 $X$，满足
+\[
+ X\succeq L_H,
+ \qquad
+ \mathbf1_S^{\mathsf T}X\mathbf1_S
+ \leq3\mathbf1_S^{\mathsf T}L_H\mathbf1_S
+ \quad(\varnothing\ne S\ne V),
+\]
+同时给出 $q$ 棵边不交生成树，其所有边均满足 $b_e^{\mathsf T}X^{-1}b_e\leq4r^{-1/2}$。
+令 $B$ 恰为这些树的并。将引理~\ref{lem:auxiliary-representation} 应用于 $B$，
+其中取 $\rho=u$，并令
+\[
+ a_e=X^{-1/2}b_e,\qquad w_e=(a_e,z_e),
+ \qquad\Sigma=\sum_{e\in B}w_ew_e^{\mathsf T}.
+\]
+协方差矩阵含有交叉块
+\[
+ \Sigma=\begin{pmatrix}
+ X^{-1/2}L_BX^{-1/2}&\displaystyle\sum_{e\in B}a_ez_e^{\mathsf T}\\
+ \displaystyle\sum_{e\in B}z_ea_e^{\mathsf T}&I_{n-1}
+ \end{pmatrix}.
+\]
+这些交叉块未必为零。尽管如此，对于分别属于两个坐标空间的任意向量 $x,y$，有
+\begin{align*}
+ (x,y)^{\mathsf T}\Sigma(x,y)
+ &=\sum_{e\in B}\bigl(\langle x,a_e\rangle+
+                          \langle y,z_e\rangle\bigr)^2\\
+ &\leq2x^{\mathsf T}X^{-1/2}L_BX^{-1/2}x+2\|y\|^2\\
+ &\leq2(\|x\|^2+\|y\|^2),
+\end{align*}
+这是因为 $L_B\preceq L_H\preceq X$。因此有 $0\preceq\Sigma\preceq2I$，
+这里对 $\Sigma$ 无须作任何可逆性假设。
+
+由于 $q\geq(1-u)r-1\geq r/2$ 且 $r\geq4$，有
+\[
+ \frac{1+u}{q}\leq\frac{17}{8r}\leq2r^{-1/2}.
+\]
+故每个 $w_e$ 的范数平方至多为 $4r^{-1/2}+(1+u)/q\leq\epsilon$。
+取子集 $A\subseteq E(B)$ 如引理~\ref{lemma:two-system-split} 所给。
+由\emph{同一个}不等式（式~\eqref{eq:two-sided-split}） 的两个主对角块得到
+\begin{equation}
+ \sum_{e\in A}z_ez_e^{\mathsf T}\succeq(1/2-\tau)I_{n-1},
+ \qquad
+ X^{-1/2}L_AX^{-1/2}
+ \preceq\tfrac12X^{-1/2}L_BX^{-1/2}+\tau I_n.
+ \label{eq:same-subset-two-constraints}
+\end{equation}
+在第二个不等式中用 $X^{1/2}$ 作合同变换，得到
+\[
+ L_A\preceq\tfrac12L_B+\tau X
+       \preceq\tfrac12L_H+\tau X.
+\]
+在 $\mathbf1_S$ 上检验，便证明了式~\eqref{eq:step-cut-bound} 对 $H'=(V,A)$ 的所有割同时成立。
+
+为证关于填充的断言，用 $u$ 写出各误差项
+\[
+ \epsilon=6u^8,\qquad\tau=2\sqrt6\,u^4+6u^8\leq u/2
+ \quad(0<u\leq1/16).
+\]
+例如，除以 $u$ 并利用 $\sqrt6<3$，就得到左端比值的上界 $6(16^{-3}+16^{-7})<1/2$。
+特别地，$c=1/2-\tau>0$，因此由式~\eqref{eq:same-subset-two-constraints} 中的第一个不等式以及引理~\ref{lem:projected-trace-packing} 得到至少 $\lfloor(1/2-\tau)q/(1+u)\rfloor$ 棵树。
+舍入时的余量可以显式给出
+\begin{align*}
+ &(1-2\tau)\bigl((1-u)r-1\bigr)
+            -(1+u)(1-4u)r\\
+ &\quad\geq(1-u)\bigl((1-u)r-1\bigr)
+            -(1+u)(1-4u)r\\
+ &\quad=r(u+5u^2)-(1-u)\geq0,
+\end{align*}
+其中 $ru=r^{15/16}\geq1$。所以
+\[
+ \frac{(1/2-\tau)q}{1+u}\geq\frac{(1-4u)r}{2}.
+\]
+向下取整便证明了式~\eqref{eq:step-packing-count}。
+
+最后，由该公式中的向下取整及 $1/r\leq u$ 得到
+\[
+ \frac{r'}r\geq\frac12-2u-\frac1r
+              \geq\frac12-3u\geq\frac5{16},
+ \qquad\frac{r'}r\leq\frac12.
+\]
+再用一次 $\tau\leq u/2$，可得
+\[
+ \frac{\frac12+3\tau}{r'/r}
+ \leq\frac{1+3u}{1-6u}
+ =1+\frac{9u}{1-6u}\leq1+15u,
+\]
+从而证明了式~\eqref{eq:step-ratio-bound}。
+\end{proof}

@@ -1,0 +1,113 @@
+\subsubsection{完成一个阶段}
+\label{ha:postprocess}
+
+下面处理边缘球，完成引理~\ref{ha:construction} 中的归纳。
+处理完 $\mathcal F_\ell$ 的各个球袋时，
+用 $\operatorname{Bor}_t$ 和 $\operatorname{Int}_t$ 分别表示相应循环结束后留下的未处理的边缘球与内部球。
+循环停止时满足 $|\operatorname{Int}_t|<|\operatorname{Bag}_t|/2$。
+只需给每个 $t\in T_\ell$ 补充分配如下数额的势。
+\[
+ \frac{C_4}{6C_3}|\operatorname{Bor}_t|\delta_\ell
+\]
+加上在其循环中已得到的额度，合计至少为
+\begin{equation}\label{ha:phase-target}
+ \frac{C_4}{6C_3}
+ (|\operatorname{Bag}_t|-|\operatorname{Int}_t|)\delta_\ell
+ \ \ge\ \frac{C_4}{12C_3}|\operatorname{Bag}_t|\delta_\ell.
+\end{equation}
+
+用 $Z$ 表示执行这最后一步之前的集合，记 $p(B)=\operatorname{tok}_\ell(B)$，
+并以 $q(B)$ 表示同一条记录保持不变而进入第 $\ell+1$ 阶段时的势值。因此，
+对当前阶段插入的原始球，$p(B)$ 和 $q(B)$ 都等于 $\delta_\ell-C_4\delta_{\ell+1}$。
+对其余所有非回避型记录，取正部时所用的阈值由 $C_4\delta_\ell$ 降至 $C_4\delta_{\ell+1}$。
+对回避型记录，则将同一公式除以 $2(C_4+2)$。特别地，$q(B)\ge p(B)$。令
+\[
+ b=\sum_{t\in T_\ell}|\operatorname{Bor}_t|,
+ \qquad e=\sum_{B\in Z}(q(B)-p(B)).
+\]
+若 $b=0$，就无须为边缘球补充额度，至此本阶段结束。若 $e\ge (C_4/(6C_3))b\delta_\ell$，
+则保留 $Z$，将这些额外的势按 $|\operatorname{Bor}_t|$ 的比例分配给当前各节点。
+每个节点都得到了所需的补充额度，且此前的所有额度均仍可用。
+
+剩下要处理的是如下情形。
+\begin{equation}\label{ha:small-excess}
+ e<\frac{C_4}{6C_3}b\delta_\ell.
+\end{equation}
+保持当前阶段的原始球不变。对每条其他记录 $B$，设其球心为 $x$、内外半径满足 $r_1<r_2$，将它替换为同心限制
+\[
+ S(B)=B\bigl(x,r_1+(C_3+1)\delta_\ell\ \Vert\
+                    r_2-(C_3+1)\delta_\ell\bigr),
+\]
+若上式所给区间的宽度非正，则将它舍去。对每个保留下来的限制沿用原来的标号，并将舍去的记录的势值定为零。最后，
+插入 $\bigcup_{t\in T_\ell}\operatorname{Bor}_t$ 中所有的球，均沿用原始标号。
+
+下面直接验证分离性，并说明冲突域的作用。对边缘球 $A=B(X_u,\delta_\ell)$，考虑一条旧记录 $B$，
+其冲突域与 $C(A)$ 相交。由引理~\ref{ha:border-monotone} 知 $A$ 仍为边缘球，故
+\[
+ \|X_u-x\|_1\le r_1+C_3\delta_\ell
+ \quad\hbox{或}\quad
+ \|X_u-x\|_1\ge r_2-C_3\delta_\ell.
+\]
+在第一种情形下，$A$ 的每一点到旧记录球心的距离都严格小于新的内半径。在第二种情形下，该距离都严格大于新的外半径。
+因此 $A$ 与 $S(B)$ 不相交。若冲突域不交，就无须几何上的分离。当前族的原始球两两不交，
+故无论是与保持不变的当前阶段的球，还是与另一个新插入的边缘球，都不产生冲突。
+其他有效性条件由引理~\ref{ha:input-valid} 和\ref{ha:heredity} 得到。因此，新集合有效。
+
+\begin{lemma}[收缩的代价]
+\label{ha:shrink-cost}
+在条件\eqref{ha:small-excess} 下，各次限制造成的势的总缺额满足
+\[
+ \mathsf D:=\sum_{B\in Z}\bigl(p(B)-q(S(B))\bigr)
+ \le\frac12 b\delta_\ell.
+\]
+定义 $\mathsf D$ 的每个加项均非负。
+\end{lemma}
+\begin{proof}
+对未改变的原始球，缺额与 $q(B)-p(B)$ 均为零。对其余任一记录，除非它完全消失，
+否则宽度减少 $2(C_3+1)\delta_\ell$。这超过了阈值的减少量，故缺额非负。我们逐条记录证明
+\begin{equation}\label{ha:shrink-comparison}
+ q(B)-p(B)\ge\frac{C_4}{3C_3}
+                   \bigl(p(B)-q(S(B))\bigr).
+\end{equation}
+若 $p(B)=0$，则缺额为零，不等式显然成立。否则，先取宽度为 $w$ 的一条非回避型记录。
+由于 $w>C_4\delta_\ell$ 且 $\delta_{\ell+1}\le\delta_\ell/3$，有
+\[
+ q(B)-p(B)=C_4(\delta_\ell-\delta_{\ell+1})
+             \ge\frac23 C_4\delta_\ell.
+\]
+利用正部公式，不论限制后该记录是否保留，均有
+\[
+ p(B)-q(S(B))
+ \le2(C_3+1)\delta_\ell-C_4(\delta_\ell-\delta_{\ell+1})
+ \le2C_3\delta_\ell,
+\]
+其中最后一步用到了 $C_4\ge3$。这两个界推出式~\eqref{ha:shrink-comparison}。对回避型记录，
+这些估计的两边都带有公因子 $1/(2(C_4+2))$，故结论完全相同。
+将式~\eqref{ha:shrink-comparison} 求和，再用式~\eqref{ha:small-excess}，
+得到 $\mathsf D\le(3C_3/C_4)e\le b\delta_\ell/2$。
+\end{proof}
+
+每个新插入的边缘球都有数额为 $\delta_\ell-C_4\delta_{\ell+1}$ 的势。
+从中预留至多 $\delta_\ell/2$ 以补足旧记录的缺额。
+引理~\ref{ha:shrink-cost} 保证合计预留的数额足够。若 $\mathsf D>0$，
+则按各自缺额的比例分配预留总额，各项补足后即停止。若 $\mathsf D=0$，则无须转移。
+将 $S(B)$ 的势连同这笔补偿一起交还给旧记录 $B$，并按归纳假设重新分配它原有的额度。
+每个边缘球仍至少有如下数额的势可分给自己的节点。
+\[
+ \delta_\ell-C_4\delta_{\ell+1}-\frac12\delta_\ell
+ \ge\frac13\delta_\ell
+ \ge\frac{C_4}{6C_3}\delta_\ell
+\]
+第一个不等式用到了 $C_4\lambda\le1/6$，第二个由前述 $C_3$ 的下界得到。这样就恰好补足了边缘球所缺的额度。
+
+两种阶段转换都保留了此前的全部额度，并使式~\eqref{ha:phase-target} 对当前族的每个节点都成立。因此，
+从 $Z=\varnothing$ 出发，对 $\ell=1,\ldots,m$ 依次实施内部球的构造和阶段转换，得到
+\[
+ \frac{C_4}{12C_3}
+ \sum_{i=1}^m\delta_i\sum_{t\in T_i}|\operatorname{Bag}_t|
+ \le\sum_{B\in Z}\operatorname{tok}_{m+1}(B)
+ \le\sum_{B\in Z}\operatorname{width}(B).
+\]
+这就证明了引理~\ref{ha:insertable-arrangement}，
+由前述归约也完成了命题~\ref{prop:hierarchy-assigned} 的证明。若使用可数几何序列，
+则将有限情形的结论应用于每个初段，再对右端非负的质量取递增极限即可，无须构造极限排列。

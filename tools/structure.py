@@ -2972,6 +2972,84 @@ def hypercube_paper(name, src, tr):
     return source
 
 
+def thin_tree_words(s):
+    """0318. Only the prose of predicates, locators and diagram nodes changes."""
+    for en, zh in (
+        (r"\text{for every }", r"\text{对任意 }"),
+        (r"\text{for every partition }\mathcal P\text{ of }V(H)",
+         r"\text{对任意划分 }\mathcal P\text{（顶点集为 }V(H)\text{）}"),
+        (r"\text{ for }\varnothing\ne S\subsetneq V",
+         r"\text{ 对任意 }\varnothing\ne S\subsetneq V\text{ 成立}"),
+        (r"\text{for every marked }A", r"\text{对每个已标记的 }A"),
+        (r"\hbox{for all }", r"\hbox{对所有 }"),
+        (r"\hbox{ and }", r"\hbox{ 和 }"),
+        (r"\text{ for every }s\in[0,\infty)^m", r"\text{ 对任意 }s\in[0,\infty)^m\text{ 成立}"),
+        (r"\text{ is fresh}", r"\text{ 为新对象}"),
+        (r"\text{ is old}", r"\text{ 为旧对象}"),
+        (r"\text{ already processed}", r"\text{ 已处理}"),
+        (r"\text{if }", r"\text{若 }"),
+        (r"\text{if $B$ is nonavoiding}", r"\text{若 $B$ 为非回避型}"),
+        (r"\text{if $B$ is avoiding}", r"\text{若 $B$ 为回避型}"),
+        (r"\hbox{or}", r"\hbox{或}"),
+        (r"\text{ is a strict descendant of }t", r"\text{ 是 }t\text{ 的真后代}"),
+        (r"\text{ for some }j<i", r"\text{ 对某个 }j<i\text{ 成立}"),
+        (r"\text{ is noninsertable by }s", r"\text{ 因 }s\text{ 而不可插入}"),
+        (r"\text{ is an original ball of the current family }\mathcal F_\ell",
+         r"\text{ 是当前族 }\mathcal F_\ell\text{ 的原始球}"),
+        (r"\text{ is nonavoiding and is not such an original ball}",
+         r"\text{ 为非回避型且不是这样的原始球}"),
+        (r"\text{ is avoiding}", r"\text{ 为回避型}"),
+        (r"\text{ for some }v\in S_i", r"\text{ 对某个 }v\in S_i\text{ 成立}"),
+        (r"\text{ for some }u\in U", r"\text{ 对某个 }u\in U\text{ 成立}"),
+        (r"\text{none}", r"\text{无}"),
+        (r"\text{ is a proper descendant of }t", r"\text{ 是 }t\text{ 的真后代}"),
+    ):
+        s = s.replace(en, zh)
+    for en, zh in (
+        ("Appendix~F", "附录~F"), ("Appendix~F, Claims~F.3--F.4", "附录~F，断言~F.3--F.4"),
+        ("Corollary~1.8", "推论~1.8"), ("Lemma~6.4", "引理~6.4"),
+        ("Proposition~7.1 and Section~7.1", "命题~7.1 和第~7.1 节"),
+        ("Proposition~7.2 and Section~7.2", "命题~7.2 和第~7.2 节"),
+        ("Section~1.6", "第~1.6 节"), ("Section~2.2", "第~2.2 节"),
+        ("Theorem~1", "定理~1"), ("Theorem~1.4", "定理~1.4"),
+        ("Theorem~3.5", "定理~3.5"), ("Theorem~5.1", "定理~5.1"),
+        ("Theorem~3.5, printed p.~22", "定理~3.5，印刷版第~22 页"),
+    ):
+        s = s.replace(r"\cite[" + en + "]", r"\cite[" + zh + "]")
+    if r"\begin{tikzpicture}" in s:
+        s = s.replace("Selected threshold partitions: fine to coarse", "选定的阈值划分（由细到粗）")
+        for i in ("i", "{i+1}"):
+            p = r"$\mathcal P_" + i + "$"
+            s = s.replace("parts of " + p, p + " 的各部分")
+    return s
+
+
+def thin_tree_paper(name, src, tr):
+    """0318. Keep the formula and citation order within each paragraph."""
+    from limit_cycles import events
+    a = source = thin_tree_words(src)
+    b = tr
+    if name == "main.tex":
+        def abstract(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+        a, b = abstract(a), abstract(b)
+    if [tokens(v) for v in TIKZ.findall(a)] != [tokens(v) for v in TIKZ.findall(b)]:
+        raise ValueError("Thin tree hierarchy diagram differs")
+    left, right = paragraphs(a), paragraphs(b)
+    if [events(t) for t in left] != [events(t) for t in right]:
+        raise ValueError("Thin tree formula or reference sequence differs")
+    for mark in (r"\item", r"\emph{", r"\caption{", r"\section{", r"\subsection{",
+                 r"\subsection*{", r"\subsubsection{", r"\Needspace", r"\smallskip",
+                 r"\medskip", r"\noindent", r"\textbf{", r"\footnote{", r"\paragraph{"):
+        if [t.count(mark) for t in left] != [t.count(mark) for t in right]:
+            raise ValueError("Thin tree prose structure differs")
+    for pat in (r"\\(?:text|hbox)\{[^{}]*\}", r"\\input\{[^{}]*\}", r"\\cite\[[^]]+\]",
+                r"\\(?:begin|end)\{(?:lemma|proposition|theorem|corollary|proof|definition|figure|remark|enumerate)\}"):
+        if [re.findall(pat, t) for t in left] != [re.findall(pat, t) for t in right]:
+            raise ValueError("Thin tree predicate, environment or input differs")
+    return source
+
+
 def neighborhood_words(s):
     """0317. Only the prose of predicates, locators and diagram nodes changes."""
     for en, zh in (
@@ -4986,6 +5064,12 @@ def compare(original, translated, *, pending=()):
         if fixed_ramsey and name != "main.bbl":
             try:
                 a = fixed_ramsey_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if ({"sections/hierarchy_dual.tex", "sections/hierarchy_assigned_order.tex",
+             "figures/packing_hierarchy.tex"} <= en and name != "main.bbl"):
+            try:
+                a = thin_tree_paper(name, a, b)
             except ValueError as exc:
                 errors.append([name, str(exc)])
         if ({"02-pruning.tex", "03-incompatibility.tex",

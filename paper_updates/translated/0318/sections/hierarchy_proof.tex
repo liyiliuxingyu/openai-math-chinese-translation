@@ -1,0 +1,126 @@
+\section{层次结构多项式界的证明}
+\label{app:hierarchy-proof}
+
+我们证明定理~\ref{thm:hierarchy-power}，
+所用的是 Anari 和 Oveis Gharan 的对偶与几何方法~\cite{AOG}。
+引理~\ref{lem:hierarchy-dual} 将矩阵界归结为关于二值嵌入的一个不等式。
+命题~\ref{prop:hierarchy-bags} 用按几何尺度排列的球族捕捉相关的边界和，
+命题~\ref{prop:hierarchy-compact} 和~\ref{prop:hierarchy-assigned} 用图长控制这些球的半径之和。
+最后在第~\ref{hp:endpoint} 节选取参数。
+
+本附录中，$X$ 表示顶点嵌入，其各列为 $X_v$，故 $Xb_e=X_u-X_v$ 对有向边 $e=uv$ 成立。
+我们用 $t$ 标记层次结构中的节点，用 $V(t)$ 表示对应的顶点集，用 $t^*$ 表示非根节点的父节点。
+因此 $P(t)=\delta_G(V(t))$ 且 $O(t)=E_G(V(t),V(t^*)\setminus V(t))$。
+
+\input{sections/hierarchy_dual}
+\input{sections/hierarchy_bags}
+\input{sections/hierarchy_compact}
+\input{sections/hierarchy_assigned}
+
+\subsection{参数的选取与捷径矩阵}
+\label{hp:endpoint}
+
+\begin{proof}[定理~\ref{thm:hierarchy-power} 的证明]本证明中的所有割约束均针对顶点集的非空真子集。
+若标记节点集 $\mathcal M$ 为空，则单位矩阵乘以充分小的正数就给出一个捷径矩阵，故设该集非空。
+记定理中的连通度参数为 $q$。可以要求 $q$ 大于某个绝对阈值，下文将有限次地提高这一阈值。
+
+任取二值嵌入 $X:V\to\{0,1\}^d$ 和行半正交矩阵 $U\in\mathbb R^{E\times d}$，
+如引理~\ref{lem:hierarchy-dual} 所述，并设
+\[
+ \mathcal E=\sum_{e\in E}\|Xb_e\|_2^2>0.
+\]
+映射 $U$ 的算子范数不超过 1。通过改变其各行的符号，可以假设
+\[
+ a_e=\langle u_e,Xb_e\rangle\ge0
+ \qquad(e\in E).
+\]
+这样做只可能使待估计上界的分子增大。令 $d_e=\|Xb_e\|_2^2=\|Xb_e\|_1$，并对 $t\in\mathcal M$ 置
+\[
+ N_t=\frac{1}{|O(t)|}\left(\sum_{e\in O(t)}a_e\right)^2.
+\]
+选取
+\begin{equation}\label{hp:parameters}
+ \alpha=q^{-4/5},\qquad \epsilon=\frac1{10},\qquad
+ \beta=36,\qquad \rho=\frac1{2q^2},\qquad
+ C_4=3,\qquad C_3=10^4.
+\end{equation}
+
+令 $T\subseteq\mathcal M$ 由所有分子为正的 $\alpha$-坏节点组成，
+这里采用定义~\ref{hb:bad} 中的含义。每个不在 $T$ 中的节点，
+其分子为零或满足 $N_t<\alpha\sum_{e\in O(t)}d_e$。由于每条边至多属于两个父边界，故
+\begin{equation}\label{hp:good}
+ \sum_{t\in\mathcal M\setminus T}N_t\le2\alpha\mathcal E.
+\end{equation}
+若 $T$ 为空，这就已经给出了整个分子的上界。否则，将命题~\ref{prop:hierarchy-bags} 应用于 $T$，
+取其中的几何比 $\lambda$ 为 $\rho$，小参数 $s$ 如下所示。
+\begin{equation}\label{hp:small-parameters}
+ \begin{aligned}
+ J&=1+\left\lceil\log_2(256/\alpha^2)\right\rceil,
+ &C_2&=128J^4,
+ &s&=\alpha/C_2,\\
+ L&=2+\lceil\log_2(1/s)\rceil,
+ &H&=1+\lceil\log_2(24/(\rho s^2))\rceil,
+ &C_1&=1024\epsilon^{-2}.
+ \end{aligned}
+\end{equation}
+这些量只依赖于 $q$。特别地，存在绝对常数 $c_2,c_5$，使得对所有充分大的 $q$ 都有
+\begin{equation}\label{hp:log-growth}
+ C_2\le c_2(1+\log q)^4,
+ \qquad L,H\le c_5(1+\log q).
+\end{equation}
+例如，由 $\log_2(256/\alpha^2)=8+(8/5)\log_2q$ 立即得到第一个不等式。
+分别对 $s=q^{-4/5}/C_2$ 和 $\rho=1/(2q^2)$ 取对数即得其余两个不等式。
+
+命题~\ref{prop:hierarchy-bags} 中要求有关量充分小的条件最终会成立，
+因为 $s^\epsilon\le q^{-2/25}\to0$，而 $48\beta C_1$ 是绝对常数。
+由该命题给出的指派强度还满足
+\begin{equation}\label{hp:assignment-strength}
+ s^{1+2\epsilon}=\frac{q^{-24/25}}{C_2^{6/5}}
+ \ge\frac{24C_3}{q}
+\end{equation}
+这里要求 $q$ 大于某个充分大的绝对常数。事实上，两边乘以 $q$ 后，左端为 $q^{1/25}/C_2^{6/5}$，
+由式~\eqref{hp:log-growth} 可知它趋于无穷。
+
+因此，该命题给出一个 $\rho$-几何序列，它或者由 $36$-紧致族组成，
+或者由指派强度至少为 $(24C_3/q)$ 的族组成。记其质量为 $\mathsf M$。该命题保证
+\begin{equation}\label{hp:captured-numerator}
+ \mathsf M\ge
+ \frac{s^\epsilon}{384\beta C_1C_2LH}\sum_{t\in T}N_t.
+\end{equation}
+在指派情形下，由于基数条件给出的是下界，较强的指派条件蕴涵所需的较弱条件。所选节点组成原标记节点集的一个子集，故
+\[
+ |O(t)|\ge\frac1q|P(t)|\ge q\rho|P(t)|.
+\]
+于是层次结构满足命题~\ref{prop:hierarchy-assigned} 的假设，
+其中 $k=q$，$\lambda=\rho$。式~\eqref{hp:parameters} 中的常数满足该命题的数值限制，
+且 $\rho\le1/18$ 对所有充分大的 $q$ 都成立。在紧致情形下，
+可以应用命题~\ref{prop:hierarchy-compact}，因为 $\rho\le1/12$。两种情形都给出统一的下界
+\begin{equation}\label{hp:charged-energy}
+ \mathcal E\ge\kappa q\mathsf M,
+ \qquad \kappa=\frac{C_4}{96C_3}=\frac1{320000}.
+\end{equation}
+对偶估计与计费估计中的能量相同，因为 $Xb_e$ 的每个坐标都是 $0$、$1$ 或 $-1$。
+
+结合式~\eqref{hp:captured-numerator} 和式~\eqref{hp:charged-energy} 可得
+\begin{equation}\label{hp:bad}
+ \frac{\sum_{t\in T}N_t}{\mathcal E}
+ \le\frac{384\beta C_1C_2LH}{\kappa q s^\epsilon}
+ \le c_6 q^{-23/25}(1+\log q)^7
+\end{equation}
+其中 $c_6$ 为绝对常数。为核对最后的指数，
+代入 $s^\epsilon=q^{-2/25}C_2^{-1/10}$ 并利用式~\eqref{hp:log-growth}。
+向上取整前的对数幂次为 $4(11/10)+2=32/5<7$。
+
+由式~\eqref{hp:good} 和式~\eqref{hp:bad} 可得统一的上界，即使 $T$ 为空也成立。
+\begin{equation}\label{hp:dual-final}
+ \frac{\sum_{t\in\mathcal M}N_t}{\mathcal E}
+ \le2q^{-4/5}+c_6q^{-23/25}(1+\log q)^7
+ =o(q^{-31/40}).
+\end{equation}
+这一估计中的常数全是绝对常数，所取的嵌入和半正交矩阵都是任意的。因此，同一上界也适用于上确界 $Q_*$，
+即引理~\ref{lem:hierarchy-dual} 中的上确界。提高绝对整数阈值 $q_H$，
+使得式~\eqref{hp:dual-final} 的右端至多为 $q^{-31/40}/2$，只要 $q\ge q_H$ 即可，
+并使此前的所有数值条件都成立。取 $K=q^{-31/40}/2$ 和 $\eta=q^{-31/40}/2$ 应用该引理，
+即得一个在全空间上正定的可行矩阵 $D$，其在每个标记节点上的平均值都小于 $q^{-31/40}$。定理得证。特别地，
+根据下确界选取可行矩阵时只用到了严格的余量，无须断言下确界能取到。
+\end{proof}
