@@ -1,0 +1,111 @@
+\Needspace{12\baselineskip} \section{分数覆盖的舍入}
+\label{sec:rounding}
+
+我们把颜色界转化为顶点上相互独立的数值型随机变量。这些变量的均值将很小，
+而由定理~\ref{thm:multiscale-selector} 给出的公共成员可知，
+乘积至少为一的那些集合所分得的分数覆盖质量有一个正下界。比较由此得到的同一期望的下界与上界，就完成了证明。
+这种转化沿用了 Dubroff、Kahn 和 Park~\cite[第~2 节]{DKP2024} 以及 Pham~\cite[arXiv 第~1 版第~3 节]{Pham2024} 从选择子到舍入的方法。
+特别地，式~\eqref{round:mass} 中把集合的权重均分给它的各个顶点的做法就是 Pham 的构造。对任意大小的集合，
+这里所需的额外控制来自同时成立的颜色界。
+
+\begin{proof}[定理~\ref{thm:main} 的证明]置
+\[
+ D=256,\qquad B=512,\qquad C=25B^4.
+\]
+设 $r\in(0,1]$，并设 $g:2^X\to[0,1]$ 满足
+\begin{equation}\label{round:cover}
+ \sum_{S\subseteq H}g(S)\ge1\quad(H\in\mathcal F),
+ \qquad
+ \sum_{S\subseteq X}g(S)r^{|S|}\le\frac12.
+\end{equation}
+置 $p=r/C$。我们要证明 $\mathcal F$ 是 $p$-小的。
+
+首先注意到 $g(\varnothing)\le1/2$，
+因为它对式~\eqref{round:cover} 中第二个和的贡献是 $g(\varnothing)$。
+对每个 $H\in\mathcal F$，定义
+\begin{equation}\label{round:mass}
+ M_H=\sum_{\varnothing\ne S\subseteq H}g(S)
+ \ge1-g(\varnothing)\ge\frac12,
+ \qquad
+ \lambda_H(x)=\frac1{M_H}
+ \sum_{\substack{\varnothing\ne S\subseteq H\\x\in S}}
+ \frac{g(S)}{|S|}\quad(x\in X).
+\end{equation}
+函数 $\lambda_H$ 在 $H$ 之外为零，且为概率质量函数，因为对 $x$ 求和时，每个非空集 $S$ 都恰好被计数 $|S|$ 次。
+
+反设 $\mathcal F$ 不是 $p$-小的。令 $s$ 为使下式成立的最大非负整数
+\begin{equation}\label{round:scale}
+ p\sum_{i=1}^sD^i\le\frac12.
+\end{equation}
+这样的整数存在，因为零满足限制条件，而 $p>0$ 使得这些几何级数的部分和无界。
+应用定理~\ref{thm:multiscale-selector}，其中取上述概率质量函数和刚才选定的 $s$。于是，
+各颜色 $a(x)$ 相互独立，且
+\[
+ \P(a(x)=i)=\pi_i=D^ip\quad(1\le i\le s),
+ \qquad
+ \P(a(x)=s+1)=\pi_{s+1}=1-p\sum_{i=1}^sD^i.
+\]
+以至少 $9/10$ 的概率存在 $H\in\mathcal F$，
+使得 $\sum_x a(x)\lambda_H(x)\le2$。将这一事件记为 $\mathcal E$，并置
+\begin{equation}\label{round:variables}
+ Y_x=B^{4-a(x)},\qquad
+ Z=\sum_{\varnothing\ne S\subseteq X}g(S)\prod_{x\in S}Y_x.
+\end{equation}
+
+固定 $\mathcal E$ 中的一个结果及对应的成员 $H$。
+记 $\overline a(S)=|S|^{-1}\sum_{x\in S}a(x)$，其中 $S$ 非空。则有
+\[
+ \frac1{M_H}\sum_{\varnothing\ne S\subseteq H}
+ g(S)\overline a(S)
+ =\sum_x a(x)\lambda_H(x)\le2.
+\]
+将 Markov 不等式应用于概率分布 $g(S)/M_H$，该分布定义在 $H$ 的各个非空子集上。由此得到
+\[
+ \sum_{\substack{\varnothing\ne S\subseteq H\\
+                  \overline a(S)\le4}}g(S)\ge\frac{M_H}{2}.
+\]
+对此和中的每个集合，都有
+\[
+ \prod_{x\in S}Y_x
+ =B^{\,|S|(4-\overline a(S))}\ge1.
+\]
+因此，$Z\ge M_H/2\ge1/4$ 在 $\mathcal E$ 上成立。尽管相应的 $H$ 可能依赖于染色，
+这一结论对每个结果都成立。由于 $Z$ 处处非负，故
+\begin{equation}\label{round:lower}
+ \E Z\ge\frac14\P(\mathcal E)\ge\frac9{40}.
+\end{equation}
+
+为求上界，由 $s$ 的极大性得
+\[
+ \frac12<p\sum_{i=1}^{s+1}D^i\le2pD^{s+1}.
+\]
+由于 $B\ge D$，可得
+\begin{equation}\label{round:tail}
+ B^{-(s+1)}\le D^{-(s+1)}<4p.
+\end{equation}
+各变量 $Y_x$ 独立同分布，其公共均值 $\mu$ 满足
+\begin{align}
+ \mu
+ &=B^4\left(p\sum_{i=1}^s(D/B)^i
+            +\pi_{s+1}B^{-(s+1)}\right)\notag\\
+ &\le B^4\left(p\sum_{i=1}^s2^{-i}+4p\right)
+ \le5B^4p=\frac r5.\label{round:mean}
+\end{align}
+当 $s=0$ 时，相同的估计仍成立，此时前面的求和为空和。现在利用独立性得到
+\begin{align}
+ \E Z
+ &=\sum_{\varnothing\ne S\subseteq X}g(S)\mu^{|S|}\notag\\
+ &\le\sum_{\varnothing\ne S\subseteq X}g(S)(r/5)^{|S|}
+ \le\frac15\sum_{\varnothing\ne S\subseteq X}g(S)r^{|S|}
+ \le\frac1{10}.\label{round:upper}
+\end{align}
+这里可以取因子 $1/5$，是因为和中的每个集合都非空。
+式~\eqref{round:lower} 与式~\eqref{round:upper} 给出的界相互矛盾。
+
+因此，$\mathcal F$ 是 $r/C$-小的，这对每个容许的 $r>0$ 都成立。当 $r=0$ 时，
+族 $\mathcal F$ 本身就是费用为零的覆盖，因为 $\varnothing\notin\mathcal F$。
+取 $r=q_f(\mathcal F)$（当 $q_f(\mathcal F)=0$ 时用刚才的观察），就证明了
+\[
+ q_f(\mathcal F)\le25\cdot512^4\,q(\mathcal F).
+\]
+\end{proof}
