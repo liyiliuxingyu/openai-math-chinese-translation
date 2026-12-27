@@ -1821,6 +1821,53 @@ class FixedRamsey(unittest.TestCase):
                 check("tree.tex", a, b.replace(old, new))
 
 
+class Hypercube(unittest.TestCase):
+    def test_predicate(self):
+        from structure import hypercube_paper as check
+        a = r"\[ \Pr(\text{at least }n\text{ disjoint failed sets}) \le e^{-c_2kn/2} \]"
+        b = r"\[ \Pr(\text{至少有 }n\text{ 个互不相交的失败集}) \le e^{-c_2kn/2} \]"
+        check("bins.tex", a, b)
+        for old, new in (("至少", "至多"), ("n", "n+1"), ("-c", "+c"), ("互不相交", "相交")):
+            with self.assertRaises(ValueError):
+                check("bins.tex", a, b.replace(old, new))
+
+    def test_locator(self):
+        from structure import hypercube_paper as check
+        a = r"\cite[Lemma~4.3 and Section~7]{ref}"
+        b = r"\cite[引理~4.3 和第~7 节]{ref}"
+        check("intro.tex", a, b)
+        with self.assertRaises(ValueError):
+            check("intro.tex", a, b.replace("7", "8"))
+
+    def test_inputs(self):
+        from structure import hypercube_paper as check
+        a = r"\input{sections/02-reduction-and-notation.tex}"
+        check("sections/proof-inputs.tex", a, a)
+        with self.assertRaises(ValueError):
+            check("sections/proof-inputs.tex", a, a + a)
+
+    def test_edge(self):
+        from structure import hypercube_paper as check
+        a = r"""\begin{tikzpicture}\draw[arrow] (fresh) -- (iid)
+  node[midway,right=3pt,note]
+  {First weaken \(\mathcal G\) to \(\mathcal T\), then compare slots\\
+   Lemma~\ref{lem:late-classes-cells}};\end{tikzpicture}"""
+        b = a.replace("First weaken", "先将").replace(" to ", " 弱化为 ").replace(
+            ", then compare slots", "，再比较槽位").replace("Lemma", "引理")
+        check("fig.tex", a, b)
+        for old, new in (("iid", "fresh"), ("弱化", "加强"), ("T", "U")):
+            with self.assertRaises(ValueError):
+                check("fig.tex", a, b.replace(old, new))
+
+    def test_rows(self):
+        from structure import hypercube_paper as check
+        a = r"Term & \(Q_n\) \\"
+        b = r"术语 & \(Q_n\) \\"
+        check("regime-table.tex", a, b)
+        with self.assertRaises(ValueError):
+            check("regime-table.tex", a, b.replace("&", ""))
+
+
 class HigherDistances(unittest.TestCase):
     def test_motion_bound(self):
         from structure import hd_paper as check

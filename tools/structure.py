@@ -2718,6 +2718,259 @@ def fixed_ramsey_loader(text):
     return text
 
 
+def hypercube_words(s):
+    """0315. Bilingual predicates, citation locators, and labels of the two diagrams."""
+    for en, zh in {
+        r"\mathrm{ties}": r"\text{平局裁决}",
+        r"\mathrm{free}": r"\text{空闲}",
+        r"\mathrm{free\ before}\ j": r"\text{在第 }j\text{ 步前空闲}",
+        r"\mathrm{queried}": r"\text{为查询行}",
+        r"\mathrm{bad\ leaf}": r"\text{为坏叶事件}",
+        r"\mathrm{active\ in}\ E": r"\text{在 }E\text{ 中活跃}",
+        r"\mathrm{free\ in\ background}": r"\text{在背景中空闲}",
+        r"\mathrm{adjusted}": r"\text{已调整}",
+        r"\mathrm{fallback}": r"\text{后备}",
+        r"\mathrm{records}": r"\text{记录}",
+        r"\mathrm{raw\ anchors}": r"\text{原始锚点}",
+        r"\mathrm{raw\ tags}": r"\text{原始标记}",
+        r"\rm raw\ future": r"\text{后续原始抽样}",
+        r"\rm raw\ centers": r"\text{原始中心}",
+        r"\rm local\ tests": r"\text{局部检验}",
+        r"{\rm tilted\ by}\ D(J)^2": r"\text{按 }D(J)^2\text{ 倾斜}",
+        r"\rm independent\ roles": r"\text{各角色独立}",
+        r"{\rm in\ the\ cell}": r"\text{在该单元中}",
+        r"{\rm queried}": r"\text{为查询行}",
+        r"{\rm permitted}": r"\text{允许}",
+        r"{\rm typical}": r"\text{典型}",
+        r"\rm fresh\ cells": r"\text{新抽取的单元}",
+        r"{\rm chosen}": r"\text{被选中}",
+        r"{\rm in\ the\ palette\ of}\ v": r"\text{在 }v\text{ 的调色板中}",
+        r"{\rm in\ assigned\ palette}": r"\text{在分配的调色板中}",
+        r"{\rm iid\ uniform\ on}\ X_i": r"\text{在 }X_i\text{ 上独立均匀分布}",
+        r"\rm next\ exception": r"\text{下一次例外}",
+        r"h(v)=0\text{ and }c\text{ is selected}": r"h(v)=0\text{ 且 }c\text{ 被选中}",
+        r"y\text{ and }y'\text{ are good for }I": r"y\text{ 和 }y'\text{ 对 }I\text{ 都是好的}",
+        r"x\text{ an entry of }W_{c,g'}": r"x\text{ 为 }W_{c,g'}\text{ 的分量}",
+        r"x\text{ hits every coordinate of }\Theta_u": r"x\text{ 命中 }\Theta_u\text{ 的每个坐标}",
+        r"\text{valid proxy presentation of }\mathfrak d": r"\text{有效地给出 }\mathfrak d\text{ 的代理表示}",
+        r"\text{for every internal star incident to }g": r"\text{对与 }g\text{ 关联的每个内部星}",
+        r"\text{some constraint touching }g\text{ fails}": r"\text{某个涉及 }g\text{ 的约束不成立}",
+        r"D\text{ tilted by }D(J)^2": r"D\text{ 按 }D(J)^2\text{ 倾斜}",
+        r"\text{and hidden tuples in }B_{\rm grid}(t,3)": r"\text{以及 }B_{\rm grid}(t,3)\text{ 内的隐藏元组}",
+        r"\text{at widths } \alpha n,\ n^{x_*},\text{ in either order}": r"\text{宽度为 } \alpha n,\ n^{x_*},\text{ 次序任意}",
+    }.items():
+        s = s.replace(en, zh)
+    terms = {
+        " and every fresh trial has ": " 且每次重新试验都发生 ",
+        " conflicting": " 冲突",
+        " disjoint failed sets": " 个互不相交的失败集",
+        " fails a test": " 未通过某项检验",
+        " for all ": " 对所有 ",
+        " for every ": " 对每个 ",
+        " for some ": " 对某个 ",
+        " high": " 为高状态",
+        " hits ": " 命中 ",
+        " in bucket ": " 属于桶 ",
+        " in the assigned palette and ": " 均属于所分配的调色板且属于 ",
+        " in the same cell": " 且在同一单元中",
+        " is assigned at every queried ": " 被分配给每个查询的 ",
+        " is boundary": " 在边界上",
+        " is typical": " 典型",
+        " low": " 为低状态",
+        " on ": " 定义在 ",
+        " ordinary": " 为普通行",
+        " present": " 出现",
+        " queried": " 为查询行",
+        " selected": " 被选中",
+        " tilt": " 倾斜",
+        " with ": " 满足 ",
+        "Requirement 1 fails": "条件 1 不成立",
+        "Requirements 1 and 2 hold": "条件 1 和 2 成立",
+        "Requirements 1 and 2 hold but a true-hit conclusion fails": "条件 1 和 2 成立但某个真实命中结论不成立",
+        r"\(n\) disjoint bad lists at a cell": r"某单元处有 \(n\) 个互不相交的坏列表",
+        "active centers counted": "计数的活跃中心",
+        "adjacent slices, radius ": "相邻切片，半径 ",
+        "against ": "相对于 ",
+        "and": "且",
+        "and their hidden inputs lie in ": "而其隐藏输入位于 ",
+        "at high states": "在高状态下",
+        "at least ": "至少有 ",
+        r"at least \(h/2\) coordinates lie in ": r"至少有 \(h/2\) 个坐标落在 ",
+        "at low states": "在低状态下",
+        "avoid nonneighbors": "避开所有非邻居",
+        "bounded case, fixed ": "有界情形，固定 ",
+        "center arrays": "中心数组",
+        "center tuples": "中心元组",
+        "cluster": "簇型",
+        "cluster mode": "簇模式",
+        "cross coordinates": "交叉坐标",
+        "descriptors": "描述子",
+        "direct": "直接型",
+        "direct bias": "直接偏倚",
+        "every ": "任取 ",
+        "external": " 为外部的",
+        "external late neighbors": "外部后期邻点",
+        "final targets": "最终目标",
+        "for": "当",
+        "for a cross hit": "交叉命中时",
+        "for all ": "对所有 ",
+        "for an own hit": "自身命中时",
+        "for each ": "对每个 ",
+        "for each internal ": "对每个内部的 ",
+        "for every ": "对每个 ",
+        "for every integer ": "对每个整数 ",
+        "for every label ": "对每个标签 ",
+        "for every retained first-side label ": "对第一侧保留的每个标签 ",
+        "for matching primary and mode": "主项与模式均匹配时",
+        "fresh own-cell tape": "本单元的新随机带",
+        "fresh targets": "重新抽样的目标",
+        "from coarse observations": "来自粗观测",
+        "from hidden scalars": "来自隐藏标量",
+        "from labels and the denominator": "来自标签与分母",
+        "from tuple tags": "来自元组标记",
+        "giant": "出现巨型失败",
+        "have both colors of density ": "则两种颜色的密度均 ",
+        "hits ": "命中 ",
+        "independently": "相互独立",
+        "large-interaction contribution": "大相互作用的贡献",
+        "level zero": "第零层",
+        "load gate": "负载门事件",
+        "local gate": "局部门事件",
+        "matching primary": "主项匹配",
+        "mean": "均值",
+        "nonmatching primary": "主项不匹配",
+        "observed entries ": "观测到的分量 ",
+        "on ": "在 ",
+        "otherwise": "其余情形",
+        "own": " 为自身的",
+        "own pool": "自身的池",
+        "pattern ": "模式 ",
+        "pools": "各池",
+        "predictive failure": "预测失败",
+        "predictive success": "预测成功",
+        "previous successful entries": "此前成功的分量",
+        "private child failure": "子路径在专属区域内失败",
+        "root choices": "根的选法",
+        "same slice, radius ": "同一切片，半径 ",
+        "side data": "辅助数据",
+        "slice and cell gates": "切片和单元的门事件",
+        "specified pairs, full run": "指定的各对，运行完毕",
+        "successful key history": "成功的键历史",
+        "there are ": "存在 ",
+        "tree edges": "树边",
+        "two remaining edges": "余下的两条边",
+        "upper threshold": "上阈值",
+    }
+    locators = {
+        "Corollary~1.2": "推论~1.2",
+        "Corollary~1.3": "推论~1.3",
+        "Corollary~1.4": "推论~1.4",
+        "Corollary~4.2": "推论~4.2",
+        "Introduction": "引言",
+        "Lemmas~2.1--2.2": "引理~2.1--2.2",
+        "Lemma~1": "引理~1",
+        "Lemma~2.1": "引理~2.1",
+        "Lemma~3": "引理~3",
+        "Lemma~4.3 and Section~7": "引理~4.3 和第~7 节",
+        "Properties~(P1)--(P3)": "性质~(P1)--(P3)",
+        "Sections~1, 5 and~6": "第~1、5 和~6 节",
+        "Sections~3--4": "第~3--4 节",
+        "Sections~4--5": "第~4--5 节",
+        "Section~1": "第~1 节",
+        "Section~2": "第~2 节",
+        "Section~2.2": "第~2.2 节",
+        "Section~3": "第~3 节",
+        "Section~4": "第~4 节",
+        "Section~4, Lemma~11": "第~4 节，引理~11",
+        "Theorem~1": "定理~1",
+        "Theorem~1.1": "定理~1.1",
+        "Theorem~2.2": "定理~2.2",
+    }
+    s = re.sub(r"\\text\{([^{}]*)\}", lambda m: r"\text{" + terms.get(m[1], m[1]) + "}", s)
+    s = re.sub(r"\\cite\[([^]]+)\]", lambda m: r"\cite[" + locators.get(m[1], m[1]) + "]", s)
+    if r"\begin{tikzpicture}" in s:
+        for en, zh in {
+            "Hypothetical counterexamples (Section~\\ref{sec:reduction-and-notation}):\\\\\n   $n\\to\\infty$, $C_n=N/2^n\\to\\infty$, $N\\le n2^n$":
+                "假定的反例（第~\\ref{sec:reduction-and-notation} 节）\\\\\n   $n\\to\\infty$, $C_n=N/2^n\\to\\infty$, $N\\le n2^n$",
+            "Weighted densities are close to $1/2$ at small widths\\\\\n   after excluding configurations that yield a cube\\\\\n   (Sections~\\ref{sec:bias-versus-purity-at-power-widths}--\\ref{sec:a-small-power-key-grid})":
+                "排除能给出立方体的构型后，\\\\\n   在小宽度下加权密度接近 $1/2$\\\\\n   （第~\\ref{sec:bias-versus-purity-at-power-widths}--\\ref{sec:a-small-power-key-grid} 节）",
+            "Density bounds extend to unequal\\\\\n   widths on the two host sides\\\\\n   (Sections~\\ref{sec:asymmetric-pure-patches-under-2}--\\ref{sec:intermediate-powers-of-bias})":
+                "密度界推广至宿主图两侧\\\\\n   宽度不等的情形\\\\\n   （第~\\ref{sec:asymmetric-pure-patches-under-2}--\\ref{sec:intermediate-powers-of-bias} 节）",
+            "Full-dimensional cluster patches\\\\\n   are excluded\n   (Section~\\ref{sec:full-dimensional-cluster-patches})":
+                "排除满维簇片区\\\\\n   （第~\\ref{sec:full-dimensional-cluster-patches} 节）",
+            "Discrepancy holds at a small linear width on either side\\\\\n   and a power width on the other\\\\\n   (Sections~\\ref{sec:jump-to-large-bias-only-at-linear-budget}--\\ref{sec:the-two-deep-orientations-some-estimates})":
+                "任一侧取小系数线性宽度、另一侧取幂次宽度时偏差界成立\\\\\n   （第~\\ref{sec:jump-to-large-bias-only-at-linear-budget}--\\ref{sec:the-two-deep-orientations-some-estimates} 节）",
+            "Disjoint host patches of one color and orientation\\\\\n   receive subcubes specified by initial coordinates\\\\\n   (Sections~\\ref{sec:patch-tiling-under-9}--\\ref{sec:internal-solver-and-profiles-for-these-tilings})":
+                "把由起始坐标确定的子立方体分配给\\\\\n   颜色和定向相同、互不相交的宿主图片区\\\\\n   （第~\\ref{sec:patch-tiling-under-9}--\\ref{sec:internal-solver-and-profiles-for-these-tilings} 节）",
+            "Larger gains (Section~\\ref{sec:high-modes-of-the-tiling})\\\\\n   Odd labels are assigned injectively\\\\\n   Even column sums give Hall":
+                "增益较大（第~\\ref{sec:high-modes-of-the-tiling} 节）\\\\\n   以单射方式分配奇侧标签\\\\\n   偶侧列和给出霍尔条件",
+            "Smaller gains (Sections~\\ref{sec:low-modes-geometry-and-cell-states}--\\ref{sec:late-dynamics-and-its-transfer-problem})\\\\\n   Preserve lists through late assignments\\\\\n   Joint pair bounds give Hall":
+                "增益较小（第~\\ref{sec:low-modes-geometry-and-cell-states}--\\ref{sec:late-dynamics-and-its-transfer-problem} 节）\\\\\n   在后期分配中保留候选列表\\\\\n   候选对的联合界给出霍尔条件",
+            "A monochromatic copy of $Q_n$: contradiction\\\\\n   Hence $\\sup_{n\\ge0}R(Q_n)/2^n<\\infty$":
+                "出现 $Q_n$ 的单色副本，矛盾\\\\\n   故 $\\sup_{n\\ge0}R(Q_n)/2^n<\\infty$",
+            "Specified endpoint pairs on a completed run\\\\\n   Retain the events that each stage is reached and each pair test holds":
+                "运行完成时指定的各对端点\\\\\n   保留到达每个阶段且每项成对检验成立的事件",
+            "Independent reference outputs within each late class,\\\\\n   conditional on its entering history":
+                "在进入各后期类时的历史给定的条件下，\\\\\n   该类内相互独立的参照输出",
+            "Initial assignment conditioned to avoid terminal failures\\\\\n   Evaluate \\(\\mathbf1_{\\mathcal G}\\Phi(S_{\\rm fin})\\)":
+                "以避开终端失败事件为条件的初始分配\\\\\n   计算 \\(\\mathbf1_{\\mathcal G}\\Phi(S_{\\rm fin})\\)",
+            "Initial assignment before conditioning on terminal avoidance\\\\\n   Use permutation pools and finite resampling; retain \\(\\mathcal G\\)":
+                "以避开终端失败事件为条件之前的初始分配\\\\\n   使用置换池和有限次重抽样，保留 \\(\\mathcal G\\)",
+            "Independent fresh cell states given the same fixed pools\\\\\n   Use the calibrated cell strategies; retain \\(\\mathcal G\\)":
+                "给定同一组固定的池，独立地重新抽取单元状态\\\\\n   使用校准后的单元策略，保留 \\(\\mathcal G\\)",
+            "Fresh cell states with independent uniform pool slots\\\\\n   Retain individual pool typicality \\(\\mathcal T\\)":
+                "各池的槽位独立均匀抽取时新抽取的单元状态\\\\\n   保留各池分别典型的条件 \\(\\mathcal T\\)",
+            "Bound the late outputs one class at a time, in reverse order\\\\\n   Proposition~\\ref{prop:late-assignment}":
+                "按逆序逐类估计后期输出的上界\\\\\n   命题~\\ref{prop:late-assignment}",
+            "Integrate pair-hit factors with their side-data gates\\\\\n   Bound~\\eqref{eq:source-27}":
+                "连同辅助数据的门指示量对成对命中因子积分\\\\\n   估计式~\\eqref{eq:source-27}",
+            "Conditioned expectation is at most\\\\\n   \\(1+o(1)\\) times its preconditioning value\\\\\n   Proposition~\\ref{prop:terminal-avoidance}":
+                "条件期望至多为原值的 \\(1+o(1)\\) 倍\\\\\n   命题~\\ref{prop:terminal-avoidance}",
+            "Bound the same nonnegative test by fresh sampling at fixed pools\\\\\n   Proposition~\\ref{prop:initial-resampling-comparison}":
+                "固定池，重抽样给出同一非负检验的上界\\\\\n   命题~\\ref{prop:initial-resampling-comparison}",
+            "First weaken \\(\\mathcal G\\) to \\(\\mathcal T\\), then compare slots\\\\\n   Lemma~\\ref{lem:late-classes-cells}":
+                "先将 \\(\\mathcal G\\) 弱化为 \\(\\mathcal T\\)，再比较槽位\\\\\n   引理~\\ref{lem:late-classes-cells}",
+        }.items():
+            s = s.replace(en, zh)
+    return s
+
+
+def hypercube_paper(name, src, tr):
+    """0315. Compare formula and reference order within each blank-line block."""
+    from limit_cycles import events
+    if name == "sections/proof-inputs.tex" and src != tr:
+        raise ValueError("Hypercube section order differs")
+    if name == "references.tex":
+        for x, y in zip(paragraphs(src), paragraphs(tr)):
+            if BIB.search(x):
+                titles = TITLE.findall(y)
+                if len(titles) != 1 or features(titles[0])["inline"] != features(x)["inline"]:
+                    raise ValueError("Hypercube bibliography title math differs")
+        return src
+    a = source = hypercube_words(src)
+    b = tr
+    if name == "main.tex":
+        def abstract(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+        a, b = abstract(a), abstract(b)
+    if [tokens(v) for v in TIKZ.findall(a)] != [tokens(v) for v in TIKZ.findall(b)]:
+        raise ValueError("Hypercube diagram differs")
+    left, right = paragraphs(a), paragraphs(b)
+    if [events(t) for t in left] != [events(t) for t in right]:
+        raise ValueError("Hypercube formula or reference sequence differs")
+    for mark in (r"\item", r"\emph{", r"\caption{", r"\section{", r"\subsection{",
+                 r"\noindent", r"\textbf{", r"\footnote{", r"\paragraph{",
+                 r"\toprule", r"\midrule", r"\bottomrule", r"\endfirsthead",
+                 r"\endhead", r"\endfoot", r"\endlastfoot", "&"):
+        if [t.count(mark) for t in left] != [t.count(mark) for t in right]:
+            raise ValueError("Hypercube prose or table structure differs")
+    for pat in (r"\\text\{[^{}]*\}", r"\\input\{[^{}]*\}", r"\\cite\[[^]]+\]",
+                r"\\(?:begin|end)\{[^{}]+\}"):
+        if [re.findall(pat, t) for t in left] != [re.findall(pat, t) for t in right]:
+            raise ValueError("Hypercube predicate, environment or input differs")
+    return source
+
+
 def hd_words(s):
     """0308. Bind Chinese predicates, citation locators, and diagram annotations."""
     words = {
@@ -4599,6 +4852,12 @@ def compare(original, translated, *, pending=()):
                 and name not in ("paper.bbl", "references.tex")):
             try:
                 a = ramsey5_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if {"sections/proof-inputs.tex", "sections/01-regime-guide.tex",
+                "figures/endpoint-comparisons.tex", "sections/regime-table.tex"} <= en:
+            try:
+                a = hypercube_paper(name, a, b)
             except ValueError as exc:
                 errors.append([name, str(exc)])
         if fixed_ramsey and name != "main.bbl":
