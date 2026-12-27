@@ -1,6 +1,6 @@
 import Lake
 import Lake.Build.Library
--- 中文注释副本。仅翻译注释，程序与证明沿用 openai/math@25d68c0。
+-- 中文注释副本。仅翻译注释，程序与证明沿用 openai/math@0364b3e。
 open System Lake DSL
 
 package OAI where
@@ -133,12 +133,17 @@ lean_lib HodgeConjecture where
   srcDir := "ComparatorChallenges/HodgeConjectureCMAbelianVarieties"
   globs := #[.submodules `HodgeConjecture]
 
--- 枚举 ComparatorChallenges 时保留辅助模块的原名。
+-- 收集模块时遵循各子库的选项和源文件根目录设置。
 @[«library_facet»] def comparatorSourceModules : LibraryFacetDecl :=
   .mk LeanLib.modulesFacet <|
     mkFacetJobConfig (buildable := false) fun (lib : LeanLib) => do
       let some builtin := initLibraryFacetConfigs.get? LeanLib.modulesFacet
         | error "Missing built-in library module collector"
+      if lib.pkg.baseName == `OAI && lib.name == `OAI.NumberTheory then
+        let some series := lib.pkg.findLeanLib? `OAI.NumberTheory.BirchSwinnertonDyer
+          | error "Missing OAI.NumberTheory.BirchSwinnertonDyer library"
+        return (← builtin.run lib).map fun mods =>
+          mods.map fun m => (series.findModule? m.name).getD m
       if lib.pkg.baseName != `OAI || lib.name != `ComparatorChallenges then
         return ← builtin.run lib
       let modules ← lib.getModuleArray
@@ -167,6 +172,10 @@ lean_lib OAI.RepresentationTheory where
 lean_lib OAI.NumberTheory where
   roots := #[`OAI.NumberTheory]
   globs := #[`OAI.NumberTheory.+]
+
+lean_lib OAI.NumberTheory.BirchSwinnertonDyer where
+  globs := #[.andSubmodules `OAI.NumberTheory.BirchSwinnertonDyer]
+  leanOptions := #[⟨`backward.isDefEq.respectTransparency, false⟩]
 
 -- 在 RADCOM 证明中保留 Lean 4.32 的精化行为。
 private def radcomOptions : Array LeanOption := #[

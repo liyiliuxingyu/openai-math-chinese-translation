@@ -19,12 +19,12 @@ def check(ok, message):
         raise ValueError(message)
 
 
-def read_sources(repo, paper):
+def read_sources(repo, paper, pin=PIN):
     """Read actual objects, without checking out or executing the upstream TeX."""
     import fitz
-    git = ['git', '-C', str(repo)]
+    git = ['git', '--no-replace-objects', '-C', str(repo)]
     folder = paper['pdf_path'].rsplit('/', 1)[0]
-    tree = subprocess.check_output(git + ['rev-parse', PIN + ':' + folder]).decode().strip()
+    tree = subprocess.check_output(git + ['rev-parse', pin + ':' + folder]).decode().strip()
     check(tree == paper['source_tree'], folder)
     entries = subprocess.check_output(git + ['ls-tree', '-r', tree]).decode().splitlines()
     files = {folder + '/' + line.split('\t')[1]: line.split()[2] for line in entries}
@@ -111,7 +111,7 @@ def render(papers, maps):
     url = 'https://github.com/openai/math/blob/' + PIN + '/'
     out = ['# 第 753–756 篇全文翻译定位表', '',
            f'[2026 年 12 月 19 日原稿]({url}CONTENTS.md)登记时四篇均待译，从各篇 §build/main.tex§ 第 1 行开始。'
-           '下表中的行号均指英文原稿。最新状态见[逐篇目录](catalogue-756.csv)，'
+           '下表中的行号均指英文原稿。登记时的底本见[756 篇视图](catalogue-756.csv)，第 753 篇更正见[后续增量](plan-757-764.md)，'
            '文件路径、Git 对象和 SHA-256 见[增量记录](upstream-2026-12-20.json)。', '',
            '| 编号 | 工作题名与英文 PDF | 页数 | 主文件行数 | 摘要 | 参考文献环境 | 条数 |',
            '|---:|---|---:|---:|---|---|---:|']

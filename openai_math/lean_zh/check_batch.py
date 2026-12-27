@@ -15,8 +15,20 @@ def read(path):
 
 PREVIOUS = "d8a83e95f2784780115951f4e26343f0de305676"
 FIRST = "0a7d702ba75db81ba09de7600adeefcd637588c1"
-EDITION = read(BASE / "upstream-2026-12-20.json")
-REVISED = {e["path"]: e for e in EDITION["revised"]}
+DEC19 = "25d68c071b4859f800ddbe07a3d51f37830104d2"
+EDITIONS = [
+    (PREVIOUS, DEC19, read(BASE / "upstream-2026-12-20.json")),
+    (DEC19, PIN, read(BASE / "upstream-2026-12-27.json")),
+]
+# 用路径和对象号一起查找。一个路径可能经过不止一次修订。
+ARCHIVES = {
+    (item["path"], item["old_blob"]): BASE / "editions" / prev[:12]
+    for prev, _, edition in EDITIONS for item in edition["revised"]
+}
+
+
+def location(item):
+    return ARCHIVES.get((item["path"], item["blob"]), BASE)
 
 
 def verify_pair(item, folder=BASE):
@@ -46,42 +58,91 @@ def verify_batch(record: Path) -> int:
     batch = read(record)
     number = batch["batch"]
     require(number >= 11 and record.stem == f"{number:04d}", "批次编号不符")
-    expected = FIRST if number <= 31 else PREVIOUS if number <= 67 else PIN
+    expected = (FIRST if number <= 31 else PREVIOUS if number <= 67
+                else DEC19 if number <= 178 else PIN)
     require(batch["commit"] == expected and MANIFEST["commit"] == PIN, "底本变化")
     results = set()
     for item in batch["files"]:
         name = item["path"]
         require(name not in results, name)
         results.add(name)
-        if name in REVISED and number <= 67:
-            require(item["blob"] == REVISED[name]["old_blob"], name)
-            verify_pair(item, BASE / "editions" / PREVIOUS[:12])
-        else:
-            verify_pair(item)
+        verify_pair(item, location(item))
     require(bool(results), "空批次")
     return len(results)
 
 
 def verify_editions():
     """同一路径换版后，两代原文与相应译注分别校验，进度只计当前路径一次。"""
-    require(EDITION["from_commit"] == PREVIOUS and EDITION["to_commit"] == PIN, "修订底本不符")
-    require(len(REVISED) == len(EDITION["revised"]) == 3, "修订数不符")
-    prior = BASE / "editions" / PREVIOUS[:12]
-    for name, rec in REVISED.items():
-        require(rec["archive"] == prior.relative_to(BASE).as_posix(), name)
-        require(rec["old_blob"] != rec["new_blob"] == rec["current"]["blob"], name)
-        require(rec["current"]["path"] == name, name)
-        verify_pair(rec["current"])
-        verify_pair({
-            "path": name, "blob": rec["old_blob"],
-            "original_sha256": rec["old_original_sha256"],
-            "translated_sha256": rec["old_translation_sha256"],
-            "translated": rec["old_translated"], "lines": rec["old_lines"],
-        }, prior)
+    require(len(ARCHIVES) == sum(len(e["revised"]) for _, _, e in EDITIONS) == 6,
+            "修订记录数不符")
+    for prev, new, edition in EDITIONS:
+        require(edition["from_commit"] == prev and edition["to_commit"] == new, "修订底本不符")
+        prior = BASE / "editions" / prev[:12]
+        names = set()
+        for rec in edition["revised"]:
+            name = rec["path"]
+            require(name not in names and rec["archive"] == prior.relative_to(BASE).as_posix(), name)
+            names.add(name)
+            cur = rec["current"]
+            require(rec["old_blob"] != rec["new_blob"] == cur["blob"], name)
+            require(cur["path"] == name, name)
+            verify_pair(cur, location(cur))
+            verify_pair({
+                "path": name, "blob": rec["old_blob"],
+                "original_sha256": rec["old_original_sha256"],
+                "translated_sha256": rec["old_translation_sha256"],
+                "translated": rec["old_translated"], "lines": rec["old_lines"],
+            }, prior)
+    latest = EDITIONS[-1][2]
+    require(latest["new_count"] == latest["previous_count"] + latest["added"] - latest["removed"],
+            "路径数不符")
+    require(len(latest["revised"]) + len(latest["pending_revisions"]) == latest["changed"], "修订数")
+    entries = latest["added_entries"]
+    require(len({i["path"] for i in entries}) == len(entries) == 22, "新增入口不完整")
+    algebra = latest["added_algebra"]
+    require(len({item["path"] for item in algebra}) == len(algebra) == 5, "代数模块不完整")
+    require(all(x["path"].startswith("OAI/Algebra/") for x in algebra), "代数模块目录异常")
+    for entry in entries + algebra:
+        verify_pair(entry, location(entry))
+    for rec in latest["associated_files"]:
+        name = rec["path"]
+        require(name == "formalization.yaml" or
+                (name.startswith("ComparatorChallenges/") and name.endswith(".json")), name)
+        target = BASE / "lean" / name
+        require((BASE / "lean").resolve() in target.resolve().parents, name)
+        raw = target.read_bytes()
+        require(digest(raw) == rec["sha256"] == MANIFEST["files"][name]["sha256"], name)
+        require(hashlib.sha1(b"blob %d\0" % len(raw) + raw).hexdigest() ==
+                rec["new_blob"] == MANIFEST["files"][name]["blob"], name)
+        if rec["old_blob"]:
+            prior = (BASE / "editions" / DEC19[:12] / "lean" / name).read_bytes()
+            require(hashlib.sha1(b"blob %d\0" % len(prior) + prior).hexdigest() == rec["old_blob"], name)
+
+
+def verify_local_december():
+    """只检查本地编译记录与各份源码的对应关系。"""
+    record = read(BASE / "local-2026-12-27.json")
+    edition = EDITIONS[-1][2]
+    require(record["source"] == edition["to_commit"], "编译底本")
+    require(record["toolchain"] == (BASE / "lean/lean-toolchain").read_text().strip(), "工具链")
+    locked, = [d["rev"] for d in read(BASE / "lean/lake-manifest.json")["packages"]
+               if d["name"] == "mathlib"]
+    require(record["mathlib"] == locked, "编译记录的 mathlib 提交")
+    actual = record["modules"]
+    expected = {r["path"]: r["translated_sha256"] for r in edition["added_algebra"] + [
+        v for v in edition["added_entries"] if v["path"].startswith("ComparatorChallenges/")]}
+    require(len(actual) == len(expected) == 16 and not record["comparator_run"]
+            and not record["full_project_built"], "本地检查范围")
+    require({r["path"]: r["sha256"] for r in actual} == expected, "本地编译文件")
+    for r in actual:
+        challenge = r["path"].startswith("ComparatorChallenges/")
+        require(r["exit_code"] == 0 and r["sorry_warnings"] == int(challenge), r["path"])
 
 
 if __name__ == "__main__":
     total = sum(verify_batch(p) for p in sorted((BASE / "batches").glob("*.json")))
     require(total > 0, "找不到批次")
     verify_editions()
-    print(f"已与 {total} 份批次原件逐项比对。另核对 {len(REVISED)} 个修订路径的新旧两版，不包含 Lean 编译。")
+    verify_local_december()
+    print(f"已与 {total} 份批次原件逐项比对。另核对 {len(ARCHIVES)} 次换版的原件与译注、"
+          "12 月 25 日新增的 22 个入口及声明文件、5 个代数模块，不包含 Lean 编译。")

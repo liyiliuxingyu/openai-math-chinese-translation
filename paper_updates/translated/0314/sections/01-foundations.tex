@@ -1,0 +1,260 @@
+\section{旗标、关联与选出元组的熵}
+\label{base:section}
+
+固定整数 $d\ge5$ 和 $0<\eta<1/10$。在整个构造中，$q$ 是充分大的素数，且
+\begin{equation}
+ \sigma=\log q,\qquad N=\lfloor q^d\sigma\rfloor,
+ \qquad k=\lfloor q\sigma^{1+\eta}\rfloor.
+ \label{base:stream-parameters}
+\end{equation}
+ 常数可以依赖于 $d,\eta$ 以及固定的保留比例常数和预算常数，但不能依赖于 $q$。
+特别地，$\ell=\Theta(k)$ 中的隐常数不随 $q$ 改变。我们先构造一个一定不含 $K_{d+1}$ 的图。
+余下的任务将是排除由它的旗标组成的一致 $k$ 元组。下面的熵界给出任一选出的元组必须保留的信息量，即使选取时有很大的偏差也如此。
+
+\subsection{射影关联}
+
+以下关于点与超平面的计算是 Alon 和 Krivelevich~\cite{AlonKrivelevich1997} 所用的射影正交性估计的二部图形式。
+这里也给出后面所需的加权恒等式。
+
+对 $j\ge1$，置 $V_j=\F_q^{j+1}$，令 $V_j^*$ 为其对偶向量空间。
+两个射影空间 $\PG(V_j)$ 和 $\PG(V_j^*)$ 分别由相应空间中的一维向量子空间组成，二者大小均为
+\[
+ Q_j=1+q+\cdots+q^j.
+\]
+ 置 $Q_0=1$。称点 $a\in\PG(V_j)$ 与对偶点 $b\in\PG(V_j^*)$ 关联，
+记作 $a\perp b$，若 $b$ 中的每个余向量都在 $a$ 上取零。
+因而一个对偶点也表示 $\PG(V_j)$ 中的一个超平面。下文中线性张成空间的维数均指\emph{向量空间}维数。
+维数为 $r\ge1$ 的向量子空间有 $Q_{r-1}$ 个射影点。对分属两个对偶的射影空间的集合，
+用 $e(S,T)$ 表示它们的关联对数。
+
+\begin{lemma}[加权关联估计]
+\label{base:incidence}
+ 设 $j\ge2$，置 $p_j=Q_{j-1}/Q_j=(1-Q_j^{-1})/q$。在两个射影空间中的任意一个上，
+对任意实权 $w_x$ 都有
+\begin{equation}
+ \sum_y\left(\sum_{x\perp y}w_x-p_j\sum_xw_x\right)^2
+ =q^{j-1}\left(\sum_xw_x^2-\frac{(\sum_xw_x)^2}{Q_j}\right)
+ \le q^{j-1}\sum_xw_x^2.
+ \label{base:weighted-variance}
+\end{equation}
+ 特别地，对分属两个空间的集合 $S,T$ 有
+\begin{equation}
+ \left|e(S,T)-p_j|S||T|\right|
+ \le q^{(j-1)/2}\sqrt{|S||T|}.
+ \label{base:mixing}
+\end{equation}
+ 若 $S,T$ 非空且 $e(S,T)/(|S||T|)=o(1/q)$，
+则 $|S||T|\le Cq^{j+1}$ 对一切充分大的 $q$ 成立。
+\end{lemma}
+
+\begin{proof}
+ 令 $M$ 为点与超平面的关联矩阵。每个点位于 $Q_{j-1}$ 个超平面中，
+两个不同的点共同位于 $Q_{j-2}$ 个超平面中。因此，用 $J$ 表示全一矩阵，就有
+\[
+ MM^{\mathsf T}=q^{j-1}I+Q_{j-2}J.
+\]
+ 交换两个射影空间后同一恒等式仍然成立。从 $w$ 中减去它的均值并应用这个恒等式，
+得到式~\eqref{base:weighted-variance}。
+把由此得到的算子范数界用于 $S$ 和 $T$ 的中心化示性函数，即证得式~\eqref{base:mixing}。
+最后，$p_j=(1+o(1))/q$，所以稀疏性假设与式~\eqref{base:mixing} 给出
+\[
+ \frac{|S||T|}{2q}
+ \le q^{(j-1)/2}\sqrt{|S||T|}
+\]
+ 这里 $q$ 充分大。这就证明了最后一个断言。
+\end{proof}
+
+\subsection{旗标图与矩形}
+
+我们使用 Brada\v{c} 的有序旗标构造~\cite[第~2.5 节]{Bradac2026}。
+维数 $d$ 下的一个\emph{旗标}是一个关联对 $(a,b)$，
+它属于 $\PG(V_d)\times\PG(V_d^*)$。共有 $Q_dQ_{d-1}$ 个旗标。
+相互独立地均匀抽取 $N$ 个旗标 $(a_i,b_i)$，使之组成一条有序流，
+在它的位置 $1,\ldots,N$ 上构造一个图。规定对 $i<j$ 有
+\begin{equation}
+ ij\in E(G)\quad\Longleftrightarrow\quad
+ a_i\perp b_j\ \hbox{ 且 }\ a_j\not\perp b_i.
+ \label{base:edge-rule}
+\end{equation}
+ 允许旗标重复，因为图的顶点是各个位置，并不按旗标取值区分。称一个有序旗标元组是\emph{一致的}，若
+\begin{equation}
+ i<j,\quad a_i\perp b_j\quad\Longrightarrow\quad a_j\perp b_i.
+ \label{base:consistency}
+\end{equation}
+
+\begin{lemma}[旗标图]
+\label{base:flag-graph}
+ 由式~\eqref{base:edge-rule} 定义的每个图都不含 $K_{d+1}$。它的独立集按位置递增的次序排列，
+恰好就是它的一致子元组。将一致元组反序并交换其第一、第二端点，仍保持一致性。
+\end{lemma}
+
+\begin{proof}
+ 考虑一个团，将其旗标按位置递增的次序记为 $(a_1,b_1),\ldots,(a_m,b_m)$。对 $r<m$，
+余向量 $b_r$ 在 $a_1,\ldots,a_r$ 上都取零，却不在 $a_{r+1}$ 上取零。
+第一个断言来自团中涉及先前各位置的边以及旗标条件，第二个断言来自位置 $r$ 和 $r+1$ 之间的边。
+因此，$a_{r+1}$ 在它之前各点张成的向量空间之外。这 $m$ 条直线线性无关，
+同时非零余向量 $b_m$ 在它们上面都取零。它的核的维数为 $d$，故 $m\le d$。
+将式~\eqref{base:edge-rule} 的连边条件取否定即得式~\eqref{base:consistency}。
+反序并交换对偶空间，使这个蕴涵变成它自身。
+\end{proof}
+
+对向量子空间 $U\subseteq V_d^*$，定义矩形
+\[
+ \mathcal R(U)=
+ \{(a,b):b\subseteq U,\ a\subseteq U^\perp\}.
+\]
+ 这个集合中的所有有序对都是旗标。下一个估计对每个矩形同时成立，包括根据先前观测到的数据选取的矩形。
+
+\begin{lemma}[矩形占用数的同时估计]
+\label{base:rectangles}
+ 存在常数 $C_d$，使得以 $1-o(1)$ 的概率，
+每个 $\mathcal R(U)$ 至多包含均匀流中的 $C_d\sigma$ 个位置。同一事件也控制交换对偶空间后的矩形。
+\end{lemma}
+
+\begin{proof}
+ 若 $\dim U=r$ 且 $1\le r\le d$，则
+\[
+ |\mathcal R(U)|=Q_{r-1}Q_{d-r}\le4q^{d-1}.
+\]
+ 当 $r=0,d+1$ 时矩形为空。因此，任一固定矩形的占用数服从均值至多为 $4\sigma$ 的二项分布。
+对可能的有序基计数可知，至多有 $(d+2)q^{(d+1)^2}$ 个子空间。对 $A>4e$，二项变量的指数矩界给出
+\[
+ \Prob\{\text{占用数}>A\sigma\}
+ \le (4e/A)^{A\sigma}
+ =q^{-A\log(A/(4e))},
+\]
+ 其中对阈值取整只需作无关紧要的调整。选取充分大的 $A$，其大小依赖于 $d$，再对所有子空间求和。
+交换对偶空间后，$\mathcal R(U)$ 变为由 $U^\perp$ 定义的矩形，因此无须再引入其他事件。
+\end{proof}
+
+\subsection{任意选取之后的熵}
+
+对离散随机变量 $X$，设其概率质量函数为 $p$，记 $H(X)=-\sum_xp(x)\log p(x)$，
+其中 $0\log0=0$。熵使用自然单位。条件熵是相应各个条件分布的熵的平均值。将这些和式展开便得链式法则以及
+\[
+ I(X;Y)=H(X)+H(Y)-H(X,Y)
+       =\KL(P_{X,Y}\Vert P_X\otimes P_Y),
+\]
+ 其中，$\KL(P\Vert Q)=\sum_xP(x)\log(P(x)/Q(x))$ 在 $P$ 不关于 $Q$ 绝对连续时取无穷大。
+这些恒等式对取值可数且熵有限的随机变量也适用。
+
+\begin{lemma}[选出元组的熵]
+\label{base:selection-entropy}
+ 设一条随机流的分布受独立同分布的均匀旗标流的分布的 $C_0$ 倍控制，其中 $C_0$ 与 $q$ 无关。
+借助可有任意依赖关系的辅助随机性，从这条流中抽取一个元组 $F$，其长度是确定的，记为 $\ell=\Theta(k)$。
+它的次序可以是流中位置的递增次序，也可以是反转流的次序并交换端点所得的次序。则
+\begin{equation}
+ H(F)\ge d\sigma\ell+\eta\ell\log\sigma-O(k).
+ \label{base:entropy-lower}
+\end{equation}
+ 隐常数可以依赖于 $C_0$ 以及 $\ell=\Theta(k)$ 中固定的比较常数。
+\end{lemma}
+
+\begin{proof}
+ 对任一指定的元组 $f$，事件 $F=f$ 蕴涵 $f$ 在流中某个由 $\ell$ 个递增位置组成的集合上按两种允许的方向之一出现。
+对每个这样的集合及每个方向，在独立同分布的情形下它出现的概率为 $(Q_dQ_{d-1})^{-\ell}$。因此，
+由流的分布所满足的控制条件及并集界得到
+\[
+ \Prob(F=f)\le2C_0\binom N\ell(Q_dQ_{d-1})^{-\ell}.
+\]
+ 这一事件包含关系没有用到关于选取规则的条件分布的任何假设。香农熵至少为最大原子的概率的负对数。现在有
+\[
+ \log(Q_dQ_{d-1})=(2d-1)\sigma+O(1/q),
+ \qquad
+ \log(eN/\ell)=(d-1)\sigma-\eta\log\sigma+O(1).
+\]
+ 利用 $\binom N\ell\le(eN/\ell)^\ell$ 及 $\ell=\Theta(k)$ 即得结论。
+\end{proof}
+
+正项 $\eta\ell\log\sigma$ 将最终给出矛盾。我们将逐步给出一个选出元组的描述，
+其所用的熵只有 $d\sigma\ell+O(k)$。
+将流的分布限制在常数概率的事件上与引理~\ref{base:selection-entropy} 相容。事实上，
+若当前的控制因子为 $C_0$，且联合概率空间中的一个事件的概率至少为 $c>0$，则以该事件为条件之后，
+流的边缘分布受原分布的 $C_0/c$ 倍控制。当该事件还用到辅助随机性时，这一点仍然成立。经过固定次数的这类限制，
+控制因子仍为常数。
+
+\begin{lemma}[小概率事件的转移]
+\label{base:event-transfer}
+ 对同一有限或可数空间上的两个概率分布 $P,Q$ 及一个事件 $E$，有
+\begin{equation}
+ Q(E)\le\frac{\KL(P\Vert Q)+P(E)}{1-e^{-1}}.
+ \label{base:kl-event}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 相对熵为无穷大时，断言显然成立。否则，由 Jensen 不等式，对有界函数 $f$ 有
+\[
+ \KL(P\Vert Q)\ge \E_P f-\log\E_Q e^f.
+\]
+ 取 $f=-1_E$ 应用此式。由于 $-\log(1-u)\ge u$ 对 $0\le u<1$ 成立，有
+\[
+ \KL(P\Vert Q)
+ \ge-P(E)-\log\bigl(1-(1-e^{-1})Q(E)\bigr)
+ \ge-P(E)+(1-e^{-1})Q(E),
+\]
+ 这就证明了断言。
+\end{proof}
+
+\begin{lemma}[初等抽样尾界]
+\label{base:tails}
+ 若 $X$ 服从均值为 $\mu$ 的二项分布或泊松分布，
+则 $\E e^{tX}\le\exp((e^t-1)\mu)$ 对每个实数 $t$ 都成立。
+对每个固定的 $0<\delta<1$，存在 $c_\delta>0$ 使得
+\[
+ \Prob(|X-\mu|\ge\delta\mu)\le2e^{-c_\delta\mu}.
+\]
+ 对 $h\ge e\mu>0$ 有
+\[
+ \Prob(X\ge h)\le(e\mu/h)^h.
+\]
+ 当 $\mu=0$ 时，该变量几乎必然为零。
+\end{lemma}
+
+\begin{proof}
+ 对均值为 $p$ 的伯努利变量，其指数矩满足 $1+p(e^t-1)\le e^{p(e^t-1)}$。
+对相互独立的试验取乘积即可。对泊松变量，将其级数求和可知矩公式中等号成立。
+取 $t=\log(1+\delta)$ 或 $t=\log(1-\delta)$，使用指数型马尔可夫不等式，
+即得两侧的相对偏差尾界。对最后一个界，取 $t=\log(h/\mu)$ 并舍去因子 $e^{-\mu}$。
+\end{proof}
+
+\subsection{描述中用到的尺度}
+
+几何描述和各压缩阶段使用下列共同的尺度。它们以一个确定的数 $D$ 为输入，该数度量当前的描述预算。在定义一个压缩阶段时，
+我们会给出预算的确切含义。目前只需要它的允许区间。置
+\begin{equation}
+\begin{gathered}
+ \beta=\eta/10^7,\qquad
+ \sigma^\beta\le D\le\sigma^{1-\eta/2},\\
+ K=D\sigma^{3\beta},\qquad K_*=D\sigma^{6\beta},\qquad
+ L=D\sigma^{8\beta},\qquad P=LR,\\
+ \sigma^\beta\le R\le2\sigma^\beta+2,
+ \qquad R\text{ 为按确定规则选取的偶数}.
+\end{gathered}
+\label{base:parameters}
+\end{equation}
+ 可以取 $R=2\lceil\sigma^\beta/2\rceil$。
+
+\begin{lemma}[尺度分离]
+\label{base:scale-comparisons}
+ 对 $D$ 在式~\eqref{base:parameters} 所给区间内的所有取值，一致地有
+\[
+ K_*=o(L),\qquad L=o(P),\qquad P=o(\sigma),\qquad
+ R\log L+\log\sigma=o(P).
+\]
+ 此外，当 $q$ 充分大时，$D\sigma^{9\beta}\le P\le4D\sigma^{9\beta}$。
+\end{lemma}
+
+\begin{proof}
+ 最后这两个界来自 $R$ 的取值区间。又有 $K_*/L=\sigma^{-2\beta}$ 以及 $L/P=1/R\le\sigma^{-\beta}$。
+由于 $9\beta<\eta/2$，有
+\[
+ P\le4\sigma^{1-\eta/2+9\beta}=o(\sigma).
+\]
+ 最后，$L\ge\sigma^{9\beta}$，$P\ge\sigma^{10\beta}$，
+且 $\log L=O(\log\sigma)$，所以
+\[
+ \frac{R\log L}{P}=\frac{\log L}{L}=o(1),
+ \qquad \frac{\log\sigma}{P}=o(1).
+\]
+\end{proof}
