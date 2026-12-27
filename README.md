@@ -6,7 +6,7 @@ OpenAI math 中文全译工程与 Dot 对话全部续作工程文件，含原稿
 
 [第 113–263、266–272、275–314 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [764 篇逐篇状态及单列旧稿](paper_updates/catalogue-764.csv) · [最新接续位置](paper_updates/progress.json)
 
-第 001–263、266–272、275–314 篇已译完，共 310 篇。合订本共 13,184 页。最新单行本为[第 314 篇《固定参数非对角拉姆齐数的最优对数指数》](paper_updates/output/314_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 454 篇，其中第 264–265、273–274 篇暂未翻译。另列旧稿《VP 与 VNP 不同》。[第 315 篇《超立方体拉姆齐数具有线性阶》](paper_updates/translated/0315/)已译第 1–12 节，第 13–18 节及附录 A 待译，未计入全文。
+第 001–263、266–272、275–314 篇已译完，共 310 篇。合订本共 13,184 页。最新单行本为[第 314 篇《固定参数非对角拉姆齐数的最优对数指数》](paper_updates/output/314_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 454 篇，其中第 264–265、273–274 篇暂未翻译。另列旧稿《VP 与 VNP 不同》。[第 315 篇《超立方体拉姆齐数具有线性阶》](paper_updates/translated/0315/)已译第 1–17 节，第 18 节及附录 A 待译，未计入全文。
 
 [第 757–764 篇和第 753 篇修订稿](paper_updates/plan-757-764.md) · [统一术语表](paper_updates/glossary.tsv) · [检查和恢复](MAINTENANCE.md) · [已发布的版本](https://github.com/liyiliuxingyu/openai-math-chinese-translation/releases)
 
