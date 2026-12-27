@@ -1,0 +1,195 @@
+\section{引言}
+\label{main:introduction}
+
+设 $h=(h(1),\ldots,h(n))$ 为满足 $i\le h(i)\le n$ 的单调不减整数序列。
+相应的\emph{自然单位区间图}的顶点集为 $[n]=\{1,\ldots,n\}$，边集为
+\[
+ E(G)=\bigl\{\{i,j\}:i<j\le h(i)\bigr\}.
+\]
+ 这类图也称为带自然标号的 Dyck 图。正常着色是一个映射 $f:[n]\to\N_{>0}$，它在相邻顶点上取不同的值。
+在变量字母表 $X=(x_1,x_2,\ldots)$ 上，令
+\begin{equation}
+ \chi_G(X;q)=\sum_{f\text{ 为正常着色}}
+ q^{\operatorname{asc}_G(f)}\prod_{a=1}^n x_{f(a)},
+ \qquad
+ \operatorname{asc}_G(f)=
+ \#\{\{a,b\}\in E(G):a<b,\ f(a)<f(b)\}.
+ \label{main:csf}
+\end{equation}
+ Shareshian 和 Wachs 证明了对这类图而言，该函数是对称的，
+并猜想它在初等对称函数基下的系数属于 $\N[q]$~\cite{SW16}。
+这里 $e_k(X)=\sum_{i_1<\cdots<i_k}x_{i_1}\cdots x_{i_k}$，
+且 $e_\lambda=\prod_i e_{\lambda_i}$，其中 $\lambda$ 为分拆。
+
+这些系数可用排列给出更精确的解释。定义
+\begin{align*}
+ D_G^0&=\{\sigma\in S_n:
+   \sigma_i>\sigma_{i+1}\Longrightarrow
+   \{\sigma_i,\sigma_{i+1}\}\in E(G)\},\\
+ \ginv_G(\sigma)&=\#\{(i,j):i<j,\ \sigma_i>\sigma_j,
+                    \{\sigma_i,\sigma_j\}\in E(G)\}.
+\end{align*}
+ 于是，在 $D_G^0$ 中，排列的两个相邻位置上的元素若在图中不相邻，便不能构成下降，而 $\ginv_G$ 只计数由边支撑的逆序。
+
+\begin{theorem}[初等正性与排列见证]
+\label{main:theorem}
+ 存在一个必定终止的确定性过程，给定自然单位区间图 $G$（顶点集为 $[n]$）以及 $\sigma\in D_G^0$，
+它返回一个分拆 $\theta_G(\sigma)\vdash n$，使得
+\begin{equation}
+ \chi_G(X;q)=\sum_{\sigma\in D_G^0}
+       q^{\ginv_G(\sigma)}e_{\theta_G(\sigma)}(X).
+ \label{main:witness}
+\end{equation}
+ 特别地，$\chi_G(X;q)$ 的每个初等系数都属于 $\N[q]$。这一断言作为形式对称函数恒等式对所有 $n$ 和 $G$ 统一成立。
+\end{theorem}
+
+这证明了 Shareshian–Wachs 猜想中关于初等正性的部分。该定理对初等单峰性不作断言。
+这一构造针对每个输入单独规定一个映射，并不把初等系数表作为输入，再按照这张表重新分配排列。不过，其运行时间仍可能很长。
+
+例如，设 $G$ 为路 $1$--$2$--$3$。它的展开式为
+\begin{equation}
+ \chi_G(X;q)=q\,e_{(2,1)}(X)+(1+q+q^2)e_{(3)}(X).
+ \label{main:path-example}
+\end{equation}
+ 用 $m_\lambda$ 表示所有指数多重集为 $\lambda$ 的互异单项式之和。直接验证时，
+含有重复颜色的着色贡献 $q\,m_{(2,1)}(X)$，
+而使用三种不同颜色的着色贡献 $(1+4q+q^2)m_{(1,1,1)}(X)$。
+再使用 $e_{(2,1)}=m_{(2,1)}+3m_{(1,1,1)}$ 和 $e_{(3)}=m_{(1,1,1)}$ 即可。
+定义域 $D_G^0$ 由 $123,132,213,321$ 组成，它们的图逆序次数依次为 $0,1,1,2$。
+该定理将两个次数为一的排列中的一个分配给 $(2,1)$，把其余三个排列分配给 $(3)$。因此，
+这个映射用初等基所对应的整个分拆细化了按次数的计数。
+单凭式~\eqref{main:path-example} 无法确定 $132$ 和 $213$ 各自得到哪个分拆，
+第~\ref{route:section} 节的过程给出了这一逐个选择的办法。
+
+正性问题的困难在于，按着色定义写成的各变量的单项式展开式已经具有非负系数，改写成初等对称函数基下的展开式时却可能涉及减法。
+我们的证明把这个问题同逐个分配的问题分开处理。先把每个相关的初等系数等同于一个具有正性的代数对象，
+再通过由独立集组成的有序族之间的有限双射实现这些代数恒等式。在这两个阶段中，排列规则均不以所求的初等系数表为输入。
+
+\subsection{历史与意义}
+
+这一问题源自 Haiman 以及 Stanley 和 Stembridge 对 Jacobi–Trudi 矩阵的广义矩阵函数（immanant）的正性问题的研究~\cite{Hai93,SS93}。Stanley 引入色对称函数，
+作为色多项式在对称函数层面的细化~\cite{Sta95}。它是式~\eqref{main:csf} 在 $q=1$ 处的特殊化。
+用这种语言表述，Stanley–Stembridge 猜想要求证明不含 $(3+1)$ 的偏序集的不可比图具有初等正性~\cite[猜想~5.5]{SS93}。
+在不可比图中，两个元素之间连边当且仅当其中任一个都不在另一个之下。称偏序集不含 $(3+1)$，
+若它不含由一条三元链和一个与该链上各元素均不可比的元素组成的诱导子偏序集。Guay-Paquet 的化归把它的色对称函数表示为若干单位区间序的色对称函数的非负有理线性组合~\cite[定理~5.1]{GP13}。
+这些单位区间序的带自然标号的不可比图就是定理~\ref{main:theorem} 中的图。因此，
+把我们的定理特殊化到 $q=1$ 也就证明了经典的正性定理，这一定理此前已由 Hikita 证明~\cite{Hik24}。
+
+在其他基下的正展开式提供了早期的重要结构。Haiman 关于广义矩阵函数的结果蕴含不含 $(3+1)$ 的偏序集的不可比图具有 Schur 正性~\cite{Hai93}。Gasharov 利用偏序集表给出了一个正公式~\cite{Gas96}。Chow 的拟对称展开把色对称函数与排列的下降联系起来~\cite{Cho99}。Shareshian 和 Wachs 引入了 $q$-细化，
+见式~\eqref{main:csf}，证明了它对自然单位区间图具有对称性和 Schur 正性，
+并提出了初等正性和初等单峰性猜想~\cite{SW12,SW16}。
+他们的无圈定向公式给出了把分拆按部件个数分组后得到的初等系数~\cite[定理~5.3]{SW16}。Athanasiadis 给出了幂和展开式~\cite{Ath15}。
+这些描述均未对初等基所对应的每个分拆确定一个非负的系数公式。
+
+几何上的联系提供了研究 $q$-分次的另一个理由。Tymoczko 在等变上同调上构造了置换作用~\cite{Tym08}，Shareshian 和 Wachs 则猜想他们的色函数与正则半单 Hessenberg 簇上的分次表示之间有一定的联系~\cite{SW12,SW16}。Brosnan 和 Chow 以及 Guay-Paquet 证明了这一表示论恒等式~\cite{BC18,GP16}。
+该结果与本文所研究的初等正性断言是两个不同的结论。此后，人们用几何、组合和代数方法证明了若干大类情形的正性，
+包括阿贝尔 Hessenberg 簇~\cite{HP19}、可用显式初等展开处理的各类情形~\cite{CH19}、融化棒棒糖图~\cite{HNY20}，
+以及阿贝尔 Dyck 路的 $q$-车公式~\cite{CMP23}。
+模律还为系统地整理色函数及其相互关系提供了工具~\cite{AN21}。
+
+Hikita 的证明利用一个概率公式~\cite{Hik24}。他的公式给出对每个正实数 $q$ 的数值非负性，
+但其中关于 $q$ 的有理函数权重并不能证明 $\N[q]$ 中的逐系数非负性。
+文献~\cite[第~1.3 节]{Hik24} 仍明确区分了这一细化的猜想。Griffin、Mellit、Romero、Weigl 和 Wen 通过 Macdonald 展开给出一个独立证明，
+重新得到了 Hikita 的初等展开公式~\cite{GMRWW25}。
+进一步的发展包括 Huh、Hwang、Kim、Kim 和 Oh 为细化 Hikita 的定理而证明的、在 $q=1$ 处 Abreu–Nigro 的 $g$-函数的正性~\cite{HHKKO25}，Chow 给出的概率的组合解释~\cite{Chow26}，
+以及 Siegl 研究的初等系数的下界~\cite{Siegl26}。
+定理~\ref{main:theorem} 给出一个具有非负整数系数的形式多项式公式，以及一个保持指定图逆序权重的逐个分配规则。
+
+由上述表示论恒等式和定理~\ref{main:theorem} 按各个次数得到如下推论。
+
+\begin{corollary}[Hessenberg 簇上同调中的杨氏置换模]
+\label{main:hessenberg}
+ 设 $n\ge1$，$h$ 如上所述，相应的图为 $G=G(h)$，且 $S\in M_n(\C)$ 为正则半单矩阵。记
+\[
+ \operatorname{Hess}(S,h)=
+ \{F_\bullet\in\operatorname{Flag}(\C^n):
+     SF_i\subseteq F_{h(i)}\text{ 对每个 }i\text{ 成立}\}.
+\]
+ 对 $\lambda=(\lambda_1,\ldots,\lambda_\ell)\vdash n$，
+令 $M^\lambda=\operatorname{Ind}_{S_\lambda}^{S_n}\mathbf{1}_{\C}$ 为杨氏置换模，
+其中 $S_\lambda=S_{\lambda_1}\times\cdots\times S_{\lambda_\ell}$ 是标准杨子群，
+并令
+\[
+ m_{\lambda,d}(h)=
+ \#\{\sigma\in D_G^0:\theta_G(\sigma)=\lambda,\ \ginv_G(\sigma)=d\}.
+\]
+ 那么，对每个整数 $d\ge0$，在通常上同调上的 Tymoczko 点作用下，都有抽象的 $\C[S_n]$-模同构
+\[
+ H^{2d}(\operatorname{Hess}(S,h);\C)
+ \cong\bigoplus_{\lambda\vdash n}(M^\lambda)^{\oplus m_{\lambda,d}(h)}.
+\]
+\end{corollary}
+
+\begin{proof}
+ 用 $\operatorname{ch}$ 表示弗罗贝尼乌斯特征，用 $\omega$ 表示对称函数的通常对合，
+因而 $\omega(e_\lambda)=h_\lambda$，右端是完全齐次对称函数的乘积。
+先用 Brosnan 和 Chow~\cite[定理~129]{BC18} 以及 Guay-Paquet~\cite{GP16} 的恒等式，
+再用式~\eqref{main:witness}，便得
+\[
+ \operatorname{ch}H^{2d}(\operatorname{Hess}(S,h);\C)
+ =[q^d]\,\omega\chi_G(X;q)
+ =\sum_{\lambda\vdash n}m_{\lambda,d}(h)h_\lambda.
+\]
+ 由于 $\operatorname{ch}M^\lambda=h_\lambda$~\cite[命题~10 的证明]{BC18}，
+由弗罗贝尼乌斯特征的单射性和有限维复 $S_n$-模的完全可约性，得到所述同构。这个论证并未给出一个优先选定的同构或几何基，
+也没有给出与杯积的相容性。
+\end{proof}
+
+寻求以分拆为值的排列规则也有直接先例。Stanley 和 Stembridge 曾提出在他们的相容排列上作这样的分配~\cite[注~5.6]{SS93}。
+该提议涉及不带分次的初等展开式。这里的规则保留全部图逆序次数，并且为每个输入规定一个必定终止的过程。
+从指定必须出现的上升位置过渡到精确的上升位置集合时，
+我们用到的有限消去法属于以 Garsia–Milne 对合原理~\cite{GM81} 为代表的双射消去法。
+
+我们的代数化归同样有丰富的前期工作。Stanley 的图特殊化~\cite[第~2 节]{Sta98}、非交换变量的色函数~\cite{GS01} 以及 Fomin 和 Greene、Blasiak 和 Fomin 的非交换对称函数方法~\cite{FG98,BF17}，
+为研究非交换代数中彼此交换的对称表达式提供了框架。Hwang 的非交换 $P$-对称函数~\cite{Hwa24} 和 Blasiak、Eriksson、Pylyavskyy、Siegl 的偏序集代数~\cite{BEPS25}，
+是这里的图字母表求值及其初等系数与单项式系数配对的直接前身。我们采用后续论证所需的中心化量子环面约定，给出一个简短的证明。
+
+正分解与搬移这两个阶段采用 Hall 代数和散射图的数学框架。
+文献~\cite{Rei03,KS11} 发展了按斜率排序的分解及多项式洗牌积，
+文献~\cite{Ef12,FR18,DMe20} 给出了半稳定商与整性方面的结果。
+由 Hall 分解通向墙变换的联系见于 Reineke 的泊松自同构和 Bridgeland 的稳定性散射图~\cite{Rei10,Bri17}。
+散射构造源自 Kontsevich 和 Soibelman 以及 Gross 和 Siebert 的工作~\cite{KS06,GS11,KS14}。theta 基和变异在 Gross、Hacking、Keel 和 Kontsevich 的丛代数框架~\cite{GHKK18} 中居于核心地位，Davison 和 Mandel 则证明了强量子正性~\cite{DM21}。
+我们证明这里所需的具体重排、完备化与搬移命题，并明确给出相应的分次及有限的系数界。接下来，针对图的关键步骤是作出一种识别。
+仅凭 theta 截面的一般正性，并不能表明图字母表上的单项式对称函数就是这样一个截面。下文先用三角坐标图证明这一恒等式，
+再通过包的构造提取逐个排列的见证。
+
+\subsection{证明结构}
+
+第一次化归把着色问题转化为某个代数中的系数问题，该代数的单项式记录顶点重数。写成 $q=v^2$，
+用 $X_m$ 表示以顶点重数向量 $m$ 为指标的基单项式。这些单项式的乘法由一个记录有序边的交错型扭曲。
+取一个更大的单位区间图 $\Gamma$，使其包含 $G$。令 $E_k$ 表示所有独立 $k$ 元集所对应的单项式之和。
+我们证明各 $E_k$ 彼此交换，从而可将它们视为形式字母表上的初等对称函数 $e_k(Y)$ 的值，
+相应的形式字母表记作 $Y$。若 $u$ 为原有顶点的指数之和且 $M=|E(G)|$，则初等系数化为
+\begin{equation}
+ [e_\lambda(X)]\chi_G(X;v^2)
+       =v^M[X_u]m_\lambda(Y).
+ \label{main:reduction}
+\end{equation}
+ 这里 $m_\lambda$ 是单项式对称函数。这一恒等式在命题~\ref{graph:kernel} 中证明。
+
+核心步骤是把 $m_\lambda(Y)$ 识别为一个墙变换系统的某一个正截面在某个腔室中的值。
+墙是指数格的实对偶空间中某个超平面的一部分，配有一个由形式级数给出的共轭作用。截面是由这些变换联系起来的一族腔室值。
+我们在交错型所确定的检验方向上指定系数，从而构造以格中指数为指标的截面 $\Theta_m$。辅助图按三角形排列，
+其中有一组特别选出的、两两不相邻的顶点 $d_1,\ldots,d_D$，称为锚点。取一个分拆 $\lambda$，
+其长度至多为 $D$，在末尾补零直至长度为 $D$。在全负腔室中，关键的等式为
+\begin{equation}
+ m_\lambda(Y)=\Theta_{\lambda_1d_1+\cdots+\lambda_Dd_D}.
+ \label{main:identification}
+\end{equation}
+ 反复作区间旋转即可建立这一恒等式。其中，利用 $E_1$ 的正整数次幂对支撑所作的论证必不可少。仅凭在旋转下保持不动这一点，
+并不能强制一个指数只涉及锚点。
+
+证明有三个主要部分。第一，正量子因子的次序反转时，仍得到正因子。我们把新的重数实现为显式给出的分次向量空间的维数，
+并对所有无穷级数证明所需的系数界。第二，区间旋转把一族图对称函数分别识别为单个正 theta 截面。
+结合式~\eqref{main:reduction}，这已经证明了逐系数的初等正性。第三，我们提取逐个分配的规则。
+把输入排列反转后，将顶点分成若干包，每一包都是按递增次序写出的一个独立集。一个局部的包双射把它们搬移到独立的锚点集的各个子集上，
+同时记录带权跳跃。总跳跃的历程与包的大小无关。通过有限匹配消去，
+把对输入词的非边上升位置和锚点词的严格上升位置所作的必含要求分别细化为对这两类位置的精确集合的指定。锚点一侧取空集时，
+留下一个单调不增的词，其各字母的重数给出输出分拆。有限匹配的论证保证过程终止，无须查阅所求的最终形状计数。
+
+第~\ref{graph:section} 节证明着色化归并确定排列的约定。
+第~\ref{alg:section} 节证明重排结果。第~\ref{wall:section} 节构造墙截面，
+并证明它们的正性及变异规则。第~\ref{tri:section} 节建立式~\eqref{main:identification}，
+第~\ref{route:section} 节构造作用于单个排列的映射。
+第~\ref{main:completion} 节回到原图并证明定理~\ref{main:theorem}，
+其中包括为符合 $D_G^0$ 中的约定所需的反转。
