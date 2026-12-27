@@ -1,0 +1,172 @@
+\section{用满秩矩阵检测辐条次序}
+\label{sec:detector}
+
+本节始终假设 $n=2s+1$，其中 $s\geq1$，并置 $d=s^2=d_n$。
+我们在 $n\times n$ 矩阵上构造一个线性映射。
+它将引理~\ref{lem:additive} 中不确定的加性项及每个对角矩阵都映为零，将单个非对角元送到秩一矩阵，
+并将每个记录辐条线性序的比较符号之半的矩阵送到可逆的 $d\times d$ 矩阵。最后一个性质依赖于下面的插值图式。
+
+\begin{lemma}[双三角形插值]
+\label{lem:triangular-basis}
+对任意两两互异的实数 $x_1,\ldots,x_{2s+1}$，置
+\begin{equation}
+\label{eq:triangular-pattern}
+  Q_s=
+  \{(p,q):1\leq q<p\leq s+1\}
+  \mathbin{\cup}
+  \{(p,q):s+1<p<q\leq2s+1\}.
+\end{equation}
+各点 $(x_p,x_q)$（$(p,q)\in Q_s$）处的值唯一确定一个关于每个变量的次数都至多为 $s-1$ 的多项式。
+等价地，以下 $s^2$ 个向量
+\[
+  h_{pq}=(x_p^a x_q^b)_{0\leq a,b<s},\qquad (p,q)\in Q_s,
+\]
+构成 $\R^{s^2}$ 的一组基，其中各坐标按任意固定次序排列。
+\end{lemma}
+
+图~\ref{fig:triangular-grid} 示出了图式 $Q_s$ 以及归纳证明中的两次消去。
+\input{figures/triangular-grid}
+
+\begin{proof}
+多项式空间的维数为 $s^2$，且
+\[
+  |Q_s|=\frac{s(s+1)}2+\frac{s(s-1)}2=s^2.
+\]
+因此，只须说明多项式 $P(u,v)$ 若关于每个变量的次数都至多为 $s-1$，且在所有这些点处都为零，则它是零多项式。
+我们对 $s$ 作归纳证明。当 $s=1$ 时，$P$ 为常数，且在下标为 $(2,1)$ 的唯一一点处为零。
+
+设 $s>1$。第一个三角形包含 $s$ 个点 $(x_{s+1},x_q)$，其中 $1\leq q\leq s$。
+多项式 $P(x_{s+1},v)$ 的次数至多为 $s-1$，且有 $s$ 个互异的根，所以它恒为零。对变量 $u$ 作除法得到
+\[
+  P(u,v)=(u-x_{s+1})P_1(u,v),
+  \qquad \deg_u P_1\leq s-2,\quad\deg_v P_1\leq s-1.
+\]
+对 $p=2,\ldots,s$，余下的点 $(x_p,x_1)$ 给出 $P_1(x_p,x_1)=0$，
+因为 $x_p\ne x_{s+1}$。因此，$P_1(u,x_1)$ 的次数至多为 $s-2$ 且有 $s-1$ 个互异的根，
+故恒为零。对第二个变量作因式分解，得到
+\begin{equation}
+\label{eq:triangle-factorization}
+  P(u,v)=(u-x_{s+1})(v-x_1)R(u,v),
+  \qquad \deg_u R,\deg_v R\leq s-2.
+\end{equation}
+在余下的两个三角形中的每一点处，上式中列出的因子都不为零。于是
+\[
+  R(x_p,x_q)=0
+  \quad\text{若 }2\leq q<p\leq s
+  \quad\text{或若 }s+2\leq p<q\leq2s+1.
+\]
+按下式定义一个由 $2s-1$ 个互异节点组成的元组和一个多项式
+\[
+  (y_1,\ldots,y_{2s-1})
+   =(x_{s+2},\ldots,x_{2s+1},x_2,\ldots,x_s),
+  \qquad S(u,v)=R(v,u).
+\]
+下三角形 $q<p\leq s$（对应于 $y$ 元组）经坐标互换后成为 $x$ 元组中余下的上三角形。
+上三角形 $s<p<q\leq2s-1$ 则成为余下的下三角形。因此，$S$ 在图式 $Q_{s-1}$ 的每个点处都为零，
+这里取的是 $y$ 元组。由归纳假设，$S=0$，故 $R=0$，从而 $P=0$。这就证明了方形求值映射的单射性，
+因而两个断言均得证。
+\end{proof}
+
+\begin{lemma}[秩检测器]
+\label{lem:detector}
+任意固定两两互异的实数 $x_1,\ldots,x_n$，其中 $n=2s+1$ 且 $d=s^2$。
+存在线性映射 $\Phi:\R^{n\times n}\longrightarrow\R^{d\times d}$，
+具有下列性质。\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\Phi$ 将每个加性矩阵 $H(p,q)=r_p+c_q$ 及每个对角矩阵都映为零。
+\item 对坐标矩阵 $E_{pq}$，
+矩阵 $\Phi(E_{pq})$ 在 $p\ne q$ 时秩为一，
+在 $p=q$ 时为零矩阵。
+\item 对每个严格线性序 $\prec$，其底集为 $\{1,\ldots,n\}$，
+矩阵 $\Phi(S_\prec)$ 都可逆，其中
+\[
+  S_\prec(p,q)=
+  \begin{cases}
+    \tfrac12,&p\prec q,\\
+    -\tfrac12,&q\prec p,\\
+    0,&p=q.
+  \end{cases}
+\]
+\end{enumerate}
+同一个映射对所有次序同时具有这些性质。
+\end{lemma}
+
+\begin{proof}
+置
+\begin{equation}
+\label{eq:detector-definition}
+\begin{gathered}
+  F(t)=\prod_{p=1}^{n}(t-x_p),\qquad
+  h_{pq}=(x_p^a x_q^b)_{0\leq a,b<s},\\
+  B_{pq}=\frac{x_p-x_q}{F'(x_p)F'(x_q)}
+              h_{pq}h_{pq}^{\mathsf T},\qquad
+  \Phi(H)=\sum_{p,q=1}^{n}H(p,q)B_{pq}.
+\end{gathered}
+\end{equation}
+因子 $1/F'(x_p)$ 是拉格朗日插值的经典重心权重~\cite[第~3 节，式~(3.2)]{BerrutTrefethen2004}。
+由于节点互异，所有分母都非零。向量 $h_{pq}$ 的常数坐标为 $1$，故 $B_{pq}$ 在 $p\ne q$ 时秩为一，
+而 $B_{pp}=0$。这就证明了 \textup{(ii)} 以及对角矩阵都映为零这一结论。由秩的次可加性还得到
+\begin{equation}
+\label{eq:detector-support-bound}
+  \rank\Phi(H)\leq
+  \bigl|\{(p,q):p\ne q,\ H(p,q)\ne0\}\bigr|.
+\end{equation}
+
+对于加性矩阵，我们用到初等恒等式
+\begin{equation}
+\label{eq:lagrange-vanishing}
+  \sum_{p=1}^{n}\frac{A(x_p)}{F'(x_p)}=0
+  \qquad\text{若 }\deg A\leq n-2.
+\end{equation}
+事实上，多项式 $F(t)/((t-x_p)F'(x_p))$ 的次数为 $n-1$，
+且相应的坐标值为 $1$（在 $x_p$ 处）及 $0$（在其余各节点处）。
+将这些多项式以 $A(x_p)$ 为系数的线性组合从 $A$ 中减去，
+得到一个次数至多为 $n-1$ 且有 $n$ 个互异根的多项式，故
+\[
+  A(t)=\sum_{p=1}^{n}
+        A(x_p)\frac{F(t)}{(t-x_p)F'(x_p)}.
+\]
+比较 $t^{n-1}$ 的系数就证明了式~\eqref{eq:lagrange-vanishing}。
+
+矩阵 $B_{pq}$ 中以 $(a,b)$ 和 $(a',b')$ 为指标的矩阵元为
+\[
+  \frac{(x_p-x_q)x_p^{a+a'}x_q^{b+b'}}
+       {F'(x_p)F'(x_q)}.
+\]
+其分子关于任一变量的次数都至多为 $2s-1=n-2$。固定另一个变量，应用式~\eqref{eq:lagrange-vanishing} 即证得
+\[
+  \sum_{q=1}^{n}B_{pq}=0\quad\text{对每个 }p,
+  \qquad
+  \sum_{p=1}^{n}B_{pq}=0\quad\text{对每个 }q.
+\]
+于是 $\Phi((r_p+c_q)_{p,q})=0$，从而完成了 \textup{(i)} 的证明。
+
+还须证明 \textup{(iii)}。先取自然次序，记 $S=S_\prec$。
+令 $H(p,q)=\mathbf{1}_{q<p}$，并用 $\mathbf1$ 表示全一列向量。则
+\[
+  S=\tfrac12\mathbf1\mathbf1^{\mathsf T}-H-\tfrac12I_n,
+  \qquad \Phi(S)=-\Phi(H).
+\]
+将 $1$ 从矩阵 $H$ 中行指标为 $p>s+1$ 的各行的每个元素中减去，所得矩阵记作 $H'$。
+差 $H-H'$ 是加性的，故 $\Phi(H')=\Phi(H)$。
+除去对角元（$\Phi$ 将它们映为零）后，$H'$ 的支撑恰为 $Q_s$。
+它的值为 $+1$（在式~\eqref{eq:triangular-pattern} 的第一个三角形上），
+在第二个三角形上为 $-1$。
+
+将 $Q_s$ 中的数对按任意次序列出，令 $A_Q$ 为按此顺序以 $h_{pq}$ 为列的方阵。
+由引理~\ref{lem:triangular-basis}，$A_Q$ 可逆。
+现在由式~\eqref{eq:detector-definition} 得到
+\begin{equation}
+\label{eq:detector-factorization}
+  \Phi(S)=-A_Q D_Q A_Q^{\mathsf T},\qquad
+  D_Q=\diag\left(
+       H'(p,q)\frac{x_p-x_q}{F'(x_p)F'(x_q)}
+       \right)_{(p,q)\in Q_s}.
+\end{equation}
+由于 $D_Q$ 的每个对角元都非零，故 $\Phi(S)$ 可逆。
+
+最后，任取一个次序 $\pi(1)\prec\cdots\prec\pi(n)$。给指标重新标号，
+并对元组 $(x_{\pi(1)},\ldots,x_{\pi(n)})$ 使用刚才的论证。
+重新标号后，$(r,q)$ 处的求值向量为 $h_{\pi(r),\pi(q)}$，
+所以我们只改变了定义 $\Phi(S_\prec)$ 的和式中的求和指标，多项式 $F$ 和固定的映射 $\Phi$ 均保持不变。
+重新标号后的节点互异，故引理~\ref{lem:triangular-basis} 仍然适用。因此，每个次序在原映射下的像都可逆。
+\end{proof}

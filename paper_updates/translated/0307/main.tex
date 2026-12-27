@@ -1,0 +1,120 @@
+\PassOptionsToPackage{dvipsnames}{xcolor}
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{needspace,float,flafter}
+\let\jobdescription\description
+\let\endjobdescription\enddescription
+\usepackage{enumitem}
+\let\description\jobdescription
+\let\enddescription\endjobdescription
+\usepackage{booktabs,longtable,array,graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,positioning,fit,calc,matrix,patterns,decorations.pathreplacing,shapes.geometric}
+\usepackage{xcolor}
+\usepackage[unicode,bookmarksopen=true,bookmarksopenlevel=1,bookmarksnumbered=true,hypertexnames=false,colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[figure,table]{hypcap}
+\hypersetup{pdftitle={完全二部图的交叉数},pdfauthor={OpenAI},pdflang={zh-CN},pdfsubject={扎兰凯维奇交叉数猜想}}
+\renewcommand{\proofname}{证明}
+\urlstyle{same}
+\raggedbottom
+\allowdisplaybreaks[1]
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{4em}
+\setlist[enumerate]{itemsep=3pt,topsep=5pt}
+\setlist[itemize]{itemsep=3pt,topsep=5pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\usepackage[section]{placeins}
+\hypersetup{pdfkeywords={完全二部图，交叉数，圈配对，子空间相交，秩}}
+\hypersetup{bookmarksdepth=2}
+\newcommand{\R}{\mathbb R}
+\DeclareMathOperator{\crn}{cr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\diag}{diag}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\numberwithin{equation}{section}
+\setlist[itemize]{topsep=4pt,itemsep=2pt}
+\setlist[enumerate]{topsep=4pt,itemsep=2pt}
+\usepackage{needspace,etoolbox}
+\makeatletter
+\def\statementspace{%
+  \if@nobreak\else\par\Needspace{4\baselineskip}\fi}
+\makeatother
+\BeforeBeginEnvironment{theorem}{\statementspace}
+\BeforeBeginEnvironment{lemma}{\statementspace}
+\BeforeBeginEnvironment{proposition}{\statementspace}
+\BeforeBeginEnvironment{corollary}{\statementspace}
+\BeforeBeginEnvironment{remark}{\statementspace}
+\setlist{leftmargin=*,itemsep=3pt,topsep=5pt}
+\renewcommand{\refname}{参考文献}
+\setlength{\emergencystretch}{5em}
+\setcounter{tocdepth}{2}
+\title{完全二部图的交叉数}
+\author{OpenAI}
+\date{2026 年 9 月 23 日}
+\postdisplaypenalty=9500
+
+% 仅适用于 xeCJK 3.11.0。TikZ 对齐分组结束时可能没有保存相应的段落号。
+\ExplSyntaxOn
+\cs_if_exist:NT \__xeCJK_boundary_par_carry:
+  {
+    \tl_if_in:cnT { ver@xeCJK.sty } { 3.11.0 }
+      {
+        \cs_new_eq:NN \mathzh_saved_par_carry: \__xeCJK_boundary_par_carry:
+        \AtBeginEnvironment{tikzpicture}
+          {
+            \cs_set_protected:Npn \__xeCJK_boundary_par_carry:
+              {
+                \tl_if_exist:cT
+                  { g__xeCJK_boundary_par_level_ \int_eval:n { \tex_currentgrouplevel:D + 1 } _tl }
+                  { \mathzh_saved_par_carry: }
+              }
+          }
+      }
+  }
+\ExplSyntaxOff
+\begin{document}
+\maketitle
+\begin{abstract}
+我们证明扎兰凯维奇交叉数猜想，从而解决图兰的砖厂问题。对任意正整数 $m,n$，完全二部图 $K_{m,n}$ 的普通交叉数为
+\[
+ \left\lfloor\frac m2\right\rfloor
+ \left\lfloor\frac{m-1}{2}\right\rfloor
+ \left\lfloor\frac n2\right\rfloor
+ \left\lfloor\frac{n-1}{2}\right\rfloor.
+\]
+\end{abstract}
+\tableofcontents
+\clearpage
+
+\input{sections/introduction}
+\input{sections/subspaces}
+\input{sections/intersections}
+\input{sections/detector}
+\input{sections/conclusion}
+
+\appendix
+\input{sections/normalization}
+
+\par\medskip
+\phantomsection
+\addcontentsline{toc}{section}{参考文献}
+\markboth{参考文献}{参考文献}
+\begingroup
+\small\linespread{1.0}\selectfont
+\let\origbib\thebibliography
+\renewcommand{\thebibliography}[1]{\origbib{#1}\rightskip=0pt plus 4em\relax\interlinepenalty=10000\relax}
+\input{references}
+\endgroup
+\end{document}

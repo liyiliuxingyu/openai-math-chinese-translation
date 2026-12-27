@@ -1417,6 +1417,48 @@ class Crossing(unittest.TestCase):
                 compare("sample", a, b.replace(x,y))
 
 
+class BipartiteCrossing(unittest.TestCase):
+    def test_divisibility(self):
+        from structure import bipartite_paper as compare
+        a = r"\[(\xi-t_j)^q\quad\text{divides }\Delta_h(\xi).\]"
+        b = a.replace("divides ", "整除 ")
+        compare("sample", a, b)
+        for x,y in (("整除","不整除"), ("-","+"), ("^q","^p")):
+            with self.assertRaises(ValueError):
+                compare("sample", a, b.replace(x,y))
+
+    def test_grid(self):
+        from structure import bipartite_paper as compare
+        a = (r"\begin{tikzpicture}\draw (4,2)--(1,1);"
+             r"\node at (2,2) {$q<p\le4$:\\first remove row $p=4$,\\then column $q=1$.};\end{tikzpicture}")
+        b = (r"\begin{tikzpicture}\draw (4,2)--(1,1);"
+             r"\node at (2,2) {若 $q<p\le4$，先删去行 $p=4$，\\再删去列 $q=1$。};\end{tikzpicture}")
+        compare("fig", a, b)
+        for x,y in (("行","列"), ("q=1","q=2"), ("(4,2)","(4,3)")):
+            with self.assertRaises(ValueError):
+                compare("fig", a, b.replace(x,y))
+
+    def test_chord_note(self):
+        from structure import bipartite_paper as compare
+        a = (r"\begin{tikzpicture}\node at (0,-1.92) "
+             r"{Transverse chords:\\signed intersection $+1$.};\end{tikzpicture}")
+        b = (r"\begin{tikzpicture}\node at (0,-2.34) "
+             r"{两弦横截相交\\带符号交数为 $+1$。};\end{tikzpicture}")
+        compare("fig", a, b)
+        for x, y in (("-2.34", "-1.92"), ("+1", "-1")):
+            with self.assertRaises(ValueError):
+                compare("fig", a, b.replace(x, y))
+
+    def test_citation(self):
+        from structure import bipartite_paper as compare
+        a = r"\cite[Section~3, equations~(6)--(7)]{Kleitman1970}"
+        b = r"\cite[第~3 节，式~(6)--(7)]{Kleitman1970}"
+        compare("article", a, b)
+        for x,y in (("3","4"), ("(6)","(8)"), ("1970","1971")):
+            with self.assertRaises(ValueError):
+                compare("article", a, b.replace(x,y))
+
+
 class Hindman(unittest.TestCase):
     def test_weights(self):
         from structure import hindman_paper as compare
