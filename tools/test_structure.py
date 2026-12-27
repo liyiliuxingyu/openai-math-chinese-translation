@@ -1773,6 +1773,54 @@ class Ramsey5(unittest.TestCase):
                 check("compression-tree.tex", a, b.replace(old, new))
 
 
+class FixedRamsey(unittest.TestCase):
+    def test_loader(self):
+        from structure import fixed_ramsey_loader as check
+        a = (r"\bibliographystyle{plain}" + "\n" +
+             r"\AddToHook{cmd/thebibliography/after}{\setlength{\itemsep}{2pt}}" + "\n" +
+             r"\bibliography{references}")
+        self.assertEqual(check(a), a)
+        for b in (a.replace("plain", "alpha"), a + "\nText", a.replace("2pt", "4pt")):
+            with self.assertRaises(ValueError):
+                check(b)
+
+    def test_event(self):
+        from structure import fixed_ramsey_paper as check
+        a = r"\[X_H=1_{\{H\cap X_x\text{ empty in the batch}\}}-b_x\]"
+        b = r"\[X_H=1_{\{H\cap X_x\text{ 在该批中未被命中}\}}-b_x\]"
+        check("score.tex", a, b)
+        for old, new in (("未", "已"), ("X_x", "X_y"), ("-b_x", "+b_x")):
+            with self.assertRaises(ValueError):
+                check("score.tex", a, b.replace(old, new))
+
+    def test_domain(self):
+        from structure import fixed_ramsey_paper as check
+        a = r"\[|\text{domain of }F_i\text{ given }\mathsf C|\le Cq^d e^\Delta\]"
+        b = r"\[|F_i\text{ 在给定 }\mathsf C\text{ 时的取值域}|\le Cq^d e^\Delta\]"
+        check("mark.tex", a, b)
+        for old, new in (("F_i", "F_j"), ("给定", "未给定"), (r"\le", r"\ge")):
+            with self.assertRaises(ValueError):
+                check("mark.tex", a, b.replace(old, new))
+
+    def test_proof_locator(self):
+        from structure import fixed_ramsey_paper as check
+        a = r"\cite[proof of Proposition~2.1]{ref}"
+        b = r"\cite[命题~2.1 的证明]{ref}"
+        check("introduction.tex", a, b)
+        with self.assertRaises(ValueError):
+            check("introduction.tex", a, b.replace(" 的证明", ""))
+
+    def test_edge(self):
+        from structure import fixed_ramsey_paper as check
+        a = (r"\begin{tikzpicture}\draw[->] (pivot) -- node[above left] "
+             r"{test from \(B\)} (left);\end{tikzpicture}")
+        b = a.replace(r"test from \(B\)", r"由 \(B\) 作检验")
+        check("tree.tex", a, b)
+        for old, new in (("作检验", "作描述"), ("B", "A"), ("left", "right")):
+            with self.assertRaises(ValueError):
+                check("tree.tex", a, b.replace(old, new))
+
+
 class HigherDistances(unittest.TestCase):
     def test_motion_bound(self):
         from structure import hd_paper as check

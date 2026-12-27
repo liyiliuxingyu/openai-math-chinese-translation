@@ -16,8 +16,8 @@ limitations under the License.
 This file was modified.
 -/
 module
--- 中文注释副本。仅翻译注释，程序与证明沿用 openai/math@25d68c0。
-public import Mathlib
+-- 中文注释副本。仅翻译注释，程序与证明沿用 openai/math@0364b3e。
+public import OAI.NumberTheory.BSD.FormalConjectures
 import OAI.NumberTheory.BSD.RADCOM
 import OAI.NumberTheory.RankCircuits.LT.Coda
 import OAI.NumberTheory.RankCircuits.XL.Classic.Song
@@ -60,18 +60,6 @@ private theorem lSeries_eq (E : WeierstrassCurve ℚ) [E.IsElliptic]
 end OAI.NumberTheory.BSD
 
 @[expose] public section
-
-namespace HasseWeil
-
-variable {K : Type*} [Field K] [NumberField K]
-
-/-- 若 `L` 在 $\mathbb{C}$ 上亚纯，并在 $\operatorname{Re} s > 3/2$ 上
-与 `E.LSeries` 一致，则 `L` 是 `E` 的 $L$ 级数的亚纯延拓。
-在该半平面上，此级数绝对收敛。 -/
-def HasMeromorphicContinuation (E : WeierstrassCurve K) (L : ℂ → ℂ) : Prop :=
-  Meromorphic L ∧ ∀ s : ℂ, 3 / 2 < s.re → L s = E.LSeries s
-
-end HasseWeil
 
 namespace WeierstrassCurve.Affine
 

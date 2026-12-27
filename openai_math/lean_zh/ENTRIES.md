@@ -1,12 +1,12 @@
 # 比较器命题与证明入口总索引
 
-[返回进度](README.md) · [首批论文与声明行号](BATCH-0001.md) · [本地成果清单](lean/formalization.yaml) · [上游成果清单](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/formalization.yaml)
+[返回进度](README.md) · [首批论文与声明行号](BATCH-0001.md) · [本地成果清单](lean/formalization.yaml) · [上游成果清单](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/formalization.yaml)
 
 ## 按比较器配置查找
 
-此表覆盖固定版本全部 **463** 份比较器配置。按命题文件名查找，点击“命题”查看原始问题，点击“证明入口”查看配置指定的模块。名称较长时可用浏览器搜索。配置共列出 637 个定理名，去重后有 636 个，涉及 455 个不同的解答模块。入口可能只导入另一模块，故不保证定理在入口文件中直接声明。
+此表覆盖固定版本全部 **474** 份比较器配置。按命题文件名查找，点击“命题”查看原始问题，点击“证明入口”查看配置指定的模块。名称较长时可用浏览器搜索。配置共列出 648 个定理名，去重后有 647 个，涉及 466 个不同的解答模块。入口可能只导入另一模块，故不保证定理在入口文件中直接声明。
 
-上游 `formalization.yaml` 的 `main_results` 列出 299 条记录，涉及 236 份配置、239 个声明文件。最后一列按该清单链接到声明文件，同一配置引用同一文件时合并显示。空缺表示上游清单没有列出该配置。上游标注的评审状态为 `unchecked`。索引校验只检查文件、摘要和清单中的定理名，未运行 Comparator。
+上游 `formalization.yaml` 的 `main_results` 列出 310 条记录，涉及 247 份配置、250 个声明文件。最后一列按该清单链接到声明文件，同一配置引用同一文件时合并显示。空缺表示上游清单没有列出该配置。上游标注的评审状态为 `unchecked`。索引校验只检查文件、摘要和清单中的定理名，未运行 Comparator。
 
 [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#g) · [H](#h) · [I](#i) · [J](#j) · [K](#k) · [L](#l) · [M](#m) · [N](#n) · [O](#o) · [P](#p) · [Q](#q) · [R](#r) · [S](#s) · [T](#t) · [U](#u) · [V](#v) · [W](#w) · [Y](#y) · [Z](#z)
 
@@ -14,6 +14,7 @@
 
 | 命题 | 配置 | 证明入口 | 定理数 | 清单中的声明文件 |
 | --- | --- | --- | ---: | --- |
+| [AbelianVarietyLFunctionNonvanishing](lean/ComparatorChallenges/AbelianVarietyLFunctionNonvanishing.lean) | [JSON](lean/ComparatorChallenges/AbelianVarietyLFunctionNonvanishing.json) | [入口](lean/OAI/AlgebraicGeometry/AbelianVariety/LFunctionNonvanishing.lean) | 1 | [1](lean/OAI/AlgebraicGeometry/AbelianVariety/LFunctionNonvanishing.lean) |
 | [AbhyankarSathaye](lean/ComparatorChallenges/AbhyankarSathaye.lean) | [JSON](lean/ComparatorChallenges/AbhyankarSathaye.json) | [入口](lean/OAI/AlgebraicGeometry/AbhyankarSathaye/Counterexample.lean) | 1 | [1](lean/OAI/AlgebraicGeometry/AbhyankarSathaye/Counterexample.lean) |
 | [AffineBernstein](lean/ComparatorChallenges/AffineBernstein.lean) | [JSON](lean/ComparatorChallenges/AffineBernstein.json) | [入口](lean/OAI/Analysis/AffineBernstein/Main.lean) | 1 | — |
 | [AlgebraicIndependenceEPi](lean/ComparatorChallenges/AlgebraicIndependenceEPi.lean) | [JSON](lean/ComparatorChallenges/AlgebraicIndependenceEPi.json) | [入口](lean/OAI/NumberTheory/Transcendence/Exponential/EulerPi.lean) | 1 | [1](lean/OAI/NumberTheory/Transcendence/Exponential/EulerPi.lean) |
@@ -93,6 +94,7 @@
 | [ComplexFourExponentials](lean/ComparatorChallenges/ComplexFourExponentials.lean) | [JSON](lean/ComparatorChallenges/ComplexFourExponentials.json) | [入口](lean/OAI/NumberTheory/Transcendence/Exponential/FourExponentials.lean) | 1 | [1](lean/OAI/NumberTheory/Transcendence/Exponential/FourExponentials.lean) |
 | [ComplexLogarithms](lean/ComparatorChallenges/ComplexLogarithms.lean) | [JSON](lean/ComparatorChallenges/ComplexLogarithms.json) | [入口](lean/OAI/NumberTheory/Transcendence/MixedTate/NumericalPeriods.lean) | 2 | [1](lean/OAI/NumberTheory/Transcendence/MixedTate/NumericalPeriods.lean) |
 | [Conductivity](lean/ComparatorChallenges/Conductivity.lean) | [JSON](lean/ComparatorChallenges/Conductivity.json) | [入口](lean/OAI/Analysis/Conductivity/Main.lean) | 1 | [1](lean/OAI/Analysis/Conductivity/Main.lean) |
+| [ConjugateEigenformRanks](lean/ComparatorChallenges/ConjugateEigenformRanks.lean) | [JSON](lean/ComparatorChallenges/ConjugateEigenformRanks.json) | [入口](lean/OAI/NumberTheory/BirchSwinnertonDyer/ConjugateEigenformRanks.lean) | 1 | [1](lean/OAI/NumberTheory/BirchSwinnertonDyer/ConjugateEigenformRanks.lean) |
 | [ConjugatePoints](lean/ComparatorChallenges/ConjugatePoints.lean) | [JSON](lean/ComparatorChallenges/ConjugatePoints.json) | [入口](lean/OAI/Geometry/ConjugatePoints/ThreeManifold.lean) | 1 | [1](lean/OAI/Geometry/ConjugatePoints/ThreeManifold.lean) |
 | [ContingencyTables](lean/ComparatorChallenges/ContingencyTables.lean) | [JSON](lean/ComparatorChallenges/ContingencyTables.json) | [入口](lean/OAI/Combinatorics/ContingencyTables/UnconditionalMain.lean) | 3 | — |
 | [ContinuousCircleWeight](lean/ComparatorChallenges/ContinuousCircleWeight.lean) | [JSON](lean/ComparatorChallenges/ContinuousCircleWeight.json) | [入口](lean/OAI/Analysis/RotationWeights/Main.lean) | 1 | — |
@@ -161,8 +163,10 @@
 | [EinsteinFour](lean/ComparatorChallenges/EinsteinFour.lean) | [JSON](lean/ComparatorChallenges/EinsteinFour.json) | [入口](lean/OAI/Geometry/EinsteinFour/Classification.lean) | 3 | — |
 | [ElasticityUniqueness](lean/ComparatorChallenges/ElasticityUniqueness.lean) | [JSON](lean/ComparatorChallenges/ElasticityUniqueness.json) | [入口](lean/OAI/MathematicalPhysics/Elasticity/Uniqueness.lean) | 1 | — |
 | [ElementaryPositivity](lean/ComparatorChallenges/ElementaryPositivity.lean) | [JSON](lean/ComparatorChallenges/ElementaryPositivity.json) | [入口](lean/OAI/Combinatorics/Chromatic/Main.lean) | 1 | — |
+| [EllipticCurveRiemannHypothesis](lean/ComparatorChallenges/EllipticCurveRiemannHypothesis.lean) | [JSON](lean/ComparatorChallenges/EllipticCurveRiemannHypothesis.json) | [入口](lean/OAI/NumberTheory/EllipticCurve/LSeries/CriticalLine.lean) | 1 | [1](lean/OAI/NumberTheory/EllipticCurve/LSeries/CriticalLine.lean) |
 | [EntangledGames](lean/ComparatorChallenges/EntangledGames.lean) | [JSON](lean/ComparatorChallenges/EntangledGames.json) | [入口](lean/OAI/Probability/EntangledGames/Main.lean) | 1 | [1](lean/OAI/Probability/EntangledGames/Main.lean) |
 | [EntropyPhotonNumber](lean/ComparatorChallenges/EntropyPhotonNumber.lean) | [JSON](lean/ComparatorChallenges/EntropyPhotonNumber.json) | [入口](lean/OAI/InformationTheory/PhotonNumber/Inequality.lean) | 1 | — |
+| [EquivariantBSDRank](lean/ComparatorChallenges/EquivariantBSDRank.lean) | [JSON](lean/ComparatorChallenges/EquivariantBSDRank.json) | [入口](lean/OAI/NumberTheory/BirchSwinnertonDyer/EquivariantBSDRank.lean) | 1 | [1](lean/OAI/NumberTheory/BirchSwinnertonDyer/EquivariantBSDRank.lean) |
 | [ErdosReciprocal](lean/ComparatorChallenges/ErdosReciprocal.lean) | [JSON](lean/ComparatorChallenges/ErdosReciprocal.json) | [入口](lean/OAI/Combinatorics/Progressions/Main.lean) | 1 | — |
 | [EuclideanFiveColor](lean/ComparatorChallenges/EuclideanFiveColor.lean) | [JSON](lean/ComparatorChallenges/EuclideanFiveColor.json) | [入口](lean/OAI/Geometry/PlaneColoring/Five.lean) | 1 | [1](lean/OAI/Geometry/PlaneColoring/Five.lean) |
 | [EuclideanRamsey](lean/ComparatorChallenges/EuclideanRamsey.lean) | [JSON](lean/ComparatorChallenges/EuclideanRamsey.json) | [入口](lean/OAI/Combinatorics/EuclideanRamsey/Main.lean) | 1 | [1](lean/OAI/Combinatorics/EuclideanRamsey/Main.lean) |
@@ -184,6 +188,7 @@
 | --- | --- | --- | ---: | --- |
 | [FactorGeneration](lean/ComparatorChallenges/FactorGeneration.lean) | [JSON](lean/ComparatorChallenges/FactorGeneration.json) | [入口](lean/OAI/Analysis/FactorGeneration/Main.lean) | 1 | [1](lean/OAI/Analysis/FactorGeneration/Main.lean) |
 | [FalconerAllDimensions](lean/ComparatorChallenges/FalconerAllDimensions.lean) | [JSON](lean/ComparatorChallenges/FalconerAllDimensions.json) | [入口](lean/OAI/MeasureTheory/Falconer/Campaign123PlanarFurstenbergProof.lean) | 1 | — |
+| [FCStrongBSD](lean/ComparatorChallenges/FCStrongBSD.lean) | [JSON](lean/ComparatorChallenges/FCStrongBSD.json) | [入口](lean/OAI/NumberTheory/EllipticCurve/BSD/FormalConjectures.lean) | 1 | [1](lean/OAI/NumberTheory/EllipticCurve/BSD/FormalConjectures.lean) |
 | [FermatLastTheorem](lean/ComparatorChallenges/FermatLastTheorem.lean) | [JSON](lean/ComparatorChallenges/FermatLastTheorem.json) | [入口](lean/OAI/NumberTheory/Beal/FermatLastTheorem.lean) | 1 | [1](lean/OAI/NumberTheory/Beal/FermatLastTheorem.lean) |
 | [FillingCoefficient](lean/ComparatorChallenges/FillingCoefficient.lean) | [JSON](lean/ComparatorChallenges/FillingCoefficient.json) | [入口](lean/OAI/Geometry/IntegralFillings/Main.lean) | 1 | — |
 | [FiniteCircle](lean/ComparatorChallenges/FiniteCircle.lean) | [JSON](lean/ComparatorChallenges/FiniteCircle.json) | [入口](lean/OAI/Combinatorics/FiniteCircle/Main.lean) | 1 | — |
@@ -283,6 +288,7 @@
 | [KaplanskyFinitelyPresented](lean/ComparatorChallenges/KaplanskyFinitelyPresented.lean) | [JSON](lean/ComparatorChallenges/KaplanskyFinitelyPresented.json) | [入口](lean/OAI/RingTheory/DirectFiniteness/FinitelyPresented.lean) | 1 | [1](lean/OAI/RingTheory/DirectFiniteness/FinitelyPresented.lean) |
 | [KaplanskyQuasitrace](lean/ComparatorChallenges/KaplanskyQuasitrace.lean) | [JSON](lean/ComparatorChallenges/KaplanskyQuasitrace.json) | [入口](lean/OAI/Analysis/Kaplansky/Main.lean) | 1 | [1](lean/OAI/Analysis/Kaplansky/Main.lean) |
 | [KaplanskyStableFiniteness](lean/ComparatorChallenges/KaplanskyStableFiniteness.lean) | [JSON](lean/ComparatorChallenges/KaplanskyStableFiniteness.json) | [入口](lean/OAI/Analysis/Kaplansky/StableFiniteness.lean) | 1 | — |
+| [KatoMainConjecture](lean/ComparatorChallenges/KatoMainConjecture.lean) | [JSON](lean/ComparatorChallenges/KatoMainConjecture.json) | [入口](lean/OAI/NumberTheory/BirchSwinnertonDyer/KatoMainConjecture.lean) | 1 | [1](lean/OAI/NumberTheory/BirchSwinnertonDyer/KatoMainConjecture.lean) |
 | [Kervaire](lean/ComparatorChallenges/Kervaire.lean) | [JSON](lean/ComparatorChallenges/Kervaire.json) | [入口](lean/OAI/GroupTheory/Kervaire/Main.lean) | 1 | — |
 | [KLInvariance](lean/ComparatorChallenges/KLInvariance.lean) | [JSON](lean/ComparatorChallenges/KLInvariance.json) | [入口](lean/OAI/RepresentationTheory/KazhdanLusztig/Invariance.lean) | 1 | — |
 | [KMedianRecovery](lean/ComparatorChallenges/KMedianRecovery.lean) | [JSON](lean/ComparatorChallenges/KMedianRecovery.json) | [入口](lean/OAI/Combinatorics/KMedianRecovery/Main.lean) | 1 | [1](lean/OAI/Combinatorics/KMedianRecovery/Main.lean) |
@@ -336,6 +342,7 @@
 | [MidpointLenses](lean/ComparatorChallenges/MidpointLenses.lean) | [JSON](lean/ComparatorChallenges/MidpointLenses.json) | [入口](lean/OAI/Analysis/SegmentLenses/Main.lean) | 1 | [1](lean/OAI/Analysis/SegmentLenses/Main.lean) |
 | [MinimalFourTermException](lean/ComparatorChallenges/MinimalFourTermException.lean) | [JSON](lean/ComparatorChallenges/MinimalFourTermException.json) | [入口](lean/OAI/NumberTheory/Vojta/Unbounded/Four/MinimalException.lean) | 1 | [1](lean/OAI/NumberTheory/Vojta/Unbounded/Four/MinimalException.lean) |
 | [MinUncut](lean/ComparatorChallenges/MinUncut.lean) | [JSON](lean/ComparatorChallenges/MinUncut.json) | [入口](lean/OAI/Computability/MinUncut/Main.lean) | 1 | — |
+| [MonodromyIndependence](lean/ComparatorChallenges/MonodromyIndependence.lean) | [JSON](lean/ComparatorChallenges/MonodromyIndependence.json) | [入口](lean/OAI/NumberTheory/BirchSwinnertonDyer/MonodromyIndependence.lean) | 1 | [1](lean/OAI/NumberTheory/BirchSwinnertonDyer/MonodromyIndependence.lean) |
 | [MUBSix](lean/ComparatorChallenges/MUBSix.lean) | [JSON](lean/ComparatorChallenges/MUBSix.json) | [入口](lean/OAI/Analysis/MutuallyUnbiased/Main.lean) | 1 | — |
 | [MultitapeWeakETH](lean/ComparatorChallenges/MultitapeWeakETH.lean) | [JSON](lean/ComparatorChallenges/MultitapeWeakETH.json) | [入口](lean/OAI/Computability/MultitapeWeakETH/NearRoot.lean) | 2 | [1](lean/OAI/Computability/MultitapeWeakETH/Main.lean) · [2](lean/OAI/Computability/MultitapeWeakETH/NearRoot.lean) |
 
@@ -351,6 +358,7 @@
 | [NodalLength](lean/ComparatorChallenges/NodalLength.lean) | [JSON](lean/ComparatorChallenges/NodalLength.json) | [入口](lean/OAI/Analysis/NodalLength/Main.lean) | 1 | — |
 | [NoiselessRegression](lean/ComparatorChallenges/NoiselessRegression.lean) | [JSON](lean/ComparatorChallenges/NoiselessRegression.json) | [入口](lean/OAI/Probability/GaussianRegression/Main.lean) | 1 | — |
 | [NuclearUltrapower](lean/ComparatorChallenges/NuclearUltrapower.lean) | [JSON](lean/ComparatorChallenges/NuclearUltrapower.json) | [入口](lean/OAI/Analysis/NuclearUltrapower/Main.lean) | 1 | — |
+| [NumberFieldBSD](lean/ComparatorChallenges/NumberFieldBSD.lean) | [JSON](lean/ComparatorChallenges/NumberFieldBSD.json) | [入口](lean/OAI/AlgebraicGeometry/AbelianVariety/BirchSwinnertonDyer.lean) | 1 | [1](lean/OAI/AlgebraicGeometry/AbelianVariety/BirchSwinnertonDyer.lean) |
 
 ## O
 
@@ -397,6 +405,7 @@
 | [PolycyclicRecognition](lean/ComparatorChallenges/PolycyclicRecognition.lean) | [JSON](lean/ComparatorChallenges/PolycyclicRecognition.json) | [入口](lean/OAI/GroupTheory/PolycyclicRecognition/Recognition.lean) | 3 | — |
 | [PosteriorReplicas](lean/ComparatorChallenges/PosteriorReplicas.lean) | [JSON](lean/ComparatorChallenges/PosteriorReplicas.json) | [入口](lean/OAI/Probability/PosteriorReplicas/Main.lean) | 1 | [1](lean/OAI/Probability/PosteriorReplicas/Main.lean) |
 | [PowerFreeValues](lean/ComparatorChallenges/PowerFreeValues.lean) | [JSON](lean/ComparatorChallenges/PowerFreeValues.json) | [入口](lean/OAI/NumberTheory/PowerFree/Main.lean) | 1 | [1](lean/OAI/NumberTheory/PowerFree/Main.lean) |
+| [PrescribedSha](lean/ComparatorChallenges/PrescribedSha.lean) | [JSON](lean/ComparatorChallenges/PrescribedSha.json) | [入口](lean/OAI/NumberTheory/BirchSwinnertonDyer/PrescribedSha.lean) | 1 | [1](lean/OAI/NumberTheory/BirchSwinnertonDyer/PrescribedSha.lean) |
 | [PrimeGaps](lean/ComparatorChallenges/PrimeGaps.lean) | [JSON](lean/ComparatorChallenges/PrimeGaps.json) | [入口](lean/OAI/NumberTheory/PrimeGaps/RatioCorollary.lean) | 1 | — |
 | [ProductBrown](lean/ComparatorChallenges/ProductBrown.lean) | [JSON](lean/ComparatorChallenges/ProductBrown.json) | [入口](lean/OAI/Analysis/BrownMeasure/Main.lean) | 1 | — |
 | [ProjectionCounterexample](lean/ComparatorChallenges/ProjectionCounterexample.lean) | [JSON](lean/ComparatorChallenges/ProjectionCounterexample.json) | [入口](lean/OAI/Geometry/ProjectionBody/Counterexample.lean) | 1 | [1](lean/OAI/Geometry/ProjectionBody/Counterexample.lean) |
@@ -439,6 +448,7 @@
 | 命题 | 配置 | 证明入口 | 定理数 | 清单中的声明文件 |
 | --- | --- | --- | ---: | --- |
 | [SATComputability](lean/ComparatorChallenges/SATComputability.lean) | [JSON](lean/ComparatorChallenges/SATComputability.json) | [入口](lean/OAI/Probability/SATComputability/Main.lean) | 1 | — |
+| [SatoTate](lean/ComparatorChallenges/SatoTate.lean) | [JSON](lean/ComparatorChallenges/SatoTate.json) | [入口](lean/OAI/NumberTheory/BirchSwinnertonDyer/SatoTate.lean) | 1 | [1](lean/OAI/NumberTheory/BirchSwinnertonDyer/SatoTate.lean) |
 | [SATSharpness](lean/ComparatorChallenges/SATSharpness.lean) | [JSON](lean/ComparatorChallenges/SATSharpness.json) | [入口](lean/OAI/Probability/SATVariance/Sharpness.lean) | 1 | — |
 | [SATVariance](lean/ComparatorChallenges/SATVariance.lean) | [JSON](lean/ComparatorChallenges/SATVariance.json) | [入口](lean/OAI/Probability/SATVariance/Main.lean) | 1 | — |
 | [Saxl](lean/ComparatorChallenges/Saxl.lean) | [JSON](lean/ComparatorChallenges/Saxl.json) | [入口](lean/OAI/RepresentationTheory/Saxl/Main.lean) | 1 | [1](lean/OAI/RepresentationTheory/Saxl/Main.lean) |
@@ -493,6 +503,7 @@
 | [StandardMapLyapunov](lean/ComparatorChallenges/StandardMapLyapunov.lean) | [JSON](lean/ComparatorChallenges/StandardMapLyapunov.json) | [入口](lean/OAI/Dynamics/StandardMap/EntropyLyapunov.lean) | 1 | — |
 | [SteinitzBergstrom](lean/ComparatorChallenges/SteinitzBergstrom.lean) | [JSON](lean/ComparatorChallenges/SteinitzBergstrom.json) | [入口](lean/OAI/Analysis/Steinitz/Main.lean) | 1 | [1](lean/OAI/Analysis/Steinitz/Main.lean) |
 | [StrictMeans](lean/ComparatorChallenges/StrictMeans.lean) | [JSON](lean/ComparatorChallenges/StrictMeans.json) | [入口](lean/OAI/Analysis/StrictMeans/Main.lean) | 1 | [1](lean/OAI/Analysis/StrictMeans/Main.lean) |
+| [StrongBSD](lean/ComparatorChallenges/StrongBSD.lean) | [JSON](lean/ComparatorChallenges/StrongBSD.json) | [入口](lean/OAI/NumberTheory/EllipticCurve/BSD/MinimalEquation.lean) | 1 | [1](lean/OAI/NumberTheory/EllipticCurve/BSD/MinimalEquation.lean) |
 | [StrongKadisonKastler](lean/ComparatorChallenges/StrongKadisonKastler.lean) | [JSON](lean/ComparatorChallenges/StrongKadisonKastler.json) | [入口](lean/OAI/Analysis/KadisonKastler/StrongStability.lean) | 1 | — |
 | [StronglyRayleighDPP](lean/ComparatorChallenges/StronglyRayleighDPP.lean) | [JSON](lean/ComparatorChallenges/StronglyRayleighDPP.json) | [入口](lean/OAI/Probability/StrongRayleigh/Main.lean) | 6 | — |
 | [StrongThinTree](lean/ComparatorChallenges/StrongThinTree.lean) | [JSON](lean/ComparatorChallenges/StrongThinTree.json) | [入口](lean/OAI/Combinatorics/ThinTrees/Main.lean) | 1 | [1](lean/OAI/Combinatorics/ThinTrees/Main.lean) |

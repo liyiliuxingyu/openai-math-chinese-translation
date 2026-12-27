@@ -2627,6 +2627,97 @@ def ramsey5_paper(name, src, tr):
     return source
 
 
+def fixed_ramsey_words(s):
+    """0314. Translate predicates and locator words, keeping their arguments in order."""
+    for en, zh in (
+        (r"\hbox{ and }", r"\hbox{ 且 }"),
+        (r"\hbox{and}", r"\hbox{且}"),
+        (r"\text{occupancy}", r"\text{占用数}"),
+        (r"\text{ an even integer chosen deterministically}", r"\text{ 为按确定规则选取的偶数}"),
+        (r"\text{the test is produced and its ambient test excludes }",
+         r"\text{生成了检验且相应的环境检验排除 }"),
+        (r"\text{ has no sample in any batch}", r"\text{ 在每一批中均未被命中}"),
+        (r"\text{ typical}", r"\text{ 为典型超平面}"),
+        (r"\text{ empty in the batch}", r"\text{ 在该批中未被命中}"),
+        (r"\text{domain of }F_i\text{ given }\mathsf C",
+         r"F_i\text{ 在给定 }\mathsf C\text{ 时的取值域}"),
+        (r"\text{ is allowed}", r"\text{ 是允许的}"),
+        (r"\text{an open band}", r"\text{开带}"),
+        (r"\text{an integer band}", r"\text{整数带}"),
+        (r"\text{a high class, with }", r"\text{高秩类，此时 }"),
+        (r"\text{open}", r"\text{开带}"),
+        (r"\text{integer}", r"\text{整数带}"),
+        (r"\text{high}", r"\text{高秩类}"),
+        (r"\text{ in a representative block}", r"\text{ 在代表块中}"),
+        (r"\text{ a first point}", r"\text{ 为第一点}"),
+        (r"\text{ good}", r"\text{ 均为好点}"),
+        (r"\text{domain of each slot}", r"\text{每个槽位的取值域}"),
+        (r"\text{domain of each slot of }F'", r"F'\text{ 各槽位的取值域}"),
+        (r"{\rm good}", r"\text{为好点}"),
+        (r"\text{readiness data}", r"\text{就绪时的数据}"),
+        (r"\text{exposure}", r"\text{已揭示的信息}"),
+    ):
+        s = s.replace(en, zh)
+
+    def locator(m):
+        t = re.sub(r"Section~([0-9.]+)", r"第~\1 节", m[1])
+        proof = t.startswith("proof of ")
+        t = t.removeprefix("proof of ")
+        for en, zh in (("Theorems", "定理"), ("Theorem", "定理"), ("Lemma", "引理"),
+                       ("Claim", "断言"), ("Corollary", "推论"), ("Proposition", "命题"),
+                       (" and ", " 和 "), (" and~", " 和~"), (", ", "，")):
+            t = t.replace(en, zh)
+        return r"\cite[" + t + (" 的证明" if proof else "") + "]"
+
+    s = re.sub(r"\\cite\[([^]]+)\]", locator, s)
+    if r"\begin{tikzpicture}" in s:
+        for en, zh in (
+            ("Description", "描述"), ("Input domains", "输入取值域"),
+            ("First validation", "第一次验证"), ("Second validation", "第二次验证"),
+            ("Selected row in", "选出的行取自"), ("Test candidates in", "候选点检验范围"),
+            ("Output", "输出"), ("pivot window", "枢轴窗口"), ("inherited", "继承"),
+            ("earlier windows", "较早的窗口"), ("later windows", "较晚的窗口"),
+            (r"test from \(B\)", r"由 \(B\) 作检验"),
+            (r"test from \(A\)", r"由 \(A\) 作检验"),
+        ):
+            s = s.replace(en, zh)
+    return s
+
+
+def fixed_ramsey_paper(name, src, tr):
+    """0314. Compare events, labels, predicates and both diagrams, including edge text."""
+    from limit_cycles import events
+    a = source = fixed_ramsey_words(src)
+    b = tr
+    if name == "main.tex":
+        def abstract(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+        a, b = abstract(a), abstract(b)
+    if [tokens(v) for v in TIKZ.findall(a)] != [tokens(v) for v in TIKZ.findall(b)]:
+        raise ValueError("Fixed Ramsey diagram differs")
+    left, right = paragraphs(a), paragraphs(b)
+    if [events(t) for t in left] != [events(t) for t in right]:
+        raise ValueError("Fixed Ramsey formula or reference sequence differs")
+    for mark in (r"\item", r"\emph{", r"\caption{", r"\section{", r"\subsection{",
+                 r"\noindent", r"\textbf{", r"\footnote{", r"\paragraph{"):
+        if [t.count(mark) for t in left] != [t.count(mark) for t in right]:
+            raise ValueError("Fixed Ramsey prose structure differs")
+    for pat in (r"\\(?:text|hbox)\{[^{}]*\}", r"\\input\{[^{}]*\}", r"\\cite\[[^]]+\]",
+                r"\\(?:begin|end)\{(?:lemma|proposition|theorem|corollary|proof|figure|enumerate)\}"):
+        if [re.findall(pat, t) for t in left] != [re.findall(pat, t) for t in right]:
+            raise ValueError("Fixed Ramsey predicate, environment or input differs")
+    return source
+
+
+def fixed_ramsey_loader(text):
+    # The only hook in 0314's three-line BibTeX loader sets item spacing.
+    if text.strip() != "\n".join((r"\bibliographystyle{plain}",
+                                 r"\AddToHook{cmd/thebibliography/after}{\setlength{\itemsep}{2pt}}",
+                                 r"\bibliography{references}")):
+        raise ValueError("Unexpected Fixed Ramsey bibliography loader")
+    return text
+
+
 def hd_words(s):
     """0308. Bind Chinese predicates, citation locators, and diagram annotations."""
     words = {
@@ -4391,6 +4482,17 @@ def compare(original, translated, *, pending=()):
             main_source += "\n" + loader
             del targets["references.tex"]
             files["references.tex"] = dict(source_sha256=digest, loader="main.bbl")
+    fixed_ramsey = {"figures/validation.tex", "sections/03-learning.tex",
+                    "sections/04-marking.tex", "sections/05-compression.tex"} <= en
+    if fixed_ramsey:
+        if (entry != "main.tex" or main_source.count(r"\input{references.tex}") != 1
+                or r"\bibliography{" in main_source or "references.tex" not in en):
+            raise ValueError("Unexpected Fixed Ramsey driver")
+        loader, digest = read(original / "references.tex")
+        main_source += "\n" + fixed_ramsey_loader(loader)
+        root_loader = True
+        del targets["references.tex"]
+        files["references.tex"] = dict(source_sha256=digest, loader="main.bbl")
     if separate_bib:
         main_source += "\n" + read(original / "latex/references.tex")[0]
     bib = re.search(r"\\bibliography\{(references(?:/references|/literature)?|refs(?:/sources)?|bibliography|sources/references)\}", main_source)
@@ -4497,6 +4599,11 @@ def compare(original, translated, *, pending=()):
                 and name not in ("paper.bbl", "references.tex")):
             try:
                 a = ramsey5_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if fixed_ramsey and name != "main.bbl":
+            try:
+                a = fixed_ramsey_paper(name, a, b)
             except ValueError as exc:
                 errors.append([name, str(exc)])
         if ({"sections/sparse-cones.tex", "sections/secants.tex", "figures/motion-partition.tex"} <= en

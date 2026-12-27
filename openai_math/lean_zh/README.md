@@ -2,7 +2,7 @@
 
 [浏览源码](lean/) · [各目录进度](PROGRESS.md) · [全部比较器入口](ENTRIES.md) · [论文与声明对照](BATCH-0001.md) · [逐文件校验记录](manifest.json) · [全库路径清单](paths.txt.gz)
 
-底本为 [openai/math 的固定提交 25d68c0](https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2/lean)。全库共有 **235,903** 个 Lean 文件，其中 OAI 目录下 235,179 个，ComparatorChallenges 目录下 722 个，另有 OAI.lean 与 lakefile.lean。此处按源码路径分批提交，独立于论文正文的翻译进度。
+底本为 [openai/math 的固定提交 0364b3e](https://github.com/openai/math/tree/0364b3e06d1c3b91010358658966a9ae79491f15/lean)。全库共有 **256,818** 个 Lean 文件，其中 OAI 目录下 256,083 个，ComparatorChallenges 目录下 733 个，另有 OAI.lean 与 lakefile.lean。此处按源码路径分批提交，独立于论文正文的翻译进度。
 
 ## 进度
 
@@ -186,13 +186,14 @@
 | [0176](batches/0176.json) | [相对开集上的模映射、保基点映射、可表示开图与射影换基](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 40 |
 | [0177](batches/0177.json) | [相对射影族的换基、可表示余链与极化同构、剩余域基的提升](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 42 |
 | [0178](batches/0178.json) | [剩余域上的余循环提升、无环消解及截面的限制](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 51 |
+| [12 月 25 日换版](upstream-2026-12-27.json) | [比较器及声明入口](ENTRIES.md)、[多项式和判别式](lean/OAI/Algebra/) | 27 | 25 | 259 |
 
-已纳入 **7,311** 个文件，其中 5,316 个含中文译文，共译 **17,257** 处注释。另有 228,592 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **7,338** 个文件，其中 5,341 个含中文译文，共译 **17,512** 处注释。另有 249,480 个待处理。1,994 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
 - [ComparatorChallenges](lean/ComparatorChallenges/) 存放供比较器使用的命题及其配置。命题中的 `sorry` 等占位符由上游保留。可从[总索引](ENTRIES.md)进入证明模块。
-- [OAI.lean](lean/OAI.lean) 直接导入的 928 个模块、全部 463 份比较器配置引用的入口和[上游成果清单](lean/formalization.yaml)标出的 239 个声明文件均已收入。
+- [OAI.lean](lean/OAI.lean) 直接导入的 928 个模块、全部 474 份比较器配置引用的入口和[上游成果清单](lean/formalization.yaml)标出的 250 个声明文件均已收入。
 - 文件路径、声明所在行号、标识符和证明脚本按底本保留。含译文的文件使用原有空行加注中文副本标记。无空行时，标记与已有行注释同行。原有许可和署名照录，见 [Apache 2.0 许可](lean/LICENSE) 和 [Hodge 项目的第三方归属声明](lean/ComparatorChallenges/HodgeConjectureCMAbelianVarieties/NOTICE)。
 - 目前是逐批收入的源码副本，部分导入模块尚未收入。源文件核对不等于 Lean 内核验证。第 0011 批的[英文原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Abelian/)与副本已逐项核对 Git 对象、注释边界和非注释文本。该批 2 个模块已编译，4 个未验证，未运行 Comparator。
 - 第 0012 批（2026-12-14）的 13 份[英文原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/Abelian/)与中文副本已逐一核对 Git 对象、SHA-256、行数、注释边界和非注释文本。该批的 Schemes.lean 等 4 个模块已编译，其余 9 个模块未验证，未运行 Comparator。
@@ -364,11 +365,23 @@
 - 第 0175 批（2026-12-27）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 40 处译注。核对 7,251 份副本与上游 Git 对象，另核对 3224 份批次原件。15 项测试通过。新增本批 GluingClosedImmersion、NoetherianAffineTests、OpenFunctionModules、NoetherianAffineEquivalences、OpenFunctionScalars、OpenFunctionUnits 作为常规编译目标。同时补入早前依赖已齐的 SectionModules、TransitionEquations、SectionPullback、CoordinateCompatibility、TupleRestrictions、MatchingSheaf、LiftedFrameCompatibility、SectionPullbackComposition、RestrictionCompatibility、SectionGenerators、TupleSheaf、PulledBackFrameUnits、DifferenceNaturality、LocalFreeness、ModulePresheaf、PulledBackFrameTransitions、PullbackOnInverseImages、GeneratorNaturality、GlobalTuples、PullbackTuples、SectionLocality、GeneratorChanges、GlobalCompatibility、ModuleSheaf、PullbackCompatibility、ConstructedCompatibleFrames、GlobalSections、PullbackGenerators、PullbackSheafMap、AdjointFrameImages、CoefficientSections、AdjointFrameCompatibility。其余 14 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 OpenModuleMaps.lean 开始。
 - 第 0176 批（2026-12-27）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 40 处译注。核对 7,271 份副本与上游 Git 对象，另核对 3244 份批次原件。15 项测试通过。新增本批 RepresentableTripleCycle、SchemeGluing、RepresentableOpenGlueData 作为常规编译目标。同时补入早前依赖已齐的 GluedSheafSections、LocalRepresentationSection、LocalRepresentationInjectivity、LocalRepresentability。其余 17 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 BaseMaps.lean 开始。
 - 第 0177 批（2026-12-27）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 42 处译注。核对 7,291 份副本与上游 Git 对象，另核对 3264 份批次原件。15 项测试通过。新增本批 RepresentingIsoPoints、BasisLift 作为常规编译目标。同时补入早前依赖已齐的 BaseChangeLabels、ProductLabels、OpenFunctions、OpenCoefficients、OpenTranslations、OpenFunctionTranslationValues。其余 18 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 CochainVanishing.lean 开始。
-- 第 0178 批（2026-12-27）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 51 处译注。核对 7,311 份副本与上游 Git 对象，另核对 3284 份批次原件。15 项测试通过。新增本批 CyclesNakayama、EquivalenceLift、Scalar、RestrictedGlobalUnit、RestrictionFrameImage、RestrictionGeneratingSections、RestrictionSectionFiniteness、Matrix 作为常规编译目标。同时补入早前依赖已齐的 ResidueScalar、ResidueScalar、GaussianStep、ResiduePrime、MinimalDifferential、DifferentialNormalForm。其余 12 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 RestrictionSectionFreeness.lean 开始。
+- 第 0178 批（2026-12-27）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 51 处译注。核对 7,311 份副本与上游 Git 对象，另核对 3284 份批次原件。15 项测试通过。新增本批 CyclesNakayama、EquivalenceLift、Scalar、RestrictedGlobalUnit、RestrictionFrameImage、RestrictionGeneratingSections、RestrictionSectionFiniteness、Matrix 作为常规编译目标。同时补入早前依赖已齐的 Localized/ResidueScalar、Affine/ResidueScalar、GaussianStep、ResiduePrime、MinimalDifferential、DifferentialNormalForm。其余 12 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 RestrictionSectionFreeness.lean 开始。
+
+### 12 月 25 日版的增量
+
+- 固定提交 0364b3e 新增 20,915 份 Lean 源码，修订 4 份，未删减原有路径。其余新增文件中有 11 份比较器 JSON 配置，单独登记。工具链仍为 Lean 4.34.1，mathlib 固定在 d13f23b7。
+- 已收录全部 11 个新命题文件、11 个新解答入口或声明文件，以及 5 个代数模块。新增 259 处译注。WeakBSD、ShaFiniteness/Comparator 和 lakefile 三个路径已按新版核译，换版后三者合计比上版少 4 处译注。[旧原件与旧副本](editions/25d68c071b48/)和[各次换版记录](upstream-2026-12-27.json)保留原对象和两版摘要。尚未收录的修订文件为 `OAI/NumberTheory/ShaFiniteness/Descent/Local.lean`，仍计入待处理数。
+- 第 0069 批的两份旧稿仍按该批的对象号核验。已将 7,338 份现版 Lean 副本与上游逐项对照，完成新增与修订文件的行数、注释边界和非注释字符检查。下次从 `OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/RestrictionSectionFreeness.lean` 开始。
 
 ## 编译实测
 
+[12 月 25 日版的 16 个模块](local-2026-12-27.json)在本机使用 Lean 4.34.1 和上述 mathlib 缓存各编译两次。5 个代数模块未出现警告，11 个命题文件各保留上游 1 处 `sorry` 警告。命题可编译不代表证明已通过检验，未运行 Comparator。对应的 11 个解答入口或声明文件和 3 个修订文件在本次换版时均未验证编译。这 16 个本地结果不混入下方 GitHub 成功作业的去重计数。
+
+若要复查，先在固定版本的 mathlib 工作目录下运行 `lake exe cache get`。随后在同一目录下执行 `lake env python /path/to/translation/openai_math/lean_zh/compile_dec25.py /path/to/new-output`。把第一个路径改为本仓库内的[本地编译脚本](compile_dec25.py)，第二个路径应为新目录。脚本按依赖顺序构建，逐项保存日志、结束状态和占位证明警告数。
+
 [2026-12-27 周检首次尝试](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/52025759986/job/160860236890)在译库 c3f9836 上核对了上游 25d68c0 的 7,151 份原件。作业运行约 245 分钟后被取消。截止 03:40:43 UTC，日志中有 1,156 个译库模块的 `Built` 记录，其中包含第 0168–0170 批 60 个指定目标中的 41 个。此次未完成的作业不计入成功编译汇总，也未运行 Comparator。已用同一提交[重试](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/52025759986/job/160945294286)。后续完整依赖作业的时限调整为 345 分钟，原提交的重试仍受原时限约束。
+
+[2026-12-27 周检重试](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/52025759986/job/160945294286)沿用同一提交，再次于 245 分钟后被取消。日志截止 07:47:15 UTC，7,151 份原件均已对照，1,163 个译库模块有 `Built` 记录。第 0168、0169、0170 批的目标分别出现 20、19、4 个，共 43/60。两次未完成的作业均未计入成功编译汇总。
 
 [2026-12-20 周检记录](validation/weekly-2026-12-20.json)对应[完整依赖作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/50550722503/job/155979028730)。当时的译库为 0f9e748，上游为 d8a83e9。核对了 5,018 份副本，锁定 Lean 4.34.1 和 mathlib 的 d13f23b。把副本覆盖到上游源码后，Lake 成功构建第 0060–0062 批的全部 60 个目标。另有 748 个译库依赖模块有明确的 Built 日志，逐文件 SHA-256 经当时提交复核。14,992 是作业数，不能当作译库编译通过数。未运行 Comparator。
 
@@ -526,6 +539,7 @@
 - [第 0175 批编译记录](validation/0175.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/52058723090/job/160966510439)。固定工具链下 740 个目标均通过。本批 GluingClosedImmersion、NoetherianAffineTests、OpenFunctionModules、NoetherianAffineEquivalences、OpenFunctionScalars、OpenFunctionUnits 首次编译通过。另补验早前的 SectionModules、TransitionEquations、SectionPullback、CoordinateCompatibility、TupleRestrictions、MatchingSheaf、LiftedFrameCompatibility、SectionPullbackComposition、RestrictionCompatibility、SectionGenerators、TupleSheaf、PulledBackFrameUnits、DifferenceNaturality、LocalFreeness、ModulePresheaf、PulledBackFrameTransitions、PullbackOnInverseImages、GeneratorNaturality、GlobalTuples、PullbackTuples、SectionLocality、GeneratorChanges、GlobalCompatibility、ModuleSheaf、PullbackCompatibility、ConstructedCompatibleFrames、GlobalSections、PullbackGenerators、PullbackSheafMap、AdjointFrameImages、CoefficientSections、AdjointFrameCompatibility。本批其余 14 份未验证编译。按常规 CI 口径，第 0011–0175 批共 3224 份，739 份编译通过，2485 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0176 批编译记录](validation/0176.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/52063021480/job/160980234476)。固定工具链下 747 个目标均通过。本批 RepresentableTripleCycle、SchemeGluing、RepresentableOpenGlueData 首次编译通过。另补验早前的 GluedSheafSections、LocalRepresentationSection、LocalRepresentationInjectivity、LocalRepresentability。本批其余 17 份未验证编译。按常规 CI 口径，第 0011–0176 批共 3244 份，746 份编译通过，2498 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0177 批编译记录](validation/0177.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/52071387800/job/161006801350)。固定工具链下 755 个目标均通过。本批 RepresentingIsoPoints、BasisLift 首次编译通过。另补验早前的 BaseChangeLabels、ProductLabels、OpenFunctions、OpenCoefficients、OpenTranslations、OpenFunctionTranslationValues。本批其余 18 份未验证编译。按常规 CI 口径，第 0011–0177 批共 3264 份，754 份编译通过，2510 份未验证。另有 RootAlias 通过。未运行 Comparator。
+- [第 0178 批编译记录](validation/0178.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/52077001941/job/161024601955)。固定工具链下 769 个目标均通过。本批 CyclesNakayama、EquivalenceLift、Scalar、RestrictedGlobalUnit、RestrictionFrameImage、RestrictionGeneratingSections、RestrictionSectionFiniteness、Matrix 首次编译通过。另补验早前的 ResidueScalar、ResidueScalar、GaussianStep、ResiduePrime、MinimalDifferential、DifferentialNormalForm。本批其余 12 份未验证编译。按常规 CI 口径，第 0011–0178 批共 3284 份，768 份编译通过，2516 份未验证。另有 RootAlias 通过。未运行 Comparator。
 
 ## 核对与接续
 
@@ -553,7 +567,7 @@ python3 verify.py --upstream /path/to/math
 python3 prepare.py /path/to/new-math-zh
 ```
 
-这个可选步骤会在一个新目录检出锁定版本的完整 Lean 源码，下载量较大。也可用 `--upstream` 指向已有上游仓库的绝对路径。脚本先核对译本，再覆盖新目录中已有译文的文件。未收入的模块沿用上游原文。工具链见 [lean-toolchain](lean/lean-toolchain)，依赖版本见 [lake-manifest.json](lean/lake-manifest.json)。脚本不安装依赖或执行编译。参见 [上游构建说明](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/README.md)。
+这个可选步骤会在一个新目录检出锁定版本的完整 Lean 源码，下载量较大。也可用 `--upstream` 指向已有上游仓库的绝对路径。脚本先核对译本，再覆盖新目录中已有译文的文件。未收入的模块沿用上游原文。工具链见 [lean-toolchain](lean/lean-toolchain)，依赖版本见 [lake-manifest.json](lean/lake-manifest.json)。脚本不安装依赖或执行编译。参见 [上游构建说明](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/README.md)。
 
 ## 续译一批注释
 
@@ -565,7 +579,7 @@ python3 batch.py extract --upstream /path/to/math --prefix OAI/ --limit 10 --out
 
 在生成的 JSON 中填写每条注释的 `zh`。保留换行、空行、Markdown 结构、标识符、数式、链接与原有署名。遇到公式、数字或文字与声明不符时，先核对相应 Lean 代码，并记录歧义。不要改动原文或添加占位译文。
 
-- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0178 批结束时共核对 370 处，按合并空白后的英文全文去重为 20 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
+- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0178 批结束并同步 12 月 25 日版后共核对 371 处，按合并空白后的英文全文去重为 20 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
 - `keep` 非空时原样保留。许可头与正文混排、嵌套注释等特殊情形需单独复核。
 - 只含记号或代码的注释可以把 `zh` 留空，并在 `reason` 中填“纯公式”“纯符号”或“纯代码”。有可译正文时必须填写译文。
 - 原文件没有注释时，保留空的注释数组。写入时逐字节复制该文件。
