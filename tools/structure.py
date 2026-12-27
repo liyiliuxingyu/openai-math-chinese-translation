@@ -3024,10 +3024,66 @@ def thin_tree_words(s):
     return s
 
 
-def thin_tree_paper(name, src, tr):
-    """0318. Keep the formula and citation order within each paragraph."""
+def constructive_tree_words(s):
+    """0319. Map only the text of predicates, citation locators and diagram labels."""
+    for en, zh in (
+        (r"\hbox{for every partition }", r"\hbox{对任意划分 }"),
+        (r"\hbox{for every }", r"\hbox{对任意 }"),
+        (r"\hbox{for all }", r"\hbox{对所有 }"),
+        (r"\text{ for some }(Y,y)\in\mathcal C", r"\text{ 对某个 }(Y,y)\in\mathcal C\text{ 成立}"),
+        (r"\text{for all spanning trees }", r"\text{对所有生成树 }"),
+        (r"\text{ contains }", r"\text{ 包含 }"),
+        (r"\text{ disjoint spanning trees}", r"\text{ 棵边不交生成树}"),
+        (r"\text{for every cut}", r"\text{对任意割}"),
+        (r"\text{for all active }", r"\text{对所有活跃的 }"),
+        (r"\text{or}", r"\text{或}"),
+        (r"\text{ for all }", r"\text{ 对所有 }"),
+    ):
+        s = s.replace(en, zh)
+    for en, zh in (
+        ("Claim~4.1", "断言~4.1"),
+        ("Conjecture~1.3 and the following discussion", "猜想~1.3 及其后的讨论"),
+        ("Corollary~1.8", "推论~1.8"),
+        ("Definition~5.1 and Theorem~6.1", "定义~5.1 和定理~6.1"),
+        ("Lemma 4.2", "引理~4.2"), ("Lemma B.6", "引理~B.6"), ("Lemma B.9", "引理~B.9"),
+        ("Lemmas B.17--B.20", "引理~B.17--B.20"),
+        ("Lemma~2.1", "引理~2.1"), ("Lemma~4.3 and its proof", "引理~4.3 及其证明"),
+        ("Lemma~4.5", "引理~4.5"), ("Problem~4", "问题~4"),
+        ("Proposition B.8", "命题~B.8"),
+        ("Propositions B.7, B.8, and B.10", "命题~B.7、B.8 和 B.10"),
+        ("Section B.2.2", "第~B.2.2 节"), ("Section B.4.1", "第~B.4.1 节"),
+        ("Section B.4.3", "第~B.4.3 节"), ("Sections~5--7", "第~5--7 节"),
+        ("Section~1", "第~1 节"), ("Section~2", "第~2 节"),
+        ("Section~2.2", "第~2.2 节"), ("Section~4.1", "第~4.1 节"),
+        ("Theorem~1", "定理~1"), ("Theorem~14", "定理~14"), ("Theorem~2.5", "定理~2.5"),
+        ("Theorem~3.2.1 and its proof", "定理~3.2.1 及其证明"),
+        ("Theorem~5.1", "定理~5.1"), ("Theorem~6", "定理~6"), ("Theorem~6.4.9", "定理~6.4.9"),
+        ("author full manuscript, Definition~4.1 and Conjecture~6.1",
+         "作者完整版手稿，定义~4.1 和猜想~6.1"),
+        ("author full manuscript, equation~(3.5) and proof of Lemma~3.1",
+         "作者完整版手稿，式~(3.5) 及引理~3.1 的证明"),
+        ("full preprint, Proposition~5.1", "完整预印本，命题~5.1"),
+        ("full version, Appendix~F", "完整版，附录~F"),
+    ):
+        s = s.replace(r"\cite[" + en + "]", r"\cite[" + zh + "]")
+    if r"\begin{tikzpicture}" in s:
+        for en, zh in (
+            ("Two realizations of the vertex labels", "顶点标号的两种实现"),
+            ("$p_v$ and $Y_v=Up_v$ in Euclidean space", "欧氏空间中的 $p_v$ 和 $Y_v=Up_v$"),
+            ("$c_v$ in the profile polytope $Q$", "$c_v$ 位于剖面多面体 $Q$ 中"),
+            ("selected vertex labels", "选定的顶点标号"),
+            ("Exact radial motion in $Q$", "$Q$ 中的精确径向移动"),
+            ("radius $", "半径 $"), ("move inward", "向内移动"),
+            ("move outward", "向外移动"), ("length $", "长度 $"),
+        ):
+            s = s.replace(en, zh)
+    return s
+
+
+def thin_tree_paper(name, src, tr, words=thin_tree_words):
+    """0318–0319. Keep the formula and citation order within each paragraph."""
     from limit_cycles import events
-    a = source = thin_tree_words(src)
+    a = source = words(src)
     b = tr
     if name == "main.tex":
         def abstract(s):
@@ -5066,6 +5122,19 @@ def compare(original, translated, *, pending=()):
                 a = fixed_ramsey_paper(name, a, b)
             except ValueError as exc:
                 errors.append([name, str(exc)])
+        if ({"sections/tree_geometry.tex", "sections/signing_interface.tex",
+             "figures/metric_geometry.tex"} <= en and name != "main.bbl"):
+            if name == "macros.tex":
+                for decl in ("norm", "abs", "ip"):
+                    pattern = r"\\DeclarePairedDelimiterX?\{\\" + decl + r"\}.*"
+                    if (len(re.findall(pattern, a)) != 1
+                            or re.findall(pattern, a) != re.findall(pattern, b)):
+                        errors.append([name, "Paired delimiter differs", decl])
+            else:
+                try:
+                    a = thin_tree_paper(name, a, b, constructive_tree_words)
+                except ValueError as exc:
+                    errors.append([name, str(exc)])
         if ({"sections/hierarchy_dual.tex", "sections/hierarchy_assigned_order.tex",
              "figures/packing_hierarchy.tex"} <= en and name != "main.bbl"):
             try:

@@ -1,0 +1,135 @@
+\PassOptionsToPackage{dvipsnames}{xcolor}
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{needspace,float,flafter}
+\let\jobdescription\description
+\let\endjobdescription\enddescription
+\usepackage{enumitem}
+\let\description\jobdescription
+\let\enddescription\endjobdescription
+\usepackage{booktabs,longtable,array,graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,positioning,fit,calc,matrix,patterns,decorations.pathreplacing,shapes.geometric}
+\usepackage{xcolor}
+\usepackage[unicode,bookmarksopen=true,bookmarksopenlevel=1,bookmarksnumbered=true,hypertexnames=false,colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[figure,table]{hypcap}
+\hypersetup{pdftitle={强细树的多项式时间构造},pdfauthor={OpenAI},pdflang={zh-CN},pdfsubject={细生成树与多项式比特复杂度}}
+\renewcommand{\proofname}{证明}
+\urlstyle{same}
+\raggedbottom
+\allowdisplaybreaks[1]
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{4em}
+\setlist[enumerate]{itemsep=3pt,topsep=5pt}
+\setlist[itemize]{itemsep=3pt,topsep=5pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\usepackage[section]{placeins}
+\hypersetup{pdfkeywords={细生成树，树填充，度量锥，多项式时间算法，矩阵赋号}}
+\input{macros}
+\usepackage{needspace,etoolbox}
+\makeatletter
+\def\statementspace{%
+  \if@nobreak\else\par\Needspace{4\baselineskip}\fi}
+\makeatother
+\BeforeBeginEnvironment{theorem}{\statementspace}
+\BeforeBeginEnvironment{lemma}{\statementspace}
+\BeforeBeginEnvironment{proposition}{\statementspace}
+\BeforeBeginEnvironment{corollary}{\statementspace}
+\BeforeBeginEnvironment{definition}{\statementspace}
+\BeforeBeginEnvironment{remark}{\statementspace}
+\setlist{itemsep=3pt,topsep=5pt}
+\renewcommand{\refname}{参考文献}
+\setlength{\emergencystretch}{5em}
+
+\pretocmd{\subsection}{\Needspace{9\baselineskip}}{}{\PackageError{paper}{Subsection spacing hook failed}{}}
+\ExplSyntaxOn
+\cs_if_exist:NT \__xeCJK_boundary_par_carry:
+  {
+    \tl_if_in:cnT { ver@xeCJK.sty } { 3.11.0 }
+      {
+        \cs_new_eq:NN \mathzh_saved_par_carry: \__xeCJK_boundary_par_carry:
+        \AtBeginEnvironment{tikzpicture}
+          {
+            \cs_set_protected:Npn \__xeCJK_boundary_par_carry:
+              {
+                \tl_if_exist:cT
+                  { g__xeCJK_boundary_par_level_ \int_eval:n { \tex_currentgrouplevel:D + 1 } _tl }
+                  { \mathzh_saved_par_carry: }
+              }
+          }
+      }
+  }
+\ExplSyntaxOff
+\crefname{equation}{式}{式}
+\Crefname{equation}{式}{式}
+\crefname{theorem}{定理}{定理}
+\Crefname{theorem}{定理}{定理}
+\crefname{corollary}{推论}{推论}
+\Crefname{corollary}{推论}{推论}
+\crefname{lemma}{引理}{引理}
+\Crefname{lemma}{引理}{引理}
+\crefname{proposition}{命题}{命题}
+\Crefname{proposition}{命题}{命题}
+\crefname{section}{节}{节}
+\Crefname{section}{节}{节}
+\crefname{subsection}{小节}{小节}
+\Crefname{subsection}{小节}{小节}
+\crefname{appendix}{附录}{附录}
+\Crefname{appendix}{附录}{附录}
+\crefname{figure}{图}{图}
+\Crefname{figure}{图}{图}
+\crefname{remark}{注}{注}
+\Crefname{remark}{注}{注}
+\crefname{definition}{定义}{定义}
+\Crefname{definition}{定义}{定义}
+\title{强细树的多项式时间构造}
+\author{OpenAI}
+\date{2026 年 9 月 23 日}
+\postdisplaypenalty=9500
+
+\begin{document}
+\def\crefpairconjunction{和}
+\def\crefmiddleconjunction{、}
+\def\creflastconjunction{和}
+\def\crefpairgroupconjunction{和}
+\def\crefmiddlegroupconjunction{、}
+\def\creflastgroupconjunction{和}
+\def\crefrangeconjunction{至}
+\maketitle
+\begin{abstract}
+我们给出构造强细树的确定性多项式时间算法。给定一个至少有一个顶点的无自环有限 $k$-边连通多重图，
+该算法构造一棵生成树，使得对每个割，该树所含的割边数至多为该割边数的 $C/k$ 倍，其中 $C$ 是一个普适常数。
+运行时间是二进制输入长度的多项式，即使平行边的重数用二进制编码也是如此。
+\end{abstract}
+\begingroup
+\small\linespread{1.04}\selectfont
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\clearpage
+\input{sections/introduction}
+\input{sections/tree_geometry}
+\input{sections/extraction}
+\input{sections/normalization}
+\input{sections/signing}
+\input{sections/iteration}
+\input{sections/fractional_rounding}
+\appendix
+\input{sections/signing_interface}
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{参考文献}
+\markboth{参考文献}{参考文献}
+\begingroup
+\small\linespread{1.03}\selectfont
+\let\origbib\thebibliography
+\renewcommand{\thebibliography}[1]{\origbib{#1}\rightskip=0pt plus 1.85em\relax\interlinepenalty=10000\relax}
+\input{references.tex}
+\endgroup
+\end{document}

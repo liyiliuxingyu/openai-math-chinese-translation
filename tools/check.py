@@ -82,6 +82,17 @@ def build(source, engine, entry, target):
         text = read(tex).replace(r"\begin{document}",
                                  r"\AddToHook{env/verbatim/begin}{\small}" + "\n" + r"\begin{document}")
         tex.write_bytes(text.encode("utf8"))
+    # Only in 0319's temporary English bibliography, allow an extra line
+    # break to resolve the 2.11754 pt overflow in the MSS reference.
+    if engine == "pdflatex" and hashlib.sha256(tex.read_bytes()).hexdigest() == (
+        "609d07f6657751076309b13a2de3dd800abdf48828f8bb24d1a301ff58b59017"
+    ):
+        # enumiv is still 17 immediately before the 18th numbered entry.
+        hook = (r"\AddToHook{cmd/bibitem/before}{\ifnum\value{enumiv}=17\relax"
+                r"\rightskip=0pt plus 1.5em\relax\else\rightskip=0pt\relax\fi}")
+        style = r"\bibliographystyle{plain}"
+        text = read(tex).replace(style, hook + "\n" + style)
+        tex.write_bytes(text.encode("utf8"))
     # A full plainnat citation list may shift the table of contents on the third pass.
     passes = 4 if re.search(r'\\bibliographystyle\{(?:plain|abbrv)nat\}', read(source/(entry+'.tex'))) else 3
     for i in range(passes):

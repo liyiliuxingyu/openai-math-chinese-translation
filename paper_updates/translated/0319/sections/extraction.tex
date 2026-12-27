@@ -1,0 +1,401 @@
+\section{捷径的构造性提取}
+\label{sec:ta-algorithm}
+
+下面把\Cref{prop:tg-response} 的同时响应变成算法。本节中，显式给出的多重图对各条平行边使用不同的标号，
+并删去自环。用 $E_H(\mathcal P)$ 表示跨越顶点集划分 $\mathcal P$ 的边所成的集合。
+矩阵作用在 $\one^\perp$ 上，内积为继承的欧氏内积。
+沿用上一节的锥 $\mathcal N$ 与紧凸集 $\mathcal K_H$，即
+\begin{equation}
+ \mathcal K_H=\{X\succeq L_H:
+       X\mathbin\bullet Z\le3L_H\mathbin\bullet Z\quad(Z\in\mathcal N)\}.
+ \label{eq:ta-K}
+\end{equation}
+这里 $A\mathbin\bullet Z=\tr(AZ)$ 一律指用该空间继承的内积计算的迹，即使计算时使用有理但非标准正交的坐标也如此。
+
+
+
+这个构造沿用文献~\cite{ThinTreesCompanion} 中保持树填充的稀疏化策略。通过凸延拓，
+得到一个有理捷径矩阵以及一个支撑在其小电阻边上的大整数填充。非负的容量使我们可以消去划分间的交叉。于是，
+接近取等的划分的各部分具有高连通度，这恰好是几何同时响应所需要的输入。
+
+\subsection{树填充容量的斜坡函数}
+
+我们将用到两个标准的算法结果，下面给出确切表述。Nash--Williams--Tutte 树填充定理~\cite{NashWilliams1961,Tutte1961} 断言，
+一个多重图包含 $q$ 棵边不交生成树，当且仅当
+\begin{equation}
+ |E_H(\mathcal P)|\ge q(|\mathcal P|-1)
+                \quad\hbox{对任意划分 }\mathcal P;
+ \label{eq:ta-integer-packing}
+\end{equation}
+见文献~\cite[定理~1]{Kaiser2012}。借助始于 Edmonds 的拟阵划分方法，
+可以构造 $q$ 个图拟阵的并拟阵的最大独立集~\cite{Edmonds1968}。
+我们采用文献~\cite[定理~14]{Terao2023} 中通过独立性判定预言机工作的多项式时间算法。
+该算法返回总基数最大的若干个边不交的森林。它们的总大小等于 $q(n-1)$，当且仅当这 $q$ 个森林全都是生成树。
+检验无圈性就能在多项式时间内判定独立性，即使存在平行边也如此。在调用这一过程之前，我们就排除 $q(n-1)>m$ 的情形。因此，
+对显式给出的图，所用拟阵的副本数为多项式量级。
+
+\begin{proposition}[捷径的构造性提取]
+\label{prop:ta-extraction}
+存在绝对常数 $A$ 和 $r_0$，使得下述结论成立。若显式给出的多重图 $H$ 至少有两个顶点，
+且包含 $r\ge r_0$ 棵边不交生成树，则可以确定性地计算出一个有理矩阵 $X\in\mathcal K_H$ 以及至少
+\[
+                 (1-Ar^{-1/16})r
+\]
+棵边不交生成树，其中的每条边 $e$ 均满足 $b_e^TX^{-1}b_e\le r^{-1/4}$。
+运行时间和输出编码长度都是 $|V(H)|+|E(H)|$ 的多项式。
+\end{proposition}
+
+固定这样的 $H$，置 $m=|E(H)|$，并令
+\begin{equation}
+ \kappa=\frac1{m+1},\qquad t=\frac\kappa{32},\qquad
+ r^{-1/8}\le g\le2r^{-1/8},
+ \label{eq:ta-parameters}
+\end{equation}
+其中 $g$ 为二进有理数。通过比较八次幂，可以精确算出 $g$，所需比特数为 $O(\log r)$。
+给定参数 $s>0$ 和矩阵 $X\in\mathcal K_H$，定义
+\begin{equation}
+ R_e(X)=b_e^TX^{-1}b_e,\qquad
+ p_e=\min\{2,(sR_e(X))^{-1}\},\qquad
+ u_e=\max\{0,p_e-1\}.
+ \label{eq:ta-ramp}
+\end{equation}
+要维持的不变量为
+\begin{equation}
+ \sum_{e\in E_H(\mathcal P)}(u_e+\kappa)
+       \ge Q(|\mathcal P|-1)\qquad\hbox{对任意 }\mathcal P.
+ \label{eq:ta-invariant}
+\end{equation}
+初始时取 $s=1/2$、$X=L_H$ 和 $Q=r$。由于 $L_H\succeq b_eb_e^T$，
+每条边都满足 $R_e(L_H)\le1$，故 $u_e=1$，初始不变量就由给定的填充得出。
+
+每一步作如下替换
+\begin{equation}
+ s^+=(1+t)s,\qquad X^+=(1-t)X+tY,\qquad Q^+=Q-2grt,
+ \label{eq:ta-step}
+\end{equation}
+其中 $Y\in\mathcal K_H$ 有待求出。只要 $s^4<r$ 就继续迭代，这可以通过有理数的精确比较来判断。
+最后一步可能越过 $r^{1/4}$，但每次调用响应时，使用的都是满足 $s\le r^{1/4}$ 的旧参数。
+总步数为 $O(t^{-1}(1+\log r))$，因为 $\log(1+t)\ge t/2$。因此
+\begin{equation}
+ r\ge Q\ge r\bigl(1-O(r^{-1/8}(1+\log r))\bigr)\ge3r/4
+ \label{eq:ta-target-bound}
+\end{equation}
+这里已适当增大绝对阈值 $r_0$。
+
+设 $G$ 为活跃子图，其边由 $u_e>0$ 给出。对活跃边引入变量 $0\le y_e\le1$，其中 $e\in E(G)$，并要求
+\begin{equation}
+                 Y\succeq6s y_e b_eb_e^T.
+ \label{eq:ta-response-LMI}
+\end{equation}
+用这些变量在 $H$ 的所有边上定义作为容量下界的凹函数
+\begin{equation}
+ a_e(y)=
+ \begin{cases}
+ \kappa+\min\{1,u_e+t(5y_e-4)\},&e\in E(G),\\
+ \kappa,&e\notin E(G).
+ \end{cases}
+ \label{eq:ta-lower-capacity}
+\end{equation}
+它们都非负，事实上有 $a_e\ge\kappa-4t=7\kappa/8$。这一小的基准值也使消去交叉的论证得以成立。
+
+为核实这个下界，回顾 $X\succeq\alpha b b^T$ 与 $\alpha\le(b^TX^{-1}b)^{-1}$ 在 $X\succ0$ 时等价。
+因此 $X\succeq sp_e b_eb_e^T$，再由\Cref{eq:ta-response-LMI} 得
+\[
+ \frac1{s^+R_e(X^+)}\ge
+       \frac{(1-t)p_e+6ty_e}{1+t}
+       \ge p_e+t(5y_e-4).
+\]
+事实上，最后一个不等式两边之差的分子除以 $t$ 得到 $(1-5t)y_e+4+4t-2p_e\ge0$，
+这是因为 $p_e\le2$ 且 $t<1/5$。在 $s^+,X^+$ 处取斜坡函数，同时考虑它的上限和下端截断，就证得
+\begin{equation}
+                         u_e^++\kappa\ge a_e(y).
+ \label{eq:ta-ramp-lower}
+\end{equation}
+在 $G$ 以外，只用 $u_e^+\ge0$ 就能得出这一结论。
+
+\begin{lemma}[可行的延拓响应]
+\label{lem:ta-continuation}
+在\Cref{eq:ta-invariant,eq:ta-target-bound} 的条件下，若 $s\le r^{1/4}$，
+则存在 $Y\in\mathcal K_H$ 和 $y$，满足\Cref{eq:ta-response-LMI} 以及
+\begin{equation}
+ \sum_{e\in E_H(\mathcal P)}a_e(y)
+       \ge (Q-grt)(|\mathcal P|-1)
+                  \qquad\hbox{对任意 }\mathcal P.
+ \label{eq:ta-strong-target}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+设 $\mathcal C$ 是尚未施加划分不等式时容许的 $(Y,y)$ 所成的紧凸集。它非空，
+只须取 $Y=L_H$ 和 $y=0$。置 $q=Q-grt>0$，并令
+\[
+ S_{\mathcal P}(y)=\sum_{e\in E_H(\mathcal P)}a_e(y)
+                         -q(|\mathcal P|-1).
+\]
+每个松弛量都是连续凹函数。松弛量向量的像集未必凸，但其向下闭包
+\[
+ \mathcal D=\{v:\ v_{\mathcal P}\le S_{\mathcal P}(y)
+                 \text{ 对某个 }(Y,y)\in\mathcal C\text{ 成立}\}
+\]
+是闭凸集。逐坐标应用凹性便得到凸性。对 $\mathcal C$ 中的见证点取收敛子列即得闭性。
+集合 $\mathcal D$ 向下无界。若它与非负正交锥不交，则它与该锥的距离为正，
+因为 $S(y)$ 的负部的范数在紧集 $\mathcal C$ 上有正的最小值，而向下移动不可能减小这个范数。
+因此由分离性得到非负权重 $w_{\mathcal P}$，将其归一化使和为一，并且有
+\begin{equation}
+ F(w):=\max_{(Y,y)\in\mathcal C}
+                \sum_{\mathcal P}w_{\mathcal P}S_{\mathcal P}(y)<0.
+ \label{eq:ta-separated}
+\end{equation}
+
+划分的个数有限，故 $F$ 在这些划分的概率单形上连续，并有极小化点。在所有极小化点中，
+选取使 $\sum_{\mathcal P}w_{\mathcal P}|\mathcal P|^2$ 最大的一个。
+它的支撑集在细化序下构成一条链。为证明这一点，假设互不可比的 $\mathcal P,\mathcal Q$ 都有正质量。
+从二者各移出相同的质量，分别移给它们的公共细化 $\mathcal P\wedge\mathcal Q$ 和最细的公共粗化 $\mathcal P\vee\mathcal Q$。
+逐边比较，有
+\[
+ \one_{E_H(\mathcal P\wedge\mathcal Q)}+
+ \one_{E_H(\mathcal P\vee\mathcal Q)}
+ \le \one_{E_H(\mathcal P)}+\one_{E_H(\mathcal Q)}.
+\]
+此外，
+\[
+ |\mathcal P\wedge\mathcal Q|+|\mathcal P\vee\mathcal Q|
+       \ge |\mathcal P|+|\mathcal Q|.
+\]
+为证明第二个不等式，构造一个二部图，顶点为 $\mathcal P$ 与 $\mathcal Q$ 的各个部分，
+边对应于这些部分的非空交集。其边数等于细化的部分数，连通分支数等于粗化的部分数。边数与连通分支数之和至少为顶点数。
+由于 $a_e\ge0$ 且 $q>0$，消去交叉使每个 $(Y,y)$ 对应的加权松弛量减小，因而不可能增大 $F$。
+记 $a=|\mathcal P|$、$b=|\mathcal Q|$、$c=|\mathcal P\wedge\mathcal Q|$ 和 $d=|\mathcal P\vee\mathcal Q|$，
+由不可比性得到 $c>\max(a,b)$ 和 $d<\min(a,b)$。因此
+\[
+ c^2+d^2-a^2-b^2
+ =(c-a)(c-b)+(d-a)(d-b)+(a+b)(c+d-a-b)>0.
+\]
+这与在极小化点中进一步作出的选择矛盾。只有一个部分的划分的松弛量为零，并且与每个划分都可比，所以不会构成例外。
+
+还需在任意一条链上同时满足\Cref{eq:ta-strong-target}。
+设\Cref{eq:ta-invariant} 中原有的松弛量为 $\sigma_{\mathcal P}\ge0$。
+若 $\sigma_{\mathcal P}>1$，那么即使损失达到最坏情形的上界 $4tm<1$，所要的不等式仍然成立。
+只保留满足 $\sigma_{\mathcal P}\le1$ 的划分，并略去只有一个部分的划分。对每个保留的划分，
+其各部分诱导的子图都是 $h$-边连通的，其中诱导子图取自 $G$，且 $h=\lfloor r/2\rfloor$。事实上，
+用任意一个非平凡的内部割切开这样一个部分。从细化后划分的不变量不等式中减去原划分的容量，便知该内部割的容量至少为 $Q-1$。
+扣去所有基准值的损失小于 $\kappa m<1$，再由 $u_e\le1$ 可知，
+活跃子图中这个内部割的边数大于 $Q-2\ge h$。在根处用两部分划分作同样的论证，
+便知每个根部割都有多于 $Q-1$ 条活跃边跨过。单点部分无须检验。
+
+对这条链连同其根应用\Cref{prop:tg-response}，在满足指定条件的边上置 $y_e=1$，
+条件为 $Y\succeq6s b_eb_e^T$，其余边上置 $y_e=0$。
+这样的选取满足\Cref{eq:ta-response-LMI}。固定一个保留的划分，
+记 $d=|\mathcal P|\ge2$ 及 $M=|E_G(\mathcal P)|$，
+称其中至多 $r^{-1/3}M$ 条例外的跨部边为不良边。良好边的容量绝不减少，每条不良边的损失至多为 $4t$。
+若 $M\le8r(d-1)$，则总损失至多为
+\[
+ 4t r^{-1/3}M\le32tr^{2/3}(d-1)\le grt(d-1)
+\]
+只要 $r$ 充分大就有上式，符合要求。
+
+若 $M>8r(d-1)$，则由接近取等的条件得到 $\sum_{E_G(\mathcal P)}u_e\le Q(d-1)+1\le r(d-1)+1$。
+这 $M$ 条边中，满足 $u_e>1/2$ 的不到一半。事实上，对于选定的阈值，
+这样的边的条数至多为 $2r(d-1)+2<M/2$。每条满足 $u_e\le1/2$ 的良好边的增益恰为 $t$，
+因为 $t<1/2$。因此，总增益减去损失至少为
+\[
+ t\bigl(M/2-r^{-1/3}M\bigr)-4tr^{-1/3}M\ge0.
+\]
+这也证明了所需的不等式。由此，每条链都容许一个同时使各分量非负的松弛量向量，与\Cref{eq:ta-separated} 矛盾。引理得证。
+\end{proof}
+
+\subsection{精确分离与统一的内含球}
+
+上面的存在性引理在实际目标之外还留有 $grt$ 的余量，实际目标为 $Q^+=Q-2grt$。下面我们利用这一余量计算响应，
+包括较强条件下的解满足 $y_e=0$ 或 $1$ 的情形。
+
+对互不相同的顶点，置 $T_{ijk}=b_{ij}b_{ij}^T+b_{jk}b_{jk}^T-b_{ik}b_{ik}^T$。
+对偶锥有如下精确表示
+\begin{equation}
+ \mathcal N^*=\{P+\sum_{ijk}\lambda_{ijk}T_{ijk}:
+                         P\succeq0,\ \lambda_{ijk}\ge0\}.
+ \label{eq:ta-dual-cone}
+\end{equation}
+这里及下文均可使用所有由互不相同的顶点组成的有序三元组，重复列出同一个生成元并无妨碍。为验证闭性，
+注意到 $\tr T_{ijk}=2$。若右边的矩阵收敛，
+则它们的迹同时给出 $\tr P$ 和 $\sum\lambda_{ijk}$ 的界。因而半正定矩阵项及各系数都有收敛子列。
+所表示的锥是闭的，其对偶恰好是半正定锥与所有三角不等式半空间之交，即 $\mathcal N$。
+由有限维双极定理得\Cref{eq:ta-dual-cone}。这个关于迹的论证使用的是完整的中心化矩阵。
+在任意降维坐标下取普通的迹不足以说明这一点。此外，对任意连通的 $G$，
+选取 $0<\epsilon<\lambda_{\min}(L_G|_{\one^\perp})$ 就能使 $L_G-\epsilon I$ 正定，
+因而属于 $\mathcal N^*$ 的内部。这样，在捷径矩阵的取值域中凡是需要严格锥可行性的地方，都能保证这一性质。
+
+使用变量 $Y$、$\lambda_{ijk}\ge0$，以及 $y_e,z_e$（其中 $e\in E(G)$）。
+除\Cref{eq:ta-response-LMI} 外，还施加约束
+\begin{align}
+ &Y-L_H\succeq0,\qquad
+  3L_H-Y-\sum_{ijk}\lambda_{ijk}T_{ijk}\succeq0,
+       \label{eq:ta-conic-representation}\\
+ &0\le y_e\le1,\qquad 0\le z_e\le\kappa+1,\qquad
+ z_e\le\kappa+u_e+t(5y_e-4).
+       \label{eq:ta-z-constraints}
+\end{align}
+令 $z_e=\kappa$ 在 $G$ 之外成立，并添上
+\begin{equation}
+ \sum_{e\in E_H(\mathcal P)}z_e
+               \ge Q^+(|\mathcal P|-1)\quad\hbox{对所有 }\mathcal P.
+ \label{eq:ta-computational-packing}
+\end{equation}
+由\Cref{eq:ta-dual-cone} 可知，\Cref{eq:ta-conic-representation} 中的两个线性矩阵不等式恰好刻画了 $Y\in\mathcal K_H$。
+对 $z_e$ 的两个上界刻画了 $z_e\le a_e(y)$。
+
+\begin{lemma}[用最小生成树作划分分离]
+\label{lem:ta-separation}
+给定非负有理容量 $z$ 和有理数 $q\ge0$，
+对不等式 $z(E_H(\mathcal P))\ge q(|\mathcal P|-1)$ 存在精确的多项式时间分离预言机。
+因此，对于\Cref{eq:ta-response-LMI,eq:ta-conic-representation,eq:ta-z-constraints,eq:ta-computational-packing} 定义的整个可行集，
+在有理点处也有这样的预言机。
+\end{lemma}
+
+\begin{proof}
+划分不等式等价于
+\begin{equation}
+             z\cdot\ell\ge q\,\operatorname{MST}(\ell)
+                      \qquad(0\le\ell_e\le1),
+ \label{eq:ta-MST-inequalities}
+\end{equation}
+其中 $\operatorname{MST}(\ell)$ 是 $H$ 中最小生成树的长度。为证一个方向，
+给跨越一个划分的边赋长度一，给所有其他边赋长度零。每棵生成树都至少有 $|\mathcal P|-1$ 条跨部边。反过来，
+用 $\mathcal P_a$ 表示由长度小于 $a$ 的边所成子图的连通分支给出的划分。由 Kruskal 算法可得
+\[
+ \operatorname{MST}(\ell)=\int_0^1(|\mathcal P_a|-1)\,da.
+\]
+跨越 $\mathcal P_a$ 的每条边的长度至少为 $a$，
+故对划分不等式积分得到 $q\operatorname{MST}(\ell)\le\sum_e z_e\ell_e$。
+
+为对\Cref{eq:ta-MST-inequalities} 作分离，求解有理线性规划
+\begin{equation}
+ \max\bigl\{qv-z\cdot\ell:\ 0\le\ell\le1,\ 0\le v\le n,
+                         \ v\le\ell(T)\ \text{对所有生成树 }T\bigr\}.
+ \label{eq:ta-MST-LP}
+\end{equation}
+所有刻面不等式的系数的编码长度均为多项式量级。用一棵最小生成树就能对指数多个树约束作精确分离。
+因此由有理多面体优化定理~\cite[定理~6.4.9]{GLS1988}，
+在多项式计算量内就能求出精确的最优值及一个有理最优解。最优值非负。若它为零，则所有不等式均成立。若它为正，
+则返回的长度向量给出一个被违反的关于 $z$ 的有效线性不等式。
+
+标量约束的有理分离超平面可以直接得到。精确的对称消元或者能证实有理对称矩阵为半正定矩阵，或者能给出一个使二次型取负值的有理向量。
+对仿射矩阵约束作这样的消元，所得向量就给出一个编码长度为多项式量级的有理线性分离式。这样就构造出了所需的预言机。
+\end{proof}
+
+\Needspace{4\baselineskip} \begin{lemma}[定量可行性与输出分母的界]
+\label{lem:ta-bits}
+每一步延拓都可在多项式比特时间内计算。返回的变量可取在一个固定的有理网格上，该网格的编码长度仅依赖于 $n+m$，
+与原有容量 $u_e$ 的分母无关。
+\end{lemma}
+
+\begin{proof}
+下面有意给出较宽松的统一界。置 $P=n+m+2\ge5$，
+取中心化对称矩阵左上角 $(n-1)\times(n-1)$ 子块的上三角元素为自由坐标。若该子块为 $A$，
+则补全后的矩阵为 $CAC^T$，其中 $C=[e_1-e_n\ \cdots\ e_{n-1}-e_n]$。因此，
+若自由坐标的扰动的欧氏范数为 $\eta$，则整个矩阵的变化量的算子范数至多为 $2P\eta$。
+把 $\lambda,y,z$ 作为普通的标量坐标也包括进来。坐标总数 $D$ 至多为 $P^3$。
+
+对连通无权多重图，有
+\begin{equation}
+ \lambda_{\min}(L_H|_{\one^\perp})\ge P^{-3}=:\mu,
+                         \qquad \|L_H\|_{\op}\le2m.
+ \label{eq:ta-spectral-size}
+\end{equation}
+为证明第一个界，对一个中心化单位向量，选取它的最大坐标和最小坐标，并在相应顶点之间取一条长度至多为 $n-1$ 的路径。
+坐标的极差至少为 $n^{-1/2}$，故沿该路径应用 Cauchy--Schwarz 不等式，
+就已得到能量至少为 $1/(n(n-1))\ge P^{-3}$。
+
+考虑如下辅助点，暂不要求它满足划分约束。
+\begin{equation}
+ Y_0=2L_H,\qquad \lambda_{ijk,0}=P^{-8},\qquad
+ y_{e,0}=P^{-8},\qquad z_{e,0}=\kappa/2.
+ \label{eq:ta-auxiliary}
+\end{equation}
+生成元至多有 $P^3$ 个，每个生成元的范数至多为 $6$，因而它们的加权和的范数至多为 $6P^{-5}<\mu/2$。
+由于 $s\le r^{1/4}\le m+1<P$ 且 $\|b_eb_e^T\|=2$，在该点处，
+响应的线性矩阵不等式至少有 $2\mu-12P^{-7}>\mu$ 的余量。另外两个线性矩阵不等式的余量都至少为 $\mu/2$。
+关于 $\lambda$ 的约束面和关于 $y$ 的下界约束面的余量为 $P^{-8}$，
+关于 $y$ 的上界约束面的余量至少为 $1/2$。
+关于 $z$ 的下界和上界约束面的余量分别至少为 $\kappa/2$ 和 $1$。最后，
+\[
+ \kappa+u_e+t(5y_{e,0}-4)-z_{e,0}
+       \ge\kappa/2-4t=3\kappa/8.
+\]
+在这些坐标下，所有标量约束的法向量的范数以及仿射矩阵的 Lipschitz 常数均至多为 $20P^3$。因此，以这个辅助点为球心、半径为
+\begin{equation}
+                         \rho_0=P^{-20}
+ \label{eq:ta-aux-radius}
+\end{equation}
+的整个球都满足除填充约束以外的所有约束。特别地，即使某个活跃的 $u_e$ 极小，这些估计仍然是一致的。
+
+由\Cref{lem:ta-continuation} 选取一个满足较强条件的可行点 $x_*$，
+取 $z_e=a_e(y)$ 并使用\Cref{eq:ta-conic-representation} 中的任意一种表示。
+令 $\beta=grt$。对每个非平凡划分，其松弛量至少为 $\beta(|\mathcal P|-1)\ge\beta$，
+这里的松弛量在 $x_*$ 处相对于\Cref{eq:ta-computational-packing} 计算。此外，
+\[
+ \beta\ge\frac1{32(m+1)}\ge\frac1{32P}.
+\]
+在辅助点处，每个这样的松弛量都至少为 $-P^2$，因为所有容量非负且 $Q^+\le r\le m$。
+将辅助点按比例 $\theta=P^{-8}$ 混入 $x_*$。因 $P\ge5$，
+新的各划分松弛量都至少为 $(1-\theta)\beta-\theta P^2\ge\beta/2$。
+由凸性得到一个以混合所得点为球心、半径为 $\theta\rho_0=P^{-28}$ 的球，它满足除填充约束以外的所有约束。
+一个划分约束的法向量至多有 $m$ 个系数为一的分量，均出现在 $z$ 坐标上，所以其范数至多为 $\sqrt m$。因此，半径为
+\begin{equation}
+                              \rho=P^{-30}
+ \label{eq:ta-inradius}
+\end{equation}
+的较小球也满足每个划分约束。划分约束的个数为指数级并不影响这一统一估计。
+
+还有一个统一的外包球。用中心化单位矩阵检验\Cref{eq:ta-K}，得到 $\tr Y\le6m$。
+对\Cref{eq:ta-conic-representation} 的第二个线性矩阵不等式取迹，
+得到 $\sum\lambda_{ijk}\le3m$。
+结合 $0\le y_e\le1$ 和 $0\le z_e\le\kappa+1\le2$，
+由这些界可知所有自由坐标组成的向量均位于半径为 $P^3$ 的球内。我们可以施加较大的半径界 $2P^3$，并留有余量。
+这个球也有精确的有理分离式。对有理查询点 $a$，若 $\|a\|>R$，
+则由 Cauchy--Schwarz 不等式和算术平均与几何平均不等式可知，
+不等式 $ a\cdot x\le(R^2+\|a\|^2)/2$ 所给出的半空间包含半径为 $R$ 的球并严格排除 $a$。
+与球有关的所有常数的编码长度都是 $P$ 的对数量级。现在，利用\Cref{lem:ta-separation}，
+有理中心割椭球法能在多项式计算量内找到一个精确可行点~\cite[定理~3.2.1 及其证明]{GLS1988}。
+事实上，在每次查询预言机时都使用我们的精确归属检验，并把外包体积的截止值选得小于 $(2\rho/D)^D$。
+这正是一个坐标立方体的体积，该立方体包含在已经证明存在的半径为 $\rho$ 的内含球中。体积过小这一结果不可能出现，
+因而算法必在一个通过精确检验的有理点处终止。这个论证利用了上面给出的正内半径，并没有假定任意的半正定可行性问题都能精确求解。
+
+为了给返回值的分母一个与 $u$ 中各分母无关的界，
+置 $L=\lceil\log_2P\rceil$、$\eta=2^{-32L}$ 和 $\gamma=2^{-36L}$，
+改求满足下式的 $x$，即
+\begin{equation}
+                         x\pm\eta e_j\in\mathcal F
+                          \qquad(1\le j\le D),
+ \label{eq:ta-translated}
+\end{equation}
+其中 $\mathcal F$ 是该步的整个可行集，包括外包界约束。
+这 $2D$ 个平移集的交仍包含一个半径至少为 $\rho-\eta\ge3\rho/4$ 的球，
+且平移查询点就能得到该交集的分离预言机。用 $3\rho/4$ 代替 $\rho$，取相应的体积截止值。由凸性，
+正交多胞体 $\{x+v:\|v\|_1\le\eta\}$ 包含在 $\mathcal F$ 中。
+将 $x$ 的每个坐标舍入到步长固定为 $\gamma$ 的二进网格上。
+舍入误差总和至多为 $D\gamma/2\le\eta/(2P)<\eta$，所以舍入后的点仍然可行。
+由外包界得每个坐标至多需要 $39L+O(1)$ 比特。这里并未在没有余量的情况下对边界解直接舍入。
+
+最后，在整个规定的迭代过程中，$s$ 和 $Q$ 的编码长度均为多项式量级。给定有理矩阵 $X\succeq L_H$，
+可用多项式次比特运算精确计算它的中心化逆矩阵及所有原有的 $u_e$。每次新求得的 $Y$ 都落在刚才给出的固定网格上。
+形成 $X^+=(1-t)X+tY$ 时，每步编码长度只增加一个多项式量级的加性项。在这多项式步内，
+分母的编码长度和预言机的计算量都不会因逐步累积而超出多项式量级。
+\end{proof}
+
+\begin{proof}[\Cref{prop:ta-extraction}的证明]在每一步应用\Cref{lem:ta-continuation,lem:ta-bits}。
+算出的容量满足\Cref{eq:ta-computational-packing}，
+因此由\Cref{eq:ta-ramp-lower} 可知，仍能保持\Cref{eq:ta-invariant}，
+目标为 $Q^+$。终止时 $s\ge r^{1/4}$，且每条活跃边都满足 $R_e(X)<1/s\le r^{-1/4}$。
+对任意划分，去掉基准值所造成的损失小于一，再用 $u_e\le1$ 得到
+\[
+ |E_G(\mathcal P)|\ge Q(|\mathcal P|-1)-1
+       \ge (Q-1)(|\mathcal P|-1)
+                   \quad(|\mathcal P|\ge2).
+\]
+因此，由\Cref{eq:ta-integer-packing} 可得 $\lfloor Q-1\rfloor$ 棵边不交生成树。
+用上面所述的图拟阵并算法将其构造出来。由\Cref{eq:ta-target-bound} 知，
+这些树的棵数为 $r(1-O(r^{-1/8}(1+\log r)))-O(1)$。适当增大绝对常数后，
+这个数至少为 $(1-Ar^{-1/16})r$，这里所增大的常数为 $A$ 和 $r_0$。
+所有步骤的比特复杂度均为所述的多项式量级。
+\end{proof}

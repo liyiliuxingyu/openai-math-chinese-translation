@@ -1,0 +1,452 @@
+\section{有限比特赋号接口}
+\label{app:signing}
+
+这里记录 Ezeunala 和 Jiang 的秩一赋号法~\cite{EzeunalaJiang2026} 的一个常数估计较为保守的定量形式。
+下面的常数足以用于精确补足论证。为了明确给出输入接口，我们一并给出这些常数的推算和有限精度实现。
+
+\begin{theorem}[有理秩一赋号]
+\label{thm:rational-signing}
+给定秩至多为一的有理 Hermitian 矩阵 $H_1,\ldots,H_N$，
+有一个确定性算法可返回符号 $\sigma_i\in\{-1,1\}$，使得
+\[
+ \left\|\sum_i\sigma_iH_i\right\|
+ \le40\left\|\sum_iH_i^2\right\|^{1/2}.
+\]
+其运行时间是二进制编码总长度的多项式。因此，给定有理列向量 $v_i$，若 $\sum_i v_iv_i^*=I$，
+则同一算法给出的偏差至多为 $40\sqrt{\max_i\|v_i\|^2}$。
+\end{theorem}
+
+最后一项断言由 $(v_iv_i^*)^2=\|v_i\|^2v_iv_i^*$ 及正性得到。构造外积只需多项式次比特运算。下面证明关于矩阵的断言。
+
+\subsection{势函数及其定量估计}
+
+在零维情形，任意符号都满足要求。否则，先删去零矩阵。若一个矩阵也不剩下，同样可以任取符号。
+非零的秩一 Hermitian 矩阵只有一个非零特征值，等于它的迹。
+记 $D=\sum_i|\operatorname{Tr}H_i|$，置
+\[
+ A_i=D^{-1}\operatorname{sign}(\operatorname{Tr}H_i)H_i,
+ \qquad \nu_0=\left\|\sum_iA_i^2\right\|.
+\]
+这些矩阵是有理半正定矩阵，且 $\sum_i\operatorname{Tr}A_i=1$。
+由矩阵 Cauchy--Schwarz 不等式得到 $1/(Nd^2)\le\nu_0\le1$，其中 $d$ 是矩阵的阶。
+利用有理半正定性检验和二分法计算满足下式的有理参数
+\[
+ \nu_0\le\nu\le\min\{1,1.001\nu_0\},\qquad
+ \varepsilon=\nu/d,\qquad
+ \frac{\sqrt\nu}{200N}\le\lambda\le\frac{\sqrt\nu}{100N}.
+\]
+置 $c=384$、$K=100$ 和 $\sigma=\lambda^2/\nu$。
+于是 $\varepsilon\ge1/(Nd^3)$，
+且 $1/(40000N^2)\le\sigma\le1/(10000N^2)$。
+
+对于 $x\in[-1,1]^N$，令
+\[
+ S(x)=\sum_i x_iA_i,\quad
+ \psi_i=(1-x_i^2)^{1/3},\quad
+ \eta_x(Z)=c\sum_i\psi_iA_iZA_i.
+\]
+定义 $R(x)$ 为 $t+\varepsilon\operatorname{Tr}(X+Y)$ 在 $X,Y\succ0$ 且满足下列约束时的最小值，
+\begin{equation}
+ X^{-1}+S(x)+\eta_x(Y)\preceq tI,
+ \qquad Y^{-1}-S(x)+\eta_x(X)\preceq tI,
+ \label{eq:sign-potential}
+\end{equation}
+并置 $\Psi(x)=R(x)+\lambda\sum_i\psi_i$。
+
+Ezeunala 和 Jiang 的变分论证~\cite[第~4.1 节]{EzeunalaJiang2026} 只用到了 $c>0$，
+由此得到
+\begin{equation}
+ \|S(x)\|\le R(x)\le\|S(x)\|+2\sqrt{(c+2)\nu},
+ \qquad \Psi(0)\le(2\sqrt{386}+0.01)\sqrt\nu.
+ \label{eq:sign-potential-bound}
+\end{equation}
+为清楚起见，下面给出其中的定量细节。极小点唯一，连同相应的正定对偶乘子 $P,Q$，它满足
+\begin{gather}
+ (2K)^{-1}I\preceq X,Y\preceq(K/\varepsilon)I,
+ \quad P,Q\preceq I,\quad \operatorname{Tr}(P+Q)=1,\nonumber\\
+ P=X\eta_x(Q)X+\varepsilon X^2,
+ \qquad Q=Y\eta_x(P)Y+\varepsilon Y^2,
+ \label{eq:sign-dual}
+\end{gather}
+且式~\eqref{eq:sign-potential} 中的两个不等式都取等号。事实上，
+取标量矩阵 $X=Y=aI$ 就能证得式~\eqref{eq:sign-potential-bound} 中的上界，
+其值小于 $42<K$。在目标值至多为 $K$ 的下水平集上，约束给出了逆矩阵的界，而迹惩罚项给出了 $X,Y$ 的界。由紧致性，
+最小值可以达到。由驻点条件得到式~\eqref{eq:sign-dual}，而对偶乘子的正定性意味着约束取等号。
+由 $\operatorname{Tr}(PX^{-1})+\operatorname{Tr}(QY^{-1})$ 的严格凸性得到唯一性。
+
+在 Hermitian 矩阵对上定义
+\[
+ \mathcal L(U,V)=
+ (X^{-1}UX^{-1}-\eta_x(V),\,
+  Y^{-1}VY^{-1}-\eta_x(U)).
+\]
+文献~\cite[断言~4.1]{EzeunalaJiang2026} 中的正映射论证给出如下按 Frobenius 范数表述的界，
+\begin{equation}
+ \|\mathcal L^{-1}\|\le\varepsilon^{-1},\qquad
+ \mathcal L(P,Q)=\varepsilon(I,I).
+ \label{eq:sign-L}
+\end{equation}
+这里矩阵对空间上的所有算子范数都由 Frobenius 范数诱导。为验证范数界，
+写成 $\mathcal L=\mathcal C(I-\mathcal T)$，其中
+\[
+ \mathcal C(U,V)=(X^{-1}UX^{-1},Y^{-1}VY^{-1}),\qquad
+ \mathcal T(U,V)=(X\eta_x(V)X,Y\eta_x(U)Y).
+\]
+映射 $\mathcal T$ 和 $\mathcal C^{-1}$ 都保持矩阵对的半正定性。对偶恒等式给出
+\[
+ \mathcal T(P,Q)=(P,Q)-\varepsilon(X^2,Y^2).
+\]
+由于这四个矩阵都正定，存在 $\delta>0$，使得在逐分量的 Loewner 序下，
+右端至多为 $(1-\delta)(P,Q)$。因此，$\mathcal T$ 在下述范数下是严格压缩映射，即采用范数
+\[
+ \|(U,V)\|_{P,Q}
+ =\inf\{s\ge0:-s(P,Q)\preceq(U,V)\preceq s(P,Q)\}.
+\]
+收敛级数 $\mathcal L^{-1}=\sum_{j\ge0}\mathcal T^j\mathcal C^{-1}$ 给出正映射。
+它在 $(I,I)$ 处的值为 $(P,Q)/\varepsilon\preceq(I,I)/\varepsilon$。因此，
+相对于范数 $\|(U,V)\|_{\max}=\max\{\|U\|_{\op},\|V\|_{\op}\}$，
+其诱导范数至多为 $\varepsilon^{-1}$。
+最后，$\mathcal L$ 及其逆映射关于 Frobenius 配对都是自伴的。
+因此，$\mathcal L^{-1}$ 的 Frobenius 算子范数等于其谱半径，而任一诱导范数都是谱半径的上界。
+这就证明了式~\eqref{eq:sign-L}。
+
+拉格朗日函数关于矩阵变量的 Hessian 矩阵 $\mathcal H$（变量为 $(X,Y)$）满足
+\begin{equation}
+ \frac{2\varepsilon^2}{K}I\preceq\mathcal H,
+ \qquad \|\mathcal H\|\le16K^3.
+ \label{eq:sign-H}
+\end{equation}
+将 $P\succeq\varepsilon X^2$ 代入 $2\operatorname{Tr}(PX^{-1}UX^{-1}UX^{-1})$，
+再用 $X^{-1}\succeq(\varepsilon/K)I$，即得下界。另一块完全相同。为得到上界，
+利用了 Hessian 矩阵的每个块的两项中各有三个逆矩阵因子，且其范数均至多为 $2K$。
+
+\subsection{带定量估计的下降方向}
+
+当 $|x_i|<1$ 时，称相应的坐标为活跃坐标。设 $n$ 是这类坐标的个数。在下面的微分计算中，
+向量和导数都限制在这些坐标上，其他坐标固定在当前开面上的取值。在这一分析中写 $A_i=u_iu_i^*$，并置
+\[
+ a_i=u_i^*Xu_i,\quad b_i=u_i^*Yu_i,\quad
+ p_i=u_i^*Pu_i,\quad q_i=u_i^*Qu_i.
+\]
+因子 $u_i$ 无须是有理的，下面的算法仅使用有理矩阵 $A_i$。若 $c\psi_i b_i\ge1-x_i$，
+则将 $x_i$ 移到 $1$ 后，同一组变量仍满足式~\eqref{eq:sign-potential} 中的可行性条件，
+即可保持 $(t,X,Y)$ 不变，同时使 $\Psi$ 至少减少 $\lambda\psi_i$。
+对称的条件 $c\psi_i a_i\ge1+x_i$ 允许移到 $-1$。因此可以假定
+\begin{equation}
+ c\psi_i a_i<1+x_i,\qquad c\psi_i b_i<1-x_i
+ \quad\text{对所有活跃的 }i.
+ \label{eq:sign-light}
+\end{equation}
+
+置 $\alpha_i=1+c\psi_i'b_i$、$\beta_i=1-c\psi_i'a_i$ 及
+\[
+ T_i^2=\alpha_i\beta_i/\psi_i,\quad
+ \ell_i=\alpha_i/T_i,\quad m_i=\beta_i/T_i,\qquad
+ \widetilde a_i=\ell_i a_i,\quad \widetilde b_i=m_i b_i,\quad
+ z_i=\ell_i p_i,\quad w_i=m_i q_i.
+\]
+对 $k_i=-\psi_i''$，在式~\eqref{eq:sign-light} 中作初等代换得到
+\begin{equation}
+ \frac{k_i}{\alpha_i\beta_i}\ge\frac13,
+ \quad\frac{k_i}{T_i^2}\ge\frac13,
+ \quad T_i^{-2}\le\frac32,
+ \quad\frac{|\psi_i'|}{\psi_i k_i}\le1,
+ \quad\widetilde a_i\widetilde b_i\le c^{-2},
+ \quad\widetilde a_i^2,\widetilde b_i^2\le3c^{-2}.
+ \label{eq:sign-scalar}
+\end{equation}
+现直接核对。由对称性可取 $x_i\ge0$，并置 $r=1-x_i^2$。
+于是 $2/3\le\alpha_i\beta_i\le2/r$，
+且 $k_i=(2/3)r^{-5/3}(1+x_i^2/3)$。
+又有 $\widetilde a_i\widetilde b_i=\psi_i a_i b_i
+\le r^{2/3}/c^2$。对于 $u=c\psi_i a_i/(1+x_i)$ 和 $v=c\psi_i b_i/(1-x_i)$，
+它们都属于 $(0,1)$，有
+\[
+ c^2\widetilde a_i^2
+ =r^{2/3}u^2\frac{1+x_i-2x_iv/3}{1-x_i+2x_iu/3},\qquad
+ c^2\widetilde b_i^2
+ =r^{2/3}v^2\frac{1-x_i+2x_iu/3}{1+x_i-2x_iv/3}.
+\]
+在第一式中将 $u$ 取到最大、$v$ 取到最小，在第二式中将 $u,v$ 同时取到最大，就分别得到上界 $3$ 和 $1$。
+当 $x_i$ 为负时，两者的作用互换。这些公式也证明了式~\eqref{eq:sign-scalar} 中其余的断言。
+
+我们对文献~\cite[引理~4.5]{EzeunalaJiang2026} 中的协方差构造作定量分析。定义如下逐项非负的实对称半正定矩阵
+\[
+ \mathsf A_{ij}=c\ell_i\ell_j|u_i^*Xu_j|^2,
+ \qquad \mathsf B_{ij}=cm_im_j|u_i^*Yu_j|^2,
+\]
+再定义 $D_F=\operatorname{diag}(\widetilde a_i z_i)$、$D_G=\operatorname{diag}(\widetilde b_i w_i)$。
+由对偶恒等式逐坐标得到 $\mathsf A w\le z$ 和 $\mathsf Bz\le w$。此外，
+\[
+ \|D_G^{1/2}\mathsf A D_F^{-1/2}\|_F^2\le n/c,
+ \qquad
+ \|D_F^{1/2}\mathsf B D_G^{-1/2}\|_F^2\le n/c.
+\]
+例如，由 $\mathsf A_{ij}^2\le
+c\widetilde a_i\widetilde a_j\mathsf A_{ij}$ 和 $\widetilde a_i\widetilde b_i\le c^{-2}$ 可知第一个和至多为 $c^{-1}\sum_j(\mathsf A w)_j/z_j$。
+
+将 $D_F^{1/2}F$ 和 $D_G^{1/2}G$ 分别限制在上述两个映射的奇异值至多为 $1/2$ 的右奇异方向所张成的空间中。
+每次限制的余维至多为 $4n/c$。再加上条件 $(I-\mathsf A)F+(I-\mathsf B)G=0$。
+所得子空间 $\mathcal G\subseteq\mathbb R^{2n}$ 的维数至少为 $n-8n/c$。
+应用 Bansal 和 Garg 的协方差定理~\cite[定理~6]{BansalGarg2017}，
+采用 Bansal 给出~\cite[定理~2.5]{Bansal2024} 并在文献~\cite[引理~2.1]{EzeunalaJiang2026} 中回顾的形式，
+得到一个半正定矩阵 $\Gamma$，满足
+\[
+ \operatorname{range}\Gamma\subseteq\mathcal G,\quad
+ \Gamma\preceq4\operatorname{diag}\Gamma,\quad
+ \Gamma_{jj}\le1,\quad
+ \operatorname{Tr}\Gamma\ge(1/2-8/c)n=23n/48.
+\]
+取有限支撑、均值为零的随机向量对 $(F,G)$，使其协方差为 $\Gamma$，
+并置 $H=F-\mathsf BG=\mathsf AF-G$、$h_i=H_i/T_i$ 和 $\omega_i=\mathbb E H_i^2$。
+上述两个关于奇异值的限制给出
+\[
+ \|F\|_{D_F}^2+\|G\|_{D_G}^2
+ \le4\sum_i(\widetilde a_i z_i+\widetilde b_i w_i)H_i^2.
+\]
+响应矩阵为 $\dot X=X(\sum_i\ell_iF_iA_i)X$ 和 $\dot Y=Y(\sum_i m_iG_iA_i)Y$。
+相应的求逆能量二次型
+\[
+ E_h=\operatorname{Tr}(PX^{-1}\dot X X^{-1}\dot X X^{-1})
+     +\operatorname{Tr}(QY^{-1}\dot Y Y^{-1}\dot Y Y^{-1})
+\]
+的对角部分为 $(D_F,D_G)$。因此
+\begin{equation}
+ \mathbb E E_h\le16\sum_i
+          (\widetilde a_i z_i+\widetilde b_i w_i)\omega_i.
+ \label{eq:sign-energy}
+\end{equation}
+
+将文献~\cite[引理~4.3 及其证明]{EzeunalaJiang2026} 中的一阶和二阶变分计算展开，得到
+\[
+ \partial_iR=T_i(z_i-w_i),\qquad
+ h^T\nabla^2Rh\le3E_h-\frac c2\sum_i k_i h_i^2(b_ip_i+a_iq_i).
+\]
+第一个恒等式就是包络公式 $\partial_iR=\alpha_i p_i-\beta_i q_i$。为证第二式，
+保持 $t$ 固定，并将 $x$ 换成 $x+\tau h$。由 $\mathcal L$ 的可逆性和隐函数定理，
+得到一条局部曲线 $(X(\tau),Y(\tau))$，使两个约束都取等号。它的一阶导数就是上面的响应矩阵，
+因为由恒等式 $H=F-\mathsf BG=\mathsf AF-G$ 可验证线性化约束。对充分小的 $\tau$，
+这条曲线保持正定，其目标值是 $R(x+\tau h)$ 的上界，且在 $\tau=0$ 时等号成立。因此，
+求两次导数后与 $P,Q$ 作配对，再用 $\mathcal L(P,Q)=\varepsilon(I,I)$，得到
+\begin{align*}
+ h^T\nabla^2Rh
+ &\le2E_h-c\sum_i k_i h_i^2(b_ip_i+a_iq_i)\\
+ &\quad+2c\sum_i\psi_i'h_i
+       \bigl(q_i u_i^*\dot X u_i+p_i u_i^*\dot Y u_i\bigr).
+\end{align*}
+用 $E_X,E_Y$ 表示 $E_h$ 的两个加数。由于 $P\succeq X\eta_x(Q)X$，有
+\[
+ E_X\ge\operatorname{Tr}(\eta_x(Q)\dot X X^{-1}\dot X)
+     =c\sum_i\psi_iq_i u_i^*\dot X X^{-1}\dot X u_i.
+\]
+由不等式 $|u_i^*\dot X u_i|^2\le a_i u_i^*\dot X X^{-1}\dot X u_i$ 和加权 Cauchy--Schwarz 不等式，
+对涉及 $X$ 的混合和得到以下估计
+\[
+ \left|c\sum_i\psi_i'h_iq_i u_i^*\dot X u_i\right|
+ \le\sqrt{E_X B_X},\qquad
+ B_X=c\sum_i(\psi_i')^2\psi_i^{-1}h_i^2a_iq_i.
+\]
+对 $Y$ 作相应的估计时用到 $B_Y=c\sum_i(\psi_i')^2\psi_i^{-1}h_i^2b_ip_i$。
+因此，整个混合项至多为 $2\sqrt{E_hB_h}$，其中 $B_h=B_X+B_Y$。最后，
+由 $(\psi_i')^2/(\psi_i k_i)\le1/2$ 得到 $B_h\le(c/2)\sum_i k_i h_i^2(b_ip_i+a_iq_i)$，
+再由 $2\sqrt{E_hB_h}\le E_h+B_h$ 便证得所断言的 Hessian 矩阵的界。
+
+令 $\Sigma=\mathbb E hh^T$，
+并取 $\mu_i=-24T_i^{-1}(\widetilde a_i-\widetilde b_i)\omega_i$。
+由式~\eqref{eq:sign-scalar} 和式~\eqref{eq:sign-energy}，
+算子 $\mathcal Df=\nabla f\cdot\mu+\tfrac12\operatorname{Tr}(\nabla^2f\Sigma)$ 满足
+\begin{align*}
+ \mathcal DR
+ &\le(24-c/12)\sum_i
+       (\widetilde a_i w_i+\widetilde b_i z_i)\omega_i\le0,\\
+ \mathcal D\Bigl(\sum_i\psi_i\Bigr)
+ &\le-\left(\frac12-\frac{48}{c}\right)
+                  \sum_i\frac{k_i\omega_i}{T_i^2}
+ \le-\frac18\sum_i\omega_i.
+\end{align*}
+第一行用到了漂移项将 $24\sum_i(\widetilde a_i z_i+\widetilde b_i w_i)\omega_i$ 抵消这一事实。
+对于第二行，由恒等式 $T_i(\widetilde a_i+\widetilde b_i)=a_i+b_i$ 和式~\eqref{eq:sign-light} 得到 $|\psi_i'\mu_i|\le(48/c)k_i\omega_i/T_i^2$。
+
+所有关于移动量的界都是多项式界，且对各状态一致。事实上，式~\eqref{eq:sign-dual} 给出
+\[
+ \mathsf Aw\le(1-s_0)z,\quad
+ \mathsf Bz\le(1-s_0)w,\quad
+ s_0=\varepsilon/(4K^2),\quad
+ \|\mathsf A\|,\|\mathsf B\|\le3N.
+\]
+矩阵 $\mathsf A\mathsf B$ 的谱半径至多为 $(1-s_0)^2$。利用与它共轭的半正定矩阵得到
+\[
+ \|(I-\mathsf A\mathsf B)^{-1}\|,
+ \|(I-\mathsf B\mathsf A)^{-1}\|
+ \le J:=1+36K^2N^2/\varepsilon.
+\]
+解两个响应方程得到 $\|F\|^2+\|G\|^2\le E_0\|H\|^2$，其中 $E_0=2J^2(1+3N)^2$。于是，取
+\[
+ C_1=\max\{1,48E_0/23,4(1+9N^2)\},\qquad C_0=8C_1,
+\]
+便有 $\sum_i\omega_i\ge n/C_1$、$\omega_i\le C_1$ 以及
+\begin{equation}
+ \|\mu\|_\infty\le C_0,\quad
+ \operatorname{Tr}\Sigma\le C_0n,\quad
+ \mathcal D\Psi\le-\lambda n/C_0.
+ \label{eq:sign-progress}
+\end{equation}
+这就证明了 $c=384$ 时下降所满足的定量择一结论。这里只用协方差和漂移来证明下降方向的存在性。
+下面的算法既不计算协方差和漂移，也不计算为构造它们而用到的可能是无理的谱子空间。
+
+下面给出算法将用到的确定性择一结论。设至少有一个活跃坐标，每个活跃坐标到两个端点的距离都大于 $\sigma$，
+并置 $a=\lambda/(8C_0^2)$。或者上面的某一项端点检验成功，使下降量至少为 $\lambda\sigma$，或者
+\begin{equation}
+ \|\nabla\Psi(x)\|_\infty\ge a
+ \quad\text{或}\quad
+ \lambda_{\min}(\nabla^2\Psi(x))\le-8a.
+ \label{eq:sign-deterministic-alternative}
+\end{equation}
+端点估计用到了 $\psi_i\ge\sigma$。若所有端点检验都失败，则式~\eqref{eq:sign-light} 成立，
+从而上面的计算适用。若还有 $\|\nabla\Psi\|_\infty<a$，
+则 $\nabla\Psi\cdot\mu\ge-aC_0n$，
+而 $\mathcal D\Psi\le-\lambda n/C_0=-8aC_0n$。因此
+\[
+ \tfrac12\operatorname{Tr}(\nabla^2\Psi\,\Sigma)
+       \le-7aC_0n.
+\]
+结合 $\operatorname{Tr}\Sigma\le C_0n$，
+可知 Hessian 矩阵有一个特征值至多为 $-14a$，因而得到所断言的上界 $-8a$。剩下的任务是通过在有理点查询函数值，
+找到实现上述某一种下降的办法。
+
+\subsection{导数的一致界与有理值预言机}
+
+接下来使上述下降步骤成为可计算的过程。在任一个开面上，令 $z=(t,X,Y,P,Q)$，
+把取等号的约束和驻点方程写成 $F(x,z)=0$。
+原文献中关于光滑性的证明~\cite[第~4.1 节]{EzeunalaJiang2026} 对我们的参数也适用。
+这里给出一个一致的定量界。记 $B=\mathcal L^{-1}$ 和 $E=(I,I)$。非齐次线性化系统的形式为
+\[
+ \mathcal Lu+hE=f,\qquad
+ \mathcal Lp-\mathcal Hu=g,\qquad \langle E,p\rangle=r.
+\]
+消去 $u,p$ 后即可确定 $h$，其分母为 $\langle BE,\mathcal HBE\rangle$。
+由式~\eqref{eq:sign-L}，$BE=(P,Q)/\varepsilon$，从而
+\[
+ \|BE\|_F\le\varepsilon^{-1},\qquad
+ \langle BE,\mathcal HBE\rangle
+ \ge\frac{2\varepsilon^2}{K}\|BE\|_F^2
+ \ge\frac1{Kd}.
+\]
+最后一个不等式用到了 $\|P\|_F^2+\|Q\|_F^2\ge1/(2d)$。
+上界则用到了 $\operatorname{Tr}(P+Q)=1$ 和正性。将结果回代到这三个方程中，
+再利用式~\eqref{eq:sign-L}--\eqref{eq:sign-H}，
+可知完整的 Jacobi 矩阵的逆的范数以某个常数乘以 $(d+1)(1+\varepsilon^{-1})^4$ 为界。
+
+当每个活跃坐标到两端点的距离均至少为 $\sigma/2$ 时，$\psi_i$ 的前三阶导数均以 $100(2/\sigma)^3$ 为界。
+故 $F$ 的不超过三阶的各阶导数均以关于 $N,d,\varepsilon^{-1},\sigma^{-1}$ 的某个可计算的多项式为界。
+作三次隐式求导，便得到一个一致的多项式界 $M\ge1$，
+它在这些带形区域上同时控制 $\|\nabla^2\Psi\|$ 和 $\|\nabla^3\Psi\|$。该界不依赖于面的个数。
+作为一种明确的选取，令
+\begin{gather*}
+ A=10^{18}(d+1)(1+\varepsilon^{-1})^4,\\
+ D_*=10^{20}(N+1)^3(d+1)^3
+             (1+\varepsilon^{-1})^3(1+\sigma^{-1})^3,\\
+ Z_1=AD_*,\quad Z_2=AD_*(1+Z_1)^2,\quad
+ Z_3=AD_*\bigl((1+Z_1)^3+3(1+Z_1)Z_2\bigr),\\
+ M=\left\lceil1+(1+2d\varepsilon)(Z_2+Z_3)
+                         +800\lambda N\sigma^{-3}\right\rceil.
+\end{gather*}
+利用乘法求导法则、逆矩阵的界 $2K$ 和 Frobenius 范数的乘积不等式，就可以验证这些有意取得较宽松的界。
+
+计算 $\Psi$ 的值达到加性精度 $\eta>0$ 所需的时间，是输入长度和 $\log\eta^{-1}$ 的多项式。
+对每个 $\psi_i$，用 $[0,1]$ 中的非负有理数作近似，使误差不超过 $\delta$。
+这样做使最优值至多改变 $(cKd+\lambda N)\delta$，因为无论沿哪个方向作比较，
+都可以将 $t$ 增大 $cKd\delta$ 来吸收矩阵约束的扰动。事实上，
+由 $\sum_iA_i^2\preceq\nu I$ 及 $\|Y\|\le K/\varepsilon$ 可知，$\eta_x(Y)$ 的改变量至多为 $c\delta\nu\|Y\|\le c\delta\nu K/\varepsilon=cKd\delta$，
+另一块完全相同。由 Schur 补公式，所得有理规划是半定规划。施加以下有理界
+\[
+ I/400\preceq X,Y\preceq(200/\varepsilon)I,
+ \qquad 0\le t\le100.
+\]
+对 $[0,1]^N$ 中的每个系数向量，标量上界和下水平集估计都成立，因而不论近似前后，极小点都在这些界所限定的范围内。
+所以上面对未加边界限制的最优值的比较，也适用于加上边界限制后的规划。在点 $X=Y=I/20$、$t=50$ 处，
+约束的松弛量至少为 $50-20-2-384/20=8.8$，且该点严格位于各界之内。这一点给出了多项式倒数量级的内含球半径。
+事实上，每个 Schur 块都不小于 $\left(\begin{smallmatrix}28.8I&I\\I&0.05I\end{smallmatrix}\right)
+\succeq I/100$，因为减去 $I/100$ 后相应的标量行列式为 $28.79\cdot0.04-1=0.1516>0$。
+用上三角元素的实部和虚部作坐标，半径为 $10^{-6}$ 的球仍能保持上述余量并满足所有边界限制，
+因为矩阵对的扰动使任一 Schur 块的变化量至多为 $|\Delta t|+384\|\Delta Y\|_F+\|\Delta X\|_F$ 或将两者对调后所得的量。
+外包球半径取为 $400(d+1)/\varepsilon$ 就够了。因此，
+用有理弱优化~\cite{GLS1988} 可在多项式计算量内把有理规划的值算到误差不超过 $\eta/2$。
+选取 $\delta\le\eta/[2(cKd+\lambda N)]$ 就得到所述预言机。立方根用有理二分法计算。
+此函数值预言机也适用于较低维的面和顶点。
+
+\subsection{有理下降与终止性}
+
+每次迭代开始时，对每个活跃坐标，若它到最近端点的距离满足 $z\le\sigma$，就将其移到该端点。这不会增大精确的势函数值，因为
+\[
+ \Delta\Psi\le z\sqrt\nu-\lambda[z(2-z)]^{1/3}
+             \le z\sqrt\nu-\lambda\sqrt z\le0.
+\]
+这种永久冻结至多发生 $N$ 次。余下的每个活跃坐标到任一端点的距离都大于 $\sigma$。若已无活跃坐标，则返回所得顶点。
+下面的所有导数和方向计算都仅在 $n\ge1$ 时进行。
+
+如前取 $a=\lambda/(8C_0^2)$，选取正数 $s,h$ 为二的整数次幂，各自不超过下式所示的相应上界，且不小于该上界的一半，使
+\[
+ s\le\min\{\sigma/4,a/(4M),1/4\},\qquad
+ h\le\min\{\sigma/8,1,a/(64MN)\},\qquad
+ \Delta=as^2.
+\]
+用函数值预言机计算中心一阶差分、对角项的中心二阶差分和四角点混合二阶差分，每次查询的误差至多为 $ah^2/(128N)$，
+就得到有理近似 $\widehat g,\widehat H$，它们分别近似 $\nabla\Psi,\nabla^2\Psi$，
+并满足
+\[
+ \|\widehat g-\nabla\Psi\|_\infty<a/8,
+ \qquad\|\widehat H-\nabla^2\Psi\|<a/16.
+\]
+由 Taylor 定理和三阶导数界可以证明这些估计。所有差分模板点都留在宽度参数为 $\sigma/2$ 的带形区域内。
+
+考虑全部 $2n$ 种单坐标端点移动，以及坐标移动 $x-s\operatorname{sign}(\widehat g_i)e_i$，
+其中选取使 $|\widehat g_i|$ 最大的坐标。用精确消元检验有理矩阵 $\widehat H+7aI$ 的半正定性。
+若检验失败，则消元给出一个使二次型为负的非零有理向量。
+置 $\beta=a/(4096M)$ 和 $\tau=a/(1024M)$，用该向量的范数的有理上近似值对它作归一化，
+得到 $w$，使 $1-\beta\le\|w\|\le1$。
+它关于 $\widehat H$ 的 Rayleigh 商严格小于 $-7a$。
+取 $\rho$ 为不超过 $sa/(4096MN)$ 的最大的二的整数次幂，它整除同为二的整数次幂的 $s$。
+将 $s(1-\tau)w$ 舍入到 $\rho\mathbb Z^n$ 上得到 $q$。
+舍入误差至多为 $\sqrt n\rho/2\le s\tau/8$，故 $\|q\|\le s$，
+且 $\|q-sw\|\le9s\tau/8$。负方向证书和 Hessian 矩阵的误差界给出
+\[
+ w^T\nabla^2\Psi\,w<-\frac{111}{16}a(1-\beta)^2,
+ \qquad
+ |q^T\nabla^2\Psi\,q-s^2w^T\nabla^2\Psi\,w|
+ \le\frac9{4096}as^2.
+\]
+特别地，
+\[
+ q^T\nabla^2\Psi\,q\le-6as^2.
+\]
+将 $x+q$ 和 $x-q$ 都列为候选点。若半正定性检验通过，则略去这两个候选点。
+只要 $\lambda_{\min}(\nabla^2\Psi)\le-8a$，检验就必然失败，
+所以需要利用曲率时总有相应的候选点可用。这两个位移恰好互为相反数，故 Taylor 展开中的线性项相互抵消。
+
+由式~\eqref{eq:sign-deterministic-alternative}，
+有一个候选点能使真实的势函数值至少下降 $2\Delta$。
+可用的端点移动给出的下降量至少为 $\lambda\sigma\ge2\Delta$。在其余情形中，
+若 $\|\nabla\Psi\|_\infty\ge a$，则所选坐标的导数符号判定正确，且绝对值至少为 $3a/4$，
+因而下降量至少为 $(3/4)as-Ms^2/2\ge(5/8)as\ge(5/2)\Delta$。否则，
+由式~\eqref{eq:sign-deterministic-alternative} 得 $\lambda_{\min}(\nabla^2\Psi)\le-8a$，
+取两个曲率候选点的平均下降量，所得值至少为 $3as^2-Ms^3/6>2\Delta$。对所有最终候选点求值，
+使误差不超过 $\Delta/4$，并选取报告值最小的点。相对于真实值最优的候选点，
+这一选择造成的损失至多为 $\Delta/2$。因此，每个被接受的步骤都使精确的势函数值至少下降 $3\Delta/2$。
+
+从 $x=0$ 出发，每个未冻结的坐标都始终落在固定网格 $\rho\mathbb Z$ 上，冻结的坐标等于 $\pm1$。
+所有坐标、参数和查询点的编码长度均有多项式界。主迭代至多进行 $\Psi(0)/\Delta$ 次，
+每次要进行多项式次有理半定规划求值查询和一次精确的有理半正定性检验。
+归一化后对 $\nu$、$\varepsilon$、$\lambda$ 和 $\sigma$ 所得的下界意味着，$C_0$ 和 $M$ 都以 $N+d$ 的某些固定多项式为界。
+进而，$a$ 和所选的 $s,h$ 都以某些固定多项式的倒数为下界，$\Delta=as^2$ 也一样。
+由于 $\Psi(0)<40$，迭代次数也有多项式界。结合编码长度界和预言机的复杂度界，
+这就证明了每次执行的确定性多项式比特复杂度。
+
+在最终顶点 $x^f$ 处，坐标项消失，由式~\eqref{eq:sign-potential-bound} 得
+\[
+ \left\|\sum_i x_i^f A_i\right\|
+ \le(2\sqrt{386}+0.01)\sqrt\nu
+ \le(2\sqrt{386}+0.01)\sqrt{1.001\nu_0}
+ <40\sqrt{\nu_0}.
+\]
+撤销有理归一化，并将原来各迹的符号合并到 $x_i^f$ 中，就证明了定理~\ref{thm:rational-signing}。

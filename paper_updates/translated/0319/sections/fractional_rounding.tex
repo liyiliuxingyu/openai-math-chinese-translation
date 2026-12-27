@@ -1,0 +1,124 @@
+\section{同时对费用和割进行舍入}
+\label{sec:fractional-rounding}
+
+关于所有割的定理还允许同时控制一个非负费用泛函。
+这一归约把式~\eqref{eq:ta-binary-reduction} 中的截断和舍入与反复删除、选取费用最小的树这两步结合起来，
+后两步见 Oveis Gharan 和 Saberi 的工作~\cite[完整预印本，命题~5.1]{OveisGharanSaberi2011}。
+下面的有理压缩使辅助图的大小以输入比特长度的多项式为界。
+
+\begin{corollary}[将分数割舍入为低费用细树]
+\label{cor:ta-fractional-rounding}
+预先固定整数 $B\ge\max\{1,C\}$，其中 $C$ 是定理~\ref{thm:tt-algorithm} 中的常数。
+设 $G=(V,E)$ 是一个有 $n\ge2$ 个顶点的有限无向图，由显式的边记录列表给出。本推论中允许自环和表示平行边的记录。
+给定以二进制表示的非负有理数 $x_e,c_e$，设
+\[
+ x(\delta_G(S)):=\sum_{e\in\delta_G(S)}x_e\ge1
+       \qquad(\varnothing\ne S\subsetneq V).
+\]
+有一个关于输入二进制总长度的确定性多项式时间算法，能够返回一棵生成树 $T\subseteq\{e\in E:x_e>0\}$，同时满足
+\begin{align}
+ |\delta_T(S)|&\le24B\,x(\delta_G(S))
+       &&(\varnothing\ne S\subsetneq V),
+       \label{eq:ta-fractional-cuts}\\
+ c(T):=\sum_{e\in T}c_e&\le24B\sum_{e\in E}c_ex_e.
+       \label{eq:ta-fractional-cost}
+\end{align}
+割不等式是输入所须满足的前提条件，对费用无须作度量假设。
+\end{corollary}
+
+\begin{proof}
+删去自环，这不会影响任何割，且只可能使非负费用之和减小。对每个由两个不同端点构成的无序对 $p$，令 $E_p$ 为其边记录集，
+置 $X_p=\sum_{e\in E_p}x_e$。舍去满足 $X_p=0$ 的端点对。否则，
+在对应的原边中选取一条 $e_p$，使它满足 $x_{e_p}>0$，并使其费用在满足这一条件的边中最小，
+置 $d_p=c_{e_p}$。这保持了每个割的总权重，并且有
+\[
+ \sum_p d_pX_p\le\sum_{e\in E}c_ex_e.
+\]
+置 $K=n^2$、$y_p=\min\{X_p,1\}$ 及 $a_p=\lfloor2K y_p\rfloor$。
+构造显式的无自环多重图 $A$，其中包括 $a_p$ 份端点对 $p$ 的带标号副本，每份的费用为 $d_p$。
+每个割的 $y$-权重之和都至少为一。若有一个跨割的坐标被截断，则该坐标本身就贡献一，否则割的总权重不变。
+一个割至多分开 $n^2/4$ 个无序对，故向下取整使其缩放后的总权重损失至多 $n^2/4$。于是
+\begin{align}
+ |\delta_A(S)|&\ge2K-n^2/4\ge K,
+       \label{eq:ta-fractional-lower}\\
+ |\delta_A(S)|&\le2K\,x(\delta_G(S)),
+       \qquad
+ c(A):=\sum_p a_pd_p\le2K\sum_{e\in E}c_ex_e.
+       \label{eq:ta-fractional-upper}
+\end{align}
+每个重数都满足 $a_p\le2n^2$，出现的端点对少于 $n^2/2$ 对，故 $|E(A)|<n^4$。特别地，$A$ 连通。
+
+若 $K<12B$，则任选 $A$ 的一棵生成树。它在每个割上的负载不超过 $A$ 在该割上的负载，且由非负性，
+它的费用至多为 $c(A)$。所以由式~\eqref{eq:ta-fractional-upper} 和 $2K<24B$ 可得所断言的两个界，
+费用之和为零的情形也包括在内。
+
+现设 $K\ge12B$，并置 $k=\lfloor K/2\rfloor$ 和 $m=\lfloor K/(6B)\rfloor$。
+从 $R_0=A$ 出发，在定理~\ref{thm:tt-algorithm} 中取连通度参数为 $k$，将其应用于 $R_i$，
+得到一棵树 $T_i$，再删去这棵树的各条带标号边以形成 $R_{i+1}$，其中 $0\le i<m$。
+为验证每次调用都符合条件，我们用归纳法证明，对所有的割及 $0\le i\le m$ 都有
+\begin{equation}
+ |\delta_{R_i}(S)|\ge
+       (1-3Bi/K)|\delta_A(S)|\ge\tfrac12|\delta_A(S)|.
+ \label{eq:ta-fractional-residual}
+\end{equation}
+事实上，第二个不等式由 $m\le K/(6B)$ 得到。结合式~\eqref{eq:ta-fractional-lower}，
+它表明 $R_i$ 在相应调用之前是 $k$-边连通的。由于 $k\ge K/3$，所返回的树满足
+\[
+ |\delta_{T_i}(S)|\le\frac Ck|\delta_{R_i}(S)|
+       \le\frac{3B}{K}|\delta_A(S)|,
+\]
+这就证明了式~\eqref{eq:ta-fractional-residual} 对下一个指标也成立。
+再由式~\eqref{eq:ta-fractional-upper} 知，
+每棵 $T_i$ 的细度至多为 $6B$（相对于 $x$ 而言）。这些树在 $A$ 中边不交，又有 $m\ge K/(12B)$，
+因为 $K/(6B)\ge2$。于是由费用的非负性得
+\[
+ \min_{0\le i<m}c(T_i)
+       \le\frac{c(A)}m
+       \le24B\sum_{e\in E}c_ex_e.
+\]
+选取费用最小的一棵 $T_i$。
+
+在这两种情形下，所选的树对任一对端点都至多使用一份平行边副本。将该副本换为 $e_p$。所得原图边仍构成一棵生成树，
+其割负载和费用均保持不变，且这些边的 $x_e$ 全为正。不同的提取树所用的边可能提升到同一条原图边，这并无妨碍，
+因为只输出一棵树。
+
+所有端点对上的求和、截断、向下取整和费用比较，都采用比特长度为多项式量级的精确有理数或整数运算，无须按公分母展开成边的副本。
+由关于割的前提条件，正权支撑图连通，因而其中至少有 $n-1$ 个由不同端点构成的互异无序对。因此，即便 $n$ 用二进制编码，
+其数值仍以显式输入的长度为界。总共调用 $O(n^2)$ 次，所用的图均有少于 $n^4$ 条显式列出的边，
+每次均以一个用 $O(\log n)$ 比特表示的整数为参数 $k$。
+删除带标号的副本、求树的总费用并作比较以及提升所选树都只需多项式次比特运算。很小的正坐标可能舍入为零，
+但式~\eqref{eq:ta-fractional-lower} 保证连通性。整个过程都不除以 $\sum_e c_ex_e$。
+若该和为零，则 $c(A)=0$，输出费用为零。由此证明了所述比特数界，取值为零的情况也已包括在内。
+\end{proof}
+
+\paragraph{细且低费用问题的早期表述。}Asadpour、Goemans、M\k{a}dry、Oveis Gharan 和 Saberi 在作者完整版手稿中定义了 $(\alpha,s)$-细树。
+对于生成树多面体中的点 $z$，其定义要求满足所有割上的界 $|\delta_T(S)|\le\alpha z(\delta(S))$ 和费用界 $c(T)\le s c(z)$，
+其中 $\alpha\ge1$。该手稿中的猜想~6.1 问，能否取绝对常数为参数，
+对每个可行的 Held--Karp 解都在多项式时间内构造出这样的树~\cite[作者完整版手稿，定义~4.1 和猜想~6.1]{AsadpourEtAl2017}。
+
+在该文的有向度量设定下，对于 $n\ge2$ 个顶点上的有理数据，令 $h$ 为一个可行的 Held--Karp 向量，并采用它的归一化对称化向量
+\[
+ z_{\{u,v\}}=\frac{n-1}{n}(h_{uv}+h_{vu})
+\]
+这一公式见完整版手稿的式~(3.5)。该稿引理~3.1 证明中的可行性计算表明，$z$ 属于相应的生成树多面体~\cite[作者完整版手稿，式~(3.5) 及引理~3.1 的证明]{AsadpourEtAl2017}。
+特别地，由流量平衡及割约束得
+\[
+ z(\delta(S))=\frac{2(n-1)}n h(\delta^+(S))
+       \ge\frac{2(n-1)}n\ge1.
+\]
+对支撑集中的每对端点 $p=\{u,v\}$，置 $d_p=\min\{c_{uv},c_{vu}\}$，
+即取两个方向中较小的费用。由此导出的分数费用满足
+\[
+ c(z)=\sum_p d_pz_p\le\frac{n-1}{n}\sum_a c_a h_a.
+\]
+在推论~\ref{cor:ta-fractional-rounding} 中取 $x=z$，费用取为 $d_p$。
+对树与分数点采用同一费用函数，推论给出 $c(T)\le24B c(z)$ 以及所需的全部割上的界。于是，
+在无向支撑图上得到参数为 $(24B,24B)$ 的两个不等式，对于按有理数编码的数据还有确定性的多项式比特构造。
+所选端点对中费用较小的方向的 $h$ 值未必为正，支撑集的要求是 $z_p>0$。更一般地，
+生成树多面体中的任一有理点都满足关于割的前提条件，因为构成该点的每棵生成树都与每个非平凡割相交。
+这里并未声称对任意由实数预言机给出的输入也有上述比特复杂度保证。
+
+较早的 SODA 版本则固定一个最优 Held--Karp 解，
+并在定义~5.1 中将费用界规定为 $c(T)\le s\,OPT_{\rm HK}$。该版本的定理~6.1 是回路增广定理，
+与完整版手稿中的猜想不同~\cite[定义~5.1 和定理~6.1]{AsadpourEtAl2010}。Svensson、Tarnawski 和 V\'egh 已独立证明了 ATSP 存在常数因子近似，Traub 和 Vygen 又改进了这一结果~\cite{SvenssonTarnawskiVegh2020,TraubVygen2022}。
+这里证明的推论涉及其背后的同时舍入问题，对于近似比的量级不提出新的断言。

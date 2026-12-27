@@ -1,0 +1,167 @@
+\section{精确有理补足与带证书的赋号}
+\label{sec:signing}
+
+
+附录~\ref{app:signing} 中证明的确定性赋号定理对输入有精确的前提要求。
+给定显式列出的有理列向量 $v_1,\ldots,v_M\in(\Q+i\Q)^d$，
+若满足 $\sum_i v_iv_i^*=I$，
+算法就能在关于输入的二进制总长度的多项式时间内返回符号 $\sigma_i\in\{-1,1\}$，使
+\begin{equation}
+ \left\|\sum_i\sigma_i v_iv_i^*\right\|_{\op}
+       \le40\sqrt{\Delta},\qquad
+       \Delta=\max_i\|v_i\|^2,
+ \label{eq:ta-signing-input}
+\end{equation}
+这就是\Cref{thm:rational-signing}，
+它是 Ezeunala 和 Jiang 的方法~\cite{EzeunalaJiang2026} 的定量形式。
+实有理列向量是其特例。我们先建立一个初等的精确分解，再证明此处所需的转移结论，
+其中包括把矩阵补足为单位矩阵以及用有理证书确认赋号成功。
+
+\begin{lemma}[有理半正定分解]
+\label{lem:rational-psd}
+每个有理 Hermitian 半正定矩阵 $A$ 都可以用多项式次比特运算精确地写成
+\[
+                         A=\sum_{j=1}^M v_jv_j^*,
+ \qquad v_j\in\Q(\mathrm i)^n,
+\]
+其中 $M$ 及各列的编码总长度都以 $A$ 的编码长度的多项式为界。若 $A$ 是实矩阵，则各列可取为实向量。对 $A=0$，可取空和。
+\end{lemma}
+
+\begin{proof}
+若半正定矩阵的所有对角元均为零，则它是零矩阵，因为由其二阶主子式有 $|a_{ij}|^2\le a_{ii}a_{jj}$。
+否则将一个正对角元置换到第一个位置，写成
+\[
+ A=\begin{pmatrix}d&b^*\\ b&C\end{pmatrix}
+  =d\begin{pmatrix}1\\b/d\end{pmatrix}
+       \begin{pmatrix}1\\b/d\end{pmatrix}^{\!*}
+       +\begin{pmatrix}0&0\\0&C-bb^*/d\end{pmatrix}.
+\]
+这里 $d$ 是正有理数，且 Schur 补半正定。只须在 $A$ 的二次型中代入 $(-b^*x/d,x)$ 即可看出后一点。
+重复此过程就得到有理的选主元 $LDL^*$ 分解，或者等价地得到 $A=\sum_j d_j u_ju_j^*$，
+其中 $d_j$ 为正有理数，$u_j$ 为实部和虚部均有理的复向量。
+
+消元过程中的所有元素的编码长度都有多项式界。为直接看出这一点，先用一个正整数 $q$ 消去输入中的所有分母。
+所得高斯整数矩阵的元素的比特数为多项式量级。由行列式展开式，每个子式的比特数也都有多项式界。无论按何种次序选择主元，
+主元和消元系数都可由这些子式的比值给出，其中主元还要计入因子 $q$。主元至多有 $n$ 个，因此有理消元的比特时间为多项式量级。
+
+对于主元 $d=a/b>0$，其中 $a,b$ 是正整数，作展开 $ab=\sum_k c_k4^k$，
+其中 $c_k\in\{0,1,2,3\}$。于是
+\[
+                 d=\sum_k c_k\left(\frac{2^k}{b}\right)^2.
+\]
+将 $d u u^*$ 替换为若干个外积之和，每次取 $c_k$ 份向量 $(2^k/b)u$ 与自身的外积，
+对每个 $k$ 都这样做。副本数和它们的比特长度都以 $a,b,u$ 的比特长度的多项式为界。
+由此证明了包括实数情形在内的全部断言。
+\end{proof}
+
+
+\begin{lemma}[叠置标架的赋号及其核验]
+\label{lem:ta-signing}
+设 $X$ 以及由若干棵树构成的并 $B$（树的棵数为 $q$）如\Cref{prop:ta-extraction} 所述，
+保留的树的棵数满足 $r/2\le q\le r$，并设 $z_e$ 为\Cref{lem:ta-frame} 中的标架。置
+\begin{equation}
+                   w_e=(X^{-1/2}b_e,z_e)\qquad(e\in B).
+ \label{eq:ta-stacked}
+\end{equation}
+存在绝对常数 $C_s$，使得一个确定性多项式时间过程能找到满足下式的 $A\subseteq B$，即
+\begin{equation}
+ \left\|\sum_{e\in A}w_ew_e^T
+                    -\frac12\sum_{e\in B}w_ew_e^T\right\|_{\op}
+                          \le C_s r^{-1/8}.
+ \label{eq:ta-half-frame}
+\end{equation}
+用精确的多项式时间有理半正定性检验可以验证输出。
+\end{lemma}
+
+\begin{proof}
+在\Cref{eq:ta-stacked} 中，第一块用 $\one^\perp$ 上的标准正交坐标表示，
+具体选用哪一组正交基无关紧要。由于 $L_B\preceq L_H\preceq X$，这一块的外积之和至多为 $I$，
+而第二块的外积之和等于 $I$。于是由分块 Cauchy--Schwarz 不等式得到
+\begin{equation}
+                 \sum_{e\in B}w_ew_e^T\preceq2I.
+ \label{eq:ta-subisotropic}
+\end{equation}
+按所选取的截断值，每个向量的范数平方都不超过 $r^{-1/4}+(1+4/r)/q\le5r^{-1/4}$。
+
+记 $n=|V(H)|$、$m=|E(H)|$ 和 $P=n+m+2$，与\Cref{lem:ta-bits} 中相同。
+中心化的正定矩阵 $X$ 的元素是比特数为多项式量级的有理数，其最小特征值至少为 $P^{-3}$，范数至多为 $6m$。
+与\Cref{lem:ta-frame} 的证明一样，利用消元、平方根近似和求解方程组，
+可以把这一块的白化计算到任意指定的多项式位数。具体地说，在上面采用的有理坐标下，
+写成 $X=CA_XC^T$ 及 $b_e=Cc_e$。于是 $c_e^TA_X^{-1}c_f=b_e^TX^{-1}b_f$，
+所以对 $A_X$ 作白化得到的 Gram 矩阵与上面所列的那一块的 Gram 矩阵相同，
+所得向量与该块中的向量只相差一个正交变换。$A_X$ 的最小特征值至少为 $P^{-3}/n$，
+因为 $(v,0)$ 的中心化投影的范数平方至少为 $\|v\|^2/n$。因此，这一计算有同样的多项式精度界。
+结合\Cref{lem:ta-frame}，计算有理列向量 $a_e$ 来近似 $w_e/2$，
+使欧氏误差不超过 $1/(1000|B|r)$。
+由于\Cref{eq:ta-subisotropic} 蕴含 $\|w_e/2\|\le1$，由外积恒等式
+\[
+ aa^T-vv^T=(a-v)a^T+v(a-v)^T
+\]
+可知
+\begin{equation}
+ \sum_{e\in B}\|a_ea_e^T-w_ew_e^T/4\|_{\op}
+       \le\frac1{100r},\qquad
+ \Sigma:=\sum_{e\in B}a_ea_e^T\preceq\frac34I.
+ \label{eq:ta-approximate-data}
+\end{equation}
+同一估计也控制每个带符号的和，无须知道具体的符号。此外，$\|a_e\|^2\le3r^{-1/4}$。
+
+对有理半正定余项应用\Cref{lem:rational-psd}，这里的余项为 $I-\Sigma$。
+这样就得到一组实有理列向量 $v_1,\ldots,v_J$，它们的个数和比特数均有多项式界，并且满足
+\begin{equation}
+                      VV^T=\sum_{j=1}^Jv_jv_j^T=I-\Sigma,
+                         \qquad V=[v_1\ \cdots\ v_J].
+ \label{eq:ta-padding-factor}
+\end{equation}
+特别地，$\|V\|_{\op}\le1$，且对每一列均有 $\|v_j\|\le1$。增加 $J$ 个坐标，
+在这些坐标上补零以扩充数据列。置 $N=2r$。对每个 $j$，添加 $N^2$ 列
+\begin{equation}
+                 p_{j,k}=\frac1N(v_j,\tau_{j,k}f_j),
+       \qquad 1\le k\le N^2,
+ \label{eq:ta-padding-columns}
+\end{equation}
+其中 $f_j$ 是新增坐标中的第 $j$ 个坐标向量，诸 $\tau_{j,k}$ 中恰有一半等于 $1$，
+另一半等于 $-1$。由于 $N$ 是偶数，奇偶性要求得到满足。这些列的无符号外积之和为
+\[
+ \sum_{j,k}p_{j,k}p_{j,k}^T
+       =\begin{pmatrix}I-\Sigma&0\\0&I_J\end{pmatrix}.
+\]
+它与扩充后数据列的外积之和相加，恰好得到单位矩阵。每个补足向量的范数平方至多为 $2/N^2$，
+因而整个有理向量系的最大范数平方 $\Delta$ 满足 $\Delta\le3r^{-1/4}$。
+显式列出的列数 $|B|+JN^2$ 及各列的二进制长度均为多项式量级，因为 $r\le m$。
+
+应用\Cref{eq:ta-signing-input}。用 $S$ 表示扩充后带符号的矩阵，
+并将输出的符号 $\sigma_{j,k}$ 与构造时固定的符号 $\tau_{j,k}$ 区分开来。该矩阵右下角的主块为
+\[
+ D_0=\diag\left(N^{-2}\sum_k\sigma_{1,k},\ldots,
+                         N^{-2}\sum_k\sigma_{J,k}\right).
+\]
+补足向量对其左上角主块的贡献恰为
+\begin{equation}
+                              VD_0V^T.
+ \label{eq:ta-padding-removal}
+\end{equation}
+若 $\|S\|\le T$，则 $\|D_0\|\le T$，且 $\|VD_0V^T\|\le T$。从完整的左上角块中减去后一个矩阵，得到
+\begin{equation}
+                    \left\|\sum_{e\in B}\sigma_ea_ea_e^T\right\|
+                                \le2T.
+ \label{eq:ta-data-signing}
+\end{equation}
+对于带符号的非对角块，无须作任何断言。
+
+为得到完全有理的证书，通过比较平方选取二进有理数 $d_0$，
+使 $\sqrt\Delta\le d_0\le2\sqrt\Delta$，并置 $T=2^{15}d_0$。
+用有理消元精确检验 $TI-S\succeq0$ 和 $TI+S\succeq0$。由于 $40<2^{15}$，
+赋号定理保证这两项检验都能通过。经验证的输出满足\Cref{eq:ta-data-signing} 和 $T\le2^{16}\sqrt\Delta$。
+
+返回数据列中赋正号的指标集 $A=\{e:\sigma_e=1\}$。
+由\Cref{eq:ta-approximate-data,eq:ta-data-signing}，
+相应的外积之和减去全部数据列所对应的外积之和的一半后，范数满足
+\[
+ \frac12\left\|\sum_e\sigma_e w_ew_e^T\right\|
+       \le4T+\frac2{100r}
+       \le2^{20}r^{-1/8}.
+\]
+故可取 $C_s=2^{20}$。有理半正定性检验的代价为多项式量级，并且能同时验证所有需要的矩阵估计。
+赋号算法以及上面的全部数值计算过程都有预先指定的多项式精度界和迭代次数界。这就证明了确定性多项式比特复杂度。
+\end{proof}
