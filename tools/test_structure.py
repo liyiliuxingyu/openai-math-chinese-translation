@@ -1868,6 +1868,46 @@ class Hypercube(unittest.TestCase):
             check("regime-table.tex", a, b.replace("&", ""))
 
 
+class ConstructiveThinTree(unittest.TestCase):
+    @staticmethod
+    def check(a, b):
+        from structure import constructive_tree_words, thin_tree_paper
+        thin_tree_paper("fig.tex", a, b, constructive_tree_words)
+
+    def test_profile_metric(self):
+        a = (r"\begin{tikzpicture}\node at (3,4) {move outward\\[2pt]length $R-\rho$};"
+             r"\draw (point) -- (opposite);\end{tikzpicture}")
+        b = a.replace("move outward", "向外移动").replace("length", "长度")
+        self.check(a, b)
+        for old, new in (("向外", "向内"), ("R-", "R+"), ("opposite", "center")):
+            with self.assertRaises(ValueError):
+                self.check(a, b.replace(old, new))
+
+    def test_quantified_tree(self):
+        a = r"\[v\le\ell(T)\ \text{for all spanning trees }T.\]"
+        b = a.replace("for all spanning trees", "对所有生成树")
+        self.check(a, b)
+        for old, new in (("所有", "某棵"), ("le", "ge"), ("(T)", "(S)")):
+            with self.assertRaises(ValueError):
+                self.check(a, b.replace(old, new))
+
+    def test_edition_locator(self):
+        a = r"See \cite[author full manuscript, Definition~4.1 and Conjecture~6.1]{AsadpourEtAl2017}."
+        b = r"见文献~\cite[作者完整版手稿，定义~4.1 和猜想~6.1]{AsadpourEtAl2017}。"
+        self.check(a, b)
+        for old, new in (("手稿", "摘要"), ("6.1", "6.2"), ("2017", "2010")):
+            with self.assertRaises(ValueError):
+                self.check(a, b.replace(old, new))
+
+    def test_multiplicity(self):
+        a = r"\[r/4\le r'\le r/2,\quad H'\text{ contains }r'\text{ disjoint spanning trees}\]"
+        b = a.replace(" contains ", " 包含 ").replace(" disjoint spanning trees", " 棵边不交生成树")
+        self.check(a, b)
+        for old, new in (("边不交", "点不交"), ("r/4", "r/5"), ("H'", "H")):
+            with self.assertRaises(ValueError):
+                self.check(a, b.replace(old, new))
+
+
 class StrongThinTree(unittest.TestCase):
     def test_derivative_comparison(self):
         from structure import thin_tree_paper as check

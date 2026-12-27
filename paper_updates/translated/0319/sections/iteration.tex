@@ -1,0 +1,121 @@
+\section{保持填充的稀疏化与最终的树}
+\label{sec:iteration}
+
+
+\begin{lemma}[单步稀疏化]
+\label{lem:ta-sparsification}
+对一切充分大的整数 $r$，给定一个显式表示的图 $H$，其中含有 $r$ 棵边不交生成树，
+则可以构造一个子图 $H'=(V(H),A)$ 和一个整数 $r'$，使得
+\begin{align}
+ &r/4\le r'\le r/2,\qquad H'\text{ 包含 }r'\text{ 棵边不交生成树},
+          \label{eq:ta-packing-halving}\\
+ &|\delta_{H'}(S)|\le a_r|\delta_H(S)|\quad\text{对任意割},
+       \qquad a_r=\tfrac12+3C_s r^{-1/8},
+          \label{eq:ta-cut-halving}\\
+ &\frac{a_r}{r'/r}\le1+C_1r^{-1/16}
+          \label{eq:ta-ratio-loss}
+\end{align}
+其中 $C_1$ 是绝对常数。该构造是确定性的，只需多项式次比特运算，并具有\Cref{lem:ta-signing} 中的证书。
+\end{lemma}
+
+\begin{proof}
+应用\Cref{prop:ta-extraction} 并舍去多余的树，得到并图 $B$，它由 $q$ 棵树组成，
+且 $(1-Ar^{-1/16})r\le q\le r$。增大截断值使 $q\ge r/2$，
+再应用\Cref{lem:ta-frame,lem:ta-signing}。
+置 $\epsilon_r=C_s r^{-1/8}$。由\Cref{eq:ta-half-frame} 的两个主块得到
+\begin{equation}
+ L_A\preceq\tfrac12L_B+\epsilon_rX
+      \preceq\tfrac12L_H+\epsilon_rX,
+       \qquad \sum_{e\in A}z_ez_e^T\succeq(\tfrac12-\epsilon_r)I.
+ \label{eq:ta-two-blocks}
+\end{equation}
+对中心化的割示性向量 $x$，有 $xx^T\in\mathcal N$。
+由\Cref{eq:ta-K}，$x^TXx\le3x^TL_Hx$。在第一个不等式两端对 $x$ 计算二次型，
+即证得\Cref{eq:ta-cut-halving}。
+
+为考察填充，固定一个由 $d$ 个部分组成的划分。令 $W$ 为端点位于同一部分中的所有边所对应的 $z_e$ 张成的空间，
+令 $\Pi$ 为到 $W^\perp$ 上的正交投影。
+由\Cref{lem:ta-frame} 的保秩性得 $\dim W\le\sum_{P\in\mathcal P}(|P|-1)=n-d$，
+因而 $\rank\Pi\ge d-1$。对\Cref{eq:ta-two-blocks} 的第二个不等式作投影后取迹，
+再用\Cref{eq:ta-frame}，得到
+\[
+ (\tfrac12-\epsilon_r)(d-1)
+       \le\sum_{e\in E_A(\mathcal P)}\|\Pi z_e\|^2
+       \le |E_A(\mathcal P)|\frac{1+4/r}{q}.
+\]
+因此，整数填充判据保证至少有
+\begin{equation}
+                     \left\lfloor
+                       \frac{q(1/2-\epsilon_r)}{1+4/r}
+                     \right\rfloor
+ \label{eq:ta-projected-packing}
+\end{equation}
+棵边不交生成树包含在 $H'$ 中。结合构造性的图拟阵并算法，用二分搜索计算该图的最大填充数，
+将结果截断在 $\lfloor r/2\rfloor$ 处，记为 $r'$。
+由于\Cref{eq:ta-projected-packing} 中的下界本来就至多为 $\lfloor r/2\rfloor$，
+截断不会削弱这项保证。因此
+\[
+ \frac{r'}r\ge\frac12(1-C_2r^{-1/16})
+\]
+其中绝对常数 $C_2$ 吸收了向下取整的损失 $1/r$、提取损失和 $\epsilon_r$。
+取充分大的绝对截断值即得\Cref{eq:ta-packing-halving}。
+用 $a_r=\tfrac12(1+6\epsilon_r)$ 除以这一下界并增大绝对常数，
+即证得\Cref{eq:ta-ratio-loss}。
+\end{proof}
+
+\begin{proof}[显式图情形下\Cref{thm:tt-algorithm} 的证明]先设 $n\ge2$。
+置 $r_{\mathrm{init}}=\max\{1,\lfloor k/2\rfloor\}$。
+对一个由 $d\ge2$ 个部分组成的划分，将各部分由 $k$-边连通性得到的界相加，
+得 $|E_G(\mathcal P)|\ge kd/2$。因此，
+由\Cref{eq:ta-integer-packing} 可得 $\lfloor k/2\rfloor$ 棵树，
+而在 $k=1$ 时由连通性可得一棵树。构造这一初始填充。注意 $r_{\mathrm{init}}\ge k/3$。
+
+从 $H_0=G$ 和 $r_0=r_{\mathrm{init}}$ 出发，
+反复应用\Cref{lem:ta-sparsification}，条件是当前参数不小于固定的绝对截断值 $R_0$。
+用 $H_i,r_i$ 表示所得序列。终止时 $1\le r_J<R_0$，而且每个 $H_i$ 都保持连通。
+返回 $H_J$ 的任意一棵生成树。
+
+由比值估计，对每个割都有
+\begin{align*}
+ |\delta_{H_J}(S)|
+ &\le |\delta_G(S)|\prod_{i<J}a_{r_i}\\
+ &\le |\delta_G(S)|\,\frac{r_J}{r_{\mathrm{init}}}
+                           \prod_{i<J}(1+C_1r_i^{-1/16}).
+\end{align*}
+由于 $r_{i+1}\le r_i/2$，按相反的顺序考察各参数，得到
+\[
+ \sum_{i<J}r_i^{-1/16}
+       \le R_0^{-1/16}\sum_{j\ge0}2^{-j/16}.
+\]
+故乘积以某一绝对常数为界，与初始填充数无关。结合 $r_J<R_0$ 和 $r_{\mathrm{init}}\ge k/3$，
+上面的估计就蕴含\Cref{eq:ta-thin}，其中 $C$ 是某个普适常数。同一计算也包括 $J=0$ 的情形，
+此时空积为一，且 $r_{\mathrm{init}}<R_0$，任一生成树都满足要求。
+
+迭代至多进行 $J_{\max}=1+\lceil\log_2(m+1)\rceil$ 次。每次迭代都由确定性多项式时间过程组成，
+包括\Cref{thm:rational-signing} 中的有理赋号算法。上面证明的算术运算量界和精度界保证，
+所有中间结果的编码长度和总工作量都以显式输入长度的多项式为界。当 $n=1$ 时，在调用任何填充或矩阵算法之前就返回空树。
+\end{proof}
+
+\paragraph{二进制重数。}剩下的任务是把紧凑表示的多重图归约为显式图，同时避免计算量按 $k$ 的数值呈多项式增长。
+对 $n\ge2$，令 $c_{uv}$ 表示无序对 $uv$ 的二进制重数，并置
+\begin{equation}
+ c'_{uv}=\min\{c_{uv},k\},\qquad
+ a_{uv}=\left\lfloor\frac{2n^2c'_{uv}}k\right\rfloor.
+ \label{eq:ta-binary-reduction}
+\end{equation}
+每个非平凡割的 $c'$-容量仍至少为 $k$，因为或者已有一对跨割端点贡献了 $k$，或者所有跨割重数都未改变。
+舍入时每对跨割端点的损失小于一，而这样的端点对至多有 $n^2/4$ 对。因此，
+显式图 $\widetilde G$ 在重数取为 $a_{uv}$ 时满足
+\begin{equation}
+ |\delta_{\widetilde G}(S)|\ge2n^2-n^2/4\ge n^2,
+ \qquad
+ |\delta_{\widetilde G}(S)|\le\frac{2n^2}k|\delta_G(S)|.
+ \label{eq:ta-binary-cuts}
+\end{equation}
+每个重数满足 $a_{uv}\le2n^2$，又因端点对少于 $n^2/2$ 对，
+故 $|E(\widetilde G)|<n^4$。以 $n^2$ 为连通度下界应用显式算法。
+输出的树具有 $C/n^2$ 的细度（相对于 $\widetilde G$ 而言），因而相对于原图是 $2C/k$-细的，
+见\Cref{eq:ta-binary-cuts}。尽管临时的缩放可能使 $a_{uv}>c_{uv}$，但对于任一对端点，
+一棵树至多使用连接它们的一条平行边。每对选中的端点都满足 $c_{uv}>0$，
+故相应的树边都能映到一条真正的原图边。\Cref{eq:ta-binary-reduction} 中的全部算术运算量都是 $\log k$、重数编码长度和 $n$ 的多项式。
+主算法采用新参数 $n^2$。将普适常数乘以二，就完成了二进制模型下\Cref{thm:tt-algorithm} 的证明。

@@ -1,0 +1,94 @@
+\section{保秩的归一化标架}
+\label{sec:normalization}
+
+
+捷径矩阵控制有效电阻。第二组向量将生成树填充编码进去，从而使赋号能同时保持这两种性质。
+归一化采用研究径向各向同性位置的对数行列式变分法~\cite[第~2.2 节]{Barthe1998}。
+我们直接证明使用正权重的近似形式及其比特数界，因而无须假设最优值能达到。
+
+\Needspace{4\baselineskip} \begin{lemma}[可计算的归一化标架]
+\label{lem:ta-frame}
+设 $B$ 是 $q$ 棵边不交生成树的并，其中 $r/2\le q\le r$ 且 $r$ 大于某个绝对常数。
+存在向量 $z_e\in\R^{n-1}$，它们由忠实表示原关联关系的约化关联列向量经同一个可逆线性映射再分别作正数倍伸缩得到，
+并满足
+\begin{equation}
+ \sum_{e\in B}z_ez_e^T=I,\qquad
+                  \|z_e\|^2\le\frac{1+4/r}{q}.
+ \label{eq:ta-frame}
+\end{equation}
+可以算出它们的有理近似，使欧氏误差不超过 $2^{-b}$，所需时间是 $n+|B|+r+b$ 的多项式。要精确指定这些向量，
+可先给出比特数为多项式量级的正有理边权，再作白化。特别地，每个子集的秩都恰好等于其原来的关联秩。
+\end{lemma}
+
+\begin{proof}
+删去关联矩阵的一行，记所得列向量为 $c_e$。置 $M=|B|=q(n-1)$，并考虑
+\begin{equation}
+ N(d)=\sum_{e\in B}\exp(d_e)c_ec_e^T,\qquad
+ f(d)=\log\det N(d)-\frac1q\sum_{e\in B}d_e.
+ \label{eq:ta-logdet}
+\end{equation}
+由 Cauchy--Binet 公式，$\det N(d)=\sum_T\exp(\sum_{e\in T}d_e)$，
+其中 $T$ 遍历 $B$ 的所有生成树。这是因为树的约化关联矩阵的行列式的绝对值为一，而其他最大阶子式都为零。
+保留给定的 $q$ 棵边不交树，再用算术平均与几何平均不等式，得到
+\[
+ \det N(d)\ge q\exp\left(\frac1q\sum_{e\in B}d_e\right),
+               \qquad f(d)\ge\log q.
+\]
+又有 $f(0)\le(n-1)\log(2M)$，故初值与下确界之差不超过 $n\log(2M)$。求导得
+\begin{equation}
+ \partial_e f(d)=\exp(d_e)c_e^TN(d)^{-1}c_e-\frac1q.
+ \label{eq:ta-gradient}
+\end{equation}
+Hessian 矩阵是树的示性向量在概率与 $\exp(\sum_{e\in T}d_e)$ 成正比的分布下的协方差矩阵。
+因此它是半正定的，且算子范数至多为 $M$，
+因为这些示性向量的范数平方为 $n-1\le M$。\Cref{eq:ta-gradient} 中的每个杠杆值都属于 $[0,1]$，
+因而 $\|\nabla f\|\le\sqrt M$。
+
+从 $d=0$ 开始。每一步计算一个有理的梯度估计 $v$，使 $\|v-\nabla f(d)\|\le1/(10r^2)$。
+若 $\|v\|\le2/r^2$ 就停止，否则更新 $d\leftarrow d-v/(2(M+1))$。
+对有理数取平方就能完成范数的比较。利用 Hessian 矩阵的界得到
+\[
+ f(d-\alpha v)\le f(d)-\alpha\nabla f(d)\cdot v
+                         +\tfrac12M\alpha^2\|v\|^2,
+                       \qquad \alpha=\frac1{2(M+1)}.
+\]
+在未停止的步骤中，梯度误差至多为 $\|v\|/20$，
+故下降量至少为 $\alpha\|v\|^2/2\ge2\alpha/r^4$。由初值与下确界之差的界可知，
+这样的步骤至多有 $O((M+1)r^4 n\log(2M))$ 步。终止时有
+\begin{equation}
+                       \|\nabla f(d)\|\le3/r^2.
+ \label{eq:ta-gradient-stop}
+\end{equation}
+
+下面具体说明这一下降过程的精度保证。迭代次数的上界预先给定，每一步中每个坐标的改变量至多为二。因此 $|d_e|\le B_0$，
+其中 $B_0$ 是一个已知的关于 $n+M+r$ 的多项式。在这整个长方体上，有
+\[
+ e^{-B_0}N(0)\preceq N(d)\preceq e^{B_0}N(0).
+\]
+矩阵 $N(0)$ 正定，范数至多为 $2M$，且行列式为正整数。因此其最小特征值至少为 $(2M)^{-(n-2)}$。
+对 $N(d)$ 的范数及逆矩阵范数所得上界的对数均为多项式量级。故将指数函数计算到多项式位，
+构造 $N(d)$ 的有理近似并求解有理线性方程组，
+就可以用多项式次比特运算把\Cref{eq:ta-gradient} 算到所要求的精度。例如，一旦近似足够好，
+恒等式 $\widetilde N^{-1}-N^{-1}=\widetilde N^{-1}(N-\widetilde N)N^{-1}$ 就能控制逆矩阵的误差，
+这里只须 $\|\widetilde N-N\|\le\lambda_{\min}(N)/2$。
+可将梯度估计舍入到一个固定的二进网格上，取步长 $2^{-b_0}$ 足够小以满足所述误差要求。
+于是从零出发的每个迭代点都在网格 $[2(M+1)2^{b_0}]^{-1}\mathbb Z^M$ 上。由此，
+预先给定的迭代次数界和大小界就保证每个 $d_e$ 都是比特数为多项式量级的有理数。
+
+在终止时的 $d$ 处，选取正有理权重 $a_e$，使 $|a_e/\exp(d_e)-1|\le1/(100r^2)$，
+并置 $N_a=\sum_e a_ec_ec_e^T$。计算其有理对角消元分解 $N_a=L D_aL^T$，
+其中 $D_a$ 是正对角矩阵。置 $F=D_a^{-1/2}L^{-1}$，定义 $z_e=\sqrt{a_e}Fc_e$。
+于是 $FN_aF^T=I$。由 $N_a$ 的相对矩阵界及\Cref{eq:ta-gradient-stop} 得
+\[
+ \|z_e\|^2
+ \le\frac{1+1/(100r^2)}{1-1/(100r^2)}
+                          \left(\frac1q+\frac3{r^2}\right)
+ \le\frac1q+\frac4{r^2}\le\frac{1+4/r}{q}.
+\]
+这些向量的外积之和恰好为 $I$。所有 $a_e$ 都严格为正，且 $F$ 可逆，从而证明了保秩性。
+
+为得到所述近似，对正定矩阵 $N_a$ 作精确的有理对角消元，然后近似计算各主元的正平方根。由前面的谱界，
+或由有理主子矩阵的行列式界，可知每个主元及其倒数的对数都有多项式界。因此，求解三角方程组和计算标量平方根，
+只需多项式位保护数字和多项式计算量，就能将 $F$ 及所有 $z_e$ 近似到精度 $2^{-b}$。
+这些近似针对的是刚才定义的同一个精确标架。舍入并不重新定义标架各子集的秩。
+\end{proof}
