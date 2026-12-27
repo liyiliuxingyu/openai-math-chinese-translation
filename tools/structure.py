@@ -2555,6 +2555,78 @@ def chromatic_paper(name, src, tr):
     return source
 
 
+def ramsey5_words(s):
+    """0313. Keep the original symbols in predicates, diagram nodes and citations."""
+    for en, zh in (
+        (r"\hbox{ and }", r"\hbox{ 且 }"),
+        (r"\text{each slot domain}", r"\text{每个槽位的取值域}"),
+        (r"\text{ an earlier expensive position}", r"\text{ 是先前的高代价位置}"),
+        (r"\text{open bands}", r"\text{开带}"),
+        (r"\text{integer bands}", r"\text{整数带}"),
+        (r"\text{and}", r"\text{且}"),
+        (r"\text{ good}", r"\text{ 均为好点}"),
+        (r"\text{test is produced}", r"\text{生成了检验}"),
+        (r"\text{prior data}", r"\text{先前数据}"),
+        (r"\text{ready}", r"\text{已就绪}"),
+        (r"\text{nonzero projective restrictions with at least \(l\) lifts in \(U_T\)}",
+         r"\text{至少有 \(l\) 个提升属于 \(U_T\) 的非零射影限制}"),
+        (r"\text{fewer than }", r"\text{有不足 }"),
+        (r"\text{ of the sampled restrictions annihilate }x", r"\text{ 个抽到的限制在 }x\text{ 处取零}"),
+        (r"\text{batch }r\text{ has no point of }", r"\text{第 }r\text{ 批未命中 }"),
+        (r"\hbox{outside at most }", r"\hbox{除至多 }"),
+        (r"\hbox{ ambient points}", r"\hbox{ 个环境空间中的点外}"),
+        (r"\text{ typical}", r"\text{ 为典型超平面}"),
+        (r"\text{ is outside-own empty}", r"\text{ 在自身集外没有样本点}"),
+    ):
+        s = s.replace(en, zh)
+
+    def locator(m):
+        t = re.sub(r"Section~([0-9.]+)", r"第~\1 节", m[1])
+        for en, zh in (("Theorem", "定理"), ("Lemma", "引理"),
+                       ("Claim", "断言"), (" and ", " 和 ")):
+            t = t.replace(en, zh)
+        return r"\cite[" + t + "]"
+
+    s = re.sub(r"\\cite\[([^]]+)\]", locator, s)
+    if r"\begin{tikzpicture}" in s:
+        for en, zh in (
+            (r"Pivot window\\inherited $(U_A,U_B)$\\construct $U_A',U_B'$",
+             r"枢轴窗口\\继承 $(U_A,U_B)$\\构造 $U_A',U_B'$"),
+            (r"Earlier windows\\inherit $(U_A',U_B)$", r"较早的窗口\\继承 $(U_A',U_B)$"),
+            (r"Later windows\\inherit $(U_A,U_B')$", r"较晚的窗口\\继承 $(U_A,U_B')$"),
+            (r"Pivot middle targets\\must lie in $U_A'\times U_B'$",
+             r"枢轴窗口的中段目标\\必须落在 $U_A'\times U_B'$ 中"),
+        ):
+            s = s.replace(en, zh)
+    return s
+
+
+def ramsey5_paper(name, src, tr):
+    """0313. Check predicates, citation locators and the window diagram in reading order."""
+    from limit_cycles import events
+    a = source = ramsey5_words(src)
+    b = tr
+    if name == "paper.tex":
+        def abstract(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+        a, b = abstract(a), abstract(b)
+    for pat in (TIKZ, re.compile(r"\\begin\{tabular\}.*?\\end\{tabular\}", re.S)):
+        if [tokens(v) for v in pat.findall(a)] != [tokens(v) for v in pat.findall(b)]:
+            raise ValueError("Ramsey5 diagram or table differs")
+    first, second = paragraphs(a), paragraphs(b)
+    if [events(t) for t in first] != [events(t) for t in second]:
+        raise ValueError("Ramsey5 formula or reference sequence differs")
+    for mark in (r"\item", r"\emph{", r"\caption{", r"\section{", r"\subsection{",
+                 r"\noindent", r"\textbf{", r"\footnote{", r"\paragraph{"):
+        if [t.count(mark) for t in first] != [t.count(mark) for t in second]:
+            raise ValueError("Ramsey5 prose structure differs")
+    for pat in (r"\\(?:text|hbox)\{[^{}]*\}", r"\\input\{[^{}]*\}", r"\\cite\[[^]]+\]",
+                r"\\(?:begin|end)\{(?:lemma|proposition|theorem|corollary|proof|quote|figure|remark)\}"):
+        if [re.findall(pat, t) for t in first] != [re.findall(pat, t) for t in second]:
+            raise ValueError("Ramsey5 predicate, environment or input differs")
+    return source
+
+
 def hd_words(s):
     """0308. Bind Chinese predicates, citation locators, and diagram annotations."""
     words = {
@@ -4419,6 +4491,12 @@ def compare(original, translated, *, pending=()):
                 and name not in ("paper.bbl", "references.tex")):
             try:
                 a = chromatic_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if ({"flags-entropy.tex", "predictor-score.tex", "compression-tree.tex"} <= en
+                and name not in ("paper.bbl", "references.tex")):
+            try:
+                a = ramsey5_paper(name, a, b)
             except ValueError as exc:
                 errors.append([name, str(exc)])
         if ({"sections/sparse-cones.tex", "sections/secants.tex", "figures/motion-partition.tex"} <= en

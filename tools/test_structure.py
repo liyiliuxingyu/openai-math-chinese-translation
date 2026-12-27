@@ -1736,6 +1736,43 @@ class ChromaticPositivity(unittest.TestCase):
                 check("sections/05-triangle.tex", a, b.replace(old, new))
 
 
+class Ramsey5(unittest.TestCase):
+    def test_point_set(self):
+        from structure import ramsey5_paper as check
+        a = r"\[z_x\ge .8z/q\quad\hbox{outside at most }Cq^{d+1}/z\hbox{ ambient points}\]"
+        b = r"\[z_x\ge .8z/q\quad\hbox{除至多 }Cq^{d+1}/z\hbox{ 个环境空间中的点外}\]"
+        check("predictor-score.tex", a, b)
+        for old, new in (("至多", "至少"), ("d+1", "d-1"), (".8", ".9")):
+            with self.assertRaises(ValueError):
+                check("predictor-score.tex", a, b.replace(old, new))
+
+    def test_lifts(self):
+        from structure import ramsey5_paper as check
+        a = r"\[\text{nonzero projective restrictions with at least \(l\) lifts in \(U_T\)}\]"
+        b = r"\[\text{至少有 \(l\) 个提升属于 \(U_T\) 的非零射影限制}\]"
+        check("predictor-setup.tex", a, b)
+        for old, new in (("至少", "至多"), ("U_T", "U_S")):
+            with self.assertRaises(ValueError):
+                check("predictor-setup.tex", a, b.replace(old, new))
+
+    def test_locator(self):
+        from structure import ramsey5_paper as check
+        a = r"\cite[Theorem~2.1 and Lemma~2.2]{A}"
+        b = r"\cite[定理~2.1 和 引理~2.2]{A}"
+        check("introduction.tex", a, b)
+        with self.assertRaises(ValueError):
+            check("introduction.tex", a, b.replace("2.1", "2.2"))
+
+    def test_pivot(self):
+        from structure import ramsey5_paper as check
+        a = r"\begin{tikzpicture}\node at (3.7,-2) {Later windows\\inherit $(U_A,U_B')$};\end{tikzpicture}"
+        b = a.replace(r"Later windows\\inherit", r"较晚的窗口\\继承")
+        check("compression-tree.tex", a, b)
+        for old, new in (("U_B'", "U_B"), ("较晚", "较早"), ("3.7", "-3.7")):
+            with self.assertRaises(ValueError):
+                check("compression-tree.tex", a, b.replace(old, new))
+
+
 class HigherDistances(unittest.TestCase):
     def test_motion_bound(self):
         from structure import hd_paper as check

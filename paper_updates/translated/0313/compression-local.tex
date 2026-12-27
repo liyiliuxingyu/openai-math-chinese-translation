@@ -1,0 +1,392 @@
+\section{一致元组的压缩准备}
+\label{sec:compression-local}
+
+我们的目标是用平均每个旗标约 $4\log q$ 个信息单位对长一致元组编码。
+引理~\ref{lem:stream-entropy} 表明，
+从流中选出的元组还需要每个旗标额外 $\eta\log\log q$ 个信息单位。本节为一步压缩作准备。
+两次扫描给出小的联合取值域，揭示少量信息使代表旗标与大多数目标近乎独立，低冲突对的几何性质又把问题化归到两个端点的支集上。
+
+在本节和下一节中，固定 $0<\eta<1/10$ 并令
+\[
+ \beta=\eta/10^7,\qquad \sigma=\log q,\qquad
+ k=\lfloor q\sigma^{1+\eta}\rfloor.
+\]
+ 所有断言都是对充分大的素数 $q$ 而言的，阈值可依赖于 $\eta$。
+一个阶段开始时有一个一致元组 $F=(F_i)_{i=1}^{\ell}$，其长度 $\ell=\Theta(k)$ 是确定的，
+次序为流中的次序，或者是整体反序并交换端点后的次序。其底层流的边缘分布相对于独立同分布的流的分布具有以常数为上界的密度，
+且引理~\ref{lem:rectangles} 的矩形占用数事件几乎必然成立。常数可以依赖于阶段，
+但阶段数将只依赖于 $\eta$。
+
+离散的上下文 $\mathsf C$ 为元组中的每个位置指定一个解码器已知的旗标集合，包含该位置的实际取值。
+确定性参数 $\Lambda,\Delta\ge0$ 满足
+\begin{equation}\label{eq:stage-input}
+ H(\mathsf C)\le\Lambda,\qquad
+ |\text{每个槽位的取值域}|\le Cq^4e^\Delta.
+\end{equation}
+ 令
+\begin{equation}\label{eq:stage-parameters}
+ D=\sigma^\beta(1+\Lambda/k+\Delta\sigma^{-\eta}),\qquad
+ K=D\sigma^{3\beta},\qquad K_*=D\sigma^{6\beta}.
+\end{equation}
+ 暂且假设
+\begin{equation}\label{eq:stage-range}
+ \sigma^\beta\le D\le\sigma^{1-\eta/2}.
+\end{equation}
+ 特别地，$K_*=o(\sigma)$ 且 $K=o(K_*)$。
+对参数 $L,R,P$ 我们采用定理~\ref{thm:predictor} 中的取法，
+从而 $L=D\sigma^{8\beta}$，$R$ 是偶数且属于 $[\sigma^\beta,2\sigma^\beta+2]$，
+并且 $P=LR$。这一步将保留元组中固定的正比例部分，并为它提供新的上下文，使熵和槽位取值域的大小都得到控制。
+命题~\ref{prop:compression-stage} 给出了定量的结论。
+
+\subsection{两次标记扫描}
+
+根据每一步的选择很少或剩余取值域大幅缩小来计数有序独立集，
+这一方法可追溯到 Alon 和 R\"odl~\cite[定理~2.1 和 引理~2.2]{AlonRodl2005}。
+下面的扫描改编自 Brada\v c~\cite[断言~2.13]{Bradac2026} 的标记论证，
+在两次高代价步骤之间冻结状态，并记录联合选择数，以备稍后的熵估计之用。
+
+\begin{lemma}[标记]
+\label{lem:marking}
+ 存在一条消息 $\Omega$，由常数大小的字母表上的掩码和 $O(q\sigma)$ 个完整的旗标组成，具有以下性质。
+给定 $(\mathsf C,\Omega)$，每个未指明的旗标都属于一个至多含 $C_1q^4$ 个旗标的已知集合，
+其中 $C_1$ 是绝对常数。而且，
+\begin{equation}\label{eq:marking-cost}
+ H(\Omega\mid\mathsf C)
+ \le O(k)+(4\sigma+\Delta+O(1))\EE h,
+\end{equation}
+ 其中 $h\le Cq\sigma$ 是已指明的旗标数。
+置 $\theta_0=(\mathsf C,\Omega)$ 和 $J_0=\log(C_1q^4)$，
+令 $F_{\rm cheap}$ 为未指明的旗标所成的元组。它的期望联合熵亏满足
+\begin{equation}\label{eq:deficit-budget}
+ \EE\bigl[(\ell-h)J_0-H_{\theta_0}(F_{\rm cheap})\bigr]
+ \le \mathcal B:=C(\Lambda+k+\Delta q\sigma).
+\end{equation}
+ 对由 $(\mathsf C,\Omega)$ 确定的未指明位置的任一子集，也有同样的界。
+\end{lemma}
+
+\begin{proof}
+ 向前扫描，只在被判为高代价的旗标处更新状态。对第二个点系统中的点 $y$，令
+\[
+ V(y)=\operatorname{span}\{b_i:a_i\perp y, i
+       \text{ 是先前的高代价位置}\}.
+\]
+ 令 $U_j^0=\{y:\dim V(y)\le j\}$，$Z_j=\{y:\dim V(y)=j\}$，
+这里的维数是向量空间维数。实际作扩充 $(a,b)$ 时，一致性蕴含 $a\perp V(b)$。
+故 $r=\dim V(b)\le4$，而且至多有 $2q^{4-r}$ 种方式选取 $a$，只要 $b$ 和 $r$ 已知。
+
+选取 $l\le r$ 使 $|Z_l|$ 最大，有并列时按固定规则处理。若
+\[
+ |\{y\in Z_l:b\subseteq V(y)\}|\ge |Z_l|/(16q).
+\]
+ 就把这个旗标判为高频型低代价旗标。计算各个点属于多少个 $l$ 维向量子空间 $V(y)$，
+可知至多有 $32q^l$ 个这样的 $b$。因此，联合计数所得的旗标数至多为 $64q^4$。若这一条件不成立，而
+\[
+ |\{y\in Z_l:a\perp y\}|\le |Z_l|/(8q).
+\]
+ 则把旗标判为低关联型低代价旗标。由引理~\ref{lem:incidence}，
+这样的 $a$ 的数目至多为 $Cq^5/|Z_l|$。可选的 $b$ 属于 $U_r^0$，
+该集合的大小至多为 $5|Z_l|$。对这两个集合应用关联混合估计，得到至多 $Cq^4$ 个旗标。事实上，
+两个集合的大小之积为 $O(q^5)$，主项和混合误差都是 $O(q^4)$。
+
+在其余情形下，把旗标判为高代价旗标并执行更新。至少有 $|Z_l|/(8q)$ 个 $Z_l$ 中的点被 $a$ 命中，
+而其中不足 $|Z_l|/(16q)$ 个点已满足 $b\subseteq V(y)$。
+因此至少有 $|Z_l|/(16q)\ge |U_l^0|/(80q)$ 个点离开 $U_l^0$。
+五个非空集合 $U_l^0$ 中的每一个都只能经历 $O(q\sigma)$ 次这样的乘性缩减。这就给出了更新次数的界。
+
+将元组反序并交换两个点系统后，执行相同的扫描。发送两次扫描中记录秩和类型的掩码，以及在至少一次扫描中为高代价的每个旗标。
+由这些数据可在每个位置重建两次扫描的状态，每个余下位置都通过了两次低代价筛选。掩码的代价为 $O(k)$，
+已指明的旗标可以使用旧上下文给出的取值域编码。这就证明了式~\eqref{eq:marking-cost}。
+
+由 $\theta_0$ 已知哪些位置未指明及其个数，且已指明的旗标都已揭示。因此
+\[
+ \EE H_{\theta_0}(F_{\rm cheap})
+ =H(F\mid\mathsf C,\Omega)\ge H(F)-H(\mathsf C,\Omega).
+\]
+ 由引理~\ref{lem:stream-entropy} 和式~\eqref{eq:marking-cost} 得
+\[
+ \EE\bigl[(\ell-h)J_0-H_{\theta_0}(F_{\rm cheap})\bigr]
+ \le C(\Lambda+k+\Delta q\sigma).
+\]
+ 代价 $4\sigma\EE h$ 与已指明位置的期望熵上限相消。熵亏非负，因为余下的取值域的大小至多为 $e^{J_0}$。
+最后，被略去坐标的熵贡献至多是这些坐标的熵上限之和，从而证明了关于子集的断言。
+\end{proof}
+
+掩码还分别给出了两个端点的有用界。对至少在一个方向上是低关联型低代价的槽位，按优先规则固定一个这样的方向，
+并令 $u=\max(\sigma,\min(4\sigma,\log|Z_l|))$。它的两个端点的支集大小分别至多为
+\begin{equation}\label{eq:reciprocal-caps}
+ A_{\max}=Ce^{5\sigma-u},\qquad B_{\max}=Ce^u.
+\end{equation}
+ 这里把参数截到给定区间时，对两个端点都用到了平凡的环境空间界 $Q_4=O(q^4)$。
+若这个槽位在两次扫描中都是高频型低代价的，正向和反向的秩分别为 $r,r'$，则其端点数上限和配对端点数上限如下。
+这里 $|B\mid A|$ 是固定第一端点时允许的第二端点数的最大值，$|A\mid B|$ 对称地定义。于是有
+\begin{equation}\label{eq:high-caps}
+ |A|\le Cq^{r'},\quad |B|\le Cq^r,\qquad
+ |B\mid A|\le2q^{4-r'},\quad |A\mid B|\le2q^{4-r}.
+\end{equation}
+ 在高秩类中我们使用 $A_{\max}=Cq^{r'}$ 和 $B_{\max}=Cq^r$。当 $r+r'\le5$ 时，
+这些界蕴含式~\eqref{eq:reciprocal-caps}，其中 $u=r\sigma$。秩为零时不可能是高频型的。
+
+我们将余下的位置分成固定数目的类。每个互反类指定一个方向，
+并且指定一个整数带 $|u-r\sigma|\le K_*$（其中 $r\in\{1,2,3,4\}$）或一个开带
+\[
+ (r-1)\sigma+K_*<u<r\sigma-K_*.
+\]
+ 对开带有 $r\in\{2,3,4\}$。其余各类为高秩类，它们指定 $(r,r')$，满足 $r+r'>5$。
+只要有一个秩为四，就选取使 $r=4$ 的方向。由抽屉原理，存在一个由 $\theta_0$ 决定的、概率有正下界的事件，
+在该事件上某个固定的类含有至少 $c k$ 个位置。以该事件为条件，保留前 $\lfloor c k\rfloor$ 个位置。
+固定 $\theta_0$ 时的条件分布没有改变，式~\eqref{eq:deficit-budget} 也只差一个常数因子。
+确定性参数 $D,K,K_*$ 仍取本阶段开始时选定的值。这里的条件化至多使期望熵亏的界乘上某个固定正概率的倒数，
+它被吸收到本阶段的常数中。并不根据条件化后的旧上下文的熵重新定义 $D$。下一阶段将对新构造的上下文使用确定性的消息长度界。
+若交换方向，就同时将保留的次序反转。此后的所有长度都是确定的。
+
+将这个类分成等长的窗口，舍去最后的余数。令 $w$ 为由此得到的完整窗口的确定数目，此时还未执行后续的任何删除。
+选取窗口长度（取整为四的倍数），使其量级为
+\begin{equation}\label{eq:window-lengths}
+ m\asymp
+ \begin{cases}
+ qD\sigma^{\eta/2},&\text{开带},\\
+ q\sigma^{1+\eta/2},&\text{整数带}.
+ \end{cases}
+\end{equation}
+ 高秩类只用一个长度为 $\Theta(k)$ 的窗口。每个窗口的前四分之一和后四分之一是代表块，中间一半由目标组成。
+不论哪一种情形，都剩下 $\Theta(k)$ 个位置。
+
+\subsection{在揭示取值之前选定一轮}
+
+用条件化来降低相关性是一种标准的熵方法，参见~\cite[引理~4.5]{RaghavendraTan2011}。
+我们需要下面这个每块选取一个代表的版本。
+
+在下列估计中，条件熵和互信息都在所指定的历史下计算。外层期望对这段历史和所有新选出的代表的指标取平均。
+
+\begin{lemma}[轮前解耦]
+\label{lem:decoupling}
+ 揭示确定轮数的先前代表后，可以从每个代表块中均匀地新抽取一个尚未使用的位置，暂不揭示它们的取值，使下列性质成立。
+令 $\theta$ 由 $\theta_0$ 和先前的所有指标与取值组成。对尚未揭示的位置 $i$，记
+\[
+ \delta_i=J_0-H_\theta(F_i),\qquad
+ I_{ij}=I_\theta(F_i;F_j).
+\]
+ 则
+\begin{equation}\label{eq:decoupling-bounds}
+ \EE\sum_i\delta_i\le\mathcal B,\qquad
+ \EE\sum_i\max_{j\in\mathcal J_i}I_{ij}
+ \le\frac{C\mathcal B}{qD\sigma^{3000\beta}},
+\end{equation}
+ 其中 $\mathcal J_i$ 由 $i$ 自己所在的代表块以外的新代表组成，对中段目标则包含所有代表。
+只以新选出的代表本身为目标时，各和的期望至多是 $C/m$ 乘以相应的对所有目标求和所得的期望。新指标不改变旗标的条件边缘分布。
+\end{lemma}
+
+\begin{proof}
+ 在每个块中每轮新抽取一个未使用的位置，共进行 $T=\lfloor qD\sigma^{3000\beta}\rfloor$ 轮，
+每轮之后揭示取值。由参数的选取有 $T=o(m)$，故各块中未使用部分的大小始终与 $m$ 同阶。
+对坐标的任意条件分布和任意坐标集 $E$，由链式法则得
+\begin{equation}\label{eq:tc-drop}
+ \TC(F)-\EE[\TC(F_{E^c}\mid F_E)]
+ =\TC(F_E)+\sum_{i\notin E}I(F_i;F_E).
+\end{equation}
+ 这里给定以往历史后，新指标与取值独立。初始的期望总相关量至多为 $\mathcal B$，因为它以大小为 $J_0$ 的取值域中的联合熵亏为上界。
+
+对于未被选中的目标，它和新代表之间的最大互信息以 $I(F_i;F_E)$ 为上界。对代表块中的一个目标，
+在其他块上取的最大值与其自身所在块的抽取独立。于是，被选中目标的期望贡献至多是 $C/m$ 乘以所有目标的贡献。
+吸收这部分占比为 $o(1)$ 的贡献，并对各轮将式~\eqref{eq:tc-drop} 求和，
+就证明了某个确定的轮前时刻满足式~\eqref{eq:decoupling-bounds} 中的第二个界。
+
+揭示并移去 $r$ 个坐标不会增大余下坐标的期望熵亏，因为移去的坐标的熵至多为 $rJ_0$。这就证明了第一个界。由均匀性，
+对选中的坐标的熵亏也有同样的 $C/m$ 估计。选定上述轮前时刻，在揭示这一轮新抽取的取值之前停下。给定 $\theta$ 后，
+新指标与余下的取值独立，从而证明了最后的断言。
+\end{proof}
+
+\subsection{低冲突对和碰撞矩形}
+
+本小节的所有条件概率都以固定的轮前历史 $\theta$ 为条件。对位于某一槽位的旗标 $(a,b)$，把该槽位记为 $i$，
+用 $p_i(a,b)$、$p_i^A(a)$ 和 $p_i^B(b)$ 分别表示它的联合概率和两个端点的边缘概率。
+称一个第一端点 $a$ 为好点，若
+\[
+ p_i^A(a)\ge e^{-K}/A_{\max}\quad\text{且}\quad
+ \Pr\bigl(p_i(a,b)>q^{-4}e^K\mid a\bigr)\le .02;
+\]
+ 对第二端点对称地定义好点。在高秩类中还要施加上截断条件
+\[
+ p_i^A(a)\le e^Kq^{-r'},\qquad p_i^B(b)\le e^Kq^{-r}.
+\]
+ 槽位 $i$ 上坏端点的概率质量为
+\begin{equation}\label{eq:bad-endpoint-mass}
+ O\bigl(e^{-K}+(\delta_i+1)/K\bigr).
+\end{equation}
+ 事实上，$\log(p_i(F_i)q^4)$ 的负部的期望有界，这是由支集上限 $C_1q^4$ 得到的，
+所以其正部的期望至多为 $\delta_i+O(1)$。马尔可夫不等式给出关于轻原子的条件。
+下截断损失的概率质量至多为 $e^{-K}$。对于高秩类中的上截断，
+由配对端点数上限得 $H_\theta(A_i)\ge r'\sigma-\delta_i-O(1)$，
+利用边缘支集的上限 $Cq^{r'}$ 可作相同的负部论证。对 $B_i$ 也一样。
+
+固定 $\rho=.005$。对第一端点 $a$，按下式在第二个系统中定义一个向量子空间
+\[
+ \mathcal K_i(a)=
+ \bigcap_{\Pr(b\not\perp z\mid a)\le\rho} z^\perp.
+\]
+ 在第一个系统中定义 $\mathcal L_j(y)$，做法是对给定第二端点 $y$ 时第一端点的条件分布作类似构造。
+这些检验张成的空间的一组基至多有五个元素，所以
+\begin{equation}\label{eq:core-capture}
+ \Pr(b\in\mathcal K_i(a)\mid a)\ge1-5\rho,
+ \qquad a\perp\mathcal K_i(a),
+\end{equation}
+ 对 $\mathcal L_j(y)$ 也有类似的断言。在好点 $a$ 处，
+每个被捕获的轻条件原子的质量至多为 $q^{-4}e^{2K}A_{\max}$，而这些原子的总质量至少为 $.955$。因此，
+对向量子空间中的点计数得到
+\begin{equation}\label{eq:core-dimension}
+ \dim\mathcal K_i(a)\ge
+ \left\lceil5-\frac{\log A_{\max}+3K}{\sigma}\right\rceil,
+\end{equation}
+ 使用 $B_{\max}$ 可类似地得到 $\mathcal L_j(y)$ 的相应界。
+
+\begin{lemma}[低冲突情形的几何性质]
+\label{lem:low-conflict}
+ 对 $i<j$，把两个旗标写成 $(a,b),(c,y)$，并将它们的实际联合分布与其条件边缘分布的独立乘积分布作比较。
+在互反类或高秩类 $(3,3)$ 中，存在非负数 $c_{ij}$ 使得
+\begin{equation}\label{eq:low-conflict}
+ \Pr_{\mathrm{prod}}(a,y\text{ 均为好点},\ a\perp y)
+ \le C(I_{ij}+c_{ij}),
+ \qquad \sum_{i<j}c_{ij}\le C\sigma k.
+\end{equation}
+ 在互反类的开带中，可以取 $c_{ij}=0$。
+\end{lemma}
+
+\begin{proof}
+ 冲突事件 $a\perp y$、$c\not\perp b$ 在实际联合分布下的概率为零。把相对熵粗化到这个事件上，
+可知它在乘积分布下的概率至多为 $I_{ij}$。除去至多 $I_{ij}/\rho^2$ 的命中概率质量外，
+给定 $(a,y)$ 时反向未命中的条件概率至多为 $\rho^2$。于是由马尔可夫不等式，
+至少占 $1-\rho$ 的 $c\mid y$ 是定义 $\mathcal K_i(a)$ 的检验。
+因此，$\mathcal K_i(a)$ 的每个点都是定义 $\mathcal L_j(y)$ 的检验，故
+\begin{equation}\label{eq:core-containment}
+ \mathcal L_j(y)\subseteq\mathcal K_i(a)^\perp.
+\end{equation}
+ 对这样的端点，在乘积分布下，两个从属关系 $b\in\mathcal K_i(a)$ 和 $c\in\mathcal L_j(y)$ 同时成立的概率至少为 $1-10\rho$。
+
+在开带中，由式~\eqref{eq:core-dimension} 得到两个维数分别至少为 $r$ 和 $6-r$，
+这与式~\eqref{eq:core-containment} 矛盾。在整数带中，界为 $r$ 和 $5-r$，
+所以正交补的包含关系取等号。令事件 $E_{ij}$ 的条件为好端点关联、上述包含关系成立、两个端点分别属于相应的核心。
+此时两个旗标都属于 $\mathcal R(\mathcal K_i(a))$。
+
+对 $(3,3)$，两个核心的维数都至少为二。令 $V=\mathcal L_j(y)^\perp$。
+则 $\mathcal K_i(a)\subseteq V$，且维数之差至多为一。若 $y\in\mathcal K_i(a)$，
+则两个旗标都属于 $\mathcal R(\mathcal K_i(a))$。
+否则 $V=\operatorname{span}(\mathcal K_i(a),y)$，
+由 $a\perp y$ 可知两个旗标都属于 $\mathcal R(V)$。第一个矩形由较早的槽位确定，第二个由较晚的槽位确定。
+因此由引理~\ref{lem:rectangles}，对每个实际元组逐一来看，
+任意一个槽位所负责计入的配对槽位数至多为 $C\sigma$。
+置 $c_{ij}=\Pr_{\mathrm{joint}}(E_{ij}\mid\theta)$，取条件期望即得其总和的界。
+
+对任一涉及这对旗标的事件 $E$，在熵的变分不等式中使用检验函数 $-1_E$ 得到
+\[
+ I_{ij}\ge-\Pr_{\mathrm{joint}}(E)
+   -\log\bigl(1-(1-e^{-1})\Pr_{\mathrm{prod}}(E)\bigr).
+\]
+ 所以 $\Pr_{\mathrm{prod}}(E)\le
+C(I_{ij}+\Pr_{\mathrm{joint}}(E))$。将此用于 $E_{ij}$，再使用乘积分布下核心捕获的界，
+就证明了式~\eqref{eq:low-conflict}。
+\end{proof}
+
+把 $c_{ij}$ 对称地延拓，在其他高秩类中将它置为零。对新目标 $i$，令
+\[
+ g_i=\max_{j\in\mathcal J_i}(I_{ij}+c_{ij}).
+\]
+ 称这个指标为好指标，若
+\begin{equation}\label{eq:good-index}
+ \delta_i\le D\sigma^\beta,\qquad
+ g_i\le\sigma^{-2000\beta}/q.
+\end{equation}
+ 坏指标和坏代表所占比例的期望都是 $o(1)$。
+对互信息用引理~\ref{lem:decoupling} 以及 $\mathcal B/k=O(D\sigma^{-\beta})$。
+对碰撞，由块内均匀抽样和式~\eqref{eq:low-conflict} 知总和的期望至多为 $C\sigma k/m$。
+出现碰撞的窗口满足 $m\ge cq\sigma^{1+\eta/2}$，
+所以用马尔可夫不等式至多损失 $C\sigma^{2000\beta-\eta/2}=o(1)$。
+目标所在块中的选择独立于它在其他块上的和，故同前一样得到关于代表的估计。在每个好指标处，
+式~\eqref{eq:bad-endpoint-mass} 中的量为 $o(1)$。
+
+\subsection{排除高秩类}
+
+\begin{lemma}[高秩情形]
+\label{lem:high-ranks}
+ 保留下来的类不可能是高秩类。在秩为四的情形下，由所述假设直接得到一种与引理~\ref{lem:stream-entropy} 矛盾的编码。
+\end{lemma}
+
+\begin{proof}
+ 先设该类为 $(3,3)$。选取一个好的前段代表和一个好的中段目标。由前面的估计，对某些历史和新抽取结果，这样的选择存在。
+把代表的第一端点边缘分布限制在好端点上。其总质量为 $1-o(1)$，各原子的质量至多为 $e^K/q^3$。由加权关联方差可知，
+除至多 $Cq^2e^K$ 个第二端点外，其余每个第二端点的关联质量均至少为 $.3/q$。在好目标的第二端点边缘分布下，
+这个例外集的质量至多为 $Cq^{-1}e^{2K}=o(1)$。
+这与式~\eqref{eq:low-conflict} 和式~\eqref{eq:good-index} 矛盾。
+
+现在选取方向使 $r=4$ 且 $r'\ge2$。
+从一个好的前段代表在两个端点均为好点的条件下的边缘分布中独立抽取 $h=\lceil q\sigma^\beta\rceil$ 个完整的旗标。
+给定历史后，这些抽样与实际目标独立。由加权方差可知，对好中段目标的第二端点，除去 $o(1)$ 的概率质量外，
+样本的第一端点命中它的概率至少为 $.3/q$。这是因为例外集的大小为 $Cq^{5-r'}e^K$，
+而其中好点的原子质量至多为 $e^K/q^4$。
+
+对这样的目标端点 $y$，从它张成的空间出发，将命中的样本的第二端点加入其中。当所张成空间的向量维数小于四时，
+它至多包含 $Cq^2$ 个点，这些点在抽样分布下的质量至多为 $Cq^{-2}e^K=o(1/q)$。
+因此每次试验使维数上升的条件概率至少为 $.2/q$。由二项分布的随机控制可知，所张成的空间达到四维的失败概率为 $o(1)$。
+与实际目标发生任何冲突的概率至多为 $ChI_{ij}=o(1)$。以端点均为好点为条件时，代表的分布密度只改变一个有界因子。
+
+把代表为坏以及目标指标为坏的情形也算作损失，平均只损失 $o(k)$ 个中段目标。以有正下界的概率，
+可以按原来的次序保留确定数目的被覆盖中段目标，其数目为 $\Theta(k)$。发送样本列表，
+代价为 $O(h\sigma)=o(k)$。对每个可能的 $y$，解码器构造由 $y$ 及命中它的样本的第二端点所张成的空间。
+若此空间的维数至少为四，就至多有一个第一端点在这个空间上取零。每个被覆盖的实际目标都属于这个共同取值域，其大小至多为 $Q_4$。
+这里无须旧上下文。所得元组的熵至多为 $4\sigma\ell+O(k)$，
+这在以常数概率事件为条件后与引理~\ref{lem:stream-entropy} 矛盾。
+\end{proof}
+
+\subsection{近乎均匀的端点支集}
+
+只剩下互反类。它们的端点数上限由式~\eqref{eq:reciprocal-caps} 给出，在每个槽位上都有一个由历史已知的数 $u_i$。
+
+\begin{lemma}[端点的分层]
+\label{lem:flat-levels}
+ 在每个好指标处，可以借助辅助随机性独立地选择第一端点支集和第二端点支集，使它们各自由好端点组成，且选出的支集 $A$ 满足
+\[
+ \tfrac12 A_{\max}e^{-K}\le |A|\le A_{\max},
+ \qquad \EE\frac{1_{\{a\in A\}}}{|A|}\le C p_i^A(a),
+\]
+ 对 $B$ 也有类似的结论。对分属不同块、按次序排列的任意两个好代表，有
+\begin{equation}\label{eq:u-monotonicity}
+ u_j\le u_i+CK\qquad(i<j).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 按 $\lfloor-\log p\rfloor$ 的值将各个端点边缘分布分层。
+这个取整数值的层号的熵是 $O(\log\sigma)$，因为其均值是 $O(\sigma)$，
+与均值相同的几何分布比较可知熵至多为 $\log(e(1+O(\sigma)))$。对第一端点的层集 $A$，
+置 $\operatorname{loss}_A=\log(A_{\max}/|A|)$，并类似地定义第二端点的损失。
+给定这两个层号后，由关联混合估计得
+\[
+ \log|\{(a,b)\in A\times B:a\perp b\}|
+ \le4\sigma+O(1)
+       -\tfrac12(\operatorname{loss}_A+\operatorname{loss}_B).
+\]
+ 因此，由链式法则，期望总损失的上界为 $O(\delta_i+\log\sigma+1)$。若某层的损失至多为 $K$，
+且其中至少一半的元素是好点，就称该层是允许的。由于同一层内各点的概率之比至多为 $e$，允许层的总概率为 $1-o(1)$，
+这是由式~\eqref{eq:bad-endpoint-mass} 和马尔可夫不等式得到的。把边缘概率在各允许层上归一化，
+按此概率选取一个允许层，再取出其中的好点子集。这就同时证明了大小的界和取平均后的逐点界。
+
+对 $i<j$，在 $i$ 处选择第一端点支集，在 $j$ 处独立选择第二端点支集。
+它们的期望关联密度至多为 $C\sigma^{-2000\beta}/q$，
+这可由式~\eqref{eq:low-conflict} 和取平均后的逐点控制得到。
+若 $u_j-u_i>CK$ 且 $C$ 足够大，
+则每一对这样的支集的大小之积都至少为 $c q^5\exp(u_j-u_i-2K)$，由混合估计，密度至少为 $c/q$。
+这一矛盾证明了式~\eqref{eq:u-monotonicity}。
+\end{proof}
+
+舍去有坏代表的窗口。对开带，还要舍去满足 $u_{\rm early}-u_{\rm late}>K_*$ 的窗口。
+在进行最后这次删除之前，沿余下的有序代表列表，所有下降量之和至多为 $C\sigma+CKw$，
+见式~\eqref{eq:u-monotonicity}。因此，
+这些额外的删除至多损失 $C(\sigma+Kw)/K_*=o(w)$ 个窗口，
+因为 $w\asymp\sigma^{1+\eta/2}/D$。在整数带中，变化幅度本来就至多为 $2K_*$。
+
+在每个保留下来的窗口，独立地从前段代表选取一个允许的第一端点支集 $A$，从后段代表选取一个允许的第二端点支集 $B$。则
+\begin{equation}\label{eq:pivot-support-input}
+ |A||B|\ge q^5e^{-CK_*}.
+\end{equation}
+ 对同一窗口内的支集对以及每个有序的跨窗口支集对，期望关联密度至多为 $C\sigma^{-2000\beta}/q$。
+在时间次序合适的一侧，与每个好中段目标的相应好端点概率质量作比较时也有同样的界。这些都是对独立选择支集取平均的断言，
+并未假设每对选出的支集都逐一满足稀疏性。下一节的树构造所需的恰好就是这些条件。
