@@ -1,0 +1,176 @@
+\section{一个子空间相交不等式}
+\label{sec:subspaces}
+
+下界所依据的代数估计涉及任意的子空间对。唯一的假设是每个子空间与给它指定的配对子空间的交为零空间。
+子空间设计中也曾使用多项式行列式来控制交空间的维数之和~\cite{GuruswamiKopparty2016}。
+这里的次数滤过适配于任意给定的一族子空间 $U_i$，下面将证明所有细节。
+
+\begin{lemma}[子空间相交界]
+\label{lem:subspace}
+设 $W$ 是维数为 $N$ 的实向量空间，$U_1,\ldots,U_m,V_1,\ldots,V_m$ 是 $W$ 的子空间，
+其中 $m\geq1$。若 $U_i\cap V_i=\{0\}$ 对每个 $i$ 均成立，则
+\begin{equation}
+\label{eq:subspace-bound}
+  \sum_{i,j=1}^{m}\dim(U_i\cap V_j)
+  \leq \left\lfloor\frac{m^2}{4}\right\rfloor N.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+我们用多项式的求值约束来刻画这些子空间。在约束节点之外求值，得到求值空间的一个滤过。在每个节点处，
+交为零的条件给出求值后的秩的上界。由此产生的秩亏给出一个多项式子式的消失阶数的下界。将这些阶数与该子式的次数比较，
+再对滤过的各层求和，就得到所需的界。
+
+选取互异的实数 $t_1,\ldots,t_m$。对子空间 $Z\subseteq W$ 及整数 $h\geq0$，定义
+\[
+  \mathcal P_h(Z)=
+  \{P\in Z[\xi]:\deg P\leq h,\ P(t_i)\in U_i\text{ 对每个 }i\},
+  \qquad \mathcal P_{-1}(Z)=\{0\}.
+\]
+这里 $Z[\xi]$ 表示系数属于 $Z$ 的多项式所成的空间。
+记 $E_h(Z;t)=\{P(t):P\in\mathcal P_h(Z)\}$，并置
+\[
+  k_h(Z)=\dim\mathcal P_h(Z)-\dim\mathcal P_{h-1}(Z),
+  \qquad k_{-1}(Z)=0.
+\]
+
+\emph{在节点之外求值。}对 $t\notin\{t_1,\ldots,t_m\}$，在 $t$ 处求值的核为
+\[
+  \ker\bigl(\mathcal P_h(Z)\longrightarrow Z,\ P\longmapsto P(t)\bigr)
+  =(\xi-t)\mathcal P_{h-1}(Z).
+\]
+事实上，除以 $\xi-t$ 保持系数空间 $Z$ 不变，也保持每个节点 $t_i$ 处的约束，因为 $t_i-t\ne0$。
+反向的包含关系由乘法得出。因此
+\begin{equation}
+\label{eq:filtration-evaluation}
+  \dim E_h(Z;t)=k_h(Z)
+  \qquad(t\notin\{t_1,\ldots,t_m\}).
+\end{equation}
+此外，在全部 $m$ 个节点处求值给出同构
+\[
+  \mathcal P_{m-1}(Z)\longrightarrow
+  \bigoplus_{i=1}^{m}(U_i\cap Z).
+\]
+其逆映射将 $(z_1,\ldots,z_m)$ 送到多项式 $\sum_i L_i(\xi)z_i$，
+其中 $L_i(\xi)=\prod_{k\ne i}(\xi-t_k)/(t_i-t_k)$。
+次数至多为 $m-1$ 的标量多项式若有 $m$ 个互异的根，就恒为零。在 $Z$ 的坐标中应用这一事实即得唯一性。于是
+\begin{equation}
+\label{eq:filtration-sum}
+  \sum_{h=0}^{m-1}k_h(Z)
+  =\dim\mathcal P_{m-1}(Z)
+  =\sum_{i=1}^{m}\dim(U_i\cap Z).
+\end{equation}
+
+\emph{次数可控的多项式子式。}在节点之外固定一点 $t_*$。各空间 $E_h(W;t_*)$ 是嵌套的，所以
+\[
+  \ell_h=k_h(W)-k_{h-1}(W)\geq0
+  \qquad(0\leq h\leq m-1).
+\]
+在第 $h$ 步，选取 $\ell_h$ 个多项式，均取自 $\mathcal P_h(W)$，
+使得将它们在 $t_*$ 处的值补入先前选定的值后，得到 $E_h(W;t_*)$ 的一组基。在 $W$ 的一组固定坐标下，
+令 $M_h(\xi)$ 为截至第 $h$ 步所选的全部多项式列组成的矩阵。它有 $r_h=k_h(W)$ 列，
+这些列在 $t_*$ 处线性无关，因而存在一个取 $r_h$ 行所得的方阵的行列式 $\Delta_h(\xi)$ 满足 $\Delta_h(t_*)\ne0$。
+第 $e$ 步引入的每一列的次数都至多为 $e$。因此展开行列式可得
+\begin{equation}
+\label{eq:minor-degree}
+  \deg\Delta_h\leq\sum_{e=0}^{h}e\ell_e.
+\end{equation}
+若 $r_h=0$，则用空行列式 $\Delta_h=1$。
+
+\emph{节点处的秩损失。}对每个 $j$，我们断言
+\begin{equation}
+\label{eq:node-rank}
+  \dim E_h(W;t_j)\leq k_h(W)-k_h(V_j).
+\end{equation}
+令 $\pi_j:W\longrightarrow W/V_j$ 为商映射。
+在每个非节点 $t$ 处，$\pi_j$ 在 $E_h(W;t)$ 上的核都包含 $E_h(V_j;t)$。
+由式~\eqref{eq:filtration-evaluation} 得
+\[
+  \dim\pi_j(E_h(W;t))\leq k_h(W)-k_h(V_j).
+\]
+为了过渡到 $t_j$，给多项式空间 $\mathcal P_h(W)$ 取一组固定的基，在变量 $\xi$ 处对各基元素求值，
+再用 $\pi_j$ 投影各列。在固定的坐标下，这给出一个多项式矩阵。阶数超过上述秩上界的每个子式都在所有非节点处为零，
+而这些点有无穷多个，所以这样的子式为零多项式。矩阵在 $t_j$ 处的秩满足同一个上界。
+但 $E_h(W;t_j)\subseteq U_j$，并且 $\pi_j$ 在 $U_j$ 上是单射，
+因为 $U_j\cap V_j=\{0\}$。这就证明了式~\eqref{eq:node-rank}。
+
+$M_h(t_j)$ 的所选各列都在 $E_h(W;t_j)$ 中，而只取一个子式所用的那些行不会增加秩。因此，
+定义 $\Delta_h$ 的方子矩阵的秩亏至少为 $k_h(V_j)$，这里考察的是 $t_j$ 处的秩亏。
+一个多项式方阵若秩亏至少为 $q$（在 $t_j$ 处），则其行列式可被 $(\xi-t_j)^q$ 整除。为此，
+选取 $q$ 个线性无关的向量，均取自该矩阵在 $t_j$ 处的核，并将它们扩充为一个常系数可逆列变换。
+注意到变换后相应的 $q$ 列都在 $t_j$ 处为零。每列都贡献因子 $\xi-t_j$，而列变换只使行列式乘上一个非零常数。
+对各个互异的节点分别应用这个观察，得到
+\[
+  \prod_{j=1}^{m}(\xi-t_j)^{k_h(V_j)}\quad\text{整除 }\Delta_h(\xi).
+\]
+当 $r_h=0$ 时，所有 $k_h(V_j)$ 都由式~\eqref{eq:filtration-evaluation} 知为零，
+所以这一断言也对空行列式成立。由于 $\Delta_h$ 不是零多项式，
+现在由式~\eqref{eq:minor-degree} 得到
+\begin{equation}
+\label{eq:multiplicity-budget}
+  \sum_{j=1}^{m}k_h(V_j)\leq\sum_{e=0}^{h}e\ell_e.
+\end{equation}
+
+\emph{对次数界求和。}将式~\eqref{eq:multiplicity-budget} 对 $h=0,\ldots,m-1$ 求和，
+并在式~\eqref{eq:filtration-sum} 中取 $Z=V_j$。得到
+\begin{align*}
+  \sum_{i,j=1}^{m}\dim(U_i\cap V_j)
+  &\leq\sum_{h=0}^{m-1}\sum_{e=0}^{h}e\ell_e
+   =\sum_{e=0}^{m-1}e(m-e)\ell_e\\
+  &\leq\left\lfloor\frac{m^2}{4}\right\rfloor
+           \sum_{e=0}^{m-1}\ell_e
+   \leq\left\lfloor\frac{m^2}{4}\right\rfloor N.
+\end{align*}
+最后一步用到了 $\sum_e\ell_e=k_{m-1}(W)=\dim E_{m-1}(W;t_*)\leq N$。
+\end{proof}
+
+\begin{remark}
+引理~\ref{lem:subspace} 中的常数是最佳的。写成 $W=P\oplus Q$，将指标分为两组，
+大小分别为 $a=\lfloor m/2\rfloor$ 和 $b=\lceil m/2\rceil$。
+在第一组中置 $(U_i,V_i)=(P,Q)$，在第二组中置 $(U_i,V_i)=(Q,P)$。
+只有来自不同组的指标对才有贡献，总和为 $ab(\dim P+\dim Q)=\lfloor m^2/4\rfloor N$。
+\end{remark}
+
+取线性映射的图像，就能得到计算交叉次数所需的形式。它们的交空间可以与矩阵之差的核等同起来，所以交空间维数的上界转化为秩的下界。
+
+\begin{corollary}[差的秩之和]
+\label{cor:rank-sum}
+设 $X_1,\ldots,X_m,Y_1,\ldots,Y_m$ 为实 $d\times d$ 矩阵。
+如果 $X_i-Y_i$ 对每个 $i$ 都可逆，则
+\begin{equation}
+\label{eq:rank-sum}
+  \sum_{\substack{1\leq i,j\leq m\\i\ne j}}
+       \rank(X_i-Y_j)\geq2d_m d,
+  \qquad
+  d_m=\left\lfloor\frac m2\right\rfloor
+      \left\lfloor\frac{m-1}{2}\right\rfloor.
+\end{equation}
+求和遍及互异指标的有序对。
+\end{corollary}
+
+\begin{proof}
+在 $W=\R^d\oplus\R^d$ 中，令
+\[
+  U_i=\{(v,X_iv):v\in\R^d\},\qquad
+  V_j=\{(v,Y_jv):v\in\R^d\}.
+\]
+映射 $v\mapsto(v,X_iv)$ 将 $\ker(X_i-Y_j)$ 与 $U_i\cap V_j$ 等同起来。因此
+\[
+  \dim(U_i\cap V_j)=d-\rank(X_i-Y_j),
+  \qquad U_i\cap V_i=\{0\}.
+\]
+在引理~\ref{lem:subspace} 中取 $N=2d$，得到
+\[
+  \sum_{i,j=1}^{m}\rank(X_i-Y_j)
+  \geq\left(m^2-2\left\lfloor\frac{m^2}{4}\right\rfloor\right)d.
+\]
+其中 $m$ 个对角项都等于 $d$。去掉它们就得到式~\eqref{eq:rank-sum}，因为
+\[
+  m^2-m-2\left\lfloor\frac{m^2}{4}\right\rfloor
+  =\begin{cases}
+      2r(r-1),&m=2r,\\
+      2r^2,&m=2r+1,
+    \end{cases}
+  =2d_m.
+\]
+\end{proof}

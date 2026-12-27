@@ -1911,6 +1911,66 @@ def crossing_paper(name, src, tr):
     return crossing_words(src)
 
 
+def bipartite_words(s):
+    """0307. Bind the inequalities, spoke signs, caption text and locators."""
+    for src, tr in (
+            (r"\text{ precedes }", r"\text{ 先于 }"),
+            (r"\text{ is oriented out of }v", r"\text{ 定向为从 }v\text{ 出发}"),
+            (r"\text{ is oriented into }v", r"\text{ 定向为指向 }v"),
+            (r"v\text{ an endpoint}\\\text{of both }e,f", r"v\text{ 为 }e,f\\\text{的公共端点}"),
+            (r"\text{ incident with }", r"\text{ 关联于 }"),
+            (r"\text{if }", r"\text{若 }"),
+            (r"\text{or if }", r"\text{或若 }"),
+            (r"\text{for every }", r"\text{对每个 }"),
+            (r"\text{ for every }", r"\text{ 对每个 }"),
+            (r"\text{ for some }", r"\text{ 对某些 }"),
+            (r"\text{divides }", r"\text{整除 }"),
+            # 留出弦端点负号下方的间距。两段说明一同下移，弦和辐条的坐标不变。
+            (r"at (0,-1.92)", r"at (0,-2.34)"),
+            (r"at (1,-1.92)", r"at (1,-2.34)"),
+            (r"{left shift}", r"{左移}"),
+            (r"{right shift}", r"{右移}"),
+            (r"{Transverse chords:\\signed intersection $+1$.}", r"{两弦横截相交\\带符号交数为 $+1$。}"),
+            (r"{A shared outgoing spoke:\\the two order signs average to $0$.}",
+             r"{共用一条向外的辐条\\两个次序符号的平均值为 $0$。}"),
+            (r"{$q<p\le4$:\\first remove row $p=4$,\\then column $q=1$.}",
+             r"{若 $q<p\le4$，先删去行 $p=4$，\\再删去列 $q=1$。}"),
+            (r"{Remaining triangles:\\swap the two coordinate roles\\and exchange the surviving groups.}",
+             r"{对余下的三角形，互换两个坐标的角色，\\再交换保留下来的两组节点。}"),
+            (r"\cite[Sections~2--3]", r"\cite[第~2--3 节]"),
+            (r"\cite[Section~3, equations~(6)--(7)]", r"\cite[第~3 节，式~(6)--(7)]"),
+            (r"\cite[Section~3, equation~(3.2)]", r"\cite[第~3 节，式~(3.2)]"),
+            (r"\cite[Section~8, equation~(17)]", r"\cite[第~8 节，式~(17)]"),
+            (r"\cite[Theorem~1 and Corollary~1.1]", r"\cite[定理~1 和推论~1.1]"),
+            (r"\cite[p.~658]", r"\cite[第~658 页]"),
+            (r"\cite[pp.~8--9]", r"\cite[第~8--9 页]")):
+        s = s.replace(src, tr)
+    return re.sub(
+        r"w\\text\{ on the open counterclockwise arc\}\\\\\s*\\text\{from the start to the end of \}C",
+        lambda _: r"w\text{ 在从 }C\text{ 的起点到终点的}\\\text{逆时针边界开弧上}", s)
+
+
+def bipartite_paper(name, src, tr):
+    """Compare paragraph events including source qualifiers and the complete TikZ code."""
+    from limit_cycles import events
+    a, b = bipartite_words(src), tr
+    if name == "paper.tex":
+        def body(s):
+            front = s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+            return front + "\n\n" + s[s.index(r"\input{sections/introduction}"):
+                                      s.index(r"\input{sections/normalization}") + len(r"\input{sections/normalization}")]
+        a, b = body(a), body(b)
+    if [tokens(x) for x in TIKZ.findall(a)] != [tokens(x) for x in TIKZ.findall(b)]:
+        raise ValueError("bipartite diagram differs")
+    left, right = paragraphs(a), paragraphs(b)
+    if [events(x) for x in left] != [events(x) for x in right]:
+        raise ValueError("bipartite paragraph events differ")
+    for mark in (r"\emph{", r"\caption{", r"\appendix", r"\footnote{", r"\item", r"\qed", r"\textup{"):
+        if [x.count(mark) for x in left] != [x.count(mark) for x in right]:
+            raise ValueError("bipartite prose structure differs")
+    return bipartite_words(src)
+
+
 def hindman_words(s):
     """0305. Translate the prose in the proof map, formulas and locators."""
     for src, tr in (
@@ -3927,6 +3987,12 @@ def compare(original, translated, *, pending=()):
                 <= en and name.endswith(".tex")):
             try:
                 a = crossing_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if ({"figures/chord-pairing.tex", "figures/triangular-grid.tex", "sections/detector.tex"}
+                <= en and name.endswith(".tex")):
+            try:
+                a = bipartite_paper(name, a, b)
             except ValueError as exc:
                 errors.append([name, str(exc)])
         if ({"sections/03_arithmetic.tex", "sections/08_alignment.tex"} <= en and name in en):
