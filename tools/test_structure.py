@@ -1699,6 +1699,43 @@ class BruhatIntervals(unittest.TestCase):
                 check("figures/comparison-dependencies.tex", a, b.replace(old, new))
 
 
+class ChromaticPositivity(unittest.TestCase):
+    def test_coloring_predicates(self):
+        from structure import chromatic_paper as check
+        a = r"\[\sum_{f\text{ proper}}\prod_{I\text{ independent}}a_I\]"
+        b = a.replace(" proper", " 为正常着色").replace(" independent", " 为独立集")
+        check("sections/01-introduction.tex", a, b)
+        for old, new in (("正常", "任意"), ("独立集", "团"), ("a_I", "a_J")):
+            with self.assertRaises(ValueError):
+                check("sections/01-introduction.tex", a, b.replace(old, new))
+
+    def test_packet_sides(self):
+        from structure import chromatic_paper as check
+        a = r"\[\text{product states of exponent $y$ in $II$}\]"
+        b = r"\[\text{$II$ 中指数为 $y$ 的乘积状态}\]"
+        check("sections/06-witness.tex", a, b)
+        for old, new in (("$II$", "$I$"), ("$y$", "$z$")):
+            with self.assertRaises(ValueError):
+                check("sections/06-witness.tex", a, b.replace(old, new))
+
+    def test_combined_citations(self):
+        from structure import chromatic_paper as check
+        a = r"\cite[Section~2.4, Theorem~2]{KS11}"
+        b = r"\cite[第~2.4 节、定理~2]{KS11}"
+        check("sections/03-reordering.tex", a, b)
+        with self.assertRaises(ValueError):
+            check("sections/03-reordering.tex", a, b.replace("2.4", "2.3"))
+
+    def test_bridge_level(self):
+        from structure import chromatic_paper as check
+        a = r"\begin{tikzpicture}\node at (7,-1.1) {level $2$};\end{tikzpicture}"
+        b = a.replace("level $2$", "第 $2$ 层")
+        check("sections/05-triangle.tex", a, b)
+        for old, new in (("$2$", "$1$"), ("7,-1", "7,1")):
+            with self.assertRaises(ValueError):
+                check("sections/05-triangle.tex", a, b.replace(old, new))
+
+
 class HigherDistances(unittest.TestCase):
     def test_motion_bound(self):
         from structure import hd_paper as check

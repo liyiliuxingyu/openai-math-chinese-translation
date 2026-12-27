@@ -2476,6 +2476,85 @@ def kl_paper(name, src, tr):
     return source
 
 
+def chromatic_words(s):
+    """0312. Keep the original symbols in predicates, diagram nodes and citations."""
+    for en, zh in (
+        (r"\text{ proper}", r"\text{ 为正常着色}"),
+        (r"\text{ for all }i", r"\text{ 对每个 }i\text{ 成立}"),
+        (r"\text{ and }", r"\text{ 且 }"),
+        (r"\text{ independent}", r"\text{ 为独立集}"),
+        (r"\text{whenever }", r"\text{只要 }"),
+        (r"\text{pack shuffles}", r"\text{各组内的洗牌}"),
+        (r"\text{every term of }R_P^zf\text{ has internal degree }",
+         r"R_P^zf\text{ 的每一项的内部次数}"),
+        (r"\text{ for every }P", r"\text{ 对每个 }P\text{ 成立}"),
+        (r"\text{in }(B_a\otimes B_b)((Z^{-1}))", r"\text{在 }(B_a\otimes B_b)((Z^{-1}))\text{ 中}"),
+        (r"\text{otherwise}", r"\text{其他情形}"),
+        (r"\hbox{or}", r"\hbox{或}"),
+        (r"\text{in the support bound}", r"\text{在支撑界内}"),
+        (r"\text{for an original bridge on level }i", r"\text{对第 }i\text{ 层的原桥点}"),
+        (r"\text{product states of exponent $y$ in $II$}", r"\text{$II$ 中指数为 $y$ 的乘积状态}"),
+        (r"\text{product states of exponent $z$ in $I$, together with}",
+         r"\text{$I$ 中指数为 $z$ 的乘积状态，连同}"),
+        (r"\text{a decorated jump of $W$ from $z$ to $y$}",
+         r"\text{$W$ 从 $z$ 到 $y$ 的一次带装饰跳跃}"),
+        (r"\text{packet type}", r"\text{包的类型}"),
+        (r"\text{retained chamber}", r"\text{保留状态所在的腔室}"),
+        (r"\text{(side $II$)}", r"\text{（$II$ 侧）}"),
+        (r"\text{(side $I$)}", r"\text{（$I$ 侧）}"),
+        (r"\text{positive}", r"\text{正}"), (r"\text{negative}", r"\text{负}"),
+    ):
+        s = s.replace(en, zh)
+
+    def locator(m):
+        t = re.sub(r"Sections?~([0-9.\-]+)", r"第~\1 节", m[1])
+        for en, zh in (("Appendix", "附录"), ("Theorem", "定理"), ("Lemma", "引理"),
+                       ("Propositions", "命题"), ("Proposition", "命题"), ("Remark", "注"),
+                       ("Corollary", "推论"), ("Conjecture", "猜想"), ("Definition", "定义"),
+                       ("Equation", "式"), ("proof of 命题~10", "命题~10 的证明"),
+                       (", ", "、"), (" and ", " 和 ")):
+            t = t.replace(en, zh)
+        return r"\cite[" + t + "]"
+
+    s = re.sub(r"\\cite\[([^]]+)\]", locator, s)
+    if r"\begin{tikzpicture}" in s:
+        for en, zh in (
+            ("level $1$", "第 $1$ 层"), ("level $2$", "第 $2$ 层"),
+            (r"$K_i\supsetneq J$ at every interior pair; endpoints have exact mask $J$.",
+             r"每个内部配对都满足 $K_i\supsetneq J$，端点的精确掩码为 $J$。"),
+            (r"Solid: required-mask matching.\quad Dashed: larger exact-mask matching.",
+             r"实线表示必含掩码的匹配，虚线表示较大精确掩码的匹配。"),
+        ):
+            s = s.replace(en, zh)
+    return s
+
+
+def chromatic_paper(name, src, tr):
+    """0312. Check predicates, citation locators and graph diagrams in reading order."""
+    from limit_cycles import events
+    a = source = chromatic_words(src)
+    b = tr
+    if name == "paper.tex":
+        def abstract(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+        a, b = abstract(a), abstract(b)
+    for pat in (TIKZ, re.compile(r"\\begin\{tabular\}.*?\\end\{tabular\}", re.S)):
+        if [tokens(v) for v in pat.findall(a)] != [tokens(v) for v in pat.findall(b)]:
+            raise ValueError("Chromatic diagram or table differs")
+    first, second = paragraphs(a), paragraphs(b)
+    if [events(t) for t in first] != [events(t) for t in second]:
+        raise ValueError("Chromatic formula or reference sequence differs")
+    for mark in (r"\item", r"\emph{", r"\caption{", r"\section{", r"\subsection{",
+                 r"\noindent", r"\textbf{", r"\footnote{"):
+        if [t.count(mark) for t in first] != [t.count(mark) for t in second]:
+            raise ValueError("Chromatic prose structure differs")
+    for pat in (r"\\(?:text|hbox)\{[^{}]*\}", r"\\input\{[^{}]*\}", r"\\cite\[[^]]+\]",
+                r"\\(?:begin|end)\{(?:lemma|proposition|theorem|corollary|proof|example|figure|remark)\}"):
+        if [re.findall(pat, t) for t in first] != [re.findall(pat, t) for t in second]:
+            raise ValueError("Chromatic predicate, environment or input differs")
+    return source
+
+
 def hd_words(s):
     """0308. Bind Chinese predicates, citation locators, and diagram annotations."""
     words = {
@@ -4334,6 +4413,12 @@ def compare(original, translated, *, pending=()):
                 and name != "bibliography.tex"):
             try:
                 a = kl_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if ({"sections/05-triangle.tex", "sections/06-witness.tex", "sections/04-walls.tex"} <= en
+                and name not in ("paper.bbl", "references.tex")):
+            try:
+                a = chromatic_paper(name, a, b)
             except ValueError as exc:
                 errors.append([name, str(exc)])
         if ({"sections/sparse-cones.tex", "sections/secants.tex", "figures/motion-partition.tex"} <= en
