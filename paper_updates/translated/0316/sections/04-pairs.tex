@@ -1,0 +1,263 @@
+\section{两个尺度下的精确坐标置换}
+\label{pairs:section}
+
+现在利用张量条件构造两个构型，它们在每个标号处的坐标值都相同，但尺度之比可以任意大。坐标值相同是指有限多重集相等，重数也计算在内。
+
+\begin{lemma}[双尺度构型]
+\label{pairs:two-scale}
+ 设 $A=\{a_1,\ldots,a_s\}\subset\R^d$ 的仿射包为 $\R^d$，其中 $s\geq2$。
+把 $W=\R^{1+d}$ 看作 $\Q$ 上的向量空间。假定对称张量 $T\in W\otimes_{\Q}W$ 满足
+\[
+ (e_i\otimes e_i)(T)=0\quad(1\leq i\leq s),
+ \qquad G(T)=I_d,
+\]
+ 其中 $e_i(v,u)=v+a_i\cdot u$。对每个 $\eta>0$，
+都存在整数 $\ell\geq1$ 和向量 $f_i,g_i\in\R^\ell$，使得
+\begin{align}
+ \|f_i-f_j\|^2&=\|a_i-a_j\|^2,
+ &\|g_i-g_j\|^2&=q\|a_i-a_j\|^2,
+ &q&=\frac{\eta}{1+\eta}, \label{pairs:distances}
+\end{align}
+ 对所有 $i,j$ 均成立，并且 $g_i$ 是将 $f_i$ 的坐标作置换得到的，这对每个 $i$ 都成立。
+\end{lemma}
+
+有限支撑的函数 $\nu$ 来自引理~\ref{stencil:finite}，它给出带符号的有理权重，
+在每个求值类上这些权重之和都为零。因而可将正负权重转化为两列坐标，两列的值构成相同的多重集。
+这些权重的二阶矩控制相应梯度 Gram 矩阵之差。余下的任务是使负部所对应的那一列的 Gram 矩阵任意小。
+我们先用光滑化得到所需的不等式，然后在精确保留所有抵消恒等式的同时，得到有限多个有理权重。
+
+对于实 $k\times k$ 对称矩阵 $C$，记
+\[
+ D_C=\frac12\sum_{j,l=1}^k C_{jl}\partial_j\partial_l,
+ \qquad r_+ = \max\{r,0\},\quad r_- = \max\{-r,0\}\quad(r\in\R).
+\]
+
+\begin{lemma}[紧支撑的光滑化函数]
+\label{pairs:bump}
+ 设 $C$ 为实对称 $k\times k$ 矩阵，
+且 $U\in\operatorname{Mat}_{d\times k}(\R)$，
+其中 $d\geq1$，$UCU^{\mathsf T}=I_d$。对每个 $\eta>0$，
+都存在非负函数 $b\in C_c^\infty(\R^k)$，使得
+\begin{equation}\label{pairs:bump-bound}
+ \int_{\R^k}b(x)\,dx>0,
+ \qquad
+ \int_{\R^k}(D_Cb)_-(x)\|Ux\|^2\,dx
+ <\eta\int_{\R^k}b(x)\,dx.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 我们将对协方差矩阵从 $S$ 变到 $S+C$ 的高斯密度取平均。先构造一个正定矩阵 $S$，
+使得 $S+C$ 正定且 $\tr(USU^{\mathsf T})$ 很小。
+
+由恒等式 $UCU^{\mathsf T}=I_d$ 可知，$U$ 的秩为 $d$。
+令 $H=\operatorname{im}(U^{\mathsf T})$，$V=\ker U$，
+于是有正交直和分解 $\R^k=H\oplus V$。二次型 $C$ 在 $H$ 上的限制正定。事实上，
+若 $0\ne h=U^{\mathsf T}y$，则
+\[
+ h^{\mathsf T}Ch=y^{\mathsf T}UCU^{\mathsf T}y=\|y\|^2>0.
+\]
+ 选取 $\epsilon>0$，使 $\epsilon\tr(UU^{\mathsf T})<\eta/8$。我们断言，
+只要 $L>0$ 充分大，矩阵
+\[
+ S=\epsilon P_H+L P_V
+\]
+ 就是正定的，且 $S+C$ 也正定。这里 $P_H,P_V$ 为正交投影。为验证后一个断言，写出
+\[
+ S+C=
+ \begin{pmatrix}
+  A&B\\ B^{\mathsf T}&C_{VV}+L I_V
+ \end{pmatrix},
+ \qquad A=C_{HH}+\epsilon I_H>0.
+\]
+ 选取 $L$ 使得 $C_{VV}+L I_V-B^{\mathsf T}A^{-1}B>0$，再利用舒尔补即可。
+若 $V=\{0\}$，则第二个分块不存在。由于 $UP_V=0$，这个构造还给出
+\begin{equation}\label{pairs:small-covariance}
+ \tr(USU^{\mathsf T})=\epsilon\tr(UU^{\mathsf T})<\eta/8.
+\end{equation}
+ 每个矩阵 $S+tC$（$0\leq t\leq1$）都是正定的，因为它是 $S$ 与 $S+C$ 的凸组合。
+
+对于正定 $k\times k$ 矩阵 $Q$，记
+\[
+ \phi_Q(x)=(2\pi)^{-k/2}(\det Q)^{-1/2}
+                 \exp\!\left(-\frac12x^{\mathsf T}Q^{-1}x\right)
+\]
+ 这是协方差矩阵为 $Q$ 的中心高斯密度。取 $Q_t=S+tC$，对上式求导，得到
+\[
+ \frac{d}{dt}\phi_{Q_t}(x)
+ =\frac12\left(
+    x^{\mathsf T}Q_t^{-1}CQ_t^{-1}x-\tr(Q_t^{-1}C)
+   \right)\phi_{Q_t}(x)
+ =D_C\phi_{Q_t}(x).
+\]
+ 这个恒等式不要求 $C$ 半正定。协方差矩阵 $Q_t$ 的特征值一致有界，且与零保持一致的正距离，
+故这些密度及其各阶空间导数都具有一致的高斯衰减。因此
+\[
+ b_*(x)=\int_0^1\phi_{S+tC}(x)\,dt
+\]
+ 是一个积分为 $1$ 的非负施瓦茨函数，在积分号下求导得到
+\[
+ D_Cb_* = \phi_{S+C}-\phi_S.
+\]
+ 由逐点不等式 $(\phi_{S+C}-\phi_S)_-\leq\phi_S$ 和式~\eqref{pairs:small-covariance} 可得
+\begin{equation}\label{pairs:gaussian-bound}
+ \int_{\R^k}(D_Cb_*)_-(x)\|Ux\|^2\,dx
+ \leq\int_{\R^k}\phi_S(x)\|Ux\|^2\,dx
+ =\tr(USU^{\mathsf T})<\eta/8.
+\end{equation}
+
+为使支撑集紧，选取光滑函数 $\chi$，使得 $0\leq\chi\leq1$，它在单位球上等于 $1$，
+在半径为 $2$ 的球外等于零。置 $\chi_R(x)=\chi(x/R)$，$b_R=\chi_Rb_*$。
+于是 $\int b_R\to1$。由乘积求导法则有
+\[
+ D_Cb_R=\chi_R D_Cb_*
+  +\sum_{j,l}C_{jl}(\partial_j\chi_R)(\partial_lb_*)
+  +b_*D_C\chi_R.
+\]
+ 函数 $\chi_R$ 的一阶和二阶导数的界分别为 $R^{-1}$ 和 $R^{-2}$ 阶，
+并且它们的支撑集包含在 $R\leq\|x\|\leq2R$ 的区域内。因而，由施瓦茨衰减性可得
+\[
+ \int_{\R^k}|D_Cb_R-D_Cb_*|(x)\|Ux\|^2\,dx\longrightarrow0.
+\]
+ 由于 $r\mapsto r_-$ 是 $1$-利普希茨的，相应的负部加权积分也收敛。当 $R$ 充分大时，
+有 $\int b_R>1/2$，且上式中的积分小于 $\eta/8$。现在，
+由式~\eqref{pairs:gaussian-bound} 得
+\[
+ \int(D_Cb_R)_-\|Ux\|^2<\eta/4<\eta\int b_R.
+\]
+ 取 $b=b_R$，引理得证。
+\end{proof}
+
+\begin{lemma}[有限多个有理权重]
+\label{pairs:rational}
+ 设 $\Gamma=\Z^k$，设 $\Lambda_1,\ldots,\Lambda_s$ 为 $\Gamma$ 的子群。
+假定有限支撑的函数 $\nu:\Gamma\to\Q$ 在每个 $\Gamma/\Lambda_i$ 上的推前都为零，且满足
+\[
+ \sum_\gamma\nu(\gamma)=0,
+ \qquad \sum_\gamma\nu(\gamma)\gamma=0,
+ \qquad \sum_\gamma\nu(\gamma)\gamma\gamma^{\mathsf T}=C.
+\]
+ 设 $U$ 为实 $d\times k$ 矩阵，满足 $UCU^{\mathsf T}=I_d$，其中 $d\geq1$。
+对每个 $\eta>0$，都存在整数 $n\geq1$、有限支撑的函数 $\mu:\Gamma\to\Q$ 和 $\zeta\in\Q_{>0}$，
+使得 $\mu$ 在每个 $\Gamma/\Lambda_i$ 上的推前都为零，且有
+\begin{align}
+ \sum_\lambda\mu(\lambda)
+       \frac{\lambda}{n}\frac{\lambda^{\mathsf T}}{n}
+   &=\zeta C, \label{pairs:exact-moment}\\
+ \sum_\lambda\mu(\lambda)_-
+       \left\|U\frac{\lambda}{n}\right\|^2
+   &<\eta\zeta. \label{pairs:small-negative}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+ 取 $b$ 如引理~\ref{pairs:bump} 所述。对每个正整数 $n$，令
+\[
+ d_n(\lambda)=n^{2-k}b(\lambda/n),
+ \qquad
+ \mu_n(\lambda)=(\nu*d_n)(\lambda)
+      =\sum_\gamma\nu(\gamma)d_n(\lambda-\gamma).
+\]
+ 这些函数都有有限支撑。沿商映射作推前与卷积可交换，故 $\mu_n$ 的每个所考察的推前都为零。更一般地，
+对任意有限支撑的实值函数 $d$，设其定义在 $\Gamma$ 上，由 $\nu$ 的矩恒等式可得
+\begin{equation}\label{pairs:convolution-moments}
+ \sum_\lambda(\nu*d)(\lambda)=0,
+ \qquad
+ \sum_\lambda(\nu*d)(\lambda)\lambda\lambda^{\mathsf T}
+       =\left(\sum_\beta d(\beta)\right)C.
+\end{equation}
+ 事实上，在二重和中代入 $\lambda=\beta+\gamma$。
+由 $\beta\beta^{\mathsf T}$、$\beta\gamma^{\mathsf T}$ 和 $\gamma\beta^{\mathsf T}$ 构成的项因 $\nu$ 的零阶矩和一阶矩均为零而消失。
+因此，令
+\[
+ \zeta_n=n^{-2}\sum_\lambda d_n(\lambda)
+        =n^{-k}\sum_\lambda b(\lambda/n),
+\]
+ 则式~\eqref{pairs:exact-moment} 中的恒等式对 $(\mu_n,\zeta_n)$ 精确成立，
+并且由黎曼和得到 $\zeta_n\to\int b>0$。
+
+当 $x=\lambda/n$ 时，泰勒展开给出
+\begin{align*}
+ n^k\mu_n(\lambda)
+ &=n^2\sum_\gamma\nu(\gamma)b(x-\gamma/n)\\
+ &=\frac12\sum_{j,l}C_{jl}\partial_j\partial_l b(x)+O(n^{-1})
+  =D_Cb(x)+O(n^{-1}).
+\end{align*}
+ 误差关于 $x$ 是一致的，因为 $b$ 的三阶导数有界，
+且 $\sum_\gamma|\nu(\gamma)|\|\gamma\|^3$ 有限。
+此外，$\mu_n(\lambda)$ 和 $D_Cb(\lambda/n)$ 的支撑集在把格中各点除以 $n$ 之后，
+对所有 $n\geq1$ 都落在同一个固定的球内。所涉及的格点有 $O(n^k)$ 个，
+且权重 $\|Ux\|^2$ 在该球上有界。因而，由取负部运算的 $1$-利普希茨性可知
+\[
+ \sum_\lambda\mu_n(\lambda)_-\|U\lambda/n\|^2
+ -n^{-k}\sum_\lambda(D_Cb(\lambda/n))_-\|U\lambda/n\|^2
+ =O(n^{-1}).
+\]
+ 第二个和式是一个紧支撑连续函数的黎曼和。结合式~\eqref{pairs:bump-bound} 可得
+\[
+ \sum_\lambda\mu_n(\lambda)_-\|U\lambda/n\|^2
+ \longrightarrow\int(D_Cb)_-\|Ux\|^2
+ <\eta\int b.
+\]
+ 固定一个充分大的 $n$，使得 $\zeta_n>0$，
+且式~\eqref{pairs:small-negative} 对 $(\mu_n,\zeta_n)$ 严格成立。
+
+还需使系数有理。取有限集 $E\subset\Gamma$ 包含 $d_n$ 的支撑集。若函数 $d$ 支撑在 $E$ 中，映射
+\[
+ d\longmapsto\nu*d,
+ \qquad d\longmapsto\zeta=n^{-2}\sum_\lambda d(\lambda)
+\]
+ 是线性的，且函数
+\[
+ d\longmapsto
+ \sum_{\lambda\in\supp\nu+E}(\nu*d)(\lambda)_-\|U\lambda/n\|^2
+\]
+ 在 $\R^E$ 上连续。因此，两个严格不等式 $\zeta>0$ 和式~\eqref{pairs:small-negative} 在 $d_n$ 的一个开邻域内仍然成立。
+在该邻域内取一个有理向量 $d$，并在 $E$ 之外将其延拓为零。令 $\mu=\nu*d$。
+此时 $\mu$ 和 $\zeta$ 都是有理的。卷积仍然使各商映射下的推前为零，
+而式~\eqref{pairs:convolution-moments} 仍然给出式~\eqref{pairs:exact-moment} 所示的精确二阶矩。
+引理得证。
+\end{proof}
+
+现在已得到有限多个有理权重，它们精确抵消且具有所需的二阶矩。上面的不等式只用来给两个 Gram 矩阵加上同一个半正定增量，无须再作逼近。
+
+\begin{proof}[引理~\ref{pairs:two-scale} 的证明] 采用引理~\ref{stencil:finite} 之前的记号和该引理给出的函数 $\nu$，
+即 $w_j=(v_j,u_j)$，$w(\lambda)=\sum_j\lambda_jw_j$，$U=(u_1\ \cdots\ u_k)$，$\Gamma=\Z^k$，
+且
+\[
+ \Lambda_i=\{\lambda\in\Gamma:e_i(w(\lambda))=0\}.
+\]
+ 对应于张量的有理对称矩阵 $C$ 满足 $UCU^{\mathsf T}=I_d$。
+应用引理~\ref{pairs:rational} 得到 $n,\mu,\zeta$。取正整数 $M$，
+使得所有 $M\mu(\lambda)$ 都是整数。构造两个由仿射行向量组成的有限列表。
+正部列表中有 $M\mu(\lambda)_+$ 个 $w(\lambda/n)$，
+负部列表中则有 $M\mu(\lambda)_-$ 个。
+
+由于 $\mu$ 的总质量为零，两个列表的长度相同。对每个标号 $i$，有
+\[
+ e_i(w(\lambda/n))=e_i(w(\lambda'/n))
+ \quad\Longleftrightarrow\quad \lambda-\lambda'\in\Lambda_i.
+\]
+ 因此，在 $\Gamma/\Lambda_i$ 上的推前为零恰好意味着，在 $a_i$ 处求值之后，
+每一个实坐标值在这两个列表中出现的次数相同。所得两个求值向量互为坐标置换。
+
+将两个列表中的每个仿射行向量都除以 $\sqrt{\zeta M}$。它们的梯度 Gram 矩阵变为
+\[
+ B_\pm=\frac1\zeta\sum_\lambda\mu(\lambda)_\pm
+       (U\lambda/n)(U\lambda/n)^{\mathsf T}.
+\]
+ 由式~\eqref{pairs:exact-moment} 和式~\eqref{pairs:small-negative} 得到
+\[
+ B_+-B_-=I_d,
+ \qquad \tr(B_-)<\eta.
+\]
+ 因为 $B_-$ 半正定，所以它的每个特征值都不超过它的迹。因此，$P=\eta I_d-B_-$ 半正定。
+选取向量 $r_1,\ldots,r_d\in\R^d$，使得 $\sum_jr_jr_j^{\mathsf T}=P$，
+例如可取 $P^{1/2}$ 的各列。然后在两个列表末尾添上相同的仿射行向量 $(0,r_j)$。现在，
+两个 Gram 矩阵分别为 $(1+\eta)I_d$ 和 $\eta I_d$。添上相同的行保持了所有坐标多重集的相等关系。
+
+最后，将两个列表中的每一行都除以 $\sqrt{1+\eta}$，令 $f_i,g_i$ 分别为它们在 $a_i$ 处的求值向量。
+它们的坐标多重集仍然相同。对任意仿射行向量 $(v,u)$，
+它在 $a_i$ 和 $a_j$ 处的求值之差为 $(a_i-a_j)\cdot u$。因此，
+两个梯度 Gram 矩阵恒等式恰好给出式~\eqref{pairs:distances}，其中 $q=\eta/(1+\eta)$。
+\end{proof}

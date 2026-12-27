@@ -1,0 +1,280 @@
+\section{两个有序对族的剪枝}
+\label{sec:pruning}
+
+现在来证明两个有序对族的一个删除界。该界将删去的成员计在两个有序对集合上，一个由原有冲突决定，另一个由删除后仍未被覆盖的点组成。
+这一界对保留下来的两族的依赖关系在第~\ref{sec:incompatibility} 节中至关重要。
+此结果对每个有限二元关系都成立，无须任何关于定向的假设。
+
+\begin{lemma}[剪枝]
+\label{lem:pruning}
+设 $X$ 为有限集，其上有一个记作 $\to$ 的二元关系。
+设 $\mathcal R,\mathcal C\subseteq X\times X$ 为两个族，即使坐标相同，
+两族中的成员也视为不同的副本。称 $(p,j)\in\mathcal R$ 与 $(i,s)\in\mathcal C$ 发生\emph{冲突}，
+如果
+\[
+ p\to i\qquad\text{且}\qquad s\to j.
+\]
+定义
+\begin{align*}
+ Z&=\{(i,j):\text{存在 }(p,j)\in\mathcal R
+       \text{ 与某个 }(i,s)\in\mathcal C\text{ 冲突}\},\\
+ H&=\{(p,s):\text{存在 }(p,j)\in\mathcal R
+       \text{ 与某个 }(i,s)\in\mathcal C\text{ 冲突}\}.
+\end{align*}
+对于点 $(i,j)$，称它被成员 $(p,j)\in\mathcal R$ \emph{覆盖}，如果 $p\to i$，
+也称它被成员 $(i,s)\in\mathcal C$ 覆盖，如果 $s\to j$。成员覆盖点的方式只有这两种。
+
+存在子族 $\mathcal R'\subseteq\mathcal R$ 和 $\mathcal C'\subseteq\mathcal C$，
+使得两者之间没有冲突，起初没有冲突的成员全部保留，且
+\begin{equation}\label{eq:pruning-bound}
+ \abs{\mathcal R\setminus\mathcal R'}+
+ \abs{\mathcal C\setminus\mathcal C'}
+ \leq \abs H+
+ \abs{\{z\in Z:z\text{ 不被 }
+                    \mathcal R'\cup\mathcal C'\text{ 中的任何成员覆盖}\}}.
+\end{equation}
+在整个论证中，两侧始终分别计数。
+\end{lemma}
+
+证明将利用矩阵的秩来估计一个增广二部图中的匹配大小。先给出使该论证得以进行的一个关于秩的初等事实。对有限指标集 $I,J$，
+称一个实矩阵支撑在 $T\subseteq I\times J$ 上，
+是指它在 $T$ 以外的元素均为零。$T$ 内的元素也允许为零。
+
+\begin{lemma}[给定支撑限制下秩最大时的核]
+\label{lem:kernel-support}
+设 $T\subseteq I\times J$，其中 $I$ 和 $J$ 均有限。
+假设 $D:\R^J\to\R^I$ 在所有支撑在 $T$ 上的实矩阵中秩最大。
+则对每个 $x\in\ker D$、每个 $y\in\ker D^{\mathsf T}$ 和每个 $(s,j)\in T$，
+都有 $x_jy_s=0$。
+\end{lemma}
+
+\begin{proof}
+反设 $x_jy_s\ne0$。对非零实数 $\tau$，
+矩阵 $D_\tau=D+\tau e_s e_j^{\mathsf T}$ 仍支撑在 $T$ 上，且
+\[
+ D_\tau x=\tau x_j e_s.
+\]
+因此 $e_s\in\im D_\tau$。此外，对任意 $w\in\R^J$，有
+\[
+ Dw=D_\tau w-\tau w_j e_s\in\im D_\tau,
+\]
+故原来的整个像 $\im D$ 都包含于 $\im D_\tau$。另一方面，$y$ 零化 $\im D$，
+且 $y_s\ne0$，所以 $e_s\notin\im D$。于是 $\rank D_\tau>\rank D$，矛盾。
+\end{proof}
+
+\begin{proof}[引理~\ref{lem:pruning} 的证明]若没有冲突，就保留所有成员。
+此时 $Z=H=\varnothing$，结论显然成立。下文中，所有向量空间都取通常的坐标基。空子式的值为 $1$，
+所以关于秩的论证也适用于匹配或指标集为空的情形。
+
+\medskip\noindent\emph{增广图和所需的匹配界。}构造二部图 $\Gamma$，其两个部为
+\[
+ \mathcal V_L=\mathcal R\sqcup Z_L,
+ \qquad
+ \mathcal V_R=\mathcal C\sqcup Z_R,
+\]
+其中 $Z_L$ 与 $Z_R$ 是 $Z$ 的两个互不相交的副本，也都与原来的两个族不相交。在发生冲突的原有成员之间连边。
+对每个原有成员，再考察它所覆盖的所有属于 $Z$ 的点，
+将该成员与每个这样的点在对侧的副本连边。$Z_L$ 和 $Z_R$ 之间没有边。
+图~\ref{fig:pruning} 画出了一个冲突必然产生的三条边。
+
+\begin{figure}[!ht] \centering
+\input{figures/pruning.tex}
+\caption{$r=(p,j)$ 与 $c=(i,s)$ 之间的冲突必然产生图中这条路，其中 $z=(i,j)\in Z$。
+副本 $z_L$ 与 $z_R$ 是不同的顶点。这些顶点交替位于二部划分的两侧。不同的冲突可能共用顶点和边，
+整个增广图未必是这样的路的不交并。}
+\label{fig:pruning}
+\end{figure}
+
+起初没有冲突的成员在 $\Gamma$ 中是孤立点。事实上，
+如果 $(p,j)\in\mathcal R$ 覆盖了 $(i,j)\in Z$，
+则用来说明 $(i,j)\in Z$ 的一个原有冲突会给出一个成员 $(i,s)\in\mathcal C$，
+满足 $s\to j$。这个成员就会与 $(p,j)$ 发生冲突。交换两侧，同样的论证也适用于 $\mathcal C$。
+
+只须找到一个集合 $K$，使它是 $\Gamma$ 的顶点覆盖，大小至多为 $\abs Z+\abs H$，且不含孤立点。
+将其中的原有成员恰好全部删去，这样就不再有冲突。若有 $q$ 个点属于 $Z$ 且未被保留下来的成员覆盖，
+则其余 $\abs Z-q$ 个点中，每个点的两个副本中至少有一个与某个保留下来的成员相邻。这个副本必属于 $K$。
+不同的点需要不同的新顶点，故
+\begin{equation}\label{eq:cover-charge}
+ \abs{K\cap(\mathcal R\sqcup\mathcal C)}
+ \leq \abs K-(\abs Z-q)\leq\abs H+q.
+\end{equation}
+于是由此覆盖恰好得到式~\eqref{eq:pruning-bound}，并且起初没有冲突的每个成员都得以保留。
+
+为了得到这一覆盖，我们将证明 $\Gamma$ 中最大匹配的大小至多为 $\abs Z+\abs H$，
+再给出通常的利用交错路构造覆盖的方法。选取最大匹配 $\mathcal M$，使其中连接两个原有成员的边数最少。
+记这些边的条数为 $k$，并用 $\alpha$ 和 $\beta$ 分别表示该匹配中落在 $\mathcal R\times Z_R$ 和 $Z_L\times\mathcal C$ 中的边所成的集合。
+令
+\[
+ \ell=\abs\alpha,\qquad t=\abs\beta,
+ \qquad\abs{\mathcal M}=k+\ell+t.
+\]
+
+$\alpha$ 与 $\beta$ 在各自的子图中都是最大匹配。例如，
+若 $\mathcal R$--$Z_R$ 子图有更大的匹配，
+则它与 $\alpha$ 的对称差中必含一条关于 $\alpha$ 的增广路。
+其起点是未被 $\alpha$ 匹配的一个 $\mathcal R$ 中的成员，
+终点是未被 $\alpha$ 匹配的一个 $Z_R$ 中的顶点。后一个顶点在 $\mathcal M$ 中没有匹配，
+而路的每个内部顶点都被 $\alpha$ 匹配。若起点在 $\mathcal M$ 中没有匹配，
+则增广便会得到 $\Gamma$ 中一个更大的匹配。否则，起点就位于 $\mathcal M$ 中一条连接两个原有成员的边上。
+删去该边，再沿上述路增广，便可保持总大小不变而使 $k$ 减小。两种结论都与 $\mathcal M$ 的选取矛盾。交换两侧，
+便得到对 $\beta$ 的完全相同的证明。
+分别用 $R_\alpha\subseteq\mathcal R$ 和 $C_\beta\subseteq\mathcal C$ 表示这两个匹配所匹配的原有顶点集。
+
+\medskip\noindent\emph{四个映射与系数的同时选取。}为估计 $k+\ell+t$，
+我们用矩阵的秩来表示这两个最大匹配。对每个箭头 $x\to y$，引入独立变量 $a_{xy}$ 和 $b_{xy}$，
+两组变量也彼此独立。当 $x\not\to y$ 时，将这两个元素都置为零。稍后将为所有变量选取实数值。对任意实数赋值，
+定义四个映射如下
+\[
+ \begin{array}{ccc}
+ \R^{\mathcal R}&\xrightarrow{\ L\ }&\R^Z\\[3pt]
+ {\scriptstyle B}\big\downarrow&&\big\downarrow{\scriptstyle N}\\[3pt]
+ \R^H&\xrightarrow{\ A\ }&\R^{\mathcal C}
+ \end{array}
+\]
+其矩阵元素为
+\begin{equation}\label{eq:pruning-maps}
+ \begin{aligned}
+ L_{(i,j),(p,j)}&=a_{pi},&
+ N_{(i,s),(i,j)}&=b_{sj},\\
+ B_{(p,s),(p,j)}&=b_{sj},&
+ A_{(i,s),(p,s)}&=a_{pi}.
+ \end{aligned}
+\end{equation}
+每个公式的行列指标遍历相应的坐标集，凡不具有所列形式的元素均为零。映射 $L,A$ 沿 $p\to i$ 正向改变第一坐标。
+映射 $N,B$ 将第二坐标从 $j$ 变为 $s$，即逆着 $s\to j$ 的方向改变。若有冲突，
+则从 $(p,j)$ 到 $(i,s)$ 的两条路线按相反次序改变两个坐标，
+分别经过 $(i,j)\in Z$ 或 $(p,s)\in H$。
+固定列 $(p,j)\in\mathcal R$ 和行 $(i,s)\in\mathcal C$，
+在 $NL$ 中唯一可能的中间指标为 $(i,j)$，在 $AB$ 中唯一可能的中间指标则为 $(p,s)$。若两个端点冲突，
+则这些指标分别属于 $Z$ 和 $H$，两个乘积的相应元素都是 $a_{pi}b_{sj}$。若它们不冲突，
+则两个乘积中相应的因子各至少有一个为零。因此
+\begin{equation}\label{eq:pruning-commute}
+ NL=AB.
+\end{equation}
+
+我们要找一个赋值，使得
+\[
+ \rank L=\ell,\qquad \rank N=t,\qquad \dim\ker A\geq k.
+\]
+这三个条件便能给出所需的匹配界。事实上，由秩与零度定理及 $NL=AB$ 将得到
+\begin{align}
+ \abs H
+ &=\dim\ker A+\rank A\notag\\
+ &\geq k+\rank A
+ \geq k+\rank(NL)\notag\\
+ &\geq k+\ell+t-\abs Z.
+ \label{eq:pruning-rank-bound}
+\end{align}
+最后一个不等式可由把 $N$ 限制到 $\im L$ 上得到
+\[
+ \rank(NL)
+ =\dim\im L-\dim(\im L\cap\ker N)
+ \geq\ell-(\abs Z-t).
+\]
+前两个秩条件将由 $\alpha$ 和 $\beta$ 给出。对第三个条件，
+我们将把 $k$ 个原有左端点提升为向量 $u^r\in\ker L$，并证明它们的像 $Bu^r$ 线性无关。
+恒等式 $AB=NL$ 保证这些像属于 $\ker A$。
+
+选取系数时，我们利用矩阵的泛秩与最大匹配大小之间的对应关系~\cite[第~5 节定理~1]{Edmonds1967}。
+我们在各坐标块内应用行列式论证，并验证所需的全部子式可以在同一赋值下非零。我们选取系数使得 $\rank L=\ell$，
+且其以 $R_\alpha$ 为指标的各列构成 $\im L$ 的一组基，同时 $\rank N^{\mathsf T}=t$，
+且其以 $C_\beta$ 为指标的各列构成 $\im N^{\mathsf T}$ 的一组基。为说明可以这样选取，
+注意 $L$ 的非零子式要求在其列指标与行指标之间存在一个匹配，行列式中的一个非零项就给出了这一匹配。
+由于 $\alpha$ 是最大匹配，故对任意系数赋值都有 $\rank L\leq\ell$。
+恰好使用 $\alpha$ 的各端点所成的方子式，在重排行和列后，按第二坐标 $j$ 分成对角块。
+每一块内的所有允许元素都是互不相同的变量 $a_{pi}$。匹配给出行列式中一个不会被消去的单项式，
+因为不同的置换所用的变量集合不同。因此各块的行列式都是非零多项式，其乘积也是如此。变量可以出现在多个块中，
+但非零多项式的乘积仍然非零。这就证明了在该子式不为零时所需的线性无关性。对 $N^{\mathsf T}$，
+同样的论证使用固定第一坐标 $i$ 的块，每一块内使用互不相同的变量 $b_{sj}$。
+
+还需要一组有限多个附加的秩条件。对每个箭头 $p\to i$，定义
+\[
+ J_p=\{j:(p,j)\in\mathcal R\},\qquad
+ S_i=\{s:(i,s)\in\mathcal C\},\qquad
+ D^{p,i}=(b_{sj})_{s\in S_i,\ j\in J_p}.
+\]
+我们要求 $D^{p,i}$ 在所有支撑于下列集合的矩阵中秩最大
+\[
+ T^{p,i}=\{(s,j)\in S_i\times J_p:s\to j\}.
+\]
+利用这些矩阵，引理~\ref{lem:kernel-support} 将能比较 $\ker B$ 和 $\ker N^{\mathsf T}$ 中向量的限制。
+每个单独的 $D^{p,i}$ 的允许元素都是独立变量。因此，在某个赋值下达到其最大可能秩的子式是关于变量 $b$ 的非零多项式。
+对每个箭头选取一个这样的子式，最大秩为零时取空子式。将这有限多个多项式与刚才所述的两个匹配子式相乘。即使不同矩阵共用变量，
+乘积在所有 $a$ 和 $b$ 变量生成的多项式环中仍非零。对变量个数作归纳可知，非零实多项式在某个实数赋值下非零。
+以下固定这样一个赋值。它同时给出了上述支撑限制下的秩和两条关于基的性质。
+
+对每条连接原有成员的边 $(r,c)$（属于 $\mathcal M$），由上述基的性质可得向量
+\begin{equation}\label{eq:pruning-lifts}
+ \begin{aligned}
+ u^r&=e_r+\sum_{a\in R_\alpha}\lambda_a^r e_a
+                 \in\ker L,\\
+ v^c&=e_c+\sum_{b\in C_\beta}\mu_b^c e_b
+                 \in\ker N^{\mathsf T}.
+ \end{aligned}
+\end{equation}
+连接两个原有成员的边的左右端点集分别与 $R_\alpha$ 和 $C_\beta$ 不相交。特别地，
+各 $u^r$ 在这 $k$ 个原有左端点上的限制是互不相同的单位向量，并且 $v^c_c=1$。
+
+\medskip\noindent\emph{核的限制与匹配界。}还需证明刚构造的 $k$ 个提升给出线性无关的向量 $Bu^r$。
+对我们固定的系数赋值，关键断言是
+\begin{equation}\label{eq:conflict-kernel}
+ u_{pj}v_{is}=0
+ \quad\text{对任意冲突 }((p,j),(i,s)),
+ \quad u\in\ker B,\quad v\in\ker N^{\mathsf T}.
+\end{equation}
+这里断言的量词遍及这两个核中的\emph{所有}向量。
+
+为证明此断言，固定一个箭头 $p\to i$。对 $u\in\ker B$，考虑向量 $(u_{pj})_{j\in J_p}$。
+若行 $s\in S_i$ 在 $D^{p,i}$ 中有允许元素，则选取 $j\in J_p$ 使得 $s\to j$。
+于是 $(p,j)$ 与 $(i,s)$ 冲突，故 $(p,s)\in H$。此坐标处的方程 $Bu=0$ 完整写出即为
+\begin{equation}\label{eq:pruning-row-equation}
+ \sum_{j\in J_p}b_{sj}u_{pj}=0.
+\end{equation}
+若该行没有允许元素，则此方程因所有系数均为零而成立。故对每个 $s\in S_i$ 此式均成立，
+包括 $(p,s)$ 不属于 $H$ 时所对应的行。
+因此 $(u_{pj})_{j\in J_p}\in\ker D^{p,i}$。
+
+类似地，设 $v\in\ker N^{\mathsf T}$。若列 $j\in J_p$ 在 $D^{p,i}$ 中有允许元素，
+则选取 $s\in S_i$ 使得 $s\to j$。由此产生的冲突蕴含 $(i,j)\in Z$，
+而 $N^{\mathsf T}v=0$ 在这个坐标处的完整方程为
+\begin{equation}\label{eq:pruning-column-equation}
+ \sum_{s\in S_i}b_{sj}v_{is}=0.
+\end{equation}
+没有允许元素的列自动满足同一方程。故 $(v_{is})_{s\in S_i}\in\ker(D^{p,i})^{\mathsf T}$。
+由于 $D^{p,i}$ 在其允许的支撑限制下秩最大，
+引理~\ref{lem:kernel-support} 给出 $u_{pj}v_{is}=0$，
+这对满足 $s\to j$ 的所有指标都成立，从而证明了式~\eqref{eq:conflict-kernel}。
+该引理中假设对单个元素所作的扰动只涉及 $D^{p,i}$，并无须保持其他任何秩条件。
+结论在原先固定的赋值下对任意一对核向量均成立。
+
+对每条连接两个原有成员的匹配边 $(r,c)$，将 $v=v^c$ 代入式~\eqref{eq:conflict-kernel}。
+由于 $v^c_c=1$，每个属于 $\ker B$ 的向量在 $r$ 处均为零。由此可见，
+向量 $Bu^r$ 在 $r$ 遍历这 $k$ 个原有左端点时线性无关。事实上，线性关系
+\[
+ \sum_r\theta_r Bu^r=0
+\]
+使得单个向量 $u=\sum_r\theta_r u^r$ 属于 $\ker B$。
+它在每个这样的端点 $r$ 处的坐标都是 $u_r=\theta_r$，
+这是由式~\eqref{eq:pruning-lifts} 得到的。所有这些坐标都为零，所以每个 $\theta_r$ 都为零。
+此外，
+\[
+ A(Bu^r)=NLu^r=0
+\]
+这是由式~\eqref{eq:pruning-commute} 得到的。因此 $\dim\ker A\geq k$，
+第三个秩条件得证。现在，式~\eqref{eq:pruning-rank-bound} 给出 $\abs{\mathcal M}=k+\ell+t\leq\abs Z+\abs H$，
+即所求的结论。
+
+\medskip\noindent\emph{从匹配界到剪枝。}为完整起见，
+我们给出 K\H{o}nig 定理~\cite{konig1931} 中从匹配得到覆盖的论证。
+从 $\mathcal V_L$ 中所有未匹配的顶点出发，沿 $\mathcal M$ 以外的边从左向右走，
+沿 $\mathcal M$ 中的边从右向左走。用 $W_L,W_R$ 表示两侧可达的顶点集。没有未匹配的右顶点可达，
+因为通向这种顶点的交错路将使最大匹配得以增广。一条匹配边的两个端点要么都可达，要么都不可达。事实上，
+从可达的右端点可以到达它的配偶，而已匹配的左端点只可能经由其配偶到达。因此
+\[
+ K=(\mathcal V_L\setminus W_L)\cup W_R
+\]
+覆盖每一条边。事实上，若有一条边从可达的左顶点连到不可达的右顶点，则它既不可能是非匹配边，因为那样就会沿它走过去，
+也不可能是匹配边，因为匹配边的两端有相同的可达性。该覆盖恰好包含每条匹配边的一个端点，不含未匹配顶点。
+故 $\abs K=\abs{\mathcal M}\leq\abs Z+\abs H$，且覆盖不含孤立点。
+将式~\eqref{eq:cover-charge} 应用于这个 $K$ 即证得引理。
+\end{proof}

@@ -2972,6 +2972,128 @@ def hypercube_paper(name, src, tr):
     return source
 
 
+def neighborhood_words(s):
+    """0317. Only the prose of predicates, locators and diagram nodes changes."""
+    for en, zh in (
+        (r"\text{ there is a vertex }", r"\text{ 存在顶点 }"),
+        (r"\text{ there is }", r"\text{ 存在 }"),
+        (r"\text{ with }", r"\text{ 使得 }"),
+        (r"\text{for every }", r"\text{对任意 }"),
+        (r"\text{and}", r"\text{且}"),
+        (r"\text{some }", r"\text{存在 }"),
+        (r"\text{ conflicts with some }(i,s)\in\mathcal C",
+         r"\text{ 与某个 }(i,s)\in\mathcal C\text{ 冲突}"),
+        (r"\text{ is covered by no member of }", r"\text{ 不被 }"),
+        (r"\mathcal R'\cup\mathcal C'\}", r"\mathcal R'\cup\mathcal C'\text{ 中的任何成员覆盖}\}"),
+        (r"\text{for every conflict }", r"\text{对任意冲突 }"),
+        (r"\text{ for some }x\in U", r"\text{ 对某个 }x\in U\text{ 成立}"),
+        (r"\text{ and }", r"\text{ 且 }"),
+        (r"\text{ for some }p\in X", r"\text{ 对某个 }p\in X\text{ 成立}"),
+        (r"\text{ for some }s\in X", r"\text{ 对某个 }s\in X\text{ 成立}"),
+        (r"\text{and hence}", r"\text{因而}"),
+    ):
+        s = s.replace(en, zh)
+    for en, zh in (
+        ("Conjecture~6.12", "猜想~6.12"), ("Lemma~4", "引理~4"),
+        ("Section~3", "第~3 节"), ("Section~4", "第~4 节"),
+        ("Section~5, Theorem~1", "第~5 节定理~1"), ("Theorem~4.3", "定理~4.3"),
+    ):
+        s = s.replace(r"\cite[" + en + "]", r"\cite[" + zh + "]")
+    if r"\begin{tikzpicture}" in s:
+        s = s.replace("{covers $z$}", "{覆盖 $z$}").replace("{conflict}", "{冲突}")
+    return s
+
+
+def neighborhood_paper(name, src, tr):
+    """0317. Keep the formula and citation order within each paragraph."""
+    from limit_cycles import events
+    a = source = neighborhood_words(src)
+    b = tr
+    if name == "main.tex":
+        def abstract(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+        a, b = abstract(a), abstract(b)
+    if [tokens(v) for v in TIKZ.findall(a)] != [tokens(v) for v in TIKZ.findall(b)]:
+        raise ValueError("Second neighborhood pruning diagram differs")
+    left, right = paragraphs(a), paragraphs(b)
+    if [events(t) for t in left] != [events(t) for t in right]:
+        raise ValueError("Second neighborhood formula or reference sequence differs")
+    for mark in (r"\item", r"\emph{", r"\caption{", r"\section{", r"\subsection{",
+                 r"\medskip", r"\noindent", r"\textbf{", r"\footnote{", r"\paragraph{"):
+        if [t.count(mark) for t in left] != [t.count(mark) for t in right]:
+            raise ValueError("Second neighborhood prose structure differs")
+    for pat in (r"\\text\{[^{}]*\}", r"\\input\{[^{}]*\}", r"\\cite\[[^]]+\]",
+                r"\\(?:begin|end)\{(?:lemma|proposition|theorem|corollary|proof|figure|remark|enumerate)\}"):
+        if [re.findall(pat, t) for t in left] != [re.findall(pat, t) for t in right]:
+            raise ValueError("Second neighborhood predicate, environment or input differs")
+    return source
+
+
+def euclidean_ramsey_words(s):
+    """0316. Only the prose of predicates, locators and diagram nodes changes."""
+    for en, zh in (
+        (r"\text{ for some }u,v\in M", r"\text{ 对某些 }u,v\in M\text{ 成立}"),
+        (r"\text{whenever}\quad g^{[i]}=uv^{-1}",
+         r"\text{只要}\quad g^{[i]}=uv^{-1}"),
+        (r"\text{whenever }x,y\text{ belong to the same }H\text{-orbit}",
+         r"\text{只要 }x,y\text{ 属于同一条 }H\text{-轨道}"),
+    ):
+        s = s.replace(en, zh)
+    for en, zh in (
+        ("Conjecture~3", "猜想~3"), ("Conjecture~A", "猜想~A"),
+        ("Conjecture~C and the following discussion", "猜想~C 及其后的讨论"),
+        ("Corollary~2", "推论~2"), ("Lemma~1", "引理~1"),
+        ("Lemma~10.97.2, Tag~00MB", "引理~10.97.2，标签~00MB"),
+        ("Proposition~4", "命题~4"), ("Sections~2--3", "第~2--3 节"),
+        ("Theorem~1", "定理~1"), ("Theorem~13", "定理~13"),
+        ("Theorem~13 and Lemma~15", "定理~13 和引理~15"),
+        ("Theorem~2.5, Corollary~2.6, and Theorem~1.42", "定理~2.5、推论~2.6 和定理~1.42"),
+        ("Theorem~A.3", "定理~A.3"), ("p.~686 and Section~1", "第~686 页和第~1 节"),
+        ("proof of Theorem~A.2", "定理~A.2 的证明"),
+    ):
+        s = s.replace(r"\cite[" + en + "]", r"\cite[" + zh + "]")
+    if r"\begin{tikzpicture}" in s:
+        for en, zh in (
+            ("Fix the number of colors $r$.", "固定颜色数 $r$。"),
+            ("Choose a Hales--Jewett length $n$.", "选取 Hales--Jewett 长度 $n$。"),
+            ("Prepare one endpoint $w$", "预备同一个端点 $w$，"),
+            (r"with paths of weights $1,\frac12,\ldots,\frac1n$.",
+             r"相应的路径权重为 $1,\frac12,\ldots,\frac1n$。"),
+            ("Color words using $w$.", "用 $w$ 给字染色。"),
+            ("A monochromatic line has $t$ variable positions.", "单色直线上有 $t$ 个可变位置。"),
+            ("Use the path of weight $1/t$", "使用权重为 $1/t$ 的路径，"),
+            ("at each variable position.", "每个可变位置都这样做。"),
+            ("Squared-distance factor: $t(1/t)=1$.", "距离平方的倍数为 $t(1/t)=1$。"),
+        ):
+            s = s.replace(en, zh)
+    return s
+
+
+def euclidean_ramsey_paper(name, src, tr):
+    """0316. Keep the formula and citation order within each paragraph."""
+    from limit_cycles import events
+    a = source = euclidean_ramsey_words(src)
+    b = tr
+    if name == "main.tex":
+        def abstract(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+        a, b = abstract(a), abstract(b)
+    if [tokens(v) for v in TIKZ.findall(a)] != [tokens(v) for v in TIKZ.findall(b)]:
+        raise ValueError("Euclidean Ramsey synchronization diagram differs")
+    left, right = paragraphs(a), paragraphs(b)
+    if [events(t) for t in left] != [events(t) for t in right]:
+        raise ValueError("Euclidean Ramsey formula or reference sequence differs")
+    for mark in (r"\item", r"\emph{", r"\caption{", r"\section{", r"\subsection{",
+                 r"\noindent", r"\textbf{", r"\footnote{", r"\paragraph{"):
+        if [t.count(mark) for t in left] != [t.count(mark) for t in right]:
+            raise ValueError("Euclidean Ramsey prose structure differs")
+    for pat in (r"\\text\{[^{}]*\}", r"\\input\{[^{}]*\}", r"\\cite\[[^]]+\]",
+                r"\\(?:begin|end)\{(?:lemma|proposition|theorem|corollary|proof|figure|remark|enumerate)\}"):
+        if [re.findall(pat, t) for t in left] != [re.findall(pat, t) for t in right]:
+            raise ValueError("Euclidean Ramsey predicate, environment or input differs")
+    return source
+
+
 def hd_words(s):
     """0308. Bind Chinese predicates, citation locators, and diagram annotations."""
     words = {
@@ -4864,6 +4986,18 @@ def compare(original, translated, *, pending=()):
         if fixed_ramsey and name != "main.bbl":
             try:
                 a = fixed_ramsey_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if ({"02-pruning.tex", "03-incompatibility.tex",
+             "figures/pruning.tex"} <= en and name != "main.bbl"):
+            try:
+                a = neighborhood_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if ({"sections/03-stencil.tex", "sections/05-paths.tex",
+             "figures/synchronization.tex"} <= en and name != "main.bbl"):
+            try:
+                a = euclidean_ramsey_paper(name, a, b)
             except ValueError as exc:
                 errors.append([name, str(exc)])
         if ({"sections/sparse-cones.tex", "sections/secants.tex", "figures/motion-partition.tex"} <= en
