@@ -1662,6 +1662,43 @@ class UnitDistances(unittest.TestCase):
                 check("sections/01-incidence.tex",a,b.replace(old,new))
 
 
+class BruhatIntervals(unittest.TestCase):
+    def test_dihedral_table(self):
+        from structure import kl_paper as check
+        a = r"\begin{tabular}{c|c}$i$&never\\$j$&always\end{tabular}"
+        b = a.replace("never", "从不").replace("always", "总是")
+        check("03-dihedral.tex", a, b)
+        for old, new in (("从不", "总是"), ("$j$", "$i$")):
+            with self.assertRaises(ValueError):
+                check("03-dihedral.tex", a, b.replace(old, new))
+
+    def test_plane_endpoint(self):
+        from structure import kl_paper as check
+        a = r"\[ \text{upper endpoint of }e\ \le_D c \]"
+        b = r"\[ e\text{ 的上端点}\ \le_D c \]"
+        check("04-localization.tex", a, b)
+        for old, new in (("上端点", "下端点"), ("le_D", "ge_D")):
+            with self.assertRaises(ValueError):
+                check("04-localization.tex", a, b.replace(old, new))
+
+    def test_combined_locator(self):
+        from structure import kl_paper as check
+        a = r"\cite[Theorem~6.3, Corollary~6.5, and Proposition~7.1]{EW14}"
+        b = r"\cite[定理~6.3、推论~6.5及命题~7.1]{EW14}"
+        check("02-background.tex", a, b)
+        with self.assertRaises(ValueError):
+            check("02-background.tex", a, b.replace("6.5", "6.4"))
+
+    def test_comparison_diagram(self):
+        from structure import kl_paper as check
+        a = r"\begin{tikzpicture}\node at (0,1){Hilbert comparison};\end{tikzpicture}"
+        b = a.replace("Hilbert comparison", "希尔伯特级数的比较")
+        check("figures/comparison-dependencies.tex", a, b)
+        for old, new in (("级数", "空间"), ("0,1", "0,2")):
+            with self.assertRaises(ValueError):
+                check("figures/comparison-dependencies.tex", a, b.replace(old, new))
+
+
 class HigherDistances(unittest.TestCase):
     def test_motion_bound(self):
         from structure import hd_paper as check

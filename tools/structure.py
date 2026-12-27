@@ -2393,6 +2393,89 @@ def unit_paper(name, src, tr):
     return source
 
 
+def kl_words(s):
+    """0311. Translate display predicates, table entries, locators and diagram text."""
+    for en, zh in (
+        (r"\text{ for a reflection }t'", r"\text{ 对某个反射 }t'\text{ 成立}"),
+        (r"\text{ for a reflection }t", r"\text{ 对某个反射 }t\text{ 成立}"),
+        (r"\text{and}", r"\text{且}"), (r"\text{is odd}", r"\text{ 为奇数}"),
+        (r"\text{entrywise}", r"\text{逐分量成立}"),
+        (r"\text{inside }B^e", r"\text{在 }B^e\text{ 中}"),
+        (r"\text{upper endpoint of }e", r"e\text{ 的上端点}"),
+    ):
+        s = s.replace(en, zh)
+
+    def locator(m):
+        t = m[1]
+        t = re.sub(r"Sections?~([0-9.\-]+)(?: and~([0-9.\-]+))?",
+                   lambda v: "第~" + v[1] + (" 节和第~" + v[2] if v[2] else "") + " 节", t)
+        for en, zh in (("Introduction", "引言"), ("Theorems", "定理"), ("Theorem", "定理"),
+                       ("Corollaries", "推论"), ("Corollary", "推论"), ("Proposition", "命题"),
+                       ("Conjecture", "猜想"), ("Definitions", "定义"), ("Definition", "定义"),
+                       ("Lemma", "引理"), ("Remark", "注"), ("equation", "式"),
+                       (", with ", "，并参见"), (", and ", "及"), (", ", "、"),
+                       (" and~", " 和~"), (" and ", " 和")):
+            t = t.replace(en, zh)
+        return r"\cite[" + t + "]"
+
+    s = re.sub(r"\\cite\[([^]]+)\]", locator, s)
+    if r"\begin{tabular}" in s:
+        s = s.replace("starting index&endpoint", "起点指标&终点")
+        s = s.replace(r"label is later than that of $i\to j$", r"标号晚于 $i\to j$ 的标号")
+        s = s.replace("&never", "&从不").replace("&always", "&总是")
+    if r"\begin{tikzpicture}" in s:
+        for en, zh in (
+            (r"relative\\rank", r"相对\\秩"),
+            ("Upper terminal kernels are free", "上方各点的末段核均自由"),
+            ("at every $y>u$, in both systems.", "两个系统中每个 $y>u$ 处均成立。"),
+            ("Upper polynomials agree", "上方各点的多项式相等"),
+            (r"$P_{y,b}=P'_{\iota(y),b'}$ for every $y>u$.",
+             r"每个 $y>u$ 均满足 $P_{y,b}=P'_{\iota(y),b'}$。"),
+            ("Hilbert comparison", "希尔伯特级数的比较"),
+            (r"The inclusion $I\subseteq f_eJ$ bounds each increase in Hilbert series.",
+             r"由 $I\subseteq f_eJ$ 得到希尔伯特级数每次增量的上界。"),
+            ("Reciprocity and cancellation", "互反性与消去"),
+            ("Cancel the upper terms; compare in both directions.", "消去上方各项，作双向比较。"),
+            ("Polynomial equality at the bottom", "底点处的多项式相等"),
+            ("The strict degree bound gives $P_{u,b}=P'_{u',b'}$.",
+             "由严格的次数界得 $P_{u,b}=P'_{u',b'}$。"),
+            ("Equality of all edge images", "每条边的像均满足等式"),
+            ("Exact endpoint comparison forces every bound to be attained: $I=f_eJ$.",
+             "端点处的精确比较迫使每个界都取到，即 $I=f_eJ$。"),
+            ("Bottom terminal kernels are free", "底点处的末段核均自由"),
+            (r"Reverse the bottom schedule, starting from $L_u(\emptyset)=B^u$.",
+             r"从 $L_u(\emptyset)=B^u$ 出发，按底点处边序的逆序进行。"),
+        ):
+            s = s.replace(en, zh)
+    return s
+
+
+def kl_paper(name, src, tr):
+    """0311. Check the displayed comparisons and the two diagrams in reading order."""
+    from limit_cycles import events
+    a = source = kl_words(src)
+    b = tr
+    if name == "paper.tex":
+        def abstract(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+        a, b = abstract(a), abstract(b)
+    for pat in (TIKZ, re.compile(r"\\begin\{tabular\}.*?\\end\{tabular\}", re.S)):
+        if [tokens(v) for v in pat.findall(a)] != [tokens(v) for v in pat.findall(b)]:
+            raise ValueError("Bruhat diagram or dihedral table differs")
+    first, second = paragraphs(a), paragraphs(b)
+    if [events(t) for t in first] != [events(t) for t in second]:
+        raise ValueError("Bruhat formula or reference sequence differs")
+    for mark in (r"\item", r"\emph{", r"\caption{", r"\section{", r"\subsection{",
+                 r"\noindent", r"\textbf{", r"\footnote{"):
+        if [t.count(mark) for t in first] != [t.count(mark) for t in second]:
+            raise ValueError("Bruhat prose structure differs")
+    for pat in (r"\\text\{[^{}]*\}", r"\\input\{[^{}]*\}", r"\\cite\[[^]]+\]",
+                r"\\(?:begin|end)\{(?:lemma|proposition|theorem|corollary|proof|quote)\}"):
+        if [re.findall(pat, t) for t in first] != [re.findall(pat, t) for t in second]:
+            raise ValueError("Bruhat predicate, environment or input differs")
+    return source
+
+
 def hd_words(s):
     """0308. Bind Chinese predicates, citation locators, and diagram annotations."""
     words = {
@@ -4245,6 +4328,12 @@ def compare(original, translated, *, pending=()):
                 and (name == "main.tex" or name.startswith(("sections/", "figures/")))):
             try:
                 a = unit_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if ({"03-dihedral.tex", "04-localization.tex", "figures/dihedral-transport.tex"} <= en
+                and name != "bibliography.tex"):
+            try:
+                a = kl_paper(name, a, b)
             except ValueError as exc:
                 errors.append([name, str(exc)])
         if ({"sections/sparse-cones.tex", "sections/secants.tex", "figures/motion-partition.tex"} <= en
