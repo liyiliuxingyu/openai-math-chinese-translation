@@ -1,0 +1,160 @@
+\section{一个初等覆盖引理}
+\label{sec:covering}
+
+给定一个总费用有界的一致族，我们要以较低的费用覆盖所有包含该族中许多条边的集合。构造时先选取包含在许多条边中的子集。此后，
+剩余边的扩充费用就有了控制。对边对抽样后，长元组很难在未被覆盖的情况下保留下来，
+因为它们必须避开数量随元组长度呈二次增长的相互独立的选择。Fischer 和 Person 的覆盖构造中也出现过对抽样得到的边取并的做法~\cite[第~1.1 节和第~2 节]{FischerPerson25}。
+下面的论证是自足的。
+
+\begin{lemma}
+\label{lem:covering}
+设 \(X\) 为有限集，\(0<\rho<1\)，
+并设 \(r,h\) 为满足 \(1\le r\le h\) 和 \(h\ge64\) 的整数。
+假设 \(\mathcal H\subseteq\binom{X}{r}\) 满足
+\[
+|\mathcal H|\rho^r\le2^{h+1}.
+\]
+则集合族
+\[
+\left\{S\subseteq X:
+  |\{e\in\mathcal H:e\subseteq S\}|\ge2^{12h}\right\}
+\]
+有一个覆盖 \(\mathcal G\subseteq2^X\)，使得
+\[
+c_\rho(\mathcal G)\le3\cdot2^{-h}.
+\]
+\end{lemma}
+
+\begin{proof}
+置
+\[
+m=2^{12h},\qquad T=2^{4h},\qquad \pi=2^{-8h}.
+\]
+对满足大小限制的子集 \(I\subseteq X\)，即 \(|I|\le r\)，定义其加权度为
+\[
+d(I)=|\{e\in\mathcal H:I\subseteq e\}|\rho^{r-|I|}.
+\]
+
+\emph{加权度大的情形。}先取生成元
+\[
+\mathcal C_0=\{I\subseteq X:|I|\le r,\ d(I)>T\}.
+\]
+对每条边的所有子集计数，得到
+\[
+\sum_{\substack{I\subseteq X\\|I|\le r}}d(I)\rho^{|I|}
+=2^r|\mathcal H|\rho^r.
+\]
+因此
+\begin{equation}\label{eq:covering-initial-cost}
+c_\rho(\mathcal C_0)
+\le T^{-1}2^r|\mathcal H|\rho^r
+\le2^{r+1-3h}\le2^{1-2h}.
+\end{equation}
+若一条边不包含 \(\mathcal C_0\) 的任何成员，就称它是\emph{正则的}。
+令 \(\mathcal H'\) 为正则边所成的族。特别地，
+\[
+I\subseteq e\in\mathcal H'
+\quad\Longrightarrow\quad d(I)\le T.
+\]
+
+我们将以下述形式使用这一正则性。给定 \(B\subseteq X\)，
+将各条边 \(e\in\mathcal H'\) 按 \(I=e\cap B\) 分组。每个非空组的贡献为
+\[
+\sum_{\substack{e\in\mathcal H'\\e\cap B=I}}
+  \rho^{|e\setminus B|}
+=|\{e\in\mathcal H':e\cap B=I\}|\rho^{r-|I|}
+\le d(I)\le T.
+\]
+于是
+\begin{equation}\label{eq:covering-extension}
+\sum_{e\in\mathcal H'}\rho^{|e\setminus B|}
+\le T\sum_{i=0}^r\binom{|B|}{i}.
+\end{equation}
+
+\emph{对边对抽样。}对每个有序对 \((e,e')\in(\mathcal H')^2\)（包括对角线上的有序对），
+相互独立地以概率 \(\pi\) 选中该对。令 \(\mathcal C_1\) 由选中的各对中两条边的并组成。
+在式~\eqref{eq:covering-extension} 中取 \(B=e\)，于是 \(|B|=r\)，得到
+\[
+\sum_{e'\in\mathcal H'}\rho^{|e'\setminus e|}\le2^rT.
+\]
+从而
+\begin{align}
+\mathbb E[c_\rho(\mathcal C_1)]
+&\le\pi\sum_{e,e'\in\mathcal H'}\rho^{|e\cup e'|}
+\notag\\
+&\le\pi|\mathcal H'|\rho^r2^rT
+\le2^{r+1-3h}\le2^{1-2h}.
+\label{eq:covering-pair-cost}
+\end{align}
+第一个不等式按重数对并计数。即使不同有序对的并相同，它们仍是相互独立的抽样指标。
+
+\emph{余下的生成元。}对每个由互异正则边构成的有序元组 \((e_1,\ldots,e_m)\)，
+将 \(e_1\cup\cdots\cup e_m\) 加入 \(\mathcal C_2\) 的条件是没有选中任何一对 \((e_i,e_j)\)，
+其中 \(1\le i,j\le m\)。这样，无论抽样的结果如何，
+\[
+\mathcal G=\mathcal C_0\cup\mathcal C_1\cup\mathcal C_2
+\]
+都覆盖目标族。事实上，若目标族中的集合 \(S\) 不包含 \(\mathcal C_0\) 中的任何生成元，
+它就至少包含 \(m\) 条互异的正则边。从中选取 \(m\) 条。如果这些边中有某一对被选中，
+则该对的并是 \(\mathcal C_1\) 中的成员，且包含于 \(S\)。否则，
+所有这些边的并属于 \(\mathcal C_2\)。
+
+还须估计 \(\mathcal C_2\) 的期望费用。对 \(0\le t\le m\)，令
+\[
+W_t=
+\sum_{\substack{(e_1,\ldots,e_t)\in(\mathcal H')^t\\
+                e_1,\ldots,e_t\ \text{两两不同}}}
+  \rho^{|e_1\cup\cdots\cup e_t|},
+\qquad W_0=1.
+\]
+对长度为 \(t<m\) 的前缀，其并 \(B\) 的大小至多为 \(rt\le rm\)。为说明初等不等式
+\[
+\sum_{i=0}^r\binom{|B|}{i}\le(1+|B|)^r\le(1+rm)^r
+\]
+只需将 \(B\) 排序，按此顺序列出每个大小至多为 \(r\) 的子集中的元素，再用一个新符号把列表补到长度 \(r\)。
+由于 \(\rho^{|B\cup e|}=\rho^{|B|}\rho^{|e\setminus B|}\)，
+由式~\eqref{eq:covering-extension} 可知，这一前缀的所有扩充的总权重至多为
+\[
+\rho^{|B|}\,T(1+rm)^r.
+\]
+若允许用所有正则边作扩充，只会使上界变大。对各前缀求和并迭代，得到
+\[
+W_{t+1}\le T(1+rm)^rW_t,
+\qquad
+W_m\le[T(1+rm)^r]^m.
+\]
+
+对由互异边组成的元组，与之对应的 \(m^2\) 个有序对指标两两不同。因此，该元组贡献一个余下的生成元的概率恰为下式的左端
+\[
+(1-\pi)^{m^2}\le e^{-\pi m^2}\le2^{-\pi m^2}.
+\]
+由期望的线性性，再次按重数对生成元计数，便有
+\[
+\mathbb E[c_\rho(\mathcal C_2)]
+\le[T(1+rm)^r]^m\,2^{-\pi m^2}.
+\]
+要使这一上界至多为 \(2^{-m}\)，只需
+\[
+\log_2 T+r\log_2(1+rm)+1\le\pi m.
+\]
+由 \(m\) 的选取得 \(\pi m=2^{4h}\)，而左端以 \(h\) 的一个二次函数为上界。事实上，
+\[
+1+rm\le(h+1)2^{12h}\le2^{13h},
+\qquad
+4h+13rh+1\le18h^2
+\le18\cdot2^{2h}\le2^{4h}=\pi m.
+\]
+这里用到了 \(r\le h\)、\(h+1\le2^h\) 及 \(h\ge64\)。从而
+\begin{equation}\label{eq:covering-residual-cost}
+\mathbb E[c_\rho(\mathcal C_2)]
+\le2^{(4h+13rh)m-\pi m^2}\le2^{-m}.
+\end{equation}
+
+合并式~\eqref{eq:covering-initial-cost}、式~\eqref{eq:covering-pair-cost} 和式~\eqref{eq:covering-residual-cost}，
+得到
+\[
+\mathbb E[c_\rho(\mathcal G)]
+\le2^{2-2h}+2^{-m}\le3\cdot2^{-h}.
+\]
+所有集合族和抽样指标集都是有限的，所以存在某个结果使费用不超过其期望。由于每个结果都给出一个覆盖，引理得证。
+\end{proof}

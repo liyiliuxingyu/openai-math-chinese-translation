@@ -1,0 +1,671 @@
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xurl,needspace,etoolbox,xcolor}
+\usepackage[unicode,bookmarksopen=true,bookmarksnumbered=true,hypertexnames=false,
+  colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={整数期望阈值处的图分解},pdfauthor={OpenAI},pdflang={zh-CN},
+  pdfsubject={随机图与图分解},pdfkeywords={期望阈值，图分解，邻域转移，退化度，星森林}}
+\renewcommand{\proofname}{证明}
+\renewcommand{\refname}{参考文献}
+\urlstyle{same}
+\raggedbottom
+\allowdisplaybreaks[1]
+\setlength{\emergencystretch}{4em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\postdisplaypenalty=9500
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\calF}{\mathcal F}
+\newcommand{\calQ}{\mathcal Q}
+\newcommand{\calR}{\mathcal R}
+\DeclareMathOperator{\degen}{degen}
+\DeclareMathOperator{\Bin}{Bin}
+
+\makeatletter
+\def\statementspace{\if@nobreak\else\par\Needspace{4\baselineskip}\fi}
+\makeatother
+\BeforeBeginEnvironment{theorem}{\statementspace}
+\BeforeBeginEnvironment{proposition}{\statementspace}
+\BeforeBeginEnvironment{lemma}{\statementspace}
+\BeforeBeginEnvironment{corollary}{\statementspace}
+\BeforeBeginEnvironment{proof}{\statementspace}
+\title{整数期望阈值处的图分解}
+\author{OpenAI}
+\date{2026 年 10 月 5 日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+我们证明了 Ascoli、He、Park 和 Talagrand 的图分解猜想。
+每个图的边都能划分为若干个固定的部分，部分数有一个普适上界，
+而每一部分的通常包含阈值都至多为原图的整数期望阈值的一个普适常数倍。
+在抽取随机宿主图之前就选定划分，各部分各自的嵌入无须在公共顶点上一致。
+\end{abstract}
+\tableofcontents
+\clearpage
+
+\section{引言}
+\label{sec:intro}
+
+所有图均为有限简单图，所说的副本不要求是诱导副本。设图 $J$ 至多有 $n$ 个顶点，令
+\[
+ p_c(J;n)=\min\{p\in[0,1]:
+           \Prob(G(n,p)\text{ 包含 }J\text{ 的一个副本})\geq1/2\}.
+\]
+这里 $G(n,p)$ 的顶点集为 $[n]=\{1,\ldots,n\}$，各条边以概率 $p$ 相互独立地出现。
+我们约定 $p_c(J;n)=0$ 对无边图 $J$ 成立。
+
+为定义整数期望阈值，置 $X=E(K_n)$，
+并令 $\calF_H\subseteq2^X$ 为所有使相应的图包含 $H$ 的边集构成的递增族。
+称族 $\mathcal C\subseteq2^X$ \emph{覆盖} $\calF_H$，
+如果每个 $A\in\calF_H$ 都包含某个 $S\in\mathcal C$。它在 $p$ 处的费用为
+\[
+ c_p(\mathcal C)=\sum_{S\in\mathcal C}p^{|S|}.
+\]
+对于至少有一条边的图 $H$，定义
+\begin{equation}\label{eq:q-definition}
+ q(H;n)=\max\{p\in[0,1]:
+    \calF_H\text{ 有一个覆盖 }\mathcal C
+    \text{ 使得 }c_p(\mathcal C)\leq1/2\}.
+\end{equation}
+最大值存在，因为 $X$ 的子集所成的族只有有限多个。每个覆盖都给出关于包含事件的一阶矩界，
+故 $q(H;n)\leq p_c(H;n)$。为方便起见，对无边图也规定 $q(H;n)=0$。
+
+\begin{theorem}
+\label{thm:main}
+存在绝对整数 $k\geq2$ 及绝对常数 $L\geq1$，使得对每个 $n\geq2$，若图 $H$ 至多有 $n$ 个顶点，
+则 $H$ 的边可以划分成满足下列条件的各部分
+\[
+ E(H)=E(H_1)\,\dot\cup\,\cdots\,\dot\cup\,E(H_k)
+ \quad\text{且}\quad
+ p_c(H_i;n)\leq Lq(H;n)\qquad(1\leq i\leq k).
+\]
+各部分可以为空，也可以有公共顶点。划分仅依赖于 $H,n$，在抽取随机宿主图之前就已固定。
+\end{theorem}
+
+这就证明了 Ascoli、He、Park 和 Talagrand 的猜想~8.1~\cite{AHPT26}。
+他们的表述允许各边集相交。把每条边指派给包含它的某一个部分，就得到一个划分，且不会增大任何部分的包含阈值。因此，这两种表述等价。
+
+\subsection*{历史与意义}
+Kahn 和 Kalai~\cite{KK07} 提出了一个比较通常阈值与整数期望阈值的一般性猜想，
+其中有一个对数因子的损失。在 Frankston、Kahn、Narayanan 和 Park~\cite{FKNP21} 证明分数版本之后，Park 和 Pham~\cite{PP24} 证明了整数版本的比较结论。
+对于图的包含问题，这就给出
+\[
+ p_c(H;n)\leq Cq(H;n)\log\max\{2,|E(H)|\}
+\]
+其中 $C$ 是绝对常数。定理~\ref{thm:main} 表明，把目标图划分成个数有界的若干部分后，就可以消去这个对数损失。
+该结论涉及每个固定部分的通常阈值，各部分的嵌入无须在公共顶点上一致。
+
+Ascoli、He、Park 和 Talagrand 利用高概率图族中若干个图的并引入了广义阈值，
+把它们与 Talagrand 的离散凸性猜想联系起来，并提出了上述分解问题~\cite{AHPT26}。
+他们证明了退化度有界的若干情形，以及对退化度和最大度同时加以限制的另一些情形~\cite[定理~1.12--1.13]{AHPT26}。
+他们在第~8 节指出，高度数顶点与低度数顶点之间的二部图所含的边是尚存的主要难点之一。
+
+我们使用\emph{《Talagrand 的离散凸性猜想》}中的同参数整数覆盖定理~\cite[定理~1.1]{OpenAI26DC}，
+该文证明了文献~\cite[猜想~7.1]{Talagrand10} 中提出的离散猜想。
+我们在第~\ref{sec:prelim} 节精确陈述这一定理，它是取自姊妹篇的一项关键结果。
+其余关于图分解和嵌入的论证都在下文给出。
+
+\subsection*{方法}
+利用覆盖定理，可以把 $H$ 的一个带标号副本放入若干个确定性图的并中，且图的个数有统一的上界。
+这些图取自一个类 $\calD$，当密度 $r$ 与 $q(H;n)$ 同阶时，该类具有高概率。将每条边指派给其中一个图，
+就得到初始的各部分。在退化度较大的情形下，我们先分离出一个包含高度数顶点的小集合 $Y$，再将它扩大，
+直至外面的每个顶点在 $Y$ 中都只有很少的邻点。随后进一步拆分，得到位于 $Y$ 内、位于 $Y$ 外以及跨越这一割的各部分。
+
+要在固定 $Y$ 的同时嵌入一个跨割部分，必须给外面的每个非孤立顶点找一个像，使各像互异，
+且每个像都与为它指定的至多 $s$ 个顶点相邻，这些指定顶点位于 $Y$ 中。Hall 判据要求，对外部顶点的任意一个集合，
+都有足够多的候选像。单凭图属于一个典型类并不能保证这一点。这个类还必须能控制任意多个这类条件的并。
+
+压缩引理从任意一个要求族中选出至多 $\lceil2r^{-s}\rceil$ 个要求，使得对包含某个原要求的每个邻域，
+作如下随机扩充后它以至少 $1/2$ 的概率包含某个选中的要求。
+扩充的方式是将 $Y$ 的每个顶点以概率 $r$ 相互独立地加入邻域。这一原理与图无关。
+它使我们可以对大小满足这一上界的所有子族同时得到集中性，并仍能控制每一个 Hall 条件。在定义 $\calD$ 时，
+我们对所有小集合 $Y$ 同时施加这些检验，从而可以把转移结论应用于在确定性覆盖选定之后才选出的跨割部分。
+
+对于另外两个区域，直接嵌入引理把顶点分层，每层中的顶点两两不相邻，再逐层作匹配。对退化度有界的图，我们改用小星森林来处理，
+并相应调整文献~\cite[断言~3.9 和第~6 节]{AHPT26} 中按退化度拆分及检验中心的论证。
+
+第~\ref{sec:prelim} 节汇集所需的覆盖定理和初等估计。
+第~\ref{sec:transfer} 节证明邻域转移结论，第~\ref{sec:direct} 节给出直接嵌入引理，
+第~\ref{sec:assembly} 节构造划分并证明定理~\ref{thm:main}。
+
+\section{所用的覆盖定理与初等估计}
+\label{sec:prelim}
+
+第一步是利用一个典型带标号图族，确定性地覆盖目标图的一个副本。接着我们列出用来进一步划分这个副本的关于度数和阈值的初等界。
+
+对有限底集 $X$，用 $\mu_r$ 表示它的 Bernoulli 随机子集的分布，其中参数为 $r$。
+覆盖及费用 $c_r$ 的含义与引言中相同，只是用 $X$ 代替 $E(K_n)$。
+
+\begin{theorem}[离散凸性，{~\cite[定理~1.1]{OpenAI26DC}}]
+\label{thm:discrete}
+置 $K_0=2^{75}$。任给非空有限集 $X$ 和 $r\in(0,1)$。
+若族 $\calD\subseteq2^X$ 满足 $\mu_r(\calD)\geq1-1/K_0$，则集合族
+\[
+ \mathcal E_{K_0}(\calD)=
+ \{S\subseteq X:S\not\subseteq D_1\cup\cdots\cup D_{K_0}
+                   \text{ 对任意 }D_1,\ldots,D_{K_0}\in\calD\}
+\]
+有一个覆盖，其费用至多为 $1/2$，这里计算费用所用的参数仍为 $r$。族 $\calD$ 无须满足单调性，且一个元组中的成员允许重复。
+\end{theorem}
+
+\begin{corollary}
+\label{cor:typical-cover}
+设 $n\geq2$，图 $H$ 至少有一条边，顶点数至多为 $n$，并设 $q(H;n)<r<1$。
+若 $[n]$ 上的一个图族满足 $\mu_r(\calD)\geq1-1/K_0$，则存在 $H$ 的一个副本，
+其所有边都包含在 $K_0$ 个来自 $\calD$ 的成员的并中。
+\end{corollary}
+\begin{proof}
+若不存在这样的副本，则包含 $H$ 的任何图都不可能包含于这样的并中。
+因此 $\calF_H\subseteq\mathcal E_{K_0}(\calD)$。
+由定理~\ref{thm:discrete}，$\calF_H$ 有一个覆盖，其费用至多为 $1/2$，而此时的参数为 $r$，
+这与 $r>q(H;n)$ 矛盾。
+\end{proof}
+
+对于图 $J$，用
+\[
+ V_+(J)=\{v\in V(J):\deg_J(v)>0\}
+\]
+表示它的非孤立顶点集。作嵌入时可以先删去孤立顶点，事后再补回，因为只要 $|V(J)|\leq n$，
+其余顶点的任意嵌入都能延拓为单射。若 $J\subseteq H$，则 $\calF_H\subseteq\calF_J$，
+故 $\calF_J$ 的每个覆盖也都覆盖 $\calF_H$。特别地，
+\begin{equation}\label{eq:monotonicity}
+ q(J;n)\leq q(H;n),\qquad p_c(J;n)\leq p_c(H;n).
+\end{equation}
+
+\emph{退化度} $d=\degen(H)$ 是 $H$ 的非空子图的最小度的最大值。等价地，可以给顶点排序，
+使每个顶点至多有 $d$ 个排在它前面的邻点。为得到这样的次序，反复删去一个度数至多为 $d$ 的顶点，并把它排在当前序列的末位。
+反过来，在这样的次序下，任一子图中排在最后的顶点在该子图中的度数至多为 $d$。把每条边计在它较后的那个端点处，
+可知只要 $J$ 是 $H$ 的子图，就有
+\begin{equation}\label{eq:edge-bound}
+ |E(J)|\leq d|V(J)|.
+\end{equation}
+
+\begin{lemma}
+\label{lem:q-lower}
+若 $H$ 含有边，$|V(H)|\leq n$，且 $d=\degen(H)$，则
+\begin{equation}\label{eq:q-lower}
+ q(H;n)\geq\frac1{2\binom n2},\qquad
+ q(H;n)\geq\frac12 n^{-2/d}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+所有单边组成的族覆盖 $\calF_H$，这就证明了第一个界。为证明第二个界，选取一个最小度为 $d$ 的子图，
+设它有 $v$ 个顶点和 $a\geq dv/2$ 条边。它在 $[n]$ 上的所有副本构成 $\calF_H$ 的一个覆盖，
+费用至多为 $n^vp^a$。取 $p=2^{-1/a}n^{-v/a}\in(0,1)$ 时，该费用至多为 $1/2$。
+由于 $a\geq1$ 且 $v/a\leq2/d$，此参数至少为 $\frac12n^{-2/d}$。
+\end{proof}
+
+我们使用文献~\cite[断言~3.9]{AHPT26} 中的下述初等拆分方法。
+
+\begin{lemma}[按退化度拆分]
+\label{lem:split}
+对每个正整数 $m$，可将一个 $d$-退化图的边划分成 $m$ 个图，每个图的退化度都至多为 $\lceil d/m\rceil$。
+\end{lemma}
+\begin{proof}
+固定一个退化序。对每个顶点，把它与排在它前面的邻点之间的边划分成 $m$ 组，
+每组大小至多为 $\lceil d/m\rceil$，并将各组指派给相应的部分。每条边都恰好被指派一次。由同一个次序可知，
+在每个部分中所述的界都成立。
+\end{proof}
+
+\section{一致的邻域转移}
+\label{sec:transfer}
+
+我们构造一个典型图类。对这个类中的任一图，其具有小邻域的二部子图都能嵌入一个密度稍大的随机图中。
+为了嵌入二部图 $J$ 并固定其中一侧 $Y$，需要给每个非孤立顶点 $w$（只考虑 $Y$ 以外的顶点）选取彼此不同的像，
+使其与 $T_w=N_J(w)\subseteq Y$ 中的每个顶点都相邻。
+对于待匹配顶点组成的每个集合 $U$，Hall 判据要求至少有 $|U|$ 个候选像，每个候选像的邻域都包含至少一个 $T_w$，
+其中 $w\in U$。以 $U$ 为指标的要求族可能很大。下面的引理表明，作一次独立的随机扩充后，
+可将它约化为一个大小有界的子族。
+
+\subsection{压缩要求}
+
+设 $\calQ$ 是有限集 $Y$ 的子集族。说 $S\subseteq Y$ \emph{满足} $\calQ$，
+是指它包含 $\calQ$ 的某个成员。对 $r\in(0,1)$ 令
+\begin{equation}\label{eq:smoothed-test}
+ f_{\calQ}(S)=\Prob(S\cup Z\text{ 满足 }\calQ),
+ \qquad Z\sim\mu_r\text{ 在 }Y\text{ 上}.
+\end{equation}
+满足原族的集合未必满足给定的小子族。下述引理用扩充后的一致概率界代替这一蕴含关系。
+
+\begin{lemma}[随机扩充后的压缩]
+\label{lem:compression}
+设 $Y$ 有限，$r\in(0,1)$，且 $s\geq1$ 为整数。对每个非空族
+\[
+ \calR\subseteq\{T\subseteq Y:1\leq|T|\leq s\}
+\]
+都存在一个非空子族 $\calQ\subseteq\calR$，满足 $|\calQ|\leq\lceil2r^{-s}\rceil$，且使得
+\begin{equation}\label{eq:compression}
+ S\text{ 满足 }\calR\quad\Longrightarrow\quad
+ f_{\calQ}(S)\geq1/2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+从 $\calQ=\varnothing$ 开始。只要存在某个 $T\in\calR$ 满足
+\[
+ \Prob(Z\text{ 满足 }\calQ\mid Z\supseteq T)<1/2,
+\]
+就把 $T$ 加入 $\calQ$。每次添加都使 $Z$ 满足当前集合族的概率增加
+\[
+ \Prob(Z\supseteq T,\ Z\text{ 不满足 }\calQ)
+ >\tfrac12r^{|T|}\geq\tfrac12r^s
+\]
+先前已加入的集合不可能再次被选中，整个过程的添加次数少于 $2r^{-s}$。由于 $\calR$ 非空，至少会添加一次。
+
+终止时，条件概率至少为 $1/2$，这对每个 $T\in\calR$ 都成立。
+随机集 $Z$ 在给定 $Z\supseteq T$ 时的条件分布，就是 $T\cup Z$ 的分布，
+后一个随机集用一次新的 Bernoulli 抽样构成。因此 $f_{\calQ}(T)\geq1/2$。
+函数 $f_{\calQ}$ 关于 $S$ 递增，
+所以式~\eqref{eq:compression} 在 $S$ 包含这样的 $T$ 时成立。
+\end{proof}
+
+\subsection{转移引理}
+
+下文中的对数都是自然对数。本节及下一节所用的参数范围为
+\begin{equation}\label{eq:parameters}
+ 0<r<1,\qquad s\in\mathbb N,\qquad
+ s\leq10\log n,\qquad r^s\geq n^{-1/100}.
+\end{equation}
+各项估计将在这一范围内一致成立。
+
+\begin{proposition}[邻域转移]
+\label{prop:transfer}
+存在一个绝对整数 $N_1$，使得对每个 $n\geq N_1$ 和每一对参数 $r,s$，
+只要它们满足式~\eqref{eq:parameters}，下述结论就成立。
+存在 $\calD=\calD(n,r,s)\subseteq2^{E(K_n)}$ 满足 $\mu_r(\calD)\geq1-1/K_0$，
+使得在下列条件下
+\begin{itemize}
+\item $Y\subseteq[n]$ 满足 $|Y|\leq n^{2/3}$。
+\item $J$ 是一个带标号二部图，
+所有边都在 $Y$ 与 $[n]\setminus Y$ 之间，
+且 $E(J)\subseteq E(G)$ 对某个 $G\in\calD$ 成立。
+\item 至多有 $n/8$ 个位于 $Y$ 外的顶点在 $J$ 中的度数为正，
+而所有这些度数均至多为 $s$。
+\end{itemize}
+就有
+\begin{equation}\label{eq:transfer}
+ p_c(J;n)\leq r_*:=1-(1-r)^{32}\leq32r.
+\end{equation}
+\end{proposition}
+\begin{proof}
+我们对 $f_{\calQ}$ 在源图上的和施加上界，对目标图中满足 $\calQ$ 的邻域的个数施加下界。
+压缩使待匹配集合 $U$ 中的每个顶点在源图的某个适当的和中至少贡献 $1/2$，
+而按相应的 $\calQ$ 计入的每个目标邻域都可供 $U$ 中的至少一个顶点使用。
+
+\paragraph{检验族。}考虑每个 $Y\subseteq[n]$（大小至多为 $n^{2/3}$），并取遍所有满足下列条件的非空族
+\[
+ \calQ\subseteq\{T\subseteq Y:1\leq|T|\leq s\},
+ \qquad |\calQ|\leq\lceil2r^{-s}\rceil.
+\]
+记 $m=n-|Y|$，置 $\tau=1-(1-r)^2$。
+分别用 $x(\calQ)$ 和 $x_*(\calQ)$ 表示如下两个概率，
+即参数分别为 $\tau$ 和 $r_*$ 的 Bernoulli 随机子集（底集为 $Y$）满足 $\calQ$ 的概率。
+二者都至少为 $r^s$。定义 $\calD$ 时，要求对每个检验 $(Y,\calQ)$ 都有
+\begin{equation}\label{eq:source-test}
+ \frac1m\sum_{w\in[n]\setminus Y}
+ f_{\calQ}(N_G(w)\cap Y)\leq2x(\calQ).
+\end{equation}
+还定义一个目标事件，要求以下不等式
+\begin{equation}\label{eq:target-test}
+ \frac1m\bigl|\{w\in[n]\setminus Y:
+       N_{G_*}(w)\cap Y\text{ 满足 }\calQ\}\bigr|
+ \geq\frac34x_*(\calQ)
+\end{equation}
+对上述所有检验都成立。
+
+\paragraph{同时集中。}固定 $Y,\calQ$，令 $G\sim G(n,r)$，
+则式~\eqref{eq:source-test} 中各加数相互独立，且取值于 $[0,1]$。它们的均值为 $x(\calQ)$，
+因为抽得的邻域与式~\eqref{eq:smoothed-test} 中的独立样本的并的密度为 $\tau$。独立性来自如下事实，
+即从 $Y$ 以外的不同顶点连向 $Y$ 的那些边分别对应于互不相交的随机变量集。
+
+检验个数的对数至多为
+\begin{equation}\label{eq:test-count}
+ C\bigl(n^{2/3}\log n+n^{1/100}(\log n)^2\bigr)
+\end{equation}
+其中 $C$ 是绝对常数。事实上，选取 $Y$ 至多有 $(\lfloor n^{2/3}\rfloor+1)n^{n^{2/3}}$ 种可能。
+随后可以列出至多 $\lceil2n^{1/100}\rceil$ 个子集，每个子集的大小至多为 $s\leq10\log n$。
+这样计算会重复计入一些集合族，因而给出式~\eqref{eq:test-count}。
+
+对充分大的 $n$，有 $m\geq n/2$。由于 $x(\calQ)\geq n^{-1/100}$，
+由 Hoeffding 不等式~\cite{Hoeffding63}，对固定的检验，
+式~\eqref{eq:source-test} 不成立的概率至多为 $\exp(-c n^{98/100})$。
+式~\eqref{eq:target-test} 中的示性变量在 $G_*\sim G(n,r_*)$ 时也相互独立，
+其均值为 $x_*(\calQ)\geq n^{-1/100}$。取另一个绝对常数 $c>0$ 后，
+同样的界也适用于它们的平均值出现相对偏差 $1/4$ 的概率。因此，
+源图与目标图上检验同时成立的两个事件各自的概率都至少为 $1-\varepsilon_n$，其中关于 $r,s$ 一致地有
+\begin{equation}\label{eq:uniform-error}
+ \varepsilon_n\leq
+ 2\exp\!\left(
+ C\bigl(n^{2/3}\log n+n^{1/100}(\log n)^2\bigr)
+ -c n^{98/100}\right)\longrightarrow0.
+\end{equation}
+增大 $N_1$，使得这一误差至多为 $\min\{1/K_0,1/2\}$，只要 $n\geq N_1$ 即可。
+
+两个检验的均值之间的关系很重要。参数为 $r_*$ 的 Bernoulli 随机集是 $16$ 个相互独立、参数为 $\tau$ 的 Bernoulli 随机集的并。
+满足集合族这一性质具有单调递增性，所以
+\begin{equation}\label{eq:amplification}
+ x_*(\calQ)\geq1-(1-x(\calQ))^{16}.
+\end{equation}
+
+\paragraph{Hall 判据。}固定命题中所述的 $J,Y,G$，并固定一个目标图 $G_*$，
+使其满足式~\eqref{eq:target-test}。保持 $Y$ 不动，
+将 $J$ 的位于 $Y$ 以外的正度数顶点匹配到 $[n]\setminus Y$ 中互不相同的顶点。
+候选像 $a$ 可供顶点 $w$ 使用的条件是 $N_J(w)\subseteq N_{G_*}(a)\cap Y$。
+
+对待匹配顶点组成的任意非空集合 $U$，将引理~\ref{lem:compression} 应用于
+\[
+ \calR=\{N_J(w):w\in U\}.
+\]
+得到一个符合条件的检验 $\calQ\subseteq\calR$。
+每个 $N_G(w)\cap Y$（其中 $w\in U$）都满足 $\calR$，因为 $G$ 包含 $J$ 的带标号边。
+记 $x=x(\calQ)$，则由式~\eqref{eq:source-test} 得
+\begin{equation}\label{eq:hall-source}
+ |U|/2\leq\sum_{w\in[n]\setminus Y}
+       f_{\calQ}(N_G(w)\cap Y)\leq2xm.
+\end{equation}
+重复出现的邻域在 $\calR$ 中只保留一次，但对应的不同顶点对这个和仍然分别作出贡献。
+
+式~\eqref{eq:target-test} 中计入的每个目标顶点都可供 $U$ 中的某个顶点使用，
+因为 $\calQ\subseteq\calR$。若 $x\leq1/16$，则
+\[
+ x_*(\calQ)\geq1-e^{-16x}\geq8x,
+\]
+故至少有 $6xm\geq|U|$ 个可用的顶点。若 $x>1/16$，则可用顶点数至少为
+\[
+ \frac34(1-e^{-1})m\geq\frac38(1-e^{-1})n>n/8\geq|U|.
+\]
+在这两种情形下都由 Hall 定理~\cite{Hall35} 得到所需的匹配。对 $\calQ$ 所作的全部选取都是允许的，
+尽管它们依赖于 $J,U,G$，因为这些不等式已经对所有检验同时建立。
+
+这一匹配在嵌入 $J$ 的每一条边的同时保持 $Y$ 不动。剩下的孤立顶点可以在事后补回。目标事件的概率至少为 $1/2$，
+从而 $p_c(J;n)\leq r_*$。最后，对 $32$ 个独立的 Bernoulli 样本（参数为 $r$）应用并集界，
+得到 $r_*\leq32r$。
+\end{proof}
+
+\section{直接嵌入引理}
+\label{sec:direct}
+
+我们将用邻域转移处理由高度数顶点组成的一个小集合与其补集之间的边。其余部分由两个直接估计处理，一个用于最大度有界的图，
+另一个用于小星森林。两者都不要求图属于典型族。
+
+\subsection{关于最大度的界}
+
+\begin{proposition}
+\label{prop:degree-embedding}
+存在绝对整数 $N_2$，使得当 $n\geq N_2$ 且参数 $r,s$ 满足式~\eqref{eq:parameters} 时，
+每个图 $J$ 只要满足
+\[
+ |V_+(J)|\leq n/4,\qquad \degen(J)\leq s,
+ \qquad\Delta(J)\leq n^{2/3}
+\]
+且顶点数至多为 $n$，就有 $p_c(J;n)\leq r$。
+\end{proposition}
+\begin{proof}
+删去孤立顶点，并假定还剩下至少一条边。我们将顶点分层，每层都是独立集，各层按逆序构造。在任一个有 $m'$ 个顶点的剩余子图中，
+平均度至多为 $2s$。因此至少有 $m'/2$ 个顶点的度数至多为 $4s$。
+它们所诱导的子图包含一个大小至少为 $m'/(2(4s+1))$ 的独立集，只须用贪心法反复选取一个顶点，
+再删去该顶点及其邻点即可。取这样的一个集合为尚未构造的各层中的最后一层，再对剩余图重复这一过程。由于顶点数按几何级数递减，层数满足
+\begin{equation}\label{eq:layers}
+ t\leq C s\log n\leq C'(\log n)^2
+\end{equation}
+每个顶点在较早的各层中合计至多有 $4s$ 个邻点。
+
+对每一层，在 $[n]$ 中为它选取一个顶点区，各区两两不交，每个区的大小等于相应层的大小加上
+\[
+ b=\left\lfloor\frac{n}{4t}\right\rfloor.
+\]
+这样的顶点区可以选出，因为它们的总大小至多为 $n/4+tb\leq n/2$。按顺序嵌入各层。在每一步，
+揭示当前顶点区与先前各层的像之间的边，并设法把这一层的各顶点分别匹配到该区的不同顶点。以迄今为止的全部信息为条件，
+这些边的示性变量是新揭示的相互独立的 Bernoulli 随机变量，参数为 $r$，因为以前揭示的都是较早的顶点区之间的边。
+
+记 $\Delta=\Delta(J)$。固定当前层的一个子集 $U$，设 $|U|=u\geq1$。对 $U$ 中的每个顶点，
+所要求的是与至多 $4s$ 个先前的像相邻。每个先前的像出现在至多 $\Delta$ 个要求中。因此，
+把有交集的要求连边所得的冲突图的最大度至多为 $4s\Delta$。
+该图有一个大小至少为 $u/(1+4s\Delta)$ 的独立集，其中的要求两两不交。
+
+在当前顶点区任选一个集合 $W$，使它恰含 $u-1$ 个顶点。该区中至少有 $b$ 个顶点落在 $W$ 以外。
+这些顶点中无一能用作 $U$ 中任一顶点的像的概率至多为
+\begin{equation}\label{eq:hall-failure}
+ \exp\!\left(-\frac{bu r^{4s}}{1+4s\Delta}\right).
+\end{equation}
+事实上，只考察刚才选出的两两不交的要求。对每个给定的候选顶点，每个要求得到满足的概率至少为 $r^{4s}$，
+且就这些要求和各候选顶点而言，所涉及的事件相互独立。若有空要求，则失败事件不可能发生，故上述界仍然成立。
+
+在式~\eqref{eq:parameters} 和式~\eqref{eq:layers} 的条件下，对充分大的 $n$，一致地有
+\begin{equation}\label{eq:hall-exponent}
+ \frac{b r^{4s}}{1+4s\Delta}
+ \geq c\frac{n^{1-4/100-2/3}}{(\log n)^3}
+ =c\frac{n^{22/75}}{(\log n)^3}\geq5\log n.
+\end{equation}
+这里 $b\geq c'n/(\log n)^2$，且 $r^{4s}\geq n^{-4/100}$。
+至多有 $n^{2u}$ 种选取 $U,W$ 的方法，这一计数对每个固定的 $u$ 分别成立。若 Hall 条件不成立，
+就存在这样的一对，使 $U$ 的所有可用像都在 $W$ 中。
+由式~\eqref{eq:hall-failure}--\eqref{eq:hall-exponent}，一层中失败的条件概率至多为
+\[
+ \sum_{u\geq1}n^{2u}e^{-5u\log n}
+ =\sum_{u\geq1}n^{-3u}=O(n^{-3}).
+\]
+对总计 $O((\log n)^2)$ 层的这些界求和，可知嵌入成功的概率在允许的参数范围内一致趋于一。选取绝对整数 $N_2$，
+使成功概率至少为 $1/2$，即证得本命题。
+\end{proof}
+
+\subsection{小星森林}
+
+若一个图的所有非平凡连通分支都是星，就称它为星森林。
+下面的论证改编自文献~\cite[断言~6.6]{AHPT26} 中逐次使用新中心的嵌入方法。这里直接要求支撑集小，
+因而无须预先按度数对星进行分组。
+
+\begin{proposition}
+\label{prop:stars}
+置 $A=400e^4$。存在绝对整数 $N_3$，使得对每个 $n\geq N_3$ 以及每个星森林 $J$，
+只要顶点数至多为 $n$ 且 $|V_+(J)|\leq n/100$，就有
+\begin{equation}\label{eq:star-threshold}
+ p_c(J;n)\leq2Aq(J;n).
+\end{equation}
+若 $q(J;n)<1/(2A)$，则有更强的界 $p_c(J;n)\leq Aq(J;n)$。
+\end{proposition}
+\begin{proof}
+无边的情形显然成立。置 $q_J=q(J;n)>0$。若 $q_J\geq1/(2A)$，则 $2Aq_J\geq1$，
+从而式~\eqref{eq:star-threshold} 自动成立。因此可以假设 $q_J<1/(2A)$，
+并置 $p=Aq_J\in(0,1/2)$。
+
+对于 $\ell\geq1$，令 $m_\ell$ 为 $J$ 中恰有 $\ell$ 个叶子的连通分支数，不计孤立顶点。
+若 $m=m_\ell>0$，则在 $[n]$ 上，$m$ 个不交的 $\ell$ 边星组成的图的各个副本覆盖 $\calF_J$。
+其副本数至多为
+\[
+ C_\ell=\frac{n^{m(\ell+1)}}{(\ell!)^m m!}.
+\]
+这是因为可以先计算顶点单射的个数，再除以叶子的排列数和星的排列数。当 $\ell=1$ 时，还有额外的自同构，
+这只会减少实际的副本数。由于在至多 $n$ 个顶点上存在这样的星森林，故 $C_\ell\geq1$。
+取参数为 $(1/(2C_\ell))^{1/(m\ell)}\in(0,1)$，使用上述覆盖得到
+\begin{equation}\label{eq:star-count}
+ q_J^\ell\geq\frac{\ell!}{n^{\ell+1}}(m!/2)^{1/m}
+ \geq\frac{\ell!}{n^{\ell+1}}\frac{m_\ell}{2e}.
+\end{equation}
+最后一步用到了 $m!\geq(m/e)^m$ 和 $2^{1/m}\leq2$。
+
+将 $[n]$ 划分为一个大小为 $\lfloor n/2\rfloor$ 的中心区，以及由其余顶点组成的叶子区。
+逐个处理 $J$ 的各个连通分支。对一个有 $\ell$ 个叶子的星，依次检验尚未用过的中心，
+直至找到一个在未用过的叶顶点中至少有 $\ell$ 个邻点的中心。用这个中心及任意 $\ell$ 个这样的邻点来嵌入该星，
+此后不再检验这个中心。未通过检验的中心也一律弃去。
+
+在整个过程中，始终至少剩下 $b'=\lfloor n/3\rfloor$ 个叶顶点。
+未用的叶顶点集由先前已检验的中心所对应的邻接矩阵各行决定，而一个新中心所对应的行尚未揭示。因此，以过去的信息为条件，
+每次试验成功的概率至少为
+\begin{equation}\label{eq:star-success}
+ u_\ell=\Prob(\Bin(b',p)\geq\ell).
+\end{equation}
+为了计算试验次数，给同一叶子区配上无穷多个辅助中心，对应的各行都是新的且相互独立。在原有中心区耗尽之前，
+这一扩充过程与实际过程一致。在扩充过程中，完成所有星的嵌入所需的试验次数 $T$ 满足
+\begin{equation}\label{eq:expected-trials}
+ \E T\leq\sum_{\ell:m_\ell>0}\frac{m_\ell}{u_\ell},
+\end{equation}
+因为等到每一次成功所需的试验次数的条件期望至多为 $1/u_\ell$。
+
+若 $\mu=b'p\geq2\ell$，
+则由二阶矩界 $\E[\Bin(b',p)^2]\leq\mu^2+\mu$ 和 Paley--Zygmund 不等式得到
+\[
+ u_\ell\geq\frac14\frac{\mu^2}{\mu^2+\mu}\geq\frac16,
+\]
+这是因为 $\mu\geq2$。否则 $b'p<2\ell$。对每种实际出现的星的大小都有 $\ell\leq n/100$，
+而且对充分大的 $n$，有 $b'-\ell+1\geq n/4$。由于 $p<1/2$，
+由不等式 $\log(1-p)\geq-2p$ 得到
+\begin{align}
+ u_\ell
+ &\geq\binom{b'}{\ell}p^\ell(1-p)^{b'-\ell}
+ \geq\frac{(n/4)^\ell p^\ell}{\ell!}e^{-4\ell}\notag\\
+ &\geq\left(\frac{A}{4e^4}\right)^\ell
+        \frac{m_\ell}{2e n}
+ =100^\ell\frac{m_\ell}{2e n},
+ \label{eq:star-small-mean}
+\end{align}
+其中最后一个不等式用到了式~\eqref{eq:star-count}。
+
+非平凡连通分支至多有 $n/200$ 个。将这两个界代入式~\eqref{eq:expected-trials}，得到
+\[
+ \E T\leq6\frac{n}{200}+2e n\sum_{\ell\geq1}100^{-\ell}
+ =\left(\frac3{100}+\frac{2e}{99}\right)n<\frac n8.
+\]
+对充分大的 $n$，Markov 不等式表明 $T\leq\lfloor n/2\rfloor$ 以至少 $1/2$ 的概率成立。
+在这一事件上，用到的所有中心都属于实际的随机图，所以这一构造将 $J$ 嵌入 $G(n,p)$。
+故在余下的情形中也有 $p_c(J;n)\leq Aq_J$。
+\end{proof}
+
+\section{固定划分的构造}
+\label{sec:assembly}
+
+现在证明定理~\ref{thm:main}。在退化度大的情形下，先利用典型族给出的覆盖，再分离出一个小集合 $Y$，
+使每个不在 $Y$ 中的顶点都只有很少的邻点在 $Y$ 中，且其总度数也有界。用邻域转移处理跨越这一割的边，
+而对 $Y$ 内部和外部的边，进一步拆分后用最大度估计来处理。退化度有界的情形只需用到小星森林。两种情形下划分的选取都是确定性的。
+
+\begin{proof}[定理~\ref{thm:main} 的证明]固定
+\begin{equation}\label{eq:constants}
+ M=B=1000,\qquad k=2K_0M(B+1)^2.
+\end{equation}
+选取充分大的绝对整数 $n_0\geq2$，
+使得命题~\ref{prop:transfer}、命题~\ref{prop:degree-embedding} 和命题~\ref{prop:stars} 均适用，
+并使每个 $n\geq n_0$ 都满足
+\begin{equation}\label{eq:deterministic-cutoffs}
+ \frac{8\log n}{\log2}\sqrt n\leq n^{2/3},\qquad
+ n^{2/3}\leq n/4,\qquad
+ 2\lceil n/B\rceil\leq n/100.
+\end{equation}
+所有这些条件都有绝对的截断值。置
+\[
+ L=\max\{2A,64,n_0^2\}.
+\]
+若 $H$ 无边，则各部分都取为空集。否则记 $q=q(H;n)>0$ 和 $d=\degen(H)\geq1$。
+当 $n<n_0$ 时，由引理~\ref{lem:q-lower} 得 $Lq\geq n_0^2/(n(n-1))\geq1$。
+当 $q\geq1/(2A)$ 时，也有 $Lq\geq1$。在这两种情形下，把所有边放在同一部分中，其余部分均取为空集即可。
+以下设
+\begin{equation}\label{eq:nontrivial-range}
+ n\geq n_0,\qquad q<1/(2A).
+\end{equation}
+
+\paragraph{退化度大的情形（$d\geq M$）。}置
+\[
+ r=2q,\qquad s=\lceil2d/M\rceil.
+\]
+由引理~\ref{lem:q-lower}，有 $r\geq n^{-2/d}$，
+而由式~\eqref{eq:nontrivial-range} 得 $r<1/A<1/2$。因此
+\begin{equation}\label{eq:d-upper}
+ d<\frac{2\log n}{\log2},\qquad s\leq3d/M,
+ \qquad r^s\geq n^{-6/M}\geq n^{-1/100}.
+\end{equation}
+这些界还给出 $s\leq10\log n$，故式~\eqref{eq:parameters} 成立。
+
+取集合族 $\calD$ 如命题~\ref{prop:transfer} 所述。
+由推论~\ref{cor:typical-cover}，存在 $H$ 的一个副本，
+它由 $K_0$ 个图 $G_1,\ldots,G_{K_0}$ 覆盖，这些图都是 $\calD$ 的成员。
+固定这些图及该带标号副本，利用这一副本给 $H$ 的顶点标号，使其顶点集成为 $[n]$ 的一个子集。
+把 $H$ 的每条边指派给一个包含它的 $G_i$。这样就得到 $K_0$ 个初始边集，每个边集都包含在指定给它的典型图中。
+
+针对文献~\cite[第~8 节]{AHPT26} 指出的障碍，我们分离出高度数顶点。初始时令
+\[
+ Y_0=\{v\in V(H):\deg_H(v)>\sqrt n\}.
+\]
+由式~\eqref{eq:edge-bound}，有 $|Y_0|\leq2d\sqrt n$。从 $Y_0$ 出发，
+只要外面有某个顶点在当前集合中的邻点多于 $2d$ 个，就把它加入集合，直至不存在这样的顶点为止。记所得集合为 $Y$，
+并令 $a=|Y\setminus Y_0|$。每个新加入的顶点都贡献多于 $2d$ 条连接它和集合中先前已有顶点的边，
+且没有一条边被计算两次。因此
+\[
+ 2da\leq|E(H[Y])|\leq d(|Y_0|+a),
+\]
+从而得到 $|Y|\leq2|Y_0|\leq4d\sqrt n\leq n^{2/3}$，
+这里用到了式~\eqref{eq:d-upper} 和式~\eqref{eq:deterministic-cutoffs}。
+若 $Y_0$ 为空集，结论也成立，此时不会加入任何顶点。过程终止时，每个 $w\notin Y$ 都满足
+\begin{equation}\label{eq:outside-bounds}
+ \deg_H(w)\leq\sqrt n,\qquad |N_H(w)\cap Y|\leq2d.
+\end{equation}
+
+将 $V(H)\setminus Y$ 划分为 $B$ 个允许为空的块，每个块的大小至多为 $\lceil n/B\rceil$。
+按下述方法进一步拆分每个初始边集。
+
+\emph{$Y$ 内部的边。}应用引理~\ref{lem:split}，取 $m=M$，得到 $M$ 个部分，
+其退化度均至多为 $\lceil d/M\rceil\leq s$。
+每个部分的支撑集至多有 $|Y|\leq n^{2/3}\leq n/4$ 个顶点，且最大度至多为 $n^{2/3}$。
+由命题~\ref{prop:degree-embedding}，阈值至多为 $r$。
+
+\emph{$Y$ 外部的边。}先按两端点所在块的无序对进行划分，允许两个端点位于同一块中。
+这样的无序对共有 $B(B+1)/2$ 个。对所得的每个图应用引理~\ref{lem:split}，取 $m=M$。
+所得各部分的退化度至多为 $s$，最大度至多为 $\sqrt n$，
+支撑集大小至多为 $2\lceil n/B\rceil\leq n/100$。
+由命题~\ref{prop:degree-embedding}，阈值仍至多为 $r$。
+
+\emph{$Y$ 与其补集之间的边。}先按位于 $Y$ 外的那个端点所在的块进行划分。对每个这样的端点，
+将初始边集中与它关联的边分成 $M$ 组，每组大小至多为 $\lceil2d/M\rceil=s$，
+这里用到了式~\eqref{eq:outside-bounds}。每条割边都恰好被指派一次。
+所得的每个二部图部分仍包含在给它指定的 $G_i\in\calD$ 中，
+至多有 $\lceil n/B\rceil\leq n/8$ 个正度数顶点位于 $Y$ 之外，且这些度数都至多为 $s$。
+由命题~\ref{prop:transfer}，阈值至多为 $r_*\leq32r=64q$。
+
+所以每个部分的阈值都至多为 $64q\leq Lq$。部分的总数至多为
+\[
+ K_0M\left(1+\frac{B(B+1)}2+B\right)
+ =\frac{K_0M(B+1)(B+2)}2\leq k.
+\]
+
+\paragraph{退化度有界的情形（$1\leq d<M$）。}在引理~\ref{lem:split} 中取 $m=d$，
+可将 $E(H)$ 划分成 $d$ 个退化度至多为一的图，因此它们都是森林。事实上，若存在圈，则在证明该退化度界的顶点次序中，
+圈上排在最后的顶点将有两个在它前面的邻点。
+
+为每棵非平凡的树选定根。按父顶点的深度的奇偶性给每条父子边染色。每个色类都是星森林，因为所有中心所在深度的奇偶性相同，
+其子顶点的深度的奇偶性则相反，且这些子顶点没有其他关联边染成该色。
+这就是文献~\cite[断言~6.2]{AHPT26} 所用的奇偶拆分法。
+
+将 $V(H)$ 划分为 $B$ 个大小至多为 $\lceil n/B\rceil$ 的块，按端点所在块的无序对拆分每个星森林。
+所得的每个部分 $J$ 仍是星森林，且 $|V_+(J)|\leq2\lceil n/B\rceil\leq n/100$。
+由命题~\ref{prop:stars} 及式~\eqref{eq:monotonicity}，有
+\[
+ p_c(J;n)\leq2Aq(J;n)\leq2Aq(H;n)\leq Lq.
+\]
+部分的总数至多为 $2d\,B(B+1)/2=dB(B+1)\leq k$。
+
+最后，必要时添加空的部分。在退化度大的情形下，将带标号的各部分边集拉回原图 $H$。
+典型图、$H$ 的副本、全部顶点次序以及所有指派，都只用 $H,n$ 就已经确定，均不依赖于检验某个部分的阈值时所用的随机宿主图。
+定理得证。
+\end{proof}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{参考文献}
+\markboth{参考文献}{参考文献}
+\begingroup
+\let\origbib\thebibliography
+\renewcommand{\thebibliography}[1]{\origbib{#1}\rightskip=0pt plus 1.85em\relax\interlinepenalty=10000\relax}
+\input{references.tex}
+\endgroup
+\end{document}

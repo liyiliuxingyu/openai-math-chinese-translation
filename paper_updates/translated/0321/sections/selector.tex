@@ -1,0 +1,287 @@
+\section{多尺度选择子估计}
+\label{sec:selector}
+
+关键估计要在集合族中找出同一个成员，使其质量在每个尺度上都能被捕获。本节中的集合族不必是递增的。回顾一下，
+称集合族 $\F\subseteq 2^X$ 是 \emph{$p$-小的}，如果存在集合族 $\G\subseteq 2^X$，
+使每个 $H\in\F$ 都包含某个 $G\in\G$，并且 $\sum_{G\in\G}p^{|G|}\le 1/2$。
+
+这一论证把 Park 和 Pham 的最小片段法~\cite[定义~2.3 和~2.5、命题~2.6]{ParkPham2024selector} 及 Pham 对该方法的多尺度推广~\cite[arXiv 第~1 版第~2 节]{Pham2024} 同 Bednorz、Martynek 和 Meller 的极大截断值论证~\cite[引理~3.6]{BMM2022} 结合起来。
+下文将证明这里所需的全部估计。
+
+\begin{theorem}[多尺度选择子估计]
+\label{thm:multiscale-selector}
+设 $X$ 为有限集，$\F$ 为由 $X$ 的非空子集组成的非空族，并设 $\F$ 不是 $p$-小的，
+其中 $0<p\le 1$。对每个 $H\in\F$，
+设 $\lambda_H$ 为 $X$ 上支集包含于 $H$ 的概率质量函数。置 $D=256$，
+并设 $s\ge 0$ 为满足下式的整数
+\[
+  p\sum_{i=1}^s D^i\le \frac12.
+\]
+给 $X$ 的各元素独立染色，所用的映射为 $a:X\to\{1,\ldots,s+1\}$，各颜色的概率为
+\begin{equation}
+\label{sel:color-probabilities}
+  \pi_i=D^ip\quad(1\le i\le s),
+  \qquad
+  \pi_{s+1}=1-p\sum_{i=1}^sD^i.
+\end{equation}
+对染色 $v$，记 $A_i(v)=\{x\in X:v(x)\le i\}$。以至少 $9/10$ 的概率存在 $H\in\F$，使得
+\begin{equation}
+\label{sel:simultaneous-capture}
+  \lambda_H(A_i(a))\ge 1-2^{-i}
+  \qquad(1\le i\le s).
+\end{equation}
+特别地，以至少 $9/10$ 的概率存在 $H\in\F$，使得
+\begin{equation}
+\label{sel:average-color}
+  \sum_{x\in X}a(x)\lambda_H(x)\le 2.
+\end{equation}
+\end{theorem}
+
+对于未能同时捕获质量的染色，我们将在证明中利用移到更早颜色的顶点所成的集合构造覆盖，按这些失败染色的概率对相应的费用加权求和。
+估计的关键在于，把改变了颜色的顶点定位在一些小集合内，这些集合由最终染色和在各颜色间移动的顶点数确定。
+下面关于截断的观察给出这些集合的大小上界。
+
+\begin{lemma}[极大截断]
+\label{sel:truncation}
+设 $\lambda$ 为有限集 $X$ 上的概率质量函数，$A\subseteq X$，且 $m\ge 0$，$0<d<1$。
+称 $u\in[0,1]$ 是容许的，如果
+\begin{equation}
+\label{sel:admissible-cutoff}
+  \{x:\lambda(x)>u\}\subseteq A,
+  \qquad
+  \sum_{x\in X}\min\{\lambda(x),u\}
+       \bigl(\mathbf 1_A(x)-(1-d)\bigr)\ge mu.
+\end{equation}
+若存在容许的截断值，则其中有最大者 $\varepsilon$，并且它满足
+\[
+  |\{x:\lambda(x)>\varepsilon\}|\le \frac{m}{d}.
+\]
+\end{lemma}
+
+\begin{proof}
+式~\eqref{sel:admissible-cutoff} 中的包含关系等价于
+\[
+  u\ge \max\bigl(\{\lambda(x):x\notin A\}\cup\{0\}\bigr).
+\]
+另一个不等式的两端都是连续函数，因此它对 $u$ 给出一个闭条件。于是，容许截断值组成的非空集合是紧的，具有最大元 $\varepsilon$。
+
+置 $R=\{x:\lambda(x)>\varepsilon\}$。若 $\varepsilon=1$，
+则 $R=\varnothing$，结论成立。否则，考虑
+\[
+  f(u)=\sum_{x\in X}\min\{\lambda(x),u\}
+          \bigl(\mathbf 1_A(x)-(1-d)\bigr)-mu.
+\]
+在 $\varepsilon$ 右侧一个充分短的区间上，只有以 $R$ 中各点为指标的项尚未达到饱和。这些点都属于 $A$，
+所以该区间上的斜率为 $d|R|-m$。当 $\varepsilon=0$ 或 $\varepsilon$ 等于某个权重时，
+这一论断仍成立，因为截断值增大时，与原截断值相等的权重所对应的项保持不变。
+增大截断值会保持式~\eqref{sel:admissible-cutoff} 中的包含关系。若 $d|R|-m$ 为正，
+则将截断值稍微增大也会保持 $f(u)\ge 0$，这与极大性矛盾。故 $d|R|\le m$。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:multiscale-selector} 的证明]若 $s=0$，
+则唯一的颜色是 $1$，两个结论都显然成立。以下设 $s\ge 1$，并置 $d_i=2^{-i}$，
+其中 $1\le i\le s$。对染色 $a$，
+若不存在 $H\in\F$ 满足式~\eqref{sel:simultaneous-capture}，就称它为\emph{坏染色}。
+我们将证明 $\P(a\text{ 是坏染色})\le 1/10$。
+
+\medskip\noindent\textit{可行移动与覆盖。}我们可以把顶点移到更早的颜色，得到逐点满足 $z\le a$ 的染色。记
+\[
+  U(a,z)=\{x:z(x)<a(x)\},
+  \qquad
+  m_i(a,z)=|A_i(z)\setminus A_i(a)|.
+\]
+称这样的移动是\emph{可行的}，如果存在 $H\in\F$ 和 $\varepsilon_1,\ldots,\varepsilon_s\in[0,1]$，
+使得对每个 $i$ 都有
+\begin{equation}
+\label{sel:feasibility}
+\begin{split}
+  R_i:=\{x:\lambda_H(x)>\varepsilon_i\}&\subseteq A_i(z),\\
+  \sum_{x\in X}\min\{\lambda_H(x),\varepsilon_i\}
+       \bigl(\mathbf 1_{A_i(z)}(x)-(1-d_i)\bigr)
+       &\ge m_i(a,z)\varepsilon_i.
+\end{split}
+\end{equation}
+右端对每个顶点收取 $\varepsilon_i$ 的费用，计费的顶点组成集合 $A_i(z)\setminus A_i(a)$。
+去掉其中一个顶点，截断和至多减少 $\varepsilon_i$，而相应费用恰好减少 $\varepsilon_i$，
+故不等式仍成立。若该顶点的质量至多为 $\varepsilon_i$，则它不属于 $R_i$，因而包含关系也仍然成立。
+把一个顶点的颜色从 $i$ 推迟到 $i+1$ 时，我们将利用这种平衡。
+
+若保持不变的移动 $z=a$ 可行，则 $a$ 不是坏染色。事实上，此时 $m_i(a,a)=0$。把每个截断权重换回原值，
+只会在式~\eqref{sel:feasibility} 的不等式左端加上非负项，
+因为超出截断值的权重都出现在 $R_i\subseteq A_i(a)$ 中，系数为 $d_i$。
+所得不等式为 $\lambda_H(A_i(a))-(1-d_i)\ge0$，这里取的是同一个 $H$，对每个 $i$ 都如此。
+
+在所有染色组成的有限集上以及 $\F$ 的成员组成的有限集上各固定一个次序。对每个 $a$ 和每个 $H_0\in\F$，
+选取可行染色 $z$，要求 $U(a,z)\subseteq H_0$，且使下式最小
+\[
+  L(a,z)=\sum_{x\in X}(a(x)-z(x)),
+\]
+有多个最小值点时按固定次序选取。最小值存在，因为令 $z(x)=1$ 在 $H_0$ 上成立并保持其余颜色不变的移动是可行的，
+只要取 $H=H_0$ 并令所有截断值为零即可。注意，求最小值时，作为见证的 $H$ 不受其他限制，它不必等于 $H_0$。
+
+用 $\mathcal Z(a)$ 表示所选的染色去掉重复项后组成的集合。
+变动集 $U(a,z)$（$z\in\mathcal Z(a)$）覆盖 $\F$，因为每个 $H_0$ 都包含为它选定的变动集。
+因此，由不具有 $p$-小性可得
+\[
+  \sum_{z\in\mathcal Z(a)}p^{|U(a,z)|}>\frac12.
+\]
+即使不同的染色有相同的变动集，这一结论也成立，因为此时上式的和至少等于去掉重复集合后所得覆盖的费用。
+定义 $P(v)=\prod_{x\in X}\pi_{v(x)}$，其中 $v$ 为任意染色。于是
+\begin{equation}
+\label{sel:cover-cost}
+  \frac12\P(a\text{ 是坏染色})
+  \le
+  \sum_{a\text{ 为坏染色}}P(a)
+       \sum_{z\in\mathcal Z(a)}p^{|U(a,z)|}.
+\end{equation}
+右端出现的每个变动集都非空，因为对于坏染色，保持不变的移动不可行。
+
+\medskip\noindent\textit{由最终染色和各项计数确定的见证。}把有序对 $(a,z)$（见式~\eqref{sel:cover-cost} 右端）按 $z$ 以及下列计数数组分组
+\[
+  n_{ih}=|\{x:z(x)=i,\ a(x)=h\}|
+  \qquad(1\le i<h\le s+1).
+\]
+我们称这个数组为\emph{计数表}。置
+\[
+  t_i=\sum_{h>i}n_{ih},
+  \qquad t=\sum_{i=1}^s t_i=|U(a,z)|.
+\]
+计数表还确定了各项可行性检验中依赖于 $a$ 的所有量，因为
+\begin{equation}
+\label{sel:profile-crossings}
+  m_i(a,z)=\sum_{j\le i<h}n_{jh}.
+\end{equation}
+
+固定染色 $z$ 以及一个在求和中与之一起出现的计数表。按次序选取第一个 $H\in\F$，
+要求它在这些数据下能作为式~\eqref{sel:feasibility} 成立的见证。这样的见证存在，
+而选取只用到 $z$ 和计数表。对这一固定的 $H$，
+在每个 $i$ 处选取式~\eqref{sel:feasibility} 中最大的容许截断值。不同指标处的选取彼此没有制约。
+由引理~\ref{sel:truncation} 得
+\begin{equation}
+\label{sel:large-weight-bound}
+  |R_i|\le \frac{m_i(a,z)}{d_i}\le 2^i t.
+\end{equation}
+所得的 $H$、各截断值和各集合 $R_i$ 对整组而言都是固定的。特别地，
+它们对该组的每个原始染色 $a$ 都能作为可行性的见证，无论当初是为哪个成员 $H_0$ 选取的 $z$。
+
+对每个这样的原始染色，我们断言
+\begin{equation}
+\label{sel:changed-vertices}
+  \{x:z(x)=i<a(x)\}\subseteq R_i
+  \qquad(1\le i\le s).
+\end{equation}
+反设左端的某个顶点 $x$ 不属于 $R_i$。将它在 $z$ 中的颜色从 $i$ 推迟到 $i+1$，得到 $z'$。
+由于 $a(x)>i$，仍有 $z'\le a$。选取一个 $H_0$，使 $z$ 是求上述最小值时得到的染色。
+由于 $z'$ 的变动集包含于 $z$ 的变动集，它仍包含于 $H_0$。
+
+这次推迟只改变了 $A_i(z)$，即从中去掉了 $x$，而其余各 $A_j(z)$ 均保持不变。
+相应地，$m_i(a,z)$ 减少一，其余各 $m_j(a,z)$ 保持不变。第 $i$ 项检验中的包含关系仍成立，
+因为 $x\notin R_i$。该项检验的不等式左端减少了 $\min\{\lambda_H(x),\varepsilon_i\}\le\varepsilon_i$，
+而右端恰好减少了 $\varepsilon_i$。所以同一个 $H$ 和相同的截断值仍能作为 $z'$ 可行的见证。
+但 $L(a,z')=L(a,z)-1$，这与定义中的极小性矛盾。
+这就证明了式~\eqref{sel:changed-vertices} 对该组的每个 $a$ 都成立。
+图~\ref{fig:one-level-delay} 说明了为何将一个顶点往回移一级只会改变一项可行性检验。
+
+\begin{figure}[ht] \centering
+\input{figures/one-level-delay}
+\caption{重构论证中推迟一级的操作。一个原先染成 $h>i$ 的顶点已被移到 $i$，
+将它推迟到 $i+1$ 只会把它从 $A_i$ 中移除。同时 $m_i$ 减少一，
+使式~\eqref{sel:feasibility} 中不等式的右端减少 $\varepsilon_i$。
+它在其余各累积集合 $A_j$ 中的归属不变。这是一幅示意图，$h$ 可以等于 $i+1$。}
+\label{fig:one-level-delay}
+\end{figure}
+
+\medskip\noindent\textit{原始染色的计数。}给定 $z$ 和计数表后，要确定一个原始染色 $a$，
+只需知道对每种颜色 $i$，在 $z$ 中染成该颜色的顶点里有哪些是改变过颜色的，以及它们原来的颜色 $h>i$。
+由式~\eqref{sel:changed-vertices}，可能的情形数至多为
+\begin{equation}
+\label{sel:encoding-bound}
+  \prod_{i=1}^s
+    \binom{|R_i|}{t_i}
+    \binom{t_i}{(n_{ih})_{h>i}},
+\end{equation}
+其中第二个因子是多项式系数。各集合 $R_i$ 可能相交，也可能包含在 $z$ 中染成其他颜色的顶点。
+计入它们的任意子集只会增加式~\eqref{sel:encoding-bound} 中的可能情形。
+实际出现的每种染色都能按上述方式唯一编码。
+
+当 $t>0$ 时，由式~\eqref{sel:large-weight-bound} 和 $\binom{n}{k}\le(en/k)^k$，得到
+\begin{equation}
+\label{sel:entropy-bound}
+  \prod_{i=1}^s\binom{|R_i|}{t_i}
+  \le
+  \prod_{i:t_i>0}\left(\frac{e\,2^i t}{t_i}\right)^{t_i}
+  \le \prod_{i=1}^s(e\,4^i)^{t_i}.
+\end{equation}
+为说明最后一个不等式，在行和为正的各行上以 $\alpha_i=t_i/t$ 为权重应用加权算术平均数与几何平均数不等式，得到
+\[
+  \prod_{i:t_i>0}
+     \left(\frac{2^{-i}}{\alpha_i}\right)^{\alpha_i}
+  \le \sum_{i:t_i>0}2^{-i}\le1.
+\]
+将两端取 $t$ 次幂，即得式~\eqref{sel:entropy-bound} 中的第二个不等式。满足 $t_i=0$ 的行贡献的因子为一。
+
+对组中每个有序对，其概率和费用满足如下精确恒等式
+\begin{equation}
+\label{sel:likelihood}
+  p^tP(a)=P(z)
+      \prod_{i=1}^s\left(\frac p{\pi_i}\right)^{t_i}
+      \prod_{i<h}\pi_h^{n_{ih}}.
+\end{equation}
+所有颜色的概率都为正。合并式~\eqref{sel:encoding-bound}--\eqref{sel:likelihood} 可知，
+固定的 $z$ 和计数表对式~\eqref{sel:cover-cost} 右端的贡献至多为
+\begin{equation}
+\label{sel:profile-contribution}
+  P(z)\prod_{i=1}^s
+  \left[
+     \left(\frac{e\,4^i p}{\pi_i}\right)^{t_i}
+     \binom{t_i}{(n_{ih})_{h>i}}
+     \prod_{h>i}\pi_h^{n_{ih}}
+  \right].
+\end{equation}
+见证和各集合 $R_i$ 可以依赖于整个计数表，但这一上界已完全消去了这种依赖。
+
+因此，对固定的行和 $t_1,\ldots,t_s$，
+可以将式~\eqref{sel:profile-contribution} 对具有这些行和的所有非负整数计数表求和，
+连并未出现的计数表也包括在内。对每一行，由多项式定理得
+\[
+  \sum_{\substack{(n_{ih})_{h>i}\ge0\\
+                   \sum_{h>i}n_{ih}=t_i}}
+      \binom{t_i}{(n_{ih})_{h>i}}
+      \prod_{h>i}\pi_h^{n_{ih}}
+  =\left(\sum_{h>i}\pi_h\right)^{t_i}\le1.
+\]
+最后，对所有染色 $z$ 求和时用到 $\sum_zP(z)=1$。于是，式~\eqref{sel:cover-cost} 的右端至多为
+\begin{equation}
+\label{sel:tuple-sum}
+  \sum_{\substack{t_1,\ldots,t_s\ge0\\
+                   t_1+\cdots+t_s>0}}
+       \prod_{i=1}^s
+         \left(\frac{e\,4^i p}{\pi_i}\right)^{t_i}
+  =
+  \sum_{\substack{t_1,\ldots,t_s\ge0\\
+                   t_1+\cdots+t_s>0}}
+       \prod_{i=1}^s\left(\frac e{64^i}\right)^{t_i},
+\end{equation}
+其中两个和都对整数组求和。置 $\rho=\sum_{i=1}^s e/64^i$。
+对固定的总和 $\ell=t_1+\cdots+t_s$，
+式~\eqref{sel:tuple-sum} 中的每个单项式都出现在 $\rho^\ell$ 的展开式中，
+相应的多项式系数至少为一。由于
+\[
+  \rho<\frac e{63}<\frac1{21},
+\]
+可得
+\[
+  \text{式~\eqref{sel:cover-cost} 的右端}
+  \le\sum_{\ell\ge1}\rho^\ell
+  =\frac{\rho}{1-\rho}<\frac1{20}.
+\]
+结合式~\eqref{sel:cover-cost}，这就证明了出现坏染色的概率至多为 $1/10$。
+
+只要染色不是坏染色，就有同一个 $H$ 满足式~\eqref{sel:simultaneous-capture} 中的所有不等式。由于颜色是整数，故
+\[
+  \sum_{x\in X}a(x)\lambda_H(x)
+  =1+\sum_{i=1}^s\bigl(1-\lambda_H(A_i(a))\bigr)
+  \le1+\sum_{i=1}^s2^{-i}\le2.
+\]
+这就证明了式~\eqref{sel:average-color}，从而完成了证明。
+\end{proof}

@@ -1,0 +1,176 @@
+\section{例外集的权重}
+\label{sec:weights}
+
+下一个命题在密度为原密度的某个固定比例时给出覆盖。证明把正交展开与集合阵列上的带符号测度结合起来。展开式给出总权重的上界，
+而带符号测度使每个例外集上的权重高次幂之和都有一个大的下界。再用引理~\ref{lem:covering} 把这两个界转化为覆盖。
+
+\begin{proposition}
+\label{prop:half-density}
+令 $L=2^{70}$。对每个整数 $N\ge1$ 和每个 $q\in(0,1)$，
+只要集合族 $\mathcal F\subseteq 2^{[N]}$ 满足 $\mu_q(\mathcal F)\ge1/2$，
+集合族 $E_{32}(\mathcal F)$ 就是 $(q/L)$-小的。
+\end{proposition}
+
+\begin{proof}
+把 $[N]$ 的子集与其示性向量等同，并记 $f=\mathbf 1_{\mathcal F}$。对 $U\subseteq[N]$，定义
+\begin{equation}\label{eq:weights-definition}
+ b(U)=(1-q)^{|U|}
+ \sum_{z\in\{0,1\}^{U}}(-1)^{\sum_{i\in U}z_i}
+ \mathbb E[f(z,Y)],
+ \qquad w(U)=b(U)^2,
+\end{equation}
+其中 $Y$ 的各个坐标相互独立，均服从参数为 $q$ 的 Bernoulli 分布，
+坐标的指标集为 $[N]\setminus U$。特别地，$b(\varnothing)=\mu_q(\mathcal F)$。
+
+我们要把权重的整体上界与每个例外集的各子集上权重的十六次幂之和的下界作比较。在满足 $w(U)\le2^{-h}$ 的一档中，
+不到 $2^{12h}$ 项对十六次幂之和的贡献至多为 $2^{-4h}$。
+这正是引理~\ref{lem:covering} 所利用的差距。
+
+\paragraph{权重的整体上界。}我们使用标准的有偏 Fourier 基~\cite[第~8.4 节]{ODonnell14}，
+并在这里明确写出归一化方式。在乘积分布 $\mu_q$ 下，函数
+\[
+ \chi_U(x)=\frac{\prod_{i\in U}(q-x_i)}{[q(1-q)]^{|U|/2}},
+ \qquad U\subseteq[N],
+\]
+构成标准正交系，因为每个标准化坐标的均值为零、方差为一，且各坐标相互独立。由于 $0<q<1$，该测度具有全支集，
+故这 $2^N$ 个标准正交函数构成立方体上的 $2^N$ 维实函数空间的一组基。
+置 $\widehat f(U)=\mathbb E[f(X)\chi_U(X)]$，其中 $X\sim\mu_q$。
+对参数为 $q$ 的 Bernoulli 随机比特 $X_i$ 和 $z_i\in\{0,1\}$，有
+\[
+ \mathbb P(X_i=z_i)(q-z_i)=q(1-q)(-1)^{z_i}.
+\]
+因此，对 $U$ 中的坐标求和，得到
+\[
+ \widehat f(U)
+ =[q(1-q)]^{|U|/2}
+ \sum_{z\in\{0,1\}^{U}}(-1)^{\sum_{i\in U}z_i}
+ \mathbb E[f(z,Y)]
+ =\left(\frac{q}{1-q}\right)^{|U|/2}b(U).
+\]
+于是，由 Parseval 恒等式得
+\begin{equation}\label{eq:global-weight-bound}
+ \begin{aligned}
+ \sum_{U\subseteq[N]}q^{|U|}w(U)
+ &=\sum_{U\subseteq[N]}(1-q)^{|U|}\widehat f(U)^2\\
+ &\le\sum_{U\subseteq[N]}\widehat f(U)^2
+ =\mathbb E[f(X)^2]
+ =\mu_q(\mathcal F)\le1.
+ \end{aligned}
+\end{equation}
+这一计算对所有 $q\in(0,1)$ 都成立。
+
+\paragraph{每个例外集上的界。}固定 $S\in E_{32}(\mathcal F)$。我们断言
+\begin{equation}\label{eq:exceptional-weight-bound}
+ \sum_{\varnothing\ne U\subseteq S}w(U)^{16}\ge2^{-32}.
+\end{equation}
+考虑一个有 $32$ 行、$N$ 列的比特阵列。对一列 $y\in\{0,1\}^{32}$，令
+\[
+ P(y)=\prod_{j=1}^{32}q^{y_j}(1-q)^{1-y_j}.
+\]
+对于 $S$ 中的列，我们需要一个既能抵消全零列、又能按行分解为乘积的修正项。适当缩放的奇偶性项兼具这两种性质。
+给 $S$ 外的每列赋予概率质量函数 $P$，给 $S$ 中的每列赋予带符号质量函数
+\[
+ R(y)=P(y)-(1-q)^{32}(-1)^{\sum_{j=1}^{32}y_j}.
+\]
+在两行情形下，这正是 Li 的带符号核乘以 Bernoulli 概率质量所得的结果~\cite[第~2 节]{Li26}。Park 也指出 Li 的论证可以推广到取偶数个成员之并的情形~\cite[推论~3.5，脚注~3]{Park26}。
+这里，我们将 32 行给出的较高次幂与引理~\ref{lem:covering} 结合起来，使密度损失为固定倍数。
+用带符号算子处理禁用构型的方法及相应的有偏 Fourier 基，
+在文献~\cite[第~2.2 节]{Friedgut08} 和文献~\cite[第~4.1 节]{EllisFilmusFriedgut12} 中已有较早的形式。
+令 $\nu_S$ 为这些列质量的乘积。由于 $R(0,\ldots,0)=0$，在任何具有非零 $\nu_S$-权重的阵列中，
+数字 $1$ 都在 $S$ 的每一列中出现。因此，该阵列各行所表示的集合的并包含 $S$。
+由 $E_{32}(\mathcal F)$ 的定义，这些行不可能全都属于 $\mathcal F$。
+用 $x_j$ 表示第 $j$ 行，得到
+\[
+ \sum_{x\in\{0,1\}^{32\times N}}\nu_S(x)
+ \prod_{j=1}^{32}f(x_j)=0.
+\]
+这里用到的是该乘积在 $\nu_S$ 的支集上逐点为零，无须假设带符号的质量非负。
+
+展开列乘积，记选用了减项的列所成的集合为 $U\subseteq S$。提出因子 $(-1)^{|U|}$ 后，修正项的贡献为
+\[
+ (1-q)^{32|U|}\prod_{j=1}^{32}
+ (-1)^{\sum_{i\in U}x_{ji}}.
+\]
+在 $U$ 之外的所有坐标上，仍保留原来的 Bernoulli 乘积概率质量。这样，求和式就按行分解为乘积。
+每一行对应的因子正是 $b(U)$（见式~\eqref{eq:weights-definition}），
+因为幂 $(1-q)^{32|U|}$ 分配到每行上就是 $(1-q)^{|U|}$。由此得到
+\begin{equation}\label{eq:signed-identity}
+ 0=\sum_{U\subseteq S}(-1)^{|U|}b(U)^{32}.
+\end{equation}
+这里所有乘积与求和都是有限的。把空集对应的项单独列出，再用三角不等式，得到
+\[
+ 2^{-32}\le b(\varnothing)^{32}
+ \le\sum_{\varnothing\ne U\subseteq S}|b(U)|^{32}
+ =\sum_{\varnothing\ne U\subseteq S}w(U)^{16},
+\]
+这就证明了式~\eqref{eq:exceptional-weight-bound}。
+
+\paragraph{覆盖的构造。}置 $\rho=q/L$。先将下列集合族
+\[
+ \mathcal G_0=
+ \{U\subseteq[N]:U\ne\varnothing,\ w(U)\ge2^{-64|U|}\}
+\]
+中的所有集合纳入生成元。对 $U\in\mathcal G_0$，若 $r=|U|\ge1$，则
+\[
+ \rho^r=q^r2^{-70r}
+ \le2^{-6r}q^r w(U)
+ \le2^{-6}q^r w(U).
+\]
+故由式~\eqref{eq:global-weight-bound} 得
+\begin{equation}\label{eq:outright-cost}
+ c_\rho(\mathcal G_0)\le2^{-6}.
+\end{equation}
+
+把余下的正权重非空集划分成下列各族
+\[
+ \mathcal H_{r,h}=
+ \bigl\{U\subseteq[N]:|U|=r,\ U\notin\mathcal G_0,
+ \quad 2^{-(h+1)}<w(U)\le2^{-h}\bigr\},
+\]
+其中 $r\ge1$，$h$ 为整数。每个这样的集合恰好落在一个档中，且每个非空档都满足 $h\ge64r$。事实上，
+其中的权重严格小于 $2^{-64r}$，因为等于该阈值的权重所对应的集合已纳入 $\mathcal G_0$。
+由式~\eqref{eq:global-weight-bound}，有
+\[
+ |\mathcal H_{r,h}|q^r2^{-(h+1)}
+ <\sum_{U\in\mathcal H_{r,h}}q^r w(U)\le1
+\]
+这对每个非空档都成立。特别地，
+\[
+ |\mathcal H_{r,h}|\rho^r\le2^{h+1}.
+\]
+由于 $h\ge64r\ge64$，引理~\ref{lem:covering} 的所有假设都成立。
+选取一个覆盖 $\mathcal G_{r,h}$，
+使它覆盖所有至少包含 $2^{12h}$ 条来自 $\mathcal H_{r,h}$ 的边的集合，且满足
+\[
+ c_\rho(\mathcal G_{r,h})\le3\cdot2^{-h}.
+\]
+底集有限，因此非空档也只有有限多个。于是可以同时选取这些覆盖，组成
+\[
+ \mathcal G=\mathcal G_0\cup\bigcup_{\mathcal H_{r,h}\ne\varnothing}
+ \mathcal G_{r,h}.
+\]
+去掉重复的生成元不会增加费用。由几何级数求和公式
+\begin{equation}\label{eq:bin-cost-sum}
+ 3\sum_{r\ge1}\sum_{h\ge64r}2^{-h}
+ =\frac{6}{2^{64}-1}<\frac14
+\end{equation}
+和式~\eqref{eq:outright-cost}，得到
+\[
+ c_\rho(\mathcal G)
+ \le\frac1{64}+\frac{6}{2^{64}-1}<\frac12.
+\]
+
+最后要说明 $\mathcal G$ 覆盖 $E_{32}(\mathcal F)$。
+设 $S\subseteq[N]$ 不包含 $\mathcal G$ 的任何成员。
+它不包含 $\mathcal G_0$ 的任何成员，并且它所包含的同一档的成员数小于 $2^{12h}$，
+这对每一档 $\mathcal H_{r,h}$ 都成立。零权重没有贡献，故
+\begin{equation}\label{eq:bin-power-sum}
+ \begin{aligned}
+ \sum_{\varnothing\ne U\subseteq S}w(U)^{16}
+ &\le\sum_{r\ge1}\sum_{h\ge64r}2^{12h}2^{-16h}\\
+ &=\frac{16}{15(2^{256}-1)}<2^{-32}.
+ \end{aligned}
+\end{equation}
+由式~\eqref{eq:exceptional-weight-bound}，
+这样的 $S$ 不可能属于 $E_{32}(\mathcal F)$。所以 $\mathcal G$ 就是所要的覆盖。
+\end{proof}

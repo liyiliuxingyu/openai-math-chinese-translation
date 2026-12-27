@@ -3024,6 +3024,51 @@ def thin_tree_words(s):
     return s
 
 
+def graph_threshold_words(s):
+    """0320. Translate the mathematical predicates and bibliographic locators."""
+    for a, b in (
+            (r"\text{ contains a copy of }J", r"\text{ 包含 }J\text{ 的一个副本}"),
+            (r"\text{ has a cover }", r"\text{ 有一个覆盖 }"),
+            (r"\text{ with }", r"\text{ 使得 }"),
+            (r"\text{with}", r"\text{且}"),
+            (r"\text{ for every }", r"\text{ 对任意 }"),
+            (r"\text{ satisfies }", r"\text{ 满足 }"),
+            (r"\text{ does not satisfy }", r"\text{ 不满足 }"),
+            (r"\text{ on }Y", r"\text{ 在 }Y\text{ 上}")):
+        s = s.replace(a, b)
+    for a, b in (("Claim~3.9", "断言~3.9"),
+                 ("Claim~3.9 and Section~6", "断言~3.9 和第~6 节"),
+                 ("Claim~6.2", "断言~6.2"), ("Claim~6.6", "断言~6.6"),
+                 ("Conjecture~7.1", "猜想~7.1"), ("Section~8", "第~8 节"),
+                 ("Theorems~1.12--1.13", "定理~1.12--1.13"),
+                 ("Theorem~1.1", "定理~1.1")):
+        s = s.replace(r"\cite[" + a + "]", r"\cite[" + b + "]")
+    return s
+
+
+def graph_threshold_paper(src, tr):
+    """Match the abstract and each paragraph through the last proof of 0320."""
+    from limit_cycles import events
+
+    def parts(s):
+        abstract = s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+        body = s[s.index(r"\section{"):s.rindex(r"\end{proof}") + len(r"\end{proof}")]
+        return paragraphs(abstract) + paragraphs(body)
+
+    source = graph_threshold_words(src)
+    a, b = parts(source), parts(tr)
+    if [events(x) for x in a] != [events(x) for x in b]:
+        raise ValueError("Threshold decomposition formula or reference sequence differs")
+    for mark in (r"\section{", r"\subsection{", r"\subsection*{", r"\paragraph{",
+                 r"\emph{", r"\item", r"\footnote{"):
+        if [x.count(mark) for x in a] != [x.count(mark) for x in b]:
+            raise ValueError("Threshold decomposition prose structure differs")
+    for pat in (r"\\(?:begin|end)\{[a-zA-Z*]+\}", r"\\text\{[^{}]*\}", r"\\cite\[[^]]+\]"):
+        if [re.findall(pat, x) for x in a] != [re.findall(pat, x) for x in b]:
+            raise ValueError("Threshold decomposition predicate, environment or locator differs")
+    return source
+
+
 def constructive_tree_words(s):
     """0319. Map only the text of predicates, citation locators and diagram labels."""
     for en, zh in (
@@ -3077,6 +3122,80 @@ def constructive_tree_words(s):
             ("move outward", "向外移动"), ("length $", "长度 $"),
         ):
             s = s.replace(en, zh)
+    return s
+
+
+def selector_threshold_words(s):
+    """0321. Change predicate prose, citation locators and labels in the delay diagram."""
+    for en, zh in (
+        (r"\text{ is }p\text{-small}", r"\text{ 是 }p\text{-小的}"),
+        (r"H\text{ is a minimal member of }\F", r"H\text{ 是 }\F\text{ 的极小成员}"),
+        (r"\text{ is bad}", r"\text{ 是坏染色}"),
+        (r"\text{ bad}", r"\text{ 为坏染色}"),
+        (r"\text{right side of \eqref{sel:cover-cost}}",
+         r"\text{式~\eqref{sel:cover-cost} 的右端}"),
+        (r"\text{ for all }", r"\text{ 对所有 }"),
+        ("{color}", "{颜色}"),
+        ("{chosen move}", "{选定的移动}"),
+        ("{delay one level}", r"{推迟\;一级}"),
+        ("{inside $A_i$}", "{在 $A_i$ 内}"),
+        ("{outside $A_i$}", "{在 $A_i$ 外}"),
+    ):
+        s = s.replace(en, zh)
+    for en, zh in (
+        ("Conjecture~6.3", "猜想~6.3"),
+        ("Corollary~1.8", "推论~1.8"), ("Corollary~3.1", "推论~3.1"),
+        ("Corollary~3.5", "推论~3.5"),
+        ("Definitions~2.3 and~2.5, Proposition~2.6", "定义~2.3 和~2.5、命题~2.6"),
+        ("Definition~6.1", "定义~6.1"), ("Lemma~3.6", "引理~3.6"),
+        ("Section~2", "第~2 节"), ("Section~3.1", "第~3.1 节"), ("Section~6", "第~6 节"),
+        ("Theorem~1.2", "定理~1.2"), ("Theorem~10", "定理~10"), ("Theorem~3.4", "定理~3.4"),
+        ("arXiv version~1, Section~2", "arXiv 第~1 版第~2 节"),
+        ("arXiv version~1, Section~3", "arXiv 第~1 版第~3 节"),
+        ("arXiv version~1, Theorem~1.2", "arXiv 第~1 版定理~1.2"),
+    ):
+        s = s.replace(r"\cite[" + en + "]", r"\cite[" + zh + "]")
+    return s
+
+
+def selector_threshold_paper(name, src, tr):
+    a = thin_tree_paper(name, src, tr, selector_threshold_words)
+    if name == "figures/one-level-delay.tex":
+        if len(TIKZ.findall(src)) != 1 or tokens(a) != tokens(tr):
+            raise ValueError("Color move or one-level delay differs")
+    if name.startswith("sections/"):
+        for pattern in (r"\\Needspace\{[^{}]+\}", r"\\textit\{", r"\\operatorname\{Bad\}_2",
+                        r"\\text\{[^{}]*\\eqref\{[^{}]+\}[^{}]*\}"):
+            if re.findall(pattern, a) != re.findall(pattern, tr):
+                raise ValueError("Selector argument structure or predicate differs")
+    return a
+
+
+def discrete_convexity_words(s):
+    """0322. Coupling labels, predicates and locators only."""
+    for en, zh in (
+        (r"\text{ for all }", r"\text{ 对所有 }"),
+        (r"\text{ is }p\text{-small}", r"\text{ 是 }p\text{-小的}"),
+        (r"\text{ is }(p/C)\text{-small}", r"\text{ 是 }(p/C)\text{-小的}"),
+        (r"\text{distinct}", r"\text{两两不同}"),
+        ("{row 1}", "{第 1 行}"), ("{row 2}", "{第 2 行}"), ("{row 3}", "{第 3 行}"),
+        ("{probability}", "{概率}"),
+    ):
+        s = s.replace(en, zh)
+    for en, zh in (
+        ("Conjecture~2.1", "猜想~2.1"), ("Conjecture~7.1", "猜想~7.1"),
+        ("Corollaries~1.3--1.4", "推论~1.3--1.4"), ("Corollary~3.1", "推论~3.1"),
+        ("Corollary~3.5", "推论~3.5"), ("Corollary~3.5, footnote~3", "推论~3.5，脚注~3"),
+        ("Proposition~1.5 and Theorems~1.10--1.13", "命题~1.5 和定理~1.10--1.13"),
+        ("Sections~1.1 and~2", "第~1.1 节和第~2 节"),
+        ("Sections~2.2 and~4.1", "第~2.2 节和第~4.1 节"),
+        ("Sections~6 and~7", "第~6 节和第~7 节"),
+        ("Section~2", "第~2 节"), ("Section~2.2", "第~2.2 节"),
+        ("Section~4.1", "第~4.1 节"), ("Section~7", "第~7 节"), ("Section~8.4", "第~8.4 节"),
+        ("Theorem~1.1", "定理~1.1"), ("Theorem~1.2", "定理~1.2"),
+        ("Theorem~1.9", "定理~1.9"), ("Theorem~3.4", "定理~3.4"),
+    ):
+        s = s.replace(r"\cite[" + en + "]", r"\cite[" + zh + "]")
     return s
 
 
@@ -5122,6 +5241,23 @@ def compare(original, translated, *, pending=()):
                 a = fixed_ramsey_paper(name, a, b)
             except ValueError as exc:
                 errors.append([name, str(exc)])
+        if ({"sections/01_covering.tex", "sections/02_weights.tex", "figures/coupling.tex"} <= en
+                and name != "references.tex"):
+            try:
+                a = thin_tree_paper(name, a, b, discrete_convexity_words)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if ({"sections/selector.tex", "sections/rounding.tex", "figures/one-level-delay.tex"} <= en
+                and name != "references/bibliography.tex"):
+            try:
+                a = selector_threshold_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if name == "main.tex" and r"\label{eq:q-definition}" in a and r"\label{prop:transfer}" in a:
+            try:
+                a = graph_threshold_paper(a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if ({"sections/tree_geometry.tex", "sections/signing_interface.tex",
              "figures/metric_geometry.tex"} <= en and name != "main.bbl"):
             if name == "macros.tex":
@@ -5735,6 +5871,8 @@ def compare(original, translated, *, pending=()):
                 if len(titles) != 1 or not HAN.search(titles[0]):
                     errors.append([name, idx, "missing Chinese bibliography title"])
                 elif (name.endswith(".bbl") or name == "../references/references.tex"
+                      or (name == "references/bibliography.tex" and "sections/selector.tex" in en)
+                      or (name == "references.tex" and "figures/coupling.tex" in en and "sections/01_covering.tex" in en)
                       or ("figures/grade-coupling.tex" in en and name == "references.tex"
                           and r"\bibitem{Kane2011}" not in x)) and (
                         features(titles[0])["inline"] != features(x)["inline"]):
@@ -5760,7 +5898,9 @@ def compare(original, translated, *, pending=()):
                 # Skip only the options, not the nodes or any caption.
                 tikz_prose(x)):
                 errors.append([name, idx, "untranslated block"])
-            if any(not (label == tr == r"\name" and name == "figures/collective.tex"
+            if any(not (name == "figures/coupling.tex" and "sections/01_covering.tex" in en
+                        and label == tr and label in {r"\scriptsize 0", r"\scriptsize 1"})
+                   and not (label == tr == r"\name" and name == "figures/collective.tex"
                         and r"\foreach \j/\name in {1/顶层,4/中层,7/底层}" in x)
                    and not (label == tr == r"\lab" and r"\foreach \y/\lab in {2/{$R$},1/{$\sigma(R)$},0/{$\sigma(R)-R$}}" in x)
                    and re.search(r"[A-Za-z]{3}", re.sub(r"\\(?:quad|qquad|strut)\b", "", MATH.sub("", label))) and not HAN.search(tr)

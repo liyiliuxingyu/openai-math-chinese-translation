@@ -1868,6 +1868,118 @@ class Hypercube(unittest.TestCase):
             check("regime-table.tex", a, b.replace("&", ""))
 
 
+class DiscreteConvexity(unittest.TestCase):
+    @staticmethod
+    def check(a, b):
+        from structure import thin_tree_paper, discrete_convexity_words
+        thin_tree_paper("sample.tex", a, b, discrete_convexity_words)
+
+    def test_exceptional(self):
+        a = r"\[E_k=\{S:S\nsubseteq D\text{ for all }D\in\mathcal D\}.\]"
+        b = a.replace(" for all ", " 对所有 ")
+        self.check(a, b)
+        for x, y in (("所有", "某个"), ("nsubseteq", "subseteq"), ("E_k", "E_2")):
+            with self.assertRaises(ValueError):
+                self.check(a, b.replace(x, y))
+
+    def test_coupling(self):
+        a = (r"\begin{tikzpicture}\node at (-0.4,3) {row 1};\node at (1,2) {\scriptsize 0};"
+             r"\node at (0,-0.1) {$1-3p$};\end{tikzpicture}")
+        b = a.replace("row 1", "第 1 行")
+        self.check(a, b)
+        for x, y in (("1 行", "2 行"), ("-0.4", "0.4"), ("1-3p", "3p"), ("size 0", "size 1")):
+            with self.assertRaises(ValueError):
+                self.check(a, b.replace(x, y))
+
+    def test_distinct(self):
+        a = r"\[W_t=\sum_{e_1,\ldots,e_t\ \text{distinct}}\rho^{|e_1\cup\cdots\cup e_t|}.\]"
+        b = a.replace("distinct", "两两不同")
+        self.check(a, b)
+        for x, y in (("不同", "相同"), ("cup", "cap"), ("rho", "pi")):
+            with self.assertRaises(ValueError):
+                self.check(a, b.replace(x, y))
+
+    def test_locator(self):
+        a = r"See \cite[Corollary~3.5, footnote~3]{Park26}."
+        b = r"见文献~\cite[推论~3.5，脚注~3]{Park26}。"
+        self.check(a, b)
+        for x, y in (("脚注~3", "脚注~4"), ("3.5", "3.4"), ("Park", "Li")):
+            with self.assertRaises(ValueError):
+                self.check(a, b.replace(x, y))
+
+
+class SelectorThreshold(unittest.TestCase):
+    @staticmethod
+    def check(a, b, name="sections/selector.tex"):
+        from structure import selector_threshold_paper
+        selector_threshold_paper(name, a, b)
+
+    def test_probe_probability(self):
+        a = r"Then $\P(a\text{ is bad})\le 1/10$."
+        b = r"于是 $\P(a\text{ 是坏染色})\le 1/10$。"
+        self.check(a, b)
+        for x, y in (("坏", "好"), ("le", "ge"), ("10", "11")):
+            with self.assertRaises(ValueError):
+                self.check(a, b.replace(x, y))
+
+    def test_delay(self):
+        f = "figures/one-level-delay.tex"
+        a = (r"\begin{tikzpicture}\draw[->] (3,0) -- node[below]{delay one level} (4,0);"
+             r"\node at (2,1) {inside $A_i$};\end{tikzpicture}")
+        b = a.replace("delay one level", r"推迟\;一级").replace("inside $A_i$", "在 $A_i$ 内")
+        self.check(a, b, f)
+        for x, y in (("内", "外"), ("4,0", "2,0"), ("->", "<-"), ("一级", "两级")):
+            with self.assertRaises(ValueError):
+                self.check(a, b.replace(x, y), f)
+
+    def test_preprint(self):
+        a = r"See \cite[arXiv version~1, Theorem~1.2]{Pham2024}."
+        b = r"见文献~\cite[arXiv 第~1 版定理~1.2]{Pham2024}。"
+        self.check(a, b)
+        for x, y in (("第~1", "第~2"), ("1.2", "1.1"), ("2024", "2026")):
+            with self.assertRaises(ValueError):
+                self.check(a, b.replace(x, y))
+
+    def test_threshold(self):
+        a = r"\[q=\max\{p:\F\text{ is }p\text{-small}\}.\]"
+        b = r"\[q=\max\{p:\F\text{ 是 }p\text{-小的}\}.\]"
+        self.check(a, b)
+        for x, y in (("小", "大"), ("max", "min"), ("p:", "q:")):
+            with self.assertRaises(ValueError):
+                self.check(a, b.replace(x, y))
+
+
+class IntegralGraphThreshold(unittest.TestCase):
+    def check(self, en, zh, changes):
+        from structure import graph_threshold_paper
+        prefix = "\\begin{abstract}A\\end{abstract}\n\n\\section{T}\n\n\\begin{proof}\n"
+        suffix = "\n" + r"\end{proof}"
+        graph_threshold_paper(prefix + en + suffix, prefix + zh + suffix)
+        for before, after in changes:
+            self.assertIn(before, zh)
+            with self.assertRaises(ValueError):
+                graph_threshold_paper(prefix + en + suffix, prefix + zh.replace(before, after) + suffix)
+
+    def test_likelihood(self):
+        self.check(r"\[\Prob(Z\text{ does not satisfy }\calQ)<1/2\]",
+                   r"\[\Prob(Z\text{ 不满足 }\calQ)<1/2\]",
+                   [("不满足", "满足"), ("<", ">"), ("1/2", "1/3")])
+
+    def test_quantifier_and_copy(self):
+        self.check(r"\[G\text{ contains a copy of }J\text{ for every }D_1,\ldots,D_k\]",
+                   r"\[G\text{ 包含 }J\text{ 的一个副本}\text{ 对任意 }D_1,\ldots,D_k\]",
+                   [("任意", "某个"), ("J", "H"), ("副本", "诱导副本")])
+
+    def test_locator(self):
+        self.check(r"Use \cite[Claim~3.9 and Section~6]{AHPT26}.",
+                   r"见文献~\cite[断言~3.9 和第~6 节]{AHPT26}。",
+                   [("3.9", "3.8"), ("第~6", "第~8"), ("AHPT26", "PP24")])
+
+    def test_within_paragraph(self):
+        self.check("A $x$ and $y$.\n\nB $z$.", "有 $x$ 和 $y$。\n\n另有 $z$。",
+                   [("$x$ 和 $y$", "$y$ 和 $x$"), ("$y$。\n\n", "。\n\n$y$"), ("另有", r"\item")])
+
+
 class ConstructiveThinTree(unittest.TestCase):
     @staticmethod
     def check(a, b):
