@@ -1625,6 +1625,43 @@ class WeakPinnedDistances(unittest.TestCase):
                 check("sections/bounded.tex",a,b.replace(old,new))
 
 
+class UnitDistances(unittest.TestCase):
+    def test_incidence_types(self):
+        from structure import unit_paper as check
+        a = r"\begin{lemma}\label{inc:matching} $z$ \end{lemma} \Cref{inc:piece}"
+        check("sections/01-incidence.tex",a,a)
+        for old,new in (("lemma","theorem"), ("inc:piece","inc:matching"), ("z","y")):
+            with self.assertRaises(ValueError):
+                check("sections/01-incidence.tex",a,a.replace(old,new))
+
+    def test_strict_cross(self):
+        from structure import unit_paper as check
+        a = r"\[ R_y=\{(a',b'):\text{exactly one of }a'=a\text{ and }b'=b\text{ holds}\}. \]"
+        b = r"\[ R_y=\{(a',b'):\text{在 }a'=a\text{ 和 }b'=b\text{ 中恰有一式成立}\}. \]"
+        check("sections/03-heights.tex",a,b)
+        for old,new in (("恰有","至少有"), ("=b",r"\ne b"), ("a'=a","a'=b")):
+            with self.assertRaises(ValueError):
+                check("sections/03-heights.tex",a,b.replace(old,new))
+
+    def test_budgets(self):
+        from structure import unit_paper as check
+        a = r"\begin{tikzpicture}\node at (4.5,-1.1) {central window $J$};\end{tikzpicture}"
+        b = a.replace("central window","中央窗口")
+        check("figures/interval-budgets.tex",a,b)
+        for old,new in (("窗口","区间"), ("-1.1","1.1"), ("J","T")):
+            with self.assertRaises(ValueError):
+                check("figures/interval-budgets.tex",a,b.replace(old,new))
+
+    def test_locators(self):
+        from structure import unit_paper as check
+        a = r"\cite[Section~2, proof of Lemma~1]{Clarkson1987}"
+        b = r"\cite[第~2 节，引理~1 的证明]{Clarkson1987}"
+        check("sections/01-incidence.tex",a,b)
+        for old,new in (("引理","定理"), ("~1","~2"), ("证明","陈述")):
+            with self.assertRaises(ValueError):
+                check("sections/01-incidence.tex",a,b.replace(old,new))
+
+
 class HigherDistances(unittest.TestCase):
     def test_motion_bound(self):
         from structure import hd_paper as check

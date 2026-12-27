@@ -2336,6 +2336,63 @@ def pin_paper(name, src, tr):
     return source
 
 
+def unit_words(s):
+    """0310. Pin each mathematical qualifier, locator, and bit-diagram legend."""
+    words = {
+        " a center state": " 为中心状态", " and ": " 和 ", " archimedean": " 为阿基米德素位",
+        " exceptional": " 为例外点", " for every ": " 对每个 ", " holds": " 中恰有一式成立",
+        " is": " 为", " is bad": " 为坏的", " is inconsistent": " 不相容",
+        " is inconsistent at ": " 不相容于层 ", " nonarchimedean": " 为非阿基米德素位",
+        " or ": " 或 ", "at a common level": "在常见层上", "at a damaged level": "在受损层上",
+        "at a good rare level": "在良好稀有层上", "bad edge": "坏边", "base": "基部",
+        "common contribution to ": "常见层所贡献的 ", "exactly one of ": "在 ",
+        "good rare": "良好稀有层", "or": "或", "otherwise": "其他情形", "score": "得分",
+        "tuples at which the test vanishes": "使检验式为零的元组", "when ": "当 ", "and": "和",
+    }
+    def qualifier(m):
+        return m[1] + words.get(m[2], m[2]) + "}"
+    s = re.sub(r"(\\(?:text|hbox)\{)([^{}]+)\}", qualifier, s)
+
+    def locator(m):
+        t = re.sub(r"Sections?~([0-9.\-]+)", r"第~\1 节", m[1])
+        for en, zh in (("proof of Lemma~1", "引理~1 的证明"), ("Theorems", "定理"),
+                       ("Theorem", "定理"), ("Lemmas", "引理"), ("Lemma", "引理"),
+                       ("Proposition", "命题"), ("Remark", "注"), ("Conjecture", "猜想"),
+                       (", ", "，"), (" and~", " 和~"), (" and ", " 和")):
+            t = t.replace(en, zh)
+        return r"\cite[" + t + "]"
+    s = re.sub(r"\\cite\[([^]]+)\]", locator, s)
+    if r"\begin{tikzpicture}" in s:
+        s = s.replace("different bits", "比特不同").replace("central window $J$", "中央窗口 $J$")
+    return s
+
+
+def unit_paper(name, src, tr):
+    """0310. Preserve source environments even where the supplied PDF says Theorem."""
+    from limit_cycles import events
+    a = source = unit_words(src)
+    b = tr
+    if name == "main.tex":
+        def abstract(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+        a, b = abstract(a), abstract(b)
+    if [tokens(x) for x in TIKZ.findall(a)] != [tokens(x) for x in TIKZ.findall(b)]:
+        raise ValueError("unit distance diagram differs")
+    first, second = paragraphs(a), paragraphs(b)
+    if [events(t) for t in first] != [events(t) for t in second]:
+        raise ValueError("unit distance formula or reference sequence differs")
+    for mark in (r"\item", r"\emph{", r"\caption{", r"\paragraph{", r"\footnote{",
+                 r"\section{", r"\subsection{", r"\noindent", r"\textbf{"):
+        if [t.count(mark) for t in first] != [t.count(mark) for t in second]:
+            raise ValueError("unit distance prose structure differs")
+    for pat in (r"\\(?:text|hbox)\{[^{}]*\}", r"\\input\{[^{}]*\}", r"\\cite\[[^]]+\]",
+                r"\\(?:begin|end)\{(?:lemma|proposition|theorem|corollary|proof)\}",
+                r"\\Cref\{[^{}]*\}"):
+        if [re.findall(pat,t) for t in first] != [re.findall(pat,t) for t in second]:
+            raise ValueError("unit distance predicate, environment or input differs")
+    return source
+
+
 def hd_words(s):
     """0308. Bind Chinese predicates, citation locators, and diagram annotations."""
     words = {
@@ -4182,6 +4239,12 @@ def compare(original, translated, *, pending=()):
                 and (name == "main.tex" or name.startswith(("sections/", "figures/")))):
             try:
                 a = pin_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if ({"sections/01-incidence.tex", "sections/07-algebra.tex", "figures/strict-crosses.tex"} <= en
+                and (name == "main.tex" or name.startswith(("sections/", "figures/")))):
+            try:
+                a = unit_paper(name, a, b)
             except ValueError as exc:
                 errors.append([name, str(exc)])
         if ({"sections/sparse-cones.tex", "sections/secants.tex", "figures/motion-partition.tex"} <= en

@@ -1,0 +1,339 @@
+\section{层的分解与差的总量界}
+\label{sec:budgets}
+
+现在使用$S\to\infty$，这由\Cref{ht:bounded}保证。
+我们从满足扩张估计的关联图、阈值比特$Y_e(v,s)=\mathbf1_{\{n_e(v)>s\}}$和坐标状态$y_x=(A_x,B_{1,x})$出发，
+后者见\Cref{ht:states}。回忆一下，一条边相容是指其两端只有$A$标号匹配且比特为$1$，
+或者只有$B_1$标号匹配且比特为$0$。不相容的概率$m(v,s)$满足$\int m=O(1)$。
+本节的目的是比较在一个点或一个中心处抽取的两条边。乘积公式将给出得分积分的一个很小的上界，
+而下界将记录偏离占优势的坐标标号的例外情况。给定一个短历史列表，对以点为顶点的星形取条件分布后，这些界仍然成立。
+
+所有层积分都使用\Cref{sec:levels}中的加权测度。
+特别地，$f=\min(\Prob_E(Y=0),\Prob_E(Y=1))$且$S=\int f$。
+记$d_{P,\min}=\min_{p\in P}d(p)$和$d_{Q,\min}=\min_{q\in Q}d(q)$。
+
+\subsection{参数、稀有层和历史}
+
+须选取参数使得即使进行若干次抽样，预测误差也很小，同时相对于点的度数而言，可能的历史个数也很小。
+
+\begin{lemma}[参数的选取]
+\label{bud:parameters}
+存在整数$K,L,k\to\infty$，使得
+\begin{align}
+ K\log L&=o(\log t),& D/K&=o(1),\label{bud:KL}\\
+ kK\log L&=o(\log t),&
+ k^{20}\left((D/K)^{1/4}+L^{-1}+S^{-1}+d_{Q,\min}^{-1}\right)&=o(1).
+ \label{bud:hierarchy}
+\end{align}
+置$\epsilon=k^{-1/16}$和$e_t=(D/K)^{1/4}+L^{-1}$。
+则$k^3/S=o(1)$、$k^{3+1/16}e_t=o(1)$且$k=t^{o(1)}$。
+\end{lemma}
+
+\begin{proof}
+由关联估计得到$D=o(\log t)$和$d_{Q,\min}\to\infty$。例如，
+先取$K=\lceil\sqrt{(D+1)\log t}\rceil$，
+再选取$L\to\infty$使得$\log L\sim\sqrt{\log t/K}$。
+这些选取给出式~\eqref{bud:KL}。
+比值$K\log L/\log t$和式~\eqref{bud:hierarchy}中圆括号内的表达式均趋于零。
+选取趋于无穷充分缓慢的$k\to\infty$就得到式~\eqref{bud:hierarchy}。所述的各个推论直接可得。
+特别地，$k=o(\log t)$，因为$K\log L\to\infty$。
+\end{proof}
+
+将常见层、受损层和良好稀有层分别定义为
+\[
+ \mathcal C=\{f\ge\epsilon\},\qquad
+ \mathcal B=\{f<\epsilon,\ m>1/k\},\qquad
+ \mathcal G=\{f<\epsilon,\ m\le1/k\}.
+\]
+前两类的宽度满足
+\begin{equation}\label{bud:widths}
+ W_c:=\int\mathbf1_{\mathcal C}\le S/\epsilon,
+ \qquad W_b:=\int\mathbf1_{\mathcal B}\le k\int m=O(k)=o(S).
+\end{equation}
+在每个素位处，$\mathcal C$是一个可能为空或长度为零的区间，因为函数$s\mapsto\Prob_E(n_e(v)>s)$单调不增。
+
+在一个良好稀有层上，令$r\in\{0,1\}$为少数比特，当$t$充分大时它是唯一的。
+在每条比特为多数比特的相容边上，$B_1$标号在$r=1$时匹配，而$A$标号在$r=0$时匹配。因此，
+这个坐标的不匹配概率至多为$f+m$。由\Cref{inc:matching}知，这个坐标有一个标号$\ell$，
+使得两个边缘分布下的例外概率之和为$O(f+m)$。以可测的方式固定一个这样的标号，
+并令$I_x(v,s)$为$x$的相关坐标与$\ell$不同这一事件的示性函数。记
+\[
+ h_P(v,s)=\E_\mu I_p(v,s),\quad
+ h_Q(v,s)=\E_\kappa I_q(v,s),\quad
+ H_x^*=\int_{\mathcal G} I_x(v,s).
+\]
+这里和下文中，$I_x$只在$\mathcal G$上使用。固定有限顶点集的次序就可以确定标号的所有选取，所以可测性不造成额外限制。
+
+\begin{lemma}[例外质量与同时出现的例外]
+\label{bud:rare-moments}
+在$\mathcal G$上一致地有
+\begin{equation}\label{bud:exception-comparison}
+ h_P+h_Q\le C(f+m)=o(1),\qquad f\le h_P+h_Q+m.
+\end{equation}
+从而
+\begin{equation}\label{bud:first-moments}
+ \E_\mu H_p^*+\E_\kappa H_q^*=O(S).
+\end{equation}
+此外，若$(p,q,r)$服从通常的楔形分布，则
+\begin{equation}\label{bud:joint-exceptions}
+ \int_{\mathcal G}\Prob_E(I_p=I_q=1)=o(S),\qquad
+ \int_{\mathcal G}\Prob(I_p=I_r=1)=o(S).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+第一个不等式刚刚证明，其右端一致地为$O(\epsilon+1/k)=o(1)$。若两个端点都带有占优势的标号，
+相容边必有多数比特。因此，每条带少数比特的边要么有一个例外端点，要么不相容，这就证明了第二个不等式。
+取积分并利用$\int m=O(1)$便证明了式~\eqref{bud:first-moments}，因为$S\to\infty$。
+
+对于同时出现的误差，应用\Cref{inc:rare}，
+取一致的边缘分布界$a_t=C(\epsilon+k^{-1})\to0$，
+该界来自式~\eqref{bud:exception-comparison}。
+其中关于边的估计给出$\Prob_E(I_p=I_q=1)=o(1)(h_P+h_Q)$，
+关于通常楔形的估计给出$\Prob(I_p=I_r=1)=o(1)h_P$。这正是这里所用的边分布和楔形分布。
+两个乘子对$\mathcal G$中的所有层都是一致的，因而可提到积分号外。
+于是由式~\eqref{bud:first-moments}得到式~\eqref{bud:joint-exceptions}。
+\end{proof}
+
+接下来只对常见层应用预测方法。当$W_c>0$时，从其归一化的测度中抽取一个新层并使用\Cref{pred:cross}。
+真实状态不满足严格十字关系的每一种情形都来自不相容边。我们得到一个固定的历史映射$H$，满足$|H(P)|\le L^{2K}$，
+并且用$\nu_h$表示在新层上，边缘分布为$\mu$的点在给定历史$h$的条件下的真实状态分布，就有
+\begin{equation}\label{bud:prediction-error}
+ k^3\int_{\mathcal C}\E_E[1-\nu_{H(p)}(R_{y_q})]=o(S).
+\end{equation}
+事实上，乘上$k^3$之前的积分至多为$\int_{\mathcal C}m+O(W_c e_t)$，
+此时可用\Cref{bud:parameters}和式~\eqref{bud:widths}。若$W_c=0$，则取空历史，
+断言自然成立。
+
+对每个中心$q$，一个\emph{模板}是一个有序列表$\theta=(h_1,\ldots,h_k)$，
+它通过独立抽取$k$个邻点并记录其历史得到，这些邻点都从$q$的邻点中抽取。
+令$a(q,\theta)=\Prob(\theta\mid q)$。可能的模板个数$M$满足
+\begin{equation}\label{bud:template-count}
+ M\le L^{2Kk}=t^{o(1)}.
+\end{equation}
+历史映射已经固定。因此$a(q,\theta)$不用到新抽取的层。在联合分布
+\begin{equation}\label{bud:joint-law}
+ \omega(p,q,\theta)=\frac{\mathbf1_{\{(p,q)\in E\}}}{|E|}
+                         a(q,\theta),
+\end{equation}
+下，点$p$与模板在给定$q$的条件下相互独立。
+
+\subsection{三种固定的成对抽样实验}
+
+我们用三种方式抽取一个基部和对侧的两个端点。 \begin{enumerate}[label=(\roman*)]
+\item 在实验$Q$中，
+抽取$q\sim\kappa$，再独立地抽取$p,r$，所用分布为给定$q$的条件边分布。
+\item 在实验$P$中，
+抽取$p\sim\mu$，再独立地抽取$q,q'$，所用分布为给定$p$的条件边分布。
+\item 在实验$P\theta$中，
+抽取$(p,\theta)$，所用分布为$\omega$下的相应边缘分布，再独立地抽取$q,q'$，
+所用分布为$\omega(q\mid p,\theta)$。
+\end{enumerate}
+只使用质量为正的基部。每个实验中，用$x$表示基部顶点，$y_1,y_2$表示其对侧的端点，$Y_1,Y_2$表示相应的边比特。
+第三个实验的基部还包括$\theta$。在一个层上，令$\rho=\Prob(Y_1=1\mid\text{基部})$，
+其中采用所指明的完整分布。这些分布对所有层都固定不变。定义
+\begin{equation}\label{bud:variations}
+ C_i=\int_{\mathcal C}\E_{\mathrm{base}}[2\rho(1-\rho)],
+ \qquad i\in\{Q,P,P\theta\}.
+\end{equation}
+
+\begin{lemma}[边缘分布与对角点对]
+\label{bud:pair-laws}
+每个实验中的每一个边位置，在对基部取平均后，都服从$E$上原来的均匀分布。对每个$p\in P$，
+事件$q=q'$在实验$P\theta$中的条件概率，按$\theta$在给定$p$下的条件分布取平均后，至多为$M/d(p)$。
+\end{lemma}
+
+\begin{proof}
+对通常的星形，第一个断言是显然的。对第三个实验，
+关于$(p,q)$的边缘分布（见式~\eqref{bud:joint-law}）就是边分布，
+因为$\sum_\theta a(q,\theta)=1$。按条件分布抽取一个位置的边保持这个边缘分布不变。更明确地说，
+一个具有正概率$w_\theta=\sum_{p,q}\omega(p,q,\theta)$的切片具有单边分布$\omega(p,q,\theta)/w_\theta$，
+取平均时必须使用权重$w_\theta$。也可以在$Q$型基部处独立地附加一个模板。给定$(q,\theta)$，
+与它相邻的两个点仍然服从原来的分布，而在每个切片中其单个位置的分布都与$P\theta$实验的相同。
+
+固定$p$，置$a_p(\theta)=\Prob(\theta\mid p)$。当$a_p(\theta)>0$时，
+\[
+ \omega(q\mid p,\theta)
+ =\frac{\mathbf1_{\{(p,q)\in E\}}a(q,\theta)}{d(p)a_p(\theta)}
+ \le\frac1{d(p)a_p(\theta)}.
+\]
+其碰撞概率至多为最大的原子质量。乘以$a_p(\theta)$并对至多$M$个具有正质量的模板求和，就得到所断言的关于$p$逐点成立的界。
+\end{proof}
+
+现在定义得分，奖励对侧端点的匹配，并对比特不同扣分。若$Y_1=Y_2=1$，就令$N$为$B_1$标号匹配这一事件，
+这里考察的端点是$y_1,y_2$。若$Y_1=Y_2=0$，则改用$N$表示它们的$A$标号匹配。比特不同时，规定$N$不发生。
+因此，$N$涉及的坐标是具有这一比特的相容边不与其基部共享的那个坐标。对于参数为$\rho$的独立比特，
+相等的概率为$\rho^2+(1-\rho)^2$，不同的概率为$2\rho(1-\rho)$。除$\rho=1/2$外，
+前者更大。因此，当比特相等必然导致$N$时，在接近平衡时令奖励略大于一，在其余情形令奖励略小于一，就可使得分的期望为正。
+远离平衡时的减少也为下文积分上界中的增加留出了余地。\Cref{sec:common}将指出在哪些构型中比特相等必然导致所要求的匹配。
+置
+\[
+ \delta=\frac1{100},\qquad \lambda=\frac{\delta^2}{2},\qquad
+ c(\rho)=
+ \begin{cases}
+ 1+\lambda,&|\rho-\tfrac12|\le\delta,\\
+ 1-\lambda,&|\rho-\tfrac12|>\delta.
+ \end{cases}
+\]
+标量$\lambda$是一个得分系数，与后面引入的边比值$\lambda_{pr}$无关。在良好稀有层上用$r$表示少数比特。得分为
+\[
+ \text{得分}=
+ \begin{cases}
+ 2I_x\mathbf1_{\{Y_1=Y_2=r,\,N\}},&\text{在良好稀有层上},\\
+ c(\rho)\mathbf1_{\{Y_1=Y_2,\,N\}},&\text{在常见层上},\\
+ 0,&\text{在受损层上}
+ \end{cases}
+ -\mathbf1_{\{Y_1\ne Y_2\}}.
+\]
+用$D_i$表示实验中这一得分的期望在所有层上的积分，其中实验编号为$i$。
+
+下面的估计给出得分界所依据的逐素位论证。它精确地指出，使用系数$1+\lambda$所得到的量在什么条件下会超过可用的区间长度。
+
+\begin{lemma}[两个区间与一个中央窗口]
+\label{bud:intervals}
+设$b\le b'$、$T\ge0$，并设$J$是长度有限的区间，端点可任取包含或不包含。
+置$I_-=[b-T,b]$、$I_+=[b',b'+T]$和$a=|J\cap I_-|+|J\cap I_+|$，
+其中$|\cdot|$表示长度。对$0<\lambda<1$，有
+\begin{equation}\label{bud:central-envelope}
+ \big[(1-\lambda)2T+2\lambda a-2T\big]_+
+ \le\lambda|J|\,
+       \mathbf1_{\{b,b'\in\operatorname{int}J\}}.
+\end{equation}
+若$X$在$\R$上服从任意概率律，且$|\Prob(X>s)-1/2|\le\delta$在整个$J$上成立，则
+\begin{equation}\label{bud:interior-mass}
+ \Prob(X\in\operatorname{int}J)\le2\delta.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+式~\eqref{bud:central-envelope}的左端为$[2\lambda(a-T)]_+$。
+由于两个交集的长度各自都至多为$T$，要使左端为正，两个交集的长度就都必须为正。由于$J$是一个区间，故$b,b'$都在其内部，
+即使$b=b'$也是如此。又有$a\le2T$和$a\le|J|$，因为$I_-$与$I_+$的内部不交。
+因此$2(a-T)\le a\le|J|$。对式~\eqref{bud:interior-mass}，在区间内部取$u<v$。则
+\[
+ \Prob(u<X\le v)=\Prob(X>u)-\Prob(X>v)\le2\delta.
+\]
+用这样的区间穷竭其内部就证明了断言。内部为空的情形是显然的。这个证明对$J$的任一端点处是否有原子均未作假设。
+\end{proof}
+
+\Cref{fig:budget-intervals}说明，为什么\Cref{bud:intervals}中若有正的超额，
+两个阈值就必须都在中央窗口内部。
+
+\begin{figure}[htbp]
+\centering
+\input{figures/interval-budgets.tex}
+ \caption{区间$I_-=[b-T,b]$与$I_+=[b',b'+T]$分列在比特不同的区间两侧，
+其中$b\le b'$、$T\ge0$。中央窗口$J$（见\Cref{bud:intervals}）只有在与两侧区间重叠的总长度超过$T$时才产生超额，
+此时两个阈值都严格位于$J$内部。}
+\label{fig:budget-intervals}
+\end{figure}
+
+\begin{proposition}[得分上界]
+\label{bud:upper}
+对每一个$i\in\{Q,P,P\theta\}$，有
+\begin{equation}\label{bud:upper-equation}
+ D_i\le o(S)+10\delta^2\lambda C_i.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+先固定一个基部和对侧两个不同的端点，用$d,d'$表示与它们关联的边的增量。不同的实端点有不同的$z$坐标，故$d\ne d'$。在素位$v$处令
+\[
+ b=\min(n_e(v),n_{e'}(v)),\quad b'=\max(n_e(v),n_{e'}(v)),\quad
+ u=-\log|d-d'|_v,\quad \alpha=u-b.
+\]
+对侧两端点的两个坐标差分别为$d-d'$和$1/d-1/d'$，至多差一个符号。因此
+\begin{equation}\label{bud:place-identity}
+ -\log|(d-d')(1/d-1/d')|_v=2\alpha-(b'-b).
+\end{equation}
+所有阈值都在选定的层区间内，因而在该素位处，因比特不同而扣除的分值的积分恰为$b'-b$。
+
+在阿基米德项处令$c_v=\log2$，在其他情形令$c_v=0$。三角不等式给出$\alpha\ge-c_v$，
+从而$T_v:=\alpha+c_v\ge0$。在无穷素位处，
+网格标号相同就能以网格尺度的$\sqrt2$倍作为相应坐标差的绝对值的上界。在有限素位处，标号匹配则以尺度本身为界。
+若两个比特都是$1$，要有正得分项必须有$s<b$且$B_1$标号匹配，由此得到
+\[
+ s\ge b'-\alpha-c_v\ge b-T_v.
+\]
+若两个比特都是$0$，类似地，由$A$标号匹配得到$s\ge b'$且$s\le b+\alpha+c_v\le b'+T_v$。
+因此，所有正得分项都落在下列区间之内
+\begin{equation}\label{bud:positive-intervals}
+ I_-=[b-T_v,b],\qquad I_+=[b',b'+T_v].
+\end{equation}
+即使这些区间有一部分落在所选的层区间之外，将范围扩大到这些完整区间也是允许的。
+
+假设在少数比特为$1$、阈值为$s_0$处计入了一个稀有层上的正得分项。
+则$s_0<b$且$\Prob_E(n_e(v)>s_0)<\epsilon$。由单调性，
+每个常见层以及每个少数比特为$0$的层都在$s_0$下方，均不可能在$I_+$中产生正得分项。由定义，
+少数比特为$1$的所有正得分项都落在$I_-$内。少数比特为$0$的稀有层上有正得分项的情形与此对称。因此，
+若计入了任何稀有层上的正得分项，则所有正得分项都在同一侧，其系数至多为$2$，其积分总和至多为$2T_v$。
+
+否则，只剩下常见层上的正得分项。对这个固定的基部置
+\[
+ J_v=\{s:(v,s)\in\mathcal C,\ |\rho(v,s)-1/2|\le\delta\}.
+\]
+这是一个区间，因为条件边分布在各层之间保持不变，两个限制各自给出的都是区间。
+将系数$1-\lambda$延拓到式~\eqref{bud:positive-intervals}中的两个完整区间上，
+并将它增加$2\lambda$，增加的范围为$J_v$。由\Cref{bud:intervals}可知，
+超出$2T_v$的部分至多为
+\[
+ \lambda|J_v|\,
+ \mathbf1_{\{n_e(v),n_{e'}(v)\in\operatorname{int}J_v\}}.
+\]
+在稀有层有正得分项的情形下，也可用这个表达式作超额的上界，尽管此时无须计入超额。
+将其与扣分项及式~\eqref{bud:place-identity}结合，再对素位求和，
+利用固定非零元$(d-d')(1/d-1/d')$的乘积公式就能消去对数项。
+所允许的附加量为$2\sum_v^*c_v=2\log2$。层宽度为零的素位也可计入此和，因为其正得分项和扣分项均为零，
+同一上界依旧成立。
+
+现在按固定基部下的独立成对抽样分布对这个界取平均，只计端点不同的点对。仅在非负的超额项中去掉这一限制，
+由式~\eqref{bud:interior-mass}得到其期望至多为$4\delta^2\lambda|J_v|$。
+边界处的原子不计入，具有相同阈值的不同增量对这一论证也不构成例外。
+在$J_v$上，$2\rho(1-\rho)\ge2(1/4-\delta^2)$。因此，
+对基部和素位取平均就得到端点不同的点对的贡献至多为
+\[
+ O(1)+\frac{4\delta^2\lambda}{2(1/4-\delta^2)}C_i
+ \le O(1)+10\delta^2\lambda C_i.
+\]
+
+还须估计两个端点相同的情形，先前没有在这种情形下使用乘积公式。其正得分项至多为$2(W_c+H_x^*)$，这里基部顶点为$x$，
+而负得分项为零。通常的碰撞概率为$1/d(q)$和$1/d(p)$。
+对带模板的星形，\Cref{bud:pair-laws}给出上界$M/d(p)$，该界关于$p$逐点成立。因此，
+这几种情形的总贡献分别至多为
+\[
+ \frac{2}{d_{Q,\min}}(W_c+\E_\kappa H_q^*),\quad
+ \frac{2}{d_{P,\min}}(W_c+\E_\mu H_p^*),\quad
+ \frac{2M}{d_{P,\min}}(W_c+\E_\mu H_p^*).
+\]
+每一项都是$o(S)$，这由\Cref{bud:parameters,bud:rare-moments}、式~\eqref{bud:template-count}和$d_{P,\min}=t^{1+o(a)}$可知。
+特别地，乘以无界的$H_p^*$时只需用到它的一阶矩，因为碰撞概率的估计对每个$p$都成立。最后，$O(1)=o(S)$。
+\end{proof}
+
+上界不受星形的顶点是点还是中心的影响。下一个下界则区分这种取向。把一个以点为顶点的星形的得分与一个以中心为顶点的星形的得分相加时，
+下界中的两个主项会抵消。
+
+\begin{proposition}[稀有层上的得分下界]
+\label{bud:rare-lower}
+对三种成对抽样实验中的每一种，令$x$为其星形的顶点，$y$为对侧的一个端点。其得分在$\mathcal C$之外的积分至少为
+\begin{equation}\label{bud:rare-lower-equation}
+ 2\E H_x^*-2\E H_y^*-o(S),
+\end{equation}
+其中两个期望都使用原边分布在相应一侧的边缘分布。特别地，
+上述下界为$2\E_\kappa H_q^*-2\E_\mu H_p^*-o(S)$，这是对$Q$实验而言的，
+而$P$和$P\theta$实验的主项都是它的相反数。
+\end{proposition}
+
+\begin{proof}
+在一个良好稀有层上，用第$j$个位置的不相容示性函数$M_j$记录不相容性。若$I_x=1$，另两个端点都正常且两条边都相容，
+那么这两个端点在占优势的标号所对应的坐标上标号相同，却与基部的标号不同。因此，两个比特都必为少数比特，
+且所要求的、不与基部共享的坐标标号相匹配。所以，正得分项至少为
+\[
+ 2I_x-2I_x I_{y_1}-2I_x I_{y_2}-2M_1-2M_2.
+\]
+若对侧两个端点都正常且两条边都相容，不论基部是否例外，两条边的比特都相同。因此，
+所扣分值至多为$I_{y_1}+I_{y_2}+M_1+M_2$。对这两个逐点界取平均。
+由\Cref{bud:pair-laws}可知，即使有模板，每个位置上的边的边缘分布也仍是原来的边分布。
+联合项$I_xI_{y_j}$的积分为$o(S)$，这是由式~\eqref{bud:joint-exceptions}得到的，
+而不相容示性函数的积分为$O(1)$。这就给出了式~\eqref{bud:rare-lower-equation}在$\mathcal G$上的结论。
+在$\mathcal B$上没有正得分项，负得分项至少为$-1$，由此产生的总损失为$W_b=o(S)$。
+\end{proof}

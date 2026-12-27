@@ -1,0 +1,310 @@
+\section{由短历史作预测}
+\label{sec:prediction}
+
+化归到关联问题后，得到点与中心组成的有序对上的一个概率律。按此律抽取一个随机楔形时，
+其两端点的互信息为\(D=o(\log t)\)。我们现在将这一信息量的界转化为由点检验的短历史给出的预测。预测只使用点的历史，
+衡量其准确度的检验则可以依赖于中心。我们先对任意有限概率律证明这一结论，然后给出坐标量化和坐标相等性所需的两种形式。
+
+证明中对相继各次检验所贡献的信息量求和。由于其和至多为\(D\)，在历史足够长时，
+平均而言余下检验引入的新依赖很少。Ahlswede 的挤压法中也有相关的论证，
+其所给定的条件序列很短~\cite[第~4 节，引理~3]{Ahlswede1982}。
+这里还须将每个端点与它自身的后验分布作比较，并且使下一次检验独立于所选的历史。
+
+\subsection{概率律与熵的比较}
+
+设\(P,Q\)为有限非空集，\(\omega(p,q)\)为\(P\times Q\)上的概率质量函数，
+其边缘分布为\(\mu\)和\(\kappa\)。删去边缘质量为零的原子。记
+\[
+ \omega(p\mid q)=\frac{\omega(p,q)}{\kappa(q)},
+ \qquad
+ \omega(q\mid p)=\frac{\omega(p,q)}{\mu(p)}.
+\]
+相应的楔形分布及其在点对上的边缘分布为
+\begin{equation}\label{pred:wedge-law}
+ \Omega(p,q,r)=\kappa(q)\omega(p\mid q)\omega(r\mid q),
+ \qquad
+ \pi(p,r)=\sum_{q\in Q}\Omega(p,q,r).
+\end{equation}
+分布\(\pi\)的两个边缘分布均为\(\mu\)。相对熵在式~\eqref{inc:relative-entropy}中定义。
+对有限概率律\(a,b\)，置
+\[
+ \TV(a,b)=\frac12\sum_x\abs{a(x)-b(x)}.
+\]
+论证中可利用的信息量为
+\begin{equation}\label{pred:information}
+ D=\KL(\pi\Vert\mu\otimes\mu).
+\end{equation}
+它是有限的，因为\(\pi(p,r)>0\)蕴含\(\mu(p)\mu(r)>0\)。
+
+我们用到相对熵的标准链式法则~\cite[定理~2.5.3]{CoverThomas2006}，即
+\begin{equation}\label{pred:chain-rule}
+ \KL(a_{XY}\Vert b_{XY})
+ =\KL(a_X\Vert b_X)
+   +\sum_x a_X(x)\KL(a_{Y\mid x}\Vert b_{Y\mid x}).
+\end{equation}
+由非负性和链式法则可知，施行确定性映射不会增加相对熵。只需在结果中附上该映射的值，然后舍去非负的条件项。
+我们还用到 Pinsker 不等式~\cite[引理~11.6.1]{CoverThomas2006}，
+在采用自然对数的约定下，它的形式为
+\begin{equation}\label{pred:pinsker}
+ 2\TV(a,b)^2\le\KL(a\Vert b).
+\end{equation}
+最后，总变差按下式控制有界函数的期望
+\begin{equation}\label{pred:tv-expectation}
+ \abs{\E_a F-\E_b F}\le2\norm{F}_{\infty}\TV(a,b).
+\end{equation}
+
+检验\(T\)是某一概率空间中的一个随机元素，独立于\((p,q,r)\)，它指定一个编码映射\(c_T:P\to[M]\)，
+其中\([M]=\{1,\ldots,M\}\)。检验空间可以是无限的，下文所有的映射和被积函数都假定是可测的。
+我们只用到编码的有限概率律。本节的向量范数和内积均为欧氏范数和内积。对固定的历史映射\(H:P\to\mathcal H\)，置
+\begin{equation}\label{pred:posterior-point}
+ \mu_h(x)=\frac{\mu(x)\mathbf1_{\{H(x)=h\}}}{\mu(H=h)}
+ \quad\text{当 }\mu(H=h)>0.
+\end{equation}
+它在质量为零的历史上的取值无关紧要。
+
+\begin{lemma}[预测方法]
+\label{pred:device}
+设\(\omega,\pi,D\)如式~\eqref{pred:wedge-law}至\eqref{pred:information}中所定义，\(K,M\ge1\)为整数，\(T_1,\ldots,T_K\)是与\(T\)同分布的相互独立的检验。
+除\(c_T\)以外，每项检验还指定一个特征映射\(f_T:[M]\to\R^d\)和一个系数映射\(g_T:Q\to\R^d\)，
+其中维数为整数\(d\ge1\)，且有常数\(B,B'\ge0\)，使得
+\[
+ \norm{f_T(c)}\le B,\qquad \norm{g_T(q)}\le B'
+\]
+对所有编码、中心和检验都成立。从所有指标中均匀选取\(J\)，指标集为\([K]\)，并使之独立于所有检验。只保留严格前缀
+\[
+ H(p)=(c_{T_1}(p),\ldots,c_{T_{J-1}}(p)).
+\]
+在给定\(J,T_1,\ldots,T_{J-1}\)的条件下，令\(T\)为一项新检验，并定义
+\[
+ m_{T,h}=\sum_{x\in P}\mu_h(x)f_T(c_T(x)).
+\]
+则
+\begin{equation}\label{pred:device-bound}
+ \E_{J,T_1,\ldots,T_{J-1},T}
+ \left|\E_{(p,q)\sim\omega}
+ \ip{f_T(c_T(p))-m_{T,H(p)}}{g_T(q)}\right|
+ \le4BB'\left(\frac DK\right)^{1/4}.
+\end{equation}
+对历史映射的每一个实现，它至多有\(M^{K-1}\)个值。特别地，可在抽取新检验之前固定一个历史，
+使得它在式~\eqref{pred:device-bound}中的平均绝对偏差至多为右端的值。
+\end{lemma}
+
+\begin{proof}
+先固定全部\(K\)次检验。将它们的完整记录映射分别作用于点对\((p,r)\)的两个坐标。记录的实际分布是\(\pi\)的像，
+而参照分布是\(\mu\otimes\mu\)的像。由数据处理不等式，它们的相对熵以\(D\)为界。对\(j\in[K]\)，
+用\(H_j\)表示严格在第\(j\)步之前的记录。在给定前缀\((h,h')\)的条件下，下一对编码的参照分布恰为
+\[
+ b_{j,h,h'}=
+ (c_{T_j})_*\mu_h\ \otimes\ (c_{T_j})_*\mu_{h'}.
+\]
+这里\(\mu_h\)是用\(H_j\)构造的。用\(a_{j,h,h'}\)表示下一对编码的实际条件分布。
+实际概率为正的所有前缀对的参照概率也都为正。因此，反复应用式~\eqref{pred:chain-rule}得到
+\begin{equation}\label{pred:conditional-kl}
+ \sum_{j=1}^K
+ \E_{(p,r)\sim\pi}
+ \KL\bigl(a_{j,H_j(p),H_j(r)}\Vert
+          b_{j,H_j(p),H_j(r)}\bigr)\le D.
+\end{equation}
+于是，由式~\eqref{pred:pinsker}和柯西–施瓦茨不等式可得
+\begin{equation}\label{pred:conditional-tv}
+ \frac1K\sum_{j=1}^K
+ \E_{(p,r)\sim\pi}
+ \TV\bigl(a_{j,H_j(p),H_j(r)},b_{j,H_j(p),H_j(r)}\bigr)
+ \le\sqrt{\frac{D}{2K}}.
+\end{equation}
+
+对这个固定的检验序列和第\(j\)步，减去对应于每个点自身的前缀的预测值，令
+\[
+ U_j(p)=f_{T_j}(c_{T_j}(p))-
+            \sum_x\mu_{H_j(p)}(x)f_{T_j}(c_{T_j}(x)).
+\]
+其范数至多为\(2B\)。在每个参照条件乘积分布下，两个残差均值为零且相互独立，
+故\(\ip{U_j(p)}{U_j(r)}\)的条件期望为零。此内积的绝对值至多为\(4B^2\)。
+因此式~\eqref{pred:tv-expectation}和式~\eqref{pred:conditional-tv}蕴含
+\begin{equation}\label{pred:residual-variance}
+ \frac1K\sum_{j=1}^K
+ \E_{(p,r)\sim\pi}\ip{U_j(p)}{U_j(r)}
+ \le8B^2\sqrt{\frac{D}{2K}}.
+\end{equation}
+每个求和项均非负，因为楔形分布中的条件独立性给出精确恒等式
+\begin{equation}\label{pred:wedge-square}
+ \E_{(p,r)\sim\pi}\ip{U_j(p)}{U_j(r)}
+ =\E_{q\sim\kappa}
+       \left\|\E_{p\sim\omega(\cdot\mid q)}U_j(p)\right\|^2.
+\end{equation}
+利用柯西–施瓦茨不等式，先对\(q\)应用，再对各检验和步数应用，得到平均绝对偏差至多为
+\[
+ B'\left(8B^2\sqrt{\frac{D}{2K}}\right)^{1/2}
+ \le4BB'(D/K)^{1/4}.
+\]
+迄今证明的各个结论在对最初固定的检验取平均后仍然成立。第\(j\)步的残差仅用到\(T_1,\ldots,T_j\)。
+由于这些检验独立同分布，在严格前缀之后用一项新检验替换\(T_j\)时，该残差与严格前缀的联合分布不变。
+这就证明了式~\eqref{pred:device-bound}。最后，对严格前缀取平均并选一个使偏差至多为平均值的前缀。
+可能的历史至多有\(M^{j-1}\le M^{K-1}\)个，这里前缀长度为\(j-1\)。
+\end{proof}
+
+在这个证明中，关键的比较是在给定两段可能不同的历史的条件下作出的。在参照分布中，第一个坐标用第一个端点的预测，
+第二个坐标用第二个端点的预测。这里没有断言实际的两个端点在指定各自的历史后相互独立。
+仅在式~\eqref{pred:wedge-square}中用到了它们在给定中心的条件下相互独立这一点。
+
+\subsection{接受检验与预测耦合}
+
+\begin{corollary}[有限编码的接受性]
+\label{pred:acceptance}
+在\Cref{pred:device}的设定下，
+设每一项检验都指定接受的编码所组成的集合\(\mathcal A_T(q)\subseteq[M]\)，
+对每个\(q\in Q\)都是如此。置
+\[
+ s_0=\E_T\Prob_{(p,q)\sim\omega}
+                \{c_T(p)\notin\mathcal A_T(q)\}.
+\]
+存在固定的严格前缀历史\(H\)，取值至多有\(M^{K-1}\)个，使得
+\begin{equation}\label{pred:acceptance-bound}
+ \E_T\sum_{p,q}\omega(p,q)
+       \sum_x\mu_{H(p)}(x)
+             \mathbf1_{\{c_T(x)\notin\mathcal A_T(q)\}}
+ \le s_0+4\sqrt M(D/K)^{1/4}.
+\end{equation}
+新检验\(T\)独立于该固定历史的构造。
+\end{corollary}
+
+\begin{proof}
+取范数为一的\(f_T(c)=e_c\in\R^M\)，并取接受事件的示性向量作为\(g_T(q)\)，
+其范数至多为\(\sqrt M\)。实际失败概率与预测失败概率之差是相应接受概率之差的相反数。
+对式~\eqref{pred:device-bound}取平均，再固定一个严格前缀，就证明了断言。
+\end{proof}
+
+我们记下应用这个结果时的抽样律。对任意固定的历史\(H\)和整数\(r\ge1\)，按下式抽取一个点、一个预测点和\(r\)个邻点
+\begin{equation}\label{pred:shared-prediction-law}
+ \Prob\{p,\widehat p,q_1,\ldots,q_r\}
+ =\mu(p)\mu_{H(p)}(\widehat p)
+             \prod_{j=1}^r\omega(q_j\mid p),
+\end{equation}
+并独立于这一整组随机变量抽取新检验。两个点的边缘分布都是\(\mu\)，每个\((p,q_j)\)的分布均为\(\omega\)，
+每个\(q_j\)的边缘分布均为\(\kappa\)。特别地，每一对\((p,\widehat p)\)都独立于新检验，
+尽管其中的两个点未必相互独立。对式~\eqref{pred:shared-prediction-law}求和并利用\(\sum_{p:H(p)=h}\mu(p)\mu_h(x)=\mu(x)\mathbf1_{\{H(x)=h\}}\)就得到这些断言。
+对每个固定的历史，都有
+\begin{equation}\label{pred:point-collision}
+ \Prob\{p=\widehat p\}
+ =\sum_h\frac{\sum_{p:H(p)=h}\mu(p)^2}{\mu(H=h)}
+ \le\abs{H(P)}\max_p\mu(p).
+\end{equation}
+给定\(H(p)\)，预测点独立于式~\eqref{pred:shared-prediction-law}中的所有邻点。因此，
+对式~\eqref{pred:acceptance-bound}应用并集界可知，
+在同一项新检验下，\(r\)次接受性比较中至少有一次拒绝\emph{同一个}预测点的概率至多为\(r(s_0+4\sqrt M(D/K)^{1/4})\)。
+并集界不要求各拒绝事件相互独立。
+
+抽取点对还有一种有用的等价方式。抽取历史\(h\)，其被抽到的概率为\(\mu(H=h)\)，
+然后从\(\mu_h\)中独立地抽取两个点。所得的两个边缘分布仍都是\(\mu\)，
+而碰撞概率满足式~\eqref{pred:point-collision}。一旦固定\(H\)，
+对每一项新检验都可以沿用这一点对分布。Katz 和 Tardos 的熵论证~\cite[第~2 节，引理~1 的证明]{KatzTardos}也用到了从第一个对象所在的纤维中抽取第二个对象的方法。
+上面的恒等式明确给出了这里需要的边缘分布和独立检验。
+
+在坐标量化的应用中，检验将是一个独立选取的域嵌入，编码将指明坐标所在的有界区间，
+此外还有一个溢出编码，\(\mathcal A_T(q)\)将由\(q\)的实际邻点所取到的编码组成。对该构造所需的确切假设是，
+字母表为大小\(M\)固定的有限集，且每条实际边均被接受，因此\(s_0=0\)。
+若\(K=o(\log t)\)、\(D/K=o(1)\)且\(\max_p\mu(p)\le t^{-1+o(1)}\)，
+则预测失败概率和碰撞概率都趋于零。在式~\eqref{pred:shared-prediction-law}中取\(r=3\)即得到同时抽取三个邻点的实验。
+对具有这些边缘分布的所有耦合都成立的几何估计，对每个固定的历史仍然成立。更一般地，在选取前缀之前，
+可以把其他非负误差量与预测误差一起取平均，检验始终保持为新抽取的检验。
+
+\subsection{一个坐标相等}
+
+在下一个应用中，状态标号集可以任意大，而特征范数不因其大小而增大。
+状态是乘积\(\mathcal A\times\mathcal B\)中的一对元素。对状态\(y=(a,b)\)，
+定义其\emph{严格十字集}
+\begin{equation}\label{pred:strict-cross}
+ R_y=\{(a',b'):
+           (a'=a\text{ 和 }b'\ne b)
+           \text{ 或 }(a'\ne a\text{ 和 }b'=b)\}.
+\end{equation}
+也就是说，恰有一个坐标相同。一项新检验指定状态映射\(y_T(x)=(A_T(x),B_{1,T}(x))\)，
+对所有\(x\in P\cup Q\)均有定义。只需保留在这些顶点集上实际取到的有限多个标号。
+假设标号及其相等关系关于\(T\)可测。
+
+\begin{corollary}[严格十字集的预测]
+\label{pred:cross}
+设\(\omega,\pi,D\)如上，\(K\ge1,L\ge2\)为整数，\(T\)是给出刚才所述状态映射的一项独立随机检验。置
+\[
+ s_0=\E_T\Prob_{(p,q)\sim\omega}
+                       \{y_T(p)\notin R_{y_T(q)}\}.
+\]
+存在固定的历史\(H:P\to\mathcal H\)，满足\(\abs{H(P)}\le L^{2K}\)，
+使得未经散列的\emph{真实}状态的分布
+\[
+ \nu_{h,T}=(y_T)_*\mu_h
+\]
+满足
+\begin{equation}\label{pred:cross-bound}
+ \E_T\E_{(p,q)\sim\omega}
+       [1-\nu_{H(p),T}(R_{y_T(q)})]
+ \le s_0+\frac4L+18(D/K)^{1/4}.
+\end{equation}
+这个历史由先前的检验构成，不用到\(T\)。
+\end{corollary}
+
+\begin{proof}
+为每一项检验增添两个新抽取的独立随机映射，把它所取到的各坐标的标号分别映到\([L]\)，并给不同标号赋予独立的均匀随机值。
+按一个固定的顶点顺序，随着标号首次出现而依次编号，就可使这一构造可测。对每一个坐标，在两个顶点集上使用同一个映射，
+而对不同的坐标和不同的检验使用相互独立的映射。一个点的编码由其散列后的两个坐标构成，故字母表大小为\(M=L^2\)。
+对编码\((a,b)\in[L]^2\)，使用特征
+\[
+ f(a,b)=(e_a,e_b,e_{(a,b)})\in\R^L\oplus\R^L\oplus\R^{L^2},
+ \qquad \norm{f(a,b)}=\sqrt3.
+\]
+对散列后的中心状态\((a_q,b_q)\)，使用
+\[
+ g(q)=(e_{a_q},e_{b_q},-2e_{(a_q,b_q)}),
+ \qquad \norm{g(q)}=\sqrt6.
+\]
+两者的内积为\(\mathbf1_{\{a=a_q\}}+\mathbf1_{\{b=b_q\}}
+-2\mathbf1_{\{(a,b)=(a_q,b_q)\}}\)，恰为散列后满足严格十字关系的示性函数。
+因此，\Cref{pred:device}比较这一关系的实际概率与预测概率时，
+对严格前缀和新抽取的扩充检验取平均所得的误差至多为\(4\sqrt{18}(D/K)^{1/4}\)。
+
+对任意两个固定的真实状态，散列保持相等关系，而使两个不相等的坐标标号变得相等的概率为\(1/L\)。因此，
+真实的严格十字关系示性函数与散列后的示性函数不同的概率至多为\(2/L\)。这对实际状态对和预测状态对都成立，
+因为给定先前的前缀、新抽取的真实检验和选定的顶点后，当前的散列映射仍是相互独立的均匀随机映射。特别地，
+预测点按式~\eqref{pred:posterior-point}抽取，不用到当前的散列映射。
+依次比较实际真实状态、实际散列状态、预测散列状态和预测真实状态的失败概率，
+得到总附加误差至多为\(4/L+4\sqrt{18}(D/K)^{1/4}\)。在固定前缀之前对当前的检验和当前的散列映射取平均，
+并利用\(4\sqrt{18}<18\)。所得真实状态的表达式不再含有当前的散列映射。
+其历史至多有\((L^2)^{K-1}\le L^{2K}\)个值。
+\end{proof}
+
+以后便于使用的是\Cref{pred:cross}的一种积分形式。设\(\mathcal T\)是一个可测的状态检验族，
+其测度\(W\)有限，并设\(m(\tau)\)是\(\tau\)处实际严格十字关系不成立的概率的上界。当\(W>0\)时，
+从归一化测度中抽取\(T\)，该测度为\(\dd\tau/W\)。所得的固定历史满足
+\begin{equation}\label{pred:integrated-cross}
+ \int_{\mathcal T}\E_{(p,q)\sim\omega}
+ [1-\nu_{H(p),\tau}(R_{y_\tau(q)})]\dd\tau
+ \le\int_{\mathcal T}m(\tau)\dd\tau
+       +W\bigl(4/L+18(D/K)^{1/4}\bigr).
+\end{equation}
+对于\(W=0\)，取空历史即有此断言。在后面关于层的应用中，\(\mathcal T\)是带有加权层测度的常见层集，
+而\(m\)为关联不相容的概率。相容性蕴含严格十字关系，
+这是式~\eqref{pred:integrated-cross}所需的唯一几何假设。当被检验的层固定时，略去检验的下标，
+记作\(\nu_h\)。
+
+\subsection{历史长度的选取}
+
+预测误差小与历史个数为次多项式量级并不冲突。记\(T_0=\log t\)，并设\(D=o(T_0)\)。例如，取
+\[
+ K=\left\lceil\sqrt{(D+1)T_0}\right\rceil.
+\]
+则\(K\to\infty\)、\(K=o(T_0)\)且\(D/K\to0\)。对于固定的字母表，
+由此得到\(M^K=t^{o(1)}\)。为了作散列，还可取
+\[
+ L=\left\lfloor\exp\sqrt{T_0/K}\right\rfloor.
+\]
+最终有\(L\ge2\)、\(L\to\infty\)且\(K\log L=o(T_0)\)，
+故\(L^{2K}=t^{o(1)}\)。这些断言不需要知道\(D/T_0\)的定量衰减速率。
+若后面的论证需要选取整数\(k\to\infty\)，
+使得\(kK\log L=o(T_0)\)且\(k^{20}\eta_t\to0\)，
+其中另给一个正数序列\(\eta_t\to0\)，则只须取
+\[
+ k=\left\lfloor\min\left\{
+       \left(\frac{T_0}{K\log L}\right)^{1/2},
+       \eta_t^{-1/40}\right\}\right\rfloor.
+\]
+通过改取一个更小的这样的发散序列，还可附加有限多个缓慢增长的要求。于是，预测引理既给出了趋于零的误差，也给出了后续几何论证所需的很小的历史个数。

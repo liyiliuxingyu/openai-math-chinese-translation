@@ -1,0 +1,348 @@
+\section{高度与坐标检验}
+\label{sec:heights}
+
+我们将预测方法用于\Cref{inc:piece}中得到的关联图的各个部分。其坐标是实代数数。
+首要任务是同时在一个数域的所有绝对值处度量边的方向的变动。我们将证明，这个变动量不可能保持有界。然后我们构造坐标标号，
+使得标号是否相同记录了一个与阈值比较的结果，且总误差有界。
+
+记
+\[
+ z_x=x_1+i x_2,\qquad w_x=x_1-i x_2
+\]
+其中$x=(x_1,x_2)$为一个点或中心。对每条边$e=(p,q)$，置
+\begin{equation}\label{ht:jumps}
+ d_e=z_p-z_q,\qquad w_p-w_q=d_e^{-1}.
+\end{equation}
+第二个等式由单位距离方程得到，特别地，$d_e\ne0$。互异的实点具有不同的$z$坐标以及不同的$w$坐标。
+这些非零的差在每个域嵌入下仍不为零。在原嵌入以外的嵌入下，我们分别使用嵌入后的两个坐标，它们未必互为复共轭。
+
+\subsection{加权乘积公式}
+
+对每一个构型，选取一个有限正规数域$\mathcal N$，使之包含该构型的所有坐标以及$i$，
+并令$d_{\mathcal N}=[\mathcal N:\Q]$。以下构造允许绝对值重复出现，重复使得相应的权重特别简单。
+
+\begin{lemma}[加权绝对值]
+\label{ht:product}
+存在一个可数的绝对值族，族中的各项$v$都是$\mathcal N$上的绝对值，每项的权重为$1/d_{\mathcal N}$，
+且具有下列性质。其阿基米德项为$|u|_v=|\sigma(u)|$，
+对应于$d_{\mathcal N}$个嵌入$\sigma:\mathcal N\to\C$，所以它们的总权重为一。
+其余各项都是非阿基米德的。对每个非零的$u\in\mathcal N$，只有有限个非阿基米德项满足$|u|_v\ne1$，并且
+\begin{equation}\label{ht:product-formula}
+ \sum_v^*\log|u|_v=0.
+\end{equation}
+这里和下文中的星号表示按所述权重求和。
+\end{lemma}
+
+\begin{proof}
+利用数域素位的分类和乘积公式~\cite[定理~7.14--7.15]{ProductFormula}。
+在有理素数之上的有限素位\(\mathfrak p\)处，记该有理素数为\(\ell\)，
+将真正的绝对值归一化为\(|\ell|_{\mathfrak p}=\ell^{-1}\)，
+并置\(n_{\mathfrak p}=[\mathcal N_{\mathfrak p}:\Q_\ell]\)，
+其中\(\mathcal N_{\mathfrak p}\)为完备化。取这个绝对值的\(n_{\mathfrak p}\)个副本，
+每个副本的权重为\(1/d_{\mathcal N}\)。Milne 的局部归一化公式~\cite[引理~8.6]{ProductFormula}将他在有限素位处所用的值化为\(|\cdot|_{\mathfrak p}^{n_{\mathfrak p}}\)。
+他在复素位处所用的值是模的平方，因此我们改为对每个嵌入各用一次通常的模，并把共轭嵌入分开计数。
+对乘积公式取对数并除以\(d_{\mathcal N}\)就证明了式~\eqref{ht:product-formula}。
+嵌入恰有\(d_{\mathcal N}\)个，故阿基米德项的总权重为一。最后，
+每个非零\(u\)生成的主分式理想都只有有限多个素因子~\cite[定理~3.20]{ProductFormula}。
+在其余每个有限素位处都有\(|u|_v=1\)。
+\end{proof}
+
+定义$\log^+r=\max(0,\log r)$，其中$r>0$，并令$\log^+0=0$。置$h(0)=0$，且令
+\[
+ h(u)=\sum_v^*\log^+|u|_v\qquad(u\ne0).
+\]
+
+\begin{lemma}[高度不等式]
+\label{ht:height}
+数值$h(u)$与所选的有限正规域以及\Cref{ht:product}中各素数所对应的绝对值的延拓无关。
+对$u\in\mathcal N^\times$，有
+\begin{equation}\label{ht:height-inversion}
+ h(u^{-1})=h(u),\qquad
+ \sum_v^*|\log|u|_v|=2h(u).
+\end{equation}
+对任意$u,v\in\mathcal N$，有
+\begin{equation}\label{ht:height-inequalities}
+ h(uv)\le h(u)+h(v),\qquad
+ h(u+v)\le h(u)+h(v)+\log2.
+\end{equation}
+若随机变量$X\in\mathcal N$独立于均匀抽取的嵌入$\sigma:\mathcal N\to\C$，则对$B>1$和$0<r<1$，有
+\begin{align}
+ \Prob\{|\sigma(X)|>B\}&\le\frac{\E h(X)}{\log B},
+       \label{ht:large-tail}\\
+ \Prob\{X\ne0,\ |\sigma(X)|<r\}
+      &\le\frac{\E h(X)}{\log(1/r)}.
+       \label{ht:small-tail}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+对有限扩张\(L/\mathcal N\)，
+分解为各完备化的公式~\cite[命题~8.2]{ProductFormula}给出\(\sum_{\mathfrak q\mid\mathfrak p}[L_{\mathfrak q}:\mathcal N_{\mathfrak p}]
+=[L:\mathcal N]\)。因此
+\[
+ \sum_{\mathfrak q\mid\mathfrak p}
+ \frac{[L_{\mathfrak q}:\Q_\ell]}{[L:\Q]}
+ =\frac{[\mathcal N_{\mathfrak p}:\Q_\ell]}{[\mathcal N:\Q]}.
+\]
+延拓后的绝对值限制到\(\mathcal N\)上时具有所选的归一化，故对任意\(u\in\mathcal N\)，
+有限素位的贡献不变。域\(\mathcal N\)的每个嵌入有\([L:\mathcal N]\)个延拓，
+故在无穷素位处也有同样的结论。取一个公共的有限正规扩域就能比较任意两种域的选法。素位表按局部次数给出的重数列入了所有归一化的延拓，
+因此将它们列出时不再涉及其他选择。这就证明了高度与选取无关，而\(h(0)=0\)是固定的。
+
+乘积公式表明，各对数的正部之和与负部之和相等，给出式~\eqref{ht:height-inversion}。
+对乘法逐项估计即得到第一个高度不等式。三角不等式在一个阿基米德项处至多贡献$\log2$，在非阿基米德项处不产生常数项，
+而阿基米德项的总权重为一。这就证明了第二个不等式，按照给出的约定也包括加数为零的情形。对于尾部估计，
+在各嵌入上取平均的对数正部至多为$h(X)$。当$X\ne0$时，对数负部的平均值至多为$h(X^{-1})=h(X)$。
+马尔可夫不等式给出这两个断言。
+\end{proof}
+
+\subsection{阈值及其总变动量}
+\label{sec:levels}
+
+对每一项$v$，定义
+\[
+ n_e(v)=-\log|d_e|_v.
+\]
+选取一个有限闭区间$I_v=[\ell_v,u_v]$，使它包含$0$和所有的$n_e(v)$，再将其扩大，使得对不同的$p,p'\in P$，有
+\begin{equation}\label{ht:range}
+ \ell_v\le-\log|z_p-z_{p'}|_v,\qquad
+ u_v\ge\log|w_p-w_{p'}|_v.
+\end{equation}
+这里所有的差都非零。由\Cref{ht:product}可知，除有限多项外，其余各项都可取$I_v=[0,0]$。
+定义层空间$\mathcal L$为所有$\{v\}\times I_v$的不交并，赋予加权勒贝格测度
+\[
+ \int_{\mathcal L}g
+   :=\sum_v^*\int_{\ell_v}^{u_v}g(v,s)\dd s.
+\]
+在积分中我们通常略去积分域$\mathcal L$。在层$(v,s)$处，置
+\begin{equation}\label{ht:levels}
+ \begin{aligned}
+ Y_e(v,s)&=\mathbf1_{\{n_e(v)>s\}},&
+ \pi(v,s)&=\Prob_E\{Y_e(v,s)=1\},\\
+ f(v,s)&=\min(\pi(v,s),1-\pi(v,s)),& S&=\int f.
+ \end{aligned}
+\end{equation}
+进一步扩大任一$I_v$都不会改变$S$，因为在$n_e(v)$的取值范围以外，所有边的比特都相同。
+
+这种阈值的选取将对数剖面之间的距离转化为比特的不一致。对独立均匀抽取的边$e,e'$，
+由托内利定理和式~\eqref{ht:height-inversion}得到
+\begin{equation}\label{ht:independent-profiles}
+ 2\E_{e,e'}h(d_e/d_{e'})
+ =\E_{e,e'}\sum_v^*|n_e(v)-n_{e'}(v)|
+ =2\int\pi(1-\pi)\le2S.
+\end{equation}
+
+\subsection{排除总变动量有界的情形}
+
+我们先用标号匹配将对高度的控制从边转移到点。这个论证的用处在于尚未选取任何平移就能给出差的高度界。
+
+\begin{lemma}[转移边的高度]
+\label{ht:transfer}
+设两个有限顶点集的乘积上有概率律$\omega$，该乘积为$P\times Q$，点的边缘分布为$\mu$，且具有以下性质。
+对顶点的任何有限标号赋值，按$\mu$独立抽取的两个点的标号不一致的概率至多为边的两个端点的标号不一致的概率的$C_0$倍。
+那么对任意坐标$U:P\cup Q\to\mathcal N$，有
+\[
+ \E_{p,p'\sim\mu}h(U_p-U_{p'})
+   \le C_1\bigl(\E_{(p,q)\sim\omega}h(U_p-U_q)+1\bigr),
+\]
+其中$C_1$只依赖于$C_0$。
+\end{lemma}
+
+\begin{proof}
+固定一项$v$和$s\ge0$。对非阿基米德项，若两个顶点的$U$坐标之差的绝对值至多为$e^s$，就赋予它们相同的标号。
+由强三角不等式，这给出一个等价关系。对阿基米德项，取$\C$中边长为$e^s$的正方形网格，
+在一个网格胞内均匀随机选取以边长为单位的平移向量，并将网格作相应平移，以所在的网格胞为标号。只需考虑在有限顶点集上出现的标号。
+
+对距离为$a$的两个复数，它们落入不同网格胞的概率至多为
+\[
+ \min(1,\sqrt2\,a e^{-s}).
+\]
+事实上，在任一实坐标上不匹配的概率至多是相应的坐标距离除以边长，而两个坐标距离之和至多为$\sqrt2 a$。
+这个概率在$s\ge0$上的积分至多为$C(1+\log^+ a)$。对非阿基米德项，
+不匹配概率的积分恰好为$\log^+|U_p-U_q|_v$，差为零时取值为零。因此，对无穷素位处的平移取平均后，
+边的不匹配概率的积分至多为$C(\E_{(p,q)\sim\omega}h(U_p-U_q)+1)$。
+
+在每个固定的层和每个固定的平移下应用假设中的标号不等式。对一个点对，在非阿基米德项处，
+不匹配恰好是事件$|U_p-U_{p'}|_v>e^s$。在无穷素位处，若距离大于$\sqrt2 e^s$，
+则对每个平移都必定不匹配。对这些尾事件的概率积分就给出点对的高度界，其中阿基米德项的总权重带来一个附加项$\log\sqrt2$。
+这就证明了结论。
+\end{proof}
+
+\begin{proposition}[有界情形不可能出现]
+\label{ht:bounded}
+考虑按\Cref{inc:piece}截取的关联图所成的序列，
+以及相应的层空间和量$S$（见式~\eqref{ht:levels}）。不存在使$S$有界的子序列。因此$S\to\infty$。
+\end{proposition}
+
+\begin{proof}
+假设在某个子序列上有$S\le S_0$。本证明中的所有常数都可依赖于固定的$S_0$。
+由式~\eqref{ht:independent-profiles}可知，存在一个边增量值$d_0$，使得
+\[
+ \E_Eh(d_e/d_0)\le S_0.
+\]
+暂时把两个坐标替换为$z/d_0$和$d_0w$。它们的边增量为$D_e=d_e/d_0$和$D_e^{-1}$，
+其平均高度均至多为$S_0$。由\Cref{inc:matching}得到\Cref{ht:transfer}的标号假设。
+将后者应用于两个坐标，就给出了点对的两个坐标差的平均高度之和的界。再对第二个点取平均，就可选出$p_0\in P$，
+使得平移后的坐标
+\[
+ Z_x=(z_x-z_{p_0})/d_0,\qquad W_x=d_0(w_x-w_{p_0})
+\]
+满足$\E_\mu(h(Z_p)+h(W_p))$有固定上界。
+由于在一条边上有$Z_q=Z_p-D_{pq}$和$W_q=W_p-D_{pq}^{-1}$，
+由\Cref{ht:height}也可控制中心的平均高度。因此，存在固定的$C_h<\infty$，使得
+\begin{equation}\label{ht:normalized-means}
+ \E_\mu(h(Z_p)+h(W_p))
+ +\E_\kappa(h(Z_q)+h(W_q))
+ +\E_E(h(D_e)+h(D_e^{-1}))\le C_h.
+\end{equation}
+边上的恒等式仍为$(Z_p-Z_q)(W_p-W_q)=1$。
+
+下面给出选取的论证，始终使嵌入独立于它所检验的点。对\emph{任意}一个固定的有限历史映射$H$，其定义域为$P$，使用联合分布
+\begin{equation}\label{ht:coupling}
+ \mu(p)\,\mu(\widehat p\mid H(\widehat p)=H(p))
+             \prod_{j=1}^3\Prob(q_j\mid p),
+\end{equation}
+并且独立地均匀随机选取一个嵌入$\sigma$。点$p$和$\widehat p$的边缘分布均为$\mu$，
+每个$q_j$的边缘分布均为$\kappa$，每个$(p,q_j)$都服从原来的边分布。特别地，
+三个增量$D_j=D_{pq_j}$各自都有正确的边缘分布，即由边分布诱导的分布。无须断言这些增量相互独立。
+利用高度不等式可以给出$\E h(Z_{\widehat p}-Z_p)$和各个$\E h(D_j-D_l)$的界，
+为此只需式~\eqref{ht:normalized-means}。这些界关于$H$一致。
+
+选取充分大的固定常数$B\ge2$，使得由式~\eqref{ht:large-tail}可知，在下列各量中
+\[
+ Z_p,W_p,Z_{\widehat p},W_{\widehat p},
+ (Z_{q_j},W_{q_j},D_j,D_j^{-1})_{j=1}^3
+\]
+至少有一个在嵌入后的绝对值大于$B$的概率小于$1/100$。再选取充分小的固定常数$0<r<1$，
+使得由式~\eqref{ht:small-tail}可知，下列事件
+\begin{align*}
+ &p\ne\widehat p,\quad
+        |\sigma(Z_{\widehat p}-Z_p)|<r,\\
+ &D_j\ne D_l,\quad |\sigma(D_j-D_l)|<r
+       \qquad(1\le j<l\le3)
+\end{align*}
+中至少一个发生的概率小于$1/100$。这些关于差很小的事件特意排除了相等的情形。由于这些估计只用到固定的边缘分布界，
+并且是对一个新抽取的独立嵌入积分得到的，故对每个$H$都成立。
+
+现在选取
+\begin{equation}\label{ht:mesh}
+ 0<\tau<\min\left(1,\frac{r^4}{128B^5}\right).
+\end{equation}
+在一个嵌入下，对每个点进行编码，方法是将两个坐标$Z_p,W_p$的实部和虚部在$[-B-1,B+1]$中按长度至多为$\tau$的半开区间量化。
+对落在这个盒子之外的点增设一个溢出编码，并约定端点的归属以构成一个划分。所得的字母表为有限集，
+大小$M=M(B,\tau)$与$t$及域的次数无关。在$q$处作接受检验时，考察这个点的编码能否由$q$的某个实际邻点取到。
+边上的实际点总能通过检验。
+
+由\Cref{inc:entropy}知$D=o(\log t)$。选取$K\to\infty$，
+满足$K=o(\log t)$和$D/K\to0$。以独立均匀抽取的嵌入作为检验，
+应用\Cref{pred:acceptance}。它给出一个固定的严格前缀历史映射，
+至多有$M^{K-1}=t^{o(1)}$个值，使得在新抽取的嵌入下预测点未获接受的概率为$o(1)$。选取历史之前，
+先对新抽取的嵌入将预测失败概率作平均，并不固定嵌入本身。刚证明的几何误差界对于这个选定的历史仍然成立。
+
+将这个历史$H$用于式~\eqref{ht:coupling}，
+取一个共用的预测点$\widehat p$和独立抽取的$p$的三个邻点。
+每一对$(\widehat p,q_j)$都服从接受性估计中的预测分布，所以由并集界知，除去概率为$o(1)$的情形，
+三次检验均通过。此外
+\begin{equation}\label{ht:collisions}
+ \Prob(\widehat p=p)
+   =\sum_{h:\mu(H=h)>0}
+      \frac{\sum_{p:H(p)=h}\mu(p)^2}{\mu(H=h)}
+   \le |H(P)|\max_p\mu(p)=t^{-1+o(1)}.
+\end{equation}
+对于$j\ne l$，由邻点的条件均匀分布得到$\Prob(q_j=q_l)\le1/\min_p d(p)=o(1)$。
+不同中心的$Z$坐标不同，所以$q_j\ne q_l$蕴含$D_j\ne D_l$。
+这里所用的度数和原子质量的估计来自\Cref{inc:piece}。合并所有这些估计可知，下列情况以正概率出现。三次检验全部通过，
+上面列出的各量均以$B$为界，并且
+\begin{equation}\label{ht:separation}
+ |\sigma(Z_{\widehat p}-Z_p)|\ge r,\qquad
+ |\sigma(D_j-D_l)|\ge r\quad(j<l).
+\end{equation}
+
+固定这样的一个结果，并在记号中略去$\sigma$。检验通过意味着，对每个$j$，
+都有$q_j$的一个真正邻点与$\widehat p$具有相同的编码。由于后者的坐标以$B$为界，这个编码不是溢出编码，
+两个复坐标的误差均至多为$\sqrt2\tau$。与该邻点的精确边方程比较，得到
+\[
+ |(Z_{\widehat p}-Z_{q_j})(W_{\widehat p}-W_{q_j})-1|
+       \le8B\tau.
+\]
+置$\Delta Z=Z_{\widehat p}-Z_p$和$\Delta W=W_{\widehat p}-W_p$。
+减去$(p,q_j)$的精确方程得
+\[
+ \Delta Z/D_j+\Delta W D_j+\Delta Z\Delta W=E_j,
+       \qquad |E_j|\le8B\tau.
+\]
+把$j=1$的方程分别从$j=2,3$的方程中减去。关于$(\Delta Z,\Delta W)$的系数矩阵的行列式为
+\begin{equation}\label{ht:determinant}
+ \det\begin{pmatrix}
+   D_2^{-1}-D_1^{-1}&D_2-D_1\\
+   D_3^{-1}-D_1^{-1}&D_3-D_1
+ \end{pmatrix}
+ =\frac{(D_1-D_2)(D_1-D_3)(D_2-D_3)}{D_1D_2D_3}.
+\end{equation}
+其绝对值至少为$r^3/B^3$，这是由式~\eqref{ht:separation}得到的。每个矩阵元的绝对值至多为$2B$，
+而每个右端的绝对值至多为$16B\tau$。因而由克拉默法则得到
+\[
+ |\Delta Z|\le\frac{64B^5\tau}{r^3}<r/2,
+\]
+与式~\eqref{ht:separation}矛盾。这就排除了$S$的每一个有界子序列，从而证明了命题。
+\end{proof}
+
+\subsection{原来各层上的坐标状态}
+
+现在回到原来的坐标$z,w$、区间$I_v$和阈值$n_e$。由\Cref{ht:bounded}知$S\to\infty$。
+在层$(v,s)$处，给每个顶点$x$赋予一个状态
+\[
+ y_x(v,s)=(A_x(v,s),B_{1,x}(v,s)).
+\]
+在非阿基米德项处，$A_x$是关系$|z_x-z_{x'}|_v\le e^{-s}$所确定的等价类，$B_{1,x}$是关系$|w_x-w_{x'}|_v\le e^s$所确定的等价类。
+在对应于$\sigma$的阿基米德项处，$A_x$是包含$\sigma(z_x)$、边长为$e^{-s}$的半开正方形网格胞，$B_{1,x}$是包含$\sigma(w_x)$、边长为$e^s$的网格胞。
+对这两个网格各在$[0,1)^2$中选取一个表示平移比例的向量，对该项的每一层都使用同一比例向量，按边长缩放后作平移。
+
+对状态$y=(a,b)$，其严格十字集为
+\begin{equation}\label{ht:strict-cross}
+ R_y=\{(a',b'):\text{在 }a'=a\text{ 和 }b'=b\text{ 中恰有一式成立}\}.
+\end{equation}
+若一条边在某一层上有$Y_e=1$且其两端只有$A$标号相同，或有$Y_e=0$且其两端只有$B_1$标号相同，
+就称这条边在该层上\emph{相容}。所以相容性既蕴含两端的状态满足严格十字关系，又指明了相同的是哪一个坐标。定义
+\begin{equation}\label{ht:inconsistency}
+ m(v,s)=\Prob_E\{e\text{ 不相容于层 }(v,s)\},\qquad
+ m_e=\int\mathbf1_{\{e\text{ 不相容}\}}.
+\end{equation}
+
+\Needspace{5\baselineskip} \begin{lemma}[状态相容性]
+\label{ht:states}
+可以固定这些平移比例向量，使得
+\begin{equation}\label{ht:inconsistency-budget}
+ \int m=\E_E m_e=O(1),
+\end{equation}
+其中隐含常数为绝对常数。在每个非阿基米德项处，除有限多个阈值层外，每条边都相容。若两个顶点的$A$标号匹配，则
+\[
+ |z_x-z_{x'}|_v\le c_v e^{-s};
+\]
+类似地，$B_1$标号匹配蕴含$|w_x-w_{x'}|_v\le c_v e^s$，其中在非阿基米德项处$c_v=1$，
+在阿基米德项处$c_v=\sqrt2$。可使所有层函数都可测。
+\end{lemma}
+
+\begin{proof}
+在非阿基米德项处，$n_e>s$意味着$|d_e|_v<e^{-s}$且$|d_e^{-1}|_v>e^s$，
+故恰好只有$A$标号相同。当$n_e<s$时，两个结论对调。只需排除$s=n_e$，而这对于层测度而言是零测集。
+
+在无穷素位处，置$r=|s-n_e|$。较小的坐标增量的绝对值除以其网格尺度得到$e^{-r}$，
+故在均匀随机平移下它不匹配的概率至多为$\sqrt2e^{-r}$。较大的增量的绝对值除以其尺度得到$e^r$。
+由半开正方形的直径可知，一旦$r\ge\log\sqrt2$，两个端点的这一坐标就不可能落在同一网格胞内。因此，
+不相容的示性函数的期望至多为
+\[
+ \mathbf1_{\{|s-n_e|\le\log\sqrt2\}}+
+                       \sqrt2e^{-|s-n_e|}.
+\]
+它在整条实轴上的积分以一个绝对常数为界，故它在$I_v$上的积分也是如此。利用阿基米德项的总权重为一，对各项求和，再对边取平均。
+对序列中的每个指标，只须选取有限多个阿基米德项处的平移，
+故取平均即可固定满足式~\eqref{ht:inconsistency-budget}的平移。
+
+标号匹配的推论直接来自等价类的定义和正方形的直径。为保证可测性，将$P\cup Q$按固定顺序排列，
+用每个非阿基米德等价类中排在最前面的顶点作标号，在无穷素位处则用网格胞的整数指标。所有等价类的比较都是阈值比较，
+而网格胞的所有指标都是$s$的可测函数。
+\end{proof}
+
+我们得到了一个具有有限测度的检验空间，其少数一侧的质量$S\to\infty$，
+而边的阈值比特与它的两个坐标的匹配情况之间的偏差经积分后仍为$O(1)$。这使得该偏差相对于$S$可忽略。
