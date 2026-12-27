@@ -185,8 +185,9 @@
 | [0175](batches/0175.json) | [相对概形的粘合、图像嵌入、局部可表示性与开集函数模](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 40 |
 | [0176](batches/0176.json) | [相对开集上的模映射、保基点映射、可表示开图与射影换基](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 40 |
 | [0177](batches/0177.json) | [相对射影族的换基、可表示余链与极化同构、剩余域基的提升](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 42 |
+| [0178](batches/0178.json) | [剩余域上的余循环提升、无环消解及截面的限制](lean/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/) | 20 | 20 | 51 |
 
-已纳入 **7,291** 个文件，其中 5,296 个含中文译文，共译 **17,206** 处注释。另有 228,612 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **7,311** 个文件，其中 5,316 个含中文译文，共译 **17,257** 处注释。另有 228,592 个待处理。1,992 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
@@ -363,6 +364,7 @@
 - 第 0175 批（2026-12-27）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 40 处译注。核对 7,251 份副本与上游 Git 对象，另核对 3224 份批次原件。15 项测试通过。新增本批 GluingClosedImmersion、NoetherianAffineTests、OpenFunctionModules、NoetherianAffineEquivalences、OpenFunctionScalars、OpenFunctionUnits 作为常规编译目标。同时补入早前依赖已齐的 SectionModules、TransitionEquations、SectionPullback、CoordinateCompatibility、TupleRestrictions、MatchingSheaf、LiftedFrameCompatibility、SectionPullbackComposition、RestrictionCompatibility、SectionGenerators、TupleSheaf、PulledBackFrameUnits、DifferenceNaturality、LocalFreeness、ModulePresheaf、PulledBackFrameTransitions、PullbackOnInverseImages、GeneratorNaturality、GlobalTuples、PullbackTuples、SectionLocality、GeneratorChanges、GlobalCompatibility、ModuleSheaf、PullbackCompatibility、ConstructedCompatibleFrames、GlobalSections、PullbackGenerators、PullbackSheafMap、AdjointFrameImages、CoefficientSections、AdjointFrameCompatibility。其余 14 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 OpenModuleMaps.lean 开始。
 - 第 0176 批（2026-12-27）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 40 处译注。核对 7,271 份副本与上游 Git 对象，另核对 3244 份批次原件。15 项测试通过。新增本批 RepresentableTripleCycle、SchemeGluing、RepresentableOpenGlueData 作为常规编译目标。同时补入早前依赖已齐的 GluedSheafSections、LocalRepresentationSection、LocalRepresentationInjectivity、LocalRepresentability。其余 17 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 BaseMaps.lean 开始。
 - 第 0177 批（2026-12-27）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 42 处译注。核对 7,291 份副本与上游 Git 对象，另核对 3264 份批次原件。15 项测试通过。新增本批 RepresentingIsoPoints、BasisLift 作为常规编译目标。同时补入早前依赖已齐的 BaseChangeLabels、ProductLabels、OpenFunctions、OpenCoefficients、OpenTranslations、OpenFunctionTranslationValues。其余 18 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 CochainVanishing.lean 开始。
+- 第 0178 批（2026-12-27）归档 [20 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/HilbertConstruction/)，新增 51 处译注。核对 7,311 份副本与上游 Git 对象，另核对 3284 份批次原件。15 项测试通过。新增本批 CyclesNakayama、EquivalenceLift、Scalar、RestrictedGlobalUnit、RestrictionFrameImage、RestrictionGeneratingSections、RestrictionSectionFiniteness、Matrix 作为常规编译目标。同时补入早前依赖已齐的 ResidueScalar、ResidueScalar、GaussianStep、ResiduePrime、MinimalDifferential、DifferentialNormalForm。其余 12 份尚缺译库内依赖。提交时本批均未验证编译，未运行 Comparator。下次从 RestrictionSectionFreeness.lean 开始。
 
 ## 编译实测
 
@@ -523,6 +525,7 @@
 - [第 0174 批编译记录](validation/0174.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/52053128973/job/160948626690)。固定工具链下 702 个目标均通过。本批 FunctionSheaf 首次编译通过。本批其余 19 份未验证编译。按常规 CI 口径，第 0011–0174 批共 3204 份，701 份编译通过，2503 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0175 批编译记录](validation/0175.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/52058723090/job/160966510439)。固定工具链下 740 个目标均通过。本批 GluingClosedImmersion、NoetherianAffineTests、OpenFunctionModules、NoetherianAffineEquivalences、OpenFunctionScalars、OpenFunctionUnits 首次编译通过。另补验早前的 SectionModules、TransitionEquations、SectionPullback、CoordinateCompatibility、TupleRestrictions、MatchingSheaf、LiftedFrameCompatibility、SectionPullbackComposition、RestrictionCompatibility、SectionGenerators、TupleSheaf、PulledBackFrameUnits、DifferenceNaturality、LocalFreeness、ModulePresheaf、PulledBackFrameTransitions、PullbackOnInverseImages、GeneratorNaturality、GlobalTuples、PullbackTuples、SectionLocality、GeneratorChanges、GlobalCompatibility、ModuleSheaf、PullbackCompatibility、ConstructedCompatibleFrames、GlobalSections、PullbackGenerators、PullbackSheafMap、AdjointFrameImages、CoefficientSections、AdjointFrameCompatibility。本批其余 14 份未验证编译。按常规 CI 口径，第 0011–0175 批共 3224 份，739 份编译通过，2485 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0176 批编译记录](validation/0176.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/52063021480/job/160980234476)。固定工具链下 747 个目标均通过。本批 RepresentableTripleCycle、SchemeGluing、RepresentableOpenGlueData 首次编译通过。另补验早前的 GluedSheafSections、LocalRepresentationSection、LocalRepresentationInjectivity、LocalRepresentability。本批其余 17 份未验证编译。按常规 CI 口径，第 0011–0176 批共 3244 份，746 份编译通过，2498 份未验证。另有 RootAlias 通过。未运行 Comparator。
+- [第 0177 批编译记录](validation/0177.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/52071387800/job/161006801350)。固定工具链下 755 个目标均通过。本批 RepresentingIsoPoints、BasisLift 首次编译通过。另补验早前的 BaseChangeLabels、ProductLabels、OpenFunctions、OpenCoefficients、OpenTranslations、OpenFunctionTranslationValues。本批其余 18 份未验证编译。按常规 CI 口径，第 0011–0177 批共 3264 份，754 份编译通过，2510 份未验证。另有 RootAlias 通过。未运行 Comparator。
 
 ## 核对与接续
 
@@ -562,7 +565,7 @@ python3 batch.py extract --upstream /path/to/math --prefix OAI/ --limit 10 --out
 
 在生成的 JSON 中填写每条注释的 `zh`。保留换行、空行、Markdown 结构、标识符、数式、链接与原有署名。遇到公式、数字或文字与声明不符时，先核对相应 Lean 代码，并记录歧义。不要改动原文或添加占位译文。
 
-- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0177 批结束时共核对 370 处，按合并空白后的英文全文去重为 20 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
+- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0178 批结束时共核对 370 处，按合并空白后的英文全文去重为 20 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
 - `keep` 非空时原样保留。许可头与正文混排、嵌套注释等特殊情形需单独复核。
 - 只含记号或代码的注释可以把 `zh` 留空，并在 `reason` 中填“纯公式”“纯符号”或“纯代码”。有可译正文时必须填写译文。
 - 原文件没有注释时，保留空的注释数组。写入时逐字节复制该文件。

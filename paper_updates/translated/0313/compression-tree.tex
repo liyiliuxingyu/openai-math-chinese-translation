@@ -1,0 +1,285 @@
+\section{沿窗口树压缩}
+\label{sec:compression-tree}
+
+现在用定理~\ref{thm:predictor} 将旧的槽位取值域换成较小的取值域。主要问题在于，
+对一个窗口的检验会改变后续步骤中可用的取值域。我们先对每个新检验作出估计，然后才考察哪些后代得以保留。
+按照这个次序可以无条件地将损失求和，并使解码器不依赖于旧上下文。
+
+\subsection{新的关联检验}
+
+对分属两个系统的点 $x,y$，用 $x\in N(y)$ 表示 $x\perp y$。
+给定一个系统中的一行 $x_1,\ldots,x_h$，它在环境空间上的新检验为
+\begin{equation}\label{eq:fresh-test-set}
+ \mathcal T(x_1,\ldots,x_h)
+ =\left\{y:\sum_{j=1}^h1_{\{x_j\perp y\}}<\frac{.2h}{q}\right\}.
+\end{equation}
+ 这里所谓“环境空间”，是指这个集合定义在整个对面的点系统上，尚未与继承的取值域取交。
+
+\begin{lemma}[验证及其条件分布]
+\label{lem:fresh-test}
+ 假设非空支集 $A\subseteq U_A$ 和 $B\subseteq U_B$ 满足
+\[
+ |A||B|\ge q^5e^{-b},\qquad
+ \frac{|\{(a,b')\in A\times B:a\perp b'\}|}{|A||B|}
+ \le\frac{\varepsilon}{q},
+\]
+ 其中 $b=O(K_*)$，$\varepsilon\le C\sigma^{-1000\beta}$。
+置 $n_A=|A|$，$n_B=|B|$ 以及 $d_A=\log(|U_A|/n_A)$，$d_B=\log(|U_B|/n_B)$。
+设解码器已知的集合 $W$ 捕获了至少 $c n_A$ 个 $A$ 中的点，且大小至多为 $n_Ae^{CP}$。
+
+利用相互独立的公共候选表，可以描述两个限制集 $U_A'\subseteq U_A$、$U_B'\subseteq U_B$，使得
+\begin{equation}\label{eq:validated-caps}
+ |U_B'|\le C'q^5/n_A,\quad |U_A'|\le C'q^5/n_B,
+ \qquad |B\cap U_B'|\ge .9n_B,\quad |A\cap U_A'|\ge .9n_A.
+\end{equation}
+ 失败概率为 $O(e^{-q})$，元数据的代价为 $O(qP(d_A+d_B+1))$。对每个成功的行，
+以此前的历史及在截断前找到该行为条件，其分布相对于从所述隐藏源真正独立同分布抽样的分布具有以绝对常数为上界的密度。
+该条件分布的条件不包括任何后续检验或后代的成功。
+
+更一般地，若从一个包含在某个原支集 $X$ 中、大小至少为 $c|X|$ 的隐藏源生成这样的检验，则对每个固定的对面点 $y$ 有
+\begin{equation}\label{eq:fresh-test-domination}
+ \EE\bigl[1_{\{\text{生成了检验}\}}
+          1_{\{y\notin\mathcal T\}}\mid\text{先前数据}\bigr]
+ \le Cq\frac{|X\cap N(y)|}{|X|}.
+\end{equation}
+ 先前数据可以包括所有原支集的选择和以前用过的表，但不包括当前这张新表。
+\end{lemma}
+
+\begin{proof}
+ 先考虑作 $h_B=\lceil Cq(d_B+1)\rceil$ 次真正的独立同分布抽样，抽样源为 $A\cap W$。
+由加权关联方差可知，至多有 $Cq^5/n_A$ 个点与这个源的关联比例小于 $.5/q$。由 Chernoff 界，
+其他每个点通过式~\eqref{eq:fresh-test-set} 所给检验的概率至多为 $\exp(-c h_B/q)$。
+由于 $|U_B|=e^{d_B}n_B$，且稀疏性与关联混合估计给出 $n_An_B\le Cq^5$，因此选好各个常数后，
+由马尔可夫不等式，$U_B\cap\mathcal T$ 的大小至多为 $C'q^5/n_A$ 的概率至少为 $.99$。
+从这个源到 $B$ 的平均命中比例至多为 $C\varepsilon/q$。先对命中次数，
+再对 $B$ 中被检验剔除的点所占的比例应用马尔可夫不等式，
+可知至少有 $.9n_B$ 个点被保留的概率为 $1-O(\varepsilon)$。因此，
+两项要求同时成立的概率至少为 $.9$。
+
+第一次接受之后立即认为第一个限制集已经生成，即使后续检验失败也如此。第一次成功后，
+独立同分布地抽取 $h_A=\lceil Cq(d_A+1)\rceil$ 个点，抽样源为 $B\cap U_B'$。
+它包含至少 $.9$ 这一比例的 $B$ 中的点，
+故用同样的论证可得到满足另外两项要求的 $U_A'=U_A\cap\mathcal T$。特别地，第二个限制集不与 $W$ 取交。
+
+生成第一行时，在 $W$ 中均匀提出候选值，当且仅当每一项都属于 $A\cap W$ 且两项要求都成立时才接受。生成第二行时，
+在 $U_B'$ 中均匀提出候选值，当每一项都属于 $B\cap U_B'$ 且两项要求都成立时才接受。
+取值域与源的大小之比均至多为 $e^{CP}$，
+对第二行用到 $|U_B'|/|B\cap U_B'|\le Cq^5/(n_An_B)\le e^{CP}$。因此，
+长度为 $h$ 的一行成功的概率至少为 $.9e^{-ChP}$。
+提出 $\lceil e^{C'hP}\rceil$ 行候选后即停止，其中 $C'$ 充分大。失败概率为 $O(e^{-q})$，
+成功的行所对应的行号的代价为 $O(hP)$。
+
+以一整行都落入源为条件，得到的恰好是来自该源的独立同分布样本。在这一独立同分布的抽样下，进一步满足接受条件的概率至少为 $.9$。
+给定截断前找到成功的行，第一个成功的行服从同样的以接受为条件的分布，相对于独立同分布抽样的密度至多为 $1/.9$。
+这就证明了关于分布的断言及元数据的界，其中计入了行长和有限的诊断信息。
+
+最后，以已就绪、可生成检验为条件，其隐藏源至少包含 $c|X|$ 个属于 $X$ 的点。由刚证明的关于成功的行的分布结论和计数阈值得
+\[
+ \Pr(y\notin\mathcal T\mid\text{已就绪})
+ \le Cq\frac{|X\cap N(y)|}{|X|}.
+\]
+ 乘以就绪事件的示性函数，并用一来估计就绪概率的上界，
+就证明了式~\eqref{eq:fresh-test-domination}。这里没有用到任何关于后代此后得以保留的断言。
+\end{proof}
+
+\subsection{树的构造和损失计算}
+
+保留下来的窗口列表由轮前历史和新代表的指标确定，因为所有删除都只用到数 $\delta_i,g_i,u_i$。
+在独立选择各层之前固定这个列表。在第~\ref{sec:compression-local} 节所得的这个列表上构造平衡二叉树。
+取中间的窗口为根，再对较早和较晚的两半递归构造。每个结点都有其原支集 $A,B$，
+见引理~\ref{lem:flat-levels}。其继承集 $U_A,U_B$ 起初等于两个完整的点系统。在一个成功的结点处，
+左子结点继承新的第一端点限制集和旧的第二端点限制集，右子结点继承旧的第一端点限制集和新的第二端点限制集。
+枢轴窗口的中段目标使用两个新限制集。图~\ref{fig:pivot-tree} 记录了这些不同的作用。
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=stealth,
+ every node/.style={align=center,font=\small},
+ box/.style={draw,rounded corners,inner sep=6pt}]
+ \node[box] (pivot) at (0,0)
+ {枢轴窗口\\继承 $(U_A,U_B)$\\构造 $U_A',U_B'$};
+ \node[box] (left) at (-3.7,-2)
+ {较早的窗口\\继承 $(U_A',U_B)$};
+ \node[box] (right) at (3.7,-2)
+ {较晚的窗口\\继承 $(U_A,U_B')$};
+ \node (targets) at (0,1.5)
+ {枢轴窗口的中段目标\\必须落在 $U_A'\times U_B'$ 中};
+ \draw[->] (pivot) -- (left);
+ \draw[->] (pivot) -- (right);
+ \draw[->] (pivot) -- (targets);
+\end{tikzpicture}
+ \caption{两侧子树各自只限制面向枢轴代表的端点。先构造全部检验，再核查它们实际保留了哪些中段目标。}
+\label{fig:pivot-tree}
+\end{figure}
+
+在一个结点处，将 $A$ 和 $B$ 分别裁剪到其继承集内。若任一裁剪保留的部分在原支集中所占的比例小于 $.9$，
+或未裁剪的同一结点内的密度超过 $\sigma^{-1000\beta}/q$，则舍去以该结点为根的整棵子树。否则，
+裁剪后的支集满足定理~\ref{thm:predictor} 在四维时的假设，其中 $b=O(K_*)$。
+按较小支集在前的方向应用预测器，再应用引理~\ref{lem:fresh-test}，必要时交换两个系统。若失败则舍去这棵子树。
+对每个树中地址、每个阶段、每次预测器调用和每次验证检验，均使用独立的表。
+
+\begin{lemma}[树的保留量]
+\label{lem:pivot-retention}
+ 这一构造和先前的删除所损失的窗口数的期望为 $o(w)$，其中 $w$ 为删除前确定的窗口数。除去固定的非中段部分后，
+中段目标的额外损失数的期望为 $o(k)$。因此，以有正下界的概率，可以按次序保留确定数目的中段目标，
+数目为 $\Theta(k)$，这些目标的两个端点都在相应成功枢轴的两个限制集内。
+\end{lemma}
+
+\begin{proof}
+ 构造树的过程中不要查看对实际中段目标的覆盖情况。给定历史、新代表的指标及所有原支集的选择，
+对每个已经生成的祖先检验应用式~\eqref{eq:fresh-test-domination}。
+其隐藏源在原支集 $X$ 中所占的比例总是有正常数下界，因为结点处的裁剪保留了 $.9$，预测器捕获至少一定的常数比例，
+第一次验证保留了对面裁剪后支集的 $.9$。因此，预测器的偏差不影响这个界。
+式~\eqref{eq:fresh-test-domination} 右端已经消去了就绪事件的示性函数。
+故可以先在某个后代的原支集上对这个界求和，再对它的分层选择取平均。我们始终没有用以到达该后代为条件的分布代替这个支集。
+
+对各个独立选择的层将这个界取平均。对于每个后代的原支集，
+相关祖先的新检验所排除的比例的期望为 $O(\sigma^{-2000\beta})$，
+这是由式~\eqref{eq:low-conflict} 和引理~\ref{lem:flat-levels} 得到的。
+继承集恰好是这些环境空间上的检验集的交。因此，到达一个结点却未能在裁剪时保留 $.9$ 的概率，
+至多为沿其路径的这些损失界之和的一个常数倍。即使不考虑能否到达该结点，由马尔可夫不等式，
+因同一结点内的密度而被排除的概率也是 $O(\sigma^{-1000\beta})$。每个尝试过的结点上，
+预测器和验证失败的贡献为 $O(e^{-cq})$。
+
+树的深度为 $O(\log(w+1))=O(\log\sigma)$。因此，对每个固定结点，沿其祖先路径将失败概率界相加，
+可知它因舍去某棵子树而损失的概率为 $o(1)$。对各结点求和得到期望损失 $o(w)$。
+再加上前面已经证明的因代表和开带条件而删除的 $o(w)$ 个窗口即可。
+
+对实际的好中段目标，关于其端点边缘分布积分后，同样的新检验估计也适用。给定历史和新指标后，这些目标与辅助的分层选择及公共表独立。
+较早的目标面对枢轴的第二支集，较晚的目标面对其第一支集，所以所有相关的关联界都具有所需的时间方向。在目标自己的枢轴处，
+它同时面对两个代表。将坏目标指标与坏端点都算作损失。它们的总数的期望为 $o(k)$，
+由路径上的和得到的其余排除数的界也是 $o(k)$。
+
+在这个论证中，只要生成了第一个枢轴检验，就将它计入，不以第二个检验成功为条件。同样，对祖先检验也不以后代得以保留为条件。因此，
+上面用到的所有条件分布估计都具有引理~\ref{lem:fresh-test} 实际提供的形式。由马尔可夫不等式，
+保留至少 $c k$ 个中段目标的概率有正常数下界。按原次序恰好保留 $\lfloor c k\rfloor$ 个。
+\end{proof}
+
+\subsection{新的解码器及其消息长度}
+
+编码器按树的次序发送树的大小、结点状态、成功结点的构造以及每个结点保留的槽位数。
+参数 $q,\eta,D,L,R,P$ 和各阶段的确定性预算属于公共协议。在每个成功结点处，
+消息还指明其方向、裁剪后的支集大小、行长、行号及预测器的诊断信息。除去已经计入的行号，
+这些整数在每个结点上的代价为 $O(\sigma)$。不发送失败的构造。解码器从两个环境点系统出发，重建每个成功祖先的限制集，
+从而得到每个成功子结点的继承集。预测器的消息给出它的集合 $W$，行长和行号则给出两个验证检验。
+利用公共均匀随机数在解码器已重建的有限取值域中按秩选取元素，就可重新生成一行候选。隐藏支集决定是否接受，
+但要重新生成一个已接受的行就无须知道它们。按窗口原来的次序，将各个枢轴取值域重复规定次数后串接起来，就指定了所有新的槽位取值域。
+解码器始终无须知道旧上下文、旧的槽位标号或具体略去了哪些目标。
+
+\begin{lemma}[新上下文的代价]
+\label{lem:pivot-compression}
+ 引理~\ref{lem:pivot-retention} 的输出有一个新的上下文，满足
+\begin{equation}\label{eq:stage-output}
+ \Lambda'\le CqP\log(w+2)(\sigma+wP)+Cw\sigma,
+ \qquad \Delta'\le CK_*.
+\end{equation}
+ 这些都是确定性界。固定公共表并以保留规定的长度为条件后，流的边缘分布的密度仍以某个阶段常数为上界。
+\end{lemma}
+
+\begin{proof}
+ 在一个成功枢轴处，设裁剪后的支集大小为 $n_A,n_B$。
+两个限制集的大小分别至多为 $Cq^5/n_B$ 和 $Cq^5/n_A$。二者大小之积至多为 $Cq^5e^{CK_*}$，
+见式~\eqref{eq:pivot-support-input}。由关联混合估计，
+它们的笛卡儿积中的旗标数至多为 $Cq^4e^{CK_*}$，从而证明了取值域的界。
+
+为汇总元数据，在一个结点处定义
+\[
+ G=\log(|U_A||U_B|/q^5),\quad
+ b_v=\log(q^5/(n_An_B)),\quad
+ d_A=\log(|U_A|/n_A),\quad d_B=\log(|U_B|/n_B).
+\]
+ 则 $d_A+d_B=G+b_v$，其中 $b_v\le CK_*$。由限制集大小的界，
+左子结点的正部 $G^+$ 至多为 $d_B+C$，右子结点的正部至多为 $d_A+C$。
+所以二者的正势之和至多为 $G^++CK_*+C$。初始势为 $3\sigma+O(1)$。因此，将各祖先处的代价累加起来可知，
+在每个深度，所有成功结点的正势之和至多为 $3\sigma+CwK_*+O(1)$。舍去子结点只会使这个和减小。
+
+成功结点处预测器和验证的代价为 $O(qP(d_A+d_B+P))$，
+见定理~\ref{thm:predictor} 和引理~\ref{lem:fresh-test}。由于 $K_*=o(P)$，
+按深度把上一个界对 $O(\log(w+2))$ 层求和，得到式~\eqref{eq:stage-output} 中的第一项。
+树的各个状态的代价为 $O(w)$，支集大小、行长和保留个数的代价为 $O(w\sigma)$。
+自定界整数编码至多使这些界乘上一个绝对常数。因此，由最大消息长度得到其熵的上界 $\Lambda'$。
+
+由引理~\ref{lem:pivot-retention}，在先前的分布和独立公共表共同给出的分布下，抽取成功的概率有正下界。
+先对各表取平均，固定一个实现，使得在先前的分布及其余辅助选择下抽取的概率有正下界。到这时才以抽取成功为条件。
+流的边缘分布的密度至多乘上这个常数的倒数。这就证明了最后的断言，不要求预测器的捕获分布有任何均匀性。
+\end{proof}
+
+现在可以陈述这两节所建立的完整压缩步骤。
+
+\begin{proposition}[一个压缩阶段]
+\label{prop:compression-stage}
+ 假设选出的一个一致元组及其上下文满足式~\eqref{eq:stage-input} 至式~\eqref{eq:stage-range}，
+其中 $\ell=\Theta(k)$ 是确定的，流的边缘分布的密度有界，
+且引理~\ref{lem:rectangles} 的矩形占用数事件几乎必然成立。那么，
+或者高秩情形的论证与引理~\ref{lem:stream-entropy} 矛盾，或者通过一次成功概率有正常数下界的抽取，
+得到另一个这样的元组，其长度 $\Theta(k)$ 是确定的，
+同时得到满足式~\eqref{eq:stage-output} 的新上下文，其中
+\begin{equation}\label{eq:window-count}
+ w\le C\sigma^{1+\eta/2}/D.
+\end{equation}
+ 它的解码器独立于旧上下文。
+\end{proposition}
+
+\begin{proof}
+ 应用引理~\ref{lem:marking}，以常数概率事件为条件选定确定的类和窗口长度，
+再使用引理~\ref{lem:decoupling}。引理~\ref{lem:high-ranks} 排除了高秩类。在互反类中，
+引理~\ref{lem:flat-levels} 及开带情形下的删除给出了式~\eqref{eq:pivot-support-input} 和相应的平均关联界。
+引理~\ref{lem:pivot-retention} 和引理~\ref{lem:pivot-compression} 完成了构造。
+对开带，式~\eqref{eq:window-count} 由 $k/m\asymp\sigma^{1+\eta/2}/D$ 得到。
+对整数带，有 $w=O(\sigma^{\eta/2})$，由于 $D\le\sigma$，这个界更小。
+所有损失和密度变化都只涉及阶段常数。
+\end{proof}
+
+\subsection{有限次迭代}
+
+\begin{theorem}[不含长一致子序列的流]
+\label{thm:stream}
+ 对每个固定的 $0<\eta<1/10$ 和每个充分大的素数 $q$，
+存在一条由 $N=\lfloor q^4\log q\rfloor$ 个旗标组成的流，
+使其有序旗标图不含 $K_5$ 且独立数小于 $k=\lfloor q(\log q)^{1+\eta}\rfloor$。
+\end{theorem}
+
+\begin{proof}
+ 反设每条流都有一个长度为 $k$ 的一致子序列。选定一个这样的子序列，
+并将流的分布以引理~\ref{lem:rectangles} 中的矩形占用数事件为条件作条件化，这个事件的概率趋于一。
+引理~\ref{lem:stream-entropy} 适用于这个子序列，也适用于上面考虑的每次密度有常数界的抽取。
+起初上下文为空，每个取值域都是全体旗标的集合，所以 $\Lambda=0$ 且 $\Delta=3\sigma+O(1)$。因此
+\[
+ D=O(\sigma^{1-\eta+\beta})\le\sigma^{1-\eta/2}.
+\]
+ 我们将证明，在缩小上下文的同时，参数仍处于允许范围内。
+
+对充分大的 $q$ 有 $P\le3D\sigma^{9\beta}$。
+将它和式~\eqref{eq:window-count} 代入式~\eqref{eq:stage-output} 得
+\begin{align*}
+ \frac{\Lambda'}{k}
+ &\le CD\log\sigma
+       \bigl(\sigma^{9\beta-\eta}
+                +\sigma^{18\beta-\eta/2}\bigr)+o(1)\\
+ &\le D\sigma^{-\eta/3},
+ \qquad \Delta'\le CD\sigma^{6\beta}.
+\end{align*}
+ 这里 $Cw\sigma/k$ 这一项随 $\sigma$ 指数衰减，其余各不等式都用到了 $\beta=\eta/10^7$。
+因此，下一阶段的参数满足
+\begin{equation}\label{eq:D-recurrence}
+ D_{\mathrm{new}}
+ =\sigma^\beta(1+\Lambda'/k+\Delta'\sigma^{-\eta})
+ \le\sigma^{2\beta}+D\sigma^{-\eta/4}.
+\end{equation}
+ 它仍在式~\eqref{eq:stage-range} 的范围内。应用 $O(1/\eta)$ 次后，
+得到 $D\le2\sigma^{2\beta}$。于是再压缩一次就有
+\[
+ \Lambda'/k=o(1),\qquad
+ \Delta' q\sigma/k=O(\sigma^{8\beta-\eta})=o(1).
+\]
+
+这时只执行标记扫描。依次编码上下文、掩码、高代价旗标和余下的低代价旗标，得到
+\[
+ H(F)\le4\sigma\ell+O(k)+\Lambda'+O(\Delta' q\sigma)
+       =4\sigma\ell+O(k).
+\]
+ 但引理~\ref{lem:stream-entropy} 给出 $H(F)\ge4\sigma\ell+\eta\ell\log\sigma-O(k)$。
+由于确定的保留长度仍为 $\ell=\Theta(k)$，当 $q$ 充分大时，两个估计互相矛盾。
+只用了依赖于 $\eta$ 的固定数目的阶段，所以各个保留比例和密度界始终是常数。原假设不成立。由有序旗标图的构造，
+所得流的旗标图不含 $K_5$，证明完毕。
+\end{proof}

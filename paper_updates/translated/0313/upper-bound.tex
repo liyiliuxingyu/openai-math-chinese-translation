@@ -1,0 +1,142 @@
+\section{经典上界}
+\label{sec:upper}
+
+我们先证明上界。这一证明独立于下界所用的构造。该估计是经典结果~\cite{AKS1980}。
+我们的证明使用 Alon~\cite{Alon1996} 的均匀随机独立集方法。关于无三角形图的独立数界，
+另见 Shearer~\cite{Shearer1983}，关于精确的占用率估计，
+另见 Davies、Jenssen、Perkins 和 Roberts~\cite{DJPR2018}。
+
+\begin{theorem}
+\label{thm:upper}
+ 存在绝对常数 $C$，使得对每个整数 $t\ge2$ 都有
+\[
+ r(5,t)\le C\frac{t^4}{(\log t)^3}.
+\]
+\end{theorem}
+
+证明包含两个要点。无三角形图有一个独立集，其大小比贪心界大一个对数因子。若一个图中相邻顶点对的公共邻点很少，
+则可经随机抽样从中得到一个足够大的无三角形子图。将这两个事实依次应用于不含 $K_4$ 和不含 $K_5$ 的图，
+就得到 $\log t$ 的三次幂。
+
+\begin{lemma}
+\label{lem:occupancy}
+ 设 $H$ 是有 $n$ 个顶点的有限无三角形图，并设实数 $D\ge1$ 是其最大度的上界。则
+\[
+ \alpha(H)\ge\frac{n\log(D+1)}{8(D+1)}.
+\]
+\end{lemma}
+
+\begin{proof}
+ 可设 $n>0$。均匀随机选取一个独立集 $I$，选取范围是 $H$ 的所有独立集（包括空集），
+并令 $\mu=\mathbb E|I|/n$。固定一个顶点 $x$，
+以 $I$ 在闭邻域 $N[x]=N(x)\cup\{x\}$ 之外的部分为条件。
+令 $Z_x$ 表示 $x$ 的邻点中在这一固定的外部集合里没有邻点的顶点数。这 $Z_x$ 个顶点两两不相邻。因此，
+在 $N[x]$ 内所有可能的补全方式是 $\{x\}$ 以及这些邻点的 $2^{Z_x}$ 个子集。于是
+\[
+ \Pr(x\in I\mid I\setminus N[x])
+ =\frac1{1+2^{Z_x}}\ge\frac12\,2^{-Z_x},
+ \qquad
+ \mathbb E(|I\cap N(x)|\mid I\setminus N[x])\ge\frac{Z_x}{4}.
+\]
+ 第二个不等式由对各子集求和得到，其左端为 $Z_x2^{Z_x-1}/(1+2^{Z_x})$，在 $Z_x=0$ 时取值为零。
+
+现在从所有顶点中均匀选取 $X$，使之与 $I$ 独立。由双重计数得
+\[
+ \mathbb E Z_X
+ \le\frac4n\sum_v\deg(v)\Pr(v\in I)\le4D\mu.
+\]
+ 将 Jensen 不等式用于凸函数 $z\mapsto2^{-z}$，得到
+\begin{equation}\label{eq:occupancy-fixed-point}
+ \mu\ge\frac12\mathbb E2^{-Z_X}
+ \ge\frac12\,2^{-4D\mu}.
+\end{equation}
+ 记 $u=D+1$。若 $\mu<\log u/(8u)$，则 $4D\mu\log2<\tfrac12\log u$，
+所以由式~\eqref{eq:occupancy-fixed-point} 得 $\mu>1/(2\sqrt u)$。
+但不等式 $\log u\le\sqrt u$ 对 $u\ge1$ 成立，
+且假设的不等式给出 $\mu<1/(8\sqrt u)$，矛盾。
+最后，$\alpha(H)\ge\mathbb E|I|=n\mu$。
+\end{proof}
+
+引理~\ref{lem:occupancy} 中的度参数不必等于实际的最大度。特别地，任取 $D\ge1$ 时，这个引理也适用于无边图。
+
+\begin{lemma}
+\label{lem:sample-triangle-free}
+ 设 $G$ 是有 $n$ 个顶点、最大度为 $d>0$ 的有限图。设每对相邻顶点至多有 $m$ 个公共邻点，
+其中 $m>0$，$dm\ge1$，并且 $p=(dm)^{-1/2}$ 满足 $pd\ge1$。
+则 $G$ 有一个无三角形诱导子图 $H$，满足
+\[
+ |V(H)|\ge\frac34pn,
+ \qquad \Delta(H)\le12pd.
+\]
+\end{lemma}
+
+\begin{proof}
+ 用 $e(G)$ 和 $T(G)$ 分别表示边数和三角形数。每个三角形在它的三条边处各被计数一次，所以
+\[
+ 3T(G)=\sum_{xy\in E(G)}|N(x)\cap N(y)|
+ \le me(G)\le\frac{ndm}{2}.
+\]
+ 以概率 $p$ 独立地保留每个顶点，得到集合 $S$。由期望的线性性得
+\begin{align*}
+ \mathbb E\left[|S|-T(G[S])-\frac{2e(G[S])}{12pd}\right]
+ &\ge pn-\frac{p^3ndm}{6}-\frac{p^2nd}{12pd}\\
+ &=\frac34pn.
+\end{align*}
+ 选取一个使方括号中的量至少达到该期望的实现。删去度大于 $12pd$ 的所有顶点，这里的度在原来的图 $G[S]$ 中计算，
+这样的顶点至多有 $2e(G[S])/(12pd)$ 个。再从余下的三角形中逐个删去一个顶点，直到没有三角形为止。
+后一步至多再删去 $T(G[S])$ 个顶点。余下的诱导子图的阶和最大度满足要求。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:upper} 的证明]我们对充分大的 $t$ 证明这些估计，
+增大最后的常数即可涵盖其余有限多个较小的值。首先，若 $G$ 不含三角形且 $\alpha(G)<t$，则每个邻域都是独立集，
+所以其最大度至多为 $t-1$。在引理~\ref{lem:occupancy} 中取 $D=t-1$ 得 $|V(G)|<8t^2/\log t$。
+从而
+\begin{equation}\label{eq:ramsey-three-upper}
+ r(3,t)\le C_3\frac{t^2}{\log t}
+\end{equation}
+ 对某个绝对常数 $C_3$ 成立。
+
+其次，令 $s\in\{4,5\}$，设 $G$ 不含 $K_s$ 且 $\alpha(G)<t$。
+记 $n=|V(G)|$，$d=\Delta(G)$。每个邻域都不含 $K_{s-1}$ 且独立数小于 $t$，
+故 $d<r(s-1,t)$。一条边的两个端点的公共邻域不含 $K_{s-2}$。因此，每对相邻顶点的共度的一个上界为
+\[
+ m=\begin{cases}
+ t,&s=4,\\
+ r(3,t),&s=5.
+ \end{cases}
+\]
+ 这里第一种情形用到这个公共邻域是独立集，第二种情形用到它不含三角形。
+
+若 $d\le t^{s-5/2}$，则由贪心选取得 $n<t(d+1)$。具体地说，反复选取一个顶点加入独立集，
+再去掉它的至多含 $d+1$ 个顶点的闭邻域。于是
+\[
+ n\le2t^{s-3/2}
+ =o\!\left(\frac{t^{s-1}}{(\log t)^{s-2}}\right).
+\]
+ 否则，令 $p=(dm)^{-1/2}$。当 $s=4$ 时有 $pd>t^{1/4}$。当 $s=5$ 时，
+由式~\eqref{eq:ramsey-three-upper} 得
+\[
+ pd=\sqrt{d/m}
+ \ge C_3^{-1/2}t^{1/4}\sqrt{\log t}\ge t^{1/5}
+\]
+ 对所有充分大的 $t$ 成立。因此引理~\ref{lem:sample-triangle-free} 的假设成立。
+该引理给出的子图 $H$ 仍然满足 $\alpha(H)<t$。
+在引理~\ref{lem:occupancy} 中取 $D=12pd$，得到
+\[
+ t>\alpha(H)
+ \ge\frac{(3/4)pn\log(12pd+1)}{8(12pd+1)}
+ \ge c\frac{n\log t}{d}
+\]
+ 其中 $c>0$ 是绝对常数。由此断定
+\begin{equation}\label{eq:ramsey-upper-step}
+ n\le C\frac{td}{\log t}
+ \le C\frac{t\,r(s-1,t)}{\log t}
+\end{equation}
+ 在度较大的情形成立。
+
+先在 $s=4$ 时应用这个论证，用到式~\eqref{eq:ramsey-three-upper}。结合度较小的情形，
+得到 $r(4,t)\le C_4t^3/(\log t)^2$。接着在 $s=5$ 时应用这个论证，
+把已经得到的 $r(4,t)$ 的上界用于式~\eqref{eq:ramsey-upper-step}。
+这就得到所需的 $r(5,t)\le Ct^4/(\log t)^3$。每次从避开所禁子图的图转到拉姆齐数时，
+都把加上的 1 吸收到绝对常数中。
+\end{proof}
