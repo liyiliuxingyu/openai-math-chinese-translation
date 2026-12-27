@@ -227,7 +227,7 @@
 
 逐篇比对 PDF 路径后，[固定版](https://github.com/openai/math/tree/4eaee87548250b2682affda7d05d947c05554bae) 的 721 篇都能在[扩充版](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/CONTENTS.md) 的 748 篇中找到，前 128 篇的目录位置相同。[12 月 14 日版](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/CONTENTS.md) 增加 4 篇，保留原有编号，另编第 749–752 篇。[对照记录](upstream-2026-12-16.json)包含各篇 PDF、源目录与主文件的 Git 对象。[12 月 19 日版](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/CONTENTS.md) 新增第 753–756 篇，未改动已登记的论文文件。[增量记录](upstream-2026-12-20.json)列出 18 个 Git 对象、字节数和 SHA-256，包括第 756 篇的 6 份插图源码。[12 月 25 日版](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/CONTENTS.md) 新增第 757–764 篇，修订第 753 篇。两版的正文差异另列，仍按一篇计。[本次增量](upstream-2026-12-27.json)登记 24 个新增文件和 3 个修订文件。已按固定版底稿核译 310 篇。按固定目录还剩 411 篇，按最新目录还剩 454 篇。第 264–265、273–274 篇暂未翻译，计入剩余篇数。第 712–748 篇共 37 篇均在计划内，已有的提要和节选不计作全文。另列旧稿《VP 与 VNP 不同》已有摘要，尚待译正文，不计入 764 篇。目录统计按稿件，未将同一成果的不同版本合并计数。
 
-第 315 篇《超立方体拉姆齐数具有线性阶》已译[第 1–5 节](translated/0315/)，从[原稿](original/0315/build/sections/06-very-small-polynomial-width-on-the-broad-side-polynomial-defect.tex)第 1 行的第 6 节标题接续。[在译检查](qa/0315/structure.json)未计入全文，未发布试编样张。[第 314 篇校读记录](qa/0314/notes.md)列出译文与核验范围。第 712–748 篇选译进度另存，选译线从第 737 篇第 2 节接续，先对照定理 2.1。
+第 315 篇《超立方体拉姆齐数具有线性阶》已译[第 1–12 节](translated/0315/)，从[原稿](original/0315/build/sections/13-patch-tiling-under-9.tex)第 1 行的第 13 节标题接续。[在译检查](qa/0315/structure.json)未计入全文，未发布试编样张。[第 314 篇校读记录](qa/0314/notes.md)列出译文与核验范围。第 712–748 篇选译进度另存，选译线从第 737 篇第 2 节接续，先对照定理 2.1。
 
 ## 编译与核验
 
