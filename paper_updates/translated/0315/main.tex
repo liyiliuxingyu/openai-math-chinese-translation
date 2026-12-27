@@ -1,0 +1,109 @@
+\PassOptionsToPackage{dvipsnames}{xcolor}
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{xurl}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{needspace,float,flafter}
+\let\jobdescription\description
+\let\endjobdescription\enddescription
+\usepackage{enumitem}
+\let\description\jobdescription
+\let\enddescription\endjobdescription
+\usepackage{booktabs,longtable,array,graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,positioning,fit,calc,matrix,patterns,decorations.pathreplacing,shapes.geometric}
+\usepackage{xcolor}
+\usepackage[unicode,bookmarksopen=true,bookmarksopenlevel=1,bookmarksnumbered=true,hypertexnames=false,colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[figure,table]{hypcap}
+\hypersetup{pdftitle={超立方体拉姆齐数具有线性阶},pdfauthor={OpenAI},pdflang={zh-CN},pdfsubject={超立方体的双色拉姆齐数}}
+\renewcommand{\proofname}{证明}
+\urlstyle{same}
+\raggedbottom
+\allowdisplaybreaks[2]
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{4em}
+\setlist[enumerate]{itemsep=3pt,topsep=5pt}
+\setlist[itemize]{itemsep=3pt,topsep=5pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\usepackage[section]{placeins}
+\hypersetup{pdfkeywords={超立方体，拉姆齐数，嵌入，随机重抽样，霍尔定理}}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\usepackage{needspace,etoolbox}
+\makeatletter
+\def\statementspace{%
+  \if@nobreak\else\par\Needspace{4\baselineskip}\fi}
+\makeatother
+\BeforeBeginEnvironment{theorem}{\statementspace}
+\BeforeBeginEnvironment{lemma}{\statementspace}
+\BeforeBeginEnvironment{proposition}{\statementspace}
+\BeforeBeginEnvironment{corollary}{\statementspace}
+\BeforeBeginEnvironment{definition}{\statementspace}
+\BeforeBeginEnvironment{remark}{\statementspace}
+\setlist{itemsep=2pt,topsep=5pt,parsep=0pt}
+\renewcommand{\refname}{参考文献}
+\setlength{\emergencystretch}{5em}
+\setcounter{tocdepth}{2}
+\pretocmd{\subsection}{\Needspace{9\baselineskip}}{}{\PackageError{paper}{Subsection spacing hook failed}{}}
+\ExplSyntaxOn
+\cs_if_exist:NT \__xeCJK_boundary_par_carry:
+  {
+    \tl_if_in:cnT { ver@xeCJK.sty } { 3.11.0 }
+      {
+        \cs_new_eq:NN \mathzh_saved_par_carry: \__xeCJK_boundary_par_carry:
+        \AtBeginEnvironment{tikzpicture}
+          {
+            \cs_set_protected:Npn \__xeCJK_boundary_par_carry:
+              {
+                \tl_if_exist:cT
+                  { g__xeCJK_boundary_par_level_ \int_eval:n { \tex_currentgrouplevel:D + 1 } _tl }
+                  { \mathzh_saved_par_carry: }
+              }
+          }
+      }
+  }
+\ExplSyntaxOff
+\title{超立方体拉姆齐数具有线性阶}
+\author{OpenAI}
+\date{2026 年 9 月 23 日}
+\postdisplaypenalty=9500
+
+\begin{document}
+\maketitle
+\begin{abstract}
+我们证明，$n$ 维二元立方体的双色拉姆齐数至多为 $C2^n$，其中 $C$ 为绝对常数。这就肯定地解决了 Burr 和 Erd\H{o}s 提出的超立方体拉姆齐猜想。
+\end{abstract}
+\input{sections/01-introduction.tex}
+\clearpage
+\begingroup
+\small\linespread{1.04}\selectfont
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\clearpage
+\input{sections/proof-inputs.tex}
+\clearpage
+\appendix
+\input{sections/regime-table.tex}
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{参考文献}
+\markboth{参考文献}{参考文献}
+\begingroup
+\small\linespread{1.03}\selectfont
+\let\origbib\thebibliography
+\renewcommand{\thebibliography}[1]{\origbib{#1}\rightskip=0pt plus 1.85em\relax\interlinepenalty=10000\relax}
+\input{references.tex}
+\endgroup
+\end{document}

@@ -1,0 +1,58 @@
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=black!65,rounded corners=2pt,fill=black!2,
+    align=center,font=\small,inner sep=6pt,text width=12.1cm,
+    minimum height=1.05cm},
+  arrow/.style={-{Stealth[length=2mm]},line width=.65pt,draw=black!75},
+  note/.style={font=\footnotesize,align=left,text width=5.6cm}
+]
+\node[box] (actual) at (0,0)
+  {运行完成时指定的各对端点\\
+   保留到达每个阶段且每项成对检验成立的事件};
+\node[box] (late) at (0,-2.3)
+  {在进入各后期类时的历史给定的条件下，\\
+   该类内相互独立的参照输出};
+\node[box] (lists) at (0,-4.6)
+  {以避开终端失败事件为条件的初始分配\\
+   计算 \(\mathbf1_{\mathcal G}\Phi(S_{\rm fin})\)};
+\node[box] (initial) at (0,-6.9)
+  {以避开终端失败事件为条件之前的初始分配\\
+   使用置换池和有限次重抽样，保留 \(\mathcal G\)};
+\node[box] (fresh) at (0,-9.2)
+  {给定同一组固定的池，独立地重新抽取单元状态\\
+   使用校准后的单元策略，保留 \(\mathcal G\)};
+\node[box] (iid) at (0,-11.5)
+  {各池的槽位独立均匀抽取时新抽取的单元状态\\
+   保留各池分别典型的条件 \(\mathcal T\)};
+
+\draw[arrow] (actual) -- (late)
+  node[midway,right=3pt,note]
+  {按逆序逐类估计后期输出的上界\\
+   命题~\ref{prop:late-assignment}};
+\draw[arrow] (late) -- (lists)
+  node[midway,right=3pt,note]
+  {连同辅助数据的门指示量对成对命中因子积分\\
+   估计式~\eqref{eq:source-27}};
+\draw[arrow] (lists) -- (initial)
+  node[midway,right=3pt,note]
+  {条件期望至多为原值的 \(1+o(1)\) 倍\\
+   命题~\ref{prop:terminal-avoidance}};
+\draw[arrow] (initial) -- (fresh)
+  node[midway,right=3pt,note]
+  {固定池，重抽样给出同一非负检验的上界\\
+   命题~\ref{prop:initial-resampling-comparison}};
+\draw[arrow] (fresh) -- (iid)
+  node[midway,right=3pt,note]
+  {先将 \(\mathcal G\) 弱化为 \(\mathcal T\)，再比较槽位\\
+   引理~\ref{lem:late-classes-cells}};
+\end{tikzpicture}
+\caption{命题~\ref{prop:low-endpoint-kernels} 中端点乘积的逐步上界比较。
+前两步操作交替进行，按逆序每次处理一类。对后期各类逐类作条件比较，进入该类时的历史指示量一直保留到进行这次比较为止。
+每一对的辅助数据门指示量都保留到对其命中因子积分为止。
+池的门事件 \(\mathcal G\) 要求各池分别典型，并且在预先固定的确定性模拟时限内始终满足式~\eqref{eq:source-23}。
+在固定池的重抽样比较中一直保留该事件，到比较槽位之前才将其弱化为各池分别典型的事件 \(\mathcal T\)。
+每条箭头都给出了相应非负检验函数的上界。所有箭头均未断言分布相同或在避开坏事件之后仍有独立性。
+本图未列随后针对非孤立行所作的单元内标签、箱、池和历史比较。}
+\label{fig:endpoint-comparisons}
+\end{figure}
