@@ -1,0 +1,272 @@
+\subsection{层次结构的对偶归约}
+\label{app:hierarchy-dual}
+
+本节证明层次结构的估计所需的一个归约，将矩阵问题化为嵌入问题。标记节点可以构成非根节点的任意子集。事实上，
+此归约用到的唯一一条层次结构性质是每条边至多属于两个集合 $O(t)$。
+
+设 $G=(V,E)$ 是连通的无自环多重图，其中 $n=|V|\geq2$，$m=|E|$。固定每条边的定向，
+用 $b_e$ 表示其关联列向量，并令
+\[
+ B=[b_e]_{e\in E},\qquad L_G=BB^{\mathsf T},\qquad
+ \mathcal C=\{S:\varnothing\ne S\subsetneq V\},\qquad
+ d_S=|\delta_G(S)|.
+\]
+于是 $d_S=\mathbf1_S^{\mathsf T}L_G\mathbf1_S>0$ 对 $S\in\mathcal C$ 成立。
+设 $\mathcal M$ 为标记节点集，
+并假设 $O(t)\ne\varnothing$ 对 $t\in\mathcal M$ 成立。用下确界定义捷径规划的值。
+\begin{equation}
+\label{hd:primal}
+ p_*=
+ \inf_{\substack{D\succ0\\
+       \mathbf1_S^{\mathsf T}D\mathbf1_S\leq d_S\ (S\in\mathcal C)}}
+ \ \max_{t\in\mathcal M}
+ \frac1{|O(t)|}\sum_{e\in O(t)} b_e^{\mathsf T}D^{-1}b_e.
+\end{equation}
+这里及本节以下各处，$D\succ0$ 表示在全空间 $\mathbb R^V$ 上正定。不对 $S=V$ 施加约束。
+当 $\mathcal M=\varnothing$ 时，规定目标函数和 $p_*$ 都等于零。
+
+对二值矩阵 $X\in\{0,1\}^{h\times V}$，令
+\[
+ \mathcal E(X)=\sum_{e\in E}\|Xb_e\|_2^2.
+\]
+称矩阵 $U\in\mathbb R^{E\times h}$ 为\emph{行半正交的}，
+如果 $UU^{\mathsf T}=I_m$。用 $e$ 标记的那一行记作 $u_e^{\mathsf T}$。
+于是向量 $u_e\in\mathbb R^h$ 构成标准正交组，且这一约定要求 $h\geq m$。除此之外，
+维数 $h$ 可以任取。总可以给 $X$ 添上零行。
+
+\Needspace*{3\baselineskip} \begin{lemma}[对偶归约]
+\label{lem:hierarchy-dual}
+沿用以上记号，令
+\begin{equation}
+\label{hd:ratio}
+ Q_*=
+ \sup_{\substack{h\geq m,\ X\in\{0,1\}^{h\times V},\ \mathcal E(X)>0\\
+                  U\in\mathbb R^{E\times h},\ UU^{\mathsf T}=I_m}}
+ \frac{\displaystyle
+       \sum_{t\in\mathcal M}\frac1{|O(t)|}
+       \left(\sum_{e\in O(t)}\langle u_e,Xb_e\rangle\right)^2}
+      {\mathcal E(X)}.
+\end{equation}
+则
+\begin{equation}
+\label{hd:comparison}
+ p_*\leq Q_*\leq2p_*.
+\end{equation}
+因此，如果式~\eqref{hd:ratio} 中的每个比值都不超过 $K$，那么对每个 $\eta>0$，
+都有一个在全空间上正定的矩阵 $D$，它满足式~\eqref{hd:primal} 中的所有割约束，
+且所有标记节点的平均电阻均以 $K+\eta$ 为上界。
+\end{lemma}
+
+\begin{proof}
+若标记节点集为空，取单位矩阵的一个充分小的正倍数即得结论，故设 $\mathcal M\ne\varnothing$。
+下面给出有限维对偶论证，以及涉及矩阵和嵌入的步骤。
+
+\paragraph{有限维空间中的分离}我们使用下述初等几何事实。若 $\mathcal U$ 是欧氏空间的一个非空开凸子集，
+且 $a\notin\mathcal U$，则存在非零向量 $v$，
+使得 $\langle v,x-a\rangle\geq0$ 对每个 $x\in\mathcal U$ 成立。证明如下。
+取 $y\in\mathcal U$，令 $a_j=a+(a-y)/j$。
+各点 $a_j$ 均不属于 $K=\overline{\mathcal U}$。
+否则，$a$ 是 $y\in\mathcal U$ 与 $a_j\in K$ 的严格凸组合，因而属于 $\mathcal U$。
+事实上，将以 $y$ 为心的一个开球与 $\mathcal U$ 中趋于 $a_j$ 的点作凸组合，
+所得集合包含以 $a$ 为心且位于 $\mathcal U$ 中的一个开球。取 $z_j\in K$，
+使得它是离 $a_j$ 最近的点。只要在一个充分大的闭球内极小化距离，就知这样的点存在。利用凸性，
+沿从 $z_j$ 到任意 $x\in K$ 的线段对距离的平方求导，得到
+\[
+ \langle z_j-a_j,x-z_j\rangle\geq0.
+\]
+因此，对 $v_j=(z_j-a_j)/\|z_j-a_j\|_2$ 有 $\langle v_j,x-a_j\rangle\geq\|z_j-a_j\|_2\geq0$。
+取单位向量 $v_j$ 的一个收敛子列，其极限为单位向量 $v$。由于 $a_j\to a$，该向量具有所述性质。
+
+\paragraph{这一规划的强对偶性}令
+\[
+ A_t=\frac1{|O(t)|}\sum_{e\in O(t)}b_eb_e^{\mathsf T},\qquad
+ f_t(D)=\operatorname{tr}(A_tD^{-1}),\qquad
+ g_S(D)=\mathbf1_S^{\mathsf T}D\mathbf1_S-d_S.
+\]
+每个 $f_t$ 在 $D\succ0$ 上都是凸函数。事实上，配方可得
+\[
+ b^{\mathsf T}D^{-1}b
+   =\sup_{x\in\mathbb R^V}
+      \bigl(2b^{\mathsf T}x-x^{\mathsf T}Dx\bigr),
+\]
+这是关于 $D$ 的一族仿射函数的上确界。函数 $g_S$ 是仿射的。选取
+\[
+ 0<\varepsilon_0<\min_{S\in\mathcal C}\frac{d_S}{|S|},
+ \qquad D_0=\varepsilon_0 I.
+\]
+则所有割约束在 $D_0$ 处都严格成立。特别地，$0\leq p_*<\infty$。
+
+考虑由如下向量 $(a,b,s)$ 组成的开凸集，即存在 $D\succ0$ 和 $r\in\mathbb R$，使得
+\[
+ f_t(D)-r<a_t\quad(t\in\mathcal M),\qquad
+ g_S(D)<b_S\quad(S\in\mathcal C),\qquad r<s.
+\]
+点 $(0,0,p_*)$ 不属于此集合，否则就有一个可行的 $D$，使得 $f_t(D)<p_*$ 对每个标记节点都成立。因此，
+由刚刚证明的分离性质，存在一组不全为零的系数 $(\lambda,y,\alpha)$，使得
+\[
+ \lambda\cdot a+y\cdot b+\alpha s\geq\alpha p_*
+\]
+在整个集合上成立。每个系数都非负，因为集合中任一点的任意一个坐标都可以任意增大。而且 $\alpha>0$。为此，
+取 $r_0>\max_t f_t(D_0)$，则集合中存在一点，其各个 $a_t$ 和 $b_S$ 均为负。
+若 $\alpha=0$，这就与分离不等式以及向量 $(\lambda,y)$ 非零且非负相矛盾。归一化使 $\alpha=1$，
+再让上述各严格不等式的右端从上方趋于相应的左端。对每个 $D\succ0$ 和每个 $r\in\mathbb R$，由此得到
+\[
+ \sum_t\lambda_tf_t(D)+\sum_Sy_Sg_S(D)
+       +\left(1-\sum_t\lambda_t\right)r\geq p_*.
+\]
+由于 $r$ 不受限制，必有 $\sum_t\lambda_t=1$。
+
+对任意满足上述求和条件的非负 $\lambda$ 和任意 $y\geq0$，弱对偶性给出反向的界。事实上，在可行的 $D$ 处，
+加权目标与加权约束残差之和至多为 $\max_t f_t(D)$。因此，记
+\[
+ A(\lambda)=\sum_t\lambda_tA_t,\qquad
+ Z(y)=\sum_{S\in\mathcal C}y_S\mathbf1_S\mathbf1_S^{\mathsf T},\qquad
+ d(y)=\sum_{S\in\mathcal C}y_Sd_S,
+\]
+我们已经证明
+\begin{equation}
+\label{hd:lagrange}
+ p_*=
+ \sup_{\substack{\lambda\geq0,\ \sum_t\lambda_t=1\\y\geq0}}
+ \inf_{D\succ0}
+ \left\{\operatorname{tr}(A(\lambda)D^{-1})
+       +\operatorname{tr}(Z(y)D)-d(y)\right\}.
+\end{equation}
+这个论证既不假设原问题的下确界能取到，也不要求其可行矩阵的特征值有统一的正下界。
+
+\paragraph{包括奇异情形在内的矩阵下确界}对任意对称半正定矩阵 $A,Z$，我们断言
+\begin{equation}
+\label{hd:matrix-inf}
+ \inf_{D\succ0}
+ \bigl\{\operatorname{tr}(AD^{-1})+\operatorname{tr}(ZD)\bigr\}
+ =2\operatorname{tr}\bigl((Z^{1/2}AZ^{1/2})^{1/2}\bigr).
+\end{equation}
+先设 $A,Z\succ0$，并令 $H=Z^{1/2}DZ^{1/2}$，$C=Z^{1/2}AZ^{1/2}$。
+左端的目标函数与 $2\operatorname{tr}(C^{1/2})$ 之差等于
+\[
+ \operatorname{tr}(CH^{-1})+\operatorname{tr}(H)
+       -2\operatorname{tr}(C^{1/2})
+   =\|H^{-1/2}C^{1/2}-H^{1/2}\|_{\mathrm F}^2\geq0.
+\]
+当 $H=C^{1/2}$ 时，该差为零，这就证明了此情形的恒等式。对一般的 $A,Z\succeq0$，
+暂时将它们分别换成 $A_\varepsilon=A+\varepsilon I$ 和 $Z_\varepsilon=Z+\varepsilon I$。
+对任意固定的 $D$ 应用正定情形的恒等式，再利用半正定平方根的连续性，
+就得到式~\eqref{hd:matrix-inf} 的下界，其中令 $\varepsilon\downarrow0$。反过来，
+在每个 $D$ 处，未扰动的目标函数值都不超过扰动后的目标函数值，故它的下确界至多为已知的扰动后的下确界。
+令 $\varepsilon\downarrow0$ 即得上界。这里的连续性也可以直接由谱定理推出。对一个收敛的半正定矩阵序列，
+各矩阵的平方根有界，且这些平方根的任意收敛子列都以极限矩阵的唯一半正定平方根为极限。这些扰动用来证明一个辅助矩阵恒等式，
+并不改变允许选取的对偶乘子。
+
+对固定的 $\lambda,y$，将式~\eqref{hd:matrix-inf} 中平方根的迹简记为 $N(\lambda,y)$。
+若 $y\ne0$，则 $d(y)>0$。将 $y$ 乘以 $s\geq0$ 后，
+对偶值变成 $2\sqrt{s}\,N(\lambda,y)-s\,d(y)$，
+它在 $s\geq0$ 上的上确界为 $N(\lambda,y)^2/d(y)$。情形 $y=0$ 的贡献为零。
+于是式~\eqref{hd:lagrange} 变为
+\begin{equation}
+\label{hd:homogeneous}
+ p_*=
+ \sup_{\substack{\lambda\geq0,\ \sum_t\lambda_t=1\\y\geq0,\ y\ne0}}
+ \frac{N(\lambda,y)^2}{d(y)}.
+\end{equation}
+
+\paragraph{从带权割到二值坐标}设 $W=W(\lambda)$ 是一个 $E\times E$ 对角矩阵，其对角元为
+\begin{equation}
+\label{hd:weights}
+ w_e=\left(\sum_{t\in\mathcal M:\ e\in O(t)}
+                      \frac{\lambda_t}{|O(t)|}\right)^{1/2}.
+\end{equation}
+则 $A(\lambda)=BW^2B^{\mathsf T}$。
+若矩阵 $Y$ 的各行为 $\sqrt{y_S}\,\mathbf1_S^{\mathsf T}$，
+则 $Y^{\mathsf T}Y=Z(y)$。
+矩阵 $Z(y)^{1/2}A(\lambda)Z(y)^{1/2}$ 与 $WB^{\mathsf T}Z(y)BW$ 具有相同的非零特征值，
+因为它们分别是两个乘积 $TT^{\mathsf T}$ 和 $T^{\mathsf T}T$，
+其中 $T=Z(y)^{1/2}BW$。因此
+\[
+ N(\lambda,y)=\|YBW\|_*,\qquad
+ d(y)=\sum_{e\in E}\|Yb_e\|_2^2,
+\]
+这里 $\|M\|_*$ 表示 $M$ 的奇异值之和。
+
+对固定的 $\lambda$，式~\eqref{hd:homogeneous} 中的比值关于满足 $y\geq0$、$y\ne0$ 的变量连续。
+用非零的非负有理向量逼近 $y$。当 $y$ 为有理向量时，选取正整数 $q$，使每个 $qy_S$ 都是整数。
+构造二值矩阵 $X$，具体是将行 $\mathbf1_S^{\mathsf T}$ 恰好重复 $qy_S$ 次。
+于是 $X^{\mathsf T}X=qZ(y)$，该比值中作分子的平方项与分母都乘上同一因子 $q$。反过来，
+任意二值矩阵 $X$ 去掉常值行后就给出整数的割重数。常值行对 $XB$ 的贡献为零，故不影响比值。
+添上零行可使 $h\geq m$。由这些观察得到精确恒等式
+\begin{equation}
+\label{hd:binary-nuclear}
+ p_*=
+ \sup_{\substack{h\geq m,\ X\in\{0,1\}^{h\times V},\ \mathcal E(X)>0\\
+                  \lambda\geq0,\ \sum_t\lambda_t=1}}
+ \frac{\|XBW(\lambda)\|_*^2}{\mathcal E(X)}.
+\end{equation}
+这里的极限论证是在所有有限维数上取上确界，并未断言无理割权有精确的有限二值表示。
+
+\paragraph{标准正交的边向量与因子二}对任意 $h\times m$ 矩阵 $M$，若 $h\geq m$，则由奇异值分解可得
+\begin{equation}
+\label{hd:polar}
+ \|M\|_*=\max_{UU^{\mathsf T}=I_m}\operatorname{tr}(UM).
+\end{equation}
+事实上，写成 $M=P\Sigma V^{\mathsf T}$，
+其中 $P^{\mathsf T}P=I_m$，$V$ 是正交矩阵，$\Sigma$ 是对角元非负的对角矩阵。
+将 $P$ 的列向量组补齐，就可以把零奇异值也包括进来。对任意容许的 $U$，
+矩阵 $V^{\mathsf T}UP$ 的各个对角元至多为一，
+从而得到上界 $\operatorname{tr}(UM)\leq\operatorname{tr}(\Sigma)$。
+取 $U=VP^{\mathsf T}$ 即可达到这个上界。
+
+记 $a_e=\langle u_e,Xb_e\rangle$。可以将 $U$ 的个别行乘以 $-1$，
+同时保持 $UU^{\mathsf T}=I_m$。因此，
+无论取式~\eqref{hd:ratio} 中的上确界还是取式~\eqref{hd:polar} 中迹的平方的上确界，
+都可以限制在 $a_e\geq0$ 对所有 $e$ 成立的情形，
+因为把 $a_e$ 换成 $|a_e|$ 不会使这两个表达式中的任何一个减小。
+所以式~\eqref{hd:binary-nuclear} 给出
+\begin{equation}
+\label{hd:weighted-rows}
+ p_*=
+ \sup_{X,U,\lambda}
+ \frac{\left(\sum_e w_ea_e\right)^2}{\mathcal E(X)},
+ \qquad a_e\geq0,
+\end{equation}
+其中对 $X,U,\lambda$ 的其余条件同上。
+
+每条边至多属于两个父边界 $O(t)$。事实上，若其两端点的最近公共祖先为 $s$，
+则只有 $s$ 的分别包含这两个端点的两个子节点，才可能在各自的父边界中含有这条边。限制到标记节点后，该性质仍成立。因此，令
+\[
+ v_e=\sum_{t\in\mathcal M:\ e\in O(t)}
+                    \sqrt{\lambda_t/|O(t)|},
+\]
+利用至多两个非负数的欧氏范数与它们的和之间的初等不等式，得到 $w_e\leq v_e\leq\sqrt2\,w_e$。
+由于 $a_e\geq0$，故
+\begin{equation}
+\label{hd:overlap}
+ \left(\sum_e w_ea_e\right)^2
+ \leq\left(\sum_e v_ea_e\right)^2
+ \leq2\left(\sum_e w_ea_e\right)^2.
+\end{equation}
+对固定的 $X,U$，令
+\[
+ c_t=\frac1{\sqrt{|O(t)|}}\sum_{e\in O(t)}a_e\geq0.
+\]
+则 $\sum_e v_ea_e=\sum_t\sqrt{\lambda_t}\,c_t$。
+由 Cauchy--Schwarz 不等式，
+注意到当分母非零时可在 $\lambda_t=c_t^2/\sum_s c_s^2$ 处取等号，得到
+\[
+ \max_{\lambda\geq0,\ \sum_t\lambda_t=1}
+       \left(\sum_e v_ea_e\right)^2
+   =\sum_t c_t^2.
+\]
+在所有 $c_t$ 均为零时，该恒等式也成立。
+在式~\eqref{hd:overlap} 中取上确界并利用式~\eqref{hd:weighted-rows}，
+即得 $p_*\leq Q_*\leq2p_*$。最后，若 $Q_*\leq K$，则根据有限下确界 $p_*$ 的定义，
+存在可行的 $D\succ0$，使得标记节点上的最大平均值小于 $p_*+\eta\leq K+\eta$。
+\end{proof}
+
+\paragraph{关于维数和定向的约定}该比值与所选的边定向无关，因为将 $b_e$ 反向时可以同时将 $u_e$ 反向。
+允许 $h$ 任意大，也就涵盖了矩形半正交矩阵的另一种常用约定。若 $h<m$，
+且一个 $m\times h$ 矩阵的列向量构成标准正交组，则将其列向量组补成一个 $m\times m$ 正交矩阵，
+再添上 $m-h$ 个零行到 $X$ 中。每条边对应的内积以及分母均保持不变。更一般地，
+任何满足 $UU^{\mathsf T}\preceq I_m$ 的矩阵都可扩充为行半正交矩阵
+\[
+ \bigl[\,U\quad (I_m-UU^{\mathsf T})^{1/2}\,\bigr]
+\]
+同时添上 $m$ 个零行到 $X$ 中，这仍保持比值不变。

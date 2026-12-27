@@ -1,0 +1,77 @@
+\section{迭代与细生成树}
+\label{sec:iteration}
+
+现在把稀疏化步骤转化为统一的界。估计中跟踪的是树填充参数，无须跟踪轮数。损失因子的乘积之所以有界，
+用到了 Harvey 和 Olver 的谱二等分论证~\cite[附录~F，断言~F.3--F.4]{HarveyOlver2014} 中的误差可求和原理。
+
+\begin{proof}[定理~\ref{thm:main} 的证明]选取一个绝对整数常数 \(r_*\)，
+使之不小于命题~\ref{prop:step} 中的阈值。对每个 \(r\ge r_*\)，由该命题得到一个正整数 \(r'\)，
+满足
+\[
+ \frac5{16}\le\frac{r'}r\le\frac12,
+ \qquad
+ \frac{1/2+3\tau}{r'/r}\le1+15r^{-1/16}.
+\]
+这正是式~\eqref{eq:step-ratio-bound} 中的估计。
+
+先设 \(H_0\) 是任意一个至少有两个顶点的图，其中有 \(r_0\ge1\) 棵生成树组成一个填充。
+只要 \(r_i\ge r_*\)，就应用命题~\ref{prop:step} 得到一个子图 \(H_{i+1}\)，其中至少有
+\[
+ r_{i+1}=
+ \left\lfloor\frac{(1-4r_i^{-1/16})r_i}{2}\right\rfloor
+\]
+棵生成树组成一个填充。遇到第一个满足下列条件的 \(j\) 就停止，即 \(r_j<r_*\)。
+由于 \(r_{i+1}\le r_i/2\)，经过有限步就会停止。每个 \(r_i\) 都为正。
+
+若 \(j\ge1\)，则反向使用每步减半的不等式可得
+\[
+ r_i\ge2^{j-1-i}r_{j-1}
+ \ge2^{j-1-i}r_*
+ \qquad(0\le i<j).
+\]
+因此
+\[
+ \sum_{i=0}^{j-1}r_i^{-1/16}
+ \le\frac{r_*^{-1/16}}{1-2^{-1/16}}.
+\]
+令
+\begin{equation}\label{eq:constant-C2}
+ C_{\mathrm{it}}=\exp\left(
+ \frac{15r_*^{-1/16}}{1-2^{-1/16}}
+ \right)\ge1.
+\end{equation}
+对每个割 \(S\)，将各步的不等式相乘，再利用式~\eqref{eq:step-ratio-bound} 得到
+\[
+ \begin{aligned}
+ |\delta_{H_j}(S)|
+ &\le\frac{r_j}{r_0}
+   \prod_{i=0}^{j-1}(1+15r_i^{-1/16})
+   |\delta_{H_0}(S)|\\
+ &\le C_{\mathrm{it}}\frac{r_j}{r_0}|\delta_{H_0}(S)|.
+ \end{aligned}
+\]
+当 \(j=0\) 时，取空积便有同样的不等式。所有这些估计都针对同一个子图序列，并且对每个割同时成立。
+
+由于 \(r_j\ge1\)，最终的图 \(H_j\) 连通。任意一棵生成树 \(T\)，只要它是 \(H_j\) 的生成树，就满足
+\begin{equation}\label{eq:packing-thinness}
+ |\delta_T(S)|\le\frac{C_{\mathrm{it}}r_*}{r_0}|\delta_{H_0}(S)|
+ \qquad(\varnothing\ne S\subsetneq V).
+\end{equation}
+这包括 \(r_0<r_*\) 的情形，此时进行零轮迭代，且因 \(C_{\mathrm{it}}r_*/r_0\ge1\)，
+任取一棵生成树都符合要求。
+
+最后取 \(H_0=G\)。若 \(k\ge2\)，则对一个分成 \(d\ge2\) 个部分的划分，把各部分的割下界相加可知
+\[
+ |E_G(\mathcal P)|\ge\frac{kd}{2}
+ \ge\lfloor k/2\rfloor(d-1).
+\]
+由定理~\ref{thm:packing} 得到 \(\lfloor k/2\rfloor\) 棵构成填充的树。
+若 \(k=1\)，则由连通性得到一棵树。因此，在所有情形下均可取
+\[
+ r_0=\max\{1,\lfloor k/2\rfloor\}\ge k/3.
+\]
+代入式~\eqref{eq:packing-thinness} 即证得定理，其中普适常数为
+\[
+ C=3C_{\mathrm{it}}r_*.
+\]
+\end{proof}

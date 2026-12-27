@@ -1,0 +1,390 @@
+\section{各向同性随机向量定理}
+\label{sec:mss}
+
+本附录证明第~\ref{sec:sparsification} 节所用的 Marcus--Spielman--Srivastava 定理的确切形式。
+证明依次利用特征多项式的期望、一个初等的交错性论证以及一个障碍函数估计。特别地，下面的障碍函数估计由部分分式直接证得，
+无须使用二元稳定多项式的表示定理。
+
+\begin{theorem}[Marcus--Spielman--Srivastava，{~\cite[定理~1.4]{MSS}}]
+\label{thm:mss}
+设 $\epsilon>0$，并设 $v_1,\ldots,v_m$ 是相互独立的随机向量，它们在 $\mathbb C^d$ 中具有有限支撑。若
+\begin{equation}
+ \sum_{i=1}^m\mathbb E[v_iv_i^*]=I_d,
+ \qquad \mathbb E\|v_i\|^2\leq\epsilon\quad(1\leq i\leq m),
+ \label{eq:mss-hypotheses}
+\end{equation}
+则
+\begin{equation}
+ \mathbb P\left\{
+ \left\|\sum_{i=1}^m v_iv_i^*\right\|
+       \leq(1+\sqrt\epsilon)^2\right\}>0.
+ \label{eq:mss-conclusion}
+\end{equation}
+这里 $*$ 表示共轭转置，范数为算子范数。特别地，存在一种结果满足半正定序下相应的上界。实向量是其中的特例。
+\end{theorem}
+
+$d=0$ 的情形显然，故以下证明假设 $d\geq1$。我们将用到多项式因式分解、初等的紧性论证以及标准的有限维线性代数。
+除此之外所需的多项式引理和分析引理将在下文证明。
+
+\subsection{多项式的极限与稳定性}
+
+记 $\mathbb H=\{z\in\mathbb C:\operatorname{Im}z>0\}$。
+若非零多元多项式 $p$ 在所有自变量均属于 $\mathbb H$ 时不为零，就称它是\emph{稳定的}。若其系数还都是实数，
+则称它是\emph{实稳定的}。一个非零的一元实多项式稳定当且仅当它的根全是实数，因为实多项式的非实根成共轭对出现。
+
+\begin{lemma}[一元多项式的极限]
+\label{lem:mss-polynomial-limits}
+设非零一元多项式 $f_\nu$ 的次数一致有界，且逐系数收敛到非零多项式 $f$。
+若所有 $f_\nu$ 在 $\mathbb H$ 中都没有零点，则 $f$ 在该区域中也没有零点。
+若所有 $f_\nu$ 都只有实根，则 $f$ 也只有实根。对次数固定的首一实根多项式，其按序排列的根连续依赖于系数。
+\end{lemma}
+
+\begin{proof}
+为证第一个断言，选取 $a\in\mathbb H$，使得 $f(a)\ne0$。取一条次数恒定的子序列，
+按重数列出它的根 $\lambda_{\nu,1},\ldots,\lambda_{\nu,e}$。
+由添加了无穷远点的复平面的紧性，再取子序列便可使每个根都收敛，允许极限为无穷远点。每个有限极限都在 $\mathbb H$ 以外。
+在因式分解
+\[
+ \frac{f_\nu(z)}{f_\nu(a)}
+   =\prod_{k=1}^e\frac{z-\lambda_{\nu,k}}{a-\lambda_{\nu,k}},
+\]
+中，趋于无穷远的根贡献一个趋于 $1$ 的因子，
+而趋于有限值 $\lambda_k$ 的根在极限中贡献因子 $(z-\lambda_k)/(a-\lambda_k)$。
+所得极限恒等式给出了 $f(z)/f(a)$ 的因式分解，其中所有根都在 $\mathbb H$ 以外。
+若 $f_\nu$ 只有实根，则对扩充实直线使用同样的证明，此时所有有限极限根都是实数。
+
+对于最后一个断言，首一多项式的系数向量集有界时，根也有界。
+事实上，$z^d+\sum_{k<d}a_kz^k$ 的根的绝对值至多为 $1+\max_k|a_k|$，
+因为若相反的严格不等式成立，对几何级数求和便可得出矛盾。由有序根组的任一收敛子序列都可得到极限多项式的因式分解。因此，
+其极限根组必为该多项式唯一的有序根组。这就证明了连续性。
+\end{proof}
+
+\begin{lemma}[关于稳定性的初等运算]
+\label{lem:mss-stability}
+下列断言成立。
+\begin{enumerate}
+\item 若 $A_1,\ldots,A_m$ 为半正定 Hermite 矩阵，$C$ 为 Hermite 矩阵，则
+\[
+ \det\left(xI+C+\sum_{i=1}^m z_iA_i\right)
+\]
+作为 $x,z_1,\ldots,z_m$ 的多项式是实稳定的。若 $\sum_iA_i$ 正定，
+则 $\det(\sum_i z_iA_i)$ 也实稳定。
+\item 若 $p$ 实稳定，
+则 $(1-\partial_i)p$ 实稳定。
+\item 将实稳定多项式中除一个变量以外的其余变量都置为实常数，
+若所得一元多项式非零，则它只有实根。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+对于第一个断言，当所有变量都在 $\mathbb H$ 中时，矩阵的虚部为
+\[
+ (\operatorname{Im}x)I+\sum_i(\operatorname{Im}z_i)A_i\succ0.
+\]
+这样的矩阵非奇异。否则，一个非零核向量所对应的二次型值的虚部将严格为正，产生矛盾。由于 $\sum_iA_i\succ0$，
+同样的论证适用于第二个行列式。当自变量取实值时，这些矩阵是 Hermite 矩阵，行列式为实数，因而多项式系数均为实数。
+
+对于第二个断言，将 $p$ 的所有自变量固定在 $\mathbb H$ 中，并把 $p$ 看作仅关于第 $i$ 个自变量的多项式。
+这个切片不是零多项式，它的根 $\alpha_k$ 的虚部都非正。若切片不是常数，则由因式分解得到
+\begin{equation}
+ \frac{\partial_i p}{p}
+   =\sum_k\frac1{z_i-\alpha_k},
+ \qquad
+ \operatorname{Im}\frac{\partial_i p}{p}<0.
+ \label{eq:mss-log-derivative-upper}
+\end{equation}
+若切片是常数，则商为零。无论哪种情形，该商都不可能等于 $1$，故 $(1-\partial_i)p$ 在此点不为零。这一运算保持系数的实性。
+
+对于最后一个断言，将每个固定的实常数 $a$ 替换成 $a+\mathrm i\eta$，其中 $\eta>0$。
+所得一元多项式在 $\mathbb H$ 中无零点，且逐系数收敛到所述的非零实多项式。
+应用引理~\ref{lem:mss-polynomial-limits} 即可。
+\end{proof}
+
+\subsection{特征多项式的期望}
+
+对 $d$ 行 $d$ 列的半正定 Hermite 矩阵 $A_1,\ldots,A_m$，定义
+\begin{equation}
+ \mu[A_1,\ldots,A_m](x)
+ =\left.
+   \left(\prod_{i=1}^m(1-\partial_{z_i})\right)
+   \det\left(xI_d+\sum_{i=1}^m z_iA_i\right)
+   \right|_{z_1=\cdots=z_m=0}.
+ \label{eq:mss-mixed-polynomial}
+\end{equation}
+
+\begin{lemma}[期望恒等式与实根]
+\label{lem:mss-expectation}
+式~\eqref{eq:mss-mixed-polynomial} 中的多项式为首一的 $d$ 次实根多项式。
+若 $v_1,\ldots,v_m$ 为相互独立的有限支撑随机向量，且 $A_i=\mathbb E[v_iv_i^*]$，则
+\begin{equation}
+ \mathbb E\det\left(xI_d-\sum_{i=1}^m v_iv_i^*\right)
+ =\mu[A_1,\ldots,A_m](x).
+ \label{eq:mss-expectation-identity}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+式~\eqref{eq:mss-mixed-polynomial} 中的行列式由引理~\ref{lem:mss-stability} 知是稳定的，
+施加所有这些算子也保持稳定性。把所有 $z_i$ 特化为零，便得到一个非零实根多项式。要直接看出它非零且是 $d$ 次首一多项式，
+只须注意行列式中 $x^d$ 的系数为 $1$，与各 $z_i$ 无关，
+而每个至少含一个 $z_i$ 的项关于 $x$ 的次数都更低。上述运算保持这一首项系数不变。
+代入 $z_i=\mathrm i\eta$ 并应用引理~\ref{lem:mss-polynomial-limits}，
+就能一次完成所有这些特化。
+
+为证恒等式，设 $M$ 为任意方阵，$v$ 为随机向量，令 $A=\mathbb E[vv^*]$。由秩一行列式恒等式和行列式的求导公式可得
+\begin{align*}
+ \mathbb E\det(M-vv^*)
+ &=\det M-\operatorname{tr}(\operatorname{adj}(M)A)\\
+ &=\left.(1-\partial_z)\det(M+zA)\right|_{z=0}.
+\end{align*}
+这里 $\operatorname{adj}(M)$ 是伴随矩阵。这些恒等式在 $M$ 奇异时仍然成立。
+它们是关于矩阵元素的多项式恒等式，也可以直接由行列式关于各列的多重线性推出。在条件期望下先对 $v_m$ 应用这一公式，
+再对 $v_{m-1}$ 应用，依此类推。独立性使每个协方差矩阵 $A_i$ 在条件化后保持不变。
+有限求和、求导及各次特化可以交换次序，故得式~\eqref{eq:mss-expectation-identity}。
+\end{proof}
+
+\subsection{交错性与结果的选取}
+
+对首一的 $d$ 次实根多项式 $f$，将其根按重数列为 $\lambda_1(f)\leq\cdots\leq\lambda_d(f)$。
+若存在实数 $c_1\leq\cdots\leq c_{d-1}$，使得
+\[
+ \lambda_k(f)\leq c_k\leq\lambda_{k+1}(f)
+ \quad(1\leq k<d)
+\]
+对族中的每个多项式都成立，就称由有限多个这样的多项式组成的族有\emph{公共交错列}。
+
+\begin{lemma}[初等交错判据]
+\label{lem:mss-common-interlacing}
+若有限多个首一的 $d$ 次多项式的每个凸组合都只有实根，则它们有一个公共交错列。因此，对该族上任一组概率权重，
+总有某个权重为正的多项式，其最大根不超过加权平均多项式的最大根。
+\end{lemma}
+
+\begin{proof}
+先考虑两个成员 $p,q$ 以及 $r_t=(1-t)p+tq$，其中 $0\leq t\leq1$。固定一个实数 $x$，
+使之既不是 $p$ 的根，也不是 $q$ 的根。令 $N(t)$ 表示 $r_t$ 中严格小于 $x$ 的根的个数，按重数计。
+由有序根的连续性可知，$N$ 在满足 $r_t(x)\ne0$ 的各点处局部为常数。仿射函数 $r_t(x)$ 至多有一个零点。
+若它在 $t_0\in(0,1)$ 处为零，则 $b=q(x)-p(x)\ne0$。
+
+我们断言 $x$ 是 $r_{t_0}$ 的单根。否则，设其重数为 $\ell\geq2$，写成
+\[
+ r_{t_0}(x+w)=aw^\ell+O(w^{\ell+1}),\qquad a\ne0.
+\]
+当 $h$ 保持固定符号 $\sigma\in\{-1,1\}$ 趋于零时，有
+\[
+ |h|^{-1}r_{t_0+h}\bigl(x+|h|^{1/\ell}z\bigr)
+ \longrightarrow az^\ell+\sigma b
+\]
+这里是逐系数收敛。左端的每个多项式都只有实根，故由引理~\ref{lem:mss-polynomial-limits}，
+其非零极限也只有实根。若 $\ell=2$，则选取符号使得 $\sigma b/a>0$，便得到两个非实根。
+若 $\ell\geq3$，则无论选取哪个符号，方程 $z^\ell=-\sigma b/a\ne0$ 都有非实根。
+这一矛盾证明了断言。
+
+这样，$N$ 只能在这唯一一次单根穿越时改变，且改变量至多为一。所以 $|N(0)-N(1)|\leq1$。
+若 $\lambda_k(p)>\lambda_{k+1}(q)$ 对某个 $k<d$ 成立，
+则可选取 $x$ 严格介于这两个根之间，并避开两个端点多项式的所有根。
+这时 $N(0)\leq k-1$ 且 $N(1)\geq k+1$，矛盾。对每一对多项式应用这一论证可得
+\[
+ \lambda_k(p_i)\leq\lambda_{k+1}(p_j)
+ \quad\hbox{对所有 }i,j\hbox{ 和 }k<d.
+\]
+因此，$c_k=\max_i\lambda_k(p_i)$ 给出一个公共交错列。所有交错不等式都是非严格的，故这一证明也涵盖重根的情形。
+
+对于最后一个断言，去掉权重为零的多项式，用 $P$ 表示加权平均多项式，其最大根为 $\rho$。若 $d=1$，
+则 $\rho$ 是各多项式的根的加权平均，断言随即成立。否则，令 $c=c_{d-1}$。
+对每个多项式均有 $p_i(c)\leq0$，因为它的前 $d-1$ 个根至多为 $c$，而最后一个根至少为 $c$。
+因此 $P(c)\leq0$，又因 $P$ 首一，故 $\rho\geq c$。对每个 $x>\rho$，有 $P(x)>0$，
+从而至少有一个指标使得 $p_i(x)>0$。相应多项式的前 $d-1$ 个根都小于 $x$，
+故正性蕴含 $\lambda_d(p_i)<x$。对这一有限族取最小值并令 $x\downarrow\rho$，
+即证得 $\min_i\lambda_d(p_i)\leq\rho$。
+\end{proof}
+
+\begin{lemma}[从独立向量的支撑集中选取]
+\label{lem:mss-selection}
+对相互独立且具有有限支撑的向量 $v_1,\ldots,v_m$，存在一个概率为正的结果，
+使得 $\sum_i v_iv_i^*$ 的最大特征值不超过 $\mu[\mathbb E v_1v_1^*,\ldots,\mathbb E v_mv_m^*]$ 的最大根。
+\end{lemma}
+
+\begin{proof}
+删去概率为零的支撑点。固定前 $k$ 个向量的取值，对其余向量取特征多项式的期望。所得多项式为首一的 $d$ 次实根多项式，
+这是由引理~\ref{lem:mss-expectation} 得出的，其中把前 $k$ 个向量看作确定性向量。
+这个多项式的各个子节点，是再固定一个向量分别取其各个可能值所得的条件多项式。
+
+这些子节点的每个凸组合仍然只有实根。事实上，它就是对同一向量族求得的特征多项式的期望，
+其中给下一个向量的各个可能值赋以该凸组合的相应概率。因此，
+由引理~\ref{lem:mss-common-interlacing} 可以选取概率为正且最大根不增的一个子节点。
+对 $k=0,\ldots,m-1$ 重复此步骤便得到一个完整的结果。该结果的概率是有限多个正的支撑点概率的乘积，因而为正。
+在叶节点处，多项式就是 $\sum_i v_iv_i^*$ 的特征多项式，其最大根即最大特征值。
+\end{proof}
+
+\subsection{障碍函数的直接证明}
+
+对实稳定多项式 $p$，令
+\[
+ \operatorname{Ab}_p
+ =\{z\in\mathbb R^m:p(z+s)>0
+                    \text{ 对任意 }s\in[0,\infty)^m\text{ 成立}\}.
+\]
+称这样的点\emph{位于诸根上方}。在这个集合中的点处定义
+\[
+ \Phi_p^i(z)=\frac{\partial_i p(z)}{p(z)}.
+\]
+将 $\operatorname{Ab}_p$ 中的任意点加上各坐标非负的向量，所得点仍属于该集合。
+由于 $p$ 在所讨论的各点均为正，以下各导数在局部都有良好定义。
+
+\begin{lemma}[正系数部分分式]
+\label{lem:mss-partial-fractions}
+设 $p$ 为实稳定多项式，$z\in\operatorname{Ab}_p$，并设 $i,j$ 为坐标指标。作为 $t$ 的有理函数，有
+\begin{equation}
+ \Phi_p^i(z+te_j)
+ =c+\sum_{\ell=1}^s\frac{c_\ell}{t-\lambda_\ell},
+ \qquad c\geq0,\quad c_\ell>0,\quad\lambda_\ell<0,
+ \label{eq:mss-positive-partial-fractions}
+\end{equation}
+其中求和可以为空。特别地，当 $t\geq0$ 时，该函数非负、单调不增且为凸函数。
+\end{lemma}
+
+\begin{proof}
+令 $h(t)=p(z+te_j)$，$a(t)=\partial_i p(z+te_j)$。
+多项式 $h$ 由引理~\ref{lem:mss-stability} 知只有实根，且因 $h(0)>0$ 知它非零。
+它在 $[0,\infty)$ 上为正，所以每个根都严格为负。因此，实有理函数 $R=a/h$ 在约去公因子之后只可能有负实极点。
+
+下面证明 $\operatorname{Im}R(t)\leq0$ 对 $t\in\mathbb H$ 成立。
+在式~\eqref{eq:mss-log-derivative-upper} 中，取这样一个点，
+使 $z_j+t$ 为第 $j$ 个坐标的值，其余各坐标取值 $z_k+\mathrm i\eta$。所有坐标的虚部均为正，
+而沿第 $i$ 个方向的对数导数的虚部非正。令 $\eta\downarrow0$。
+由于 $h(t)\ne0$ 在 $t\in\mathbb H$ 时成立，故该商收敛到 $R(t)$，从而证得所需不等式。
+
+此外，$R(t)\geq0$ 对实数 $t\geq0$ 成立。
+事实上，$g(s)=p(z+te_j+se_i)$ 是一个非零的实根多项式，在 $s\geq0$ 时为正。
+用它的负实根 $\beta_k$ 作因式分解，可得
+\[
+ R(t)=\frac{g'(0)}{g(0)}=\sum_k\frac1{-\beta_k}\geq0;
+\]
+这里的空和涵盖 $g$ 为常数的情形。
+
+剩下要做的是确定这一有理函数的形式，这可以直接办到。设极点 $\lambda$ 的阶为 $b\geq1$，
+其主部中最高阶的项为 $a_0(t-\lambda)^{-b}$，其中 $a_0\ne0$ 为实数。
+在 $t=\lambda+r\exp(\mathrm i\theta)$ 处，当 $r\downarrow0$ 时，
+虚部的主项为 $-a_0r^{-b}\sin(b\theta)$。若 $b\geq2$，
+则此项在 $0<\theta<\pi$ 范围内既取正值又取负值，与 $\operatorname{Im}R\leq0$ 矛盾。
+故每个极点均为单极点，而同一不等式在 $b=1$ 时迫使其留数为正。
+
+减去这些单极点处的主部，余下的是一个实多项式。若其次数至少为二，
+则沿各条射线 $t=r\exp(\mathrm i\theta)$ 令半径充分大，其首项的虚部同样会有正有负。
+所减掉的各个分式都是 $O(1/r)$ 的量，不能影响这一结论。故余下的多项式次数至多为一，而且若为一次，则其斜率必为非正。
+由于 $R(t)\geq0$ 对所有实数 $t\geq0$ 成立，斜率不可能为负，常数项也必须非负。
+这就证明了式~\eqref{eq:mss-positive-partial-fractions}。
+
+最后，在 $t\geq0$ 上直接求导可得
+\[
+ R'(t)=-\sum_\ell\frac{c_\ell}{(t-\lambda_\ell)^2}\leq0,
+ \qquad
+ R''(t)=2\sum_\ell\frac{c_\ell}{(t-\lambda_\ell)^3}\geq0.
+\]
+结合 $R(t)\geq0$，就得到所断言的性质。
+\end{proof}
+
+\begin{lemma}[障碍函数的一次平移]
+\label{lem:mss-barrier-shift}
+设 $p$ 是实稳定多项式，$z\in\operatorname{Ab}_p$，并设 $\delta>0$ 满足
+\begin{equation}
+ \Phi_p^j(z)+\frac1\delta\leq1.
+ \label{eq:mss-shift-hypothesis}
+\end{equation}
+令 $q=(1-\partial_j)p$，$w=z+\delta e_j$，则 $w\in\operatorname{Ab}_q$ 且
+\begin{equation}
+ \Phi_q^i(w)\leq\Phi_p^i(z)\qquad\text{对任意 }i.
+ \label{eq:mss-shift-conclusion}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+多项式 $q$ 由引理~\ref{lem:mss-stability} 知是实稳定的。
+依次对各个坐标应用引理~\ref{lem:mss-partial-fractions} 中的单调性，
+可知对每个向量 $s\geq0$，都有
+\[
+ \Phi_p^j(z+s)\leq\Phi_p^j(z)\leq1-1/\delta<1.
+\]
+从而 $q(z+s)=p(z+s)(1-\Phi_p^j(z+s))>0$。
+因此 $z$ 以及由此得到的 $w$ 均属于 $\operatorname{Ab}_q$。
+
+固定 $i$，令 $f(t)=\Phi_p^i(z+te_j)$。交换 $\log p$ 在 $w$ 的一个邻域内的混合求导次序，给出
+\[
+ \Phi_q^i(w)
+ =f(\delta)-\frac{f'(\delta)}{1-\Phi_p^j(w)}.
+\]
+由单调性，分母至少为 $1/\delta$，并且 $f'(\delta)\leq0$。
+由凸性，$f(0)\geq f(\delta)-\delta f'(\delta)$。
+在 $[0,\delta]$ 上对单调不减的导数积分也能得到这一点。于是
+\[
+ \Phi_q^i(w)
+ \leq f(\delta)-\delta f'(\delta)
+ \leq f(0)=\Phi_p^i(z),
+\]
+即所求的不等式。
+\end{proof}
+
+\subsection{最大根的界与证明的完成}
+
+\begin{lemma}[混合多项式的最大根]
+\label{lem:mss-root-bound}
+若 $A_i\succeq0$、$\sum_iA_i=I_d$，
+且 $\operatorname{tr}A_i\leq\epsilon$ 对每个 $i$ 都成立，其中 $\epsilon>0$，
+则 $\mu[A_1,\ldots,A_m]$ 的最大根至多为 $(1+\sqrt\epsilon)^2$。
+\end{lemma}
+
+\begin{proof}
+令
+\[
+ p_0(y)=\det\left(\sum_{i=1}^m y_iA_i\right),
+ \qquad
+ p_j=(1-\partial_{y_j})p_{j-1}\quad(1\leq j\leq m).
+\]
+由引理~\ref{lem:mss-stability} 知第一个多项式实稳定，因为 $\sum_iA_i=I_d$。此外，
+\begin{equation}
+ \mu[A_1,\ldots,A_m](x)=p_m(x,\ldots,x).
+ \label{eq:mss-diagonal-identity}
+\end{equation}
+为核实这一恒等式，在施加算子之前代入 $y_i=x+z_i$。
+这时 $\sum_i y_iA_i=xI_d+\sum_i z_iA_i$，$\partial_{y_i}$ 的作用与 $\partial_{z_i}$ 相同，
+而令所有 $z_i=0$ 得到的恰为式~\eqref{eq:mss-mixed-polynomial}。
+
+令
+\[
+ t=\epsilon+\sqrt\epsilon,
+ \qquad \delta=1+\sqrt\epsilon,
+ \qquad \varphi=\frac\epsilon t=1-\frac1\delta.
+\]
+在 $z^{(0)}=t\mathbf1$ 处，$p_0$ 中的矩阵为 $tI_d$。给各坐标加上非负数，
+相当于加上一个半正定矩阵，故 $z^{(0)}\in\operatorname{Ab}_{p_0}$。对行列式求导可知，
+对每个 $i$，有
+\[
+ \Phi_{p_0}^i(z^{(0)})
+ =\operatorname{tr}((tI_d)^{-1}A_i)
+ \leq\frac\epsilon t=\varphi.
+\]
+归纳定义 $z^{(j)}=t\mathbf1+\delta(e_1+\cdots+e_j)$。
+设 $z^{(j-1)}\in\operatorname{Ab}_{p_{j-1}}$，
+且该点的所有障碍函数值至多为 $\varphi$。由于 $\varphi+1/\delta=1$，
+引理~\ref{lem:mss-barrier-shift} 可沿第 $j$ 个方向应用，
+得到 $z^{(j)}\in\operatorname{Ab}_{p_j}$，并且所有障碍函数值仍然至多为 $\varphi$。
+这样就对每个 $j$ 完成了归纳。
+
+最后，$z^{(m)}=(t+\delta)\mathbf1$ 位于 $p_m$ 的诸根上方。
+由式~\eqref{eq:mss-diagonal-identity}，
+混合多项式对每个实数 $x\geq t+\delta$ 均取正值。
+由引理~\ref{lem:mss-expectation} 知该多项式只有实根，故其最大根至多为
+\[
+ t+\delta=\epsilon+2\sqrt\epsilon+1
+          =(1+\sqrt\epsilon)^2.
+\]
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:mss} 的证明]令 $A_i=\mathbb E[v_iv_i^*]$。
+这些矩阵均为半正定 Hermite 矩阵，
+由式~\eqref{eq:mss-hypotheses} 可知 $\sum_iA_i=I_d$ 且 $\operatorname{tr}A_i=\mathbb E\|v_i\|^2\leq\epsilon$。
+引理~\ref{lem:mss-root-bound} 给出其混合多项式的最大根的上界 $(1+\sqrt\epsilon)^2$。
+于是由引理~\ref{lem:mss-selection} 得到一个概率为正的结果，其最大特征值满足同一上界。
+矩阵 $\sum_i v_iv_i^*$ 为半正定矩阵，故这个最大特征值就是它的算子范数。
+这就证明了式~\eqref{eq:mss-conclusion}。
+\end{proof}

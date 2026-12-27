@@ -1,0 +1,173 @@
+\subsubsection{谱填充}
+\label{hb:spectral-subsection}
+
+我们先证明球袋构造所依据的几何估计。这就是文献~\cite[引理~6.4]{AOG} 中的谱填充结论。
+以下论证给出一个对数型的界，并显式选取半径。这里，\emph{半径平方}为 \(r\) 的欧氏球是指
+\[
+ \mathcal B_2(y,r)=\{z:\|z-y\|_2^2\le r\}.
+\]
+特别地，若两个这样的闭球的球心间距严格大于 \(2\sqrt r\)，则它们不相交。
+
+\begin{lemma}[谱填充]
+\label{hb:spectral-packing}
+设 \(F\) 是一个边集为 \(E\) 的有限多重图中由定向边组成的非空集合，置 \(m=|F|\)。
+给定点 \(Y_v\in\R^E\)，记 \(Y_e=Y_u-Y_v\)，其中 \(e=(u,v)\)，
+并将第 \(e\) 个坐标在向量 \(Y_e\) 中的值记为 \(Y_{e,e}\)。设 \(a>0\) 且
+\begin{equation}\label{hb:spectral-assumption}
+ \Upsilon:=\left(\frac1m\sum_{e\in F}Y_{e,e}\right)^2>0,
+ \qquad
+ \Upsilon\ge\frac a m\sum_{e\in F}\|Y_e\|_2^2.
+\end{equation}
+则 \(a\le1\)，并且存在 \(b\ge2\) 个两两不交的欧氏球，其半径的平方为同一个正数 \(r\)，
+球心取自 \(F\) 中各边的端点的像，且满足
+\begin{equation}\label{hb:spectral-logarithmic}
+ b\ge\frac{am}{16},
+ \qquad
+ br\ge\frac{9m\Upsilon}
+ {512\bigl(5+\log_2(1/a)\bigr)^2}.
+\end{equation}
+因此，对任意 \(0<\varepsilon<1/3\)，选取
+\begin{equation}\label{hb:spectral-constant}
+ C_1(\varepsilon)=\frac{1024}{\varepsilon^2}
+\end{equation}
+便有
+\begin{equation}\label{hb:spectral-conclusion}
+ b\ge\frac{a|F|}{C_1(\varepsilon)},
+ \qquad
+ br\ge\frac{a^\varepsilon\Upsilon|F|}{C_1(\varepsilon)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+由标量形式的 Cauchy--Schwarz 不等式得
+\[
+ \Upsilon\le\frac1m\sum_{e\in F}Y_{e,e}^2
+ \le\frac1m\sum_{e\in F}\|Y_e\|_2^2.
+\]
+最后一个量为正，因而由假设可知 \(a\le1\)。
+
+\smallskip \noindent\emph{矩阵估计。}设 \(P_F:\R^E\to\R^F\) 为坐标限制映射，
+构造 \(m\) 行 \(m\) 列矩阵 \(A\)，其以 \(e\in F\) 为指标的列为 \(P_FY_e\)。
+置 \(\tau=m\sqrt\Upsilon\)。
+设 \(\sigma_1\ge\cdots\ge\sigma_m\ge0\) 是矩阵 \(A\) 的奇异值，则
+\begin{equation}\label{hb:spectral-matrix-bounds}
+ \sum_{i=1}^m\sigma_i\ge|\tr A|=\tau,
+ \qquad
+ \sum_{i=1}^m\sigma_i^2=\|A\|_F^2
+ \le\frac{\tau^2}{am}.
+\end{equation}
+事实上，写出奇异值分解 \(A=\sum_i\sigma_i u_i v_i^{\mathsf T}\)，
+则迹为 \(\sum_i\sigma_i\langle u_i,v_i\rangle\)，
+其绝对值至多为 \(\sum_i\sigma_i\)。由标准正交性可得 Frobenius 范数恒等式，
+再由式~\eqref{hb:spectral-assumption} 以及坐标限制不增大向量范数这一事实，可得相应的上界。
+
+我们还将用到以下低秩逼近不等式。对 \(0\le k\le m\) 和任意矩阵 \(C\)，若其秩至多为 \(k\)，则
+\begin{equation}\label{hb:spectral-rank-bound}
+ \|A-C\|_F^2\ge\sum_{i=k+1}^m\sigma_i^2.
+\end{equation}
+为完整起见，下面给出证明。设 \(Q\) 是到矩阵 \(C\) 的列空间上的正交投影。由于 \((I-Q)C=0\)，利用正交投影和奇异值分解得到
+\[
+ \|A-C\|_F^2
+ \ge\|(I-Q)A\|_F^2
+ =\sum_{i=1}^m\sigma_i^2\bigl(1-\|Qu_i\|_2^2\bigr).
+\]
+各数 \(w_i=\|Qu_i\|_2^2\) 均属于 \([0,1]\)，
+且 \(\sum_iw_i=\rank Q\le k\)。由于 \(\sigma_i^2\) 单调不增，
+故 \(\sum_i\sigma_i^2w_i\le\sum_{i=1}^k\sigma_i^2\)。事实上，
+将可用的权重从靠后的指标移到靠前的指标，总不会使这个加权和减小，因此让前 \(k\) 个指标的权重都等于一就能达到最大值。
+这样就证明了式~\eqref{hb:spectral-rank-bound}，其中也包括 \(k=0\) 的情形。
+
+\smallskip \noindent\emph{选取奇异值序列的尾段。}定义
+\[
+ p_0=\left\lfloor\frac{am}{16}\right\rfloor+1,
+ \qquad T_p=\sum_{i=p}^m\sigma_i^2\quad(1\le p\le m).
+\]
+有 \(1\le p_0\le m\)。由式~\eqref{hb:spectral-matrix-bounds}，
+\[
+ \sum_{i<p_0}\sigma_i
+ \le\sqrt{(p_0-1)\sum_i\sigma_i^2}
+ \le\frac\tau4.
+\]
+该和在 \(p_0=1\) 时为零，故这里也包括 \(am\) 任意小的情形。于是
+\begin{equation}\label{hb:spectral-surviving-sum}
+ \sum_{i=p_0}^m\sigma_i\ge\frac{3\tau}{4}.
+\end{equation}
+将整数区间 \([p_0,m]\) 划分为以下非空区块
+\[
+ I_j=\{2^jp_0,\ldots,\min(2^{j+1}p_0-1,m)\},
+ \qquad 0\le j<L,
+\]
+其中
+\[
+ L=1+\left\lfloor\log_2\frac m{p_0}\right\rfloor
+ \le 5+\log_2(1/a).
+\]
+若一个区块的首个指标为 \(p=2^jp_0\)，则该区块的基数至多为 \(p\)。因而由 Cauchy--Schwarz 不等式可得
+\[
+ \sum_{i\in I_j}\sigma_i\le\sqrt{pT_p}.
+\]
+将该不等式求和并利用式~\eqref{hb:spectral-surviving-sum}，可知这些首个指标中至少有一个 \(p\) 满足
+\begin{equation}\label{hb:spectral-large-tail}
+ p\ge p_0>\frac{am}{16},
+ \qquad
+ pT_p\ge\frac{9\tau^2}{16L^2}>0.
+\end{equation}
+
+\smallskip \noindent\emph{按显式给定的半径选球。}固定正数
+\begin{equation}\label{hb:spectral-radius}
+ r=\frac{T_p}{32m}.
+\end{equation}
+逐一考察 \(F\) 中各边的端点的像，当且仅当一个点与此前保留的每个点的距离都大于 \(2\sqrt r\) 时才保留它。
+这一有限过程产生一组球心 \(Y_{w_1},\ldots,Y_{w_b}\)，相应的闭球两两不交，半径的平方为 \(r\)。
+由极大性还可知，每个端点的像 \(Y_v\) 与某个球心的距离至多为 \(2\sqrt r\)。选取这样的一个球心，
+将对应的顶点记为 \(c(v)\)。
+
+若 \(b\le p\)，则按下式定义矩阵 \(C\)。
+\[
+ C_e=P_F\bigl(Y_{c(u)}-Y_{c(v)}\bigr)
+ \qquad(e=(u,v)\in F).
+\]
+矩阵 \(C\) 的每一列都属于向量 \(P_F(Y_{w_j}-Y_{w_1})\)（\(2\le j\le b\)）所张成的空间，
+故 \(\rank C\le b-1\le p-1\)。另一方面，
+\begin{align*}
+ \|A-C\|_F^2
+ &\le\sum_{e=(u,v)\in F}
+ \bigl\|(Y_u-Y_{c(u)})-(Y_v-Y_{c(v)})\bigr\|_2^2\\
+ &\le\sum_{e=(u,v)\in F}
+ 2\bigl(\|Y_u-Y_{c(u)}\|_2^2+
+          \|Y_v-Y_{c(v)}\|_2^2\bigr)
+ \le16mr=\frac{T_p}{2}.
+\end{align*}
+这与式~\eqref{hb:spectral-rank-bound} 矛盾，因为在 \(k=p-1\) 时，
+该式给出同一量的下界 \(T_p>0\)。因此 \(b\ge p+1\ge2\)。
+结合式~\eqref{hb:spectral-large-tail} 和式~\eqref{hb:spectral-radius} 可得
+\[
+ b>\frac{am}{16},
+ \qquad
+ br\ge\frac{pT_p}{32m}
+ \ge\frac{9m\Upsilon}{512L^2}.
+\]
+再用 \(L\) 的上界即得式~\eqref{hb:spectral-logarithmic}。
+
+\smallskip \noindent\emph{化为幂次界。}令 \(t=\log(1/a)\ge0\)。
+由于 \(\log2\ge1/2\)，故 \(5+\log_2(1/a)\le5+2t\)。
+由初等计算可知 \(t e^{-\varepsilon t/2}\) 的最大值为 \(2/(e\varepsilon)\le1/\varepsilon\)，
+且 \(5\le5/(3\varepsilon)\) 对 \(0<\varepsilon<1/3\) 成立。因此
+\[
+ \bigl(5+\log_2(1/a)\bigr)e^{-\varepsilon t/2}
+ \le5+\frac2\varepsilon<\frac4\varepsilon.
+\]
+平方后代入式~\eqref{hb:spectral-logarithmic}，得到
+\[
+ br\ge\frac{9\varepsilon^2}{8192}
+       a^\varepsilon m\Upsilon
+ \ge\frac{\varepsilon^2}{1024}
+       a^\varepsilon m\Upsilon.
+\]
+最后，\(C_1(\varepsilon)\ge16\)，
+故式~\eqref{hb:spectral-conclusion} 中关于个数的估计也随之成立。
+\end{proof}
+
+要求有许多不同的球心时，\(\Upsilon\) 为正这一假设是必要的。若 \(\Upsilon=0\)，
+则式~\eqref{hb:spectral-assumption} 强制 \(Y_e=0\) 对每个 \(e\in F\) 成立，
+此时所有端点的像都可能重合。对于应用本引理所要估计的那些和的平方，这样的集合贡献为零，因而可将其舍去。

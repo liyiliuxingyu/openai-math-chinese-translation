@@ -1,0 +1,364 @@
+\subsubsection{切分出内部球}
+\label{ha:carving}
+
+记 $[z]_+=\max\{z,0\}$，并令
+\[
+ \theta=\frac{C_4}{6C_3}.
+\]
+由对常数的假设可得
+\begin{equation}
+ \begin{split}
+ C_3-1&\geq 2\bigl(C_4+4(C_4+2)^2\bigr),\\
+ \frac78(C_3-1)&\geq C_4+4,\qquad
+ C_3\geq 2C_4(C_4+2),\qquad
+ \theta\leq\frac1{12(C_4+2)}\leq\frac1{60}.
+ \end{split}
+ \label{ha:constant-consequences}
+\end{equation}
+例如，第一个不等式只需将 $1$ 从不等式 $C_3\geq2(C_4+1)+8(C_4+2)^2$ 的两边减去即可得到。
+同一个下界在 $C_4\geq3$ 时也给出其余各个不等式。
+
+在第 $\ell$ 阶段，给当前排列中的每条记录 $A$ 赋予一个非负的势。设该记录的球心为 $x$，计算中所用的内、外半径满足 $a<b$，定义
+\begin{equation}
+ \operatorname{tok}_\ell(A)=
+ \begin{cases}
+  \delta_\ell-C_4\delta_{\ell+1},
+   &A\text{ 是当前族 }\mathcal F_\ell\text{ 的原始球},\\
+  [b-a-C_4\delta_\ell]_+,
+   &A\text{ 为非回避型且不是这样的原始球},\\
+  [b-a-C_4\delta_\ell]_+/\bigl(2(C_4+2)\bigr),
+   &A\text{ 为回避型}.
+ \end{cases}
+ \label{ha:potential}
+\end{equation}
+这里及下文中，属于某个族是指该族的原始球连同其原始记录，支集碰巧相同的新建球壳不算在内。第一行满足
+\begin{equation}
+ \delta_\ell-C_4\delta_{\ell+1}\geq\frac56\delta_\ell.
+ \label{ha:fresh-potential}
+\end{equation}
+每条记录的势都不超过其宽度。空球壳一律舍去，贡献为零，这包括拟构造的外半径小于或等于内半径的球壳。
+
+下面说明如何处理固定的球袋 $\operatorname{Bag}_t$，所在阶段为第 $\ell$ 阶段。
+置 $\delta=\delta_\ell$。最初，
+将该袋中的球分为内部球 $\operatorname{Int}_t$ 和边缘球 $\operatorname{Bor}_t$。
+这两个集合只包含尚待处理的球。只要下式成立，就反复执行下述三种操作之一。
+\begin{equation}
+ |\operatorname{Int}_t|\geq\frac12|\operatorname{Bag}_t|.
+ \label{ha:interior-loop}
+\end{equation}
+每次操作后，从 $\operatorname{Int}_t$ 中移去该操作明确处理过的球，
+并将其余不再是内部球的球全部转入 $\operatorname{Bor}_t$。
+引理~\ref{ha:border-monotone} 保证这种转移是永久的。三种操作中移去的球都算作已处理，
+即使在第三种操作中也是如此。在该操作中，一对新球壳承担其所需的费用，而该球本身不插入。
+
+下标 $s$ 表示对这个球袋执行了 $s$ 次操作之后的状态，下标 $\infty$ 表示最终状态。特别地，置
+\[
+ n_{t,s}=|\operatorname{Bag}_t|
+          -|\operatorname{Bor}_{t,s}|-|\operatorname{Int}_{t,s}|.
+\]
+将一个球从内部球集转到边缘球集不改变 $n_{t,s}$。处理 $m$ 个球则使该量恰好增加 $m$。
+
+\begin{lemma}[处理内部球时势的保持]
+\label{ha:construction}
+假设第 $\ell$ 阶段开始时有一个有效排列，
+可用其中的势给此前每个节点 $v\in T_i$（$i<\ell$）分配至少 $(\theta/2)|\operatorname{Bag}_v|\delta_i$。
+内部球的处理保持有效性以及这些分配额。在每个中间状态，
+它还给每个已处理完的节点 $v\in T_\ell$ 分配至少 $\theta n_{v,\infty}\delta_\ell$，
+并给当前正在处理的节点分配至少 $\theta n_{t,s}\delta_\ell$。每个球袋处理完时，
+都有 $|\operatorname{Int}_{t,\infty}|<|\operatorname{Bag}_t|/2$。
+\end{lemma}
+
+\begin{proof}
+我们实际维护势的各项分配，所以每次操作都必须保留已经分配出去的全部数额。若删去旧记录 $B$，
+只需从替代它的记录中留出至少 $\operatorname{tok}_\ell(B)$，
+然后就能把这部分额度完全按照原有势的分配方式分配出去。再分给 $t$ 的任何额外额度都会增加它的分配额。未动过的记录保持原有分配。
+
+围绕一条记录原有的球心收缩并保留其标号，会保持该记录自身的所有有效性条件。事实上，原有内部见证点仍在新内半径以内，
+原来的穿越路径仍穿越缩小后的径向区间，所有应排除的边界端点仍在新的外半径以外。由引理~\ref{ha:heredity} 知，
+两两之间的有效性也得以继承。这些观察适用于下文的每个剩余球壳。当前族的原始球始终不会被切分，因为它们的宽度是 $\delta$，
+而含有内部球的记录的宽度必定大于 $2C_3\delta$。
+
+\paragraph{\textbf{操作 1，
+切分回避型球壳。}}若某个 $A=B(X_u,\delta)\in\operatorname{Int}_t$ 位于回避型球壳 $B=B(x,r_1\Vert r_2)$ 内，
+置 $q=\|X_u-x\|_1$，将 $B$ 替换为
+\[
+ B_1=B(x,r_1\Vert q-\delta),\qquad
+ B_2=B(x,q+\delta\Vert r_2),
+\]
+二者均沿用 $B$ 的标号。插入原始球 $A$，保留其原始标号，并将它计为已处理。两个剩余球壳都与 $A$ 不交。
+该原始球满足自身的有效性条件，且引理~\ref{ha:unique-interior} 表明其标号与现有的其他每条记录均相容。
+这就证明了新排列的有效性。
+
+记 $R=r_2-r_1$。由于 $R>2C_3\delta$，旧的势为 $(R-C_4\delta)/(2(C_4+2))$。
+给 $B$ 分配 $B_1,B_2$ 的全部势，再分配 $\delta/2$，后者取自 $A$。
+取正部只可能提高下列估计给出的下界。
+\begin{align*}
+ \operatorname{tok}_\ell(B_1)+\operatorname{tok}_\ell(B_2)
+       +\frac\delta2
+ &\geq\frac{R-2\delta-2C_4\delta}{2(C_4+2)}
+       +\frac\delta2\\
+ &=\frac{R-C_4\delta}{2(C_4+2)}
+  =\operatorname{tok}_\ell(B).
+\end{align*}
+球 $A$ 的剩余势至少为
+\[
+ \delta-C_4\delta_{\ell+1}-\frac\delta2
+ \geq\frac\delta3\geq\theta\delta.
+\]
+将它分给 $t$。这样，处理这一个球既保留了此前的每一项分配，又使 $t$ 的分配额增加了所需的数额。
+
+\paragraph{\textbf{操作 2 和 3 的共同准备。}}设 $\operatorname{Int}_t$ 中没有球是回避型球壳的内部球。
+记 $t^*$ 为 $t$ 的父节点。若有足够多的内部球的球心落在一段短的径向区间附近，
+则插入这些球所得的势足以补偿从旧记录中移除的宽度。当该区间与这些球的半径总和相比很长时，我们构造两个重叠的中央球壳，
+其穿越路径分别位于 $G[V(t)]$ 和 $G[V(t^*)\setminus V(t)]$ 中。局部连通性给出第一组路径，
+下面的分解给出第二组。定义
+\[
+ H=G[V(t^*)\setminus V(t)],\qquad
+ O'(t)=\{\{u,v\}\in O(t):\|X_u-X_v\|_1<\delta\}.
+\]
+将 $V(H)$ 划分为集合 $S_1,\ldots,S_j$，使各集合的导出子图均为 $k/4$-边连通的。
+具体做法是反复沿边数小于 $k/4$ 的割将某一部分一分为二，直到不再有这样的割。允许某一部分只含单个顶点。
+一共分割 $j-1$ 次，最终不同部分之间的每条边恰好在首次将其两端点分开的那次分割中被计数。因此
+\[
+ \sum_{i=1}^j|\partial_H S_i|
+    <\frac{k}{2}(j-1)\quad(j>1),
+\]
+而在 $j=1$ 时该和为零。每个 $S_i$ 都是 $V(t^*)$ 的非空真子集，
+故将 $k$-边连通性的定义应用于 $G[V(t^*)]$ 就得到
+\begin{align*}
+ jk
+ &\leq\sum_{i=1}^j|\partial_{G[V(t^*)]}S_i|\\
+ &=|O(t)|+\sum_{i=1}^j|\partial_H S_i|
+ \leq |O(t)|+\frac{k}{2}(j-1).
+\end{align*}
+特别地，
+\begin{equation}
+ j\leq\frac{2|O(t)|}{k}.
+ \label{ha:component-count}
+\end{equation}
+这就直接证明了分解估计，其中也包括 $H$ 不连通的情形，且无须假设 $k/4$ 为整数。
+
+设 $U$ 是仍在 $\operatorname{Int}_t$ 中的球的球心所成的集合，将球心与相应的顶点等同。置
+\[
+ \begin{split}
+ U_i&=\{u\in U:\{u,v\}\in O'(t)\text{ 对某个 }v\in S_i\text{ 成立}\},\\
+ V_i&=\{v\in S_i:\{u,v\}\in O'(t)\text{ 对某个 }u\in U\text{ 成立}\}.
+ \end{split}
+\]
+指派球袋的定义保证 $\bigcup_iU_i=U$。由循环条件及强度为 $12C_3/k$ 的指派所给的界，有
+\[
+ |U|\geq\frac12|\operatorname{Bag}_t|
+       \geq\frac{6C_3|O(t)|}{k}.
+\]
+选取 $i$ 使 $|U_i|$ 最大。即使各 $U_i$ 互有重叠，
+利用并集的基数上界及式~\eqref{ha:component-count} 仍得
+\begin{equation}
+ |U_i|\geq\frac{|U|}{j}\geq3C_3.
+ \label{ha:many-neighbors}
+\end{equation}
+取一条非回避型记录 $B$，其球心为 $x$，内、外半径满足 $r_1<r_2$，
+且有一个球心为 $u_0\in U_i$ 的球是该记录的内部球。这样的记录存在，因为仍在考虑的每个球都是内部球，
+且操作 1 不适用。记 $\rho(z)=\|X_z-x\|_1$，并置
+\begin{equation}
+ a=\max\{r_1,\min_{v\in V_i}\rho(v)\},\qquad
+ b=\min\{r_2,\max_{v\in V_i}\rho(v)\},\qquad L=b-a.
+ \label{ha:radial-endpoints}
+\end{equation}
+顶点 $u_0$ 在 $V_i$ 中的相邻顶点的径向距离严格介于 $r_1+(C_3-1)\delta$ 和 $r_2-(C_3-1)\delta$ 之间。
+特别地，$a\leq b$。定义
+\[
+ \mathcal A=
+ \{B(X_u,\delta)\in\operatorname{Int}_t:
+                a-\delta<\rho(u)<b+\delta\},
+ \qquad U_{\mathcal A}=\{u:B(X_u,\delta)\in\mathcal A\},
+ \qquad m=|\mathcal A|.
+\]
+集合 $\mathcal A$ 非空，因为它含有以 $u_0$ 为球心的球。
+
+每个球 $A\in\mathcal A$ 都是 $B$ 的内部球。为仔细核查这一点，
+先注意到定义 $\mathcal A$ 的径向不等式蕴涵 $A$ 与 $B$ 的支集相交。事实上，
+其球心到相应区间的径向距离小于 $\delta$，这里的区间是 $[r_1,r_2]$。即使支集限制在立方体内，这一断言也成立。
+要减小径向距离，朝二值球心 $x$ 移动即可。要增大径向距离，则向立方体的对顶点移动。沿这两条线段中的任一条移动时，
+径向距离的变化量的绝对值都等于移动距离。由于 $B$ 非空，故能到达 $B$ 中的某点，且移动距离严格小于 $\delta$。
+由于 $\operatorname{Bag}_t$ 中所有球的标号相同，$C(A)$ 与 $C(B)$ 相交。
+此外，$A$ 是某条已有记录 $B'$ 的内部球。若 $B'\ne B$，则 $B$ 与 $B'$ 在 $A$ 的某一点相交，
+因为内部球条件中的余量蕴涵 $A\subseteq
+B'$。这时引理~\ref{ha:unique-interior} 与 $C(A)\cap C(B)\ne\varnothing$ 矛盾。
+因此 $B'=B$，断言得证。
+
+我们还需一个径向估计。
+\begin{equation}
+ U_i\not\subseteq U_{\mathcal A}
+       \quad\Longrightarrow\quad L\geq(C_3-1)\delta.
+ \label{ha:radial-range}
+\end{equation}
+若每个 $v\in V_i$ 都满足 $r_1<\rho(v)<r_2$，则它们的径向距离均落在 $[a,b]$ 内。
+每个 $u\in U_i$ 都有一个邻点 $v\in V_i$ 满足 $|\rho(u)-\rho(v)|<\delta$，
+故前一个顶点必属于 $U_{\mathcal A}$。因此，由式~\eqref{ha:radial-range} 的前提可知，
+存在 $v\in V_i$ 满足 $\rho(v)\geq r_2$ 或 $\rho(v)\leq r_1$。
+设 $w\in V_i$ 是所选内部球球心 $u_0$ 的一个邻点。若 $\rho(v)\geq r_2$，则 $b=r_2$，
+同时
+\[
+ a\leq\rho(w)<\rho(u_0)+\delta
+                  <r_2-(C_3-1)\delta.
+\]
+若 $\rho(v)\leq r_1$，则 $a=r_1$，同时
+\[
+ b\geq\rho(w)>\rho(u_0)-\delta
+                  >r_1+(C_3-1)\delta.
+\]
+这就证明了式~\eqref{ha:radial-range} 的两种情形。
+
+\paragraph{\textbf{操作 2，径向区间中的稠密球组。}}设 $m\delta>3L$。将 $B$ 替换为
+\[
+ B_1=B(x,r_1\Vert a-2\delta),\qquad
+ B_2=B(x,b+2\delta\Vert r_2),
+\]
+保留其标号，再插入全部 $m$ 个属于 $\mathcal A$ 的原始球，并保留它们的原始标号。将这 $m$ 个球计为已处理。
+它们的支集都与 $B_1,B_2$ 不交，因为这些球心的径向距离严格介于 $a-\delta$ 和 $b+\delta$ 之间。
+它们同属一个族，故两两不交。已证它们都是 $B$ 的内部球，因而由引理~\ref{ha:unique-interior}，
+每个球都与除 $B$ 之外的每条旧记录相容。它们自身的条件由可插入性得到。剩余球壳继承了有效性，这就证明整个替换有效。
+
+此次处理的球数很多。若 $U_i\subseteq U_{\mathcal A}$，
+则由式~\eqref{ha:many-neighbors} 得 $m\geq3C_3$。否则，
+由式~\eqref{ha:radial-range} 和 $m\delta>3L$ 得到
+\begin{equation}
+ m\geq3(C_3-1).
+ \label{ha:dense-count}
+\end{equation}
+分给 $B$ 的额度包括 $B_1,B_2$ 的全部势，以及每个新插入球的势的四分之三。记 $R=r_2-r_1$，
+则旧的势为 $R-C_4\delta$。它为正，因为 $B$ 含有内部球。即使某个剩余球壳为空，
+它的势也至少为其形式宽度减去 $C_4\delta$。因此
+\begin{align*}
+ &\operatorname{tok}_\ell(B_1)+\operatorname{tok}_\ell(B_2)
+       +\frac34\sum_{A\in\mathcal A}\operatorname{tok}_\ell(A)\\
+ &\quad\geq R-L-4\delta-2C_4\delta+\frac58m\delta\\
+ &\quad\geq\operatorname{tok}_\ell(B)
+                -(C_4+4)\delta+\frac7{24}m\delta\\
+ &\quad\geq\operatorname{tok}_\ell(B)
+                -(C_4+4)\delta+\frac78(C_3-1)\delta\\
+ &\quad\geq\operatorname{tok}_\ell(B).
+\end{align*}
+这些估计依次用到了式~\eqref{ha:fresh-potential}、$L<m\delta/3$、式~\eqref{ha:dense-count} 和式~\eqref{ha:constant-consequences}。
+每个插入的球都还保留了至少 $(1/4)(5/6)\delta=5\delta/24\geq\theta\delta$ 的势可分给 $t$。
+因此，这次操作新增的额度至少为 $\theta m\delta$。
+
+\paragraph{\textbf{操作 3，径向区间中的稀疏球组。}}设 $m\delta\leq3L$。先记下
+\begin{equation}
+ L\geq(C_3-1)\delta.
+ \label{ha:sparse-width}
+\end{equation}
+若 $U_i\not\subseteq U_{\mathcal A}$，
+则由式~\eqref{ha:radial-range} 即得上式。否则，
+有 $L\geq m\delta/3\geq|U_i|\delta/3\geq C_3\delta$。特别地，
+下面定义的中央球壳都具有正宽度。
+
+将 $B$ 替换为两个剩余球壳
+\[
+ B_1=B(x,r_1\Vert a),\qquad B_2=B(x,b\Vert r_2),
+\]
+并保留原有标号。另插入两个球壳
+\[
+ B_3=B(x,a+\delta\Vert b-\delta),\qquad
+ B_4=B(x,a\Vert b).
+\]
+球壳 $B_3$ 为非回避型，$B_4$ 为回避型。赋予它们以下标号。
+\begin{equation}
+ \begin{array}{c|ccc}
+    &t(\,\cdot\,)&t_d(\,\cdot\,)&t_P(\,\cdot\,)\\ \hline
+ B_3&t&\text{无}&
+             \{v\in t_P(B):v\text{ 是 }t\text{ 的真后代}\}\\
+ B_4&t(B)&t&t_P(B).
+ \end{array}
+ \label{ha:central-labels}
+\end{equation}
+将 $\mathcal A$ 中所有球都计为已处理，从 $\operatorname{Int}_t$ 中将它们移去，无须将其插入。
+
+我们逐一验证新的标号条件。由引理~\ref{ha:ancestor}，$t(B)$ 是 $t$ 的弱祖先，
+且 $t\in C(B)$。事实上，$t(B)\ne t$。归属节点为 $t$ 的原始球不可能与同族中尚未处理的球相交，
+因为该族中的球互不相交。构造得到且归属节点为 $t$ 的球壳，只可能是在处理当前这个球袋时，此前某次执行本操作产生的。
+这是因为各 $T_i$ 互不相交，且新建非回避型记录的归属节点只取当前正在处理的节点。在此前那次操作中，
+每个与新中央球壳相交的剩余内部球，其球心都位于扩大的径向区间内，因而已被处理。后续改变只会将这个球壳进一步限制，
+且引理~\ref{ha:border-monotone} 排除了边缘球重新进入内部球集的可能。因此，此时无论是该球壳本身，
+还是它的任何剩余部分，都不可能含有尚未处理的内部球。这就证明了 $t(B)\ne t$。于是 $t$ 是 $t(B)$ 的真后代，
+满足 $B_4$ 为回避型所需的条件。
+
+用 $\mathcal T[t]$ 表示以 $t$ 为根的子树。根据标号，得到
+\begin{equation}
+ C(B_3)=C(B)\cap\mathcal T[t],
+ \qquad C(B_4)=C(B)\setminus\mathcal T[t].
+ \label{ha:conflict-partition}
+\end{equation}
+事实上，$t_P(B)$ 中没有元素是 $t$ 的弱祖先，因为 $t\in C(B)$。
+其余每棵被排除的子树要么位于 $t$ 下方，要么与以它为根的子树不交。两个新冲突域都具有规定的连通形式，
+且均为 $C(B)$ 的子集。四个球壳全是 $B$ 的子集。
+与旧记录之间的两两有效性由引理~\ref{ha:heredity} 得到。剩余球壳与中央球壳互不相交，
+且式~\eqref{ha:conflict-partition} 证明了重叠的这一对球壳 $B_3,B_4$ 满足有效性条件。最后，
+两个新的排除节点集都是 $t_P(B)$ 的子集，且两个新的外半径均至多为 $r_2$。因此，
+关于被排除节点的边界端点的条件得以保持。
+
+尚须证明穿越路径条件。标号改变时，单凭几何支集的收缩无法推出该条件。选取顶点 $v_1,v_2\in V_i$，
+使 $\rho$ 分别在这两个顶点达到最小值和最大值，再选取它们各自的邻点 $u_1,u_2\in U_i$，
+相应的边取自 $O'(t)$。由式~\eqref{ha:radial-endpoints} 中的截断得到
+\begin{equation}
+ \rho(v_1)\leq a,\quad \rho(v_2)\geq b,
+ \qquad \rho(u_1)<a+\delta,\quad \rho(u_2)>b-\delta.
+ \label{ha:radial-witnesses}
+\end{equation}
+由式~\eqref{ha:sparse-width}，$a+\delta<b\leq r_2$。
+从而 $\rho(u_1)<r_2$ 且 $\rho(v_1)<r_2$。这些严格不等式将用来排除顶点属于禁用子树的可能。
+
+对 $B_3$，利用 $k$-边连通性（此处的图为 $G[V(t)]$）和引理~\ref{ha:edge-paths}，
+得到 $k$ 条两两边不交的 $u_1$--$u_2$ 路径。径向不等式表明每条路径都穿越 $B_3$。
+为说明起始顶点属于 $C(B_3)$，固定 $z\in t_P(B_3)$。若 $u_1\in V(z)$，
+则边 $\{u_1,v_1\}\in O'(t)$ 必属于 $P(z)$，因为 $z$ 位于 $t$ 下方，
+且 $v_1\notin V(t)$。这与 $B$ 的端点条件矛盾，因为 $z\in t_P(B)$，
+但 $\rho(u_1)<r_2$。因此 $u_1$ 避开了每一棵被排除的子树，属于 $C(B_3)$。
+这些路径与该起始顶点证明了 $B_3$ 所需的穿越条件。
+
+对 $B_4$，每个将 $v_1$ 和 $v_2$ 分开的割，如果取在 $G[S_i]$ 中，
+都至少有 $\lceil k/4\rceil$ 条边。
+因而引理~\ref{ha:edge-paths} 给出至少 $k/4$ 条两两边不交的 $v_1$--$v_2$ 路径。
+由于 $t(B)$ 是 $t$ 的真祖先，$V(t^*)\subseteq V(t(B))$。因此，
+这些路径位于 $V(t(B))\setminus V(t)$ 内，且穿越 $B_4$。固定 $z\in t_P(B_4)$。
+边 $\{u_1,v_1\}$ 不可能属于 $P(z)$，因为 $\rho(v_1)<r_2$。若 $v_1\in V(z)$，
+便推出也有 $u_1\in V(z)$。由层状性，
+同时包含满足 $u_1\in V(t)$ 和 $v_1\notin V(t)$ 的这两个顶点的层次结构节点，
+必为 $t$ 的真祖先。这样 $z$ 就是 $t$ 的弱祖先，与 $t\in C(B)$ 矛盾。
+因此 $v_1$ 不属于任何被排除的子树。又有 $v_1\notin V(t)$，故 $v_1\in C(B_4)$。
+这验证了 $B_4$ 的穿越条件，从而完成了有效性的证明。
+
+为供后用，注意每个仍未处理的内部球均与 $B_3$ 和 $B_4$ 不交，
+因为它的球心的径向距离位于扩大后的区间 $(a-\delta,b+\delta)$ 之外。
+这样的球仍可能是 $B_1$ 或 $B_2$ 的内部球，这无妨。这样就确立了新中央球壳的一个性质，
+上文在证明 $t(B)$ 为真祖先时用过这一性质。
+
+现在分配新的势。球壳 $B_3$ 虽在当前阶段产生，却不属于当前族的原始球，
+故采用式~\eqref{ha:potential} 的第二行。分给 $B$ 的额度包括 $B_1,B_2,B_3$ 的全部势，
+以及 $(2C_4+2)\delta$，后者取自 $B_4$。三个非回避型球壳的形式宽度之和为 $R-2\delta$，
+其中 $R=r_2-r_1$。因此
+\begin{align*}
+ \sum_{j=1}^3\operatorname{tok}_\ell(B_j)+(2C_4+2)\delta
+ &\geq R-2\delta-3C_4\delta+(2C_4+2)\delta\\
+ &=R-C_4\delta=\operatorname{tok}_\ell(B).
+\end{align*}
+下面的估计既证明 $B_4$ 具有刚才承诺的额度，又证明它还能为所处理的全部 $m$ 个球支付费用。
+\begin{align*}
+ \operatorname{tok}_\ell(B_4)-(2C_4+2)\delta
+ &=\frac{L-C_4\delta-4(C_4+1)(C_4+2)\delta}{2(C_4+2)}\\
+ &\geq\frac{L-\{C_4+4(C_4+2)^2\}\delta}{2(C_4+2)}\\
+ &\geq\frac{L-(C_3-1)\delta/2}{2(C_4+2)}\\
+ &\geq\frac{L}{4(C_4+2)}
+ \geq\frac{m\delta}{12(C_4+2)}
+ \geq\theta m\delta.
+\end{align*}
+第一个等式成立，是因为式~\eqref{ha:sparse-width} 保证 $L-C_4\delta$ 为正。
+其余各步依次用到 $C_4+1\leq C_4+2$、式~\eqref{ha:constant-consequences}、式~\eqref{ha:sparse-width}、本情形的假设 $m\delta\leq3L$ 以及 $C_3\geq2C_4(C_4+2)$。
+将剩余数额分给 $t$。操作 3 的分配至此完成。
+
+每次操作都至少处理一个内部球，保留此前的全部分配，并且每处理一个球就分给 $t$ 至少 $\theta\delta$。
+转入边缘球集既不改变这个计数，也不改变任何一项分配。对操作次数归纳，就证得关于 $t$ 的所述下界。对本阶段中已处理的球袋归纳，
+就证得关于当前阶段其他节点的下界。该循环至多经过 $|\operatorname{Bag}_t|$ 次操作便终止。
+终止时循环条件的否定给出所断言的严格小于半袋的界。引理得证。第一阶段从空排列开始，没有此前的分配。
+下一小节将验证这些分配如何在阶段之间传递。
+\end{proof}

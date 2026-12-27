@@ -1,0 +1,235 @@
+\subsubsection{标号、选路区域与预处理}
+\label{ha:preprocessing}
+
+用 $\mathcal F_i$ 表示尺度 $\delta_i$ 上的球袋族，
+用 $\mathcal B_i=\bigcup_{t\in T_i}\operatorname{Bag}_t$ 表示其中所有的球。$\mathcal B_i$ 中的球两两不交，
+而不同尺度的球未必不交。本证明中所有几何集合都限制在连续立方体 $Q=[0,1]^d$ 内。在此证明中，
+我们将通用记号 $B_Q$ 简写为 $B$。特别地，
+\[
+ B(x,r)=\{y\in Q:\|x-y\|_1<r\},\qquad
+ B(x,a\Vert b)=\{y\in Q:a<\|x-y\|_1<b\}
+ \quad(0\le a<b).
+\]
+普通球包含球心，空心球的内、外边界都由严格不等式规定。它的宽度为 $b-a$，而 $B(x,r)$ 的宽度为 $r$。
+若对普通球用到内、外半径，则分别指 $0$ 和 $r$。
+集合 $B(x,r)$ 与 $B(x,0\Vert r)$ 仅在 $x$ 处不同，在判断点是否属于集合时，我们保留这一区别。
+特别地，以下每次判断端点是否位于输入球内时，都包括映到该球球心的端点。构造所用的球心全是输入球的球心，
+因而属于 $\{0,1\}^d$，因为新空心球沿用已有的球心。因此，对每个这样的球心 $x$，
+映射 $y\mapsto\|x-y\|_1$ 在 $Q$ 上是仿射的。这里的交集指在连续立方体中取交，
+仅考虑有限集 $X(V)$ 上的交集并不够。
+
+\begin{lemma}[由割的下界得到边不交路径]
+\label{ha:edge-paths}
+若无向多重图中每个将不同顶点 $u,v$ 分开的割都至少有 $q$ 条边，其中 $q$ 为正整数，
+则图中存在 $q$ 条两两边不交的 $u$--$v$ 路径。
+\end{lemma}
+\begin{proof}
+任意定向每条边，维护一个整数反对称流，它在每条定向边上的取值属于 $\{-1,0,1\}$。从零流开始。
+若沿某方向的带符号流量小于 $1$，则这条边沿该方向可通行。只要当前流值小于 $q$，
+就沿一条可通行的有向 $u$--$v$ 路径增广一个单位，前提是这样的路径存在。各边的流量界以及其他所有顶点处的流量守恒仍然成立，
+流值增加一。若不存在这样的路径，记 $S$ 为从 $u$ 出发沿可通行的方向可以到达的顶点所成的集合。则 $v\notin S$，
+且每条离开 $S$ 的边的带符号外向流量均为 $1$。在 $S$ 上将流量守恒等式求和，得知当前流值等于这些边的条数，
+故至少为 $q$，矛盾。因此，该过程达到流值 $q$，共增广 $q$ 次。
+流值为正的整数流含有一条沿正流方向的有向 $u$--$v$ 路径。否则，沿正流边可达的顶点所成的集合没有正的外向流量，
+这与其净流出量为正矛盾。抽取一条这样的路径，将其各边上的流量减一。重复该操作便可抽取 $q$ 条路径。
+每条用过的边沿通行方向的流量原为 $1$，用后变为零，故抽取的路径两两边不交。整个论证中，各条平行边始终按不同的边处理。
+\end{proof}
+
+用 $\mathcal T[t]$ 表示以 $t$ 为根的子树中的层次结构节点集，其中包括 $t$ 本身。将该子树的叶子与 $V(t)$ 等同。回顾
+\[
+ P(t)=E(V(t),V\setminus V(t)),\qquad
+ O(t)=E(V(t),V(t^*)\setminus V(t)).
+\]
+一条球记录由几何上的球及其标号组成。两条记录可以具有相同的几何集合。记录的归属节点 $t(B)$ 是层次结构的一个节点。
+非回避型记录将在 $G[V(t(B))]$ 中选路。回避型记录还有一个标号 $t_d(B)$，它是 $t(B)$ 的一个真后代，
+该记录将在 $G[V(t(B))\setminus V(t_d(B))]$ 中选路。两种情形下都还有一个标号 $t_P(B)$，
+它是由 $t(B)$ 的若干真后代组成的集合。定义\emph{冲突域}及其叶集如下。
+\begin{align*}
+ C(B)&=\mathcal T[t(B)]\setminus
+       \bigcup_{s\in t_P(B)}\mathcal T[s]
+       &&\text{若 $B$ 为非回避型},\\
+ C(B)&=\mathcal T[t(B)]\setminus
+       \left(\mathcal T[t_d(B)]\cup
+       \bigcup_{s\in t_P(B)}\mathcal T[s]\right)
+       &&\text{若 $B$ 为回避型},\\
+ L(B)&=C(B)\cap V.
+\end{align*}
+于是 $C(B)$ 是层次结构中的一个连通节点集，含有自己的根 $t(B)$。用集合 $L(B)$ 来指定可用于计费的图顶点，
+几何球 $B$ 中的点不承担这一作用。
+
+\Needspace{13\baselineskip} \begin{definition}[有效标号]
+\label{ha:valid-labeling}
+称带标号的普通球与空心球所成的集合 $Z$ 是有效的，如果对每条记录 $B$（球心为 $x$，内、外半径满足 $a<b$），下列四个条件都成立。
+\begin{enumerate}
+ \renewcommand{\theenumi}{L\arabic{enumi}} \renewcommand{\labelenumi}{(\theenumi)}
+\item
+\label{ha:L1}
+标号和冲突域具有刚才所述的形式。特别地，$t(B)\in C(B)$。
+\item
+\label{ha:L2}
+对 $s\in t_P(B)$ 及 $\{v,w\}\in P(s)$，有
+\[
+       \|x-X_v\|_1\ge b,\qquad \|x-X_w\|_1\ge b.
+ \]
+\item
+\label{ha:L3}
+存在 $u\in L(B)$ 满足 $\|x-X_u\|_1\le a$，并且至少有 $k/4$ 条两两边不交的路径，
+它们从 $u$ 出发，终止于这样的顶点，即其像到球心的距离至少为 $b$，这里球心是 $x$。
+这些路径所在的图为 $G[V(t(B))]$（当 $B$ 为非回避型时）或 $G[V(t(B))\setminus V(t_d(B))]$（当它为回避型时）。
+\item
+\label{ha:L4}
+若不同记录所对应的几何球相交，则这些记录的冲突域不交。
+\end{enumerate}
+\end{definition}
+
+条件\ref{ha:L3} 中的路径起初可能经过前驱节点的子树，
+条件~\ref{ha:L2} 将使这些路径的相关前缀避开所有这些子树。此外，冲突域的形状还给出如下有用的等价关系。
+\begin{equation}\label{ha:domain-root-test}
+ C(B)\cap C(B')\ne\varnothing
+ \quad\Longleftrightarrow\quad
+ t(B)\in C(B')\ \hbox{或}\ t(B')\in C(B).
+\end{equation}
+事实上，公共节点位于两个根的下方。因此两个根可比，从较高的根到该公共节点的路径经过较低的根，且始终位于较高的根所对应的冲突域中。
+反向蕴涵源于每个根都属于自己的冲突域。
+
+\paragraph{前驱与可插入性}对 $t\in T_i$ 定义
+\[
+ \operatorname{Pred}(t)=
+ \{s:\ s\text{ 是 }t\text{ 的真后代},
+                  \ s\in T_j\text{ 对某个 }j<i\text{ 成立}\}.
+\]
+对 $B=B(X_u,\delta_i)\in\operatorname{Bag}_t$，
+称 $B$ \emph{因 $s$ 而不可插入}，
+如果 $s\in\operatorname{Pred}(t)$ 且有一个端点 $w$ 属于 $P(s)$ 中的某条边，
+并满足 $\|X_u-X_w\|_1<\delta_i$。若没有前驱使一个球不可插入，则称这个球\emph{可插入}。
+每个可插入的输入球均标为非回避型，并取
+\[
+       t(B)=t,\qquad t_P(B)=\operatorname{Pred}(t).
+\]
+其球心所对应的顶点 $u$ 属于 $L(B)$。为验证这一点，利用指派球袋的性质选取边 $\{u,v\}\in O(t)$，
+使得 $v\notin V(t)$。若 $u\in V(s)$，其中 $s$ 为 $t$ 的一个前驱，
+则 $\{u,v\}\in P(s)$。该边的端点 $u$ 在包含球心的球 $B$ 中，与可插入性相矛盾。
+此论证也涵盖不同图顶点在 $X$ 下具有相同的像的情形。
+
+\begin{lemma}[单个前驱的代价]
+\label{ha:pruning}
+假设 $\delta_{i+1}\le\lambda\delta_i$，其中 $\lambda\le1/2$，
+且 $|O(t)|\ge k\lambda|P(t)|$ 对选定的层次结构节点成立，并且每个球袋的指派强度至少为 $C_3/k$。
+对 $s\in T_\ell$，有
+\[
+ \sum_i\delta_i
+   |\{B\in\mathcal B_i:B\text{ 因 }s\text{ 而不可插入}\}|
+ \le \frac{4}{C_3}\delta_\ell|\operatorname{Bag}_s|.
+\]
+\end{lemma}
+\begin{proof}
+当 $i\le\ell$ 时，所计数的集合为空。对每个 $i>\ell$，给每个被计数的球选配一个端点，
+要求它位于该球中且是 $P(s)$ 中某条边的端点。由于 $\mathcal B_i$ 中包含球心的各球两两不交，
+所配的端点顶点互不相同。这样的顶点至多有 $2|P(s)|$ 个，即使存在平行边或若干顶点具有相同的像也是如此。因此左端至多为
+\begin{align*}
+ 2|P(s)|\sum_{i>\ell}\delta_i
+ &\le \frac{2\lambda}{1-\lambda}|P(s)|\delta_\ell\\
+ &\le 4\lambda|P(s)|\delta_\ell
+ \le \frac{4}{k}|O(s)|\delta_\ell
+ \le \frac{4}{C_3}|\operatorname{Bag}_s|\delta_\ell.
+\end{align*}
+最后一个不等式正是指派球袋的基数界。
+\end{proof}
+
+\Needspace*{3\baselineskip} \begin{lemma}[对具有有效标号的集合计费]
+\label{ha:labeled-energy}
+每个具有有效标号的有限集合 $Z$ 均满足
+\[
+       \frac{k}{4}\sum_{B\in Z}\operatorname{width}(B)
+       \le \sum_{\{v,w\}\in E}\|X_v-X_w\|_1.
+\]
+\end{lemma}
+\begin{proof}
+将图中每条边 $e=\{v,w\}$ 实现为一条固定的直线段，从 $X_v$ 连到 $X_w$，位于 $Q$ 内，
+长度为 $\ell_e=\|X_v-X_w\|_1$。不同的平行边即使对应的线段在几何上重合，也可分别用于计费。
+将这些线段首尾相接，就把图中的一条路径实现为一条连续曲线。
+
+固定一条记录 $B$，其球心为 $x$，内、外半径满足 $a<b$。取条件\ref{ha:L3} 中的路径，
+将每条路径截到第一个满足下述条件的顶点 $z$ 为止，即 $\|x-X_z\|_1\ge b$。
+所得每条图路径上的所有顶点都属于 $L(B)$。路径避开 $V(t_d(B))$ 已由条件\ref{ha:L3} 保证。
+为验证路径还避开 $V(s)$，其中 $s\in t_P(B)$，
+设路径首次进入 $V(s)$ 所经过的边为 $\{v,w\}\in P(s)$。起点在 $V(s)$ 之外，
+所以这条进入边确实存在。其靠前的端点 $v$ 出现在停止顶点之前，因而满足 $\|x-X_v\|_1<b$。
+这与条件\ref{ha:L2} 矛盾。特别地，截得的路径上，每条边在图中的两个端点都属于 $L(B)$，
+这对含有几何出界点的那条边也成立。
+
+在所得的每条连续曲线上，保留如下两点之间的部分。起点取为径向距离为 $a$ 的最后一点，
+所取范围限定在径向距离首次达到 $b$ 之前，终点则取为径向距离首次达到 $b$ 的那一点。由连续性，这两点都存在。
+保留的曲线除端点外都在开球壳 $a<\|x-y\|_1<b$ 内。
+函数 $y\mapsto\|x-y\|_1$ 是 $1$-Lipschitz 的，故这段曲线的长度至少为 $b-a$。
+取 $a=0$，上述论证也适用于普通球，因为去掉球心不改变计费所用的长度。将所保留的每一段计到它所对应的图边上。
+同一条记录的路径两两边不交，故这条记录不会对某条图边上的任何一段重复计费。
+
+现在固定一条图边 $e=\{v,w\}$。若两条不同记录都对 $e$ 的某些部分计费，
+由上一段可知 $v,w\in L(B)\cap L(B')$，所以二者的冲突域相交。
+条件~\ref{ha:L4} 迫使相应的几何球互不相交。因此在代表 $e$ 的固定线段上，两者所计费的开线段互不相交。
+对所有记录求和，向 $e$ 计的费用至多为 $\ell_e$。这一推理只按所用的边段计费，并未把见证路径上每条边的全长都计入。
+它也涵盖了长度为零的边，这些边不贡献任何费用。每条记录至少得到 $(k/4)(b-a)$，将各边可供计费的额度求和即证得断言。
+\end{proof}
+
+\begin{lemma}[可插入球袋的排列]
+\label{ha:insertable-arrangement}
+设 $\mathcal T$ 是局部 $k$-连通的层次结构，所选非根节点组成集合 $T$，
+并满足 $|O(t)|\ge k\lambda|P(t)|$ 对 $t\in T$ 成立。
+设 $\mathcal F_i$ 构成一个 $\lambda$-几何序列，其中各族由指派强度为 $12C_3/k$ 的球袋组成，
+类型为 $(\delta_i,T_i)$，且各 $T_i\subseteq T$ 两两不交。假设所有输入球均可插入，且
+\[
+ C_4\ge3,\qquad \lambda\le\frac{1}{6C_4},\qquad
+ C_3\ge2\bigl((C_4+1)+4(C_4+2)^2\bigr).
+\]
+则存在一个由带标号的普通球和空心球组成的有限有效集合 $Z$，其球心沿用输入球的球心，使得
+\begin{equation}\label{ha:arrangement-width}
+ \sum_{B\in Z}\operatorname{width}(B)
+ \ge \frac{C_4}{12C_3}
+       \sum_i\delta_i\sum_{t\in T_i}|\operatorname{Bag}_t|.
+\end{equation}
+\end{lemma}
+
+以下几部分将证明引理~\ref{ha:insertable-arrangement}。我们先说明它足以推出指派球袋命题。
+
+\begin{proof}[将命题~\ref{prop:hierarchy-assigned} 归约到引理~\ref{ha:insertable-arrangement}]设 $M=\sum_i\delta_i\sum_{t\in T_i}|\operatorname{Bag}_t|$ 是原来的半径总和。
+一个球可能因几个不同的前驱而不可插入。因此，对所有选定节点将引理~\ref{ha:pruning} 的估计求和，
+就能得到不可插入球的半径总和 $N$ 的上界，无须把每笔费用都归到唯一的前驱上。
+\begin{equation}\label{ha:preprocess-mass}
+ N\le\frac{4}{C_3}M\le\frac14M.
+\end{equation}
+这里原先强度为 $24C_3/k$ 的指派蕴涵该引理所需的较弱指派条件，而上列关于 $C_3$ 的条件蕴涵 $C_3\ge16$。
+
+删去所有不可插入的球。若一个球袋剩下的球数至少为原来的一半，就保留剩下的球袋。否则，删去该球袋，
+并从相应的 $T_i$ 中删去其节点。保留的球袋的指派强度为 $12C_3/k$。在被删去的球袋中，原来有超过一半的球不可插入，
+故全袋半径之和至多为其中不可插入球的半径之和的两倍。从保留的球袋中删去的球的半径之和也满足同一上界。因此所得序列的半径总和满足
+\[
+       M'\ge M-2N\ge M/2.
+\]
+舍去空族，其余尺度保持原来的次序。该序列仍满足每个尺度上的不交性以及几何尺度条件。删去选定的节点只会减少前驱，
+因此重新计算标号之后，保留下来的球仍全都可插入。
+于是引理~\ref{ha:insertable-arrangement} 的假设成立。
+将该引理与引理~\ref{ha:labeled-energy} 结合，得到
+\[
+ \sum_{\{v,w\}\in E}\|X_v-X_w\|_1
+ \ge\frac{k}{4}\frac{C_4}{12C_3}M'
+ \ge\frac{k}{8}\frac{C_4}{12C_3}M,
+\]
+即为所求。
+\end{proof}
+
+\begin{lemma}[可插入输入球的有效性]
+\label{ha:input-valid}
+可插入的球 $B=B(X_u,\delta_i)\in\operatorname{Bag}_t$ 配备上述输入标号后，
+满足条件\ref{ha:L1}--\ref{ha:L3}。
+\end{lemma}
+\begin{proof}
+由定义可得条件\ref{ha:L1}，而可插入性恰好说明条件\ref{ha:L2} 中的每个端点到球心的距离至少为 $\delta_i$，
+这里球心是 $X_u$。我们已经证明 $u\in L(B)$。每个选定节点都是非根节点，所以 $|O(t)|\ge k$，
+这是由其父节点所对应导出子图中的割的下界得到的。
+此外，$|\operatorname{Bag}_t|\ge12C_3|O(t)|/k\ge12C_3>1$。在袋中另取一个球，
+设其球心所对应的顶点为 $w\in V(t)$。两开球不交，故 $X_w\notin B$，
+从而 $\|X_u-X_w\|_1\ge\delta_i$。由于 $G[V(t)]$ 是 $k$-边连通的，
+利用引理~\ref{ha:edge-paths} 可在该导出子图中得到 $k$ 条两两边不交的 $u$--$w$ 路径。
+这些路径在内半径为零时给出了条件\ref{ha:L3} 所需的见证，实际上还给出了更强的数目下界 $k$，取代了 $k/4$。
+\end{proof}

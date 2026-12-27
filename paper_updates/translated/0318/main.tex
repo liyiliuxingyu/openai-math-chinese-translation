@@ -1,0 +1,137 @@
+\PassOptionsToPackage{dvipsnames}{xcolor}
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{xurl,mathrsfs}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{needspace,float,flafter}
+\let\jobdescription\description
+\let\endjobdescription\enddescription
+\usepackage{enumitem}
+\let\description\jobdescription
+\let\enddescription\endjobdescription
+\usepackage{booktabs,longtable,array,graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,positioning,fit,calc,matrix,patterns,decorations.pathreplacing,shapes.geometric}
+\usepackage{xcolor}
+\usepackage[unicode,bookmarksopen=true,bookmarksopenlevel=1,bookmarksnumbered=true,hypertexnames=false,colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[figure,table]{hypcap}
+\hypersetup{pdftitle={强细树猜想},pdfauthor={OpenAI},pdflang={zh-CN},pdfsubject={细生成树与多重图中的割}}
+\renewcommand{\proofname}{证明}
+\urlstyle{same}
+\raggedbottom
+\allowdisplaybreaks[1]
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{4em}
+\setlist[enumerate]{itemsep=3pt,topsep=5pt}
+\setlist[itemize]{itemsep=3pt,topsep=5pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\usepackage[section]{placeins}
+\hypersetup{pdfkeywords={边连通度，细生成树，树填充，有效电阻，谱稀疏化}}
+\usepackage[capitalise,noabbrev,nameinlink]{cleveref}
+\DeclareFontFamily{U}{rsfs}{\skewchar\font127 }
+\DeclareFontShape{U}{rsfs}{m}{n}{<-6> rsfs5 <6-9> rsfs7 <9-> rsfs10}{}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\bbone}{\mathbf1}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\supp}{supp}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{construction}[theorem]{构造}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\newtheorem{example}[theorem]{例}
+\numberwithin{equation}{section}
+\usepackage{needspace,etoolbox}
+\makeatletter
+\def\statementspace{%
+  \if@nobreak\else\par\Needspace{4\baselineskip}\fi}
+\makeatother
+\BeforeBeginEnvironment{theorem}{\statementspace}
+\BeforeBeginEnvironment{lemma}{\statementspace}
+\BeforeBeginEnvironment{proposition}{\statementspace}
+\BeforeBeginEnvironment{corollary}{\statementspace}
+\BeforeBeginEnvironment{definition}{\statementspace}
+\BeforeBeginEnvironment{remark}{\statementspace}
+\setlist{itemsep=3pt,topsep=5pt}
+\renewcommand{\refname}{参考文献}
+\setlength{\emergencystretch}{5em}
+
+\pretocmd{\subsection}{\Needspace{9\baselineskip}}{}{\PackageError{paper}{Subsection spacing hook failed}{}}
+\ExplSyntaxOn
+\cs_if_exist:NT \__xeCJK_boundary_par_carry:
+  {
+    \tl_if_in:cnT { ver@xeCJK.sty } { 3.11.0 }
+      {
+        \cs_new_eq:NN \mathzh_saved_par_carry: \__xeCJK_boundary_par_carry:
+        \AtBeginEnvironment{tikzpicture}
+          {
+            \cs_set_protected:Npn \__xeCJK_boundary_par_carry:
+              {
+                \tl_if_exist:cT
+                  { g__xeCJK_boundary_par_level_ \int_eval:n { \tex_currentgrouplevel:D + 1 } _tl }
+                  { \mathzh_saved_par_carry: }
+              }
+          }
+      }
+  }
+\ExplSyntaxOff
+\makeatletter
+\let\savedsubsection\subsection
+\NewDocumentCommand{\listedsubsection}{m}{\savedsubsection*{#1}\addcontentsline{toc}{subsection}{#1}}
+\renewcommand{\subsection}{\@ifstar{\listedsubsection}{\savedsubsection}}
+\makeatother
+\title{强细树猜想}
+\author{OpenAI}
+\date{2026 年 9 月 23 日}
+\postdisplaypenalty=9500
+
+\begin{document}
+\maketitle
+\begin{abstract}
+我们证明，对于每个至少有两个顶点的无自环有限 \(k\)-边连通多重图，若 \(k\ge1\)，
+则存在一棵生成树，使得该树与每个割的交集大小至多为该割大小的 \(C/k\) 倍，
+其中 \(C\) 是一个普适常数。这就解决了强细树猜想。
+\end{abstract}
+\setcounter{tocdepth}{3}
+\begingroup
+\linespread{1.12}\selectfont
+\setlength{\parskip}{0pt}
+\tableofcontents
+\endgroup
+\clearpage
+\input{sections/introduction}
+\input{sections/preliminaries}
+\input{sections/hierarchy}
+\input{sections/extraction}
+\input{sections/sparsification}
+\input{sections/iteration}
+\addtocontents{toc}{\protect\newpage}
+\appendix
+\input{sections/mss}
+\input{sections/hierarchy_proof}
+\input{sections/fixedpoint}
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{参考文献}
+\markboth{参考文献}{参考文献}
+\begingroup
+\small\linespread{1.03}\selectfont
+\let\origbib\thebibliography
+\renewcommand{\thebibliography}[1]{\origbib{#1}\rightskip=0pt plus 1.85em\relax\interlinepenalty=10000\relax}
+\input{references.tex}
+\endgroup
+\end{document}

@@ -1868,6 +1868,45 @@ class Hypercube(unittest.TestCase):
             check("regime-table.tex", a, b.replace("&", ""))
 
 
+class StrongThinTree(unittest.TestCase):
+    def test_derivative_comparison(self):
+        from structure import thin_tree_paper as check
+        a = r"\[\Phi_q^i(w)\leq\Phi_p^i(z)\qquad\text{for every }i.\]"
+        b = r"\[\Phi_q^i(w)\leq\Phi_p^i(z)\qquad\text{对任意 }i.\]"
+        check("mss.tex", a, b)
+        for old, new in (("任意", "某个"), ("(w)", "(z)"), ("leq", "geq")):
+            with self.assertRaises(ValueError):
+                check("mss.tex", a, b.replace(old, new))
+
+    def test_avoiding(self):
+        from structure import thin_tree_paper as check
+        a = r"\[C(B)=G\setminus \mathcal T[t_d(B)]\quad\text{if $B$ is avoiding}\]"
+        b = a.replace("if $B$ is avoiding", "若 $B$ 为回避型")
+        check("labels.tex", a, b)
+        for old, new in (("为回避", "为非回避"), ("d(B)", "P(B)"), ("setminus", "cup")):
+            with self.assertRaises(ValueError):
+                check("labels.tex", a, b.replace(old, new))
+
+    def test_hierarchy_transition(self):
+        from structure import thin_tree_paper as check
+        a = (r"\begin{tikzpicture}\node at (1,4) {parts of $\mathcal P_{i+1}$};"
+             r"\draw (u) -- (v);\end{tikzpicture}")
+        b = a.replace(r"parts of $\mathcal P_{i+1}$", r"$\mathcal P_{i+1}$ 的各部分")
+        check("fig.tex", a, b)
+        for old, new in (("各部分", "边"), ("i+1", "i"), ("(u)", "(w)")):
+            with self.assertRaises(ValueError):
+                check("fig.tex", a, b.replace(old, new))
+
+    def test_reference_and_submodule(self):
+        from structure import thin_tree_paper as check
+        a = r"See \cite[Theorem~3.5, printed p.~22]{AOG}.\input{sections/hierarchy_bags}"
+        b = r"见文献~\cite[定理~3.5，印刷版第~22 页]{AOG}。\input{sections/hierarchy_bags}"
+        check("intro.tex", a, b)
+        for old, new in (("22", "23"), ("3.5", "3.6"), ("_bags", "_compact")):
+            with self.assertRaises(ValueError):
+                check("intro.tex", a, b.replace(old, new))
+
+
 class SecondNeighborhood(unittest.TestCase):
     def test_coverage(self):
         from structure import neighborhood_paper as check
