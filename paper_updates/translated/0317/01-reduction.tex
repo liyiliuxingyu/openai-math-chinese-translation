@@ -1,0 +1,188 @@
+\section{从反例到严格子集不等式}
+\label{sec:reduction}
+
+首先，我们把假想的反例转化为一个图，在这个图中，一个集合的一次像的大小大于该集合与其二次像的大小的平均值。
+在本节中，$F=F_D$ 始终表示在指定的基图 $D$ 中取各出邻域的普通并集。特别地，$F(S)$ 不一定与 $S$ 不相交。
+
+\begin{proposition}[反例归约]
+\label{prop:counterexample-reduction}
+若定理~\ref{thm:main} 有反例，则存在非空有限定向图 $G$，其中每个顶点的入度均为正，并且
+\begin{equation}
+\label{eq:strict-subset-growth}
+  \abs{U}+\abs{F_G^2(U)}<2\abs{F_G(U)}
+  \qquad\text{对任意 }\varnothing\ne U\subsetneq V(G).
+\end{equation}
+\end{proposition}
+
+归约分为两步。先由极小性得到反例的子集所满足的一个严格亏缺不等式，再把每个顶点替换成一个充分大的传递竞赛图，
+将这一亏缺转化为式~\eqref{eq:strict-subset-growth}。
+
+下面的删弧论证改编自文献~\cite[引理~4]{Seacrest2019} 的证明思路。
+将 Seacrest 的参数 $\lambda$ 特化为 $1$，他的结论表明，在边极小反例中，
+不等式 $\abs{F^2(S)\setminus F(S)}<\abs{F(S)}$ 在 $F(S)$ 非空时成立。
+引理~\ref{lem:subset-deficit} 采用更强的选取条件，先使阶数最小，再使弧数最少，
+从而把右端的界换成 $\abs{F(S)\setminus S}$，这里 $S$ 为非空真子集。下面完整证明这一加强形式。
+
+\begin{lemma}[子集亏缺]
+\label{lem:subset-deficit}
+设 $D$ 是非空有限定向图，满足 $\abs{N_1^+(v)}>\abs{N_2^+(v)}$，
+其中 $v\in V(D)$ 任意。在所有具备这一性质的图中，选取阶数最小且在此条件下弧数最少的 $D$。则 $D$ 强连通，
+每个顶点的入度均为正，且
+\begin{equation}
+\label{eq:subset-deficit}
+  \abs{F^2(S)\setminus F(S)}<\abs{F(S)\setminus S}
+  \qquad\text{对任意 }\varnothing\ne S\subsetneq V(D).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+汇点满足第二邻域不等式，所以 $D$ 没有汇点，且顶点数大于一。若 $D$ 并非强连通，则取一个没有弧指向其他分支的强连通分支。
+其中各顶点的第一和第二出邻域全都在该分支中。因此，该分支的导出子图将是更小的反例，与 $D$ 的选取矛盾。于是 $D$ 强连通，
+且每个顶点都有入邻点。
+
+固定一个非空真子集 $S$，令
+\[
+  I=F(S)\cap S,\qquad E=F(S)\setminus S,
+  \qquad g(T)=\abs{F(T)\setminus(I\cup T)}\quad(T\subseteq E).
+\]
+由强连通性，$E\ne\varnothing$。我们将把 $T$ 从 $\varnothing$ 逐步扩大至 $E$，
+并使每一步中 $g(T)$ 的增量都严格小于新加入的顶点数。
+
+对 $T\subsetneq E$，记 $D_T$ 为从原图 $D$ 中删去所有从 $S$ 指向 $E\setminus T$ 的弧得到的图。
+由于 $E\setminus T$ 的每个顶点都接收来自 $S$ 的弧，故至少删去了一条弧。由弧数的极小性，
+存在顶点 $v$ 满足 $\abs{N_{1,D_T}^+(v)}\le\abs{N_{2,D_T}^+(v)}$。
+若 $v$ 没有失去任何第一出邻点，则删弧只可能缩小它的第二出邻域（有向距离恰为二），因而它仍将不满足这一不等式。
+所以 $v\in S$，且集合
+\[
+  Q=F(\{v\})\cap(E\setminus T)
+\]
+非空。这正是 $v$ 失去的第一出邻点的集合。$v$ 原来的第一出邻域包含于 $I\cup T\cup Q$，
+剩下的第一出邻点都在 $I\cup T$ 中。
+
+我们来比较删弧前后的第二出邻域，仍要求有向距离恰为二。从 $v$ 出发，
+在 $D_T$ 中经过 $I\subseteq S$ 中某顶点的两步路终止于 $I\cup T$，
+因为所有从 $S$ 指向 $E\setminus T$ 的弧都已删去。经过 $T$ 中某顶点的路终止于 $F(T)$。于是
+\begin{equation}
+\label{eq:deleted-path-endpoints}
+  F_{D_T}^2(\{v\})\subseteq I\cup T\cup F(T).
+\end{equation}
+每个新计入第二出邻域的顶点在 $D$ 中必为第一出邻点。事实上，删弧不会产生新路，且 $v$ 自身绝不属于自己的第二出邻域。
+这样的顶点属于 $Q$，再结合式~\eqref{eq:deleted-path-endpoints} 与 $Q\cap(I\cup T)=\varnothing$ 可知，
+它属于 $Q\cap F(T)$。
+
+另一方面，定义
+\[
+  C=F(Q)\setminus\bigl(I\cup T\cup Q\cup F(T)\bigr).
+\]
+对 $C$ 的每个顶点，原先都可从 $v$ 经 $Q$ 走两步到达，而它们都不是第一出邻点。此外，$v\notin F(Q)$，
+因为若有一条弧从 $Q$ 中某顶点返回 $v$，它就与从 $v$ 指向该顶点的弧方向相反。
+故 $C\subseteq N_{2,D}^+(v)$。
+由式~\eqref{eq:deleted-path-endpoints}，$C$ 中没有一个顶点在 $D_T$ 中仍可经两步到达。
+
+记 $d_1=\abs{N_{1,D}^+(v)}$，$d_2=\abs{N_{2,D}^+(v)}$。由刚才确定的得失可得
+\[
+  d_1-\abs{Q}
+  \le \abs{N_{2,D_T}^+(v)}
+  \le d_2-\abs{C}+\abs{Q\cap F(T)}.
+\]
+可以精确算出 $g$ 的变化。加入 $Q$，就在先前计入的像中去掉了 $Q\cap F(T)$ 中的点，而增加的恰为 $C$。
+由于 $d_2<d_1$，故
+\begin{equation}
+\label{eq:deficit-increment}
+  g(T\cup Q)-g(T)
+  =\abs{C}-\abs{Q\cap F(T)}
+  \le \abs{Q}+d_2-d_1
+  <\abs{Q}.
+\end{equation}
+
+从 $T=\varnothing$ 开始，重复这一步直至 $T=E$。每次都在原来的 $D$ 上重新删弧，
+故每一步均可应用同样的极小性论证。每个 $Q$ 都是 $E$ 中尚未加入部分的非空子集，因而过程终将结束。
+将式~\eqref{eq:deficit-increment} 求和并利用 $g(\varnothing)=0$，
+得到 $g(E)<\abs{E}$。最后，$F(S)=I\cup E$ 且 $F(I)\subseteq F(S)$，所以
+\[
+  F^2(S)\setminus F(S)
+  =\bigl(F(I)\cup F(E)\bigr)\setminus(I\cup E)
+  =F(E)\setminus(I\cup E).
+\]
+其基数为 $g(E)$，这就证明了式~\eqref{eq:subset-deficit}。
+\end{proof}
+
+接下来放大式~\eqref{eq:subset-deficit} 中的整数亏缺。基图中的每一单位亏缺都贡献了整整一个块的大小，
+而余下的块内贡献在每个基图顶点上至多耗费一个单位。下面的构造是字典序积 $D[T_m]$，其中 $T_m$ 为传递竞赛图。
+文献~\cite[定理~4.3]{BrantnerBrockmanKaySnively2009} 也出现了同一图乘积构造。
+这里需要给出对每个非空真子集都成立的估计，仅对单个顶点作估计还不够。
+
+\begin{lemma}[用传递竞赛图作膨胀]
+\label{lem:blowup}
+设 $D$ 是有 $n\ge1$ 个顶点的定向图，每个顶点的入度均为正，
+且式~\eqref{eq:subset-deficit} 对 $V(D)$ 的每个非空真子集都成立。取整数 $m>n$，
+将每个顶点替换成一个有 $m$ 个顶点的传递竞赛图。对每条弧 $v\to w$（属于 $D$），
+从 $v$ 处的块到 $w$ 处的块加入所有可能的弧，不同块之间不再加入其他弧。所得的图 $G$ 是定向图，其各个入度均为正，
+且满足式~\eqref{eq:strict-subset-growth}。
+\end{lemma}
+
+\begin{proof}
+将每个块内的顶点标为 $1,\ldots,m$，弧从较小的标号指向较大的标号。设 $f$ 为这一传递竞赛图内的取像算子。
+对非空标号集 $T$，记其最小元为 $a$，则有 $f(T)=\{a+1,\ldots,m\}$。于是
+\begin{equation}
+\label{eq:internal-block-bound}
+  \abs{T}-\abs{f(T)}\le1,\qquad
+  f^2(T)\subseteq f(T),\qquad
+  \abs{T}-2\abs{f(T)}+\abs{f^2(T)}\le1.
+\end{equation}
+这一构造产生一个定向图。每个顶点都有弧从基图中某个入邻点所对应的块指向它，故 $G$ 中的所有入度均为正。称连接不同块的弧为外弧，其余弧为内弧。
+
+固定 $\varnothing\ne U\subsetneq V(G)$。
+记 $T_v$ 为 $U$ 在 $v$ 处的块中选出的标号所成的集合，定义其支撑集和一个基图顶点集如下
+\[
+  S=\{v\in V(D):T_v\ne\varnothing\},\qquad
+  H_0=F(S)\cup F^2(S).
+\]
+以 $F(S)$ 中的顶点为指标的每个块都被 $F_G(U)$ 填满。在其余各块中，一次像恰由 $f(T_v)$ 组成，故
+\[
+  \abs{F_G(U)}=m\abs{F(S)}
+     +\sum_{v\in S\setminus F(S)}\abs{f(T_v)}.
+\]
+使用两条外弧的两步路终止于一个以 $F^2(S)$ 中的顶点为指标的块。若恰好使用一条外弧，则无论内外两步的先后顺序如何，
+路都终止于一个以 $F(S)$ 中的顶点为指标的块。只使用内弧的路贡献 $f^2(T_v)$。因此
+\[
+  \abs{F_G^2(U)}\le m\abs{H_0}
+     +\sum_{v\in S\setminus H_0}\abs{f^2(T_v)}.
+\]
+合并这些估计得到更精细的界
+\begin{align}
+\label{eq:blowup-sharp}
+  \abs{U}-2\abs{F_G(U)}+\abs{F_G^2(U)}
+  &\le m\bigl(\abs{H_0}-2\abs{F(S)}\bigr)
+       +\sum_{v\in S}\abs{T_v} \notag\\
+  &\quad -2\sum_{v\in S\setminus F(S)}\abs{f(T_v)}
+       +\sum_{v\in S\setminus H_0}\abs{f^2(T_v)}.
+\end{align}
+由于 $F(S)\subseteq H_0$，把最后一项求和扩至 $S\setminus F(S)$ 只会加进非负项。
+这可能会将式~\eqref{eq:blowup-sharp} 中已用整块大小作过估计的块内的二次像也计入，但所得结果仍是有效的上界。
+现在利用 $\abs{T_v}\le m$ 在 $S\cap F(S)$ 上成立、式~\eqref{eq:internal-block-bound} 在 $S\setminus F(S)$ 上成立，
+得到
+\begin{align*}
+  \abs{U}-2\abs{F_G(U)}+\abs{F_G^2(U)}
+  &\le m\bigl(\abs{H_0}-2\abs{F(S)}
+                    +\abs{S\cap F(S)}\bigr)
+       +\abs{S\setminus F(S)}\\
+  &\le m\bigl(\abs{F^2(S)\setminus F(S)}
+                    -\abs{F(S)\setminus S}\bigr)+n.
+\end{align*}
+若 $S\subsetneq V(D)$，则由式~\eqref{eq:subset-deficit}，括号内的差为严格小于零的整数。
+因而最后的上界至多为 $-m+n<0$。
+
+还须考虑 $S=V(D)$ 的情形，此时不能应用子集亏缺假设。由 $D$ 中的入度均为正，得 $F(S)=V(D)$，
+故 $F_G(U)=V(G)$。再由 $G$ 中的入度均为正，也有 $F_G^2(U)=V(G)$。此时
+\[
+  \abs{U}-2\abs{F_G(U)}+\abs{F_G^2(U)}
+  =\abs{U}-\abs{V(G)}<0,
+\]
+这是因为 $U$ 是真子集。这就对每个符合条件的 $U$ 证明了所需的不等式。
+\end{proof}
+
+\begin{proof}[命题~\ref{prop:counterexample-reduction} 的证明]选取阶数最小且在此条件下弧数最少的反例。
+引理~\ref{lem:subset-deficit} 保证入度为正并给出子集亏缺，
+于是由引理~\ref{lem:blowup} 可知，任取整数 $m>\abs{V(D)}$ 都能得到所需的图 $G$。
+\end{proof}

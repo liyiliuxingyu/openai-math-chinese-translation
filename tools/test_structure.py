@@ -1868,6 +1868,82 @@ class Hypercube(unittest.TestCase):
             check("regime-table.tex", a, b.replace("&", ""))
 
 
+class SecondNeighborhood(unittest.TestCase):
+    def test_coverage(self):
+        from structure import neighborhood_paper as check
+        a = r"\[\{z\in Z:z\text{ is covered by no member of } \mathcal R'\cup\mathcal C'\}\]"
+        b = r"\[\{z\in Z:z\text{ 不被 } \mathcal R'\cup\mathcal C'\text{ 中的任何成员覆盖}\}\]"
+        check("prune.tex", a, b)
+        for old, new in (("不被", "被"), ("任何", "所有"), ("C'", "C"), ("cup", "cap")):
+            with self.assertRaises(ValueError):
+                check("prune.tex", a, b.replace(old, new))
+
+    def test_image(self):
+        from structure import neighborhood_paper as check
+        a = r"\[F(U)=\{y\in V(G):x\to y\text{ for some }x\in U\}\]"
+        b = r"\[F(U)=\{y\in V(G):x\to y\text{ 对某个 }x\in U\text{ 成立}\}\]"
+        check("extremal.tex", a, b)
+        for old, new in (("某个", "任意"), ("x\\to y", "y\\to x"), ("in U", "in X")):
+            with self.assertRaises(ValueError):
+                check("extremal.tex", a, b.replace(old, new))
+
+    def test_bibliography_locator(self):
+        from structure import neighborhood_paper as check
+        a = r"See \cite[Section~5, Theorem~1]{K}."
+        b = r"见文献~\cite[第~5 节定理~1]{K}。"
+        check("intro.tex", a, b)
+        for old, new in (("5", "6"), ("1", "2"), ("K", "B")):
+            with self.assertRaises(ValueError):
+                check("intro.tex", a, b.replace(old, new))
+
+    def test_augmented_graph(self):
+        from structure import neighborhood_paper as check
+        a = (r"\begin{tikzpicture}\draw (c) -- node[edge label] {conflict} (r);"
+             r"\draw[dashed] (r) -- node[edge label] {covers $z$} (zr);\end{tikzpicture}")
+        b = a.replace("conflict", "冲突").replace("covers", "覆盖")
+        check("fig.tex", a, b)
+        for old, new in (("冲突", "覆盖"), ("$z$", "$x$"), ("(zr)", "(zl)"), ("dashed", "solid")):
+            with self.assertRaises(ValueError):
+                check("fig.tex", a, b.replace(old, new))
+
+
+class EuclideanRamsey(unittest.TestCase):
+    def test_orbit_condition(self):
+        from structure import euclidean_ramsey_paper as check
+        a = r"\[c(w_xw_y^{-1})\le\delta m\quad\text{whenever }x,y\text{ belong to the same }H\text{-orbit}.\]"
+        b = r"\[c(w_xw_y^{-1})\le\delta m\quad\text{只要 }x,y\text{ 属于同一条 }H\text{-轨道}.\]"
+        check("groups.tex", a, b)
+        for old, new in (("只要", "只有"), ("同一条", "不同的"), ("y^{-1}", "y"), ("H", "G")):
+            with self.assertRaises(ValueError):
+                check("groups.tex", a, b.replace(old, new))
+
+    def test_ordered_tensor(self):
+        from structure import euclidean_ramsey_paper as check
+        a = r"\[(p_i\otimes1)^T P(1\otimes p_i)=0.\]"
+        check("intro.tex", a, a)
+        with self.assertRaises(ValueError):
+            check("intro.tex", a, a.replace(r"p_i\otimes1", r"1\otimes p_i"))
+
+    def test_footnote_and_locator(self):
+        from structure import euclidean_ramsey_paper as check
+        a = r"See \cite[proof of Theorem~A.2]{P}.\footnote{Details.}"
+        b = r"见文献~\cite[定理~A.2 的证明]{P}。\footnote{详见原文。}"
+        check("intro.tex", a, b)
+        for old, new in ((" 的证明", ""), ("A.2", "A.3"), (r"\footnote", "")):
+            with self.assertRaises(ValueError):
+                check("intro.tex", a, b.replace(old, new))
+
+    def test_path_figure(self):
+        from structure import euclidean_ramsey_paper as check
+        a = (r"\begin{tikzpicture}\node (scale) {Squared-distance factor: $t(1/t)=1$.};"
+             r"\draw[flow] (line) -- (scale);\end{tikzpicture}")
+        b = a.replace("Squared-distance factor: $t(1/t)=1$.", "距离平方的倍数为 $t(1/t)=1$。")
+        check("fig.tex", a, b)
+        for old, new in (("平方", ""), ("1/t", "t"), ("(line)", "(endpoint)")):
+            with self.assertRaises(ValueError):
+                check("fig.tex", a, b.replace(old, new))
+
+
 class HigherDistances(unittest.TestCase):
     def test_motion_bound(self):
         from structure import hd_paper as check

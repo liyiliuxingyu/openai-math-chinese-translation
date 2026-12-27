@@ -1,0 +1,129 @@
+\section{由极值性导出矛盾}
+\label{sec:incompatibility}
+
+我们用引理~\ref{lem:pruning} 排除命题~\ref{prop:counterexample-reduction} 所给出的图。
+证明将关于子集的严格不等式转化为与两个有序对族相关的某个极值量的严格增加。
+
+\begin{proposition}
+\label{prop:no-concavity}
+不存在满足下述条件的非空有限定向图 $G$，其中每个顶点都有一个入邻点，且其一步取像算子
+\[
+ F(U)=\{y\in V(G):x\to y\text{ 对某个 }x\in U\text{ 成立}\}
+\]
+满足
+\begin{equation}\label{eq:impossible-concavity}
+ \abs{U}+\abs{F^2(U)}<2\abs{F(U)}
+ \qquad(\varnothing\ne U\subsetneq V(G)),
+\end{equation}
+这里 $F^2=F\circ F$。
+\end{proposition}
+
+\begin{proof}
+假设这样的图存在，令 $X=V(G)$。对 $S\subseteq X\times X$，定义两个坐标取像算子如下
+\[
+ \begin{aligned}
+ F_1S&=\{(i,j): (p,j)\in S\text{ 且 }p\to i
+                     \text{ 对某个 }p\in X\text{ 成立}\},\\
+ F_2S&=\{(i,j): (i,s)\in S\text{ 且 }s\to j
+                     \text{ 对某个 }s\in X\text{ 成立}\}.
+ \end{aligned}
+\]
+记 $F_1^2=F_1\circ F_1$、$F_2^2=F_2\circ F_2$ 以及 $\Delta=\{(v,v):v\in X\}$。
+称 $P,Q\subseteq X\times X$ \emph{相容}，
+如果 $F_1P\cap F_2Q=\varnothing$。等价地，
+不存在左侧成员 $(p,j)\in P$ 和右侧成员 $(i,s)\in Q$ 同时满足 $p\to i$ 和 $s\to j$。
+这两个条件所给出的恰是引理~\ref{lem:pruning} 中的冲突关系。
+
+取 $P=Q=\Delta$ 得到相容的一对。事实上，若点 $(i,j)$ 同时属于两个像，
+就必须有 $j\to i$ 和 $i\to j$，这与图的定向性矛盾。因此，
+可以在满足 $\Delta\subseteq P\cap Q$ 的所有相容对中选取使 $M+d$ 最大的一对，其中
+\[
+ M=\abs{P}+\abs{Q},\qquad
+ d=\abs{X}^2-\abs{F_1P}-\abs{F_2Q}.
+\]
+由于 $X$ 有限，这样的最大值存在。由相容性，$d$ 就是 $F_1P\cup F_2Q$ 以外的点数。
+在目标函数中计入这些未覆盖点，就能利用剪枝后仍未被覆盖的点抵消相应部分的删除代价。
+
+每一列 $P_j=\{p:(p,j)\in P\}$ 都非空，因为 $j\in P_j$。它也是真子集。事实上，
+各点入度均为正给出 $F(X)=X$，故 $P_j=X$ 将蕴含 $X\times\{j\}\subseteq F_1P$。
+取一个入邻点 $w$，使它指向 $j$。于是 $(w,j)\in F_2\Delta\subseteq F_2Q$，与相容性矛盾。
+同样，每一行 $Q_i=\{s:(i,s)\in Q\}$ 都包含 $i$。若 $Q_i=X$，
+则 $\{i\}\times X\subseteq F_2Q$。
+选取 $w\to i$ 便得 $(i,w)\in F_1\Delta\subseteq F_1P$，仍然矛盾。因此，
+可以将式~\eqref{eq:impossible-concavity} 分别对 $P$ 的各列和 $Q$ 的各行求和，得到
+\begin{equation}\label{eq:strict-fiber-sums}
+ \abs{P}+\abs{F_1^2P}<2\abs{F_1P},\qquad
+ \abs{Q}+\abs{F_2^2Q}<2\abs{F_2Q}.
+\end{equation}
+
+在 $X\times X$ 中取补集，定义新的左族和右族如下
+\[
+ \mathcal R=(X\times X)\setminus F_2^2Q,
+ \qquad
+ \mathcal C=(X\times X)\setminus F_1^2P.
+\]
+由式~\eqref{eq:strict-fiber-sums} 中的两个严格不等式可得
+\begin{equation}\label{eq:complement-gain}
+ \begin{aligned}
+ \abs{\mathcal R}+\abs{\mathcal C}
+ &=2\abs{X}^2-\abs{F_2^2Q}-\abs{F_1^2P}\\
+ &>2\abs{X}^2+M-2\bigl(\abs{F_1P}+\abs{F_2Q}\bigr)
+ =M+2d.
+ \end{aligned}
+\end{equation}
+这两个族未必相容。我们将应用剪枝引理，先验证对角线能保留下来，再估计代价。
+
+两个族都包含 $\Delta$。若 $(v,v)\in F_2^2Q$，则存在 $s\to v$，
+使得 $(v,s)\in F_2Q$。但由 $(s,s)\in P$ 得 $(v,s)\in F_1P$，矛盾。
+若 $(v,v)\in F_1^2P$，则存在 $p\to v$，使得 $(p,v)\in F_1P$。
+这时由 $(p,p)\in Q$ 得 $(p,v)\in F_2Q$，产生同样的矛盾。
+
+此外，在这两个新族中，对角线上的每个成员都没有冲突。
+左侧成员 $(v,v)$ 与右侧某个成员 $(i,s)\in\mathcal C$ 之间的冲突将给出路 $s\to v\to i$。
+从 $(s,s)\in P$ 出发，沿第一坐标扩张两次，就会使 $(i,s)$ 落在 $F_1^2P$ 中，
+这与它属于 $\mathcal C$ 矛盾。
+左侧某个成员 $(p,j)\in\mathcal R$ 与右侧成员 $(v,v)$ 之间的冲突将给出 $p\to v\to j$。
+将 $(p,p)\in Q$ 的第二坐标扩张两次，就会使 $(p,j)$ 落在 $F_2^2Q$ 中，仍然矛盾。因此，
+引理~\ref{lem:pruning} 中关于保留成员的条款适用于两侧的每个对角线成员。
+
+设 $H,Z\subseteq X\times X$ 是该引理中与 $\mathcal R,\mathcal C$ 对应的两个集合。这样，每个冲突
+\[
+ (p,j)\in\mathcal R,\quad (i,s)\in\mathcal C,\quad
+ p\to i,\quad s\to j
+\]
+都使 $(p,s)$ 属于 $H$，使 $(i,j)$ 属于 $Z$。我们断言
+\begin{equation}\label{eq:old-uncovered-bound}
+ H\subseteq (X\times X)\setminus(F_1P\cup F_2Q),
+ \qquad\text{因而}\qquad \abs{H}\le d.
+\end{equation}
+为此，固定这样一个冲突。若 $(p,s)\in F_1P$，则选取 $(u,s)\in P$ 使得 $u\to p$。
+路 $u\to p\to i$ 就使 $(i,s)$ 落在 $F_1^2P$ 中，
+与 $(i,s)\in\mathcal C$ 矛盾。若 $(p,s)\in F_2Q$，
+则选取 $(p,t)\in Q$ 使得 $t\to s$。
+路 $t\to s\to j$ 使 $(p,j)$ 落在 $F_2^2Q$ 中，
+与 $(p,j)\in\mathcal R$ 矛盾。这就证明了式~\eqref{eq:old-uncovered-bound}。
+
+应用引理~\ref{lem:pruning} 得到无冲突的两族 $P'\subseteq\mathcal R$ 和 $Q'\subseteq\mathcal C$。
+它们仍然包含 $\Delta$，且没有冲突就意味着 $F_1P'\cap F_2Q'=\varnothing$。令
+\[
+ d'=\abs{X}^2-\abs{F_1P'}-\abs{F_2Q'}.
+\]
+一个点被保留下来的某个左侧成员覆盖当且仅当它属于 $F_1P'$，被保留下来的某个右侧成员覆盖当且仅当它属于 $F_2Q'$。
+因此，剪枝之后至多有 $d'$ 个属于 $Z$ 的点未被覆盖。
+由引理~\ref{lem:pruning} 和式~\eqref{eq:old-uncovered-bound}，对两侧分别计数，
+合计至多删去了 $d+d'$ 个成员。利用式~\eqref{eq:complement-gain}，得到
+\[
+ \begin{aligned}
+ \abs{P'}+\abs{Q'}+d'
+ &\ge \abs{\mathcal R}+\abs{\mathcal C}-(d+d')+d'\\
+ &>M+2d-(d+d')+d'=M+d.
+ \end{aligned}
+\]
+这与 $P,Q$ 的选取矛盾，命题得证。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:main} 的证明]若定理不成立，
+则由命题~\ref{prop:counterexample-reduction} 可得一个非空有限定向图，
+其中每个顶点的入度均为正，且式~\eqref{eq:impossible-concavity} 对每个非空真顶点子集都成立。
+命题~\ref{prop:no-concavity} 排除了这样的图。
+\end{proof}
