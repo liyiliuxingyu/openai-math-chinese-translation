@@ -1586,6 +1586,44 @@ class Sidorenko(unittest.TestCase):
                 compare("figures/proof-overview.tex",a,b.replace(x,y))
 
 
+class HigherDistances(unittest.TestCase):
+    def test_motion_bound(self):
+        from structure import hd_paper as check
+        a = r"\[ |P\cap L|\le 2M\le2A \qquad\text{for every affine line }L. \]"
+        b = a.replace("for every affine line ", "对每条仿射直线 ")
+        check("sections/motions.tex",a,b)
+        for x,y in (("每条","某条"), ("2M","M"), (r"\le",r"\ge")):
+            with self.assertRaises(ValueError):
+                check("sections/motions.tex",a,b.replace(x,y))
+
+    def test_sparse_direction(self):
+        from structure import hd_paper as check
+        a = r"\[ \pi_p(q)\in C_p\quad\hbox{or}\quad\pi_q(p)\in C_q. \]"
+        b = a.replace("or", "或")
+        check("sections/introduction.tex",a,b)
+        for x,y in (("或","且"), ("C_q","C_p"), ("q(p)","p(q)")):
+            with self.assertRaises(ValueError):
+                check("sections/introduction.tex",a,b.replace(x,y))
+
+    def test_locator_and_footnote(self):
+        from structure import hd_paper as check
+        a = r"\footnote{x \cite[Theorem~1.1 and Sections~2--4]{guthkatz2015}}"
+        b = r"\footnote{甲 \cite[定理~1.1 和第~2--4 节]{guthkatz2015}}"
+        check("sections/introduction.tex",a,b)
+        for x,y in (("footnote","textit"), ("1.1","1.2"), ("2--4","2--3")):
+            with self.assertRaises(ValueError):
+                check("sections/introduction.tex",a,b.replace(x,y))
+
+    def test_depth_and_profile(self):
+        from structure import hd_paper as check
+        a = r"\input{sections/depth}\begin{tikzpicture}\node at (1,2) {Carrier dimension $l=d-j$};\end{tikzpicture}"
+        b = a.replace("Carrier dimension", "承载簇的维数")
+        check("sections/sparse-cones.tex",a,b)
+        for x,y in (("1,2","1,3"), ("d-j","j-d"), ("depth","approximation"), ("维数","次数")):
+            with self.assertRaises(ValueError):
+                check("sections/sparse-cones.tex",a,b.replace(x,y))
+
+
 class VanDerWaerden(unittest.TestCase):
     def test_parity_and_quantifier(self):
         from structure import wd_paper as compare

@@ -2279,6 +2279,111 @@ def sid_paper(name, src, tr):
     return source
 
 
+def hd_words(s):
+    """0308. Bind Chinese predicates, citation locators, and diagram annotations."""
+    words = {
+        " a line": " 为直线", " available": " 可用", " counted": " 被计入",
+        " distinct chosen lifts over ": " 遍历以下曲线上方所选的互异提升：",
+        " for every ": " 对每个 ", " forced": " 对应强制分支", " in the group": " 属于该组",
+        " valid": " 有效", " valid at ": " 在下述点有效：", "always": " 总成立",
+        "and": "和", "and, if specified, ": "以及（如有指定时）",
+        "discarded pairs": "舍去的点对", "for every affine line ": "对每条仿射直线 ",
+        "generic fiber": "泛纤维", "if ": "若 ", "in ": "在 ",
+        "in either orientation": "两种取向均成立", "planar-type motions": "平面型运动",
+        "for every ": "对每个 ", "in": "取值于", "in Case (a)": "在情形 (a) 中",
+        "or": "或", "when ": "当 ",
+    }
+    def predicate(m):
+        return m[1] + words.get(m[2], m[2]) + "}"
+    s = re.sub(r"(\\(?:text|hbox)\{)([^{}]+)\}", predicate, s)
+
+    def locator(m):
+        t = m[1]
+        t = re.sub(r"Sections?[~ ]([\d.\-]+(?:, [\d.]+)*)( and~[\d.\-]+)?",
+                   lambda q: "第~" + q[1].replace(", ", "、") +
+                   (q[2].replace(" and", " 和") if q[2] else "") + " 节", t)
+        for x,y in (("Appendix", "附录"), ("Proposition", "命题"), ("Corollaries", "推论"),
+                    ("Corollary", "推论"), ("Theorems", "定理"), ("Theorem", "定理"),
+                    ("Lemma", "引理"), ("Definition", "定义"), ("Example", "例"),
+                    ("Tags", "标签"), ("Tag", "标签"), (", and ", " 和 "), (", ", "，"),
+                    (" and ", " 和"), (" and~", " 和~")):
+            t = t.replace(x,y)
+        t = t.replace(r"definition of \(\mathcal D_m\)", r"\(\mathcal D_m\) 的定义")
+        return r"\cite[" + t + "]"
+    s = re.sub(r"\\cite\[([^]]+)\]", locator, s)
+
+    if r"\begin{tikzpicture}" not in s:
+        return s
+    for x,y in (
+            # Leave the motion labels clear of the arrow and the boundary of the hole.
+            ("pos=.48,right,xshift=3pt", "pos=.48,right,xshift=11pt"),
+            (r"\node[anchor=east] at (3.16,2.29) {$x$}",
+             r"\node[anchor=west,inner sep=1pt] at (3.31,2.25) {$x$}"),
+            ("text width=6.0cm] at (4.7,2.25)", "text width=6.95cm] at (4.7,2.25)"),
+            ("align=center,font=\\small,text width=", "align=center,font=\\small\\linespread{1.05}\\selectfont,text width="),
+            ("Carrier dimension", "承载簇的维数"), ("Normalized time", "归一化时间"),
+            ("A region with one dyadic hole", "带一个二进孔洞的区域"),
+            (r"Choose a dyadic cube $A_0$ containing $x$ at scale $s$.",
+             r"在尺度 $s$ 上选取包含 $x$ 的二进立方体 $A_0$。"),
+            (r"If the hole meets $A_0$, nesting places it in one child.",
+             r"若孔洞与 $A_0$ 相交，则由嵌套性知，孔洞包含在某个子立方体中。"),
+            ("Another child $E$ remains in the region and provides volume\n"
+             "  comparable to $s^3$ in three dimensions.",
+             "另一个子立方体 $E$ 仍在该区域内，在三维情形下它提供了与 $s^3$ 同阶的体积。"),
+            (r"Polynomial estimates\\and scale profiles", r"多项式估计\\与尺度剖面"),
+            (r"Sections~\ref{poly:section} and~\ref{sec:profiles}",
+             r"第~\ref{poly:section}、\ref{sec:profiles} 节"),
+            (r"Secant geometry\\and terminal-curve deletion", r"割线几何\\与末端曲线的删除"),
+            ("Sparse-cones argument", "稀疏锥论证"),
+            ("Common windows: rank and outer endpoint", "公共窗口下的秩与外端点"),
+            ("Separated windows: rank and final curve endpoint,", "分离窗口下的秩与最后的曲线端点，"),
+            ("using projection depth at actual centers", "用到实际中心处的投影深度"),
+            (r"Symmetric direction selection\\with independent evaluations",
+             r"对称地选取方向\\使求值线性无关"),
+            (r"Equal-distance graph\\and its pair flats", r"等距图\\及其点对仿射子空间"),
+            (r"Uniform concentration\\of evaluation flats", r"求值仿射子空间\\的一致集中性"),
+            (r"Very rich motions\\in dimension three", r"三维空间中的\\极富运动"),
+            ("Applications to the retained pair flats", "对保留下来的点对仿射子空间的应用"),
+            (r"Global concentration\\and the Hilbert bound:\\rank lower bound",
+             r"整体集中性与\\希尔伯特界给出\\秩的下界"),
+            (r"Lemmas~\ref{red:global-concentration} and~\ref{poly:hilbert}",
+             r"引理~\ref{red:global-concentration} 和~\ref{poly:hilbert}"),
+            (r"Local concentration:\\cap on neighbor flats in a", r"局部集中性给出\\低次真零点集中"),
+            ("proper low-degree zero set", "邻接子空间数的上界"),
+            (r"One random sample\\with fixed inclusion probability", r"用固定的入样概率\\作一次随机抽样，"),
+            ("and a rank contradiction", "由秩导出矛盾"),
+            (r"\(d=3\) deletion\\for the local\\isotropic cap",
+             r"\(d=3\) 时删边\\以得到局部\\迷向情形的上界"),
+            (r"Proposition~\ref", r"命题~\ref"), (r"Lemma~\ref", r"引理~\ref"),
+            (r"Appendix~\ref", r"附录~\ref")):
+        s = s.replace(x,y)
+    return re.sub(r"Section~(\\ref\{[^{}]+\})", r"第~\1 节", s)
+
+
+def hd_paper(name, src, tr):
+    """0308. Match each paragraph, in particular the two nested sections."""
+    from limit_cycles import events
+    a = source = hd_words(src)
+    b = tr
+    if name == "paper.tex":
+        def abstract(s):
+            return s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+        a,b = abstract(a),abstract(b)
+    if [tokens(x) for x in TIKZ.findall(a)] != [tokens(x) for x in TIKZ.findall(b)]:
+        raise ValueError("distinct distances diagram differs")
+    first, second = paragraphs(a), paragraphs(b)
+    if [events(t) for t in first] != [events(t) for t in second]:
+        raise ValueError("distinct distances formula or reference sequence differs")
+    for mark in (r"\item", r"\emph{", r"\caption{", r"\paragraph{", r"\footnote{",
+                 r"\section{", r"\subsection{", r"\noindent", r"\textbf{"):
+        if [t.count(mark) for t in first] != [t.count(mark) for t in second]:
+            raise ValueError("distinct distances prose structure differs")
+    for pat in (r"\\(?:text|hbox)\{[^{}]*\}", r"\\input\{[^{}]*\}", r"\\ref\*\{[^{}]*\}"):
+        if [re.findall(pat,t) for t in first] != [re.findall(pat,t) for t in second]:
+            raise ValueError("distinct distances qualifier or input differs")
+    return source
+
+
 def wd_words(s):
     """0301. Bind formula predicates, figure text and citation locators to their source."""
     for src,tr in (
@@ -4014,6 +4119,12 @@ def compare(original, translated, *, pending=()):
                 and (name == "main.tex" or name.startswith(("sections/", "figures/")))):
             try:
                 a = sid_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if ({"sections/sparse-cones.tex", "sections/secants.tex", "figures/motion-partition.tex"} <= en
+                and (name == "paper.tex" or name.startswith(("sections/", "figures/")))):
+            try:
+                a = hd_paper(name, a, b)
             except ValueError as exc:
                 errors.append([name, str(exc)])
         if ({"sections/05-dichotomy.tex", "sections/06-perturbation.tex", "figures/norm-band.tex"} <= en

@@ -1,0 +1,699 @@
+\section{多项式插值、正则性与重数}
+\label{poly:section}
+
+我们列出下文用到的代数事实，并注明它们对次数的依赖关系。本节把环境空间的维数记为$n$，并固定该维数。
+记为$C_n$的常数只依赖于$n$，在不同断言间可将它们增大。除非明确指定局部商环或相交概形，否则簇一律取既约结构。
+仿射簇的次数是其射影闭包的次数。对一族同维的互异不可约分支，其次数是各分支的次数之和。即使一个分支出现在多组定义方程中，
+它也只计一次。
+
+本节给出由定义方程得到的插值结果、由分支次数得到的限制映射的秩界、例外部分的次数可控的公共方程，以及检测高重数和投影损失的方法。
+我们先证明孤立点插值结果，再将它用于泛纤维，从而得到秩与正则性的估计。
+
+对子集$T\subset\C^n$，令
+\[
+ H_T(D)=\dim_{\C}\bigl(\C[x_1,\ldots,x_n]_{\le D}/
+           I(T)_{\le D}\bigr),\qquad D\in\mathbb Z_{\ge0}.
+\]
+其中$I(T)$由在$T$上恒为零的多项式组成。$D$次包络为
+\[
+ \Env_D(T)=\{x:f(x)=0\text{ 对每个 }f\in I(T)_{\le D}\}.
+\]
+定义它的多项式族可用$I(T)_{\le D}$的一组有限基代替。由定义直接得到
+\begin{equation}\label{poly:envelope-equality}
+ H_{\Env_D(T)}(D)=H_T(D).
+\end{equation}
+对射影集，我们使用次数恰为$D$的齐次多项式的限制。在与每个分支都相交的任一仿射坐标图中作非齐次化，得到相同的秩。事实上，
+齐次化将次数至多为$D$的多项式与$D$次齐次多项式等同起来，而且多项式在一个分支上恒为零，
+当且仅当它在该分支的一个稠密仿射部分上恒为零。我们总是针对所讨论的有限多个点和分支一般地选取坐标图。
+
+我们以下述形式使用初等的相交事实。对于纯$k$维、次数为$a$的簇，用$q$次多项式作超曲面真截切，
+所得截面的既约支集具有纯维数$k-1$，次数至多为$aq$。截面在仿射坐标图中可能为空。相继作真截切时有相应的乘积界。更一般地，
+一个交的各孤立分支的次数按局部交重数计入后，总和至多为贝祖乘积，即使同一组方程在别处有更大的分支也是如此。
+后一种形式可通过以下方法得到。在孤立分支处局部取一般线性组合，扰动为正常相交，然后作特化。孤立分支处的交重数为正，
+且在特化时得以保留，其他分支上的相交则只可能使总数增加。我们绝不会将孤立分支换成包含在更大分支内的子簇。
+
+这些相交界就是逐分支的精细贝祖不等式~\cite[定理~12.3 和例~12.3.1]{fulton1998}。
+在正则环境空间中，对超曲面的孤立完全交，交重数等于局部商环的长度。各超曲面因子都是 Cohen--Macaulay 的，
+符合~\cite[例~12.3.7(ii)--(iii)]{fulton1998}的要求。
+
+\subsection{由距离集得到的分离多项式}
+
+\begin{lemma}[原空间中的分离多项式与样本点数界]
+\label{poly:separators}
+设$P\subset\R^n$为有限集，并令$M=1+|\Delta(P)|$。对每个$p\in P$，存在多项式$s_p$，
+次数至多为$2(M-1)$，使得
+\[
+ s_p(p)=1,\qquad s_p(q)=0\quad(q\in P\setminus\{p\}).
+\]
+若$V\subset\C^n$是纯$u$维、次数为$a$的簇，则
+\begin{equation}\label{poly:physical-count}
+ |P\cap V|\le C_n aM^u.
+\end{equation}
+此外，$P$恰是一组次数至多为$2M+1$的多项式的公共零点集。特别地，它的所有点都是这组方程的孤立分支。
+\end{lemma}
+
+\begin{proof}
+对$p\in P$定义
+\[
+ s_p(x)=\prod_{\rho\in\Delta(P)}
+       \frac{\sum_{j=1}^n(x_j-p_j)^2-\rho^2}{-\rho^2}.
+\]
+所有分母均非零。虽然下文将$s_p$视为$\C$上的多项式，它在实样本上的值仍如引理所述。
+
+为证明式~\eqref{poly:physical-count}，我们对$u$作归纳，并对$V$的不可约分支求和。当$u=0$时，
+点数至多为$a$。设$V$不可约、维数为正，并含有样本点$p$。多项式$s_p$在$V$上不恒为零，因为它在$p$处非零，
+而在$V$的其他每个样本点处都为零。它给出的真截面的次数至多为$2Ma$。因此归纳假设给出
+\[
+ |P\cap V|\le 1+C_n(2Ma)M^{u-1}.
+\]
+将依赖于维数的常数增大，即证所断。这个论证不要求样本点满足任何光滑性或一般位置假设。
+
+最后使用如下多项式
+\begin{equation}\label{poly:exact-isolation}
+ 1-\sum_{p\in P}s_p(x),\qquad
+ (x_j-p_j)s_p(x)\quad(p\in P,\ 1\le j\le n).
+\end{equation}
+它们在$P$的每个点处都为零。在任一公共零点处，第一个方程迫使某个$s_p$非零，于是相应的$n$个坐标方程迫使$x=p$。因此没有其他零点。
+\end{proof}
+
+\subsection{孤立点处的插值}
+
+下一个引理讨论一组方程的孤立点，并不要求整个零点集有限。讨论包络与中间截切时会用到这一区别。
+
+\begin{lemma}[局部参数商环中的一个行列式]
+\label{poly:socle}
+设$F$为代数闭域，$R=F[Z_1,\ldots,Z_c]_{(Z_1,\ldots,Z_c)}$，
+并设$f_1,\ldots,f_c\in R$生成一个有限余长度的理想。若
+\[
+ (f_1,\ldots,f_c)^{\mathsf t}
+       =Q(Z)(Z_1,\ldots,Z_c)^{\mathsf t},
+\]
+则$\det Q$在$R/(f_1,\ldots,f_c)$中的剩余类非零。
+\end{lemma}
+
+\begin{proof}
+坐标参数构成一个正则序列。正则局部环$R$是 Cohen--Macaulay 环，因而$c$个元素$f_i$作为一个参数系，
+也构成正则序列~\cite[标签~00OQ，00NQ 和 02JN]{stacksproject}。因此，
+参数系和坐标参数的 Koszul 复形分别给出$R/(f)$和$R/(Z)=F$的自由分解~\cite[标签~062F]{stacksproject}。
+矩阵$Q$诱导一个从第一个 Koszul 分解到第二个分解的链映射，它提升商映射$R/(f)\longrightarrow F$，
+且在最高次上的映射为乘以$\det Q$。
+
+为使论证完整，我们给出证明这一最高次映射非零所需的消没结论，其证明特别简单。由坐标的 Koszul 分解得到
+\[
+ \operatorname{Ext}^i_R(F,R)=0\quad(i<c),\qquad
+ \operatorname{Ext}^c_R(F,R)=F.
+\]
+每个有限长度的$R$-模都有一个合成列，其各因子为$F$。
+因此由$\operatorname{Ext}$的长正合列得到$\operatorname{Ext}^i_R(K,R)=0$，
+其中$K$为任意有限长度的模，且$i<c$。将此用于$K$，即$R/(f)\longrightarrow F$的核。
+长正合列给出一个单射
+\[
+ \operatorname{Ext}^c_R(F,R)\lhook\joinrel\longrightarrow
+       \operatorname{Ext}^c_R(R/(f),R).
+\]
+在两个 Koszul 分解所给出的等同之下，该映射将$1$的剩余类映到$\det Q$的剩余类，至多相差一个无关紧要的符号。它的像非零。
+\end{proof}
+
+\begin{lemma}[包括一阶导数的孤立点插值]
+\label{poly:interpolation}
+设$F$为代数闭域，$S\subset F^c$是从一些次数至多为$L$的多项式的公共零点集中任意选出的若干互异孤立点组成的集合，
+其中$L\ge1$。存在次数至多为$c(L-1)$的多项式将$S$中的点分离开来。事实上，可为某一点选取一个分离多项式，
+使它在原方程组的其他每个公共零点处都为零，包括在正维分支上的所有点处。
+
+可以在$S$上同时任意指定函数值和所有一阶偏导数的值，并用一个次数至多为$C_cL$的多项式来实现。
+此外，$S$本身恰是一组次数至多为$C_cL$的方程的零点集。
+\end{lemma}
+
+\begin{proof}
+固定原方程组的一个孤立点$z$。它的局部定义理想是以$z$处的极大理想为根基的准素理想。
+可从给定方程中选取$c$个常系数线性组合$f_1,\ldots,f_c$，使它们的局部理想具有有限余长度。为此，依次选取这些组合，
+避开前面各次真截切所得的有限多个极小素理想中除极大理想外的所有素理想。原理想不包含在其中任何一个素理想中。在无限域上，
+禁止选取的系数向量构成有限个真线性子空间之并，因此每一步都能作出选择。每个$f_i$的次数仍至多为$L$。
+同样的避开条件可以同时施加在任意有限多个孤立点处。于是，一般地选取$c$个组合，就能在这些点中的每一点处得到一个局部参数序列，
+尽管下文的论证只需要它们在$z$处有这一性质。
+
+引入两组变量$Y,Z$。逐个坐标作差并相消，得到一个差商矩阵$Q(Y,Z)$，使得
+\begin{equation}\label{poly:divided-difference}
+ f(Y)-f(Z)=Q(Y,Z)(Y-Z).
+\end{equation}
+每个矩阵元的次数至多为$L-1$（按$Y$计），从而$\det Q(Y,Z)$的次数至多为$c(L-1)$（按$Y$计）。将系数取在局部阿廷代数
+\[
+ A_z=F[Z]_{(Z-z)}/(f_1(Z),\ldots,f_c(Z)).
+\]
+中。若$y\ne z$为原方程组的任一公共零点，则$f(y)=0$，且$y-Z$的某个坐标是$A_z$中的单位。
+将$Q(y,Z)(y-Z)=0$左乘$Q(y,Z)$的伴随矩阵，可知
+\[
+ \det Q(y,Z)=0\quad\hbox{在 }A_z.
+\]
+这对每个这样的$y$都成立，无论它是否孤立。
+
+令$Y=z$并代入式~\eqref{poly:divided-difference}，得到$f(Z)=Q(z,Z)(Z-z)$。
+作平移后，引理~\ref{poly:socle}表明$\det Q(z,Z)$在$A_z$中非零。
+选取一个$F$-线性泛函$\lambda:A_z\longrightarrow F$，使它在这一元素上取非零值。
+将$\lambda$逐系数作用于$\det Q(Y,Z)$再归一化，就得到具有所需次数的多项式$s_z$，
+满足$s_z(z)=1$，且在其他每个公共零点处有$s_z(y)=0$。
+
+下面给出显式的一阶插值多项式，借此也可看出次数界不涉及点数。多项式
+\[
+ u_z=3s_z^2-2s_z^3
+\]
+取值为$1$且所有一阶导数均为零，这里取值点为$z$，在其他所选点处，其值与所有一阶导数均为零。多项式
+\[
+ v_{z,j}=(Y_j-z_j)s_z^2
+\]
+在每个所选点处取值为零，有一个偏导数取值为$1$，即沿第$j$个坐标方向的偏导数在$z$处的值，其余所有指定的一阶导数均为零。
+对$u_z$和$v_{z,j}$作线性组合就能得到任意一阶数据。
+它们的次数至多为$\max\{3c(L-1),2c(L-1)+1\}\le C_cL$。
+
+在精确孤立点集的方程组\eqref{poly:exact-isolation}中使用这些归一化的$s_z$以及集合$S$，
+所得方程的次数至多为$c(L-1)+1$，而且其公共零点集恰为$S$。所选集合为空时，可用方程$1=0$将它孤立出来。
+\end{proof}
+
+\begin{remark}
+\label{poly:no-thickness-assumption}
+局部商环$A_z$未必既约。引理~\ref{poly:socle}中的行列式记录了它的非零最高次类，
+借助一个线性泛函可提取出分离其底层点的多项式。
+因此引理~\ref{poly:interpolation}并不假设原方程的微分线性无关，也未对其他分支的厚度作任何断言。
+\end{remark}
+
+\begin{lemma}[若干孤立点列的有限并]
+\label{poly:union-interpolation}
+设$S$为有限多个点列$S_\nu\subset F^c$的并，
+其中$S_\nu$由一组次数至多为$L_\nu\ge1$的方程的孤立点组成。令$L_*=\sum_\nu L_\nu$。
+对$S$中的互异点作函数值及一阶导数的插值，所需的多项式次数至多为$C_cL_*$。
+\end{lemma}
+
+\begin{proof}
+对点$z\in S$，逐列分别处理。若$z\in S_\nu$，就取该列中它的归一化分离多项式。若$z\notin S_\nu$，
+则由引理~\ref{poly:interpolation}中精确孤立点集的部分可得一个定义$S_\nu$的方程组，
+其中一个方程在$z$处不为零，将其在该点的值归一化为$1$。对各列所取的多项式求积，乘积的值为$1$（在$z$处），
+在各列的并中的其他每个点处均为零。其次数至多为$C_cL_*$。前面证明中的一阶构造只需再付出一个固定因子的代价。
+\end{proof}
+
+\subsection{分支的希尔伯特秩}
+
+现在我们把多项式限制映射的秩与分支总次数联系起来。为了得到下界，作一般投影，将这个族化为基底函数域上的有限多个点。在该纤维上插值，
+得到线性无关的横向多项式。再将它们乘以基底上的单项式，就得到所需的秩。
+
+下述上界是 Chardin 的希尔伯特函数界~\cite{chardin1989}。对单个方程组的分支，
+带平移的下界可由 Chardin--Philippon 的孤立分支界~\cite[推论~3]{chardinphilippon1999}推出，
+另见他们的勘误~\cite{chardinphilippon2002erratum}。我们给出证明，
+其中包括向本文所用的多个方程组情形的推广。
+
+\begin{lemma}[分支秩的上下界]
+\label{poly:hilbert}
+设$V\subset\C^n$是有限多个互异不可约簇的并，纯维数为$k$，总次数为$a$。对每个$D\ge0$，有
+\begin{equation}\label{poly:hilbert-upper}
+ H_V(D)\le a\binom{D+k}{k}.
+\end{equation}
+再假设该族的每个成员都是同一组次数至多为$L\ge1$的方程所定义的零点集的一个不可约分支。该零点集的其他分支可具有任意维数。
+存在整数$q\le C_nL$，使得对$D\ge q$有
+\begin{equation}\label{poly:hilbert-lower}
+ H_V(D)\ge a\binom{D-q+k}{k}.
+\end{equation}
+特别地，
+\begin{equation}\label{poly:hilbert-at-L}
+ H_V(L)\ge c_n aL^k.
+\end{equation}
+对射影簇，采用齐次多项式限制映射的秩，同样的断言成立。
+
+更一般地，若该族由若干列表取并而成，则上述下界在将$L$换为$L_* =\sum_\nu L_\nu$后仍成立，
+其中第$\nu$个列表的成员是一组次数至多为$L_\nu$的方程的不可约分支。出现在多个列表中的分支只计一次。
+\end{lemma}
+
+\begin{proof}
+我们先证明具有确切首项系数的上界。在射影闭包上，多项式的限制单射到$\mathcal O_V(D)$的整体截面空间中。
+一般超平面避开相伴分支，并与既约簇交成既约的纯维概形。这是特征零时贝尔蒂尼定理的既约超平面截面形式。为说明关于既约概形的断言，
+注意万有超平面关联簇是该既约簇上的射影空间丛，因而既约。由局部化，它在对偶射影空间上的泛纤维既约，在特征零时还几何既约。
+由纤维既约这一性质的开性~\cite[标签~0578]{stacksproject}，就得到一般超平面的结论。
+避开各分支可保证纯余维为一，且截面的次数为$a$。限制正合列给出
+\[
+ h^0(V,\mathcal O_V(D))\le
+ h^0(V,\mathcal O_V(D-1))+
+ h^0(V\cap H,\mathcal O_{V\cap H}(D)).
+\]
+在零维情形，最后一个空间的维数等于既约点的数目，即次数。在每个维数下都有$h^0(V,\mathcal O_V)\le a$，
+因为不可约射影簇上的正则函数是常数，故这个维数至多等于不可约分支数。对维数归纳，再对$D$求和，就得到
+\[
+ h^0(V,\mathcal O_V(D))
+ \le a\sum_{j=0}^D\binom{j+k-1}{k-1}
+ =a\binom{D+k}{k}
+\]
+这里$k\ge1$。这就证明了式~\eqref{poly:hilbert-upper}。也可以对各不可约分支的界求和。
+仿射情形作齐次化后，限制映射的秩完全相同。
+
+为证下界，选取一般线性坐标
+\[
+ (t_1,\ldots,t_k,y_1,\ldots,y_{n-k})
+\]
+使向$t$坐标的投影在族中的每个不可约分支上都是有限的，次数为$\deg V_i$，这里用$V_i$表示该分支。
+这就是通常的一般线性正规化。在射影闭包中，投影中心与$V_i$不相交，且一般纤维为一个互补维数的线性截面。特征零时泛纤维既约。
+令$K=\C(t_1,\ldots,t_k)$，并设$F$为$K$的一个代数闭包。所选族的几何泛纤维由$a$个互异的点组成，
+它们属于$F^{n-k}$。
+
+这些点在给定的\emph{整个}方程组的泛纤维中都是孤立的。事实上，若$W$是该方程组的任意其他不可约分支，
+则$V_i\cap W$是$V_i$的真子簇。它到$k$维基底的投影不是支配的。因此$V_i$的泛纤维中没有点落在$W$上。
+这一论证也适用于分支$W$的维数大于$k$的情形。其泛纤维可能是正维的，但并不包含所选的那些层。
+
+泛纤维上的方程的次数至多为$L$（按$y$计）。引理~\ref{poly:interpolation}表明，
+在所选的$a$个点上求值给出一个从$F[y]_{\le q}$出发的满射，其中可取某个$q\le C_nL$。
+由于通常的单项式张成这个空间，可以选出$a$个单项式$m_1(y),\ldots,m_a(y)$，使其次数至多为$q$，
+且它们的求值列向量在$F$上线性无关。对每个$i$，将$m_i$分别乘以各个基底单项式$t^\alpha$，
+其中$|\alpha|\le D-q$。所得整体多项式的总次数至多为$D$，且在$V$上线性无关。事实上，
+若在$\C$上有一个线性关系，就得到
+\[
+ \sum_i\left(\sum_\alpha c_{i,\alpha}t^\alpha\right)
+                m_i\big|_{\text{泛纤维}}=0.
+\]
+在$F$上的线性无关性迫使关于$t$的每个系数多项式都为零，而各$t_j$代数无关又迫使每个$c_{i,\alpha}$都为零。
+计数这些单项式即证式~\eqref{poly:hilbert-lower}。注意，我们没有对任何有理函数系数清除分母，
+选取的只是通常的横向单项式。
+
+下面说明如何过渡到次数$L$，因为上面的下界起初是从$L$的某个常数倍开始的。
+对一个细化总次数次序的单项式序，$I(V)$的标准单项式组成一个对取因子封闭的集合，
+其中次数至多为$D$的单项式个数是$H_V(D)$。固定整数$b\ge1$。映射
+\[
+ x^\alpha\longmapsto x^{\lfloor\alpha/b\rfloor}
+\]
+将次数至多为$bL$的标准单项式映为次数至多为$L$的标准单项式。考虑逐坐标可能出现的余数可知，每个像至多有$b^n$个原像。因此
+\begin{equation}\label{poly:rank-rescaling}
+ H_V(bL)\le b^n H_V(L).
+\end{equation}
+取一个固定且足够大的$b$，使得$bL-q\ge L$，并利用式~\eqref{poly:hilbert-lower}。
+这就证明了式~\eqref{poly:hilbert-at-L}。
+
+对于多个方程组取并的断言，选取一个到基底的投影，使它对有限多个方程组及分支同时一般。在其几何泛纤维上，
+由引理~\ref{poly:union-interpolation}可知，在次数$C_nL_*$上有同样的满射性。
+单项式论证和式~\eqref{poly:rank-rescaling}不变。这一证明并未断言，
+一个方程组的某个分支在所有原零点集的并中仍是孤立分支。这里用到的是泛纤维上所选的有限点列。
+\end{proof}
+
+\begin{corollary}[混合维数的包络]
+\label{poly:envelope}
+设$Z$为一组次数至多为$L\ge1$的方程的零点集，并设$a_k$是从其$k$维不可约分支中任意选出的一个子族的总次数。对它们的并$V$，有
+\[
+ H_V(L)\ge c_n\sum_{k=0}^n a_kL^k.
+\]
+对于按维数分别具有次数$a_k$的任意既约并集，无须对其方程作假设，就有
+\[
+ H_V(D)\le\sum_{k=0}^n a_k\binom{D+k}{k}.
+\]
+特别地，这些断言适用于$\Env_L(T)$的各分支。
+\end{corollary}
+
+\begin{proof}
+为证下界，注意$H_V(L)$至少是各个纯维子族的秩。由引理~\ref{poly:hilbert}，
+各秩的下界为$c_na_kL^k$，取最大值至多损失固定因子$n+1$。为证上界，
+注意在整个并集上的限制空间单射到各纯维子族上的限制空间的直和中。
+对每一项应用式~\eqref{poly:hilbert-upper}即可。
+\end{proof}
+
+\subsection{公共正则方程与真截切的合并}
+
+秩界有两种用途。其一，它们给出在大多数分支上微分线性无关的公共方程。其二，它们把各自的真截切合并到一个多项式中。
+两个结论都用次数来度量例外子族，以便随后用质量界控制落在其上的点。
+
+Tidor、Yu 和 Zakharov 提出了正则近似完全交，
+其雅可比矩阵在一般点处可恢复切空间~\cite[定理~4.1]{tidoryuzakharov2026}。
+下一个引理对整个族提供了另一种形式的结果，其中的方程在整个分支族上恒为零，而仅用一个次数阈值就能显式控制例外分支的次数损失。
+我们在下面证明这一结果。
+
+\begin{lemma}[整个分支族的正则性]
+\label{poly:regularity}
+设$V$为纯$k$维、总次数为$a$的族，满足引理~\ref{poly:hilbert}中下界部分的条件，方程的次数界为$L$。
+也允许使用多个方程组取并的版本，此时$L=\sum_\nu L_\nu$。若$D\ge C_nL$，则除去总次数至多为
+\begin{equation}\label{poly:regularity-loss}
+ C_n aL/D,
+\end{equation}
+的一些分支后，在\emph{整个}族上恒为零的次数至多为$D$的方程，在余下每个分支的一般点处的雅可比矩阵的秩都是$n-k$。
+
+可以从这些方程中取出有限个，并取它们的雅可比矩阵的最大阶子式的一个线性组合，
+得到一个次数至多为$C_nD$、在每个保留分支上都不恒为零的多项式。在$V$上该多项式非零的点处，
+这些方程的公共零点集局部是光滑的$k$维簇，且局部等于$V$。特别地，该族的不同成员不可能在这种点处相交。
+\end{lemma}
+
+\begin{proof}
+当$k=n$时无须证明，因为非空的族只能是整个环境空间，其余维为零。否则，
+选取引理~\ref{poly:hilbert}中使用的一般基底坐标与横向坐标，
+并沿用记号$K=\C(t)$和$F=\overline K$。设$b$为所断言的一般点处的雅可比秩条件不成立的那些分支的总次数。
+这些分支的几何泛纤维共贡献$b$层，而总层数为$a$。
+
+我们仔细给出向量空间的论证。记
+\[
+ W_D=\C[t,y]_{\le D},\qquad
+ E_D:W_D\longrightarrow F^a,
+       \quad f\longmapsto (f(t,z_i))_{i=1}^a.
+\]
+这里分别是$\C$上的一个向量空间和一个线性映射，且
+\[
+ \ker_{\C}E_D=I(V)_{\le D},\qquad
+ \rank_{\C}E_D=H_V(D).
+\]
+我们并未断言这个截断的核具有$K$-线性结构。
+
+在不满足秩条件的一层$z_i$处，$I(V)_{\le D}$中方程在环境空间里的梯度的公共核维数至少为$k+1$，
+这里维数在$F$上计算。因此它与$(n-k)$维竖直空间的交中有非零向量$v_i$。在一般的一层上，分支的切空间同构地投影到基底，
+因而这个竖直向量横截于该分支。定义一阶导数泛函
+\[
+ J_i(f)=v_i\mathbin{\cdot}\partial_yf(t,z_i).
+\]
+其系数可以是$t$的代数函数。它们是泛函的系数，不参与求导。由构造，$J_i$在$\ker_{\C}E_D$上为零。
+若$J$由这$b$个泛函合在一起组成，则
+\begin{equation}\label{poly:jet-factorization}
+ \rank_{\C}(E_D,J)=\rank_{\C}E_D=H_V(D).
+\end{equation}
+
+在几何泛纤维上作一阶插值可知，向这$a$个函数值和$b$个横向导数所组成的空间的映射从$F[y]_{\le q}$出发是满射，
+其中$q\le C_nL$。选取$a+b$个通常的$y$单项式$m_i$，次数至多为$q$，
+使相应的增广列向量$w_i\in F^{a+b}$线性无关。沿竖直方向求导给出恒等式
+\[
+ (E_D,J)(t^\alpha m_i)=t^\alpha w_i
+       \qquad(|\alpha|\le D-q).
+\]
+所有这些输入多项式都属于$W_D$。它们的列向量之间的一个$\C$-线性关系化为一个$F$-线性关系，
+后者是各$w_i$之间的关系，系数为$t$的多项式。先用在$F$上的线性无关性，再用$t$在$\C$上的代数无关性，
+便知所有系数均为零。因此
+\begin{equation}\label{poly:augmented-lower}
+ (a+b)\binom{D-q+k}{k}\le H_V(D)
+                  \le a\binom{D+k}{k}.
+\end{equation}
+当$D\ge2q$时，两个二项式系数中较大者与较小者的比值至多为$1+C_nq/D$，
+将$k$个因子$(D+i)/(D-q+i)$相乘即可看出这一点。
+整理式~\eqref{poly:augmented-lower}便证得式~\eqref{poly:regularity-loss}。
+当$k=0$时，两个二项式系数都等于$1$，上述论证给出$b=0$。
+
+取一组基$f_1,\ldots,f_s$，所对应的空间为$I(V)_{\le D}$。
+雅可比矩阵所有$(n-k)$阶子式的次数至多为$(n-k)(D-1)$。在每个保留分支上，其中至少一个子式不恒为零。因此，
+所有这些子式的一个一般常系数线性组合$g$在每个保留分支上都不恒为零，因为应排除的系数向量构成有限个真线性子空间之并。
+凡$g\ne0$之处，就有某$n-k$个$f_i$的微分线性无关。由复隐函数定理，它们的零点集局部是光滑的$k$维簇。
+纯$k$维集合$V$包含在其中且局部维数相同，故其既约芽就是这个光滑芽。余下的所有$f_i$也在此芽上恒为零。
+两个不同的不可约分支不可能有这个公共芽，因为一个公共的开芽在两个分支中都扎里斯基稠密，从而会使它们相等。
+\end{proof}
+
+我们已经得到了在整个族上恒为零的正则方程。下面将其各分支上不同的真截切合并，并控制使合并所得多项式恒为零的那些分支。
+
+\begin{lemma}[不同真截切的合并]
+\label{poly:pooling}
+设$V=\bigcup_iV_i$是纯$k$维、总次数为$a$的族，满足引理~\ref{poly:hilbert}的下界假设，
+相应的界为$L$。在每个$V_i$上，设$h_i$为一个次数至多为$L'\ge1$的多项式，且在$V_i$上不恒为零。
+若$D\ge C_n\max\{L,L'\}$，则存在多项式$g$，其次数至多为$D$，
+它在每个真截面$V_i\cap\{h_i=0\}$上恒为零，并且除可能有一个子族外，它在各成员上都不恒为零，
+这个例外子族的总次数至多为
+\begin{equation}\label{poly:pooling-loss}
+ C_n aL'/D.
+\end{equation}
+这里仍允许该族取多个方程组所给出的族的并。
+\end{lemma}
+
+\begin{proof}
+当$k=0$时，所有截面都为空，取$g=1$即可。设$k\ge1$，令$C$为这些截面的既约支集之并。
+由贝祖定理，$\deg C\le aL'$，这里计的是$k-1$维的次数，所以
+\[
+ H_C(D)\le aL'\binom{D+k-1}{k-1}.
+\]
+令$U_D=I(C)_{\le D}$。若分支$V_i$使得$U_D$中的每个多项式在其上都恒为零，就称它为强制分支。
+若它们的并的次数为$b$，则由核的包含关系$I(C)_{\le D}\subset I(\bigcup_{i\text{ 对应强制分支}}V_i)_{\le D}$可知
+\[
+ H_{\bigcup_{i\text{ 对应强制分支}}V_i}(D)\le H_C(D).
+\]
+引理~\ref{poly:hilbert}的下界适用于这个子族，且$L$相同。当$D\ge C_nL$时，
+它给出左端的下界$c_n bD^k$，即证式~\eqref{poly:pooling-loss}。
+
+对每个非强制分支，$U_D$中在它上面恒为零的多项式构成$U_D$的一个真线性子空间。在这些子空间的有限并之外选取$g$。
+增大$D/L'$的固定下界之后，由次数估计可知，对非空的族有$b<a$，所以这样得到的$g$是非零多项式。它恰好具有所需的性质。
+\end{proof}
+
+\subsection{将次数界除以重数}
+
+我们在初等意义下使用多项式在一点处的重数，即消失阶数。将该点平移到原点后，总次数低于这个阶数的各项均为零。
+接下来的论证直接给出一个次数较小的多项式，因而所给出的并非仅是对重零点集大小的估计。随后的矩阵引理由秩的亏损给出这种消失阶数。
+将这两个断言合在一起，就把一个例外的秩条件转化为一个次数较低的方程，同时保证相应多项式在指定的检验点处仍非零。
+
+\begin{lemma}[重数压缩]
+\label{poly:compression}
+设$S\subset\C^n$为有限集，$x_*\in\C^n$。假设多项式$f$的次数至多为$E$，
+消失阶数至少为$r\ge1$，这一条件在$S$的每个点处均成立，且$f(x_*)\ne0$。存在多项式$g$，使得
+\[
+ \deg g\le (n+1)E/r,\qquad
+ g|_S=0,\qquad g(x_*)\ne0.
+\]
+这里的次数界不依赖于$|S|$。
+\end{lemma}
+
+\begin{proof}
+若$S$为空集，取$g=1$即可。否则$E\ge r$，因为$f$是一个在某处消失阶数至少为$r$的非零多项式。
+先在特征为$p$的代数闭域上论证，其中$p\ge r$。令
+\[
+ m=\left\lceil\frac{np}{r}\right\rceil.
+\]
+在该域上弗罗贝尼乌斯映射是满射，因而按指数向量模$p$的余类将单项式分组，就得到唯一的表示
+\begin{equation}\label{poly:frobenius-decomposition}
+ f(X)^m=\sum_{0\le i_1,\ldots,i_n<p}X^i h_i(X)^p.
+\end{equation}
+每个非零的$h_i$都满足
+\[
+ \deg h_i\le mE/p\le nE/r+E/p\le(n+1)E/r.
+\]
+
+固定$z\in S$。多项式$f^m$在$z$处的阶数至少为$mr\ge np$。
+每个关于$X-z$的总次数至少为$np$的单项式，总有某个坐标的指数至少为$p$。由此得到
+\[
+ f^m\in J_z=((X_1-z_1)^p,\ldots,(X_n-z_n)^p).
+\]
+模$J_z$有恒等式$h_i(X)^p\equiv h_i(z)^p$。
+单项式$X^i$（各位数字均小于$p$）构成对$J_z$取商所得商环的一组基，
+因为对通常的基$(X-z)^i$作平移是一个可逆的三角换基。
+因此将式~\eqref{poly:frobenius-decomposition}模$J_z$约化，就得到$h_i(z)=0$，
+对每个$i$都成立。这适用于$S$的每个点。在$x_*$处求值可知，至少有一个$h_i(x_*)$非零，
+因为$f(x_*)^m\ne0$。用这个$h_i$即证特征为$p$时的断言。
+
+我们给出一个具体的特化论证，将这个有固定次数界的断言转移到$\C$上。令$q=\lfloor(n+1)E/r\rfloor$，
+并假设不存在次数至多为$q$的多项式能将给定的$S=\{z_1,\ldots,z_s\}$与$x_*$分离。
+在次数至多为$q$的多项式所成的有限维空间中，这意味着在$x_*$处求值的泛函属于各点$z_j$处的求值泛函的线性包。
+因此存在$\lambda_1,\ldots,\lambda_s\in\C$满足
+\begin{equation}\label{poly:failed-separation}
+ x_*^\alpha=\sum_{j=1}^s\lambda_j z_j^\alpha
+            \qquad(|\alpha|\le q).
+\end{equation}
+设$R\subset\C$为有限生成的$\mathbb Z$-代数，
+其生成元是$f$的各系数、这些点的所有坐标、各$\lambda_j$以及$f(x_*)^{-1}$。
+全部假设都可写成$R$上的多项式恒等式。阶数至少为$r$可表述为总次数低于$r$的各项的系数在$f(z_j+Y)$中均为零。
+借助$R$中的逆元，任意特化均保持$f(x_*)\ne0$。
+恒等式~\eqref{poly:failed-separation}也在$R$中成立。
+
+这样的$R$可以特化到具有任意大的正特征的代数闭域中。下面给出所需的代数论证。
+对有限生成整环$R\otimes_{\mathbb Z}\mathbb Q$应用诺特正规化定理，
+得到代数无关元$t_1,\ldots,t_b$，使得该整环在它们生成的多项式环上有限。使某个非零整数$a$可逆后，
+这些元素属于$R[1/a]$，且$R[1/a]$的有限多个生成元满足$\mathbb Z[1/a,t_1,\ldots,t_b]$上的首一方程。
+因而$R[1/a]$是这个多项式环的有限整扩张。对每个素数$p\nmid a$，由整扩张的素理想上覆性质，
+在$(p,t_1,\ldots,t_b)$上方存在极大理想。它的剩余域是$\mathbb F_p$的有限扩张，
+并且可嵌入$\overline{\mathbb F}_p$。
+
+选取这样的素数$p\ge r$。将系数、点及恒等式特化，得到特征为$p$的数据，
+满足各项假设及式~\eqref{poly:failed-separation}。
+特征为$p$时的构造给出一个次数至多为$q$的多项式，它在特化后的所有$z_j$处都为零，却在特化后的$x_*$处非零。
+这与式~\eqref{poly:failed-separation}矛盾。特化后出现重合的点并无妨碍，求值恒等式和压缩构造仍然有效。
+由这一矛盾即证复数域上的断言。
+\end{proof}
+
+\begin{lemma}[秩的损失给出环境空间中的重数]
+\label{poly:matrix-multiplicity}
+设$A(x)$为$\C^n$上的多项式矩阵，$F(x)$为取$q$行、$q$列得到的一个子式。
+若$\rank A(p)\le q-h$，则$\mult_pF\ge h$。特别地，若$F$在一个检验点处非零，次数至多为$E$，
+且在有限多个点处发生了上述秩损失，则由引理~\ref{poly:compression}可得一个次数至多为$(n+1)E/h$的多项式，
+它在这些点处为零而在检验点处非零。
+\end{lemma}
+
+\begin{proof}
+用取自$A(p)$和$A(x)-A(p)$的列展开行列式。若某一项用到的后一类列数少于$h$，则它用到超过$q-h$个常数列，
+因而为零，因为这些列的秩至多为$q-h$。余下各项都属于一个$h$次幂理想，这里取幂的是$p$处的极大理想。
+这是环境多项式环中的断言，无须对包含这些点的子簇作正则性假设。
+\end{proof}
+
+\subsection{投影次数与局部重数}
+
+接下来控制从一点作投影时损失的次数。损失量恰为簇在该点处的局部重数。向超曲面作投影可将这一几何重数与多项式的消失阶数联系起来，
+从而能应用前面的压缩引理。
+
+对一个整簇$X$，设其维数为$k$，又设$p\in X$，我们用$\mult_pX$表示它的希尔伯特--塞缪尔重数。于是，
+记其局部环的极大理想为$\mathfrak m_p$，有
+\[
+ \dim_{\C}\mathcal O_{X,p}/\mathfrak m_p^t
+       =\frac{\mult_pX}{k!}\,t^k+O(t^{k-1}).
+\]
+等价地，这是它的切锥的次数，其中计入了该锥的概形重数。我们约定$\mult_pX=0$，若$p\notin X$。对于超曲面，
+这个重数是其局部定义多项式的阶数。在光滑点处，它为$1$。
+
+\begin{lemma}[投影次数与重数]
+\label{poly:projection}
+设$X\subset\PP^n_{\C}$不可约，维数为$k\ge1$，
+次数为$a$。\begin{enumerate}[label=(\roman*)]
+\item 若从一点$p$作投影，
+所得的像$Y$的维数为$k$，且投影的泛次数为$t$，则
+\begin{equation}\label{poly:point-projection-formula}
+ t\deg Y=a-\mult_pX.
+\end{equation}
+ \item 若$k<n$，则存在到$\PP^{k+1}$的一般线性投影，在$X$上有限且双有理。
+其像为次数等于$a$的不可约超曲面。给定有限多个指定的点$p_i\in X$，可同时要求所选投影使这些点所在的纤维为单点集，并且
+\begin{equation}\label{poly:projection-multiplicity}
+ \mult_{\pi(p_i)}\pi(X)\ge\mult_{p_i}X.
+\end{equation}
+若另给一点$x_*\notin X$，还可要求$\pi(x_*)\notin\pi(X)$。
+\end{enumerate}
+通过取射影闭包和一般仿射坐标图，这些断言也适用于仿射簇。
+\end{lemma}
+
+\begin{proof}
+对于 (i)，若$p\notin X$，则投影是态射，且目标空间中超平面的拉回是$X$的超平面截面。
+将目标空间中的$k$个一般超平面相交，并计入一般像点上方的$t$个点，就得到$t\deg Y=a$。
+
+设$p\in X$。我们给出相交数的计算，即使$X$有奇点或并非 Cohen--Macaulay 簇，这一计算也能证明该公式。
+关于爆破构造以及有基点集的线性系的次数公式，
+参见~\cite[附录~B.6 和命题~4.4]{fulton1998}。
+设$b:\widetilde X\longrightarrow X$为沿$p$的理想作的爆破，$E$为它的例外卡蒂埃除子。
+该爆破是里斯代数$\bigoplus_{j\ge0}\mathcal I_p^j$的相对射影谱，
+其中$\mathcal I_p$为$p$的理想层。它是从$p$所作投影的图像的闭包。记$H$为$X$的超平面除子的拉回。
+过$p$的超平面所对应的线性型生成$p$的理想层经$\mathcal O_X(1)$扭转所得的层，
+因此消去不定性后的投影$f:\widetilde X\longrightarrow Y$满足
+\[
+ f^*\mathcal O_Y(1)=\mathcal O_{\widetilde X}(H-E).
+\]
+在目标空间上取一般超平面可知，它的最高次自交数因而为$t\deg Y$。
+
+我们回顾一下这项自交计算中的各项。除子$H$在$E$上的限制是平凡的，因为$E$位于点$p$的上方。因此
+\[
+ H^{k-j}E^j=0\qquad(1\le j<k).
+\]
+此外，
+\[
+ E=\operatorname{Proj}\!\left(
+       \bigoplus_{j\ge0}\mathfrak m_p^j/\mathfrak m_p^{j+1}\right),
+ \qquad \mathcal O(E)|_E=\mathcal O_E(-1).
+\]
+由这个相伴分次环的希尔伯特多项式可知，$E$关于$\mathcal O_E(1)$的次数为$\mult_pX$。
+因此$E^k=(-1)^{k-1}\mult_pX$。再者，$H^k=a$，这可用避开$p$的一般超平面算出。展开得到
+\[
+ t\deg Y=(H-E)^k=a+(-1)^kE^k=a-\mult_pX.
+\]
+这里只用到整的爆破空间上的卡蒂埃除子的相交数。特别地，计算中并未将重数等同于任意局部线性截面的长度。
+
+对于 (ii)，当$n=k+1$时取恒等投影。否则，取一个线性中心$\Lambda\simeq\PP^{n-k-2}$。
+对固定点$q$，记$J(q,X)$为连接$q$与$X$上异于$q$的各点的直线之并的闭包。其维数至多为$k+1$。
+选取一个光滑点$q_0\in X$。一般的$\Lambda$与以下各集合都不相交
+\[
+ X,\quad J(p_i,X),\quad J(q_0,X),\quad T_{q_0}X,
+ \quad\text{以及（如有指定时）}J(x_*,X).
+\]
+条件只有有限多个，而且每一个都是格拉斯曼簇上的非空开条件，因为相应闭集的维数加上$n-k-2$严格小于$n$。
+
+所得投影定义了一个态射$\pi:X\longrightarrow
+\PP^{k+1}$。它是有限的。事实上，纤维落在一个以$\Lambda$为超平面的射影线性空间中，若有正维射影纤维，
+它将与该超平面相交，这与$\Lambda\cap X=\varnothing$矛盾。
+避开上述联结簇使得指定的各$p_i$以及$q_0$所在的纤维都是单点集。避开$T_{q_0}X$使得微分在$q_0$处为单射，
+因而$q_0$所在的纤维是一个既约点。具体地说，其阿廷局部环的余切空间为零，因此由中山引理，极大理想为零。再次由中山引理，
+有限模的泛秩至多为任一纤维的维数。因此泛次数为一。像是一个整的$k$维簇，位于$\PP^{k+1}$中，故为超曲面。
+其次数等于$a$，这一点可由拉回$k$个一般超平面看出。附加的联结簇条件保证$\pi(x_*)\notin\pi(X)$。
+
+还须在不假设$p_i$处光滑的情况下验证局部重数的断言。记
+\[
+ A=\mathcal O_{\pi(X),\pi(p_i)},\qquad
+ B=\mathcal O_{X,p_i},
+\]
+其极大理想分别为$\mathfrak m$和$\mathfrak n$。由于纤维是单点集，$B$为有限的局部$A$-代数。
+由于投影双有理，它的秩为一且$A\subset B$。商模$B/A$被$A$的一个非零元零化，因此维数至多为$k-1$。
+由阿廷--里斯性质，存在固定的$c$使得
+\[
+ \mathfrak m^jA\subseteq\mathfrak m^jB\cap A
+                  \subseteq\mathfrak m^{j-c}A\qquad(j\ge c).
+\]
+利用正合列
+\[
+ 0\longrightarrow A/(\mathfrak m^jB\cap A)
+ \longrightarrow B/\mathfrak m^jB
+ \longrightarrow (B/A)/\mathfrak m^j(B/A)\longrightarrow0
+\]
+可知$A/\mathfrak m^jA$和$B/\mathfrak m^jB$的长度作为多项式有相同的$k$次首项系数。
+由于$\mathfrak mB\subseteq\mathfrak n$，故
+\[
+ \dim_{\C} B/\mathfrak m^jB\ge
+       \dim_{\C}B/\mathfrak n^j.
+\]
+比较首项系数即证式~\eqref{poly:projection-multiplicity}。
+\end{proof}
+
+\begin{corollary}[检测高重数的有界次条件]
+\label{poly:high-multiplicity}
+设$X\subsetneq\C^n$不可约且次数为$a$，又设$S\subset X$有限，
+并且$\mult_pX>a/2$对每个$p\in S$都成立。对任意指定的$x_*\notin X$，
+都存在一个次数至多为$2(n+1)$的多项式，它在$S$上恒为零而在$x_*$处非零。特别地，
+这些指定的高重数中心落在一个真超曲面上，其次数的上界只依赖于环境空间的维数。
+\end{corollary}
+
+\begin{proof}
+对于零维不可约簇，$X$为单个既约点，取一个线性多项式就够了。在正维情形下，
+将引理~\ref{poly:projection}的 (ii) 用于射影闭包、有限集$S$及$x_*$。
+将像的一个齐次定义方程与投影的线性型复合，并在原仿射坐标图中非齐次化。所得多项式的次数至多为$a$，且在$x_*$处非零。
+选择目标坐标图使其包含指定的有限多个像点。该方程在目标坐标图中的非齐次化拉回后局部与此多项式相差一个单位，
+因而它在每个$p\in S$处的阶数至少为$\mult_pX$。这是因为复合不会降低阶数，而超曲面的重数等于其方程的阶数。
+应用引理~\ref{poly:compression}，其中取$r=\lfloor a/2\rfloor+1$即可。
+\end{proof}
+
+\begin{corollary}[用切超平面控制投影损失]
+\label{poly:tangent-projection}
+设不可约仿射曲线$C$包含在簇$X$中，后者在$p\in C$处光滑。假设$C$上有一点$z$，使方向$z-p$不属于$T_pX$。则
+\[
+ \mult_pC\le\tfrac12\deg C.
+\]
+因而，若$C$从$p$所作的投影非常值，则其像的次数与映射泛次数之积至少为$\tfrac12\deg C$。
+\end{corollary}
+
+\begin{proof}
+取一个包含$p+T_pX$但不包含$z$的仿射超平面。其线性方程$\ell$限制后属于$\mathfrak m_{X,p}^2$，
+因为它在$X$上的值和微分在$p$处均为零。因此在曲线上它属于$\mathfrak m_{C,p}^2$，且不恒为零。
+
+该曲线的一维既约局部环是 Cohen--Macaulay 环。因此，记$R=\mathcal O_{C,p}$，
+则与该超平面的局部交数为$\operatorname{length}(R/(\ell))$，
+并且$\operatorname{length}(R/(\ell^j))=
+j\operatorname{length}(R/(\ell))$。
+由于$(\ell^j)\subseteq\mathfrak m_{C,p}^{2j}$，与希尔伯特--塞缪尔首项比较得到
+\[
+ \operatorname{length}(R/(\ell))\ge2\mult_pC.
+\]
+由贝祖定理，该局部交数至多为$\deg C$。最后的断言由式~\eqref{poly:point-projection-formula}推出。
+\end{proof}
+
+\begin{lemma}[平面曲线的极曲线界]
+\label{poly:polar}
+设$C\subset\PP^2_{\C}$为次数等于$a$的既约平面曲线。若$m_q=\mult_qC$，则
+\begin{equation}\label{poly:polar-sum}
+ \sum_{q:\,m_q\ge2}m_q(m_q-1)\le a(a-1),
+ \qquad
+ \sum_{q:\,m_q\ge2}m_q^2\le2a(a-1).
+\end{equation}
+求和包括任意选定的无穷远直线上的点。
+\end{lemma}
+
+\begin{proof}
+写成$C=\{F=0\}$，其中$F$齐次且无平方因子。一般的一阶极曲线
+\[
+ G=\lambda_0\frac{\partial F}{\partial X_0}
+   +\lambda_1\frac{\partial F}{\partial X_1}
+   +\lambda_2\frac{\partial F}{\partial X_2}
+\]
+的次数为$a-1$，且与$F$没有公共不可约因子。事实上，对每个不可约因子$F_i$，
+在特征零时，$F_i$的某个偏导数模$F_i$非零。模$F_i$后，$F$的相应偏导数就是这个偏导数乘以其余因子的乘积。
+一般地选取系数向量，就能避免在有限多个分支中的任何一个上恒为零。
+
+在$q$处的一个仿射坐标图中，记$f$为曲线的局部方程。将$F$的三个偏导数非齐次化，并对坐标重新命名后得到
+\[
+ f_x,\qquad f_y,\qquad af-xf_x-yf_y.
+\]
+每一项的阶数都至少为$m_q-1$，所以$G$的局部方程的阶数至少为$m_q-1$。由初等的局部相交不等式得到
+\[
+ I_q(F,G)\ge m_q(m_q-1).
+\]
+这个不等式可在各既约局部分支上直接看出。重数为$b$的分支有一个本原参数化，它的两个坐标的阶数中的最小值为$b$，
+代入一个阶数为$c$的多项式后所得的阶数至少为$bc$。对各分支求和即得所示的界。由于$F$与$G$没有公共分支，
+贝祖定理给出总交数$a(a-1)$，特别地，满足$m_q\ge2$的点只有有限多个。这就证明了第一个不等式。
+第二个不等式由$m^2\le2m(m-1)$对每个整数$m\ge2$都成立而得。
+\end{proof}
