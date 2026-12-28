@@ -1,0 +1,190 @@
+\section{限制到与一个顶点块关联的边上}
+\label{sec:graph}
+
+设 $E_n=\binom{[n]}2$ 为 $[n]$ 上完全图的边集，
+设 $f\colon\{0,1\}^{E_n}\to\{0,1\}$ 在顶点置换下不变。固定 $p\in(0,1)$，
+置 $\sigma=\sqrt{p(1-p)}$。本节中的所有傅里叶系数、方差与影响度均采用这个偏置参数。这里不需要单调性。
+
+引入顶点块的目的在于联系傅里叶次数与图中度数这两个不同概念。将函数限制到与该块关联的边上，仍可保留足够的对称性，
+从而能够应用引理~\ref{lem:low-degree}。若该块与一个傅里叶支撑集的非孤立顶点集仅交于一个顶点 $u$，
+则保留下来的傅里叶次数就是 $u$ 在图中的度数。一个有 $s$ 条边的图，若 $s\ge1$，
+就有一个度数至多为 $\sqrt{2s}$ 的非孤立顶点。因此，对条件傅里叶项的控制达到 $k$ 次，
+就能将原傅里叶项控制到 $k^2/2$ 次。
+
+这里的限制恒等式是标准傅里叶限制恒等式在偏置乘积空间上的形式，
+参见文献~\cite[arXiv 第~2 版引理~2.7]{KKLMS20}。我们给出它的简短证明。
+下面的恒等式对每个布尔函数 $f$ 都成立，无须假设对称性。
+
+\begin{lemma}[对限制精确取平均]
+\label{lem:restriction}
+ 设 $F\subseteq E_n$，置 $H=E_n\setminus F$。对 $y\in\{0,1\}^{H}$，
+令 $f_y(x)=f(x,y)$，其中 $x\in\{0,1\}^{F}$。
+若 $y$ 服从 Bernoulli-$p$ 乘积分布，则对每个实数 $k>0$ 都有
+\begin{align}
+ \E_y\sum_{\substack{A\subseteq F\\1\le |A|\le k}}
+        \widehat{f_y}(A)^2
+ &=\sum_{\substack{S\subseteq E_n\\1\le|S\cap F|\le k}}
+        \widehat f(S)^2,
+ \label{eq:restriction-mass}\\
+ \E_y I(f_y)&=\sum_{e\in F}I_e(f).
+ \label{eq:restriction-influence}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+ 将 $f$ 按乘积傅里叶基展开并对 $x$ 积分。对每个 $A\subseteq F$，得到如下精确的有限和恒等式
+\[
+ \widehat{f_y}(A)
+ =\sum_{D\subseteq H}\widehat f(A\cup D)\chi_D(y).
+\]
+ 因此，由外部坐标上的标准正交性得 $\E_y\widehat{f_y}(A)^2
+=\sum_{D\subseteq H}\widehat f(A\cup D)^2$。
+对 $A$ 求和即证得式~\eqref{eq:restriction-mass}。特别地，
+对外部傅里叶次数 $|D|$ 没有任何限制。
+
+对 $e\in F$，$f_y$ 在 $e$ 处的关键事件就是 $f$ 在 $e$ 处的关键事件中将外部坐标固定为 $y$ 所得的事件。
+对 $y$ 及其余自由坐标取平均得 $\E_y I_e(f_y)=I_e(f)$，
+再求和即证得式~\eqref{eq:restriction-influence}。
+\end{proof}
+
+\begin{proposition}[块估计]
+\label{prop:block}
+ 设 $3\le m\le n$ 为整数，令 $B$ 在所有 $m$ 元子集（母集为 $[n]$）中均匀选取，并置
+\[
+ F_B=\{e\in E_n:e\cap B\ne\varnothing\},
+ \qquad k=\frac{\sigma\log m}{64}.
+\]
+ 则有
+\begin{equation}
+ \sum_{S\subseteq E_n}
+ \Pr_B\{1\le |S\cap F_B|\le k\}\widehat f(S)^2
+ \le \frac{2m}{n}\,m^{-1/4}I(f).
+ \label{eq:block-average}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+ 固定 $B$，再固定一个任意赋值 $y$，其坐标集为 $H_B=E_n\setminus F_B$。
+自由集 $F_B$ 包含至少有一个端点在 $B$ 中的\emph{所有}边，既包括 $B$ 的内边，
+也包括从 $B$ 连向其补集的边。每个支撑在 $B$ 上的置换都逐条固定 $H_B$ 中的边，因而也固定 $y$。所以，
+限制后的函数 $f_y$ 在这个置换群下不变，即使 $y$ 所编码的图没有任何对称性也是如此。
+
+自由边的轨道恰好如下。一个轨道由 $\binom m2$ 条位于 $B$ 内的边组成，
+此外对每个\emph{固定的} $w\in[n]\setminus B$，
+还有一个由 $m$ 条边 $\{\{u,w\}:u\in B\}$ 组成的轨道。每个轨道的大小都至少为 $m$，
+因为 $m\ge3$。这些置换保持乘积分布和关键事件，故在每个轨道内各边的影响度相等。于是
+\[
+ I_e(f_y)\le\frac{I(f_y)}m\qquad(e\in F_B).
+\]
+ 引理~\ref{lem:low-degree} 可分别应用于每个 $y$。其右端关于 $I(f_y)$ 是线性的，
+故取平均并利用引理~\ref{lem:restriction} 得
+\[
+ \sum_{\substack{S\subseteq E_n\\1\le |S\cap F_B|\le k}}
+       \widehat f(S)^2
+ \le m^{-1/4}\sum_{e\in F_B}I_e(f).
+\]
+ 最后对 $B$ 取平均。一条固定的边的每个端点属于 $B$ 的概率均为 $m/n$，
+从而 $\Pr_B(e\in F_B)\le2m/n$。这就证明了式~\eqref{eq:block-average}。
+\end{proof}
+
+\begin{lemma}[捕获低次傅里叶层]
+\label{lem:block-capture}
+ 设 $t=\log n\ge16$，并置
+\[
+ m=\lfloor\sqrt n\rfloor,
+ \qquad k=\frac{\sigma\log m}{64}.
+\]
+ 则有
+\begin{equation}
+ \sum_{\substack{S\subseteq E_n\\1\le |S|\le k^2/2}}
+       \widehat f(S)^2
+ \le 4m^{-1/4}I(f).
+ \label{eq:captured-mass}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 固定非空的 $S\subseteq E_n$，使其满足 $s=|S|\le k^2/2$，把它视作一个简单图的边集。
+令 $V(S)$ 为其非孤立顶点集，记 $v=|V(S)|$。由于 $s\le\binom v2<v^2/2$，
+这些顶点的平均度满足
+\[
+ \frac{2s}{v}<\sqrt{2s}.
+\]
+ 选取一个顶点 $u\in V(S)$，使其度数 $d_S(u)$ 不超过这一平均值。于是
+\begin{equation}
+ 1\le d_S(u)\le\sqrt{2s}\le k,
+ \qquad v\le2s\le k^2.
+ \label{eq:support-degree}
+\end{equation}
+
+取块 $B$，使它在所有含 $m$ 个元素的顶点集上均匀分布。在 $u\in B$ 的条件下，
+任一指定的其他顶点属于 $B$ 的概率都是 $(m-1)/(n-1)$。由并集界得
+\begin{equation}
+ \Pr_B\{B\cap V(S)=\{u\}\}
+ \ge \frac mn
+ \left(1-(v-1)\frac{m-1}{n-1}\right).
+ \label{eq:one-vertex-event}
+\end{equation}
+ 在这个事件上，$S\cap F_B$ 由与 $u$ 关联的\emph{全部}支撑边组成，不含其他支撑边。
+因此它的大小等于 $d_S(u)$，介于 $1$ 和 $k$ 之间，未必等于 $1$。
+图~\ref{fig:block} 说明了这一区别。
+
+\input{figures/block}
+
+为给出关于 $p$ 一致的概率界，注意到 $k\le t$ 且
+\[
+ \frac{m-1}{n-1}\le\frac1{\sqrt n},
+ \qquad
+ (v-1)\frac{m-1}{n-1}
+ \le t^2e^{-t/2}\le256e^{-8}<\frac12.
+\]
+ 这里 $t^2e^{-t/2}$ 在 $t\ge16$ 时递减。因此，对所考虑的每个支撑集，都有
+\begin{equation}
+ \Pr_B\{1\le|S\cap F_B|\le k\}\ge\frac{m}{2n}.
+ \label{eq:support-detection}
+\end{equation}
+ 对 $u$ 的选取可以依赖于 $S$。将式~\eqref{eq:support-detection} 给出的下界分别应用于每个非负的求和项 $\widehat f(S)^2$，
+无须有一个块同时捕获所有支撑集。与式~\eqref{eq:block-average} 比较并约去 $m/(2n)$ 即证得式~\eqref{eq:captured-mass}。
+若 $k^2/2<1$，则式~\eqref{eq:captured-mass} 中的和为空和，不用选取支撑集结论就成立。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:variance} 的证明] 先设 $t=\log n\ge16$，
+并取 $m$ 和 $k$ 如引理~\ref{lem:block-capture} 中所述。特别地，$m\ge3$ 且 $k>0$。
+对其余次数的傅里叶项，由 Dirichlet 恒等式~\eqref{eq:dirichlet} 得
+\begin{equation}
+ \sum_{|S|>k^2/2}\widehat f(S)^2
+ \le\frac2{k^2}\sum_S|S|\widehat f(S)^2
+ =\frac{2\sigma^2}{k^2}I(f).
+ \label{eq:graph-tail}
+\end{equation}
+ 这在 $k^2/2<1$ 时依然成立，此时左端包括所有非常数项的系数。
+结合式~\eqref{eq:parseval}、式~\eqref{eq:captured-mass} 和式~\eqref{eq:graph-tail} 得
+\begin{equation}
+ \Var(f)\le
+ \left(4m^{-1/4}+\frac{2\sigma^2}{k^2}\right)I(f).
+ \label{eq:graph-variance-preconstant}
+\end{equation}
+
+为完整起见，我们说明所有常数都可以用与 $p$ 和 $n$ 无关的量来控制。
+由于 $m\ge\sqrt n/2$ 且 $t\ge16$，有 $\log m\ge t/2-\log2\ge t/3$。因此
+\[
+ \frac{2\sigma^2}{k^2}
+ =\frac{8192}{(\log m)^2}\le\frac{73728}{t^2}.
+\]
+ 因子 $\sigma^2$ 恰好消去，即使 $p$ 任意接近 $0$ 或 $1$ 也是如此。
+又因 $t^2e^{-t/8}$ 在 $t\ge16$ 时单调不增，故
+\[
+ 4m^{-1/4}t^2
+ \le4\,2^{1/4}t^2e^{-t/8}
+ \le4\,2^{1/4}\,256e^{-2}<256.
+\]
+ 因此式~\eqref{eq:graph-variance-preconstant} 的右端至多为 $(73728+256)I(f)/t^2$，
+而后者至多为 $2^{17}I(f)/t^2$。
+
+若 $2\le n<e^{16}$，则由同样的傅里叶恒等式立即得到
+\[
+ \Var(f)\le\sigma^2I(f)\le\frac14 I(f)
+ \le\frac{64}{(\log n)^2}I(f).
+\]
+ 于是，统一选取 $C_0=2^{17}$ 即可适用于每个整数 $n\ge2$ 和每个 $p\in(0,1)$，结论得证。
+\end{proof}

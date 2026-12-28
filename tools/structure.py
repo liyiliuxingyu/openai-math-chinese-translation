@@ -3331,6 +3331,103 @@ def ramanujan_words(s):
     return s
 
 
+def monotone_graph_words(s):
+    """0337. Preserve the full vector drawing, including all fixed and free edges."""
+    for a, b in (
+        ("The free coordinate set", "自由坐标集"),
+        ("One Fourier support", "一个傅里叶支撑集"),
+        ("All displayed edges are free.", "图中画出的边全都自由。"),
+        ("Edges wholly outside $B$ are fixed.", "完全在 $B$ 外的边固定。"),
+        ("{\\scriptsize survives}", "{\\scriptsize 保留}"),
+        (r"fixed\\[-1pt]\scriptsize by $y$", r"由 $y$\\[-1pt]\scriptsize 固定"),
+    ):
+        s = s.replace(a, b)
+    locators = {
+        "Chapter~III, Lemma~1": "第~III 章引理~1",
+        "Conjecture~1.2": "猜想~1.2",
+        "Lemma~2.2": "引理~2.2",
+        "Lemma~3": "引理~3",
+        "Section~2": "第~2 节",
+        "Theorem~1.1": "定理~1.1",
+        "arXiv version~2, Lemma~2.7": "arXiv 第~2 版引理~2.7",
+        "arXiv version~2, Section~7.4": "arXiv 第~2 版第~7.4 小节",
+        "p.~2994": "第~2994 页",
+    }
+
+    def locator(m):
+        text = " ".join(m[1].split())
+        if text in locators.values():
+            return m[0]
+        if text not in locators:
+            raise ValueError("Unknown graph threshold locator")
+        return r"\cite[" + locators[text] + "]"
+    return re.sub(r"\\cite\[([^]]+)\]", locator, s)
+
+
+def monotone_graph_paper(name, src, tr):
+    if name in ("main.tex", "references.tex"):
+        return influence_paper(name, src, tr)
+    a = thin_tree_paper(name, src, tr, monotone_graph_words)
+    if [tokens(p) for p in PICTURE.findall(a)] != [tokens(p) for p in PICTURE.findall(tr)]:
+        raise ValueError("Graph threshold restriction diagram differs")
+    for pat in (r"\\(?:ref|eqref)\{[^{}]*\}",
+                r"\\(?:E|Var|widehat|rho|chi|Delta|sigma|mu|delta|eta|varepsilon|leftarrow|Pr)\b",
+                r"\\(?:begin|end)\{(?:samepage|align\*?|equation\*?|aligned|picture)\}"):
+        if re.findall(pat, a) != re.findall(pat, tr):
+            raise ValueError("Graph threshold coordinates, notation or references differ")
+    return a
+
+
+def influence_words(s):
+    """0336. Only the text of printed locators is translated inside citation commands."""
+    locators = {
+        "Corollary~4.1": "推论~4.1",
+        "Lemma~2.1": "引理~2.1",
+        "Lemma~2.2": "引理~2.2",
+        "Lemma~3": "引理~3",
+        "Lemma~3.1 and Proposition~3.2": "引理~3.1 和命题~3.2",
+        "Lemma~3.3": "引理~3.3",
+        "Section~5, p.~2999": "第~5 节第~2999 页",
+        "Section~7.4": "第~7.4 小节",
+        "Theorem~1.2 and Sections~2--3": "定理~1.2 和第~2--3 节",
+    }
+
+    def locator(m):
+        text = " ".join(m[1].split())
+        if text in locators.values():
+            return m[0]
+        if text not in locators:
+            raise ValueError("Unknown influence locator")
+        return r"\cite[" + locators[text] + "]"
+    return re.sub(r"\\cite\[([^]]+)\]", locator, s)
+
+
+def influence_paper(name, src, tr):
+    if name == "main.tex":
+        def macros(t):
+            return [line.strip() for line in t.splitlines() if line.startswith((
+                r"\newcommand", r"\DeclareMathOperator", r"\numberwithin"))]
+        if macros(src) != macros(tr):
+            raise ValueError("Influence operators differ")
+    if name == "references.tex":
+        def entries(t):
+            return t.split(r"\end{thebibliography}")[0].split(r"\bibitem")[1:]
+        for a, b in zip(entries(src), entries(tr), strict=True):
+            old, sep, title = b.partition("译名《")
+            if (not sep or a.strip() != old.strip()
+                    or features(title)["inline"] != features(a)["inline"]):
+                raise ValueError("Influence bibliography or Chinese title formula differs")
+        return src
+    a = thin_tree_paper(name, src, tr, influence_words)
+    if name != "main.tex":
+        for pat in (r"\\(?:ref|eqref)\{[^{}]*\}",
+                    r"\\(?:E|Var|widehat|rho|chi|Delta|sigma|alpha|varepsilon|leftarrow|Pr)\b",
+                    r"\\(?:begin|end)\{(?:align\*?|equation\*?|gathered|aligned)\}"):
+            if re.findall(pat, a) != re.findall(pat, tr):
+                raise ValueError("Influence coordinates, notation or references differ")
+    return a
+
+
 def matroid_counterexample_words(s):
     """0335. Translate predicates while retaining both matroid indices and all quantifiers."""
     for a, b in (
@@ -5895,7 +5992,11 @@ def compare(original, translated, *, pending=()):
         appendix = ("foundations/foundations.tex" in en and "sections/00-introduction.tex" in en
                     and re.fullmatch(r"foundations/\d\d-[a-z-]+\.tex",name)
                     and name[:-4] in INPUT.findall(read(original / "foundations/foundations.tex")[0]))
-        if name not in en or name in zh or not (name.startswith("sections/") or appendix):
+        # 0336 has four manuscript modules directly beside the driver.
+        influence_modules = {"introduction.tex", "fourier.tex", "restriction.tex", "completion.tex"}
+        influence = (en == influence_modules | {"main.tex", "references.tex"}
+                     and name in influence_modules and name[:-4] in INPUT.findall(main_source))
+        if name not in en or name in zh or not (name.startswith("sections/") or appendix or influence):
             raise ValueError(f"Invalid pending section {name}")
         src = read(original / name)[0]
         labels.extend(LABEL.findall(src))
@@ -6007,6 +6108,18 @@ def compare(original, translated, *, pending=()):
                 and name != "references.tex"):
             try:
                 a = thin_tree_paper(name, a, b, ramanujan_words)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if ({"main.tex", "figures/block.tex", "sections/fourier.tex", "sections/graph.tex",
+             "sections/threshold.tex", "references.tex"} <= en and name in en):
+            try:
+                a = monotone_graph_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if ({"main.tex", "introduction.tex", "fourier.tex", "restriction.tex", "completion.tex",
+             "references.tex"} <= en and name in en):
+            try:
+                a = influence_paper(name, a, b)
             except ValueError as exc:
                 errors.append([name, str(exc)])
         if ({"paper.tex", "sections/04-local-bases.tex", "sections/07-consequences.tex",
@@ -6573,6 +6686,13 @@ def compare(original, translated, *, pending=()):
         if name == entry:
             pa, a = a.split(MARKER)
             pb, b = b.split(MARKER)
+            artin_v1 = ah == "f4d02dab3453c2117a96893d53a7611135639bfeb517d52cd08cc77df62c273f"
+            if artin_v1:
+                from artin_interpolation import prepare
+                try:
+                    pa, a, pb, b = prepare(pa, a, pb, b)
+                except ValueError as exc:
+                    errors.append([name, str(exc)])
             # TeX distribution inputs such as glyphtounicode are not
             # source modules. Match only project preamble includes.
             def modules(src):
@@ -6657,7 +6777,9 @@ def compare(original, translated, *, pending=()):
                 errors.append([name, "title math differs"])
             if preamble(pa) != preamble(pb):
                 errors.append([name, "author, math macros, theorem or equation numbering"])
-            if not HAN.search(manuscript_title(pb)) or not re.search(r"\\date\{[^}]+\}", pb):
+            if not HAN.search(manuscript_title(pb)) or not (
+                    re.search(r"\\date\{[^}]+\}", pb) or
+                    (artin_v1 and r"\date{}" in pa and r"\date{}" in pb)):
                 errors.append([name, "Chinese title or date absent"])
         if name == entry and "\n\n" not in a.strip():
             # Make typesetting-only blanks around title / abstract / table of contents

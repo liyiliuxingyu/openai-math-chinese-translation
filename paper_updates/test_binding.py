@@ -33,6 +33,30 @@ class IssueNumbers(unittest.TestCase):
             with self.subTest(p=p), self.assertRaises(ValueError):
                 binding.numbering(p)
 
+    def test_priority(self):
+        batch = [{"before": 114, "order": [120, 118]}]
+        p = dict(plan_for([113, 120, 118], 114, [115]), priority_batches=batch)
+        ids = binding.numbering(p)
+        self.assertEqual(ids[112:], [113, 120, 118])
+        self.assertEqual(binding.schedule(p)[3:], [114, 116, 117, 119])
+        self.assertEqual(binding.stem(ids), "OpenAI-math-001-113_118_120-zh")
+        self.assertEqual(binding.title(ids), "OpenAI math 中文全译 · 第 001–113、118、120 篇（共 115 篇）")
+        p = dict(plan_for([113, 120, 118, 114, 115, 116, 117, 119], 121), priority_batches=batch)
+        self.assertEqual(binding.stem(binding.numbering(p)), "OpenAI-math-001-120-zh")
+
+    def test_bad_priority(self):
+        p = plan_for([113], 120, [115])
+        for batches in (None, [{}], [{"before": 114, "order": [120]}] * 2,
+                        [{"before": 115, "order": [120]}],
+                        *([{"before": 114, "order": order}] for order in
+                          ([], [120,120], [120,115], [120,113], [120,114], [120,121], [120,118.0]))):
+            with self.subTest(batches=batches), self.assertRaises(ValueError):
+                binding.numbering(dict(p, priority_batches=batches))
+        for ids, nxt in [([113,118],120), ([113,120],114), ([113,120,118,116],114)]:
+            with self.subTest(ids=ids), self.assertRaises(ValueError):
+                binding.numbering(dict(plan_for(ids,nxt,[115]),
+                                       priority_batches=[{"before": 114, "order": [120,118]}]))
+
     def test_report(self):
         p = plan_for([113,115],116,[114])
         rows = []

@@ -2028,6 +2028,94 @@ class DeterministicRamanujan(unittest.TestCase):
                 self.check(a, b.replace(x, y))
 
 
+class ArtinInterpolation(unittest.TestCase):
+    def test_order(self):
+        from artin_interpolation import event_rows
+        en = r"At $i\gamma$ through $m-1$, see \ref{jets}."
+        good = r"在 $i\gamma$ 处直至 $m-1$ 阶，见 \ref{jets}。"
+        self.assertEqual(event_rows(en), event_rows(good))
+        for x, y in (("m-1", "m"), ("gamma", "delta"), ("jets", "padding")):
+            self.assertNotEqual(event_rows(en), event_rows(good.replace(x, y)))
+        self.assertNotEqual(event_rows(en), event_rows(r"$i\gamma$ \ref{jets} $m-1$"))
+
+    def test_predicate(self):
+        from artin_interpolation import event_rows, translate_markers
+        x = translate_markers(r"\[ \text{for each }L\ge1 \]")
+        self.assertEqual(x, r"\[ \text{对每个 }L\ge1 \]")
+        self.assertNotEqual(event_rows(x), event_rows(x.replace("每个", "某个")))
+        self.assertNotEqual(event_rows(x), event_rows(x.replace("ge", "le")))
+
+    def test_locator(self):
+        from artin_interpolation import translate_markers
+        self.assertEqual(translate_markers(r"\cite[Theorem~3.5(2)]{X}"),
+                         r"\cite[定理~3.5(2)]{X}")
+        with self.assertRaises(ValueError):
+            translate_markers(r"\cite[Theorem~3.5(3)]{X}")
+
+
+class MonotoneGraph(unittest.TestCase):
+    def check_parts(self, a, edits):
+        from structure import monotone_graph_paper, monotone_graph_words
+        b = monotone_graph_words(a)
+        monotone_graph_paper("test", a, b)
+        for x, y in edits:
+            self.assertIn(x, b)
+            with self.assertRaises(ValueError):
+                monotone_graph_paper("test", a, b.replace(x, y))
+
+    def test_fixed(self):
+        self.check_parts(r"\begin{picture}(460,190)\put(430,146){\makebox(28,20){\shortstack{"
+                         r"\scriptsize fixed\\[-1pt]\scriptsize by $y$}}}\end{picture}",
+                         [("固定", "自由"), ("430", "431"), ("$y$", "$x$")])
+
+    def test_support(self):
+        self.check_parts(r"\[|S\cap F_B|=d_S(u)=2.\]",
+                         [("cap", "cup"), ("u", "v"), ("2", "1")])
+
+    def test_threshold(self):
+        self.check_parts(r"$C\log(1/(2\varepsilon))/(\log n)^2$",
+                         [("2\\varepsilon", "\\varepsilon"), ("^2", "")])
+
+    def test_edition(self):
+        self.check_parts(r"\cite[arXiv version~2, Section~7.4]{K}",
+                         [("第~2", "第~1"), ("7.4", "7.3")])
+
+
+class Influence(unittest.TestCase):
+    def check_parts(self, a, edits):
+        from structure import influence_paper, influence_words
+        b = influence_words(a)
+        influence_paper("test", a, b)
+        for x, y in edits:
+            self.assertIn(x, b)
+            with self.assertRaises(ValueError):
+                influence_paper("test", a, b.replace(x, y))
+
+    def test_threshold_exponent(self):
+        self.check_parts(r"$\Var_p(f)\le C_r I_p(f)/(\log n)^{r/(r-1)}$",
+                         [("r-1", "r+1"), ("C_r", "C_n"), (r"\le", r"\ge")])
+
+    def test_parameters(self):
+        self.check_parts(r"\[\sigma=\sqrt{p(1-p)}\qquad x_{e\leftarrow b}\]",
+                         [("p(1-p)", "1-p"), ("leftarrow", "rightarrow")])
+
+    def test_support(self):
+        self.check_parts(r"\[\sum_{S\ne\varnothing}|S|\widehat f(S)^2=\sigma^2 I_p(f).\]",
+                         [("|S|", ""), ("^2", ""), ("ne", "in")])
+
+    def test_location(self):
+        self.check_parts(r"\cite[Section~5, p.~2999]{FK96}\cite[Lemma~3.1 and Proposition~3.2]{A}",
+                         [("2999", "2993"), ("命题", "推论"), ("FK96", "FK")])
+
+    def test_formula_in_title(self):
+        from structure import influence_paper
+        a = r"\bibitem{B} $L^p(G)$"
+        b = a + "\n" + r"译名《$L^p(G)$ 函数》。"
+        influence_paper("references.tex", a, b)
+        with self.assertRaises(ValueError):
+            influence_paper("references.tex", a, b.replace("^p(G)$ 函数", "^2(G)$ 函数"))
+
+
 class MatroidCounterexample(unittest.TestCase):
     def check_parts(self, a, edits):
         from structure import matroid_counterexample_paper, matroid_counterexample_words

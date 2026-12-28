@@ -1,0 +1,2494 @@
+\documentclass[UTF8]{ctexart}
+\usepackage[a4paper,textwidth=167mm,textheight=246mm,centering,footskip=10mm]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amsthm,amssymb,mathtools,enumitem}
+\usepackage{xcolor,tikz,needspace,etoolbox}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\definecolor{ink}{HTML}{19394C}
+\definecolor{marine}{HTML}{065C5A}
+\colorlet{teal}{marine}
+\definecolor{brick}{HTML}{92532A}
+\usepackage[pdfencoding=auto,psdextra,bookmarksnumbered,hidelinks,linktoc=all]{hyperref}
+\usepackage{bookmark}
+\usepackage[figure]{hypcap}
+\hypersetup{pdfauthor={OpenAI},pdflang={zh-CN},pdfdisplaydoctitle=true,
+ pdftitle={Artin 全纯性与正插值}}
+\setlist{leftmargin=*,topsep=4pt,itemsep=3pt,parsep=2pt}
+\setcounter{tocdepth}{2}
+\bookmarksetup{depth=2}
+\setcounter{secnumdepth}{3}
+\setlength{\emergencystretch}{2.25em}
+\raggedbottom
+\allowdisplaybreaks[2]
+\numberwithin{equation}{section}
+\newtheorem{thm}{定理}[section]
+\newtheorem{prop}[thm]{命题}
+\newtheorem{cor}[thm]{推论}
+\newtheorem{lemma}[thm]{引理}
+\theoremstyle{definition}
+\newtheorem{definition}[thm]{定义}
+\newtheorem{example}[thm]{例}
+\theoremstyle{remark}
+\newtheorem{rem}[thm]{注}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\HS}{\mathrm{HS}}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\tr}{tr}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\urlstyle{same}
+\renewcommand{\proofname}{证明}
+\ctexset{section={format=\centering\large\bfseries,beforeskip=2ex,afterskip=1.1ex},
+  subsection={format=\normalsize\bfseries,beforeskip=1.6ex,afterskip=.65ex}}
+\pretocmd{\section}{\Needspace{7\baselineskip}}{}{}
+\pretocmd{\subsection}{\Needspace{6\baselineskip}}{}{}
+\newcommand{\reservehead}[1]{%
+  \BeforeBeginEnvironment{#1}{\Needspace{3.5\baselineskip}}}
+\forcsvlist{\reservehead}{thm,prop,cor,lemma,definition,example,rem}
+\clubpenalty=5000
+\widowpenalty=5000
+\displaywidowpenalty=5000
+\title{Artin 全纯性与正插值}
+\author{OpenAI}
+% 英文正文的日期栏为空。版本日期据同目录 README（2026 年 12 月 25 日）。
+\date{}
+% 指向同一上游版本的具名目标。单独阅读及合订后均无需相邻目录。
+\newcommand{\inConstruction}[2]{\href{https://raw.githubusercontent.com/openai/math/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Synthetic-arithmetic-cohomology-I-Construction-and-Riemann-Roch-December-25-2026/paper.pdf\#nameddest=#1.#2}{#2}}
+
+\begin{document}
+\pdfbookmark[1]{题名与摘要}{cover}
+\maketitle
+\begin{abstract}
+设 $K/\Q$ 为有限 Galois 扩张，其 Galois 群为 $G$。给定实值函数
+$h\in C_c^\infty(\R\times G)$ 和闭半直线 $I$，我们构造一个非负光滑函数
+$P$，使其支集含于 $I\times G$。对 $G$ 的每个不可约表示，以
+$m$ 表示其完备 Artin $L$ 函数在任一给定零点处的重数。则在该零点处，
+$P$ 与 $h$ 的相应 Fourier 矩阵直至 $m-1$ 阶的各阶导数（包括函数值）均相等。
+我们可以为 $P$ 及其所有导数指定任意的指数衰减率。我们还对所有数域上的
+有限像表示给出 Artin 全纯性和 Riemann 假设的另一种证明。
+\end{abstract}
+
+\section{引言}\label{sec:intro}
+
+设 $K/\Q$ 为有限 Galois 扩张，其 Galois 群为 $G$。
+采用文献 \cite{Artin24,Artin31} 中的 Artin 分解，
+并按文献 \cite[第~VII~章，10.4 与 12.3]{Neukirch} 的约定取全部局部因子，
+得到
+\[
+ \zeta_K(s)=\prod_{\rho\in\widehat G} L_\Q(s,\rho)^{d_\rho},
+ \qquad d_\rho=\dim\rho,
+\]
+其中 $\widehat G$ 参数化 $G$ 的不可约复表示。
+在 Dedekind zeta 函数 $\zeta_K$ 的一个零点处，
+这只给出了各因子的阶之间的一条关系。一个因子的极点甚至可能被其他因子的零点掩盖。Artin 猜想，
+每个非平凡不可约表示的 $L$ 函数都是整函数 \cite[定理~3 之后的讨论]{Artin24}。
+
+我们对每个数域证明 Artin 猜想，并确定完备函数的所有零点所在的位置。
+我们用 $\Lambda_F(s,V)$ 表示 $L_F(s,V)$ 的完备化，
+采用算术 Frobenius 元，纳入所有分歧处的 Euler 因子，
+并按诱导到 $\Q$ 的方式作归一化，详见第~\ref{sec:explicit} 节。
+
+\begin{thm}[Artin 全纯性与 Riemann 假设]\label{main}
+设 $F$ 为数域，$G_F$ 为其绝对 Galois 群，$V$ 为 $G_F$ 的一个像有限的连续有限维复表示。记 $a=\dim V^{G_F}$。则
+\[
+                  [s(s-1)]^a\Lambda_F(s,V)
+\]
+是整函数，在 $0$ 和 $1$ 处均非零，且其所有零点均位于 $\Re s=1/2$ 上。
+特别地，若 $a=0$，则 $L_F(s,V)$ 及其完备化 $\Lambda_F(s,V)$ 均为整函数。
+\end{thm}
+
+Alp\"oge、一位匿名合作者与 Claude 给出了 Artin 全纯性猜想和 Dedekind zeta 函数的 Riemann 假设的 Lean 证明~\cite{AlpAnn,AlpLean}。
+结合上述分解，由这两个结果即可推出 Artin $L$ 函数的 Riemann 假设。
+文献 \cite[第~I~部分]{Nelson} 中原来的习题叙述了如何由关于 Dedekind zeta 函数的结果和一个素数和不等式推出全纯性。
+单凭关于 Dedekind zeta 函数的结果，
+就能确定带域内零点和可能的极点所在的位置 \cite[定理~1.1 与推论~1.2]{ERH}。
+我们不主张对定理~\ref{main} 享有优先权。
+
+\subsection{综合算术上同调}
+
+在强 Birch–Swinnerton-Dyer 猜想的证明中，将算术截面的定义从一类除子推广到另一类除子时，要用到正插值。
+
+假设我们已知光滑射影曲线 $C$ 上某些除子的截面空间。
+怎样才能恢复截面空间 $H^0(C,D)$，其中 $D$ 是另一个除子？
+只需知道 $D+p$ 和 $D+q$ 的截面空间，
+其中 $p,q$ 是支集不交的有效除子。在 $C$ 的函数域中有
+\begin{equation}\label{eq:intersection}
+ H^0(C,D)=H^0(C,D+p)\cap H^0(C,D+q).
+\end{equation}
+任何额外的极点都不可能同时为两个空间所容许。
+
+\Needspace{7\baselineskip}
+在两条算术轴的乘积上，除子 $D$ 沿对角线各平移的重数确定了一个\emph{接缝} $a(x,g)$~\cite[定义~\inConstruction{theorem}{2.3}]{II}。 这里，$x=x_1-x_2$ 是实坐标 $x_i$ 之差，$g=g_1g_2^{-1}$ 则由 Galois 标记 $g_i$ 给出。
+若 $f(x,g)=e^{x/2}a(x,g)$ 的 Fourier 矩阵在 Artin 零点处消失，
+就称该接缝为\emph{零型}。我们先构造综合算术截面 $\Gamma_{\mathrm{arith}}(D)$，
+此时要求 $a$ 为零型，且极点的阶数上界充分大~\cite[定理~\inConstruction{theorem}{10.4}]{II}。
+
+对于一般的接缝，指定一条半直线，求支集含于这条半直线的非负函数 $P,P'$，
+使二者在各零点处分别对 $-f,f$ 的矩阵作插值。
+于是 $a+e^{-x/2}P$ 为零型。有效修正项 $e^{-x/2}P$ 本身又以零型除子 $e^{-x/2}(P+P')$ 为上界。
+在两条不交的半直线上分别作此构造，便得到两个有效除子，
+起到 $p,q$ 在式~\eqref{eq:intersection} 中的作用，
+且二者有支集不交的零型上界除子。极点的阶数上界充分大时，
+取交即可恢复 $\Gamma_{\mathrm{arith}}(D)$~\cite[引理~\inConstruction{theorem}{11.16} 与~\inConstruction{theorem}{12.12}]{II}。
+随后，利用这些截面构成的有限 \v{C}ech 复形，
+便可计算任意扭曲下的上同调~\cite[引理~\inConstruction{theorem}{11.9} 与第~\inConstruction{section}{12}~节]{II}。
+
+\subsection{正插值}
+
+\begin{definition}[Fourier 矩阵]\label{def:matrix}
+在 $G$ 上赋予均匀概率测度 $dg$，并为各表示 $\rho\in\widehat G$ 选取酉模型。
+设函数 $h$ 定义在 $\R\times G$ 上。
+在积分绝对收敛之处，记
+\[
+ F_\rho(s;h)=\int_{\R\times G}e^{(s-1/2)x}h(x,g)\rho(g)^{-1}\,dx\,dg
+\]
+取 $s_y=1/2+iy$ 时，这就是 $h$ 在 $(\rho,y)$ 处的 \emph{Fourier 矩阵}。
+当所用的检验函数已明确时，简记为 $F_\rho(s_y)$。
+\end{definition}
+
+\begin{thm}[半直线上的正插值]\label{halfline}
+设 $K/\Q$ 和 $G$ 如上。固定闭半直线 $I\subset\R$ 及 $B>0$。
+对每个实值函数 $h\in C_c^\infty(\R\times G)$，
+都存在非负函数 $P\in C^\infty(\R\times G)$，
+其支集含于 $I\times G$，且满足 $\partial_x^jP(x,g)=O_j(e^{-B|x|})$，
+这里 $j\ge0$ 可任取。对每个 $\rho\in\widehat G$ 及每个零点 $s_\gamma$，
+若它作为 $\Lambda_\Q(s,\rho)$ 的零点的阶为 $m$，
+则
+\[
+  F_\rho^{(l)}(s_\gamma;P)=F_\rho^{(l)}(s_\gamma;h)
+                     \qquad (0\le l<m),
+\]
+其中导数是对 $s$ 取的。
+\end{thm}
+
+例如，取 $G$ 为平凡群，将定理~\ref{halfline} 应用于 $h=-\varphi$，
+其中 $\varphi$ 为非零的非负光滑隆起函数。
+我们得到一个非负光滑函数 $P$，可以使它的支集位于 $\varphi$ 的支集右方任意远处，
+并且 $\varphi+P$ 的变换在 zeta 函数的每个非平凡零点处都消失，
+消失阶不小于该零点的重数。我们可以为 $P$ 指定任意的指数衰减率，
+但它的支集必定无界（例~\ref{ex:bump}）。
+
+推论~\ref{artinjets} 在~\cite[定理~\inConstruction{theorem}{5.13}]{II} 中用到，
+它允许 $h$ 按指数衰减，也允许为 $P$ 选取更一般的支集。
+
+\subsection{检测单个 Artin 因子的阶}
+
+在 $\zeta_K$ 的分解式中，每一阶的权都是相应表示的维数。
+我们可以通过给显式公式中的区间加上标记来改变这些权。
+使两个区间相隔 $t$，并给移动的那个区间加上标记 $g\in G$。
+位于 $s$ 的零点或极点对归一化交叉项的贡献是 $e^{(s-1/2)t}$ 的某个倍数，
+见式~\eqref{oneband}。由~\cite[第~3.6.11~节]{H} 中的算术不等式，
+该和以 $-C(1+t)$ 为下界。加上 $C(1+t)$ 后，
+每个标记对应的和都非负，因而至多为均值的 $|G|$ 倍。
+
+取均值后只有平凡特征标的贡献保留下来。由于 $\zeta$ 在开带域内没有实零点，
+沿用 Liu~\cite[引理~7.1]{Liu} 的 Landau 论证可知，
+均值的 Laplace 积分在整个右半平面内收敛。
+由上述用均值给出的上界，可知每个标记对应的积分也分别收敛。
+设 $1/2<\Re s<1$，则在一个特征标分量中，$s-1/2$ 处的留数是相应 Artin 因子在 $s$ 处的阶的一个非零常数倍。
+积分的全纯性迫使这个留数为零。由反射可知，带域内这条直线的另一侧也有同样的结论（命题~\ref{location}）。
+
+\Needspace{9\baselineskip}
+为确定直线上的符号，我们在某些时刻 $t_i$ 重复放置区间，
+使各相位 $e^{i\gamma t_i}$ 对预先指定的有限多个纵坐标 $\gamma$ 都回到初值附近。
+这样的回返之间的间隔有界。因此，取振幅 $b_i$ 与 $1/t_i$ 同阶，
+即可使 $A=\sum_i b_i$ 任意大。把检验函数除以 $A$ 后，
+推论~\ref{bands} 中 Weil 型的误差界趋于零，
+这是因为
+\[
+        \frac{1+\sum_i t_i b_i^2}{A^2}
+          \ll \frac{1+\sum_i b_i}{A^2}
+          =\frac{1+A}{A^2}.
+\]
+由此可知，正性在各平移的非负线性组合的极限上成立（命题~\ref{recurrence}）。
+对 Alp\"oge 及其合作者 \cite[原版 ART~3，
+定义~3.3.1]{Nelson} 所用的非负特征标权稍作改动，
+便能在一个纵坐标处分离出一个表示连同其共轭。因此二者共同的阶必为非负。
+
+非负插值函数未必保持 $h$ 的积分，因为这个积分可能为负。
+它是纵坐标为零处平凡型的 Fourier 数据，而由于 $\zeta(1/2)\ne0$，
+我们的约束中没有这一项。在特征标检验中，这一自由度允许我们加上一个常数，
+使权非负。为在第~\ref{sec:exact} 节实现精确插值，
+我们先将彼此邻近的零点放在一起插值，再加上一个所有标记共用的正控制函数。
+在数据所含的每个非零纵坐标处，这个函数都不改变插值数据。
+我们在指定的集合内作截断，再对截去的尾部作插值。这一迭代连同各阶导数一起收敛，
+所得函数既具有精确给定的喷射，又满足所要求的支集条件。
+
+\subsection{关于 Artin 全纯性的经典结果}
+
+Artin 在~\cite{Artin24} 中引入了以他命名的因子，
+又在~\cite{Artin31} 中建立了局部诱导律。
+他的互反律~\cite{Recip} 和 Hecke 理论~\cite{Hecke} 给出了非平凡线性特征标情形的全纯性，
+因而也给出了由它们诱导得到的不可约表示情形的全纯性。
+关于后来用阿代尔给出的解析延拓证明，参见 Tate~\cite{Tate}。
+根据 Brauer 诱导定理~\cite{Brauer}，
+每个特征标都可写成由子群的线性特征标诱导而来的特征标的整系数线性组合。
+负系数使 Hecke 函数出现在分母中。这既解释了为何能作亚纯延拓，
+也说明了为什么要问这些函数的零点处是否会发生抵消。
+
+自守性提供了控制单个因子的另一条途径。对于射影像为四面体群的二维表示，Langlands 构造了尖点自守实现。
+他还处理了射影像为八面体群的若干情形~\cite[导出定理~3.3 的论证及定理~3.3--3.5]{Langlands}。
+关于 Tunnell 如何完成八面体群情形的证明~\cite{Tunnell}，
+可参看对 $\Q$ 上情形的叙述，见文献~\cite{BDST} 所链接版本的第 1 页（PDF 第 2 页）。
+
+对于奇的二维表示，与权一模形式的对应使研究得以超出像为可解群的情形。Deligne 和 Serre 证明了每个权一尖点新形式的 $L$ 函数都与某个奇的不可约 Artin 表示的相同~\cite[定理~4.1 与~4.6]{DS}。
+反过来，在 $\Q$ 上，Buzzard、Dickinson、Shepherd-Barron 和 Taylor 对二十面体群情形证明了模性，
+条件是射影表示在 $2$ 和 $5$ 处不分歧，且 $2$ 处的 Frobenius 元的射影像的阶为三 \cite[定理~A]{BDST}。Khare 将奇的二维不可约情形归结为 Serre 猜想，
+详见 \cite[定理~0.3]{PS} 之后的说明。Khare 和 Wintenberger 在~\cite[推论~10.2(ii)]{KW} 中得到了这一结论。Pilloni 和 Stroh 处理了全实域上像有限的全奇二维不可约表示~\cite[定理~0.3]{PS}。
+
+\Needspace{31\baselineskip}
+\pdfbookmark[1]{目录}{i.contents} \tableofcontents
+
+\section{带符号阶的显式公式}\label{sec:explicit}
+
+我们将两次应用显式公式，先确定除子的位置，再确定其各重数的符号。第一次应用的关键在于，开带域内任何地方的极点所贡献的阶都是负的。
+
+\subsection{Artin 形式体系}
+按引言中的约定固定 $K/\Q$，令 $d=|G|$，
+用 $V_\rho$ 表示 $\rho\in\widehat G$ 的表示空间。
+记 $\chi_\rho=\tr\rho$。对每个素数 $p$，
+选取素位 $v\mid p$，其中素位取自 $K$。
+以 $I_v$ 表示惯性群，以 $h_v$ 表示分解群中算术 Frobenius 元的一个提升。
+当 $\Re s>1$ 时，令
+\[
+ L_\rho(s)=\prod_p\det(1-p^{-s}\rho(h_v)\mid V_\rho^{I_v})^{-1},
+ \qquad \Lambda_\rho(s)=Y_\rho(s)L_\rho(s),
+\]
+其中，记 Artin 导子为 $N_\rho$，复共轭的两个特征子空间的维数为 $d_\rho^\pm$，则
+\[
+ Y_\rho(s)=N_\rho^{s/2}\Gamma_{\R}(s)^{d_\rho^+}
+                           \Gamma_{\R}(s+1)^{d_\rho^-},
+ \qquad \Gamma_{\R}(s)=\pi^{-s/2}\Gamma(s/2).
+\]
+对于表示 $V$（基域为 $F$，如定理~\ref{main} 所述），
+我们通过诱导到 $\Q$ 来归一化其完备化。设素位 $w\mid p$ 属于 $F$，
+其剩余次数为 $f_w$，则在 $w$ 处的嵌入形成 $f_w$ 个惯性群轨道。
+在诱导表示中取惯性群不变量后，每个轨道留下 $V^{I_w}$ 的一个副本。
+算术 Frobenius 元循环置换这些副本，转过一周后通过 $w$ 处的 Frobenius 元作用。
+因此，这个循环对应的行列式就是 $F$ 上以 $p^{-f_ws}$ 为变量的局部行列式，
+在分歧素数处也是如此 \cite{Artin31}，\cite[第~VII~章，
+命题~10.4(iv)]{Neukirch}。在实素位处，
+对复共轭的偶子空间使用 $\Gamma_{\R}(s)$，
+对奇子空间使用 $\Gamma_{\R}(s+1)$。
+在复素位处，两个嵌入对每一维给出的因子为 $\Gamma_{\R}(s)\Gamma_{\R}(s+1)=2(2\pi)^{-s}\Gamma(s)$。
+诱导表示的导子是 $|D_F|^{\dim V}$ 乘以导子理想的绝对范数，
+其中 $D_F$ 是数域判别式 \cite[第~VII~章，11.7(iii)、11.11 与 12.2--12.3]{Neukirch}。
+
+利用 Brauer 诱导~\cite{Brauer}，\cite[第~10.5~节]{Serre}，\cite[第~VII~章，
+定理~10.3]{Neukirch}，可以把 $\chi_\rho$ 写成由子群的线性特征标诱导而来的特征标的整系数线性组合。
+对每个线性特征标，在相应不动域上取由该特征标的核确定的阿贝尔扩张。
+互反映射将不分歧素位处的素元映到算术 Frobenius 元。
+采用特征标本身的导子，就得到本原 Hecke 函数。
+在惯性群非平凡作用的素位处，局部因子为一。在特征标不分歧的素位处，
+即使原扩张在那里分歧，我们也保留相应的 Euler 因子 \cite[第~VII~章，10.6 及其后的注、11.10 与 12.5]{Neukirch}。
+因此，$\Lambda_\rho$ 是中间域上有限阶本原 Hecke $L$ 函数的完备化的整数次幂之积。
+特别地，
+\begin{equation}\label{fe}
+ \Lambda_\rho(s)=\epsilon_\rho\Lambda_{\bar\rho}(1-s),\qquad
+ \Lambda_{\bar\rho}(\bar s)=\overline{\Lambda_\rho(s)},\qquad
+ |\epsilon_\rho|=1 .
+\end{equation}
+这里 $\bar\rho$ 表示共轭型。\par 关于函数方程，
+参见 Hecke 对通常的理想类特征标~\cite[1917 年，
+第~4~节，第~315--316~页]{Hecke} 及其他本原特征标~\cite[第二篇通讯，
+第~6~节，式 (44)--(45)，第~33--35~页]{Hecke} 的研究，
+以及 Tate~\cite[第~4.4--4.5~节]{Tate} 的工作。
+关于延拓、极点及如何过渡到 Artin 函数方程，
+参见~\cite[第~VII~章，定理~5.9、推论~8.6 与定理~12.6]{Neukirch}。
+在这些 Hecke 因子中，仅平凡特征标所对应的因子有极点，
+且在 $0$ 和 $1$ 处均为一阶极点。消去极点后，
+完备 Hecke 因子都是一阶整函数，见~\cite[第~2B~节，
+第~1141~页]{TZ} 中的回顾。事实上，将 theta 积分在一处分开并去掉常数项，
+由此可知，在 $|s|\le R$ 上该函数的模不超过 $(1+R)^{O(1)}\Gamma(C(R+1))$，
+其中 $C$ 充分大。在正实轴上应用 Stirling 公式则给出阶的下界。
+
+\Needspace{11\baselineskip}
+\begin{lemma}[边界上的阶与零点计数]\label{lem:boundary}
+记 $n_\rho(s)=\ord_s\Lambda_\rho$。
+在 $0<\Re s<1$ 之外，各完备化的除子支集所含的点只有平凡表示在 $0$ 和 $1$ 处的一阶极点。
+对 $T\in\R$，有
+\begin{equation}\label{count}
+  \sum_\rho\sum_{T\le\Im s\le T+1}|n_\rho(s)|\ll_K\log(2+|T|),
+\end{equation}
+其中内层求和遍历开带域内互异的除子支集点。对于固定的 Brauer 表达式，在抵消之前，逐个 Hecke 因子按重数计得的零点总数也满足同一上界。
+\end{lemma}
+
+\begin{proof}
+Dedekind zeta 函数 $\zeta_E$ 在 $1$ 处有一阶极点。
+为证明它在 $\Re s=1$ 上不消失，我们使用~\cite[第~176~页习题~4 及第~192--193~页]{MV} 所述的 Mertens 论证。
+事实上，
+\[
+ \zeta_E(\sigma)^3|\zeta_E(\sigma+it)|^4
+                       |\zeta_E(\sigma+2it)|\ge1\quad(\sigma>1)
+\]
+这是因为在 Euler 乘积的对数展开中可用不等式 $3+4\cos u+\cos(2u)\ge0$。
+如果在 $1+it$ 处有零点，其中 $t\ne0$，
+左端就会趋于零。对于中间域 $B$ 上的线性特征标，
+取 $E/B$ 为其截出的阿贝尔扩张。在 $\zeta_E$ 的分解中，
+平凡因子 $\zeta_B$ 贡献了这个一阶极点。
+所有其他因子都是整函数，故无一能在 $1$ 处或边界上的其他点消失。
+若 Brauer 表达式为 $\chi_\rho=\sum_j a_j\operatorname{Ind}_{H_j}^G\lambda_j$，
+则 $1$ 处的阶因而为
+\[
+ -\sum_j a_j\langle\lambda_j,\one\rangle_{H_j}
+ =-\langle\chi_\rho,\one\rangle_G=-\dim V_\rho^G .
+\]
+这里中间的等式是 Frobenius 互反律。由 $\Re s>1$ 内的绝对收敛性和式~\eqref{fe} 给出的反射，
+即得其余边界断言，包括 $0$ 处的阶与之相同。
+
+对消去极点后的 Hecke 因子，其对数导数在 $2+iT$ 处的实部等于一个常数加上
+\[
+ \sum_{\beta+i\gamma}
+ \frac{2-\beta}{(2-\beta)^2+(T-\gamma)^2}.
+\]
+这可由 Hadamard 分解得到。由于 $0<\beta<1$ 且 $\sum |\beta+i\gamma|^{-2}<\infty$，
+典范乘积中亏格为一的修正项的实部绝对可和。由 Euler 展开和 Stirling 公式可知，
+对数导数为 $O_K(\log(2+|T|))$。
+每个求和项都为正，且当 $|T-\gamma|\le1$ 时有一个绝对正常数作为下界。
+这就证明了对每个 Hecke 因子的计数估计。以 Brauer 系数的绝对值为权求和即得式~\eqref{count}。
+\end{proof}
+
+\subsection{Weil 型}
+
+Weil 在给出关于 Hecke 函数的判别准则~\cite{Weil} 之后，
+又对相对 Weil 群的 Artin–Hecke 函数给出了同时判别 Artin 全纯性与 Riemann 假设的准则。
+他要求显式公式在卷积平方上具有正性~\cite[第~13--16~节]{Weil2}。
+对于有限像表示，我们从带符号的阶出发，允许开带域内任何地方出现极点。
+为区分除子支集中同一点处的各个系数，我们为每个系数赋予一个依赖于 Fourier 矩阵的权。Chen~\cite[定理~2.1]{ChenEquiv} 在临界线假设下给出了带符号的显式公式。
+关于它与全虚域上的算术高度不等式的关系，参见~\cite[命题~2.3]{ChenEquiv}。
+
+\begin{definition}[带符号的 Weil 型]\label{def:weil}
+设实值函数 $f$ 在 $\R\times G$ 上有紧支集，
+且对每个标记都关于 $x$ 有界变差。记 $F_\rho(s)=F_\rho(s;f)$，
+如定义~\ref{def:matrix} 所述，令
+\[
+ H_\rho(s)=\tr\!\left(F_\rho(s)F_\rho(1-\bar s)^*\right),
+\]
+其中星号表示伴随。\emph{带符号的 Weil 型}为
+\begin{equation}\label{W}
+                     \W(f)=\frac12\sum_{\rho,s}n_\rho(s)H_\rho(s).
+\end{equation}
+求和遍及 $\rho\in\widehat G$ 以及每个 $\rho$ 在开带域内的除子支集中的互异点。
+\end{definition}
+
+函数 $F_\rho,H_\rho$ 都是整函数。
+迹与酉模型的选取无关，且在临界线上有 $H_\rho(s_y)=\norm{F_\rho(s_y)}_{\HS}^2$，
+其中 $\norm{A}_{\HS}^2=\tr(AA^*)$。
+在宽度有限的竖直带域内，分部积分给出 $F_\rho(s)=O_f((1+|\Im s|)^{-1})$。
+因此，式~\eqref{W} 中的级数由式~\eqref{count} 知绝对收敛。
+共轭变换 $(\rho,s)\mapsto(\bar\rho,\bar s)$ 将互为共轭的项配成对，
+故 $\W(f)$ 为实数。
+
+\begin{definition}[Frobenius 分布]\label{def:law}
+给定素数 $p$ 和 $k\ge1$，先均匀选取 $v\mid p$，
+再均匀选取 $h$，其取值集合为 $h_v^k I_v$。
+以 $\EE_{p,k}$ 表示关于这一 \emph{Frobenius 分布}的期望。
+\end{definition}
+
+该陪集与提升 $h_v$ 的选取无关，因为 $h_v$ 规范化 $I_v$。
+共轭作用置换各素位，并将相应的陪集彼此映到一起，故此分布在共轭下不变。
+在不分歧素数处，我们得到的是经均匀随机共轭的 Frobenius 元的 $k$ 次幂。
+在分歧素数处，我们在取幂之后再对惯性群取平均。
+
+\begin{prop}[带符号的显式公式]\label{explicit}
+设 $f$ 如定义~\ref{def:weil} 所述。
+其两个质量记为 $m_\pm=\int_{\R\times G} e^{\pm x/2}f(x,g)\,dx\,dg$。
+则
+\begin{align}
+\W(f)
+={}& m_+m_-+
+  \sum_\rho\int_\R H_\rho(s_y)\Re\frac{Y_\rho'}{Y_\rho}(s_y)
+                                               \frac{dy}{2\pi}\notag\\
+ &-\sum_{p,\,k\ge1}\frac{\log p}{p^{k/2}}
+  \int_{\R\times G} f(x,g)\,\EE_{p,k} f(x+k\log p,hg)\,dx\,dg.
+ \label{ef}
+\end{align}
+\end{prop}
+
+\begin{proof}
+我们使用 Weil 的围道论证 \cite{Weil}，\cite[第~13--16~节]{Weil2}。
+关于 Dedekind zeta 函数的 Riemann 假设下的 Frobenius 相关量，
+参见 \cite[原版 ART~4，命题~4.1.1]{Nelson}。
+这里我们保留了分歧项，而且尚不知道除子的位置。沿一个矩形的边界逆时针对 $H_\rho\Lambda_\rho'/\Lambda_\rho$ 积分，
+矩形的两条竖边的实部分别为 $-1$ 和 $2$，
+并将积分除以 $2\pi i$。选取分别趋于 $+\infty$ 和 $-\infty$ 的高度，
+使每个这样的高度与所选表达式中的所有 Hecke 零点的纵坐标都相距 $\gg_K1/\log(2+|T|)$。
+由引理~\ref{lem:boundary} 中抵消之前的估计可知，
+在每个离原点充分远的单位区间内，去掉各个纵坐标附近的短区间后，
+都可以作这样的选择。在水平边上，对每个消去极点后的因子，
+从其对数导数的 Hadamard 展开中减去该对数导数在 $2+iT$ 处的值。
+对于这一差，求和所得的贡献为 $O_K(\log^2(2+|T|))$，
+这里求和的范围是 $|\gamma-T|\le1$。
+其余各项分别为 $O((T-\gamma)^{-2})$，
+共贡献 $O_K(\log(2+|T|))$。因此水平边上的积分趋于零。
+
+平凡型在两个端点处的留数分别为 $-H_{\one}(0)=-m_-m_+$ 和 $-H_{\one}(1)=-m_+m_-$。
+把它们移至围道积分所在的一边，除以二后就得到式~\eqref{ef} 的首项。
+用式~\eqref{fe} 反射左边的积分，得到另一个右边的积分。
+对各个型求和后，后一个积分与原来的右边积分相同，因为有 $H_{\bar\rho}(1-s)=H_\rho(s)$，
+这由 $f$ 的实值性和迹在转置下的不变性得到。因此，$\W(f)-m_+m_-$ 等于直线 $\Re s=2$ 上各积分之和。
+
+分离出 $Y'_\rho/Y_\rho$，并在这条直线上展开 $L'_\rho/L_\rho$。
+这一展开与 $H_\rho$ 相乘后可绝对积分。将完备化项以及各个素数幂项逐一移至 $\Re s=1/2$，
+其间不越过任何极点。共轭将 $(\rho,y)$ 和 $(\bar\rho,-y)$ 对应的完备化项配成对，
+因此在这里可将其中的乘子换成其实部。
+
+设 $w=k\log p$，则 $f(x+w,hg)$ 在临界线上的变换为 $e^{-iyw}F_\rho(s_y)\rho(h)$。
+对 $I_v$ 取平均给出到 $V_\rho^{I_v}$ 上的投影。
+再对各素位取平均，由 Schur 引理得到一个标量算子，
+取迹得
+\[
+   \EE_{p,k}\rho(h)=
+   \frac{\tr(\rho(h_v)^k\mid V_\rho^{I_v})}{d_\rho}\Id .
+\]
+应用 Plancherel 公式时，将平移后的函数放在 $\tr(AB^*)$ 的第一个位置。
+在有限群的 Plancherel 公式中，权为 $d_\rho$。
+事实上，展开两个矩阵即得概率 Haar 测度下的反演核 $\sum_\rho d_\rho\tr\rho(g^{-1}g')=d\one_{\{g=g'\}}$，
+见 \cite[第~6.2~节，命题~11]{Serre}。
+这个权与上式的分母抵消。现在应用通常的 Fourier 变换的 Plancherel 公式，
+得到
+\begin{align*}
+ &\int_{\R\times G} \EE_{p,k} f(x+w,hg)\, f(x,g)\,dx\,dg\\
+ &\hspace{2em}=
+ \sum_\rho \tr\!\left(\rho(h_v)^k\mid V_\rho^{I_v}\right)
+       \int_\R e^{-iyw} H_\rho(s_y)\,\frac{dy}{2\pi}.
+\end{align*}
+右端的迹乘以 $\log p$，就是 $p^{-ks}$ 这一项在 $-L'_\rho/L_\rho$ 中的系数，
+不取共轭。由此得到式~\eqref{ef} 的末项。
+由紧支集性，只有有限多个相关量非零，故这一计算只在起初的直线上使用了 Euler 展开。
+\end{proof}
+
+\subsection{Heilbronn 特征标}
+
+在第~\ref{sec:location} 节中，
+我们需要考察带符号的阶 $n_\rho(s)$，其中 $s$ 固定而 $\rho$ 变化。
+由于 $Y_\rho$ 在开带域内正则且不消失，这些阶正是下述虚特征标的系数。
+
+\begin{definition}[Heilbronn 特征标]\label{def:heilbronn}
+设 $0<\Re s<1$。扩张 $K/\Q$ 在 $s$ 处的 \emph{Heilbronn 特征标}为
+\[
+   \Theta_s=\sum_{\rho\in\widehat G}
+             \big(\ord_s L_\Q(\cdot,\rho)\big)\chi_\rho ,
+\]
+其中极点的阶为负。
+\end{definition}
+
+Heilbronn~\cite[第~2~节，第~871--872~页]{Heilbronn} 在研究实单零点时引入了这个虚特征标。
+其一般形式见 \cite[预印本，式 (2.4)]{Booker}。
+
+我们对 Stark 关于单零点的论证~\cite[定理~3 的证明，
+式 (20)--(21)，第~144--145~页]{Stark} 稍作改动。
+对于循环子群 $H$ 和一次特征标 $\lambda$，
+由 Frobenius 互反律及诱导可得
+\[
+ \langle\Theta_s|_H,\lambda\rangle_H
+ =\ord_s L_{K^H}(\cdot,\lambda)\ge0 .
+\]
+事实上，右端的 Hecke 函数在带域内全纯。因此，
+该限制是一个真正的特征标。取 $H=\langle h\rangle$ 即得 $|\Theta_s(h)|\le\Theta_s(1)=\ord_s\zeta_K$。
+平方并对 $h$ 取平均，利用特征标的正交性，得到下述估计。
+该估计归于 Foote 和 Murty~\cite{FM}，
+见 \cite[预印本，式 (2.6)]{Booker}。
+\[
+ \sum_{\rho\in\widehat G}\big(\ord_s L_\Q(\cdot,\rho)\big)^2
+                      \le (\ord_s\zeta_K)^2 .
+\]
+在 $\zeta_K$ 的零点以外，所有的阶均为零。在重零点处，这个界可能仍不足以确定符号。定理~\ref{main} 则在所有情形下都给出非负的阶。
+
+\section{区间的算术不等式}\label{sec:arithmetic}
+
+在式~\eqref{ef} 中，素数和前带有负号。
+我们需要用极点项给出其中不分歧部分的上界。我们先用文献 \cite[第~3.6.11~节]{H} 中进行算术比较时所用的坐标写出这两个量。
+
+\subsection{素数幂处的重叠}
+
+\begin{definition}[带标记的轮廓函数]\label{def:profile}
+一个\emph{带标记的轮廓函数}由一个有界变差的实函数 $D$ （其支集是 $(0,\infty)$ 的紧子集）与一个标记 $g_0\in G$ 组成。
+它给出检验函数 $e^{-x/2}D(e^x)\one_{\{g=g_0\}}$，
+其定义域为 $\R\times G$。我们采用 Mellin 变换
+\[
+ M_D(s)=\int_0^\infty D(u)u^{-s}\frac{du}{u},\qquad
+ \ell_D=M_D(0),\qquad \mu_D=M_D(1).
+\]
+\end{definition}
+
+作代换 $u=e^x$ 即得
+\[
+ m_+=\ell_D/d,\qquad m_-=\mu_D/d,\qquad
+ F_\rho(s)=d^{-1}M_D(1-s)\rho(g_0)^{-1}.
+\]
+ Alp\"oge 及其合作者 \cite[原版 ART~2，
+定义~2.1.1 与定理~2.3.1]{Nelson} 对标记求和时取权为一。
+改用 $G$ 上的概率测度后，每个质量都要除以 $d$，
+不分歧素数对应的型也要除以 $d$。对于一个序列 $(D_i,g_i)$，
+记 $\ell_i=\ell_{D_i}$，$\mu_i=\mu_{D_i}$。
+
+\begin{definition}[成对贡献]\label{def:pair}
+对 $j<i$，如下定义\emph{极点项} $P_{ji}$ 和\emph{不分歧重叠量} $C_{ji}$，即
+\begin{align}
+ P_{ji}&=\ell_j\mu_i+\ell_i\mu_j,\notag\\
+ C_{ji}&=\sum_{\substack{p\ \text{ 在 } K \text{ 中不分歧}\\ k\ge1}}
+  (\log p)\,\EE_{p,k}\one_{\{g_i=hg_j\}}
+  \int_0^\infty D_j(u)D_i(p^ku)\frac{du}{p^ku^2}
+       \qquad (j<i).\label{coll}
+\end{align}
+\end{definition}
+
+假设支撑各轮廓函数的区间互不相交，且从左至右排列。
+于是，正向平移 $k\log p$ 只能将第 $j$ 个区间内的点移向右边。
+两个因子 $e^{-x/2}$ 和 $e^{-(x+k\log p)/2}$ 连同 $p^{-k/2}\,dx$ 给出 $du/(p^ku^2)$。
+因此，这一对区间对极点项和不分歧项的合计贡献为 $P_{ji}/d^2-C_{ji}/d$，
+见式~\eqref{ef}。
+
+\begin{example}[二次域中的分解]\label{ex:split}
+设 $K$ 是二次域，取区间 $(1,3/2)$ 和 $(3,9/2)$ 的示性函数作为轮廓函数，
+标记分别为 $1$ 和 $g$。假设 $3$ 不分歧。
+它的 $k=1$ 项在式~\eqref{coll} 中为零，
+除非 $g$ 是 $3$ 处的 Frobenius 元，
+此时该项为
+\[
+     (\log 3)\int_1^{3/2}\frac{du}{3u^2}=\frac{\log 3}{9}.
+\]
+因此，根据重叠记录在哪个标记下，我们就知道 $3$ 是否分裂。标量部分的计算与文献 \cite[例~3.134，第~268~页]{H} 中的相同。
+\end{example}
+
+\subsection{Weil 型的一个下界}
+
+我们所需的算术结果是文献 \cite[第~269--271~页]{H} 的推论，叙述如下。在正性的证明中，区间数将不断增加，因此隐含常数保持不变至关重要。
+
+\begin{prop}[彼此分离的区间]\label{arith}
+存在一个固定的函数 $D_0$，它是某个区间的示性函数的正常数倍，
+该区间的右、左端点之比小于 $2$，标记为 $g_0=1$。
+设 $t_1<\cdots<t_N$ 为任意有限实数序列，
+其中 $t_1$ 充分大，且 $t_{i+1}-t_i\ge3$。
+对每个 $i=1,\ldots,N$，选取二的幂 $m_i$，
+并作如下记号和要求
+\[
+ b_i=m_i e^{-t_i/2},\qquad
+       t_i^3\le m_i\le 2e^{t_i/2}.
+\]
+可以选取 $0<\theta_i<e^{-5t_i}$，使其仅依赖于 $(t_i,m_i)$，并使得令
+\[
+       D_i(u)=m_i\one_{(1-\theta_i,\,3/2+\theta_i)}(e^{-t_i}u),
+\]
+后，对移动区间的标记 $g_i$ 的每一种赋值，都有
+\begin{equation}\label{arithbound}
+ \sum_{0\le j<i} (P_{ji}/d-C_{ji})
+                  \ge -C\left(1+\sum_{i\ge1}t_i b_i^2\right).
+\end{equation}
+常数 $C$ 和起始阈值仅依赖于 $K$、一组固定的整基以及 $D_0$ 的选取。它们与序列的长度和所有移动区间的标记无关。
+\end{prop}
+
+我们先推出本文后续所用的界，再证明命题~\ref{arith}（见第~\ref{sub:uniformity} 节）。
+
+\begin{cor}[区间检验]\label{bands}
+对于函数
+\[
+       f(x,g)=e^{-x/2}\sum_{i\ge0} D_i(e^x)\one_{\{g=g_i\}}
+\]
+在命题~\ref{arith} 的条件下，有
+\begin{equation}\label{boundW}
+                   \W(f)\ge -C'\left(1+\sum_{i>0}t_i b_i^2\right).
+\end{equation}
+只有一个移动区间时，可以将 $\theta_1$ 换成零。
+\end{cor}
+
+\begin{proof}
+在式~\eqref{ef} 中，$m_+m_-$ 的交叉项为 $P_{ji}/d^2$。
+其对角项非负。不分歧素数的贡献为 $-C_{ji}/d$，
+由于每个区间的端点之比都小于 $2$，故没有对角项。
+由 Cauchy–Schwarz 不等式和几何级数求和可知，
+分歧项为 $O_K(\norm{f}_2^2)$。
+由连续性和 Stirling 公式可知，完备化乘子的实部有下界。
+利用 Plancherel 公式可知，它们的负贡献也为 $O_K(\norm{f}_2^2)$。
+由支集不交可得 $\norm{f}_2^2=d^{-1}\sum_i m_i\mu_i\ll 1+\sum_{i>0} b_i^2$，
+其中 $m_0$ 表示 $D_0$ 在相应区间上的固定值。
+因此将式~\eqref{arithbound} 除以 $d$ 即得式~\eqref{boundW}。
+
+只有一个移动区间时，\emph{在算术不等式中}将它缩小。
+这只可能使 $C_{01}$ 减小，代价为 $O_{D_0}(m_1\theta_1)$，
+由极点项 $P_{01}$ 承担。于是前面的论证可原样应用。
+对于很长的序列，我们保留扩大后的区间。如果缩小靠前的一个区间，
+由此引起的 $\mu_j$ 的微小变化在 $P_{ji}$ 中可能要乘以任意大的 $\ell_i$。
+\end{proof}
+
+\subsection{关于区间个数的一致性}\label{sub:uniformity}
+
+下面证明命题~\ref{arith}。文献 \cite[第~3.6.11~节，第~271~页]{H} 中对各分支取平均之前的那个陈列公式，用我们的记号写为
+\[
+  0\le X_0+\sum_{0\le j<i}(P_{ji}/d-C_{ji})
+         +O\Big(\sum_{i>0} t_i b_i^2+e^{-t_1/3}\Big).
+\]
+各分支就是标记 $g_i$，而 $X_0$ 是固定区间的一个超额高度。
+我们将说明如何选取，才能使 $X_0$ 的上界与辅助盒子的大小无关。
+我们还给出导出上式的各项估计，以便检查取平均之前的一致性。
+我们只使用这一比较的算术部分。把平均后的和写成对 Dedekind zeta 函数的零点求和，
+是在这部分之后才进行的。
+
+\paragraph{比较中用到的量} 重叠量 $(\log 3)/9$（见例~\ref{ex:split}）说明了我们必须恢复的局部量是什么。
+在不分歧素数 $p$ 处，考察代数整数之差的投影在 $u$ 和 $p^ku$ 处的同一个分量。
+若标记在 Frobenius 元的 $k$ 次幂作用下相符，
+则该分量满足一个整除条件。对所得赋值长度作积分，恰好给出测度 $(\log p)\,du/(p^ku^2)$，
+即式~\eqref{coll} 中的测度。
+
+我们依次观测代数整数元组的差 $x_0-x_i$，
+顺序按 $i$ 递增。局部整除性给出 $x_0$ 中剩余熵的一个上界，
+而计算这些差所揭示的信息量则给出一个下界。在第 $i$ 步，
+我们对整个向量只应用一次局部数位估计。对先前与该轨道相交的所有区间，
+赋值长度要相加。然而，不论这样的区间有多少个，数位的熵若有亏损，
+在这个素数处都只扣除一次。
+
+我们回顾~\cite[第~3.4.1~节]{H} 中的构造。
+在欧氏基空间中固定一条定向水平轴及其单位向量。辅助坐标取值于三脚架，
+每个三脚架由在零点接合的三条射线组成。一个\emph{公寓}按如下方式得到。
+在有限多个三脚架中各选两条射线，将每个三脚架中所选的两条射线取并，
+再将这些并集与基空间作乘积，其余坐标为零~\cite[定义~3.1]{H}。
+
+\begin{definition}[构型与传感器]\label{def:config-sensors}
+设 $\ell$ 遍历有限非空字母表 $A$。一个\emph{构型}在有限多个点处记录 $\ell$ 的若干函数。
+这些记录合起来必须能够区分各个字母。若 $r_x$ 是在 $x$ 处记录的元组，
+则相应张量为
+\[
+                  \sum_{\ell\in A}\bigotimes_x e_{r_x(\ell)} .
+\]
+我们称以 $x$ 为指标的因子为\emph{腿}。
+
+假设基空间中的点 $o_q$ 处的记录确定了函数 $z_q\colon A\to\mathcal O_K$。
+以此为读数的\emph{传感器}具有基空间中的单位方向 $e_q$、端点 $0<a_q<b_q$ 和大小 $s_q\ge0$。
+我们保留 $o_q$ 处的记录。当 $s_q>0$ 时，
+将每一项与矩阵
+\[
+             \big([w^j](z_q(\ell)+w)^i\big)_{i,j\ge0},
+\]
+作张量积，把 $i$ 置于 $o_q+s_qe_q$，
+把 $j$ 置于 $o_q-s_qe_q$。当 $s_q=0$ 时，
+省去该矩阵 \cite[定义~3.7--3.8]{H}。
+\end{definition}
+
+\begin{definition}[压力]\label{def:pressure}
+固定嵌入 $K\hookrightarrow\C_p$，
+使之诱导出各素位 $v\mid p$。在整体上使用一个几何张量泛函 $L$。
+在 $v\mid p$ 处，令 $L$ 取自尺度为 $1/t$ 的族，
+见~\cite[定理~3.5]{H}。对于每一对 $v,t$，
+所用的族和该族上的平均（一个质量为一的正线性泛函）对所有张量都固定不变。
+
+固定有限多个传感器，取 $N\ge1$ 个独立副本。
+对每个传感器给定整数总和 $I_q,J_q$，即 $i,j$ 在所有副本上的总和。
+保留给出这些总和的所有指标序列，所得的块记为 $T_{N,I,J}$。
+对每个整数 $t\ge1$，\emph{原始压力}为
+\[
+ \sup_{N,I,J}\frac1N\left(
+ L(T_{N,I,J})-\sum_q\frac{s_q}t(a_q I_q+b_q J_q)\right).
+\]
+我们取 $0\le J_q\le I_q$，大小为零时两者均为零。
+对零块有 $L(0)=-\infty$。与~\cite[定义~3.9]{H} 中一样，
+减去使用相同传感器时各个孤立零读数的原始压力。关于次数块、压力和传感器较早的应用，
+参见 \cite[第~7.1、7.5、11.1--11.2 与~12.1~节]{ERH}。
+在 $v,t$ 处，先对每个 $L$ 分别求出各个上确界，
+再用对所有张量都相同的泛函对差取平均。在 $t\to\infty$ 时统一取一次超滤极限，
+就得到整体压力 $C$ 和局部压力 $C_v$。
+\end{definition}
+
+根据直和法则~\cite[定理~3.5(2)]{H}，
+每个这样的泛函的值都是 $u\log M$，这里取的是 $M\times M$ 单位矩阵，
+且其两条腿相距 $u$。
+
+\Needspace{10\baselineskip}
+\begin{example}[零读数]\label{ex:pressure}
+一个大小为 $s>0$ 且读数为零的孤立传感器给出单位矩阵~\cite[例~3.10]{H}，
+所以当 $I>J$ 时得到零块。若在两个副本中取 $I=J=D$，
+则对角线的大小为 $D+1$，每一对 $(i,D-i)$ 对应一个元素。
+两条腿相距 $2s$，所以每个副本的得分为
+\[
+                  s\log(D+1)-\frac{s(a+b)}{2t}D .
+\]
+若没有次数惩罚项，即便是这个上确界也会是无穷大。
+
+在 $N$ 个副本中，对角线的大小为 $\binom{D+N-1}{N-1}$。
+令 $u=\exp(-(a+b)/(2t))$。得分等于 $2s/N$ 乘以 $\binom{D+N-1}{N-1}u^D$ 的对数。
+在取对数之前对 $D$ 求和得到 $(1-u)^{-N}$，
+从而得到上界 $2s\log(1/(1-u))$。
+取 $D/N\to u/(1-u)$，由 Stirling 公式可知极限就是这个上界。
+这就是我们要减去的原始压力。
+\end{example}
+
+\begin{definition}[熵与超额高度]\label{def:excess}
+一个\emph{状态}包含一个构型、若干传感器和一个由非负尺度组成的有限有序序列。
+各位置在固定的公寓内随这些尺度线性变化。每个传感器都以某个尺度为其大小。
+其方向、端点以及确定其读数的腿都是固定的，字母表与所记录的函数也都固定不变。
+
+要\emph{剥去}余下的第一个尺度 $s$，就将每个整体或局部压力 $P=C,C_v$ 替换为
+\[
+             \lim_{s\to\infty}\big(P(s,u,x)-C(s,0,0)\big).
+\]
+这里 $u$ 表示后续尺度，$x$ 表示用来检验某条腿的任意固定位移。
+即使在局部情形下，减去的也是整体项。剥去全部尺度之后，
+在 $x=0$ 处所得的两个常数分别为 $0$ 和 $-D_v$，
+其中局部亏损为 $D_v$，见 \cite[定义~3.16--3.18]{H}。
+将一个符号向前复制一个固定单位时，剥去各尺度后的整体压力的增量称为这个符号的\emph{熵}。
+对于元组 $x_i$，称基空间中承载它的指定的腿为它的\emph{端口}，
+记 $e_i,h_i$ 分别为其熵与高度各自除以元组长度所得的值。
+高度的计算规则见定义~\ref{def:budget}。
+对于轮廓函数 $D_i$，平均每个分量的\emph{超额高度}为
+\[
+                         X_i=h_i-\mu_i e_i/d .
+\]
+\end{definition}
+\Needspace{6\baselineskip}
+\begin{definition}[持有符号、就绪端口与数据包]\label{def:packet}
+如果对尺度的每一种选择，某点处的普通记录都能确定标记的某个函数，
+就称该点\emph{持有}这个函数。若一个端口没有锚定任何传感器，
+剥去各尺度后的整体压力随其水平位移线性变化，且轴上严格位于它后方的某一个点也持有它的符号，
+就称这个端口\emph{就绪}。位移的符号由第一个非零系数决定。
+该点处的记录称为一个\emph{见证}。\emph{数据包}是具有就绪端口的状态，
+该端口的符号恰为一个非空元组，其各项都是某个基盒子中的代数整数 \cite[定义~3.21 与~3.111--3.112]{H}。
+\end{definition}
+
+\begin{definition}[分支标签]\label{def:tag}
+固定 $D_i=m_i\one_{J_i}$，其重数为 $m_i\ge1$，
+再固定 $g_i\in G$ 及开区间 $U$，该开区间的闭包严格包含在带 $J_i$ 的内部。
+在 $v\mid p$ 处，端口所持有的函数映入一个定义在 $\C_p$ 上的 Banach 代数，
+其单位球为 $A^+$。投影 $e_U$ 保留水平频率属于 $U$ 的部分，
+也就是动量与该单位向量的配对落在 $U$ 中的部分。
+投影的复合对应于取交，细分时则满足可加性 \cite[第~3.4.9.1~节]{H}。
+置 $\mathcal W=W(\varprojlim_{\rm Frob} A^+/p)$，$\mathcal W_K=\mathcal W\otimes_\Z\mathcal O_K$。
+对于所持有的取值于 $\mathcal O_K$ 的函数 $x$，
+将其各纤维的示性函数提升为 Witt 幂等元，得到 $W(x)\in\mathcal W_K$。
+提升后的投影仍记为 $e_U$，它满足 $\theta_j e_U=e_{p^jU}\theta_j$，
+这对每个 $j\in\Z$ 都成立，其中 $\theta_j=\theta\varphi^j$，
+而 $\varphi$ 是 Witt Frobenius。
+这些求值映射在 $\mathcal W$ 上联合单射。
+将 $e_U$ 逐系数扩张到 $\mathcal W_K$。\emph{标签} $(D_i,g_i)$（见~\cite[定义~3.66--3.67 与~3.125--3.126]{H}）要求 $e_U W(x)$ 属于下述映射的核的 $m_i$ 次幂（该核为主理想），
+\[
+ \mathcal W_K\longrightarrow A^+,\qquad
+ X\otimes c\longmapsto\theta(X)\,\iota_v(g_i c)
+\]
+对每个分量 $x$、每个这样的 $U$ 和每个有限素位 $v$ 都有此要求。
+这里 $\iota_v:K\hookrightarrow\C_p$ 是固定的，$\theta$ 是~\cite[第~3.4.9.2~节]{H} 中的 Witt 求值映射。
+关于核为主理想这一性质（也包括分歧素位处的情形），
+参见~\cite[第~3.4.16~节]{H}。
+\end{definition}
+
+因此，若 Witt 投影为零，就满足该带上的每一个阶数条件。对于已经揭示出其值的差，我们将利用这一点。
+
+对齐的独立端口的熵具有可加性。设承载 $X$ 的端口已就绪。
+沿一个新尺度向前复制函数 $f(X)$。所得副本就绪，
+其熵为 $e(f(X))$。原端口仍就绪。固定副本后，
+原端口的熵现在为 $e(X)-e(f(X))$。特别地，
+揭示出 $X$ 的全部信息后，原端口的熵就为零。当接续的端口能够确定原来的符号，
+并沿轴向前移动或保持原位时，标签得以保留~\cite[第~3.4.26--3.4.27~节]{H}。
+
+\begin{definition}[操作与可行高度]\label{def:budget}
+在一次\emph{操作}中，我们保持各独立输入内部的尺度顺序，
+将这些尺度交错排列，并在末尾附加新的尺度。我们平移各输入，
+添加记录其端口符号的函数的腿，同时保留所有原有的腿。
+输入端口和新腿的位置必须只依赖于新尺度，且为这些尺度的线性函数。
+我们可以在基空间的新腿上添加传感器，用新的尺度表示其大小。
+每条新添的基空间中的腿都可用作输出端口。
+
+\Needspace{13\baselineskip}
+每次引入传感器时，为它固定 $\beta>0$。令 $w(z)$ 为 $\log\max_{\ell\in A}|\sigma z(\ell)|$ 在全部 $d$ 个嵌入 $\sigma$ 上的阿基米德平均值，
+约定 $w(0)=0$。剥去传感器的大小尺度时，取整体扣除项中该尺度的系数。
+记 $\alpha$ 为此系数在 $\epsilon=0$ 处的右导数，
+这里将 $(a,b)$ 变为 $(a-\epsilon,b+\epsilon)$。
+其余所有端点都保持固定，即使传感器共用该尺度也如此。
+记 $n_v=[K_v:\Q_p]/d$，其中 $v\mid p$。
+这次操作的\emph{支出}为
+\[
+ \sum_{\text{新传感器}}\left(\alpha(w(z)+\beta)+\frac{e^{-\beta}}a\right)
+ -\sum_{v\ \text{有限}} n_v
+     \left(D_v^{\mathrm{out}}-\sum_{\text{输入}}D_v\right)
+\]
+见~\cite[定义~3.19 与第~3.4.18.1~节]{H}。
+再加上各输入的高度，就得到\emph{预算}。\emph{可行高度}是以状态和一条指定的基空间中的腿为变元的非负函数，
+它使每个预算都非负。
+\end{definition}
+
+我们使用两个推论。按逐点序选取一个极小的可行高度。
+于是任一输出的高度都不超过预算~\cite[第~3.4.18.2 与~3.4.19~节]{H}。
+若在下文的终端额度约束下取极小元，对任一非终端输出也能得到同样的界。
+为得到下界，设输出符号恰为一个代数整数元组，各分量在若干互不相交、总质量为 $\mu$ 的带上都具有相同的阶和分支。
+则对每个可行高度，该输出的高度都至少为 $\mu/d$ 乘以元组的熵 \cite[第~3.4.18.4~节]{H}。
+
+\paragraph{共同的高度} 固定 $K$、各嵌入以及轴。
+整体和局部数据要一起选取。在文献 \cite[第~3.2.2.1~节，
+第~143--144~页]{H} 中，包络界适用于\emph{乘积}。
+非零整张量上的降幅非负。若能将有限多个加权降幅的期望与其上界严格分离，
+就可得到非负权，经逼近和缩放后可使权为整数。在带有这些重数的乘积上作局部极大化，
+由于取值和对数范数都具有可加性，就会与分离性矛盾。
+由紧致性，对每个素位和尺度，都能选出一个适用于全部检验的分布。
+在 $p$ 之上，以 $v$ 为条件，它的概率为 $n_v$，
+见 \cite[第~3.3.8~节]{H}。压力和此后逐次取的所有极限都使用正整数集上的同一个非主超滤。
+我们可以要求对每个正整数，它的倍数所成的集合都属于此超滤，
+因为任一有限列正整数都有任意大的公倍数 \cite[定理~3.5，
+定义~3.9 与~3.22，第~124~页及第~3.6.7 与~3.6.17~节]{H}。
+先选定这些数据，再选择盒子。可数多个三脚架中，每次构造只用到有限多个。
+在命题~\ref{arith} 中，每个 $m_i$ 都是二的幂，
+所以用来计算三线性形式的七个三脚架中，取一个就足以应用幂引理 \cite[第~3.6.7~节第~4~项]{H}。
+
+为构造数据包，我们还需要其他预算不等式。对于某些输入，
+用一项费用代替输入高度。这项费用取决于这些输入的各比特的某些特殊副本的熵，
+这些副本称为\emph{终端}。我们用 $h^{\rm cert}$ 表示记为 $h_0$ 的那个高度，
+见 \cite[第~3.5.2~节]{H}。它满足通常的预算不等式，
+也满足指定的终端额度的每个有限序列所对应的预算不等式。
+
+我们明确给出对 $h^{\rm cert}$ 作舍入论证时所用的支集 \cite[定义~3.87(1) 与第~3.4.25~节，
+第~212~页]{H}。在两侧分别作一次三角换基，
+再施加修正。两者的对角元都为一。在保留的次数块内，
+若两个多重次数可通过增加次数或把次数移到同侧严格更大的端点上而彼此关联，
+就允许这一对多重次数出现。这个关系具有传递性。因此，
+即使原矩阵在某个位置为零，该处也可能需要一个修正项。
+按以端点为权的次数的正增量 $\Delta$ 递增的顺序，
+将复合矩阵的相应元素舍入到 $2^{-j}\mathcal O_K$，
+其中 $2^j\le e^{s\Delta}<2^{j+1}$，
+而 $s$ 是传感器的尺度。新修正项以系数一出现，
+由格点舍入可知其大小为 $O_K(e^{-s\Delta})$。
+增量沿路径相加，故由有限几何级数可知，舍入后复合矩阵的逆也满足同样的分母界。
+因此，在任一方向上，至多为 $s\Delta/t$ 的局部代价都能由得分的变化抵消。
+这里我们在换基之后允许所有非负总次数。
+
+在 $h^{\rm cert}$ 以下取一个在全部不等式约束下极小的高度 \cite[第~3.6.17~节]{H}。
+一旦构造好数据包，就撤去终端额度，并在该高度以下取一个通常意义下的极小可行高度~\cite[第~267~页]{H}。
+每个预算只用到有限多个输入。给定任意正误差，递降链中总有同一个元素，
+能在这一误差内同时逼近这些输入的所有下确界。令误差趋于零，
+便知逐点下确界是可行的。这一步只可能使各 $h_i$ 减小，
+因而也只可能使各 $X_i$ 减小。熵和标签均保持不变。
+
+\paragraph{区间和盒子的选取} 固定 $\mathcal O_K$ 的一组整基，
+并应用文献 \cite[引理~3.130，第~264~页]{H} 中的结果。
+其中的参数 $a$ 为 $e^{t_i}/m_i$，
+对 $m_i$ 的上下界要求恰与命题~\ref{arith} 相同。
+当 $t_i$ 很大时，扩大后的区间在缩放前的端点位于 $1/2$ 和 $6$ 之间，
+对数长度小于 $0.62$。该引理给出一个 $\theta_i$，
+使得对\emph{每一个}正整数边长 $e^{W_i}$，
+相应的基盒子在恒等分支上都有一个数据包满足
+\begin{equation}\label{ent}
+             e_i\ge dW_i-\ell_i-e^{-t_i},\qquad
+             X_i\le C_K m_i t_i/a=C_K t_i b_i^2 .
+\end{equation}
+首先取固定的充分大的 $t_0$ 和一个容许的 $m_0$ 来应用这一结果，
+例如取不小于 $t_0^3$ 的最小的二的幂。这样就固定了 $D_0$，
+并有 $\mu_0>0$，且得到了 $X_0$ 的一个与 $W_0$ 无关的上界。
+边长为 $e^{W_0}$ 的基盒子可放进对数边长为 $W_0+O_{K}(1)$ 的阿基米德盒子中。
+因此，$e_0\ge dW_0-O_{K,D_0}(1)$ 也给出了~\cite[第~267~页]{H} 在采用阿基米德盒子约定时所需的熵假设。
+全文中的常数都可以依赖于所选的基。
+
+当 $t_1$ 比 $t_0$ 大得足够多时，至少为三的间隔使各区间两两不交。
+每个区间的端点之比都小于 $2$。在赋予任何移动标记之前，
+按该引理选取 $\theta_i$，对每个移动参数对 $(t_i,m_i)$ 都这样做。
+对 $x_i$ 重新编码时，施加 $g_i^{-1}$ 的作用，
+并采用共轭基。这样，使用嵌入 $\iota_v\circ g_i$ 求值，
+所得结果就与原先使用 $\iota_v$ 求值相同，
+对每个素位 $v$ 都是如此。这样便将核及其所有次幂一并转移过去。
+状态仅重新标记而未作其他改变，故式~\eqref{ent} 仍然成立 \cite[第~3.4.9.2、3.6.11 与~3.6.17~节]{H}。
+
+对于一个固定的非空序列，令 $S_i$ 由满足下述条件的不分歧素数 $p$ 组成。
+要求用 $p$ 的某个正整数次幂放大先前的某个区间后，
+所得区间与第 $i$ 个区间重叠。因此 $p\ll_{D_0}e^{t_i}$。
+我们将在每个坐标上使用 $k_i$ 个数位，对每个这样的 $p$ 都如此，
+其中
+\[
+       k_i=m_i\sum_{j<i}m_j,\qquad M_i=\prod_{p\in S_i}p^{k_i}.
+\]
+取整数 $e^W\ge\max_{i>0}M_i$，
+约定空积为一。选取数据包，使 $W_0=W$，并使 $e^{W_i}=\lceil e^{W+2t_i}\rceil$ 对 $i>0$ 成立。
+若序列为空，断言显然成立。
+
+\paragraph{观测各个差} 各数据包的元组长度 $n_i$ 可能不同。
+取公倍数 $n$，使用 $n/n_i$ 个独立副本来表示第 $i$ 个数据包，
+全都置于同一压力系统中，并使用同一个高度。由文献~\cite{H} 的引理 3.130 可得所有这些输入的就绪端口。
+交错排列它们的尺度，保持各自的内部顺序不变。将各端口在零点对齐，
+保留全部原有记录，并在一个新尺度上向前复制联合元组，
+将副本作为新的端口符号~\cite[第~3.4.26~节]{H}。
+原有记录仍能区分乘积字母表中的各个字母。联合元组只需能确定各次观测。
+零点处的记录在副本的严格后方持有该符号，并见证该副本已就绪~\cite[第~3.4.26.1~节]{H}。
+各熵相加。我们将熵、高度和局部增量都除以 $n$~\cite[第~3.6.8~节]{H}。
+
+在承载联合副本的端口处，观测 $x_0-x_i$，
+其顺序按 $i>0$ 递增。依次取每个 $p\in S_i$，
+对各坐标揭示其前 $k_i$ 位。这里共有 $nd$ 个整坐标，
+它们来自差 $x_0-x_i$，基与表示 $x_i$ 时相同。
+揭示时先按深度排序，再在每一深度内按坐标排序。随后揭示完整的差。
+最后揭示 $x_0$ 本身。这些都是有限联合字母表上的函数。
+素数、基及数位的个数都在读取任何符号之前确定。
+
+每次揭示都是在一个新尺度上将指定的函数向前复制。我们在同一端口继续操作，
+该端口仍记录整个元组。由于位移为零，且原有符号仍由该端口确定，
+因此这样继续操作会保留先前的标签。
+
+为计算复制 $f(X)$ 后的熵，考虑两条腿。对于当前符号 $X$，当保留的腿和副本的位移分别为 $u,v$ 时，响应为
+\[
+             u e(X)+(v-u)e(f(X)).
+\]
+共同移动时斜率为 $e(X)$，仅移动副本时斜率为 $e(f(X))$~\cite[第~3.4.27~节]{H}。
+取 $v=0$，得到保留的腿处的响应 $u(e(X)-e(f(X)))$。
+刚揭示的函数的剩余熵为零，因为在端口与新副本之间沿单位距离作一次复制无需代价。
+差 $x_0-x_i$ 一经揭示，就由严格位于前方的点持有。
+因此，在保留的端口处，它在每个有界正频带上的投影都为零。
+这个结论对每个鬼分量都成立，因为按 $p^j$ 缩放后，
+这类频带仍属于同一类。于是，在 Witt 环中投影也为零，
+而且这一性质在后续各次揭示中保持不变 \cite[第~3.4.26--3.4.27~节]{H}。
+用 $x_{ij}$ 表示第 $j$ 个分量，它所属的元组为 $x_i$。
+在共同字母表上，提升后的示性函数对互不相交的纤维具有可加性。
+因此，若子区间 $U$ 严格位于第 $i$ 个带的内部，
+则对每个这样的子区间都有
+\[
+         e_U W(x_{0j})-e_U W(x_{ij})=e_U W(x_{0j}-x_{ij})=0 .
+\]
+这样就把指定的核的幂所给出的条件转移到了 $x_0$ 的每个分量上，同时还保留了它先前的全部标签。
+
+记 $r_i$ 为第 $i$ 步中揭示的各熵之和，
+包括这一步所揭示的数位的熵，记 $r_*$ 为最后一次复制 $x_0$ 所得副本的熵。
+各个差与 $x_0$ 确定了每个输入元组。现在各输入元组的剩余熵均为零，
+故由次可加性，保留的元组的剩余熵也为零。因此
+\begin{equation}\label{eq:split}
+             r_*+\sum_{i>0}r_i=\sum_{i\ge0} e_i .
+\end{equation}
+
+\paragraph{最后一个副本的高度} 先用全部输入尺度，
+保持它们各自的内部顺序，再按构造次序附加各个新尺度。
+零点处的记录既是保留的端口的见证，也是随后每个副本的见证，
+因为它能确定它们的所有符号，且严格位于它们后方。每个新位置只依赖于新尺度，
+每个新符号都是输入元组的函数。因此，整个过程是对独立输入的一次操作 \cite[第~3.4.27~节]{H}。
+我们取最后\emph{新添的}那个副本作为唯一的输出，
+它恰好记录带有全部标签的 $x_0$。保留的端口无须符合输出条件。
+
+记 $h_*$ 为这最后一个副本的高度，并记 $\mu=\sum_i\mu_i$。
+对每个 $v\mid p$，令 $\Delta_v$ 为按每个分量计算的局部压力亏损相对于各输入亏损之和的增量。
+由定义~\ref{def:budget} 和 \cite[第~3.4.18.1--3.4.18.2 与~3.4.18.4~节]{H}，
+有
+\[
+   \frac{\mu}{d}r_*\le h_*
+     \le\sum_i h_i-\sum_p\sum_{v\mid p}\frac{[K_v:\Q_p]}d \Delta_v .
+\]
+下界用到了各标签对应的带互不相交，上界用到了单输出不等式。
+我们没有添加传感器，也没有指定终端，所以全部支出就是加权增量的相反数。
+从所有输入副本的亏损之和 $D_v^{(0)}$ 出发。
+若 $D_v^{(j)}$ 是第 $j$ 次添加后的亏损，
+这里把合并和各次复制都计算在内，则 $n\Delta_v=\sum_j(D_v^{(j+1)}-D_v^{(j)})$。
+各次增量均非负。我们只需要来自数位的那些增量。
+
+\paragraph{一个素数处的增量} 在第 $i$ 步，
+将每个分量所揭示的熵记为 $d k_i\log p-\delta_{i,p}$，
+这里指的是 $p$ 进数位所揭示的熵。由于每一位至多有 $p$ 种取值，
+故 $\delta_{i,p}\ge0$。置 $\delta_i=\sum_{p\in S_i}\delta_{i,p}$。
+我们把文献 \cite[第~3.4.30--3.4.31~节]{H} 的数位估计在 $v\mid p$ 处对由 $nd$ 个坐标组成的整个向量应用一次。
+合并时的见证向端口后方退去，因而信号的每个函数在 $r<-\epsilon$ 上的投影都为零，
+这对每个 $\epsilon>0$ 都成立 \cite[第~3.4.9.3~节]{H}。
+它始终是一个见证。在保留的端口处，先前已揭示的数位在有界正频带上的投影均为零。
+
+将区间 $1<r<p$ 在下述有限多个点处分割，这些点是各区间端点经 $p$ 的幂缩放后落入这一范围所得到的点。
+以 $\tau_v$ 表示算术 Frobenius 元。
+由于 $p$ 不分歧，从基坐标变换到以 $\sigma\in G$ 为指标的各分量，
+在标量 Witt 环 $R=A_{\inf}(\C_p)$ 上是可逆的。
+在分量 $\sigma$ 中，$p^a r$ 处的因子来自标记为 $\tau_v^a\sigma$ 的标签 \cite[第~3.4.9.2 与~3.4.16~节]{H}。
+因此，下方的点 $u=p^{l-k}r$ 与上方的点 $p^k u=p^l r$ 匹配，
+当且仅当 $g_i=\tau_v^k g_j$。
+
+对于指标 $a$，相应的因子为 $\xi_a=\varphi^{-a}(p-[p^\flat])$，
+其中 $\varphi$ 是 Witt Frobenius，
+而 $p^\flat$ 表示一个相容的根系，所取的是 $p$ 的各次根。
+在每个分量中，将下方的因子按重数相乘，上方的因子也同样相乘。
+互异因子模彼此均为非零因子，所以若能被各因子的相应次幂分别整除，
+就能被这些幂的乘积整除。因此，在严格位于内部的每个子带上，
+投影后的差都属于这两个乘积所生成的理想的扩张。对所有分量和元组的所有项取这些理想的直和，
+再拉回到基坐标，便得到所需的有限生成子模，其所在的模为 $R^{nd}$。
+
+\begin{definition}[赋值长度]\label{def:valuation-length}
+在 $V=R/(p)=\mathcal O_{\C_p}^{\flat}$ 上采用赋值 $v(x)=v(x^\sharp)$，
+按 $v(p)=\log p$ 将 $\C_p$ 上的赋值归一化。
+考虑理想 $J\subset I$，它们都是 $V$ 的理想。
+若 $I/J\ne0$，则其\emph{长度}为 $\inf v(J)-\inf v(I)$。
+零模的长度为零。对于各分次片均为上述形式的有限滤过，
+将各片的长度相加。子模 $M\subset E$ 的\emph{余长度}是 $E/M$ 的长度~\cite[定义~3.98 与第~3.4.31~节]{H}。
+\end{definition}
+
+空积给出单位理想。每个区间至多与轨道相交一次，故上方的指标 $l$ 至多有一个。
+在它所在的分量中，以 $N(r)$ 表示与之匹配的下方因子的个数，
+按重数计。先按上方乘积的逐个因子，再按下方乘积的逐个因子对商模作滤过。
+正则性允许我们在每一步消去相应的因子，最终每对因子留下一个商模 \cite[第~3.4.31~节]{H}。
+令 $T=\varphi^{-l}[p^\flat]$，
+则
+\[
+    (\xi_{l-k},\xi_l)=(p-T^{p^k},p-T)=(p,T),
+\]
+这是因为 $p-p^{p^k}$ 等于 $p$ 乘以一个单位。
+每个分次片都被 $p$ 零化，且赋值长度为 $p^{-l}\log p$。
+因此，按元组的每一项计算，余长度为 $N(r)m_i p^{-l}\log p$。
+如果上方的点不存在，则余长度为零。由于 $N(r)m_i\le k_i$，
+幂 $p^{k_i}$ 零化整个商模，其中包括全部 $n$ 项。
+
+模 $p$ 后，仅上方因子的乘积在每个分量中的赋值就至多为 $\alpha_{i,p}r$，其中
+\[
+             \alpha_{i,p}=2m_i e^{-t_i}\log p .
+\]
+事实上，上方因子出现时，其模 $p$ 的赋值为 $m_i p^{-l}\log p$，
+且 $p^l r>e^{t_i}/2$。因此将该模对 $p$ 约化后，
+所得的模包含赋值至少为 $\alpha_{i,p}r$ 的每一个向量，
+即使在原来的基下也是如此。令 $L_v(r)$ 为刚算出的每一项的余长度。
+全部 $nd$ 个坐标合起来的余长度为 $nL_v(r)$，
+熵亏损为 $nd k_i\log p-n(d k_i\log p-\delta_{i,p})=n\delta_{i,p}$。
+因此，这些数位带给 $D_v$ 的增量至少为
+\[
+ \int_1^p nL_v(r)\,\frac{dr}{r^2}-\alpha_{i,p}n\delta_{i,p}
+\]
+见~\cite[第~3.4.30~节]{H}。除以 $n$ 后即得
+\[
+ \text{$\Delta_v$ 中来自 $p$ 进数位的第 $i$ 步增量}
+ \ \ge\ \int_1^p L_v(r)\,\frac{dr}{r^2}-\alpha_{i,p}\delta_{i,p}.
+\]
+只有积分才对与轨道相交的下方各区间计数。我们只扣除一次亏损。
+
+对下方频率 $u=p^{l-k}r$，有
+\[
+                    p^{-l}\frac{dr}{r^2}=\frac{du}{p^ku^2}.
+\]
+除壳层端点外，每一对都恰好计数一次。当标记匹配时，
+它的贡献为式~\eqref{coll} 中的积分乘以 $\log p$。
+在 $p$ 之上的各局部次数权重之和为一，且由于 $K/\Q$ 为 Galois 扩张，
+这些权重都相等。按这些权重取平均，恰好给出该式中的 $\EE_{p,k}$。
+每个有贡献的素数都满足 $p\ll_{D_0}e^{t_i}$。
+故 $\alpha_{i,p}\ll_{D_0}(1+t_i)e^{-t_i/2}$。
+提高对 $t_1$ 的阈值要求后，就有 $\alpha_{i,p}\le\mu_0/d$，
+且此界对所有序列一致。因此，第 $i$ 步的加权增量至少为 $\sum_{j<i}C_{ji}-(\mu_0/d)\delta_i$。
+代入关于 $h_*$ 的界中，与文献 \cite[第~271~页]{H} 中一样，
+得到
+\begin{equation}\label{height}
+         \frac{\mu}{d}r_*
+       \le \sum_{i\ge0}h_i-\sum_{j<i}C_{ji}
+                                +\frac{\mu_0}{d}\sum_{i>0}\delta_i .
+\end{equation}
+
+\paragraph{熵的上界} 同一个 $\delta_i$ 也使 $r_i$ 的上界减小。
+数位所贡献的熵为 $d\log M_i-\delta_i$，
+这是 $r_i$ 中的一部分。固定这些数位后，由中国剩余定理，
+每个坐标至多还有
+\[
+               1+\frac{e^{W_i}+O_K(e^W)}{M_i}
+\]
+种可能，因为 $x_0$ 在每组共轭基下的大小均为 $O_K(e^W)$。
+这些数位的剩余熵为零。指定这条纤维中的一个指标就确定了差的其余信息，
+故额外的熵不超过纤维大小的对数。按元组的每一项计算，
+这至多为 $d(W_i-\log M_i)+O_K(e^{-2t_i})$，
+因为 $W_i-W\ge2t_i$。因而 $r_i\le dW_i-\delta_i+\eta_i$，
+其中 $0\le\eta_i\ll_K e^{-2t_i}$，
+且这一估计关于 $n$ 和各标记一致。
+
+\paragraph{比较} 由式~\eqref{eq:split}，
+\[
+        r_*\ge\sum_{i\ge0}e_i-\sum_{i>0}(dW_i-\delta_i+\eta_i).
+\]
+将此式代入式~\eqref{height}，并将所有项移到右端。
+各 $\delta_i$ 的系数为 $(\mu_0-\mu)/d\le0$，
+所以可以舍去这些项。由于 $h_i=X_i+\mu_i e_i/d$，
+各 $e_i$ 的系数为 $-(\mu-\mu_i)/d\le0$，
+故可使用式~\eqref{ent} 中的下界。于是各 $\ell_i$ 通过关系式 $\sum_i(\mu-\mu_i)\ell_i=\sum_{j<i}P_{ji}$ 出现。
+我们得到
+\begin{align*}
+ 0\le{}&\sum_{j<i}(P_{ji}/d-C_{ji})+\sum_{i\ge0}X_i
+                        +\sum_{i>0}\mu_i(W_i-W)\\
+       &+\frac1d\sum_{i\ge0}(\mu-\mu_i)e^{-t_i}
+                        +\frac\mu d\sum_{i>0}\eta_i .
+\end{align*}
+当 $i>0$ 时，$\mu_i\ll b_i e^{-t_i/2}$，$b_i\le2$，且 $W_i-W\le 2t_i+1$。由各区间的间隔可得
+\[
+       \sum_{i>0}(1+t_i)\mu_i\ll(1+t_1)e^{-t_1/2}.
+\]
+特别地，固定误差 $e^{-t_0}$ 的系数为 $(\mu-\mu_0)/d\ll e^{-t_1/2}$。
+把其余的指数误差按几何级数求和，得到最后三个和合在一起为 $O_{K,D_0}(e^{-t_1/3})$。
+对各移动区间的超额高度应用式~\eqref{ent}，
+就得到了本小节开头的陈列公式。现在利用 $X_0$ 的固定上界，
+即证得式~\eqref{arithbound}。文献 \cite[第~271~页]{H} 中的分支平均将平凡特征标与正则特征标合并在一起。
+我们在取平均之前停下，便保留了对 $g_i g_j^{-1}$ 的依赖，
+而分离所有不可约特征标正需要这一点。\qed
+
+\section{确定除子的位置}\label{sec:location}
+
+当我们逐渐拉开两个区间的距离时，满足 $\Re s>1/2$ 的点会贡献一个增长的指数项。
+来自不同点的项可能相互抵消。我们将对整个和的一个 Laplace 积分作估计，
+再把每个阶作为留数恢复出来。
+
+\begin{prop}[除子的位置]\label{location}
+函数 $\Lambda_\rho$ 在开带域内的每个零点或极点都位于 $\Re s=1/2$ 上，这对每个 $\rho\in\widehat G$ 均成立。
+\end{prop}
+
+\begin{proof}
+\emph{每个标记的下界。} 令 $I=\one_{(1,3/2)}$。
+对于位于 $t$ 的移动区间，选取 $m$ 使得 $1\le b=m e^{-t/2}<2$，
+并要求 $m$ 是二的幂。当 $t$ 充分大时，这一选择总是容许的。
+若标记为 $h$，且不扩大区间，则这个区间对 $F_\rho(s)$ 的贡献为
+\[
+             \frac b d e^{(s-1/2)t}M_I(1-s)\rho(h)^{-1}.
+\]
+在它与自身的配对中，按式~\eqref{W}，这个指数项要乘以 $e^{(1/2-s)t}$。
+因此，当 $t$ 变化时，这一对角项有界，因为 $1\le b<2$。
+作代换 $(\rho,s)\mapsto(\bar\rho,1-s)$ 可知，
+与固定区间产生的两个交叉项在求和后相等。因此，把因子 $1/2$（见式~\eqref{W}）也计入时，
+它们的和为 $b V_h(t)/d^2$，其中 $V_h$ 如下所定义。
+从式~\eqref{boundW} 中减去两个有界的对角项，
+再除以 $b/d^2$，就得到
+\begin{align}
+ V_h(t)&=\sum_{\rho,s} n_\rho(s)\overline{\chi_\rho(h)}
+       M_{D_0}(s) M_I(1-s)e^{(s-1/2)t}\label{oneband}\\
+       &\ge -C(1+t),\qquad t\ge0.\notag
+\end{align}
+对每个 $s$，将 $n_\rho(s)\overline{\chi_\rho(h)}$ 对 $\rho$ 求和，
+由定义知结果为 $\overline{\Theta_s(h)}$，
+见定义~\ref{def:heilbronn}。由共轭可知，
+式~\eqref{oneband} 中的和为实数。
+由式~\eqref{count} 及两个区间的变换均为 $O((1+|\Im s|)^{-1})$ 可知，
+其系数绝对可和。这也说明，在起始的紧区间上可以适当增大 $C$。
+
+\emph{平均值的界。} 当 $\Re z>1/2$ 时，
+求 $V_h$ 的 Laplace 变换，只需将 $e^{(s-1/2)t}$ 在式~\eqref{oneband} 中换为 $(z-s+1/2)^{-1}$。
+这个级数在避开可能的极点处局部正规收敛，因而给出到整个复平面的亚纯延拓。
+沿用~\cite[引理~7.1]{Liu} 中的正性论证，
+我们对标记取平均。令
+\[
+ U_h(t)=V_h(t)+C(1+t),\qquad U(t)=\int_G U_h(t)\,dh .
+\]
+由于每个 $U_h$ 都非负，故 $0\le U_h\le d\,U$。
+另一方面，对 $h$ 取平均后，级数中仅保留平凡型。
+因此 $U$ 的 Laplace 变换在正实轴上没有奇点。
+事实上，当 $0<s<1$ 时，
+\[
+            (1-2^{1-s})\zeta(s)=1-2^{-s}+3^{-s}-\cdots>0,
+\]
+而所加多项式的变换只在零点处有极点。
+
+下面给出 Landau 关于非负系数 Dirichlet 级数的论证 \cite[第~II~卷，
+第~243~节，定理~63，第~880--881~页]{Landau} 的 Laplace 积分版本。
+如果 $U$ 的变换的收敛横坐标为 $a>0$，那么由它在 $a$ 附近的解析性，
+存在实数 $c>a$，使得在该点的 Taylor 级数收敛半径大于 $c-a$。
+幂 $(c-z)^j$ 的系数为 $\int_0^\infty t^j e^{-ct}U(t)\,dt/j!\ge0$，
+这是由于在 $(a+c)/2$ 处收敛。在紧邻 $a$ 左侧的一个实点处求和，
+并利用单调收敛定理，就与 $a$ 的定义矛盾。故 $\int_0^\infty e^{-ct}U(t)\,dt<\infty$ 对所有 $c>0$ 成立。
+
+\emph{单个型的留数。} 由于 $|V_h|\le d\,U+C(1+t)$，
+所以 $V_h$ 的 Laplace 积分在同一半平面上绝对收敛。
+在紧子集上可用 $e^{-ct}|V_h(t)|$ 控制被积函数，
+其中 $c>0$ 选取得当。故等式
+\[
+ \int_G\chi_\rho(h)\int_0^\infty e^{-zt}V_h(t)\,dt\,dh
+       =\sum_s\frac{n_\rho(s)M_{D_0}(s)M_I(1-s)}{z-s+1/2}
+\]
+的左端在 $\Re z>0$ 上全纯。由特征标的正交性可知该等式在 $\Re z>1/2$ 上成立，
+因此在整个 $\Re z>0$ 上作为亚纯函数恒等式成立。
+区间 $(l,u)$ 的变换为 $(l^{-s}-u^{-s})/s$，
+当 $\Re s>0$ 时非零。因此右端的两个 Mellin 因子都不消失。
+对于 $\Re s>1/2$，现在取 $z=s-1/2$ 处的留数就得到 $n_\rho(s)=0$。
+由式~\eqref{fe} 可知，带域内满足 $\Re s<1/2$ 的点也有同样的结论。
+这就确定了整个除子（含可能的极点）的支集位置。
+\end{proof}
+
+\paragraph{由 Dedekind 情形推出} 命题~\ref{location} 也可以借助~\cite[定理~1.1 与推论~1.2]{ERH} 简短地推出。Brauer 表达式中的每个 Hecke 因子都出现在某个 Dedekind zeta 函数的阿贝尔分解中。
+在开带域内，这个 zeta 函数的所有因子都全纯，
+所以 Dedekind zeta 函数的 Riemann 假设蕴含该 Hecke 因子在带域内的每个零点都位于临界线上。
+取 Brauer 商后这一限制仍然成立。确定除子位置的这两条途径都没有解决符号问题。
+若还已知 Artin 全纯性，则 $\zeta_K$ 的每个 Artin 因子对于任意有限 Galois 扩张 $K/F$ 都在开带域内没有极点。
+因此，任一因子在该带域内的每个零点都是 $\zeta_K$ 的零点，
+从而位于临界线上。
+
+\section{分离一个带符号的重数}\label{sec:sign}
+
+令 $n_{\rho,\gamma}=n_\rho(s_\gamma)$。
+由命题~\ref{location}，Weil 型中的每一项现在都是矩阵范数平方的一个带符号的倍数。
+为了确定一个符号，我们希望对一个坐标进行检验。我们先说明将在哪种拓扑下逼近这样的检验。
+
+\begin{definition}[除子上的范数与带符号的型]\label{def:arrays}
+考虑由矩阵 $X_{\rho,\gamma}\in\operatorname{End}(V_\rho)$ 组成的阵列，
+其指标为满足 $n_{\rho,\gamma}\ne0$ 的二元组。
+在由这类范数有限的阵列构成的 Hilbert 空间上，
+采用\emph{范数} $\norm{\cdot}$ 和\emph{带符号的型} $q$，
+其定义为
+\[
+ \norm{X}^2=\sum_{\rho,\gamma}|n_{\rho,\gamma}|
+                    \norm{X_{\rho,\gamma}}_{\HS}^2,\qquad
+ q(X)=\frac12\sum_{\rho,\gamma} n_{\rho,\gamma}
+                    \norm{X_{\rho,\gamma}}_{\HS}^2.
+\]
+\end{definition}
+
+按重数的绝对值计入每个点，可得 $|q(X)|\le\norm{X}^2/2$，
+再由 Cauchy–Schwarz 不等式可知 $q$ 连续。
+我们有 $\W(f)=q((F_\rho(s_\gamma))_{\rho,\gamma})$。
+令 $I=\one_{(1,3/2)}$，如第~\ref{sec:location} 节中所取。
+按单位振幅计算，移动区间的变换为
+\begin{equation}\label{orbit}
+ Z(t,g)_{\rho,\gamma}=
+             \frac1d e^{i\gamma t}M_I(1-s_\gamma)\rho(g)^{-1}.
+\end{equation}
+对 $|\gamma|$ 作截断，由式~\eqref{count} 可知截断所得的阵列依范数一致收敛。
+我们先证明 $q$ 在这些向量生成的闭凸锥上非负，
+再在这个锥中构造一个只支撑在单个二元组及其共轭上的向量。
+
+\subsection{平移的回返性}
+
+在型的下界式~\eqref{boundW} 中，每个移动区间都带来 $O(tb^2)$ 的损失。
+我们采用文献 \cite[定义~3.135 及第~272--273~页]{H} 对 Dedekind 零点序列上的带符号配对所用的回返论证。
+每当回到所需平移的附近时，我们可以增加 $1/t$ 的振幅，
+而引入的误差量级为 $1/t$。这些振幅之和发散。Liu 也利用间隔有界的回返来重复一个区间构型~\cite[定理~12.5 的证明]{Liu}。
+下面的命题给出了用一般的权 $W$ 代替 $t$ 时该权应满足的条件。
+
+\begin{prop}[由回返性推出正性]\label{recurrence}
+设 $Z(t,g)$ 是实或复 Hilbert 空间中的向量，
+其中 $t\in\R$，而 $g$ 遍历一个有限集。
+对每个 $g$，假设 $Z(\cdot,g)$ 是向量值三角多项式的一致极限。
+设 $q$ 是该空间上的连续实二次型。设 $W(t)\ge1$ 在 $[1,\infty)$ 上单调不减，
+且满足
+\[
+                           \int_1^\infty\frac{dt}{W(t)}=\infty .
+\]
+固定 $t_*\ge1$，并固定振幅 $1/W(t)\le b(t)\le 2/W(t)$，定义范围为 $t\ge t_*$。
+
+假设存在向量 $X_*$、常数 $C,\Delta>0$ 以及函数 $\epsilon(t)\to0$，
+具有如下性质。给定任意有限个时刻 $t_i\ge t_*$，
+它们两两相距至少 $\Delta$，且任意赋予标记 $g_i$，
+则存在向量 $e_i$，满足 $\norm{e_i}\le\epsilon(t_i)$ 且
+\[
+ q\left(X_*+\sum_i b(t_i)\big(Z(t_i,g_i)+e_i\big)\right)
+                     \ge -C\left(1+\sum_i W(t_i)b(t_i)^2\right).
+\]
+那么 $q$ 在所有 $Z(t,g)$ 生成的闭凸锥上非负。
+\end{prop}
+
+\begin{proof}
+固定 $u,g$ 和 $\delta>0$，考虑所有时刻 $t$，
+要求 $\norm{Z(t,g)-Z(u,g)}<\delta$。
+这些时刻之间的间隔有界。标量情形见 Bohr~\cite[第~39、41、43--44~节，
+第~30--33~页]{Bohr}。对 $Z(\cdot,g)$，
+用一个向量值三角多项式作一致逼近，使误差小于 $\delta/3$。
+它的各频率的相位所组成的向量在有限个圆的乘积中有紧闭包。
+用以有限多个时刻 $v_j$ 的相位向量为中心的球覆盖该闭包，
+并令这些球充分小，使得对每个 $x$，都存在一次平移 $x-v_j$，
+使该多项式的变化量一致小于 $\delta/3$。
+于是 $u+x-v_j$ 给出了所需的回返，它与 $u+x$ 之间的距离有界。
+
+选取 $L$，使得每个长度为 $L$ 的区间都包含这样的回返。
+从任意远处开始，依次选取回返时刻，使 $\Delta\le t_{i+1}-t_i\le\Delta+L$。
+于是
+\[
+ \int_{t_1}^\infty\frac{dt}{W(t)}
+ \le(\Delta+L)\sum_i\frac1{W(t_i)}
+ \le(\Delta+L)\sum_i b(t_i).
+\]
+因而，我们能够累积任意多的振幅，同时使 $W(t)b(t)^2$ 之和不超过所累积振幅的两倍，因为 $W(t)b(t)^2\le2b(t)$。
+
+取有限和 $Y=\sum_{j=1}^l c_j Z(u_j,g_j)$，
+其中 $c_j>0$，再取尺度 $A>1$。从充分远处开始，
+使 $\epsilon(t)<\delta$。依次对每个 $j$，
+选取使相应向量与 $Z(u_j,g_j)$ 的距离小于 $\delta$ 的时刻，
+直到它们的振幅之和首次达到 $Ac_j$。超出的部分至多为 $2$。
+下一组时刻的起点与上一组的末时刻相隔足够远，以满足分离条件。
+除以 $A$ 后，假设中的向量到目标向量的距离至多为
+\[
+  2\delta\sum_j(c_j+2/A)
+      + A^{-1}\left(\norm{X_*}+2\sum_j\norm{Z(u_j,g_j)}\right)
+\]
+此处的目标向量是 $Y$。总代价 $\sum_i W(t_i)b(t_i)^2$ 至多为 $2\sum_j(Ac_j+2)$，
+所以二次型在归一化向量处的值至少为 $-O_Y((1+A)/A^2)$。
+取 $\delta=A^{-1}$，并令 $A$ 趋于无穷，
+得到 $q(Y)\ge0$。由连续性，闭锥上亦然。
+\end{proof}
+
+\paragraph{应用于区间} 为将命题~\ref{recurrence} 用于式~\eqref{orbit}，
+令 $W(t)=t$，并在二的各次幂中取满足 $m\ge e^{t/2}/t$ 的最小者。
+于是 $1/t\le b=m e^{-t/2}<2/t$，
+且有 $m\ge t^3$，只要 $t$ 充分大。
+我们在选取序列之前就固定这些振幅。
+
+将实际移动区间的变换除以 $b$，所得结果与式~\eqref{orbit} 相比，
+唯一的变化是扩大了 $I$。扩大后的区间的 Mellin 变换逐点收敛到 $M_I$，
+并且一致为 $O((1+|\gamma|)^{-1})$，
+这里是在 $1-s_\gamma$ 处取值。利用式~\eqref{count} 应用控制收敛定理，
+得到误差依范数趋于零，这一收敛关于标记及所允许的扩大方式是一致的。
+取 $\Delta=3$，并令 $X_*$ 为固定区间的变换，
+此时推论~\ref{bands} 给出的正是命题~\ref{recurrence} 的假设。
+因此，$q$ 在各平移向量（见式~\eqref{orbit}）的非负线性组合的每个极限上都非负。
+
+\subsection{非负特征标检验}
+
+固定非平凡型 $\tau$ 和纵坐标 $v$，使得 $n_{\tau,v}\ne0$。
+置 $k=d_\tau$。对时间和群分别取平均时，
+振荡因子 $e^{-ivt}\chi_\tau(g)$ 会选出所需的坐标。
+为使结果仍在锥内，取其实部并加上 $k$。这样就得到了 Alp\"oge 及其合作者 \cite[原版 ART~3，
+定义~3.3.1]{Nelson} 所用的非负权，
+归一化方式见下文。对 $T>0$，闭锥包含平均值
+\[
+ \frac1T\int_0^T\!\int_G
+    \big(k+\Re(e^{-ivt}\chi_\tau(g))\big)\, Z(t,g)\,dg\,dt
+\]
+因为 $|\chi_\tau|\le k$，所以这个平均值是非负线性组合的极限。
+常数 $k$ 在对群取平均后仅在平凡型处保留下来，
+在对时间取平均后又仅在纵坐标零处保留下来。但由于 $\zeta(1/2)\ne0$，
+指标中并没有这一对。对其余各项，有
+\[
+     \int_G\chi_\tau(g)\rho(g)^{-1}\,dg
+                       =\one_{\{\rho=\tau\}}\,\Id/k .
+\]
+指数函数 $e^{it(\gamma-v)}$ 的平均值趋于零，除非 $\gamma=v$。所以实部中的两项给出极限向量
+\[
+   \left(
+     \big(\one_{\{(\rho,\gamma)=(\tau,v)\}}+
+          \one_{\{(\rho,\gamma)=(\bar\tau,-v)\}}\big)
+     \frac{M_I(1-s_\gamma)}{2dk}\,\Id_{V_\rho}
+   \right)_{\rho,\gamma}.
+\]
+当 $v=0$ 时，若特征标不是实的，这两个坐标仍然不同。
+若 $v=0$ 且 $\bar\tau=\tau$，
+两项贡献就在同一个坐标上相加。由于权以 $2k$ 为上界，
+由式~\eqref{orbit} 的一致尾项估计可得依范数收敛。
+因此极限仍属于该锥。
+
+用 $Y$ 表示这个极限。由式~\eqref{fe}，共轭的阶相等，且 $\norm{\Id_{V_\tau}}_{\HS}^2=k$。因此
+\[
+ q(Y)=\frac{n_{\tau,v}|M_I(1-s_v)|^2}{4d^2k}
+ \begin{cases}
+  2 & \text{若 }(\tau,v)=(\bar\tau,-v),\\
+  1 & \text{其余情形}.
+ \end{cases}
+\]
+函数 $I$ 的 Mellin 变换在临界线上没有零点。
+由于 $q(Y)\ge0$ 且 $n_{\tau,v}\ne0$，
+得到 $n_{\tau,v}>0$。平凡型在带域内没有极点。
+这样就证明了 $\Q$ 上的不可约表示情形的断言。
+
+\paragraph{特征标权的归一化} 采用~\cite[原版 ART~1，
+问题~1.4.3 及 ART~3，第~1~页]{Nelson} 中的记号，
+取向量 $\chi_\tau/k$。若从固定的 $U$ 起计算时间，
+就写成 $t=U+x$，并把 $e^{-ivU}$ 吸收到该向量中。
+要得到我们的权，需去掉因子 $h$，连同其中的衰减因子 $u_0/(u_0+t)$ 一并去掉，
+再乘以 $k$。这里回返性已经给出了整个锥上的正性，
+因而允许对时间作均匀平均。
+
+\begin{proof}[定理~\ref{main} 的证明（续完）]将 $V$ 从 $G_F$ 诱导到 $G_\Q$。
+表示 $V$ 的核在 $G_\Q$ 中的指数有限，
+因而其所有共轭的交截出一个有限 Galois 扩张，
+诱导表示经由这个扩张的 Galois 群分解。根据第~\ref{sec:explicit} 节，
+诱导保持完备函数不变。由 Frobenius 互反律，
+平凡型的重数为 $a$。将各不可约成分的完备化相乘，
+并应用引理~\ref{lem:boundary} 得到
+\[
+ \ord_0\Lambda_F(s,V)=\ord_1\Lambda_F(s,V)=-a .
+\]
+除子支集中的其他点都是临界线上的零点。乘以 $[s(s-1)]^a$ 就证明了第一项断言。
+若 $a=0$，则乘以各完备化因子的倒数，由于这些倒数都是整函数，
+便也证明了有限部分的 $L$ 函数是整函数。
+\end{proof}
+
+\subsection{尖锐性与逆向不等式}
+
+\begin{rem}[积分条件的必要性]\label{sharp}
+若 $\int_1^\infty dt/W(t)<\infty$，
+则每个间距至少为 $\Delta$ 的序列（如命题~\ref{recurrence} 中所述）都满足
+\[
+ \sum_i\frac1{W(t_i)}
+ \le 1+\frac1\Delta\int_1^\infty\frac{dt}{W(t)}.
+\]
+第一项至多为一。由于 $1/W$ 单调不增，后面的每一项均不超过这个函数在相应时刻之前长度为 $\Delta$ 的区间上的平均值。
+这些区间的内部两两不交。取 $Z=1$，所在空间为 $\R$，
+并令 $X_*=e_i=0$、$q(x)=-x^2$，
+则由加权 Cauchy–Schwarz 不等式
+\[
+     \Big(\sum_i b(t_i)\Big)^2\le
+       \Big(\sum_i 1/W(t_i)\Big)\sum_i W(t_i)b(t_i)^2.
+\]
+可知所要求的下界成立。然而 $q(1)<0$。
+\end{rem}
+
+定理~\ref{main} 通过 $\W$ 的正性给出了逆向的算术界。
+现在我们可以允许振幅具有任意符号，而且误差界可以与区间的位置无关。
+我们对~\cite[推论~9.1 与定理~12.6 的证明]{Liu} 中等宽情形的一阶差分估计作些改动，
+按每个区间自身的宽度对其贡献积分。
+
+\begin{cor}[带符号的区间]\label{converse}
+设有有限多个区间 $(t_i,t_i+w_i)$，
+其中 $0<w_i\le\log 2$，按 $t_i$ 不减的次序编号，
+标记为 $g_i\in G$。只要求标记相同的区间彼此不交。
+对任意 $b_i\in\R$，令
+\[
+ D_i(u)=b_i e^{t_i/2}\one_{(t_i,t_i+w_i)}(\log u).
+\]
+用 $P_{ji},C_{ji}$ 表示按式~\eqref{coll} 定义的两个量。则
+\[
+ \sum_{j<i}(P_{ji}/d-C_{ji})
+                 \ge -C_K\sum_i b_i^2 w_i\log(e/w_i).
+\]
+\end{cor}
+
+\begin{proof}
+令 $f_i(x,g)=e^{-x/2}D_i(e^x)\one_{\{g=g_i\}}$ 且 $f=\sum_i f_i$。
+由定理~\ref{main}，$\W(f)\ge0$。
+在显式公式中，对角极点项为 $O_K(\sum_i b_i^2w_i^2)$，
+而素数项只从较早的区间指向较晚的区间。事实上，若 $j\le i$，
+则按 $k\log p$ 平移第 $i$ 个区间后，
+其左端点不小于 $t_j+w_j$，即便两个区间的起点相同也是如此。
+与推论~\ref{bands} 中一样，分歧项为 $O_K(\norm{f}_2^2)$，
+其中 $\norm{f}_2^2\ll\sum_i b_i^2w_i$。
+
+还需给出完备化项的上界。由 Stirling 公式，其乘子为 $O_K(\log(2+|y|))$。由于
+\[
+            \log(2+|y|)\ll 1+\int_0^1 |e^{iyh}-1|^2\,\frac{dh}{h},
+\]
+由 Plancherel 公式可知该项不超过某个常数乘以
+\[
+        \norm{f}_2^2+\int_0^1\norm{f(\cdot+h,\cdot)-f}_2^2\,\frac{dh}{h}.
+\]
+上面的标量不等式由代换 $v=|y|h$ 以及 $\int_1^Y(\cos v)\,dv/v$ 在 $Y\ge1$ 时有界得到。
+固定一个标记，至多有一个区间经过 $x$，也至多有一个区间经过 $x+h$。
+因此，在 $(x,g)$ 处至多有两个区间对应的差分非零。
+于是，被积函数中的范数平方至多为分别对 $f_i$ 考虑的相应范数平方之和的两倍。
+每个这样的范数平方都是 $O(b_i^2\min(h,w_i))$，
+这由对称差的长度以及内部导数的上界 $|b_i|/2$ 得出。
+积分即得 $\int_0^1\min(h,w_i)\,dh/h
+=w_i\log(e/w_i)$，这正是所要的结果。显式公式中其余各项之和为 $d^{-1}\sum_{j<i}(P_{ji}/d-C_{ji})$，得证。
+\end{proof}
+
+对于命题~\ref{arith} 中扩大后的区间，
+对数坐标下实际的左端点为 $t_i+\log(1-\theta_i)$，
+该处的振幅为 $b_i/\sqrt{1-\theta_i}$。
+因此，式~\eqref{arithbound} 中的误差现在可减小为 $O_K(1+\sum_{i>0} b_i^2)$，
+这里 $D_0$ 固定。
+
+\section{具有指定支集的正插值}\label{sec:exact}
+
+回到第~\ref{sec:intro} 节的隆起函数。
+取 $G=\{1\}$，固定完备 Riemann zeta 函数的一个零点 $s_{\gamma_0}$，
+并选取非零的非负隆起函数 $\varphi$，使其支集充分靠近原点，
+以至于在支集上有 $\cos(\gamma_0 x)>0$。
+于是 $\Re F_{\one}(s_{\gamma_0};\varphi)>0$，
+故 $\W(\varphi)>0$，这里用到了定理~\ref{main}。
+要在右方很远处添加一个非负函数使这个和消失，就必须使变换在 zeta 函数的\emph{每一个}非平凡零点处都相互抵消。
+对于具有任意正衰减率的尾部，我们只使用谱和，理由见推论~\ref{artinjets} 之前的说明。
+
+我们将对 $-\varphi$ 的变换作插值，包括直至比各点重数小一的阶数为止的所有导数。
+我们允许采用满足同样局部计数界的任意对称纵坐标集，
+但有一项保留。在零点处，对喷射的每一阶，允许所有标记下的值改变相同的量。
+事实上，$-\varphi$ 的积分是负的。两个支集之间的间隔可以任意大。
+
+\subsection{插值问题}
+设 $J$ 为一个非空有限标记集。
+
+\begin{definition}[指数衰减]\label{def:decay}
+给定 $a>0$，设光滑函数 $f$ 定义在 $\R\times J$ 上。
+若其满足下述条件，就称它具有\emph{衰减率 $a$}，
+即对每个 $j\ge0$，有
+\[
+ \norm{f}_{a,j}=\max_{0\le l\le j}\sup_{x,h}
+                        e^{a|x|}\abs{\partial_x^l f(x,h)}<\infty .
+\]
+\end{definition}
+
+对于这样的函数，其变换
+\[
+                   \widehat f(z,h)=\int_\R e^{zx} f(x,h)\,dx
+\]
+在 $|\Re z|<a$ 上全纯。
+
+\begin{definition}[Hermite 数据]\label{def:jets}
+设 $\Gamma\subset\R$ 为对称离散集。
+给节点 $i\gamma$ 赋予正整数重数 $m_\gamma=m_{-\gamma}$，
+并假设存在 $D>0$ 使得
+\begin{equation}\label{density}
+                 \sum_{\gamma\in\Gamma\cap[u,u+1]}m_\gamma
+                        \le D\log(2+|u|)\qquad (u\in\R).
+\end{equation}
+函数 $\widehat f$ 在该节点处、标记为 $h$ 时的\emph{喷射}是
+\[
+           \big(\partial_z^l\widehat f(i\gamma,h)\big)_{0\le l<m_\gamma}.
+\]
+所有节点和所有标记对应的这些喷射就是 \emph{Hermite 数据}。
+\end{definition}
+
+我们希望使插值函数的支集落在给定的闭集中。频率越高，
+构造所需的区间就越长。寻找这些区间所需的距离也很重要，
+因为平移会影响定义~\ref{def:decay} 中的范数。
+
+\begin{definition}[一点处的余地]\label{def:room}
+称闭集 $E\subset\R$ \emph{在 $T$ 处有余地}，常数为 $C\ge1$（其中 $T\in\R$），是指
+\begin{equation}\label{space}
+ \text{对每个 }L\ge1,\quad [u-L/2,u+L/2]\subset E
+               \ \text{对某个 }u\text{ 成立，其中 }|u-T|\le CL .
+\end{equation}
+\end{definition}
+
+以 $T$ 为端点的两条闭半直线都满足这一条件，可取 $C=1$。
+作为间隙无界的例子，取 $E=\bigcup_{m\ge0}[4^m,2\cdot4^m]$。
+以长度为 $L$ 的区间为例，令其左端点为满足 $4^m\ge L$ 的最小的四的幂，
+即可取 $T=0$ 及 $C=5$。
+
+\begin{thm}[正 Hermite 插值]\label{padding}
+固定 $0<a<B$、定义~\ref{def:jets} 中的对称频率数据以及一个闭集 $E$，
+该闭集在 $T$ 处有式~\eqref{space} 所述的余地。
+对于每个实值光滑函数 $f$，若它具有衰减率 $a$ 且定义在 $\R\times J$ 上，
+则存在一个非负光滑函数 $P$，具有衰减率 $B$，
+支集含于 $E\times J$，并且对 $\gamma\in\Gamma$、$0\le l<m_\gamma$ 和 $h\in J$，
+有
+\begin{equation}\label{jets}
+ \partial_z^l(\widehat P-\widehat f)(i\gamma,h)
+       = \begin{cases}
+           0 & \gamma\ne0,\\
+           c_l & \gamma=0,
+         \end{cases}
+\end{equation}
+其中 $c_l$ 都是实数，且与 $h$ 无关。
+
+存在整数 $k\ge0$，它只依赖于 $a,B,C,D$，使得可以选取上述同一个 $P$，令其还满足
+\begin{equation}\label{estimate}
+   \norm{P(T+\cdot,\cdot)}_{B,j}
+                    \le C_j e^{a|T|}\norm{f}_{a,j+k}
+                    \qquad (j\ge0).
+\end{equation}
+各常数 $C_j$ 只依赖于 $a,B,C,D$、$j$ 以及一个正下界 $\delta$，
+这里所取的下界针对非零节点处的 $|\gamma|$。
+不要求非零节点之间的间隔有正下界。
+\end{thm}
+
+如果 $0$ 是节点，我们就需要式~\eqref{jets} 中的自由度。
+例如，在单个标记下，积分可能为负。即便如此，任意两个标记所对应的喷射之差即使在零点处也保持不变。
+估计中所需的正下界 $\delta$ 由式~\eqref{density} 可知是存在的。
+下文我们将确定最坏情形下 $\log C_0$ 的增长量级。
+
+\subsection{对 Artin 零点的应用}
+
+当 $J=G$ 时，我们把谱和式~\eqref{W} 推广到具有任意衰减率 $a>0$ 的实值光滑函数。
+由定理~\ref{main}，我们只需要 $F_\rho$ 在临界线上的值。
+由分部积分，在那里它的衰减快于 $|y|$ 的任意次幂的倒数，
+因此式~\eqref{count} 给出绝对收敛性。
+这样使用 $\W$ 只需要命题~\ref{explicit} 中的谱一侧。
+
+改为考察 Artin 零点处的 Fourier 矩阵时，纵坐标为零处的数据可能发生的变化就消失了。
+
+\begin{cor}[在 Artin 零点处插值]\label{artinjets}
+设 $K/\Q$ 为有限 Galois 扩张，其 Galois 群为 $G$，
+并设闭集 $E$ 满足式~\eqref{space}。
+给定 $0<a<B$ 及实值光滑函数 $f$，设该函数的衰减率为 $a$，
+定义域为 $\R\times G$，则存在非负光滑函数 $P$，
+具有衰减率 $B$，支集含于 $E\times G$，
+并满足式~\eqref{estimate}。考察任一零点 $s_\gamma$，
+它是某个 $\Lambda_\rho$ 的零点，其中 $\rho\in\widehat G$。
+在该点，Fourier 矩阵 $F_\rho$ 对 $P$ 和 $f$ 取相同的值，
+且直至 $n_{\rho,\gamma}-1$ 阶的各阶导数均相同。
+特别地，式~\eqref{W} 中的两个相应谱和都收敛且相等。
+\end{cor}
+
+\begin{proof}
+由定理~\ref{main}，所有零点均在临界线上。
+取它们的纵坐标所成的并集 $\Gamma$，并令 $m_\gamma=\max_\rho n_{\rho,\gamma}$。
+由式~\eqref{fe} 中的共轭关系得 $m_{-\gamma}=m_\gamma$，
+由式~\eqref{count} 得式~\eqref{density}。
+不论有多少个表示共用一个零点，取最大值就涵盖了这一纵坐标处的所有阶。
+应用定理~\ref{padding}，取 $J=G$。
+在积分号下求导得
+\[
+ F_\rho^{(l)}(s_\gamma;f)
+      =\int_G \partial_z^l\widehat f(i\gamma,g)\rho(g)^{-1}\,dg .
+\]
+因此，当 $\gamma=0$ 时，允许该矩阵改变的量是 $c_l$ 乘以到 $G$ 不变量子空间上的投影。
+对于非平凡的 $\rho$，这个投影为零，而平凡型在该处没有零点。
+因此，所要求的所有喷射均相等，从而谱和相等。
+\end{proof}
+
+取 $E$ 为任一条闭半直线即证得定理~\ref{halfline}，因为紧支集的输入具有衰减率 $a$，这里 $0<a<B$ 可任取。
+
+\begin{example}[在 zeta 函数零点处的抵消]\label{ex:bump}
+对于开头的例子，在隆起函数支集右方的一条半直线上，
+把推论~\ref{artinjets} 应用于 $-\varphi$，
+衰减率可按需要任取。于是 $\varphi+P$ 非负，
+且在原来的支集上与 $\varphi$ 一致。对 zeta 函数的每个非平凡零点 $1/2+i\gamma$，
+变换 $\widehat{\varphi+P}$ 在 $i\gamma$ 处的消失阶至少等于这个零点的重数。
+现在式~\eqref{W} 中的每一项都为零。
+
+若 $\varphi\ne0$，则要达到这些重数，$P$ 的支集就必定无界。
+事实上，若支集紧，则 $\widehat{\varphi+P}$ 就是指数型整函数，
+且在原点为正。在半径为 $2r$ 的圆盘上应用 Jensen 公式，
+可知它在 $|z|\le r$ 内按重数计算的零点数为 $O(r)$。
+然而由 Riemann–von Mangoldt 公式~\cite[第~1--2 页及第~19~页]{vM}，
+仅正纵坐标处的零点数就已满足下界 $\gg r\log r$，
+这里 $r$ 充分大并避开零点。
+\end{example}
+
+\paragraph{由更多样本重构} 任取衰减率 $B>1/2$，
+用于例~\ref{ex:bump}。尽管上述喷射全部消失，
+偶部 $h$（即 $\varphi+P$ 的偶部）在 $(\log n)/2$ 处的样本（$n\ge1$）仍能确定 $h$。
+在命题~\ref{prop:samples} 中，
+我们将给出 Bondarenko、Radchenko 和 Seip~\cite[定理~1.1，
+式 (1.2)]{BRS} 针对这些数据的公式，并证明它在通常意义下收敛。
+
+\subsection{具有指定 Fourier 零点的正函数}
+
+在第~\ref{sec:sign} 节中，我们通过加上一个常数使特征标权非负。
+要对带符号的插值函数做同样的事，需要一个足够大、能控制该插值函数的函数，
+并且在非零节点处不能对数据有影响。下面的构造给出了这样一个函数，
+其衰减率可任意指定。
+
+\begin{lemma}[正控制函数]\label{lem:majorant}
+对于 $b>0$，存在光滑函数 $q_b$，它具有衰减率 $b$，
+满足 $q_b(x)\ge e^{-b|x|}$，
+且其变换的消失阶至少为 $m_\gamma$，这一结论在每个非零节点 $i\gamma$ 处均成立。
+它满足 $\norm{q_b}_{b,j}\ll_{b,D,j}e^{H/\delta}$，
+其中 $H$ 仅依赖于 $b,D$。
+\end{lemma}
+
+\begin{proof}
+对于单个频率 $\gamma>0$，将分别平移 $\pi/(2\gamma)$ 和 $-\pi/(2\gamma)$ 后所得的两个函数取平均，
+相当于使变换乘以 $\cosh(\pi z/(2\gamma))$。
+这使 $\pm i\gamma$ 各成为一个零点，
+并保持非负性。为了对所有频率和重数进行这一操作，令
+\[
+ X=\sum_{\gamma\in\Gamma,\,\gamma>0}
+            \sum_{j=1}^{m_\gamma}\varepsilon_{\gamma,j}
+                                      \frac{\pi}{2\gamma}
+\]
+其中各符号独立，取正负的概率相等。由式~\eqref{density}，方差之和满足
+\[
+       \sigma^2:=\sum_{\gamma>0}m_\gamma
+                    \left(\frac{\pi}{2\gamma}\right)^2
+             \ll D(1+\delta^{-2}),
+\]
+故级数依均方收敛。这里 $\delta$ 如定理~\ref{padding} 中所述，
+且仅在 $\gamma\le1$ 的估计中出现。对于 $t>0$，
+由独立性以及不等式 $\log\cosh v\le\min(|v|,v^2/2)$（对实数 $v$ 成立），
+可得
+\[
+           \EE e^{t|X|}\le \EE e^{tX}+\EE e^{-tX}
+                   \le 2\exp\big(O_{D,t}(1+\delta^{-1})\big).
+\]
+事实上，对部分和，在 $\gamma\le1$ 时使用线性界，
+在 $\gamma>1$ 时使用二次界。然后沿一个几乎处处收敛的子列应用 Fatou 引理。
+将和中任一 $\gamma>0$ 处的随机符号分离出来，
+就可看出 $\cosh(\pi z/(2\gamma))^{m_\gamma}$ 是 $\EE e^{zX}$ 的一个因子，
+且商是整函数。
+
+令 $\phi_b(x)=\exp(-b\sqrt{1+x^2})$，
+取 $q_b$ 为 $\EE\phi_b(x-X)$ 的一个正常数倍。
+它的变换在 $|\Re z|<b$ 上等于同一常数乘以 $\widehat\phi_b(z)\EE e^{zX}$。
+由于 $|\phi_b^{(j)}(x-X)|\ll_{b,j}e^{-b|x|}e^{b|X|}$，
+所以 $q_b$ 具有衰减率 $b$。对于下界，由 Jensen 不等式和 $\EE|X|\le\sigma$ 可得
+\[
+ \EE\phi_b(x-X)\ge e^{-b|x|}\EE e^{-b(1+|X|)}
+                     \ge e^{-b|x|}e^{-b(1+\sigma)} .
+\]
+取缩放因子为 $e^{b(1+\sigma)}$。现在将 $t=b$ 代入矩估计，并利用 $\sigma$ 的界，就得到所述的导数估计。
+\end{proof}
+
+\subsection{节点簇的插值}\label{sub:cluster}
+
+若逐个节点分别插值来作构造，就可能引入任意小的间距的倒数。
+我们把邻近的节点放在同一个矩形内，一起作插值。对于所得函数，
+在 $x$ 变量上可以自由选取其衰减中心。我们利用这一自由度将中心置于 $E$ 中。
+
+暂且固定 $b>B$。令 $R=4(b+1)$，并构造乘积
+\begin{equation}\label{product}
+          U(z)=\prod_{\gamma\in\Gamma}
+            \left(\frac{z-i\gamma}{z-i\gamma+R}\right)^{m_\gamma},
+\end{equation}
+其中把互为相反数的非零节点配成一对。在 $|\Re z|\le
+b+1$ 的紧子集上，取幂前的两个因子的乘积为 $(z^2+\gamma^2)/((z+R)^2+\gamma^2)$，
+它与 $1$ 之差为 $O(|\gamma|^{-2})$。
+由式~\eqref{density}，该乘积局部一致收敛，
+且恰有所述的零点。每个因子在此带域上的模都至多为一，
+故 $|U|\le1$。由 Cauchy 估计可知 $U'$ 在 $|\Re z|\le b$ 上有界。
+
+\begin{lemma}[围道的选取]\label{lem:contours}
+记 $r_n=2+|n|$，其中 $n\in\Z$。存在高度 $h_n\in[n,n+1/2]$，使得在下述矩形的边界 $\mathcal C_n$ 上，
+\[
+           |\Re z|<a/2,\qquad h_n<\Im z<h_{n+1},
+\]
+有 $|U|^{-1}\ll r_n^M$，这对所有 $n$ 都成立。整数 $M\ge0$ 和隐含常数只依赖于 $a,b,D$。
+\end{lemma}
+
+\begin{proof}
+在 $z=\sigma+iy$ 处，每计入一次 $\gamma$ 就得到一项
+\[
+  \frac12\log\left(1+\frac{R^2+2R\sigma}{\sigma^2+(y-\gamma)^2}\right)
+\]
+这里所计算的是 $\log(1/|U|)$。对于到 $[n,n+2]$ 的距离大于一的节点，
+上式为 $O_b((1+|n-\gamma|^2)^{-1})$，
+相应的总贡献为 $O(\log r_n)$，这是由式~\eqref{density} 得到的。
+余下的 $O(\log r_n)$ 项中的每一项在竖边上都有界。
+在高度 $y\in[n,n+1/2]$ 处的水平线段上，
+每一项至多为 $O_b(1)+\log^+(1/|y-\gamma|)$，
+且此界关于 $\sigma$ 一致。这个上界在 $y\in[n,n+1/2]$ 上的平均值有界，
+界与 $\gamma$ 无关。先对这些上界之和取平均，
+再选取 $h_n$，就得到一条水平线段，其上有 $\log(1/|U|)\ll\log r_n$。
+相邻的矩形也用同一条线段，且 $r_{n-1}\asymp r_n$。
+因此，$M$ 以及 $|U|^{-1}\ll r_n^M$ 中的常数都可以只根据 $a,b,D$ 选取。
+\end{proof}
+
+\begin{definition}[节点簇]\label{def:cluster}
+按引理~\ref{lem:contours} 固定围道。
+第 $n$ 个\emph{节点簇}由满足 $h_n<\gamma<h_{n+1}$ 的所有节点连同给定的重数组成。
+\end{definition}
+
+由于围道避开了 $U$ 的零点，每个节点都恰好属于一个簇。令
+\[
+             M_n=\max_{h\in J,\,w\in\mathcal C_n}|\widehat f(w,h)|.
+\]
+由于 $|\Re w|\le a/2$，分部积分给出
+\begin{equation}\label{Mn}
+                  M_n\ll_{a,l} r_n^{-l}\norm{f}_{a,l}\qquad(l\ge0).
+\end{equation}
+
+\begin{lemma}[单条围道上的插值]\label{lem:one}
+对于每个 $n$ 和 $u_n\in\R$，存在一个光滑复值函数 $v_n$，
+定义在 $\R\times J$ 上，其变换与 $\widehat f$ 在第 $n$ 个簇上具有相同的喷射，
+在其余给定节点处的喷射均为零。对每个 $j\ge0$，
+关于 $u_n$ 一致地有
+\begin{equation}\label{decay-v}
+ |\partial_x^j v_n(x,h)|\ll_j
+      e^{a|u_n|}r_n^{M+j} M_n e^{-b|x-u_n|}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+在 Hermite 写给 Borchardt 的信~\cite[第~70--71~页]{Hermite} 中，
+求值点处的留数是给定值的相反数。将 Cauchy 公式加到余项上，
+就得到节点多项式的一个差商。关于将零点分组后作插值，
+参见 Berenstein 和 Taylor~\cite[第~132~页，
+式 (44) 及其后的计算]{BT}。这里，我们在所考虑的带域内使用 $U$ 的差商，
+并插入一个 Gauss 因子以保证在竖直线上衰减。
+为了使函数以 $u_n$ 为中心衰减，我们对 $e^{-zu_n}\widehat f(z,h)$ 在围道 $\mathcal C_n$ 内的节点处作插值，
+所用公式为
+\[
+ V_n(z,h)=\frac1{2\pi i}\int_{\mathcal C_n}
+ e^{-wu_n}\widehat f(w,h)
+ \frac{U(w)-U(z)}{w-z}\,\frac{e^{(w-z)^2}}{U(w)}\,dw ,
+\]
+其中围道取正向。当 $w=z$ 时，将商 $(U(w)-U(z))/(w-z)$ 理解为 $U'(z)$。
+由于采用了差商，$V_n$ 在 $|\Re z|<b+1$ 上全纯。
+为了读出它在节点附近的各阶导数，将分子拆开。含 $U(z)$ 的一项的消失阶至少为该节点的重数。
+对另一项，由 Cauchy 公式，在围道内部得到 $e^{-zu_n}\widehat f(z,h)$，
+在外部得到零，因为 Gauss 因子的值为 $1$（取 $w=z$ 时）。
+因此，$e^{zu_n}V_n$ 在内部节点处再现了 $\widehat f$ 所需的值和导数，
+而在其余每个节点处的数据均为零。
+
+在 $|\Re z|\le b$ 上，沿线段对 $U'$ 积分，线段的起点为 $z$，终点为 $w$，由此得到差商的一致上界。因此
+\[
+ |V_n(z,h)|\ll e^{a|u_n|}r_n^M M_n e^{-(\Im z-n)^2/2}.
+\]
+定义
+\[
+ v_n(x,h)=\frac1{2\pi i}\int_{-i\infty}^{i\infty}
+                  e^{-z(x-u_n)}V_n(z,h)\,dz .
+\]
+当 $x\ge u_n$ 时，将积分线移至 $\Re z=b$，
+当 $x<u_n$ 时则移至 $\Re z=-b$。
+由 Gauss 衰减，水平积分趋于零。对 $x$ 每求一次导数就引入一个因子 $-z$。
+乘以 Gauss 因子积分时，额外代价至多为常数乘以 $r_n^j$，
+这里共求了 $j$ 次导数，于是证得式~\eqref{decay-v}。
+现在由 Fourier 反演可知，$\widehat v_n=e^{zu_n}V_n$ 在虚轴上成立，
+因而由解析性，此式在 $|\Re z|<b$ 上成立。
+\end{proof}
+
+取常数 $C'$ 为式~\eqref{decay-v} 在 $j=0$ 时的常数，令
+\[
+ p_n(x,h)=\Re v_n(x,h)+C'e^{a|u_n|}r_n^M M_n q_b(x-u_n).
+\]
+由引理~\ref{lem:majorant}，$p_n$ 非负，
+且满足式~\eqref{decay-v} 的估计，
+只需在上界中再乘一个因子 $O_j(e^{H/\delta})$。
+使用 $M_n$ 使我们得以在每个标记下加上同一个函数，
+且各界与 $|J|$ 无关。取实部可能使不同簇的节点处的数据混合在一起。
+我们将在对 $n$ 求和之后核对喷射。
+
+\subsection{施加支集条件}
+
+要证明定理~\ref{padding}，只需处理 $T=0$ 的情形。
+对 $f(T+\cdot,\cdot)$ 和 $E-T$ 应用中心在原点的情形，
+再平移回去。输入范数至多变为原来的 $e^{a|T|}$ 倍。
+平移回去使变换之差乘以 $e^{zT}$，从而保持了消失阶以及零点处各阶导数与标记无关的性质。
+事实上，新的 $l$ 阶导数在节点 $0$ 处（若有该节点）的值为 $\sum_{r=0}^l\binom lr T^{l-r} c_r$。
+
+我们要把每个 $p_n$ 截断在 $E$ 中的一个区间内，
+并把截去的尾部之和作为下一次的输入。若对尾部的估计需要比输入范数更多阶的导数，
+就会导致损失随每次迭代而增加。
+
+\begin{lemma}[构造的一步]\label{lem:tail}
+设 $T=0$。存在整数 $k$，它只依赖于 $a,B,C,D$，
+使得对任意 $A\ge1$，都可找到光滑非负函数 $P_1,f_1$，
+其中 $P_1$ 的支集含于 $E\times J$，
+且 $P_1+f_1$ 满足式~\eqref{jets} 中对 $P$ 的要求。
+我们有
+\[
+ \norm{P_1}_{B,j}\ll_j e^{H/\delta+(a+B)CA}\norm{f}_{a,j+k},
+ \qquad
+ \norm{f_1}_{a,j}\ll_j e^{H/\delta-A}\norm{f}_{a,\max(0,j-1)} .
+\]
+隐含常数只依赖于 $a,B,C,D,j$，而 $H$ 只依赖于 $a,B,C,D$。
+\end{lemma}
+
+\begin{proof}
+\emph{区间的长度。} 现在选取中心 $u_n$，
+为此利用条件~\eqref{space}。考虑一个长度为 $L_n\ge1$、包含于 $E$、以 $u_n$ 为中心的区间，
+其中 $|u_n|\le CL_n$。令 $\psi_n$ 为支集含于该区间的光滑截断函数，
+它在正中间一半的区间上等于 $1$，取值在 $[0,1]$ 中。
+用一个固定截断函数的平移和伸缩来构造，使其各阶导数均一致有界。
+图~\ref{fig:cluster} 标出了 $1-\psi_n$ 可能非零的区域。
+在该区域中，$|x-u_n|\ge L_n/4$，
+且式~\eqref{decay-v} 中的指数因子满足
+\[
+ e^{a|x|}e^{a|u_n|}e^{-b|x-u_n|}
+               \le \exp\big((2aC-(b-a)/4)L_n\big).
+\]
+固定 $b=B+4+8aC$，于是 $(b-a)/4-2aC\ge1$。右端至多为 $e^{-L_n}$。现在 $M$ 已由围道估计固定，取
+\[
+                 L_n=A+(M+5)\log r_n,\qquad A\ge1 .
+\]
+于是 $e^{-L_n}r_n^M=e^{-A}r_n^{-5}$，
+而平移至 $u_n$ 所付出的代价，在我们的每个加权范数中至多为 $r_n$ 的一个固定次幂，
+这里 $A$ 固定。
+
+\begin{figure}[htb] \centering
+\begin{tikzpicture}[x=1.04cm,y=.82cm,>=stealth,font=\small]
+\fill[teal!7] (-1.7,-1.13) rectangle (1.7,1.3);
+\draw[->,gray] (0,-1.5)--(0,1.86) node[above,text=black] {$\Im z$};
+\draw[ink,thick] (-1.7,-1.13) rectangle (1.7,1.3);
+\draw[->,ink,thick] (1.7,-.72)--(1.7,0);
+\foreach \y in {-.72,.22,.40,.82} \fill[brick] (0,\y) circle (1.6pt);
+\node[left] at (-1.72,1.30) {$h_{n+1}$};
+\node[left] at (-1.72,-1.13) {$h_n$};
+\node[below] at (-1.7,-1.25) {$-a/2$};
+\node[below] at (1.7,-1.25) {$a/2$};
+\node[right,text=ink] at (1.78,.49) {$\mathcal C_n$};
+\node[right,text=brick] at (.05,-.72) {$i\gamma$};
+\fill[teal!12] (5.28,-.25) rectangle (7.28,.91);
+\draw[->,gray] (3.48,-.25)--(9.28,-.25) node[right,text=black] {$x$};
+\draw[ink,thick] (3.48,-.25) -- (4.28,-.25)
+ .. controls (4.89,-.25) and (4.67,.91) .. (5.28,.91)
+ -- (7.28,.91) .. controls (7.89,.91) and (7.67,-.25) .. (8.28,-.25)
+ -- (9.05,-.25);
+\draw[brick,thick,dashed] (3.48,.91) -- (4.28,.91)
+ .. controls (4.89,.91) and (4.67,-.25) .. (5.28,-.25)
+ -- (7.28,-.25) .. controls (7.89,-.25) and (7.67,.91) .. (8.28,.91)
+ -- (9.05,.91);
+\node[above,text=ink] at (6.28,.91) {$\psi_n$};
+\node[above,text=brick] at (8.68,.91) {$1-\psi_n$};
+\draw[<->,teal,thick] (6.28,.19)--(7.28,.19)
+  node[midway,above,font=\footnotesize] {$L_n/4$};
+\foreach \x/\p in {4.28/{u_n-L_n/2},6.28/{u_n},8.28/{u_n+L_n/2}}{
+  \draw[gray] (\x,-.25)--(\x,-.42) node[below,text=black] {$\p$};
+}
+\draw[teal,thick] (4.28,-1.02)--(4.28,-1.16)--(8.28,-1.16)--(8.28,-1.02);
+\node[below,text=teal] at (6.28,-1.16) {$E$ 中的区间};
+\end{tikzpicture}
+ \caption{左图中的矩形围住了由 $v_n$ 插值的各节点。
+在右图中，我们将其衰减中心置于 $u_n$，该点位于 $E$ 中的一个区间内。
+实线表示的截断函数使 $p_n$ 在阴影所示的中间一半区间上保持不变。
+虚线表示的因子 $1-\psi_n$ 非零之处满足 $|x-u_n|\ge L_n/4$。
+两幅图均为示意图。} \label{fig:cluster}
+\end{figure}
+
+\emph{保留部分的和。} 令
+\[
+      P_1=\sum_n\psi_n p_n,\qquad f_1=\sum_n(1-\psi_n)p_n .
+\]
+三个级数 $\sum_n v_n$、$\sum_n p_n$ 和 $P_1$ 在每个范数 $\norm{\cdot}_{B,j}$ 下均绝对收敛。
+事实上，$e^{B|x|}e^{-b|x-u_n|}\le e^{B|u_n|}$，
+故对于每个级数，其各项的范数之和
+\[
+ \ll_j e^{H/\delta}\sum_n e^{(a+B)CL_n} r_n^{M+j}M_n
+ \ll_j e^{H/\delta+(a+B)CA}\norm{f}_{a,j+k},
+\]
+其中
+\[
+                k=\left\lceil M+2+(a+B)C(M+5)\right\rceil .
+\]
+在第二个估计中，应用式~\eqref{Mn} 并取 $l=j+k$，
+余下一个可求和的因子 $r_n^{-2}$。由 $b$ 和 $M$ 的选取可知，$k$ 只依赖于 $a,B,C,D$。
+由于 $0\le\psi_n\le1$ 且 $E$ 是闭集，
+故 $P_1$ 非负，且支集含于 $E\times J$。
+
+\emph{和的喷射。} 在每个标记和每个节点处，考察 $l$ 阶导数。对于函数 $g$ 的变换，该导数的模不超过
+\[
+                \norm{g}_{a,0}\int_\R |x|^l e^{-a|x|}\,dx .
+\]
+因此我们可以逐项对喷射求和。由引理~\ref{lem:one}，$v=\sum_n v_n$ 再现了 $f$ 的全部 Hermite 数据。
+对于 $\Re v$ 也同样成立。事实上，$\widehat{\bar v}(z,h)=\overline{\widehat v(\bar z,h)}$，
+每个频率的正、负两个取值都作了插值，且 $f$ 为实值。
+加上 $q_b$ 的各个平移后，所有非零节点处的数据不变，
+而零点处的导数对于每个标记都改变相同的量。因此，$P_1+f_1=\sum_n p_n$ 满足式~\eqref{jets} 中对 $P$ 的要求。
+
+\emph{截去的尾部。} 函数 $(1-\psi_n)p_n$ 的各阶导数的支集都含于 $|x-u_n|\ge L_n/4$ 的区域中。
+因此，使用同一乘积求导法则及该区域内更强的估计可得
+\begin{equation}\label{discard}
+ \norm{f_1}_{a,j}\ll_j e^{H/\delta}\sum_n e^{-L_n}r_n^{M+j}M_n
+          \ll_j e^{H/\delta-A}\norm{f}_{a,\max(0,j-1)} .
+\end{equation}
+事实上，应用式~\eqref{Mn} 并取 $l=\max(0,j-1)$，
+就剩下 $r_n^{-5+j-l}\le r_n^{-4}$。
+各常数关于 $A$ 和区间的选取都是一致的。对两个和的估计中，
+因子 $e^{H/\delta}$ 都只来自正控制函数。
+\end{proof}
+
+\begin{proof}[定理~\ref{padding} 的证明]如前所述，
+考虑 $T=0$ 的情形。固定 $A=A_0+H/\delta$，
+其中 $A_0$ 充分大，使式~\eqref{discard} 将零阶范数压缩到至多为原来的 $1/2$。
+从 $f_0=f$ 开始，把引理~\ref{lem:tail} 应用于 $f_{l-1}$，
+得到 $P_l$ 和 $f_l$。每一步都使用相同的区间和参数。
+由几何级数估计可得 $\sum_{l\ge0}\norm{f_l}_{a,0}\le2\norm{f}_{a,0}$。
+对于 $j\ge1$，对式~\eqref{discard} 求和并关于 $j$ 归纳得到
+\[
+ \sum_{l\ge0}\norm{f_l}_{a,j}
+ \ll_j \norm{f}_{a,j}+\sum_{l\ge0}\norm{f_l}_{a,j-1}
+ \ll_j \norm{f}_{a,j}.
+\]
+因此各次输入的范数可求和，且常数与 $\delta$ 无关。只有保留下来的函数要付出 $k$ 阶导数的代价。将它们的估计求和得
+\[
+ \sum_{l\ge1}\norm{P_l}_{B,j}
+       \ll_j e^{H/\delta+(a+B)CA}\norm{f}_{a,j+k}.
+\]
+特别地，$P=\sum_{l\ge1}P_l$ 光滑、非负，支集含于 $E\times J$，且满足式~\eqref{estimate}。
+
+最后，
+\[
+         P_1+\cdots+P_l+f_l-f
+                     =\sum_{r=1}^l(P_r+f_r-f_{r-1}).
+\]
+右端每个求和项在非零节点处的喷射均为零，并且若零是节点，
+则在零处的喷射与标记无关。这两条性质在范数 $\norm{\cdot}_{a,0}$ 下都是闭的。
+左端在这一范数下趋于 $P-f$，这就证明了式~\eqref{jets}。
+\end{proof}
+
+\begin{rem}[对到原点距离的依赖]\label{rem:distance}
+取 $A=A_0+H/\delta$，刚证明的估计给出
+\[
+ C_j\ll_{a,B,C,D,j}\exp\big((1+(a+B)C)H/\delta\big).
+\]
+
+即使只有两个单节点 $\pm i\delta$、一个标记，
+且 $E=\R$、$T=0$，指数增长也是必要的。
+取一个固定的光滑隆起函数 $f$，使其积分为 $-2$。
+当 $\delta$ 很小时，任一非负插值函数都满足 $\int\cos(\delta x)P(x)\,dx=\Re\widehat f(i\delta)\le-1$。
+要产生负贡献，必须有 $|x|\ge\pi/(2\delta)$，
+所以
+\[
+  1\le\int_{|x|\ge\pi/(2\delta)}P(x)\,dx
+    \le (2/B)\norm{P}_{B,0}\exp(-B\pi/(2\delta)).
+\]
+在这族例子中，密度界可使用固定的 $D$，故 $k$ 和 $\norm{f}_{a,k}$ 都固定。
+因此在最坏情形下，$\log C_0$ 的增长至少是关于 $1/\delta$ 的线性增长。
+这些界尚未确定指数中的最优常数。
+\end{rem}
+
+\subsection{指定极点处的值}
+
+回到 $G=\Gal(K/\Q)$ 的情形，其中 $K/\Q$ 为有限 Galois 扩张。
+两个质量 $m_-=F_{\one}(0)$ 和 $m_+=F_{\one}(1)$ 出现在命题~\ref{explicit} 的极点项中。
+对于衰减率大于 $1/2$ 的检验函数，它们都是有限的。
+在右半直线上，由于权为 $e^{-x/2}$，只要把插值移得更远，
+就能使 $m_-$ 任意小。随后，我们可以在不改变各零点处数据的前提下，
+把这个质量增加到任意指定的正值。
+
+\begin{cor}[指定一个质量]\label{mass}
+设 $f$ 是 $\R\times G$ 上的实值光滑函数，
+具有衰减率 $a$，其中 $a>0$。固定 $c>0$、$T_0\in\R$ 和衰减率 $B>0$。
+则存在一个非负光滑函数 $P$，具有衰减率 $B$，
+它的矩阵与 $f$ 的相应矩阵取值相同，且直至 $m-1$ 阶的各阶导数也相同，
+这一要求施加在每个重数为 $m$ 的零点处，如推论~\ref{artinjets} 中所述。
+我们可以附加下述两个条件中的任意一个。
+\[
+\begin{aligned}
+ \operatorname{supp}P&\subset [T_0,\infty)\times G, & m_-(P)&=c,\\
+ \operatorname{supp}P&\subset (-\infty,T_0]\times G, & m_+(P)&=c .
+\end{aligned}
+\]
+\end{cor}
+
+\begin{proof}
+必要时减小输入衰减率并增大输出衰减率，故不妨假设 $0<a<1/2<B$。
+应用推论~\ref{artinjets}，取半直线 $[T,\infty)$，
+其中 $T\ge T_0$。由式~\eqref{estimate}，
+当 $T\to+\infty$ 时，
+\[
+ m_-(P)=e^{-T/2}\int_G\int_0^\infty e^{-x/2}P(T+x,g)\,dx\,dg
+       \ll_f e^{-T/2}e^{aT}\longrightarrow0.
+\]
+固定 $T$ 使得 $m_-(P)<c$。与例~\ref{ex:bump} 中一样，
+在 $(T,\infty)\times G$ 中取一个非零的非负光滑隆起函数，
+在同一半直线上以衰减率 $B$ 对它的相反数作插值。
+二者之和 $H$ 直至所要求阶数的喷射均为零，且 $m_-(H)>0$。
+将 $(c-m_-(P))H/m_-(H)$ 加到 $P$ 上就得到所需的质量。
+对于 $m_+$，取 $(-\infty,T]$，
+其中 $T\le T_0$。此时相应的界为 $O_f(e^{T/2}e^{a|T|})$，
+这里 $T\to-\infty$，于是同样的构造可将质量增至 $c$。
+\end{proof}
+
+\begin{example}[检验单个零点及其共轭]\label{ex:single}
+假设 $\Lambda_\tau$ 有一个 $m$ 重零点 $s_v$。
+我们构造一个检验函数，其谱和为 $m$，支集位于指定的左半直线或右半直线上，
+且只有 $(\tau,v)$ 与 $(\bar\tau,-v)$ 有贡献。
+由式~\eqref{fe}，这两对指标所对应的阶相等。
+
+使用推论~\ref{artinjets} 中的节点和最大重数。在式~\eqref{product} 中取 $b>1$，令
+\[
+           A(z)=c'e^{(z-iv)^2}\frac{U(z)}{(z-iv)^{m_v}},
+           \qquad A(iv)=1 .
+\]
+函数 $U$ 在 $iv$ 处的阶恰为 $m_v$，
+它可能大于 $m$。因此商在那里有一个可去奇点，补上后的值非零，
+由此确定 $c'$。其余每个节点都保留全部重数。Gauss 因子给出在 $|\Re z|\le b$ 上一致的快速衰减。
+在虚轴上作反演，并将积分线移至 $\Re z=\pm b$，
+与引理~\ref{lem:one} 中一样，得到光滑函数 $h$，
+它具有衰减率 $b$，且 $\widehat h=A$ 在 $|\Re z|<b$ 上成立。
+
+取 $f(x,g)=2\sqrt{d_\tau}\,\Re(h(x)\chi_\tau(g))$，由特征标的正交性得
+\[
+ F_\rho(1/2+z;f)=
+ \frac{\Id_{V_\rho}}{\sqrt{d_\tau}}\left(
+ \one_{\{\rho=\tau\}}A(z)+
+ \one_{\{\rho=\bar\tau\}}\overline{A(\bar z)}\right).
+\]
+在所选两对指标以外，直至所要求的阶，所有喷射都为零，
+即使对同一纵坐标处的其他型也是如此。若两对指标不同，
+则每个矩阵值的 Hilbert–Schmidt 范数的平方均为一。
+这包括 $v=0$ 但 $\tau\ne\bar\tau$ 的情形。
+若 $v=0$ 且 $\tau=\bar\tau$，
+则两项在同一对指标上相加。此时将 $f$ 除以 $\sqrt2$，
+使该处的范数平方为二。因此，在式~\eqref{W} 中，
+两项各为 $m/2$ 的贡献，或一项为 $m$ 的贡献，
+给出 $\W(f)=m$。
+
+由推论~\ref{mass} 得到非负函数 $P$，
+其支集在所选的半直线上，具有相应的指定质量，且 $\W(P)=m$。
+在所选的零点处，直至 $m-1$ 阶的各阶导数与 $f$ 的相同，
+未必为零。
+\end{example}
+
+在文献 \cite[定理~13.1 与推论~13.11]{II} 中，
+我们用综合 Riemann–Roch 定理解释这一计算。
+将单位对象的长度归一化为一后，这一构造给出一个扭曲 $D$，
+使得 $H^1_{\mathrm{arith}}(D)$ 的长度为 $m$。
+关于插值的另外两个应用，参见 \cite[引理~22.1 之前的讨论及引理~32.3]{IV}。
+
+\Needspace{10\baselineskip}
+\paragraph{反射与概率密度} 对于实值光滑函数 $f$，
+若其衰减率大于 $1/2$，则写成 $f(x,g)=e^{x/2}p(x,g)$ 后，$m_-$ 就变成普通的积分。
+令
+\[
+ \mu(p)=m_-(f)=\int p(x,g)\,dx\,dg,\qquad
+ \nu(p)=m_+(f)=\int e^x p(x,g)\,dx\,dg
+\]
+并用 $\mathcal E(p)=\W(e^{x/2}p)$ 表示谱和。反射变换
+\[
+              p^\vee(x,g)=e^{-x}p(-x,g^{-1})
+\]
+将 $f(x,g)$ 变为 $f(-x,g^{-1})$。
+它交换 $\mu$ 和 $\nu$，并且由酉性，在共同的收敛带内将 $F_\rho(s)$ 变为 $F_\rho(1-\bar s)^*$。
+因此，在临界线上，每个矩阵都被其伴随替代，$\mathcal E$ 保持不变。
+
+对于任意 $c>0$ 和任意右半直线 $I$，取 $P$ 如推论~\ref{mass} 中所述，
+使其衰减率大于 $1/2$。则 $q(x,g)=e^{-x/2}P(x,g)$ 非负且支集含于 $I\times G$。
+由指定的质量及在各零点处的匹配关系，得
+\[
+           \mu(q)=c,\qquad \mathcal E(q)=\mathcal E(p),
+                      \qquad \mathcal E(p-q)=0 .
+\]
+把这一结果用于 $p^\vee$，再将所得函数反射回去，
+便得到左半直线情形的结论，其中 $\nu$ 代替 $\mu$。
+特别地，在右半直线上取 $c=1$，就得到一个概率密度 $q$，
+其支集可位于右方任意远处，且 $\mathcal E(p-q)=0$。
+
+\Needspace{14\baselineskip}
+\subsection{重构公式在通常意义下的收敛性}\label{sub:samples}
+
+\begin{prop}[由样本重构]\label{prop:samples}
+在例~\ref{ex:bump} 中取 $B>1/2$，
+令 $h$ 为 $\varphi+P$ 的偶部。对于系数 $h_n^-$，
+即文献~\cite[式 (4.6)--(4.7)]{BRS} 中负号核的系数，
+我们有
+\begin{equation}\label{eq:samples}
+ f(y):=\widehat h(iy)=\sum_{n\ge1} n^{-1/4} h_n^-(1/2+iy)\,h((\log n)/2).
+\end{equation}
+这个级数按 $n$ 递增的顺序收敛，在 $|\Im y|<1/2$ 内局部一致收敛。特别地，$h$ 的样本确定 $h$。
+\end{prop}
+
+\begin{proof}
+取 $0<\epsilon<B-1/2$。函数 $f$ 为偶函数，
+由分部积分可知它在 $|\Im y|<1/2+\epsilon$ 内解析且一致快速衰减。
+反射将 $i\gamma$ 与 $-i\gamma$ 处的喷射互换，
+至多相差一些符号。因此，Bondarenko、Radchenko 和 Seip~\cite[定理~1.1，
+式 (1.2)]{BRS} 的重构公式中，来自零点的每一项都消失。
+按照他们的 Fourier 变换约定，在 $\xi=(\log n)/(4\pi)$ 处有
+\[
+ \int_\R f(y)e^{-2\pi i y\xi}\,dy=2\pi h((\log n)/2).
+\]
+采用~\cite[第~437~页，式 (4.15) 之后]{BRS} 中的归一化，
+这就给出式~\eqref{eq:samples} 中的各项。
+事实上，$n^{-w/2}$ 在 $w=1/2+it$ 上贡献因子 $n^{-1/4}$，
+而所用的测度为 $dt/(2\pi)$。
+
+置 $s=1/2+iy$，并记 $b_n=h_n^-(s)$，
+见式~\eqref{eq:samples}。关于抵消与分部求和，
+参见~\cite[引理~4.2 的证明、式 (4.14)--(4.15) 及命题~6.5 的证明]{BRS}。
+这里，样本的衰减可能只比 $n^{-1/4}$ 稍快。
+我们将证明在 $|\Im y|<1/2$ 的紧子集上一致成立的估计
+\[
+              \sum_{n\le X} b_n\ll_y \sqrt X\log^2(2X).
+\]
+这就够了，因为 $x^{-1/4}h((\log x)/2)$ 及其导数分别为 $O(x^{-1/4-B/2})$ 和 $O(x^{-5/4-B/2})$。
+分部求和给出尾项估计 $O_{h,y}(X^{1/4-B/2}\log^2(2X))$，
+它对每个 $B>1/2$ 都趋于零。下面我们从 Bondarenko、Radchenko 和 Seip~\cite[第~3--4~节]{BRS} 的模核出发给出论证。
+
+\paragraph{两个变换} 令 $\sigma=s/2$，
+在上半平面上置 $\phi(z)=(-iz)^{-\sigma}$，
+幂取主值。我们使用负号解 $G=F_{1/2}^-(\,\cdot\,,\sigma)$，
+见文献 \cite[定理~3.1、命题~3.3 及式 (3.9)--(3.13)]{BRS}。
+于是
+\begin{align*}
+ G(z+2)&=G(z)=\sum_{n\ge0}\alpha_n e^{\pi i n z},\\
+ G(z)+(-iz)^{-1/2}G(-1/z)&=(-iz)^{-\sigma}+(-iz)^{\sigma-1/2}.
+\end{align*}
+两个指数的实部都在 $-1/2$ 与零之间。下面核查这一构造，以及在基本区域 $|\Re z|\le1$、$|z|\ge1$ 的两端所需的估计。
+
+使用 theta 函数 $\theta(z)=\sum_{j\in\Z}e^{\pi i j^2z}$、模 lambda 函数 $\lambda$，
+以及坐标 $J=16/(\lambda(1-\lambda))$、$J_-=1-2\lambda$，
+见 \cite[第~3.2~节及式 (3.5)--(3.7)]{BRS}。
+在区域内部，令
+\[
+ G(z)=\frac12\int_{-1}^1
+ \theta(z)\theta(u)^3
+ \frac{J(z)J_-(z)}{J(z)-J(u)}\,\phi(u)\,du
+\]
+其中沿上半圆从左向右积分。这里 $J$ 是对平移两个单位和反演取商后所得空间上的坐标。
+在圆弧的每一半上，它在 $0$ 与 $64$ 之间变化。
+在无穷远处，$J(z)$ 作为 $e^{\pi iz}$ 的函数有一阶极点，
+且 $J_-(z)\to1$。在积分号下展开，得到文献~\cite[式 (3.12)]{BRS} 中的系数，
+包括常数项。
+
+平移将两条竖边配成一对。为了跨过圆弧作延拓，我们沿用 Bondarenko、Radchenko 和 Seip~\cite[命题~3.3 的证明，
+第~426~页]{BRS} 的方法。他们将 Radchenko 和 Viazovska~\cite[预印本，
+命题~2]{RV} 的论证从输入为指数函数的情形推广到了输入为具有适度增长的全纯函数的情形。
+在穿越点及其反演像附近将圆弧稍向外推，保持端点不动。
+当 $z$ 刚好在单位圆之外并处在两条路径之间时，
+只越过极点 $u=z$，因为 $-1/z$ 在圆内。
+核在乘以 $\phi/2$ 之前的留数为 $1/(\pi i)$，
+这是由 $J'=-\pi i\theta^4 JJ_-$ 得到的。
+先沿原路径再沿反向的新路径，就按正向围住了 $z$。
+因此，原积分等于变形后的积分加上 $\phi(z)$。
+
+在所选两点附近，变形后的积分跨过原来的两段子弧仍然全纯。
+特别地，在 $i$ 附近，$z$ 和 $-1/z$ 都不在新路径上。
+当 $z=i$ 时，由于 $J_-(i)=0$，积分为零，
+故加回 $\phi(i)$ 后得到 $G(i)=1$。
+反演保持 $J$ 不变，使 $J_-$ 变号，并使 $\theta$ 乘以 $(-iz)^{1/2}$。
+因此，变形后的积分满足齐次反演律，加上 $\phi$ 就得到上面的两个幂。
+对该区域作平移和反演所得的各个像铺满半平面~\cite[第~421--422~页]{BRS}。
+各公式在跨过每条边时都相符，且唯一的关系是反演的平方为恒等变换。
+这样就把 $G$ 全纯延拓到了整个上半平面。
+
+\paragraph{点 1 处的尖点} 我们直接证明 $G$ 在该区域中保持有界。
+余下要考虑的端部只有 $\pm1$ 处的两个，它们通过平移等价。
+写成 $z=1-1/w$，这里考虑的是 $1$ 附近。
+在该区域中 $\Re w$ 保持有界，从另一端平移过来之后也是如此。
+在尖点坐标 $q=e^{2\pi iw}$ 下，$J(z)$ 有一阶零点，
+且 $|\theta(z)|\asymp |w|^{1/2}|q|^{1/8}$，
+见 \cite[式 (3.4)]{BRS}。因此，
+当 $r=|J(z)|$ 很小时，
+\[
+ |\theta(z)J(z)J_-(z)|\ll r^{5/8}\sqrt{\log(1/r)},
+ \qquad J_-^2=1-64/J .
+\]
+在路径的任一端令 $t=J(u)$。当 $|t|$ 很小时，
+\[
+ |\theta(u)^3\phi(u)\,du|
+       \ll_y |t|^{-5/8}(\log(1/|t|))^{-1/2}|dt|
+\]
+这由同样的展开及 $J'$ 的公式得到，同时也说明了积分在两端收敛。
+为得到圆弧附近的一致性，采用~\cite[命题~6.1 的证明，
+第~447--448~页]{BRS} 中的围道变形。
+在两条提升路径上，分别将末端的一小段在 $t$ 平面内转至方向与 $\Im J(z)$ 的符号相反的虚轴射线上，
+并在固定的小半径 $a$ 处接回去，这里取 $r<a/2$。
+当 $J(z)$ 是负实数时，任一条射线都可以。边界值按连续性取得。
+在两条提升路径上，转过有界角度后，$\Re w$ 都保持有界。
+这样转动不越过极点，并且由可积性，尖端处的小圆弧在极限中没有贡献。
+在连接弧上有 $|J(z)-t|\ge a/2$。
+在射线上，令 $x=|t|$，则 $|J(z)-t|^2\ge r^2+x^2\ge(r+x)^2/2$。
+因此，略去前置因子后的积分，以一个常数乘以下式为上界
+\[
+ 1+\int_0^a \frac{x^{-5/8}}{(r+x)\sqrt{\log(1/x)}}\,dx
+ \ll \frac{r^{-5/8}}{\sqrt{\log(1/r)}} .
+\]
+事实上，积分到 $\sqrt r$ 为止时，用 $\tfrac12\log(1/r)$ 作为对数的下界，
+再以 $r$ 为尺度作代换。超过 $\sqrt r$ 后，
+积分 $O(x^{-13/8})$ 的代价为 $O(r^{-5/16})$。
+乘回前置因子即证得有界性。
+
+\paragraph{带 Fourier 权计算反演次数} 我们对~\cite[第~6.2 与~6.5~节]{BRS} 中的约化方法稍作改动。
+对整数 $X\ge2$，令 $v=1/X$。在高度 $v$ 处提取系数，
+再将公比为 $e^{\pi(v-ix)}$ 的几何级数相加，
+得到
+\[
+ \left|\sum_{0\le n\le X}\alpha_n\right|
+       \ll\int_{-1}^1 \frac{|G(x+iv)|}{|x|+v}\,dx .
+\]
+从 $z_0=x+iv$ 开始，只要 $|z_j|<1$，
+就取 $z_{j+1}=-1/z_j+2l$，并选取 $l\in\Z$ 使实部保持在 $[-1,1]$ 内。
+高度 $v_j$ 严格递增，且具有 $v/|cz_0+d|^2$ 的形式，
+其中 $c,d$ 为整数。只有有限多对这样的整数给出不小于 $v$ 的高度，
+且 $v_j\le1/v$。反演公式中的每个幂单独贡献 $O_y(v_{j+1}^{1/4})$，
+这是在乘以 $v_j^{1/4}$ 之后的估计，因为 $|z_j|<1$ 且 $v_{j+1}=v_j/|z_j|^2$。
+变换后的一项的绝对值为 $v_{j+1}^{1/4}|G(z_{j+1})|$。
+只有最后的高度才可能超过一。因此，若共作 $N(x)$ 次反演，
+上面的界就给出
+\[
+             |G(x+iv)|\ll_y v^{-1/2}+v^{-1/4}N(x).
+\]
+
+在每个仍需反演的点处，写成 $z_j=(az_0+b)/(cz_0+d)$，
+其中行列式为一且 $a>0$。则 $a>|c|$。
+事实上，若某一步之后还要再反演，就有 $l\ne0$，
+所以新的首个元素的绝对值 $|2la-c|$ 大于 $a$，
+后者是新的下方元素的绝对值。特别地，在同一条路径上，
+没有矩阵会被重复计数。置
+\[
+ m=a-c,\quad n=a+c,\quad p=-d-b,\quad q=d-b.
+\]
+这些整数都是奇数，因为矩阵模二后或为单位矩阵，或为交换矩阵。
+我们有 $qn-pm=2$，而 $|z_j|<1$ 刻画了以 $(p/n,q/m)$ 为直径的半圆盘，
+它位于 $z_0$ 平面中。其半径 $1/(mn)$ 大于 $v$。
+
+只有 $(-1,1)$ 跨过零点，因为此时 $qn+|p|m=2$。
+它在加权积分中的贡献为 $O(\log(2X))$，
+这里被积的函数是 $N$。由反射，只需考虑位于正半轴上的直径。
+每个这样的直径的贡献至多为 $2/(mp)$，即其长度乘以 $n/p$。
+要与我们所取的线段相交，必须有 $p\le n$。
+固定 $m,p$ 后，每一种把 $mp+2$ 分解为 $qn$ 的方式至多确定一个矩阵。
+因此，以 $\tau$ 表示约数函数，则
+\[
+ \int_{-1}^1\frac{N(x)}{|x|+v}\,dx
+ \ll\log(2X)+\sum_{m,p\le X}\frac{\tau(mp+2)}{mp}
+ \ll X^{1/4},
+\]
+这里用到了 $\tau(k)\ll k^{1/8}$。由此得到 $\sum_{n\le X}\alpha_n\ll_y\sqrt X\log(2X)$。
+
+\paragraph{确定级数的和} 记 $\zeta^*(w)=\pi^{-w/2}\Gamma(w/2)\zeta(w)$。
+由 \cite[式 (4.6)--(4.7)]{BRS}，
+\[
+ b_n=\frac{\zeta^*(s)}2\sum_{d^2\mid n}\mu(d)\alpha_{n/d^2},
+\]
+其中 $\mu$ 为 M\"obius 函数。对 $d\le\sqrt X$ 求和至多再引入一个对数因子，
+正如所述。令 $V(w)=\widehat h(w-1/2)$。
+若 $\zeta^*(s)=0$，则 $V(s)$ 及每个 $b_n$ 都为零。
+否则定义
+\[
+ K(w)=\frac{\zeta^*(s)}{2\zeta^*(w)} A(w/2),\qquad
+ A(u)=\int_0^\infty(G(it)-\alpha_0)t^u\,\frac{dt}{t}
+                       \quad(\Re u>1/2).
+\]
+这里 $A(u)=A^-_{1/2}(u,\sigma)$，
+采用的是文献 \cite[式 (4.1)--(4.3)]{BRS} 中的记号。
+取 $k=1/2$，将积分在一处分开并作反演，得到
+\begin{align*}
+ A(u)={}&\frac1{u-\sigma}+\frac1{u-k+\sigma}
+          -\frac{\alpha_0}{u}-\frac{\alpha_0}{u-k}\\
+ &+\int_1^\infty(G(it)-\alpha_0)(t^u-t^{k-u})\,\frac{dt}{t}.
+\end{align*}
+于是 $K(1-w)=-K(w)$，这是由 $\zeta^*$ 的函数方程得到的。
+部分和的界保证各个系数至多按多项式增长。因此，在充分靠右处逐项积分，
+得到 $K(w)=\sum b_n n^{-w/2}$。
+在直线 $\Re w=c$ 上，其中 $1<c<\min(3/2,1/2+B)$，
+由分部求和可得尾项估计 $O_{y,c}((1+|w|)X^{(1-c)/2}\log^2(2X))$，
+从而将级数延拓到这条直线。由于 $V$ 在那里快速衰减，
+我们可以将部分和乘以 $V(w)\,dw/(2\pi i)$ 后沿直线向上积分并取极限，
+如~\cite[式 (4.13)--(4.15)]{BRS} 中所做的那样。
+令 $L_n=(\log n)/2$，对 $e^{(c-1/2)x}h(x)$ 应用 Fourier 反演得
+\[
+  \frac1{2\pi i}\int_{\Re w=c} V(w)n^{-w/2}\,dw
+   =n^{-c/2}e^{(c-1/2)L_n}h(L_n)=n^{-1/4}h(L_n).
+\]
+
+将积分线移到实部为 $1-c$ 处，在移动之前先插入因子 $e^{\eta(w-1/2)^2}$，
+其中 $\eta>0$。在零和一处，$\zeta^*$ 的极点抵消 $A(w/2)$ 可能有的极点。
+在非平凡零点处，$V$ 的喷射按全部重数抵消分母。
+函数 $VK$ 在 $s,1-s$ 两处的留数均为 $V(s)$，
+这是由偶性、$\zeta^*(1-s)=\zeta^*(s)$ 以及由 $u=w/2$ 产生的因子二得到的。
+当 $s=1/2$ 时，主部相加给出留数 $2V(1/2)$。
+
+\Needspace{6\baselineskip}
+为说明移线的合理性，我们给出 $V/\zeta$ 在高度 $T$ 很大时沿水平线段的多项式界。
+事实上，取一个固定的开矩形包住 $[1-c,c]$，
+使其闭包位于 $|\Re w-1/2|<B$ 中，
+再将它平移 $iT$。把该矩形映到一个以 $c+iT$ 的像为中心的圆盘。
+将 $V$ 和 $\zeta$ 同时除以对应于内部各 zeta 零点的同一个有限 Blaschke 乘积。
+它们在边界上的界在内部仍然成立，前者有界，后者由 $\zeta$ 在固定带域上的估计可知有多项式界。
+第二个商 $Q$ 没有零点，且由 Euler 乘积可知其模在中心处有正下界。
+对 $C\log|T|-\log|Q|$ 应用 Harnack 不等式，
+其中 $C$ 充分大，便得到 $1/Q$ 沿这条线段的多项式界，
+因为该线段的像始终位于一个固定的紧子圆盘中。表示 $A$ 的分拆后的积分在这些高度处有界。
+现在由 Stirling 公式可知，除 Gauss 因子外至多有指数增长，
+故水平积分趋于零。
+
+由反射，两侧向上积分的结果互为相反数。因此右边的积分为 $e^{\eta(s-1/2)^2}V(s)$。
+在该积分中可令 $\eta$ 递减到零，这是因为 $V$ 快速衰减且 $K$ 的级数满足上述估计。
+这就证明了式~\eqref{eq:samples}。
+在实轴上作 Fourier 反演即可恢复 $h$。
+\end{proof}
+
+\Needspace{9\baselineskip}
+\phantomsection
+\addcontentsline{toc}{section}{参考文献}
+\begin{thebibliography}{BSD}
+\small
+\item[]\hspace*{-\leftmargin}\textit{配套论文}\nopagebreak
+
+\bibitem[S1]{II}
+{\raggedright OpenAI,
+\href{https://github.com/openai/math/blob/main/preprints/Synthetic-arithmetic-cohomology-I-Construction-and-Riemann-Roch-December-25-2026/paper.pdf}{\emph{Synthetic arithmetic cohomology I. Construction and Riemann--Roch}},
+\mbox{OpenAI Math Release preprint}
+\href{https://github.com/openai/math/blob/main/preprints/Synthetic-arithmetic-cohomology-I-Construction-and-Riemann-Roch-December-25-2026/paper.pdf}{\textcolor[rgb]{0.02,0.38,0.38}{\fontsize{9}{11}\selectfont\texttt{OAI:Synthetic-arithmetic-cohomology-I-\allowbreak{}Construction-and-Riemann-Roch-December-25-2026}}},~2026.\par}
+译名《综合算术上同调 I. 构造与 Riemann--Roch 定理》。
+\bibitem[S3]{IV}
+{\raggedright OpenAI,
+\href{https://github.com/openai/math/blob/main/preprints/Synthetic-arithmetic-cohomology-III-Periods-heights-and-regulators-December-25-2026/paper.pdf}{\emph{Synthetic arithmetic cohomology III. Periods, heights and regulators}},
+\mbox{OpenAI Math Release preprint}
+\href{https://github.com/openai/math/blob/main/preprints/Synthetic-arithmetic-cohomology-III-Periods-heights-and-regulators-December-25-2026/paper.pdf}{\textcolor[rgb]{0.02,0.38,0.38}{\fontsize{9}{11}\selectfont\texttt{OAI:Synthetic-arithmetic-cohomology-III-\allowbreak{}Periods-heights-and-\allowbreak{}regulators-December-25-2026}}},~2026.\par}
+译名《综合算术上同调 III. 周期、高度与调节子》。
+\par\addvspace{.6\baselineskip}
+\item[]\hspace*{-\leftmargin}\textit{其他参考文献}\nopagebreak
+
+\bibitem{AlpAnn} L. Alp\"oge,
+\href{https://x.com/__alpoge__/status/2130080183470411888}{Announcement of joint work on Artin holomorphy and other problems},
+December 7, 2026.
+译名《关于 Artin 全纯性及其他问题的合作研究公告》。
+\bibitem{AlpLean} L. Alp\"oge, Anonymous and Claude,
+\href{https://github.com/AndrewVSutherland/alpoge-anon-claude/blob/main/README.md\#the-statements-and-their-proofs}{Artin holomorphy and the extended Riemann hypothesis},
+Project~14 in \emph{Alp\"oge--Anonymous--Claude Lean proofs},
+readable edition, ed. A.~V. Sutherland, 2026.
+译名《Artin 全纯性与扩展 Riemann 假设》。
+\bibitem{Artin24} E. Artin, \href{https://doi.org/10.1007/BF02954618}{\"Uber eine neue Art von $L$-Reihen},
+\emph{Abh. Math. Sem. Univ. Hamburg} \textbf{3} (1924), 89--108.
+译名《论一类新的 $L$ 级数》。
+\bibitem{Recip} E. Artin, \href{https://doi.org/10.1007/BF02952531}{Beweis des allgemeinen Reziprozit\"atsgesetzes},
+\emph{Abh. Math. Sem. Univ. Hamburg} \textbf{5} (1927), 353--363.
+译名《一般互反律的证明》。
+\bibitem{Artin31} E. Artin, \href{https://doi.org/10.1007/BF02941010}{Zur Theorie der $L$-Reihen mit allgemeinen Gruppencharakteren},
+\emph{Abh. Math. Sem. Univ. Hamburg} \textbf{8} (1931), 292--306.
+译名《具有一般群特征标的 $L$ 级数理论》。
+\bibitem{BT} C. A. Berenstein and B. A. Taylor,
+\href{https://hdl.handle.net/2027.42/23512}{A new look at interpolation theory for entire functions of one variable},
+\emph{Adv. Math.} \textbf{33} (1979), 109--143.
+译名《单复变量整函数插值理论新探》。
+\bibitem{Bohr} H. Bohr, \emph{Almost Periodic Functions},
+text translated by Harvey Cohn, appendices translated by F. Steinhardt, Chelsea, New York, 1951.
+译名《概周期函数》。
+\bibitem{BRS} A. Bondarenko, D. Radchenko and K. Seip,
+\href{https://doi.org/10.1007/s00365-022-09599-w}{Fourier interpolation with zeros of zeta and $L$-functions},
+\emph{Constr. Approx.} \textbf{57} (2023), 405--461.
+译名《利用 zeta 函数与 $L$ 函数的零点进行 Fourier 插值》。
+\bibitem{Booker} A. R. Booker, Artin's conjecture, Turing's method, and the Riemann hypothesis,
+\emph{Experiment. Math.} \textbf{15} (2006), 385--407.
+Preprint \href{https://arxiv.org/abs/math/0507502v1}{arXiv:math/0507502v1}.
+译名《Artin 猜想、Turing 方法与 Riemann 假设》。
+\bibitem{Brauer} R. Brauer, \href{https://doi.org/10.2307/1969183}{On Artin's $L$-series with general group characters},
+\emph{Ann. of Math.} (2) \textbf{48} (1947), 502--514.
+译名《论具有一般群特征标的 Artin $L$ 级数》。
+\bibitem{BDST} K. Buzzard, M. Dickinson, N. I. Shepherd-Barron and R. Taylor,
+\href{https://virtualmath1.stanford.edu/~rltaylor/artin.pdf}{On icosahedral Artin representations},
+\emph{Duke Math. J.} \textbf{109} (2001), 283--318.
+译名《论二十面体型 Artin 表示》。
+\bibitem{ChenEquiv} W. Chen, \emph{Spectral height inequalities equivalent to Artin holomorphy and the generalized Riemann hypothesis},
+\href{https://hexagonmath.org/pdf/2612.03294v1}{Hexagon 2612.03294v1}, 2026.
+译名《等价于 Artin 全纯性和广义 Riemann 假设的谱高度不等式》。
+\bibitem{DS} P. Deligne and J.-P. Serre,
+\href{https://www.numdam.org/item/ASENS_1974_4_7_4_507_0/}{Formes modulaires de poids~$1$},
+\emph{Ann. Sci. \'Ecole Norm. Sup.} (4) \textbf{7} (1974), 507--530.
+译名《权为 $1$ 的模形式》。
+\bibitem{FM} R. Foote and V. Kumar Murty, \href{https://doi.org/10.1017/S0305004100001316}{Zeros and poles of Artin $L$-series},
+\emph{Math. Proc. Cambridge Philos. Soc.} \textbf{105} (1989), 5--11.
+译名《Artin $L$ 级数的零点与极点》。
+\bibitem{Hecke} E. Hecke, \"Uber die $L$-Funktionen und den Dirichletschen Primzahlsatz f\"ur einen beliebigen Zahlk\"orper, \emph{Nachr. Ges. Wiss. G\"ottingen, Math.-Phys. Kl.} (1917), 299--318.
+Eine neue Art von Zetafunktionen und ihre Beziehungen zur Verteilung der Primzahlen, Erste Mitteilung, \emph{Math. Z.} \textbf{1} (1918), 357--376, Zweite Mitteilung, \textbf{6} (1920), 11--51.
+译名《论任意数域上的 $L$ 函数与 Dirichlet 素数定理》。
+同条第二题译名《一类新的 zeta 函数及其与素数分布的关系》（第一、第二篇通讯）。
+\bibitem{Heilbronn} H. Heilbronn, \href{https://doi.org/10.4153/CJM-1973-090-3}{On real zeros of Dedekind $\zeta$-functions},
+\emph{Canad. J. Math.} \textbf{25} (1973), 870--873.
+译名《论 Dedekind $\zeta$ 函数的实零点》。
+\bibitem{Hermite} C. Hermite,
+\href{https://doi.org/10.1515/crelle-1878-18788405}{Sur la formule d'interpolation de Lagrange},
+\emph{J. Reine Angew. Math.} \textbf{84} (1878), 70--79.
+译名《论 Lagrange 插值公式》。
+\bibitem{KW} C. Khare and J.-P. Wintenberger,
+\href{https://www.math.ucla.edu/~shekhar/papers/results.pdf}{Serre's modularity conjecture (I)},
+\emph{Invent. Math.} \textbf{178} (2009), 485--504.
+译名《Serre 模性猜想（I）》。
+\bibitem{Landau} E. Landau, \emph{Handbuch der Lehre von der Verteilung der Primzahlen},
+Vol.~II, Teubner, Leipzig and Berlin, 1909.
+译名《素数分布理论手册》。
+\bibitem{Langlands} R. P. Langlands, \emph{Base Change for $\mathrm{GL}(2)$},
+Annals of Mathematics Studies, vol.~96, Princeton University Press, 1980.
+译名《$\mathrm{GL}(2)$ 的基变换》。
+\bibitem{Liu} Baiying Liu, \emph{Two alternative proofs of Artin holomorphy and the extended Riemann hypothesis, with applications},
+\href{https://arxiv.org/abs/2612.28560v1}{arXiv:2612.28560v1}, 2026.
+译名《Artin 全纯性及扩展 Riemann 假设的另两种证明与应用》。
+\bibitem{vM} H. von Mangoldt,
+Zur Verteilung der Nullstellen der Riemannschen Funktion $\xi(t)$,
+\emph{Math. Ann.} \textbf{60} (1905), 1--19.
+译名《论 Riemann 函数 $\xi(t)$ 的零点分布》。
+\bibitem{Nelson} P. D. Nelson (compiler),
+\href{https://ultronozm.github.io/grh-workbook/artin-original-route/index.html}{Artin's holomorphy conjecture via exercises},
+in \emph{GRH and more via exercises},
+\href{https://github.com/ultronozm/grh-workbook/tree/main/artin-original-route}{original Artin exercises, December 18, 2026}.
+译名《通过习题研究 Artin 全纯性猜想》。
+\bibitem{Neukirch} J. Neukirch, \emph{Algebraic Number Theory},
+Grundlehren Math. Wiss., vol.~322, Springer, Berlin, 1999.
+译名《代数数论》。
+\bibitem{ERH}
+{\raggedright OpenAI,
+\href{https://github.com/openai/math/blob/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf}{\emph{The extended Riemann hypothesis for Dedekind zeta functions}},
+\mbox{OpenAI Math Release preprint}
+\href{https://github.com/openai/math/blob/main/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf}{\textcolor[rgb]{0.02,0.38,0.38}{\fontsize{9}{11}\selectfont\texttt{OAI:The-extended-Riemann-hypothesis-for-\allowbreak{}Dedekind-zeta-functions-December-11-2026}}},~2026.\par}
+译名《Dedekind zeta 函数的扩展 Riemann 假设》。
+\bibitem{H}
+{\raggedright OpenAI,
+\href{https://github.com/openai/math/blob/main/preprints/The-Riemann-hypothesis-for-elliptic-curves-over-Q-and-their-symmetric-powers-December-19-2026/paper.pdf}{\emph{The Riemann hypothesis for elliptic curves over $\mathbb Q$ and their symmetric powers}},
+\mbox{OpenAI Math Release preprint}
+\href{https://github.com/openai/math/blob/main/preprints/The-Riemann-hypothesis-for-elliptic-curves-over-Q-and-their-symmetric-powers-December-19-2026/paper.pdf}{\textcolor[rgb]{0.02,0.38,0.38}{\fontsize{9}{11}\selectfont\texttt{OAI:The-Riemann-hypothesis-\allowbreak{}for-elliptic-curves-\allowbreak{}over-Q-and-their-symmetric-\allowbreak{}powers-December-19-2026}}},~2026.\par}
+译名《$\mathbb Q$ 上椭圆曲线及其对称幂的 Riemann 假设》。
+\bibitem{PS} V. Pilloni and B. Stroh,
+\href{https://www.imo.universite-paris-saclay.fr/~vincent.pilloni/Artinfinal.pdf}{Surconvergence, ramification et modularit\'e},
+\emph{Ast\'erisque} \textbf{382} (2016), 195--266.
+译名《过收敛、分歧与模性》。
+\bibitem{RV} D. Radchenko and M. Viazovska,
+\href{https://doi.org/10.1007/s10240-018-0101-z}{Fourier interpolation on the real line},
+\emph{Publ. Math. Inst. Hautes \'Etudes Sci.} \textbf{129} (2019), 51--81.
+Preprint \href{https://arxiv.org/abs/1701.00265v2}{arXiv:1701.00265v2}.
+译名《实直线上的 Fourier 插值》。
+\bibitem{Serre} J.-P. Serre, \emph{Linear Representations of Finite Groups},
+Graduate Texts in Mathematics, vol.~42, Springer, New York, 1977.
+译名《有限群的线性表示》。
+\bibitem{Tate} J. Tate, Fourier analysis in number fields and Hecke's zeta-functions,
+in \emph{Algebraic Number Theory}, ed. J. W. S. Cassels and A. Fr\"ohlich, Academic Press, London, 1967, 305--347.
+译名《数域上的 Fourier 分析与 Hecke 的 zeta 函数》。
+\bibitem{TZ} J. Thorner and A. Zaman,
+\href{https://doi.org/10.2140/ant.2017.11.1135}{An explicit bound for the least prime ideal in the Chebotarev density theorem},
+\emph{Algebra \& Number Theory} \textbf{11} (2017), 1135--1197.
+译名《Chebotarev 密度定理中最小素理想的一个显式界》。
+\bibitem{Tunnell} J. Tunnell, \href{https://doi.org/10.1090/S0273-0979-1981-14936-3}{Artin's conjecture for representations of octahedral type},
+\emph{Bull. Amer. Math. Soc. (N.S.)} \textbf{5} (1981), 173--175.
+译名《八面体型表示的 Artin 猜想》。
+\bibitem{Weil} A. Weil, Sur les ``formules explicites'' de la th\'eorie des nombres premiers,
+\emph{Comm. S\'em. Math. Univ. Lund}, Tome suppl\'ementaire (1952), 252--265.
+译名《论素数理论的“显式公式”》。
+\bibitem{Weil2} A. Weil, \href{https://www.mathnet.ru/rus/im2289}{Sur les formules explicites de la th\'eorie des nombres},
+\emph{Izv. Akad. Nauk SSSR Ser. Mat.} \textbf{36} (1972), 3--18.
+译名《论数论中的显式公式》。
+\bibitem{Stark} H. M. Stark, Some effective cases of the Brauer--Siegel theorem,
+\emph{Invent. Math.} \textbf{23} (1974), 135--152.
+译名《Brauer--Siegel 定理的若干有效情形》。
+\bibitem{MV} H. L. Montgomery and R. C. Vaughan,
+\emph{Multiplicative Number Theory I. Classical Theory},
+Cambridge Studies in Advanced Mathematics, vol.~97, Cambridge University Press, 2007.
+译名《乘法数论 I. 经典理论》。
+\end{thebibliography}
+\end{document}

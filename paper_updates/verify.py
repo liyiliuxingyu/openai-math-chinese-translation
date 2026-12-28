@@ -92,7 +92,7 @@ def verify():
         review=change.get('previous_review')
         total,current=change['previous_total'],change['previous']
     check(total==748 and current==state['catalogue_snapshots'][0]['commit'],'original scope')
-    check([x[0] for x in data if x[4]=='全文已译']==list(map(str,published)),'scope')
+    check([x[0] for x in data if x[4]=='全文已译']==list(map(str,sorted(published))),'scope')
     check(all(data[i-1][4]=='待译' for i in state.get('deferred_indices',[])),'deferred')
     check(state['baseline_remaining']==state['baseline_total']-sum(
         data[i-1][1].isdigit() for i in published),'baseline')
