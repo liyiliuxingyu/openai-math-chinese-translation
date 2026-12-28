@@ -1,0 +1,219 @@
+\section{树的覆盖}
+\label{sec:trees}
+
+现在要覆盖一整条扩张链。输入是一棵有限树，其中沿每条路径的各边标号两两不交，各个子节点分布都具有分散性。
+目标是使一条完整路径上的标号都包含在一个乘积样本中，所付代价为最大扩张大小的对数级。
+
+\emph{$X$ 上的概率树}是一棵所有叶子深度相同的有限有根树，并配备如下数据。给定概率分布 $\nu_v$，
+其定义域为子节点集 $\ch(v)$，其中 $v$ 遍历所有非叶节点。另有标号 $A_v(b)\subseteq X$，
+它标在从 $v$ 到每个子节点 $b$ 的弧上。我们删去权重为零的子节点。不同节点或不同弧可以带有相同的标号，
+绝不因标号相同就将节点视为同一个。除非另作说明，\emph{路径}一律指从根到叶子的完整路径。记
+\[
+ \UU(P)=\bigcup_{(v,b)\in P}A_v(b)
+\]
+为这条路径上标号的并。
+
+若沿每条路径的各标号两两不交，就称这棵树是\emph{不交的}。若一层中所有标号的大小都至多为 $m$，
+就称该层具有\emph{容量} $m$。若紧邻某一层上方的每个节点的子节点分布都是 $a$-分散的，
+就称这一层是\emph{$a$-分散的}。所以各项要求只涉及单个子节点分布，对整条路径的分布不作分散性假设。
+
+\Needspace{13\baselineskip} \begin{theorem}[树覆盖]
+\label{thm:tree}
+ 设 $\TT$ 是有限集 $X$ 上一棵有 $k\ge1$ 层的不交概率树。假设每层都是 $\sigma$-分散的，
+其中 $\sigma>0$，且各层的正整数容量满足
+\[
+ \ell_{i+1}\ge16\ell_i\qquad(1\le i<k).
+\]
+令
+\[
+ r=\min\{1,\;16\ee^{50}\sigma(1+\log_2\ell_k)\}.
+\]
+则
+\[
+ \PP_{W\sim\mu_r}
+ \bigl(\UU(P)\subseteq W\text{，其中 }P\text{ 是 }\TT\text{ 的某条路径}\bigr)
+ \ge\tfrac23.
+\]
+\end{theorem}
+
+第~\ref{sec:graphs} 节为 $H$ 构造了这样的树，
+其中 $\sigma=128\pE(n,H)$ 且 $\ell_k\le e(H)$。为证明树覆盖定理，
+我们反复对树进行剪枝并重新赋权，同时用较小的子集替换各标号。因此必须允许空标号和大小不等的标号。
+
+\subsection{一次同步约化}
+
+\begin{lemma}[约化]
+\label{lem:reduction}
+ 设 $\TT$ 是一棵有 $k\ge1$ 层的不交概率树，
+各层的正整数容量 $m_1,\ldots,m_k$ 满足 $m_{j+1}\ge16m_j$。
+假设第 $j$ 层是 $\alpha_j$-分散的，其中
+\[
+ 0<\alpha_j\le a,\qquad \rho=\ee^{50}a<1.
+\]
+存在一个确定性过程，给定 $W\sim\mu_\rho$，该过程至少以 $3/4$ 的概率成功，
+成功时返回一棵层数相同的不交概率树 $\TT'$，
+且满足下列条件。\begin{enumerate}[label=(\roman*),leftmargin=2.2em,itemsep=3pt]
+\item 第 $j$ 层具有容量 $\lfloor m_j/2\rfloor$，
+且是 $\alpha_j/(1-\ee^{-m_j})$-分散的。
+\item 对每条路径 $Q$（属于 $\TT'$），
+都存在路径 $P$（属于 $\TT$），使得
+\begin{equation}\label{eq:recovery}
+   \UU(P)\subseteq W\cup\UU(Q).
+ \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+ 输出将是一棵子树，其标号为 $A_v(b)\setminus W$，其子节点分布由局部转移中目标的边缘分布得到。
+我们先确定可以保留哪些子节点，要求丢弃的转移概率质量至多为 $\ee^{-m_j}$，
+这一要求适用于出弧位于第 $j$ 层的每个保留节点。在以下分析中始终固定输入树。在出弧位于第 $j$ 层的节点处，
+将第~\ref{sec:resampling} 节的转移用于该节点的子节点分布和容量 $m_j$。所有节点都用同一个集合 $W$。
+固定 $W$，用 $d_v(W)$ 表示在 $v$ 处发生局部失败的概率，
+用 $t_{vb}(W)$ 表示未发生局部失败且目标为 $b$ 的概率。因此
+\begin{equation}\label{eq:local-masses}
+ d_v(W)+\sum_{b\in\ch(v)}t_{vb}(W)=1.
+\end{equation}
+所有这些概率都针对固定输入树在任何剪枝或条件化之前的子节点分布而言。
+
+\medskip\noindent \textit{剪枝。}在构造的余下部分中，
+固定 $W$ 并令 $\epsilon_j=\ee^{-m_j}$。将所有叶子定为好节点。自下而上，
+若节点 $v$ 的出弧位于第 $s$ 层，则在下式成立时将其定为好节点。
+\begin{equation}\label{eq:good-node}
+ \sum_{\substack{b\in\ch(v)\\b\ \text{好}}}t_{vb}(W)
+ \ge1-\epsilon_s.
+\end{equation}
+当且仅当根是好节点时，此次尝试成功。
+
+为估计根是坏节点的概率，在输入树的每个节点上定义一个非负势函数。在叶子处令 $D_v(W)=0$，在出弧位于第 $s$ 层的节点处，递归定义
+\begin{equation}\label{eq:pruning-recurrence}
+ D_v(W)=\frac{d_v(W)+\sum_{b\in\ch(v)}t_{vb}(W)D_b(W)}{\epsilon_s}.
+\end{equation}
+每个坏节点都满足 $D_v(W)>1$。事实上，假定它的坏子节点均满足此式，
+则式~\eqref{eq:pruning-recurrence} 中的分子至少为
+\[
+ d_v(W)+\sum_{b\ \text{坏}}t_{vb}(W)>\epsilon_s,
+\]
+最后一个不等式由式~\eqref{eq:local-masses} 成立而式~\eqref{eq:good-node} 不成立得到。
+由此通过反向归纳证明了断言。
+
+\medskip\noindent \textit{势函数的期望。}现对 $W\sim\mu_\rho$ 取平均。
+固定一个子节点 $b$，设其父节点为 $v$，父节点的出弧位于第 $s$ 层。将该子节点入弧的标号简记为 $A_b$。
+在 $b$ 下方的整棵子树中，每个标号都与 $A_b$ 不交，这是因为每个这样的标号都位于一条经过进入 $b$ 的弧的路径上。
+该子树中任一节点处的转移只考察 $W$ 在这个节点的各个子节点标号之并上的取值。因此，
+由递归定义，$D_b(W)$ 只依赖于 $W$ 在 $A_b$ 以外的取值。
+
+这一陈述对固定输入树的每个节点都成立，此时尚未以该节点是好节点或得到保留为条件。
+图~\ref{fig:outside} 展示了使这一点得以成立的不交性。
+\input{figures/outside-label}
+
+在 $v$ 处的局部转移中，
+\[
+ t_{vb}(W)\le
+ \PP\bigl(\text{目标}=b,\ Z(Y)\ge\ee^{-10m_s}\mid W\bigr).
+\]
+因此可以应用式~\eqref{eq:distortion}，取 $f(W)=D_b(W)$。
+结合式~\eqref{eq:local-failure} 和 $\epsilon_s^{-1}=\ee^{m_s}$，由递推式可得
+\begin{equation}\label{eq:expected-potential}
+ \EE D_v(W)
+ \le \ee^{-8m_s}
+    +\ee^{12m_s}\sum_{b\in\ch(v)}\nu_v(b)\,\EE D_b(W).
+\end{equation}
+这一步控制了重复使用 $W$ 所造成的相依性。由于子节点权重之和为一，反向归纳给出
+\[
+ \EE D_v(W)\le
+ \sum_{j=s}^k
+ \exp\left(12\sum_{h=s}^{j-1}m_h-8m_j\right).
+\]
+特别地，若 $o$ 是根，则
+\begin{align*}
+ \PP(o\text{ 是坏节点})
+ &\le\EE D_o(W)\\
+ &\le\sum_{j=1}^k
+   \exp\left(12\sum_{h<j}m_h-8m_j\right)
+ <\tfrac14.
+\end{align*}
+最后一个不等式用到了几何增长给出的 $\sum_{h<j}m_h\le m_j/15$，
+以及各 $m_j$ 是互不相同的正整数这一事实。因此该和至多为 $\sum_{m\ge1}\ee^{-7m}<1/4$。
+
+\medskip\noindent \textit{约化后的树。}若尝试成功，就从已判为好节点的根出发。对任意好节点 $v$，
+若其出弧位于第 $j$ 层，令
+\[
+ \gamma_v(W)=\sum_{b\ \text{好}}t_{vb}(W)\ge1-\epsilon_j.
+\]
+对每个好子节点 $b$，只要 $t_{vb}(W)>0$，就将其保留，赋予它权重 $t_{vb}(W)/\gamma_v(W)$，
+并将其入弧的标号替换为
+\[
+ T_b=A_v(b)\setminus W,
+\]
+然后递归地在 $b$ 处继续。由此得到输入树的一棵经过剪枝和重新赋权的子树。
+由于每个保留的非叶节点都满足 $\gamma_v>0$，深度与原来相同。新标号都是原标号的子集，因而该树是不交的。
+由于每条保留的弧都满足 $A_v(b)\subseteq W\cup T_b$，式~\eqref{eq:recovery} 也成立。
+保留的子节点满足 $t_{vb}>0$，这就蕴含 $|T_b|\le\lfloor m_j/2\rfloor$。
+
+这一新的子节点分布是联合转移在局部未失败且目标为好节点的条件下的目标边缘分布。将作为条件的事件记为 $E_v$。为估计分散性，
+考察源。由式~\eqref{eq:two-inclusions}，每一次转移都满足 $T\subseteq A_v(c)$，
+而不作条件化的源仍服从分布 $\nu_v$，即使在固定 $W$ 时也如此。所以对每个非空的 $J\subseteq X$，都有
+\begin{align*}
+ \PP(J\subseteq T\mid E_v,W)
+ &\le\frac{\PP_{c\sim\nu_v}(J\subseteq A_v(c))}{\gamma_v(W)}\\
+ &\le\frac{\alpha_j^{|J|}}{1-\epsilon_j}
+ \le\left(\frac{\alpha_j}{1-\epsilon_j}\right)^{|J|}.
+\end{align*}
+这就证明了全部断言。各量 $t_{vb}(W)$ 确定性地给出了整个构造，源和目标是用来分析构造中权重的辅助随机变量。
+\end{proof}
+
+\subsection{迭代}
+
+\begin{proof}[定理~\ref{thm:tree} 的证明] 若 $r=1$，结论显然成立。设 $r<1$，并令
+\[
+ a=4\sigma,\qquad \rho=\ee^{50}a,
+ \qquad s=\lfloor\log_2\ell_k\rfloor+1.
+\]
+特别地，$0<\rho<1$。从 $\TT$ 出发，逐次尝试，
+每次都使用一个新抽取的、服从分布 $\mu_\rho$ 的独立随机集。若尝试失败，则当前的树保持不变。若尝试成功，
+则保留引理~\ref{lem:reduction} 给出的树。给定迄今为止的全部历史，当前的树是固定的，
+下一次抽取仍服从分布 $\mu_\rho$。
+
+成功 $t$ 次后，原第 $i$ 层的容量为
+\begin{equation}\label{eq:capacities}
+ m_i(t)=\left\lfloor\frac{\ell_i}{2^t}\right\rfloor,
+\end{equation}
+这里用到了 $\lfloor\lfloor x\rfloor/2\rfloor=\lfloor x/2\rfloor$。
+容量为零的各层构成一个初段。每次成功后，任选一条穿过该初段的路径，保留以其终点为根的子树，并删去这个初段。已经选定的标号都是空集，
+所以在保留子树的每条路径前接上所选的空标号前缀，就能将其延长为一条完整路径。这样既保留了恢复保证，
+也保留了每个留下的节点处的全部界。若所有层都已删去，就只剩根节点。对上述选择固定一个消除选择歧义的规则。
+余下的正容量仍满足 $m_{i+1}(t)\ge16m_i(t)$，
+这是因为 $\lfloor16x\rfloor\ge16\lfloor x\rfloor$。
+
+对仍然保留的原第 $i$ 层，成功 $t$ 次后，可取的一个分散参数是
+\begin{equation}\label{eq:spread-iteration}
+ \alpha_i(t)=\sigma
+ \prod_{u=0}^{t-1}
+ \left(1-\ee^{-\lfloor\ell_i/2^u\rfloor}\right)^{-1}.
+\end{equation}
+该乘积中的正整数 $\lfloor\ell_i/2^u\rfloor$ 互不相同。对所有正整数取相应的无穷乘积，所得的值小于 $4$，因为
+\begin{align*}
+ \sum_{m=1}^{\infty}-\log(1-\ee^{-m})
+ &\le \frac{1}{1-\ee^{-1}}\sum_{m=1}^{\infty}\ee^{-m}\\
+ &=\frac{\ee^{-1}}{(1-\ee^{-1})^2}<\log 4.
+\end{align*}
+因而 $\alpha_i(t)\le4\sigma=a$。初始树满足这些界，
+利用引理~\ref{lem:reduction} 通过归纳可证，每次成功后这些界仍然成立。所以在完成之前，
+每一次尝试的条件成功概率都至少为 $3/4$。
+
+成功 $s$ 次后，式~\eqref{eq:capacities} 给出的容量在每一层都等于零。
+在各次成功的约化中依次应用式~\eqref{eq:recovery} 可知，这些约化所抽得的集合之并包含原树中某条路径的所有标号。
+每次等待下一次成功所需的期望时间至多为 $4/3$，这是因为给定过去的历史，
+其尾概率不超过成功概率为 $3/4$ 的几何随机变量的尾概率。因此所需的期望尝试次数至多为 $4s/3$。
+由 Markov 不等式，至多尝试 $4s$ 次就完成的概率至少为 $2/3$。
+
+预先独立抽取 $4s$ 个服从分布 $\mu_\rho$ 的集合，连同过程中最终没有用到的集合一起，取它们的并 $W_* $。
+它服从分布 $\mu_{r_*}$，其中
+\[
+ r_*=1-(1-\rho)^{4s}
+ \le4s\rho
+ =16\ee^{50}\sigma s
+ \le16\ee^{50}\sigma(1+\log_2\ell_k)=r.
+\]
+至少以 $2/3$ 的概率，$W_*$ 包含某条路径的标号之并。由单调性，对 $\mu_r$ 也有同样的界。
+\end{proof}

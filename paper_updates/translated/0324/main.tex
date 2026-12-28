@@ -1,0 +1,117 @@
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{aliascnt}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{enumitem}
+\usepackage{xurl,needspace,etoolbox,xcolor}
+\usepackage[unicode,bookmarksopen=true,bookmarksnumbered=true,hypertexnames=false,
+  colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={各维数中度数有界的上边缘扩张复形},pdfauthor={OpenAI},pdflang={zh-CN},
+  pdfsubject={高维扩张复形与群上同调},pdfkeywords={上边缘扩张，陪集复形，孪生建筑，同余子群，骨架}}
+\renewcommand{\proofname}{证明}
+\renewcommand{\refname}{参考文献}
+\urlstyle{same}
+\raggedbottom
+\allowdisplaybreaks[1]
+\setlength{\emergencystretch}{4em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\postdisplaypenalty=9500
+\usepackage[nameinlink,noabbrev]{cleveref}
+\newtheorem{theorem}{定理}[section]
+\newaliascnt{proposition}{theorem}
+\newtheorem{proposition}[proposition]{命题}
+\aliascntresetthe{proposition}
+\newaliascnt{lemma}{theorem}
+\newtheorem{lemma}[lemma]{引理}
+\aliascntresetthe{lemma}
+\newaliascnt{corollary}{theorem}
+\newtheorem{corollary}[corollary]{推论}
+\aliascntresetthe{corollary}
+\crefname{theorem}{定理}{定理}
+\crefname{proposition}{命题}{命题}
+\crefname{lemma}{引理}{引理}
+\crefname{corollary}{推论}{Corollaries}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\SL}{\operatorname{SL}}
+\newcommand{\CC}{\operatorname{CC}}
+\newcommand{\sr}{\operatorname{sr}}
+\newcommand{\Tor}{\operatorname{Tor}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\skel}{\operatorname{skel}}
+\newcommand{\Stab}{\operatorname{Stab}}
+\newcommand{\wtH}{\widetilde H}
+\newcommand{\wtC}{\widetilde C}
+\newcommand{\eps}{\varepsilon}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\numberwithin{equation}{section}
+\setlist[enumerate]{leftmargin=*,label=\textup{(\roman*)}}
+\Crefname{theorem}{定理}{定理}
+\Crefname{lemma}{引理}{引理}
+\Crefname{proposition}{命题}{命题}
+\Crefname{corollary}{推论}{推论}
+\crefname{equation}{式}{式}
+\Crefname{equation}{式}{式}
+\makeatletter
+\def\statementspace{\if@nobreak\else\par\Needspace{4\baselineskip}\fi}
+\makeatother
+\BeforeBeginEnvironment{theorem}{\statementspace}
+\BeforeBeginEnvironment{proposition}{\statementspace}
+\BeforeBeginEnvironment{lemma}{\statementspace}
+\BeforeBeginEnvironment{corollary}{\statementspace}
+\BeforeBeginEnvironment{proof}{\statementspace}
+\pretocmd{\subsection}{\Needspace{9\baselineskip}}{}{\PackageError{paper}{Subsection spacing hook failed}{}}
+\ExplSyntaxOn
+\cs_if_exist:NT \__xeCJK_boundary_par_carry:
+  {
+    \tl_if_in:cnT { ver@xeCJK.sty } { 3.11.0 }
+      {
+        \cs_new_eq:NN \mathzh_saved_par_carry: \__xeCJK_boundary_par_carry:
+        \AtBeginEnvironment{tikzpicture}
+          {
+            \cs_set_protected:Npn \__xeCJK_boundary_par_carry:
+              {
+                \tl_if_exist:cT
+                  { g__xeCJK_boundary_par_level_ \int_eval:n { \tex_currentgrouplevel:D + 1 } _tl }
+                  { \mathzh_saved_par_carry: }
+              }
+          }
+      }
+  }
+\ExplSyntaxOff
+\title{各维数中度数有界的上边缘扩张复形}
+\author{OpenAI}
+\date{2026 年 9 月 24 日}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+对每个整数 $d\ge3$，我们构造了任意大的有限 $d$ 维单纯复形，
+其顶点度数一致有界，且具有一致的 $\mathbb F_2$ 上边缘扩张性，适用于低于 $d$ 的每一阶。
+结合已知的图和二维情形，这就证明了在每个正维数中都存在度数有界的 $\mathbb F_2$ 上边缘扩张复形。
+\end{abstract}
+\tableofcontents
+\clearpage
+
+\input{sections/introduction}
+\input{sections/construction}
+\input{sections/geometry}
+\input{sections/homology}
+\input{sections/expansion}
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{参考文献}
+\markboth{参考文献}{参考文献}
+\begingroup
+\let\origbib\thebibliography
+\renewcommand{\thebibliography}[1]{\origbib{#1}\rightskip=0pt plus 1.85em\relax\interlinepenalty=10000\relax}
+\input{references}
+\endgroup
+\end{document}

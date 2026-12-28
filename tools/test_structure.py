@@ -1908,6 +1908,86 @@ class DiscreteConvexity(unittest.TestCase):
                 self.check(a, b.replace(x, y))
 
 
+class SecondKahnKalai(unittest.TestCase):
+    @staticmethod
+    def check(a, b):
+        from structure import thin_tree_paper, second_kahn_kalai_words
+        thin_tree_paper("sample.tex", a, b, second_kahn_kalai_words)
+
+    def test_tree_path(self):
+        a = r"\[\PP(\UU(P)\subseteq W\text{ for some path }P\text{ of }\TT)\ge\tfrac23.\]"
+        b = r"\[\PP(\UU(P)\subseteq W\text{，其中 }P\text{ 是 }\TT\text{ 的某条路径})\ge\tfrac23.\]"
+        self.check(a, b)
+        for x, y in (("某条", "每条"), ("subseteq", "supseteq"), ("23", "32")):
+            with self.assertRaises(ValueError):
+                self.check(a, b.replace(x, y))
+
+    def test_posterior(self):
+        a = r"\[\ind_{\{\mathrm{target}=b,\ Z(Y)\ge\ee^{-10m}\}}f(W)\]"
+        b = a.replace(r"\mathrm{target}", r"\text{目标}")
+        self.check(a, b)
+        for x, y in (("目标", "来源"), ("-10m", "10m"), ("f(W)", "f(Y)")):
+            with self.assertRaises(ValueError):
+                self.check(a, b.replace(x, y))
+
+    def test_incoming_label(self):
+        a = (r"\begin{tikzpicture}\node at (0,0) {Every label below $b$ avoids $A_v(b)$.};"
+             r"\draw[->] (b)--(b1);\end{tikzpicture}")
+        b = a.replace("Every label below $b$ avoids $A_v(b)$.", "$b$ 下方的每个标号都与 $A_v(b)$ 不交。")
+        self.check(a, b)
+        for x, y in (("不交", "相交"), ("b1", "v"), ("A_v", "A_b")):
+            with self.assertRaises(ValueError):
+                self.check(a, b.replace(x, y))
+
+    def test_pruning(self):
+        a = r"\[\sum_{b\ \mathrm{bad}}t_{vb}(W)>\epsilon_s.\]"
+        b = a.replace(r"\mathrm{bad}", r"\text{坏}")
+        self.check(a, b)
+        for x, y in (("坏", "好"), ("vb", "bv"), (">", "<")):
+            with self.assertRaises(ValueError):
+                self.check(a, b.replace(x, y))
+
+
+class CoboundaryExpansion(unittest.TestCase):
+    @staticmethod
+    def check(a, b):
+        from structure import thin_tree_paper, coboundary_words
+        thin_tree_paper("sample.tex", a, b, coboundary_words)
+
+    def test_edge_zero(self):
+        a = r"\[kt,\ \text{if that path lies in $J$ and uses edge $0$}.\]"
+        b = r"\[kt,\ \text{若该路径位于 $J$ 中且经过边 $0$}.\]"
+        self.check(a, b)
+        for x, y in (("经过", "不经过"), ("kt", "k"), ("J", "D")):
+            with self.assertRaises(ValueError):
+                self.check(a, b.replace(x, y))
+
+    def test_homology(self):
+        a = r"\[H_j(G)\to H_j(G')\quad\text{is a pro-isomorphism for }a\ge2j+r-1.\]"
+        b = a.replace("is a pro-isomorphism for ", " 是 pro-同构，当 ")
+        self.check(a, b)
+        for x, y in (("pro-", ""), ("ge", "le"), ("+r", "-r")):
+            with self.assertRaises(ValueError):
+                self.check(a, b.replace(x, y))
+
+    def test_attachments(self):
+        a = (r"\begin{tikzpicture}\node[old] (deletef) at (-3.3,-1.1) {A vertex of $F$ is deleted};"
+             r"\draw[arrow] (survives.south west) -- (deletef.north east);\end{tikzpicture}")
+        b = a.replace("A vertex of $F$ is deleted", "删去 $F$ 的一个顶点")
+        self.check(a, b)
+        for x, y in (("删去", "添入"), ("north", "south"), ("$F$", "$O$")):
+            with self.assertRaises(ValueError):
+                self.check(a, b.replace(x, y))
+
+    def test_coboundary(self):
+        a = r"\[(\delta_i f)(\tau)=\sum_{\sigma\subset\tau}f(\sigma)\quad\text{in }\F.\]"
+        b = a.replace(r"\text{in }\F", r"\text{在 }\F\text{ 中}")
+        self.check(a, b)
+        for x, y in (("在", "不在"), ("subset", "supset"), ("delta_i", "delta_j")):
+            with self.assertRaises(ValueError):
+                self.check(a, b.replace(x, y))
+
+
 class SelectorThreshold(unittest.TestCase):
     @staticmethod
     def check(a, b, name="sections/selector.tex"):
