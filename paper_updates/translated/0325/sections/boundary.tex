@@ -1,0 +1,1055 @@
+\section{从分离边界出发完成配对}
+\label{sec:boundary-completion}
+
+现在从分离停止点出发完成配对。主要的制约在于，随着未决集缩小，需要控制预解算子的单个矩阵元。我们将预解算子与一个光滑路径和作比较，
+这个路径和在停止点处固定下来，此后按精确的矩阵更新延拓。由于分离性，它的每一行都近乎仅含一个坐标。
+初始的平均能量间隙进而使各行的能量都小，由此便能使矩阵元保持集中，直到剩下一个规模很小的最终匹配。
+停止时的配置和补全所用的匹配将在整个主参数区间上确定一个参考矩阵。让这个参考矩阵在 $h$ 变化时始终按同一定义给出，
+对于下一节的局部谱估计至关重要。
+
+从前面各节得到如下输入条件。
+\begin{enumerate}
+ \item $l_0$ 条未决半边位于互不相同的顶点上。不存在长度至多为 $R_0$、连接其中两个顶点的非空实际不回溯路径，
+这也包括返回同一顶点的情形。
+\item 在每个保留的主参数点上，对两种符号，
+命题~\ref{prop:cleanup} 和引理~\ref{lemma:local-laws-implications} 的结论都成立。
+特别地，精度矩阵正定，迹、对角平方和、矩阵元及局部能量的界都成立，
+且 $\mathcal T$ 有前述下界。
+\item 直至长度 $L$ 的系数界与实际路径重数界成立，
+包括乘以路径长度的任意固定次幂后的相应版本。
+\end{enumerate}
+ 只保留主参数，两种符号均保留。均匀配对是指均匀选取由两条不同未决半边组成的有序对。将其次序反转所得的下一状态相同。
+这些有限平均只用于实施确定性的统计项规则。顶点算子作用在 $\mathbf1^\perp$ 上，取矩阵元时作零延拓。
+各常数关于 $n$ 和所保留的点是一致的，但可以依赖 $L/R_0$ 的固定比值界。
+关于 $h$ 的一致性总是指在保留的主参数的凸包上的一致性，这个凸包包含于 $(0,h_*]$。在整个区间上，对两种符号，
+停止时的精度矩阵都正定。事实上，由恒等式 $-\partial_hM=\mathcal D+h^{-2}\alpha I\succ0$ 可知，
+不等式 $M(h)\succeq M(h_*)\succ0$ 在 $h\le h_*$ 时成立。
+
+分离性保证，此后任意两个不同的未决顶点之间都可以添一条简单边。事实上，
+若从一个未决顶点出发的长度至多为 $R_0$ 的路径用到了一条新添的边，
+则在第一条新边之前的那段路径就是停止时的图中通向一个原边界顶点的实际路径。该段长度为正，除非第一条新边就从这个未决顶点出发。
+这个未决顶点与以前添加的任何边都不关联。分离性既排除了通向另一未决顶点的短路径，也排除了短返回路径。
+这个论证适用于此后每个状态和边界的每个匹配。所以下文对均匀配对取平均时无须再作图论筛选。
+
+\begin{samepage}
+ \begin{proposition}[分离边界的补全]
+\label{prop:boundary-completion}
+在上述输入条件下，用统计项规则可以确定性地完成配对。每条新添的边都是简单边，并保持围长排除条件。最后，对每个主参数点和两种符号，
+精度矩阵都正定。存在一个参考矩阵 $\widehat P_{\rm fin}$，它由停止点处的光滑系数截断经过精确数值更新得到，
+定义见下文。对每个保留的主参数和两种符号都有
+\[
+ \max_{i,j}|(W_{\rm fin}-\widehat P_{\rm fin})_{ij}|
+ \le C B_B,
+ \qquad B_B=\frac{n^{.40a}}{\sqrt{l_2}}.
+\]
+构造中保留停止时的配置和此后添加的匹配。它们在整个主参数区间上确定同一个族 $\widehat P_{\rm fin}(h)$。
+本节的所有统计项、候选值和转移都可用关于 $n$ 为多项式量级的比特运算算出，多项式的次数只依赖于固定参数。
+\end{proposition}
+\end{samepage}
+
+\subsection{分离停止点处的参考矩阵}
+\label{subsec:boundary-reference}
+
+参考矩阵须满足两项不同的估计。每一行在边界上的矩阵元大多必须很小，并且将矩阵压缩到边界的对比子空间后，
+在算子范数下必须接近恒等算子。第一项由分离性及路径计数给出，第二项则需要下文引入的光滑截断函数。
+
+设 $S_0$ 为停止点处的未决集，令 $\mathcal H_0=\mathbf 1_{S_0}^{\perp}$。
+将半边坐标映到其所在顶点的坐标便给出一个等距映射 $V_0:\mathcal H_0\longrightarrow\mathbf 1^\perp$。
+因而 $\mathcal D=V_0V_0^T$。
+我们也把 $\mathcal H_0$ 上的矩阵视为按 $S_0$ 中的坐标作零延拓的矩阵。特别地，
+该空间的恒等算子的坐标矩阵为 $\Pi_{l_0}$。
+
+固定一个紧支撑的偶函数 $\varphi$，
+使得 $\varphi(x)=1$ 在 $|x|\le 1-\delta_L$ 时成立，$\varphi(x)=0$ 在 $|x|\ge1$ 时成立，
+其中 $0<\delta_L\le .03a$。它的有限光滑阶数将在下面的证明中选定。取一个有理系数的分段多项式，
+使指定的各阶导数在拼接点处为零即可。定义
+\[
+ \widehat P_0=\sum_{k\ge0}\varphi(k/L)(\sigma h)^k Q_k
+ \quad\hbox{作用空间为 }\mathbf 1^\perp.
+\]
+这是一个有限和。由系数估计可得
+\[
+ \max_{i,j}|(\widehat P_0-P_{<L})_{ij}|
+ \le \frac{n^{.32a}}{\sqrt{l_0}}.
+\]
+事实上，发生改变的实际项的长度至少为 $(1-\delta_L)L$，
+因而固定端点时它们的绝对值之和为 $O(Lq^{-(1-\delta_L)L/2})$，
+虚拟项与中心化项的贡献为 $O(n^\eta q^{L/2}/l_0)$。代入 $L$ 的规定值即得上面的界。
+同一论证也适用于中心化半边输出，以及对 $h$ 求固定次数的导数，只要允许任意小的额外幂次损失。
+
+\begin{lemma}[稀疏行与范数小的压缩算子]
+\label{lem:boundary-smooth-reference}
+存在常数 $r_P'>0$ 和 $C$ 使得
+\begin{equation}
+ \widehat\Gamma_0:=V_0^T\widehat P_0V_0
+   =I+\widehat D_0\quad\hbox{作用空间为 }\mathcal H_0,
+ \qquad \|\widehat D_0\|\le \frac{C}{R_0}.
+ \label{eq:original-40}
+\end{equation}
+对每个全局顶点坐标 $i$，向量 $p_{i,0}=V_0^T\widehat P_0e_i$ 满足
+\begin{equation}
+ p_{i,0}=c_i\Pi_{l_0}e_{s(i)}+\tau_i,
+ \qquad |c_i|\le1,\qquad \|\tau_i\|_2\le n^{-r_P'}.
+ \label{eq:original-41}
+\end{equation}
+如果从 $i$ 到边界顶点没有长度小于 $\lfloor R_0/4\rfloor$ 的实际路径，就略去第一项。否则，
+这个顶点及这条路径都是唯一的，且 $c_i=(\sigma h)^{\operatorname{dist}(i,s(i))}$。
+对边界顶点，$s(i)$ 就是它自己的半边，且 $c_i=1$。
+对 $\tau_i$ 的估计也适用于 $\partial_h\tau_i$，必要时可减小 $r_P'$。
+以上各断言在所保留的主参数的闭凸包上一致成立。
+\end{lemma}
+
+\begin{proof}
+\textit{短路径与行尾项。}令 $t_0=\lfloor R_0/4\rfloor$。
+若有两个边界端点到某个给定顶点的距离都不超过 $t_0$，就会得到长度至多为 $2t_0$ 的连接两个边界端点的路径。
+从一个边界端点到某个固定顶点的两条不同的长度小于 $t_0$ 的不回溯路径，
+消去公共末段后就给出一条长度小于 $2t_0$ 的非空不回溯边界返回路径。这两种可能性都已排除。
+这就证明了式~\eqref{eq:original-41} 中短路径项的唯一性。
+
+对 $t_0\le k<L$，固定一个长度为 $k-t_0$、从 $i$ 出发的路径前缀。
+与其末顶点距离不超过 $t_0$ 的边界端点至多有一个。由固定端点时的重数有界估计，
+通向该端点的长度为 $t_0$ 的不回溯后缀至多有常数个。
+所以至多有 $Cq^{k-t_0}$ 条长度为 $k$、从 $i$ 通向边界的实际路径。对完整路径使用同一个固定端点重数估计，得到
+\[
+ \sum_{s\in S_0}
+ \left|\sum_{t_0\le k<L}\varphi(k/L)(\sigma h)^k
+           Q_{k,\mathrm{actual}}(i,s)\right|^2
+ \le C L\sum_{t_0\le k<L}q^{-k}q^{k-t_0}
+ \le n^\eta q^{-t_0}.
+\]
+虚拟项和中心化项对这一行的贡献的范数至多为 $C(1+L)^2q^{L/2}/\sqrt{l_0}=C(1+L)^2n^{-.29a}$。
+向 $\mathcal H_0$ 作正交投影不会增大范数。这些界证明了式~\eqref{eq:original-41}，
+插入因子 $k/h$ 即可证明关于导数的断言。对边界输入应用同一论证，并利用对称性，可得
+\[
+ \max_{s\in S_0}\|\widehat D_0\Pi_{l_0}e_s\|_2
+ +\max_{s\in S_0}\|\partial_h\widehat D_0\Pi_{l_0}e_s\|_2
+ \le n^{-r_P'}
+\]
+其中指数可能要取得更小。至此，行的各项估计得证。
+
+\par\smallskip\noindent\textit{边界对比子空间上的矩。}\quad 为获得算子估计，
+我们利用分离性的一个更强的推论，即 $V_0^TQ_jV_0=0$ 在 $1\le j\le R_0$ 时成立。
+为证这一点对含虚拟穿行的路径也成立，注意第一次虚拟穿行必须在第一步发生。否则，
+一个正长度的实际前缀就已经把边界顶点与一个缺失的出发半边连接起来。一次虚拟穿行后，
+落点处唯一缺失的半边被排除在下一步的出发半边之外。因此，不论是再次虚拟穿行，还是实际行走后终止于边界，
+都要求有一个正长度的连接两个边界顶点的实际路径段，其长度在禁止的范围内。唯一剩下的可能性是仅作一次虚拟穿行，
+而它的平均算子在 $\mathcal H_0$ 上为零。
+
+为用谱矩表达这一消失性，对形式变量 $t$ 引入矩阵级数
+\begin{align*}
+ G_{\rm gen}(t)
+  &=V_0^T(1-t^2)
+    [I-tA_e+t^2(qI-V_0V_0^T)]^{-1}V_0,\\
+ G_{\rm reg}(t)
+  &=V_0^T(1-t^2)[I-tA_e+qt^2I]^{-1}V_0.
+\end{align*}
+由形式 Woodbury 恒等式和上述消失性可得
+\[
+ G_{\rm gen}(t)=I+O(t^{R_0+1}),\qquad
+ G_{\rm reg}(t)
+ =G_{\rm gen}(t)
+    \left(I+\frac{t^2}{1-t^2}G_{\rm gen}(t)\right)^{-1}
+ =(1-t^2)I+O(t^{R_0+1}).
+\]
+用 $\mathcal U_k$ 表示第二类 Chebyshev 多项式，归一化为 $\mathcal U_k(\cos\vartheta)
+ =\sin((k+1)\vartheta)/\sin\vartheta$。
+于是对每个复单位向量 $f\in\mathcal H_0$，
+谱测度 $\mu_f$（算子 $A_e/(2\sqrt q)$ 在 $V_0f$ 处的谱测度）满足
+\[
+ \int\mathcal U_0\,d\mu_f=1,
+ \qquad \int\mathcal U_k\,d\mu_f=0
+       \quad(1\le k\le R_0).
+\]
+只须除以 $1-t^2$ 并利用 $(1-2xy+x^2)^{-1}=\sum_{k\ge0}\mathcal U_k(y)x^k$，
+其中 $x=t\sqrt q$，即得此式。
+所以，$\mu_f$ 在不超过 $R_0$ 次的多项式上给出的积分与角密度为 $(2/\pi)\sin^2\vartheta\,d\vartheta$ 的半圆测度相同。
+
+在最靠近谱边缘处的两个带符号精度矩阵正定，
+故 $\|A_e|_{\mathbf1^\perp}\|\le2\sqrt q+C\alpha_*^2$。例如，
+将正定的精度矩阵乘以 $h$，再加上正项 $h^2V_0V_0^T$，
+就得到 $I-\sigma hA_e+qh^2I\succ0$。
+由 $z(h)=2\sqrt q+O(\alpha_*^2)$ 便得到所说的支集界。
+
+\par\smallskip\noindent\textit{边缘质量与光滑截断。}\quad 矩恒等式给出如下界。
+对每个 $u\ge C'/R_0$，到任一边缘的角距离不超过 $u$ 的质量，包括在该边缘一侧落在 $[-1,1]$ 之外的质量，
+至多为 $Cu^3$。为证此点，取 $m=\lfloor c/u\rfloor$，其中正常数 $c$ 充分小，
+使得 $2m\le R_0$，并置 $K_m(y)=\sum_{k=0}^m(k+1)\mathcal U_k(y)$。
+矩的匹配和标准正交性给出
+\[
+ \int K_m(y)^2\,d\mu_f(y)
+ =\sum_{k=0}^m(k+1)^2\le C(m+1)^3.
+\]
+当 $0\le\vartheta\le c_0/(m+1)$ 时，
+各项都满足 $\mathcal U_k(\cos\vartheta)\ge c_1(k+1)$，
+故在该范围内有 $K_m\ge c_2(m+1)^3$。对 $y\ge1$，
+由 $\mathcal U_k(\cosh v)=\sinh((k+1)v)/\sinh v\ge k+1$ 也可得同一不等式。
+由 Markov 不等式可知质量为 $O((m+1)^{-3})=O(u^3)$。作反射即证 $-1$ 处的估计。
+增大常数便可涵盖与零保持正距离的 $u$ 值。
+
+令 $x=t\sqrt q$，写成 $H_b(x)=G_{\rm reg}(t)-(1-t^2)I=\sum B_kx^k$。
+在 $k\le R_0$ 时，其系数为零。选取一个光滑函数 $\psi(k/L)$，
+使其支集包含在 $R_0/2<k<C L$ 内，并在 $R_0<k\le L$ 时取值一。
+比值 $L/R_0$ 以固定正常数为上下界，因而这个截断函数对于变量 $k/L$ 的各阶导数都有固定的界。
+对 $x_0=\sigma h\sqrt q$ 及 $\xi\in\mathbb R$，我们断言
+\begin{equation}
+ \left\|\sum_{k>R_0}B_kx_0^k\psi(k/L)e^{i\xi k/L}\right\|
+ \le \frac{C(1+|\xi|)^{J_0}}{R_0}
+ \label{eq:original-42}
+\end{equation}
+其中 $J_0$ 是一个固定整数。
+
+对 $k>R_0$，$B_k$ 是将算子压缩到 $\mathcal H_0$ 上所得的矩阵，
+这里的算子为 $\mathcal U_k(A_e/(2\sqrt q))-q^{-1}\mathcal U_{k-2}(A_e/(2\sqrt q))$。
+因此，式~\eqref{eq:original-42} 中的每个二次型都是一个经渐消加权的 Chebyshev 核对 $\mu_f$ 的积分。
+利用边缘质量的三次方界可以控制该核在边缘处的 $O(L^2)$ 量级的峰值，允许相差 $1+|\xi|$ 的一个固定次幂。
+截断函数的光滑性则会给出远离边缘时的可求和衰减。下面建立这些核估计。
+
+将系数序列作零延拓至全体整数。对 $b_k=\psi(k/L)|x_0|^ke^{i\xi k/L}$ 及任一固定整数 $J\ge0$，
+其 $J$ 阶有限差分的 $\ell^1$ 范数至多为 $C_JL^{1-J}(1+|\xi|)^J$。
+反复使用 $J$ 次微积分基本定理于 $b_k$ 的光滑插值即得此界。对 $|x_0|^k$ 求导无碍，
+因为在支集 $k\ge cL$ 上，$(L|\log|x_0||)^j e^{-cL|\log|x_0||}$ 有界。
+使用分部求和，或在分母较小时使用平凡的 $\ell^1$ 范数界，即得
+\[
+ \left|\sum_kb_ke^{ik\omega}\right|
+ \le C_J L(1+|\xi|)^J
+   (1+L\operatorname{dist}(\omega,2\pi\mathbb Z))^{-J}.
+\]
+对两个 Chebyshev 项用正弦公式，
+结合前一个界以及 $|\mathcal U_k(\cos\vartheta)|\le k+1$，必要时增大 $J$ 后可得
+\[
+ |\mathcal K(\cos\vartheta)|
+ \le C_JL^2(1+|\xi|)^J
+   (1+L\min(\vartheta,\pi-\vartheta))^{-J}.
+\]
+若 $y$ 恰好落在 $[-1,1]$ 紧外侧，则其双曲角为 $O(\alpha_*)$。由于 $L\alpha_*=o(1)$，
+相应的界为 $C_JL^2(1+|\xi|)^J$。
+
+先在角宽度为 $C'/R_0$ 的边缘小区间上积分。其质量为 $O(R_0^{-3})$，
+故其贡献为 $O(L^2R_0^{-3})(1+|\xi|)^J=O(R_0^{-1})(1+|\xi|)^J$。
+接下来角距离介于 $2^jC'/R_0$ 与 $2^{j+1}C'/R_0$ 之间的各个小区间的贡献至多为
+\[
+ C L^2(1+|\xi|)^J
+       (2^{j+1}/R_0)^3(1+c2^jL/R_0)^{-J}.
+\]
+当 $J>3$ 时，其和仍为 $O(R_0^{-1})(1+|\xi|)^J$。这对每个复单位向量 $f$ 都成立。
+数值半径不等式 $\|T\|\le2\sup_{\|f\|=1}|f^*Tf|$ 便证明了式~\eqref{eq:original-42}。
+若 $x_0<0$，则在上述论证中把 $y$ 换成 $-y$ 即可，因为两个边缘上的界是对称的。
+
+\par\smallskip\noindent\textit{回到配置矩阵束。}\quad 上面的界针对的是正则矩阵束。
+为得到所需的配置矩阵束的光滑截断，沿相反方向消元，得
+\[
+ G_{\rm gen}(t)
+ =I+\sum_{j\ge1}\frac{t^{2(j-1)}}{(1-t^2)^{2j}}H_b(x)^j.
+\]
+只有 $j\le L/(R_0+1)$ 的项才可能对总次数低于 $L$ 的项有贡献。一次选定大于所有这些上界的整数 $J_*$。
+将 $\psi(k/L)$ 插入每个 $H_b$ 因子。
+这不会改变最后进行渐消加权 $\varphi(k/L)$ 后仍有贡献的任何系数。由 Fourier 反演，这一权函数可表示为
+\[
+ \varphi((k_1+\cdots+k_j+m)/L)
+ =\frac1{2\pi}\int_{\mathbb R}\widehat\varphi(\xi)
+             e^{i\xi(k_1+\cdots+k_j+m)/L}\,d\xi.
+\]
+当 $|t|\le1/\sqrt q$ 时，
+标量级数 $t^{2(j-1)}(1-t^2)^{-2j}$ 对每个 $j\le J_*$ 都有有界的绝对值和。
+积分中的 $j$ 个矩阵因子由式~\eqref{eq:original-42} 控制。选定 $\varphi$ 的有限光滑阶数，
+使得 $\int |\widehat\varphi(\xi)|(1+|\xi|)^{J_0J_*}\,d\xi<\infty$。
+经过渐消加权的第 $j$ 项的范数于是为 $O(R_0^{-j})$。
+将有限多项相加即证式~\eqref{eq:original-40}。
+\end{proof}
+
+\subsection{对每个匹配延拓参考矩阵}
+
+我们用与预解算子相同的数值更新来延拓参考矩阵。将停止后所添加的全部配对合在一个公式中考察，就会看出对参考矩阵的估计在每个可能的匹配下都得以保持。
+
+设 $P_t$ 为 $S_0$ 上的半边算子，它在已决配对上作交换，在当前未决半边上作均匀平均。
+将这个算子限制到 $\mathcal H_0$ 上。设 $Q_R$ 是这个固定空间中到当前未决半边的对比子空间的正交投影。
+则 $P_t^2=I-Q_R$、$P_tQ_R=Q_RP_t=0$，并且从停止点算起的精度矩阵增量为
+\[
+ V_0\,[h(I-Q_R)-\sigma P_t]V_0^T.
+\]
+在理想的压缩 Gram 矩阵 $I$ 处，Woodbury 系数为 $H_{t0}=-\sigma hP_t$。
+在 $P_t$ 的三个特征空间（特征值分别为 $0,1,-1$）上，利用 $m=h/(1-h^2)$ 即可验证这一恒等式。定义
+\[
+ H_t=H_{t0}(I+\widehat D_0H_{t0})^{-1},\qquad
+ \widehat P_t=\widehat P_0
+       -\widehat P_0V_0H_tV_0^T\widehat P_0.
+\]
+由式~\eqref{eq:original-40}，逆矩阵存在，且 $\|H_t\|\le C$。
+恒等式 $H_t=(I+H_{t0}\widehat D_0)^{-1}H_{t0}$ 还表明 $H_tQ_R=Q_RH_t=0$。
+因此，这些恰好是对参考矩阵反复施行精确数值更新的结果。这里既没有断言也无须假设参考矩阵正定。公式只依赖于停止时的数据和当前匹配，
+所以它对主参数区间中的一切 $h$ 同时定义了参考矩阵，与揭示匹配的次序无关。
+
+在当前的对比子空间上，它的压缩误差为
+\[
+ \widehat D
+ =Q_R(\widehat D_0-\widehat D_0H_t\widehat D_0)Q_R,
+ \qquad \|\widehat D\|\le C/R_0.
+\]
+这个矩阵的行范数按幂次变小，对 $S_0$ 的所有匹配一致成立。为了避免逐步累积误差，
+注意 $P_t\Pi_{l_0}e_s$ 是配偶坐标或若干坐标的平均再经过固定的中心化所得的向量。
+因此由式~\eqref{eq:original-41} 得 $\|\widehat D_0H_{t0}\Pi_{l_0}e_s\|\le Cn^{-r_P'}$。
+恒等式
+\[
+ \widehat D_0H_t
+ =(I+\widehat D_0H_{t0})^{-1}\widehat D_0H_{t0}
+\]
+使这个界得以保持。投影到当前对比子空间，相当于将一个坐标换成它自身减去一个平均值，所以 $\widehat D$ 的行也满足同一估计。
+
+对每个全局坐标 $i$，它在当前未决半边上的行可以写为
+\begin{equation}
+ p_i=c_i\Pi_le_{s(i)}+\tau_{i,t},\qquad
+ \|\tau_{i,t}\|_2\le n^{-r_P},
+ \label{eq:original-43}
+\end{equation}
+这是在 $s(i)$ 仍然未决的情形下。否则，这一行只有所列的尾项。事实上，
+这一行是 $Q_R[p_{i,0}-\widehat D_0H_tp_{i,0}]$，前面的界分别适用于其短路径坐标和尾项。
+我们可以固定 $r_P=.001a$，必要时减小中间的指数。初始时，由路径界得到的对角估计还给出
+\[
+ |\operatorname{Tr}\widehat D_0|\le n^\eta q^{L/2},\qquad
+ \sum_s(\widehat D_0)_{ss}^2\le n^\eta.
+\]
+
+\subsection{配对更新与初始能量间隙}
+
+现在转向实际的预解算子。它压缩后与恒等算子的偏差出现在每次配对更新中。这个偏差矩阵的行范数的平方将控制平均增量。
+
+把当前未决坐标集等同于一个 $l$ 元集。置
+\[
+ D=\Xi^TW\Xi-\Pi_l,\quad
+ Y=\operatorname{Tr}D,\quad X=\operatorname{Tr}D^2,\quad
+ T=\sum_xD_{xx}^2,\quad Z_D=\|D\|.
+\]
+相应的参考量加帽表示。这些矩阵都是实对称的，且把 $\mathbf1$ 映到零。以下令 $E=W-\widehat P$，
+从而 $D-\widehat D=\Xi^TE\Xi$。
+故 $D$ 表示压缩预解算子与恒等算子之差，$E$ 表示预解算子与延拓后的参考矩阵之差。
+由 $E$ 的矩阵元很小及参考矩阵的界可知，配对更新始终有定义。$D$ 的行能量则在 $l$ 减小时给出所需的更强平均界。
+
+我们跟踪 $E$ 的全局--全局、全局--对比和对比--对比矩阵元，
+采用两条半边均仍未决的每个固定对比向量 $e_{\operatorname{vtx}x}-e_{\operatorname{vtx}y}$。
+一旦选中一个对比标号的任一端点，就删除该标号。这些固定的输出向量无须重新中心化。
+对各对比向量取平均即可恢复中心化半边所对应的矩阵元，所得的界至多相差一个固定因子。
+
+对选中的一个配对，令 $I=[e_u,e_v]$，设 $F$ 是交换这两个坐标的矩阵，$J_2$ 是全一矩阵。仍用记号
+\[
+ B=I_2+\frac{J_2}{l-2},\quad H_0=-\sigma hFB,\quad
+ A=I^TDI,\quad K=I^TD^2I,\quad J=I^TD^3I,\quad
+ H=(H_0^{-1}+A)^{-1}.
+\]
+这里 $I_2$ 是 $2$ 行 $2$ 列的单位阵。本小节中的 $A$ 仅指这个矩阵块。在原坐标空间中，
+到存活的对比子空间的投影为 $Q=\Pi_l-\Pi_lIBI^T\Pi_l$。由于 $Q\Pi_lI=0$，
+精确的 Woodbury 公式给出
+\begin{equation}
+ D'=Q(D-DIHI^TD)Q.
+ \label{eq:original-44}
+\end{equation}
+加帽后也有相同的递推式。全局行 $w_i=\Xi^TWe_i$ 更新为 $Q(w_i-DIHI^Tw_i)$。
+取 $r_i=w_i-c_i\Pi_le_{s(i)}$，
+此定义用在短路径端点 $s(i)$（见式~\eqref{eq:original-41}）仍然有效期间。当它被移除后，
+或它原本就不存在时，则令 $r_i=w_i$。
+
+由矩阵元误差的自洽归纳及参考矩阵的确定性界，在这两个阶段中始终有
+\begin{equation}
+ \max_{x,y}|D_{xy}|+\max_{i,x}|(r_i)_x|\le\epsilon,
+ \qquad \max_{x,y}|\widehat D_{xy}|\le\epsilon,
+ \qquad \epsilon=n^{-r_P/2}.
+ \label{eq:original-45}
+\end{equation}
+将上式右端乘以固定因子并无影响，在使用对比向量的地方我们就这样做。特别地，所有双坐标 Neumann 级数都绝对收敛，
+且有一致的几何级数界。通常的惯性论证表明，每个候选配对都保持精度矩阵的正定性。事实上，
+理想中间矩阵 $H_0^{-1}$ 有一正一负两个特征值，它们与零的距离都有正下界，而扰动 $A$ 为 $o(1)$。
+
+下面较详细地给出所用的平均估计，以说明哪些项发生抵消，以及如何取得各个绝对值界。
+
+\begin{lemma}[系数界与平均界]
+\label{lem:boundary-pair-averages}
+假设 $D\mathbf1=0$、$\max_x(D^2)_{xx}\le C_0$ 且 $\max_{x,y}|D_{xy}|\le\epsilon=o(1)$。
+则 $\|H\|\le C$，并且
+\[
+ |H_{uu}|\le C(l^{-1}+|D_{vv}|+|D_{uv}|).
+\]
+对于 $(H-H_0)_{uu}$，固定 $u$ 时其绝对值的条件均值至多为 $C(1+\sqrt T)/\sqrt l$，
+而 $H_{uu}$ 的条件二阶矩至多为 $C(1+T)/l$。
+核 $|(H-H_0)_{uv}|$ 的各行和与各列和都至多为 $C(1+\sqrt T)\sqrt l$。
+减去只含一个 $A$ 的项 $-H_0AH_0$ 后，这些绝对值界又可多得一个因子 $C\epsilon$。
+从配偶集中去掉固定数目的坐标，上述断言仍成立。
+
+若 $x,y$ 为任意标量数组，$\mathcal I$ 为允许的端点集，$m=|\mathcal I|$，
+则纯交换中含单个 $A$ 的缩并满足精确公式
+\[
+ \mathbb E_{\mathcal I}
+     [(I^Tx)^TF A F(I^Ty)]
+ =\frac{2}{m(m-1)}\left[
+   Y_{\mathcal I}\langle x_{\mathcal I},y_{\mathcal I}\rangle
+  +x_{\mathcal I}^TD_{\mathcal I\mathcal I}y_{\mathcal I}
+  -2\sum_{u\in\mathcal I}D_{uu}x_uy_u\right],
+\]
+其中 $Y_{\mathcal I}=\sum_{u\in\mathcal I}D_{uu}$。对于全体配对，还成立以下恒等式
+\begin{align*}
+ \mathbb E\operatorname{Tr}(F A F K)
+ &=\frac{2}{l(l-1)}
+    \left[YX+\operatorname{Tr}D^3
+                 -2\sum_uD_{uu}(D^2)_{uu}\right],\\
+ \mathbb E\operatorname{Tr}(F K F K)
+ &=\frac{2}{l(l-1)}
+    \left[X^2+\operatorname{Tr}D^4
+                 -2\sum_u(D^2)_{uu}^2\right],\\
+ \mathbb E[(I^Tr)^TF K F(I^Tr)]
+ &=\frac{2}{l(l-1)}
+    \left[gX+r^TD^2r-2\sum_ur_u^2(D^2)_{uu}\right],
+ \qquad g=\|r\|^2.
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+展开 $H=H_0-H_0AH_0+H_0AH_0AH_0-\cdots$。
+在每个字中作分解 $H_0=-\sigma hF+O(l^{-1})$。对从 $u$ 开始的对角系数，
+若一个纯交换字至少含一个 $A$，则必然用到 $D_{vv}$ 或 $D_{vu}$，而且就在第一个 $A$ 所在的位置。
+余下的每个 $A$ 因子都有范数 $O(\epsilon)$。首个交换不纯的字贡献 $O(l^{-1})$，余下的级数一致有界。
+这证明了逐点的对角估计，去掉不含 $A$ 的项就得到 $H-H_0$ 的相应估计。同样考察第一个位置可得非对角系数的行界，
+利用对称性即得列界。使用
+\[
+ \sum_v|D_{uv}|\le \sqrt{lC_0},\quad
+ \sum_v|D_{vv}|\le\sqrt{lT},\quad
+ \sum_v D_{uv}^2\le C_0
+\]
+便得到所说的平均值与和的界。含至少两个 $A$ 因子的字还会多出一个因子 $C\epsilon$。当 $l$ 充分大时，
+去掉有界数目的坐标只会使这些绝对值的平均值至多增大一个固定的密度因子。
+
+对带符号的公式，将双坐标表达式展开成
+\[
+ x_uy_uD_{vv}+x_vy_vD_{uu}
+              +(x_uy_v+x_vy_u)D_{uv}
+\]
+再对 $u\ne v$ 求和，其中两个指标取自 $\mathcal I$。其余三个恒等式由完全相同的展开得到，
+依次是令第二个矩阵为 $D^2$，令两个矩阵均为 $D^2$，以及使用秩一矩阵 $rr^T$。这里没有用到各矩阵元的独立性。
+\end{proof}
+
+为备后用，由上述核的界可得如下双线性估计。在均匀配对下，$H-H_0$ 与两个外侧数组 $x,y$ 缩并时的绝对贡献至多为
+\[
+ \frac{C(1+\sqrt T)}{l^{3/2}}\|x\|\,\|y\|.
+\]
+对于同端项，这是由对角元的条件估计和 Cauchy--Schwarz 不等式得到的。对于异端项，
+这是由行和与列和的界以及初等的 Schur 估计得到的。只含一个 $A$ 的项之后的余项多得一个因子 $C\epsilon$。
+去掉有限多个端点后，这些断言对限制后的数组也成立。
+
+\par\smallskip\noindent\textit{初始能量间隙。}\quad 停止点处的估计保证对比行能量与全局行的尾项能量有界。
+迹变量可以直接过渡，停止时有 $Y=L_1$。对对角平方统计量 $T$，
+将每个 $D_{xx}$ 写成清理误差 $(W-P_{<L})_{\xi_x,\xi_x}$ 加上路径参考矩阵相对于 $(\Pi_{l_0})_{xx}$ 的偏差。
+因此，由清理时对 $T_S$ 的界及引理~\ref{lemma:path-majorants} 的返回项平方和界，
+把前面传入的损失取得更小后，即得 $T\le n^\eta$。
+同样的路径绝对值控制量给出 $\widehat T\le n^\eta$。更重要的是，由平均局部恒等式可知，归一化边界能量低于一，
+且与一之间有如下间隙
+\begin{equation}
+ \frac{h^2X}{l_0-1}
+ \le1-c_dn^{-\theta}+O(n^{-c_6}),\qquad c_6>\theta.
+ \label{eq:original-46}
+\end{equation}
+事实上，展开为 $X=\operatorname{Tr}(\Xi^TW\Xi)^2-2F_1+(l_0-1)$，
+并利用式~\eqref{eq:original-11}，得到
+\[
+ \frac{h^2X}{l_0-1}
+ =1-\frac{\alpha\mathcal T}{l_0-1}
+    -\frac{2h^2L_1}{l_0-1}
+    +O(n^{-c_2}+l_0^{-1}).
+\]
+由清理时的下界得 $\alpha\mathcal T/l_0\ge c_dn^{-\theta}$，
+因为 $l_0/(n\alpha_*)\asymp n^{-.35a}$。迹误差和上式中的余项都有固定的幂次余量。
+选取 $\theta$ 小于这些余量便证明了式~\eqref{eq:original-46}。下面所需的其余初始界为
+\[
+ T+\widehat T\le n^\eta,\quad
+ |Y|\le n^{.09a}/\alpha_*,\quad
+ |\widehat Y|\le n^\eta q^{L/2},\quad
+ Z_D\le Cn^{v_*}/\alpha_*.
+\]
+
+\subsection{阶段 A，从平均能量到小的行范数}
+\label{subsec:boundary-phase-a}
+
+式~\eqref{eq:original-46} 给出的间隙一开始只是在平均意义下成立。我们先让这一间隙随边界缩小而增大，
+再用它让每个对比行及每个全局行的尾项都收缩。全程保持矩阵元估计，以使所有候选精度矩阵都保持正定。
+
+按下文指定的次序选取充分小的固定指数 $g=r>0$，
+令 $\delta\asymp n^{-g}$、$l_2\asymp l_0n^{-g-r}$，并置
+\[
+ \bar u_l=\frac{l}{l+\delta l_0},\quad d_l=1-\bar u_l,
+ \qquad \omega_{l_0}=1,
+ \quad \omega_{l-2}=\omega_l(1-d_l/l).
+\]
+取对数并对 $O(l^{-2})$ 的单步误差求和，
+得到 $\omega_l\asymp(\bar u_l/\bar u_{l_0})^{1/2}$。
+特别地，$\omega_{l_2}\asymp n^{-r/2}$。我们同时保持以下各界
+\begin{equation}
+ \begin{gathered}
+ Z_D\le\sqrt l\,n^{-.1a},\qquad
+ |Y|+|\widehat Y|\le2\sqrt{l_0}\,n^{-.04a},
+ \qquad T+\widehat T\le n^\eta,\\
+ u_l:=\frac{h^2X}{l-1}\le\bar u_l+o(n^{-g}),\\
+ \|D(e_x-e_y)\|^2\le C_S\omega_l,
+ \qquad \|r_i\|^2\le C_V\omega_l,\\
+ \max|E_{ij}|\le C_EB_A,\qquad
+ E=W-\widehat P,\qquad B_A=\frac{n^{.38a}}{\sqrt{l_2}}.
+ \end{gathered}
+ \label{eq:original-47}
+\end{equation}
+最后一个最大值取遍所跟踪的三种输出对。行范数界和矩阵元界中的常数可以取有限多个值，具体见下文对例外事件的说明。初始时，
+选择这些常数使它们大于有界的初始能量。行与矩阵元统计项的阈值在这些上限以内留有固定余量，足以容纳提取得到的按幂次变小的超额。
+对比向量的界蕴含单行的界，这是因为 $De_x=l^{-1}\sum_yD(e_x-e_y)$，可以使用 Jensen 不等式。
+
+\subsubsection*{算子范数的控制}
+式~\eqref{eq:original-47} 的第一项估计使算子范数相对于 $\sqrt l$ 保持很小。
+一个固定阶的谱矩已经足够，这里无须使用后面对单个矩阵元所用的那些阶数高得多的矩。固定偶整数 $k=8$。
+正交投影使每个 Schatten 范数都不增大。在 $\operatorname{Tr}(D-DIHI^TD)^k$ 的展开式中，
+恰好含一个更新因子的字的和为 $-k\operatorname{Tr}[H(I^TD^{k+1}I)]$。
+由于中心化，$H_0$ 的贡献均值为零。对另一部分，有
+\[
+ |(D^{k+1})_{xy}|
+ \le Z_D\sqrt{(|D|^k)_{xx}(|D|^k)_{yy}},
+\]
+故由引理~\ref{lem:boundary-pair-averages} 得到，
+其绝对值的平均至多为 $C_k(1+\sqrt T)(Z_D/\sqrt l)\operatorname{Tr}|D|^k/l$。
+
+对含有 $p\ge2$ 个更新因子的字，在迹下作一次循环置换后，各更新因子之间的间隔为 $a_1,\ldots,a_p\ge0$，
+满足 $\sum_ja_j=k-p$。它的迹的绝对值至多为 $C_k\prod_jm_{2+a_j}$，
+其中 $m_s=\operatorname{Tr}(I^T|D|^sI)$。
+事实上，$-|D|^s\preceq D^s\preceq |D|^s$，故 $I^TD^sI$ 的范数至多为 $m_s$。
+这个乘积作用在二维空间上。对选中的两个坐标所诱导的正谱测度作插值，
+得到 $m_{2+a}\le m_2^{1-a/(k-2)}m_k^{a/(k-2)}$。
+这里 $m_2\le2C_0$ 且 $\sum_ja_j/(k-2)=(k-p)/(k-2)\le1$。
+因此乘积至多为 $C_k(1+m_k)$。对 $m_k$ 取平均得到 $2\operatorname{Tr}|D|^k/l$。
+在自洽归纳假设下有 $(1+\sqrt T)Z_D/\sqrt l=o(1)$，因而
+\[
+ \mathbb E\operatorname{Tr}|D'|^k
+ \le(1+C_k/l)\operatorname{Tr}|D|^k+C_k.
+\]
+采用归一化尺度为 $l_0(n^{v_*}/\alpha_*)^{k-2}$ 的统计项。由初始行估计和范数估计，它的初值有界，
+而所有步骤的加性项经过这一归一化后总和有界。折现损失至多为 $n^{C_k'(g+r)}$。
+在计入此损失并把 $l_0$ 换成 $l$ 之前，开 $k$ 次方所得的界相对于 $\sqrt{l_0}$ 为
+\[
+ \left(\frac{n^{v_*}}{\alpha_*\sqrt{l_0}}\right)^{1-2/k}
+ =n^{-.45a(1-2/k)+o(1)}.
+\]
+将 $g+r$ 取得充分小，即可证明式~\eqref{eq:original-47} 中的范数界，且留有严格的幂次余量。
+
+\subsubsection*{迹和对角元估计}
+接下来控制出现在带符号平均值中的各个迹。对角统计量需要单独论证，
+因为它的增长所带来的幂次损失必须能取得任意小。
+
+展开式~\eqref{eq:original-44}，利用 $Q^2=Q$ 及迹的循环不变性，得如下精确迹恒等式
+\begin{equation}
+ \begin{split}
+ \Delta Y={}&-\operatorname{Tr}BA
+                  -\operatorname{Tr}H(K-ABA),\\
+ \Delta X={}&-2\operatorname{Tr}BK+\operatorname{Tr}BABA\\
+ &-2\operatorname{Tr}H(J-ABK-KBA+ABABA)\\
+ &+\operatorname{Tr}H(K-ABA)H(K-ABA).
+ \end{split}
+ \label{eq:original-48}
+\end{equation}
+各因子可由 $Q=\Pi_l-\Pi_lIBI^T\Pi_l$ 和 $D\Pi_l=D$ 导出，
+特别地，$I^TDQD I=K-ABA$ 且 $I^TDQDQDI=J-ABK-KBA+ABABA$。
+
+对 $Y$，由中心化得 $\mathbb E\operatorname{Tr}BA=2Y/(l-1)$ 和 $\mathbb E\operatorname{Tr}H_0K=0$。
+含单个 $A$ 的项贡献 $2h^2YX/[l(l-1)]+O((1+Z_D)/l)$，
+这是由引理~\ref{lem:boundary-pair-averages} 中对全体配对的第一个恒等式得到的。
+其余各项的绝对值的平均至多为 $C(T+1)/l$，因为所选配对上的 $K$ 有界，
+且 $\mathbb E\|A\|^2\le C(T+1)/l$。还有
+\[
+ \mathbb E(\Delta Y)^2\le C(Z_D^2+T+1)/l.
+\]
+对 $HK$ 的非对角项用 $\operatorname{Tr}D^4\le Z_D^2X\le CZ_D^2l$，
+对其对角项用系数的条件二阶矩界，其余各项用 $\mathbb E\|A\|^2$ 以及 $K,H$ 有界。
+因此漂移等于一个绝对值以 $C/l$ 为界的系数乘以 $Y$，再加上绝对值以 $C(Z_D+T+1)/l$ 为界的误差。
+加帽情形的论证相同，用到 $\|\widehat D\|\le C/R_0$。
+尺度为 $\sqrt{l_0}n^{-.06a}$ 的平方统计项的初值有界。
+事实上，$\alpha_*\sqrt{l_0}\asymp n^{.575a}$ 且 $q^{L/2}/\sqrt{l_0}\asymp n^{-.29a}$。
+在这个尺度上，均值误差预算和方差预算都有严格的幂次余量。先吸收折现损失 $n^{C(g+r)}$，再提取所述的迹上限。
+
+为控制 $T$，我们保留删除对角元造成的减少量。对一个存活坐标 $x$，
+令 $f_x=\Pi_le_x$ 和 $a_x=I^TDe_x$。其新的中心化向量为 $f_x+(f_u+f_v)/(l-2)$。
+原向量处的对角增量为 $-a_x^THa_x$。中心化修正逐点的绝对值以 $C\epsilon/l$ 为界，
+其绝对值的条件均值以 $C/l^{3/2}$ 为界。为证后一断言，
+线性修正项用 $\sum_u|D_{xu}|\le C\sqrt l$，更新项用所选配对上 $H$ 有界及同一个行界，
+含两次中心化平移的项则带有 $l^{-2}$。以 $x$ 存活为条件，
+由中心化配对公式，$H_0$ 核心项的均值为 $O(l^{-2})$。
+含单个 $A$ 的核心项的均值以 $C(|Y|+Z_D+1)/l^2$ 为界，这是由限制配对集上的单个 $A$ 恒等式得到的。
+由双线性估计，高阶余项以 $C\epsilon(1+\sqrt T)/l^{3/2}$ 为界。
+在式~\eqref{eq:original-47} 的条件下，$(|Y|+Z_D)/\sqrt l$ 按幂次变小。
+
+固定 $x$，核心增量的二阶矩至多为 $C(1+\epsilon^2T)/l^2$。异端项用两个行平方和的乘积除以 $l^2$。
+同端项用 $H_{uu}^2$ 的条件界及 $\sum_uD_{xu}^4\le\epsilon^2\sum_uD_{xu}^2\le C\epsilon^2$。
+中心化项的平方贡献至多为 $C\epsilon^2/l$，这里已对 $x$ 求和。选取配对时会删除对角元，
+所删除的平方质量的期望恰为 $2T/l$。最后，将每个条件均值界乘以 $2|D_{xx}|$，
+并利用 $\sum_x|D_{xx}|\le\sqrt{lT}$，
+就得到带符号的一阶代价至多为 $C(\sqrt T+\epsilon T)/l$。
+用 Young 不等式将此项及方差项吸收到删除项的一个固定比例内，得到
+\begin{equation}
+ \mathbb ET'\le T+C/l.
+ \label{eq:original-49}
+\end{equation}
+加帽情形的证明相同。用 $n$ 的一个任意小的幂来归一化这些统计项，所取的幂比初始损失略大。
+由于 $\sum l^{-1}=O(\log n)$，归一化后加性预算的总和有界。另留一个小幂次的余量，
+提取后即得 $T+\widehat T\le n^\eta$。
+
+\subsubsection*{平均间隙的增大}
+现在将归一化能量 $u_l$ 与 $\bar u_l$ 作比较。对 $X$，
+式~\eqref{eq:original-48} 中各理想平均值分别为 $-4X/(l-1)$、零（来自 $-2H_0J$）和二次项给出的 $2h^2X^2/[l(l-1)]$，
+误差以 $C(1+Z_D^2)X/l^2$ 为界。由上面对全体配对的恒等式可直接得到这些系数。
+再者，$|J_{xy}|\le Z_D\sqrt{(D^2)_{xx}(D^2)_{yy}}$，
+由双线性系数估计，$\Delta H J$ 的均值以 $C(1+\sqrt T)(Z_D/\sqrt l)X/l$ 为界。
+所有剩余误差均以 $C(\epsilon X/l+(T+1)/l)$ 为界。
+含一个小的 $A$ 和配对块 $K$ 的项用 $\|A\|\le C\epsilon$，
+含两个 $A$ 因子的项用 $\mathbb E\|A\|^2\le C(T+1)/l$。二阶矩的界为
+\[
+ \mathbb E(\Delta X)^2
+ \le C\{1+Z_D^4/l+(1+T)Z_D^2/l\}.
+\]
+只有 $HJ$ 项需要后两个量。对其非对角部分用 $\operatorname{Tr}D^6\le Z_D^4X\le CZ_D^4l$，
+对角部分用 $|J_{uu}|\le C Z_D$ 和 $H_{uu}^2$ 的条件界。其余各项的配对因子有界，故二阶矩有界。
+把 $u_l=h^2X/(l-1)$ 中分母的变化也计入，得到
+\begin{equation}
+ \mathbb E\Delta u_l
+   \le-\frac2l u_l(1-u_l)+\frac{n^{-c_7}}l,
+ \qquad
+ \sum_{l_2\le l\le l_0}\mathbb E(\Delta u_l)^2
+   \le n^{-c_8}
+ \label{eq:original-50}
+\end{equation}
+其中 $c_7,c_8$ 为固定的正常数，只须将各项损失取得充分小。例如，
+前一二阶矩界中的 $Z_D^4/l$ 部分至多贡献 $Cn^{-.4a}\sum l^{-1}$。第一个界中的误差项都有幂次衰减，
+因为 $Z_D/\sqrt l\le n^{-.1a}$ 且 $\epsilon=n^{-r_P/2}$。
+
+比较量满足 $\bar u_{l-2}=\bar u_l-2\bar u_l(1-\bar u_l)/l+O(l^{-2})$。
+正超额 $u_l-\bar u_l$ 的漂移至多为 $C/l$ 乘以该超额再加上 $Cn^{-c_7}/l$。
+对正超额的平方使用尺度为 $n^{-\zeta_X}$ 的统计项，其中
+\[
+ g+C(g+r)<\zeta_X<\tfrac14\min(c_7,c_8).
+\]
+先把 $g,r$ 取得更小即可作这样的选择。其折现损失至多为 $n^{C'(g+r)+o(1)}$。
+由式~\eqref{eq:original-46}，初始正超额为零，因为 $\theta\ll g$。因此，
+由不等式 $(x+y)_+^2\le x_+^2+2x_+y+y^2$ 及式~\eqref{eq:original-50} 得到 $u_l\le\bar u_l+o(n^{-g})$，
+且小阶项还留有幂次余量。
+
+\subsubsection*{单行的收缩}
+平均间隙在每个存活行的能量漂移中给出一个负的齐次项。对比行按齐次方式更新。
+全局行的尾项在其短路径端点存活期间多出一个中心化项，并在该端点被移除时有一次例外转移。
+
+设 $f=e_x-e_y$ 是一个存活的对比向量，
+并置 $r_f=Df$、$g_f=\|r_f\|^2$、$a_f=I^Tr_f$ 和 $b_f=I^TDr_f$。
+由于在它存活的事件上有 $Qf=f$，展开式~\eqref{eq:original-44} 得
+\begin{equation}
+ \Delta g_f=-a_f^TBa_f-2a_f^THb_f
+       +2a_f^THABa_f+a_f^TH(K-ABA)Ha_f.
+ \label{eq:original-51}
+\end{equation}
+更一般地，同一个恒等式也描述了按 $r'=Q(r-DIHI^Tr)$ 齐次更新的中心化行的能量。
+记 $g=\|r\|^2$、$a=I^Tr$ 和 $b=I^TDr$。假设其矩阵元以 $C\epsilon$ 为界，
+且 $g\le C$。以配对避开固定数目的坐标为条件，且这些坐标处同样有上述矩阵元界，就得到以下各项估计。
+
+首先，删除项的均值至多为 $-2g/l+C\epsilon^2/l$。对全体配对，$a^TH_0b$ 的均值为零。在受限集上，
+由中心化配对公式可知其绝对值至多为 $C/l^2+CZ_Dg/l^3$。这里，
+每个去掉的 $r_s$ 都是 $O(\epsilon)$，
+每个去掉的 $(Dr)_s$ 都以 $\sqrt{(D^2)_{ss}g}$ 为界，
+限制后的点积至多为 $Z_Dg$ 加上由所去掉的坐标引起的有界修正。$\Delta H$ 的贡献至多为 $C(1+\sqrt T)Z_Dg/l^{3/2}$，
+这是将双线性估计用于 $r$ 与 $Dr$ 得到的。项 $a^THABa$ 的绝对值的均值至多为 $C\epsilon g/l$。
+最后，理想二次项非负，因此限制配对至多使其对全体配对的均值增大到原来的 $1+O(l^{-1})$ 倍。
+由引理~\ref{lem:boundary-pair-averages} 的最后一个恒等式，这个全体配对均值的上界为
+\[
+ \frac{2h^2gX}{l(l-1)}
+       +\frac{C(1+Z_D^2)g}{l^2}.
+\]
+把 $H$ 换成 $H_0$ 或把 $K-ABA$ 换成 $K$，代价为 $C\epsilon g/l$，
+这里用到配对块 $K$ 有界以及 $\|H-H_0\|\le C\epsilon$。
+
+因此，删除项与二次项的主项合在一起为
+\[
+ -\frac{2g}{l}+\frac{2h^2gX}{l(l-1)}
+ =-\frac{2g}{l}(1-u_l).
+\]
+正是在这里，平均间隙转化为每一行的收缩。在阶段 A 的各个上限下，$1-u_l\ge(1-o(1))d_l$。
+上面列出的误差系数均为 $o(d_l)$，因为 $d_l\ge cn^{-g}$，且 $g$ 取得比它们的所有固定指数余量都小。
+我们得到
+\begin{equation}
+ \mathbb E_{\rm surv}\Delta g
+ \le-\frac{1.5d_lg}{l}+\frac{n^{-c_9}}l
+ \label{eq:original-52}
+\end{equation}
+其中 $c_9>0$ 为固定常数。对齐次增量的二阶矩，有
+\begin{equation}
+ \mathbb E_{\rm surv}(\Delta g)^2
+ \le C\left(
+       \frac{\epsilon^2g}{l}
+       +\frac{Z_D^2g^2}{l^2}
+       +\frac{n^\eta\epsilon^2Z_D^2g}{l^2}
+       \right).
+ \label{eq:original-53}
+\end{equation}
+为证此界，先考虑式~\eqref{eq:original-51} 中不含 $b$ 的各项。每一项都以 $C\|a\|^2$ 为界，
+因此其平方的平均值以 $C\epsilon^2g/l$ 为界。对于 $a^THb$ 的异端部分，
+用 $\|r\|^2\|Dr\|^2/l^2\le Z_D^2g^2/l^2$。对于它的同端部分，
+用条件界 $\mathbb EH_{uu}^2\le C(1+T)/l$、逐点界 $|r_u|^2\le C\epsilon^2$ 以及 $\sum_u(Dr)_u^2\le Z_D^2g$。
+将有限多项相加只改变常数。同一恒等式还给出逐点界 $|\Delta g|\le
+C\epsilon$，因为 $|b_s|\le\sqrt{(D^2)_{ss}g}\le C$。
+
+对于短路径端点仍然有效的全局行尾项，普通事件避开这一端点。其精确更新为
+\[
+ r_i'=Q\{r_i-DIH(I^Tr_i-k_i\mathbf1_2)\},\qquad k_i=c_i/l.
+\]
+若无短路径端点，则令 $k_i=0$。为估计附加的能量项，将附加向量写为 $k_iQDIH\mathbf1_2$。
+它与 $Qr_i$ 的交叉项涉及 $I^TDQr_i=b_i-ABa_i$。
+对该交叉项的绝对值取平均至多得到 $C Z_D\sqrt g/\sqrt l+C\sqrt g/\sqrt l$，
+这里还未乘上满足 $|k_i|\le l^{-1}$ 的因子。
+它与 $QDIHa_i$ 的交叉项的均值以 $C\sqrt g/l^{3/2}$ 为界，
+这里用到配对块 $K$ 有界及 $\mathbb E\|a_i\|\le C\sqrt{g/l}$。
+附加向量的范数平方为 $O(l^{-2})$。故附加的均值预算为
+\[
+ C Z_D\sqrt g/l^{3/2}+C/l^{3/2}+C/l^2.
+\]
+由阶段 A 的范数界，这比 $l^{-1}$ 还小一个幂次。它对能量的逐点影响为 $O(l^{-1})$，
+故二阶矩预算增加 $C/l^2$。所以，对全局行尾项的普通步骤，
+仍只需式~\eqref{eq:original-52}--\eqref{eq:original-53}，
+但要减小 $c_9$ 并加上这一可求和项。
+
+若 $s(i)$ 被选中，它就永久消失，且 $Q\Pi_le_{s(i)}=0$。此时，精确更新给出如下沿历程成立的界
+\begin{equation}
+ \|r_i'\|\le\|r_i\|+C\sqrt{\max_s(D^2)_{ss}}.
+ \label{eq:original-54}
+\end{equation}
+对这一行而言，这样的例外事件只有一次。
+
+对 $g/\omega_l$ 超过某个固定常数的部分采用上侧正超额统计项。
+将式~\eqref{eq:original-52} 与 $\omega_{l-2}/\omega_l=1-d_l/l$ 结合，
+齐次漂移仍为负，其余部分的均值至多为 $n^{-c_{10}}/l$。二阶矩除以 $\omega_l^2$ 后求和，
+所得结果按幂次变小。具体而言，由 $\omega_l\ge cn^{-r/2}$ 得
+\[
+ \sum\frac{\epsilon^2g}{l\omega_l^2}
+       \le C\epsilon^2n^{r/2}\log n,
+ \qquad
+ \sum\frac{Z_D^2g^2}{l^2\omega_l^2}
+       \le Cn^{-.2a}\log n;
+\]
+式~\eqref{eq:original-53} 的第三项以这些小因子的乘积乘上至多 $n^\eta$ 为界，
+附加的 $l^{-2}$ 项之和为 $O(n^r/l_2)$。归一化的改变对这个归一化的二阶预算只贡献 $O(l^{-2})$。
+由于 $\epsilon n^{r/2}=o(1)$，归一化的逐点增量按幂次变小。应用正超额统计项引理，先选取充分小的尺度指数，
+再选取充分大的偶数阶，即可同时控制多项式多个对比标号和全局标号。对比标号在选中端点时终止。
+在式~\eqref{eq:original-54} 所述的全局行例外事件中，
+对比向量的界给出 $\max_s(D^2)_{ss}\le C_S\omega_l$，因此事后改用较大的固定阈值就能使正超额为零。
+每个全局行至多有一次这样的阈值增加。这就证明了式~\eqref{eq:original-47} 中关于行能量的那一行。
+
+\subsubsection*{阶段 A 中矩阵元的比较}
+还需控制 $E=W-\widehat P$。
+若某个矩阵元的短路径坐标都没有被选中，那么在选中的端点处，实际外侧行和参考外侧行的元素都小。这就带来集中性。
+短路径坐标被选中的有限多次情形将在下文单独处理。
+
+对任意两个固定的存活输出向量，数值更新为
+\begin{equation}
+ \Delta E_{ij}
+   =-(I^Tw_i)^TH(I^Tw_j)
+         +(I^Tp_i)^T\widehat H(I^Tp_j).
+ \label{eq:original-55}
+\end{equation}
+对一个对比向量 $f$，这里的行是 $w_i=f+Df$ 和 $p_i=f+\widehat Df$。若这个矩阵元的对比标号存活，
+且没有一个仍然有效的全局短路径端点被选中，就称相应事件对这个矩阵元是普通的。这至多从均匀配对中排除固定数目的坐标。
+在允许的端点集上，所有实际的和参考的外侧矩阵元都是 $O(\epsilon+l^{-1})$，它们的整行范数有界，整行之和为零。
+由归纳假设，外侧行之差以及矩阵块 $D-\widehat D$ 的矩阵元都以 $CB_A$ 为界。
+
+条件均值的绝对值有如下预算
+\begin{equation}
+ |\mathbb E_{\rm ord}\Delta E_{ij}|
+ \le C\left\{
+   \frac{1+|Y|+|\widehat Y|+Z_D}{l^2}
+       +\frac{B_A\epsilon}{l}+\frac{n^\eta}{l^{3/2}}
+       \right\}.
+ \label{eq:original-56}
+\end{equation}
+为证此式，将式~\eqref{eq:original-55} 中的两个系数都在 $H_0$ 处展开。
+不含 $A$ 的项在对全体配对取期望时抵消。对于去掉的有限多个坐标，由中心化配对公式及行中各元素有界得 $C/l^2$。
+对于含单个 $A$ 的项，使用引理~\ref{lem:boundary-pair-averages} 中带符号的受限恒等式。
+其对角因子为 $|Y|+O(1)$，交叉因子至多为 $Z_D$，而外侧行的点积有界。这就给出了第一个分式，
+加帽的情形用 $\|\widehat D\|\le C$。把纯交换换成它的 $O(l^{-1})$ 部分会得到更小的项，
+因为同端的外侧乘积的平均值为 $O(l^{-1})$，异端的乘积由行范数控制。
+
+对至少含两个 $A$ 因子的字，逐个替换因子，将两个乘积之差写成望远镜和。一个发生改变的端点因子的改变量以 $CB_A$ 为界，
+另一个端点因子贡献 $C\epsilon$。对外侧乘积取平均的代价为 $C/l$。这就得到 $CB_A\epsilon/l$。
+若所有端点因子均加帽，则差出现在一个外侧行上。这个差的范数有界，且在含单个 $A$ 的项之后，
+加帽的余项核与范数有界的行作缩并至多得到 $C\epsilon(1+\sqrt{\widehat T})/l^{3/2}$。
+这至多为式~\eqref{eq:original-56} 中的最后一个分式。较长的字有公共的几何衰减因子 $C\epsilon$，
+因而可以求和。指定的变化因子的可能位置数可吸收到这个和中。
+
+条件二阶矩至多为 $C\{1+n^\eta(\epsilon+l^{-1})^2\}/l^2$。对异端项，
+这是两个有界的行平方和的乘积除以 $l^2$。对同端项，
+使用在允许集合上外侧因子的上确界及系数引理给出的 $H_{uu}^2$ 的条件界，便得到上式中多出的因子。为得到此估计，
+只须分别估计式~\eqref{eq:original-55} 的两项。对于逐点差，用
+\[
+ H-\widehat H=-H(A-\widehat A)\widehat H
+\]
+并逐个替换外侧因子作望远镜求和。由此在普通事件上得到 $|\Delta E_{ij}|\le CB_A(\epsilon+l^{-1})$。
+
+式~\eqref{eq:original-56} 中的均值预算除以 $B_A$ 后所得的和，
+以及二阶预算除以 $B_A^2$ 后所得的和，都按幂次变小。例如，迹对第一个和的贡献至多为
+\[
+ \frac{C\sqrt{l_0}n^{-.04a}}{l_2B_A}
+   =Cn^{-.42a+(g+r)/2},
+\]
+最后一项的贡献至多为 $Cn^{\eta-.38a}$，而二阶矩之和为 $O(n^{-.76a+o(1)})$。
+范数项和有限规模项的界更小。均值界的中间项给出 $C\epsilon\log n$。这些显式比较说明，
+正超额的尺度指数可按要求选定，与稍后所取的矩阶无关。
+
+在使矩阵元存活的例外事件中，被选中的是一个全局短路径端点。置 $e_i=w_i-p_i$。
+式~\eqref{eq:original-55} 可精确地写成如下望远镜求和的形式
+\[
+ \Delta E_{ij}
+ =-(I^Te_i)^TH(I^Tw_j)
+  -(I^Tp_i)^TH(I^Te_j)
+  +(I^Tp_i)^TH(A-\widehat A)\widehat H(I^Tp_j).
+\]
+对于全局--对比矩阵元，每个存活事件都排除了对比向量的端点坐标，因此对比向量的实际外侧矩阵元与参考外侧矩阵元都很小。
+上式中唯一没有受到抑制的输入误差是对比--对比误差，输入的全局--对比误差的系数为 $O(\epsilon+l^{-1})$。
+对全局--全局矩阵元，右端所有输入误差的类型都是全局--对比或对比--对比。因此，按照以下有限次序选取常数阈值。
+先取对比--对比阈值，再取事件前、后的全局--对比阈值，最后按已移除的短路径端点数为零、一或二，分别选取全局--全局阈值。
+每取下一个阈值，就增加一个固定量，使其超过已选定的较低类型的阈值所给出的跳跃界。当 $n$ 充分大时，
+这一余量可吸收全局--对比情形下的小反馈因子。这样，每次例外事件都会将相关的正、负两侧超额重新置零。
+
+由清理时的界、改变渐消权函数所引起的误差界以及固定的对比向量组合，初始矩阵元均为 $o(B_A)$。在普通事件上，
+对每个矩阵元的两种符号使用正超额统计项引理。保持各族分母固定，删去终止的对比标号。取固定的矩阶充分大，足以抵偿多项式量级的标号数。
+普通事件的折现预算求和后仍按幂次变小。例外情形的阈值规则沿历程成立，无须付出折现代价。
+这就证明了式~\eqref{eq:original-47} 中关于矩阵元的一行，
+因而也证明了式~\eqref{eq:original-45}。
+
+\subsubsection*{同时选择}
+在当前的界即式~\eqref{eq:original-47} 下，
+我们已导出了范数、迹、平均能量、行与矩阵元的各项估计。现在将它们合用，得到下一个选定状态处的这些界。
+
+将前面所有统计项纳入同一个用于确定性选择的和。其初值为 $n^{o(1)}$。这是因为各标量统计项归一化后有界，
+每个多项式规模的单独超额统计项族都使用固定的族大小的倒数作为权重，且初始超额为零，而保留的谱参数只有 $O(\log n)$ 个。
+阶段 A 仅允许固定阶谱矩、迹的平方以及标量比较量带来多项式级的折现损失 $n^{C(g+r)}$。
+这些损失中的常数不依赖于后来为提取最大值所用的高阶矩的阶数。先固定初始行比较量的常数及谱矩阶数 $8$，
+再选取 $g=r$ 充分小，以满足上述多项式损失、式~\eqref{eq:original-46} 中的初始间隙 以及固定余量 $a,r_P$ 所提出的要求。
+接着选取正超额尺度的指数，最后再选取相应的充分大的偶数阶。可以任意小的结构损失和对角损失按需要进一步减小。
+由此即可对式~\eqref{eq:original-47} 作联合归纳。特别地，
+对固定的 $0<r_g<r/2$ 以及一切充分大的 $n$，在 $l_2$ 处，
+每个存活对比行与每个全局行尾项的平方能量均至多为 $n^{-r_g}$。
+
+\subsection{阶段 B，边界缩小时的矩阵元集中性}
+\label{subsec:boundary-phase-b}
+
+在 $l_2$ 处，每个对比行和每个全局行尾项的能量都按幂次变小。我们容许能量界稍大一些，
+利用这一余量将矩阵元误差一直控制到 $l_3$。此时不再需要 $Y$ 和 $\widehat Y$ 的界，
+仍保留对角平方和与矩阵元估计。若把阶段 A 的矩阵元二阶矩界一直求和到 $l_3$，只能得到 $O(l_3^{-1})$，
+对目标尺度 $B_B^2$ 来说太大。因此，在估计实际更新与参考更新之差时，我们将利用已变小的行能量。
+
+固定 $0<r_v<r_s<r_g$，使各幂次之间留有严格的间隙，置 $G_S=n^{-r_s}$、$G_V=n^{-r_v}$。
+新的屏障允许取这些平方能量尺度的固定倍数。按参数的层级关系选取 $\chi>r_s,r_v$，
+令 $l_3\asymp n^\chi$。从 $l_2$ 降至 $l_3$ 的过程中保持
+\[
+ \|D(e_x-e_y)\|^2\le C G_S,\qquad
+ \|r_i\|^2\le C G_V,\qquad
+ T+\widehat T\le n^\eta,\qquad
+ \max|E_{ij}|\le C B_B,
+ \quad B_B=\frac{n^{.40a}}{\sqrt{l_2}}.
+\]
+全局标号与矩阵元标号的相应常数仍可在前述有限次例外事件发生时增大。所有初始值都留有幂次余量。特别地，
+式~\eqref{eq:original-45} 仍可使用。由对比向量推出的单行界给出
+\begin{equation}
+ Z_D\le\|D\|_{\rm F}\le C\sqrt{lG_S}.
+ \label{eq:original-57}
+\end{equation}
+加帽的确定性行界比这一尺度更小。
+
+\subsubsection*{无迹上限时的对角平方和}
+本阶段仍保持式~\eqref{eq:original-49}，
+但不控制 $Y$。对一个固定的存活坐标，由中心化，纯 $H_0$ 核心项的均值为 $O(l^{-2})$。
+其余每个系数都可以用双线性系数估计与平方范数以 $CG_S$ 为界的行作缩并，
+得到绝对值界 $C(1+\sqrt T)G_S/l^{3/2}$。
+现在中心化修正的绝对值的条件均值以 $C\sqrt{G_S}/l^{3/2}+C\epsilon/l^2$ 为界。
+这是在线性修正中用 $\sum_u|D_{xu}|\le C\sqrt{lG_S}$，并在其余含两次平移的项中用矩阵元界得到的。
+
+二阶矩对存活对角元求和后以如下量为界
+\[
+ \frac C l\{G_S^2+\epsilon^2G_S(1+T)+\epsilon^2\}.
+\]
+对异端的核心项，先用 $\sum_x(\sum_uD_{xu}^2)^2\le C lG_S^2$，
+再取带 $l^{-2}$ 因子的配对平均。对同端项，
+用 $H_{uu}^2$ 的条件界和 $\sum_{x,u}D_{xu}^4\le C\epsilon^2lG_S$。
+最后一项涵盖了中心化项的平方。将上面的各条件均值乘以 $2|D_{xx}|$ 并求和后，带符号的一阶代价至多为
+\[
+ \frac C l
+    \{G_S(1+\sqrt T)+\sqrt{G_S}\}\sqrt T
+       +C\sqrt{lT}/l^2.
+\]
+删除使之减少 $2T/l$。由于 $G_S$ 与 $\epsilon$ 趋于零，正比于 $T/l$ 的项可以直接吸收。
+用 Young 不等式吸收正比于 $\sqrt T/l$ 的项，剩下 $C/l$。加帽情形的证明完全相同。
+这就再次证明了式~\eqref{eq:original-49}，从而得到 $T,\widehat T$ 的新屏障，其中损失可任意小。
+
+\subsubsection*{保持小的行能量}
+对一个存活的对比向量，应用式~\eqref{eq:original-51}。
+现在 $X/l\le CG_S$，且 $\Delta H$ 交叉项中的相对误差为 $Cn^\eta Z_D/\sqrt l\le Cn^\eta\sqrt{G_S}=o(1)$。
+二次项中的有限规模误差 $Z_D^2/l$ 和小的系数误差也都是 $o(1)$。与前面一样，
+去掉坐标产生的误差至多为 $C\epsilon^2/l$。因此
+\begin{equation}
+ \mathbb E_{\rm surv}\Delta g_f
+       \le-cg_f/l+C(\epsilon^2/l+l^{-2})
+ \label{eq:original-58}
+\end{equation}
+其中 $c>0$ 为固定常数。利用 $g_f\le CG_S$ 和式~\eqref{eq:original-57}，
+式~\eqref{eq:original-53} 的和除以 $G_S^2$ 后至多为
+\[
+ C(\epsilon^2/G_S+G_S+n^\eta\epsilon^2)\log n=o(1)
+\]
+这里以幂次速度趋于零。归一化的加性漂移之和为 $O((\epsilon^2/G_S)\log n+1/(l_3G_S))$，
+也按幂次变小。为了得到逐点界，注意 $|a_f|\le C\epsilon$ 且 $|(Dr_f)_u|\le C G_S$，
+所以式~\eqref{eq:original-51} 中的增量除以 $G_S$ 后按幂次变小。因此，
+在放宽后的尺度 $G_S$ 上取上侧正超额统计项便可保持所有对比向量的屏障。
+
+对全局行尾项的普通步骤，齐次部分的计算完全相同，其中 $g\le CG_V$。由 $k_i=c_i/l$ 产生的额外平移的交叉项有如下绝对值均值预算
+\[
+ C\sqrt{G_S}\sqrt g/l+CG_S/l^2+C\sqrt g/l^{3/2}.
+\]
+这里在阶段 A 的精确平移计算中用 $\|Dr\|/\sqrt l\le C\sqrt{G_S}\sqrt g$ 和 $(D^2)_{ss}\le CG_S$。
+利用 Young 不等式，以负的齐次漂移的一部分作抵消，剩下漂移上界 $C(G_S+\epsilon^2)/l+C/l^2$。
+其和除以 $G_V$ 后按幂次变小，因为 $r_v<r_s$ 且 $l_3G_V\longrightarrow\infty$。
+齐次部分的方差除以 $G_V^2$ 后有上界
+\[
+ C(\epsilon^2/G_V+G_S+n^\eta\epsilon^2G_S/G_V)\log n,
+\]
+它按幂次变小。平移对能量的逐点影响至多为 $C(\sqrt{G_Sg}+G_S)/l$，对二阶预算的贡献更小且可求和。
+由 $|a|\le C\epsilon$ 和 $|b_u|\le C\sqrt{G_SG_V}$，归一化的齐次增量很小。
+故同一个统计项引理可以保持全局行的屏障。将阈值增大一个固定量即可吸收式~\eqref{eq:original-54} 所述的唯一一次例外事件，
+它带来的额外平方尺度为 $G_S\ll G_V$。
+
+\subsubsection*{直至 $l_3$ 的矩阵元集中性}
+对一个所跟踪的矩阵元的普通事件，
+设 $\mathcal I_o$ 为其允许端点集。式~\eqref{eq:original-55} 中的外侧数组满足
+\begin{equation}
+ \begin{split}
+ \|w_{\mathcal I_o}\|^2+\|p_{\mathcal I_o}\|^2
+      &\le C W_g,\qquad W_g=G_V+l^{-1},\\
+ \|(w-p)_{\mathcal I_o}\|^2
+      &\le C E_g,\qquad E_g=\min(G_V,lB_B^2).
+ \end{split}
+ \label{eq:original-59}
+\end{equation}
+对对比向量，已经去掉恒等算子所对应的坐标。对全局坐标，已经去掉短路径坐标，
+而剩下的中心化常数向量的平方范数为 $O(l^{-1})$。实际尾项的平方范数以 $CG_V$ 为界，
+由式~\eqref{eq:original-43}，参考尾项更小。它们的差没有短路径坐标项，且矩阵元的上确界以 $CB_B$ 为界，
+由此同时得到取最小值时用到的两个界。每个允许的外侧矩阵元都是 $O(\epsilon+l^{-1})$。
+由于完整数组已经中心化且只去掉了有界数目的坐标，它们在 $\mathcal I_o$ 上的和为 $O(1)$，
+而差数组的和为 $O(B_B)$。
+
+现在用这些更精细的范数界核对普通事件下的条件均值。对理想的 $H_0$ 项，中心化配对公式给出 $CB_B/l^2$。
+其中各自求和后所得乘积之差用前面的 $O(1)$ 和 $O(B_B)$ 两个界来估计。
+其中点积修正项的系数为 $O(l^{-3})$，点积之差以 $C\sqrt l B_B\sqrt{W_g}$ 为界，所得贡献更小。
+
+对含单个 $A$ 的纯交换项，依次替换端点块和两个外侧行，作望远镜求和。端点误差块的对角和与算子范数都至多为 $ClB_B$。
+由受限的带符号单个 $A$ 恒等式及式~\eqref{eq:original-59}，
+端点块之差的贡献以 $CB_BW_g/l$ 为界。对于端点块加帽而外侧行取差的项，
+该块的对角和至多为 $\sqrt{l\widehat T}$，点积之差至多为 $C\sqrt lB_B\sqrt{W_g}$。
+除以配对数后得到 $Cn^\eta B_B\sqrt{W_g}/l$。交叉缩并用 $\|\widehat D\|\le C$，
+得到更小的界 $CB_B\sqrt{W_g}/l^{3/2}$。由同样的受限点积界，
+精确恒等式中排除对角项的贡献也更小。$O(l^{-1})$ 的交换修正同样更小。可以用端点误差的上确界，
+也可以用加帽端点的上确界并结合外侧之差，再用额外的 $l^{-1}$ 系数。
+
+对含至少两个端点因子的字，望远镜求和中的端点差贡献 $CB_B\epsilon W_g/l$。若所有端点因子都加帽，
+则余项的系数核的界为 $Cn^\eta\epsilon/l^{3/2}$。
+与范数分别以 $C\sqrt lB_B$ 和 $C\sqrt{W_g}$ 为界的外侧行缩并，
+得到 $Cn^\eta\epsilon B_B\sqrt{W_g}/l$。对额外端点因子求和的几何级数一致收敛。合并这些估计，
+条件均值的绝对值之和除以 $B_B$ 后得到的上界为
+\begin{equation}
+ C\sum_{l\ge l_3}
+ \left\{\frac1{l^2}
+   +\frac{G_V+l^{-1}+n^\eta(\sqrt{G_V}+l^{-1/2})}{l}\right\}.
+ \label{eq:original-60}
+\end{equation}
+这至多为常数乘以 $l_3^{-1}+G_V\log n+n^\eta\sqrt{G_V}\log n
+ +n^\eta l_3^{-1/2}$，当 $\eta$ 取得小于各固定间隙时，它按幂次变小。
+
+式~\eqref{eq:original-55} 中的条件二阶矩以如下三项之和为界
+\[
+ \frac{C(E_gW_g+B_B^2W_g^2)}{l^2},\qquad
+ \frac{Cn^\eta B_B^2W_g}{l^2},\qquad
+ \frac{CB_B^2(\epsilon+l^{-1})^2W_g}{l}.
+\]
+它们依次对应于以下情形。第一项对应于通过逐个替换外侧因子或系数作望远镜求和后得到的异端项。第二项对应于含外侧误差的同端项，
+使用这一误差的矩阵元上确界和 $H_{uu}$ 的平方的条件均值。第三项对应于含系数误差的同端项，
+使用 $\|H-\widehat H\|\le CB_B$ 和允许的外侧因子的上确界。双坐标项只有有限多项，
+因此对它们的和取平方只会改变一个固定常数。除以 $B_B^2$ 之后，对第一个分子利用 $E_g\le ClB_B^2$，
+相应的和以 $C\sum W_g/l+ C\sum W_g^2/l^2$ 为界。另外两个和由于上式中的因子而更小。
+用与式~\eqref{eq:original-60} 相同的计算可知，它们都按幂次变小。
+普通事件上的逐点界仍为 $|\Delta E_{ij}|\le CB_B(\epsilon+l^{-1})$。
+
+在放宽后的尺度 $B_B$ 上对两种符号取正超额统计项。归一化后，普通事件上的均值、方差和跳跃预算均按幂次变小。
+阶段 A 中为有限次例外事件设置的各级阈值可原样用于这里的精确望远镜恒等式，存活的对比向量仍排除其恒等算子所对应的坐标。
+
+为同时提取阶段 B 的全部屏障，在 $l_2$ 处以放宽后的尺度 $G_S,G_V,B_B$ 重新初始化行和矩阵元统计项，
+并对它们的各个标号使用固定的族大小的倒数作为权重。进入本阶段时已有的幂次余量使初始超额为零。
+对角平方统计项则用略大于进入本阶段时的损失的幂次作归一化。初始的归一化总和为 $n^{o(1)}$。
+上面的估计保证这些统计项的折现因子乘积有界，所以在整个阶段 B，公共的折现和都具有同样的提取余量。在满足上限的状态下，
+先由式~\eqref{eq:original-45} 得到所有候选精度矩阵均正定，所有候选统计项均有定义。
+再由使目标最小的配对保持公共和的界，并通过提取得到下一个选定状态处的各个上限。这就完成了从 $l_2$ 到 $l_3$ 的归纳。
+
+\subsection{最终匹配}
+
+现在剩余的未决半边已经足够少，矩阵元界可以推出剩余边界误差块的算子界。因此可以任取最终匹配。我们将另行计算矩阵元，
+以便保持尺度 $B_B$ 而不多出一个因子 $l_3$。
+
+对最后 $l_3$ 条半边，按任一固定的完美匹配进行配对。
+本小节中，$P_f$ 表示这一剩余匹配所给出的对合在当前对比子空间上的限制。
+设 $V$ 为这一空间到顶点空间 $\mathbf1^\perp$ 中的等距嵌入。
+剩余的精度矩阵增量为 $V(hI-\sigma P_f)V^T$。它的理想系数是 $H_{f0}=-\sigma hP_f$，
+而实际系数和参考系数为
+\[
+ H_f=H_{f0}(I+DH_{f0})^{-1},\qquad
+ \widehat H_f=H_{f0}(I+\widehat D H_{f0})^{-1}.
+\]
+由矩阵元屏障得到
+\[
+ \|D\|\le\|\widehat D\|+\|D-\widehat D\|
+       \le C/R_0+Cl_3B_B=o(1).
+\]
+因而两个系数都有界。系数的理想逆矩阵（中间矩阵）为 $-\sigma P_f/h$。它的各个特征值与零相距固定距离，
+且其惯性与 $m(hI-\sigma P_f)$ 的惯性一致。用 $D=o(1)$ 作扰动不改变这个惯性。因此，
+由 Schur 补的惯性恒等式可知，在每个主参数点上，对两种符号，最终精度矩阵均正定。
+
+为保持矩阵元的尺度，我们在精确更新中用到参考矩阵的稀疏行。令 $C_{\rm err}=V^TEV=D-\widehat D$，
+设 $\varepsilon_i=V^TEe_i$、$p_i=V^T\widehat Pe_i$，
+并置 $z_i=\widehat H_fp_i$。由参考矩阵的确定性界可得
+\[
+ z_i=\widetilde c_i\Pi_{l_3}e_{t(i)}+\widetilde\tau_i,
+ \qquad |\widetilde c_i|\le C,\qquad
+ \|\widetilde\tau_i\|\le Cn^{-r_P},
+\]
+其中坐标项可能不存在。事实上，$H_{f0}$ 将一个短路径坐标映到其配偶，
+而由参考矩阵相应行很小及逆矩阵有界可知，$\widehat H_f-H_{f0}$ 作用于该坐标后所得向量的范数按幂次变小。
+原有的矩阵元误差给出
+\[
+ \begin{gathered}
+ \|\varepsilon_i\|_\infty\le CB_B,\qquad \|\varepsilon_i\|\le C\sqrt{l_3}B_B,\qquad
+ \|C_{\rm err}\|_{\max}\le CB_B,\\
+ \max_s\|C_{\rm err}e_s\|\le C\sqrt{l_3}B_B,\qquad
+ \|C_{\rm err}\|\le Cl_3B_B.
+ \end{gathered}
+\]
+关于两个参考矩阵的精确 Woodbury 恒等式为
+\[
+ E'_{ij}=E_{ij}-\varepsilon_i^Tz_j-z_i^T\varepsilon_j+z_i^TC_{\rm err}z_j
+          -(\varepsilon_i-C_{\rm err}z_i)^TH_f(\varepsilon_j-C_{\rm err}z_j).
+\]
+将 $H_f-\widehat H_f=-H_fC_{\rm err}\widehat H_f$ 代入两个更新公式便可得到这个恒等式。
+因此，它不要求两个参考矩阵中的任何一个可逆。上式中每个线性项都是 $O(B_B)$，只须利用其单个坐标部分有界，
+并对尾项部分使用估计 $\sqrt{l_3}n^{-r_P}=o(1)$。含两个坐标的项也同样估计，
+其中坐标--尾项型的项用列范数，尾项--尾项型的项用算子范数。
+此外，$\|\varepsilon_i-C_{\rm err}z_i\|\le C\sqrt{l_3}B_B$。
+因此最后一个二次项为 $O(l_3B_B^2)=o(B_B)$。
+这便证明了命题~\ref{prop:boundary-completion} 中最终的矩阵元界。
+
+补全得到的图是简单的 $d$-正则图。由于不再有未决半边，它的精度矩阵为 $M(h)=z(h)I-\sigma A(G)$，
+作用空间为 $\mathbf1^\perp$。在最靠近谱边缘的点处，$z(h)<2\sqrt q+e/20$，所以由正定性得到
+\[
+ \max_{i\ge2}|\lambda_i(G)|<2\sqrt q+e/20.
+\]
+固定的停止配置和补全所得的匹配在整个主参数区间上确定同一个参考矩阵 $\widehat P_{\rm fin}(h)$。
+第~\ref{sec:exact-repair} 节利用其对角元的导数界和 $B_B=o(\sqrt e)$ 得到局部谱质量界。
+由保留下来的停止点路径估计和参考矩阵的汇总公式，可以得到典型边的主体块。对每一对指定的主体截断，可以分别允许一组例外边。最后，
+这个阶段的配对步数至多为 $dn/2$，候选配对和输出标号的数目为多项式量级，保留的点的数目为对数量级，
+且只需用到固定阶的矩和有限次矩阵运算。光滑参考矩阵采用固定的有限系数截断，长度为 $O(\log n)$。
+其系数和统计项使用为算法规定的有理数选择。因此，由统一的算术精度论证可得，本节中的所有运算均具有多项式比特复杂度。
+命题~\ref{prop:boundary-completion} 证毕。

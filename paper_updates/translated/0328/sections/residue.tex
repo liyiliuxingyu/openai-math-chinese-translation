@@ -1,0 +1,345 @@
+\section{小储备集中的扩张性}
+\label{sec:residue}
+
+接下来处理含有生成扩张子图的图。预留顶点和边，用来连接路并使路闭合，
+这一做法在 Conlon、Fox 和 Sudakov~\cite[第~3 节]{CFS2014} 的圈分解论证中已经起着核心作用。
+我们这里的目的是使剩余图的总阶数占原图阶数的比例可以任意小，从而可以用后面折叠时节省的部分抵偿递归处理这些图的代价。
+在尺度 $D$ 上，置
+\[
+  \sigma=D^{0.90},\qquad \tau=D^{0.74}.
+\]
+本节始终假设阶数 $r$ 满足 $\sigma\le r\le D^{1.02}$。所有针对充分大的 $D$ 作出的断言，
+对这一范围内的图及其阶数都一致成立。所需的阈值可以依赖于断言中固定的正常数。
+
+\subsection{拆分扩张子图的边}
+
+\begin{lemma}[边的拆分]
+\label{lem:edge-split}
+固定 $c>0$ 和正整数 $l$。对所有充分大的 $D$，
+若有 $r$ 个顶点的图 $P$ 的割扩张率至少为 $h_0\ge cD^{0.90}$，
+且 $D^{0.90}\le r\le D^{1.02}$，则可以把它的边集划分给 $l$ 个生成子图，
+使每个子图的割扩张率都至少为 $h_0/(2l)$。
+\end{lemma}
+
+\begin{proof}
+将每条边独立且等概率地分配到 $l$ 个类之一。固定一个割，设较小的一侧有 $u\ge1$ 个顶点，
+用 $e$ 表示这个割在 $P$ 中的边数。在任意固定的一类中，割边数服从均值为 $e/l\ge h_0u/l$ 的二项分布。
+由\Cref{lem:chernoff}，这一类中割边数少于 $h_0u/(2l)$ 的概率至多为
+\[
+  \exp\bigl(-h_0u/(8l)\bigr).
+\]
+至多有 $2\binom ru\le2r^u$ 种方式选取较小一侧大小为 $u$ 的割。因此，发生任一失败事件的概率至多为
+\[
+  2l\sum_{u=1}^{\floor{r/2}}
+       \bigl(r\exp(-h_0/(8l))\bigr)^u=o(1).
+\]
+事实上，$h_0\ge cD^{0.90}$，而 $\log r\le1.02\log D$，所以上述几何级数的公比一致趋于零。
+一次成功的分配就给出所需的边划分。每一类都取 $P$ 的整个顶点集作为顶点集。
+\end{proof}
+
+\subsection{顶点抽样后的扩张性}
+
+这里的问题是，如何控制抽样后的每个割，同时避免对所有顶点子集使用并集界。Buci\'c 和 Montgomery 通过逐步揭示和使用扩张性好的子集，
+证明可以用经过随机顶点集的短路径实现连通~\cite[第~4 节]{BM2024}。本文所用的割扩张率为多项式量级，
+在这一范围内，我们先固定一个规模较小、由若干邻域的并组成的族，再证明抽样后每个可能不满足要求的割都能由这个族来逼近。
+
+\begin{lemma}[顶点抽样]
+\label{lem:vertex-sampling}
+固定 $c'>0$ 和 $p\in(0,1)$。设 $P$ 的阶数满足 $D^{0.90}\le r\le D^{1.02}$，
+割扩张率至少为 $h=c'D^{0.90}$。以概率 $p$ 独立地选取每个顶点，构成 $V'$。
+下列各式同时成立的概率为 $1-o(1)$，这里取 $D\to\infty$。
+\begin{equation}\label{eq:residue-sampling-properties}
+\begin{gathered}
+  |V'|\le2pr,\qquad
+  |N_P(v)\cap V'|\ge ph/2\quad(v\in V(P)),\\
+  P[V']\text{ 的割扩张率至少为 }\tau=D^{0.74}.
+\end{gathered}
+\end{equation}
+固定 $c'$ 和 $p$ 时，误差项对上述图及其阶数是一致的。
+\end{lemma}
+
+\begin{proof}
+图 $P$ 的最小度至少为 $h$。阶数界或任一抽样度数界不成立的总概率至多为
+\begin{equation}\label{eq:residue-size-degree-error}
+  \exp(-pr/3)+r\exp(-ph/8)=o(1)
+\end{equation}
+这是由\Cref{lem:chernoff}得到的。为证明关于扩张性的断言，我们先控制一个确定的割族，
+再用这个族中的一个成员逼近抽样后假定存在的不满足要求的割。
+
+\paragraph{一个确定的见证族。}在抽样后不满足要求的割中，抽样度数下界迫使较小一侧的大多数顶点在同侧有许多邻点。
+从该侧选出少量顶点，就能与上述各点的邻域相交，同时只在割的另一侧涉及很少的顶点。这就是要枚举少数几个原图邻域的并的原因。置
+\[
+  M=C_p\log r,\qquad C_p=16/p,\qquad
+  s=\ceil{4rM/h}.
+\]
+对充分大的 $D$，有 $M/h<1$ 且 $s\le r$。在抽取 $V'$ 之前，构造集合族
+\[
+  \mathcal U=
+  \left\{\ \bigcup_{v\in S}N_P(v):
+                   S\subseteq V(P),\ |S|\le s\ \right\}.
+\]
+其成员是原图中若干开邻域的并，其大小满足
+\begin{equation}\label{eq:residue-witness-count}
+  |\mathcal U|
+  \le\sum_{t=0}^s\binom rt
+  \le(s+1)r^s
+  =\exp\!\bigl(O((1+rM/h)\log r)\bigr).
+\end{equation}
+若不同选法给出相同的邻域并，实际计数只会更小。
+
+我们断言，以 $1-o(1)$ 的概率，对每个 $U\in\mathcal U$，
+只要 $\min\{|U|,r-|U|\}\ge ph/8$，就同时有
+\begin{equation}\label{eq:residue-witness-cut}
+  e_P(U\cap V',V'\setminus U)
+     \ge\frac{p^2}{4}|\partial_P U|.
+\end{equation}
+固定这样的 $U$，置 $e=|\partial_P U|$。由扩张性，$e\ge ph^2/8$。
+将割边划分成至多 $2r$ 个匹配。为此，只需对割边作贪心着色，注意每条边的两个端点所关联的其他边总共少于 $2r$ 条。
+在抽样之前，对每个割固定一种这样的着色。大小小于 $e/(4r)$ 的匹配类总共含有不到 $e/2$ 条边。
+在其余任一大小为 $m$ 的匹配中，对每条边，考虑其两个端点都属于 $V'$ 的指示变量。由于匹配中各条边的端点互不相同，
+这些指示变量相互独立。因此，保留下来的边数服从均值为 $p^2m$ 的二项分布。保留的边数少于 $p^2m/2$ 的概率至多为
+\[
+  \exp(-p^2m/8)
+  \le\exp\bigl(-p^2e/(32r)\bigr)
+  \le\exp\bigl(-p^3h^2/(256r)\bigr).
+\]
+若上述各个匹配均未发生失败事件，则这些较大的类至少保留 $(p^2/2)(e/2)=p^2e/4$ 条边。
+这里不要求不同的匹配类之间或不同的割之间相互独立。用并集界可得，
+式~\eqref{eq:residue-witness-cut} 在任一处不成立的概率至多为
+\begin{equation}\label{eq:residue-witness-error}
+  2r|\mathcal U|\exp\bigl(-p^3h^2/(256r)\bigr)=o(1).
+\end{equation}
+为验证上述估计的一致性，注意尺度限制给出
+\[
+  \frac{h^2}{r}\ge(c')^2D^{0.78},\qquad
+  \frac rh\le(c')^{-1}D^{0.12},\qquad
+  M=O_p(\log D).
+\]
+因此，指数中来自式~\eqref{eq:residue-witness-count} 的正项为 $O_{p,c'}(D^{0.12}(\log D)^2)$，
+而式~\eqref{eq:residue-witness-error} 中负项的绝对值至少为 $D^{0.78}$ 的一个固定正倍数。
+
+\paragraph{逼近不满足要求的割。}固定一个抽样结果，使大小界和度数界成立，
+且式~\eqref{eq:residue-witness-cut} 对所有相应集合成立。
+反设存在 $A\subseteq V'$ 满足
+\begin{equation}\label{eq:residue-bad-cut}
+  0<a=|A|\le |V'|/2,
+  \qquad e_P(A,V'\setminus A)<\tau a.
+\end{equation}
+不妨设 $D$ 充分大，使 $\tau<ph/4$。若 $a\le ph/4$，
+则 $A$ 的每个顶点都有超过 $ph/4$ 个邻点在 $V'\setminus A$ 中，
+因为它在抽样后的度数至少为 $ph/2$，而它至多有 $a-1$ 个邻点落在 $A$ 中。
+这与式~\eqref{eq:residue-bad-cut} 矛盾。因此
+\begin{equation}\label{eq:residue-bad-cut-size}
+  a>ph/4.
+\end{equation}
+令
+\[
+  A_{\mathrm{good}}=
+    \{v\in A:|N_P(v)\cap A|\ge ph/4\}.
+\]
+每个属于 $A\setminus A_{\mathrm{good}}$ 的顶点在抽样后的割的另一侧都有超过 $ph/4$ 个邻点。故
+\begin{equation}\label{eq:residue-exceptional-vertices}
+  |A\setminus A_{\mathrm{good}}|
+       \le\frac{4\tau a}{ph}.
+\end{equation}
+
+现在另作一次辅助的随机选取，其唯一目的是证明存在合适的集合 $S\subseteq A$。对 $A$ 的每个顶点，
+以概率 $q=M/h$ 独立地将其选入。对每个 $v\in A_{\mathrm{good}}$，
+集合 $S$ 避开它在 $A$ 中所有邻点的概率至多为
+\[
+  (1-q)^{ph/4}\le\exp(-pM/4).
+\]
+因此，至少有一个应当相交的邻域未被击中的概率至多为 $r\exp(-pM/4)\le r^{-3}<1/4$。这里，
+由于所有对数都以二为底，所取的 $C_p$ 的值已经足够大，且留有余量。又有 $\E|S|=aM/h$。
+若 $T(S)$ 表示 $V'\setminus A$ 中至少有一个邻点属于 $S$ 的顶点数，则对每个这样的顶点用并集界，得到
+\[
+  \E T(S)
+  \le\frac Mh\sum_{v\in V'\setminus A}|N_P(v)\cap A|
+  =\frac Mh e_P(A,V'\setminus A)
+  <\frac{\tau Ma}{h}.
+\]
+由 Markov 不等式，两个事件 $|S|>4aM/h$ 和 $T(S)>4\tau Ma/h$ 各自的概率都至多为 $1/4$。
+这三个失败概率之和小于一。因此可以选取 $S$ 使所需的三项性质同时成立。
+\begin{equation}\label{eq:residue-hitting-set}
+\begin{gathered}
+  |S|\le4aM/h,\qquad T(S)\le4\tau Ma/h,\\
+  S\cap N_P(v)\ne\varnothing
+      \quad(v\in A_{\mathrm{good}}).
+\end{gathered}
+\end{equation}
+上述辅助选取在固定 $V'$ 和 $A$ 之后进行，
+而式~\eqref{eq:residue-witness-cut} 所给的一致事件已对所有可能由此得到的邻域并确立。
+
+置 $U=\bigcup_{v\in S}N_P(v)$。由于 $|S|\le4aM/h\le4rM/h$，
+有 $U\in\mathcal U$。属于 $A$ 而不属于 $U$ 的顶点都是式~\eqref{eq:residue-exceptional-vertices} 中的例外顶点，
+而 $U\cap V'$ 中落在 $A$ 以外的顶点都计入了 $T(S)$。因此
+\begin{equation}\label{eq:residue-cut-approximation}
+  \delta:=|(U\cap V')\mathbin{\triangle}A|
+   \le\frac{4\tau a}{ph}+\frac{4\tau Ma}{h}
+   =O_p\!\left(\frac{\tau Ma}{h}\right)=o(a).
+\end{equation}
+最后一步用到了 $\tau M/h=O_{p,c'}(D^{-0.16}\log D)=o(1)$。在\emph{原图}中，割的两侧都很大。
+\[
+  |U|\ge |A|-\delta=a-\delta,
+  \qquad
+  r-|U|\ge |V'\setminus U|
+           \ge |V'\setminus A|-\delta\ge a-\delta.
+\]
+对充分大的 $D$，两侧大小都至少为 $a/2>ph/8$。因而，
+应用式~\eqref{eq:residue-witness-cut} 和 $P$ 的扩张性，得到
+\begin{equation}\label{eq:residue-approximating-cut-lower}
+  e_P(U\cap V',V'\setminus U)\ge \frac{p^2ha}{8}.
+\end{equation}
+另一方面，在一个有 $r$ 个顶点的简单图中，将一个顶点从割的一侧移到另一侧，至多使割的大小改变 $r-1$。
+移动 $\delta$ 个顶点，即式~\eqref{eq:residue-cut-approximation} 中涉及的那些顶点，
+得到
+\[
+  e_P(U\cap V',V'\setminus U)
+       \le e_P(A,V'\setminus A)+r\delta
+       <\tau a+r\delta.
+\]
+这个上界与 $ha$ 的比值至多为
+\begin{equation}\label{eq:residue-cut-perturbation}
+  \frac\tau h+
+       O_p\!\left(\frac{\tau Mr}{h^2}\right)
+  =O_{p,c'}(D^{-0.16})+
+       O_{p,c'}(D^{-0.04}\log D)=o(1),
+\end{equation}
+这与式~\eqref{eq:residue-approximating-cut-lower} 矛盾。
+因此不存在满足式~\eqref{eq:residue-bad-cut} 的割。
+结合式~\eqref{eq:residue-size-degree-error} 和式~\eqref{eq:residue-witness-error}，
+就证明了引理。
+
+上面每次使用 $o(1)$ 记号都是在固定 $p$ 和 $c'$ 之后。特别地，若取任意小的固定正抽样概率，下限会随之改变，
+但各个指数之间的严格不等式都不受影响。
+\end{proof}
+
+\subsection{经由三个储备集将路闭合}
+
+Buci\'c 和 Montgomery 使用三个顶点类及预留的连接子图，
+经由原路所避开的一个顶点类将路闭合~\cite[第~2.2 节和引理~23]{BM2024}。
+这里我们使用三个互不相交的储备集，其相对大小可以固定为任意小的正数。对每条边，总有至少一个储备集不含它的任何端点。因此，
+预留连接边之后，可以把余下每条边分配到一个这样的补集中，将所得图的边集划分成路，再经由相应的储备集把这些路闭合。
+上述抽样引理给出选取这些路所需的内部扩张性。储备集与其补集之间未用的预留边各自作为单边部分，
+只把储备集内部未用的预留边留给递归处理。
+
+\begin{lemma}[小规模剩余图]
+\label{lem:small-residue}
+固定 $\eta>0$ 和 $c>0$。对所有充分大的 $D$，设 $G$ 是一个有 $r$ 个顶点的图，
+满足 $D^{0.90}\le r\le D^{1.02}$，且包含一个割扩张率至少为 $cD^{0.90}$ 的生成子图。
+则可将 $E(G)$ 划分成至多 $9r$ 个已完成部分和至多三个剩余简单图的边集，每个已完成部分为一个简单圈或一条单边。
+各剩余图的顶点集两两不交，且包含在 $V(G)$ 中，它们的总阶数至多为 $\eta r$，每个剩余图的阶数都严格小于 $r$。
+\end{lemma}
+
+\begin{proof}
+记 $c_0=\min\{c,1\}$，固定
+\[
+  p=\min\{\eta/12,1/12\},\qquad
+  h=(c_0/6)\sigma.
+\]
+特别地，$3p<1$、$6p\le\eta$ 且 $2p<1$。由\Cref{lem:edge-split}，
+可以把给定的生成扩张子图的边集划分给三个生成子图 $P_1,P_2,P_3$，使每个子图的割扩张率都至少为 $h$。
+
+\paragraph{不交的储备集与有界的代表点负载。}独立地给各个顶点加标号，
+赋予每个标号 $i\in\{1,2,3\}$ 的概率均为 $p$，赋予第四个标号的概率为 $1-3p$。
+用 $V_i$ 表示标号为 $i$ 的顶点集。这三个集合两两不交。按边缘分布来看，
+每个 $V_i$ 都是以概率 $p$ 对固定图 $P_i$ 作 Bernoulli 抽样得到的样本。
+由\Cref{lem:vertex-sampling}，再对三个边缘分布下的失败概率用并集界，可以选定标号，使对每个 $i$ 都有
+\begin{equation}\label{eq:residue-three-reservoirs}
+\begin{gathered}
+  |V_i|\le2pr,\qquad
+  |N_{P_i}(v)\cap V_i|\ge ph/2\quad(v\in V(G)),\\
+  P_i[V_i]\text{ 的割扩张率至少为 }\tau.
+\end{gathered}
+\end{equation}
+无须这三个成功事件相互独立。关于邻点的断言表明 $V_i$ 非空，并且 $V_i$ 的每个顶点在 $V_i$ 中都有邻点，
+故 $|V_i|\ge2$。
+
+对每个 $i$，预留所有的边 $E_i^{\mathrm{in}}=E(P_i[V_i])$。
+对每个 $v\in V(G)\setminus V_i$，还预留从它到 $V_i$ 中两个不同代表点的两条边。可以这样选取代表点，
+使这些边中至多有
+\begin{equation}\label{eq:residue-representative-capacity}
+  k_0=\ceil{8r/(ph)}
+\end{equation}
+条关联于 $V_i$ 中的任意一个顶点。事实上，依次为每个外部顶点作这两次选择。在任一时刻，已经选出的边少于 $2r$ 条，
+故已达到容量 $k_0$ 的代表点数至多为 $2r/k_0\le ph/4$。下一次选择时，至少有 $ph/2$ 个候选代表点，
+这是由式~\eqref{eq:residue-three-reservoirs} 得到的。排除已饱和的代表点，
+并在为同一个顶点作第二次选择时排除其第一个代表点，至少还剩 $ph/4-1>0$ 种选择，只要 $D$ 充分大。
+这个贪心过程证明了断言。把选出的从外部顶点到代表点的边所成的集合记为 $E_i^{\mathrm{out}}$。
+
+对固定的 $i$，内部预留边和外部预留边互不相交。不同 $i$ 所对应的预留边集也互不相交，因为它们分别属于边互不相交的图 $P_i$。用
+\[
+  E_{\mathrm{res}}=
+     \bigcup_{i=1}^3(E_i^{\mathrm{in}}\cup E_i^{\mathrm{out}})
+\]
+表示全部预留边构成的集合。
+
+\paragraph{补集上的路划分。}对 $E(G)\setminus E_{\mathrm{res}}$ 中的每条边，
+都至少有一个 $V_i$，使该边的两个端点都在其外，因为这两个端点至多与三个互不相交的储备集中的两个相交。
+给每条这样的边分配一个满足条件的下标 $i$，若有多个下标可选，则只选其中一个。这样就得到边互不相交的图 $G_i$，
+相应的顶点集为 $V(G)\setminus V_i$，它们的边集构成所有非预留边的一个划分。
+由\Cref{cor:endpoint-paths}，每个 $G_i$ 都可划分成长度为正的简单路，每个顶点至多两次充当端点。
+由于每条路有两个端点，其路族 $\mathcal P_i$ 的大小至多为 $|V(G)\setminus V_i|\le r$。
+空边集不产生任何路。
+
+对 $v$ 在 $\mathcal P_i$ 中每一次作为端点出现的情形，
+都给它分配它在 $E_i^{\mathrm{out}}$ 中的两条预留边之一，对不同次出现分配不同的边。由端点负载的上界，
+这一点可以做到。给定一条路 $Q\in\mathcal P_i$，其两个不同的端点为 $x,y$，
+设 $x',y'\in V_i$ 是分配给这两个端点的代表点。当 $x'\ne y'$ 时，
+在 $P_i[V_i]$ 中提出连接它们的一个需求。当 $x'=y'$ 时，无须提出选路需求。
+每个需求的每个端点都在其代表点处使用一条不同的预留边。因此，$V_i$ 中每个顶点的需求总负载至多为 $k_0$。
+
+\paragraph{选路和简单圈。}应用\Cref{lem:routing}，分别处理每个 $P_i[V_i]$，
+取扩张参数 $\tau$、端点负载 $k=k_0$，每组只有一个需求（$b=1$），且无禁用顶点（$z=0$）。
+下面利用实际阶数 $r_i=|V_i|$ 检验引理的数值条件。该图的阶数至少为二，割扩张率至少为 $\tau$，
+所以 $\tau\le r_i-1$。$\ell_i$ 的值在\Cref{lem:routing} 中满足
+\[
+  \ell_i=O\!\left(\frac r\tau(\log r)^2\right),
+  \qquad k_0=O_{p,c}\!\left(\frac rh\right).
+\]
+这里可将式~\eqref{eq:residue-representative-capacity} 中向上取整的影响吸收到估计中，
+因为 $r/h\ge6$。于是
+\begin{equation}\label{eq:residue-routing-margin}
+\begin{aligned}
+  \ell_i^2(k_0+1)
+   &=O_{p,c}\!\left(
+        \frac{r^3}{\tau^2h}(\log r)^4\right)\\
+   &=O_{p,c}(D^{0.68}(\log D)^4)
+     =o(D^{0.74})=o(\tau).
+\end{aligned}
+\end{equation}
+因此，式~\eqref{eq:routing-condition} 对所有充分大的 $D$ 都成立。由此引理，在该储备集中，
+对所有代表点不同的需求，都可选出相应的简单路，且各路的边两两不交。它们的边全在预留集 $E_i^{\mathrm{in}}$ 中。
+
+对上述路 $Q$，若 $x'\ne y'$，
+则用边 $xx'$、从 $x'$ 到 $y'$ 所选的路以及边 $y'y$ 连接其两个端点。所有新的内部顶点都属于 $V_i$，
+而 $Q$ 完全位于 $V_i$ 之外。因此所得闭游走为一个简单圈。当 $x'=y'$ 时，
+这两条预留边本身就给出一条从 $x$ 经该代表点到 $y$ 的两边简单路，也能将 $Q$ 闭合成简单圈。由于 $x\ne y$，
+两条预留边互不相同。这种情形下，即便 $Q$ 只有一条边，也会产生一个三角形。若代表点不同，所得圈则至少有四条边。
+因此每个已完成的圈的长度都至少为三。
+
+这些圈的边互不相交。它们所用的原有路的边恰好构成对非预留边的划分，每条已分配的代表边恰用一次，
+并且在每个 $P_i[V_i]$ 内，所选各路的边互不相交。根据预留方式，这三类边互不相交。
+不同 $P_i$ 中的预留边集也互不相交，不同圈之间的顶点有无重合都不影响这一点。
+
+\paragraph{计数并精确确定剩余边集。}我们已经得到至多 $\sum_i|\mathcal P_i|\le3r$ 个圈。
+把 $\bigcup_iE_i^{\mathrm{out}}$ 中每条未用的边各自作为一个单边部分，这至多再用
+\[
+  \sum_{i=1}^3 2|V(G)\setminus V_i|\le6r
+\]
+个部分。因此已完成部分的数目至多为 $9r$。
+
+对每个 $i$，令 $H_i$ 为顶点集为 $V_i$、边集恰由 $E_i^{\mathrm{in}}$ 中未用的边组成的图。
+只剩下这些边，因为每条非预留边都已放入某条路中，每条外部预留边都已用于某个圈或单独成为一部分，
+每条内部预留边都已用于某条所选的路或放入 $H_i$。特别地，
+定义 $H_i$ 时并非取原诱导子图 $G[V_i]$ 中剩余的所有边。非预留边，包括两个端点都在某个储备集中的非预留边，
+早已分配到相应的补集上的图中。原图的每条边由此恰计一次。
+
+各图 $H_i$ 都是简单图，其顶点集 $V_i$ 两两不交，且满足
+\begin{equation}\label{eq:residue-final-order}
+  \sum_{i=1}^3|V(H_i)|
+     =\sum_{i=1}^3|V_i|\le6pr\le\eta r,
+  \qquad |V(H_i)|\le2pr\le r/6<r.
+\end{equation}
+可以保留孤立顶点，也可以略去没有边的剩余图。在增大 $D$ 之前固定的参数只有 $\eta,c$ 和由它们确定的常数。证明完毕。
+\end{proof}

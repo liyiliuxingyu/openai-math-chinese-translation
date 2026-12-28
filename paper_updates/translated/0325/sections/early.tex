@@ -1,0 +1,990 @@
+\section{配对直至得到稀疏边界}
+\label{sec:early-phase}
+
+现在我们构造一个还剩 $l_1$ 条未决半边的部分配对。在整个阶段中，两个带符号精度矩阵均保持正定，
+它们的归一化逆矩阵逐项与截断路径矩阵 $P$ 保持接近。于是由上一节的结构估计，留待分离步骤消去的坏半边少于 $b$ 条。
+
+本节中，所有条件期望都是对由两条不同的未决半边组成的均匀有序对取得的，这两条半边所在的顶点间的距离须大于 \(g_0\)。
+对一个存活的输出取条件期望时，还须从所选配对中排除与该输出相应的一条或两条半边标号。全局顶点输出没有这种排除要求。
+记号 \(E_{ij}\) 始终使用与当前标号相联系的向量，因此半边输出是按当前的未决半边集中心化的。
+
+\begin{proposition}[初期配对]
+\label{prop:early-phase}
+对构造中固定的参数和所有充分大的 \(n\)，可从空配对开始实施联合折现统计项规则，直至剩余 \(l_1\) 条未决半边。
+它保持式~\eqref{eq:original-3}--\eqref{eq:original-7} 中的结构估计、每个跟踪的精度矩阵的正定性，
+并在每个跟踪点处保持
+\[
+ |L_1|\le n^{.075a}/\alpha_*,\qquad
+ |L_0|\le n^{.105a}/\alpha_*^2,\qquad
+ \max_{i,j}|E_{ij}|\le n^{.33a}/\sqrt{l_0}.
+\]
+对于证明中需要的任意固定近邻半径，低阶平方估计式~\eqref{eq:original-23} 对任意预先指定的充分小的固定损失指数成立。
+在每个主参数点处有
+\begin{equation}
+ \mathcal T \ \ge\ n^{-\theta/2}(n^{-1}+\alpha/l)^{-1}
+\label{eq:original-13}
+\end{equation}
+其中允许右端带一个固定常数因子。
+\end{proposition}
+
+在每次揭示时，将结构统计项、迹统计项、矩阵元的平方和以及矩阵元的高阶矩计入同一个折现总和。
+下面的证明将在当前状态的共同上限下给出它们的单步界。平方和使高阶矩展开中的混合项小到可以求和。将半边对的矩和对角元的矩分别加权，
+就能用与矩阶无关的漂移系数控制其余各项。正是这种无关性使我们在折现中损失一个多项式因子之后，仍能提取出同时成立的矩阵元界。
+
+在空状态，\(W=P=I|_{{\bf1}^\perp}\)、\(L_1=1-d\)、\(L_0=0\)、\(\mathcal T=d(n-1)\)。
+记
+\[
+ B_e=n^{.31a}/\sqrt{l_0},\qquad d_m=n^{.33a}/\sqrt{l_0}.
+\]
+我们维持 \(\max|E_{ij}|\le d_m\) 以及下述平方和界。特别地，
+用中心化半边作为指标时有 \(T_S:=\sum_{x\in S} E_{xx}^2\le n^\eta\)。
+只在当前状态使用式~\eqref{eq:original-8}--\eqref{eq:original-12} 的确定性推论。
+在这一状态下，每个有效配对的 \(D_p\) 都小，故其下一步的精度矩阵正定，
+且更新式~\eqref{eq:original-1} 有定义。接着通过加权选择与界的提取，就在选中的下一状态得到所列上限。
+这样就完成了归纳，而无须假设任何候选配对的下一状态估计。
+
+\subsection{迹估计}
+
+我们先控制两个迹误差 $L_0,L_1$。我们也使 $\mathcal T$ 与零保持正距离，
+这一下界将在边界补全的论证中给出严格余量。以下引理汇集这三个估计所需的带符号抵消关系。
+
+置 \(D=\Gamma-\Pi_l\)，这是一个中心化的全体半边矩阵，所选半边对对应的块为 \(D_p\)。
+再置 \(J_{\rm all}=\Gamma Q_{\rm all}\)。
+本小节用 \(K,Q,J\) 分别表示 \(K_{\rm all},Q_{\rm all},J_{\rm all}\) 在所选半边对上的块。
+在当前状态有
+\begin{equation}
+ K_{xx}\le C,\quad Q_{xx}\le C/\alpha,\quad
+ \sum_x D_{xx}^2\le n^\eta,\quad \sum_y D_{xy}^2\le C,
+\label{eq:original-14}
+\end{equation}
+这是由式~\eqref{eq:original-4}、平方和界以及式~\eqref{eq:original-10} 得到的。
+在有效配对上，\(D_p\) 的各矩阵元都按幂次变小，在无效配对上它们仍有界。下面的期望误差界包含固定常数。
+在给出漂移的各恒等式中，我们保留由不同元素组成的有序对所对应的精确分母。
+
+\begin{lemma}[均匀配对的缩并]
+\label{lem:early-pair-contractions}
+设 \(A,C\) 为中心化的 \(l\) 行 \(l\) 列矩阵，其中 \(A\) 对称，
+用下标 \(p\) 表示它们在 \(\{u,v\}\) 上的块。对在由互异元素组成的全部有序对中均匀选出的一对，有
+\[
+\begin{split}
+ \mathbb E\operatorname{Tr}(H_0A_p)&=0,\\
+ \mathbb E\operatorname{Tr}(BA_p)&=\frac{2\operatorname{Tr}A}{l-1},\\
+ \mathbb E\operatorname{Tr}(FA_pFC_p)
+ &=\frac{2}{l(l-1)}\left(
+       \operatorname{Tr}A\operatorname{Tr}C+
+       \operatorname{Tr}(AC)-2\sum_x A_{xx}C_{xx}\right).
+\end{split}
+\]
+最后一个恒等式在 \(C\) 不对称时仍成立。对非负的求和项，
+限制于有效配对或限制于存活事件所付出的代价是一个因子 \(1+O((D_g+1)/l)\)。对带符号的求和项，
+在乘以该因子之前还必须减去所排除配对的贡献。
+\end{lemma}
+\begin{proof}
+由中心化可知 \(\sum_{u\ne v}A_{uv}=-\operatorname{Tr}A\)。
+代入 \(B=I+J_2/(l-2)\) 和 \(H_0=-\sigma h(F+J_2/(l-2))\) 就得到前两个恒等式。
+展开最后一个迹得到 \(A_{vv}C_{uu}+A_{uu}C_{vv}+A_{uv}(C_{uv}+C_{vu})\)。
+对其中的三项求和即证此式。每条半边至多有 \(D_g\) 条禁止配对的半边，而存活条件至多排除两条半边，
+故对可用的有序对计数即得关于限制的断言。
+\end{proof}
+
+\begin{lemma}[迹的转移界]
+\label{lem:early-trace-transitions}
+在当前的自洽归纳界下，迹误差的条件均值和二阶矩在所有跟踪点处满足式~\eqref{eq:original-16}--\eqref{eq:original-18}。
+在主参数点，\(\mathcal T\) 满足相对漂移下界式~\eqref{eq:original-20}、二阶矩界式~\eqref{eq:early-T-variance} 以及相对步长界 \(\lvert\Delta\mathcal T\rvert/\mathcal T=o(1)\)。
+所有误差常数均关于当前状态一致。
+\end{lemma}
+\begin{proof}
+
+我们先计算两个中心化迹的增量，再推导为控制 \(\mathcal T\) 的倒数所需的三个估计，
+即漂移下界、二阶矩和最大相对增量的估计。含有可能很大的矩阵 \(J\) 的各项需要单独估计。
+
+\emph{中心化迹误差。}
+
+由 \(\mathcal D'=\mathcal D-U B U^T\) 得
+\[
+ \Delta F_1=-\operatorname{Tr}B G-\operatorname{Tr}H K+\operatorname{Tr}B G H G .
+\]
+展开 \(H=H_0-H_0 D_p H_0+\cdots\)。在 \(L_1\) 的增量中，
+常数 \(-2\) 与基准量 \(l-1\) 的变化相消。于是
+\begin{equation}
+ \Delta L_1=
+ 2\operatorname{Tr}H_0 D_p-(1+h^2)\operatorname{Tr}B D_p-\operatorname{Tr}H_0 K
+ +\operatorname{Tr}H_0 D_p H_0 K+O(\|D_p\|^2).
+\label{eq:original-15}
+\end{equation}
+这里 \(H_0 G_0 H_0=h^2 B\)。在由互异元素组成的所有有序对中均匀抽样时，
+关于 \(H_0\) 的线性缩并均为零，且 \(\mathbb E\operatorname{Tr}B D_p=2L_1/(l-1)\)。
+两个交换因子产生的项中，对角贡献为 \(2 h^2 L_1\operatorname{Tr}K_{\rm all}/[l(l-1)]\)，
+同指标修正为 \(O(1/l)\)。余下的交叉贡献以 \(C(\operatorname{Tr}\Gamma^3+l)/l^2\) 为界。
+交换矩阵元中 \(O(1/l)\) 的变化也带来 \(O(1/l)\) 的代价。
+
+为把这些多项式项限制到有效配对上，先减去一个绝对值为 \(O(D_g/l)\) 的误差，再除以 \(1-O(D_g/l)\)。
+由逆矩阵级数的余下部分得到的期望为 \(O(n^\eta/l)\)，这是由式~\eqref{eq:original-14} 得到的。
+因此
+\begin{equation}
+ \mathbb E\Delta L_1=a_l L_1+
+ O\!\left((n^\eta+D_g)/l+n^c/(l\alpha)+n^{3v_*}/(l^2\alpha^3)\right),
+ \quad
+ -C/l\le a_l\le n^{-c_3}/l
+\label{eq:original-16}
+\end{equation}
+其中存在常数 \(c_3>0\)。取条件之前，
+系数为 \(\frac{2}{l-1}[h^2(\operatorname{Tr}K_{\rm all}/l-1)-1]\)。
+由式~\eqref{eq:original-10} 中的平均上界及 \(\|\xi_x\|^2=1+O(1/l)\)，
+就得到上述系数界。限制到有效配对时采用的正归一化因子保持这些上下界。此外，
+\begin{equation}
+ \mathbb E(\Delta L_1)^2\le C\big(n^{2c}/(l\alpha^2)+n^{4v_*}/(l^2\alpha^4)+n^\eta/l\big).
+\label{eq:original-17}
+\end{equation}
+事实上，对理想的 \(K_{uv}\) 项使用式~\eqref{eq:original-12}，
+而同一端的理想对角项的系数为 \(O(1/l)\)。所有其他各项都用式~\eqref{eq:original-14}。
+
+对全局迹有 \(\Delta L_0=-\operatorname{Tr}H Q\)。理想的中心化项在全体配对上的均值为零。
+在两个纯交换因子之间含单个 \(D_p\) 的项中，对角主贡献至多为 \(C|L_1|/(l\alpha)\)。
+利用 \(\operatorname{Tr}(\Gamma+\Pi_l)Q_{\rm all}\) 及同指标修正来估计该项的交叉贡献。
+余项为 \(O(n^\eta/(l\alpha))\)。于是，对有效选择有
+\begin{equation}
+\begin{split}
+ |\mathbb E\Delta L_0|&\le C\big((|L_1|+n^\eta+D_g)/(l\alpha)
+       +n^c/(l\alpha^2)+n^{3v_*}/(l^2\alpha^4)\big),\\
+ \mathbb E(\Delta L_0)^2&\le C\big(n^{2c}/(l\alpha^4)+n^{4v_*}/(l^2\alpha^6)
+                               +n^\eta/(l\alpha^2)\big).
+\end{split}
+\label{eq:original-18}
+\end{equation}
+这里用到的缩并可直接从引理~\ref{lem:early-pair-contractions} 看出。
+对 \(K_{\rm all}=\Gamma^2\) 有 \(\operatorname{Tr}(DK_{\rm all})=
+\operatorname{Tr}(\Gamma^3)-\operatorname{Tr}(\Gamma^2)\)，
+而对 \(Q_{\rm all}\succeq0\) 有 \(\lvert\operatorname{Tr}(DQ_{\rm all})\rvert
+\le\operatorname{Tr}(\Gamma Q_{\rm all})+\mathcal T\)。
+对角线上排除的项用 \(K_{xx}\le C\)、\(Q_{xx}\le C/\alpha\) 及 \(\sum_x|D_{xx}|\le n^{\eta/2}\sqrt l\) 来控制。
+含有两个或更多 \(D_p\) 因子的项的绝对值分别至多为 \(C\|D_p\|^2\) 和 \(C\|D_p\|^2/\alpha\)，
+因为剩余的逆矩阵级数是几何级数。它们的期望由式~\eqref{eq:original-14} 控制。
+理想情形的方差分别为 \(C\operatorname{Tr}(K_{\rm all}^2)/l^2\) 和 \(C\operatorname{Tr}(Q_{\rm all}^2)/l^2\)，
+应用式~\eqref{eq:original-12}，
+恰好得到式~\eqref{eq:original-17} 和式~\eqref{eq:original-18} 各自的前两个加项。
+
+\emph{\(\mathcal T\) 的漂移下界。}为证式~\eqref{eq:original-13}，我们将控制倒数统计量。
+先给出 \(\mathbb E\Delta\mathcal T\) 的下界。$\mathcal T$ 的精确更新式为
+\begin{equation}
+ \Delta\mathcal T=
+ -\operatorname{Tr}\big[B(I-GH)Q(I-HG)\big]-2\operatorname{Tr}H J
+       +\operatorname{Tr}H Q H K .
+\label{eq:original-19}
+\end{equation}
+在首尾两项中使用 \(G_0,H_0\)，则它们在全体配对上的均值除以 \(\mathcal T\) 为
+\[
+ \frac{2}{l-1}\,[h^2(\operatorname{Tr}K_{\rm all}/l-1)-1]
+       + O((1+\|\Gamma\|^2)/l^2).
+\]
+对首项，展开 \(I-G_0H_0=I+\sigma h F\)。中心化的 \(F B\) 项平均为零，
+另一部分的贡献为 \(-2(1+h^2)/(l-1)\)。对末项使用同样的交换后对两端对角元的交叉乘积取平均的方法。
+它的交叉迹满足 \(\operatorname{Tr}K_{\rm all} Q_{\rm all}\le\|\Gamma\|^2\mathcal T\)，
+对角线上排除的项和 \(O(1/l)\) 的交换误差则用 \(K_{xx}\le C\) 估计。
+
+因此，在主参数点，由式~\eqref{eq:original-11} 得到此相对漂移的下界 \(-C\alpha\mathcal T/l^2 -n^{-c_4}/l\)。
+在有效配对上，利用配对块的小量估计和式~\eqref{eq:original-14}，
+可将相对于理想首尾两项的变化控制在 \(n^{-c_4}\operatorname{Tr}Q\) 以内，
+必要时减小 \(c_4>0\)。无效配对上的理想贡献的平均值为 \(O(D_g\mathcal T/l^2)\)。
+
+对 \(J\) 项，理想缩并 \(H_0J\) 在全体配对上的均值为零。在含一个偏差的项 \(H_0D_pH_0J\) 中，
+对角部分的因式分解用到 \(\operatorname{Tr}J_{\rm all}=\operatorname{Tr}\Gamma Q_{\rm all}\)，
+交叉迹用到 \(D=\Gamma-\Pi_l\)。因此，交换平均的上界为
+\[
+ C\bigl(|L_1|\|\Gamma\|+\|\Gamma\|^2+\|\Gamma\|\bigr)
+       \mathcal T/l^2,
+\]
+这里暂未计入同指标排除项、无效配对以及交换系数中 \(O(1/l)\) 的变化。相对于 \(\mathcal T/l\)，
+这个主界按幂次变小，因为 \(\lvert L_1\rvert\le n^{.075a}/\alpha_*\) 且 \(n^{2v_*}/(l\alpha_*^2)\ll1\)。
+
+为处理排除项和系数变化，包括理想 \(J\) 缩并中对应于无效配对的部分，使用
+\[
+ |J_{xy}|\le C\sqrt{(Q_{\rm all}^2)_{yy}},\quad
+ \sum_y\sqrt{(Q_{\rm all}^2)_{yy}}\le C n^{v_*}\alpha^{-3/2}\sqrt{l\mathcal T}.
+\]
+它们的均值除以 \(\mathcal T/l\) 后至多为
+\[
+ \frac{C(D_g+1)n^{v_*}}{\alpha^{3/2}\sqrt{l\mathcal T}},
+\]
+在当前的下界式~\eqref{eq:original-13} 下，这个量按幂次变小。最后，
+对至少含两个偏差的项使用 \(\mathbb E_{\rm valid}\|D_p\|^2\le Cn^\eta/l\) 和 \(\max|J_{xy}|\le Cn^{v_*}/\alpha^2\)。
+它们的贡献相对于 \(\mathcal T/l\) 也按幂次变小。以配对有效为条件仍保持这样得到的漂移下界。由此证明了
+\begin{equation}
+ \mathbb E\Delta\mathcal T/\mathcal T \ \ge\ -C\alpha\mathcal T/l^2-n^{-c_4}/l
+\label{eq:original-20}
+\end{equation}
+这里 \(c_4>0\)，并且 \(\theta,\eta\) 充分小。
+
+\emph{\(\mathcal T\) 的二阶矩和最大增量。}在式~\eqref{eq:original-19} 中，
+首尾两项以 \(C\operatorname{Tr}Q\) 为界，
+给出二阶矩界 \(C\mathcal T/(\alpha l)\)。对非对角的 \(J\) 项，
+使用 \(\|\Gamma Q_{\rm all}\|_F^2\le
+Cn^{4v_*}\mathcal T/\alpha^5\)。对一个对角元 \(J_{uu}\)，
+其系数 \(H_{uu}\) 的平方关于均匀选取的有效配偶的条件平均值至多为 \(Cn^\eta/l\)。事实上，
+在 \(H_0\) 附近展开，在有效配对上得到
+\begin{equation}
+ |H_{uu}|\le C(1/l+|D_{vv}|+|D_{uv}|)
+\label{eq:original-21}
+\end{equation}
+因为从 \(u\) 出发的第一个纯交换涉及 \(v\)，其余因子一致地小，而起始交换若非纯交换则代价为 \(O(1/l)\)。
+由式~\eqref{eq:original-14} 和 \(D_g\ll l\) 即得所述条件估计。此外，用范数界乘以迹，得
+\[
+ \sum_u J_{uu}^2\le C\operatorname{Tr}Q_{\rm all}^2
+       \le Cn^{2v_*}\mathcal T/\alpha^3.
+\]
+从而
+\begin{equation}
+ \mathbb E(\Delta\mathcal T)^2\le C\left(\frac{\mathcal T}{\alpha l}+
+       \frac{n^{4v_*}\mathcal T}{\alpha^5 l^2}
+       +\frac{n^{2v_*+\eta}\mathcal T}{\alpha^3 l^2}\right).
+\label{eq:early-T-variance}
+\end{equation}
+单独考察每次增量，有 \(\lvert\Delta\mathcal T\rvert\le
+Cn^{v_*}/\alpha^2\ll\mathcal T\)，这里用到了式~\eqref{eq:original-13}。
+\end{proof}
+
+\begin{lemma}[通过加权选择控制迹]
+\label{lem:early-trace-accounts}
+在自洽归纳界下，迹平方统计项和 \(\mathcal T\) 的倒数统计项的折现损失均有界，
+并且它们推出命题~\ref{prop:early-phase} 关于迹的结论，还留有正幂次的余量。
+\end{lemma}
+\begin{proof}
+\emph{迹平方统计项。}跟踪 \(1+L_i^2/S_i^2\)，
+其中 \(S_1=n^{.065a}/\alpha_*\) 且 \(S_0=n^{.095a}/\alpha_*^2\)。
+在式~\eqref{eq:original-16} 中，系数项对平方的漂移的贡献至多为 \(2n^{-c_3}L_1^2/l\)。
+对每个加性均值误差，使用 \(2|L|/S\le1+L^2/S^2\)。
+由于 \(\sum l^{-1}=O(\log n)\)、\(\sum l^{-2}=O(l_0^{-1})\) 以及 \(\alpha_*^2l_0\asymp n^{1.15a}\)，
+故 \(L_1\) 的归一化均值与方差的预算分别不超过下列两式的固定常数倍
+\[
+ (n^{\eta-.065a}\alpha_*+n^{-.063a}\alpha_*+
+   n^{-.035a})\log n+n^{-.840a}
+ \quad\hbox{且}\quad
+ n^{-.070a}\log n+n^{-.780a}+n^{\eta-.130a}\alpha_*^2\log n.
+\]
+两者均趋于零。对 \(L_0\) 的界由式~\eqref{eq:original-18} 得出。
+涉及 \(L_1\) 的项至多损失 \(n^{-.020a}\log n\)，其余每个归一化项都有更大的严格余量。
+这就证明了关于迹平方的两个断言。
+
+\emph{倒数统计项。}将式~\eqref{eq:early-T-variance} 除以 \(\mathcal T^2\)，
+并利用当前的下界式~\eqref{eq:original-13} 求和。结果按幂次变小，
+其中特别有关的界是 \(n^{4v_*+\theta}(1/(n\alpha^5 l_0)+1/(\alpha^4 l_0^2))\ll1\)。
+引理~\ref{lem:early-trace-transitions} 给出的最大相对增量允许对倒数作 Taylor 展开。
+结合式~\eqref{eq:original-20}，得到
+\[
+ \mathbb E(1/\mathcal T')\le (1+u_l)/\mathcal T + C\alpha/l^2,
+ \qquad \sum u_l=o(1)
+\]
+在所设上限下，可用确定性的非负量作为预算上界。对 \(f_l=1/n+\alpha/l\)，
+使用统计项 \(1+n^{-\theta/4}/(\mathcal T f_l)\)。
+缩放后的加性误差 \(Cn^{-\theta/4}\alpha/(l^2f_{l-2})\) 的和为 \(o(1)\)。
+这就证明了式~\eqref{eq:original-13}，且留有正幂次的余量。
+
+\end{proof}
+
+\subsection{矩阵元的增量及其条件均值}
+
+仅靠迹界无法控制每个矩阵元。因此，我们将逆矩阵的精确更新与截断路径的更新作比较。在所得展开中，两类项须保留符号，
+余项均可用路径绝对值界估计。下文列出误差因子的所有可能位置。
+
+在下面的更新展开中，先在旧输出向量上计算矩阵元。
+存活半边向量的重新中心化将在引理~\ref{lem:early-entry-mean} 的证明末尾显式处理。
+对顶点空间上的矩阵 \(X\)，置
+\[
+ \mathcal Q(X)=XU H_X U^T X,\qquad
+ H_X=H_0\sum_{m\ge0}[-(U^TXU-G_0)H_0]^m.
+\]
+对于 \(X=W\) 或 \(P\)，这些级数在每个有效配对上都数值收敛。\(\mathcal Q(P)\) 的公式也有式~\eqref{eq:original-1} 所给出的逐系数意义。
+置
+\[
+ T=U^TPU-G_0,\qquad D_E=U^TEU,
+ \qquad \mathcal R_P=[\mathcal Q(P)]_{\ge L}.
+\]
+我们把 \(T\) 的一个矩阵元称为拓扑因子，
+它度量路径参考矩阵相对于配对比较块 \(G_0\) 的偏差。\(x\) 处的对角拓扑因子以 \(j_x\) 为界，
+非对角拓扑因子以 \(b_{uv}\) 为界。对角拓扑因子也称为局部因子。\(D_E\) 的矩阵元是中间误差因子，
+两个外侧矩阵元中的误差将分开处理。在旧输出向量上的精确增量为
+\[
+ \Delta E=-\{\mathcal Q(W)-\mathcal Q(P)\}-\mathcal R_P.
+\]
+这个恒等式确定了形式尾项的符号。对没有中间因子的项，以及有一个中间误差且没有拓扑因子的项，我们保留其符号。下面的证明将明确指出它们的抵消关系。
+
+对输出标号 \(i\)，令 \(r_i(x)=A_i(x)+|e_i(x)|\)。由假设可得
+\[
+ \sum_{x\in S}r_i(x)^2\le C,\quad
+ \max_x r_i(x)\le C,\quad
+ \sum_x j_x^2\le n^\eta,\quad
+ \max_u\sum_v b_{uv}^2\le C,
+ \quad Q_a:=n^\eta q^{L/2}.
+\]
+必要时把 \(n^\eta\) 的指数增大任意小的一点，
+则有 \(\sum_xj_x\le Q_a\) 和 \(\max_u\sum_v b_{uv}\le Q_a\)，
+分别由式~\eqref{eq:original-4} 和式~\eqref{eq:path-row-sum} 可得。
+以半边为标号的所有控制矩阵均可取为对称矩阵。
+
+\begin{lemma}[指标字的分类]
+\label{lem:early-index-words}
+将每个 \(H_0\) 展开为 \(-\sigma h F-\sigma hJ_2/(l-2)\)，
+将每个中间因子展开为 \(T+D_E\)，并将每个外侧因子展开为 \(P+E\)。
+所得的每个标量字均有两个外侧端点指标 \(s,t\in\{u,v\}\)，交换因子与中间因子交替出现，且具有下列情形之一。
+\begin{enumerate}
+ \item 含有一个非纯交换因子 \(-\sigma hJ_2/(l-2)\)。
+\item 所有交换都是纯交换，
+且含有一个非对角的 \(T\) 因子，后者以 \(b_{uv}\) 为界。
+\item 所有交换都是纯交换，
+所有 \(T\) 因子均在对角线上，并且至少有两个中间因子为 \(D_E\)。
+\item 所有交换都是纯交换，
+所有 \(T\) 因子均在对角线上，至少有一个中间因子，且至多有一个 \(D_E\) 因子。若 \(s=t\)，
+则或者有一个对角 \(T\) 因子位于 \(\bar s\) 处，或者这个字恰有一个中间因子，
+即 \((D_E)_{\bar s\bar s}\)。若 \(s\ne t\) 且有一个 \(T\) 因子，
+则至少有一个局部因子 \(j_u\) 或 \(j_v\)。若没有 \(D_E\) 因子，
+则两个局部因子都出现。
+\item 没有中间因子。其纯交换部分满足 \(s\ne t\)。
+\end{enumerate}
+ 这里 \(\bar u=v\) 且 \(\bar v=u\)。以上列举穷尽了所有情形，按所列顺序依次判别可使各情形互不相交。
+只有一个中间 \(D_E\) 且没有 \(T\) 时，
+第 4 项中特殊的同端字恰为 \(h^2 x_i(s)x_j(s)e_{\bar s}(\bar s)\)，
+其中 \(x_i,x_j\) 是选定的外侧数组，各为一个 \(p\) 行或 \(e\) 行。在这些情形下，
+至多保留固定数目的标记因子所得到的一切估计，都能对其余各字求和，所用常数与 \(n\) 无关。
+\end{lemma}
+\begin{proof}
+排除第 1 项之后，交换使一个端点变为其相对的端点。中间的对角 \(T\) 保持该端点不变。
+中间的非对角 \(T\) 使这个字属于第 2 项。排除第 2、3 项。在同端字中，
+紧接第一次交换之后以及紧邻最后一次交换之前的指标均为 \(\bar s\)。若从未出现位于 \(\bar s\) 处的局部因子，
+则这两次访问都必须与唯一的 \(D_E\) 因子相接。两个不同中间位置之间的交换会改变指标，故如有第二个中间位置，
+就会迫使另一个 \(D_E\) 或一个位于 \(\bar s\) 处的局部因子出现。
+因此唯一的中间因子是 \((D_E)_{\bar s\bar s}\)。在中间因子全为局部因子的异端字中，中间因子个数为正偶数，
+指标交替出现，故两个端点都会出现。这些观察证明了第 4、5 项及其完备性。
+
+为证收敛性，令 \(\varepsilon_n\) 为有效配对上中间块 \(T+D_E\) 各矩阵元绝对值之和的上界。
+由式~\eqref{eq:original-5} 和矩阵元的归纳界推出 \(\varepsilon_n\to0\)。
+端点指标串至多有 \(4^{m+1}\) 个，这里中间因子有 \(m\) 个。若标记至多 \(b\) 个位置，
+则对未标记位置的求和受如下量控制
+\[
+ C_b\sum_{m\ge b}(m+1)^b(C\varepsilon_n)^{m-b},
+\]
+它在 \(n\) 充分大时有界。标记位置上的非纯交换贡献 \(C/l\)。去掉对次数的限制后，
+尾项的逐系数绝对值控制量也有同样的收敛性。这证明了最后一个断言，并且说明可以逐项取期望，
+以及对二阶矩使用 Minkowski 不等式。
+\end{proof}
+
+我们将反复使用这一分类背后的初等平均界。设 \(a,c\) 是平方和有界的非负数组。对在全体半边中独立均匀选取的端点，有
+\[
+\begin{array}{c|c|c}
+\text{保留的因子}&\text{一阶绝对矩}&
+                       \text{二阶矩}\\
+\hline
+ a(u)c(v)&C/l&C/l^2\\
+ a(u)c(u)/l&C/l^2&C/l^3\\
+ a(u)c(u)j_v& C Q_a/l^2&C n^\eta/l^2\\
+ a(u)c(u)b_{uv}& C Q_a/l^2&C/l^2\\
+ a(u)c(v)j_u& C n^{\eta/2}/l^{3/2}&C n^\eta/l^2\\
+ a(u)c(v)b_{uv}&C Q_a/l^2&C/l^2\\
+ d_m^2a(u)c(u)&C d_m^2/l&C d_m^4/l.
+\end{array}
+\]
+例如，交叉拓扑因子的一阶矩界由 \(\|b\|\le\max_u\sum_vb_{uv}\le Q_a\) 得到。
+同端版本则先用它的行和界，再对 \(a(u)c(u)\) 求和。对于交叉拓扑项的二阶矩，
+对其自由端点将 \(b_{uv}^2\) 求和，并利用外侧数组的一致上界。对于局部因子，
+使用 \(\sum_vj_v^2\le n^\eta\)，或者对其一阶矩使用 Cauchy--Schwarz 不等式。
+这样就证明了表中各项。将端点限于互异、有效且满足存活条件者，密度至多增大有界倍数，故表中各界也适用于本节的条件分布。
+
+\begin{lemma}[带符号矩阵元的均值]
+\label{lem:early-entry-mean}
+对每个现有的输出对，以它存活为条件，有
+\begin{equation}
+ \big|\mathbb E\Delta E_{ij}\big|\le \mu_l,
+ \qquad
+ \mu_l=C\left[
+ \frac{n^{v_*}/\alpha_*+n^\eta q^{L/2}+D_g}{l^2}
+ +\frac{n^\eta}{l^{3/2}}+\frac{d_m^2}{l}\right].
+\label{eq:original-22}
+\end{equation}
+其中包括重新中心化的半边输出。
+\end{lemma}
+\begin{proof}
+先考虑没有中间因子的字。对由互异元素组成的所有有序对均匀取平均时，其精确的 \(H_0\) 缩并为零，
+见式~\eqref{eq:original-2}。对纯 \(P\) 尾项，逐系数也有相同的结论。
+去掉至多两个标号的代价为 \(C/l^2\)，
+这里用了它们的矩阵元有界以及式~\eqref{eq:original-2} 中的行平方和界。
+若 \(\mathcal B\) 是禁止配对的对称示性矩阵，则 \(\|\mathcal B\|\le D_g\)。
+于是对禁止配对求和时，位于不同端点的两个外侧因子的乘积之和至多为 \(D_g\|r_i\|_2\|r_j\|_2\le CD_g\)。
+同端乘积至多对应 \(D_g\) 个配偶，并且从其非纯交换再得到因子 \(1/l\)。除以 \(l(l-1)\) 之后，
+禁止配对的代价为 \(CD_g/l^2\)。
+
+其次，保留恰好一个中间 \(D_E\)，不含拓扑因子，所有交换均为纯交换，而外侧任取 \(W\)。
+这样把外侧的全部选择合并在一起而仍保留各自的符号。记
+\[
+ Y_E=\operatorname{Tr}(\Xi^TE\Xi),\qquad
+ |Y_E|\le |L_1|+Q_a,\qquad
+ \|\Xi^TE\Xi\|\le Cn^{v_*}/\alpha+C(1+L)^3.
+\]
+两个外侧端点同为 \(u\) 时，分子中的和为
+\[
+ \sum_{u\ne v}w_i(u)w_j(u)e_v(v)
+ =Y_E\sum_u w_i(u)w_j(u)
+   -\sum_u w_i(u)w_j(u)e_u(u),
+\]
+其绝对值以 \(C(1+|Y_E|)\) 为界。外侧端点不同时，
+分子是 \(\Xi^TE\Xi\) 与两个有界的 \(\ell^2\) 行作双线性缩并后排除对角项的结果，
+以 \(C(1+\|\Xi^TE\Xi\|)\) 为界。在去掉至多两个输出标号得到的存活集 \(I\) 上，同端分子为
+\[
+ \left(\sum_{v\in I}e_v(v)\right)
+ \left(\sum_{u\in I}w_i(u)w_j(u)\right)
+ -\sum_{u\in I}w_i(u)w_j(u)e_u(u),
+\]
+仍以 \(C(1+|Y_E|)\) 为界，因为第一个对角和的改变量为 \(O(d_m)\)，第二个因子由两个行范数控制。
+外侧端点相异时，删去有界数目的行或列使双线性分子的改变量以 \(C\) 为界。这里需要 \(\ell^2\) 范数有界的行。
+对于 \(\Xi^TE\Xi\)，由 \(E=W-P\) 以及 \(W\) 与 \(P\) 的半边行平方和界即式~\eqref{eq:original-10} 和式~\eqref{eq:original-4} 可得这些行的界。
+由前面的算子范数论证，减去禁止配对的代价为 \(CD_g\)，因为多出的中间矩阵元有界。
+这些估计给出 \(n^{v_*}/\alpha_*\) 这一项对式~\eqref{eq:original-22} 的贡献。
+
+余下的每个字都属于引理~\ref{lem:early-index-words} 所列的情形。
+非纯交换给出一阶矩界 \(C/l^2\)。交叉拓扑字给出 \(CQ_a/l^2\)。
+若没有交叉拓扑因子且至多有一个中间 \(D_E\) 因子，则同端拓扑字含有 \(j_{\bar s}\)，
+给出 \(CQ_a/l^2\)，而异端拓扑字含有一个局部因子，给出 \(Cn^\eta/l^{3/2}\)。
+含有至少两个中间 \(D_E\) 因子的字给出 \(Cd_m^2/l\)。外侧因子为 \(E\) 时这些断言仍成立，
+因为它以 \(r_i\) 为界。由绝对值控制，这些断言也适用于系数尾项。通过分类引理中的几何级数求和，整个级数也得到相同的界。
+
+最后，对一条存活的半边有 \(\xi'_x=\xi_x+(\xi_u+\xi_v)/(l-2)\)。
+新的 \(E\) 在旧坐标轴上的矩阵元的上确界以 \(Cd_m\) 为界。
+这由差分级数中每个数值字都含有一个 \(E\) 以及式~\eqref{eq:original-6} 推得。
+固定另一个输出 \(i\)，有 \(\mathbb E|E'_{ui}|+\mathbb E|E'_{vi}|\le C/\sqrt l\)。
+事实上，由旧矩阵元所在行的平方和可得该矩阵元满足这个界。在每个更新字中，所选坐标轴上的外侧因子有界，
+另一个外侧因子位于 \(u\) 或 \(v\) 处。
+对后者取平均时用到 \(\sum_xr_i(x)\le\sqrt l\|r_i\|_2\)。同一论证也能逐系数控制形式尾项。因此，
+重新中心化的两个一阶项的均值以 \(Cl^{-3/2}\) 为界，同时改变两个坐标轴的项的均值以 \(Cd_m/l^2\) 为界。
+它们逐点的总和以 \(Cd_m/l\) 为界。所述估计得证。
+\end{proof}
+
+\subsection{低阶平方和}
+
+由 \(W\) 和 \(P\) 的行平方和估计，已经可以控制一行中 \(E\) 的矩阵元平方的平均值。
+现在我们要对对角线上以及相距固定距离的配对间的同一误差给出界。
+引理~\ref{lem:early-index-words} 中特殊的同端字把所选一个端点的对角误差复制到存活的输出。
+对半边对角元，删去两个选中的标号所消去的量会超过这一贡献。对近邻对，还必须计入因新边的加入而变近的那些对。
+我们先估计第二项计算中出现的参考矩阵元。
+
+\begin{lemma}[对齐的短路径的余项]
+\label{lem:early-near-reference}
+固定整数 \(k\)。对 \(i\in X\)、\(u\in S\)，当它们所在顶点在实际图中的距离至多为 \(k\) 时，
+从 \(p_i(u)\) 的实际路径部分中去掉唯一一条短路径的单项式。将余下部分的逐系数绝对值控制量对所有这样的对取平方和，
+所得至多为
+\[
+ n^\eta+C(1+L)^4q^L/l.
+\]
+这里 \(X=V\) 或 \(S\)，并且减小结构损失之后可以取 \(\eta\) 为任意预先指定的正常数。
+\end{lemma}
+\begin{proof}
+当 \(n\) 足够大时，\(g_0>2k\)，故短路径唯一。展开剩余实际路径之和的平方。
+一个加项对应于这条短路径和两条长度为 \(a_1,a_2<L\) 的其他不回溯游走。它们的并含有一个圈，
+因为与该短路径相同的选项已经去掉。若超额至少为二，则由结构图式估计，
+乘以 \(h^{a_1+a_2}\) 后至多得到 \(n^{-1+o(1)}q^{(a_1+a_2)/2+k}\)。
+对数量为对数级的各个长度求和后，仍至多为 \(n^{-1+o(1)}q^{L+k}=o(1)\)。
+
+超额为一时，并是单圈图。消去两个端点处必经的树形尾部。不回溯游走只能沿圈的两段弧之一行进，也可能再绕若干整圈。
+如果短路径使用其中一段弧，则每条不同于它的备选游走都覆盖另一段弧，或走完一整圈。若短路径始终在一棵附着树中，
+则每条备选游走都到达该圈并走完一整圈。因此短路径以外的所有边都属于每条备选游走，
+并且 \(e_H\le\min(a_1,a_2)+k\)。故加权嵌入界为
+\[
+ n^{o(1)}q^{e_H-(a_1+a_2)/2}
+ \le n^{o(1)}q^k.
+\]
+形状数、长度的选择数和游走的选择数都可以吸收到任意小的固定幂次中。半边重数有界只会改变常数。最后，
+近邻对共有 \(O_k(l)\) 个，且每个矩阵元上的一致误差与中心化误差以 \(C(1+L)^2q^{L/2}/l\) 为界。
+其平方和具有所列的大小。
+\end{proof}
+
+\begin{lemma}[矩阵元平方和的控制]
+\label{lem:early-low-squares}
+对任意固定半径 \(R_c\)，同时使用各统计项可保持
+\begin{equation}
+\begin{split}
+ &T_S=\sum_{x\in S}e_x(x)^2\le n^\eta,
+ \qquad T_V=\sum_{i\in V}E_{ii}^2\le n^\eta n/l_0,\\
+ &T_{XS,k}=\sum_{\substack{i\in X,\ x\in S\\
+    \operatorname{dist}(\operatorname{vtx}i,\operatorname{vtx}x)\le k}}
+           e_i(x)^2\le n^\eta,
+ \qquad X\in\{V,S\},\quad 0\le k\le R_c .
+\end{split}
+\label{eq:original-23}
+\end{equation}
+最终指数 \(\eta>0\) 可以预先指定并取得任意小。
+\end{lemma}
+\begin{proof}
+ \par\smallskip\noindent\textit{存活半边的对角元。}\quad 在引理~\ref{lem:early-index-words} 中只有一个中间因子的特殊情形下，
+若两个外侧因子都取 \(P\)，所得就是复制增量
+\[
+ Z_x=h^2[p_x(u)^2e_v(v)+p_x(v)^2e_u(u)].
+\]
+存在固定的 \(C_4<q^2\) 使得
+\begin{equation}
+ \sum_{x\in S,\ x\ne u}|p_x(u)|^4\le C_4.
+\label{eq:original-24}
+\end{equation}
+事实上，令 \(s_u\) 为 \(u\) 所在顶点处未决半边的数目。在每个端点处，
+把长度小于 \(g_0/3\) 的短路径合在一起考虑时，至多有一条。零次项的贡献排除 \(u\) 后至多为 \(s_u-1\)。
+正长度项的贡献以下式为界
+\[
+ \sum_{j\ge1}d(d-s_u)q^{j-1}q^{-2j}
+ =\frac{d(d-s_u)}{q(q-1)}.
+\]
+当 \(q=2\) 时，总和至多为 3。当 \(q\ge3\) 时，
+在 \(1\le s_u\le d\) 上的最大值严格小于 \(q^2\)。
+由式~\eqref{eq:original-4}--\eqref{eq:original-7}，长路径项和一致项的四范数趋于零。
+这便证明了式~\eqref{eq:original-24}，而且留有严格的常数余量。
+
+先对存活的 \(x\) 求和，再取平均，得到
+\begin{equation}
+ \mathbb E\sum_{x\ne u,v}Z_x^2
+ \le(1+o(1))\frac{2h^4C_4}{l}T_S+Cd_m^2/l.
+\label{eq:original-25}
+\end{equation}
+对于其中的两个平方项，先用式~\eqref{eq:original-24}，再对另一端的对角元平方求和。对交叉乘积则用
+\[
+ \sum_x\left(\sum_u p_x(u)^2\right)^2\le Cl,
+ \qquad |e_u(u)e_v(v)|\le d_m^2.
+\]
+取条件作限制时密度为 \(1+o(1)\)，故严格余量仍保留。
+
+减去 \(Z_x\) 后，余项满足
+\begin{equation}
+ \mathbb E\sum_{x\ne u,v}|\Delta e_x(x)-Z_x|^2
+ \le C(n^\eta/l+d_m^4).
+\label{eq:original-26}
+\end{equation}
+下面把这一点完全归结到各类指标字。由平均界表的第一行，异端字有二阶矩界 \(C/l^2\)，这对每个 \(x\) 都成立。
+含非纯交换的同端字有二阶矩界 \(C/l^3\)。若纯交换的同端字含拓扑因子，且至多有一个中间 \(E\)，
+则它有一个在另一端的局部因子或一个交叉拓扑因子。由该表第三或第四行，其二阶矩以 \(Cn^\eta/l^2\) 为界。
+至少有两个中间 \(E\) 的字有二阶矩界 \(Cd_m^4/l\)。若恰有一个中间因子是 \(E\)，没有拓扑因子，
+且一个外侧因子也是 \(E\)，则使用
+\[
+ \sum_s |e_x(s)|^2r_x(s)^2\le Cd_m^2
+\]
+以及中间因子的界 \(d_m\)，这也给出 \(Cd_m^4/l\)。经这些判别后仅余的同端字为 \(Z_x\)，已被去掉。
+形式尾项也作同样的判别，其中没有 \(E\) 因子，其不含中间因子的纯交换字必为异端字。
+重新中心化项的贡献至多为 \(Cd_m^2/l\)，这里已对 \(x\) 求和。将每个输出的界对至多 \(l\) 个输出求和，
+并使用引理~\ref{lem:early-index-words} 中结合几何级数求和所得的 Minkowski 界，
+就证明了式~\eqref{eq:original-26}。
+
+删除操作在期望意义下消去 \((1-o(1))2T_S/l\)。对原有各项，
+平方展开中的一阶项至多为 \(2\mu_l\sqrt{lT_S}\)。由于 \(h^4C_4<1\)，
+可选取固定的 \(\varepsilon>0\) 使 \((1+\varepsilon)h^4C_4<1\)。
+先将 \((x+y)^2\le(1+\varepsilon)x^2+(1+\varepsilon^{-1})y^2\) 用于 \(Z_x\) 及其余项，
+再对一阶项用 Young 不等式。删除所消去的量中还剩固定的一部分可用于吸收一阶项。由此所得的漂移上界为
+\[
+ \mathbb E T_S'\le T_S+
+ C(l^2\mu_l^2+n^\eta/l+d_m^4).
+\]
+控制总和的非对数量为
+\[
+ \frac{n^{2v_*}}{\alpha_*^2l_0}=n^{-.900a},\quad
+ \frac{q^L}{l_0}=n^{-.580a+o(1)},\quad
+ \frac{D_g^2}{l_0}=o(1),\quad
+ nd_m^4=n^{-1/3+1.020a+o(1)}=o(1).
+\]
+在 \(\mu_l\) 中的另一项仅付出 \(n^{2\eta}\log n\) 的代价。用稍大的小幂次作归一化，可使全部加性预算小到可以求和。
+
+\par\smallskip\noindent\textit{全局对角元。}\quad 这里不用删除操作。
+复制项的平方和的期望至多为 \(CT_S/l+Cnd_m^2/l^2\)，
+这由引理~\ref{lemma:pencil-coefficients} 中各列四次幂和有界得到。由刚才证明的分类，
+其余平方项的界为 \(Cn(n^\eta/l^2+d_m^4/l)\)。一阶项至多为 \(2\mu_l\sqrt{nT_V}\)。
+在尺度 \(S_V=n^{\eta'}n/l_0\) 上，
+相应的乘数以 \(C\mu_l\sqrt{l_0}/n^{\eta'/2}\) 为界，
+这里用到 \(2\sqrt{T_V/S_V}\le1+T_V/S_V\)。
+和 \(\sqrt{l_0}\sum\mu_l\) 至多为任意小的幂次，方差之和除以 \(n/l_0\) 后也有这一性质。
+取 \(\eta'\) 大于作为输入的各损失指数，就能以任意小的最终损失证明全局对角界。
+
+\par\smallskip\noindent\textit{原有近邻对。}\quad 对固定的 \(k\)，
+有 \(O_k(l)\) 个近邻输出。非复制方差项的总代价为 \(C_k(n^\eta/l+d_m^4)\)。对于复制项，
+固定端点 \(u\) 时有
+\[
+ \sum_{i,x:\,\operatorname{dist}(i,x)\le k}
+           A_i(u)^2A_x(u)^2\le C_k.
+\]
+为证此式，先对 \(x\) 周围大小有界的球求和，利用 \(A_i(u)\) 的上确界有界，
+再用其对半边 \(x\) 的列平方和界。因此复制项的方差只付出 \(C_kT_S/l\) 的代价，
+其中不出现涉及 \(T_{XS,k}\) 的自身项。原有各项的一阶项为 \(C_k\mu_l\sqrt{lT_{XS,k}}\)，
+而 \(\sum\sqrt l\mu_l\) 以任意小的幂次为界。
+
+\par\smallskip\noindent\textit{新增近邻对。}\quad 对一对新近成为近邻的标号，
+有一条使用新边恰好一次的短简单路径。沿其中一个定向，在原图中与 \(i\) 相距 \(k_1\) 的是端点 \(u\)，
+与 \(x\) 相距 \(k_2\) 的是端点 \(v\)，且 \(k_1+1+k_2\le k\)。每种选择的重数有界。
+新矩阵元的平方和的期望至多为
+\begin{equation}
+ C_k\left(n^\eta+T_S+
+       \sum_{X'\in\{V,S\},\ j<k}T_{X'S,j}\right)/l.
+\label{eq:original-27}
+\end{equation}
+为在不舍去对齐的大参考矩阵元的情况下验证这一点，把旧矩阵元和所有指标字展开相加。若是旧矩阵元，
+或者是端点与对应的短程邻域处于相反两端的外侧 \(E\)，则在自由的另一端半边上用其行平方和界求和。反向计数时邻域重数有界，
+因而得到 \(C_k/l\)。对齐的外侧因子 \(e_i(u)\) 或 \(e_x(v)\) 分别计入 \(T_{XS,k_1}/l\) 或 \(T_{SS,k_2}/l\)。
+中间的 \(E\) 在对角线上时计入 \(T_S/l\)，在非对角线上时计入 \(C/l\)，这同样利用了它的行平方和。
+其余因子的上确界有界，可以按几何级数求和。
+
+还要检查纯参考尾项的字。任何中间拓扑因子的二阶矩至多为 \(n^\eta/l\)，即使计及有界的短程邻域重数也如此。
+未对齐的外侧因子由其行平方和也有相同的界。对齐的外侧因子则分出它们各自唯一的短路径单项式。
+由引理~\ref{lem:early-near-reference}，
+余项平方和的代价为 \(n^\eta+C(1+L)^4q^L/l\)，而自由的另一端给出因子 \(1/l\)。
+若两个外侧因子都取其短路径单项式，且无中间因子，则纯交换的总次数为 \(k_1+1+k_2<L\)，故对尾项没有贡献。
+非纯交换的系数为 \(O(1/l)\)，这已经在所断言的界之内。至此穷尽了参考尾项的情形。重新中心化的代价更小，
+因为其上确界以 \(Cd_m/l\) 为界。
+由 Minkowski 不等式和对各字作几何级数求和即证式~\eqref{eq:original-27}。
+
+最后，按固定的有限顺序选取各项损失。先把结构损失 \(\eta_0>0\) 取得足够小，
+使 \((20+4R_c)\eta_0<\eta\)。选取 \(T_S\)、\(T_V\) 的归一化与提取指数，
+再依次对 \(T_{XS,0},\ldots,T_{XS,R_c}\) 选取这些指数，每次使用一个先前的估计时，
+均将可用的指数增大至少 \(2\eta_0\)。充分增大首个归一化指数，使它超过相应累积一阶预算的指数的两倍。这样，在归一化后，
+每个累积加性代价均为 \(o(1)\)，且每个乘数之和有界。每个跟踪点只有 \(2R_c+O(1)\) 个统计项。
+所有提取损失都可小于指定的 \(\eta\)，只须在必要时再减小 \(\eta_0\)。
+由此证明了式~\eqref{eq:original-23}。
+\end{proof}
+
+\subsection{从平均误差到矩阵元的一致界}
+
+现在有了平方和估计，每个混合矩中都能得到一个小因子。纯幂需要更加仔细地处理，其漂移必须有一个与所固定的矩阶无关的系数。
+我们将成对矩和对角矩分开，再为后者选取一个固定权重。这样便能吸收从成对矩向对角矩的大量转移，同时保持共同的漂移系数不变。
+
+置 \(z_{ij}=E_{ij}/B_e\)。对 \(X,Y\in\{V,S\}\)，令
+\[
+ \Phi_{XY}=\frac1{|X||Y|}\sum_{i\in X,j\in Y}|z_{ij}|^p,
+ \qquad
+ \Psi_X=\frac1{|X|}\sum_{i\in X}|z_{ii}|^p,
+ \qquad F_p=\sum_{X,Y}\Phi_{XY},\quad D_p^{\rm mom}=\sum_X\Psi_X.
+\]
+这里 \(p\ge4\) 是不依赖于 \(n\) 而固定的偶整数，且 \(M_p=1+F_p+D_p^{\rm mom}\)。
+记号 \(D_p^{\rm mom}\) 仅用于本小节，它与二阶精度偏差矩阵 \(D_p\) 不同。
+对输出取的所有平均都是当前状态下确定性的均匀求和。
+
+由式~\eqref{eq:original-4}、\eqref{eq:original-7}、\eqref{eq:original-10} 和\eqref{eq:original-23}，
+存在固定的 \(\beta>0\) 具有以下性质。
+无论对哪一类输出，\(|z|^2\) 的每个行平均都至多为 \(n^{-\beta}\)。每个对角二阶平均也有同样的界。
+对任意固定的半径 \(R_c\)，测度
+\[
+ \int f\,d\mu_X=\frac1{|X|}
+    \sum_{\substack{i\in X,u\in S\\
+                    \operatorname{dist}(i,u)\le R_c}}f(i,u)
+\]
+的质量有界，且满足 \(\int|z_{iu}|^2d\mu_X\le n^{-\beta}\) 和 \(\int|z_{iu}|^pd\mu_X\le l\Phi_{XS}\)。
+例如，计入微小损失之前，半边行和近邻对的二阶平均有 \(.62a\) 的余量，而全局行的余量至少为 \(.97a\)。
+因此可将 \(\beta\) 固定在譬如 \(.30a\) 以下，与稍后对 \(p\) 的选取无关。
+
+\begin{lemma}[插值与核不等式]
+\label{lem:early-interpolation}
+设一个质量有界的测度满足 \(\int|z|^2\le n^{-\beta}\) 和 \(\int|z|^p\le M\)。
+对每个固定的 \(0<t<p\)，有
+\begin{equation}
+ \int|z|^t\le n^{-\beta_t}(1+M)^{t/p},
+ \qquad \beta_t>0,
+\label{eq:original-28}
+\end{equation}
+只须 \(n\) 充分大。设两个概率空间上的非负核 \(K\) 的两个边缘密度均至多为 \(b\)，
+则对非负的 \(f,g\) 和满足 \(r,s\ge0\)、\(r+s\le1\) 的指数，有
+\[
+ \iint K(x,y)f(x)^rg(y)^s\,dx\,dy
+ \le b\left(\int f\right)^r\left(\int g\right)^s.
+\]
+对 \(K(i,u)=|p_i(u)|^k\)、\(2\le k\le p\)，
+当 \(i\in X,u\in S\) 均匀选取时，可用 \(b=n^{\eta_0}/l\)，
+其中 \(\eta_0>0\) 为任意固定常数，只须 \(n\) 充分大。单看行边缘密度，它至多为 \(C_p/l\)。
+对 \(k=p\) 或 \(2p\)，可用仅依赖于 \(d\) 的常数控制行和界及列和界中的常数，
+这对每个固定的 \(p\) 及充分大的 \(n\) 都成立。
+\end{lemma}
+\begin{proof}
+当 \(t\le2\) 时，由二阶矩和 H\"older 不等式得到 \(C n^{-\beta t/2}\)。当 \(2<t<p\) 时，插值得到
+\[
+ (n^{-\beta})^{(p-t)/(p-2)}M^{(t-2)/(p-2)}.
+\]
+其中 \(M\) 的指数至多为 \(t/p\)。将 \(n\) 的衰减正指数减半，以吸收固定常数，
+就证明了式~\eqref{eq:original-28}。为证核不等式，对密度为 \(K\) 的测度应用 H\"older 不等式。
+它的质量、对 \(f\) 的积分及对 \(g\) 的积分分别至多为 \(b\)、\(b\int f\) 及 \(b\int g\)。
+对所给的核，其行和由行平方和界和矩阵元的一致上界控制。
+列和在 \(k=2\) 时由式~\eqref{eq:original-7} 可知为多对数级，在 \(k\ge3\) 时有界。
+由于 \(|X|\ge c_dl\)，这就证明了关于边缘密度的断言。最后，
+引理~\ref{lemma:pencil-coefficients} 给出关于固定阶数一致的相应高次幂列和界，
+而行平方和界给出行和的界 \(C_d(1+o(1))^{k-2}\)。固定 \(k\) 后，这至多为 \(2C_d\)，
+只须 \(n\) 充分大。
+\end{proof}
+
+\begin{lemma}[线性化及其余项]
+\label{lem:early-linearization}
+对每个存活的输出对，把它的实际增量分解为 \(\Delta E_{ij}=B_e\mathcal L_{ij}+\mathcal N_{ij}\)，
+其中 \(\mathcal L\) 关于 \(z\) 线性，且在旧输出向量上求值。
+余项包含非线性项、形式尾项以及存活半边输出的重新中心化项。它具有上确界估计
+\[
+ |\mathcal N_{ij}|\le C(d_m^2+B_{\rm tail}+d_m/l)
+\]
+和条件二阶矩估计
+\begin{equation}
+ \mathbb E|\mathcal N_{ij}|^2
+ \le C(n^\eta/l^2+d_m^4/l).
+\label{eq:original-29}
+\end{equation}
+不计正负号，\(\mathcal L_{ij}\) 的主项为
+\begin{equation}
+ h p_i(u)z_{vj},\quad h p_i(v)z_{uj},\quad
+ h p_j(u)z_{iv},\quad h p_j(v)z_{iu},
+\label{eq:original-30}
+\end{equation}
+和
+\begin{equation}
+ h^2p_i(s)p_j(t)z_{\bar s\bar t},
+ \qquad s,t\in\{u,v\}.
+\label{eq:original-31}
+\end{equation}
+所有其他系数的上确界都以 \(n\) 的某个固定负幂为界。对 \(H_P\) 的一个对角系数，固定其第一端点 \(s\)，则有
+\begin{equation}
+ \mathbb E_{\bar s}\bigl[|(H_P)_{ss}|^k
+                  \mathbf 1_{\rm valid}\bigr]
+ \le C_p n^\eta n^{-c'_0(k-2)}/l,
+ \qquad 2\le k\le p,
+\label{eq:original-32}
+\end{equation}
+其中取期望时还可以略去有界数目的输出标号。
+\end{lemma}
+\begin{proof}
+置 \(T_P=I-PUH_PU^T\)。逆矩阵更新之差的精确恒等式为
+\[
+ (W-\mathcal Q(W))-(P-\mathcal Q(P))
+ =T_P(E-EUH_WU^TE)T_P^T.
+\]
+将两个逆矩阵更新公式相乘，或用 \(H_W-H_P=-H_P(U^TEU)H_W\)，均可得此式。
+因此旧坐标轴上的线性增量为 \(T_PET_P^T-E\)。
+将 \(H_P\) 换成 \(-\sigma hF\) 就得到式~\eqref{eq:original-30} 和式~\eqref{eq:original-31}。
+差 \(H_P+\sigma hF\) 按幂次变小，这由式~\eqref{eq:original-5} 及其几何级数展开得出。
+余下的单轴形式是 \(p_i(s)z_{tj}\) 及其转置，双轴形式是 \(p_i(s)p_j(t)z_{cd}\)，
+其系数为 \((H_P)_{sc}(H_P)_{dt}\) 减去它在纯交换情形的值。
+
+非线性项为 \(-T_PEUH_WU^TET_P^T\)，其矩阵元的上确界以 \(Cd_m^2\) 为界。
+它的二阶矩分类完整叙述如下。若两个外侧端点不同，则用两个行平方和，代价为 \(C/l^2\)。
+有两个中间 \(E\) 因子的同端字的代价为 \(Cd_m^4/l\)。若一个中间因子和一个外侧因子是 \(E\)，
+则用 \(\sum_s|e_i(s)|^2r_j(s)^2\le Cd_m^2\) 和第二个 \(E\) 的界，得到同样的估计。
+若两个 \(E\) 都是外侧因子，且没有中间 \(E\) 出现，则同端字或者含有非纯交换，或者含有另一端的局部因子或交叉拓扑因子。
+由平均界表，其二阶矩至多为 \(Cn^\eta/l^2\)。
+这就穷尽了至少两个 \(E\) 在引理~\ref{lem:early-index-words} 中的所有可能位置。
+尾项的字不含 \(E\)，其中异端字的代价为 \(C/l^2\)，同端字有非纯交换因子或另一端的拓扑因子，
+代价为 \(Cn^\eta/l^2\)。重新中心化项的上确界的平方以 \(Cd_m^2/l^2\) 为界。
+利用几何级数求和的 Minkowski 界即证式~\eqref{eq:original-29}，
+上确界的断言也由式~\eqref{eq:original-6} 得出。
+
+为证式~\eqref{eq:original-32}，考察位置 \((s,s)\) 上的矩阵元在展开中的第一个纯交换，
+这里所展开的是 \(H_P\)。由引理~\ref{lem:early-index-words}，或者出现非纯交换，
+或者出现位于 \(\bar s\) 处的局部因子，或者出现交叉因子。所以
+\[
+ |(H_P)_{ss}|\le C(1/l+j_{\bar s}+b_{s\bar s}).
+\]
+它的条件二阶矩以 \(Cn^\eta/l\) 为界，上确界以 \(n^{-c'_0}\) 为界。
+将二阶矩界乘以此上确界的 \((k-2)\) 次幂即可。略去有界数目的配偶只会改变有界的密度常数。
+\end{proof}
+
+\begin{lemma}[高阶矩]
+\label{lem:early-high-moments}
+存在常数 \(C_*\)，它与任意充分大的偶数阶 \(p\) 无关，具有下列性质。固定 \(p\) 之后，
+可以选取固定的 \(\kappa_p>0\)、固定的近邻半径 \(R_c\) 以及充分小的结构损失和低阶平方和损失，使得
+\begin{equation}
+ Z_p=1+F_p+\kappa_pD_p^{\rm mom},\qquad
+ \mathbb E Z_p'\le(1+C_*/l+u_l)Z_p,
+ \qquad \sum_lu_l=o(1),
+\label{eq:original-33}
+\end{equation}
+其中在自洽归纳假设下，\(u_l\) 是非负的确定性预算上界。
+\end{lemma}
+\begin{proof}
+我们把混合幂与纯幂分开。由低阶平方和估计及插值，每个混合项的贡献都以 \(M_p/l\) 乘以一个按幂次变小的因子为界，
+因而其和很小。纯幂可以按 \(C_pF_p/l\) 的速率将成对矩转移到对角矩，
+反向转移的速率 \(C_pD_p^{\rm mom}/l^2\) 则较小。给对角族赋予权重 \(\kappa_p\)，
+当 \(\kappa_p C_p\le1\) 时就使第一个系数有界，
+而反向系数 \(C_p/(\kappa_p l^2)\) 在 \(p\) 固定时仍可求和。
+因此必须把每个族自身的 \(1/l\) 阶漂移控制为与 \(p\) 无关，还须验证这两个转移速率。
+我们将在外侧路径矩阵元上设定一个固定阈值，以区分哪些纯幂需要这个一致界，哪些项可以得到一个小因子。
+下文中非负量的所有期望都可对独立均匀的端点取，只损失一个有界的密度因子。对带符号的一阶项，
+我们保留以存活为条件的均值界式~\eqref{eq:original-22}。在本证明中，
+标记为 \(C_p\) 的常数可以依赖于 \(p\)，而 \(C_0,C_1\) 则与之无关。
+
+\par\smallskip\noindent\textit{一阶项与余项。}\quad 在偶次幂的 Taylor 公式中，
+一阶项均值的绝对值至多为 \(p(\mu_l/B_e)|z_{ij}|^{p-1}\)。
+和 \(\sum_l\mu_l/B_e\) 以幂次速率趋于零。记 \(r_{ij}=\mathcal N_{ij}/B_e\)。
+它的上确界以 \(n\) 的某个固定负幂为界。对 \(2\le k\le p\)，有
+\[
+ |z_{ij}|^{p-k}\mathbb E|r_{ij}|^k
+ \le C(1+|z_{ij}|^p)
+       \frac{n^\eta/l^2+d_m^4/l}{B_e^2}.
+\]
+所列系数之和趋于零。对 \(k<p\)，拆成有限项只付出 \(C_p\) 的代价。对 \(k=p\)，
+在把保留的线性部分与余项分开时用 \(|a+b|^p\le2|a|^p+C_p|b|^p\)。这样保留部分只付出一个因子 2，
+与 \(p\) 无关。
+
+\par\smallskip\noindent\textit{线性项的中间次幂。}\quad 固定 \(2\le k<p\)。
+在式~\eqref{eq:original-28} 中，就下面用到的有限多个幂次而言，各个正的插值指数的最小值是正的。
+选取核的损失 \(\eta_0\) 小于此最小值的一半。对于式~\eqref{eq:original-30} 中的第一项，
+对 \(u\) 积分时使用 \(\sum_u|p_i(u)|^k\le C_p\)，得到 \(C_p/l\)。固定 \(j\)，
+沿可自由变动的行指标 \(v\) 插值，得
+\[
+ \mathbb E_v|z_{vj}|^k
+ \le n^{-\delta}(1+R_j)^{k/p},\qquad
+ R_j=\mathbb E_v|z_{vj}|^p.
+\]
+对余下的输出指标用 H\"older 不等式，将结果控制在 \(C_p n^{-\delta}M_p/l\) 以内。
+这个推导适用于全部四个定向，也适用于对角输出 \(j=i\)。
+
+对式~\eqref{eq:original-31}，当 \(s=t\) 时，舍去一个有界的外侧因子。
+对另一个外侧因子关于 \(s\) 积分给出 \(C_p/l\)，
+而对独立的对角输入 \(z_{\bar s\bar s}\) 插值就得到幂次节省。若 \(s\ne t\)，
+则保留 \(|p_i(s)|^k\) 并舍去另一个有界的外侧因子。关于 \(t\) 插值，以上述 \(s\) 为条件，
+得到 \(n^{-\delta}(1+R_s)^{k/p}\)。先对输出因子关于 \(j\) 取平均，
+再将引理~\ref{lem:early-interpolation} 中的核不等式用于 \((i,s)\)，
+所取指数为 \((p-k)/p\) 和 \(k/p\)。代价为 \(C_p n^{\eta_0-\delta}M_p/l\)。
+对一个对角输出，在该核不等式中用 \(|z_{ii}|^p\) 代替其输出行平均，就得到相同的界。
+
+对于余下的单轴项，若输入端点不同于外侧端点，则用前面的单轴计算。若这两个端点相同，则其系数为 \((H_P)_{ss}\)。
+先利用式~\eqref{eq:original-32} 对另一个选中的端点积分，再对 \(z_{sj}\) 施行行插值。
+这里的结构损失 \(\eta\) 选得比插值的节省量小，即使在 \(k=2\) 时，
+式~\eqref{eq:original-32} 所涉及的估计中也这样选取。对余下的双轴项，保留 \(s\) 处的外侧因子。
+若其输入为 \(z_{ss}\)，则系数含 \((H_P)_{ss}\)，
+故可在舍去有界的外侧因子后应用式~\eqref{eq:original-32} 和对角插值。
+输入为 \(z_{\bar s\bar s}\) 时用独立的对角插值，非对角输入则用刚才的核论证。
+这三类输入穷尽了 \(\{u,v\}^2\)。
+故每个 Taylor 展开的中间次幂的代价为 \(C_p n^{-\delta_p}M_p/l\)，
+其中 \(\delta_p>0\)。
+
+\par\smallskip\noindent\textit{独立输出对的纯幂。}\quad 双轴纯幂可以立即估计
+\[
+ \mathbb E_{i,j,u,v}
+   |p_i(s)p_j(t)z_{cd}|^p
+ \le \frac{C_p}{|X||Y|}\mathbb E_{u,v}|z_{cd}|^p
+ \le C_pM_p/l^2.
+\]
+对角输入 \(c=d\) 时这仍成立，因为两个输出 \(i,j\) 仍然独立。对剩余单轴纯幂，或用逐点有幂次衰减的系数对一行积分，
+或在输入端点与外侧端点相同时用式~\eqref{eq:original-32}。
+代价为 \(M_p/l\) 乘以一个有幂次衰减的因子。
+
+余下的问题是对主要的单轴项求和，同时避免把它们的所有纯幂都乘以 \(C_p\)。
+选取固定阈值 \(\varepsilon_p>0\)。对满足 \(|p_i(u)|\le\varepsilon_p\) 的项求和，
+所得的纯幂矩至多为
+\[
+ C_p\varepsilon_p^{p-2}F_p/l.
+\]
+这是由 \(|p_i(u)|^p\mathbf1_{|p_i(u)|\le\varepsilon_p}
+ \le\varepsilon_p^{p-2}|p_i(u)|^2\) 和行和界得到的。阈值将在最后选取，
+从而使这个系数可以按需要取得足够小。对每个超过阈值的外侧因子，
+其输出与所选端点的实际距离至多为一个固定的 \(R_c=R_c(p,d)\)，
+这是由引理~\ref{lemma:pencil-coefficients} 中的短路径估计和长路径矩阵元估计得出的。
+当 \(n\) 充分大时，\(g_0>2R_c\)，所以一个输出轴至多有一个这样的端点。
+
+若两个输出轴在同一端点（设为 \(u\)）处均有大的外侧因子，则相应的纯幂可额外得到因子 \(1/l\)，
+即使在以 \(C_p\) 为代价拆分之后也如此。以 \(p_i(u)z_{vj}\) 为例，
+对 \(|p_i(u)|^p\) 关于 \(i\) 求和，利用它的列和有界。
+每个 \(j\) 的近邻球中至多有 \(C_{R_c,d}\) 条半边 \(u\)。因此
+\[
+ \mathbb E_{i,j,u,v}
+ \bigl[|p_i(u)z_{vj}|^p\mathbf1_{j\text{ 靠近 }u}\bigr]
+ \le C_p\Phi_{SY}/(|X|l)\le C_pF_p/l^2.
+\]
+有若干条未决半边同属一个顶点时，这一计算仍有效，因为这样的标号至多有 \(d\) 个。
+
+若两个大的外侧因子位于相对的两个端点，则至多有两个保留项。展开它们之和的 \(p\) 次幂，将两个纯幂项都以系数 1 保留。
+每个混合项都含有正次幂 \(t,p-t\)，其中 \(0<t<p\)，且该项至多为
+\[
+ \frac{C_p}{l^2}
+  \left(\int|z_{iu}|^{p-t}\,d\mu_X\right)
+  \left(\int|z_{jv}|^t\,d\mu_Y\right).
+\]
+由式~\eqref{eq:original-28} 和近邻对界，
+此量至多为 \(C_p n^{-\delta_p}(1+F_p)/l\)。若只有一个大项，就没有混合幂。最后，
+所有保留的单轴项的纯幂满足
+\[
+ \mathbb E\sum_{\rm orientations}|h p_i(u)z_{vj}|^p
+ \le C_0h^pF_p/l.
+\]
+这里 \(C_0\) 与 \(p\) 无关。这是因为只有四个定向和四个输出类型，行平方和界的常数只依赖于 \(d\)，
+且行 \(p\) 次幂和以 \(C_d(1+o(1))^{p-2}\le2C_d\) 为界，
+这对每个固定的 \(p\) 和充分大的 \(n\) 均成立。借助 Young 不等式作拆分时，分出的组数与 \(p\) 无关，
+保留主要部分时所用的相对因子是固定的（每次拆分至多为 2），而取条件只付出一个有界的密度因子，无须将它取 \(p\) 次幂。
+因此这些操作只使 \(C_0\) 增大一个与 \(p\) 无关的常数倍。
+
+\par\smallskip\noindent\textit{对角输出的纯幂。}\quad 对角线上 \(i=j\) 时，
+若某个定向的外侧因子超过阈值，设它位于 \(u\) 处，则保留项为
+\[
+ A=2\sigma h p_i(u)z_{vi},\qquad
+ B=h^2p_i(u)^2z_{vv}.
+\]
+它们的纯幂满足
+\[
+ \mathbb E|A|^p\le C_pF_p/l,
+ \qquad \mathbb E|B|^p\le C_0h^{2p}D_p^{\rm mom}/l.
+\]
+第一个界明确对应于从成对矩向对角矩的转移。第二个界如上利用行 \(2p\) 次幂和，其中常数与所固定的阶数无关。
+对混合幂 \(|A|^t|B|^{p-t}\)，先对 \(u\) 求和。外侧因子的幂次为 \(2p-t\ge p+1\)，
+故该和贡献 \(C_p/l\)。关于 \(i\) 插值，此时固定 \(v\)，所插值的正次幂是 \(|z_{vi}|^t\)，
+再关于 \(v\) 对它和 \(|z_{vv}|^{p-t}\) 使用 H\"older 不等式。
+这给出 \(C_p n^{-\delta_p}M_p/l\)。
+
+另一个对角输出的双轴项具有非对角输入 \(z_{uv}\)。它的两个外侧因子中至少有一个低于阈值。
+保留另一列的 \(p\) 次幂并对 \(i\) 求和，代价为 \(C_p\varepsilon_p^p\Phi_{SS}/l\)。
+低于阈值的同端对角输入的代价为 \(C_p\varepsilon_p^{2p-2}D_p^{\rm mom}/l\)。
+低于阈值的单轴项的代价为 \(C_p\varepsilon_p^{p-2}F_p/l\)。
+对余下的对角单轴项 \(a_{st}p_i(s)z_{ti}\)，按输入端点区分情形。若 \(t=s\)，
+则其系数为 \(a_{ss}=(H_P)_{ss}\)。
+先利用式~\eqref{eq:original-32} 对选中的另一端取平均，舍去有界的外侧因子，再对 \((i,s)\) 取平均。
+这就得到
+\[
+ \mathbb E|a_{ss}p_i(s)z_{si}|^p
+ \le\frac{C_p n^{\eta-c'_0(p-2)}}l\Phi_{SX}.
+\]
+若 \(t=\bar s\)，则余下的系数的上确界以 \(n^{-c}\) 为界，其中 \(c>0\) 固定。固定 \(i\)，
+将行的 \(p\) 次幂 \(|p_i(s)|^p\) 对 \(s\) 求和，得到
+\[
+ \mathbb E|a_{s\bar s}p_i(s)z_{\bar s i}|^p
+ \le\frac{C_p n^{-cp}}l\Phi_{SX}.
+\]
+对余下的双轴项，输入 \(z_{cd}\) 与输出 \(i\) 独立。舍去一个有界的外侧因子，
+并将另一列的 \(p\) 次幂对 \(i\) 求和，
+得到 \(C_p n^{-cp}(F_p+D_p^{\rm mom})/l\)。当固定的 \(p\) 充分大且损失充分小时，
+这些界均为 \(C_p n^{-\delta_p}M_p/l\)。至此已计入对角输出的每个纯幂项。
+
+\par\smallskip\noindent\textit{合并成对矩和对角矩。}\quad 汇总自身漂移、两个矩族之间的双向转移以及可求和的误差，
+得到对某个固定的 \(C_1\) 有
+\[
+\begin{split}
+ \mathbb E F_p'&\le
+   \left(1+\frac{C_1+C_0h^p+\epsilon}{l}\right)F_p
+   +\frac{C_p}{l^2}D_p^{\rm mom}+v_lM_p,\\
+ \mathbb E(D_p^{\rm mom})'&\le
+   \left(1+\frac{C_1+C_0h^{2p}+\epsilon}{l}\right)D_p^{\rm mom}
+   +\frac{C_p}{l}F_p+v_lM_p,
+\end{split}
+\]
+其中选定阈值后，可使 \(\epsilon>0\) 为任意预先指定的常数，且 \(\sum_l v_l=o(1)\)。
+为得到 \(v_l\)，将一阶项和余项的预算及各项 \(C_pn^{-\delta_p}/l\) 相加，它们的总和都小到可求和。
+不可求和的转移项 \(C_pF_p/l\) 中的系数只依赖于 \(p,d\) 和一致行界。
+依赖于所得近邻半径 \(R_c\) 的常数只与 \(l^{-2}\) 或节省了幂次的 \(n^{-\delta_p}/l\) 一起出现，
+均计入 \(v_l\)。分母由 \(|S|\) 变为 \(|S|-2\)，贡献的因子至多为 \(1+C_1/l\)，
+其中 \(C_1\) 与 \(p\) 无关。删去标号只会减小它们未经归一化的矩之和。
+
+选取 \(p_0\) 充分大，使 \(C_0q^{-p_0/2}\le1\)。对每个偶数 \(p\ge p_0\)，
+选取 \(0<\kappa_p\le\min(1,(1+C_p)^{-1})\)，再选阈值使得 \(\epsilon\le1\)。
+由于 \(h\le q^{-1/2}\)，将第二个不等式乘以 \(\kappa_p\) 再与第一个相加，
+即得式~\eqref{eq:original-33}，其中例如可取 \(C_*=C_1+4\)。
+反向流出的量 \(C_pD_p^{\rm mom}/l^2\) 使乘数增加 \(C_p/(\kappa_pl^2)\)，
+而后者的和为 \(o(1)\)。由 \(v_lM_p\) 产生的乘数以形如 \(C_p\kappa_p^{-1}v_l\) 的量为界，
+其中系数固定，其和也趋于零。这就证明了所需的 \(C_*\) 与 \(p\) 无关的性质。
+\end{proof}
+
+\begin{proof}[命题~\ref{prop:early-phase} 的证明]在空状态下，各统计项具有所断言的初值。
+假设在当前状态下各项结论成立。每条半边至多有 \(D_g=O_d(q^{g_0})=o(l_0)\) 条禁止配对的半边，
+因此在整个阶段中 \(l-1-D_g>0\)，候选集非空。
+由式~\eqref{eq:original-8}--\eqref{eq:original-12} 的确定性推论得到转移引理中使用的行估计、迹估计和算子估计。
+每个可用配对的二阶偏差矩阵都很小，因此由逆矩阵更新中的惯性论证，它在下一步的精度矩阵正定。
+故结构统计项和引理~\ref{lem:early-trace-accounts}、引理~\ref{lem:early-low-squares} 及引理~\ref{lem:early-high-moments} 中的统计项可计入同一个折现总和。
+
+高阶矩的折现损失至多为 \(n^{C_*+1}\)，只须 \(n\) 充分大，
+因为 \(\sum_l l^{-1}=O(\log n)\)。从均匀的配对平均中提取一个矩阵元的界，
+代价至多为 \(d^2n^2\)，从对角平均中提取的代价更小。固定的 \(\kappa_p^{-1}\) 对此无碍。
+选取偶数阶 \(p\) 充分大，使 \((C_*+4)/p<.02a\)。
+于是由折现总和与式~\eqref{eq:original-33} 推出 \(\max|E_{ij}|<B_en^{.02a}=d_m\)，
+且留有正幂次的余量。迹统计项和低阶平方和统计项有各自的指数余量。因此，从各统计项提取界就能在选中的下一状态得到所需的界，
+从而完成归纳。
+
+这些选择之间没有反向依赖。先固定一个充分大的偶数 \(p\)，其选取利用了与阶数无关的 \(C_*\)，
+再选取 \(\kappa_p\)、阈值及相应的有限半径 \(R_c\)，
+最后为有限多次插值和关于近邻半径的归纳减小结构损失和低阶平方和损失。它们的常数可以增大，但仍与 \(n\) 无关。命题得证。
+\end{proof}

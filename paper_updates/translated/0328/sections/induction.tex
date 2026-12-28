@@ -1,0 +1,350 @@
+\section{归纳}
+\label{sec:induction}
+
+我们将在一系列相继的尺度上应用以上各引理。先选取一个前缀，使其中各块的总阶数由它的某一层控制。在该层之后再取一个固定长度的窗口，
+就能使余下的边适于分批和折叠。
+
+固定下列绝对参数
+\begin{equation}\label{eq:induction-parameters}
+ \theta=0.95,\qquad K=200,\qquad
+ P_0=4(K+1),\qquad \eta=\frac1{100P_0}.
+\end{equation}
+特别地，
+\begin{equation}\label{eq:scale-window}
+ 1.02\theta^K<0.001,\qquad \theta^{K+1}<0.001,
+\end{equation}
+因为 \(\theta^K\le e^{-10}\)。
+
+\begin{lemma}[前缀的选择]
+\label{lem:prefix-choice}
+设 \((S_j)_{j\ge0}\) 是非负的有限支撑序列，且不恒为零。存在一个指标 \(i\)，满足 \(S_i>0\)，使得
+\begin{equation}\label{eq:prefix-charge}
+ \sum_{j=0}^{i+K}S_j\le P_0S_i.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+从第一个正项开始，始终保持 \(\sum_{j=0}^iS_j\le2(K+1)S_i\)。
+若式~\eqref{eq:prefix-charge} 不成立，则接下来 \(K\) 项之和大于 \(2(K+1)S_i\)。
+所以它们中的最大值 \(M\) 大于 \(2S_i\)。在该窗口内移至一个指标 \(i'\)，使 \(S_{i'}=M\)。于是
+\[
+ \sum_{j=0}^{i'}S_j
+ \le 2(K+1)S_i+KM
+ <(2K+1)M\le2(K+1)S_{i'}.
+\]
+不变量得以保持。每次移动都使指标增大，并且落到一个正项上。因此，支撑的有限性迫使这一过程停止，
+此时式~\eqref{eq:prefix-charge} 成立。
+\end{proof}
+
+对实数 \(x\ge1\)，定义单调不减函数
+\begin{equation}\label{eq:induction-potential}
+ \phi(1)=\frac12,\qquad
+ \phi(x)=\max\left\{\frac12,
+                1-\frac1{\sqrt{\log x}}\right\}
+ \quad(x>1).
+\end{equation}
+相对于线性界的这一小幅改进，将用来抵偿拆分盒子时引入的重叠。
+
+\begin{proposition}
+\label{prop:induction-bound}
+存在一个绝对常数 \(C\)，使得每个有 \(n\ge1\) 个顶点的有限简单图的边集都可以划分成总数至多为 \(C\phi(n)n\) 的简单圈和单边。
+\end{proposition}
+
+\begin{proof}
+我们对 \(n\) 用强归纳法。尺度下限 \(D_*\) 是一个绝对常数，其选取要满足下面的一致性要求。将它固定下来之后，
+才选取 \(C\)。在最后选取这一常数之前引入的所有辅助常数都与 \(C\) 无关，而且在增大尺度下限后仍然适用。
+
+无边图有空划分。当 \(1\le n<D_*\) 时，将每条边单独作为一个部分，便证明了 \(C\ge D_*\) 时的断言，
+因为 \(\phi(n)\ge1/2\)。现在设 \(n\ge D_*\)，假设断言对每个较小的正阶数都成立，并置
+\[
+ D_j=n^{\theta^j},\qquad
+ m=\min\{j\ge0:D_j<D_*\}.
+\]
+取 \(D_*>2\)。那么 \(m\) 有限且为正，各尺度 \(D_0,\ldots,D_{m-1}\) 都满足下限要求。
+
+\paragraph{预先构造各层。}从给定的图 \(G\) 出发，
+将\Cref{lem:scale-split} 中的两项操作依次用于各尺度 \(D_0,\ldots,D_{m-1}\)。
+第 \(j\) 阶段的输入图的平均度都至多为 \(D_j\)。
+初始时这是因为 \(\overline d(G)\le n-1<D_0\)，
+而每个新盒子中的剩余图的平均度至多为 \(D_j^{0.95}=D_{j+1}\)。
+
+用 \(\mathcal Y_j\) 表示第 \(j\) 层的盒子组成的带指标的族，
+用 \(\mathcal R_j\) 表示在这些盒子内部移去的块组成的带指标的族。传入下一阶段的剩余图保留其盒子的整个顶点集，
+包括孤立顶点。每个盒子都有唯一的带指标的父节点，且其顶点集包含在父节点的顶点集中。任一盒子的后代覆盖该盒子的顶点集。
+即使顶点集有重叠或重合，不同的指标仍然分别保留。
+
+这些操作预先确定了各层，稍后我们只保留其中的一个前缀。在任一前缀的末端，
+此前移去的长圈、此前移去的块以及余下的输入图构成 \(E(G)\) 的一个划分。特别地，舍弃所选前缀之后预定的各项操作，
+就是在该前缀的边界处保留这些操作的输入图，连同分给它们的所有边。
+
+记
+\[
+ N_{-1}=n,\qquad N_j=\sum_{Y\in\mathcal Y_j}|Y|,
+ \qquad S_j=\sum_{R\in\mathcal R_j}|V(R)|,
+\]
+并规定 \(S_j=0\) 对 \(j\ge m\) 成立。
+必要时增大绝对常数 \(C_0\)（见\Cref{lem:scale-split}），使 \(C_0\ge1\)，
+并置 \(C_2=40C_0\)。对 \(0\le j<m\)，有
+\[
+ \sum_{l=0}^j\frac1{\log D_l}
+ =\frac1{\log D_j}\sum_{t=0}^j\theta^t
+ \le\frac{20}{\log D_j}.
+\]
+因此，只要 \(\log D_*\ge C_2\)，阶数增长倍数的乘积就可用下式估计
+\begin{equation}\label{eq:layer-order}
+ n\le N_j
+ \le n\prod_{l=0}^j\left(1+\frac{C_0}{\log D_l}\right)
+ \le n\left(1+\frac{C_2}{\log D_j}\right)
+ \le2n.
+\end{equation}
+这里用到了 \(1+x\le e^x\) 以及 \(e^x\le1+2x\)，
+后一个不等式适用于 \(0\le x\le1/2\)。下界来自每一次拆分都保持对顶点集的覆盖这一性质。作同样的乘积计算，
+只取相应的部分因子相乘，就能看出，在第 \(j\) 层中，
+来自同一个阶为 \(y\) 的盒子的所有后代的阶数之和至多为 \((1+C_2/\log D_j)y\)。
+它们的并仍覆盖盒子的全部顶点。
+
+我们还要求 \(D^{-0.01}\le1/\log D\) 对每个 \(D\ge D_*\) 成立。
+若 \(\mathcal L_j\) 是到第 \(j\) 层为止移去的长圈族，则
+\begin{equation}\label{eq:prefix-cycle-cost}
+ |\mathcal L_j|
+ \le\sum_{l=0}^j\frac{N_{l-1}}{2D_l^{0.01}}
+ \le n\sum_{l=0}^j\frac1{\log D_l}
+ \le\frac{20n}{\log D_j}.
+\end{equation}
+这些界都不依赖于层数。由每个盒子内各块的顶点集互不相交可得 \(S_j\le N_j\le2n\)。
+
+\paragraph{终止情形。}若所有 \(S_j\) 都为零，就保留预先构造的全部阶段。使用长圈，并把余下的边各自作为单边。
+余图位于第 \((m-1)\) 层的盒子中，平均度至多为 \(D_m<D_*\)，
+所以它们的总边数至多为 \(N_{m-1}D_m/2<D_*n\)。由式~\eqref{eq:prefix-cycle-cost}，
+总代价至多为 \((20+D_*)n\)。
+
+否则，选取 \(i\)，使之满足\Cref{lem:prefix-choice} 的结论。若 \(i+K\ge m-1\)，
+仍保留所有阶段。将所有长圈保留为已完成部分，并把最后的边界图中的每条边各自作为单边，与上面一样，
+代价至多为 \((20+D_*)n\)。对 \((S_j)\) 作零延拓保证了 \(\sum_{j=0}^{m-1}S_j\le P_0S_i\)。
+应用\Cref{lem:small-residue}，在每个块自身的尺度上处理该块，
+取 \(c=1\) 及已固定的 \(\eta\)。这样至多完成 \(9P_0S_i\) 个部分，所留下的图的总阶数至多为
+\[
+ \eta P_0S_i=\frac{S_i}{100}\le\frac n{50}<\frac n4.
+\]
+每个剩余图的阶数都至多为 \(\eta r<n\)，其中 \(r\) 是产生该图的块的阶数。
+这是因为该块的顶点集是 \(V(G)\) 的子集，故 \(r\le n\)，且 \(\eta<1\)。
+对每个非空的剩余图应用归纳假设，所得的额外总代价至多为 \(Cn/4\)，这里用到了 \(\phi\le1\)。
+
+因此，两种终止情形的代价都有如下上界
+\[
+ T(D_*)n+\frac{Cn}{4},\qquad
+ T(D_*)=20+D_*+18P_0.
+\]
+若 \(C\ge4T(D_*)\)，则该上界至多为 \(Cn/2\le C\phi(n)n\)。这样的选取也涵盖了归纳的起始情形。
+
+\paragraph{具有尺度间隔的前缀。}余下要考虑的是 \(i+K<m-1\) 的情形。保留到第 \(t=i+K\) 阶段为止，并置
+\begin{equation}\label{eq:batch-parameters}
+ \begin{gathered}
+ D=D_i,\qquad w=\log D,\qquad H=C_2\theta^{-K},\\
+ B_0=D^{0.30},\qquad a=D^{0.01},\qquad
+ L_0=D^{0.03},\qquad \sigma=D^{0.90}.
+ \end{gathered}
+\end{equation}
+由于 \(\log D_t=\theta^K w\)，
+由式~\eqref{eq:layer-order} 和式~\eqref{eq:prefix-cycle-cost} 可得
+\begin{equation}\label{eq:gap-global-bounds}
+ N_t\le(1+H/w)n,\qquad |\mathcal L_t|\le Hn/w.
+\end{equation}
+后一个界用到了 \(C_2\ge40>20\)。
+
+固定第 \(i\) 层的一个盒子 \(Y\)，其阶数满足 \(y\le D^{1.02}\)。
+设 \(T_Y\) 为该盒子在第 \(t\) 层的各后代的阶数之和。每个这样的后代上都有第 \(t\) 阶段结束后留在其中的图。
+该后代的阶数至多为 \(D^{1.02\theta^K}<D^{0.001}\)，
+该图的平均度至多为 \(D^{\theta^{K+1}}\)。此外，
+\begin{equation}\label{eq:descendant-order}
+ y\le T_Y\le(1+H/w)y\le2y.
+\end{equation}
+对于最后一个不等式，只须注意 \(H/w=C_2/\log D_t\le1\)。
+
+设 \(F(Y)\) 为顶点集为 \(Y\)、边集恰由这些后代中的剩余边组成的图。由于分配给它们的边集互不相交，\(F(Y)\) 是简单图，且有
+\begin{equation}\label{eq:descendant-degree}
+ 2|E(F(Y))|\le T_YD^{\theta^{K+1}}
+ \le2yD^{\theta^{K+1}}.
+\end{equation}
+
+每个后代的顶点数都小于 \(L_0\)，因此先将后代分组，以便能取到更大的折叠集。
+若一个批次与一个选定的块的交集中有不到 \(L_0\) 个顶点满足度至多为 \(a\)（度在 \(F(Y)\) 中计算），
+所产生的损失将用批次数来估计。批次阶数的上限 \(B_0\) 使商图圈满足选路时的组大小限制。
+
+将带指标的后代分成若干批，使每批的阶数之和至多为 \(B_0\)。至多用 \(1+4y/B_0\) 批即可做到。
+要求尺度下限保证 \(D^{0.001}\le B_0/2\)，然后依次把后代放入一批，
+直到再放入下一个后代就会使阶数之和超过 \(B_0\)，这时另起一批。除最后一批可能例外，
+每一批的阶数之和都大于 \(B_0/2\)，故批次数至多为 \(1+2T_Y/B_0\)。
+
+对每个批次，令 \(W\) 为该批次内各顶点集的并，令 \(J_W\) 恰好包含该批次分得的剩余边。
+这一记法中仍然保留了批次的指标。用 \(\mathcal W(Y)\) 表示这个族。于是，
+各图 \(J_W\) 给出 \(E(F(Y))\) 的一个划分，各集合 \(W\) 覆盖 \(Y\)，且有
+\begin{equation}\label{eq:batch-orders}
+ |W|\le B_0,\qquad
+ \sum_{W\in\mathcal W(Y)}|W|\le T_Y,\qquad
+ \sum_{Y\in\mathcal Y_i}\sum_{W\in\mathcal W(Y)}|W|
+ \le N_t.
+\end{equation}
+分批时计算的阶数之和计入了每个后代的全部重数。在每批内部取并只可能使这些和减小。
+
+由于第 \(t\) 层的每个盒子都有唯一的带指标的第 \(i\) 层祖先，
+所以遍及所有 \(Y\) 的各批次的边集构成边界处所余边集的一个划分。因此，在确定保留的前缀的边界处，分配的各边集给出下列不交并
+\begin{equation}\label{eq:global-edge-ledger}
+ E(G)=
+ \mathop{\dot\bigcup}_{L\in\mathcal L_t}E(L)
+ \;\dot\cup\;
+ \mathop{\dot\bigcup}_{j=0}^{t}\ \mathop{\dot\bigcup}_{R\in\mathcal R_j}E(R)
+ \;\dot\cup\;
+ \mathop{\dot\bigcup}_{Y\in\mathcal Y_i}\ \mathop{\dot\bigcup}_{W\in\mathcal W(Y)}E(J_W).
+\end{equation}
+
+\paragraph{活跃集与重数。}称 \(Y\) 的一个顶点为好顶点，若它在 \(F(Y)\) 中的度至多为 \(a\)。
+由式~\eqref{eq:descendant-degree} 和式~\eqref{eq:scale-window}，
+其余顶点的数目至多为
+\[
+ 2yD^{\theta^{K+1}-0.01}\le2yD^{-0.009}\le y/w,
+\]
+其中最后一个不等式是对大尺度提出的另一项一致性要求。
+对每个 \(W\in\mathcal W(Y)\) 和第 \(i\) 层的每个块 \(R\)（限于属于 \(Y\) 的块），
+都考虑 \(W\cap V(R)\) 中的全部好顶点。若数目至少为 \(L_0\)，就保留这个集合，
+将它记为 \(X_{W,R}\)，并称之为活跃集。否则就跳过它。同批活跃集两两不交，因为 \(Y\) 中各块的顶点集不交。
+
+这样的块至多有 \(y/\sigma\) 个。因此，\(Y\) 中所有跳过的集合的大小之和至多为下式，这里在不同批次中出现的顶点按次分别计数。
+\begin{align}
+ L_0(1+4y/B_0)y/\sigma
+ &\le y\bigl(D^{-0.87}+4D^{-0.15}\bigr)
+ \le y/w.\label{eq:skipped-occurrences}
+\end{align}
+其中指数 \(-0.15\) 用到了 \(y\le D^{1.02}\)。我们要求最后一个不等式对下限以上的所有尺度都成立。
+
+令 \(s(Y)\) 为第 \(i\) 层中位于 \(Y\) 内的各块的阶数之和，并定义
+\[
+ \Sigma_Y=\sum_{\substack{W\in\mathcal W(Y),\ R\text{ 在 }Y\\
+                         X_{W,R}\text{ 活跃}}}|X_{W,R}|,
+ \qquad \Sigma=\sum_{Y\in\mathcal Y_i}\Sigma_Y.
+\]
+块中的每个好顶点都至少在一个批次中出现，因为各批次覆盖 \(Y\)。对每个这样的顶点，选取其中一次出现。
+各块中至多有 \(y/w\) 个顶点不是好顶点，而所选的各次出现中，至多有 \(y/w\) 次落在跳过的集合中，
+这是由式~\eqref{eq:skipped-occurrences} 得到的。
+因此 \(\Sigma_Y\ge s(Y)-2y/w\)。
+
+为求上界，令 \(u_Y(v)\ge1\) 表示 \(Y\) 中包含 \(v\) 的批次数。于是
+\[
+ \sum_{v\in Y}\bigl(u_Y(v)-1\bigr)
+ =\sum_{W\in\mathcal W(Y)}|W|-y.
+\]
+由于 \(Y\) 中各块的顶点集互不相交，这些块的顶点多出现的次数至多为上述全部超额次数。
+因此 \(\Sigma_Y\le s(Y)+\sum_W|W|-y\)。分别对这两个界求和，
+利用 \(N_i\le2n\)、\(N_i\ge n\) 和式~\eqref{eq:gap-global-bounds}--\eqref{eq:batch-orders}，
+得到
+\begin{equation}\label{eq:active-order}
+ S_i-\frac{4n}{w}\le\Sigma
+ \le S_i+N_t-N_i\le S_i+\frac{Hn}{w}.
+\end{equation}
+这里在计算下界时，对每个带指标的盒子，一个不是好顶点的顶点只计一次，无须给出它在各批次中出现次数的界。
+不同盒子之间的重叠在 \(S_i\) 和 \(N_i\) 中都已计入。
+
+\paragraph{处理批次和块。}在第 \(i\) 层的每个块 \(R\) 中，
+应用\Cref{lem:edge-split}，分成两类，将分配给该块的边划分给生成子图 \(P_R\) 和 \(T_R\)，
+使二者的割扩张率都至少为 \(\sigma/4\)。预留 \(P_R\) 作为选路图，在处理批次时保持 \(T_R\) 不动。
+
+现在，\Cref{lem:batch-resolution} 的所有假设在每个 \(Y\) 中都成立。
+各图 \(J_W\) 的阶数至多为 \(B_0\)，分得的边集互不相交，其并为 \(F(Y)\)。
+各块的阶数介于 \(\sigma\) 与 \(D^{1.02}\) 之间，在 \(Y\) 内顶点集互不相交，
+且边集与 \(F(Y)\) 的边集不交。每个活跃集 \(X_{W,R}\) 的每个顶点的度都至多为 \(a\)（在整个 \(F(Y)\) 中计算），
+且其所在的活跃集的阶数至少为 \(L_0\)。特别地，这个度数界适用于所有批次的并，正如该引理所要求的那样。
+
+该引理给出简单商图 \(Q_W\)，其阶数满足
+\begin{equation}\label{eq:individual-quotient-order}
+ q_W=|W|-\sum_{R:X_{W,R}\text{ 活跃}}
+                       \floor{|X_{W,R}|/2}
+ \le |W|-\frac13\sum_{R:X_{W,R}\text{ 活跃}}|X_{W,R}|.
+\end{equation}
+每个批次的阶数都为正，而成对合并顶点至少会留下一个顶点，故 \(1\le q_W\le B_0\)。
+又有 \(B_0=D^{0.30}\le n^{0.30}<n\)。对这些商图应用归纳假设，计算阶数时仍计入商图中的孤立顶点。
+批次引理同时提升所得的所有商图部分。在每个 \(Y\) 中，额外完成的部分至多有 \(8\Sigma_Y\) 个，
+并且每个 \(R\) 上的剩余图仍包含 \(T_R\)。特别地，提升商图中的一个圈只产生一个简单圈，无须额外计入部分数。
+
+应用\Cref{lem:small-residue}，取已固定的 \(\eta\)，
+对第 \(i\) 层每个块的剩余图取 \(c=1/4\)。对保留的前缀中的其余每个块，在它自身的尺度上应用该引理，
+取 \(c=1\)。这些应用给出的部分总数至多为 \(9P_0S_i\)。
+若 \(\mathcal H\) 为它们的剩余图组成的族，则
+\begin{equation}\label{eq:piece-residual-order}
+ \sum_{H'\in\mathcal H}|V(H')|
+ \le\eta\sum_{j=0}^tS_j\le\eta P_0S_i.
+\end{equation}
+每个非空成员的阶数都至多为 \(\eta r<n\)，理由与终止情形相同。对它们都可应用归纳假设。
+
+在每个 \(Y\) 内，\Cref{lem:batch-resolution} 恰好处理式~\eqref{eq:global-edge-ledger} 中的批次边及为此用掉的选路图边。
+每条用掉的选路图边恰好来自第 \(i\) 层的一个块，且只用一次。移去这些边后才应用处理块的引理，
+将块中余下的边全部划分给已完成部分和 \(\mathcal H\) 的成员。指标不同的盒子即使顶点集重叠，分得的边集也不交。因此，
+提升商图划分后尚未处理的原边恰为分给 \(\mathcal H\) 的边，每条出现一次。
+递归划分这些边就完成了 \(G\) 的边划分。
+
+\paragraph{阶数的节省与最后估计。}定义绝对常数
+\[
+ A_1=H+\frac43,\qquad
+ A_2=\max\{9P_0+8,\,9H\}.
+\]
+由式~\eqref{eq:individual-quotient-order}、式~\eqref{eq:batch-orders} 和式~\eqref{eq:active-order} 得
+\begin{equation}\label{eq:total-quotient-order}
+ \sum_{Y,W}q_W\le N_t-\frac{\Sigma}{3}
+ \le n-\frac{S_i}{3}+\frac{A_1n}{w}.
+\end{equation}
+除商图的划分和在 \(\mathcal H\) 上的递归工作之外，已完成的部分数至多为
+\begin{align}
+ |\mathcal L_t|+8\Sigma+9P_0S_i
+ &\le (9P_0+8)S_i+9Hn/w\notag\\
+ &\le A_2(S_i+n/w).\label{eq:nonrecursive-cost}
+\end{align}
+因此，由 \(\phi\) 的单调性、\(q_W\le B_0\) 和式~\eqref{eq:piece-residual-order}，
+可知整个划分的部分数不超过
+\begin{equation}\label{eq:inductive-cost}
+ A_2(S_i+n/w)+C\eta P_0S_i
+ +C\phi(B_0)\left(n-\frac{S_i}{3}+\frac{A_1n}{w}\right).
+\end{equation}
+该式中 \(S_i\) 的系数至多为
+\[
+ A_2+\frac C{100}-\frac C6
+ =A_2-\frac{47C}{300}\le0
+ \qquad\text{若 }C\ge7A_2.
+\]
+余下只需抵偿由阶数重叠引起的那一项。置 \(\delta=1/\sqrt{0.30}-1>0\)。
+当 \(w\ge40/3\) 时，\(\phi(n)\) 和 \(\phi(B_0)\) 均取非常数分支给出的值，
+再由 \(\log n\ge w\) 得
+\begin{equation}\label{eq:potential-gain}
+ \phi(n)-\phi(B_0)
+ =\frac1{\sqrt{0.30w}}-\frac1{\sqrt{\log n}}
+ \ge\frac{\delta}{\sqrt w}.
+\end{equation}
+当 \(C\ge7A_2\) 时，式~\eqref{eq:inductive-cost} 中除 \(C\phi(B_0)n\) 以外的剩余额外代价至多为 \(C(A_1+1)n/w\)。
+只要满足下面的条件，式~\eqref{eq:potential-gain} 所得的节省就足以吸收这项代价。
+\begin{equation}\label{eq:cutoff-absorption}
+ \log D_*\ge\left(\frac{A_1+1}{\delta}\right)^2.
+\end{equation}
+无须假设式~\eqref{eq:total-quotient-order} 中的商图总阶数至多为 \(n\)，势函数的收益足以抵偿超额部分。
+
+最后说明选择各常数的顺序。式~\eqref{eq:induction-parameters} 中的参数、尺度拆分常数 \(C_0\ge1\) 以及由此确定的 \(C_2,H,A_1,A_2,\delta\) 都已是固定的绝对常数。
+选取充分大的 \(D_*\)，使\Cref{lem:scale-split,lem:batch-resolution} 适用，
+使\Cref{lem:edge-split} 在分成两类且扩张率为 \(D^{0.90}\) 时适用，
+并使\Cref{lem:small-residue} 对已固定的 \(\eta\) 和 \(c\in\{1,1/4\}\) 适用。
+还要求 \(\log D_*\ge\max\{C_2,40/3\}\)、式~\eqref{eq:cutoff-absorption} 成立，
+并且对每个 \(D\ge D_*\) 都有
+\[
+ \begin{gathered}
+ D^{-0.01}\le\frac1{\log D},\qquad
+ D^{0.001}\le\tfrac12D^{0.30},\\
+ 2D^{-0.009}\le\frac1{\log D},\qquad
+ D^{-0.87}+4D^{-0.15}\le\frac1{\log D}.
+ \end{gathered}
+\]
+这些都是固定幂与对数之间在充分大时一致成立的不等式。这样的下限的存在与 \(C\) 无关。将它固定下来之后，取
+\[
+ C\ge\max\{7A_2,\,4T(D_*)\}.
+\]
+于是起始和终止情形均成立。余下情形由式~\eqref{eq:inductive-cost}--\eqref{eq:potential-gain} 得至多 \(C\phi(n)n\) 个部分。
+强归纳法证毕。
+\end{proof}
+
+由于 \(\phi(n)\le1\)，由\Cref{prop:induction-bound} 即可证明正阶情形下的\Cref{thm:main}。
+零顶点图有空划分。所有情形都已证毕。

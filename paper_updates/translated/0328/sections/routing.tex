@@ -1,0 +1,201 @@
+\section{带分组约束的选路}
+\label{sec:routing}
+
+一个需求指定两个要连接的不同顶点。需求带有指标，因而多个需求可以指定同一对顶点。除了要求所有选出的路两两边不交以外，
+我们还需要指定的每组路的内部顶点两两不交。下面的引理同时满足这两项要求。
+证明采用 Buci\'c 和 Montgomery~\cite[命题~8 和引理~9]{BM2024} 的超图表述和从扩张性推出连通性的方法。
+证明中引入顶点标记，分别在每个需求组内施加内部顶点不交的条件。不同组之间只争用图的边。
+
+\begin{lemma}[选路]
+\label{lem:routing}
+设 $P$ 是阶为 $r\ge 2$、割扩张率为 $h>0$ 的图，并置
+\begin{equation}\label{eq:routing-radii}
+  g=\ceil{8(r/h)\log(2r)},\qquad
+  \ell=2g\bigl(1+\ceil{\log r}\bigr).
+\end{equation}
+设 $\mathcal D$ 为有限需求集，其中需求 $p$ 有两个不同的端点 $x_p,y_p\in V(P)$。
+假设每个顶点至多在 $k$ 个需求中作为端点出现，其中 $k\ge 1$。
+将 $\mathcal D$ 划分为大小至多为 $b$ 的组，其中 $b\ge 1$。
+给每个需求指定一个集合 $Z_p\subseteq V(P)$，其中至多有 $z$ 个顶点，这里 $z\ge 0$。若
+\begin{equation}\label{eq:routing-condition}
+  h\ge 64\bigl(\ell^2(k+b)+z\bigr),
+\end{equation}
+则存在从 $x_p$ 到 $y_p$ 的简单路 $Q_p$，它们都在 $P$ 中，
+对每个 $p\in\mathcal D$ 各有一条，
+且具有下述性质。\begin{enumerate}[label=\textup{(\roman*)}]
+\item 每条 $Q_p$ 的长度至多为 $\ell$，
+且其内部顶点都不在 $Z_p$ 中。
+\item 各条路 $Q_p$ 两两边不交。
+\item 同组各条路的内部顶点集两两不交。
+\end{enumerate}
+集合 $Z_p$ 可以含有 $x_p$ 或 $y_p$，因为它只限制内部顶点。若一条路的内部还须避开另一个需求的端点，
+可以将那些顶点纳入该路所对应的集合 $Z_p$。
+\end{lemma}
+
+\begin{proof}
+若 $\mathcal D$ 为空集，则无须证明。设它非空，以 $c(p)$ 表示需求 $p$ 所属的组。
+
+\paragraph{超图中的障碍。}取资源集为 $E(P)$ 与全体标记 $(v,c)$ 的带标号不交并，
+其中 $v\in V(P)$，$c$ 是一个需求组。对每个需求 $p$，在这个资源集上构造超图 $\mathcal H_p$。
+其超边对应于所有从 $x_p$ 到 $y_p$、长度至多为 $\ell$ 且内部顶点避开 $Z_p$ 的简单路。
+一条候选路所提供的资源是它在图中的各条边，以及每个内部顶点所对应的标记 $(v,c(p))$。因此，
+长度为 $t\ge 1$ 的路提供 $2t-1\le 2\ell$ 个资源。特别地，所有超边都非空，所有这些超图都有限。
+从各个 $\mathcal H_p$ 中选出两两不交的代表，就恰好给出了满足上述三项要求的路。
+
+我们在 \Cref{thm:aharoni-haxell} 中取 $s=2\ell$，验证其中的充分条件。
+反设对某个非空的 $I\subseteq\mathcal D$，该条件不成立。
+设 $\mathcal M$ 是 $\bigcup_{p\in I}\mathcal H_p$ 中的一个最大匹配。
+则 $\abs{\mathcal M}\le 2\ell(\abs I-1)$。
+以 $F\subseteq E(P)$ 表示 $\mathcal M$ 用到的图边资源，并置
+\[
+  Y_c=\{v\in V(P):(v,c)\text{ 用于匹配 }\mathcal M\}.
+\]
+匹配中的每个成员至多使用 $\ell$ 条图边和 $\ell$ 个标记，所以
+\begin{equation}\label{eq:routing-obstruction-budgets}
+  \abs F\le 2\ell^2\abs I,\qquad
+  \sum_c\abs{Y_c}\le 2\ell^2\abs I.
+\end{equation}
+这些估计允许多个匹配成员来自同一需求，对它们的需求指标没有施加任何限制。
+
+对每个组，令 $m_c=\abs{\{p\in I:c(p)=c\}}\le b$。于是
+\[
+  \sum_{p\in I}\abs{Y_{c(p)}}
+  =\sum_c m_c\abs{Y_c}
+  \le 2b\ell^2\abs I.
+\]
+因此集合 $I_1=\{p\in I:\abs{Y_{c(p)}}\le 4b\ell^2\}$ 的大小至少为 $\abs I/2$。
+选取按包含关系极大的集合 $I_2\subseteq I_1$，
+使其端点对两两没有公共顶点。$I_1$ 中的每个需求都与所选的某一对有公共端点。
+每一对被选中的端点总共至多出现于 $2k$ 个需求中，所以
+\begin{equation}\label{eq:routing-pair-count}
+  \abs{I_2}\ge\frac{\abs{I_1}}{2k}
+  \ge\frac{\abs I}{4k}.
+\end{equation}
+我们还将用到全局的端点计数
+\begin{equation}\label{eq:routing-endpoint-count}
+  2\abs I\le kr.
+\end{equation}
+
+\paragraph{为每个选出的需求找一个小球。}对 $p\in I_2$，定义
+\[
+  W_p=(Z_p\cup Y_{c(p)})\setminus\{x_p,y_p\},\qquad
+  P_p=(P-F)-W_p.
+\]
+这里第一次删去的是边，第二次删去的是顶点。两个端点都留在 $P_p$ 中。由式~\eqref{eq:routing-condition}，
+\begin{equation}\label{eq:routing-forbidden-budget}
+  \abs{W_p}\le z+4b\ell^2
+  \le 4\bigl(z+(k+b)\ell^2\bigr)
+  \le h/16\le h/4.
+\end{equation}
+置 $T=\ell/2=g(1+\ceil{\log r})$，这是一个整数。
+考虑半径为 $T$、中心分别为 $x_p$ 和 $y_p$ 的两个球，它们均取自 $P_p$。若两个球的大小都超过 $r/2$，
+则它们必相交。将两条通往交集中某个顶点的路拼接起来，
+便得到一条从 $x_p$ 到 $y_p$、长度至多为 $2T=\ell$ 的游走。删去闭子游走，得到长度不超过原游走的简单路。
+这条路既不用 $F$ 中的边，也不用 $W_p$ 中的顶点。它的内部顶点还不同于 $x_p,y_p$，
+因而同时避开 $Z_p$ 和 $Y_{c(p)}$。所以，
+在 $\mathcal H_p$ 中与这条路相应的超边同 $\mathcal M$ 中的每条超边都不交，这与该匹配的极大性矛盾。
+
+因此，对每个 $p\in I_2$，我们都可选取一个端点 $s_p$，
+以它为中心、半径为 $T$ 的球在 $P_p$ 中的大小至多为 $r/2$。令 $S=\{s_p:p\in I_2\}$。
+由于所选的端点对互不相交，这些根互不相同。每个根都保留其需求的标号。
+用 $p(s)$ 表示唯一满足下述条件的 $p\in I_2$，即 $s=s_p$。特别地，
+\begin{equation}\label{eq:routing-small-root-balls}
+  \abs{\{v:\operatorname{dist}_{P_{p(s)}}(s,v)\le T\}}\le r/2
+  \qquad(s\in S).
+\end{equation}
+
+\paragraph{禁用集各不相同时的增长。}允许删去的边数可能太多，致使从单个根出发的球无法增长。我们先让若干球的并增长，
+同时保留每个根各自对应的图。然后，交替地将根集减半并让球继续增长，直至只剩一个根。
+对非空的 $A\subseteq S$ 和整数 $t\ge 0$，置
+\[
+  B_t(A)=\bigcup_{s\in A}
+  \{v\in V(P_{p(s)}):\operatorname{dist}_{P_{p(s)}}(s,v)\le t\}.
+\]
+这里取的是各个根在相应图中的球的并，每个根所带的禁用集始终保持不变。我们断言，不等式
+\begin{equation}\label{eq:routing-union-growth}
+  \abs{B_{t+1}(A)}
+  \ge\left(1+\frac{h}{2r}\right)\abs{B_t(A)}
+\end{equation}
+在下述条件下成立。
+\begin{equation}\label{eq:routing-growth-threshold}
+  0<\abs{B_t(A)}\le r/2,
+  \qquad \abs F\le h\abs{B_t(A)}/4.
+\end{equation}
+
+为证此断言，令 $B=B_t(A)$。对每个 $v\in B$，指定一个根 $s(v)\in A$，
+使得从该根出发到达 $v$ 所需的步数至多为 $t$，这里使用的图是 $P_{p(s(v))}$。考虑边 $vw$，
+它是 $B$ 的一条边界边，且 $v\in B$、$w\notin B$。
+只要 $vw\notin F$ 且 $w\notin W_{p(s(v))}$，这条边就能将从所指定的根出发的路延长一步。
+此时 $w\in B_{t+1}(A)\setminus B$。因为 $P$ 是简单图，
+至多有 $\abs{W_{p(s(v))}}\le h/4$ 条关联于 $v$ 的边界边不满足后一条件。因此，
+由割扩张性和式~\eqref{eq:routing-growth-threshold}，余下可用的边界边数至少为
+\[
+  h\abs B-(h/4)\abs B-\abs F\ge(h/2)\abs B
+\]
+每个新顶点至多接收 $r$ 条这样的边。所以能到达至少 $h\abs B/(2r)$ 个新顶点，
+这就证明了式~\eqref{eq:routing-union-growth}。
+
+由此得到，对每个整数 $t\ge 0$，都有
+\begin{equation}\label{eq:routing-growth-block}
+  \abs{B_t(A)}\ge 1\ \text{ 且 }\quad
+  \abs F\le h\abs{B_t(A)}/4
+  \quad\Longrightarrow\quad
+  \abs{B_{t+g}(A)}>r/2.
+\end{equation}
+事实上，如果起始时球的并的大小已经超过 $r/2$，则由单调性立即得到结论。否则，若球的并的大小仍然至多为 $r/2$，
+这里指的是再走 $g$ 步以后的大小，那么所有中间步骤中球的并的大小都至多为 $r/2$，同时由单调性可知，
+关于所删边数的条件始终成立。于是可以应用式~\eqref{eq:routing-union-growth}，连续应用 $g$ 步。
+在简单图 $P$ 中考虑一侧为单点的割，得到 $0<h\le r-1<r$，
+再用初等不等式 $\log(1+h/(2r))\ge h/(4r)$ 就有
+\[
+  \abs{B_{t+g}(A)}
+  \ge \left(1+\frac{h}{2r}\right)^g\abs{B_t(A)}
+  \ge 2^{gh/(4r)}
+  \ge (2r)^2>r/2,
+\]
+矛盾。这也核实了在 $g$ 的定义中取上整后所需的增长时间。
+
+\paragraph{将根数减半后重新开始。}起初 $B_0(S)=S$。
+由式~\eqref{eq:routing-obstruction-budgets}、式~\eqref{eq:routing-pair-count} 和式~\eqref{eq:routing-condition}，
+\[
+  \abs F\le 2\ell^2\abs I
+  \le 8k\ell^2\abs S\le h\abs S/4.
+\]
+利用式~\eqref{eq:routing-growth-block} 所给的一轮增长可得 $\abs{B_g(S)}>r/2$。
+
+假设现在非空根集 $A$ 满足 $\abs{B_t(A)}>r/2$ 且 $\abs A\ge 2$。
+将 $A$ 划分成两个非空集合，大小相差至多一。这两个集合各自对应的半径为 $t$ 的球的并合起来覆盖 $B_t(A)$，
+所以其中一个集合，记为 $A'$，满足
+\[
+  \abs{A'}\le\ceil{\abs A/2},\qquad
+  \abs{B_t(A')}>r/4.
+\]
+原来的匹配有一个与保留下来的根数无关的界。
+由式~\eqref{eq:routing-obstruction-budgets}、式~\eqref{eq:routing-endpoint-count} 和式~\eqref{eq:routing-condition}，
+\begin{equation}\label{eq:routing-restart-budget}
+  \abs F\le 2\ell^2\abs I
+  \le \ell^2kr\le hr/64
+  < h\abs{B_t(A')}/4.
+\end{equation}
+因此再作一轮增长，得到 $\abs{B_{t+g}(A')}>r/2$。
+
+从 $A=S$、半径为 $g$ 的情形出发，反复作这一操作，直至只剩一个根。在作了 $j$ 次减半操作后，
+根数至多为 $\ceil{\abs S/2^j}$，这是每次减半都向上取整后用归纳法得到的。
+因此至多需要 $\ceil{\log\abs S}$ 次减半操作，其中当 $\abs S=1$ 时所需次数为零。终止时，
+唯一余下的根所对应的球的大小大于 $r/2$，其半径为整数，且至多为
+\[
+  g\bigl(1+\ceil{\log\abs S}\bigr)
+  \le g\bigl(1+\ceil{\log r}\bigr)=T.
+\]
+这与式~\eqref{eq:routing-small-root-balls} 及以该根为中心的球的单调性矛盾。
+
+因此，不存在使匹配条件失效的集合 $I$。应用\Cref{thm:aharoni-haxell}就得到两两不交的超图代表，
+它们所对应的路就证明了引理。
+\end{proof}
+
+为便于后面的估计，我们还由半径的精确取值得到下述有用的一致界。
+\begin{equation}\label{eq:routing-length-bound}
+  \ell\le 108(r/h)(\log r)^2
+  =O\bigl((r/h)(\log r)^2\bigr).
+\end{equation}
+事实上，由 $h<r$ 和 $r\ge 2$ 可得 $g\le 9(r/h)\log(2r)$、$\log(2r)\le 2\log r$ 以及 $1+\ceil{\log r}\le 3\log r$。

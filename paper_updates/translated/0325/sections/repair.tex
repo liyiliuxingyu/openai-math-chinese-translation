@@ -1,0 +1,635 @@
+\section{局部投影算子与精确的谱修正}
+\label{sec:exact-repair}
+
+边界补全给出一个简单正则图，其非常数谱到目标区间的距离不超过 $e/20$。我们通过换边消除这一误差。换边之所以有效，
+依靠两项估计。每个顶点在两端谱边缘附近的谱质量都小，且在大多数边上，主体预解算子具有指定的 $2$ 行 $2$ 列矩阵块。
+我们先导出这些估计，再证明一个仅使用这两个性质与谱范围限制的修正定理。
+
+本节始终置
+\[
+ q=d-1,\qquad s=2\sqrt q,\qquad a=10^{-4},\qquad
+ e=n^{-2/3+a}.
+\]
+一切原先定义在 $\mathbf 1^\perp$ 上的算子在 $\operatorname{span}\{\mathbf 1\}$ 上均作零延拓。
+取 $v_2,\ldots,v_n$ 为 $\mathbf 1^\perp$ 的一组标准正交基，
+由邻接矩阵 $A_G$ 的特征向量组成。记
+\[
+ A_Gv_i=\lambda_i v_i,\qquad x_i^\sigma=s-\sigma\lambda_i
+ \quad (\sigma\in\{+1,-1\}).
+\]
+配对构造给出的图满足 $x_i^\sigma>-e/20$。
+
+\subsection{局部谱估计的提取}
+
+我们利用参考矩阵的不同性质来提取两项局部估计。对于谱质量界，对角元关于 $h$ 的导数有界，
+因而相应的预解算子之差为 $\sqrt w$ 量级，这是因为 $z(h)-s$ 关于 $h_c-h$ 是二次量级的，
+其中 $h_c=q^{-1/2}$。再由差商得预解算子的平方以 $O(w^{-1/2})$ 为界，
+从而谱余量至多为 $w$ 的部分所带的质量以 $O(w^{3/2})$ 为界。对于典型边上的矩阵块，
+我们则将利用在分离停止点处所保留的路径信息。
+
+\begin{lemma}[由对角元比较得到的投影算子估计]
+\label{lem:repair-projector}
+假设 $x_i^\sigma>-e/20$ 对所有非常数指标 $i$ 及两种符号成立。
+假设最终的预解算子 $R_\sigma(z)=(z-\sigma A_G)^{-1}|_{\mathbf 1^\perp}$ 在主参数点 $z=z(h)$ 处满足矩阵元比较式
+\[
+ \max_p\left|
+ R_\sigma(z(h))_{pp}-m_h\widehat P_{\mathrm{fin},pp}^\sigma(h)
+ \right|\le C B_B,
+ \qquad B_B=o(\sqrt e).
+\]
+再假设同一个固定下来的参考矩阵在整个主参数范围内都有定义，并满足
+\[
+ \sup_{h,p}\left|
+ \frac{d}{dh}\bigl(m_h\widehat P_{\mathrm{fin},pp}^\sigma(h)\bigr)
+ \right|\le C.
+\]
+假设主参数网格如上述构造中那样具有有界的几何间距。那么，关于 $p$ 和 $\sigma$ 一致地有
+\begin{equation}
+ \sum_{i:\,x_i^\sigma\le w}|v_i(p)|^2\le Cw^{3/2}
+ \qquad (2e\le w\le c_d).
+ \label{eq:original-61}
+\end{equation}
+增大常数，便可使同一断言在有界谱范围内对所有更大的 $w$ 均成立。
+\end{lemma}
+
+\begin{proof}
+将各主参数对应的间隙递增排列为 $t_0<t_1<\cdots<t_N$，
+其中 $1<r_{\min}\le t_{j+1}/t_j\le r_{\max}$，
+这里 $r_{\min},r_{\max}$ 为固定常数。最近的间隙小于 $e/20$，最大的间隙则有一个正常数下界。
+对 $2e\le w\le c_d$，取最小的 $j$ 使得 $t_j\ge w$，
+置 $w_-=t_j$、$w_p=t_{j+1}$。把 $c_d$ 取得充分小，使上述后继项总是存在。
+于是 $w\le w_-<w_p\le r_{\max}^2w$ 且 $w_p-w_-\ge(r_{\min}-1)w$。特别地，
+两个预解算子都是正定的。在每个特征空间上，有
+\[
+ \frac{1}{(x_i^\sigma+w_p)^2}
+ \le
+ \frac{(x_i^\sigma+w_-)^{-1}-(x_i^\sigma+w_p)^{-1}}
+ {w_p-w_-}.
+\]
+由恒等式 $z(h)-s=(1-\sqrt q\,h)^2/h$，对相应的主参数有 $|h-h_-|=O(\sqrt w)$。
+因此由对角比较及其中的导数界得到
+\begin{equation}
+ \bigl[R_\sigma(s+w_p)^2\bigr]_{pp}
+ \le
+ \frac{[R_\sigma(s+w_-)-R_\sigma(s+w_p)]_{pp}}{w_p-w_-}
+ \le \frac{C}{\sqrt w}.
+ \label{eq:original-62}
+\end{equation}
+这里矩阵元误差的贡献一致地为 $O(B_B/w)=o(w^{-1/2})$，因为 $w\ge2e$。
+若 $x_i^\sigma\le w$，则正分母 $x_i^\sigma+w_p$ 至多为 $Cw$。
+上式乘以 $Cw^2$ 即得式~\eqref{eq:original-61}。若 $w$ 不小于 $c_d$，
+由 $\sum_i|v_i(p)|^2\le1$ 适当增大常数即得。
+\end{proof}
+
+\subsubsection*{核验参考矩阵的导数}
+为应用引理~\ref{lem:repair-projector}，
+需要在每个主参数处对同一参考矩阵给出导数界。令 $S_0$ 为分离停止点处的边界，令 $l_0=|S_0|$。
+将此后添加的整个匹配固定下来，不随 $h$ 变化。在 $S_0$ 的对比子空间上，设 $P_f$ 是这一匹配给出的对合，并置
+\[
+ H_{f0}=-\sigma hP_f,\qquad
+ H_f=H_{f0}(I+\widehat D_0H_{f0})^{-1}.
+\]
+由引理~\ref{lem:boundary-smooth-reference} 及其后的精确参考矩阵构造，
+特别是式~\eqref{eq:original-40}--\eqref{eq:original-43}，在主参数范围内一致地有
+\[
+ \|\widehat D_0\|\le C/R_0,\qquad
+ \|\widehat D_0\Pi e_t\|+
+ \|\partial_h\widehat D_0\Pi e_t\|\le n^{-c},
+ \qquad \|\partial_h\widehat D_0\|\le C(1+L)^4
+\]
+其中 $c>0$ 为某个固定常数，这里已减小 $c$ 以吸收对数因子。为证最后一个界，
+对定义 $\widehat P_0$ 的停止点处的有限和逐项求导，保持系数 $Q_j$ 及渐消权函数不变。
+由式~\eqref{eq:original-7}，其第 $j$ 项的导数的范数至多为 $Cj(1+j)^2/h$。
+主参数区间与零保持正距离，因此对 $j<L$ 求和得到 $C(1+L)^4$。经 $V_0$ 压缩不会增大这一范数。
+故 $H_f$ 有界，且 $H_f'$ 的范数至多为多对数量级。此外，
+\[
+ (H_f-H_{f0})\Pi e_t
+ =-H_{f0}(I+\widehat D_0H_{f0})^{-1}
+       \widehat D_0H_{f0}\Pi e_t
+\]
+的范数及其导数的范数均按幂次变小，因为 $H_{f0}\Pi e_t$ 可写成 $t$ 的配偶的中心化坐标乘以一个有界系数。
+
+对全局顶点 $p$，将停止时的行写成 $p_{p,0}=c_p\Pi e_{t(p)}+\tau_p$，允许第一项不存在。
+式~\eqref{eq:original-41} 表明 $\tau_p$ 和 $\tau_p'$ 的范数都按幂次变小。
+还有 $|c_p|+|c_p'|\le C$。事实上，$c_p=(\sigma h)^r$，这里 $r$ 为路径长度，
+而 $\sup_{r\ge0}rh^{r-1}$ 在固定的主参数范围内有界。固定下来的参考矩阵中，
+对角修正项为 $-p_{p,0}^TH_fp_{p,0}$。含有尾项的各项都有有界的导数，事实上其导数按幂次变小。对于剩余项，
+理想对合没有不动点，故
+\[
+ (\Pi e_t)^TH_{f0}\Pi e_t=\frac{\sigma h}{l_0}.
+\]
+将 $H_{f0}$ 换成 $H_f$ 的影响由前面的坐标估计控制，包括对导数的影响。最后，由返回路径估计及虚拟路径估计可知，
+停止时的对角元及其导数都有界。由于 $m_h$ 和 $m_h'$ 有界，
+引理~\ref{lem:repair-projector} 关于导数的假设便得到了验证。最终矩阵元比较的误差为 $O(B_B)$，
+而所选指数给出
+\[
+ B_B=\frac{n^{.40a}}{\sqrt{l_2}}
+     \asymp n^{-1/3+.325a+(g+r)/2}=o(\sqrt e).
+\]
+
+\subsubsection*{主体预解算子及其典型边上的矩阵块}
+置
+\[
+ t_*=100a,\qquad b_*=10a,\qquad
+ W_b=n^{-2/3+t_*},\qquad M=\lceil n^{1/3+b_*}\rceil.
+\]
+对于截断值 $w_B^\sigma\in[W_b,2W_b]$，
+若它避开带符号谱余量的集合 $\{x_i^\sigma:2\le i\le n\}$，则定义
+\[
+ E_0^\sigma=\operatorname{span}\{v_i:x_i^\sigma<w_B^\sigma\},
+ \qquad
+ R_B^\sigma=\sum_{x_i^\sigma\ge w_B^\sigma}
+            \frac{v_iv_i^T}{x_i^\sigma}.
+\]
+所得倒数算子在其主体子空间上正定，在互补的近边缘子空间上为零。用于比较的矩阵块为
+\[
+ h_c=q^{-1/2},\qquad m_c=\frac{h_c}{1-h_c^2},\qquad
+ P_{\mathrm{tree}}^\sigma
+ =m_c\begin{pmatrix}1&\sigma h_c\\
+\sigma h_c&1\end{pmatrix}.
+\]
+
+\begin{lemma}[主体估计与典型边]
+\label{lem:repair-bulk}
+由投影算子估计式~\eqref{eq:original-61} 可以推出
+\begin{equation}
+ \sup_p\bigl[(R_B^\sigma)^2\bigr]_{pp}
+ \le \frac{C}{\sqrt{W_b}}.
+ \label{eq:original-63}
+\end{equation}
+若 $w_p\asymp W_b$ 是一个主参数间隙，
+则 $R_B^\sigma-R_\sigma(s+w_p)$ 的每个矩阵元都是 $O(\sqrt{W_b})$。
+
+为得到下述关于典型边的断言，还要用到与分离停止点有关的以下具体结论。
+\begin{enumerate}
+ \item 只有 $O(l_0)$ 条属于 $G$ 的边是在停止后添加的，
+这里 $l_0\asymp n^{2/3+.15a}$。在停止时，
+至多有 $n^{.08+o(1)}$ 个顶点存在长度至多为 $r_n=\lfloor .08\log_q n\rfloor+2$ 的非空实际不回溯返回路径。
+\item 固定端点之间，
+任一长度 $k<L$ 的实际不回溯路径数均以常数为界。
+停止时的参考矩阵是这些路径以 $\varphi(k/L)(\sigma h)^k$ 为系数的加权和，
+允许相差一个各矩阵元均为 $o(n^{-.04})$ 的矩阵。渐消权函数有界，在 $k\le r_n$ 时为一，
+并且 $h\le h_c$。
+\item 最终参考矩阵的形式为 $\widehat P_{\mathrm{fin}}=\widehat P_0-
+ \widehat P_0V_0H_fV_0^T\widehat P_0$，
+其中 $V_0$ 是从一个 $(l_0-1)$ 维空间出发的等距映射，$\|H_f\|\le C$ 且 $\|\widehat P_0\|\le C(1+L)^3$。
+在用来比较的主参数点处，最终预解算子的矩阵元误差为 $O(B_B)=o(n^{-.04})$，
+这里的比较对象是 $m_h\widehat P_{\mathrm{fin}}$。
+\end{enumerate}
+ 关于返回路径计数、重数及虚拟路径的断言是引理~\ref{lemma:structure} 和引理~\ref{lemma:path-majorants} 的推论。
+范数界来自引理~\ref{lemma:pencil-coefficients}，
+参考矩阵的表示及最终误差由第~\ref{sec:boundary-completion} 节和命题~\ref{prop:boundary-completion} 给出。
+所有输入条件对下文使用的各个主参数点一致成立。对如上选取的每一对截断值，除了比例为 $O(n^{-.1})$ 的有向边以外，
+对其余有向边 $(p,p')$ 和两个符号，$R_B^\sigma$ 的端点块与比较块的差均不超过 $n^{-.024}$，
+这里比较块为 $P_{\mathrm{tree}}^\sigma$。估计关于截断值是一致的，但例外集可以依赖于截断值。
+\end{lemma}
+
+\begin{proof}
+将主体谱余量按二进区间 $[2^jW_b,2^{j+1}W_b)$ 划分。
+各个区间对 $[(R_B^\sigma)^2]_{pp}$ 的贡献至多为 $C(2^jW_b)^{-1/2}$，
+这是由式~\eqref{eq:original-61} 得到的。将这些贡献相加，再加上以正常数为下界的谱余量所给出的有界贡献，
+即证式~\eqref{eq:original-63}。
+
+在排除的子空间上，$R_\sigma(s+w_p)$ 的对角质量至多为 $CW_b^{3/2}/W_b=C\sqrt{W_b}$，
+因为 $x_i^\sigma>-e/20$ 且 $W_b\gg e$。在纳入的子空间上，倒数权重的正差满足
+\[
+ \frac1{x_i^\sigma}-\frac1{x_i^\sigma+w_p}
+ \le \frac{CW_b}{(x_i^\sigma)^2}.
+\]
+其对角质量为 $O(\sqrt{W_b})$，这由式~\eqref{eq:original-63} 得出。
+对这两个正算子分别应用 Cauchy--Schwarz 不等式，即得矩阵元比较。
+
+对于典型边的断言，在分离停止点之后添加的边仅造成 $O(l_0)$ 个例外。
+置 $r_n=\lfloor .08\log_q n\rfloor+2=.08\log_q n+O(1)$。在停止时，
+由一次返回的全局图式估计，只有 $n^{.08+o(1)}$ 个顶点存在长度至多为 $r_n$ 的非空不回溯返回路径。
+对两个端点都不在此集中的一条旧边，在短路径范围 $1\le k\le r_n-1$ 内，该边本身就是其端点间唯一的不回溯路径。
+若有另一条路径，将它与这条直接相连的边合成闭路，去掉末端可能出现的反向折返后，
+便得到长度至多为 $k+1\le r_n$ 的非空端点返回路径。对角位置上的短路径项为恒等项。
+其余加权实际路径的长度从 $r_n$ 开始，由固定端点时重数有界，它们的贡献至多为
+\[
+ C\sum_{k=r_n}^{L-1}q^{-k/2}
+ \le C_dq^{-r_n/2}=n^{-.04+o(1)}.
+\]
+虚拟项与投影项更小。故停止时的参考矩阵具有如下归一化端点块
+\[
+ \begin{pmatrix}1&\sigma h\\
+\sigma h&1\end{pmatrix}
+ +O(n^{-.04+o(1)}).
+\]
+
+固定匹配下的修正为 $-p_{p,0}^TH_fp_{p',0}$，其中 $\|H_f\|\le C$。
+由式~\eqref{eq:original-7} 的系数界得到
+\[
+ \sum_p\|p_{p,0}\|^2
+ \le l_0\|\widehat P_0\|^2
+ \le Cl_0(1+L)^6.
+\]
+因此，除了占比至多为 $n^{-.2}$ 的顶点以外，其余各行的范数平方至多为 $n^{-.03}$。
+取两个符号在各自比较点处的例外集之并。由于度数固定，例外顶点只造成同一量级的例外边，
+而此时固定匹配下的修正为 $O(n^{-.03})$。最后，$h-h_c=O(\sqrt{W_b})$，
+最终矩阵元误差为 $O(B_B)$，主体部分的矩阵元比较所付代价为 $O(\sqrt{W_b})$。
+这些误差都小于 $n^{-.024}$。刚才计数得到的所有例外比例均为 $O(n^{-.1})$，断言得证。
+\end{proof}
+
+\subsection{一个确定性的精确修正定理}
+
+\begin{theorem}[用同时换边作精确修正]
+\label{thm:exact-repair}
+固定整数 $d\ge3$ 和常数 $C_0\ge1$。置
+\[
+ \begin{gathered}
+ q=d-1,\qquad s=2\sqrt q,\qquad a=10^{-4},\\
+ e=n^{-2/3+a},\qquad W_b=n^{-2/3+100a},\qquad
+ M=\lceil n^{1/3+10a}\rceil.
+ \end{gathered}
+\]
+存在常数 $n_0,k$，它们仅依赖于 $d,C_0$，并且存在一个确定性算法，在 $n\ge n_0$ 时具有如下性质。
+
+设 $G$ 是一个简单 $d$-正则图，有 $n$ 个顶点。
+令 $v_2,\ldots,v_n$ 为 $A_G$ 在 $\mathbf1^\perp$ 上的一组标准正交特征基，
+对应特征值为 $\lambda_i$，并令 $x_i^\sigma=s-\sigma\lambda_i$，
+其中 $\sigma\in\{+1,-1\}$。假设下列三个性质成立。
+\begin{enumerate}
+ \item \emph{谱范围限制。}对每个 $i=2,\ldots,n$ 及两种符号，
+有 $x_i^\sigma>-e/20$。
+\item \emph{局部谱质量。}对每个顶点 $p$、两种符号及每个 $w\in[2e,2d]$，
+有
+\[
+ \sum_{\substack{2\le i\le n\\x_i^\sigma\le w}}|v_i(p)|^2
+ \le C_0w^{3/2}.
+\]
+ \item \emph{典型边上的矩阵块。}对每一对 $w_B^\sigma\in[W_b,2W_b]\setminus\{x_i^\sigma:2\le i\le n\}$，
+定义
+\[
+ R_B^\sigma=\sum_{\substack{2\le i\le n\\x_i^\sigma\ge w_B^\sigma}}
+                 \frac{v_iv_i^T}{x_i^\sigma}.
+\]
+除至多占 $C_0n^{-.1}$ 的例外以外，全部 $dn$ 条有向边 $(p,p')$对两种符号均满足以下界
+\[
+ \left\|
+ \begin{pmatrix}(R_B^\sigma)_{pp}&(R_B^\sigma)_{pp'}\\
+                 (R_B^\sigma)_{p'p}&(R_B^\sigma)_{p'p'}\end{pmatrix}
+ -\frac1{d-2}\begin{pmatrix}\sqrt q&\sigma\\\sigma&\sqrt q\end{pmatrix}
+ \right\|_{\max}\le n^{-.024}.
+\]
+这里 $\|\cdot\|_{\max}$ 表示矩阵元绝对值的最大值。例外边集可以依赖于所选的一对截断值。
+\end{enumerate}
+ 给定 $G$ 的邻接表，算法能找到 $M$ 次顶点互不相交的换边，每次删去两条边并插入两条边。
+算法经过 $O_{d,C_0}(n^k)$ 次比特运算，在同一顶点集上输出一个简单 $d$-正则图 $G'$ 的邻接表，使得
+\[
+ -2\sqrt{d-1}<\lambda_i(G')<2\sqrt{d-1}
+ \qquad (2\le i\le n).
+\]
+特别地，$G'$ 连通且非二部。
+\end{theorem}
+
+\begin{proof}
+对每种符号固定一个允许的主体截断值。我们将使边对的分布有所偏向，使相应的换边在期望意义下能改善两端谱边缘附近的谱。
+利用二阶矩控制因只使用 $M$ 次换边以及消去主体部分而产生的误差。最后，在一个多项式规模的有限样本空间中实现这些抽样，
+并精确检验每个候选者。
+
+\par\smallskip\noindent\textit{第 1 步，
+将正定性归结到近边缘子空间上。}\quad 一次抽样取出两条有向边 $g=(u,v)$ 和 $j=(x,y)$，它们属于 $G$。
+记 $U_{g,j}=[e_u-e_x,e_v-e_y]$，
+将 $\{u,v\},\{x,y\}$ 换成 $\{u,y\},\{x,v\}$。
+当四个端点各异且两条新插入的边都不在 $G$ 中时，这次换边合法。图~\ref{fig:switch} 给出了这一操作的示意图。
+保持度数的换边是正则图抽样中的经典方法~\cite{MW1990}。
+用换边作局部 Green 函数比较的论证见~\cite[第~7 和~11 节]{BHY2019} 和~\cite[第~3 和~5 节]{HY2024}。
+这里选择分布的目的是同时改善两个带符号的近边缘二次型。对一组 $M$ 次顶点互不相交的合法换边，将其各列拼接成 $U$。
+带符号精度矩阵的变化为
+\[
+ sI-\sigma A_{G'}=sI-\sigma A_G+UC_\sigma U^T,
+\]
+其中
+\[
+ C_\sigma=\operatorname{blockdiag}(\sigma F,\ldots,\sigma F),
+ \qquad F=\begin{pmatrix}0&1\\1&0\end{pmatrix}.
+\]
+矩阵 $U$ 的各列都属于 $\mathbf 1^\perp$。
+\input{figures/switch}
+
+对固定的截断值，置 $E_0^\sigma=\operatorname{span}\{v_i:x_i^\sigma<w_B^\sigma\}$，
+用 $U_E$ 表示 $U$ 在这个子空间中的坐标。定义
+\begin{equation}
+ S_B=C_\sigma^{-1}+U^TR_B^\sigma U.
+ \label{eq:original-64}
+\end{equation}
+一次抽样中的两条原边分别对 $U^TR_B^\sigma U$ 贡献一个端点块。将这两个端点块换成相应的树上的矩阵块，
+并将跨边矩阵元置零，便得到理想的 $2$ 行 $2$ 列矩阵块
+\[
+ \sigma F+2P_{\mathrm{tree}}^\sigma
+ =\frac1{d-2}
+   \begin{pmatrix}s&\sigma d\\
+\sigma d&s\end{pmatrix}.
+\]
+它的行列式为 $-1$，两个特征值一正一负，逆矩阵为
+\begin{equation}
+ K_\sigma=
+ \frac{d}{d-2}\begin{pmatrix}-s/d&\sigma\\
+\sigma&-s/d\end{pmatrix}.
+ \label{eq:original-65}
+\end{equation}
+若 $S_B$ 在范数下充分接近由这些理想块组成的块对角矩阵，则其惯性与 $C_\sigma^{-1}$ 相同。
+为说明即使原来的某些近边缘谱余量为负，这一点也已经足够，
+设 $D_B=\operatorname{diag}_{(E_0^\sigma)^\perp}(x_i^\sigma)>0$ 为 $\mathbf1^\perp$ 内原来的主体精度矩阵，
+并令 $U_B$ 为 $U$ 的主体坐标。由矩阵
+\[
+ \begin{pmatrix}D_B&U_B\\
+U_B^T&-C_\sigma^{-1}\end{pmatrix}
+\]
+的两个 Schur 补可得
+\[
+ \operatorname{In}(D_B)+\operatorname{In}(-S_B)
+ =\operatorname{In}(-C_\sigma^{-1})
+   +\operatorname{In}(D_B+U_BC_\sigma U_B^T),
+\]
+其中 $\operatorname{In}$ 依次记录正、负、零特征值的个数。相同的中间惯性项相消，
+证明更新后的主体精度矩阵 $D_B+U_BC_\sigma U_B^T$ 正定。消去这个主体部分，
+余下的精确的近边缘 Schur 补为
+\begin{equation}
+ \operatorname{diag}_{E_0^\sigma}(x_i^\sigma)
+       +U_ES_B^{-1}U_E^T.
+ \label{eq:original-66}
+\end{equation}
+这是原来正定的主体部分上的 Woodbury 恒等式~\cite{HS1981}，它不要求原来的近边缘块正定。
+
+\par\smallskip\noindent\textit{第 2 步，
+使近边缘谱产生正的均值偏移。}\quad 逆矩阵 $K_\sigma$ 见式~\eqref{eq:original-65}，
+它决定了消去主体部分后一次换边的理想贡献。用 $U_{E,g,j}$ 表示 $U_{g,j}$ 的两列的近边缘坐标，并置
+\[
+ H^\sigma=U_{E,g,j}K_\sigma U_{E,g,j}^T.
+\]
+因此，将 $S_B^{-1}$（见式~\eqref{eq:original-66}）换成以 $K_\sigma$ 为块的块对角矩阵，
+就将近边缘修正项换成了 $\sum_{r=1}^M H_r^\sigma$。由于 $K_\sigma$ 是不定的，
+我们必须通过选择边对的分布来控制这个和。
+
+先设 $\nu_0$ 为独立均匀选取的两条有向边的分布。对 $g=(u,v)$ 和非常数指标 $i$，记
+\[
+ z_i(g)=(v_i(u),v_i(v))^T,\qquad
+ M_i=\begin{pmatrix}1&\lambda_i/d\\
+\lambda_i/d&1\end{pmatrix}.
+\]
+由正则性和正交性得到
+\[
+ \mathbb E_{\nu_0}z_i(g)=0,\qquad
+ \mathbb E_{\nu_0}[z_i(g)z_k(g)^T]=\frac{\delta_{ik}}n M_i.
+\]
+对于 $E_0^\sigma$ 中的指标，单次换边修正项的矩阵元为
+\[
+ H_{ik}^\sigma=(z_i(g)-z_i(j))^TK_\sigma(z_k(g)-z_k(j)).
+\]
+在均匀分布下其均值为
+\[
+ \mathbb E_{\nu_0}H_{ik}^\sigma
+ =\frac{2\delta_{ik}}n\operatorname{Tr}(K_\sigma M_i)
+ =-\frac{4\delta_{ik}x_i^\sigma}{(d-2)n}.
+\]
+因此，均匀分布下的均值修正只会将每个原来的谱余量乘以 $1-4M/((d-2)n)>0$，无法将负的谱余量变为正值。所以，
+对最靠近两个阈值中任一个的模态，我们让两条边之间的相关性有所偏向。
+
+选取截断值 $t_T^\tau\in[2e,3e]$，使之避开带符号谱余量的集合 $\{x_i^\tau:2\le i\le n\}$，并置
+\[
+ T_\tau=\{i:x_i^\tau<t_T^\tau\},\qquad
+ J_T\asymp n^{3a/2+a/10}.
+\]
+定义倾斜分布 $\nu$，方法是将 $\nu_0$ 的各概率乘以
+\begin{equation}
+ 1+\frac1{B_*}\left[-\frac{2n}{J_T}
+       \sum_{\tau=\pm1}\sum_{i\in T_\tau}
+       z_i(g)^TK_\tau z_i(j)\right],
+ \label{eq:original-67}
+\end{equation}
+其中 $B_*>0$ 是一个充分大的固定常数。这是一个正的概率密度。事实上，
+由式~\eqref{eq:original-61} 和 Cauchy--Schwarz 不等式，方括号内的量的绝对值至多为
+\[
+ C\frac{n e^{3/2}}{J_T}=O(n^{-a/10})=o(1).
+\]
+每个非常数特征向量在一条均匀选取的有向边的任一端点上的均值都是零。因此，即使固定任一条边，
+方括号内的量在 $\nu_0$ 下的均值仍为零。所以密度已归一化，且在 $\nu$ 下两条边的边缘分布仍然均匀。
+
+在这一倾斜分布下展开可得
+\begin{equation}
+ \mathbb E_\nu H_{ik}^\sigma
+ =\delta_{ik}\left[
+ -\frac{4x_i^\sigma}{(d-2)n}
+ +\frac4{B_*J_Tn}
+   \sum_{\tau:\,i\in T_\tau}
+      \operatorname{Tr}(K_\sigma M_iK_\tau M_i)
+ \right].
+ \label{eq:original-68}
+\end{equation}
+第一项即上面算出的均匀分布下的均值。在倾斜所致的修正中，只有 $H_{ik}^\sigma$ 的展开式中的两个跨边项保留下来。
+这两项中的每一项都迫使两个近边缘指标与倾斜所用的指标相同，且各自的贡献都是同一个迹除以 $n^2$。
+它们的负号与式~\eqref{eq:original-67} 中的负号相消，得到上式中的因子 $4/(B_*J_Tn)$。
+
+对于 $\sigma$ 所对应的近边缘模态，和中只能出现 $T_\sigma$，因为两个带符号谱余量之和为 $2s$，
+且 $2W_b+3e=o(1)$。在这些模态上，$M_i$ 一致正定，因为 $s<d$，并且
+\[
+ \operatorname{Tr}(K_\sigma M_iK_\sigma M_i)
+ =\|M_i^{1/2}K_\sigma M_i^{1/2}\|_{\mathrm F}^2\ge c_d.
+\]
+正的偏移量满足 $M/(J_Tn)\asymp n^{-2/3+8.4a}\gg e$。
+这足以抵消低至 $-e/20$ 的负谱余量，此种余量可能出现在 $T_\sigma$ 上。在 $T_\sigma$ 之外，
+谱余量至少为 $2e$，乘以 $1-4M/((d-2)n)=1-o(1)$ 仍会保留它的一个固定比例。因此，
+同一个分布同时改善了两个带符号二次型，即
+\begin{equation}
+ \operatorname{diag}(x_i^\sigma)+M\mathbb E_\nu H^\sigma\succeq ceI
+ \quad\text{作用空间为 }E_0^\sigma.
+ \label{eq:original-69}
+\end{equation}
+
+\par\smallskip\noindent\textit{第 3 步，
+将抽样限制在典型边上。}\quad 对第 1 步固定的主体截断值，只保留端点块在两个符号下都具有所需精度的有向边。
+下文的数值实现将纳入所有达到已证明的 $n^{-.024}$ 精度的边，并且只纳入达到 $Cn^{-.02}$ 精度的边。
+对 $\nu$ 取条件分布，条件为抽到的两条边都在这个集合中。被去掉的概率为 $O(n^{-.1})$。对所得分布作近似，
+使总变差距离至多为 $n^{-C}$，其中 $C$ 是充分大的固定常数，且每个点的概率仍以 $C_d/(dn)^2$ 为界。
+
+对任意一次抽样，在尺度 $2W_b$ 上的投影算子估计给出
+\[
+ \|U_{E,g,j}\|_{\mathrm F}^2\le CW_b^{3/2},\qquad
+ \|H^\sigma\|_{\mathrm F}\le CW_b^{3/2}.
+\]
+因此，施加限制并近似概率使式~\eqref{eq:original-69} 左端改变的幅度至多为
+\[
+ CM(n^{-.1}+n^{-C})W_b^{3/2}=o(e).
+\]
+用 $\mu$ 表示近似分布，其中计入了第~7 步的概率取整。它与 $\nu$ 不同，不必具有精确均匀的边缘分布。余下的估计用到的是密度的逐点界。
+
+\par\smallskip\noindent\textit{第 4 步，控制波动与碰撞。}\quad 抽样 $M$ 次，
+每次的分布都是 $\mu$，只要求各次抽样两两独立。主体逆矩阵的误差将由 $U_E$ 及其转置从两侧相乘，因此，
+有了界 $\|U_EU_E^T\|=O(M/n)$，为使近边缘二次型中的误差为小阶量，
+主体部分所需的误差尺度是 $o(en/M)$，相应的近边缘误差为 $o(e)$。我们将证明，以 $1-o(1)$ 的概率，
+下列各式对两个符号同时成立
+\begin{equation}
+ \begin{split}
+ &\left\|\sum_{r=1}^M H_r^\sigma-M\mathbb E_\mu H^\sigma\right\|=o(e),\\
+ &\|U_EU_E^T\|\le CM/n,\\
+ &\left\|S_B-\operatorname{blockdiag}
+          (\sigma F+2P_{\mathrm{tree}}^\sigma)\right\|=o(en/M).
+ \end{split}
+ \label{eq:original-70}
+\end{equation}
+这里及下文中，上式的块对角记号表示共有 $M$ 个块。下面给出全部三个二阶矩估计。
+
+两两独立性使中心化的和的 Frobenius 范数的平方中的交叉项在取期望后消失。因此
+\[
+ \mathbb E\left\|\sum_{r=1}^M
+ (H_r^\sigma-\mathbb E_\mu H_r^\sigma)\right\|_{\mathrm F}^2
+ \le CM W_b^3.
+\]
+对于和 $U_EU_E^T$，同样的估计适用于其中心化后的形式。由密度相对于均匀分布有界，在半正定序下，
+它的均值至多为 $CMI/n$。事实上，对近边缘子空间中任一单位向量，将它在四个端点处的取值的平方取平均，
+并利用均匀有向边的任一端点在顶点上均匀分布即可。由于
+\[
+ \sqrt M\,W_b^{3/2}=n^{-5/6+155a+o(1)}
+       \ll e,\ M/n,
+\]
+由 Markov 不等式即得前两个断言。
+
+为证第三个断言，先保留每次抽样中分别属于两条边的两个端点块。由构造，它们的误差为 $O(n^{-.02})$。形成差向量列之后，
+这仍然只是 $O(n^{-.02})$ 的块对角算子误差。其他矩阵元都涉及来自不同抽样位置的边的端点，
+这也包括同一次抽样中的两个边位置。任取两个这样的边位置，其联合密度相对于两条均匀有向边的分布以常数为界。
+对于同一次抽样内的两个位置，这是 $\mu$ 的逐点界。对于不同抽样中的两个位置，这由两两独立及边缘密度有界得出。因此，
+在每个位置上任意指定一个端点，由式~\eqref{eq:original-63} 得到
+\[
+ \mathbb E\left| (R_B^\sigma)_{pq}\right|^2
+ \le \frac{C}{n^2}\sum_{p,q}|(R_B^\sigma)_{pq}|^2
+ \le \frac{C}{n\sqrt{W_b}}.
+\]
+这样的矩阵元有 $O(M^2)$ 个。从各端点列到其差的映射的算子范数为 $\sqrt2$，因此在相差一个固定因子的意义下，
+总的 Frobenius 范数平方预算至多为 $CM^2/(n\sqrt{W_b})$。其平方根满足
+\[
+ \frac{M}{\sqrt n\,W_b^{1/4}}
+   =n^{b_*-t_*/4+o(1)}=n^{-15a+o(1)}
+   \ll en/M=n^{-9a+o(1)}.
+\]
+这恰好对应于严格不等式 $t_*>8b_*-4a$。另外，$n^{-.02}=o(en/M)$。
+现在用 Markov 不等式就能证明式~\eqref{eq:original-70} 的第三个断言。
+上列各尺度的分离都有固定的幂次余量，所以可以同时要求各个 $o(1)$ 的概率界成立。
+
+同样的密度估计表明，同一次或不同次抽样之间出现端点重合，
+或者拟加入的新边已经存在于 $G$ 中的总概率为 $O_d(M^2/n)=n^{-1/3+20a+o(1)}=o(1)$。事实上，
+每一个特定的重合或相邻事件的概率为 $O_d(1/n)$，而抽样位置对共有 $O(M^2)$ 个。由简单性，每条原边的两端点互异。
+在补事件上，每次换边的四个端点各异，且不同换边之间没有公共顶点。因而这些换边同时合法，既不引入自环也不引入重边，
+并且保持每个顶点的度数。
+
+下列比值汇集了上面用到的各项余量。固定因子和整数取整都不改变其中 $n$ 的幂次。第一个比值增大，
+而在 $a=10^{-4}$ 时，每个误差比值都趋于零。
+\begin{center}
+ \small
+\begin{tabular}{@{}lll@{}} \toprule
+贡献&比较尺度&比值（略去固定因子）\\
+\midrule
+均值偏移 $M/(J_Tn)$&$e$&$n^{7.4a}$\\
+条件化误差 $Mn^{-.1}W_b^{3/2}$&$e$&$n^{-.1+159a}$\\
+近边缘波动 $\sqrt M\,W_b^{3/2}$&$e$&$n^{-1/6+154a}$\\
+主体波动 $M/(\sqrt n\,W_b^{1/4})$&$en/M$&$n^{-6a}$\\
+典型块误差 $n^{-.02}$&$en/M$&$n^{-.02+9a}$\\
+碰撞概率 $M^2/n$&$1$&$n^{-1/3+20a}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+ 由于 $e=o(M/n)$，近边缘波动估计还给出了式~\eqref{eq:original-70} 的第二行。
+这里未使用对不同截断值对都适用的公共例外边集，在取条件分布之前就已经固定了截断值。
+
+\par\smallskip\noindent\textit{第 5 步，
+推出两端谱边缘处的严格正定性。}\quad 对满足以上全部结论的换边集合，
+由逆矩阵扰动恒等式和式~\eqref{eq:original-65} 中逆矩阵有界可得
+\[
+ \left\|S_B^{-1}-\operatorname{blockdiag}(K_\sigma)\right\|
+ =o(en/M).
+\]
+记 $\mathcal K_\sigma=\operatorname{blockdiag}(K_\sigma,\ldots,K_\sigma)$。
+近边缘 Schur 补恰为
+\[
+ \operatorname{diag}(x_i^\sigma)+\sum_{r=1}^M H_r^\sigma
+       +U_E(S_B^{-1}-\mathcal K_\sigma)U_E^T.
+\]
+最后一项的范数为 $o(e)$，这由式~\eqref{eq:original-70} 的第二行得到。
+中心化波动以及从 $\nu$ 改为 $\mu$ 所付的代价各为 $o(e)$。因此，
+式~\eqref{eq:original-69} 给出的正均值下界使此 Schur 补正定。更新后的主体部分已经正定。故对两个符号，
+整个带符号精度矩阵在 $\mathbf 1^\perp$ 上正定。由此证明了至少存在一组换边使所述的严格谱界成立。
+
+\par\smallskip\noindent\textit{第 6 步，
+计算分布的有理近似。}\quad 还需确定性地找到这样一组换边。本段中的所有精度都可以取为 $n^{-C}$，
+其中 $C$ 可为任一充分大的固定常数。使用有理矩阵
+\[
+ A_\perp=A_G-d\mathbf 1\mathbf 1^T/n,
+\]
+它与 $A_G$ 在 $\mathbf 1^\perp$ 上一致，在常数方向上的特征值为零。对每种符号，
+为 $\sigma A_\perp$ 的特征值选取有理截断值，
+使相应的谱余量阈值分别位于 $[W_b,2W_b]$ 和 $[2e,3e]$ 的内部。
+这些截断值与谱之间的间隙可以至少为某个多项式的倒数。为此，先以高得多的精度近似 $s$，放置多于 $2n$ 个有理候选点，
+使其间距与区间宽度除以 $n$ 同阶，并在它们周围取互不相交的小邻域。至多有 $n$ 个邻域可能含有特征值。
+在端点处进行精确的有理数惯性检验，并检验端点处是否有零特征值，即可找出一个不含特征值的邻域。把候选点选在一个固定的内部子区间内，
+就能保证近似 $s$ 的误差不致使相应的谱余量偏出所要求的区间。
+
+此时可在算子范数下近似到 $T_\tau$ 上的投影算子和算子 $R_B^\sigma$，无须分辨内部各特征值的间距。
+在包含 $[-d,d]$ 的固定有理端点区间上，定义一个连续的截断函数，使它在分离间隙外按要求取值零或一，在间隙内作线性插值。
+对于主体倒数，使用非常精确的有理近似值 $\widetilde s$，
+令函数在主体一侧等于 $1/(\widetilde s-t)$，在被排除的一侧等于零，并在不含特征值的间隙内作插值。
+这些函数的 Lipschitz 常数有多项式上界，在有理自变量处取比特长度为多项式量级的有理值。
+倒数近似带有至多为 $C|\widetilde s-s|/W_b^2$ 的附加误差，选定的精度可使该误差小到足以忽略。
+
+仿射缩放到 $[0,1]$ 之后，Lipschitz 常数为 $L_f$ 的函数有 Bernstein 多项式~\cite{Bernstein1912}，
+其次数为 $D$，一致误差至多为 $L_f/(2\sqrt D)$。
+将 Bernstein 多项式写为 $\mathbb E f(X/D)$，
+其中 $X\sim\operatorname{Bin}(D,t)$，
+再对 $\mathbb E|X/D-t|$ 应用 Cauchy--Schwarz 不等式即可。取足够大的多项式量级的次数 $D$，
+以达到所需的多项式倒数精度，再将 $\sigma A_\perp$ 代入这些有理多项式求值。谱定理把标量误差传递到算子范数上。
+用 $I-\mathbf 1\mathbf 1^T/n$ 从左右两侧乘所得算子，以去掉人为引入的常数方向特征值。
+有理矩阵多项式的求值具有多项式比特复杂度。次数为多项式量级，系数的比特长度有多项式上界，直接相乘、相加至多使比特长度增大多项式倍。
+
+利用近似的主体块和近似的 $P_{\mathrm{tree}}^\sigma$，
+接受所有达到已证明的 $n^{-.024}$ 精度的边，并且只接受达到 $Cn^{-.02}$ 精度的边。例如，
+对矩阵元使用介于这两个尺度之间的有理阈值，近似误差比其中任何一个阈值都小得多。倾斜权重中的和与基的选取无关。
+对端点指标 $g_r,j_t$，它等于
+\[
+ \sum_{r,t=1}^2(K_\tau)_{rt}
+       (\operatorname{Proj}_{T_\tau})_{g_r,j_t}.
+\]
+所以，由近似投影算子以及 $K_\tau$ 的有理近似，可以对每个被接受的边对给出正有理权重。将这些权重归一化。
+即使计入因子 $n/J_T$，误差仍可取得充分小，使所得分布与条件倾斜分布的总变差距离至多为 $n^{-C}$。
+所得分布的各点概率仍以 $C_d/(dn)^2$ 为界。
+
+\par\smallskip\noindent\textit{第 7 步，
+枚举一个多项式规模的样本空间。}\quad 忽略无关紧要的取整，选取一个素数 $P$，
+使其介于 $n^{C'}$ 与 $2n^{C'}$ 之间，其中 $C'$ 为充分大的固定常数，且 $P>M$。
+由 Bertrand 定理及确定性的逐一试除搜索，可以在关于 $n$ 的多项式时间内找到这样一个素数。
+被接受的有序边对结果有 $O_d(n^2)$ 个。将各自的概率乘以 $P$ 并向下取整，
+再把余下的次数依小数部分从大到小的顺序分配。所得次数均非负，和为 $P$，且与取整前的值相差至多一。
+被接受的支集以外的结果的次数仍为零。在 $\mathbb F_P$ 中为每个结果分配相应数目的剩余类。
+总变差误差为 $O_d(n^2/P)$，而最大概率至多增加 $1/P$，只要 $C'$ 充分大，两者都在规定的界内。
+选取前面的近似精度和 $C'$，使二者合计的总变差误差至多为 $n^{-C}$。
+如此得到的取整后分布就给出了 $\mu$ 的一种选择，满足第 3--5 步用到的全部性质。
+
+使用两两独立变量的标准仿射构造（见~\cite[第~2.2 节]{PR2008}）。
+枚举全部 $P^2$ 个种子 $(\gamma,\beta)\in\mathbb F_P^2$，使用剩余类
+\[
+ \gamma r+\beta\qquad(1\le r\le M)
+\]
+来选取各次的抽样结果。种子均匀分布时，其中任意两个剩余类都独立且均匀分布。事实上，对 $r\ne t$，
+映射 $(\gamma,\beta)\mapsto(\gamma r+\beta,\gamma t+\beta)$ 是双射，
+因为 $r-t\ne0$ 在 $\mathbb F_P$ 中成立。将剩余类映到抽样结果保持两两独立性。因此，上面的估计证明，
+有正比例的种子，事实上是比例为 $1-o(1)$ 的种子，满足所有要求的事件。
+
+对每个种子，若有端点集相交或有不合法的换边，则舍弃这组换边。否则构造候选图并精确检验其谱。用一组有理对比基检验
+\[
+ 4qI-A_{G'}^2\quad\text{作用空间为 }\mathbf 1^\perp
+\]
+的正定性，方法是作精确的有理合同变换并计算惯性。正定性给出定理中的严格结论。在对称消元中，若有非零对角主元就用它，
+否则取一个可逆的非对角 $2$ 行 $2$ 列主元块，最后若剩下零块，它就给出相应个数的零特征值。
+使用无分数运算或行列式界可以使所有中间量的比特长度保持在多项式范围内，
+因为 Schur 补的矩阵元是原有理矩阵按主元重排后的子式之比。上述截断值检验也用同一过程实现。由前面的论证，
+存在能通过检验的种子。种子数和每个种子所需的全部工作量都是 $n$ 的多项式量级。
+
+最后，$d>2\sqrt{d-1}$。不连通的正则图还有一个特征值为 $d$、与 $\mathbf 1$ 正交的特征向量，
+而二部正则图有一个特征值为 $-d$ 的特征向量。已经核验的严格界排除了这两种可能。
+\end{proof}
+
+\begin{remark}[配对构造所提供的输入条件]定理只使用 $G$ 的上述三个性质。完成配对后，
+就有 $x_i^\sigma>-e/20$ 及最终的矩阵元比较。
+所得的关于固定参考矩阵的结论验证了引理~\ref{lem:repair-projector}，
+而分离停止点的路径估计验证了引理~\ref{lem:repair-bulk} 中关于典型边的断言。因此，
+这一修正方法恰可用于前面各节构造的图，无须改变顶点集。
+\end{remark}

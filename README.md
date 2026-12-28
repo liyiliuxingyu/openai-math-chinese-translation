@@ -4,9 +4,9 @@ OpenAI math 中文全译工程与 Dot 对话全部续作工程文件，含原稿
 
 ## 论文全译进度
 
-[第 113–263、266–272、275–324 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [764 篇逐篇状态及单列旧稿](paper_updates/catalogue-764.csv) · [最新接续位置](paper_updates/progress.json)
+[第 113–263、266–272、275–330 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [764 篇逐篇状态及单列旧稿](paper_updates/catalogue-764.csv) · [最新接续位置](paper_updates/progress.json)
 
-第 001–263、266–272、275–324 篇已译完，共 320 篇。合订本共 13,511 页。最新单行本为[第 324 篇《各维数中度数有界的上边缘扩张复形》](paper_updates/output/324_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 444 篇，其中第 264–265、273–274 篇暂未翻译。另列旧稿《VP 与 VNP 不同》。下一篇为[第 325 篇《每个固定度数下非二部 Ramanujan 图的确定性构造》](paper_updates/next-325.json)。
+第 001–263、266–272、275–330 篇已译完，共 326 篇。合订本共 13,715 页。最新单行本为[第 330 篇《素数自变量处多项式差问题的幂次改进》](paper_updates/output/330_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 438 篇，其中第 264–265、273–274 篇暂未翻译。另列旧稿《VP 与 VNP 不同》。下一篇为[第 331 篇《无平方差集的幂次改进》](paper_updates/next-331.json)。
 
 [第 757–764 篇和第 753 篇修订稿](paper_updates/plan-757-764.md) · [统一术语表](paper_updates/glossary.tsv) · [检查和恢复](MAINTENANCE.md) · [已发布的版本](https://github.com/liyiliuxingyu/openai-math-chinese-translation/releases)
 

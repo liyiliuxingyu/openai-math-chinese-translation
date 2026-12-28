@@ -1,0 +1,417 @@
+\section{素数估计}
+\label{sec:primes}
+
+核的构造需要两个一致估计，一个是关于剩余类中素数的渐近公式，另一个是对素数求和的多项式指数和中的相消。
+我们从一个无零点半平面定理推出前者，用 Vaughan 恒等式和 Weyl 差分法证明后者。后一段论证还将说明，
+为什么对乘积的截断和算术系数都不妨碍作混合差分。
+
+对正整数 $n$，置
+\[
+ \Lambda'(n)=(\log n)\mathbf 1_{\{n\text{ 为素数}\}},\qquad
+ \Lambda(n)=
+ \begin{cases}\log p,&n=p^j\text{，其中素数为 }p\text{ 且 }j\ge1,\\
+ 0,&\text{其他情形}.
+ \end{cases}
+\]
+下面的求和都遍历整数，端点为实数的求和也如此。本节中的常数与多项式相位的各低次项系数无关。
+
+\subsection{等差数列中的素数}
+
+我们所用的、来自配套论文中无零点定理的解析结论确切表述如下。只需用到其中关于 Dirichlet $L$ 函数的断言。
+
+\begin{theorem}[所用的无零点定理，{~\cite[定理~1.1]{ZeroFree}}]
+\label{thm:zero-free-input}
+对每个整数 $b\ge1$ 及每个 Dirichlet 特征标 $\chi$，
+其模为 $b$，Dirichlet $L$ 函数 $L(s,\chi)$ 在 $\Re s>7/8$ 内没有零点。
+这包括非本原特征标和模 $1$ 的平凡特征标，后者的 $L$ 函数为 $\zeta(s)$。
+允许主特征标对应的函数在 $s=1$ 处有极点。
+\end{theorem}
+
+\begin{proposition}[在剩余类中的均匀分布]
+\label{prop:prime-progressions}
+对 $Y\ge2$、$0\le x\le Y$、整数 $b\ge1$ 以及既约剩余类 $c$（模 $b$），一致地有
+\begin{equation}\label{eq:prime-progression}
+ \sum_{\substack{n\le x\\n\equiv c\pmod b}}\Lambda'(n)
+ =\frac{x}{\varphi(b)}
+   +O\bigl(Y^{31/32}\log^2(2bY)\bigr).
+\end{equation}
+对模 $b>1$ 的非既约剩余类，和式为 $O(\log b)$，主项为零。
+\end{proposition}
+
+\begin{proof}
+置 $\sigma_0=15/16$。我们先证明如下对数导数估计
+\begin{equation}\label{eq:log-derivative}
+ \frac{L'}{L}(s,\chi)\ll\log\bigl(2b(2+|\Im s|)\bigr)
+\end{equation}
+它在直线 $\Re s=\sigma_0$ 上成立，
+并在 $\sigma_0\le\Re s\le2$ 且 $|\Im s|\ge1$ 的整个区域内成立。各常数均为绝对常数，
+对非本原特征标亦然。
+
+若为主特征标，置 $\delta_\chi=1$，否则取 $0$，并令
+\[
+ G_\chi(s)=(s-1)^{\delta_\chi}L(s,\chi).
+\]
+固定半径 $2-\sigma_0<r<R<2-7/8$，考虑半径为 $R$、圆心为 $s_t=2+it$ 的圆盘。
+由于主特征标对应的极点已消去，定理~\ref{thm:zero-free-input} 保证 $G_\chi$ 在每个这样的圆盘上全纯且无零点。
+为估计它在圆盘上的大小，利用周期性写成
+\[
+ \sum_{n\le u}\chi(n)=\overline\chi\,u+E_\chi(u),\qquad
+ |E_\chi(u)|\le2b,\qquad
+ \overline\chi=\begin{cases}\varphi(b)/b,&\delta_\chi=1,\\0,&\delta_\chi=0.
+ \end{cases}
+\]
+利用分部求和将 Dirichlet 级数延拓到 $\Re s>0$，得到
+\[
+ L(s,\chi)=\overline\chi\,\frac{s}{s-1}
+       +s\int_1^\infty E_\chi(u)u^{-s-1}\,du.
+\]
+因此，在圆盘上有 $|G_\chi(s)|\le C[2b(2+|t|)]^C$。在圆心处，
+由绝对收敛的 Euler 乘积得 $|L(2+it,\chi)|\ge\zeta(4)/\zeta(2)$，
+故 $|G_\chi(s_t)|$ 也以同一个正常数为下界。选取一个全纯对数，再减去它在 $s_t$ 处的值。
+所得函数的实部以 $C\log(2b(2+|t|))$ 为上界。
+在一个半径介于前两个半径之间的圆盘上应用 Borel--Carath\'eodory 定理，
+再在半径为 $r$ 的圆盘上用 Cauchy 估计，便得到
+\[
+ \frac{G_\chi'}{G_\chi}(s)
+ \ll\log(2b(2+|t|))\qquad (|s-s_t|\le r).
+\]
+减去 $\delta_\chi/(s-1)$，就在所述范围内证得式~\eqref{eq:log-derivative}。
+
+接下来，先考虑一个经过光滑化的和式，以使围道积分绝对收敛。由 $(1-u)_+$ 的 Mellin 反演公式，对 $x\ge1$ 有
+\begin{equation}\label{eq:smoothed-character-primes}
+ \sum_{n\le x}(x-n)\Lambda(n)\chi(n)
+ =\frac{1}{2\pi i}\int_{(2)}
+   -\frac{L'}{L}(s,\chi)\frac{x^{s+1}}{s(s+1)}\,ds.
+\end{equation}
+这里与 Dirichlet 级数交换积分次序由绝对收敛性保证。将积分线移到 $\Re s=\sigma_0$。
+估计式~\eqref{eq:log-derivative} 表明，
+水平线段上积分的绝对值至多为常数乘以 $x^3\log(2b(2+T))/T^2$，这随高度 $T$ 趋于无穷而趋于零。
+唯一越过的极点是主特征标情形下 $s=1$ 处的极点，留数为 $x^2/2$。在新的竖直线上，
+对 $\log(2b(2+|t|))/(1+t^2)$ 积分得到
+\begin{equation}\label{eq:smoothed-character-result}
+ \sum_{n\le x}(x-n)\Lambda(n)\chi(n)
+ =\delta_\chi\frac{x^2}{2}
+      +O\bigl(x^{1+\sigma_0}\log(2b)\bigr).
+\end{equation}
+
+对 $(c,b)=1$，由特征标的正交性得到
+\[
+ A_c(x):=\sum_{\substack{n\le x\\n\equiv c\pmod b}}
+                 (x-n)\Lambda(n)
+ =\frac{x^2}{2\varphi(b)}
+      +O\bigl(x^{1+\sigma_0}\log(2b)\bigr).
+\]
+共有 $\varphi(b)$ 个来自特征标的误差项，同时还有因子 $1/\varphi(b)$，故误差关于 $b$ 一致。
+关键在于，此时为去掉光滑化而作的差分用在这个非负的等差数列求和式上，并未用在复值特征标和上。对 $0<H<x$，
+由 $\Lambda$ 的非负性得到
+\[
+ \frac{A_c(x)-A_c(x-H)}{H}
+ \le \sum_{\substack{n\le x\\n\equiv c\pmod b}}\Lambda(n)
+ \le \frac{A_c(x+H)-A_c(x)}{H}.
+\]
+取 $H=x^{31/32}$，其中 $x$ 充分大。主项与 $x/\varphi(b)$ 相差 $O(H)$，误差项为
+\[
+ O\bigl(x^{1+\sigma_0}/H\cdot\log(2b)\bigr)
+   =O\bigl(x^{31/32}\log(2b)\bigr).
+\]
+若 $x$ 有界也无妨。最后，
+\[
+ \sum_{\substack{p^j\le Y\\j\ge2}}\log p
+ \ll Y^{1/2}\log^2(2Y),
+\]
+所以去掉较高次的素数幂就证明了式~\eqref{eq:prime-progression}。
+若一个素数属于模 $b$ 的非既约剩余类，它就整除 $b$。所有这样的互异素数的对数之和至多为 $\log b$。
+最后一个断言也就得证。
+\end{proof}
+
+\subsection{对素数求和的小弧估计}
+
+\begin{proposition}[素数上的多项式指数和]
+\label{prop:prime-minor-arcs}
+对固定的 $k\ge2$ 和 $0<\rho<1$，
+存在具有下述性质的常数 $c_m=c_m(k,\rho)\in(0,1/4)$。
+设 $Y$ 充分大，$I\subseteq[1,Y]$ 是一个区间，$f\in\R[x]$ 的次数至多为 $k$，
+且 $b_k$ 是其 $x^k$ 项的系数。则
+\begin{equation}\label{eq:prime-minor-arc}
+ \left|\sum_{n\in I}\Lambda'(n)e(f(n))\right|
+ \ll_{k,\rho}Y^{1-c_m},
+\end{equation}
+只要 $\theta=(k!)^2b_k$ 有一个逼近分数 $a/q$ 满足
+\begin{equation}\label{eq:minor-rational-range}
+ (a,q)=1,\qquad |\theta-a/q|\le q^{-2},\qquad
+ Y^\rho\le q\le Y^{k-\rho}.
+\end{equation}
+\end{proposition}
+
+Vaughan 恒等式将把素数权重拆分，从而得到含一个取值范围较短的变量的和式以及双线性和。Weyl 差分法将每个和式化为线性相位的平均值，
+再用有理逼近来估计。我们先证明所需的间距估计和差分估计。由于估计关于低次项系数和所取区间一致，稍后在构造核时，
+可以引入加性线性扭曲来处理周期性限制，并用分部求和处理光滑权重。
+
+用 $\|u\|$ 表示 $u\in\R$ 到最近整数的距离，
+并把 $\min(M,\|u\|^{-1})$ 理解为 $M$（当 $\|u\|=0$ 时）。
+
+\begin{lemma}[有理逼近的间距估计]
+\label{lem:rational-spacing}
+设 $(a,q)=1$、$q\ge2$ 且 $|\theta-a/q|\le q^{-2}$。对 $R\ge1$ 和 $M\ge1$，有
+\begin{equation}\label{eq:rational-spacing}
+ \sum_{1\le r\le R}\min(M,\|\theta r\|^{-1})
+ \ll (R/q+1)\bigl(M+q\log(2q)\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+在由 $\lfloor q/2\rfloor$ 个连续整数组成的一个块中，两个不同指标之差为非零整数 $d$，且 $|d|<q/2$。于是
+\[
+ \|\theta d\|\ge \|ad/q\|-|d|/q^2\ge1/(2q).
+\]
+相应的点在圆周上彼此至少相距 $1/(2q)$。距零最近的点的贡献至多为 $M$。
+对其余的点按宽度为 $1/(2q)$ 的条带求和，得到 $O(q\log(2q))$，
+再加上第一条带中有界多个点给出的 $O(M)$。将指标划分成这样的块就证明了结论，$q=2$ 或 $3$ 时也成立。
+\end{proof}
+
+我们将反复把固定个数的非零整数因子按其乘积分组。若乘积的绝对值至多为 $Y^{C_k}$，
+则这样的分解个数为 $Y^{o(1)}$，且关于所取的乘积一致。事实上，由其素因数分解可知，除去有界多种符号选择，
+分解个数以一个固定阶的除数函数为上界。对每个 $\epsilon>0$，
+该函数为 $O_{k,\epsilon}(Y^\epsilon)$。
+这是因为把一个素数的指数分配到有限多个因子中的方法数是关于该指数的多项式，而只要容许对有限多个小素数引入一个常数，
+就可以用相应素数幂的任一固定正次幂来控制这个多项式。
+
+下面两个差分估计将对系数与求和区域的处理单独列出。它们是经典 Weyl 差分法的两种形式，
+关于此方法见~\cite{Weyl1916,Vaughan1997}。
+
+\begin{lemma}[单变量差分与混合差分]
+\label{lem:prime-differencing}
+设 $k\ge2$，多项式 $f\in\R[x]$ 的次数至多为 $k$，其中 $b_k$ 是 $x^k$ 项的系数。
+
+若 $J$ 是长度至多为整数 $M\ge1$ 的整数区间，且 $m$ 是正整数，则
+\begin{equation}\label{eq:type-one-differencing}
+ \left|\frac1M\sum_{n\in J}e(f(mn))\right|^{2^{k-1}}
+ \ll_k\frac1{M^k}
+ \sum_{|u_1|,\ldots,|u_{k-1}|<M}
+ \min\bigl(M,\|k!b_km^ku_1\cdots u_{k-1}\|^{-1}\bigr).
+\end{equation}
+
+再设 $A,B$ 为正整数，$I\subseteq[1,Y]$ 为区间，且 $|a_m|,|d_n|\le1$。置
+\[
+ S=\sum_{\substack{A\le m<2A\\B\le n<2B}}
+       a_md_n\mathbf 1_{\{mn\in I\}}e(f(mn)),\qquad
+ \theta=(k!)^2b_k.
+\]
+则
+\begin{equation}\label{eq:type-two-differencing}
+ \left|\frac{S}{AB}\right|^{2^{2k-1}}
+ \ll_k\frac1{A^kB^k}
+ \sum_{\substack{|u_1|,\ldots,|u_k|<B\\
+                  |v_1|,\ldots,|v_{k-1}|<A}}
+ \min\bigl(A,\|\theta u_1\cdots u_kv_1\cdots v_{k-1}\|^{-1}\bigr).
+\end{equation}
+两个求和式都包括零位移。
+\end{lemma}
+
+\begin{proof}
+我们详细给出混合差分的论证。对以两个整数为变量的函数 $g$，定义
+\[
+ \Delta^n_u g(m,n)=g(m,n+u)-g(m,n),\qquad
+ \Delta^m_v g(m,n)=g(m+v,n)-g(m,n).
+\]
+令 $D_0$ 为引理陈述中给出的矩形内满足 $mn\in I$ 的数对组成的集合。
+将 $a_m$ 和 $d_n$ 在各自的区间外延拓为零，并把每个被加项在 $D_0$ 外延拓为零。
+先用 Cauchy--Schwarz 不等式消去 $a_m$，得到
+\[
+ \left|\frac{S}{AB}\right|^2
+ \le\frac1A\sum_{A\le m<2A}
+       \left|\frac1B\sum_n d_n\mathbf 1_{D_0}(m,n)e(f(mn))\right|^2.
+\]
+展开平方并按 $u=n'-n$ 分组，可知右端至多为
+\[
+ \frac1B\sum_{|u|<B}
+ \left|\frac1{AB}\sum_{m,n}
+    d_{n+u}\overline{d_n}\,
+    \mathbf 1_{D_0}(m,n+u)\mathbf 1_{D_0}(m,n)
+    e\bigl(\Delta^n_u f(mn)\bigr)\right|.
+\]
+对固定的 $u$，新权重只依赖于 $n$，且模至多为一。这恰是再对 $n$ 作一次差分所需的形式。特别地，
+对乘积的截断仍保留在求和式内，我们始终保留了这一限制下的求和区域，没有将其换成矩形。
+
+对 $j$ 个固定的位移 $\mathbf u=(u_1,\ldots,u_j)$，令
+\[
+ \begin{split}
+ D_{\mathbf u}&=\{(m,n):
+      (m,n+\varepsilon\cdot\mathbf u)\in D_0
+                   \text{ 对每个 }\varepsilon\in\{0,1\}^j\},\\
+ F_{\mathbf u}(m,n)&=
+    \Delta^n_{u_j}\cdots\Delta^n_{u_1}f(mn).
+ \end{split}
+\]
+相应的系数 $d_{\mathbf u}(n)$ 由 $d_\varnothing(n)=d_n$ 和下式递归定义
+\[
+ d_{(\mathbf u,u)}(n)
+   =d_{\mathbf u}(n+u)\overline{d_{\mathbf u}(n)}.
+\]
+它只依赖于 $n$，且模不超过一。此后每一步，
+对已有的位移应用 Cauchy--Schwarz 不等式只需付出一个依赖于 $j$ 的常数因子，
+因为这些位移的归一化总质量至多为 $2^j$。对 $m$ 应用 Cauchy--Schwarz 不等式，再作同样的平方展开，
+便增加一个 $n$ 方向的位移。于是归纳得到
+\begin{equation}\label{eq:n-difference-stage}
+ \left|\frac{S}{AB}\right|^{2^k}
+ \ll_k\frac1{B^k}\sum_{|u_1|,\ldots,|u_k|<B}
+ \left|\frac1{AB}\sum_{m,n}
+       d_{\mathbf u}(n)\mathbf 1_{D_{\mathbf u}}(m,n)
+       e(F_{\mathbf u}(m,n))\right|.
+\end{equation}
+在所有被加项中，$m$ 和 $n$ 仍属于各自原来的区间，因为每个平移后的立方体中对应于零的顶点都属于 $D_0$。
+
+作 $k$ 次关于 $n$ 的差分后，所有低次项均消失，且
+\[
+ F_{\mathbf u}(m,n)=k!b_k u_1\cdots u_k m^k.
+\]
+对 $0\le j\le k-1$ 以及 $m$ 方向的位移 $\mathbf v=(v_1,\ldots,v_j)$，定义以下区域
+\[
+ \begin{split}
+ D_{\mathbf u,\mathbf v}=\{(m,n):\;&
+ (m+\eta\cdot\mathbf v,n+\varepsilon\cdot\mathbf u)\in D_0\\
+ &\text{对每个 }\eta\in\{0,1\}^j,
+                         \ \varepsilon\in\{0,1\}^k\}.
+ \end{split}
+\]
+于是 $D_{\mathbf u,\varnothing}=D_{\mathbf u}$。对 $1\le j\le k-1$，令
+\[
+ T_{\mathbf u,\mathbf v}
+ =\frac1{AB}\sum_{m,n}\mathbf 1_{D_{\mathbf u,\mathbf v}}(m,n)
+ e\bigl(\Delta^m_{v_j}\cdots\Delta^m_{v_1}F_{\mathbf u}(m,n)\bigr).
+\]
+为转到这一不带权的和式族，需消去 $d_{\mathbf u}$，对 $n$ 应用 Cauchy--Schwarz 不等式就得到
+\[
+ \left|\frac1{AB}\sum_{m,n}
+ d_{\mathbf u}(n)\mathbf 1_{D_{\mathbf u}}(m,n)e(F_{\mathbf u}(m,n))
+ \right|^2
+ \le\frac1B\sum_{B\le n<2B}
+ \left|\frac1A\sum_m
+    \mathbf 1_{D_{\mathbf u}}(m,n)e(F_{\mathbf u}(m,n))\right|^2.
+\]
+展开平方，可知上式至多为 $A^{-1}\sum_{|v_1|<A}|T_{\mathbf u,(v_1)}|$。
+这就是沿 $m$ 方向作差分的第一步，所以消去系数无须额外作平方。当 $1\le j\le k-2$ 时，
+对 $n$ 应用 Cauchy--Schwarz 不等式并作同样的平方展开，得到
+\[
+ |T_{\mathbf u,\mathbf v}|^2
+ \le\frac1A\sum_{|v|<A}|T_{\mathbf u,(\mathbf v,v)}|.
+\]
+再对已有的全部位移变量应用 Cauchy--Schwarz 不等式，它们的归一化总质量有一个只依赖于 $k$ 的上界，因而得到
+\begin{equation}\label{eq:m-difference-stage}
+ \left|\frac{S}{AB}\right|^{2^{k+j}}
+ \ll_k\frac1{B^kA^j}
+ \sum_{\substack{|u_1|,\ldots,|u_k|<B\\|v_1|,\ldots,|v_j|<A}}
+          |T_{\mathbf u,\mathbf v}|\qquad(1\le j\le k-1).
+\end{equation}
+这就说明了全部 $k+(k-1)$ 次平方是如何进行的。
+
+取 $j=k-1$。固定 $n$ 后，$D_{\mathbf u,\mathbf v}$ 的截面是 $m$ 的一个区间，可能为空。
+事实上，每个条件都要求 $m+\eta\cdot\mathbf v$ 属于 $[A,2A)$，
+并要求它与正数 $n+\varepsilon\cdot\mathbf u$ 的乘积属于 $I$，
+因而确定了一个关于 $m$ 的区间。这些区间的交集是长度至多为 $A$ 的区间。
+最后的相位 $\Delta^m_{v_{k-1}}\cdots\Delta^m_{v_1}F_{\mathbf u}$ 是 $m$ 的线性函数，
+系数为
+\[
+ (k!)^2b_k\,u_1\cdots u_kv_1\cdots v_{k-1}.
+\]
+由等比数列求和估计可知，每个关于 $m$ 的和式均以式~\eqref{eq:type-two-differencing} 中相应的最小值为界。
+对至多 $B$ 个 $n$ 值求和，余下的归一化和式的上界就是该最小值除以 $A$。
+各位移的归一化因子为 $B^{-k}A^{-(k-1)}$，
+这就证明了式~\eqref{eq:type-two-differencing}。
+
+为证式~\eqref{eq:type-one-differencing}，在单个变量上作 $k-1$ 次同样的平方展开。
+将 $J$ 的各个平移取交集，所得是长度至多为 $M$ 的区间，
+最后得到的线性项系数为 $k!b_km^ku_1\cdots u_{k-1}$。归一化因子是 $M^{-(k-1)}$，
+再乘上最后那个等比数列求和所对应的 $M^{-1}$。这样也就证明了第一个界。
+\end{proof}
+
+\begin{proof}[命题~\ref{prop:prime-minor-arcs} 的证明] 现在将差分估计用于 Vaughan 分解。
+先证明用 $\Lambda$ 代替 $\Lambda'$ 后的估计。
+置 $e_0=\rho/(100k)$ 和 $Z=Y^{e_0}$。对算术函数 $g$，
+记 $g_{\le Z}(n)=g(n)\mathbf 1_{\{n\le Z\}}$ 及 $g_{>Z}=g-g_{\le Z}$。
+令 $\mu$ 表示 M\"obius 函数，$1$ 表示常值算术函数，用 $*$ 表示 Dirichlet 卷积。
+这里所用的 Vaughan 恒等式的形式为
+\begin{equation}\label{eq:vaughan-identity}
+ \Lambda=\Lambda_{\le Z}+\mu_{\le Z}*\log
+       -\mu_{\le Z}*\Lambda_{\le Z}*1
+       +\mu_{>Z}*1*\Lambda_{>Z}.
+\end{equation}
+这是经典的分解，见~\cite[第~3 章]{Vaughan1997}。
+它可以从 $\log=1*\Lambda$ 和 $\mu*1=\mathbf 1_{\{1\}}$ 直接推出。
+先将 $\mu$ 在 $Z$ 处分拆，这一步是在 $\mu*\log$ 中进行的。再将 $\Lambda$ 在 $Z$ 处分拆，
+这一步是在 $\mu_{>Z}*1*\Lambda$ 这一项中进行的。
+
+\emph{含一个短变量的两个和式。} 式~\eqref{eq:vaughan-identity} 中间两项可化为外层变量为 $m\le Z^2$、内层变量为 $n\le Y/m$ 的和式。
+外层系数是 $\mu(m)$ 或 $\sum_{ab=m,\,a,b\le Z}\mu(a)\Lambda(b)$，
+因而其大小为 $Y^{o(1)}$。内层权重相应地为 $\log n$ 或 $1$。固定 $m$，
+令 $M=\lceil Y/m\rceil$，
+考察内层和中在任一区间上所取的部分和 $S_m=\sum_{n\in J}e(f(mn))$。
+
+应用式~\eqref{eq:type-one-differencing}。对每个整数 $r$，有
+\[
+ \min(M,\|k!b_kr\|^{-1})
+ \le k!\min(M,\|\theta r\|^{-1}),
+\]
+因为 $\|k!u\|\le k!\|u\|$。含有零位移的元组在归一化之后贡献 $O_k(M^{-1})$。对其余元组，
+按 $r=m^k|u_1\cdots u_{k-1}|\le m^kM^{k-1}$ 分组并应用引理~\ref{lem:rational-spacing}。
+由除数估计得到
+\begin{equation}\label{eq:type-one-saving}
+ \left|\frac{S_m}{M}\right|^{2^{k-1}}
+ \ll Y^{o(1)}\left(
+ \frac1M+\frac{m^k}{q}+\frac{m^k}{M}
+       +\frac1{M^{k-1}}+\frac q{M^k}\right).
+\end{equation}
+这里及下文都把对数因子计入 $Y^{o(1)}$。为完整起见，我们指出，$1/M$ 之后的四项来自如下表达式的展开
+\[
+ M^{-k}\left(\frac{m^kM^{k-1}}q+1\right)(M+q\log(2q)).
+\]
+由于 $m\le Y^{2e_0}$ 且 $M\ge Y^{1-2e_0}$，有
+\[
+ \frac{m^k}{q},\ \frac q{M^k}\le Y^{-\rho+2ke_0},\qquad
+ \frac{m^k}{M}\le Y^{-1+2(k+1)e_0}.
+\]
+其余各项也都能节省 $Y$ 的一个正次幂。因此，
+取 $2^{k-1}$ 次方根即可从式~\eqref{eq:type-one-saving} 推出 $S_m\ll M Y^{-c}$，
+其中 $c=c(k,\rho)>0$，且这一估计对各子区间一致成立。利用分部求和可加入权重 $\log n$，
+代价是再多出一个 $O(\log Y)$ 的因子。由于
+\[
+ \sum_{m\le Z^2}\lceil Y/m\rceil\ll Y\log(2Y),
+\]
+所以计入外层系数之后，含短变量的两项均能节省 $Y$ 的一个固定次幂。
+
+\emph{双线性和。} 对式~\eqref{eq:vaughan-identity} 的最后一项，
+将各因子组合为 $(\mu_{>Z}*1)(m)\Lambda_{>Z}(n)$。各个系数均为 $Y^{o(1)}$，
+这里 $mn\le Y$，且系数非零要求同时有 $m>Z$ 和 $n>Z$。分成如下二进矩形
+\[
+ A\le m<2A,\qquad B\le n<2B,
+ \qquad A,B\ge Z/2,\qquad AB\le Y.
+\]
+相关的矩形共有 $O(\log^2(2Y))$ 个。除去各系数的上界，就可归结到 $|a_m|,|d_n|\le1$ 的情形。
+若 $AB<Y^{1-e_0}$，平凡估计就已足够。
+否则置 $R=A^{k-1}B^k$ 并应用式~\eqref{eq:type-two-differencing}。
+
+共有 $k$ 个范围为 $B$ 的位移，以及 $k-1$ 个范围为 $A$ 的位移。
+含零位移的元组贡献 $O_k(A^{-1}+B^{-1})$。将其余的元组按其非零乘积的绝对值分组，该绝对值至多为 $R$。
+由引理~\ref{lem:rational-spacing} 和除数估计可知
+\begin{equation}\label{eq:type-two-saving}
+ \left|\frac{S}{AB}\right|^{2^{2k-1}}
+ \ll Y^{o(1)}\left(
+ \frac1A+\frac1B+\frac1q+\frac1R+\frac q{AR}\right).
+\end{equation}
+事实上，非零位移对应的界在展开之前为
+\[
+ \frac{Y^{o(1)}}{AR}(R/q+1)(A+q\log(2q));
+\]
+多出的一项 $O(\log(2q)/A)$ 已计入 $Y^{o(1)}/A$。现在有 $A,B\ge Y^{e_0}/2$，同时
+\[
+ AR=(AB)^k\ge Y^{k(1-e_0)},\qquad
+ \frac q{AR}\le Y^{-\rho+ke_0}.
+\]
+因此式~\eqref{eq:type-two-saving} 给出了固定的幂次改进。还原系数并对所有矩形求和后，仍有正的幂次改进。
+
+余下的一项 $\Lambda_{\le Z}$ 仅带来 $O(Z\log(2Z))$ 的代价。
+这就对 $\Lambda$ 证明了所需的估计，其中的正指数只依赖于 $k,\rho$。
+去掉较高次的素数幂所付出的代价是 $O(Y^{1/2}\log^2(2Y))$，
+这与命题~\ref{prop:prime-progressions} 中一样。必要时缩小指数，
+即得到 $c_m\in(0,1/4)$，并证得式~\eqref{eq:prime-minor-arc}。
+\end{proof}
