@@ -4,9 +4,11 @@ OpenAI math 中文全译工程与 Dot 对话全部续作工程文件，含原稿
 
 ## 论文全译进度
 
-[第 113–263、266–272、275–335 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [764 篇逐篇状态及单列旧稿](paper_updates/catalogue-764.csv) · [最新接续位置](paper_updates/progress.json)
+[第 113–263、266–272、275–337、757 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [764 篇逐篇状态及单列旧稿](paper_updates/catalogue-764.csv) · [最新接续位置](paper_updates/progress.json)
 
-第 001–263、266–272、275–335 篇已译完，共 331 篇。合订本共 13,844 页。最新单行本为[第 335 篇《无限拟阵填充／覆盖猜想的一个反例》](paper_updates/output/335_zh.pdf)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 433 篇，其中第 264–265、273–274 篇暂未翻译。另列旧稿《VP 与 VNP 不同》。下一篇为[第 336 篇《超图性质的影响度一致界》](paper_updates/next-336.json)。
+第 001–263、266–272、275–337、757 篇已译完，共 334 篇。合订本共 13,895 页。最新单行本为[第 757 篇《Artin 全纯性与正插值》](paper_updates/output/757_zh.pdf)，另有[可编辑源码](paper_updates/translated/0757/)和[校读记录](paper_updates/qa/0757/notes.md)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 430 篇，其中第 264–265、273–274 篇暂未翻译。另列旧稿《VP 与 VNP 不同》。下一篇为[第 763 篇《数域上阿贝尔簇的 Birch–Swinnerton-Dyer 猜想》](paper_updates/next-763.json)。
+
+本轮优先处理 12 月 25 日版的八篇新稿和一篇修订稿，之后回到[第 338 篇](paper_updates/next-338.json)。合订本按完成顺序追加，目录编号不变。
 
 [第 757–764 篇和第 753 篇修订稿](paper_updates/plan-757-764.md) · [统一术语表](paper_updates/glossary.tsv) · [检查和恢复](MAINTENANCE.md) · [已发布的版本](https://github.com/liyiliuxingyu/openai-math-chinese-translation/releases)
 
