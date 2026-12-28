@@ -1,0 +1,266 @@
+\section{在给定尺度上的拆分}
+\label{sec:splitting}
+
+下面的第一项操作把图拆分成若干小盒子，允许顶点有少量重叠。第二项操作在每个盒子内提取若干扩张块，块的顶点集互不相交。提取一个块时，
+只移去边，剩余图保留盒子中的每个顶点。因此，反复执行这些操作时，较早提取的块的每个顶点仍出现在某个后代盒子中。
+这种允许重叠的拆分及其采用对数倒数的阶数势函数，
+是对 Buci\'c 和 Montgomery 的扩张图拆分论证~\cite[引理~14]{BM2024} 的改编。
+这里我们在指定的尺度处停止，得到的盒子总阶数为 \(N(1+O(1/\log D))\)，最后进行归纳时将计入这项代价。
+
+\begin{lemma}[在给定尺度上的拆分]
+\label{lem:scale-split}
+存在绝对常数 $D_{\mathrm{sp}}$ 和 $C_0$，使得对每个实数 $D\ge D_{\mathrm{sp}}$，
+任一图 $G$ 若顶点集非空、阶数为 $N$ 且平均度至多为 $D$，则可依次施行下列两项操作。
+可以取 $C_0=2$。\begin{enumerate}[label=\textup{(\roman*)}]
+\item
+\label{item:scale-boxes}
+移去一族边互不相交的圈 $\mathcal C$，每个圈的长度都至少为 $D^{1.01}$，其中
+\begin{equation}\label{eq:scale-cycle-cost}
+  \abs{\mathcal C}\le \frac{N}{2D^{0.01}}.
+\end{equation}
+将余下的边划分给若干图 $G_Y$，其顶点集组成带指标的族 $\mathcal Y$，称这些顶点集为盒子。它们满足
+\begin{equation}\label{eq:scale-box-order}
+\begin{gathered}
+  \bigcup_{Y\in\mathcal Y}Y=V(G),\qquad
+  1\le \abs Y\le D^{1.02},\\
+  \sum_{Y\in\mathcal Y}\abs Y
+    \le \left(1+\frac{C_0}{\log D}\right)N.
+\end{gathered}
+\end{equation}
+各图 $G_Y$ 只含分配给它们的边，顶点集可以重叠。
+
+\item
+\label{item:scale-expanders}
+置 $\sigma=D^{0.90}$。对每个盒子 $Y$，
+将 $E(G_Y)$ 划分成一族图 $\mathcal R_Y$ 中各图 $R$ 的边集和一个图 $H_Y$ 的边集。$\mathcal R_Y$ 中各图的顶点集是 $Y$ 的两两不交的子集。
+每个 $R$ 的割扩张率至少为 $\sigma$，阶数满足
+\begin{equation}\label{eq:scale-piece-order}
+  \sigma\le \abs{V(R)}\le D^{1.02}.
+\end{equation}
+剩余图 $H_Y$ 取整个 $Y$ 为顶点集，包括孤立顶点在内，并满足
+\begin{equation}\label{eq:scale-residual-degree}
+  \frac{2\abs{E(H_Y)}}{\abs Y}\le D^{0.95}.
+\end{equation}
+\end{enumerate}
+于是，$\mathcal C$ 中的圈、各块 $R$ 及各剩余图 $H_Y$ 共同给出 $E(G)$ 的一个划分。
+\end{lemma}
+
+我们先给出用来寻找重叠拆分的初等长圈论证。
+这就是 Buci\'c 和 Montgomery 的深度优先搜索和绕行论证~\cite[引理~25]{BM2024}，
+其中常数配合本文的尺度截断而定。Ben-Eliezer、Krivelevich 和 Sudakov~\cite[引理~2.3]{BKS2012} 也曾运用深度优先搜索作类似的平衡性论证。Krivelevich~\cite[定理~1]{Krivelevich2019} 给出了根据局部扩张性判定长圈存在性的一个更强的一般性准则。
+设 $U$ 是图 $H$ 中的顶点集，记 $N_H(U)=\bigcup_{v\in U}N_H(v)$，
+其外邻点集为 $N_H(U)\setminus U$。
+
+\begin{lemma}[顶点扩张性保证长圈的存在]
+\label{lem:split-vertex-expansion}
+固定 $\eps=1/32$。对每个充分大的整数 $u$，置 $\alpha=\eps/\log^2 u$。若图 $H$ 的阶数为 $u$，且满足
+\begin{equation}\label{eq:split-vertex-expansion}
+  \abs{N_H(U)\setminus U}\ge\alpha\abs U
+  \qquad\left(0<\abs U\le\frac u2\right),
+\end{equation}
+则 $H$ 含有一个简单圈，其长度大于
+\begin{equation}\label{eq:split-long-cycle-length}
+  q(u)=\frac{\alpha^2u}{100}
+      =\frac{\eps^2u}{100\log^4u}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+扩张条件蕴含 $H$ 连通，因为非连通图必有阶数介于 $1$ 与 $u/2$ 之间且无外邻点的连通分支。
+
+进行一次深度优先搜索。搜索状态包括尚未探索的顶点、一个栈和已经处理完毕的顶点，其中栈内的顶点按栈序排成一条简单路。初始时，
+栈中只有一个顶点，其余所有顶点都尚未探索，没有顶点处理完毕。如果栈顶顶点有尚未探索的邻点，就选取一个这样的邻点压入栈中。否则，
+弹出栈顶顶点，并将其标记为处理完毕。在任何时刻，已处理完毕的顶点与尚未探索的顶点之间都没有边，
+因为一个顶点在处理完毕时没有尚未探索的邻点，而此后尚未探索的顶点集只会缩小。连通性保证只要还有顶点尚未探索，栈就不可能变空，
+所以搜索会处理完所有顶点。
+
+尚未探索的顶点数减去已处理完毕的顶点数，所得的差起初为 $u-1$，最终为 $-u$，每次压栈或出栈时都恰好减少一。
+因此必有一个状态使这两个数恰好相等，设它们都等于 $t$。记此时栈中的路为 $P$，并令 $L=\abs{V(P)}=u-2t$。
+若 $t\ge u/3$，则 $0<t\le u/2$，并且尚未探索的顶点集的所有外邻点都在 $P$ 上。
+应用式~\eqref{eq:split-vertex-expansion} 得 $L\ge\alpha t\ge\alpha u/3$。
+若 $t<u/3$，则 $L>u/3\ge\alpha u/3$，因为 $\alpha\le1$ 对所考虑的 $u$ 成立。
+所以无论哪种情形都有
+\begin{equation}\label{eq:split-stack-order}
+  L\ge\frac{\alpha u}{3}.
+\end{equation}
+
+记 $q=q(u)$ 及 $j=\floor q$。可以假设 $q\ge1$，因为 $u/\log^4u$ 趋于无穷大。特别地，$j\ge1$，且
+\[
+  j+1\le2q=\frac{\alpha^2u}{50}
+       \le\frac{\alpha u}{6}\le\frac L2.
+\]
+将 $P$ 的顶点顺次划分成三段 $X,J,Z$，其中 $\abs J=j$，
+并把其余 $L-j$ 个顶点尽可能均匀地分给 $X$ 和 $Z$。首尾两段的阶数都至少为
+\[
+  \floor{\frac{L-j}{2}}
+    \ge\frac{L-j-1}{2}\ge\frac L4.
+\]
+这些不等式已计及为保证三段均非空而需要的取整。
+
+先假设 $H-J$ 中有一条从 $X$ 到 $Z$ 的路。在所有这样的路中，选取一条长度最小的路，
+设端点为 $x\in X$ 和 $z\in Z$。最短路是简单路。其内部不含 $X$ 或 $Z$ 的顶点，
+因为若在内部遇到其中任何一个集合，就能得到一条连接这两个集合的更短的路。它还避开 $J$。
+由于 $X,J,Z$ 构成 $V(P)$ 的一个划分，所选的路与 $P$ 仅交于 $x,z$。因此，
+它与从 $x$ 到 $z$ 的那段子路（取自 $P$）的并是一个简单圈。这段子路包含全部 $j$ 个属于 $J$ 的顶点，
+有至少 $j+1$ 条边，而新选的路至少有一条边。因而该圈至少有 $j+2\ge3$ 条边，其长度大于 $q$。
+
+只须证明这样的路一定存在。否则，$X$ 和 $Z$ 各自由 $P$ 中相应的一段连通，且位于 $H-J$ 的不同连通分支中。
+将含 $X$ 的连通分支与其余所有连通分支的并分开，后者包含 $Z$。设 $A$ 为这两个集合中较小的一个。于是
+\[
+  \frac L4\le\abs A\le\frac{u-j}{2}\le\frac u2,
+  \qquad N_H(A)\setminus A\subseteq J.
+\]
+由扩张性和式~\eqref{eq:split-stack-order} 可知
+\[
+  j\ge\alpha\abs A\ge\frac{\alpha L}{4}
+    \ge\frac{\alpha^2u}{12}
+    >\frac{\alpha^2u}{100}=q,
+\]
+这与 $j=\floor q$ 矛盾。引理得证。
+\end{proof}
+
+\begin{proof}[\Cref{lem:scale-split} 的证明]我们依次证明这两项操作都可施行。
+本证明中对 $D$ 施加的所有下界都是绝对的，对每个 $D\ge D_{\mathrm{sp}}$，这些下界都同时成立，
+其中 $D_{\mathrm{sp}}$ 只需选定一次。
+
+\paragraph{移去长圈。}选取一个极大圈族 $\mathcal C$，要求这些圈在 $G$ 中边互不相交，
+且长度均至少为 $D^{1.01}$。由于 $\abs{E(G)}\le ND/2$，有
+\[
+  \abs{\mathcal C}D^{1.01}\le\abs{E(G)}\le\frac{ND}{2},
+\]
+这就证明了式~\eqref{eq:scale-cycle-cost}。这里如上所述，将圈长这一整数与实数阈值比较，等价地，
+也可将它与 $\ceil{D^{1.01}}$ 比较。删去这些圈的边，保留整个顶点集。由极大性，
+余下的图中没有长度至少为 $D^{1.01}$ 的圈。第一项操作中此后形成的每个图都是这个余图的子图，因而也不含这样的圈。
+
+\paragraph{一个稀疏的外邻域。}置 $T=D^{1.02}$ 和 $\eps=1/32$。我们断言，
+对每个当前的图 $H$，只要阶数 $u>T$，就有一个非空顶点集 $U$ 满足
+\begin{equation}\label{eq:split-sparse-neighborhood}
+  \abs U\le\frac u2,\qquad
+  \abs{N_H(U)\setminus U}
+    <\frac{\eps\abs U}{\log^2u}.
+\end{equation}
+否则，\Cref{lem:split-vertex-expansion} 保证存在一个长度大于 $q(u)$ 的圈，
+此处的量由式~\eqref{eq:split-long-cycle-length} 定义。为对每个 $u>T$ 一致地导出矛盾，
+包括 $u$ 相对于 $D$ 任意大的情形，注意 $x/\log^4x$ 在 $\ln x>4$ 时递增，这由求导即得。此外，
+\begin{equation}\label{eq:split-uniform-margin}
+  \frac{q(T)}{D^{1.01}}
+    =\frac{\eps^2}{100(1.02)^4}
+       \frac{D^{0.01}}{(\log D)^4}
+    \longrightarrow\infty\qquad(D\longrightarrow\infty).
+\end{equation}
+选取充分大的 $D_{\mathrm{sp}}$，
+使 $T$ 落在\Cref{lem:split-vertex-expansion} 的适用范围内，
+且 $T>e^4$、$q(T)>D^{1.01}$。于是 $q(u)>D^{1.01}$ 对每个 $u>T$ 都成立，
+这与继承而来的长圈限制矛盾。这就证明了式~\eqref{eq:split-sparse-neighborhood}。
+
+\paragraph{允许重叠的拆分及其边分配。}对这样的集合 $U$，置 $B=N_H(U)\setminus U$，
+并构造两个子节点，其顶点集分别为
+\[
+  V_1=U\cup B,\qquad V_2=V(H)\setminus U.
+\]
+将 $H$ 中两个端点都在 $V_1$ 中的边全部分给第一个子节点，将 $H$ 中的其余各边都分给第二个子节点。
+与 $U$ 关联的每条边的两个端点都在 $U\cup B$ 中。所以分给第二个子节点的每条边的两个端点都在 $V_2$ 中。
+这就把边划分给两个简单子图。特别地，两个端点都在重叠部分 $B$ 中的边只分给第一个子节点。两个子节点的顶点集覆盖父节点的顶点集，
+且交集恰为 $B$。每个指定的子节点顶点集中的顶点一律保留，即使它们在分得的图中是孤立顶点。
+
+记 $s=\abs U$、$b=\abs B$、$u_1=s+b$ 和 $u_2=u-s$，
+则有 $1\le s\le u/2$ 和 $b<\eps s/\log^2u$。因此，对充分大的 $D$，有
+\begin{equation}\label{eq:split-child-orders}
+\begin{gathered}
+  1\le u_1\le\frac{3u}{4},\qquad 1\le u_2<u,\\
+  u_1+u_2=u+b
+      \le u+\frac{\eps u_1}{\log^2u}.
+\end{gathered}
+\end{equation}
+事实上，由 $\eps/\log^2u\le1/2$ 得 $u_1<(3/2)s\le3u/4$，
+而 $u_2<u$ 是由 $s\ge1$ 得到的。只要当前阶数超过 $T$，就重复这一拆分。两个子节点的阶数都是正整数，
+且都严格小于父节点的阶数，因此所得二叉拆分树是有限的。它的叶节点给出各图 $G_Y$，相应盒子的阶数至多为 $T$。
+由子节点的覆盖性质得 $\bigcup_Y Y=V(G)$，由每次拆分时的边分配可知，各叶节点的图恰好划分了移去圈之后余下的边。
+
+\paragraph{控制盒子的阶数之和。}子节点的阶数之和可以比父节点的阶数多 $b$。下面的势函数可以抵偿这一重叠量。
+对每个实数 $x\ge1$，定义
+\begin{equation}\label{eq:split-potential}
+  f(x)=1+\frac1{\log(T/2)}
+         -\frac1{\log(\max\{x,T/2\})}.
+\end{equation}
+当 $T\ge4$ 时，该函数单调不减，且
+\begin{equation}\label{eq:split-potential-range}
+  1\le f(x)\le1+\frac1{\log(T/2)}\le2.
+\end{equation}
+拆分阶数满足 $u>T$ 的图时，置 $M=\max\{u_1,T/2\}$。
+由式~\eqref{eq:split-child-orders} 和 $u>T$，有 $M\le3u/4$。下式中的两个对数均为正，
+且有
+\begin{equation}\label{eq:split-potential-decrement}
+\begin{aligned}
+  f(u)-f(u_1)
+    &=\frac1{\log M}-\frac1{\log u}\\
+    &=\frac{\log(u/M)}{\log M\,\log u}
+      \ge\frac{\log(4/3)}{\log^2u}.
+\end{aligned}
+\end{equation}
+单调性还给出 $f(u_2)\le f(u)$。因此，利用式~\eqref{eq:split-child-orders} 得
+\begin{equation}\label{eq:split-potential-subadditivity}
+\begin{aligned}
+  u_1f(u_1)+u_2f(u_2)
+    &\le (u_1+u_2)f(u)
+         -\frac{u_1\log(4/3)}{\log^2u}\\
+    &\le uf(u)
+         +\frac{u_1}{\log^2u}
+                 \bigl(\eps f(u)-\log(4/3)\bigr)\\
+    &\le uf(u).
+\end{aligned}
+\end{equation}
+最后一步用到的是由式~\eqref{eq:split-potential-range} 得到的 $\eps f(u)\le1/16<\log(4/3)$。
+在有限拆分树中反复应用式~\eqref{eq:split-potential-subadditivity}，
+并利用在叶节点上有 $f\ge1$ 这一事实，便得
+\[
+  \sum_{Y\in\mathcal Y}\abs Y
+    \le\sum_{Y\in\mathcal Y}\abs Y f(\abs Y)
+    \le Nf(N)
+    \le N\left(1+\frac1{\log(T/2)}\right).
+\]
+这一论证也适用于 $N\le T$ 的情形，此时树只有根节点。由于 $T=D^{1.02}$ 且 $D\ge4$，有
+\[
+  \frac1{\log(T/2)}
+    =\frac1{1.02\log D-1}\le\frac2{\log D}.
+\]
+这就证明了式~\eqref{eq:scale-box-order}，其中可取 $C_0=2$，
+从而完成了操作~\ref{item:scale-boxes}。
+
+\paragraph{提取割扩张率为 $\sigma$ 的块。}这里反复移去稀疏割，
+沿用 Conlon、Fox 和 Sudakov~\cite[引理~3.1]{CFS2014} 将代价归于较小一侧的方法。
+我们针对这里所需的确切割扩张率与剩余图平均度给出计数细节。固定一个盒子 $Y$，记 $y=\abs Y$，
+从分给它的图 $G_Y$ 出发。只要当前以 $A$ 为顶点集的图的阶数至少为二，
+却达不到割扩张率 $\sigma=D^{0.90}$，
+就选取一个将顶点集分成两个非空集合的划分 $A=A_1\mathbin{\dot\cup}A_2$，
+使相应割所含的边少于 $\sigma\min\{\abs{A_1},\abs{A_2}\}$ 条。
+将这些割边放入剩余图 $H_Y$，再分别对 $A_1,A_2$ 各自内部的边继续操作。两个子节点的阶数都严格减小，
+因而这一过程会终止。各终端顶点集构成 $Y$ 的一个划分。非单点的终端图组成 $\mathcal R_Y$，由停止规则，
+每个这样的图的割扩张率都至少为 $\sigma$。若一个这样的图的阶数为 $r$，
+则考虑单点割可知其最小度至少为 $\sigma$。再由图的简单性得 $r-1\ge\sigma$，特别地，
+式~\eqref{eq:scale-piece-order} 成立。单点终端图没有边，故不计入 $\mathcal R_Y$。
+
+为了估计放入 $H_Y$ 的边数，每次拆分时，将这次放入的边数均摊给较小一侧的顶点，若两侧等大则任选一侧。每次这类拆分中，
+每个参与分摊的顶点分得的数都小于 $\sigma$。每当一个给定的顶点参与分摊时，包含它的当前集合的大小就缩减到原来的一半或更小，
+期间的其他拆分只可能使集合进一步缩小。若该顶点共参与 $k$ 次分摊，则在最后一次分摊后，它所在集合的阶数至多为 $y/2^k$，
+而至少为一。因此 $k\le\log y$。
+
+所有留给剩余图的割边都互不相同，因为此后的每次拆分都只用到先前某个子节点内部的边。故将各次分摊的数相加得
+\begin{equation}\label{eq:split-cut-charge}
+  \abs{E(H_Y)}\le\sigma y\log y.
+\end{equation}
+每条未被留出的边最终都恰好属于一个终端图，单点终端图没有边。
+因此，$H_Y$ 和 $\mathcal R_Y$ 中的各图恰好给出 $E(G_Y)$ 的一个划分。定义 $V(H_Y)=Y$，
+从而也保留所有终端图的顶点。当 $y=1$ 时，剩余图没有边。对每个 $1\le y\le D^{1.02}$，
+由式~\eqref{eq:split-cut-charge} 得
+\[
+  \frac{2\abs{E(H_Y)}}{y}
+    \le2\sigma\log y
+    \le2.04D^{0.90}\log D
+    \le D^{0.95},
+\]
+其中最后一个不等式对所有充分大的 $D$ 成立。这就证明了操作~\ref{item:scale-expanders} 及本引理。
+\end{proof}
+
+特别地，在各剩余图上重复这两项操作时，对任一固定的盒子，它的后代盒子仍覆盖该盒子的每个顶点。
+这是因为每一次允许重叠的拆分都具有覆盖性质，并且 $H_Y$ 的顶点集始终是 $Y$，无论哪些关联边已经作为圈或扩张块的边移去。

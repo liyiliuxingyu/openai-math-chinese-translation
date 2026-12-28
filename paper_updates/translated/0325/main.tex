@@ -1,0 +1,106 @@
+\PassOptionsToPackage{dvipsnames}{xcolor}
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{tikz,booktabs,array,enumitem}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{xurl,needspace,etoolbox,xcolor}
+\usepackage[unicode,bookmarksopen=true,bookmarksnumbered=true,hypertexnames=false,
+  colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={每个固定度数下非二部 Ramanujan 图的确定性构造},pdfauthor={OpenAI},pdflang={zh-CN},
+  pdfsubject={谱图论和确定性算法},pdfkeywords={Ramanujan 图，确定性算法，正则图，谱图论}}
+\renewcommand{\proofname}{证明}
+\renewcommand{\refname}{参考文献}
+\urlstyle{same}
+\raggedbottom
+\allowdisplaybreaks[1]
+\setlength{\emergencystretch}{4em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\postdisplaypenalty=9500
+\numberwithin{equation}{section}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{claim}[theorem]{断言}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\newtheorem{example}[theorem]{例}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\spec}{spec}
+\DeclareMathOperator{\supp}{supp}
+\setlist{itemsep=3pt,topsep=5pt}
+\makeatletter
+\def\statementspace{\if@nobreak\else\par\Needspace{4\baselineskip}\fi}
+\makeatother
+\BeforeBeginEnvironment{theorem}{\statementspace}
+\BeforeBeginEnvironment{proposition}{\statementspace}
+\BeforeBeginEnvironment{lemma}{\statementspace}
+\BeforeBeginEnvironment{corollary}{\statementspace}
+\BeforeBeginEnvironment{proof}{\statementspace}
+\BeforeBeginEnvironment{remark}{\statementspace}
+\pretocmd{\subsection}{\Needspace{7\baselineskip}}{}{\PackageError{paper}{Subsection spacing hook failed}{}}
+\setcounter{tocdepth}{2}
+\ExplSyntaxOn
+\cs_if_exist:NT \__xeCJK_boundary_par_carry:
+  {
+    \tl_if_in:cnT { ver@xeCJK.sty } { 3.11.0 }
+      {
+        \cs_new_eq:NN \mathzh_saved_par_carry: \__xeCJK_boundary_par_carry:
+        \AtBeginEnvironment{tikzpicture}
+          {
+            \cs_set_protected:Npn \__xeCJK_boundary_par_carry:
+              {
+                \tl_if_exist:cT
+                  { g__xeCJK_boundary_par_level_ \int_eval:n { \tex_currentgrouplevel:D + 1 } _tl }
+                  { \mathzh_saved_par_carry: }
+              }
+          }
+      }
+  }
+\ExplSyntaxOff
+\title{每个固定度数下非二部 Ramanujan 图的确定性构造}
+\author{OpenAI}
+\date{2026 年 9 月 23 日}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+对每个固定的整数 $d\ge3$，我们给出一种确定性算法，可以构造简单的非二部 $d$-正则 Ramanujan 图，
+其顶点数可以是任意充分大的偶数 $n$。算法用多项式次比特运算输出完整的邻接表，多项式的次数可以依赖于 $d$。
+与非常数特征向量对应的每个邻接特征值都严格介于 $-2\sqrt{d-1}$ 与 $2\sqrt{d-1}$ 之间。
+\end{abstract}
+\clearpage
+\begingroup
+\small
+\tableofcontents
+\endgroup
+\clearpage
+
+\input{sections/introduction}
+\input{sections/setup}
+\input{sections/accounts}
+\input{sections/foundations}
+\input{sections/early}
+\input{sections/cleanup}
+\input{sections/boundary}
+\input{sections/repair}
+\input{sections/algorithm}
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{参考文献}
+\markboth{参考文献}{参考文献}
+\begingroup
+\let\origbib\thebibliography
+\renewcommand{\thebibliography}[1]{\origbib{#1}\rightskip=0pt plus 1.85em\relax\interlinepenalty=10000\relax}
+\input{references}
+\endgroup
+\end{document}

@@ -1,0 +1,234 @@
+\PassOptionsToPackage{no-math}{fontspec}
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,array,tikz}
+\usepackage{xurl,needspace,etoolbox,xcolor}
+\usepackage[unicode,bookmarksopen=true,bookmarksnumbered=true,hypertexnames=false,
+  colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={将任意图分解为线性数量的圈与单边},pdfauthor={OpenAI},pdflang={zh-CN},
+  pdfsubject={图论与边划分},pdfkeywords={圈分解，Erdős–Gallai 猜想，割扩张，超图匹配}}
+\renewcommand{\proofname}{证明}
+\renewcommand{\refname}{参考文献}
+\urlstyle{same}
+\raggedbottom
+\allowdisplaybreaks[1]
+\setlength{\emergencystretch}{4em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\postdisplaypenalty=9500
+\usepackage[nameinlink,noabbrev]{cleveref}
+\crefname{lemma}{引理}{引理}
+\Crefname{lemma}{引理}{引理}
+\crefname{corollary}{推论}{推论}
+\Crefname{corollary}{推论}{推论}
+\crefname{proposition}{命题}{命题}
+\Crefname{proposition}{命题}{命题}
+\crefname{equation}{式}{式}
+\Crefname{equation}{式}{式}
+\crefname{section}{节}{节}
+\Crefname{section}{节}{节}
+\Crefformat{section}{#2第~#1 节#3}
+\AtBeginDocument{%
+  \def\crefpairconjunction{ 和 }%
+  \def\crefmiddleconjunction{、}%
+  \def\creflastconjunction{ 和 }%
+  \def\crefrangeconjunction{ 至 }%
+}
+% 旧版 LaTeX 可能把共用 theorem 计数器的引用全部记成 theorem。
+% 本文每组 \Cref 只引用一种环境。用首个标签的前缀指定共用计数器的名称。
+\def\MathZhTitle{定理}
+\crefname{theorem}{\MathZhTitle}{\MathZhTitle}
+\Crefname{theorem}{\MathZhTitle}{\MathZhTitle}
+\def\MathZhTypelem{引理}
+\def\MathZhTypethm{定理}
+\def\MathZhTypeprop{命题}
+\def\MathZhTypecor{推论}
+\def\MathZhTypesec{节}
+\def\MathZhSetType#1:#2\relax{\def\MathZhTitle{\csname MathZhType#1\endcsname}}
+\AtBeginDocument{%
+  \let\MathZhCref\Cref
+  \RenewDocumentCommand{\Cref}{m}{%
+    \begingroup\MathZhSetType#1\relax\MathZhCref{#1}\endgroup}}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{claim}[theorem]{断言}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\setlist{itemsep=3pt,topsep=5pt}
+\setlist[itemize]{label=\(\bullet\)}
+\makeatletter
+\def\statementspace{\if@nobreak\else\par\Needspace{4\baselineskip}\fi}
+\makeatother
+\BeforeBeginEnvironment{theorem}{\statementspace}
+\BeforeBeginEnvironment{proposition}{\statementspace}
+\BeforeBeginEnvironment{lemma}{\statementspace}
+\BeforeBeginEnvironment{corollary}{\statementspace}
+\BeforeBeginEnvironment{proof}{\statementspace}
+\pretocmd{\section}{\Needspace{9\baselineskip}}{}{\PackageError{paper}{Section spacing hook failed}{}}
+\pretocmd{\subsection}{\Needspace{7\baselineskip}}{}{\PackageError{paper}{Subsection spacing hook failed}{}}
+\pretocmd{\paragraph}{\Needspace{5\baselineskip}}{}{\PackageError{paper}{Paragraph spacing hook failed}{}}
+\title{将任意图分解为线性数量的圈与单边}
+\author{OpenAI}
+\date{2026 年 9 月 24 日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+我们证明，任意具有 \(n\) 个顶点的有限简单无向图，其边集都可划分成总数至多为 \(Cn\) 的简单圈和单边，
+其中 \(C\) 为绝对常数。这就肯定地解决了 Erd\H{o}s--Gallai 圈分解猜想。
+\end{abstract}
+\tableofcontents
+\clearpage
+
+\section{引言}
+\label{sec:introduction}
+
+将图的边集划分成圈，所用的圈数能有多小？还必须允许用单边作为一部分，
+因为森林不含圈。Erd\H{o}s--Gallai 圈分解猜想断言，只要作出这项必要的放宽，就能得到一个普适的线性界。
+本文所说的圈一律是长度至少为三的简单圈。
+
+\begin{theorem}
+\label{thm:main}
+存在绝对常数 \(C>0\)，使得对每个有限简单无向图 \(G\)，若其顶点数为 \(n\)，
+则 \(E(G)\) 可划分为至多 \(Cn\) 个部分，每个部分是一个圈的边集或只含一条边。
+\end{theorem}
+
+这一定理中的各部分可以有公共顶点，但没有公共边，而且 \(G\) 的每条边恰好出现在一个部分中。孤立顶点无须覆盖，
+当 \(E(G)=\varnothing\) 时允许空划分。
+
+这一猜想见于 Erd\H{o}s、Goodman 和 P\'osa 在 1966 年发表的论文~\cite[第~5 节]{EGP1966}。
+该文明确区分了不加限制的覆盖与边不交的覆盖，
+并记载了一个 \(O(n\log n)\) 的上界。Conlon、Fox 和 Sudakov~\cite{CFS2014} 在 2014 年把一般情形的界改进到 \(O(n\log\log n)\)。
+随后，Buci\'c 和 Montgomery~\cite{BM2024} 证明了 \(O(n\log^*n)\) 这一界，
+他们的论文于 2024 年在期刊上发表。这里，\(\log^*n\) 表示反复取对数直至结果不超过一所需的次数。\Cref{thm:main}证明了猜想中的线性界。
+这个界的数量级是最优的，因为一棵有 \(n\) 个顶点的树需要 \(n-1\) 个单边部分。还有更强的下界。
+某些完全二部图需要 \((3/2-o(1))n\) 个部分，关于这个下界及其历史，
+见~\cite[第~6 节]{BM2024}。
+
+对若干重要的图类，线性界早已为人所知。Conlon、Fox 和 Sudakov~\cite[定理~1.3 和~1.4]{CFS2014} 证明，
+二项随机图以高概率满足线性界，最小度为线性量级的图则确定地满足线性界。Kor\'andi、Krivelevich 和 Sudakov~\cite{KKS2015} 对边概率在很大范围内取值的随机图，
+得到了渐近精确的计数。对任意固定的 \(\alpha,\delta>0\)，Gir\~ao、Granet、K\"uhn 和 Osthus~\cite[定理~1.10(iii)]{GGKO2021} 证明了最小度至少为 \(\alpha n\) 且充分大的图可分解成总数至多为 \((3/2+\delta)n\) 的圈和单边。Akbari、Aloni、Beikmohammadi 和 Clow~\cite[定理~1.3]{AABC2025} 对正阶且最大度至多为四的图证明了 \(n-1\) 这一界。
+在一般问题中，既可以有稀疏区域，也可以有度数相差悬殊的顶点。
+
+边不交这一要求是本问题的关键。若允许圈和边重叠，Pyber~\cite{Pyber1985} 证明，\(n-1\) 个部分就足以覆盖任意正阶图。
+对含圈的图，Akbari、Aloni、Beikmohammadi 和 Clow~\cite[定理~1.7]{AABC2025} 将这一覆盖上界改进到 \(n-2\)。
+这样的覆盖并不能直接给出划分，因为删去重复的边可能会把其中的圈拆成许多条路。我们的构造自始至终都分别记录每条原边的归属。
+
+\Cref{thm:main}还能推出以下两个只用圈作分解的结论。这里，若图的所有顶点的度都是偶数，就称它为\emph{欧拉图}，不要求连通。
+
+\begin{corollary}
+\label{cor:eulerian-cycles}
+每个有 \(n\) 个顶点的有限简单无向欧拉图，其边集都可划分成至多 \(Cn\) 个圈，其中 \(C\) 取自\Cref{thm:main}。
+
+对任意固定的 \(\delta,p>0\)，存在 \(\eps>0\) 和整数 \(n_0\ge1\)，
+使得对每个有限简单无向欧拉图 \(G\)，若它有 \(n\ge n_0\) 个顶点，
+则其边集可划分成至多 \(\Delta(G)/2+\delta n\) 个圈，
+条件是对每个划分 \(V(G)=A\mathbin{\dot\cup}B\)，只要 \(|A|,|B|\ge\eps n\)，就有
+\[
+ e_G(A,B)\ge p|A||B|.
+\]
+这里，\(\Delta(G)\) 表示最大度，\(e_G(A,B)\) 是连接 \(A\) 与 \(B\) 的边数。
+\end{corollary}
+
+将 \(G\) 的边集划分成圈，至少需要 \(\Delta(G)/2\) 个圈，因为每个圈至多用到两条与给定顶点关联的边。
+在上述关于大割的条件下，第二个断言达到了这个下界，误差至多为一个系数可任意小的线性项。
+
+\begin{proof}
+对于第一个断言，设\Cref{thm:main}给出的划分中有 \(r\) 个圈部分和 \(s\) 个单边部分，
+其中 \(r+s\le Cn\)。由后一类边构成的图的各顶点的度均为偶数，因为删去圈保持度数的奇偶性。反复删去圈，
+这一性质仍然成立，最后将一条边也不剩，因为凡是有边且各顶点的度均为偶数的图都含有圈。这样至多用到 \(s\) 个圈，
+故圈的总数至多为 \(r+s\le Cn\)。
+欧拉图的这个 \(O(n)\) 圈数上界与 Erd\H{o}s--Gallai 猜想的等价性见~\cite[第~1.1 节]{GGKO2021}。
+
+第二个断言中关于划分所确定的割的条件，恰好就是弱 \((\eps,p)\)-拟随机条件，
+见~\cite[第~1.2 节]{GGKO2021}。该文的命题~6.3 证明了其中的猜想~1.14，
+即具有上述量词的这一界，与该文的 Erd\H{o}s--Gallai 猜想~1.4 等价，
+而后者已由\Cref{thm:main}给出。
+\end{proof}
+
+我们的论证以 Buci\'c 和 Montgomery~\cite{BM2024} 的扩张、超图匹配及路闭合方法为基础，
+也用到 Conlon、Fox 和 Sudakov~\cite{CFS2014} 较早提出的储备与稀疏割方法。
+我们使用 Lov\'asz 的路与圈分解定理~\cite{Lovasz1968} 和 Aharoni--Haxell 匹配定理~\cite{AH2000}，
+下文将给出所用的精确表述。这里还引入了一种归纳方法，在不同尺度上节省顶点，同时保留足够的边，以便从较小的图中提升圈。
+若一种分解方法反复付出与全图阶数成正比的代价，累积起来就可能多出一个与尺度个数有关的因子。这里，
+我们将一个适当前缀上的工作量都计入某个扩张层，再通过成对合并顶点节省该层阶数的一个固定比例。
+这样节省下来的部分足以抵偿递归调用之外的工作。
+
+\subsection*{证明概要}
+
+以下所有对数都以二为底。称图具有割扩张率 \(h\)，是指每个割的跨割边数都至少是较小一侧顶点数的 \(h\) 倍。
+我们在逐次减小的尺度 \(D_j=n^{(0.95)^j}\) 上拆分图。在尺度 \(D\) 上，先删去少量长圈，
+再把其余边分配到阶数至多为 \(D^{1.02}\) 的各个盒子中。盒子的顶点集可以重叠，
+但总阶数只增至原来的 \(1+O(1/\log D)\) 倍。在每个盒子中，
+我们提取出顶点互不相交、割扩张率为 \(D^{0.90}\) 的若干块。
+每个盒子中剩余的图的平均度至多为 \(D^{0.95}\)，于是可以在下一个尺度上继续这一构造。
+
+若在每个尺度上都处理所有的扩张块，累积的代价就会过大。因此，我们选出一层，使其中各块的总阶数足以抵偿整个前缀的代价，
+这个前缀还包括其后固定个数的尺度。这一层的块有两个作用。第一，扩张图可以划分为线性数量的已完成部分和若干剩余图，
+后者的总阶数与原图阶数之比可以任意小（\Cref{lem:small-residue}）。第二，可以预留一部分边用于选路，
+而不破坏这一结论。传入下一个尺度的稀疏图保留各自盒子的完整顶点集。处理各块时产生的小规模剩余图最后用归纳法处理。
+
+我们先说明非终止情形。终止情形在\Cref{sec:induction}中另行讨论。在跨过固定的尺度间隔之后，
+尚未处理的边分布稀疏，所在的后代盒子也很小。我们把这些盒子分成若干批。在此前的每个盒子 \(Y\) 内，
+除 \(O(\abs{Y}/\log D)\) 个顶点外，其余各点在该盒子各批次图的并中的度都很小。
+对于一个批次与一个选定的扩张块之间足够大的交集，我们在其中将这些顶点配对，再把每对顶点合并。
+对一个折叠集与那些在该集中有过多邻点的顶点之间的边，先将它们划分成路，再用预留的路径把修剪后的剩余路段闭合成圈，
+所需的代价是线性的。此后，将顶点成对合并时，只需留出线性数量的边作为单边部分，
+就能使余图成为简单图（\Cref{lem:pair-folding,lem:batch-resolution}）。
+
+商图的顶点数较少，故由归纳假设可将它们的边划分成圈和单边。每条商图边都保留一条原边作为代表。在合并一对顶点所得的顶点处，
+一个商图圈的代表边可能从这一对顶点中的一个进入，从另一个离开。我们用预留的扩张块中的一条路把这两个顶点连起来。
+选路引理选出的这些路两两边不交。对于同一个圈，各条路的内部都避开代表边的端点，且两两不交（\Cref{lem:routing}）。
+因此，商图中的每个圈都能提升为一个简单圈。由于度数限制施加在此前每个盒子内各批次图的并上，选路负载不会随批次数增长。
+
+在此情形下，以 \(S\) 表示所选层的总阶数。递归调用以外的全部工作用去 \(O(S+n/\log D)\) 个部分。
+商图的阶数之和至多为 \(n-S/3+O(n/\log D)\)，小规模剩余图的总阶数至多为 \(S/100\)。
+在由此得到的代价估计中，选取充分大的 \(C\)，就可使 \(S\) 的系数非正。
+为了吸收余下的 \(O(Cn/\log D)\) 的额外代价，我们证明更强的归纳上界 \(C\phi(n)n\)，其中
+\[
+ \phi(n)=\max\left\{\frac12,\,
+                 1-\frac1{\sqrt{\log n}}\right\}
+ \quad(n>1),\qquad \phi(1)=\frac12.
+\]
+商图的阶数至多为 \(D^{0.30}\)。
+其较小的 \(\phi\) 值带来量级为 \(1/\sqrt{\log D}\) 的节省，
+足以抵偿量级为 \(O(1/\log D)\) 的重叠代价。递归所用的图的阶数都严格较小，而且在选择最终常数 \(C\) 之前，
+所有尺度条件都已确定。
+
+第~\ref{sec:preliminaries} 节给出图的有关约定，并列出要引用的两个定理。
+第~\ref{sec:routing} 节和第~\ref{sec:residue} 节分别建立选路工具和处理小规模剩余图的工具。
+第~\ref{sec:splitting} 节构造各尺度层，第~\ref{sec:folding} 节将折叠与这些工具结合起来，
+第~\ref{sec:induction} 节完成归纳。
+
+\input{sections/preliminaries}
+\input{sections/routing}
+\input{sections/residue}
+\input{sections/splitting}
+\input{sections/folding}
+\input{sections/induction}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{参考文献}
+\markboth{参考文献}{参考文献}
+\begingroup
+\let\origbib\thebibliography
+\renewcommand{\thebibliography}[1]{\origbib{#1}\rightskip=0pt plus 1.85em\relax\interlinepenalty=10000\relax}
+\input{references.tex}
+\endgroup
+\end{document}

@@ -1,0 +1,382 @@
+\section{素数自变量处多项式差上的核}
+\label{sec:kernel}
+
+元组分布为指定的圈上的每条边规定了一个可容许增量的分布。现在，
+我们用支撑在素数自变量处的多项式值上的带符号核来实现这一分布在小分母处的 Fourier 乘子。
+这样就可以把避开这些值的条件转化为一对 Fourier 提升的相消。
+核的比较改编自~\cite{IntersectivePower} 中处理整数自变量的方法，这里新增的内容是局部权重中的单位条件，
+以及如何利用素数自变量实现这些权重。
+
+\subsection{参数与两槽位估计}
+
+固定下列参数，它们都只依赖于 $h$ 和元组的构造
+\begin{equation}\label{eq:parameters}
+\begin{split}
+ &\eta=\frac{1}{10000k},\qquad
+ c_m=c_m(k,\eta/4)\quad\text{取自命题~\ref{prop:prime-minor-arcs}},
+ \qquad \nu=\frac{\min(\eta,c_m/k)}{10},\\
+ &\beta=\frac{\nu}{100},\qquad \zeta=\frac{\nu}{100},\qquad
+ \tau=\frac{\beta\gamma}{1000k(d+1)},\qquad
+ \sigma=\frac{\gamma\tau}{4}.
+\end{split}
+\end{equation}
+其中 $\eta$ 控制大弧，$\nu$ 是各素数和估计共同给出的幂次改进指数，$\beta$ 控制 Fourier 截断，$\zeta$ 则用来限定辅助参数 $l$ 的大小。
+较小的指数 $\tau$ 和 $\sigma$ 留待第~\ref{sec:descent} 节的递降中使用。
+参数 $\eta$ 不同于例外质量 $\eta_{l,p}$。对尺度 $N$，置
+\begin{equation}\label{eq:kernel-cutoffs}
+ Q=N^\beta,\qquad H=N^{\beta/2},\qquad
+ \mathcal P_N=\{p\text{ 为素数}:P\le p\le Q\}.
+\end{equation}
+
+固定 $l\ge1$，记 $F=h_l$，并选取圈上的一条有向边 $v_j\to v_{j+1}$。对每个 $p\ge P$，
+令 $\pi_p$ 为如下分布，它是 $\F_p$ 上的增量 $z_{v_{j+1}}-z_{v_j}$ 在 $\mu_{l,p}^\circ$ 下的分布。
+由命题~\ref{prop:tuple-laws}，它支撑在可容许剩余类上。对 $v\in\Z$，定义
+\[
+ \Gamma_p(v/p)=\sum_{y\in\F_p}\pi_p(y)e(vy/p).
+\]
+对于非零特征标，将条件混合估计式~\eqref{eq:tuple-mixing} 应用于第二个端点，
+并与第一个端点处的共轭特征标配对，得到 $|\Gamma_p(v/p)|\le p^{-\gamma}$。
+若 $\xi$ 的分母无平方因子，且其素因子均不小于 $P$，
+则将其素数分母分解记作 $\xi=\sum_{p\mid q(\xi)}\xi_p$，
+并置 $\Gamma(\xi)=\prod_{p\mid q(\xi)}\Gamma_p(\xi_p)$。于是
+\begin{equation}\label{eq:edge-multiplier-bound}
+ \Gamma(0)=1,\qquad |\Gamma(\xi)|\le q(\xi)^{-\gamma}.
+\end{equation}
+这一乘子可以依赖于 $l$ 和选定的边，下面的估计对二者都一致成立。
+
+\begin{proposition}[有序对的相消]
+\label{prop:pair-cancellation}
+设 $N$ 充分大，$l\le N^\zeta$ 且 $D=M_0\prod_{p\in B}p\le N^\beta$，
+其中 $B$ 是有限素数集，各素数均不小于 $P$。设 $J_1,J_2:[N]\to\C$ 的模至多为一，
+且分别支撑在剩余类 $a'_1,a'_2\pmod D$ 上。
+假设 $r=a'_2-a'_1\pmod D$ 在 $l$ 处可容许，且
+\[
+ J_1(x)J_2(y)\ne0\quad\Longrightarrow\quad
+ x<y\quad\text{且}\quad y-x\notin\mathcal D_l.
+\]
+置
+\[
+ \Xi=\{\xi\in\Q/\Z:q(\xi)\le H,
+       \ q(\xi)\text{ 无平方因子},\ (q(\xi),D)=1\}.
+\]
+则对圈上任一有向边所对应的乘子都有
+\begin{equation}\label{eq:pair-cancellation}
+ D\left|\sum_{\xi\in\Xi}\Gamma(\xi)
+       \widehat{J_1}_{[N]}(-\xi)\widehat{J_2}_{[N]}(\xi)\right|
+ \ll H^{-\gamma/2}.
+\end{equation}
+\end{proposition}
+
+由于 $M_0$ 能被每个小于 $P$ 的素数整除，乘子在整个 $\Xi$ 上都有定义。为证此命题，考虑模型核
+\begin{equation}\label{eq:model-kernel}
+ k_0(n)=\frac DN\,
+   \mathbf1_{\{1\le n\le N\}}\mathbf1_{\{n\equiv r\ (D)\}}
+   \sum_{\xi\in\Xi}\Gamma(\xi)e(-\xi n).
+\end{equation}
+我们将构造一个核 $k_1$，它支撑在 $\mathcal D_l$ 上，
+且满足 $\sup_\alpha|\sum_n(k_0(n)-k_1(n))e(\alpha n)|\ll H^{-\gamma/2}$。
+我们用一个局部权重在多项式的自变量上施加 $k_0$ 中的同余限制，再用均值为一的权重来实现各因子 $\Gamma_p$。
+
+\subsection{多项式自变量上的权重}
+
+对自变量 $m$ 的周期函数，称它在模 $b$ 下的\emph{单位平均值}为对剩余类 $m\pmod b$ 中满足 $(T_l(m),b)=1$ 的那些类所取的均匀平均。
+这样的剩余类恰有
+\begin{equation}\label{eq:unit-mean-count}
+ n_b=b\prod_{\substack{p\mid b\\p\nmid l}}(1-1/p)
+     =\frac{\varphi(lb)}{\varphi(l)}
+\end{equation}
+个。事实上，整除 $l$ 的素数不排除任何自变量，因为 $(r_l,l)=1$，而其余每个素数都恰好排除模该素数的一个剩余类。
+这些平均值可按素数幂分解。将 $b$ 换成它的一个倍数，取平均的方式也是相容的，因为每个允许的剩余类都有同样多的允许的提升。
+
+对素数 $p\mid D$，选取一个能见证 $r\pmod {p^{E_p}}$ 的可容许性的自变量，
+将该点处导数的赋值记为 $s_p$。引理~\ref{lem:local-lifting} 给出一个模 $p^{E_p-s_p}$ 的剩余类，
+其上单位条件成立，且 $F$ 恒与 $r$ 模 $p^{E_p}$ 同余。在这个剩余类中均匀地提升自变量，
+就得到这个值在更高次幂模数下的均匀提升。将所选的剩余类合并，得到一个剩余类，模数为
+\[
+ d_r=\prod_{p\mid D}p^{E_p-s_p}\mid D.
+\]
+令 $\rho_D$ 等于 $n_{d_r}$ 乘以该剩余类的示性函数。则 $\rho_D$ 的单位平均值为一，
+且 $\|\rho_D\|_\infty\le D$。
+
+对每个素数 $p\nmid D$（必有 $p\ge P$），对每个 $y$，若 $\pi_p(y)>0$，
+就选取一个允许的正则自变量 $x_y\pmod p$，使得 $F(x_y)=y$。定义函数 $\psi_p$（模 $p$）如下
+\[
+ \psi_p(x_y)=n_p\pi_p(y),\qquad
+ \psi_p(x)=0\quad\text{对其余各剩余类}.
+\]
+它的单位平均值为一，且相应的加权 $F$ 值分布恰好是 $\pi_p$。置
+\[
+ B_p(m)=\psi_p(m)-1,\qquad
+ B_u(m)=\prod_{p\mid u}B_p(m),\qquad B_1=1,
+\]
+其中 $u$ 无平方因子，且 $(u,D)=1$。每个 $B_p$ 的单位平均值为零，$B_u$ 以 $u$ 为周期，
+且 $|B_u|\le u$。特别地，这些定义也规定了非单位自变量上的权重。在等差数列的素数估计中，它们对应的主项为零。
+
+展开有限多个 $\psi_p=1+B_p$ 的乘积，得到对这些素数的无平方因子乘积所对应的 $B_u$ 求和的和式。
+只保留 $u\le H$ 的项，以限制这些权重的周期。在与有理相位 $e(\alpha F(m))$ 相乘后取单位平均值时，
+若 $u$ 有任何一个素因子不出现在 $q(\alpha)$ 中，相应的项就为零。因此，
+只要 $q(\alpha)$ 中与 $D$ 互素的部分至多为 $H$，这一截断就保留了相应乘积展开式中所有可能非零的项。
+下文的比较还将估计更大分母的贡献。
+
+由引理~\ref{lem:auxiliary}，$F$ 的所有系数都是 $O_h(a_l)$。因此，存在整数 $x_*\ge1$，
+与 $l$ 无关，使得当 $x\ge x_*$ 时，有
+\begin{equation}\label{eq:kernel-polynomial-scale}
+ F(x)\asymp a_lx^k,\qquad F'(x)\asymp a_lx^{k-1},\qquad
+ |F''(x)|\ll a_lx^{k-2},
+\end{equation}
+且 $F,F'$ 均为正。置 $U=(N/a_l)^{1/k}$。由于 $a_l$ 是正整数，且 $a_l\le al^k$，故
+\[
+ U\le N^{1/k},\qquad U\gg N^{1/k-\zeta}.
+\]
+所以对充分大的 $N$，存在唯一的 $X\ge x_*$ 满足 $F(X)=N$，且 $X\asymp U$。
+记 $\Lambda'(n)=(\log n)\mathbf1_{\{n\text{ 为素数}\}}$，定义如下带符号核。
+因子 $\varphi(l)/l$ 补偿等差数列 $T_l(m)$ 中素数的密度，
+而 $F'(m)/N$ 把由此得到的关于 $m$ 的积分变为 $F$ 值上的归一化测度，具体定义如下
+\begin{equation}\label{eq:prime-kernel}
+\begin{split}
+ k_1(n)=\sum_{x_*<m\le X}&\mathbf1_{\{n=F(m)\}}
+ \frac{F'(m)}{N}\frac{\varphi(l)}{l}\Lambda'(T_l(m))\rho_D(m)\\[-2pt]
+ &\hspace{15mm}\times
+ \sum_{\substack{u\le H\\u\text{ 无平方因子}\\(u,D)=1}}B_u(m).
+\end{split}
+\end{equation}
+这里和下文的求和式中，自变量 $m$ 取整数值。每个非零项都满足 $0<F(m)\le N$ 且 $T_l(m)$ 为素数，
+因而 $k_1$ 支撑在 $\mathcal D_l\cap[N]$ 上，不要求 $k_1$ 具有正性。
+
+选取固定常数 $C$，使 $Y=ClU$ 成为 $T_l(X)$ 的一个上界。由关系式 $a_l=al^k/\lambda(l)$ 得到
+\begin{equation}\label{eq:prime-kernel-range}
+ Y\gg N^{1/k},\qquad Y\ll N^{1/k+\zeta},\qquad
+ Y^k\asymp N\lambda(l).
+\end{equation}
+特别地，$Y\le N$ 对充分大的 $N$ 成立。
+
+\subsection{Fourier 变换的一致比较}
+
+对 $i=0,1$，采用带正号的变换 $S_i(\alpha)=\sum_n k_i(n)e(\alpha n)$，
+定义在 $\R/\Z$ 上。这个符号不同于函数的 Fourier 系数所用的负号约定。
+这样选取使 $S_0$ 集中在式~\eqref{eq:model-kernel} 中出现的各个频率处。
+
+\begin{lemma}[两个核的比较]
+\label{lem:kernel-comparison}
+对命题~\ref{prop:pair-cancellation} 中所给的数据和取值范围，有
+\begin{equation}\label{eq:kernel-comparison}
+ \sup_{\alpha\in\R/\Z}|S_0(\alpha)-S_1(\alpha)|
+ \ll H^{-\gamma/2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+以 $3N^{-1+\eta}$ 为半径，围绕分母至多为 $N^\eta$ 的既约有理数取大弧。对充分大的 $N$，
+这些大弧互不相交，因为 $3\eta<1$。其余各点构成小弧。先估计两个变换在小弧上的大小，再比较大弧上的局部系数。
+
+记 $V_N(y)=N^{-1}\sum_{n\in[N]}e(yn)$。
+将式~\eqref{eq:model-kernel} 中的同余条件的示性函数展开，得到
+\begin{equation}\label{eq:model-transform}
+ S_0(\alpha)=\sum_{\xi\in\Xi}\sum_{j'\bmod D}
+ \Gamma(\xi)e(-j'r/D)V_N(\alpha-\xi+j'/D).
+\end{equation}
+共有 $O(DH^2)$ 项。各项的中心 $\xi-j'/D$ 互异，因为若有相等，就会得到一个有理数，
+其分母既与 $D$ 互素又整除 $D$，所以这个有理数是整数。
+每个中心的分母至多为 $DH\le N^{3\beta/2}\le N^\eta$。因此，在小弧上利用等比数列求和得到
+\begin{equation}\label{eq:model-minor}
+ |S_0(\alpha)|\ll DH^2N^{-\eta}.
+\end{equation}
+
+为估计 $S_1$，先对任意线性扭曲 $y'$ 考虑和式
+\[
+ \sum_{m\in I}\Lambda'(T_l(m))e(\alpha F(m)+y'm)
+\]
+其中 $I$ 为 $(x_*,X]$ 的子区间。置 $n=T_l(m)$，
+将限制条件 $n\equiv r_l\pmod l$ 展开为相应的 $l$ 个加性特征标的平均值。
+所得的每个素数和的相位都是关于 $n$ 的多项式，
+其中 $n^k$ 项的系数为 $b_k=\alpha a/\lambda(l)$。由于 $k\ge2$，
+新引入的扭曲只改变线性项的系数。
+
+固定 $\alpha$ 的一个代表元，对 $\vartheta=(k!)^2b_k$ 应用 Dirichlet 逼近定理，取
+\[
+ Q_0=\lfloor Y^kN^{-\eta/2}\rfloor.
+\]
+所得既约分数 $a'/q$ 满足 $q\le Q_0$ 及 $|\vartheta-a'/q|\le1/(qQ_0)\le q^{-2}$。
+由式~\eqref{eq:prime-kernel-range}，
+这表明 $\alpha$ 到某个有理数的距离为 $O(N^{-1+\eta/2})$，
+且该有理数的分母至多为 $(k!)^2aq$。若取的是小弧上的点，则这个分母一定大于 $N^\eta$，只要 $N$ 充分大。
+于是，利用 $Y\le N$ 并吸收固定因子 $(k!)^2a$，得到
+\[
+ Y^{\eta/4}\le q\le Y^{k-\eta/4}.
+\]
+命题~\ref{prop:prime-minor-arcs} 对线性扭曲和区间一致适用，给出的界为 $O(Y^{1-c_m})$。
+由关系式 $Y=ClU$ 及式~\eqref{eq:prime-kernel-range} 中的下界可知
+\[
+ Y^{1-c_m}\ll U\,lN^{-c_m/k}
+ \le U N^{\zeta-c_m/k}\ll U N^{-\nu}.
+\]
+这样，在展开任何周期权重之前，对 $l$ 的依赖已经计入。
+
+由式~\eqref{eq:kernel-polynomial-scale}，$F'/N$ 在 $[x_*,X]$ 上的上确界和全变差均为 $O(U^{-1})$。
+因此，由分部求和可知，计入这个权重之后，仍以 $O(N^{-\nu})$ 为界。对其余权重，
+在各自的有限周期上采用归一化的 Fourier 系数。由于 $\rho_D$ 是一个剩余类的示性函数的常数倍，
+它的 Fourier $\ell^1$ 范数为 $n_{d_r}\le D$。对 $B_u$，利用周期与上确界之积作上界，
+可知其 Fourier $\ell^1$ 范数至多为 $u^2$。
+展开式~\eqref{eq:prime-kernel} 中的权重并利用 $\varphi(l)/l\le1$，得到
+\begin{equation}\label{eq:prime-minor-kernel}
+ |S_1(\alpha)|\ll D\sum_{u\le H}u^2N^{-\nu}
+ \ll DH^3N^{-\nu}.
+\end{equation}
+式~\eqref{eq:model-minor} 和式~\eqref{eq:prime-minor-kernel} 中的指数分别为 $2\beta-\eta$ 和 $5\beta/2-\nu$。
+二者均小于 $-\beta\gamma/4$，所以这两个界均为 $O(H^{-\gamma/2})$。
+
+现设 $\alpha=\alpha_0+y$ 位于一条大弧上，
+其中 $q=q(\alpha_0)\le N^\eta$ 且 $|y|\le3N^{-1+\eta}$。
+作分解 $\alpha_0=\alpha_D+\alpha_1$，按分母的素数幂部分分成两项，
+其支撑分别包含在整除 $D$ 的素数集和不整除 $D$ 的素数集中。
+式~\eqref{eq:model-transform} 中属于中心 $\alpha_0$ 的系数如下，若没有这个中心，则系数取零。
+\begin{equation}\label{eq:model-local-coefficient}
+ c_0(\alpha_0)=
+ \begin{cases}
+ e(\alpha_Dr)\Gamma(\alpha_1),
+       &q(\alpha_D)\mid D\ \text{且}\ \alpha_1\in\Xi,\\
+ 0,&\text{其他情形}.
+ \end{cases}
+\end{equation}
+这里的符号由该中心处的 $\alpha_D=-j'/D$ 确定。其余各中心与大弧中心之间的圆周距离都至少为 $1/(qDH)$，
+所取的大弧中心为 $\alpha_0$。由于 $|y|qDH=o(1)$，对这 $O(DH^2)$ 项中的每一项作等比数列求和，
+得到
+\begin{equation}\label{eq:model-major}
+ S_0(\alpha)=c_0(\alpha_0)V_N(y)+O(qD^2H^3/N).
+\end{equation}
+
+接下来，推导 $S_1$ 相应的系数，其中也要计入素数权重的归一化。设 $u\le H$ 无平方因子且与 $D$ 互素，
+令 $A_u$ 为下列函数的单位平均值
+\[
+ b_u(m)=\rho_D(m)B_u(m)e(\alpha_0F(m)).
+\]
+它的周期整除 $b=qDu$，且 $\|b_u\|_\infty\le Du$。对 $x_*\le x'<x''\le X$，
+命题~\ref{prop:prime-progressions} 给出
+\begin{equation}\label{eq:weighted-prime-progression}
+ \sum_{x'<m\le x''}b_u(m)\frac{\varphi(l)}l\Lambda'(T_l(m))
+ =A_u(x''-x')+
+ O\big(qD^2u^2Y^{31/32}\log^2(2lbY)\big).
+\end{equation}
+事实上，一个剩余类 $m\equiv c\pmod b$ 对应于素数所在区间内的剩余类 $r_l+lc\pmod {lb}$，
+区间长度为 $l(x''-x')$。这个剩余类既约当且仅当 $(T_l(c),b)=1$，因为 $(r_l,l)=1$。
+对这样的剩余类，因子 $\varphi(l)/l$ 将素数估计的主项变为 $(x''-x')/n_b$，
+见式~\eqref{eq:unit-mean-count}。在非既约剩余类中，可能出现的素数只能是 $lb$ 的因子，
+其总对数权重为 $O(\log(lb))$，主项为零。在两个端点分别应用等差数列估计，
+再对至多 $b=qDu$ 个剩余类将误差加权求和，所用权重的模至多为 $Du$。
+这就证明了式~\eqref{eq:weighted-prime-progression}，其中也包括非既约剩余类。
+
+光滑因子 $F'(x)e(yF(x))/N$ 的上确界与全变差之和为
+\[
+ O\big((1+N|y|)/U\big).
+\]
+例如，导数的绝对值的积分可以用 $F''/N$ 和 $2\pi |y|(F')^2/N$ 的贡献来估计，
+这两项分别为 $O(U^{-1})$ 和 $O(N|y|/U)$，
+见式~\eqref{eq:kernel-polynomial-scale}。因此，
+在式~\eqref{eq:weighted-prime-progression} 中作分部求和，得到主项
+\[
+ \frac{A_u}{N}\int_{x_*}^{X}F'(x)e(yF(x))\,dx
+ =\frac{A_u}{N}\int_{F(x_*)}^{N}e(yt')\,dt'.
+\]
+归一化积分 $N^{-1}\int_{F(x_*)}^{N}e(yt')\,dt'$ 与 $V_N(y)$ 相差 $O(a_l/N+(1+N|y|)/N)$。
+这是因为缺少的起始区间的长度为 $F(x_*)\ll a_l$，而将 $[0,N]$ 上的积分与相应的整数和作比较，
+误差为 $O(1+N|y|)$。由此可知
+\begin{equation}\label{eq:prime-major}
+ S_1(\alpha)=c(\alpha_0)V_N(y)+O(H^{-\gamma/2}),\qquad
+ c(\alpha_0)=
+ \sum_{\substack{u\le H\\u\text{ 无平方因子}\\(u,D)=1}}A_u.
+\end{equation}
+支持这一断言的误差估计如下。由于 $Y^{31/32}/U\ll lN^{-1/(32k)}$，对等差数列估计的误差求和，所得至多为
+\[
+ \frac{1+N|y|}{U}\,qD^2
+ \sum_{u\le H}u^2Y^{31/32}N^{o(1)}
+ \ll N^{2\eta+4\beta+\zeta-1/(32k)+o(1)}.
+\]
+利用 $|A_u|\le Du$，可知替换积分所产生的误差为
+\[
+ O\big(DH^2(U^{-k}+N^{\eta-1})\big)
+ \ll N^{2\beta+k\zeta-1}+N^{2\beta+\eta-1}.
+\]
+式~\eqref{eq:model-major} 中的误差至多为 $N^{\eta+7\beta/2-1}$。
+这三个估计均为 $O(N^{-\beta\gamma/4})$，
+事实上，$\beta,\zeta\le\eta/1000$、$\eta=1/(10000k)$ 且 $\gamma<1$。
+第一个指数尚有严格的余量，因此其中 $o(1)$ 的损失无妨。
+
+还须比较 $c$ 与 $c_0$。这正是上面使用单位平均值和正则自变量剩余类的原因。在整除 $D$ 的素数处，每个 $A_u$ 都有公共因子
+\begin{equation}\label{eq:kernel-D-factor}
+ \chi_D(\alpha_0)=
+ \begin{cases}
+ e(\alpha_Dr),&q(\alpha_D)\mid D,\\
+ 0,&\text{其他情形}.
+ \end{cases}
+\end{equation}
+为说明这两种情形，将 $\rho_D$ 和单位平均值逐素数分解。在 $p\mid D$ 处，所选剩余类的权重的单位平均值为一，
+且 $F$ 值在模 $p^{E_p}$ 下已指定。因此，导子至多为 $p^{E_p}$ 的特征标给出它在 $r$ 处的值。
+导子更大的本原特征标的平均值为零，因为由引理~\ref{lem:local-lifting}，
+在该剩余类上 $F$ 有均匀的高次提升，所有相应自变量仍满足单位条件。
+
+置 $q_1=q(\alpha_1)$。若 $u$ 有不整除 $q_1$ 的素因子，
+则相应的局部因子 $B_p$ 的单位平均值为零，因而 $A_u=0$。对 $p^j\Vert q_1$，
+用 $\alpha_p$ 表示分母为 $p^j$ 的分量，它取自 $\alpha_1$，并令
+\[
+ a_{p,j}=\mathbb E_{\substack{m\bmod p^j\\p\nmid T_l(m)}}
+                  e(\alpha_pF(m)),\qquad
+ b_{p,j}=\mathbb E_{\substack{m\bmod p^j\\p\nmid T_l(m)}}
+                  B_p(m)e(\alpha_pF(m)).
+\]
+余下的 $A_u$ 对应于无平方因子的约数 $u$，这里取的是 $q_1$ 的约数。
+每一项均为 $\chi_D(\alpha_0)$ 乘以一个乘积，其中取因子 $b_{p,j}$（当 $p\mid u$ 时），
+否则取 $a_{p,j}$。此外，
+\begin{equation}\label{eq:kernel-local-realization}
+ a_{p,j}+b_{p,j}=
+ \begin{cases}
+ \Gamma_p(\alpha_p),&j=1,\\
+ 0,&j\ge2.
+ \end{cases}
+\end{equation}
+当 $j=1$ 时，权重 $1+B_p=\psi_p$ 将单位平均值推前为 $\pi_p$。当 $j\ge2$ 时，
+该权重支撑在允许的正则自变量对应的模 $p$ 剩余类上，而这些类中的自变量的均匀提升给出 $F$ 值的均匀提升。
+因此本原特征标的均值为零。
+
+若 $q_1\le H$，则乘积展开所需的每个无平方因子的约数都出现在定义 $c$ 的和式中。因此，
+式~\eqref{eq:kernel-local-realization} 和式~\eqref{eq:kernel-D-factor} 表明 $c=c_0$。
+这包括 $q_1$ 含有平方因子的情形，此时两者均为零。若 $q_1>H$，则模型系数为零。
+引理~\ref{lem:local-sums} 给出 $|a_{p,j}|\le p^{-8\delta j}$，
+而式~\eqref{eq:edge-multiplier-bound} 和式~\eqref{eq:kernel-local-realization} 给出 $|b_{p,j}|\le2p^{-\gamma j}$（当 $j\ge2$ 时有 $b_{p,j}=-a_{p,j}$）。
+用各项绝对值的完整求和来控制截断的乘积展开式，再用式~\eqref{eq:prime-thresholds}，得到
+\[
+ |c(\alpha_0)|\le
+ \prod_{p^j\Vert q_1}(|a_{p,j}|+|b_{p,j}|)
+ \le\prod_{p^j\Vert q_1}3p^{-\gamma j}
+ \le q_1^{-\gamma/2}<H^{-\gamma/2}.
+\]
+事实上，$p^{\gamma/2}\ge3$，所以每个因子至多为 $p^{-\gamma j/2}$。
+结合式~\eqref{eq:model-major} 和式~\eqref{eq:prime-major}，这就证明了大弧上的比较。
+再加上已证明的小弧估计，引理得证。
+\end{proof}
+
+\begin{proof}[命题~\ref{prop:pair-cancellation} 的证明] 将 $J_1,J_2$ 用零延拓到 $\Z$，
+并置
+\[
+ \mathcal B_i=\frac1N\sum_{x,n\in\Z}
+                    k_i(n)J_1(x)J_2(x+n),\qquad i=0,1.
+\]
+为跟踪符号及归一化因子，令 $\widetilde J_i(\alpha)=\sum_xJ_i(x)e(-\alpha x)$，
+此变换中采用计数测度。由特征标的正交性得到
+\[
+ \mathcal B_i=\frac1N\int_{\R/\Z}
+ S_i(\alpha)\widetilde J_1(-\alpha)
+                 \widetilde J_2(\alpha)\,d\alpha.
+\]
+以计数测度计算的两个 $\ell^2$ 范数都至多为 $\sqrt N$。
+因此，Cauchy--Schwarz 不等式、Plancherel 等式与引理~\ref{lem:kernel-comparison} 给出 $|\mathcal B_1-\mathcal B_0|\ll H^{-\gamma/2}$。
+由关于支撑与禁差的假设，$\mathcal B_1=0$。对 $\mathcal B_0$ 中有贡献的每一对，
+由其先后次序和所属的剩余类可知 $1\le n\le N$ 且 $n\equiv r\pmod D$。因此，
+代入式~\eqref{eq:model-kernel} 并置 $y=x+n$，得到
+\[
+ \mathcal B_0=\frac{D}{N^2}\sum_{\xi\in\Xi}\Gamma(\xi)
+       \sum_{x,y}J_1(x)J_2(y)e(-\xi(y-x))
+ =D\sum_{\xi\in\Xi}\Gamma(\xi)
+       \widehat{J_1}_{[N]}(-\xi)\widehat{J_2}_{[N]}(\xi).
+\]
+这恰是式~\eqref{eq:pair-cancellation}。
+\end{proof}

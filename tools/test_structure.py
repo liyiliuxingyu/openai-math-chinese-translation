@@ -1988,6 +1988,249 @@ class CoboundaryExpansion(unittest.TestCase):
                 self.check(a, b.replace(x, y))
 
 
+class DeterministicRamanujan(unittest.TestCase):
+    @staticmethod
+    def check(a, b):
+        from structure import thin_tree_paper, ramanujan_words
+        thin_tree_paper("sample.tex", a, b, ramanujan_words)
+
+    def test_both_signs(self):
+        a = r"\[a_w\quad\text{for every vertex $p$, both signs, and $2e\le w\le2d$}.\]"
+        b = r"\[a_w\quad\text{对每个顶点 $p$、两种符号及 $2e\le w\le2d$}.\]"
+        self.check(a, b)
+        for x, y in (("每个", "某个"), ("两种", "一种"), ("2e", "2d")):
+            with self.assertRaises(ValueError):
+                self.check(a, b.replace(x, y))
+
+    def test_strict_spectrum(self):
+        a = r"\[-s<\lambda<s\quad\text{for every eigenvalue $\lambda$ of }A_G|_{\mathbf1^\perp}.\]"
+        b = a.replace(r"for every eigenvalue $\lambda$ of ", r"对每个特征值 $\lambda$，所论算子为 ")
+        self.check(a, b)
+        for x, y in (("<s", r"\le s"), ("-s", "s"), ("perp", "top")):
+            with self.assertRaises(ValueError):
+                self.check(a, b.replace(x, y))
+
+    def test_switch(self):
+        a = (r"\begin{tikzpicture}\node at (1,-.8) {\small Switched edges};"
+             r"\draw[edge] (u2)--(y2);\draw[edge] (x2)--(v2);\end{tikzpicture}")
+        b = a.replace("Switched edges", "换边后的边")
+        self.check(a, b)
+        for x, y in (("换边后的边", "原来的边"), ("u2", "v2"), ("x2", "y2")):
+            with self.assertRaises(ValueError):
+                self.check(a, b.replace(x, y))
+
+    def test_moments(self):
+        a = r"\[\text{retained factors}\quad\text{absolute first moment}\quad\text{second moment}\]"
+        b = r"\[\text{保留的因子}\quad\text{一阶绝对矩}\quad\text{二阶矩}\]"
+        self.check(a, b)
+        for x, y in (("保留", "删去"), ("绝对", ""), ("二阶", "三阶")):
+            with self.assertRaises(ValueError):
+                self.check(a, b.replace(x, y))
+
+
+class PrimeDifferences(unittest.TestCase):
+    def test_unit_root(self):
+        from structure import prime_difference_paper, prime_difference_words
+        a = r"\[p\nmid T_l(x)\qquad\text{and}\qquad F'(x)\ne0\pmod p.\]"
+        b = prime_difference_words(a)
+        prime_difference_paper("test", a, b)
+        for x, y in (("且", "或"), ("nmid", "mid"), ("F'", "F"), ("ne0", "ne1")):
+            with self.assertRaises(ValueError):
+                prime_difference_paper("test", a, b.replace(x, y))
+
+    def test_index(self):
+        from structure import prime_difference_paper, prime_difference_words
+        a = r"\begin{tikzpicture}\node at (0,1) {sublist $a$};\end{tikzpicture}"
+        b = prime_difference_words(a)
+        self.assertIn("子列表", b)
+        prime_difference_paper("test", a, b)
+        for x, y in (("0,1", "1,0"), ("$a$", "$1$"), ("子列表", "原列表")):
+            with self.assertRaises(ValueError):
+                prime_difference_paper("test", a, b.replace(x, y))
+
+    def test_prime_powers(self):
+        from structure import prime_difference_paper, prime_difference_words
+        a = r"\[\Lambda'(n)=(\log n)\mathbf 1_{\{n\text{ is prime}\}}.\]"
+        b = prime_difference_words(a)
+        prime_difference_paper("test", a, b)
+        for x, y in (("Lambda'", "Lambda"), ("素数", "素数幂"), ("log", "exp")):
+            with self.assertRaises(ValueError):
+                prime_difference_paper("test", a, b.replace(x, y))
+
+    def test_locator(self):
+        from structure import prime_difference_paper, prime_difference_words
+        a = r"\cite[Theorem~1.1 and the following remarks]{ref}, $\text{from Proposition~\ref{prop:prime-minor-arcs}}$."
+        b = prime_difference_words(a)
+        prime_difference_paper("test", a, b)
+        for x, y in (("其后", "其前"), ("1.1", "1.2"), ("minor", "major"), ("命题", "定理")):
+            with self.assertRaises(ValueError):
+                prime_difference_paper("test", a, b.replace(x, y))
+
+
+class Intersective(unittest.TestCase):
+    def test_predicate(self):
+        from structure import intersective_paper, intersective_words
+        a = r"\[\sum_{p\text{ prime}}p^{-1}\quad\hbox{in at least $t+1$ blocks }b\notin S.\]"
+        b = intersective_words(a)
+        intersective_paper("test", a, b)
+        p = r"\[p\ \mathrm{prime} \quad u\le H\ \mathrm{squarefree}\]"
+        zp = r"\[p\ \text{为素数} \quad u\le H\ \text{无平方因子}\]"
+        self.assertEqual(intersective_words(p), zp)
+        intersective_paper("test", p, zp)
+        for x, y in (("无平方", "有平方"), ("为素数", "为合数")):
+            with self.assertRaises(ValueError):
+                intersective_paper("test", p, zp.replace(x, y))
+        for x, y in (("至少", "至多"), ("t+1", "t-1"), ("素数", "合数"), (r"\notin", r"\in")):
+            with self.assertRaises(ValueError):
+                intersective_paper("test", a, b.replace(x, y))
+
+    def test_diagram(self):
+        from structure import intersective_paper, intersective_words
+        a = r"\begin{tikzpicture}\node at (0,1) {probability $1/r_*$};\end{tikzpicture}"
+        b = intersective_words(a)
+        self.assertIn("概率", b)
+        intersective_paper("test", a, b)
+        for x, y in (("0,1", "1,0"), ("1/r_*", "r_*"), ("概率", "权重")):
+            with self.assertRaises(ValueError):
+                intersective_paper("test", a, b.replace(x, y))
+
+    def test_abstract(self):
+        from structure import intersective_paper
+        a = r"\begin{abstract}Exponent $c_k>0$ for $k\ge2$.\end{abstract}"
+        b = a.replace("Exponent", "指数").replace("for", "适用于")
+        intersective_paper("main.tex", a, b)
+        for x, y in (("c_k", "c_h"), (">", "<"), (r"\ge", ">")):
+            with self.assertRaises(ValueError):
+                intersective_paper("main.tex", a, b.replace(x, y))
+
+    def test_locator(self):
+        from structure import intersective_paper, intersective_words
+        a = r"See \cite[Sections~2.4--2.5 and~4 of the revised version]{Rice2019}, Eq.~\eqref{a}."
+        b = intersective_words(a)
+        intersective_paper("test", a, b)
+        self.assertEqual(
+            intersective_words(r"\cite[Theorem~2.8 of the arXiv version]{Hatami2010}"),
+            r"\cite[arXiv 版定理~2.8]{Hatami2010}")
+        self.assertEqual(
+            intersective_words(r"\cite[Proposition~4.1 and Lemmas~4.2--4.3]{squarepower}"),
+            r"\cite[命题~4.1 和引理~4.2--4.3]{squarepower}")
+        for x, y in (("修订版", ""), ("2.5", "2.6"), ("{a}", "{b}"), ("2019", "2018")):
+            with self.assertRaises(ValueError):
+                intersective_paper("test", a, b.replace(x, y))
+
+
+class CycleEdge(unittest.TestCase):
+    def test_expansion(self):
+        from structure import cycle_edge_paper
+        a = r"\[P[V']\text{ has cut expansion at least }\tau=D^{0.74}.\]"
+        b = r"\[P[V']\text{ 的割扩张率至少为 }\tau=D^{0.74}.\]"
+        cycle_edge_paper("test", a, b)
+        for x, y in (("至少", "至多"), ("0.74", "0.47"), ("V'", "V")):
+            with self.assertRaises(ValueError):
+                cycle_edge_paper("test", a, b.replace(x, y))
+
+    def test_introduction(self):
+        from structure import cycle_edge_paper
+        a = (r"\begin{abstract}\(n\)\end{abstract}\section{First}\Cref{thm:main}"
+             r"\cite[Theorems~1.3 and~1.4]{BM2024}\input{sections/preliminaries}")
+        b = a.replace("First", "引言").replace("Theorems~1.3 and~1.4", "定理~1.3 和~1.4")
+        cycle_edge_paper("main.tex", a, b)
+        for x, y in (("thm:main", "lem:main"), ("1.4", "1.9"), ("定理", "引理"), ("(n", "(m")):
+            with self.assertRaises(ValueError):
+                cycle_edge_paper("main.tex", a, b.replace(x, y))
+
+    def test_pair_probability(self):
+        from structure import cycle_edge_paper
+        a = r"\[\Pr(\{u,v\}\text{ is a pair})=\dfrac1{m-1}\quad m\text{ even}.\]"
+        b = a.replace(" is a pair", " 配成一对").replace(" even", " 为偶数")
+        cycle_edge_paper("sample", a, b)
+        for x, y in (("偶", "奇"), ("m-1", "m+1"), ("配成", "没有配成")):
+            with self.assertRaises(ValueError):
+                cycle_edge_paper("sample", a, b.replace(x, y))
+
+    def test_demand_load(self):
+        from structure import cycle_edge_paper
+        a = r"\[\text{number of demand-end occurrences at }x \le d_{F(Y)}(x)\le a.\]"
+        b = r"\[x\text{ 作为需求端点出现的次数} \le d_{F(Y)}(x)\le a.\]"
+        cycle_edge_paper("test", a, b)
+        for x, y in (("端点", "内部点"), ("(x)", "(y)"), (r"\le", r"\ge")):
+            with self.assertRaises(ValueError):
+                cycle_edge_paper("test", a, b.replace(x, y))
+
+
+class PairedStates(unittest.TestCase):
+    def test_citations(self):
+        from structure import paired_paper
+        a = r"\citet[Section~1]{HK2018} \cite[Section~3.2.1, Lemma~1]{Kenyon2014}"
+        b = r"\citet[第~1 节]{HK2018} \cite[第~3.2.1 节引理~1]{Kenyon2014}"
+        paired_paper("sample", a, b)
+        for x, y in (("citet", "cite"), ("3.2.1", "3.1.2"), ("引理", "定理")):
+            with self.assertRaises(ValueError):
+                paired_paper("sample", a, b.replace(x, y))
+
+    def test_exponential_sum(self):
+        from structure import paired_paper
+        a = r"\[Z(x)=\sum_{(r,s)\ {\rm pair}}\ii^{J(r,s)}\exp(x\omega(s)).\]"
+        b = a.replace(r"{\rm pair}", r"\text{为配对}")
+        paired_paper("sample", a, b)
+        for x, y in (("配对", "状态"), ("J(r,s)", "J(s,r)"), ("omega(s)", "omega(r)")):
+            with self.assertRaises(ValueError):
+                paired_paper("sample", a, b.replace(x, y))
+
+    def test_end_of_proof(self):
+        from structure import paired_paper
+        a = r"\begin{abstract}\(3\)\end{abstract}\section{A}\begin{proof}\(A\ne B\)\end{proof}"
+        b = a.replace("{A}", "{引言}")
+        paired_paper("paper.tex", a, b)
+        for x, y in (("3", "2"), (r"\ne", "=")):
+            with self.assertRaises(ValueError):
+                paired_paper("paper.tex", a, b.replace(x, y))
+
+    def test_triangle(self):
+        from structure import paired_paper
+        a = (r"\begin{tikzpicture}\draw[->] (v)--(w);"
+             r"\node at (0,0) {The local spoke detour};\end{tikzpicture}")
+        b = a.replace("The local spoke detour", "局部改走辐条的路径")
+        paired_paper("triangle-figure.tex", a, b)
+        for x, y in (("(v)--(w)", "(w)--(v)"), ("->", "<-"), ("辐条", "弦")):
+            with self.assertRaises(ValueError):
+                paired_paper("triangle-figure.tex", a, b.replace(x, y))
+
+
+class CirculantHadamard(unittest.TestCase):
+    def test_odd(self):
+        from structure import circulant_paper
+        a = r"\[n=2^{2s}u^2,\quad u>0\ \text{odd}.\]"
+        b = a.replace("odd", "为奇数")
+        circulant_paper("sample.tex", a, b)
+        for x, y in (("奇", "偶"), ("2s", "s"), (">", "<")):
+            with self.assertRaises(ValueError):
+                circulant_paper("sample.tex", a, b.replace(x, y))
+
+    def test_locators(self):
+        from structure import circulant_paper
+        a = "\\cite[Lemma~6 through Theorem~8 and its Corollary,\npp.~334--336]{Turyn1965}"
+        b = r"\cite[第~334--336 页引理~6 至定理~8 及其推论]{Turyn1965}"
+        circulant_paper("sample.tex", a, b)
+        for x, y in (("推论", "猜想"), ("336", "337"), ("定理~8", "定理~9")):
+            with self.assertRaises(ValueError):
+                circulant_paper("sample.tex", a, b.replace(x, y))
+
+    def test_barker(self):
+        from structure import circulant_paper
+        a = r"\[\begin{array}{c|l}7 & \texttt{+++{-}{-}+{-}}\end{array}\]"
+        circulant_paper("sample.tex", a, a)
+        for x, y in (("{-}", "+"), ("+++", "++"), ("7", "6")):
+            with self.assertRaises(ValueError):
+                circulant_paper("sample.tex", a, a.replace(x, y))
+
+    def test_enumeration(self):
+        from structure import circulant_paper
+        a = r"\begin{enumerate}[label=\textup{(\roman*)}]\item \(p\)\end{enumerate}"
+        with self.assertRaises(ValueError):
+            circulant_paper("sample.tex", a, a.replace("roman", "arabic"))
+
+
 class SelectorThreshold(unittest.TestCase):
     @staticmethod
     def check(a, b, name="sections/selector.tex"):

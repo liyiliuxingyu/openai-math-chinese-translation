@@ -3276,6 +3276,319 @@ def coboundary_words(s):
     return s
 
 
+def ramanujan_words(s):
+    """0325. Translate prose in formulae, diagrams, and citation locators."""
+    for en, zh in (
+        (r"\text{ near }", r"\text{ 靠近 }"),
+        (r"\text{ survives}", r"\text{ 存活}"),
+        (r"\text{absolute first moment}", r"\text{一阶绝对矩}"),
+        (r"\text{after death}", r"\text{终止后}"),
+        (r"\text{for every eigenvalue $\lambda$ of }", r"\text{对每个特征值 $\lambda$，所论算子为 }"),
+        (r"\text{for every vertex $p$, both signs, and $2e\le w\le2d$}",
+         r"\text{对每个顶点 $p$、两种符号及 $2e\le w\le2d$}"),
+        (r"\text{has positive probability}", r"\text{具有正概率}"),
+        (r"\text{nonspecial survival}", r"\text{非特殊存活}"),
+        (r"\text{on }", r"\text{作用空间为 }"),
+        (r"\hbox{on }", r"\hbox{作用空间为 }"),
+        (r"\hbox{and}", r"\hbox{且}"),
+        (r"\text{retained factors}", r"\text{保留的因子}"),
+        (r"\text{second moment}", r"\text{二阶矩}"),
+        (r"\text{stub embeddings of }", r"\text{半边嵌入，所嵌入的图为 }"),
+        (r"\text{when }", r"\text{当 }"),
+        (r"\text{while alive}", r"\text{存活时}"),
+        (r"\textbf{1. Early pairing}", r"\textbf{1. 初期配对}"),
+        (r"Positive signed precisions;\\trace and entry bounds.", r"带符号精度矩阵正定，\\控制迹和矩阵元。"),
+        (r"\textbf{2. Separation}", r"\textbf{2. 分离}"),
+        (r"Distinct unresolved vertices;\\no short joins or returns.", r"未决顶点各异，\\无短连接路径或短返回路径。"),
+        (r"\textbf{3. Boundary completion}", r"\textbf{3. 边界补全}"),
+        (r"Small row energies, then entry errors;\\nonconstant spectrum in\\",
+         r"先压低行能量，再控制逐项误差，\\非常数谱位于\\"),
+        (r"\textbf{4. Local estimates and switches}", r"\textbf{4. 局部估计与换边}"),
+        (r"Near-edge mass and typical bulk blocks;\\nonconstant spectrum in $(-s,s)$.",
+         r"谱边缘附近的质量与典型主体块，\\非常数谱位于 $(-s,s)$。"),
+        (r"\small Original edges", r"\small 原来的边"),
+        (r"\small Switched edges", r"\small 换边后的边"),
+    ):
+        s = s.replace(en, zh)
+    for en, zh in (
+        ("Conjecture~3.1", "猜想~3.1"), ("Corollary~1.3", "推论~1.3"),
+        ("Remarks~3.10 and~3.12", "注~3.10 和~3.12"),
+        ("Sections~1.4, 3 and~5", "第~1.4、3 和~5 节"),
+        ("Sections~2, 7 and~11", "第~2、7 和~11 节"),
+        ("Sections~3 and~5", "第~3 和~5 节"), ("Sections~6 and~8", "第~6 和~8 节"),
+        ("Sections~7 and~11", "第~7 和~11 节"), ("Section~2.2", "第~2.2 节"),
+        ("Section~3", "第~3 节"), ("Section~4.4, Theorem~3(iii)", "第~4.4 节，定理~3(iii)"),
+        ("Section~6, Eq.~(6.2)", "第~6 节，式~(6.2)"),
+        ("Section~6, Theorem~6.3", "第~6 节，定理~6.3"), ("Section~I", "第~I 节"),
+        ("Theorems~5.3 and~5.5", "定理~5.3 和~5.5"),
+        ("Theorem~1.1", "定理~1.1"), ("Theorem~1.2", "定理~1.2"),
+        ("Theorem~1.2 and Corollary~2.2", "定理~1.2 和推论~2.2"),
+        ("Theorem~1.3", "定理~1.3"), ("Theorem~3(iii)", "定理~3(iii)"),
+        ("Theorem~6.1", "定理~6.1"),
+    ):
+        s = s.replace(r"\cite[" + en + "]", r"\cite[" + zh + "]")
+    return s
+
+
+def prime_difference_words(s):
+    """0330. Keep unit and derivative conditions, prime ranges and support."""
+    for e, c in (
+        (" allowed regular", " 为允许的正则自变量"),
+        (" and ", " 且 "), (" avoiding at ", " 避差，指标为 "),
+        (" for a prime ", "，其中素数为 "), (" for every ", " 对每个 "),
+        (" is prime", " 为素数"), (" on ", " 在 "), (" prime", " 为素数"),
+        (" squarefree", " 无平方因子"), (" unmarked blocks ", " 个未标记块 "),
+        ("and", "且"), ("at all other classes", "对其余各剩余类"),
+        ("for every ", "对每个 "), ("for real ", "对实值 "), ("in at least ", "在至少 "),
+        ("otherwise", "其他情形"),
+        (r"from Proposition~\ref{prop:prime-minor-arcs}", r"取自命题~\ref{prop:prime-minor-arcs}"),
+    ):
+        s = s.replace(r"\text{" + e + "}", r"\text{" + c + "}")
+    def translate(t):
+        for e, c in (
+            ("Old plus lists whose addresses forget to $u$", "略去一个块后地址为 $u$ 的原有正号列表"),
+            ("concatenate", "拼接"), ("sublist ", "子列表 "),
+            ("independent uniform entries", " 个相互独立的均匀项"),
+            (r"For $v\in V_+$ with $u_S(v)=(u,\sigma_a)$, retain only indices",
+             r"对满足 $v\in V_+$ 和 $u_S(v)=(u,\sigma_a)$ 的槽位，只保留下列指标"),
+            ("retained at every ", "指标获保留，对所有 "),
+            # With a forced row break, keep the width and centering without a paragraph box.
+            ("align=center,text width=11.4cm,anchor=north",
+             "align=center,minimum width=11.4cm,anchor=north"),
+        ):
+            t = t.replace(e, c)
+        return t
+    s = TIKZ.sub(lambda m: translate(m[0]), s)
+    places = {
+        "Chapter~3": "第~3 章",
+        "Proposition~4.1 and Lemmas~4.2--4.3": "命题~4.1 及引理~4.2--4.3",
+        "Theorem~2.8 of the arXiv version": "arXiv 版定理~2.8",
+        "Lemmas~5.2--5.3": "引理~5.2--5.3",
+        "Theorems~1 and~2": "定理~1 和~2",
+        "Theorem~1.1 and the following remarks": "定理~1.1 及其后的注记",
+        "section ``Multilinear estimates and Fourier lifts''": "“多重线性估计与 Fourier 提升”一节",
+    }
+    places.update({"Section~"+v: "第~"+v+" 节" for v in ("1.2", "2.1", "3")})
+    places.update({"Theorem~"+v: "定理~"+v for v in ("1.1", "4.1")})
+
+    def locator(m):
+        key = " ".join(m[1].split())
+        if key not in places:
+            raise ValueError("Unknown prime differences citation locator")
+        return r"\cite[" + places[key] + "]"
+    return re.sub(r"\\cite\[([^]]+)\]", locator, s)
+
+
+def prime_difference_paper(name, src, tr):
+    a = thin_tree_paper(name, src, tr, prime_difference_words)
+    for pat in (r"\\(?:articleid|ref|eqref)\{[^{}]*\}", r"\\(?:Prb|Lambda)\b'?", r"\\nmid\b"):
+        if re.findall(pat, a) != re.findall(pat, tr):
+            raise ValueError("Prime differences reference, weight or condition differs")
+    return a
+
+
+def intersective_words(s):
+    """0329. Translate predicates, address labels and citation locators only."""
+    for e, c in (
+        (" on ", " 在 "), (" prime", " 为素数"), (" regular", " 正则"),
+        (" squarefree", " 无平方因子"), ("at the other arguments", "在其他自变量处"),
+        ("for every ", "对每个 "), ("for every prime ", "对每个素数 "),
+        ("for real ", "对实值 "), ("for some ", "对某个 "),
+        ("otherwise", "其他情形"), ("over ", "在 "),
+    ):
+        s = s.replace(r"\text{" + e + "}", r"\text{" + c + "}")
+    s = s.replace(r"\mathrm{prime}", r"\text{为素数}").replace(
+        r"\mathrm{squarefree}", r"\text{无平方因子}")
+    s = s.replace(r"\hbox{and}", r"\hbox{和}").replace(
+        r"\hbox{in at least $t+1$ blocks }", r"\hbox{在至少 $t+1$ 个块中 }")
+    def translate(t):
+        for e, c in (
+            (r"old plus lists\\addresses", r"个原有正号列表\\地址"),
+            (r"one new list at $u$\\length", r"$u$ 处的一个新列表\\长度"),
+            ("bijective relabeling", "双射重标号"), ("no restriction", "不作限制"),
+            (r"restrict the index\\to ", r"把指标\\限制为 "),
+            ("probability ", "概率 "), ("uniform on ", "均匀取自 "),
+        ):
+            t = t.replace(e, c)
+        return t
+    s = TIKZ.sub(lambda m: translate(m[0]), s)
+    places = {
+        "Lemmas~2.1--2.2 and Section~3": "引理~2.1--2.2 和第~3 节",
+        "Proposition~4.1 and Lemmas~4.2--4.3": "命题~4.1 和引理~4.2--4.3",
+        "Theorem~2.8 of the arXiv version": "arXiv 版定理~2.8",
+        "Lemmas~5.1--5.2": "引理~5.1--5.2",
+        "Proposition~9.2 and Theorem~9.3": "命题~9.2 和定理~9.3",
+        "Sections~2.4--2.5 and~4 of the revised version": "修订版第~2.4--2.5 节和第~4 节",
+        "Sections~7--8, especially Propositions~7.2 and~8.1": "第~7--8 节，特别是命题~7.2 和~8.1",
+        "Section~6, especially Proposition~6.1": "第~6 节，特别是命题~6.1",
+    }
+    places.update({"Section~"+v: "第~"+v+" 节" for v in ("2", "3", "8")})
+    places.update({"Theorem~"+v: "定理~"+v for v in ("1.1", "4.1")})
+
+    def locator(m):
+        key = " ".join(m[1].split())
+        if key not in places:
+            raise ValueError("Unknown intersective polynomial citation locator")
+        return r"\cite[" + places[key] + "]"
+    return re.sub(r"\\cite\[([^]]+)\]", locator, s)
+
+
+def intersective_paper(name, src, tr):
+    """Check each paragraph, the regrouping diagram, indicators and citations."""
+    a = thin_tree_paper(name, src, tr, intersective_words)
+    for pat in (r"\\hbox\{[^{}]*\}", r"\\(?:articleid|ref|eqref)\{[^{}]*\}"):
+        if re.findall(pat, a) != re.findall(pat, tr):
+            raise ValueError("Intersective predicate, address or reference differs")
+    if name == "main.tex":
+        full = (r"\bibliographystyle{alpha}" + "\n" +
+                "\\clearpage\n\\phantomsection\n\\addcontentsline{toc}{section}{References}\n" +
+                r"\bibliography{references/references}")
+        heading = "\\clearpage\n\\phantomsection\n\\addcontentsline{toc}{section}{参考文献}\n"
+        if full in src:
+            if heading not in tr:
+                raise ValueError("Missing intersective bibliography bookmark")
+            a = a.replace(full, heading + "\\bibliographystyle{alpha}\n\\bibliography{references}")
+    return a
+
+
+def cycle_edge_words(s):
+    """0328. Map the predicate text and preserve every formula and locator."""
+    for e, c in (
+        ("for every ", "对每个 "), ("number of parts", "部分数"),
+        (" is used by ", " 用于匹配 "), (" and ", " 且 "),
+        (" has cut expansion at least ", " 的割扩张率至少为 "),
+        (" and every ", " 和每个 "), (" even", " 为偶数"), (" odd", " 为奇数"),
+        (" is a pair", " 配成一对"),
+        ("two prescribed disjoint pairs occur", "两个指定的不交点对同时出现"),
+        (" active", " 活跃"), (" in ", " 在 "), ("if ", "若 "),
+    ):
+        s = s.replace(r"\text{" + e + "}", r"\text{" + c + "}")
+    s = s.replace(r"\text{number of demand-end occurrences at }x",
+                  r"x\text{ 作为需求端点出现的次数}")
+    for e, c in (("a quotient cycle", "商图中的圈"), ("{lift}", "{提升}"),
+                 ("original edges and switch paths", "原边与转换路")):
+        s = s.replace(e, c)
+    places = {
+        "Corollary~22": "推论~22", "Lemma~14": "引理~14", "Lemma~25": "引理~25",
+        "Lemma~2.3": "引理~2.3", "Lemma~3.1": "引理~3.1", "Lemma~6.3": "引理~6.3",
+        "Proposition~8 and Lemma~9": "命题~8 和引理~9",
+        "Section~2.2 and Lemma~23": "第~2.2 节和引理~23",
+        "Theorems~1.3 and~1.4": "定理~1.3 和~1.4",
+    }
+    places.update({"Section~"+v: "第~"+v+" 节" for v in ("1.1", "1.2", "3", "4", "5", "6")})
+    places.update({"Theorem~"+v: "定理~"+v for v in ("1", "1.10(iii)", "1.3", "1.7", "21", "6")})
+
+    def locator(m):
+        key = " ".join(m[1].split())
+        if key not in places:
+            raise ValueError("Unknown cycle decomposition locator")
+        return r"\cite[" + places[key] + "]"
+    return re.sub(r"\\cite\[([^]]+)\]", locator, s)
+
+
+def cycle_edge_paper(name, src, tr):
+    """Check the introduction in the driver too, including both corollary claims."""
+    a, b = cycle_edge_words(src), tr
+    if name == "main.tex":
+        def extract(s):
+            abstract = s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+            intro = s[s.index(r"\section{"):s.index(r"\input{sections/preliminaries}")]
+            return abstract + "\n\n" + intro
+        a, b = extract(a), extract(b)
+    thin_tree_paper("cycle_edge", a, b, lambda x: x)
+    for pat in (r"\\begin\{enumerate\}\[[^]]+\]", r"\\Cref\{[^}]*\}", r"\\item\b"):
+        if [re.findall(pat, x) for x in paragraphs(a)] != [re.findall(pat, x) for x in paragraphs(b)]:
+            raise ValueError("Cycle decomposition reference or enumeration differs")
+    return cycle_edge_words(src)
+
+
+def paired_words(s):
+    """0327. Keep the edge names head/tail and the subscript act as notation."""
+    for a, b in (
+        (r"\text{white faces}", r"\text{白面}"),
+        (r"\text{nontriangular regions}", r"\text{非三角形区域}"),
+        (r"\text{nontriangular faces}", r"\text{非三角形面}"),
+        (r"\hbox{is an integer}", r"\hbox{为整数}"),
+        (r"{\rm pair}", r"\text{为配对}"),
+        ("The two local edge choices", "两种局部选边方式"),
+        ("The local spoke detour", "局部改走辐条的路径"),
+    ):
+        s = s.replace(a, b)
+    places = {
+        "Corollary~1.13": "推论~1.13", "Corollary~3": "推论~3",
+        "Lemma~1": "引理~1", "Lemma~5": "引理~5",
+        "Section~1": "第~1 节", "Section~4": "第~4 节",
+        "Section~3.2.1, Lemma~1": "第~3.2.1 节引理~1",
+        "Theorem~1": "定理~1", "Theorem~2.2": "定理~2.2",
+        "Theorem~4.3": "定理~4.3", "Theorem~4.6": "定理~4.6",
+        "Theorem~4.16": "定理~4.16",
+    }
+    def locator(m):
+        key = " ".join(m[2].split())
+        if key not in places:
+            raise ValueError("Unknown paired states citation locator")
+        return m[1] + "[" + places[key] + "]"
+    return re.sub(r"(\\cite[pt]?)\[([^]]+)\]", locator, s)
+
+
+def paired_paper(name, src, tr):
+    """Check both the caption and the complete abstract and seven sections."""
+    a, b = paired_words(src), tr
+    if name == "paper.tex":
+        def extract(s):
+            abstract = s[s.index(r"\begin{abstract}"):s.index(r"\end{abstract}")]
+            body = s[s.index(r"\section{"):s.rindex(r"\end{proof}") + len(r"\end{proof}")]
+            return abstract + "\n\n" + body
+        a, b = extract(a), extract(b)
+    thin_tree_paper("paired", a, b, lambda x: x)
+    for pat in (r"\\cite[pt]?(?:\[[^]]*\])?\{[^}]+\}", r"\\Needspace\{[^}]+\}"):
+        if [re.findall(pat, x) for x in paragraphs(a)] != [re.findall(pat, x) for x in paragraphs(b)]:
+            raise ValueError("Paired states citation or spacing differs")
+    return paired_words(src)
+
+
+def circulant_words(s):
+    """0326. Preserve the two predicates and the published citation locators."""
+    s = s.replace(r"\text{odd}", r"\text{为奇数}")
+    s = s.replace(r"\text{for }", r"\text{对于 }")
+    places = {
+        "pp.~319--323": "第~319--323 页",
+        "Corollary~2 to Theorem~6, p.~333, and Theorem~8 with its Corollary, pp.~335--336":
+            "第~333 页定理~6 的推论~2 及第~335--336 页定理~8 和它的推论",
+        "p.~321, item~(4), and Theorem~5, pp.~328--329":
+            "第~321 页第~(4) 项及第~328--329 页定理~5",
+        "Lemma~6 through Theorem~8 and its Corollary, pp.~334--336":
+            "第~334--336 页引理~6 至定理~8 及其推论",
+        "pp.~320--321": "第~320--321 页",
+        "Statement~I": "断言~I",
+        "p.~337": "第~337 页",
+        "author manuscript, proof of Theorem~3.5, p.~10": "作者手稿第~10 页定理~3.5 的证明",
+        "p.~395, footnote~2": "第~395 页脚注~2",
+        "p.~330": "第~330 页",
+        "Theorem~1": "定理~1",
+        "Section~1": "第~1 节",
+    }
+    def locator(m):
+        key = " ".join(m[1].split())
+        if key not in places:
+            raise ValueError("Unknown circulant paper citation locator")
+        return r"\cite[" + places[key] + "]"
+    return re.sub(r"\\cite\[([^]]+)\]", locator, s)
+
+
+def circulant_paper(name, a, b):
+    """Compare formula order, printed sign examples, and list labels."""
+    for pattern in (r"\\texttt\{(?:[^{}]|\{[-+]\})*\}", r"\\begin\{enumerate\}\[[^]]*\]"):
+        if re.findall(pattern, a) != re.findall(pattern, b):
+            raise ValueError("Barker sequence or list numbering differs")
+    if name == "main.tex":
+        driver = "\\bibliographystyle{plain}\n\\begingroup\n\\RaggedRight\n\\bibliography{references}"
+        if a.count(driver) != 1:
+            raise ValueError("Unexpected circulant bibliography loader")
+        a = a.replace(driver, "\\begingroup\n\\RaggedRight\n\\bibliographystyle{plain}\n\\bibliography{references}")
+    return thin_tree_paper(name, a, b, circulant_words)
+
+
 def thin_tree_paper(name, src, tr, words=thin_tree_words):
     """0318–0319. Keep the formula and citation order within each paragraph."""
     from limit_cycles import events
@@ -5207,7 +5520,7 @@ def compare(original, translated, *, pending=()):
         bibfile = bib[1] + ".bib"
         styles = re.findall(r"\\bibliographystyle\{([^}]+)\}", main_source)
         if len(styles) != 1 or (styles[0],bib[1]) not in {
-            ("alpha","references"), ("plainurl","references"), ("alphaurl","references/references"), ("amsplain","references/references"), ("amsplain","references"), ("abbrv","references"), ("plain","references"), ("plain","refs"), ("plain","references/literature"), ("plain","refs/sources"), ("abbrvnat","references"), ("plainnat","references"), ("plainnat","references/references"), ("plainnat","bibliography"), ("plainnat","sources/references")
+            ("alpha","references"), ("alpha","references/references"), ("plainurl","references"), ("alphaurl","references/references"), ("amsplain","references/references"), ("amsplain","references"), ("abbrv","references"), ("plain","references"), ("plain","refs"), ("plain","references/literature"), ("plain","refs/sources"), ("abbrvnat","references"), ("plainnat","references"), ("plainnat","references/references"), ("plainnat","bibliography"), ("plainnat","sources/references")
         }:
             raise ValueError("Unexpected BibTeX style or bibliography path")
         style = styles[0]
@@ -5334,6 +5647,41 @@ def compare(original, translated, *, pending=()):
                 and name != "references.tex"):
             try:
                 a = thin_tree_paper(name, a, b, coboundary_words)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if ({"sections/repair.tex", "sections/foundations.tex", "figures/construction.tex", "figures/switch.tex"} <= en
+                and name != "references.tex"):
+            try:
+                a = thin_tree_paper(name, a, b, ramanujan_words)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if ({"sections/primes.tex", "sections/lifts.tex", "figures/list-concatenation.tex",
+             "sections/kernel.tex", "sections/descent.tex"} <= en and name in en):
+            try:
+                a = prime_difference_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if ({"sections/tuples.tex", "sections/lifts.tex", "figures/list-regrouping.tex",
+             "sections/kernel.tex", "sections/local.tex"} <= en and name in en):
+            try:
+                a = intersective_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if ({"sections/folding.tex", "sections/splitting.tex", "figures/lifting.tex",
+             "sections/residue.tex"} <= en and name in en):
+            try:
+                a = cycle_edge_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if {"paper.tex", "triangle-figure.tex"} <= en and name in en:
+            try:
+                a = paired_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if ({"sections/products.tex", "sections/local.tex", "sections/contradiction.tex",
+             "sections/reduction.tex", "macros.tex"} <= en and name not in {"macros.tex", "main.bbl"}):
+            try:
+                a = circulant_paper(name, a, b)
             except ValueError as exc:
                 errors.append([name, str(exc)])
         if ({"sections/selector.tex", "sections/rounding.tex", "figures/one-level-delay.tex"} <= en
@@ -5961,6 +6309,7 @@ def compare(original, translated, *, pending=()):
                     errors.append([name, idx, "missing Chinese bibliography title"])
                 elif (name.endswith(".bbl") or name == "../references/references.tex"
                       or (name == "references/bibliography.tex" and "sections/selector.tex" in en)
+                      or (name == "references.tex" and "figures/switch.tex" in en and "sections/repair.tex" in en)
                       or (name == "references.tex" and "figures/attachments.tex" in en and "sections/construction.tex" in en)
                       or (name == "references.tex" and "figures/outside-label.tex" in en and "sections/resampling.tex" in en)
                       or (name == "references.tex" and "figures/coupling.tex" in en and "sections/01_covering.tex" in en)
