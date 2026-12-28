@@ -1,8 +1,8 @@
-# OpenAI 数学论文中文全译 · 第 113–263、266–272、275–330 篇
+# OpenAI 数学论文中文全译 · 第 113–263、266–272、275–335 篇
 
-截至 2026 年 12 月 28 日，已译完第 001–263、266–272、275–330 篇，共 326 篇。合订本共 13,715 页。第 330 篇共 37 页，见合订本第 13679–13715 页。第 123 篇另附一份独立证明稿，已译出 22 页，单列于下方。
+截至 2026 年 12 月 28 日，已译完第 001–263、266–272、275–335 篇，共 331 篇。合订本共 13,844 页。第 335 篇共 18 页，见合订本第 13827–13844 页。第 123 篇另附一份独立证明稿，已译出 22 页，单列于下方。
 
-[764 篇全目录及逐篇状态](catalogue-764.csv) · [756 篇视图](catalogue-756.csv) · [752 篇视图](catalogue-752.csv) · [原 748 篇视图](catalogue-748.csv) · [机器可读进度](progress.json) · [合订本核验记录](combined-check.json) · [第 331 篇原始文件清单](next-331.json)
+[764 篇全目录及逐篇状态](catalogue-764.csv) · [756 篇视图](catalogue-756.csv) · [752 篇视图](catalogue-752.csv) · [原 748 篇视图](catalogue-748.csv) · [机器可读进度](progress.json) · [合订本核验记录](combined-check.json) · [第 336 篇原始文件清单](next-336.json)
 
 [12 月 25 日新增 8 篇与第 753 篇修订稿](plan-757-764.md)列出 2,478 页新增稿件及旧稿更正的出处和续译位置。[定位数据](plan-757-764.json)按各稿的原始行号登记，新增稿件从各自的 `build/main.tex` 第 1 行开始。
 
@@ -226,6 +226,11 @@
 | 328 | [将任意图分解为线性数量的圈与单边](output/328_zh.pdf) | 32 | 28 | 13609–13636 | [原文](original/0328/main.pdf) · [译稿](translated/0328/) · [核对](qa/0328/release_review.json) |
 | 329 | [相交多项式差问题中指数仅依赖于次数的幂次改进](output/329_zh.pdf) | 47 | 42 | 13637–13678 | [原文](original/0329/power-saving-intersective-polynomial-differences.pdf) · [译稿](translated/0329/) · [核对](qa/0329/release_review.json) |
 | 330 | [素数自变量处多项式差问题的幂次改进](output/330_zh.pdf) | 42 | 37 | 13679–13715 | [原文](original/0330/prime-argument-polynomial-differences.pdf) · [译稿](translated/0330/) · [核对](qa/0330/release_review.json) |
+| 331 | [无平方差集的幂次改进](output/331_zh.pdf) | 48 | 42 | 13716–13757 | [原文](original/0331/paper.pdf) · [译稿](translated/0331/) · [核对](qa/0331/release_review.json) |
+| 332 | [平面点集平分直线数的幂次改进](output/332_zh.pdf) | 31 | 26 | 13758–13783 | [原文](original/0332/main.pdf) · [译稿](translated/0332/) · [核对](qa/0332/release_review.json) |
+| 333 | [禁团图的对应染色](output/333_zh.pdf) | 29 | 25 | 13784–13808 | [原文](original/0333/correspondence-coloring-forbidden-clique.pdf) · [译稿](translated/0333/) · [核对](qa/0333/release_review.json) |
+| 334 | [禁团图独立数的一个对数下界](output/334_zh.pdf) | 21 | 18 | 13809–13826 | [原文](original/0334/paper.pdf) · [译稿](translated/0334/) · [核对](qa/0334/release_review.json) |
+| 335 | [无限拟阵填充／覆盖猜想的一个反例](output/335_zh.pdf) | 20 | 18 | 13827–13844 | [原文](original/0335/paper.pdf) · [译稿](translated/0335/) · [核对](qa/0335/release_review.json) |
 
 ## 第 123 篇独立附稿
 
@@ -241,9 +246,9 @@
 
 ## 统计口径和接续
 
-逐篇比对 PDF 路径后，[固定版](https://github.com/openai/math/tree/4eaee87548250b2682affda7d05d947c05554bae) 的 721 篇都能在[扩充版](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/CONTENTS.md) 的 748 篇中找到，前 128 篇的目录位置相同。[12 月 14 日版](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/CONTENTS.md) 增加 4 篇，保留原有编号，另编第 749–752 篇。[对照记录](upstream-2026-12-16.json)包含各篇 PDF、源目录与主文件的 Git 对象。[12 月 19 日版](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/CONTENTS.md) 新增第 753–756 篇，未改动已登记的论文文件。[增量记录](upstream-2026-12-20.json)列出 18 个 Git 对象、字节数和 SHA-256，包括第 756 篇的 6 份插图源码。[12 月 25 日版](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/CONTENTS.md) 新增第 757–764 篇，修订第 753 篇。两版的正文差异另列，仍按一篇计。[本次增量](upstream-2026-12-27.json)登记 24 个新增文件和 3 个修订文件。已按固定版底稿核译 326 篇。按固定目录还剩 395 篇，按最新目录还剩 438 篇。第 264–265、273–274 篇暂未翻译，计入剩余篇数。第 712–748 篇共 37 篇均在计划内，已有的提要和节选不计作全文。另列旧稿《VP 与 VNP 不同》已有摘要，尚待译正文，不计入 764 篇。目录统计按稿件，未将同一成果的不同版本合并计数。
+逐篇比对 PDF 路径后，[固定版](https://github.com/openai/math/tree/4eaee87548250b2682affda7d05d947c05554bae) 的 721 篇都能在[扩充版](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/CONTENTS.md) 的 748 篇中找到，前 128 篇的目录位置相同。[12 月 14 日版](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/CONTENTS.md) 增加 4 篇，保留原有编号，另编第 749–752 篇。[对照记录](upstream-2026-12-16.json)包含各篇 PDF、源目录与主文件的 Git 对象。[12 月 19 日版](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/CONTENTS.md) 新增第 753–756 篇，未改动已登记的论文文件。[增量记录](upstream-2026-12-20.json)列出 18 个 Git 对象、字节数和 SHA-256，包括第 756 篇的 6 份插图源码。[12 月 25 日版](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/CONTENTS.md) 新增第 757–764 篇，修订第 753 篇。两版的正文差异另列，仍按一篇计。[本次增量](upstream-2026-12-27.json)登记 24 个新增文件和 3 个修订文件。已按固定版底稿核译 331 篇。按固定目录还剩 390 篇，按最新目录还剩 433 篇。第 264–265、273–274 篇暂未翻译，计入剩余篇数。第 712–748 篇共 37 篇均在计划内，已有的提要和节选不计作全文。另列旧稿《VP 与 VNP 不同》已有摘要，尚待译正文，不计入 764 篇。目录统计按稿件，未将同一成果的不同版本合并计数。
 
-第 331 篇《无平方差集的幂次改进》从[原始清单](next-331.json)所列的入口文件第 1 行接续。[第 330 篇校读记录](qa/0330/notes.md)列出译文与核验范围。第 712–748 篇选译进度另存，选译线从第 737 篇第 2 节接续，先对照定理 2.1。
+第 336 篇《超图性质的影响度一致界》从[原始清单](next-336.json)所列的入口文件第 1 行接续。[第 335 篇校读记录](qa/0335/notes.md)列出译文与核验范围。第 712–748 篇选译进度另存，选译线从第 737 篇第 2 节接续，先对照定理 2.1。
 
 ## 编译与核验
 
@@ -258,7 +263,7 @@ python3 verify.py
 
 第 126 篇的两套有限算术程序均已运行。模 1009 的增广矩阵秩为 868，另一程序用 849 个非零整数系数直接核对两个乘积恒等式。复算方法见[第 126 篇编译说明](translated/0126/)。核验范围限于这部分有限计算。
 
-安装 PyMuPDF 1.26.6 后，在完整仓库的本目录中运行下列命令，即可从第 112 篇合订本和第 113–263、266–272、275–330 篇中文单行本生成新合订本和一份逐页核验记录。也可传入已核对的第 123 篇合订本及新的输出路径。
+安装 PyMuPDF 1.26.6 后，在完整仓库的本目录中运行下列命令，即可从第 112 篇合订本和第 113–263、266–272、275–335 篇中文单行本生成新合订本和一份逐页核验记录。也可传入已核对的第 123 篇合订本及新的输出路径。
 
 ~~~sh
 python3 combine.py
@@ -266,6 +271,6 @@ python3 combine.py
 python3 combine.py /path/to/OpenAI-math-001-123-zh.pdf runtime/rebuilt.pdf
 ~~~
 
-本版由第 112 篇合订本追加 214 篇构成。逐页比对文字、尺寸、链接矩形和目标，并核对书签和页码。第 128 篇采用 [XeLaTeX 编译](translated/0128/)，详见[译者记录](qa/0128/notes.md)。[第 127 篇合订本检查](combined-check-127.json)仍可查阅。不同环境重建的 PDF 二进制摘要可能不同。
+本版由第 112 篇合订本追加 219 篇构成。逐页比对文字、尺寸、链接矩形和目标，并核对书签和页码。第 128 篇采用 [XeLaTeX 编译](translated/0128/)，详见[译者记录](qa/0128/notes.md)。[第 127 篇合订本检查](combined-check-127.json)仍可查阅。不同环境重建的 PDF 二进制摘要可能不同。
 
 第 124–127 篇和第 123 篇附稿按入口文件的编排顺序翻译，核对数学表达式、标签、引用编号、外部链接目标及排版。各篇两次独立编译的 PDF 逐字节一致。以上工作未独立证明论文中的定理，也未作 Lean 形式化验证。

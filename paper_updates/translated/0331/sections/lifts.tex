@@ -1,0 +1,326 @@
+\section{Fourier 提升的一致矩估计}
+\label{sec:lift-moments}
+
+现在把整数区间上的有界函数转移到各素数剩余类空间的乘积上。保留分母有界的有理频率未必能保持逐点界或正性。
+我们需要用每个固定阶矩的一致上界来代替，且要求在任意保留若干完整的分母类后仍然成立。先控制精确素数支撑对应的一个平方函数，
+再通过对称化恢复原来的和。相关的算术矩估计与 Fourier 提升见文献~\cite[arXiv 版定理~2]{BloomMaynard2022} 和~\cite[第~3 节]{GreenSawhney2025}。
+这里用到的一致估计将在下文证明。
+
+设 \(\mathcal P\) 是有限素数集，赋予
+\[
+ X_{\mathcal P}=\prod_{p\in\mathcal P}\mathbb F_p
+\]
+ 均匀概率测度。特征标以 \(\xi=\sum_{p\in\mathcal P}a_p/p\pmod1\) 为指标，
+其中 \(a_p\in\{0,\ldots,p-1\}\)，并记
+\[
+ e(z\xi)=\prod_{p\in\mathcal P}e(a_pz_p/p),
+ \qquad e(t)=\exp(2\pi i t).
+\]
+ 它的精确素数支撑是 \(\{p:a_p\ne0\}\)，其既约分母为这些素数的乘积。特别地，\(q(0)=1\)。
+在每个坐标上对等比数列求和可知，这些特征标构成一组标准正交基。对 \(U\subseteq\mathcal P\)，
+置 \(q_U=\prod_{p\in U}p\)，其中 \(q_\varnothing=1\)。
+
+设 \(I\) 是由连续整数组成的非空区间，长度为 \(L\)，并设 \(f:I\to\mathbb C\)。定义
+\[
+ \widehat f_I(\xi)=\frac1L\sum_{n\in I}f(n)e(-n\xi),
+ \qquad
+ f_U(z_U)=\sum_{q(\xi)=q_U}\widehat f_I(\xi)e(z_U\xi).
+\]
+ 对 \(Q\ge1\)，Fourier 提升为
+\[
+ \mathcal L_{I,\mathcal P,Q}f
+   =\sum_{\substack{U\subseteq\mathcal P\\q_U\le Q}}f_U.
+\]
+ 若 \(\mathcal F\) 是这些支撑的一个子族，
+记 \(\mathcal L^{\mathcal F}_{I,\mathcal P,Q}f=\sum_{U\in\mathcal F}f_U\)。
+因此，保留某个支撑就意味着保留既约分母恰为相应分母的全部频率。每个 \(f_U\) 只依赖于 \(z_U\)，
+且在属于 \(U\) 的各个坐标上均值都为零。若 \(f\) 为实值，则 \(f_U\) 也为实值，因为求和集合关于取负封闭。
+
+\begin{remark}[提升未必非负] 取不同的素数 $p,q$，使得 $p,q\le Q<pq$，
+并取 $\mathcal P=\{p,q\}$。令 $I$ 的长度能被 $pq$ 整除，
+令 $f$ 为同余式 $n\equiv a\pmod p$ 与 $n\equiv b\pmod q$ 同时成立的示性函数。
+这种截断保留支撑 $\varnothing,\{p\},\{q\}$，略去 $\{p,q\}$。
+由于每对剩余类恰好出现 $|I|/(pq)$ 次，对这三个分量求和得到
+\[
+ \mathcal L_{I,\mathcal P,Q}f(z_p,z_q)
+ =\frac{1_{z_p=a}}q+\frac{1_{z_q=b}}p-\frac1{pq}.
+\]
+ 特别地，当两个坐标都没有取到指定的剩余类时，提升等于 $-1/(pq)$。这就是为什么即使原函数是示性函数，多重线性估计也必须允许带符号的输入。
+\end{remark}
+
+\begin{lemma}[Fourier 提升的一致矩估计]
+\label{lem:lift-moments}
+ 设 \(Q\ge1\)，\(I\) 的长度为 \(L\ge10Q^6\)，并设 \(\|f\|_\infty\le M\)。
+令 \(\mathcal F\) 为 \(\{U\subseteq\mathcal P:q_U\le Q\}\) 的任意子族，置
+\[
+ k=\max\{|U|:U\subseteq\mathcal P,\ q_U\le Q\}.
+\]
+ 对每个整数 \(r\ge1\)，定义
+\[
+ K_{2r}=\left(\frac{(2r)!}{2^r r!}\right)^{1/(2r)},
+ \qquad
+ A_r=2eK_{2r}\,2^{(r+3)/4}.
+\]
+ 则
+\begin{equation}
+ \left\|\mathcal L^{\mathcal F}_{I,\mathcal P,Q}f\right\|_{2r}
+ \le 2M(k+1)A_r^k.
+ \label{eq:lift-explicit-moment}
+\end{equation}
+ 因此，固定 \(r\) 时，此范数至多为 \(M Q^{o_r(1)}\)（当 \(Q\to\infty\) 时），
+这个估计对 \(I,f,\mathcal P\) 及 \(\mathcal F\) 一致成立。
+\end{lemma}
+
+\begin{proof}
+ \textit{条件平方和的界。}\quad 在估计矩之前，先建立一个条件平方和的上界。
+对每个 \(B\subseteq\mathcal P\)，只要 \(q_B\le Q\)，就对任意固定值 \(z_B\) 有
+\begin{equation}
+ \sum_{\substack{U\in\mathcal F\\U\supseteq B}}
+   \mathbb E\bigl(|f_U|^2\mid z_B\bigr)
+ \le 4M^2 4^{|B|}.
+ \label{eq:lift-core-bound}
+\end{equation}
+ 这里的条件期望对 \(B\) 以外的坐标积分。对其中的加项而言，\(U\) 以外的坐标无关紧要。
+
+为计算系数，写成 \(U=B\sqcup A\)，
+并把 \(U\) 上的一个频率唯一地分解为 \(\xi=\xi_B+\eta\)，
+两项的精确支撑分别为 \(B\) 和 \(A\)。固定 \(z_B\) 后，外部特征标 \(e(z_A\eta)\) 的系数为
+\begin{equation}
+ c_B(\eta;z_B)=\frac1L\sum_{n\in I}f(n)e(-n\eta)
+       \prod_{p\in B}\bigl(p1_{n\equiv z_p\ (p)}-1\bigr).
+ \label{eq:lift-core-coefficient}
+\end{equation}
+ 事实上，在 \(p\) 处对非零频率求和得到
+\[
+ \sum_{a=1}^{p-1}e\bigl(a(z_p-n)/p\bigr)
+   =p1_{n\equiv z_p\ (p)}-1.
+\]
+ 用 \(\Omega_B\) 表示所有外部频率集的并，这些频率集来自满足条件的 \(U\in\mathcal F\)，
+即要求 \(U\supseteq B\)。不同的外部支撑给出互不相交的频率集，其中的分母都至多为 \(Q/q_B\)，
+且与 \(q_B\) 互素。因此由条件 Parseval 等式，
+式~\eqref{eq:lift-core-bound} 左侧等于 \(\sum_{\eta\in\Omega_B}|c_B(\eta;z_B)|^2\)。
+
+按子集展开式~\eqref{eq:lift-core-coefficient} 中的乘积，
+以 \(J\subseteq B\) 为指标。相应的系数向量除了一个符号以外为
+\begin{equation}
+ c_J(\eta)=\frac{q_J}{L}
+   \sum_{\substack{n\in I\\n\equiv z_J\ (q_J)}}f(n)e(-n\eta),
+ \qquad \eta\in\Omega_B.
+ \label{eq:lift-progression-coefficient}
+\end{equation}
+ 该式中的同余条件表示在 \(J\) 中各素数处的同余式同时成立，等价地，就是取模 \(q_J\) 的相应唯一剩余类。
+当 \(J=\varnothing\) 时，它不施加任何限制。
+
+把相应的等差数列写成 \(n=a+q_Jt\)，其中 \(t\) 遍历一个连续整数区间 \(T\)，其长度为 \(L_J\)。
+由于 \(q_J\le Q\) 且 \(L\ge10Q^6\)，有
+\[
+ |L_J-L/q_J|\le1,
+ \qquad L_J\ge0.9L/q_J,
+ \qquad q_JL_J/L\le1.1.
+\]
+ 去掉相位 \(e(-a\eta)\) 后，
+式~\eqref{eq:lift-progression-coefficient} 是 \(q_JL_J/L\) 乘以 \(t\mapsto f(a+q_Jt)\) 在频率 \(q_J\eta\) 处的归一化 Fourier 系数。
+
+这些频率仍互不相同。事实上，\(\eta-\eta'\) 的分母与 \(q_J\) 互素，
+所以从 \(q_J(\eta-\eta')\in\mathbb Z\) 可推出 \(\eta=\eta'\pmod1\)。
+乘以 \(q_J\) 也保持各外部频率的既约分母不变。因此，所得频率的分母均至多为 \(Q\)，
+按圆周距离度量时两两至少相隔 \(Q^{-2}\)，
+个数至多为 \(\sum_{q\le Q}\varphi(q)\le Q^2\)，
+其中 \(\varphi(1)=1\) 计入了零频率。
+
+这是一个大筛法类型的分离频率估计，可对照文献~\cite[定理~1]{MontgomeryVaughan1973}。
+长度假设使我们能给出如下初等的 Gram 矩阵估计。考虑这些归一化的指数向量在 \(L^2(T)\) 中的 Gram 矩阵。
+其对角元均为 1。对不同的频率 \(\theta,\theta'\)，由等比求和得
+\[
+ \left|\frac1{L_J}\sum_{t\in T}e\bigl(t(\theta-\theta')\bigr)\right|
+ \le \frac1{2L_J\|\theta-\theta'\|_{\mathbb R/\mathbb Z}}
+ \le\frac{Q^2}{2L_J}.
+\]
+ 其算子范数至多为各行元素绝对值之和的最大值，因而至多为
+\[
+ 1+\frac{Q^4}{2L_J}
+ \le1+\frac{Q^4q_J}{1.8L}
+ \le1+\frac1{18Q}\le\frac{19}{18}.
+\]
+ Fourier 分析映射的范数的平方等于这个 Gram 矩阵的范数。所以
+\[
+ \left(\sum_{\eta\in\Omega_B}|c_J(\eta)|^2\right)^{1/2}
+ \le1.1\sqrt{19/18}\,
+       \left(\frac1{L_J}\sum_{t\in T}|f(a+q_Jt)|^2\right)^{1/2}
+ \le2M.
+\]
+ 对 \(2^{|B|}\) 个子集 \(J\) 用欧氏范数的三角不等式，就证明了式~\eqref{eq:lift-core-bound}。
+
+\textit{平方函数的矩。}\quad 接下来用这个界控制
+\[
+ S(z)=\left(\sum_{U\in\mathcal F}|f_U(z_U)|^2\right)^{1/2}.
+\]
+ 置 \(T_r=\mathbb E S^{2r}\) 及 \(T_0=1\)。将该矩中的前 \(r-1\) 个因子展开，
+并固定它们的支撑 \(U_1,\ldots,U_{r-1}\)。
+其乘积只依赖于 \(W=U_1\cup\cdots\cup U_{r-1}\) 中的坐标，且 \(|W|\le(r-1)k\)。
+对最后一个支撑 \(U\)，令 \(B=U\cap W\)。对 \(W\) 以外的坐标积分，
+得到的恰是 \(\mathbb E(|f_U|^2\mid z_B)\)，
+因为 \(f_U\) 的坐标中位于 \(B\) 以外的都是此前未用过的。对每个固定的交集 \(B\)，
+把该式对满足 \(U\cap W=B\) 的支撑求和，式~\eqref{eq:lift-core-bound} 给出此和的上界。
+只有 \(B\) 满足 \(q_B\le Q\) 时才可能出现，且可能的交集至多有 \(2^{(r-1)k}\) 个。由此得到
+\[
+ T_r\le4M^2 4^k2^{(r-1)k}T_{r-1}.
+\]
+ 由归纳法有
+\begin{equation}
+ T_r\le(4M^2)^r4^{kr}2^{kr(r-1)/2},
+ \qquad
+ \|S\|_{2r}\le2M\,2^{k(r+3)/4}.
+ \label{eq:lift-square-function}
+\end{equation}
+ 这种取条件期望的论证允许各支撑任意重叠。余下的任务是从这个平方函数恢复原来的和。
+
+\textit{还原各项之和。}\quad 固定大小 \(j\ge1\)，用 \(j\) 种颜色独立且均匀地给各坐标着色。
+若一个支撑恰好含有每种颜色的一个坐标，就称它为横截支撑。
+每个大小为 \(j\) 的支撑以概率 \(\pi_j=j!/j^j\) 成为横截支撑。固定一种着色 \(c\)，
+令 \(\mathcal T\) 为这种着色下保留下来的、属于 \(\mathcal F\) 的横截支撑所成的族。
+
+对每个坐标取相互独立的副本 \(X_p^0,X_p^1\)。用 \(\operatorname{swap}_p\) 表示交换这对副本的操作，定义
+\[
+ D_U=\prod_{p\in U}(I-\operatorname{swap}_p)f_U(X^0).
+\]
+ 由逐坐标的中心化可知 \(\mathbb E_{X^1}D_U=f_U(X^0)\)，因为展开乘积后，
+每个用到至少一个复制坐标的项的条件均值都为零。因此，由 Jensen 不等式得到
+\[
+ \left\|\sum_{U\in\mathcal T}f_U\right\|_{2r}
+ \le\left\|\sum_{U\in\mathcal T}D_U\right\|_{L^{2r}(X^0,X^1)}.
+\]
+ 逐坐标交换相互独立的副本是一种标准的对称化手法，
+见文献~\cite[arXiv 版第~4 节]{DeLaPenaMontgomerySmith1995}。
+独立地对每对坐标作交换会保持它们的联合分布，并使 \(D_U\) 乘以相应符号的乘积。
+对独立随机符号 \((\epsilon_p)_{p\in\mathcal P}\)，有
+\begin{equation}
+ \left\|\sum_{U\in\mathcal T}D_U\right\|_{L^{2r}(X^0,X^1)}
+ =\left\|\sum_{U\in\mathcal T}D_U\prod_{p\in U}\epsilon_p
+       \right\|_{L^{2r}(X^0,X^1,\epsilon)}.
+ \label{eq:lift-sign-symmetrization}
+\end{equation}
+ 这里的符号以单个坐标为指标，不能只用颜色作指标。每个单项式包含来自每个颜色类的一个坐标符号。
+
+为完整起见，下面给出带有上述常数 \(K_{2r}\) 的标量随机符号估计。
+\begin{equation}
+ \left\|\sum_i a_i\epsilon_i\right\|_{2r}
+ \le K_{2r}\left(\sum_i|a_i|^2\right)^{1/2}.
+ \label{eq:lift-scalar-khintchine}
+\end{equation}
+ 对非负系数 \(b_i\)，将偶数阶矩展开后，
+只保留各重数形如 \(2m_i\) 且满足 \(\sum_i m_i=r\) 的项。由于 \((2m)!\ge2^m m!\)，
+这个矩至多为
+\[
+ \frac{(2r)!}{2^r}
+ \sum_{\sum m_i=r}\prod_i\frac{b_i^{2m_i}}{m_i!}
+ =\frac{(2r)!}{2^r r!}\left(\sum_i b_i^2\right)^r.
+\]
+ 对复系数 \(a_i\)，展开 \((\sum a_i\epsilon_i)^r(\sum\overline{a_i}\epsilon_i)^r\) 并逐项取绝对值，
+保留下来的项可由取 \(b_i=|a_i|\) 后的展开式控制。
+这就在所需的一般性下证明了式~\eqref{eq:lift-scalar-khintchine}。
+
+固定副本 \(X^0,X^1\)，对式~\eqref{eq:lift-scalar-khintchine} 在 \(j\) 个颜色类上迭代。
+每步在 \(L^r\) 中用如下 Minkowski 不等式。
+\[
+ \left\|\left(\sum_i|B_i|^2\right)^{1/2}\right\|_{2r}
+ \le\left(\sum_i\|B_i\|_{2r}^2\right)^{1/2}.
+\]
+ 因此，对颜色类的个数作归纳得到
+\[
+ \left\|\sum_{U\in\mathcal T}D_U\prod_{p\in U}\epsilon_p
+       \right\|_{L^{2r}(\epsilon)}
+ \le K_{2r}^j\left(\sum_{U\in\mathcal T}|D_U|^2\right)^{1/2}.
+\]
+
+为估计这个差分平方函数，用 \(\eta\in\{0,1\}^j\) 给副本的选法编号，每种颜色选一个副本。
+由于每个 \(U\in\mathcal T\) 恰好含有每种颜色的一个坐标，故
+\[
+ D_U=\sum_{\eta\in\{0,1\}^j}(-1)^{|\eta|}
+    f_U\bigl((X_p^{\eta_{c(p)}})_{p\in U}\bigr).
+\]
+ 对每个固定的 \(\eta\)，由所选的全部坐标组成的向量服从原来的乘积分布。于是，
+在 \(L^{2r}(\ell^2(\mathcal T))\) 中应用 Minkowski 不等式得到
+\[
+ \left\|\left(\sum_{U\in\mathcal T}|D_U|^2\right)^{1/2}\right\|_{2r}
+ \le2^j\left\|\left(\sum_{U\in\mathcal T}|f_U|^2\right)^{1/2}\right\|_{2r}
+ \le2^j\|S\|_{2r}.
+\]
+ 结合式~\eqref{eq:lift-sign-symmetrization}，
+这就证明了横截支撑情形的上界 \((2K_{2r})^j\|S\|_{2r}\)。
+
+对着色取平均。由于每个支撑都以概率 \(\pi_j\) 被保留，再次应用 Minkowski 不等式得到
+\[
+ \left\|\sum_{\substack{U\in\mathcal F\\|U|=j}}f_U\right\|_{2r}
+ \le\frac{j^j}{j!}(2K_{2r})^j\|S\|_{2r}
+ \le(2eK_{2r})^j\|S\|_{2r}.
+\]
+ 这里 \(j!\ge(j/e)^j\)，也可以通过将 \(\log x\) 从 1 积分到 \(j\) 来证明。
+大小为零的项是常数，绝对值不超过 \(S\)。
+对 \(0\le j\le k\) 求和并使用式~\eqref{eq:lift-square-function}，
+就证明了式~\eqref{eq:lift-explicit-moment}。
+
+最后，\(k\) 个不同素数之积至少为 \((k+1)!\)，所以 \((k+1)!\le Q\)。
+由界 \(\log(k!)\ge k\log k-k\) 得到 \(k=O(\log Q/\log\log Q)\)。因此，
+固定 \(r\) 时，式~\eqref{eq:lift-explicit-moment} 右端去掉 \(M\) 后的对数为 \(o(\log Q)\)。
+以上所有界均不依赖于区间的位置、所取的素数集及保留的支撑族。这就证明了所述的一致性。
+\end{proof}
+
+下面单独记下固定剩余类坐标所付出的代价。这一代价是所固定纤维的大小的某个幂，在多重线性估计中使用矩估计时，必须将其显式保留。
+
+\begin{lemma}[提升的特殊化]
+\label{lem:lift-specialization}
+ 设 \(B\subseteq\mathcal P\)、\(z_B\in X_B\)，
+并设 \(G:X_{\mathcal P}\to\mathbb C\)。对每个有限的 \(p\ge1\)，有
+\begin{equation}
+ \|G(z_B,\cdot)\|_{L^p(X_{\mathcal P\setminus B})}
+ \le q_B^{1/p}\|G\|_{L^p(X_{\mathcal P})}.
+ \label{eq:lift-specialization}
+\end{equation}
+ 在引理~\ref{lem:lift-moments} 的情形下，由此得到，对每个固定的 \(z_B\) 都有
+\[
+ \left\|\bigl(\mathcal L^{\mathcal F}_{I,\mathcal P,Q}f\bigr)
+                  (z_B,\cdot)\right\|_{2r}
+ \le 2M q_B^{1/(2r)}(k+1)A_r^k.
+\]
+ 在任意 \(H\ge1\) 处按剩余分母分成两部分后，每一部分也有同样的界。特殊化之前，这两部分对应于下列由完整支撑组成的族。
+\[
+ \mathcal F_{\le H,B}
+  =\{U\in\mathcal F:q_{U\setminus B}\le H\},
+ \qquad
+ \mathcal F_{>H,B}
+  =\{U\in\mathcal F:q_{U\setminus B}>H\}.
+\]
+ 特殊化之后，它们的 Fourier 支撑对应的剩余分母分别至多为 \(H\) 和大于 \(H\)。
+\end{lemma}
+
+\begin{proof}
+ 指定纤维在均匀测度下的概率为 \(1/q_B\)。它对 \(\mathbb E|G|^p\) 的贡献为
+\[
+ q_B^{-1}\mathbb E_{z_{\mathcal P\setminus B}}
+ |G(z_B,z_{\mathcal P\setminus B})|^p.
+\]
+ 舍去其他所有非负贡献就证明了式~\eqref{eq:lift-specialization}。
+把引理~\ref{lem:lift-moments} 应用于上面列出的每个族。
+每个属于 \(f_U\) 的特征标在 \(B\) 上特殊化后，恰好保留坐标支撑 \(U\setminus B\)。
+把这些特征标组合起来可以使系数相消，但不会产生上述剩余分母范围以外的新频率。最后的断言由此得证。
+\end{proof}
+
+特别地，当 \(d\ge2\) 时，若在多重线性估计中使用一个 \(L^2\) 范数及 \(d-1\) 个范数（取在 \(L^{2(d-1)}\) 中），
+并且在每个槽位固定相同的坐标，就会引入总的特殊化因子
+\[
+ q_B^{1/2}\left(q_B^{1/(2(d-1))}\right)^{d-1}=q_B.
+\]
+ 两个特殊化的 \(L^2\) 因子同样引入 \(q_B\)。原有界函数乘以常数后，各范数界也只乘以其绝对值。
+
+为便于后面作一致估计，可以把这种慢于任意正幂的依赖关系完全显式地写出。置
+\[
+ k_*(Q)=\max\{j\in\mathbb Z_{\ge0}:(j+1)!\le Q\},
+ \qquad
+ \mathfrak M_r(Q)=2\bigl(k_*(Q)+1\bigr)A_r^{k_*(Q)}.
+\]
+ 矩估计给出的上界至多为 \(M\mathfrak M_r(Q)\)，
+且对每个固定的 \(r\) 及 \(\epsilon>0\)，
+都有 \(\mathfrak M_r(Q)\le Q^\epsilon\)，只要 \(Q\) 充分大。
+阈值可以依赖于 \(r,\epsilon\)，却不依赖于任何区间、函数、纤维或所保留的族。所以，即使固定的矩阶数很大，
+任意固定有限多个上界函数 \(\mathfrak M_r(Q)\) 的乘积的增长仍慢于任意正幂。输入界和特殊化幂次仍是显式的。

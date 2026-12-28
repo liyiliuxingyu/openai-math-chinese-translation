@@ -1,0 +1,253 @@
+\section{分裂顶点并估计三角形质量}
+\label{sec:splitting}
+
+在有序三角形分布下取平均，局部游走赋予三角形一个角处的两个邻点的概率分布彼此接近。现在从这些分布联合抽样。若两个样本相同，
+三角形在该顶点处的两条关联边就保留在该顶点的同一副本上。对反向转移概率施加一个条件，就可保证每个副本的邻域权重都很小。
+
+\subsection{对所有行联合抽样}
+
+我们使用 Kleinberg 和 Tardos~\cite[第~3 节引理~3.1 和~3.2]{KleinbergTardos2002} 的共用拒绝抽样构造。Angel 和 Spinka~\cite[定理~2 和第~2.1 小节]{AngelSpinka2021} 给出了下面陈述的更精确的两两不一致概率估计。
+下面的简短证明一次给出所有行的联合分布。
+
+\begin{lemma}[共用拒绝抽样]
+\label{lem:shared-rejection}
+ 设 $I$ 和 $J$ 为非空有限集，设 $(p_i)_{i\in I}$ 是 $J$ 上的一族概率分布。
+存在具有联合分布的随机变量 $(Y_i)_{i\in I}$，使得 $Y_i$ 的分布为 $p_i$，
+且对任意 $i,i'\in I$，都有
+\[
+ \mathbb P(Y_i\ne Y_{i'})
+ \le \frac{2\|p_i-p_{i'}\|_{\mathrm{TV}}}
+ {1+\|p_i-p_{i'}\|_{\mathrm{TV}}}
+ \le 2\|p_i-p_{i'}\|_{\mathrm{TV}}.
+\]
+ 所得联合分布的支撑有限。
+\end{lemma}
+
+\begin{proof}
+ 记 $m=|J|$。取一列独立试验 $(Z_t,U_t)_{t\ge1}$，
+其中 $Z_t$ 在 $J$ 上均匀分布，$U_t$ 在 $[0,1]$ 上均匀分布。对每个 $i$，令 $Y_i=Z_t$，
+这里取第一次满足 $U_t\le p_i(Z_t)$ 的试验。一次试验被第 $i$ 行接受的概率为 $1/m$，
+而该行接受的值服从分布 $p_i$。更具体地，对 $y\in J$ 有
+\[
+ \mathbb P(Y_i=y)
+ =\sum_{t\ge1}(1-1/m)^{t-1}\frac{p_i(y)}m=p_i(y).
+\]
+ 每行都几乎必然停止。由于 $I$ 有限，几乎必然在有限次试验之后所有行都已停止。
+
+固定两行 $p,q$，置 $d=\|p-q\|_{\mathrm{TV}}$。在至少有一行接受的第一次试验中，两行都接受的概率为
+\[
+ \frac{\sum_{y\in J}\min(p(y),q(y))}
+ {\sum_{y\in J}\max(p(y),q(y))}
+ =\frac{1-d}{1+d}.
+\]
+ 在这一事件上，两行的标号相同。在其他情形下也可能相同，故不一致的概率至多为 $2d/(1+d)$。最后，
+标号向量取值于有限集 $J^I$，故它所诱导的分布有有限支撑。无限试验序列只是构造这个有限联合分布的一种方便手段。
+\end{proof}
+
+\subsection{容许标号与顶点分裂}
+
+设 $H$ 是赋有正顶点权重的有限图。假设每条边 $uv$ 的公共邻点权重满足 $c_{uv}\ge1/x$，
+每个邻域的权重至多为 $e^x$，且 $H$ 满足式~\eqref{eq:cross-mass} 中的交叉质量条件，
+常数为 $C\ge1$。这里 $x\ge32$。若 $H$ 有边，则必有三角形。本小节始终假设 $T_H(w)>0$。
+
+取整数 $j$ 如引理~\ref{lem:entropy-smoothing} 所给。对每个非孤立顶点 $u$，
+用 $K_u=K_u^j$ 表示 $N_H(u)$ 上相应的转移核。可以舍去孤立顶点，因为它们对边质量和三角形质量均无贡献。
+有向边上的概率测度为
+\[
+ \mu(u,v)=\frac{w_uw_vc_{uv}}{6T_H(w)}.
+\]
+ 给定 $u$ 时，第二个坐标的分布为 $\pi_u(v)=w_vc_{uv}/h_u$，
+且 $K_u$ 关于 $\pi_u$ 可逆。我们使用该引理中的常数
+\[
+ A_C=10+42C^2+2C,
+ \qquad B_C=2\sqrt{A_C+1}.
+\]
+ 特别地，$K_u(v,y)\le xw_y$，平均行熵至多为 $A_C\log x$，且对一个加权有序三角形，
+以其另两个顶点为指标的两行之间的平均全变差距离至多为 $B_C\sqrt{\log x/x}$。
+
+对每个非孤立的 $u$，将引理~\ref{lem:shared-rejection} 应用于 $K_u$ 的所有行。
+将赋给 $v\in N_H(u)$ 的标号记为 $Y_{u,v}$。对不同顶点 $u$，可独立地按这些有限联合分布抽样。
+我们将按标号对 $u$ 的邻点分组，同时使每一组的总权重至多为 $e^{\sqrt x}$。为此，对标号 $y$，
+在关联 $(u,v)$ 处称其为\emph{容许的}，条件是
+\begin{equation}\label{eq:admissible-label}
+ K_u(y,v)\ge w_v e^{-\sqrt x}.
+\end{equation}
+ 对标号的一个固定实现，定义
+\[
+ A_{u,y}=\{v\in N_H(u):Y_{u,v}=y
+       \text{ 且 }K_u(y,v)\ge w_ve^{-\sqrt x}\}.
+\]
+ 式~\eqref{eq:admissible-label} 中之所以选用反向转移，是为了使同一组的所有顶点都能与同一个概率行向量比较，即
+\begin{equation}\label{eq:label-group-weight}
+ w(A_{u,y})
+ \le e^{\sqrt x}\sum_{v\in A_{u,y}}K_u(y,v)
+ \le e^{\sqrt x}.
+\end{equation}
+ 这对标号的每个实现都成立。下一个引理表明，在三角形分布下，容许性要求只会排除很小一部分关联。
+
+\begin{lemma}
+\label{lem:reverse-admissibility}
+ 标号 $Y_{u,v}$ 不容许的概率按 $(u,v)\sim\mu$ 取平均后至多为
+\begin{equation}\label{eq:inadmissibility-bound}
+ \delta_x:=\frac{(A_C+1)\log x}{\sqrt x+\log x}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 在联合分布 $(u,v)\sim\mu$、$y\sim K_u(v,\cdot)$ 下，由可逆性得到
+\[
+ (u,v,y)\ \stackrel{\mathrm{law}}=\ (u,y,v).
+\]
+ 在这一分布的支撑上，$K_u(v,y)$ 和 $K_u(y,v)$ 均为正，因为所有 $\pi_u$ 均为正，
+且 $\pi_u(v)K_u(v,y)=\pi_u(y)K_u(y,v)$。因此
+\[
+ \ell:=\log\frac{w_v}{K_u(y,v)}
+ \quad\text{满足}\quad
+ \mathbb E\ell=H_j\le A_C\log x.
+\]
+ 将密度界用于反向转移的行得到 $\ell\ge-\log x$。不容许恰好是事件 $\ell>\sqrt x$。
+将 Markov 不等式用于非负随机变量 $\ell+\log x$ 即证得式~\eqref{eq:inadmissibility-bound}。
+这里不需要单独给出某一行的熵界。
+\end{proof}
+
+现在对标号的每个固定实现，将这些组组成一个图。对每个非空组，构造一个顶点 $(u,y)$，赋以权重 $w_u$。
+对每条边 $uv$，若它属于 $H$ 且两端的关联标号都容许，
+就在 $(u,Y_{u,v})$ 和 $(v,Y_{v,u})$ 之间放置一条边。记所得图为 $H'$。
+图~\ref{fig:label-splitting} 给出了在一个顶点处的构造。约定空图的最大邻域权重为零。
+\input{figures/splitting}
+
+\begin{lemma}
+\label{lem:weighted-splitting}
+ 可以选取这些标号，使得投影 $(u,y)\mapsto u$ 保持权重、将有向边单射地映到 $H$ 的有向边，且有
+\begin{align}
+ \max_{a\in V(H')}w(N_{H'}(a))&\le e^{\sqrt x},
+ \label{eq:split-neighborhood}\\
+ T_{H'}(w)&\ge(1-a_C\log x/\sqrt x)T_H(w),
+ \label{eq:split-triangles}
+\end{align}
+ 其中 $a_C=6(B_C+A_C+1)$。
+\end{lemma}
+
+\begin{proof}
+ 每条原边至多产生一条新边。因此投影在有向边上是单射，且新图既无自环也无重边。固定顶点 $(u,y)$，
+它的不同邻点投影到 $H$ 中的不同顶点，因为 $H$ 为简单图，且每条边 $uv$ 至多使用一次。
+由式~\eqref{eq:label-group-weight} 得
+\[
+ w(N_{H'}(u,y))
+ \le w(A_{u,y})
+ \le e^{\sqrt x}.
+\]
+ 特别地，复制一个顶点不会在某个固定副本处重复它的任何关联边。
+
+对原来的一个三角形 $\{u,v,z\}$，只要每个角上的两个标号相同，且六个关联标号都容许，该三角形就会保留下来。
+这些条件也是它的三条边在 $H'$ 中构成三角形的必要条件。$H'$ 的一个三角形投影到三个不同的原顶点，因而投影到一个原三角形。
+此外，每个原三角形上方至多有一个三角形，因为每条原边至多有一个原像。保留下来的三角形的各顶点权重不变。
+
+抽取有序三角形 $(u,v,z)$，相应概率为 $w_uw_vw_z/(6T_H(w))$。其有向边的边缘分布为 $\mu$。
+在角 $u$ 处，由共用抽样给出的耦合和行距离估计得到
+\[
+ \mathbb E\,\mathbb P(Y_{u,v}\ne Y_{u,z})
+ \le 2B_C\sqrt{\frac{\log x}{x}}.
+\]
+ 由于有序三角形分布的置换对称性，另两个角也都满足相同的界。六个有向关联各自的边缘分布都是 $\mu$，
+所以由引理~\ref{lem:reverse-admissibility}，
+每个关联的标号不容许的平均概率至多为 $\delta_x$。因此，由并集界得到
+\[
+ \frac{\mathbb E(T_H(w)-T_{H'}(w))}{T_H(w)}
+ \le6B_C\sqrt{\frac{\log x}{x}}+6\delta_x
+ \le a_C\frac{\log x}{\sqrt x}.
+\]
+ 这里无须假设这些事件相互独立。最后一个不等式用到了 $\log x\ge1$。所有标号向量的联合分布有有限支撑，
+因而至少有一个实现的三角形质量不小于其期望。断言得证。
+\end{proof}
+
+\subsection{降低邻域权重与迭代}
+
+前面的构造把游走估计转化为一种降低邻域权重的操作。选取充分大的 $X=X(C)\ge32$，使得
+\begin{equation}\label{eq:iteration-threshold}
+ 2a_C\frac{\log X}{\sqrt X}\le\frac12.
+\end{equation}
+ 这一选择仅依赖于 $C$。
+
+\begin{proposition}
+\label{prop:neighborhood-reduction}
+ 设 $G$ 为顶点权重为正的有限图，满足式~\eqref{eq:cross-mass} 中的交叉质量条件，
+常数为 $C\ge1$。又设 $\max_vw(N_G(v))\le e^x$ 对某个 $x>X(C)$ 成立。
+则存在顶点权重为正的有限图 $G'$ 及一个到 $G$ 的保权映射，该映射在有向边上是单射，并且
+\begin{align}
+ \max_vw(N_{G'}(v))&\le e^{\sqrt x},\label{eq:step-neighborhood}\\
+ T_{G'}(w)&\ge
+ \left(1-a_C\frac{\log x}{\sqrt x}\right)T_G(w)
+       -\frac{M_G(w)}x.\label{eq:step-triangles}
+\end{align}
+ 所得的图也满足相同的交叉质量条件，且 $M_{G'}(w)\le M_G(w)$。
+\end{proposition}
+
+\begin{proof}
+ 逐次删去当前公共邻点权重小于 $1/x$ 的边。若 $H$ 为余下的图，则由引理~\ref{lem:triangle-peeling} 得
+\[
+ T_H(w)\ge T_G(w)-M_G(w)/x.
+\]
+ 删边不会增大任何邻域的权重，且保持交叉质量条件。若 $H$ 无边，则取 $G'$ 为空图。
+此时 $T_G(w)\le M_G(w)/x$，从而推出式~\eqref{eq:step-triangles}。否则，
+将引理~\ref{lem:weighted-splitting} 用于 $H$。
+由于 $x\mapsto\log x/\sqrt x$ 在 $x\ge e^2$ 时递减，
+式~\eqref{eq:iteration-threshold} 保证 $0\le1-a_C\log x/\sqrt x\le1$。
+于是
+\begin{align*}
+ T_{G'}(w)
+ &\ge\left(1-a_C\frac{\log x}{\sqrt x}\right)
+           \left(T_G(w)-\frac{M_G(w)}x\right)\\
+ &\ge\left(1-a_C\frac{\log x}{\sqrt x}\right)T_G(w)
+           -\frac{M_G(w)}x.
+\end{align*}
+ 通过 $H$ 的投影在有向边上仍是单射。
+边质量的界和交叉质量条件的继承性由引理~\ref{lem:invariant-preservation} 得到。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:weighted-triangles} 的证明] 若 $G$ 无边，
+则两端均为零。否则，选取 $x_0\ge1$，使每个邻域的权重至多为 $e^{x_0}$。只要 $x_i>X$，
+就应用命题~\ref{prop:neighborhood-reduction}，并置 $x_{i+1}=\sqrt{x_i}$。
+用 $G_i$ 记依次得到的各个图，并记 $T_i=T_{G_i}(w)$ 和 $M_i=M_{G_i}(w)$。
+每个阶段的权重都是该阶段各顶点副本继承的权重。经过 $k$ 步，当 $x_k\le X$ 时停止。该过程经过有限步终止，
+允许 $k=0$。
+
+下面给出与 $x_0$ 和 $k$ 无关的界。若 $k>0$，置 $y=x_{k-1}>X$。
+所用参数按相反次序排列依次为 $y,y^2,y^4,\ldots,y^{2^{k-1}}$。
+对 $f(t)=\log t/\sqrt t$ 以及 $t\ge X\ge32$，有
+\[
+ \frac{f(t^2)}{f(t)}=\frac2{\sqrt t}\le\frac12.
+\]
+ 由于 $f$ 在 $[X,\infty)$ 上递减，得到
+\begin{equation}\label{eq:summable-losses}
+ \sum_{i<k}a_Cf(x_i)\le2a_Cf(X)\le\frac12,
+ \qquad
+ \sum_{i<k}\frac1{x_i}\le\frac{1/X}{1-1/X}\le1.
+\end{equation}
+ 当 $k=0$ 时，这两个不等式对空和也都成立。
+
+令 $\varepsilon_i=a_Cf(x_i)$。迭代式~\eqref{eq:step-triangles}，
+利用 $M_i\le M_0$ 及 $0\le1-\varepsilon_i\le1$，得到
+\[
+ T_k\ge\left(\prod_{i<k}(1-\varepsilon_i)\right)T_0
+          -M_0\sum_{i<k}\frac1{x_i}
+ \ge\frac12T_0-M_0.
+\]
+ 这里用到了 $\prod(1-\varepsilon_i)\ge1-\sum\varepsilon_i$。
+图 $G_k$ 的每个邻域的权重都至多为 $e^X$，所以
+\[
+ 3T_k
+ =\sum_{\{u,v\}\in E(G_k)}w_uw_vw(N_{G_k}(u)\cap N_{G_k}(v))
+ \le e^X M_k\le e^X M_0.
+\]
+ 结合最后两组公式，即证得定理，其中 $C_\triangle(C)=2(1+e^{X(C)}/3)$。
+所有阈值和常数都只依赖于 $C$，与顶点数及初始邻域权重的上界均无关。
+\end{proof}
+
+
+将定理~\ref{thm:weighted-triangles} 用于引理~\ref{lem:cross-mass} 所给的交叉质量界，
+便得到独立集论证需要的变分估计。对任意最大化向量 $w$，若相应的有限图不含 $K_r$，则
+\begin{equation}\label{eq:optimizer-triangle}
+ T_G(w)\le B_r M_G(w),\qquad B_r=C_{\triangle}(16r^2).
+\end{equation}
+ 当顶点数为零时，两种质量都为零。

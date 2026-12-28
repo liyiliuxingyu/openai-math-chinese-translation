@@ -1,0 +1,209 @@
+\section{极值权重及其交叉质量界}
+\label{sec:optimizer}
+
+我们先选取一组顶点权重，使得可以用一个变分不等式控制两个集合之间的边的质量。禁团条件通过一种随机改动发挥作用。
+这一改动使每个权重的期望保持原值，同时使边质量的期望很小。
+
+对有限简单图 $G$ 和实向量 $a=(a_v)_{v\in V(G)}$，置
+\[
+ M_G(a)=\sum_{\{u,v\}\in E(G)}a_ua_v.
+\]
+ 因而即使有些坐标为负，这个二次式也有定义。对非负权重 $w$，记 $w(S)=\sum_{v\in S}w_v$，并记
+\[
+ e_w(S,D)=\sum_{u\in S}\sum_{v\in D\cap N_G(u)}w_uw_v.
+\]
+ 这是有向交叉质量，两端都在 $S\cap D$ 中的边会被计入两次。所有对数均为自然对数，且 $0\log 0=0$。
+
+\subsection{极值权重}
+
+下面的泛函是将 Davies 使用的熵减去边质量的势函数~\cite[第~3.3 小节定理~17 的证明]{Davies2026} 中的参数取为一所得的特例。
+这里给出它在取最大值时的一些基本性质。
+
+定义
+\[
+ F_G(w)=\sum_{v\in V(G)}w_v(1-\log w_v)-M_G(w),
+ \qquad F_G^*=\max_{w\ge0}F_G(w).
+\]
+ 这个定义中的最大值存在，如下一个引理所示。
+
+\begin{lemma}
+\label{lem:optimizer}
+ 对任一非空有限简单图 $G$，函数 $F_G$ 达到其最大值。每个最大化向量 $w$ 的坐标均为正，且满足
+\begin{equation}\label{eq:stationarity}
+ \log(1/w_v)=w(N_G(v)) \qquad(v\in V(G)).
+\end{equation}
+ 特别地，$w_v\le1$。对每个非负向量 $q$，有
+\begin{equation}\label{eq:optimizer-divergence}
+ 0\le F_G(w)-F_G(q)
+ =\sum_v\left(q_v\log\frac{q_v}{w_v}-q_v+w_v\right)
+   +M_G(q-w).
+\end{equation}
+ 这里，和式中满足 $q_v=0$ 的项等于 $w_v$。
+\end{lemma}
+
+\begin{proof}
+ 连续函数 $f(t)=t(1-\log t)$ 在 $[0,\infty)$ 上至多为 $1$，
+且趋于 $-\infty$（当 $t\to\infty$ 时）。由于 $M_G(w)\ge0$ 对 $w\ge0$ 成立，故
+\[
+ F_G(w)\le f(\|w\|_\infty)+|V(G)|-1.
+\]
+ 因而有 $F_G(w)\to-\infty$（当 $\|w\|_\infty\to\infty$ 时），由连续性可知最大值存在。
+若某个最大化向量满足 $w_v=0$，则仅将这个坐标改为 $t>0$，就会使 $F_G$ 增加
+\[
+ t\bigl(1-\log t-w(N_G(v))\bigr)>0
+\]
+ 只要 $t$ 充分小即可。因此各坐标都为正，分别对各坐标求一阶导数即得式~\eqref{eq:stationarity}。
+为得到式~\eqref{eq:optimizer-divergence}，将二次式 $M_G(q)$ 在 $w$ 处展开。
+其一次项为 $\sum_v(q_v-w_v)w(N_G(v))$，
+利用式~\eqref{eq:stationarity} 可知它与相应的项相消。不等式由最大性即得。
+\end{proof}
+
+对没有顶点的空图，置 $F_G^*=0$。这种情形下无须断言坐标为正。
+
+\subsection{使边质量的期望很小的随机乘子}
+
+递归利用邻域的禁团性质，可以追溯到 Ajtai、Erd\H{o}s、Koml\'os 和 Szemer\'edi~\cite[第~3 节]{AEKS1981} 关于稀疏子图的论证。
+这里的递归使每个顶点权重的期望保持原值。下一个引理适用于任意正权重，不要求满足取最大值时的方程。
+
+构造从剩余的导出子图中逐次移去邻域，直至每个余下顶点的邻域权重都很小。每个移去的部分都不含一个较小的团，剩余部分的边质量则很小。
+然后随机保留一个部分，把其中的权重除以该部分被选中的概率。这样，每个顶点的权重的期望都保持原值，连接不同部分的边则消失。
+在选中的邻域内，递归应用同一构造。下面的乘子界度量这些逐次重新缩放的代价。
+
+\begin{lemma}
+\label{lem:sparse-multipliers}
+ 设 $r\ge2$ 为整数，设 $G$ 为不含 $K_r$ 的有限图，其顶点权重 $w$ 为正，置 $s=w(V(G))$。
+对每个 $0<\varepsilon\le1/2$，存在具有联合分布的随机变量 $(m_v)_{v\in V(G)}$，使得
+\begin{equation}\label{eq:sparse-multipliers}
+ 0\le m_v\le b_r(\varepsilon)
+ :=2^{r(r-2)}\varepsilon^{-(r-2)},\qquad
+ \mathbb E m_v=1,\qquad
+ \mathbb E M_G((w_vm_v)_v)\le\varepsilon s^2.
+\end{equation}
+ 可以使其联合分布具有有限支撑。
+\end{lemma}
+
+\begin{proof}
+ 没有顶点的空图的情形显然成立。对 $r$ 作归纳，从 $r=2$ 开始，此时没有边，取 $m_v=1$ 即可。
+设 $r\ge3$，置 $\eta=\varepsilon/4$。
+
+从全体顶点开始，反复选取一个顶点，使它在剩余导出子图中的开邻域的权重大于 $\eta s$，把这个邻域作为集合 $V_i$ 移去。
+这些互不相交的集合具有权重 $s_i=w(V_i)>\eta s$，且每个 $G[V_i]$ 都不含 $K_{r-1}$。事实上，
+若这样的邻域含有一个 $(r-1)$ 阶团，则该团与所选顶点一起会构成一个 $K_r$。当这一过程停止时，余下的集合 $R$ 满足
+\begin{equation}\label{eq:remainder-mass}
+ M_{G[R]}(w)
+ =\frac12\sum_{v\in R}w_vw(N_G(v)\cap R)
+ \le\frac12\eta s\,w(R)\le\frac12\eta s^2.
+\end{equation}
+
+若没有移去任何集合 $V_i$，就对所有顶点取 $m_v=1$。
+否则置 $b=\sum_i s_i>0$ 及 $p_i=s_i/(2b)$。选择 $R$ 的概率为 $1/2$，
+选择 $V_i$ 的概率为 $p_i$，把所选集合之外的乘子全部置为零。若选中 $R$，则置 $m_v=2$（$v\in R$）。
+若选中 $V_i$，则在其上以精度 $\varepsilon/4$ 应用归纳假设，再将所得结果乘以 $1/p_i$。
+选择 $R$ 这一选项即使在 $R$ 为空时也予保留，此时若选中它，则所有乘子都为零。
+
+每个顶点的乘子的均值都是一。由于 $p_i>\eta/2=\varepsilon/8$，每个乘子至多为
+\[
+ \max\left\{2,\frac8\varepsilon
+                    b_{r-1}(\varepsilon/4)\right\}
+ = b_r(\varepsilon).
+\]
+ 其中的等式直接由上面给出的 $b_r$ 的公式得到。只有所选集合内部的边才有贡献。因此
+\begin{align*}
+ \mathbb E M_G((w_vm_v)_v)
+ &\le 2M_{G[R]}(w)
+       +\sum_i\frac{\varepsilon s_i^2}{4p_i}\\
+ &\le \eta s^2+\frac{\varepsilon}{2}b^2
+ \le\frac34\varepsilon s^2.
+\end{align*}
+ 由构造的有限性和归纳假设还可知，联合分布的支撑有限。
+\end{proof}
+
+\subsection{交叉质量估计}
+
+对 $x\ge1$，定义
+\[
+ g_x(s)=
+ \begin{cases}
+ s\bigl(x+\log^+(1/s)\bigr),&s>0,\\
+ 0,&s=0,
+ \end{cases}
+ \qquad \log^+ a=\max\{0,\log a\}.
+\]
+ 函数 $g_x$ 在 $[0,\infty)$ 上单调不减。
+在 $(0,1)$ 上其导数为 $x+\log(1/s)-1\ge0$，在 $(1,\infty)$ 上其导数为 $x$。
+各段公式在 $s=1$ 和 $s=0$ 处连续衔接。
+
+\begin{lemma}
+\label{lem:cross-mass}
+ 设 $r\ge2$ 为整数，设权重 $w$ 使 $F_G$ 在一个不含 $K_r$ 的非空有限图 $G$ 上达到最大值。
+则对每个 $x\ge1$ 和任意两个满足下述条件的顶点集 $S,D$，即 $w(S),w(D)\le e^x$，有
+\begin{equation}\label{eq:optimizer-cross-mass}
+ e_w(S,D)\le C_r g_x(w(S)),
+ \qquad C_r=16r^2.
+\end{equation}
+ 集合 $S$ 与 $D$ 无须互不相交。
+\end{lemma}
+
+\begin{proof}
+ 先设 $S\cap D=\varnothing$，并置 $s=w(S)$、$t=w(D)$。$s=0$ 的情形显然。
+先假设 $e^{-x}\le s\le e^x$。我们将增大 $S$ 上的权重，并将 $D$ 上的权重置为零。在变分恒等式中，
+这会产生一个与 $e_w(S,D)$ 成正比的负二次项。随机乘子使 $S$ 内部的正二次项很小，同时，乘子取值范围有界，
+又可通过对数控制顶点项。将引理~\ref{lem:sparse-multipliers} 应用于 $G[S]$，
+取 $\varepsilon=e^{-8x}$，并置 $k=e^{4x}$。定义非负随机向量如下
+\[
+ q_v=
+ \begin{cases}
+ (1+km_v)w_v,&v\in S,\\
+ 0,&v\in D,\\
+ w_v,&v\notin S\cup D.
+ \end{cases}
+\]
+ 式~\eqref{eq:optimizer-divergence} 中的二次项的期望至多为
+\begin{equation}\label{eq:cross-quadratic}
+ \mathbb E M_G(q-w)
+ \le k^2\varepsilon s^2+\frac12t^2-k e_w(S,D).
+\end{equation}
+ 其中最后一项用到 $\mathbb E m_v=1$，无须假设各乘子独立。选取参数使 $k^2\varepsilon=1$，
+就能在增大 $S$ 上的权重后仍使第一项受到控制。
+
+对 $y\ge0$，有 $(1+y)\log(1+y)-y\le y\log(1+y)$。又有
+\[
+ \log(1+kb_r(e^{-8x}))\le A_rx,
+ \qquad
+ A_r=4+8(r-2)+(1+r(r-2))\log2.
+\]
+ 所以，式~\eqref{eq:optimizer-divergence} 中各顶点项之和的期望至多为 $t+kA_rxs$。
+将此与式~\eqref{eq:cross-quadratic} 结合，再除以 $k$，得到
+\begin{align*}
+ e_w(S,D)
+ &\le A_rxs+e^{-4x}s^2+e^{-4x}(t+t^2/2)\\
+ &\le (A_r+3)xs.
+\end{align*}
+ 最后一个不等式用到了 $s,t\le e^x$ 和 $s\ge e^{-x}$。
+三个误差项除以 $s$ 后分别至多为 $e^{-3x}$、$e^{-2x}$ 和 $e^{-x}/2$，其和至多为 $3x$。
+
+若 $0<s<e^{-x}$，则用 $x'=\log(1/s)>x$ 代替原来的参数，应用刚才证明的估计。
+两个集合的权重都至多为 $e^{x'}$，且 $s=e^{-x'}$，所以
+\[
+ e_w(S,D)\le(A_r+3)x's\le(A_r+3)g_x(s).
+\]
+ 因此，常数为 $A_r+3$ 的界对所有互不相交的两个集合均成立。
+
+对任意 $S,D$，将每个顶点独立地以相等概率分到两类之一。
+记 $S'$ 为 $S$ 中属于第一类的部分，$D'$ 为 $D$ 中属于第二类的部分。这两个集合互不相交，其权重满足相同的上界，
+且
+\[
+ \mathbb E e_w(S',D')=\frac14e_w(S,D).
+\]
+ 图无自环，所以这个期望中的每条有向边都有两个不同的端点。由不交集合的界和单调性得到
+\[
+ \frac14e_w(S,D)
+ \le (A_r+3)\mathbb E g_x(w(S'))
+ \le (A_r+3)g_x(s).
+\]
+ 最后，$A_r+3\le r^2+6r-8\le4r^2$ 对 $r\ge2$ 成立，
+从而证得式~\eqref{eq:optimizer-cross-mass}。
+\end{proof}
+
+在加权三角形的论证中，引理~\ref{lem:cross-mass} 是唯一需要用到的极值性的推论。
+因此可以对满足式~\eqref{eq:optimizer-cross-mass}（其中 $C$ 为某个常数）的任意正权图表述这一论证。

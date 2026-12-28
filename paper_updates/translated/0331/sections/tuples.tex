@@ -1,0 +1,671 @@
+\section{具有反射正性的有限概率分布}
+\label{sec:tuple-laws}
+
+我们在一组固定的域标号上构造概率分布。其非例外部分保证出现一个由平方差构成的有向圈。完整分布对一族反射割还满足正性。
+为使这两个性质同时成立，我们把有限多个层次的测度相加，逐层标记指标集中的更多块。标记一个块后，就能得到一个正的二次型，
+控制该块未标记时对应割上的微小负部。
+
+\subsection{指标集与所需的性质}
+
+固定整数
+\begin{equation}
+ h=24,\qquad t_0=80,\qquad \ell=2t_0+1=161.
+ \label{eq:tuple-fixed-parameters}
+\end{equation}
+ 设 \(\Pi\) 为 \([h]=\{1,\ldots,h\}\) 上排列字的集合，把排列字看成从位置到符号的双射。记
+\[
+ K=h!,\qquad r=K/2,\qquad V=\Pi^\ell,\qquad d=|V|=K^\ell,
+ \qquad n=d/2.
+\]
+ 称顶点 \(v\in V\) 的各个坐标为其各个块。在位置集上固定一个圈 \(c\)，其长度为 \(h\)。
+右复合 \(w\mapsto wc\) 使字循环移位。定义 \(v_0,\ldots,v_{h-1}\in V\)，
+使得 \(v_j\) 的每个块中的字都为 \(c^j\)，并置 \(v_h=v_0\)。
+
+一个块 \(b\in[\ell]\) 和两个不同的符号 \(\alpha,\beta\) 确定一个反射。
+它在 \(V\) 上的作用是把交换这两个符号的对换左乘到块 \(b\) 中的字上。记此对合为 \(\theta\)。相应的割为
+\[
+ V_+=\{v:\alpha\text{ 先于 }\beta\text{，所在块为 }b\},
+ \qquad V_-=\theta V_+.
+\]
+ 这个反射没有不动顶点，且两个半部的大小都是 \(n\)。
+
+对有限字母表 \(X\)，测度 \(\nu\) 定义在 \(X^V\) 上，
+它确定一个以 \((z_v)_{v\in V_+}\) 为行指标、以 \((z_{\theta v})_{v\in V_+}\) 为列指标的矩阵。
+若对上述每个割，这个矩阵都是对称半正定的，就称 \(\nu\) 具有\emph{反射正性}。等价地，对称性成立，且有
+\[
+ \int F((z_v)_{v\in V_+})F((z_{\theta v})_{v\in V_+})\,d\nu(z)
+ \ge0
+\]
+ 其中 \(F:X^{V_+}\to\mathbb R\) 是任意实函数。
+
+回顾记号 \(Q_p^*=\{u^2:u\in\mathbb F_p^\times\}\)，其中 \(p\) 是奇素数。下述命题概括了这一构造。
+
+\begin{proposition}[元组分布]
+\label{prop:tuple-laws}
+ 存在绝对整数常数 \(P\)，使得对每个素数 \(p\ge P\)，
+都存在概率测度 \(\mu_p\)（定义在 \(\mathbb F_p^V\) 上）和非负子测度 \(\varepsilon_p\le\mu_p\)，
+该子测度的质量满足
+\[
+ \eta_p=\varepsilon_p(\mathbb F_p^V)\le p^{-4}.
+\]
+ 记
+\[
+ \mu_p^\circ=\frac{\mu_p-\varepsilon_p}{1-\eta_p},
+\]
+ 则下列性质成立。
+\begin{enumerate}
+\item 完整分布 \(\mu_p\) 具有反射正性。\(\mu_p\) 和 \(\varepsilon_p\) 都在同时施行的变换 \(z_v\mapsto qz_v+a\) 下保持不变，
+其中 \(a\in\mathbb F_p\)，\(q\in Q_p^*\)。\(\mu_p\) 和 \(\mu_p^\circ\) 的每个单标号边缘分布在 \(\mathbb F_p\) 上都是均匀的。
+\item 在 \(\mu_p^\circ\) 的支撑上有
+\[
+ z_{v_{j+1}}-z_{v_j}\in Q_p^*\qquad(0\le j<h).
+\]
+ 每个有序对 \((z_{v_j},z_{v_{j+1}})\) 在 \(\mu_p^\circ\) 下的边缘分布都是 \(\{(x,y):y-x\in Q_p^*\}\) 上的均匀分布。
+\item 置 \(\gamma=1/64\)。
+无论取 \(\rho_p=\mu_p\) 还是 \(\rho_p=\mu_p^\circ\)，
+对每个 \(v\in V\) 及每个在均匀测度下均值为零的 \(f:\mathbb F_p\to\mathbb C\)，均有
+\begin{equation}
+ \left\|\mathbb E_{\rho_p}
+ \bigl[f(z_v)\mid(z_w)_{w\ne v}\bigr]\right\|_2
+ \le p^{-\gamma}\|f\|_2.
+ \label{eq:tuple-conditional-bound}
+\end{equation}
+ 左侧的范数使用 \(\rho_p\) 在其他标号上的边缘分布，右侧的范数使用 \(\mathbb F_p\) 上的均匀测度。
+\end{enumerate}
+\end{proposition}
+
+圈长 $h$ 和元组总大小 $d$ 在选取任何素数或整数区间之前就已固定。因此，依赖于这一有限构造的常数在整个证明中仍为绝对常数。
+
+下面给出构造和关于反射的估计。引理~\ref{lem:conditional-mixing} 将证明最后一条断言，并确定精确的二元边缘分布。
+
+\subsection{带有标记块的测度}
+
+起初在 $V$ 的每个顶点上赋予一个独立的均匀标号。对由 $v$ 指向 $w$ 的方向，
+若 $w_a=v_ac$ 至少在 $t_0+1$ 个块中成立，就要求沿这一方向的差为严格平方差。特别地，
+这些约束包含指定的圈的每一条边。将均匀乘积测度乘以所有这些约束都满足的事件的示性函数，便得到主分量，这是一个未归一化的测度。
+它的割矩阵未必是半正定的。图估计控制着它们的负部。
+
+为抵消这些负部，我们引入如下分量。在一组标记块以外取值相同的顶点从同一个列表中抽取各自的标号。
+一个正权重把它们对列表中各项的选取耦合起来。于是，标记一个块既可在该块的反射割处给出下界，又能留下足够多的未标记块，
+直到最后一层之前都能保留圈约束。下面的定义具体实现这一构造。
+
+对满足条件 \(S\subseteq[\ell]\)、\(s=|S|\le t_0+1\) 的集合，
+将 \(S\) 内的块视为已标记的块，称 \(S\) 外的块为\emph{净块}。若 $s\le t_0$，就称该标记是非终止的，
+若 $s=t_0+1$，就称其是终止的。终止分量将构成例外测度。令
+\[
+ U_S=\Pi^{[\ell]\setminus S},\qquad m_s=r^s,
+\]
+ 并令 \(u_S:V\to U_S\) 略去已标记的块。
+在每个地址 \(u\in U_S\) 处选取一个列表 \((Y_{u,i})_{i\in[m_s]}\)，
+其各项为 \(\mathbb F_p\) 中相互独立且均匀分布的元素。所有列表相互独立。列表项的总数为
+\begin{equation}
+ |U_S|m_s=K^{\ell-s}r^s=d/2^s\le d.
+ \label{eq:tuple-list-count}
+\end{equation}
+
+当 \(s\le t_0\) 时，恰在下列条件成立时画一条地址边 \(u\to u'\)。
+\begin{equation}
+ \#\{a\notin S:u'_a=u_ac\}\ge\ell-t_0=t_0+1.
+ \label{eq:tuple-address-edge}
+\end{equation}
+ 对每条这样的边，要求
+\begin{equation}
+ Y_{u',i'}-Y_{u,i}\in Q_p^*
+ \quad\text{对所有 }i,i'\in[m_s].
+ \label{eq:tuple-list-constraint}
+\end{equation}
+ 记 \(I_S(Y)\) 为所有这些条件同时成立的示性函数。当 \(s=t_0+1\) 时，不加任何条件，
+并置 \(I_S=1\)。由式~\eqref{eq:tuple-list-constraint} 在各列表项上定义的图记为 \(\mathcal G_S\)。
+
+地址图中没有自环，因为排列字不可能等于自身经非平凡的位置移位后所得的字。两个地址之间也不可能同时出现两个方向。事实上，
+为两个方向计数的净块互不相交，因为若某个块同时计入两个方向，就会推出 \(c^2=1\)。
+两个方向合起来所需的块数为 \(2(t_0+1)>\ell\)，这是不可能的。因此，
+每个列表项无序对在 \(\mathcal G_S\) 中至多承载一条有向边。
+引理~\ref{lem:graph-count} 适用于此图及其所有导出子图。
+
+置
+\[
+ \delta=\frac1{10h^2}.
+\]
+ 对不同的 \(v,w\in V\)，如下定义对称的相互作用 \(H^S_{vw}\)。
+除非 \(v,w\) 恰在一个标记块中相差一个符号对换，其他块都相同，否则该相互作用为零。在发生这种对换时，
+若被交换的符号的位置间距为 \(g\)，就置 \(H^S_{vw}=\delta^g\)。独立于各列表，
+均匀且相互独立地选取所有指标 \(j_v\in[m_s]\)，并赋予其联合分布以下未归一化的权重
+\begin{equation}
+ W_S(j)=\exp\left(
+ \sum_{\{v,w\}\subseteq V}H^S_{vw}1_{\{j_v=j_w\}}\right).
+ \label{eq:tuple-index-weight}
+\end{equation}
+ 凡对 \(\{v,w\}\) 的求和都遍及不同顶点构成的无序对，所以每个相互作用恰计一次。
+
+由以下恒等式定义有限测度 \(\nu_{p,S}\)。
+\begin{equation}
+ \int G(z)\,d\nu_{p,S}(z)
+ =\mathbb E_Y\mathbb E_j I_S(Y)W_S(j)
+ G\bigl((Y_{u_S(v),j_v})_{v\in V}\bigr)
+ \label{eq:tuple-component-law}
+\end{equation}
+ 其中 \(G\) 遍历 \(\mathbb F_p^V\) 上的所有函数。右侧的两个期望都是均匀概率平均。
+特别地，\(\nu_{p,S}\) 尚未归一化为质量等于一的测度。
+还用 \(\nu(1)\) 表示有限测度 \(\nu\) 的总质量。
+
+每个顶点至多有 \(s\binom h2\) 个与之具有非零相互作用的邻点，每个相互作用至多为 \(\delta\)。因此，对固定常数
+\begin{equation}
+ B=\exp\left(\frac{d(t_0+1)\binom h2\delta}{2}\right),
+ \label{eq:tuple-weight-bound}
+\end{equation}
+ 有
+\begin{equation}
+ 1\le W_S(j)\le B,\qquad \nu_{p,S}(\mathbb F_p^V)\le B.
+ \label{eq:tuple-component-mass-upper}
+\end{equation}
+
+对反射为 \(\theta\) 的割，定义二次型
+\begin{equation}
+ Q_{p,S}^{b}(F)=
+ \int F((z_v)_{v\in V_+})
+ F((z_{\theta v})_{v\in V_+})\,d\nu_{p,S}(z).
+ \label{eq:tuple-cut-form}
+\end{equation}
+ 这一记号略去了确定割的两个符号。每个分量在每个割处都有对称的矩阵，下面就来验证这一点。
+
+\begin{lemma}[分量矩阵的对称性]
+\label{lem:tuple-component-symmetry}
+ 对每个允许的标记集 \(S\) 和每个反射 \(\theta\)，
+测度 \(\nu_{p,S}\) 在置换 \((z_v)\mapsto(z_{\theta v})\) 下保持不变。
+它在该割处的矩阵是对称的。
+\end{lemma}
+
+\begin{proof}
+ 数组 \(H^S\) 在同时对两个端点施以 \(\theta\) 时保持不变。在发生反射的块中，对一个符号对换作共轭，
+只改变被交换的符号的名称，不改变二者的位置间距。其他块中的相互作用也保持相应的间距。因此，
+按 \(j_v\mapsto j_{\theta v}\) 对指标重标号会保持其均匀分布及权重。
+
+若发生反射的块已标记，则 \(u_S(\theta v)=u_S(v)\)，所以无须对列表重标号。若该块未标记，
+则 \(\theta\) 作用在地址上。符号的左置换与位置的右移位 \(c\) 可交换，
+所以该反射保持有向地址关系式~\eqref{eq:tuple-address-edge}，包括其中的方向。
+按这个地址对合给列表重标号会保持其均匀分布和 \(I_S\)。两种情形下，
+这些双射在式~\eqref{eq:tuple-component-law} 中都将 \(v\) 处的输出标号映为 \(\theta v\) 处的标号，
+因而证明了不变性。在割处，这恰好交换矩阵的行列指标，故矩阵对称。
+\end{proof}
+
+\subsection{已标记的割处的严格正性}
+
+相继两个标记集之间的控制关系来自下面的估计。在不同的指标指派产生完全相同的域标号时，这一估计也必须成立。
+
+\begin{lemma}[已标记的割处的下界]
+\label{lem:marked-positive}
+ 置
+\[
+ \kappa=\frac9{10}\delta^{h-1},\qquad
+ \lambda=(e^\kappa-1)^n,\qquad
+ c_* =\lambda m_{t_0+1}^{-n}>0.
+\]
+ 对每个 \(S\)（满足 \(|S|\le t_0+1\)）、标记块 \(b\in S\) 中的每个割及每个实函数 \(F:\mathbb F_p^{V_+}\to\mathbb R\)，
+都有
+\begin{equation}
+ Q_{p,S}^{b}(F)
+ \ge \lambda m_s^{-n}\,
+ \mathbb E_{Y,j_+}I_S(Y)
+ F((Y_{u_S(v),j_v})_{v\in V_+})^2.
+ \label{eq:tuple-marked-lower}
+\end{equation}
+ 这里取期望时使用所有均匀列表，而均匀指标只取 \(V_+\) 上的那些。特别地，
+式~\eqref{eq:tuple-marked-lower} 中的系数至少为 \(c_*\)，与素数及列表中域元素的取值均无关。
+\end{lemma}
+
+\begin{proof}
+ 取一个 \(n\times n\) 矩阵，以 \(x,y\in V_+\) 为行列指标，并置
+\[
+ \mathsf A_{xy}=H^S_{x,\theta y}.
+\]
+ 由 \(H^S\) 的不变性（引理~\ref{lem:tuple-component-symmetry} 中用过）及其对称性得到 \(\mathsf A_{xy}=\mathsf A_{yx}\)。
+
+设确定割的两个符号所占的位置为 \(i<j\)，这两个位置在 \(x\) 发生反射的块中，并置 \(g=j-i\)。
+对角元为 \(\mathsf A_{xx}=\delta^g\)。一个使 \(x\) 跨过割的对换必须作用于这个块，
+且必须涉及一个确定割的符号。除了交换这两个符号本身以外，这样的对换要么把第一个符号从 \(i\) 移到某个位置 \(k>j\)，
+要么把第二个符号从 \(j\) 移到某个位置 \(k<i\)。因此，其间距至少为 \(g+1\)。
+这样的对换少于 \(h^2\) 个，故
+\[
+ \sum_{y\ne x}|\mathsf A_{xy}|
+ \le h^2\delta^{g+1}=\frac1{10}\mathsf A_{xx}.
+\]
+ 对任意实向量 \(a\)，由 \(2|a_xa_y|\le a_x^2+a_y^2\) 得到
+\begin{align}
+ a^T\mathsf Aa
+ &\ge\sum_x\left(\mathsf A_{xx}
+       -\sum_{y\ne x}|\mathsf A_{xy}|\right)a_x^2\notag\\
+ &\ge\frac9{10}\delta^{h-1}\sum_xa_x^2
+ =\kappa\sum_xa_x^2.
+ \label{eq:tuple-cross-interaction-lower}
+\end{align}
+
+记 \(m=m_s\) 及 \(\mathcal J=[m]^{V_+}\)。对 \(j\in\mathcal J\)，
+定义如下向量，每个顶点 \(x\in V_+\) 对应一个非零坐标。
+\[
+ u(j)=(1_{\{j_x=i\}})_{x\in V_+,\ i\in[m]}.
+\]
+ 在负侧使用经反射的指标，则式~\eqref{eq:tuple-index-weight} 中跨割的因子是矩阵
+\[
+ \mathsf C(j,k)=
+ \exp\bigl(u(j)^T(\mathsf A\otimes I_m)u(k)\bigr).
+\]
+ 每个跨割无序对都可唯一写成 \(\{x,\theta y\}\)，其中 \(x,y\in V_+\)，故该式中没有额外的因子二。
+
+由式~\eqref{eq:tuple-cross-interaction-lower} 可知，\(\mathsf D=(\mathsf A-\kappa I_n)\otimes I_m\) 半正定。
+矩阵
+\[
+ \mathsf R(j,k)=\exp\bigl(u(j)^T\mathsf D u(k)\bigr)
+\]
+ 也是半正定的。事实上，取 \(\mathsf D\) 的一个平方根后，双线性型就写成了一个内积，
+而指数级数的每一项都是张量幂的 Gram 矩阵乘以非负系数。级数收敛，其和半正定。
+此外，\(\mathsf R(j,j)\ge1\)。
+
+余下的因子为
+\[
+ \mathsf E(j,k)=
+ \exp\left(\kappa\sum_{x\in V_+}1_{\{j_x=k_x\}}\right).
+\]
+ 写成矩阵就是
+\[
+ \mathsf E=\bigotimes_{x\in V_+}
+ \bigl((e^\kappa-1)I_m+\mathbf1\mathbf1^T\bigr).
+\]
+ 每个因子在半正定序下都不小于 \((e^\kappa-1)I_m\)，对 \(m=1\) 也成立。
+由此可知，\(\mathsf E\) 不小于 \(\lambda I_{\mathcal J}\)。
+半正定矩阵的逐项乘积也是半正定的，因为若这些矩阵为 Gram 矩阵，
+则逐项相乘得到的矩阵就是对应向量两两作张量积所得的 Gram 矩阵。用 \(\circ\) 表示逐项乘法，因而得到
+\begin{equation}
+ \mathsf C
+ = (\mathsf E-\lambda I_{\mathcal J})\circ\mathsf R
+   +\lambda(I_{\mathcal J}\circ\mathsf R)
+ \succeq\lambda I_{\mathcal J}.
+ \label{eq:tuple-exponential-lower}
+\end{equation}
+
+正半部内部的权重为
+\[
+ a(j)=\exp\left(\sum_{\{x,y\}\subseteq V_+}
+ H^S_{xy}1_{\{j_x=j_y\}}\right)\ge1.
+\]
+ 经反射的负半部权重作为其指标的函数与此相同。因此，
+完整的指标矩阵为 \(\operatorname{diag}(a)\mathsf C\operatorname{diag}(a)\)，
+它仍不小于 \(\lambda I_{\mathcal J}\)，
+这是式~\eqref{eq:tuple-exponential-lower} 的推论。
+
+固定各列表。由于 \(b\in S\)，互为反射的两个顶点 \(v,\theta v\) 具有相同的地址。因此，二次型的两侧使用同一个向量
+\[
+ f_Y(j)=F((Y_{u_S(v),j_v})_{v\in V_+}).
+\]
+ 这个向量可以有重复的分量。矩阵下界并不要求从指标指派到域元素指派的映射是单射。由于 \(|\mathcal J|=m^n\)，
+对全部指标作均匀平均所得的量以下式为下界
+\[
+ \lambda m^{-2n}\sum_{j\in\mathcal J}f_Y(j)^2
+ =\lambda m^{-n}\mathbb E_{j\in\mathcal J}f_Y(j)^2.
+\]
+ 乘以 \(I_S(Y)\) 再对列表取平均，就证明了式~\eqref{eq:tuple-marked-lower}。
+由 \(m_s\le m_{t_0+1}\) 即得所述的一致系数。
+\end{proof}
+
+\subsection{未标记的割处的误差}
+
+在未标记的割处，各列表本身分成两个相互独立的族。引理~\ref{lem:list-mixing} 控制着割二次型可能出现的负部。
+
+\begin{lemma}[未标记的割处的误差]
+\label{lem:unmarked-error}
+ 设割由 \(b\notin S\) 指定，并设 \(s=|S|\le t_0\)。令 \(Y_+\) 由正号地址处的各列表组成，
+并令 \(I_+(Y_+)\) 只施加这些地址内部的约束。对一半标号上的实函数 \(F\)，置
+\[
+ D_{p,S}^{b}(F)=\mathbb E_{Y_+,j_+}I_+(Y_+)
+ F((Y_{u_S(v),j_v})_{v\in V_+})^2.
+\]
+ 则对固定常数 \(C_*=(32d^2)^{1/4}B^2\)，有
+\begin{equation}
+ Q_{p,S}^{b}(F)\ge-C_*p^{-1/8}D_{p,S}^{b}(F).
+ \label{eq:tuple-unmarked-error}
+\end{equation}
+ 若改为 \(s=t_0+1\)，则二次型 \(Q_{p,S}^{b}\) 非负。
+\end{lemma}
+
+\begin{proof}
+ 利用 \(\theta\) 把负号地址处的列表空间与正号地址处的列表空间的第二个副本等同起来。由有向图的对称性得到分解
+\[
+ I_S(Y_+,Y_-)=I_+(Y_+)I_+(Y_-)K_b(Y_+,Y_-),
+\]
+ 其中 \(K_b\) 是所有跨割约束的乘积。相应的图是二部图，按无序对来看是简单图，两个方向可以出现在不同的顶点对上。
+若它有 \(e_b\) 条边，则 \(e_b\le d^2\)，
+这是由式~\eqref{eq:tuple-list-count} 得到的。由引理~\ref{lem:list-mixing} 得到
+\[
+ \|K_b-2^{-e_b}\|_{\mathrm{op}}
+ \le(32d^2)^{1/4}p^{-1/8}.
+\]
+
+每个非零的指标相互作用都改变一个标记块，因此保持块 \(b\) 中未标记的字不变。这样的相互作用没有一个跨割。因此，
+指标权重可分解为 \(W_+(j_+)W_+(j_-)\)，互为反射的两半使用同一个函数，且 \(1\le W_+\le B\)。
+置
+\[
+ G(Y_+)=I_+(Y_+)\mathbb E_{j_+}W_+(j_+)
+ F((Y_{u_S(v),j_v})_{v\in V_+}).
+\]
+ 则 \(Q_{p,S}^{b}(F)=\langle G,T_{K_b}G\rangle\)。
+常数核的贡献为非负量 \(2^{-e_b}(\mathbb E G)^2\)。
+对指标的均匀平均应用 Cauchy--Schwarz 不等式，再用 \(I_+^2=I_+\) 及 \(W_+\le B\)，得到
+\[
+ \|G\|_2^2\le B^2D_{p,S}^{b}(F).
+\]
+ 由算子误差界就证明了式~\eqref{eq:tuple-unmarked-error}。当 \(s=t_0+1\) 时，
+没有域上的约束，所以同样的分解恰好给出 \(Q_{p,S}^{b}(F)=(\mathbb E G)^2\ge0\)。
+\end{proof}
+
+\subsection{控制关系与具有反射正性的混合测度}
+
+现在比较前两个引理。再标记一个块，会把该块正侧的各个列表合成一个较长的列表。长度恰为 \(m_s=r^s\) 这一点保证上述等同保持均匀乘积分布。
+
+\begin{lemma}[标记一个块后的控制关系]
+\label{lem:tuple-marking-domination}
+ 设 \(b\notin S\)，\(|S|\le t_0\)，并置 \(S'=S\cup\{b\}\)。
+对块 \(b\) 中的割和一半标号上的任意实函数 \(F\)，有
+\begin{equation}
+ Q_{p,S'}^{b}(F)\ge c_*r^{-n}D_{p,S}^{b}(F).
+ \label{eq:tuple-marking-domination}
+\end{equation}
+ 所以，测度 \(\nu_{p,S}+p^{-1/16}\nu_{p,S'}\) 在此割处的矩阵是半正定的，只要
+\begin{equation}
+ p\ge P_{\mathrm{ref}}
+ :=\max\{3,(C_*r^n/c_*)^{16}\}.
+ \label{eq:tuple-reflection-threshold}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 设 \(\Pi_+\subseteq\Pi\) 由第一个确定割的符号排在第二个之前的字构成。它有 \(r=K/2\) 个元素。
+在 \(U_{S'}\) 的每个地址上方，原有的正号地址以 \(w\in\Pi_+\) 为指标。
+把长度为 \(m_{s+1}=rm_s\) 的新列表与这些旧列表中以 \((w,i)\in\Pi_+\times[m_s]\) 为指标的各项等同起来。
+对每个新地址都这样做，就将新列表全体与原有正号列表全体等同起来，二者具有相同的均匀乘积分布。
+图~\ref{fig:list-regrouping} 将这种重标号与下面要用的指标限制分开表示。
+\input{figures/list-regrouping}
+
+若 \(s+1\le t_0\)，则每条新的地址边已经有至少 \(t_0+1\) 个匹配的块，这些块都在 \(b\) 以外。因此，
+位于其两个端点上方的每一对原有正号地址都满足原地址边条件，无论它们在块 \(b\) 中的字是什么。
+原有的内部有效性要求每一对这样的列表的所有项都满足平方约束，从而蕴涵每一个新的有效性条件。若 \(s=t_0\)，
+新分量为终止分量，不施加任何条件，所以上述蕴涵关系仍成立。因此，在这种等同下有
+\[
+ I_+(Y)\le I_{S'}(Y).
+\]
+
+在引理~\ref{lem:marked-positive} 中取标记集 \(S'\)。在其右侧的期望中，
+把这一半的每个新指标 \(j'_v\) 限制在以实际的字 \(v_b\in\Pi_+\) 为标记的子列表内。
+共有 \(n\) 个相互独立的指标，每个都以概率 \(1/r\) 选取这个子列表。所以该限制事件的概率恰为 \(r^{-n}\)。
+在此条件下，\([m_s]\) 中余下的指标仍是独立的均匀变量，输出的这半边的标号恰好是原来的半边标号。由于检验函数取了平方，
+对期望作限制后再用 \(I_+\le I_{S'}\)，得到
+\[
+ Q_{p,S'}^{b}(F)
+ \ge c_*\mathbb E_{Y,j'_+}I_{S'}(Y)F(z_+)^2
+ \ge c_*r^{-n}D_{p,S}^{b}(F).
+\]
+ 这就是式~\eqref{eq:tuple-marking-domination}。
+
+由引理~\ref{lem:unmarked-error}，两个割二次型之和至少为
+\[
+ \bigl(c_*r^{-n}p^{-1/16}-C_*p^{-1/8}\bigr)D_{p,S}^{b}(F).
+\]
+ 在式~\eqref{eq:tuple-reflection-threshold} 的条件下，括号内的量非负。
+由引理~\ref{lem:tuple-component-symmetry} 可得对称性，证毕。
+\end{proof}
+
+如下定义未归一化的混合测度及其质量。
+\begin{equation}
+ M_p=\sum_{\substack{S\subseteq[\ell]\\|S|\le t_0+1}}
+ p^{-|S|/16}\nu_{p,S},
+ \qquad Z_p=M_p(\mathbb F_p^V).
+ \label{eq:tuple-mixture}
+\end{equation}
+ 对任意固定的割所在块 \(b\)，有精确分解
+\begin{align}
+ M_p={}&\sum_{\substack{b\notin S\\|S|\le t_0}}
+ p^{-|S|/16}
+ \bigl(\nu_{p,S}+p^{-1/16}\nu_{p,S\cup\{b\}}\bigr)\notag\\
+ &+p^{-(t_0+1)/16}
+ \sum_{\substack{b\notin S\\|S|=t_0+1}}\nu_{p,S}.
+ \label{eq:tuple-exact-pairing}
+\end{align}
+ 每个含 \(b\) 的分量都恰好出现一次，与去掉 \(b\) 后所得的分量配对。每个不含 \(b\) 的分量，
+除了大小为 \(t_0+1\) 的以外，都在某一对中排在第一位。剩余的分量都是终止分量，
+由引理~\ref{lem:unmarked-error}，它们在这个未标记的割处是半正定的。因此，
+引理~\ref{lem:tuple-marking-domination} 与式~\eqref{eq:tuple-exact-pairing} 表明，\(M_p\) 在 \(p\ge P_{\mathrm{ref}}\) 时具有反射正性。
+阈值对块、确定割的符号及标记集都是一致的。
+
+\subsection{归一化、例外质量与圈支撑}
+
+记 \(e_0\) 为主分量的列表图 \(\mathcal G_{\varnothing}\) 的边数。
+对该分量，\(m_0=1\) 且 \(W_{\varnothing}=1\)。
+由引理~\ref{lem:graph-count} 得到
+\[
+ \left|\nu_{p,\varnothing}(\mathbb F_p^V)-2^{-e_0}\right|
+ \le e_0p^{-1/2}.
+\]
+ 置
+\begin{equation}
+ c_0=2^{-e_0-1},\qquad
+ P_{\mathrm{mass}}=\max\{3,(2^{e_0+1}e_0)^2\}.
+ \label{eq:tuple-mass-constants}
+\end{equation}
+ 对每个素数 \(p\ge P_{\mathrm{mass}}\)，都有
+\begin{equation}
+ c_0\le\nu_{p,\varnothing}(\mathbb F_p^V)
+ \le Z_p\le 2^\ell B.
+ \label{eq:tuple-normalizer-bounds}
+\end{equation}
+ 上界用到了式~\eqref{eq:tuple-component-mass-upper} 及 \(p^{-|S|/16}\le1\)。
+
+所以可以定义
+\begin{equation}
+ \mu_p=\frac{M_p}{Z_p},\qquad
+ \varepsilon_p=\frac{p^{-(t_0+1)/16}}{Z_p}
+ \sum_{|S|=t_0+1}\nu_{p,S},\qquad
+ \eta_p=\varepsilon_p(\mathbb F_p^V).
+ \label{eq:tuple-normalized-laws}
+\end{equation}
+ 完整分布为概率测度，\(\varepsilon_p\) 是非负子测度。此外，
+\begin{equation}
+ \eta_p\le C_{\mathrm{exc}}p^{-81/16},\qquad
+ C_{\mathrm{exc}}=c_0^{-1}\binom\ell{81}B.
+ \label{eq:tuple-exception-bound}
+\end{equation}
+ 由于 \(81/16-4=17/16\)，
+取 \(p\ge C_{\mathrm{exc}}^{16/17}\) 可保证 \(\eta_p\le p^{-4}<1\)。
+这样就定义了归一化后的非例外分布 \(\mu_p^\circ=(\mu_p-\varepsilon_p)/(1-\eta_p)\)。
+用正数作归一化保持 \(\mu_p\) 的反射正性。
+
+为供后文使用，注意无论是在完整的混合分布中还是在归一化的非例外混合分布中，满足 \(S\ne\varnothing\) 的分量的总概率都至多为
+\begin{equation}
+ \frac{2^\ell B}{c_0}p^{-1/16}.
+ \label{eq:tuple-nonleading-mass}
+\end{equation}
+ 事实上，它们各自未归一化的权重至多为 \(p^{-1/16}\nu_{p,S}(\mathbb F_p^V)\)，
+而在这两种情形下，相应的未归一化总质量都至少达到主分量质量的下界 \(c_0\)。
+
+每个分量在对所有域标号同时施行平方仿射变换时均保持不变。为直接看出这一点，
+对每个列表项施行 \(Y_{u,i}\mapsto qY_{u,i}+a\)，其中 \(q\in Q_p^*\)。
+这一双射保持列表的均匀分布、每一条严格平方差条件及指标权重。输出标号也经历同一个仿射映射。因此，
+不变性对 \(\mu_p\)、\(\varepsilon_p\) 及 \(\mu_p^\circ\) 都成立。
+平移在 \(\mathbb F_p\) 上传递地作用，所以无论对质量为正的分量作归一化，还是取上述任一归一化混合分布，
+各单标号边缘分布都是均匀的。
+
+当 \(|S|\le t_0\) 时，指定的顶点 \(v_j,v_{j+1}\) 对应的两个字相差一次右复合 \(c\)，
+这对所有 \(\ell-|S|\ge t_0+1\) 个净块都成立。因此，
+它们的地址构成式~\eqref{eq:tuple-address-edge} 中的一条边。该边的条件适用于列表项的每一种配对，
+包括由指标选取的那两个列表项。因此，每个非终止分量都支撑在下列条件所确定的集合上。
+\begin{equation}
+ z_{v_{j+1}}-z_{v_j}\in Q_p^*
+ \quad\text{对所有 }0\le j<h.
+ \label{eq:tuple-cycle-support}
+\end{equation}
+ 同样的支撑结论对 \(\mu_p^\circ\) 也成立。
+
+至此，构造已给出概率归一化、全部反射不等式、仿射不变性、例外质量上界及圈支撑。还需验证条件混合性，并确定所选的二元边缘分布。
+这些事实只用到图估计、各分量的质量以及刚刚证明的不变性。
+
+\subsection{条件混合性与选定的二元边缘分布}
+\label{subsec:tuple-conditional-mixing}
+
+在该构造的主分量中，施加约束之前，每个顶点都有一个独立的域变量。我们先证明，在这个分量中，即使知道其他所有标号，
+仍很难预测一个标号的零均值函数的值。其他分量的总质量很小，因此可以用一个较弱的固定指数得到同样的结论。此外，
+我们还要确定所选的二元边缘分布，以便据此得到平方差核。
+
+\begin{lemma}[条件混合性与二元边缘分布]
+\label{lem:conditional-mixing}
+ 对固定的指标集 \(V\) 和上面构造的测度，存在一个绝对阈值 \(P\)，使得下述结论对每个素数 \(p\ge P\) 都成立。两个概率测度
+\[
+ \mu_p,\qquad
+ \mu_p^\circ=\frac{\mu_p-\varepsilon_p}{1-\eta_p},
+ \qquad \eta_p=\varepsilon_p(1),
+\]
+ 在每个单独的标号上都具有均匀的边缘分布。若 \(\rho\) 是其中任一测度，\(v\in V\)，
+且 \(\lambda\) 为它在 \(\mathbb F_p^{V\setminus\{v\}}\) 上的边缘分布，
+则任意函数 \(f:\mathbb F_p\to\mathbb C\) 只要满足 \(\mathbb E_x f(x)=0\)，
+就有
+\begin{equation}
+ \left\|\mathbb E_\rho\bigl[f(z_v)\mid(z_w)_{w\ne v}\bigr]
+ \right\|_{L^2(\lambda)}
+ \le p^{-1/64}\|f\|_{L^2(\mathbb F_p)}.
+ \label{eq:tuple-conditional-mixing}
+\end{equation}
+ 该阈值对 \(v\) 和 \(\rho\) 的选取都是一致的。
+
+对每条选定的圈边 \(v_j\to v_{j+1}\)，其在 \(\mu_p^\circ\) 下的二元边缘分布是下列集合上的均匀分布。
+\[
+ \Omega_p=\{(x,y)\in\mathbb F_p^2:y-x\in Q_p^*\}.
+\]
+ 它在 \(\mu_p\) 下的二元边缘分布为
+\begin{equation}
+ (1-\eta_p)\operatorname{Unif}(\Omega_p)
+ +\eta_p\operatorname{Unif}(\mathbb F_p^2).
+ \label{eq:tuple-full-pair-law}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 选取固定阈值 \(P_0\)，使得超过此阈值后上述构造和分量质量界均成立。
+由式~\eqref{eq:tuple-normalizer-bounds}，主分量的质量至少为 $c_0=2^{-e_0-1}$。
+由上面证明的仿射不变性，每个质量为正的分量在归一化后都有均匀的单标号边缘分布。因此，
+在均匀测度下均值为零的函数在每个分量中也各自具有零均值，且它的输入 $L^2$ 范数在各个分量中都相同。
+
+固定 \(v\)。记 \(x=z_v\)、\(y=(z_w)_{w\ne v}\)，在另行说明之前，
+对这些变量使用相互独立的均匀测度。由于 \(m_0=1\)，\(\nu_{p,\varnothing}\) 的密度为 \(L(y)K(x,y)\)，
+其中 \(K\) 是关联于该顶点的各条边的示性函数之积，\(L\) 是其余各边的示性函数之积。两者都是示性函数。
+若 \(m_v\) 为关联于该顶点的边数，置
+\[
+ c_v=2^{-m_v},\qquad
+ a(y)=\mathbb E_xK(x,y),\qquad
+ b_f(y)=\mathbb E_xf(x)K(x,y).
+\]
+ 当 \(m_v>0\) 时，由引理~\ref{lem:list-mixing}（必要时将其中的算子转置）得到
+\begin{equation}
+ \|a-c_v\|_2\le\Delta_v,\qquad
+ \|b_f\|_2\le\Delta_v\|f\|_2,
+ \qquad
+ \Delta_v=(32m_v)^{1/4}p^{-1/8}.
+ \label{eq:conditional-numerator-bounds}
+\end{equation}
+ 关联于该顶点的约束在单个变量 \(x\) 与其他标号之间构成一个跨列表的图。该引理既允许入边，也允许出边。
+第一个不等式是把中心化的核用于常数函数，第二个则用了 \(\mathbb E f=0\)。
+式~\eqref{eq:conditional-numerator-bounds} 中所有范数都使用均匀的基础测度。
+
+置 \(Z_0=\nu_{p,\varnothing}(1)\)，令 \(T_0\) 为归一化的主分量的条件期望算子。
+它在其余标号上的边缘分布为 \(Z_0^{-1}L(y)a(y)\,dy\)，所以
+\begin{equation}
+ \|T_0f\|_2^2
+ =Z_0^{-1}\mathbb E_y L(y)\frac{|b_f(y)|^2}{a(y)}.
+ \label{eq:conditional-leading-norm}
+\end{equation}
+ 在 \(a(y)=0\) 处规定该比值为零，这一集合的边缘质量为零。在 \(\{a\ge c_v/2\}\) 上，
+对式~\eqref{eq:conditional-leading-norm} 的贡献至多为 \(2c_0^{-1}c_v^{-1}\Delta_v^2\|f\|_2^2\)。
+在补集上，由 Chebyshev 不等式得到
+\[
+ \mathbb P_y(a<c_v/2)\le4\Delta_v^2/c_v^2.
+\]
+ 加权 Cauchy--Schwarz 不等式给出逐点估计
+\[
+ |b_f(y)|^2
+ \le a(y)\mathbb E_x|f(x)|^2K(x,y),
+ \qquad
+ \frac{|b_f(y)|^2}{a(y)}\le\|f\|_2^2,
+\]
+ 这里仍沿用将比值规定为零的约定。所以在这个小集合上无须给出 \(a(y)\) 的下界。由于 \(L\le1\)，
+该集合的贡献至多为 \(4c_0^{-1}c_v^{-2}\Delta_v^2\|f\|_2^2\)。由此得到
+\[
+ \|T_0f\|_2^2
+ \le c_0^{-1}(2/c_v+4/c_v^2)\Delta_v^2\|f\|_2^2
+ \le C_{\mathrm{lead}}p^{-1/4}\|f\|_2^2,
+\]
+ 其中固定常数
+\[
+ C_{\mathrm{lead}}
+ =c_0^{-1}\bigl(2^{e_0+1}+2^{2e_0+2}\bigr)\sqrt{32e_0}
+\]
+ 适用于每个槽位，因为 \(m_v\le e_0\)。若 \(m_v=0\)，则在这一分量中，该标号与其他所有标号独立，
+所以 \(T_0f=0\)，且同样的界成立。
+
+现令 \(\rho\) 为 \(\mu_p\) 或 \(\mu_p^\circ\)。把它表示为各个质量为正的分量归一化后的混合分布。
+\[
+ \rho=\sum_S\alpha_S\rho_S,\qquad
+ \rho_S=\frac{\nu_{p,S}}{\nu_{p,S}(1)}.
+\]
+ 这里略去了质量为零的分量。在非例外分布中，还略去终止分量 \(|S|=t_0+1\)。
+两种情况下，\(\alpha_S\) 都等于 \(p^{-|S|/16}\nu_{p,S}(1)\) 除以所有保留分量的这类质量之和。
+由式~\eqref{eq:tuple-nonleading-mass}，有
+\begin{equation}
+ \sum_{S\ne\varnothing}\alpha_S
+ \le C_{\mathrm{mix}}p^{-1/16},
+ \qquad C_{\mathrm{mix}}=2^\ell B/c_0.
+ \label{eq:conditional-mixture-mass}
+\end{equation}
+ 引入分量指标 \(S\) 作为潜在随机变量，将它和其余标号一起作为条件。由条件 Jensen 不等式及条件期望的塔式性质，得到
+\begin{align*}
+ \bigl\|\mathbb E_\rho[f(z_v)\mid y]\bigr\|_2^2
+ &\le\mathbb E_\rho
+       \bigl|\mathbb E[f(z_v)\mid y,S]\bigr|^2\\
+ &=\sum_S\alpha_S\|T_Sf\|_2^2\\
+ &\le\bigl(C_{\mathrm{lead}}p^{-1/4}
+             +C_{\mathrm{mix}}p^{-1/16}\bigr)\|f\|_2^2.
+\end{align*}
+ 对于非主分量，我们只用到了条件期望的压缩性。由上面关于边缘分布的结论，
+它的输入范数在各分量中都是同一个均匀测度下的 \(L^2\) 范数。
+置 \(C_{\mathrm{cond}}=C_{\mathrm{lead}}+C_{\mathrm{mix}}\)。
+增大固定的素数阈值使得 \(P\ge\max\{P_0,3,C_{\mathrm{cond}}^{32}\}\)，即可保证
+\[
+ C_{\mathrm{cond}}p^{-1/16}\le p^{-1/32}
+ \qquad(p\ge P).
+\]
+ 取平方根就证明了式~\eqref{eq:tuple-conditional-mixing}。
+所涉及的全部常数都只依赖于固定的有限构造。特别地，两个分布和所有槽位共用一个阈值，算子估计中不再留下任何乘法常数。
+
+还需确定二元边缘分布。由式~\eqref{eq:tuple-cycle-support}，
+在 \(\mu_p^\circ\) 下这对标号支撑在 \(\Omega_p\) 上。平方仿射群在这个集合上传递地作用。
+把 \((x,y)\) 映到 \((x',y')\) 的映射的参数为
+\[
+ q=\frac{y'-x'}{y-x}\in Q_p^*,\qquad a=x'-qx.
+\]
+ 已经证明的仿射不变性表明，\(\Omega_p\) 中每个有序对的概率必定等于 \(2/[p(p-1)]\)。
+
+在终止分量中仍有 \(\ell-(t_0+1)=80\) 个净块。两个选定顶点的净块地址不同，且没有域上的约束。因此，
+给定指标的任意选取，它们的标号就从两个相互独立的均匀列表中选出，构成一对相互独立的均匀变量。指标权重与列表中各域元素独立，
+所以对指标取平均后该结论仍然成立。因而，归一化的例外混合分布的二元分布为 \(\operatorname{Unif}(\mathbb F_p^2)\)。
+将其与非例外部分结合就得到式~\eqref{eq:tuple-full-pair-law}。
+\end{proof}
+
+等价地，在 \(\mu_p^\circ\) 下，所选的一对标号具有 \((X,X+U)\) 的形式，
+其中 \(X\) 在 \(\mathbb F_p\) 上均匀分布，而 \(U\) 独立地在 \(Q_p^*\) 上均匀分布。
+这一精确描述只用于归一化的非例外分布。完整分布还含有式~\eqref{eq:tuple-full-pair-law} 中所示的附加项，
+但其条件混合估计仍然相同。
+
+
+\begin{proof}[命题~\ref{prop:tuple-laws} 的证明] 选取一个整数 \(P\)，
+使其不小于 \(P_{\mathrm{ref}}\)、\(P_{\mathrm{mass}}\)、\(C_{\mathrm{exc}}^{16/17}\) 以及引理~\ref{lem:conditional-mixing} 中的阈值。
+这些数都只依赖于式~\eqref{eq:tuple-fixed-parameters} 中的固定参数。
+式~\eqref{eq:tuple-exact-pairing}--\eqref{eq:tuple-normalized-laws} 给出归一化的具有反射正性的测度及其例外子测度。
+不变性及边缘分布的均匀性已在上文证明。式~\eqref{eq:tuple-exception-bound} 与式~\eqref{eq:tuple-cycle-support} 给出例外质量上界和圈支撑。
+由引理~\ref{lem:conditional-mixing} 得到选定的二元分布以及式~\eqref{eq:tuple-conditional-bound}。
+这就证明了所有断言。
+\end{proof}

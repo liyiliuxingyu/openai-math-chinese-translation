@@ -6,11 +6,11 @@
 
 | 目录或文件 | 总数 | 已收录 | 含译文 | 无注释 | 仅含保留内容 | 已译注释 | 待处理 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **合计** | 256,818 | 7,798 | 5,801 | 1,994 | 3 | 18,572 | 249,020 |
+| **合计** | 256,818 | 7,878 | 5,881 | 1,994 | 3 | 18,745 | 248,940 |
 | [ComparatorChallenges](lean/ComparatorChallenges) | 733 | 733 | 480 | 250 | 3 | 4,251 | 0 |
 | [OAI.lean](lean/OAI.lean) | 1 | 1 | 1 | 0 | 0 | 1 | 0 |
 | [OAI/Algebra](lean/OAI/Algebra) | 2,161 | 2,161 | 1,002 | 1,159 | 0 | 4,225 | 0 |
-| [OAI/AlgebraicGeometry](lean/OAI/AlgebraicGeometry) | 28,478 | 3,761 | 3,755 | 6 | 0 | 8,866 | 24,717 |
+| [OAI/AlgebraicGeometry](lean/OAI/AlgebraicGeometry) | 28,478 | 3,841 | 3,835 | 6 | 0 | 9,039 | 24,637 |
 | OAI/AlgebraicTopology | 755 | 0 | 0 | 0 | 0 | 0 | 755 |
 | [OAI/Algorithms](lean/OAI/Algorithms) | 3,977 | 2 | 2 | 0 | 0 | 3 | 3,975 |
 | [OAI/Analysis](lean/OAI/Analysis) | 29,525 | 288 | 95 | 193 | 0 | 223 | 29,237 |

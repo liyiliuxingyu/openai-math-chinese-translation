@@ -1746,6 +1746,7 @@ def paragraphs(src):
 
 def tikz_prose(src):
     """Remove drawing keys that look like prose, retaining text and coordinates."""
+    src = re.sub(r"(\\node\[(?:[^]\n]*,)?)inner sep=(?=[\d.]+pt[,\]])", r"\1inner-sep=", src)
     src = re.sub(r"(\\node\[(?:conditioned|operator)) cell\]", r"\1-cell]", src)
     src = re.sub(r"(\\draw\[)graph edge(?=[,\]])", r"\1graph-edge", src)
     src = re.sub(r"(\\draw\[[^]\n]*)\brounded corners(?=[=,\]])", r"\1rounded-corners", src)
@@ -3328,6 +3329,359 @@ def ramanujan_words(s):
     ):
         s = s.replace(r"\cite[" + en + "]", r"\cite[" + zh + "]")
     return s
+
+
+def matroid_counterexample_words(s):
+    """0335. Translate predicates while retaining both matroid indices and all quantifiers."""
+    for a, b in (
+        (r"\text{ is independent in }M_i.C", r"\text{ 是 }M_i.C\text{ 的独立集}"),
+        (r"\text{for every independent }", r"\text{对任意独立集 }"),
+        (r"\text{ in }M_0", r"\text{（在 }M_0\text{ 中）}"),
+        (r"\text{ and independent }", r"\text{与独立集 }"),
+        (r"\text{ in }M_1", r"\text{（在 }M_1\text{ 中）}"),
+        (r"\text{ satisfies intersection}", r"\text{ 满足相交性质}"),
+        (r"\text{ has a packing/covering partition}", r"\text{ 有填充／覆盖划分}"),
+        (r"\text{there is an independent }", r"\text{存在独立集 }"),
+        (r"\text{ with }", r"\text{ 使得 }"),
+        (r"\text{ dependent}", r"\text{ 相关}"),
+        (r"\text{ for some finite }", r"\text{ 对某个有限集 }"),
+        (r"\text{ is finite}", r"\text{ 为有限集}"),
+        (r"\text{and}", r"\text{且}"),
+        (r"\text{or}", r"\text{或}"),
+        (r"\text{and }", r"\text{且 }"),
+        (r"\text{or }", r"\text{或 }"),
+        (r"\text{ is Upper}", r"\text{ 属于上区}"),
+        (r"\text{ is Lower}", r"\text{ 属于下区}"),
+        (r"\text{otherwise}", r"\text{其余情形}"),
+        (r"\text{for every }", r"\text{对每个 }"),
+        (r"\text{ has a covering}", r"\text{ 有覆盖}"),
+        (r"\text{ has a packing}", r"\text{ 有填充}"),
+        ("{outward}", "{向外}"),
+        ("{central bundle}", "{中央边束}"),
+    ):
+        s = s.replace(a, b)
+    locators = {
+        "Conjectures~5.2 and~6.3": "猜想~5.2 和~6.3",
+        "Conjecture~1.3 and Corollary~3.9": "猜想~1.3 和推论~3.9",
+        "Definition~1.2 and Proposition~2.2": "定义~1.2 和命题~2.2",
+        "Definition~3.5 and Section~7": "定义~3.5 和第~7 节",
+        "Proposition~3.6": "命题~3.6",
+        "Section~1": "第~1 节",
+        "Section~1.1": "第~1.1 小节",
+        "Section~7": "第~7 节",
+        "Theorems~3.1 and~3.4": "定理~3.1 和~3.4",
+        "Theorem~1.2": "定理~1.2",
+        "Theorem~1.3": "定理~1.3",
+        "Theorem~1.4 and Question~1.5": "定理~1.4 和问题~1.5",
+        "Theorem~4.2": "定理~4.2",
+        "Theorem~6": "定理~6",
+        "Theorem~6 and the proof of Theorem~15": "定理~6 和定理~15 的证明",
+    }
+
+    def locator(m):
+        text = " ".join(m[1].split())
+        if text in locators.values():
+            return m[0]
+        if text not in locators:
+            raise ValueError("Unknown infinite matroid locator")
+        return r"\cite[" + locators[text] + "]"
+    return re.sub(r"\\cite\[([^]]+)\]", locator, s)
+
+
+def matroid_counterexample_paper(name, src, tr):
+    if name == "paper.tex":
+        def macros(t):
+            return [line.strip() for line in t.splitlines() if line.startswith((
+                r"\newcommand", r"\DeclareMathOperator", r"\numberwithin"))]
+        if macros(src) != macros(tr):
+            raise ValueError("Infinite matroid preamble differs")
+    a = thin_tree_paper("main.tex" if name == "paper.tex" else name, src, tr, matroid_counterexample_words)
+    for pat in (r"\\(?:ref|eqref)\{[^{}]*\}", r"\\(?:cl|notin|upharpoonright|rho|triangle|dot|mathop)\b",
+                r"\\(?:mathrm|operatorname|mathbb|mathfrak|mathscr|mathcal)\{[^{}]*\}",
+                r"\\item\[[^]]*\]", r"\\(?:begin|end)\{description\}"):
+        if re.findall(pat, a) != re.findall(pat, tr):
+            raise ValueError("Matroid operators, axiom tags or references differ")
+    return a
+
+
+def independent_set_words(s):
+    """0334. Preserve admissibility, ordered triangles and figure labels."""
+    for a, b in (
+        (r"\text{for each fixed }", r"\text{对每个固定的 }"),
+        (r"\text{ a triangle}", r"\text{ 为三角形}"),
+        (r"\text{for every }", r"\text{对每个 }"),
+        (r"\text{ and }", r"\text{ 且 }"),
+        (r"\text{and}", r"\text{且}"),
+        (r"\text{satisfies}", r"\text{满足}"),
+        (r"\hbox{for every $u$}", r"\hbox{对每个 $u$}"),
+        (r"\hbox{for each ordered triangle $(u,v,z)$}", r"\hbox{对每个有序三角形 $(u,v,z)$}"),
+        ("Before splitting", "分裂前"),
+        ("After splitting", "分裂后"),
+        (r"split by\\label", r"按标号\\分裂"),
+        ("label $y$ at $u$", "标号 $y$（在 $u$ 处）"),
+        ("label $z$ at $u$", "标号 $z$（在 $u$ 处）"),
+    ):
+        s = s.replace(a, b)
+    locators = {
+        "Corollary~2": "推论~2",
+        "Section~2": "第~2 节",
+        "Section~3": "第~3 节",
+        "Section~3, Lemmas~3.1 and~3.2": "第~3 节引理~3.1 和~3.2",
+        "Section~3.3, proof of Theorem~17": "第~3.3 小节定理~17 的证明",
+        "Theorems~1 and~3": "定理~1 和~3",
+        "Theorems~1.3 and~1.4": "定理~1.3 和~1.4",
+        "Theorems~1.4 and~1.6": "定理~1.4 和~1.6",
+        "Theorem~1.1": "定理~1.1",
+        "Theorem~1.1 and the remark following its proof": "定理~1.1 及其证明之后的注",
+        "Theorem~2 and Section~2.1": "定理~2 和第~2.1 小节",
+        "Theorem~30 and Corollary~31": "定理~30 和推论~31",
+        "p.~314, Equation~(3)": "第~314 页式~(3)",
+        "pp.~314--315": "第~314--315 页",
+    }
+
+    def locator(m):
+        text = " ".join(m[1].split())
+        if text in locators.values():
+            return m[0]
+        if text not in locators:
+            raise ValueError("Unknown independent set locator")
+        return r"\cite[" + locators[text] + "]"
+    return re.sub(r"\\cite\[([^]]+)\]", locator, s)
+
+
+def independent_set_paper(name, src, tr):
+    if name == "preamble.tex":
+        def macros(t):
+            return [line.strip() for line in t.splitlines() if line.startswith((
+                r"\newcommand", r"\DeclareMathOperator", r"\numberwithin"))]
+        if macros(src) != macros(tr):
+            raise ValueError("Independent set preamble conventions differ")
+        return src
+    a = thin_tree_paper(name, src, tr, independent_set_words)
+    if name == "main.tex":
+        return a
+    for pat in (r"\\(?:ref|eqref)\{[^{}]*\}", r"\\(?:substack|emph|mathbf|triangle|widetilde|mapsto|stackrel|1)\b",
+                r"\\(?:mathrm|operatorname|mathbb|mathcal)\{[^{}]*\}"):
+        if re.findall(pat, a) != re.findall(pat, tr):
+            raise ValueError("Independent set operators or references differ")
+    return a
+
+
+def correspondence_words(s):
+    """0333. Preserve the dyadic classes, activations and splitting incidences."""
+    for a, b in (
+        (r"\text{for every allowed operation $(g,J)$}", r"\text{对每个容许操作 $(g,J)$}"),
+        (r"\text{ contains a bad vertex}", r"\text{ 含坏顶点}"),
+        (r"\text{ good}", r"\text{ 为好顶点}"),
+        (r"\text{ high}", r"\text{ 为高价顶点}"),
+        (r"\text{ low or middle}", r"\text{ 为低价或中价顶点}"),
+        (r"\text{ middle}", r"\text{ 为中价顶点}"),
+        (r"\text{ is not qualified}", r"\text{ 不合格}"),
+        (r"\text{ matching}", r"\text{ 为匹配}"),
+        (r"\text{ receives a color}", r"\text{ 被染色}"),
+        (r"\text{ retained}", r"\text{ 保留}"),
+        (r"\text{or}", r"\text{或}"),
+        (r"\text{some size-$m$ matching in $\mathcal E_v$}", r"\text{某个大小为 $m$ 的匹配包含于 $\mathcal E_v$}"),
+        (r"\text{has all endpoints activating}", r"\text{且其所有端点都激活}"),
+        (r"\text{when $u,v,z$ form a triangle}", r"\text{当 $u,v,z$ 构成三角形时}"),
+        ("before splitting at $u$", "在 $u$ 处分裂前"),
+        ("each copy retains weight $q_u$", "每个副本保留权重 $q_u$"),
+    ):
+        s = s.replace(a, b)
+    for art, graph in (("", "H_b"), ("", "H"), (" a", "F_b"), (" a", "F'"), (" a", "F")):
+        s = s.replace(r"\text{" + art + " triangle of }" + graph,
+                      r"\text{ 是 }" + graph + r"\text{ 的三角形}")
+    locators = {
+        "Chapter~13": "第~13 章",
+        "Lemmas~2.2--2.3": "引理~2.2--2.3",
+        "Proposition~1.2": "命题~1.2",
+        "Sections~2 and~6--8": "第~2 节及第~6--8 节",
+        "Sections~2--5": "第~2--5 节",
+        "Sections~3--5": "第~3--5 节",
+        "Sections~6--9": "第~6--9 节",
+        "Section~2, Theorem~8": "第~2 节定理~8",
+        "Section~3": "第~3 节",
+        "Theorems~1 and~2": "定理~1 和~2",
+        "Theorems~1.3 and~1.5": "定理~1.3 和~1.5",
+        "Theorems~1.4 and~1.5": "定理~1.4 和~1.5",
+        "Theorem~10": "定理~10",
+        "Theorem~2": "定理~2",
+        "Theorem~30": "定理~30",
+    }
+
+    def locator(m):
+        text = " ".join(m[1].split())
+        if text in locators.values():
+            return m[0]
+        if text not in locators:
+            raise ValueError("Unknown correspondence coloring locator")
+        return r"\cite[" + locators[text] + "]"
+    return re.sub(r"\\cite\[([^]]+)\]", locator, s)
+
+
+def correspondence_paper(name, src, tr):
+    if name == "references.tex":
+        left, right = paragraphs(src), paragraphs(tr)
+        if len(left) != len(right):
+            raise ValueError("Correspondence bibliography size differs")
+        for a, b in zip(left, right):
+            if not a.startswith(r"\bibitem"):
+                continue
+            old, sep, title = b.partition("译名《")
+            if (not sep or old.strip() != a.strip() or not title.rstrip().endswith("》。")
+                    or features(title)["inline"] != features(a)["inline"]):
+                raise ValueError("Correspondence bibliography or Chinese title formula differs")
+        return src
+    if name == "preamble.tex":
+        def macros(t):
+            return [line.strip() for line in t.splitlines() if line.startswith((
+                r"\newcommand", r"\DeclareMathOperator", r"\numberwithin"))]
+        if macros(src) != macros(tr):
+            raise ValueError("Coloring preamble conventions differ")
+        return src
+    a = thin_tree_paper(name, src, tr, correspondence_words)
+    if name == "main.tex":
+        return a
+    for pat in (r"\\(?:ref|eqref)\{[^{}]*\}", r"\\(?:substack|emph|mathbf|KL|TV|EE|PP|1)\b",
+                r"\\(?:mathrm|operatorname|mathbb|mathcal)\{[^{}]*\}"):
+        if re.findall(pat, a) != re.findall(pat, tr):
+            raise ValueError("Correspondence coloring operators or references differ")
+    return a
+
+
+def halving_words(s):
+    """0332. Keep the order of the angular conditions, token fluxes and rank labels."""
+    for a, b in (
+        (r"\text{token exits from }B", r"\text{离开 }B\text{ 的筹码数}"),
+        (r"\text{token entries into }B", r"\text{进入 }B\text{ 的筹码数}"),
+        (r"\text{strip of half-width }r", r"\text{半宽为 }r\text{ 的条带}"),
+        (r"\text{ is a differentiability point of }F", r"\text{ 是 }F\text{ 的可微点}"),
+        (r"\text{for }", r"\text{对 }"),
+        (r"\text{for every Borel }", r"\text{对每个 Borel 集 }"),
+        (r"\text{for some disjoint }", r"\text{存在不相交的 }"),
+        (r"\text{if $C\subset K$ lies strictly before $t$}", r"\text{若 $C\subset K$ 严格位于 $t$ 之前}"),
+        (r"\text{if $C\subset K$ lies strictly after $t$}", r"\text{若 $C\subset K$ 严格位于 $t$ 之后}"),
+        (r"\text{ are pairwise disjoint compact angular intervals.}", r"\text{ 是两两不交的紧角区间。}"),
+        (r"\hbox{is a homeomorphism}", r"\hbox{是同胚}"),
+        (r"\hbox{the metric}", r"\hbox{上的度量}"),
+        (r"\hbox{locally uniformly in }s", r"\hbox{关于 }s\hbox{ 局部一致}"),
+        (r"\textbullet\ Initial pair ", r"\textbullet\ 初始点对 "),
+        (r"\circ$\ Points obtained by intersections", r"\circ$\ 作交点得到的点"),
+        (r"Active, initially\\marked\\absent at $i_-$", r"活跃，起初\\有标记\\在 $i_-$ 无标记"),
+        (r"Active, initially\\unmarked\\present at $i_+$", r"活跃，起初\\无标记\\在 $i_+$ 有标记"),
+        ("Object & Weight of one finite object & Weak limit", "对象 & 单个有限对象的权重 & 弱极限"),
+        ("Vertex &", "顶点 &"),
+        ("Participating vertex in $J$", "$J$ 中的参与顶点"),
+        ("Edge with its batch time", "附有批次时刻的边"),
+        ("Crossing between $I$ and $J$", "$I$ 与 $J$ 之间的交叉点"),
+        ("$ on $Z$", "$ 定义在 $Z$ 上"), ("$ on $Z\\times[0,1]$", "$ 定义在 $Z\\times[0,1]$ 上"),
+    ):
+        s = s.replace(a, b)
+    locators = {
+        "Appendix~B, Corollary~B.4": "附录~B 的推论~B.4",
+        "Chapter~1, Section~3": "第~1 章第~3 节",
+        "Chapter~2, Theorem~1.4": "第~2 章定理~1.4",
+        "Example~2 and Theorem~3": "例~2 和定理~3",
+        "Lemmas~2.1--2.2": "引理~2.1--2.2",
+        "Lemma~2.11": "引理~2.11",
+        "Lemma~3.2 and the following reduction, pp.~10--11": "引理~3.2 及随后的归约，第~10--11 页",
+        "Section~1, p.~2": "第~1 节，第~2 页",
+        "Theorem~1(f)": "定理~1(f)",
+    }
+
+    def locator(m):
+        a = " ".join(m[1].split())
+        if a in locators.values():
+            return m[0]
+        if a not in locators:
+            raise ValueError("Unknown halving line locator")
+        return r"\cite[" + locators[a] + "]"
+    return re.sub(r"\\cite\[([^]]+)\]", locator, s)
+
+
+def halving_paper(name, src, tr):
+    a = thin_tree_paper(name, src, tr, halving_words)
+    if name == "main.tex":
+        # The preamble contains layout hooks for paragraphs and sections.
+        return a
+    for pat in (r"\\(?:ref|eqref)\{[^{}]*\}", r"\\(?:texorpdfstring|paragraph|item|emph)\b",
+                r"\\(?:operatorname|mathbb|mathcal)\{[^{}]*\}", r"\\(?:searrow|downarrow|liminf|triangle)\b"):
+        if re.findall(pat, a) != re.findall(pat, tr):
+            raise ValueError("Halving line operators or references differ")
+
+    def table(s):
+        return [tokens(t) for t in re.findall(r"\\begin\{tabular\}.*?\\end\{tabular\}", s, re.S)]
+    if table(a) != table(tr):
+        raise ValueError("Rank labels, normalization or measures differ")
+    return a
+
+
+def squarediff_words(s):
+    """0331. Translate square predicates, proof diagram, table and locators."""
+    s = s.replace(r"{\rm square\text{-}difference\text{-}free}", r"\text{为无平方差集}")
+    s = s.replace(r"\mathrm{squarefree}", r"\text{无平方因子}").replace(
+        r"\hbox{and}", r"\hbox{和}")
+    s = s.replace(r"{\rm prime}", r"\text{为素数}").replace(r"{\rm on}", r"\text{在}")
+    for e, c in (
+        (" in block ", "，所在块为 "), (" is good", " 是良好指派"),
+        (" is square-difference-free", " 是无平方差集"), (" odd", " 为奇数"),
+        (" odd prime", " 为奇素数"), (" on ", " 在 "), (" on the minor arcs", " 在小弧上"),
+        (" precedes ", " 先于 "), (" square-difference-free", " 是无平方差集"),
+        (" squarefree", " 无平方因子"), ("for all ", "对所有 "), ("for every ", "对每个 "),
+        ("is a strict square class modulo ", "为严格平方剩余类，模数为 "),
+        ("otherwise", "其他情形"), (" lists, each of length ", " 个列表，每个长 "),
+        ("one list of length ", "一个列表，长 "), (" uniform in ", " 均匀取自 "),
+        ("restrict to ", "限制为 "), ("all ", "所有 "), (" select their own sublist", " 均选取自己的子列表"),
+    ):
+        s = s.replace(r"\text{" + e + "}", r"\text{" + c + "}")
+    def translate(t):
+        for e, c in (
+            ("Graph mixing", "图的混合性"), ("Tuple laws", "元组分布"),
+            (r"Signed seminorm and\\conductor decay", r"带符号半范数与\\导子衰减"),
+            ("Uniform lift moments", "提升的一致矩估计"), ("Actual-square kernel", "实际平方数核"),
+            ("Square-step comparison", "平方步长比较"),
+            ("Ordered-interval cancellation", "有序区间上的相消"),
+            (r"Exceptional-measure expansion,\\weighted recurrence and induction",
+             r"例外测度的展开、\\加权递推与归纳"),
+            ("text width=", "minimum width="),
+        ):
+            t = t.replace(e, c)
+        return re.sub(r"Section~(\\ref\{[^}]+\})", r"第~\1 节", t)
+    s = TIKZ.sub(lambda m: translate(m[0]), s)
+    places = {
+        "Lemma~3.6 and the proof of Theorem~3.7": "引理~3.6 与定理~3.7 的证明",
+        "Lemma~6.2": "引理~6.2",
+        "Section~4 of the arXiv version": "arXiv 版第~4 节",
+        "Theorems~1 and~2": "定理~1 和~2",
+        "Theorems~1.2 and~1.3": "定理~1.2 和~1.3",
+        "Theorem~2 of the arXiv version": "arXiv 版定理~2",
+        "Theorem~2.8 of the arXiv version": "arXiv 版定理~2.8",
+    }
+    places.update({"Section~"+v: "第~"+v+" 节" for v in ("1.1", "3", "4", "5")})
+    places.update({"Theorem~"+v: "定理~"+v for v in ("1", "1.1", "1.2", "2.2", "3", "4.1")})
+
+    def locator(m):
+        key = " ".join(m[1].split())
+        if key not in places:
+            raise ValueError("Unknown square differences citation locator")
+        return r"\cite[" + places[key] + "]"
+    return re.sub(r"\\cite\[([^]]+)\]", locator, s)
+
+
+def squarediff_paper(name, src, tr):
+    a = thin_tree_paper(name, src, tr, squarediff_words)
+    for pat in (r"\\(?:ref|eqref)\{[^{}]*\}", r"\\(?:nmid|notin|otimes|bigotimes)\b",
+                r"\\(?:emph|textit)\{", r"\\(?:toprule|midrule|bottomrule)\b"):
+        if re.findall(pat, a) != re.findall(pat, tr):
+            raise ValueError("Square differences reference, emphasis or condition differs")
+    if name == "figures/parameter-roles.tex":
+        def rows(source):
+            table = source.split(r"\begin{tabular}")[-1].split(r"\end{tabular}")[0]
+            return [(row.count("&"), features(row)["inline"], re.findall(r"\\(?:eq)?ref\{[^{}]*\}", row))
+                    for row in table.split(r"\\")]
+        if rows(a) != rows(tr):
+            raise ValueError("Square differences parameter row differs")
+    return a
 
 
 def prime_difference_words(s):
@@ -5653,6 +6007,38 @@ def compare(original, translated, *, pending=()):
                 and name != "references.tex"):
             try:
                 a = thin_tree_paper(name, a, b, ramanujan_words)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if ({"paper.tex", "sections/04-local-bases.tex", "sections/07-consequences.tex",
+             "figures/double-ray.tex"} <= en and name in en and name.endswith(".tex")):
+            try:
+                a = matroid_counterexample_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if ({"sections/optimizer.tex", "sections/invariant.tex", "sections/coupling.tex",
+             "sections/closure.tex", "figures/splitting.tex"} <= en and name in en and name.endswith(".tex")):
+            try:
+                a = independent_set_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if ({"sections/adjustment.tex", "sections/triangles.tex", "sections/rounds.tex",
+             "sections/completion.tex", "figures/vertex-splitting.tex"} <= en and name in en):
+            try:
+                a = correspondence_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if ({"sections/rank-limits.tex", "sections/finite.tex", "sections/differentiability.tex",
+             "sections/zoom.tex", "sections/spatial.tex", "sections/recurrence.tex",
+             "sections/boundary.tex"} <= en and name in en):
+            try:
+                a = halving_paper(name, a, b)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if ({"sections/tuples.tex", "sections/lifts.tex", "figures/parameter-roles.tex",
+             "figures/list-regrouping.tex", "figures/proof-map.tex", "sections/transfer.tex",
+             "sections/kernel.tex", "sections/contraction.tex"} <= en and name in en):
+            try:
+                a = squarediff_paper(name, a, b)
             except ValueError as exc:
                 errors.append([name, str(exc)])
         if ({"sections/primes.tex", "sections/lifts.tex", "figures/list-concatenation.tex",
