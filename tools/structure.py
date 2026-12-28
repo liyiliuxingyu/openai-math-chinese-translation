@@ -3199,6 +3199,83 @@ def discrete_convexity_words(s):
     return s
 
 
+def second_kahn_kalai_words(s):
+    """0323. Translate predicates and locators. Preserve both directions of conditioning."""
+    for en, zh in (
+        (r"\text{ for every subgraph }", r"\text{ 对每个子图 }"),
+        (r"\text{ for every }", r"\text{ 对每个 }"),
+        (r"\text{ or }", r"\text{ 或 }"),
+        (r"\text{or}", r"\text{或}"),
+        (r"\text{local failure}", r"\text{局部失败}"),
+        (r"\mathrm{target}", r"\text{目标}"),
+        (r"\mathrm{good}", r"\text{好}"),
+        (r"\mathrm{bad}", r"\text{坏}"),
+        (r"\text{ is bad}", r"\text{ 是坏节点}"),
+        (r"\text{ for some path }P\text{ of }\TT", r"\text{，其中 }P\text{ 是 }\TT\text{ 的某条路径}"),
+        (r"Every label below $b$ avoids $A_v(b)$.", r"$b$ 下方的每个标号都与 $A_v(b)$ 不交。"),
+        (r"Hence $D_b(W)$ uses only $W\setminus A_v(b)$.",
+         r"故 $D_b(W)$ 只用到 $W\setminus A_v(b)$。"),
+        (r"The same set $W$ is used at every node.", r"所有节点都使用同一个集合 $W$。"),
+    ):
+        s = s.replace(en, zh)
+    for en, zh in (
+        ("Claim~29", "断言~29"),
+        ("Equation~(1)", "式~(1)"), ("Equation~(5)", "式~(5)"),
+        ("Lemma~2.4", "引理~2.4"), ("Sections~2.1--2.3", "第~2.1--2.3 节"),
+        ("Section~3", "第~3 节"), ("Section~3, Lemma~3.1", "第~3 节，引理~3.1"),
+        ("Section~4", "第~4 节"), ("Section~6", "第~6 节"),
+        ("Theorems~1.2--1.5", "定理~1.2--1.5"), ("Theorems~1.4--1.5", "定理~1.4--1.5"),
+        ("Theorem~1", "定理~1"), ("Theorem~1.1", "定理~1.1"),
+    ):
+        s = s.replace(r"\cite[" + en + "]", r"\cite[" + zh + "]")
+    return s
+
+
+def coboundary_words(s):
+    """0324. Translate the three path cases, predicates, figure nodes and locators."""
+    for en, zh in (
+        (r"\text{if that path lies in $J$ and avoids edge $0$}", r"\text{若该路径位于 $J$ 中且不经过边 $0$}"),
+        (r"\text{if that path lies in $J$ and uses edge $0$}", r"\text{若该路径位于 $J$ 中且经过边 $0$}"),
+        (r"\text{otherwise}", r"\text{其他情形}"),
+        (r"\text{ distinct}", r"\text{ 互不相同}"),
+        (r"\text{ for }", r"\text{ 对所有 }"),
+        (r"\text{ is upper triangular}", r"\text{ 为上三角矩阵}"),
+        (r"\text{(type $0$)}", r"\text{（类型 $0$）}"),
+        (r"\text{(type $i$)}", r"\text{（类型 $i$）}"),
+        (r"\text{in }\F", r"\text{在 }\F\text{ 中}"),
+        (r"\text{is a pro-isomorphism for }", r"\text{ 是 pro-同构，当 }"),
+        (r"\text{satisfies}", r"\text{满足}"),
+        (r"A face $\tau$ of the block $F*O$", r"面 $\tau$ 属于块 $F*O$"),
+        (r"$F$ has $|D|$ vertices; $\dim O=|J|-1$", r"$F$ 有 $|D|$ 个顶点，$\dim O=|J|-1$"),
+        (r"$\tau$ omits a vertex of $F$", r"$\tau$ 缺少 $F$ 的某个顶点"),
+        (r"$\tau\in\partial F*O$: already present", r"$\tau\in\partial F*O$，此前已有"),
+        (r"$\tau=F\cup\sigma$, with $\sigma\in O$", r"$\tau=F\cup\sigma$，其中 $\sigma\in O$"),
+        (r"Survives in relative chains; $\sigma=\varnothing$ is allowed", r"在相对链中保留，允许 $\sigma=\varnothing$"),
+        (r"A vertex of $F$ is deleted", r"删去 $F$ 的一个顶点"),
+        ("The resulting face is zero in relative chains", "所得的面在相对链中为零"),
+        (r"A vertex $v$ of $\sigma$ is deleted", r"删去顶点 $v$（属于 $\sigma$）"),
+        (r"The resulting face is $F\cup(\sigma\setminus\{v\})$", r"所得的面是 $F\cup(\sigma\setminus\{v\})$"),
+    ):
+        s = s.replace(en, zh)
+    for en, zh in (
+        ("Corollary~5.14", "推论~5.14"), ("Corollary~6.10", "推论~6.10"),
+        ("Definitions~4.8 and~4.11", "定义~4.8 和~4.11"),
+        ("Definition~1.1", "定义~1.1"), ("Definition~4.2", "定义~4.2"),
+        ("Definition~4.6", "定义~4.6"), ("Example~4.13", "例~4.13"),
+        ("Lemma~5", "引理~5"), ("Problem~1.3", "问题~1.3"),
+        ("Sections~2.3--2.5 and~2.14", "第~2.3--2.5 节和第~2.14 节"),
+        ("Section~2, pp.~384--385", "第~2 节，第~384--385 页"),
+        ("Section~2.5 and Theorem~6.3", "第~2.5 节和定理~6.3"),
+        ("Section~4, Proposition~4.4 and Remark~4.6", "第~4 节，命题~4.4 和注~4.6"),
+        ("Theorem~0.3, arXiv~v2", "定理~0.3，arXiv~v2"),
+        ("Theorem~1.2", "定理~1.2"), ("Theorem~1.9", "定理~1.9"),
+        ("Theorem~5.13", "定理~5.13"),
+        ("Theorem~II.10A.4 and Remark~II.10A.6", "定理~II.10A.4 和注~II.10A.6"),
+    ):
+        s = s.replace(r"\cite[" + en + "]", r"\cite[" + zh + "]")
+    return s
+
+
 def thin_tree_paper(name, src, tr, words=thin_tree_words):
     """0318–0319. Keep the formula and citation order within each paragraph."""
     from limit_cycles import events
@@ -5247,6 +5324,18 @@ def compare(original, translated, *, pending=()):
                 a = thin_tree_paper(name, a, b, discrete_convexity_words)
             except ValueError as exc:
                 errors.append([name, str(exc)])
+        if ({"sections/resampling.tex", "sections/trees.tex", "figures/outside-label.tex"} <= en
+                and name != "references.tex"):
+            try:
+                a = thin_tree_paper(name, a, b, second_kahn_kalai_words)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
+        if ({"sections/construction.tex", "sections/homology.tex", "figures/attachments.tex"} <= en
+                and name != "references.tex"):
+            try:
+                a = thin_tree_paper(name, a, b, coboundary_words)
+            except ValueError as exc:
+                errors.append([name, str(exc)])
         if ({"sections/selector.tex", "sections/rounding.tex", "figures/one-level-delay.tex"} <= en
                 and name != "references/bibliography.tex"):
             try:
@@ -5872,6 +5961,8 @@ def compare(original, translated, *, pending=()):
                     errors.append([name, idx, "missing Chinese bibliography title"])
                 elif (name.endswith(".bbl") or name == "../references/references.tex"
                       or (name == "references/bibliography.tex" and "sections/selector.tex" in en)
+                      or (name == "references.tex" and "figures/attachments.tex" in en and "sections/construction.tex" in en)
+                      or (name == "references.tex" and "figures/outside-label.tex" in en and "sections/resampling.tex" in en)
                       or (name == "references.tex" and "figures/coupling.tex" in en and "sections/01_covering.tex" in en)
                       or ("figures/grade-coupling.tex" in en and name == "references.tex"
                           and r"\bibitem{Kane2011}" not in x)) and (

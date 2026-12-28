@@ -1,0 +1,129 @@
+\section{分散族的重抽样}
+\label{sec:resampling}
+
+图上的论证将给出边集扩张的分布。我们先说明怎样用一次乘积抽样，将按照这种分布选出的集合替换为一个较小的剩余集，
+并对所选集合以外各坐标的分布由此产生的变化给出界。
+
+对 $a>0$，称子集 $A\subseteq X$ 上的一个概率分布是\emph{$a$-分散的}，如果
+\begin{equation}\label{eq:spread}
+ \PP(J\subseteq A)\le a^{|J|}
+ \qquad(\varnothing\ne J\subseteq X).
+\end{equation}
+允许用带有限指标的集族 $(A_b)_{b\in B}$ 承载这一分布，不同指标可以有相同的标号，标号也可以是空集。
+将各权重记为 $\nu_b>0$，其中 $\sum_b\nu_b=1$。
+
+下面的转移正是 Mossel、Niles-Weed、Sun 和 Zadik~\cite[第~2.1--2.3 节]{MNSZ25} 的集合植入与后验重抽样构造。
+我们给出一个依赖于容量的失败概率估计，并对仅涉及目标标号以外坐标的函数给出测度变换的界。后一个界将用来控制树中相邻层之间的相依性。
+
+固定 $0<\rho<1$ 和 $W\subseteq X$。
+将在树的每个节点上使用如下转移。\begin{enumerate}[label=\arabic*.,leftmargin=2em,itemsep=2pt]
+\item 选取一个\emph{源} $c$，
+使其服从分布 $\nu$，并令 $Y=W\cup A_c$。
+\item 按下列条件概率选取一个\emph{目标} $b$，
+\begin{equation}\label{eq:posterior}
+  \frac{\nu_b\rho^{-|A_b|}\ind_{\{A_b\subseteq Y\}}}{Z(Y)},
+  \qquad
+  Z(Y)=\sum_{d\in B}\nu_d\rho^{-|A_d|}
+                  \ind_{\{A_d\subseteq Y\}}.
+ \end{equation}
+ \item 保留片段 $T=A_b\setminus W$。
+\end{enumerate}
+ 由于 $A_c\subseteq Y$ 且 $\nu_c>0$，分母为正。为看出这些概率为何是后验概率，
+现令 $W\sim\mu_\rho$，且它与源相互独立。对固定的源 $c$，
+植入后所得并集在集合 $Y$ 处的概率质量为 $\mu_\rho(Y)\rho^{-|A_c|}\ind_{\{A_c\subseteq Y\}}$。
+因此对 $c$ 取平均后，$Y$ 的分布的密度为 $Z$，这里的参考测度是 $\mu_\rho$，
+由贝叶斯公式得到式~\eqref{eq:posterior}。然而，在指定 $W$ 时，只能保证源仍服从原分布 $\nu$，
+目标的分布则可能不同。
+
+对每个具有正概率的转移，都有
+\begin{equation}\label{eq:two-inclusions}
+ T\subseteq A_c\cap A_b,
+ \qquad A_b\subseteq W\cup T.
+\end{equation}
+第一条包含关系将通过把片段与源作比较来保持分散性。第二条使我们能由 $W$ 及相应的片段恢复所选的目标。在树上的应用中，
+这个目标还指明保留哪一个子节点及其后续部分。
+整个转移（包括所得的片段）只需考察 $W$ 的示性函数在 $\bigcup_{b\in B}A_b$ 上的取值。
+
+\begin{lemma}[局部重抽样]
+\label{lem:local}
+ 设 $|A_b|\le m$，其中 $m$ 为正整数，分布 $\nu$ 是 $a$-分散的，且有
+\[
+ 0<\rho<1,\qquad a/\rho\le\ee^{-50}.
+\]
+令 $W\sim\mu_\rho$，使其与源的选择相互独立，并进行上述转移。若
+\[
+ Z(Y)<\ee^{-10m}\quad\text{或}\quad |T|>m/2.
+\]
+则称此次转移发生了\emph{局部失败}。那么
+\begin{equation}\label{eq:local-failure}
+ \PP(\text{局部失败})\le\ee^{-9m}.
+\end{equation}
+此外，对每个固定的目标 $b$ 以及每个非负函数 $f$，只要它仅依赖于 $W\cap(X\setminus A_b)$，都有
+\begin{equation}\label{eq:distortion}
+ \EE\!\left[
+  \ind_{\{\text{目标}=b,\ Z(Y)\ge\ee^{-10m}\}} f(W)
+ \right]
+ \le \ee^{11m}\nu_b\,\EE f(W).
+\end{equation}
+右端的期望是对 $W\sim\mu_\rho$ 取的。
+\end{lemma}
+
+\begin{proof}
+ 由上面的密度恒等式得到
+\begin{equation}\label{eq:small-denominator}
+ \PP\bigl(Z(Y)<\ee^{-10m}\bigr)
+ =\EE_{Y\sim\mu_\rho}
+   \bigl[Z(Y)\ind_{\{Z(Y)<\ee^{-10m}\}}\bigr]
+ \le\ee^{-10m}.
+\end{equation}
+
+我们将用到分散性的如下推论。固定 $b$，令 $R=|A_c\cap A_b|$，其中 $c$ 服从分布 $\nu$。
+对每个 $0\le r\le m$，包括平凡情形 $r=0$，都有
+\begin{equation}\label{eq:intersection}
+ \PP(R=r)
+ \le\sum_{\substack{J\subseteq A_b\\|J|=r}}
+        \PP(J\subseteq A_c)
+ \le\binom mr a^r.
+\end{equation}
+在 $Z(Y)\ge\ee^{-10m}$ 上，
+式~\eqref{eq:posterior} 中分母的倒数可用 $\ee^{10m}$ 从上方估计。对固定的一对 $(c,b)$，
+条件 $A_b\subseteq W\cup A_c$ 要求 $A_b\setminus A_c\subseteq W$，
+这一事件的概率为 $\rho^{|A_b\setminus A_c|}$。
+此外，$|T|>m/2$ 蕴含 $|A_c\cap A_b|>m/2$。因此
+\begin{align*}
+ &\PP\bigl(Z(Y)\ge\ee^{-10m},\ |T|>m/2\bigr)\\
+ &\qquad\le
+ \ee^{10m}\sum_{c,b}\nu_c\nu_b
+ \rho^{-|A_c\cap A_b|}
+ \ind_{\{|A_c\cap A_b|>m/2\}}\\
+ &\qquad\le
+ \ee^{10m}\sum_{r>m/2}\binom mr(a/\rho)^r
+ \le \ee^{10m}2^m\ee^{-25m}.
+\end{align*}
+结合式~\eqref{eq:small-denominator}，可得
+\[
+ \PP(\text{局部失败})
+ \le\ee^{-10m}+\ee^{-(15-\log 2)m}
+ \le\ee^{-9m},
+\]
+这是因为 $m\ge1$。
+
+为证式~\eqref{eq:distortion}，再次估计分母的倒数，然后对各个源求和。
+事件 $A_b\setminus A_c\subseteq W$ 只用到 $A_b$ 内的坐标，因而与 $f(W)$ 独立。故
+\begin{align*}
+ &\EE\!\left[
+ \ind_{\{\text{目标}=b,\ Z(Y)\ge\ee^{-10m}\}} f(W)
+ \right]\\
+ &\qquad\le
+ \ee^{10m}\nu_b\sum_c\nu_c\rho^{-|A_b|}
+       \EE\bigl[\ind_{\{A_b\setminus A_c\subseteq W\}}f(W)\bigr]\\
+ &\qquad=
+ \ee^{10m}\nu_b\,\EE f(W)
+       \sum_c\nu_c\rho^{-|A_c\cap A_b|}\\
+ &\qquad\le
+ \ee^{10m}\nu_b\,\EE f(W)
+       \sum_{r=0}^m\binom mr(a/\rho)^r
+ \le\ee^{11m}\nu_b\,\EE f(W).
+\end{align*}
+倒数第二个不等式就是式~\eqref{eq:intersection}，最后一个不等式用到了 $(1+a/\rho)^m\le\ee^m$。
+\end{proof}

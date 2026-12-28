@@ -1,0 +1,102 @@
+\section{在图包含问题上的应用}
+\label{sec:graphs}
+
+只需再构造定理~\ref{thm:tree} 所要求的树。
+我们采用 Tran~\cite[第~3 节，引理~3.1]{Tran26} 的归一化包含概率极大化及条件扩张论证，
+所取常数与容量之间 $16$ 倍的间隔相适应。
+下述副本计数恒等式也见于 Mossel、Niles-Weed、Sun 和 Zadik~\cite[式~(5)]{MNSZ22}。
+
+令 $q=\pE(n,H)$，$\sigma=128q$。删去 $H$ 及随后考虑的每个图的孤立顶点，并将这些图与其边集等同起来。
+这不会改变包含 $H$ 这一事件。事实上，非孤立部分的任一副本均可通过另选所需数目的顶点来扩张，因为 $n\ge|V(H)|$，
+且不要求副本为诱导子图。下文用到的每个边子集连同其关联顶点都是原图 $H$ 的子图，所以在 $q$ 处，
+其期望副本数至少为 $1/2$。在整个删除过程中，$q$ 始终是用原图 $H$ 定义的阈值。
+
+对没有孤立顶点的图 $F$，令
+\[
+ M(F)=N(K_n,F),\qquad M(I,F)=N(I,F).
+\]
+特别地，$M(F)=(n)_{v(F)}/|\operatorname{Aut}(F)|$，
+其中 $(n)_v=n(n-1)\cdots(n-v+1)$，
+而 $\operatorname{Aut}(F)$ 是保持邻接关系的顶点置换群。除以这个群的阶后，每个普通副本恰被计数一次。
+同样，$M(I,F)$ 统计的是副本数，而非顶点嵌入数。对空边集，
+约定 $M(\varnothing)=M(I,\varnothing)=1$。
+若 $\boldsymbol I$ 是 $I$ 在 $[n]$ 上均匀选取的一个副本，$F_0$ 是某个边子集 $F\subseteq I$ 的任一固定副本，
+则
+\begin{equation}\label{eq:copy-ratio}
+ \PP(F_0\subseteq\boldsymbol I)=\frac{M(I,F)}{M(F)}.
+\end{equation}
+事实上，由置换对称性，这个概率与所选副本 $F_0$ 无关。将这一概率对全部 $M(F)$ 个副本求和，
+计数的结果就是 $M(I,F)$，即每个 $\boldsymbol I$ 中所包含的副本数。
+
+\begin{lemma}[图的层级结构]
+\label{lem:hierarchy}
+ 在 $X=\binom{[n]}2$ 上存在一棵不交概率树，其路径标号之并均为 $H$ 删去孤立顶点后的副本，
+每一层都是 $\sigma$-分散的，各层的标号大小 $\ell_1,\ldots,\ell_k$ 满足
+\[
+ 1\le\ell_1,\qquad \ell_{i+1}\ge16\ell_i,
+ \qquad \ell_k\le e(H).
+\]
+\end{lemma}
+
+\begin{proof}
+ 对当前非空边集 $I\subseteq H$，选取一个边子集 $S\subseteq I$，使下式达到最大值，
+\begin{equation}\label{eq:maximizer}
+ R_\sigma(I,S)=\sigma^{-|S|}\PP(S_0\subseteq\boldsymbol I),
+\end{equation}
+其中 $S_0$ 是 $S$ 在 $[n]$ 上的任一固定副本。允许选择空集，其对应的值为 $1$。出现并列时，任意固定一个确定性的选择规则。
+
+记 $h_I=|I|$，$r=|S|>0$。由期望约束得 $M(S)q^r\ge1/2$，
+另一方面 $M(I,S)\le\binom{h_I}{r}$。由式~\eqref{eq:copy-ratio}，
+\[
+ R_\sigma(I,S)\le2\binom{h_I}{r}(q/\sigma)^r
+           =2\binom{h_I}{r}128^{-r}.
+\]
+当 $r\ge h_I/17$ 时，利用界 $\binom{h_I}{r}\le(\ee h_I/r)^r$ 得到
+\[
+ R_\sigma(I,S)\le2(17\ee/128)^r<1.
+\]
+因此每个使比值最大的前驱都满足 $|S|<|I|/17$。
+
+重复上述选择直到得到空集，将所得嵌套序列逆序写成
+\[
+ \varnothing=H_0\subset H_1\subset\cdots\subset H_k=H,
+ \qquad |H_{i-1}|<|H_i|/17.
+\]
+这里以及下文都用 $H$ 表示其边集。构造一棵以空集为根的树。每当到达副本 $S_0$（即 $H_{i-1}$ 的一个副本）时，
+就将 $H_i$ 的所有包含 $S_0$ 的副本取作子节点，赋予它们均匀分布，
+并将通往子节点 $I_0$ 的弧标以 $I_0\setminus S_0$。这样的子节点一定存在，
+因为 $H_{i-1}$ 的每个副本都可扩张为 $H_i$ 在 $[n]$ 上的一个副本。将不同的历程保留为树中的不同节点。
+每条路径上的各标号两两不交，其并是 $H$ 的一个副本。它们的大小满足
+\[
+ \ell_i=|H_i|-|H_{i-1}|>0,
+ \qquad
+ \ell_{i+1}>16|H_i|\ge16\ell_i.
+\]
+
+还须检验条件分散性。在节点 $S_0$ 处，令 $A$ 为随机新增的标号。若 $J\cap S_0\ne\varnothing$，
+则 $\PP(J\subseteq A)=0$。否则，令 $\boldsymbol I$ 为 $H_i$ 的均匀随机副本，则
+\begin{equation}\label{eq:conditional-ratio}
+ \PP(J\subseteq A)=
+ \frac{\PP(S_0\cup J\subseteq\boldsymbol I)}
+      {\PP(S_0\subseteq\boldsymbol I)}.
+\end{equation}
+如果分子为正，则 $S_0\cup J$ 同构于某个边子集 $U\subseteq H_i$。
+由 $H_{i-1}$ 在式~\eqref{eq:maximizer} 中的极大性得
+\[
+ \sigma^{-(|S_0|+|J|)}\PP(S_0\cup J\subseteq\boldsymbol I)
+ \le \sigma^{-|S_0|}\PP(S_0\subseteq\boldsymbol I).
+\]
+结合式~\eqref{eq:conditional-ratio}，
+得到 $\PP(J\subseteq A)\le\sigma^{|J|}$。若分子为零，则同一界显然成立。引理得证。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:main} 的证明] 将定理~\ref{thm:tree} 用于引理~\ref{lem:hierarchy} 给出的树，
+取 $\sigma=128q$。由于 $\ell_k\le h=e(H)$，参数为
+\[
+ r=\min\{1,\;2048\ee^{50}q(1+\log_2 h)\}
+\]
+的 Bernoulli 随机边集包含 $H$ 的一个副本的概率至少为 $2/3$。
+这就证明了式~\eqref{eq:stronger}。最后，
+由 $h\le\binom n2\le n^2$ 和 $n\ge2$ 得 $1+\log_2 h\le3\log_2 n$，
+从而得到定理所述的常数 $C=6144\ee^{50}$。
+\end{proof}
