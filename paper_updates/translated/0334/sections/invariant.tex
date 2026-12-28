@@ -1,0 +1,133 @@
+\section{从交叉质量到三角形质量}
+\label{sec:triangle}
+
+在关于三角形的论证中，将用带有原顶点全部权重的副本替换顶点。因此顶点总权重可能增加。使这一操作奏效的规则是每条原边至多保留一次。
+我们将证明，这条规则既保持交叉质量界，又能控制边质量与三角形质量，因而后续论证无须再选取使目标函数达到最大值的权重。
+
+沿用前几节的记号 $M_G(w)$、$T_G(w)$、$e_w(A,B)$ 和 $g_x$。若须指明图，
+则写作 $e_{G,w}$。称 $(G,w)$ 满足常数为 $C$ 的交叉质量界，
+是指对每个 $x\ge1$ 以及任意 $A,B\subseteq V(G)$，有
+\begin{equation}
+ \label{eq:cross-mass}
+ w(A),w(B)\le e^x
+ \quad\Longrightarrow\quad
+ e_{G,w}(A,B)\le Cg_x(w(A)).
+\end{equation}
+
+\begin{theorem}[由交叉质量控制三角形质量]
+\label{thm:weighted-triangles}
+ 对每个 $C\ge1$，存在常数 $C_{\triangle}(C)$，具有以下性质。若 $G$ 是有限简单图，
+其正顶点权重 $w$ 满足式~\eqref{eq:cross-mass}，则
+\[
+ T_G(w)\le C_{\triangle}(C)M_G(w).
+\]
+\end{theorem}
+
+我们将反复分裂顶点，降低邻域权重，同时保留固定比例的三角形权重。可从一步传递到下一步的信息是交叉质量界。
+我们先验证这个界在操作下得以保持，并给出删除公共邻点权重很小的边所产生的影响。
+定理~\ref{thm:weighted-triangles} 的证明将在分裂构造及其迭代之后完成。
+
+\subsection{界的保持与三角形计数}
+
+\begin{lemma}[分裂下的保持性]
+\label{lem:invariant-preservation}
+ 设 $(G,w)$ 满足式~\eqref{eq:cross-mass}，其中常数为 $C$。设 $H$ 为有限简单图，
+且 $\pi:V(H)\to V(G)$ 满足以下条件。
+\begin{enumerate}
+\item 每条边 $\{a,b\}$ 若属于 $H$，就映到边 $\{\pi(a),\pi(b)\}$，
+且像边属于 $G$。
+\item 映射 $(a,b)\mapsto(\pi(a),\pi(b))$ 限制在 $H$ 的有向边上是单射。
+\end{enumerate}
+ 给每个 $a\in V(H)$ 赋予权重 $\widetilde w_a=w_{\pi(a)}$。
+则 $(H,\widetilde w)$ 满足式~\eqref{eq:cross-mass}，且常数仍为 $C$。此外，
+\begin{gather*}
+ M_H(\widetilde w)\le M_G(w),\qquad
+ T_H(\widetilde w)\le T_G(w),\\
+ \widetilde w(N_H(a))\le w(N_G(\pi(a)))
+ \quad\text{对每个 }a\in V(H).
+\end{gather*}
+ 将这类映射作任意有限次复合所得的映射仍具有这些性质。
+\end{lemma}
+
+\begin{proof}
+ 对 $A,B\subseteq V(H)$，记 $A_0=\pi(A)$ 及 $B_0=\pi(B)$。复制顶点可能增加顶点总权重，因而
+\[
+ w(A_0)\le\widetilde w(A),\qquad
+ w(B_0)\le\widetilde w(B).
+\]
+ 计入 $e_{H,\widetilde w}(A,B)$ 的有向边单射地映入 $e_{G,w}(A_0,B_0)$ 所计的有向边集，
+且权重不变。若 $\widetilde w(A),\widetilde w(B)\le e^x$，则
+\[
+ e_{H,\widetilde w}(A,B)
+ \le e_{G,w}(A_0,B_0)
+ \le Cg_x(w(A_0))
+ \le Cg_x(\widetilde w(A)).
+\]
+ 这也涵盖两个集合有重叠的情形和其中有空集的情形。
+
+对有向边的条件蕴含在无序边上的单射性，因为若有两条边的无序像相同，就可以给它们定向，使它们的有向像相同。
+这就给出了关于 $M$ 的断言。对固定的 $a$，两个不同邻点 $b,b'$ 不可能有相同的像，
+否则有向边 $(a,b)$ 和 $(a,b')$ 就会有相同的像。
+因此 $\pi$ 把 $N_H(a)$ 单射地映入 $N_G(\pi(a))$，从而得到邻域权重的界。
+
+$H$ 的每个三角形都映到 $G$ 的一个三角形，因为到简单图的同态在一个团的顶点集上是单射。不同的三角形不可能有相同的像，
+这是因为像的三条边各自至多有一条原像边，而这三条原像边确定了三角形。三角形权重不变，因而关于 $T$ 的断言成立。最后，
+这样的映射经复合仍然保持顶点权重和邻接关系，并且在有向边上仍是单射。
+\end{proof}
+
+取包含映射，可见删边和删点都是引理~\ref{lem:invariant-preservation} 的特例。
+下面用到的分裂操作是另一个特例。把顶点 $u$ 的关联边分组，并用按各组编号的副本替换该顶点，给每个副本赋予权重 $w_u$，
+每条原边至多保留一次，并连接给它指定的两个端点副本。经过这些操作后，无须再作有关最优化的假设。
+
+\begin{lemma}[三角形计数的归一化与逐次删边]
+\label{lem:triangle-peeling}
+ 对赋有正权重的有限简单图 $G$，置
+\[
+ s_u=w(N_G(u)),\qquad
+ c_{uv}=w(N_G(u)\cap N_G(v)),\qquad
+ h_u=\sum_{v\in N_G(u)}w_vc_{uv}.
+\]
+ 因此，$h_u=2M_{G[N_G(u)]}(w)$ 是 $u$ 的邻域内部边质量的两倍。于是
+\begin{equation}
+ \label{eq:triangle-normalizations}
+ \sum_{\{u,v\}\in E(G)}w_uw_vc_{uv}=3T_G(w),
+ \qquad
+ \sum_{u\in V(G)}w_uh_u=6T_G(w).
+\end{equation}
+ 特别地，若每个邻域的权重都至多为 $L$，则
+\begin{equation}
+ \label{eq:terminal-triangle-bound}
+ T_G(w)\le \frac{L}{3}M_G(w).
+\end{equation}
+
+对每个 $\tau>0$，存在一个通过逐次删边得到的生成子图 $G'$，使得 $G'$ 的每条边的公共邻点权重至少为 $\tau$，并且
+\begin{equation}
+ \label{eq:peeling-loss}
+ T_{G'}(w)\ge T_G(w)-\tau M_G(w).
+\end{equation}
+ 对 $G'$ 的每个非孤立顶点，在 $G'$ 中计算的邻域权重和公共邻点权重满足
+\[
+ s_u\ge\tau,\qquad h_u\ge\tau s_u.
+\]
+ 若 $G$ 满足式~\eqref{eq:cross-mass}，则 $G'$ 也以相同的常数满足该式。
+\end{lemma}
+
+\begin{proof}
+ 在式~\eqref{eq:triangle-normalizations} 的第一个和中，
+每个三角形的三条边各贡献一次该三角形的权重。在第二个和中，该三角形的六条有向边各贡献一次该权重。由于 $c_{uv}\le L$，
+由第一个恒等式还可证得式~\eqref{eq:terminal-triangle-bound}。
+
+从 $G$ 出发，每次任意删除一条在当前图中公共邻点权重小于 $\tau$ 的边，直至不再有这样的边。因为 $G$ 有限，
+这个过程必定终止。若 $\{u_i,v_i\}$ 是第 $i$ 条删去的边，$c_i$ 是它在即将删除时的公共邻点权重，
+则该步损失的三角形权重恰为 $w_{u_i}w_{v_i}c_i$。逐项相消得到
+\[
+ T_G(w)-T_{G'}(w)
+ =\sum_iw_{u_i}w_{v_i}c_i
+ \le\tau\sum_iw_{u_i}w_{v_i}
+ \le\tau M_G(w).
+\]
+ 这使每个被破坏的三角形在其第一条边被删去时计入。由停止规则，每条余下的边都满足 $c_{uv}\ge\tau$。
+若 $u$ 非孤立，则选取一个余下的邻点 $v$ 即得 $s_u\ge c_{uv}\ge\tau$。
+将 $w_vc_{uv}\ge\tau w_v$ 对余下的邻点求和即得 $h_u\ge\tau s_u$。
+最后一个断言由引理~\ref{lem:invariant-preservation} 得到。
+\end{proof}

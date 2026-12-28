@@ -2028,6 +2028,236 @@ class DeterministicRamanujan(unittest.TestCase):
                 self.check(a, b.replace(x, y))
 
 
+class MatroidCounterexample(unittest.TestCase):
+    def check_parts(self, a, edits):
+        from structure import matroid_counterexample_paper, matroid_counterexample_words
+        b = matroid_counterexample_words(a)
+        matroid_counterexample_paper("test", a, b)
+        for x, y in edits:
+            self.assertIn(x, b)
+            with self.assertRaises(ValueError):
+                matroid_counterexample_paper("test", a, b.replace(x, y))
+
+    def test_independence(self):
+        self.check_parts(r"\[I_0\cup I_1\ne E\quad\text{for every independent }I_0\text{ in }M_0"
+                         r"\text{ and independent }I_1\text{ in }M_1.\]",
+                         [("任意", "某个"), ("M_1", "M_0"), (r"\ne ", "=")])
+
+    def test_closure(self):
+        self.check_parts(r"\[\text{there is an independent }I\subseteq X"
+                         r"\text{ with }I\cup\{e\}\text{ dependent}\]",
+                         [("存在", "任意"), ("相关", "独立"), (r"\cup", r"\cap")])
+
+    def test_filter(self):
+        self.check_parts(r"\[u,y\notin\mathcal U\qquad\text{and }\rho(D\setminus u)>\rho(D\setminus y)\]",
+                         [("且", "或"), (">", "<"), ("notin", "in")])
+
+    def test_trichotomy(self):
+        self.check_parts(r"\[I\text{ is Upper}\qquad Y\text{ is Lower}\]",
+                         [("上区", "下区"), ("下区", "上区")])
+
+    def test_equivalence(self):
+        self.check_parts(r"\[(M,N)\text{ satisfies intersection}\Longleftrightarrow"
+                         r"(M,N^*)\text{ has a packing/covering partition}\]",
+                         [("^*", ""), ("相交", "覆盖"), ("Longleftrightarrow", "Longrightarrow")])
+
+    def test_paths(self):
+        self.check_parts(r"\begin{tikzpicture}\draw[->] (1,1)--(4,1) node[midway,above] {outward};"
+                         r"\node at (0,0) {central bundle};\end{tikzpicture}",
+                         [("向外", "向内"), ("中央", "左侧"), ("->", "<-")])
+
+    def test_references(self):
+        self.check_parts(r"\cite[Theorem~1.4 and Question~1.5]{J}",
+                         [("问题", "定理"), ("1.5", "1.4")])
+
+    def test_axiom(self):
+        self.check_parts(r"\begin{description}\item[(IM)] $I\subseteq X$\end{description}",
+                         [("(IM)", "(I3)"), (r"\subseteq", r"\supseteq")])
+
+
+class IndependentSet(unittest.TestCase):
+    def check_parts(self, a, edits):
+        from structure import independent_set_paper, independent_set_words
+        b = independent_set_words(a)
+        independent_set_paper("test", a, b)
+        for x, y in edits:
+            self.assertIn(x, b)
+            with self.assertRaises(ValueError):
+                independent_set_paper("test", a, b.replace(x, y))
+
+    def test_quantifier(self):
+        self.check_parts(r"\[c_s\log d/d\qquad\text{for each fixed }s\ge5.\]",
+                         [("每个", "某个"), (r"\ge", r"\le"), ("c_s", "c_r")])
+
+    def test_triangle(self):
+        self.check_parts(r"\[\mu(u,v,z)\qquad\hbox{for each ordered triangle $(u,v,z)$}\]",
+                         [("有序", "无序"), ("(u,v,z)$", "(u,z,v)$")])
+
+    def test_admissible(self):
+        self.check_parts(r"\[Y_{u,v}=y\text{ and }K_u(y,v)\ge w_v e^{-\sqrt x}\]",
+                         [("且", "或"), ("y,v", "v,y"), ("-", "+")])
+
+    def test_split(self):
+        self.check_parts(r"\begin{tikzpicture}\node at (1,0) {Before splitting};"
+                         r"\node at (2,0) {label $y$ at $u$};\end{tikzpicture}",
+                         [("前", "后"), ("1,", "0,"), ("$y$", "$z$")])
+
+    def test_tikz_key(self):
+        from structure import tikz_prose
+        s = r"\node[align=center,inner sep=0pt] at (0,1) {inner sep=0pt};"
+        self.assertEqual(tikz_prose(s), s.replace("inner sep", "inner-sep", 1))
+
+    def test_location(self):
+        self.check_parts(r"\cite[Theorem~30 and Corollary~31]{B}",
+                         [("31", "30"), ("推论", "引理")])
+
+    def test_formula(self):
+        self.check_parts(r"\[\ell:=\log\frac{w_v}{K_u(y,v)}\quad\text{satisfies}\quad"
+                         r"\mathbb E\ell=H_j\le A_C\log x.\]",
+                         [("满足", "不满足"), ("w_v", "w_u"), ("H_j", "H_i")])
+
+
+class Correspondence(unittest.TestCase):
+    def check_parts(self, a, edits):
+        from structure import correspondence_paper, correspondence_words
+        b = correspondence_words(a)
+        correspondence_paper("test", a, b)
+        for x, y in edits:
+            self.assertIn(x, b)
+            with self.assertRaises(ValueError):
+                correspondence_paper("test", a, b.replace(x, y))
+
+    def test_prices(self):
+        self.check_parts(r"\[w_i x_i/b,\ i\text{ high},\quad w_i,\ i\text{ low or middle}\]",
+                         [("高价", "低价"), ("或", "且"), ("x_i/b", "x_i")])
+
+    def test_triangles(self):
+        self.check_parts(r"\[\sum_{\{a,u,v\}\text{ a triangle of }F'}q_aq_uq_v\]",
+                         [("三角形", "边"), ("F'", "F"), ("q_v", "q_z")])
+
+    def test_incidence(self):
+        self.check_parts(r"\[\PP((u,v)\text{ is not qualified})\le\frac{X}{Y}\]",
+                         [("不合格", "合格"), (r"\le", r"\ge"), ("u,v", "v,u")])
+
+    def test_matching(self):
+        self.check_parts(r"\[\text{some size-$m$ matching in $\mathcal E_v$}"
+                         r"\\\text{has all endpoints activating}\]",
+                         [("所有端点", "一个端点"), ("$m$", "$n$"), ("E_v", "E_u")])
+
+    def test_copies(self):
+        self.check_parts(r"\begin{tikzpicture}\node at (0,1) {each copy retains weight $q_u$};"
+                         r"\end{tikzpicture}",
+                         [("副本", "顶点"), ("1)", "0)"), ("q_u", "q_v")])
+
+    def test_locators(self):
+        self.check_parts(r"\cite[Sections~2 and~6--8]{A}", [("6--8", "6--9"), ("2", "3")])
+
+    def test_bibliography(self):
+        from structure import correspondence_paper
+        r = r"\bibitem{k} A theorem on $K_r$."
+        b = r + "\n译名《关于 $K_r$ 的一个定理》。"
+        correspondence_paper("references.tex", r, b)
+        for bad in (b.replace("K_r", "K_s"), b.replace("theorem", "bound"), b[:-2]):
+            with self.assertRaises(ValueError):
+                correspondence_paper("references.tex", r, bad)
+
+    def test_macro(self):
+        from structure import correspondence_paper
+        with self.assertRaises(ValueError):
+            correspondence_paper("preamble.tex", r"\newcommand{\KL}{a}", r"\newcommand{\KL}{b}")
+
+
+class Halving(unittest.TestCase):
+    def check_parts(self, a, edits):
+        from structure import halving_paper, halving_words
+        b = halving_words(a)
+        halving_paper("test", a, b)
+        for x, y in edits:
+            self.assertIn(x, b)
+            with self.assertRaises(ValueError):
+                halving_paper("test", a, b.replace(x, y))
+
+    def test_flux(self):
+        self.check_parts(r"\[a=\text{token exits from }B-\text{token entries into }B\]",
+                         [("离开", "进入"), ("进入", "离开"), ("}-", "}+"), ("筹码数", "点数")])
+
+    def test_directions(self):
+        self.check_parts(r"\[v\le0\quad\text{if $C\subset K$ lies strictly after $t$}\]",
+                         [("之后", "之前"), ("严格", ""), (r"\le", r"\ge"), ("$t$", "$s$")])
+
+    def test_rank_table(self):
+        self.check_parts(r"\begin{tabular}{lll}Vertex & $N^{-1}$ & $\mu$ on $Z$\end{tabular}",
+                         [("顶点", "边"), ("&", ""), ("N", "M"), (r"\mu", r"\nu")])
+
+    def test_labels(self):
+        self.check_parts(r"\begin{tikzpicture}\node at (0,1) {\textbullet\ Initial pair $0,v_1$};"
+                         r"\end{tikzpicture}",
+                         [("初始", "终止"), ("1)", "0)"), ("v_1", "v_2")])
+
+    def test_pages(self):
+        self.check_parts(r"\cite[Lemma~3.2 and the following reduction, pp.~10--11]{L}",
+                         [("3.2", "3.3"), ("10--11", "10"), ("归约", "")])
+
+
+class SquareFree(unittest.TestCase):
+    def test_predicate(self):
+        from structure import squarediff_paper, squarediff_words
+        a = r"\[A\text{ is square-difference-free},\ p\text{ odd prime},\ q\ \mathrm{squarefree}.\]"
+        b = squarediff_words(a)
+        squarediff_paper("test", a, b)
+        for x, y in (("无平方差", "有平方差"), ("奇素数", "奇数"), ("无平方因子", "素数")):
+            with self.assertRaises(ValueError):
+                squarediff_paper("test", a, b.replace(x, y))
+
+    def test_prime(self):
+        from structure import squarediff_paper, squarediff_words
+        a = r"\[ p\ {\rm prime},\ \eta\ {\rm on}\ X_B,\ A'\ {\rm square\text{-}difference\text{-}free}. \]"
+        b = squarediff_words(a)
+        squarediff_paper("test", a, b)
+        for x, y in (("为素数", "为奇数"), ("在", "不在"), ("无平方差集", "有平方差集")):
+            self.assertIn(x, b)
+            with self.assertRaises(ValueError):
+                squarediff_paper("test", a, b.replace(x, y))
+
+    def test_diagram(self):
+        from structure import squarediff_paper, squarediff_words
+        a = r"\begin{tikzpicture}\node at (0,1) {Graph mixing\\Section~\ref{g}};\end{tikzpicture}"
+        b = squarediff_words(a)
+        self.assertIn("图的混合性", b)
+        squarediff_paper("test", a, b)
+        for x, y in (("0,1", "1,0"), ("{g}", "{x}"), ("混合性", "连通性")):
+            with self.assertRaises(ValueError):
+                squarediff_paper("test", a, b.replace(x, y))
+
+    def test_row(self):
+        from structure import squarediff_paper
+        a = r"\begin{tabular}{ll}$Q$&Scale\\$H$&Limit\\\end{tabular}"
+        b = a.replace("Scale", "尺度").replace("Limit", "界")
+        name = "figures/parameter-roles.tex"
+        squarediff_paper(name, a, b)
+        for x, y in (("&尺度", "尺度"), (r"\\$H$", r"$H$\\"), ("$Q$", "$q$")):
+            with self.assertRaises(ValueError):
+                squarediff_paper(name, a, b.replace(x, y))
+
+    def test_uniform_moments(self):
+        from structure import squarediff_paper, squarediff_words
+        a = r"\begin{tikzpicture}\node at (0,1) {Uniform lift moments\\Section~\ref{m}};\end{tikzpicture}"
+        b = squarediff_words(a)
+        self.assertIn("提升的一致矩估计", b)
+        squarediff_paper("test", a, b)
+        with self.assertRaises(ValueError):
+            squarediff_paper("test", a, b.replace("一致矩估计", "一阶矩估计"))
+
+    def test_locator(self):
+        from structure import squarediff_paper, squarediff_words
+        a = r"\cite[Lemma~3.6 and the proof of Theorem~3.7]{a},\cite[Section~4 of the arXiv version]{b}"
+        b = squarediff_words(a)
+        squarediff_paper("test", a, b)
+        for x, y in (("3.7", "3.6"), ("证明", "推论"), ("arXiv 版", ""), ("{b}", "{a}")):
+            with self.assertRaises(ValueError):
+                squarediff_paper("test", a, b.replace(x, y))
+
+
 class PrimeDifferences(unittest.TestCase):
     def test_unit_root(self):
         from structure import prime_difference_paper, prime_difference_words

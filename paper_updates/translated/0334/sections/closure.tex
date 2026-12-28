@@ -1,0 +1,114 @@
+\section{从三角形质量到独立集}
+\label{sec:closure}
+
+现在利用三角形估计，以 $F_G^*$ 的可控损失为代价选出相互独立的顶点。
+对一个有 $n$ 个顶点、不含 $K_r$ 且最大度不超过给定的 $\Delta\ge3$ 的图，用常值权重作测试，
+可知 $F_G^*$ 至少是 $n(\log\Delta)^2/\Delta$ 的常数倍。三角形估计将给出一个顶点，
+使得删除其闭邻域的代价至多为 $\log\Delta$ 的常数倍。用归纳法比较这两个界就得到所求的独立集。
+在整个归纳过程中都固定 $\Delta$，然后删去度数大的顶点，转到平均度的情形。
+设 $B_r\ge0$ 为式~\eqref{eq:optimizer-triangle} 中的常数，并置
+\begin{equation}
+ D_r=3+\frac32 B_r.
+ \label{eq:independence-constant}
+\end{equation}
+
+\begin{proposition}
+\label{prop:maximum-degree}
+ 对每个整数 $r\ge4$、每个实数 $\Delta\ge3$ 以及每个不含 $K_r$ 的有限图 $G$，
+若它有 $n$ 个顶点且最大度至多为 $\Delta$，则
+\[
+ \alpha(G)\ge \frac{F_G^*}{D_r\log\Delta}
+ \qquad\text{且}\qquad
+ \alpha(G)\ge \frac{n\log\Delta}{4D_r\Delta}.
+\]
+\end{proposition}
+
+\begin{proof}
+ 固定 $\Delta\ge3$。我们对 $n$ 作归纳，证明第一个不等式。空图的情形两端均为零。设 $n>0$，
+令 $w$ 使 $F_G$ 达到最大值，记 $W=\sum_v w_v$。由引理~\ref{lem:optimizer}，
+有 $0<w_v\le1$。
+
+对顶点 $v$，置 $A_v=\{v\}\cup N(v)$，并用 $G-A_v$ 表示由余下的顶点导出的子图。
+令 $q=0$ 在 $A_v$ 上成立，在其余各处令 $q=w$。由关于 $F_G(w)-F_G(q)$ 的变分恒等式，
+得出准确的删除代价为
+\begin{equation}
+ F_G^*-F_{G-A_v}(w|_{V(G)\setminus A_v})
+ =w(A_v)+M_{G[A_v]}(w).
+ \label{eq:closed-neighborhood-cost}
+\end{equation}
+ 事实上，顶点项的散度为 $w(A_v)$，而二次项 $M_G(q-w)$ 等于 $M_{G[A_v]}(w)$。
+
+按顶点 $v$ 各自对应的概率 $w_v/W$ 对这个代价取平均。
+边 $ab$ 属于 $G[A_v]$ 当且仅当 $v=a$、$v=b$ 或者 $v$ 是 $a$ 与 $b$ 的公共邻点。因此
+\begin{align}
+ \sum_v\frac{w_v}{W}
+       \bigl(w(A_v)+M_{G[A_v]}(w)\bigr)
+ &=\frac{\sum_v w_v^2+2M_G(w)
+       +\sum_v w_v^2w(N(v))+3T_G(w)}{W} \notag\\
+ &\le 1+(4+3B_r)\frac{M_G(w)}{W}.
+ \label{eq:averaged-deletion-cost}
+\end{align}
+ 这里，由 $w_v\le1$ 得到 $\sum_vw_v^2\le W$ 以及 $\sum_vw_v^2w(N(v))\le2M_G(w)$，
+然后使用了式~\eqref{eq:optimizer-triangle} 中的三角形界。
+
+还需证明 $2M_G(w)/W$ 至多为 $\log\Delta$。首先，利用驻点条件及对 $-\log$ 的 Jensen 不等式得到
+\begin{equation}
+ \log\frac{n}{W}
+ \le \frac1n\sum_v\log\frac1{w_v}
+ =\frac1n\sum_v w(N(v))
+ =\frac1n\sum_v \deg_G(v)w_v
+ \le \frac{\Delta W}{n}.
+ \label{eq:optimizer-total-weight}
+\end{equation}
+ 若 $W/n<1/\Delta$，则左端大于 $\log\Delta>1$，而右端小于 $1$，矛盾。
+因此 $W\ge n/\Delta$。利用 $\log$ 的凹性并取概率 $w_v/W$，得到
+\begin{equation}
+ \frac{2M_G(w)}{W}
+ =\sum_v\frac{w_v}{W}\log\frac1{w_v}
+ \le \log\left(\sum_v\frac{w_v}{W}\frac1{w_v}\right)
+ =\log\frac{n}{W}
+ \le\log\Delta.
+ \label{eq:optimizer-edge-weight}
+\end{equation}
+ 于是，式~\eqref{eq:averaged-deletion-cost} 中的平均值至多为
+\[
+ 1+\left(2+\frac32B_r\right)\log\Delta
+ \le D_r\log\Delta,
+\]
+ 其中用到了 $\log\Delta\ge1$。
+
+选取一个代价至多为平均值的顶点。由于 $w$ 的限制是 $G-A_v$ 的一个可行权重向量，故
+\[
+ F_{G-A_v}^*\ge F_G^*-D_r\log\Delta.
+\]
+ 图 $G-A_v$ 不含 $K_r$，其最大度仍不超过原来的那个数 $\Delta$。应用归纳假设，
+再将 $v$ 添入 $G-A_v$ 的一个独立集，得到
+\[
+ \alpha(G)\ge 1+\alpha(G-A_v)
+ \ge 1+\frac{F_{G-A_v}^*}{D_r\log\Delta}
+ \ge \frac{F_G^*}{D_r\log\Delta}.
+\]
+
+为证明第二个不等式，在各分量均为同一常数的向量上计算 $F_G$，取这个常数为 $p=(\log\Delta)/\Delta$。
+由于 $|E(G)|\le n\Delta/2$，有
+\[
+ F_G^*\ge np\left(1-\log p-\frac{\Delta p}{2}\right)
+ =np\left(1+\frac12\log\Delta-\log\log\Delta\right)
+ \ge \frac{np\log\Delta}{4}.
+\]
+ 最后一个不等式对每个 $\Delta>1$ 都成立，
+因为函数 $1+t/4-\log t$ 在 $t>0$ 上的最小值为 $2-\log4>0$，在 $t=4$ 处取得。
+将这个界与第一个不等式结合即得结论。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:main} 的证明] 设 $G$ 有 $n$ 个顶点，
+平均度为 $d\ge2$。删除在 $G$ 中度数大于 $2d$ 的顶点，令 $H$ 为余下的顶点导出的子图。
+被删去的顶点少于 $n/2$ 个，因为度数之和为 $nd$。因此 $|V(H)|\ge n/2$，且 $H$ 不含 $K_r$，
+其最大度不超过实数 $2d$。由命题~\ref{prop:maximum-degree} 得
+\[
+ \alpha(G)\ge\alpha(H)
+ \ge\frac{|V(H)|\log(2d)}{8D_r d}
+ \ge\frac{n\log d}{16D_r d}.
+\]
+ 因此可取 $c_r=1/(16D_r)$。求得 $B_r$ 时所用的全部常数，以及由此得到的 $D_r$ 和 $c_r$，都只依赖于 $r$。
+\end{proof}

@@ -1,0 +1,440 @@
+\section{列表项权重相依时的染色轮次}
+\label{sec:rounds}
+
+现在用引理~\ref{lem:adjustment} 扩张一个部分对应染色，同时控制仍然可用的各项的权重。
+利用熵和边能量并对权重的变化作补偿，是 Johansson 染色方法的特点，
+见文献~\cite[第~2 节及第~6--8 节]{BansalGuptaGuruganesh2018}。
+这里的调整操作作用于以列表项为顶点的图。同一列表中的各项未必独立演化。各个操作在每一部分中涉及的项数有上界，
+这将为同时更新提供所需的集中性。
+
+固定 $r\ge4$，并令 $B=B(r)$ 为引理~\ref{lem:adjustment} 中的常数。选取
+\begin{equation}\label{eq:round-constants}
+ K=16(B+2),\qquad \gamma=0.003,\qquad C=\frac{100K}{\gamma},\qquad
+ k=\left\lceil\frac{C\Delta}{\log\Delta}\right\rceil.
+\end{equation}
+ 我们将证明定理~\ref{thm:main}，其中取 $C_r=C$。将每个列表限制为恰有 $k$ 项，并相应地限制各匹配，
+所得列表仍记为 $L(v)$。当 $\Delta$ 充分大时，$k\le\Delta$。
+在整个染色过程中，$\Delta$ 都表示原图的最大度。置
+\begin{equation}\label{eq:round-parameters}
+ w_* = \frac Kk,\qquad \Lambda=20\log\Delta,\qquad
+ \tau=\Delta^{-0.10},\qquad \xi=\Delta^{-0.14},\qquad
+ \zeta=\Delta^{-0.15}.
+\end{equation}
+ 参数 $\tau$ 决定激活速率和调整速率，$\xi$ 是每轮允许的误差，$\zeta$ 是集中性估计中采用的一个更小的容许误差。
+固定 $r$ 时，以下所有渐近估计对满足所述假设的图、列表、匹配和状态都是一致的。特别地，
+在上界中出现的因子 $\Delta^{o(1)}$ 至多为 $\Delta^\varepsilon$，
+这里对每个固定的 $\varepsilon>0$，
+只需 $\Delta$ 相对于 $r$ 和 $\varepsilon$ 充分大即可。
+参数 $U,P_0$ 在引理~\ref{lem:adjustment} 中均为 $\Delta^{o(1)}$，
+且 $R_0=O(\log\log\Delta)$，
+这里 $\Lambda$ 取式~\eqref{eq:round-parameters} 中的值。
+
+考虑一个正常的部分对应染色，并令 $G'$ 为未染色顶点导出的子图。若未染色顶点处的某一项与各邻点处已选定的颜色都不冲突，
+就称该项\emph{可用}。给每一项 $i\in L(v)$（$v\in V(G')$）赋予一个非负权重 $w_i$，
+并要求所有正权重的项均可用。令 $H$ 为以正权重的项为顶点、以限制后的各匹配中的禁配对为边的图。
+其划分的各部分为集合 $L(v)\cap V(H)$。
+把每一项映到它所属顶点的映射是一个图同态 $H\to G'$。$H$ 中一个团的各项分属不同顶点，所以 $H$ 不含 $K_r$。
+匹配条件还表明每一项在任一部分中至多有一个邻点。这些恰好是引理~\ref{lem:adjustment} 的结构假设。
+
+用 $s_i,d_i,t_i$ 表示该引理中的邻域权重、关联边权重和三角形权重，均在 $H$ 中计算。我们保持
+\begin{equation}\label{eq:weight-bounds}
+ \Delta^{-3}\le w_i\le\Delta^{-0.99},\qquad s_i\le\Lambda
+ \quad (i\in V(H)).
+\end{equation}
+ 对 $v\in V(G')$ 和 $vu\in E(G')$，定义
+\begin{equation}\label{eq:vertex-potentials}
+ \begin{aligned}
+ W_v&=\sum_{i\in L(v)}w_i,\\
+ D_{vu}&=\sum_{\substack{i\in L(v),\ l\in L(u)\\il\in E(H)}}w_iw_l,
+ &D_v&=\sum_{u\in N_{G'}(v)}D_{vu},\\
+ F_v&=\sum_{i\in L(v)}w_*f(w_i/w_*)
+       +\gamma\log\Delta\,(K-W_v)+D_v.
+ \end{aligned}
+\end{equation}
+ 熵的求和包括权重为零的项，这里用到 $f(0)=1$。这个和与 $D_v$ 均非负，
+且 $D_v=\sum_{i\in L(v)\cap V(H)}d_i\le\Lambda W_v$。
+因此，$F_v$ 的上界使总权重 $W_v$ 不致过小，而给邻点染色则会使势函数中的边项减小。
+
+初始时不给任何顶点染色，给每一项都赋予权重 $w_*$。
+由于 $w_*=\Theta(\log\Delta/\Delta)$ 且 $s_i\le\Delta w_*\le(K/C)\log\Delta$，
+故式~\eqref{eq:weight-bounds} 中的界成立。此外，
+\begin{equation}\label{eq:initial-state}
+ W_v=K,\qquad F_v=D_v\le \frac{K^2\Delta}{k}
+                         \le\frac{K^2}{C}\log\Delta.
+\end{equation}
+ 下面的命题给出我们将要迭代的步骤。
+
+\begin{proposition}[一轮染色]
+\label{prop:one-round}
+ 对一切充分大的 $\Delta$（阈值仅依赖于 $r$），
+设一个正常的部分对应染色及各项权重满足可用性条件、式~\eqref{eq:weight-bounds} 以及
+\begin{equation}\label{eq:mass-window}
+ K/2\le W_v\le2K\qquad(v\in V(G')).
+\end{equation}
+ 则可扩张该部分染色并选择余下各项的权重，使可用性条件和式~\eqref{eq:weight-bounds} 仍成立，并使
+\begin{equation}\label{eq:round-conclusions}
+ W_v^{\mathrm{new}}\le W_v+\xi,\qquad
+ F_v^{\mathrm{new}}\le F_v+\xi,\qquad
+ \frac{\deg_{\mathrm{new}}(v)}{\Delta}
+ \le(1-\tau)\frac{\deg_{G'}(v)}{\Delta}+\xi
+\end{equation}
+ 对每个仍未染色的顶点 $v$ 成立。
+\end{proposition}
+
+\subsection{随机更新及其期望}
+
+假设命题~\ref{prop:one-round} 的条件成立。$V(G')=\varnothing$ 的情形是显然的。
+固定一组操作及其速率 $a_j$，它们由引理~\ref{lem:adjustment} 在 $H$ 上给出，
+相应的指定支撑集为 $J_j$。我们使用两族彼此独立的伯努利指示变量。对每一项 $z\in V(H)$，
+其\emph{激活指示变量}以概率 $\tau w_z$ 取值一。它作用于 $z$ 在 $H$ 中的每个邻点，
+在这些邻点处指定的乘子为零。每个操作 $j$ 的指示变量以概率 $\tau a_j$ 取值一，并作用于 $J_j$。
+乘子操作采用规定的乘子 $m_i^{(j)}$，其作用范围为 $J_j$，而舍弃操作在其单点支撑集上指定的乘子为零。
+当 $\Delta$ 充分大时，这些概率是合理的，因为支撑集非空，
+结合引理~\ref{lem:adjustment} 的速率界可得 $a_j\le\Lambda^4$。
+
+对每一项 $i\in V(H)$，置 $\bar w_i=w_iY_i$。若恰有一个取值为一的指示变量作用于 $i$，
+令 $Y_i$ 等于它所指定的乘子。若至少有两个取值为一的指示变量作用于 $i$，令 $Y_i=0$。
+若没有取值为一的指示变量作用于 $i$，则置
+\begin{equation}\label{eq:no-flag-multiplier}
+ Y_i=1+\tau\left(s_i+\sum_{j\in\mathcal M}a_j(1-m_i^{(j)})\right),
+\end{equation}
+ 其中 $\mathcal M$ 是乘子操作的指标集，并把乘子在指定支撑集之外延拓为 $1$。权重为零的项的权重保持为零。
+关于 $\tau$，式~\eqref{eq:no-flag-multiplier} 中的一次项系数的绝对值至多为 $\Lambda+\Lambda^4(1+U)$。
+因此，当没有指示变量取值为一时，相应乘子为正，且为 $1+O(\tau\Delta^{o(1)})$。
+
+若某一项的激活指示变量取值为一，就称该项被\emph{激活}。若某一激活项在 $H$ 中的邻点均未激活，
+就称该项\emph{成功}。在有成功项的每个顶点处，选取一个成功项作为它的颜色。若有多项成功，按该列表上的任一固定次序选取。
+成功项在 $H$ 中不可能相邻，且在本轮开始前都是可用的，因此这就扩张了原来的正常部分染色。
+每个与新选定的颜色冲突的项都受到该颜色的激活指示变量的作用，因而其暂定权重为零，无论是否还有其他指示变量作用于它。因此，
+移去新染色的顶点后，余下的暂定权重为正的项均可用。获得颜色的顶点所成的集合只依赖于激活指示变量，与如何在各成功项之间作选择无关。
+
+在移去这些顶点之前，式~\eqref{eq:vertex-potentials} 中任一量上方加横线都表示用暂定权重在本轮开始时的整个图 $G'$ 上计算该量。
+由于零权重仍为零，这些和中仍可使用 $E(H)$。
+式~\eqref{eq:no-flag-multiplier} 中的补偿抵消了激活和乘子操作造成的一阶平均损失。
+下面的估计说明如何用调整引理控制势函数中余下的代价。
+
+\begin{lemma}[期望改变量]
+\label{lem:round-expectation}
+ 对刚才定义的随机更新，有
+\begin{equation}\label{eq:round-expectations}
+ \begin{aligned}
+ \EE\bar W_v&\le W_v+o(\xi),\\
+ \EE\bar F_v&\le F_v+\tau(B+1)D_v+o(\xi),\\
+ \EE\bar D_{vu}&\ge\tfrac12D_{vu}\qquad(vu\in E(G')).
+ \end{aligned}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 记 $a_i^-$ 为在 $i$ 处的舍弃操作的速率之和。根据作用于一项或两项的指示变量中哪些取值为一进行展开，得到如下等式，
+其中最后一行假设 $il\in E(H)$。
+\begin{equation}\label{eq:multiplier-moments}
+ \begin{aligned}
+ \EE(Y_i-1)
+   &=-\tau a_i^-+O(\tau^2\Delta^{o(1)}),\\
+ \EE f(Y_i)
+   &=\tau\left(s_i+a_i^-+
+           \sum_{j\in\mathcal M}a_jf(m_i^{(j)})\right)
+       +O(\tau^2\Delta^{o(1)}),\\
+ \EE[(Y_i-1)(Y_l-1)]
+   &=\tau\sum_{z\in N_H(i)\cap N_H(l)}w_z\\
+   &\quad+\tau\sum_{j\in\mathcal M}
+          a_j(m_i^{(j)}-1)(m_l^{(j)}-1)
+       +O(\tau^2\Delta^{o(1)}).
+ \end{aligned}
+\end{equation}
+ 下面说明误差界和一阶项的由来。对固定的两项，把作用于其中至少一项的各指示变量取值为一的概率相加，
+所得至多为 $2\tau(\Lambda+\Lambda^4)$。由独立性，其中至少两个取值为一的概率，
+以及把恰有指定的一个指示变量取值为一的各个精确概率用相应的边缘概率替代所产生的总误差，
+均为 $O(\tau^2\Delta^{o(1)})$。所有乘子及其 $f$ 值都是 $\Delta^{o(1)}$，
+故这些误差仍具有所述量级。对于第一行，恰有一个指示变量取值为一的各情形对一次项系数的贡献为 $-s_i-a_i^-+\sum_{j\in\mathcal M}a_j(m_i^{(j)}-1)$，
+这里所用的展开变量为 $\tau$。经式~\eqref{eq:no-flag-multiplier} 抵消后仅剩下 $-a_i^-$。
+对于第二行，用到 $f(0)=1$，并在所有相关指示变量均为零的情形使用 $f(1+h)=O(h^2)$。对于第三行，
+只有同时作用于这两项的指示变量才会对一阶项有贡献。这些指示变量对应于公共邻点的激活及两项共有的乘子操作。
+单点上的舍弃操作不可能同时作用于两个端点，
+而只作用于一个端点的指示变量会从另一个端点得到一个额外的因子 $O(\tau\Delta^{o(1)})$。
+
+对每个 $i\in V(H)$，包括 $Y_i=0$ 时在内，有熵恒等式
+\begin{equation}\label{eq:entropy-change}
+ w_*\bigl[f(w_iY_i/w_*)-f(w_i/w_*)\bigr]
+   =w_i\log(w_i/w_*)(Y_i-1)+w_if(Y_i).
+\end{equation}
+ 将 $F_v$ 的改变量分摊到其正权重的各项上。项 $i\in L(v)\cap V(H)$ 的贡献为
+\begin{equation}\label{eq:entry-potential-change}
+ w_i\bigl[(\log(w_i/w_*)-\gamma\log\Delta)(Y_i-1)+f(Y_i)\bigr]
+ +\sum_{l\in N_H(i)}w_iw_l(Y_iY_l-1).
+\end{equation}
+ 其期望至多为
+\begin{equation}\label{eq:entry-expected-change}
+ \tau\left(d_i+t_i+\sum_j a_jg_i^{(j)}\right)
+ +O\bigl((w_i+d_i)\tau^2\Delta^{o(1)}\bigr).
+\end{equation}
+ 事实上，由式~\eqref{eq:multiplier-moments} 得到的激活项有两个，
+即来自熵的 $d_i$ 和来自边相关性的 $t_i$。对于乘子操作，补偿后线性项相消，
+恰好剩下 $w_if(m_i^{(j)})$ 和定义 $g_i^{(j)}$ 的二次边项。
+在 $i$ 处的舍弃操作对不涉及边的部分贡献 $w_i(1-\log(w_i/w_*)+\gamma\log\Delta)\le\Lambda w_i$，
+对涉及边的部分贡献 $-d_i$。在邻点 $l$ 处的舍弃操作贡献 $-w_iw_l$。
+引理~\ref{lem:adjustment} 中的舍弃向量给出了这些贡献的上界。
+最后，$|\log(w_i/w_*)|=O(\log\Delta)$ 由式~\eqref{eq:weight-bounds} 得到。
+吸收这些对数因子即得式~\eqref{eq:entry-expected-change} 中的误差。
+
+将式~\eqref{eq:entry-expected-change} 在 $L(v)\cap V(H)$ 上求和，
+并使用 $t_i+\sum_j a_jg_i^{(j)}\le Bd_i$。
+由于 $D_v\le\Lambda W_v$ 且 $W_v\le2K$，
+总误差为 $O((W_v+D_v)\tau^2\Delta^{o(1)})=o(\xi)$。这就证明了势函数的估计。
+由式~\eqref{eq:multiplier-moments} 的第一行即得质量估计。
+对出现在和式中的每条边 $il$（这里指的是定义 $D_{vu}$ 的和式），
+两个端点都没有受到任何取值为一的指示变量作用的概率为 $1-O(\tau\Delta^{o(1)})$。
+在这一事件上，$Y_iY_l=1+O(\tau\Delta^{o(1)})$。因此，
+由其余事件上的非负性可得 $\EE(w_iw_lY_iY_l)\ge w_iw_l/2$，只要 $\Delta$ 充分大。
+求和即证得最后一个断言。
+\end{proof}
+
+\subsection{输入参与数有界时的集中性}
+
+接下来，我们要借助期望界在所有顶点处同时得到估计。
+所用的集中性原理是 Finner~\cite{Finner} 的广义 H\"older 不等式和 Gavinsky、Lovett、Saks、Srinivasan 的至多读 $k$ 次的集中性方法~\cite{GavinskyReadK} 在变量有界时的形式。
+下面给出简短的证明，其中包括 Hoeffding~\cite{Hoeffding1963} 的指数矩估计。
+
+\begin{lemma}[输入参与数有界]
+\label{lem:read-concentration}
+ 设 $X_1,\ldots,X_m$ 是有限多个相互独立的输入的有界实值函数。假设 $X_j$ 的值域长度至多为 $b_j$，
+且每个输入至多被其中 $p$ 个函数使用，这里 $p\ge1$ 为实数。若 $\sum_jb_j^2>0$，则对每个 $a>0$，
+有
+\begin{equation}\label{eq:input-concentration}
+ \PP\left(\sum_j(X_j-\EE X_j)\ge a\right),\quad
+ \PP\left(\sum_j(X_j-\EE X_j)\le-a\right)
+ \ \le\ \exp\left(-\frac{2a^2}{p\sum_jb_j^2}\right).
+\end{equation}
+ 若 $\sum_jb_j^2=0$，则两个概率均为零。
+\end{lemma}
+
+\begin{proof}
+ 对具有相同依赖集的非负有界函数 $Z_j$，我们先证明
+\begin{equation}\label{eq:input-holder}
+ \EE\prod_j Z_j\le\prod_j(\EE Z_j^p)^{1/p}.
+\end{equation}
+ 对独立输入的个数作归纳。以除最后一个输入以外的所有输入为条件，令 $I$ 为用到最后一个输入的函数的指标集。取指数 $p$，
+对这些因子（其个数满足 $|I|\le p$）使用 H\"older 不等式，并在需要时补上常数因子 $1$，
+其相应指数的倒数为 $1-|I|/p$，即当 $|I|<p$ 时作此补充。这样，
+条件积分的上界为 $\prod_j\widetilde Z_j$，
+其中 $\widetilde Z_j=(\EE_{\mathrm{last}}Z_j^p)^{1/p}$（当 $j\in I$ 时），
+其余情形则令 $\widetilde Z_j=Z_j$。每个 $\widetilde Z_j$ 只用到 $Z_j$ 余下的输入，
+故参与数的界仍成立。由归纳假设得 $\EE\prod_j\widetilde Z_j\le
+\prod_j(\EE\widetilde Z_j^p)^{1/p}
+=\prod_j(\EE Z_j^p)^{1/p}$，从而证得式~\eqref{eq:input-holder}。
+
+若随机变量 $X$ 的值域长度为 $b$，则
+\begin{equation}\label{eq:hoeffding-moment}
+ \log\EE e^{s(X-\EE X)}\le\frac{s^2b^2}{8}\qquad(s\in\mathbb R).
+\end{equation}
+ 为说明这一点，注意左端对数的二阶导数等于在经指数倾斜的分布下的方差。对支撑在长度为 $b$ 的区间上的任一分布，
+考察到区间中点的距离的平方可知，其方差至多为 $b^2/4$。上述对数及其一阶导数在零点都为零，
+这就证明了式~\eqref{eq:hoeffding-moment}。
+将式~\eqref{eq:input-holder} 用于 $Z_j=e^{s(X_j-\EE X_j)}$，
+再将式~\eqref{eq:hoeffding-moment} 用于参数 $ps$。
+所得矩的上界为 $\exp(ps^2\sum_jb_j^2/8)$。
+取 $s=4a/(p\sum_jb_j^2)$ 并对指数函数使用 Markov 不等式即得上尾估计，
+把 $X_j$ 换成 $-X_j$ 即得下尾估计。
+\end{proof}
+
+先将引理~\ref{lem:read-concentration} 用于 $\bar W_v$ 以及不涉及边的部分 $\bar F_v-\bar D_v$。
+除去一个加性常数后，两者各自都是至多 $k\le\Delta$ 个函数的和，每个函数对应于 $L(v)$ 中的一项，
+且其值域长度至多为 $\Delta^{-0.99+o(1)}$。
+这由式~\eqref{eq:weight-bounds}、式~\eqref{eq:no-flag-multiplier} 和 $U=\Delta^{o(1)}$ 得到，
+其中熵项中的对数因子已被 $\Delta^{o(1)}$ 吸收。这个界也适用于任意小的正暂定权重，
+因为约定 $0\log0=0$ 后，有 $\sup_{0\le z\le b}|z\log z|=b\log(1/b)$，
+其中 $0<b<e^{-1}$。由乘子操作在单个部分中的支撑集大小的上界，每个乘子指示变量至多出现在其中 $P_0$ 个函数中。
+舍弃指示变量至多出现在一个函数中，激活指示变量也至多出现在一个函数中，因为相应的激活项在 $L(v)$ 中至多有一个邻点。
+因此可取 $p=P_0$。特别地，对于条件
+\begin{equation}\label{eq:vertex-concentration}
+ \bar W_v\le\EE\bar W_v+\zeta,\qquad
+ \bar F_v-\bar D_v\le\EE(\bar F_v-\bar D_v)+\zeta
+\end{equation}
+ 中的每一个，其不成立的概率至多为 $\exp(-\Delta^{0.5})$，只要 $\Delta$ 充分大。
+这是因为式~\eqref{eq:input-concentration} 中指数的绝对值至少为 $\Delta^{0.68-o(1)}$。
+
+对边 $vu\in E(G')$，匹配和 $\bar D_{vu}$ 至多有 $k$ 项，
+每一项的值域长度至多为 $\Delta^{-1.98+o(1)}$。任一端点上的每个列表项至多出现在一个加项中，
+所以每个指示变量至多出现在 $2P_0$ 个加项中。
+应用引理~\ref{lem:read-concentration} 并取 $p=2P_0$，可知
+\begin{equation}\label{eq:matching-concentration}
+ |\bar D_{vu}-\EE\bar D_{vu}|\le\Delta^{-1.25}
+\end{equation}
+ 不成立的概率至多为 $2\exp(-\Delta^{0.4})$。
+这里指数的绝对值至少为 $\Delta^{0.46-o(1)}$。将不涉及边的项和各个匹配和分开处理，正是应用参与数界的关键。
+我们没有假设同一列表的各项相互独立。
+
+对普通列表染色，还可对每个公共颜色标号所导出的图分别选取操作。独立抽取这些操作的指示变量，就能使不同颜色的贡献相互独立，
+因此在相应的集中性界中有 $p=1$。任意的逐边匹配并不给出这样的公共标号，这里用每一部分中的支撑集大小的界来代替上述独立性。
+
+\subsection{带来染色的激活}
+
+期望估计允许势函数有量级为 $\tau D_v$ 的增量。为将它抵消，我们必须证明有足够多的邻点获得颜色，
+且要分别用 $D_{vu}$ 和 $1/\Delta$ 衡量这些邻点的贡献。固定 $v\in V(G')$，取以下两个系数族之一
+\begin{equation}\label{eq:neighbor-coefficients}
+ b_u=D_{vu}\quad(u\in N_{G'}(v)),\qquad\text{或}\qquad
+ b_u=1/\Delta\quad(u\in N_{G'}(v)).
+\end{equation}
+ 两种情形下都有 $0\le b_u\le2K\Delta^{-0.99}$。对于第一族，
+由匹配性质有 $D_{vu}\le\Delta^{-0.99}W_v$。令 $A_u$ 表示 $u$ 处有某一项被激活的指示变量。
+这些指示变量对不同的顶点 $u$ 相互独立，且
+\begin{equation}\label{eq:host-activation-probability}
+ \PP(A_u=1)\ge1-e^{-\tau W_u}\ge\tau K/4
+\end{equation}
+ 只要 $\Delta$ 充分大，因为 $K/2\le W_u\le2K$。
+在引理~\ref{lem:read-concentration} 中取 $p=1$ 并使用 $\sum_ub_u^2\le4K^2\Delta^{-0.98}$，
+得到
+\begin{equation}\label{eq:activated-neighbor-mass}
+ \sum_{u\in N_{G'}(v)}b_uA_u
+ \ge\frac{\tau K}{4}\sum_{u\in N_{G'}(v)}b_u-\zeta
+\end{equation}
+ 例外的概率至多为 $\exp(-\Delta^{0.5})$。下一个引理给出激活冲突所致损失的上界。
+
+\begin{lemma}[冲突界]
+\label{lem:activation-collisions}
+ 记 $\mathcal E_v$ 为 $H$ 中具有如下性质的边所成的集合，
+即该边有一个端点所属的顶点是 $v$ 在 $G'$ 中的邻点。
+记 $X_v$ 为 $\mathcal E_v$ 中两个端点均被激活的边数。则
+\begin{equation}\label{eq:collision-tail}
+ \PP\bigl(4K\Delta^{-0.99}X_v>\zeta\bigr)
+ \le O(\Delta^3)e^{e-1-\Delta^{0.01}}+e^{-\Delta^{0.8}}.
+\end{equation}
+ 对式~\eqref{eq:neighbor-coefficients} 中的任一系数族，
+将 $b_u$ 对所有未获得颜色且其指示变量取值为一的顶点 $u$ 求和（所用的指示变量是 $A_u$），
+所得至多为 $4K\Delta^{-0.99}X_v$。
+\end{lemma}
+
+\begin{proof}
+ 一个顶点若有激活项却没有成功项，则其列表中必有 $X_v$ 所计的一条边的一个端点。每条这样的边至多涉及两个顶点，
+每个系数至多为 $2K\Delta^{-0.99}$，这就证明了最后一个断言。此外，
+\begin{equation}\label{eq:collision-expectation}
+ \mu_v:=\EE X_v
+ \le\tau^2\sum_{u\in N_{G'}(v)}
+               \sum_{i\in L(u)\cap V(H)}w_is_i
+ \le2K\Delta\tau^2\Lambda=\Delta^{0.80+o(1)}.
+\end{equation}
+
+若项 $i$ 是 $\mathcal E_v$ 中某条边的端点，则它的邻点中被激活的个数是若干独立指示变量之和，
+总均值为 $\tau s_i\le\tau\Lambda\le1$。其参数为 $1$ 的指数矩至多为 $\exp(e-1)$，
+故该数超过 $\Delta^{0.01}$ 的概率至多为 $\exp(e-1-\Delta^{0.01})$。
+所有可能的端点所属的顶点与 $v$ 在 $G'$ 中的距离都不超过二，且每个顶点处至多有 $k\le\Delta$ 项。
+对 $O(\Delta^3)$ 个端点使用并集界可知，
+除去式~\eqref{eq:collision-tail} 中第一个误差项所对应的例外情形，$X_v$ 所计的边组成的图的最大度至多为 $\Delta^{0.01}$。
+
+若 $4K\Delta^{-0.99}X_v>\zeta$，则 $X_v>\Delta^{0.84}/(4K)$。
+在最大度至多为 $\Delta^{0.01}$ 的图中，贪心地选取互不相交的边，
+即得一个大小至少为 $X_v/(2\Delta^{0.01})$ 的匹配。当 $\Delta$ 充分大时，
+所得下界至少为 $m=\lceil\Delta^{0.82}\rceil$。对 $e=il\in\mathcal E_v$，
+记 $q_e=\tau^2w_iw_l$。在任一匹配中，各条边的两个端点均被激活的事件相互独立，
+因为这些边的端点互不相交且各激活指示变量相互独立。因此
+\begin{equation}\label{eq:collision-matching-tail}
+ \begin{aligned}
+ \PP\left(\begin{gathered}
+     \text{某个大小为 $m$ 的匹配包含于 $\mathcal E_v$}\\
+     \text{且其所有端点都激活}
+   \end{gathered}\right)
+ &\le\sum_{\substack{M\subseteq\mathcal E_v\\M\text{ 为匹配},\ |M|=m}}
+                      \prod_{e\in M}q_e\\
+ &\le\frac{(\sum_{e\in\mathcal E_v}q_e)^m}{m!}
+   =\frac{\mu_v^m}{m!}
+   \le\left(\frac{e\mu_v}{m}\right)^m
+   \le e^{-\Delta^{0.8}}.
+ \end{aligned}
+\end{equation}
+ 第二个不等式可由展开幂得到，因为每个匹配都出现 $m!$ 次，且所有其他项均非负。
+最后一个不等式用到式~\eqref{eq:collision-expectation} 和 $m=\Delta^{0.82+o(1)}$。
+若 $\mu_v=0$，则该不等式显然成立。合并这两个例外事件即证得引理。
+\end{proof}
+
+由式~\eqref{eq:activated-neighbor-mass} 和引理~\ref{lem:activation-collisions} 可知，
+对式~\eqref{eq:neighbor-coefficients} 中的任一种选择，都可以要求
+\begin{equation}\label{eq:colored-neighbor-mass}
+ \sum_{\substack{u\in N_{G'}(v)\\u\text{ 被染色}}}b_u
+ \ge\frac{\tau K}{4}\sum_{u\in N_{G'}(v)}b_u-2\zeta.
+\end{equation}
+ 令 $E_v$ 表示下述事件，即式~\eqref{eq:vertex-concentration} 不成立，
+或式~\eqref{eq:matching-concentration} 对与 $v$ 关联的某条边不成立，
+或式~\eqref{eq:colored-neighbor-mass} 对两个系数族之一不成立。对一切充分大的 $\Delta$，
+使用并集界即得
+\begin{equation}\label{eq:round-failure-probability}
+ \PP(E_v)\le\exp(-\Delta^{0.005}).
+\end{equation}
+
+\subsection{同时成立的界与权重条件的恢复}
+
+我们用 Lov\'asz 局部引理~\cite{ErdosLovasz1975} 避开所有的 $E_v$。对每个乘子指示变量，
+选取一个半径为 $R_0$ 的球，它在 $H$ 中包含该操作的指定支撑集，将这个指示变量分配给球心所属的顶点。
+把激活指示变量和舍弃指示变量分别分配给激活项和舍弃项所属的顶点。决定 $E_v$ 的各输入所分配到的顶点，
+都在半径为 $R_0+3$、以 $v$ 为中心的球内，这里的球取自 $G'$。事实上，映到所属顶点的投影不增大距离。
+关联边所对应的匹配上的暂定权重用到作用于该边两个端点处的项的指示变量。而 $v$ 的某个邻点是否获得颜色，
+由与 $v$ 相距至多二的激活指示变量决定。因此，相距大于 $2(R_0+3)$ 的事件涉及的独立输入所成的集合互不相交。
+依赖图的最大度有上界
+\begin{equation}\label{eq:round-dependency-degree}
+ d=(\Delta+1)^{2R_0+10}
+   \le\exp\bigl(O(\log\Delta\log\log\Delta)\bigr).
+\end{equation}
+
+为完整起见，我们重述对称局部引理。设有有限多个概率至多为 $q$ 的事件，且有一个最大度至多为 $d\ge1$ 的依赖图。
+若 $q\le1/(e(d+1))$，则能同时避开所有这些事件。置 $x=1/(d+1)$，则 $q\le x(1-x)^d$。
+对作为条件的事件个数作归纳，可知任一事件在避开任意一组其他事件的条件下，其发生概率至多为 $x$。为完成归纳步骤，
+把用作条件的事件集分为与所考察事件不相邻的事件和至多 $d$ 个与之相邻的事件。在已知避开不相邻事件的条件下，
+由独立性知分子至多为 $q$，由归纳假设知在此条件下避开相邻事件的概率至少为 $(1-x)^d$。
+同一个归纳论证也保证了所取各条件的概率均为正。将这些为正的条件回避概率相乘，就证明了可同时避开所有事件。
+由式~\eqref{eq:round-failure-probability} 和式~\eqref{eq:round-dependency-degree}，
+当 $\Delta$ 充分大时上述假设成立。
+
+\begin{proof}[命题~\ref{prop:one-round} 的证明] 固定一次避开所有 $E_v$ 的试验。
+结合引理~\ref{lem:round-expectation}、式~\eqref{eq:vertex-concentration} 以及将式~\eqref{eq:matching-concentration} 对所有与 $v$ 关联的边求和所得的结果，
+得到
+\begin{equation}\label{eq:provisional-bounds}
+ \bar W_v\le W_v+o(\xi),\qquad
+ \bar F_v\le F_v+\tau(B+1)D_v+o(\xi),
+\end{equation}
+ 因为 $\zeta+\Delta\Delta^{-1.25}=o(\xi)$。移去在这次试验中获得颜色的顶点。
+对余下的一个顶点 $v$，只有势函数中涉及边的部分发生变化。
+每个被移去的邻点 $u$ 的贡献满足 $\bar D_{vu}\ge D_{vu}/2-\Delta^{-1.25}$，
+这是由式~\eqref{eq:round-expectations} 和式~\eqref{eq:matching-concentration} 得到的。
+在式~\eqref{eq:colored-neighbor-mass} 中取 $b_u=D_{vu}$，可知总减少量至少为
+\begin{equation}\label{eq:potential-removal-gain}
+ \sum_{\substack{u\in N_{G'}(v)\\u\text{ 被染色}}}\bar D_{vu}
+ \ge\frac{\tau K}{8}D_v-\zeta-\Delta^{-0.25}.
+\end{equation}
+ 由于 $K/8>B+1$，移去这些顶点后的势函数至多为 $F_v+o(\xi)$。对同一个条件取 $b_u=1/\Delta$，
+即得式~\eqref{eq:round-conclusions} 中的度数界，
+因为 $K/4\ge1$ 且 $2\zeta=o(\xi)$。还需恢复式~\eqref{eq:weight-bounds}，
+同时保持质量估计和势函数估计。
+
+将某一项\emph{截去}，是指把它的权重置为零。若它当前的正权重为 $z$，其所属顶点的势函数中不涉及边的部分的改变量恰为
+\begin{equation}\label{eq:trimming-cost}
+ c(z):=z\bigl(1-\log(z/w_*)+\gamma\log\Delta\bigr).
+\end{equation}
+ 先将满足 $z>\Delta^{-0.99}$ 的项全部截去。当 $\Delta$ 充分大时，相应代价均非正，
+因为 $\log(\Delta^{-0.99}/w_*)=0.01\log\Delta-O(\log\log\Delta)$ 且 $\gamma<0.01$。
+再将满足 $z<\Delta^{-3}$ 的正权重项全部截去。函数 $c(z)$ 在 $\Delta$ 充分大时在这个区间上递增，
+且在零点处的极限为零，故每一项的代价至多为 $O(\Delta^{-3}\log\Delta)$。
+每个顶点处至多有 $k\le\Delta$ 项，因而该处的总代价为 $o(\xi)$。这两次截去操作均不会增大边项。
+
+对所得权重，将满足下述条件的正权重项 $i$ 标记出来，即 $s_i>\Lambda$，并同时截去所有标记项。
+对于权重为 $z$ 的标记项，在已经恢复的权重区间上，
+式~\eqref{eq:trimming-cost} 至多为 $\Lambda z$。为计算边的损失而不重复计数，
+记 $M$ 为标记项的集合，并固定一个顶点 $v$。
+在下一个恒等式中，$H,w_i,s_i,D_v$ 指最后这次截去操作即将进行时的剩余图及权重，
+而 $D'_v$ 为这次操作后的边项。于是
+\begin{equation}\label{eq:simultaneous-trimming-loss}
+ D_v-D'_v
+ =\sum_{i\in M\cap L(v)}w_is_i
+  +\sum_{i\in (V(H)\setminus M)\cap L(v)}
+       w_i\sum_{l\in M\cap N_H(i)}w_l
+ \ge\sum_{i\in M\cap L(v)}w_is_i.
+\end{equation}
+ 每一条从 $D_v$ 中删去的边恰有一个端点属于顶点 $v$，故它恰好出现在这两个和之一中。
+第一个和足以抵偿 $v$ 处与边无关的全部代价，因为对标记项有 $w_is_i>\Lambda w_i$。
+即使一条边的两个端点都被截去，这一点仍成立。最后这次截去操作不增大任何 $F_v$。在截去之前，
+未标记项都有 $s_i\le\Lambda$，而删除权重只会降低其邻域权重，
+所以余下的项满足式~\eqref{eq:weight-bounds}。
+
+所有截去操作都保持可用性且不增大 $W_v$。
+将各次操作的代价与式~\eqref{eq:provisional-bounds} 和式~\eqref{eq:potential-removal-gain} 结合，
+就得到了式~\eqref{eq:round-conclusions} 中的质量界和势函数界，只要 $\Delta$ 充分大即可。
+\end{proof}

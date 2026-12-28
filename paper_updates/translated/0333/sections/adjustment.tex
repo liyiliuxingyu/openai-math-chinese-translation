@@ -1,0 +1,395 @@
+\section{参与数有界的局部权重调整}
+\label{sec:adjustment}
+
+染色论证需要局部改变权重以抵消三角形的贡献。每次改变在任一列表中涉及的项还必须很少。我们将针对加权图的一个划分来表述这一要求，
+其中的常数与图和划分中各部分的大小均无关。
+
+固定整数 $r\ge4$。设 $H$ 是不含 $K_r$ 的有限图，其顶点集有一个划分 $\mathcal D$，满足
+\[
+ |N_H(i)\cap D|\le1
+ \qquad(i\in V(H),\ D\in\mathcal D).
+\]
+ 对每个顶点 $i$ 赋予正权重 $w_i$，并记
+\begin{equation}
+\label{eq:weighted-local-masses}
+ s_i=\sum_{u\in N_H(i)}w_u,\qquad
+ d_i=w_i s_i,\qquad
+ t_i=w_i\sum_{u\in N_H(i)}w_u
+                 \sum_{z\in N_H(u)\cap N_H(i)}w_z.
+\end{equation}
+ 因此，$d_i$ 是与 $i$ 关联的边的质量，$t_i$ 是包含 $i$ 的三角形质量的两倍。
+假设 $s_i\le\Lambda$ 对每个 $i$ 都成立，其中 $\Lambda\ge1$。定义
+\[
+ f(a)=a\log a-a+1\quad(a>0),\qquad f(0)=1,
+\]
+ 并置
+\begin{equation}
+\label{eq:adjustment-parameters}
+ \ell_0=\log(8\Lambda),\qquad
+ R_0=\lceil4\ell_0\rceil+10,\qquad
+ U=\exp(A\ell_0^2),\qquad
+ P_0=\left\lceil\exp(40\ell_0^2)\right\rceil,
+\end{equation}
+ 其中 $A=A(r)>0$ 将在下面选定。
+
+一个\emph{乘子操作}由一个非空的指定支撑集 $J\subseteq V(H)$ 及一组乘子组成。
+这个支撑集包含在一个半径为 $R_0$ 的球中（按 $H$ 中的距离计算），
+且 $|J\cap D|\le P_0$ 对每个 $D\in\mathcal D$ 成立，乘子为 $m_i\in[0,U]$，
+其中 $i\in J$。令 $m_i=1$ 以将乘子延拓到 $J$ 之外。给这个操作配以向量
+\begin{equation}
+\label{eq:multiplier-vector}
+ g_i=w_i f(m_i)+\sum_{u\in N_H(i)}
+                       w_iw_u(m_i-1)(m_u-1).
+\end{equation}
+ 允许乘子等于 $1$，即使在 $J$ 上也如此。在 $i$ 处的一个\emph{舍弃操作}的指定支撑集为 $J=\{i\}$，相应向量为
+\begin{equation}
+\label{eq:drop-vector}
+ g_i=\Lambda w_i-d_i,\qquad
+ g_u=-w_iw_u\quad(u\in N_H(i)),\qquad
+ g_u=0\quad(u\notin N_H(i)\cup\{i\}).
+\end{equation}
+ 指定支撑集记录操作作用于哪些顶点。舍弃向量在这个支撑集之外也可以有非零坐标。该向量计入 $\Lambda w_i$ 的代价，
+以反映 $i$ 处的权重损失，并减去与之关联的各边的质量。
+
+式~\eqref{eq:multiplier-vector} 中的两项有一阶意义下的解释。
+给定乘子 $m_i$ 及充分小的 $\rho>0$，在一个概率为 $\rho$ 的共同事件上使用这些乘子，
+在其余情形使用 $(1-\rho m_i)/(1-\rho)$。这样，每个权重的期望保持不变。
+熵项 $w_i\log w_i-w_i$（约定 $0\log0=0$）的期望改变量为 $\rho w_i f(m_i)+O(\rho^2)$，
+而边 $iu$ 上的期望改变量为 $\rho w_iw_u(m_i-1)(m_u-1)+O(\rho^2)$。特别地，
+若以概率 $\rho w_z$ 发生的事件删除 $N_H(z)$ 上的权重，并按上述方法补偿这些权重的平均损失，那么考虑一阶项时，
+它们对熵改变量的贡献为 $\rho d_i$（在 $i$ 处），对该点的关联边质量改变量的贡献为 $\rho t_i$。
+下述引理给出一些操作，能够在所有顶点处同时抵消后一种贡献。
+
+\begin{lemma}[局部权重调整]
+\label{lem:adjustment}
+ 对每个整数 $r\ge4$，存在常数 $A=A(r)>0$、$B=B(r)\ge1$ 及 $\Lambda_r\ge1$，
+具有如下性质。设 $\Lambda\ge\Lambda_r$，设 $H$ 是不含 $K_r$ 的有限图，
+其顶点集有一个划分 $\mathcal D$，使每个顶点在各部分中至多有一个邻点。
+对满足 $s_i\le\Lambda$ 的任意正顶点权重，存在一个由上述乘子操作和舍弃操作组成的有限族，
+其向量为 $g^{(j)}$、指定支撑集为 $J_j$、速率为 $a_j\ge0$，满足
+\begin{equation}
+\label{eq:adjustment}
+ t_i+\sum_j a_jg_i^{(j)}\le B d_i,
+ \qquad
+ \sum_{j:\,i\in J_j}a_j\le\Lambda^4
+ \qquad(i\in V(H)).
+\end{equation}
+ 常数只依赖于 $r$。
+\end{lemma}
+
+令划分的每一部分都是单点集，就对任意不含 $K_r$ 的正权图得到相同的权重调整结论，无须指定划分。此时关于每一部分的邻点条件和支撑条件都自动满足。
+
+本节及第~\ref{sec:triangles} 节将给出证明。
+先用非负价格将顶点处须同时成立的各不等式归结为一个关于三角形的标量估计。然后从相同的价格导出边的局部估计。
+第~\ref{sec:triangles} 节利用该边估计来估计三角形并完成证明。若 $H$ 没有顶点，则无须任何操作，
+引理立即成立，故在整个归约过程中均假设图非空。
+
+\subsection{对偶价格与二进分层}
+
+仅有三角形总质量的界还不能保证式~\eqref{eq:adjustment} 中各顶点的不等式。为保留这些约束，
+赋予价格 $x_i\ge0$（对应于式~\eqref{eq:adjustment} 中的第一组不等式）和价格 $w_i y_i\ge0$（对应于第二组不等式中的参与总量上限）。
+只须证明
+\begin{equation}
+\label{eq:dual-test}
+ \sum_i x_i g_i+\sum_{i\in J}w_i y_i\ge0
+ \qquad\text{对每个容许操作 $(g,J)$}
+\end{equation}
+ 蕴含
+\begin{equation}
+\label{eq:dual-target}
+ \sum_i x_i t_i\le B\sum_i x_i d_i
+                         +\Lambda^4\sum_i w_i y_i.
+\end{equation}
+ 式~\eqref{eq:dual-test} 中的支撑价格包括指定支撑集的每个顶点，即使其乘子为 $1$ 也如此。
+
+为说明这一归约，设 $n=|V(H)|$，
+令 $\mathcal C$ 为 $\mathbb R^{2n}$ 中由操作列 $(g,\mathbf1_J)$ 与非负正交象限生成的锥。
+这些列构成紧集，因为可能的支撑集只有有限多个，每个乘子立方体是紧的，且 $f$ 在 $[0,U]$ 上连续。此外，
+每列的最后 $n$ 个坐标之和至少为 $1$。因此，对 $\mathcal C$ 中任一收敛序列，
+其各项的后半部分坐标之和给出了操作列的系数总和的上界。操作列的合计贡献落在这些列与零向量的紧凸包的一个固定倍数内。
+取子序列可使这些贡献收敛，余下的向量随之在非负正交象限内收敛。这就证明了 $\mathcal C$ 是闭的。
+
+向量 $(Bd-t,\Lambda^4\mathbf1)$ 属于 $\mathcal C$ 恰好等价于式~\eqref{eq:adjustment} 中的有限族存在。
+若这个目标向量在锥外，则由分离定理可得一个线性泛函，它在 $\mathcal C$ 上非负而在目标向量处为负。
+由于 $\mathcal C$ 包含非负正交象限，该泛函的系数均非负。又因 $w_i>0$，
+可将这些系数写成 $(x_i,w_i y_i)_i$。
+它们满足式~\eqref{eq:dual-test} 却违反式~\eqref{eq:dual-target}。归约得证。
+
+固定满足式~\eqref{eq:dual-test} 的非负价格。对 $i$ 处的舍弃操作应用该不等式并除以 $w_i$，得到
+\begin{equation}
+\label{eq:drop-test}
+ \sum_{u\in N_H(i)}x_u w_u
+             \le(\Lambda-s_i)x_i+y_i\le\Lambda x_i+y_i.
+\end{equation}
+ 对顶点 $i$，若 $x_i>y_i$，则称它为\emph{好顶点}，否则称为\emph{坏顶点}。
+三角形 $\{i,u,z\}$ 贡献 $2(x_i+x_u+x_z)w_iw_uw_z$ 给 $\sum_v x_vt_v$。
+对固定的坏顶点 $i$，在所有包含 $i$ 的三角形上求和，这些贡献的总和至多为
+\[
+ 2w_i\left(x_i s_i^2+
+               s_i\sum_{u\in N_H(i)}x_u w_u\right)
+ \le O(\Lambda^2)w_i y_i,
+\]
+ 这里用了式~\eqref{eq:drop-test} 和 $s_i\le\Lambda$。对所有坏顶点求和（允许重复计数），得
+\begin{equation}
+\label{eq:bad-triangles}
+ \sum_{\substack{\{i,u,z\}\text{ 是 }H\text{ 的三角形}\\
+                 \{i,u,z\}\text{ 含坏顶点}}}
+     2(x_i+x_u+x_z)w_iw_uw_z
+ \le O(\Lambda^2)\sum_i w_i y_i.
+\end{equation}
+ 剩下的三角形只含好顶点。相应的边的可用总量为
+\begin{equation}
+\label{eq:price-mass}
+ M_x=\sum_i x_i d_i
+     =\sum_{iu\in E(H)}(x_i+x_u)w_iw_u,
+\end{equation}
+ 其中对边的求和不计次序。
+
+好顶点的价格为正。考察所有二幂 $b=2^j$，其中 $j\in\mathbb Z$，且 $[b,2b)$ 包含某个好顶点的价格。
+这样的层只有有限多个。在第 $b$ 层，若 $x_i<b$，就称相应的好顶点为低价顶点，若 $b\le x_i<2b$，
+称为中价顶点，若 $x_i\ge2b$，则称为高价顶点。
+记 $H_b$ 为从 $H$ 的好顶点所成的图中删去两个端点同为低价或同为高价的边后得到的图。将权重重新缩放为
+\begin{equation}
+\label{eq:rescaled-weights}
+ q_i=
+ \begin{cases}
+  w_i x_i/b,&i\text{ 为高价顶点},\\
+  w_i,&i\text{ 为低价或中价顶点}.
+ \end{cases}
+\end{equation}
+ 权重 $q$ 和这三类顶点的划分均针对当前所考察的层而言。
+
+三个顶点都是好顶点的三角形恰好在一层得以保留，即相应区间包含其价格中位数的那一层。在该层，它至多有一个低价顶点和一个高价顶点，
+故至少有一个中价顶点。在其他各层中，都有两个低价顶点或两个高价顶点，连接它们的边被删去。即使最高价远大于中位数，
+重新缩放也足以抵偿最高价。事实上，若 $x_i<b\le x_u<2b\le x_z$，则
+\[
+ bq_iq_uq_z=x_z w_iw_uw_z.
+\]
+ 若保留的三角形没有高价顶点，则三个价格都小于 $2b$。若它有一个高价顶点，
+则其 $q$ 权重已经计入了最高价除以 $b$ 这一因子。无论哪种情形，它的贡献都满足
+\[
+ 2(x_i+x_u+x_z)w_iw_uw_z\le12bq_iq_uq_z.
+\]
+ 定义
+\begin{equation}
+\label{eq:dyadic-triangle-mass}
+ T_0=\sum_b b
+       \sum_{\{i,u,z\}\text{ 是 }H_b\text{ 的三角形}}q_iq_uq_z.
+\end{equation}
+ 我们已经证明
+\begin{equation}
+\label{eq:triangle-reduction}
+ \sum_i x_i t_i\le12T_0+O(\Lambda^2)\sum_i w_i y_i.
+\end{equation}
+ 因此，由估计 $T_0=O_r(M_x)$ 即可推出式~\eqref{eq:dual-target}，
+只需适当选取 $B$ 和 $\Lambda$ 的下阈值。
+
+为了得到这个界，我们用重新缩放的权重来表示对偶价格。对好顶点以及它们之间原有的边，置
+\begin{equation}
+\label{eq:rescaled-coefficients}
+ \alpha_i=\frac{x_iw_i}{bq_i},\qquad
+ \beta_i=\frac{y_iw_i}{bq_i},\qquad
+ \kappa_{iu}=\frac{(x_i+x_u)w_iw_u}{bq_iq_u}.
+\end{equation}
+ 它们满足
+\begin{equation}
+\label{eq:coefficient-bounds}
+ 0\le\beta_i<\alpha_i\le2,\qquad
+ 0<\kappa_{iu}\le4,\qquad
+ \kappa_{iu}\ge1\quad(iu\in E(H_b)).
+\end{equation}
+ 事实上，在高价顶点处 $\alpha_i=1$，在其他顶点处 $\alpha_i=x_i/b$。若一条边恰好有一个高价端点，
+则 $\kappa_{iu}$ 等于 $1$ 加上另一端点的价格与该高价之比。若两个端点同为高价，
+则它等于 $b/x_i+b/x_u$，若都不是高价，则它等于 $(x_i+x_u)/b$。最后一类中保留下来的边必有一个中价端点，
+这就证明了所需的下界。
+
+对于支撑在好顶点上的乘子操作，将式~\eqref{eq:dual-test} 除以 $b$ 得
+\begin{equation}
+\label{eq:normalized-dual}
+ \begin{split}
+ 0\le{}&\sum_{i\text{ 为好顶点}}\alpha_i q_i f(m_i)
+   +\sum_{\substack{iu\in E(H)\\i,u\text{ 为好顶点}}}
+        \kappa_{iu}q_iq_u(m_i-1)(m_u-1)\\
+   &+\sum_{i\in J}\beta_iq_i.
+ \end{split}
+\end{equation}
+ 这里的边求和仍使用 $H$ 中原有的边，包括没有出现在 $H_b$ 中的边。
+
+重新缩放也保持了一个一致的邻域界
+\begin{equation}
+\label{eq:level-neighborhood}
+ \sum_{u\in N_{H_b}(i)}q_u\le e^{\ell_0}=8\Lambda.
+\end{equation}
+ 对高价顶点，所有保留下来的邻点都保有原权重，故此和至多为 $\Lambda$。对非高价顶点 $i$，其高价邻点的 $q$ 权重之和至多为
+\[
+ \frac1b\sum_{u\in N_H(i)}x_uw_u
+ \le\frac{\Lambda x_i+y_i}{b}<2(\Lambda+1),
+\]
+ 这里用了式~\eqref{eq:drop-test} 及该顶点为好顶点的条件。其他邻点的贡献至多为 $\Lambda$，
+式~\eqref{eq:level-neighborhood} 得证。
+
+\subsection{稀疏乘子与局部边质量}
+
+归一化对偶不等式控制两个相近集合之间的边质量。为说明这一点，我们将增大其中一个集合上的权重，同时将另一个集合上的权重置零。这样，
+连接两集合的边就给出负的二次项贡献。下面的构造可使第一个集合内部的正贡献很小。其中递归地转到不含较小团的邻域的做法，
+正是 Ajtai、Erd\H{o}s、Koml\'os 和 Szemer\'edi~\cite[第~3 节]{AEKS1981} 使用的稀疏子图方法。
+均值为一的加权构造及由此得到的集合间边估计改自文献~\cite[引理~2.2--2.3]{OpenAIIndependence}。
+我们将给出适用于本文所需的局部性与参与数条件的证明。
+
+\begin{lemma}[稀疏乘子]
+\label{lem:sparse-multipliers}
+ 对每个整数 $r\ge2$，存在常数 $D_r\ge1$，使以下结论成立。设 $F$ 是不含 $K_r$ 的有限图，
+其顶点具有正权重 $q_i$，总质量为 $s$。对每个 $0<\epsilon\le1/2$，
+存在具有联合分布的随机乘子 $n_i$，满足
+\begin{equation}
+\label{eq:sparse-multipliers}
+ 0\le n_i\le D_r\epsilon^{-(r-2)},\qquad
+ \EE n_i=1,\qquad
+ \EE\sum_{iu\in E(F)}q_iq_u n_i n_u\le\epsilon s^2,
+\end{equation}
+ 其中对边的求和不计次序。
+\end{lemma}
+
+\begin{proof}
+ 若 $F$ 没有顶点，则断言自然成立。否则 $s>0$，我们对 $r$ 作归纳。当 $r=2$ 时，图中没有边，取 $n_i=1$ 即可。
+
+保持初始总质量 $s$ 这个参数不变。若当前剩余图中某个顶点的开邻域的质量大于 $\epsilon s/4$，就删去这一开邻域，
+如此逐次进行。删去的集合两两不交，每个集合导出的图都不含 $K_{r-1}$，
+并且它们的质量 $s_j$ 满足 $s_j>\epsilon s/4$。在最终剩余图中，
+每个邻域的质量至多为 $\epsilon s/4$，所以不计次序的边质量至多为 $\epsilon s^2/8$。
+若没有删去任何集合，则取常数乘子 $1$ 即可证明断言。
+
+否则，以概率 $1/2$ 选取最终的剩余集，或选取第 $j$ 个被删去的集合，后者的概率为
+\[
+ p_j=\frac{s_j}{2\sum_l s_l}>\frac\epsilon8.
+\]
+ 在所选集合外将乘子置零。若选中的是剩余集，则在其上使用常数乘子 $2$。若选中的是第 $j$ 个被删去的集合，
+则在其上取归纳假设对参数 $\epsilon/4$ 给出的乘子，再除以 $p_j$。每个顶点处的乘子的均值均为 $1$。
+在被删去的集合上，乘子上界来自
+\[
+ \frac{D_{r-1}(\epsilon/4)^{-(r-3)}}{p_j}
+ \le 8\cdot4^{r-3}D_{r-1}\epsilon^{-(r-2)}.
+\]
+ 故有常数 $D_r$，它仅依赖于 $r$，能按要求控制所有乘子。
+
+不同集合之间的边的贡献为零。剩余集的期望贡献至多为 $\epsilon s^2/4$，而所有被删去的集合合计的期望贡献至多为
+\[
+ \sum_j\frac{(\epsilon/4)s_j^2}{p_j}
+ =\frac\epsilon2\left(\sum_j s_j\right)^2
+ \le\frac\epsilon2s^2.
+\]
+ 两者之和至多为 $\epsilon s^2$，归纳完成。
+\end{proof}
+
+设集合 $S,D$ 位于权重为 $q$ 的图中，记
+\[
+ q(S)=\sum_{i\in S}q_i,\qquad
+ e_q(S,D)=\sum_{i\in S}\sum_{u\in D\cap N(i)}q_iq_u.
+\]
+ 这里对边作有向求和，两个端点都在 $S\cap D$ 中的边要计算两次。必要时用下标指明所考察的图。
+
+\begin{lemma}[集合间边的局部估计]
+\label{lem:local-cross}
+ 假设价格满足式~\eqref{eq:dual-test}，且固定一层 $b$。设 $S,D\subseteq V(H_b)$，
+其中 $S\cup D$ 包含在一个半径为 $R_0$ 的球中（按 $H$ 中的距离计算），
+且与 $\mathcal D$ 的每一部分至多交于 $P_0$ 个顶点。假设
+\[
+ 32\le h\le20\ell_0^2,\qquad q(S),q(D)\le e^h,
+ \qquad 0\le\eta\le2,
+\]
+ 并且有 $\alpha_i,\beta_i\le\eta$ 对 $i\in S$ 成立。
+若常数 $A$（见式~\eqref{eq:adjustment-parameters}）充分大，只依赖于 $r$，则
+\begin{equation}
+\label{eq:local-cross}
+ e_{q,H_b}(S,D)\le C_1\bigl(\eta hq(S)+e^{-3h}\bigr),
+\end{equation}
+ 其中 $C_1=C_1(r)$。
+\end{lemma}
+
+\begin{proof}
+ 先假设 $S,D$ 不交且都非空。将引理~\ref{lem:sparse-multipliers} 用于原图的导出子图 $H[S]$，
+取其 $q$ 权重及参数 $\epsilon=e^{-16h}$。置 $k'=e^{8h}$，
+取指定支撑集为 $S\cup D$ 的乘子操作，使
+\[
+ m_i=1+k'n_i\quad(i\in S),\qquad m_i=0\quad(i\in D).
+\]
+ 由稀疏乘子的界得 $\log(1+k'n_i)\le C'_r h$。由于 $h\le20\ell_0^2$，
+取 $A\ge20C'_r$ 就能使每个实现都是容许操作。关于球和参与数的条件由对 $S\cup D$ 的假设得到。
+
+记 $s=q(S)$ 和 $d=q(D)$，并对式~\eqref{eq:normalized-dual} 取期望。在 $S$ 上，
+熵项的期望至多为 $C'_r\eta hk's$，因为 $f(1+a)\le a\log(1+a)$ 对 $a\ge0$ 成立，
+并且 $\EE n_i=1$。在 $S$ 上的支撑价格至多为 $\eta s$。在 $D$ 上，熵项与支撑项之和至多为 $4d$，
+这里用了 $f(0)=1$ 及式~\eqref{eq:coefficient-bounds}。
+
+边的二次项的期望至多为
+\begin{equation}
+\label{eq:cross-quadratic-cost}
+ 4(k')^2\epsilon s^2+2d^2-k'e_{q,H_b}(S,D).
+\end{equation}
+ 在 $S$ 内，由界 $\kappa_{iu}\le4$ 和式~\eqref{eq:sparse-multipliers} 得到第一项，
+未出现在 $H_b$ 中的原有边也计在内。在 $D$ 内，不计次序的边质量至多为 $d^2/2$，由此得到第二项。
+对 $S$ 与 $D$ 之间保留的边，系数至少为 $1$，而偏差之积的期望为 $-k'$。两个集合之间被删去的边的贡献非正，
+求上界时可略去。离开 $S\cup D$ 的边的贡献为零。
+
+由于所检验的不等式对每个实现都成立，由这些界得到
+\[
+ e_{q,H_b}(S,D)
+ \le C'_r\eta hs+
+       \frac{\eta s+4d+4(k')^2\epsilon s^2+2d^2}{k'}
+ \le C'_r\eta hs+O(e^{-3h}).
+\]
+ 为得最后一个不等式，注意到 $s,d\le e^h$、$\eta\le2$、$k'=e^{8h}$ 和 $(k')^2\epsilon=1$ 使得分子经除法后至多为 $6e^{-7h}+6e^{-6h}$。
+若任一集合为空，所求界显然成立。
+
+对可能重叠的集合，独立地将每个顶点以相同概率分到左类或右类。
+对 $S$ 位于左类的部分和 $D$ 位于右类的部分应用集合不交时的估计。
+计入 $e_{q,H_b}(S,D)$ 的每条有向边以概率 $1/4$ 保留下来，
+而 $S$ 的左侧子集的期望质量为 $q(S)/2$。
+取期望并增大 $C_1$ 就证明了一般情形下的式~\eqref{eq:local-cross}。
+\end{proof}
+
+在关于三角形的论证中，要将顶点替换为副本并删除一些边。下面的观察确保经过这些改变后，局部估计仍然适用。
+称同态 $p:F\to H_b$ \emph{在有向边上是单射}，
+若映射 $(u,v)\mapsto(p(u),p(v))$ 在 $F$ 的所有有序相邻点对上为单射。顶点可以有多个原像，
+但每条原有的有向边至多有一个原像。
+
+\begin{corollary}[顶点分裂下的传递]
+\label{lem:local-cross-transfer}
+ 设图 $F$ 有同态 $p:F\to H_b$，且该同态在有向边上是单射。
+令 $F$ 的每个顶点继承其像的权重、价格、系数和所属部分。则 $F$ 的每个顶点在所继承的每一部分中至多有一个邻点。此外，
+式~\eqref{eq:local-cross} 在 $F$ 中对任意满足下述条件的 $S,D\subseteq V(F)$ 成立，
+即它们满足引理~\ref{lem:local-cross} 的质量和系数假设，
+且 $S\cup D$ 包含在一个半径为 $R_0$ 的球中（按 $F$ 中的距离计算），
+与所继承的每一部分至多交于 $P_0$ 个顶点。
+\end{corollary}
+
+\begin{proof}
+ 由在有向边上的单射性得
+\[
+ e_{q,F}(S,D)\le e_{q,H_b}(p(S),p(D)),\qquad
+ q(p(S))\le q(S),\qquad q(p(D))\le q(D).
+\]
+ 两集合之并的投影包含在半径为 $R_0$ 的球中（按 $H$ 中的距离计算），且与原划分的每一部分至多交于 $P_0$ 个顶点。
+系数界也传递到像上。因此，由允许两集合重叠的引理~\ref{lem:local-cross} 即得所断言的估计。
+最后，$F$ 中一个顶点的不同邻点必有不同的像，否则就有两条有向边有相同的像。由于这些像都落在 $H_b$ 的同一个顶点的邻域内，
+属于任一指定部分的像至多有一个。
+\end{proof}
+
+我们仅从对偶条件推出了局部边估计，并证明经过下面所需的图的改动后，该估计依然有效。还需证明的断言就是以下三角形界。
+
+\begin{proposition}[三角形界]
+\label{prop:triangle-bound}
+ 考虑图 $H_b$、权重 $q$ 和价格，它们由式~\eqref{eq:dual-test} 按上述方法构造，
+其中 $A$ 按引理~\ref{lem:local-cross} 选取。
+则式~\eqref{eq:price-mass} 和式~\eqref{eq:dyadic-triangle-mass} 中的量满足
+\[
+ T_0\le O_r(M_x).
+\]
+ 隐常数仅依赖于 $r$。
+\end{proposition}
+
+第~\ref{sec:triangles} 节将反复降低邻域权重，同时保留一定比例的三角形质量并控制这一比例，从而证明该命题。
+由式~\eqref{eq:triangle-reduction}，
+这就完成了对偶不等式和引理~\ref{lem:adjustment} 的证明。各常数按如下顺序选取。
+先由稀疏乘子构造确定 $A$ 和 $C_1$，再由三角形界确定 $B$，最后增大 $\Lambda_r$，
+使得 $O(\Lambda^2)\sum_iw_i y_i$ 这一项至多为 $\Lambda^4\sum_iw_i y_i$。

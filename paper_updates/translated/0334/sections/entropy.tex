@@ -1,0 +1,255 @@
+\section{局部游走与熵}
+\label{sec:entropy}
+
+我们在每个邻域上构造概率分布，使得以一个三角形的另两个顶点为指标的两行平均而言很接近，这里的平均按三角形质量加权。
+各行通过进行加权随机游走得到。利用交叉质量估计可以证明，在这一加权平均中，对大多数起始行而言，
+其概率几乎全部落在各自邻域内部权重很小的集合上，从而得到平均熵的上界。所得估计与顶点数无关。利用熵增量来控制游走分布间的平均距离，
+在 Benjamini、Duminil-Copin、Kozma 和 Yadin~\cite[第~2 节]{BDKY2015} 的工作中已有先例。
+我们证明这里需要的有限加权形式，利用交叉质量假设给出熵的上界。
+
+设 $G$ 为带正权重的有限简单图，满足式~\eqref{eq:cross-mass}，常数为 $C\ge1$。
+固定 $x\ge32$，再假设 $G$ 有边且
+\begin{equation}
+ s_u:=w(N(u))\le e^x\quad\hbox{对每个 $u$},\qquad
+ c_{uv}:=w(N(u)\cap N(v))\ge x^{-1}\quad(uv\in E(G)).
+ \label{eq:walk-hypotheses}
+\end{equation}
+ 对各顶点定义如下的量
+\[
+ h_u=\sum_{v\in N(u)}w_vc_{uv}
+\]
+ 此处 $u$ 遍历所有顶点，空和取为零。我们只在非孤立顶点处使用转移核。在这样的顶点 $u$ 处，置
+\[
+ \pi_u(v)=\frac{w_vc_{uv}}{h_u}\quad(v\in N(u)).
+\]
+ 这些量都是正的，且
+\begin{equation}
+ s_u\ge x^{-1},\qquad h_u\ge s_u/x.
+ \label{eq:walk-lower-bounds}
+\end{equation}
+ 在有限集 $N(u)$ 上定义随机矩阵
+\begin{equation}
+ P_u(v,z)=\frac{w_z\mathbf1_{\{vz\in E(G)\}}}{c_{uv}},\qquad
+ Q_u=\frac{I+P_u}{2},\qquad K_u^j=P_uQ_u^j\quad(j\ge0).
+ \label{eq:walk-kernels}
+\end{equation}
+ 因此，$P_u$ 是导出子图 $G[N(u)]$ 上的加权随机游走，$Q_u$ 则增加了以概率 $1/2$ 停留在当前顶点的机制。
+行向量 $K_u^j(v,\cdot)$ 表示如下游走后的分布，先按 $P_u$ 从 $v$ 出发走一步，
+然后再走 $j$ 步这样的惰性游走。初始一步给出 $P_u(v,y)\le xw_y$，我们将证明后续各步保持这个密度界。
+借助停留概率，可以通过熵增量比较从相邻顶点出发的行。$K_u^j$ 中的上标是这一族的指标，并不表示某个固定转移核的幂。
+我们将对所有邻域选取同一个指标 $j$。
+
+下面给出论证中用到的概率分布。置
+\[
+ Z=\sum_u w_uh_u=6T_G(w)>0,
+ \qquad \mu(u,v)=\frac{w_uw_vc_{uv}}{Z}\quad(uv\in E(G)),
+\]
+ 其中在定义 $Z$ 的和式中，每条边的两个方向都要计入。
+随机变量 $v$ 在给定 $u$ 时关于 $\mu$ 的条件分布为 $\pi_u$。若先抽取 $(u,v)$，
+其分布为 $\mu$，再抽取 $z$，其分布为 $P_u(v,\cdot)$，则
+\begin{equation}
+ \mathbb P(u,v,z)=\frac{w_uw_vw_z}{Z}
+ \quad\hbox{对每个有序三角形 $(u,v,z)$}.
+ \label{eq:ordered-triangle-law}
+\end{equation}
+ 我们称之为有序三角形分布。
+
+对支撑在正权重顶点上的概率向量 $a$，记
+\[
+ \mathcal H_w(a)=\sum_{y:a(y)>0}a(y)\log\frac{w_y}{a(y)},\qquad
+ H_j=\mathbb E_{(u,v)\sim\mu}\mathcal H_w(K_u^j(v,\cdot)).
+\]
+ 因此 $H_j$ 是相对于顶点权重的各行熵的平均值，权重本身之和无须为一。对于同一有限集上的概率向量 $a,b$，记
+\[
+ \|a-b\|_{\mathrm{TV}}=\frac12\sum_y|a(y)-b(y)|.
+\]
+
+仅有邻域界 $s_u\le e^x$ 时，行熵可以高达 $x$。下一个引理把平均熵的上界改进到 $O_C(\log x)$，
+此界在 $\lceil x\rceil$ 步之内都成立。由于熵增量非负，必有某一步的平均增量很小，
+由此即可在有序三角形分布下对相应的两行进行所需的比较。
+
+\begin{lemma}[局部游走的平滑化]
+\label{lem:entropy-smoothing}
+ 在式~\eqref{eq:cross-mass} 和式~\eqref{eq:walk-hypotheses} 的条件下，置
+\[
+ E_C=42C^2+2C,\qquad A_C=10+E_C,\qquad B_C=2\sqrt{A_C+1},
+ \qquad R=\lceil x\rceil.
+\]
+ 每个 $K_u^j$ 都可逆，其平稳测度为 $\pi_u$，且
+\begin{equation}
+ K_u^j(v,y)\le xw_y\qquad(j\ge0).
+ \label{eq:walk-density}
+\end{equation}
+ 此外，
+\begin{equation}
+ -\log x\le H_0\le H_1\le\cdots\le H_R\le A_C\log x.
+ \label{eq:entropy-upper}
+\end{equation}
+ 存在 $j\in\{0,\ldots,R-1\}$，使得在有序三角形分布下有
+\begin{equation}
+ \mathbb E\bigl\|K_u^j(v,\cdot)-K_u^j(z,\cdot)\bigr\|_{\mathrm{TV}}
+ \le B_C\sqrt{\frac{\log x}{x}}.
+ \label{eq:triangle-row-distance}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 我们先核查各转移核的性质，再给出它们所能达到的熵的上界。细致平衡条件由下式得到
+\[
+ \pi_u(v)P_u(v,z)
+ =\frac{w_vw_z\mathbf1_{\{vz\in E(G)\}}}{h_u}
+ =\pi_u(z)P_u(z,v).
+\]
+ 因此 $P_u$ 关于 $\pi_u$ 可逆，并以该测度为平稳测度。它的各次幂也有这些性质，
+从而 $Q_u$ 和 $K_u^j$ 也有这些性质。无须假设不可约性。
+由 $c_{uv}\ge x^{-1}$，$P_u$ 的每一行都满足 $P_u(v,y)\le xw_y$。
+由于 $P_u$ 与 $Q_u$ 可交换，故
+\[
+ K_u^j(v,y)=\sum_zQ_u^j(v,z)P_u(z,y)\le xw_y,
+\]
+ 这就证明了式~\eqref{eq:walk-density}。特别地，$H_j\ge-\log x$。
+
+\paragraph{包含游走的绝大部分概率质量的集合。}记 $L=e^x$。对每个固定的非孤立起点 $v$，
+我们在整个图中构造一些集合，使它们对所有中心 $u\in N(v)$ 都能同时包含相应游走的几乎全部概率质量。
+对所有这些中心使用同一个集合，就能用交叉质量估计来控制它与各个中心的邻域的交。定义
+\[
+ S_0(v)=N(v),\qquad
+ S_{i+1}(v)=S_i(v)\cup
+ \{y:w(N(y)\cap S_i(v))\ge x^{-6}/L\}.
+\]
+ 固定 $v$ 时省略这个自变量。用双计数法得到
+\[
+ \sum_yw_yw(N(y)\cap S_i)
+ =\sum_{z\in S_i}w_zs_z\le Lw(S_i).
+\]
+ 因此
+\[
+ w(S_{i+1})\le(1+L^2x^6)w(S_i),\qquad
+ w(S_R)\le e^x(1+e^{2x}x^6)^R\le e^{20x^2}.
+\]
+ 对于最后一个不等式，注意到 $x\ge32$ 蕴含 $6\log x\le x$、$\log(1+e^{2x}x^6)\le4x$ 以及 $R\le2x$。
+
+对每条边 $uv$ 和 $0\le i\le R$，我们断言
+\begin{equation}
+ K_u^i(v,N(u)\setminus S_i(v))\le ix^{-4}.
+ \label{eq:walk-leakage}
+\end{equation}
+ 此断言在 $i=0$ 时成立，因为 $P_u(v,\cdot)$ 支撑在 $N(v)$ 上。
+从第 $i$ 步到第 $i+1$ 步时，已落在 $S_i$ 之外的质量的贡献至多为 $ix^{-4}$。
+若 $z\in S_i$ 且 $y\notin S_{i+1}$，则 $y\ne z$，
+故 $Q_u(z,y)\le xw_y\mathbf1_{\{zy\in E(G)\}}$。
+由式~\eqref{eq:walk-density}，新到达这样的 $y\in N(u)$ 的质量至多为
+\[
+ \sum_{z\in N(u)\cap S_i\cap N(y)}xw_z\,xw_y
+ \le x^{-4}w_y/L.
+\]
+ 在 $y\in N(u)$ 上求和得到的贡献至多为 $x^{-4}$，从而证得断言。
+
+\paragraph{大多数邻域与这些集合的交的权重很小。}在整个图中构造的集合 $S_R(v)$ 的权重至多为 $e^{20x^2}$。
+现在证明，对大多数有序对，它与 $N(u)$ 的交的权重至多为 $x^8$。
+这里所说的大多数有序对 $(u,v)$ 是相对于分布 $\mu$ 而言的。固定 $v$，令
+\[
+ B_v=\{u\in N(v):w(N(u)\cap S_R(v))>x^8\}.
+\]
+ 第一次使用式~\eqref{eq:cross-mass} 时取参数 $20x^2$，得到
+\[
+ x^8w(B_v)\le e_w(N(v),S_R(v))
+ \le Cs_v(20x^2+\log^+(1/s_v))
+ \le21Cx^2s_v,
+\]
+ 其中最后一个不等式用到了 $s_v\ge x^{-1}$。于是 $w(B_v)\le21Cx^{-6}s_v$。
+
+必须把这一权重估计转化为关于 $u$ 在给定 $v$ 时的条件分布的估计。该分布并非顶点权重归一化所得的分布。由 $\mu$ 的对称性得到精确公式
+\[
+ \mathbb P_\mu(u\in B_v\mid v)
+ =\frac{\sum_{u\in B_v}w_uc_{uv}}{h_v}
+ =\frac{e_w(B_v,N(v))}{h_v}.
+\]
+ 第二次使用式~\eqref{eq:cross-mass} 时取参数 $x$，这是可行的，
+因为 $B_v\subseteq N(v)$ 且 $s_v\le e^x$。
+函数 $g_x$ 在 $[0,\infty)$ 上单调不减，因而对 $b\ge0$，有
+\[
+ g_x(b)\le2x\max\{b,e^{-x}\}.
+\]
+ 利用 $h_v\ge s_v/x$ 以及 $s_v\ge x^{-1}$，我们得到
+\begin{align}
+ \mathbb P_\mu(u\in B_v\mid v)
+ &\le\frac{2Cx^2}{s_v}\bigl(w(B_v)+e^{-x}\bigr)\notag\\
+ &\le42C^2x^{-4}+2Cx^3e^{-x}
+ \le E_Cx^{-4}.
+ \label{eq:exceptional-pair-probability}
+\end{align}
+ 这里用到了 $e^{-x}\le x^{-7}$ 对 $x\ge32$ 成立。
+
+现在可以给出 $H_R$ 的上界。若概率向量 $a$ 支撑在集合 $D$ 上，且该集合的总权重为 $m>0$，则
+\begin{equation}
+ \mathcal H_w(a)\le\log m.
+ \label{eq:weighted-entropy-support}
+\end{equation}
+ 事实上，对 $D$ 上的权重作归一化，再利用相对熵的非负性即可。若 $u\notin B_v$，
+则集合 $D=N(u)\cap S_R(v)$ 的权重至多为 $x^8$，
+并且式~\eqref{eq:walk-leakage} 表明 $K_u^R(v,D)=1-\delta$，
+其中 $0\le\delta\le Rx^{-4}<1$。分别在 $D$ 及其补集上对该行取条件分布。
+再由式~\eqref{eq:weighted-entropy-support} 以及二元熵的上界得到
+\[
+ \mathcal H_w(K_u^R(v,\cdot))
+ \le\log2+8\log x+\delta x.
+\]
+ 若补集为空，或补集上的概率为零，其贡献就为零。对满足 $u\in B_v$ 的有序对，
+使用无条件的界 $\mathcal H_w(K_u^R(v,\cdot))\le\log s_u\le x$。
+取平均并应用式~\eqref{eq:exceptional-pair-probability}，得到
+\[
+ H_R\le\log2+8\log x+Rx^{-3}+E_Cx^{-3}
+ \le(10+E_C)\log x=A_C\log x.
+\]
+
+\paragraph{小的熵增量使各行接近。}对概率向量 $a,b$，用
+\[
+ D(a\|b)=\sum_{y:a(y)>0}a(y)\log\frac{a(y)}{b(y)}
+\]
+ 表示相对熵，必要时取值为 $+\infty$。先抽取 $(u,v)$，其分布为 $\mu$，再抽取 $z$，
+其分布为 $Q_u(v,\cdot)$。由于 $Q_uK_u^j=K_u^{j+1}$，
+按上述条件分布将 $K_u^j(z,\cdot)$ 关于 $z$ 混合，得到 $K_u^{j+1}(v,\cdot)$。
+因此对固定的 $u,v$，有
+\[
+ \mathbb E_{z\sim Q_u(v,\cdot)}
+ D\bigl(K_u^j(z,\cdot)\|K_u^{j+1}(v,\cdot)\bigr)
+ =\mathcal H_w(K_u^{j+1}(v,\cdot))
+  -\mathbb E_{z\sim Q_u(v,\cdot)}\mathcal H_w(K_u^j(z,\cdot)).
+\]
+ 在概率为正的事件上，这些散度均有限，因为第二个变元是包含第一个变元的混合分布。
+给定 $u$ 时，$v$ 的分布是 $\pi_u$，它是 $Q_u$ 的平稳分布。先对 $v$ 再对 $u$ 取平均，
+上面的恒等式就成为
+\begin{equation}
+ H_{j+1}-H_j
+ =\mathbb E_{\mu Q}
+ D\bigl(K_u^j(z,\cdot)\|K_u^{j+1}(v,\cdot)\bigr)\ge0.
+ \label{eq:entropy-increment}
+\end{equation}
+ 这里使用平稳性的步骤给出的是一个平均意义下的恒等式，并未断言任何两行相等。将增量求和相消可知，存在指标 $0\le j<R$ 使得
+\[
+ H_{j+1}-H_j\le\frac{(A_C+1)\log x}{R}
+ \le\frac{(A_C+1)\log x}{x}.
+\]
+
+为完整起见，指出 $\|a-b\|_{\mathrm{TV}}\le\sqrt{D(a\|b)}$ 可由下式
+\[
+ D(a\|b)\ge-2\log\sum_y\sqrt{a(y)b(y)}
+ \ge\sum_y(\sqrt{a(y)}-\sqrt{b(y)})^2
+\]
+ 结合 Cauchy--Schwarz 不等式得到。因此，由式~\eqref{eq:entropy-increment} 和 Jensen 不等式可得
+\[
+ \mathbb E_{\mu Q}
+ \bigl\|K_u^j(z,\cdot)-K_u^{j+1}(v,\cdot)\bigr\|_{\mathrm{TV}}
+ \le\sqrt{H_{j+1}-H_j}.
+\]
+ 为转到有序三角形分布上，在每个固定的邻域内置 $a_v=K_u^j(v,\cdot)$ 及 $b_v=K_u^{j+1}(v,\cdot)$。
+由三角不等式及 $Q_u=(I+P_u)/2$ 恰好得到
+\begin{align*}
+ \mathbb E_{\mu P}\|a_v-a_z\|_{\mathrm{TV}}
+ &\le\mathbb E_\mu\|a_v-b_v\|_{\mathrm{TV}}
+     +\mathbb E_{\mu P}\|a_z-b_v\|_{\mathrm{TV}}\\
+ &=2\mathbb E_{\mu Q}\|a_z-b_v\|_{\mathrm{TV}}.
+\end{align*}
+ 结合最后两个界即证得式~\eqref{eq:triangle-row-distance}，其中 $B_C=2\sqrt{A_C+1}$。
+\end{proof}

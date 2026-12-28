@@ -1,0 +1,422 @@
+\section{通过分裂顶点控制三角形}
+\label{sec:triangles}
+
+我们将反复降低各层图中的邻域权重，以此证明命题~\ref{prop:triangle-bound}。
+主要构造将顶点分裂成权重相同的多个副本，把与它关联的边分配给这些副本，并保留大部分三角形质量。有两条性质必须同时成立。
+对于典型的三角形，在每个角上相交的两条边必须接到该顶点的同一个副本上，同时每个副本的邻域权重必须小得多。
+邻域内的随机游走将给出兼具这两条性质的标号。
+这一论证改编自文献~\cite[第~3--5 节]{OpenAIIndependence} 中的三角形估计，
+同时保留了本文调整权重所需的半径界及每一部分内的参与数界。
+
+本节中，第 $b$ 层的图都有一个到 $H_b$ 的同态，且该同态在有向边上是单射。
+顶点继承其像的权重 $q$、价格、所属部分及低价、中价或高价的分类。因此，
+由推论~\ref{lem:local-cross-transfer} 可在每个这样的图上使用式~\eqref{eq:local-cross}，
+其中关于球和各部分的条件如该推论所述。删除顶点或边保持这些性质。分裂构造也将保持这些性质。
+
+\subsection{移除总质量较小的一批三角形}
+\label{subsec:triangle-preparation}
+
+记 $F_b$ 为第 $b$ 层当前的图，最初为 $H_b$，并置
+\[
+ T=\sum_b b\sum_{\{a,u,v\}\text{ 是 }F_b\text{ 的三角形}}q_aq_uq_v.
+\]
+ 因而最初 $T=T_0$。$F_b$ 的三角形投影成 $H_b$ 中具有三个不同顶点的三角形，故有一个中价顶点。每个阶段我们都将使用下述界
+\begin{equation}
+ \sum_b b\sum_{\substack{a\in V(F_b)\\a\text{ 为中价顶点}}}
+             q_a q\bigl(N_{F_b}(a)\bigr)\le 2M_x.
+ \label{eq:middle-edge-charge}
+\end{equation}
+ 事实上，对边 $au$ 而言，量 $bq_aq_u$ 至多为它的像边对 $M_x$ 的贡献，
+因为该像边上的系数 $\kappa$ 至少为一。原有的每个顶点恰好在一层属于中价顶点，该层上的一条有向边至多有一个原像。
+因而每条原边从每个端点算起至多计入一次。
+
+假设当前所有邻域的权重都至多为 $e^\ell$，其中 $32\le\ell\le\ell_0$。
+首先在每一层中删去所继承的价格满足 $x_i/b<\ell^{-4}$ 的顶点。为估计损失的三角形质量，
+在删除前固定一个中价顶点 $a$，记 $D=N_{F_b}(a)$，并记 $S$ 为 $D$ 中将被删去的顶点的集合。
+集合 $S\cup D=D$ 位于一个半径为一的球内，且在每一部分中至多有一个顶点。
+此外，$q(S),q(D)\le e^\ell$，
+并且 $\alpha_i,\beta_i\le\ell^{-4}$ 在 $S$ 上成立。
+在式~\eqref{eq:local-cross} 中取 $h=\ell$，得到
+\[
+ e_q(S,D)\le C_1\bigl(\ell^{-3}q(D)+e^{-3\ell}\bigr).
+\]
+ 事实上，$e_q(S,D)=O_r(q(D)/\ell^2)$。当 $q(D)>\ell^{-2}$ 时，
+指数项可由 $q(D)/\ell^2$ 吸收。当 $q(D)\le\ell^{-2}$ 时，
+改用 $e_q(S,D)\le q(D)^2$。被删去的三角形有一个中价顶点，它本身并未被删去，且在这个中价顶点的邻域内，
+该三角形有一条从 $S$ 到 $D$ 的边。因此，乘以 $bq_a$ 并求和，
+就能把 $T$ 的损失控制在 $O_r(M_x/\ell^2)$ 以内，
+这里用了式~\eqref{eq:middle-edge-charge}。
+
+经过这些删除后，所有层的边的总质量满足
+\begin{equation}
+ \sum_b b\sum_{uv\in E(F_b)}q_uq_v
+                  \le O(\log\ell)M_x.
+ \label{eq:dyadic-edge-mass}
+\end{equation}
+ 为说明这一点，用 $x_{\min}$ 记一条原边的两个端点价格中较小的一个。若该边在第 $b$ 层有原像，则
+\[
+ b\ell^{-4}\le x_{\min}<2b.
+\]
+ 第一个不等式来自删除规则，第二个不等式来自不存在两个端点同为高价的边。
+只有 $O(\log\ell)$ 个二幂可供 $b$ 选取。在每个这样的层上，该边至多有一个原像，
+其质量 $bq_uq_v$ 至多为原边对 $M_x$ 的贡献。
+
+接着，每当某条边的当前公共邻域的权重小于 $\ell^{-1}$ 时就删去该边，直至不存在这样的边。
+删去 $uv$ 使三角形质量损失至多 $bq_uq_v/\ell$。因此，
+由式~\eqref{eq:dyadic-edge-mass} 可知这一步的损失至多为 $O((\log\ell)M_x/\ell)$。
+完成上述删边操作后，还要删去所有孤立顶点。
+
+固定完成上述操作后的一个非空层图 $F=F_b$。以下两小节中的邻域都在 $F$ 中取。置
+\begin{equation}
+ \begin{aligned}
+ S_u&=q(N(u))\in[\ell^{-1},e^\ell],\\
+ c_{uv}&=q(N(u)\cap N(v))\ge\ell^{-1}
+                       &&(uv\in E(F)),\\
+ h_u&=\sum_{v\in N(u)}q_vc_{uv}\ge S_u/\ell.
+ \end{aligned}
+ \label{eq:prepared-level}
+\end{equation}
+ 之所以有 $S_u$ 的下界，是因为 $u$ 有邻点，且每条边的公共邻域权重至少为 $\ell^{-1}$。
+
+\begin{lemma}[层图的分裂]
+\label{lem:triangle-splitting}
+ 设 $32\le\ell\le\ell_0$，设 $F$ 为不含孤立顶点的非空有限图，且有一个到某个 $H_b$ 的同态，
+它在有向边上是单射。给该图的顶点赋以继承的权重、价格和所属部分，并假设式~\eqref{eq:prepared-level} 成立。
+存在一个图 $F'$，由分裂顶点并对 $F$ 的每条边至多保留一个副本而得，顶点权重不变，
+满足 $F'$ 的每个邻域的权重至多为 $e^{\sqrt\ell}$，且
+\begin{equation}
+ \sum_{\{a,u,v\}\text{ 是 }F'\text{ 的三角形}}q_aq_uq_v
+ \ge \left(1-C_2\frac{\log\ell}{\sqrt\ell}\right)
+       \sum_{\{a,u,v\}\text{ 是 }F\text{ 的三角形}}q_aq_uq_v,
+ \label{eq:split-retention}
+\end{equation}
+ 其中 $C_2$ 仅依赖于 $r$。投影 $F'\to F$ 是同态，且在有向边上是单射。
+\end{lemma}
+
+我们在以下两小节中证明该引理。在顶点 $u$ 处，我们将从 $N(u)$ 中为每个关联 $(u,v)$ 选取一个标号。
+标号相同的边使用 $u$ 的同一个副本。一个三角形要保留下来，每个角上的两个标号就必须相同。我们先构造一些概率分布，
+使相应的两个标号通常可以取成相同的。随后对反向转移概率施加一个条件，以此控制分裂所得各副本处的权重。
+
+\subsection{邻域内游走的熵界}
+\label{subsec:neighborhood-entropy}
+
+记 $t$ 为 $F$ 中不计次序的三角形质量。由式~\eqref{eq:prepared-level}，它为正。
+随机选取有序三角形 $(u,v,z)$，选取它的概率为 $q_uq_vq_z/(6t)$。
+其前两个顶点的联合分布及给定第一个顶点时第二个顶点的条件分布分别为
+\begin{equation}
+ \mu(u,v)=\frac{q_uq_vc_{uv}}{6t},\qquad
+ \pi_u(v)=\frac{q_vc_{uv}}{h_u}.
+ \label{eq:triangle-laws}
+\end{equation}
+ 特别地，$u$ 的边缘分布为 $q_uh_u/(6t)$，且 $\mu$ 关于其两个自变量对称。
+
+在 $N(u)$ 上定义转移核
+\begin{equation}
+ P_u(v,z)=\frac{\mathbf 1_{\{vz\in E(F)\}}q_z}{c_{uv}},\qquad
+ Q_u=\frac{I+P_u}{2},\qquad
+ K_u^{(j)}=P_uQ_u^j\quad(j\ge0).
+ \label{eq:neighborhood-kernels}
+\end{equation}
+ 所有分母均为正。核 $P_u$ 可逆，平稳分布为 $\pi_u$，因为
+\[
+ \pi_u(v)P_u(v,z)=\frac{q_vq_z\mathbf 1_{\{vz\in E(F)\}}}{h_u}
+\]
+ 关于 $v,z$ 对称。对 $Q_u$ 和 $K_u^{(j)}$ 也有同样的结论，因为它们都是 $P_u$ 的多项式。此外，
+将其写成 $K_u^{(j)}=Q_u^jP_u$，并利用 $c_{uv}\ge\ell^{-1}$，得到
+\begin{equation}
+ K_u^{(j)}(v,z)\le\ell q_z.
+ \label{eq:kernel-density-bound}
+\end{equation}
+
+即使 $N(u)$ 的总权重很小，其中的顶点数也可任意大。因此，我们相对于 $q$ 来度量熵。对于有限集上的概率行向量 $p$，
+设该集合具有正权重 $q$，置
+\[
+ \mathcal H_q(p)=\sum_{z:p(z)>0}p(z)\log\frac{q_z}{p(z)}.
+\]
+ 这个量可以为负。由 Jensen 不等式，其上界为 $\log q(\operatorname{supp}p)$。定义
+\begin{equation}
+ H_j=\EE_{(u,v)\sim\mu}
+            \mathcal H_q\bigl(K_u^{(j)}(v,\cdot)\bigr),
+ \qquad R=\lceil\ell\rceil.
+ \label{eq:walk-entropy}
+\end{equation}
+ 由密度界得 $H_j\ge-\log\ell$。我们将证明 $H_R$ 以 $O_r(\log\ell)$ 为上界，
+这个界远小于直接得到的界 $H_R\le\ell$。于是熵至多增加 $O_r(\log\ell)$，这里共经过 $R$ 步，
+因而有某一步的增量很小。这个增量将控制三角形一个角上两个标号分布之间的距离。
+
+\begin{lemma}
+\label{lem:walk-entropy-bound}
+ 在上述定义下，有
+\begin{equation}
+ H_0\ge-\log\ell,\qquad H_R\le O_r(\log\ell).
+ \label{eq:walk-entropy-bound}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+ 只需再证上界。固定 $v$。我们要构造一些集合，使它们包含从 $v$ 出发的游走的几乎全部质量，且这对 $u\in N(v)$ 的选取一致。令
+\[
+ \theta=\ell^{-6}e^{-\ell},\qquad D_0=N(v),\qquad
+ D_{j+1}=D_j\cup\{z:q(N(z)\cap D_j)\ge\theta\}
+                      \quad(0\le j<R).
+\]
+ 集合 $D_j$ 位于半径为 $j+1$、中心为 $v$ 的球中。对 $D_j$ 与新纳入的顶点之间的边作双重计数，得
+\[
+ \theta q(D_{j+1}\setminus D_j)\le e^\ell q(D_j).
+\]
+ 因此
+\begin{equation}
+ q(D_R)\le e^\ell(1+\ell^6e^{2\ell})^R\le e^{20\ell^2}.
+ \label{eq:walk-support-mass}
+\end{equation}
+ 最后一个不等式用到了 $6\log\ell\le\ell$ 和 $R\le2\ell$，二者在 $\ell\ge32$ 时成立。
+
+我们还需要式~\eqref{eq:local-cross} 中关于划分的各部分的条件。固定一部分 $D'$，
+对 $(D_{j+1}\setminus D_j)\cap D'$ 中的每个顶点，
+有至少为 $\theta$ 的邻点权重来自 $D_j$。$D_j$ 中的每个顶点在 $D'$ 内至多有一个邻点，所以
+\[
+ \theta\bigl|(D_{j+1}\setminus D_j)\cap D'\bigr|\le q(D_j).
+\]
+ 这样，加权的纳入阈值就控制了每一部分中的无权计数。初始集合 $N(v)$ 在 $D'$ 中至多有一个顶点。
+由式~\eqref{eq:walk-support-mass} 得
+\begin{equation}
+ |D_R\cap D'|\le1+R\theta^{-1}e^{20\ell^2}
+       \le e^{40\ell^2}\le P_0.
+ \label{eq:walk-support-parts}
+\end{equation}
+ 半径条件也成立，因为 $R+1\le R_0$。
+
+对每个 $u\in N(v)$，落在这些集合之外的质量满足
+\begin{equation}
+ K_u^{(j)}(v,N(u)\setminus D_j)\le j\ell^{-4}
+                          \qquad(0\le j\le R).
+ \label{eq:walk-leakage}
+\end{equation}
+ 当 $j=0$ 时，相应的行向量支撑于 $N(u)\cap N(v)$。在归纳步骤中，
+固定 $z\in N(u)\setminus D_{j+1}$。由于 $D_j\subseteq D_{j+1}$，
+到达 $z$ 且来自 $D_j$ 的质量经过 $Q_u$ 的非对角转移。
+由式~\eqref{eq:kernel-density-bound} 和非对角元的界 $Q_u(y,z)\le\ell q_z$，
+这部分质量至多为
+\[
+ \sum_{y\in N(z)\cap D_j}\ell q_y\,\ell q_z
+ \le \ell^2q_z\theta
+ =q_z\ell^{-4}e^{-\ell}.
+\]
+ 对这些 $z$ 求和所得的结果至多为 $\ell^{-4}$，因为 $q(N(u))\le
+e^\ell$。从 $D_j$ 外到达的质量至多为上一步落在集合外的质量，这就证明了式~\eqref{eq:walk-leakage}。
+
+虽然 $D_R$ 的总权重可能很大，但在与三角形分布有关的邻域中，大多数与它的交都很小。定义
+\[
+ J_v=\{u\in N(v):q(N(u)\cap D_R)>\ell^8\}.
+\]
+ 将式~\eqref{eq:local-cross} 用于 $N(v)$ 和 $D_R$，
+取 $h=20\ell^2$ 及 $\eta=2$。刚才已经验证了质量、半径和各部分的条件，
+此外还有 $h\le20\ell_0^2$。因为 $S_v\ge\ell^{-1}$，可吸收指数误差项，得到
+\[
+ \ell^8q(J_v)\le e_q(N(v),D_R)\le O_r(\ell^2S_v),
+ \qquad q(J_v)\le O_r(\ell^{-6}S_v).
+\]
+ 这里控制的是 $q$ 质量，而在给定 $v$ 的条件分布（见式~\eqref{eq:triangle-laws}）中，
+还要对 $u$ 乘以权重 $c_{uv}$。再次应用式~\eqref{eq:local-cross}，
+这次对 $J_v,N(v)$ 使用，取 $h=\ell$ 和 $\eta=2$，就恰好完成了这一转换
+\begin{equation}
+ \begin{aligned}
+ \PP_\mu(u\in J_v\mid v)
+ &=\frac{\sum_{u\in J_v}q_uc_{uv}}{h_v}
+   =\frac{e_q(J_v,N(v))}{h_v}\\
+ &\le O_r\!\left(
+       \frac{\ell q(J_v)+e^{-3\ell}}{S_v/\ell}\right)
+   \le O_r(\ell^{-4}).
+ \end{aligned}
+ \label{eq:exceptional-neighborhood-law}
+\end{equation}
+ 这里各集合都包含在 $N(v)$ 中，故半径取一、每一部分至多取一个顶点，就满足支撑条件。
+
+对 $u\notin J_v$，把行向量 $K_u^{(R)}(v,\cdot)$ 按是否落在 $D_R$ 中分成两部分。
+落在集合外的概率至多为 $R\ell^{-4}$，见式~\eqref{eq:walk-leakage}。
+内外两个可能的支撑集的权重分别至多为 $\ell^8$ 和 $e^\ell$。因此，这个混合分布的熵至多为
+\[
+ \log2+8\log\ell+(R\ell^{-4})\ell.
+\]
+ 事实上，按两个支撑集作条件分解时，还要加上二者的二元熵，其上界为 $\log2$，而条件熵分别以相应支撑集权重的对数为上界。
+空支撑集没有贡献。对 $u\in J_v$，使用上界 $\ell$。先对 $u$ 取给定 $v$ 时的条件平均，
+并应用式~\eqref{eq:exceptional-neighborhood-law}，再对 $v$ 取平均，
+就证明了 $H_R=O_r(\log\ell)$。
+\end{proof}
+
+\subsection{耦合标号与分裂图}
+\label{subsec:coupled-splitting}
+
+\begin{proof}[引理~\ref{lem:triangle-splitting} 的证明] 我们先由熵界导出三角形一个角上的两个标号分布的相近性。
+对同一有限集上的两个概率行向量 $p,a$，记
+\[
+ \KL(p\|a)=\sum_{z:p(z)>0}p(z)\log\frac{p(z)}{a(z)},\qquad
+ \TV(p,a)=\frac12\sum_z|p(z)-a(z)|,
+\]
+ 必要时取 $\KL(p\|a)=+\infty$。我们将使用
+\begin{equation}
+ \TV(p,a)\le\sqrt{\KL(p\|a)}.
+ \label{eq:entropy-total-variation}
+\end{equation}
+ 为完整起见，令 $\rho=\sum_z\sqrt{p(z)a(z)}$。
+由 Jensen 不等式得 $\KL(p\|a)\ge-2\log\rho\ge2(1-\rho)$，
+而由 Cauchy--Schwarz 不等式得 $\TV(p,a)^2\le1-\rho^2\le2(1-\rho)$。
+散度为无穷时结论显然成立。
+
+由于 $K_u^{(j+1)}=Q_uK_u^{(j)}$，
+它的第 $v$ 行是各行 $K_u^{(j)}(z,\cdot)$ 的混合，其中 $z\sim Q_u(v,\cdot)$。
+混合分布的熵减去组成它的各行的平均熵，等于这些行相对于该混合分布的散度的平均值。恒等式中的 $\log q_z$ 项相消。
+关于 $\mu$ 取平均，再利用 $\pi_u$ 是 $Q_u$ 的平稳分布，认出各组成行的平均熵就是 $H_j$，就得到
+\begin{equation}
+ H_{j+1}-H_j
+ =\EE_{\substack{(u,v)\sim\mu\\z\sim Q_u(v,\cdot)}}
+   \KL\bigl(K_u^{(j)}(z,\cdot)\,
+             \big\|\,K_u^{(j+1)}(v,\cdot)\bigr)\ge0.
+ \label{eq:entropy-increment}
+\end{equation}
+ 现在利用引理~\ref{lem:walk-entropy-bound}，并对 $R$ 步的增量求和相消，得到某个指标 $0\le j<R$，满足
+\[
+ H_{j+1}-H_j\le O_r((\log\ell)/\ell).
+\]
+ 固定这个指标，简记 $K_u=K_u^{(j)}$。在全变差距离的三角不等式中以行向量 $K_u^{(j+1)}(v,\cdot)$ 为中介，得
+\begin{equation}
+ \EE_{\substack{(u,v)\sim\mu\\z\sim P_u(v,\cdot)}}
+       \TV\bigl(K_u(v,\cdot),K_u(z,\cdot)\bigr)
+ \le2\sqrt{H_{j+1}-H_j}
+ \le O_r\!\left(\sqrt{\frac{\log\ell}{\ell}}\right).
+ \label{eq:corner-row-agreement}
+\end{equation}
+ 为核对因子二，注意这两个到中介的期望距离之和等于第 $z$ 行到中介的期望距离的两倍，
+后一项按 $Q_u=(I+P_u)/2$ 取期望。先应用式~\eqref{eq:entropy-total-variation}，
+再应用 Cauchy--Schwarz 不等式，最后应用式~\eqref{eq:entropy-increment}。
+式~\eqref{eq:corner-row-agreement} 左边的分布恰为有序三角形的分布，因为
+\[
+ \mu(u,v)P_u(v,z)=\frac{q_uq_vq_z}{6t}
+ \quad\text{当 $u,v,z$ 构成三角形时}.
+\]
+
+在每个 $u$ 处，借助同时耦合，给所有关联 $(u,v)$ 赋予标号 $Y_{u,v}\in N(u)$，
+使其边缘分布为 $K_u(v,\cdot)$。
+我们使用 Angel 和 Spinka~\cite[定理~2]{AngelSpinka} 的不一致概率界，
+以下有限集上的构造也给出了这里需要的证明。对有限集上由有限多个分布组成的任一族，取这些分布共用的一列相互独立的候选样本，
+每个样本包括一个均匀选取的标号以及一个与之独立、在 $[0,1]$ 上均匀分布的标记。对每个分布，
+接受首个标记不大于该分布赋予相应标号的概率的候选样本。被接受的标号服从指定分布，且每个分布几乎必然都会接受某个样本。
+给定全变差距离为 $d$ 的两个分布，至少有一方接受的首个样本以概率 $(1-d)/(1+d)$ 为双方共同接受，
+因为逐点取两者概率的最小值和最大值后分别求和，得到 $1-d$ 和 $1+d$。因此，
+它们的标号不同的概率至多为 $2d/(1+d)\le2d$。一列候选样本便可使这个界对每对分布同时成立。
+对 $K_u$ 的各行应用这个构造并利用式~\eqref{eq:corner-row-agreement}，
+得三角形一个角上的标号不一致的平均概率至多为 $O_r(\sqrt{(\log\ell)/\ell})$。对于不同的顶点，
+可以彼此独立地选取各自的耦合。
+
+标号的一致性控制三角形的保留。为控制邻域权重，对关联 $(u,v)$，设其标号为 $y=Y_{u,v}$，若下式成立就称该关联\emph{合格}
+\begin{equation}
+ K_u(y,v)\ge q_ve^{-\sqrt\ell}.
+ \label{eq:reverse-qualification}
+\end{equation}
+ 这里用的是反向转移，因为对以 $y$ 为指标的副本，若对其可能的邻点求 $K_u(y,v)$ 之和，
+就只涉及一个概率行向量的求和。还需说明这个合格条件很少淘汰关联。
+
+先选取 $(u,v)\sim\mu$，再选取 $y\sim K_u(v,\cdot)$。
+给定 $u$ 时，$(v,y)$ 的联合分布为 $\pi_u(v)K_u(v,y)$，由可逆性知它是对称的。特别地，
+反向的矩阵元几乎必然为正，交换 $v$ 与 $y$ 即得
+\begin{equation}
+ \EE\log\frac{q_v}{K_u(y,v)}
+  =\EE\log\frac{q_y}{K_u(v,y)}=H_j\le H_R.
+ \label{eq:reverse-entropy}
+\end{equation}
+ 这个随机对数至少为 $-\log\ell$，见式~\eqref{eq:kernel-density-bound}。
+加上 $\log\ell$，再对所得非负变量使用 Markov 不等式。
+于是由引理~\ref{lem:walk-entropy-bound} 得
+\begin{equation}
+ \PP\bigl((u,v)\text{ 不合格}\bigr)
+ \le\frac{H_j+\log\ell}{\sqrt\ell+\log\ell}
+ \le O_r\!\left(\frac{\log\ell}{\sqrt\ell}\right).
+ \label{eq:qualification-failure}
+\end{equation}
+
+对每个 $u$ 构造副本 $(u,y)$，以 $y\in N(u)$ 为指标，权重都为 $q_u$。
+若边 $uv$ 的两个关联均合格，就保留该边，并连接 $(u,Y_{u,v})$ 和 $(v,Y_{v,u})$。
+这定义了一个简单图，因为原来的每条边至多贡献一条边，且其端点投影到不同的顶点。$(u,y)$ 的邻点的总权重至多为
+\begin{equation}
+ \sum_{\substack{v\in N(u)\\
+                 Y_{u,v}=y,\ uv\text{ 保留}}}q_v
+ \le e^{\sqrt\ell}\sum_{v\in N(u)}K_u(y,v)
+ =e^{\sqrt\ell},
+ \label{eq:split-neighborhood-bound}
+\end{equation}
+ 这里用了式~\eqref{eq:reverse-qualification}。
+图~\ref{fig:vertex-splitting} 展示了角上的标号相同与否如何决定一个三角形能否保留下来。
+
+\input{figures/vertex-splitting.tex}
+
+若一个原有三角形的六个关联全部合格，且每个角上的两个标号都相同，则它以原来的质量保留下来。在有序三角形分布下，
+各关联的边缘分布均为 $\mu$，且各个角的分布就是式~\eqref{eq:corner-row-agreement} 中所用的分布。
+用并集界再按三角形权重取平均，可知损失的三角形质量所占比例的期望至多为
+\[
+ O_r\!\left(\frac{\log\ell}{\sqrt\ell}
+              +\sqrt{\frac{\log\ell}{\ell}}\right)
+       =O_r\!\left(\frac{\log\ell}{\sqrt\ell}\right).
+\]
+ 选取一个实现，使保留下来的比例至少达到所得的期望下界。到 $F$ 的投影是在有向边上为单射的同态，
+再与原来通往 $H_b$ 的映射复合后，仍有这一性质。所有顶点权重及继承的数据都保持不变。
+这样就证明了式~\eqref{eq:split-retention} 及本引理。
+\end{proof}
+
+\subsection{迭代及调整引理证明的最后一步}
+\label{subsec:triangle-iteration}
+
+\begin{proof}[命题~\ref{prop:triangle-bound} 的证明] 在所有层施行第~\ref{subsec:triangle-preparation} 小节的删除操作，
+再对每个非空层图应用引理~\ref{lem:triangle-splitting}。对空层图无须作任何构造。
+所得各图的邻域权重都至多为 $e^{\sqrt\ell}$，并且到各自原来的 $H_b$ 仍有一个在有向边上为单射的同态。
+将删除所致的加性损失与式~\eqref{eq:split-retention} 相结合得
+\begin{equation}
+ T_{\mathrm{new}}\ge
+ \left(1-C_2\frac{\log\ell}{\sqrt\ell}\right)T
+       -C_3\frac{\log\ell}{\ell}M_x,
+ \label{eq:triangle-iteration}
+\end{equation}
+ 其中各常数仅依赖于 $r$。若 $T$ 的系数为负，则仅由 $T_{\mathrm{new}}\ge0$ 便可得到该不等式。
+
+选取一个充分大的常数 $X\ge32$，使其仅依赖于 $r$。从 $\ell_0$ 出发，只要 $\ell>X$ 就施行上述归约，
+每次将 $\ell$ 替换为 $\sqrt\ell$。
+式~\eqref{eq:triangle-iteration} 中的两种损失都可求和，且对初值 $\ell_0$ 一致。
+为具体验证这一点，令 $p(s)=(\log s)/\sqrt s$。当 $s$ 充分大时该函数递减，并且
+\[
+ \frac{p(s^2)}{p(s)}=\frac2{\sqrt s}.
+\]
+ 按相反次序看，实施各次归约时的参数从大于 $X$ 的值起，依次平方。因此，
+增大 $X$ 可使各项 $C_2p(\ell)$ 之和至多为 $1/2$。
+各项 $C_3(\log\ell)/\ell$ 之和以仅依赖于 $r$ 的常数为上界。
+迭代式~\eqref{eq:triangle-iteration}，
+并对这些非负损失利用 $\prod_j(1-a_j)\ge1-\sum_ja_j$，得到
+\begin{equation}
+ T_{\mathrm{final}}\ge\frac12T_0-O_r(M_x).
+ \label{eq:iterated-triangle-retention}
+\end{equation}
+
+在最后阶段，每个邻域的权重都至多为 $e^X$。每个三角形仍有一个中价顶点。对中价顶点 $a$，
+与之关联的三角形质量计入因子 $b$ 后至多为 $bq_aq(N(a))^2/2$。
+故由式~\eqref{eq:middle-edge-charge} 得
+\[
+ T_{\mathrm{final}}
+ \le\frac{e^X}{2}
+      \sum_b b\sum_{\substack{a\in V(F_b)\\a\text{ 为中价顶点}}}
+                     q_aq(N(a))
+ \le e^XM_x.
+\]
+ 若 $\ell_0\le X$，无须作任何归约，这个估计也适用。
+结合式~\eqref{eq:iterated-triangle-retention}，便证明了 $T_0=O_r(M_x)$。
+\end{proof}
+
+\begin{proof}[引理~\ref{lem:adjustment} 证明的最后一步] 由命题~\ref{prop:triangle-bound}，
+三个顶点都是好顶点的三角形的贡献以 $O_r(M_x)$ 为上界。含坏顶点的三角形的贡献，
+由式~\eqref{eq:bad-triangles}，至多为 $O(\Lambda^2)\sum_iw_iy_i$。
+取 $B=B(r)$ 充分大，再提高 $\Lambda$ 的下阈值，得到
+\[
+ \sum_i x_it_i\le B\sum_i x_id_i+\Lambda^4\sum_iw_iy_i,
+\]
+ 这正是式~\eqref{eq:dual-target} 中的对偶不等式。
+现在由第~\ref{sec:adjustment} 节的分离论证就得到式~\eqref{eq:adjustment} 中操作和速率的有限族。
+各常数依次选取，先取乘子界 $A$ 和局部估计常数 $C_1$，再取归约中的常数及 $X$，
+最后取 $B$ 和 $\Lambda$ 的阈值。每次选取都仅依赖于 $r$，符合要求。
+\end{proof}
