@@ -2028,6 +2028,57 @@ class DeterministicRamanujan(unittest.TestCase):
                 self.check(a, b.replace(x, y))
 
 
+class BSDEquivariant(unittest.TestCase):
+    def test_equation_and_component(self):
+        from bsd_equivariant import event_rows
+        src = r"\part{Title}\begin{lemma}$\chi\ne1$\eqref{t}\end{lemma}\par\introProofTag"
+        good = src.replace("Title", "题名")
+        self.assertEqual(event_rows(src), event_rows(good))
+        for x, y in (("chi", "psi"), ("ne1", "ne0"), ("{t}", "{u}"), ("lemma", "remark"),
+                     ("part", "section"), ("introProofTag", "relax")):
+            self.assertNotEqual(event_rows(src), event_rows(good.replace(x, y)))
+
+    def test_companion_and_drawing(self):
+        from bsd_equivariant import figure_tokens, translate_markers
+        a = r"\begin{tikzpicture}" + "\n\n" + r"\node[right,black] {Curve};\end{tikzpicture}"
+        zh = translate_markers(a)
+        self.assertIn("曲线", zh)
+        self.assertNotEqual(figure_tokens(zh), figure_tokens(zh.replace("right", "left")))
+        self.assertEqual(translate_markers(r"\cite[Conjecture~1.1]{I}"), r"\cite[猜想~1.1]{I}")
+        with self.assertRaises(ValueError):
+            translate_markers(r"\cite[Theorem~\inBSD{theorem}{999.99}]{VII}")
+
+    def test_index_and_macro(self):
+        from bsd_equivariant import check_index, index_targets
+        src = (r"\newcommand{\ixpage}[1]{\hyperref[#1]{\pageref*{#1}}}"
+               r"\label{x}\label{y}\begin{multicols}{2}\ixhead{A}"
+               + r"\ixterm{Name}{\ixpage{x}}" * 292 + r"\ixsubterm{Pair}{\ixpair{x}{y}}" * 40
+               + r"\end{multicols}")
+        self.assertEqual(index_targets(src), {"x", "y"})
+        zh = src.replace("Name", "题名").replace("Pair", "一对")
+        check_index(src, zh)
+        for x, y in (("ixpair{x}{y}", "ixpair{y}{x}"), ("ixterm{", "ixsubterm{"),
+                     ("pageref*", "pageref")):
+            with self.assertRaises(ValueError):
+                check_index(src, zh.replace(x, y, 1))
+        for x in (zh.replace("ixpage{x}", "ixpage{z}", 1), zh.replace(r"\ixpair{x}{y}", "", 1)):
+            with self.assertRaises(ValueError):
+                index_targets(x)
+
+    def test_two_titles(self):
+        from bsd_equivariant import verify_titles
+        en = zh = "\\begin{thebibliography}{BSD}\n"
+        for i in range(231):
+            row = rf"\bibitem{{K{i}}} A, \emph{{Title}}, in \emph{{Value of $L$}}." + "\n"
+            en += row
+            zh += row + "译名《标题》。载于《$L$ 的值》。\n"
+        self.assertEqual(verify_titles(en, zh).count("译名《标题》。"), 231)
+        for old, new in (("载于《$L$ 的值》。", ""), ("$L$ 的值", "$M$ 的值"),
+                         ("标题", "Title"), ("K0", "K2"), ("A,", "B,")):
+            with self.assertRaises(ValueError):
+                verify_titles(en, zh.replace(old, new, 1))
+
+
 class BSDNumberFields(unittest.TestCase):
     def test_event_order(self):
         from bsd_number_fields import event_rows

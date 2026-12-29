@@ -139,10 +139,38 @@ def verify_local_december():
         require(r["exit_code"] == 0 and r["sorry_warnings"] == int(challenge), r["path"])
 
 
+def verify_local_0193():
+    """核对本地编译记录，未完成部分必须逐一列出。二进制产物不入库。"""
+    import re
+    batch = read(BASE / "batches" / "0193.json")
+    rec = read(BASE / "local-0193.json")
+    names = {item["path"]: item for item in batch["files"]}
+    require(rec["source"] == batch["commit"] and rec["batch"] == batch["batch"] == 193,
+            "0193 编译底本或批号")
+    require(rec["toolchain"] == batch["toolchain"] and rec["mathlib"] == batch["mathlib"]
+            and "4.34.1," in rec["lean"]
+            and "5045d0056413266e57c625dcd7c365b10e377c52" in rec["lean"], "0193 编译版本")
+    require(not rec["full_project_built"] and not rec["comparator_run"], "0193 本地编译范围")
+    done = {row["path"] for row in rec["modules"]}
+    require(len(names) == rec["total"] == 80 and done <= names.keys()
+            and len(done) == len(rec["modules"]) == rec["success"]
+            and rec["pending"] == sorted(names.keys() - done)
+            and len(rec["pending"]) == rec["unverified"], "0193 目标清单")
+    for row in rec["modules"]:
+        path = row["path"]
+        require(row["target"] and row["translated"] and row["code"] == 0
+                and row["sha256"] == names[path]["translated_sha256"]
+                and row["source"] == names[path]["blob"], path)
+        require(row["start"] <= row["end"] <= rec["through_utc"]
+                and 0 <= row["sorry"] <= row["warnings"]
+                and all(re.fullmatch("[a-f0-9]{64}", row[k]) for k in ("olean", "log_sha256")), path)
+
+
 if __name__ == "__main__":
     total = sum(verify_batch(p) for p in sorted((BASE / "batches").glob("*.json")))
     require(total > 0, "找不到批次")
     verify_editions()
     verify_local_december()
+    verify_local_0193()
     print(f"已与 {total} 份批次原件逐项比对。另核对 {len(ARCHIVES)} 次换版的原件与译注、"
           "12 月 25 日新增的 22 个入口及声明文件、5 个代数模块，不包含 Lean 编译。")
