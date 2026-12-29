@@ -6687,6 +6687,13 @@ def compare(original, translated, *, pending=()):
             pa, a = a.split(MARKER)
             pb, b = b.split(MARKER)
             artin_v1 = ah == "f4d02dab3453c2117a96893d53a7611135639bfeb517d52cd08cc77df62c273f"
+            bsd_number_fields_v1 = ah == "a662cbbd56ad64324d16bd596c1aefd145dbedad208b189cec1fde0b36736ee4"
+            if bsd_number_fields_v1:
+                from bsd_number_fields import prepare
+                try:
+                    pa, a, pb, b = prepare(pa, a, pb, b)
+                except ValueError as exc:
+                    errors.append([name, str(exc)])
             if artin_v1:
                 from artin_interpolation import prepare
                 try:
@@ -6779,7 +6786,7 @@ def compare(original, translated, *, pending=()):
                 errors.append([name, "author, math macros, theorem or equation numbering"])
             if not HAN.search(manuscript_title(pb)) or not (
                     re.search(r"\\date\{[^}]+\}", pb) or
-                    (artin_v1 and r"\date{}" in pa and r"\date{}" in pb)):
+                    ((artin_v1 or bsd_number_fields_v1) and r"\date{}" in pa and r"\date{}" in pb)):
                 errors.append([name, "Chinese title or date absent"])
         if name == entry and "\n\n" not in a.strip():
             # Make typesetting-only blanks around title / abstract / table of contents
