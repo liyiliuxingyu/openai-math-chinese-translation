@@ -2028,6 +2028,38 @@ class DeterministicRamanujan(unittest.TestCase):
                 self.check(a, b.replace(x, y))
 
 
+class BSDNumberFields(unittest.TestCase):
+    def test_event_order(self):
+        from bsd_number_fields import event_rows
+        en = r"At $v$, \Cref{thm:bsd} gives $\#\Sha(A/K)$.\footnote{See \cite{BSDI}.}"
+        zh = r"在 $v$ 处，\Cref{thm:bsd}给出 $\#\Sha(A/K)$。\footnote{见\cite{BSDI}。}"
+        self.assertEqual(event_rows(en), event_rows(zh))
+        for x, y in ((r"\#", ""), ("thm:bsd", "th:rg"), ("footnote", "emph"), ("BSDI", "BSDII")):
+            self.assertNotEqual(event_rows(en), event_rows(zh.replace(x, y)))
+        self.assertNotEqual(event_rows(r"\Crefrange{a}{b}"), event_rows(r"\Crefrange{b}{a}"))
+
+    def test_cover_and_multiplicity(self):
+        from bsd_number_fields import event_rows
+        x = r"\stepcounter{equation}\begin{equation}\prod_v f(v)\end{equation}"
+        for a, b in (("stepcounter", "refstepcounter"), ("prod", "sum"), ("{equation}", "{theorem}")):
+            self.assertNotEqual(event_rows(x), event_rows(x.replace(a, b, 1)))
+
+    def test_two_panel_drawing(self):
+        from bsd_number_fields import figure_tokens
+        pair = "\\begin{tikzpicture}\n\\draw (0,0)--(1,0);\n\n\\node at (7,3) {图};\n\\end{tikzpicture}"
+        self.assertNotEqual(figure_tokens(pair), figure_tokens(pair.replace("7,3", "7,4")))
+        self.assertNotEqual(figure_tokens(pair), figure_tokens(pair.replace("图", "轴")))
+
+    def test_chinese_conditions(self):
+        from bsd_number_fields import translate_markers
+        self.assertEqual(translate_markers(r"\text{for rows of the first group}"),
+                         r"\text{对第一组中的行}")
+        self.assertEqual(translate_markers(r"\cite[Theorem~\inArtin{thm}{1.1}]{ArtinI}"),
+                         r"\cite[定理~\inArtin{thm}{1.1}]{ArtinI}")
+        with self.assertRaises(ValueError):
+            translate_markers(r"\cite[Theorem~\inArtin{thm}{1.8}]{ArtinI}")
+
+
 class ArtinInterpolation(unittest.TestCase):
     def test_order(self):
         from artin_interpolation import event_rows
