@@ -659,7 +659,19 @@ def figure_tokens(src):
     return [tuple(re.findall(r"\\[A-Za-z]+|\\.|[^\s]", x)) for x in drawings]
 
 
+def statement_aliases(header):
+    """TeX Live 2025 needs the original local alias for every shared counter."""
+    calls = re.findall(r"\\forcsvlist\{\\reservehead\}\{([^{}]*)\}", header)
+    kinds = ["theorem", "lemma", "proposition", "corollary", "definition", "example", "remark"]
+    hook = r"\AtBeginEnvironment{#1}{\crefalias{theorem}{#1}}"
+    if (header.count(hook) != 1 or len(calls) != 1 or
+            sorted(calls[0].split(",")) != sorted(kinds)):
+        raise ValueError("0764 shared statement reference types changed")
+
+
 def prepare(pa, a, pb, b):
+    statement_aliases(pa)
+    statement_aliases(pb)
     for en, zh in COMPANIONS.items():
         if pa.count(en) != 1 or pb.count(zh) != 1:
             raise ValueError("Companion URL or named destination rule changed")
@@ -675,12 +687,12 @@ def prepare(pa, a, pb, b):
             raise ValueError("0764 Sha declaration changed")
     for declaration in (
             r"\newcommand{\zhrefname}[2]{\crefname{#1}{#2}{#2}\Crefname{#1}{#2}{#2}}",
-            "\\newcommand{\\reservehead}[1]{\n  \\BeforeBeginEnvironment{#1}{\\Needspace{3.5\\baselineskip}}}"):
+            "\\newcommand{\\reservehead}[1]{\n  \\AtBeginEnvironment{#1}{\\crefalias{theorem}{#1}}\n  \\BeforeBeginEnvironment{#1}{\\Needspace{3.5\\baselineskip}}}"):
         if pb.count(declaration) != 1:
             raise ValueError("0764 Chinese reference / page layout macro changed")
         pb = pb.replace(declaration, "")
     # amsart defers theorem link creation to the printed head. In ctexart
-    # cleveref gives each theorem-like environment its own destination type.
+    # each environment uses its own alias for the shared theorem counter.
     hook = r"\newcommand{\statementcounter}{theorem}"
     if pa.count(hook) != 1 or r"\newcommand{\statementcounter}" in pb:
         raise ValueError("0764 statement counter changed")

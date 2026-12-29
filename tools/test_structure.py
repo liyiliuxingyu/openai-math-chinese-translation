@@ -4,6 +4,38 @@ from structure import features, doubled_comparison, manuscript_title, paragraphs
 
 
 class RecoveryChecks(unittest.TestCase):
+    def test_equivariant_statement_aliases(self):
+        from bsd_equivariant import statement_aliases
+        src = (r"\AtBeginEnvironment{#1}{\crefalias{theorem}{#1}}"
+               r"\forcsvlist{\reservehead}{theorem,proposition,corollary,lemma,definition,example,remark}")
+        statement_aliases(src)
+        for bad in (src.replace("}{#1}}", "}{theorem}}"), src.replace("lemma,", ""),
+                    src.replace("lemma,", "lemma,lemma,"), src.split(r"\forcsvlist")[0], src + src):
+            with self.assertRaises(ValueError):
+                statement_aliases(bad)
+
+    def test_aux_number_change(self):
+        from check import compare_indexes
+        spec = dict(numbered_labels=1, bibcite_count=0)
+        a = ({"thm:a@cref": "[theorem][4][]4"}, {})
+        b = ({"thm:a@cref": "[theorem][5][]5"}, {})
+        compare_indexes(764, a, a, spec)
+        with self.assertRaisesRegex(ValueError, r"第 764 篇.*thm:a@cref.*4.*5"):
+            compare_indexes(764, a, b, spec)
+
+    def test_aux_missing_citation(self):
+        from check import compare_indexes
+        spec = dict(numbered_labels=0, bibcite_count=1)
+        with self.assertRaisesRegex(ValueError, r"引文.*差异 2.*'I' 英 'Ar'，中 None.*'II' 英 None，中 'S1'"):
+            compare_indexes(764, ({}, {"I": "Ar"}), ({}, {"II": "S1"}), spec)
+
+    def test_aux_matching_counts_still_require_record(self):
+        from check import compare_indexes
+        spec = dict(numbered_labels=1, bibcite_count=2)
+        a = ({"x": "1"}, {"I": "Ar"})
+        with self.assertRaisesRegex(ValueError, "引文 英 1，中 1，记录 2，差异 0"):
+            compare_indexes(764, a, a, spec)
+
     def test_tensor_price_labels(self):
         from structure import tensor_labels
         en = (r"\text{for all $r$ and all }\hbox{on each pair }"
