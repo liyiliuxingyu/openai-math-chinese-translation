@@ -23,6 +23,20 @@ def merge_indexes(*parts):
     return result
 
 
+def compare_indexes(index, original, translation, review):
+    """Keep both equality checks strict and identify divergent aux records in CI."""
+    expected = (review["numbered_labels"], review["bibcite_count"])
+    if original == translation and tuple(map(len, original)) == expected:
+        return
+    details = []
+    for name, a, b, count in zip(("标签", "引文"), original, translation, expected):
+        keys = sorted(k for k in a.keys() | b.keys() if a.get(k) != b.get(k))
+        details.append(f"{name} 英 {len(a)}，中 {len(b)}，记录 {count}，差异 {len(keys)}")
+        for key in keys[:15]:
+            details.append(f"{key!r:.120} 英 {a.get(key)!r:.120}，中 {b.get(key)!r:.120}")
+    raise ValueError(f"第 {index} 篇标签、编号或文献引用变化，" + " / ".join(details))
+
+
 def build(source, engine, entry, target):
     shutil.copytree(source, target)
     # 0240. Rebuild both manuscripts first. pdfpages does not propagate
@@ -160,8 +174,7 @@ def check_draft(plan):
         if n >= 135:
             from cmex import repair
             repair(tmp/"test/main.pdf",tmp/"copyable.pdf")
-        if a != b or (len(a[0]),len(a[1])) != (spec["numbered_labels"],spec["bibcite_count"]):
-            raise ValueError("在译稿标签、编号或引文变化")
+        compare_indexes(n, a, b, spec)
         print(f"在译 {n}，{len(spec['pending'])} 个未译模块仅以英文原文试编，不计入全文。")
 
 def compare_printed_source(original, rebuilt, translation, *, numbered=0):
@@ -233,8 +246,7 @@ def check(row):
         if row["index"] >= 135:
             from cmex import repair
             repair(zh_out/"main.pdf",base/"copyable.pdf")
-        if a != b or (len(a[0]), len(a[1])) != (review['numbered_labels'], review['bibcite_count']):
-            raise ValueError('标签、编号或文献引用变化')
+        compare_indexes(row["index"], a, b, review)
         print(row['index'], structural['counts'], 'aux OK')
 def check_manuscripts(rows, jobs):
     """Use a separate process and temporary TeX tree per paper, never share MuPDF threads."""
