@@ -45,6 +45,27 @@ Lean 常规检查覆盖已登记副本去除注释后的摘要，第 0011 批起
 不同提交分别执行检查。下载依赖时 apt 设置连接超时并重试，安装 TeX 的步骤限时 22 分钟。默认源更新超过 90 秒、预下载超过 240 秒或任一命令失败时，用 [tex_mirror.py](tools/tex_mirror.py) 复制系统的 list 和 deb822 软件源配置，在临时副本中将 Azure 地址及运行器默认镜像列表地址换为 Ubuntu 主站，保留原签名检查后重试。只在下载阶段切换镜像。若下载异常，可在 Actions 中重跑失败作业。主分支推送通过常规检查后，发布任务串行核对当前 main，仅为仍是分支最新版本的提交创建独立标签及 Release。被后续提交取代的版本保留通过检查的构件，跳过发布。仅该任务需要写权限。发布包包含合订本、该次重建的检查记录、续作 ZIP 和摘要。ZIP 略去可再生缓存、历史合订本和会话存档。按 SOURCE_COMMIT.txt 的提交从公开仓库补取 openai_math/output 中的第 112 篇合订本即可重建，基线 SHA-256 见 progress.json。旧原件及历史工程可从同一提交恢复。不要以本地重建摘要覆盖旧发布记录。
 
 
+### 逐文件核对续作包
+
+打包时读取当前提交的文件树并核对 ZIP 内每个文件的 Git 对象，包括 Lean 注释副本、工具和工作流。另核对来源标记、ZIP 的 CRC 和论文清单中的 SHA-256。已下载发行版可在持有对应提交的中文仓库根目录运行以下命令，提交号取自该发行标签指向的提交。未提交的改动不会改写用于比对的文件树。
+
+~~~sh
+python tools/resumepack.py resume-758.zip --compare-git b8c4473543238015755035603e623e3de2e914f7
+~~~
+
+2026 年 12 月 30 日下载了以下四个公开发行包，核对标签、资产摘要、包内提交号和全部文件。表中的 Git 文件数不含生成的 SOURCE_COMMIT.txt，论文清单是其中按 SHA-256 再次核对的子集。
+
+| 第几篇追加后 | Git 文件数 | 论文清单文件数 | 续作 ZIP 的 SHA-256 |
+| --- | ---: | ---: | --- |
+| [763](https://github.com/liyiliuxingyu/openai-math-chinese-translation/releases/tag/zh-763-5a08d9bf2f90) | 23,166 | 7,570 | `a2c2026630bdab33e294ec21d34d4fc965b2bba104da6d1ea497119d18214172` |
+| [764](https://github.com/liyiliuxingyu/openai-math-chinese-translation/releases/tag/zh-764-fa3c4f125c0d) | 23,345 | 7,585 | `a49f95e9ad26c6bc538dcbb3c5d96b32084ea929715da5c6b06be8aa6a05926f` |
+| [761](https://github.com/liyiliuxingyu/openai-math-chinese-translation/releases/tag/zh-761-63b9fe58c7be) | 23,524 | 7,600 | `6385c48cbecea1f6bc101ac786046e556f1b694a70358f8d73f7d6fbbbb87cb8` |
+| [758](https://github.com/liyiliuxingyu/openai-math-chinese-translation/releases/tag/zh-758-b8c447354323) | 23,704 | 7,615 | `02e3d792940d5d1f6bced2de479c59a88f7cf1e9add54b39f442dd2ea16603d8` |
+
+### 数学符号的复制与检索
+
+XeLaTeX 输出有时缺少数学扩展字体的 ToUnicode 表。运行 `python tools/cmex.py 输入.pdf 输出.pdf` 可在独立副本中补表。工具会检查 CMEX10 的内置编码或 Latin Modern 数学扩展字体子集的实际字形名、编号和字宽，保留已有映射，并逐页核对图像、链接和书签。字形对应关系用 TeX Live 的 lm-mathex.enc 和 glyphtounicode-cmex.tex 复核。组合符号按字体的组成字形映射，完整公式请以随附的 LaTeX 为准。已发布的 PDF 按原摘要保留。
+
 ### 第 758 篇的交叉引用类型
 
 英文原稿有六种环境与 theorem 共用计数器。在 GitHub 的 Ubuntu 构建中，cleveref 曾将其中 421 条辅助标签都记成 theorem。例子是定义 15.7、引理 15.15 和命题 20.4，编号相同但类型丢失。可对照[原文](paper_updates/original/0758/paper.pdf)第 128、138、176 页。
