@@ -93,3 +93,14 @@ python3 -I -B tools/certificate182.py --run /tmp/new-certificate-182
 `certificate-236` 在提交、PR 和手动运行时都核对中英文参数组、系数表及原版验证程序散列。变更第 236 篇原稿、译稿、核验目录或手动触发工作流时，还在独立 Python 环境中重跑 C++ 与 Python 的六个有限算术程序，逐步核查退出码、成功标记及重构的 17 组参数。发布依赖此作业通过。仅通过输入核对不算重新执行了算术程序。参见[复算入口](paper_updates/qa/0236/supplement.md)及[验证范围](paper_updates/qa/0236/notes.md)。
 
 [Lean 编译汇总](openai_math/lean_zh/compilation.py)只汇总有成功作业记录且路径及译文 SHA-256 相符的文件。入库周检时，在固定提交上核对命令行目标、工具链、依赖、上游提交和译文对象。另按日志中明确出现的 Built 条目核对编译的依赖模块，旧版摘要只归入历史。汇总脚本和去注释比较均不代替编译。
+
+### GitHub Actions 依赖
+
+工作流按完整提交号固定四项依赖。升级时，核对发行标签指向的提交、该提交中 `action.yml` 的运行时和输入参数，同步更新下表与工作流中的版本注释。下表所列版本使用 Node.js 24。运行 `python tools/check_workflow.py` 可离线核对提交号、版本注释和发行链接的一致性。该检查不访问网络。上传的 `verified-books` 只供同一次主分支构建的发行作业使用，下载后仍须逐项核对 SHA-256。
+
+| 操作及官方发行说明 | 固定提交 |
+| --- | --- |
+| [actions/checkout v7.0.1](https://github.com/actions/checkout/releases/tag/v7.0.1) | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
+| [actions/download-artifact v8.0.2](https://github.com/actions/download-artifact/releases/tag/v8.0.2) | `9000827ccba6bdab643e8b6fd33ac0654aef8333` |
+| [actions/upload-artifact v7.0.2](https://github.com/actions/upload-artifact/releases/tag/v7.0.2) | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` |
+| [actions/setup-python v7.1.0](https://github.com/actions/setup-python/releases/tag/v7.1.0) | `6d4fd22b20465ccc0f7354476588e8df7c9ca0e0` |

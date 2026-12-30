@@ -25,7 +25,7 @@ jobs:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: |
@@ -34,7 +34,7 @@ jobs:
       - run: python3 tools/upstream.py
         env:
           GH_TOKEN: ${{ github.token }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: upstream
@@ -45,7 +45,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
           persist-credentials: false
@@ -69,7 +69,7 @@ jobs:
             sudo apt-get -o Acquire::Retries=3 install -y g++ libboost-dev
           fi
           python3 -I -B tools/certificate182.py --run "$RUNNER_TEMP/certificate-182"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && steps.select.outputs.compute == 'true'
         with:
           name: certificate-182
@@ -82,7 +82,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
           persist-credentials: false
@@ -113,7 +113,7 @@ jobs:
           python3 -B verification/certificate/verify_manuscript_bounds.py\
             --work-dir "$out" 2>&1 | tee "$RUNNER_TEMP/215-bounds.log"
           sha256sum "$out/driver-provenance.json" "$out/local-check/verification-summary.json" "$out/manuscript-bounds.json"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && steps.select.outputs.compute == 'true'
         with:
           name: certificate-215
@@ -128,7 +128,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 2
@@ -145,7 +145,7 @@ jobs:
              ! git diff --quiet HEAD^ HEAD -- paper_updates/original/0236 paper_updates/translated/0236 paper_updates/qa/0236; then
             echo 'compute=true' >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         if: steps.select.outputs.compute == 'true'
         with:
           python-version: '3.12'
@@ -163,7 +163,7 @@ jobs:
           tail -n 1 "$RUNNER_TEMP/236.log" | grep '^PASS: results in '
           "$py" -X utf8 -I -B ../../qa/0236/recheck.py "$out"
           echo '第 236 篇六个有限算术程序和剖面表重构通过。未独立验证解析证明。' >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && steps.select.outputs.compute == 'true'
         with:
           name: certificate-236
@@ -177,10 +177,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 100
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - name: Install TeX and PDF tools
@@ -200,6 +200,7 @@ jobs:
           sudo apt-get "${opts[@]}" install -y --no-install-recommends "${packages[@]}"
           python -m pip install PyMuPDF==1.26.6
       - run: python paper_updates/test_binding.py
+      - run: python -B tools/check_workflow.py
       - run: python tools/test_structure.py
       - run: python tools/test_upstream.py
       - run: python tools/test_tex_mirror.py
@@ -447,6 +448,10 @@ jobs:
         run: python -X utf8 -I -B paper_updates/qa/0757/recheck.py
       - name: Check the grid, moment determinants, CM signs and Rosati identities for 763
         run: python -X utf8 -I -B paper_updates/qa/0763/recheck.py
+      - name: Check prime tables, Kummer duplication and period bounds for 764
+        run: python -X utf8 -I -B paper_updates/qa/0764/recheck.py
+      - name: Check elliptic-curve calculations, intervals and quadratic twists for 761
+        run: python -X utf8 -I -B paper_updates/qa/0761/recheck.py
       - name: Enumerate the eight-vertex graph in both versions of paper 224
         working-directory: paper_updates
         run: python -I -B qa/0224/recheck.py original/0224/build/sections/10-examples.tex translated/0224/sections/10-examples.tex
@@ -460,7 +465,7 @@ jobs:
           cp paper_updates/runtime/OpenAI-math-001-*-zh.{pdf,json} runtime/release/
           python tools/package.py
           (cd runtime/release && sha256sum -c SHA256SUMS)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: verified-books
           path: runtime/release/
@@ -472,7 +477,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 210
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: openai_math/lean_zh
@@ -485,7 +490,7 @@ jobs:
           python3 entries.py
           python3 compilation.py
           python3 inventory.py --next 5
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: leanprover-community/mathlib4
           ref: d13f23b723b8a846827a245b89c10fc7d3f11612
@@ -2865,6 +2870,12 @@ jobs:
             "$hilbert/External/SectionDimensions.lean"
             "$hilbert/External/AcyclicEuler.lean"
             "$hilbert/CompactExternalAcyclicEuler.lean"
+            "OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/ActionData.lean"
+            "OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/Affine/CoordinateSectionMap.lean"
+            "OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/Affine/IsoSpecSections.lean"
+            "OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/Affine/OpenDiagram.lean"
+            "OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/Affine/QuotientSpecialFiber.lean"
+            "OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/Affine/ScalarExtensionMap.lean"
           )
           inputs=(Mathlib/Util/AliasIn.lean)
           for file in "${targets[@]}"; do
@@ -2898,11 +2909,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 345
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: openai_math/lean_zh
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: openai/math
           ref: 0364b3e06d1c3b91010358658966a9ae79491f15
@@ -2935,7 +2946,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: verified-books
           path: release
