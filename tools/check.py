@@ -27,6 +27,8 @@ RR_SOURCE = "4451ae992822dce548aab3df5862002a4883bafec0f4478838a4e368aac8f36f"
 # Sorted label and citation maps of the untouched 0758 source on TeX Live 2026.
 # Page numbers and translated titles are outside the maps returned by indexes().
 RR_INDEXES = "c753bffd2b970a26c3737a93a3fcef10ebdb5f89374e9d6ef3d6edaed62e30af"
+GALOIS_INDEXES = "561ff209c0c44d4d1e7643ba5c52088497163ead6b972730bcda4d4f59b88b86"
+SOURCE_INDEXES = {758: RR_INDEXES, 759: GALOIS_INDEXES}
 
 
 def rr_scratch_tex(source):
@@ -48,10 +50,10 @@ def compare_indexes(index, original, translation, review):
     """Keep both equality checks strict and identify divergent aux records in CI."""
     expected = (review["numbered_labels"], review["bibcite_count"])
     if original == translation and tuple(map(len, original)) == expected:
-        if index == 758:
+        if index in SOURCE_INDEXES:
             encoded = json.dumps(original, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
-            if hashlib.sha256(encoded.encode()).hexdigest() != RR_INDEXES:
-                raise ValueError("第 758 篇英中编译结果均与原版的标签和文献记录不符")
+            if hashlib.sha256(encoded.encode()).hexdigest() != SOURCE_INDEXES[index]:
+                raise ValueError(f"第 {index} 篇英中编译结果均与原版的标签和文献记录不符")
         return
     details = []
     for name, a, b, count in zip(("标签", "引文"), original, translation, expected):
@@ -172,6 +174,42 @@ def build(source, engine, entry, target):
     if issues:
         raise ValueError(issues)
     return merge_indexes(indexes(target/(entry+'.aux')), *components)
+def prefix_continuation(en_text, zh_text, spec):
+    """Join an explicitly unfinished single-file translation to its original tail."""
+    from structure import MATH, tokens
+    if (spec["pending"] != ["main.tex"] or
+            hashlib.sha256(zh_text.encode()).hexdigest() != spec["prefix_sha256"]):
+        raise ValueError("在译源文件与断点摘要不一致")
+    lines = en_text.splitlines(keepends=True)
+    through, resume = spec["through_line"], spec["next_line"]
+    if not (0 < through < resume <= len(lines) and lines[through-1].strip()
+            and lines[resume-1].strip() and not "".join(lines[through:resume-1]).strip()):
+        raise ValueError("续译位置有缺行或重叠")
+    mark = "% END OF TRANSLATED PREFIX\n\\end{document}\n"
+    if not zh_text.endswith(mark) or zh_text.count(r"\end{document}") != 1:
+        raise ValueError("在译边界标记异常")
+    head = zh_text[:-len(mark)]
+    a, b = "".join(lines[:through]), head
+    a, b = a[a.index(r"\begin{abstract}"):], b[b.index(r"\begin{abstract}"):]
+    if spec["index"] == 759:
+        from synthetic_galois import PREDICATES
+        for old, new in PREDICATES.items():
+            a = a.replace(old, new)
+    events = re.compile(
+        r"\\(?:begin|end|label|(?:[cC]|eq|page)?ref)\{[^}]+\}|"
+        r"\\(?:section|part|subsection|subsubsection|paragraph|item|footnote|caption|appendix)\b"
+    )
+    cites = re.compile(r"\\cite(?:\[[^\]]*\])?\{([^}]+)\}")
+    for pattern in events, cites:
+        if pattern.findall(a) != pattern.findall(b):
+            raise ValueError("在译部分的结构、引用或标签顺序有变化")
+    left, right = ([tokens(x.group()) for x in MATH.finditer(t)] for t in (a, b))
+    if not left or left != right or len(left) != spec["math_count"]:
+        raise ValueError("在译部分的公式数量、次序或符号有变化")
+    print(f"在译部分至原稿第 {through} 行，共 {len(left)} 个数学片段，未计作成稿。")
+    return head + "\n" + "".join(lines[resume-1:])
+
+
 def check_draft(plan):
     """Check a partial manuscript, never package the mixed test output."""
     from structure import compare
@@ -189,23 +227,32 @@ def check_draft(plan):
             raise ValueError(f"原稿对象不符 {path}")
     if (en/'source/main.tex').is_file():
         en = en/'source'
-    report = compare(en, zh, pending=spec["pending"])
-    if not report["ok"] or report != json.loads(read(ROOT/spec["report"])):
-        raise ValueError(f"在译部分结构不一致 {report['errors'][:10]}")
+    prefix = spec.get("kind") == "prefix"
+    if prefix:
+        if plan["next_line"] != spec["next_line"]:
+            raise ValueError("在译原稿起点与主进度不符")
+        trial = prefix_continuation(read(en/"main.tex"), read(zh/"main.tex"), spec)
+    else:
+        report = compare(en, zh, pending=spec["pending"])
+        if not report["ok"] or report != json.loads(read(ROOT/spec["report"])):
+            raise ValueError(f"在译部分结构不一致 {report['errors'][:10]}")
     with TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         mixed = tmp/"inputs"
         shutil.copytree(zh, mixed)
-        for file in spec["pending"]:
-            (mixed/file).parent.mkdir(parents=True,exist_ok=True)
-            shutil.copyfile(en/file,mixed/file)
+        if prefix:
+            (mixed/"main.tex").write_bytes(trial.encode())
+        else:
+            for file in spec["pending"]:
+                (mixed/file).parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(en/file,mixed/file)
         a = build(en, "pdflatex", "paper" if (en/"paper.tex").is_file() else "main", tmp/"en")
         b = build(mixed, "xelatex", "main", tmp/"test")
         if n >= 135:
             from cmex import repair
             repair(tmp/"test/main.pdf",tmp/"copyable.pdf")
         compare_indexes(n, a, b, spec)
-        print(f"在译 {n}，{len(spec['pending'])} 个未译模块仅以英文原文试编，不计入全文。")
+        print(f"在译 {n}，尚未翻译的部分仅在临时目录中使用英文原文试编，不计入全文。")
 
 def compare_printed_source(original, rebuilt, translation, *, numbered=0):
     """Check releases with title-linked citations against the actual upstream PDF."""

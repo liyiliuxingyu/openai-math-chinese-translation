@@ -1,0 +1,38 @@
+"""Regression tests for the one-file, unfinished manuscript path."""
+import hashlib
+import unittest
+from check import prefix_continuation
+
+
+class PrefixTests(unittest.TestCase):
+    def setUp(self):
+        self.original = ("\\begin{abstract}\n$x+1$\\end{abstract}\n\n"
+                         "\\section{Next}\\label{s}\n")
+        self.prefix = ("\\begin{abstract}\n中文 $x+1$\\end{abstract}\n"
+                       "% END OF TRANSLATED PREFIX\n\\end{document}\n")
+        self.spec = dict(index=759, pending=["main.tex"], through_line=2, next_line=4,
+                         math_count=1, prefix_sha256=hashlib.sha256(self.prefix.encode()).hexdigest())
+
+    def test_tail_attached_once(self):
+        trial = prefix_continuation(self.original, self.prefix, self.spec)
+        self.assertEqual(trial, self.prefix.split("% END")[0] + "\n" + self.original.splitlines(True)[-1])
+
+    def test_untranslated_lines_cannot_disappear(self):
+        with self.assertRaisesRegex(ValueError, "缺行"):
+            prefix_continuation(self.original.replace("\n\n", "\nOne more line\n"),
+                                self.prefix, self.spec)
+        with self.assertRaisesRegex(ValueError, "缺行"):
+            prefix_continuation(self.original, self.prefix, dict(self.spec, next_line=2))
+
+    def test_changed_math_or_labels_with_current_digest(self):
+        for modified in (self.prefix.replace("+1", "-1"),
+                         self.prefix.replace("中文", r"中文\label{changed}"),
+                         self.prefix.replace("中文", r"中文\cite{other}"),
+                         self.prefix.replace("END OF", "END")):
+            with self.subTest(modified=modified), self.assertRaises(ValueError):
+                prefix_continuation(self.original, modified, dict(self.spec,
+                                    prefix_sha256=hashlib.sha256(modified.encode()).hexdigest()))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -204,8 +204,9 @@
 | [0193](batches/0193.json) | [对偶与截面、Veronese 代数、Zariski 上同调及参考族](lean/OAI/AlgebraicGeometry/AbelianModuli/) | 80 | 80 | 171 |
 | [0194](batches/0194.json) | [参照族的级结构、阿代尔邻域与仿射余法坐标](lean/OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/) | 80 | 80 | 182 |
 | [0195](batches/0195.json) | [丰沛线丛、解析化、Čech 上同调与陈类](lean/OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/) | 80 | 80 | 185 |
+| [0196](batches/0196.json) | [陈类的张量幂、复周期、余法坐标与 Picard 下降](lean/OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/) | 80 | 80 | 188 |
 
-已纳入 **8,278** 个文件，其中 6,281 个含中文译文，共译 **19,765** 处注释。另有 248,540 个待处理。1,994 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **8,358** 个文件，其中 6,361 个含中文译文，共译 **19,953** 处注释。另有 248,460 个待处理。1,994 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
@@ -406,12 +407,15 @@
 - 第 0193 批（2026-12-29）归档 [80 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/)，新增 171 处译注。核对 8,118 份副本与上游 Git 对象，另核对 4064 份批次原件。15 项测试通过。常规编译加入本批 39 份和早先因依赖未齐而暂缺的 491 份文件，合计 2,362 个目标。其余 41 份尚缺译库内依赖。本地另补齐依赖，编译进度见[第 0193 批本地记录](local-0193.json)。未运行 Comparator。下次从 ReferenceFamily/Abelian/TangentIntegralAction.lean 开始。
 - 第 0194 批（2026-12-30）归档 [80 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/)，新增 182 处译注。核对 8,198 份副本与上游 Git 对象，另核对 4144 份批次原件。15 项测试通过。常规编译加入本批依赖已齐的 6 份文件，合计 2,368 个目标。其余 74 份尚缺译库内依赖。本地另补齐依赖，编译进度见[第 0194 批本地记录](local-0194.json)。未运行 Comparator。下次从 ReferenceFamily/AmpleChernInvariant.lean 开始。
 - 第 0195 批（2026-12-30）归档 [80 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/)，新增 185 处译注。核对 8,278 份副本与上游 Git 对象，另核对 4224 份批次原件。15 项测试通过。常规编译加入本批依赖已齐的 7 份文件，合计 2,375 个目标。其余 73 份尚缺译库内依赖。本地另补齐依赖，编译进度见[第 0195 批本地记录](local-0195.json)。未运行 Comparator。下次从 ReferenceFamily/ChernTensorPowers.lean 开始。
+- 第 0196 批（2026-12-30）归档 [80 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/)，新增 188 处译注。核对 8,358 份副本与上游 Git 对象，另核对 4304 份批次原件。15 项测试通过。常规编译加入本批依赖已齐的 6 份文件，合计 2,381 个目标。其余 74 份尚缺译库内依赖。本地另补齐依赖，编译进度见[第 0196 批本地记录](local-0196.json)。未运行 Comparator。下次从 ReferenceFamily/DescendedPicardRepresentation.lean 开始。
 
 ## 编译实测
 
-[第 0195 批本地编译](local-0195.json)使用 Lean 4.34.1 和固定的 mathlib 版本，按上游 Git 对象补齐译库外依赖。截至 2026-12-30 09:07:24 UTC，本批 78 份通过本地编译，2 份未验证。已通过的目标含 0 条警告，其中 0 条与占位证明有关。已核对逐文件源码、日志及编译产物的 SHA-256。本地结果不累加到 GitHub 作业的去重统计，未运行 Comparator。
+[第 0196 批本地编译](local-0196.json)使用 Lean 4.34.1 和固定的 mathlib 版本，按上游 Git 对象补齐译库外依赖。截至 2026-12-30 17:17:35 UTC，本批 77 份通过本地编译，3 份未验证。已通过的目标含 0 条警告，其中 0 条与占位证明有关。已核对逐文件源码、日志及编译产物的 SHA-256。本地结果不累加到 GitHub 作业的去重统计，未运行 Comparator。
 
-[第 0194 批本地编译](local-0194.json)使用 Lean 4.34.1 和固定的 mathlib 版本，按上游 Git 对象补齐译库外依赖。截至 2026-12-30 10:29:50 UTC，本批 77 份通过本地编译，3 份未验证。已通过的目标含 0 条警告，其中 0 条与占位证明有关。已核对逐文件源码、日志及编译产物的 SHA-256。本地结果不累加到 GitHub 作业的去重统计，未运行 Comparator。
+[第 0195 批本地编译](local-0195.json)使用 Lean 4.34.1 和固定的 mathlib 版本，按上游 Git 对象补齐译库外依赖。截至 2026-12-30 13:04:18 UTC，本批 80 份通过本地编译，0 份未验证。已通过的目标含 0 条警告，其中 0 条与占位证明有关。已核对逐文件源码、日志及编译产物的 SHA-256。本地结果不累加到 GitHub 作业的去重统计，未运行 Comparator。
+
+[第 0194 批本地编译](local-0194.json)使用 Lean 4.34.1 和固定的 mathlib 版本，按上游 Git 对象补齐译库外依赖。截至 2026-12-30 13:12:47 UTC，本批 80 份通过本地编译，0 份未验证。已通过的目标含 0 条警告，其中 0 条与占位证明有关。已核对逐文件源码、日志及编译产物的 SHA-256。本地结果不累加到 GitHub 作业的去重统计，未运行 Comparator。
 
 [第 0193 批本地编译](local-0193.json)使用 Lean 4.34.1 和固定的 mathlib 版本，按上游 Git 对象补齐译库外依赖。截至 2026-12-30 07:25:56 UTC，本批 80 份通过本地编译，0 份未验证。已通过的目标含 0 条警告，其中 0 条与占位证明有关。已核对逐文件源码、日志及编译产物的 SHA-256。本地结果不累加到 GitHub 作业的去重统计，未运行 Comparator。
 
@@ -596,6 +600,7 @@
 - [第 0192 批编译记录](validation/0192.json)对应[分支推送作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/52440432527/job/162221859774)。固定工具链下 1832 个目标均通过。本批首次编译通过 13 份，另补验早期批次中依赖已齐的 185 份。逐项路径与摘要见编译记录。本批其余 67 份尚未验证编译。按常规 CI 口径，第 0011–0192 批共 3984 份，1831 份编译通过，2153 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0193 批编译记录](validation/0193.json)对应[主分支作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/52621296393/job/162836224026)。固定工具链下 2362 个目标均通过。第 0193 批中 39 份通过本次常规 CI，41 份未纳入本次 CI。另补验早期批次中依赖已齐的 491 份。各批本地实测另计。按常规 CI 口径，第 0011–0193 批共 4064 份，2361 份编译通过，1703 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0194 批编译记录](validation/0194.json)对应[主分支作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/52699509367/job/163095219698)。固定工具链下 2368 个目标均通过。第 0194 批中 6 份通过本次常规 CI，74 份未纳入本次 CI。各批本地实测另计。按常规 CI 口径，第 0011–0194 批共 4144 份，2367 份编译通过，1777 份未验证。另有 RootAlias 通过。未运行 Comparator。
+- [第 0195 批编译记录](validation/0195.json)对应[主分支作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/52763707102/job/163310647262)。固定工具链下 2375 个目标均通过。第 0195 批中 7 份通过本次常规 CI，73 份未纳入本次 CI。各批本地实测另计。按常规 CI 口径，第 0011–0195 批共 4224 份，2374 份编译通过，1850 份未验证。另有 RootAlias 通过。未运行 Comparator。
 
 ## 核对与接续
 
@@ -635,7 +640,7 @@ python3 batch.py extract --upstream /path/to/math --prefix OAI/ --limit 10 --out
 
 在生成的 JSON 中填写每条注释的 `zh`。保留换行、空行、Markdown 结构、标识符、数式、链接与原有署名。遇到公式、数字或文字与声明不符时，先核对相应 Lean 代码，并记录歧义。不要改动原文或添加占位译文。
 
-- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0195 批结束时共核对 378 处，按合并空白后的英文全文去重为 20 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
+- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0196 批结束时共核对 378 处，按合并空白后的英文全文去重为 20 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
 - `keep` 非空时原样保留。许可头与正文混排、嵌套注释等特殊情形需单独复核。
 - 只含记号或代码的注释可以把 `zh` 留空，并在 `reason` 中填“纯公式”“纯符号”或“纯代码”。有可译正文时必须填写译文。
 - 原文件没有注释时，保留空的注释数组。写入时逐字节复制该文件。

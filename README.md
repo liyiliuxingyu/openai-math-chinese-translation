@@ -4,9 +4,9 @@ OpenAI math 中文全译工程与 Dot 对话全部续作工程文件，含原稿
 
 ## 论文全译进度
 
-[第 113–263、266–272、275–337、757–758、761、763–764 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [764 篇逐篇状态及单列旧稿](paper_updates/catalogue-764.csv) · [最新接续位置](paper_updates/progress.json)
+[第 113–263、266–272、275–337、757–759、761、763–764 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [764 篇逐篇状态及单列旧稿](paper_updates/catalogue-764.csv) · [最新接续位置](paper_updates/progress.json)
 
-第 001–263、266–272、275–337、757–758、761、763–764 篇已译完，共 338 篇。合订本共 14,773 页。最新单行本为[第 758 篇《综合算术上同调 I. 构造与 Riemann–Roch 定理》](paper_updates/output/758_zh.pdf)，另有[可编辑源码](paper_updates/translated/0758/)和[校读记录](paper_updates/qa/0758/notes.md)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 426 篇，其中第 264–265、273–274 篇暂未翻译。另列旧稿《VP 与 VNP 不同》。下一篇为[第 759 篇《综合算术上同调 II. 与 Galois 上同调的比较》](paper_updates/next-759.json)。
+第 001–263、266–272、275–337、757–759、761、763–764 篇已译完，共 339 篇。合订本共 15,263 页。最新单行本为[第 759 篇《综合算术上同调 II. 与 Galois 上同调的比较》](paper_updates/output/759_zh.pdf)，另有[可编辑源码](paper_updates/translated/0759/)和[校读记录](paper_updates/qa/0759/notes.md)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 425 篇，其中第 264–265、273–274 篇暂未翻译。另列旧稿《VP 与 VNP 不同》。下一篇为[第 760 篇《综合算术上同调 III. 周期、高度与调节子》](paper_updates/next-760.json)。
 
 本轮优先处理 12 月 25 日版的八篇新稿和一篇修订稿，之后回到[第 338 篇](paper_updates/next-338.json)。合订本按完成顺序追加，目录编号不变。
 

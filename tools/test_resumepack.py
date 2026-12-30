@@ -3,9 +3,10 @@ import hashlib
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
-from resumepack import MANIFEST, PGF, included, inspect, repair
+from resumepack import MANIFEST, PGF, included, inspect, repair, tracked_blobs
 
 
 class ResumeChecks(unittest.TestCase):
@@ -44,6 +45,48 @@ class ResumeChecks(unittest.TestCase):
             self.sample(correct, actual)
             with self.assertRaises(ValueError):
                 inspect(self.path)
+
+    def test_pinned_tree_covers_lean_and_tools(self):
+        name = "paper_updates/translated/0759/main.tex"
+        paper = {name: b"paper"}
+        lean = "openai_math/lean_zh/lean/OAI/Example.lean"
+        extra = {lean: "-- 示例\n".encode(), "tools/review.py": b"review"}
+        self.sample(paper, {**paper, **extra})
+        def verify():
+            inspect(self.path, expected_commit=self.commit, compare_git=True)
+        with zipfile.ZipFile(self.path) as z:
+            tree = b""
+            for key in [MANIFEST, name, *extra]:
+                raw = z.read(key)
+                oid = hashlib.sha1(b"blob %d\0" % len(raw) + raw).hexdigest()
+                tree += f"100644 blob {oid}\t{key}\0".encode()
+        with patch("resumepack.subprocess.check_output", return_value=tree):
+            verify()
+            # Repacking produces a correct CRC while leaving the paper manifest untouched.
+            for key in extra:
+                self.sample(paper, {**paper, **extra, key: b"changed"})
+                with self.assertRaisesRegex(ValueError, "Git blob mismatch"):
+                    verify()
+            self.sample(paper, paper)
+            with self.assertRaisesRegex(ValueError, "inventory"):
+                verify()
+            self.sample(paper, {**paper, **extra, "tools/other.py": b"extra"})
+            with self.assertRaisesRegex(ValueError, "inventory"):
+                verify()
+
+    def test_pinned_tree_rejects_ambiguous_sources(self):
+        self.sample({"paper_updates/a": b"abc"}, {"paper_updates/a": b"abc"})
+        with self.assertRaises(ValueError):
+            inspect(self.path, compare_git=True)
+        with self.assertRaises(ValueError):
+            inspect(self.path, self.commit, compare_git=True, allow_pgf_gap=True)
+        with self.assertRaises(ValueError):
+            tracked_blobs("main")
+        rec = f"100644 blob {'a'*40}\t{MANIFEST}\0".encode()
+        for tree in (rec + rec, rec.replace(b"100644", b"120000"), rec.replace(b"blob", b"tree")):
+            with patch("resumepack.subprocess.check_output", return_value=tree):
+                with self.assertRaises(ValueError):
+                    tracked_blobs(self.commit)
 
     def test_legacy_pgfs_only(self):
         entries = {f"{PGF}basiclayer/pgf{j}.tex": str(j).encode() for j in range(55)}
