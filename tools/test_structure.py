@@ -4,6 +4,87 @@ from structure import features, doubled_comparison, manuscript_title, paragraphs
 
 
 class RecoveryChecks(unittest.TestCase):
+    def test_rr_environment_aliases_only_on_exact_source(self):
+        from check import rr_scratch_tex, ROOT
+        src = (ROOT / "original/0758/build/main.tex").read_bytes()
+        tmp = rr_scratch_tex(src)
+        header, body = src.split(rb"\begin{document}")
+        hooks = b"".join(
+            rb"\AtBeginEnvironment{" + name + rb"}{\crefalias{theorem}{" + name + b"}}\n"
+            for name in b"lemma proposition corollary definition example remark".split())
+        self.assertEqual(tmp, header + hooks + rb"\begin{document}" + body)
+        self.assertEqual(rr_scratch_tex(tmp), tmp)
+        self.assertEqual(rr_scratch_tex(src + b"%"), src + b"%")
+
+    def test_rr_aux_reject_changed_type_even_if_numbers_agree(self):
+        from check import compare_indexes
+        spec = dict(numbered_labels=2, bibcite_count=0)
+        a = ({"abs:blocks": "15.7", "abs:blocks@cref": "[definition][7][15]15.7"}, {})
+        b = ({"abs:blocks": "15.7", "abs:blocks@cref": "[theorem][7][15]15.7"}, {})
+        with self.assertRaisesRegex(ValueError, "abs:blocks@cref"):
+            compare_indexes(758, a, b, spec)
+        with self.assertRaisesRegex(ValueError, "原版"):
+            compare_indexes(758, b, b, spec)
+
+    def test_synthetic_rr_loop_labels(self):
+        from synthetic_rr import panel_titles
+        block = (r"\foreach \panel/\titletext in {0/成对求值,5.5/移动锚点}{"
+                 r"\node[text=linkink] at (0,2.26) {\titletext};}")
+        self.assertTrue(panel_titles(block))
+        for bad in (block.replace("成对求值", "Paired evaluations"), block.replace("5.5/", "6/"),
+                    block.replace(r"\titletext};", r"\other};"), block + block):
+            self.assertFalse(panel_titles(bad))
+
+    def test_synthetic_rr_arithmetic_reference(self):
+        from synthetic_rr import event_rows, translate_markers
+        src = r"\cite[Theorem~1.1]{R}\inArtin{thm}{1.1}"
+        tr = r"\cite[定理~1.1]{R}\inArtin{thm}{1.1}"
+        self.assertEqual(event_rows(translate_markers(src)), event_rows(tr))
+        for bad in (tr.replace("1.1}", "1.2}"), tr.replace("{R}", "{H}"), tr.replace("{thm}", "{prop}")):
+            self.assertNotEqual(event_rows(bad), event_rows(tr))
+        with self.assertRaisesRegex(ValueError, "Unreviewed"):
+            translate_markers(r"\cite[Theorem~12345]{R}")
+
+    def test_synthetic_rr_in_formula_conditions(self):
+        from synthetic_rr import event_rows, translate_markers
+        a = r"\[0\le\text{new slack}<2N\epsilon\]"
+        b = r"\[0\le\text{新的松弛量}<2N\epsilon\]"
+        self.assertEqual(event_rows(translate_markers(a)), event_rows(b))
+        for bad in (b.replace("2N", "N"), b.replace("新的松弛量", "熵"), b.replace("<", ">")):
+            self.assertNotEqual(event_rows(bad), event_rows(b))
+
+    def test_synthetic_rr_index_titles(self):
+        from synthetic_rr import index_titles
+        term = "\\ixterm{正本原公式}{\\ixpage{ix:pp}}\n"
+        body = "\\ixhead{A}\n" + term * 197 + r"\end{multicols}"
+        index_titles(body)
+        for bad in (body.replace(term, "", 1), body.replace("正本原公式", "PP formula", 1), body + body):
+            with self.assertRaisesRegex(ValueError, "index"):
+                index_titles(bad)
+
+    def test_synthetic_rr_index_grouping(self):
+        from synthetic_rr import index_targets
+        page = r"\ixpage{a}"
+        pair = r"\ixpair{b}{c}"
+        src = (r"\label{a}\label{b}\label{c}\begin{multicols}{2}"
+               + 186 * page + 28 * pair + r"\end{multicols}")
+        self.assertEqual(index_targets(src), {"a", "b", "c"})
+        for bad in (src.replace(page, "", 1), src.replace(pair, "", 1), src.replace(pair, r"\ixpair{b}{d}", 1)):
+            with self.assertRaisesRegex(ValueError, "index"):
+                index_targets(bad)
+
+    def test_synthetic_rr_original_title_and_notation(self):
+        from synthetic_rr import verify_titles
+        start = "\\begin{thebibliography}{BSD}\n"
+        line = "\\bibitem{%s} Test $L$.\n"
+        en = start + "".join(line % i for i in range(93))
+        zh = start + "".join((line % i) + "译名《检验 $L$》。\n" for i in range(93))
+        self.assertEqual(verify_titles(en, zh), zh)
+        for bad in (zh.replace("检验 $L$", "检验 $H$", 1), zh.replace("Test", "Tests", 1),
+                    zh.replace("译名《检验 $L$》。", "", 1), zh.replace("检验", "test", 1)):
+            with self.assertRaises(ValueError):
+                verify_titles(en, bad)
+
     def test_equivariant_statement_aliases(self):
         from bsd_equivariant import statement_aliases
         src = (r"\AtBeginEnvironment{#1}{\crefalias{theorem}{#1}}"
