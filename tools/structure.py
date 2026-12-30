@@ -6696,6 +6696,13 @@ def compare(original, translated, *, pending=()):
             bsd_number_fields_v1 = ah == "a662cbbd56ad64324d16bd596c1aefd145dbedad208b189cec1fde0b36736ee4"
             bsd_equivariant_v1 = ah == "889a1afc9872aa783b6d3a0b364709e44f27f34dfe6f414ed85879bacedcd347"
             bsd_elliptic_v1 = ah == "aed04b659489a61b29f60468dd783f064006a3be8a8d4d2bfd4723ada09a34dd"
+            synthetic_rr_v1 = ah == "4451ae992822dce548aab3df5862002a4883bafec0f4478838a4e368aac8f36f"
+            if synthetic_rr_v1:
+                from synthetic_rr import panel_titles, prepare
+                try:
+                    pa, a, pb, b = prepare(pa, a, pb, b)
+                except ValueError as exc:
+                    errors.append([name, str(exc)])
             if bsd_elliptic_v1:
                 from bsd_elliptic import prepare
                 try:
@@ -6806,7 +6813,7 @@ def compare(original, translated, *, pending=()):
                 errors.append([name, "author, math macros, theorem or equation numbering"])
             if not HAN.search(manuscript_title(pb)) or not (
                     re.search(r"\\date\{[^}]+\}", pb) or
-                    ((artin_v1 or bsd_number_fields_v1 or bsd_equivariant_v1 or bsd_elliptic_v1)
+                    ((artin_v1 or bsd_number_fields_v1 or bsd_equivariant_v1 or bsd_elliptic_v1 or synthetic_rr_v1)
                      and r"\date{}" in pa and r"\date{}" in pb)):
                 errors.append([name, "Chinese title or date absent"])
         if name == entry and "\n\n" not in a.strip():
@@ -6881,6 +6888,8 @@ def compare(original, translated, *, pending=()):
                    and not (label == tr and math_only_tree(label))
                    and not (label == tr == r"\name" and name == "figures/collective.tex"
                         and r"\foreach \j/\name in {1/顶层,4/中层,7/底层}" in x)
+                   and not (name == entry and synthetic_rr_v1 and label == tr == r"\titletext"
+                            and panel_titles(x) and panel_titles(y))
                    and not (label == tr == r"\lab" and r"\foreach \y/\lab in {2/{$R$},1/{$\sigma(R)$},0/{$\sigma(R)-R$}}" in x)
                    and re.search(r"[A-Za-z]{3}", re.sub(r"\\(?:quad|qquad|strut)\b", "", MATH.sub("", label))) and not HAN.search(tr)
                    for (_, label), (_, tr) in zip(NODE.findall(x), NODE.findall(y))):
