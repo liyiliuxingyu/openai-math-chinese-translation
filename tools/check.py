@@ -23,10 +23,35 @@ def merge_indexes(*parts):
     return result
 
 
+RR_SOURCE = "4451ae992822dce548aab3df5862002a4883bafec0f4478838a4e368aac8f36f"
+# Sorted label and citation maps of the untouched 0758 source on TeX Live 2026.
+# Page numbers and translated titles are outside the maps returned by indexes().
+RR_INDEXES = "c753bffd2b970a26c3737a93a3fcef10ebdb5f89374e9d6ef3d6edaed62e30af"
+
+
+def rr_scratch_tex(source):
+    """Make the environment type explicit for shared counters on older TeX Live."""
+    if hashlib.sha256(source).hexdigest() != RR_SOURCE:
+        return source
+    # The article already imports etoolbox and cleveref. Keep the hook local
+    # to each environment. Do not change the counter, label keys or aux data.
+    names = re.findall(rb"(?m)^\\newtheorem\{([a-z]+)\}\[theorem\]", source)
+    hooks = [rb"\AtBeginEnvironment{" + name + rb"}{\crefalias{theorem}{" + name + b"}}"
+             for name in names]
+    begin = rb"\begin{document}"
+    if len(names) != 6 or source.count(begin) != 1:
+        raise ValueError("0758 theorem declarations or document entry changed")
+    return source.replace(begin, b"\n".join([*hooks, begin]))
+
+
 def compare_indexes(index, original, translation, review):
     """Keep both equality checks strict and identify divergent aux records in CI."""
     expected = (review["numbered_labels"], review["bibcite_count"])
     if original == translation and tuple(map(len, original)) == expected:
+        if index == 758:
+            encoded = json.dumps(original, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+            if hashlib.sha256(encoded.encode()).hexdigest() != RR_INDEXES:
+                raise ValueError("第 758 篇英中编译结果均与原版的标签和文献记录不符")
         return
     details = []
     for name, a, b, count in zip(("标签", "引文"), original, translation, expected):
@@ -74,6 +99,11 @@ def build(source, engine, entry, target):
     # In 0151 the published PDF reads "Assumption 7.2" on page 115.
     # Some cleveref installations lack the name. Work only on the temporary copy.
     tex = target / (entry + ".tex")
+    if engine == "pdflatex" and entry == "main":
+        raw = tex.read_bytes()
+        prepared = rr_scratch_tex(raw)
+        if prepared != raw:
+            tex.write_bytes(prepared)
     if engine == "pdflatex" and hashlib.sha256(tex.read_bytes()).hexdigest() == (
         "46d26e3b757e77d451498ceeaaf73de14b5053acc4e66e6570f852be3d4f45fd"
     ):

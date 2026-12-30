@@ -4,6 +4,28 @@ from structure import features, doubled_comparison, manuscript_title, paragraphs
 
 
 class RecoveryChecks(unittest.TestCase):
+    def test_rr_environment_aliases_only_on_exact_source(self):
+        from check import rr_scratch_tex, ROOT
+        src = (ROOT / "original/0758/build/main.tex").read_bytes()
+        tmp = rr_scratch_tex(src)
+        header, body = src.split(rb"\begin{document}")
+        hooks = b"".join(
+            rb"\AtBeginEnvironment{" + name + rb"}{\crefalias{theorem}{" + name + b"}}\n"
+            for name in b"lemma proposition corollary definition example remark".split())
+        self.assertEqual(tmp, header + hooks + rb"\begin{document}" + body)
+        self.assertEqual(rr_scratch_tex(tmp), tmp)
+        self.assertEqual(rr_scratch_tex(src + b"%"), src + b"%")
+
+    def test_rr_aux_reject_changed_type_even_if_numbers_agree(self):
+        from check import compare_indexes
+        spec = dict(numbered_labels=2, bibcite_count=0)
+        a = ({"abs:blocks": "15.7", "abs:blocks@cref": "[definition][7][15]15.7"}, {})
+        b = ({"abs:blocks": "15.7", "abs:blocks@cref": "[theorem][7][15]15.7"}, {})
+        with self.assertRaisesRegex(ValueError, "abs:blocks@cref"):
+            compare_indexes(758, a, b, spec)
+        with self.assertRaisesRegex(ValueError, "原版"):
+            compare_indexes(758, b, b, spec)
+
     def test_synthetic_rr_loop_labels(self):
         from synthetic_rr import panel_titles
         block = (r"\foreach \panel/\titletext in {0/成对求值,5.5/移动锚点}{"
