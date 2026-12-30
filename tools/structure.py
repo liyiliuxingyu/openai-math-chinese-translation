@@ -1744,6 +1744,12 @@ def paragraphs(src):
     return blocks
 
 
+def math_only_tree(label):
+    tail = MATH.sub("", label)
+    return ("child" in tail and re.fullmatch(
+        r"\s*\}(?:\s*(?:child\s*\{node(?:\[last\])?\s*\{\}|\}))*\s*", tail) is not None)
+
+
 def tikz_prose(src):
     """Remove drawing keys that look like prose, retaining text and coordinates."""
     src = re.sub(r"(\\node\[(?:[^]\n]*,)?)inner sep=(?=[\d.]+pt[,\]])", r"\1inner-sep=", src)
@@ -6689,6 +6695,13 @@ def compare(original, translated, *, pending=()):
             artin_v1 = ah == "f4d02dab3453c2117a96893d53a7611135639bfeb517d52cd08cc77df62c273f"
             bsd_number_fields_v1 = ah == "a662cbbd56ad64324d16bd596c1aefd145dbedad208b189cec1fde0b36736ee4"
             bsd_equivariant_v1 = ah == "889a1afc9872aa783b6d3a0b364709e44f27f34dfe6f414ed85879bacedcd347"
+            bsd_elliptic_v1 = ah == "aed04b659489a61b29f60468dd783f064006a3be8a8d4d2bfd4723ada09a34dd"
+            if bsd_elliptic_v1:
+                from bsd_elliptic import prepare
+                try:
+                    pa, a, pb, b = prepare(pa, a, pb, b)
+                except ValueError as exc:
+                    errors.append([name, str(exc)])
             if bsd_equivariant_v1:
                 from bsd_equivariant import prepare
                 try:
@@ -6793,7 +6806,7 @@ def compare(original, translated, *, pending=()):
                 errors.append([name, "author, math macros, theorem or equation numbering"])
             if not HAN.search(manuscript_title(pb)) or not (
                     re.search(r"\\date\{[^}]+\}", pb) or
-                    ((artin_v1 or bsd_number_fields_v1 or bsd_equivariant_v1)
+                    ((artin_v1 or bsd_number_fields_v1 or bsd_equivariant_v1 or bsd_elliptic_v1)
                      and r"\date{}" in pa and r"\date{}" in pb)):
                 errors.append([name, "Chinese title or date absent"])
         if name == entry and "\n\n" not in a.strip():
@@ -6863,6 +6876,9 @@ def compare(original, translated, *, pending=()):
                 errors.append([name, idx, "untranslated block"])
             if any(not (name == "figures/coupling.tex" and "sections/01_covering.tex" in en
                         and label == tr and label in {r"\scriptsize 0", r"\scriptsize 1"})
+                   # A nested TikZ tree is read as one node. "child" and "node"
+                   # are syntax when every actual label is a math formula.
+                   and not (label == tr and math_only_tree(label))
                    and not (label == tr == r"\name" and name == "figures/collective.tex"
                         and r"\foreach \j/\name in {1/顶层,4/中层,7/底层}" in x)
                    and not (label == tr == r"\lab" and r"\foreach \y/\lab in {2/{$R$},1/{$\sigma(R)$},0/{$\sigma(R)-R$}}" in x)

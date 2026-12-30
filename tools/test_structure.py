@@ -2060,6 +2060,79 @@ class DeterministicRamanujan(unittest.TestCase):
                 self.check(a, b.replace(x, y))
 
 
+class BSDElliptic(unittest.TestCase):
+    def test_heading_space(self):
+        from bsd_elliptic import HEADING_SPACE, check_heading_space
+        other = r"\newcommand{\Q}{\mathbb Q}"
+        self.assertEqual(check_heading_space(HEADING_SPACE + other), other)
+        for changed in ("", HEADING_SPACE * 2, HEADING_SPACE.replace("24", "20"),
+                        HEADING_SPACE.replace(r"\Needspace", r"\setcounter{section}")):
+            with self.assertRaises(ValueError):
+                check_heading_space(changed)
+
+    def test_tree_node_syntax(self):
+        from structure import math_only_tree
+        label = (r"$*$} child {node {$0\to1$} child {node[last] {$3\to4$}}"
+                 r" child {node {$7\to0$}}")
+        self.assertTrue(math_only_tree(label))
+        for x in (label.replace("3", "3$ unverified $"), label.replace("node ", "note "),
+                  label + " text", "child", "$a$} child {node {entry}}"):
+            self.assertFalse(math_only_tree(x))
+
+    def test_proof_links(self):
+        from bsd_elliptic import event_rows
+        en = r"Use the \hyperref[proof:x]{proof of \Cref*{thm:t}} in \S\ref{sect:1}."
+        zh = r"利用\hyperref[proof:x]{\Cref*{thm:t}的证明}，见 \S\ref{sect:1}。"
+        self.assertEqual(event_rows(en), event_rows(zh))
+        for old, new in (("Cref*", "Cref"), ("thm:t", "thm:s"), ("proof:x", "proof:y"),
+                         ("sect:1", "sect:10")):
+            self.assertNotEqual(event_rows(en), event_rows(zh.replace(old, new)))
+
+    def test_companion_arguments(self):
+        from bsd_elliptic import event_rows
+        for name in ("inConstruction", "inComparison", "inPeriods"):
+            src = "\\" + name + "{theorem}{1.1}"
+            self.assertNotEqual(event_rows(src), event_rows(src.replace("1.1", "1.2")))
+            self.assertNotEqual(event_rows(src), event_rows(src.replace("theorem", "lemma")))
+
+    def test_prescribed_splitting_order(self):
+        from bsd_elliptic import translate_markers
+        original = "\\cite[main theorem,\n(ii) and (i)]{BFH}"
+        self.assertEqual(translate_markers(original), r"\cite[主定理第~(ii) 和 (i) 项]{BFH}")
+        with self.assertRaisesRegex(ValueError, "Unreviewed"):
+            translate_markers(original.replace("(ii)", "(iv)"))
+
+    def test_counts_table_and_plot(self):
+        from bsd_elliptic import translate_markers, event_rows, figure_tokens
+        a = (r"\[\text{Primes counted}\qquad \text{None}&4&4&12&2.811\]"
+             r"\begin{tikzpicture}\node {input};\end{tikzpicture}")
+        b = a.replace("Primes counted", "已计点的素数").replace("None", "无").replace("input", "输入")
+        self.assertEqual(event_rows(translate_markers(a)), event_rows(b))
+        self.assertNotEqual(event_rows(translate_markers(a)), event_rows(b.replace("12", "13")))
+        self.assertNotEqual(figure_tokens(translate_markers(a)), figure_tokens(b.replace("输入", "输出")))
+
+    def test_bibliography_math(self):
+        from bsd_elliptic import verify_titles
+        a = b = "\\begin{thebibliography}{BSD}\n"
+        for i in range(118):
+            item = rf"\bibitem{{k{i}}} A. \emph{{A value of $L$}}, in \emph{{Volume $I$}}." + "\n"
+            a += item
+            b += item + "译名《$L$ 的一个值》。载于《卷 $I$》。\n"
+        self.assertEqual(verify_titles(a, b).count("译名《"), 118)
+        for x, y in (("载于《卷 $I$》。", ""), ("卷 $I$", "卷 $II$"), ("A.", "B.")):
+            with self.assertRaises(ValueError):
+                verify_titles(a, b.replace(x, y, 1))
+
+    def test_index_targets(self):
+        from bsd_elliptic import index_targets
+        s = (r"\label{x}\label{y}\begin{multicols}{2}"
+             + r"\ixpage{x}" * 75 + r"\ixpair{x}{y}" * 36 + r"\end{multicols}")
+        self.assertEqual(index_targets(s), {"x", "y"})
+        for text in (s.replace("ixpage{x}", "ixpage{z}", 1), s.replace(r"\ixpair{x}{y}", "", 1)):
+            with self.assertRaises(ValueError):
+                index_targets(text)
+
+
 class BSDEquivariant(unittest.TestCase):
     def test_equation_and_component(self):
         from bsd_equivariant import event_rows
