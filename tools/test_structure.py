@@ -4,6 +4,103 @@ from structure import features, doubled_comparison, manuscript_title, paragraphs
 
 
 class RecoveryChecks(unittest.TestCase):
+    def test_galois_reference_types_and_companions(self):
+        from synthetic_galois import event_rows, translate_markers
+        a = r"\cite[Theorem~1.1]{II}\inPeriods{theorem}{2.8}\inLFunctions{theorem}{8.1}"
+        b = r"\cite[定理~1.1]{II}\inPeriods{theorem}{2.8}\inLFunctions{theorem}{8.1}"
+        self.assertEqual(event_rows(translate_markers(a)), event_rows(b))
+        for bad in (b.replace("Periods", "Construction"), b.replace("{2.8}", "{2.9}"),
+                    b.replace("定理", "引理"), b.replace("{theorem}", "{lemma}")):
+            self.assertNotEqual(event_rows(bad), event_rows(b))
+        with self.assertRaisesRegex(ValueError, "Unreviewed"):
+            translate_markers(r"\cite[Theorem~999999]{II}")
+
+    def test_galois_math_and_caption_text(self):
+        from synthetic_galois import event_rows, translate_markers
+        a = (r"\[u=\text{width of edge }e\]"
+             r"\begin{tikzpicture}\node {cyclic shift only};\end{tikzpicture}")
+        b = (r"\[u=\text{边 }e\text{ 的宽度}\]"
+             r"\begin{tikzpicture}\node {仅见于循环移位};\end{tikzpicture}")
+        self.assertEqual(event_rows(translate_markers(a)), event_rows(b))
+        for bad in (b.replace("仅见于循环", "仅见于截断"), b.replace("}e", "}f"),
+                    b.replace("u=", "u<"), b.replace("node", "coordinate")):
+            self.assertNotEqual(event_rows(bad), event_rows(b))
+
+    def test_galois_index_symbol_and_grouping(self):
+        from check import ROOT, read
+        from synthetic_galois import index_titles, index_targets, check_index
+        src = read(ROOT / "translated/0759/main.tex")
+        index_titles(src)
+        index_targets(src)
+        entries = src[src.index(r"\ixhead{A}"):]
+        symbol = r"$A_{\mathrm{inf}}$"
+        for old, new in ((symbol, "$A$"), ("绝对复形", "absolute complex"),
+                         (r"\ixparent{", r"\ixterm{")):
+            with self.assertRaisesRegex(ValueError, "index"):
+                index_titles(entries.replace(old, new, 1))
+        pair = r"\ixpair{cl:264}{cl:265}"
+        with self.assertRaisesRegex(ValueError, "index"):
+            index_targets(src.replace(pair, r"\ixpair{cl:264}{unknown}"))
+        with self.assertRaisesRegex(ValueError, "index"):
+            check_index(src, src.replace(pair, r"\ixpair{cl:265}{cl:264}"))
+
+    def test_galois_index_table(self):
+        import csv
+        from check import ROOT, read
+        def entries(path):
+            group = None
+            for i, line in enumerate(read(ROOT / path).splitlines(), 1):
+                if line.startswith(r"\ixhead{"):
+                    group = line[8:-1]
+                elif line.startswith((r"\ixparent{", r"\ixterm{", r"\ixsubterm{")):
+                    yield i, group, line
+        rows = list(csv.DictReader(read(ROOT / "qa/0759/index-terms.tsv").splitlines(), delimiter="\t"))
+        self.assertEqual(len(rows), 320)
+        for name, language in (("original/0759/build/main.tex", "en"), ("translated/0759/main.tex", "zh")):
+            for row, (num, group, line) in zip(rows, entries(name), strict=True):
+                if language == "en":
+                    self.assertEqual(int(row["line"]), num)
+                self.assertEqual(row["group"], group)
+                suffix = "" if row["targets"] == "-" else "{" + row["targets"] + "}"
+                self.assertEqual(r"\ix" + row["kind"] + "{" + row[language] + "}" + suffix, line)
+
+    def test_galois_bibliography_and_proceedings(self):
+        from check import ROOT, read
+        from synthetic_galois import verify_titles
+        a = read(ROOT / "original/0759/build/main.tex").split(r"\begin{thebibliography}")[1]
+        b = read(ROOT / "translated/0759/main.tex").split(r"\begin{thebibliography}")[1]
+        start = r"\begin{thebibliography}"
+        # Drop only the reviewed headings and ctexart page-break guards.
+        a = a.replace("Other references", "其他参考文献")
+        b = b.replace("\\par}\n\\nopagebreak[4]\n译名《", "\\par}\n译名《")
+        verify_titles(start + a, start + b)
+        for bad in (b.replace("载于《", "另见《", 1), b.replace("译名《", "《", 1),
+                    b.replace("{KolES}", "{Other}"), b.replace("Euler 系统", "Euler system", 1)):
+            with self.assertRaises(ValueError):
+                verify_titles(start + a, start + bad)
+
+    def test_galois_aux_type_and_original_digest(self):
+        from check import compare_indexes
+        spec = dict(numbered_labels=2, bibcite_count=0)
+        a = ({"ad:box": "8.9", "ad:box@cref": "[definition][9][8]8.9"}, {})
+        b = ({"ad:box": "8.9", "ad:box@cref": "[theorem][9][8]8.9"}, {})
+        with self.assertRaisesRegex(ValueError, "ad:box@cref"):
+            compare_indexes(759, a, b, spec)
+        with self.assertRaisesRegex(ValueError, "原版"):
+            compare_indexes(759, a, a, spec)
+
+    def test_galois_pinned_url_and_counters(self):
+        from check import ROOT
+        from structure import read, MARKER
+        from synthetic_galois import prepare
+        pa, a = read(ROOT / "original/0759/build/main.tex")[0].split(MARKER)
+        pb, b = read(ROOT / "translated/0759/main.tex")[0].split(MARKER)
+        for old, new in (("nameddest=", ""), ("{secnumdepth}{3}", "{secnumdepth}{2}"),
+                         ("{equation}{section}", "{equation}{part}"),
+                         ("{rsfs}", "{mathrsfs}"), ("{theorem}{#1}", "{theorem}{lemma}")):
+            with self.assertRaises(ValueError):
+                prepare(pa, a, pb.replace(old, new), b)
+
     def test_rr_environment_aliases_only_on_exact_source(self):
         from check import rr_scratch_tex, ROOT
         src = (ROOT / "original/0758/build/main.tex").read_bytes()

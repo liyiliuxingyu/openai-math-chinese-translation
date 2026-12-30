@@ -27,6 +27,8 @@ RR_SOURCE = "4451ae992822dce548aab3df5862002a4883bafec0f4478838a4e368aac8f36f"
 # Sorted label and citation maps of the untouched 0758 source on TeX Live 2026.
 # Page numbers and translated titles are outside the maps returned by indexes().
 RR_INDEXES = "c753bffd2b970a26c3737a93a3fcef10ebdb5f89374e9d6ef3d6edaed62e30af"
+GALOIS_INDEXES = "561ff209c0c44d4d1e7643ba5c52088497163ead6b972730bcda4d4f59b88b86"
+SOURCE_INDEXES = {758: RR_INDEXES, 759: GALOIS_INDEXES}
 
 
 def rr_scratch_tex(source):
@@ -48,10 +50,10 @@ def compare_indexes(index, original, translation, review):
     """Keep both equality checks strict and identify divergent aux records in CI."""
     expected = (review["numbered_labels"], review["bibcite_count"])
     if original == translation and tuple(map(len, original)) == expected:
-        if index == 758:
+        if index in SOURCE_INDEXES:
             encoded = json.dumps(original, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
-            if hashlib.sha256(encoded.encode()).hexdigest() != RR_INDEXES:
-                raise ValueError("第 758 篇英中编译结果均与原版的标签和文献记录不符")
+            if hashlib.sha256(encoded.encode()).hexdigest() != SOURCE_INDEXES[index]:
+                raise ValueError(f"第 {index} 篇英中编译结果均与原版的标签和文献记录不符")
         return
     details = []
     for name, a, b, count in zip(("标签", "引文"), original, translation, expected):

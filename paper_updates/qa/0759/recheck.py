@@ -2254,11 +2254,1097 @@ def adjacent_lengths():
     print(f"Adjacent maps: {levels} levels and {filters} length differences")
 
 
+# Section 53. Independent cuts, binary polarization and two lattice boxes.
+def polar_disjoint_axes():
+    grid=expectations=masks=0
+    for den in range(1,13):
+        for num in range(den+1):
+            p=F(num,den)
+            level=[p]
+            for depth in range(6):
+                check(sum(level)==p*2**depth,"mean rank")
+                expectations+=1
+                new=[]
+                for z in level:
+                    left,right=z*z,2*z-z*z
+                    v=z*(1-z)
+                    check(left*(1-left)+right*(1-right)==2*v*(1-v),"second moment")
+                    if v:
+                        a,b=left*(1-left)/v,right*(1-right)/v
+                        # (sqrt(a)+sqrt(b))/2 <= sqrt(3)/2
+                        check(a+b<=3 and 4*a*b<=(3-a-b)**2,"root contraction")
+                    new.extend((left,right))
+                    grid+=1
+                level=new
+    for p,depth in product((F(1,3),F(1,2),F(3,5)),range(1,4)):
+        n=2**depth
+        for tosses in product(range(2),repeat=depth):
+            z=p
+            for bit in tosses:
+                z=2*z-z*z if bit else z*z
+            total=F(0)
+            for row in product(range(2),repeat=n):
+                data=row
+                for bit in tosses:
+                    data=[(u|v if bit else u&v) for u,v in zip(data[::2],data[1::2])]
+                total+=data[0]*p**sum(row)*(1-p)**(n-sum(row))
+                masks+=1
+            check(total==z,"independent coordinate cuts")
+    print(f"Polarization: {grid} nodes, {expectations} means, {masks} weighted masks")
+
+
+def cut_boxes():
+    # Integral points on lines Z*u in the sup ball. Use the exact
+    # sum fibers. Nonprimitive line generators are
+    # included as negative controls, not as trace cuts. Cardinality
+    # is a finite analogy, not the sheaf capacity in the paper.
+    cases=pairs=controls=counter=0
+    lines=((1,0),(0,1),(1,1),(2,2),(1,-1),(2,1))
+    def pts(u,r):
+        b=r//max(map(abs,u))
+        return {(k*u[0],k*u[1]) for k in range(-b,b+1)}
+    for u,v,R in product(lines,lines,range(1,9)):
+        for sR in range(1,R+1):
+            A,B=pts(u,sR),pts(v,R)
+            C=A&pts(v,sR)
+            D={}
+            for (x,y),(a,b) in product(A,B):
+                w=x+a,y+b
+                D[w]=D.get(w,0)+1
+                pairs+=1
+            check(all(max(map(abs,w))<=sR+R for w in D),"box radius")
+            # For ordinary counting a translated intersection can be
+            # larger than the central box. Check total counts directly.
+            det=u[0]*v[1]-u[1]*v[0]
+            if det:
+                check(len(C)==1 and len(A)*len(B)==len(D),"transverse fibers")
+                upper=len(D)
+            else:
+                gen=(gcd(u[0],v[0]),(-1 if u[1]<0 else 1)*gcd(u[1],v[1]))
+                full=pts(gen,sR+R)
+                check(D.keys()<=full,"sum lattice")
+                upper=len(full)
+            if gcd(*u)>1 or gcd(*v)>1:
+                controls+=1
+                counter+=len(A)*len(B)>upper*len(C)
+                continue
+            check(len(A)*len(B)<=upper*len(C),"primitive trace boxes")
+            cases+=1
+    check((controls,counter)==(396,6),"cardinality control")
+    print(f"Cut boxes: {cases} primitive pairs with radii, {pairs} sums including controls")
+    print(f"Non-trace controls: {counter}/{controls} fail the raw count analogy (expected)")
+    # Exponentiate the height inequality for coordinate sublattices
+    # with independent positive coordinate covolumes.
+    checked=0
+    for u,v in product(range(16),repeat=2):
+        def volume(mask):
+            x=F(1)
+            for bit,t in enumerate((F(3,2),2,F(1,10),7)):
+                if (mask>>bit)&1:
+                    x*=t
+            return x
+        for s in (F(1,7),F(1,2),F(2,3),F(1)):
+            lhs=volume(u&v)*volume(u|v)
+            rhs=volume(u)*volume(v)*(1+s)**((u|v).bit_count())/s**((u&~v).bit_count())
+            check(lhs==volume(u)*volume(v)<=rhs,"coordinate heights")
+            checked+=1
+    print(f"Height bound: {checked} coordinate pairs with rational scale")
+
+
+# Section 53. Threshold chains and phase trees in a nondistributive lattice.
+def phase_thresholds():
+    zero=frozenset([0])
+    top=frozenset(range(4))
+    cuts=(zero,top)+tuple(frozenset((0,i)) for i in (1,2,3))
+    def add(x,y):
+        return frozenset(a^b for a in x for b in y)
+    def length(x):
+        return len(x).bit_length()-1
+    def insert(chain,t):
+        return (top,)+tuple(add(b,a&t) for a,b in zip(chain,chain[1:]))
+    def run(row):
+        chain=(top,)+(zero,)*len(row)
+        for t in row:
+            new=insert(chain,t)
+            check(all(a>=b for a,b in zip(new,new[1:])),"nested thresholds")
+            before=sum(map(length,chain))
+            check(sum(map(length,new))==before+length(t),"score")
+            for j in range(1,len(chain)):
+                gain=length(new[j])-length(chain[j])
+                check(gain==length(chain[j-1]&t)-length(chain[j]&t),"joint tail")
+                check(0<=gain<=length(chain[j-1])-length(chain[j]),"conditional mass")
+            chain=new
+        return chain
+    rows={row:run(row) for row in product(cuts,repeat=4)}
+    count=rot=0
+    for row,u in rows.items():
+        for j,c in product(range(4),cuts):
+            v=rows[row[:j]+(c,)+row[j+1:]]
+            check(all(x<=y for x,y in zip(u[1:],v)),"interlace one")
+            check(all(x<=y for x,y in zip(v[1:],u)),"interlace two")
+            count+=1
+        def root(x,y,seq):
+            op=add if x else frozenset.intersection
+            final=add if y else frozenset.intersection
+            return final(op(seq[0],seq[2]),op(seq[1],seq[3]))
+        mass=0
+        for x,y in product(range(2),repeat=2):
+            z=root(x,y,row)
+            mass+=length(z)
+            for r in (1,2,3):
+                check(root(x,y,row[r:]+row[:r])==z,"phase translation")
+                rot+=1
+        check(mass==sum(map(length,row)),"mean root dimension")
+    print(f"Thresholds: {len(rows)} chains, {count} interlacing pairs, {rot} translated trees")
+
+
+# Section 54. Multiplication order, evaluation and cone totalization.
+def comparison_factorization():
+    def mul(x,y):
+        return tuple(sum(x[2*i+j]*y[2*j+k] for j in (0,1))
+                     for i,k in product(range(2),repeat=2))
+    def plus(x,y):
+        return tuple(a+b for a,b in zip(x,y))
+    def sign(s,x):
+        return tuple(s*a for a in x)
+    mats=list(product(range(2),repeat=4))
+    pairs=rows=ordered=0
+    for p,q in product(mats,repeat=2):
+        # Columns of a based free right module. Multiplication by p
+        # on the left sends the entry q to p*q.
+        for e in ((1,0,0,0),(0,0,0,1)):
+            x=mul(p,mul(q,e))
+            check(x==mul(mul(p,q),e),"evaluation after the column")
+            ordered+=x!=mul(mul(q,p),e)
+            pairs+=1
+        for i in range(-7,1):
+            s=(-1)**(i%2)
+            drow=sign(-s,mul(p,q))
+            for b in mats:
+                check(mul(drow,b)==sign(-s,mul(p,mul(q,b))),"row differential")
+                check(plus(mul(drow,b),sign(s,mul(p,mul(q,b))))==(0,)*4,"cochain evaluation")
+                rows+=1
+    check(ordered>0,"order control")
+    print(f"Path comparison: {pairs} columns, {ordered} order-sensitive, {rows} evaluations")
+
+
+def cone_totalization():
+    # Generator in the shifted source. Compare the coefficients of
+    # (f, d_J, d_source) via the two orders of forming the total cone.
+    tests=0
+    for i,j,f,g in product(range(11),range(-10,1),range(-3,4),range(-3,4)):
+        s=(-1)**(i%2)
+        t=(-1)**((i+1)%2)
+        d_then_iso=(s*f,t*g,s*(-s*j))
+        iso_then_d=(s*f,-s*g,-s*s*j)
+        check(d_then_iso==iso_then_d,"shifted summand")
+        check(s*g+t*g==0,"lift a homotopy")
+        tests+=1
+    print(f"Cone totalization: {tests} sign tests")
+
+
+# Section 55. Propagation under composition and truncation on finite depth windows.
+def depth_labels():
+    # Intervals encoded by exp(-sup I), exp(-inf I) in that order.
+    intervals=((F(1,2),F(2)),(F(2),F(3)),(F(1,3),F(2,3)),(F(1),F(1)))
+    n=outside=paths=0
+    def envelope(I,j):
+        return max(I[0]*j,I[1]*j)
+    def cost(I,K,i,j):
+        return max(F(0),i-envelope(I,j))/K
+    for I,J,K,L in product(intervals,intervals,(F(1,2),F(3)),(F(1),F(4,3))):
+        both=I[0]*J[0],I[1]*J[1]
+        bound=max(K,I[1]*L)
+        for i,v,j in product(range(-3,4),repeat=3):
+            check(envelope(both,j)==envelope(I,envelope(J,j)),"envelope")
+            check(cost(both,bound,i,j)<=cost(I,K,i,v)+cost(J,L,v,j),"budget")
+            n+=1
+        for T in range(4):
+            lo=floor((-2-K*T)/I[0])
+            hi=ceil(envelope(J,2)+L*T)
+            check(-2>envelope(I,lo-1)+K*T and hi+1>envelope(J,2)+L*T,"endpoints")
+            for j,step in product(range(-2,3),range(1,7)):
+                check(cost(I,K,j,lo-step)>=T+I[0]*(step-1)/K,"lower tail")
+                check(cost(J,L,hi+step,j)>=T+F(step-1)/L,"upper tail")
+                outside+=2
+        for H in intervals:
+            for R in (F(1,3),F(5)):
+                left=max(bound,both[1]*R)
+                right=max(K,I[1]*max(L,J[1]*R))
+                check(left==right,"rate associativity")
+                paths+=1
+    print(f"Depth labels: {n} triples, {outside} tail bounds, {paths} path budgets")
+
+
+# Section 56. Dyadic projections and boundary substitution over Q(sqrt(2)).
+def prefix_shifts():
+    # One joint eigenspace at a time. Expand translations in powers of x.
+    checks=0
+    for J in range(1,7):
+        for bits in product(range(2),repeat=J):
+            t=sum(F(v,2**i) for i,v in enumerate(bits,1))
+            for degree in range(6):
+                p=[F(0)]*degree+[F(1)]
+                for i,v in enumerate(bits,1):
+                    shift=F(v,2**i)
+                    diff=[sum(comb(j,m)*shift**(j-m)*p[j] for j in range(m+1,len(p)))
+                          for m in range(len(p))]
+                    p=[x+y for x,y in zip(p,diff)]
+                for k,x in enumerate(p):
+                    check(x==comb(degree,k)*t**(degree-k),"dyadic translation")
+                    checks+=1
+    print(f"Binary projection: {checks} coefficients on joint summands")
+
+
+def radical_expansion():
+    zero=F(0),F(0)
+    one=F(1),F(0)
+    def times(p,q):
+        a,b=p
+        c,d=q
+        return a*c+2*b*d,a*d+b*c
+    def add(ps):
+        a=b=F(0)
+        for x,y in ps:
+            a+=x
+            b+=y
+        return a,b
+    def scale(u,p):
+        return u*p[0],u*p[1]
+    N=16
+    h=[(F(0),F(comb(2*i,i),4**i)) for i in range(N+1)]
+    for i in range(N+1):
+        check(add(times(h[k],h[i-k]) for k in range(i+1))==(2,0),"square root of 1+T")
+    g=[zero]+[(F(2),v) for u,v in h[1:]]
+    powers=[[one]+[zero]*N]
+    for j in range(N):
+        powers.append([add(times(g[m],powers[j][i-m]) for m in range(1,i+1))
+                       for i in range(N+1)])
+    def series(t):
+        q=[one]
+        for k in range(1,N+1):
+            q.append(scale(-t/k,add(scale(i,times(g[i],q[k-i])) for i in range(1,k+1))))
+            direct=add(scale((-t)**j/factorial(j),powers[j][k]) for j in range(k+1))
+            check(q[k]==direct,"Taylor substitution")
+        return q
+    qs={i:series(F(i,3)) for i in range(11)}
+    checks=0
+    for x,y,k in product(range(6),range(6),range(N+1)):
+        check(add(times(qs[x][m],qs[y][k-m]) for m in range(k+1))==qs[x+y][k],"time sum")
+        checks+=1
+    print(f"Radical substitution: {N+1} squares, {N*len(qs)} coefficients, {checks} convolutions")
+
+
+# Section 57. Insertion ranks, ordered removals and transfer homotopies.
+def marked_star_terms():
+    squares=terms=order=homotopies=0
+    for n in range(1,6):
+        for word in product(range(3),repeat=n):
+            v=[F(i+1,2) for i in word]
+            m=[u+F(a+1,5) for a,u in zip(word,v)]
+            val=0
+            for bits in product((0,1),repeat=n):
+                val+=(-1)**(n-sum(bits))*prod((m[i] if b else v[i]) for i,b in enumerate(bits))
+                terms+=1
+            check(val==prod(x-y for x,y in zip(m,v)),"alternating rank")
+            squares+=1
+        for bits in product((0,1),repeat=n):
+            # Simultaneous eigenspaces of the commuting projections.
+            value=sum((1-e)*prod(bits[:i]) for i,e in enumerate(bits))
+            check(value==1-prod(bits),"ordered homotopy boundary")
+            order+=1
+    for j,a,x,y,p in product(range(1,7),range(1,6),range(-2,3),range(-2,3),range(-3,4)):
+        m=a*j
+        coeff=sum(p**(m-1+i) for i in range(a))
+        check((p*p-p)*coeff==p**(m+a)-p**m,"negative correction")
+        dH=(x-y)*p**(m+a)-x*(p*p-p)*coeff
+        check(dH==x*p**m-y*p**(m+a),"homotopy telescoping")
+        homotopies+=1
+    print(f"Marked stars: {squares} cubes, {terms} corners, {order} projector patterns")
+    print(f"Transfer: {homotopies} boundary specializations")
+
+
+# Section 58. Jet cokernels and the two types of multiplication matrices.
+def disk_pivots():
+    def eliminate(cols):
+        pivots={}
+        for col in cols:
+            v=list(map(F,col))
+            for i in range(len(v)):
+                if not v[i]:
+                    continue
+                if i not in pivots:
+                    pivots[i]=[x/v[i] for x in v]
+                    break
+                v=[x-v[i]*y for x,y in zip(v,pivots[i])]
+        return len(pivots)
+    tests=0
+    for n in range(2,11):
+        basis=[tuple(int(j==k) for j in range(2*n)) for k in range(2*n)]
+        def z(row):
+            return (0,)+row[:n-1]+(0,)+row[n:-1]
+        diag=[z(e) for e in basis]
+        block=[tuple(a+b for a,b in zip(z(e),e[n:]+(0,)*n)) for e in basis]
+        for cols,rank_z in ((diag,0),(block,1)):
+            r=eliminate(cols)
+            check(2*n-r==2,"cokernel dimension")
+            check(eliminate(cols+diag)-r==rank_z,"z-action on cokernel")
+            check(eliminate(cols+[z(v) for v in diag])==r,"z^2 kills both")
+            for v in cols:
+                check(v[n]==0 and v[0]==rank_z*v[n+1],"jet restrictions")
+                tests+=1
+    print(f"Jet cokernels: 18 matrices, {tests} columns, ranks of z equal 0 and 1")
+
+
+def disk_wraps():
+    # For f=1-2z compare ordinary truncation with z^m=c, c=+1 or -1.
+    count=0
+    for m,c in product(range(2,14),(1,-1)):
+        for wrap in (0,c):
+            a=[[F(i==j)-2*F(i==j+1)-2*wrap*F(j==m-1 and i==0)
+                for j in range(m)] for i in range(m)]
+            for i in range(1,m):
+                a[i]=[x+2*y for x,y in zip(a[i],a[i-1])]
+            check(all(a[i][j]==0 for i in range(m) for j in range(i)),"lower entries")
+            check(all(a[i][i]==1 for i in range(m-1)),"early pivots")
+            check(a[-1][-1]==1-wrap*2**m,"corner determinant")
+            count+=1
+        for i in range(m):
+            row=[(2**(i-k) if i>=k else 0) for k in range(m)]
+            check(sum(row)==2**(i+1)-1<2**m,"inverse radius")
+            check(all(row[k]-2*(row[k+1] if k+1<m else 0)==(k==i) for k in range(m)),"triangular inverse")
+    print(f"Disk multiplication: {count} determinants and inverse row bounds")
+
+
+# Section 59. Half-plane kernel; integration of a finite projected measure, suppressing 2 pi.
+def sector_kernel():
+    count=0
+    for x,d,n,m in product([F(1,4),F(2),F(9,5)],[F(1,3),F(2),F(7,2)],range(-14,15),range(1,7)):
+        t=F(n,m)
+        a,b=(t*t-1)/(1+t*t),2*t/(1+t*t)
+        check(a*a+b*b==1 and a!=1,"circle")
+        denom=(1-a)**2+b*b
+        re=x+d*((1+a)*(1-a)-b*b)/denom
+        y=d*2*b/denom
+        check(re==x and y==d*t,"boundary")
+        # Along the rational parametrization, |dw/dt|=2/(1+t^2).
+        da,db=4*t/(1+t*t)**2,2*(1-t*t)/(1+t*t)**2
+        check(da**2+db**2==(2/(1+(y/d)**2))**2,"Poisson Jacobian")
+        count+=1
+    print(f"Half-plane boundary: {count} rational parametrizations")
+
+
+def sector_moment():
+    count=0
+    h=F(1,3)
+    for weights in product([F(0),F(1,2),F(7,3)],repeat=5):
+        points=[2,3,4,7,12]
+        # Obtain I/(2 pi) by integrating a step function backwards, then compare.
+        at=dict(zip(points,weights))
+        tail=F(0)
+        val={12:F(0)}
+        for k in reversed(range(12)):
+            tail+=at.get(k+1,0)
+            val[k]=val[k+1]+h*tail
+        check(val[0]==sum(k*h*m for k,m in at.items()),"first moment")
+        for k in range(1,12):
+            check(val[k]==sum(h*max(j-k,0)*m for j,m in at.items()),"convex function")
+            check(val[k-1]-2*val[k]+val[k+1]==h*at.get(k,0),"curvature")
+            check(val[k]>=k*h*sum(m for j,m in at.items() if j>=2*k),"tail bound")
+            count+=1
+    print(f"Projected moments: {count} grid tests, {count//11} measures")
+
+
+# Section 60. Ordinary coefficient norm and boundary mass. Shifted two-radius block lifting.
+def boundary_monomials():
+    count=0
+    for m,h in product(range(1,65),range(10)):
+        p=[F(0)]*h+[1-F(j,m) for j in range(m)]
+        b=[x-y for x,y in zip(p+[0],[0]+p)]
+        e=[F(i==h)-c for i,c in enumerate(b)]
+        check(e==[0]*(h+1)+[F(1,m)]*m,"coefficient ramp")
+        check(max(map(abs,e))==F(1,m) and sum(e)==1,"norm and value at 1")
+        count+=1
+    print(f"Boundary example: {count} shifted ramps, coefficient error 1/m, error at 1 equals 1")
+
+
+def two_radii_blocks():
+    # a=1, f=1-z. For each t<a work in powers of z/t.
+    count=0
+    for t,k,n in product([F(1,2),F(2,3),F(3,4)],range(1,14),range(1,33)):
+        delta=t**k
+        if delta*(2+2*k)>1:
+            continue
+        x=[F((7*j*j+3*j+n)%11-5,5) for j in range(n)]
+        residual=F(0)
+        lift=[]
+        for start in range(0,n,k):
+            y=[delta*x[i] if i<n else F(0) for i in range(start,start+k)]
+            y[0]+=residual
+            check(max(abs(c)/t**i for i,c in enumerate(y))<=2,"block input at a")
+            q=[]
+            for c in y:
+                q.append(c+(t*q[-1] if q else 0))
+            check(max(abs(c)/t**i for i,c in enumerate(q))<=2*k,"triangular solution")
+            residual=t*q[-1]
+            check(abs(residual)<=1,"shifted remainder at a")
+            lift.extend(c/delta for c in q)
+        check([lift[i]-(t*lift[i-1] if i else 0) for i in range(n)]==x,"lifted jet")
+        check(max(map(abs,lift))<=2*k/(delta*(1-delta)),"geometric bound")
+        count+=1
+    print(f"Two-radius iteration: {count} lifted jets with a=1")
+
+
+# Section 60. Boundary double zero and diagonal condition on the two-coordinate column.
+def doubled_preimage():
+    # (1-z)(1-z/2)^2; expand exactly at 1, 2 and at two nonzeros.
+    poly=[F(1),F(-2),F(5,4),F(-1,4)]
+    def rank(cols):
+        pivots={}
+        for col in cols:
+            v=list(col)
+            for k,c in enumerate(v):
+                if not c:
+                    continue
+                if k not in pivots:
+                    pivots[k]=[x/c for x in v]
+                    break
+                v=[x-c*y for x,y in zip(v,pivots[k])]
+        return len(pivots)
+    orders=[]
+    count=0
+    for a in (1,2,0,3):
+        shift=[sum(poly[k]*comb(k,j)*a**(k-j) for k in range(j,4)) for j in range(4)]
+        order=next(j for j,x in enumerate(shift) if x)
+        orders.append(order)
+        for n in range(1,15):
+            matrix=[([0]*j+shift+[0]*n)[:n] for j in range(n)]
+            check(n-rank(matrix)==min(n,order),"local multiplication cokernel")
+            count+=1
+    check(orders==[1,2,0,0],"orders at preimages")
+    # x=log_2 t ; normalized circle mean divided by log 2.
+    def mean(x):
+        return max(0,x)+2*max(0,x-1)
+    for k in range(2,75):
+        h=F(1,k)
+        check((mean(1)-mean(1-h))/h==orders[0],"ordinary rank")
+        check((mean(1+h)-mean(1))/h==sum(orders),"germ length")
+    print(f"Double preimage: {count} jet cokernels, 73 slope pairs at log 2, left 1 and right 3")
+
+
+def two_coordinate_column():
+    # Mod z^n the lift requires y2(0)=0, y1(0)=y2'(0) for n>=2.
+    cases=0
+    for a,b in product(range(-8,9),repeat=2):
+        for n in range(2,12):
+            def mult(x1,x2):
+                return ([x2[0]]+[x1[i-1]+x2[i] for i in range(1,n)],[0]+x2[:-1])
+            y=([a]+[0]*(n-1),[0,b]+[0]*(n-2))
+            fiber=mult([0]*n,[a]+[0]*(n-1))
+            check(tuple(c[0] for c in fiber)==tuple(c[0] for c in y),"fiber lift (0,a)")
+            candidate=mult([0]*n,[b]+[0]*(n-1))
+            check((candidate==y)==(a==b),"constant pair lifts")
+            x1=[a+j*b for j in range(n)]
+            x2=[b-j*a for j in range(n)]
+            u,v=mult(x1,x2)
+            check(u[0]-v[1]==0 and y[0][0]-y[1][1]==a-b,"obstruction functional")
+            cases+=1
+    print(f"Real column: {cases} independent jet cases with diagonal kernel")
+
+
+# Section 61. Counts in finite binary spaces; comparison of shifted arrays.
+def volume_fibers():
+    # In this model use log2 subgroup index for nested costs.
+    def spaces(n):
+        a={frozenset([0])}
+        for x in range(1,2**n):
+            a.update([w.union(x^y for y in w) for w in a if x not in w])
+        return a
+    def dim(a):
+        check(len(a)&(len(a)-1)==0,"binary dimension")
+        return len(a).bit_length()-1
+    count=flags=0
+    for n in range(2,6):
+        all_subs=spaces(n)
+        for w in all_subs:
+            for k in range(1,n):
+                proj={x>>k for x in w}
+                fiber={x for x in w if x>>k==0}
+                check(n-dim(w)==n-k-dim(proj)+k-dim(fiber),"independent tests")
+                for y in proj:
+                    check(sum((x>>k)==y for x in w)==len(fiber),"fiber size")
+                count+=1
+            for b in all_subs:
+                if b<=w:
+                    for c in all_subs:
+                        if c<=b:
+                            check(len(w)//len(c)==len(w)//len(b)*(len(b)//len(c)),"chain index")
+                            flags+=1
+    print(f"Finite volumes: {count} projection tests and {flags} nested flags")
+
+
+def shifted_certificate_grid():
+    count=0
+    for exp1,exp2 in product(range(1,6),range(1,7)):
+        m,n=2**exp1,2**exp2
+        # Exact averaging identity: the cost difference telescopes to endpoints.
+        for k in range(1,8):
+            a=[[k+((i+2*j+k)**2%17) for j in range(n+1)]for i in range(m+1)]
+            change=F(sum(row[j-1]-row[j] for row in a for j in range(1,n+1)),(m+1)*n)
+            check(change==F(sum(row[0]-row[-1] for row in a),(m+1)*n),"shift endpoints")
+            check(abs(change)<=F(16,n),"mean shift bound")
+            count+=1
+    print(f"Array comparison: {count} finite grids with exact endpoint correction")
+
+
+# Section 62. Mapping fiber, including singular pivots. Compute torsion from cycle bases.
+def rational_fiber_check():
+    def ident(n):
+        return [[F(i==j) for j in range(n)] for i in range(n)]
+    def mul(a,b):
+        return [[sum(x*y for x,y in zip(row,col)) for col in zip(*b)]for row in a]
+    def add(a,b):
+        return [[x+y for x,y in zip(u,v)]for u,v in zip(a,b)]
+    def det(a):
+        return a[0][0]*a[1][1]-a[0][1]*a[1][0]
+    def inverse(a):
+        n=len(a)
+        m=[list(u)+v for u,v in zip(a,ident(n))]
+        d=F(1)
+        for j in range(n):
+            k=next((i for i in range(j,n) if m[i][j]),None)
+            if k is None:
+                return None
+            if k!=j:
+                m[k],m[j]=m[j],m[k]
+                d=-d
+            pivot=m[j][j]
+            d*=pivot
+            m[j]=[x/pivot for x in m[j]]
+            for i in range(n):
+                if i!=j:
+                    c=m[i][j]
+                    m[i]=[x-c*y for x,y in zip(m[i],m[j])]
+        return d,[row[n:]for row in m]
+    def pivot(p,q,f):
+        # B(1,0)^t=(p,f)^t, (0,1)B^{-1}=(-f,q).
+        b=[[p,-1/f],[f,F(0)]] if f else [[p,F(0)],[f,1/q]]
+        check(inverse(b)[1][1]==[-f,q],"inverse row")
+        return b
+    options=[(F(p),F(q),F(0)) for p,q in product((-2,3),(1,4))]
+    options.extend((F(p),F(p),F(f)) for p,f in product((0,-1,2),(-3,1,4)))
+    count=singular=unequal=0
+    I=ident(4)
+    Z=[[F(0)]*4 for _ in range(4)]
+    H=Z[:2]+I[:2]
+    for opts in product(options,repeat=2):
+        p,q,f=zip(*opts)
+        blocks=[pivot(*args) for args in opts]
+        d=[]
+        for i in range(2):
+            j=1-i
+            # On X^i + Y^(i+1), (d_X x, f x - d_Y y), before change of coordinates.
+            d.append([[F(x) for x in row] for row in (
+                [0,p[i],0,0],[0,0,0,0],[f[j],0,0,-q[j]],[0,f[i],0,0])])
+        check(mul(d[1],d[0])==Z==mul(d[0],d[1]),"differential squared")
+        # Lifts chosen independently in each degree. Use the preceding images
+        # as the first two basis vectors, then these lifts as the last two.
+        def basis(i,c):
+            u,v=c[1-i]
+            w,z=c[i]
+            return [[a[u],a[v],b[w],b[z]] for a,b in zip(d[1-i],I)]
+        for c in product(combinations(range(4),2),repeat=2):
+            P=[basis(i,c) for i in range(2)]
+            inv=[inverse(m) for m in P]
+            if all(inv):
+                break
+        else:
+            raise ValueError("no adapted fiber basis")
+        h=[mul(mul(P[1-i],H),inv[i][1]) for i in range(2)]
+        for i in range(2):
+            check(add(mul(d[1-i],h[i]),mul(h[1-i],d[i]))==I,"fiber contraction")
+            check(mul(h[1-i],h[i])==Z,"normalized homotopy")
+        # Exponentiate the real log torsion to compare positive rationals exactly.
+        actual=abs(inv[0][0]/inv[1][0])
+        want=abs(det(blocks[1])/det(blocks[0]))
+        check(actual==want,"odd minus even determinant")
+        if 0 in p or 0 in q:
+            singular+=1
+        else:
+            check(actual==abs((p[1]/p[0])/(q[1]/q[0])),"X minus Y")
+        if actual!=1:
+            unequal+=1
+            check(actual!=1/want,"opposite sign rejected")
+        count+=1
+    print(f"Mapping fibers: {count} contractions, {singular} singular cases, {unequal} sign-sensitive")
+
+
+# Section 63. Two vanishing pivots, exact rows without uniform fillings and shift of cone.
+def paired_pivots():
+    count=singular=0
+    for k,u,v,w in product(range(-19,20),(-3,1,5),(-2,1,3),(-2,1,3)):
+        t=F(k,19)
+        a=[u*(2+t),v*(1+t*t)]
+        def d(i,x,y):
+            z=a[i]*(x-t*y)
+            return t*z,z
+        # Use (t,1) as cycle basis, and (1/a_i,0) as a lift of the next cycle.
+        dets=[]
+        for i in range(2):
+            x,y=d(i,F(1,a[i]),0)
+            check((x,y)==(t,1),"cycle lift")
+            check(d(1-i,x,y)==(0,0),"cycle killed")
+            check(d(1-i,F(w,a[1-i]),0)==(t*w,w),"filling")
+            check(d(i,0,w)[0]==-t*t*a[i]*w,"pivot first coordinate")
+            dets.append(-1/a[i])
+        check(abs(dets[0]/dets[1])==abs(a[1]/a[0]),"torsion via cycle bases")
+        if t:
+            check(abs(d(1,0,1)[0]/d(0,0,1)[0])==abs(a[1]/a[0]),"regular pivot ratio")
+        else:
+            check(d(0,0,1)[0]==d(1,0,1)[0]==0,"simultaneous zeros")
+            singular+=1
+        count+=1
+    print(f"Two vanishing pivots: {count} fillings and volume ratios, {singular} at zero")
+
+
+def shrinking_rows():
+    count=0
+    for R,r in product(range(1,13),range(1,97)):
+        a,b,c=F(1,r),F(2,r),F(1,r)
+        check(b-c==a and b/a==2 and c/a==1,"torsion gap")
+        check((a*R>=1)==(r<=R),"filling radius")
+        count+=1
+    # Exponentiated values use positive ratios, parity reverses them.
+    for scale in range(1,13):
+        cone=F(scale)
+        fiber=1/cone
+        check(cone*fiber==1 and (scale!=2 or fiber**2==F(1,4)),"cone shift")
+    print(f"Nonuniform fillings: {count} row-radius pairs and 12 cone shifts")
+
+
+# Sections 64-65. Rational scalar series, a monotone test integrand and finite shifts.
+def radius_and_shift_759():
+    grids = series = shifts = row_tests = 0
+    for m, scale, degree in product((2, 5, 9, 21), (1, 7, 41), (1, 2, 3, 4)):
+        for j in range(1, m+1):
+            ratio = F(scale*m, m+j)
+            right = sum((ratio*(1+F(i,m)))**degree for i in range(1,m+1))/m
+            integral = ratio**degree * F(2**(degree+1)-1, degree+1)
+            total_jump = (2*ratio)**degree-ratio**degree
+            check(0 <= right-integral <= total_jump/m, "right sums versus integral")
+            grids += 1
+    for scale in (1, 2, 3, 5):
+        for j in range(1, 55):
+            def weighted(k):
+                return F((k+1)**2 * scale**k * 2**k, factorial(k))
+            if j+1 >= 8*scale:
+                check(weighted(j+1) <= weighted(j), "weighted coefficient ratio")
+            c = sum(F((-scale)**i * scale**(j-i), factorial(i)*factorial(j-i))
+                    for i in range(j+1))
+            check(c == 0, "positive coefficients of exp(w)exp(-w)")
+            series += 1
+    for n, blocks, u in product(range(1,10), range(1,6), (1,-1)):
+        size = n*blocks
+        for k in range(size+3):
+            cyc, trunc = {}, {}
+            for col in range(size):
+                pos, coeff = col, 1
+                for _ in range(k):
+                    pos += 1
+                    if pos % n == 0:
+                        pos -= n
+                        coeff *= u
+                cyc[(col,pos)] = coeff
+                wrap, remainder = divmod(col%n + k, n)
+                check((pos,coeff)==(col//n*n + remainder, u**wrap), "cyclic twist")
+                if col+k < size:
+                    trunc[(col,col+k)] = 1
+            changed = {p for p in cyc.keys() | trunc.keys() if cyc.get(p,0)!=trunc.get(p,0)}
+            inputs = {col for col,row in changed}
+            check(inputs == {c for c in range(size) if c%n>=n-min(n,k)}, "last inputs")
+            check(len(changed)<=2*k*blocks, "changed terms per position")
+            for ix in range(size):
+                check(sum(row==ix for col,row in changed)<=2, "row budget")
+                check(sum(col==ix for col,row in changed)<=2, "column budget")
+                row_tests += 1
+            if (n,blocks,k,u)==(4,2,2,1):
+                check(cyc.keys() & trunc.keys()=={(0,2),(1,3),(4,6),(5,7)}, "figure dots")
+                check(cyc.keys() - trunc.keys()=={(2,0),(3,1),(6,4),(7,5)}, "figure plus")
+                check(trunc.keys() - cyc.keys()=={(2,4),(3,5)}, "figure minus")
+            shifts += 1
+    # For qm=a/b the substitution r=t**b gives the radial density 2*b*t**(2*b-a-1).
+    good = bad = 0
+    for b in range(1,14):
+        for a in range(1,2*b+4):
+            degree = 2*b-a-1
+            if a<2*b:
+                check(degree>=0 and F(2*b,degree+1)==2/(2-F(a,b)), "disk integral")
+                good += 1
+            else:
+                check(degree<=-1, "nonintegrable power at or above threshold")
+                bad += 1
+    print("Radius grids:", grids, "series coefficients:", series)
+    print("Shift pairs:", shifts, "row/column tests:", row_tests, "figure signs: 4/4/2")
+    print("Radial exponents: integrable", good, "divergent", bad)
+
+
+# Sections 66-67. Delayed paths, planar moments, and the sign in the volume comparison.
+def delay_moments_759():
+    paths = corners = 0
+    for alpha, theta in product((F(1,2),F(2,3)),(F(1,2),F(3,5))):
+        for n in range(1,5):
+            for y in product((0,1,3,4), repeat=n+1):
+                loss = [max(0,left-alpha*right) for left,right in zip(y,y[1:])]
+                end = y[-1]
+                refined = alpha**n*end + sum(alpha**i*h for i,h in enumerate(loss))
+                check(y[0]<=refined<=alpha**n*4+sum(loss), "delay iteration")
+                check(max(y)<=end+sum(loss), "largest depth")
+                # j=2, c=1, t=1, beta=1/2. Use a square y_n for rational square roots.
+                if end in (0,1,4):
+                    slower = {0:0,1:1,4:2}[end]
+                    total = -2 - sum(loss)/theta + y[0] - slower
+                    check(total<=alpha**n*4-2-(1/theta-1)*sum(loss)-slower, "weight")
+                    corners += 1
+                paths += 1
+    def moments(points, weights):
+        return (sum(weights),sum(x*v for (x,y),v in zip(points,weights)),
+                sum(y*v for (x,y),v in zip(points,weights)))
+    planes = special = 0
+    grid = list(product((-1,0,1),repeat=2))
+    for points in combinations(grid,3):
+        (a,b),(c,d),(e,f) = points
+        det = (c-a)*(f-b)-(e-a)*(d-b)
+        for weights in product(range(-2,3),repeat=3):
+            if not any(moments(points, weights)) and any(weights):
+                check(det==0, "affinely independent points")
+                special += 1
+            planes += 1
+    for a,b in product(range(-4,5),repeat=2):
+        if a or b:
+            pts = ((a,b),(-a,-b),(0,0))
+            weights = (1,1,-2)
+            check(not any(moments(pts,weights)), "collinear moments")
+            two = sum(v*((x*x-y*y)+2j*x*y) for v,(x,y) in zip(weights,pts))
+            check(two==2*((a*a-b*b)+2j*a*b) and two!=0, "second moment")
+    volumes = 0
+    for a,b,x,y,h,k in product((-2,1,3), repeat=6):
+        # F_1 has d_infinity=x, chi=h, F_2 has d_infinity=y, chi=k.
+        # Choose the second offset so that the sum of fiber torsions is zero.
+        b2 = -a*x-b-2*y
+        p1,p2 = h-x,k-y
+        check(a*p1+2*p2 == (b+a*h)+(b2+2*k), "finite-place volume sign")
+        volumes += 1
+    print("Delayed paths:",paths,"rational weights:",corners)
+    print("Triangle/mass tests:",planes,"nontrivial collinear cancellations:",special)
+    print("Symmetric corrections: 80; volume signs:",volumes)
+
+
+# Section 68. Powers, central rectangles, and lengths of Gauss conditions.
+def marker_intersections_759():
+    def area(h,d,L):
+        stop = L if not h else min(L,F(d,h))
+        return (d*stop-h*stop*stop/2)/L
+    rewrites = rectangles = pairs = triples = 0
+    for p in (2,3,5,7):
+        for e in range(4):
+            k = p**e
+            for a in range(p):
+                # z^k expanded around z=a, only the first and last terms survive.
+                check(all((comb(k,j)*a**(k-j))%p==0 for j in range(1,k)), "Taylor shift")
+                for offset in (0,1,2,5,8):
+                    for j in range(min(k,10)):
+                        left = comb(k+offset,j)*a**(k+offset-j)
+                        right = comb(offset,j)*a**(k+offset-j)
+                        check((left-right)%p==0,"shift of a monomial on a jet")
+                        rewrites += 1
+    for n in range(1,5):
+        for row in product((F(1,4),F(1,2),F(5,8),F(3,4),F(7,8),F(1)),repeat=n):
+            q = prod(row)
+            t = prod(max(2*x-1,0) for x in row)
+            check(t>=max(0,2*q-1) and 1-q+t>=F(1,2), "common central rectangle")
+            rectangles += 1
+    for r,s in product(range(6),repeat=2):
+        for c in range(min(r,s)+1):
+            candidates = [F(j,60) for j in range(61)]
+            if r+s!=2*c:
+                candidates.append(F(s-c,r+s-2*c))
+            h = max(min(r*x+c*(1-x),c*x+s*(1-x)) for x in candidates)
+            check(c<=h and (h-c)**2==(r-h)*(s-h), "chordal reconstruction")
+            for d,L in product((1,2,3,5),repeat=2):
+                union = area(h,d,L)
+                check((union==area(r,d,L))==(r==c), "reverse inclusion")
+                check((union==area(s,d,L))==(s==c), "reverse inclusion swapped")
+                check(union>=max(area(r,d,L),area(s,d,L)), "colength of intersection")
+                # Verify by integrating each linear segment including the breakpoint.
+                cuts = sorted(set([0,L]+([F(d,h)] if h and d<L*h else [])))
+                exact = sum((max(d-h*x,0)+max(d-h*y,0))*F(y-x,2)
+                            for x,y in zip(cuts,cuts[1:]))
+                check(exact==L*union, "clipped linear integral")
+                pairs += 1
+    for n in range(25):
+        for r,d in product(range(1,6), repeat=2):
+            best = min(max(0,d-r*min(i,j,n-i-j))
+                       for i in range(n+1) for j in range(n-i+1))
+            check(best==max(0,d-r*(n//3)), "three root multiplicities")
+            check(area(F(r,3),d,1)>area(F(r,2),d,1), "three distinct reductions")
+            triples += 1
+    print("Taylor rewrites:",rewrites,"central rectangles:",rectangles)
+    print("Disc pairs:",pairs,"three-disc comparisons:",triples)
+
+
+# Section 69. Local coordinates, Fig. 8 and the inertia quotient for ninth roots.
+def branches_and_bands_759():
+    def area(x,r):
+        return F(max(x,0)**2-max(x-r,0)**2,2)
+    def poly_area(points):
+        return abs(sum(a*d-b*c for (a,b),(c,d) in zip(points,points[1:]+points[:1])))/2
+    def poly(x,r):
+        x = max(F(0),x)
+        edge = min(r,x)
+        return [(0,0),(x,0),(x-edge,edge),(0,edge)]
+    def v3(t):
+        n = 0
+        while t%3==0:
+            t //= 3
+            n += 1
+        return n
+    densities = bands = exposures = 0
+    for l,tx,ty in product((F(1,2),1,3), (F(1,8),F(1,2),F(3),F(8)), (F(1,3),F(1),F(5))):
+        # tx and ty stand for exp(T_X), exp(T_Y).
+        rx,ry = l/tx,l/ty
+        check(l*l*tx/ty==rx*ry*tx*tx, "two-edge density")
+        check(l*tx/ty==ry*tx, "one-edge density")
+        check(tx/(2*(1+tx/ty))==1/(2*(1/tx+1/ty)), "opposite signs at infinity")
+        densities += 1
+    for x,r in product(range(-5,31),range(21)):
+        x,r = F(x,3),F(r,4)
+        check(poly_area(poly(x,r))==area(x,r),"band area")
+        for s in (F(1,5),F(2,3),F(4)):
+            if x>=r+s:
+                check(area(x,r+s)-area(x,r)-area(x,s)==-r*s,"stacked bands")
+                exposures += 1
+        bands += 1
+    check(poly(F(4),F(7,5))==[(0,0),(4,0),(F(13,5),F(7,5)),(0,F(7,5))],"figure vertices")
+    check(area(4,F(7,5))==F(231,50),"figure area")
+    # v_pi(3)=6. At z=1+pi evaluate z^a-z=z*(z^(a-1)-1) by its unique lowest term.
+    units = (1,2,4,5,7,8)
+    vals = {}
+    for a in units[1:]:
+        costs = [6*v3(comb(a-1,j))+j for j in range(1,a)]
+        check(costs.count(min(costs))==1,"unique leading term")
+        vals[a] = min(costs)
+    low = max(vals.values())-1
+    wild = {1} | {a for a,v in vals.items() if v>=2}
+    high = F(sum(1+sum(v>=i+1 for v in vals.values()) for i in range(1,low+1)),len(units))
+    check((low,wild,high)==(2,{1,4,7},1),"breaks")
+    weights = {a:1+len(units)*high*F(a in wild,len(wild)) for a in vals}
+    check(weights==vals and weights[4]==3 and weights[-4%9]==1,"unequal weights")
+    tests = 0
+    for den,r,s in product(range(2,14),range(1,7),range(1,5)):
+        for num in range(1,den):
+            theta = F(num,den)
+            masses = {1:r*theta, 8:r*(1-theta)}
+            intersection = sum(weights[(a*4)%9]*v*s for a,v in masses.items())
+            extra = F(len(units),len(wild))*sum(v*s for a,v in masses.items() if a in wild)
+            check(intersection-r*s==extra==2*theta*r*s, "branch cokernel")
+            check(1<intersection/(r*s)<3, "reverse average")
+            tests += 1
+    print("Local density triples:", densities, "bands:", bands, "stacked:",exposures)
+    print("Fig. 8 area: 231/50; lower/upper breaks: 2/1; weights: 3, 1; mass triples:", tests)
+
+
+# Section 70. Two probes, disjoint intervals, unequal path widths and the filtration index.
+def path_masks_759():
+    def times_difference(poly, widths, p):
+        step = dict(poly)
+        for i,w in enumerate(widths):
+            result = dict(step)
+            for t,v in step.items():
+                if t[i]+1<w:
+                    nxt = t[:i]+(t[i]+1,)+t[i+1:]
+                    result[nxt] = (result.get(nxt,0)+v)%p
+            step = result
+        for t,v in poly.items():
+            step[t] = (step[t]-v)%p
+        return {t:v for t,v in step.items() if v}
+    # For the open offset intervals, the two destination intervals must be strictly separated.
+    probes = 0
+    for k in range(1,32):
+        width = F(k,256)
+        a,b = F(3,2),F(7,4)
+        radius = F(1,16)
+        check(a+radius+width<b-radius and b-a+2*radius+width<1, "probe destinations")
+        probes += 1
+    counts = []
+    for p,n in ((2,2),(2,4),(2,8),(2,16),(3,3),(3,9),(5,5)):
+        widths = (n+1,)*(p-1)+(n-p+1,)
+        degree = p*n-p
+        check(sum(widths)==p*n and sum(w-1 for w in widths)==degree, "path budget")
+        term = {(0,)*p:1}
+        for _ in range(degree):
+            term = times_difference(term,widths,p)
+        top = tuple(w-1 for w in widths)
+        check(term=={top:factorial(p-1)%p},"last surviving power")
+        if (p,n)==(3,3):
+            check(term=={(3,3,0):2} and widths==(4,4,1), "explicit path example")
+        check(not times_difference(term,widths,p), "nilpotence index")
+        counts.append(degree+1)
+    indices = 0
+    for p,d,b,h in product((2,3,5,7,11),range(1,5),range(1,6),(F(1,8),F(1,3),F(2))):
+        got = sum(d*h*i*b*h for i in range(p))
+        check(got==d*b*h**2*comb(p,2),"index")
+        indices += 1
+    print("Probe interval tests:", probes, "nilpotence indices:", *counts, "index tests:",indices)
+
+
+# Section 71. Artin-Schreier orders, trace in characteristic p, and changes of auxiliary axis.
+def ramified_trace_759():
+    breaks = traces = changes = 0
+    for p in (2,3,5,7,11,13,17,19):
+        for B in range(1,5*p+1):
+            if not B%p:
+                continue
+            c = (-pow(B,-1,p))%p
+            a = (1+B*c)//p
+            check(p*a-B*c==1 and c%p, "upstairs parameter")
+            orders = [min(p*a-B*j for j in range(c) if comb(c,j)*u**(c-j)%p) for u in range(1,p)]
+            check(set(orders)=={1+B} and sum(orders)==(p-1)*(1+B), "orders of conjugate differences")
+            check(len({-j*B%p for j in range(p)})==p, "value classes")
+            breaks += 1
+        for j in range(p):
+            tr = [sum(comb(j,k)*u**(j-k) for u in range(p))%p for k in range(j+1)]
+            delta = [0]*j+[1]
+            for _ in range(p-1):
+                delta = [sum(comb(i,k)*delta[i] for i in range(k+1,j+1))%p for k in range(j+1)]
+            check(tr==delta==[factorial(j)%p if j==p-1 else 0]+[0]*j, "trace and last difference")
+            traces += 1
+        for m in range(1,21):
+            b = p+(m*p*p)//(p-1)+1
+            b += int(b%p==0)
+            for B in (b+(-2*b)%p+k*p for k in (1,4,10)):
+                check(B>b>p and (b+B)%p==0 and b%p and B%p, "break choices")
+                values = []
+                margins = []
+                for h in (b,b-p):
+                    first = F((p-1)*B-h,p)
+                    changed = ((p-1)*B-F(h,p))/p
+                    check(first.denominator==1 and changed-first==F(h*(p-1),p*p), "trace margin")
+                    values.append(first)
+                    margins.append(changed-first)
+                check(values[1]-values[0]==1 and 1+min(margins)>m, "agreement through m")
+                changes += 1
+    print("Artin-Schreier orders:",breaks,"trace polynomials:",traces,"parameter margins:",changes)
+
+
+# Section 72. Quotient gains, cyclotomic averaging and the two valuation scales.
+def valuations_759():
+    def phi(p,n):
+        return (p-1)*p**(n-1)
+    def vp(n,p):
+        check(n!=0, "nonzero difference")
+        v=0
+        while n%p==0:
+            n//=p
+            v+=1
+        return v
+    averages = scales = costs = identities = 0
+    for p,n in ((2,5),(3,4),(5,3),(7,2)):
+        q = p**n
+        group = [i for i in range(q) if i%p]
+        check(len(group)==phi(p,n), "inertia size")
+        for m in range(1,n+1):
+            classes = {}
+            for i in group:
+                classes.setdefault(i%(p**m),[]).append(i)
+            labels = list(classes)
+            size = len(labels)
+            check(size==phi(p,m), "cosets of principal units")
+            for i in group:
+                for j in labels:
+                    if (i-j)%(p**m)==0:
+                        continue
+                    # v(zeta_(p^n)^i-zeta_(p^n)^u) = 1/phi(p^(n-v_p(i-u))).
+                    top = sum(F(phi(p,n),phi(p,n-vp(i-u,p))) for u in classes[j])
+                    sub = F(phi(p,m),phi(p,m-vp(i-j,p)))
+                    check(top==len(classes[j])*sub, "conjugate uniformizer average")
+                    averages += 1
+            for e in (1,p,p+1,2*p+1):
+                w = F(p,(p-1)*e)
+                for B in (w,3*w,8*w):
+                    k = n
+                    while 2*e*B>=p**k:
+                        k+=1
+                    check(B/p**k<F(1,2*e) and w/p**k==F(1,e*phi(p,k)), "cutoff and uniformizer")
+                    check((B/p**k)/(w/p**k)==B/w, "scaled ratio")
+                    scales += 1
+            # Truncated cyclotomic similarity on the quotient at upper level m.
+            for i in labels:
+                row = [1+sum(phi(p,k) for k in range(1,m+1) if (i-j)%p**k==0) for j in labels]
+                check(sum(row)==size*(1+m),"mean similarity")
+                for a in (F(1,5),F(5,2)):
+                    P = [F((j+1)%4,3) for j in labels]
+                    Q = [F(j%3,2) for j in labels]
+                    R = [max(x,y)+a/(size*(1+m)) for x,y in zip(P,Q)]
+                    for V in (P,Q):
+                        check(sum(u*(r-v) for u,r,v in zip(row,R,V))>=a,"subideal gain")
+                    check(a*(2*sum(R)-sum(P)-sum(Q))==a*sum(abs(x-y) for x,y in zip(P,Q))+2*a*a/(1+m),"TV bound")
+                    costs+=1
+    for widths in product((F(1,3),F(1,2),F(1),F(3)), repeat=4):
+        for M in (1,3,8):
+            r=sum(widths)
+            t=M*r+1
+            left=r*t-M*r*r/2+M*sum(x*y for x,y in combinations(widths,2))
+            check(left==sum(x*t-M*x*x/2 for x in widths), "cluster colength")
+            identities+=1
+    print("Conjugate averages:",averages,"rescalings:",scales,"quotient costs:",costs,"colengths:",identities)
+
+
+# Section 73. Cyclotomic atom masses, interpolation, binomial divisibility, and graph ranks.
+def interpolation_759():
+    bound_cases = factors = roots = coefficients = ranks = 0
+    for p in (2,3,5,7):
+        for n in range(1,5):
+            N = p**n
+            primitive = [u for u in range(1,N) if u%p]
+            check(len(primitive)*F(p,(p-1)*N)==1, "total mass of cyclotomic atoms")
+            check(all(comb(p,k)%p==0 for k in range(1,p)), "Frobenius difference")
+            factors += 1
+            for eps in (F(1,9),F(1,11),F(1,32)):
+                low, high = N-ceil(3*eps*N),N+ceil(3*eps*N)
+                for ell in range(ceil((1-eps)*N),int((1+eps)*N)+1):
+                    check(ell-ceil(eps*N)>=low and high-ell+1>=ceil(eps*N),"two inclusions by degree")
+                    bound_cases+=1
+        # Formal coordinates in the independent directions 1,c.
+        offsets = set(product(range(p),repeat=2))
+        for a,b in offsets:
+            translated = {((u+a)%p,(v+b)%p) for u,v in offsets}
+            check(translated==offsets, "translation of the p^2 roots")
+            roots+=1
+        for j in range(1,5):
+            top = p**j
+            binom = 1
+            for u in range(1,top+1):
+                binom = binom*(top-u+1)//u
+                check(u*binom%top==0, "binomial factor")
+                for m in range(1,j+1):
+                    if binom%p**m:
+                        check(u%p**(j-m+1)==0 and u-4*(m-1)>=p**(j-m+1)-4*(m-1), "Witt power lower bound")
+                    coefficients+=1
+    for k,m in product(range(6),range(4)):
+        degrees = set()
+        for indices in product(range(k),repeat=2*m):
+            degrees.add(tuple(x+y for x,y in zip(indices[::2],indices[1::2])))
+        check(len(degrees)==max(0,2*k-1)**m, "graph factor count with empty product")
+        ranks+=1
+    print("Atom masses:", factors, "power bounds:",bound_cases,"root permutations:",roots,
+          "binomial tests:",coefficients,"graph dimensions:",ranks)
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[2]
     for file, expected in (
         ("original/0759/build/main.tex", "1365ce044c69c6e21c1a6bf1f04b5b98850cac75a5b281a5fb5262a23d38b27a"),
-        ("translated/0759/main.tex", "734d958e609b718d796afbb20e7ff51aa5941f6d170be2dafa400649f55ebde1"),
+        ("translated/0759/main.tex", "935d06332679616835c2c20d5c2a84344a555d855d2abed5c35b15f1e80afa85"),
     ):
         check(sha256((root/file).read_bytes()).hexdigest()==expected,file)
     finite()
@@ -2308,3 +3394,33 @@ if __name__ == "__main__":
     diagram_morphisms()
     shifted_fiber_signs()
     adjacent_lengths()
+    polar_disjoint_axes()
+    cut_boxes()
+    phase_thresholds()
+    comparison_factorization()
+    cone_totalization()
+    depth_labels()
+    prefix_shifts()
+    radical_expansion()
+    marked_star_terms()
+    disk_pivots()
+    disk_wraps()
+    sector_kernel()
+    sector_moment()
+    boundary_monomials()
+    two_radii_blocks()
+    doubled_preimage()
+    two_coordinate_column()
+    volume_fibers()
+    shifted_certificate_grid()
+    rational_fiber_check()
+    paired_pivots()
+    shrinking_rows()
+    radius_and_shift_759()
+    delay_moments_759()
+    marker_intersections_759()
+    branches_and_bands_759()
+    path_masks_759()
+    ramified_trace_759()
+    valuations_759()
+    interpolation_759()
