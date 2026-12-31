@@ -4,6 +4,95 @@ from structure import features, doubled_comparison, manuscript_title, paragraphs
 
 
 class RecoveryChecks(unittest.TestCase):
+    def test_lfunctions_equations_and_sources(self):
+        from synthetic_lfunctions import (event_rows, translate_markers, LINKS,
+                                         LOCATORS, FIGURE_TEXT, PREDICATES)
+        self.assertEqual(tuple(map(len, (LINKS, LOCATORS, FIGURE_TEXT, PREDICATES))),
+                         (5, 595, 25, 71))
+        a = (r"\cite[Theorem~1.1]{II}\inPeriods{theorem}{2.8}\inBSD{theorem}{8.1}"
+             r"\[a+u=\text{subsum}\]\begin{tikzpicture}\node at (8,0) {One pole};\end{tikzpicture}")
+        b = (r"\cite[定理~1.1]{II}\inPeriods{theorem}{2.8}\inBSD{theorem}{8.1}"
+             r"\[a+u=\text{子和}\]\begin{tikzpicture}\node at (8,0) {一个极点};\end{tikzpicture}")
+        self.assertEqual(event_rows(translate_markers(a)), event_rows(b))
+        for old, new in (("Periods", "Construction"), ("8.1", "8.2"), ("一个极点", "两个极点"),
+                         ("定理", "引理"), ("a+u", "a-u"), ("子和", "和"), ("8,0", "8,1")):
+            self.assertNotEqual(event_rows(b.replace(old, new)), event_rows(b))
+        with self.assertRaisesRegex(ValueError, "Unreviewed"):
+            translate_markers(r"\cite[Theorem~999999]{II}")
+
+    def test_lfunctions_link_order(self):
+        from synthetic_lfunctions import event_rows
+        a = r"若一个\hyperref[def:chart]{右子坐标图}与 $\Sigma$ 不交"
+        b = r"与 $\Sigma$ 不交的\hyperref[def:chart]{右子坐标图}"
+        self.assertNotEqual(event_rows(a), event_rows(b))
+        self.assertNotEqual(event_rows(a), event_rows(a.replace("chart", "chart2")))
+
+    def test_lfunctions_companion_order(self):
+        import re
+        from collections import Counter
+        from check import ROOT, read
+        def entries(name):
+            body = read(ROOT / name).split(r"\begin{document}")[1]
+            return re.findall(r"\\in(Construction|Comparison|Periods|Elliptic|BSD)\{([^{}]+)\}\{([^{}]+)\}", body)
+        source = entries("original/0762/build/main.tex")
+        self.assertEqual(Counter(k for k, _, _ in source),
+                         dict(Construction=3, Comparison=2, Periods=19, Elliptic=18, BSD=9))
+        self.assertEqual(len(set(source)), 29)
+        self.assertEqual(source, entries("translated/0762/main.tex"))
+
+    def test_lfunctions_bibliography_and_proceedings(self):
+        from check import ROOT, read
+        from synthetic_lfunctions import verify_titles
+        a = read(ROOT / "original/0762/build/main.tex")
+        b = read(ROOT / "translated/0762/main.tex")
+        a = a.replace("Other references", "其他参考文献")
+        b = b.replace("\\par}\n\\nopagebreak[4]\n译名《", "\\par}\n译名《")
+        verify_titles(a, b)
+        for old, new in (("载于《", "另见《"), ("译名《", "《"), (r"\bibitem{MillerBSD}", r"\bibitem{Miller}"),
+                         ("椭圆曲线札记 I", "Notes I"), ("$L^p$ 界", "$L^q$ 界"),
+                         ("第 2 版。", "第 2 版。$x$"), ("论文集预印本。", r"\input{foo}"),
+                         ("arXiv:2302.07073v2", "arXiv:2302.07073v3")):
+            self.assertIn(old, b)
+            with self.subTest(old=old), self.assertRaises(ValueError):
+                verify_titles(a, b.replace(old, new, 1))
+
+    def test_lfunctions_index_labels(self):
+        from check import ROOT, read
+        from synthetic_lfunctions import index_titles, index_targets, check_index
+        src = read(ROOT / "translated/0762/main.tex")
+        index_titles(src)
+        index_targets(src)
+        with self.assertRaisesRegex(ValueError, "index"):
+            index_titles(src.replace(r"\ixterm{零点的纵坐标}", r"\ixterm{zero ordinates}"))
+        pair = r"\ixpair{def:pool}{hd:descent}"
+        self.assertIn(pair, src)
+        with self.assertRaisesRegex(ValueError, "index"):
+            index_targets(src.replace(pair, r"\ixpair{def:pool}{unknown}"))
+        with self.assertRaisesRegex(ValueError, "index"):
+            check_index(src, src.replace(pair, r"\ixpair{hd:descent}{def:pool}"))
+
+    def test_lfunctions_aux_type_and_original_digest(self):
+        from check import compare_indexes
+        spec = dict(numbered_labels=2, bibcite_count=0)
+        a = ({"ad:box": "8.9", "ad:box@cref": "[definition][9][8]8.9"}, {})
+        b = ({"ad:box": "8.9", "ad:box@cref": "[theorem][9][8]8.9"}, {})
+        with self.assertRaisesRegex(ValueError, "ad:box@cref"):
+            compare_indexes(762, a, b, spec)
+        with self.assertRaisesRegex(ValueError, "原版"):
+            compare_indexes(762, a, a, spec)
+
+    def test_lfunctions_pinned_url_and_counters(self):
+        from check import ROOT
+        from structure import read, MARKER
+        from synthetic_lfunctions import prepare
+        pa, a = read(ROOT / "original/0762/build/main.tex")[0].split(MARKER)
+        pb, b = read(ROOT / "translated/0762/main.tex")[0].split(MARKER)
+        for old, new in (("nameddest=", ""), ("{secnumdepth}{3}", "{secnumdepth}{2}"),
+                         ("{equation}{section}", "{equation}{part}"),
+                         ("{rsfs}", "{mathrsfs}"), ("{theorem}{#1}", "{theorem}{lemma}")):
+            with self.assertRaises(ValueError):
+                prepare(pa, a, pb.replace(old, new), b)
+
     def test_periods_reference_types_and_companions(self):
         from synthetic_periods import event_rows, translate_markers
         a = r"\cite[Theorem~1.1]{II}\inComparison{theorem}{2.8}\inLFunctions{theorem}{8.1}"
@@ -45,6 +134,12 @@ class RecoveryChecks(unittest.TestCase):
             check_index(src, src.replace(pair, r"\ixpair{vol:potentials}{main:decomposition}"))
 
     def test_periods_index_table(self):
+        self.check_index_table("0760", 375)
+
+    def test_lfunctions_index_table(self):
+        self.check_index_table("0762", 252)
+
+    def check_index_table(self, numstr, size):
         import csv
         import re
         from check import ROOT, read
@@ -56,9 +151,9 @@ class RecoveryChecks(unittest.TestCase):
                 elif line.startswith((r"\ixparent{", r"\ixterm{", r"\ixsubterm{")):
                     for entry in re.split(r"(?=\\ix(?:parent|term|subterm)\{)", line)[1:]:
                         yield i, group, entry
-        rows = list(csv.DictReader(read(ROOT / "qa/0760/index-terms.tsv").splitlines(), delimiter="\t"))
-        self.assertEqual(len(rows), 375)
-        for name, language in (("original/0760/build/main.tex", "en"), ("translated/0760/main.tex", "zh")):
+        rows = list(csv.DictReader(read(ROOT / f"qa/{numstr}/index-terms.tsv").splitlines(), delimiter="\t"))
+        self.assertEqual(len(rows), size)
+        for name, language in ((f"original/{numstr}/build/main.tex", "en"), (f"translated/{numstr}/main.tex", "zh")):
             for row, (num, group, line) in zip(rows, entries(name), strict=True):
                 if language == "en":
                     self.assertEqual(int(row["line"]), num)

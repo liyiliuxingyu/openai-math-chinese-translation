@@ -2,7 +2,7 @@
 from fractions import Fraction as F
 from hashlib import sha256
 from itertools import combinations, permutations, product
-from math import acos, atan, ceil, comb, exp, factorial, floor, fsum, gcd, inf, isclose, isqrt, log, pi, prod, sin, sqrt
+from math import acos, atan, ceil, comb, cos, exp, factorial, floor, fsum, gcd, inf, isclose, isqrt, log, pi, prod, sin, sqrt
 from pathlib import Path
 
 
@@ -2350,11 +2350,61 @@ def period_and_twists_762():
     print(f"50.4-5 exact integral enclosures={total}, selection cutoffs={len(chosen)}, local squares={local}")
 
 
+# Section 51. Finite trigonometric sums, jump identity and the atom at log 2.
+def sharp_windows_762():
+    from cmath import exp
+    # Discrete average on a whole period. No nonzero difference of frequencies
+    # is a multiple of the grid size. This is a finite model, not a zero list.
+    n=128
+    shifts=[2*pi*j/n for j in range(n)]
+    mult={1:1,2:3,3:1,7:2,11:4,17:1}
+    wave=[sum(2*m*sin(t*y)/t for t,m in mult.items()) for y in shifts]
+    check(abs(sum(wave)/n)<2e-13,"mean")
+    variances=[]
+    for j,h in enumerate(shifts):
+        products=[(a,wave[(i+j)%n]) for i,a in enumerate(wave)]
+        cov=sum(a*b for a,b in products)/n
+        var=sum((a-b)**2 for a,b in products)/n
+        check(abs(cov-sum(2*(m/t)**2*cos(t*h) for t,m in mult.items()))<2e-12,"covariance")
+        check(abs(var-sum(4*(m/t)**2*(1-cos(t*h)) for t,m in mult.items()))<2e-12,"variance")
+        variances.append(var)
+    for t in range(1,n//2):
+        coef=sum(v*exp(-1j*t*h) for v,h in zip(variances,shifts))/n
+        check(abs(coef+2*(mult.get(t,0)/t)**2)<3e-12,"variance spectrum")
+    # Split the integral at each jump of A; combine r*gamma and log(sqrt(2)/L*) in c.
+    knots=[(log(p),log(d/p)) for p,d in [(2,5),(3,4),(5,5),(7,9),(11,7),(13,15),(17,20)]]
+    def A(x):
+        return sum(w for t,w in knots if t<=x)
+    trials=0
+    cuts=[0.5,1.0,1.5,2.0,2.5,3.0]+[t for t,_ in knots]
+    for r,c,y,z in product(range(4),(-1.5,0.0,2.3),cuts,cuts):
+        if y>=z:
+            continue
+        def R(x):
+            return x*(A(x)-r*log(x)-c)
+        def primitive(x,a):
+            return x*(a-r*(log(x)-1)-c)
+        grid=[y]+[t for t,w in knots if y<t<z]+[z]
+        integral=sum(primitive(b,A(a))-primitive(a,A(a)) for a,b in zip(grid,grid[1:]))
+        direct=sum(t*w for t,w in knots if y<t<=z)
+        check(abs(direct-(r*(z-y)+R(z)-R(y)-integral))<5e-14,"open-left prime window")
+        trials+=1
+    for z in (0.25,1,2,7,23):
+        check(abs(-(log(z)-log(2*z))/2-log(2)/2)<1e-15,"square correction")
+    counts=[]
+    for c in (0,1):
+        pts=[(x,y) for x,y in product(range(2),repeat=2) if (y*y+y-x**3-x**2+2*x-c)%2==0]
+        counts.append(1+len(pts))
+    weights=[-F(3-x,2) for x in counts]
+    check(counts==[5,1] and weights==[1,-1],"weights in units of log 2")
+    print(f"51 grid={n}, frequencies={n//2-1}, jump windows={trials}, square corrections=5, points={counts}, weights/log(2)={list(map(int,weights))}")
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[2]
     for file, expected in (
         ("original/0762/build/main.tex", "b16e68addb25aa6f264e064f3fcb8b9ae0110fb1ffc1ad444e615012be8e8d88"),
-        ("translated/0762/main.tex", "6d39f1fe23fb08bf67b8656cf70c4d9e31e848260b62f1f2d3b7122abb8abc05"),
+        ("translated/0762/main.tex", "d7c7f6bdfbd68d199c80b0dce171d103f4902534d6a0e353efc88bdc633608f4"),
     ):
         check(sha256((root/file).read_bytes()).hexdigest()==expected,file)
     opening_762()
@@ -2400,3 +2450,4 @@ if __name__ == "__main__":
     one_count_762()
     count_lists_762()
     period_and_twists_762()
+    sharp_windows_762()

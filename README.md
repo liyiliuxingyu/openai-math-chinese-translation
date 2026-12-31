@@ -4,9 +4,9 @@ OpenAI math 中文全译工程与 Dot 对话全部续作工程文件，含原稿
 
 ## 论文全译进度
 
-[第 113–263、266–272、275–337、757–761、763–764 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [764 篇逐篇状态及单列旧稿](paper_updates/catalogue-764.csv) · [最新接续位置](paper_updates/progress.json)
+[第 113–263、266–272、275–337、757–764 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [764 篇逐篇状态及单列旧稿](paper_updates/catalogue-764.csv) · [最新接续位置](paper_updates/progress.json)
 
-第 001–263、266–272、275–337、757–761、763–764 篇已译完，共 340 篇。合订本共 15,829 页。最新单行本为[第 760 篇《综合算术上同调 III. 周期、高度与调节子》](paper_updates/output/760_zh.pdf)，另有[可编辑源码](paper_updates/translated/0760/)和[校读记录](paper_updates/qa/0760/notes.md)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 424 篇，其中第 264–265、273–274 篇暂未翻译。另列旧稿《VP 与 VNP 不同》。[第 762 篇《综合算术上同调 IV. 阿贝尔簇的 L 函数》](paper_updates/next-762.json)已译到第 50 节末，从英文第 25,668 行接续，见[在译稿与核验范围](paper_updates/qa/0762/notes.md)。
+第 001–263、266–272、275–337、757–764 篇已译完，共 341 篇。合订本共 16,125 页。最新单行本为[第 762 篇《综合算术上同调 IV. 阿贝尔簇的 L 函数》](paper_updates/output/762_zh.pdf)，另有[可编辑源码](paper_updates/translated/0762/)和[校读记录](paper_updates/qa/0762/notes.md)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 423 篇，其中第 264–265、273–274 篇暂未翻译。另列旧稿《VP 与 VNP 不同》。本次合订的下一篇为[第 753 篇《数域上阿贝尔簇的 Tate–Shafarevich 群的有限性》](paper_updates/next-753.json)。
 
 本轮优先处理 12 月 25 日版的八篇新稿和一篇修订稿，之后回到[第 338 篇](paper_updates/next-338.json)。合订本按完成顺序追加，目录编号不变。
 
