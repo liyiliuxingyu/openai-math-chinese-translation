@@ -47,5 +47,18 @@ PREDICATES = {
     "node[right] {source}": "node[right] {源}",
     "node[right] {target}": "node[right] {目标}",
     "\\text{ of color }": "\\text{ 的颜色为 }",
-    "\\qquad\\text{with}\\qquad F_{-1}": "\\qquad\\text{与}\\qquad F_{-1}"
+    "\\qquad\\text{with}\\qquad F_{-1}": "\\qquad\\text{与}\\qquad F_{-1}",
+    "\\text{root pin duration}": "\\text{根钉扎的持续时间}",
+    "{\\rm active\\ leaf}": "\\text{为活跃叶}",
+    "{\\rm spectator}": "\\text{为附加轴}",
+    "\\text{thickness in $i$ units}": "\\text{以 $i$ 为单位的厚度}",
+    "T\\text{ on }I}": "T\\text{ 在 }I\\text{ 上}}",
+    "\\text{in }\\operatorname{Pro}(\\mathcal A).": "\\text{在 }\\operatorname{Pro}(\\mathcal A)\\text{ 中}.",
+    "\\text{whenever } \\Re z=-1/2,\\quad\\zeta(1+z)=0.": "\\text{只要 } \\Re z=-1/2,\\quad\\zeta(1+z)=0.",
+    "\\text{thickness in \\(j\\)-units}": "\\text{以 \\(j\\) 为单位的厚度}",
+    "\\nu\\ {\\rm on}\\ i}": "\\nu\\ \\text{位于}\\ i}",
+    "\\text{(\\cite[Definition~55.5]{III}).}": "\\text{（\\cite[定义~55.5]{III}）.}",
+    "\\text{string row}": "\\text{串所成的行}",
+    "\\text{piece rows}": "\\text{各片所成的行}",
+    "\\text{adjacent-overlap rows}": "\\text{相邻片的重叠部分所成的行}"
 }
