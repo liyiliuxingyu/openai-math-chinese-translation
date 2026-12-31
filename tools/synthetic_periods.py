@@ -30,5 +30,22 @@ PREDICATES = {
     "\\text{Terminal depth }": "\\text{终止深度 }",
     "\\text{same disk}": "\\text{同一圆盘}",
     "j\\text{ over } y_t": "j\\text{ 位于 } y_t\\text{ 上方}",
-    "j\\text{ over }y_t": "j\\text{ 位于 }y_t\\text{ 上方}"
+    "j\\text{ over }y_t": "j\\text{ 位于 }y_t\\text{ 上方}",
+    "{\\small outward}": "{\\small 去程}",
+    "{\\small return}": "{\\small 回程}",
+    "{\\small prefix}": "{\\small 前缀}",
+    "{\\small continuation}": "{\\small 延拓}",
+    "{\\small cutoff reduction}": "{\\small 降低截断值}",
+    "\\mathrm{constant}": "\\text{常值延拓}",
+    "\\text{ wide}": "\\text{ 为宽扭曲}",
+    "\\text{in }\\mathcal S,": "\\text{在 }\\mathcal S\\text{ 中},",
+    "\\text{for primary transport}": "\\text{用于主系统的传输}",
+    "\\text{for dual transport}": "\\text{用于对偶系统的传输}",
+    "\\text{to color }": "\\text{分给颜色 }",
+    "\\text{every prime }": "\\text{每个素数 }",
+    "\\text{bands}": "\\text{各带}",
+    "node[right] {source}": "node[right] {源}",
+    "node[right] {target}": "node[right] {目标}",
+    "\\text{ of color }": "\\text{ 的颜色为 }",
+    "\\qquad\\text{with}\\qquad F_{-1}": "\\qquad\\text{与}\\qquad F_{-1}"
 }

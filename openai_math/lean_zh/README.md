@@ -413,7 +413,7 @@
 
 ## 编译实测
 
-[第 0196 批本地编译](local-0196.json)使用 Lean 4.34.1 和固定的 mathlib 版本，按上游 Git 对象补齐译库外依赖。截至 2026-12-30 17:17:35 UTC，本批 77 份通过本地编译，3 份未验证。已通过的目标含 0 条警告，其中 0 条与占位证明有关。已核对逐文件源码、日志及编译产物的 SHA-256。本地结果不累加到 GitHub 作业的去重统计，未运行 Comparator。
+[第 0196 批本地编译](local-0196.json)使用 Lean 4.34.1 和固定的 mathlib 版本，按上游 Git 对象补齐译库外依赖。截至 2026-12-31 00:35:36 UTC，本批 78 份通过本地编译，2 份未验证。已通过的目标含 0 条警告，其中 0 条与占位证明有关。已核对逐文件源码、日志及编译产物的 SHA-256。本地结果不累加到 GitHub 作业的去重统计，未运行 Comparator。
 
 [第 0195 批本地编译](local-0195.json)使用 Lean 4.34.1 和固定的 mathlib 版本，按上游 Git 对象补齐译库外依赖。截至 2026-12-30 13:04:18 UTC，本批 80 份通过本地编译，0 份未验证。已通过的目标含 0 条警告，其中 0 条与占位证明有关。已核对逐文件源码、日志及编译产物的 SHA-256。本地结果不累加到 GitHub 作业的去重统计，未运行 Comparator。
 
@@ -603,6 +603,7 @@
 - [第 0193 批编译记录](validation/0193.json)对应[主分支作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/52621296393/job/162836224026)。固定工具链下 2362 个目标均通过。第 0193 批中 39 份通过本次常规 CI，41 份未纳入本次 CI。另补验早期批次中依赖已齐的 491 份。各批本地实测另计。按常规 CI 口径，第 0011–0193 批共 4064 份，2361 份编译通过，1703 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0194 批编译记录](validation/0194.json)对应[主分支作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/52699509367/job/163095219698)。固定工具链下 2368 个目标均通过。第 0194 批中 6 份通过本次常规 CI，74 份未纳入本次 CI。各批本地实测另计。按常规 CI 口径，第 0011–0194 批共 4144 份，2367 份编译通过，1777 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0195 批编译记录](validation/0195.json)对应[主分支作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/52763707102/job/163310647262)。固定工具链下 2375 个目标均通过。第 0195 批中 7 份通过本次常规 CI，73 份未纳入本次 CI。各批本地实测另计。按常规 CI 口径，第 0011–0195 批共 4224 份，2374 份编译通过，1850 份未验证。另有 RootAlias 通过。未运行 Comparator。
+- [第 0196 批编译记录](validation/0196.json)对应[主分支作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/52860985946/job/163642150753)。固定工具链下 2381 个目标均通过。第 0196 批中 6 份通过本次常规 CI，74 份未纳入本次 CI。各批本地实测另计。按常规 CI 口径，第 0011–0196 批共 4304 份，2380 份编译通过，1924 份未验证。另有 RootAlias 通过。未运行 Comparator。
 
 ## 核对与接续
 

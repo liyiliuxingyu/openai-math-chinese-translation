@@ -766,11 +766,722 @@ def integral_columns_760():
           ordered,residual,ratios,counts,lifts,roundings)
 
 
+# Sections 18 and 19. Descent, endpoint shifts, scalar bounds and exact prefix correction.
+def continuation_760():
+    from math import ceil
+    compat = slots = sums = estimates = corrected = 0
+    for p,n,r in product([2,3,5],range(1,5),range(1,4)):
+        m = p**n
+        b = p**r
+        for a in range(-6,7):
+            for x in range(-8,9):
+                top = (a*x)%(b*m)
+                embed = (a*(x%m)%m)*b
+                check(embed==(top*b)%(b*m),"descent through coefficient inclusion")
+                if a%m==0:
+                    check(embed==0 and top%m==0,"vanishing after descent")
+                compat += 1
+
+    for c,lam,B,T0,F0 in product([F(1,8),F(2),F(7,5)], [F(0),F(1,3),F(2)],
+                                  range(1,7),range(6),[F(0),F(7,3)]):
+        H = 1+lam+B
+        T = H*c+T0
+        t = -(1+lam)*c
+        D = (-t,c*F0)
+        after = (D[0]+B*c,D[1]-c*F0)
+        end = T+H*c-B*c
+        check(after==(H*c,0) and end>=T,"shift on the twist and reading")
+        check(end+H*c==T+H*c-t and t-B*c==-H*c,"duration preserved before shortening")
+        check(lam*c+B*c==(H-1)*c,"two tail inclusions")
+        slots += 1
+
+    rho = F(11,10)
+    for c,B,n in product([F(1,4),F(3,2),F(7,5)], [1,2,7],range(1,35)):
+        cuts = [c/rho**i for i in range(n+1)]
+        check(sum(B*z for z in cuts[1:])==B*(c-cuts[-1])/(rho-1)<=B*c/(rho-1),
+              "finite shifts")
+        check(all(a+B*b==(rho+B)*b for a,b in zip(cuts,cuts[1:])),"stage width")
+        sums += 1
+    # Rational upper bound using 2 < e < 3 on this finite parameter list.
+    for u,c,b,r,fac in product(range(1,9),[F(1,5),F(4,3),F(3),F(8)],
+                                 [F(1,3),F(1),F(11,7)],range(1,6),[1,2,7]):
+        n = 240*u
+        count = (n+1)*ceil(b/c)*ceil(fac*c/b)
+        err = count*(F(1,2**n)+2*r*c/rho**n/b)
+        check(err<F(1,2*3**u),"both continuation errors on the sample")
+        estimates += 1
+
+    # Tail inclusion I(s)=(0,s), prefix pi(a,b,c)=(a,b), section j(a,b)=(a,b,h*a+k*b).
+    for a,b,c,h,k in product(range(-3,4),repeat=5):
+        e = (a,b,c)
+        def J(x,y):
+            return x,y,h*x+k*y
+        def sub(x,y):
+            return tuple(i-j for i,j in zip(x,y))
+        fixed = sub(e,J(a,b-1))
+        check(fixed[:2]==(0,1),"exact corrected prefix")
+        for tail in (-2,0,3):
+            z = (0,1,tail)
+            delta = sub(e,z)
+            check(sub(fixed,z)==sub(delta,J(*delta[:2])),"recovery error identity")
+            corrected += 1
+    print("760 descent, shifted slots, geometric sums, error majorants, prefix corrections:",
+          compat,slots,sums,estimates,corrected)
+
+
+# Section 20. Precision of selectors, digit expansion and coupled projector recurrences.
+def projectors_760():
+    from math import comb
+
+    def valuation(a, p):
+        k = 0
+        while a and a % p == 0:
+            k += 1
+            a //= p
+        return k
+
+    counts = dict(selector=0, valuation=0, digit=0, states=0, geometric=0, fixed=0, coupled=0)
+    for p in (2, 3, 5, 7, 11):
+        for k in range(1, 10):
+            N = p**k
+            for j in range(1, min(N + 1, 95)):
+                check(valuation(comb(N, j), p) == k - valuation(j, p), "binomial")
+                counts["valuation"] += 1
+        for n in range(1, 13):
+            M = p**n
+            for t, z in product(range(-12, 13), (0, 1)):
+                x = p*t + z
+                y = sum(comb(2*n-1, j)*x**j*(1-x)**(2*n-1-j) for j in range(n, 2*n))
+                check((y-z) % M == 0, "interval selector")
+                counts["selector"] += 1
+            # (pending errors, number of counted factors, steps). Explore all successor types.
+            states = {(1, 1, 0)}
+            seen = set()
+            while states:
+                r, c, h = state = states.pop()
+                if state in seen:
+                    continue
+                seen.add(state)
+                check(h <= 1+p*n and 0 <= r <= c, "digit expansion tree")
+                if r and c < n:
+                    states.add((r-1, c, h+1))
+                    for j in range(1, p+1):
+                        states.add((r-1+j, c-1+j+(j == 1), h+1))
+            counts["states"] += len(seen)
+            for a, b in product(range(-5, 6), repeat=2):
+                # W_R=<e_1>, V=<(1,pa)>, J=(1,pa)^t (1-pab,b), r=(1,0).
+                e = p*a*b
+                inv = sum(e**k for k in range(n))
+                check((inv*(1-p*a*b)-1) % M == 0, "short restriction")
+                counts["geometric"] += 1
+        for x, a, b in product(range(-5, 6), repeat=3):
+            err = (x+p*b)**p - (x**p+p*a)
+            rhs = x**p - (x**p+p*a) + sum(comb(p, j)*x**(p-j)*(p*b)**j for j in range(1, p+1))
+            check(err == rhs and err % p == 0, "digit identity")
+            counts["digit"] += 1
+
+    # Augmented pairs are stored as four row-major matrix entries plus their augmentation.
+    def add(X, Y, sign=1):
+        return tuple(a+sign*b for a, b in zip(X, Y, strict=True))
+
+    def diff(X, Y):
+        return add(X, Y, -1)
+
+    def mul(X, Y):
+        a, b, c, d = X[:4]
+        e, f, g, h = Y[:4]
+        return (a*e+b*g, a*f+b*h, c*e+d*g, c*f+d*h)
+
+    def sigma(P, X):
+        Q = diff((1, 0, 0, 1), P)
+        return add(tuple(X[-1]*a for a in P), mul(mul(P, X), Q)) + (X[-1],)
+
+    def is_clear(M, X):
+        return all(F(M*a).denominator == 1 for a in X)
+
+    for i, j in product(range(-8, 9), repeat=2):
+        P, X = (1, F(i, 5), 0, 0), (1, F(j, 7), 0, 0, 1)
+        check(sigma(P, X) == X, "distinct kernels")
+        counts["fixed"] += 1
+    for d, u in product((2, 3, 5, 6), range(1, 7)):
+        A = lambda n: n*n+1
+        Y, Z = (0, 0, 0, 0, 1), (0, 0, 0, 0, 0)
+        H = (1, u, u-1, 2)
+        for n in range(7):
+            P = tuple(F(a, d**A(n)) for a in (n+1, u, u*n-1, -u))
+            if n:
+                H = add(H, tuple(d**(n+4*A(n))*a for a in (n, u-n, 1, 2*u)))
+                dy = diff(sigma(P, Z), sigma(oldP, Z))
+                dz = diff(sigma(H, Y), sigma(oldH, Y))
+                Y, Z = add(Y, dy), add(Z, dz)
+            w, t = diff(sigma(H, Y), Z), diff(Y, sigma(P, Z))
+            G, J = sigma(P, w), sigma(H, t)
+            if n:
+                check(diff(w, oldw) == sigma(H, dy), "Delta w")
+                check(diff(oldt, t) == sigma(P, dz), "Delta t")
+            check(Y[-1] == G[-1] == J[-1] == 1 and Z[-1] == 0, "augmentation")
+            check(all(is_clear(1, B) for B in (Z, t, J)), "integrality of auxiliary terms")
+            check(is_clear(d**(2*A(n)), Y) and is_clear(d**(4*A(n)), G), "denominator")
+            HY, PZ = sigma(H, Y), sigma(P, Z)
+            check(diff(G, J) == add(diff(sigma(P, HY), HY), diff(sigma(H, PZ), PZ)), "G-J")
+            oldP, oldH, oldw, oldt = P, H, w, t
+            counts["coupled"] += 1
+    print("Section 20", counts)
+
+
+# Sections 21-22. Finite split diagrams, rank projections and box differences.
+def factor_760():
+    counts = dict(covers=0, mark=0, boxes=0, transport=0, scales=0, lift=0)
+    # Noncanonical splittings U_j <- V of the residual calculation on a disjoint cover.
+    for size in range(1, 7):
+        for v in product(range(-1, 2), repeat=size+1):
+            parts = []
+            for j in range(1, len(v)):
+                h = (sum((i+j)*x for i, x in enumerate(v)),) + tuple(x if i == j else 0 for i, x in enumerate(v[1:], 1))
+                parts.append(h)
+            remainder = tuple(x-sum(z) for x, z in zip(v, zip(*parts), strict=True))
+            check(not any(remainder[1:]), "intersection of complements")
+            parts[0] = tuple(x+y for x, y in zip(parts[0], remainder))
+            check(tuple(map(sum, zip(*parts))) == v, "residual correction")
+            counts["covers"] += 1
+
+    # F(p)=(p,ap), G(x,y)=z^H x + y - ax.  A marker retains the low coefficients.
+    for n in range(2, 9):
+        for H, a, m in product(range(1, n//2+1), range(-2, 3), (4, 7, 9)):
+            def forward(p):
+                return p, [(a*t) % m for t in p]
+
+            def back(pair):
+                x, y = pair
+                z = [0]*H + list(x)
+                for i in range(n):
+                    z[i] = (z[i]+y[i]-a*x[i]) % m
+                return z
+
+            def project(pair):
+                token = back(pair)[H:2*H]
+                corrected = [u+v[H:] for u, v in zip(forward(token), pair)]
+                shifted = back(corrected)
+                check(not any(shifted[:H]), "corrected prefix")
+                return forward(shifted[H:])
+
+            for seed in range(30):
+                x = [(seed*i+i*i+3) % m for i in range(n)]
+                y = [(i-seed*seed+seed) % m for i in range(n)]
+                check(back(forward(x)) == [0]*H + x, "G F = shift")
+                check(project(forward(x)) == forward(x), "image fixed")
+                out = project((x, y))
+                check(project(out) == out, "idempotence")
+                counts["mark"] += 1
+
+    def energy(v):
+        return v[0]**2 + (v[0]-v[1])**2
+
+    def add(v, w, factor=1):
+        return tuple(x+factor*y for x, y in zip(v, w))
+
+    # determinant at two free axes before and after removing S
+    for a, b, i, j in product(range(-4, 5), range(-3, 4), range(1, 6), range(1, 6)):
+        mi, mj = F(i, 7), F(j, 8)
+        p, s, pad = (a, b), (mi, mj), (F(a, 5), F(b, 6))
+        delta = a*b-energy(p)-((a-mi)*(b-mj)-energy(add(p, s, -1)))
+        expansion = mi*b + mj*a - mi*mj - energy(p) + energy(add(p, s, -1))
+        check(delta == expansion, "box difference")
+        r = add(p, pad)
+        mixed = energy(add(r, s, -1))-energy(r)-energy(add(p, s, -1))+energy(p)
+        check(mixed == energy(add(pad, s, -1))-energy(pad)-energy(s), "packet cancellation")
+        check(mixed**2 <= 4*energy(s)*energy(pad), "mixed energy bound")
+        counts["boxes"] += 1
+        for nu in (F(-3, 2), F(5, 7), F(0)):
+            check(mi*(b+nu)+mj*(a-nu)-mi*b-mj*a == (mi-mj)*nu, "mean shift signs")
+            counts["transport"] += 1
+
+    # Sample dyadic scales (base 2 in place of the exponential base).
+    for r, a, b in product(range(3, 13), range(1, 5), (F(1), F(3, 2), F(9, 5))):
+        eps = F(1, 2**((a+2)*r))
+        h = eps**100
+        mass = h * eps**4
+        N = round(b/(mass*(1+eps)))
+        w = b/N
+        check(abs(w/mass-(1+eps)) <= 2*mass, "wire rounding")
+        check(mass*eps/2 <= w-mass <= 2*mass*eps, "empty-axis margin")
+        check(2**(a*r)*N*mass*eps <= b*F(1, 2**(2*r)), "repeated loss")
+        check(h**9 <= (mass*eps)**5, "energy dominated by loss")
+        counts["scales"] += 1
+
+    # S=X and P=Y^L. R retains the first k coefficients of Y in a lift's X-part.
+    for L in range(2, 9):
+        for H, seed in product(range(1, L+1), range(23)):
+            k = L-H+1
+            s = [i+seed for i in range(L)]
+            u = [(i*i+seed*seed) % 11 for i in range(k)]
+            target = [0]*H+s
+            # Separate coefficients of 1 and X. Lift P*s to a=P*s+X*u.
+            for j in range(4):
+                changed = [x+j*(i+2) for i, x in enumerate(u)]
+                lift = ([0]*L+s, changed+[0]*(2*L-k))
+                q = lift[1][:L]
+                correction = q[:k]+[0]*(2*L-k)
+                corrected = (lift[0], [x-y for x, y in zip(lift[1], correction)])
+                check(not any(corrected[0][:L-H]) and not any(corrected[1]), "lift correction")
+                check(corrected[0][L-H:] == target, "restriction of extension")
+                counts["lift"] += 1
+    print("Sections 21-22", counts)
+
+
+# Sections 23-24. Frobenius margins, finite return and the scaled triangular inverse.
+def incidence_760():
+    counts = dict(coset=0, slack=0, cap=0, return_bound=0, product=0, inverse=0)
+    # Noncommuting labels with a normal inertia subgroup of order three in S_3.
+    def compose(s, t):
+        return tuple(s[i] for i in t)
+
+    group = tuple(permutations(range(3)))
+    inertia = ((0, 1, 2), (1, 2, 0), (2, 0, 1))
+    for phi, c, g in product(group, repeat=3):
+        for H in (inertia[:1], inertia):
+            images = set()
+            for sigma, tau in product(H, repeat=2):
+                c1 = compose(sigma, c)
+                c2 = compose(compose(phi, tau), c)
+                b = compose(tuple(c1.index(i) for i in range(3)), g)
+                result = compose(c2, b)
+                expected = compose(compose(compose(phi, tau), tuple(sigma.index(i) for i in range(3))), g)
+                check(result == expected, "triangle colors")
+                images.add(result)
+            check(images == {compose(compose(phi, h), g) for h in H}, "Frobenius coset")
+            counts["coset"] += 1
+    # Work in units of log p for h,epsilon,u. L and M are individual probability weights.
+    for p, d, e, L, M in product((2, 3, 5, 7), (-3, -1, 1, 2, 5), (1, 3, 7), (F(1), F(1, 2), F(2, 5)), (F(1), F(1, 4), F(2, 3))):
+        k = F(p)**(-d)
+        h, eps = F(4, 5), F(1, 17)
+        for S in (F(0), F(3, 7), F(11)):
+            low = e*h*M+k*(S+e*h*L)
+            need = e*(h-eps)*M+k*(S+e*(h-eps)*L)
+            check(low-need == e*eps*(M+k*L) > 0, "weighted slack")
+            counts["slack"] += 1
+        for z in (1, 3, 10):
+            u = F(z, 3)
+            power = F(100*(1+z))
+            result = (e*(h-eps)*power+e*u)/(e*power)
+            check(result == h-eps+u/power <= h, "propagation cap")
+            counts["cap"] += 1
+    for p, a, b in product((2, 3, 5, 11, 17), range(1, 9), range(2, 52)):
+        if a >= b:
+            continue
+        q = p
+        while q*a < 4*b:
+            q *= p
+        check(q*a >= 4*b and (q//p)*a < 4*b, "Tate exponent")
+        # log p > 1/2 and exp(x) <= 1/(1-x), x in [0,1).
+        s = F(a, 16)
+        check(2*s+(F(b, 4)+2*s)/q < a, "plateau thickness")
+        check(F(20, 19)*b < F(6, 5)*b and F(6, 5)*F(10, 9)*b/q < a, "destination")
+        counts["return_bound"] += 1
+        for ell in (2, 3, 5, 7):
+            if ell == p:
+                continue
+            for n in (1, 2, 3):
+                M = ell**n
+                for r in (1, ell+1, 3*ell+1):
+                    check((pow(r, -1, M)*q*r-q) % M == 0, "two transports")
+                    counts["product"] += 1
+
+    def mul(A, B):
+        return [[sum(x*y for x, y in zip(row, col)) for col in zip(*B)] for row in A]
+
+    def add(A, B):
+        return [[x+y for x, y in zip(U, V)] for U, V in zip(A, B)]
+
+    def scale(s, A):
+        return [[s*x for x in U] for U in A]
+
+    def diag(d):
+        return [[x if i == j else 0 for i, x in enumerate(d)] for j in range(len(d))]
+
+    for m, p, u, seed in product(range(1, 8), (2, 3, 5), range(4), range(7)):
+        q = p**u
+        I = diag([1]*m)
+        D = [p**((i+seed) % (u+1)) for i in range(m)]
+        J = diag([q//x for x in D])
+        N = [[(seed+5*i-2*j) % 9-4 if i < j else 0 for j in range(m)] for i in range(m)]
+        if seed & 1:
+            N = list(map(list, zip(*N)))
+        A = add(diag(D), N)
+        res, power = scale(0, I), I
+        step = scale(-1, mul(J, N))
+        for j in range(m):
+            res = add(res, scale(q**(m-1-j), mul(power, J)))
+            power = mul(power, step)
+        check(power == scale(0, I), "strict triangle")
+        check(mul(A, res) == scale(q**m, I) == mul(res, A), "both orders")
+        counts["inverse"] += 1
+    print("Sections 23-24", counts)
+
+
+# Sections 25-26. Interval, width and exact-sequence exercises in finite coordinate models.
+def bands_760():
+    counts = dict(separation=0, interval=0, summands=0, kernel=0, margins=0, seeds=0, dual=0)
+    for N in range(1, 13):
+        for t in (F(1, 9), F(3, 17), F(1, 4), F(2, 5)):
+            parts = [t*(1-t)**j for j in range(N)]
+            check(sum(parts)+(1-t)**N == 1, "first-hit partition")
+            counts["summands"] += 1
+        for j in range(2**N):
+            d, D = 1+F(j, 2**N), 1+F(j+1, 2**N)
+            check(1 < D/d <= 1+F(1, 2**N), "auxiliary interval")
+            counts["interval"] += 1
+        eps = F(1, 2**N)
+        for r, s in ((F(4, 5), F(1)), (F(1), F(6, 5)), (F(1, 40), F(11, 10))):
+            x, y = r+eps, s/(1+eps)-eps
+            if y < x:
+                continue
+            for i, j in product(range(11), repeat=2):
+                w, ratio = (x*(10-i)+y*i)/10, 1+eps*j/10
+                check(r < w*ratio < s and ratio >= 1, "inside cutoff band")
+                counts["separation"] += 1
+    # Coordinate pushout. A<B<C<D<E; F=A+(D-C)+(E-D), M=B+(D-C).
+    for a, b, c, d in product(range(1, 4), repeat=4):
+        B, C, D = a+b, a+b+c, a+b+c+d
+        for j in range(D):
+            inM = j < B or j >= C
+            inC = j < C
+            quotient = B <= j < C
+            check((inM or inC) and (inM and inC) == (j < B), "pushout")
+            check(inM == (not quotient), "retraction kernel")
+            counts["kernel"] += 1
+    for b, H in product((F(2, 5), F(1), F(31)), (F(1, 100), F(1, 8), F(4), F(47))):
+        N = -((-6*b)//H)
+        w = b/N
+        L = 5*H
+        for i in range(41):
+            q = F(i, 240)*H
+            low, up = (F(1, 3)-F(1, 100))*H, (F(1, 3)+F(1, 100))*H
+            check(w <= H/6 < low and w+H <= 2*H, "short marker")
+            check(low+L-H+q >= L-H+H/4 and up+L-H+q <= L, "return margins")
+            counts["margins"] += 1
+    # A, C are graphs with prescribed prefixes. Lift C by a shear into B.
+    for m, k, t in product((4, 7, 9), range(-2, 3), range(1, 4)):
+        def combine(a, z):
+            y = (k*z % m, (k+1)*z % m)
+            x = (a-y[0]) % m
+            return (a % m, (y[1]+t*x) % m, z % m, (t+1)*z % m)
+        for a, z in product(range(m), repeat=2):
+            b = combine(a, z)
+            check(b[::2] == (a, z) and b[2:] == (z, (t+1)*z % m), "prefix, projection")
+            check(combine(a, 0) == (a, (t*a) % m, 0, 0), "kernel inclusion")
+            check(combine(*b[::2]) == b, "sequence seed")
+            counts["seeds"] += 1
+    # B=A+C. A splitting of B -> C with arbitrary A-valued component cancels after restriction.
+    for a, c, k in product(range(1, 6), range(1, 5), range(-4, 5)):
+        x = [2*i-3 for i in range(a)]
+        for j in range(a+c):
+            v = [int(i == j) for i in range(a+c)]
+            cv = v[a:]
+            y = [[(i+l+k)*sum(cv) for l in range(a)] + [t*z for z in cv] for i, t in enumerate(x)]
+            diff = [[t*z-r for z, r in zip(v, row)] for t, row in zip(x, y)]
+            check(not any(any(row[a:]) for row in diff), "subwire")
+            contraction = sum(row[i] for i, row in enumerate(diff))
+            if j < a:
+                check(contraction == x[j], "dual restriction")
+            counts["dual"] += 1
+    print("Sections 25-26", counts)
+
+
+# Sections 27-28. Integral bands, walks and local actions.
+def separation_packing_760():
+    counts = dict.fromkeys(("pairs", "lengths", "denominators", "slots", "walks",
+                            "edges", "forced", "actions", "periods"), 0)
+
+    # Sec. 27. Exact half-open cell integration, compared with lengths of
+    # inverse images and an enumeration of truncated cyclic multiplicities.
+    def overlap(a, b, c, d, p):
+        cuts = {F(a), F(b)}
+        powers = []
+        n = p
+        while n*a < d:
+            powers.append(n)
+            for x in (F(c, n), F(d, n)):
+                if a < x < b:
+                    cuts.add(x)
+            n *= p
+        cells = sorted(cuts)
+        tally = {}
+        for l, r in zip(cells, cells[1:]):
+            h = sum(c <= l*x < d for x in powers)
+            check(h == sum(c <= ((l+r)/2)*x < d for x in powers), "half-open cells")
+            tally[h] = tally.get(h, F(0)) + r-l
+        length = sum(max(0, min(b, F(d, n))-max(a, F(c, n))) for n in powers)
+        check(sum(s*f for s, f in tally.items()) == length, "sum of overlaps")
+        peak = max(tally, default=0)
+        prev = 0
+        for k in range(1, peak+2):
+            y = sum(min(k, s)*f for s, f in tally.items())
+            check((y > prev) == (k <= peak), "minimal exponent")
+            check(y-prev == sum(f for s, f in tally.items() if s >= k), "truncated increments")
+            prev = y
+            counts["lengths"] += 1
+        check(prev == length, "last reduction")
+        return peak, length
+
+    primes = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31)
+    check(overlap(1, 2, 2, 3, 2) == (1, F(1, 2)), "adjacent intervals")
+    check(all(overlap(1, 2, 2, 3, p) == (0, 0) for p in primes[1:]), "endpoints")
+    for a, width, gap, high in product(range(1, 7), (1, 2, 3), (0, 1, 2, 3), (1, 2, 4, 13)):
+        b, c = a+width, a+width+gap
+        d = c+high
+        full = truncated = 1
+        for p in primes:
+            s, _ = overlap(a, b, c, d, p)
+            sub, _ = overlap(a, b, c+high//2, d, p)
+            full *= p**s
+            truncated *= p**sub
+            if d <= 2*a:
+                check(s == 0, "integral band")
+            counts["pairs"] += 1
+        check(full % truncated == 0, "subinterval divisor")
+        counts["denominators"] += 1
+    # Restriction to k and multiplication by p^s in a cyclic slot.
+    for p in (2, 3, 5):
+        for k, s in product(range(1, 6), range(6)):
+            size = p**k
+            images = {p**s*x % size for x in range(size)}
+            check(size == len(images)*p**min(k, s), "cyclic quotient")
+            counts["slots"] += 1
+
+    # Sec. 28. Recover a flipped source from the target and its color alone.
+    def path(bits, N, M):
+        y = [0]
+        for bit in bits:
+            y.append(y[-1]+N*bit-M)
+        return y
+
+    def selected(bits, N, M):
+        y = path(bits, N, M)
+        r = min(y)
+        if y[-1]-r < M:
+            return ()
+        return tuple((h, max(i for i in range(len(bits)) if y[i] <= h < y[i+1]))
+                     for h in range(r, r+M))
+
+    example = (0, 1, 0, 1, 0, 1)
+    check(selected(example, 3, 1) == ((-1, 1),), "figure source")
+    check(path((0, 0)+example[2:], 3, 1) == [0, -1, -2, -3, -1, -2, 0], "figure target")
+    for N, M in product(range(2, 8), range(1, 7)):
+        if M >= N:
+            continue
+        for m in (1, 2, 3):
+            k = m*(m+1)//2
+            used = set()
+            colors = {}
+            for bits in product((0, 1), repeat=k):
+                y = path(bits, N, M)
+                r = min(y)
+                choices = selected(bits, N, M)
+                check(len(choices) == M*int(y[-1] >= r+M), "source columns")
+                cols = set()
+                for h, z in choices:
+                    color = h % N
+                    target = bits[:z]+(0,)+bits[z+1:]
+                    v = path(target, N, M)
+                    low = min(v)
+                    check(h+1-N <= low <= h-M, "target minimum")
+                    levels = [i for i in range(low+M, low+N) if i % N == color]
+                    check(levels == [h], "unique level")
+                    recovered = next(i for i in range(k) if v[i+1] <= levels[0]-M)
+                    check(recovered == z and bits[z], "recover flip")
+                    for end in (bits, target):
+                        check((end, color) not in used, "vertex-disjoint color")
+                        used.add((end, color))
+                        colors[end, color] = z
+                    cols.add(h-r)
+                    counts["edges"] += 1
+                check(cols == set(range(len(choices))), "partial isometry")
+                if y[-1] >= r+M*(m+2):
+                    for z in range(k+m+1):
+                        forced = tuple(1 if i == z else s for i, s in enumerate(bits))
+                        for tail in product((0, 1), repeat=m+1):
+                            extended = forced+tuple(1 if i+k == z else s for i, s in enumerate(tail))
+                            check(selected(extended, N, M) == selected(forced, N, M),
+                                  "stability of forced rises")
+                            counts["forced"] += 1
+                counts["walks"] += 1
+            # For non-diagonal local actions, both endpoints must choose
+            # the same input support, independently of the bit on that support.
+            for (bits, color), z in colors.items():
+                mate = bits[:z]+(1-bits[z],)+bits[z+1:]
+                check(colors[mate, color] == z, "common coordinate")
+                f, g = ((z, 1), (2, -1)), ((3, 0), (1, z+1))
+                prod2 = [[sum(f[i][l]*g[l][j] for l in (0, 1)) for j in (0, 1)]
+                         for i in (0, 1)]
+                for right in (bits, mate):
+                    got = sum(f[bits[z]][mid[z]]*g[mid[z]][right[z]] for mid in (bits, mate))
+                    check(got == prod2[bits[z]][right[z]], "entry product")
+                    counts["actions"] += 1
+        if N > 2 and gcd(N, M) == 1:
+            residues = [N*((M*j+N-1)//N)-M*j for j in range(1, N+1)]
+            check(sorted(residues) == list(range(N)) and 2*sum(residues) == N*(N-1),
+                  "sharp ratio period")
+            check(M*(1-F(M, N)) <= F(N, 4) < F(N-1, 2), "group loss")
+            counts["periods"] += 1
+    print("Sections 27-28", counts)
+
+
+# Sections 29-30. Filtration, split squares and flags in finite polynomial models.
+def jet_quotients_760():
+    counts = dict.fromkeys(("chains", "lifts", "squares", "layers", "extensions",
+                            "noninjective", "shifted", "shortened"), 0)
+
+    # Vectors are coefficient lists in ascending powers of T. The interval
+    # equation is T. The two weights are j and j+1 in either sign.
+    def mul_t(x, power):
+        return (0,)*power+x
+
+    for j, depth in product((-1, 0), range(1, 6)):
+        for wt in (j, j+1):
+            d = wt-j
+            for x in product(range(2), repeat=depth):
+                ax = mul_t(x, 1-d)
+                bax = mul_t(ax, d)
+                check(bax == mul_t(x, 1) and bax[1:] == x, "r_H b a")
+                counts["chains"] += 1
+            first = set()
+            for y in product(range(2), repeat=depth+1-d):
+                by = mul_t(y, d)
+                aby = mul_t(by, 1-d)
+                check(aby == mul_t(y, 1) and aby[1:] == y, "r_L a(Z) b")
+                check((by[0] == 0) == (d == 1 or y[0] == 0), "first jet")
+                first.add(by[0])
+                counts["chains"] += 1
+            check(first == ({0, 1} if wt == j else {0}), "intermediate quotient")
+    for p, slope, w in product((2, 3, 5), range(6), range(1, 5)):
+        # A split extension in coordinates (positive, unit) with a shear.
+        def s(t):
+            return slope*t % p, t
+        for x, t in product(range(p), repeat=2):
+            y = ((mul_t((x,), w)[0]+slope*t) % p, t)
+            check(y == s(t) and y[1] == t, "unit projection")
+            dual = (x, (-slope*x) % p)
+            check(sum(a*b for a, b in zip(dual, y)) % p == 0, "dual annihilator")
+            kernel = {b for b in range(p) if (slope*x+b) % p == 0}
+            check(kernel == {dual[1]}, "dual quotient is bijective on the kernel")
+            counts["lifts"] += 1
+    # The two high sections overlap precisely on the common interval.
+    for n, l, r in product(range(1, 5), range(1, 4), range(1, 4)):
+        left, right = set(range(-l, n)), set(range(n+r))
+        check(left & right == set(range(n)), "square kernel")
+        check(left | right == set(range(-l, n+r)), "square surjection")
+        for i in left | right:
+            x = int(i in left)
+            y = x-1
+            check(x-y == 1 and (not y or i in right), "square section")
+            counts["squares"] += 1
+
+    # The weight-d coordinate in A(a) maps to T^d in A(c).
+    for w in range(1, 8):
+        for d in range(w+1):
+            relations = set().union(*(set(range(j, w+1)) for j in range(d, w+1)))
+            check(set(range(w+1))-relations == set(range(d)), "flag relations")
+            counts["layers"] += 1
+            for m in range(1, 8):
+                # U_m has m+d monomials, its quotient has d, and T^(w+m)
+                # kills it. Test the split sequence and all shortenings.
+                image = {i+d for i in range(m)}
+                quotient = set(range(d))
+                check(not image & quotient and image | quotient == set(range(m+d)), "U_m")
+                check(m+d <= w+m, "annihilator")
+                counts["extensions"] += 1
+                restricted = {i+d for i in range(m) if i+d < m}
+                check(m-len(restricted) == min(m, d), "thickened kernel")
+                counts["noninjective"] += int(len(restricted) < m)
+                for j in range(d, w+1):
+                    for i in range(m):
+                        preimage = i+j-d
+                        via_u = i+j if i+j < m+d else None
+                        check(via_u == (preimage+d if preimage < m else None), "factorization")
+                        check((via_u if via_u is not None and via_u < m else None)
+                              == (i+j if i+j < m else None), "flag after increase")
+                        counts["shifted"] += 1
+                        for q in range(1, m+1):
+                            u_short = via_u if via_u is not None and via_u < q+d else None
+                            short_u = i+j if i < q and i+j < q+d else None
+                            check(u_short == short_u, "shortening")
+                            counts["shortened"] += 1
+    print("Sections 29-30", counts)
+
+
+# Section 31. Horizontal columns, depth windows, block lengths and denominators.
+def horizontal_lifts_760():
+    from math import ceil
+    count = dict(signs=0, polynomials=0, splittings=0, guards=0, gaps=0, exponents=0)
+    for p,d,z,x,y,i in product((2,3,5),range(1,5),(-3,1,4),range(-3,4),range(-3,4),(-2,1,3)):
+        q=p**d
+        if q<4:
+            continue
+        # l=1 and j_B=j_R=1, with the same incidence term in both rows.
+        b,r=q*z*x-i*y,z*x-i*y
+        check((b-q*r)==(q-1)*i*y and F(b-q*r,(q-1)*i)==y,"31.3")
+        count["signs"]+=1
+    def mm(x,y):
+        return tuple(sum(x[i*2+k]*y[k*2+j] for k in range(2)) for i,j in product(range(2),repeat=2))
+    I=(1,0,0,1)
+    for a,b,c in product((F(1,2),F(1,5),-2,3),(-4,0,1,2),(F(1,7),-2,3)):
+        def poly(x):
+            f=lambda z:(z-a)*(z-c)
+            return f(x)*(F(1-x,f(0))+F(x,f(1)))
+        check(poly(0)==poly(1)==1,"unit lift at 0,1")
+        s=(a,b,0,c)
+        def shift(z):
+            return tuple(u-z*v for u,v in zip(s,I))
+        f_s=mm(shift(a),shift(c))
+        # Repeated roots and non-diagonalizable examples are included.
+        factor=tuple(F(v-u,a*c)+F(u,(1-a)*(1-c)) for u,v in zip(s,I))
+        check(f_s==(0,)*4 and mm(f_s,factor)==(0,)*4,"polynomial on a grade")
+        count["polynomials"]+=1
+    # X_- -> X -> X_+ are the coordinate inclusions in ranks 1,2,3.
+    # f_+(x,y,z)=(x+u*y+v*z,z), R(x,z)=(x-v*z,0,z).
+    for u,v,x,y in product(range(-3,4),repeat=4):
+        f=lambda a,b:(a+u*b,0)
+        check(f(x,0)==(x,0),"L f i")
+        t=f(x-v*y,0)
+        check((x-t[0],y-t[1])==(v*y,y),"error factors through last coordinate")
+        count["splittings"]+=1
+    for k,m,c,r in product(range(1,7),range(1,5),range(0,7),(0,1,11)):
+        g=2*k+m
+        h=ceil(F((g+1)*c,m))+r+1
+        inc=g*(h-c)
+        check(F(inc,g)+c==h and F(inc-c,k)>=2*h,"two guard slopes")
+        count["guards"]+=1
+    for ell,v in product((2,3,5),range(5)):
+        length=[0]
+        for j in range(1,7):
+            n=ell**j
+            both=sum(1 for x in range(n) if (ell**v*x)%n==0)
+            length.append(2*(j-min(j,v)))
+            check(n*n==both**2*ell**length[j],"graph gap by intersection")
+            for i in range(1,j+1):
+                check((j//i)*length[i]<=length[j],"full blocks of graph gap")
+                count["gaps"]+=1
+    for p,k,w,s,c in product((2,3,5),(2,8,17),(1,2,5),range(63),(1,3,8,64)):
+        t=F(s,c)
+        def degree(a):
+            d=1
+            while p**d<4*k*(1+a):
+                d+=1
+            return d
+        d=degree(t)
+        check(d==1 or p**(d-1)<4*k*(1+t)<=p**d,"least positive exponent")
+        D=16*w*(degree(0)+1)
+        check(w*d*ceil(16*t)<=D*ceil((1+t)**2),"sample quadratic allowance")
+        count["exponents"]+=1
+    print("Section 31",count)
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[2]
     for file, expected in (
         ("original/0760/build/main.tex", "48befb921e0e809fb6eb6ee05bafb896bf20847ce1a5fceab903a799ed10f9b3"),
-        ("translated/0760/main.tex", "5f840a2458b3f666b64af94584b9a28afb0f7281943116a24f95706088e2a53e"),
+        ("translated/0760/main.tex", "6479b9d8de9c9253ee5b6bc4d4d8f55a892ed4308d4a6ac2da80b69b92be3321"),
     ):
         check(sha256((root/file).read_bytes()).hexdigest()==expected,file)
     introduction_760()
@@ -783,3 +1494,11 @@ if __name__ == "__main__":
     path_interpolation_760()
     collisions_760()
     integral_columns_760()
+    continuation_760()
+    projectors_760()
+    factor_760()
+    incidence_760()
+    bands_760()
+    separation_packing_760()
+    jet_quotients_760()
+    horizontal_lifts_760()
