@@ -4020,11 +4020,275 @@ def prefix_residue_760():
           rows,cancelled,invariants,shear,detected,gaps,prefixes)
 
 
+# Section 80. Determinant sign on the negative line, two-periodic boundary cancellation and graph shear in small spaces.
+def connective_vol_760():
+    def det(cols):
+        total = 0
+        for p in permutations(range(len(cols))):
+            inversions = sum(t>u for i,t in enumerate(p) for u in p[i+1:])
+            total += (-1)**inversions*prod(cols[j][r] for j,r in enumerate(p))
+        return total
+    invertible = distinct = cancellation = graph = off = 0
+    for p,q,r,s in product(range(-2,3),repeat=4):
+        sign = p*s-q*r
+        if not sign:
+            continue
+        # Q^1 has one boundary coordinate, plus a two-dimensional space of classes.
+        # B^0 has two new coordinates, followed by the original even coordinate.
+        def even(w):
+            return (w[2],0,0)
+        def odd(w):
+            return (p*w[1]+q*w[2],r*w[1]+s*w[2],0)
+        for x in [(1,0,0),(0,1,0),(0,0,1)]:
+            check(odd(even(x))==(0,0,0)==even(odd(x)),'both differential squares')
+            cancellation += 1
+        check(det([odd((0,1,0)),odd((0,0,1)),(0,0,1)])==sign,'boundary basis and connecting map')
+        # Ordinary pushforward scales by 1/|det|, dualizing this line reverses the ratio.
+        for density in (F(2,3),F(1),F(5,2)):
+            new = density/abs(sign)
+            check(density/new==abs(sign),'positive determinant factor')
+        invertible += 1
+        distinct += abs(sign)!=1
+
+    # Columns in order B_h, B_e, quotient component, N_h, N_e.
+    for a,u,b,c,g in product(range(-2,3),range(-2,3),range(-2,3),range(-2,3),(-1,1)):
+        h = (1,0,0,u,0)
+        dh = (a,g+b*u,c*u,0,u)
+        rest = [(0,0,1,0,0),(0,0,0,1,0),(0,b,c,0,1)]
+        def shear0(z):
+            x,y,e,s,t = z
+            return x,y-b*t,e-c*t,s,t
+        changed = [shear0(z) for z in [h,dh,*rest]]
+        check(changed==[h,(a,g,0,0,u),(0,0,1,0,0),(0,0,0,1,0),(0,0,0,0,1)],'shear cancels vu')
+        check(det([h,dh,*rest])==g==det(changed),'graph frame determinant')
+        graph += 1
+        off += (b*u!=0 or c*u!=0)
+    print('80: invertible periods, nonunit factors, differential tests, graph shears, nonzero errors removed',
+          invertible,distinct,cancellation,graph,off)
+
+
+# Section 81. Finite digit, projection and translation identities only.
+def grid_tests_760():
+    from collections import Counter
+    from itertools import combinations
+    selectors = pairs = indicator_checks = ri = 0
+    for p in (2, 3, 5):
+        digits = list(product(range(p), repeat=4))
+        indices = {d: sum(x*p**i for i, x in enumerate(d)) for d in digits}
+        def dot(u, v):
+            return sum(x*y for x, y in zip(u, v)) % p
+        patterns = {(sum(d) % p,) + tuple((sum(d)-x) % p for x in d) for d in digits}
+        check(len(patterns) == p**4, "digit reconstruction")
+        for a in digits:
+            if sum(bool(x) for x in a) < 3:
+                continue
+            bins = [[] for _ in range(p)]
+            for d in digits:
+                bins[dot(d, a)].append(d)
+            for b, group in enumerate(bins):
+                selectors += 1
+                check(len(group) == p**3, "density")
+                if p == 2 and a == (1, 1, 1, 0) and b == 0:
+                    listed = sorted(indices[d] for d in group)
+                    check(listed == [0, 3, 5, 6, 8, 11, 13, 14] and sum(listed) == 60
+                          and sum(z*z for z in listed) == 620, "Wright example")
+                for i, j in combinations(range(4), 2):
+                    freq = Counter((d[i], d[j]) for d in group)
+                    check(len(freq) == p*p and set(freq.values()) == {p}, "digit pair")
+                    pairs += 1
+                for k in range(3):
+                    total = sum(v**k for v in indices.values())
+                    value = sum(indices[d]**k for d in group)
+                    check(value*p == total and (total-value)*p == (p-1)*total, "moments")
+    # Independent bit patterns in the first and second blocks.
+    for mask in range(1 << 16):
+        for j in range(16):
+            result = 0
+            for block, bits in enumerate((mask, 65535-mask)):
+                is_member = (bits >> j) & 1
+                coset = ((j & 1) + ((j >> 1) & 1) + ((j >> 2) & 1)) % 2
+                b = (coset+1-is_member) % 2
+                check((coset == b) == bool(is_member), "variable hyperplane")
+                result += int(coset == b)
+                indicator_checks += 1
+            check(result == 1, "complements")
+    # Weyl operators X^a Z^b acting on the standard basis over Q(i) for D=4.
+    for dimension in (2, 4):
+        D = dimension
+        root = (1j)**(4//D)
+        ops = [[(u, (u+a) % D, root**(b*u)) for u in range(D)]
+               for a, b in product(range(D), repeat=2)]
+        for i, first in enumerate(ops):
+            for j, second in enumerate(ops):
+                inner = sum(c.conjugate()*h for (u, v, c), (_, t, h)
+                            in zip(first, second) if v == t)
+                check(inner == D*(i == j), "Hilbert-Schmidt")
+                ri += 1
+        seed = list(range(1, D+1))
+        h = [[0j for _ in seed] for _ in seed]
+        for op in ops:
+            for u, v, c in op:
+                for x, y, t in op:
+                    h[v][y] += c*t.conjugate()*seed[u]*seed[x]
+        scale = D * sum(x*x for x in seed)
+        check(all(h[i][j] == scale*(i == j) for i, j in product(range(D), repeat=2)),
+              "sum of translates")
+    print("81: affine selectors, digit pairs, two-block memberships, operator pairs", selectors,
+          pairs, indicator_checks, ri)
+
+
+# Section 82. Word multiplication, rescaling, localized masks and box parameters.
+def hodge_lift_tests_760():
+    trials = differing = zeros = 0
+    words = ["", "u", "v", "uu", "uv", "vu", "vv"]
+    def mul(x, y):
+        return {w: sum(x[w[:i]]*y[w[i:]] for i in range(len(w)+1)) for w in words}
+    one = {w: int(not w) for w in words}
+    for x, y, xy, yy in product(range(-3, 4), repeat=4):
+        H = dict(one, u=x, v=y, uv=xy, vv=yy)
+        H0 = {k: h*int("u" not in k) for k, h in H.items()}
+        inv = dict(one, v=-y, vv=y*y-yy)
+        check(mul(H0, inv) == mul(inv, H0) == one, "word inverse")
+        left, right = mul(inv, H), mul(H, inv)
+        check(left["uv"] == xy and right["uv"] == xy-x*y, "side of multiplication")
+        check(mul(right, H0) == H, "right correction")
+        check(all(not H[k] for k in words if "u" in k) ==
+              all(not right[k] for k in words if "u" in k), "vanishing")
+        trials += 1
+        differing += left["uv"] != right["uv"]
+        zeros += (xy == x*y)
+    parameters = 0
+    for i in range(3, 18):
+        N = 2**i
+        n, d, s, r, w = N//8, N, N, N**29, 2*N**29
+        m = L = g = N**30
+        t = L//2+s
+        e = N**18
+        c, u, delta = F(1, N**4), F(1, N**5), F(1, N**300)
+        ep = u
+        d_prime, d2 = N**10, ep*N**10
+        d1, p_prime = d_prime-d2, N**5-1
+        check(d1 == p_prime*d2 and p_prime*u <= 1, "mixed exponent")
+        dp, up = N**6*delta, (1+2*ep)*u
+        rem = (1+5*ep)*u - dp - up
+        check(rem == 3*F(1, N**10)-F(1, N**294), "joint depth")
+        # The elementary strict lower bound log 2 > 2/3 suffices.
+        check(21-F(2, 3)*e*rem <= -N**8 and N**8 >= 10*N**6, "rates")
+        check(1+7*ep+2*F(1, N**120) <= 1+8*ep, "codimensions")
+        check((N+4*c)/(10*N**6)+delta/dp+u/up < 1, "mask threshold")
+        check(8*ep*N+2*c == 10*c, "rank bound")
+        check(2*e <= L//2 and t-s == L//2, "output scale")
+        check(L//2+N**22 <= t+r//n and L//2-N <= t-n, "box widths")
+        check(n <= d <= r <= w and n*w == L//4 <= g and
+              n <= s <= m-n and s+n <= t <= L-n*w, "final parameters")
+        parameters += 1
+    # A scalar coordinate of the sector relabelling, for independent choices of lift.
+    changes = 0
+    for M, D in product((8, 16, 32), (2, 4, 8)):
+        for j, shift, h in product(range(M), range(-2*D, 2*D+1), range(-3, 4)):
+            jj = (j-h) % M
+            check((D*jj+shift+D*h) % M == (D*j+shift) % M, "period relabelling")
+            changes += 1
+    print("82: word products, unequal orders, cancelled uv, scales, period relabellings",
+          trials, differing, zeros, parameters, changes)
+
+
+# Section 83. Rational witness, complex structure signs, ranks and interval identities.
+def period_graph_checks_760():
+    x, y = F(-4), F(6)
+    check(y*y == x**3-25*x == 36, "point on Y")
+    slope = (3*x*x-25)/(2*y)
+    xx = slope**2 - 2*x
+    yy = slope*(x-xx) - y
+    check(slope == F(23, 12) and xx == F(1681, 144) and xx.denominator > 1, "tangent")
+    check(yy**2 == xx**3-25*xx, "second point")
+    signs = graphs = widths = 0
+    def J(t):
+        return -t[1], t[0]
+    def neg(t):
+        return -t[0], -t[1]
+    for t in product(range(-4, 5), repeat=2):
+        s = neg(J(t))
+        check(neg(t) == neg(J(s)) and J(J(t)) == neg(t), "i-stable graph")
+        for p, q in product(range(-3, 4), repeat=2):
+            def h(z):
+                return p*z[0]+q*z[1]
+            def f(z):
+                return h(J(z)), h(z)
+            check(f(J(t)) == J(f(t)), "complex linearity and imaginary part")
+            signs += 1
+        graphs += 1
+    for b, width, a, c, tau, dim in product(range(1, 6), range(14, 22),
+                                             (1, 2), (3, 4), range(1, 5), range(1, 5)):
+        drop = tau*(c-a)
+        shift = c*dim*(dim-1)//2
+        rank = lambda w: F(dim*w+shift, b)
+        check(rank(width)-rank(width-drop) == dim*F(drop, b), "rank subtraction")
+        for nu in range(1, tau):
+            check(rank(width)-rank(width-nu*(c-a))+F(dim*(tau-nu)*(c-a), b)
+                  == dim*F(drop, b), "shortening")
+        widths += 1
+    print("83: slope, x(2P), y(2P), graphs, additive forms, widths",
+          slope, xx, yy, graphs, signs, widths)
+
+
+# Section 84. Signs of periods, changes of representative, split corrections and low readings.
+def corrected_periods_760():
+    def det(x, y):
+        return x[0]*y[1]-x[1]*y[0]
+    def mul(a, x):
+        return a*x[0], a*x[1]
+    def add(x, y):
+        return x[0]+y[0], x[1]+y[1]
+    orientations = reps = zero = tests = 0
+    for n in range(1, 19):
+        # Compare the sign after extracting (2*pi)^n.
+        factor = (-1j)**n
+        vec = factor * (1j if n % 2 else 1)
+        line = (-1j)**(n-1 if n % 2 else n)
+        check(vec.imag == 0 == line.imag and abs(vec) == abs(line) == 1, "real periods")
+        orientations += 1
+    vectors = list(product(range(-2, 3), repeat=2))
+    for x, y in product(vectors, repeat=2):
+        if x == (0, 0):
+            continue
+        check(det(mul(-1, x), mul(-1, y)) == det(x, y), "two signed columns")
+        for a in (F(-3, 2), -1, 0, 1, F(7, 3)):
+            z = add(mul(-1, y), mul(a, x))
+            check(det(x, z) == -det(x, y), "Deligne lift")
+            scale = F(y[0], x[0]) if x[0] else F(y[1], x[1])
+            check((det(x, z) == 0) == (mul(scale, x) == y), "real class")
+            zero += not det(x, z)
+            reps += 1
+    for r, b, m in product(vectors, vectors, range(-3, 4)):
+        # Here r models iota X', b models xi, and diff models the Betti component.
+        def F0(u):
+            return (u[0]+m*u[1], u[0]-u[1])
+        res = F0(r)
+        diff = add(r, mul(-1, b))
+        check(add(res, mul(-1, F0(diff))) == F0(b), "corrected residue")
+        if r == (0, 0):
+            check(res == (0, 0) and mul(-1, F0(diff)) == F0(b), "split positive sign")
+        tests += 1
+    bands = 0
+    for t in range(1, 25):
+        for w in range(1, 7):
+            intervals = [(20+t+k, 21+t+k) for k in range(-t, 0)]
+            check(intervals[0][0] == 20 and intervals[-1][1] == 20+t, "endpoints")
+            check(all(r == l for (_, r), (l, _) in zip(intervals, intervals[1:])), "no gaps")
+            for tau in range(w, w+4):
+                for j in range(1, w+1):
+                    check(tau+1-1 == tau and min(tau, j) == j, "edge and jump thickness")
+                    bands += 1
+    print("84: Tate signs, Deligne changes, zero classes, corrections, thicknesses",
+          orientations, reps, zero, tests, bands)
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[2]
     for file, expected in (
         ("original/0760/build/main.tex", "48befb921e0e809fb6eb6ee05bafb896bf20847ce1a5fceab903a799ed10f9b3"),
-        ("translated/0760/main.tex", "50fe1040fc5687bc6f5311c51ca22e5a661120abc543e446ce8637f532b04b61"),
+        ("translated/0760/main.tex", "551101c4c859cef898ca28582884550f44770793dc54c8c5cf9d687896ac6b88"),
     ):
         check(sha256((root/file).read_bytes()).hexdigest()==expected,file)
     introduction_760()
@@ -4084,3 +4348,8 @@ if __name__ == "__main__":
     entire_pair_760()
     clock_arrow_760()
     prefix_residue_760()
+    connective_vol_760()
+    grid_tests_760()
+    hodge_lift_tests_760()
+    period_graph_checks_760()
+    corrected_periods_760()

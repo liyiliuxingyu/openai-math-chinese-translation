@@ -164,5 +164,11 @@ PREDICATES = {
     "\\text{uncut enlarged sections}": "\\text{未经截切的加宽截面}",
     "\\text{enlarged star sections}": "\\text{加宽的星形截面}",
     "\\text{original star sections}": "\\text{原星形截面}",
-    "\\text{on output depths through }M": "\\text{在不超过 }M\\text{ 的输出深度上}"
+    "\\text{on output depths through }M": "\\text{在不超过 }M\\text{ 的输出深度上}",
+    "D(\\mathrm{marks})": "D(\\text{标记})",
+    "\\text{constant}": "\\text{常数}",
+    "\\mathrm{reading}": "\\text{读数}",
+    "\\text{vector}": "\\text{向量}",
+    "\\text{side length}": "\\text{边长}",
+    "\\text{upper bound on log-radius in bits}": "\\text{对数半径上界（比特）}"
 }
