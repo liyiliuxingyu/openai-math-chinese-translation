@@ -28,7 +28,8 @@ RR_SOURCE = "4451ae992822dce548aab3df5862002a4883bafec0f4478838a4e368aac8f36f"
 # Page numbers and translated titles are outside the maps returned by indexes().
 RR_INDEXES = "c753bffd2b970a26c3737a93a3fcef10ebdb5f89374e9d6ef3d6edaed62e30af"
 GALOIS_INDEXES = "561ff209c0c44d4d1e7643ba5c52088497163ead6b972730bcda4d4f59b88b86"
-SOURCE_INDEXES = {758: RR_INDEXES, 759: GALOIS_INDEXES}
+PERIOD_INDEXES = "8d61b7392b6d925fec1fb3ea0e258916f40f38ae844ad8feaba388108420272e"
+SOURCE_INDEXES = {758: RR_INDEXES, 759: GALOIS_INDEXES, 760: PERIOD_INDEXES}
 
 
 def rr_scratch_tex(source):
@@ -191,8 +192,11 @@ def prefix_continuation(en_text, zh_text, spec):
     head = zh_text[:-len(mark)]
     a, b = "".join(lines[:through]), head
     a, b = a[a.index(r"\begin{abstract}"):], b[b.index(r"\begin{abstract}"):]
-    if spec["index"] == 759:
-        from synthetic_galois import PREDICATES
+    if spec["index"] in (759, 760):
+        if spec["index"] == 759:
+            from synthetic_galois import PREDICATES
+        else:
+            from synthetic_periods import PREDICATES
         for old, new in PREDICATES.items():
             a = a.replace(old, new)
     events = re.compile(

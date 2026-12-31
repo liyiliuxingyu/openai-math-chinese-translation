@@ -4,6 +4,116 @@ from structure import features, doubled_comparison, manuscript_title, paragraphs
 
 
 class RecoveryChecks(unittest.TestCase):
+    def test_periods_reference_types_and_companions(self):
+        from synthetic_periods import event_rows, translate_markers
+        a = r"\cite[Theorem~1.1]{II}\inComparison{theorem}{2.8}\inLFunctions{theorem}{8.1}"
+        b = r"\cite[定理~1.1]{II}\inComparison{theorem}{2.8}\inLFunctions{theorem}{8.1}"
+        self.assertEqual(event_rows(translate_markers(a)), event_rows(b))
+        for bad in (b.replace("Comparison", "Construction"), b.replace("{2.8}", "{2.9}"),
+                    b.replace("定理", "引理"), b.replace("{theorem}", "{lemma}")):
+            self.assertNotEqual(event_rows(bad), event_rows(b))
+        with self.assertRaisesRegex(ValueError, "Unreviewed"):
+            translate_markers(r"\cite[Theorem~999999]{II}")
+
+    def test_periods_math_and_caption_text(self):
+        from synthetic_periods import event_rows, translate_markers
+        a = (r"\[u=\text{transport on }xy\]"
+             r"\begin{tikzpicture}\node {polarization and rotation};\end{tikzpicture}")
+        b = (r"\[u=xy\text{ 上的传输}\]"
+             r"\begin{tikzpicture}\node {极化与旋转};\end{tikzpicture}")
+        self.assertEqual(event_rows(translate_markers(a)), event_rows(b))
+        for bad in (b.replace("极化", "极点"), b.replace("xy", "yx"),
+                    b.replace("u=", "u<"), b.replace("node", "coordinate")):
+            self.assertNotEqual(event_rows(bad), event_rows(b))
+
+    def test_periods_index_symbol_and_grouping(self):
+        from check import ROOT, read
+        from synthetic_periods import index_titles, index_targets, check_index
+        src = read(ROOT / "translated/0760/main.tex")
+        index_titles(src)
+        index_targets(src)
+        entries = src[src.index(r"\ixhead{A}"):]
+        symbol = r"$J_P(Y)$"
+        for old, new in ((symbol, "$A$"), ("叶的激活", "activation of a leaf"),
+                         (r"\ixparent{", r"\ixterm{")):
+            with self.assertRaisesRegex(ValueError, "index"):
+                index_titles(entries.replace(old, new, 1))
+        pair = r"\ixpair{main:decomposition}{vol:potentials}"
+        with self.assertRaisesRegex(ValueError, "index"):
+            index_targets(src.replace(pair, r"\ixpair{main:decomposition}{unknown}"))
+        with self.assertRaisesRegex(ValueError, "index"):
+            check_index(src, src.replace(pair, r"\ixpair{vol:potentials}{main:decomposition}"))
+
+    def test_periods_index_table(self):
+        import csv
+        import re
+        from check import ROOT, read
+        def entries(path):
+            group = None
+            for i, line in enumerate(read(ROOT / path).splitlines(), 1):
+                if line.startswith(r"\ixhead{"):
+                    group = line[8:-1]
+                elif line.startswith((r"\ixparent{", r"\ixterm{", r"\ixsubterm{")):
+                    for entry in re.split(r"(?=\\ix(?:parent|term|subterm)\{)", line)[1:]:
+                        yield i, group, entry
+        rows = list(csv.DictReader(read(ROOT / "qa/0760/index-terms.tsv").splitlines(), delimiter="\t"))
+        self.assertEqual(len(rows), 375)
+        for name, language in (("original/0760/build/main.tex", "en"), ("translated/0760/main.tex", "zh")):
+            for row, (num, group, line) in zip(rows, entries(name), strict=True):
+                if language == "en":
+                    self.assertEqual(int(row["line"]), num)
+                self.assertEqual(row["group"], group)
+                suffix = "" if row["targets"] == "-" else "{" + row["targets"] + "}"
+                self.assertEqual(r"\ix" + row["kind"] + "{" + row[language] + "}" + suffix, line)
+
+    def test_periods_bibliography_and_proceedings(self):
+        from check import ROOT, read
+        from synthetic_periods import verify_titles
+        a = read(ROOT / "original/0760/build/main.tex").split(r"\begin{thebibliography}")[1]
+        b = read(ROOT / "translated/0760/main.tex").split(r"\begin{thebibliography}")[1]
+        start = r"\begin{thebibliography}"
+        # Drop only the reviewed headings and ctexart page-break guards.
+        a = a.replace("Other references", "其他参考文献")
+        b = b.replace("\\par}\n\\nopagebreak[4]\n译名《", "\\par}\n译名《")
+        verify_titles(start + a, start + b)
+        for bad in (b.replace("载于《", "另见《", 1), b.replace("译名《", "《", 1),
+                    b.replace("{KolStructure}", "{Other}"), b.replace("椭圆曲线札记 I", "Notes I", 1),
+                    b.replace("进稠密性", "进稠密性 $x$"), b.replace("$K$ 理论之书", "$L$ 理论之书"),
+                    b.replace("arithmet", "arithmEt", 1)):
+            with self.assertRaises(ValueError):
+                verify_titles(start + a, start + bad)
+
+    def test_periods_links_and_reference_inside_display(self):
+        from synthetic_periods import BODY_LINKS, LINKS, PREDICATES, LOCATORS, translate_markers
+        self.assertEqual(tuple(map(len, (BODY_LINKS, LINKS, PREDICATES, LOCATORS))), (13, 5, 177, 477))
+        for a, b in BODY_LINKS.items():
+            self.assertEqual(translate_markers(a), b)
+            self.assertEqual(a.split("}")[0], b.split("}")[0])
+        self.assertEqual(translate_markers(r"\text{(\cite[Definition~55.5]{III}).}"),
+                         r"\text{（\cite[定义~55.5]{III}）.}")
+
+    def test_periods_aux_type_and_original_digest(self):
+        from check import compare_indexes
+        spec = dict(numbered_labels=2, bibcite_count=0)
+        a = ({"ad:box": "8.9", "ad:box@cref": "[definition][9][8]8.9"}, {})
+        b = ({"ad:box": "8.9", "ad:box@cref": "[theorem][9][8]8.9"}, {})
+        with self.assertRaisesRegex(ValueError, "ad:box@cref"):
+            compare_indexes(760, a, b, spec)
+        with self.assertRaisesRegex(ValueError, "原版"):
+            compare_indexes(760, a, a, spec)
+
+    def test_periods_pinned_url_and_counters(self):
+        from check import ROOT
+        from structure import read, MARKER
+        from synthetic_periods import prepare
+        pa, a = read(ROOT / "original/0760/build/main.tex")[0].split(MARKER)
+        pb, b = read(ROOT / "translated/0760/main.tex")[0].split(MARKER)
+        for old, new in (("nameddest=", ""), ("{secnumdepth}{3}", "{secnumdepth}{2}"),
+                         ("{equation}{section}", "{equation}{part}"),
+                         ("{rsfs}", "{mathrsfs}"), ("{theorem}{#1}", "{theorem}{lemma}")):
+            with self.assertRaises(ValueError):
+                prepare(pa, a, pb.replace(old, new), b)
+
     def test_galois_reference_types_and_companions(self):
         from synthetic_galois import event_rows, translate_markers
         a = r"\cite[Theorem~1.1]{II}\inPeriods{theorem}{2.8}\inLFunctions{theorem}{8.1}"
