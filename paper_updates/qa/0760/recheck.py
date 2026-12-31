@@ -1870,11 +1870,581 @@ def leaf_rows_760():
           cols, rows, boxes, faces, shifts, pairs)
 
 
+# Section 42. Physical units, inner/outer masses, degrees of signed trees and activation widths.
+def box_units_760():
+    def det(A):
+        n = len(A)
+        return sum((-1) ** sum(order[i] > order[j] for i in range(n) for j in range(i+1, n))
+                   * prod(A[i][j] for i, j in enumerate(order)) for order in permutations(range(n)))
+
+    units = sides = forests = sizes = jets = 0
+    for scale, u, f, time, b in product((F(1, 9), F(1), F(5, 2)), range(1, 8), range(1, 16),
+                                       (F(1, 8), F(2, 3), F(4)), range(1, 6)):
+        # u denotes a displayed frequency; time is the exponential of an offset.
+        physical, height = scale*u/2, scale*f/2
+        check((physical < height) == (u < f) and (physical/time)*time == physical and
+              (height > scale*b) == (f > 2*b), "42. units at center and leaf")
+        units += 1
+    for a, c, r, s in product(range(1, 9), range(2, 13), range(1, 10), range(2, 12)):
+        if not (r < s and a*s < c*r):
+            continue
+        inner = r*(F(c, s) - F(a, r))
+        outer = s*(F(c, r) - F(a, s))
+        check(c-a-inner == F(c*(s-r), s) and outer-(c-a) == F(c*(s-r), r)
+              and 0 < inner < c-a < outer, "42. mass from both sides")
+        for q in (r, F(r+s, 2), s):
+            check(F(a, s) <= F(a, q) <= F(a, r) < F(c, s) <= F(c, q) <= F(c, r),
+                  "42. matching interval inclusions")
+        sides += 1
+    for p, q in ((1, 1), (1, 2), (2, 1), (1, 3), (2, 2), (3, 1)):
+        n = p + q
+        for weights in product((0, 1, 3), repeat=p*q):
+            # On these bipartite graphs only K_2,2 can have a cycle.
+            if p == q == 2 and all(weights):
+                continue
+            A = [[0]*n for _ in range(n)]
+            for i in range(n):
+                A[i][i] = (-1 if i < p else 1) * (i+1)
+            for i, j in product(range(p), range(q)):
+                A[i][p+j] = A[p+j][i] = weights[i*q+j]
+            value = (-1)**p * det(A)
+            check(value > 0, "42. signed forest determinant")
+            if p == q == 1:
+                check(value == abs(A[0][0]*A[1][1]) + weights[0]**2,
+                      "42. two opposite axes")
+            forests += 1
+    for k, b, m in product(range(-80, 81), range(1, 10), range(10)):
+        h = F(k, 3)
+        inc = F(abs(k)+1, 3)
+        hi, lo = max(h, F(0))*m/b, max(-h, F(0))*m/b
+        check(hi-lo == h*m/b and (not hi or not lo) and
+              (h >= 0 or (inc-(inc+h))*m/b == lo), "42. scalar sizes, including h=0")
+        sizes += 1
+    for scale, b, length, k, j in product((F(1, 7), F(1), F(11, 4)), range(1, 10),
+                                           range(1, 12), range(1, 7), range(1, 7)):
+        if j < k:
+            continue
+        h = scale*b - j*(scale*length/2)
+        check((j*length < 2*b) == (h > 0) and (j*length == 2*b) == (h == 0)
+              and (k*length <= 2*b or h < 0), "42. strict activation inequalities")
+        jets += 1
+    print("42. unit conversions, interval pairs, forests, scalar sizes, activation:",
+          units, sides, forests, sizes, jets)
+
+
+# Sections 43–44. Augmented face signs and contraction, strip projections and triangular inverses.
+def augment_bands_760():
+    from collections import Counter
+
+    def index_sign(i, state):
+        return (-1)**sum(x != -1 for x in state[i+1:])
+
+    def act(state, i, val):
+        return state[:i]+(val,)+state[i+1:]
+
+    def differential(x):
+        terms = Counter()
+        for state, value in x.items():
+            for i, a in enumerate(state):
+                if a == -1:
+                    terms[act(state, i, 0)] += index_sign(i, state) * value
+        return {k: v for k, v in terms.items() if v}
+
+    def contract(x):
+        terms = Counter()
+        for state, value in x.items():
+            for i, a in enumerate(state):
+                # 2 is held fixed on the coface. 1 spans the kernel of h_i.
+                if a in (2, 1):
+                    continue
+                if a == 0:
+                    terms[act(state, i, -1)] += index_sign(i, state)*value
+                break
+        return {k: v for k, v in terms.items() if v}
+
+    states = projections = columns = inversions = restrictions = 0
+    for n in range(1, 7):
+        for state in product((-1, 0, 1, 2), repeat=n):
+            x = {state: 1}
+            lhs = Counter(differential(contract(x)))
+            lhs.update(contract(differential(x)))
+            lhs = {k: v for k, v in lhs.items() if v}
+            keep = all(a in (1, 2) for a in state)
+            degree = sum(a != -1 for a in state)-1
+            check(not differential(differential(x)) and lhs == ({} if keep else x)
+                  and (not keep or degree == n-1), "43. augmented contraction and last degree")
+            states += 1
+            projections += int(keep)
+    for n in range(-150, 151):
+        hits = [k for k in range(n-8, n+9) if n-k-1 <= F(29, 10) and n+1-k >= F(17, 10)]
+        check(hits == [n-3, n-2, n-1], "43. closed strip meets three boxes")
+        columns += 1
+
+    def mat(h, f):
+        return [[f(i, j) for j in range(h)] for i in range(h)]
+
+    def mul(A, B):
+        return [[sum(a*b for a, b in zip(row, col)) for col in zip(*B)] for row in A]
+
+    def invert(A):
+        h = len(A)
+        diag = mat(h, lambda i,j: F(i == j, A[i][i]))
+        neg = mat(h, lambda i,j: -F(A[i][j], A[i][i]) if i > j else F(0))
+        current, result = diag, diag
+        for _ in range(1, h):
+            current = mul(neg, current)
+            result = mat(h, lambda i,j: result[i][j] + current[i][j])
+        check(not any(map(any, mul(neg, current))), "44. nilpotence")
+        return result
+    for h, D, shift in product(range(1, 7), (1, 2, 3, 6), range(3)):
+        A = mat(h, lambda i,j: (-1)**i*D if i == j else
+                (1 if i == j+1 else (i*2+j+shift)%5-2) if i > j else 0)
+        inv = invert(A)
+        check(mul(A, inv) == mul(inv, A) == mat(h, lambda i,j: int(i == j))
+              and all((D**h) % v.denominator == 0 for r in inv for v in r),
+              "44. both inverses and the common denominator")
+        inversions += 1
+        for lo in range(h):
+            for hi in range(lo+1, h+1):
+                sub = [row[lo:hi] for row in A[lo:hi]]
+                check(invert(sub) == [row[lo:hi] for row in inv[lo:hi]], "44. subinterval")
+                restrictions += 1
+    print("43-44. augmented generators, retained, columns, inverses, subintervals:",
+          states, projections, columns, inversions, restrictions)
+
+
+# Sections 45–46. Two-block shear, homotopy, descent and smooth windows.
+def sheared_windows_760():
+    def m(A,B):
+        return [[sum(x*y for x,y in zip(r,c)) for c in zip(*B)] for r in A]
+
+    def add(*args):
+        return [[sum(c) for c in zip(*r)] for r in zip(*args)]
+
+    def neg(X):
+        return [[-v for v in r] for r in X]
+
+    def eye(n):
+        return [[int(i==j) for j in range(n)] for i in range(n)]
+
+    def blk(A,B,C,D):
+        return [r+s for r,s in zip(A+C,B+D)]
+
+    I = eye(2)
+    Z = [[0,0],[0,0]]
+    g = blk(Z, I, Z, Z)
+    d0 = blk(Z, Z, I, Z)
+    zero = blk(Z, Z, Z, Z)
+    one = eye(4)
+    cases = unequal = closures = 0
+    # Construct differentials in consecutive degrees, with nonconstant
+    # two-dimensional residuals. Q_i=1-W_i, R_i=Q_i^{-1}.
+    for a,b,c in product(range(-2,3),range(-2,3),range(1,4)):
+        P = [[[a+i,b-i],[c+i*i,1-a*b]] for i in range(8)]
+        W = [[[0, c+i],[0,0]] if i%2 else [[0,0],[c-i,0]] for i in range(8)]
+        Q = [add(I,neg(w)) for w in W]
+        R = [add(I,w) for w in W]
+        U = [neg(m(m(Q[i+1],P[i]),R[i])) for i in range(7)]
+        J = [neg(m(m(P[i+1],P[i]),R[i])) for i in range(7)]
+        D = {}
+        E = {}
+        X = {}
+        for i in range(1,7):
+            check(m(Q[i],R[i])==m(R[i],Q[i])==I, "45. inverses")
+            D[i] = blk(P[i],J[i-1],Q[i],U[i-1])
+            before = blk(I,P[i-1],Z,I)
+            after = blk(I,neg(P[i]),Z,I)
+            E[i] = m(after,m(D[i],before))
+            expected = blk(m(P[i],W[i]),m(add(J[i-1],neg(m(P[i],U[i-1]))),W[i-1]),
+                           Q[i],m(U[i-1],W[i-1]))
+            check(expected==E[i], "45. four blocks of shear")
+            cases += 1
+            unequal += (m(P[i],W[i])!=m(W[i],P[i]))
+            if i>1:
+                check(m(D[i],D[i-1])==m(E[i],E[i-1])==zero, "45. square zero")
+                X[i] = add(one,neg(m(E[i-1],g)),neg(m(g,E[i])))
+                delta = lambda j: add(E[j],neg(d0))
+                check(X[i]==neg(add(m(delta(i-1),g),m(g,delta(i)))), "45. shift")
+            if i>2:
+                check(m(E[i-1],X[i-1])==m(X[i],E[i-1]), "45. chain map")
+                closures += 1
+    check(unequal>0, "45. sensitive to multiplication order")
+    # A perturbed contraction D sends (a,b,c) to (u,1,v)*(1,-u-vw,w)(a,b,c).
+    # L sends a to the second coordinate and g reverses that arrow.
+    contractions = 0
+    G = [[0,1,0],[0,0,0],[0,0,0]]
+    for u,v,w in product(range(-3,4),repeat=3):
+
+        d = m([[u],[1],[v]],[[1,-u-v*w,w]])
+        t = add(eye(3),neg(m(d,G)),neg(m(G,d)))
+        z = [[0]*3 for _ in range(3)]
+        check(m(d,d)==m(G,G)==z and m(G,m(d,G))==G and m(t,t)==t and
+              m(t,d)==m(d,t)==z and m(t,G)==m(G,t)==z and
+              m(t,[[0],[0],[1]])==[[-w],[0],[1]], "45. perturbed projector")
+        contractions += 1
+    # Taylor lower bounds for nonnegative arguments, 1+x for -0.02.
+    def lower(q):
+        s = t = F(1)
+        for i in range(1,10):
+            t = t*q/i
+            s += t
+        return s
+    widths = travels = 0
+    for k in range(30):
+        b = 10*4**k
+        check(2+2*b<=4*b and 2+8*b/lower(F(9))<=b, "45. width descent")
+        check(lower(F(398,100))*(b-1)>32*b and F(98,100)*(4*b-1)>2*b,
+              "46. entire support at the two clipped endpoints")
+        widths += 1
+    for n in range(1,7):
+        for jumps in product(range(5),repeat=n):
+            offset = changes = 0
+            moves = []
+            for j in jumps:
+                offset += j
+                if offset>=4:
+                    moves.append(offset)
+                    changes += 1
+                    offset = 0
+            moves.append(offset)
+            s = sum(jumps)
+            check(sum(moves)==s and changes<=s//4 and
+                  4*16**changes//4>=1 and (s<9 or 16**changes>=16),
+                  "46. sum of advances and growth")
+            if jumps==(3,3,3):
+                check(moves==[6,3] and 16**changes//4==4, "46. tabulated example")
+            travels += 1
+    print("45-46. shears, noncommuting, chain maps, contractions, widths, walks:",
+          cases, unequal, closures, contractions, widths, travels)
+
+
+# Sections 47–48. Dyadic walls, Laurent prefixes and the rank on a split cube.
+def dyadic_walls_760():
+    from math import comb
+    tests = neg = equal = changed = 0
+    for j,k in product(range(-18,19), range(7)):
+        xj = F(j,12)
+        d = 2**k
+        p = (j*d)//12
+        check(p<=d*xj<p+1 and F(p,d)<=xj<F(p+1,d), "47. half-open bin")
+        q = ((2*d)*j)//12
+        for c,off in product((F(0),F(1,5),F(-3,7)), range(-5,6)):
+            xi = c+xj+F(off,4*d)
+            value = xi>c+F(p,d)
+            next_value = xi>c+F(q,2*d)
+            formula = sum(int(t<=d*xj<t+1 and xi>c+F(t,d)) for t in range(p-2,p+3))
+            check(value==formula and value>=next_value>=(xi-xj>c), "47. comparison")
+            check((value==next_value==(xi-xj>c)) or abs(xi-xj-c)<=F(1,d),
+                  "47. discrepancy lies in the slab")
+            if xi-xj==c:
+                check(value==(p<d*xj), "47. strict test on the wall")
+                equal += 1
+            neg += int(xj<0 and d*xj!=p)
+            changed += int(value!=next_value)
+            tests += 1
+    check(changed and neg and equal, "47. samples")
+    # Check finite row cutoffs for both signs of i, including the kink at zero.
+    prefixes = 0
+    for a,b,p,h in product((F(1,4),F(1),F(2)),(F(2),F(5)),(0,2,7),range(-15,16)):
+        upper = (h+p)//(a if h+p>=0 else b)
+        for x in range(-40,110):
+            check((min(a*x,b*x)-p<=h)==(x<=upper), "48. finite prefix")
+            prefixes += 1
+    # The order of two scalar depth slopes determines the accumulated loss.
+    propagation = 0
+    for a,b,c,p,q in product((F(1,4),F(1),F(3)),repeat=5):
+        for i in range(-5,6):
+            check(c*(b*(a*i-p)-q)==(a*b*c)*i-(c*b*p+c*q), "48. suffix costs")
+            propagation += 1
+    cubes = 0
+    for T in (10**100,10**100+1,10**102):
+        B = F(T,2)-100
+        # exp(1/10) <= 1/(1-1/10) by the geometric series.
+        high = F(T,2)+F(1,10)+5*F(10,9)
+        check(high<=B+110 and 110/B<1, "48. unit bound")
+        for M,n in product((F(T,2),F(T,2)+F(7,2),high), range(1,21)):
+            alt = sum((-1)**(n-1-i)*comb(n-1,i)*(M/B)**i for i in range(n))
+            check(alt==(M/B-1)**(n-1) and 0<=alt<=(110/B)**(n-1),
+                  "48. alternating cube rank and decay")
+            cubes += 1
+    print("47-48. dyadic comparisons, negative, exact, changed, prefixes, suffixes, cube ranks:",
+          tests, neg, equal, changed, prefixes, propagation, cubes)
+
+
+# Sections 49–50. Closing depths, finite geometric contraction, reflected time and units.
+def closing_lanes_760():
+    from math import ceil
+    # For the finite computations use exp(9.9)>exp(9)>2.5^9.
+    lower = F(5,2)**9
+    steps = sums = shifts = 0
+    for p in range(1,9):
+        s = 2*p
+        D = lambda i: 3*(i+s)**p
+        check(F(2+s,1+s)**p<=2, "49. translated majorant")
+        for n in range(1,41):
+            P = (n+1)**p
+            check(D(n)>P/(lower-1000) and D(n)<=D(n+1)<=2*D(n), "49. closing threshold")
+            for m,h in product(range(n,n+3), (1,D(n)-1,D(n),D(n)+1,2*D(n))):
+                a = max(D(n),h)
+                check(D(m)<=4*D(n) and lower*a-P>=1000*a>=max(D(m),h+1),
+                      "49. output tail")
+                steps += 1
+    # On the two copies d=1-x, x maps a basis unit at depth i to
+    # (i+2) times the one at 1000*i. Truncate at h.
+    for h in (2,3,19,1000,1001,2005,10**6+1,10**10+3):
+        def shift(v):
+            return {1000*i:(i+2)*a for i,a in v.items() if 1000*i<h}
+        def sub(a,b):
+            t = a.copy()
+            for i,s in b.items():
+                t[i] = t.get(i,0)-s
+            return {i:s for i,s in t.items() if s}
+        def inverse(v):
+            w = {}
+            while v:
+                w = sub(w,{i:-s for i,s in v.items()})
+                v = shift(v)
+            return w
+        for i in range(1,min(h,120)):
+            z = {i:1}
+            y = inverse(z)
+            check(sub(y,shift(y))==inverse(sub(z,shift(z)))==z, "49. contraction")
+            sums += 1
+    for j in range(24):
+        for m in range(j+1,j+39):
+            check(10*4**m>=4*(10*4**j) and F(99,10)*m-F(1,10)>9, "49. evaluation")
+            shifts += 1
+    exact = off = costs = matching = 0
+    for m,a in product(range(11),range(-1000,1001)):
+        t = F(a,96)
+        u = 2**m*t
+        digit = (-u)//1
+        if u.denominator==1:
+            check(digit==-int(u), "50. reflected grid point")
+            exact += 1
+        else:
+            check(digit==-1-u//1 and digit%2==1-(u//1)%2, "50. reflected bins")
+            off += 1
+        check(((-u+2)//1)%2==digit%2 and (-t>F(3,8))==(t<-F(3,8)), "50. period and sign")
+    for r,P in product(range(1,101),range(30)):
+        R = lambda k: 5+2*P+2*k
+        check(P-F(R(r),2)==-r-F(5,2) and P-F(R(r-1),2)==-r-F(3,2)<-r,
+              "50. difference at r")
+        costs += 1
+    for c,s in product(range(1,65), range(36)):
+        t = ceil((1+F(s,1)/F(c,2))**2)
+        check(t==ceil(F((c+2*s)**2,c*c)), "50. physical cutoff in the exponent")
+        matching += 1
+    T = 10**100
+    check(F(T-32,2)-1>F(T,2)-100 and 5*T<T*T, "50. leaf mass")
+    print("49-50. tail shifts, contractions, evaluations, grid, off-grid, costs, units:",
+          steps, sums, shifts, exact, off, costs, matching)
+
+
+# Section 51. Weighted square, translated bins and the two-slab margin.
+def high_slabs_760():
+    from math import floor
+    squares = off = margins = tight = heights = 0
+    # Rational multiplicative mesh ratio represents a uniform grid in u.
+    for m in range(1,27):
+        q = F(31,30)
+        lengths = [(q**(i+1)-q**i)/2 for i in range(m)]
+        left = right = near = F(0)
+        for i,j in product(range(m),repeat=2):
+            w = lengths[i]*lengths[j]
+            if i>j+1:
+                left += w
+                off += 1
+            elif j>i+1:
+                right += w
+                off += 1
+            else:
+                near += w
+        total = ((q**m-1)/2)**2
+        check(left==right and left+right+near==total and
+              left<=total/2<=left+near, "51. inner and outer sums at the diagonal")
+        check(sum(abs(i-j)<=1 for i,j in product(range(m),repeat=2))==3*m-2,
+              "51. closed grid boxes meeting the diagonal")
+        squares += 1
+    # The two consecutive floor errors can approach, but cannot reach, two.
+    for k,r,s in product(range(9),range(131),range(10)):
+        low = F(r,10)
+        high = low+F(s,10)
+        ell = k+floor(low)
+        check(ell-high>k-2, "51. reverse margin")
+        tight += int(ell-high<k-1)
+        for x in (F(k),k+F(31,32)):
+            for step in (low,(low+high)/2,high):
+                out = floor(x+step)
+                check(out>=ell and out-high>k-2 and out>=k, "51. forward and reverse")
+                if low>=9:
+                    check(out>=k+9 and out>=2*(k//2+1),
+                          "51. one-tier gain")
+                margins += 1
+    check(tight>0, "51. need for two neighbors")
+    # e>5/2 bounds the two contributions relative to exp(t+20+k).
+    for j in range(40):
+        for k in (2*j-2,2*j-1,2*j,2*j+7):
+            check(F(2,5)**(16+k)+10*4**j*F(2,5)**(120+20+k)<1 and
+                  20+k>=16 and 20+k-4>0, "51. thin output and floors")
+            heights += 1
+    print("51. grids, disjoint closures, slab bounds, one-neighbor failures, thinness:",
+          squares, off, margins, tight, heights)
+
+
+# Section 52. Extension, endpoint-homotopy and fiber signs over small free complexes.
+def residue_maps_760():
+    def add(*args):
+        return tuple(tuple(map(sum,zip(*rows))) for rows in zip(*args))
+    def scale(a,m):
+        return tuple(tuple(a*b for b in r) for r in m)
+    def sub(a,b):
+        return add(a,scale(-1,b))
+    def mul(a,b):
+        check(len(a[0])==len(b),"matrix shape")
+        return tuple(tuple(sum(x*y for x,y in zip(r,c)) for c in zip(*b)) for r in a)
+    def block(a,b,c,e):
+        return tuple(r+s for r,s in zip(a+c,b+e))
+    def diag(a,b):
+        return ((a,0),(0,b))
+
+    low=((0,0,0),(0,0,0),(0,1,0))
+    h=((0,0,0),(0,0,1),(0,0,0))
+    jv=((1,0,0),(0,0,0),(0,0,0))
+    hi=((0,0),(1,0))
+    ecount=chains=fibers=wrong=0
+    for a,b,u in product(range(-3,4),repeat=3):
+        c=((0,a,0),(b,u,-a))
+        check(mul(hi,c)==scale(-1,mul(c,low)),"crossing degree")
+        ch=mul(c,h)
+        check(sub(mul(c,jv),mul(hi,ch))==sub(c,mul(ch,low)),"negative correction")
+        ecount+=1
+
+    ident=diag(1,1)
+    zero=diag(0,0)
+    g0=((0,1),(0,0))
+    for q,t in product(range(-3,4),range(-1,3)):
+        d=((0,0),(q,0))
+        f=diag(t,t)
+        for p0,p1,m in product(range(-2,3),range(-2,3),range(1,8)):
+            p=diag(p0,p1)
+            xm=scale((1-q)**m,ident)
+            g=scale(sum((1-q)**i for i in range(m)),g0)
+            check(add(mul(d,g),mul(g,d))==sub(ident,xm),"telescoping homotopy")
+            pg=mul(p,g)
+            fp=add(mul(f,xm),mul(d,pg),mul(pg,d))
+            hh=mul(sub(p,f),g)
+            check(mul(d,fp)==mul(fp,d),"chain replacement")
+            check(sub(fp,f)==add(mul(d,hh),mul(hh,d)),"homotopy to f")
+            check(sub(fp,p)==add(mul(sub(f,p),xm),mul(sub(mul(d,p),mul(p,d)),g)),"high reading error")
+            chains+=1
+
+        for a,b in product(range(-2,3),repeat=2):
+            # P=I, Q=aI, psi=tI, H=b*g0, psi'=Q psi + dH + H d.
+            Q=scale(a,ident)
+            H=scale(b,g0)
+            psi1=scale(a*t+b*q,ident)
+            before=block(d,zero,f,scale(-1,d))
+            after=block(d,zero,psi1,scale(-1,d))
+            comp=block(ident,zero,H,Q)
+            check(mul(comp,before)==mul(after,comp),"positive fiber correction")
+            flipped=block(ident,zero,scale(-1,H),Q)
+            wrong+=mul(flipped,before)!=mul(after,flipped)
+            fibers+=1
+    check(wrong>0,"sign is detectable")
+    print("52 extension corrections, endpoint replacements, fiber maps, rejected opposite signs",ecount,chains,fibers,wrong)
+
+
+# Sections 53–54. Fiber signs, representatives, depth doubling, graphs and parity.
+def compact_columns_760():
+    # Fiber projection at k has sign (-1)^(k-1). Modulo (i,j,F)X only -dl remains.
+    signs=columns=projections=graphs=paths=folds=dropped=0
+    for k,dl,fx in product(range(1,26),range(-3,4),range(-3,4)):
+        image=(-1)**k*((fx-dl)-fx)
+        check(image==(-1)**(k-1)*dl,"fiber projection sign")
+        signs+=1
+    for a,b,v,d in product(range(-3,4),range(-3,4),range(-3,4),range(1,9)):
+        u=F(v,d)
+        v1=b*u
+        # q z' is a core arrow and u can have a denominator.
+        check(-a*v1+(a*b)*u==0,"projected marked column")
+        change=F(a-b,d+1)
+        check(-a*change+a*((u+change)-u)==0,"independence of chosen lift")
+        columns+=1
+    # The added slab z has i(x,z)=(x+c*z,z,h*x+r*z), F(x,z)=(p*x+q*z,z).
+    # At the earlier stage h'(w)=w[0] and s acts on the last two coordinates.
+    for c,h,r,p,q in product(range(-1,2),repeat=5):
+        def coordinates(w,y,choice):
+            z=y[1]
+            u=w[0]-choice-c*z
+            return (w[1]-z,w[2]-h*choice-r*z-h*u,y[0]-p*choice-q*z-p*u)
+        base=(2,-4,3)
+        residue=(-1,2)
+        start=coordinates(base,residue,0)
+        for x,z,choice in product(range(-1,2),range(-1,2),range(-2,3)):
+            w=(base[0]+x+c*z,base[1]+z,base[2]+h*x+r*z)
+            y=(residue[0]+p*x+q*z,residue[1]+z)
+            check(coordinates(w,y,choice)==start,"quotient independence")
+            projections+=1
+    for size in range(1,44):
+        def delta(data):
+            out=[0]*size
+            for k,v in enumerate(data,1):
+                for j in range(2*k,min(2*k+3,size+1)):
+                    out[j-1]+=v*((j-k)%4-2)
+            return out
+        def op(vec):
+            return [x-y for x,y in zip(vec,delta(vec))]
+        def inverse(vec):
+            row=vec[:]
+            part=vec[:]
+            for m in range(1,size.bit_length()+1):
+                part=delta(part)
+                check(not any(part[:(1<<m)-1]),"depth advancement")
+                row=[x+y for x,y in zip(row,part)]
+            check(not any(part),"finite sum ends")
+            return row
+        for i in range(size):
+            col=[int(j==i) for j in range(size)]
+            check(inverse(op(col))==op(inverse(col))==col,"two-sided deep inverse")
+            paths+=1
+    # For one input per lane, v lands in the core, head and echo blocks.
+    # The two graph generators are g_a and d g_(a-1) in the current degree.
+    for u,prev,L,A,v0,v1,v2 in product(range(-1,2),range(-1,2),range(-2,3),(-1,1),range(-2,3),range(-2,3),range(-2,3)):
+        def reduction(vec):
+            c,w,z,s,t=vec
+            b=(z-v2*t)*A
+            bp=w-v1*t-L*b
+            return (c-v0*t,s-u*bp,t-prev*b),b,bp
+        g=(0,1,0,u,0)
+        dg=(v0*prev,L+v1*prev,A+v2*prev,0,prev)
+        check(reduction(g)==((0,0,0),0,1) and reduction(dg)==((0,0,0),1,0),"graph kernel")
+        col=(2,-3,4,-5,6)
+        (e,s,t),b,bp=reduction(col)
+        rep=(e+v0*t,v1*t,v2*t,s,t)
+        check(tuple(x-b*y-bp*z for x,y,z in zip(col,dg,g))==rep,"graph representatives")
+        check(reduction(rep)==((e,s,t),0,0),"section of graph quotient")
+        dropped+=rep!=(e+v0*t,0,0,s,t)
+        graphs+=1
+    check(dropped>0,"graph representative needs the complete v term")
+    # Dimensions from split cochain complexes: outgoing ranks r_i and cohomology h_i.
+    for n in range(1,8):
+        for bits in product((0,1),repeat=2*n-1):
+            r=list(bits[:n-1])+[0]
+            co=bits[n-1:]
+            terms=[r[i-1]+co[i]+r[i] for i in range(n)]
+            for parity in (0,1):
+                dim=sum(terms[parity::2])-sum(r[parity::2])-sum(r[1-parity::2])
+                check(dim==sum(co[parity::2]),"parity fold")
+                folds+=1
+    print("53-54 fiber signs, marked columns, stage quotients, deep columns, graphs, folded parity ranks, failures on dropping deep v components",signs,columns,projections,paths,graphs,folds,dropped)
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[2]
     for file, expected in (
         ("original/0760/build/main.tex", "48befb921e0e809fb6eb6ee05bafb896bf20847ce1a5fceab903a799ed10f9b3"),
-        ("translated/0760/main.tex", "c51635cefea7dd1e393ad4ff3474f1512d6e0aba13fc2a8d6baafb73431ad0b2"),
+        ("translated/0760/main.tex", "3c52c4c2e1a4bba5e62dcdcb21b52e0b5515e28407c931fb2a681488455dc4f0"),
     ):
         check(sha256((root/file).read_bytes()).hexdigest()==expected,file)
     introduction_760()
@@ -1901,3 +2471,11 @@ if __name__ == "__main__":
     tate_lifts_760()
     depth_bounds_760()
     leaf_rows_760()
+    box_units_760()
+    augment_bands_760()
+    sheared_windows_760()
+    dyadic_walls_760()
+    closing_lanes_760()
+    high_slabs_760()
+    residue_maps_760()
+    compact_columns_760()
