@@ -409,9 +409,11 @@
 - 第 0194 批（2026-12-30）归档 [80 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/)，新增 182 处译注。核对 8,198 份副本与上游 Git 对象，另核对 4144 份批次原件。15 项测试通过。常规编译加入本批依赖已齐的 6 份文件，合计 2,368 个目标。其余 74 份尚缺译库内依赖。本地另补齐依赖，编译进度见[第 0194 批本地记录](local-0194.json)。未运行 Comparator。下次从 ReferenceFamily/AmpleChernInvariant.lean 开始。
 - 第 0195 批（2026-12-30）归档 [80 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/)，新增 185 处译注。核对 8,278 份副本与上游 Git 对象，另核对 4224 份批次原件。15 项测试通过。常规编译加入本批依赖已齐的 7 份文件，合计 2,375 个目标。其余 73 份尚缺译库内依赖。本地另补齐依赖，编译进度见[第 0195 批本地记录](local-0195.json)。未运行 Comparator。下次从 ReferenceFamily/ChernTensorPowers.lean 开始。
 - 第 0196 批（2026-12-30）归档 [80 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/)，新增 188 处译注。核对 8,358 份副本与上游 Git 对象，另核对 4304 份批次原件。15 项测试通过。常规编译加入本批依赖已齐的 6 份文件，合计 2,381 个目标。其余 74 份尚缺译库内依赖。本地另补齐依赖，编译进度见[第 0196 批本地记录](local-0196.json)。未运行 Comparator。下次从 ReferenceFamily/DescendedPicardRepresentation.lean 开始。
-- 第 0197 批（2026-12-31）归档 [80 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/)，新增 188 处译注。核对 8,438 份副本与上游 Git 对象，另核对 4384 份批次原件。15 项测试通过。常规编译加入本批依赖已齐的 7 份文件，合计 2,388 个目标。其余 73 份尚缺译库内依赖。归档时本批均未验证编译，未运行 Comparator。下次从 ReferenceFamily/Dual/ReducedOpenMaps.lean 开始。
+- 第 0197 批（2026-12-31）归档 [80 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/)，新增 188 处译注。核对 8,438 份副本与上游 Git 对象，另核对 4384 份批次原件。15 项测试通过。常规编译加入本批依赖已齐的 7 份文件，合计 2,388 个目标。其余 73 份尚缺译库内依赖。本地另补齐依赖，编译进度见[第 0197 批本地记录](local-0197.json)。未运行 Comparator。下次从 ReferenceFamily/Dual/ReducedOpenMaps.lean 开始。
 
 ## 编译实测
+
+[第 0197 批本地编译](local-0197.json)使用 Lean 4.34.1 和固定的 mathlib 版本，按上游 Git 对象补齐译库外依赖。截至 2026-12-31 11:01:28 UTC，本批 80 份通过本地编译，0 份未验证。已通过的目标含 0 条警告，其中 0 条与占位证明有关。已核对逐文件源码、日志及编译产物的 SHA-256。本地结果不累加到 GitHub 作业的去重统计，未运行 Comparator。
 
 [第 0196 批本地编译](local-0196.json)使用 Lean 4.34.1 和固定的 mathlib 版本，按上游 Git 对象补齐译库外依赖。截至 2026-12-31 06:54:47 UTC，本批 80 份通过本地编译，0 份未验证。已通过的目标含 0 条警告，其中 0 条与占位证明有关。已核对逐文件源码、日志及编译产物的 SHA-256。本地结果不累加到 GitHub 作业的去重统计，未运行 Comparator。
 

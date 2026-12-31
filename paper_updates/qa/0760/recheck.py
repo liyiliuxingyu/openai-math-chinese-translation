@@ -3441,11 +3441,312 @@ def cube_motion_760():
           'placement checks', 10001,splits,digits,branches,ranks,moves)
 
 
+# Section 71. Fiber signs, graph projections at two successive boundaries and volume scaling.
+def mobile_graphs_760():
+    # Two complexes with differential (x,y) -> (y,0) over F_3.
+    field = range(3)
+    vectors = list(product(field,repeat=2))
+    def d(x):
+        return (x[1],0)
+    def apply(f,x):
+        a,b,c,h = f
+        return ((a*x[0]+b*x[1])%3,(c*x[0]+h*x[1])%3)
+    def plus(x,y,sign):
+        return tuple((a+sign*b)%3 for a,b in zip(x,y))
+    zero = (0,0)
+    matrices = list(product(field,repeat=4))
+    maps = tests = opposite = 0
+    for f0,f1 in product(matrices,repeat=2):
+        if not all(apply(f1,d(x))==d(apply(f0,x)) for x in ((1,0),(0,1))):
+            continue
+        maps += 1
+        for x,y in product(vectors,repeat=2):
+            v,w = d(x),plus(apply(f0,x),d(y),-1)
+            check(d(v)==zero and plus(apply(f1,v),d(w),-1)==zero, 'fiber differential')
+            opposite += plus(apply(f1,v),d(w),1)!=zero
+            tests += 1
+    check(0 < opposite < tests, 'fiber sign sensitivity')
+    def length(n):
+        k = 0
+        while n > 1:
+            check(n%3==0,'cardinality in ternary vector space')
+            n //= 3
+            k += 1
+        return k
+    graphs = volumes = 0
+    for u,v in product(vectors,repeat=2):
+        def first(t):
+            return tuple(t*a%3 for a in u)
+        def last(x):
+            return sum(a*b for a,b in zip(v,x))%3
+        if last(u):
+            continue
+        b = set(map(first,field))
+        z = {x for x in vectors if last(x)==0}
+        bp = set(map(last,vectors))
+        check(b <= z, 'complex condition')
+        # Independent extra coordinate in each source and target accounts for C_i.
+        g0 = {((s,t),(r,*first(t))) for s,t,r in product(field,repeat=3)}
+        g1 = {((s,*x),(r,last(x))) for s,r,x in product(field,field,vectors)}
+        jm,jp = [{y for x,y in graph} for graph in (g0,g1)]
+        check(jm=={(c,*x) for c,x in product(field,b)} and
+              jp==set(product(field,bp)), 'targets of graph preimages')
+        cohomology = length(len(z))-length(len(b))
+        pj = length(len(jm)*len(jp))
+        pp = length(len(field)*len(vectors)*len(field))
+        check(pj == 2+length(len(b))+length(len(bp)) == pp-cohomology, 'boundary lengths')
+        graphs += 1
+        for dim in range(4,8):
+            for denom in range(1,10):
+                for num in range(1,denom+1):
+                    if gcd(num,denom)!=1:
+                        continue
+                    nominal = cohomology*denom**dim
+                    scaled = cohomology*num**dim
+                    check(denom**dim*scaled == num**dim*nominal and
+                          F(num,denom)**dim*nominal == scaled, 'cell volume')
+                    volumes += 1
+    print('71: chain pairs, fiber squares, detected opposite signs, graph pairs, volume tests',
+          maps, tests, opposite, graphs, volumes)
+
+
+# Section 72. Guard margins, negative signs, the triangle, the two spans and split kernels.
+def triangles_760():
+    margins = 0
+    for den in range(1,7):
+        for num in range(2*den+1,5*den+1):
+            if gcd(num,den) != 1:
+                continue
+            rho = F(num,den)
+            for s in range(1,8):
+                low = int(rho*s/(rho-2))+1
+                for n in range(low,low+5):
+                    for x in range(n-s+1):
+                        y = n-s-x
+                        check(max(x,y)*rho/n >= rho*(n-s)/(2*n) > 1, 'guard margin')
+                        margins += 1
+    negatives = opposite = 0
+    for m in range(2,8):
+        for theta,f,j in product(range(m),repeat=3):
+            residual = [(j*v+f*(-theta*v)) % m for v in range(m)]
+            check((not any(residual)) == ((j-f*theta)%m==0), 'negative pair projection')
+            opposite += (not any((j*v+f*theta*v)%m for v in range(m))) != (not any(residual))
+            negatives += 1
+    check(0 < opposite < negatives, 'negative sign sensitivity')
+    contractions = 0
+    for d in range(1,5):
+        for x in product(range(-2,3),repeat=d):
+            # Insert the diagonal tensor, then evaluate its dual slot on the last factor.
+            data = [(i,i,j,x[j]) for i,j in product(range(d),repeat=2)]
+            y = [0]*d
+            for i,a,c,v in data:
+                if a==c:
+                    y[i] += v
+            check(tuple(y)==x,'triangle contraction')
+            contractions += 1
+    def mm(x,y,*others):
+        a,b,c,d = x
+        r,s,t,u = y
+        z = (a*r+b*t,a*s+b*u,c*r+d*t,c*s+d*u)
+        return mm(z,*others) if others else z
+    def inv(x):
+        a,b,c,d = x
+        check(a*d-b*c==1,'determinant')
+        return (d,-b,-c,a)
+    pool = [(1,k,0,1) for k in (-2,-1,0,1,2)]+[(1,0,k,1) for k in (-2,-1,1,2)]
+    spans = swaps = 0
+    for alpha,beta,bp in product(pool,repeat=3):
+        gamma = mm(beta,alpha,inv(bp))
+        e,d,rc = (1,2,3,5),(0,1,1,1),(1,0,2,1)
+        dp = mm(inv(gamma),d,rc)
+        left = mm(e,inv(bp))
+        check(mm(gamma,dp)==mm(d,rc) and mm(gamma,bp)==mm(beta,alpha)
+              and mm(left,bp)==e,'two commuting squares and top triangle')
+        rb = mm(left,dp)
+        check(mm(e,inv(alpha),inv(beta),d,rc)==rb,'span composite')
+        swaps += mm(e,inv(beta),inv(alpha),d,rc)!=rb
+        spans += 1
+    check(0 < swaps < spans, 'span order sensitivity')
+    kernels = 0
+    # Two maps from F_3^2 to F_3. Compare the common kernel on tensors
+    # with the independent span of all pure tensors of kernel vectors.
+    vectors = list(product(range(3),repeat=2))
+    def vanishes(f,x):
+        return (f[0]*x[0]+f[1]*x[1])%3==0
+    for f,g in product(vectors,repeat=2):
+        common = {(a,b,c,d) for a,b,c,d in product(range(3),repeat=4)
+                  if vanishes(f,(a,c)) and vanishes(f,(b,d)) and
+                  vanishes(g,(a,b)) and vanishes(g,(c,d))}
+        generated = {(0,0,0,0)}
+        for u,v in product(vectors,repeat=2):
+            if vanishes(f,u) and vanishes(g,v):
+                t = tuple(x*y%3 for x,y in product(u,v))
+                if t not in generated:
+                    generated = {tuple((x+k*y)%3 for x,y in zip(w,t))
+                                 for w in generated for k in range(3)}
+        check(common==generated,'split kernels')
+        kernels += 1
+    print('72: margins, pair tests, sign changes, contractions, spans, order changes, tensor kernels',
+          margins, negatives, opposite, contractions, spans, swaps, kernels)
+
+
+# Section 73. Edge order, assigned targets, two zero widths, pole changes and support order.
+def windows_760():
+    from itertools import combinations
+    sizes = triangles = forced = 0
+    for m in range(51):
+        path = [(m+20)*2**k for k in reversed(range(11))]
+        for i in range(0,10,2):
+            c,a,b = path[i:i+3]
+            check(c==2*a==4*b and a%2==0 and m+6<c,'link lengths and even shift')
+            sizes += 1
+    kinds = ['BB','AB','AA','CA','CB','CC']
+    for n in range(1,6):
+        blocks = 'C'*(4*n)+'A'*(2*n)+'B'*n
+        vertices = range(len(blocks))
+        edges = list(combinations(vertices,2))
+        assigned = {i:4*n+i//2 for i in range(4*n)}
+        assigned.update({i:6*n+(i-4*n)//2 for i in range(4*n,6*n)})
+        for j in range(4*n,7*n):
+            check(list(assigned.values()).count(j)==2,'two critical vertices')
+        def kind(e):
+            return blocks[e[0]]+blocks[e[1]]
+        def key(e):
+            return (kinds.index(kind(e)),e[1] if kind(e) in ('CA','AB') else -e[1],e[0])
+        for x,y,z in combinations(vertices,3):
+            pattern = blocks[x]+blocks[y]+blocks[z]
+            guard = (x,z) if pattern in ('CAA','ABB','CAB') else (x,y)
+            check(max(((x,y),(x,z),(y,z)),key=key)==guard, 'guard last')
+            if kind(guard) in ('CA','AB') and guard[1] <= assigned[x]:
+                check(pattern in ('CAA','ABB') and y < assigned[x], 'earlier target zero')
+                forced += 1
+            triangles += 1
+    check(forced and forced<triangles, 'constrained guard cases')
+    poles = [0,0,0]
+    for s2,c,jump,excess in product(range(-60,61),range(5),range(4),range(6)):
+        s = F(s2,2)
+        D = c+jump+1
+        sj = max(2*s,s/2)+D+excess
+        sp = sj-jump
+        if s>0:
+            check(sp >= 2*s+c,'source removal')
+            poles[0] += 1
+        elif sp<0:
+            check(-s >= -2*sp+c,'target removal')
+            poles[1] += 1
+        else:
+            check(s<=0<=sp,'increases only')
+            poles[2] += 1
+    check(all(poles),'both signs sampled')
+    last = 0
+    for d in (2,4,6,8):
+        surviving = []
+        for js in product((1,2,3),repeat=d):
+            # One chart increase, the other one, or both with degree one.
+            widths = [-7+7*j.bit_count() for j in js]
+            if all(widths):
+                surviving.append((sum(j==3 for j in js),widths))
+        check(surviving==[(d,[7]*d)] and (-1)**d==1,'last free generator')
+        last += 3**d
+    tests = changed = 0
+    def act(x,v):
+        a,b,c,d = x
+        return ((a*v[0]+b*v[1])%3,(c*v[0]+d*v[1])%3)
+    def pair(x,y):
+        return (x[0]*y[0]+x[1]*y[1])%3
+    vectors = list(product(range(3),repeat=2))
+    def scaled(a,u):
+        return (a*u[0]%3,a*u[1]%3)
+    lines = [(1,k) for k in range(3)]+[(0,1)]
+    matrices = list(product(range(3),repeat=4))
+    # Small supported subspaces: f,g range through two fixed lines,
+    # p,q through scalar multiples of the selected two maps.
+    for p,q in product(matrices,repeat=2):
+        for u,v in product(lines,repeat=2):
+            if pair(v,act(p,act(q,u))):
+                continue
+            check(not any(pair(scaled(a,v),act(p,act(q,scaled(b,u)))) for a,b in vectors),
+                  'all multiples of an ordered product')
+            tests += 1
+            changed += bool(pair(v,act(q,act(p,u))))
+    check(0<changed<tests,'sensitivity to order of factors')
+    print('73: link sizes, triangles, constrained guards, pole cases, terms, ordered tests, swapped nonzeros',
+          sizes, triangles, forced, poles, last, tests, changed)
+
+
+# Section 74. Path lengths, nested bands, two interval maps and the top rank.
+def ordered_marks_760():
+    from math import comb
+    # At each link take an extension of two truncated shift spaces.
+    # An arbitrary off-diagonal map can cross the boundary only once.
+    paths = sharp = 0
+    for d,e in product(range(1,5),repeat=2):
+        for seed in range(13):
+            def advance(v,i):
+                x,y = v[:d],v[d:]
+                z = list(x[1:])+[0]
+                for j in range(d):
+                    if seed==0:
+                        z[j] += y[0] if j==d-1 else 0
+                    else:
+                        z[j] += sum((seed*(i+1+j)+k+1)*t for k,t in enumerate(y))
+                return [a%7 for a in z]+list(y[1:])+[0]
+            for k in range(d+e):
+                v = [int(j==k) for j in range(d+e)]
+                for i in range(d+e-1):
+                    v = advance(v,i)
+                    if i+1>=e:
+                        check(not any(v[d:]),'image in subdiagram')
+                sharp += any(v)
+                check(not any(advance(v,d+e-1)),'extension link count')
+                paths += 1
+    check(sharp>0,'shortening by one is not automatic')
+    rows = 0
+    for a,dl,du,width in product(range(9),range(2,6),range(2,6),range(1,17)):
+        b = a+dl
+        c = b+width
+        z = c+du
+        for n in range(b,c):
+            check(set(range(n-1,n+2)).issubset(range(a,z)),'retained row')
+            rows += 1
+    # Degreewise projection to the lower summand. Use different bases in
+    # the three copies so the chosen complements need not agree.
+    field = range(5)
+    maps = 0
+    for r,s,t in product(field,repeat=3):
+        for a,b in product(range(1,5), repeat=2):
+            def cut(x,lo,hi,scale):
+                return ((hi*scale*(x[1]-lo*x[0]))%5,
+                        scale*(x[1]-lo*x[0])%5)
+            # In ambient coordinates the lower line has basis (1,lo),
+            # and an upper line of the target has basis (hi,1).
+            if (1-s*s)%5==0:
+                continue
+            vectors = list(product(field,repeat=2))
+            mu2 = {cut(x,r,s,a) for x in vectors}
+            mu1 = {cut(x,s,t,b) for x in vectors}
+            kernel1 = {x for x in vectors if cut(x,s,t,b)==(0,0)}
+            check(kernel1=={(k,k*s%5) for k in field},'lower kernel')
+            check(mu1=={(t*k%5,k) for k in field},'upper image')
+            inverse = {cut(x,s,t,b):x for x in mu2}
+            check(set(inverse)==mu1 and len(mu2)==len(mu1)==5,'image restriction')
+            check(all(cut(inverse[y],s,t,b)==y for y in mu1),'section through second image')
+            maps += 1
+    ranks = 0
+    for n,b,extra,dim in product(range(1,9),range(1,8),range(1,10),range(6)):
+        h = b+extra
+        ratio = F(h,b)
+        direct = dim*sum((-1)**(n-j)*comb(n,j)*ratio**j for j in range(n+1))
+        check(direct==dim*(ratio-1)**n and direct*b**n==dim*extra**n, 'top degree rank')
+        ranks += 1
+    print('74: paths, survive one shorter, rows, interval retractions, ranks',paths,sharp,rows,maps,ranks)
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[2]
     for file, expected in (
         ("original/0760/build/main.tex", "48befb921e0e809fb6eb6ee05bafb896bf20847ce1a5fceab903a799ed10f9b3"),
-        ("translated/0760/main.tex", "9ef20645e062ec575b4ec00218134f23547883a776c34c780791a950530301ab"),
+        ("translated/0760/main.tex", "9524c0142ecab0437e59880a8c63dbd2151d3c51cfa550aaddc5f0fc84c44968"),
     ):
         check(sha256((root/file).read_bytes()).hexdigest()==expected,file)
     introduction_760()
@@ -3496,3 +3797,7 @@ if __name__ == "__main__":
     mobile_cuts_760()
     local_scalar_760()
     cube_motion_760()
+    mobile_graphs_760()
+    triangles_760()
+    windows_760()
+    ordered_marks_760()
