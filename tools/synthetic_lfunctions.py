@@ -64,5 +64,10 @@ PREDICATES = {
     "Point count & Cohomology length": "点数 & 上同调长度",
     "Output rank through depth $O(R)$": "深度不超过 $O(R)$ 的输出秩",
     "Cost per unit of rank": "每单位秩的代价",
-    "\\text{if } x+\\phi(t)\\in D_R .": "\\text{当 }x+\\phi(t)\\in D_R\\text{ 时。}"
+    "\\text{if } x+\\phi(t)\\in D_R .": "\\text{当 }x+\\phi(t)\\in D_R\\text{ 时。}",
+    "\\text{arbitrary locations}": "\\text{允许任意误差的位置}",
+    "\\text{bounded-Lipschitz error}": "\\text{有界 Lipschitz 误差}",
+    "\\text{cutoff}": "\\text{截断值}",
+    "\\text{ integral}": "\\text{ 且为整数}",
+    "\\text{sample average}": "\\text{样本平均值}"
 }

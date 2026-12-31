@@ -2,7 +2,7 @@
 from fractions import Fraction as F
 from hashlib import sha256
 from itertools import combinations, permutations, product
-from math import acos, ceil, comb, exp, factorial, floor, gcd, inf, isclose, isqrt, log, pi, prod, sqrt
+from math import acos, atan, ceil, comb, exp, factorial, floor, fsum, gcd, inf, isclose, isqrt, log, pi, prod, sin, sqrt
 from pathlib import Path
 
 
@@ -1734,11 +1734,380 @@ def central_and_phase_762():
     print(f"41-43, VIII opening factors={factors}, kernels={kernels}, signed orders=91, square roots=81, radius pairs=6, moments={moments}, points={counts}, traces={traces}, minors={minors}")
 
 
+# Sections 44-45. A 2-isogeny, consecutive power sums, spacing and median tests.
+def pole_boxes_762():
+    from itertools import combinations_with_replacement
+    from statistics import median
+    # Check the quotient map on y^2=x^3-4x at the level of squared ordinates.
+    quot=0
+    for x in [F(i,7) for i in range(-41,42) if i and abs(i)!=14]:
+        X=x-4/x
+        Y2=(x**3-4*x)*(1+4/x**2)**2
+        check(Y2==X**3+16*X and Y2/64==(X/4)**3+X/4,"quotient and rescaling")
+        check((3*x*x+1)**2-8*x*(x**3+x)==(x*x-1)**2,"duplication numerator")
+        quot+=1
+    for x in (-1,1):
+        y2=x**3+x
+        check(y2<0 or isqrt(y2)**2!=y2,"no rational halving point")
+    # g=2. Products of at most two quadratic factors of weight one at p=3.
+    seqs={}
+    for tr in range(-3,4):
+        s=[2,tr]
+        for _ in range(44):
+            s.append(tr*s[-1]-3*s[-2])
+        seqs[tr]=s
+    factors=[t for count in range(3) for t in combinations_with_replacement(seqs,count)]
+    for m in range(1,39):
+        by_window={}
+        for roots in factors:
+            block=tuple(sum(seqs[j][i] for j in roots) for i in range(m,m+8))
+            check(block not in by_window,"eight consecutive traces")
+            by_window[block]=roots
+    spacing=0
+    for n in (2**9,3**6,5**4):
+        M,L,h=3,64,1
+        K=10**6*(M+10)
+        t=log(n)
+        D=K*L
+        R=2*K*exp(h)*n
+        delta=exp(-h-2)/n
+        cut=int(exp(h+1.5)*n)
+        d=int(R*delta/6000)
+        check(R<=exp(L) and t>=h+3 and R*h>=K*L and D*(t-h-1)>=K*L and R>=K*exp(h)*n,"(45.3)")
+        check(R*delta/8192<d<R*delta/4096 and (d-1)*512/R<delta/8,"shift span")
+        check(exp(h+1)*n<cut<exp(h+2)*n and 512/R<3*delta/4,"cutoff")
+        for j in range(2,cut+1):
+            check(log(j)-log(j-1)>delta,"neighboring logarithms")
+            spacing+=1
+        k=100*(M+10)*L+1
+        check(4*k*8/7<=R*h/8,"spline damping")
+        for r in (R/2,R,2*R,10*R):
+            check(log(2*h)+(t+h+1)/2+k*log(R/(8*r))+L+M*log(1+r)<-5*L,"outer taper")
+        check(log(128*pi/R)-D*(t-h-1)/2+L+M*log(1+R/2)<-5*L,"left taper")
+    # A small finite interpolation system in scaled coordinates. Neumann iteration.
+    nodes=[16*k for k in range(-13,14)]
+    def row(u,v):
+        return 1 if u==v else (sin(u-v)/(u-v))**2
+    a=[[row(u,v) for v in nodes] for u in nodes]
+    check(max(sum(r)-1 for r in a)<pi*pi/(3*16**2)<.5,"off-diagonal sums")
+    y=[int(not u) for u in nodes]
+    coeff=y[:]
+    def apply(v):
+        return [sum(r[j]*w for j,w in enumerate(v)) for r in a]
+    for _ in range(12):
+        coeff=[x+b-z for x,b,z in zip(coeff,y,apply(coeff))]
+    check(max(abs(x-z) for x,z in zip(y,apply(coeff)))<1e-14 and sum(map(abs,coeff))<2,"sinc interpolation")
+    tests=0
+    for d,s,t,v in product((99,100,101),(-1,1),range(-6,7),(-1,1)):
+        # Disjoint diagonal errors with trace norm d/100 and rank floor(d/10).
+        q=d//26
+        low=d//10
+        noise=[s*F(d,100*q)]*q+[1000*v]*low+[0]*(d-q-low)
+        for drift in (F(-1,8),F(1,8)):
+            check(round(median(t+x+drift for x in noise))==t,"finite precision median")
+            tests+=1
+    print(f"44-45 quotient samples={quot}, local factors={len(factors)}, trace windows={38*len(factors)}, log gaps={spacing}, sinc nodes={len(nodes)}, median tests={tests}")
+
+
+# Section 46. Span modulo two, conductor estimates, zero windows and quadrature.
+def conductors_762():
+    # The coordinates in the basis (1,1),(1,-1) retain the missing bit.
+    coords=set()
+    images=set()
+    for x,y in product(range(2),repeat=2):
+        a,b=x+y,x-y
+        coords.add(((a+b)//2%2,(a-b)//2%2))
+        images.add((a%2,b%2))
+    check((len(coords),len(images))==(4,2),"span vs ambient reduction")
+    traces=0
+    for p,g in product((3,5,7,11,13,17,19),range(1,6)):
+        j=1
+        while 2**(2*j)<=16*g*g*p:
+            j+=1
+        dist=int(2*g*sqrt(p))
+        rows=range(-dist,dist+1)
+        check(len(set(t%2**j for t in rows))==len(rows),"Weil interval")
+        traces+=len(rows)
+    tails=0
+    for Y,B in product((0,30,1e8,1e85,1e200),(8,15,64,99)):
+        H=log(20+abs(Y))
+        R=B+log(log(H))/pi
+        for s,t,h in product((-1,1),(-1,0,1),(0,2,10)):
+            v=s*(R-1+h)
+            u=t*B/4
+            check(pi*abs(v-u)+1e-10>=pi*(3*B/4-1)+log(log(H)),"triple logarithm")
+            check((v-u)**2>=B+log(1+v*v),"Gaussian absorption")
+            tails+=1
+    certs=0
+    for N,B,beta,s in product((11,27,37,389,1009),(10,40,128),(0,2,5),(-1,0,1)):
+        # Use C=2 for a finite algebraic check of solving the error inequality.
+        a=2*(1+beta)*log(2)/B
+        b=2*exp(-B)
+        z=log(N)
+        v=z+s*(a+b*(1+z))
+        upper=(v+a+b)/(1-b)
+        star=ceil(exp(upper))+1
+        check(z<=upper+1e-12 and N<=star and 1<=star-exp(upper)<3,"conductor enclosure")
+        j=1+ceil(2*max(0,upper))
+        check(2**j>=N and exp(-B)<6/B**3,"binary cap and relaxed bound")
+        certs+=1
+    moments=0
+    for n in range(1,13):
+        weights=[]
+        nodes=[F(i,n) for i in range(n+1)]
+        for x in nodes:
+            coeff=[F(1)]
+            for y in nodes:
+                if x==y:
+                    continue
+                out=[F(0)]*(len(coeff)+1)
+                for k,c in enumerate(coeff):
+                    out[k]-=y*c/(x-y)
+                    out[k+1]+=c/(x-y)
+                coeff=out
+            weights.append(sum(c/(k+1) for k,c in enumerate(coeff)))
+        for degree in range(n+1):
+            check(sum(w*x**degree for w,x in zip(weights,nodes))==F(1,degree+1),"quadrature")
+            moments+=1
+    for m in range(40):
+        for d in (4*m+1,4*m+2,4*m+13):
+            check(2*m<(d+1)//2 and 2*m<d//2+1,"rank forces both central entries to vanish")
+    print(f"46 span classes={len(coords)} vs {len(images)}, Weil residues={traces}, tails={tails}, enclosures={certs}, exact quadrature moments={moments}, median ranks=120")
+
+
+# Section 47. Finite Hankel, trace, pairing and sinc-lattice checks.
+def discrepancy_762():
+    from collections import defaultdict
+    # A discrete version of the fixed point with 1/W as a positive barrier.
+    base=[.1+.03*k for k in range(9)]
+    w=base[:]
+    weights=[.1*(j%5+1) for j in range(17)]
+    def total(w,i):
+        return sum(weights[i+j]*v for j,v in enumerate(w))
+    for _ in range(100):
+        w=[1/(1/W+total(w,i)) for i,W in enumerate(base)]
+    for i,W in enumerate(base):
+        check(0<w[i]<=W and abs(w[i]*total(w,i)+w[i]/W-1)<1e-13,"row balance")
+    # Integer offsets encode the additive exponent vectors in radix 5.
+    # Their differences agree precisely for equal quotients in this sample.
+    labels={p**j:q*j for p,q in zip((2,3,5),(1,5,25)) for j in (1,2)}
+    groups=defaultdict(list)
+    for a,b in product(labels,repeat=2):
+        groups[labels[a]-labels[b]].append(F(a,b))
+    check(len(groups)==len(set(t[0] for t in groups.values())) and
+          all(len(set(t))==1 and (j==0 or len(t)<=2) for j,t in groups.items()),"diagonal groups")
+    def hs2(A):
+        return sum(z.real*z.real+z.imag*z.imag for z in A.values())
+    fourth=[]
+    for phase in range(4):
+        blocks={}
+        for n,c in labels.items():
+            # Complex symmetric, generally not Hermitian.
+            a=21+c
+            blocks[n]={i:(a-i, (1j)**((n+phase)%4)*(1+(i*(a-i)+n+phase)%3))
+                       for i in range(59) if 0<=a-i<59}
+            for i,(j,z) in blocks[n].items():
+                check(blocks[n][j]==(i,z),"transpose symmetry")
+        diagonal=defaultdict(complex)
+        whole=defaultdict(complex)
+        products=0
+        for n,m in product(labels,repeat=2):
+            cross={}
+            for i,(j,x) in blocks[n].items():
+                if j in blocks[m]:
+                    k,y=blocks[m][j]
+                    check(i-k==labels[n]-labels[m],"quotient on one diagonal")
+                    cross[i,k]=x*y.conjugate()
+                    whole[i,k]+=cross[i,k]
+                    if n==m:
+                        diagonal[i,k]+=cross[i,k]
+            products+=hs2(cross)
+        check(products==hs2(diagonal) and hs2(whole)<=3*products,"cyclicity and fourth power")
+        fourth.append(int(hs2(whole)))
+    primes=(2,3,5,7,11,13,17)
+    surviving=[]
+    for a,b,c,d in product(primes,repeat=4):
+        if a*c==b*d:
+            check((a,c)==(b,d) or (a,c)==(d,b),"prime pairing")
+            surviving.append((a,b,c,d))
+    check(len(surviving)==2*len(primes)**2-len(primes),"coincident pairings")
+    # Density at the midpoint of a sum of 48 uniform variables, times 1000*pi.
+    scale=F(sum((-1)**k*comb(48,k)*(24-k)**47 for k in range(24)),factorial(47))
+    expect=1000*pi*float(scale)
+    for u in (0,.125,.25,.37,.5,.99):
+        terms=((u-k)/1000 for k in range(-5200,5201))
+        lattice=fsum((sin(v)/v)**48 if v else 1 for v in terms)
+        check(abs(lattice-expect)<1e-10,"Poisson lattice sample")
+    for m in (1,2,7,10,31):
+        tri=[(F(i,m),1-abs(F(i,m)-6)) for i in range(5*m,7*m+1)]
+        check(sum(w for x,w in tri)==m and sum(x*w for x,w in tri)==6*m,"triangle symmetry")
+    print(f"47 balanced rows={len(w)}, quotient groups={len(groups)}, fourth moments={fourth}, pairings={len(surviving)}, lattice shifts=6, triangles=5")
+
+
+# Section 48. Local logarithms, the conformal map, samples and sparse pole measures.
+def disk_residues_762():
+    import cmath
+
+    def mu(n):
+        f=1
+        for i in range(2,n+1):
+            if n%i==0:
+                n//=i
+                if n%i==0:
+                    return 0
+                f=-f
+        return f
+
+    tests=bounded=0
+    for p,formal in product((2,3,5,7,11,13),(True,False)):
+        trace=[2,3-p if formal else 2-p%5]
+        for k in range(2,19):
+            trace.append(trace[1]*trace[k-1]-p*trace[k-2])
+        # Only a formal sequence is needed for this convolution.
+        local={}
+        for j in range(1,len(trace)):
+            local[j]=F(sum(mu(j//i)*trace[i] for i in range(1,j+1) if j%i==0),j)
+            c=sum(k*local[k] for k in range(1,j) if j%k==0)
+            check(c+j*local[j]==trace[j],"Euler term removed")
+            reduced=F(c-trace[j],p**j)
+            check(c-p**j*reduced==trace[j],"exact normalized coefficient")
+            if not formal:
+                # Use double precision only for the bounded trace test family.
+                coeff=reduced*log(p)
+                check(round(c-p**j*coeff/log(p))==trace[j],"first remaining coefficient")
+                bounded+=1
+            tests+=1
+
+    def g(t):
+        w=(t-1j)/(t+1j)
+        theta=cmath.phase(w)
+        if theta>0:
+            theta-=2*pi
+        u=cmath.rect(abs(w)**(2/3),theta*2/3)
+        return 2j/3*(1+u)/(1-u)
+
+    kappa=2/(3*sqrt(3))
+    check(abs(g(0)-kappa)<1e-14,"image of center")
+    left=right=0
+    for i,j in product(range(-10,31),range(-15,16)):
+        t=(i+1j*j)/10
+        if i<=0 and i*i+j*j<=100 and i*i+j*j!=100:
+            check(-1e-14<=g(t).real<=kappa+1e-14 and abs(g(t))<=2/3+1e-14,"left half disk")
+            left+=1
+        if i>0:
+            check(g(t).real>=t.real-1e-13,"right half plane")
+            right+=1
+    for k in range(1,100):
+        check(abs(g(cmath.rect(1,pi/2+pi*k/100)).real)<1e-13,"left boundary")
+    for t in (2,7,17,123,512):
+        check(abs(g(t)-(2/3)/cmath.tan((2/3)*atan(1/t)))<2e-10,"cotangent expression")
+        check(abs(t*(g(t)-t)-5/27)<1/t**2,"coefficient at infinity")
+    samples=0
+    for H in (10**8,10**9,10**10):
+        h=H.bit_length()
+        R=H-1
+        for N in (2,17,H,H*H//(10000*h),H*H//10000):
+            x=max(N,H*H/(10000*h))
+            for signed in (-1,-0.5,0,0.5,1):
+                t=(x-1+1j*pi*N*signed)/R
+                image=(2/3)/cmath.tan((2/3)*cmath.atan(1/t))
+                gain=(R*image.real-x)*log(N)
+                lower=(H**2/(100*x)-1)*log(N)
+                check(gain>=lower>=90*log(H),"sample gain")
+                samples+=1
+    phases=0
+    for N in (2048,8192):
+        J=100*N.bit_length()
+        for k in (1,2,17,J-1,J,J+1,N):
+            avg=0j
+            for i in range(J):
+                y=pi*N*(2*i/J-1)
+                z=cmath.exp(-1j*y*k/N)
+                check(abs(z-cmath.exp(-1j*y*log(1+k/N)))<=pi*k*k/(2*N)+1e-10,"phase replacement")
+                avg+=z/J
+            check(abs(avg-((-1)**k if k%J==0 else 0))<1e-10,"averaging phases")
+            phases+=1
+    convex=0
+    for i,j in product(range(-10,1),range(-10,11)):
+        if i*i+j*j>100:
+            continue
+        a=complex(i/10,j/10)
+        b=[abs(a)**2/abs(1-a)**2,-2*a.real/abs(1-a)**2,1/abs(1-a)**2]
+        check(min(b)>=0 and abs(sum(b)-1)<1e-14,"convex weights")
+        for s in (0.2j,-0.8,0.97+0.1j,1,a):
+            f=b[0]+b[1]*s+b[2]*s**2
+            check(abs(f-(s-a)*(s-a.conjugate())/abs(1-a)**2)<1e-14,"root pair")
+            check(abs(f)<=1+1e-14 and abs(f-1)<=2*abs(1-s)+1e-14,"disk bounds")
+            convex+=1
+    print(f"48 Euler inversions={tests}, bounded roundings={bounded}, half disks={left}, right half plane={right}, boundary=99, sample bounds={samples}, phase means={phases}, convex checks={convex}")
+
+
+# Section 49. Rotation of the observations, periodic samples and translated Sidon blocks.
+def central_samples_762():
+    from cmath import exp
+
+    def e(x):
+        return exp(2j*pi*x)
+
+    omega=e(1/3)
+    for n in range(1,145):
+        factor=sum(omega**(j*(n-1)) for j in range(3))
+        check(abs(factor-(3 if n%3==1 else 0))<1e-12,"Taylor filter")
+    # Coordinates of the two arrows in the basis (1, sqrt(3)*i).
+    rotations=0
+    for a,b in product(range(-11,12),repeat=2):
+        x,y=F(-a-b,2),F(b-a,2)
+        check((-x-y,-x+y)==(a,b),"recover real residues")
+        check(abs(x+1j*sqrt(3)*y-(a/omega+b/omega**2))<1e-13,"complex residue")
+        rotations+=1
+    check(abs(2*e(2/3)+e(1/3)-complex(-1.5,-sqrt(3)/2))<1e-14,"figure 8")
+    projections=0
+    for length,m in product(range(2,18),range(1,18)):
+        joint=length*m//gcd(length,m)
+        for residues in ({1},{0,1},{a for a in range(length) if a%3==2}):
+            lifted={a for a in range(joint) if a%length in residues}
+            for units in (False,True):
+                def expand(n,A):
+                    if units:
+                        return {(a*u)%n for a in A for u in range(n) if gcd(u,n)==1}
+                    return A|{(-a)%n for a in A}
+                source=expand(length,residues)
+                full=expand(joint,lifted)
+                target=expand(m,{a%m for a in lifted})
+                check(full=={a for a in range(joint) if a%length in source},"lift")
+                check({a%m for a in full}==target,"project")
+                check(F(len(target),m)>=F(len(source),length),"proportion")
+                projections+=1
+    gauss=diffs=mesh=0
+    for p in (3,5,7,11,13,17,19,23,29,31,37):
+        M=p**8+1
+        block=[M+2*p*j+j*j%p for j in range(p)]
+        check(min(b-a for a,b in zip(block,block[1:]))>p,"spacing")
+        gaps={b-a for a in block for b in block if a<b}
+        check(len(gaps)==p*(p-1)//2,"Sidon property")
+        diffs+=len(gaps)
+        roots=[e(k/p) for k in range(p)]
+        for a,b in product(range(p),range(1,p)):
+            value=sum(roots[(a*j+b*j*j)%p] for j in range(p))/p
+            check(abs(abs(value)-1/sqrt(p))<1e-13,"quadratic frequency")
+            gauss+=1
+        # Evaluate the phases modulo the period before conversion to float.
+        for num in range(13):
+            hz=sum(e(-((num*n)%13)/13) for n in block)/p
+            shifted=sum(e(-((num*(n-M))%13)/13) for n in block)/p
+            check(abs(e((num*M%13)/13)*hz-shifted)<1e-13,"remove translation")
+            step=1/p**3
+            nearby=sum(e(-((num*(n-M))%13)/13-(n-M)*step) for n in block)/p
+            check(abs(nearby-shifted)<=4*pi*p*p*step,"mesh spacing")
+            mesh+=1
+    print(f"49 Taylor filters=144, rotated triples={rotations}, congruence projections={projections}, Sidon gaps={diffs}, Gauss moduli={gauss}, shifted mesh checks={mesh}")
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[2]
     for file, expected in (
         ("original/0762/build/main.tex", "b16e68addb25aa6f264e064f3fcb8b9ae0110fb1ffc1ad444e615012be8e8d88"),
-        ("translated/0762/main.tex", "fada3d07166ab4b5fe7c3001c5b0ea329e01764424364c876de5349582a21fbe"),
+        ("translated/0762/main.tex", "6d14f921412eacd154ac80072848417ce04fb64ad14d4665ef733aa7b8be916b"),
     ):
         check(sha256((root/file).read_bytes()).hexdigest()==expected,file)
     opening_762()
@@ -1775,3 +2144,8 @@ if __name__ == "__main__":
     disk_estimates_762()
     zeros_and_chords_762()
     central_and_phase_762()
+    pole_boxes_762()
+    conductors_762()
+    discrepancy_762()
+    disk_residues_762()
+    central_samples_762()
