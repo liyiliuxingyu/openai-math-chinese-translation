@@ -146,11 +146,20 @@ def compare(index, previous, current):
     # Compare detailed non-PDF source objects, including supplementary files.
     other = []
     changed_companions = set()
+    # A collection may have one subdirectory per article. Attribute an
+    # auxiliary file to the nearest directory that contains a listed PDF.
+    # Keep series-wide material in other_changed_blobs without claiming
+    # that every paper has changed.
+    folders = {p.rsplit("/", 1)[0] for p in set(known) | set(new)}
     for path in sorted(set(before) | set(after)):
         if before.get(path) == after.get(path):
             continue
         if path not in known and path not in new:
-            changed_companions.add(path.split("/")[1])
+            parent = path.rsplit("/", 1)[0]
+            while "/" in parent and parent not in folders:
+                parent = parent.rsplit("/", 1)[0]
+            if parent in folders:
+                changed_companions.add(parent)
             other.append({"path": path, "before": before.get(path), "after": after.get(path)})
     for path in sorted(set(known) | set(new)):
         prior = known.get(path)
@@ -184,7 +193,7 @@ def compare(index, previous, current):
             else:
                 flags.append("new")
             record.update(same_blob=sorted(same | concurrent), same_title=related)
-        if path.split("/")[1] in changed_companions and prior:
+        if path.rsplit("/", 1)[0] in changed_companions and prior:
             flags.append("source_or_companion_changed")
         record["changes"] = flags
         inventory.append(record)
