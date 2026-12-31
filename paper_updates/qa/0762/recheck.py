@@ -692,11 +692,428 @@ def descent_762():
     print("762 summand corrections",count,"transport inverses",inv,"cutoffs",thickness,"triangular inverses",slices)
 
 
+# Sections 19 and 20.1-2. Multiplier tails, rank factors, port prefixes and depth losses.
+def horizons_762():
+    # Evaluate exp(T) times the tail integral from T, by integration by parts.
+    def moment(n,T):
+        return 1 if n==0 else T**n+n*moment(n-1,T)
+    tails=ranks=prefix=losses=0
+    for num,den in product(range(1,82),range(1,7)):
+        T=F(num,den)
+        check(moment(2,T)-T*T*moment(0,T)==2*(T+1),"multiplier tail")
+        check(F(6,100)*T*T/2==F(3,100)*T*T,"delay saving")
+        tails+=1
+    # Independent finite axes. Suppress the first b entries of each leaf;
+    # compare the remaining tuples with the normalized product bound.
+    for b,m in [(2,3),(3,4),(4,5),(4,6),(5,6)]:
+        for n in range(1,7):
+            left=sum(all(v>=b for v in x) for x in product(range(m),repeat=n-1))
+            check(F(left,b**(n-1))==(F(m,b)-1)**(n-1)<=F(1,2**(n-1)),"rank projection")
+            ranks+=1
+    for size,d,h in product(range(1,9),range(1,17),range(1,10)):
+        for exceptional in range(size):
+            a=[-d]*size
+            a[exceptional]=h+(size-1)*d
+            bands=[range(-v,d) for v in a]
+            check(sum(a)==h and sum(bool(x) for x in bands)==1,"pole total and empty bands")
+            check(sum(map(len,bands))==h+size*d,"one band surjection length")
+            prefix+=1
+    scales=[F(1,4),F(1,2),F(1),F(3,2),F(4)]
+    for k,i,cv in product(range(1,len(scales)+1),range(-37,38),range(1,9)):
+        interval=scales[:k]
+        boundary=min(v*i for v in interval)-cv
+        j=boundary.numerator//boundary.denominator
+        deficit=i-max(j/v for v in interval)
+        K=max(1,(cv+1)/min(interval))
+        check(deficit<=K and -max(deficit,0)/K>=-1,"signed depth support")
+        losses+=1
+    print("762 tail factors",tails,"rank products",ranks,"single bands",prefix,"depth bounds",losses)
+
+
+# Sections 20.3-7. Depth grouping, clock carries, suffix losses and rank gain.
+def clocks_762():
+    def floor(x):
+        return x.numerator//x.denominator
+    groups=carries=reflections=0
+    for i,j,Q,m in product(range(-21,22),range(-15,16),(1,2,3,5,11),(0,1,3,8)):
+        penalty=max(0,i//Q-j//Q-m)
+        exact=max(0,F(max(i-j,0),Q)-m)
+        check(abs(penalty-exact)<1,"cost of coarse rounding")
+        groups+=1
+    for a,b,r in product(range(-23,24),range(-16,17),range(10)):
+        scale=2**r
+        x,y=F(a*scale,13),F(b*scale,15)
+        u,v,z=map(floor,(x,y,x+y))
+        check(z-u-v==((z%2-u%2-v%2)%2),"three-bit carry")
+        carries+=1
+        if x!=u:
+            check(floor(-x)==-1-u and floor(-x)%2!=u%2,"reflected non-wall point")
+            check(-F(u,scale)-F(floor(-x),scale)==F(1,scale),"reflected upper endpoint")
+            reflections+=1
+    paths=gain=0
+    # Each interval is represented by the two endpoints after exponentiation.
+    for edges in product(((F(1,4),F(1,2)),(F(2,3),F(3,2)),(F(2),F(3))),repeat=4):
+        low=high=F(1)
+        cost=F(0)
+        for j,(a,b) in enumerate(edges):
+            low*=a
+            high*=b
+            cost=cost*b+(j+1)
+        suffix=F(1)
+        direct=F(0)
+        for j,(_,b) in reversed(list(enumerate(edges))):
+            direct+=(j+1)*suffix
+            suffix*=b
+        check(direct==cost,"suffix endpoint loss")
+        for i in range(-5,6):
+            current=perturbed=F(i)
+            for j,(a,b) in enumerate(edges):
+                current=min(a*current,b*current)
+                perturbed=min(a*perturbed,b*perturbed)-(j+1)
+            check(current==min(low*i,high*i) and current-perturbed<=cost,"path support")
+            paths+=1
+    for X,Z,H,C,num in product(range(21),range(6),range(8),range(1,5),range(1,8)):
+        eta=F(num,7)
+        w=max(0,X+F(Z,4)-C*H)
+        check(F(Z,4)<=w+C*H and -w<=-eta*X/(C+1)+eta*H,"depth gain")
+        gain+=1
+    print("762 groups",groups,"carries",carries,"reflections",reflections,"paths",paths,"gains",gain)
+
+
+# Sections 21.1-2. Binary strips, collar and product errors, telescoping blocks.
+def strips_762():
+    c=F(1,32)
+    sigma=c*c/32
+    floors=outer=boxes=0
+    for N in range(1,6):
+        m=2*N+1
+        for j in range(-12,21):
+            z=F(j,8)
+            a=(z+c)/4
+            b=c*(1+c-z)/8
+            q=[(a*(N-i)+b*i)/N for i in range(N)]+[b]*(N+1)
+            check(len(q)==m and q[0]==a and q[N]==q[-1]==b,"affine interpolation")
+            if 0<=z<=1:
+                check(F(1,2)>a>=b>=4*sigma,"strip slopes")
+                vals=[F(0)]
+                for i,w in enumerate(q,1):
+                    vals=[v+bit*w/2**i for v in vals for bit in (0,1)]
+                check(vals[0]==0 and vals[-1]+sigma/2**m<=1,"unit strip")
+                for t in range(1,2**m):
+                    first=m-(t^(t-1)).bit_length()
+                    diff=vals[t]-vals[t-1]
+                    check(diff>=q[first]/2**m>sigma/2**m,"first different digit")
+                floors+=len(vals)
+            else:
+                check(a*b<0,"opposite signs")
+                i=min(range(N+1),key=lambda k:abs(q[k]))
+                scale=(1+abs(z))/N
+                check(abs(q[i])<=scale,"small common digit")
+                span=sigma/2**m+sum(abs(q[k])/2**(k+1) for k in range(i,m))
+                check(2**i*span<=3*scale,"common-prefix cover")
+                outer+=1
+    for i,j,k in product(range(1,8),repeat=3):
+        h0,h1,ell=F(i-1,7),F(j,7),F(1,3*k)
+        H=max(h0,h1)
+        g=sigma*ell*H/3
+        area=3*ell*(h0+h1)/2
+        check(min(2*h0+h1,h0+2*h1)>=H,"middle third")
+        check(area<=9*g/sigma and 0<(1-2*c)*g<=area,"gap decrement")
+        check((1+2*c)*g<=2*(1-2*c)*g,"two collars")
+    for k in range(1,6):
+        for ts in product((F(1,4),F(1,3),F(3,4),F(1)),repeat=k):
+            for eps in (F(1,3),F(1,8),F(1,19)):
+                if prod(ts)<=eps/2:
+                    continue
+                eta=eps**3/(16*k)
+                e=F(0)
+                for t in reversed(ts[:-1]):
+                    check(1+2*(1-t)<=t**-2,"complement")
+                    e=2*eta+e/t**2
+                check(e<=8*k*eta/eps**2==eps/2,"iterated strip error")
+                boxes+=1
+    # Test the sign and factor count in G_B P_i = G_(B+i) + D_(B+i).
+    terms=0
+    for n in range(1,9):
+        for k in range(1,5):
+            def expand(i,acc,factors,d):
+                nonlocal terms
+                if i==n:
+                    check(factors<=F(n,k)+d+1,"closed factors")
+                    terms+=1
+                    return acc
+                g=P[i]
+                res=0
+                for h in range(1,min(k,n-i)+1):
+                    if h>1:
+                        gnew=G(i,i+h)
+                        res+=expand(i+h,acc*(g*P[i+h-1]-gnew),factors+1,d+1)
+                        g=gnew
+                    if h==k or i+h==n:
+                        res+=expand(i+h,acc*g,factors+1,d)
+                return res
+            for P in product((0,1),repeat=n):
+                def G(i,j):
+                    return (i+sum(P[i:j])+2*j)%5-2
+                before=terms
+                check(expand(0,1,0,0)==prod(P),"product expansion")
+                check(terms-before<=2**n,"number of terms")
+    print(f"21.1-2 strip floors={floors}, outer spans={outer}, boxes={boxes}, block terms={terms}")
+
+
+# Sections 21.5-8. Slot dimensions, branch projections, nested sums and steps.
+def branches_762():
+    slots=sectors=tails=grids=0
+    for b,a,w in product((F(1),F(5,3)),(F(1,5),F(7,4)),range(-5,11)):
+        sigma=prod(x/b for x in (F(1,2),F(2,7)))/b**2
+        def dimension(x):
+            return sigma*a*max(x,0)
+        for p,g in product(range(4),range(5)):
+            p,g=F(p,2),F(g,3)
+            codim=dimension(w-p)-dimension(w-p-g)
+            check(0<=codim<=sigma*a*g,"positive-part allowance")
+            slots+=1
+    for b in (F(2,3),F(3)):
+        for n in range(1,6):
+            for excess in product((F(0),F(1,6),F(1,3)),repeat=n):
+                mass=[b*(1+e) for e in excess]
+                rank=sum((-1)**sum(S)*prod(mass[j]/b for j in range(n) if not S[j])
+                         for S in product((0,1),repeat=n))
+                check(rank==prod(excess)<=F(1,3)**n,"removal inclusion-exclusion")
+                sectors+=1
+    for n,mstar in product(range(1,6),range(1,5)):
+        C=F(4,3)
+        weights=[F(1)]+[2*C/2**j for j in range(1,mstar+2)]
+        terms=[(sum(v),prod(weights[j] for j in v),v.count(mstar+1))
+               for v in product(range(mstar+2),repeat=n)]
+        for h in range(0,n*(mstar+1)+1,2):
+            tail=sum(w for d,w,r in terms if d>h)
+            check(all(r*(mstar+1)<=h for d,w,r in terms if d<=h),"sparse factors")
+            # 2^(-j/2) <= (5/7)^j, so the infinite geometric sum is at most 5/2.
+            check(tail<=F(1,2**(h//2))*(1+5*C)**n,"nested weighted tail")
+            tails+=1
+    for k,shift in product(range(2,10),(F(0),F(2,5),F(1,2))):
+        h=F(1,k)
+        for cuts in ((F(-3,4),F(1,5),F(7,12)),(F(-3,10),F(-1,5),F(-1,6),F(1,2))):
+            def value(x):
+                return sum(x>=b for b in cuts)
+            error=F(0)
+            for i in range(-k-1,k+1):
+                x=(i+shift)*h
+                pts=sorted([x,x+h]+[c for c in cuts if x<c<x+h])
+                error+=sum(t-s for s,t in zip(pts,pts[1:])
+                           if value((s+t)/2)!=value(x+h/2))
+            check(error<=2*(len(cuts)+1)*h,"midpoint table")
+            grids+=1
+    print(f"21.5-8 slot comparisons={slots}, branch sectors={sectors}, tails={tails}, grids={grids}")
+
+
+# Section 22. Removal windows, root offsets and normalized time boxes.
+def probes_762():
+    windows=offsets=times=weights=0
+    for T in (1000,1250,2019,4096,5000,11013):
+        lo1,hi1=F(1,100)*T,F(3,100)*T
+        lo2,hi2=F(8,100)*T,F(93,100)*T
+        C=F(3,4)*(T+F(1,T))
+        # Use only the mandated plateau and support bounds for the integrals.
+        c1=C/(hi1-lo1-F(2,T))
+        c2=C/(hi2-lo2-F(2,T))
+        check(c1<40 and c2<F(9,10),"two removal windows")
+        def lower_exp(x):
+            return sum(x**i/factorial(i) for i in range(6))
+        check(100/lower_exp(lo2)+c2<=F(95,100),"second path cover")
+        check(c1/lower_exp(lo2)+c2<F(95,100),"endpoint path cover")
+        check(F(85,1000)*T<=lo1+lo2-2<hi1+hi2+2<=F(965,1000)*T,"plateau")
+        a,A=F(89,1000)*T,F(961,1000)*T
+        check(10<a<lo1+lo2<hi1+hi2<A<T-20,"time support")
+        check(F(2*T+1,3000)<=F(T,1000),"coarse partition")
+        windows+=1
+        for r,g in product((0,F(1,7),F(999,1000)),range(126)):
+            x=(g+r)*F(8,100)*T
+            if x>10*T:
+                continue
+            check(0<=x//(T*F(8,100))<=125 and x-g*F(8,100)*T<a,"switch group")
+            offsets+=1
+        for j,k,m in product(range(9),repeat=3):
+            tf=2*T-F(j,32)
+            star=tf+a+(A-a)*k/8
+            ti=star+F(m*T,8)
+            check(2*T+F(8,100)*T<=ti<=4*T,"entrance range")
+            check(a<=ti-tf<=T+A,"sum of signed advances")
+            check(2*T-1<=tf<=ti<=4*T,"probe domain")
+            # A bin midpoint differs from the actual time by at most 0.0025.
+            for dx in (F(-1,400),F(0),F(1,400)):
+                p=round(ti+dx)-1
+                q=-2*T-1
+                d=p+q
+                check(p<ti<p+2 and q<-tf<q+2,"extracted factors")
+                check(F(8,100)*T-3<=d<=2*T-2 and d>=F(6,100)*T,"clock delay")
+                check(F(8,100)*T-4<=d and d+4<=2*T+3,"Taylor weights")
+                times+=1
+    for d,e,h,K,r in product(range(13),range(14),(1,2,5,11),(1,3,5),(F(1,2),F(1,7),F(1,999))):
+        H=max(d-r*e,F(0))/K
+        check(min(-H/h,h-H)<=-max(H-h,0)<=-max(d-F(e,2)-K*h,F(0))/K,"depth displacement")
+        weights+=1
+    print(f"22 windows={windows}, grouped offsets={offsets}, probe times={times}, depth bounds={weights}")
+
+
+# Section 23. Noncommuting leaf operators and disjoint root gaps.
+def nonroots_762():
+    collapses=nodes=choices=gaps=0
+    # f_i is a column, H_k a row. H_k f_i = 1 for every i,k.
+    def f(i):
+        return (1,i,i*i,0)
+    def H(k,x):
+        return x[0]+(-1)**k*(k+2)*x[3]
+    def update(x,i,c):
+        return tuple(z+c*w for z,w in zip(x,f(i)))
+    def term(out,x,g,h,a,b=None):
+        v=H(a,x)-(0 if b is None else H(b,x))
+        return update(update(out,h+1,v),g,-v)
+    for length in range(1,25):
+        for x in ((1,0,0,0),(0,1,0,0),(0,0,1,0),(0,0,0,1),(2,3,5,7)):
+            y=x
+            for k in range(1,length+1):
+                y=update(y,k,-H(k-1,y))
+            last=update(x,length,-H(length-1,x))
+            z=last
+            for k in range(1,length):
+                z=term(z,x,k,k,k-1)
+            check(y==z,"23.9 collapsed product")
+            collapses+=1
+            if length==1:
+                continue
+            # Telescope the row differences down a binary tree, including
+            # non-singleton intervals with representatives at either endpoint.
+            for side in (0,1):
+                z=last
+                stack=[(1,length-1,None)]
+                while stack:
+                    a,b,parent=stack.pop()
+                    selected=(a,b)[side]-1
+                    z=term(z,x,a,b,selected,parent)
+                    nodes+=1
+                    if a<b:
+                        mid=(a+b)//2
+                        stack.extend([(a,mid,selected),(mid+1,b,selected)])
+                check(z==y,"dyadic sum over nonroot leaves")
+    T=4000
+    for n in range(2,12):
+        for length in range(2,n+1):
+            count=0
+            for roots in combinations(range(n+1),length+1):
+                # Strictly decreasing times fix a unique path order for each root set.
+                s=sorted((F(i*T,1000*n) for i in roots),reverse=True)
+                diffs=[s[k-2]-s[k-1] for k in range(2,length+1)]
+                check(sum(diffs)<=F(T,1000) and min(diffs)>0,"disjoint gaps")
+                d=[F(1,T**2)+t/T for t in diffs]
+                check(prod(d)<=(F(1,T**2)+F(1,1000*(length-1)))**(length-1),"AM-GM")
+                count+=1
+                gaps+=len(diffs)
+            check(count==comb(n+1,length+1),"root-set factor")
+            choices+=count
+    print(f"23 products={collapses}, tree nodes={nodes}, root sets={choices}, gaps={gaps}")
+
+
+# Section 24. Defect of activation, exact projection, clocks, Taylor filter.
+def transfer_762():
+    dims=maps=clocks=filters=0
+    for n,m,e,b in product(range(1,14),(F(3,2),F(5,3),F(7,4)),(F(1,13),F(1,89)),(F(1),F(2,3))):
+        gap=((m+e)/b)**(n-1)-(m/b)**(n-1)
+        check(gap==0 if n==1 else 0<gap<=(n-1)*e/b*((m+e)/b)**(n-2),"cokernel rank")
+        dims+=1
+    for p,q,t0 in product(range(-2,3),repeat=3):
+        # E_r -> E -> B is a split flag of dimensions 1, 2, 3.
+        def R(v):
+            x,y=v
+            return (x+y,y,x-y)
+        def h(v):
+            a,b,c=v
+            u=a-2*b-c
+            return (a-b+p*u,b+q*u)
+        def t(v):
+            a,b,c=v
+            return c+(t0+1)*b
+        def J(v):
+            a,b,c=R((t(v),0))
+            x,y=h(v)
+            u,w,z=R((x-t(R((x,y))),y))
+            return (a+u,b+w,c+z)
+        for x,y in product(range(-1,2),repeat=2):
+            check(h(R((x,y)))==(x,y) and t(R((x,0)))==x,"left inverse")
+            check(J(R((x,y)))==R((x,y)),"JR=R")
+        for v in ((1,0,0),(0,1,0),(0,0,1)):
+            check(J(J(v))==J(v) and R(h(J(v)))==J(v),"relation projector")
+            maps+=1
+    for real,offset,r,s in product(range(-6,7),range(7,15),range(9),range(9)):
+        x,y=F(r,4),F(s,4)
+        endpoint=offset+(4 if real<0 else 0)
+        a=x-(2 if real<0 else 0)
+        b=y-(2 if real<0 else 0)
+        check(endpoint+a+b==offset+x+y and max(-real*a,-real*b)<=0,"normalized clock signs")
+        clocks+=1
+    for l,j,q in product(range(1,17),range(2,10),range(1,5)):
+        n=j*(l+1)
+        # Summing N-th roots for a monomial selects exactly the class l mod N.
+        ords=[s for s in range(l+q*n+1) if (s-l)%n==0]
+        check(ords==[l+i*n for i in range(q+1)],"selected Taylor orders")
+        check(2*sum(l<=k for k in range(1,q*n+1))>=q*n,"small factors")
+        ratio=F(l**(q*n)*factorial(l),factorial(l+q*n))
+        check(ratio**2<=F(1,2**(q*n)),"factorial tail")
+        filters+=1
+    print(f"24 defects={dims}, projector columns={maps}, clock signs={clocks}, Taylor tails={filters}")
+
+
+# Section 25. Weighted depth bounds, the rectangle, disk radii, and signs.
+def determinant_762():
+    gauges=rectangles=targets=signs=disks=0
+    def positive(x):
+        return max(F(0),x)
+    for k,m,i,j in product((1,2,5,8),(F(0),F(5,4),F(2)),range(32),range(32)):
+        u,v=(positive(F(r,k)-2*m) for r in (i,j))
+        block=-positive(F(2*i-j,2*k)-m)
+        check(block<=-positive(u-v/2),"translated depth term")
+        check(block+(u-v)/2<=-(u+v)/6,"conjugated depth bound")
+        check(i+j<=k*(4*m+u+v),"index sum")
+        gauges+=1
+    for k,m,t,z,p in product((1,2,7),(F(0),F(3,2)),range(4),range(-5,6),(F(0),F(5,7),F(9,2))):
+        lam=2+t+positive(z)+p
+        cut=ceil(k*(2*m+12*lam))
+        for i,j in product((0,cut-1,cut,cut+1),repeat=2):
+            u,v=(positive(F(r,k)-2*m) for r in (i,j))
+            bound=t+z+p-(u+v)/12
+            check(bound<=lam and (max(i,j)<=cut or bound<0),"rectangle excess")
+            rectangles+=1
+    total=F(0)
+    for j in range(90):
+        mass=F(j+1,(2+j)**5)
+        check(mass<F(1,1+j)-F(1,2+j),"telescoping majorant")
+        total+=mass
+        check(total<1-F(1,j+2),"target sum")
+        targets+=1
+    # Finite sums of one-step cochain complexes. The kernel is zero.
+    for lengths in product(range(4),repeat=6):
+        dims=(0,0)+lengths
+        curvature=sum((-1)**(n+1)*value for n,value in enumerate(lengths,1))
+        euler=sum((-1)**j*value for j,value in enumerate(dims))
+        check(curvature==euler,"cokernel in degree n+1")
+        signs+=1
+    for u,y in product(range(1,65),range(-8,9)):
+        t=h=F(u,2)
+        check((t+h,h/2)==(u,F(u,4)),"mean disk")
+        # D(iy,u) is in D(iy+u,2u) by the triangle inequality.
+        for a,b in ((3,4),(-4,3),(-3,-4),(5,0),(0,0)):
+            x,v=F(a*u,5),y+F(b*u,5)
+            check(x*x+(v-y)**2<=u**2 and (x-u)**2+(v-y)**2<=(2*u)**2,"curvature disk")
+        disks+=1
+    print(f"25 gauges={gauges}, rectangle samples={rectangles}, target sums={targets}, signs={signs}, disks={disks}")
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[2]
     for file, expected in (
         ("original/0762/build/main.tex", "b16e68addb25aa6f264e064f3fcb8b9ae0110fb1ffc1ad444e615012be8e8d88"),
-        ("translated/0762/main.tex", "2b70af5c24417daa9cb5c4ba49477f1927b7547994d2af806f466c35e63bb5d5"),
+        ("translated/0762/main.tex", "e1d580c7967b955f5e135b2db4c4fb5f451285eb5e2051a7f428c68dd5dbfb83"),
     ):
         check(sha256((root/file).read_bytes()).hexdigest()==expected,file)
     opening_762()
@@ -714,3 +1131,11 @@ if __name__ == "__main__":
     reduction_762()
     continuation_762()
     descent_762()
+    horizons_762()
+    clocks_762()
+    strips_762()
+    branches_762()
+    probes_762()
+    nonroots_762()
+    transfer_762()
+    determinant_762()
