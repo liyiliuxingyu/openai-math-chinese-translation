@@ -3043,11 +3043,256 @@ def connecting_760():
     print("64 fiber lifts, jet inverses, lattice images, translations, saturated sums, detected sign reversals",lifts,jets,products,orientation,sums,contrasts)
 
 
+# Section 65. Deleted join signs, triangular inverses and finite-band calculations.
+def delayed_matrices_760():
+    from itertools import combinations
+    faces=mixed=paths=triangles=bands=bounds=0
+    for m in range(1,8):
+        # Pairs (target, source) with target nonempty. Pure source values
+        # are read from the pure target copy at the same underlying face.
+        def delta(x,part=None):
+            r={}
+            for (T,B),c in x.items():
+                for a in range(m):
+                    bit=1<<a
+                    mask=T|B
+                    if bit&mask:continue
+                    s=c*(-1)**((mask>>(a+1)).bit_count())
+                    choices=[(T,B|bit),(T|bit,B)]
+                    if B==0:choices.append((bit,T))
+                    for i,k in enumerate(choices):
+                        if part is not None and part!=i:continue
+                        r[k]=r.get(k,0)+s
+            return {k:v for k,v in r.items() if v}
+        for T in range(1,1<<m):
+            for B in range(1<<m):
+                if T&B:continue
+                x={(T,B):1}
+                check(delta(delta(x))=={},"signed two additions")
+                check(delta(delta(x,0),0)=={},"fixed target row squares to zero")
+                if not B and T.bit_count()+1<m:
+                    def missing(y):
+                        return {k:v for k,v in delta(y).items() if k[1]!=T or k[0].bit_count()!=1}
+                    # Omitting the first-target term changes the pure-source contribution.
+                    check(len(delta(x))==3*(m-T.bit_count()) and len(missing(x))==2*(m-T.bit_count()),"third type of face map")
+                    mixed+=1
+                faces+=1
+    for n in range(1,11):
+        for k in range(5):
+            T=[[((i*7+j*11+k)%5-2) if i>j else 0 for j in range(n)] for i in range(n)]
+            A=[[T[i][j]+(i==j) for j in range(n)] for i in range(n)]
+            D=[[int(i==j) for j in range(n)] for i in range(n)]
+            for i in range(n):
+                for j in range(i):
+                    for l in range(i-j):
+                        for mid in combinations(range(j+1,i),l):
+                            seq=(j,)+mid+(i,)
+                            D[i][j]+=prod(-T[y][x] for x,y in zip(seq,seq[1:]))
+                            paths+=1
+            def ident(a,b):
+                return all(sum(a[i][h]*b[h][j] for h in range(n))==int(i==j) for i,j in product(range(n),repeat=2))
+            check(ident(A,D) and ident(D,A),"triangular path inverse on both sides")
+            triangles+=1
+    for m,f,i in product(range(1,7),range(1,7),range(-8,9)):
+        # Compression of the shift by m to [i,i+f] and [i-f,i].
+        def kernel_and_image(lo,hi):
+            return {x for x in range(lo,hi+1) if x+m>hi},{x+m for x in range(lo,hi+1) if x+m<=hi}
+        k,_=kernel_and_image(i,i+f)
+        _,im=kernel_and_image(i-f,i)
+        check((i not in k and i in im)==(f>=m),"threshold for common-entry test")
+        bands+=1
+    for a,b,c,u,v,w in product((F(1,2),F(5,4),F(3)),(3,4),(0,2,5),(F(1,3),F(4,3)),(2,3),(0,3)):
+        for i in range(-30,31):
+            j=min(a*i,b*i)-c
+            out=min(u*j,v*j)-w
+            check(out>=min(u*a*i,v*b*i)-(v*c+w),"propagation of the delay offset")
+            bounds+=1
+    print("65 deleted faces, pure mixed tests, paths, triangular matrices, band tests, delay bounds",faces,mixed,paths,triangles,bands,bounds)
+
+
+# Section 66. Free presentations, fiber extension, split columns and volume factors.
+def short_star_models_760():
+    from itertools import combinations
+    homs=extensions=contrasts=rows=marks=volume=0
+    # For alpha: F_2^3 -> F_2^2 and f: F_2^3 -> F_2,
+    # [f] = 0 iff f vanishes on ker(alpha).
+    def dot(x,y):return (x&y).bit_count()%2
+    for a,b in product(range(8),repeat=2):
+        ker=[x for x in range(8) if dot(a,x)==dot(b,x)==0]
+        through={a*i^b*j for i,j in product((0,1),repeat=2)}
+        values=set()
+        for f in range(8):
+            v=tuple(dot(f,x) for x in ker)
+            check((not any(v))==(f in through),"finite Freyd embedding")
+            values.add(v)
+            homs+=1
+        check(len(values)*len(through)==8,"size of the evaluated quotient")
+    # Matrices M -> J in a single three-degree window. Use rank-at-most-one
+    # differentials M(x,y)=(x,0), J(x,y)=(k*x,0).
+    for k,a,b,c,t in product(range(-2,3),repeat=5):
+        # f^(n-1)(x,y) = (a*x,b*x+c*y), f^n(x,y)=(k*a*x+t*y,y).
+        for x,y,z in ((1,0,0),(0,1,0),(0,0,1),(2,-3,4)):
+            m=(x,0)
+            j=(a*x,b*x+c*y-z)
+            val=(k*a*m[0]+t*m[1]-k*j[0],m[1])
+            check(val==(0,0),"extension row annihilates the previous fiber differential")
+            contrasts+=int(k*a*m[0]+t*m[1]+k*j[0]!=0)
+            extensions+=1
+    check(contrasts>0,"test sign is visible")
+    for d in range(2,10):
+        for l in range(1,d+1):
+            for S in combinations(range(d),l):
+                check(len(S)-1+len(set(range(d))-set(S))==d-1,"last degree on a firm scheme")
+                for r in range(5):
+                    H=31
+                    M=H+3
+                    h=2000+r
+                    cut=h-M*len(S)
+                    check(cut-H>=h+1-M*(len(S)+1),"gain for a later target vertex")
+                    check(cut+M*d+3>=h+1-M,"gain for a first target vertex")
+                    rows+=1
+    for e,w in product(range(-7,8),range(-8,9)):
+        unit=(0,w)
+        betti=(e*w,w)
+        check(tuple(x-y for x,y in zip(unit,betti))==(-e*w,0),"split Betti column")
+        check(tuple(x-y for x,y in zip(unit,unit))==(0,0),"every finite component cancels")
+        marks+=1
+    for d in range(1,5):
+        for factors in product((F(1,2),F(3,4),F(1),F(5,3),F(9,2)),repeat=d):
+            q=prod(x.denominator for x in factors)
+            p=prod(x.numerator for x in factors)
+            widths=prod(12*x for x in factors)
+            check(q*widths==p*12**d,"distributed external sums")
+            if len(set(factors))==1:
+                check(F(p,q)==factors[0]**d,"equal-side cube factor")
+            volume+=1
+    print("66 Hom classes, fiber extensions, sign detections, mixed rows, split columns, volume factors",homs,extensions,contrasts,rows,marks,volume)
+
+
+# Section 67. Finite bands, homotopies, the signed fiber quotient and last-face rank estimates.
+def fiber_homotopy_760():
+    retained=squares=signs=detected=contractions=lifts=estimates=0
+    for first,f in product(range(-7,8),range(8)):
+        source=range(first,first+f+1)
+        target=range(first-f,first+1)
+        for i in source:
+            column=tuple(int(j==i) for j in target)
+            check(sum(column)==int(i==first),"only common depth survives the change of band")
+            retained+=1
+    # Maps between scalar two-periodic complexes. d_n=0 or 1, with
+    # d_{n-1}+d_n=1. Take h_n nonzero only where d_{n-1}=1.
+    def d(n):
+        return n%2
+    for a,b,f,g in product(range(-2,3),repeat=4):
+        def h(n):
+            return (g*a-b*f)*d(n-1)
+        for n in range(1,7):
+            check(d(n-1)*h(n)+h(n+1)*d(n)==g*a-b*f,"given homotopy")
+            for x,y in ((1,0),(0,1),(-3,2),(4,-2)):
+                new=(a*x,b*y+h(n)*x)
+                after=(d(n)*new[0],g*new[0]-d(n-1)*new[1])
+                before=(a*d(n)*x,b*(f*x-d(n-1)*y)+h(n+1)*d(n)*x)
+                check(after==before,"homotopy correction with plus sign")
+                if x==0:
+                    check(new==(0,b*y),"vanishing correction for local representative")
+                detected+=int(after[1]!=b*(f*x-d(n-1)*y)-h(n+1)*d(n)*x)
+                squares+=1
+    check(detected>0,"the wrong homotopy sign must be detected")
+    # Split embedding x |-> (x,0), projection to the *second* coordinate.
+    for n in range(1,9):
+        for x,z,y in product(range(-3,4),repeat=3):
+            dx=d(n)*x
+            dy1=x-d(n-1)*z
+            dy2=-d(n-1)*y
+            q=(-1)**(n-1)*y
+            check((-1)**n*dy2==d(n-1)*q,"signed quotient map is a cochain map")
+            signs+=1
+            if y==0:
+                dh=(d(n-1)*z,z)
+                hd=(dy1,0)
+                check((dh[0]+hd[0],dh[1]+hd[1])==(x,z),"kernel contraction")
+                contractions+=1
+            if n==1:
+                # Put -(z,y) in the local term. Changing the chosen global lift
+                # by x adds d(x,0); it cannot change the quotient class.
+                adjusted=(d(0)*x,x-z,-y)
+                check(adjusted[0]==0 and adjusted[2]==-q,"negative local lift, positive projection")
+                lifts+=1
+    for count in range(1,8):
+        facets=list(range(1,count+1)) if count>1 else []
+        for C,c in product((1,2,4),(1,3,5)):
+            for A in range(1+C*sum(facets)//c,5+C*sum(facets)//c):
+                full=c*A**(count-1)
+                inc=sum(k*A**(count-2) for k in facets)
+                eta=full-C*inc
+                check(eta>0,"choice of height before the depth")
+                for N in (6,11,99,2003):
+                    start=3
+                    residual=full*(N-start)-inc*(C*N+7)-23
+                    check(residual==eta*N-(start*full+7*inc+23),"fixed losses at the last face")
+                    estimates+=1
+    print("67 band columns, homotopy squares, sign contrasts, quotient maps, contractions, negative lifts, rank bounds",
+          retained,squares,detected,signs,contractions,lifts,estimates)
+
+
+# Section 68. Noninvariant complements, stable preimages of graphs and rank products over F_3.
+def mobile_cuts_760():
+    contrasts=graphs=projections=products=0
+    for prime in (2,3,5,7,11,13):
+        for a in range(prime):
+            complement={(k*a%prime,k) for k in range(prime)}
+            check((1,0) not in complement,"the image of the complement is outside it")
+            check((a,1) in complement and (0,0) in complement,"chosen complement")
+            contrasts+=1
+    def apply(A,x):
+        return ((A[0]*x[0]+A[1]*x[1])%3,(A[2]*x[0]+A[3]*x[1])%3)
+    def motion(A,x):
+        # Quotient by the first coordinate. The indicated splitting
+        # need not intertwine this upper block triangular lift.
+        return ((2*x[0]+x[1]+x[2])%3,)+apply(A,x[1:])
+    def rank(rows):
+        r=0
+        rows=[list(x) for x in rows]
+        for j in range(len(rows[0])):
+            i=next((i for i in range(r,len(rows)) if rows[i][j]%3),None)
+            if i is None:
+                continue
+            rows[i],rows[r]=rows[r],rows[i]
+            for k in range(r+1,len(rows)):
+                c=rows[k][j]*pow(rows[r][j],-1,3)
+                rows[k]=[(x-c*y)%3 for x,y in zip(rows[k],rows[r])]
+            r+=1
+        return r
+    all2=list(product(range(3),repeat=4))
+    motions=[(0,0,0,0),(1,0,0,1),(0,1,0,0),(1,1,0,1),(2,0,1,2),(0,0,0,1)]
+    V=list(product(range(3),repeat=2))
+    for A,B,f in product(motions,motions,all2):
+        if any(apply(B,apply(f,x))!=apply(f,apply(A,x)) for x in V):
+            continue
+        G={( (c,)+x,(e,)+apply(f,x)) for x,c,e in product(V,range(3),range(3))}
+        check(len(G)==3**4 and all((motion(A,x),motion(B,y)) in G for x,y in G),
+              "preimage of graph is a stable cut")
+        graphs+=1
+        I={y for x,y in G}
+        check({(c,0,0) for c in range(3)}<=I and {y[1:] for y in I}=={apply(f,x) for x in V},
+              "graph projection followed by quotient computes the image")
+        check(len(I)==3**(1+rank([f[:2],f[2:]])),"rank of projected letter")
+        projections+=len(G)
+    ranks={A:rank((A[:2],A[2:])) for A in all2}
+    for A,B in product(all2,repeat=2):
+        K=[[A[2*i+j]*B[2*r+s]%3 for j,s in product(range(2),repeat=2)]
+           for i,r in product(range(2),repeat=2)]
+        check(rank(K)==ranks[A]*ranks[B],"rank of Kronecker product")
+        products+=1
+    print("68 noninvariant complements, stable graphs, projection pairs, rank products",
+          contrasts,graphs,projections,products)
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[2]
     for file, expected in (
         ("original/0760/build/main.tex", "48befb921e0e809fb6eb6ee05bafb896bf20847ce1a5fceab903a799ed10f9b3"),
-        ("translated/0760/main.tex", "588e03c7add8c0d26ea8a35cda8cf3f252860a38151e7e15c04c9ad75e486393"),
+        ("translated/0760/main.tex", "0d4ac751672b9d760acbcdcbf7ca673095f64fc82db7eb0d03a5ee178e9662ee"),
     ):
         check(sha256((root/file).read_bytes()).hexdigest()==expected,file)
     introduction_760()
@@ -3092,3 +3337,7 @@ if __name__ == "__main__":
     chart_distance_760()
     disk_parameters_760()
     connecting_760()
+    delayed_matrices_760()
+    short_star_models_760()
+    fiber_homotopy_760()
+    mobile_cuts_760()

@@ -120,5 +120,18 @@ PREDICATES = {
     "\\text{prescribed Betti lift}": "\\text{指定的 Betti 提升}",
     "\\text{invariant lifts away from }p": "p\\text{ 之外的不变提升}",
     "\\text{Frobenius-fixed column on the finite boundary at }p": "p\\text{ 处有限边界上的 Frobenius 不动列}",
-    "\\text{otherwise}": "\\text{其他情形}"
+    "\\text{otherwise}": "\\text{其他情形}",
+    "\\xrightarrow{\\ \\mathrm{marks}\\ }": "\\xrightarrow{\\ \\text{标记}\\ }",
+    "\\text{in }\\mathsf Q": "\\text{在 }\\mathsf Q\\text{ 中}",
+    "\\xrightarrow{\\ \\mathrm{difference}\\ }": "\\xrightarrow{\\ \\text{差}\\ }",
+    "\\xrightarrow{\\mathrm{difference}}": "\\xrightarrow{\\text{差}}",
+    "\\text{if}": "\\text{若}",
+    "\\text{in }\\mathsf I\\mathsf P\\mathcal A": "\\text{在 }\\mathsf I\\mathsf P\\mathcal A\\text{ 中}",
+    "\\text{in }\\mathsf P\\mathcal A": "\\text{在 }\\mathsf P\\mathcal A\\text{ 中}",
+    "\\text{in }\\mathsf P\\mathsf P\\mathcal A": "\\text{在 }\\mathsf P\\mathsf P\\mathcal A\\text{ 中}",
+    "\\text{marks}": "\\text{标记}",
+    "\\text{ finite}": "\\text{ 有限}",
+    "\\text{target mask}": "\\text{目标掩模}",
+    "\\text{source center}": "\\text{源中心}",
+    "\\text{target center}": "\\text{目标中心}"
 }
