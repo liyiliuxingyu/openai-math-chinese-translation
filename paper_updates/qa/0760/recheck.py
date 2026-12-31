@@ -4616,7 +4616,7 @@ if __name__ == "__main__":
     root = Path(__file__).resolve().parents[2]
     for file, expected in (
         ("original/0760/build/main.tex", "48befb921e0e809fb6eb6ee05bafb896bf20847ce1a5fceab903a799ed10f9b3"),
-        ("translated/0760/main.tex", "8dd797b8bacdec4cee5246957f7847cec99b4ec0057dd8d4569898ac8a46f1cd"),
+        ("translated/0760/main.tex", "9c2bb936f6520c8ccd1d3eaee65afd33f637622dcaeb5ab42d8eeffb86669241"),
     ):
         check(sha256((root/file).read_bytes()).hexdigest()==expected,file)
     introduction_760()

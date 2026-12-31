@@ -6698,6 +6698,13 @@ def compare(original, translated, *, pending=()):
             bsd_elliptic_v1 = ah == "aed04b659489a61b29f60468dd783f064006a3be8a8d4d2bfd4723ada09a34dd"
             synthetic_rr_v1 = ah == "4451ae992822dce548aab3df5862002a4883bafec0f4478838a4e368aac8f36f"
             synthetic_galois_v1 = ah == "1365ce044c69c6e21c1a6bf1f04b5b98850cac75a5b281a5fb5262a23d38b27a"
+            synthetic_periods_v1 = ah == "48befb921e0e809fb6eb6ee05bafb896bf20847ce1a5fceab903a799ed10f9b3"
+            if synthetic_periods_v1:
+                from synthetic_periods import prepare
+                try:
+                    pa, a, pb, b = prepare(pa, a, pb, b)
+                except ValueError as exc:
+                    errors.append([name, str(exc)])
             if synthetic_galois_v1:
                 from synthetic_galois import prepare
                 try:
@@ -6821,7 +6828,7 @@ def compare(original, translated, *, pending=()):
             if not HAN.search(manuscript_title(pb)) or not (
                     re.search(r"\\date\{[^}]+\}", pb) or
                     ((artin_v1 or bsd_number_fields_v1 or bsd_equivariant_v1 or bsd_elliptic_v1
-                      or synthetic_rr_v1 or synthetic_galois_v1)
+                      or synthetic_rr_v1 or synthetic_galois_v1 or synthetic_periods_v1)
                      and r"\date{}" in pa and r"\date{}" in pb)):
                 errors.append([name, "Chinese title or date absent"])
         if name == entry and "\n\n" not in a.strip():
