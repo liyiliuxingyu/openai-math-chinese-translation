@@ -192,11 +192,13 @@ def prefix_continuation(en_text, zh_text, spec):
     head = zh_text[:-len(mark)]
     a, b = "".join(lines[:through]), head
     a, b = a[a.index(r"\begin{abstract}"):], b[b.index(r"\begin{abstract}"):]
-    if spec["index"] in (759, 760):
+    if spec["index"] in (759, 760, 762):
         if spec["index"] == 759:
             from synthetic_galois import PREDICATES
-        else:
+        elif spec["index"] == 760:
             from synthetic_periods import PREDICATES
+        else:
+            from synthetic_lfunctions import PREDICATES
         for old, new in PREDICATES.items():
             a = a.replace(old, new)
     events = re.compile(
@@ -211,7 +213,10 @@ def prefix_continuation(en_text, zh_text, spec):
     if not left or left != right or len(left) != spec["math_count"]:
         raise ValueError("在译部分的公式数量、次序或符号有变化")
     print(f"在译部分至原稿第 {through} 行，共 {len(left)} 个数学片段，未计作成稿。")
-    return head + "\n" + "".join(lines[resume-1:])
+    # The English paragraph defining J_P(G) and L_G^0 overflows in the
+    # Chinese theorem style. Only the temporary English tail is ragged right.
+    tail_layout = "\\par\\raggedright\n" if spec["index"] == 762 else ""
+    return head + "\n" + tail_layout + "".join(lines[resume-1:])
 
 
 def check_draft(plan):
