@@ -170,5 +170,12 @@ PREDICATES = {
     "\\mathrm{reading}": "\\text{读数}",
     "\\text{vector}": "\\text{向量}",
     "\\text{side length}": "\\text{边长}",
-    "\\text{upper bound on log-radius in bits}": "\\text{对数半径上界（比特）}"
+    "\\text{upper bound on log-radius in bits}": "\\text{对数半径上界（比特）}",
+    "\\text{satisfies}": "\\text{满足}",
+    "{Local Lie coordinates}": "{局部 Lie 坐标}",
+    "{Loop of arithmetic paths}": "{算术路径构成的闭路}",
+    "node[note,below] {marked path}": "node[note,below] {带标记路径}",
+    "{restore $n$ factors from the twist\\\\and one from $\\det H_1(E)$}": "{从扭曲补回 $n$ 个因子\\\\从 $\\det H_1(E)$ 再补回一个}",
+    "{polarization and rotation}": "{极化与旋转}",
+    "\\text{in planar density}": "\\text{在平面密度意义下}"
 }

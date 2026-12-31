@@ -4284,11 +4284,339 @@ def corrected_periods_760():
           orientations, reps, zero, tests, bands)
 
 
+# Section 85. Depth evaluation, commuting multipliers, shears and determinant powers.
+def differential_actions_760():
+    def act(a, x):
+        u, v = a
+        s, t = x
+        return u*s-v*t, v*s+u*t
+    def evaluate(w):
+        return tuple(sum(F(x[i], 2**k) for k, x in enumerate(w)) for i in (0, 1))
+    def mul(a, b):
+        return tuple(tuple(sum(x*y for x, y in zip(row, col)) for col in zip(*b)) for row in a)
+    def det(a):
+        return a[0][0]*a[1][1]-a[0][1]*a[1][0]
+    def valuations(q):
+        n = abs(q.numerator)
+        d = q.denominator
+        p = 2
+        while max(n, d) > 1:
+            r = 0
+            while n % p == 0:
+                n //= p
+                r += 1
+            while d % p == 0:
+                d //= p
+                r -= 1
+            if r:
+                yield p, r
+            p += 1
+    # Model the depth identity in one complex sector over Q(i).
+    vectors = list(product(range(-1, 2), repeat=2))
+    multipliers = [(F(2, 3), F(-3, 2)), (0, 1), (2, -4)]
+    tests = powers = layers = 0
+    for w in product(vectors, repeat=3):
+        x = evaluate(w)
+        check(evaluate([x, (0, 0), (0, 0)]) == x, "right inverse")
+        for a, b in product(multipliers, repeat=2):
+            y = act(a, act(b, x))
+            check(y == act(b, act(a, x)), "commutation")
+            check(y == evaluate([act(act(a, b), z) for z in w]), "depth composition")
+            tests += 1
+    for t in range(-5, 6):
+        if t:
+            a = ((0, t), (1, 0))
+            check(mul(a, a) == ((t, 0), (0, t)), "quadratic twist action")
+            powers += 1
+    for u, v, r in product(range(-3, 4), repeat=3):
+        for a in [F(-2, 3), F(3, 4), F(-5, 2), F(1)]:
+            h = mul(((1, u), (0, 1)), ((1, 0), (v, 1)))
+            m = mul(mul(h, ((1, r), (0, 1))), ((a, 0), (0, 1)))
+            check(det(m) == a, "elementary factorization")
+            for k in (1, 2, 3):
+                q = det(m)**k
+                check(dict(valuations(q)) == {p: k*z for p, z in valuations(a)}, "power")
+                check(abs(q)*prod(F(p)**(-z) for p, z in valuations(q)) == 1, "local product")
+                layers += 1
+    print("85: depth products", tests, "squares", powers, "determinant powers", layers)
+
+
+# Section 86. Analytic comparison, growth inequalities, common coordinates and local shifts.
+def marked_torsion_tests_760():
+    def multiply(a, b):
+        return tuple(tuple(sum(x*y for x, y in zip(row, col)) for col in zip(*b)) for row in a)
+    unit = ((1, 0), (0, 1))
+    pivots = singular = decay = coordinates = volumes = 0
+    for f in (F(-5, 3), F(7, 4), F(1), F(-1)):
+        for w in (F(k, 4) for k in range(-8, 9)):
+            q = 1-w
+            # Scalar intertwiner, with H=w/(f*q) away from q=0.
+            d = ((q, -w/f), (f, 1))
+            inv = ((1, w/f), (-f, q))
+            if q:
+                h = w/(f*q)
+                check(d == ((q, -q*h), (f, 1/q-f*h)), "first formal matrix")
+                check(inv == ((1/q-h*f, h*q), (-f, q)), "second formal matrix")
+            else:
+                singular += 1
+            check(multiply(d, inv) == multiply(inv, d) == unit, "analytic continuation")
+            check(d[0][0]*d[1][1]-d[0][1]*d[1][0] == 1, "unit determinant")
+            check(multiply(d, ((1,), (0,))) == ((q,), (f,)), "mapping fiber input")
+            check(multiply(((0, 1),), inv) == ((-f, q),), "mapping fiber output")
+            pivots += 1
+    for B, b, j, k in product(range(1, 9), range(1, 6), range(1, 9), range(31)):
+        root = F(k, 2)
+        s, t = F(1, b), F(j, 3)
+        check(2*root-root**2/B <= -root+F(9*B, 4), "unweighted depth")
+        check(t*root-s*root**2 <= t**2/(4*s), "growth inclusion")
+        decay += 1
+    for a, b, c, d in product(range(-2, 3), repeat=4):
+        det = a*d-b*c
+        if not det:
+            continue
+        M = ((a, b), (c, d))
+        L = ((F(d, det), F(-b, det)), (F(-c, det), F(a, det)))
+        check(multiply(L, M) == unit, "period left inverse")
+        for x, y in ((1, 0), (0, 1), (4, -3), (-1, 7)):
+            alpha, beta = multiply(L, ((x,), (y,)))
+            ext = ((a, b, x), (c, d, y))
+            check(multiply(ext, ((-alpha[0],), (-beta[0],), (1,))) == ((0,), (0,)),
+                  "common rational relation")
+            coordinates += 1
+    # Work multiplicatively with exp(rho) and exp(tau).
+    for m in product(range(-2, 3), repeat=3):
+        finite = [F(p)**(-v) for p, v in zip((2, 3, 5), m)]
+        for real, determinant in product((F(2), F(3, 5), F(1, 2)), (F(-4), F(2, 7))):
+            volume = abs(determinant)/prod(finite)
+            full = (real*abs(determinant))**2
+            check(full/volume**2 == (real*prod(finite))**2, "twice the shift in (86.2)")
+            volumes += 1
+    print("86: pivots", pivots, "including singular", singular, "depth pairs", decay,
+          "coordinates", coordinates, "shift checks", volumes)
+
+
+# Section 87. Circle powers and normalized Fricke identities for small discriminants.
+def fricke_tests_760():
+    def mul(a, b):
+        return tuple(tuple(sum(x*y for x, y in zip(row, col)) for col in zip(*b)) for row in a)
+    def translate(t):
+        return ((1, t), (0, 1))
+    def fricke(n):
+        return ((0, -1), (n, 0))
+    def scale(n, a):
+        return tuple(tuple(n*x for x in row) for row in a)
+    circles = local = matrices = 0
+    for j in range(25):
+        for sign in (-1, 1):
+            value = (sign/1j)**j
+            check(value**4 == 1 and (-1j)**(4*j) == 1, "local volume rotation")
+            circles += 1
+    for p in (7, 17, 23, 31, 41, 47, 71, 73, 79, 89, 97, 113):
+        eps = 1 if p % 8 == 1 else -1
+        check((p-eps) % 8 == 0, "condition at two")
+        squares = {(u*u) % p for u in range(1, p)}
+        def chi(u):
+            if not (u % p):
+                return 0
+            return 1 if u % p in squares else -1
+        for N in (2, 4, 8, 9, 12, 15, 20, 24, 25, 27, 30, 32, 45, 50):
+            if any((p-eps) % r for r in (3, 5) if N % r == 0):
+                continue
+            d = p*eps
+            check(d % 8 == 1 and all(d % r == 1 for r in (3, 5) if N % r == 0),
+                  "splitting at bad places")
+            check(chi(-N)*eps == 1, "positive sign")
+            images = set()
+            for a in range(1, p):
+                b = next(t for t in range(1, p) if (a*N*t+1) % p == 0)
+                images.add(b)
+                gamma = (((1+a*N*b)//p, a), (N*b, p))
+                check(gamma[0][0]*p-gamma[0][1]*gamma[1][0] == 1 and
+                      gamma[1][0] % N == 0, "Gamma0")
+                left = mul(translate(F(a, p)), fricke(N*p*p))
+                right = scale(p, mul(mul(gamma, fricke(N)), translate(F(b, p))))
+                check(left == right and chi(a) == chi(-N)*chi(b), "Fricke identity")
+                matrices += 1
+            check(len(images) == p-1 and chi(p) == 0, "permutation and omitted coefficient")
+            local += 1
+    print("87: fourth powers", circles, "split and sign tests", local, "Fricke identities", matrices)
+
+
+# Section 88. Cancellation in a long exact sequence and translated disk means.
+def disk_tests_760():
+    from math import comb
+    def chi(lengths):
+        return sum(x if i % 2 == 0 else -x for i, x in enumerate(lengths))
+    def mean(k, c, t):
+        # Average of |z|^(2k) over a disk with center c and radius t.
+        return sum(F(comb(k, j)**2, j+1) * c**(2*k-2*j)*t**(2*j) for j in range(k+1))
+    cancellations = averages = bounds = 0
+    for r in range(1, 5):
+        for data in product(range(3), repeat=7):
+            # Each term has length incoming image plus outgoing image.
+            # The incoming and outgoing images at F_+^r have lengths divisible by r.
+            out = [0]+[v*r if j % 3 in (0, 2) else v for j, v in enumerate(data)]+[0, 0]
+            sizes = [a+b for a, b in zip(out, out[1:])]
+            plus = [v//r for v in sizes[0::3]]
+            check([v*r for v in plus] == sizes[0::3], "Tate multiplicities")
+            marked, abelian = sizes[1::3], sizes[2::3]
+            check(chi(marked) == chi(abelian)+r*chi(plus), "long exact sequence")
+            cancellations += 1
+    for k, c in product(range(1, 7), range(-4, 5)):
+        old = c**(2*k)
+        for j in range(1, 11):
+            current = mean(k, F(c), F(j, 10))
+            check(old <= current <= mean(k, F(c), F(1)), "area mean")
+            old = current
+            averages += 1
+    for a in range(-15, 16):
+        for H in range(max(1, 3*abs(a)), 100):
+            check(F(H, 3) <= F(H+a, 2), "translated disks")
+            check(F(4, 9) <= F((H+a)**2, H**2) <= F(16, 9), "change of normalization")
+            bounds += 1
+    print("88: Euler cancellations", cancellations, "disk means", averages,
+          "translated disk bounds", bounds)
+
+
+# Section 89. Volume path signs, rank cancellations, the Weierstrass discriminant.
+def relative_loop_tests_760():
+    a1, a2, a3, a4, a6 = 0, 1, 1, -2, 0
+    b2, b4, b6 = a1**2+4*a2, 2*a4+a1*a3, a3**2+4*a6
+    b8 = a1**2*a6+4*a2*a6-a1*a3*a4+a2*a3**2-a4**2
+    discr = -b2*b2*b8-8*b4**3-27*b6**2+9*b2*b4*b6
+    check(discr == 389 and -4 == -1*2**2, "coefficients and twist class")
+    loops = moments = repeated = 0
+    # Work in additive coordinates on volume lines. The local square fixes h.
+    for a, b, x, y, k in product(range(-3, 4), repeat=5):
+        h = k+x-y
+        rhoX, rhoY = a-x, b-y
+        check(x+k-y-h == 0, "local square")
+        check(a+k-b-h == rhoX-rhoY, "clockwise path")
+        loops += 1
+    for ranks in product(range(4), repeat=3):
+        for coeff in product(range(-3, 4), repeat=3):
+            if sum(coeff) or sum(x*r for x, r in zip(coeff, ranks)) or not any(coeff):
+                continue
+            pos, neg = [tuple(max(0, c*t) for c in coeff) for t in (1, -1)]
+            check(sum(pos) == sum(neg), "lengths")
+            check(sum(x*r for x, r in zip(pos, ranks)) == sum(x*r for x, r in zip(neg, ranks)),
+                  "equal product ranks")
+            local = [F(5, 7), F(3, 2), F(7, 4)]
+            ratio = prod(v**c for v, c in zip(local, coeff))
+            for b in [F(7, 3), F(3, 4)]:
+                full = prod((v*b**r)**c for v, c, r in zip(local, coeff, ranks))
+                check(full == ratio, "torus factors")
+                for d in (1, 2, 4):
+                    check(prod((v*b**r)**(c*d) for v, c, r in zip(local, coeff, ranks))
+                          == ratio**d, "repeated lists")
+                    repeated += 1
+            moments += 1
+    check(sum(c*r for c, r in zip((1, 1, -2), (2, 0, 1))) == 0, "example rank balance")
+    print("89: discriminant", discr, "loops", loops, "balanced triples", moments,
+          "repetitions", repeated)
+
+
+# Section 90. Mean values on low-degree harmonic polynomials, and atomic cancellations.
+def harmonic_germ_tests_760():
+    def shifts(r):
+        return ((r, 0), (-r, 0), (0, r), (0, -r))
+    def harmonic(x, y):
+        return (1, x, y, x*x-y*y, 2*x*y, x**3-3*x*y*y, 3*x*x*y-y**3)
+    centers = atoms = 0
+    for x, y, p, q in product(range(-3, 4), range(-3, 4), range(1, 6), range(1, 5)):
+        z = harmonic(x, y)
+        def averaged(s, t):
+            terms = [harmonic(x+a+c, y+b+d) for a, b in shifts(s) for c, d in shifts(t)]
+            return tuple(F(sum(v), len(terms)) for v in zip(*terms))
+        r, s = F(p, 5), F(q, 7)
+        check(averaged(r, s) == z == averaged(s, r), "two finite radial averages")
+        centers += 1
+    for r, b, d in product(range(11), range(-9, 10), range(1, 7)):
+        atom_plus = F(b, d)
+        atom_a = -r*atom_plus
+        check(atom_a+r*atom_plus == 0, "marked atom sign")
+        atoms += 1
+    print("90: finite harmonic means", centers, "atom signs", atoms)
+
+
+# Section 91. Polarization basis, arrows on negative lines and the two circle counts.
+def positive_paths_tests_760():
+    def pair(x, y):
+        return x[0]*y[1]-x[1]*y[0]
+    shears = plane = lines = ratios = 0
+    for a, b, c, d in product(range(-3, 4), repeat=4):
+        u, v = (a, b), (c, d)
+        if pair(u, v) != 1:
+            continue
+        for k in range(-5, 6):
+            t = F(k, 4)
+            column = (t*a+c, t*b+d)
+            check(pair(u, column) == 1 and pair(column, column) == 0, "polarization coordinates")
+            check(pair(column, v) == t, "unipotent shear")
+            shears += 1
+    check(-1j*1j == 1 and (1j*1j) == (-1j*(-1j)), "descent after a minus sign")
+    for c, u, j in product(range(-7, 8), range(-6, 7), range(1, 21)):
+        rotation, marked = F(c, 3), F(u, 7)
+        forward, reverse = rotation, -rotation
+        check(forward+reverse == 0, "opposite displacements")
+        right = -sum(rotation for _ in range(j+1))
+        bottom = -sum(rotation for _ in range(j))
+        check(marked+right+bottom == marked-(2*j+1)*rotation, "clockwise plane")
+        plane += 1
+        if j >= 2:
+            check(marked+bottom == marked-j*rotation, "Dirichlet line")
+            lines += 1
+    primes = [2, 3, 5, 7]
+    for d in product(range(-3, 4), repeat=4):
+        m = [2, -3, 0, 5]
+        x = [a+b for a, b in zip(m, d)]
+        left = F(7, 3)*prod(F(p)**e for p, e in zip(primes, x))
+        right = F(3, 2)*prod(F(p)**e for p, e in zip(primes, m))
+        finite = [F(p)**(-e) for p, e in zip(primes, d)]
+        check(left/right == F(14, 9)/prod(finite), "difference of exponents")
+        check(all(y == 1 or max(y, 1/y) >= 2 for y in finite), "nonzero shift gap")
+        ratios += 1
+    print("91: shears", shears, "plane", plane, "line", lines, "volume ratios", ratios)
+
+
+# Section 92. Positive Haar signs, determinant rescaling and cancellation of the common term.
+def degree_tests_760():
+    norms = common = examples = 0
+    # exp(lambda) is inverse to the local norm.
+    units = [F(1, 2), F(2, 3), F(3), F(5, 4), F(7, 5)]
+    for u, a, b in product(units, repeat=3):
+        original = (u, a, b)
+        local = (F(9, 4), F(5, 3), F(4, 15))
+        shifted = [v/t for v, t in zip(original, local)]
+        check(prod(local) == 1 == prod(shifted)/prod(original), "rational basis product")
+        check(all(1/w == t/v for v, w, t in zip(original, shifted, local)), "positive Haar")
+        norms += 1
+    for r, r0, n in product(range(8), range(5), range(1, 8)):
+        for g, d, d0 in product((F(-2), F(-5, 4), F(3, 7), F(0)), range(-2, 3), range(3)):
+            u = r*g+d
+            u1, u0 = (r0+n)*g+d0, r0*g+d0
+            check((u1-u0)/n == g and u-F(r, n)*(u1-u0) == d, "rank subtraction")
+            common += 1
+    for r, b, d, phi in product(range(8), units, units, units):
+        # Model exp(gamma_S) and exp(Phi_+/2) by positive rationals.
+        marked = d*b**r
+        normalized = marked/phi**r
+        check(normalized == d*(b/phi)**r, "restoring split factors")
+        check(marked/b**r == d, "absolute normalization")
+        examples += 1
+    for p in (2, 3, 5, 7, 11):
+        for j in range(1, 12):
+            n = (p-1)*p**j
+            check(n % p**j == 0 and n % p**(j+1) != 0 and n % (p-1) == 0, "weights")
+    print("92: local norms", norms, "rank subtractions", common, "normalizations", examples,
+          "weight valuations", 55)
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[2]
     for file, expected in (
         ("original/0760/build/main.tex", "48befb921e0e809fb6eb6ee05bafb896bf20847ce1a5fceab903a799ed10f9b3"),
-        ("translated/0760/main.tex", "551101c4c859cef898ca28582884550f44770793dc54c8c5cf9d687896ac6b88"),
+        ("translated/0760/main.tex", "8dd797b8bacdec4cee5246957f7847cec99b4ec0057dd8d4569898ac8a46f1cd"),
     ):
         check(sha256((root/file).read_bytes()).hexdigest()==expected,file)
     introduction_760()
@@ -4353,3 +4681,11 @@ if __name__ == "__main__":
     hodge_lift_tests_760()
     period_graph_checks_760()
     corrected_periods_760()
+    differential_actions_760()
+    marked_torsion_tests_760()
+    fricke_tests_760()
+    disk_tests_760()
+    relative_loop_tests_760()
+    harmonic_germ_tests_760()
+    positive_paths_tests_760()
+    degree_tests_760()
