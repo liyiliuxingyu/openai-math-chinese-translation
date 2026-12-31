@@ -3742,11 +3742,289 @@ def ordered_marks_760():
     print('74: paths, survive one shorter, rows, interval retractions, ranks',paths,sharp,rows,maps,ranks)
 
 
+# Section 75. Cutoff precision, Laurent depth windows and finite compatible inverses.
+def arch_budget_760():
+    floors = zeros = boundaries = 0
+    for lden in range(1,5):
+        for lnum in range(lden,4*lden+1):
+            if gcd(lnum,lden)>1:
+                continue
+            L = F(lnum,lden)
+            for tden in range(1,6):
+                for tnum in range(5*tden+1):
+                    if gcd(tnum,tden)>1:
+                        continue
+                    T = F(tnum,tden)
+                    b = (L*T)//1
+                    check(-T <= -b/L <= -T+1 and b<=L*T<b+1, 'floored archimedean shift')
+                    floors += 1
+                    level = L*T
+                    weights={u:-max(0,u)/L for u in range(-16,17)}
+                    for i in range(-8,9):
+                        for j in range(-8,9):
+                            weight = weights[i-j]
+                            if i>j+level:
+                                check(j < i-b and weight<-T,'suffix outside output window')
+                                zeros += 1
+                            if i==j+level:
+                                check(j==i-b and weight==-T,'boundary of suffix bound')
+                                boundaries += 1
+    check(boundaries>0,'strict versus non-strict threshold')
+    # Model a split band by Laurent coefficients [a,c), and a cutoff
+    # map by multiplication by 1-rX. Work on the canonical basis.
+    composites = windows = 0
+    for a,n,r in product(range(-5,3),range(1,9),(-2,-1,0,1,2)):
+        c = a+n
+        def mul(x):
+            return [u-r*v for u,v in zip(x,[0]+x)]
+        def inverse(x):
+            result = [0]
+            for u in x:
+                result.append(u+r*result[-1])
+            return result[1:]
+        for i in range(a,c):
+            x = [int(j==i) for j in range(a,c)]
+            y = inverse(x)
+            check(mul(y)==x and inverse(mul(x))==x, 'both inverse identities on a band')
+            check(y==[r**(j-i) if j>=i else 0 for j in range(a,c)],'absolute depth coordinates')
+            composites += 1
+            for k in range(0,n+1):
+                check(y[:k]==inverse(x[:k]), 'prefix projection')
+                check(inverse([0]*k+x)==[0]*k+y, 'suffix inclusion')
+                windows += 1
+    print('75: floors, strict cuts, equality cases, two-sided tests, window pairs',
+          floors, zeros, boundaries, composites, windows)
+
+
+# Section 76. Rational shifted inverse squares, cutoffs on half-open intervals and a scalar decay check.
+def res_decay_760():
+    from math import ceil
+    def mul(*xs):
+        a,b,c,d = 1,0,0,1
+        for p,q,r,s in xs:
+            a,b,c,d = a*p+b*r,a*q+b*s,c*p+d*r,c*q+d*s
+        return a,b,c,d
+
+    def inv(a):
+        p,q,r,s = a
+        det = p*s-q*r
+        return F(s,det),F(-q,det),F(-r,det),F(p,det)
+
+    squares = tests = rates = short = 0
+    for u,v,z,h in product(range(-2,3),range(-2,3),range(-2,3),range(1,6)):
+        pa,pb,alpha = (1,u,0,1),(1,0,v,1),(1,z,z,1+z*z)
+        g = mul(pa,inv(alpha))
+        ad = mul(pb,alpha,inv(pa))
+        vh = (1<<h,0,0,1<<h)
+        sa = mul(vh,inv(pa))
+        check(mul(g,alpha)==pa and mul(ad,g)==pb and
+              mul(pb,alpha)==mul(ad,pa),'compensated transition square')
+        check(mul(sa,g,alpha)==vh==mul(alpha,sa,g),'both pole increase composites')
+        check(mul(inv(pb),ad)==mul(alpha,inv(pa)), 'order in finite band inverse')
+        squares += 1
+
+    for i in range(2,14):
+        q = F(i,2)
+        for j in range(i+1,i+9):
+            r = F(j,2)
+            for k in {2,i-1,i,(i+j)//2,j,j+1,j*5}:
+                t = F(k,2)
+                if t < 1:
+                    continue
+                check(ceil(t)/(t/2)<=4,'Betti bound for displayed cutoff')
+                for a in {F(i-1,4),q/2,(q+r)/4,r/2,t/2,F(2*k+1,8)}:
+                    direct = a<t/2 and q/2<=a<r/2
+                    first = q/2<=a<min(t,r)/2
+                    last = r/2<=a<t/2
+                    check(direct==first and not(first and last),'reading and complementary step')
+                    check((first or last)==(q/2<=a<t/2),'physical subdivision')
+                    check(t>q or not direct,'lower endpoint')
+                    check(t!=r or direct==(q/2<=a<r/2),'upper endpoint')
+                    tests += 1
+            for c,h in product((F(1,4),F(3,2),F(3)),range(25)):
+                k = max(1,c*r)
+                n = h/(c*r)
+                check(-n<=-h/k and -h/(c*r/2)<=-h/k, 'rate after physical cutoff')
+                if n<1:
+                    check(0<=h/k<1,'constant slack at small increase')
+                    short += 1
+                else:
+                    check(c*r*n==h,'precision parameter choice')
+                rates += 1
+    print('76: shifted squares, half-open tests, scalar rates, small increases',squares,tests,rates,short)
+
+
+# Section 77. Coefficients of both formal inverse products, moving powers and depth inequalities in finite examples.
+def entire_pair_760():
+    def add(*xs):
+        return tuple(map(sum,zip(*xs)))
+    def neg(x):
+        return tuple(-s for s in x)
+    def mul(a,b):
+        e,f,g,h = a
+        p,q,r,s = b
+        return e*p+f*r,e*q+f*s,g*p+h*r,g*q+h*s
+    def bmul(a,b):
+        return tuple(add(mul(a[i],b[j]),mul(a[i+1],b[j+2])) for i in (0,2) for j in (0,1))
+    def conv(a,b,k):
+        pieces = [bmul(a[i],b[k-i]) for i in range(k+1)]
+        return tuple(add(*blocks) for blocks in zip(*pieces))
+
+    I,Z = (1,0,0,1),(0,)*4
+    U,O = (I,Z,Z,I),(Z,)*4
+    products = shifted = overlap = norm = ranges = 0
+    # H here is arbitrary, not a summed analytic series. No inversion at a singular scalar.
+    for u,v,z in product(range(-2,3),range(-1,2),range(-1,2)):
+        f,fi = (1,u,0,1),(1,-u,0,1)
+        y = (v,2,z,1)
+        b = mul(f,mul(y,fi))
+        check(mul(f,y)==mul(b,f),'intertwining')
+        kmax = 20
+        yp,bp,h = [I],[I],[Z]
+        a,c = [(I,Z,f,I)],[(I,Z,neg(f),I)]
+        for k in range(1,kmax+1):
+            yp.append(mul(y,yp[-1]))
+            bp.append(mul(b,bp[-1]))
+            h.append((k+u,-k*k,z*k+v,1-k))
+            a.append((neg(y) if k==1 else Z, add(mul(y,h[k-1]),neg(h[k])),
+                      Z,add(bp[k],neg(mul(f,h[k])))))
+            c.append((add(yp[k],neg(mul(h[k],f))),add(h[k],neg(mul(h[k-1],b))),
+                      Z,neg(b) if k==1 else Z))
+        for k in range(kmax+1):
+            check(conv(a,c,k)==conv(c,a,k)==(O if k else U),'formal inverse pair at order k')
+            products += 2
+            for i,j in product(range((k+3)//4,2*k//5+1),repeat=2):
+                m = k-i-j
+                lhs = add(mul(yp[k-j],h[j]),neg(mul(h[i],bp[k-i])))
+                rhs = add(mul(add(yp[i],neg(mul(h[i],f))),mul(yp[m],h[j])),
+                          mul(mul(h[i],bp[m]),add(mul(f,h[j]),neg(bp[j]))))
+                check(m>=0 and lhs==rhs,'power exchange with both return errors')
+                shifted += 1
+    for k in range(12,1025):
+        check((k+3)//4<=k//3<=2*k//5 and (k+3)//4<=2*(k-1)//5,'consecutive index windows')
+        overlap += 1
+    # exp(-a)=1/4. Check both linear offset inequalities and the resulting weight estimate.
+    for n,off in product(range(1,17),range(-2,3)):
+        if n+off<1:
+            continue
+        s,r,g,bn = F(1,(12+n)**2),F(1,(12+n+off)**2),F(1,8),n+1
+        check(2*s*bn<1 and r/s>F(1,2) and (1+g)/4+g<F(1,2),'linear constants')
+        for d,p in product((0,1,4,9,16,64,256),repeat=2):
+            loss = max(0,d-F(p,4))
+            check(s*d-r*p-F(loss,bn)<=-g*s*(d+p),'linear rescaling')
+            norm += 1
+    # M=2^k, B=1, a=log(4), c=log(2), so cB<a exactly.
+    for k,bn,d,i in product(range(1,13),(1,2,9),range(0,21,4),(0,1,2,11,64,8192)):
+        M = 2**k
+        left = -F(i,M)-F(max(0,d-F(i,4**k)),bn)
+        check(left<=-F(d,bn)-F(i,2*M),'finite-prefix composite depth bound')
+        ranges += 1
+    print('77: ordered convolution products, power shifts, overlaps, linear and prefix tests',
+          products,shifted,overlap,norm,ranges)
+
+
+# Section 78. Terminating binary digits, signed time differences, carries and exponential coefficients.
+def clock_arrow_760():
+    from math import factorial, floor
+    digits = carries = ends = twists = bounds = 0
+    def digit(u,l):
+        return floor((2**l)*u)-2*floor((2**(l-1))*u)
+    for x,m in product([F(i,b) for b in (3,4,5,8,11) for i in range(-23,24)],range(6)):
+        if abs(x)>=2**m:
+            continue
+        u = (x+2**m)/2**(m+1)
+        for k in range(1,9):
+            last = k+m+1
+            xs = [digit(u,l) for l in range(1,last+1)]
+            check(set(xs)<={0,1},'digit values')
+            value = 2**(m+1)*sum(F(b,2**l) for l,b in enumerate(xs,1))-2**m
+            check(value==F(floor(x*2**k),2**k) and xs[-1]==floor(x*2**k)%2,
+                  'signed truncation and parity')
+            if x*2**k==floor(x*2**k):
+                check(value==x and not any(digit(u,i) for i in range(last+1,last+5)),
+                      'terminating representation')
+                ends += 1
+            digits += 1
+    for i,j,k in product(range(-12,13),range(-12,13),range(1,8)):
+        a,b = F(i,6)*2**k,F(j,10)*2**k
+        x,y,z = map(floor,(a+b,a,b))
+        carry = x-y-z
+        bits = [v%2 for v in (x,y,z)]
+        check(carry in (0,1) and carry==floor(a-y+b-z) and
+              2*carry==1-prod(1-2*t for t in bits),'carry from three parities')
+        carries += 1
+    def expcoef(t,n):
+        return t**n/factorial(n)
+    for y,a,b,n in product((F(-1),F(1,7),F(3,2)),(F(-1,3),F(0),F(3,4)),
+                           (F(7,11),F(-1,5)),range(13)):
+        v = F(2,5)
+        comp = sum(expcoef(b-a,n-i)*expcoef(a-y,i) for i in range(n+1))
+        triv = sum(expcoef(v-a,n-i)*expcoef(a-y,i) for i in range(n+1))
+        check(comp==expcoef(b-y,n) and triv==expcoef(v-y,n),'twist and trivialization signs')
+        twists += 1
+    for cap,q in product((F(1,5),F(1),F(21,4)),range(1,29)):
+        p = 0
+        while q*cap>=2**p:
+            p += 1
+        check(F(99,10)-q*cap/2**p>F(89,10),'total time after subdivision')
+        bounds += 1
+    print('78: digit tests, terminating cases, carries, twists, lower bounds',
+          digits,ends,carries,twists,bounds)
+
+
+# Section 79. Finite-support shift rows, projection signs, shears, grade gaps and prefix budgets.
+def prefix_residue_760():
+    def reading(y):
+        return sum(F(x,2**j) for j,x in enumerate(y))
+    def shift(x):
+        return [0]+list(x)
+    rows = cancelled = invariants = shear = detected = gaps = prefixes = 0
+    for x in product((-1,0,1),repeat=5):
+        sx = shift(x)
+        y = [v-2*w for v,w in zip([*x,0],sx)]
+        check(reading(y)==0,'row kills 1-2S')
+        for i in range(len(y)):
+            tail = -sum(F(y[j],2**(j-i)) for j in range(i+1,len(y)))
+            check(tail==[*x,0][i],'prefix inverse on image by the tail alone')
+            cancelled += 1
+        yy = y.copy()
+        yy[-1] += x[0]-3*x[2]
+        for i in range(len(yy)):
+            lhs = sum(2**(i-j)*yy[j] for j in range(i+1))
+            tail = -sum(F(yy[j],2**(j-i)) for j in range(i+1,len(yy)))
+            check(lhs==tail+2**i*reading(yy),'arbitrary finite residue term')
+            rows += 1
+    # i(x)=(x,0), G(b)=a*b0+u*b1, F(x)=a*x, s(w)=(0,w).
+    for a,u,r,x,w in product(range(-2,3),repeat=5):
+        p = r-u*w
+        check((r+a*x)-(a*x+u*w)==p,'r-Gb independent of representative')
+        check(a*x-(a*(x-w)+u*w)==a*w-u*w,'marked column with lift (w,-w)')
+        detected += ((r+a*x)+(a*x+u*w)!=r+u*w)
+        invariants += 1
+        check(p+u*w==r and (r+u*w)-u*w==r,'shear and inverse')
+        shear += 1
+    # A one-step shift raises every positive grade, and k shifts create k initial zero grades.
+    for width in range(1,15):
+        for j in range(width):
+            v = [int(j==i) for i in range(width)]
+            for k in range(width+1):
+                check(not any(v[:k]) and v==[int(i==j+k) for i in range(width)],'gap through k')
+                gaps += 1
+                v = shift(v)[:width]
+    for o,h,c in product(range(-5,6),range(1,15),range(1,5)):
+        e = o+h
+        for j in range(o,e+h+1):
+            check(F(j-o,c*h)-F(max(0,j-e),c*h)<=1,'replacing e by o')
+            prefixes += 1
+    print('79: shift rows, tail recoveries, representatives, shears, reversed signs detected, gaps, budgets',
+          rows,cancelled,invariants,shear,detected,gaps,prefixes)
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[2]
     for file, expected in (
         ("original/0760/build/main.tex", "48befb921e0e809fb6eb6ee05bafb896bf20847ce1a5fceab903a799ed10f9b3"),
-        ("translated/0760/main.tex", "9524c0142ecab0437e59880a8c63dbd2151d3c51cfa550aaddc5f0fc84c44968"),
+        ("translated/0760/main.tex", "50fe1040fc5687bc6f5311c51ca22e5a661120abc543e446ce8637f532b04b61"),
     ):
         check(sha256((root/file).read_bytes()).hexdigest()==expected,file)
     introduction_760()
@@ -3801,3 +4079,8 @@ if __name__ == "__main__":
     triangles_760()
     windows_760()
     ordered_marks_760()
+    arch_budget_760()
+    res_decay_760()
+    entire_pair_760()
+    clock_arrow_760()
+    prefix_residue_760()

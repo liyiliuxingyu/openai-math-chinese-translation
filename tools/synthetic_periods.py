@@ -160,5 +160,9 @@ PREDICATES = {
     "\\text{sheaf simplex}": "\\text{层单形}",
     "\\text{over }D_{AB}": "\\text{在 }D_{AB}\\text{ 上}",
     "\\text{over }D_{CA}": "\\text{在 }D_{CA}\\text{ 上}",
-    "\\bigoplus_{\\mathrm{marks}}": "\\bigoplus_{\\text{标记}}"
+    "\\bigoplus_{\\mathrm{marks}}": "\\bigoplus_{\\text{标记}}",
+    "\\text{uncut enlarged sections}": "\\text{未经截切的加宽截面}",
+    "\\text{enlarged star sections}": "\\text{加宽的星形截面}",
+    "\\text{original star sections}": "\\text{原星形截面}",
+    "\\text{on output depths through }M": "\\text{在不超过 }M\\text{ 的输出深度上}"
 }
