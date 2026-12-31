@@ -2440,11 +2440,614 @@ def compact_columns_760():
     print("53-54 fiber signs, marked columns, stage quotients, deep columns, graphs, folded parity ranks, failures on dropping deep v components",signs,columns,projections,paths,graphs,folds,dropped)
 
 
+# Section 55. Weighted lengths, monomial submodules and two cyclotomic cuts.
+def measurable_relations_760():
+    refinements=metric=monomials=identities=roundings=0
+    for m,N,L,r,s in product(range(1,5),range(1,9),range(1,9),range(1,6),range(1,6)):
+        a,b=F(m+1,7),F(2*m+1,9)
+        w=a/N*b/L
+        wp=a/(r*N)*b/(s*L)
+        size=m*N*L
+        check(size*w==size*r*s*wp==m*a*b,"normalized composition length")
+        dims={(i*r+i0,j*s+j0) for i,j,i0,j0 in product(range(N),range(L),range(r),range(s))}
+        check(len(dims)==N*L*r*s and all(i<N*r and j<L*s for i,j in dims),"power basis with refinement")
+        refinements+=1
+    # Monomial submodules of a truncated polynomial ring in two variables.
+    for n in range(1,6):
+        boxes=[frozenset((i,j) for i in range(a,n) for j in range(b,n)) for a,b in product(range(n+1),repeat=2)]
+        for u,v in product(boxes,repeat=2):
+            d=len(u|v)-len(u&v)
+            check((d==0)==(u==v) and (len(u|v)==len(v))==(u<=v),"distance and inclusion")
+            for t in boxes:
+                check(len((u&t)^(v&t))<=d and len((u|t)^(v|t))<=d,"intersection and sum")
+                mu=frozenset((i+1,j) for i,j in u if i+1<n)
+                mv=frozenset((i+1,j) for i,j in v if i+1<n)
+                check(len(((mu|t)-t)^((mv|t)-t))<=d,"image on quotient")
+                metric+=1
+
+    for p in (2,3,5,7,11,13):
+        for n in range(1,6):
+            N=p**n
+            if N>27:
+                continue
+            step=N//p
+            phi=(p-1)*step
+            # In Z[X,Y] expand the product by exact coefficient arithmetic.
+            u={(0,0):1}
+            for a in range(1,N):
+                if a%p==0:
+                    continue
+                out={}
+                for (i,j),c in u.items():
+                    out[i,j+1]=out.get((i,j+1),0)+c
+                    out[i+a,j]=out.get((i+a,j),0)-c
+                u=out
+            lhs=u.copy()
+            for k in range(p):
+                lhs[0,k*step]=lhs.get((0,k*step),0)-1
+            rem=lhs.copy()
+            h={}
+            for i in range(max(i for i,_ in rem),phi-1,-1):
+                for j in range(phi+1):
+                    c=rem.get((i,j),0)
+                    if not c:
+                        continue
+                    h[i-phi,j]=c
+                    for k in range(p):
+                        idx=(i-phi+k*step,j)
+                        rem[idx]=rem.get(idx,0)-c
+            check(not any(rem.values()) and sum(h.values())==-1,"integral quotient and H(1,1)")
+            check(sum(u.values())==0 and len(h)>0,"specialization")
+            monomials+=len(h)
+            identities+=1
+    for p,n in product((2,3,5,7,11),range(2,12)):
+        total=(p-1)*p**(n-1)
+        classes=(p-1)*p**(n//2-1)
+        for b in range(1,21):
+            for a in range(b+1):
+                kept=classes*((total//classes)*a//b)
+                check(0<=F(a,b)-F(kept,total)<F(classes,total),"rounding per unit class")
+                roundings+=1
+    print("55 weighted refinements, distances, identities, quotient monomials, rounding bounds",refinements,metric,identities,monomials,roundings)
+
+
+# Section 56. Finite towers, an affine wall grid, and reconstruction meshes.
+def chamber_grids_760():
+    from itertools import combinations
+    towers=grids=points=contacts=windows=costs=0
+    for n in range(2,8):
+        for coeffs in product((-1,0,1),repeat=n-1):
+            y=[(k+1)*(-1)**k for k in range(n)]
+            def solve(stop,final):
+                x=[0]*stop+[final]
+                for j in range(stop-1,-1,-1):
+                    x[j]=y[j]+coeffs[j]*x[j+1]
+                return x
+            v=solve(n-1,y[-1])
+            actual=[v[i]-coeffs[i]*v[i+1] for i in range(n-1)]+[v[-1]]
+            check(actual==y,"back substitution")
+            for first,stop in combinations(range(n),2):
+                folded=sum(y[i]*prod(coeffs[first:i]) for i in range(first,stop))
+                check(v[first]==folded+prod(coeffs[first:stop])*v[stop],"skipped levels")
+                towers+=1
+    # Unit square, side length 1/N, integer coordinates scaled by N.
+    for N in (1,2,3,5,8,13,16,32):
+        for a,b,c in ((1,-1,0),(1,0,N//2),(0,1,N),(2,-1,N//3),(1,1,N),(3,2,2*N+1)):
+            met=0
+            for i,j in product(range(N),repeat=2):
+                vals=[a*(i+u)+b*(j+v)-c for u,v in product((0,1),repeat=2)]
+                if min(vals)<=0<=max(vals):
+                    met+=1
+                    # For every sampled point in C, the box of side at most one
+                    # through the point lies in the closed threefold dilation.
+                    for x,y in product(range(5),repeat=2):
+                        for h,k in ((-4,-4),(-4,4),(4,-4),(4,4)):
+                            check(abs((4*i+x+h)-(4*i+2))<=6 and abs((4*j+y+k)-(4*j+2))<=6,"3C containment")
+                        points+=1
+            check(met<=4*N,"affine wall count")
+            contacts+=met
+            grids+=1
+    for m in range(1,21):
+        length=F(1)
+        depth=0
+        while length>F(1,2**m):
+            left=length/2+length/8
+            right=length/2-length/8
+            check(left==length-right==length*F(5,8) and right<length/2-length/16,"smooth overlap")
+            length=left
+            depth+=1
+            windows+=1
+        check(depth<=2*m,"logarithmic reconstruction")
+        sum_cost=F(0)
+        for j in range(1,2049):
+            extra=(j*j-1).bit_length()
+            check((1<<extra)>=j*j and (extra==0 or (1<<(extra-1))<j*j),"mesh ceiling")
+            mj=m+extra
+            check(F(1,1<<mj)<=F(1,(1<<m)*j*j),"summable meshes")
+            sum_cost+=F(1+mj,1<<mj)
+            costs+=1
+        check(sum_cost<=F(8*(1+m),1<<m),"sampled mesh cost")
+    print("56 skipped intervals, grids, wall cells, box tests, bisections, Laurent meshes",towers,grids,contacts,points,windows,costs)
+
+
+# Section 57. Bands, explicit monomials, gain in precision, and truncation of period columns.
+def local_transport_760():
+    exact=widths=products=survivors=weights=windows=edges=0
+    for p,m,j in product((2,3,5),range(1,4),range(1,4)):
+        im={t*p**m for t in range(p**j)}
+        ker={t for t in range(p**(m+j)) if t%p**m==0}
+        check(im==ker and len(im)==p**j,"flat band model")
+        exact+=1
+    for b,f,w,e,m in product(range(1,6),range(1,5),range(1,6),range(1,6),range(1,5)):
+        # Length divided by log p. Adding a spectator at reference width b cancels.
+        rank=F(m*w*e*f,b**3)
+        check(rank==F(m*w*e*f*b,b**4),"full-width spectator")
+        check(rank==F((m+1)*w*e*f,b**3)-F(w*e*f,b**3),"length additive in precision")
+        widths+=1
+    for bs in product((1,2,3),repeat=3):
+        for units in product((-1,1),repeat=3):
+            # Homogeneous product of (V^b-u X^b); track exponent of V.
+            coeff={0:1}
+            for b,u in zip(bs,units):
+                nxt={}
+                for i,v in coeff.items():
+                    nxt[i+b]=nxt.get(i+b,0)+v
+                    nxt[i]=nxt.get(i,0)-u*v
+                coeff=nxt
+            w=sum(bs)
+            check(coeff[w]==1,"monic product")
+            for H in range(w+1,w+5):
+                for a in range(H+1,H+9):
+                    rem={a:1}
+                    for power in range(a,w-1,-1):
+                        val=rem.pop(power,0)
+                        for i,v in coeff.items():
+                            if i==w:
+                                continue
+                            pos=power-w+i
+                            rem[pos]=rem.get(pos,0)-val*v
+                    check(all(a-i>a-H for i,v in rem.items() if v),"explicit X divisibility")
+                    products+=1
+    for n in range(1,12):
+        for bits in product((0,1),repeat=n):
+            j=sum(bits)
+            check(sum(b==0 for b in bits)==n-j,"surviving depth increments")
+            survivors+=1
+    for n,j,q,C in product(range(1,23),range(25),(1,2,4,9),(F(0),F(1,2),F(4,3),F(11,7))):
+        t=q*(max(n-j,0)-C)
+        k=-(-t.numerator//t.denominator)
+        check(k-1<t<=k,"lattice rounding")
+        kd=F(k,q)
+        for r in (F(1,9),F(2,3),F(1),F(7,5),F(4)):
+            check(j+r*kd>=n*min(r,1)-r*C,"difference estimate at minimum order")
+            weights+=1
+    for step,h,loss,k in product((1,2,3,4,8,9),range(8),range(8),range(19)):
+        # delta=1/step. The worst possible omitted monomial has order N*step-h-loss.
+        N=(k+h+loss+step-1)//step
+        check(N*step-h-loss>=k and N*step>=k,"transported and target tails")
+        if N:
+            check((N-1)*step-h-loss<k,"one shorter truncation loses the estimate")
+            edges+=1
+        windows+=1
+    print("57 bands, widths, monomial reductions, precision paths, gain bounds, truncations, sharp cutoffs",exact,widths,products,survivors,weights,windows,edges)
+
+
+# Section 58. Finite models for guard division, fiber signs, depth growth and bands.
+def compact_depths_760():
+    guards=distinct=fibers=steps=lengths=series=towers=0
+    # R=F_2[t]/t^m; P=t^k, x=t^h, J=t^(k+h), x'=x+t^(m-k).
+    # Multiplication by P is noninjective and the two lifts may differ.
+    for m in range(3,10):
+        mask=(1<<m)-1
+        for k in range(1,m-1):
+            for h in range(1,m-k):
+                for f in range(1<<m):
+                    x=f<<h & mask
+                    y=x ^ (f<<(m-k) & mask)
+                    check((x<<k & mask)==(y<<k & mask)==(f<<(k+h) & mask),"Px=xP=J")
+                    check((x<<(k+h) & mask)==(y<<(k+h) & mask),"J kills the discrepancy")
+                    distinct+=int(x!=y)
+                    guards+=1
+    check(0<distinct<guards,"nonunique divisions before correction")
+    # A complex with d^0(a,b)=a and d^1=0. j is scalar, y and z are closed.
+    for r in (2,3,4,5):
+        for j,a,b,y,u,v,z in product(range(r),repeat=7):
+            def cycle(A,B,Y):
+                return A%r,j*A%r,(j*B-Y)%r
+            c=cycle(a,b,y)
+            check((j*c[0]-c[1])%r==0,"differential on shifted local term")
+            check(cycle(a+u,b+v,y)==tuple((x+w)%r for x,w in zip(c,(u,j*u,j*v))),"change of global lift")
+            check(cycle(a,b,y+z)==(c[0],c[1],(c[2]-z)%r),"change of closed local lift")
+            fibers+=1
+    # On a torsion group Z/p^e, the transition on the right of the reduction sequence
+    # is multiplication by p on H^{j+1}[p^{a+1}]. Composing e such maps gives zero.
+    for p,e,a in product((2,3,5),range(1,6),range(1,8)):
+        q=p**e
+        for x in range(0,q,p**max(0,e-a-1)):
+            check((p*x)*p**a%q==0 and (p**e*x)%q==0,"bounded torsion tower")
+            towers+=1
+    for n in range(1,9):
+        for ms in product((4,5,7),repeat=n-1):
+            s=sum((-3)**mask.bit_count()*prod(x for i,x in enumerate(ms) if not mask>>i&1) for mask in range(1<<(n-1)))
+            check(s==prod(x-3 for x in ms),"commuting leaf projectors")
+            lengths+=1
+    # e^9.9 > 1+9.9 > 5. Test the weaker integral factor 5.
+    for n,d,s,u in product(range(1,41),range(3),range(8),(0,1,4,8)):
+        P=n*n+u
+        D=(n+4)**2+u
+        Dm=(n+d+4)**2+u
+        check(D>=1+P and Dm<=2**d*D and 5*(D+s)-P>=4*D+2*s+1>=Dm+2*s+1,"improvement on lanes")
+        steps+=1
+    for p,f,m in product((2,3,5,7),range(1,11),range(1,31)):
+        N=(m+f-1)//f
+        co=[0]*(m+f)
+        for i in range(N):
+            a=p**(N-1-i)
+            co[f*i]+=p*a
+            co[f*(i+1)]-=a
+        check(co[:m]==[p**N]+[0]*(m-1) and co[f*N]==-1,"reverse arrow on truncated band")
+        series+=1
+    print("58 guard divisions, unequal lifts, fiber signs, torsion transitions, band lengths, gains, reverse arrows",guards,distinct,fibers,towers,lengths,steps,series)
+
+
+# Section 59. Frobenius rescaling, exact power-series division, bounds and finite tail contractions.
+def series_windows_760():
+    rescalings=truncations=rows=depths=tails=contractions=0
+    # Exponents rescale by p^h including for h negative. Round input up.
+    for p,h,k in product((2,3,5,7),range(-4,5),range(1,101)):
+        ratio=F(p)**h
+        n=-(-k//ratio)
+        check(ratio*(n-1)<k<=ratio*n,"rescaled Frobenius order")
+        rescalings+=1
+    def convolution(a,b):
+        z=[0]*(len(a)+len(b)-1)
+        for i,u in enumerate(a):
+            for j,v in enumerate(b):
+                z[i+j]+=u*v
+        return z
+    # Constant coefficient has valuation w. Divide to finite order, with signs.
+    for p,w,f in product((2,3,5,7),range(1,5),range(1,8)):
+        q=[1]
+        for j in range(w):
+            q=convolution(q,[-p]+[0]*(f+j-1)+[1])
+        check(q[0]==(-p)**w and q[-1]==1 and all(t%p==0 for t in q[:-1]),"distinguished product")
+        for b in ([1]+[0]*27,[(-1)**j*(j+2) for j in range(28)]):
+            A=[]
+            for j,c in enumerate(b):
+                A.append(F(c-sum(q[i]*A[j-i] for i in range(1,min(j,len(q)-1)+1)),q[0]))
+                check(p**((j+1)*w)%A[-1].denominator==0,"forward denominator bound")
+                rows+=1
+            check(convolution(q,A)[:len(b)]==b,"forward division on window")
+            truncations+=1
+    for i,l in product(range(40),(F(2,3),F(1),F(17,5),F(5))):
+        Din=F(i,7)
+        lower=(2000*Din+3*l)/F(102,100)
+        check(lower>=1000*Din+l,"positive threshold gain")
+        depths+=1
+    for P,n,s,r in product(range(-5,6),range(3),range(7),range(1,16)):
+        S=abs(P)+1+s
+        Din=F(S)+F(r,11)
+        check(1000*Din-P>2**n*S+1,"omitted tails stay omitted")
+        tails+=1
+    # Two-term pairing perturbed by a strict upper-depth shift T.
+    for size in range(1,32):
+        for h in (1,2,3,5):
+            def T(x):
+                return [0]*min(h,size)+x[:max(size-h,0)]
+            def invert(x):
+                y=[0]*size
+                for _ in range((size+h-1)//h):
+                    y=[a-b for a,b in zip(x,T(y))]
+                return y
+            def diff(x):
+                return [a+b for a,b in zip(x,T(x))]
+            for j in range(size):
+                z=[int(i==j) for i in range(size)]
+                check(invert(diff(z))==z==diff(invert(z)),"geometric contraction on basis vectors")
+                contractions+=1
+    print("59 rescalings, truncations, series rows, positive depth bounds, omitted tails, paired contractions",rescalings,truncations,rows,depths,tails,contractions)
+
+
+# Section 60. Cyclic modules, cone images, logarithmic Haar generators and bound on changes.
+def integral_residue_760():
+    cones=maps=seqs=indices=shifts=0
+    # Discrete lengths divided by log p. The coefficient complexes in the
+    # cone test are split, with cohomology finite cyclic in adjacent degrees.
+    for p in (2,3,5):
+        for i,j in product(range(5),repeat=2):
+            for a in range(1,6):
+                b=j+1
+                right={p**b*u%(p**j) for u in range(p**j) if u*p**(a+b)%(p**j)==0}
+                left={u%(p**min(a,i)) for u in range(p**min(a+b,i))}
+                check(right=={0} and len(left)==p**min(a,i),"image at the earlier precision equals the quotient")
+                cones+=1
+            for k in range(max(j-i,0),j+2):
+                table=[(p**k*x)%(p**j) for x in range(p**i)]
+                kernel=table.count(0)
+                coker=p**j//len(set(table))
+                check(coker*p**i==kernel*p**j,"isogeny sign for a torsion map")
+                maps+=1
+                # Direct sum with multiplication by p^h on the free part.
+                for h in range(5):
+                    mod=p**(h+1)
+                    lattice_index=mod//len({p**h*x%mod for x in range(p)})
+                    actual=F(coker*lattice_index,kernel)
+                    predicted=F(p)**(h-i+j)
+                    check(actual==predicted,"coker minus kernel includes free lattice change")
+                    indices+=1
+        # 0 -> Z_p + Z/p^a -> Z_p + Z/p^b -> Z/p^d + Z/p^(b-a) -> 0
+        # via (p^d,p^(b-a)). The mismatch in the saturated image has length d.
+        for b,d in product(range(7),range(6)):
+            for a in range(b+1):
+                sat=(p**b)//(p**a)
+                sizeZ=p**d*sat
+                lengthZ=d+b-a
+                check(sizeZ==p**lengthZ and sizeZ//sat==p**d,"torsion discrepancy quotient")
+                check(a+lengthZ-b==d and -a+d-lengthZ==-b,"generator under exact sequence")
+                seqs+=1
+    for a in range(5):
+        for n in range(1,6):
+            for exponents in product(range(-a,a+1),repeat=n):
+                # Diagonal lattices between p^a L and p^-a L.
+                check(abs(sum(exponents))<=a*n,"residue displacement")
+                shifts+=1
+    print("60 cone images, torsion maps, isogenies, exact sequences, diagonal bounds",cones,maps,indices,seqs,shifts)
+
+
+# Section 61. Example at p=3, half-open phase tests, annihilators and monic remainders.
+def frequency_annihilator_760():
+    def frequencies(p,u):
+        f=1
+        a=[]
+        while f<p*u:
+            a.append(f)
+            f*=p
+        return a
+    def selected(fs,h,s,u):
+        return [f for f in fs if s*h<=f<u*h]
+    base=frequencies(3,4)
+    check(base==[1,3,9],"A_4 maximal frequency")
+    for h,expected in [(1,[1,3]),(2,[3]),(F(9,4),[3]),(F(5,2),[3,9])]:
+        check(selected(base,h,1,4)==expected,"p=3 phase in [1,4)")
+    # The left endpoint at h=1 is included; for all h>1 it fails 1>=h.
+    phases=polys=coeffs=remainders=nonzero=equalities=0
+    for p,u in product((2,3,5,7),(F(5,4),2,3,4,5,7,F(15,2),10)):
+        fs=frequencies(p,u)
+        top=fs[-1]
+        check(top<p*u<=p*top,"strict maximum")
+        for h in (F(t,17) for t in range(17,17*p)):
+            for s in (1,F(1+u,2)):
+                large=fs+[p*top,p*p*top]
+                got=selected(fs,h,s,u)
+                check(got==[f for f in large if s<=f/h<u],"all jets included, right endpoint excluded")
+                phases+=1
+        for w in range(1,4):
+            q=[1]
+            for f in fs*w:
+                z=[0]*(len(q)+f)
+                for i,c in enumerate(q):
+                    z[i]-=p*c
+                    z[i+f]+=c
+                q=z
+            d=len(q)-1
+            check(q[-1]==1 and d==w*sum(fs) and q[0]==(-p)**(w*len(fs)),"monic product")
+            polys+=1
+            for i,c in enumerate(q):
+                check(c%p**((d-i+top-1)//top)==0,"valuation of a coefficient")
+                coeffs+=1
+            # Long division, independently comparing the next remainder with
+            # multiplication of the previous remainder by X followed by one step.
+            prev=None
+            for j in (0,*range(d,d+44)):
+                raw=[0]*j+[1]
+                for t in range(j,d-1,-1):
+                    c=raw[t]
+                    if c:
+                        for k,v in enumerate(q):
+                            raw[t-d+k]-=v*c
+                check(not any(raw[d:]),"monic remainder degree")
+                c=(raw+[0]*d)[:d]
+                if prev is not None:
+                    a=[0]+prev
+                    check(c==[a[k]-q[k]*a[-1] for k in range(d)],"step recurrence")
+                if j>=d:
+                    prev=c
+                for k,b in enumerate(c):
+                    if b:
+                        gap=j-k
+                        check(gap>=0 and b%p**((gap+top-1)//top)==0,"monic remainder valuation")
+                        nonzero+=1
+                        if gap>0 and gap%top==0 and b%p**(1+gap//top):
+                            equalities+=1
+                remainders+=1
+    check(equalities>0,"sharp examples among the nonconstant reductions")
+    print("61 example frequencies at 2 and 5/2, phase ranges, products, coefficients, remainders, nonzero terms, equalities",
+          selected(base,2,1,4),selected(base,F(5,2),1,4),phases,polys,coeffs,remainders,nonzero,equalities)
+
+
+# Section 62. Finite diagonal charts, two-term complexes, and signs of the folded comparison.
+def chart_distance_760():
+    distances=slopes=folds=signs=0
+    for r in range(1,4):
+        for L in product(range(-2,3),repeat=r):
+            for M in product(range(-2,3),repeat=r):
+                meet=[max(a,b) for a,b in zip(L,M)]
+                join=[min(a,b) for a,b in zip(L,M)]
+                d=(sum(meet)-sum(L))+(sum(meet)-sum(M))
+                P=max(max(map(abs,L)),max(map(abs,M)))
+                check(abs(sum(L)-sum(M))<=d==sum(meet)-sum(join)<=2*P*r,"finite lattice distance")
+                distances+=1
+    for p,b in product((2,3,5),range(1,6)):
+        N=p**b
+        for h in range(8):
+            values=[(p**h*x)%N for x in range(N)]
+            ker=values.count(0)
+            coker=N//len(set(values))
+            check(ker==coker==p**min(h,b),"kernel and cokernel orders")
+            for m,n in product(range(4),repeat=2):
+                # One nonzero elementary divisor, plus m,n free summands.
+                check(N**m<=ker*N**m<=p**(b*m+h) and N**n<=coker*N**n<=p**(b*n+h),"uniform slope errors")
+                slopes+=1
+    for i,t in product(range(1,13),range(-9,10)):
+        check((-1)**i*(-t)==(-1)**(i-1)*t,"chain sign for negative differential on local component")
+        signs+=1
+    for n in range(1,7):
+        for charge in product(range(-2,3),repeat=n):
+            # Entries are the logarithmic differences e(M^i)-e(L^i), horizontal degree i.
+            evenH=sum(-x for i,x in enumerate(charge) if (i+1)%2==0)
+            oddH=sum(-x for i,x in enumerate(charge) if (i+1)%2!=0)
+            shift=sum((-1)**i*x for i,x in enumerate(charge))
+            check(evenH-oddH==shift and abs(shift)<=sum(map(abs,charge)),"degree shift and reversed order")
+            J=7
+            K=-5
+            residue=J+shift
+            check(K+evenH-oddH+J-residue==K,"generator translation")
+            folds+=1
+    print("62 chart distances, two-term slopes, differential signs, folded charges",distances,slopes,signs,folds)
+
+
+# Section 63. Finite disk, lift and specialization calculations only.
+def disk_parameters_760():
+    from math import floor
+    gains=inverses=weights=shifts=phases=annulus=charges=0
+    for r,eta,Q in product((F(2,3),F(7,5),F(13,10)),(F(3,5),F(7,8)),(4,7,9)):
+        check(r*eta*Q>1,"positive slope")
+        for D,j in product((F(i,5) for i in range(31)),range(50)):
+            v=floor(r*(D+j*eta*Q))-floor(r*D)-j-1
+            check(v>=j*(r*eta*Q-1)-2,"denominator of weighted inverse series")
+            gains+=1
+    for p,a,Q,w in product((2,3,5),range(1,6),range(1,8),range(1,4)):
+        M=p**a
+        for i in range(14):
+            u=[int(k==i) for k in range(14)]
+            v=u
+            for _ in range(w):
+                v=[(x-p*y)%M for x,y in zip([0]*Q+v,v+[0]*Q)]
+            for _ in range(w):
+                v=[sum(p**j*v[k+(j+1)*Q] for j in range(a) if k+(j+1)*Q<len(v))%M for k in range(len(v)-Q)]
+            check(v==u,"iterated left inverse on basis vectors with output padding")
+            inverses+=1
+    r=F(4,5)
+    eps=F(1,8)
+    for n in range(41):
+        H=32*(n+100)**2
+        P=(n+1)**2
+        for m in range(max(n-2,0),n+3):
+            K=32*(m+100)**2
+            check(K-H<=eps*H/(2*r) and eps*H/(2*r)>P,"weight assumptions")
+            for i in range(1,10):
+                D=(H+i)/r
+                check(floor(r*D)-H>0 and eps*D-P+H-K>0,"weighted disk perturbation")
+                weights+=1
+            check(K<=F(6,5)**2*H and 4*H-P>=max(H+1,K) and eps*H>P,"tail stays above the threshold")
+    for M in (5,7,9,11):
+        for A in range(1,M):
+            if gcd(A,M)!=1:
+                continue
+            for x,y,z in product(range(M),repeat=3):
+                # Solve X_i=Y_i+A X_{i-1} on i=-1,0,1 with X_0=0.
+                v=-y*pow(A,-1,M)%M
+                u=(v-x)*pow(A,-1,M)%M
+                check([(b-A*a)%M for a,b in ((u,v),(v,0),(0,z))]==[x,y,z],"two-sided section")
+                shifts+=1
+    l=100
+    for i,j,delay in product(range(l),range(l),(10,11,41,149)):
+        d=delay+i-j
+        if d%l:
+            continue
+        a=d//l
+        check(a>=0 and (a>0 or 10*i<=10*j-97),"nonnegative winding and triangular constant term")
+        phases+=1
+    for M in (3,9,5,7,8):
+        for s in range(1,M):
+            if gcd(s,M)!=1:
+                continue
+            images=set()
+            for h in product(range(M),repeat=3):
+                v=tuple((x-s*y)%M for x,y in zip((0,)+h,h+(0,)))
+                I=[i for i,x in enumerate(h) if x]
+                J=[j for j,y in enumerate(v) if y]
+                if I:
+                    check(min(J)==min(I) and max(J)==max(I)+1,"Laurent endpoint exponents")
+                check(sum(x*pow(s,k-1,M) for k,x in enumerate(v))%M==0,"evaluation at a unit")
+                images.add(v)
+                annulus+=1
+            check(len(images)==M**3 and M**4//len(images)==M,"injectivity and quotient order")
+    for p,a in product((3,5,7,11),range(9)):
+        check(all(gcd(s,p)==1 for s in (1,2)) and [s-1 for s in (1,2)]==[0,1],"unit parameters")
+        phi=1-p**a
+        v=1-phi
+        e=0
+        while v%p==0:
+            v//=p
+            e+=1
+        check(e==a and e-a==0,"integral cokernel and change of orientation in log p units")
+        charges+=1
+    print("63 disk gains, iterated inverse basis tests, weights, orbit sections, windings, Laurent products, signs",gains,inverses,weights,shifts,phases,annulus,charges)
+
+
+# Section 64. Connecting classes, jets, ordinary generators and saturated local quotients.
+def connecting_760():
+    lifts=jets=products=orientation=sums=contrasts=0
+    for x,y,u,v,n in product(range(-2,3),repeat=5):
+        # Arrow to the puncture coordinate of (64.1); two-term complexes with
+        # component differential n. The change of lift is a fiber boundary.
+        d=lambda a,b:(n*a,n*b,a-b)
+        z=tuple(B-A for A,B in zip(d(x,y),d(x+u,y+v)))
+        check(z==d(u,v) and z[0]-z[1]==n*z[2],"connecting cycle and coboundary")
+        check(d(0,y)[2]==-y,"negative restriction on a pure filling")
+        lifts+=1
+    for p,f,w in product((2,3,5,7),(1,2,3,4,5),range(1,6)):
+        # Jet ring Q[X]/((X^f-p)^w) represented over Q[t]/t^w with X^f=p+t.
+        def mul_x(poly):
+            q={}
+            for (i,j),a in poly.items():
+                if i+1<f:
+                    q[i+1,j]=q.get((i+1,j),0)+a
+                else:
+                    q[0,j]=q.get((0,j),0)+p*a
+                    if j+1<w:q[0,j+1]=q.get((0,j+1),0)+a
+            return {k:v for k,v in q.items() if v}
+        for i,j in product(range(f),range(w)):
+            r={(f-1,j+a):F((-1)**a,p**(a+1)) for a in range(w-j)}
+            for _ in range(i):r=mul_x(r)
+            check(mul_x(r)=={(i,j):1},"division by X on every jet basis element")
+            jets+=1
+    for a,n,m,k in product(range(1,8),range(5),range(5),range(-2,3)):
+        p=3
+        # Integral lattice inclusion (p^n,p^m); direct enumeration with ample precision.
+        N=p**a
+        factors=[N//len({p**b*i%N for i in range(N)}) for b in (n,m)]
+        check(prod(factors)==p**(min(a,n)+min(a,m)),"finite lattice image")
+        products+=1
+        eZ,gR=k,m
+        mark=-eZ-n
+        answer=mark+(-gR)-(-eZ)+gR
+        check(answer==-n,"translation (64.2) after cancellation, log p units")
+        orientation+=1
+    # Two cone contributions and the away-from-p correction, in units of log p.
+    for mp,ep,h0,h1,h2,h3,h4 in product(range(4),repeat=7):
+        away=h1+h2
+        beta=mp+ep-away
+        length_coker=h0+away
+        high=h3-h4
+        common=13
+        k=common-high
+        sel=common+length_coker
+        check(k-sel==-length_coker-high,"integral change of condition")
+        g=beta-mp+sel-k
+        check(g==ep+h0+high,"all non-p terms cancel in (64.3)")
+        contrasts+=int(g!=(mp+ep+away)-mp+sel-k)
+        sums+=1
+    check(contrasts==15360,"detect reversed away-from-p sign")
+    print("64 fiber lifts, jet inverses, lattice images, translations, saturated sums, detected sign reversals",lifts,jets,products,orientation,sums,contrasts)
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[2]
     for file, expected in (
         ("original/0760/build/main.tex", "48befb921e0e809fb6eb6ee05bafb896bf20847ce1a5fceab903a799ed10f9b3"),
-        ("translated/0760/main.tex", "3c52c4c2e1a4bba5e62dcdcb21b52e0b5515e28407c931fb2a681488455dc4f0"),
+        ("translated/0760/main.tex", "588e03c7add8c0d26ea8a35cda8cf3f252860a38151e7e15c04c9ad75e486393"),
     ):
         check(sha256((root/file).read_bytes()).hexdigest()==expected,file)
     introduction_760()
@@ -2479,3 +3082,13 @@ if __name__ == "__main__":
     high_slabs_760()
     residue_maps_760()
     compact_columns_760()
+    measurable_relations_760()
+    chamber_grids_760()
+    local_transport_760()
+    compact_depths_760()
+    series_windows_760()
+    integral_residue_760()
+    frequency_annihilator_760()
+    chart_distance_760()
+    disk_parameters_760()
+    connecting_760()
