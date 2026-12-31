@@ -133,5 +133,13 @@ PREDICATES = {
     "\\text{ finite}": "\\text{ 有限}",
     "\\text{target mask}": "\\text{目标掩模}",
     "\\text{source center}": "\\text{源中心}",
-    "\\text{target center}": "\\text{目标中心}"
+    "\\text{target center}": "\\text{目标中心}",
+    "\\text{hence}": "\\text{因此}",
+    "{inactive coordinate}": "{不活跃坐标}",
+    "\\text{on primary factors}": "\\text{（主因子）}",
+    "\\text{on dual factors}": "\\text{（对偶因子）}",
+    "\\text{for both signs}": "\\text{对两种符号均成立}",
+    "{\\rm target}": "{\\text{目标}}",
+    "{\\rm source}": "{\\text{源}}",
+    "{\\rm intermediate}": "{\\text{中间}}"
 }

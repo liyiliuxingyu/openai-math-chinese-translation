@@ -3288,11 +3288,164 @@ def mobile_cuts_760():
           contrasts,graphs,projections,products)
 
 
+# Section 69. Matched pairs, anchor masses, normalized starts and aligned cutoffs.
+def local_scalar_760():
+    from math import comb
+
+    def power_ceiling(p, x):
+        v = F(1)
+        while v < x:
+            v *= p
+        while v >= p*x:
+            v /= p
+        return v
+
+    pairs = squares = grids = starts = windows = alignments = 0
+    for alpha, beta in ((F(1,4), F(3,4)), (F(1), F(1)), (F(2,3), F(5,2)), (F(3), F(4))):
+        slopes = [alpha+(beta-alpha)*j/6 for j in range(7)]
+        for a, b in product(range(-7,8), repeat=2):
+            matched = b >= (beta if a >= 0 else alpha)*a
+            check(matched == all(b >= t*a for t in slopes) ==
+                  all(-a >= -b/t for t in slopes), 'slope reflection')
+            pairs += 1
+            if not matched:
+                continue
+            for t, u, v in product(slopes, range(3), range(4)):
+                for cut in (0, u, v, u+v):
+                    check(b-cut >= t*(a-cut/alpha), 'matched anchor square')
+                squares += 1
+    for n in range(1,6):
+        for weights in product((0, F(1,2), 1, 3), repeat=n-1):
+            for w, eps in product(range(1,10), (F(1,6), F(1,11))):
+                mass = max(w-sum(weights),0)+n*eps+sum(m-eps for m in weights)
+                check(mass >= w+eps, 'mass of disjoint initial and test cells')
+                grids += 1
+    for p in (2,3,5,7):
+        scales = [F(1,p)+F(j*(p-1),9*p) for j in range(1,9)]
+        for q, qy in permutations(scales,2):
+            k = 0 if q < qy else -1
+            r = qy*p**(-k)/q
+            check(1 < r < p and q*r == qy*p**(-k), 'seam delay')
+            for d, v in product((-2, 0, F(1,3)), (F(1,5), F(2), F(-1,4))):
+                for scale in (q,q*r):
+                    check((scale*d+scale*v)/scale == d+v, 'normalized shift')
+                    starts += 1
+        for lam in {F(a,b) for a,b in product(range(1,17),repeat=2)}:
+            h = power_ceiling(p,lam)
+            if h == lam:
+                continue
+            i = p
+            while True:
+                j = int(i*(h/lam-1))+1
+                if j < (p-1)*i:
+                    break
+                i *= p
+            R = i*h
+            check(lam*max(i,j) < R < lam*(i+j) and comb(i+j,i)%p != 0,
+                  'no-carry witness and strict separation')
+            if p == 2 and lam == F(3,2):
+                check((i,j,R) == (2,1,4), 'binary example')
+            windows += 1
+        for s, theta, c, delta in product(scales, (F(1,3), F(1), F(9,4)),
+                                           (F(1,9), F(1,2), F(1), F(5)),
+                                           (F(1,p), F(2,3), F(1), F(7,6), F(p))):
+            sp, cp = theta*s, theta*c*delta
+            x, y = power_ceiling(p,c/s), power_ceiling(p,cp/sp)
+            check((cp < theta*c or y >= x) and (cp > theta*c or y <= x),
+                  'opposite orders for primary and dual letters')
+            alignments += 1
+    print('69: slope pairs, anchor squares, grid masses, normalized starts, '
+          'no-carry witnesses, aligned cutoffs', pairs, squares, grids, starts, windows, alignments)
+
+
+# Section 70. Projection strip, digit interpolation, paths, scaled ranks and placement errors.
+def cube_motion_760():
+    I, K, N = (F(3,5),F(9,10)), (F(1,10),F(1,5)), (F(27,100),F(2,5))
+    alpha = (I[0]-N[1])/(I[0]-K[0])
+    beta = (I[1]-N[0])/(I[1]-K[1])
+    check((alpha,beta) == (F(2,5),F(9,10)), 'endpoints in projection figure')
+    for j in range(10001):
+        t = F(j,10000)
+        lo,hi = [(1-t)*i+t*k for i,k in zip(I,K)]
+        check((max(lo,N[0]) <= min(hi,N[1])) == (alpha <= t <= beta), 'projected strip')
+    splits = digits = branches = ranks = moves = 0
+    for s,e,f in product(range(3,10),range(1,8),range(1,8)):
+        gamma = 1-F(1,s-1)
+        vx,vy = [(1-gamma*w/(e+f))/s for w in (f,e)]
+        check(0 < vx < F(1,s) and 0 < vy < F(1,s)
+              and (s-1)*(vx+vy) == 1, 'complementary depths')
+        check(1-s*vx == gamma*f/(e+f) and 1-s*vy == gamma*e/(e+f),
+              'slopes on exchanged inputs')
+        if s==3 and e==f:
+            check(vx==vy==F(1,4), 'four summands')
+        splits += 1
+    for base,B in ((2,1),(2,3),(2,4),(3,2),(3,3),(4,2),(5,2)):
+        L = base**B
+        gamma = 1-F(1,L*(L-1).bit_length())
+        for j in range(B):
+            # Evaluate the Newton interpolant at every packed label.
+            diff = [x//base**j % base for x in range(L)]
+            coeff = []
+            while diff:
+                coeff.append(diff[0])
+                diff = [b-a for a,b in zip(diff,diff[1:])]
+            for x in range(L):
+                z = F(0)
+                for q in reversed(range(L)):
+                    z = coeff[q]+z*F(x-q,q+1)
+                check(z == x//base**j % base, 'digit polynomial')
+                digits += 1
+        for power in range(1,L):
+            stack = [(power,0,F(1))]
+            while stack:
+                q,depth,bound = stack.pop()
+                if q == 1:
+                    check(depth <= (power-1).bit_length() and
+                          bound == gamma**depth/power and bound >= F(1,L), 'branch bound')
+                    branches += 1
+                else:
+                    for r in (q//2,q-q//2):
+                        stack.append((r,depth+1,bound*gamma*r/q))
+    # Compare separate tensor coordinates with the formula using their signed means.
+    for d in (2,3):
+        for ws in product(((0,1),(2,0,-1),(-1,1)),repeat=d):
+            for lam in (F(1),F(1,3),F(3,7)):
+                h = tuple(range(3,3+d))
+                c = tuple(F(i+1,d+1) for i in range(d))
+                f = prod(len(w) for w in ws)
+                direct = sum(prod(lam*(h[i]+c[i]*w[i])/2 for i in range(d))
+                             for w in product(*ws))
+                by_axis = f*prod((h[i]+c[i]*F(sum(ws[i]),len(ws[i])))/2 for i in range(d))
+                check(direct == lam**d*by_axis, 'scaled tensor rank')
+                ranks += 1
+    for n,t,lam,rel in product((4,7,15,30), (F(1,4),F(2,3),F(1)),
+                               (F(1,3),F(1,2)), (-3,0,2)):
+        left, right, z = F(1,4), F(1,4)+lam, F(1,2)
+        for dm,dp in product((-1,0,1),repeat=2):
+            err = t*lam/n
+            yl = t*left+(1-t)*z+dm*err
+            yr = t*right+(1-t)*z+dp*err
+            lp = yr-yl
+            check(0 <= yl < yr <= 1 and abs(lp-t*lam) <= 2*err, 'endpoint errors')
+            check(t*lam*(1-F(3,n)) <= lp <= t*lam*(1+F(3,n)), 'both cutoff signs')
+            for a,b in ((1,0),(0,1),(2,3)):
+                inc = -left*a-(1-right)*b+lam*rel
+                out = -yl*a-(1-yr)*b+lp*rel
+                center = -z*a-(1-z)*b
+                delta = t*inc+(1-t)*center-out
+                check(delta == err*(dm*a-dp*b)+(t*lam-lp)*rel, 'placement signs')
+                envelope = a+b+2*abs(rel)
+                check(t*(inc-lam*envelope/n)+(1-t)*center <= out, 'source restriction')
+                moves += 1
+    print('70: strip points, depth pairs, interpolated digits, branches, scaled ranks, '
+          'placement checks', 10001,splits,digits,branches,ranks,moves)
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[2]
     for file, expected in (
         ("original/0760/build/main.tex", "48befb921e0e809fb6eb6ee05bafb896bf20847ce1a5fceab903a799ed10f9b3"),
-        ("translated/0760/main.tex", "0d4ac751672b9d760acbcdcbf7ca673095f64fc82db7eb0d03a5ee178e9662ee"),
+        ("translated/0760/main.tex", "9ef20645e062ec575b4ec00218134f23547883a776c34c780791a950530301ab"),
     ):
         check(sha256((root/file).read_bytes()).hexdigest()==expected,file)
     introduction_760()
@@ -3341,3 +3494,5 @@ if __name__ == "__main__":
     short_star_models_760()
     fiber_homotopy_760()
     mobile_cuts_760()
+    local_scalar_760()
+    cube_motion_760()
