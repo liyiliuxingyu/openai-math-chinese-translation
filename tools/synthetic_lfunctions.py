@@ -57,5 +57,12 @@ PREDICATES = {
     "\\text{for every eligible pair}": "\\text{对每个符合条件的点对}",
     "\\text{in a common patch}": "\\text{在同一块内}",
     "\\text{ has negligible image length modulo }m,": "\\text{ 模 }m\\text{ 的像长可忽略，}",
-    "\\text{in the class}": "\\text{属于该类}"
+    "\\text{in the class}": "\\text{属于该类}",
+    "Probe pivot": "探针主元",
+    "Target pivot": "目标主元",
+    "Quantity bounded": "所估计的量",
+    "Point count & Cohomology length": "点数 & 上同调长度",
+    "Output rank through depth $O(R)$": "深度不超过 $O(R)$ 的输出秩",
+    "Cost per unit of rank": "每单位秩的代价",
+    "\\text{if } x+\\phi(t)\\in D_R .": "\\text{当 }x+\\phi(t)\\in D_R\\text{ 时。}"
 }

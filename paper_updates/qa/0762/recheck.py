@@ -2,7 +2,7 @@
 from fractions import Fraction as F
 from hashlib import sha256
 from itertools import combinations, permutations, product
-from math import ceil, comb, factorial, floor, gcd, isclose, isqrt, log, prod
+from math import acos, ceil, comb, exp, factorial, floor, gcd, inf, isclose, isqrt, log, pi, prod, sqrt
 from pathlib import Path
 
 
@@ -1544,11 +1544,201 @@ def volumes_762():
     print(f"32-33 volume blocks={blocks}, circle sets={circles}, local exponents={local}, signed monomials={signs}")
 
 
+# Sections 34-36. Span, translated Taylor coefficients and depth thresholds.
+def translated_charts_762():
+    def det(a,b):
+        return a[0]*b[1]-a[1]*b[0]
+    lines=[(0,1)]+[(1,k) for k in range(-4,5)]
+    spans=coeffs=tails=depths=0
+    for a,b,c in product(lines,repeat=3):
+        if not det(a,b) or not det(a,c) or not det(b,c):
+            continue
+        # Intersections with c vanish, but projection to R^2/c still spans.
+        x,y=F(det(c,b),det(a,b)),F(det(a,c),det(a,b))
+        check(tuple(x*i+y*j for i,j in zip(a,b))==c,"span before intersection")
+        check(det(c,a)*det(c,b)!=0 and x*det(c,a)+y*det(c,b)==0,"quotient")
+        spans+=1
+    for x,s,d,k in product((F(-5,3),F(0),F(1,4),F(2)),(F(-1),F(0),F(3,2)),range(9),range(7)):
+        lhs=sum(comb(n,k)*x**(n-k)*(-s)**n/factorial(n) for n in range(k,d+k+1))
+        q=sum((-s*x)**j/factorial(j) for j in range(d+1))
+        check(lhs==(-s)**k*q/factorial(k),"Taylor translation")
+        coeffs+=1
+    # Enclose e by a factorial sum and its geometric remainder bound.
+    lo=sum(F(1,factorial(j)) for j in range(14))
+    hi=lo+F(15,14*factorial(14))
+    for T,X,N in product((1,2,7),(F(0),F(1,3),F(1),F(5,2)),(1,2,3,8)):
+        d=ceil(2*lo*T*X+2*(N+1))
+        check(d==ceil(2*hi*T*X+2*(N+1)),"degree")
+        j=d+1
+        term=(T*X)**j/factorial(j)
+        ratio=T*X/(j+1)
+        check(term<=F(1,2**j) and ratio<=F(1,2),"first omitted term")
+        check(term/(1-ratio)<=F(1,2**d) and hi**N<=2**d,"tail and precision")
+        tails+=1
+    for u,h,K,r in product((F(1,2),F(2,3),F(4,5)),range(5),(1,3,5),(2,3,7)):
+        # u=exp(-a), choose delta strictly inside the allowable interval.
+        delta=(1-u)/(K*r)
+        D=ceil((1+(1+u)*h+K)/(1-u-K*delta))
+        for t in (D-1,D,D+1,2*D):
+            check(((1-u)*t-1-(1+u)*h>=K*(delta*t+1))==(t>=D),"depth threshold")
+            depths+=1
+    print(f"34-36 distinct line triples={spans}, Taylor identities={coeffs}, tails={tails}, depth tests={depths}")
+
+
+# Sections 37-38. Translated charts, truncated depth estimates and Jensen disks.
+def disk_estimates_762():
+    import cmath
+    def phi(t):
+        return t-1+cmath.sqrt(1+t)-sqrt(2)
+    chart=strip=clip=disks=tuples=0
+    for a,b,u,v in product((-18,-3.5,0,2,2.25,10),(-7.5,-1,0,0.5,20.25),(0.01,1,3.25,20),(-40,-2,0,3,100)):
+        x=complex(a,b)
+        h=complex(-max(0,ceil(2-a)),round(b))
+        t=complex(u,v)
+        d=(x-h).real
+        r=0.5+d/abs(cmath.sqrt(1+t)+cmath.sqrt(1+t+d))
+        check(d>=2 and abs(x+phi(t)-h-phi(t+d))<=r+1e-11,"chart discrepancy")
+        check(r<0.5+d/2<(t+d).real-0.5,"strict chart inclusion")
+        chart+=1
+    for H,w,z in product((1,2,9,16,64,10000),(0,0.125,1,35),(-1,-0.75,0,0.5,1)):
+        b=10*(1+sqrt(H))+w
+        t=complex(b,z*H)
+        check(abs(phi(t)-t)<=3+sqrt(1+b+H)<b-0.5,"half strip")
+        strip+=1
+    for d,h,M in product(range(41),range(81),(1,2,5,14,41,80,100)):
+        change=min(d,M)-min(h,M)
+        if h<2*d:
+            check(change<=d,"forward loss")
+        else:
+            check(change<=0 and (h>M or 2*change<=-h),"forward gain")
+        if 1+d+h<=M:
+            check(change==d-h,"unclipped")
+        clip+=1
+    for s,m in product((1,2),range(30)):
+        count=sum(1 for _ in product(range(m+1),repeat=s))
+        check(count==(m+1)**s and count*(m+1)==(m+1)**(s+1),"rank times cost")
+        tuples+=1
+    for R,Y,B,y in product((32,64.125,101,500.25),(-7.5,-1,0,12.25),(10,13,44),(-1,0,1)):
+        x=complex(-ceil(4*R),round(Y))
+        check(abs(x+phi(4*R)-1j*Y)+R<3*R/2<4*R-0.5,"large disk")
+        check(abs(4*R-complex(B*R,y))+3*R/2<=(B-2)*R,"Jensen subdisk")
+        check(F(B-1,B-2)>1 and B*R-(B-1)*R==R,"positive kernel and center")
+        disks+=1
+    print(f"37-38 chart samples={chart}, strips={strip}, clipped depths={clip}, ranks={tuples}, Jensen disks={disks}")
+
+
+# Sections 39-40. Product zeros, chord counts, repeated samples and tents.
+def zeros_and_chords_762():
+    import cmath
+    from statistics import median
+    roots=[]
+    for m,n,s in product(range(5,27),range(-1,2),(-1,1)):
+        theta=acos(exp(-m/2)/2)
+        z=complex(-m/2,2*pi*n+s*theta)
+        u=cmath.exp(-z)
+        check(abs(1+exp(-m)*(u*u-u))<1e-13 and abs(2*u-1)>1,"simple zero")
+        roots.append((z,m,n,s))
+    inside=[(z,m,n,s) for z,m,n,s in roots if abs(z)<=10]
+    ends=[max(m for z,m,n,s in inside if (n,s)==r) for r in ((1,1),(1,-1),(0,1))]
+    check(len(roots)==132 and len(inside)==72 and ends==[12,17,19],"Figure 6")
+    check(all(abs(z-30)>10 for z,m,n,s in roots),"moving disk")
+    chord=tests=spikes=0
+    for lo,d,shift in product(range(-6,7),range(0,28),range(-8,9)):
+        a,b=F(lo,5),F(lo,5)+F(d,4)
+        y=F(shift,8)
+        hits=sum(a<=y+n<=b for n in range(-4,12))
+        check(abs(hits-(b-a))<=1,"closed chord error")
+        check(sum(a<y+n<=a+1 for n in range(-4,5))==1,"half-open period")
+        chord+=1
+    for b in (5,7,9):
+        for multiplicity in range(5):
+            for flags in product((0,1),repeat=b):
+                if all(flags):
+                    continue
+                w=[2*multiplicity+2*(i+1)*f for i,f in enumerate(flags)]
+                check(min(w)==2*multiplicity,"minimum with a clean sample")
+                if 2*sum(flags)<b:
+                    noisy=[(-1000 if i%2 else 1000) if f else x+F((i%3)-1,2)
+                           for i,(x,f) in enumerate(zip(w,flags))]
+                    check(round(median(noisy)/2)==multiplicity,"strict majority")
+                    spikes+=1
+                tests+=1
+    def tent(t):
+        return max(F(0),min(1+3*t,1-2*t))
+    samples=[F(i,20) for i in range(-9,15)]
+    for x,y in product(samples,repeat=2):
+        check(abs(tent(x)-tent(y))<=3*abs(x-y),"tent slope bound")
+        check((tent(x)>=F(1,2))==(-F(1,6)<=x<=F(1,4)),"tall interval")
+    print(f"39-40 dots={len(roots)}, left={len(inside)}, right=0, last indices={ends}, chords={chord}, minima={tests}, medians={spikes}, tent pairs={len(samples)**2}")
+
+
+# Sections 41-43 and Part VIII opening. Canonical factors, phase, moments, twists.
+def central_and_phase_762():
+    import cmath
+    factors=kernels=moments=0
+    for lam,j,k in product((-4,-2,-1,F(1,3),F(1,2)),range(-9,10),range(10)):
+        z=F(j,7)
+        if z==lam:
+            continue
+        b=1/(z-lam)+sum(z**(s-1)/F(lam)**s for s in range(1,k+1))
+        check(b==(z/lam)**k/(z-lam),"logarithmic derivative of E_k")
+        check(abs(1/lam**2+1/(1j*float(lam))**2)<1e-13,"paired zeros")
+        factors+=1
+    for H,lam in product(range(3,25),[F(i,4) for i in range(-23,3) if i]):
+        m=H//3
+        w=H/(H-lam)
+        dlog=1/(w-1)+sum(w**j for j in range(m))
+        check(dlog*H/(H-lam)**2==w**(m+1)/lam,"kernel derivative")
+        kernels+=1
+    for b,turns in product(range(-6,7),range(-3,4)):
+        check(abs(cmath.exp(1j*pi*b*(1+2*turns))-(-1)**b)<5e-14,"signed orders")
+    for a,turns in product([F(1,j) for j in range(3,12)],range(-4,5)):
+        u=sqrt(a)
+        # Continue the square root by the principal root of each small ratio.
+        n=128
+        delta=pi*(1+2*turns)/n
+        for j in range(n):
+            u*=cmath.sqrt(cmath.exp(1j*(j+1)*delta)/cmath.exp(1j*j*delta))
+        check(abs(u-1j*sqrt(a)*(-1)**turns)<1e-13,"upper bypass and extra turns")
+    for h,t,m in [(1,2,3),(2,2,inf),(-1,1,3),(-2,1,inf),(F(1,2),1,1),(0,inf,inf)]:
+        orders=[(i+1,h*b) for i,b in enumerate((F(1),F(-1),F(1,2)))]
+        check(min((r for r,s in orders if s<0 or s.denominator!=1),default=inf)==t,
+              "power series radius")
+        check(min((r for r,s in orders if s.denominator!=1),default=inf)==m,
+              "single-valued meromorphic radius")
+    for a in (F(1),F(2),F(7,2)):
+        poles=[(0,2),(-1,-2),(-2,3),(-3,-1)]
+        # (1-qw)d[-log(1-qw)]/dw=q. Generate coefficients recursively.
+        coeff=[b*a/(a-l) for l,b in poles]
+        for n in range(1,25):
+            if n>2:
+                total=sum(coeff)
+                check(total==sum(b*(a/(a-l))**n for l,b in poles),"pole moments")
+                check(abs(total-2)<=6*(a/(a+1))**n,"tail after the central term")
+                moments+=1
+            coeff=[x*a/(a-l) for x,(l,b) in zip(coeff,poles)]
+    counts=[1+sum((y*y+y-x**3-x**2+2*x-c)%2==0
+                  for x,y in product(range(2),repeat=2)) for c in (0,1)]
+    check(all((x*x-x-1)%2 for x in (0,1)),"irreducible mod 2")
+    traces=[3-c for c in counts]
+    check(counts==[5,1] and traces==[-2,2] and [-F(t,2) for t in traces]==[1,-1],
+          "389A1 and its nonsplit twist over F2, weights in units of log 2")
+    minors=0
+    for q in (F(2),F(3,4),F(5,3)):
+        shifts=(-2,0,3)
+        a=[[q**(u-v) for v in shifts] for u in shifts]
+        for i,j,r,s in product(range(3),repeat=4):
+            if i<j and r<s:
+                check(a[i][r]*a[j][s]==a[i][s]*a[j][r],"one pole has rank one")
+                minors+=1
+    print(f"41-43, VIII opening factors={factors}, kernels={kernels}, signed orders=91, square roots=81, radius pairs=6, moments={moments}, points={counts}, traces={traces}, minors={minors}")
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[2]
     for file, expected in (
         ("original/0762/build/main.tex", "b16e68addb25aa6f264e064f3fcb8b9ae0110fb1ffc1ad444e615012be8e8d88"),
-        ("translated/0762/main.tex", "e0b47878e43b59d794dae3ccb5a943e2361a9a75a43211bacf2fb1c0561cb023"),
+        ("translated/0762/main.tex", "fada3d07166ab4b5fe7c3001c5b0ea329e01764424364c876de5349582a21fbe"),
     ):
         check(sha256((root/file).read_bytes()).hexdigest()==expected,file)
     opening_762()
@@ -1581,3 +1771,7 @@ if __name__ == "__main__":
     bridge_masks_762()
     corrections_762()
     volumes_762()
+    translated_charts_762()
+    disk_estimates_762()
+    zeros_and_chords_762()
+    central_and_phase_762()
