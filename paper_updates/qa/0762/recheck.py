@@ -2103,11 +2103,258 @@ def central_samples_762():
     print(f"49 Taylor filters=144, rotated triples={rotations}, congruence projections={projections}, Sidon gaps={diffs}, Gauss moduli={gauss}, shifted mesh checks={mesh}")
 
 
+# Section 50. Exact polynomial fit, pole remainder, disk scales and Fourier recovery.
+def finite_euler_762():
+    from cmath import exp
+
+    def multiply(a,b):
+        c=[F(0)]*(len(a)+len(b)-1)
+        for j,x in enumerate(a):
+            for k,y in enumerate(b):
+                c[j+k]+=x*y
+        return c
+
+    def value(a,w):
+        return sum(x*w**k for k,x in enumerate(a))
+
+    def solve(M,u):
+        n=len(u)
+        m=[r+[v] for r,v in zip(M,u)]
+        for j in range(n):
+            i=next(k for k in range(j,n) if m[k][j])
+            m[j],m[i]=m[i],m[j]
+            m[j]=[x/m[j][j] for x in m[j]]
+            for k in range(n):
+                if j!=k:
+                    m[k]=[x-y*m[k][j] for x,y in zip(m[k],m[j])]
+        return [row[-1] for row in m]
+
+    fits=probes=0
+    # Include |alpha|=1 and the central pole -1/16.
+    for h in range(5):
+        poles=[-F(1,16),F(1,4),-F(2,3),F(1)][:h]
+        residues=[F(2),-F(3,7),F(5,4),-F(1,3)][:h]
+        q=[F(1)]
+        for a in poles:
+            q=multiply(q,[1,-1/a])
+        for n in (7,10,15):
+            coeff=[F(7),-F(2),F(3)]+[F(0)]*(3*n-2)
+            for k in range(len(coeff)):
+                coeff[k]-=sum(b/a**(k+1) for a,b in zip(poles,residues))
+            for i,j in product(range(h),repeat=2):
+                x=sum(-b*a**(-n-1)*a**(-i)*a**(-j) for a,b in zip(poles,residues))
+                check(coeff[n+i+j]==x,"Vandermonde block")
+            M=[[coeff[n+i-j] for j in range(h)] for i in range(h)]
+            rhs=[-coeff[n+i+1] for i in range(h)]
+            found=[F(1)]+solve(M,rhs)
+            check(found==q,"normalized denominator")
+            numerator=multiply(found,coeff)
+            check(not any(numerator[n+1:3*n+1]),"truncation")
+            for w in (F(0),F(1,8),-F(1,3),F(5,3)):
+                exact=7-2*w+3*w*w+sum(b/(w-a) for a,b in zip(poles,residues))
+                check(value(numerator[:n+1],w)/value(found,w)==exact,"rational fit")
+            fits+=1
+            # Perturb the denominator so the remainder need not vanish.
+            trial=q+[F(1,2**n)]
+            for a,b in zip(poles,residues):
+                local=multiply(trial,[-b/a**(j+1) for j in range(n+1)])
+                for w in (-F(1,3),F(1,10),F(3,2)):
+                    exact=b*value(trial,w)/(w-a)
+                    rem=b*value(trial,a)/(w-a)*(w/a)**(n+1)
+                    check(exact-value(local[:n+1],w)==rem,"pole remainder across radius")
+                    probes+=1
+    scales=0
+    for a,j in product((100,300,800),range(8)):
+        H=2**j*a
+        for i in range(j+1):
+            s=2**i*a
+            for k in range(12):
+                z=s+s*exp(2j*pi*k/12)/2
+                check(z.real>=a/2-1e-12 and abs((z-H)/(16*H))<=1/4,"figure 9")
+                scales+=1
+        for logb in (1,7,15,100,321):
+            N=H//100*logb
+            n=N//200
+            check(18*N-H//2*logb<=-32*N and 15*n+32*n<N/2,"bit exponents")
+    dft=0
+    for N in (8,15,32,51):
+        rho=0.6
+        samples=[1/(1-rho*exp(2j*pi*k/N)) for k in range(N)]
+        for m in range(N):
+            a=sum(y*exp(-2j*pi*k*m/N) for k,y in enumerate(samples))/N
+            check(abs(a-rho**m/(1-rho**N))<5e-14,"Fourier alias")
+            dft+=1
+    print(f"50 rational fits={fits}, exact remainders={probes}, circle points={scales}, scale bounds=120, Fourier coefficients={dft}")
+
+
+# Section 50.1. Local invariants and examples of equality in the density bound.
+def one_count_762():
+    smith=0
+    for ell in (2,3,5,7):
+        for k in (1,2,3):
+            for e in range(k):
+                # List the solutions mod ell^(2k), then reduce, not conversely.
+                image={x%ell**k for x in range(ell**(2*k)) if x*ell**e%ell**(2*k)==0}
+                check(image=={0},"bounded elementary divisor")
+                smith+=1
+            check({x%ell**k for x in range(ell**(2*k))}==set(range(ell**k)),"free coordinate")
+    split=inert=0
+    for l in range(5,101,2):
+        if any(l%p==0 for p in range(2,l)):
+            continue
+        points=1+sum((y*y-x**3+x)%l==0 for x,y in product(range(l),repeat=2))
+        trace=l+1-points
+        if l%4==3:
+            check(trace==0,"inert point count")
+            inert+=1
+        else:
+            # Sum x^m(x^2-1)^m over the field, with m=(l-1)/2.
+            coeff=(-1)**((l-1)//4)*comb((l-1)//2,(l-1)//4)
+            check(trace%l==coeff%l!=0,"split point count")
+            split+=1
+    def mul(u,v):
+        i,j=u
+        k,h=v
+        return ((i+(-1)**j*k)%4,(j+h)%2)
+    elements=list(product(range(4),range(2)))
+    central={u for u in elements if all(mul(u,v)==mul(v,u) for v in elements)}
+    check(central=={(0,0),(2,0)},"dihedral center")
+    for u in elements:
+        check(any(mul(v,u)==mul(mul((2,0),u),v) for v in elements)==(u not in central),"opposite conjugates")
+    cases=0
+    for m in range(5):
+        g=2**m
+        hits=0
+        for factors in product(elements,repeat=m):
+            for cm,psi in product((-1,1),repeat=2):
+                hits+=cm==1 and psi==-1 and all(x in central for x in factors)
+                cases+=1
+        check(F(hits,4*8**m)==F(1,4*g*g),"component ratio")
+        check(F(hits,8*8**m)==F(1,8*g*g),"alternating records")
+    print(f"50.1 Smith reductions={smith}, split primes={split}, inert primes={inert}, dihedral elements={len(elements)}, component tests={cases}")
+
+
+# Sections 50.2-3. Dimension gaps, rational means, finite majority counts.
+def count_lists_762():
+    def partitions(n,top):
+        if not n:
+            yield ()
+            return
+        for i in range(min(n,top),0,-1):
+            for tail in partitions(n-i,i):
+                yield (i,)+tail
+    n_parts=0
+    for g in range(1,9):
+        for sizes in partitions(4*g,2*g):
+            if sizes!=(2*g,2*g):
+                check(sum(x*x for x in sizes)<=8*g*g-4*g+2,"matrix sizes")
+            n_parts+=1
+        for sizes in partitions(2*g,2*g-1):
+            check(4*g*g-sum(x*x for x in sizes)>=2*(2*g-1),"proper centralizer")
+    for g in range(1,257):
+        check(2*g*g*(8*g*g-4*g+2)<(4*g*g-g+1)**2,"mixed inner product")
+        if g&(g-1):
+            check((8*g*g-2*g+1)*F(16*g+1,32*g**3)<4,"pair distance")
+            check(F(9,8*g*g)>=F(2,8*g*g-2*g+1)>F(1,4*g*g),"density gap")
+        if g>=9 and ((g-1)&(g-2))==0:
+            q=(g-1)//4
+            check(F(q-1,q*q)+F(1,q**3)>1-F((g-1)**2,g*g),"elliptic summand")
+    from cmath import exp
+    from math import pi
+    for d in range(2,161):
+        roots=[exp(2j*pi*k/d) for k in range(d) if gcd(k,d)==1]
+        m=sum(roots)/len(roots)
+        check(abs(m.imag)<1e-13 and m.real<=0.5+1e-14,"primitive root mean")
+
+    rows=[]
+    for q,poly in ((2,3),(4,7),(8,11)):
+        # Polynomial basis over F2, with x+1, x^2+x+1 or x^3+x+1.
+        def mul(a,b):
+            r=0
+            while b:
+                if b&1:
+                    r^=a
+                b>>=1
+                a<<=1
+                if a>=q:
+                    a^=poly
+            return r
+        def chi(t):
+            u=0
+            for _ in range(q.bit_length()-1):
+                u^=t
+                t=mul(t,t)
+            check(u in (0,1),"absolute trace")
+            return 1-2*u
+        inv={a:next(b for b in range(q) if mul(a,b)==1) for a in range(1,q)}
+        candidates=list(product(range(q),repeat=2))
+        correlation=[0]*len(candidates)
+        for a,b,c in product(range(q),repeat=3):
+            signs=[chi(mul(a,x)^mul(b,y)^mul(c,mul(x,y))) for x,y in candidates]
+            total=sum(signs)
+            expected=q*chi(mul(mul(a,b),inv[c])) if c else q*q*int(a==b==0)
+            check(total==expected,"majority character sum")
+            # Average the independent tie break exactly.
+            vote=(total>0)-(total<0)
+            for i,z in enumerate(signs):
+                correlation[i]+=z*vote
+        delta=F(q-1,q*q)+F(1,q**3)
+        check({F(c,q**3) for c in correlation}=={delta},"all candidate correlations")
+        density=(1-delta)/4
+        rows.append((q,str(delta),str(density)))
+        check(q*q<=int(1/delta**2),"list bound")
+    check(rows[0]==(2,"3/8","5/32"),"four elliptic classes")
+    print(f"50.2-3 partitions={n_parts}, dimension bounds=256, root means=159, (q, correlation, density for g=1)={rows}")
+
+
+# Sections 50.4-5. A certified model integral, selection and local twist conditions.
+def period_and_twists_762():
+    # F=y^2-1-t/8, J=1/2. On |y-1|<=1/4 the fixed point map
+    # 1+t/16-(y-1)^2/2 sends |t|<=2 strictly inside.
+    radius=F(1,4)
+    check(F(2,16)+radius**2/2<radius and radius<F(1,2),"strict contraction")
+    # h=sqrt(1+t/8). Its integral is 16/3*((9/8)^(3/2)-1).
+    # Check bounds by exact squaring; do not round the square root.
+    coeff=F(1)
+    partial=F(0)
+    total=0
+    for j in range(129):
+        if j:
+            coeff*=F(3-2*j,16*j)
+        partial+=coeff/(j+1)
+        err=F(5,4*2**j)
+        low=1+(partial-err)*F(3,16)
+        high=1+(partial+err)*F(3,16)
+        check(0<low and low**2<=F(9,8)**3<=high**2,"integrated Taylor remainder")
+        total+=1
+    # Two erroneous entries precede the first correct entry. Use a model
+    # volume only; selection from real observations is not certified here.
+    chosen=[]
+    for B in range(2,258):
+        values=[F(1),F(21,20),F(11,10)]
+        estimate=values[-1]+F(1,B*B)
+        near=[x+F((-1)**B,4*B) for x in values]
+        chosen.append(next(i for i,y in enumerate(near) if abs(y-estimate)<=F(1,B)))
+        if B>=32:
+            check(chosen[-1]==2,"stable finite example")
+    check(set(chosen)=={0,1,2},"coarse alternatives")
+    local=0
+    for d in (-239,-119,241,601,721,1321):
+        check(d%120==1 and all(d%(i*i) for i in range(2,isqrt(abs(d))+1)),"discriminant")
+        for p in (2,3,5):
+            # Use the complete local square criterion before the finite tests.
+            check((d%8==1 if p==2 else pow(d,(p-1)//2,p)==1),"local square")
+            for e in range(1,5):
+                check(any((x*x-d)%p**e==0 for x in range(p**e)),"finite level")
+                local+=1
+    print(f"50.4-5 exact integral enclosures={total}, selection cutoffs={len(chosen)}, local squares={local}")
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[2]
     for file, expected in (
         ("original/0762/build/main.tex", "b16e68addb25aa6f264e064f3fcb8b9ae0110fb1ffc1ad444e615012be8e8d88"),
-        ("translated/0762/main.tex", "6d14f921412eacd154ac80072848417ce04fb64ad14d4665ef733aa7b8be916b"),
+        ("translated/0762/main.tex", "6d39f1fe23fb08bf67b8656cf70c4d9e31e848260b62f1f2d3b7122abb8abc05"),
     ):
         check(sha256((root/file).read_bytes()).hexdigest()==expected,file)
     opening_762()
@@ -2149,3 +2396,7 @@ if __name__ == "__main__":
     discrepancy_762()
     disk_residues_762()
     central_samples_762()
+    finite_euler_762()
+    one_count_762()
+    count_lists_762()
+    period_and_twists_762()

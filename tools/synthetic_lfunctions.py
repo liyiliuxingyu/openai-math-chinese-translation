@@ -69,5 +69,6 @@ PREDICATES = {
     "\\text{bounded-Lipschitz error}": "\\text{有界 Lipschitz 误差}",
     "\\text{cutoff}": "\\text{截断值}",
     "\\text{ integral}": "\\text{ 且为整数}",
-    "\\text{sample average}": "\\text{样本平均值}"
+    "\\text{sample average}": "\\text{样本平均值}",
+    "\\text{or}": "\\text{或}"
 }
