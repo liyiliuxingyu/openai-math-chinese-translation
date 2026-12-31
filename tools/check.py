@@ -213,10 +213,12 @@ def prefix_continuation(en_text, zh_text, spec):
     if not left or left != right or len(left) != spec["math_count"]:
         raise ValueError("在译部分的公式数量、次序或符号有变化")
     print(f"在译部分至原稿第 {through} 行，共 {len(left)} 个数学片段，未计作成稿。")
-    # The English paragraph defining J_P(G) and L_G^0 overflows in the
-    # Chinese theorem style. Only the temporary English tail is ragged right.
-    tail_layout = "\\par\\raggedright\n" if spec["index"] == 762 else ""
-    return head + "\n" + tail_layout + "".join(lines[resume-1:])
+    tail = "".join(lines[resume-1:])
+    # The English definition in Theorem 29.5 overflows in the Chinese style.
+    # Resume the normal layout when that definition has been translated.
+    if spec["index"] == 762 and r"L_G^0=\operatorname{Hom}_K(" in tail:
+        tail = "\\par\\raggedright\n" + tail
+    return head + "\n" + tail
 
 
 def check_draft(plan):

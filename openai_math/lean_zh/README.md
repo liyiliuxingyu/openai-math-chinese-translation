@@ -610,6 +610,7 @@
 - [第 0194 批编译记录](validation/0194.json)对应[主分支作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/52699509367/job/163095219698)。固定工具链下 2368 个目标均通过。第 0194 批中 6 份通过本次常规 CI，74 份未纳入本次 CI。各批本地实测另计。按常规 CI 口径，第 0011–0194 批共 4144 份，2367 份编译通过，1777 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0195 批编译记录](validation/0195.json)对应[主分支作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/52763707102/job/163310647262)。固定工具链下 2375 个目标均通过。第 0195 批中 7 份通过本次常规 CI，73 份未纳入本次 CI。各批本地实测另计。按常规 CI 口径，第 0011–0195 批共 4224 份，2374 份编译通过，1850 份未验证。另有 RootAlias 通过。未运行 Comparator。
 - [第 0196 批编译记录](validation/0196.json)对应[主分支作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/52860985946/job/163642150753)。固定工具链下 2381 个目标均通过。第 0196 批中 6 份通过本次常规 CI，74 份未纳入本次 CI。各批本地实测另计。按常规 CI 口径，第 0011–0196 批共 4304 份，2380 份编译通过，1924 份未验证。另有 RootAlias 通过。未运行 Comparator。
+- [第 0197 批编译记录](validation/0197.json)对应[主分支作业](https://github.com/liyiliuxingyu/openai-math-chinese-translation/actions/runs/53006984187/job/164127027100)。固定工具链下 2388 个目标均通过。第 0197 批中 7 份通过本次常规 CI，73 份未纳入本次 CI。各批本地实测另计。按常规 CI 口径，第 0011–0197 批共 4384 份，2387 份编译通过，1997 份未验证。另有 RootAlias 通过。未运行 Comparator。
 
 ## 核对与接续
 

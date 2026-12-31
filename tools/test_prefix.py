@@ -18,9 +18,17 @@ class PrefixTests(unittest.TestCase):
         self.assertEqual(trial, self.prefix.split("% END")[0] + "\n" + self.original.splitlines(True)[-1])
 
     def test_only_temporary_english_tail_changes_alignment(self):
-        trial = prefix_continuation(self.original, self.prefix, dict(self.spec, index=762))
+        definition = "Write $L_G^0=\\operatorname{Hom}_K(U,V)$.\n"
+        trial = prefix_continuation(self.original + definition, self.prefix, dict(self.spec, index=762))
         self.assertEqual(trial, self.prefix.split("% END")[0] + "\n\\par\\raggedright\n"
-                         + self.original.splitlines(True)[-1])
+                         + self.original.splitlines(True)[-1] + definition)
+
+    def test_no_alignment_override_after_lie_quotient(self):
+        formula = r"$L_G^0=\operatorname{Hom}_K(U,V)$"
+        prefix = self.prefix.replace("$x+1$", formula)
+        spec = dict(self.spec, index=762, prefix_sha256=hashlib.sha256(prefix.encode()).hexdigest())
+        trial = prefix_continuation(self.original.replace("$x+1$", formula), prefix, spec)
+        self.assertEqual(trial, prefix.split("% END")[0] + "\n" + self.original.splitlines(True)[-1])
 
     def test_column_labels_still_check_sign_and_direction(self):
         original = self.original.replace("x+1", r"U\xrightarrow{\text{global column}}V+1")

@@ -1109,11 +1109,446 @@ def determinant_762():
     print(f"25 gauges={gauges}, rectangle samples={rectangles}, target sums={targets}, signs={signs}, disks={disks}")
 
 
+# Sections 26-27. A support identity, digit labels, and both cutoff choices.
+def legs_762():
+    check(6**2==(-4)**3-25*(-4),"auxiliary curve point (not its height)")
+    kernels=labels=cuts=aligned=two=0
+    # Two integral rows with an explicit left combination. Use finite quotients only.
+    for p,k,m in product((2,3,5),range(3),range(1,5)):
+        a,b=p**k*2,p**k*3
+        check(-a+b==p**k,"left combination")
+        for x in range(p**m):
+            if (a*x)%(p**m)==(b*x)%(p**m)==0:
+                check((p**k*x)%(p**m)==0,"common kernel")
+                kernels+=1
+    for k,n in product(range(2,9),range(1,6)):
+        sums=set()
+        for digits in product(range(k),repeat=n):
+            x=sum(v*k**i for i,v in enumerate(digits))
+            check(tuple(x//(k**i)%k for i in range(n))==digits,"base k expansion")
+            sums.add(x)
+            labels+=1
+        check(sums==set(range(k**n)),"finite label ball")
+        b=(k**n).bit_length()-1
+        check(2**b<=k**n<2**(b+1),"successive powers of two")
+    for lam,ratio,a in product((F(1,4),F(2,5),F(9,10)),(F(1),F(201,200),F(1009,1000)),(120,240)):
+        mu=lam*ratio
+        a1,b1=F(a),F(13*a,10)
+        a2,b2=F(21,20)*lam*a,F(6,5)*lam*a
+        check(mu<=1 and mu*a1<a2<b2<lam*b1 and b2-a2==F(3,20)*lam*a,"interval legs")
+        for c2 in (mu*b1,lam*b1):
+            check(b2<=c2<2*a2 and b1<2*a1,"cutoffs")
+            cuts+=1
+            for p,z,theta,h in product((2,3,5),range(-3,4),(lam,(lam+mu)/2,mu),range(10)):
+                f=F(p)**z
+                s=(a2+(b2-a2)*F(h,10))/f
+                check(f*s<c2<p*f*s and (f/p)*s<a2 and (p*f)*s>=b2,"single target frequency")
+                x=f*s/theta
+                check(a1<x<b1 and x<b1<p*x,"source interval and frequency")
+                if p==2:
+                    two+=1
+                aligned+=1
+    print(f"26-27 kernel samples={kernels}, digit tuples={labels}, cutoffs={cuts}, aligned={aligned}, p=2 cases={two}")
+
+
+# Section 28. Length loss, congruence precision, geometric sums and integral charts.
+def charts_762():
+    steps=precision=series=sets=rows=0
+    for k,n,d,c in product(range(1,9),range(1,80),range(1,5),(0,1,3)):
+        j=n//3
+        excess=max(0,d*(j-c))
+        # Round the number of trials upward. Test the resulting bound by integers.
+        count=ceil(2*k*log(n+2))
+        check(excess*(k-1)**count*(n+2)**2<=d*j*k**count,"positive length excess")
+        steps+=1
+    for k,n in product(range(8),range(1,17)):
+        if n<k:
+            continue
+        m=n
+        for _ in range(9):
+            check(3*m-k>=2*m,"precision at the next step")
+            m*=2
+            precision+=1
+    for b,eta in product(range(1,15),(F(1,5),F(1,3),F(9,2))):
+        M=int(b/eta)+2
+        for i in range(1,20):
+            check(F(b*sum(M**j for j in range(i)),M**i)<F(b,M-1)<eta,"separated discrepancies")
+            series+=1
+    for q in (2,3,5,7,11,13):
+        for d in (1,2,3):
+            points=list(product(range(-(q//3),q//3+1),repeat=d))
+            check(len({tuple(x%q for x in v) for v in points})==len(points),"small integral balls")
+            sets+=1
+            for coeff in range(1,q):
+                row=(coeff,)+tuple((coeff+j)%q for j in range(1,d))
+                zero=sum(sum(a*b for a,b in zip(row,v))%q==0 for v in product(range(q),repeat=d))
+                check(zero==q**(d-1),"one primitive row")
+                rows+=1
+        bound=-F(1,q-1)
+        for v in range(-10,11):
+            check((v>bound)==(v>=0),"strict valuation threshold")
+        check((-1>=bound)==(q==2),"strictness at two")
+    print(f"28 excess={steps}, precisions={precision}, sums={series}, balls={sets}, rows={rows}, valuation primes=6")
+
+
+# Section 29. Projected labels, exact counts, signs and the example over Q(i).
+def projected_762():
+    labels=volumes=norms=0
+    check({2*x+3*y for x,y in product((0,1),repeat=2)}=={0,2,3,5},"unit projection")
+    for a,b in product(range(1,8),repeat=2):
+        if gcd(a,b)!=1:
+            continue
+        alphabet={0,a,b,a+b}
+        partial={0}
+        for n in range(1,21):
+            partial={u+v for u in partial for v in alphabet}
+            direct={a*i+b*j for i,j in product(range(n+1),repeat=2)}
+            check(partial==direct,"n-fold sum and box image")
+            labels+=1
+            if (a,b)==(2,3):
+                check(partial==set(range(5*n+1))-{1,5*n-1},"two gaps including radius one")
+            if n>=max(a,b):
+                # Each fiber is a chain of steps (b,-a) inside the square.
+                starts={(i,j) for i,j in product(range(n+1),repeat=2) if i<b or j+a>n}
+                check(len(partial)==len(starts)==(a+b)*(n+1)-a*b,"leading coefficient")
+                volumes+=1
+    def mul(z,w):
+        a,b=z
+        c,d=w
+        return a*c-b*d,a*d+b*c
+    def conj(z):
+        return z[0],-z[1]
+    for z in product(range(-6,7),repeat=2):
+        check(mul(z,conj(z))==(z[0]**2+z[1]**2,0),"circle norm")
+        check(conj(mul(z,(0,-1)))==mul(conj(z),(0,1)),"conjugation of 1/i")
+        norms+=1
+    x=-4
+    y=(6,0)
+    Y=mul((0,1),y)
+    X=-x
+    check(Y==(0,6) and conj(Y)==(0,-6) and mul(Y,Y)==(X**3-25*X,0),"quadratic example")
+    print(f"29 label sums={labels}, eventual counts={volumes}, conjugations={norms}, radii=1..20, unit letters=0,2,3,5")
+
+
+# Section 30.1. Truncated jets, half-open intervals, signed shifts and the orientation.
+def jet_action_762():
+    # Q^2 model for Q(i), f=X^2+1, v=-X/2 and P=(3X+X^3)/2.
+    def mul(x,y):
+        a,b=x
+        c,d=y
+        return (a*c-b*d,a*d+b*c)
+    def conv(x,y):
+        z=[]
+        for j in range(len(x)):
+            u=[mul(x[k],y[j-k]) for k in range(j+1)]
+            z.append(tuple(map(sum,zip(*u))))
+        return z
+    def order(x):
+        return next((j for j,t in enumerate(x) if t!=(0,0)),len(x))
+    jets=half=shifts=betti=0
+    for tau,r,sign in product(range(1,17),range(1,5),(-1,1)):
+        t=[(0,sign)]+[(0,0)]*(tau-1)
+        x=[t[j] if j<r else (F(1,j),F(sign,j+1)) for j in range(tau)]
+        for i in range((tau-1).bit_length()):
+            cube=conv(conv(x,x),x)
+            x=[tuple(F(3*a+b,2) for a,b in zip(p,q)) for p,q in zip(x,cube)]
+            err=[tuple(a-b for a,b in zip(p,q)) for p,q in zip(x,t)]
+            check(order(err)>=min(tau,r*2**(i+1)),"doubling in truncated ring")
+            jets+=1
+        check(x==t,"exact scalar on all layers")
+    for p,n,d in product((2,3,5,7,11,13),range(1,18),range(1,12)):
+        a=F(n,d)
+        for m in range(1,16):
+            s=F(1,p)+F(m,15)*(1-F(1,p))
+            hits=sum(a<=s*F(p)**k<2*a for k in range(-6,11))
+            check(hits<=1 and (p!=2 or hits==1),"half-open interval")
+            half+=1
+    for n,d,k in product(range(1,8),range(3,12),range(1,8)):
+        a=F(n,3)
+        delta=F(1,d)
+        h=delta*a/2
+        lo=a+k*h
+        for u,v in product((0,F(1,2),1),repeat=2):
+            beta=lo+a+u*(h+a)
+            prime=lo+h*v
+            check(beta-prime>=(1-delta/2)*a,"shift difference")
+            check(-k*(beta-prime)<=-k*(1-delta/2)*a,"negative local logarithm")
+            shifts+=1
+    for s,t in product(range(-12,13),repeat=2):
+        z=(s,t)
+        check(mul((0,1),z)==(-t,s) and mul((0,1),(-t,s))==(-s,-t),"orientation")
+        betti+=1
+    check([i for i in range(5) if (i*i+1)%5==0]==[2,3],"split prime")
+    print(f"30.1 jet iterations={jets}, intervals={half}, shifts={shifts}, rotations={betti}, roots mod 5=2,3")
+
+
+# Sections 30.2-30.7. Rounding, frame powers, noncommuting masks and division labels.
+def bridge_masks_762():
+    # Lemma 30.11 over Q, C=1/2, t=2, R=3/2, N divisible by 2D^2.
+    rounded=0
+    for d,v in product(range(1,5),range(-4,5)):
+        N=2*d*d*2
+        beta=F(v,d)
+        def shift(k):
+            return [comb(k,j)*(-beta)**(k-j) for j in range(k+1)]
+        coeff=shift(N)
+        check(all(q.denominator==1 for q in coeff[-3:]),"leading integral terms")
+        loss=F(0)
+        for j in range(3,N+1):
+            k=N-j
+            a=round(coeff[k])-coeff[k]
+            check(abs(a)<=F(1,2),"covering radius")
+            for i,b in enumerate(shift(k)):
+                coeff[i]+=a*b
+            loss+=abs(a)*F(2,3)**j
+        check(loss<1 and all(q.denominator==1 for q in coeff) and coeff[-1]==1,"monic corrections")
+        rounded+=1
+    e=[0,1]
+    for m in range(1,100):
+        e.append(2*e[-1]-e[-2]+2)
+        check(e[-1]==(m+1)**2,"cone degree")
+    # All matrices are 3 by 3 over Z. Projectors commute within a table only.
+    I=tuple(int(i==j) for i in range(3) for j in range(3))
+    def unit(i,j):
+        return tuple(int(k==3*i+j) for k in range(9))
+    def add(*xs):
+        return tuple(map(sum,zip(*xs)))
+    def mul(*xs):
+        A=I
+        for B in xs:
+            A=tuple(sum(A[3*i+k]*B[3*k+j] for k in range(3))
+                    for i in range(3) for j in range(3))
+        return A
+    def scale(c,A):
+        return tuple(c*x for x in A)
+    def sub(A,B):
+        return add(A,scale(-1,B))
+    diag=[unit(k,k) for k in range(3)]
+    C=[diag[1],add(diag[0],diag[2])]
+    def table(U,V):
+        check(mul(U,V)==I and mul(V,U)==I,"table basis")
+        t=[mul(U,E,V) for E in diag]
+        check(add(*t)==I and all(mul(a,b)==scale(int(i==j),a)
+                                  for i,a in enumerate(t) for j,b in enumerate(t)),"table")
+        return t
+    tests=bad_order=0
+    for k in (-3,-1,1,2):
+        A=[]
+        for a in (0,1):
+            S=scale(k,unit(1-a,2))
+            full=table(add(I,S),sub(I,S))
+            check(mul(full[a],C[a])==(0,)*9,"omitted points")
+            A.append([P for j,P in enumerate(full) if j!=a])
+        S=scale(k,unit(0,1))
+        T=unit(1,2)
+        U=unit(2,0)
+        B=table(mul(add(I,S),add(I,T),add(I,U)),mul(sub(I,U),sub(I,T),sub(I,S)))
+        check(add(*(mul(i,j,C[a]) for a in (0,1) for i in A[a] for j in B))==I,"bridge")
+        for a in (0,1):
+            for bits in product((0,1),repeat=5):
+                def left(swap):
+                    return add(*(scale(bits[2+j]-bits[i],mul(Y,X,C[a]) if swap else mul(X,Y,C[a]))
+                                 for i,X in enumerate(A[a]) for j,Y in enumerate(B)))
+                Ad=add(*(scale(bits[i],X) for i,X in enumerate(A[a])))
+                Bd=add(*(scale(bits[2+j],Y) for j,Y in enumerate(B)))
+                rhs=mul(add(*A[a]),sub(Bd,Ad),add(*B),C[a])
+                check(left(False)==rhs,"bits in the specified order")
+                bad_order+=left(True)!=rhs
+                tests+=1
+    check(bad_order>0,"order-sensitive examples")
+    labels=same=reductions=0
+    # R/Z, period 1. Lifts i/n, (v/s+j)/n. The shift per patch is a multiple of s.
+    for n in range(2,19):
+        for s in range(1,n+1):
+            if n%s:
+                continue
+            for q in (1,2,5):
+                for i,j in product(range(n),repeat=2):
+                    v=(i+2*j+1)%s
+                    a=F(i,n)
+                    b=(F(v,s)+j)/n
+                    raw=v+s*(j-i)
+                    check(s*(b-a)==F(raw,n),"lifted path difference")
+                    u=v+s*(j%q-i%q)
+                    check((u-v)%s==0,"congruence across patches")
+                    if i//q==j//q:
+                        check(u==raw,"unchanged inside a patch")
+                        same+=1
+                    for m in range(2,n+1):
+                        if n%m==0:
+                            check(((n//m)*(s*(b-a))-F(raw%m,m))%1==0,"division transition")
+                            reductions+=1
+                    labels+=1
+    print(f"30.2-30.7 rounded={rounded}, degrees={len(e)-2}, mask colors={tests}, swapped failures={bad_order}, pairs={labels}, same patch={same}, reductions={reductions}")
+
+
+# Section 31. First-order correction, geometric sums and products in column order.
+def corrections_762():
+    from itertools import permutations
+    jets=corrections=adjugates=opposite=0
+    # Algebraic identities only. R=Q[z,t]/(z^m-1,t^2), eta=z(1+t/m).
+    for m in (2,3,4,5,7,8,9,11,13,16,25,27,32,49,64,81):
+        def term(j,k,c=1):
+            return {(j%m,k):F(c)}
+        def plus(*terms):
+            out={}
+            for a in terms:
+                for x,c in a.items():
+                    out[x]=out.get(x,0)+c
+            return {x:c for x,c in out.items() if c}
+        def times(a,b):
+            return plus(*(term(i+j,h+k,c*d) for (i,h),c in a.items()
+                          for (j,k),d in b.items() if h+k<=1))
+        def power(a):
+            ans=term(0,0)
+            for _ in range(m):
+                ans=times(ans,a)
+            return ans
+        one=term(0,0)
+        t=term(0,1)
+        eta=plus(term(1,0),term(1,1,F(1,m)))
+        root=times(eta,plus(one,term(0,1,F(-1,m))))
+        check(power(eta)==plus(one,t) and root==term(1,0) and power(root)==one,"first jet")
+        main=plus(times(term(0,0,m),eta),term(0,0,-m))
+        canon=plus(times(term(0,0,m),root),term(0,0,-m))
+        corrected=plus(main,term(0,1,-1))
+        check(plus(canon,term(1,1))==main,"canonical displacement")
+        check(plus(corrected,times(term(0,0,-1),canon))==plus(term(1,1),term(0,1,-1)),"sign")
+        jets+=1
+
+    def eye(n):
+        return tuple(tuple(int(i==j) for j in range(n)) for i in range(n))
+    def prod(A,B):
+        cols=tuple(zip(*B))
+        return tuple(tuple(sum(a*b for a,b in zip(row,col)) for col in cols) for row in A)
+    def total(*matrices):
+        return tuple(tuple(map(sum,zip(*rows))) for rows in zip(*matrices))
+    def times_int(A,c):
+        return tuple(tuple(c*x for x in row) for row in A)
+    def tensor(A,B):
+        return tuple(tuple(a*b for a in row for b in r) for row in A for r in B)
+    I2=eye(2)
+    for p,h,k in product((2,3,5,7),(1,2,3),range(1,10)):
+        M=times_int(((1,2),(3,-1)),p**h)
+        C=total(I2,times_int(M,-1))
+        S=I2
+        X=I2
+        for _ in range(1,(k+h-1)//h):
+            X=prod(M,X)
+            S=total(S,X)
+        check(prod(S,C)==prod(C,S),"two sides")
+        check(all((a-b)%p**k==0 for r,s in zip(prod(S,C),I2) for a,b in zip(r,s)),"finite series")
+        corrections+=1
+
+    for d in range(4):
+        I=eye(2**d)
+        zero=times_int(I,0)
+        def entry(i,j):
+            T=eye(1)
+            A=((i+1,1+j),(1-i,2*i+j))
+            for h in range(d):
+                T=tensor(T,A if j==h else I2)
+            return T
+        Y=[[entry(i,j) for j in range(d)] for i in range(d)]
+        def minor(R,C):
+            terms=[]
+            for perm in permutations(R):
+                inv=sum(a>b for i,a in enumerate(perm) for b in perm[i+1:])
+                out=I
+                for row,col in zip(perm,C):
+                    out=prod(out,Y[row][col])
+                terms.append(times_int(out,(-1)**inv))
+            return total(*terms)
+        D=minor(range(d),range(d))
+        if d==0:
+            check(D==I,"empty determinant")
+            continue
+        if d>=2:
+            check(prod(Y[0][0],Y[1][0])!=prod(Y[1][0],Y[0][0]),"noncommuting entries in a column")
+        skip=lambda i:[a for a in range(d) if a!=i]
+        adj=[[times_int(minor(skip(j),skip(i)),(-1)**(i+j)) for j in range(d)] for i in range(d)]
+        for i,j in product(range(d),repeat=2):
+            target=D if i==j else zero
+            check(total(*(prod(Y[i][k],adj[k][j]) for k in range(d)))==target,"Y adj Y")
+            opposite+=total(*(prod(adj[i][k],Y[k][j]) for k in range(d)))!=target
+            adjugates+=1
+    check(opposite>0,"side-sensitive control")
+    print(f"31 lifts={jets}, finite sums={corrections}, adjugate entries={adjugates}, reversed failures={opposite}, empty determinant=1")
+
+
+# Sections 32-33. Determinant factors, the norm-one circle and signed exponents.
+def volumes_762():
+    def det(a):
+        M=[list(map(F,row)) for row in a]
+        d=F(1)
+        for i in range(len(M)):
+            k=next((j for j in range(i,len(M)) if M[j][i]),None)
+            if k is None:
+                return F(0)
+            if k!=i:
+                M[k],M[i]=M[i],M[k]
+                d=-d
+            v=M[i][i]
+            d*=v
+            for j in range(i+1,len(M)):
+                c=M[j][i]/v
+                M[j]=[x-c*y for x,y in zip(M[j],M[i])]
+        return d
+    blocks=circles=local=signs=0
+    for g,r,m,k in product((1,2,3),range(5),(2,4,6,8),(1,2,4)):
+        periods=[[F((i+3)*(j+3)+(i==j),i+1) for j in range(g)] for i in range(g)]
+        reg=[[F(1,i+j+1) for j in range(r)] for i in range(r)]
+        full=[row+[F(i-j,1+j) for j in range(r)] for i,row in enumerate(periods)]
+        full.extend([[F(0)]*g+[-2*m*x for x in row] for row in reg])
+        # Undo the shear with arbitrary integral coefficients.
+        before=[row[:] for row in full]
+        for i in range(r):
+            for j in range(g):
+                before[g+i]=[a-(i+j+1)*b for a,b in zip(before[g+i],before[j])]
+        expected=(-2*m)**r*det(periods)*det(reg)
+        check(det(before)==det(full)==expected and expected,"block determinant")
+        check(abs(expected)*F(k,(2*m)**r)==k*abs(det(periods))*det(reg),"height cancellation")
+        blocks+=1
+    primes=(2,3,5,7,11,13,17,19)
+    def val(n,l):
+        v=0
+        while n%l==0:
+            n//=l
+            v+=1
+        return v
+    for flags in product((0,1),repeat=len(primes)):
+        S=[p for p,f in zip(primes,flags) if f]
+        chi=lambda p:0 if p==2 else 1 if p%4==1 else -1
+        factor=prod((F(p-chi(p),p) for p in S),start=F(1))
+        ratio=F(1,8)*factor
+        exps={l:-3*(l==2)+sum(val(p-chi(p),l)-val(p,l) for p in S) for l in primes}
+        c=prod(F(l)**(-e) for l,e in exps.items())
+        check(c*ratio==1,"infinite normalization")
+        for l,e in exps.items():
+            check(val(c.numerator,l)-val(c.denominator,l)==-e,"opposite valuations")
+            local+=1
+        for r in range(4):
+            omitted=prod((1-F(1,p) for p in S),start=F(1))
+            D=F(7,3)
+            B=F(11,5)
+            check(B*D*omitted**r/(D*omitted**r)==B,"diagram at zero")
+        circles+=1
+    # Formal rational substitutes for period ratios; no test of transcendence.
+    for b in product(range(4),repeat=4):
+        for eps in product((1,-1),repeat=2):
+            q=(F(2),F(2)**eps[0],F(3),F(3)**eps[1])
+            a=b[0]+eps[0]*b[1]
+            c=b[2]+eps[1]*b[3]
+            check(prod(x**d for x,d in zip(q,b))==F(2)**a*F(3)**c,"signed class count")
+            signs+=1
+    print(f"32-33 volume blocks={blocks}, circle sets={circles}, local exponents={local}, signed monomials={signs}")
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[2]
     for file, expected in (
         ("original/0762/build/main.tex", "b16e68addb25aa6f264e064f3fcb8b9ae0110fb1ffc1ad444e615012be8e8d88"),
-        ("translated/0762/main.tex", "e1d580c7967b955f5e135b2db4c4fb5f451285eb5e2051a7f428c68dd5dbfb83"),
+        ("translated/0762/main.tex", "e0b47878e43b59d794dae3ccb5a943e2361a9a75a43211bacf2fb1c0561cb023"),
     ):
         check(sha256((root/file).read_bytes()).hexdigest()==expected,file)
     opening_762()
@@ -1139,3 +1574,10 @@ if __name__ == "__main__":
     nonroots_762()
     transfer_762()
     determinant_762()
+    legs_762()
+    charts_762()
+    projected_762()
+    jet_action_762()
+    bridge_masks_762()
+    corrections_762()
+    volumes_762()

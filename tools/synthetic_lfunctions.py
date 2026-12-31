@@ -41,5 +41,21 @@ PREDICATES = {
     "\\mathrm{root}=s": "\\text{根}=s",
     "\\text{scalar}": "\\text{标量}",
     "\\text{with coefficients}": "\\text{带系数}",
-    "\\text{in degree }": "\\text{在次数 }"
+    "\\text{in degree }": "\\text{在次数 }",
+    "\\text{in }\\mathsf Q": "\\text{在 }\\mathsf Q\\text{ 中}",
+    "\\text{for }M=V": "\\text{若 }M=V",
+    "\\text{for every }v .": "\\text{对每个 }v\\text{ 都成立。}",
+    "\\text{over } A'_P\\otimes\\Q .": "\\text{在 } A'_P\\otimes\\Q\\text{ 上。}",
+    "\\text{over }\\Q .": "\\text{在 }\\Q\\text{ 上。}",
+    "\\text{at every }v ,": "\\text{在每个 }v\\text{ 处均成立，}",
+    "\\text{divisor}": "\\text{除子}",
+    "\\text{point for the division label}": "\\text{给出等分标号的点}",
+    "\\text{initial }": "\\text{起始表 }",
+    "\\text{final}": "\\text{终止表}",
+    "\\text{bridge}": "\\text{桥接表}",
+    "\\text{none}": "\\text{无}",
+    "\\text{for every eligible pair}": "\\text{对每个符合条件的点对}",
+    "\\text{in a common patch}": "\\text{在同一块内}",
+    "\\text{ has negligible image length modulo }m,": "\\text{ 模 }m\\text{ 的像长可忽略，}",
+    "\\text{in the class}": "\\text{属于该类}"
 }
