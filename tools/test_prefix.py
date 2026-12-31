@@ -17,6 +17,18 @@ class PrefixTests(unittest.TestCase):
         trial = prefix_continuation(self.original, self.prefix, self.spec)
         self.assertEqual(trial, self.prefix.split("% END")[0] + "\n" + self.original.splitlines(True)[-1])
 
+    def test_periods_normalizes_words_but_preserves_sign_and_order(self):
+        original = self.original.replace("x+1", r"i\xrightarrow{\ \text{same disk}\ }i'+1")
+        prefix = self.prefix.replace("x+1", r"i\xrightarrow{\ \text{同一圆盘}\ }i'+1")
+        def join(s):
+            return prefix_continuation(original, s, dict(self.spec, index=760,
+                                       prefix_sha256=hashlib.sha256(s.encode()).hexdigest()))
+        self.assertIn("同一圆盘", join(prefix))
+        for edited in (prefix.replace("+1", "-1"), prefix.replace("i'+", "i+"),
+                       prefix.replace("同一圆盘", "其他圆盘")):
+            with self.subTest(edited=edited), self.assertRaisesRegex(ValueError, "公式"):
+                join(edited)
+
     def test_untranslated_lines_cannot_disappear(self):
         with self.assertRaisesRegex(ValueError, "缺行"):
             prefix_continuation(self.original.replace("\n\n", "\nOne more line\n"),

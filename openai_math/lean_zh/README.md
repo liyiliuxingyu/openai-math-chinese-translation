@@ -205,8 +205,9 @@
 | [0194](batches/0194.json) | [参照族的级结构、阿代尔邻域与仿射余法坐标](lean/OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/) | 80 | 80 | 182 |
 | [0195](batches/0195.json) | [丰沛线丛、解析化、Čech 上同调与陈类](lean/OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/) | 80 | 80 | 185 |
 | [0196](batches/0196.json) | [陈类的张量幂、复周期、余法坐标与 Picard 下降](lean/OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/) | 80 | 80 | 188 |
+| [0197](batches/0197.json) | [Picard 表示、Dolbeault 上同调、对偶数与乘积族的形变](lean/OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/) | 80 | 80 | 188 |
 
-已纳入 **8,358** 个文件，其中 6,361 个含中文译文，共译 **19,953** 处注释。另有 248,460 个待处理。1,994 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
+已纳入 **8,438** 个文件，其中 6,441 个含中文译文，共译 **20,141** 处注释。另有 248,380 个待处理。1,994 个原文件没有注释，按原样收录。3 个文件仅含须原样保留的内容。注释按出现次数计，行注释逐条计，整段块注释计一条。许可、署名、纯公式和新增的译本标记均不计作译文。
 
 ## 如何阅读
 
@@ -408,6 +409,7 @@
 - 第 0194 批（2026-12-30）归档 [80 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/)，新增 182 处译注。核对 8,198 份副本与上游 Git 对象，另核对 4144 份批次原件。15 项测试通过。常规编译加入本批依赖已齐的 6 份文件，合计 2,368 个目标。其余 74 份尚缺译库内依赖。本地另补齐依赖，编译进度见[第 0194 批本地记录](local-0194.json)。未运行 Comparator。下次从 ReferenceFamily/AmpleChernInvariant.lean 开始。
 - 第 0195 批（2026-12-30）归档 [80 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/)，新增 185 处译注。核对 8,278 份副本与上游 Git 对象，另核对 4224 份批次原件。15 项测试通过。常规编译加入本批依赖已齐的 7 份文件，合计 2,375 个目标。其余 73 份尚缺译库内依赖。本地另补齐依赖，编译进度见[第 0195 批本地记录](local-0195.json)。未运行 Comparator。下次从 ReferenceFamily/ChernTensorPowers.lean 开始。
 - 第 0196 批（2026-12-30）归档 [80 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/)，新增 188 处译注。核对 8,358 份副本与上游 Git 对象，另核对 4304 份批次原件。15 项测试通过。常规编译加入本批依赖已齐的 6 份文件，合计 2,381 个目标。其余 74 份尚缺译库内依赖。本地另补齐依赖，编译进度见[第 0196 批本地记录](local-0196.json)。未运行 Comparator。下次从 ReferenceFamily/DescendedPicardRepresentation.lean 开始。
+- 第 0197 批（2026-12-31）归档 [80 份原件](original/OAI/AlgebraicGeometry/AbelianModuli/ReferenceFamily/)，新增 188 处译注。核对 8,438 份副本与上游 Git 对象，另核对 4384 份批次原件。15 项测试通过。常规编译加入本批依赖已齐的 7 份文件，合计 2,388 个目标。其余 73 份尚缺译库内依赖。归档时本批均未验证编译，未运行 Comparator。下次从 ReferenceFamily/Dual/ReducedOpenMaps.lean 开始。
 
 ## 编译实测
 
@@ -640,7 +642,7 @@ python3 batch.py extract --upstream /path/to/math --prefix OAI/ --limit 10 --out
 
 在生成的 JSON 中填写每条注释的 `zh`。保留换行、空行、Markdown 结构、标识符、数式、链接与原有署名。遇到公式、数字或文字与声明不符时，先核对相应 Lean 代码，并记录歧义。不要改动原文或添加占位译文。
 
-- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0196 批结束时共核对 378 处，按合并空白后的英文全文去重为 20 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
+- [许可头与署名的中文对照](license-notes.json)在 Lean 源码之外单列。第 0197 批结束时共核对 378 处，按合并空白后的英文全文去重为 20 种。每种附一个实例路径，许可头译文不重复计入注释数。新遇到的许可头须在此表补译，验证脚本检查匹配、年份、链接和实例路径。
 - `keep` 非空时原样保留。许可头与正文混排、嵌套注释等特殊情形需单独复核。
 - 只含记号或代码的注释可以把 `zh` 留空，并在 `reason` 中填“纯公式”“纯符号”或“纯代码”。有可译正文时必须填写译文。
 - 原文件没有注释时，保留空的注释数组。写入时逐字节复制该文件。

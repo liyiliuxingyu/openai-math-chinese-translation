@@ -191,8 +191,11 @@ def prefix_continuation(en_text, zh_text, spec):
     head = zh_text[:-len(mark)]
     a, b = "".join(lines[:through]), head
     a, b = a[a.index(r"\begin{abstract}"):], b[b.index(r"\begin{abstract}"):]
-    if spec["index"] == 759:
-        from synthetic_galois import PREDICATES
+    if spec["index"] in (759, 760):
+        if spec["index"] == 759:
+            from synthetic_galois import PREDICATES
+        else:
+            from synthetic_periods import PREDICATES
         for old, new in PREDICATES.items():
             a = a.replace(old, new)
     events = re.compile(
