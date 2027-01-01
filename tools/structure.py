@@ -6701,6 +6701,7 @@ def compare(original, translated, *, pending=()):
             synthetic_periods_v1 = ah == "48befb921e0e809fb6eb6ee05bafb896bf20847ce1a5fceab903a799ed10f9b3"
             synthetic_lfunctions_v1 = ah == "b16e68addb25aa6f264e064f3fcb8b9ae0110fb1ffc1ad444e615012be8e8d88"
             tensor_series = {
+                "4d589616348d3999a73fc82d22f54684a994a9136f65e838ad18a7ef1ef3b313": 784,
                 "69896feb5da5e1f7bf0211afbd6d26dd8cfc519275dbccf8f15f0c941738e14b": 796,
                 "26cb5b03bbd02f660344eb0ad64bbb7dffc5fa3bf1ccd2a97ee444f698a9c70a": 804,
             }
