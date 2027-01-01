@@ -29,7 +29,8 @@ RR_SOURCE = "4451ae992822dce548aab3df5862002a4883bafec0f4478838a4e368aac8f36f"
 RR_INDEXES = "c753bffd2b970a26c3737a93a3fcef10ebdb5f89374e9d6ef3d6edaed62e30af"
 GALOIS_INDEXES = "561ff209c0c44d4d1e7643ba5c52088497163ead6b972730bcda4d4f59b88b86"
 PERIOD_INDEXES = "8d61b7392b6d925fec1fb3ea0e258916f40f38ae844ad8feaba388108420272e"
-SOURCE_INDEXES = {758: RR_INDEXES, 759: GALOIS_INDEXES, 760: PERIOD_INDEXES}
+LFUNCTION_INDEXES = "419e86c2e69fb8c2d966c3a1c5b417b898248065ed06c34c9580bb775ddab8ac"
+SOURCE_INDEXES = {758: RR_INDEXES, 759: GALOIS_INDEXES, 760: PERIOD_INDEXES, 762: LFUNCTION_INDEXES}
 
 
 def rr_scratch_tex(source):
@@ -192,11 +193,13 @@ def prefix_continuation(en_text, zh_text, spec):
     head = zh_text[:-len(mark)]
     a, b = "".join(lines[:through]), head
     a, b = a[a.index(r"\begin{abstract}"):], b[b.index(r"\begin{abstract}"):]
-    if spec["index"] in (759, 760):
+    if spec["index"] in (759, 760, 762):
         if spec["index"] == 759:
             from synthetic_galois import PREDICATES
-        else:
+        elif spec["index"] == 760:
             from synthetic_periods import PREDICATES
+        else:
+            from synthetic_lfunctions import PREDICATES
         for old, new in PREDICATES.items():
             a = a.replace(old, new)
     events = re.compile(
@@ -211,7 +214,12 @@ def prefix_continuation(en_text, zh_text, spec):
     if not left or left != right or len(left) != spec["math_count"]:
         raise ValueError("在译部分的公式数量、次序或符号有变化")
     print(f"在译部分至原稿第 {through} 行，共 {len(left)} 个数学片段，未计作成稿。")
-    return head + "\n" + "".join(lines[resume-1:])
+    tail = "".join(lines[resume-1:])
+    # The English definition in Theorem 29.5 overflows in the Chinese style.
+    # Resume the normal layout when that definition has been translated.
+    if spec["index"] == 762 and r"L_G^0=\operatorname{Hom}_K(" in tail:
+        tail = "\\par\\raggedright\n" + tail
+    return head + "\n" + tail
 
 
 def check_draft(plan):

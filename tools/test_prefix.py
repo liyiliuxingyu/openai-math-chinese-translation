@@ -17,6 +17,33 @@ class PrefixTests(unittest.TestCase):
         trial = prefix_continuation(self.original, self.prefix, self.spec)
         self.assertEqual(trial, self.prefix.split("% END")[0] + "\n" + self.original.splitlines(True)[-1])
 
+    def test_only_temporary_english_tail_changes_alignment(self):
+        definition = "Write $L_G^0=\\operatorname{Hom}_K(U,V)$.\n"
+        trial = prefix_continuation(self.original + definition, self.prefix, dict(self.spec, index=762))
+        self.assertEqual(trial, self.prefix.split("% END")[0] + "\n\\par\\raggedright\n"
+                         + self.original.splitlines(True)[-1] + definition)
+
+    def test_no_alignment_override_after_lie_quotient(self):
+        formula = r"$L_G^0=\operatorname{Hom}_K(U,V)$"
+        prefix = self.prefix.replace("$x+1$", formula)
+        spec = dict(self.spec, index=762, prefix_sha256=hashlib.sha256(prefix.encode()).hexdigest())
+        trial = prefix_continuation(self.original.replace("$x+1$", formula), prefix, spec)
+        self.assertEqual(trial, prefix.split("% END")[0] + "\n" + self.original.splitlines(True)[-1])
+
+    def test_column_labels_still_check_sign_and_direction(self):
+        original = self.original.replace("x+1", r"U\xrightarrow{\text{global column}}V+1")
+        prefix = self.prefix.replace("x+1", r"U\xrightarrow{\text{整体列}}V+1")
+
+        def join(s):
+            return prefix_continuation(original, s, dict(self.spec, index=762,
+                                       prefix_sha256=hashlib.sha256(s.encode()).hexdigest()))
+
+        self.assertIn("整体列", join(prefix))
+        for edited in (prefix.replace("+1", "-1"), prefix.replace("xrightarrow", "xleftarrow"),
+                       prefix.replace("整体列", "整列"), prefix.replace(r"U\x", r"V\x").replace("V+1", "U+1")):
+            with self.subTest(edited=edited), self.assertRaisesRegex(ValueError, "公式"):
+                join(edited)
+
     def test_periods_normalizes_words_but_preserves_sign_and_order(self):
         original = self.original.replace("x+1", r"i\xrightarrow{\ \text{same disk}\ }i'+1")
         prefix = self.prefix.replace("x+1", r"i\xrightarrow{\ \text{同一圆盘}\ }i'+1")
