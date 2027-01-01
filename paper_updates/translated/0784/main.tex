@@ -1,0 +1,3979 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{lmodern,amsmath,amsthm,amssymb,mathtools,mathrsfs}
+\usepackage[a4paper,textwidth=165mm,textheight=244mm,
+  centering,headheight=15pt,headsep=19pt,footskip=28pt]{geometry}
+\DeclareFontFamily{U}{rsfs}{\skewchar\font127}
+\DeclareFontShape{U}{rsfs}{m}{n}{<-6.5>rsfs5<6.5-8>rsfs7<8->rsfs10}{}
+\DeclareMathAlphabet{\mathscr}{U}{rsfs}{m}{n}
+\usepackage{booktabs,array,tabularx,enumitem,xcolor,graphicx,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathmorphing,backgrounds}
+\usepackage{etoolbox}
+\usepackage{xurl,fancyhdr,needspace}
+\definecolor{ink}{HTML}{142F39}
+\definecolor{link}{HTML}{025D70}
+\definecolor{bronze}{HTML}{84502B}
+\usepackage[unicode,psdextra,pdfencoding=auto,colorlinks,linkcolor=link,citecolor=link,urlcolor=link,
+  linktoc=all,pdfauthor={OpenAI}]{hyperref}
+\hypersetup{pdftitle={典范 Langlands 群及其局部映射},
+  pdfsubject={算术张量曲线与 Langlands 群},pdflang={zh-CN},pdfdisplaydoctitle=true}
+\usepackage{bookmark}
+\bookmarksetup{depth=2,numbered,open,openlevel=1}
+\ctexset{section={format=\Large\bfseries\raggedright\color{ink}},
+  subsection={format=\large\bfseries\raggedright},part={number=\Roman{part}}}
+\pretocmd{\section}{\Needspace{6\baselineskip}}{}{}
+\pretocmd{\subsection}{\Needspace{4.5\baselineskip}}{}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\normalfont\small\color{ink}典范 Langlands 群及其局部映射}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\emergencystretch=1.5em
+\raggedbottom
+\setcounter{tocdepth}{1}
+\makeatletter
+\patchcmd{\l@part}{2.25em}{.72em}{}{}
+\pretocmd{\l@part}{\Needspace{4\baselineskip}}{}{}
+\patchcmd{\l@section}{1.0em}{.13em}{}{}
+\patchcmd{\l@section}{\bfseries}{\mdseries}{}{}
+\patchcmd{\l@section}{1.5em}{2.18em}{}{}
+\makeatother
+\patchcmd{\thebibliography}{\section*{\refname}}%
+  {\Needspace{10\baselineskip}\pdfbookmark[0]{\refname}{bibliography}%
+   \section*{\refname}}{}{}
+\AtBeginEnvironment{thebibliography}{\small\raggedright}
+\apptocmd{\thebibliography}{\setlength{\itemsep}{3.8pt plus .4pt minus .3pt}}{}{}
+\setlist{itemsep=.20em,topsep=.4em,parsep=0pt}
+\numberwithin{equation}{section}
+\allowdisplaybreaks[1]
+\widowpenalty=5000
+\clubpenalty=5000
+\interfootnotelinepenalty=8000
+\renewcommand{\proofname}{证明}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{notation}[theorem]{记号}
+\newtheorem{example}[theorem]{例}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\newcommand{\reserveheading}[1]{%
+  \BeforeBeginEnvironment{#1}{\Needspace{4.5\baselineskip}}}
+\forcsvlist{\reserveheading}{theorem,lemma,corollary,proposition,definition,notation,example,remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\F}{\mathbb F}
+\newcommand{\A}{\mathbb A}
+\newcommand{\Qbar}{\overline{\Q}}
+\newcommand{\U}{\mathrm U}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\ind}{\mathbf 1}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\SU}{SU}
+\DeclareMathOperator{\St}{St}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Ind}{Ind}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\id}{id}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\articleid}[1]{{\footnotesize\nolinkurl{#1}}}
+\makeatletter
+\renewcommand{\maketitle}{%
+  \thispagestyle{plain}
+  \begin{center}
+  \vspace*{2mm}
+  {\LARGE\bfseries\color{ink}\printedtitle\par}
+  \vspace{4mm}
+  {\large\@author\par}
+  \vspace{1.2mm}
+  {\small\@date\par}
+  \end{center}\vspace{2mm}}
+\makeatother
+
+\title{典范 Langlands 群及其局部映射}
+\newcommand{\printedtitle}{典范 Langlands 群及其局部映射}
+\author{OpenAI}
+\date{2026 年 12 月 30 日}
+\begin{document}
+\maketitle
+\begin{abstract}
+任取两条带标记的算术张量曲线，若它们在所有秩上都实现了 \(\GL_n\) 的酉尖点互反性，则它们给出的群在 Weil 群之上同构。
+保持每个数域上的标号的同构，除相差一个由 Weil 核中元素给出的共轭外，是唯一的。
+到 Weil 群的投影分裂，然而对每一个连续同态截面，
+都存在一个自然密度为一的素位集合，在这些素位处，该截面给出的 Frobenius 提升与带标记的提升不共轭。
+在采用相同的 Weil 局部化映射时，无穷地方的局部映射共轭。
+在单因子的每个整体轨道上，用一项有限检验即可判定在每个有限地方投影所得的整个映射是否共轭。
+对于对数联络，我们构造了两个可能不同的等价。
+一个保持张量积，另一个把每个有限地方的带滤过 Weil--Deligne 对对应起来。
+对于两个纯对象之间的扩张，只要其中一个对象经由 Weil 群分解，这两个等价就一致。
+\end{abstract}
+
+\section{引言}\label{sec:intro}
+
+所有实现酉尖点对应的带标记算术张量曲线，都给出 Weil 群之上的同一个 Langlands 群。
+我们构造一个同构，它保持每个数域上的尖点标号。任意两个这样的同构只相差由 Weil 核中一个元素给出的共轭。
+
+一个标号指明一个同构类。为看清同构类怎样能够确定一个群扩张，
+考虑核的一个因子 \(\SU(2)\)。在该因子的稳定子所固定的域上，
+将它的标准表示延拓到曲线的群上。其外平方在核上与平凡直线一致。
+二者之比是 Weil 群的一个特征标，即行列式，可以从标号读出。
+对每个单根算出一个这样的特征标，就能恢复该扩张。
+
+这个群在 Weil 群之上有一个连续同态截面。然而，
+对于\emph{每一个}这样的截面，都有一个自然密度为一的素位集合，
+在这些素位处，曲线上带标记的 Frobenius 元与截面给出的提升甚至都不共轭。
+因此，局部映射还携带着大量信息。我们确定整体同构能在多大程度上把这些局部映射对应起来，
+以及它能把曲线上扩张理论的哪些内容一并搬移过去。
+
+\subsection{整体唯一性}
+
+Weil 对一个数域的各有限扩张上的伊代尔类、它们的范数以及局部映射给出了统一的描述\cite{hWeilClass,weilTate}。Langlands 提议用一个复 pro-约化群对一般线性群的等压表示作分类。
+他注意到，即使给每个整体对象指定一个局部分量，交织算子空间上的映射仍未确定~\cite[\S2]{hLanglandsMotives}。Kottwitz 提议在 Weil 群之上取一个具有紧核的拓扑群，
+配以在共轭意义下确定的局部映射~\cite[\S12]{hKottwitz}。Arthur 提议用本原自守族来标记核的各个单连通因子~\cite[\S\S1--4]{hArthurGroup}。
+
+固定一个代数闭包 \(\Qbar\)、绝对 Weil 群 \(W_\Q\)（在 \(\Gamma_\Q=\Gal(\Qbar/\Q)\) 之上）以及它的对数范数的中心分裂。
+设 \(Z_i=\R\times K_i\) 为文献\cite[定理~1.1 和~1.2]{Converse} 中两条对所有数域同时给定的带标记曲线的对称群。
+二者的容许初始张量价格可以不同。固定投影 \(\pi_i:Z_i\to W_\Q\)，
+它们在每个数域上都诱导给定的伊代尔类映射。记 \(D_i=\ker\pi_i\)。
+对于数域 \(F\subset\Qbar\)，\(W_F\) 和 \(Z_{i,F}\) 分别是 \(\Gamma_F\) 的原像。
+设 \(P\) 是 \(Z_{i,F}\) 的一个有限维不可约酉表示。
+它以 \(\Pi_{i,F}(P)\) 为标号，后者是 \(\GL_{\dim P}(\A_F)\) 的酉尖点表示。
+若 \(P\) 在时间子群上平凡，则称这个标号是\emph{中心化的}。
+
+\begin{theorem}[典范群]\label{thm:global}
+存在一个拓扑群同构 \(f:Z_1\to Z_2\)，
+满足 \(\pi_2 f=\pi_1\)，保持中心时间分裂，
+并使得对每个数域 \(F\subset\Qbar\) 以及每个不可约酉表示 \(P\)（其作用群为 \(Z_{2,F}\)），
+都有
+\[
+              \Pi_{1,F}(P\circ f|_{Z_{1,F}})=\Pi_{2,F}(P).
+\]
+对于任意一个固定的 \(F\)，拓扑同构 \(Z_{1,F}\to Z_{2,F}\) 若在 \(W_F\) 之上且保持 \(F\) 上的中心化标号，
+则它具有 \(\operatorname{Ad}(d)\circ f|_{Z_{1,F}}\) 的形式，
+其中 \(d\in D_2\) 是一个固定的元素。\(d\) 的不确定性恰好由 \(Z(D_2)^{W_F}\) 给出。
+\end{theorem}
+
+在 \(Z(D_2)\) 上的共轭作用经由 \(W_F\) 分解。
+特别地，在一个域上保持标号的比较同构，可以延拓为 \(\Q\) 上的比较同构，
+并且处处保持标号。这一唯一性断言的假设并不要求局部映射一致。
+存在性的证明则要用到所有域上的标号。
+
+证明有两个主要步骤。对越来越大的域取限制，可以恢复 \(K_i^\circ\) 的正表示半环。
+我们采用 Kazhdan、Larsen 和 Varshavsky 所给形式的连通情形重构定理~\cite{hKLV}。
+所得同构把两个核 \(D_i\) 对应起来。到这时，
+我们才需要在一条曲线上使用文献~\cite{Kernel} 的乘积定理，
+这条曲线甚至可以是第三条曲线。由此可知，每条曲线上的核都是单连通紧单群的乘积。
+
+对于基本权 \(\omega\) 及其对应的单根 \(\beta\)，
+比较最高权为 \(2\omega-\beta\) 的表示的两个副本。
+一个出现在基本表示的张量平方中，另一个则由相邻的基本权构造。
+借助 Rajan 的消失定理~\cite{xRajanSchur}，
+我们可以把这些表示延拓到各自稳定子域上的群。这两个副本所相差的特征标给出了该扩张的 \(\beta\) 坐标（引理~\ref{global:root}）。
+相邻基本权的置换由张量诱导处理。为证明唯一性，我们在诱导之前作一次二次扭曲，
+借此恢复域覆盖中指定一叶上的标号（引理~\ref{global:sheet}）。
+
+\subsection{分裂与局部映射}
+
+在两个群中任取其一，用 \(Z\)、\(D\)、\(\pi\) 分别表示这个群、它的 Weil 核及其投影。
+给定一个钉扎，就是对每个因子固定一个极大环面、一个单根系以及复化李代数中每个单根空间内的一个向量。
+保持这些钉扎的作用可以置换各因子，也可以作用于它们的图。
+
+\begin{theorem}[在 Weil 群之上的分裂]\label{thm:splitting}
+投影 \(Z\to W_\Q\) 有一个保持时间的连续同态截面。
+对每个数域 \(F\)，在范数为一的群 \(W_F^1\) 之上，
+没有任何连续同态截面能保持 \(D\) 的一个钉扎。
+
+固定一个连续同态截面 \(\eta:W_F\to Z_F\)，
+并任取带标记的几何 Frobenius 元 \(x_v\)。
+考虑所有这样的有限地方 \(v\)，即 \(x_v\) 在 \(Z_F\) 中与 \(\eta(\pi(x_v))\) 共轭。
+按范数计数时，这些地方构成的集合的自然密度为零。
+\end{theorem}
+
+Arthur 将他所提出的扩张描述为非分裂的\cite[第~467 页]{hArthurGroup}。
+普通截面与保钉扎截面之间的区别，在他从中心特征标出发的构造中就已经出现（第~\ref{sec:splitting} 节）。
+对于我们的群，推论~\ref{global:section} 仿照 Vinberg 的增强群~\cite{xSchieder} 的做法，
+利用极大环面显式给出了一个普通截面。定理~\ref{thm:splitting} 中的每个障碍都能用一个二维表示检测出来。
+对于密度断言，在所有域上都可以用同一个这样的表示，
+并对迹近乎相等的情形使用估计式~\eqref{splitting:close}。
+证明中没有把 \(D\) 的各因子与其他约化群上某个预先指定的本原族目录中的各项对应起来。
+
+我们直接比较两个带标记的映射。将 \(Z_1\) 与 \(Z_2\) 借助定理~\ref{thm:global} 等同起来。
+在地方 \(v\)（属于 \(F\)）处，取具有相同 Weil 局部化映射的两个局部同态 \(j_1,j_2:\mathcal L_v\to Z_F\)。
+这里，在无穷地方有 \(\mathcal L_v=W_{F_v}\)，
+在有限地方则为 \(W_{F_v}\times\SU(2)\)。
+第二个因子记录单值性。将这两个同态与任一线性参数复合，
+得到的局部表示都同构。如果要用同一个共轭元把 \(j_1,j_2\) 联系起来，
+它就必须对所有参数同时适用。
+
+\begin{theorem}[局部比较]\label{thm:local}
+在无穷地方有 \(j_2=\operatorname{Ad}(d)\circ j_1\)，
+其中 \(d\in D\) 是一个固定的元素。在有限地方，
+对每个 \(w\in W_{F_v}\) 都存在一个 \(d\in D\)，
+使此等式在 \(\langle w\rangle\times\SU(2)\) 上成立。
+
+设 \(U\) 是由 \(D\) 的单因子构成的有限乘积，
+且在某个有限地方的局部群作用下稳定。若 \(j_1(W_{F_v})\) 在 \(U\) 上的共轭作用的像的闭包含有一个稠密循环子群，
+则模去其余因子后，存在 \(U\) 的一个元素使上述等式在整个局部群上成立。
+
+任取由因子的有限多个整体轨道组成的并集，都存在 \(F\) 的一个有限 Galois 扩张，
+使得在此扩张及其每个进一步的有限扩张上，在每个地方，
+模去其余因子后，两个局部映射作为整体共轭。共轭元可以依赖于地方。
+\end{theorem}
+
+在原域的分歧地方，一个能同时处理 Frobenius 元和 Deligne 群的共轭元，
+还必须对惯性群也适用。单个因子上的障碍属于一个有限的上闭链类集合，
+这些类在每个循环子群上都平凡（命题~\ref{local:residual}）。
+例如，满足推论~\ref{local:centralizer} 的阿贝尔中心化子判别准则时，
+该障碍就消失。对因子的一个整体轨道，只用第一条曲线就能确定一份有限的标量检验清单。
+每项检验都要用到某个因子的稳定子域的一个地方处的一组算术 Frobenius 提升。
+检验值相等，等价于在每个地方，映射投影到这一轨道以后作为整体共轭（推论~\ref{strict:orbit-test}）。
+例~\ref{local:spin} 给出了两个映入 \(\mathrm{Spin}(8)\) 的同态，
+逐项作共轭性检验无法将它们区分开来。该例并未给出两条具有不等价局部映射的曲线。
+
+对每个轨道，我们构造一个 Weil 群之上的投影，
+将 \(D\) 满射到该轨道的因子之积。在 Weil 群之上的有界同态中，
+只要给定该投影在一个有限集以外的 Frobenius 类，
+就能在扩大后的目标群的共轭意义下唯一确定它（命题~\ref{strict:full}）。
+假设在每条曲线上，具有这些 Frobenius 类的这样一个同态，
+限制到某个给定的地方后，都给出同一个局部参数，这里允许在目标群中用同一个元素对整个局部群上的映射作共轭。
+那么，在这个地方，投影到该轨道后的映射作为整体共轭（定理~\ref{strict:criterion}）。
+用于比较的局部参数可以随地方而变。
+
+\subsection{对数联络的两种比较}
+
+对数联络记录了无法从迹恢复的扩张。等价地，也可以在分次系数丛上考察幂零 Higgs 场\cite[定理~13.7]{Log}。
+我们给出比较其范畴的两种方法，它们同时适用于所有域和所有有限标记。
+两种比较都把紧调和类连同它们的杯积对应起来。为搬移留数，
+在每个有理素数处为系数选取酉交织算子 \(u_V\)，
+要求它们关于与 \(D\) 作用交换的线性映射是自然的。
+对于分次纤维上的留数值 \(A\)，若将该纤维记作 \(V\)，
+则有两种选择
+\[
+                  A\longmapsto u_{\End V}(A),
+            \qquad A\longmapsto u_V A u_V^{-1}.
+\]
+第一种给出张量等价（定理~\ref{layers:comparison}）。
+张量积上的留数为 \(A\otimes 1+1\otimes B\)，
+两个嵌入映射都是 \(D\) 线性的。第二种给出正合线性等价，
+它保持每个带滤过的局部 Weil--Deligne 对，
+也保持平凡直线的扩张所满足的所有局部分裂条件（定理~\ref{layers:additive}）。
+
+\newpage
+在例~\ref{layers:example} 中，
+即使在同一条曲线上使用同一个 \(u\)，第一种选择也会给出秩为三的单值算子，
+而第二种给出的秩为一。借助第二个素数，我们证明这个特定的线性等价不可能配备任何张量结构。
+然而，若扩张 \(M\) 的两端都是纯对象，且其中一个经由 Weil 群分解，
+则两种选择在 \(M\) 上一致，在以 \(M\) 为子对象、以平凡直线为商的每个扩张上也一致。
+于是，张量等价保持那些在任一给定有限集之外忽略滤过后局部分裂的扩张所成的空间（推论~\ref{layers:first}）。
+如果在每个有理素数处，都存在 \(D\) 的某个元素，
+使得在由 \(\Q\) 上的代数系数所检测到的商群上，
+两个局部映射作为整体由该元素共轭，那么我们就能选取处处一致的两个等价（推论~\ref{layers:strict}）。
+
+
+\par\bigskip
+\pdfbookmark[0]{目录}{toc}
+{\linespread{1}\fontsize{12}{21}\selectfont\tableofcontents}
+\clearpage
+\part{在所有数域上用同一个同构}\label{part:global}
+
+\section{两条曲线的共同之处}\label{sec:setting}
+
+如文献~\cite[定理~1.1 和~1.2]{Converse} 那样，
+任取两条带标记的算术张量曲线，每一条都是对 \(\Q\) 的同一个代数闭包中的所有数域同时固定的。
+它们的容许欧氏价格可以不同。\(\GL_n\) 的每个酉尖点表示在每条曲线上都标记一个单表示。
+任给两个标号，在两条曲线上取张量积，所得各组成因子的标号和重数都相同。
+为比较交织算子，我们要找一个群同构，使沿它的拉回实现这一匹配。
+我们先指明应当在哪个商群之上寻找同构，再列出目前已经能够比较的同构类上的运算。
+
+\subsection{固定到 Weil 群的投影}
+
+用 \(\Qbar\) 表示这个代数闭包。固定 Weil 群 \(W_\Q\)（在 \(\Gamma_\Q=\Gal(\Qbar/\Q)\) 之上）以及它的对数范数的正对角分裂 \(s\)。
+对数域 \(F\subset\Qbar\)，用 \(W_F\) 表示 \(\Gamma_F=\Gal(\Qbar/F)\) 的原像，
+用 \(W_F^1\) 表示其中范数为一的紧子群。
+在 \(W_F^{\rm ab}\) 中，中心元 \(s(x)\) 的一个伊代尔代表在每个无穷地方的分量为 \(e^{x/[F:\Q]}\)，
+在每个有限地方的分量为 \(1\)。对每条曲线，固定一个满射 \(\pi: Z=\R\times K\to W_\Q\)，
+它位于该曲线的 Galois 投影 \(\gamma\) 之上，
+且通过阿贝尔化诱导该曲线的伊代尔类映射 \(b_F\)，
+这对所有 \(F\) 同时成立。置 \(Z_F=\gamma^{-1}(\Gamma_F)=\R\times K_F\)。
+称同构 \(f\) 位于 Weil 群之上，是指对这些固定的选取严格有等式 \(\pi_2 f=\pi_1\)。
+
+\begin{lemma}[公共商群]\label{setting:weil}
+对每条曲线，置 \(D=\overline{[K^\circ,K^\circ]}\)。
+对每个 \(F\)，均有 \(K_F^\circ=K^\circ\)，
+且通过上述投影得到
+\[
+ K_F/K^\circ=\Gamma_F,\quad K_F/D=W_F^1,\quad
+ Z_F/D=W_F=s(\R)\times W_F^1,\quad
+ Z_F^{\rm ab}=F^\times\backslash\A_F^\times
+\]
+此外，\(\pi(K^\circ)=(W_F^1)^\circ\)，且 \(\pi(x,1)=s(x)\)。
+\end{lemma}
+\begin{proof}
+由文献~\cite[引理~2.1]{Kernel}，这些断言在两条曲线上各自成立。
+\end{proof}
+
+在每个有理地方处，选取它到 \(\Qbar\) 的一个延拓和一个经典的 Weil 局部化映射，
+两边采用同一个嵌入。记 \(v\) 为这个延拓在 \(F\) 上的限制，
+将诱导的局部化映射记作 \(\lambda_v:W_{F_v}\to W_F\)。
+局部群 \(\mathcal L_v\) 在有限地方为 \(W_{F_v}\times\SU(2)\)，
+在无穷地方为 \(W_{F_v}\)。取位置 \(\xi\) 位于 \(v\) 之上，
+用 \(\jmath_{\xi,F}\) 表示将 \(\mathcal L_v\) 嵌入为 \(\xi\) 在 \(Z_F\) 中的稳定子的映射。
+在每条曲线上，对于给定的延拓，可以作出安排，使整个局部群上都有
+\begin{equation}\label{setting:localization}
+                  \pi\jmath_{\xi,F}(w,u)=\lambda_v(w)
+\end{equation}
+其中在无穷地方略去 \(u\)。事实上，在每条曲线上各用 \(K^\circ\) 中的一个元素作一次共轭，
+就足以同时处理限制到所有域的情形，见文献\cite[式~(2.1)及其证明]{Kernel}。
+这里的 \(\xi\) 已包含搬移后的位置和标记。
+对有限地方 \(v\mid p\)，Deligne 坐标采用 \(p\) 处的分裂结点标记。
+若在该处采用非分裂标记，则需用 \(W_{\Q_p}\) 的无分歧二次特征标在 \(W_{F_v}\) 上的限制来修正\cite[推论~14.2]{Local}。
+我们保持 \(\pi\) 不动，可以对任一延拓分别作此选择。
+比较 \(\lambda_v\) 的两个提升则是进一步的问题。
+在有限地方，用 \(q_v\) 表示剩余域的大小，
+用 \(\Phi_v\) 表示时间为 \(\log q_v\) 的一个算术 Frobenius 提升。
+在这样的地方，省略 Deligne 坐标意味着 \(u=1\)。
+
+\subsection{在每个域上匹配同构类}
+
+用 \(R^+(G)\) 表示紧群 \(G\) 的有限维连续复表示的同构类在直和与张量积下构成的半环。
+将 Hermite 型平均化，就得到一个酉实现，加法幺半群则以不可约表示的同构类为自由生成元。
+对曲线的两种选取，记 \(Z_{j,F}=\R\times K_{j,F}\)，
+并用 \(\Pi_{j,F}\) 表示一个不可约酉参数所对应的尖点标号，
+其中 \(j=1,2\)。这里对参数 \(P\) 采用\emph{正向}约定。
+在球型的有限地方，它的 Satake 类从几何 Frobenius 元上的取值得到，
+即
+\[
+                    P(\jmath_{\xi,F}(\Phi_v^{-1})).
+\]
+在连续不可约酉表示上，标量 \(e^{itx}\) 给出时间 \(x\) 的作用。
+去掉该标量，相当于去掉其标号的范数扭曲 \(|\det|_{\A_F}^{it}\)。
+事实上，行列式是中心特征标沿伊代尔类映射的拉回，而该映射将时间轴满射到无穷处各分量相同的正标量所成的群。
+若 \(\R\) 的一个连续特征标的 \(n\) 次幂平凡，
+则该特征标本身平凡。因此，将 \(K_{j,F}\) 的单表示沿时间作平凡延拓，
+所得到的标号恰好是\emph{中心化的}标号，也就是中心特征标在这条对角线上平凡的那些标号\cite[定理~1.2]{Converse}。
+
+\begin{proposition}[按尖点标号匹配]\label{setting:inputs}
+对每个数域 \(F\subset\Qbar\)，按中心化尖点标号相等进行匹配，便定义了一个保持维数的同构
+\[
+            M_F:R^+(K_{1,F})\ \xrightarrow{\sim}\ R^+(K_{2,F}).
+\]
+它保持对偶与外幂。这些映射 \(M_F\) 与 \(\Gamma_{\Q}\) 的搬移作用交换，
+并且对每个有限扩张 \(E/F\) 都与限制、诱导及张量诱导交换。
+对 \(W_F^1\) 的任一表示，它在两边的拉回相互匹配。
+在每个 \(v\) 处，将匹配的两个模沿时间作平凡延拓，
+再分别沿 \(\mathcal L_v\) 在所选位置处的映射作限制，
+所得局部表示同构。
+\end{proposition}
+
+\begin{proof}
+将紧群的每个表示沿时间作平凡延拓，应用文献~\cite[定理~1.1，16.2 和~17.1]{Converse}。
+特别地，对一张有限清单施行某项运算，两边输出的局部参数一致。
+由唯一性引理\cite[引理~15.1]{Converse}，
+这些局部参数决定了包含重数在内的整张尖点清单。对来自 \(W_F^1\) 的两个拉回，
+由式~\eqref{setting:localization} 可用相同的论证，
+只需将 Weil 表示在 \(s(\R)\) 上作平凡延拓。
+对 \(\sigma\in\Gamma_{\Q}\)，
+选取一个提升 \(k_\sigma\in K_j\)。
+将 \(V\) 从 \(K_{j,F}\) 搬移到 \(K_{j,\sigma F}\)，
+所得表示为 \(k\mapsto V(k_\sigma^{-1}kk_\sigma)\)。
+换一个提升，得到的表示与之同构。其标号在 \(\sigma\) 下逐地方搬移，
+见文献\cite[第~16 节]{Converse}。
+以上所有运算都保持时间轴上作用的平凡性。
+\end{proof}
+
+因此，我们要找一个同构 \(f\)，如定理~\ref{thm:global} 所述，
+使得 \(f_F^* M_F[V]=[V]\) 对每个 \(F\) 和每个 \(V\) 都成立，
+其中 \(f_F\) 表示该同构在 \(K_{1,F}\) 上的限制。
+
+我们回顾一下两种诱导的一个区别。对各叶选取代表元 \(k_i\)，
+其中叶集为 \(K_{j,F}/K_{j,E}\)，
+并取一个模 \(V\)，其作用群为 \(K_{j,E}\)。
+在该模的空间的各个副本 \(V_i\) 之间，元素 \(k\in K_{j,F}\) 给出箭头
+\[
+                V_i\longrightarrow V_{ki},\qquad
+                v\longmapsto V(k_{ki}^{-1} k k_i)v .
+\]
+诱导采用这些空间的直和。张量诱导则采用它们的张量积，
+并对纯张量的各个分量施行上述置换，不带符号\cite[式~(16.3)]{Converse}。
+即使 \(E/F\) 不是正规扩张，我们也会使用这两种运算。
+
+Drinfeld 研究了单位连通分支为殆单群之积的 pro-半单群的重构问题。
+他对概有限分支群的各个开子群取原像，使用这些原像的带外幂运算的表示半环\cite[\S4.3.6和定理~4.3.7]{hDrinfeldPro}。
+为得到全忠实性，他假设，对每个开子群，以中心为值的扩张类沿该中心的任意不变特征标作推出后消失。
+他的证明利用最高权直线上的特征标恢复扩张的乘法法则\cite[命题~4.8.7 的证明，式~(4.20)]{hDrinfeldPro}。在这里，
+连通群的李群商中可能有中心环面。我们将固定整个范数为一的 Weil 商群，
+并利用它的提升性质来延拓导出群的表示。然后利用张量诱导，
+我们就能比较同一最高权的两种不同延拓。
+
+
+
+\section{恢复 Weil 群之上的扩张}\label{sec:global}
+
+为构造同构，我们在所有域上使用第~\ref{sec:setting} 节的匹配。
+先限制到越来越大的域，以恢复单位连通分支。这样就能把对一条专门构造的曲线的 Weil 核的描述搬到所考虑的每条曲线上，
+从而得到每个单因子的基本表示。在某一基本权的稳定子所固定的域上工作，
+就能度量比较非连通群时出现的标量不确定性。至于唯一性，
+只需在一个域上中心化标号一致就够了。
+
+
+\subsection{通过限制到较大的域来恢复单位连通分支}
+
+一个不可约表示在过渡到更大的域时可能分裂。作一个充分大的有限扩张后，
+它的各个不可约直和项在单位连通分支上仍然不可约。我们利用这个事实恢复该分支的正表示半环。
+关键在于必须记住实际出现的各个直和项。例如，同秩的单连通紧单李群的抽象表示环都是彼此同构的多项式环\cite[注~1.3]{hKLV}。
+
+\begin{proposition}[单位连通分支的比较]\label{global:connected}
+记 \(L_i=K_i^\circ\)，其中两个系统如命题~\ref{setting:inputs} 所述。
+存在一个拓扑同构 \(a:L_1\to L_2\)，
+使得
+\begin{equation}\label{global:restriction}
+       a^*(M_F[V]|_{L_2})=[V|_{L_1}]
+       \qquad ([V]\in R^+(K_{1,F}))
+\end{equation}
+对所有数域 \(F\subset\Qbar\) 同时成立。
+除相差由 \(D_2\) 的一个元素给出的共轭外，
+它是唯一的。它满足 \(\pi_2a=\pi_1|_{L_1}\)，
+将 \(D_1\) 与 \(D_2\) 等同起来，
+并且在单位连通分支及其闭导出群上都交织 \(\Gamma_\Q\) 的外作用。
+在等同后的核上，所有相匹配的表示都有相同的不可约组成因子，
+且重数相同。
+\end{proposition}
+
+\begin{proof}
+\emph{限制。}设 \(K\) 为紧群，满足 \(K/K^\circ=\Gamma_\Q\)，且有如上所述的域子群 \(K_F\)。由限制得到
+\begin{equation}\label{global:limit}
+            \varinjlim_F R^+(K_F)\ \xrightarrow{\ \sim\ }                          R^+(K^\circ).
+\end{equation}
+事实上，\(K^\circ\) 的每个不可约表示都出现在 \(K\) 的某个表示的限制中。
+由 Peter--Weyl 定理\cite{hPeterWeyl}，
+采用文献\cite[第~III 章，定理~(3.1)]{hBTD} 所述的紧群形式，
+限制后的矩阵系数张成 \(C(K^\circ)\) 的一个稠密子空间。
+如果少了某个不可约表示，它的全部矩阵系数就都与这个子空间正交。
+该表示的像是紧李群，其中 \(K^\circ\) 的像是单位连通分支，
+因为模去它所得的商是概有限群。这个分支的原像是开子群，
+等于某个 \(K_F\)。因此，在 \(K^\circ\) 上的每个不可约直和项已经能在它自己的空间上给出 \(F\) 上的一个表示。
+为证明单射性，将两个表示放到一个公共域上，取它们的联合像，
+它是一个李群。同一论证表明，\(K^\circ\) 的像与某个更小的、对应于域的开子群的像相等。
+于是，在 \(K^\circ\) 上的任一交织算子对该子群仍然适用。
+给定任一数域，包含它的各个域在式\eqref{global:limit} 中构成共尾子系。
+
+由命题~\ref{setting:inputs}，
+映射 \(M_F\) 诱导一个保持对偶的同构 \(M:R^+(L_1)\to R^+(L_2)\)。
+我们使用 Kazhdan、Larsen 和 Varshavsky 的重构定理\cite[定理~1.2]{hKLV}，
+他们指出 McMullen 和 Handelman 先前已经给出了证明\cite{hMcMullen,hHandelman}。
+下面说明怎样把这一定理对连通约化代数群的表述应用于这个特定同构。
+
+\emph{有限清单。}设 \(A\) 是 \(L_1\) 的一张有限表示清单。
+用 \(H_1,H_2\) 分别表示 \(L_1,L_2\) 在 \(A,M(A)\) 上的联合像。\(H_1\) 的不可约表示恰为由 \(A\) 中的表示及其对偶组成的张量字的组成因子，
+这里也包括空字。事实上，这些字的系数张成一个能分离点的自伴代数，
+因此仍可应用稠密性和正交性。对 \(H_2\) 也有同样的结论。
+由于不可约表示恰为加法不可分解元，\(M\) 因而将 \(R^+(H_1)\) 和 \(R^+(H_2)\) 等同起来。
+
+将每张清单中的表示取直和，得到忠实酉实现。在其中取复 Zariski 闭包 \(G_i\)，
+即 \(H_i\) 的闭包。这个闭包是连通约化群。
+事实上，由紧性及 Zariski 稠密性，每个代数表示都完全可约。
+限制使 \(G_i\) 与 \(H_i\) 上的半环相同，
+因为由稠密性知交织算子相同，且上述张量字都是代数的。
+此外，\(H_i\) 是 \(G_i\) 的极大紧子群。
+为说明这一点，注意任何更大的紧子群 \(U\) 都有同样的张量字描述，
+而一个字中的每个 \(H_i\) 不动向量已经是 \(G_i\) 不动的。
+这样一来，在右侧对 \(H_i\) 取平均，系数就只能给出常数函数，
+然而它们必须在 \(U/H_i\) 上的连续函数空间中稠密。
+
+对这些半环上的 \(M^{-1}\) 应用重构定理。
+由极大紧子群的共轭性得到一个同构 \(H_1\to H_2\)，
+沿它的拉回诱导 \(M^{-1}\)。对于任何这样的同构，
+借助忠实直和之间的交织算子都能将它延拓到 Zariski 闭包。
+因此，两个这样的同构只相差某个 \(g\in G_2\) 给出的共轭。
+由于 \(g\) 正规化 \(H_2\)，故 \(g^*g\) 与 \(H_2\) 交换。
+因此，在 Cartan 分解中，\(g\) 的紧因子给出同一共轭。
+这里用到的分解与共轭性见文献\cite[预印本的引理~3.5和定理~3.6--3.7]{hAdamsTaibi}。
+
+\emph{一个统一的同构。}对每张清单，在联合像的整个半环上诱导 \(M^{-1}\) 的那些同构，
+在 \(H_2\) 的共轭作用下构成一个紧轨道。对于任何子清单，
+每个这样的同构都使该子清单中的表示的核相互匹配，因而可以下降为相应的同构。
+沿商映射将表示拉回到较大的像上就可看出，下降所得的映射在较小的整个半环上仍诱导 \(M^{-1}\)。
+在这些轨道的乘积中，相容性是闭条件，而从各张清单之并出发，
+就能满足任意有限多个相容性条件。由紧性得到一族相容的同构。
+由分离点的性质和紧性，每个 \(L_i\) 都是其各联合像的逆极限。
+于是得到 \(a\) 满足式\eqref{global:restriction}。
+
+对于 \(a\) 的两种选取，在任一联合像 \(H_2\) 中的共轭元都可以取在其导出群中。
+事实上，连通紧李群是其中心的单位连通分支与其导出群之积。
+后者就是 \(D_2\) 的像。因此，所有清单对 \(D_2\) 中的共轭元所施加的闭条件具有有限交性质，
+这就证明了在相差一次这样的共轭的意义下的唯一性。
+
+\emph{到 Weil 群的投影与连通分支。}由引理~\ref{setting:weil}，
+式\eqref{global:limit} 同样适用于 \(W_\Q^1\)。
+其单位连通分支是阿贝尔群，该分支的每个特征标都能延拓到某个 \(W_F^1\)。
+它在 \(F\) 上的两个拉回由命题~\ref{setting:inputs} 相互匹配。
+特征标能分离点，故 \(\pi_2 a=\pi_1|_{L_1}\)。
+特别地，\(a\) 将两个核等同起来，式\eqref{global:restriction} 还能进一步限制到这些核上。
+
+对 \(\delta\in\Gamma_\Q\) 选取提升 \(k_i\in K_i\)。
+由 \(k_i\) 给出的共轭将 \(K_{i,F}\) 映到 \(K_{i,\delta F}\)。
+命题~\ref{setting:inputs} 中沿域同构的搬移表明，\(\operatorname{Ad}(k_2)\,a\,\operatorname{Ad}(k_1)^{-1}\) 也满足式\eqref{global:restriction}。
+由唯一性，它与 \(a\) 只相差 \(D_2\) 中元素给出的共轭。
+当 \(\delta=1\) 时，将一个提升取为单位元，
+并让另一个提升变化。由此可见，\(L_i\) 在 \(D_i\) 上的共轭作用在后者中是内作用。
+这就证明了关于两个外作用的断言。
+\end{proof}
+
+\begin{corollary}[每条曲线的 Weil 核]\label{global:kernel}
+考虑第~\ref{sec:setting} 节中任一条对所有域同时给定的带标记曲线。
+不论取何种容许欧氏价格，公共核 \(D\)（各投影为 \(Z_F\to W_F\)）都在拓扑群意义下同构于单连通紧单李群的乘积。
+由命题~\ref{global:connected} 等同这些核时，
+每个 \(\Gamma_\Q\) 中的元素所诱导的因子置换及其 Dynkin 图之间的同构也相互匹配。
+\end{corollary}
+
+\begin{proof}
+比较单位连通分支时不需要单连通性。在给定曲线的价格下，
+文献\cite[定理~1.1]{Kernel} 构造了一条对所有域同时给定的带标记曲线，
+它具有上述乘积描述。其标记可以不同于给定的标记。命题~\ref{global:connected} 将两条曲线的单位连通分支等同起来，
+因而也将它们的闭导出群等同起来。由引理~\ref{setting:weil}，
+这些闭导出群正是 Weil 核。这里仅在这一步使用辅助曲线。
+我们保留原来的两条曲线及其投影和基点选取。内自同构保持各因子不变，
+在其图上的作用平凡，所以关于作用的断言可由命题中对外作用的比较推出。
+\end{proof}
+
+
+
+\subsection{延拓 Weil 核的表示}
+
+固定数域 \(F\)。取 \(\Gamma_F\) 的一个非平凡二次特征标，
+它与平凡直线在 \(K^\circ\) 上一致，但二者的中心化标号不同。
+为恢复这类标量信息，我们先将单个不可约 \(D\) 模 \(V\) 延拓到它的同构类的稳定子上。
+
+在 \(V\) 上，交织算子只确定到相差一个标量。
+由此得到的稳定子的射影作用在 \(D\) 上可以是非平凡的。
+在一个实际表示中，考察 \(V\) 的重数空间，其上的射影作用经由 Weil 群分解。
+将这个作用提升为酉作用，是 Rajan 关于实现内自同构的结果\cite[\S8，注~5]{xRajanSchur} 的一个有限维特例。
+他的消失定理还给出了 Labesse 的定理，即容许截面可以沿模去一个中心环面所得的商映射提升~\cite[定理~7.1]{xLabesse}。
+
+\begin{lemma}[延拓到稳定子]\label{global:extension}
+设 \(V\) 为 \(D\) 的不可约酉表示。它的同构类在 \(K_F\) 中的稳定子为 \(K_E\)，
+其中有限扩张 \(E/F\) 包含在 \(\Qbar\) 中。
+在同一个空间上存在连续酉延拓 \(\widetilde V\)，
+其定义域为 \(K_E\)。其他任何这样的延拓都是将它用 \(W_E^1=K_E/D\) 的唯一一个酉特征标扭曲所得。
+不同的特征标给出不同构的延拓。
+\end{lemma}
+
+\begin{proof}
+由 Peter--Weyl 定理，\(V\) 出现在 \(K_F\) 的某个有限维酉表示的限制中。
+事实上，矩阵系数的限制在 \(C(D)\) 中稠密，
+而其他 \(D\) 型的矩阵系数都与 \(V\) 的系数正交。
+这个表示中有限多个等型空间被连续地置换。因此稳定子是开子群，
+由等同 \(K_F/K^\circ=\Gamma_F\) 便得到所断言的域 \(E\)。
+
+将 \(V\) 等型空间写成 \(V\otimes M\)。
+由 \(K_E\) 给出的共轭保持代数 \(1\otimes\End M\)，
+即 \(D\) 在该空间上的换位代数。这个矩阵代数的每个 \(*\) 自同构都由某个酉算子作共轭给出，
+该酉算子在相差一个标量的意义下唯一。由紧性，这就将自同构群在拓扑群意义下与 \(\mathrm{PU}(M)\) 等同起来。
+由于 \(D\) 在换位代数上的作用平凡，我们得到一个连续同态 \(W_E^1\to\mathrm{PU}(M)\)。
+在 \(s(\R)\) 上作平凡延拓，得到 \(\eta:W_E\to\mathrm{PU}(M)\)。
+群
+\[
+   \{(w,u)\in W_E\times\U(M):[u]=\eta(w)\}
+\]
+是 \(W_E\) 以 \(\U(1)\) 为核的一个拓扑中心扩张。
+由 \(\U(M)\to\mathrm{PU}(M)\) 的局部连续截面可知，
+这个扩张也有局部连续截面。
+
+Weil 群 \(W_E\) 局部紧且满足第二可数公理，
+因为它是实直线与下述逆极限之积。对 \(E\) 的可数多个有限 Galois 扩张，
+取相应的范数为一的紧相对 Weil 群，再对它们取逆极限。
+在每个这样的紧群中，范数为一的伊代尔类构成一个满足第二可数公理的有限指数子群。
+因此，由 Moore 的拓扑扩张分类~\cite[定理~10]{xMoore}，
+上述扩张对应于可测上同调群 \(H^2(W_E,\U(1))\) 中的一个类。
+由系数上的收缩映射 \(z\mapsto z/|z|\)，
+这个群是 \(H^2(W_E,\C^\times)\) 的一个直和项，
+这里系数取通常拓扑和平凡作用。由 Rajan 的定理~\cite[定理~1]{xRajanSchur}，
+后一个群为零。因而该扩张有一个连续同态截面。将其第二个坐标限制到 \(W_E^1\)，
+就得到所需的提升 \(L\)。
+
+将 \(L\) 拉回到 \(K_E\)。把 \(k\) 在 \(V\otimes M\) 上的作用乘以 \(1\otimes L(k)^{-1}\)，
+所得算子与 \(1\otimes\End M\) 交换。
+所以原作用为 \(\widetilde V(k)\otimes L(k)\)。
+于是 \(\widetilde V\) 满足群的乘法法则和连续性，
+且 \(L\) 在 \(D\) 上平凡。由 Schur 引理，
+在 \(D\) 上作用相同的两个延拓逐点只相差一个标量。
+这些标量构成一个在 \(D\) 上平凡的连续特征标。
+若有一个延拓与其某个扭曲同构，则该同构本身必与 \(D\) 交换，
+因而是标量，从而迫使该扭曲平凡。
+\end{proof}
+
+\begin{corollary}[Clifford 理论]\label{global:clifford}
+选取代表 \(V\)，在每个 \(K_F\) 轨道中各取一个，
+这里的轨道由不可约 \(D\) 型组成。对每个代表，
+再按引理~\ref{global:extension} 选取一个延拓。
+那么，在同构意义下，\(K_F\) 的不可约酉表示无重复地列为
+\[
+                  \Ind_{K_E}^{K_F}(\widetilde V\otimes R),
+\]
+其中 \(R\) 遍历 \(W_E^1\) 的不可约酉表示的同构类，并拉回到 \(K_E\) 上。
+\end{corollary}
+
+\begin{proof}
+在 Clifford 分解~\cite{xClifford} 中，
+考察 \(D\) 等型空间。对任一不可约 \(K_F\) 模 \(X\)，
+这些空间构成单个轨道，因为每个轨道对应的直和都是稳定的。
+对于选定的型 \(V\)，置 \(R=\Hom_D(V,X)\)，
+让 \(k\in K_E\) 通过 \(f\mapsto X(k)f\widetilde V(k)^{-1}\) 作用。
+这个作用经由 \(W_E^1\) 分解。求值映射将 \(\widetilde V\otimes R\) 等同于 \(V\) 等型空间，
+它的各个平移给出上式中的诱导表示。在该诱导表示中，
+不同陪集承载不同的 \(D\) 型。因此，每个子模都是 \(V\otimes R'\) 的各个平移之和，
+其中所用的 \(W_E^1\) 子模为 \(R'\subset R\)。
+这就从两个方向证明了不可约性。先恢复轨道，再恢复重数模，
+就能得到分类中的两个指标。
+\end{proof}
+
+
+
+\subsection{由基本表示得到的坐标}
+
+固定基域 \(F\)，置 \(B=W_F^1\)。
+由推论~\ref{global:kernel}，对于两个 Weil 核，
+我们可以使用单连通群的同一个乘积 \(D\)，且 \(B\) 在其上的外作用也相同。
+现在将两个群 \(K_{j,F}\) 放进 \(B\) 之上的同一个矩阵群中。
+二者的差别将由一族标量记录，每个单根对应一个标量。
+
+在 \(D\) 的每个单因子的复化上选取一个与紧实形式相容的钉扎。
+令 \(I\) 为各因子的 Dynkin 图的节点集之并。
+用 \(\omega_i,\beta_i\) 分别表示节点 \(i\) 的基本权与单根。
+令 \(V_i\) 为 \(D\) 的最高权为 \(\omega_i\) 的不可约酉表示，
+并选定单位最高权向量 \(v_i\)。外自同构作用于这些图，
+且有唯一的保钉扎代表元\cite[定理~1.3(iii)和引理~1.4]{hDemazurePin}。
+在一个单因子上，保钉扎自同构置换各单根生成元。因此它与对应于紧实形式的共轭交换，
+后者将每个正生成元映到相应降算子的负元。在乘积上，
+还可以置换同构的因子。为说明所有可能性仅此而已，注意到李群没有任意小的非平凡子群，
+因而到一个单李群因子的连续满同态只涉及有限多个因子。
+它们的像是彼此交换的连通正规子群，所以至多有一个非平凡。
+对自同构及其逆应用这一论证，便得到所述置换。
+
+在 \(I\) 上的作用经由 \(\Gamma_F\) 分解。
+将引理~\ref{global:extension} 应用于 \(V_i\) 可知，
+每个轨道都是有限的，且稳定子都是开的。用 \(p(w)\) 表示从 \(V_i\) 到 \(V_{wi}\) 的算子，
+它们交织 \(w\in B\) 所给的保钉扎作用，
+并将 \(v_i\) 映到 \(v_{wi}\)。
+由唯一性可知它们满足群的乘法法则。在任一轨道对应的直和上，
+这些算子只依赖于所涉及的有限多个因子的节点的置换。
+因而 \(p\) 在每个这样的直和上都是连续表示。
+
+置
+\[
+ T=\U(1)^I,\qquad Q=T/Z(D),\qquad
+ H_D=(D\times T)/\{(z,z^{-1}):z\in Z(D)\}.
+\]
+这里，\(z\) 作为 \(T\) 的元素，在每个 \(V_i\) 上以它所对应的标量作用。
+更一般地，\(t\in T\) 以 \(t_i\) 作用于整个 \(V_i\)。
+群 \(D\) 中由钉扎确定的环面上，基本权坐标为 \(t_i\) 的元素在最高权直线上以 \(t_i\) 作用。
+这两种作用在整个表示族上一致，当且仅当所取的环面元素在 \(D\) 的中心内。
+为核对上述等同，注意到在每个单因子上，由单连通性知基本权构成其极大环面的特征标格的一组基\cite[第~V 章，定理~7.1和命题~7.16]{hBTD}。考察在李代数上的作用可知，
+中心是该环面内所有根的公共核。因此基本权能分离中心的点，
+且全部基本表示合在一起在 \(D\) 上忠实。事实上，
+在每个单因子上，每个基本表示的微分都是单射，因而其核包含在中心内。
+于是，在各轨道直和的酉群的乘积中，可以写成 \(H_D=DT\)。
+算子 \(p(w)\) 在 \(T\) 上的作用是坐标置换，
+即 \(w(t)_i=t_{w^{-1}i}\)。
+
+\begin{proposition}[基本权坐标下的两个群]\label{global:model}
+存在连续交叉同态 \(a_j:B\to Q\)，使得在刚才描述的各矩阵群与 \(B\) 的乘积中，这两个群可表为
+\begin{equation}\label{global:fibers}
+ K_{j,F}\ \simeq\
+   \{(d\,t\,p(w),w): d\in D,\ t\in T,\ w\in B,\
+                               tZ(D)=a_j(w)\}.
+\end{equation}
+在每个 \(i\) 的稳定子之上，两个作用在 \(V_i\) 上的表示按相应域上的标号相互匹配。
+若只保留一个在 \(B\) 作用下稳定的单因子集合及这些因子在式\eqref{global:fibers} 中对应的分块，
+就得到模去其余因子之积所得的商，其中 \(a_j\) 也相应地作投影。
+
+为求一个权在 \(t\in T\) 处的值，将该权用基 \((\omega_i)\) 表出，
+再以所得系数为指数，取各 \(t_i\) 构成的相应单项式。
+单根在 \(Z(D)\) 上平凡，且给出一个 \(B\) 等变同构
+\begin{equation}\label{global:root-coordinates}
+              Q \ \xrightarrow{\sim}\ \U(1)^I,\qquad
+              q\longmapsto (\beta_i(q))_{i\in I}.
+\end{equation}
+对任意子群 \(U\subset B\)，映射 \(T^U\to Q^U\) 都是满射。
+\end{proposition}
+
+\begin{proof}
+在每个轨道中选一个节点 \(i\)，设其稳定子域为 \(E\)。
+把 \(V_i\) 延拓到 \(K_{1,E}\) 上，
+见引理~\ref{global:extension}。
+其在 \(K_{2,E}\) 上的匹配对象限制下来给出同一个 \(V_i\)。
+将二者都诱导到 \(F\)。限制到 \(D\) 后，
+轨道中的每个节点都给出一个重数为一的直和项，而它在其稳定子上的延拓就是将 \(i\) 处的延拓搬移所得的表示。
+特别地，由命题~\ref{setting:inputs} 知这些延拓相互匹配。
+在两边分别用酉同构将各直和项与选定的基本表示空间等同起来。
+
+这些矩阵连同到 \(B\) 的投影构成每个群的一个忠实表示，
+因为它们能检测出 \(D\)。由紧性，这是拓扑嵌入。
+设 \(k\) 位于 \(w\) 上方。从它的矩阵右侧消去 \(p(w)\)。
+所得算子保持各分块，并以一个内自同构作用在 \(D\) 上。
+再消去诱导该内自同构的元素 \(d\)，由 Schur 引理，
+剩下的就是 \(t\in T\)。它模 \(Z(D)=T\cap D\) 的类只依赖于 \(w\)。
+事实上，左乘 \(D\) 中的元素就能遍及 \(w\) 上方的整条纤维。
+由此得到式\eqref{global:fibers}，
+对所述各投影也同样成立。从 \(K_{j,F}\) 到 \(H_D/D=Q\) 的映射是先消去 \(p(w)\) 再取等价类所得的，
+它是连续的，因而沿到 \(B\) 的商映射下降为连续映射。
+由乘法得到
+\[
+                  a_j(ww')=a_j(w)\,w(a_j(w')).
+\]
+
+在每个单因子上，用基本权表示各单根的矩阵在 \(\Q\) 上可逆。
+因此，由上述单项式给出的圆周坐标之间的映射是满射，
+其核恰为中心。取乘积就证明了式~\eqref{global:root-coordinates}。
+若 \(q\) 在 \(U\) 下不变，则为各 \(\beta_i(q)\) 选取实辐角，
+使得在节点的每个 \(U\) 轨道上辐角为常数。在每个因子上应用逆矩阵，
+然后取指数。由于换基与每个图置换交换，所得的 \(T\) 中的提升在 \(U\) 下不变。
+\end{proof}
+
+\subsection{到 Weil 群的投影的一个截面}
+
+现在可以用标量环面和 \(D\) 中各极大环面的乘积来构造一个截面。
+若要求它在 \(D\) 上诱导某个指定的作用，就会对 \(a_j\) 施加进一步的条件。
+第~\ref{sec:splitting} 节将在 Arthur 由中心特征标构造群的过程中考察这一区别。
+如果用截面的值作共轭所给的作用恰好由所选的保钉扎代表元给出，
+就称此截面为\emph{保钉扎的}。
+
+\begin{corollary}[保持时间的截面]\label{global:section}
+投影 \(Z\to W_{\Q}\) 有一个保持中心时间分裂的连续同态截面。
+将其限制便得到每个 \(W_F\) 之上的截面。在模型\eqref{global:fibers} 中，
+在 \(B=W_F^1\) 之上存在保钉扎截面，当且仅当 \(a_j\) 能提升为一个连续交叉同态 \(B\to T\)。
+\end{corollary}
+
+\begin{proof}
+利用基本权，将 \(D\) 中由各钉扎指定的极大环面之积与 \(T\) 等同起来。
+用 \(\tau:T\to D\) 表示给出这一等同的逆映射。
+它关于保钉扎作用等变，且在 \(Z(D)\subset T\) 上的限制就是到 \(D\) 的包含映射。
+因此
+\begin{equation}\label{global:torus-section}
+            \sigma:Q\longrightarrow H_D,\qquad
+            \sigma(tZ(D))=\tau(t)^{-1}t
+\end{equation}
+是良定义的。在每个单因子上，这就是 Schieder~\cite[\S\S2.1.1--2.1.4]{xSchieder} 所描述的 Vinberg 增强群的典范截面的紧实形式。
+由于两个环面彼此交换，它是连续同态，并且是 \(H_D\to H_D/D\) 的一个截面。
+为得到 Weil 群之上的截面，利用它关于保钉扎作用的等变性。
+将此与 \(a_j\) 的交叉同态法则结合，就可看出
+\begin{equation}\label{global:group-section}
+        w\longmapsto\bigl(\sigma(a_j(w))\,p(w),w\bigr)
+\end{equation}
+是一个取值于 \(K_{j,F}\)、位于 \(B\) 之上的连续同态。对 \(F=\Q\) 使用它，在时间上取恒等映射，并限制到域子群的各个原像。
+
+式~\eqref{global:group-section} 给出的元素将 \(v_i\) 映到 \(v_{wi}\)。
+它在 \(D\) 上的作用是先作保钉扎作用，再用 \(\tau(t)^{-1}\) 作共轭，
+其中 \(tZ(D)=a_j(w)\)。另一方面，
+一个截面保钉扎，当且仅当它在 \(w\) 处的矩阵具有 \(t(w)p(w)\) 的形式。
+这是因为此时 \(d\)（见式~\eqref{global:fibers}）必须在中心内，
+因而可以并入 \(t(w)\)。这些标量唯一确定并且连续变化。
+群的乘法法则恰好就是取值于 \(T\) 的交叉同态法则，
+从而证明了判别准则。
+\end{proof}
+
+例如，取 \(\U(2)\to\U(1)\) 为行列式，
+其核为 \(\SU(2)\)。在唯一的单根坐标 \(tZ(D)\mapsto t^2\) 下，
+有 \(a(w)=w\)。式~\eqref{global:group-section} 给出的截面是 \(w\mapsto\diag(1,w)\)。
+若有保钉扎截面，就需要在圆周上取 \(w\) 的一个连续平方根。
+推论提供的截面并不对局部 Weil 群在曲线上的像作任何规定。
+
+
+
+\subsection{同一最高权的两个副本}
+
+关于各个基本分块上的表示，我们已知它们在相应稳定子域上的标号。
+为比较 \(a_1\) 与 \(a_2\)，我们使用两个在 \(D\) 上一致的表示。
+在节点的稳定子上，二者将相差一个 Weil 特征标的扭曲，
+而该特征标的值可以用根坐标读出。
+
+在 \(\U(2)\) 的例子中，令 \(V\) 为定义表示。
+在 \(\SU(2)\) 上，单根为 \(\beta=2\omega\)。
+在 \(V\otimes V\) 中，最高权为 \(2\omega-\beta=0\) 的 \(\SU(2)\) 表示的那个副本就是 \(\bigwedge^2 V\)。
+将它与平凡直线比较。二者在 \(\U(2)\) 上的比是行列式，
+在 \(d\,t\) 处取值 \(t^2\)，正好是 \(tZ(D)\) 的根坐标。
+
+Kazhdan、Larsen 和 Varshavsky 用张量平方中的权 \(2\lambda-\beta\) 来辨认单根 \(\beta\)，
+见文献\cite[推论~2.5 的证明第~4 步]{hKLV}。
+这里我们需要知道非连通群怎样作用在相应的直和项上。
+
+先设 \(E/F\) 是有限扩张。假定占优权 \(\lambda=\sum_i n_i\omega_i\) 属于 \(D\) 的权格，
+且在 \(W_E^1\) 作用下不变。只有有限多个 \(n_i\) 非零。
+在公共矩阵坐标下构造
+\[
+                  \bigotimes_{i:n_i>0} V_i^{\otimes n_i}.
+\]
+位于 \(w\in W_E^1\) 上方的矩阵将第 \(r\) 个副本（属于分块 \(i\)）映到第 \(r\) 个副本（属于分块 \(wi\)）。
+对 \(W_E^1\) 在这些节点上的每个轨道，所得表示是某个张量诱导表示的 \(n_i\) 次张量幂。
+事实上，利用陪集代表元来等同其余分块，就可看出轨道中各分块之间的箭头是由节点 \(i\) 处的分块上其稳定子的作用诱导得到的。
+这个稳定子由原来的节点稳定子与 \(K_{j,E}\) 相交而得。
+因此，限制使分块的同构类相互匹配，再由命题~\ref{setting:inputs} 知张量积的同构类也相互匹配。
+
+最高权向量的张量积生成最高权为 \(\lambda\) 的 \emph{Cartan 分量}，
+其重数为一，因为这个权空间是一条直线。它在 \(K_{j,E}\) 下稳定，
+见式~\eqref{global:fibers}。
+用 \(C_{j,\lambda}\) 表示该群在这个分量上的作用，
+并取 \(C_{j,0}=\ind\)。匹配保持所有 \(D\) 型的重数，
+见命题~\ref{global:connected}。
+因此，在两个张量积中，匹配能够分别辨认出这两个单表示的同构类并将它们相互对应。
+
+\begin{lemma}[在稳定子上检测根]\label{global:root}
+如果 \(w\in B\) 固定 \(i\)，则
+\[
+                         \beta_i(a_1(w))=\beta_i(a_2(w)).
+\]
+\end{lemma}
+
+\begin{proof}
+在稳定子域 \(E\)（对应于 \(i\)）上工作。
+权 \(\mu=2\omega_i-\beta_i\) 是占优的，
+因为它的第 \(i\) 个系数为零，其余系数均为非对角 Cartan 整数的相反数。
+它在 \(W_E^1\) 作用下不变。除 \(C_{j,\mu}\) 外，
+再考虑最高权为 \(\mu\) 的表示在 \(V_i\otimes V_i\) 中的副本。
+它的最高权向量为
+\[
+               v_i\otimes f_iv_i-f_iv_i\otimes v_i ,
+\]
+其中 \(f_i\) 是钉扎中的降算子。事实上，在任一因子中，
+最高权与所取权的差都是单根的非负整数线性组合。两个差之和必须为 \(\beta_i\)，
+所以上式中的两个纯张量张成整个权空间。第 \(i\) 个升算子将二者都映到 \(v_i\otimes v_i\)。
+其他升算子在二者上都为零。因此在整个张量平方中，这个型只有一个副本。
+与 Cartan 分量的情形一样，它是稳定的，且两边的同构类相互匹配。
+
+在编号为 \(j\) 的一边，张量平方中的副本由 \(C_{j,\mu}\) 经唯一一个特征标 \(\chi_j\)（定义在 \(W_E^1\) 上）扭曲而得。
+为计算这个特征标，将一个最高权向量映到另一个，借此把两个 \(D\) 空间等同起来。
+对于 \(w\in W_E^1\)，相应的保钉扎作用固定这两个向量，
+因而在上述等同下彼此对应。元素 \(d\) 的作用也彼此对应。
+对矩阵 \(d\,t\,p(w)\)（见式~\eqref{global:fibers}），
+剩下的比值为
+\begin{equation}\label{global:root-ratio}
+                 \chi_j(w)=\frac{t_i^2}{\mu(t)}
+                            =\beta_i(a_j(w)).
+\end{equation}
+将 \(M_E\) 应用于第一边的扭曲关系。两个副本都相互匹配，
+而 \(\chi_1\) 的拉回与其自身匹配。由引理~\ref{global:extension}，\(C_{2,\mu}\) 没有非平凡的自扭曲，
+故 \(\chi_2=\chi_1\)。
+\end{proof}
+
+例如，在 \(A_3\) 型中，对于中间节点 \(2\) 有 \(\mu=\omega_1+\omega_3\)。
+固定该节点的一个对称可以交换两个端点。这时 Cartan 构造同时使用两端的分块，
+而二者的交换由张量诱导给出。即使在这个连通分支上，
+式~\eqref{global:root-ratio} 给出的仍是 \(t_2^2/(t_1t_3)\)。
+
+\begin{proposition}[适用于所有标号的同一个比较同构]\label{global:match}
+存在连续同构 \(f:K_{1,F}\to K_{2,F}\)，
+它位于 \(B\) 之上，并诱导对 \(D\) 的指定等同。
+对任意有限扩张 \(E/F\)，其限制 \(f_E\) 满足 \(f_E^* M_E=\id\)，
+这个等式在 \(R^+(K_{1,E})\) 上成立。
+\end{proposition}
+
+\begin{proof}
+置 \(c=a_2/a_1\)。在式\eqref{global:root-coordinates} 的根坐标中，
+对每个置换轨道使用 Shapiro 引理的一次上同调情形。
+具体地，选取轨道的一个代表元 \(i\)，令
+\[
+                   \beta_{wi}(u)=\beta_{wi}(c(w))
+                   \qquad(w\in B).
+\]
+将 \(w\) 换成 \(wh\)，其中 \(hi=i\)，
+右边只会乘以 \(\beta_i(c(h))=1\)。
+因此这就定义了一个 \(u\in Q\)。对 \(gw\) 应用同一个交叉同态恒等式，
+得到 \(c(g)=u/g(u)\) 对所有 \(g\in B\) 成立。
+只需提升 \(Q\) 中这一个点，无须将两个 \(a_j\) 中的任何一个提升为连续交叉同态。
+任取一个提升 \(t_0\in T\)，它在商群中的像为 \(u\)。
+用 \(t_0\) 对式~\eqref{global:fibers} 中的矩阵作共轭，
+就会将 \(t\) 变成 \(t\,t_0/w(t_0)\)，
+而 \(d\) 保持不变。这个共轭在 \(B\) 之上将第一个群映满第二个群，
+并逐点固定 \(D\)。即使节点有无穷多个，这仍是乘积拓扑下的同一个连续同构。
+
+在 \(F\) 的任何扩域上，对于每个不变的 \(\lambda\)，
+只要在各张量因子上施行 \(t_0\)，这个同构就交织两个 Cartan 构造。
+所得算子保持 Cartan 空间。在从 Weil 群拉回的表示上，
+该同构的作用是恒等的。在 \(E\) 上应用推论~\ref{global:clifford}，
+并对各个 \(D\) 型的稳定子使用 Cartan 延拓。
+我们刚刚已经在诱导前对两个因子都验证了匹配关系。由于 \(f\) 将每个域子群映到对应的域子群，
+且 \(M_E\) 与诱导交换，故 \(f_E^* M_E\) 固定每个单表示的同构类。
+\end{proof}
+
+
+
+\subsection{恢复指定一叶上的标号}
+
+刚构造的比较同构保持 \(F\) 的每个扩域上的标号。
+为证明唯一性，我们还需要说明，对于 Weil 群之上的任意同构，
+只要它保持 \(F\) 上的标号，就有同样的结论。
+
+对于二次扩张 \(E/F\)，一个模与它的 Galois 共轭模普通诱导到 \(F\) 后所得的表示同构。
+怎样用 \(F\) 上的标号区分这两个模呢？我们先在 \(E\) 上扭曲，
+再作诱导，并且设法让某个惯性群元素仅在指定的那一叶上以 \(-1\) 作用。
+
+Bart de Smit 曾使用一个专门选取的、阶至少为三的特征标，
+从诱导表示中的直线恢复数域\cite[命题~9.1和定理~10.1]{hCornelissen}。Harry Smit 曾用一个分歧的二次扭曲去掉椭圆曲线的一个良约化处的 Euler 因子\cite[定义~3.3和引理~3.4]{hSmit}。
+文献\cite[命题~41.3]{Reciprocity} 用两次扭曲诱导辨认出一个公共组成因子。
+这里域已经固定，两个候选模也都定义在同一个群上。一次二次扭曲就足够了。
+
+\begin{lemma}[扩张基域后的标号]\label{global:sheet}
+设 \(f:K_{1,F}\to K_{2,F}\) 是 \(W_F^1\) 之上的连续同构，
+满足 \(f^*M_F=\mathrm{id}\) 在 \(R^+(K_{1,F})\) 上成立。
+对任一有限扩张 \(E/F\)（包含于 \(\Qbar\) 中），
+其限制 \(f_E:K_{1,E}\to K_{2,E}\) 满足 \(f_E^*M_E=\mathrm{id}\) 在 \(R^+(K_{1,E})\) 上成立。
+\end{lemma}
+
+\begin{proof}
+由引理~\ref{setting:weil}，每个 \(K_{j,E}\) 都是 \(\Gamma_E\) 在经由 \(W_F^1\) 到 \(\Gamma_F\) 的投影下的原像。
+因此 \(f\) 把一个子群映满另一个子群。给定 \(K_{1,E}\) 模 \(V\)，
+取一个 \(K_{2,E}\) 模 \(U\)，使其同构类为 \(M_E[V]\)，
+并置 \(V'=f_E^*U\)。任取二次特征标 \(\eta\)，
+定义在 \(\Gamma_E\) 上，并在两边拉回。
+由命题~\ref{setting:inputs}，\(M_E\) 将 \(\eta\otimes V\) 与 \(\eta\otimes U\) 匹配起来，
+而 \(M_F\) 将它们的普通诱导匹配起来。拉回与这种诱导交换，
+并保持扭曲不变。因此，由 \(F\) 上的假设得到
+\begin{equation}\label{global:twisted}
+  \Ind_{K_{1,E}}^{K_{1,F}}(\eta\otimes V)
+  \simeq
+  \Ind_{K_{1,E}}^{K_{1,F}}(\eta\otimes V').
+\end{equation}
+
+选取有限地方 \(v\)，要求它是 \(F\) 的剩余特征为奇数的地方，
+在 \(E/F\) 的一个正规闭包中完全分裂，且 \(V\) 和 \(V'\) 的\emph{未经扭曲}的诱导在这里都无分歧。
+事实上，这是 \(K_{1,F}\) 的两个实际的模。
+将它们沿时间作平凡延拓。每个单组成因子都有一个几乎处处无分歧的尖点标号，
+并实现该标号的局部参数。Chebotarev 定理给出无穷多个避开这两个例外集合的分裂地方。
+特别地，为作出这个选择，无须假设 \(f\) 与局部映射相容。
+
+采用第一个实现在位置 \(\xi\)（位于 \(v\) 之上）处的局部映射。
+由式~\eqref{setting:localization}，
+这个映射在 \(I_v\times\{1\}\) 上的限制取值于 \(K_{1,F}\)，
+且投影到由 \(\xi\) 确定的延拓处通常的惯性群。
+各叶 \(aK_{1,E}\) 在这个惯性群作用下不变，
+并与各个地方 \(w\mid v\) 一一对应，因为 \(E\otimes_F F_v\) 是若干个 \(F_v\) 的乘积。
+设 \(g=\jmath_{\xi,F}(i,1)\)，\(i\in I_v\)。
+则在由 \(aK_{1,E}\) 标记的直和项上，
+式\eqref{global:twisted} 两边的作用都是乘以标量 \(\eta(a^{-1}ga)\)。
+事实上，未经扭曲时的作用在该处平凡，而共轭后的惯性群投影到相应的 \(w\) 处的整个惯性群，
+见文献\cite[引理~16.1和式~(16.3)]{Converse}。
+
+设 \(w_0\) 对应于单位陪集。由弱逼近定理，
+取 \(b\in E^\times\)，使之在 \(w_0\) 处的赋值为一，
+而在每个其他的 \(w\mid v\) 处都是局部平方元。
+这些都是开条件。扩张 \(E(\sqrt b)/E\) 在 \(w_0\) 处分歧，
+在其余上述地方分裂。取这个扩张的特征标作为 \(\eta\)，
+并选取 \(i\) 使得 \(\eta(g)=-1\)。
+在两个诱导表示中，对应于特征值 \((-1)\) 的特征空间（对元素 \(g\) 而言）都恰好是单位陪集所对应的直和项。
+它在 \(K_{1,E}\) 下稳定。因此，给出式\eqref{global:twisted} 的任一交织算子都在这个空间上将 \(\eta\otimes V\) 与 \(\eta\otimes V'\) 等同起来。
+消去 \(\eta\) 即得 \(V\simeq V'\)。
+\end{proof}
+
+
+
+\subsection{Weil 核中的同一个共轭元}
+
+各个域上的同构类都匹配之后，为什么共轭元就应当能取在核中呢？换一个紧商群，这一点就可能不成立，即便该自同构是内自同构并且逐点固定核也不例外。
+
+\begin{example}[为什么延拓到稳定子很重要]\label{global:obstruction}
+将 \(W_F^1\) 换成 \(B=\mathrm O(2)/\{\pm I\}\)，考虑
+\[
+     G=(\SU(2)\times\mathrm O(2))/\langle(-I,-I)\rangle
+        \longrightarrow B .
+\]
+它的核 \(D=\SU(2)\) 是 \(G^\circ\) 的导出群。
+用 \((1,R)\) 的类作共轭，其中 \(R\) 是四分之一周的旋转。
+这是 \(B\) 之上的一个自同构，因为反射将 \(R\) 变为 \(R^{-1}=-R\)。
+共轭元属于 \(G^\circ\)，故所有开子群上的表示的同构类都保持不变。
+该自同构逐点固定 \(D\)，却将一个反射的提升改变了一个因子 \(-I\in D\)。
+群 \(Z(D)\) 的每个元素在 \(G\) 上的共轭作用都平凡。
+因此在 \(D\) 中找不到这样的共轭元。事实上，
+二维基本表示的稳定子是 \(G\)，但它不能在自身的空间上延拓。
+否则，拉回到直积上以后，\(\mathrm O(2)\) 必须通过一个将 \(-I\) 映到 \(-1\) 的特征标作用，
+然而每个特征标在旋转子群上都平凡。对于 Weil 商群，
+引理~\ref{global:extension} 排除了这一障碍。
+\end{example}
+
+回到 \(B=W_F^1\) 的情形。
+
+\begin{proposition}[单个域上的唯一性]\label{global:unique}
+从 \(Z_{1,F}\) 到 \(Z_{2,F}\)、位于 \(W_F\) 之上并保持 \(F\) 上的中心化尖点标号的任意两个连续同构，
+只相差由 \(D_2\) 的一个元素给出的共轭。如果这两个映射在 \(D_1\) 上一致，
+则该元素属于 \(Z(D_2)\)。给出这一共轭的元素的不确定性恰由 \(Z(D_2)^{W_F^1}\) 给出。
+\end{proposition}
+
+\begin{proof}
+对于 \(W_F\) 之上的同构，由范数可知它保持 \(K_F\)，
+此外它也保持中心时间分裂。事实上，将 \((x,1)\) 的像除以目标群中的 \((x,1)\)，
+得到目标群的一个中心元，它属于 \(D_2\)。这个元素从 \(1\) 出发在 \(Z(D_2)\) 中连续变化。
+由推论~\ref{global:kernel}，后者是有限群的乘积，
+因此这个元素恒等于 \(1\)。于是，只用中心化标号就能确定所有酉扭曲之间的匹配关系。
+
+现在只需考虑自同构 \(r\)，它作用在其中一个 \(K_F\) 上，
+位于 \(B\) 之上且保持 \(F\) 上的同构类。
+由引理~\ref{global:sheet}，它保持 \(F\) 的所有有限扩张上的全部同构类。
+在 \(D\) 上，它固定每个基本表示的同构类，这可以通过将该表示在对应节点的稳定子上的延拓限制回来而看出。
+因此它诱导的图置换是平凡的。各个单因子上的内作用都可以用这些因子的乘积 \(D\) 中的同一个元素作共轭来给出。
+消去这次共轭。由于 \(D\) 包含在每个域子群中，
+所以这次共轭保持所考虑的全部同构类。现在可以假设 \(r|_D=\id\)。
+
+在命题~\ref{global:model} 的每个轨道直和上，
+选取一个实现 \(r\) 的酉交织算子。它与 \(D\) 交换，
+而各基本分块两两不等价，故它在每个基本分块上都是标量。
+所有交织算子合在一起给出 \(t\in T\)。由于 \(r\) 在 \(B\) 之上作用，
+故用 \(t\) 在式~\eqref{global:fibers} 中作共轭必须保持每条纤维。
+这意味着 \(t/w(t)\in Z(D)\) 对所有 \(w\in B\) 都成立。
+因此 \(tZ(D)\in Q^B\)。将这个点提升为 \(t'\in T^B\)，
+这可以利用命题~\ref{global:model} 做到。
+算子 \(t'\) 与 \(D,T\) 以及每个 \(p(w)\) 都交换。
+因而用 \(t/t'\in Z(D)\) 作共轭就给出 \(r\)。
+最后，\(d\in D\) 在 \(K_F\) 上的共轭作用平凡，
+当且仅当它在 \(D\) 的中心内并且在 \(B\) 下不变。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:global}的证明]推论~\ref{global:kernel} 给出两条曲线上的乘积描述。
+取 \(F=\Q\) 应用命题~\ref{global:match}，
+并在时间上用恒等映射延拓所得同构。它位于 \(W_\Q\) 之上，
+见引理~\ref{setting:weil}。它限制到所有域后都保持中心化标号，
+因而还保持这些标号的全部酉扭曲。命题~\ref{global:unique} 给出唯一性，
+即使从任意一个基域出发也成立。特别地，若一个同构位于 \(W_F\) 之上且保持 \(F\) 上的中心化标号，
+则可将它延拓到 \(\Q\) 上，只需用 \(D_2\) 中的一个元素作共轭来调整整体比较同构即可。
+推论~\ref{global:section} 给出到 Weil 群的投影的一个截面，
+它与限制到所有域的运算相容。
+\end{proof}
+
+沿这个统一的同构作拉回，向量空间及其间的线性映射都保持原样。
+因此，它使我们能够比较每个张量构造中实际的交织算子，
+而且它与域覆盖上的限制交换。若用 \(D_2\) 中的元素作共轭来改变同构，
+则共轭元的作用给出两个拉回函子之间的一个张量自然同构。
+仅凭共同的标号并没有为重数空间选定任何基。
+
+\begin{remark}[延拓指定的比较同构]\label{global:extensions}
+固定 \(W_F\) 之上的一个同构，要求它保持 \(F\) 上的中心化标号。
+它在 \(W_\Q\) 之上保持 \(\Q\) 上的中心化标号的所有延拓构成一个挠子，
+作用群为
+\[
+                 Z(D_2)^{W_F^1}/Z(D_2)^{W_\Q^1}.
+\]
+事实上，刚才我们已构造了一个这样的延拓。将命题~\ref{global:unique} 用于 \(\Q\) 上，
+可知其他每个延拓都是把这个延拓的值用 \(D_2\) 的一个元素作共轭得到的。
+为使限制保持不变，这个元素必须中心化 \(Z_{2,F}\)，
+而后者包含 \(D_2\)。因此它必须属于 \(Z(D_2)^{W_F^1}\)，
+这个条件也充分。固定整个延拓的子群是 \(Z(D_2)^{W_\Q^1}\)。
+\end{remark}
+
+
+
+
+
+\section{分裂与带标记的 Frobenius 元}\label{sec:splitting}
+
+对于 \(\U(2)\) 上的行列式，推论~\ref{global:section} 的截面将 \(-1\) 映到二阶元 \(\diag(1,-1)\)。
+两个标量提升 \(\pm i\,\mathrm{id}\) 的平方都是 \(-\mathrm{id}\)。
+我们会发现，一个二阶伊代尔类同样会阻碍保钉扎截面的存在。
+随后，我们利用迹在核的一个陪集上的变化，来度量\emph{任意}截面给出的 Frobenius 提升与带标记的 Frobenius 提升相去多远。
+
+Arthur~\cite[第~467 页]{hArthurGroup} 在将整体扩张描述为非分裂扩张时，
+没有提出任何钉扎条件。为解释其中的区别，我们直接说明在他的构造\cite[第~473--475 页，(4.2)--(4.4)]{hArthurGroup} 中怎样得到一个普通截面。
+给定 Weil 上闭链 \(z_c\)，他在 (4.4) 中的群由所有满足下式的对 \((g,w)\in\widetilde K_c\rtimes W_F\) 组成，
+即要求 \(\widehat\varepsilon(g)=z_c(w)\)。
+若要有保钉扎截面，就需要有一个 Weil 上闭链，
+它是 \(z_c\) 沿从 \(\widehat{\widetilde G}\) 的中心到 \(\widehat Z\) 的同源映射的提升。
+这里 \(Z\) 表示 Arthur 的诱导环面。
+
+要得到普通截面，可以使用由钉扎确定的、与紧实形式相容的极大环面。
+这是中心与导出群的极大环面之积。它到 \(\widehat Z\) 的投影以后一个环面为核，
+因而在余特征标上是满射。核与商这两个格都有置换基。
+在核中，由单连通性可知各单余根构成这样的基。对商而言，
+这是因为 \(Z\) 是诱导环面。商的每个基向量沿该同源映射都有唯一的有理中心提升。
+选取唯一的整提升，使它与该有理提升之差为各单余根的线性组合，
+系数均在 \([0,1)\) 中。余根的置换保持这个选择。
+将它从基上线性延拓，就得到一个等变的环面截面。把这个截面用于 \(z_c\) 的紧部分，
+并将正实部分沿中心同源映射唯一地提升。将这两个提升合在一起，
+取值就落在 Arthur 的 \(\widetilde K_c\) 中，
+并给出 (4.4) 中那个群的一个普通截面。若对所有 \(c\) 都给定这些数据，
+就可以在他所提出的纤维积中将截面合并起来。中心提升的障碍仍可能存在。
+
+\subsection{没有平方根的行列式}
+
+\begin{lemma}
+\label{splitting:doublet}
+对每个数域 \(F\)，都存在一个二维酉参数 \(P\)，
+定义在 \(Z_\Q\) 上，在时间上平凡，满足 \(P(D)=\SU(2)\)，
+且 \(W_F^1\) 上给出 \(\det P|_{K_F}\) 的那个特征标不是任何连续特征标的平方。
+\end{lemma}
+
+\begin{proof}
+由 Chebotarev 密度定理，可选取有理素数 \(p>3\)，
+使它在 \(F\) 中完全分裂。取奇 Dirichlet 特征标 \(\chi\)，
+模数为 \(p\)。它非平凡，因而是本原的。
+
+我们在级中使用两个素数。\(3\) 处的单值性将迫使整个 \(\SU(2)\) 都出现在 \(D\) 的像中，而 \(p\) 处的奇特征标将阻碍平方根的存在。
+
+存在级为 \(3p\)、特征标为 \(\chi\) 的全纯尖点新形式。
+事实上，当奇数 \(k\) 趋于无穷时，空间 \(S_k(\Gamma_0(N),\chi)\) 在 \(N=p,3p\) 时的维数为
+\[
+ \frac{k-1}{12}\,[\SL_2(\Z):\Gamma_0(N)] + O_p(1)
+\]
+这是 Cohen 和 Oesterlé 的维数公式~\cite[定理~1]{hCohenOesterle} 的推论。
+两个指数分别为 \(p+1\) 和 \(4(p+1)\)。
+只有级 \(p\) 对级 \(3p\) 的旧形式有贡献，
+这是由 \(\chi\) 的导子决定的，且在 Atkin--Lehner--Li 分解~\cite{hLiNewforms} 中，
+该级只有两个退化映射。另见文献\cite[式~2.1 和~3.1]{hRossNewspace}。
+因此，当权为充分大的奇数时，级 \(3p\) 的新空间非零。
+从中选取一个 Hecke 特征形式。
+
+转到它对应的 \(\GL_2(\A_\Q)\) 的酉尖点表示。
+其在伊代尔上的中心特征标为与 \(\chi\) 对应的有限阶特征标，
+在 \(3\) 处的局部导子指数为一。参见 Casselman 的新形式理论~\cite{hCasselmanNewform}、Jacquet、Piatetski-Shapiro 和 Shalika 的导子定理~\cite[(5.1) 中的定理]{hJPSSconductor}，
+经典约定与阿代尔约定参见文献\cite[\S\S2.1--2.2]{hLoefflerWeinstein}。
+取它的正向参数 \(P\)，见文献\cite[定理~1.1 和~1.2]{Converse}。
+行列式与中心特征标匹配。因此 \(P\) 在时间上平凡。
+
+用 \(I,N\) 分别表示 \(3\) 处的 Weil 惯性群和参数的幂零算子。由文献\cite[式~(2.5)]{Converse}，导子指数的等式
+\[
+             2-\dim(\ker N)^I+\mathrm{Swan}(P_3)=1
+\]
+给出一个非零的 \(I\) 不动向量。惯性群经由一个有限群作用，
+且行列式平凡。因此它逐点固定整个平面。Swan 项为零，
+且 \(N\) 的秩为一。所以 \(3\) 处的紧 Deligne 群通过其标准二维表示作用。
+它包含在 \(D\) 中，而行列式在 \(D\) 上平凡。
+这就证明了 \(P(D)=\SU(2)\)。
+
+在 \(F\) 上，行列式是 \(\Q\) 上的特征标沿伊代尔范数的拉回。
+在 \(p\) 上方的一个地方取分量 \(-1\)，
+其他所有地方的分量均取 \(1\)。这个范数为一的伊代尔的平方为 \(1\)。
+它的相对范数有一个分量为 \(-1\)，即 \(p\) 处的分量，
+因为相应的局部次数为一。行列式的值为 \(-1\)，
+无论采用 \(\chi\) 还是其逆的约定都一样。
+每个定义在 \(W_F^1\) 上的连续特征标都经由范数为一的伊代尔类群分解，
+这是由引理~\ref{setting:weil} 和时间的分裂得到的。
+因此它的平方在这个伊代尔上的值为 \(1\)。
+\end{proof}
+
+像 \(P(D)\) 来自单独一个单因子。事实上，
+该表示经由有限个因子的子乘积分解，而各因子的像是 \(\SU(2)\) 的彼此交换的连通正规子群。
+由李代数的单性及目标群的单连通性，满射到 \(\SU(2)\) 上的那个因子与之同构。
+由于 \(P\) 定义在 \(Z_\Q\) 上，这个因子甚至在 \(\Q\) 上也是稳定的。
+
+假设 \(W_F^1\) 之上的某个截面保持一个钉扎。
+它在这个因子上的作用平凡，因为 \(A_1\) 型的图没有非平凡自同构。
+那么它在 \(P\) 中的矩阵必须是标量矩阵。取每个矩阵的两个对角元的公共值，
+就会给出 \(W_F^1\) 的一个连续特征标，其平方等于行列式，
+与引理~\ref{splitting:doublet} 矛盾。
+
+\subsection{素位平均中时间的变化}
+
+我们按范数对素位计数。记 \(n_F(x)=\#\{v:q_v\le x\}\)，
+其中 \(v\) 遍历 \(F\) 的有限地方。令 \(k_v\in K_F\) 为带标记的几何 Frobenius 元 \(x_v=\jmath_{\xi,F}(\Phi_v^{-1})\) 的紧部分。
+设 \(z:\R\to T\) 是到一个紧环面的连续同态。
+记 \(\bar f(t)=\int_{K_F}f(k,t)\,dk\)，
+积分采用 Haar 概率测度。文献\cite[引理~4.1]{Kernel} 中的对数权重甚至使时间相位也有极限分布。
+任意选取的截面可能会改变时间的提升。例如，按范数计数时，\(q_v^{i\tau}\) 的平均值对于固定的 \(\tau\in\R\) 为 \(x^{i\tau}/(1+i\tau)+o(1)\)，
+这可由下文所用的素理想定理经分部求和得到。因此相位可以一直变化。
+我们只对紧变量取平均。
+
+\begin{lemma}
+\label{splitting:average}
+设 \(f\) 是 \(K_F\times T\) 上的任意连续类函数，则
+\[
+ \lim_{x\to\infty}\frac1{n_F(x)}\sum_{q_v\le x}
+ \big(f(k_v,z(-\log q_v))-\bar f(z(-\log q_v))\big)=0 .
+\]
+\end{lemma}
+
+\begin{proof}
+设 \(Y\) 是 \(K_F\) 的任一不可约酉表示。乘积
+\[
+             \prod_v\det(1-Y(k_v)q_v^{-s})^{-1}
+\]
+在 \(\Re s>1\) 上绝对收敛。与文献\cite[定理~1.1和命题~2.1]{Divisor} 对时间作用平凡的 \(Y^\vee\) 给出的有限地方上的乘积相比，
+它只在有限多个地方有别。在这些地方，所有局部根的模都不超过一，
+故两个局部因子在 \(\Re s=1\) 上都是单位。
+伽马因子在那里也是单位。因而乘积可延拓越过这条直线，
+在直线上无零点也无极点，唯有平凡表示在 \(1\) 处给出一阶极点。
+
+由 Serre 对 Wiener--Ikehara 定理的应用\cite[第~I 章，附录~A.2，定理~1]{hSerreMcGill}，
+知 \(n_F(x)\sim x/\log x\)，
+且当 \(Y\) 非平凡时有 \(A(x)=\sum_{q_v\le x}\tr Y(k_v)=o(x/\log x)\)。
+于是，对每个固定的 \(\tau\in\R\)，得到
+\[
+ \sum_{q_v\le x}\tr Y(k_v)q_v^{i\tau}
+     = x^{i\tau}A(x)-i\tau\int_1^x t^{i\tau-1} A(t)\,dt
+     =o(x/\log x).
+\]
+事实上，\(|A(t)|/t\) 的积分为 \(o(x/\log x)\)。
+每个环面特征标在 \(z(-\log q_v)\) 处的取值都具有上述相位因子的形式。
+平凡的 \(K_F\) 特征标在 \(f-\bar f\) 中相消。
+最后用特征标作一致逼近就完成了证明。
+\end{proof}
+
+\subsection{每个截面所对应的密度均为零}
+
+\begin{proof}[定理~\ref{thm:splitting}的证明（续完）]为证密度断言，
+固定 \(P\) 如引理~\ref{splitting:doublet} 在 \(\Q\) 上所给。
+它在时间上平凡，且 \(P(D)=\SU(2)\) 在每个数域 \(F\) 上都成立。
+固定这样的 \(F\) 和连续同态截面 \(\eta:W_F\to Z_F\)，
+后者可能改变时间分裂 \(s\)。取 \(z(u)=P(\eta(s(u)))\)，
+并取 \(T\) 为其像在 \(\U(2)\) 中的闭包。
+这个环面与 \(P(\eta(W_F))\) 交换。
+考虑
+\[
+ f(k,t)=\big|\tr P(k)-\tr\big(tP(\eta(\pi(k)))\big)\big|
+                   \qquad (k\in K_F,\ t\in T).
+\]
+这是一个连续类函数。由于 \(P\) 在时间上平凡，\(f(k_v,z(-\log q_v))\) 就是 \(x_v\) 与 \(\eta(\pi(x_v))\) 在 \(P\) 中的迹之差的绝对值。
+只要二者共轭，它就为零。
+
+固定 \(k,t\)，将 \(k\) 换成 \(ka\)，
+其中 \(a\) 服从 \(D\) 上的 Haar 分布。
+第二个迹不变。第一个迹与模为一的标量乘以 \(\SU(2)\) 中 Haar 随机矩阵的迹同分布，
+因为 \(P(k)\) 是 \(\SU(2)\) 中某个矩阵的标量倍。
+将 \(\SU(2)\) 与单位四元数群等同起来。Haar 概率测度就是三维单位球面上标准圆度量的归一化体积测度，
+迹则为实部坐标的两倍。Sato--Tate 密度在 \(u\in[-2,2]\) 处为 \(\sqrt{4-u^2}/(2\pi)\le 1/\pi\)。
+复平面内半径为 \(\varepsilon\) 的圆盘与旋转后的区间相交，
+交集长度至多为 \(2\varepsilon\)。
+因此，在核的每个陪集上，\(f\le\varepsilon\) 的条件概率至多是 \(2\varepsilon/\pi\)。
+
+对 \(\delta>0\)，给 \(f\le\varepsilon\) 的示性函数取一个连续上界，
+它依赖于 \(f\)，取值于 \([0,1]\)，
+且在自变量超过 \(\varepsilon+\delta\) 时为零。
+对任意 \(t\)，它在紧群上的平均值至多为 \(2(\varepsilon+\delta)/\pi\)。
+应用引理~\ref{splitting:average}，
+并令 \(\delta\) 递减趋于零。于是对每个 \(\varepsilon\ge 0\) 都有
+\begin{equation}\label{splitting:close}
+ \limsup_{x\to\infty}
+ \frac{\#\{v:q_v\le x,\
+       |\tr P(x_v)-\tr P(\eta(\pi(x_v)))|\le\varepsilon\}}
+      {n_F(x)}
+ \ \le\ \frac{2\varepsilon}{\pi}.
+\end{equation}
+取 \(\varepsilon=0\) 即证得所述断言。
+\end{proof}
+
+
+\clearpage
+\part{在一个地方同时进行比较}\label{part:local}
+
+\section{使局部映射共轭}\label{sec:local}
+
+设我们在整体群的每个线性表示中检验两个在指定位置处的局部映射。
+即使所得局部模同构，每个表示中所用的交织算子也可能不同。
+我们问，何时所有的交织算子都可以取为来自 Weil 核中同一个元素的算子？
+在一条曲线上，当基点选取固定时，答案总是肯定的（引理~\ref{local:pointings}）。
+我们先从两条不同曲线上的映射着手。
+
+用定理~\ref{thm:global} 在 Weil 群之上将两个整体群等同起来，
+同时保持全部标号。固定地方 \(v\)，所属的数域为 \(F\)，
+记 \(s=j_1\)、\(s'=j_2\)，其中右边为定理~\ref{thm:local} 中的两个映射。
+由式~\eqref{setting:localization} 中基点的选取，
+它们到 Weil 群的投影一致。我们使用命题~\ref{setting:inputs} 中完整的局部线性等同，
+对 \(F\) 的每个有限扩张上由基点确定的子群也这样做。
+置 \(D=\prod_i U_i\)，如推论~\ref{global:kernel} 所述。
+内作用固定所有因子。因此各因子的置换来自 Weil 群，
+且轨道均有限。对一个稳定因子族的乘积 \(U\)，
+所谓\emph{在 \(U\) 上}作比较，是指用 \(U\) 中的元素作共轭后，
+模去其余因子的乘积，两个映射相等。对于局部定义域中保持该因子族的子群，
+我们也使用这个说法。
+
+为证明定理~\ref{thm:local}，我们先固定一个输入 \(x\)，
+寻找 \(a\) 使得 \(s'(x)=as(x)a^{-1}\)。
+在无穷地方，我们将对整个映射找到同一个 \(a\)。
+在有限地方，我们将对每个形如 \(\langle w\rangle\times\SU(2)\) 的子群找到一个这样的元素，
+其中 \(w\in W_{F_v}\) 任取。取 \(w\) 为一个 Frobenius 提升，
+便可将它与另一边相应的提升对齐，并将两个 Deligne 作用复化所得的单值算子等同起来。
+随后我们再问，这同一个共轭元能否对整个惯性群都适用。
+
+\subsection{为什么各个型对应的域很重要}
+
+在如上所述的有限乘积 \(U\) 上，置
+\begin{equation}\label{local:relative}
+ \alpha(x)=\operatorname{Ad}s(x)|_U,\qquad
+ c(x)=\operatorname{pr}_U(s'(x)s(x)^{-1}).
+\end{equation}
+有 \(c(xy)=c(x)\alpha(x)(c(y))\)。
+要在 \(U\) 上作比较，就是要找同一个 \(a\in U\)，
+使得 \(c(x)=a\alpha(x)(a^{-1})\) 对所考察的每个输入都成立。
+等价地，\(a\) 必须将下面两个同态中的第一个共轭成第二个
+\begin{equation}\label{local:compact}
+ g(x)=(1,\alpha(x)),\qquad
+ g'(x)=(c(x),\alpha(x))
+ \qquad\text{映入 } U\rtimes\Aut(U).
+\end{equation}
+目标群是紧李群，因为 \(U\) 的内自同构群在 \(\Aut(U)\) 中的指数有限。
+
+\begin{lemma}
+\label{local:element}
+若 \(x\) 保持 \(U\)，则式~\eqref{local:compact} 中的两个值可以用 \(U\) 的一个元素相互共轭。
+\end{lemma}
+
+\begin{proof}
+在陪集 \(U g(x)\) 上，\(U\) 的共轭作用的轨道都是紧的。
+连续不变函数能分离这些轨道。以 \(u\) 为 \(u g(x)\) 的坐标，
+用 \(U\) 上的矩阵系数一致逼近这些函数，再对 \(U\) 的共轭作用取平均，
+这里用到 Peter--Weyl 定理~\cite{hPeterWeyl}。
+对不可约表示 \(\rho\)，函数 \(\tr(\rho(u)P)\) 的平均仍有相同的形式，
+只需把 \(P\) 换成 \(\rho(\alpha(x)(b))^{-1}P\rho(b)\) 关于 \(b\in U\) 的平均。
+由 Schur 引理，除非 \(x\) 固定 \(\rho\) 的型，
+否则所得函数为零。在该型保持不变时，不变系数构成一条直线。
+只需取 \(P\) 为任一实现 \(\alpha(x)\) 的可逆交织算子，
+所得的函数就张成这条直线。
+
+将 \(\rho\) 在 \(D\) 的其余因子上作平凡延拓。
+令 \(E/F\) 对应于该型在 \(\Gamma_F\) 中的稳定子。
+由引理~\ref{global:extension}，
+这个模可以在自身的空间上延拓到 \(K_E\)。令时间作用平凡，
+便得到酉模 \(V\)，其作用群为 \(Z_E\)。
+在 \(E\) 的由所选基点确定的地方，局部子群恰好由保持该型的输入组成\cite[引理~16.1]{Converse}。
+特别地，它包含 \(x\)。模 \(V\) 在该处的两个限制有相同的线性标号，
+因而有相同的特征标。取 \(P=V(s(x))\)，
+得到
+\[
+                 \tr P=\tr\bigl(\rho(c(x))P\bigr).
+\]
+因此所有用于分离轨道的函数在这两点的值都相同。在 \(E\) 上工作使我们能够检验 \(\rho\) 本身。
+在 \(F\) 上的诱导特征标则可能会把这个迹与其他型的迹加在一起。
+\end{proof}
+
+\subsection{实 Weil 群的生成元与圆群}
+
+在复地方，联合像 \((g,g')(\C^\times)\) 的闭包是环面。
+存在一个输入，其各次幂的像在这个环面中稠密。事实上，
+对环面的每个非平凡特征标，其核的原像是连通的源群的真闭子群，
+内点集为空。特征标只有可数多个，而且它们能检测出环面的真闭子群，
+所以 Baire 定理给出所需结论。因而只要对这一个输入应用引理~\ref{local:element}，
+就能使两个映射在 \(\C^\times\) 上一致。
+
+在实地方，关系 \(\mathbf j z\mathbf j^{-1}=\bar z\) 提示我们先将 \(\mathbf j\) 对齐，
+再在固定 \(\mathbf j\) 的同时使圆群对应的两个无穷小生成元共轭。
+最后这一步要用到紧对称对的一个性质。O'Shea 和 Sjamaar~\cite[例~2.9，(2.6)]{hOSheaSjamaar} 利用 Helgason 关于对称空间的结果证明，
+在李代数的对偶空间上，一个余伴随轨道与负特征空间的交集至多是固定点子群的单位连通分支的一个轨道。
+
+\begin{lemma}
+\label{local:involution}
+设 \(\theta\) 是紧连通李群 \(B\) 的一个对合。
+设两个元素在 \(B\) 的作用下共轭。若它们都属于特征值 \((-1)\) 对应的特征空间（所论算子为 \(d\theta\)），
+则它们在 \((B^\theta)^\circ\) 的作用下也共轭。
+\end{lemma}
+
+\begin{proof}
+在 \(\mathfrak b\) 上取一个在 \(B\) 和 \(\theta\) 作用下都不变的内积。
+给定引理中的 \(X,Y\)，用群作用移动 \(Y\)，
+所用的群为 \((B^\theta)^\circ\)，
+使 \((X,Y)\) 达到最大。由一次变分得到 \([X,Y]=0\)，
+因为此括积属于不动子代数，又与该子代数正交。记 \(S=\operatorname{ad}X,\ T=\operatorname{ad}Y\)。
+这两个彼此交换的斜自伴算子将 \(d\theta\) 的两个特征空间互相映入。
+对任一在该对合下不变的向量 \(Z\)，二次变分给出
+\[
+               (Z,STZ)=(X,[Z,[Z,Y]])\le0 .
+\]
+若 \(ST\) 在负特征空间上有一个正特征值，则对相应的特征向量施以 \(S\)，
+就可看出这个正特征值也出现在不动子空间上。所以处处有 \(ST\le0\)。
+在包含 \(X,Y\) 的极大环面子代数中，使用实根坐标，
+这意味着没有任何根在二者上的取值严格异号。对 \(X+Y\) 作一个微小的正则扰动，
+就能选出一个同时包含二者的闭 Weyl 室。由于二者在 \(B\) 作用下共轭，
+它们在这个室中必然相等。
+\end{proof}
+
+由同一环面论证，可选取 \(r>0\)，使 \(r^4\) 在联合映射下的像生成的子群在正实轴的联合像的闭包中稠密。
+由于 \(\mathbf j^2=-1\)，故 \((r\mathbf j)^4=r^4\)。
+因此，在 \(r\mathbf j\) 处适用的共轭元对正实轴也适用，
+进而对 \(\mathbf j\) 适用。用它对 \(g\) 作共轭，
+并将两个映射在 \(\mathbf j\) 处的公共值记作 \(b\)。
+现在，\(\C^\times\) 上的比较保持正实轴以及 \(-1\) 处的公共值，
+所以所用的共轭元属于
+\[
+       B=Z_U\bigl(b^2,g(\R_{>0})\bigr).
+\]
+用 \(b\) 作共轭在 \(B\) 上给出一个对合。我们要在该对合的不动子群中寻找共轭元。
+
+为应用引理~\ref{local:involution}，
+我们证明 \(B\) 连通。首先，\(b^2\) 在 \(U\) 上按内自同构作用，
+因为 \(-1\) 属于连通的圆群。由单连通性，实现这个内自同构的元素在 \(U\) 中的中心化子是连通的。Borel\cite[3.4--3.5 和第~217 页注~2]{hBorelCentralizer} 将一般的不动子群定理归于 Bott。
+对这里的内自同构，取一个包含该元素的极大环面。该元素的中心化子的每个连通分支都与这个环面的正规化子相交。
+该元素在 Weyl 群中的稳定子可以提升到仿射 Weyl 群中它的一个对数的稳定子，
+因为以余根为单位时，周期格就是余根格。后一个稳定子由关于包含该对数的墙的反射生成。
+相应的根子群都中心化这个元素，因此这些反射在单位连通分支中都有代表元。
+
+正实轴通过一个内自同构单参数群作用。该单参数群到 \(U\) 的提升与实现上述内自同构的元素交换，
+因为它们的交换子从 \(1\) 开始在有限的中心内连续变化。
+这个提升的闭包是个环面。在紧连通群中，环面的中心化子是连通的。
+只要对一个稠密单参数子群的生成元和通常的 Weyl 室应用同样的正规化子论证，
+就可得出这一点。
+
+通过内导子将 \(\operatorname{Lie}\Aut(U)\) 与 \(\mathfrak u\) 等同起来。
+在 \(U\) 上的无穷小共轭作用与到 \(\operatorname{Lie}\Aut(U)\) 的投影合在一起给出单射
+\[
+ \operatorname{Lie}(U\rtimes\Aut(U))\longrightarrow
+ \mathfrak u\oplus\mathfrak u,\qquad (X,Y)\longmapsto (X+Y,Y).
+\]
+在 \(U\) 的共轭作用下，右边只有第一个坐标会变化。
+两个圆群生成元的第二个坐标相等。它们的第一个坐标属于 \(\mathfrak b\)，
+且在对合 \(\operatorname{Ad} b\)（作用于 \(B\)）下变为各自的负元。
+由 \(\C^\times\) 上的比较，二者在 \(B\) 作用下共轭。
+引理~\ref{local:involution} 给出一个固定 \(b\) 的共轭元，
+使它们一致。现在两个投影都一致，所以两个圆群映射一致。
+这就证明了 \(U\) 上实地方的断言。
+
+\subsection{保留整个 Deligne 群}
+
+Malcev~\cite[\S3，定理~2]{hMalcevSub} 证明了具有同一个定义元的三元组的共轭性。Dynkin\cite[定理~8.1]{hDynkinSub} 用这一结果判定三维单李子代数的共轭性。
+我们将只用一个输入，就把 \(w\) 和 Deligne 圆群两边的像分别对齐。
+随后，为使这两个映射在 \(\SU(2)\) 的其余部分也一致，
+还需要一个在 \(w\) 作用下不变的共轭元。
+
+\begin{lemma}[由对角线上的一致性推出共轭性]\label{local:triple}
+设从 \(\SU(2)\) 到一个紧李群的两个连续同态在对角圆群上一致。
+若某个自同构群逐点固定这两个像，则在不动点群的单位连通分支中，
+有一个中心化该圆群的像的元素，能将这两个映射相互共轭。
+\end{lemma}
+
+\begin{proof}
+令 \(C\) 为不动点群的单位连通分支。两个像都包含于 \(C\)。
+在 \(\mathfrak c_{\C}\) 中得到两个 \(\mathfrak{sl}_2\) 三元组，
+它们有相同的元素 \(h\)，即 \(\diag(1,-1)\) 的像。
+以 \(\mathfrak c_k\) 表示对应于特征值 \(k\) 的特征空间，
+这里所考察的算子为 \(\operatorname{ad}h\)。
+对于每个升元 \(e\)，映射 \([e,-]:\mathfrak c_0\to\mathfrak c_2\) 都是满射。
+事实上，在伴随表示的每个包含权二的不可约权串中，从权零出发作提升就能到达权二。
+因此，\(e\) 在 \(Z_{C_{\C}}(h)^\circ\) 作用下的轨道在 \(\mathfrak c_2\) 中具有满维数。
+它作为代数群的轨道是局部闭的，因而在该空间中是 Zariski 开的。
+于是两个开轨道相交。将两个升元对齐之后，降元也一致，
+因为 \([e,-]\) 在 \(\mathfrak c_{-2}\) 上是单射，
+且将两个降元都映到 \(h\)。这也包括平凡作用的情形。
+
+所得的复共轭元使两个映射在连通的源群上一致。将它写成 \(kp\)，
+这是它在 \(C_{\C}\) 中的极分解，其中 \(k\in C\) 且 \(p\in\exp(i\mathfrak c)\)。
+在忠实酉实现中，\(p^2=(kp)^*(kp)\) 与第一个紧像交换，
+所以 \(p\) 也与之交换。因此 \(k\) 将两个映射相互共轭，
+并且中心化它们的公共对角圆群。这个环面在 \(C\) 中的中心化子是连通的。
+\end{proof}
+
+固定 \(w\in W_{F_v}\)。取如下紧阿贝尔李群，
+即联合映射 \((g,g')\) 在 \(\langle w\rangle\) 与 \(\SU(2)\) 的对角圆群之积上的像的闭包。
+存在某个 \((w,t)\)，其像在该闭包中生成稠密子群。
+事实上，在圆群的像上平凡的非平凡特征标，在 \(w\) 的像上必非平凡。
+其余每个特征标只排除 \(t\) 的有限多个选取。
+避开这可数多个有限集即可。于是引理~\ref{local:element} 中的一个共轭元对 \(w\) 和圆群分别都适用。
+
+用这个元素将第二个局部映射共轭回来。考虑两个实际的 Deligne 同态 \(\sigma,\sigma':\SU(2)\to U\)，
+它们由 \(s,s'\) 在这个输入因子上的取值从 \(D\) 投影到 \(U\) 而得。
+由式~\eqref{local:relative}，
+它们在圆群上一致。二者在 \(w\) 给出的公共作用下不变。
+由引理~\ref{local:triple} 又得到一个在该作用下不变的共轭元。
+这就证明了对于 \(\langle w\rangle\times\SU(2)\) 在 \(U\) 上的断言。
+
+\subsection{有限多个因子上的潜在共轭性}
+
+回到原来的 \(s,s'\)。在 Weil 子群上，上闭链沿 \(\alpha\) 延拓为一个连续上闭链
+\begin{equation}\label{local:closure}
+              c:A\longrightarrow U,\qquad
+              A=\overline{\alpha(W_{F_v})}.
+\end{equation}
+事实上，对每个输入 \(x\)，均有 \(c(x)=b_x\alpha(x)(b_x^{-1})\)，
+其中 \(b_x\in U\) 可以依赖于该输入。
+这个表达式在 \(\alpha\) 的核上为一。无论 \(b_x\) 如何选取，
+当 \(\alpha(x)\) 趋于单位元时，它都一致趋于一。
+现在在 \(U\) 上取一个在平移及自同构下都不变的度量，
+由上闭链法则即知该上闭链在像上一致连续。若 \(A\) 有一个能生成稠密子群的元素，
+则用 \(\alpha(w)\) 逼近它，再取那些对 \(w\) 和 Deligne 群都适用的共轭元的一个聚点。
+由此就在生成元处解出了上闭链方程，因而在整个 \(A\) 上将它解出，
+同时仍使 Deligne 映射一致。
+
+对于在 \(F\) 上稳定的有限整体因子族，其李代数上的作用相对于负 Killing 型给出 \(Z_F\) 的一个酉表示，
+且能检测出该乘积的每个自同构。由命题~\ref{setting:inputs}，
+它几乎处处无分歧。在剩下的每个有限地方处，惯性群的像既是概有限群又是李群，
+因而是有限群。将惯性群与它在 \(\Gamma_F\) 中由所选基点确定的像等同起来。
+这个作用的核是开子群，它在惯性群中的补集是紧的，且不含 \(1\)。
+选取 \(\Gamma_F\) 的一个开正规子群，
+使它与这有限多个紧集都不相交。改变延拓相当于以相应的 Galois 元素对惯性作用的核作共轭\cite[命题~20.1]{Local}，
+而所选子群是正规的。因此在它的固定域上，无论取哪个延拓，
+也无论再作什么有限扩张，惯性群在该乘积上的作用都平凡。
+于是 Weil 作用的像的闭包由 Frobenius 作用拓扑生成。
+
+最后，无穷地方的比较以及在有限地方对固定的 \(w\) 所作的比较，
+都在每个有限的因子轨道上成立。取各共轭元的乘积就得到 \(D\) 的一个元素，
+从而证明了定理~\ref{thm:local}。在 \(U\) 上的论证也适用于由任一有限扩张得到的局部子群，
+只要求 \(U\) 在该子群下稳定。
+
+\subsection{改变基点的选取}
+
+在每条曲线上，我们都可以将局部映射搬移到新选的基点。要把 \(D\) 中的一个共轭元从一对映射搬移到另一对映射，就需要两次搬移在 Weil 群中有相同的像。
+
+\begin{lemma}
+\label{local:pointings}
+采用第~\ref{sec:setting} 节的标记。
+在同一条曲线上，给定一个延拓和一个 Weil 局部化映射，
+则在相应位置处任取两个映射，它们在 \(D\) 作用下共轭。
+在两条曲线上，整个映射是否在 \(D\) 作用下共轭，
+与该地方处共同选取的延拓和 Weil 局部化映射无关。
+在因子的整体轨道的任意并集上也有相同的结论。
+\end{lemma}
+
+\begin{proof}
+在无穷地方，两项断言都由定理~\ref{thm:local} 推出，
+其中也要将同一条曲线用两次。在有限地方，设我们改变了共同的基点选取。
+取 \(\delta\in\Gamma_F\) 将原延拓变为新延拓。
+由文献\cite[命题~20.1]{Local}，
+在每条曲线上，可以用某个元素 \(k_j\in K_F\)（位于 \(\delta\) 上方）作共轭，
+将旧映射变成新映射，其中 Weil 群中的自变量按 \(\delta\) 搬移。Deligne 标架的改变是由局部 \(\SU(2)\) 中的一个元素给出的内自同构，
+该元素的像落在 \(D\) 中。
+
+我们断言，可以把两次搬移选在同一个 Weil 群元素的上方。
+事实上，\(b=\pi(k_2)\pi(k_1)^{-1}\in(W_F^1)^\circ\) 中心化新的局部 Weil 像，
+因为两次搬移都将旧的 Weil 映射变为同一个新映射。
+设 \(H\subset W_F^1\) 是这个像沿中心时间轴的投影。
+采用第二条曲线的模型~\eqref{global:fibers}。
+保钉扎作用经由 \(\Gamma_F\) 分解，故 \(p(b)=1\)。
+对 \(h\in H\)，上闭链法则给出
+\[
+ a_2(b)a_2(h)=a_2(bh)=a_2(hb)=a_2(h)\,h(a_2(b)).
+\]
+将 \(a_2(b)\) 提升为 \(t\in T^H\)，
+见命题~\ref{global:model}。于是 \((t,b)\in K_F\) 与这条曲线上整个新的局部像交换。
+它的矩阵在每个基本表示空间上都是标量，且在所有局部置换下都不变。
+将 \(k_2\) 换成 \((t,b)^{-1}k_2\)，
+就证明了断言。
+
+现在，由原来的共轭元 \(d\in D\) 可得新的共轭元 \(k_2 d k_1^{-1}\in D\)。
+此论证可逆，而且对于因子的整体轨道的任意并集，将其余因子模去后仍然成立。
+若在同一条曲线上且基点选取固定，就将同一个旧映射用两次，
+并取 \(\delta=1\) 和 \(d=1\)。
+\end{proof}
+
+\subsection{每条曲线上有限覆盖的下降}
+
+整体比较将所有曲线上的有限覆盖等同起来。要把文献~\cite{Kernel} 在一条曲线上证明的下降判别准则搬过来，
+只需用无穷地方的局部比较。在每个无穷地方 \(v\) 处，
+利用选定的嵌入为闭路 \(t\mapsto j_v(e^{2\pi i t})\) 定向。
+这条闭路位于 \(K_F\) 中，参数范围是 \(0\le t\le1\)。
+从一个有限覆盖的单位元出发提升这条闭路。其\emph{角向终点}落在核中。
+
+\begin{corollary}
+\label{local:covers}
+在第~\ref{sec:setting} 节的每条曲线上，
+由紧群给出的 \(K_F\) 的每个有限覆盖都下降到 \(W_F^1\)。
+它能下降到 \(\Gamma_F\) 当且仅当所有角向终点都平凡。
+在此情形下，所得概有限扩张典范地等同于覆盖群的连通分支群。
+对于这类核已指定的覆盖，拉回与取连通分支群给出互逆的等价。
+
+对于有限阿贝尔 \(\Gamma_F\) 模 \(A\)，
+用 \(h(K_F,A)\) 表示具有给定作用的扩张类群，
+其中作用经由 \(\gamma\) 给出。由各个终点得到正合列
+\[
+  0\longrightarrow H^2(\Gamma_F,A)
+    \xrightarrow{\gamma^*} h(K_F,A)
+    \longrightarrow
+    \bigoplus_{v\ \text{为复地方}} A
+    \ \oplus\!\bigoplus_{v\ \text{为实地方}}(c_v-1)A
+    \longrightarrow 0 ,
+\]
+其中 \(c_v\) 是选定嵌入处的复共轭。
+\end{corollary}
+
+\begin{proof}
+将所考察的曲线与文献\cite[定理~1.1]{Kernel} 的一条曲线作比较，
+所用的是定理~\ref{thm:global}。这就将同一 Weil 商群及同一 Galois 商群之上的覆盖等同起来。
+在每个无穷地方，定理~\ref{thm:local} 将两个参数化的圆群等同起来，
+所差至多为某个 \(d\in D\) 给出的共轭。
+取 \(D\) 中从 \(1\) 到 \(d\) 的一条道路，
+从覆盖群的单位元出发将它提升。由连通性，提升的终点中心化有限核。
+因此用这个提升元作共轭时，转一周的闭路提升后的终点保持不变，
+即使核非阿贝尔也是如此。终点平凡意味着提升所得的单参数群经由圆群分解。
+现在应用文献\cite[定理~1.2和推论~42.1]{Kernel} 即可。
+\end{proof}
+
+
+\section{有限地方处的完整映射}\label{sec:local-whole}
+
+固定有限地方 \(v\)，令 \(U\) 为一个局部轨道内各因子的乘积。
+采用式~\eqref{local:relative} 的记号，
+定理~\ref{thm:local} 对每个 \(w\in W_{F_v}\) 都给出一个元素 \(b_w\in U\)，
+使得
+\[
+ c(x)=b_w\alpha(x)(b_w^{-1})
+ \qquad(x\in\langle w\rangle\times\SU(2)).
+\]
+能否用同一个 \(b_w\) 处理所有的 \(w\) 呢？
+我们将这个问题化归到单个因子及其稳定子的情形。在某些类型中，
+一条共轭性定理给出了肯定的回答。一般而言，我们可以先把一个 Frobenius 提升和 Deligne 群在两边的像分别对齐。
+余下的障碍属于一个有限集。如果能改为先对齐惯性群和 Deligne 群，
+那么只剩下一个关于 Frobenius 提升的方程。
+
+\subsection{逐个处理因子}
+
+下面是我们所需的非交换系数版本的 Shapiro 引理。
+
+\begin{lemma}
+\label{local:orbit}
+设 \(L\) 通过自同构 \(\alpha\) 作用于 \(\prod_{i\in J} U_i\)，
+传递地置换各因子，并设 \(c\) 是一个上闭链。
+固定 \(i\in J\)，令 \(L_i\) 为其稳定子。
+则 \(c\) 为上边界，当且仅当 \(c|_{L_i}\) 到 \(U_i\) 的投影为上边界。
+\end{lemma}
+
+\begin{proof}
+设 \(c(h)_i=b\alpha(h)(b^{-1})\) 对所有 \(h\in L_i\) 成立，
+其中 \(b\in U_i\)。对于每个 \(j\)，
+取 \(x_j\) 将 \(i\) 映到 \(j\)，
+并令 \(a_j=c(x_j)_j\alpha(x_j)(b)\)。
+这与 \(x_j\) 的选取无关，因为将它换成 \(x_j h\) 后乘积不变。
+以 \(x x_{x^{-1}j}\) 代替它就得到 \(a_j=c(x)_j\alpha(x)(a_{x^{-1}j})\)。
+因此 \(c(x)=a\alpha(x)(a^{-1})\)，
+其中 \(a=(a_j)\)。反过来的结论由投影即得。
+\end{proof}
+
+为在所有有限地方应用该引理，取因子的一个整体轨道，
+令 \(E/F\) 为其中一个因子 \(U_i\) 的稳定子域。
+该轨道就是叶集 \(Z_F/Z_E\)。取 \(L=\mathcal L_v\)，
+则这些叶的各个局部轨道对应于地方 \(w\mid v\)，
+所属的数域为 \(E\)。在每个轨道中选一叶 \(aZ_E\)。
+它在 \(L\) 中的稳定子可与 \(W_{E_w}\times\SU(2)\) 等同。
+
+在两条曲线上为这一叶选取具有相同 Weil 投影的代表元。
+用 \(a^{-1}\) 对第一个映射在稳定子上的限制作共轭，
+就把相应因子搬回到 \(U_i\)。这样得到的就是 \(E\) 上在搬移后的基点选取处的局部映射，
+至多相差一个 Deligne 标架变换，见文献\cite[引理~16.1和式~(16.2)]{Converse}。
+在第二条曲线上也一样。标架变换是由局部 \(\SU(2)\) 中的元素给出的内自同构，
+这些元素的像落在 \(D\) 中。两个叶代表元也只相差 \(D\) 的一个元素。
+因此，所有这些改变都可以吸收到该因子上的一个共轭元中。
+由引理~\ref{local:orbit}，在 \(v\) 处对整体轨道作比较，
+等价于在 \(U_i\) 上对每个 \(w\mid v\) 作比较。
+由引理~\ref{local:pointings}，
+在每个 \(w\) 上方，均可任意选取共同的基点。
+
+\subsection{内作用与 A 型的图对合}
+
+Larsen~\cite{hLarsenI} 研究了这样的问题，
+即当源群有限时，源群中每个元素处的共轭性何时蕴含同态的共轭性。
+对作为目标群的紧李群，若对所有有限群都有这个性质，
+就称它具有\emph{可接受性}。若从每个紧源群出发的连续同态都有这个性质，
+就称之为\emph{强可接受性}。Yu~\cite[引理~2.4]{hYuAccepts} 给出了他的审稿人建议的一种论证，
+使我们可以允许任意源群。只要在两个同态的联合像的紧闭包上取两个投影即可。
+在紧群与自身的直积中，共轭关系是闭的。
+
+\begin{lemma}
+\label{local:acceptable}
+类型属于 \(A,C,G_2\) 的单连通紧单李群的乘积具有强可接受性。
+\end{lemma}
+
+\begin{proof}
+只需逐个处理因子。在 \(\SU(n)\) 中，特征标相等就给出一个酉交织算子。将它乘以一个标量，即可使其行列式为一。
+
+对于紧辛群，我们借助一个平方根调整交织算子，使之保持给定的型。
+这沿用了 Tits~\cite[定理~7.3]{xTitsAdjoint} 对李代数的做法和 Griess~\cite[(2.2)--(2.3)]{hGriessGTwo} 对群的做法。
+从一个酉交织算子 \(P\) 出发。将标准交替型写成酉矩阵 \(J\)。
+则 \(Q=J^{-1}P^{\mathsf t}JP\) 是酉的，
+与源群的第一个作用交换，且相对于交替型自伴。通过在谱上插值，
+选取 \(Q\) 的一个多项式，使之给出平方根 \(R\)，
+所开方的矩阵为 \(Q^{-1}\)。这个平方根也是酉矩阵，
+且相对于该型自伴。于是 \((PR)^{\mathsf t}J(PR)=J\)，
+正如所需。在 \(G_2\) 的七维表示中，Griess~\cite[定理~1]{hGriessGTwo} 将线性共轭元换成 \(G_2(\C)\) 中的共轭元。
+如引理~\ref{local:triple} 中一样，
+其极分解中的紧因子仍然起交织作用。Yu~\cite[命题~2.1(vi)]{hYuAccepts} 记述了这样得到的强可接受性。
+\end{proof}
+
+要将可接受性用于内作用，我们转到另一个群上，使实现这些作用的元素能以保持乘法的方式选取。
+
+\begin{lemma}
+\label{local:inner}
+设 \(L\) 通过内自同构 \(\alpha\) 作用于紧连通李群 \(C\)，
+并假定该群的导出群具有强可接受性。若上闭链 \(c:L\to C\) 在每个循环子群上都是上边界，
+则它在 \(L\) 上也是上边界。
+\end{lemma}
+
+\begin{proof}
+置 \(V=C_{\rm der}\)。由于 \(C=Z(C)^\circ V\)，
+映射 \(V\to C/Z(C)\) 是满射。沿 \(\alpha:L\to C/Z(C)\) 作拉回。
+所得的群由形如 \((x,u)\) 的对组成，其中 \(u\in V\) 实现 \(\alpha(x)\)。
+在这个群上有两个同态
+\[
+                 (x,u)\longmapsto u,\qquad
+                 (x,u)\longmapsto c(x)u .
+\]
+两个值在 \(C\) 作用下共轭，因而在 \(V\) 作用下也共轭。
+特别地，第二个值属于 \(V\)。由强可接受性，存在同一个 \(a\in V\) 使得 \(c(x)u=aua^{-1}\) 对所有这样的对都成立。
+这就给出了所要求的上边界表示。
+\end{proof}
+
+\begin{proposition}
+\label{local:types}
+在任意 \(C\) 型或 \(G_2\) 型的局部轨道上，
+两个局部映射作为整体共轭。对于 \(A_{n-1}\) 型，
+若 \(n\) 为奇数，或因子的稳定子在 Dynkin 图上的作用平凡，
+同一结论也成立。
+\end{proposition}
+
+\begin{proof}
+在单个因子 \(U_i\) 上工作。在图作用的核 \(L_i^0\) 上，
+由引理~\ref{local:element} 和引理~\ref{local:acceptable}--\ref{local:inner} 得到一个共轭元。
+这就解决了图作用平凡的情形，包括 \(C\) 型和 \(G_2\) 型。
+
+在余下的情形中，置 \(U_i=\SU(n)\)。
+先使两个映射在 \(L_i^0\) 上一致，于是 \(c\) 到这个因子的投影在那里为一。
+在另一个陪集中取 \(y\)。令 \(E\) 为 \(\U(n)\) 中与实现 \(L_i^0\) 的公共作用的酉矩阵都交换的元素所组成的子群。
+这些矩阵只确定到相差一个标量。将外作用 \(\alpha(y)\) 延拓为
+\[
+            \theta(B)=R(B^{\mathsf t})^{-1}R^{-1}
+              \qquad (B\in\U(n))
+\]
+其中 \(R\) 是酉矩阵。它保持 \(E\)，在这个子群上其平方为恒等映射，
+因为 \(y^2\in L_i^0\)。令 \(d=c(y)_i\)。
+对 \(hy\) 和 \(y(y^{-1}hy)\) 写出上闭链恒等式，
+其中 \(h\in L_i^0\)，得到 \(d\in E\)。
+对于 \(y^2\) 的恒等式给出 \(d\theta(d)=1\)，
+从而 \(Rd^{\mathsf t}R^{-1}=d\)。
+
+取一个酉平方根 \(B\)，使它是 \(d\) 的多项式。
+它属于 \(E\)，且 \(RB^{\mathsf t}R^{-1}=B\)，
+故 \(B\theta(B^{-1})=d\)。其行列式为 \(1\) 或 \(-1\)。
+当 \(n\) 为奇数时，必要时将 \(B\) 换成 \(-B\)，
+即可在 \(\SU(n)\) 中得到一个解，而方程不变。
+应用引理~\ref{local:orbit} 即完成证明。
+\end{proof}
+
+如果 \(n\) 为偶数且图作用非平凡，这个论证给出了尚需进行的精确检验。
+所有在 \(E\) 中的解组成陪集 \(B E^\theta\)，
+因此其中有一个解的行列式为一，当且仅当 \(\det B\in\det(E^\theta)\)。
+
+
+
+\subsection{有限地方处的剩余类}\label{sec:local-ambiguity}
+
+固定第一个映射 \(s\) 和一个单因子 \(U\)（取自 \(D\)）。
+适用于一个 Frobenius 提升及 Deligne 群的共轭元，
+已经使两个作用在一个只依赖于 \(s\) 的环面上一致。
+这样做以后，两个映射之差是一个有限群的上闭链。随后，
+在其他 Weil 群元素处的比较就能指明该上闭链的类限制到哪些子群后必为零。
+
+为估计类的个数，我们用到关于紧群的一个事实。在引理~\ref{strict:exterior} 中，
+它还将说明，在几乎处处指定 Frobenius 类后，
+有界整体配置在共轭意义下只有有限多个。
+
+\begin{lemma}[相近的同态]\label{local:nearby}
+设 \(H\) 为紧李群。任取邻域 \(V\)，设它是单位元 \(1\) 在 \(H\) 中的邻域。
+则存在一个邻域 \(V'\)，它也包含 \(1\)，
+且满足如下条件。若 \(r,s\colon J\to H\) 是从任意紧群 \(J\) 出发的连续同态，
+且 \(s(h)r(h)^{-1}\in V'\) 对所有 \(h\in J\) 都成立，
+则可写成 \(s=b r b^{-1}\)，其中 \(b\in V\cap H^\circ\)。
+\end{lemma}
+
+将 Montgomery 和 Zippin 关于相近子群的定理~\cite{localMontgomeryZippin} 以 Mostow~\cite[推论~3.2]{localMostow} 证明的形式用于 \(H\times H\) 的对角子群，
+即可推出该引理。如果能把 \((r,s)(J)\) 用单位元附近的一个元素对 \((x,y)\) 共轭到对角子群中，
+便可取 \(b=y^{-1}x\)。
+
+\begin{proof}
+我们仿照 Palais 比较相近的可微作用时采用的方法~\cite[\S3]{localPalais}，
+利用平均和最近点投影给出直接证明。将 \(H\) 忠实地嵌入一个酉群。
+在 \(H\) 的一个管状邻域内，对于 Hilbert--Schmidt 度量，
+每个矩阵在 \(H\) 中都有唯一的最近点。由连续性，
+在以 \(1\) 为中心的一个充分小的球内，这个最近点属于 \(V\cap H^\circ\)。
+取 \(V'\) 为这个球与 \(H\) 的交集。
+关于 Haar 概率测度的平均
+\[
+                   \int_J s(h)r(h)^{-1}\,dh
+\]
+落在球内。这个平均在所有等距变换 \(M\mapsto s(h)Mr(h)^{-1}\) 下都不变。
+这些等距变换保持 \(H\)，所以也固定离该平均最近的点 \(b\)，
+这里是在 \(H\) 中取最近点。
+\end{proof}
+
+设 \(W\subset W_{F_v}\) 为 \(U\) 的稳定子，\(I\) 为其惯性子群，\(f\) 为 \(W/I\) 的正生成元的一个提升。
+在 \(W\) 中规定 \(\deg f=1\)，
+以此度量次数。将 \(\alpha,c\)（见式~\eqref{local:relative}）用于 \(W\times\SU(2)\)，
+并投影到 \(U\)。用 \(\sigma,\sigma'\colon\SU(2)\to U\) 表示投影后的两个 Deligne 映射。
+置
+\begin{equation}\label{local:residual-data}
+ A=\overline{\alpha(W)},\qquad T=A^\circ,\qquad Q=A/T,\qquad
+ C=U^T\cap Z_U\bigl(\sigma(\SU(2))\bigr).
+\end{equation}
+这里 \(A\subset\Aut(U)\) 逐点固定 \(\sigma\) 的像，
+因此 \(Q\) 作用于 \(C\)。我们还以 \(c\) 表示 Weil 上闭链到 \(A\) 的延拓，
+后者通过将式~\eqref{local:closure} 用于 \(W\) 和 \(U\) 得到。
+
+\begin{proposition}
+\label{local:residual}
+群 \(T\) 是 \(A\) 的中心环面，且包含在 \(\overline{\langle\alpha(w)\rangle}\) 中，
+这对每个次数非零的 \(w\in W\) 成立。以第一个映射为基准，
+在相差 \(U\) 中元素给出的共轭的意义下，第二个映射在这个因子上的取值由下列有限带基点集中的一个类决定
+\begin{equation}\label{local:cyclic-kernel}
+ \ker\!\left(H^1(Q,C)\longrightarrow
+       \prod_{a\in Q}H^1(\langle a\rangle,C)\right).
+\end{equation}
+这个类平凡，当且仅当同一个共轭元适用于 \(U\) 的整个局部轨道。
+\end{proposition}
+
+设上闭链 \(u\colon Q\to C\) 代表式~\eqref{local:cyclic-kernel} 中的一个类，
+则对每个 \(a\in Q\) 都存在一个解 \(b_a\in C\)，
+满足
+\[
+                          u(a)=b_a\,a(b_a^{-1}).
+\]
+类平凡是指有同一个 \(b\in C\) 能解出所有这些方程。若 \(Q\) 是循环群，则由上闭链恒等式，对一个生成元适用的解对整个群都适用。
+
+\begin{proof}
+紧李群 \(A\) 只有有限多个连通分支，且 \(\alpha(I)\) 是有限群，
+因为它是概有限群。模去 \(\ker(\alpha|_I)\) 以后，\(w\) 生成的子群在 \(W\) 中的指数有限，
+只要 \(\deg w\ne0\) 即可。事实上，
+这个子群的所有次数在 \(\Z\) 中构成一个有限指数子群，
+且剩下的惯性群是有限的。所以 \(\overline{\langle\alpha(w)\rangle}\) 的有限多个平移就能覆盖 \(A\)。
+这个闭子群是开的，因而包含 \(T\)。特别地，\(T\) 是阿贝尔群，
+且与每个这样的 \(\alpha(w)\) 交换。
+次数非零的元素生成 \(W\)，由此证得中心性。
+
+由定理~\ref{thm:local}，可在这个因子上对第二个映射作共轭，
+使得 \(\sigma'=\sigma\) 且 \(c(f)=1\)。
+于是 \(c\) 在 \(T\) 上平凡，这是由它在 \(A\) 上的连续性得到的。
+其取值都中心化 Deligne 群的像，因为两个 Weil 映射现在都与同一个 Deligne 像交换。
+对 \(a\in A\) 和 \(t\in T\)，
+有
+\[
+ c(a)=c(at)=c(ta)=t(c(a)).
+\]
+因此 \(c\) 下降为一个取值于 \(C\) 的上闭链，
+其定义域是 \(Q\)。已经在 Deligne 群和 \(T\) 上一致的两个映射，
+若在该因子上共轭，则共轭元只能取自 \(C\)。这样的共轭按下式作用于上闭链
+\[
+                 c(a)\longmapsto b\,c(a)\,a(b^{-1})
+                 \qquad(b\in C).
+\]
+这恰好给出定义 \(H^1(Q,C)\) 的等价关系，
+与最初怎样使两个映射一致无关。若两个上闭链在 \(f\) 处都平凡，
+则公式本身就迫使 \(\alpha(f)(b)=b\)。
+引理~\ref{local:orbit} 将稳定子上的共轭关系延拓到整个局部轨道。
+
+给定 \(a\in Q\)，选取一个映到它的 \(w\in W\)。
+由稠密性可知这是可能的，并且乘以 \(f^{|Q|}\) 的某次幂后可以使 \(\deg w>0\)。
+适用于 \(w\) 和 \(\SU(2)\) 的共轭元中心化 \(\sigma(\SU(2))\)。
+它的上边界与 \(c\) 在 \(\alpha(w)\) 的各次幂上一致，
+因而在 \(T\) 上也一致。由于 \(c|_T=1\)，
+这个共轭元属于 \(C\)。这就证明了该类在 \(\langle a\rangle\) 上平凡。
+
+An 和 Wang\cite[定理~1.2]{localAnWang} 在系数为连通李群时证明了有限性。
+这里 \(C\) 是紧群，可能不连通。每个上闭链 \(u\) 都给出一个同态 \(a\mapsto(u(a),a)\)，
+从 \(Q\) 映入 \(C\rtimes Q\)。
+由引理~\ref{local:nearby}，相近的上闭链所给出的同态可由 \((C\rtimes Q)^\circ=C^\circ\) 中的一个元素相互共轭。
+因此，每个类在上闭链空间中都是开的。该空间是紧乘积 \(C^{|Q|}\) 的闭子集，
+所以只有有限多个类。
+\end{proof}
+
+对任意有限多个局部轨道，式~\eqref{local:cyclic-kernel} 中各集合的乘积仍是有限集。
+这给出了各种可能性的数目上界，并未断言每个类都在某条曲线上出现。
+当 \(Q\) 不是循环群时，答案可能取决于共同中心化子 \(C\)。
+
+\begin{corollary}
+\label{local:centralizer}
+在下列任一情形下，都有同一个共轭元适用于整个局部轨道。
+\begin{enumerate}
+\item \(C\) 是阿贝尔群。对单群的类型及图作用均无限制。
+\item \(C\) 连通，\(Q\) 通过内自同构作用于 \(C\)，
+并且 \(C_{\rm der}\) 是类型属于 \(A,C,G_2\) 的单连通单群的乘积。
+\end{enumerate}
+在第二种情形下，只要在 \(U\) 的图上的作用平凡，就能保证相应的作用是内作用。
+\end{corollary}
+
+\begin{proof}
+凡是 \(A\) 中以内自同构作用于 \(U\) 的元素，
+都通过 \(C\) 中的元素作共轭而作用。事实上，
+若 \(u\) 实现这一自同构，它就中心化 Deligne 像。
+对 \(t\in T\)，由中心性得到 \(t(u)u^{-1}\in Z(U)\)。
+由于 \(T\) 连通而 \(Z(U)\) 有限，
+这个表达式是常数，因而等于 \(1\)。
+
+设 \(C\) 是阿贝尔群。于是在其上的作用经由像 \(\Delta\) 分解，
+这里指 \(A\) 在 \(U\) 的 Dynkin 图上的作用的像。
+在 \(Q\to\Delta\) 的核上，每个上边界都平凡。
+现在，由该类在每个循环子群上平凡可知，\(c\) 下降到 \(\Delta\)，
+并且在后者的每个循环子群上，就上同调而言仍然平凡。
+对于单群的图，唯一可能出现的非循环像是 \(S_3\)，
+它出现在 \(D_4\) 型中。将 \(C\) 的运算写成加法。
+任取子群 \(P\)，要求它在 \(S_3\) 中且阶为二或三。
+选取下降所得的类的一个代表元 \(u\)，使之在 \(P\) 上为零。
+它在每个陪集 \(gP\) 上取常值。置 \(y=\sum_{gP}u(g)\)，
+对所有陪集将等式 \(u(ag)=u(a)+a(u(g))\) 求和，
+就得到
+\[
+                  [S_3:P]\,u(a)=y-a(y).
+\]
+该类既被 \(2\) 零化，又被 \(3\) 零化，因而为零。这一论证允许阿贝尔群 \(C\) 不连通。
+
+在第二种情形下，\(C_{\rm der}\) 由引理~\ref{local:acceptable} 具有强可接受性。
+将引理~\ref{local:inner} 用于 \(Q\) 在 \(C\) 上的内作用及式~\eqref{local:cyclic-kernel} 中到循环子群的限制。
+事实上，这里只需 \(C_{\rm der}\) 对有限源群具有可接受性，
+因为将 \(C_{\rm der}\to C/Z(C)\) 沿 \(Q\to C/Z(C)\) 拉回得到的是有限群。
+\end{proof}
+
+例如，若 \(U^T\) 是极大环面，则不论惯性群如何，第一种情形都适用。只要 Deligne 像的中心化子是阿贝尔群，第一种情形也适用。
+
+\subsection{Frobenius 在惯性群的中心化子上的作用}
+
+我们总能使两个映射在一个 Frobenius 提升和 Deligne 群上同时一致。
+现在改为假设我们能够在整个惯性群和 Deligne 群上同时使二者一致。
+这样就只剩 Frobenius 处的取值有待比较。
+在这个论证中，令 \(U\) 为有限个因子的任意乘积，
+要求这些因子构成的集合在局部作用下稳定。置
+\[
+ N_v=I_v\times\SU(2),\qquad
+ C_I=U^{\alpha(N_v)},\qquad
+ \theta=\alpha(\Phi_v)|_{C_I},
+\]
+其中 \(\Phi_v\) 是算术 Frobenius 的一个提升。
+这里定义 \(C_I\) 时，用惯性群代替了环面 \(T\)，
+参见式~\eqref{local:residual-data}。
+当 \(1-d\theta\) 可逆时，比较问题就化为 \(C_I\) 的连通分支群中的一个方程。
+
+\begin{proposition}
+\label{local:elliptic}
+假设在这个分块上，同一个共轭元对整个 \(N_v\) 都适用。
+只要 \(\alpha(I_v)\) 是循环群，就有这种情形。
+这样使两个映射一致后，记 \(t=c(\Phi_v)\in C_I\)。
+若 \(\operatorname{Lie}(C_I)^\theta=0\)，
+则两个映射在该分块上共轭，当且仅当
+\begin{equation}\label{local:inertia-components}
+  [t]=b\,\theta(b^{-1})
+   \quad\text{对某个 }b\in\pi_0 C_I\text{ 成立} .
+\end{equation}
+特别地，若 \(C_I\) 还连通，则二者共轭。
+\end{proposition}
+
+\begin{proof}
+当 \(\alpha(I_v)\) 是循环群时，对其生成元在惯性群中的一个提升以及 Deligne 群应用定理~\ref{thm:local}。Weil 上闭链经由 \(\alpha\) 分解，
+因而这就使两个映射在整个 \(N_v\) 上一致。
+
+一旦有 \(c|_{N_v}=1\)，就可将 \(c\) 作用于 \(n\Phi_v=\Phi_v(\Phi_v^{-1}n\Phi_v)\)，
+其中 \(n\in N_v\)，得到 \(\alpha(n)(t)=t\)。
+进一步使用的共轭元必须属于 \(C_I\)。由于 \(N_v\) 和 \(\Phi_v\) 生成局部群，
+我们要寻找 \(a\in C_I\) 使 \(t=a\,\theta(a^{-1})\)。
+这就说明了式\eqref{local:inertia-components} 的必要性。
+
+单位元 \(1\) 在 \(C_I^\circ\) 的扭共轭作用下的轨道是紧的。
+轨道映射 \(a\mapsto a\,\theta(a^{-1})\) 的微分 \(1-d\theta\) 在 \(1\) 处可逆。
+因此该轨道也是开的，故等于 \(C_I^\circ\)。
+将解 \(b\)（见式~\eqref{local:inertia-components}）提升为 \(a_0\in C_I\)。
+于是 \(a_0^{-1}t\,\theta(a_0)\in C_I^\circ\)，
+从而可将它写成 \(a_1\,\theta(a_1^{-1})\)，
+其中 \(a_1\in C_I^\circ\)。现在 \(a=a_0a_1\) 就是方程的一个解。
+\end{proof}
+
+例如，若 \(C_I\) 是环面，且 Frobenius 按取逆作用，
+则最后一个方程只要求找出 \(t\) 的一个平方根。
+对于环面上的任意作用，即使有不动向量，在使两个映射在上述子群上一致之后，
+所需检验的也只是等式 \(\chi(t)=1\)。
+它必须对每个在 \(\theta\) 下不变的特征标 \(\chi\) 都成立，
+特征标取自 \(C_I\) 的特征标群。事实上，\(1-\theta\) 的像是闭子环面，
+而这些特征标恰好是在这个子环面上平凡的特征标。
+
+
+
+\subsection{到 \texorpdfstring{\(\mathrm{Spin}(8)\)}{Spin(8)} 的两个局部映射}
+
+在八维空间中，一个反射使两个旋转族共轭。若单独考虑每个旋转，
+我们可以在该旋转逐点固定的一个平面内再作一次反射，
+从而修正共轭元的定向。能否一次就为整个族修正定向呢？
+
+Larsen 证明了 \(\mathrm{Spin}(8)\) 不具有可接受性，
+他用的是 \(\SL_3(\F_2)\) 的 Steinberg 表示\cite[命题~(2.5)]{hLarsenII}。Weidner 用极化的 Pfaffian 区分了从 \((\Z/4\Z)^2\) 映到偶数维特殊正交群的若干对映射\cite[命题~21，引理~23和定理~24]{hWeidner}。当剩余域的大小与 \(1\) 同余（模 \(4\)）时，Matringe 在局部 Weil 群上实现了 Weidner 的例子\cite[命题~7.3 的证明]{hMatringeConverse}。
+我们使用 \(W_{\Q_7}\) 的一个九阶商群。
+它的阶为奇数，因而过渡到旋量群特别简单。这个例子讨论的是群同态。
+我们并未断言有两条算术曲线实现这些映射。
+
+\begin{example}
+\label{local:spin}
+令 \(Q=\F_3^2\)，采用加法坐标 \((a,b)\)。
+取四个定向的、两两正交的实平面，令 \(u(a,b)\) 在各平面内作旋转，
+旋转角依次为 \(2\pi/3\) 乘以
+\[
+                   a,\qquad b,\qquad a+b,\qquad a-b,
+\]
+令 \(J\) 在第一个平面内作关于一条直线的反射，
+并逐点固定其余三个平面。记 \(u'=JuJ^{-1}\)。
+这两个映射都取值于 \(\mathrm{SO}(8)\) 的同一个极大环面。
+该环面在 \(\mathrm{Spin}(8)\) 中的二重覆盖是一个环面，
+且覆盖映射在两个环面的三挠子群之间是同构。事实上，
+每个阶整除三的元素有两个提升，恰好一个提升的立方为一。
+这样就得到同态 \(\widetilde u,\widetilde u'\)。
+
+每个 \(c\in Q\) 在 \(u\) 给出的作用下都逐点固定至少一个平面，
+因为这四个线性型的核就是 \(Q\) 中的四条直线。
+设 \(R_c\) 在该平面内作关于一条直线的反射，
+并逐点固定它的正交补，则 \(JR_c\) 将 \(u(c)\) 共轭为 \(u'(c)\)，
+且行列式为一。由于立方为一的提升唯一，\(JR_c\) 的任一提升都将 \(\widetilde u(c)\) 共轭为 \(\widetilde u'(c)\)。
+
+为看清使用同一个共轭元的障碍，置 \(X=u(1,0)\)，\(Y=u(0,1)\)。
+矩阵 \(X-X^{\mathsf T}\) 和 \(Y-Y^{\mathsf T}\) 各有一个零块。
+为得到四个非零块，将第二个矩阵乘以权重 \(2\)，
+并取
+\begin{equation}\label{local:pfaffian}
+    \operatorname{Pf}\bigl(X-X^{\mathsf T}
+                              +2(Y-Y^{\mathsf T})\bigr).
+\end{equation}
+此 Pfaffian 内的四个对角块分别等于 \(\sqrt3\left(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\right)\) 乘以 \(1,2,3,-1\)。
+因此，在所指定的定向下，其值为 \(-54\)。对 \(X,Y\) 同时用任一正交矩阵作共轭，
+会使该值乘以这个矩阵的行列式。因此，\(u'\) 所对应的值为 \(54\)。
+这就排除了在 \(\mathrm{SO}(8)\) 中同时共轭的可能性，
+从而也排除了在 \(\mathrm{Spin}(8)\) 中同时共轭的可能性。
+
+取 \(\Q(\zeta_7)\) 和 \(\Q(\zeta_9)\) 的实三次子域的合成域。
+在 \(7\) 处，第一个实三次域完全分歧，第二个无分歧且局部次数为三，
+因为 \(7\) 在模 \(9\) 的乘法群中再模去正负号后阶为三。
+将它们局部合成域的 Galois 群与 \(Q\) 等同起来，
+使 \((a,b)\) 在无分歧三次域上按算术 Frobenius 的 \(a+b\) 次幂作用。
+将所得商映射记为 \(p:W_{\Q_7}\twoheadrightarrow Q\)。
+惯性群映满直线 \(a+b=0\)，因此算术 Frobenius 的所有提升的像恰好充满陪集 \(a+b=1\)。
+特别地，可以选取两个这样的提升，使像分别为 \((1,0)\) 与 \((0,1)\)。
+
+为同时保留到 Weil 群的投影和一个忠实的 Deligne 因子，取两个映射
+\[
+ (w,h)\longmapsto(w,\widetilde u(p(w)),h),\qquad
+ (w,h)\longmapsto(w,\widetilde u'(p(w)),h)
+\]
+它们的目标群为 \(W_{\Q_7}\times\mathrm{Spin}(8)\times\SU(2)\)。
+对每个 \(w\)，都能用同一个共轭元处理所有 \(h\)。
+但没有一个共轭元适用于所有 \(w\)。
+
+在旋量群因子上，式~\eqref{local:residual-data} 中的数据为 \(T=1\)、\(C=\mathrm{Spin}(8)\) 以及上述 \(Q\)，
+后者通过 \(\widetilde u\) 作共轭而作用。
+事实上，\(u\) 是忠实的，且 \(\mathrm{SO}(8)\) 的中心不含三阶元。
+因此上闭链 \(c\mapsto\widetilde u'(c)\widetilde u(c)^{-1}\) 给出了式~\eqref{local:cyclic-kernel} 中的一个非平凡类。
+惯性群在这个因子上的作用的像是循环群，所以可以先使两个映射在惯性群上一致。
+但惯性群和 Frobenius 逐点固定那个公共极大环面，
+所以有 \(\operatorname{Lie}(C_I)^\theta\ne0\)，
+见命题~\ref{local:elliptic}。
+\end{example}
+
+对这个乘积群的每个连续有限维复表示，沿两个映射拉回所得的表示同构。
+事实上，先按 \(\mathrm{Spin}(8)\) 的作用分解。
+在每个不可约因子上，两个 \(Q\) 作用的特征标相同，
+且在重数空间上的作用是共同的。所得同构在 \(\Q_7\) 的每个有限扩张上仍然适用。
+可见，即便作这些线性比较，仍然察觉不到式~\eqref{local:pfaffian} 中的符号差异。
+在旋量群因子的八维向量表示上，Deligne 作用平凡。
+因此，在一个定向标准正交基下，对于像为 \((1,0)\) 和 \((0,1)\) 的两个次数为一的输入，
+我们可以直接从相应的 Weil--Deligne 矩阵中读出相反的符号。
+
+
+
+
+
+
+\section{Frobenius 纤维中的联合检验}\label{sec:strict-joint}
+
+在例~\ref{local:spin} 中，尽管两个映射在每个输入处分别都共轭，
+但在两个 Frobenius 提升上计算的 Pfaffian 却能将它们区分开来。
+要比较两条曲线，多少个提升就足够了呢？
+
+固定单因子的一个整体轨道，在其中一个因子 \(U\) 的稳定子域上工作。
+只有在有限多个地方，群 \(Q\)（见命题~\ref{local:residual}）才不是循环群。
+在每个这样的地方，取若干个算术 Frobenius 提升，
+其个数等于 \(Q\) 的最小生成元数。只用第一条曲线就可以选出这些提升，
+并选出它们通常的 Weil--Deligne 矩阵的一个多项式，
+它在同时共轭下不变。每个这样的地方给出一个值。比较这些值是否一致，
+就能判定在原域的\emph{所有}地方，在这个轨道上是否共轭（推论~\ref{strict:orbit-test}）。
+
+在一个有限地方，任取两个映入 \(G\rtimes\Gamma\) 的有界局部映射，
+要求它们诱导同一个投影 \(W_{F_v}\to\Gamma\)，
+其中有限群 \(\Gamma\) 在连通约化群 \(G\) 上的作用保持一个钉扎。
+对 \(G\rtimes\Gamma\) 的一个忠实代数表示，
+若维数为 \(n\)，则至多用 \(n^2\) 个算术 Frobenius 提升，
+就足以检测出两个映射不在 \(G\) 作用下共轭。
+现在，提升和多项式可以依赖于两个映射（推论~\ref{strict:marking-test}）。
+
+Vincent Lafforgue\cite[命题~11.7]{hVLafforgue} 在研究函数域上的整体参数化时，
+从一族相容的求值重构出半单参数，这里求值的对象是在同时共轭下不变的函数。
+在本问题中，同态已经给定。问题在于哪些求值就已足够，
+以及这些求值需要算术结构再提供哪些信息。
+
+\subsection{多项式的次数与混合矩}
+
+设 \(H\subset\U(n)\) 为紧子群，
+让它通过同时共轭作用在一组复 \(n\times n\) 矩阵上。
+这里的实多项式是指关于各矩阵元的实部和虚部的实多项式。
+
+对于可由复约化群的共轭作用的正则不变量区分的矩阵元组，
+所需位置数的上界 \(n^2\) 也可由 Domokos 给出的上界 \(\dim V+1\) 推出，
+见文献~\cite[预印本的定理~4]{hDomokosTypical}，
+只需先比较迹，再取 \(V\) 为无迹矩阵空间。我们直接处理紧轨道。
+
+\begin{lemma}[分离一个紧轨道]\label{strict:polynomial}
+存在一个界 \(b=b(H,n)\)，具有下列性质。
+对任一有限元组 \(X\)，存在一个非负的实 \(H\) 不变多项式，
+次数至多为 \(b\)，其零点集恰好是 \(X\) 的轨道。
+对于任意两个分属不同轨道的元组，只需选取至多 \(n^2\) 个位置构成子元组，
+就能将它们区分开来。
+\end{lemma}
+
+\begin{proof}
+事实上，方程组 \(M X_i=Y_i M\) 在 \(n^2\) 维矩阵空间中截出一个复线性子空间。
+只要当前的子空间中还有一个矩阵不满足某个方程，就加上这个方程作为约束。
+每一步都使维数下降。这个论证对任意指标集都适用，且保持完整的解集，
+因而也保持解集与 \(H\) 的交集。
+
+现在取 \(n^2\) 个位置。实不变量环有有限多个齐次生成元 \(f_1,\ldots,f_k\)。
+下面给出结合了紧群平均的 Hilbert 论证。在整个多项式环中，
+由所有正次数齐次不变量生成的理想，依基定理~\cite[定理~I]{jointHilbert}，
+已由其中有限多个生成。将该理想中任一正次数齐次不变量用这些生成元表出，
+取齐次系数。再对这些系数在 \(H\) 上取平均。
+现在它们都是次数较低的不变量，因而归纳可证关于环的断言。
+这些生成元能分离紧轨道。事实上，在两个不相交轨道之并上，
+考虑在其中一个轨道上为零、另一个轨道上为一的函数，
+由 Stone--Weierstrass 定理可用实多项式逼近它，
+误差小于 \(1/3\)。该多项式的 Haar 平均就能分离这两个轨道。
+
+对于一个有限元组，构造如下以元组 \(Y\) 为变量的多项式
+\[
+             \sum_{J}\sum_{a=1}^k
+                    \big(f_a(Y_J)-f_a(X_J)\big)^2 ,
+\]
+其中 \(J\) 遍历由至多 \(n^2\) 个位置组成的子集，
+较短的元组用零补足。由上述关于线性子空间的论证即得零点集的断言。
+次数界取生成元的最大次数的两倍就足够了，与元组的长度无关。
+\end{proof}
+
+这个引理有两种用法。如下文所示，可以比较单项式的 Haar 平均，
+在每个位置使用同一个共轭元。对于两个局部化映射，我们还将直接把这个引理用于一个借助 \(Q\) 的生成元选出的元组。
+
+\begin{proposition}[混合矩]\label{strict:moments}
+设 \(a_1,a_2:L\to K_0\) 为到一个紧群的同态，\(N\subset K_0\) 为闭子群，\(r\) 是 \(K_0\) 的连续酉表示，
+维数为 \(n\)。假设 \(ra_1\) 和 \(ra_2\) 的特征标在 \(L\) 上一致。
+选取 \(x_i\in L\) 使 \(ra_1(x_i)\) 构成 \(ra_1(L)\) 的复线性张成空间的一组基。
+那么，\(ra_1\) 与 \(ra_2\) 可由 \(r(N)\) 的同一个元素相互共轭，
+当且仅当分别取 \(j=1,2\) 时，积分
+\[
+       \int_N
+       M\big((r(h)ra_j(x_i)r(h)^{-1})_i\big)\,dh
+\]
+对所有次数不超过给定界的实坐标单项式 \(M\) 都取相同的值，
+这里的次数界为 \(b(r(N),n)\)。积分采用 Haar 概率测度。
+如果上述假设和等式对一个能分离点并且对有限直和封闭的表示族成立，
+则存在 \(N\) 的同一个元素，它将 \(a_1\) 共轭为 \(a_2\)，
+且这一关系在整个 \(L\) 上成立。
+\end{proposition}
+
+\begin{proof}
+在 \(x,y\) 处的像的 Hilbert--Schmidt 内积就是相应特征标在 \(x^{-1}y\) 处的值。因此，\(ra_1(x)\mapsto
+ra_2(x)\) 可以延拓为两个张成空间之间的线性等距映射。
+由各个矩相同，可知引理~\ref{strict:polynomial} 对这组基所成的元组给出的不变多项式也取相同的值。
+由线性性，所得共轭元对整个张成空间都适用。反过来的结论由 Haar 测度的不变性即得。
+对每个表示而言，共轭元所应满足的条件在 \(N\) 中是闭条件，
+而直和所给出的条件蕴含每个直和项的条件。由紧性及分离点的性质得到最后的断言。
+\end{proof}
+
+若使用相互独立的 Haar 随机变量，就只能得到各自的轨道。将命题应用于整体比较的紧因子坐标时，可以取 \(N=D\)，因为中心时间坐标已经一致。
+
+\subsection{需要多少个 Weil 群元素？}
+
+采用 \(U,W,\alpha,c,\sigma,\sigma'\) 这些记号，
+其含义如命题~\ref{local:residual} 所述，
+此时尚未对第二个局部化映射作任何调整。于是 \(W\) 为 \(U\) 在局部 Weil 群中的稳定子，\(\alpha\) 为第一个 Weil 作用，
+它作用在 \(U\) 上，\(c\) 为差上闭链。
+映射 \(\sigma,\sigma'\) 是实际的 Deligne 映射到 \(U\) 的投影。
+置 \(A=\overline{\alpha(W)}\)，\(T=A^\circ\)，\(Q=A/T\)。Weil 上闭链沿 \(\alpha\) 延拓到 \(A\)。
+在式~\eqref{local:compact} 中，
+作用坐标包含了 Deligne 群的作用。我们可以将它的贡献移入第一个坐标，
+在 \(U\rtimes A\) 中检验如下两个同态的共轭性
+\begin{equation}\label{strict:compact-pair}
+ (w,z)\longmapsto (\sigma(z),\alpha(w)),\qquad
+ (w,z)\longmapsto (\sigma'(z)c(w),\alpha(w)).
+\end{equation}
+事实上，\(\alpha(w)\) 逐点固定 \(\sigma\) 的像，
+而 \(\operatorname{Ad}(c(w))\alpha(w)\) 逐点固定 \(\sigma'\) 的像。
+两个同态都可下降并延拓到 \(A\times\SU(2)\)。
+对于 \(h\in U\)，在 \((w,z)\) 处的条件恰为
+\[
+                  h\,\sigma(z)\,\alpha(w)(h^{-1})
+                            =\sigma'(z)c(w).
+\]
+
+\begin{proposition}[稳定子上的一个不变量]\label{strict:joint}
+假定在这个因子上有定理~\ref{thm:local} 所给出的逐项比较。
+令 \(e\) 为 \(Q\) 的最小生成元数。若 \(e\le1\)，
+则两个映射已经在 \(U\) 作用下共轭。否则，为一组生成元选取正次数的提升 \(w_1,\ldots,w_e\)。
+适当选取元素 \(t\)，使它属于 \(\SU(2)\) 的对角圆群，
+就有如下结论。稳定子上两个完整映射的共轭性等价于用 \(U\) 中同一个元素作共轭能使两个映射在下列各点同时一致
+\[
+           (w_1,t),\quad (w_2,1),\quad\ldots,\quad(w_e,1).
+\]
+在 \(U\rtimes A\) 的任一忠实酉模型中，
+这个元组上的一个实不变多项式就足够了。只需利用第一个映射，
+就能选出 \(t\) 和这个多项式。如果惯性群在剩余商群中的像是循环群，
+则至多两个位置就够了。
+\end{proposition}
+
+\begin{proof}
+当 \(Q\) 是循环群时，结论已由命题~\ref{local:residual} 给出。
+令 \(B\) 为 \(\alpha(w_1)\) 生成的循环群的闭包。
+选取 \(t\)，使 \((\alpha(w_1),t)\) 在 \(B\times S^1\) 中生成稠密子群。
+若该乘积群的一个非平凡特征标在圆群上平凡，那么它在指定的元素对上的取值必不为一。
+其余每个特征标只排除 \(t\) 的有限多个选取。
+特征标的集合可数，且紧阿贝尔李群的任一真闭子群都包含于某个非平凡特征标的核中。
+
+因此，由连续性，一个适用于该元组的共轭元分别对 \(B\) 和对角圆群都适用。
+此外，\(B\) 包含 \(T\)，因为 \(w_1\) 的次数非零（命题~\ref{local:residual}）。
+再加上其余生成元，就得到在整个 \(A\) 上的一致性。
+现在两个 Deligne 映射的像落在 \(U\) 中由公共 Weil 作用固定的子群内，
+并且这两个映射在圆群上一致。引理~\ref{local:triple} 使我们能在该子群内部将二者对齐。
+反向蕴含由求值即得。应用引理~\ref{strict:polynomial}，
+以 \(U\) 为共轭作用群，考察第一个元组。最后，
+将 \(Q\) 模去惯性群的像所得的商是循环群，所以一个 Frobenius 提升加上循环惯性像的一个生成元就足够了。
+\end{proof}
+
+\subsection{通常的 Weil--Deligne 矩阵}
+
+使用通常的 Weil--Deligne 矩阵，无须在 Deligne 圆群上选择角度。
+在一个 Frobenius 提升处，矩阵的酉部分恢复有界的 Weil 取值，
+正定部分则决定整个圆群的作用。
+
+转到整体稳定子域 \(E\)，它对应于 \(U\)，
+并取所选基点确定的地方 \(v'\)，位于 \(v\) 之上。
+其局部 Weil 群为 \(W\)。在这个域上应用命题~\ref{global:model}，
+只保留 \(U\) 的基本表示。记 \(T_U\) 为在各表示空间上以标量作用的圆群之积，\(\Gamma\) 为 Weil 群在 \(U\) 的图上的作用的像。
+置
+\[
+                K_G=U T_U,\qquad U\cap T_U=Z(U),
+\]
+并令 \(G\) 为 \(K_G\) 的连通复化。在这些分块中，式~\eqref{global:fibers} 给出同态
+\[
+        (d\,t\,p(w),w)\longmapsto(d\,t,\bar w)
+                           \quad\text{映入 }K_G\rtimes\Gamma ,
+\]
+其中 \(\bar w\) 是 \(w\) 在 \(\Gamma\) 中的像。
+将此同态在中心时间轴上作平凡延拓。在已经等同的整体群中，
+把\emph{同一个}同态用于两个局部化映射。将所得的 Weil 取值记作 \(s(w),s'(w)\)。
+在 \(G\rtimes\Gamma\) 的一个忠实代数表示中工作，
+要求它在 \(K_G\rtimes\Gamma\) 上是酉的。
+略去的 Weil 坐标在两边本已一致。
+
+在稳定子上有 \(s'(w)=c(w)s(w)\)，
+且 \(s(w)\) 在 \(U\) 上按 \(\alpha(w)\) 作用。
+因此，在这些坐标中，对一个元组写出的由 \(U\) 中元素同时共轭的方程，
+恰好就是式~\eqref{strict:compact-pair} 对应的方程。
+我们甚至可以取 \(K_G\) 为共轭作用群。事实上，
+在每条 Weil 纤维中，两个值有相同的阿贝尔化。
+若 \(h\in K_G\) 使这两个元组共轭，则它在 \(G/G_{\rm der}\) 中的像在 \(\Gamma\) 中由指定坐标生成的子群作用下不变。
+由命题~\ref{global:model}，它在 \(T_U\) 中有一个被该子群固定的提升。
+事实上，只需在范数为一的 Weil 群中对上述子群的原像应用不动点断言，
+并在所有其他因子上取单位元。将 \(h\) 除以这个提升，
+就在 \(U\) 中得到了一个适用于该元组的共轭元。
+
+记 \(\deg:W\to\Z\) 为稳定子域上的次数映射。
+该域上的算术 Frobenius 提升在 \(W\) 中的次数为一，
+在原局部 Weil 群中的次数为 \(f_{v'/v}\)，
+这里原局部 Weil 群记作 \(W_{F_v}\)，
+其中 \(f_{v'/v}\) 是相对剩余次数。以 \(q=q_v^{f_{v'/v}}\) 表示稳定子域的剩余域基数。
+将 Deligne 映射代数地延拓到 \(\SL_2(\C)\)。
+对 \(\deg w=1\)，置
+\begin{equation}\label{strict:ordinary-wd}
+ d_q=\diag(q^{1/2},q^{-1/2}),\qquad
+ R(w)=s(w)\sigma(d_q),\qquad R'(w)=s'(w)\sigma'(d_q).
+\end{equation}
+这些是采用文献\cite[式~(2.3)]{Converse} 的 Weil--Deligne 约定时，
+通常的 Weil 作用的矩阵。在几何 Frobenius 处，
+对角矩阵为 \(d_q^{-1}\)。这里使用表示空间上的整个矩阵，
+包括有限分支。若限制到单值算子的核中惯性不变的部分，
+就会丢失信息。
+
+\begin{proposition}[次数为一时的一个正则不变量]\label{strict:wd}
+在命题~\ref{strict:joint} 的假设下，
+若 \(e\ge2\)，则存在 \(e\) 个次数为一的元素 \(w_i\)，
+以及一个复多项式 \(F\)，它以 \(e\) 个矩阵的各矩阵元为变量，
+在 \(G\) 的同时共轭作用下不变，使得
+\[
+                F((R(w_i))_i)=F((R'(w_i))_i)
+\]
+等价于在这个因子上可以用 \(U\) 中的同一个元素比较两个完整映射。
+固定第一个局部化映射和矩阵模型以后，对满足逐项比较条件的每个第二局部化映射，
+同一组输入和同一个多项式都适用。若矩阵维数为 \(n\)，
+则多项式的次数至多为 \(b(K_G,n)\max(1,n-1)\)，
+其中 \(b\) 来自引理~\ref{strict:polynomial}。
+\end{proposition}
+
+\begin{proof}
+\emph{次数为一的生成元。}令 \(r\) 为 \(Q\) 模去惯性群的像所得的商群的阶。
+若一个由 \(e\) 个元素组成的元组生成 \(Q\)，
+则这些元素的次数模 \(r\) 后生成 \(\Z/r\)。
+我们说明如何使这些次数都变为一。当 \(r>1\) 时，
+将第一个次数提升为非零整数 \(a_1\)。考虑所有整除 \(a_1\) 但不整除 \(r\) 的素数。
+利用中国剩余定理选取第二个提升 \(a_2\)，使它模其中每个素数都不为零。
+在整除 \(r\) 的每个素数处，已经有某个次数模该素数不为零。
+因此各提升构成的列向量是本原的。用辗转相除法作行变换，
+将它化为第一个标准基向量，再将第一行加到其他各行。
+为实现对次数模 \(r\) 的这些变换，可以置换生成元，
+对生成元取逆，或将一个生成元乘以另一个生成元或其逆。
+每一步操作后它们都仍生成 \(Q\)。当 \(r=1\) 时，
+同余式自动成立。对于 Frobenius 的 \(r\) 次幂在 \(W\) 中的一个提升，
+可以用惯性群元素作修正，使它落在 \(W\to Q\) 的核中。
+由此便能将每个提升的次数调整为恰好等于一。
+
+\emph{恢复紧群中的元组。}在式~\eqref{strict:ordinary-wd} 中，
+第一个因子是酉的，而第二个因子正定。事实上，对角圆群作用在彼此正交的权空间上，
+在这些空间上 \(d_q\) 的作用由正标量 \(q^{k/2}\) 给出，
+其中 \(k\in\Z\)。这两个因子交换，所以所得矩阵是正规矩阵。
+一个同时适用的紧群共轭元保持极分解，因而能分别恢复两个因子。\(d_q\) 的各次幂在复对角环面中 Zariski 稠密，
+因为一个非零 Laurent 多项式只有有限多个零点。
+于是对于命题~\ref{strict:joint} 中的紧群元组也有同时共轭性。
+使用上面的中心提升，再应用该命题。反过来，适用于整个映射的共轭元使式~\eqref{strict:ordinary-wd} 中的矩阵对应相等。
+
+\emph{消去复共轭。}定理~\ref{thm:local} 使我们能将每个 \(w_i\) 连同整个 Deligne 映射一起对齐。
+因此在每个位置上，所有参与比较的对象都有固定的谱。
+对于具有这个谱的正规矩阵 \(X_i\)，有
+\[
+                       X_i^*=p_i(X_i),
+\]
+这里 \(p_i\) 是对 \(\lambda\mapsto\overline\lambda\) 在该位置上的不同特征值处作插值得到的多项式。
+取引理~\ref{strict:polynomial} 应用于第一个元组和 \(K_G\) 所得的实多项式，
+将它写成关于矩阵元及其共轭的多项式。把 \(X_i\) 各矩阵元的复共轭换成 \(p_i(X_i)^{\mathsf T}\) 中相应的矩阵元。
+这样得到的复多项式在所考察的所有元组及其紧群轨道上仍取原来的值。
+对它在 \(K_G\) 上取平均，既保持这些值不变，
+又使它在整个矩阵空间上成为不变量。由于 \(K_G\) 在 \(G\) 中 Zariski 稠密，
+所需的不变性随之成立。每个 \(p_i\) 的次数至多为 \(n-1\)，
+从而得到所述的界。
+\end{proof}
+
+因此，为证明两个局部化映射一致，可以证明它们各自给出的 \(F\) 的值都与指定的局部映射给出的值相等。
+即使尚未把任何一个局部化映射同指定映射等同起来，这样做也已足够。
+
+\begin{corollary}[每个轨道上的有限检验]\label{strict:orbit-test}
+固定 $F$ 上的第一条曲线、Weil 基点的选取以及单因子的一个 $W_F$ 轨道。
+在其中一个因子的稳定子域上，只有有限多个有限地方处的 $Q$（见式~\eqref{local:residual-data}）不是循环群。
+在每个这样的地方，都可以如命题~\ref{strict:wd} 中那样固定一个由次数为一的元素组成的元组和一个正则不变多项式。
+对任意按定理~\ref{thm:global} 与第一条曲线等同起来的第二条曲线，
+清单中的各个值相等，等价于在 $F$ 的每个地方，
+两个完整的局部映射在该轨道上可由核中的一个元素相互共轭，
+每个地方各用一个元素。
+\end{corollary}
+
+\begin{proof}
+在稳定子域 $E$ 上工作，对应的因子记为 $U$。
+用 $J$ 表示 $E$ 中满足下述条件的有限地方的集合，
+即 $Q$（见式~\eqref{local:residual-data}）不是循环群。
+在 $U$ 的复化李代数上的作用能检测出每个自同构，
+并且几乎处处无分歧，正如定理~\ref{thm:local} 的证明中所述。
+在惯性群对 $U$ 的作用平凡的地方，Frobenius 的作用生成 $Q$。
+因此 $J$ 是有限集。
+
+定理~\ref{thm:local} 给出在 $E$ 的每个有限地方的逐项比较。
+在 $J$ 以外，由命题~\ref{strict:joint}，
+这些比较就够了。在 $J$ 中的每个地方，对局部域中次数为一的输入所对应的通常 Weil--Deligne 矩阵，
+取命题~\ref{strict:wd} 中的多项式。
+选取 $J$、输入和多项式时只需使用第一条曲线。过渡到稳定子后，
+引理~\ref{local:orbit} 就在 $F$ 的每个有限地方给出所述等价性。
+在无穷地方，由定理~\ref{thm:local} 得到比较。
+由定理~\ref{thm:global}，改变整体等同只会使各个元组受到核中某个元素的像的共轭，
+清单中的所有值都保持不变。
+\end{proof}
+
+\subsection{检验一个候选局部映射}
+
+现在允许任意连通复约化群 \(G\)，其上有一个有限群 \(\Gamma\) 的保钉扎作用。取一个与之相容的极大紧子群 \(K_G\)。
+
+\begin{lemma}[紧群坐标]\label{strict:compact}
+任一相对紧的子群，若包含在 \(G\rtimes\Gamma\) 中，
+都可用 \(G\) 中的元素共轭到 \(K_G\rtimes\Gamma\) 中。
+如果其中两个元组可由 \(g\in G\) 相互共轭，
+则 \(g\) 的紧部分同样使它们共轭。如果 \(g\) 属于 \(G_{\rm der}\)，
+它的紧部分也属于这个群。
+\end{lemma}
+
+\begin{proof}
+在 \(G/K_G\) 上赋予一个 \(G\) 不变的对称空间度量，
+要求它也在 \(\Gamma\) 下不变。由 Cartan 不动点定理~\cite[\S16，第~19 页，注~2]{hCartanPoint}，
+该子群的紧闭包固定一个点。用 \(G\) 将这个点移到单位陪集，
+后者的稳定子是 \(K_G\rtimes\Gamma\)。
+写成 \(g=k\exp(iX)\)，其中 \(k\in K_G\) 且 \(X\in\operatorname{Lie}K_G\)。
+对于元组中相应的一对分量 \(x,y\)，有
+\[
+       g=(yx^{-1})\,xgx^{-1}.
+\]
+这里 \(yx^{-1}\in K_G\)，而由 \(x\) 给出的共轭保持极分解。
+由紧部分的唯一性得到 \(k=ykx^{-1}\)。
+对于 \(g\in G_{\rm der}\)，在导出群内取其极分解即可。
+\end{proof}
+
+设 \(v\) 为有限地方。任取从 \(W_{F_v}\times\SU(2)\) 到 \(G\rtimes\Gamma\) 的两个连续同态，
+要求它们的像相对紧，并且有相同的指定投影 \(W_{F_v}\to\Gamma\)。
+这里不假设任何逐项比较。将两个像移入 \(K_G\rtimes\Gamma\) 中，
+见引理~\ref{strict:compact}。
+选取一个维数为 \(n\) 的忠实代数表示，要求它在这个紧群上是酉的。
+对于有限群以 \(G\) 为核的代数扩张，只要已能用 \(G\) 中元素作共轭，
+将两个像都移入具有上述矩阵模型的同一个紧实形式中，
+这个证明就仍然适用。Deligne 因子映入 \(K_G\)。
+采用式~\eqref{strict:ordinary-wd}，
+其中 \(q=q_v\)，次数取 \(W_{F_v}\) 中的次数。
+
+\begin{corollary}[单个地方处不共轭的证据]\label{strict:marking-test}
+如果不存在 \(G\) 中的同一个元素使这两个同态共轭，
+则可以找到一个由至多 \(n^2\) 个次数为一的输入组成的元组和一个在 \(G\) 同时共轭作用下不变的正则多项式，
+将两个同态的通常 Weil--Deligne 矩阵区分开来。
+可以使这个多项式在第一个元组上取值零，在第二个元组上取值一，
+且次数至多为 \((2n-1)b(K_G,n)\)。
+反过来，对于共轭的映射，不存在这样的证据。
+\end{corollary}
+
+\begin{proof}
+如果同一个紧群共轭元对所有次数为一的矩阵都适用，那么如前所述，
+极分解恢复了这些位置上的有界 Weil 取值和 Deligne 对角环面上的作用。
+这些 Weil 输入生成 \(W_{F_v}\)，
+因为它们包括一个 Frobenius 元及其与每个惯性群元素的乘积。
+再在 \(K_G\) 中中心化所得全部 Weil 取值的子群内应用引理~\ref{local:triple}，
+就能使两个映射在整个 Deligne 群上一致。因此，
+在不共轭的情形下，\(K_G\) 中没有任何元素能同时解出所有次数为一的矩阵交织方程。
+至多取 \(n^2\) 个矩阵值方程就已足够，见引理~\ref{strict:polynomial} 的维数论证。
+对第一个元组应用该引理。在每个位置上，对 \(\lambda\mapsto\overline{\lambda}\) 在两个谱的\emph{并集}上作插值，
+该并集至多含 \(2n\) 个元素。命题~\ref{strict:wd} 中的代换和平均给出一个正则不变量，
+在第一个元组上取值零，在第二个元组上取非零值。用第二个值作除数即可。
+反向蕴含由不变性和 Deligne 映射的代数延拓得到。
+\end{proof}
+
+即使取 \(G=\C^\times\) 和 \(n=1\)，
+给定一个次数为一的输入 \(w\) 和分歧的酉特征标 \(\chi\)（定义在 \(W_{F_v}\) 上），
+则特征标 \(z\mapsto\chi(z)\chi(w)^{-\deg z}\) 在 \(w\) 处与平凡特征标一致，
+却在 \(wi\) 处与之不同，这里 \(i\) 是任意满足 \(\chi(i)\ne1\) 的惯性群元素。
+
+
+
+\section{满投影与本原族}\label{sec:strict-host}
+
+在单个地方，两个同态在每个输入处的取值都可以共轭，
+但仍然需要联合检验才能将两个同态区分开来。几乎所有地方的 Frobenius 类能确定一个有界整体同态的多少信息呢？
+它们决定每个取值的共轭类，而且在整个映射的共轭意义下只留下有限多种可能性。
+对于 Weil 核 \(D\) 的单因子的每个轨道，
+我们构造一个目标群和一个映射，将 \(D\) 映满该目标群的极大紧子群的导出群。
+对于这些目标群，这样的满射性保证唯一性。若一族数据已经附属于映射，
+则在伴随对偶群上，用极点检验就能检测出这种满射性。
+尖点出现性则是另一个问题。
+
+
+\subsection{几乎所有 Frobenius 类能确定什么}
+
+设 \(G\) 是一个连通复约化群，其上有一个经由有限 Galois 商群 \(\Gamma=\Gal(L/F)\) 给出的保钉扎作用。
+用 \(K_G\) 表示一个相容的极大紧子群，\(U\) 表示其导出群。
+所谓\emph{有界配置}，是指连续同态
+\[
+                  p:Z_F\longrightarrow G\rtimes W_F
+\]
+它位于给定的 Weil 投影之上，且在 \(G\rtimes\Gamma\) 中的像相对紧。
+称该配置到后一个群的投影为它的\emph{有限坐标}。
+这里只将 Weil 坐标约化到有限商群中。若存在 \(G\) 的同一个元素将一个配置共轭为另一个配置，
+就称二者等价。
+
+由引理~\ref{strict:compact}，
+可以将有限坐标移入 \(K_G\rtimes\Gamma\) 中，
+所用的是 \(G\) 中元素的共轭，此后就可以用 \(K_G\) 中元素的共轭来检验等价性。
+我们对紧群所用的线性检验都是连续且有限维的。
+
+配置 \(p\) 的\emph{外部数据}是它的无分歧几何 Frobenius 类族，
+其中只要在有限多个地方以外一致，就视为相同。在有限地方 \(v\)，
+使用选定的提升 \(\jmath_{\xi_v,F}\)，
+它提升式~\eqref{setting:localization} 中的 Weil 局部化映射。
+所取的类是在有限坐标下的 \(G\) 共轭类，相应元素为 \(p(\jmath_{\xi_v,F}(\Phi_v^{-1}))\)。
+无分歧是指惯性群和局部 Deligne 群在这些坐标下的像都平凡。
+几乎处处都无分歧。事实上，只需将文献\cite[定理~1.2]{Converse} 的结论用于下述表示的各组成因子，
+即取有限坐标群的一个忠实线性表示，与 \(p\) 作复合。
+特别地，这个类与 Frobenius 提升的选取无关。
+我们在共同选取的 Weil 基点处比较这些族，在给定曲线上使用相同的局部映射。
+
+\begin{lemma}[外部数据固定时的配置]\label{strict:exterior}
+给定一组有界外部数据，配置的等价类只有有限多个。任意两个这样的配置的取值在 \(G\) 作用下逐点共轭，
+这对 \(Z_F\) 的每个元素都成立。若 Weil 基点选取相同，
+则定理~\ref{thm:global} 中的整体等同保持这些外部数据。
+\end{lemma}
+
+\begin{proof}
+先在同一条曲线上工作。外部数据相同，则限制到任何中间域 \(E\) 后外部数据仍相同，
+这里考虑的是扩张 \(L/F\)。事实上，避开例外地方及分歧以后，
+在地方 \(w\mid v\) 上方的返回映射是 \(v\) 处返回映射的一个幂，
+指数为剩余次数，至多相差惯性群作用和叶的搬移，见文献\cite[引理~16.1]{Converse}。
+惯性群的有限坐标平凡。搬移一个类时，两个叶代表元通过同一个保钉扎自同构作用，
+因为它们的 Weil 坐标相同。搬移的其余部分都是内作用。
+因此，取幂所得的两个元素仍然在 \(G\) 作用下共轭，
+且都在 \(w\) 上方的分支中。
+
+对 \(K_G\rtimes\Gal(L/E)\) 的任意线性表示，
+将它拉回到 \(Z_E\) 所得的两个表示同构。事实上，
+由极分解，上述共轭关系在紧群坐标中也成立。这两个拉回都可酉化，
+而且几乎处处具有相等的 Frobenius 迹。它们的酉尖点标号清单连同重数都一致，
+见文献\cite[定理~1.2和引理~15.1]{Converse}。
+
+现在固定 \(g\in Z_F\)，设它的像为 \(\gamma\in\Gamma\)。
+取 \(E=L^{\langle\gamma\rangle}\)，
+则 \(g\in Z_E\)。由 Peter--Weyl 定理，
+特征标在 \(K_G\rtimes\langle\gamma\rangle\) 中能分离共轭类。
+在该群中，如果共轭元属于分支 \(\gamma^j\)，
+就可以在其右侧乘上一个 \((-j)\) 次幂，底数为第一个配置在 \(g\) 处的值。
+所得的共轭元落在 \(K_G\) 中。由于 Weil 坐标一致，
+它也使原来的取值共轭。这说明了为何要使用较小的域子群。
+
+为证明有限性，需要用一个紧源群替代 \(Z_F\)。
+在给定的外部数据下固定一个配置，令 \(J\subset K_G\rtimes\Gamma\) 为它在有限坐标中的像的闭包。
+将 \(K_G\rtimes\Gamma\) 忠实地嵌入 \(\U(n)\) 中。
+由 \(F\) 上的拉回比较可知，每个其他配置的有限坐标，
+都是将第一个配置的有限坐标用 \(\U(n)\) 中的元素作共轭得到的。
+由连续性，每一个这样的共轭都将整个 \(J\) 映入 \(K_G\rtimes\Gamma\)。
+在 \(J\) 上的这些映射关于一致范数构成一个全有界族，
+这是因为 \(\U(n)\) 是紧的。由引理~\ref{local:nearby}，
+任何两个充分相近的映射都可由 \(K_G\rtimes\Gamma\) 中的一个靠近单位元的元素相互共轭，
+因而共轭元可取在 \(K_G\) 中。现在取一个关于一致范数的有限覆盖就够了。
+
+最后，在 Weil 群之上将两个整体群等同起来，在两边使用同一个 \(p\)。
+由定理~\ref{thm:local}，在每个有限地方，
+两个局部映射在每个输入处的取值都在 \(D\) 作用下共轭。
+应用 \(p\)，得到在 \(G\) 作用下共轭的值。
+因此，在一条曲线上有限坐标在惯性群和 Deligne 群上平凡，
+当且仅当在另一条曲线上也如此。在每个这样的地方，几何 Frobenius 类都一致。
+\end{proof}
+
+\subsection{向单因子投影}
+
+若在紧群坐标下 \(p(D)=U\)，就称配置为\emph{满的}。
+这里 \(D\) 是 \(Z_F\to W_F\) 的核。
+为投影到 \(D\) 中选定的因子上，我们用一个环面扩大这些因子的复化。
+这样扩大的用意在于可以使用基本表示，包括那些不能下降到伴随群的基本表示。
+
+选取一个非空有限的 \(\Gamma_F\) 稳定集，
+其元素为 \(D\) 的单因子。用 \(U\) 表示这些因子的乘积，\(S\) 表示其复化，
+并将它们在 \(S\) 中由钉扎确定的极大环面记为 \(T_S\)。
+采用有限商群 \(\Gamma\)（取自 \(\Gamma_F\)）的保钉扎作用，
+令
+\begin{equation}\label{strict:enlargement}
+ G=(S\times T_S)/\{(z,z^{-1}):z\in Z(S)\},
+ \qquad P=G/S=T_S/Z(S).
+\end{equation}
+两个因子的像分别是导出群 \(S\) 和中心 \(T_S\)，
+这里两者都取自 \(G\)，而两边的 \(Z(S)\) 在其中等同起来。
+特别地，\(G/Z(G)=S_{\rm ad}\)。
+群 \(Z(G)\) 和 \(P\) 的特征标格都有置换基，
+分别是基本权和单根。当辅助环面在一个有理 Borel 子群中极大时，
+这就是 Arthur~\cite[\S4，第~473--474 页]{hArthurGroup} 所描述的扩大构造的对偶。
+事实上，考虑拟分裂群 \(G_0\)，它定义在 \(F\) 上，
+对偶群为 \(G\)。由带基根数据的对偶性，其导出群单连通，
+且以 \(S_{\rm ad}\) 为对偶群。两个群 \(Z(G_0)\) 与 \(G_0/G_0^{\rm der}\) 都是将 \(\mathbf G_m\) 作限制标量所得的群的乘积。
+当 \(S=\SL_2(\C)\) 且作用平凡时，
+扩大后的群为 \(\GL_2(\C)\)。到 \(P\) 的商映射为行列式，
+在中心上的限制为平方映射。
+
+\begin{proposition}[满投影]\label{strict:host}
+存在一个满配置 \(p\)，目标群采用式~\eqref{strict:enlargement} 中的构造，
+使它在 \(D\) 上等于到 \(U\) 的投影。
+其阿贝尔坐标是一个有界连续上闭链 \(a:W_F\to P\)。
+置
+\begin{equation}\label{strict:fiber}
+ B_a=\{(g,w)\in G\rtimes W_F:g\bmod S=a(w)\},\qquad
+ B_a^u=B_a\cap(K_G\rtimes W_F).
+\end{equation}
+在紧群坐标下，\(p\) 在 Weil 群之上将 \(Z_F\) 以未选取的因子之积为模所得的商群与 \(B_a^u\) 等同起来。
+限制到一个域子群，再投影到所保留因子在该子群作用下的任意若干轨道之并，
+就得到相应的满投影。对于每个子群 \(H\subset\Gamma\)，
+映射
+\[
+                     Z(G)^H\longrightarrow P^H
+\]
+都是满射，在紧实形式上也如此。
+\end{proposition}
+
+\begin{proof}
+在命题~\ref{global:model} 中，
+保留选定因子的所有节点的坐标。基本权将 \(T_S\) 的紧实形式与这些节点的圆群的乘积等同起来。
+因此，在那里得到的扩大后的紧群恰好是 \(K_G\)，
+即式\eqref{strict:enlargement} 中的群的紧实形式。
+将 \(W_F^1\) 之上投影所得的模型延拓，做法是将纯时间映到 \(W_F\) 中给定的中心时间，
+并令第一个坐标平凡。这样就得到 \(p\)。将其像模去 \(S\) 以后，
+在 \(D\) 上所得的映射平凡，因而它在 \(P\rtimes W_F\) 中的第一个坐标经由 \(W_F\) 分解，
+并满足 \(a(ww')=a(w)\,w(a(w'))\)。
+在每条 Weil 纤维中，像充满 \(U\) 的一个陪集，
+恰好就是式~\eqref{strict:fiber} 中的那个陪集。
+核为所略去因子的乘积。由范数为一的部分的紧性及时间的分裂，
+这个商群上的双射是同胚。作限制时，上层保留同一个核群 \(D\)。
+投影则只需丢弃未选中的节点的坐标。
+
+中心同源映射 \(Z(G)\to P\) 将两边的李代数等同起来，
+也将各自的 \(H\) 不动子空间等同起来。置换环面的不动点构成一个环面，
+每个轨道对应一个坐标。在这些不动子代数上取指数，便得到复形式及紧实形式下的满射。
+\end{proof}
+
+\subsection{满配置的外部数据所给出的唯一性}
+
+将满投影的伴随配置作为映射固定下来。它到 \(G\) 的有界提升构成一个挠子，
+作用群由 \(W_F\) 上取值于 \(Z(G)\) 的有界连续上闭链组成。
+事实上，两个提升之比是一个中心上闭链，由完美性知它在 \(D\) 上平凡。
+反过来，每个这样的上闭链乘以一个提升，都给出另一个提升。
+这里的描述是在模去共轭关系之前给出的。
+
+即使固定阿贝尔坐标，也仍可能有不同的提升类。在 \(\GL_2\) 的例子中，
+用 \(W_F\) 的一个非平凡二次特征标扭曲满配置。
+伴随映射和行列式都不变。若存在共轭元，它就会中心化像 \(\SU(2)\)，
+即 \(D\) 的像，因而必为标量，从而使原映射不变。
+由下一命题，这两组 \(\GL_2\) 外部数据必然不同。
+
+Arthur~\cite[(5.1)，第~476--477 页]{hArthurGroup} 提议利用不可约线性检验和强重数一定理来区分本原因子。
+这里我们在每个中心特征标的稳定子域上检验该特征标。
+由于配置是满的，一旦两个映射在 \(D\) 上一致，
+线性交织算子就必为标量。
+
+\begin{proposition}[满配置的外部数据所给出的唯一性]\label{strict:full}
+更一般地，设 \(G\) 有单连通导出群 \(S\)，
+且其中心以及 \(P=G/S\) 均为特征标格具有置换基的环面。
+如果一组外部数据有一个满配置，则它只对应一个等价类。
+当两个阿贝尔坐标作为映射一致时，可以在 \(S\) 中选取共轭元，
+在紧群坐标下还可以将它取在 \(U\) 中。对于同一 Weil 映射之上具有相同阿贝尔坐标的两个局部映射，
+也可以像这样把给定的共轭关系化为由导出群中元素给出的共轭关系。
+\end{proposition}
+
+\begin{proof}
+将两个配置写成紧群坐标。它们在 \(D\) 上的限制有相同的核，
+见引理~\ref{strict:exterior}。
+由于 \(D\) 完美，两个像都包含在 \(U\) 中。
+第一个像充满 \(U\)，因而第二个像是同维的闭子群，
+也充满 \(U\)。所诱导的 \(U\) 的自同构保持共轭类，
+因为由 \(K_G\) 中的元素作共轭在 \(U\) 上给出内自同构。
+这个诱导自同构是内自同构。事实上，复合一个适当的内自同构后，
+它保持一个极大环面和一个正室。由于每个不可约特征标都不变，
+所以每个占优权都不变，而这些权张成环面的特征标空间。
+再用一个环面元素作共轭，就能使所有单根向量都对应一致，
+因为各单根给出了到相应圆群之积的满射。逐点固定环面和钉扎的自同构就是恒等映射。
+
+先使两个配置在 \(D\) 上一致。那么 \(p_2(g)p_1(g)^{-1}\) 中心化 \(U\)，
+这是因为 \(D\) 是正规子群。这个比值属于 \(G\) 的中心，
+且是上闭链 \(z(w)\)，它定义在 \(W_F\) 上，
+其中 \(w\) 是 \(g\) 的投影。下面证明它是上边界。
+在中心的特征标基中取一个特征标 \(\chi\)，
+令 \(H\subset\Gamma\) 为它的稳定子。
+将 \(\chi\) 提升为一个环面特征标，所用的环面为 \(G\) 的钉扎所确定的极大环面。
+限制映射是满射，其核为根格，过渡到 \(G/Z(G)\) 即可看出这一点。
+可以选取在 \(H\) 作用下不变的提升。事实上，
+单根构成根格的一组置换基，故其关于 \(H\) 的一次上同调消失，
+这是由 Shapiro 引理以及 \(\Hom(H',\Z)=0\) 得到的，
+后一个等式对每个子群 \(H'\)（取自 \(H\)）都成立。
+加上正根之和的一个充分大的倍数，就能使该提升占优而不改变 \(\chi\)。
+
+所得的不可约 \(G\) 模可延拓到 \(G\rtimes H\)，
+方法是使用固定一个选定最高权向量的唯一交织算子。由唯一性得到乘法法则。
+在 \(Z_{L^H}\) 上，由引理~\ref{strict:exterior} 的证明可知两个拉回同构。
+在 \(D\) 上，它们一致且不可约，因为它们的像来自整个紧导出群，
+而 \(G\) 的中心通过标量作用。因此交织算子是标量。
+这就证明 \(\chi(z(w))=1\) 在 \(W_{L^H}\) 上成立。
+
+为清楚起见，在一个置换轨道的坐标中，把 \(\chi\) 写作第 \(i\) 个坐标，
+用 \(z_j(w)\) 表示上闭链的第 \(j\) 个坐标。
+置 \(c_{wi}=z_{wi}(w)\)。右乘一个固定 \(i\) 的元素不会改变这个值。
+由上闭链法则得到 \(z_j(w)=c_j/c_{w^{-1}j}\)。
+于是用坐标为 \(c_j\) 的中心元作共轭，就完成了比较。
+
+回到原来的代表元。如果它们的阿贝尔坐标一致，则任一共轭元都投影到 \(P^\Gamma\) 中。
+对于局部映射，将 \(\Gamma\) 换成它们的 Weil 坐标的像。
+共轭元的投影有一个在相应作用下不变的中心提升，这由命题~\ref{strict:host} 的李代数与置换论证得到。
+将共轭元除以这个提升，剩下的就是导出群中的共轭元。
+在紧群坐标下，取它的紧部分。
+\end{proof}
+
+\subsection{伴随对偶群上的本原性}
+
+Langlands~\cite[\S0.1，(II)]{hLanglandsBeyond} 提议从 1 处的极点阶数读出 \(L\) 群的子群的不变子空间的维数。Arthur~\cite[\S4，第~472 页]{hArthurGroup} 在他的猜想性构造中利用这一想法，
+用拟分裂单连通单群上的本原自守族标记自守 Langlands 群的各因子。
+他检验一个族时，将部分 \(L\) 函数在 1 处的极点阶数与平凡表示在检验表示中的重数相比较。
+对于伴随对偶群上已有相应映射的族的有界检验，我们证明，
+若配置不具有满性，则在某个检验中极点阶数会超过该重数。
+
+设 \(S\) 是一个单连通复半单群，带有如上所述的保钉扎 Galois 作用。
+令 \(p_{\rm ad}\) 是一个有界配置，
+目标群为 \(S_{\rm ad}\rtimes W_F\)。
+对该目标群的一个有限维复表示 \(r\)，要求它在 \(S_{\rm ad}\) 上是代数的，
+在 \(W_F\) 上连续且有界，由该表示的拉回所对应的几何 Frobenius 类构造部分 Euler 乘积 \(L^\Sigma(s,rp_{\rm ad})\)。
+略去所有无穷地方以及一个包含该配置与检验表示的全部分歧地方的有限集。
+
+\begin{proposition}[用有界表示作极点检验]\label{strict:primitive}
+下列各项等价。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \(p_{\rm ad}\) 是满的。
+\item 对每个这样的 \(r\)，在 \(1\) 处的极点阶数为
+\[
+             -\ord_{s=1}L^\Sigma(s,rp_{\rm ad})
+                 =\dim r^{S_{\rm ad}\rtimes W_F}.
+\]
+\item 对经由 \(S_{\rm ad}\rtimes\Gamma\) 分解的检验表示，
+该等式成立，其中取一个给出保钉扎作用的有限 Galois 商群 \(\Gamma\)。
+\end{enumerate}
+这里 \(\ord\) 按正号计零点的阶数。进一步略去有限多个地方不影响此等式。
+当作用在 \(S\) 的各单因子之间传递时，每个这样的满配置都选出 \(D\) 的单因子的一个轨道。
+把带钉扎的因子等同起来后，在相差共轭的意义下，它就是命题~\ref{strict:host} 中的伴随投影。
+\end{proposition}
+
+\begin{proof}
+由于 \(rp_{\rm ad}\) 的像包含在两个相对紧集的乘积中，其闭包是紧的。该表示可酉化，且
+\begin{equation}\label{strict:pole}
+ -\ord_{s=1}L^\Sigma(s,rp_{\rm ad})
+                  =\dim (rp_{\rm ad})^{Z_F}.
+\end{equation}
+事实上，按照几何 Frobenius 约定的要求，
+对这个表示的线性对偶应用完备函数的除子定理\cite[定理~1.1]{Divisor}，
+相关约定见文献\cite[定理~1.2]{Converse}。
+只有平凡表示的各个副本对 \(1\) 处的阶数有贡献，
+而取对偶保持这些副本的重数不变。略去的因子在该点都没有零点或极点。
+在长度为 \(b+1\) 的 Deligne 串上，
+单值算子的核上的几何特征值的模为 \(q_v^{-b/2}\)。
+在无穷地方，伽马因子的自变量在 \(1\) 处实部为正，
+见文献\cite[(2.8)]{Divisor}。
+
+若配置是满的，被像固定的向量都被 \(S_{\rm ad}\) 的一个紧实形式固定，
+从而由 Zariski 稠密性也被 \(S_{\rm ad}\) 固定。
+此时，由于 Weil 投影是满射，它们还被 \(W_F\) 固定。
+这就证明了 (ii)，而 (ii) 蕴含 (iii)。
+
+反过来，令 \(J\) 为像在 \(U_{\rm ad}\rtimes\Gamma\) 中的紧闭包，
+其中 \(U_{\rm ad}\) 是 \(S_{\rm ad}\) 的紧实形式。
+若 \(J\) 是真子群，将 Peter--Weyl 定理用于 \((U_{\rm ad}\rtimes\Gamma)/J\) 上的非常值函数，
+就得到一个具有非零 \(J\) 不动向量的非平凡不可约表示。
+它可以延拓到 \(S_{\rm ad}\rtimes\Gamma\)，
+方法是在 \(U_{\rm ad}\) 上作复化，
+同时保持 \(\Gamma\) 的作用不变。由式~\eqref{strict:pole}，
+这与 (iii) 矛盾。因此 \(J=U_{\rm ad}\rtimes\Gamma\)。
+群 \(D\) 的像在 \(J\) 中是闭正规子群。
+在商群中，\(W_F^1\) 的像是紧的，其单位连通分支是阿贝尔群，
+见引理~\ref{setting:weil}。事实上，
+将这个像模去 \((W_F^1)^\circ\) 的像所得的商是概有限群。
+纯时间的像的闭包是一个中心环面。二者的乘积就是 \(J\) 模去 \(D\) 的像的商群，
+故其单位连通分支为阿贝尔群。于是，由 \(U_{\rm ad}\) 的完美性必有 \(p_{\rm ad}(D)=U_{\rm ad}\)。
+
+对于最后的断言，由于李群没有任意小的非平凡子群，从核到 \(U_{\rm ad}\) 的满射经由 \(D\) 中有限多个因子的乘积分解。
+在满射的李代数同态下，每个单直和项的像要么为零，要么为单理想，
+不同直和项的像彼此交换。因此，恰好有一个源因子覆盖每个目标因子，
+覆盖映射就是从其单连通紧实形式到伴随群的商映射。由 \(Z_F\) 中的元素作共轭，
+将这些因子上的置换作用和外作用对应起来。将环面和单根向量对齐，
+使两个单连通形式之间的等同保持钉扎。这样，保钉扎作用就一致，
+因为保钉扎自同构由其外自同构类确定。由传递性知，源端只有一个相应轨道。
+在这个轨道上构造命题~\ref{strict:host} 的满投影。
+现在它的伴随配置与给定的配置在 \(D\) 上一致。
+二者之比中心化 \(U_{\rm ad}\)，且属于 \(S_{\rm ad}\)，
+因而平凡。
+\end{proof}
+
+若要考虑解析意义下的阶数，检验表示的有界性十分重要。
+在 \(\Q\) 上取平凡特征标与 \(w\mapsto e^{-3x(w)}\) 的直和，
+采用几何 Frobenius 时得到 \(\zeta(s)\zeta(s-3)\)。
+在 \(1\) 处，来自 \(-2\) 处的平凡零点抵消了极点。
+略去有限多个地方不改变阶数。因此，若在检验表示中允许任意的范数实幂扭曲，
+即使配置是满的，也会破坏上述等式。
+
+这个计算是从已有相应映射的族中选出因子。Arthur 将扩大后的群上的尖点出现性问题与局部映射是否独立于提升的选取这一问题区分开来\cite[\S\S4--5，第~474--476 页]{hArthurGroup}。
+对伴随族作极点检验，既不能给出扩大后的群上的尖点表示，
+也不能给出它的局部标记。
+
+
+
+
+\section{比较本原因子上的局部映射}\label{sec:strict-placement}
+
+Arthur 指出，如果局部化映射依赖于在一个本原族上方所选的尖点表示，
+那么在他的群中，一个这样的族就可能需要多个指标~\cite[\S5，第~476 页]{hArthurGroup}。怎样才能利用一个这样的表示的局部映射来比较两条曲线？
+反过来，怎样利用一条曲线将多个这样的表示的局部映射等同起来？
+
+\subsection{在曲线上实现一个局部映射}
+
+由定理~\ref{thm:global} 在 Weil 群之上将两个整体群等同起来，
+用 $j_v^1,j_v^2$ 表示采用共同基点的局部映射。
+考虑 $D$ 的单因子在 $W_F$ 作用下的一个轨道。
+固定它的满投影 $p$，如命题~\ref{strict:host} 所述，
+目标群为 $G\rtimes W_F$，导出群为 $S$，
+紧导出群为 $U$，阿贝尔化上闭链 $a$ 取值于 $P=G/S$。
+令 $c$ 为其外部数据，即在允许略去有限多项的意义下的无分歧类族。
+两个系统给出的都是 $c$，这里用的是同一个 $p$，
+见引理~\ref{strict:exterior}。
+扩张 $B_a^u$ 具有紧核 $U$，描述了模去所有其他单因子所得的商。
+
+这里所谓\emph{标记}，是指一组完整的有界局部同态 $h_v:\mathcal L_v\to G\rtimes W_F$，
+它们位于由所选基点确定的 Weil 映射之上，并且在每个地方分别取到相差 $G$ 中的共轭为止。
+要求其外部数据为 $c$，局部环面类为 $a$ 的局部环面类。
+特别地，由于 $G\to P$ 是满射，可以通过共轭使阿贝尔化一致。
+在自守方面的应用中，我们使用具有这一扩大后的对偶数据的拟分裂群的尖点表示所给出的标记，
+要求这些表示相对于选定的 Whittaker 数据是局部一般的。
+谱方面的输入为每个这样的表示指定有界局部类，它们与该表示的环面特征标相容。
+
+对于指定的算术结构 $i$ 和地方 $v$，对 $h_v$ 的\emph{实现条件}为
+\begin{equation}\label{strict:placed}
+ \exists\,p_{i,v}: Z_F\longrightarrow G\rtimes W_F
+ \quad\text{在 Weil 群之上有界，外部数据为 }c,
+ \qquad p_{i,v}j_v^i\sim_G h_v .
+\end{equation}
+这里 $\sim_G$ 表示由同一个元素在整个局部定义域上给出的共轭，在有限地方还包括 Deligne 群。
+
+为什么允许整体配置随 $v$ 而变？算术构造每次也许只能对一个指定的局部条件给出这样的配置。
+由命题~\ref{strict:full}，仅凭它的外部数据就已经能断定它与 $p$ 共轭。
+因此，式~\eqref{strict:placed} 等价于 $h_v\sim_G p j_v^i$。
+在有限地方，这等价于推论~\ref{strict:marking-test} 中的每个同时共轭不变量都取相等的值，
+这里所用的元组包含至多 $n^2$ 个次数为一的输入，
+模型是忠实的 $n$ 维模型。如果只比较两条曲线，
+那么推论~\ref{strict:orbit-test} 的有限清单就已足够。
+
+\begin{theorem}[公共商群的判别准则]\label{strict:criterion}
+固定一族单因子的 Weil 轨道，将 $Z_F$ 模去其余因子之积。
+假设对每个选定的轨道和每个有限地方，都存在一个标记，
+其外部数据来自该轨道的一个满投影，且在该地方对两种算术结构都满足式\eqref{strict:placed}。
+那么，在每个地方，所得商群到 Weil 群的映射的核中都有一个元素，
+能将两个局部映射作为整体相互共轭。用于比较的标记可以依赖于地方。
+
+对任意一个固定的满投影，在给定算术结构的给定地方满足式\eqref{strict:placed} 的所有标记，
+在该处都属于这个投影的实际局部化映射的共轭类。在使阿贝尔化一致后，
+比较可由导出群中的共轭给出。在无穷地方，两种算术结构之间的比较无条件成立。
+若要用这一判别准则辨认该处的指定标记，仍然需要式\eqref{strict:placed} 在该处成立。
+\end{theorem}
+
+\begin{proof}
+两个 $p j_v^i$ 都与同一个 $h_v$ 共轭。
+它们使用同一个 $a$ 和同一个 Weil 映射，
+所以阿贝尔化本已一致。命题~\ref{strict:full} 的局部断言将共轭元的选取化归到 $S$ 中，
+而在两个实际映射的紧群坐标下又可化归到 $U$ 中。
+它还给出与已使阿贝尔化一致的标记之间的导出群共轭。
+
+通过选定的核因子上的同构搬移这个元素。即使轨道有无穷多个，
+所得各元素的乘积也属于由紧群之积构成的核。方程在每个坐标上都成立，
+且两个映射都投影到同一个 Weil 映射。在无穷地方应用定理~\ref{thm:local} 即可。
+\end{proof}
+
+对于实际的映射，中心提升的选择无关紧要。事实上，在紧群坐标下取两个具有相同伴随外部数据的满配置 $p,p'$。
+在 $G_{\rm ad}$ 中，它们在 $D$ 上的限制由命题~\ref{strict:full} 的论证可知是共轭的。
+具体而言，由引理~\ref{strict:exterior}，
+二者有相同的核，因而只相差紧伴随群的一个内自同构。
+将紧群中的共轭元提升到 $U$，用它对 $p'$ 作共轭，
+使这两个限制在 $G_{\rm ad}$ 中一致。
+在该群中，对任意输入所得的比值都中心化整个紧伴随群，
+因而平凡。于是 $p'(x)=z(\pi(x))p(x)$ 对某个取值于紧中心的上闭链 $z$ 成立，
+它定义在 $W_F$ 上，这里用到了 $D$ 的完美性。
+用 $a'$ 表示 $p'$ 的阿贝尔坐标，则映射
+\[
+                B_a^u\longrightarrow B_{a'}^u,\qquad
+                (g,w)\longmapsto(z(w)g,w)
+\]
+是 Weil 群之上的同构，它在核上为恒等映射，并且将 $p j_v^i$ 映到 $p' j_v^i$，这对任意一种固定的算术结构 $i$ 都成立。
+
+例如，选取这样的轨道，即在伴随外部数据的某一个满提升处存在尖点标记的轨道。
+这条规则对所有提升取并集。若要在有界的情形下，将所得商群与由 Arthur 的本原自守族标记的那个商群等同起来，
+就需要关于指标的如下断言。这些族恰好对应于这些轨道，
+且改变中心提升时指标保持不变。命题~\ref{strict:primitive} 检验已有相应映射的外部数据是否为满的。
+尖点出现性和上述指标断言是另外的谱问题。给定这一等同并假设定理~\ref{strict:criterion} 的实现条件成立，
+则在公共 Arthur 商群上，两个完整的局部映射在相差核中元素的共轭的意义下一致。
+
+现在固定一种算术结构，并在一个满投影的外部数据处固定一个由标记组成的非空多重集。
+若每个成员都在该算术结构的每个地方得到实现，则这个多重集中只有一种元组。
+它出现的次数仍然无法确定。
+
+\subsection{在稳定子域上进行比较}
+
+由引理~\ref{local:orbit} 及该处的讨论，
+对每个选定的轨道，我们都可以选取其中一个因子，在它的稳定子域上进行比较。
+在接下来的三个命题中，用 $F$ 表示这个域。固定 $F$ 上的一个满投影，
+连同它的中心提升。对扩张 $E/F$，将此投影限制到 $Z_E$，
+并将保钉扎作用限制到 $W_E$。到 Weil 群的映射的核不变，
+所以投影仍是满的。每当由实现条件得出在 $E$ 的某个地方可以比较两个实际映射时，
+由引理~\ref{local:pointings}，
+我们便可用从 $F$ 继承的基点选取来进行这一比较。
+
+我们可以选取扩张使某些完备化保持不变，也可以在给定的 Galois 扩张中通过取分解群的不动域来恢复这些完备化。
+第三种方法是扩大剩余域，同时保持联合局部像的闭包不变。
+
+\begin{proposition}
+\label{strict:preserve}
+对这个单因子，存在一个由第一种算术结构确定的有限集 $J$，
+它由 $F$ 的有限地方组成，并具有如下性质。假设对每个 $v\in J$，
+都有某个有限扩张 $E/F$ 的一个地方 $w\mid v$，
+使得按所选的基点有 $E_w=F_v$。又假设在 $w$ 处，
+限制后的外部数据有一个标记在两种算术结构上都得到实现。
+那么，在 $F$ 的每个地方，取值于该因子的两个完整的局部映射都在相差核中元素的共轭的意义下一致。
+\end{proposition}
+
+\begin{proof}
+取 $J$ 为推论~\ref{strict:orbit-test} 的证明中所用的集合，
+即对第一个映射而言剩余群 $Q$ 非循环的那些地方所成的集合。
+其余各处的比较已经成立。在假设中的 $w$ 处，$F$ 上的整个局部定义域保持不变。
+在该处应用定理~\ref{strict:criterion} 在 $E$ 上的证明即可。
+\end{proof}
+
+因而，如果出现性蕴含共同实现，那么对于这个因子，只需对 $J$ 应用允许保留任意有限多个完备化的出现性定理。
+
+\subsection{重数一的下降}
+
+如果给定扩张改变了完备化，又当如何？在限制后的外部数据处，
+用 $M_E$ 表示相对于钉扎所定的 Whittaker 数据局部一般的尖点表示的个数，
+计入重数。假设 $M_E$ 是有限的非负整数，且当它为正时能给出一个有界标记。
+
+对于素数次循环扩张 $E'/E$，其次数记为 $l$，
+我们单独列出一个所需的数值条件。只需有一个算子 $\tau$ 作用在维数为 $M_{E'}$ 的复空间上，
+且满足
+\begin{equation}\label{strict:cyclic}
+              \tau^l=1,\qquad \tr\tau=M_E .
+\end{equation}
+在谱迹的计算中，这将是除去按钉扎所定的 Whittaker 数据归一化的局部交织算子之后，
+在重数空间上的作用。我们将式\eqref{strict:cyclic} 作为明确的假设。
+特别地，在此式中不能用互不相同的元组的个数代替维数。
+
+\begin{proposition}[潜在重数一]\label{strict:potential}
+设 $L/F$ 是有限 Galois 扩张。假设中间域之间的各步素数次循环扩张都满足式\eqref{strict:cyclic}。
+又假设在每个中间域上，包括两端的域在内，只要计数为正，
+就能在每个有限地方得到定理~\ref{strict:criterion} 中的共同实现。
+若 $M_L=1$，则在 $F$ 的每个地方，映入单因子商群的两个局部映射都在相差核中元素的共轭的意义下一致，
+每个地方只用一个共轭元。若 $L/F$ 可解，则还有 $M_F=1$。
+
+更一般地，若在 $v$ 处局部比较不成立，则 $M_L$ 必为若干素数的非负整系数线性组合，
+这些素数都整除 $L$ 中位于 $v$ 之上的一个地方的分解群的阶。
+\end{proposition}
+
+\begin{proof}
+设 $m_j$ 是 $\exp(2\pi i j/l)$ 在式\eqref{strict:cyclic} 所涉及的空间上作为特征值的重数。
+多项式 $\sum_{j=0}^{l-1}m_j X^j-M_E$ 在一个本原 $l$ 次单位根处为零，
+因而是 $1+X+\cdots+X^{l-1}$ 的常数倍。
+于是
+\begin{equation}\label{strict:difference}
+       M_{E'}-M_E=l m_1 .
+\end{equation}
+特别地，计数为正这一性质向上传递，而计数为一这一性质向下传递。
+对任意可解子群 $H$（视为 $\operatorname{Gal}(L/F)$ 的子群），
+取一个逐次商均为素数阶循环群的群列，沿相应的域塔从 $L$ 到 $L^H$ 逐次应用这一结论。
+
+取一个地方 $w\mid v$，设它在 $L$ 中的分解群为 $H$。
+在有限地方，这个群是可解的。事实上，它模掉惯性群所得的商是循环群。
+惯性群在模一致化元的平方的意义下，通过剩余域中的单位作用在该一致化元上。
+对一致化元的改变量取首个高次项的系数，可将这一作用的核的各逐次商嵌入剩余域的加法群。
+由于惯性群固定 Teichm\"uller 代表元，
+这个滤过可以分离各元素。在无穷地方，$H$ 的阶至多为二。
+
+$L^H$ 在 $w$ 下方的地方的完备化是 $F_v$，
+这是因为 $H=\operatorname{Gal}(L_w/F_v)$。
+因此，在有限地方，若 $M_{L^H}$ 为正，就可在整个局部定义域上比较原来的两个映射。
+在无穷地方，它们本已一致。若比较在 $v$ 处不成立，
+则 $M_{L^H}=0$，将式\eqref{strict:difference} 沿 $H$ 的上述群列求和就证明了关于素数的断言。
+由此即得 $M_L=1$ 的情形。关于 $M_F$ 的断言也随之成立，
+只需在整个 Galois 群可解时取 $H=\operatorname{Gal}(L/F)$。
+\end{proof}
+
+如果对逐次扩大的有限轨道族成立重数假设，就先固定一个包含所考察轨道的族。
+每个轨道可以使用各自的扩张。即使比较能下降，在原域上是否属于 Arthur 的指标集仍是另一个问题。
+
+\subsection{去掉对剩余域大小的限制}
+
+假设只有当剩余域的基数超过某个界时才能进行比较。过渡到局部无分歧扩张会增大这一基数，
+但也会将 Frobenius 换成它的一个幂。我们选取扩张次数，
+使这一改变保持两个映射的联合像的闭包不变。
+
+\begin{proposition}
+\label{strict:large}
+如上固定稳定子域 $F$ 上的一个满投影，并固定使保钉扎作用分裂的一个有限 Galois 扩张。
+假设在 $F$ 以及它的与该分裂域线性无交的循环扩张上，
+对某个只依赖于固定模型的界 $Q$，下述蕴含关系成立。
+若 $M_E>0$，则对每个有限地方 $w$（属于 $E$），
+只要 $q_w>Q$，就存在限制后的外部数据处的某个标记，
+在该处对两种算术结构都满足式\eqref{strict:placed}。
+再假设 $M_F$ 为正的性质能传递到这些循环扩张中次数为素数幂的扩张。
+那么，若 $M_F>0$，则两个局部映射在单因子商群上，
+除相差核中元素的共轭外，在 $F$ 的\emph{每一个}地方都一致。
+\end{proposition}
+
+\begin{proof}
+固定一个有限地方 $v$。以 $H$ 表示联合像 $(p j_v^1,p j_v^2)(\mathcal L_v)$ 在两个紧的有限坐标群之积中的闭包。
+这是一个紧李群。选取素数 $l$，使之大于 $\pi_0 H$ 的阶，
+也大于分裂域在 $F$ 上的次数，且满足 $q_v^l>Q$。
+指定一个阶为 $l$ 的局部特征标，要求它在所取的地方 $v$ 无分歧。
+由文献\cite[引理~4.3]{Converse}，
+它可以延拓为 $F$ 的一个有限阶 Hecke 特征标。
+其 $l$ 准素分量仍具有该局部特征标。由这个分量确定的循环扩张 $E/F$ 的次数为 $l$ 的幂，
+且它与分裂域线性无交。由互反律，在 $w\mid v$ 处它无分歧，
+局部次数恰为 $l$。
+
+在所选的标架下，包含映射 $\mathcal L_w\subset
+\mathcal L_v$ 保留惯性群和 Deligne 群，
+并在次数群中取 $l$ 的所有倍数。因此，它的联合像的闭包 $H'$ 在 $H$ 中正规，
+指数整除 $l$。事实上，取一组 $l$ 个陪集代表元，
+就能将 $H$ 覆盖为 $H'$ 的若干平移之并，
+而稠密的联合像满射到由此得到的有限商群上。该商群的阶还整除 $|\pi_0 H|$，
+所以 $H'=H$。由计数为正及 $q_w>Q$，
+我们在这一子群上有共同实现。定理~\ref{strict:criterion} 的证明在此给出 $U$ 中的一个共轭元。
+固定共轭元后，两个有限坐标所满足的交织方程给出闭条件，
+因而在整个 $H$ 上都成立。两个映射由基点确定的 Weil 坐标一致，
+这就证明了 $v$ 处的比较。在无穷地方应用定理~\ref{thm:local}。
+\end{proof}
+
+如果迹的条件也涵盖这些扩张中的各步素数次循环扩张，
+那么由式\eqref{strict:difference} 即得上述正性假设。
+对每个 $v$，只需有一个按证明中的方法构造的扩张使计数为正即可。
+要用同一论证在底域上实现某个\emph{指定的}标记，
+就把该标记也纳入联合像，取其闭包，并要求在扩域上与这个标记的限制一致。
+为使图分裂而采用的扩张可能使联合像缩小，所以这一论证需要对原来的图有剩余域足够大时的比较。
+
+\subsection{实现的一个标量障碍}
+
+我们回到一般的连通约化目标群 $G$ 和域 $F$。
+在一种指定的算术结构上，用 $\mathcal E(c)$ 表示下述有限集，
+它由有界配置的 $G$ 共轭类组成，这些配置的外部数据为 $c$，
+见引理~\ref{strict:exterior}。
+在有限坐标 $G\rtimes\Gamma$ 中保留保钉扎作用，
+并使用维数为 $n$ 的忠实代数矩阵表示。在有限地方，
+一项检验是一个正则不变量，作用于由算术次数为一的 Weil 元素给出的通常的 Weil--Deligne 矩阵元组，
+如推论~\ref{strict:marking-test} 中所述。
+这里的不变性是指在 $G$ 的同时共轭作用下不变。
+乘积可以涉及不同的地方，各地方的共轭彼此独立。
+
+当几个配置具有相同的外部数据时，必须由同一个配置通过所有检验。
+假设两项检验在两个可能的配置上分别取值 $(0,1)$ 和 $(1,0)$。
+每项检验都可以达到指定的值 $1$。二者的乘积则能检测出无法达到 $(1,1)$ 这一事实。
+
+\begin{proposition}[有限障碍]\label{strict:obstruction}
+在任意一组有限地方，指定由基点确定的 Weil 映射之上的有界局部映射。
+存在 $\mathcal E(c)$ 中的一个成员在这些地方实现所指定的映射，
+当且仅当凡是在所有成员的局部化上为零的检验之积，都在所指定的映射上为零。
+只需使用至多 $|\mathcal E(c)|$ 个因子，
+每个因子至多取 $n^2$ 个变元。要包括空乘积在内。
+\end{proposition}
+
+\begin{proof}
+若没有一个成员符合要求，就对每个成员选取一个它不符合要求的地方。
+由推论~\ref{strict:marking-test}，
+存在一项检验，在该成员上取值为零，在指定的映射上取值为一。
+于是这些检验的乘积在指定的映射上为一，在每个成员上都为零。
+若成员所成的集合为空，则常数一已经具有这一性质。反过来，
+只需在符合要求的成员上求值即可。
+\end{proof}
+
+假设好地方处的方程使得算术测量值所成的数组落在一个有限维空间 $V$ 中。
+在行列式张量上求值，得到线性泛函 $\Delta$，
+其定义域是 $V$。例如，在二阶情形下，用 $x$ 和 $y$ 分别表示在两个单项式 $X_{11}X_{22}$ 和 $X_{12}X_{21}$ 上的读数。
+那么，即便两个读数都不能分解为单个矩阵元上的读数之积，
+仍有 $\Delta=x-y$。数对 $(0,1)$ 和 $(1,0)$ 再次说明了困难所在。$x=0$ 和 $y=0$ 都可以分别在行列式非零时成立，
+却不能在行列式非零时同时成立。
+
+设 $R\subset V^*$ 给出指定映射 $h$ 所对应的线性方程。
+对每个乘积 $f$，若它如命题~\ref{strict:obstruction} 所述在各配置上都为零，
+假设有如下识别恒等式
+\begin{equation}\label{strict:recognition}
+ f(h)\Delta(M)=0\qquad
+ \text{对所有 }M\in\bigcap_{r\in R}\ker r\text{ 成立} .
+\end{equation}
+\begin{lemma}
+\label{strict:determinant}
+在式\eqref{strict:recognition} 成立的条件下，
+若以下条件满足，则 $h$ 可由 $\mathcal E(c)$ 中的某个成员实现。
+对每个列表 $r_1,\ldots,r_k$，其各项取自 $R$，
+且 $0\le k\le\dim V$，都存在一个 $M$，
+使得 $\Delta(M)\ne0$ 且 $r_i(M)=0$ 对所有 $i$ 都成立。
+如果 $V$ 上 $\Delta,r_1,\ldots,r_k$ 之间的每个线性恒等式对于相应的读数仍为恒等式，
+就可以对每个列表使用不同的算术结构。
+\end{lemma}
+
+\begin{proof}
+如果无法实现，就取使 $f(h)=1$ 的乘积。由式\eqref{strict:recognition}，$\Delta$ 属于 $R$ 的线性张成空间。
+从 $R$ 中选取该空间的一组基，并用这组基表示 $\Delta$。
+在假设给出的读数上，这个恒等式的左边非零而右边为零。
+\end{proof}
+
+假设 $r_i(M)=\lambda_i(A_i(M))$，
+其中 $A_i(M)$ 是平移后的各项的平均值，$\lambda_i$ 是连续线性泛函。
+只需使整个向量 $A_i(M)$ 落在由被 $\lambda_i$ 消去的向量所张成的闭子空间中。
+取平均所用的变量可以随 $i$ 而变。在另一种算术结构上，
+所得标量必须仍与行列式一起满足该引理中的线性恒等式。
+
+对于命题~\ref{strict:host} 中那样的满投影，$\mathcal E(c)$ 只有一个成员。
+因此，若在给定曲线的某个有限地方无法实现指定的尖点标记，
+只要该处的一个元组就能见证这一点。要用行列式判别准则排除这种可能性，
+就必须在该曲线上证明式~\eqref{strict:recognition}，
+并且对引理~\ref{strict:determinant} 中的每个列表，
+都给出一个行列式非零且满足该列表中所有方程的读数。
+
+
+
+
+\Needspace{9\baselineskip}
+
+\section{不同选取下的对数联络}\label{sec:layers}
+
+改变算术结构可能会改变实现文献~\cite{Log} 中的形式的空间。
+我们给出两个塔上的联络范畴之间的两种等价。一种保持张量积，
+另一种将每个有限地方的带滤过 Weil--Deligne 对等同起来。
+二者都保持每个联络的最小有限标记。例如，对以纯系数为子对象、以平凡直线为商的每个扩张 \(M\)，
+以及进一步以 \(M\) 为子对象、以平凡直线为商的每个扩张，
+二者都一致。这两种构造都只需要定理~\ref{thm:local} 在有限地方给出的逐元素共轭性。
+
+用定理~\ref{thm:global} 在 Weil 群之上将两个群 \(Z\) 等同起来，
+并在定理~\ref{thm:local} 中采用相应的基点选取。
+于是，代数系数范畴 \(\cP_F\)（见文献~\cite[第~2 节]{Log}）彼此重合。
+事实上，无穷地方处的完整映射共轭，所以限制到 \(\C^\times\) 时给出相同的整数指数。
+时间作用和所有 \(Z_F\) 线性映射已经是两者共有的。
+特别地，我们有同一条 Tate 直线 \(T\)，
+其上的时间左作用为 \(e^x\)，也有这些系数的同一个张量群 \(H_F\)。
+
+系数的几何权告诉我们，在次数为一的定常部分中应当比较什么，
+见文献\cite[命题~8.1]{Log}。权为 \(-1\) 时，
+我们有紧调和形式。将它们的重数和杯积相互匹配，就会得到两种构造共有的一种比较。
+权至多为 \(-2\) 时，我们有留数。这时，两种构造将以不同的方式使用相同的局部交织算子。
+
+\subsection{紧部分的杯积}
+
+设 \(\cH_i\) 是选取 \(i=1,2\) 时上层空间上调和一次形式所成的 Hilbert 空间，
+以逆映射的拉回作为左作用。取反酉算子 \(J_i\)，
+它给出文献\cite[命题~3.1]{Log} 中紧部分的杯积。
+它与拉回交换，且满足 \(J_i^2=-1\)。
+
+\begin{proposition}
+\label{layers:compact}
+存在一个酉的 \(Z\) 交织算子 \(\cH_1\to\cH_2\)，
+将 \(J_1\) 搬移到 \(J_2\)。它连同 \(\C\) 和 \(T^{-1}\) 上的恒等映射将两个紧调和代数等同起来，
+并且在每个覆盖上都保持积分。
+\end{proposition}
+
+\begin{proof}
+任取一个不可约酉型 \(\rho\)，它所属的紧群为 \(K\)，
+沿时间将它平凡延拓。表示 \(e^{(-1/2-it)x}\rho\) 在 \(\cH_i\) 上的左作用中出现的重数，
+等于在点 \(1/2+it\) 处求得的阶，所考察的函数是 \(\rho\) 的完备化，
+这里采用文献~\cite[定理~1.1和命题~2.1]{Divisor} 中的完备化。
+事实上，紧群不变量 \((\cH_i\otimes\rho^\vee)^K=\Hom_K(\rho,\cH_i)\) 的维数给出 \(\rho\) 的副本数，
+而逆映射的拉回使时间指数变号。除子公式中两端次数所对应的实部分别是零和一。
+由同一命题，这些重数有限，且特征空间的 Hilbert 直和穷尽紧群的每个等型分量。
+由命题~\ref{setting:inputs}，
+两种选取给出具有直接参数 \(\rho^\vee\) 的同一个尖点表示，
+从而给出相同的完备 \(L\) 函数。因此，由 Peter--Weyl 定理可得一个酉交织算子。
+
+为使两个反酉算子相互对应，我们采用 Neeb 和 \'Olafsson 在证明反酉延拓的唯一性时所用的换位代数中的平方根，
+见文献\cite[定理~2.11(a)和引理~A.1(c)]{hNeebOlafsson}。
+他们将有限维情形的唯一性归于 Wigner。用交织算子将 \(J_1\) 搬移为反酉算子 \(J\)，
+作用在 \(\cH_2\) 上。置 \(P=J_2J^{-1}\)。
+这个酉算子与 \(Z\) 交换，且 \(JPJ^{-1}=P^{-1}\)，
+因为 \(J^2=J_2^2=-1\)。它在由紧群的型和时间指数共同确定的各个有限维空间上都可对角化。
+对 \(P\) 的任一特征值 \(|\lambda|=1\)，
+相应的整个特征空间都由 \(J\) 保持，这是由反线性得到的。
+在这个特征空间上，取 \(B\) 为乘以 \(\lambda\) 的某个平方根的数乘算子，
+在整个特征空间上一律取同一个根。则 \(B\) 与 \(Z\) 交换，
+且 \(BJB^{-1}=PJ=J_2\)。将交织算子与 \(B\) 复合即可。
+特别地，这一构造在 \(t=0\) 时也适用，即便对自对偶的型也是如此。
+与几何权为 \(-1\) 的系数结合时，正是这一频率可以成为定常的。
+
+两个调和形式 \(f,g\) 的乘积的系数为 \(\langle f,J_i^{-1}g\rangle\)，
+这里采用 \(T^{-1}\) 的标准基。修正后的交织算子保持这一系数。
+由于是在上层空间上选取该算子的，因此在每个覆盖上与系数作张量积并取 \(K_F\) 不变量，
+就会保持该处的乘积以及由次数 \([F:\Q]\) 给出的归一化。
+\end{proof}
+
+\subsection{保持各覆盖片的局部交织算子}
+
+考虑将 \(F\) 上的一个系数诱导到 \(\Q\)。
+各覆盖片上的直和项都是 \(D\) 稳定的。要搬移 \(F\) 的一个指定地方处的留数，
+若有与到这些直和项的投影交换的交织算子，就会很方便，
+尽管整个群会置换这些直和项。我们要在底层向量空间上寻找对所有 \(D\) 线性映射都自然的算子。
+这些算子本身不必与 \(D\) 交换。
+
+\begin{proposition}
+\label{layers:linear}
+设 \(D\) 是紧群 \(K\) 的闭正规子群。
+设 \(s,s'\colon L\to K\) 是同态，
+使得 \(s'(x)\) 与 \(s(x)\) 由 \(D\) 中的某个元素共轭，
+这对每个 \(x\in L\) 都成立。对每个有限维连续 \(D\) 模 \(V\)，
+都能选取一个可逆线性算子 \(u_V\)，它关于任一不变 Hermite 度量都是酉的，
+并具有以下性质。
+\begin{enumerate}
+\item 对每个 \(D\) 线性映射 \(f\colon V\to V'\)，
+都有 \(u_{V'} f=f u_V\)。在平凡的 \(D\) 模上，\(u_V=1\)。
+在对偶上有 \(u_{V^\vee}=u_V^{-\mathsf t}\)。
+\item 只要作用可延拓到 \(K\)，就有
+\[
+          u_V V(s(x))=V(s'(x))u_V\qquad(x\in L).
+\]
+对于 \(L\) 的任意子群，即使作用只能延拓到 \(K\) 的某个子群，只要后者包含 \(D\) 以及前一子群在两个同态下的像，同样的法则也成立。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+记 \(c(x)=s'(x)s(x)^{-1}\in D\) 及 \(\alpha_x=\operatorname{Ad}s(x)|_D\)。
+于是 \(c(xy)=c(x)\alpha_x(c(y))\)。
+与推论~\ref{global:clifford} 的 Clifford 分解一样，
+我们每次处理型的一个轨道。两个映射都诱导相同的置换 \(x\rho=[\rho\circ\alpha_x^{-1}]\)，
+它作用在 \(D\) 的不可约酉型上。固定各型的代表，
+并从每个轨道中的一个 \(\rho\) 出发。在它的稳定子上，
+实现 \(\alpha_x\) 的算子确定到相差一个标量。
+使用稳定子的圆群扩张，它由二元组 \((x,P)\) 组成，
+其中 \(P\) 是酉的，满足
+\[
+        P\rho(d)P^{-1}=\rho(\alpha_x(d))\qquad(d\in D),
+\]
+乘法按两个坐标分别进行。两个对应
+\[
+            (x,P)\longmapsto P,\qquad
+            (x,P)\longmapsto \rho(c(x))P
+\]
+都是表示。对于第二个对应，只要将 \(\rho(c(y))\) 移过 \(P\)，
+再用上闭链恒等式，即可得到这一结论。若 \(s'(x)=d\,s(x)d^{-1}\)，
+则 \(\rho(c(x))P=\rho(d)P\rho(d)^{-1}\)。
+两个特征标在此扩张上一致，从而在这对矩阵的联合像的紧闭包上也一致。
+由特征标的正交性，存在一个酉算子 \(u_\rho\)，
+在该闭包上交织这两个表示。
+
+对于 \(\tau=x\rho\)，任取一个酉算子 \(P_x\colon V_\rho\to V_\tau\)，
+使得 \(P_x\rho(d)=\tau(\alpha_x(d))P_x\)。
+置
+\[
+             u_\tau=\tau(c(x))P_x u_\rho P_x^{-1}.
+\]
+标量的不确定性相互抵消。由上闭链恒等式，这些搬移与复合相容，
+且在稳定子上固定 \(u_\rho\)，所以选择哪个 \(x\) 来得到 \(\tau\) 无关紧要。
+对平凡型从 \(1\) 出发。在任意 \(V\) 上，
+对每个型使用 \(u_\rho\)，对其重数空间使用恒等映射。
+由此便得到自然性以及关于每个不变度量的酉性。对于第二个断言，\(V(s(x))\) 中从型 \(\rho\) 到型 \(\tau=x\rho\) 的分块，
+是 \(P_x\) 与一个重数空间之间的映射的张量积。
+搬移公式在这个分块上给出了所需的交织关系。
+
+为使之与对偶相容，我们在换位代数中再取一个平方根。
+对酉算子的自然族，置 \(u^\sharp_V=u_{V^\vee}^{-\mathsf t}\)。
+借助到二重对偶的典范同构，这就给出一个对合群自同构。
+由于 \(u\) 和 \(u^\sharp\) 都交织这两个局部作用，\(P=u^\sharp u^{-1}\) 与目标上的作用交换。
+由 \(P^\sharp=P^{-1}\) 得 \(P_{V^\vee}^{\mathsf t}=P_V\)。
+对单位圆上的每个点选定一个平方根，取 \(1\) 作为 \(1\) 的平方根。
+在 \(P_V\) 的各特征空间上用所选的平方根，
+得到 \(B_V\)。它是自然的，并与目标上的作用交换。
+在对偶上选用相同的标量，得到 \(B_{V^\vee}^{\mathsf t}=B_V\)，
+所以 \(B^\sharp=B^{-1}\)。现在 \((Bu)^\sharp=B^{-1}Pu=Bu\)。
+取 \(Bu\) 作为所求的族即可。
+\end{proof}
+
+对 \(A\in\Hom(V,W)\)，我们现在有两种运算
+\[
+                u_{\Hom(V,W)}(A),\qquad u_W A u_V^{-1}.
+\]
+第一种与系数空间的 \(D\) 线性映射相容，特别是与 \(A\mapsto A\otimes 1\) 和 \(A\mapsto1\otimes A\) 相容。
+第二种与复合相容。由自然性，有 \(u_{V\otimes W}=u_V\otimes1\)，
+其条件是 \(D\) 在 \(W\) 上的作用平凡。
+对一般的 \(W\)，自然性并不给出这样的张量法则。
+
+
+\subsection{张量等价}
+
+用 \(Z_{i,F,S}(Y)\) 表示取值于代数系数 \(Y\) 的类在曲线 \(i\) 上所成的定常空间，
+见文献~\cite[定理~1.1]{Log}。这里 \(S\) 是由 \(F\) 的有限地方组成的有限集，
+且所有无穷地方都作了标记。用 \(\cC_{i,F,S}\) 表示该处的对数联络范畴，\(\cC_{i,F}\) 表示对 \(S\) 取的并。
+在分次纤维 \(V\) 上，每个这样的联络都具有如下形式
+\[
+             d+a-h(a^2), \qquad a\in Z_{i,F,S}(\End V).
+\]
+这里我们使用 \(a\) 的唯一闭代表元。映射 \(h\) 将其杯平方的修正项放在无穷处，
+见文献~\cite[定理~1.2]{Log}。在 Higgs 一侧，\(a\) 表示分次丛上的场。
+它的值落在与 \(\bigoplus_{[Y]}Z_{i,F,S}(Y)\otimes Y^\vee\) 相伴的层中，
+其中直和遍历单系数 \(Y\)，见文献\cite[第~13.6 小节]{Log}。
+若对所有 \(Y\) 自然地等同相应的定常空间，就能将这些系数空间等同起来，
+从而搬移这些场。要恢复平坦联络的矩阵，只需将定常类连同它们的乘积和 \(h\) 一起搬移。
+
+\begin{theorem}[联络的比较]\label{layers:comparison}
+存在张量等价
+\[
+                  \cC_{1,F}\simeq\cC_{2,F}
+\]
+它们同时适用于所有数域 \(F\subset\Qbar\)。
+它们保持分次纤维及其上的纯作用，并将 \(\cC_{1,F,S}\) 与 \(\cC_{2,F,S}\) 等同起来，
+这对每个 \(S\) 都成立。它们与限制、通常的诱导及张量诱导交换。
+对定常类，相应的等同
+\begin{equation}\label{layers:classes}
+             Z_{1,F,S}(Y)\simeq Z_{2,F,S}(Y)
+\end{equation}
+关于 \(Y\) 是自然的，且保持紧部分的杯积、拉回和迹。在 Tate 留数上，它们保持每个标量。这些等价涉及若干选取。
+\end{theorem}
+
+\begin{proof}
+我们从 \(\Q\) 上的情形开始。在每个地方 \(p\)，
+包括无穷地方，取两个已实现的局部映射的紧部分 \(s,s'\)，
+这两个映射的定义域为 \(\mathcal L_p\)。
+由定理~\ref{thm:local}，命题~\ref{layers:linear} 的假设成立。
+固定一个这样的族 \(u_{p,V}\)，每个 \(p\) 各取一个。
+它与纯时间作用交换，因为时间通过 \(D\) 线性算子作用。
+因此，对 \(\Q\) 上的每个系数，它都交织包括时间作用在内的两个局部作用。
+在无穷处取 \(u_{\infty,V}=V(d_\infty)\)，
+这里用的是使整个映射共轭的共轭元 \(d_\infty\in D\)。
+
+由文献~\cite[命题~8.1]{Log}，以 \(Y\) 为系数的一个定常整体一次上链由一个紧调和部分和每个带标记地方处的一个留数项组成。
+对紧部分使用命题~\ref{layers:compact}。
+在几何权为 \(w\le-2\) 的一个直和项上，\(p\) 处的项是一个映射
+\[
+   \lambda\colon \Sym^{-w-2}C_p\otimes T\longrightarrow
+                       Y|_{\mathcal L_p}
+\]
+它交织局部作用。在两个系统中使用同一个由线性函数组成的平面 \(C_p\)，
+其中 \(\det C_p=T\)，并使用同一个 Tate 单位元，
+见文献\cite[命题~4.1和式~(4.4)]{Log}。
+将 \(\lambda\) 映到 \(u_{p,Y}\lambda\)。
+当 \(w>-2\) 时没有这样的项。
+
+只有 \(w=-2\) 对微分有贡献。在这种情形下，
+将标量留数通过紧群上的平均投影到 \(\Hom_Z(T,Y)\)，
+再对各轨道求和。这个投影是 \(D\) 线性的，且在其像上 \(D\) 的作用平凡。
+因此，\(u_{p,Y}\) 不改变这个投影。该微分的截面 \(h\) 将一个整体 Tate 值放在无穷处，
+也同样得到保持。取核就得到式~\eqref{layers:classes} 在 \(\Q\) 上的情形。
+在零次和二次上，对不变系数空间使用恒等映射。一次整体上链的乘积完全来自它们的紧部分，
+因为增添的各项与正次数元素相乘均为零。与不变的零次元素相乘是系数映射。
+因此这一比较保持这些乘积，在进行任意等变的系数缩并后也仍然如此，
+见文献\cite[第~7 节和式~(8.5)]{Log}。
+
+设 \(Y\) 是 \(F\) 上的系数，先标记有限多个有理素数及其上方的每个地方。
+将比较应用于 \(\Ind_{F/\Q}Y\)，并在两边都用恒等覆盖片上的求值，
+见文献\cite[命题~10.2]{Log}。在 \(p\) 处，
+到任意覆盖片的投影都是 \(D\) 线性的，因为 \(D\subset K_F\) 且 \(D\) 在 \(K\) 中正规。
+特别地，对于局部分解群在各覆盖片上作用的任一轨道，\(u_{p,\Ind Y}\) 与到该轨道上各项之和的投影交换。
+两种选取下的这些轨道相同，它们标引着 \(F\) 在 \(p\) 上方的各个地方。
+该处留数为零当且仅当诱导所得的项的相应投影为零。因此，
+将各项用零延拓，就可以把这一比较限制到任意较小的标记。
+这与起初选取的有理素数集合无关。对 \(Y=T\)，
+整个诱导系数在 \(D\) 上平凡，所以每个留数标量都得到保持。
+
+在塔中，恒等覆盖片上的求值与复合相容。在诱导下，类的拉回与迹分别由各覆盖片上的对角映射与求和映射诱导，
+而乘积则使用只保留两个因子中相同覆盖片的系数映射。
+这些映射都是等变的，且 \(h\) 与求值交换。因此，
+上述对定常整体上链连同其微分、乘积及截面 \(h\) 的比较在整个塔中都成立。
+
+取 \(a'\) 为 \(a\) 在式~\eqref{layers:classes} 给出的等同下的像，
+其中系数取 \(\End V\)，并在另一条曲线上使用 \(d+a'-h((a')^2)\)。
+由关于左复合与右复合的自然性，一个纯等变映射交织源对象和目标对象的两个闭矩阵，
+当且仅当它交织这两个矩阵的像。张量积的闭矩阵是两个嵌入项之和，
+对偶的闭矩阵是原闭矩阵的负转置。这些线性系数映射与我们的比较交换。
+这就对每个标记给出了张量等价及其逆，它们在底层映射上为恒等，
+张量约束也为恒等。
+
+这些等价保持纤维函子，并由上述关于拉回的计算可知，
+它们与限制交换。因此它们将各标记的并所对应的张量群及这些群之间的同态等同起来。
+在 \(F\) 上，相应的群可等同于 \(H_F\) 在 \(\Q\) 上的群中的原像，
+见文献\cite[命题~13.5]{Log}。因而，
+沿这些子群作通常的诱导和张量诱导时，两边所用的陪集和作用都相同。
+定理得证。
+\end{proof}
+
+\subsection{保持局部单值作用的等价}
+
+在有理素数 \(p\) 处的行列式标架下，用 \(\Delta_p=N_p-N_{0,p}\) 表示相对于各分次片增添的算子。
+对于 \(\Q\) 上的联络，张量等价给出
+\begin{equation}\label{layers:operator}
+        N'_p=u_{p,V}N_{0,p}u_{p,V}^{-1}
+                       +u_{p,\End V}(\Delta_p).
+\end{equation}
+第一项搬移各分次片上的单值作用。对于权下降 \(r+2\) 的部分，
+其中 \(r\ge0\)，\(\Delta_p\) 的相应分块为 \((r+1)\lambda_p(x_1^r\otimes1_T)\)，
+这里 \(x_1\) 是最低权坐标，见文献\cite[式~(9.5)和命题~12.1]{Log}。
+在 \(\lambda_p\) 之后复合就给出第二项。
+为了交织整个 \(N_p\)，我们现在用同一个交织算子 \(u_{p,V}\) 对留数值作共轭。
+
+
+\begin{theorem}
+\label{layers:additive}
+两个塔之间还有一个 \(\C\) 线性正合等价，它保持纯分次片和每个标记。
+它与限制、通常的诱导及对偶交换，并且与其中一个分次纤维在 \(D\) 上平凡的张量积相容。
+在每个有限地方，它通过自然的线性同构将带滤过的 Weil--Deligne 函子等同起来。
+因此，它保持所有有限 Euler 因子和导子指数。
+对每个联络 \(M\)，它将空间 \(\operatorname{Ext}^1_S(\ind,M)\)（见文献\cite[式~(14.1)]{Log}）等同起来，
+这对有限地方的每个有限集 \(S\) 都成立。
+\end{theorem}
+
+\begin{proof}
+保留紧部分的比较和无穷处的选取。在 \(\Q\) 上，对取值于 \(\Hom(V,W)\) 的留数项，若所在的地方是有限素位 \(p\)，则对其值施以映射
+\begin{equation}\label{layers:conjugation}
+      A\longmapsto u_{p,W} A u_{p,V}^{-1}.
+\end{equation}
+它将局部交织算子映到局部交织算子。为在目标曲线上得到一个闭矩阵，
+我们必须检查留数之和。在各分次片上选取 \(K\) 不变度量。
+式~\eqref{layers:conjugation} 中的映射关于 Hilbert--Schmidt 度量是酉的，
+且由自然性可知，它固定每个 \(D\) 线性的 \(A\)。
+因此它保持到 \(D\) 不变量的投影，从而也保持进一步到 Tate 部分的投影。
+这就证明了关于留数之和的断言。
+
+当 \(V=W\) 时，与定理~\ref{layers:comparison} 中一样，
+在平坦实现中使用所得的闭矩阵。对于态射，相关方程涉及在前面和后面复合纯映射。
+这两个运算都与式\eqref{layers:conjugation} 交换。
+我们得到一个线性等价，其逆由反向搬移给出，因而这是一个正合等价。
+与对偶的相容性由 \(u_{p,V^\vee}=u_{p,V}^{-\mathsf t}\) 得出。
+
+在 \(F\) 上，置 \(\widehat V=\Ind_{F/\Q}V\)。包含映射
+\[
+     \Ind_{F/\Q}\Hom(V,W)\ \subset\
+                      \Hom(\widehat V,\widehat W)
+\]
+只保留从每个覆盖片到其自身的分块。所有覆盖片投影都与 \(u_p\) 交换。
+因此，右端上的式~\eqref{layers:conjugation} 保持左端的子空间，
+并且保持 \(F\) 的任一指定地方处相应项为零这一性质。
+在塔中，通过将覆盖片分组，分步进行也给出同一个分块包含映射。
+考虑从 \(F\) 到 \(E\) 的限制，先限制再诱导所得的每个覆盖片 \(aK_E\) 都以 \(D\) 线性的方式等同于覆盖片 \(aK_F\)，
+后者属于 \(\widehat V\)，这一等同由 \(a\otimes z\mapsto a\otimes z\) 给出。
+在这一等同下，两种搬移一致。这些恰好是诱导和限制在闭矩阵上所对应的运算，
+见文献\cite[命题~10.2 和~13.5]{Log}。
+各覆盖片上的配对之和将对偶的诱导与诱导的对偶等同起来。
+对于张量积，利用相同覆盖片所给出的从 \(\widehat{V\otimes W}\) 到 \(\widehat V\otimes\widehat W\) 的包含映射。
+若 \(W\) 在 \(D\) 上平凡，则由正规性，\(\widehat W\) 也如此。
+因此，乘积上的 \(u_p\) 是 \(u_{p,\widehat V}\otimes 1\) 的限制。
+于是共轭与张量积的闭矩阵中的两个嵌入都相容。由此也得到了与 Tate 对偶的相容性。
+
+对地方 \(v\mid p\)，选取其上方的一个覆盖片 \(aK_F\)。
+在曲线 \(i\) 上，取这个覆盖片的代表元 \(a_i^\circ\)，
+使标准 Deligne 轴对齐，见文献\cite[式~(10.2)]{Log}。
+两个代表元在 Weil 群中的像都与 \(a\) 的像相同，
+因为所作的调整都在 \(D\) 中。将 \(V\) 与该覆盖片等同起来，
+所用的映射为 \(A_i:z\mapsto a_i^\circ\otimes z\)。
+于是，限制到该覆盖片的稳定子，就可看出映射
+\begin{equation}\label{layers:sheet}
+                A_2^{-1}u_{p,\widehat V}A_1
+\end{equation}
+交织两个纯局部作用。在这些标架下，在同一个向量处求值就得到增添的算子。
+因此，正是这同一个映射交织 \(\Delta_v\)，
+见式~\eqref{layers:conjugation}。
+它保持滤过，并且关于 \(V\) 是自然的。Euler 因子和导子的公式（文献\cite[式~(2.4) 和(2.5)]{Converse}）给出所述的不变性。
+
+对于以 \(\ind\) 为商、以 \(M\) 为子对象的扩张，
+这些同构与子对象相容，并在商上诱导恒等映射。特别地，
+它们把 \(1\) 的一个在 Weil 群作用下不变且被单值算子消去的提升映到同样的提升。
+提升可以取在纤维中的任意位置，正如忘掉滤过后的分裂条件所要求的那样。
+在各标记的并中取扩张，并在 \(S\) 之外施加这一条件。
+这里并不要求 \(S\) 包含 \(M\) 的支集。
+\end{proof}
+
+两种等价在一个素位处可以给出不同的单值算子秩。借助第二个素位将会看出，所得的加性等价根本不容许任何张量约束。
+
+\begin{example}[一条曲线上的两个素位]\label{layers:example}
+在 \(\Q\) 上，两次使用同一条曲线。取 \(A=\Sym^2 E_2\)，
+其中所用的是文献\cite[例~9.3]{Log} 中的结点型椭圆系数。
+它在 \(D\) 上不可约，因为 \(2\) 处的 Deligne 群包含在 \(D\) 中，
+并通过三维不可约表示作用在 \(A\) 上。选取两个不同的素数 \(p,q\)，
+使得 \(E_2\) 在这两处无分歧且 Deligne 作用平凡。
+在每一处，都在 \(E_2\) 中选取一条 Frobenius 特征直线。
+令 \(P,Q\) 为 \(A\) 中到这两条直线的平方上的正交投影，
+所用的度量是 \(K\) 不变的。它们与各自的局部作用交换。
+取它们为扩张 \(M\) 中多项式次数为零的留数，
+该扩张以 \(A\) 为商，以 \(T\otimes A\) 为子对象，
+这里略去 Tate 基。它们的紧群平均都等于 \(\mathrm{id}_A/3\)。
+在无穷处取 \(-2\,\mathrm{id}_A/3\)，
+其他各处取零。这就给出一个闭矩阵，其增添的分块 \(P,Q\) 分别位于 \(p,q\) 处。
+
+在 \(p\) 处选取 \(u\)，令其按如下规则作用。
+它以标量 \(1\) 作用于 \(D\) 不变量部分，
+以标量 \(-1\) 作用于其余每个型。这一选取满足命题~\ref{layers:linear} 的要求，
+因为两个局部映射重合且 \(D\) 正规。其余各次选取都用恒等映射。
+加性等价保持 \(P\) 不变。由于 \(D\) 在 \(\End A\) 中的不变量恰为标量，
+有
+\[
+      u_{p,\End A}(X)=\tfrac23\operatorname{tr}(X)\,\mathrm{id}_A-X .
+\]
+所以式~\eqref{layers:operator} 给出 \(2\,\mathrm{id}_A/3-P\)。
+在 \(p\) 处，整个单值算子在加性等价下的秩为一，
+在张量等价下的秩为三。
+
+加性等价固定 \(M\) 和 \(A^\vee\)。
+在 \(M\otimes A^\vee\) 中，略去 Tate 扭曲，
+两个分次片都是 \(\End A\)。增添的分块为分别用 \(P,Q\) 左乘。
+加性等价用 \(u_{p,\End A}\) 对第一个分块作共轭，
+保持第二个分块不变。若存在从 \(M\otimes A^\vee\) 到这个新对象的同构，
+它将在商和子对象上分别给出纯同构 \(b,b'\)。
+写成 \(b(\mathrm{id}_A)=\gamma\,\mathrm{id}_A\)，
+其中 \(\gamma\ne0\)。将两个素位处单值算子的比较作用到 \(\mathrm{id}_A\) 上，
+得到
+\[
+                 b'(P)=\gamma u_{p,\End A}(P),\qquad b'(Q)=\gamma Q .
+\]
+Deligne 群 \(\mathrm{SU}(2)\)（位于 \(2\) 处） 在 \(E_2\) 的直线集上传递地作用，
+且在 \(A\) 上的作用是酉的。因此，它通过共轭将 \(P\) 变为 \(Q\)。
+由于 \(b'\) 等变，\(b'(P)\) 与 \(b'(Q)\) 的秩必须相同。
+上述两个等式给出的秩却分别为三和一。因此，所需的张量同构不可能存在。
+
+此例针对的是交织算子的一种特定选取。如果在 \(p\) 处也选恒等映射，则两种等价就会处处一致。
+\end{example}
+
+\subsection{两种等价何时一致}
+
+我们先给出联络所应满足的一个条件，在此条件下张量等价保持局部对。接着给出局部映射所应满足的一个条件，在此条件下张量等价对所有联络都保持局部对。
+
+\begin{proposition}
+\label{layers:blocks}
+设 \(V\) 为 \(M\) 在 \(F\) 上的分次纤维。
+写成 \(V=V^D\oplus V'\)，其中 \(V'\) 是所有非平凡的 \(D\) 等型分量之和。
+若在一个有限地方 \(v\)，\(\Delta_v\) 中从 \(V'\) 到 \(V'\) 的分块与 \(D\) 交换，
+则两种等价在该处给出相同的留数项。若这在每个有限地方都成立，
+则两种等价在 \(M\) 上一致，在以 \(\ind\) 为商、以 \(M\) 为子对象的每个扩张上也一致。
+\end{proposition}
+
+\begin{proof}
+在式~\eqref{layers:sheet} 中的覆盖片上工作，
+将它的自同态在其余覆盖片上用零延拓。该处按 \(D\) 不变量所作的分解对应于 \(V\) 上给定的分解，
+因为 \(D\) 在 \(K\) 中正规。对于源空间上的作用平凡的分块，
+系数 \(\Hom\) 上的算子就是在后面复合目标空间上的算子。
+当目标空间上的作用平凡时，由对偶性，它的作用是在前面复合源空间上的算子的逆。
+二者都与式~\eqref{layers:conjugation} 一致。
+在余下的分块上，两种搬移都固定每个 \(D\) 线性映射。
+因此二者在 \(\Delta_v\) 上一致。由文献\cite[命题~9.1]{Log}，
+这就确定了整个留数项。紧部分和无穷处的部分本已一致。
+在商为平凡对象的扩张中，分次纤维只增加一条由 \(D\) 逐点固定的直线。
+它在 \(V'\) 上的分块不变，因为 \(M\) 的嵌入既与分次单值算子交换，
+也与整个单值算子交换。
+\end{proof}
+
+\begin{corollary}[一次扩张]\label{layers:first}
+设 \(M\) 为两个纯系数之间的扩张，这两个系数定义在 \(F\) 上，
+其中一个经由 \(W_F\) 分解。张量等价将它在所有有限地方的带滤过的对等同起来，
+保持它的有限 Euler 因子和导子，并将 \(\operatorname{Ext}^1_S(\ind,M)\) 等同起来，
+这对每个 \(S\) 都成立。特别地，这一结论对以 \(\ind\) 为商、以纯系数为子对象的每个扩张都成立。
+\end{corollary}
+
+\begin{proof}
+在纯分次片上将扩张分裂。唯一增添的单值算子分块从商映到子对象。
+由于在其中一端 \(D\) 的作用平凡，所以 \(V'\) 上的分块为零。
+应用命题~\ref{layers:blocks} 和定理~\ref{layers:additive} 即可。
+\end{proof}
+
+
+
+
+\begin{corollary}
+\label{layers:strict}
+设在某个有理素数处，\(D\) 中有一个元素，使得在由 \(\Q\) 上的代数系数所检测到的商群上，
+两个局部映射作为整体由该元素共轭。对每个这样的有理素数，
+都可以选取定理~\ref{layers:comparison} 中的张量等价，
+使它在该素数上方的每个地方通过张量同构交织带滤过的 Weil--Deligne 函子。
+若这一条件对所有有理素数都成立，则可使两种等价完全相同。
+\end{corollary}
+
+\begin{proof}
+所说的商群是将 \(K\) 上各系数的公共核模去所得的群，
+这些系数取遍 \(\cP_\Q\)。对于所指定的素数，
+在这些系数上取 \(u_{p,V}=V(d_p)\)，
+其中 \(d_p\) 是使整个映射共轭的共轭元。这一选取具有证明中用到的所有性质。
+在 \(\End V\) 上，它通过共轭起作用，因而交织增添的算子。
+它还交织纯 Weil 作用和单值算子，并且保持分次。
+若 \(Y\) 定义在 \(F\) 上，则将它诱导到 \(\Q\) 所得的系数是代数的。
+此时映射~\eqref{layers:sheet} 就是 \(Y((a_2^\circ)^{-1}d_p a_1^\circ)\)。
+括号中的元素属于 \(K_F\) 且不依赖于 \(Y\)，
+这就给出在 \(F\) 的该地方处的张量相容性。由所有留数项上的一致性即得最后一个断言。
+\end{proof}
+
+一个充分条件是通过推论~\ref{strict:orbit-test} 的检验，
+检验要在因子的每个 \(W_\Q\) 轨道上进行，
+这里只考虑在 \(\Q\) 上的某个代数系数上作用非平凡的因子。
+在每个素数处，取这些轨道上的共轭元之积。在每个轨道上，
+检验都是有限的，且由引理~\ref{local:pointings}，
+可以使用任意共同的基点选取。
+
+
+
+
+
+
+
+定理~\ref{layers:additive} 总能通过自然的线性同构将对数联络在各有限地方的局部对等同起来。
+推论~\ref{layers:strict} 中的附加假设使我们能让这些等同也与张量积相容。
+
+\Needspace{9\baselineskip}
+在带标记的曲线上，一个扩张可以在每个有限地方都分裂，
+而在整体上仍不分裂，见文献\cite[例~14.2]{Log}。Deninger~\cite[第~174 页，(15)]{hDeninger} 曾提出将动机扩张与一个流的无穷小生成元的广义零特征空间作比较。
+对于曲线上的一个纯系数 \(Y\)，若其几何权为 \(-1\)，
+则有
+\[
+ \dim \operatorname{Ext}^1_{\varnothing}(\mathbf 1,Y)
+   = \ord_{s=0}\Lambda_{\rm g}(Y,s)
+   = \ord_{s=1}\Lambda_{\rm ar}(Y,s).
+\]
+左边的条件是忘掉滤过后的对在每个有限地方都分裂。这里它自动成立，
+因为权下降一时不容许增添单值算子的分块。由紧对偶性，
+右边的几何完备化和算术完备化在中心点的阶相同，见文献\cite[定理~1.1 和~1.3，命题~3.3]{Log}。对于具有这个权的几何 Galois 表示，
+下一篇论文用这一重数给出线性无关的 Selmer 类的个数的上界，
+而没有将这两个空间等同起来。
+
+\bookmarksetup{startatroot}
+
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{10}
+
+\bibitem{hAdamsTaibi}
+Jeffrey Adams and Olivier Ta{\"i}bi, \emph{Galois and {Cartan} cohomology of
+  real groups}, Duke Math. J. \textbf{167} (2018), no.~6, 1057--1097,
+  \href{https://arxiv.org/abs/1611.05956}{arXiv:1611.05956}.\par
+\nopagebreak[4]
+译名《实群的 Galois 上同调与 Cartan 上同调》。
+
+\bibitem{localAnWang}
+Jinpeng An and Zhengdong Wang, \emph{Nonabelian cohomology with coefficients in
+  {Lie} groups}, Trans. Amer. Math. Soc. \textbf{360} (2008), no.~6,
+  3019--3040,
+  \href{https://arxiv.org/abs/math/0506625v3}{arXiv:math/0506625v3}.\par
+\nopagebreak[4]
+译名《以李群为系数的非阿贝尔上同调》。
+
+\bibitem{hArthurGroup}
+James Arthur, \emph{A note on the automorphic {Langlands} group}, Canad. Math.
+  Bull. \textbf{45} (2002), no.~4, 466--482.\par
+\nopagebreak[4]
+译名《关于自守 Langlands 群的一则札记》。
+
+\bibitem{hBorelCentralizer}
+Armand Borel, \emph{Sous-groupes commutatifs et torsion des groupes de {Lie}
+  compacts connexes}, Tohoku Math. J. (2) \textbf{13} (1961), 216--240.\par
+\nopagebreak[4]
+译名《紧连通李群的交换子群与挠元》。
+
+\bibitem{hBTD}
+Theodor Br{\"o}cker and Tammo tom Dieck, \emph{Representations of compact {Lie}
+  groups}, Graduate Texts in Mathematics, vol.~98, Springer-Verlag, 1985.\par
+\nopagebreak[4]
+译名《紧李群的表示》。
+
+\bibitem{hCartanPoint}
+{\'E}lie Cartan, \emph{Groupes simples clos et ouverts et g{\'e}om{\'e}trie
+  riemannienne}, J. Math. Pures Appl. (9) \textbf{8} (1929), 1--33.\par
+\nopagebreak[4]
+译名《闭单群、开单群与黎曼几何》。
+
+\bibitem{hCasselmanNewform}
+William Casselman, \emph{On some results of {Atkin} and {Lehner}}, Math. Ann.
+  \textbf{201} (1973), 301--314.\par
+\nopagebreak[4]
+译名《论 Atkin 和 Lehner 的若干结果》。
+
+\bibitem{xClifford}
+A.~H. Clifford, \emph{Representations induced in an invariant subgroup}, Ann.
+  of Math. (2) \textbf{38} (1937), 533--550.\par
+\nopagebreak[4]
+译名《在正规子群上诱导的表示》。
+
+\bibitem{hCohenOesterle}
+Henri Cohen and Joseph Oesterl{\'e}, \emph{Dimensions des espaces de formes
+  modulaires}, Modular Functions of One Variable {VI} (Jean-Pierre Serre and
+  Don Zagier, eds.), Lecture Notes in Math., vol. 627, Springer, Berlin, 1977,
+  pp.~69--78.\par
+\nopagebreak[4]
+译名《模形式空间的维数》。
+
+\bibitem{hCornelissen}
+Gunther Cornelissen, Bart de~Smit, Xin Li, Matilde Marcolli, and Harry Smit,
+  \emph{Characterization of global fields by {Dirichlet} {$L$}-series}, Res.
+  Number Theory \textbf{5} (2019), Art. 7.\par
+\nopagebreak[4]
+译名《用 Dirichlet \(L\) 级数刻画整体域》。
+
+\bibitem{hDemazurePin}
+Michel Demazure, \emph{Automorphismes des groupes r{\'e}ductifs}, Sch{\'e}mas
+  en groupes {III} ({SGA} 3), expos{\'e} {XXIV}, Lecture Notes in Mathematics,
+  vol. 153, Springer-Verlag, Berlin, 1970,
+  \href{https://webusers.imj-prg.fr/~patrick.polo/SGA3/origExpo24.pdf}{Original
+  text}, pp.~323--409.\par
+\nopagebreak[4]
+译名《约化群的自同构》。
+
+\bibitem{hDeninger}
+Christopher Deninger, \emph{Some analogies between number theory and dynamical
+  systems on foliated spaces}, Proceedings of the International Congress of
+  Mathematicians, Berlin, Doc. Math. Extra Vol., vol.~I, 1998, pp.~163--186.\par
+\nopagebreak[4]
+译名《数论与叶状空间上的动力系统之间的若干类比》。
+
+\bibitem{hDomokosTypical}
+M{\'a}ty{\'a}s Domokos, \emph{Typical separating invariants}, Transform. Groups
+  \textbf{12} (2007), 49--63, Numbering as in
+  \href{https://arxiv.org/abs/math/0511300v1}{arXiv:math/0511300v1}.\par
+\nopagebreak[4]
+译名《典型的分离不变量》。编号据 arXiv:math/0511300v1。
+
+\bibitem{hDrinfeldPro}
+Vladimir Drinfeld, \emph{On the pro-semisimple completion of the fundamental
+  group of a smooth variety over a finite field}, Adv. Math. \textbf{327}
+  (2018), 708--788, Numbering as in
+  \href{https://arxiv.org/abs/1509.06059v8}{arXiv:1509.06059v8}.\par
+\nopagebreak[4]
+译名《论有限域上光滑代数簇的基本群的pro-半单完备化》。编号据 arXiv:1509.06059v8。
+
+\bibitem{hDynkinSub}
+E.~B. Dynkin, \emph{Semisimple subalgebras of semisimple {Lie} algebras}, Mat.
+  Sb. (N.S.) \textbf{30(72)} (1952), no.~2, 349--462, In Russian.\par
+\nopagebreak[4]
+译名《半单李代数的半单子代数》。原文为俄文。
+
+\bibitem{hGriessGTwo}
+Robert~L. Griess, Jr., \emph{Basic conjugacy theorems for {$G_2$}}, Invent.
+  Math. \textbf{121} (1995), 257--277.\par
+\nopagebreak[4]
+译名《关于 \(G_2\) 的基本共轭定理》。
+
+\bibitem{hHandelman}
+David Handelman, \emph{Representation rings as invariants for compact groups
+  and limit ratio theorems for them}, Internat. J. Math. \textbf{4} (1993),
+  no.~1, 59--88.\par
+\nopagebreak[4]
+译名《作为紧群不变量的表示环及其比值极限定理》。
+
+\bibitem{jointHilbert}
+David Hilbert, \emph{Zur {Theorie} der algebraischen {Gebilde} ({Erste Note})},
+  Nachrichten von der K\"oniglichen Gesellschaft der Wissenschaften und der
+  Georg-August-Universit\"at zu G\"ottingen (1888), no.~16, 450--457.\par
+\nopagebreak[4]
+译名《论代数形体的理论（第一札记）》。
+
+\bibitem{hJPSSconductor}
+Herv{\'e} Jacquet, I.~I. Piatetski-Shapiro, and J.~A. Shalika, \emph{Conducteur
+  des repr{\'e}sentations du groupe lin{\'e}aire}, Math. Ann. \textbf{256}
+  (1981), no.~2, 199--214, See also H. Jacquet's
+  \href{https://www.math.columbia.edu/~hj/CorrectionToConducteur.pdf}{correction},
+  Pacific J. Math. \textbf{260} (2012), 515--525.\par
+\nopagebreak[4]
+译名《线性群表示的导子》。另见 H.~Jacquet 于 2012 年在《太平洋数学杂志》第 260 卷第 515–525 页发表的勘误。
+
+\bibitem{hKLV}
+David Kazhdan, Michael Larsen, and Yakov Varshavsky, \emph{The {T}annakian
+  formalism and the {L}anglands conjectures}, Algebra Number Theory \textbf{8}
+  (2014), no.~1, 243--256.\par
+\nopagebreak[4]
+译名《Tannaka 形式体系与 Langlands 猜想》。
+
+\bibitem{hKottwitz}
+Robert~E. Kottwitz, \emph{Stable trace formula: cuspidal tempered terms}, Duke
+  Math. J. \textbf{51} (1984), no.~3, 611--650.\par
+\nopagebreak[4]
+译名《稳定迹公式中的尖点温和项》。
+
+\bibitem{xLabesse}
+Jean-Pierre Labesse, \emph{Cohomologie, {$L$}-groupes et fonctorialit{\'e}},
+  Compositio Math. \textbf{55} (1985), 163--184.\par
+\nopagebreak[4]
+译名《上同调、\(L\) 群与函子性》。
+
+\bibitem{hVLafforgue}
+Vincent Lafforgue, \emph{Chtoucas pour les groupes r\'eductifs et
+  param\'etrisation de {Langlands} globale}, J. Amer. Math. Soc. \textbf{31}
+  (2018), no.~3, 719--891,
+  \href{https://arxiv.org/abs/1209.5352v10}{arXiv:1209.5352v10}.\par
+\nopagebreak[4]
+译名《约化群的 shtuka 与整体 Langlands 参数化》。
+
+\bibitem{hLanglandsMotives}
+Robert~P. Langlands, \emph{Automorphic representations, {Shimura} varieties,
+  and motives. {Ein M{\"a}rchen}}, Automorphic Forms, Representations and
+  {L}-Functions, Proceedings of Symposia in Pure Mathematics, vol. 33, Part 2,
+  American Mathematical Society, Providence, RI, 1979, pp.~205--246.\par
+\nopagebreak[4]
+译名《自守表示、Shimura 簇与动机——一个童话》。
+
+\bibitem{hLanglandsBeyond}
+\bysame, \emph{Beyond endoscopy}, Contributions to Automorphic Forms, Geometry,
+  and Number Theory, Johns Hopkins University Press, Baltimore, 2004,
+  \href{https://publications.ias.edu/sites/default/files/beyond-endoscopy_rpl_0.pdf}{Author's
+  version}, pp.~611--697.\par
+\nopagebreak[4]
+译名《超越内窥》。
+
+\bibitem{hLarsenI}
+Michael Larsen, \emph{On the conjugacy of element-conjugate homomorphisms},
+  Israel J. Math. \textbf{88} (1994), 253--277.\par
+\nopagebreak[4]
+译名《论逐元素共轭同态的共轭性》。
+
+\bibitem{hLarsenII}
+\bysame, \emph{On the conjugacy of element-conjugate homomorphisms {II}},
+  Quart. J. Math. Oxford Ser. (2) \textbf{47} (1996), 73--85.\par
+\nopagebreak[4]
+译名《论逐元素共轭同态的共轭性 II》。
+
+\bibitem{hLiNewforms}
+Wen-Ch'ing~Winnie Li, \emph{Newforms and functional equations}, Math. Ann.
+  \textbf{212} (1975), 285--315.\par
+\nopagebreak[4]
+译名《新形式与函数方程》。
+
+\bibitem{hLoefflerWeinstein}
+David Loeffler and Jared Weinstein, \emph{On the computation of local
+  components of a newform}, Math. Comp. \textbf{81} (2012), no.~278,
+  1179--1200, \href{https://arxiv.org/abs/1008.2796}{arXiv:1008.2796}.\par
+\nopagebreak[4]
+译名《论新形式局部分量的计算》。
+
+\bibitem{hMalcevSub}
+A.~I. Malcev, \emph{On semi-simple subgroups of {Lie} groups}, Izv. Akad. Nauk
+  SSSR Ser. Mat. \textbf{8} (1944), no.~4, 143--174, In Russian.\par
+\nopagebreak[4]
+译名《论李群的半单子群》。原文为俄文。
+
+\bibitem{hMatringeConverse}
+Nadir Matringe, \emph{Local converse theorems and {Langlands} parameters},
+  2025, \href{https://arxiv.org/abs/2409.20240v6}{arXiv:2409.20240v6}.\par
+\nopagebreak[4]
+译名《局部逆定理与 Langlands 参数》。
+
+\bibitem{hMcMullen}
+John~R. McMullen, \emph{On the dual object of a compact connected group}, Math.
+  Z. \textbf{185} (1984), no.~4, 539--552.\par
+\nopagebreak[4]
+译名《论紧连通群的对偶对象》。
+
+\bibitem{localMontgomeryZippin}
+Deane Montgomery and Leo Zippin, \emph{A theorem on {Lie} groups}, Bull. Amer.
+  Math. Soc. \textbf{48} (1942), 448--452.\par
+\nopagebreak[4]
+译名《关于李群的一个定理》。
+
+\bibitem{xMoore}
+Calvin~C. Moore, \emph{Group extensions and cohomology for locally compact
+  groups. {III}}, Trans. Amer. Math. Soc. \textbf{221} (1976), 1--33.\par
+\nopagebreak[4]
+译名《局部紧群的群扩张与上同调 III》。
+
+\bibitem{localMostow}
+George~D. Mostow, \emph{Equivariant embeddings in {Euclidean} space}, Ann. of
+  Math. (2) \textbf{65} (1957), 432--446.\par
+\nopagebreak[4]
+译名《欧氏空间中的等变嵌入》。
+
+\bibitem{hNeebOlafsson}
+Karl-Hermann Neeb and Gestur {\'O}lafsson, \emph{Antiunitary representations
+  and modular theory}, Banach Center Publ. \textbf{113} (2017), 291--362.\par
+\nopagebreak[4]
+译名《反酉表示与模理论》。
+
+\enlargethispage{2\baselineskip}
+\bibitem{Divisor}
+{OpenAI}, \emph{{Spectral determinants and the zeros
+  of completed $L$-functions}}, Preprint, December 30, 2026,
+  \articleid{Completed-Euler-products-and-short-time-intersections-on-the-arithmetic-tensor-curve-December-30-2026}.\par
+\nopagebreak[4]
+译名《谱行列式与完备 \(L\) 函数的零点》。
+
+\bibitem{Reciprocity}
+{OpenAI}, \emph{{Geometric Galois representations and their companions
+  on the arithmetic tensor curve}},
+  Preprint, December 30, 2026,
+  \articleid{Geometric-reciprocity-on-the-arithmetic-tensor-curve-December-30-2026}.\par
+\nopagebreak[4]
+译名《几何 Galois 表示及其在算术张量曲线上的伴随表示》。
+
+\bibitem{Converse}
+{OpenAI}, \emph{{Langlands reciprocity and functoriality for general linear
+  groups over number fields}}, Preprint, December 30, 2026,
+  \articleid{Langlands-reciprocity-and-functoriality-for-general-linear-groups-over-number-fields-December-30-2026}.\par
+\nopagebreak[4]
+译名《数域上一般线性群的 Langlands 互反性与函子性》。
+
+\bibitem{Local}
+{OpenAI}, \emph{{Local Weil groups and ramification
+  on the arithmetic tensor curve}}, Preprint,
+  December 30, 2026,
+  \articleid{Local-symmetries-of-the-arithmetic-tensor-curve-December-30-2026}.\par
+\nopagebreak[4]
+译名《算术张量曲线上的局部 Weil 群与分歧》。
+
+\bibitem{Log}
+{OpenAI}, \emph{{Higgs bundles, logarithmic connections, and orders of vanishing}},
+  Preprint, December 30, 2026,
+  \articleid{Logarithmic-connections-on-the-arithmetic-tensor-curve-December-30-2026}.\par
+\nopagebreak[4]
+译名《Higgs 丛、对数联络与消失阶》。
+
+\bibitem{Kernel}
+{OpenAI}, \emph{{Simple connectivity of the Weil kernel of the arithmetic tensor
+  curve}}, Preprint, December 30, 2026,
+  \articleid{Simple-connectivity-of-the-Weil-kernel-of-the-arithmetic-tensor-curve-December-30-2026}.\par
+\nopagebreak[4]
+译名《算术张量曲线的 Weil 核的单连通性》。
+
+\bibitem{hOSheaSjamaar}
+Luis O'Shea and Reyer Sjamaar, \emph{Moment maps and {Riemannian} symmetric
+  pairs}, Math. Ann. \textbf{317} (2000), 415--457,
+  \href{https://arxiv.org/abs/math/9902059v2}{arXiv:math/9902059v2}.\par
+\nopagebreak[4]
+译名《矩映射与黎曼对称对》。
+
+\bibitem{localPalais}
+Richard~S. Palais, \emph{Equivalence of nearby differentiable actions of a
+  compact group}, Bull. Amer. Math. Soc. \textbf{67} (1961), 362--364.\par
+\nopagebreak[4]
+译名《紧群的相近可微作用的等价性》。
+
+\bibitem{hPeterWeyl}
+F.~Peter and H.~Weyl, \emph{{Die Vollst{\"a}ndigkeit der primitiven
+  Darstellungen einer geschlossenen kontinuierlichen Gruppe}}, Math. Ann.
+  \textbf{97} (1927), 737--755.\par
+\nopagebreak[4]
+译名《闭连续群的本原表示的完备性》。
+
+\bibitem{xRajanSchur}
+C.~S. Rajan, \emph{On the vanishing of the measurable {Schur} cohomology groups
+  of {Weil} groups}, Compos. Math. \textbf{140} (2004), 84--98.\par
+\nopagebreak[4]
+译名《论 Weil 群的可测 Schur 上同调群的消失》。
+
+\bibitem{hRossNewspace}
+Erick Ross, \emph{Newspaces with nebentypus: an explicit dimension formula and
+  classification of trivial newspaces}, J. Number Theory \textbf{278} (2026),
+  317--352, \href{https://arxiv.org/abs/2407.08881v2}{arXiv:2407.08881v2}.\par
+\nopagebreak[4]
+译名《带 Nebentypus 特征标的新空间的显式维数公式与平凡新空间的分类》。
+
+\bibitem{xSchieder}
+Simon Schieder, \emph{Monodromy and {Vinberg} fusion for the principal
+  degeneration of the space of {$G$}-bundles}, Ann. Sci. \'{E}c. Norm.
+  Sup\'{e}r. (4) \textbf{52} (2019), 821--866.\par
+\nopagebreak[4]
+译名《\(G\) 丛空间主退化的单值性与 Vinberg 融合》。
+
+\bibitem{hSerreMcGill}
+Jean-Pierre Serre, \emph{Abelian {$\ell$}-adic representations and elliptic
+  curves}, W. A. Benjamin, New York, 1968, McGill University lecture notes
+  written with the collaboration of Willem Kuyk and John Labute.\par
+\nopagebreak[4]
+译名《阿贝尔 \(\ell\) 进表示与椭圆曲线》。麦吉尔大学讲义，由 Willem Kuyk 与 John Labute 协助撰写。
+
+\bibitem{hSmit}
+Harry Smit, \emph{L-series and isogenies of abelian varieties}, 2019,
+  arXiv:1901.06894v3.\par
+\nopagebreak[4]
+译名《\(L\) 级数与阿贝尔簇的同源》。
+
+\bibitem{weilTate}
+John Tate, \emph{Number theoretic background}, Automorphic Forms,
+  Representations and {L}-Functions, Proceedings of Symposia in Pure
+  Mathematics, vol. 33, Part 2, American Mathematical Society, Providence, RI,
+  1979, pp.~3--26.\par
+\nopagebreak[4]
+译名《数论背景》。
+
+\bibitem{xTitsAdjoint}
+Jacques Tits, \emph{Sous-alg\`ebres des alg\`ebres de {Lie} semi-simples},
+  S\'eminaire {Bourbaki}, vol.~3, Soci\'et\'e Math\'ematique de France, 1956,
+  \href{https://www.numdam.org/item/SB_1954-1956__3__197_0/}{Expos\'e~119},
+  pp.~197--214.\par
+\nopagebreak[4]
+译名《半单李代数的子代数》。
+
+\bibitem{hWeidner}
+M.~Weidner, \emph{Pseudocharacters of homomorphisms into classical groups},
+  Transform. Groups \textbf{25} (2020), no.~4, 1345--1370, Numbering as in the
+  \href{https://mattweidner.com/assets/pdf/pseudocharacters_revised_2_public.pdf}{author's
+  text}.\par
+\nopagebreak[4]
+译名《到经典群的同态的伪特征标》。编号据作者文本。
+
+\bibitem{hWeilClass}
+Andr{\'e} Weil, \emph{Sur la th{\'e}orie du corps de classes}, J. Math. Soc.
+  Japan \textbf{3} (1951), no.~1, 1--35,
+  \href{https://www.jstage.jst.go.jp/article/jmath1948/3/1/3_1_1/_pdf/-char/ja}{Article}.\par
+\nopagebreak[4]
+译名《论类域论》。
+
+\bibitem{hYuAccepts}
+Jun Yu, \emph{Acceptable compact {Lie} groups}, Peking Math. J. \textbf{5}
+  (2022), 427--446, Numbering as in
+  \href{https://arxiv.org/abs/1806.06316v6}{arXiv:1806.06316v6}.\par
+\nopagebreak[4]
+译名《可接受紧李群》。编号据 arXiv:1806.06316v6。
+
+\end{thebibliography}
+
+\end{document}

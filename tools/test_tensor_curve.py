@@ -59,6 +59,57 @@ class TestTensorCurve(unittest.TestCase):
                     self.assertFalse(structure.compare(EN, target)["ok"])
 
 
+class TestCanonicalLanglandsGroup(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.en = P / "original/0784"
+        cls.zh = P / "translated/0784"
+        source, cls.digest = structure.read(cls.en / "paper.tex")
+        cls.preamble, cls.body = source.split(structure.MARKER)
+        cls.translation = structure.read(cls.zh / "main.tex")[0]
+
+    def test_accepted_text(self):
+        comparison = structure.compare(self.en, self.zh)
+        self.assertTrue(comparison["ok"], comparison["errors"])
+        expected = {"blocks": 473, "inline": 2504, "display": 94, "labels": 101,
+                    "references": 253, "bibitems": 55, "nodes": 0, "citations": 122,
+                    "env": 295, "tikz_geometry": 0}
+        for key, value in expected.items():
+            self.assertEqual(comparison["counts"][key], value)
+
+    def test_langlands_formulae_and_notes(self):
+        for src, dst in (
+            ("M_{E'}-M_E=l m_1", "M_{E'}+M_E=l m_1"),
+            (r"\tau^l=1", r"\tau^l=-1"),
+            (r"P_{V^\vee}^{\mathsf t}=P_V", r"P_{V^\vee}^{\mathsf t}=P_V^{-1}"),
+            (r"A_2^{-1}u_{p,\widehat V}A_1", r"A_1^{-1}u_{p,\widehat V}A_2"),
+            ("{为实地方}", "{为复地方}"),
+            ("第~174 页，(15)]{hDeninger}", "第~174 页，(16)]{hDeninger}"),
+            ("arXiv:1806.06316v6。", "arXiv:1806.06316v5。"),
+            ("译名《反酉表示与模理论》。", "译名《反酉表示》。"),
+            ("291--362.", "291--363."),
+        ):
+            with self.subTest(src=src):
+                self.assertIn(src, self.translation)
+                front, body = self.translation.replace(src, dst, 1).split(structure.MARKER)
+                with self.assertRaises(ValueError):
+                    tensor_curve.prepare(self.preamble, self.body, front, body, 784, self.digest)
+
+    def test_langlands_environments(self):
+        with TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            for src, dst in (
+                (r"\label{strict:difference}", r"\label{strict:cyclic}"),
+                (r"\eqref{strict:difference}", r"\eqref{strict:cyclic}"),
+                (r"\begin{proof}", r"\begin{example}"),
+                (r"\begin{proposition}", r"\begin{corollary}"),
+            ):
+                with self.subTest(src=src):
+                    self.assertIn(src, self.translation)
+                    (target / "main.tex").write_bytes(self.translation.replace(src, dst, 1).encode())
+                    self.assertFalse(structure.compare(self.en, target)["ok"])
+
+
 class TestIteratedEllipticExtensions(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -108,7 +159,7 @@ class TestIteratedEllipticExtensions(unittest.TestCase):
 
 class TestParallelRanges(unittest.TestCase):
     def test_files(self):
-        for n, count, bib in ((796, 298, 56), (804, 269, 31)):
+        for n, count, bib in ((784, 412, 55), (796, 298, 56), (804, 269, 31)):
             with self.subTest(n=n):
                 src = (P / f"original/{n:04d}/paper.tex").read_text(encoding="utf-8")
                 zh = (P / f"translated/{n:04d}/main.tex").read_text(encoding="utf-8")
