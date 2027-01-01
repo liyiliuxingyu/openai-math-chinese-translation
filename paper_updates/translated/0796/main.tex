@@ -1,0 +1,3081 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{lmodern,amsmath,amsthm,amssymb,mathtools,mathrsfs}
+\usepackage[a4paper,textwidth=165mm,textheight=244mm,
+  centering,headheight=15pt,headsep=19pt,footskip=28pt]{geometry}
+\DeclareFontFamily{U}{rsfs}{\skewchar\font127}
+\DeclareFontShape{U}{rsfs}{m}{n}{<-6.5>rsfs5<6.5-8>rsfs7<8->rsfs10}{}
+\DeclareMathAlphabet{\mathscr}{U}{rsfs}{m}{n}
+\usepackage{booktabs,array,tabularx,enumitem,xcolor,graphicx,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathmorphing,backgrounds}
+\usepackage{etoolbox}
+\usepackage{xurl,fancyhdr,needspace}
+\definecolor{ink}{HTML}{142F39}
+\definecolor{link}{HTML}{025D70}
+\definecolor{bronze}{HTML}{84502B}
+\usepackage[unicode,psdextra,pdfencoding=auto,colorlinks,linkcolor=link,citecolor=link,urlcolor=link,
+  linktoc=all,pdfauthor={OpenAI}]{hyperref}
+\hypersetup{pdftitle={迭代椭圆扩张的几何来源},
+  pdfsubject={算术张量曲线与椭圆曲线的同调},pdflang={zh-CN},pdfdisplaydoctitle=true}
+\usepackage{bookmark}
+\bookmarksetup{depth=2,numbered,open,openlevel=1}
+\ctexset{section={format=\Large\bfseries\raggedright\color{ink}},
+  subsection={format=\large\bfseries\raggedright},part={number=\Roman{part}}}
+\newcommand{\sectionroom}{%
+  \ifcsdef{headingpair\number\numexpr\value{section}+1\relax}
+    {\Needspace{10\baselineskip}}
+    {\Needspace{6\baselineskip}}}
+\pretocmd{\section}{\sectionroom}{}{}
+\newcommand{\headingroom}{%
+  \ifcsdef{keeptogether\thesection.\number\numexpr\value{subsection}+1\relax}
+    {\Needspace{9\baselineskip}}
+    {\Needspace{4.5\baselineskip}}}
+\pretocmd{\subsection}{\headingroom}{}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\normalfont\small\color{ink}迭代椭圆扩张的几何来源}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\emergencystretch=1.5em
+\raggedbottom
+\setcounter{tocdepth}{1}
+\makeatletter
+\patchcmd{\l@part}{2.25em}{.72em}{}{}
+\pretocmd{\l@part}{\Needspace{4\baselineskip}}{}{}
+\patchcmd{\l@section}{1.0em}{.13em}{}{}
+\patchcmd{\l@section}{\bfseries}{\mdseries}{}{}
+\patchcmd{\l@section}{1.5em}{2.18em}{}{}
+\makeatother
+\patchcmd{\thebibliography}{\section*{\refname}}%
+  {\Needspace{9\baselineskip}\phantomsection
+   \addcontentsline{toc}{section}{\refname}\section*{\refname}}{}{}
+\AtBeginEnvironment{thebibliography}{\small\raggedright}
+\apptocmd{\thebibliography}{\setlength{\itemsep}{3.8pt plus .4pt minus .3pt}}{}{}
+\setlist{itemsep=.20em,topsep=.4em,parsep=0pt}
+\numberwithin{equation}{section}
+\allowdisplaybreaks[1]
+\widowpenalty=5000
+\clubpenalty=5000
+\interfootnotelinepenalty=8000
+\renewcommand{\proofname}{证明}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{notation}[theorem]{记号}
+\newtheorem{example}[theorem]{例}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\newcommand{\reserveheading}[1]{%
+  \BeforeBeginEnvironment{#1}{\Needspace{4.5\baselineskip}}}
+\forcsvlist{\reserveheading}{theorem,lemma,corollary,proposition,definition,notation,example,remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\F}{\mathbb F}
+\newcommand{\A}{\mathbb A}
+\newcommand{\Qbar}{\overline{\Q}}
+\newcommand{\U}{\mathrm U}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\ind}{\mathbf 1}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\SU}{SU}
+\DeclareMathOperator{\St}{St}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Ind}{Ind}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\id}{id}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\articleid}[1]{{\footnotesize\nolinkurl{#1}}}
+\makeatletter
+\renewcommand{\maketitle}{%
+  \thispagestyle{plain}
+  \begin{center}
+  \vspace*{2mm}
+  {\LARGE\bfseries\color{ink}\printedtitle\par}
+  \vspace{4mm}
+  {\large\@author\par}
+  \vspace{1.2mm}
+  {\small\@date\par}
+  \end{center}\vspace{2mm}}
+\makeatother
+
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator{\Mat}{Mat}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Fil}{Fil}
+\DeclareMathOperator{\Frob}{Frob}
+\DeclareMathOperator{\Gr}{Gr}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\Lie}{Lie}
+\DeclareMathOperator{\Res}{Res}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\one}{\mathbf 1}
+\DeclareFontFamily{U}{wn}{}
+\DeclareFontShape{U}{wn}{m}{n}{<-> wncyr10}{}
+\DeclareSymbolFont{wncyr}{U}{wn}{m}{n}
+\DeclareMathSymbol{\Sha}{\mathord}{wncyr}{"58}
+
+\newcommand{\Lef}{\mathbb L}
+\DeclareMathOperator{\CH}{CH}
+\DeclareMathOperator{\AJ}{AJ}
+\DeclareMathOperator{\fib}{fib}
+\newcommand{\DM}{\mathrm{DM}}
+\newcommand{\DA}{\mathrm{DA}}
+
+\newcommand{\cPth}{\mathsf P}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cQ}{\mathcal Q}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\WD}{WD}
+\newcommand{\dR}{\mathrm{dR}}
+
+\title{迭代椭圆扩张的几何来源}
+\newcommand{\printedtitle}{迭代椭圆扩张的几何来源}
+\author{OpenAI}
+\date{2026 年 12 月 30 日}
+\begin{document}
+\maketitle
+\begin{abstract}
+设 \(L/\Q_\ell\) 是有限扩张，并设 \(V\) 是有限维 \(L\) 向量空间，配有 \(\Q\) 的绝对 Galois 群的连续作用。
+该表示在除有限多个素数外的所有素数处都无分歧，且在 \(\ell\) 处为 de~Rham 表示。
+假设它的单组成因子都是 \(\Q\) 上椭圆曲线的第一同调的 Tate 扭曲。
+我们将 \(V\) 实现为一个由代数对的上同调和 Tate 扭曲生成的有理系统在 \(L\) 上的子商。
+我们精确刻画了何时只用未经扭曲的同调或上同调就足够。
+若再允许平凡特征标或二次特征标的 Tate 扭曲作为组成因子，
+我们给出一个关于 Chow 群中点的乘积之和的充分条件。
+\end{abstract}
+
+\section{引言}\label{sec:intro}
+
+对于 \(\Q\) 上椭圆曲线同调的 Tate 扭曲，
+由它们构成的每一个迭代扩张，只要在系数素数处为 de~Rham 表示且在一个有限集之外无分歧，
+就具有几何来源。我们实现的是整个 Galois 表示。
+各组成因子所用的曲线可以互不相同，而且这一构造保留了连接不相邻分次片的矩阵元。
+
+用 \(H_E=H_1(E)\) 表示椭圆曲线 \(E\) 的第一同调，
+这里曲线定义在 \(\Q\) 上。其 \(\ell\) 进实现是有理 Tate 模。Tate 直线 \(T=\one(1)\) 的权为 \(-2\)。
+把 Hodge 指标的相反数称为\emph{跳跃指标}，
+则 \(H_E(d)\) 的权为 \(-2d-1\)，
+跳跃指标为 \(d,d+1\)。
+
+设 \(\cM(\Q)\) 为有理系统构成的张量范畴，
+它由 \(\Q\) 上代数对的相对上同调在取直和、张量积、对偶、Tate 扭曲和子商的运算下生成。
+一个系统保留 Betti 实现、带滤过的 de~Rham 实现、所有素数处的 Galois 实现以及它们之间的比较映射~\cite[第~2 节]{Degree}。
+用 \(\cM(\Q)_L\) 表示这个范畴在 Tannaka 意义下的标量扩张。
+
+\begin{theorem}[迭代椭圆扩张]\label{intro:planes}
+设 \(L/\Q_\ell\) 为有限扩张，并设 \(V\) 是有限维 \(L\) 向量空间，
+配有 \(\Gamma=\Gal(\Qbar/\Q)\) 的连续作用。
+假设该表示在除有限多个素数外的所有素数处无分歧，且在 \(\ell\) 处为 de~Rham 表示。
+再假设每个单组成因子都具有 \(H_E(d)_\ell\otimes_{\Q_\ell}L\) 的形式，
+其中 \(E/\Q\) 和 \(d\in\Z\) 可依组成因子而定。
+则 \(V\) 是某个对象的 \(\ell\) 进实现，
+该对象属于 \(\cM(\Q)_L\)。
+
+更确切地说，对于 \(V\) 在 \(\cM(\Q)_L\) 中能否由有限直和的子商实现，有以下判别准则。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 可以取未经扭曲的相对同调的有限直和，当且仅当对每个组成因子都有 \(d\ge0\)。
+\item 可以取未经扭曲的相对上同调的有限直和，当且仅当对每个组成因子都有 \(d+1\le0\)。
+\end{enumerate}
+\end{theorem}
+
+在任何地方都无需假设分裂，对长度和重数也没有限制。具有复乘的曲线也包括在内。各项运算的先后顺序至关重要。这里允许在扩张标量\emph{之后}取子商。
+
+对于不可约几何表示，Fontaine 和 Mazur~\cite[猜想~1]{hFontaineMazur} 问，
+适当作 Tate 扭曲后，它能否作为子商出现于某个代数簇的上同调中？Berger~\cite[定理~0.7]{perBerger} 利用 Andr\'e、Kedlaya 和 Mebkhout 各自独立证明的局部单值定理，
+从 de~Rham 条件推出了他们在 \(\ell\) 处提出的潜在半稳定条件。
+按照 Corwin 的表述\cite[\S2.1，注~viii]{hCorwinElliptic}，
+混合情形的问题要求找到一个能实现整个表示的上同调子商。Corwin 记载了 Mazur 对这个问题和原来的不可约情形猜想所作的区分。
+
+\subsection{两个相继的扩张还留下哪些不确定性}
+
+考虑一个带滤过的 Galois 表示，其分次片是按权递减排列的三个椭圆平面 \(A,B,C\)。它们的跳跃区间为
+\[
+ \begin{array}{c@{\qquad}c@{\qquad}c}
+ A=H_{E_0}& B=H_{E_1}(1)& C=H_{E_2}(2)\\
+ {[0,1]}&[1,2]&[2,3].
+ \end{array}
+\]
+相邻两对区间各有一个公共端点。对于每一对，在曲线的乘积上取次数为一的高阶代数循环，
+再在 \(L\) 上作线性组合，就能得到实现所需一次扩张的动机映射~\cite[推论~7.2]{HigherCycles}。
+
+在 Galois 范畴中，相邻两个扩张在 \(\Ext^2(A,C)\) 中的乘积为零，
+因为它们出现在给定的滤过中。根据 Grothendieck 的混合扩张（\emph{extensions panachées}）理论~\cite[第~IX 讲，命题~9.3.8 和~(9.3.10)]{hGrothSGA7}，
+在保留两个给定认同的条件下，将这两个扩张拼接起来的各种方式的同构类构成 \(\Ext^1(A,C)\) 下的一个挠子。
+在这个例子中，外侧两个区间不相交。至少有两个相互独立的类属于 \(\Ext^1(A,C)\)（命题~\ref{coordinates:dimensions}）。
+即使忘掉这些认同，我们也能检测出差别。
+
+例如，三个平面都取同一条曲线 \(E\)。先取 \(H_E\) 与元素 \(2\) 的 Kummer 扩张的对称平方的张量积。
+相邻的两个扩张都不分裂。在外侧两个平面之间加上 \(x c+y d\)，
+其中 \(c,d\) 是两个线性无关的有理类，且 \(x,y\in L\)。
+考虑 \(\cM(\Q)\) 中能给出所得六维表示的系统，
+即使允许在 \(L\) 上取任意多个副本的直和再取子商，
+这样的系统的最小秩仍为
+\[
+                 4+2\dim_\Q\langle 1,x,y\rangle_\Q .
+\]
+因此，相同的两个相邻扩张可能要求秩为六、八或十（命题~\ref{rank:triple}）。
+
+几何构造中有两项任务。我们必须先在两个相邻扩张的基础上补全滤过，
+再使外侧两个平面之间的扩张与给定扩张相符。为了计算补全的障碍，
+取与 \(A^\vee\) 的张量积。外侧系数 \(A^\vee\otimes C\) 等于 \(H_{E_0}\otimes H_{E_2}(1)\)，
+这是一个正次扭曲。中间系数 \(A^\vee\otimes B\) 等于 \(H_{E_0}\otimes H_{E_1}\)，
+在零处有跳跃。因此我们无法直接将~\cite{Density} 中的二次消没结果用于复合映射。
+定理~\ref{change:plus} 改变了取纤维所在的范畴。
+在这个范畴中，二次消没和一次比较都只依赖于外侧系数。
+这一改变保留了每个已构造图表的实现。在定理~\ref{payoff:filtered} 中，
+我们得到了指定的带滤过 Galois 表示，并保留了各分次片的给定认同。
+我们并未断言动机提升具有唯一性。
+
+\subsection{两条椭圆曲线之间的一条直线}
+
+如果允许平凡特征标或二次特征标的 Tate 扭曲，
+那么三个分次片可以具有共同的跳跃指标（图~\ref{fig:touching}）。
+这时两个相邻的扩张空间都来自点。在调用两端分离情形的比较结果之前，
+必须先处理它们的复合。
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,
+  every node/.style={font=\small},
+  route/.style={->,line width=.95pt,draw=link}]
+\node (s) at (0,0) {\(H_E(d)\)};
+\node (t) at (4.28,0) {\(\chi(d+1)\)};
+\node (z) at (8.56,0) {\(H_{E'}(d+1)\)};
+\draw[route] (s.east) -- node[below] {\(P\)} (t.west);
+\draw[route] (t.east) -- node[below] {\(Q\)} (z.west);
+\draw[->,line width=.95pt,draw=bronze]
+  (s.north) to[out=44,in=136] node[above,black]
+  {直接扩张} (z.north);
+\node[ink] at (0,-.85) {\([d,d+1]\)};
+\node[ink] at (4.28,-.85) {\(\{d+1\}\)};
+\node[ink] at (8.56,-.85) {\([d+1,d+2]\)};
+\end{tikzpicture}
+\caption{三个跳跃区间相交于 \(d+1\)。
+由点给出的两个步骤用到扭曲 \(E^\chi,E'^\chi\)。
+把两步扩张补全后，上方箭头上的一个类仍能改变结果。}\label{fig:touching}
+\end{figure}
+
+对于特征标 \(\chi\)（见图~\ref{fig:touching}），
+用 \(E^\chi\) 表示将 \(E\) 按 \(\chi\) 扭曲所得的曲线。
+约去共同的扭曲后，一对点箭头 \(P,Q\) 给出 \(E^\chi\times E'^\chi\) 上的零维代数循环
+\[
+        [(P,Q)]-[(P,0)]-[(0,Q)]+[(0,0)] .
+\]
+对于每个单对象的类型 \(s\)，令 \(M_s\) 为其重数空间。
+用点坐标将权差为一的扩张块写成 \(\sum_a a\otimes X_a\)。
+这里 \(a:s\to t\) 跑遍由点组成的一组有理基，\(X_a:M_s\to M_t\) 给出相应的重数空间映射。
+存在一个有定向的动机提升 \(u_a:\underline s\to\underline t[1]\)（命题~\ref{points:lifts}）。
+下划线表示实现集中在零次的动机。
+
+\begin{theorem}[居中的直线]\label{intro:lines}
+在定理~\ref{intro:planes} 中再允许上面所说的直线组成因子。对于每一对权差为二的平面 \(s,z\)，假设
+\begin{equation}\label{intro:products}
+   \sum_{\Lambda}\;\sum_{a:s\to\Lambda,\ b:\Lambda\to z}
+            (u_b[1]\circ u_a)\otimes X_bX_a=0 .
+\end{equation}
+求和遍历具有中间权的居中直线。那么 \(V\) 具有与定理~\ref{intro:planes} 中相同的几何来源。
+未经扭曲的同调足以实现它，当且仅当每个跳跃指标都非负。
+未经扭曲的上同调足以实现它，当且仅当每个跳跃指标都非正。
+\end{theorem}
+
+式~\eqref{intro:products} 中的和取值于
+\[
+  \Hom_{\cD(\Q)}(\underline s,\underline z[2])
+                    \otimes_\Q\Hom_L(M_s,M_z),
+\]
+其中 \(\cD(\Q)\) 是有理几何动机范畴。
+我们先将每一项搬移到相同的两端，再把它们相加。只有在同一个无复乘的同源类重复出现，
+且有关扭曲上至少有两个线性无关的有理点方向时，才需要作检验（推论~\ref{matrix:unrestricted}）。
+即便如此，这个和也可能因交错性而消没。在一条曲线与自身的乘积上，
+通过居中直线的两个副本，分别取列向量 \((P,Q)^{\mathsf t}\) 和行向量 \((Q,P)\)。
+它们总能通过检验。我们给出的是一个充分条件，并不声称它是具有几何来源的必要条件。
+
+
+\subsection{混合椭圆动机}
+
+Fontaine~\cite[\S12.4]{hFontaineValeurs} 提出，
+将一个有理动机范畴扩张标量之后，应当得到与整个几何表示范畴的张量等价。
+他预言这两个范畴的上同调维数都为一~\cite[\S12.6]{hFontaineValeurs}。
+根据 Scholl 的建议，Kim~\cite[观察~2]{hKimAlbanese} 利用了这样一个预言，
+即扩张类都是具有几何来源的类的 \(\Q_\ell\) 线性组合。
+
+设 \(E\) 是一条没有复乘的椭圆曲线。Patashnick~\cite[\S1]{hPatashnickElliptic} 在他提出的混合椭圆动机范畴中，
+选取 \(\Sym^a H^1(E)(-m)\)（其中 \(a,m\ge0\)）作为一个有效子范畴的单对象。
+在同调情形，Corwin~\cite[定义~4.3--4.4]{hCorwinElliptic} 特别选取 \(\Sym^a H_E(d)\)，
+其中 \(d\ge0\)。由于 \(H^1(E)\simeq H_E(-1)\)，
+当 \(a=1\) 时，这两个条件恰为 \(d+1\le0\) 和 \(d\ge0\)。
+定理~\ref{intro:planes} 将这两个条件分别用于整个扩张，
+并且允许曲线变化。
+
+在代数闭域上，Goncharov\cite[定理~7.1 的证明]{hGoncharovElliptic} 对 Beilinson 与 Levin 的椭圆多对数在 \(E\) 上一个非零点处的取值给出了猜想性的动机描述。
+对于正阶情形，他列出的分次片从 \(H_E,T,H_E(1)\) 开始。Patashnick~\cite[\S1，定理~1.0.3]{hPatashnickElliptic} 在他受 Bloch 指导完成的博士论文的基础上，
+将自己的代数循环描述为 Levin 在高阶 \(K\) 理论中的类的类似物。
+作次数为 \(2\) 的扭曲后，他的例子也具有相同的三个相继分次片。
+对于 \(\Q\) 上的这三个分次片，定理~\ref{intro:lines} 在满足条件\eqref{intro:products} 的前提下实现了给定的扩张。
+
+
+
+\Needspace{13\baselineskip}
+\subsection{单个有理系统与算术张量曲线}
+
+定理~\ref{payoff:filtered} 中的几何实现使用给定表示的系数域。
+为了在延伸滤过时保留已经选定的映射，我们对两个动机范畴使用同一个代数（第~\ref{sec:change-algebra} 节）。
+我们沿用 Ayoub~\cite{chAyoub} 和 Tubach~\cite{chTubach} 的做法，
+把一个右伴随函子作用在单位对象上来构造这个代数。在处理点坐标时，
+命题~\ref{coordinates:dimensions} 在 Kummer 正合列中用到了 Tate--Shafarevich 群的有限性~\cite{TSh}。
+
+固定素数、有限多个单对象类型，以及由有限多个地方构成的集合。
+在这些地方，权滤过作为局部 Weil--Deligne 对的滤过可能不分裂。
+定理~\ref{payoff:finite} 为这一范围给出\emph{一个有理系统} \(D\)。
+扩张标量之后，无论各重数如何，每个通过点检验的图表都是 \(D\) 的有限多个副本的直和的子商。
+局部限制只施加在输入对象上。
+
+为此，我们使用算术范畴的自由生成元。每个表示都在它的重数空间上给出一个图表（定理~\ref{coordinates:graph}）。
+一条箭头链与两端相同的单个箭头，在某个对象的每个副本上都有可能以相同方式作用。
+命题~\ref{paths:recovery} 说明了在取直和与子商时，
+哪些矩阵系数能够区分这些路径。我们按路径长度递增的顺序处理。
+有理构造可能引入带有非有理坐标的较短项。由于前面的步骤已经给出了这些项，
+我们可以在扩张标量后从系数张成的空间中将它们减去。
+对于周期映射已经指定的有理系统 \(Y\)，还须检验 Galois 群在 \(Y\oplus D\) 上的像是否在 Betti 张量群的像中 Zariski 稠密（定理~\ref{payoff:simultaneous}）。
+
+在文献\cite[命题~14.1]{Density} 的带标记算术张量曲线上，
+这些图表描述对数联络。与复系数 Galois 表示之间的等价保留了每个有限地方处不带滤过的局部算子\cite[定理~83.1]{Mixed}。
+我们在定理~\ref{payoff:curve} 中辨认出这条曲线上由此得到的对象。
+
+
+\Needspace{10\baselineskip}
+\pdfbookmark[0]{目录}{toc}
+{\fontsize{10.5}{14.3}\selectfont\tableofcontents}
+\clearpage\part{提升指定的滤过}\label{part:d0}
+
+\section{全体扩张类的图表}\label{sec:coordinates}
+
+假设分次片为 \(H_{E_0},H_{E_1}(1),H_{E_2}(2)\)。
+我们要寻找这样一组坐标，使我们能独立于两个相继的扩张，
+指定外侧两个平面之间的直接矩阵元。我们先在 Galois 范畴中做到这一点，
+随后再解决用代数对实现所得图表的问题。
+
+固定 \(\ell\)，置 \(k=\overline{\Q}_\ell\)。
+对于子域 \(L\subset k\)，假定它是 \(\Q_\ell\) 的有限扩张。
+用 \(\cA_L\) 表示由下述连续有限维 \(L\) 表示组成的范畴。
+表示群为 \(\Gamma=\Gal(\Qbar/\Q)\)，
+表示在除有限多个素数外的所有素数处无分歧，并且在 \(\ell\) 处为 de~Rham 表示。
+我们还使用这个范畴到 \(k\) 的 Tannaka 标量扩张，
+并沿选定的嵌入 \(\iota:k\hookrightarrow\C\) 作到 \(\C\) 的标量扩张。
+在每个范畴中，递增权滤过 \(W\) 都是正合的，
+且分次片都是半单的\cite[命题~14.1]{Density}。
+
+我们指定的单组成因子是椭圆平面 \(H_E(a)\) 和直线 \(\chi(a)\)，
+其中 \(\chi\) 平凡或为二次特征标，且 \(a\in\Z\)。
+直线的权为 \(-2a\)，跳跃指标为 \(a\)。
+平面的权为 \(-2a-1\)，跳跃指标为 \(a,a+1\)。
+由 Faltings 的半单性定理和自同态定理~\cite[定理~3--4]{hFaltings83}，
+这些平面都是绝对单对象，而且当扭曲次数相同时，它们同构当且仅当相应曲线在 \(\Q\) 上同源。
+事实上，即使在复乘情形，定义在 \(\Q\) 上的有理自同态也忠实地作用在原点处的一维切空间上。
+对于二次扭曲，有 \(H_E\otimes\chi\simeq H_{E^\chi}\)。
+有关有理系统和动机之间的相应映射，见\cite[引理~2.1]{HigherCycles}。
+
+在选定的 Galois 范畴中，记 \(E_{\rm all}(V)=\Ext^1(\one,V)\)，
+用 \(E_f(V)\) 表示在每个有限素处都满足 Bloch--Kato 有限性条件的子空间。
+在 \(L\) 上，当 \(v\ne\ell\) 时，
+扩张类限制到惯性群后须消没，当 \(v=\ell\) 时，
+它与晶体周期环作张量积后须消没\cite[(3.7.1)--(3.7.2)]{hBlochKato}。
+对这些整体对象，等价的检验是局部 Weil--Deligne 正合列在忘掉滤过后分裂。
+我们在 \(k\) 和 \(\C\) 上也使用这一检验。
+在 \(v\) 处的留数取值于
+\[
+        R_v(V)=H_g^1(\Q_v,V)/H_f^1(\Q_v,V)
+\]
+这里的系数域为 \(L\)，对于半单系数则作相应的标量扩张。
+
+在 \(k\) 上，考虑扩张 \(X\)，即以 \(\one\) 为商、以 \(V\) 为子对象的扩张。
+选取一个 Weil 不动的提升 \(z\)，它是 \(1\) 在局部对 \(D_v(X)\) 中的提升。
+由于实际的 Weil 作用是半单的，这样的提升存在。
+在一个 Tate 标架下，留数为 \([N_v z]\)，
+所模去的是 \(D_v(V)\) 中 Weil 不动向量在单值算子下的像。
+对于元素 \(2\) 的 Kummer 扩张，取 Tate 直线的规范化标架 \(t\)，
+在 \(2\) 处有 \(N_2z=t\)。由\cite[\S14，(14.1)--(14.2)]{Density}，
+可任意指定一个有限支集的留数族。单位对象的两个扩张具有相同的留数，
+当且仅当它们的差满足有限性条件。
+
+当有更多分次片时，我们对局部 Weil 表示上的权滤过使用 Deligne 的本原分裂，
+参见 Kato~\cite[\S\S1.5.5--1.5.7]{hKatoHeights} 的描述。
+在这一分裂下，单值算子具有 \(N_v=N_0+y_v\) 的形式，
+其中 \(N_0\) 是各分次片上的单值算子。\(y_v\) 的各矩阵元使权至少降低二。
+每一个矩阵元都是某个留数类的唯一本原代表元，称为 \(v\) 处的\emph{连接元}\cite[命题~14.2]{Density}。
+对于开头例子中两个相继步骤中的任一步，在 \(k\) 上，
+连接元是 Weil--Deligne 对之间的映射
+\[
+          D_v(H_{E_i})\longrightarrow D_v(H_{E_{i+1}})
+          \qquad(i=0,1).
+\]
+这种描述涵盖 \(v=\ell\) 的情形和坏约化情形\cite[命题~2.2 和引理~4.3]{HigherCycles}。
+我们先把连接元变成分次纤维上的算子，再为其余的类选取生成元。
+
+
+\subsection{连接元的典范生成元}
+
+设 \(\omega(X)\) 为 \(\Gr^W X\) 的底向量空间。
+相应的张量群为 \(U\rtimes H\)，其中 \(H\) 是半单对象上的群，
+作用于各分次片，而 \(U\) 在伴随分次对象上的作用平凡。
+记 \(\mathfrak u=\Lie U\) 和 \(P=\mathfrak u/\overline{[\mathfrak u,\mathfrak u]}\)。
+在加权完备化的情形，Hain 与 Matsumoto\cite[定理~4.6]{hHainMatsumoto} 从以负权纯对象为系数的连续一次上同调恢复幺幂根基的阿贝尔化。
+这里我们使用上面固定的 Galois 范畴中的扩张。
+对于半单的 \(V\)，有
+\[
+ E_{\rm all}(V)=\Hom_H^{\rm cont}(P,\omega(V))
+\]
+这个等式来自扩张中根基从单位对象到 \(V\) 的作用\cite[式~(81.1)和命题~81.1 的证明]{Mixed}。
+
+同样，令 \(L_v\) 在半单对象上表示函子 \(R_v\)。在 \(k\) 上取
+\[
+ L_v=\prod_{[Y]}\bigl(R_v(Y)^\vee\otimes_k\omega(Y)\bigr),
+ \qquad L_{\rm link}=\prod_{v<\infty}L_v ,
+\]
+其中对每个单对象类型选一个 \(Y\)，所考虑的是整个 Galois 范畴 \(\cA_k\)，
+且 \(H\) 作用在 \(\omega(Y)\) 上。
+就类型 \(Y\) 而言，元素 \(\lambda\in L_v\) 的相应分量是一个线性映射 \(\lambda_Y:R_v(Y)\to\omega(Y)\)。
+留数 \(b\in R_v(Y)\) 给出 \(H\) 映射 \(\lambda\mapsto\lambda_Y(b)\)。
+由 Schur 引理，\(L_{\rm link}\) 表示 \(\bigoplus_v R_v\)，
+因为到有限维离散空间的连续线性映射只用到有限多个因子。
+因此，对扩张取留数定义了映射 \(L_{\rm link}\to P\)。
+
+Betts 和 Litt 描述了一个地方处混合 Weil--Deligne 表示的生成元~\cite[引理~2.18 和注~2.19]{hBettsLitt}。
+这里，所有地方处的连接元共同指定了整体根基中的提升。
+
+\begin{corollary}[提升连接元的生成元]\label{coordinates:operators}
+映射 \(L_{\rm link}\to P\) 具有一个典范的连续 \(H\) 等变线性提升，
+其值在 \(\mathfrak u\) 中。它在每个 \(X\) 上的作用表示 \(X\) 的各个连接元。
+它与从 \(L\) 到 \(k\) 以及从 \(k\) 到 \(\C\) 的系数扩张可交换。
+\end{corollary}
+
+\begin{proof}
+置 \(G=\Gr^W X\)。各连接元给出 \(\bigoplus_v R_v(G^\vee\otimes G)\) 的一个元素，
+因而给出一个连续 \(H\) 映射 \(\lambda\mapsto D_\lambda(X)\)，
+从 \(L_{\rm link}\) 映到 \(\End\omega(X)\)。
+与分次箭头复合以及与恒等映射作张量积，将文献\cite[命题~14.2]{Density} 中的公式传递到留数类上。
+因此 \(D_\lambda\) 关于 \(X\) 自然，
+且
+\[
+ D_\lambda(X\otimes X')=D_\lambda(X)\otimes1+1\otimes D_\lambda(X').
+\]
+于是 \(1+\epsilon D_\lambda\)（其中 \(\epsilon^2=0\)）是一个在纯对象上作用平凡的张量自同构。
+这给出 \(D_\lambda\in
+\mathfrak u\)，它连续地依赖于 \(\lambda\)，
+因为检验连续性只需考察各个有限对象族。在以负权单对象 \(Y\) 为子对象的单位对象扩张中，
+分次单值算子将单位向量映到零。因此，从单位对象到 \(Y\) 的连接元，
+就是将 \(N_v\) 作用于 \(1\) 的分裂提升后所得的类，
+恰好是留数。其他权不给出非平凡扩张。这就核对了到 \(P\) 的投影。
+
+在 \(L\) 上，使用因子 \(\Hom_\Delta(R_v(Y),\Delta)\otimes_\Delta\omega(Y)\)，
+每个单对象类型 \(Y\) 对应一个这样的因子。这里考虑的范畴为 \(\cA_L\)，
+相应的除代数为 \(\Delta=\End(Y)\)。
+在半单对象上，留数函子通过线性延拓和分裂幂等元来扩张。
+每个 \(L\) 对象上的连接元都定义在 \(L\) 上，
+见~\cite[引理~14.3]{Density}。
+对于 pro-对象，先扩张它的每个有限维商，再取逆极限。
+刚刚构造的作用在原有对象上一致，而这些对象在扩张标量后通过取子商生成整个范畴~\cite[命题~14.1]{Density}，\cite[命题~81.2]{Mixed}。
+
+在 \(\C\) 上，固定文献~\cite[式~(82.1)和命题~82.2]{Mixed} 中的局部张量认同和 Tate 标架。
+这些选择指定一个元素 \(\lambda\in L_v\)，
+办法是令每个 \(\lambda_Y\) 把留数映到它在 \(\omega(Y)\) 中的本原代表元。
+该元素的提升按 \(N_v-N_0\) 作用。
+\end{proof}
+
+
+
+\subsection{有限类的生成元}
+
+Deligne 与 Goncharov~\cite[命题~2.2--2.3 和\S2.4]{coordDG} 用带有自由 Lie 代数作用的分次向量空间描述 \(S\) 整数环上的混合 Tate 动机。
+从阿贝尔化提升齐次生成元就得到坐标。对于单条无复乘的椭圆曲线，
+在指定的地方集合之外施加有限性条件，Corwin~\cite[\S8.4]{hCorwinElliptic} 等变地提升生成元，
+并得到从一个自由 Lie 代数出发的满射。他解释了如何由 Fontaine 与 Perrin-Riou 的一个猜想推出单射性。
+
+在这里，我们已经固定了局部单值算子的提升。选取其余生成元时，我们要求它们与 \(H\) 在各分次片上的作用相容。
+
+\begin{proposition}
+\label{coordinates:free}
+在半单系数上，\(E_f\) 由一个 pro-\(H\) 模 \(P_f\) 表示。存在正合列
+\[
+ 0\longrightarrow L_{\mathrm{link}}=\prod_v L_v
+   \longrightarrow P\longrightarrow P_f\longrightarrow0 .
+\]
+任取一个连续的 \(H\) 等变截面，对应的满射为 \(\mathfrak u\to P_f\)。
+该截面的值与推论~\ref{coordinates:operators} 中的连接算子一起自由生成 \(\mathfrak u\)，
+这里要按生成元的有限维商和括号长度两个方向作完备化。
+\end{proposition}
+
+\begin{proof}
+对于每个单对象类型，将单位对象的扩张上的作用限制到 \(L_{\rm link}\)，
+就得到留数的整个直和。因此 \(L_{\rm link}\to P\) 是像为闭集的单射。
+事实上，连续对偶映射是满射，这可以通过在有限维半单 \(H\) 模上检验看出。
+余核表示 \(E_f\)。截面的存在性来自与离散局部有限 \(H\) 模之间的对偶性，
+因为这些模是半单的。到 \(\mathfrak u\) 的两个映射合在一起，
+在阿贝尔化后诱导出同构 \(P_f\oplus L_{\rm link}\simeq P\)。
+
+由\cite[命题~81.1 和~81.2]{Mixed}，
+在 \(k\) 和 \(\C\) 上，\(P\) 的每个这样的提升都自由生成 \(\mathfrak u\)。
+为了下降到 \(L\)，回顾一下，分次张量群及其约化商可从 \(L\) 扩张到 \(k\)，
+见\cite[命题~14.1]{Density}。
+对 pro-向量空间，先扩张连续对偶，再取全对偶。
+考虑括号映射的转置的核可知，这种运算保持取闭包意义下的阿贝尔化。
+对于完备化的自由 Lie 代数，将生成元的各有限维商作标量扩张后所得的商构成共尾族，
+因为 \(k\) 上任一有限族线性形式都只涉及 \(L\) 上有限多个线性形式。
+在一个有限维商上，按括号长度作的每个截断都与标量扩张可交换。
+因此，由我们的两个提升诱导的映射在 \(k\) 上成为同构，
+再对连续对偶应用忠实平坦性，即得 \(L\) 上的结论。
+\end{proof}
+
+\subsection{箭头与重数}\label{sec:coordinates-graph}
+
+对所考虑的每个单对象同构类，选取一个代表 \(s\)。这些代表称为\emph{顶点}。用 \(w_s\) 表示权。当 \(w_s>w_t\) 时，置
+\[
+ A_{st}=\Ext^1(s,t)=E_{\rm all}(s^\vee\otimes t).
+\]
+这里的等式利用了与 \(s^\vee\) 作张量积以及沿 \(s\) 的恒等元作拉回的运算。所选的生成元给出 \(A_{st}\) 与下列空间的认同
+\begin{equation}\label{coordinates:arrows}
+ E_f(s^\vee\otimes t)\ \oplus\
+ \bigoplus_v R_v(s^\vee\otimes t).
+\end{equation}
+事实上，每个留数元组都唯一地提升为一个类，使其在选定的 \(P_f\) 副本上的作用为零。从一个类中减去其留数的这一提升，就得到这个类的有限分量。
+
+我们采用 Gabriel 关于箭图表示的约定\cite[第~71--72 页]{coordGabriel}，
+每个顶点处放一个向量空间，线性映射的方向与箭头一致。
+对于 \(S\) 整数环上的混合 Tate 动机，Huber 与 Kalck~\cite[命题~7.4]{coordHuberKalck} 用箭图描述每个有限的扭曲次数区间，
+图中有 \(\dim\Ext^1(s,t)\) 个箭头从 \(s\) 指向 \(t\)。
+在这里，对式~\eqref{coordinates:arrows} 中的每个直和项选取一组基。
+称基向量 \(a:s\to t\) 为一个\emph{箭头}。
+第一个直和项中的箭头称为有限箭头，\(v\) 处直和项中的箭头称为 \(v\) 处的连接元。
+当 \(w_s\le w_t\) 时，由权滤过的严格性及纯对象的半单性，
+扩张空间为零。
+
+\begin{theorem}[扩张图表]\label{coordinates:graph}
+对于 \(K=L,k,\C\)，范畴 \(\cA_K\) 中具有这些组成因子的满子范畴，
+作为 \(K\) 线性阿贝尔范畴，等价于下述图表构成的范畴。
+对这三个域都可以使用在 \(\Q_\ell\) 上选定的同一个截面和同一组箭头基。
+\begin{enumerate}
+\item 给定总维数有限的各个空间 \(M_s\)，
+并给定线性映射 \(X_a:M_s\to M_t\)，
+对应于所有箭头 \(a:s\to t\)。只有有限多个映射可以非零。
+除此之外没有任何关系。
+\item 图表间的映射由各个 \(M_s\) 上的映射组成，这些映射与所有 \(X_a\) 可交换。路径 \(ab\) 按 \(X_bX_a\) 作用。
+\end{enumerate}
+所得表示的分次片通过将 \(\bigoplus_s s\otimes M_s\) 按权分组得到。
+对于两个分次片，从 \(s\) 到 \(t\) 的扩张块为 \(\sum_{a:s\to t} a\otimes X_a\)。
+对于任意有限素数集 \(S\)，权滤过在 \(S\) 之外作为 Weil--Deligne 对的滤过分裂，
+当且仅当 \(S\) 之外的所有连接矩阵都为零。
+\end{theorem}
+
+\begin{proof}
+取 \(M_s=\Hom(s,\Gr^W_{w_s}X)\)。
+由于顶点是绝对单的，求值映射给出分次片的认同。生成元在分次纤维上的作用中，
+从 \(s\) 到 \(t\) 的块属于
+\[
+ \Hom_H^{\rm cont}(P_f\oplus L_{\rm link},\omega(s^\vee\otimes t))
+                      \otimes\Hom(M_s,M_t).
+\]
+由命题~\ref{coordinates:free}，
+这恰好是式~\eqref{coordinates:arrows} 中的空间与矩阵空间的张量积。
+我们在表示及其相应的两分次片扩张中使用相同的块，以此固定符号。
+在生成元一侧，该映射必经由一个有限维商分解。反过来，
+这有限多个矩阵通过这样的商定义了生成元的作用。由于每个因子都使权严格下降，
+长度不小于实际出现的权的个数的乘积全都消没。因此，
+自由 Lie 代数的作用可通过指数映射给出幺幂作用，
+再结合 \(H\) 的作用即得到所求对象。与 \(H\) 可交换等价于作用在重数空间上。
+在此条件下，与根基可交换又等价于与每一块的每个系数可交换。
+
+作用在 \(L_v\) 上的各块全都消没，当且仅当局部对按权分裂，
+见\cite[命题~14.2]{Density} 和\cite[命题~82.2]{Mixed}。
+各分次片本身可能在 \(v\) 处分歧。
+
+为了作出相容的选择，先从 \(\Q_\ell\) 出发。
+固定顶点后，连续 \(H\) 等变映射以 \(\omega(s^\vee\otimes t)\) 为目标时，
+所得的每个映射空间都可作标量扩张。事实上，只要对源的每一个有限维商使用等变映射的基变换，
+再对这些商所对应的映射空间取并即可。推论~\ref{coordinates:operators} 给出基变换后局部作用的认同。
+因此可以保留原来的箭头，并允许矩阵取值于 \(K\)。
+\end{proof}
+
+我们为 \(\mathfrak u\to P_f\) 选取的截面确定了式~\eqref{coordinates:arrows} 中有限类的补空间。
+即使固定这一补空间，截面仍可以改变一个 \(H\) 等变映射，
+这个映射取值于闭的换位子子代数。在有三个分次片的情形，
+这能给一个长程矩阵元加上两个短程矩阵元的乘积 \(X_bX_a\)。
+作用在 \(L_v\) 上的算子保持不变。当权差为一时没有括号项，
+而且由本原分裂也没有连接元。这时相应的块是内在确定的。
+变换基时，如果同时对矩阵作逆基变换，则 \(\sum a\otimes X_a\) 保持不变。
+
+
+
+\subsection{有限箭头的计数}\label{sec:coordinates-dimensions}
+
+在三个平面的例子中，对于每个相继步骤，若所涉的两条曲线在 \(\Q\) 上不同源，
+就有一个有限箭头，若同源则没有。从第一个平面到最后一个平面总有两个有限箭头。
+即使三条曲线全都相同且所有局部连接元都为零，这两个箭头对应的矩阵元仍可独立指定。
+
+从 \(\one\) 到 \(T\) 也没有有限箭头。回顾等式 \(N_2 z=t\)，它针对的是元素 \(2\) 的 Kummer 扩张。在其对称平方上有
+\[
+ N_2(z^2)=2zt,\qquad N_2(zt)=t^2,\qquad N_2(t^2)=0 .
+\]
+从 \(z^2\) 到 \(t^2\) 的直接矩阵元在 \(N_2\) 中为零，
+尽管 \(N_2^2(z^2)=2t^2\)。与 \(H_E\) 作张量积会在每个分次片上加进它的单值算子。
+因此，第~\ref{sec:rank} 节中两个相继步骤的连接元分别是 \(2\,\mathrm{id}\) 和 \(\mathrm{id}\)，
+这里考察的是 \(2\) 处。
+
+\begin{proposition}[有限扩张类空间的维数]\label{coordinates:dimensions}
+设 \(s,t\) 是定理~\ref{coordinates:graph} 在 \(L\) 上的顶点，
+记 \(V=s^\vee\otimes t\) 及 \(d=w_s-w_t\)。
+当 \(d\le0\) 时有 \(E_{\rm all}(V)=0\)。
+当 \(d>0\) 时，约去共同的 Tate 扭曲后，
+有限箭头的数目如下表所示。用 \(c\) 表示复共轭，
+置 \(\eta=\chi\psi\)，并用 \([P]\) 表示命题 \(P\) 的示性函数。
+\[
+\begin{array}{@{}llcl@{}}
+\toprule
+ s & t & m & \dim_L E_f(V)\\
+\midrule
+ H_E & H_{E'}(m) & 1 & [E,E'\text{ 在 }\Q\text{ 上不同源}]\\
+ H_E & H_{E'}(m) & \ge2 & 2\\
+\addlinespace
+ \chi & H_E(m) & 0 & \rank E^\chi(\Q)\\
+ H_E & \chi(m) & 1 & \rank E^\chi(\Q)\\
+ \chi & H_E(m) & \ge1 & 1\\
+ H_E & \chi(m) & \ge2 & 1\\
+\addlinespace
+ \chi & \psi(m) & \ge1 &
+ [\eta(c)=(-1)^{m-1}]-[m=1,\ \eta=1]\\
+\bottomrule
+\end{array}
+\]
+当 \(d=1\) 时，正号的 Kummer 映射给出
+\begin{equation}\label{coordinates:kummer}
+ E^\chi(\Q)\otimes_{\Z}L \ \xrightarrow{\ \sim\ }\
+ E_f(V)=E_{\rm all}(V)
+\end{equation}
+两种定向下都是如此。在定理~\ref{coordinates:graph} 的标量扩张下，这些认同和维数保持不变。
+\end{proposition}
+
+\begin{proof}
+共同的扭曲在 \(V\) 中抵消，而它是权为 \(-d\) 的纯对象。
+非负权的消没结果\cite[定理~2.5]{Mixed} 适用于 \(V\)，
+条件是 \(d\le0\)，也适用于 \(V^\vee(1)\)，
+条件是 \(d\ge2\)。后一种情形下有 \(V^\Gamma=0\)。
+对于 Bloch--Kato 有限性条件，Greenberg--Wiles 公式\cite[定理~2.2]{hBellaicheBK}，\cite[命题~2.4]{Mixed} 此时写成
+\begin{equation}\label{coordinates:count}
+ \dim_L E_f(V)=\dim_L\big(D_{\dR}(V)/\Fil^0\big)
+                -\dim_L V^{c=1}-\dim_L\Hom_\Gamma(t,s(1)).
+\end{equation}
+在 \(V\) 中，跳跃指标是目标的跳跃指标减去源的跳跃指标。
+因此，第一项计算严格增加的指标对的个数。当出现平面时，
+第二项为秩的一半，因为对于 \(c\) 的正、负两个符号，
+平面各有一条特征直线\cite[式~(2.1)]{HigherCycles}。
+最后一项计算 \(V\) 的 Tate 商的个数，
+这种商只可能在 \(d=2\) 时出现。
+
+对于区间 \([0,1]\) 和 \([1,2]\)，
+四对指标中有三对严格增加。恰好在同源情形，须从 \(3-2\) 中再减去一。
+当 \(m\ge2\) 时，四对指标都严格增加。当恰有一个平面且 \(d\ge2\) 时，
+两对指标都严格增加，且 \(d\) 为奇数，所得结果为 \(2-1\)。
+对于两条直线，\(V=\eta(m)\) 有一个正跳跃指标，
+且 \(c\) 按 \(\eta(c)(-1)^m\) 作用。
+此时 \(V=T\) 当且仅当 \(m=1\) 且 \(\eta=1\)。
+
+当 \(d=1\) 时，置 \(A=E^\chi\)。
+通过二次扭曲，将 \(H_A\) 与 \(V=\chi^\vee\otimes H_E\) 或 \(H_E^\vee\otimes\chi(1)\) 认同，
+在第二种定向下使用映射 \(y\mapsto e_E(-,y)\)，
+见\cite[式~(2.2) 和~(2.3)]{HigherCycles}。
+对于 \(V_\ell A\)，在每个有限素处，包括在坏约化的素处，
+局部几何条件与有限性条件都一致\cite[例~3.11]{hBlochKato}。
+自然的 Kummer 正合列\cite[命题~2.7]{Selmer} 为
+\[
+ 0\longrightarrow A(\Q)\otimes_{\Z}\Q_\ell
+ \longrightarrow H^1_f(\Q,V_\ell A)
+ \longrightarrow V_\ell\Sha(A/\Q)\longrightarrow0 .
+\]
+由于 \(\Sha(A/\Q)\) 有限~\cite[定理~1.1]{TSh}，
+最后一项消没。取一族相容的 \(\ell^n\) 等分点 \(P_n\)，
+它们所等分的点为 \(P\)，则第一个映射由 \(g\mapsto(gP_n-P_n)_n\) 表示。
+同源映射 \(u:A\to A'\) 将这个上闭链映到与 \(uP\) 对应的上闭链，
+因为可以使用等分点 \(uP_n\)。当平面为源时，
+我们把该上闭链代入 Weil 配对的第二个变元。
+
+以 \(\Q_\ell\) 为基域，选定 \(L\) 的一组基，
+就能看出连续上链以及两种局部检验的核都与标量扩张相容。
+这就证明了式~\eqref{coordinates:kummer} 在 \(L\) 上成立。
+对于 \(k\) 和 \(\C\)，将式~\eqref{coordinates:arrows} 中的箭头空间作标量扩张即可。
+\end{proof}
+
+
+
+
+
+\section{由点给出的两个步骤及其乘积}\label{sec:points}
+
+取两个权相差一的单组成因子。其中一个是直线，另一个是椭圆平面。约去共同的扭曲后，两类扩张具有如下形式
+\[
+         \one\longrightarrow H_E,\qquad
+         H_E\longrightarrow T.
+\]
+这两个空间都由式~\eqref{coordinates:kummer} 中的点给出。
+现在我们选取动机箭头，使其纤维按指明的 Kummer 符号实现这些扩张。
+当我们把经过不同直线的复合映射相加时，这一选择至关重要。
+
+\subsection{定向}
+
+在 \(M(E)\) 上，令 \(\pi_E=(1-M([-1]_E))/2\)，
+并置 \(M_1(E)=\operatorname{im}\pi_E\)。
+于是 \(B=\underline H_E=M_1(E)[-1]\) 在零次的实现为 \(H_E\)。
+对于有理点 \(P\)，记
+\begin{equation}\label{points:column}
+  p_E(P)=\pi_E([0]-[P]):\one\longrightarrow B[1].
+\end{equation}
+这里的符号来自采用扩张的连接箭头。在相对同调中，路径将从 \(0\) 走向 \(P\)。
+
+使用有序的动机 Weil 配对\cite[(2.3)]{HigherCycles}。
+与 \(B^\vee(1)\) 的认同把 \(y\) 映到 \(e_E(-,y)\)。
+定义
+\begin{equation}\label{points:row}
+ r_E(P): B\xrightarrow{1\otimes p_E(P)}B\otimes B[1]
+            \simeq (B\otimes B)[1]\xrightarrow{e_E[1]}T[1].
+\end{equation}
+对于移位对象的张量积，把悬挂因子放在左侧，并保持它们按原有因子的顺序排列。
+
+\begin{proposition}[提升点箭头]\label{points:lifts}
+映射 \(p_E(P)\) 的纤维实现正号的 Kummer 扩张，
+其中商对象为 \(\one\)，子对象为 \(H_E\)。
+映射 \(r_E(P)\) 的纤维实现上述扩张先与 \(H_E\) 作张量积、再沿 \(e_E\) 作推出所得的像。
+这些都是有理的同时扩张。经过扭曲之后，它们的像在定理~\ref{coordinates:graph} 中的各系数域上张成所有权差为一的扩张空间。
+
+对于 \(Q\in E'(\Q)\)，借助 \(e_E\) 作右伴随变换，再利用 \(E\times E'\) 的对偶性，得到对应关系
+\begin{equation}\label{points:product}
+ p_{E'}(Q)(1)[1]\circ r_E(P)
+ \quad\longleftrightarrow\quad
+ (\pi_E\otimes\pi_{E'})_*
+          \bigl(([P]-[0])\boxtimes([Q]-[0])\bigr)
+\end{equation}
+右端位于 \(\CH_0(E\times E')_\Q\) 的双奇部分。
+\end{proposition}
+
+\begin{proof}
+当 \(P\ne0\) 时，令 \(f=[0]-[P]\colon\one\to M(E)\)。
+相对动机 \(M(E,\{0,P\})\) 为映射 \(M(\{0,P\})\to M(E)\) 的余纤维~\cite[(3.2)]{Degree}。
+该映射在由两端点之差张成的直线上的限制为 \(f\)。
+因此，\(\fib f\) 映到移位后的相对动机，
+而且通过对 \(E\) 作投影还映到 \(\fib p_E(P)\)。
+在零次实现上，这两个映射都给出相应扩张的认同。事实上，
+它们在 \(H_1(E)\) 上都诱导恒等映射，而相对同调中的商直线由选定的端点之差生成。
+
+为了核对符号，注意差映射 \(f\) 的锥的微分为 \((y,x)\mapsto(dy+fx,-dx)\)。
+将锥移位 \([-1]\) 后，取第一坐标对应的嵌入与第二坐标对应的投影。
+这两个映射给出一个末箭头为 \(f\) 的三角。将锥三角向后旋转两次，
+会给这两个映射都加上负号，对中间项取负即可消去这两个负号。
+位于 \(x=1\) 上方的闭链满足 \(\partial y=[P]-[0]\)。
+因此，它由从 \(0\) 到 \(P\) 的一条路径表示，
+其中闭路以正号嵌入。这就是 Deligne 给出的 \(1\) 动机 \([\Z\to E]\)（\(1\mapsto P\)）的实现\cite[(10.1.3.1)]{hDeligneHodgeIII}。
+在他的有限层实现~\cite[(10.1.5)]{hDeligneHodgeIII} 中，\(1\) 模 \(\ell^j\) 的一个提升由点 \(P_j\) 给出，
+该点满足 \(\ell^jP_j=P\)。从零点出发沿 \([\ell^j]\) 提升路径，
+就得到这样一族相容的端点。在 \(\ell\) 处，
+上闭链为 \(g\mapsto(gP_j-P_j)_j\)，
+与文献\cite[式~(12.1)]{Heights} 一致。
+当 \(P=0\) 时，箭头为零，扩张分裂。
+
+由\cite[(3.7)]{Degree}，纤维给出同时系统中的扩张。
+这个零次除子在 Chow 群中关于 \(P\) 可加，
+这是由 \(\operatorname{Pic}^0 E\) 上的群律得到的。
+作张量积再求值就得到式~\eqref{points:row}，
+其扩张上闭链为 \(g\mapsto e_E(-,\kappa_P(g))\)，
+取值于 \(\Hom(H_E,T)\)，其中 \(\kappa_P\) 表示列上闭链。
+如果先将列沿 \(y\mapsto e_E(-,y)\) 作推出，
+再取其 Tate 对偶，则由双重对偶，商与 \(H_E\) 认同。
+对偶行给出求值类的\emph{相反数}，这是取逆转置的结果\cite[式~(40.4)]{Heights}。
+这一区别确定了对于指定的箭头应当使用哪一个提升。
+
+对于零阶椭圆多对数，Levin\cite[命题~3.2 的证明]{pointsLevin} 将奇投影子限制到 \(P\)，
+在有理 Chow 群中得到 \(\tfrac12([P]-[-P])=[P]-[0]\)。
+我们的连接箭头是它的相反数。因此，这里的有序映射正是文献\cite[命题~38.1]{HigherCycles} 中的映射。
+该文献给出式~\eqref{points:product}，
+其中两个负号相消。
+\end{proof}
+
+\subsection{同一平面的不同呈示}
+
+对于二次或平凡的直线 \(\chi\)，置 \(J=\chi(a)\)。经过 \(J(1)\) 的一入一出两个步骤可以写成
+\[
+        H_E\otimes J,\qquad J(1),\qquad H_{E'}(1)\otimes J.
+\]
+事实上，权决定了平面的扭曲次数，而二次特征标可以吸收到曲线中\cite[(2.2)]{HigherCycles}。
+因此我们可以使用式~\eqref{points:product}，
+只需先约去 \(J\)。在这种描述中，另一条居中直线可能给出另一对曲线。
+
+为每个顶点固定一个动机模型，并固定其实现的一个认同。
+由\cite[引理~2.1]{HigherCycles}，
+在吸收特征标之后，实现所得平面之间的每个同构，都能唯一地提升为按指定系数作出的同源映射的线性组合。
+由 Artin 与 Tate 对偶性，对直线也有同样的结论。
+唯一性保证提升保持复合。搬移一个步骤时，在源端使用认同的逆，
+在目标端使用认同本身。例如，同源映射 \(f:E\to E_1\) 将 \(P\) 的列送到 \(fP\) 的列，
+并将 \(P\) 的行送到有理点群中 \(fP/\deg f\) 的行。
+事实上，这是因为对行要前复合 \(f^{-1}\)。
+线丛 \(\mathcal O([0_{E_1}])\) 的拉回的次数为 \(\deg f\)，
+故其极化为 \(\deg f\) 倍于线丛 \(\mathcal O([0_E])\) 的极化。
+当 \(f=[n]\) 且 \(n\ne0\) 时，
+列对应的点变为 \(nP\)，行对应的点变为 \(P/n\)。
+
+在公共的居中直线上，两次搬移相消。因此，经过不同直线的各个复合映射，
+都可以先在固定的两个外侧模型之间的同一个映射空间中相加，
+然后再将这个空间与任一呈示所对应的投影后的 Chow 群认同。
+
+
+
+\section{对居中直线求和}\label{sec:matrix}
+
+如定理~\ref{intro:lines}，固定有限多个平面与直线的类型。
+使用有理模型，并取系数域 \(K\) 如定理~\ref{coordinates:graph}。
+对点步骤 \(s\to t\) 中的两个顶点，用 \(A(s,t)\) 表示第~\ref{sec:points} 节中的点箭头的有理向量空间。
+将它扩张标量后即为这一对顶点的箭头空间。除非指明使用子空间，
+我们都取全部的点。对于权差为二的平面 \(s,z\)，
+置
+\begin{align}
+ P(s,z)&=\bigoplus_\Lambda A(s,\Lambda)\otimes_\Q A(\Lambda,z),\\
+ c_{s,z}: P(s,z)&\longrightarrow
+                \Hom_{\cD(\Q)}(\underline s,\underline z[2]),
+      & a\otimes b&\longmapsto u_b[1]u_a ,\\
+ Z(s,z)&=\ker c_{s,z}.
+\end{align}
+这里各条直线 \(\Lambda\) 具有居中的权。
+在两端更换模型，会通过同构搬移映射 \(c_{s,z}\)。
+在居中直线处更换模型所引起的变化在复合时相消。我们对这些有理向量空间和映射作标量扩张，
+需要时记为 \(A_K,P_K,Z_K\)。
+
+用这些记号，式~\eqref{intro:products} 的含义是
+\begin{equation}\label{matrix:kernel}
+ \sum_{\Lambda,a,b}(a\otimes b)\otimes X_b X_a
+           \ \in\ Z_K(s,z)\otimes_K\Hom_K(M_s,M_z).
+\end{equation}
+两个点扩张块中的每一个都是内在确定的，因为其两端的权之间不存在整数权。
+在任一箭头空间上作基变换时，相应的系数矩阵按逆变换改变。
+因此，式~\eqref{matrix:kernel} 不依赖扩张图表中所作的选择。
+特别地，它在所有居中副本原有的相对位置上对它们一起作检验。
+如果分别用两个块的秩作检验，就会丢失这一信息。
+
+\subsection{外平方}
+
+下面的观察常常能省去在 Chow 群中计算的步骤。
+对于带有共同扭曲的 \(s=H_E\otimes J,\ z=H_{E'}(1)\otimes J\)，
+取 \(\Lambda=J(1)\)。两个有理点空间都在 \(\Q\) 上取。
+换一个居中的特征标，可能会使两条曲线同时发生同一个二次扭曲。
+
+\begin{proposition}
+\label{matrix:wedge}
+映射 \(c_{s,z}\) 中经过 \(\Lambda\) 的那一项在下述情形中为零，
+即 \(E,E'\) 在 \(\Q\) 上不同源，
+或它们具有复乘。如果两条曲线在 \(\Q\) 上同源，
+则用一个有理同源映射认同它们的点空间。这时该项经由下列空间分解
+\[
+                  \bigwedge\nolimits^2_\Q E(\Q)_\Q,
+       \qquad E(\Q)_\Q=E(\Q)\otimes_\Z\Q .
+\]
+特别地，如果 \(E(\Q)\) 的秩至多为一，则这一项消没。
+\end{proposition}
+
+\begin{proof}
+由式~\eqref{points:product}，
+这个映射把一对点送到它们相应的零次差的乘积。第一个断言可由~\cite[定理~1.3]{HigherCycles} 得到。
+对于第二个断言，沿有理同源映射向曲线自身的平方所作的推前在这些乘积上为单射，
+而在平方上的乘积具有交错性~\cite[第~38 节]{HigherCycles}。
+\end{proof}
+
+\begin{corollary}[何时自动通过检验]\label{matrix:unrestricted}
+在定理~\ref{intro:lines} 中，对所有扩张矩阵都不加限制。
+对于每个组成因子三元组 \(H_E(d),\chi(d+1),H_{E'}(d+1)\)，
+若其中 \(E,E'\) 在 \(\Q\) 上同源且不具有复乘，
+就假设 \(\rank E^\chi(\Q)\le1\)。
+那么该定理的各项结论都成立。
+\end{corollary}
+
+\begin{proof}
+约去共同的扭曲后，两条曲线为 \(E^\chi,E'^\chi\)。
+两条曲线在 \(\Q\) 上是否同源，不因同时按 \(\chi\) 扭曲而改变。
+对每个直和项应用命题~\ref{matrix:wedge} 即可。
+\end{proof}
+
+对于秩为一的同源椭圆曲线，Gazaki 和 Love\cite[命题~4.7]{pGazakiLove} 证明，
+由有理点对应的乘积 \(([P]-[0])\boxtimes([Q]-[0])\) 生成的子群是有限的。
+取有理系数后它就消没。原点给出了所需的有理 Weierstrass 点。
+
+\begin{corollary}[选定的点]\label{matrix:selected}
+考虑约去公共直线扭曲后出现的各条曲线。对其中每一个有理同源类，
+在一条代表曲线上选取点空间的一个子空间，要求它的外平方在该曲线的平方所对应的投影后的 Chow 群中映为零。
+将它搬移到同一类中的其他曲线上。如果经过每条居中直线的两个点扩张块都取值于选定的空间，
+那么式\eqref{intro:products} 成立。
+每个类总可以容许一个方向。
+\end{corollary}
+
+\begin{proof}
+对于不同的类，使用命题~\ref{matrix:wedge} 的第一个断言。
+对于同一个类，由选取方式，每一个乘积都消没。在 \(\Q\) 上同源的两条曲线之间的有理同态空间维数为一，
+见文献~\cite{HigherCycles} 的引理~2.1。
+因此，将同源映射乘以非零标量不会改变选定的子空间。
+\end{proof}
+
+也可以对每次检验分别作出不同选择。例如，将每一对属于同一同源类的曲线的乘积认同为一条曲线的平方后，
+只要以 \(X_b X_a\) 为系数的相应外积之和对每条居中直线分别消没，
+就足够了。这里不要求从外平方到 Chow 群的映射是单射。
+原来的条件甚至允许将各项搬移到 \(c_{s,z}\) 的公共目标空间之后，
+在不同直线之间相消。
+
+\begin{example}[同一直线的两个副本]\label{matrix:copies}
+对两个外侧平面各用一个副本，认同两条曲线，并取 \(P,Q\in E(\Q)_\Q\)。经过同一直线的两个副本时，取入射列与出射行分别为
+\[
+             \begin{pmatrix}P\\Q\end{pmatrix},
+                  \qquad \begin{pmatrix}Q & P\end{pmatrix}.
+\]
+路径系数为 \(P\otimes Q+Q\otimes P\)，
+故其在外平方中的像为零。即使两个点线性无关，这种做法也适用。
+如果它们线性无关，那么在只有一个输入和一个输出的情况下，
+要产生这个特定的系数，就必须有\emph{两个}直线副本。
+事实上，这个张量定义了从入射点空间的对偶到出射点空间的秩二映射，
+而单个副本给出的映射的秩至多为一。我们无需断言这两个有序乘积中的任何一个单独在 Chow 群中非零。
+\end{example}
+
+在第~\ref{sec:payoff-finite} 节，
+我们将恢复这个两步张量本身，尽管它在 Chow 群中的像为零。
+在式~\eqref{matrix:kernel} 中，
+矩阵的每个标量元都是一个 \(K\) 线性组合，参与组合的有理张量属于 \(Z(s,z)\)。
+这正是保留核的原因。
+
+
+
+\section{应当在何处取扩张类的纤维}\label{sec:change}
+
+在第~\ref{sec:matrix} 节中，外侧两个跳跃区间仍然相接，Chow 条件使复合映射在原来的动机范畴中为零。现在考虑两端分离的情形。
+
+设 \(M_1(E)\) 为椭圆曲线动机的一个直和项，
+这里椭圆曲线定义在 \(\Q\) 上，且取逆映射在该直和项上按 \(-1\) 作用。
+于是 \(\underline H_E=M_1(E)[-1]\) 在零次的实现为 \(H_E\)，
+见\cite[引理~2.1]{HigherCycles}。
+考虑两个相继的箭头
+\[
+ \underline H_{E_0}\longrightarrow
+ \underline H_{E_1}(1)[1]\longrightarrow
+ \underline H_{E_2}(2)[2].
+\]
+要把这两个扩张结合起来，就必须给出从复合映射到零映射的同伦。
+取与 \(\underline H_{E_0}^\vee\simeq\underline H_{E_0}(-1)\) 的张量积，
+并在第一个箭头之前复合余求值映射。这时得到的复合映射与原复合映射互为伴随，
+即
+\[
+ \one\longrightarrow
+ (\underline H_{E_0}\otimes\underline H_{E_1})[1]\longrightarrow
+ (\underline H_{E_0}\otimes\underline H_{E_2})(1)[2].
+\]
+远端的系数是一个正次扭曲。中间系数实现为权为 \(-2\) 且在零处有跳跃的系统。
+
+\subsection{比较两端之间的映射}
+
+固定数域 \(F\) 及其到 \(\C\) 中的一个嵌入。
+在经典系统的有理范畴 \(\cM=\cM(F)\) 中，
+令 \(\cM_e\) 由相对同调 \(H_i(X,Y)\) 的有限直和的子商组成，
+其中 \(X\) 在 \(F\) 上分离且为有限型，
+而 \(Y\) 是 \(X\) 的闭子概形。置 \(T=\one(1)\) 和 \(\cM_+=T\otimes\cM_e\)。
+若还允许顶层的商平凡，就得到满子范畴
+\[
+   \cM_h=\{V\mid W_{-1}V\in\cM_+,\quad
+                    V/W_{-1}V\simeq\one^{\oplus r}
+                    \text{ 对某个 }r\ge0\text{ 成立}\}.
+\]
+正次扭曲的权至多为 \(-2\)，且跳跃指标严格为正\cite[命题~15.2]{Density}。因此，就连 \(\cM_h\) 也不包含上面的中间系统。
+
+由\cite[推论~16.7]{Density}，\(\cM_h\subset\cM_e\) 是阿贝尔范畴，
+且对取子商和张量积封闭。对于 \(V\in\cM_h\)，
+有
+\begin{equation}\label{change:restricted}
+ \Ext^1_{\cM_h}(\one,V)=\Ext^1_{\cM}(\one,V),\qquad
+ \Ext^2_{\cM_h}(\one,V)=0 .
+\end{equation}
+对任意特征零的系数域 \(\Omega\)，这些断言也都成立。
+在 Tannaka 标量扩张 \(\cM_\Omega\) 中，
+给这三个子范畴中的任意一个加上下标 \(\Omega\)，
+表示还允许取其对象扩张标量后的一切子商。
+
+我们怎样才能用式\eqref{change:restricted} 处理途经 \(\cM_h\) 以外的对象的复合映射？
+对于限制后的实现，我们将用一个代数表示从单位对象出发的映射，
+然后把这个代数用作\emph{所有}几何动机的系数。
+较大范畴中的对偶性会把计算化归到两端之间的内部 Hom 上。
+
+用 \(\cD=\cD(F)\) 表示有理几何动机的稳定 \(\infty\) 范畴。
+将 Tubach 的取值于 Nori 动机复形的实现\cite[定理~1.1]{chTubach} 与这些复形的同时实现复合，
+后者见\cite[命题~3.1]{Degree}。
+这给出一个正合对称幺半函子
+\[
+ R:\cD\longrightarrow D^b(\cM),\qquad h^i=H^i R .
+\]
+再与 Betti 纤维函子复合，就得到取值于有理完美复形的函子 \(B\)。仍用 \(T\) 表示 Tate 动机，置
+\begin{equation}\label{change:domains}
+ \cD_e=\langle M(U)\mid U/F\text{ 光滑}\rangle_{\rm thick},
+ \qquad \cD_+=T\otimes\cD_e,\qquad
+ \cD_h=\langle\one,\cD_+\rangle_{\rm thick}.
+\end{equation}
+取厚闭包允许作移位、取锥及取直和项。利用光滑代数簇的乘积以及 \(M(\mathbf P^1)=\one\oplus T[2]\) 可知，\(\cD_e\) 对张量积封闭且包含 \(T\)。
+因此，\(\cD_+\) 是 \(\cD_e\) 中的张量理想，
+且 \(\cD_h\) 对张量积封闭。
+
+\begin{theorem}[系数变换]\label{change:plus}
+存在一个由正合对称幺半函子给出的分解
+\[
+ \cD\xrightarrow{\;\Phi\;}\cD^*
+       \xrightarrow{\;R^*\;}D^b(\cM)
+ \qquad (R^*\Phi\simeq R),
+\]
+其中 \(\cD^*\) 是刚性的、稳定的且幂等完备的。
+对于 \(s=e,+,h\)，置 \(\cD^*_s=\langle\Phi\cD_s\rangle_{\rm thick}\)。
+在 \(\cD^*_s\) 上，所有 \(h^i=H^i R^*\) 都取值于 \(\cM_s\)。
+
+假设 \(X,Z\in\cD^*\) 的实现都集中在零次，分别记为 \(hX,hZ\)，并且 \(X^\vee\otimes Z\in\cD_h^*\)。那么
+\begin{equation}\label{change:maps}
+ \Hom_{\cD^*}(X,Z[1])\ \xrightarrow{\ \sim\ }\
+       \Ext^1_{\cM}(hX,hZ),\qquad
+ \Hom_{\cD^*}(X,Z[2])=0 .
+\end{equation}
+这个同构通过对纤维三角取 \(h^0\) 得到，其中 \(hZ\) 为子对象。
+
+对于任意特征零的系数域 \(\Omega\)，在相应的系数域上取厚闭包，
+上述结论仍成立。当 \(\Q_\ell\hookrightarrow\Omega\) 且 \(X^\vee\otimes Z\in(\cD_+^*)_\Omega\) 时，
+一次群还同构地映到如下扩张群，即将 \(F\) 上的几何 Galois 范畴扩张系数至 \(\Omega\) 后，
+其中所有扩张构成的群，包括具有非零局部留数的扩张。
+\end{theorem}
+
+对开头的图表而言，两端之间的内部 Hom 已经属于 \(\cD_+\)，
+这在施行 \(\Phi\) 之前就成立。因此，复合映射在 \(\cD^*\) 中消没。
+它在 \(\cD\) 中是否也消没，以及新的纤维是否有 Nori 提升，
+这两个问题我们都留待解决。第~\ref{sec:completion} 节将用这一定理补全更长的滤过。
+
+\subsection{限制导出实现}
+
+我们的目标是得到交换图
+\begin{equation}\label{change:tower}
+\begin{array}{ccccc}
+ \cD_h &\xrightarrow{\Phi_h}&\cD_h^*&\xrightarrow{R_h^*}&D^b(\cM_h)\\
+ \big\downarrow &&\big\downarrow &&\big\downarrow\\
+ \cD &\xrightarrow{\Phi}&\cD^*&\xrightarrow{R^*}&D^b(\cM).
+\end{array}
+\end{equation}
+在 \(\cD^*\) 中，对偶性把映射 \(X\to Z[i]\) 转化为从 \(\one\) 到 \((X^\vee\otimes Z)[i]\) 的映射。
+由假设，后一对对象都属于 \(\cD_h^*\)。
+中间嵌入的全忠实性将使我们能在其中计算这两个对象之间的映射。
+我们将证明，\(R_h^*\) 在以 \(\one\) 为源的映射集上诱导双射。
+这样就可以使用式\eqref{change:restricted}，
+无需假定右侧的竖直箭头全忠实。
+
+首先必须构造沿上行的复合，即一个实现 \(R_h\)，
+使其再与右侧竖直箭头复合能恢复 \(R|_{\cD_h}\)。
+即便知道它的上同调对象属于 \(\cM_h\)，仍无法确定这些对象之间的哪些高次扩张表示该复形。
+我们将把 Betti 上同调上的余作用提升为 Betti 复形上的余作用。
+
+上行未必具有对偶性。例如，\(T\) 属于 \(\cM_h\)，
+但 \(T^\vee\) 的权为 \(2\)，因而不属于它。
+对于余作用，有双代数就足够了。令 \(\mathscr B\) 为 \(\cM\) 的 Betti Tannaka 群的坐标 Hopf 代数，
+并将余乘法反向，从而交换因子便会把通常的右余作用变成左余作用。
+令 \(\mathscr B_h\) 为 \(\mathscr B\) 中由 \(\cM_h\) 的所有对象的矩阵系数张成的空间。
+
+\begin{lemma}
+\label{change:coeff}
+包含映射 \(\mathscr B_h\subset\mathscr B\) 是交换双代数之间的包含映射。
+在 \(\Omega\) 上，有限维左余模沿这一包含映射的余限制可认同为 \(\cM_{h,\Omega}\subset\cM_\Omega\)。
+\end{lemma}
+
+\begin{proof}
+使用 Deligne--Milne 对偶性\cite[定理~2.11 和注~2.18]{hDeligneMilne} 和 Tannaka 标量扩张。
+每个对象的系数都张成一个子余代数。单位对象和张量积给出代数结构。
+由\cite[引理~30.2]{Density}，
+系数属于 \(\mathscr B_h\otimes_\Q\Omega\) 恰好就是定义 \(\cM_{h,\Omega}\) 时的子商条件。
+\end{proof}
+
+
+\subsection{作为余模的系统复形}
+
+为了把引理~\ref{change:coeff} 推广到复形，
+我们允许余作用恒等式在相干同伦的意义下成立。关键在于，
+在这一框架内，普通系统之间的映射计算出它们的 Yoneda 扩张。
+余自由预解式可能是无限维的，但是对每一个高次扩张类，
+都可以在某个有限维的扩大对象中使它消没。
+
+设 \(C\) 为一个集中在零次的交换双代数，其基域 \(L\) 的特征为零。
+以 \(\mathcal V_C\) 表示它的有限维左余模构成的阿贝尔范畴。
+在复形的导出 \(\infty\) 范畴 \(\mathrm D(L)\) 中，
+相干左余模所成的范畴为
+\[
+       \mathcal T_C=
+       \big(\operatorname{LMod}_C(\mathrm D(L)^{\rm op})\big)^{\rm op}.
+\]
+这里 \(C\) 的余乘法就是它在相反范畴中的乘法。
+用 \(\mathcal R_C\subset\mathcal T_C\) 表示底复形完美的对象构成的满子范畴，
+也就是说，这些对象在 \(L\) 上的总上同调是有限维的。
+
+\begin{proposition}[余模的导出比较]\label{change:comodules}
+逐项取余作用诱导稳定 \(\infty\) 范畴的正合对称幺半等价
+\[
+              D^b(\mathcal V_C)\ \xrightarrow{\ \sim\ }\ \mathcal R_C,
+\]
+它与沿双代数映射的余限制以及域扩张相容。对于 \(X,Y\in\mathcal R_C\) 及任意域扩张 \(L'/L\)，自然映射
+\[
+    L'\otimes_L \operatorname{RHom}_{\mathcal R_C}(X,Y)
+       \longrightarrow
+       \operatorname{RHom}_{\mathcal R_{C_{L'}}}(X_{L'},Y_{L'})
+\]
+是等价。
+\end{proposition}
+
+\begin{proof}
+由张量积的正合性以及 Lurie 关于模的结果的对偶形式\cite[推论~4.2.3.3 和~4.2.3.5]{chHA}，
+忘掉余作用的函子能检测等价，并可用于计算余极限和有限极限。
+因此，\(\mathcal T_C\) 稳定且幂等完备。
+由于对有限极限、有限余极限及缩回项都封闭，\(\mathcal R_C\) 也具有这两个性质。
+
+为了得到 \(X\otimes Y\) 上的余作用，
+先把两个余作用作张量积，交换 \(C\otimes X\otimes C\otimes Y\) 中间的两个因子，
+再把两个 \(C\) 因子相乘。为了说明相干性，让余代数也随之变化。
+由\cite[命题~3.2.4.3 和例~3.2.4.4]{chHA} 的对偶形式，
+对于描述模的双色 operad，余代数及其余模组成的对具有逐点定义的对称张量积。
+余限制是沿余代数映射的余笛卡儿搬移。外张量积保持余笛卡儿箭头，
+因为这样的箭头恰好是在底层的余模复形上诱导等价的箭头\cite[推论~4.2.3.2]{chHA}。
+因此，给定有限带基点集合的映射，对于每个位于非基点上方的纤维，
+先将这些二元组作张量积，再沿乘法搬移到 \(C\)。
+对空纤维则使用其单位。这些操作可以相干地复合，因为 \(C\) 是余代数范畴中的交换代数。
+它们保持完美性。先逐项取余作用再过渡到 \(\mathrm D(L)\)，
+保持这些操作、余限制和域扩张。这一过程使拟同构可逆且保持锥，
+这两点可以在底复形上检验。
+
+\emph{普通余模。}允许维数任意，固定一个普通余模 \(U\)。
+置 \(T^n(V)=\Hom_{\mathcal T_C}(U,V[n])\)。
+集中在零次的向量空间之间的映射空间是离散的，故在零次的余作用与映射就是通常意义下的余作用与映射。
+特别地，有 \(T^n(V)=0\)，其中 \(n<0\) 且 \(V\) 为普通余模。
+短正合列给出 \(T^n\) 的长正合列。由与\cite[推论~4.2.4.8]{chHA} 对偶的余自由伴随关系，\(T^n(C\otimes P)\)（其中 \(P\) 为向量空间）在零次为 \(\Hom_L(U,P)\)，
+在其他次数均消没。
+
+从 \(V_0=V\) 开始，构造
+\[
+  0\longrightarrow V_i\xrightarrow{\rho_i} C\otimes V_i
+      \xrightarrow{q_i} V_{i+1}\longrightarrow0,
+\]
+其中在向量空间的层面，余单位使余作用 \(\rho_i\) 分裂。通过维数移位，\(T^n(V)\) 可计算为下列复形的第 \(n\) 次上同调
+\begin{equation}\label{change:cofree}
+   \Hom_L(U,V_0)\longrightarrow\Hom_L(U,V_1)
+        \longrightarrow\Hom_L(U,V_2)\longrightarrow\cdots,
+   \qquad d_i f=q_i(1\otimes f)\rho_U .
+\end{equation}
+当 \(U\) 有限维时，这一计算与对 \(V\) 取滤过并以及对所有输入作域扩张可交换。
+事实上，这两种运算都是正合的，而且在向量空间上有 \(\Hom_L(U,-)=U^\vee\otimes_L-\)。
+
+现在取有限维的 \(U,V\)。每个普通余模都是有限维子余模的并\cite[命题~2.3]{hDeligneMilne}。
+事实上，把一个向量的余作用写成 \(\sum c_i\otimes v_i\)，
+其中各 \(c_i\) 线性无关，则由余结合律和余单位可知，
+这些 \(v_i\) 张成一个包含该向量的有限维子余模。
+对于 \(T^n(V)\) 中的每个类，若 \(n>0\)，
+它在 \(C\otimes V\) 中消没。因此由式~\eqref{change:cofree} 可知，
+它在某个包含 \(\rho_0(V)\) 的有限维子余模中就已经消没。
+
+Beilinson、Bernstein 和 Deligne\cite[命题~3.1.16]{dgmBBD} 利用这种逐个消去上同调类的性质，
+检验从心的有界导出范畴出发的实现函子是否为等价。我们给出相应形式的 Grothendieck 消去论证\cite[命题~2.2.1]{chTohoku}。
+比较映射 \(\Ext^n_{\mathcal V_C}(U,V)\to T^n(V)\) 与边界映射相容，
+且在零次为双射。为证满射性，如上用 \(V\hookrightarrow W\) 使一个类消没，
+再用归纳法提升它在 \(T^{n-1}(W/V)\) 中的原像。
+为证单射性，取一个映到零的 Yoneda 类，将 \(V\) 嵌入表示此类的一个扩张中与之相邻的项 \(W\)，
+使该类消没。把这个类写成系数为 \(W/V\) 的某个类的边界。
+后一个类的像来自 \(T^{n-1}(W)\)，故由归纳假设，
+该类本身来自 \(\Ext^{n-1}_{\mathcal V_C}(U,W)\)，
+从而它的边界为零。
+
+\emph{有界复形。}普通对象及其移位上的全忠实性可推广到有限次迭代取锥所得的对象。
+反过来，给定相干余模 \(X\)，用 \(\tau_{\le i}\) 截断它的底复形。
+与集中在零次的向量空间作张量积的运算与这一截断可交换，
+且由截断的泛性质可知，这种交换与复合相容。因此，可以对整个相干图表中的余模变元作截断，
+其中也包括到 \(X\) 的映射。对于 \(X\in\mathcal R_C\)，
+所得的塔是有限的，其相继余纤维是移位后的普通余模 \(H^i(X)[-i]\)。
+这就证明了本质满性。由式~\eqref{change:cofree}，
+域的比较对普通对象的每个上同调群都成立。因此，利用正合性和同样的有限塔可知，
+它对所有完美对象的映射复形都成立。
+\end{proof}
+
+
+
+\subsection{借助仿射滤过提升零次上同调}\label{sec:change-skeleton}
+
+我们要把每个零次 Betti 上同调类提升到一个没有负次 Betti 上同调的动机上。
+仿射滤过将给出一个能同时提升所有这些类的映射。在 \(\cD_h\) 中，
+该滤过还必须使我们能够提升把单位对象的副本黏到一个正次扭曲动机上的映射。
+
+\begin{lemma}
+\label{change:skeleton}
+设 \(X\in\cD_s\)，其中 \(s=e,+,h\)。
+那么 \(h^iX\in\cM_s\) 对每个 \(i\) 都成立。
+存在映射 \(Y\to X\)，属于 \(\cD_s\)，
+使得
+\[
+           H^{<0}B(Y)=0,\qquad h^0Y\twoheadrightarrow h^0X .
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{仿射呈示。}用 \(L(U)\) 表示 Voevodsky 的取值于 \(U\) 的有限对应所成的有理层，
+对于奇异的 \(U\) 也有定义\cite[\S4.1]{realVoevTri}。
+我们用同一字母表示由这些层构成的复形及其在动机范畴中的像。
+
+每个 \(X\in\cD_e\) 都是一个有界复形 \(C\) 的缩回项，
+其中 \(C^i=L(U_i)\)，且各 \(U_i\) 都是光滑仿射概形。Voevodsky 的呈示与消去定理\cite[定义~2.1.1 和定理~3.2.6，4.3.1]{realVoevTri} 给出了各 \(U_i\) 都光滑时的这一结论。
+为了得到仿射的各项，将复形限制到光滑仿射概形上的带转移预层范畴。
+在这里，用由可表对象的直和构成的上有界复形给出它的预解式，
+因为可表对象是投射生成元。由 Yoneda 引理，
+微分和增广映射都能延拓到所有光滑概形上。增广映射在光滑仿射概形上是拟同构，
+故在作 Nisnevich 层化后也是拟同构。
+
+每个可表对象都映到下一次的某个有限子直和中。因此，
+沿微分一直追踪到最高次，就可以将任意有限多个直和项放入一个有限子复形中。
+层化和动机局部化保持这些子复形的滤过余极限。由紧性，
+从 \(X\) 到该余极限的映射经由其中某个子复形分解。
+将收缩映射限制到这个子复形，再在每一次取不交并，就得到 \(C\)。
+
+\emph{滤过。}选取闭约化子集 \(S_jU_i\)，
+维数至多为 \(j\)。令它们递增，起始值为 \(\varnothing\)（当 \(j<0\) 时），
+终值为 \(U_i\)（当 \(j\ge\dim U_i\) 时），
+且相继两项之差光滑。要求相对同调集中在第 \(j\) 次，
+这一要求针对每一对 \((S_jU_i,S_{j-1}U_i)\)。
+还可以要求 \(S_jU_i\) 包含事先指定的有限多个维数至多为 \(j\) 的闭子集。
+事实上，按照维数递减的次序应用 Beilinson--Nori 基本引理\cite[第~471--472 页]{realNori}，
+做法如\cite[引理~15.1 的证明]{Density}，
+每次截取时都把为较小指标指定的所有子集一并包含进来。
+
+Harrer~\cite[引理~4.5.5]{realHarrer} 为有限对应组成的无环图表构造了相容的滤过。
+我们按照 \(i\) 递增的顺序进行。在 \(S_jU_i\) 上方，
+微分的支集在该子集上有限。因此它在 \(U_{i+1}\) 上的投影的闭包维数至多为 \(j\)。
+要求 \(S_jU_{i+1}\) 包含这个闭包。
+
+置 \((F^b C)^i=L(S_{i-b}U_i)\)。
+由于微分保持支集指标的上界 \(i-b=(i+1)-(b+1)\)，
+它把 \(F^b\) 映入 \(F^{b+1}\)。
+因此各分次复形的微分为零，且在动机范畴中有
+\begin{equation}\label{change:affine-grades}
+       \Gr_F^b C \simeq
+       \bigoplus_i M(S_{i-b}U_i,S_{i-b-1}U_i)[-i].
+\end{equation}
+事实上，对于这里由闭嵌入给出的每一对，\(L(D)\to L(Z)\) 在截面上都是单射。
+它的余纤维是有效的，且满足真切除性质~\cite[命题~4.1.3 和推论~4.1.4]{realVoevTri}。
+同调型的对动机 \(M(Z,D)\) 也满足同样的切除性质，
+这可在取对偶之前由局部化和真基变换得到\cite[式~(3.2)]{Degree}。
+保持 \(Z-D\) 不变，如\cite[引理~15.1 的证明]{Density} 那样作奇点消解，
+得到一个边界具有严格正规交叉的光滑环境簇。对依次取并应用真切除，
+两种构造都通过边界各分支的交来计算这个边界。它们在所得的光滑图表上一致\cite[\S3]{Degree}。
+
+第 \(i\) 个直和项实现为相对同调，且仅集中在第 \(i-(i-b)=b\) 次\cite[命题~3.1]{Degree}。
+滤过是有限的，所以 \(F^b C\) 的实现集中在次数 \(\ge b\)，
+而 \(C/F^b C\) 的实现集中在次数 \(<b\)。
+长正合列给出
+\[
+           h^b(\Gr_F^b C)\ \hookleftarrow
+           h^b(F^b C)\ \twoheadrightarrow\ h^b C .
+\]
+因此 \(h^b C\) 及其直和项 \(h^b X\) 都是相对同调系统的直和的子商，
+故属于 \(\cM_e\)。当 \(b=0\) 时取 \(F^0 C\to C\to X\)。
+由于 \(T\) 的实现集中在零次，作一次 Tate 扭曲便证明了 \(s=+\) 时的断言。
+
+\emph{单位对象直和项。}由高阶 Chow 群公式\cite[式~(3.3)]{Degree}，
+有 \(\Hom_{\cD}(P,\one[n])=0\)，
+其中 \(P\in\cD_+\)，且 \(n\) 任意。
+事实上，对于 \(M(U)(1)\)，若 \(U\) 光滑，
+则相应的余维数为负。对于点上的余维数零情形，有 \(\Hom(\one,\one[n])=\Q\)，
+条件是 \(n=0\)，其他次数则为零。因此，移位后的单位对象的有限直和构成一个厚子范畴，
+而且每个 \(X\in\cD_h\) 都位于一个三角中
+\begin{equation}\label{change:unit-triangle}
+           P\longrightarrow X\longrightarrow W
+                    \xrightarrow{\delta} P[1]
+\end{equation}
+其中 \(P\in\cD_+\)，而 \(W\) 是上述有限直和。
+事实上，将这些三角映到其中间项的函子是全忠实的。给定 \(X\to X'\)，
+映射 \(P\to X'\) 可提升到 \(P'\)，
+且选择所成的空间可缩，因为从 \(P\) 到 \(W'\) 的映射谱消没。
+取余纤维就补全了三角之间的映射。移位、余纤维和缩回项都是逐项取的，
+故其像是厚的并包含生成元。
+
+由于 \(h^iW\) 的权为零，而 \(h^{i+1}P\) 的权至多为 \(-2\)，
+见\cite[命题~15.2(iii)]{Density}，
+所有连接映射都消没。因此 \(h^iX\in\cM_h\)。
+令 \(W_0\subset W\) 为未经移位的单位对象的直和。
+为了提升 \(h^0X\)，我们将提升 \(\delta|_{W_0}\) 本身。
+
+把 \(P(-1)\) 表示成某个仿射复形 \(C\) 的缩回项。
+对每个分量 \(\one\to P[1]\)（即 \(\delta|_{W_0}\) 的分量），
+我们得到一个到 \(C\otimes M(\mathbf G_m)\) 的映射，
+所用的是直和项 \(T[1]\)，它来自分解 \(M(\mathbf G_m)=\one\oplus T[1]\)。
+
+Suslin 与 Voevodsky~\cite[第~82--83 页]{hSuslinVoevodskySing} 通过在代数单形上求值来构造预层的奇异复形。
+对于带转移的 Nisnevich 层的有界复形 \(D^\bullet\)，
+逐项施行这一构造，并将 \(D^i(\Delta_F^n)\) 放在总次数 \(i-n\)。
+总复形的零次上同调计算出从单位对象到相应有效动机的映射。
+事实上，奇异构造在每个层上计算出动机局部化，因而通过相继取锥，
+在有界复形上也能进行这一计算，而且在域上取 Nisnevich 截面是正合的\cite[命题~3.1.9，3.2.3 和定理~3.2.6]{realVoevTri}。
+
+因此，表示每个映射的上闭链的各分量属于 \(L(U_i\times\mathbf G_m)(\Delta_F^i)\)，
+其中 \(i\ge0\)。它们的支集在 \(i\) 单形上有限，
+故其在 \(U_i\) 上的投影的闭包维数至多为 \(i\)。
+让 \(S_iU_i\) 包含所有这些闭包。由截面上的单射性，
+在以 \(L(S_iU_i\times\mathbf G_m)\) 为各项的复形中，
+这些上闭链仍然是闭的。逐项施行外积\cite[命题~4.1.7]{realVoevTri} 可将该复形的动机与 \(F^0 C\otimes M(\mathbf G_m)\) 认同。
+通过嵌入环境乘积，即知这与限制后的微分相容。投影到环面的约化直和项就得到 \(\delta':W_0\to P'[1]\)，
+其中 \(P'=(F^0 C)(1)\)。再与映射 \(P'\to C(1)\to P\) 移位后所得的映射复合，
+就恢复了 \(\delta|_{W_0}\)。
+
+取 \(Y=\fib(\delta')\)，视为 \(\cD_h\) 中的对象，
+并将它的三角映到式~\eqref{change:unit-triangle} 中的三角。\(P'\) 和 \(W_0\) 的实现都集中在非负次，
+因此 \(Y\) 也如此。在零次，由关于权的论证可知，
+两个三角给出短正合列。左端的 \(h^0P'\to h^0P\) 由构造可知是满射，
+而右端的 \(h^0W_0\to h^0W\) 是同构。
+因此 \(h^0Y\to h^0X\) 是满射。
+\end{proof}
+
+例如，取 \(P=M(\mathbf G_m)(1)=T\oplus T^{\otimes2}[1]\)。
+由点给出的两个映射之差 \([(1,1)]-[(1,2)]\) 以 \(M(\mathbf G_m^2)\) 为目标，
+它落在直和项 \(P[1]\) 中，该直和项通过在 \(1\) 处对第二个因子作约化得到。
+它在每个 \(h^i\) 上都诱导零映射，然而向第二个因子投影却得到 \([1]-[2]\)。
+在它的纤维中，从 \(1\) 到 \(2\) 的路径提升了 \(1\)，
+给出正号的 Kummer 扩张。这个扩张不分裂，因为 \(\log 2\notin 2\pi i\Q\)，
+参见\cite[\S5]{Degree} 中的周期计算。
+在第一个因子中取 \(S_0\mathbf G_m=\{1\}\) 就保留了这两个点。
+这给出 \(P'=T\)，其实现集中在零次，并且使黏附映射经由 \(P'[1]\) 提升。
+
+
+
+\subsection{从分次余作用到张量函子}\label{sec:change-lift}
+
+我们需要提升 \(\mathscr B_h\) 在 \(\cD_h\) 的 Betti 上同调上的余作用，
+并在余限制到 \(\mathscr B\) 后，将这个提升与 \(\cD_h\) 上给定的实现认同。
+在这两个步骤中，引理~\ref{change:skeleton} 都使我们可以在没有负次 Betti 上同调的对象的零次上同调类上检验自然运算。
+下面说明为什么这样的检验甚至能确定张量函子的各项相干性数据。
+
+\begin{lemma}
+\label{change:lift}
+设 \(\mathcal S\) 为一个小的有理稳定对称幺半 \(\infty\) 范畴，
+其中张量积对每个变元都正合。设 \(B:\mathcal S\to\mathrm D(\Q)\) 是正合对称幺半函子，
+其值均为完美复形。假设每个 \(x\in H^0 B(X)\) 都可以沿某个 \(Y\to X\) 提升，
+且 \(H^{<0}B(Y)=0\)。设 \(C\) 是集中在零次的交换 \(\Q\) 双代数。
+赋予 \(H^*B\) 自然的分次左 \(C\) 余作用，
+要求它们与移位、单位对象以及 K\"unneth 同构相容。
+
+那么 \(B\) 可提升为一个正合对称幺半函子，取值于范畴 \(\mathcal R_C\)，
+后者由底复形完美的相干左 \(C\) 余模组成。把与 \(B\) 作为对称幺半函子的认同也作为提升的一部分时，
+所有诱导给定分次余作用的这类提升所构成的空间可缩。
+\end{lemma}
+
+\begin{proof}
+\emph{自然运算。}单个复形之间的映射空间可以具有高阶同伦。
+例如，取 \(K=\Q\oplus\Q[1]\)，
+便有 \(\pi_1\operatorname{Map}(K,K)=\Q\)。
+我们将计算函子之间的映射空间。
+
+记 \(\Omega^\infty K=\operatorname{Map}_{\mathrm D(\Q)}(\Q,K)\)，
+于是 \(\pi_i\Omega^\infty K=H^{-i}K\)，
+其中 \(i\ge0\)。令 \(I\) 由二元组 \((X,x)\) 构成，
+其中 \(x\in\Omega^\infty B(X)\)。
+一个箭头还包含一条从源点的像到目标点的路径。令 \(J\subset I\) 为满足 \(H^{<0}B(X)=0\) 的对象构成的满子范畴。
+
+每个二元组都能接收一个来自 \(J\) 的箭头，只需提升它的点所在的同伦类，
+再在该分支中选取一条路径。此外，\(I\) 有有限极限，
+因为 \(\Omega^\infty B\) 保持有限极限。
+对任意 \(z\in I\)，先在 \(I_{/z}\) 中取 \(J_{/z}\) 内一个有限图表的极限，
+再从 \(J\) 中的一个二元组出发作到该极限的映射。
+即使对空图表，这也给出了一个锥。因此，\(J_{/z}\) 是余滤过的且弱可缩。
+对相应的相反范畴应用 Joyal 给出的推广\cite[定理~4.1.3.1]{chHTT}，
+即 Quillen 定理~A\cite[\S1]{chartQuillen} 的推广。
+这样，计算 \(I\) 上的极限就可以归结为限制到 \(J\) 上计算。
+
+置 \(B_r(X_1,\ldots,X_r)=\bigotimes_i B(X_i)\)，
+约定 \(B_0=\Q\)。对于每个变元上都正合的函子 \(G:\mathcal S^r\to\mathrm D(\Q)\)，
+在所选各点的张量积上求值，就得到自然变换空间的下列认同
+\begin{equation}\label{change:operations}
+ \operatorname{Map}(B_r,G)
+ \ \simeq\
+ \lim_{((X_i,x_i))\in J^r}\Omega^\infty G(X_1,\ldots,X_r).
+\end{equation}
+
+当 \(r=1\) 时，对于从稳定范畴到谱范畴的正合函子，
+与 \(\Omega^\infty\) 复合的运算是全忠实的\cite[推论~1.4.2.23]{chHA}。
+这也适用于 \(\mathrm D(\Q)\)，因为它可以与有理谱构成的满子范畴认同。
+事实上，Lurie 将它与 \(H\Q\) 模范畴认同\cite[定理~7.1.2.13]{chHA}。Serre 证明了群 \(\pi_{n+i}(S^n)\) 的有限性，
+其中 \(n\) 为奇数且 \(i>0\)，见\cite[第~V 章，命题~3]{chSerre}。在稳定范围内应用这一结果，
+即可将有理化的球谱与 \(H\Q\) 认同。因此，
+与 \(H\Q\) 作约化积（smash product）是幂等运算，
+由此得到满性。由 Yoneda 稠密性\cite[引理~5.1.5.3]{chHTT}，
+函子 \(\Omega^\infty B\) 是以 \(I^{\rm op}\) 为指标的各函子 \(\operatorname{Map}_{\mathcal S}(X,-)\) 的余极限，
+其结构映射由 \(x\) 给出。作到 \(\Omega^\infty G\) 的映射就得到所需的极限，
+先在 \(I\) 上计算，再限制到 \(J\)。
+
+将这一计算用于 \(G\) 的所有移位，就可以把自然变换复形与 \(\lim_J G(X)\) 认同。
+对于多个变元，在最后一个变元上取这个复形。它在其他变元上都是正合的，
+因为极限与有限极限可交换。利用张量积与 Hom 的伴随关系，
+反复进行这一计算就得到式~\eqref{change:operations}。
+当 \(r=0\) 时，该公式就是 \(\Omega^\infty\) 的定义。
+
+当 \(G=W\otimes B_r\) 且 \(W\) 是集中在零次的向量空间时，
+极限中的每个空间都是离散的，其点构成 \(W\otimes\bigotimes_i H^0 B(X_i)\)。
+极限本身也是离散的，一个运算由它在这些张量上的值确定。
+当 \(r=1\) 时，任意自然线性映射 \(H^0B\to W\otimes H^0B\) 都给出 \(J\) 上的相容族。
+它的提升处处都取指定的值，因为每个二元组都能接收来自 \(J\) 的箭头。
+对输入作移位即可恢复所有次数的情形。当源为 \(V\otimes B_r\) 时，
+对于每个元数，离散性与相等性检验仍然成立，只需将集中在零次的向量空间 \(V\) 写成若干个 \(\Q\) 的直和。
+
+\emph{余作用及其与张量积的相容性。}通过柯里化，
+到相干余模的提升就是函子范畴中的一个余作用，其中余代数为常值函子，
+运算逐点施行。在描述 \(B_r\) 上余作用的各图表中，
+含有余模的项恰含一个这样的因子，因而属于由 \(V\otimes B_r\) 这类对象组成的满子范畴。
+其余各项是通过张量积作用的普通向量空间。这两个范畴的映射空间都是离散的。
+因此，只要给出余作用映射以及余单位和余结合恒等式，
+就确定了一个余作用，相干性数据的选择空间可缩。对 \(r=1\) 和 \(W=C\) 提升给定映射。
+两条恒等式均由相等性检验得到。提升后的函子是正合的，
+因为忘掉余作用即可计算有限极限和有限余极限，见命题~\ref{change:comodules} 的证明。
+
+对称幺半范畴可以由有限带基点集合范畴上的图表描述，
+而对称幺半函子可以由这些图表之间的自然变换描述\cite[例~2.4.2.4，注~2.4.2.6]{chHA}。记 \(\langle m\rangle=\{*,1,\ldots,m\}\)。
+该图表将 \(\langle m\rangle\) 映到原范畴的 \(m\) 重积范畴。
+对于 \(\alpha:\langle m\rangle\to\langle n\rangle\)，
+令 \(B_\alpha\) 先对各个输入施行 \(B\)，
+再对 \(1,\ldots,n\) 中每一点上方的纤维分别取张量积。
+例如，若 \(m=3,\ n=2\) 且 \(\alpha(1)=\alpha(2)=1,\ \alpha(3)=*\)，
+则输出为 \(B_2(X_1,X_2)\) 和 \(\Q\)。
+
+由 Glasman\cite[命题~2.3]{chGlasman} 以及 Gepner、Haugseng 和 Nikolaus\cite[命题~5.1]{chGHN} 的端（end）公式，\(B\) 的对称幺半提升空间可表示为一个极限。
+指标 \(\alpha\) 跑遍有限带基点集合范畴的扭箭头范畴，
+取极限的各项为下列映射在 \(B_\alpha\) 处的纤维
+\[
+ \operatorname{Fun}(\mathcal S^m,\mathcal R_C^n)^{\simeq}
+ \longrightarrow
+ \operatorname{Fun}(\mathcal S^m,\mathrm D(\Q)^n)^{\simeq}.
+\]
+这里 \({}^{\simeq}\) 表示取最大子群胚。事实上，取纤维与取极限可交换。每个纤维中指定的等价都把余作用搬移到 \(B_\alpha\) 本身上。
+
+每个输出都是在其上方的那些输入上施行 \(B_r\) 得到的。
+未用到的变元不会改变自然运算空间，因为 \(\mathcal S\) 有零对象，
+因而它的分类空间可缩。所以极限中的每个余作用空间都是离散的。
+利用 \(C\) 中的乘法将提升后的各个输入作张量积，
+对保基点映射的空纤维则使用单位。根据假设，在前复合和后复合下，
+这些选择在分次上同调上一致，故由式~\eqref{change:operations}，
+它们本身就一致。这样便得到极限中的一个点。反过来，
+根据到单个输入的投影，各个恒等映射处的提升都由单输入情形的提升确定。
+再通过后复合，就确定了每个保基点映射处的提升。这就证明了所断言的可缩性。
+\end{proof}
+
+
+
+\subsection{两个范畴共用一个代数}\label{sec:change-algebra}
+
+现在证明定理~\ref{change:plus}。
+应用引理~\ref{change:lift}，所取的定义域为 \(\cD_h\)，
+双代数为 \(\mathscr B_h\)，这里用到引理~\ref{change:skeleton}。
+由命题~\ref{change:comodules}，
+得到 \(R_h:\cD_h\to D^b(\cM_h)\)。
+在同一定义域上对 \(\mathscr B\) 应用唯一性断言。\(R_h\) 的余限制与原来的 \(R|_{\cD_h}\) 都位于 \(B\) 上方，
+且在上同调上诱导相同的余作用，所以二者作为对称幺半函子一致。
+
+现在，式\eqref{change:tower} 中沿两行的复合都已得到。剩下的任务是构造中间的范畴并比较其中的映射。
+
+Ayoub 对 Betti 实现的分解\cite[构造~1.6.5]{chAyoub} 和 Tubach 对 Nori 实现的分解\cite[记号~6.11]{chTubach}，
+都把右伴随函子作用于单位对象来构造一个代数。为了计算\emph{从}单位对象出发的映射，
+我们先取相反范畴。对 \(s=h\) 的情形或不带下标的情形，
+置
+\[
+ \mathcal I_s=\Ind(\cD_s^{\rm op}),\qquad
+ \mathcal J_s=\Ind(D^b(\cM_s)^{\rm op}),\qquad
+ L_s=\Ind(R_s^{\rm op}):\mathcal I_s\to\mathcal J_s .
+\]
+这些范畴都是可呈示的稳定范畴。张量积在各个变元上分别通过滤过余极限延拓，
+范畴之间的函子亦然。由正合性，它们在各个变元上保持所有余极限。
+因此 \(L_s\) 是对称幺半函子且有右伴随函子\cite[命题~1.1.3.6，4.8.1.10]{chHA}，\cite[命题~5.3.5.10 和推论~5.5.2.9]{chHTT}。
+在上行构造交换代数和余单位
+\[
+          A=L_h^R\one\in\mathcal I_h,\qquad
+          \epsilon_h:L_h A\longrightarrow\one .
+\]
+函子 \(L_h^R\) 上的松对称幺半乘法与余单位的张量积互为伴随\cite[推论~7.3.2.7]{chHA}，
+故 \(\epsilon_h\) 是代数映射。在下行使用这同一个代数和同一个映射的像。
+
+以 \(c\) 表示紧对象，置
+\begin{equation}\label{change:modules}
+ \cD^*_s=
+ \big(\operatorname{Mod}_A(\mathcal I_s)^c\big)^{\rm op},
+ \qquad
+ (\Phi_s X)^{\rm op}=A\otimes X^{\rm op}.
+\end{equation}
+作为 \(R_s^*\) 的相反函子，取
+\[
+          N\longmapsto \one\otimes_{L_s A} L_s N
+\]
+其中用到 \(\epsilon_s\)。对于模的相对张量积，
+这些构造都是正合且对称幺半的\cite[推论~4.2.3.5，4.2.3.7 和定理~4.5.2.1，4.5.3.1]{chHA}。
+它们也与从一行过渡到另一行的运算可交换，因为这些函子保持相对张量积的 bar 构造。
+
+在自由模上，代数因子上的余单位给出
+\[
+ \one\otimes_{L_s A}
+       \big(L_s A\otimes (R_s X)^{\rm op}\big)
+         \xrightarrow{\ \sim\ } (R_s X)^{\rm op}.
+\]
+逆映射插入 \(L_s A\) 的单位元。原有的箭头 \(u:X\to Y\) 在自由模上给出 \(1\otimes(R_s u)^{\rm op}\)，
+这里已施行 \(L_s\)，故在上述认同下得到 \((R_s u)^{\rm op}\)。
+上述张量单位律在整个图表中都是自然的。取相反范畴后，
+得到 \(R_s^*\Phi_s\simeq R_s\)，
+该等价适用于原来的带滤过对象、它们的连接映射以及分次片的所有指定认同。
+
+由 \(X^{\rm op}\) 生成的自由模都是紧的，
+因为遗忘函子保持滤过余极限。由伴随关系，它们能检测零对象，
+因而它们的厚闭包包含所有紧对象。事实上，由紧性，厚闭包的 Ind-完备化全忠实地嵌入模范畴\cite[命题~5.3.5.11]{chHTT}。
+该嵌入保持余极限，其伴随关系的余单位的余纤维与所有生成元右正交，
+因而为零。于是，每个紧对象都是某个滤过余极限中某一项的缩回项。
+因此，自由模上的公式在紧对象上给出了式\eqref{change:tower} 中的张量积和函子。
+在下行，由 \(\cD\) 的刚性，自由生成元都可对偶，
+而可对偶对象构成厚子范畴。这就证明了 \(\cD^*\) 的刚性。
+
+由 Ind-范畴中的映射公式，包含函子 \(\mathcal I_h\to\mathcal I\) 全忠实。
+因此，根据自由模的伴随关系，上行自由模之间的映射在下行中保持不变。
+利用厚闭包可知，式\eqref{change:tower} 中间的竖直箭头全忠实，
+像为 \(\langle\Phi\cD_h\rangle_{\rm thick}\)。
+
+用 \(\operatorname{map}\) 表示映射谱。对于 \(Y\in\cD_h\)，得到
+\begin{align}
+ \operatorname{map}_{\cD_h^*}(\one,\Phi_hY)
+ &\simeq
+ \operatorname{map}_{\operatorname{Mod}_A(\mathcal I_h)}
+                 (A\otimes Y^{\rm op},A)\notag\\
+ &\simeq\operatorname{map}_{\mathcal I_h}(Y^{\rm op},L_h^R\one)
+ \simeq\operatorname{map}_{D^b(\cM_h)}(\one,R_hY).
+ \label{change:adjunction}
+\end{align}
+最后一个等价先施行 \(L_h\)，再施行 \(\epsilon_h\)，
+故整个复合由 \(R_h^*\) 诱导。利用厚闭包，
+对每个 \(P\in\cD_h^*\)，该等价将从 \(\one\) 到 \(P\) 的映射（在 \(\cD^*\) 中）与从 \(\one\) 到 \(R_h^*P\) 的映射（在 \(D^b(\cM_h)\) 中）认同。
+
+\subsection{新的直和项与纤维三角}
+
+在对上同调次数施加任何条件之前，我们先推广式\eqref{change:adjunction}。
+新域上的一个投影子可以从原先具有多个非零上同调次数的复形中分离出单独一个次数。
+
+对每个左列或中列的范畴 \(\mathcal E\)（见式\eqref{change:tower}），取
+\[
+ \mathcal E_\Omega=
+ \operatorname{Mod}_{\Omega\otimes_\Q\one}
+                       (\Ind\mathcal E)^c .
+\]
+由引理~\ref{change:skeleton} 中对点的计算以及式\eqref{change:adjunction}，
+单位对象的有限直和之间的映射空间是由有理矩阵组成的离散空间。
+这些直和给出有限维有理向量空间范畴的一个张量副本，
+其 Ind-延拓给出标量代数 \(\Omega\otimes_\Q\one\)。
+同样的紧性论证表明，自由对象的厚闭包是整个范畴。对于这些自由对象之间的映射，
+伴随关系和紧性表明，标量扩张使分次映射群与 \(\Omega\) 作张量积。
+因此，中间的包含函子仍全忠实，由 \(\Phi_s\cD_s\) 生成的自由对象通过取厚闭包生成中列的范畴，
+且不加限制的那个范畴仍是刚性的。
+
+在右列取 \(D^b(\cM_{s,\Omega})\)。
+将实现函子与系统上的标量扩张复合，再通过滤过余极限延拓。
+标量代数的像通过其 \(\Omega\) 作用得到一个到目标范畴单位对象的增广。
+与式\eqref{change:modules} 中一样，
+先将函子用于模，再沿此增广扩张标量。这样，自由生成元被送到其扩张后的实现，
+自然等价 \(R_s^*\Phi_s\simeq R_s\) 则被送到 \(\Omega\) 上图表的自然等价。
+由命题~\ref{change:comodules}，
+这些实现之间的分次映射也通过与 \(\Omega\) 作张量积而扩张。
+这就证明了式\eqref{change:adjunction} 对 \(\Omega\) 上的自由生成元成立，
+因而在整个 \((\cD_h^*)_\Omega\) 中都成立。
+
+在任一系数域上，略去表示标量的下标，则 \(\cD_h^*\) 上的所有上同调都属于 \(\cM_h\)，
+见式\eqref{change:tower}。在 \(\Phi\cD_+\) 上，
+由引理~\ref{change:skeleton}，
+上同调的权都严格为负。由权滤过的正合性和上同调长正合列，
+这个权的上界可以传递到厚闭包。在 \(\cM_h\) 中，
+该上界迫使顶层的平凡商为零，故上同调属于 \(\cM_+\)。
+由于 \(\cD_+^*=\Phi(T)\otimes\cD_e^*\)，
+解扭曲便得到关于 \(\cD_e^*\) 的断言。
+
+最后，\(P=X^\vee\otimes Z\) 在零次实现为 \(hX^\vee\otimes hZ\)。
+系统间的正合包含函子能检测上同调的消没，故 \(R_h^*P\) 也集中在零次。
+由 \(\cD^*\) 中的对偶性和式\eqref{change:adjunction}，
+得到
+\[
+ \Hom_{\cD^*}(X,Z[i])
+   \simeq \Ext^i_{\cM_h}(\one,hX^\vee\otimes hZ),
+       \qquad i=1,2 .
+\]
+由式\eqref{change:restricted}，
+二次群消没，一次群与不加限制时单位对象的扩张群一致。
+先与 \(hX\) 作张量积，再沿求值映射作推出，
+便可将其与 \(\Ext^1_{\cM}(hX,hZ)\) 认同。
+逆运算是先与 \(hX^\vee\) 作张量积，再沿余求值映射作拉回。
+由于实现函子保持这些映射，这个同构正是 \(R^*\) 诱导的同构。
+因此，\(Z\to\fib(u)\to X\xrightarrow{u}Z[1]\) 给出
+\[
+       0\longrightarrow hZ\longrightarrow h^0\fib(u)
+         \longrightarrow hX\longrightarrow0 .
+\]
+对于 \(P\in\cD_+^*\)，与所有几何 Galois 扩张的比较由\cite[推论~16.6]{Density} 得到。
+定理~\ref{change:plus} 得证。\qed
+
+
+
+
+
+\section{补全带滤过对象}\label{sec:completion}
+
+回到三个椭圆动机 \(F_i=\underline H_{E_i}(i)\)，
+其中 \(i=0,1,2\)，基域为 \(\Q\)。
+它们的跳跃区间为 \([0,1],[1,2],[2,3]\)。
+对于每个公共端点，文献\cite[推论~7.2]{HigherCycles} 在 \(\cD\) 中给出一次映射，
+这些映射的纤维实现了所有有理扩张。它们的类张成 \(\Q_\ell\) 上的几何扩张空间。
+这些映射在源端使用配对 \(y\mapsto e_{E_i}(-,y)\)，
+见\cite[式~(2.3)]{HigherCycles}。
+固定这样得到的两个有理映射 \(a:F_0\to F_1[1]\) 和 \(b:F_1\to F_2[1]\)。
+仍用相同字母表示它们在 \(\Phi\) 下的像，
+并置 \(h=h^0\)。
+
+保持 \(P=\fib(b)\) 不变。我们要构造 \(a\) 沿着 \(P[1]\to F_1[1]\) 的提升。
+障碍 \(b[1]a\) 在 \(\cD^*\) 中消没，
+这由式~\eqref{change:maps} 得到，
+因为 \(F_0^\vee\otimes F_2=\underline H_{E_0}\otimes\underline H_{E_2}(1)\)。
+记包含映射为 \(\iota:F_2\to P\)。
+一旦有了一个提升 \(\widetilde a:F_0\to P[1]\)，
+任意 \(c:F_0\to F_2[1]\) 都给出另一个提升
+\[
+                   \widetilde a+\iota[1]c .
+\]
+两者都投影到 \(a\)。即使 \(a=b=0\)，
+可能的整体对象中也包括 \(F_1\oplus\fib(c)\)。
+我们将选择 \(c\)，使得新的纤维实现给定的扩张，
+其中商为 \(hF_0\)，子对象为 \(hP\)，
+同时保留两个相邻扩张及其认同。同一运算也能拼接两个更长的区间。
+
+\subsection{具有公共子商的两个区间}
+
+先在一个带有增强结构的稳定范畴 \(\cB\) 中工作。
+用 \(\Hom_{\cB}\) 表示同伦意义下的映射。
+给定一列对象 \(F_0,\ldots,F_n\)，
+区间 \([i,j]\) 上的滤过是如下图表
+\[
+  0=P_{j+1,j}\longrightarrow P_{jj}\longrightarrow
+       P_{j-1,j}\longrightarrow\cdots\longrightarrow P_{ij}
+\]
+并配有认同 \(P_{uj}/P_{u+1,j}\simeq F_u\)。
+斜线表示余纤维。区间的长度为 \(j-i\)，有 \(j-i+1\) 个分次片。
+它在 \([a,b]\subseteq[i,j]\) 上的限制由各项 \(P_{ub}=P_{uj}/P_{b+1,j}\) 构成，
+其中 \(a\le u\le b\)。特别地，\(P_{ii}=F_i\)。
+这些就是 Waldhausen 的 \(S\) 构造中的子商图表\cite[\S1.3，第~328--329 页]{traceWaldhausen}，
+在这里从顶层的商开始向下编号。由 Lurie 的等价~\cite[引理~1.2.2.4]{chHA}，
+在增强范畴中，滤过确定了由其子商组成的相干图表。各次相继的限制由推出的复合律而一致。
+它将 \((B/A)/(C/A)\) 与 \(B/C\) 认同，
+这里给定了 \(A\to C\to B\)。
+
+\begin{definition}
+\label{completion:domain}
+一个\emph{部分图表}在一族区间上指定滤过，该族包含所有单点区间且对取子区间封闭。
+它还包括将各个限制与相应子区间上指定的滤过相认同的相干数据。
+所谓\emph{填充}一个区间，就是把图表连同这些认同延拓到这个区间上。
+\end{definition}
+
+因此，可以在每个极大区间上给出一个滤过，并在它们的交上将这些滤过认同，
+同时给出对限制的相容性。这里所有纤维、余纤维和图表都在增强范畴中取。
+正合函子将这样的数据送到部分图表，其中也包括重叠处的认同。
+对于带滤过的阿贝尔范畴，Eskandari\cite[定理~3.3.1(b,c)]{hEskandariBlended} 把按长度截断的纤维描述为挠子，
+并给出了保证满射性的二次消没条件。我们在取上同调之前，
+需要处理如下单个提升问题。
+
+\begin{lemma}
+\label{completion:interval}
+假设已经给定 \([i,j]\) 的每个真子区间上的数据，
+且 \(i<j\)。置 \(P=P_{i+1,j}\)，\(P'=P_{i+1,j-1}\)。
+约定 \(P'=0\) 对应于 \(j=i+1\) 的情形。
+将给定的两个三角写成
+\begin{align*}
+   F_j\xrightarrow{\iota} P\xrightarrow{\rho}P'
+                      \xrightarrow{\beta}F_j[1],\\
+   P'\longrightarrow P_{i,j-1}\longrightarrow F_i
+                      \xrightarrow{\alpha}P'[1].
+\end{align*}
+相对于给定的图表填充 \([i,j]\)，等价于为下列映射选取一个零同伦
+\begin{equation}\label{completion:obstruction}
+              \beta[1]\alpha:F_i\longrightarrow F_j[2].
+\end{equation}
+若存在填充，则在相对于该图表的同伦意义下，所有填充的选择构成 \(\Hom_{\cB}(F_i,F_j[1])\) 下的一个挠子。
+\end{lemma}
+
+\begin{proof}
+每一条按包含关系排列的真子区间链都落在 \([i+1,j]\) 或 \([i,j-1]\) 内，
+考察链中的最大元即可看出这一点。因此这两个区间覆盖了所有对限制的相容性。
+在它们的交上，给定的认同将商 \(P/F_j\) 认作带滤过对象 \(P'\)。
+将 \(\alpha\) 提升为 \(\widetilde\alpha:F_i\to P[1]\)，
+并指定一个同伦 \(\rho[1]\widetilde\alpha\simeq\alpha\)。
+由于 \(P[1]\simeq\fib(\beta[1])\)，
+这些提升的空间恰好就是式~\eqref{completion:obstruction} 中的映射的零同伦空间。
+
+把 \(P_{ij}=\fib(\widetilde\alpha)\) 添加到 \(P\) 的滤过上方。上述同伦给出一个三角之间的映射
+\[
+\begin{tikzpicture}[baseline=(current bounding box.center),>=Stealth]
+ \node (p) at (0,1.05) {\(P\)};
+ \node (q) at (2.6,1.05) {\(P_{ij}\)};
+ \node (r) at (5.2,1.05) {\(F_i\)};
+ \node (s) at (7.7,1.05) {\(P[1]\)};
+ \node (pp) at (0,0) {\(P'\)};
+ \node (qq) at (2.6,0) {\(P_{i,j-1}\)};
+ \node (rr) at (5.2,0) {\(F_i\)};
+ \node (ss) at (7.7,0) {\(P'[1]\)};
+ \draw[->] (p)--(q); \draw[->] (q)--(r);
+ \draw[->] (r)--node[above]{\(\widetilde\alpha\)}(s);
+ \draw[->] (pp)--(qq); \draw[->] (qq)--(rr);
+ \draw[->] (rr)--node[above]{\(\alpha\)}(ss);
+ \draw[->] (p)--node[left]{\(\rho\)}(pp);
+ \draw[->] (q)--(qq);
+ \draw[double] (r)--(rr);
+ \draw[->] (s)--node[right]{\(\rho[1]\)}(ss);
+\end{tikzpicture}
+\]
+取竖直方向的纤维，便可将中间的纤维与 \(F_j\) 认同，
+所用映射为 \(\iota\)。因此，将新滤过对 \(F_j\) 取商就恢复了第二个区间以及它与第一个区间在重叠部分的给定认同。
+反过来，给定一个填充，对 \(F_j\) 取商就得到这一图表，
+因而得到提升及其同伦。由纤维和余纤维的泛性质，这两种构造互逆。
+
+映射 \(\rho[1]\) 的纤维为 \(F_j[1]\)。
+将两个提升相减，连同它们在 \(\alpha\) 上方的同伦也一并相减，
+就得到从 \(F_i\) 到这个纤维的一个映射。反过来，\(c:F_i\to F_j[1]\) 按下式作用
+\begin{equation}\label{completion:add}
+       \widetilde\alpha\longmapsto
+                      \widetilde\alpha+\iota[1]c
+\end{equation}
+这里使用了三角中 \(\rho\iota\) 的零同伦。过渡到连通分支，就得到所断言的挠子。
+\end{proof}
+
+在 \(\alpha\) 上方的同伦可以区分两个填充。
+例如，假设 \(d:F_i\to P'\) 给出非零类 \(c=\beta d\)。
+那么 \(\iota[1]c\) 与零映射同伦。式~\eqref{completion:add} 中的两个提升在 \(\Hom_{\cB}(F_i,P[1])\) 中一致，
+但两个相对填充相差 \(c\)。
+
+
+\subsection{指定实现}
+
+设 \(h^k\) 是 \(\cB\) 的一个上同调实现，
+取值于带有正合权滤过的阿贝尔范畴 \(\cN\)。
+记 \(h=h^0\)。假设 \(h^kF_i=0\) 对 \(k\ne0\) 成立，
+且 \(V_i=hF_i\) 是权为 \(w_i\) 的纯对象，
+其中 \(w_0>\cdots>w_n\)。我们把所有同权的组成因子连同其全部重数归入同一个 \(V_i\)。
+由长正合列，每个已填充区间的实现都集中在零次。它的各个尾段实现为子对象，
+相继的商如前所指定。将 \(W_{w_u}\) 作用于这些短正合列，
+得到
+\[
+                W_{w_u}hP_{ij}=hP_{uj}\qquad (i\le u\le j).
+\]
+特别地，实现与限制到子区间的运算可交换。
+
+对于连接映射 \(c:F_i\to F_j[1]\) 的实现，采用下述符号约定
+\begin{equation}\label{completion:read}
+ r_{ij}(c)=
+ \big[\,0\longrightarrow V_j\longrightarrow h\fib(c)
+                        \longrightarrow V_i\longrightarrow0\,\big]
+ \quad\text{ 属于 }\Ext^1_{\cN}(V_i,V_j).
+\end{equation}
+当定理~\ref{coordinates:graph} 适用时，
+一次选定其中的生成元和箭头基。对于单对象类型 \(s,t\)，
+设它们分别属于分次片 \(i,j\)，则\emph{直接块} \(\sum_{a:s\to t}a\otimes X_a\) 记录了各个生成元在相应重数空间之间的矩阵。
+这个块可以从 \(hP_{ij}\) 上恢复，因为限制到一个权子商，
+就是将这些矩阵限制到该子商的分次片上。生成元的乘积也可以从第 \(i\) 个分次片作用到第 \(j\) 个分次片。
+
+\begin{lemma}[在外侧分次片之间作平移]\label{completion:translation}
+假设已经找到 \([i,j]\) 的一个填充。由 \(c\) 引起的改动（见式~\eqref{completion:add}）把 \((h\iota)_*r_{ij}(c)\) 通过 Baer 和加到以 \(V_i\) 为商、以 \(hP\) 为子对象的扩张上，
+其中 \(P=P_{i+1,j}\)。在箭头坐标下，
+这一改动把 \(r_{ij}(c)\) 的各个块加到从第 \(i\) 个分次片到第 \(j\) 个分次片的直接块上。
+所有生成元的其他矩阵元均保持不变。
+
+假设 \(r_{ij}\) 是满射。那么，\(\cN\) 中这个区间上的任何带滤过对象，
+只要在所有真子区间上与该实现一致，都可以通过这样一次改动得到，
+并且保留这些真子区间上的给定认同。此断言无须选取生成元。
+\end{lemma}
+
+\begin{proof}
+将 \(\widetilde\alpha\) 与 \(c\) 所对应的三角取直和。
+在商对象一端沿对角映射 \(F_i\to F_i\oplus F_i\) 作拉回，
+在子对象一端沿 \((1,\iota):P\oplus F_j\to P\) 作推出。
+所得连接映射为 \(\widetilde\alpha+\iota[1]c\)。
+由于所有端项的实现都集中在零次，这些三角之间的映射在 \(h\) 下给出短正合列之间的映射。
+对于这样的短正合列，其间的映射若在子对象上为恒等，
+则在右侧给出拉回，若在商对象上为恒等，则在左侧给出推出。
+这就证明了 Baer 和的公式，包括其中的正号。在三个相继的商 \(V_i,hP',V_j\) 上，
+这就是 Grothendieck 在混合扩张上给出的作用\cite[第~IX 讲，(9.3.6)]{hGrothSGA7}。
+特别地，\(r_{ij}\) 是可加的。
+
+在重数空间构成的图表中，对角映射把第 \(i\) 个分次片处的输入复制到两个扩张中。
+于是每个生成元都给出从该分次片出发的两列。第二列只落在第 \(j\) 个分次片中，
+在那里 \((1,h\iota)\) 将第二列的各个矩阵元加到第一列上。
+作用在 \(hP\) 上的部分保持不变。
+
+对于最后一个断言，先认同两个扩张的下方尾段 \(hP\)，再从指定扩张的类中减去由实现得到的扩张的类。对 \(V_j\) 取商后，这个差映到零。由正合列
+\[
+ \Hom_{\cN}(V_i,hP')\longrightarrow
+ \Ext^1_{\cN}(V_i,V_j)\xrightarrow{(h\iota)_*}
+ \Ext^1_{\cN}(V_i,hP)\longrightarrow
+ \Ext^1_{\cN}(V_i,hP')
+\]
+可知，这个差来自唯一的一个外侧扩张，因为根据权滤过的严格性，
+第一个群消没。通过 \(r_{ij}\) 提升这一外侧扩张。
+作此改动后，两个扩张之间有一个在 \(V_i\) 和 \(hP\) 上为恒等的同构。
+对 \(V_j\) 取商后，这个同构与该处给定的同构一致，
+因为两者之差必经由一个映射 \(V_i\to hP'\) 分解。
+这就恢复了两个极大真子区间上的认同。
+\end{proof}
+
+\begin{theorem}[部分图表的延拓]\label{completion:slots}
+假设 \(\cB\) 中的一个部分图表满足
+\[
+                 \Hom_{\cB}(F_i,F_j[2])=0
+             \qquad\text{对每个缺失的区间 }[i,j].
+\]
+那么它可以延拓为 \([0,n]\) 上的一个滤过。
+
+再假设引理~\ref{completion:translation} 中的次数条件和权条件成立，
+且 \(r_{ij}\) 对每个缺失的区间都是满射。
+取 \(Y\in\cN\)，使它的权分次片恰好是所指定的那些。
+将它在给定区间上的子商与实现所得的图表认同，并要求这些认同在重叠处相容。
+我们能够延拓该图表，使 \(hP_{0n}\) 同构于 \(Y\)，
+且这个同构诱导所有上述认同。
+\end{theorem}
+
+\begin{proof}
+按长度 \(j-i\) 递增的顺序填充缺失的区间。
+这样，在每一步，引理~\ref{completion:interval} 中的两个较短区间都已给出，
+且障碍为零。若已指定 \(Y\)，则将引理~\ref{completion:translation} 用于它在 \([i,j]\) 上的子商与实现填充所得对象之间的差。
+在后续步骤中保留由此得到的 \([i,j]\) 上的认同。
+
+已给定的区间都不可能真包含 \([i,j]\)。对于初始图表，
+这由对取子区间封闭得出，对于后来填充的区间，这由构造顺序得出。
+因此，与其他区间的每一个重叠部分都落在 \([i,j]\) 已给定的边界上，
+而那里的滤过及其认同保持不变。到长度为 \(n\) 时，
+我们就得到了所需的整体对象。
+\end{proof}
+
+在可以指定 \(Y\) 的各项假设下，再假设定理~\ref{coordinates:graph} 适用。
+那么，在缺失区间上任取具有有限支集的直接块，它们与给定的块一起就定义了这样的 \(Y\)。
+在每一步，从所要求的块中减去暂时填充所得的块。如果这个填充在不希望出现连接元的地方有连接矩阵元，
+这一减法也会消去它们。
+
+也可以从某个二次群可能非零的区间开始归纳。为了把它纳入初始图表，
+我们需要式~\eqref{completion:obstruction} 中那个特定的障碍消没。
+
+
+\subsection{带重数的三个分次片}\label{sec:completion-matrix}
+
+对图~\ref{fig:touching} 中的两个椭圆平面各取一个副本，
+对居中直线取若干副本。两个连接映射分别构成一个列向量 \((u_j)_j\) 和一个行向量 \((v_j)_j\)。
+要将它们拼接起来，需要
+\[
+                         \sum_j v_j[1]u_j=0 .
+\]
+这个和中的各项可以相消。Carlson 和 Hain\cite[(12.5)--(12.8)]{hCarlsonHain} 对光滑复代数簇上的一个良好幺幂混合 Hodge 结构变分计算了这样的和，
+其分次片为 \(\Q,\Q(1)^{\oplus N},\Q(2)\)。
+他们从变分的存在性推出了相应杯积之间的 Deligne 关系。
+在这里，我们利用消没来构造一个带滤过对象。
+
+使用上面的实现，设 \(\cB\) 是一个以特征零域 \(K\) 为标量域的线性范畴。对于 \(i=0,1,2\)，写成
+\[
+             F_i=\bigoplus_{s\in I_i}\underline s\otimes M_s,
+               \qquad V_i=hF_i ,
+\]
+这里用到有限集 \(I_i\) 和有限维重数空间 \(M_s\)，
+后者的系数域为 \(K\)。与前面一样，各 \(F_i\) 的实现都集中在零次，
+且各 \(V_i\) 都是纯对象，权严格递减。将两个映射写成分块形式
+\[
+ \begin{aligned}
+ \alpha:F_0\longrightarrow F_1[1],&\qquad
+ \alpha_{\lambda s}=\sum_{a:s\to\lambda}u_a\otimes X_a,\\
+ \beta:F_1\longrightarrow F_2[1],&\qquad
+ \beta_{z\lambda}=\sum_{b:\lambda\to z}u_b\otimes X_b .
+ \end{aligned}
+\]
+这里 \(u_a:\underline s\to\underline\lambda[1]\) 且 \(X_a:M_s\to M_\lambda\)，
+对 \(b\) 也有相应的记号。只出现有限多项。
+
+\begin{proposition}
+\label{completion:matrix}
+区间 \(P_{01}=\fib(\alpha)\) 和 \(P_{12}=\fib(\beta)\) 连同给定的认同能够延拓为 \([0,2]\) 上的滤过，
+当且仅当对于每个 \(s\in I_0\) 和每个 \(z\in I_2\) 都有
+\begin{equation}\label{completion:contraction}
+  \sum_{\lambda\in I_1}
+  \sum_{\substack{a:s\to\lambda\\b:\lambda\to z}}
+   (u_b[1]\circ u_a)\otimes X_b X_a=0
+     \quad\text{在下述空间中成立}\quad
+  \Hom_{\cB}(\underline s,\underline z[2])
+                    \otimes_K\Hom_K(M_s,M_z).
+\end{equation}
+若此条件成立，且 \(r_{02}\)（见式~\eqref{completion:read}）为满射，
+我们就可以把分别实现这两个区间后所得的任意混合扩张也实现出来。
+当定理~\ref{coordinates:graph} 中的坐标适用时，
+可以任意指定从 \(V_0\) 到 \(V_2\) 的整个直接块，
+包括指定它为零。
+\end{proposition}
+
+\begin{proof}
+上式中的和就是相应的 \((z,s)\) 块，这里对 \(\beta[1]\alpha\) 作分块。
+中间的基变换在乘积中抵消。选定外侧重数空间的基后，
+从 \(F_0\) 到 \(F_2[2]\) 的映射空间是按各对外侧副本取的乘积。
+对\emph{求和后}的每个矩阵元选取一条到零的路径。
+它们的乘积给出 \(\beta[1]\alpha\) 的一个零同伦。
+在外侧作基变换时，通过前复合和后复合搬移这一零同伦。
+由引理~\ref{completion:interval}，
+这就给出所需的滤过。反过来，每个填充都给出这样一条路径。
+
+记提升为 \(\widetilde\alpha:F_0\to P_{12}[1]\)，
+包含映射为 \(\iota:F_2\to P_{12}\)。
+由引理~\ref{completion:translation}，
+取 \(\widetilde\alpha+\iota[1]c\) 的纤维，
+在 Grothendieck 的混合扩张挠子中相当于加上 \(r_{02}(c)\)，
+见\cite[第~IX 讲，命题~9.3.8]{hGrothSGA7}。
+选取 \(c\)，使它提升指定的扩张减去由 \(\widetilde\alpha\) 所得的扩张之差。
+\end{proof}
+
+对于正合的对称幺半结构和可对偶的 \(\underline s\)，映射 \(u_b[1]u_a\) 的伴随映射为
+\begin{equation}\label{completion:adjoint}
+ \one\xrightarrow{\mathrm{coev}}
+ \underline s^\vee\otimes\underline s
+ \xrightarrow{1\otimes u_a}
+ \underline s^\vee\otimes\underline\lambda[1]
+ \xrightarrow{1\otimes u_b[1]}
+ \underline s^\vee\otimes\underline z[2].
+\end{equation}
+在左侧与 \(\underline s\) 作张量积，
+并对头两个因子作求值，就可以按以上顺序恢复原来的复合。
+对于两个点映射，式~\eqref{points:product} 确定了所得的类。
+一旦固定外侧的两个动机，所有中间直和项的贡献就落在同一个目标中。
+
+
+
+\subsection{彼此分离的跳跃区间}
+
+设经典系统的两个分次片的跳跃区间为 \([a_i,b_i]\) 和 \([a_j,b_j]\)，
+且有动机 \(F_i,F_j\) 属于 \(\cD\)，
+使 \(F_i^\vee(b_i)\) 和 \(F_j(-a_j)\) 都属于 \(\cD_e\)。
+那么
+\begin{equation}\label{completion:gap}
+ F_i^\vee\otimes F_j
+   \simeq F_i^\vee(b_i)\otimes F_j(-a_j)
+                         \otimes T^{\,a_j-b_i}.
+\end{equation}
+当 \(b_i<a_j\) 时，内部 Hom 因此属于 \(\cD_+\)。
+当 \(b_i=a_j\) 时，这一论证只能推出它属于 \(\cD_e\)。
+正因如此，我们先使用原来的动机来构造有公共端点的各个区间，
+包括它们所需的零同伦。
+
+\begin{corollary}[在给定系数域上补全]\label{completion:scalar}
+取基域 \(\Q\) 及特征零的系数域 \(K\)。
+在 \(\cD^*_K\) 中取一个部分图表，其分次片 \(F_i\) 在零次实现为对象 \(V_i\)，
+后者属于 \(\cM_K\)，是权依次为 \(w_0>\cdots>w_n\) 的纯对象。
+假设
+\[
+          F_i^\vee\otimes F_j\in(\cD^*_+)_K
+             \qquad\text{对每个缺失的区间 }[i,j].
+\]
+该图表可在 \(K\) 上延拓，所得整体对象 \(P_{0n}\) 在零次实现为 \(\cM_K\) 的一个对象。
+可以在 \(\cM_K\) 中指定这个对象，并如定理~\ref{completion:slots} 中那样任意指定一组相容的认同。
+给定 \(\Q_\ell\hookrightarrow K\)，
+用 \(\cA_K\) 表示 \(\cA_{\Q_\ell}\) 的 Tannaka 标量扩张。
+也可以改为在 \(\cA_K\) 中指定 Galois 实现，
+并给定这样的认同。
+
+对任意整数 \(d\)，若所有 \(F_i(d)\) 都属于 \((\cD^*_e)_K\)，
+则 \(hP_{0n}(d)\in\cM_{e,K}\)。
+若所有 \(F_i^\vee(d)\) 都属于 \((\cD^*_e)_K\)，
+则 \((hP_{0n})^\vee(d)\in\cM_{e,K}\)，
+且这里使用的是同一个 \(P_{0n}\)。
+\end{corollary}
+
+\begin{proof}
+将定理~\ref{change:plus} 用于系数域 \(K\)。
+对每个缺失的区间，式~\eqref{change:maps} 给出了二次消没，
+并把式~\eqref{completion:read} 认同于系统中的一次同构。
+对于 Galois 实现，将 \(h^k\) 与到 \(\cA_K\) 的正合函子复合。
+内部 Hom 的正性也给出了这个范畴中的同构。于是定理~\ref{completion:slots} 适用。
+
+滤过通过三角从各个分次片构造出整体对象。扭曲保持三角，
+对偶则将三角反向。因此，对扭曲后各分次片或各分次片对偶的相应假设都使对应的对象属于 \((\cD^*_e)_K\)。
+施行保持对偶和扭曲的 \(R^*\)，再取零次上同调。
+这样，无需在对偶上检验任何新的复合，就证明了关于有效性的各项断言。
+\end{proof}
+
+对于 \(K\) 上指定的矩阵，先扩张系数。在公共端点处，
+在 \(\cD_K\) 中对原来的动机箭头取所需的线性组合，
+构造这些线性组合的纤维，并在式~\eqref{completion:contraction} 成立的情形中就地选取零同伦。
+正合函子 \(\Phi_K\) 把这个部分图表送入 \(\cD^*_K\)，
+并带去它在各子区间上的全部指定认同。
+
+对于满足 \(F_i^\vee\otimes F_j\in\cD^*_+\) 的有理分次片，
+将文献\cite[定理~16.1]{Density} 用于 \(V_i^\vee\otimes V_j\)，
+便在 \(\cM\) 中得到有理的一次扩张，它们张成 \(\Q_\ell\) 上的所有几何扩张，
+包括具有非零留数的扩张。通过式~\eqref{change:maps} 得到的提升属于 \(\cD^*\)。
+当部分图表本身是有理的，且不对缺失的矩阵元加以限制时，
+在推论~\ref{completion:scalar} 中取 \(K=\Q\)，
+就得到一个有理的补全。
+
+
+
+
+
+\section{给定扩张的一个提升}\label{sec:payoff}
+
+在本证明中，权滤过的各项从最高权的商开始向下排列，
+一直到最低权的子对象。分次片的动机是所指明的带 Tate 扭曲的椭圆动机或 Artin 动机的若干副本的直和。
+在任一跳跃指标 \(j\) 处，至多有三个分次片相遇。
+它们依次为由跳跃区间终止于 \(j\) 的平面构成的分次片、由跳跃指标为 \(j\) 的直线构成的分次片，
+以及由跳跃区间起始于 \(j\) 的平面构成的分次片（图~\ref{fig:touching}）。
+
+\begin{lemma}[所有接触情形]\label{payoff:contact}
+对于实际出现的两个不同的权 \(w_i>w_j\)，
+令 \([a_i,b_i]\) 和 \([a_j,b_j]\) 为对应的跳跃区间。
+那么 \(b_i\le a_j\)。只有下述两种情形可以取等号。
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item 一条直线和一个平面，次序任意，且 \(w_i-w_j=1\)。
+\item 两个平面 \(H_E(d),H_{E'}(d+1)\)。
+\end{enumerate}
+在 \textup{(i)} 中不存在居中的权。在 \textup{(ii)} 中，
+居中至多只能放入跳跃指标为 \(d+1\) 的若干条直线的直和。
+在所有其他情形中，从源动机到目标动机的内部 Hom 属于 \(\cD_+\)。
+\end{lemma}
+
+\begin{proof}
+权为 \(w\) 的跳跃区间的两个端点为 \(\lfloor-w/2\rfloor,\lceil-w/2\rceil\)。
+偶数权只有直线，奇数权只有平面。这就给出了以上列表，
+并且使有接触的区间连同单个分次片所成的集合对取子区间封闭。
+
+对于分次片的动机 \(F_i\)，\(F_i(-a_i)\) 和 \(F_i^\vee(b_i)\) 都是有效的。
+对于平面，使用曲线动机的奇直和项以及它到 \(T\) 的配对。
+对于直线，使用有限概形的零次动机。式~\eqref{completion:gap} 在 \(b_i<a_j\) 时便给出最后一个断言。
+\end{proof}
+
+\begin{theorem}[带滤过的实现]\label{payoff:filtered}
+取 \(K=L,\overline{\Q}_\ell\) 或 \(\C\)，
+如定理~\ref{coordinates:graph} 所述。
+在定理~\ref{intro:lines} 关于组成因子和矩阵的假设下，
+存在 \(\cD^*_K\) 中的一个带滤过对象，
+其分次片是带有相应重数的指定动机的像，且其实现集中在零次。
+它的 Galois 实现与给定表示同构，这个同构保持权滤过及各分次片的指定认同。
+\end{theorem}
+
+\begin{proof}
+使用实际的重数空间，将每个权的所有直和项合在一起。
+对于实际出现的相邻两个权，若其跳跃区间相接，则所需的一次扩张能提升为从源动机到移位一次的目标动机的映射。
+在情形~\textup{(i)}（见引理~\ref{payoff:contact}）中，
+对点构成的矩阵应用命题~\ref{points:lifts}。
+在情形~\textup{(ii)} 中，使用文献~\cite{HigherCycles} 的推论~7.2 并作线性延拓。
+在较大的域上这样作标量扩张是可行的，因为在定理~\ref{coordinates:graph} 中，
+固定的单对象类型之间的一次扩张与标量扩张相容。取纤维，
+并保留各分次片的认同。
+
+还需考虑情形~\textup{(ii)} 中存在居中分次片时的接触。
+该分次片已通过点映射与两侧相邻的分次片黏合。由式~\eqref{intro:products} 和命题~\ref{completion:matrix}，
+将原动机范畴的系数扩张到 \(K\) 后，两个连接映射的复合在二次为零。
+对经过居中分次片的各项之和选取一个零同伦。由文献~\cite{HigherCycles} 的推论~7.2，
+外侧分次片之间的每一个扩张都可以用作修正。因此，在保留两侧相邻扩张的条件下，
+我们能使结果与给定的三分次片区间相符，包括它的整个直接块。
+两个这样的三元组至多有一个公共分次片。在公共分次片上，
+两者都使用指定的认同。
+
+我们已经提升了一族对取子区间封闭的区间。将这些图表从 \(\cD_K\) 送到 \(\cD_K^*\)，
+所用函子为 \(\Phi_K\)。由定理~\ref{change:plus}，
+自然等价 \(R_K^*\Phi_K\simeq R_K\) 将它们的实现认同起来，
+这一认同也涵盖所有限制以及各分次片上指定的映射。由引理~\ref{payoff:contact}，
+每个缺失区间对应的内部 Hom 都是正次扭曲。利用推论~\ref{completion:scalar} 延拓图表，
+在两个较短区间上方调整每个新的提升，以实现给定的对象。
+最后得到的同构是带滤过 Galois 表示的同构，
+它在每个分次片上都诱导指定的认同。该论证既不要求也未证明动机提升的唯一性。
+\end{proof}
+
+例如，将分次片 \(H_E,T,H_E(1),T^2,H_E(2)\) 从 \(0\) 到 \(4\) 编号。
+两项检验分别涉及区间 \([0,2]\) 和 \([2,4]\)。
+它们只有分次片 \(H_E(1)\) 是公共的。区间 \([1,3]\) 两端之间的内部 Hom 为 \(T\)。
+接下来先填充这个区间，再填充 \([0,3]\) 和 \([1,4]\)，
+最后填充 \([0,4]\)。每一步都使正在填充的区间的两端之间的矩阵元与指定的矩阵元相符。
+
+\begin{proof}[定理~\ref{intro:planes} 和定理~\ref{intro:lines} 的证明]
+范畴 \(\cD^*_K\) 具有一个取值于 \(K\) 上的经典系统的实现，
+见定理~\ref{change:plus}。在定理~\ref{payoff:filtered} 中取零次上同调，
+就证明了关于几何来源的断言。如果只有平面，那么权的奇偶性排除了情形~\textup{(i)}，
+而在情形~\textup{(ii)} 中没有三元组。
+因此矩阵检验没有需要检验的项。
+
+若 \(a_i\ge0\) 对所有 \(i\) 都成立，
+则所选的各个分次片动机都是有效的。由推论~\ref{completion:scalar} 中关于有效性的断言，
+整体对象属于由未经扭曲的相对同调在取直和与子商下生成的子范畴。
+若每个 \(b_i\le0\) 都成立，则各分次片的对偶具有这一性质，
+因此将推论~\ref{completion:scalar} 中的断言用于同一个整体对象的对偶，
+就得到上同调情形的界。
+
+反过来，由代数对的正合列和 Deligne 的界~\cite[定理~8.2.4(i)和命题~8.3.9]{hDeligneHodgeIII}，
+相对上同调的 Hodge 指标均非负。由对偶性，同调的指标均非正。Hodge 滤过的严格性\cite[定理~2.3.5(iii)]{hDeligneHodgeII} 使 de~Rham 纤维的伴随分次给出一个正合的分次张量函子。
+扩张标量后它仍然正合，故这些界也传递给新的子商。在 \(\Q_\ell\) 上，Galois 实现全忠实，
+且其像对取子商封闭\cite[推论~2.2]{Density}。
+根据 Deligne 和 Milne 的判别准则\cite[命题~2.21(a)]{hDeligneMilne}，
+相应的群映射忠实平坦。将标量扩张到 \(K\) 后，
+平坦性和满射性都保持不变，因此在此域上实现仍全忠实，
+且其像对取子商封闭。于是，实现给定表示的任何系统都具有上述单组成因子。
+因此，这些界适用于它们的每一个跳跃指标。
+\end{proof}
+
+对定理中的非零对象，置 \(a=\min a_i\) 和 \(b=\max b_i\)。
+若不限制扭曲次数的符号，则 \(V(n)\) 在同调意义下有效当且仅当 \(n\ge-a\)，
+且 \(V^\vee(n)\) 在同调意义下有效当且仅当 \(n\ge b\)。
+容纳 \(V\) 中不分裂的部分并不需要更宽的区间。
+对于第~\ref{sec:intro} 节的六维例子，
+最小扭曲次数分别为 \(0\) 和 \(3\)，对任意 \(x,y\) 都是如此。
+然而在 \(\Q\) 上所需的秩仍可变化。
+
+
+\Needspace{16\baselineskip}
+\part{有理系统及其子商}\label{part:d1}
+
+\section{子商与路径系数}\label{sec:paths}
+
+现在我们要为整族对象寻找一个共同的有理来源。为理解取它的若干副本能给出哪些对象，
+考虑三个顶点。设 \(a:s\to t\)、\(b:t\to z\) 和 \(c:s\to z\) 为三个箭头。
+在每个顶点各取一个副本，置 \(X_a=X_b=X_c=1\)。
+从 \(s\) 到 \(z\) 的两条路径的作用都非平凡。
+然而，无论取多少个副本作直和，它的每个子商都满足 \(X_c=X_b X_a\)。
+我们无法得到相继的两个扩张相同而 \(X_c=0\) 的图表。
+要区分这些图表，就必须记录给定两端之间\emph{所有}路径的作用之间的线性关系。
+可对照 Jara、Merino 和 Navarro~\cite[例~3.2]{jmnPath} 的例子中两条长度为二的路径。
+
+\subsection{利用矩阵系数的判别准则}
+
+关于箭图表示与余模之间的转换，我们沿用 Chin 的描述。Chin 将这一描述归于他与 Kleiner 和 Quinn 的合作工作\cite[\S5.3，命题~19]{pChin}，\cite{hCKQ}。
+设 \(K\) 为域。取任意一张箭图，要求有一个整数值的权沿箭头严格递减。
+我们考虑有限维表示，其中只有有限多个箭头对应的映射非零。
+箭图本身即使在两个顶点之间也可以有无穷多个箭头。记 \(p=a_1\cdots a_j\)，
+表示按所写的先后顺序走过各箭头。在重数空间 \(M_s\) 上置
+\[
+ X_p=X_{a_j}\cdots X_{a_1},\qquad X_{e_s}=1_{M_s},
+\]
+其中 \(e_s\) 是顶点 \(s\) 处的空路径。
+对于 \(m\in M_s\) 和 \(\lambda\in M_z^\vee\)，
+记录\emph{一个}向量
+\begin{equation}\label{paths:coeff}
+ c_{\lambda,m}=\sum_{p:s\to z}\lambda(X_pm)\,p .
+\end{equation}
+该和只有有限多个非零项。权严格递减，因此路径长度以实际占用的顶点数为界，
+且所涉及的映射只用到有限多个箭头。让两个端点及 \(m,\lambda\) 任意变化，
+用 \(C(M)\) 表示所有这些向量张成的空间。
+在三个顶点的例子中，\(s,z\) 分量是直线 \(K(ab+c)\)。
+
+Chin~\cite[\S2.1]{pChin} 指出，
+使用余模的系数空间可以追溯到 J.~A.~Green。
+在只有一个来源的情形下，下面的判别准则是 Nguyen Dai Duong 和 Phùng H\^o Hai~\cite[引理~1.1.7]{rankDH} 的结果在域上的特例。
+
+\begin{proposition}[由子商恢复]\label{paths:recovery}
+设 \((D_i)\) 为该箭图的任意一族表示。那么 \(M\) 是由族中成员的副本组成的某个有限直和的子商，当且仅当
+\[
+                         C(M)\subseteq\sum_i C(D_i).
+\]
+对于 \(K\) 上仿射群概形的表示，在其坐标代数中使用通常的矩阵系数，同样的判别准则成立。
+\end{proposition}
+
+\begin{proof}
+设 \(C\) 为以各条路径为基的向量空间。沿路径在经过的每个顶点处将路径切开，包括在两个端点处切开，由此赋予它余代数结构
+\[
+       \Delta p=\sum_{p=uv}u\otimes v,\qquad
+       \epsilon(p)=
+       \begin{cases}1 & p\ \text{为空路径},\\0 & \text{其他情形}.\end{cases}
+\]
+相继切两次，无论按何种顺序，都枚举出分为三段的所有分解。
+向量空间 \(M=\bigoplus_s M_s\) 上的左余作用给定为 \(\rho(m)=\sum_{p\text{ 的起点为 }s}p\otimes X_p m\)，
+其中 \(m\in M_s\)。事实上，\(X_{uv}=X_v X_u\)。
+反过来，余作用中的空路径给出两两正交的投影，单个箭头给出它们的像之间的映射，
+而余结合性确定其余所有更长路径的系数。特别地，作为余模和作为箭图表示的子对象是一致的。
+
+此时，允许输入向量和输出端的线性泛函各自支撑在单个顶点上，
+式\eqref{paths:coeff} 恰好给出这一余作用的系数。
+对余乘法反向后的余代数应用文献~\cite[引理~30.2]{Density} 的系数判别准则，
+把同一批对象视为右余模。对于仿射群概形，将该引理应用于它的坐标余代数即可。
+\end{proof}
+
+\begin{corollary}[属于子范畴这一性质的下降]\label{paths:descent}
+给定 \(K\) 上的中性 Tannaka 范畴，
+取一族对象 \(\mathcal F\) 的有限直和的一切子商所构成的满子范畴。
+原范畴中的一个对象属于该子范畴，当且仅当在任意选定的一次域扩张后它具有这一性质，
+这里使用扩张后的对象族，且允许取新的子商。
+\end{corollary}
+
+\begin{proof}
+将同一引理中的下降断言用于一个纤维函子的群。原有对象族的系数所张成的空间通过取张量积作扩张。
+对于定义在 \(K\) 上的对象，其系数的包含关系由忠实平坦性下降。
+\end{proof}
+
+这既适用于全体经典对象，也适用于未经扭曲的相对同调所成的族。
+跨越两个范畴使用这一结论时，必须知道目标中的子商可以在源范畴的标量扩张中计算。
+对经典系统的 Galois 实现而言，这由\cite[定理~2.1 和推论~2.2]{Density} 得到，
+见第~\ref{sec:payoff} 节。
+
+\subsection{何时只需考虑极大路径}
+
+对于上述形式的有限图，假设只施加了指定的若干条路径为零这一类关系。
+若一条路径不包含其中任何一条作为子路径，就称之为\emph{存留路径}。
+在这些路径中，如果一条路径无论在哪一端延长一个箭头都不再存留，
+就称它为极大的。因此，一个孤立顶点能够贡献一条空的极大路径。E.~L.~Green 与 Schroll~\cite[\S4，引理~4.1 之前]{hGreenSchroll} 指出，
+把单项式代数视为双模时，极大路径构成其基座（socle）的一组基。
+
+\begin{corollary}
+\label{paths:maximal}
+一族满足这些关系的图表能通过有限直和与子商生成所有这样的图表，当且仅当对每一对 \(s,z\)，下列元组
+\[
+                      (X_p(D_i))_i,\qquad
+      p:s\to z \ \text{为极大存留路径},
+\]
+线性无关。
+\end{corollary}
+
+\begin{proof}
+存留路径是商路径代数的一组基。乘法在复合所得的路径仍存留时由复合给出，
+否则为零。这个代数在该族上的作用必须是忠实的，因为对族中所有成员成立的关系在每个子商上仍成立，
+而正则模上的作用忠实。这就证明了必要性。
+
+通过乘以顶点幂等元可知，任何非零的公共零化理想都包含一个非零的路径线性组合，
+其中各路径具有相同的起点和终点。只要结果非零，就在一端用箭头延长这个组合。
+由权递减和有限性，这一过程必定终止。再作任意一次延长后，
+存留的各项仍是互不相同的路径。因此，最终组合中的每条路径都是极大的，
+这与线性无关性矛盾。所以代数在该族上的作用忠实。由有限维性，
+只要在族中成员的有限多个向量上对代数元素求值，就足以检测忠实性。
+这些求值把正则模嵌入族中成员的一个有限直和。每个有限维模都是有限多个正则模的直和的商。
+\end{proof}
+
+对于上面的三个顶点，在 \(s,z\) 上另加一个满足 \(X_c=1\) 的图表。
+综合这两个图表，极大路径 \(ab\) 和 \(c\) 的作用现在给出线性无关的向量 \((1,0)\) 和 \((1,1)\)。
+这两个图表合起来，通过取有限直和与子商就能给出这张箭图的每一个表示。
+
+特别地，对于椭圆平面之间有限多个没有直线居中的箭头，
+这就给出了用极大路径作检验的方法。另一方面，式~\eqref{matrix:kernel} 可以在路径的\emph{线性组合}之间给出关系。
+下面确定同时满足所有这些关系的系数。
+
+
+
+\subsection{一条路径上的点关系}\label{sec:matrix-paths}
+
+对每条路径，标出所有满足下述条件的相继两个箭头所成的对，
+即每个箭头使权下降一，且中间是一条直线，两端为平面。
+两个标记可以共用一个端点平面，但绝不共用箭头。按如下方式将路径分组。
+保留每个未标记的箭头，把每对标记过的箭头换成它的两个外侧顶点 \(s_i,z_i\)，
+并记录替换的位置。这些箭头对的空间是 \(P_K(s_i,z_i)\)。
+分组时使用原来的长度，把一个标记对计为两个箭头。
+
+\begin{lemma}[满足点关系的系数]\label{matrix:coeff}
+若一个图表满足式~\eqref{intro:products}，
+则对于式~\eqref{paths:coeff} 中的每个系数，
+它在这样一组路径中的部分在所标明的位置上属于
+\begin{equation}\label{matrix:all}
+                    \bigotimes_i Z_K(s_i,z_i)
+\end{equation}
+其间插入固定的未标记箭头。反过来，只要给定图表在两个外侧权之间的长度为二的系数具有这一性质，就有式~\eqref{intro:products}。
+\end{lemma}
+
+\begin{proof}
+在一个标记位置上改变居中直线及其箭头，不会改变其他位置的分类。
+对于某个标记，固定其外部的字母，令 \(X_u,X_v\) 分别为它前后的作用。
+在该位置施行 \(c_{s_i,z_i}\)，所得的和为
+\[
+       \sum_{\Lambda,a,b} (u_b[1]u_a)\,
+                          \lambda(X_v X_b X_a X_u m)=0
+\]
+这里用到了式~\eqref{intro:products}。
+因此，对于每个位置上单独的复合映射，将它与其余位置的恒等映射作张量积，
+分组后的系数都属于所得映射的核。将每个 \(P(s_i,z_i)\) 分解为相应映射的核与一个补空间的直和。
+在张量积中，满足所有这些核条件后剩下的唯一直和项就是式~\eqref{matrix:all}。
+取 \(u,v\) 为空路径，并让 \(m,\lambda\) 变化，
+便证明了逆向断言，因为矩阵元能够区分线性映射。
+\end{proof}
+
+回到第~\ref{sec:payoff} 节例子中的五个权，
+并且允许两个检验所共用的平面 \(t\) 有多个副本。
+用 \(s,z\) 表示两端的平面。利用一组基及其对偶基，
+插入 \(\operatorname{id}_{M_t}=\sum_i e_i e_i^\vee\)。
+对于固定的输入 \(m\) 和输出泛函 \(\lambda\)，
+这就将分组后的系数写成和 \(\sum_i\xi_i\otimes\eta_i\)。
+式~\eqref{matrix:kernel} 在 \(m,e_i^\vee\) 处的矩阵元是 \(\xi_i\in Z_K(s,t)\)。
+第二对在 \(e_i,\lambda\) 处的矩阵元为 \(\eta_i\in Z_K(t,z)\)。
+因此，即使该系数并非单个纯张量，这两个关系也仍然成立。
+
+式~\eqref{matrix:all} 中的空间在 \(K\) 上由有理核向量的乘积张成。
+对于每个这样的乘积，可以先在 \(\Q\) 上选定零同伦，
+再将所得的系数作 \(K\) 线性组合。
+
+
+
+\section{为有限范围构造一个共同的有理系统}\label{sec:payoff-finite}
+
+对于 \(\Z\) 上的混合 Tate 动机，Brown\cite[定理~1.1 及其在第~950 页的推论]{hBrownTate}，\cite[\S3，第~308 页]{hBrownPeriods} 在允许作 Tate 扭曲的意义下，
+给出了一个共同的来源。这就是 \(\mathbf P^1\setminus\{0,1,\infty\}\) 上一个动机路径挠子的坐标环。
+这里我们要为指定范围内的椭圆扩张寻找一个有限维的来源。
+
+定理~\ref{payoff:filtered} 中的提升使用输入对象的系数域。
+接下来，我们将在选定重数或矩阵之前就构造有理系统。
+特别地，对于以下范围中的每一个表示，都只需要同一个系统，
+即使矩阵元在 \(\Q\) 上是超越的也是如此。
+
+\begin{theorem}[一个素数处的一致生成]\label{payoff:finite}
+固定一个素数 \(\ell\)、一张列有有限多个有理椭圆类型和直线类型并指定了扭曲次数的表，
+以及一个由有限多个有限地方构成的集合 \(B\)。
+存在一个有理经典系统 \(D\)，其组成因子均在表内，
+并且对每个系数域 \(K\)（如定理~\ref{payoff:filtered} 所述）都有以下结论。
+考虑表中各类型上的图表，要求它们满足式~\eqref{intro:products}，
+且其局部权滤过在 \(B\) 之外作为 Weil--Deligne 对的滤过分裂。
+每个这样的图表都是 \(D_K\) 的实现的有限多个副本的直和的子商。
+系统 \(D\) 自身的点扩张块满足式~\eqref{intro:products}。
+若表中所有跳跃指标都非负，可取 \(D\) 在同调意义下有效。
+若全部非正，则可使 \(D^\vee\) 在同调意义下有效。
+\end{theorem}
+
+固定的例外集合限制了输入系数的空间。我们不对辅助系统 \(D\) 施加这一限制。
+例如，回到第~\ref{sec:paths} 节三个椭圆平面之间的两条路径。
+设 \(a,b\) 是两个相继的有理扩张的箭头坐标。
+一个有理填充给出系数 \(ab+\gamma\)，
+其中 \(\gamma\) 是直接箭头在 \(\Q_\ell\) 上的线性组合，
+甚至可能包含 \(B\) 之外的连接元。有理的两分次片系统的系数已经张成了所有这类 \(\gamma\) 所在的空间。
+在系数张成的空间中作减法，就能恢复 \(ab\)，
+而有理系统本身保持不变。
+
+\subsection{指定最长的项}
+
+在 \(\Q_\ell\) 上选择算术生成元和箭头基。
+权下降一时，使用定义在 \(\Q\) 上的点基。对任意一对顶点，
+稳定范畴中的有理箭头的类在 \(\Q_\ell\) 上张成整个一次扩张空间。
+在相接的情形，这由命题~\ref{points:lifts} 和文献~\cite{HigherCycles} 的推论~7.2 得出。
+两端分离时，对内部 Hom 应用文献~\cite{Density} 的定理~16.1，
+再通过式~\eqref{change:maps} 提升它的有理扩张类。
+相接情形的箭头来自 \(\cD(\Q)\)。两端分离时，
+证明给出 \(\cD^*\) 中的箭头。
+
+从表中取一列递减的权。在每个未标记的步骤取一个有理箭头及其两个顶点模型，
+在每个标记对处则取一个有理张量 \(\xi\in Z(s,z)\)，
+分组方式如引理~\ref{matrix:coeff} 所述。
+这样，一个标记就替代了两个点步骤，允许所有合适的居中直线参与，
+而且已标出所有经过一条直线的相继点步骤对。有理箭头在选定的基下可以有多个 \(\Q_\ell\) 坐标。
+它的两端不变，因而各标记的位置也不变。
+
+对于一个标记对，写成 \(\xi=\sum_i a_i\otimes b_i\)，
+使每个直和项中的 \(a_i,b_i\) 都经过同一条直线 \(\Lambda_i\)。
+在居中的权处放置 \(\bigoplus_i\underline\Lambda_i\)，
+允许出现重复项。使用各 \(a_i\) 的提升构成的列以及各 \(b_i\) 的提升构成的行。
+在其他每个权处，放置一个指定动机的副本。这时三分次片的障碍满足 \(c_{s,z}(\xi)=0\)，
+这个等式在 \(\Q\) 上成立。由命题~\ref{completion:matrix} 取一个有理填充。
+零张量可以略去。
+
+由引理~\ref{payoff:contact}，
+这就指定了所有相继步骤，并填充了所有不相邻的接触情形。
+对其余区间，应用推论~\ref{completion:scalar} 在 \(\cD^*\) 中的有理系数部分。
+实现所得的整体对象 \(D'\) 是满足所需有效性界的有理经典系统。
+它的点扩张块满足矩阵检验。事实上，权下降一只能发生在相邻分次片之间，
+而每两个中间有一条直线的此类步骤都已一起处理。
+
+若长度为 \(j\)（每个标记计两次），则在 \(D'_\ell\) 中从第一个副本到最后一个副本的系数里，
+长度为 \(j\) 的部分等于前面指定的箭头与张量的乘积。
+这个长度的路径经过每一个权。对居中的各个副本求和，
+在每个标记处恰好贡献 \(\sum_i a_i\otimes b_i\)。
+不同标记可以在一个平面处相遇，那里的重数为一，两个贡献相乘。
+每个未指定的矩阵元都至少跳过一个权，因而只能出现在较短的路径中。
+
+\subsection{减去较短的路径}
+
+\begin{proof}[定理~\ref{payoff:finite} 的证明]
+起初，在 \(\Q_\ell\) 上允许使用所有有限地方。
+对于每个长度 \(j\)，将各路径组对应的空间~\eqref{matrix:all} 取直和，
+并在相应位置插入其余箭头。我们将证明，这整个空间都包含在满足点检验、具有指定顶点并满足相应有效性界的有理系统的系数所张成的空间中。
+
+对于 \(j=0\)，使用纯的顶点。对于 \(j>0\)，
+上面的构造张成长度为 \(j\) 的空间。事实上，
+在标记处使用有理核向量就足够了，而未标记的箭头由有理提升的实现张成。
+由此得到的系数不包含更长的路径。根据引理~\ref{matrix:coeff}，
+由于所构造的系统满足点检验，\emph{每个较短的部分}都属于其长度对应的空间。
+利用归纳假设减去这些部分。
+
+现在只保留有限箭头以及 \(B\) 内的连接元。由定理~\ref{coordinates:graph} 和局部扩张空间及有限扩张类空间的维数可知，
+在表中只有有限多个这样的箭头。剩下的路径也只有有限多条。
+将这些路径张成的空间与刚刚处理过的各空间之和取交，
+并对这个交的一组基应用上述结果。有限多个有理系统就足够了。
+取 \(D\) 为它们的直和。这个直和仍通过点检验。
+
+取有理复合映射的核以及取向量子空间的交都与标量扩张可交换。
+所以同一个 \(D\) 在 \(K\) 上也适用。
+由引理~\ref{matrix:coeff}，扩张标量后，
+输入图表的所有系数都位于上述交中。由命题~\ref{paths:recovery}，
+该图表就是所断言的子商。如定理~\ref{intro:planes} 的证明中所述（见第~\ref{sec:payoff} 节），\(D_K\) 的实现的子商可提升为 \(K\) 上经典系统的子商。
+\end{proof}
+
+
+
+
+\section{有理来源的最小秩}\label{sec:rank}
+
+回到引言中的三个椭圆分次片。我们要确定单个表示的有理来源的最小秩。
+我们固定两个相邻的扩张，改变外侧分次片之间的矩阵元。
+只要求从该来源能恢复\emph{不带标记}的中间项，
+不指定它的各分次片的任何认同。
+
+记 \(H=H_E\)，这里使用的是 \(\Q\) 上的一条椭圆曲线，
+并置 \(s=H,\ t=H(1),\ z=H(2)\)。
+设 \(U\) 是以 \(\one\) 为商、以 \(T\) 为子对象且由元素 \(2\) 给出的 Kummer 扩张。
+取
+\[
+       M_0=H\otimes\Sym^2 U,\qquad N=\ker(M_0\to s),
+       \qquad i:z\lhook\joinrel\longrightarrow N .
+\]
+因子 \(\Sym^2 U\) 有一个显式的代数对模型。Dupont 与 Fresán~\cite[定理~2.13 和注~2.14]{hDupontFresan} 给出了 Beilinson 利用路径所作构造的动机形式。
+在参数为 \(1/2\) 处，取对偶就得到
+\[
+ \Sym^2 U\simeq
+ H_2\bigl(\mathbf G_m^2,\{v=1\}\cup\{w=1\}\cup\{vw=2\}\bigr).
+\]
+
+系统 \(M_0\) 中相邻的两个扩张都不分裂。事实上，
+在对称平方中，平移 \(v\mapsto v+h\) 作用于 \(1\) 的一个提升，
+给出 \(v^2\mapsto
+v^2+2vh+h^2\)。对于 \(u\in T\)，
+同一平移把 \(vu\) 映到 \(vu+hu\)。
+因此，在取张量积之前，这两个类分别是 \(U\) 的类的两倍以及该类的 Tate 扭曲。
+该类非零，这从 \(2\) 的赋值即可看出。与 \(H\) 作张量积保持不分裂性，
+因为存在收缩映射 \(\tr/2:\End H\to\one\)。
+
+因为 \(s^\vee\otimes z\simeq T\otimes H\otimes H\) 是正次扭曲，
+利用文献\cite[定理~16.1]{Density} 中的比较结果和命题~\ref{coordinates:dimensions} 中的维数，
+可得两个满足有限性条件且线性无关的有理类 \(c,d\in\Ext^1_{\cM(\Q)}(s,z)\)。
+设 \(L/\Q_\ell\) 为有限扩张。对于 \(x,y\in L\)，
+令 \(M_{x,y}\) 为下列扩张的中间项
+\begin{equation}\label{rank:translate}
+       [M_0] + i_*(xc+yd)\quad\text{ 属于 }
+                \Ext^1_{\cM(\Q)_L}(s_L,N_L).
+\end{equation}
+这里 \([M_0]\) 表示以 \(s\) 为商、以 \(N\) 为子对象的扩张作标量扩张后所得的类。模去 \(z\) 所得的推出保持不变。
+
+\begin{proposition}
+\label{rank:triple}
+考虑有理系统 \(D\in\cM(\Q)\)，使得 \(M_{x,y}\) 的 Galois 实现是 \(D_\ell\otimes L\) 的有限多个副本的直和的子商。
+所有这种有理系统的最小秩为
+\[
+             4+2r,\qquad r=\dim_\Q\langle1,x,y\rangle_\Q.
+\]
+在此秩下，取单个副本的一个子对象就已足够。
+\end{proposition}
+
+\begin{proof}
+对命题中的张成空间取一组有理基 \(1,\beta_1,\ldots,\beta_{r-1}\)。展开成
+\[
+             xc+yd=h_0+\sum_{j=1}^{r-1}\beta_j h_j .
+\]
+各 \(h_j\)（\(j\ge1\)）都是有理类且线性无关。
+事实上，\(x,y\) 在这组基下的两个坐标行向量，
+连同 \(1\) 的坐标行向量，一起张成 \(\Q^r\)。
+令 \(M'\) 代表 \([M_0]+i_*h_0\)。
+构造一个以 \(s^r\) 为商、以 \(N\) 为子对象的有理扩张，
+其各列为
+\[
+                  [M'],\ i_*h_1,\ldots,i_*h_{r-1}.
+\]
+在 \(L\) 上，沿列向量为 \((1,\beta_1,\ldots,\beta_{r-1})^{\mathsf t}\) 的单射作拉回。
+这样就把式~\eqref{rank:translate} 实现为所需来源的一个子对象，
+该来源的秩为 \((4+2r)\)。
+
+为得到下界，我们将计入 \(r-1\) 个线性无关的直接扩张以及根基的平方的一个非零作用。
+取命题中所述的任意一个有理来源 \(D\)。由单个素数处的稠密性，
+子商呈示可提升到 \(\cM(\Q)_L\)，见\cite[推论~2.2]{Density}。
+在 \(\cM(\Q)\) 的有理张量群的坐标代数中使用 Betti 矩阵系数。
+记 \(C=C(D)\) 为 \(D\) 的系数张成的空间。
+系统 \(M_{x,y}\) 的所有系数都属于 \(C\otimes_\Q L\)，
+这是由命题~\ref{paths:recovery} 得到的，
+与呈示这个子商时选用的基无关。
+
+将 \(M'\) 的底层有理向量空间及各个扩张 \(P_j\)（代表 \(h_j\)）的底层有理向量空间作分裂，
+要求与分次片的认同相容。在这些基下，\(M_{x,y}\) 上的作用矩阵与 \(M'\) 的作用矩阵一致，
+只有从 \(s\) 到 \(z\) 的块例外。在这一块上，
+要加上以 \(\beta_j\) 为权对各 \(P_j\) 的相应块作的加权和。
+这既可由上述按列构造得到，也可通过在式~\eqref{rank:translate} 中取 Baer 和得到。
+将这些矩阵元模去 \(C\)。由 \(1\) 和各 \(\beta_j\) 的线性无关性，\(M'\) 的每个系数和每个 \(P_j\) 的所有非对角系数都属于 \(C\)。
+那些对角系数在 \(M'\) 中已经出现。
+
+现在转到有限维代数 \(A=C^\vee\) 上工作。
+这些系统全都给出 \(A\) 模，且 \(D\) 是忠实模\cite[引理~2.13]{hDeligneMilne}。
+各个模仍用原来的字母表示。记 \(J\) 为 \(A\) 的根基。
+令 \(a,b\) 为 \(s,z\) 在 \(D\) 中各自的重数。
+由绝对单性，它们在 \(A/J\) 中对应的块都是有理数域上的全矩阵代数。
+从每个块中各取一个秩一幂等元，分别提升为 \(e,f\)。
+关于一次扩张和通常箭图的关系，参见\cite[第~II 章，\S3 和第~III 章，引理~2.12]{rankAssem}。对于具有这两个分裂块的左模，
+由~\cite[定理~30.1 的证明]{Density} 中的计算得到
+\[
+      r-1\le \dim_\Q\Ext^1_A(s,z)
+           =\dim_\Q(fJe/fJ^2e),\qquad
+      \dim_\Q fAe\le ab .
+\]
+第一个不等式来自各 \(P_j\) 的线性无关性。
+对于最后一个不等式，注意 \(fAe\) 从 \(eD\) 到 \(fD\) 的作用是忠实的，
+且这两个空间的维数分别为 \(a,b\)。
+
+额外的一维来自 \(fJ^2e\)。事实上，\(JM'\subset N\) 满射到 \(t=N/z\)，
+因为 \(M'/z\) 不分裂。由于 \(N\) 也不分裂，
+必有 \(JM'=N\)，进而有 \(J^2M'=JN=z\)。
+子模 \(AeM'\) 满射到为单对象的顶层商，从而由 Nakayama 引理等于 \(M'\)。
+因此 \(fJ^2 e M'=f z\ne0\)。
+于是得到 \(ab\ge r\)。对于 \(r=1,2,3\)，
+这蕴含 \(a+b\ge r+1\)。组成因子 \(t\) 也出现在 \(D\) 中。
+这三个组成因子的秩都是二，由此得到所断言的下界。
+\end{proof}
+
+特别地，\(M_{x,y}\) 具有与其自身同秩的有理模型，
+当且仅当 \(x,y\in\Q\)。对于所有 \(x,y\)，
+它的两个相邻扩张的中间项都有有理模型。要看出 \(1\) 在所张成的空间中的作用，
+可以在构造中把 \(U\) 换成 \(\one\oplus T\)。
+取 \(y=0\) 且 \(x\notin\Q\)。
+现在中间的平面分裂为直和项。对顶层商作数乘，就可将剩下的不带标记的扩张 \(xc\) 与 \(c\) 认同，
+从而得到一个秩为六的有理模型。
+
+
+
+\section{有理系统与曲线上的实现}\label{sec:payoff-descent}
+
+\subsection{保留给定的系统}
+
+假设给定一个有理同时系统 \(Y\)，连同它的周期矩阵。
+使我们能够只用一个素数的条件之一，是在 \(Y\) 和用来比较的经典对象上具有\emph{联合稠密性}。
+具体地说，在包含这些对象的系统的某个满的中性 Tannaka 范畴中，Galois 群在这些对象的直和上于该素数处的像的闭包，
+必须等于扩张标量后同时 Betti 群的像。即使已知每个直和项上分别具有稠密性，
+这一条件仍是对直和本身的要求。
+
+\begin{theorem}[有理同时实现]\label{payoff:simultaneous}
+假设 \(Y\) 属于有理系统的一个满的中性 Tannaka 范畴，
+该范畴包含 \(\cM(\Q)\)，并配备 Betti 纤维函子和与之相容的正合几何 Galois 实现。
+假设在某个素数 \(\ell\) 处，\(Y_\ell\) 的组成因子和点矩阵满足定理~\ref{intro:planes} 或定理~\ref{intro:lines} 的条件。
+任取一张包含这些组成因子的表以及一个包含连接元支集的有限集 \(B\)。
+针对这些选择，取 \(D\) 如定理~\ref{payoff:finite} 所述。
+那么 \(Y\) 属于 \(\cM(\Q)\) 当且仅当在 \(\ell\) 处，\(Y\oplus D\) 上具有联合稠密性。
+在这种情形，对 \(Y\) 而言，在 \(\Q\) 上，
+同样的跳跃指标界给出必要且充分的条件。
+
+为给出联合稠密性的一个充分判据，再假设几何 Galois 实现诱导环境范畴的权滤过。
+要求在同一个算术结构上具有文献\cite[命题~2.4]{Density} 中按权分层的联合滤过截面呈示，
+所涉及的对象为单位对象以及由 \(Y\oplus D,T\) 和它们的对偶组成的张量字。
+对于每个这样的系统，其水平形式与 de~Rham 空间之间的有理认同必须同时在所有地方给出指定的滤过和周期映射。
+\end{theorem}
+
+\begin{proof}
+设 \(\Pi\) 为给定环境范畴上 Betti 纤维函子的群。
+在每个经典系统上，包括在有限直和上，\(\Pi\) 的像都包含在经典 Betti 群的像中。
+在 \(\Q_\ell\) 上，它包含 Galois 群的像，
+因而包含该像的闭包，而这一闭包就是整个经典群像\cite[定理~2.1]{Density}。
+因此两个有理群像一致。特别地，在环境范畴中取经典系统的子商，
+所得对象仍是经典的。如果 \(Y\) 是经典的，将此论证应用于 \(Y\oplus D\) 就得到联合稠密性。
+
+反过来，把 \(Y_\ell\) 呈示为 \(D_\ell\) 的若干副本的直和的子商。
+由联合稠密性，这些子空间和到 \(Y_\ell\) 的同构都是 \(\Pi_{\Q_\ell}\) 等变的。
+由推论~\ref{paths:descent}，得到用 \(D\) 的若干副本给出的有理子商呈示，
+它保持所有原有的比较映射。因此 \(Y\) 是经典的。
+现在可以把所用的表限制在 \(Y_\ell\) 中实际出现的组成因子上，
+再重复这一论证，因为对新的来源也有联合稠密性。跳跃指标界给出这一来源或其对偶的有效性。
+必要性单在 \(\ell\) 处就能得到。对于张量字上的充分条件，
+应用~\cite[命题~2.4]{Density} 即可。
+\end{proof}
+
+举例来说，取文献\cite[命题~2.4 之后的例子]{Density} 中权为零的直线，
+将它与 \(T\) 作张量积，得到 \(Y\)。在所指明的基下，\(Y\) 具有 \(T\) 的全部 Galois 作用和有限地方处的比较，
+而无穷处从 Betti 到 de~Rham 的比较映射则乘了二。
+在这两条直线中任一条上，分圆特征标的像都是无限的，
+因而在 \(\mathbf G_m\) 中 Zariski 稠密。
+在两者的直和上，它的闭包是对角子群。倘若 Betti 张量群的像也是对角子群，
+这两条直线作为系统就会同构。然而，单凭一个有限地方处的比较和无穷处的比较就能排除这种可能。
+因此，在各个直和项上分别检验稠密性，不能检测出给定的 \(Y\) 所遇到的障碍。
+
+\subsection{何时原来的代数簇就已足够}
+
+在定理中的有理系统内，考虑单位对象的一个非零扩张 \(e\)，
+子对象是权严格为负的系数对象 \(V\)，并且整个中间项都是经典的。
+设 \(U\subseteq V\) 为使 \(e\) 模去 \(U\) 后分裂的最小子对象。
+允许改变代数簇，并允许取从代数循环的系数对象到 \(V\) 的任意系统映射。
+那么最小的高阶 Chow 次数等于 \(-1\) 减去 \(U\) 的最低权\cite[定理~1.1]{Degree}。
+若要在两个方向上使用同一个代数循环，还必须对 Nori 动机的一个扩张施加额外条件\cite[定理~20.2]{Degree}。
+在 \(\cD^*\) 中作补全给出一个经典实现。
+在那里得到的一个填充未必出自原来的几何动机范畴。
+
+对于两个跳跃区间相接的平面，对偶性给出以 \(H_E\otimes H_{E'}\) 为子对象的单位对象扩张。
+每个这种有理类在 \(E\times E'\) 本身上都有一个高阶 Chow 次数为一的双向实现，
+且嵌入与投影固定（文献~\cite{HigherCycles} 的定理~1.1）。
+
+\subsection{对数联络}
+
+用 \(\cC_\Q\) 表示算术张量曲线上的复系数对数联络范畴，
+要求复系数在无穷处具有代数性，并在无穷处和任意有限多个有限轨道上作标记。
+在其分次纤维上，闭形式构成的图表 \(a\) 对应的联络具有矩阵 \(\alpha=a-h(a^2)\)，
+其中 \(h\) 是支撑在无穷处的同伦\cite[定理~11.2]{Log}。
+这个修正使联络平坦，同时不改变任何有限地方处的矩阵元。
+它并不确定不相邻分次片之间的闭矩阵元。现在我们可以为这些矩阵元连同其他所有矩阵元一起给出几何来源。
+
+用 \(\rho_\ell\) 表示 \(\ell\) 处的 Galois 实现函子，并按所指明的方式扩张标量。
+
+\begin{theorem}
+\label{payoff:curve}
+对任何指定的容许价格，如文献~\cite[命题~14.1]{Density} 那样取一个带标记的算术结构。
+按照该文献，固定 \(\ell\)、\(\iota:\overline{\Q}_\ell\hookrightarrow\C\) 以及一个混合张量等价 \(\Psi_\Q\)。
+复合函子
+\[
+  \cM(\Q)_\C \xrightarrow{\ \rho_\ell\ } \cA_\C
+                   \xrightarrow{\ \Psi_\Q\ }\cC_\Q
+\]
+是全忠实的，且其像对取子商封闭。凡是各分次因子都是定理~\ref{intro:planes} 中椭圆类型的像的对数联络，
+都属于该函子的像。若还允许直线类型，则其像包含所有在通过该复合函子搬移的点坐标下满足式\eqref{intro:products} 的这类联络。
+用同样的跳跃指标检验，即可判定联络是否属于两个未经扭曲的范畴的像。
+\end{theorem}
+
+\begin{proof}
+关于 \(\rho_\ell\) 的断言由第~\ref{sec:payoff} 节中的标量扩张论证得到。
+第二个函子是等价。对一个给定的有限图表，取它在 \(\Psi_\Q\) 下的逆像。
+分次片及两个相邻点扩张块所满足的条件，恰好就是定理~\ref{payoff:filtered} 在 \(K=\C\) 时所用的条件。
+关于各个界的证明无须改变。
+\end{proof}
+
+点坐标是 Kummer 类在选定的比较映射下的像。
+调和维数不能确定这些坐标。即使固定每个有限地方处的局部对，
+在无穷处也仍有自由度~\cite[第~85.3 节]{Mixed}。
+对于校准后的点映射及其高度配对，见\cite[式~(1.1)]{Heights}。
+
+从曲线过渡到代数对时，定理~\ref{payoff:filtered} 和定理~\ref{payoff:finite} 甚至保留了那些跳过任意多个分次片的箭头。
+这里每个单分次片的几何来源都是给定的。Fontaine--Mazur 问题则要求我们仅从算术假设出发，
+找出这样的几何来源。
+
+\bookmarksetup{startatroot}
+
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{10}
+
+\bibitem{rankAssem}
+Ibrahim Assem, Daniel Simson, and Andrzej Skowro\'nski, \emph{Elements of the
+  representation theory of associative algebras. {Vol.~1}. {Techniques} of
+  representation theory}, London Mathematical Society Student Texts, vol.~65,
+  Cambridge University Press, Cambridge, 2006.\par
+\nopagebreak[4]
+译名《结合代数表示论基础，第一卷，表示论技巧》。
+
+\bibitem{chAyoub}
+Joseph Ayoub, \emph{Anabelian presentation of the motivic {Galois} group in
+  characteristic zero}, Forum Math. Sigma \textbf{14} (2026), e139, 251 pp.\par
+\nopagebreak[4]
+译名《特征零情形下动机 Galois 群的远阿贝尔呈示》。
+
+\bibitem{dgmBBD}
+A.~A. Beilinson, J.~Bernstein, and P.~Deligne, \emph{Faisceaux pervers},
+  Analyse et topologie sur les espaces singuliers, {I} ({Luminy}, 1981),
+  Ast\'erisque, vol. 100, Soci\'et\'e Math\'ematique de France, Paris, 1982,
+  \href{https://www.numdam.org/item/AST_1982__100__1_0/}{Text}, pp.~5--171.\par
+\nopagebreak[4]
+译名《反常层》。
+
+\bibitem{hBellaicheBK}
+Jo{\"e}l Bella{\"i}che, \emph{An introduction to the conjecture of {Bloch} and
+  {Kato}},
+  \href{https://math.stanford.edu/~conrad/BSDseminar/refs/BKintro.pdf}{Lecture
+  notes}, Honolulu, 2009.\par
+\nopagebreak[4]
+译名《Bloch 和 Kato 猜想导论》。
+
+\bibitem{perBerger}
+Laurent Berger, \emph{Repr{\'e}sentations {$p$}-adiques et {\'e}quations
+  diff{\'e}rentielles}, Invent. Math. \textbf{148} (2002), 219--284,
+  \href{https://perso.ens-lyon.fr/laurent.berger/articles/article02.pdf}{Author's
+  text}.\par
+\nopagebreak[4]
+译名《\(p\) 进表示与微分方程》。
+
+\bibitem{hBettsLitt}
+L.~Alexander Betts and Daniel Litt, \emph{Semisimplicity of the {Frobenius}
+  action on {$\pi_1$}}, {$p$}-adic {Hodge} Theory, Singular Varieties, and
+  Non-Abelian Aspects (Bhargav Bhatt and Martin Olsson, eds.), Simons Symposia,
+  Springer, Cham, 2023, Numbering from
+  \href{https://arxiv.org/abs/1912.02167v2}{arXiv:1912.02167v2}, pp.~17--64.\par
+\nopagebreak[4]
+译名《Frobenius 在 \(\pi_1\) 上作用的半单性》。编号据 arXiv:1912.02167v2。
+
+\bibitem{hBlochKato}
+Spencer Bloch and Kazuya Kato, \emph{{$L$}-functions and {Tamagawa} numbers of
+  motives}, The Grothendieck Festschrift, Volume I, Progr. Math., vol.~86,
+  Birkh{\"a}user, Boston, 1990, pp.~333--400.\par
+\nopagebreak[4]
+译名《动机的 \(L\) 函数与 Tamagawa 数》。
+
+\bibitem{hBrownTate}
+Francis Brown, \emph{Mixed {Tate} motives over {$\mathbb{Z}$}}, Ann. of Math.
+  (2) \textbf{175} (2012), no.~2, 949--976.\par
+\nopagebreak[4]
+译名《\(\mathbb{Z}\) 上的混合 Tate 动机》。
+
+\bibitem{hBrownPeriods}
+\bysame, \emph{Motivic periods and {$\mathbb{P}^1\setminus\{0,1,\infty\}$}},
+  Proceedings of the {International Congress of Mathematicians}, {Seoul} 2014
+  (Seoul), vol.~II, Kyung Moon Sa, 2014,
+  \href{https://arxiv.org/abs/1407.5165}{arXiv:1407.5165}, pp.~295--318.\par
+\nopagebreak[4]
+译名《动机周期与 \(\mathbb{P}^1\setminus\{0,1,\infty\}\)》。
+
+\bibitem{hCarlsonHain}
+James~A. Carlson and Richard~M. Hain, \emph{Extensions of variations of mixed
+  {Hodge} structure}, Th{\'e}orie de {Hodge}, {Luminy}, juin 1987,
+  Ast{\'e}risque, vol. 179--180, Soci{\'e}t{\'e} Math{\'e}matique de France,
+  1989, \href{https://www.numdam.org/item/AST_1989__179-180__39_0/}{Numdam},
+  pp.~39--65.\par
+\nopagebreak[4]
+译名《混合 Hodge 结构变分的扩张》。
+
+\bibitem{pChin}
+William Chin, \emph{A brief introduction to coalgebra representation theory},
+  Hopf Algebras, Lecture Notes in Pure and Applied Mathematics, vol. 237,
+  Marcel Dekker, New York, 2004,
+  \href{https://condor.depaul.edu/~wchin/crt.pdf}{Author's version},
+  pp.~109--131.\par
+\nopagebreak[4]
+译名《余代数表示论简明导论》。
+
+\bibitem{hCKQ}
+William Chin, Mark Kleiner, and Declan Quinn, \emph{Almost split sequences for
+  comodules}, J. Algebra \textbf{249} (2002), no.~1, 1--19.\par
+\nopagebreak[4]
+译名《余模的几乎分裂序列》。
+
+\bibitem{hCorwinElliptic}
+David Corwin, \emph{Explicit motivic mixed elliptic {Chabauty}--{Kim}}, 2021,
+  \href{https://arxiv.org/abs/2102.08371v1}{arXiv:2102.08371v1}.\par
+\nopagebreak[4]
+译名《显式的动机混合椭圆 Chabauty–Kim 方法》。
+
+\bibitem{hDeligneHodgeII}
+Pierre Deligne, \emph{Th{\'e}orie de {Hodge}, {II}}, Publ. Math. Inst. Hautes
+  {\'E}tudes Sci. (1971), no.~40, 5--57,
+  \href{https://www.numdam.org/article/PMIHES_1971__40__5_0.pdf}{Numdam}.\par
+\nopagebreak[4]
+译名《Hodge 理论 II》。
+
+\bibitem{hDeligneHodgeIII}
+\bysame, \emph{Th{\'e}orie de {Hodge}, {III}}, Publ. Math. Inst. Hautes
+  {\'E}tudes Sci. (1974), no.~44, 5--77,
+  \href{https://www.numdam.org/article/PMIHES_1974__44__5_0.pdf}{Numdam}.\par
+\nopagebreak[4]
+译名《Hodge 理论 III》。
+
+\bibitem{coordDG}
+Pierre Deligne and Alexander~B. Goncharov, \emph{Groupes fondamentaux
+  motiviques de {Tate} mixte}, Ann. Sci. {\'E}cole Norm. Sup. (4) \textbf{38}
+  (2005), no.~1, 1--56,
+  \href{https://www.numdam.org/item/ASENS_2005_4_38_1_1_0/}{Numdam}.\par
+\nopagebreak[4]
+译名《混合 Tate 型的动机基本群》。
+
+\bibitem{hDeligneMilne}
+Pierre Deligne and James~S. Milne, \emph{Tannakian categories}, Hodge Cycles,
+  Motives, and {Shimura} Varieties, Lecture Notes in Math., vol. 900, Springer,
+  Berlin, 1982, pp.~101--228.\par
+\nopagebreak[4]
+译名《Tannaka 范畴》。
+
+\bibitem{hDupontFresan}
+Cl{\'e}ment Dupont and Javier Fres{\'a}n, \emph{A construction of the
+  polylogarithm motive}, {\'E}pijour. G{\'e}om. Alg{\'e}brique \textbf{9}
+  (2025), Art. 3, \href{https://epiga.episciences.org/15277/pdf}{Journal text}.\par
+\nopagebreak[4]
+译名《多对数动机的一种构造》。
+
+\bibitem{hEskandariBlended}
+Payman Eskandari, \emph{On blended extensions in filtered abelian categories
+  and motives with maximal unipotent radicals}, Doc. Math. \textbf{31} (2026),
+  no.~5, 1201--1257.\par
+\nopagebreak[4]
+译名《论滤过阿贝尔范畴中的混合扩张与具有极大幺幂根基的动机》。
+
+\bibitem{hFaltings83}
+Gerd Faltings, \emph{Endlichkeitss\"atze f\"ur abelsche {Variet\"aten} \"uber
+  {Zahlk\"orpern}}, Invent. Math. \textbf{73} (1983), no.~3, 349--366,
+  \href{https://doi.org/10.1007/BF01388572}{Erratum}, ibid. \textbf{75} (1984),
+  381.\par
+\nopagebreak[4]
+译名《数域上阿贝尔簇的有限性定理》。勘误载于同刊第 75 卷（1984 年）第 381 页。
+
+\bibitem{hFontaineValeurs}
+Jean-Marc Fontaine, \emph{Valeurs sp{\'e}ciales des fonctions {$L$} des
+  motifs}, S{\'e}minaire Bourbaki, 1991--1992, Ast{\'e}risque, vol. 206, Soc.
+  Math. France, Paris, 1992, Expos{\'e} 751, pp.~205--249.\par
+\nopagebreak[4]
+译名《动机 \(L\) 函数的特殊值》。
+
+\bibitem{hFontaineMazur}
+Jean-Marc Fontaine and Barry Mazur, \emph{Geometric {Galois} representations},
+  Elliptic Curves, Modular Forms, and {Fermat's} Last Theorem, Ser. Number
+  Theory, vol.~I, Int. Press, Cambridge, MA, 1995, pp.~41--78.\par
+\nopagebreak[4]
+译名《几何 Galois 表示》。
+
+\bibitem{coordGabriel}
+Peter Gabriel, \emph{Unzerlegbare {Darstellungen} {I}}, Manuscripta Math.
+  \textbf{6} (1972), 71--103,
+  \href{https://doi.org/10.1007/BF01298413}{Springer}.\par
+\nopagebreak[4]
+译名《不可分解表示 I》。
+
+\bibitem{pGazakiLove}
+Evangelia Gazaki and Jonathan Love, \emph{Torsion phenomena for zero-cycles on
+  a product of curves over a number field}, Research in Number Theory
+  \textbf{10} (2024), Article 35,
+  \href{https://arxiv.org/abs/2204.05876v2}{Author version}.\par
+\nopagebreak[4]
+译名《数域上曲线乘积的零维代数循环的挠现象》。
+
+\bibitem{chGHN}
+David Gepner, Rune Haugseng, and Thomas Nikolaus, \emph{Lax colimits and free
+  fibrations in {$\infty$}-categories}, Doc. Math. \textbf{22} (2017),
+  1225--1266.\par
+\nopagebreak[4]
+译名《\(\infty\) 范畴中的松余极限与自由纤维化》。
+
+\bibitem{chGlasman}
+Saul Glasman, \emph{A spectrum-level {Hodge} filtration on topological
+  {Hochschild} homology}, Selecta Math. (N.S.) \textbf{22} (2016), no.~3,
+  1583--1612.\par
+\nopagebreak[4]
+译名《拓扑 Hochschild 同调上谱层面的 Hodge 滤过》。
+
+\bibitem{hGoncharovElliptic}
+Alexander Goncharov, \emph{Mixed elliptic motives}, {Galois} representations in
+  arithmetic algebraic geometry, London Math. Soc. Lecture Note Ser., vol. 254,
+  Cambridge Univ. Press, Cambridge, 1998, pp.~147--222. Theorem numbering
+  follows the
+  \href{https://sasha-goncharov.github.io/preprint_1997_93.pdf}{author's 1997
+  version}.\par
+\nopagebreak[4]
+译名《混合椭圆动机》。定理编号从作者的 1997 年版。
+
+\bibitem{hGreenSchroll}
+Edward~L. Green and Sibylle Schroll, \emph{Almost gentle algebras and their
+  trivial extensions}, Proc. Edinb. Math. Soc. (2) \textbf{62} (2019), no.~2,
+  489--504, \href{https://arxiv.org/abs/1603.03587v2}{Authors' version}.\par
+\nopagebreak[4]
+译名《几乎温和代数及其平凡扩张》。
+
+\bibitem{chTohoku}
+Alexander Grothendieck, \emph{Sur quelques points d'alg{\`e}bre homologique},
+  T\^ohoku Math. J. (2) \textbf{9} (1957), no.~2, 119--183.\par
+\nopagebreak[4]
+译名《论同调代数中的若干问题》。
+
+\bibitem{hGrothSGA7}
+\bysame, \emph{Groupes de monodromie en g{\'e}om{\'e}trie alg{\'e}brique. {I}},
+  Lecture Notes in Math., vol. 288, Springer, Berlin, 1972, {SGA 7 I}, avec la
+  collaboration de M.~Raynaud et D.~S.~Rim.\par
+\nopagebreak[4]
+译名《代数几何中的单值群 I》。M.~Raynaud 与 D.~S.~Rim 协作。
+
+\bibitem{hHainMatsumoto}
+Richard Hain and Makoto Matsumoto, \emph{Weighted completion of {Galois} groups
+  and {Galois} actions on the fundamental group of {$\mathbb
+  P^1-\{0,1,\infty\}$}}, Compos. Math. \textbf{139} (2003), 119--167.\par
+\nopagebreak[4]
+译名《Galois 群的加权完备化与 Galois 群在 \(\mathbb P^1-\{0,1,\infty\}\) 的基本群上的作用》。
+
+\bibitem{realHarrer}
+Daniel Harrer, \emph{Comparison of the categories of motives defined by
+  {Voevodsky} and {Nori}}, Ph.D. thesis, Albert-Ludwigs-Universit\"at Freiburg,
+  2016, \href{https://arxiv.org/abs/1609.05516}{arXiv:1609.05516}.\par
+\nopagebreak[4]
+译名《Voevodsky 与 Nori 所定义的动机范畴之比较》。
+
+\bibitem{coordHuberKalck}
+Annette Huber and Martin Kalck, \emph{Dimension formulas for period spaces via
+  motives and species},
+  \href{https://arxiv.org/abs/2405.21053v2}{arXiv:2405.21053v2}, 2025.\par
+\nopagebreak[4]
+译名《借助动机和种（species）得到的周期空间维数公式》。
+
+\bibitem{jmnPath}
+Pascual Jara, Luis~M. Merino, and Gabriel Navarro, \emph{On path coalgebras of
+  quivers with relations}, Colloq. Math. \textbf{102} (2005), no.~1, 49--65.\par
+\nopagebreak[4]
+译名《论带关系箭图的路径余代数》。
+
+\bibitem{hKatoHeights}
+Kazuya Kato, \emph{Height functions for motives}, Selecta Math. (N.S.)
+  \textbf{24} (2018), no.~1, 403--472,
+  \href{https://arxiv.org/abs/1701.07082v2}{arXiv:1701.07082v2}.\par
+\nopagebreak[4]
+译名《动机的高度函数》。
+
+\bibitem{hKimAlbanese}
+Minhyong Kim, \emph{The unipotent {Albanese} map and {Selmer} varieties for
+  curves}, Publ. Res. Inst. Math. Sci. \textbf{45} (2009), no.~1, 89--133,
+  \href{https://www.kurims.kyoto-u.ac.jp/~prims/pdf/45-1/45-1-4.pdf}{Journal
+  text}.\par
+\nopagebreak[4]
+译名《曲线的幺幂 Albanese 映射与 Selmer 簇》。
+
+\bibitem{pointsLevin}
+Andrey~M. Levin, \emph{Elliptic polylogarithms in {$K$}-theory}, J. Math. Sci.
+  \textbf{81} (1996), no.~3, 2657--2666, Numbering from
+  \href{https://archive.mpim-bonn.mpg.de/id/eprint/4136/1/preprint_1994_38.pdf}{MPI/94-38}.\par
+\nopagebreak[4]
+译名《\(K\) 理论中的椭圆多对数》。编号据 MPI/94-38。
+
+\bibitem{chHTT}
+Jacob Lurie, \emph{Higher {Topos Theory}}, Annals of Mathematics Studies, vol.
+  170, Princeton University Press, Princeton, NJ, 2009,
+  \href{https://www.math.ias.edu/~lurie/papers/HTT.pdf}{Author's April 2017
+  revision}.\par
+\nopagebreak[4]
+译名《高阶拓扑斯理论》。所附链接为作者 2017 年 4 月的修订版。
+
+\bibitem{chHA}
+\bysame, \emph{Higher {Algebra}}, 2017,
+  \href{https://www.math.ias.edu/~lurie/papers/HA.pdf}{September 18 version}.\par
+\nopagebreak[4]
+译名《高阶代数》。采用 9 月 18 日版。
+
+\bibitem{rankDH}
+{Nguyen Dai Duong} and {Ph\`ung H\^o Hai}, \emph{Tannakian duality over
+  {Dedekind} rings and applications}, Math. Z. \textbf{288} (2018), 1103--1142,
+  Numbering as in \href{https://arxiv.org/abs/1311.1134v3}{arXiv:1311.1134v3}.\par
+\nopagebreak[4]
+译名《Dedekind 环上的 Tannaka 对偶及其应用》。编号同 arXiv:1311.1134v3。
+
+\bibitem{realNori}
+Madhav~V. Nori, \emph{Constructible sheaves}, Algebra, arithmetic and geometry,
+  Parts I, II (Mumbai, 2000), Tata Inst. Fund. Res. Stud. Math., vol.~16, Tata
+  Inst. Fund. Res., Bombay, 2002,
+  \href{https://arxiv.org/abs/1808.02417}{arXiv:1808.02417}, pp.~471--491.\par
+\nopagebreak[4]
+译名《可构造层》。
+
+\bibitem{TSh}
+{OpenAI}, \emph{{Finiteness of Tate--Shafarevich groups of abelian varieties
+  over number fields}}, Preprint, December 19, 2026,
+  \articleid{Finiteness-of-Tate-Shafarevich-groups-of-abelian-varieties-over-number-fields-December-19-2026}.\par
+\nopagebreak[4]
+译名《数域上阿贝尔簇的 Tate–Shafarevich 群的有限性》。
+
+\bibitem{Density}
+{OpenAI}, \emph{Galois density at one prime and extensions by positive twists}, The arithmetic tensor curve, Paper~XVI.B, December 30, 2026.\par
+\nopagebreak[4]
+译名《一个素数处的 Galois 稠密性与以正扭曲为子对象的扩张》。
+
+\bibitem{Heights}
+{OpenAI}, \emph{{Selmer heights as cup products on the arithmetic tensor curve}},
+  Preprint, December 30, 2026,
+  \articleid{Heights-and-harmonic-forms-on-the-arithmetic-tensor-curve-December-30-2026}.\par
+\nopagebreak[4]
+译名《作为算术张量曲线上杯积的 Selmer 高度》。
+
+\bibitem{HigherCycles}
+{OpenAI}, \emph{{Surjectivity of the higher regulator on products of elliptic curves over the rationals}}, Preprint,
+  December 30, 2026,
+  \articleid{Higher-cycles-on-products-of-elliptic-curves-December-30-2026}.\par
+\nopagebreak[4]
+译名《有理数域上椭圆曲线乘积的高阶调节子映射的满射性》。
+
+\bibitem{Log}
+{OpenAI}, \emph{{Higgs bundles, logarithmic connections, and orders of vanishing}},
+  Preprint, December 30, 2026,
+  \articleid{Logarithmic-connections-on-the-arithmetic-tensor-curve-December-30-2026}.\par
+\nopagebreak[4]
+译名《Higgs 丛、对数联络与消失阶》。
+
+\bibitem{Mixed}
+{OpenAI}, \emph{Mixed reciprocity and the Bloch--Kato conjecture},
+  The arithmetic tensor curve, Paper~XIII, December 30, 2026.\par
+\nopagebreak[4]
+译名《混合互反性与 Bloch–Kato 猜想》。
+
+\bibitem{Selmer}
+{OpenAI}, \emph{{Selmer groups and the multiplicity of a central zero}},
+  Preprint, December 30, 2026,
+  \articleid{Selmer-groups-and-the-multiplicity-of-a-central-zero-December-30-2026}.\par
+\nopagebreak[4]
+译名《Selmer 群与中心零点的重数》。
+
+\bibitem{Degree}
+{OpenAI}, \emph{{The least higher Chow degree of an extension}}, Preprint,
+  December 30, 2026,
+  \articleid{The-least-higher-Chow-degree-of-an-extension-December-30-2026}.\par
+\nopagebreak[4]
+译名《扩张的最小高阶 Chow 次数》。
+
+\bibitem{hPatashnickElliptic}
+Owen Patashnick, \emph{A candidate for the abelian category of mixed elliptic
+  motives}, J. K-Theory \textbf{12} (2013), no.~3, 569--600,
+  \href{https://arxiv.org/abs/1010.4685v2}{Author's version}.\par
+\nopagebreak[4]
+译名《混合椭圆动机的阿贝尔范畴的一个候选》。
+
+\bibitem{chartQuillen}
+Daniel Quillen, \emph{Higher algebraic {$K$}-theory: {I}}, Higher
+  {$K$}-Theories, Lecture Notes in Mathematics, vol. 341, Springer, Berlin,
+  1973, pp.~85--147.\par
+\nopagebreak[4]
+译名《高阶代数 \(K\) 理论 I》。
+
+\bibitem{chSerre}
+Jean-Pierre Serre, \emph{Homologie singuli\`ere des espaces fibr\'es.
+  {Applications}}, Ann. of Math. (2) \textbf{54} (1951), 425--505.\par
+\nopagebreak[4]
+译名《纤维空间的奇异同调及其应用》。
+
+\bibitem{hSuslinVoevodskySing}
+Andrei Suslin and Vladimir Voevodsky, \emph{Singular homology of abstract
+  algebraic varieties}, Invent. Math. \textbf{123} (1996), 61--94,
+  \url{https://www.math.ias.edu/vladimir/sites/math.ias.edu.vladimir/files/singular_homology_published.pdf}.\par
+\nopagebreak[4]
+译名《抽象代数簇的奇异同调》。
+
+\bibitem{chTubach}
+Swann Tubach, \emph{On the {Nori} and {Hodge} realisations of {Voevodsky}
+  motives}, Compos. Math. \textbf{161} (2025), no.~9, 2155--2201.\par
+\nopagebreak[4]
+译名《论 Voevodsky 动机的 Nori 实现和 Hodge 实现》。
+
+\bibitem{realVoevTri}
+Vladimir Voevodsky, \emph{Triangulated categories of motives over a field},
+  Cycles, Transfers, and Motivic Homology Theories, Ann. of Math. Stud., vol.
+  143, Princeton Univ. Press, 2000, pp.~188--238.\par
+\nopagebreak[4]
+译名《域上的动机三角范畴》。
+
+\bibitem{traceWaldhausen}
+Friedhelm Waldhausen, \emph{Algebraic {$K$}-theory of spaces}, Algebraic and
+  Geometric Topology, Lecture Notes in Mathematics, vol. 1126, Springer, 1985,
+  pp.~318--419.\par
+\nopagebreak[4]
+译名《空间的代数 \(K\) 理论》。
+
+\end{thebibliography}
+
+\end{document}
