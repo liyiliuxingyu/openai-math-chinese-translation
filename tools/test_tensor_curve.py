@@ -1,0 +1,128 @@
+"""Regression tests for the paired text and math checks on the arithmetic tensor curve papers."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+import structure
+import tensor_curve
+
+
+P = Path(__file__).resolve().parents[1] / "paper_updates"
+EN = P / "original/0804"
+ZH = P / "translated/0804"
+
+
+class TestTensorCurve(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        source, cls.digest = structure.read(EN / "paper.tex")
+        cls.preamble, cls.body = source.split(structure.MARKER)
+        cls.translation = structure.read(ZH / "main.tex")[0]
+
+    def compare(self, translation):
+        front, body = translation.split(structure.MARKER)
+        return tensor_curve.prepare(self.preamble, self.body, front, body, 804, self.digest)
+
+    def test_accepted_text(self):
+        self.compare(self.translation)
+        comparison = structure.compare(EN, ZH)
+        self.assertTrue(comparison["ok"], comparison["errors"])
+        for k, n in {"blocks": 306, "labels": 63, "citations": 122, "bibitems": 31,
+                     "references": 165, "tikz_geometry": 2}.items():
+            self.assertEqual(comparison["counts"][k], n)
+
+    def test_sign_figure_and_citations(self):
+        for src, dst in (
+            ("248^2-249", "248^2+249"), (r"\phi_{\sigma_v}", r"\phi_{\pi_v}"),
+            ("{所求扩张}", "{循环扩张}"), ("{删去的节点}", "{所有节点}"),
+            ("问题~4 和~5", "问题~4 和~6"), ("#page=50", "#page=51"),
+            ("译名《", "《"), ("10.1073/pnas", "10.1072/pnas"),
+            ("Claude Chevalley", "Claude Chévalley"), (r"\newcommand{\printedtitle}", r"\newcommand{\titleB}"),
+        ):
+            with self.subTest(src=src):
+                self.assertIn(src, self.translation)
+                with self.assertRaises(ValueError):
+                    self.compare(self.translation.replace(src, dst, 1))
+
+    def test_label_and_proof_corruption(self):
+        with TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            for src, dst in (
+                (r"\label{intro:main}", r"\label{intro:wrong}"),
+                (r"\ref{intro:main}", r"\ref{intro:wrong}"),
+                (r"\begin{proof}", r"\begin{remark}"),
+                (r"\begin{lemma}", r"\begin{theorem}"),
+            ):
+                with self.subTest(src=src):
+                    self.assertIn(src, self.translation)
+                    (target / "main.tex").write_bytes(self.translation.replace(src, dst, 1).encode())
+                    self.assertFalse(structure.compare(EN, target)["ok"])
+
+
+class TestIteratedEllipticExtensions(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.en = P / "original/0796"
+        cls.zh = P / "translated/0796"
+        source, cls.digest = structure.read(cls.en / "paper.tex")
+        cls.preamble, cls.body = source.split(structure.MARKER)
+        cls.translation = structure.read(cls.zh / "main.tex")[0]
+
+    def test_accepted_text(self):
+        comparison = structure.compare(self.en, self.zh)
+        self.assertTrue(comparison["ok"], comparison["errors"])
+        expected = {"blocks": 360, "inline": 1447, "display": 89, "labels": 80,
+                    "references": 168, "bibitems": 56, "nodes": 14, "citations": 157,
+                    "env": 209, "tikz_geometry": 2}
+        for key, value in expected.items():
+            self.assertEqual(comparison["counts"][key], value)
+
+    def test_elliptic_formulae_and_notes(self):
+        for src, dst in (
+            (r"\pi_E([0]-[P])", r"\pi_E([P]-[0])"), ("X_b X_a", "X_a X_b"),
+            (r"N_2(z^2)=2zt", r"N_2(z^2)=zt"), ("4+2r", "4-2r"),
+            ("{直接扩张}", "{相继扩张}"), ("{ 在 }\\Q\\text{ 上不同源}", "{ 在 }\\Q\\text{ 上同源}"),
+            ("定理~3--4]{hFaltings83}", "定理~3]{hFaltings83}"),
+            ("MPI/94-38。", "MPI/94-39。"), ("译名《", "《"), ("第 381 页。", "第 380 页。"),
+        ):
+            with self.subTest(src=src):
+                self.assertIn(src, self.translation)
+                front, body = self.translation.replace(src, dst, 1).split(structure.MARKER)
+                with self.assertRaises(ValueError):
+                    tensor_curve.prepare(self.preamble, self.body, front, body, 796, self.digest)
+
+    def test_elliptic_environments(self):
+        with TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            for src, dst in (
+                (r"\label{points:row}", r"\label{points:column}"),
+                (r"\eqref{points:row}", r"\eqref{points:column}"),
+                (r"\begin{proof}", r"\begin{example}"),
+                (r"\begin{proposition}", r"\begin{corollary}"),
+            ):
+                with self.subTest(src=src):
+                    self.assertIn(src, self.translation)
+                    (target / "main.tex").write_bytes(self.translation.replace(src, dst, 1).encode())
+                    self.assertFalse(structure.compare(self.en, target)["ok"])
+
+
+class TestParallelRanges(unittest.TestCase):
+    def test_files(self):
+        for n, count, bib in ((796, 298, 56), (804, 269, 31)):
+            with self.subTest(n=n):
+                src = (P / f"original/{n:04d}/paper.tex").read_text(encoding="utf-8")
+                zh = (P / f"translated/{n:04d}/main.tex").read_text(encoding="utf-8")
+                tsv = tensor_curve.coverage(src, zh)
+                self.assertEqual(tsv.count("body-"), count)
+                self.assertEqual(tsv.count("bib-"), bib)
+                self.assertEqual((P / f"qa/{n:04d}/coverage.tsv").read_bytes(), tsv.encode())
+                self.assertIn(r"\label{sec:intro}", zh[:12000])
+                changed = zh.replace(r"\label{sec:intro}", "\\label{sec:intro}\n\n多余段落", 1)
+                with self.assertRaises(ValueError):
+                    tensor_curve.coverage(src, changed)
+                with self.assertRaises(ValueError):
+                    tensor_curve.coverage(src, zh.replace(r"\label{sec:intro}", "", 1))
+
+
+if __name__ == "__main__":
+    unittest.main()

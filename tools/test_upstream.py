@@ -27,6 +27,25 @@ def rows(entries, blobs):
 
 
 class Monitor(unittest.TestCase):
+    def test_collection_siblings_and_shared_guide(self):
+        base = "preprints/series/"
+        a, b = [base + name + "/paper.pdf" for name in ("XXIV", "XXV")]
+        titles = {a: {"title": "First"}, b: {"title": "Second"}}
+        index = {name: dict(row, id=str(i)) for i, (name, row)
+                 in enumerate(titles.items(), 1)}
+        before = {a: "1"*40, b: "2"*40, base + "XXIV/src/main.tex": "3"*40}
+        shared = base + "guide/guide.pdf"
+        after = {a: before[a], b: before[b], shared: "4"*40}
+        diff = monitor.compare(index, (titles, before), (titles, after))
+        self.assertEqual(diff["review"], [
+            {"path": a, "changes": ["source_or_companion_changed"]}])
+        self.assertEqual([r["path"] for r in diff["other_changed_blobs"]],
+                         [base + "XXIV/src/main.tex", shared])
+        guide_only = monitor.compare(index, (titles, before),
+                                     (titles, {**before, shared: "4"*40}))
+        self.assertFalse(guide_only["review"])
+        self.assertEqual(guide_only["other_changed_blobs"][0]["path"], shared)
+
     def test_legacy_still_present(self):
         self.assertEqual(rows(TITLES, BLOBS)[VP]["changes"], [])
         self.assertEqual(rows(TITLES, {OLD: "a"*40})[VP]["changes"], ["legacy_removed"])
