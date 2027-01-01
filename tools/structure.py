@@ -6689,6 +6689,7 @@ def compare(original, translated, *, pending=()):
             # Exclude only the engine-specific front matter of 0219.
             if r"\numberwithin{equation}{section}" in a and r"\numberwithin{equation}{section}" in b:
                 a, b = (x[x.index(r"\numberwithin{equation}{section}"):] for x in (a, b))
+        translated_node_blocks = {}
         if name == entry:
             pa, a = a.split(MARKER)
             pb, b = b.split(MARKER)
@@ -6701,11 +6702,19 @@ def compare(original, translated, *, pending=()):
             synthetic_periods_v1 = ah == "48befb921e0e809fb6eb6ee05bafb896bf20847ce1a5fceab903a799ed10f9b3"
             synthetic_lfunctions_v1 = ah == "b16e68addb25aa6f264e064f3fcb8b9ae0110fb1ffc1ad444e615012be8e8d88"
             tensor_series = {
+                "061bc003ec328bef52c070bbefad9ad74d4ecad69e4c49f8e1c7923a3107cec9": 782,
                 "4d589616348d3999a73fc82d22f54684a994a9136f65e838ad18a7ef1ef3b313": 784,
                 "69896feb5da5e1f7bf0211afbd6d26dd8cfc519275dbccf8f15f0c941738e14b": 796,
                 "26cb5b03bbd02f660344eb0ad64bbb7dffc5fa3bf1ccd2a97ee444f698a9c70a": 804,
             }
             if ah in tensor_series:
+                # prepare() restores translated literals for exact math and geometry
+                # comparisons. Check the language of the nodes as actually printed.
+                if NODE.search(b):
+                    translated_node_blocks = {
+                        i: NODE.findall(t) for i, t in enumerate(paragraphs(b), 1)
+                        if NODE.search(t)
+                    }
                 from tensor_curve import prepare
                 try:
                     pa, a, pb, b = prepare(pa, a, pb, b, tensor_series[ah], ah)
@@ -6915,6 +6924,12 @@ def compare(original, translated, *, pending=()):
                 # Skip only the options, not the nodes or any caption.
                 tikz_prose(x)):
                 errors.append([name, idx, "untranslated block"])
+            nodes = NODE.findall(y)
+            if idx in translated_node_blocks:
+                printed = translated_node_blocks[idx]
+                if [k for k, _ in printed] != [k for k, _ in nodes]:
+                    errors.append([name, idx, "TikZ node placement changed during normalization"])
+                nodes = printed
             if any(not (name == "figures/coupling.tex" and "sections/01_covering.tex" in en
                         and label == tr and label in {r"\scriptsize 0", r"\scriptsize 1"})
                    # A nested TikZ tree is read as one node. "child" and "node"
@@ -6926,7 +6941,7 @@ def compare(original, translated, *, pending=()):
                             and panel_titles(x) and panel_titles(y))
                    and not (label == tr == r"\lab" and r"\foreach \y/\lab in {2/{$R$},1/{$\sigma(R)$},0/{$\sigma(R)-R$}}" in x)
                    and re.search(r"[A-Za-z]{3}", re.sub(r"\\(?:quad|qquad|strut)\b", "", MATH.sub("", label))) and not HAN.search(tr)
-                   for (_, label), (_, tr) in zip(NODE.findall(x), NODE.findall(y))):
+                   for (_, label), (_, tr) in zip(NODE.findall(x), nodes)):
                 errors.append([name, idx, "untranslated TikZ node"])
             if any(not HAN.search(c) for c in re.findall(r"\\caption\{([^\n]*)", y)):
                 errors.append([name, idx, "untranslated caption"])
