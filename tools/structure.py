@@ -6700,6 +6700,15 @@ def compare(original, translated, *, pending=()):
             synthetic_galois_v1 = ah == "1365ce044c69c6e21c1a6bf1f04b5b98850cac75a5b281a5fb5262a23d38b27a"
             synthetic_periods_v1 = ah == "48befb921e0e809fb6eb6ee05bafb896bf20847ce1a5fceab903a799ed10f9b3"
             synthetic_lfunctions_v1 = ah == "b16e68addb25aa6f264e064f3fcb8b9ae0110fb1ffc1ad444e615012be8e8d88"
+            tensor_series = {
+                "26cb5b03bbd02f660344eb0ad64bbb7dffc5fa3bf1ccd2a97ee444f698a9c70a": 804,
+            }
+            if ah in tensor_series:
+                from tensor_curve import prepare
+                try:
+                    pa, a, pb, b = prepare(pa, a, pb, b, tensor_series[ah], ah)
+                except ValueError as exc:
+                    errors.append([name, str(exc)])
             if synthetic_lfunctions_v1:
                 from synthetic_lfunctions import prepare
                 try:

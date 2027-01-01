@@ -4,9 +4,9 @@ OpenAI math 中文全译工程与 Dot 对话全部续作工程文件，含原稿
 
 ## 论文全译进度
 
-[第 113–263、266–272、275–337、757–764 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [821 篇逐篇状态及单列旧稿](paper_updates/catalogue-821.csv) · [最新接续位置](paper_updates/progress.json)
+[第 113–263、266–272、275–337、757–764、804 篇中文单行本、原稿、可编辑 TeX 与核验记录](paper_updates/) · [第 123 篇独立附稿](paper_updates/translated/0123-inertia/) · [821 篇逐篇状态及单列旧稿](paper_updates/catalogue-821.csv) · [最新接续位置](paper_updates/progress.json)
 
-第 001–263、266–272、275–337、757–764 篇已译完，共 341 篇。合订本共 16,125 页。最新单行本为[第 762 篇《综合算术上同调 IV. 阿贝尔簇的 L 函数》](paper_updates/output/762_zh.pdf)，另有[可编辑源码](paper_updates/translated/0762/)和[校读记录](paper_updates/qa/0762/notes.md)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 480 篇，其中第 264–265、273–274 篇暂未翻译。另列旧稿《VP 与 VNP 不同》。下一篇为[第 804 篇《将严格转移化归为分裂 E₈ 的两项检验》](paper_updates/next-804.json)。
+第 001–263、266–272、275–337、757–764、804 篇已译完，共 342 篇。合订本共 16,157 页。最新单行本为[第 804 篇《XXIV. 将严格转移化归为分裂 E₈ 的两项检验》](paper_updates/output/804_zh.pdf)，另有[可编辑源码](paper_updates/translated/0804/)和[校读记录](paper_updates/qa/0804/notes.md)。第 123 篇另有 22 页独立附稿。第 119、120 篇同题异稿分别保留。扩充目录剩余 479 篇，其中第 264–265、273–274 篇暂未翻译。另列旧稿《VP 与 VNP 不同》。下一篇为[第 796 篇《XVI.D. 迭代椭圆扩张的几何来源》](paper_updates/next-796.json)。
 
 [12 月 31 日增量](paper_updates/plan-765-821.md)新增 57 篇，共 25,576 页。先译 12 月 30 日版的 45 篇，同日稿件按英文页数从少到多安排。随后处理其他新增稿、第 753 篇修订稿与旧版差异，再回到[第 338 篇](paper_updates/next-338.json)。阅读指南、第 818 篇的独立附稿与修订版总览单列。合订本按完成顺序追加，目录编号不变。
 
