@@ -1,0 +1,4086 @@
+\documentclass[UTF8]{ctexart}
+\usepackage{lmodern,amsmath,amsthm,amssymb,mathtools,mathrsfs}
+\usepackage[a4paper,textwidth=165mm,textheight=244mm,
+  centering,headheight=15pt,headsep=19pt,footskip=28pt]{geometry}
+\DeclareFontFamily{U}{rsfs}{\skewchar\font127}
+\DeclareFontShape{U}{rsfs}{m}{n}{<-6.5>rsfs5<6.5-8>rsfs7<8->rsfs10}{}
+\DeclareMathAlphabet{\mathscr}{U}{rsfs}{m}{n}
+\usepackage{booktabs,array,tabularx,enumitem,xcolor,graphicx,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathmorphing,backgrounds}
+\usepackage{etoolbox}
+\usepackage{xurl,fancyhdr,needspace}
+\definecolor{ink}{HTML}{142F39}
+\definecolor{link}{HTML}{025D70}
+\definecolor{bronze}{HTML}{84502B}
+\usepackage[unicode,psdextra,pdfencoding=auto,colorlinks,linkcolor=link,citecolor=link,urlcolor=link,
+  linktoc=all,pdfauthor={OpenAI}]{hyperref}
+\hypersetup{pdftitle={Higgs 丛、对数联络与消失阶},
+  pdfsubject={算术张量曲线上的 Higgs 丛与对数联络},pdflang={zh-CN},pdfdisplaydoctitle=true}
+\usepackage{bookmark}
+\bookmarksetup{depth=2,numbered,open,openlevel=1}
+\ctexset{section={format=\Large\bfseries\raggedright\color{ink}},
+  subsection={format=\large\bfseries\raggedright},part={number=\Roman{part}}}
+\pretocmd{\section}{\Needspace{6\baselineskip}}{}{}
+\pretocmd{\subsection}{\Needspace{4.5\baselineskip}}{}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\normalfont\small\color{ink}Higgs 丛、对数联络与消失阶}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\emergencystretch=1.5em
+\raggedbottom
+\setcounter{tocdepth}{1}
+\makeatletter
+\patchcmd{\l@part}{2.25em}{.72em}{}{}
+\pretocmd{\l@part}{\Needspace{4\baselineskip}}{}{}
+\patchcmd{\l@section}{1.0em}{.13em}{}{}
+\patchcmd{\l@section}{\bfseries}{\mdseries}{}{}
+\patchcmd{\l@section}{1.5em}{2.18em}{}{}
+\makeatother
+\patchcmd{\thebibliography}{\section*{\refname}}%
+  {\Needspace{10\baselineskip}\pdfbookmark[0]{\refname}{bibliography}%
+   \section*{\refname}}{}{}
+\AtBeginEnvironment{thebibliography}{\small\raggedright}
+\apptocmd{\thebibliography}{\setlength{\itemsep}{3.8pt plus .4pt minus .3pt}}{}{}
+\setlist{itemsep=.20em,topsep=.4em,parsep=0pt}
+\numberwithin{equation}{section}
+\allowdisplaybreaks[1]
+\widowpenalty=5000
+\clubpenalty=5000
+\interfootnotelinepenalty=8000
+\renewcommand{\proofname}{证明}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{notation}[theorem]{记号}
+\newtheorem{example}[theorem]{例}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\newcommand{\reserveheading}[1]{%
+  \BeforeBeginEnvironment{#1}{\Needspace{4.5\baselineskip}}}
+\forcsvlist{\reserveheading}{theorem,lemma,corollary,proposition,definition,notation,example,remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\F}{\mathbb F}
+\newcommand{\A}{\mathbb A}
+\newcommand{\Qbar}{\overline{\Q}}
+\newcommand{\U}{\mathrm U}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\ind}{\mathbf 1}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\SU}{SU}
+\DeclareMathOperator{\St}{St}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Ind}{Ind}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\id}{id}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\articleid}[1]{{\footnotesize\nolinkurl{#1}}}
+\makeatletter
+\renewcommand{\maketitle}{%
+  \thispagestyle{plain}
+  \begin{center}
+  \vspace*{2mm}
+  {\LARGE\bfseries\color{ink}\printedtitle\par}
+  \vspace{4mm}
+  {\large\@author\par}
+  \vspace{1.2mm}
+  {\small\@date\par}
+  \end{center}\vspace{2mm}}
+\makeatother
+
+\title{Higgs 丛、对数联络与消失阶}
+\newcommand{\printedtitle}{Higgs 丛、对数联络与消失阶}
+\author{OpenAI}
+\date{2026 年 12 月 30 日}
+\begin{document}
+\maketitle
+\begin{abstract}
+在算术张量曲线上，分次系数丛上的一个幂零 Higgs 场确定一个对数联络。
+在无穷处加入一个二次修正项，就能使该联络平坦，并保持每个有限地方的留数。
+由此得到一个正合的对称张量等价。
+给定联络 \(M\)，考虑以单位对象为商、以 \(M\) 为子对象的扩张，要求在由有限地方组成的有限集 \(S\) 以外，
+这些扩张作为忘掉滤过后的 Weil--Deligne 表示分裂。
+这个扩张类空间的维数减去 \(\dim\Hom(\ind,M)\)，等于有限 \(L\) 函数在零点处的阶。
+这里取的是 \(M\) 的 Tate 对偶对应的函数，并略去 \(S\) 中各地方的因子。
+\end{abstract}
+
+\section{引言}\label{sec:intro}
+
+我们在一个由算术张量曲线及其带标记轨道上的上链组成的图式上构造平坦联络。
+以负权纯系数 \(Y\) 为子对象、以单位对象为商的扩张，
+具有分裂的分次纤维 \(Y\oplus\ind\) 和联络
+\[
+                 d+\begin{pmatrix}0&\omega\\0&0\end{pmatrix}.
+\]
+在时间作用下不变的闭一次形式 \(\omega\) 取值于 \(Y\)，
+它确定了这个扩张类。从零次出发的整体微分为零，因而该扩张分裂当且仅当 \(\omega=0\)。
+当权为 \(-1\) 时，这个形式是调和的。在更低的权上，
+它记录留数。对角元为零，故各纯分次片的局部单值作用保持不变。
+
+在 \(\Q\) 上，考虑逐次取 \(\ell\) 幂次根的构造。
+把它应用于素数 \(p\ne\ell\)，就得到以 \(\Q_\ell\) 为商、以 \(\Q_\ell(1)\) 为子对象的 Kummer 扩张，
+见文献\cite[第~18.3 节]{Converse}。
+它的迹与分裂直和的迹相同，即使经过代数运算仍是如此。
+然而，它在 \(p\) 处的单值算子的秩为一。在曲线上，
+单位对象和 Tate 直线具有不同的中心时间特征标，
+所以单就对称作用而言，这个扩张分裂。标记 \(p\) 和 \(\infty\)。
+此时 \(\omega\) 由和为零的一对留数 \((r_p,r_\infty)\) 确定。
+采用例~\ref{stationary:kummer} 中的驯分歧单位元和 Tate 单位元时，\((1,-1)\) 给出从商到 Tate 直线的 Kummer 单值算子。
+分裂直和则给出 \((0,0)\)。
+
+Deninger 曾提议，将 \(\Z[S^{-1}]\) 上的一个动机范畴中从单位对象出发的扩张群复化后，
+与算术上同调上流的无穷小生成元的广义零特征空间等同起来。
+在他的设想中，紧支集上同调与通常上同调之间的对偶性解释了 Deligne、Beilinson 和 Scholl 关于有限 \(L\) 函数在零点处的预期阶数的公式，
+见文献\cite[猜想~2.1(5) 和式~(13)--(15)]{hDeninger}。
+定理~\ref{orders:mixed} 在我们所用图式上的联络范畴中证明了这一阶数公式。
+
+任意指定一个容许初始价格，选取一条具有文献~\cite{Curve,Harmonic,Local,Reciprocity,Converse} 中的同时标记的算术张量曲线，
+连同它对所有数域 \(F\) 的覆盖。在 \(F\) 所对应的覆盖上，
+用 \(Z_F=\R\times K_F\) 表示时间对称群与紧对称群之积。
+我们取 \(Z_F\) 的有限维复表示为系数，要求它们在无穷处是代数的。
+它们按权分解（第~\ref{sec:pure} 节）。
+
+对于每个素数 \(\ell\) 和每个同构 \(\overline{\Q}_{\ell}\simeq\C\)，
+单对象的同构类与不可约几何 Galois 表示的同构类一一对应，
+见文献\cite[定理~1.1]{Reciprocity}。
+它们在尖点表示方面的解释见文献\cite[定理~18.1]{Converse}。
+我们构造中的所有映射都用到所选曲线上的复系数空间。
+我们并不同时选取与 Galois 表示之间的交织算子。
+
+\subsection{类空间}
+
+中心时间 \(t\) 在纯系数 \(Y\) 上的作用为 \(e^{-wt/2}\)。
+这里 \(w\) 是几何权。按文献~\cite{Reciprocity,Converse} 中的算术约定，
+权为 \(m=-w\)。Tate 直线 \(T\) 的时间特征标为 \(e^t\)，
+且 \(w=-2\)。用 \(\mathcal H\) 表示第~\ref{sec:compact} 节所用的紧调和一次形式空间。
+
+标记由有限地方组成的一个有限集 \(S\) 及所有无穷地方，
+记 \(\Sigma=S\cup S_\infty\)。
+在每个地方 \(v\)，曲线都给出一个局部对称群 \(\mathcal L_v\)，
+并指定一个到 \(Z_F\) 的映射。以 \(D_v(Y)\) 表示沿这个映射的限制。
+该轨道的回归密度确定一个由线性函数组成的平面 \(C_v\)，
+满足 \(\det C_v=T|_{\mathcal L_v}\)。
+当 \(w\le -2\) 时，置
+\[
+   \mathcal R_v(Y)=\Hom_{\mathcal L_v}
+          \bigl(\Sym^{-w-2} C_v\otimes T,D_v(Y)\bigr).
+\]
+其中的一个元素记录用检验多项式乘一个轨道一次形式所得的各个留数。即使该形式本身的留数为零，所得线性映射仍可能非零。
+
+在对数图式中，整体上链为
+\[
+    \C\xrightarrow{\ 0\ }\mathcal H\oplus R_\Sigma
+              \xrightarrow{\ (0,\delta_\Sigma)\ }T^{-1}.
+\]
+这里 \(R_\Sigma\) 由轨道一次上同调类的选定多项式代表元组成。
+图式还包含各轨道对应的去心平面上的上链以及到这些平面上的限制。
+为得到绝对上同调，我们将上面的复形与 \(Y\) 作张量积，
+再取 \(K_F\) 不变量。用 \(Z_S(Y)\) 表示所得复形的一次上同调中被时间作用固定的部分，
+称之为\emph{定常}部分。
+
+\begin{theorem}[定常类]\label{thm:stationary}
+对任意纯系数 \(Y\)，设其权为 \(w\)，则有
+\[
+ Z_S(Y)=
+ \begin{cases}
+  0 & w\ge 0,\\[2pt]
+  (\mathcal H\otimes Y)^{Z_F} & w=-1,\\[2pt]
+  \ker\left(\displaystyle\bigoplus_{v\in\Sigma}\mathcal R_v(Y)
+          \xrightarrow{\ \delta_\Sigma\ }\Hom_{Z_F}(T,Y)\right)
+          & w\le -2 .
+ \end{cases}
+\]
+最后一个箭头是总留数。即使只用无穷地方，它也是满射。在零次上，定常空间为 \(Y^{Z_F}\)，而在大于一次的各次上，定常空间为零。
+\end{theorem}
+
+在中间一行中，维数给出中心点 \(s=0\) 处的阶，
+即采用几何 Frobenius 约定时 \(Y\) 的完备函数在该点的阶。
+在最后一行中，\(\delta_\Sigma\) 对每条轨道上的标量留数取平均，
+再以 \([F_v:\Q_{v_0}]/[F:\Q]\) 为权求和，
+其中 \(v_0\) 位于 \(v\) 下方。只有整体的 Tate 直和项才可能对这个和有贡献。
+调和空间与 \(S\) 无关。各有限地方的留数可以任意指定。
+
+\subsection{平坦联络}
+
+设 \(V\) 是若干纯系数的有限直和，它们的权可以不同。
+将上表应用于 \(\End V\) 的各权直和项。
+每个 \(a\in Z_S(\End V)\) 都有唯一的整体闭代表元，
+仍记作 \(a\)。可将它看作分次纤维 \(V\) 上的一个一次形式矩阵。
+它严格降低权。用复合与杯积形成的平方，在紧部分的最高次 \(T^{-1}\otimes\End V\) 中可以非零。
+定义 \(h\) 如下。将最高次的项连同其系数作为每个无穷地方的常数留数，
+在每个有限地方则取零。
+
+\newpage
+\begin{theorem}[平坦实现]\label{thm:flat}
+公式
+\[
+                    \alpha=a-h(a^2)
+\]
+给出了所有平坦联络 \(d+\alpha\)，所考虑的是由 \(V\) 在对数图式上诱导的等变分次模上的联络。
+对给定的分次纤维，这一对应是双射，且与态射、张量积、对偶、扩大 \(S\) 及拉回到域覆盖相容。
+在有限地方，水平纤维上的单值算子等于各分次片上的单值算子加上下述分块。
+对于权下降 \(r+2\) 的部分，其中 \(r\ge0\)，
+与留数泛函 \(\lambda_v\) 对应的分块为
+\[
+                        (r+1)\lambda_v(x_1^r\otimes 1_T).
+\]
+这里 \(x_1\) 是行列式标架~\eqref{plane:frame} 中的最低权坐标。
+\end{theorem}
+
+在秩为二的情形，Hitchin 和 Donaldson 将黎曼曲面上的平坦联络与 Hitchin 方程的解联系起来，
+见文献\cite[第~62 页和定理~(4.3)]{hHitchin}。
+在 Corlette 和 Simpson 关于紧 K\"ahler 流形的工作中，
+调和度量将半单局部系统与 Chern 类满足某些数值条件的多重稳定 Higgs 丛联系起来~\cite[定理~1 和推论~1.3]{hSimpsonHiggs}。
+对于光滑复射影簇，Simpson 还利用单对象、它们之间的扩张群及杯积来描述相继扩张~\cite[推论~3.10 和第~41--43 页]{hSimpsonHiggs}。
+
+这里，矩阵 \(a\) 给出分次系数丛上的一个 Higgs 场，
+它取值于表示定常类的层 \(\Xi_S\)。这个场严格降低权。
+在这些场所用的形式代数中，正次数元素之间的乘积全为零。
+回到上链，就恢复了杯平方，取其原形式便给出上面的修正项。
+这一过渡给出正合的对称张量等价（定理~\ref{higgs:equivalence}）。
+半单对象的场为零，而这个场记录了所有相继扩张。在有限地方，
+对这个场求值，就得到各分次片的单值算子之外的附加单值算子。
+
+Kawazumi 的调和 Magnus 展开修正了调和形式的平方，
+见文献\cite[(5.7)--(5.12)]{hKawazumi}。
+这里一次修正就够了。无穷地方的局部次数之和等于域的次数，
+所以在紧部分的最高次上有 \(dh=1\)。\(h\) 的像与所有正次数的整体上链相乘都为零。
+在例~\ref{flat:chain} 中，来自一条椭圆曲线的中心零点的两个类，
+在 \(\Q(i)\) 上由三条直线组成的链上有非零的杯积。
+
+在有限地方，\(C_v\) 是标准 Deligne \(\SU(2)\) 模的时间扭曲，
+其中 \(x_1\) 为低权向量。命题~\ref{monodromy:splitting} 给出附加单值算子的唯一本原正规形。
+可与 Kato 对 Deligne 分裂的论述（文献\cite[\S1.5.6]{hKatoHeights}）以及 Betts 和 Litt 的局部张量描述（文献\cite[引理~2.18]{hBettsLitt}）相比较。
+推论~\ref{monodromy:prescribe} 允许在任意有限多个地方同时指定带滤过的 Weil--Deligne 对，
+其各分次片已与 \(V\) 的相应分次片等同。非零的附加单值算子使自同态空间上的导子指数严格增大（命题~\ref{monodromy:support}）。
+
+\begin{theorem}[扩张]\label{thm:extensions}
+这些联络组成的范畴 \(\mathcal C_{F,S}\) 是 \(\C\) 上的中性 Tannaka 范畴。
+它的群为 \(U_S\rtimes H_F\)，其中 \(H_F\) 是纯系数的张量群，\(U_S\) 是自由 pro-幺幂群。
+对纯系数 \(V_1,V_2\)，有
+\[
+ \mathrm{Ext}^1_{\mathcal C_{F,S}}(V_1,V_2)
+                   \simeq Z_S(V_1^\vee\otimes V_2).
+\]
+对 \(S\) 取并时，改用定常空间的并，上述断言仍然成立。
+\end{theorem}
+
+\newpage
+第~\ref{sec:free} 节显式给出了生成元。
+对混合联络 \(M\)，用 \(\mathrm{Ext}^1_S(\ind,M)\) 表示以单位对象为商、以 \(M\) 为子对象且满足下述条件的扩张在并范畴 \(\mathcal C_F\) 中的类。
+条件是在 \(S\) 以外的每个有限地方，忘掉滤过后相应的 Weil--Deligne 序列分裂。
+遍及这些地方的欧拉乘积 \(L^S\) 使用单值算子的核中惯性不变量上的几何 Frobenius。
+它的亚纯延拓满足
+\begin{equation}\label{intro:order}
+   \ord_{s=0}L^S(M^\vee\otimes T,s)
+    =\dim\mathrm{Ext}^1_S(\ind,M)
+                    -\dim\Hom_{\mathcal C_F}(\ind,M).
+\end{equation}
+即使 \(M\) 本身在 \(S\) 以外有非零的附加单值算子，
+此式仍成立。当 \(S\) 为空时，这个公式与 Scholl 对 \(\Z\) 上混合动机的阶数所作的预言形式相同~\cite[猜想~B]{hSchollL}。
+自由性和式~\eqref{intro:order} 都是关于该图式上的联络的定理。
+确定满足给定局部条件的几何 Galois 扩张类空间的维数，
+则是另一个算术问题。
+
+\subsection{留数、对偶与证明}
+
+对于删去有限多个点的光滑射影复曲线，在 Deligne 对上同调的对数描述中，
+留数、紧曲线上的类以及最高次中各点的类之和出现在同一个正合列里，
+见文献\cite[(3.1.5.2) 和命题~(3.1.8)]{hDeligneHodgeII}。
+在这里，点由一条具有局部对称性的带标记轨道代替。完整的留数是二元多项式上的一个泛函。
+只有它的标量部分进入整体微分。相对配对中则需要整个泛函。
+
+第~\ref{part:curve} 部分确定这个平面，
+并计算上述泛函，包括它的符号与归一化。第~\ref{part:classes} 部分构造上链代数，
+并用限制映射的纤维给出相对上同调。先对相对类作配对，
+便得到互为相反数的两个时间指数所对应的空间之间的完美对偶。
+这个计算给出定理~\ref{thm:stationary}，
+并在空间本身上给出与域有关的映射。这一构造针对指定的图式，
+不要求与算术张量曲线的某个开补集上的层上同调等同。
+
+第~\ref{part:connections} 部分用平坦矩阵实现定理~\ref{thm:extensions} 中的群。
+在 Hain 关于相对完备化的工作中，已经出现过等变可积形式与约化部分给定的表示之间的联系~\cite{hHainRelative}。
+在去掉若干点的射影直线上，Deligne 用一次 de Rham 上同调的对偶空间上的自由李代数描述幂零联络~\cite[命题~12.7 和命题~16.4 的证明]{hDeligneTrois}。
+在每条带标记的有限轨道上解水平方程，就得到定理~\ref{thm:flat} 中的算子。
+
+对于纯系数，式~\eqref{intro:order} 中的阶等于其 Tate 对偶的定常相对复形的欧拉示性数的相反数。
+定理~\ref{stationary:order} 用定理~\ref{diagram:duality} 的配对将它化为所断言的维数之差。
+对于混合联络，我们删去足够多的地方，就可化归到各分次片上的上述计算。
+每放回一个地方，两边的改变量都恰好是一个局部单值商空间的维数（定理~\ref{orders:mixed}）。
+
+
+\par\medskip
+\linespread{1.00}\selectfont
+\clearpage
+\pdfbookmark[0]{目录}{toc}
+{\linespread{1}\fontsize{12}{21}\selectfont\tableofcontents}
+\clearpage
+\part{紧曲线及其带标记的轨道}\label{part:curve}
+
+\section{同一条曲线上的纯系数}\label{sec:pure}
+
+联络矩阵中从分次片 \(Y_1\) 到分次片 \(Y_2\) 的项将是以 \(Y_2\otimes Y_1^\vee\) 为系数的一次形式。
+要将两项复合，就需要中间分次片上的求值映射。因此，
+我们在同一条曲线上取各系数以及它们之间的所有交织映射。
+我们将描述这些系数的张量群，并固定解读这些形式所用的时间方向。
+
+\subsection{纯时间与几何权}
+
+对有理张量上的任一容许欧氏价格，取文献\cite[定理~1.1]{Local} 中的曲线，
+连同它的 Galois 投影及其带标记的局部作用。
+在这一选取下，代数系数中的单对象既对应于不可约几何 Galois 表示，
+又对应于 \(L\) 代数的尖点自守表示，见文献\cite[定理~18.1]{Converse}。
+
+固定 \(\Qbar\)，并对每个数域 \(F\subset\Qbar\) 置
+\[
+  \Gamma_F=\Gal(\Qbar/F),\qquad
+  K_F=\gamma^{-1}(\Gamma_F),\qquad Z_F=\R\times K_F ,
+\]
+其中 \(\gamma:K\twoheadrightarrow\Gamma_{\Q}\) 是从该塔的紧群出发的投影，
+见文献\cite[定理~17.5]{Curve}。
+域覆盖是万有曲线模 \(K_F\) 所得的商叠，见文献\cite[第~21.7 小节]{Curve}。
+以 \(x\) 表示 \(Z_F\) 的第一个坐标，
+称 \((x,1)\) 为纯时间。取一个位置 \(\xi\)，
+设它位于地方 \(v\) 之上。它的稳定子可等同于局部群 \(\mathcal L_v\)，
+这一等同由映射 \(\jmath_{\xi,F}\) 给出，
+该映射取值于 \(Z_F\)，见文献\cite[定理~1.1 和第~20 节]{Local}。
+在有限地方采用酉标架，各群及时间坐标如下
+\begin{equation}\label{pure:local}
+\begin{array}{c|c|c}
+  &\mathcal L_v & x\circ\jmath_{\xi,F}\\ \hline
+ v\text{为有限地方} & W_{F_v}\times\SU(2) &
+                  (g,u)\longmapsto \deg(g)\log q_v\\
+ v\text{为无穷地方} & W_{F_v} &
+                  \zeta\longmapsto 2\log|\zeta|\quad(\zeta\in\C^\times).
+\end{array}
+\end{equation}
+这里 \(q_v\) 是剩余域的基数，算术 Frobenius 的提升满足 \(\deg(\Phi_v)=1\)。
+在实地方，若 \(j\in W_{\R}\) 满足 \(j^2=-1\) 及 \(j\zeta j^{-1}=\bar\zeta\)，
+则它的时间为零。置 \(\mathcal L_{v,0}=\ker(x\circ\jmath_{\xi,F})\) 及 \(D_v(Y)=Y\circ\jmath_{\xi,F}\)。
+后者表示 \(Y\) 的整个限制，所取的位置不再写出。
+
+令 \(\cP_F\) 的对象为有限维连续复表示 \(Y\)，
+其作用群为 \(Z_F\)，并要求在每个无穷嵌入处，\(D_v(Y)|_{\C^\times}\) 都是形如 \(\zeta^a\bar\zeta^b\) 的特征标之和，
+其中 \(a,b\in\Z\)。态射取所有 \(Z_F\) 线性映射。
+这就是文献\cite[定义~2.3]{Reciprocity} 的代数性条件。
+用 \(T^c\) 表示时间作用为 \(e^{cx}\) 的连续直线表示，
+其中 \(c\in\C\)。特别地，\(T\) 是 Tate 直线。
+
+对单对象 \(Y\)，整数 \(m=a+b\) 对所有嵌入处的所有特征标都相同。
+我们用 \(m\) 表示文献~\cite{Reciprocity} 中的算术权，
+用 \(w\) 表示几何权，有
+\begin{equation}\label{pure:time}
+ w=-m,\qquad Y=T^{m/2}\otimes P,\qquad
+ Y(x,1)=e^{-wx/2}\id,\qquad P(x,1)=\id .
+\end{equation}
+为说明半单性，将 \(e^{x/2}\) 在某个无穷地方处的像写成 \((x,k_x)\)。
+这个元素与 \((0,k_x)\) 交换，且由代数性和紧性分别可知，
+二者的作用都可对角化。它们的商就是纯时间。将所有纯时间算子同时对角化，
+再在每个公共特征空间上使用 \(K_F\) 的表示的完全可约性即可。
+
+在单对象上，时间作用的标量 \(e^{cx}\) 的模对于每一对指数都等于 \(e^{(a+b)x/2}\)。
+为什么没有相位？诱导到 \(Z_{\Q}\) 保持这个标量及代数性，
+见文献\cite[引理~2.4]{Reciprocity}。
+在有理数域的无穷地方，正实轴的作用具有正行列式。其紧坐标沿着从 \(1\) 出发的一条道路变化，
+因而作用的行列式为一，这是因为 \(K\) 的阿贝尔化是概有限群，
+见文献\cite[定理~17.5]{Curve}。
+所以 \(e^{dcx}>0\) 对所有 \(x\) 都成立，
+其中 \(d\) 是诱导表示的维数，故必有 \(c=m/2\)。
+
+称权相同的单对象的直和为\emph{纯}对象。每个对象都典范地分解成其各纯部分的直和。
+中心化表示 \(P\)（见式~\eqref{pure:time}）可酉化。
+若 \(m\) 为奇数，则平移 \(-m/2\) 后，
+无穷处的两个指数都成为半整数，故 \(P\) 本身不属于 \(\cP_F\)。
+我们使用通常的对偶 \(Y^\vee\)，其权为 \(-w\)，
+还使用 Tate 对偶
+\[
+       Y^!=Y^\vee\otimes T,\qquad w(Y^!)=-2-w.
+\]
+
+对带有 \(Z_F\) 左作用的空间，下标 \(z\) 表示如下特征空间，
+在该空间上 \((-x,1)\) 按 \(e^{zx}\) 作用。
+因此 \(T^c\) 的指数为 \(-c\)。定常指数为 \(z=0\)。
+给定形式模 \(M\) 和系数 \(Y\)，由缩并得到
+\begin{equation}\label{pure:exponent}
+   \big((M\otimes Y)^{K_F}\big)_z
+    \simeq\Hom_{Z_F}(T^{-z}\otimes Y^\vee,M).
+\end{equation}
+事实上，左边由如下方式求得的值组成。取映射 \(T^{-z}\to
+M\otimes Y\)，要求它与 \(Z_F\) 的两个因子的作用都交换，
+再在 \(1\) 处求值。将 \(Y\) 移到源端即得公式。
+每个这样的张量都只用到 \(M\) 的一个有限维不变子空间，
+即右边映射的像。若 \(z=0\) 且 \(Y\in\cP_F\)，
+则该像是代数的。
+
+\subsection{Frobenius 的两种约定}
+
+给定系数素数 \(\ell\) 和域同构 \(\iota:\overline{\Q}_\ell\to\C\)，
+文献\cite[定理~1.1]{Reciprocity} 用如下表示给 \(\cP_F\) 的单对象作标记。
+这些表示是不可约几何 \(\overline{\Q}_\ell\) 表示 \(V\)，
+其作用群为 \(\Gamma_F\)。按 Fontaine 和 Mazur~\cite{hFontaineMazur} 的定义，
+这些表示连续，定义在 \(\Q_\ell\) 的某个有限扩张上，
+几乎处处无分歧，且在 \(\ell\) 上方潜在半稳定。
+最后一个条件等价于在这些地方为 de Rham 表示。Berger（文献\cite[推论~5.22]{perBerger}）利用 \(p\) 进微分方程的局部单值定理证明了充分性，
+该定理由 Andr\'e、Kedlaya 和 Mebkhout 各自独立证明。
+
+记 \(Y=R_F(V)\)。在无穷处，\(a\) 遍历所有 Hodge--Tate 标号，
+其中分圆特征标的标号计作 \(+1\)。在每个有限地方 \(v\)，\(D_v(Y)\) 的 Weil--Deligne 对同构于 \(\iota\operatorname{WD}_v(V)\)。
+特别地，分圆特征标给出 \(T\)，其几何权为 \(-2\)。
+
+将这对数据记为 \((D,r,N)\)。要得到 \(r(\Phi_v)\)，
+需将 \(\diag(q_v^{1/2},q_v^{-1/2})\) 代入式~\eqref{pure:local} 中复化后的第二个因子。
+在这个因子中，李代数里的上三角初等矩阵 \(E_{12}\) 的作用为 \(N\)，
+见文献\cite[(2.3)]{Converse}。
+几何 Frobenius 通过 \(r(\Phi_v^{-1})\) 作用于 \((\ker N)^{I_v}\)，
+而算术 Frobenius 通过 \(r(\Phi_v)\) 作用于 \((D/ND)^{I_v}\)，
+其中 \(I_v\) 是惯性群。只要将其中一种规定的输入换成其对偶，
+这两种规定便给出相同的欧拉因子。事实上，对偶上的核是余不变量空间的对偶，Weil 群中惯性群的像有限使我们能对它的不变量取对偶，
+而将 Frobenius 换成其逆就使矩阵转置。这解释了文献\cite[推论~18.3]{Converse} 中中心点的变化。
+对同一个 \(V\)，两个完备函数的中心点为
+\begin{equation}\label{pure:centers}
+  s_{\rm ar}=\frac{1+m}{2},\qquad
+  s_{\rm geom}=\frac{1-m}{2}=\frac{1+w}{2}.
+\end{equation}
+实际上，几何完备化就是 \(V^\vee\) 的算术完备化。
+对 Tate 直线有 \(m=2\)，且算术 Frobenius 仍使时间前进 \(\log q_v\)。
+按两种约定读得的结果为
+\[
+\begin{array}{c|c|c}
+      & T\text{ 的欧拉因子} & \text{中心点}\\ \hline
+ \text{算术} & (1-q_v^{1-s})^{-1} & 3/2\\
+ \text{几何}  & (1-q_v^{-1-s})^{-1} & -1/2 .
+\end{array}
+\]
+
+\subsection{张量群及其正则系数}
+
+设 \(\omega\) 是忘掉 \(\cP_F\) 中的作用的函子。
+刚才描述的同构类并不能确定如何选取从 Galois 表示出发的张量交织算子。
+对于这里的构造，我们采用 Deligne 和 Milne 形式的中性 Tannaka 对偶（文献\cite[定理~2.11]{hDeligneMilne}），
+将它应用于曲线上的 \(\omega\)。我们显式给出矩阵系数，
+因为在汇集所有扩张空间时要用到矩阵系数的两种平移作用。
+
+\begin{proposition}
+\label{pure:category}
+群 \(H_F=\Aut^\otimes(\omega)\) 是 \(\C\) 上的 pro-约化群。
+作用映射 \(Z_F\to H_F(\C)\) 的像在每个代数商群上都是 Zariski 稠密的，
+且拉回将 \(\operatorname{Rep}_{\C} H_F\) 与 \(\cP_F\) 等同起来。\(H_F\) 的一个中心余特征标以 \(t^w\) 作用于几何权为 \(w\) 的部分。
+对各个单对象同构类选取代表 \(Y\)，则有
+\begin{equation}\label{pure:regular}
+ \bigoplus_Y Y\otimes Y^\vee \ \xrightarrow{\ \sim\ }\ \cO(H_F),
+ \qquad y\otimes\lambda\longmapsto
+       \big[g\longmapsto\lambda(g^{-1}y)\big].
+\end{equation}
+作用 \(f(g)\mapsto f(a^{-1}g)\) 和 \(f(g)\mapsto f(gb)\) 分别在 \(Y\) 上给出 \(a\) 的作用，
+在 \(Y^\vee\) 上给出 \(b\) 的作用。
+\end{proposition}
+
+\begin{proof}
+无穷处的条件在直和、张量积、对偶及子商下保持。因此 \(\cP_F\) 是具有正合忠实纤维函子的刚性阿贝尔张量范畴，
+且 \(\End(\ind)=\C\)。为了具体描述这个群，
+取 \(Z_F\) 上所有矩阵系数的线性张成空间。
+乘积用张量积给出，取逆用对偶给出，\(Z_F\) 中的乘法通过矩阵乘法给出余乘法。
+这个 Hopf 代数的谱是各个有限系数列表上的像的 Zariski 闭包的逆极限，
+因为每个闭包的坐标环都由该列表上的矩阵元及行列式的倒数生成。
+
+每个对象都能延拓到这个极限，且由稠密性，所有交织映射都得以保留。
+反过来，给定该极限的一个有限维代数表示，对其对偶的一组基取式~\eqref{pure:regular} 中的函数，
+便可将这个表示嵌入左平移作用下坐标环的有限个副本之直和。
+在单位元处求值即可证明单射性。在 \(Z_F\) 上，
+所涉及的函数都落在 \(\cP_F\) 中若干对象的矩阵系数空间的有限和中，
+对于左作用，这些系数空间是相应对象的有限个副本之直和的商。
+由此得到本质满射性。张量对偶将这个极限与 \(H_F\) 等同起来。
+在每个有限阶段，幺幂根基在给出忠实表示的定义模的每个单直和项中都固定一个非零向量。
+由正规性，它固定整个单直和项，因而由半单性可知根基必平凡。
+分次与每个映射相容，在张量积下相加。因此标量 \(t^w\) 定义了一个中心余特征标。
+当 \(t=e^{-x/2}\) 时，它给出纯时间。
+
+半单性给出式~\eqref{pure:regular} 中的满射性。
+在 \(Z_F\) 上，由变量 \(x\) 的不同指数函数线性无关，
+可将不同的权分开。在同一个权内，不同的单对象给出 \(K_F\) 的互不等价的不可约表示，
+由 Schur 正交性，它们的矩阵元线性无关。两条作用公式由代入即得。
+\end{proof}
+
+Hain 追随 Deligne，在研究相对 Malcev 完备化时使用了取正则系数的上同调，
+见文献\cite[引言和 \S\S3--4]{hHainRelative}。
+这里我们把式~\eqref{pure:regular} 中的直和看作有限直和的滤过并。
+对于左平移，\(Y\) 的重数空间是 \(Y^\vee\)。
+右平移作用于这个重数空间。在第~\ref{sec:free} 节中，
+它将作用于取正则系数时所得的扩张类空间。
+
+\begin{corollary}
+\label{pure:covers}
+设有有限扩张 \(F\subset E\subset\Qbar\)。
+则 \(H_E\) 是 \(H_F\) 的开闭子群，
+恰为 \(\Hom_F(E,\Qbar)\) 中那个包含映射的稳定子。
+这两个群之间的限制和诱导与 \(Z_F,Z_E\) 之间的限制和诱导一致。
+\end{corollary}
+
+\begin{proof}
+在各嵌入上的置换作用是有限的，且在无穷处是代数的，
+所以可延拓到 \(H_F\)，有限像保持不变。上述稳定子在 \(Z_F\) 中的原像是 \(Z_E\)。
+由于稳定子是开的，该原像在稳定子中的像稠密。稳定子上的正则函数可以用零延拓到 \(H_F\)。
+由限制可知，在 \(Z_E\) 上它们是代数对象的矩阵系数。
+反过来，每个 \(Y\in\cP_E\) 都出现在把 \(\Ind_{Z_E}^{Z_F}Y\) 限制回 \(Z_E\) 后的单位陪集上。
+所得诱导表示属于 \(\cP_F\)，见文献\cite[引理~2.4]{Reciprocity}。
+因此，在 \(Z_E\) 上，代数对象的每个矩阵系数都来自该稳定子。
+由此可将它的坐标环等同于 \(\cO(H_E)\)。
+对公共的各个陪集在 \(Z_F\) 中取代表元，便在两个诱导模上得到完全相同的转移矩阵，
+对它们之间的映射也是如此。
+\end{proof}
+
+
+
+\section{紧曲线上的杯积}\label{sec:compact}
+
+对紧曲线上取值于代数系数 \(Y\) 的每个非零定常调和一次形式，
+都能找到一个以 \(Y^!=Y^\vee\otimes T\) 为系数的定常调和一次形式与之配对，
+使二者的杯积的次数非零。缩并之后，最高次类的时间特征标 \(T^{-1}\) 与其系数的特征标 \(T\) 相消。
+我们将计算这一配对，并给出两条具有这种形式的不同直线。
+
+\subsection{最高次类及其次数}
+
+令 \(\cH\) 为万有曲线上的调和一次形式所成的 Hilbert 空间。
+用 \(D_g\) 表示沿 \(g\in Z_{\Q}\) 的拉回，
+于是 \(D_{gg'}=D_{g'}D_g\)。
+形式上的左作用为 \(g\mapsto D_{g^{-1}}\)。
+与文献\cite[命题~4.5 和定理~18.2]{Harmonic} 中一样，
+在整个塔的各调和空间上使用同一个四元数结构。一旦固定第二个四元数单位，
+它的作用就是一个反酉算子 \(J\)，该算子作用在 \(\cH\) 上，
+与拉回交换，且 \(J^2=-1\)。定义次数时我们沿用这一选取。
+内积关于第一个变元线性。
+
+用 \(1_T\) 表示 Tate 直线 \(T\) 的标准生成元，
+用 \(e\) 表示 \(T^{-1}\) 的对偶生成元，
+于是 \(e(1_T)=1\)。置 \(n_F=[F:\Q]\)。
+
+\begin{proposition}[紧调和代数]\label{compact:algebra}
+在万有曲线上，调和杯积给出微分为零的分次交换代数 \(A\)，它由下式定义
+\begin{equation}\label{compact:cup}
+ A^0=\C,\qquad A^1=\cH,\qquad A^2=\C e=T^{-1},
+ \qquad uv=\langle u,J^{-1}v\rangle e\quad(u,v\in\cH).
+\end{equation}
+其余各次均为零。\((x,k)\) 的左作用在 \(A^0\) 上平凡，
+在一次上为 \(e^{-x/2}\) 与 \(A^1\) 上一个酉作用的乘积，
+在二次上则以标量 \(e^{-x}\) 作用于 \(A^2\)。
+将 \(J\) 共轭线性地延拓，使它固定 \(1\) 与 \(e\)，
+就得到 \(\R\) 上的一个代数自同构，其平方为 \((-1)^j\)，
+这里 \(j\) 表示次数。
+
+对有限维连续系数 \(Y\)（定义在 \(Z_F\) 上），我们采用
+\begin{equation}\label{compact:invariants}
+ H_F^j(Y)=(A^j\otimes Y)^{K_F}.
+\end{equation}
+杯积和系数缩并都在上层空间计算。以 Tate 直线为系数的积分映射为
+\begin{equation}\label{compact:degree}
+ \deg_F:H_F^2(T)\longrightarrow\C,\qquad
+ \deg_F(e\otimes 1_T)=n_F .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+在文献\cite[式~22.4 和定理~22.3]{Harmonic} 中用截面给出的实现中，
+与 \(u\) 及 \(Jv\) 对应的两个形式的乘积在 \(\Q\) 上的次数为 \(\langle u,v\rangle\)。
+这就确定了式~\eqref{compact:cup} 中的符号。
+由反酉性和 \(J^{-1}=-J\)，得到
+\[
+ \langle v,J^{-1}u\rangle=-\langle u,J^{-1}v\rangle,
+ \qquad (Ju)(Jv)=\overline{\langle u,J^{-1}v\rangle}\,e .
+\]
+沿 \((x,k)\) 的拉回使内积乘以 \(e^x\)，
+且与 \(J\) 交换，所以乘积按所述的左作用变换。
+特别地，\(u(Ju)=\|u\|^2e\)。Deninger~\cite[\S2]{hDenStar} 希望在中间次数上有一个反线性的星算子，
+它与流交换，并使乘积经积分后为正。算子 \(J\) 具有这两个性质。
+
+各层之间的等距嵌入保持 \(J\)，见文献\cite[命题~20.1]{Harmonic}。
+为在过渡到上同调之前看清乘积，令 \(E\) 为 \(\cH\) 的完备射影外平方，
+令 \(E_0\) 为泛函 \(\Omega(u\wedge v)=\langle u,J^{-1}v\rangle\) 的核。
+设 \(\mathcal E^\bullet\) 为文献\cite[定义~16.1 和式~16.3]{Divisor} 中的预层复形。
+它在整条万有曲线上的截面组成复形
+\[
+             \C \xrightarrow{0} \cH\oplus E_0
+                \xrightarrow{(u,b)\mapsto b} E .
+\]
+这个复形中的乘积为 \(u\wedge v\)。因而，
+在一次上将 \(E_0\) 映为零，再将 \(b\in E\) 映到 \(\Omega(b)e\)，
+就得到一个到 \(A\) 的保乘法投影。由文献\cite[定理~16.4]{Divisor}，
+这些截面可用来计算超上同调。
+
+用 \(\mathcal E^\bullet_j\) 表示内权为 \(j\) 的部分。
+在 \(F\) 对应的覆盖上，由文献\cite[引理~18.2]{Divisor}，
+拉回将次数为 \(j\)、系数复形为 \(\mathcal E^\bullet_j\otimes Y\) 的超上同调与式~\eqref{compact:invariants} 中的空间等同起来，
+且这一等同与乘积和缩并相容。内权在与 \(Y\) 作张量积之前就已指定。
+在 \(\cH\) 上它为一，在 \(E_0\) 和 \(E\) 上都为二。
+最后，最高次类 \(e\) 在 \(\Q\) 上的积分为一，
+它在覆盖上的积分为 \(n_F\)，见文献\cite[命题~23.1]{Harmonic}。Tate 系数抵消了这个类的时间特征标，
+使其次数保持不变。
+\end{proof}
+
+\subsection{相反指数之间的配对}
+
+\begin{theorem}[紧对偶性]\label{compact:duality}
+设 \(Y\) 有限维，且时间作用半单。对于 \(j=0,1,2\) 和 \(z\in\C\)，
+先作杯积，再依次施行求值 \(Y\otimes Y^!\to T\) 和取次数的映射，
+就给出有限维空间之间的完美双线性配对
+\begin{equation}\label{compact:pair}
+ H_F^j(Y)_z\times H_F^{2-j}(Y^!)_{-z}
+              \longrightarrow\C .
+\end{equation}
+在这两个次数中，其余各对指数之间的配对均为零。若 \(Y\) 是几何权为 \(w\) 的纯系数，
+则在次数 \(j\) 上各指数的实部为 \((j+w)/2\)。
+\end{theorem}
+
+\begin{proof}
+选取一个 \(K_F\) 不变 Hermite 度量，
+定义在 \(Y\) 上，使其各纯时间特征标空间两两正交。
+考察时间左作用为 \(e^{\lambda x}\) 的一个直和项。\(Y^!\) 中对应的对偶直和项的特征标为 \(e^{(1-\lambda)x}\)。
+对于 \(Y\)，两端的空间为 \(Y^{K_F}\) 和 \(e\otimes Y^{K_F}\)，
+指数分别是 \(-\lambda\) 和 \(1-\lambda\)。
+相应的配对是 \(n_F\) 乘以系数间的求值配对，
+由紧群平均可知，它在不变量上是完美的。
+
+在一次上，用 \(\cH_t\) 表示满足 \(D_{(x,1)}=e^{(1/2+it)x}\) 的空间，
+其中 \(t\in\R\)。\((\cH_t\otimes Y)^{K_F}\) 的指数为
+\[
+                         z=\tfrac12+it-\lambda .
+\]
+将文献\cite[命题~23.2]{Harmonic} 应用于时间作用平凡的紧群系数，
+便知这些空间有限维。事实上，在上层空间上出现的紧群的型只能是 \(\Ind_{K_F}^{K_{\Q}}(Y^\vee|_{K_F})\) 中的那些型，
+这个表示是有限维的，而且每个型在 \(t\) 处的重数有限。
+由式~\eqref{pure:exponent}，
+每个这样的张量的各个形式分量张成一个有限维 \(Z_F\) 稳定空间。
+由于子群的指数有限，它在 \(Z_{\Q}\) 作用下张成的空间仍然有限维。
+因此，将 \(A\) 限制到其 \(Z_{\Q}\) 有限部分，
+所有特征空间都保持不变。
+
+记 \(y^\flat=\langle\,\cdot\,,y\rangle_Y\)。共轭线性双射
+\[
+            u\otimes y\longmapsto Ju\otimes y^\flat\otimes 1_T
+\]
+保持紧群不变性。由于 \(J\) 是反线性的且与 \(D\) 交换，
+它将 \(\cH_t\) 映到整个 \(\cH_{-t}\) 上。
+新的指数为 \(\tfrac12-it-(1-\lambda)=-z\)。
+现在将张量 \(s\) 与 \(s'\) 的像配对，
+所得结果为 \(n_F\langle s,s'\rangle\)，
+见式~\eqref{compact:cup}。由此即得完美性。
+取 Tate 系数时，次数在时间作用下不变，因而除非两个指数之和为零，
+配对必为零。最后，由 \(\Re\lambda=-w/2\) 得到关于权的断言。
+\end{proof}
+
+这个配对将式~\eqref{compact:pair} 中的第二个空间与第一个空间的线性对偶等同起来。
+证明中的度量给出了这两个空间本身之间的一个反线性映射。
+在一次上，将两个形式的顺序颠倒会使缩并后的乘积变号。
+
+
+\subsection{权为 \texorpdfstring{\(-1\)}{-1} 时的中心阶数}
+
+Deninger 曾提出从三个上同调群上的流读出完备动机 \(L\) 函数的除子，
+其中零点出现在中间次数，见文献\cite[关于动机 \(L\) 函数的讨论]{hDenStar}。
+在带标记的曲线上，除子定理（文献\cite[定理~1.1]{Divisor}）对系数使用算术 Frobenius，
+并将该系数的线性对偶放在形式上。为了使形式上的系数仍为 \(Y\)，
+我们对 \(Y\) 使用几何 Frobenius。
+
+设 \(Y\) 是几何权为 \(w\) 的纯系数，
+置 \(P=T^{w/2}\otimes Y\)，
+这是 \(Z_F\) 的一个酉系数。在每个地方使用局部因子 \(L_v(s,D_v(Y))\)，
+包括无穷处的伽马因子。令 \(Q\) 为绝对导子，
+其中包括因子 \(|D_F|^{\dim Y}\)，\(D_F\) 为域的判别式。
+置
+\begin{equation}\label{compact:completion}
+ \Lambda_{\rm g}(Y,s)=Q^{s/2}\prod_v L_v(s,D_v(Y)),\qquad
+ \Lambda_{\rm ar}(Y,s)=\Lambda_{\rm g}(Y^\vee,s).
+\end{equation}
+根据推导式~\eqref{pure:centers} 时的计算，
+两个有限部分的局部因子分别使用单值算子的核和余不变量空间。
+当 \(Y=R_F(V)\) 时，两个完备化分别是 \(\Lambda_\iota(V^\vee,s)\) 和 \(\Lambda_\iota(V,s)\)，
+记号见文献\cite[推论~18.3]{Converse}。
+
+\begin{proposition}[紧部分的除子]\label{compact:zeros}
+设 \(Y\) 是几何权为 \(w\) 的纯系数。对每个 \(z\in\C\)，均有
+\[
+ \ord_{s=z}\Lambda_{\rm g}(Y,s)
+  =\dim H_F^1(Y)_z-\dim H_F^0(Y)_z-\dim H_F^2(Y)_z .
+\]
+权为 \(-1\) 时，两个中心阶数为
+\begin{equation}\label{compact:central}
+\begin{aligned}
+ \ord_{s=0}\Lambda_{\rm g}(Y,s)&=\dim H_F^1(Y)_0,\\
+ \ord_{s=1}\Lambda_{\rm ar}(Y,s)&=\dim H_F^1(Y^!)_0 .
+\end{aligned}
+\end{equation}
+它们彼此相等。杯积和次数将第二个空间与第一个空间的线性对偶等同起来。
+\end{proposition}
+
+\begin{proof}
+用 \(\Lambda(U,s)\) 表示文献\cite[式~1.1]{Divisor} 中一个酉系数的完备化。
+扭曲 \(T^{-w/2}\) 使几何 Frobenius 的特征值乘以 \(q_v^{w/2}\)，
+并使伽马函数的自变量平移 \(-w/2\)。无论是用范数的幂作扭曲还是取对偶，
+都不改变 \(Q\)，见文献\cite[式~2.5 及其后的讨论]{Converse}。
+因此
+\begin{equation}\label{compact:shifts}
+ \Lambda_{\rm g}(Y,s)=Q^{w/4}\Lambda(P^\vee,s-w/2),\qquad
+ \Lambda_{\rm ar}(Y,s)=Q^{-w/4}\Lambda(P,s+w/2).
+\end{equation}
+在第一个公式中，除子定理将 \(P\) 放在形式上。
+从 \(P\) 到 \(Y\) 的扭曲在 \(K_F\) 上平凡，
+在逆时间下的作用为 \(e^{wx/2}\)。它将指数 \(z-w/2\) 变为 \(z\)。
+这就证明了除子公式。
+
+由定理~\ref{compact:duality}，
+次数为 \(0,1,2\) 时，实部分别是 \(w/2,(w+1)/2,(w+2)/2\)。
+当 \(w=-1\) 时，只有一次才可能出现定常部分。
+此时 Tate 对偶具有相同的权。将 \(Y^\vee\) 与 \(T\) 作张量积，
+使其逆时间指数减一，并给出
+\[
+        \Lambda_{\rm g}(Y^!,s)
+                  =Q^{-1/2}\Lambda_{\rm ar}(Y,s+1).
+\]
+现在将除子公式在零点处分别应用于 \(Y\) 和 \(Y^!\)，
+就得到式~\eqref{compact:central}。
+定理~\ref{compact:duality} 的完美配对给出了对偶性，
+从而得到阶数相等。
+\end{proof}
+
+
+
+\subsection{椭圆曲线与两个中心点}
+
+为了构造链 \(\ind\to L\to T\)（见例~\ref{flat:chain}），
+我们需要一条直线 \(L\)，使得 \(L\) 和 \(L^!\) 上都有非零的定常一次形式。
+将一条椭圆曲线的 Tate 模所对应的系数在 \(\Q(i)\) 上分裂，
+就可以得到这两条直线。
+
+\begin{example}[有理 Tate 模]\label{compact:elliptic}
+设 \(E/F\) 为椭圆曲线。取 \(V=V_\ell(E)\)，
+将标量扩张到 \(\overline{\Q}_\ell\)，
+并以 \(Y\) 为 \(R_F(V)\) 的代表。
+这里用到 Faltings 的半单性定理~\cite[\S5，定理~3]{pFaltings} 及其 de Rham 比较定理~\cite{pComparison}，
+后者应用于 \(V^\vee=H^1_{\mathrm{\acute et}}(E_{\overline F},
+\overline{\Q}_\ell)\)。在 \(v\mid\ell\) 处，
+将 Scholze 的定理~\cite[定理~1.6]{hScholzeRigid} 应用于取常系数的 \(E/F_v\)。
+在好约化地方 \(v\nmid\ell\)，设算术 Frobenius 的两个特征值为 \(\alpha,\beta\)，
+这里考虑的是它在 \(V\) 上的作用。则有
+\[
+ \alpha+\beta=a_v=q_v+1-\#E(\F_{q_v}),\qquad \alpha\beta=q_v .
+\]
+由 Hasse 定理，两者的绝对值都为 \(q_v^{1/2}\)。
+因此 \(m=1,\ w=-1\)。同一个模上的几何 Frobenius 的特征值为 \(\alpha^{-1}=\beta/q_v\) 和 \(\beta^{-1}=\alpha/q_v\)。
+
+Weil 配对给出 \(\det V\simeq\overline{\Q}_\ell(1)\)。
+由与外幂的相容性（文献\cite[定理~1.1]{Reciprocity}），
+我们可以选取一个同构 \(\det Y\simeq T\)。
+于是外乘法将 \(Y\) 与 \(Y^!\) 等同起来。
+在好地方刚刚看到的平移关系对整个完备函数也成立。由式~\eqref{compact:shifts}，
+有
+\[
+             \Lambda_{\rm g}(Y,s)
+                =Q^{-1/2}\Lambda_{\rm ar}(Y,s+1).
+\]
+Tate 模在几何约定下的中心点为零。对它的对偶，即该曲线的一次平展上同调，几何约定下的中心点为一。
+
+当 \(F=\Q\) 时，可以把自变量取一时的阶直接与 Hasse--Weil 函数 \(L(E,s)\) 在该点的阶作比较。
+由模性，其经典完备化是整函数。Breuil、Conrad、Diamond 和 Taylor（文献\cite[定理~A]{pBCDT}）在 Wiles 以及 Taylor 与 Wiles 的工作的基础上，
+证明了 \(\Q\) 上所有椭圆曲线的模性。除 \(\ell\) 外，
+各好素数处的欧拉因子与 \(\Lambda_{\rm ar}(Y,s)\) 的相应因子一致。
+在余下的每个素数 \(p\) 处，两个乘积的因子都形如 \((1-\alpha p^{-s})^{-1}\)，
+其中 \(|\alpha|\le\sqrt p\)，
+因而它们在 \(1\) 处都是单位。对 \(E\)，
+这由好素数处的 Hasse 界和坏素数处的 \(a_p=0,\pm1\) 得出。
+对 \(Y\)，在长度为 \(j\) 的一条串的单值余不变量空间上，
+算术 Frobenius 的特征值的绝对值为 \(p^{1/2}p^{-(j-1)/2}=p^{(2-j)/2}\)，
+见文献\cite[式~2.6]{Divisor}。
+由式~\eqref{compact:shifts}，
+中心化的伽马因子之积在 \(1/2\) 处取值，由于它的所有平移量的实部都非负，
+故它在那里是单位，见文献\cite[式~2.8]{Divisor}。
+导子的幂处处不为零。因此 \(\Lambda_{\rm ar}(Y,s)\) 与 \(L(E,s)\) 只相差一个在 \(1\) 附近全纯且非零的因子。
+由式~\eqref{compact:central}，
+有
+\[
+               \dim H_{\Q}^1(Y)_0=\ord_{s=1}L(E,s).
+\]
+
+Deninger~\cite[例~5]{hDenStar} 曾提出，\(E(\Q)\otimes\C\) 应当通过 Abel--Jacobi 同构对应于 \(E\) 的某个猜想中的二次上同调的中心特征空间，
+并借此将内积与 N\'eron--Tate 高度配对联系起来。
+这里，解析阶给出了定常空间的维数。如何构造从有理点到这个空间的映射，
+是另一个问题。
+\end{example}
+
+\begin{example}[奇数维的定常空间]\label{compact:example}
+在 \(\Q\) 上取同余数曲线
+\[
+                     E_5:\qquad y^2=x^3-25x
+\]
+及其如上所述的 Tate 模系数 \(Y\)。Birch 和 Stephens 的根数公式（文献\cite{pBirchStephens}）按文献\cite[(2)--(3)]{pOno} 中的形式给出符号 \(-1\)。
+事实上，\(25\equiv9\bmod 16\)，
+所以由模 \(16\) 的同余类确定的因子为 \(+1\)。
+对在 \(25\) 的分解中恰好出现两次的奇素数取乘积，
+得到 \(\bigl(\frac{-1}{5}\bigr)=+1\)，
+因而余下的是 \(-25\) 的符号。因此，作为整函数的经典完备化关于 \(1\) 为奇函数，
+并在该处有奇数阶零点。由例~\ref{compact:elliptic}，\(H_{\Q}^1(Y)_0\) 的维数为奇数。
+
+既然调和空间 \(\cH\) 是四元数空间，维数怎会是奇数？\(\cH\) 上的杯积是交替的，
+系数配对 \(Y\otimes Y\to\det Y\simeq T\) 也是交替的。
+交换两个输入产生两个负号。因此，\(H_{\Q}^1(Y)_0\) 上的完美配对是\emph{对称的}。
+\end{example}
+
+
+
+\begin{example}[权为 \(-1\) 的两条不同直线]\label{compact:lines}
+在 \(F=\Q(i)\) 上，曲线 \(E_5\)（见例~\ref{compact:example}）具有自同构
+\[
+                         [i](x,y)=(-x,iy).
+\]
+它的平方是取负映射。在将标量扩张到 \(\overline{\Q}_\ell\) 后的 Tate 模上，
+自同构 \([i]\) 和对应于复共轭的 Galois 元素的作用都是 \(\overline{\Q}_\ell\) 线性的。
+后者将 \([i]\) 共轭到 \([-i]\)，
+从而交换 \([i]\) 的两个特征空间。因此，每一个特征空间都是在 \(\Gal(\Qbar/F)\) 作用下稳定的直线。
+作为表示，它们彼此不同。事实上，取 \(p=13\) 或 \(17\)，
+使之不同于 \(\ell\)。这两个素数都分裂且均为好素数，\(p\) 上方的算术 Frobenius 的迹为整数 \(a_p\)，
+行列式为 \(p\)。由于 \(a_p^2\ne 4p\)，
+它的两个特征值不同。
+
+由与限制及行列式的相容性（文献\cite[定理~18.1]{Converse}），
+秩为二的系数 \(Y\) 从 \(\Q\) 限制到 \(F\) 后分解成两条不同直线的直和。
+选取一个直和项 \(L\subset Y\)。由于 \(\det Y\simeq T\)，
+另一个直和项的同构类为 \(L^!\)。设 \(b\in K_{\Q}\) 投影到 \(F/\Q\) 的非平凡自同构。
+它交换这两个直和项。事实上，由于两个不同的特征标被交换，\(\Q\) 上的 Galois 表示不可约，
+所以 \(Y\) 也不可约。
+
+到 \(L\) 的投影给出同构
+\begin{equation}\label{compact:line-projection}
+                 H_{\Q}^1(Y)_0 \longrightarrow H_F^1(L)_0 .
+\end{equation}
+这就是公共调和空间上的 Frobenius 互反律。
+它的逆将 \(u\) 映到 \(u+bu\)，其中 \(b\) 作用在两个因子上。
+事实上，\(K_F\) 是指数为二的正规子群，\(b^2\in K_F\)，
+并且时间作用与 \(b\) 交换。同一论证也适用于另一个直和项。
+因此两个定常空间都非零。
+
+这里，覆盖上的作用与同构 \(\det Y\simeq T\) 的一个选取一起给出了 \(H_F^1(L)_0\) 和 \(H_F^1(L^!)_0\) 之间的一个线性同构。
+仅凭阶数相等并不能得到这样的等同。事实上，为了保持系数缩并，
+标量 \(c\in\C^\times\) 若作用于 \(L\)，
+就必须以 \(c^{-1}\) 作用于 \(L^!\)。
+这两个标量又分别作用于这两个形式空间。
+
+要将一次形式复合，我们只需要完美配对。由于 \(L^!=\Hom(L,T)\)，
+可以取一个定常形式 \(u\) 从 \(\ind\) 到 \(L\)，
+再取一个定常形式 \(v\) 从 \(L\) 到 \(T\)，
+使得 \(v\smile u\ne0\)。
+\end{example}
+
+
+
+
+
+\section{由回归密度确定的平面}\label{sec:plane}
+
+我们希望在一条带标记的轨道处引入线性坐标。为什么是两个坐标？
+固定该轨道上所取点的运动应当如何作用于这两个坐标？
+在正时间，回归密度是逆作用在二元齐次多项式的各次空间上的迹之和。
+在由线性函数组成的平面中，这个性质确定了稳定子的表示。
+在有限地方，只需知道第一个正时间 \(\log q_v\) 所对应的运动陪集上的密度，
+所需的是整个陪集上的密度。
+
+\subsection{恢复二维表示}
+
+固定位置 \(\xi\)，设它位于 \(v\) 之上。
+映射 \(\jmath_{\xi,F}\) 将 \(\mathcal L_v\) 等同于这一位置在 \(Z_F\) 中的闭稳定子，
+见文献\cite[定理~1.1]{Local}。以 \(x(h)\) 表示 \(h\in\mathcal L_v\) 的时间。
+采用式~\eqref{pure:local} 中的群和时间。
+当 \(v\mid p\) 时，时间映射的核为 \(I_v\times\SU(2)\)。
+赋予时间映射的核以 Haar 概率测度。取群上的 Haar 测度 \(dh_v\) 如下。
+在每个时间纤维上采用这一概率测度。给每个时间赋予质量 \(\log q_v\)，
+这是对有限地方 \(v\) 而言的。在无穷地方则采用 Lebesgue 测度 \(dx\)。
+
+曲线用对截面施加两个彼此分开的消失条件时所损失的局部长度来度量一次回归。
+在每个带标记的层上，将第一个轮廓函数以单位质量集中到单位元处。
+归一化后的长度趋于第二个轮廓函数关于某个测度的积分。
+这些测度一起确定了有理稳定子上除去单位元后的接触测度 \(\lambda_\xi\)，
+见文献\cite[命题~20.2]{Curve}、\cite[式~(2.1) 和命题~3.1]{Local}。
+设 \(v\) 位于有理地方 \(v_0\) 之上，
+将这一测度限制到 \(\mathcal L_v\setminus\{1\}\)，
+再乘以局部次数 \(d_v=[F_v:\Q_{v_0}]\)。
+这样得到未中心化的回归测度 \(\lambda_{v,\xi}\)，
+见文献\cite[式~(21.1)]{Local}。
+
+用 \(T^{1/2}\) 表示局部特征标 \(e^{x/2}\)。在有序基为 \(e_1,e_2\) 的空间上，置
+\begin{equation}\label{plane:unitary}
+ \begin{aligned}
+ U_v(d,s)&=s &&(v\mid p),\\
+ U_v(z)&=\diag(\zeta,\zeta^{-1}),\qquad
+              \zeta=z/|z| &&(v\mid\infty),\\
+ U_v(\mathbf j)&=\begin{pmatrix}0&-1\\1&0\end{pmatrix}
+              &&(F_v=\R).
+ \end{aligned}
+\end{equation}
+实地方对应的矩阵交换两个权，其平方为 \(U_v(-1)\)。
+
+\begin{proposition}[带标记点处的线性坐标]\label{plane:local}
+置 \(C_v=T^{1/2}\otimes U_v\)。则 \(\det C_v\simeq T\)，且在时间非零处有
+\begin{equation}\label{plane:density}
+       d\lambda_{v,\xi}(h)
+         =\frac{dh_v}{\det(1-C_v(h)^{-1})}.
+\end{equation}
+在同构意义下，\(C_v\) 是唯一满足式\eqref{plane:density} 的连续二维复表示，
+这里在有限地方只要求该式在 \(x=\log q_v\) 上成立，
+在无穷地方则只要求它在正时间的某个开区间上成立。在这一唯一性断言中还可以把行列式与 \(T\) 的等同也包括在内。
+\end{proposition}
+
+当 \(x(h)>0\) 时，对两个几何级数求和即得
+\begin{equation}\label{plane:series}
+       \frac{1}{\det(1-C_v(h)^{-1})}
+         =\sum_{r\ge0}\tr\bigl(\Sym^r C_v(h)^{-1}\bigr).
+\end{equation}
+矩阵 \(C_v(h)^{-1}\) 的两个特征值的模都为 \(e^{-x(h)/2}\)。
+在实地方，Connes、Consani 和 Marcolli~\cite[(7.39)--(7.42)]{hCCMEndo} 从 Atiyah--Bott 局部项（文献\cite[(4.8)，定理~4.12]{hAtiyahBottII}）得到了这个分母，
+所用的是把四元数空间视为 \(\C^2\) 时其上的 Dolbeault 复形。
+在他们的公式中取左乘 \(h^{-1}\) 的作用。
+这里，回归测度还给出了有限地方的线性作用。
+
+\begin{proof}
+置 \(r=e^{-x/2}\)，其中 \(x>0\)。
+在有限地方，稳定子本身上的分布是如下两个测度的乘积。
+一个是 Weil 群陪集上的概率测度，另一个是密度为 \((1-r\tr s+r^2)^{-1}\) 的测度，
+密度相对于 \(\SU(2)\) 上的 Haar 概率测度而言。
+它在这一时间的未中心化的质量为 \(\log q_v\)，
+见文献\cite[定理~1.2]{Local}。由此即得式\eqref{plane:density}，
+因为 \(\det s=1\)。
+
+在无穷处，去掉中心化因子 \(r\)（见文献\cite[命题~21.3]{Local}）。
+在圆群分支上，Poisson 密度 \((1-r^2)/|1-r\zeta|^2\) 还要乘以 \(1/(1-r^2)\)。
+在实地方的另一个分支上，密度为 \(1/(1+r^2)\)。
+这里 \(dh_v\) 给实地方的两个分支各分配一半质量。
+这些正是式\eqref{plane:density} 中的行列式的倒数，
+因为式\eqref{plane:unitary} 中的迹在 \(\mathbf j\C^\times\) 上为零。
+在每个地方，取逆都保持中心化测度 \(e^{-x/2}d\lambda_{v,\xi}\)。
+利用 \(\det(1-C_v(h))=e^x\det(1-C_v(h)^{-1})\)，
+就得到负时间的公式。
+
+设 \(P\) 是任意另一个满足条件的平面。由连续性以及 Haar 测度在所指集合上具有全支集，
+两个行列式在该集合上处处一致。在有限地方，\(P\) 到 \(\SU(2)\) 的限制必不可约。
+否则由紧性，它分解成两个特征标，二者都平凡，于是密度与 \(s\) 无关。
+然而，在 \(s=1\) 和 \(s=-1\) 处，
+密度分别为 \((1-r)^{-2}\) 和 \((1+r)^{-2}\)。\(P\) 在 \(\SU(2)\) 上的行列式也是平凡特征标。
+因此，与之交换的 Weil 作用必为标量，记为 \(b(d)\)。
+对每个 \(d\)，若其时间为 \(\log q_v\)，
+则有
+\[
+  1-b(d)^{-1}\tr P(1,s)^{-1}+b(d)^{-2}
+                  =1-r\tr s+r^2 .
+\]
+对 \(s\) 积分使两个迹都消去。再令 \(s=1\)，
+便得到 \(b(d)^{-1}=r\)。余下的特征标恒等式将该紧群表示与标准表示等同起来。
+这个 Weil 群陪集中各元素的比值穷尽惯性群，而其中任一元素都在模去惯性群后生成商群。
+因此，在整个 Weil 群上都有 \(b=e^{x/2}\)。
+
+在无穷处，设 \(a,b\in\Z\) 为 \(P\) 的圆群权。径向作用与圆群作用交换。在该区间中的任一时间，圆群上的行列式必为
+\[
+                 1+r^2-r(\zeta+\zeta^{-1}).
+\]
+若其中一个权为零，则至多只有两个 Fourier 模式。
+若两个权都非零，则常数项系数将为 \(1\)，除非 \(a+b=0\)。
+因此，两条不同的权直线均由径向作用保持。现在，由非常数项的系数可得 \(\{a,b\}=\{1,-1\}\)，
+并且每条直线上的径向作用的标量都是 \(e^{x/2}\)。
+区间中各时间的差生成 \(\R\)。在实地方，\(\mathbf j\) 交换这两条直线，
+且其平方为 \(-1\)，所以将一个基向量重新定标就得到上面写出的矩阵。
+最后，在任一地方都可将交织算子乘以一个标量，使它的行列式等于任意指定的非零值。
+\end{proof}
+
+一条直线不可能给出这一密度。在有限地方，其 Deligne 作用必平凡，
+而在无穷处，密度的倒数至多有两个 Fourier 模式。
+质量的绝对大小也很重要。将 \(C_v\) 换成它的对偶会使密度乘以 \(e^{-x}\)，
+而每个时间纤维上的概率测度不变。此外，如果在有限地方只考虑第 \(j\) 次回归，
+其中 \(j>1\)，那么还可以用一个 \(j\) 阶无分歧特征标作扭曲。
+
+\subsection{轨道上的坐标丛}
+
+利用由所选位置给出的包含映射，记 \(O_v=Z_F/\mathcal L_v\)。
+这就是 \(\xi\) 的轨道，见文献\cite[命题~19.10 和定理~21.16]{Curve}。
+它是紧的，因为当 \(v\) 为有限地方时，\([0,\log q_v]\times K_F\) 的像覆盖它。
+在无穷处只用 \(K_F\) 就够了。为沿这条轨道平移 \(C_v\)，
+取
+\[
+ \mathscr C_v=Z_F\times^{\mathcal L_v} C_v,
+ \qquad [gh,c]=[g,C_v(h)c].
+\]
+其行列式丛是常值等变直线丛 \(T\)，在行列式坐标下，这一等同由 \([g,t]\mapsto(g\xi,e^{x(g)}t)\) 给出。
+
+\begin{lemma}[轨道上的局部标架]\label{plane:transport}
+设 \(P\) 是 \(\mathcal L_v\) 的任一有限维连续表示。
+则相伴空间 \(Z_F\times^{\mathcal L_v} P\) 是 \(O_v\) 上的一个等变向量丛。
+\end{lemma}
+
+\begin{proof}
+构造局部标架不需要 \(Z_F\to O_v\) 的局部截面。
+取非负连续函数 \(b\)，具有位于单位元 \(1\) 附近的紧支集，
+定义域为 \(Z_F\)，并使 \(b(1)>0\)。
+置
+\[
+             M(g)=\int_{\mathcal L_v} b(gh)P(h)\,dh_v .
+\]
+当 \(g\) 在一个紧集中变化时，积分只需在一个紧集上进行。
+因此 \(M\) 连续，且 \(M(gh)=P(h)^{-1}M(g)\)。
+如果支集足够小，则 \(M(1)\) 除以 \(\int b(h)\,dh_v\) 后，
+在算子范数下与恒等算子的距离小于 \(1/2\)。
+在 \(M\) 可逆的开集的像上，各列组成一个标架。
+平移这些邻域就覆盖了 \(O_v\)。
+\end{proof}
+
+\subsection{坐标与点}
+
+在纤维上使用多项式代数 \(\Sym C_v\)，
+并沿 \(O_v\) 使用它的各个平移。它的点所成的平面为 \(C_v^\vee\)。
+若 \(I\) 是零截面的理想，则在纤维上有 \(I/I^2=C_v\)，
+且 \(I^r/I^{r+1}=\Sym^r C_v\)。
+这一余法解释是针对这个特定的多项式邻域而言的。单靠回归律，
+得不到轨道的某个预先存在的嵌入的理想。
+
+取 \(t=1_T\)，归一化如式\eqref{compact:degree}，
+并取相应的单位元 \(t^{1/2}\)，后者属于 \(T^{1/2}\)。
+利用满足 \(\det(e_1,e_2)=1\) 的交替形式，
+将 \(u\in U_v\) 与 \(\det(u,-)\in U_v^\vee\) 等同起来。
+这样，点就是 \(T^{-1/2}\otimes U_v\) 中的标准列向量，
+两个坐标函数为
+\begin{equation}\label{plane:frame}
+ x_1=t^{1/2}\otimes e_2,\qquad
+ x_2=-t^{1/2}\otimes e_1,\qquad x_1\wedge x_2=t .
+\end{equation}
+表示点的列向量按 \(e^{-x(h)/2}U_v(h)\) 变换。
+函数列 \((x_1,x_2)^t\) 则通过代入逆矩阵来变换。
+特别地，\(x_1\) 虽然读出一个点的第一个坐标，
+却是有限地方的 Deligne 群的一个最低权向量。
+这一选取确定了在单值串上对留数求值时的符号。
+
+
+
+\section{去心平面上的留数}\label{sec:residue}
+
+从 \(v\) 处的平面删去原点后会发生什么变化？
+每个正则函数仍能延拓过原点，这是 Hartogs 延拓现象的一个代数情形。
+结构层的上同调中新出现的类位于一次。例如，在两个坐标图的交集上，\(1/(x_1x_2)\) 无法写成分别在两个坐标图上正则的函数之差。
+我们需要将这样的类与平面上的多项式配对，并用能够沿轨道搬移的形式来表示这些类。
+
+Jouanolou（文献\cite[引理~1.5]{hJouanolou}）在拟射影概形上构造了向量丛作用下的仿射挠子。Faonte、Hennion 和 Kapranov（文献\cite[\S\S1.1--1.2，1.4--1.5]{hFHK}）用去心仿射空间上的这种挠子为结构层的导出截面给出一个交换模型，
+并计算了留数。我们采用其二维模型。在某个地方对扩张求值时，
+行列式直线及符号的选取将起重要作用。
+
+\subsection{非零点的伴随向量}
+
+置 \(C=C_v\)，并采用等同 \(\det C=T\)，
+见命题~\ref{plane:local}。在 \(\lambda\in C^\vee\setminus\{0\}\) 上方，
+取伴随向量 \(Z\in C\) 所成的仿射直线，
+这些向量满足 \(\lambda(Z)=1\)。取一组标架 \(E_1,E_2\)，
+这是 \(C\) 的一组有序基，记 \(t=E_1\wedge E_2\) 及
+\[
+     x=(\lambda(E_2),-\lambda(E_1))^{\mathsf t},
+     \qquad Z=y_1 E_1+y_2 E_2,\qquad y=(y_1,y_2)^{\mathsf t}.
+\]
+因此，作为线性函数，有 \(x_1=E_2,\ x_2=-E_1\)，
+与式\eqref{plane:frame} 相同。
+挠子的方程变为 \(x_1y_2-x_2y_1=1\)。
+保持 \(x\) 不动，可让 \(y\) 按 \(y\mapsto y+s x\) 移动。
+以 \(\eta\) 表示在这条直线上拉回为 \(ds\) 的相对微分形式。
+
+\begin{definition}[伴随直线上的相对形式]\label{residue:forms}
+多项式相对形式构成的微分分次代数为
+\begin{equation}\label{residue:complex}
+ \begin{gathered}
+   B_v^0=\C[x_1,x_2,y_1,y_2]/(x_1y_2-x_2y_1-1),
+   \qquad B_v^1=B_v^0\eta,\\
+   dx=0,\qquad dy=x\eta,\qquad d\eta=0,\qquad \eta^2=0 .
+ \end{gathered}
+\end{equation}
+其他各次都为零。包含映射 \(\Sym C\to B_v\) 是变量 \(x\) 的多项式的拉回。
+\end{definition}
+
+事实上，由行列式关系得到 \(\eta=y_2\,dy_1-y_1\,dy_2\)。
+在有序标架变换 \(E'=E M\) 下，记 \(\Delta=\det M\)，
+则坐标变为
+\[
+      x'=\Delta M^{-1}x,\qquad y'=M^{-1}y,\qquad
+      \eta'=\Delta^{-1}\eta .
+\]
+因此，\(y\) 中的线性生成元张成 \(C\otimes T^{-1}\)，
+它可等同于 \(C^\vee\)，这一等同由 \(c\otimes t^{-1}\mapsto
+(Z\mapsto (Z\wedge c)/t)\) 给出。
+形式 \(\eta\) 张成 \(T^{-1}\) 的一个副本。
+取 \(z=x\) 及 \(z^*=(y_2,-y_1)\) 代入文献\cite[例~1.4.6 和(1.5.6)]{hFHK}，
+得到的 Martinelli--Bochner 形式是 \(-\eta\)。
+将它与底空间上的 \(dx_1\wedge dx_2\) 配对，
+按他们的约定，标量留数为 \(+1\)。我们选取相反的符号。
+
+\subsection{坐标图的交集与配对}
+
+对 \(r\ge0\)，将 \(v\) 处的代表元空间记为
+\begin{equation}\label{residue:representatives}
+ \begin{aligned}
+    A_{0,r}&=\Sym^r C
+          &&\text{以 \(x\) 为变量},\\
+    A_{1,r}&=\Sym^r(C\otimes T^{-1})\otimes T^{-1}
+          &&\text{以 \(y\) 为变量，再乘以 \(\eta\)} .
+ \end{aligned}
+\end{equation}
+
+\begin{proposition}[留数配对]\label{residue:pair}
+上述代表元将 \(\bigoplus_{r\ge0} A_{k,r}\) 与 \(H^k(B_v)\) 等同起来，
+其中 \(k=0,1\)。令 \(\mathrm{res}\) 表示从 \(H^1(B_v)\) 到 \(A_{1,0}=T^{-1}\) 的投影，
+它把 \([\eta]\) 映到 \(t^{-1}\)。
+先相乘再取留数所得的配对在多项式次数不同时为零，在次数相同时则给出完美等变配对
+\[
+            A_{0,r}\otimes A_{1,r}\longrightarrow T^{-1}.
+\]
+对固定的向量 \(c=c_1E_1+c_2E_2\in C\)，
+用 \(c^r\) 表示线性函数 \(\lambda\mapsto\lambda(c)\) 的相应次幂。
+那么，对于齐次多项式 \(a\)，若其次数为 \(r\)，
+就有
+\begin{equation}\label{residue:powers}
+     \mathrm{res}\,[c^r a(y)\eta]
+           =\frac{a(c_1,c_2)}{r+1}\,t^{-1}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+在 \(x_1\ne0\) 和 \(x_2\ne0\) 上分别选取
+\[
+            b_1=(0,1/x_1)^{\mathsf t},\qquad
+            b_2=(-1/x_2,0)^{\mathsf t}.
+\]
+写成 \(y=b_j+s_jx\)，便有 \(\eta=ds_j\) 及 \(s_2-s_1=1/(x_1x_2)\)。Dubouloz 和 Finston（文献\cite[例~1.1]{hDuboulozFinston}）用这个转移函数描述总空间为 \(\SL_2\) 的加性挠子。
+在每个坐标图及两个坐标图的交上，对 \(s_j\) 求导的核是 \(x\) 的正则函数，
+而对多项式作积分给出了每个相对一次形式的一个原函数。
+底空间上两个坐标图的环的交为 \(\C[x_1,x_2]\)，
+这就给出了 \(H^0(B_v)\)。
+
+设 \(\omega\in B_v^1\)，将它的两个原函数归一化，
+使 \(F_j(b_j)=0\)。它们的差 \(F_2-F_1\) 只依赖于 \(x\)。
+这个差可写成 \(f_2(x)-f_1(x)\) 的形式，
+其中 \(f_j\) 在第 \(j\) 个坐标图上正则，
+当且仅当 \(\omega\) 有一个整体原函数。
+事实上，此时两个 \(F_j-f_j\) 能粘合成仿射挠子上的一个正则函数，
+因而给出 \(B_v^0\) 的一个元素。反过来，
+只需从每个 \(F_j\) 中减去任一整体原函数。
+因此，在相差一个符号的意义下，取这个差便将 \(H^1(B_v)\) 嵌入去心平面上结构层的一次上同调，
+后者用两个仿射坐标图计算为
+\[
+ \frac{\C[x_1^{\pm1},x_2^{\pm1}]}
+      {\C[x_1^{\pm1},x_2]+\C[x_1,x_2^{\pm1}]} .
+\]
+它的一组基由两个指数都为负的单项式组成。
+
+为固定比较中的符号，采用 \v Cech 微分 \(\delta F=F_2-F_1\)，
+并取总微分为 \(\delta+(-1)^p d\)，
+其中 \(p\) 为 \v Cech 次数。将 \((F_1,F_2)\) 的总微分从 \(\omega\) 中减去，
+余下的是交集上的函数 \(-\delta F\)。
+于是
+\begin{equation}\label{residue:cech}
+       [\omega]_{\mathrm{\check Cech}}
+          =-[F_2-F_1],\qquad
+        F_2-F_1=\int_{b_2}^{b_1}\omega .
+\end{equation}
+当 \(\omega=\eta\) 时，由此在 \v Cech 上同调中得到 \(-1/(x_1x_2)\)。
+为计算留数，我们要提取 \(1/(x_1x_2)\) 这一项在 \(F_2-F_1\) 中的系数。
+
+在以 \(0\le u\le1\) 为参数、从 \(b_2\) 到 \(b_1\) 的线段上，
+有 \(y=(-(1-u)/x_2,u/x_1)^{\mathsf t}\) 及 \(\eta=du/(x_1x_2)\)。
+积分得到
+\begin{equation}\label{residue:monomial}
+     \int_{b_2}^{b_1}y_1^i y_2^{r-i}\eta
+         =\frac{(-1)^i i!(r-i)!}{(r+1)!}\,
+               x_1^{-(r-i)-1}x_2^{-i-1}
+         \qquad (0\le i\le r).
+\end{equation}
+这些类恰好将每个基单项式给出一次，各自带有一个非零因子。
+因此上述代表元给出了整个 \(H^1\)，而刚才所说的系数提取再乘以 \(t^{-1}\)，
+恰好就是到 \(A_{1,0}\) 的投影。
+
+在 \(x\) 的全部单项式中，只有 \(x_1^{r-i}x_2^i\) 与 \(y_1^i y_2^{r-i}\eta\) 的配对非零。
+现在展开 \(c^r=(c_2x_1-c_1x_2)^r\) 就得到式\eqref{residue:powers}。
+由于代表元的选取、到 \(A_{1,0}\) 的投影及乘法都与标架变换相容，
+故得到等变性。
+\end{proof}
+
+例如，利用行列式关系并对 \(y_1y_2\) 求微分，得到
+\[
+      x_1y_2\eta=\tfrac12\eta+\tfrac12\,d(y_1y_2),\qquad
+      x_2y_1\eta=-\tfrac12\eta+\tfrac12\,d(y_1y_2).
+\]
+这两个乘积的留数互为相反数。要恢复这两个乘积类的选定代表元，必须从二者中减去同一个恰当形式。
+
+\subsection{沿轨道选取原函数}
+
+给定连续变化的恰当形式，我们需要一个连续变化且多项式次数有界的原函数。Faonte、Hennion 和 Kapranov（文献\cite[例~1.4.4(b)]{hFHK}）将复形的两项分解为不可约 \(\GL_2\) 模。Zeng（文献\cite[\S4.1 和(7.29)]{hZeng}）用球谐函数给出了相应的分裂。
+球面上的单项式配对中出现的阶乘与式\eqref{residue:monomial} 中的相同。
+为明确次数界，我们用多项式坐标描述各直和项。由于行列式关系中有常数项，
+我们用 \(x,y\) 的总次数给出滤过，其中 \(\eta\) 的次数计作零。
+
+\begin{lemma}[相对复形的分裂]\label{residue:split}
+赋予式\eqref{residue:representatives} 中的代表元空间以零微分，
+记其包含映射为 \(i_v\)。存在到这些空间的上链投影 \(\pi_v\)，
+以及次数为 \((-1)\) 的线性映射 \(s_v\)，
+后者作用在 \(B_v\) 上，满足
+\[
+  \pi_vi_v=1,\qquad ds_v+s_vd=1-i_v\pi_v,\qquad
+  s_vi_v=\pi_vs_v=s_v^2=0 .
+\]
+它们与带行列式直线的平面之间的同构交换，并且保持多项式总次数的任意给定上界。在这些有限阶段的连续截面上，上述恒等式成立，与系数作张量积后也是如此。
+\end{lemma}
+
+\begin{proof}
+在一个标架下，将 \([x\ y]\) 右乘以 \(\SL_2\) 的元素会混合这两列。
+通过代入在 \(B_v^0\) 上引入这个辅助作用。
+它保持由多项式次数至多为 \(m\) 的元素组成的有限维子空间。
+其升算子为 \(\partial_+=x\cdot\partial_y\)，
+所以 \(df=(\partial_+ f)\eta\)。
+权为 \(r\) 的最高权向量恰好是次数为 \(r\)、变量为 \(x\) 的齐次多项式，
+其中 \(0\le r\le m\)。事实上，上面已经算出了 \(\ker d\)，
+而对角环面按互逆的比例伸缩 \(x,y\)，权分别为 \(1,-1\)。
+
+各幂 \((ux)^r\)（其中 \(u\in\C^{1\times2}\)）张成这些最高权空间。
+逐次施以降算子 \(y\cdot\partial_x\)，
+便得到以下多项式，至多相差非零标量因子
+\[
+          f_{r,j}(u)=(ux)^{r-j}(uy)^j,\qquad 0\le j\le r.
+\]
+由不可约 \(\SL_2\) 模分解可知，对每个固定的 \((r,j)\) 取这些多项式的张成空间，
+则所得各空间的直和恰为次数至多为 \(m\) 的整个子空间。
+每个这样的张成空间都与标架变换相容，标架变换将 \(u\) 换成 \(uM^{-1}\)，
+并引入公共因子 \(\Delta^{r-j}\)。
+
+当 \(j>0\) 时，微分将 \((r,j)\) 直和项同构地映到 \((r,j-1)\) 直和项乘以 \(\eta\) 所得的空间。取其逆映射
+\[
+           s_v\big(f_{r,j-1}(u)\eta\big)=f_{r,j}(u)/j .
+\]
+另规定 \(s_v=0\)，这适用于 \(A_{1,r}\) 上和上链次数为零这两种情形。
+令 \(\pi_v\) 在零次上只保留 \(j=0\) 的部分，
+在一次上只保留 \(j=r\) 的部分。这就证明了各恒等式。
+随 \(m\) 增大，这些线性映射彼此相容，且它们交织局部作用。
+因此，在每个有限阶段，它们逐点作用于连续截面，并与拉回交换。
+\end{proof}
+
+在上面的例子中，\(s_v\) 将两个乘积都映到 \(y_1y_2/2\)，即它们共有的恰当部分的原函数。
+
+
+
+\section{沿带标记轨道的上同调}\label{sec:orbit}
+
+在有限地方 \(v\)，轨道上 \(K_F\) 不变的标量函数就是周期为 \(\ell_v=\log q_v\) 的时间函数。
+这个空间上的逆时间指数为 \(2\pi i j/\ell_v\)，
+其中 \(j\in\Z\)，它们恰好是 \((1-q_v^{-s})^{-1}\) 的极点。
+当边界值为向量时，回归在纤维上起作用。我们将利用这一作用计算轨道的零次和一次上同调。
+特别地，我们将在单个位置处刻画定常留数空间。
+
+\subsection{截面、积分与回归}
+
+沿用第~\ref{sec:plane} 节的记号。
+特别地，\(O_v=Z_F/\jmath(\mathcal L_v)\)，
+其中 \(\jmath=\jmath_{\xi,F}\)，
+且 \(x(d)=x(\jmath(d))\) 是 \(d\in\mathcal L_v\) 的时间。
+
+在 \(O_v\) 上取不变概率测度。具体地，记 \(dk\) 为 \(K_F\) 上的 Haar 概率测度，则
+\begin{equation}\label{orbit:probability}
+ \int_{O_v} f=
+ \begin{cases}
+ \displaystyle \frac1{\ell_v}\int_0^{\ell_v}\!\int_{K_F}
+                            f((x,k)\xi)\,dk\,dx,& v\nmid\infty,\\[5pt]
+ \displaystyle \int_{K_F} f((0,k)\xi)\,dk,& v\mid\infty .
+ \end{cases}
+\end{equation}
+事实上，只要 \(x\) 的增量属于 \(x(\mathcal L_v)\)，
+内层平均就不变。提升的紧坐标仅使 \(k\) 作右平移。
+这就证明了不变性，先在 \(K_F\) 上取平均，
+再在余下的圆周或单点上取平均，即可证明唯一性。
+
+对有限维局部模 \(M\)，记
+\[
+ \Gamma(O_v,M)=
+ \{f\in C(Z_F,M): f(g\jmath(d))=d^{-1}f(g),\ d\in\mathcal L_v\},
+ \qquad (a f)(g)=f(a^{-1}g).
+\]
+这些就是引理~\ref{plane:transport} 中相伴向量丛的连续截面。在这一构造中，整体系数 \(Y\) 有一个典范平凡化
+\begin{equation}\label{orbit:tensor}
+ \Gamma(O_v,M\otimes D_v(Y))
+       \xrightarrow{\sim}\Gamma(O_v,M)\otimes Y,\qquad
+ f(g)\longmapsto (1\otimes Y(g))f(g).
+\end{equation}
+右边的作用是对角作用。逆映射在系数上乘以 \(Y(g)^{-1}\)。
+特别地，要对取值于 \(T^{-1}\otimes Y\) 的留数作积分，
+先将它的值搬移到这同一个整体向量空间，再用式~\eqref{orbit:probability}。
+这个积分是 \(Z_F\) 等变的。
+
+为计算紧群不变量，我们在式~\eqref{orbit:tensor} 的左边工作。
+下面对任意局部模 \(M\) 进行计算。记 \(L=M^{\mathcal L_{v,0}}\)。
+给定时间 \(a\in x(\mathcal L_v)\) 的所有提升都通过同一个算子 \(R(a)\) 作用于 \(L\)。
+左 \(K_F\) 不变性意味着 \(f((t,k))=u(t)\)。
+在时间为零时应用截面所满足的关系，可知 \(u(t)\) 属于 \(L\)。
+因此 \(\Gamma(O_v,M)^{K_F}\) 就是如下空间
+\begin{equation}\label{orbit:return}
+   u\in C(\R,L),\qquad u(t+a)=R(a)^{-1}u(t)
+                       \quad(a\in x(\mathcal L_v)).
+\end{equation}
+逆时间将自变量向前平移。因而，指数为 \(z\) 的截面由它的值 \(b=f(1)\) 确定，满足
+\[
+              f(g)=e^{z x(g)}b,\qquad
+              R(a)b=e^{-za}b\quad(a\in x(\mathcal L_v)).
+\]
+在有限地方，只需检验 \(a=\ell_v\)。对于平凡直线，
+这给出 \(e^{z\ell_v}=1\)，与本节开头的例子相同。
+在无穷地方，要对每个实数 \(a\) 进行检验。
+
+\subsection{求值与留数配对}
+
+对多项式模，将各个有限次数界下的截面空间取并。定义
+\[
+ B_v^k(Y)=H^k\big((\Gamma(O_v,B_v)\otimes Y)^{K_F}\big).
+\]
+此处的 \(B_v\) 是作为 \(\Gamma\) 的变元出现的去心平面的两项复形。
+以 \(B_v^k(Y)_z\) 表示逆时间 \(t\) 按 \(e^{zt}\) 作用的特征空间。
+
+\begin{proposition}[轨道上的上同调与对偶]\label{orbit:cohomology}
+设 \(Y\) 是有限维连续系数，且时间作用半单。由命题~\ref{residue:pair} 中的代表元得到
+\begin{equation}\label{orbit:representatives}
+ B_v^k(Y)=\bigoplus_{r\ge0}
+ \Gamma(O_v,A_{k,r}\otimes D_v(Y))^{K_F}\qquad(k=0,1).
+\end{equation}
+其他各次均为零。若用未删去原点的平面，则零次上同调相同，一次上同调为零。在 \(1\) 处求值将 \(B_v^k(Y)_z\) 等同于
+\begin{equation}\label{orbit:eigen}
+ \bigoplus_{r\ge0}\{b\in A_{k,r}\otimes D_v(Y):
+           d\cdot b=e^{-z x(d)} b\ \text{对所有 }d\in\mathcal L_v\text{ 成立}\}.
+\end{equation}
+若 \(Y\) 是几何权为 \(w\) 的纯系数，则这里的一个直和项只有在下列条件下才可能非零
+\begin{equation}\label{orbit:weights}
+    2\Re z=
+    \begin{cases}
+       w-r,&k=0,\\
+       w+r+2,&k=1 .
+    \end{cases}
+\end{equation}
+有限维空间之间有完美配对
+\begin{equation}\label{orbit:duality}
+ B_v^0(Y)_z\times B_v^1(Y^!)_{-z}\longrightarrow\C,\qquad
+            (a,b)\longmapsto\int_{O_v}\operatorname{res}(a b),
+\end{equation}
+这里隐含了系数缩并 \(Y\otimes Y^!\to T\)。
+\end{proposition}
+
+\begin{proof}
+逐点施行包含映射 \(i_v\)、投影 \(\pi_v\) 和同伦 \(s_v\)，
+它们由引理~\ref{residue:split} 给出。
+这些映射保持任意有限的多项式次数界，且在每个这样的次数界下，
+诱导的截面空间映射对紧开拓扑连续。局部等变性保证 \(\Gamma\) 的定义关系得到保持，
+后复合与左平移交换。因此，引理~\ref{residue:split} 的所有同伦恒等式在与 \(Y\) 作张量积、取紧群不变量以及在需要时取任意指定的时间特征空间之后仍然成立。
+这就证明了式~\eqref{orbit:representatives}，
+其中用到了式~\eqref{orbit:tensor}。
+这也证明了用指数为 \(z\) 的上链可以计算 \(B_v^k(Y)_z\)。
+
+取 \(M=A_{k,r}\otimes D_v(Y)\) 代入式~\eqref{orbit:return}。
+该式中对 \(b\in M^{\mathcal L_{v,0}}\) 的条件恰好给出式~\eqref{orbit:eigen}。
+若 \(Y\) 是纯的，则 \(M\) 在相差范数的一个实数次幂的意义下是酉的。
+事实上，\(C_v\) 是 \(T^{1/2}\) 与一个酉平面的张量积，
+且 \(A_{1,r}\simeq A_{0,r}^\vee\otimes T^{-1}\)。
+在任意一个正回归时间处取绝对值，就得到式~\eqref{orbit:weights}。
+特别地，至多有一个 \(r\) 能对给定的 \(k,w,z\) 有贡献。
+对于一般的 \(Y\)，按有限多个时间左作用的特征标 \(e^{\lambda x}\) 作分解。
+每个直和项都在 \(K_F\) 作用下稳定，且这个作用可酉化。
+在各直和项上取 \(w=-2\Re\lambda\)，
+便可作同样的计算。
+
+对每个 \(r\)，由命题~\ref{residue:pair} 和系数缩并，
+可将 \(A_{1,r}\otimes D_v(Y^!)\) 等同于 \(A_{0,r}\otimes D_v(Y)\) 的对偶。
+不同次数 \(r\) 之间的配对为零。通过紧群平均，
+这一对偶性可限制到时间映射的核所固定的子空间上。回归算子在这些不变量上的作用是半单的，
+因为在每个时间直和项上，这些算子都是彼此交换的酉算子乘以标量。
+互逆的特征标所对应的公共特征空间之间的配对是完美的。
+指数分别为 \(z,-z\) 的两个截面经缩并所得的留数为常数，
+所以它关于概率测度的积分就是它在所选位置处的值。这就给出了式~\eqref{orbit:duality}。
+\end{proof}
+
+特别地，若 \(Y\) 是纯的，则定常留数空间为
+\begin{equation}\label{orbit:stationary}
+ \mathcal R_v(Y)=B_v^1(Y)_0\simeq
+ \begin{cases}
+ \Hom_{\mathcal L_v}(\Sym^{-w-2} C_v\otimes T,D_v(Y)),
+                                     &w\le-2,\\
+ 0,                                  &w>-2.
+ \end{cases}
+\end{equation}
+具体而言，将代表元在 \(1\) 处求值，乘以源空间中的多项式，
+再取留数。将所得的 \(T^{-1}\) 与源空间中的 Tate 直线缩并。
+在计算总留数时所用的一次部分到 \(A_{1,0}\) 的投影只能看到 \(r=0\) 这一项。
+若先与次数为 \(r\) 的多项式配对，就能对每个 \(r\) 恢复整个局部类。
+
+
+\subsection{局部因子的极点}\label{sec:orbit-factors}
+
+Deninger 将有限域上的 Frobenius 行列式和 Hodge 结构的阿基米德因子的倒数表示为正则化行列式~\cite[命题~(4.1)，(5.2) 和(6.3)]{hDeningerMotivic}。
+在这里，轨道上的截面为每个极点给出了一个空间。我们在每个地方都使用 \(L_v(s,D_v(Y))\)，
+包括无穷地方。若 \(Y\) 是纯的，则它是 \(\Lambda_{\rm g}(Y,s)\) 的一个因子，
+等价地，也是 \(\Lambda_{\rm ar}(Y^\vee,s)\) 的一个因子，
+见式~\eqref{compact:completion}。
+
+\begin{proposition}[局部极点的重数]\label{orbit:exponents}
+设 \(Y\) 是 \(Z_F\) 的有限维连续表示，且时间作用半单。在每个地方 \(v\)，对所有 \(z\in\C\)，都有
+\begin{align}
+   \dim B^0_v(Y)_z&=-\ord_{s=z} L_v(s,D_v(Y)),\label{orbit:poles}\\
+   \dim B^1_v(Y)_z&=-\ord_{s=-z} L_v(s,D_v(Y^!)).\label{orbit:dual-poles}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+在多项式次数为 \(r\) 时，按命题~\ref{orbit:cohomology}，
+需要找出特征标 \(d\mapsto e^{-zx(d)}\) 在 \(\Sym^r C_v\otimes D_v(Y)\) 中的各个副本。
+我们用命题~\ref{plane:local} 中的平面计算这些副本的个数。
+
+\medskip
+\noindent\emph{有限地方。}把长度相同的串归在一起，写成
+\[
+ D_v(Y)=\bigoplus_{b\ge1} M_b\otimes\Sym^{b-1}\C^2,
+\]
+其中 \(M_b\) 带有 Weil 作用，包括范数扭曲。
+标准 \(\SU(2)\) 模的各个对称幂都不可约，
+两两不等价，且均自对偶。因此，当 \(r=b-1\) 时，
+张量积中的两个对称幂给出一条不变量直线，其他情形下则没有。
+取惯性群不变量后，在这条直线上留下 \(M_b^{I_v}\)。
+在这里 \(\Phi_v^{-1}\) 的作用为 \(q_v^{-(b-1)/2}M_b(\Phi_v^{-1})\)，
+因为平面上带有范数的二分之一次幂这一因子。所求特征标的值为 \(q_v^z\)，
+这里是在 \(\Phi_v^{-1}\) 处求值。
+
+插入 Deligne 对角矩阵后，在长度为 \(b\) 的直和项中，
+单值算子的核里的惯性不变量上所作用的正是同一个算子。
+事实上，在对称幂中，这个核就是其最高权直线。由 Deligne 的欧拉因子公式~\cite[(8.12.2)]{hDeligneWD}，
+采用文献\cite[式~2.3 和~2.4]{Converse} 中的归一化，
+有
+\[
+ L_v(s,D_v(Y))=
+ \prod_{b\ge1}\det\big(1-q_v^{-s-(b-1)/2}M_b(\Phi_v^{-1})
+                                      \mid M_b^{I_v}\big)^{-1}.
+\]
+在 \(M_b\) 的每个纯时间特征空间上，Weil 算子 \(M_b(\Phi_v^{-1})\) 都是一个标量与一个酉算子的乘积，
+所以它是半单的。每个标量分母的零点都是单零点。因此式~\eqref{orbit:poles} 两边都等于
+\[
+  \sum_{b\ge1}\dim\ker\big(M_b(\Phi_v^{-1})-q_v^{z+(b-1)/2}
+                                      \mid M_b^{I_v}\big).
+\]
+特别地，将 \(z\) 平移 \(2\pi i/\log q_v\) 的任意整数倍，所得各点的重数都相同。
+
+\medskip
+\noindent\emph{无穷地方。}对 \(\ell\in\Z\) 和 \(\lambda\in\C\)，
+记 \(\chi_{\ell,\lambda}(a)=(a/|a|)^\ell |a|^{2\lambda}\)，
+这里特征标定义在 \(\C^\times\) 上。
+即使对实 Weil 群，范数 \(\nu\) 的限制也是 \(|a|^2\)。
+在每个纯时间特征空间上，去掉时间特征标，剩下的是酉作用。
+因此，\(\C^\times\) 的作用是若干特征标 \(\chi_{\ell,\lambda}\) 的和。
+所选位置处的映射的 \(K_F\) 分量可能对 \(\Im\lambda\) 有贡献。
+在 \(\R\) 上，\(\mathbf j\) 交换 \(\ell\) 与 \(-\ell\)，
+而保持 \(\lambda\) 不变。非零权给出诱导平面，
+零权则按 \(\mathbf j\) 的两个符号分裂。
+
+每出现一次相应的直和项，在下表所列的每个次数 \(r\) 和指数 \(z\) 处就贡献一维，
+其中 \(k=0,1,\ldots\)。对表中实地方的两行，
+若为诱导平面则取 \(\ell>0\)，若为特征标则取 \(\epsilon=0,1\)。
+\[
+\begin{array}{c|l|c|c|c}
+ F_v & D_v(Y)\text{ 的直和项} & r & z & \text{局部因子}\\ \hline
+ \C & \chi_{\ell,\lambda} &
+       |\ell|+2k & -\lambda-|\ell|/2-k & \Gamma_\C(s+\lambda+|\ell|/2)\\
+ \R & \Ind_{\C^\times}^{W_\R}\chi_{\ell,\lambda} &
+       \ell+2k & -\lambda-\ell/2-k & \Gamma_\C(s+\lambda+\ell/2)\\
+ \R & \operatorname{sgn}^{\epsilon}\nu^\lambda &
+       2\epsilon+4k & -\lambda-\epsilon-2k & \Gamma_\R(s+\lambda+\epsilon)
+\end{array}
+\]
+事实上，\(\Sym^r C_v\) 的圆群权为 \(r,r-2,\ldots,-r\)，
+各出现一次。对复直线，需要权 \(-\ell\)。
+对实地方的诱导平面，只要出现权 \(\pm\ell\)，
+就有两条在圆群作用下不变的张量直线。实 Weil 群的元素 \(\mathbf j\) 交换这两条直线，
+而 \(\mathbf j^2=-1\) 在它们的直和上作用平凡。
+恰好有一维被固定。对实地方的特征标，需要中间的单项式 \((x_1x_2)^{r/2}\)，
+在它上面 \(\mathbf j\) 的作用为 \((-1)^{r/2}\)。
+这给出了第三行。在每一行中，逆时间都给出 \(z=-\lambda-r/2\)。
+
+最后一列用到 Tate 的特征标因子及 Artin 的诱导法则，
+后者使实地方的诱导平面具有相应复特征标的因子~\cite[\S3.1 和(3.3.1)]{weilTate}。
+另见文献~\cite[引理~4.2]{Grand}。\(\Gamma_\C\) 的单极点是所有非正整数，\(\Gamma_\R\) 的单极点是所有非正偶数。
+这两个函数都没有零点。因此在公共极点处，重数相加，
+正好与表中维数的相加一致。
+
+最后，命题~\ref{orbit:cohomology} 的留数配对将 \(B^1_v(Y)_z\) 与 \(B^0_v(Y^!)_{-z}\) 的对偶等同起来。
+这就证明了式~\eqref{orbit:dual-poles}。
+\end{proof}
+
+例如，\(B^1_v(T)_0\) 在每个地方都是一条直线。
+其生成元 \(\eta\otimes 1_T\)（采用标架~\eqref{plane:frame}）具有标量留数一，
+且与 \(B^0_v(\ind)_0\) 中的常数函数配对。
+
+再用 \(T\) 扭曲一次。此时 \((T^2)^!=T^{-1}\)，
+其局部因子分别为 \((1-q_v^{1-s})^{-1}\)、\(\Gamma_\R(s-1)\) 或 \(\Gamma_\C(s-1)\)。
+只有最后一个因子在零点处有极点。因此，除复地方外，\(B^1_v(T^2)_0\) 都为零，
+而在复地方它由 \(y_1y_2\eta\otimes 1_T^2\) 生成。
+它的标量留数为零，但与 \(x_1x_2\otimes 1_T^{-1}\) 的配对非零。
+
+
+
+
+\par
+\Needspace{11\baselineskip}
+\part{上同调与总留数}\label{part:classes}
+
+\section{两个图式与一个总留数}\label{sec:diagram}
+
+哪些由局部一次上同调类组成的族可以提升为曲线上的闭形式？
+我们把总留数纳入形式的微分。我们还将从对偶的另一端看到这个映射。
+一族边界值模去全局常数后确定一个相对类。因此，它与一次形式的配对必须在这些常数上为零。
+由此得到的恰好就是总留数条件。
+
+对于去掉有限多个点的光滑射影复曲线，Morgan 的 Gysin 模型\cite[\S2 和推论~(9.7)]{hMorganGysin} 在每个去掉的点处添加一个一次生成元。
+它的微分是该点的类，它与每个正次数类的乘积都为零。
+从这些点出发的 Gysin 映射是限制到这些点的映射的转置，
+见 Deligne~\cite[(8.2.8.1)--(8.2.8.2)]{hDeligneHodgeIII}。
+这里，每条带标记的轨道上都有一个一次形式空间。只有这些形式的标量留数的均值进入微分。
+
+\subsection{两个限制映射}
+
+设 \(\Sigma\) 为 \(F\) 的任一有限地方集。
+记 \(d_v=[F_v:\Q_{v_0}]\)，
+其中 \(v\) 位于 \(v_0\) 之上，并记 \(n_F=[F:\Q]\)。
+采用复形
+\[
+ \mathsf P_\Sigma=\bigoplus_{v\in\Sigma}
+      \Gamma(O_v,\Sym C_v),\qquad
+ \mathsf B_\Sigma=\bigoplus_{v\in\Sigma}
+      \Gamma(O_v,B_v)
+\]
+及逐分量定义的乘法。第一个复形集中在零次。如第~\ref{sec:orbit} 节那样，取截面时只用到多项式滤过中的有限级。置
+\begin{equation}\label{diagram:entries}
+ R_\Sigma=\bigoplus_{v\in\Sigma}\bigoplus_{r\ge0}
+                           \Gamma(O_v,A_{1,r}).
+\end{equation}
+用 \(i^1:R_\Sigma\to\mathsf B_\Sigma^1\) 表示给出代表元的映射，
+这些代表元是变量 \(y\) 的多项式乘以 \(\eta\)。
+设 \(r_v\) 是 \(v\) 处轨道上的分量，
+则 \(\operatorname{res}(r_v)\) 只保留其 \(A_{1,0}\) 分量。
+用逆 Tate 直线的全局平凡化，按轨道上的概率测度对此分量积分。
+把 \(T^{-1}\) 与 \(A^2\) 按命题~\ref{compact:algebra} 等同起来，
+于是 \(\deg_F(e\otimes 1_T)=n_F\)。
+
+\begin{definition}
+\label{diagram:whole}
+ \emph{对数代数} \(A_\Sigma\) 的各项为 \(\C,\ \cH\oplus R_\Sigma,\ T^{-1}\)，
+次数依次为 \(0,1,2\)。它包含 \(A\)，
+并保留其在紧情形下的杯积。标量照常乘到所添加的项上，
+每个正次数元素都零化这些项。微分在 \(A\) 上为零，
+在 \(R_\Sigma\) 上则为
+\begin{equation}\label{diagram:differential}
+ \delta_\Sigma(r)=\frac{1}{n_F}
+          \sum_{v\in\Sigma}d_v\int_{O_v}
+                                   \operatorname{res}(r_v).
+\end{equation}
+\end{definition}
+
+因此取 Tate 系数时，在 \(v\) 处恒为一的标量留数对次数的贡献是 \(d_v\)。
+在 Tate 用迹证明曲线留数定理的论证中，与此相应，\(dt/t\) 的基域留数就是该点的次数，
+其中 \(t\) 为局部参数~\cite[第~153--155 页]{hTateResidues}。
+
+\Needspace{11\baselineskip}
+下图的每一行都将曲线上的形式限制到带标记的轨道上。\emph{厚}行在每条轨道处采用整个平面上的多项式函数。\emph{对数}行采用去心平面的复形。
+\begin{equation}\label{diagram:square}
+\begin{tikzpicture}[baseline=(current bounding box.center),
+                    >=Latex,inner sep=3pt]
+  \node at (0,.82) {\text{曲线}};
+  \node at (3.3,.82) {\text{带标记的轨道}};
+  \node (A) at (0,0) {\(A\)};
+  \node (P) at (3.3,0) {\(\mathsf P_\Sigma\)};
+  \node (L) at (0,-1.15) {\(A_\Sigma\)};
+  \node (B) at (3.3,-1.15) {\(\mathsf B_\Sigma\)};
+  \draw[->] (A) -- node[above] {\(\iota\)} (P);
+  \draw[->] (L) -- node[above] {\(\iota_\Sigma\)} (B);
+  \draw[->] (A) -- (L);
+  \draw[->] (P) -- (B);
+  \node[anchor=east] at (-.72,0) {\text{厚}};
+  \node[anchor=east] at (-.72,-1.15) {\text{对数}};
+\end{tikzpicture}
+\end{equation}
+竖直箭头是包含映射。在两行中，限制映射都把标量送到每条轨道上的常值函数，
+并将 \(A\) 的正次数部分映为零。在 \(R_\Sigma\) 上，
+限制映射就是 \(i^1\)。作全局平凡化后再积分是 \(Z_F\) 等变的。
+微分是导子，因为它的值与正次数元素相乘为零。两个限制映射都与微分交换且保持乘积，
+这是因为 \(A^2\) 限制后为零，而任意两个边界一次形式的乘积都为零。
+因此，此方块图由微分分次代数的等变映射组成。
+
+本节中，\(Y\) 始终是 \(Z_F\) 的有限维半单复系数。
+记 \(M(Y)=(M\otimes Y)^{K_F}\)，
+其中 \(M\) 是方块图中的任一项。特别地，有
+\[
+   \mathsf P_\Sigma(Y)=\bigoplus_{v\in\Sigma}B_v^0(Y),
+   \qquad R_\Sigma(Y)=\bigoplus_{v\in\Sigma}B_v^1(Y)
+\]
+这里用到了命题~\ref{orbit:cohomology}。
+在带系数的式~\eqref{diagram:differential} 中，
+积分前还要平移 \(Y\) 因子。所得结果属于 \(H_F^2(Y)\)。
+
+绝对上同调在一行的左端取。对于一行 \(M\xrightarrow{j} P\)，相对上链复形就是映射纤维
+\begin{equation}\label{diagram:fiber}
+ M^a(Y)\oplus P^{a-1}(Y),\qquad
+ D(u,b)=(du,ju-db).
+\end{equation}
+一个相对上闭链由一个闭形式和为其限制选定的一个原形式组成。
+记 \(H^a_{\log,\Sigma}(Y)\) 为下行的绝对上同调群。
+用 \(H^a_{c,\Sigma}(Y)\) 表示相对上同调。
+下标 \(c\) 指式~\eqref{diagram:square} 中的两个限制映射。
+我们并不假设这些复形可实现为某个另行给出的开空间上的导出截面。
+
+\Needspace{10\baselineskip}
+\subsection{相对复形}
+
+\begin{proposition}
+\label{diagram:groups}
+从厚相对复形到对数相对复形的包含映射是时间等变的同伦等价。当 \(\Sigma\ne\varnothing\) 时，各上同调群为
+\begin{align}
+ H^0_{\log,\Sigma}(Y)&=H_F^0(Y),\notag\\
+ H^1_{\log,\Sigma}(Y)&=H_F^1(Y)\oplus
+       \ker\bigl(\delta_\Sigma:R_\Sigma(Y)\to H_F^2(Y)\bigr),
+                                      \label{diagram:absolute}\\
+ H^1_{c,\Sigma}(Y)&=H_F^1(Y)\oplus
+                 \mathsf P_\Sigma(Y)/\iota H_F^0(Y),\notag\\
+ H^2_{c,\Sigma}(Y)&=H_F^2(Y).\label{diagram:relative}
+\end{align}
+未列出的群全为零。每个一次绝对上同调类都有唯一的闭代表元。
+当 \(\Sigma=\varnothing\) 时，
+两种理论都给出紧情形的上同调群 \(H_F^a(Y)\)。
+
+对每个逆时间指数 \(z\)，在取核、作商之前先将所有项换成相应的 \(z\) 特征空间，
+这些公式仍然成立。先在上链上取特征空间，然后取上同调，
+也得到同样的结果。
+\end{proposition}
+
+\begin{proof}
+当 \(\Sigma\ne\varnothing\) 时，
+选取 \(v\in\Sigma\)。要沿 \(\delta_\Sigma\) 提升一个最高次形式，
+只需取其常截面的 \(n_F/d_v\) 倍，放在 \(v\) 处的多项式零次部分，
+其余各处取零。要给出常数到 \(\mathsf P_\Sigma\) 中的对角嵌入的回缩映射，
+只需在 \(v\) 处对多项式零次分量积分。在全局平凡化下表示系数，
+这两个映射都是等变的。对数绝对复形中仅有的微分是作用于所添各项的 \(\delta_\Sigma\)。
+厚相对复形中仅有的微分是对角嵌入。这样就证明了这两个复形的公式，
+包括关于特征空间的断言。
+
+在对数纤维中，\(D(r,0)=(\delta_\Sigma r,i^1r)\)。
+因此，在相对二次中，从边界一次形式中去掉 \(i^1r\)，
+就要从紧分量中减去 \(\delta_\Sigma r\)。
+这解释了下文杯积中的符号。
+
+在上层空间，我们把对数纤维分解为厚纤维与集中在一次和二次的可缩复形 \(\mathsf B_\Sigma^1\xrightarrow{1}\mathsf B_\Sigma^1\) 的直和。
+采用包含映射 \(i\)、投影 \(\pi\) 和同伦 \(s\)，
+它们作用于 \(\mathsf B_\Sigma\)，
+由引理~\ref{residue:split} 和命题~\ref{orbit:cohomology} 给出。
+零次保持不变。在一次和二次取如下坐标
+\begin{align}
+  (a+r,b)&\longmapsto\big((a,\pi^0 b),\,i^1r-db\big),
+                 \qquad a\in\cH,\quad r\in R_\Sigma,\notag\\
+  (t,\omega)&\longmapsto\big(t-\delta_\Sigma \pi^1\omega,\,\omega\big),
+                 \qquad t\in A^2,\quad \omega\in\mathsf B_\Sigma^1 .
+                                         \label{diagram:retraction}
+\end{align}
+一次上的逆映射为
+\[
+             \big((a,c),\omega\big)\longmapsto
+             (a+\pi^1\omega,\,i^0 c-s\omega)
+\]
+这是因为 \(ds+sd=1-i\pi,\ \pi i=1,\ \pi^0s=si^1=0\)。
+在二次上只需将 \(\delta_\Sigma\pi^1\omega\) 加回。
+由于 \(\pi^1(i^1r-db)=r\)，一次上的微分把 \(\big((a,c),\omega\big)\) 送到 \((0,\omega)\)。
+常数的限制落在厚直和项中。这就证明了上述分解。
+
+投影到第一个坐标便将对数纤维收缩到厚纤维上。在原坐标下，
+第二个直和项的收缩同伦把 \((t,\omega)\) 送到 \((\pi^1\omega,-s\omega)\)，
+在其他次数上则为零。所有映射都与 \(Z_F\) 的作用交换，
+所以在与 \(Y\) 作张量积、取紧群不变量并固定任一时间指数后，
+分解仍然成立。边界为空时直接得到紧复形。
+\end{proof}
+
+特别地，定常上同调群可以在不变上链上计算。由式~\eqref{pure:exponent}，
+当 \(Y\in\cP_F\) 时，这种上链的所有系数已经落在有限维 \(Z_F\) 子模中，
+而这些子模属于 \(\cP_F\)。对一般的指数，
+有限维子模可能涉及落在 \(\cP_F\) 之外的时间扭曲。
+上述复形也容许这种情形。对有限子系数取滤过并便可推广这些公式，
+因为无论是给出一条上链，还是为上边缘给出一个原像，
+都只用到有限多个系数向量。我们对有限系数陈述完美对偶性。
+
+\subsection{相对类在前的杯积}
+
+对任一行，绝对上链都右作用在相对上链上。按所示次序将系数作张量积，置
+\begin{equation}\label{diagram:cup}
+                   (u,b)\smile l=(ul,b\,jl).
+\end{equation}
+若 \((u,b)\) 的次数为 \(a\)，则 \(D((u,b)\smile l)\) 的第二分量为
+\[
+             (ju-db)jl+(-1)^a b\,j(dl)
+\]
+这是因为 \(b\) 的次数为 \(a-1\)。这就是分次 Leibniz 法则，
+它对第一分量也成立。取下行，作系数缩并 \(Y\otimes Y^!\to T\)，
+并将 \(\deg_F\) 作用于 \(H^2_{c,\Sigma}(T)=H_F^2(T)\)。
+这些运算定义了 \(\langle\, ,\,\rangle_{F,\Sigma}\)。
+
+\begin{theorem}[Poincaré--Lefschetz 配对]\label{diagram:duality}
+对每个 \(a\) 和 \(z\in\C\)，配对
+\[
+   H^a_{c,\Sigma}(Y)_z\times
+   H^{2-a}_{\log,\Sigma}(Y^!)_{-z}
+                       \longrightarrow\C
+\]
+都是完美的。在一次上，其紧部分为紧配对~\eqref{compact:pair}，
+记为 \(\langle\, ,\,\rangle_F\)。
+紧部分与边界部分正交。对于一族边界值 \(b=(b_v)\) 的类以及对数项 \(r=(r_v)\)，
+若后者在 \(\delta_\Sigma\) 的核中，
+则配对为
+\begin{equation}\label{diagram:boundary}
+ \big\langle [(0,b)],r\big\rangle_{F,\Sigma}
+       =-\sum_{v\in\Sigma} d_v\int_{O_v}
+                       \operatorname{res}\big(b_v\,i_v^1 r_v\big).
+\end{equation}
+这里的乘积包含系数缩并。边界一次形式的留数取自它的上同调类，标量的约定沿用命题~\ref{residue:pair}。
+\end{theorem}
+
+\begin{proof}
+在对数纤维中，式~\eqref{diagram:boundary} 左边的乘积由 \((0,b\,i^1r)\) 代表。
+根据式~\eqref{diagram:retraction}，
+它的紧代表元为 \(-\delta_\Sigma \pi^1(b\,i^1r)\)。
+因此，即使取留数为 \(+1\) 的局部生成元，也会出现这个负号。
+取次数就约去了因子 \(1/n_F\)，见式\eqref{diagram:differential}。
+先乘以 \(b\)，再投影到标量留数。紧一次形式按 \(A\) 中的规则相乘，
+限制到边界上为零，并且零化所添加的各项。这就证明了上述公式。
+
+由命题~\ref{orbit:cohomology}，
+式~\eqref{diagram:boundary} 的右边在整个空间 \(\mathsf P_\Sigma(Y)_z\) 和 \(R_\Sigma(Y^!)_{-z}\) 之间给出完美配对，
+因为每个 \(d_v\) 都非零。对于对角常数 \(b=\iota u\)，
+其值为
+\[
+                     -\langle u,\delta_\Sigma r\rangle_F .
+\]
+事实上，\(u\) 在全局平凡化下为常数。根据定理~\ref{compact:duality}，
+这个值对所有 \(u\in H_F^0(Y)_z\) 都为零当且仅当 \(\delta_\Sigma r=0\)。
+在这些有限维特征空间上，对角子空间的零化子与模去对角子空间所得的商完美配对。
+紧对偶性给出一次上余下的直和项，并将相对最高次上同调与绝对常数配对。
+若 \(\Sigma\) 非空，相对零次和绝对二次上同调都为零。
+对于空集，每个次数上都有紧对偶性。
+\end{proof}
+
+\begin{example}[均值为零而杯积非零]\label{diagram:cubic}
+取 \(F=\Q\)、\(\Sigma=\{\infty\}\)，
+并令 \(E=\Q(\theta)\)，其中 \(\theta^3-\theta+1=0\)。
+该多项式没有有理根，判别式为 \(-23\)。给三个嵌入编号，
+把实嵌入排在首位。在它们的置换表示中，令 \(V\) 为坐标和为零的平面。
+它没有非零的全局不变量。复共轭固定 \(b=(2,-1,-1)\)，
+所以这个向量给出一个系数为 \(V\) 的定常边界值。
+在 \(V^!\) 中取一次形式 \(r=b^{\mathsf t}\eta\)，
+这里略去 Tate 生成元。我们在轨道的单位元处给出截面的值，
+再作等变延拓。
+
+\(b\) 的均值以及 \(r\) 的留数的均值都为零，
+因为在全局平凡化下取平均就是投影到不变量。因此 \(r\) 在 \(A_\Sigma(V^!)\) 中是闭的。
+然而 \(b\) 与 \(r\) 逐点缩并得到 \(6\eta\)，
+这里省略了 Tate 生成元。相对杯积的次数为 \(-6\)。
+
+即使一次形式的标量留数\emph{在每一点}都为零，
+也可以有非零的杯积。令 \(Y=V\otimes T^{-1}\)、\(c=(0,1,-1)\)，
+取 \(b=c\,x_1x_2\) 和 \(r=c^{\mathsf t}y_1y_2\eta\)，
+系数分别为 \(Y\) 和 \(Y^!=V^\vee\otimes T^2\)，
+这里略去 Tate 生成元。角向特征标相消，而交换两坐标轴的实 Weil 群元素将中间单项式和 \(c\) 都变为各自的相反数。Tate 幂抵消了时间特征标，
+因而两者都是定常的。在 \(B_\infty\) 中有
+\[
+ d\left(\frac{y_1y_2(x_1y_2+x_2y_1)}{6}\right)
+            =\left(x_1x_2y_1y_2+\frac16\right)\eta
+\]
+这是由 \(x_1y_2-x_2y_1=1\) 得到的。因此，经缩并的乘积的留数为 \(2(-1/6)=-1/3\)。它的相对杯积的次数为 \(1/3\)。
+\end{example}
+
+\subsection{添加带标记的地方}
+
+对于 \(\Sigma\subseteq\Sigma'\)，
+在 \(I=\Sigma'\setminus\Sigma\) 处以零延拓绝对对数项。
+在厚相对复形中，忘掉 \(I\) 处的边界值。这些映射给出
+\begin{equation}\label{diagram:transition}
+ H^a_{\log,\Sigma}(Y)\longrightarrow H^a_{\log,\Sigma'}(Y),
+ \qquad
+ H^a_{c,\Sigma'}(Y)\longrightarrow H^a_{c,\Sigma}(Y).
+\end{equation}
+它们具有传递性，且由定理~\ref{diagram:duality}，在互补次数上取互为 Tate 对偶的系数时彼此伴随。
+
+在坐标~\eqref{diagram:retraction} 下，
+对第一个直和项应用厚相对复形的映射，对可缩直和项则忘掉 \(I\) 处的项。
+这样就在对数纤维上得到一个满足传递性的上链映射族。
+在原坐标下，我们去掉 \(I\) 处的所有项，并在二次上作一处修正
+\[
+              (t,\omega)\longmapsto
+       (t-\delta_I \pi^1\omega_I,\ \omega_\Sigma).
+\]
+这样就使紧坐标 \(t-\delta_{\Sigma'}\pi^1\omega\) 保持不变。
+将较小图式的绝对上链如上延拓后，以其作右杯积的运算与这个映射交换。
+在被忘掉的地方，这些上链只有零次常数的限制可能非零，
+而这些常数可以移到积分号外。由于该映射保持相对次数，
+这也证明了 \(\Sigma=\varnothing\) 时的伴随性。
+
+
+
+\section{定常类与有限地方上数据的指定}\label{sec:stationary}
+
+现在我们标记每个无穷地方。用 \(S_\infty\) 表示这些地方的集合，
+记 \(\Sigma=S\cup S_\infty\) 为添加任一由有限地方组成的有限集 \(S\) 后所得的集合。
+即使 \(S=\varnothing\)，边界也非空。
+置
+\[
+      Z_S(Y)=H^1_{\log,\Sigma}(Y)_0,\qquad
+      \mathcal R_v(Y)=B_v^1(Y)_0 .
+\]
+下标表示在时间作用下不变。绝对复形有一个有用的特点，即当系数为自同态空间时，上同调的这个子空间可直接看成由具体矩阵组成的空间。
+
+\begin{proposition}
+\label{stationary:table}
+定理~\ref{thm:stationary} 中的表格及关于次数的断言成立。有自然等同
+\begin{equation}\label{stationary:representative}
+ Z_S(Y)=\{a\in(A_\Sigma^1\otimes Y)^{Z_F}:da=0\}.
+\end{equation}
+对各权取直和，上述陈述仍然成立。当 \(S\subset S'\) 时，
+保持紧部分不变，并以零延拓各轨道项。这就给出一个单射 \(Z_S(Y)\hookrightarrow Z_{S'}(Y)\)。
+\end{proposition}
+
+\begin{proof}
+从零次出发的微分为零，所以代表同一个类的两个整体闭一次上链相等。
+特别地，在时间作用下不变的类，其代表元也在时间作用下不变。
+由命题~\ref{diagram:groups}，
+定常一次上同调分解为一个紧直和项和一个由总留数为零的轨道项组成的直和项。
+
+设 \(Y\) 的权为 \(w\)。按左作用的约定，
+时间作用在 \(\mathcal H\otimes Y\) 上的指数的实部为 \(-(1+w)/2\)。
+只有 \(w=-1\) 才可能产生非零不变量。对边界上多项式次数为 \(r\) 的部分，
+在选定的位置求值，就得到 \(A_{1,r}\otimes D_v(Y)\) 中的一个局部不变量。
+在回归时间为 \(t>0\) 的一次回归下，特征值的模为 \(e^{-(r+2+w)t/2}\)。
+因此必须有 \(r=-w-2\)。对于这样一个非负的 \(r\)，
+式~\eqref{orbit:stationary} 中的求值和留数配对恰好给出引言中的交织算子空间 \(\mathcal R_v(Y)\)。
+从这些项出发的整体微分取值于
+\[
+                (T^{-1}\otimes Y)^{Z_F}=\Hom_{Z_F}(T,Y).
+\]
+利用任意一条无穷地方的轨道，作命题~\ref{diagram:groups} 中的常数提升，
+可知此微分是满射。其核给出表的最后一行。这也证明了定常上链的二次上同调为零。
+没有更高次的上链。零次给出 \(Y\) 的共同不变量。
+微分的公式证明了关于扩大 \(S\) 的断言。
+\end{proof}
+
+对平凡系数，由表得到 \(Z_S(\ind)=0\)。
+这表明，取定常部分与以该复形为系数取时间群的连续群上同调有所不同。
+在后一种情形中，仅零次上分裂出的常数直和项就会给出加性上闭链 \(t\mapsto t\) 的非零类。
+
+当 \(w=-1\) 时，中间一行就是中心特征空间 \(H^1_F(Y)_0\)，
+对每个 \(S\) 都如此。它与 \(H^1_F(Y^!)_0\) 的完美配对就是紧配对。
+对于其他负权，维数为
+\begin{equation}\label{stationary:count}
+       \dim Z_S(Y)=
+       \sum_{v\in\Sigma}\dim\mathcal R_v(Y)
+                        -\dim\Hom_{Z_F}(T,Y).
+\end{equation}
+当 \(w<-2\) 时，总留数恒为零。当 \(w=-2\) 时，
+它在某一项上的值未必就是该项本身。即使在多项式零次上，
+轨道平均也是投影到整体的 Tate 重数空间。
+
+\subsection{部分 \texorpdfstring{\(L\)}{L} 函数的除子}
+
+对于代数系数 \(X\)，记
+\begin{equation}\label{stationary:euler}
+           L^S(X,s)=\prod_{v\notin\Sigma} L_v(s,D_v(X)).
+\end{equation}
+这里采用式\eqref{compact:completion} 的几何 Frobenius 约定，
+略去 \(S\) 中的有限地方和所有无穷地方。该乘积在充分靠右的半平面中收敛，
+在式~\eqref{compact:completion} 中逐权作除法便得到亚纯延拓。
+
+\begin{theorem}[阶与上同调类的空间]\label{stationary:order}
+对每个代数系数 \(Y\)，都有
+\begin{equation}\label{stationary:order-zero}
+        \ord_{s=0} L^S(Y^!,s)=\dim Z_S(Y)-\dim Y^{Z_F}.
+\end{equation}
+更一般地，对每个 \(z\in\C\)，都有
+\begin{align*}
+   \ord_{s=z} L^S(Y^!,s)
+   &=\dim H^1_{c,\Sigma}(Y^!)_z-\dim H^2_{c,\Sigma}(Y^!)_z\\
+   &=\dim H^1_{\log,\Sigma}(Y)_{-z}
+                     -\dim H^0_{\log,\Sigma}(Y)_{-z}.
+\end{align*}
+\end{theorem}
+
+\begin{proof}
+置 \(X=Y^!\)。要从 \(\Lambda_{\rm g}(X,s)\) 得到式~\eqref{stationary:euler}，
+须除以导子的幂和各 \(v\in\Sigma\) 处的因子。
+每个被除去的极点都以正号贡献其重数。由命题~\ref{compact:zeros} 和~\ref{orbit:exponents}，
+得到带符号的阶
+\[
+   \dim H_F^1(X)_z-\dim H_F^0(X)_z-\dim H_F^2(X)_z
+                 +\sum_{v\in\Sigma}\dim B^0_v(X)_z.
+\]
+导子的幂不贡献除子。正的边界项扣除常数后，恰好给出厚相对复形中模去对角常数所得的商的维数。
+由命题~\ref{diagram:groups}，
+上式等于指数 \(z\) 处的相对上同调的欧拉示性数的相反数，
+其中没有零次项。由定理~\ref{diagram:duality}，
+相对上同调的一次和二次项分别与指数 \(-z\) 处绝对上同调的一次和零次项的对偶等同，
+因为有典范等同 \(X^!=Y\)。令 \(z=0\)，
+并应用命题~\ref{stationary:table} 即可。
+\end{proof}
+
+例如，取 \(Y=T\) 和 \(S=\varnothing\)，
+就得到 \(\ord_{s=0}\zeta_F(s)=|S_\infty|-1\)。
+相对复形中减去的常数项对应于各无穷地方的留数之间唯一的关系。
+略去 \(S\) 中的有限地方，阶便增至 \(|\Sigma|-1\)，
+因为每个这样的地方都贡献一个因子 \(1-q_v^{-s}\)。
+取 \(Y=\ind\) 时，阶为 \(-1\)，
+对应于 \(\zeta_F(s+1)\) 在 \(s=0\) 处的极点。
+
+固定 \(F\) 和 \(S\)。对于价格和轨道位置的两种选取，
+若所取的代数系数彼此对应，则定理~\ref{stationary:order} 中各个空间的维数分别相同。
+事实上，文献\cite[定理~17.1]{Converse} 保持局部因子，
+也保持每个在 \(K_F\) 上平凡且时间左作用为 \(e^{zx}\) 的一维特征标的重数。
+该特征标在 \(Y\) 中的重数为 \(\dim H^0_{\log,\Sigma}(Y)_{-z}\)。
+现在，除子给出一次上同调的维数，对偶性给出相对上同调的维数。
+这一论证并未给出两个上同调类空间之间的等同。
+
+\subsection{在无穷地方平衡有限地方的留数}
+
+再略去 \(v\) 处的一个有限因子，式~\eqref{stationary:order-zero} 中的阶就增加 \(\dim\mathcal R_v(Y)\)，
+这是式~\eqref{orbit:dual-poles} 的推论。
+现在，我们把这个新直和项中的每个类都提升为闭上链，
+同时保持原有的各有限地方的项不变。
+
+为使通向最高次的微分分裂，对 \(u\in A_\Sigma^2=T^{-1}\)，
+定义 \(h(u)\in R_\Sigma\subset A_\Sigma^1\)，
+规则如下
+\begin{equation}\label{stationary:h}
+     h(u)_v=
+       \begin{cases}
+          u\ \text{位于常数留数直线上},&v\mid\infty,\\
+          0,& v\text{为有限地方}.
+       \end{cases}
+\end{equation}
+这里的常数取自轨道上逆 Tate 直线的全局平凡化。
+用它乘以局部标架下留数为一的零次多项式代表元。这个规定是 \(Z_F\) 等变的。
+在实地方，局部次数 \(d_v\) 为一，在复地方则为二。
+因此
+\begin{equation}\label{stationary:dh}
+                 dh(u)=\frac{1}{n_F}\sum_{v\mid\infty}d_v u
+                       =u.
+\end{equation}
+与一个系数作张量积后，仍用相同的字母 \(d,h\)，
+它们在系数因子上按恒等映射作用。待引入域之间的映射之后，
+命题~\ref{flat:unique} 将给出精确的唯一性断言。
+
+\begin{corollary}
+\label{stationary:finite}
+投影到有限地方的各项给出自然分裂的正合列
+\[
+ 0\longrightarrow Z_\varnothing(Y)\longrightarrow Z_S(Y)
+ \longrightarrow\bigoplus_{v\in S}\mathcal R_v(Y)
+ \longrightarrow 0 .
+\]
+这一分裂与扩大 \(S\) 的操作交换。
+\end{corollary}
+
+\begin{proof}
+用选定的多项式代表元，把有限地方的元组 \(r\) 看作整体项，在无穷地方以零延拓。将它送到
+\begin{equation}\label{stationary:balance}
+                         r-h(dr).
+\end{equation}
+这条上链是定常的、闭的，且在各有限地方保持不变。若一条定常闭上链在所有有限地方的项都为零，它就已经属于 \(Z_\varnothing(Y)\)。
+\end{proof}
+
+\subsection{单个素数处的 Kummer 类}
+
+当 \(Y=T\) 时，每个 \(\mathcal R_v(T)\) 都是 \(T|_{\mathcal L_v}\) 上的标量自同态所成的直线。
+以留数配对的单位为基准，有
+\begin{equation}\label{stationary:tate}
+                Z_S(T)=\{(r_v)\in\C^\Sigma:
+                                    \sum_{v\in\Sigma} d_v r_v=0\}.
+\end{equation}
+有限地方各项的提升~\eqref{stationary:balance} 在所有无穷地方都取同一个值 \(-\sum_{v\in S}d_v r_v/n_F\)。
+任何其他选择与它之差都是 \(S_\infty\) 上加权和为零的元组。
+因此 \(\dim Z_\varnothing(T)=|S_\infty|-1\)。
+对于 \(\ind\)，指数为零的相对一次上同调的边界部分为 \(\C^\Sigma/\C\)，
+即元组模去常数。由式~\eqref{diagram:boundary}，
+它与式\eqref{stationary:tate} 中空间的配对为 \(-\sum_v d_v b_v r_v\)。
+定义关系恰好保证这个表达式与加到 \(b\) 上的常数无关。
+
+\begin{example}
+\label{stationary:kummer}
+取 \(F=\Q\) 和 \(S=\{p\}\)。
+式~\eqref{stationary:balance} 把 \(p\) 处的单位元送到 \((1,-1)\)。
+下面给出文献\cite[第~18.3 节]{Converse} 的例子中有限地方的归一化。
+选取相容的根 \(\pi_j=p^{1/\ell^j}\)，
+其中 \(\ell\ne p\)，并令 \(\epsilon=(\epsilon_j)\) 为一族相容的本原 \(\ell^j\) 次单位根。
+以 \(\epsilon\) 为 Tate 基，并用下式固定驯分歧的单位
+\[
+       \frac{g\pi_j}{\pi_j}=\epsilon_j^{\,t_{\ell,p}(g)}
+                 \qquad(g\in I_p)
+\]
+惯性群在 Kummer 扩张上的作用的对数为 \(t_{\ell,p}(g)N\)，
+其中 \(N\) 把 \(1\) 的一个提升送到 \(\epsilon\)，
+并将 \(\epsilon\) 映为零。这里的系数为 \(\operatorname{ord}_p(p)=1\)。
+事实上，提升局部单位元的剩余类的各个根，可知该单位元在极大非分歧扩张中有相容的 \(\ell\) 幂次根。
+将 \(p\) 换成 \(p^k\) 与这样一个单位元的乘积，
+所得到的系数就是 \(k\)。这个赋值归一化正是 Kato 计算 Kummer 动机时所用的归一化~\cite[第~1.7.2 和~1.7.8 节]{hKatoHeights}。
+
+以 \(\epsilon\) 为 \(\ell\) 进 Tate 直线的基，
+以 \(1_T\) 为复 Tate 直线的基，比较相应的矩阵。
+在该基下，与留数 \(1\) 对应的局部多项式是常数 \(1\)。
+它在 \(e_2\) 处的值为 \(+1\)，因此命题~\ref{monodromy:formula} 中的水平计算恰好给出这个单值映射。
+对于分裂对象，有 \(r_p=0\)，所得映射为零。
+这样就核对了一个局部单位，而无需将图式范畴与某个 Galois 范畴等同。
+\end{example}
+
+式~\eqref{stationary:tate} 中的求和用的是次数。
+为了在 \(\Q\) 上将它与 \(p\) 的乘积公式相比较，
+采用坐标 \(y_p=\operatorname{ord}_p(p)\) 和 \(y_\infty=\log |p|/(\pi i)\) 写出后者。
+于是
+\[
+       -(\log p)y_p+\pi i\,y_\infty=0.
+\]
+在这个只有一个素数的例子中，保留有限地方的单位，得到 \(r_p=y_p,\ r_\infty=-\pi i\,y_\infty/\log p=-1\)。
+对于两个不同的素数 \(p,q\)，有限地方的项 \(1,-1\) 对应于 \(p/q\)，
+它们给出的无穷地方留数为零，然而 \(\log|p/q|\ne0\)。
+若保持有限地方的单位不变，就不存在对无穷地方的单位作统一缩放的办法，
+能将所有这些留数都转换成乘积公式的坐标。
+
+
+
+\section{单值串的两端}\label{sec:strings}
+
+在有限地方，零次定常边界空间给出单值算子的核中在 Weil 群作用下不变的部分。
+为说明为什么一次给出的是商，考虑以单位对象为商、以 \(Y\) 为子对象的 Weil--Deligne 扩张。
+设 \(1\) 有一个在 Weil 群作用下不变的提升 \(e\)，
+当 \(Y\) 是负权纯系数时总是如此。若给 \(e\) 加上向量 \(y\)，
+其中该向量属于 \(Y\) 且被 Weil 群固定，
+则 \(e\) 在单值算子下的像就增加 \(Ny\)。
+留数给出模去这些改变量所得的类。要把它写进单值矩阵，
+需要选定一个代表元。在例~\ref{stationary:kummer} 的 Tate 标架中，
+标量留数就已经给出了这个向量。在长度为 \(r+1\) 的串上，
+我们将留数泛函的一个值乘以 \(r+1\)。下面先恢复这个向量，
+再处理因 Frobenius 本身的作用而不存在 Weil 不变提升的扩张。
+
+\subsection{从留数泛函到向量}
+
+固定 \(v\) 上方的一个位置以及一个纯系数 \(Y\)，
+其几何权为 \(w\)。置 \(q=q_v\)，并令 \(\nu\) 为 Tate 特征标在 \(W_{F_v}\) 上的限制，
+于是 \(\nu(\Phi_v^{-1})=q^{-1}\)。
+采用标准列向量 \(e_1,e_2\) 作为 \(U_v\) 的基，
+并采用 Tate 基 \(t\)，见第~\ref{sec:plane} 节。
+记
+\begin{align}
+ r_Y(g)&=D_v(Y)\big(g,\diag(\nu(g)^{1/2},\nu(g)^{-1/2})\big),
+       \label{strings:weil}\\
+ N&=dD_v(Y)(E_{12}),\qquad N^-=dD_v(Y)(E_{21}),
+       \label{strings:operators}
+\end{align}
+这里对复化后的第二个因子求导。\(E_{ij}\) 表示矩阵单位。
+这两个算子依次是升算子和降算子。特别地，\(r_Y(g)Nr_Y(g)^{-1}=\nu(g)N\)，
+见文献\cite[式~(2.3)]{Converse}。
+令 \(Y[\lambda]\) 为 \(r_Y\) 按特征标 \(\lambda\) 作用的子空间。
+确定这些子空间的是插入对角矩阵\emph{之后}的作用。
+
+\begin{proposition}[在单值串上求值]\label{strings:evaluation}
+在选定的位置取定常边界类的多项式代表元。在行列式标架下，求值给出下列同构，它们对纯系数的态射是自然的
+\begin{align}
+ B_v^0(Y)_0&\longrightarrow Y[1]\cap\ker N,
+              & b(x)&\longmapsto b(e_1),\label{strings:top}\\
+ \mathcal R_v(Y)&\longrightarrow Y[\nu]/NY[1],
+              & a(y)\eta&\longmapsto [a(e_2)].\label{strings:bottom}
+\end{align}
+向量 \(a(e_2)\) 是落在 \(\ker N^-\) 中的唯一代表元。
+对右边两个空间作出贡献的串，其对称次数必须分别为 \(w\) 和 \(-w-2\)。
+负次数给出零。当 \(r=-w-2\ge0\) 时，
+只用 \(N\) 就可以刻画这个代表元，因为
+\[
+         Y[\nu]\cap\ker N^- = Y[\nu]\cap\ker N^{r+1}.
+\]
+
+用 \(\lambda_a\) 表示留数泛函
+\[
+       \lambda_a(p\otimes t)
+          =t\,\operatorname{res}\big(p(x)\,a(y)\eta\big),
+\]
+其中用了 \(T\) 与 \(T^{-1}\) 之间的缩并。当 \(r=-w-2\ge0\) 且 \(0\le j\le r\) 时，
+\begin{equation}\label{strings:factorial}
+ N^j a(e_2)=(-1)^j\frac{(r+1)!}{(r-j)!}\,
+            \lambda_a(x_1^{r-j}x_2^j\otimes t).
+\end{equation}
+特别地，底端向量等于 \(r+1\) 乘以该泛函在 \(x_1^r\otimes t\) 处的值。
+采用式\eqref{residue:cech} 中的 \v Cech 符号，
+它就等于 \(-(r+1)\) 乘以 \(x_1^{-r-1}x_2^{-1}\) 这一项在 \(a(y)\eta\) 的 Laurent 类中的系数。
+\end{proposition}
+
+\begin{proof}
+由命题~\ref{orbit:cohomology} 和~\ref{residue:pair}，
+定常类在该位置有对 \(\mathcal L_v\) 不变的代表元。
+插入对角矩阵之前，命题~\ref{orbit:exponents} 的证明中按串长 \(s+1\) 所作的分解为
+\[
+          D_v(Y)=\bigoplus_{s\ge0} M_{s+1}\otimes\Sym^s U_v.
+\]
+每个 \(M_{s+1}\) 都是酉 Weil 模乘以 \(\nu^{-w/2}\)。
+取 \(u_j=e_1^j e_2^{s-j}\)，
+则插入对角矩阵后，\(M_{s+1} u_j\) 上的 Weil 作用为 \(M_{s+1}\) 上的作用乘以 \(\nu^{j-s/2}\)，
+并且
+\[
+      Nu_j=(s-j)u_{j+1},\qquad N^-u_j=j u_{j-1}
+\]
+在相应的两个端点处取零。特别地，\(r_Y\) 是半单的，
+且 \(Y=NY\oplus\ker N^-\)，
+其中两项均在 Weil 群作用下稳定。由于 \(N\) 将特征标乘以 \(\nu\)，
+故 \((NY)[\nu]=NY[1]\)。因此式\eqref{strings:bottom} 中的商也就是 \((Y/NY)[\nu]\)。
+
+几何 Frobenius 在顶端的特征值的绝对值为 \(q^{(w-s)/2}\)。
+因此顶端只有当 \(s=w\) 时才可能被固定。在底端，
+绝对值为 \(q^{(w+s)/2}\)，所以特征标 \(\nu\) 只有当 \(s=-w-2\) 时才可能出现。
+对于 \(r=-w-2\ge0\)，特征标为 \(\nu\) 的向量若在 \(M_{s+1} u_j\) 中，
+则由模长条件得到 \(s-2j=r\)。需要施行 \(s-j=r+j\) 次 \(N\) 才能从 \(u_j\) 到达顶端。
+因此 \(N^{r+1}\) 在 \(Y[\nu]\) 中恰好零化底端分量。
+
+现在施加完整的 Weil 作用条件，包括惯性群的作用。
+在第~\ref{sec:plane} 节的坐标中，\(x_1,x_2\) 对应于 \(e_2,-e_1\)，
+并带有范数的二分之一次幂这一因子。它们的\emph{值}组成 \(\SL_2\) 的一个标准列向量，\(y\) 也同样如此。
+因此，次数为 \(s\)、取值于 \(Y\) 的等变齐次多项式具有如下形式
+\[
+               c\otimes(z_1e_1+z_2e_2)^s,\qquad c\in M_{s+1},
+\]
+这是因为 \(\Sym^s U_v\) 不可约。对于 \(b(x)\)，Weil 不变性要求 \(c\) 按 \(\nu^{-s/2}\) 变换。
+这恰好给出不变的顶端 \(c\otimes u_s\)。
+对于 \(a(y)\eta\)，所要求的特征标为 \(\nu^{1+s/2}\)，
+这恰好给出底端 \(c\otimes u_0\)，
+其特征标为 \(\nu\)。这就证明了两个同构。
+
+在一次的公式中取 \(s=r\)。由式\eqref{residue:monomial}，
+能与 \(x_1^{r-j}x_2^j\) 非平凡配对的项只有 \(y_1^j y_2^{r-j}\eta\)。
+其留数标量为 \((-1)^j j!(r-j)!/(r+1)!\)。
+该项在多项式中的系数是 \(\binom rj c\otimes u_j\)，
+所以得到的值为 \((-1)^j c\otimes u_j/(r+1)\)。
+将升算子连续施行 \(j\) 次，作用在 \(u_0\) 上，
+得到 \(r!u_j/(r-j)!\)，正如所断言的。
+\end{proof}
+
+把 \(Y[\nu]\) 分解为升算子的像与 \(N^{r+1}\) 的核的直和，
+这里 \(r=-w-2\ge0\)。这就是将单值权 \(-2\) 处的本原分解限制到相应特征标上所得的结果，
+其中本原分解取在权为 \(w\) 的纯分次片上，Weil 特征标取 \(\nu\)。Kato 用这个分解以及 Deligne 分裂分离出混合单值算子的本原部分\cite[\S\S1.5.3--1.5.7，1.7.2]{hKatoHeights}。
+
+\emph{两个不变类}的配对中没有阶乘。设 \(b(x)\) 的系数为 \(Y^!=Y^\vee\otimes T\)，
+则缩并 \(\langle b(x),a(y)\rangle\) 在 \(x_1y_2-x_2y_1=1\) 上为常数，
+这是因为 \(\SL_2\) 的作用是传递的。因此
+\begin{equation}\label{strings:dual}
+  \operatorname{res}\big(\langle b(x),a(y)\rangle\eta\big)
+                  = t^{-1}\langle b(e_1),a(e_2)\rangle .
+\end{equation}
+这里 \(t^{-1}\) 表示对偶基向量。\(Y^!\) 中的顶端零化 \(NY\)，
+所以这恰好就是与商空间的配对。这些公式都是逐点成立的，
+所用的留数取正号。相对杯积的符号和测度则按定理~\ref{diagram:duality} 选取。
+
+\subsection{局部扩张的两个分量}
+
+现在容许任意 Weil--Deligne 扩张，其中 Weil 表示的惯性群像有限，
+而 Frobenius 可以不是半单的。命题~\ref{strings:evaluation} 中的两端度量这种扩张的不同分量。
+计算用到 \(\Hom(\ind,Y)\) 这一分块，
+它来自 \(\ind\oplus Y\) 的 Weil--Deligne 形变复形，
+见 Bellovin 和 Gee 的描述\cite[\S2.2]{hBellovinGee}。
+我们用几何 Frobenius 坐标给出计算。
+
+\begin{proposition}
+\label{strings:extensions}
+设 \(Y\) 是几何权为 \(w\) 的纯系数。
+在 \(v\) 处的复 Weil--Deligne 范畴中，
+考虑以 \(\ind\) 为商、以 \((r_Y,N)\) 为子对象的扩张，
+模去在两端都诱导恒等映射的同构。它们具有如下坐标
+\begin{equation}\label{strings:extension}
+        (Y[1]\cap\ker N)\ \oplus\ Y[\nu]/NY[1].
+\end{equation}
+第一个分量衡量 Frobenius 偏离半单性的程度。
+当 \(w<0\) 时，它为零。在这个范围内，\(1\) 有唯一的 Weil 不变提升，
+使得该提升在单值算子下的像属于 \(\ker N^-\)。
+\end{proposition}
+
+\begin{proof}
+记 \(G\) 为作用在扩张上的几何 Frobenius，\(N'\) 为该扩张的单值算子。
+在惯性群上取平均，可以取一个被惯性群固定的向量 \(e\) 作为 \(1\) 的提升。
+此时 \(u=Ge-e\) 和 \(b=N'e\) 都属于 \(Y^{I_v}\)。
+由等式 \(GN'=q^{-1}N'G\) 得到
+\[
+                  (qG-1)b=Nu.
+\]
+给这个提升加上 \(y\in Y^{I_v}\)，
+会使 \((u,b)\) 增加 \(((G-1)y,Ny)\)。
+由于 \(G\) 在 \(Y\) 上半单，我们可以把 \(u\) 约化为其特征值为一的分量。
+这时 \(Nu\) 属于 \(q^{-1}\) 特征空间，
+而 \((qG-1)b\) 在该空间上的分量为零。
+因此 \(Nu=0\) 且 \(b\in Y[\nu]\)。
+余下的自由度为 \(y\in Y[1]\)。由此得到式~\eqref{strings:extension}。
+反过来，两个分量可按同样的公式确定一个被惯性群固定的提升上的作用。
+所需关系成立，而且 \(N'\) 是幂零的，因为它把该提升映入 \(Y\)。
+
+在这一描述中，\(G\) 是半单的当且仅当 \(u=0\)。
+若 \(w<0\)，则特征值的绝对值 \(q^{(w-s)/2}\) 在 \(\ker N\) 上严格小于一，
+即便 \(1\) 出现在某个串的内部也是如此。因此 \(u=0\)，
+且 \(N\) 在 \(Y[1]\) 上是单射。调整 \(e\)，
+即加上唯一的 \(y\in Y[1]\)，使得 \(b\) 落入 \(\ker N^-\)。
+\end{proof}
+
+在同一 Deligne 标架下限制到剩余次数为 \(f\) 的扩域上，
+第一个分量变成 \(fu\)。事实上，按证明中的方法作约化之后有 \(G^f e=e+fu\)，
+且惯性群同时固定 \(e\) 和 \(u\)。第二个分量的本原向量保持不变。
+
+定常边界的\emph{一次}上同调给出第二个分量。
+权为 \(-1\) 时，两个分量都为零。对于 \(Y=\ind\)，
+只有第一个分量保留下来。若把这个分量作为留数添加进来，
+就会把非分歧的 Frobenius 扩张算作一个对数生成元。
+
+\begin{example}[结点椭圆曲线]\label{strings:elliptic}
+取 \(A_p:y^2+xy=x^3+p\)，令 \(E_p\) 为它在 \(F\) 上的有理 Tate 模所对应的系数。
+在每个 \(v\mid p\) 处，插入对角矩阵之前，
+其限制为 \(\nu^{1/2}\otimes U_v\)，
+见文献\cite[例~114.1]{Reciprocity}。
+对于 \(Y=T\otimes E_p\)，插入之后的两个 Weil 特征标为 \(\nu^2,\nu\)。
+略去各 Tate 基，代表元
+\[
+                      (y_1e_1+y_2e_2)\eta
+\]
+的本原向量为 \(e_2\)。它在 \(x_1,x_2\) 上的两个留数坐标依次为 \(e_2/2,-e_1/2\)。
+在局部扩张中，提升 \(e\) 在单值算子下映到 \(e_2\)，
+接着映到 \(e_1\)，最后映到零。对于 \(E_p\) 本身，
+特征标为 \(\nu\) 的向量是 \(e_1=Ne_2\)，
+所以商空间为零。
+
+更一般地，对于 \(Y=T\otimes\Sym^r E_p\)，\(r\ge1\)，
+采用 \((y_1e_1+y_2e_2)^r\eta\)。
+它的向量为 \(e_2^r\)，且 \((N')^{r+1}e=r!e_1^r\)。
+例如，当 \(r=3\) 时，该提升连续四次的像为
+\[
+                 e_2^3,\quad 3e_1e_2^2,\quad
+                      6e_1^2e_2,\quad 6e_1^3 .
+\]
+这里的 Tate 扭曲给出 \(w=-r-2<-2\)。
+把这一个留数在所有其他地方以零延拓，便得到一个定常对数类，
+因为在这个权下，接收留数之和的二次空间没有定常部分。
+
+在按所选位置给定的标架中，这些串限制到 \(F_v\) 的任一有限扩域上仍然是同样的串。
+留数空间也可能在限制后变大。取 \(p=2\)、\(F=\Q\)，
+对上面最后一个 \(Y\) 作扭曲，所用的是 \(\Q(\sqrt2)\) 的二次特征标。
+在 \(2\) 处，惯性群通过非平凡的符号特征标作用，
+所以没有留数。在 \(\Q_2(\sqrt2)\) 上，
+这个特征标平凡，留数空间的维数为一。
+\end{example}
+
+
+
+\section{域覆盖上的拉回与迹}\label{sec:covers}
+
+若沿用从 \(v\) 继承的单位，定常 Tate 留数拉回到每个 \(w\mid v\) 处后都取同一个值，
+即使在分歧地方也是如此。沿相反方向，各留数 \(r_w\) 的迹为 \(\sum_{w\mid v}[E_w:F_v]r_w\)。
+我们将解释其中的次数因子，并在图式本身上给出相应的运算。
+为传送覆盖上的乘积，我们把各张覆盖片上的项分别保留到相乘之后。
+
+设 \(E/F\) 是选定的塔中的有限扩张，记 \(m=[E:F]\)，并记 \(m_w=[E_w:F_v]\)，其中 \(w\mid v\)。
+
+\Needspace{7\baselineskip}
+\subsection{平面与测度的传送}
+
+\begin{lemma}[平面和回归测度的限制]\label{plane:covers}
+轨道 \(O_v\) 是既开又闭的 \(Z_E\) 轨道 \(O_w\) 的不交并，
+其中 \(w\mid v\)。在每条这样的轨道上，\(\mathscr C_v\) 连同行列式的等同一起限制为 \(\mathscr C_w\)。
+在整个塔中，都可以让这些限制严格成立。在 \(w\) 上方一张覆盖片的稳定子上，
+采用由位置给出的群的等同，有
+\begin{equation}\label{plane:haar}
+       dh_w=m_w\,dh_v|_{\mathcal L_w}.
+\end{equation}
+在单位元以外，回归测度的限制也带有同一个因子 \(m_w\)。
+\end{lemma}
+
+\begin{proof}
+取 \(a\in K_F\) 作为覆盖片 \(aZ_E\) 的代表元，
+其逆给出点 \(\xi'=a^{-1}\xi\)。
+取逆将双陪集 \(\mathcal L_v\backslash Z_F/Z_E\) 与 \(Z_E\) 在 \(O_v\) 上的轨道等同起来。
+由于 \(Z_E\) 是有限指数的开子群，这些轨道既开又闭。
+由文献~\cite[引理~16.1]{Converse}，
+与 \(w\) 对应的轨道中有 \(m_w\) 张覆盖片，
+它们的稳定子是按相应位置嵌入的 \(\mathcal L_w\) 的副本。
+在同一位置，\(E\) 上的子群只需直接限制就可得到。
+
+在 \(v\mid p\) 处，令 \(V_p\) 为 \(Z_{\Q}\) 的中心化表示，
+它标记 \(A_p:y^2+xy=x^3+p\)，
+见例~\ref{strings:elliptic}。
+此表示取值于 \(\SU(2)\)，其值恰为 \(s\)（在 \(\jmath_{\xi,F}(d,s)\) 上求值），
+见文献\cite[定理~8.8]{Curve}、\cite[命题~2.1 之前及第~20 节中]{Local}。
+因此有限地方的丛是作用为 \(e^{x/2}V_p\) 的常丛。
+由 \(a^{-1}\) 所作传送的矩阵为 \(V_p(a)^{-1}\)，
+其行列式为一。它对 Deligne 矩阵作共轭的换基方式与文献~\cite[式~(16.2)]{Converse} 相同。
+为保持标准坐标轴不变，把 \(a\) 换成
+\begin{equation}\label{plane:axes}
+        a^\circ=a\,\jmath_{\xi',E}\bigl(1,V_p(a)^{-1}\bigr).
+\end{equation}
+这保持了覆盖片和两个位置不变，并且 \(V_p(a^\circ)=1\)。
+这些选取沿塔与复合相容。事实上，对下一个代表元 \(b\)，
+置 \(s_a=V_p(a)\) 和 \(s_b=V_p(b)\)。
+将第一个修正因子移过 \(b\)，就通过共轭把它移入 \(b^{-1}\xi'\) 处的 Deligne 群。
+在那里，两个修正因子的乘积为 \((s_b^{-1}s_a^{-1}s_b)s_b^{-1}=(s_a s_b)^{-1}\)。
+因此 \(a^\circ b^\circ=(ab)^\circ\)。
+
+在无穷地方，随位置一起传送嵌入及选定的实 Weil 群提升。
+复地方的平面表示是实地方的平面表示在 \(\C^\times\) 上的限制。
+将嵌入换成其共轭，便通过实模型的 \(U_{\R}(\mathbf j)\) 交换角向权。
+这个矩阵在平面上的平方为 \(-1\)，而在实地方上方一个复地方的两张覆盖片上，\(\mathbf j\) 的作用是对换。
+因此，在每个地方，我们都可以在有理地方的轨道上只构造一次丛，
+再在每条子轨道上取它的限制。这个丛上的标架变换按群作用复合。
+
+在分歧指数为 \(e\)、剩余次数为 \(f\) 的有限地方，
+子群只保留序号为 \(f\) 的倍数的时刻，并在每个这样的时刻保留相应惯性群陪集的 \(1/e\)。
+子群自身的时间质量为 \(f\log q_v\)，
+由此得到式\eqref{plane:haar}。在实地方上方的复地方，
+子群保留两个连通分支中的一个。其余所有阿基米德地方的局部次数都为一。
+
+在共同的位置上，两个回归测度分别是有理接触测度的限制乘以因子 \(d_w\) 和 \(d_v\)，
+并且 \(d_w=m_wd_v\)。共轭把该接触测度传送为新位置处的接触测度~\cite[命题~3.1]{Local}。
+因此在非零时间处，密度~\eqref{plane:density} 在限制下不变。
+\end{proof}
+
+
+
+在稳定子上，式~\eqref{plane:haar} 中的乘数是 \(m_w\)。
+那么 \(O_v\) 上的概率有多大一部分落在 \(O_w\) 上？
+分别选取 \(a\in K_F\) 作为各张覆盖片 \(aZ_E\) 的代表元。
+固定 \(w\)。由作用的传递性，函数 \(\sum_a\ind_{O_w}(a^{-1}\xi')\) 在 \(O_v\) 上为常数。
+在带标记的位置 \(\xi\) 处，它计数与 \(w\) 对应的局部轨道中的覆盖片，
+因而等于 \(m_w\)。积分便得 \(O_w\) 的质量为 \(m_w/m\)。
+其上的条件概率是 \(Z_E\) 不变的，因而就是式~\eqref{orbit:probability} 在 \(E\) 上所给的概率。
+对共同平凡化下任意连续函数 \(f\)，都有
+\begin{equation}\label{covers:probability}
+ \frac{d_v}{n_F}\int_{O_v} f
+     =\sum_{w\mid v}\frac{d_w}{n_E}\int_{O_w} f|_{O_w},
+ \qquad d_w=m_w d_v,\quad n_E=m n_F .
+\end{equation}
+这就把文献~\cite[命题~18.4]{Divisor} 证明中的概率计算从 \(\Q\) 推广到 \(F\)。
+
+\subsection{诱导与迹}
+用 \(\Sigma_E\) 表示 \(\Sigma\) 的全部原像，
+同样用 \(S_E\) 表示由有限地方组成的有限集 \(S\) 的全部原像。
+对 \(Z_S\) 取 \(\Sigma=S\cup S_\infty\)。
+记 \(\Ind Y=\Ind_{Z_E}^{Z_F} Y\)，
+其中所诱导的是 \(E\) 上的系数。这是通常的诱导，\(Z_F/Z_E=K_F/K_E\) 中的每张覆盖片对应一个直和项。
+对于纯系数，它同时也是推论~\ref{pure:covers} 中各群的诱导。
+
+\begin{proposition}[两个图式的传送]\label{covers:transport}
+限制到 \(Z_E\) 时，上层空间上的方块图\eqref{diagram:square}（对应于 \(\Sigma\)）与 \(\Sigma_E\) 的方块图等同，
+乘法和微分也一并对应。设 \(Y\) 是 \(E\) 上的任一系数。
+在两边分别取紧群不变量之后，在单位覆盖片上求值就把系数为 \(\Ind Y\) 的 \(F\) 上的方块图与系数为 \(Y\) 的 \(E\) 上的方块图等同起来。
+这一等同也给出相对复形的等同，并保持时间作用以及与 Tate 对偶之间的紧配对和相对配对。
+特别地，
+\begin{equation}\label{covers:stationary}
+ Z_S(\Ind Y)\simeq Z_{S_E}(Y),\qquad
+ \mathcal R_v(\Ind Y)\simeq
+                 \bigoplus_{w\mid v}\mathcal R_w(Y).
+\end{equation}
+
+对于 \(F\) 上的系数，复形上有拉回映射和迹映射，分别记作 \(p^*\) 和 \(\Tr_{E/F}\)，且有
+\begin{equation}\label{covers:adjoint}
+ \Tr_{E/F}p^*=m,\qquad
+ \langle p^*b,r\rangle_{E,\Sigma_E}
+           =\langle b,\Tr_{E/F}r\rangle_{F,\Sigma}.
+\end{equation}
+这里 \(b\) 是相对类，\(r\) 是绝对类，
+它们的次数互补，系数互为对偶。对第二个变元作拉回而对第一个变元取迹时，
+也有同样的伴随性。对于紧配对亦然。所有这些等同和映射沿塔均与复合相容。
+\end{proposition}
+
+\begin{proof}
+整个塔共用同一个紧代数 \(A\)。由引理~\ref{plane:covers}，
+每条 \(O_v\) 都是既开又闭的各条 \(O_w\) 的不交并，
+各自的平面和行列式均由限制得到。因此，在多项式滤过的每一级，
+截面空间都按 \(w\) 分解，所用的代表元、留数和局部微分相同。
+由式~\eqref{covers:probability}，
+总留数~\eqref{diagram:differential} 也一致。
+这就给出了取不变量之前的方块图之间的等同。
+
+\paragraph{保留各张覆盖片。}对于上层空间的任一项 \(M\)，Frobenius 互反律在这里有如下显式形式
+\begin{equation}\label{covers:induction}
+ (M\otimes\Ind Y)^{K_F}\xrightarrow{\ \sim\ }
+ (M\otimes Y)^{K_E},\qquad u\longmapsto u_1 .
+\end{equation}
+把右边的一个向量 \(s\) 放在单位元对应的直和项中。
+逆映射把 \(a s\) 放在 \(aZ_E\) 对应的直和项中，
+两个因子都作平移。由于对 \(K_E\) 不变，这一构造与紧群代表元的选取无关。
+纯时间元素属于 \(Z_E\)，且与这些代表元交换。
+这就把文献~\cite[命题~23.1]{Harmonic} 对紧情形所作的比较推广到了两个限制映射，
+从而也推广到了它们的映射纤维。
+
+在边界轨道上，这给出 Mackey 子群定理~\cite[定理~12.1]{setupMackey} 的有限覆盖片公式。
+要恢复 \(a^{-1}\xi\) 处的项，取 \(aZ_E\) 分量在 \(\xi\) 处的值，
+并用 \(a^{-1}\) 连同平面标架一起传送回去。
+在有限地方，式~\eqref{plane:axes} 的对齐标架保持命题~\ref{strings:evaluation} 中的两个求值映射。
+在这些标架中，Weil--Deligne 对 \((r_v,N_v)\) 限制为 \((r_v|_{W_{E_w}},N_v)\)，
+因为 \(\nu_v|_{W_{E_w}}=\nu_w\)。
+这就是文献\cite[命题~2.5]{Weights} 中采用共同周期或共同驯分歧单位的约定。
+现在取指数为零的上同调即得定常公式~\eqref{covers:stationary}。
+
+对乘积使用映射
+\[
+ \Ind Y\otimes\Ind Y'\longrightarrow\Ind(Y\otimes Y')
+\]
+它只保留两个因子位于同一张覆盖片的项。采用这个系数映射时，
+式~\eqref{covers:induction} 中的逆映射保持乘积。
+特别地，对覆盖上的代数作推前时，乘法按分量进行。对矩阵系数，
+包含映射 \(\Ind\End Y\hookrightarrow\End(\Ind Y)\) 把各矩阵放在对角分块上。
+它保持乘法，因而矩阵与其平方可以一起传送。截面 \(h\)（见式~\eqref{stationary:h}）也与这一传送交换。
+它将逆 Tate 直线中的同一个值复制到每条无穷地方的轨道上，
+在有限地方则为零。
+
+\paragraph{对各张覆盖片求和。}若系数来自 \(F\)，
+拉回就是把 \(K_F\) 不变量嵌入 \(K_E\) 不变量。
+迹在原系数中由 \(s\mapsto\sum_a a s\) 给出。
+它与微分交换，并且由于杯积的等变性而满足投影公式
+\[
+       \Tr_{E/F}(p^*b\smile r)=b\smile\Tr_{E/F}r
+\]
+平均 \(m^{-1}\Tr_{E/F}\) 是拉回的回缩。若两个输入都来自覆盖，则迹及其平均一般都不保持它们的乘积。
+
+\(\Ind Y\) 与 \(\Ind(Y^!)=(\Ind Y)^!\) 的配对在相匹配的覆盖片中作缩并，
+再将各 Tate 值相加。因此，在式~\eqref{covers:induction} 的对应下，
+经配对的乘积就是 \(E\) 上相应乘积的迹。在紧部分的 Tate 最高次上，
+求和相当于乘以 \(m\)，故 \(\deg_F\Tr_{E/F}=\deg_E\)。
+通过与厚行的比较可知，在相对最高次上也是如此，因为该比较与式~\eqref{covers:induction} 交换。
+在轨道配对~\eqref{orbit:duality} 中，
+对地方 \(v\)，平移所得的 \(m\) 个直和项给出的积分都相同。
+由式~\eqref{covers:probability}，\(w\) 处配对的乘数因此为 \(m\cdot m_w/m=m_w\)。
+于是，它在相对杯积~\eqref{diagram:boundary} 中的系数为 \(-d_w\)。
+这就证明了紧配对和相对配对都得到保持，再由投影公式便得式~\eqref{covers:adjoint}。
+同时拉回两个变元使配对乘以 \(m\)。对同一个丛逐次取限制并将紧群中的陪集代表元相乘即得传递性。
+\end{proof}
+
+对于定常 Tate 项，在 \(\xi\) 处对各张覆盖片求和时，
+每个值计入 \(m_w\) 次。对于一般定常项，求和时取的是\emph{传送后的}值。
+非零定常项的拉回在每个 \(w\mid v\) 处都非零，
+因为原截面对整个 \(Z_F\) 等变。诱导在 \(v\) 处保留非零项当且仅当 \(v\) 上方存在非零项。
+取迹时这些项可能相消。对于 \(\Sigma_E\) 的子集，
+先将绝对留数项以零延拓，再取迹。由式~\eqref{diagram:transition}，
+厚相对复形上与之伴随的映射是先拉回，再忘掉未标记处的边界值。
+
+\begin{example}[一个分歧素数与两张复覆盖片]\label{covers:cubic}
+取三次域 \(E=\Q(\theta)\)，如例~\ref{diagram:cubic} 所述，
+其中 \(f(X)=X^3-X+1\)。模 \(23\) 时，
+它分解成 \((X-20)(X-13)^2\)。在 \(\Q_{23}\) 上提升这个单根。
+将余下的二次多项式平移 \(13\) 后得到 Eisenstein 多项式，
+因为 \(f(13)=23\cdot95\)。两个地方的次数分别为 \(1,2\)，
+剩余次数都为一。因此，它们的时间周期同为 \(\log 23\)，
+而轨道质量分别为 \(1/3,2/3\)。
+
+在无穷处有一张实覆盖片和一对共轭的复覆盖片。实 Weil 群的元素 \(\mathbf j\) 交换这一对覆盖片。
+它的平方在平面上按 \(-1\) 作用，在平面的行列式上按 \(1\) 作用。
+两个次数仍是 \(1,2\)。对 \(23\) 处及无穷处依次按刚才给出的顺序排列，Tate 关系和迹为
+\[
+ a+2b+c+2d=0,\qquad
+ \Tr_{E/\Q}(a,b,c,d)=(a+2b,c+2d).
+\]
+元组 \((0,0,2,-1)\) 的迹为零。在诱导下，
+无穷处的值 \(2,-1\) 仍与例~\ref{diagram:cubic} 中相应的边界值配对，
+得到 \(-1\cdot 2^2-2\cdot(-1)^2=-6\)。
+在第二个配对中，实地方的贡献为零。两张复覆盖片上的符号平方后都为一，
+所以在每一张上，乘积的留数都是 \(-1/6\)。
+次数为 \((-2)(-1/6)=1/3\)。
+
+有理数域上的数对 \((1,-1)\)（见例~\ref{stationary:kummer}）拉回后为 \((1,1,-1,-1)\)，
+其迹为 \((3,-3)\)。以局部素元为单位，\(23\) 的两个赋值分别为 \(1,2\)。
+事实上，对于 \(\ell\ne23\)，写成 \(23=u\pi_w^{e_w}\)，
+其中 \(u\) 是局部单位元。对 \(\ell\) 幂次根应用 Hensel 引理可知，\(u\) 的这些根都在极大非分歧扩张中。
+因此，在惯性群上，由 \(23\) 的各次根得到的驯分歧特征标限制后等于 \(e_w\) 乘以由 \(\pi_w\) 的各次根得到的特征标。
+采用所继承的单位时，两处读出的值都是 \(\ord_w(23)/e_w=1\)，
+与拉回所预言的一致。
+\end{example}
+
+
+\par
+\Needspace{11\baselineskip}
+\part{任意长度的平坦联络}\label{part:connections}
+
+\section{在无穷处作一次修正}\label{sec:flat}
+
+相继的两个调和项在紧部分的最高次上给出一个杯积。若这个杯积非零，它就阻碍我们单用这两项构造平坦联络。我们在整个分次纤维上工作，从而能同时处理所有这样的乘积。
+
+\subsection{模及其映射}
+
+设 \(V=\bigoplus_w V_w\) 是按几何权分次的有限维代数系数。\(V\) 的权分次与上链次数彼此独立。
+将整个 \(V\) 置于上链零次。它在对数图式上诱导的分次模在整条曲线上取值为
+\[
+                 A_\Sigma\otimes V
+\]
+在每条带标记的轨道上，则取值为 \(B_v\) 的轨道截面代数与 \(V\) 的张量积。
+限制映射是代数的限制映射与恒等映射的张量积，其中在 \(V\) 上采用全局传送。
+在取任何不变量之前，这些就已经是等变模。特别地，在每条轨道上，
+生成元 \(1\otimes V\) 的像在相应的代数上生成该轨道处的模。
+
+\begin{definition}
+\label{flat:definition}
+这种模上的联络由整条曲线处以及各轨道处的等变复线性算子组成。
+这些算子的上链次数为一，与限制映射交换，并相对于各代数的微分满足分次 Leibniz 法则。
+若各算子的平方都为零，就称联络是平坦的。记 \(\mathcal C_{F,S}\) 为所得平坦对象组成的范畴。
+其态射是上链次数为零且保持限制映射和联络的等变的模同态。
+\end{definition}
+
+联络具有形式 \(d+\alpha\)，其中
+\[
+                  \alpha\in(A_\Sigma^1\otimes\End V)^{Z_F}.
+\]
+事实上，它在整体生成元上的值给出这个矩阵，而在各轨道处的值必须是相应的限制。
+该矩阵从左边作用。当一个次数为 \(i\) 的形式乘在生成元上时，
+把矩阵移过这个形式便得到 Leibniz 法则中的符号 \((-1)^i\)。
+因此，平坦性等价于整条曲线上的 Maurer--Cartan 方程
+\begin{equation}\label{flat:mc}
+                          d\alpha+\alpha^2=0 .
+\end{equation}
+类似地，由于 \(A_\Sigma^0=\C\)，
+零次等变模映射在各处的取值都由其整体常数矩阵确定。
+这就解释了为什么尽管轨道代数有许多非常数的零次元素，
+仍可容许定义~\ref{flat:definition} 中的所有映射。
+
+在相对完备化中，Hain 用等变可积形式描述具有给定分次单值作用的带滤过平坦丛~\cite[命题~5.3 和注~5.4]{hHainRelative}。Kawazumi 在带基点的黎曼曲面上构造的调和 Magnus 展开~\cite[式~(5.7)--(5.12)]{hKawazumi}，
+是与以下计算尤其接近的几何先例。在那里，调和形式启动一个递推过程，
+其中涉及相交张量和标记点处的一个流（广义微分形式）。
+如同 Morgan 关于去点曲线的模型（第~\ref{sec:diagram} 节），
+这里的整体留数项与每个正次数元素的乘积都为零。正是这个性质使得修正到二阶即告结束。
+
+\subsection{求解平坦性方程}
+
+在一个三阶严格下三角矩阵中，把闭的两个矩阵元 \(u,v\) 放在紧邻对角线的下方，
+左下角的矩阵元 \(b\) 则留作待定项。余下的方程为 \(db=-v\smile u\)。
+映射 \(h\)（见式~\eqref{stationary:h}）在每个无穷地方都放入同一个最高次的项，
+并且满足 \(dh=1\)。因此，可以取 \(b=-h(v\smile u)\)，
+再加上任一闭的矩阵元。无论矩阵的大小如何，同样的操作就能解出整个矩阵的方程。
+
+\begin{theorem}
+\label{flat:equivalence}
+在分次纤维 \(V\) 中，式~\eqref{flat:mc} 的所有等变解均由下式唯一给出
+\begin{equation}\label{flat:formula}
+      a\in Z_S(\End V),\qquad \alpha=a-h(a^2).
+\end{equation}
+这里采用 \(a\) 的唯一闭等变代表元。所得联络保持递增权滤过，
+其相伴分次对象带有原系数和微分 \(d\)。这一构造给出了从二元组 \((V,a)\) 组成的范畴到 \(\mathcal C_{F,S}\) 的刚性张量等价。
+二元组的态射为 \(Z_F\) 交织算子 \(f\)，
+满足 \(fa=a'f\)。在二元组上，张量积运算将两个矩阵分别插入相应因子再相加，
+对偶运算取转置的相反数。这个等价与扩大 \(S\) 以及拉回到域覆盖的操作交换。
+\end{theorem}
+
+\begin{proof}
+由式~\eqref{stationary:dh} 和~\eqref{stationary:representative}，每个一次等变矩阵都有唯一的表示
+\[
+        \alpha=a+h(u),\qquad da=0,\qquad
+        u=d\alpha,\qquad a=\alpha-h(d\alpha).
+\]
+正次数上链从左右两边都零化 \(h(u)\)。于是 \(\alpha^2=a^2\)，
+因而式\eqref{flat:mc} 就是 \(u=-a^2\)。
+这样就证明了式~\eqref{flat:formula} 的两个方向。
+
+\(a\) 中从 \(V_i\) 到 \(V_j\) 的分块的系数具有权 \(j-i\)。
+由定理~\ref{thm:stationary}，
+当 \(j\ge i\) 时，该分块为零。只有满足 \(j=i-1\) 的分块才可能有调和项。
+因此，\(a^2\) 只可能有从 \(V_i\) 到 \(V_{i-2}\) 的分块。
+当这些分块中的杯积非零时，公式改变的恰好是其中在无穷地方的常数留数。
+
+常数矩阵为 \(f:V\to V'\) 的态射是 \(Z_F\) 交织算子，
+因而保持权。它是水平的当且仅当 \(f\alpha=\alpha'f\)。
+施行 \(1-hd\) 得 \(fa=a'f\)。
+反过来，后一个等式蕴涵 \(fa^2=(a')^2f\)。
+由于 \(h\) 只作用在形式因子上，故 \(f\alpha=\alpha'f\)。
+
+在张量积中，分别插入两个因子的 \(a\) 和 \(a'\) 反交换。
+这是因为它们的矩阵系数作用在不同的因子上，而它们的一次形式反交换。
+因此，两者之和的平方等于它们的平方之和，这就给出了所述的张量积法则。
+对于转置，有
+\[
+                     (a^{\mathsf t})^2=-(a^2)^{\mathsf t}.
+\]
+所以 \(-a^{\mathsf t}\) 的平坦提升为 \(-\alpha^{\mathsf t}\)，
+这正是缩并所要求的。单位、对称、求值和余求值映射都是系数上的通常映射。
+
+以零延拓以及命题~\ref{covers:transport} 的拉回都保持杯积并与 \(h\) 交换，
+这是因为无穷地方的常数项拉回后仍是相同的常数。因此，
+它们与式~\eqref{flat:formula} 及其逆变换都交换。
+\end{proof}
+
+整体代数中位于一次和二次的子复形
+\[
+                 h(T^{-1})\xrightarrow{\ d\ }T^{-1}
+\]
+是一个无环理想。模去这个理想，得到一个微分为零且任意两个正次数元素之积为零的代数。
+取闭代表元来表示商，则一次上的投影为 \(1-hd\)。
+在第~\ref{higgs:section} 小节，
+这个商的一次部分中的纯系数给出 Higgs 场所用的形式层。
+分次纤维上的每个这样的场都确定闭矩阵 \(a\)。
+重要的是要先恢复 \(\alpha\)，再限制到各条轨道上。
+非零的 \(h(u)\) 在无穷地方的限制代表一个非零局部留数类。
+因此，这些限制映射不通过这个商代数分解。
+
+\begin{corollary}[指定有限地方的项]\label{flat:prescription}
+在固定的分次纤维 \(V\) 中，取一个平坦矩阵 \(\alpha_\infty\)，
+对应于 \(S=\varnothing\)。任取 \(r_v\in\mathcal R_v(\End V)\)，
+其中 \(v\in S\)，把它们合成 \(r\)，
+其中紧部分和无穷地方的项均为零。则
+\begin{equation}\label{flat:finite}
+             \alpha=\alpha_\infty+r-h(dr)
+\end{equation}
+是平坦的，并具有所指定的有限地方的项。这个纤维中的每个平坦矩阵都由唯一的这样一对 \((\alpha_\infty,r)\) 得到。
+\end{corollary}
+
+\begin{proof}
+由式~\eqref{stationary:dh}，
+所加的矩阵是闭的，而且它与所有正次数的整体矩阵无论按哪种次序相乘都为零。
+故曲率保持不变。给定 \(\alpha\)，其在有限地方的各项确定 \(r\)，
+减去 \(r-h(dr)\) 便得到一个平坦矩阵，
+所对应的图式仅标记了无穷地方。
+\end{proof}
+
+\newpage
+\subsection{域塔上的唯一性}
+
+\begin{proposition}
+\label{flat:unique}
+考虑由 \(Z_F\) 等变线性截面 \(T^{-1}\to A_\Sigma^1\) 组成的族，
+这些截面是 \(d\) 的右逆。在这样的族中，只有 \(h\) 对每个 \(F,S\) 都既与沿有限扩域的拉回相容，
+也与扩大有限地方的标记相容。
+\end{proposition}
+
+\begin{proof}
+两个等变截面之差是以 Tate 直线为系数的一条不变闭一次上链，
+因而是 \(Z_S(T)\) 的一个元素，见式~\eqref{stationary:representative}。
+在 \(\Q\) 上只标记无穷地方时，由式~\eqref{stationary:tate} 知这个空间为零。
+先从 \(\Q\) 拉回，就确定了 \(F\) 上只标记无穷地方时的截面。
+再扩大标记，就确定了每个 \(S\) 对应的截面。
+\end{proof}
+
+在单个图式上可以采用另一个截面 \(h'\)。差 \(h'-h\) 恰好遍历式~\eqref{stationary:tate} 中的元组。
+固定 \(a\) 时，平坦矩阵的改变量为 \(-(h'-h)(a^2)\)。
+若改为固定 \(\alpha\)，则 \(a\) 的改变量为 \(+(h'-h)(a^2)\)。
+这两个差都是闭的，若截面的支集都在无穷地方，则两个差在有限地方都为零。
+这些公式区分了对象本身的改变和对象坐标的改变。
+
+\Needspace{8\baselineskip}
+\subsection{两条直线之间必然出现的一项}
+
+\begin{example}
+\label{flat:chain}
+在 \(F=\Q(i)\) 上，取直线 \(L\)，
+它是例~\ref{compact:lines} 中由椭圆曲线 \(y^2=x^3-25x\) 得到的直线。\(H_F^1(L)_0\) 和 \(H_F^1(L^!)_0\) 都非零。
+在前者中取 \(u\ne0\)，在后者中取 \(v\)，
+使得
+\[
+                             v\smile u=1
+             \qquad\text{在 }(T^{-1}\otimes T)^{Z_F}\text{ 中}.
+\]
+这里的 \(1\) 是 \(T^{-1}\otimes T\) 中缩并为 \(1\) 的元素，
+其积分为 \(2=[F:\Q]\)。由定理~\ref{compact:duality} 可知，
+这样的归一化是可能的。次序 \(v,u\) 就是复合的书写次序，
+即 \(v:L\to T\) 在 \(u:\ind\to L\) 之后施行。
+
+只标记无穷地方，按所列次序取 \(V=\ind\oplus L\oplus T\)。得到
+\[
+       a=\begin{pmatrix}
+            0&0&0\\ u&0&0\\ 0&v&0
+          \end{pmatrix},
+       \qquad
+       \alpha=\begin{pmatrix}
+            0&0&0\\ u&0&0\\ -h(1)&v&0
+          \end{pmatrix}.
+\]
+考察 \((3,1)\) 这个位置，矩阵 \(a^2\) 在该处的元素为 \(1\)。
+在唯一的复地方，新加的这一项的留数为 \(-1\)。
+其微分为 \(-2/2=-1\)，恰好抵消上述杯积。
+然而 \(Z_\varnothing(T)=0\)，
+见式\eqref{stationary:tate}。
+按这样的标记，以 \(\ind\) 为商、以 \(T\) 为子对象的每个扩张都分裂。
+在这个三步对象中，相邻的两个扩张却迫使同样的两条直线之间出现非零项。
+它的微分非零，故单凭这一项不能代表一个扩张类。
+\end{example}
+
+
+
+\section{水平纤维上的单值作用}\label{sec:monodromy}
+
+对于分次纤维为 \(V\) 的联络，第~\ref{sec:strings} 节的底端向量属于 \(\End V\)。
+它们在一个有限地方的和给出该处的附加单值算子。去心平面 \(\C^2\setminus\{0\}\) 是单连通的。
+这里，我们先把 Deligne 作用从 \(\SU(2)\) 延拓到 \(\SL_2(\C)\)，
+再对固定一个点的加法子群的作用求导，由此得到单值算子。
+即使相继的扩张映射不交换，整个稳定子仍通过 Weil--Deligne 对作用在水平纤维上。
+我们还将从带滤过的 Weil--Deligne 对中恢复有限地方的留数。
+
+设 \(V=\bigoplus_w V_w\) 的各分次片都是几何权为 \(w\) 的纯系数，
+赋予它滤过 \(W_jV=\bigoplus_{w\le j}V_w\)。
+取联络 \(d+\alpha\)，这是定理~\ref{thm:flat} 中由 \(a\in Z_S(\End V)\) 给出的联络。
+在带标记的位置，\(B_v\otimes V\) 上的微分为 \(d+p_v(y)\eta\)，
+其中的多项式矩阵严格降低滤过 \(W\)。这里取的是 \(\alpha\) 的相应项，
+在有限地方这也就是 \(a\) 的相应项。添加一个零项就可以再标记任意一个有限地方。
+
+\subsection{两个坐标图上的水平截面}
+
+固定标架~\eqref{plane:frame}。对于非零点 \(x\)，伴随向量 \(y\) 在直线 \(\det(x,y)=1\) 上变动。取两个截面
+\[
+              b_1=(0,1/x_1)^{\mathsf t},\qquad
+              b_2=(-1/x_2,0)^{\mathsf t}.
+\]
+在坐标图 \(x_i\ne0\) 上置 \(R_i=\C[x_1,x_2,x_i^{-1}]\) 和 \(y=b_i+s x\)。
+由式\eqref{residue:complex}，
+水平截面就是 \(R_i[s]\otimes V\) 中满足下列方程的解
+\begin{equation}\label{monodromy:ode}
+             f'(s)=-p_v(b_i+s x)f(s).
+\end{equation}
+在 \(s=0\) 处求值就将这些解与 \(R_i\otimes V\) 等同起来。
+事实上，\(f\) 的最高权分量与 \(s\) 无关。
+在逐次处理每个较低的权时，右端都是已知多项式，对它积分并取指定的常数项即可。
+同一证明适用于 \(R_1[x_2^{-1}]\)，
+也适用于坐标图中任一点的剩余域。
+
+变换坐标图就是在另一个伴随向量处对同一个解求值。由唯一性，
+两个过渡映射互逆，所以水平截面构成去心平面上的一个带滤过向量丛。
+相伴分次丛是纤维为 \(\bigoplus_w V_w\) 的常丛。
+对于单个扩张，取商对象中一个向量的两个提升，第一个在 \(b_2\) 处的子对象分量为零，
+第二个在 \(b_1\) 处的子对象分量为零。用第一个减去第二个，
+差的子对象分量就是下列算子
+\[
+                   -\int_{b_2}^{b_1}p_v(y)\eta
+\]
+作用于原商向量所得的结果。这就是式\eqref{residue:cech} 中 \v Cech 类的符号。
+
+对于轨道上的截面，将 \(\gamma\in Z_F\) 处的系数用 \(V(\gamma)^{-1}\) 传送回去，
+如式~\eqref{orbit:tensor} 左边那样。
+在这些坐标下，微分逐点按 \(d+p_v(y)\eta\) 作用。
+因此，轨道上的水平截面就是取水平值的连续等变截面，
+按有限多项式次数取并的方式与 \(B_v\) 相同。
+
+\subsection{第一列的稳定子}
+
+现在设 \(v\) 为有限地方。对分次系数 \(Y\)，记 \(Z(Y)=\bigcup_S Z_S(Y)\)。在选定的标架下，有自然线性映射
+\begin{equation}\label{monodromy:evaluation}
+ \operatorname{ev}_v\colon Z(Y)\longrightarrow
+        \mathcal R_v(Y)\hookrightarrow Y,\qquad
+            a\longmapsto a_v(y)\eta\longmapsto a_v(e_2).
+\end{equation}
+这里取有限地方的完整一项，在标记集以外取零，并对每个分次片应用命题~\ref{strings:evaluation}。
+在次数 \(l\) 上，最后一个箭头等于 \(l+1\) 乘以留数泛函在 \(x_1^l\otimes t\) 处的值。
+
+用 \(\rho\) 表示 \(\SL_2\) 在 \(D_v(V)\) 上的代数作用，并取
+\[
+  u(s)=\begin{pmatrix}1&s\\0&1\end{pmatrix},\qquad
+  d_\sigma=\diag\big(\nu(\sigma)^{1/2},\nu(\sigma)^{-1/2}\big),
+        \qquad \sigma\in W_{F_v}.
+\]
+置 \(r(\sigma)=D_v(V)(\sigma,d_\sigma)\)、\(N_0=d\rho(E_{12})\) 和 \(N_0^-=d\rho(E_{21})\)。
+
+\begin{proposition}[有限地方的 Weil--Deligne 对]\label{monodromy:formula}
+对 \(e_1\) 上方的水平纤维，在伴随向量 \(e_2\) 处求值。
+由此将该纤维与 \(V\) 等同，则稳定子元素 \((\sigma,u(s)d_\sigma)\) 的作用为
+\begin{equation}\label{monodromy:action}
+           \exp(sN)\,r(\sigma),\qquad
+           N=N_0+\Delta,\qquad
+           \Delta=\operatorname{ev}_v(a)=p_v(e_2).
+\end{equation}
+特别地，\(r(\sigma)Nr(\sigma)^{-1}=\nu(\sigma)N\)，\(N\) 幂零，
+且 \([N_0^-,\Delta]=0\)。这个构造给出一个取值于带滤过 Weil--Deligne 表示范畴的张量函子。
+在 \(S\) 以外，完整的单值算子就是 \(N_0\)。
+\end{proposition}
+
+\begin{proof}
+表示点的两个列向量给出一个行列式为一的矩阵 \(g=[x\ y]\)。
+元素 \((\sigma,k)\in W_{F_v}\times\SL_2(\C)\) 的作用为
+\begin{equation}\label{monodromy:points}
+                         g\longmapsto k g d_\sigma^{-1}.
+\end{equation}
+事实上，第一列带有 Weil 因子 \(\nu^{-1/2}\)，
+第二列带有 \(\nu^{1/2}\)。由于在每个多项式次数上作用都是代数的，
+紧 Deligne 群的公式可延拓到 \(\SL_2\)。
+在这个延拓后的作用下，\(x=e_1\) 的稳定子恰好由命题中的那些元素组成。
+它就是 Deligne 给出的 Weil 群与加法群的半直积\cite[\S\S8.3.5--8.3.6]{hDeligneWD}。
+
+元素 \((\sigma,d_\sigma)\) 固定 \(g=1\) 的两列，
+在该处的值上按 \(r(\sigma)\) 作用。
+记 \(f(s)\) 为 \(x=e_1\)、\(y=e_2+s e_1\) 时的一个解。
+非对角元为 \(b\) 的上三角幺幂元在解上的作用为
+\[
+              f(s)\longmapsto\exp(bN_0)f(s-b).
+\]
+在 \(b=0\) 处求导并在 \(s=0\) 处求值，
+得到 \(N_0 f(0)-f'(0)=(N_0+\Delta)f(0)\)，
+见式~\eqref{monodromy:ode}。
+正是由于采用逆向平移，\(\Delta\) 前面才取正号。
+
+为描述整个丛上的作用，注意系数矩阵按共轭变换
+\[
+               p_v(g e_2)=\rho(g)\Delta\rho(g)^{-1}.
+\]
+写成 \(f(g)=\rho(g)F(g)\)。沿着伴随直线 \(g u(s)\)，
+对 \(\rho(g u(s))\) 求导在新坐标下贡献 \(N_0\)。
+这时 \(F\) 所满足的方程具有常数矩阵 \(N\)，
+因而
+\begin{equation}\label{monodromy:transport}
+                   F(g u(s))=\exp(-sN)F(g).
+\end{equation}
+这个矩阵指数是多项式，因为 \(N\) 保持 \(W\)，并在它的各个分次片上诱导幂零算子 \(N_0\)。
+
+因此，在 \(F\) 坐标中，该丛具有关系 \([gu(s),z]=[g,\exp(sN)z]\)。
+由式\eqref{monodromy:points} 及通过 \(\rho(g)\) 所作的坐标变换，
+其上的作用为
+\[
+        (\sigma,k)[g,z]=[k g d_\sigma^{-1},\,r(\sigma)z].
+\]
+在 \(g=1\) 处的纤维上，这就给出式\eqref{monodromy:action}。
+
+用 \(d_\sigma\) 作共轭，使上三角幺幂元的非对角元乘以 \(\nu(\sigma)\)。
+下三角幺幂元固定 \(e_2\)，故由 \(p_v\) 的等变性得到 \([N_0^-,\Delta]=0\)。
+解的张量积以及与对偶解的配对都与方程和求值相容。因此，
+在张量积上，将分别插入两个因子中的 \(N\) 相加，
+而在对偶上算子为 \(-N^{\mathsf t}\)。
+态射通过它们在纤维上的给定映射起作用。
+\end{proof}
+
+这个丛及其上的作用沿着带标记的轨道传送。用 \(k\) 变换有序的 Deligne 坐标轴，
+就把选定的点和伴随向量传送到 \(ke_1,ke_2\)。
+在固定的系数空间中，这相当于将 \(N_0,\Delta\) 和 \(r\) 用 \(\rho(k)\) 作共轭。
+在域覆盖上，采用传送后的坐标轴和 Tate 单位时，Weil 作用限制到局部子群，
+而 \(N\) 不变。对于命题~\ref{covers:transport} 中的诱导，
+取各张覆盖片上的水平纤维之直和。若 Weil 作用的箭头 \(r(\sigma)\) 把覆盖片 \(i\) 送到覆盖片 \(j\)，
+则相应的算子满足
+\[
+              N_j=\nu(\sigma)^{-1}
+                    r(\sigma)N_i r(\sigma)^{-1}.
+\]
+这是将式\eqref{monodromy:action} 应用于诱导纤维得到的，并且对 \(N_0\) 和 \(\Delta\) 分别成立。
+
+
+\subsection{从带滤过的对恢复留数}
+
+设已知局部 Weil--Deligne 对及其权滤过。
+要减去 \(N_0\)，需要给出滤过的一个 Weil 等变分裂。
+我们先证明，即使两个分次片有共同的 Frobenius 特征值，
+这样的分裂也存在。然后，条件 \([N_0^-,\Delta]=0\) 就唯一选出一个分裂。
+
+在相对单值滤过有相容分裂的情形下，Deligne 利用单值算子的本原分量来分裂权滤过，
+见 Kato 的论述\cite[\S\S1.5.5--1.5.7]{hKatoHeights}。Betts 和 Litt\cite[定义~2.13 和~2.16，引理~2.17]{hBettsLitt} 用纯分次片上的这类分量描述混合 Weil--Deligne 表示。
+在他们的局部张量群中，权下降 \(d\ge2\) 的生成元用我们的坐标表示就组成模 \(\Sym^{d-2}C_v\otimes T\)，
+见文献\cite[引理~2.18 和注~2.19]{hBettsLitt}。
+事实上，交换他们的两条坐标轴就把他们的 Weil 对角矩阵 \(\diag(1,\nu)\) 变成 \(C_v\) 上所插入的对角矩阵，
+并把他们的单值算子变成 \(E_{12}\)。他们的注记~2.19(5) 中指定的生成元变为 \(x_1^{d-2}\otimes t\)。
+由式~\eqref{strings:factorial}，
+将它送到权下降 \(d\) 的附加算子的等变映射等于 \(d-1\) 乘以我们在次数 \(d-2\) 上的留数泛函。
+下面用给定复实现中的 Frobenius 特征值的绝对值给出分裂的论证。
+
+\begin{proposition}[本原分裂]\label{monodromy:splitting}
+设 \((D,r_D,N_D)\) 是 \(v\) 处的复 Weil--Deligne 对，
+带有由稳定子空间组成的从 \(0\) 到 \(D\) 的有限递增滤过。
+如上所述，按权指标将其分次对与 \((V,r,N_0)\) 等同。
+存在唯一的保持滤过的 Weil 同构 \(V\to D\)，
+它在各分次片上诱导给定的等同，并使得
+\begin{equation}\label{monodromy:primitive}
+  N_D=N_0+\sum_{d\ge2}\Delta_d,\qquad
+  \Delta_d\in Y_d[\nu]\cap\ker(\operatorname{ad}N_0^-),
+  \qquad
+  Y_d=\bigoplus_w\Hom(V_w,V_{w-d}).
+\end{equation}
+这些分裂对于保持滤过的态射是自然的，并与张量积和对偶相容。
+\end{proposition}
+
+\begin{proof}
+考虑纯空间 \(Y_d\)，设其权为 \(-d\)，其中 \(d>0\)。关键计算为
+\begin{equation}\label{monodromy:complement}
+     Y_d[\nu]=[N_0,Y_d[1]]\oplus
+        \big(Y_d[\nu]\cap\ker(\operatorname{ad}N_0^-)\big).
+\end{equation}
+根据命题~\ref{strings:evaluation}，
+映射 \([N_0,-]\) 在 \(Y_d[1]\) 上是单射。
+事实上，在对称次数为 \(l\) 的串的顶端，几何 Frobenius 特征值的模为 \(q_v^{(-d-l)/2}<1\)。
+第二个直和项只有在 \(l=d-2\) 时才可能出现，
+因而在 \(d=1\) 时为零。对于 \(d\ge2\)，
+将同一命题应用于对称次数 \(d-2\)，就把这个直和项等同于 \(Y_d[\nu]\) 上算子 \((\operatorname{ad}N_0)^{d-1}\) 的核，
+这正是 Betts 和 Litt 的本原性条件。当 \(d=1\) 时，
+零次幂的核为零。
+
+先证明这个滤过在 Weil 群作用下分裂。选取 Frobenius 的一个幂，
+使其作用与惯性群在 \(D\) 上的有限像中的所有元素交换。
+该作用的幺幂部分与 Weil 群交换。它也与 \(N_D\) 交换，
+因为在共轭作用下 \(N_D\) 是一个特征向量，
+而幺幂部分在特征向量上作用平凡。各分次片上的作用是半单的，
+所以幺幂部分的对数严格降低滤过。如果这个对数非零，
+取其权下降量最小的分量，记下降量为 \(d\)，这便给出 \(Y_d[1]\) 中一个与 \(N_0\) 交换的非零元素，
+而我们刚刚排除了这种可能。因此选定的幂的作用是半单的。
+在它的每个特征空间上，作一个非分歧扭曲就能使它的作用平凡，
+从而使扭曲后的 Weil 作用具有有限像。这就证明了 Weil 分裂的存在性。
+
+在这样的分裂下，\(N_D\) 中使权下降 \(d>0\) 的分量属于 \(Y_d[\nu]\)。
+通过在右边复合 \(1+b_d\) 改变分裂，其中 \(b_d\in Y_d[1]\)。
+将 \(N_D\) 的矩阵用 \(1+b_d\) 的逆作共轭，
+就给这个分量加上了 \([N_0,b_d]\)，而下降量更小的分量都保持不变。
+由式\eqref{monodromy:complement}，
+恰有一个 \(b_d\) 能使该分量成为本原分量。
+按 \(d\) 递增的次序进行即可。
+
+现在取两个具有这种形式的对，考虑它们之间保持滤过的态射。
+该态射的对角部分与纯分次片上的升、降作用交换。事实上，
+在权为零的 Hom 空间中，一个被 Weil 群固定且被升算子零化的向量，
+按式\eqref{strings:top} 属于次数为零的串。
+若该态射在对角线下方有第一个非零分量 \(b_d\)，
+则由交织两个单值算子的方程，升算子作用在 \(b_d\) 上的结果是对角映射与本原分量按两种次序复合所得之差。
+降算子零化这个差。在 Hom 空间中应用式\eqref{monodromy:complement}，
+迫使该差和 \(b_d\) 都为零。因此，在这些分裂下，
+该态射保持分次。将此应用于恒等映射即证得唯一性。在张量积上，
+插入两个因子的本原算子相加，所得算子仍与降算子交换。
+取转置的相反数就给出对偶上的本原算子。由唯一性即得这两种相容性。
+\end{proof}
+
+\begin{corollary}[指定带滤过的局部对]\label{monodromy:prescribe}
+固定 \(V\) 以及其上仅标记无穷地方的平坦联络 \(d+\alpha_\infty\)。
+在每个地方 \(v\)（取自有限集 \(S\)）指定一个如命题~\ref{monodromy:splitting} 所述的带滤过的对，
+精确到保持滤过且与各分次片上给定的等同相容的同构。
+在 \(V\) 上存在唯一一个属于 \(\cC_{F,S}\) 的平坦联络，
+它给出这些对，并且在去掉有限地方的项时还原为 \(d+\alpha_\infty\)，
+这里须同时作式\eqref{flat:finite} 中的补偿。
+\end{corollary}
+
+\begin{proof}
+在每个 \(v\) 处，把式\eqref{monodromy:evaluation} 中最后一个箭头的逆映射作用于式\eqref{monodromy:primitive} 中的本原分量。
+这样便唯一地得到一个有限地方的项。令 \(b\) 为仅由这些项组成的整条一次上链。
+由推论~\ref{flat:prescription}，
+所求矩阵为
+\[
+                    \alpha=\alpha_\infty+b-h(db).
+\]
+命题~\ref{monodromy:formula} 给出了指定的单值算子。减去 \(b-h(db)\) 便恢复 \(\alpha_\infty\)。
+\end{proof}
+
+
+
+\subsection{检出有限地方的非零项}
+
+局部欧拉因子或导子能否检出有限地方的非零留数？在 \(\Q\) 上，
+将例~\ref{stationary:kummer} 的 Kummer 联络与椭圆曲线系数 \(E_p\)（见例~\ref{strings:elliptic}）作张量积。
+在 \(p\) 处，记 \(e_i,e'_i\) 分别为 \(E_p,T\otimes E_p\) 上相应的基。
+附加算子将 \(e_i\) 送到 \(e'_i\)，
+所以
+\[
+               Ne_2=e_1+e'_2,\qquad
+               Ne_1=Ne'_2=e'_1,\qquad Ne'_1=0 .
+\]
+ Jordan 块的长度从 \(2,2\) 变为 \(3,1\)。
+然而，\(\ker N\) 有一组基 \(e_1-e'_2,e'_1\)，
+其 Weil 特征标 \(\nu,\nu^2\) 与 \(\ker N_0\) 的相同。
+欧拉因子和导子都保持不变。转到自同态上就能得到一种判别方法，
+它适用于给定纯分次片的每个联络。
+
+\begin{proposition}[在自同态上检出非零项]\label{monodromy:support}
+记 \(D=(V,r,N)\) 和 \(D_0=(V,r,N_0)\)，
+如命题~\ref{monodromy:formula} 所述。
+若 \(a\) 在有限地方 \(v\) 处的项非零，
+则 \(N\) 和 \(N_0\) 具有不同的 Jordan 型，
+且
+\[
+                        a_v(\End D)>a_v(\End D_0),
+\]
+此外，\(L_v(s,\End D)\) 在零点处的极点阶数严格小于 \(L_v(s,\End D_0)\) 在该处的极点阶数。
+这里 \(a_v\) 为导子指数，\(L_v\) 采用几何 Frobenius 约定。
+若该项为零，则这两个对相同。
+\end{proposition}
+
+\begin{proof}
+由式\eqref{monodromy:evaluation}，
+非零项给出 \(N\ne N_0\)。这个算子位于 Slodowy 切片 \(N_0+\ker(\operatorname{ad}N_0^-)\) 中，
+见文献\cite[\S7.4]{hSlodowy}。
+我们给出一个维数论证，它在施加惯性群不变性或 Weil 群不变性的条件下也适用。
+
+取 \(E\) 为 \(\End V,\ (\End V)^{I_v},\ (\End V)^{W_{F_v}}\) 中的任意一个空间，
+其中用的是 \(r\)。它按权的改变量分次。对于 \(M=N,N_0\)，
+置 \(E_M=\{b\in E:[M,b]=0\}\)。\(E_N\) 的相伴分次空间单射到 \(E_{N_0}\) 中，
+因为 \(N-N_0\) 严格降低权。若两者维数相同，
+则算子 \(J\)（它按标量 \(w\) 作用在 \(V_w\) 上）可提升为 \(J+b\in E_N\)，
+其中 \(b\) 严格降低权。取最小的 \(d\) 使得 \(\Delta_d\ne0\)。
+在次数 \(-d\) 上，交换子给出
+\[
+                 [N_0,b_d]+d\,\Delta_d=0,
+\]
+这里 \(b_d\) 表示 \(b\) 中使权下降 \(d\) 的部分。这是不可能的，因为在整个自同态空间中，升算子的像与降算子的核的交只有零。
+
+因此，在所有三种情形中均有 \(\dim E_N<\dim E_{N_0}\)。
+取全体自同态时，维数只依赖于 Jordan 型。取惯性群不变量时，
+维数的下降量恰好等于导子的增加量，因为 Weil 作用不变，
+从而其 Swan 项不变。取 Weil 群不变量时，
+这个维数就是零点处的极点阶数，因为 Frobenius 在 \(\operatorname{ad}N\) 的核的惯性群不变量上是半单的。
+见文献\cite[式~(2.4) 和(2.5)]{Converse}。
+\end{proof}
+
+\begin{example}[连接两个串]\label{monodromy:strings}
+令 \(V=E_p\oplus(T^2\otimes E_p)\)，
+其中 \(E_p\) 取自例~\ref{strings:elliptic}。
+在 \(v\mid p\) 处，插入对角矩阵之前的两个直和项为 \(\nu^{1/2}U_v\) 和 \(\nu^{5/2}U_v\)。
+在其中分别取基 \(e_1,e_2\) 和 \(e'_1,e'_2\)。
+省略 Tate 单位，指定从第一个直和项到第二个直和项的单个分块
+\[
+               p_v(y)z=\det(z,y)y
+\]
+它是 \(\SL_2\) 等变的，且次数二对应于权下降四。
+形式 \(p_v(y)\eta\) 是定常的。它的标量留数为零，
+所以可以将这一项在其他各处以零延拓。留数泛函在 \(x_1^2\otimes t\) 处的值把 \(e_1\) 送到 \(e'_2/3\)。
+附加算子本身则把 \(e_1\) 送到 \(e'_2\)，
+把 \(e_2\) 送到零。
+
+在两个分次片上，纯单值算子都把第二个基向量送到第一个。在水平纤维上得到的链为
+\[
+                e_2\ \longmapsto\ e_1\
+                \longmapsto\ e'_2\
+                \longmapsto\ e'_1\ \longmapsto\ 0 .
+\]
+依此顺序，相应的 Weil 特征标为 \(1,\nu,\nu^2,\nu^3\)。
+特别地，附加映射与纯单值算子不交换。对原来分开的两个串，
+与单值算子交换的自同态在四个分块中各有两个自由的矩阵元。
+对于合成的单个串，这样的自同态是 \(N\) 的次数至多为三的多项式。
+惯性群作用平凡，所以自同态表示的导子从 \(16-8=8\) 增至 \(16-4=12\)。Weil 不变性要求矩阵为对角矩阵。
+其对角元沿每条链为常数，所以零点处的极点阶数从二降到一。
+\end{example}
+
+忘掉滤过之后，最后得到的 \(v\) 处的 Weil--Deligne 对同构于纯系数 \(\Sym^3 E_p\) 的相应对，
+该纯系数的几何权为 \(-3\)。四个 Weil 特征标按相同的顺序出现，
+重新缩放基向量就能使每个升算子系数都为一。命题~\ref{monodromy:support} 中的比较用到了指定的分次片。
+即使留数消失的地方相同，也不能由此把两个独立实现的纤维上的附加算子等同起来。
+
+
+
+
+
+\section{平坦联络的群}\label{sec:free}
+
+联络中从一个纯直和项到另一个纯直和项的矩阵元使几何权降低。
+若干这样的矩阵元可以相继作用。定理~\ref{thm:flat} 允许我们一次指定包含所有这些矩阵元的闭矩阵 \(a\)。
+它的二次修正保证平坦性，所以不必对相继的作用施加任何关系。
+我们将确定由此得到的自由 Lie 代数的生成元，并说明有限地方的留数如何给出其中的一个元素。
+
+在相对完备化中，若以每个单对象为系数的二次上同调都为零，
+如在非紧黎曼曲面上那样，则 Hain\cite[注~8.8]{hHainRelative} 得到一个自由 pro-幺幂根基。
+关于负权和一次上同调在描述生成元时的作用，见 Hain 和 Matsumoto~\cite[定理~4.6]{hHainMatsumoto}。
+在混合 Tate 情形，Deligne 和 Goncharov\cite[命题~2.2--2.3 和\S2.4]{hDeligneGoncharov} 区分了自由性和对生成元提升的选取。
+这里我们利用无穷处的分裂 \(h\) 指定生成元在每个对象上的作用。
+
+\subsection{从上同调类到生成元}
+
+固定 \(F,S\)，记 \(H=H_F\)。将 \(Z_S\) 延拓到 \(\cP_F\) 中对象的有向并上，
+办法是取它们的定常空间的并。将该函子应用于式~\eqref{pure:regular} 中的左正则作用，
+并保留与之交换的 \(H\) 的右作用。由此得到
+\begin{equation}\label{free:regular}
+ B_S=Z_S(\cO(H))
+    =\bigoplus_{[Y]} Z_S(Y)\otimes Y^\vee,
+ \qquad L_S=B_S^* .
+\end{equation}
+求和时，对 \(\cP_F\) 中单对象的每个同构类取一个代表。\(B_S\) 上的作用落在 \(Y^\vee\) 因子上。
+赋予 \(B_S\) 离散拓扑，赋予其全线性对偶 \(L_S\) 如下的逆极限拓扑。
+对离散商空间 \(M^*\) 取逆极限，这里让有限维 \(H\) 子模 \(M\subset B_S\) 变动。
+这些子模穷尽 \(B_S\)。特别地，从 \(L_S\) 到有限维离散空间的连续线性映射只依赖于一个这样的商。
+
+对于任意 \(V\in\cP_F\)，自然地有
+\begin{equation}\label{free:generators}
+ \Hom^{\rm cont}_H(L_S,V)
+       \simeq (B_S\otimes V)^H
+       \xrightarrow{\ \sim\ } Z_S(V).
+\end{equation}
+事实上，第一个映射使用刚才所述的商上的有限维对偶性。
+第二个映射把元素 \(z\otimes f\)（属于 \(Z_S(Y)\otimes\Hom_H(Y,V)\)）送到 \(Z_S(f)z\)。
+由 \(V\) 的等型分解可知，它是同构。采用正则表示作系数时，
+这个映射就是在单位元处求值。当 \(V=Y\) 时，
+元素 \(z\) 对应于 \(z\otimes\sum_i e_i^\vee\otimes e_i\)，
+其中用的是 \(Y^\vee,Y\) 的互为对偶的基。
+因此，生成元模的型为 \(Y\) 的部分对应于 \(Z_S(Y)\) 中的类。
+每个商 \(M^*\) 的权全都严格小于零，见定理~\ref{thm:stationary}。
+
+\subsection{字与表示}
+
+用 \(\mathbb L_j(M^*)\) 表示字长为 \(j\) 的齐次部分，这里取以 \(M^*\) 为生成元空间的自由 Lie 代数。定义
+\begin{equation}\label{free:limit}
+ \widehat{\mathbb L}(L_S)
+   =\varprojlim_{M,b}\ \bigoplus_{1\le j\le b}
+       \mathbb L_j(M^*),\qquad
+ U_S=\exp\widehat{\mathbb L}(L_S),\qquad
+ G_{F,S}=U_S\rtimes H .
+\end{equation}
+这里 \(M\) 指定生成元空间的有限维商，\(b\) 是一个括号式所含字母数的上界。
+较长的括号式在这个商中为零。取指数是指对相应的幺幂群取逆极限，
+其中群运算由 Baker--Campbell--Hausdorff 公式给出。\(H\) 作用是生成元上作用的延拓。
+
+\begin{theorem}[图式的群]\label{free:group}
+范畴 \(\cC_{F,S}\) 张量等价于 \(G_{F,S}\) 的有限维有理表示范畴。
+与联络对应的表示具有给定的 \(H\) 作用，它作用在分次纤维 \(V\) 上。
+纤维函子取 \(V\) 的底层复向量空间。对于联络 \(d+a-h(a^2)\)，\(l\in L_S\) 的作用为
+\begin{equation}\label{free:action}
+                           \theta(l)=\langle l,a\rangle ,
+\end{equation}
+这里用了式~\eqref{free:generators}，取系数为 \(\End V\)。\(U_S\) 的坐标代数为
+\begin{equation}\label{free:shuffle}
+            \cO(U_S)=\bigoplus_{j\ge0} B_S^{\otimes j}
+\end{equation}
+乘法为洗牌积，余乘法由在每个位置（包括两端）将字拆成两段给出。
+\end{theorem}
+
+\begin{proof}
+我们先由式~\eqref{free:shuffle} 推出等价性，
+其中 \(H\) 在每个字母上的作用如式~\eqref{free:regular} 所示，
+长度为一时的配对取为沿 \(L_S\) 求导。然后再证明坐标代数的上述描述。
+
+将 \(U_S\) 上的一个表示矩阵写成按字长分解的各分量 \(C_j\in B_S^{\otimes j}\otimes\End V\) 之和。
+由单位元得到 \(C_0=1\)。根据式~\eqref{free:shuffle} 中的余乘法，
+法则 \(C(gg')=C(g)C(g')\) 要求
+\begin{equation}\label{free:words}
+ C_j(l_1,\ldots,l_j)=\theta(l_1)\cdots \theta(l_j),\qquad
+ \theta=C_1 .
+\end{equation}
+事实上，拆出第一个字母，归纳即得此式，而且此公式对每种拆分都满足所需的法则。\(H\) 的共轭作用要求 \(\theta\) 为 \(H\) 等变映射，
+继而给出每个长度上的等变性。沿 \(L_S\) 求导就读出 \(C_1\)。
+
+反过来，任取 \(a\in Z_S(\End V)\)。
+映射 \(\theta\)（见式~\eqref{free:action}）通过某个 \(M^*\) 分解，
+并且严格降低几何权。若参与相乘的算子数不小于 \(V\) 中不同权的个数，
+则乘积为零。因此式~\eqref{free:words} 给出一个有限和，
+所得矩阵的各项都是正则函数，并定义 \(G_{F,S}\) 的一个表示。
+一个 \(H\) 等变映射交织这些表示当且仅当它交织 \(a\)。
+在张量积上，长度为一的矩阵是分别插入两个因子所得矩阵之和，
+在对偶上则取转置的相反数。这些正是定理~\ref{thm:flat} 中的法则，
+从而证明了所述的等价性。特别地，由张量重构\cite[命题~2.8]{hDeligneMilne}，
+这个范畴是中性 Tannaka 范畴，其群如上所述。
+
+为证明式~\eqref{free:shuffle}，
+取一个有限维 \(H\) 子模 \(M\subset B_S\) 上的洗牌代数。
+两个字的乘积，是在保持各字内部次序的条件下，按所有交错排列所得的字之和，
+重复出现的字按重数计入。迭代积分的洗牌公式和拆分公式归功于 Chen~\cite{hChenFormal}。
+关于带约化群系数的版本，见 Hain\cite[命题~5.9 和推论~5.10]{hHainRelative}。
+关于与 Lie 元素的关系，见 Ree\cite[第~213--214 页]{hReeShuffle} 和~\cite[\S\S4--5]{hReeGeneralized}。
+在逐次取对偶所得的分次对偶中，乘法为首尾连接，余乘法将生成元 \(u\) 送到 \(u\otimes1+1\otimes u\)，
+并按乘法延拓。事实上，余乘法的两个因子从一个字中选取互补的有序子序列。
+
+因此，给定交换 \(\C\) 代数 \(R\)，\(M\) 上的洗牌代数取值于 \(R\) 的特征标就是级数 \(g\)，
+它属于 \(\prod_{j\ge0}((M^*)^{\otimes j}\otimes R)\)，
+常数项为一，并在每个双次数上满足 \(\Delta g=g\otimes g\)。
+这类级数的群运算是乘法。由于 \(g\otimes1\) 和 \(1\otimes g\) 交换，\(\log g\) 为本原元，
+而对本原级数取指数就得到这样的 \(g\)。
+
+在 Dynkin--Specht--Wever 计算中，
+我们使用一个卷积公式，Patras 和 Reutenauer\cite[\S3，第~564 页]{hPatrasReutenauer} 将它追溯到 von Waldenfels。
+在张量代数中，令 \(D\) 将一个字乘以它的长度，
+令 \(J\) 将字逆序并附以符号 \((-1)^j\)，
+这里字长为 \(j\)，另用 \(m\) 表示乘法。
+于是 \(\Psi=m(J\otimes D)\Delta\) 固定每个生成元。
+对非空字 \(t\) 和生成元 \(u\)，展开 \(\Delta(tu)\) 得 \(\Psi(tu)=[\Psi(t),u]\)，
+因为 \(J\) 是对极映射，且 \(m(J\otimes\id)\Delta(t)=0\)。
+因此 \(\Psi\) 的值都是 Lie 多项式。
+它在次数为 \(j\) 的本原元上的作用是乘以 \(j\)。
+反过来，本原元的括号仍是本原元。这些 Lie 多项式组成自由 Lie 代数，
+这可由对自由 Lie 代数应用 Poincar\'e--Birkhoff--Witt 定理得出，
+因为它的包络代数就是张量代数。这个计算在 \(R\) 上对每个次数都适用。
+于是该级数群就是对 \(b\) 取极限所得的群，这里是在式\eqref{free:limit} 中取 \(R\) 值点。
+对各个 \(M\) 上的洗牌代数取并，在取值点上就得到对 \(M\) 所取的逆极限，
+这就证明了式~\eqref{free:shuffle}。
+
+所有这些等同都与 \(H\) 的作用相容。\(\exp(l)\) 中长度为一的分量是 \(l\)，求导即得所述的配对。
+\end{proof}
+
+在例~\ref{flat:chain} 中，类 \(u,v\) 属于两个不同的单对象类型 \(L,L^!\)。
+在这三条直线各自的基下，选取生成元 \(l_u,l_v\)，
+使其作用分别为 \(E_{21}\) 和 \(E_{32}\)。
+由式~\eqref{free:regular} 知可以这样选取，
+因为两个类都非零。它们的括号 \([l_v,l_u]\) 按 \(E_{31}\) 作用，
+尽管 \(Z_\varnothing(T)=0\)。
+位于 \((3,1)\) 的矩阵元在 \(a\) 中为零。
+平坦矩阵中该处的修正项 \(-h(v\smile u)\) 没有引入独立的生成元。
+
+\subsection{扩大标记与计算扩张}
+
+包含关系 \(Z_S(Y)\subset Z_{S'}(Y)\)（其中 \(S\subset S'\)）给出洗牌代数之间的包含以及投影 \(G_{F,S'}\to G_{F,S}\)。
+在生成元上，该投影是 \(B_S\subset B_{S'}\) 的对偶，
+在 \(H\) 上则是恒等映射。它是满射，因为上述包含有一个 \(H\) 线性回缩，
+见式~\eqref{free:regular}。拉回表示就是把联络在有限地方的各项以零延拓。
+这个函子全忠实，其像在取子商下稳定。
+
+置 \(Z(Y)=\bigcup_S Z_S(Y)\)、\(B=\bigcup_S B_S\) 和 \(L=B^*\)，
+采用同样的对偶拓扑。\(B\) 上的洗牌代数是式\eqref{free:shuffle} 中各代数的并，
+所以
+\begin{equation}\label{free:union}
+ G_F=U\rtimes H=\varprojlim_S G_{F,S},\qquad
+ U=\exp\widehat{\mathbb L}(L).
+\end{equation}
+每个有限维表示在长度为一的矩阵中只用到 \(B\) 中有限多个元素。
+它们全部属于某个 \(B_S\)。于是由式~\eqref{free:words}，
+整个表示都来自 \(G_{F,S}\)。这就证明了定理~\ref{free:group} 对 \(\cC_F\) 和 \(G_F\) 也成立。
+
+\begin{corollary}[一次扩张]\label{free:extensions}
+对于 \(V_1,V_2\in\cP_F\)，有自然同构
+\begin{align}
+ \operatorname{Ext}^1_{\cC_{F,S}}(V_1,V_2)
+        &\simeq Z_S(V_1^\vee\otimes V_2), \label{free:ext-S}\\
+ \operatorname{Ext}^1_{\cC_F}(V_1,V_2)
+        &\simeq Z(V_1^\vee\otimes V_2).\label{free:ext}
+\end{align}
+扩大 \(S\) 在右边给出包含映射。
+\end{corollary}
+
+\begin{proof}
+将一个扩张作为 \(H\) 模分裂，把子对象 \(V_2\) 排在前面。由于 \(U_S\) 在两端的作用都平凡，生成元上的矩阵具有形式
+\[
+        \theta(l)=\begin{pmatrix}0&b(l)\\0&0\end{pmatrix},
+        \qquad b:L_S\longrightarrow\Hom(V_1,V_2).
+\]
+改变分裂就是用对角分块为恒等映射的上三角矩阵作共轭，
+这使 \(b\) 保持不变。反过来，每个连续的 \(H\) 等变映射 \(b\) 都给出一个扩张，
+而具有相同 \(b\) 的两个扩张通过各自的分裂同构，
+这个同构在两端都是恒等映射。拉回和推出分别对 \(b\) 作前复合与后复合。
+特别地，取 Baer 和就把两个矩阵相加。这样就证明了式~\eqref{free:ext-S}，
+所用的是式~\eqref{free:generators}。
+对 \(L\) 作同样的论证即得式~\eqref{free:ext}。
+两种情形都有 \(a^2=0\)，所以同构直接读出非对角的一次形式本身，
+与 \(h\) 无关。定理~\ref{thm:extensions} 至此证毕。
+\end{proof}
+
+\begin{remark}[较大的纯系数群]\label{free:larger}
+设 pro-约化群 \(P\) 有忠实平坦的商映射 \(P\to H\)，
+核为 \(D\)。将 \(G_{F,S}\to H\) 拉回得到 \(U_S\rtimes P\)。
+它的表示是有限维 \(P\) 模 \(V\)，附以 \(a\in Z_S((\End V)^D)\)，
+态射如前，但现在要求 \(P\) 等变。事实上，\(D\) 在生成元上作用平凡，
+故 \(\theta\) 取值于 \((\End V)^D\)。
+这是有限维 \(H\) 代数。在其中作乘法时权相加，
+因此这些像的权严格为负，它们的乘积只要足够长就为零。
+无需将权分次提升到 \(P\)。对 \(P\) 模 \(V_1,V_2\)，
+若 \(U_S\) 作用平凡，则同样的分块计算给出一次扩张空间 \(Z_S((V_1^\vee\otimes V_2)^D)\)。
+略去 \(S\) 后，所有这些陈述也都成立。
+\end{remark}
+
+
+\subsection{有限地方的单值作用与支集}
+
+给定联络所需的最小有限标记是什么？由命题~\ref{monodromy:support}，
+相对于各分次片，自同态表示的导子的增大可以检出有限地方的每个非零项。
+纯分次片本身还可能在其他地方分歧。现在我们说明如何在生成元上检验是否出现这些项。
+
+对有限地方 \(v\)，采用式\eqref{monodromy:evaluation} 的位置和标架。
+有限地方留数的自然求值定义一个元素 \(y_v\in L\)，
+公式为
+\begin{equation}\label{free:operator}
+      y_v(z\otimes\lambda)=\lambda(\mathrm{ev}_v(z)),
+      \qquad z\in Z(Y),\quad\lambda\in Y^\vee .
+\end{equation}
+特别地，\(y_v\) 属于 Lie 代数中长度为一的部分。由式~\eqref{free:generators} 和自然性得到
+\[
+             \theta(y_v)=\mathrm{ev}_v(a)=N_v-N_{0,v}
+\]
+这里用到了命题~\ref{monodromy:formula}。
+式中 \(N_{0,v}\) 是底层纯系数的单值算子。
+我们把两算子之差非零的有限地方所成的集合称为联络的有限支集。
+
+\begin{proposition}[最小标记]\label{free:support}
+映射 \(L\to L_S\) 的核是由 \(H\) 作用下各个 \(y_v\)（其中 \(v\notin S\) 为有限地方）的轨道张成的子空间的闭包。
+完备自由 Lie 代数之间相应映射的核为同一批元素生成的闭的 \(H\) 稳定 Lie 理想。
+来自 \(\cC_{F,S}\) 的对象恰好是有限支集包含在 \(S\) 中的那些对象。
+\end{proposition}
+
+\begin{proof}
+在 \(B\) 中，上述张成空间的零化子是被所有这些泛函零化的最大 \(H\) 子模。
+取型为 \(Y^\vee\) 的部分，它具有形式 \(Z'\otimes Y^\vee\)。
+由于 \(\lambda\) 在式\eqref{free:operator} 中任意，\(Z'\) 由在 \(S\) 外求值都为零的类组成。
+由命题~\ref{strings:evaluation}，
+求值在留数空间上是单射。于是 \(Z'=Z_S(Y)\)，
+见定理~\ref{thm:stationary}。
+零化子就是 \(B_S\)，由对偶性便证得第一个断言。
+给 \(Z_S(Y)\) 在 \(Z(Y)\) 中选取补空间，
+即得一个 \(H\) 稳定子空间，它是 \(B_S\) 在 \(B\) 中的补空间，
+见式~\eqref{free:regular}。限制到与此分解相容的有限维子模上时，Lie 代数的投影恰好零化下述括号式张成的空间，
+其中每个括号式至少含一个来自补空间对偶的字母，这些字母本身也计入。
+每个这样的字母都可提升为 \(B\) 上在 \(B_S\) 上消失的泛函。
+由于这些子模共尾，取极限便得到所述的闭理想。
+
+由等变性和连续性，\(\theta\) 通过 \(L_S\) 分解当且仅当它零化上述每一个 \(y_v\)。
+于是式~\eqref{free:words} 给出表示的相应分解。
+特别地，尽管式~\eqref{free:operator} 用到了局部标架，
+支集却是内在的。
+\end{proof}
+
+\subsection{更换基域}
+
+设 \(E/F\) 为有限扩张。用 \(S_E\) 表示 \(S\) 在 \(E\) 中的全部原像，
+并在 \(Z,L,U\) 的下标中标明域。转到覆盖上时，pro-幺幂群保持不变，
+尽管给定类型的扩张类可能会增多。对于单系数 \(Y\)，
+设它定义在 \(E\) 上，则必须计及 \(F\) 上所有在限制后含有 \(Y\) 的单系数。
+
+\begin{proposition}[域覆盖上的群]\label{free:covers}
+在 \(E\) 上取标记 \(S_E\)，所得联络的群就是 \(H_E\subset H_F\) 在 \(G_{F,S}\) 中的原像。
+更确切地说，联络的拉回对应于沿下列映射取限制
+\begin{equation}\label{free:cover-map}
+ G_{E,S_E}\ \simeq\ U_{F,S}\rtimes H_E
+                    \ \subset\ G_{F,S},\qquad
+ L_{E,S_E}\ \simeq\ L_{F,S}|_{H_E}.
+\end{equation}
+这些等同在塔中与复合相容，对取遍所有标记所得的群也成立。
+在后一种群中，取限制将有限支集变为它的全部原像。对非零对象作通常诱导和张量诱导，
+都将有限支集变为它在 \(F\) 中的像。
+\end{proposition}
+
+\begin{proof}
+推论~\ref{pure:covers} 将 \(H_E\) 与单位覆盖片的稳定子等同起来。对于有限维 \(H_E\) 模 \(Y\)，在该覆盖片上求值给出
+\begin{align*}
+ \Hom^{\rm cont}_{H_E}(L_{F,S}|_{H_E},Y)
+  &\simeq \Hom^{\rm cont}_{H_F}(L_{F,S},\Ind_{E/F}Y)\\
+  &\simeq Z_{F,S}(\Ind_{E/F}Y)
+   \simeq Z_{E,S_E}(Y).
+\end{align*}
+第一个同构是有限维商上的 Frobenius 互反律，
+最后一个是命题~\ref{covers:transport}。
+这些同构关于 \(Y\) 都是自然的。由式\eqref{free:generators}，
+它们将两边的生成元 pro-模等同起来。具体地，依次取一个系统的各个有限维商作为 \(Y\)，
+并将相应的投影转移到另一个系统上。自然性使这些投影相容，
+并给出两个方向上互逆的映射。
+
+对于系数 \(X\)，设它定义在 \(F\) 上，
+则伴随的单位为 \(X\to\Ind_{E/F}(X|_{H_E})\)。
+在单位覆盖片上，它给出 \(X|_{H_E}\) 的恒等映射。
+对这个映射施行 \(Z_{F,S}\)，再在该覆盖片上求值，
+所得即为上同调类的拉回。取 \(X=\End V\)。
+由于 \(h\) 与拉回交换，生成元上的等同在联络上给出式~\eqref{free:cover-map}，
+在塔中也给出同一个函子。各集合 \(S_E\) 在 \(E\) 的所有有限标记中共尾，
+因此式~\eqref{free:union} 证明了关于所有标记的断言。
+对于 \(E\) 中较小的标记，取 \(G_{E,S_E}\) 的相应商群即可。
+
+由第~\ref{sec:covers} 节在覆盖片上的传送，
+限制将非零留数变成其上方每个地方的非零留数。现在令 \(V\) 为 \(E\) 上支集包含在 \(S_E\) 中的对象。
+这两种诱导都已可在式~\eqref{free:cover-map} 中进行。
+通常诱导取各张覆盖片上 \(V\) 的副本的直和，
+张量诱导则取它们的张量积。在完整的群及其对应于标记的商群中，
+覆盖片都是 \(H_F/H_E\)。因此，\(V\) 的各个副本之间的映射在文献\cite[式~(16.3)]{Converse} 的诱导公式中都通过商群分解。
+所以两个支集都包含在 \(S\) 中。反过来，若一个诱导对象的支集包含在 \(S\) 中，
+将它限制到 \(E\)。对通常诱导，\(V\) 就是单位覆盖片对应的直和项。
+对张量诱导，结果具有形式 \(V\otimes W\)，
+因为其余各张覆盖片彼此置换。当 \(V\ne0\) 时，
+有 \(\dim W>0\)。由于每个 \(\theta_W(l)\) 都严格降低权，
+生成元作用的偏迹为
+\[
+  \operatorname{tr}_W\big(\theta_V(l)\otimes1+
+                           1\otimes\theta_W(l)\big)
+       =(\dim W)\theta_V(l).
+\]
+因此，在两种情形中，\(V\) 的支集都包含在 \(S_E\) 中，
+见命题~\ref{free:support}。让 \(S\) 变动，
+便得到所断言的支集相等关系。
+\end{proof}
+
+在例~\ref{covers:cubic} 的三次域中，Tate 留数 \((2,-1,0,0)\) 的迹为零。
+对相应的以 \(\ind\) 为商、以 \(T\) 为子对象的扩张作两种诱导，
+所得支集都是 \(\{23\}\)。
+
+\begin{example}
+不标记任何有限地方时，\(Z_{\Q,\varnothing}(T)=0\)。
+对于实二次扩张 \(E/\Q\)，两个实地方却给出 \(Z_{E,\varnothing}(T)=\C(1,-1)\)，
+见式~\eqref{stationary:tate}。
+在 \(\Q\) 上的诱导系数为 \(T\oplus(\chi\otimes T)\)，
+其中 \(\chi\) 是 \(E/\Q\) 的二次特征标。
+由式~\eqref{covers:stationary}，
+整条直线都来自第二个直和项。这条直线的类型变为 \(T\)，
+这里考虑的是对 \(H_E\) 的限制。因此，同一个 pro-幺幂群却可以使 \(\operatorname{Ext}^1_{\cC_{F,\varnothing}}(\ind,T)\) 对于 \(F=\Q,E\) 具有不同的维数。
+\end{example}
+
+
+
+
+
+\subsection{带标记曲线上的 Higgs 丛}\label{higgs:section}
+
+空间 \(B_S\)（见式~\eqref{free:regular}）给出曲线上的一个一次形式层。
+我们用定理~\ref{flat:equivalence} 之后描述的整体上链代数的商来规定形式的乘积。
+特别地，即使一个 Higgs 场的闭代表元的杯平方非零，
+对这一乘法，该场的平方仍为零。
+
+在文献~\cite[第~21.7 小节]{Curve} 的预层拓扑斯中的域覆盖上，
+令 \(\mathcal V\) 为与 \(V\in\cP_F\) 对应的局部常值复系数系统。
+这是常值标量层上的一个向量丛，带有流的作用。以同样的方式构造层
+\[
+               \Xi_S=\bigoplus_{[Y]} Z_S(Y)\otimes\mathcal Y^\vee
+\]
+这里从 \(B_S\) 出发，它是有限维系数的并。
+作为形式代数，在零次取常值复标量，在一次取 \(\Xi_S\)，
+在所有更高次数取零。为了看清它与上链的关系，对元素 \(z\otimes\lambda\in Z_S(Y)\otimes Y^\vee\)，
+取 \(z\) 的闭代表元与 \(\lambda\) 缩并来求值。
+由此可将 \(B_S\) 实现为 \(\ker(d:A_\Sigma^1\to A_\Sigma^2)\) 的所有属于 \(\cP_F\) 的子表示之和。
+事实上，考虑 \(Z_F\) 等变映射，其定义域为 \(Y^\vee\)，
+值域为闭形式空间，这样的映射恰好给出系数为 \(Y\) 的不变闭形式，
+也就是 \(Z_S(Y)\) 的元素。由等型分解即得所述结论。
+从闭形式映到一次部分模去 \(h(T^{-1})\) 所得的商是同构，
+其逆为 \(1-hd\)。在这个商代数中，任意两个一次形式的乘积都为零。
+
+这里的一个 \emph{Higgs 丛}由这样的系数丛 \(\mathcal V\) 和一个与流等变的线性映射
+\[
+                  \theta:\mathcal V\longrightarrow
+                            \mathcal V\otimes\Xi_S .
+\]
+组成。可积性条件 \(\theta\wedge\theta=0\) 使用上述乘法。
+用 \(B_S\) 上的线性泛函与场缩并可得一族矩阵，
+该条件不对这些矩阵施加任何交换性要求。在 \(\operatorname{Higgs}_{F,S}\) 中，
+态射为交织两个场的、与流等变的丛映射。张量积将两个场分别插入再相加，
+对偶场则是转置的相反数。记 \(\operatorname{Higgs}_F\) 为对 \(S\) 取的并。
+
+\begin{theorem}[Higgs 丛与对数联络]\label{higgs:equivalence}
+有正合的对称张量等价
+\[
+                   \operatorname{Higgs}_{F,S}
+                         \ \simeq\ \cC_{F,S}.
+\]
+它把定常类为 \(a\) 的场送到同一分次纤维上的 \(d+a-h(a^2)\)。
+每个场在向 \(\Xi_S\) 的张量幂中迭代时都是幂零的。
+一个 Higgs 丛是半单的当且仅当它的场为零。在有限地方 \(v\)，
+单值算子为 \(N_{0,v}+\theta(y_v)\)，
+其中第二项是将纤维上的场与式\eqref{free:operator} 给出的元素缩并所得。
+这个等价与扩大标记、限制到域覆盖以及通常诱导和张量诱导都相容。
+对所有标记取并后也有这个等价。
+\end{theorem}
+
+\begin{proof}
+在给出覆盖的预层上，丛与形式都是常值系数系统。由文献\cite[引理~21.17 和命题~21.20 的证明]{Curve} 可知，
+它们之间的 Hom 系统在那里的每个截面都只有一个值。
+这也适用于定义 \(\Xi_S\) 的直和，因为该引理适用于任意大小的常值集合，
+且 \(V\) 有限维。下降条件和关于流的等变性要求在 \(Z_F\) 的作用下不变。
+因此，场恰好是下列空间的一个元素
+\[
+            (\End V\otimes B_S)^{H_F}
+                 \simeq Z_S(\End V)
+\]
+这里用到了命题~\ref{pure:category} 和式~\eqref{free:generators}。
+这样就确定了类 \(a\) 和映射所满足的交织条件。\(\theta\) 的每个分块都严格降低 \(V\) 因子的权，
+见定理~\ref{thm:stationary}。
+因此，迭代次数一旦达到 \(V\) 中不同权的个数，
+场即为零。权滤过的各个分次片上的场都为零，所以每个单对象的场都为零。
+反过来，系数范畴是半单的，从而证得关于半单性的断言。
+
+在上链中，张量积上的两次插入反交换，所以它们之和的修正是各自修正之和。
+在对偶上，杯平方在转置下变号。因此，定理~\ref{flat:equivalence} 给出对称张量等价，
+其逆为 \(d+\alpha\mapsto a=(1-hd)\alpha\)。
+核和余核带有相应系数上的诱导场。这也给出正合性。与 \(y_v\) 缩并给出 \(a\) 的有限地方留数的求值，
+它不受修正项影响。单值算子的公式由命题~\ref{monodromy:formula} 得到。
+
+包含关系 \(B_S\subset B_{S'}\)（其中 \(S\subset S'\)）给出关于标记的断言。
+对有限扩张 \(E/F\)，在式~\eqref{free:cover-map} 中取连续对偶，
+便将 \(B_{E,S_E}\) 与 \(B_{F,S}\) 的限制等同起来。
+由式~\eqref{free:action}，在各张覆盖片上，
+两种诱导分别是取各场的直和，以及把各场插入张量积中再相加。
+这正是命题~\ref{free:covers} 中群层面上的两种运算。
+\end{proof}
+
+例如，以 \(\ind\) 为商、以 \(T\) 为子对象的扩张，
+其场只有一个可能非零的矩阵元，即从 \(\ind\) 到 \(T\otimes\Xi_S\) 的一项。
+在 \(\Q\) 上，若 \(S=\{p\}\)，
+则它在有限地方的留数就确定了整个场。在没有有限标记的实二次域上，
+前例中的项 \((1,-1)\) 给出一个非分裂扩张，
+其在有限地方的留数全为零。一般地，标记限定了附加单值作用出现的范围。
+若要求在 \(S\) 之外有好约化，还须要求那些地方的系数上惯性群作用和 Deligne 作用都平凡。
+
+\section{混合联络的阶公式}\label{sec:orders}
+
+对于 \(\Z\) 上的动机，Scholl 将零点处的猜想阶数表为 Tate 对偶的一个一次扩张群的维数减去一个 Hom 空间的维数\cite[猜想~B 及其后的注~(ii)]{hSchollL}。
+对于 \(\Q\) 上的混合动机，他将满足下述条件者称为 \(\Z\) 上的动机，
+即每个 \(\ell\) 进实现上的权滤过在每个 \(p\ne\ell\) 处都关于惯性群的作用分裂。
+正如 Scholl 所指出的~\cite[第~II 节]{hSchollL}，
+若没有这个条件，局部因子可以不同于各分次片的局部因子之积。
+我们将对 \(\cC_F\) 中的联络证明一个阶公式，
+逐个地方计及这样的差别。
+
+固定 \(M=(V,a)\)，其中分次系数为 \(V\)，
+闭矩阵为 \(a\)。设 \(S\) 为由有限地方组成的任一有限集。
+它不必包含 \(M\) 有附加单值作用的那些地方。
+我们所计数的扩张取自并范畴 \(\cC_F\)，并且在 \(S\) 以外的每个有限地方，
+忘掉滤过后都必须作为 Weil--Deligne 表示分裂。
+
+在有附加单值作用的一个地方，若把 Tate 对偶的欧拉因子补回，会发生什么？该因子在零点处的极点阶数就是在该处分裂所需的独立条件数。
+
+在有限地方 \(v\)，\(M\) 上的 Weil 作用是 \(r_V\)，
+见式~\eqref{strings:weil}。记 \(V[1]\) 和 \(V[\nu]\) 分别为平凡特征标和 Tate 特征标对应的子空间。
+由命题~\ref{monodromy:formula}，
+单值算子为 \(N_v=N_{0,v}+\Delta_v\)。
+置
+\[
+                   Q_v(M)=V[\nu]/N_v V[1].
+\]
+在以 \(\ind\) 为商、以 \(M\) 为子对象的扩张中，
+将 \(1\) 提升为一个 Weil 不变向量 \(e\)。
+这样的提升存在，因为整个中间项上的 Weil 作用就是其各分次片上的作用。
+将中间项的单值算子作用于 \(e\)，得到 \(V[\nu]\) 中的一个元素。
+它在 \(Q_v(M)\) 中的类与提升的选择无关，
+且为零当且仅当可以选取被单值算子零化的 \(e\)。
+可在各地方彼此独立地给提升加上 \(V[1]\) 中的任意元素。
+这一改动可能涉及正权向量。若在整体上改变分次提升，
+则只用 \(V^{Z_F}\) 中的同一个向量，其权为零。
+将局部障碍映射记为 \(\rho_v\)，并置
+\begin{equation}\label{orders:condition}
+ \operatorname{Ext}^1_S(\ind,M)=
+ \ker\left(\operatorname{Ext}^1_{\cC_F}(\ind,M)
+       \xrightarrow{(\rho_v)}\bigoplus_{v\notin S,\ v\nmid\infty}
+                   Q_v(M)\right).
+\end{equation}
+
+将 \(L^S\)（第~\ref{sec:stationary} 节）的定义推广到 \(M\)，使用实际的有限地方因子
+\[
+ L_v(s,M)=
+ \det\left(1-q_v^{-s}r_V(\Phi_v^{-1})
+            \,\big|\,(\ker N_v)^{I_v}\right)^{-1}.
+\]
+因为 \(\Delta_v\) 的支集有限，所以至多有有限多个因子与 \(V\) 的相应因子不同。
+由此得到亚纯延拓。置 \(M^!=M^\vee\otimes T\)。
+
+\begin{theorem}[混合联络的阶与扩张]\label{orders:mixed}
+在对数联络范畴中，采用忘掉滤过后的局部分裂条件\eqref{orders:condition}，则有
+\[
+       \ord_{s=0}L^S(M^!,s)
+        =\dim\operatorname{Ext}^1_S(\ind,M)
+                        -\dim\Hom_{\cC_F}(\ind,M).
+\]
+对于 \(S\subset S'\)，有正合列
+\begin{equation}\label{orders:relax}
+ 0\longrightarrow\operatorname{Ext}^1_S(\ind,M)
+ \longrightarrow\operatorname{Ext}^1_{S'}(\ind,M)
+ \xrightarrow{(\rho_v)}\bigoplus_{v\in S'\setminus S}Q_v(M)
+ \longrightarrow0 .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+我们先计算扩张上的局部条件，再略去 \(M\) 与其分次对象有差别的所有地方的因子，最后补回所需的因子。
+
+在分次系数上将扩张分裂。在这一分裂下，它的闭矩阵具有形式
+\[
+                       \begin{pmatrix} a&b\\0&0\end{pmatrix},
+                           \qquad b\in Z(V).
+\]
+每个 \(b\) 都给出一个平坦联络，见定理~\ref{thm:flat}。
+若给 \(1\) 的分次提升加上 \(y\in V^{Z_F}\)，
+就会把 \(ay\) 加到 \(b\) 上。取 Baer 和相当于把列相加，
+所用的是沿 \(\ind\) 的对角映射作拉回，再沿 \(M\) 上的加法映射作推出。
+
+二次修正在有限地方没有非零项。因此，\(\rho_v\) 就是取 \(b\) 在该有限地方的项，在 \(e_2\) 处求值后再经下列映射投影所得
+\[
+           P_v=\ker N_{0,v}^-\cap V[\nu]\longrightarrow Q_v(M),
+\]
+其中 \(N_{0,v}^-\) 是纯串上的降算子。
+这也证明了式~\eqref{orders:condition} 中的支集有限。
+该箭头是满射。事实上，对 \(V[\nu]\) 中的一个向量，
+取其中出现的最大几何权。将该权分量写成一个本原向量与 \(N_{0,v}u\) 之和，
+其中 \(u\in V[1]\) 具有这个权，这是命题~\ref{strings:evaluation} 的结论。
+减去这个本原向量和 \(N_v u\)，余下的只有更低的权，
+因而可以反复进行这一过程。在任意有限集上，都可独立指定 \(b\) 在各 \(P_v\) 中的项，
+并在其余各处取零，见推论~\ref{stationary:finite} 和命题~\ref{strings:evaluation}。
+这就证明了式~\eqref{orders:relax}。
+
+现在将 \(S\) 扩大为有限集 \(S'\)，使之包含 \(\Delta\) 的支集。
+在 \(S'\) 以外，箭头 \(P_v\to Q_v(M)\) 是同构。
+因此，\(S'\) 所容许的列恰好组成 \(Z_{S'}(V)\)，
+且有
+\[
+ 0\longrightarrow\Hom_{\cC_F}(\ind,M)
+ \longrightarrow V^{Z_F}\xrightarrow{y\mapsto ay}
+ Z_{S'}(V)\longrightarrow\operatorname{Ext}^1_{S'}(\ind,M)
+ \longrightarrow0 .
+\]
+无论 \(a\) 还是每个容许的 \(b\)，在 \(S'\) 以外的有限地方的项都为零。
+因此，只要标记包含 \(M\) 的支集，由局部条件定义的 \(\operatorname{Ext}^1_{S'}(\ind,M)\) 就恰好是 \(\operatorname{Ext}^1_{\cC_{F,S'}}(\ind,M)\)。
+由上述正合列可知它是有限维的。由于 \(L^{S'}(M^!,s)=L^{S'}(V^!,s)\)，
+定理~\ref{stationary:order} 证明了所需恒等式对 \(S'\) 成立。
+
+补回 \(v\in S'\setminus S\) 处的因子，
+等式两边都要减去 \(\dim Q_v(M)\)。
+在扩张一边，这就是式\eqref{orders:relax}。
+在函数一边，\(L_v(s,M^!)\) 在零点处的极点阶数给出 Tate 对偶中被单值算子零化的 Weil 不变向量所成空间的维数，
+因为插入对角矩阵后的 Frobenius 是半单的。
+在 Tate 坐标中，从 \(V^![1]\) 到 \(V^![\nu]\) 的单值算子是
+\[
+                  -N_v^{\mathsf t}:V[\nu]^\vee\to V[1]^\vee .
+\]
+它的核的维数为 \(\dim Q_v(M)\)，正如所需。
+\end{proof}
+
+对于任一联络 \(X\)，要计算整数 \(k\) 处 \(L^S(X,s)\) 的阶，
+取 \(M=X^\vee\otimes T^{1-k}\) 即可。
+事实上，几何 Frobenius 在 \(T^k\) 上作用为 \(q_v^{-k}\)，
+因而将 \(s\) 平移 \(k\)。
+
+\paragraph{一个正权提升。}取 \(F=\Q\) 和 \(V=(T^{-1}\otimes E_p)\oplus T\)，
+其权分别为 \(1,-2\)，其中 \(E_p\) 如例~\ref{strings:elliptic} 所述，Tate 基为 \(t\)。
+采用单个矩阵元 \(p_v(y)z=\det(z,y)t\)，
+它位于 \(v=p\) 处，从第一个分次片映到第二个分次片，
+这里省略了 Tate 单位。它的多项式次数为一，所以标量留数为零，
+而 \(M\) 在 \(p\) 处的单值算子给出的链为 \(e_2\mapsto e_1\mapsto t\mapsto0\)，
+相应的 Weil 特征标为 \(\nu^{-1},1,\nu\)。
+现在，用 Tate 列 \((1,-1)\)（其分量对应于 \(p,\infty\)）给出一个以 \(\ind\) 为商、以 \(M\) 为子对象的扩张。
+分次提升 \(e\) 在所有其他有限地方都使局部序列分裂，
+但在 \(p\) 处，唯一的分裂要用 \(e-e_1\)，
+它不属于 \(W_0\)。
+
+\begin{example}[两个素数处的不同分裂]\label{orders:example}
+在 \(\Q\) 上，设 \(M\) 是以 \(\ind\) 为商、以 \(T\) 为子对象的扩张，
+其元组为 \(a=(1,1,-2)\)，对应于不同的素数 \(p,q\) 及无穷处，
+采用的是式~\eqref{stationary:tate} 的单位。
+记 \(V=T\oplus\ind\)，相应的基向量分别为 \(t,u\)。
+在两个素数处都有 \(N_v u=t\)，故 \(Q_v(M)=0\)。
+我们有 \(Z_\varnothing(V)=0\)，
+但取两个有限地方的坐标时有 \(Z_{\{p,q\}}(V)=\C^2\)。
+映射 \(y\mapsto ay\) 把 \(u\) 送到 \((1,1)\)。
+因此
+\[
+ \Hom_{\cC_\Q}(\ind,M)=0,\qquad
+ \operatorname{Ext}^1_\varnothing(\ind,M)=\C^2/\C(1,1).
+\]
+取列 \(b=(1,0,-1)\)，其值落在 \(T\) 中。
+令 \(e\) 为新的商对象的生成元的分次提升。此时 \(e-u\) 在 \(p\) 处给出分裂，\(e\) 在 \(q\) 处及余下的每个有限地方给出分裂。
+整体分裂必须采用 \(e+cu\)，其中只有一个标量 \(c\)，
+而它必须同时等于 \(-1\) 和 \(0\)。
+
+在 \(M^!\) 上，\(p\) 和 \(q\) 处的单值算子的核中只剩下 Tate 直线。因此
+\[
+ L^\varnothing(M^!,s)=
+       \zeta(s)\zeta(s+1)(1-p^{-s})(1-q^{-s}).
+\]
+在零点处，最后两个因子各给出一个单零点，\(\zeta(s+1)\) 有一个单极点，且 \(\zeta(0)\ne0\)。所以阶为一。
+
+即使已知每个有限地方的完整 Weil--Deligne 对，
+减去 Hom 空间的维数这一步依然重要。令 \(E\) 为 \(b\) 给出的扩张，
+令 \(E'=M\oplus\ind\)。局部分裂将它们在每个有限地方的对等同起来，
+因而也将经过任意张量构造所得的对等同起来。特别地，
+下式给出的函数
+\[
+ L^\varnothing(E^!,s)=L^\varnothing((E')^!,s)
+           =L^\varnothing(M^!,s)\,\zeta(s+1)
+\]
+在零点处的阶为零。一个映射 \(\ind\to E\) 要么通过 \(M\) 分解，
+要么经过重新缩放后给出扩张的一个分裂。因此 \(\dim\Hom(\ind,E)=0\)，
+而 \(\dim\Hom(\ind,E')=1\)。
+由定理~\ref{orders:mixed} 便得
+\[
+   \dim\operatorname{Ext}^1_\varnothing(\ind,E)=0,
+   \qquad
+   \dim\operatorname{Ext}^1_\varnothing(\ind,E')=1 .
+\]
+\end{example}
+
+
+
+\subsection{从阶恢复有限支集}
+
+利用自同态表示的阶可以将一个联络与其分次对象进行比较。它能检出每个需要有非零项的有限地方。
+
+\begin{corollary}
+\label{orders:support}
+对于 \(M\in\mathcal C_F\)，设其分次系数为 \(V\)，则
+\[
+ \ord_{s=0} L^S(\End M,s)-\ord_{s=0} L^S(\End V,s)
+           \ \ge\ |\supp(M)\setminus S|,
+\]
+其中 \(\supp(M)\) 为命题~\ref{free:support} 的有限支集。
+这两个阶相等当且仅当 \(M\) 来自 \(\mathcal C_{F,S}\)。
+\end{corollary}
+
+\begin{proof}
+在有限支集以外，两个自同态对象的局部因子相同。对支集中不在 \(S\) 内的每个地方，
+两个局部因子的阶之差就是从分次对象转到 \(M\) 时单值算子的 Weil 等变中心化子的维数下降量。
+由命题~\ref{monodromy:support}，
+这是一个正整数。两个乘积之商是局部商的有限乘积，因此这些下降量相加。
+现在应用命题~\ref{free:support} 即可。
+\end{proof}
+
+例如，将 \(S=\varnothing\) 时的阶差与 \(S=\{v\}\) 时的阶差作比较。
+阶差减小当且仅当 \(v\) 属于支集。在例~\ref{orders:example} 中，
+无论取 \(p,q\) 中的哪一个素数，\(M\) 上的 Weil 特征标互不相同。
+每个对角自同态都与 Weil 作用交换，但要与单值算子交换，
+就迫使这两个标量相等。因此，尽管 \(Q_p(M)=Q_q(M)=0\)，
+每个素数仍对阶差贡献一。
+
+更一般地，给 \(M\) 赋予三个留数 \((1,c,-1-c)\)，
+其中 \(c\ne0\)。如果不固定分次片上的等同，
+则这项计算以及 \(M\) 在所有有限地方的局部同构类都与 \(c\) 无关。
+在每个素数处，可分别缩放两条直线。然而，整体同构在两个不同的权上是对角的，
+它以相同比例缩放有限地方的两个映射。二者之比 \(c\) 是联络的一个不变量。
+各阶可以确定这两个素数的位置。放在共同纤维中的两个留数则保留了它们的相对比例。
+
+我们的构造采用了曲线的一种选取。比较两种选取时，即使只看纯系数，
+匹配同构类以后仍然有映射的问题。必须把所有域上的对称群放在一起比较，
+再问这个比较将每个局部群整体送往何处。进一步的算术问题是确定满足给定局部条件的 Galois 扩张空间，
+以及这些类如何在共同纤维中作用。定理~\ref{orders:mixed} 给出了这条曲线所预言的维数之差。
+
+\bookmarksetup{startatroot}
+
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{10}
+
+\bibitem{hAtiyahBottII}
+Michael~F. Atiyah and Raoul Bott, \emph{A {Lefschetz} fixed point formula for
+  elliptic complexes. {II}. {Applications}}, Ann. of Math. (2) \textbf{88}
+  (1968), no.~3, 451--491.\par
+\nopagebreak[4]
+译名《椭圆复形的 Lefschetz 不动点公式 II. 应用》。
+
+\bibitem{hBellovinGee}
+Rebecca Bellovin and Toby Gee, \emph{{$G$}-valued local deformation rings and
+  global lifts}, Algebra Number Theory \textbf{13} (2019), no.~2, 333--378.\par
+\nopagebreak[4]
+译名《取值于 \(G\) 的局部形变环与整体提升》。
+
+\bibitem{perBerger}
+Laurent Berger, \emph{Repr{\'e}sentations \(p\)-adiques et {\'e}quations
+  diff{\'e}rentielles}, Invent. Math. \textbf{148} (2002), 219--284.\par
+\nopagebreak[4]
+译名《\(p\) 进表示与微分方程》。
+
+\bibitem{hBettsLitt}
+L.~Alexander Betts and Daniel Litt, \emph{Semisimplicity of the {Frobenius}
+  action on {$\pi_1$}}, {$p$}-adic {Hodge} Theory, Singular Varieties, and
+  Non-Abelian Aspects (Bhargav Bhatt and Martin Olsson, eds.), Simons Symposia,
+  Springer, Cham, 2023, Numbering from
+  \href{https://arxiv.org/abs/1912.02167v2}{arXiv:1912.02167v2}, pp.~17--64.\par
+\nopagebreak[4]
+译名《Frobenius 在 \(\pi_1\) 上作用的半单性》。编号据 arXiv:1912.02167v2。
+
+\bibitem{pBirchStephens}
+B.~J. Birch and N.~M. Stephens, \emph{The parity of the rank of the
+  {Mordell--Weil} group}, Topology \textbf{5} (1966), 295--299.\par
+\nopagebreak[4]
+译名《Mordell--Weil 群的秩的奇偶性》。
+
+\bibitem{pBCDT}
+Christophe Breuil, Brian Conrad, Fred Diamond, and Richard Taylor, \emph{On the
+  modularity of elliptic curves over {$\mathbb{Q}$}: Wild $3$-adic exercises},
+  J. Amer. Math. Soc. \textbf{14} (2001), no.~4, 843--939.\par
+\nopagebreak[4]
+译名《论 \(\mathbb{Q}\) 上椭圆曲线的模性：野分歧的 \(3\) 进练习》。
+
+\bibitem{hChenFormal}
+Kuo-Tsai Chen, \emph{Iterated path integrals}, Bull. Amer. Math. Soc.
+  \textbf{83} (1977), no.~5, 831--879.\par
+\nopagebreak[4]
+译名《迭代路径积分》。
+
+\bibitem{hCCMEndo}
+Alain Connes, Caterina Consani, and Matilde Marcolli, \emph{Noncommutative
+  geometry and motives: the thermodynamics of endomotives}, Adv. Math.
+  \textbf{214} (2007), no.~2, 761--831.\par
+\nopagebreak[4]
+译名《非交换几何与动机：自同态动机的热力学》。
+
+\bibitem{hDeligneHodgeII}
+Pierre Deligne, \emph{Th{\'e}orie de {Hodge}, {II}}, Publ. Math. Inst. Hautes
+  {\'E}tudes Sci. (1971), no.~40, 5--57,
+  \href{https://www.numdam.org/article/PMIHES_1971__40__5_0.pdf}{Numdam}.\par
+\nopagebreak[4]
+译名《Hodge 理论 II》。
+
+\bibitem{hDeligneWD}
+\bysame, \emph{Les constantes des {\'e}quations fonctionnelles des fonctions
+  {$L$}}, Modular Functions of One Variable, {II}, Lecture Notes in Math., vol.
+  349, Springer, Berlin, 1973, pp.~501--597.\par
+\nopagebreak[4]
+译名《\(L\) 函数的函数方程中的常数》。
+
+\bibitem{hDeligneHodgeIII}
+\bysame, \emph{Th{\'e}orie de {Hodge}, {III}}, Publ. Math. Inst. Hautes
+  {\'E}tudes Sci. (1974), no.~44, 5--77,
+  \href{https://www.numdam.org/article/PMIHES_1974__44__5_0.pdf}{Numdam}.\par
+\nopagebreak[4]
+译名《Hodge 理论 III》。
+
+\bibitem{hDeligneTrois}
+\bysame, \emph{Le groupe fondamental de la droite projective moins trois
+  points}, Galois groups over {$\mathbb Q$}, Math. Sci. Res. Inst. Publ.,
+  vol.~16, Springer, New York, 1989, pp.~79--297.\par
+\nopagebreak[4]
+译名《射影直线去掉三点后的基本群》。
+
+\bibitem{hDeligneGoncharov}
+Pierre Deligne and Alexander~B. Goncharov, \emph{Groupes fondamentaux
+  motiviques de {Tate} mixte}, Ann. Sci. {\'E}cole Norm. Sup. (4) \textbf{38}
+  (2005), no.~1, 1--56,
+  \href{https://www.numdam.org/item/ASENS_2005_4_38_1_1_0/}{Numdam}.\par
+\nopagebreak[4]
+译名《混合 Tate 型的动机基本群》。
+
+\bibitem{hDeligneMilne}
+Pierre Deligne and James~S. Milne, \emph{Tannakian categories}, Hodge Cycles,
+  Motives, and {Shimura} Varieties, Lecture Notes in Math., vol. 900, Springer,
+  Berlin, 1982, pp.~101--228.\par
+\nopagebreak[4]
+译名《Tannaka 范畴》。
+
+\bibitem{hDeningerMotivic}
+Christopher Deninger, \emph{Motivic {$L$}-functions and regularized
+  determinants}, Motives (Seattle, WA, 1991), Proc. Sympos. Pure Math., vol.
+  55, Part 1, Amer. Math. Soc., Providence, RI, 1994, pp.~707--743.\par
+\nopagebreak[4]
+译名《动机 \(L\) 函数与正则化行列式》。
+
+\bibitem{hDeninger}
+\bysame, \emph{Some analogies between number theory and dynamical systems on
+  foliated spaces}, Proceedings of the International Congress of
+  Mathematicians, Berlin, Doc. Math. Extra Vol., vol.~I, 1998, pp.~163--186.\par
+\nopagebreak[4]
+译名《数论与叶状空间上的动力系统之间的若干类比》。
+
+\bibitem{hDenStar}
+\bysame, \emph{The {Hilbert}--{Polya} strategy and height pairings}, Casimir
+  Force, Casimir Operators and the Riemann Hypothesis (Gerrit van Dijk and
+  Masato Wakayama, eds.), De Gruyter, Berlin, 2010, pp.~275--283.\par
+\nopagebreak[4]
+译名《Hilbert--Pólya 策略与高度配对》。
+
+\bibitem{hDuboulozFinston}
+Adrien Dubouloz and David~R. Finston, \emph{On exotic affine {$3$}-spheres}, J.
+  Algebraic Geom. \textbf{23} (2014), no.~3, 445--469, Numbering as in
+  \href{https://arxiv.org/abs/1106.2900v1}{arXiv:1106.2900v1}.\par
+\nopagebreak[4]
+译名《论异型仿射三维球面》。编号据 arXiv:1106.2900v1。
+
+\bibitem{pFaltings}
+Gerd Faltings, \emph{Endlichkeitss\"atze f\"ur abelsche {Variet\"aten} \"uber
+  {Zahlk\"orpern}}, Invent. Math. \textbf{73} (1983), no.~3, 349--366,
+  \href{https://doi.org/10.1007/BF01388572}{Erratum}, ibid. \textbf{75} (1984),
+  381.\par
+\nopagebreak[4]
+译名《数域上阿贝尔簇的有限性定理》。勘误见同刊 1984 年第 75 卷第 381 页。
+
+\bibitem{pComparison}
+\bysame, \emph{Crystalline cohomology and {$p$}-adic {Galois} representations},
+  Algebraic Analysis, Geometry, and Number Theory, Johns Hopkins Univ. Press,
+  Baltimore, MD, 1989, pp.~25--80.\par
+\nopagebreak[4]
+译名《晶体上同调与 \(p\) 进 Galois 表示》。
+
+\bibitem{hFHK}
+Giovanni Faonte, Benjamin Hennion, and Mikhail Kapranov, \emph{Higher
+  {Kac}--{Moody} algebras and moduli spaces of {$G$}-bundles}, Adv. Math.
+  \textbf{346} (2019), 389--466, Numbering as in
+  \href{https://arxiv.org/abs/1701.01368v3}{arXiv:1701.01368v3}.\par
+\nopagebreak[4]
+译名《高阶 Kac--Moody 代数与 \(G\) 丛的模空间》。编号据 arXiv:1701.01368v3。
+
+\bibitem{hFontaineMazur}
+Jean-Marc Fontaine and Barry Mazur, \emph{Geometric {Galois} representations},
+  Elliptic Curves, Modular Forms, and {Fermat's} Last Theorem, Ser. Number
+  Theory, vol.~I, Int. Press, Cambridge, MA, 1995, pp.~41--78.\par
+\nopagebreak[4]
+译名《几何 Galois 表示》。
+
+\bibitem{hHainMatsumoto}
+Richard Hain and Makoto Matsumoto, \emph{Weighted completion of {Galois} groups
+  and {Galois} actions on the fundamental group of {$\mathbb
+  P^1-\{0,1,\infty\}$}}, Compos. Math. \textbf{139} (2003), 119--167.\par
+\nopagebreak[4]
+译名《Galois 群的加权完备化与 Galois 群在 \(\mathbb P^1-\{0,1,\infty\}\) 的基本群上的作用》。
+
+\bibitem{hHainRelative}
+Richard~M. Hain, \emph{The {Hodge} de {Rham} theory of relative {Malcev}
+  completion}, Ann. Sci. \'{E}cole Norm. Sup. (4) \textbf{31} (1998), no.~1,
+  47--92.\par
+\nopagebreak[4]
+译名《相对 Malcev 完备化的 Hodge--de Rham 理论》。
+
+\bibitem{hHitchin}
+Nigel~J. Hitchin, \emph{The self-duality equations on a Riemann surface},
+Proc. London Math. Soc. (3) \textbf{55} (1987), no.~1, 59--126,
+\href{https://doi.org/10.1112/plms/s3-55.1.59}{doi:10.1112/plms/s3-55.1.59}.\par
+\nopagebreak[4]
+译名《黎曼曲面上的自对偶方程》。
+
+\bibitem{hJouanolou}
+Jean-Pierre Jouanolou, \emph{Une suite exacte de {Mayer}--{Vietoris} en
+  {$K$}-th\'eorie alg\'ebrique}, Algebraic {$K$}-Theory {I}: Higher
+  {$K$}-Theories, Lecture Notes in Math., vol. 341, Springer, Berlin, 1973,
+  pp.~293--316.\par
+\nopagebreak[4]
+译名《代数 \(K\) 理论中的一个 Mayer--Vietoris 正合列》。
+
+\bibitem{hKatoHeights}
+Kazuya Kato, \emph{Height functions for motives}, Selecta Math. (N.S.)
+  \textbf{24} (2018), no.~1, 403--472.\par
+\nopagebreak[4]
+译名《动机的高度函数》。
+
+\bibitem{hKawazumi}
+Nariya Kawazumi, \emph{Harmonic {Magnus} expansion on the universal family of
+  {Riemann} surfaces}, 2008,
+  \href{https://arxiv.org/abs/math/0603158v2}{arXiv:math/0603158v2}.\par
+\nopagebreak[4]
+译名《黎曼曲面万有族上的调和 Magnus 展开》。
+
+\bibitem{setupMackey}
+George~W. Mackey, \emph{Induced representations of locally compact groups {I}},
+  Ann. of Math. (2) \textbf{55} (1952), 101--139.\par
+\nopagebreak[4]
+译名《局部紧群的诱导表示 I》。
+
+\bibitem{hMorganGysin}
+John~W. Morgan, \emph{The algebraic topology of smooth algebraic varieties},
+  Publ. Math. Inst. Hautes {\'E}tudes Sci. (1978), no.~48, 137--204,
+  \href{https://www.numdam.org/article/PMIHES_1978__48__137_0.pdf}{Numdam}.
+  \href{https://www.numdam.org/item/PMIHES_1986__64__185_0.pdf}{Corrections},
+  no.~64 (1986), 185.\par
+\nopagebreak[4]
+译名《光滑代数簇的代数拓扑》。订正见同刊 1986 年第 64 期第 185 页。
+
+\bibitem{pOno}
+Ken Ono and Takashi Ono, \emph{Quadratic forms and elliptic curves. {III}},
+  Proc. Japan Acad. Ser. A Math. Sci. \textbf{72} (1996), 204--205,
+  \href{https://uva.theopenscholar.com/files/ken-ono/files/015.pdf}{Author
+  manuscript}.\par
+\nopagebreak[4]
+译名《二次型与椭圆曲线 III》。作者手稿。
+
+\bibitem{Divisor}
+{OpenAI}, \emph{{Spectral determinants and the zeros
+  of completed $L$-functions}}, Preprint, December 30, 2026,
+  \articleid{Completed-Euler-products-and-short-time-intersections-on-the-arithmetic-tensor-curve-December-30-2026}.\par
+\nopagebreak[4]
+译名《谱行列式与完备 \(L\) 函数的零点》。
+
+\bibitem{Reciprocity}
+{OpenAI}, \emph{{Geometric Galois representations and their companions
+  on the arithmetic tensor curve}},
+  Preprint, December 30, 2026,
+  \articleid{Geometric-reciprocity-on-the-arithmetic-tensor-curve-December-30-2026}.\par
+\nopagebreak[4]
+译名《几何 Galois 表示及其在算术张量曲线上的伴随表示》。
+
+\bibitem{Harmonic}
+{OpenAI}, \emph{Harmonic forms and Hilbert--P\'olya operators for
+Hecke \(L\)-functions}, The arithmetic tensor curve,
+Paper~II, December 30, 2026.\par
+\nopagebreak[4]
+译名《Hecke \(L\) 函数的调和形式与 Hilbert--Pólya 算子》。《算术张量曲线》系列第 II 篇，2026 年 12 月 30 日。
+
+\bibitem{Converse}
+{OpenAI}, \emph{{Langlands reciprocity and functoriality for general linear
+  groups over number fields}}, Preprint, December 30, 2026,
+  \articleid{Langlands-reciprocity-and-functoriality-for-general-linear-groups-over-number-fields-December-30-2026}.\par
+\nopagebreak[4]
+译名《数域上一般线性群的 Langlands 互反性与函子性》。
+
+\bibitem{Local}
+{OpenAI}, \emph{{Local Weil groups and ramification
+  on the arithmetic tensor curve}}, Preprint,
+  December 30, 2026,
+  \articleid{Local-symmetries-of-the-arithmetic-tensor-curve-December-30-2026}.\par
+\nopagebreak[4]
+译名《算术张量曲线上的局部 Weil 群与分歧》。
+
+\bibitem{Curve}
+{OpenAI}, \emph{{The arithmetic tensor curve and the zeros of {Euler}
+  products}}, Preprint, December 30, 2026,
+  \articleid{The-arithmetic-tensor-curve-and-the-zeros-of-Euler-products-December-30-2026}.\par
+\nopagebreak[4]
+译名《算术张量曲线与欧拉乘积的零点》。
+
+\bibitem{Grand}
+{OpenAI}, \emph{{The grand Riemann hypothesis and the generalized Ramanujan
+  conjecture}}, Preprint, December 30, 2026,
+  \articleid{The-grand-Riemann-hypothesis-and-the-generalized-Ramanujan-conjecture-December-30-2026}.\par
+\nopagebreak[4]
+译名《大黎曼猜想与广义 Ramanujan 猜想》。
+
+\bibitem{Weights}
+{OpenAI}, \emph{{Weight--monodromy and Frobenius semisimplicity from one
+  coefficient prime}}, Preprint, December 30, 2026,
+  \articleid{Weight-monodromy-and-Frobenius-semisimplicity-from-one-coefficient-prime-December-30-2026}.\par
+\nopagebreak[4]
+译名《从一个系数素数推出权重--单值性与 Frobenius 半单性》。
+
+\bibitem{hPatrasReutenauer}
+Fr{\'e}d{\'e}ric Patras and Christophe Reutenauer, \emph{On {Dynkin} and
+  {Klyachko} idempotents in graded bialgebras}, Adv. in Appl. Math. \textbf{28}
+  (2002), 560--579.\par
+\nopagebreak[4]
+译名《论分次双代数中的 Dynkin 与 Klyachko 幂等元》。
+
+\bibitem{hReeShuffle}
+Rimhak Ree, \emph{{Lie} elements and an algebra associated with shuffles}, Ann.
+  of Math. (2) \textbf{68} (1958), no.~2, 210--220.\par
+\nopagebreak[4]
+译名《李元素与一个关联于洗牌的代数》。
+
+\bibitem{hReeGeneralized}
+\bysame, \emph{Generalized {Lie} elements}, Canad. J. Math. \textbf{12} (1960),
+  493--502.\par
+\nopagebreak[4]
+译名《广义李元素》。
+
+\bibitem{hSchollL}
+Anthony~J. Scholl, \emph{Remarks on special values of {$L$}-functions},
+  {$L$}-Functions and Arithmetic (John Coates and Martin~J. Taylor, eds.),
+  London Math. Soc. Lecture Note Ser., vol. 153, Cambridge University Press,
+  Cambridge, 1991, pp.~373--392.\par
+\nopagebreak[4]
+译名《关于 \(L\) 函数特殊值的注记》。
+
+\bibitem{hScholzeRigid}
+Peter Scholze, \emph{{$p$}-adic {H}odge theory for rigid-analytic varieties},
+  Forum Math. Pi \textbf{1} (2013), e1,
+  \href{https://arxiv.org/pdf/1205.3463v2}{arXiv:1205.3463v2}.\par
+\nopagebreak[4]
+译名《刚性解析簇的 \(p\) 进 Hodge 理论》。
+
+\bibitem{hSimpsonHiggs}
+Carlos~T. Simpson, \emph{Higgs bundles and local systems},
+Publ. Math. Inst. Hautes \'Etudes Sci. \textbf{75} (1992), 5--95,
+\href{https://doi.org/10.1007/BF02699491}{doi:10.1007/BF02699491}.\par
+\nopagebreak[4]
+译名《Higgs 丛与局部系统》。
+
+\bibitem{hSlodowy}
+Peter Slodowy, \emph{Simple singularities and simple algebraic groups}, Lecture
+  Notes in Mathematics, vol. 815, Springer-Verlag, Berlin, 1980.\par
+\nopagebreak[4]
+译名《简单奇点与单代数群》。
+
+\bibitem{hTateResidues}
+John Tate, \emph{Residues of differentials on curves}, Ann. Sci. {\'E}cole
+  Norm. Sup. (4) \textbf{1} (1968), no.~1, 149--159,
+  \href{https://www.numdam.org/article/ASENS_1968_4_1_1_149_0.pdf}{Numdam}.\par
+\nopagebreak[4]
+译名《曲线上微分形式的留数》。
+
+\bibitem{weilTate}
+John Tate, \emph{Number theoretic background}, Automorphic Forms,
+  Representations and {L}-Functions, Proceedings of Symposia in Pure
+  Mathematics, vol. 33, Part 2, American Mathematical Society, Providence, RI,
+  1979, pp.~3--26.\par
+\nopagebreak[4]
+译名《数论背景》。
+
+\bibitem{hZeng}
+Keyou Zeng, \emph{Twisted holography and celestial holography from boundary
+  chiral algebra}, Comm. Math. Phys. \textbf{405} (2024), no.~1, Art. 19,
+  Numbering as in
+  \href{https://arxiv.org/abs/2302.06693v1}{arXiv:2302.06693v1}.\par
+\nopagebreak[4]
+译名《由边界手征代数得到的扭曲全息与天球全息》。编号据 arXiv:2302.06693v1。
+
+\end{thebibliography}
+
+\end{document}

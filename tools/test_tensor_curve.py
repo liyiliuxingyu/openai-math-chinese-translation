@@ -59,6 +59,59 @@ class TestTensorCurve(unittest.TestCase):
                     self.assertFalse(structure.compare(EN, target)["ok"])
 
 
+class TestHiggsConnections(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.en = P / "original/0782"
+        cls.zh = P / "translated/0782"
+        source, cls.digest = structure.read(cls.en / "paper.tex")
+        cls.preamble, cls.body = source.split(structure.MARKER)
+        cls.translation = structure.read(cls.zh / "main.tex")[0]
+
+    def test_accepted_text(self):
+        comparison = structure.compare(self.en, self.zh)
+        self.assertTrue(comparison["ok"], comparison["errors"])
+        expected = {"blocks": 440, "inline": 2354, "display": 189, "labels": 157,
+                    "references": 275, "bibitems": 49, "nodes": 8, "citations": 119,
+                    "env": 385, "tikz_geometry": 1}
+        for key, value in expected.items():
+            self.assertEqual(comparison["counts"][key], value)
+
+    def test_higgs_formulae_and_notes(self):
+        for src, dst in (
+            (r"=-\sum_{v\in\Sigma} d_v", r"=+\sum_{v\in\Sigma} d_v"),
+            (r"\frac{(r+1)!}{(r-j)!}", r"\frac{r!}{(r-j)!}"),
+            (r"[N_0^-,\Delta]=0", r"[N_0,\Delta]=0"),
+            (r"-\dim\Hom_{\cC_F}(\ind,M)", r"+\dim\Hom_{\cC_F}(\ind,M)"),
+            (r"\text{厚}", r"\text{thick}"),
+            (r"\text{带标记的轨道}", r"\text{轨道}"),
+            (r"\draw[->] (A) -- (L)", r"\draw[<-] (A) -- (L)"),
+            ("命题~2.1 之前及第~20 节中", "命题~2.1 之前及第~21 节中"),
+            ("编号据 arXiv:1912.02167v2。", "编号据 arXiv:1912.02167v1。"),
+            ("译名《Higgs 丛与局部系统》。", "译名《Higgs 丛》。"),
+            ("451--491.", "451--490."),
+        ):
+            with self.subTest(src=src):
+                self.assertIn(src, self.translation)
+                front, body = self.translation.replace(src, dst, 1).split(structure.MARKER)
+                with self.assertRaises(ValueError):
+                    tensor_curve.prepare(self.preamble, self.body, front, body, 782, self.digest)
+
+    def test_higgs_environments(self):
+        with TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            for src, dst in (
+                (r"\label{monodromy:evaluation}", r"\label{monodromy:action}"),
+                (r"\eqref{monodromy:evaluation}", r"\eqref{monodromy:action}"),
+                (r"\begin{proof}", r"\begin{example}"),
+                (r"\begin{proposition}", r"\begin{corollary}"),
+            ):
+                with self.subTest(src=src):
+                    self.assertIn(src, self.translation)
+                    (target / "main.tex").write_bytes(self.translation.replace(src, dst, 1).encode())
+                    self.assertFalse(structure.compare(self.en, target)["ok"])
+
+
 class TestCanonicalLanglandsGroup(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -159,7 +212,7 @@ class TestIteratedEllipticExtensions(unittest.TestCase):
 
 class TestParallelRanges(unittest.TestCase):
     def test_files(self):
-        for n, count, bib in ((784, 412, 55), (796, 298, 56), (804, 269, 31)):
+        for n, count, bib in ((782, 385, 49), (784, 412, 55), (796, 298, 56), (804, 269, 31)):
             with self.subTest(n=n):
                 src = (P / f"original/{n:04d}/paper.tex").read_text(encoding="utf-8")
                 zh = (P / f"translated/{n:04d}/main.tex").read_text(encoding="utf-8")
