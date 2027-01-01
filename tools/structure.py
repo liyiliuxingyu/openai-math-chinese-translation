@@ -6704,6 +6704,7 @@ def compare(original, translated, *, pending=()):
             tensor_series = {
                 "061bc003ec328bef52c070bbefad9ad74d4ecad69e4c49f8e1c7923a3107cec9": 782,
                 "4d589616348d3999a73fc82d22f54684a994a9136f65e838ad18a7ef1ef3b313": 784,
+                "cf6c04e2bb03a99207733e9850fdd4eadc4dfadf6ca84197f20737e71dc10add": 789,
                 "69896feb5da5e1f7bf0211afbd6d26dd8cfc519275dbccf8f15f0c941738e14b": 796,
                 "26cb5b03bbd02f660344eb0ad64bbb7dffc5fa3bf1ccd2a97ee444f698a9c70a": 804,
             }
