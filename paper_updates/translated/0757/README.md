@@ -16,7 +16,9 @@ OpenAI，2026 年 12 月 25 日版。版本日期据[上游说明](../../origina
 
 中英文各自的 main.tex 都包含全文、TikZ 图和参考文献。英文原稿在 build 目录使用 pdfLaTeX 和 latexmk 编译，需要 TeX Live 中 pdfx 包所带的 glyphtounicode-cmr.tex。英文引用格式和构建命令见[原稿说明](../../original/0757/README.md#citation)。
 
-在本目录下使用 TeX Live 2026 与 Fandol 字体连续运行四次下列命令。
+译稿沿用 `ctexart` 默认的中文字体设置。随附 PDF 在 Windows 上用 XeLaTeX 编译，嵌入宋体（SimSun）、黑体（SimHei）和楷体（KaiTi）。在其他系统上，默认字体和分页可能不同。
+
+在本目录的工作副本中用 TeX Live 2026 连续运行四次下列命令。
 
 ~~~sh
 xelatex -no-shell-escape -interaction=nonstopmode -halt-on-error main.tex

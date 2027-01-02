@@ -2,7 +2,9 @@
 
 英文 41 页，中文 42 页。按照英文入口文件顺序编排题名、作者、日期、摘要、8 节正文、TikZ 图和 21 条双语参考文献。
 
-在本目录下用 TeX Live 2026 的 XeLaTeX 和 Fandol 字体连续运行三次以下命令。
+译稿沿用 `ctexart` 默认的中文字体设置。随附 PDF 在 Windows 上用 XeLaTeX 编译，嵌入宋体（SimSun）、黑体（SimHei）和楷体（KaiTi）。在其他系统上，默认字体和分页可能不同。
+
+在本目录的工作副本中用 TeX Live 2026 连续运行三次以下命令。
 
 ~~~sh
 xelatex -no-shell-escape -interaction=nonstopmode -halt-on-error main.tex

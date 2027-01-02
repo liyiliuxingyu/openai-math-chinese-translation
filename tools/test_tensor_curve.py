@@ -59,6 +59,64 @@ class TestTensorCurve(unittest.TestCase):
                     self.assertFalse(structure.compare(EN, target)["ok"])
 
 
+class TestArithmeticVolumes(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.en = P / "original/0789"
+        cls.zh = P / "translated/0789"
+        source, cls.digest = structure.read(cls.en / "paper.tex")
+        cls.preamble, cls.body = source.split(structure.MARKER)
+        cls.translation = structure.read(cls.zh / "main.tex")[0]
+
+    def test_accepted_text(self):
+        comparison = structure.compare(self.en, self.zh)
+        self.assertTrue(comparison["ok"], comparison["errors"])
+        expected = {"blocks": 526, "inline": 2851, "display": 200, "labels": 129,
+                    "references": 246, "bibitems": 94, "nodes": 0, "citations": 196,
+                    "env": 339, "structural_commands": 206, "annotated_math": 8}
+        for key, value in expected.items():
+            self.assertEqual(comparison["counts"][key], value)
+
+    def test_volume_formulae_and_notes(self):
+        for src, dst in (
+            (r"b(A)=\frac{L^*(A,1)}{P_A\det(-H_A)}", r"b(A)=\frac{L^*(A,1)}{P_A\det(H_A)}"),
+            (r"\frac{b_+-b_-}2\,t", r"\frac{b_++b_-}2\,t"),
+            (r"\#A^\vee(\Q)_{\rm tors}", r"\#A(\Q)_{\rm tors}"),
+            (r"5-4t", r"5+4t"),
+            (r"\text{偶}", r"\text{奇}"),
+            (r"\text{生成 }\Delta_{\Q,S}", r"\text{属于 }\Delta_{\Q,S}"),
+            ("推论~18.10和命题~19.3", "推论~18.11和命题~19.3"),
+            ("编号据 arXiv:2206.09874v3。", "编号据 arXiv:2206.09874v1。"),
+            (r"译名《\(K\) 理论与稳定代数》。", r"译名《\(K\) 理论》。"),
+            ("5--60,", "5--59,"),
+        ):
+            with self.subTest(src=src):
+                self.assertIn(src, self.translation)
+                front, body = self.translation.replace(src, dst, 1).split(structure.MARKER)
+                with self.assertRaises(ValueError):
+                    tensor_curve.prepare(self.preamble, self.body, front, body, 789, self.digest)
+
+    def test_sha_glyph_and_unicode(self):
+        self.assertIn(r'\DeclareMathSymbol{\Sha}{\mathord}{wncyr}{"58}', self.translation)
+        self.assertIn(r"\let\ShaGlyph\Sha", self.translation)
+        self.assertIn(r"/ActualText <FEFF0428> >> BDC}\ShaGlyph\special{pdf:literal direct EMC}",
+                      self.translation)
+
+    def test_volume_environments(self):
+        with TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            for src, dst in (
+                (r"\label{whole:rows}", r"\label{whole:vector}"),
+                (r"\eqref{whole:rows}", r"\eqref{whole:vector}"),
+                (r"\begin{proof}", r"\begin{example}"),
+                (r"\begin{proposition}", r"\begin{corollary}"),
+            ):
+                with self.subTest(src=src):
+                    self.assertIn(src, self.translation)
+                    (target / "main.tex").write_bytes(self.translation.replace(src, dst, 1).encode())
+                    self.assertFalse(structure.compare(self.en, target)["ok"])
+
+
 class TestHiggsConnections(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -212,7 +270,8 @@ class TestIteratedEllipticExtensions(unittest.TestCase):
 
 class TestParallelRanges(unittest.TestCase):
     def test_files(self):
-        for n, count, bib in ((782, 385, 49), (784, 412, 55), (796, 298, 56), (804, 269, 31)):
+        for n, count, bib in ((782, 385, 49), (784, 412, 55), (789, 426, 94),
+                              (796, 298, 56), (804, 269, 31)):
             with self.subTest(n=n):
                 src = (P / f"original/{n:04d}/paper.tex").read_text(encoding="utf-8")
                 zh = (P / f"translated/{n:04d}/main.tex").read_text(encoding="utf-8")
