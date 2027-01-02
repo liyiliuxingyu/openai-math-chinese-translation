@@ -268,10 +268,73 @@ class TestIteratedEllipticExtensions(unittest.TestCase):
                     self.assertFalse(structure.compare(self.en, target)["ok"])
 
 
+class TestSpectralFlow(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.en = P / "original/0798"
+        cls.zh = P / "translated/0798"
+        source, cls.digest = structure.read(cls.en / "paper.tex")
+        cls.preamble, cls.body = source.split(structure.MARKER)
+        cls.translation = structure.read(cls.zh / "main.tex")[0]
+
+    def test_accepted_text(self):
+        comparison = structure.compare(self.en, self.zh)
+        self.assertTrue(comparison["ok"], comparison["errors"])
+        expected = {"blocks": 536, "inline": 2819, "display": 223, "labels": 193,
+                    "references": 379, "bibitems": 62, "nodes": 11, "citations": 129,
+                    "env": 429, "structural_commands": 164, "annotated_math": 7, "tikz_geometry": 1}
+        for key, value in expected.items():
+            self.assertEqual(comparison["counts"][key], value)
+
+    def test_spectral_formulae_and_notes(self):
+        for src, dst in (
+            (r"\tr_\infty[d_T]=-1", r"\tr_\infty[d_T]=1"),
+            (r"=-S(x,y).", r"=S(x,y)."),
+            (r"s^2+a_k^2u^2", r"s^2-a_k^2u^2"),
+            (r"(-s_j(u)).\notag", r"(s_j(u)).\notag"),
+            (r"\frac{z-t}{2\pi}", r"\frac{z+t}{2\pi}"),
+            (r"\#\Sha(J/\Q)", r"\#\Sha(J/\R)"),
+            (r"\text{剪切}", r"\text{互换}"),
+            (r"\text{对每个 }j", r"\text{对某个 }j"),
+            (r"\node at (8.50,1.97) {高度份额};", r"\node at (8.50,1.97) {高度};"),
+            (r"(3.73,-1.23)", r"(3.73,1.23)"),
+            (r"\tfrac12\sin^2\varphi", r"\tfrac12\cos^2\varphi"),
+            ("定理~3--4]{hFaltings83}", "定理~3--5]{hFaltings83}"),
+            ("作者原稿第~6 页", "作者原稿第~8 页"),
+            ("译名《高度配对与邻近循环》。", "译名《高度配对》。"),
+            ("编号据 arXiv:1302.4618v3。", "编号据 arXiv:1302.4618v1。"),
+        ):
+            with self.subTest(src=src):
+                self.assertIn(src, self.translation)
+                front, body = self.translation.replace(src, dst, 1).split(structure.MARKER)
+                with self.assertRaises(ValueError):
+                    tensor_curve.prepare(self.preamble, self.body, front, body, 798, self.digest)
+
+    def test_sha_glyph_and_unicode(self):
+        self.assertIn(r'\DeclareMathSymbol{\Sha}{\mathord}{wncyr}{"58}', self.translation)
+        self.assertIn(r"\let\ShaGlyph\Sha", self.translation)
+        self.assertIn(r"/ActualText <FEFF0428> >> BDC}\ShaGlyph\special{pdf:literal direct EMC}",
+                      self.translation)
+
+    def test_spectral_environments(self):
+        with TemporaryDirectory() as tmp:
+            target = Path(tmp)
+            for src, dst in (
+                (r"\label{points:trace}", r"\label{points:inner}"),
+                (r"\eqref{points:trace}", r"\eqref{points:inner}"),
+                (r"\begin{proof}", r"\begin{example}"),
+                (r"\begin{proposition}", r"\begin{corollary}"),
+            ):
+                with self.subTest(src=src):
+                    self.assertIn(src, self.translation)
+                    (target / "main.tex").write_bytes(self.translation.replace(src, dst, 1).encode())
+                    self.assertFalse(structure.compare(self.en, target)["ok"])
+
+
 class TestParallelRanges(unittest.TestCase):
     def test_files(self):
         for n, count, bib in ((782, 385, 49), (784, 412, 55), (789, 426, 94),
-                              (796, 298, 56), (804, 269, 31)):
+                              (796, 298, 56), (798, 468, 62), (804, 269, 31)):
             with self.subTest(n=n):
                 src = (P / f"original/{n:04d}/paper.tex").read_text(encoding="utf-8")
                 zh = (P / f"translated/{n:04d}/main.tex").read_text(encoding="utf-8")

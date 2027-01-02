@@ -121,7 +121,7 @@ def prepare(pa, a, pb, b, index, sha256):
     # The general locator tokenizer sees the initial S of TeX's S\"atze
     # as a reference letter. The keyed comparison above already checked
     # the whole locator, including the range and the translation.
-    if index == 796:
+    if index in (796, 798):
         de = r'\cite[S\"atze~3--4]{hFaltings83}'
         zh = r'\cite[定理~3--4]{hFaltings83}'
         require(a.count(de) == b.count(zh) == 1, "Faltings locator")
